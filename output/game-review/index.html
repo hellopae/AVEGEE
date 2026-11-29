@@ -2302,16 +2302,23 @@ dialog.frontier[open]{width:min(1120px,calc(100% - 24px));max-width:1120px;paddi
 <dialog id="dlg"></dialog>
 <script type="importmap">{
   "imports": {
+    "./src/frontier-navigation.js": "./src/frontier-navigation.js?v=20261126-fb3t7-courtyard-v2",
+    "./src/frontier-courtyard-nav.js": "./src/frontier-courtyard-nav.js?v=courtyard-v2",
+    "./src/watson-scan.js?v=scan-v1": "./src/watson-scan.js?v=scan-v1",
+    "./src/frontier-navigation-source.js": "./src/frontier-navigation-source.js?v=courtyard-v2",
+    "./src/frontier-courtyard-art.js": "./src/frontier-courtyard-art.js?v=courtyard-v2",
+    "./src/room.js": "./src/room.js?v=20261029-ui-jw-r3-scale-sentence-time-onboard-food-m1112-w1112-cook1-t1b-onebody-t1b-recovery-t1b-swordpractice-z1-room-rails-z1-room-trees-z1-room-tree-wind-pages-20261122-cliff-fb3t7-fb3t7b-t9-t10-fb3t10final-fb3t10cache-yama-tea-assets-20261129",
+    "./src/bag-use-animation.js?v=large-items": "./src/bag-use-animation.js?v=large-items-outfits-v1",
     "./src/boss-court-view.js": "./src/boss-court-view.js?v=20261021-interrogation-roles",
     "./src/town-terrain.js?v=k1d": "./src/town-terrain.js?v=20261021-resume-loading",
     "./src/town-scenery.js?v=k1d": "./src/town-scenery.js?v=20261021-flames-ground-r2",
     "./src/theme-assets.js": "./src/theme-assets.js?v=20261016-boss-justice-workers-v1",
     "./src/town-layout.js?v=k1d": "./src/town-layout.js?v=20261020-zone1-navigation",
-    "./src/art.js": "./src/art.js?v=yama-live-20261015",
+    "./src/art.js": "./src/art.js?v=20261110-perf-fbui-w1112-cook1-t1b-restore-t1b-wanthong-t1b-gate-t1b-guanyin-t1b-lian-t1b-cerberus-t1b-westfrontier-t1b-westguard-t1b-westcases-t1b-westboss-t1b-westbosstwo-t1b-westkin-t1b-zfourcol-t1b-zfouraiscam-t1b-zfourtrojan-t1b-zfoursala-guard-meal-v1-ferry-pose-v1-reaper-meals-v1-t1b-swordpractice-fb3t3-fb3t6-fb3t7-t9-fb3twalk-yama-tea-assets-20261129",
     "./src/i18n.js": "./src/i18n.js?v=20261020-court-ferry",
     "./src/battle-scale.js?v=battle-anchor-20261012-k2-l2": "./src/battle-scale.js?v=20261016-boss-justice-workers-v1-r6",
     "./src/preload.js?v=h1-g5-h4-h5b-cane-trojan-zoom-intro-v3-sword-schools-skillatk-minigame-review-20261011-m2-layered-battle9-20261015-r1-k3m": "./src/preload.js?v=20261021-interrogation-roles",
-    "./src/room.js?v=minigame-review-20261011": "./src/room.js?v=yama-live-20261015-l4a-n1",
+    "./src/room.js?v=minigame-review-20261011": "./src/room.js?v=20261029-ui-jw-r3-scale-sentence-time-onboard-food-m1112-w1112-cook1-t1b-onebody-t1b-recovery-t1b-swordpractice-z1-room-rails-z1-room-trees-z1-room-tree-wind-pages-20261122-cliff-fb3t7-fb3t7b-t9-t10-fb3t10final-fb3t10cache-yama-tea-assets-20261129",
     "./src/minigames/training/host.js?v=minigame-review-20261011-fire-theme-v2": "./src/minigames/training/host.js?v=yama-live-20261015",
     "./src/minigames/training/sword-panel.js?v=minigame-review-20261011-fire-theme-v2": "./src/minigames/training/sword-panel.js?v=yama-live-20261015",
     "./src/yama-sword.js": "./src/yama-sword.js?v=yama-live-20261015",
@@ -2319,7 +2326,7 @@ dialog.frontier[open]{width:min(1120px,calc(100% - 24px));max-width:1120px;paddi
     "./src/yama-sword.js?v=20261009-f2-merge-f3-f4-sala-books-mirror-art-book-art-oriverse-25d-g1-g3b": "./src/yama-sword.js?v=yama-live-20261015",
     "./src/town-layout.js": "./src/town-layout.js?v=20261020-zone1-navigation",
     "./src/combat-sprites.js": "./src/combat-sprites.js?v=20261020-border-party",
-    "./src/scene.js": "./src/scene.js?v=20261021-worker-supplies",
+    "./src/scene.js": "./src/scene.js?v=20261110-gfx-w1112-cook1-cmix-z3fog-z234-questdamb-t2map-t1b-gpu-t1b-restore-t1b-onebody-t1b-railfront-t1b-mealseq-t1b-yomathat-t1b-cerberus-t1b-westfrontier-t1b-westboss-t1b-westbosstwo-t1b-zfourborder-t1b-zfourlumen-t1b-zfourlupin-t1b-zfourfinal-guard-meal-v1-reaper-meals-v1-fb3t5-fb3tlib-fb3t6-fb3t7-fb3twalk-watson-scan",
     "./src/town-terrain-repair.js": "./src/town-terrain-repair.js?v=20261021-flames-ground-r2",
     "./src/town-terrain.js": "./src/town-terrain.js?v=20261021-resume-loading",
     "./src/proximity.js": "./src/proximity.js?v=20261016-boss-justice-workers-v1-r6b",
@@ -2334,11 +2341,11 @@ dialog.frontier[open]{width:min(1120px,calc(100% - 24px));max-width:1120px;paddi
     "./src/preload.js": "./src/preload.js?v=20261021-interrogation-roles",
     "./src/asset-preload.js": "./src/asset-preload.js?v=20261016-boss-justice-workers-v1-r6",
     "./src/sfx.js": "./src/sfx.js?v=20261029-clean-404",
-    "./src/ui.js": "./src/ui.js?v=20261029-clean-404",
+    "./src/ui.js": "./src/ui.js?v=20261110-questrewards-w1112-cook1-poses-homegate-bossskills-questdamb-cardscared-t1bugs-t2map-t1b-crowd-t1b-gpu-t1b-restore-t1b-onebody-t1b-border-t1b-guardcd-t1b-loading-t1b-docbonus-t1b-framehold-t1b-lamp-t1b-recovery-t1b-wanthong-t1b-yomathat-t1b-gate-t1b-boatman-t1b-guanyin-t1b-lian-t1b-ryujin-t1b-cerberus-t1b-westarrival-t1b-westfrontier-t1b-westcases-t1b-westcasesb-t1b-westeirlin-t1b-westboss-t1b-westbosstwo-t1b-westkin-t1b-zfourborder-t1b-zfourcol-t1b-zfourlumen-t1b-zfouraiscam-t1b-zfourtrojan-t1b-zfourwat-t1b-zfoursala-t1b-zfourlupin-t1b-zfourlupinb-t1b-zfourreturnui-t1b-zfourfinal-t1b-stringa-t1b-stringc-t1b-kopose-t1b-koguard-t1b-summonicon-t1b-finalarrival-ferry-camera-v1-return-guards-v1-t1b-swordpractice-t1b-canteen-th-z1-room-rails-fb3-fb3t2-fb3t3-fb3t4-fb3t5-fb3tlib-fb3tlib2-fb3t6-fb3t7-t8-t9-fb3twalk-blade-scrap-r2-eye-r2-west-r2-west-a7-r2-water-cave-r2-water-cave-art-r2-water-cave-flow-handbook-owner-cuts-owner-bag-v3-outfit-icons-v2-yama-tea-assets-20261129-watson-scan",
     "./src/asset-preload.js?v=yama-live-20261015": "./src/asset-preload.js?v=20261016-boss-justice-workers-v1-r6",
     "./src/combat-sprites.js?v=night-v1": "./src/combat-sprites.js?v=20261020-border-party",
     "./src/game.js?v=minigame-review-20261011-j-k1d-l3-l1-l2-l5": "./src/game.js?v=20261021-worker-supplies",
-    "./src/scene.js?v=mapfx-m1-l1": "./src/scene.js?v=20261021-worker-supplies",
+    "./src/scene.js?v=mapfx-m1-l1": "./src/scene.js?v=20261110-gfx-w1112-cook1-cmix-z3fog-z234-questdamb-t2map-t1b-gpu-t1b-restore-t1b-onebody-t1b-railfront-t1b-mealseq-t1b-yomathat-t1b-cerberus-t1b-westfrontier-t1b-westboss-t1b-westbosstwo-t1b-zfourborder-t1b-zfourlumen-t1b-zfourlupin-t1b-zfourfinal-guard-meal-v1-reaper-meals-v1-fb3t5-fb3tlib-fb3t6-fb3t7-fb3twalk-watson-scan",
     "./src/town-night-effects.js?v=night-v1": "./src/town-night-effects.js?v=20261016-boss-justice-workers-v1-r6",
     "./src/town-scenery.js?v=l1": "./src/town-scenery.js?v=20261021-flames-ground-r2",
     "./src/town-shade.js?v=l1": "./src/town-shade.js?v=20261016-boss-justice-workers-v1-r6b",
@@ -2346,14 +2353,14 @@ dialog.frontier[open]{width:min(1120px,calc(100% - 24px));max-width:1120px;paddi
     "./src/battle-formation.js?v=20261015-k2": "./src/battle-formation.js?v=20261021-town-repairs",
     "./src/dungeon-view.js": "./src/dungeon-view.js?v=20261021-worker-supplies",
     "./src/dungeon-view.js?v=l5": "./src/dungeon-view.js?v=20261021-worker-supplies",
-    "./src/data.js": "./src/data.js?v=20261021-interrogation-roles",
-    "./src/data.js?v=minigame-review-20261011": "./src/data.js?v=20261021-interrogation-roles",
+    "./src/data.js": "./src/data.js?v=20261110-battlefx-w1112-bossskills-questdamb-f3-t1b-status-t1b-guardcd-t1b-docbonus-t1b-rtext-t1b-lamp-t1b-wanthong-t1b-gate-t1b-wukong-t1b-lian-t1b-ryujin-t1b-cerberus-t1b-westarrival-t1b-westfrontier-t1b-westcases-t1b-westcasesb-t1b-westeirlin-t1b-westboss-t1b-westbosstwo-t1b-westkin-t1b-zfourcol-t1b-zfourlumen-t1b-zfouraiscam-t1b-zfourtrojan-t1b-zfoursala-t1b-zfourlupin-t1b-zfourlupinb-t1b-zfourfinal-t1b-stringc-t1b-stringe-t1b-storynames-return-guards-v1-t1b-arrivalen-fb3t3-fb3t5-fb3tlib-t8-blade-scrap-r2-eye-r2-water-cave-r2-water-cave-b-yama-tea-assets-20261129",
+    "./src/data.js?v=minigame-review-20261011": "./src/data.js?v=20261110-battlefx-w1112-bossskills-questdamb-f3-t1b-status-t1b-guardcd-t1b-docbonus-t1b-rtext-t1b-lamp-t1b-wanthong-t1b-gate-t1b-wukong-t1b-lian-t1b-ryujin-t1b-cerberus-t1b-westarrival-t1b-westfrontier-t1b-westcases-t1b-westcasesb-t1b-westeirlin-t1b-westboss-t1b-westbosstwo-t1b-westkin-t1b-zfourcol-t1b-zfourlumen-t1b-zfouraiscam-t1b-zfourtrojan-t1b-zfoursala-t1b-zfourlupin-t1b-zfourlupinb-t1b-zfourfinal-t1b-stringc-t1b-stringe-t1b-storynames-return-guards-v1-t1b-arrivalen-fb3t3-fb3t5-fb3tlib-t8-blade-scrap-r2-eye-r2-water-cave-r2-water-cave-b-yama-tea-assets-20261129",
     "./src/cases.js": "./src/cases.js?v=n3b",
     "./src/cases-asia.js": "./src/cases-asia.js?v=n3b",
     "./src/battle-turns.js": "./src/battle-turns.js?v=20261016-boss-justice-workers-v1",
     "./src/battle-background.js": "./src/battle-background.js?v=20261016-boss-justice-workers-v1",
     "./src/dungeon-art.js": "./src/dungeon-art.js?v=20261020-frontier-scale",
-    "./src/frontier.js": "./src/frontier.js?v=20261021-worker-supplies",
+    "./src/frontier.js": "./src/frontier.js?v=20261110-battlefx-t1b-restore-t1b-yomathat-t1b-lian-fb3t5-fb3tlib-courtyard-v1",
     "./src/zone-travel.js": "./src/zone-travel.js?v=20261021-interrogation-roles",
     "./src/npc-stand.js": "./src/npc-stand.js?v=20261016-boss-justice-workers-v1",
     "./src/nira-combat.js": "./src/nira-combat.js?v=20261020-border-party",
@@ -2375,7 +2382,7 @@ dialog.frontier[open]{width:min(1120px,calc(100% - 24px));max-width:1120px;paddi
 }</script>
 <script type="module" src="src/preload.js?v=20261021-interrogation-roles"></script>
 <script type="module" src="src/cover-fx-h5b.js?v=h5b-intro-v3-coverfx-i2a"></script>
-<script type="module" src="src/ui.js?v=20261029-clean-404"></script>
+<script type="module" src="src/ui.js?v=20261110-questrewards-w1112-cook1-poses-homegate-bossskills-questdamb-cardscared-t1bugs-t2map-t1b-crowd-t1b-gpu-t1b-restore-t1b-onebody-t1b-border-t1b-guardcd-t1b-loading-t1b-docbonus-t1b-framehold-t1b-lamp-t1b-recovery-t1b-wanthong-t1b-yomathat-t1b-gate-t1b-boatman-t1b-guanyin-t1b-lian-t1b-ryujin-t1b-cerberus-t1b-westarrival-t1b-westfrontier-t1b-westcases-t1b-westcasesb-t1b-westeirlin-t1b-westboss-t1b-westbosstwo-t1b-westkin-t1b-zfourborder-t1b-zfourcol-t1b-zfourlumen-t1b-zfouraiscam-t1b-zfourtrojan-t1b-zfourwat-t1b-zfoursala-t1b-zfourlupin-t1b-zfourlupinb-t1b-zfourreturnui-t1b-zfourfinal-t1b-stringa-t1b-stringc-t1b-kopose-t1b-koguard-t1b-summonicon-t1b-finalarrival-ferry-camera-v1-return-guards-v1-t1b-swordpractice-t1b-canteen-th-z1-room-rails-fb3-fb3t2-fb3t3-fb3t4-fb3t5-fb3tlib-fb3tlib2-fb3t6-fb3t7-t8-t9-fb3twalk-blade-scrap-r2-eye-r2-west-r2-west-a7-r2-water-cave-r2-water-cave-art-r2-water-cave-flow-handbook-owner-cuts-owner-bag-v3-outfit-icons-v2-yama-tea-assets-20261129-watson-scan"></script>
 <div class="review-toolbar"><small>AVEGEE · ตรวจระบบ · ใช้เซฟในหน่วยความจำ</small><select id="review-biome" aria-label="ฉากต่อสู้"><option value="">เมือง</option><option value="volcano">ภูเขาไฟ</option><option value="ice">น้ำแข็ง</option><option value="forest">ป่า</option></select><button id="review-battle">คิวต่อสู้</button><button id="review-trial">สอบสวน</button><button id="review-dungeon">ดันเจี้ยน</button><button id="review-port">ท่าเรือ</button><a href="output/zone1-2d/index.html">แผนที่</a></div><script type="module">
 import {openBattle,openDungeon,openHarbour,openTrial} from './src/ui.js?v=20261029-clean-404';
 import {DUNGEON_CHECKPOINTS} from './src/dungeon-view.js';
