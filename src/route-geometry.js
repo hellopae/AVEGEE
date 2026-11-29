@@ -1,6 +1,7 @@
 import {BORDER34_REDRAW_MASK,BORDER34_REDRAW_CORRIDOR} from './frontier-walkmask-west-cyberhell-redraw.js';
 import {BORDER23_REDRAW_MASK,BORDER23_REDRAW_CORRIDOR} from './frontier-walkmask-asia-west-redraw.js';
-import {BORDER12_MASK} from './frontier-walkmask-th-asia-b12.js';
+import {BORDER12_REDRAW} from './frontier-layout-th-asia.js';
+import {FRONTIER_CINEMATIC} from './frontier-view-metrics.js';
 import {BORDER34_CHECKPOINT_VERTEX,BORDER34_TREES} from './frontier-walkmask-west-cyberhell.js';
 import {BORDER23_CHECKPOINT_VERTEX} from './frontier-walkmask-asia-west.js';
 import {FRONTIER_CORRIDOR_MASK} from './frontier-walkmask-th-asia.js';
@@ -15,9 +16,7 @@ import {FRONTIER_CORRIDOR_MASK} from './frontier-walkmask-th-asia.js';
 //   1. put the picture in place (`background`, 16:9 RGB at 1672x941 or 3344x1882, the trail must follow `corridor`)
 //   2. set `enabled: true`
 export const FALLBACK_CORRIDOR = Object.freeze([[.12,.22],[.19,.25],[.21,.28],[.20,.31],[.26,.33],[.32,.38],[.37,.43],[.42,.43],[.47,.40],[.48,.36],[.54,.35],[.59,.34],[.63,.39],[.69,.43],[.74,.47],[.79,.51],[.77,.55],[.74,.58],[.72,.62],[.67,.63],[.63,.64],[.60,.68],[.58,.72],[.53,.75],[.62,.77],[.67,.80],[.72,.85],[.78,.87],[.84,.85],[.88,.80],[.91,.79]].map(Object.freeze));
-// B12 v3: non-checkpoint vertices fitted to the broad repainted stair/rail interiors.
-// Entry, exit and all three checkpoint vertices retain their owner positions.
-export const DUNGEON_CORRIDOR = Object.freeze([[0.12,0.22],[0.1794258,0.2369819],[0.2093301,0.272051],[0.2314593,0.325186],[0.2703349,0.3411265],[0.3289474,0.3878852],[0.3767943,0.4112646],[0.4204958,0.4323339],[0.4665072,0.4102019],[0.4886364,0.3793836],[0.5406699,0.360255],[0.5938995,0.3390011],[0.632177,0.381509],[0.6889952,0.4218916],[0.7416268,0.4675877],[0.791388,0.5047959],[0.8313397,0.5494155],[0.7811005,0.5951116],[0.729067,0.6365569],[0.6836124,0.6546227],[0.6537081,0.685441],[0.617823,0.7088204],[0.5855263,0.7332625],[0.53,0.75],[0.6196172,0.7630181],[0.6698565,0.8182784],[0.7200957,0.8618491],[0.7799043,0.8777896],[0.8438995,0.8607864],[0.8869617,0.8182784],[0.91,0.79]].map(Object.freeze));
+export const DUNGEON_CORRIDOR = BORDER12_REDRAW.corridor;
 export const LEGACY_CORRIDOR = Object.freeze([[.5,.925],[.5,.78],[.43,.65],[.53,.49],[.48,.35],[.5,.19]].map(Object.freeze));
 export const LEGACY_CHECKPOINT_PROGRESS = Object.freeze([.25,.52,.79]);
 
@@ -41,13 +40,13 @@ const row = (id, o) => ({
 /** The table.  `foes` = the foe kinds of the route's three checkpoints (zone-travel.js DUNGEON_ROUTES). */
 export const ROUTE_GEOMETRY = {
   'th:asia': row('th:asia', {
-    // B12 pilot: retain story anchors; use the floor traced on the wider repaint.
-    corridor:DUNGEON_CORRIDOR,
-    walkMask:BORDER12_MASK,
-    enabled:true, geometryVersion:2, background:'img/frontier-route/zone1-2-v6.webp', patrolFoe:[2,3,2,5,3,5],
-    ambient:{ trees:[], waterfalls:[], leafArea:null, flowUrl:'img/frontier-route/zone1-2-v6-flow.webp', treeArt:{red:'img/frontier-route/tree-maple-v2.webp',green:'img/frontier-route/tree-pine-v2.webp',lightgreen:'img/frontier-route/tree-bamboo-v2.webp'}, treeAnchors:{"green":[0.567556297,0.958841463],"red":[0.569224354,0.987804878],"lightgreen":[0.510842369,0.971036585]} },
-    // Checkpoint 2 is Zone 1's boss cave: locked until checkpoint 1 is done, the guide waits there, the zone event fights.
-    bossCave:{ zone:'th', checkpoint:2, eventKey:'thBorderBoss', breachKey:'frontierBreach', guide:[.055,.01], interactReach:.065 },
+    corridor:DUNGEON_CORRIDOR,checkpointVertex:BORDER12_REDRAW.checkpointVertex,
+    walkMask:BORDER12_REDRAW.walkMask,pads:[],
+    enabled:true,geometryVersion:3,background:'img/frontier-route/zone1-2-v7.webp',patrolFoe:[2,3,2,5,3,5],
+    scenery:BORDER12_REDRAW.scenery,
+    zoomLevels:[1.7,2.03].map(scale=>scale/FRONTIER_CINEMATIC.scale),
+    ambient:{trees:[],waterfalls:[],leafArea:null,flowUrl:'img/frontier-route/zone1-2-v7-flow.webp'},
+    bossCave:{zone:'th',checkpoint:2,eventKey:'thBorderBoss',breachKey:'frontierBreach',guide:BORDER12_REDRAW.guide,interactReach:.065},
   }),
   'asia:west': row('asia:west', {
     enabled:true, geometryVersion:2, background:'img/frontier-route/zone2-3-v4.webp', foes:[6,7,9],

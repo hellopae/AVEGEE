@@ -9,25 +9,25 @@ import { dungeonBackground } from '../src/dungeon-art.js';
 
 const game = () => { const g = { zone:'th', bossCleared:{}, zoneSave:{}, zoneEvents:{} }; initializeZoneTravel(g); return g; };
 
-test('Zone 1-2 preserves story anchors and uses owner mask/tree layout', () => {
-  assert.equal(DUNGEON_CORRIDOR.length, 31);
-  assert.deepEqual(DUNGEON_CORRIDOR[0], [.12,.22]); assert.deepEqual(DUNGEON_CORRIDOR[30], [.91,.79]);
+test('Zone 1-2 places the three story events on the redrawn road', () => {
+  assert.equal(DUNGEON_CORRIDOR.length, 29);
+  assert.deepEqual(DUNGEON_CORRIDOR[0], [176/1672,208/941]); assert.deepEqual(DUNGEON_CORRIDOR.at(-1), [1515/1672,721/941]);
   const r = ROUTE_GEOMETRY['th:asia'];
-  assert.deepEqual([...r.checkpointVertex], [7,15,23]);
-  assert.deepEqual(r.pads.map(p => [...p]), [[.12,.22,.052,.036],[.26,.33,.062,.035],[.42,.43,.042,.028],[.53,.75,.085,.042],[.91,.79,.042,.033]]);
+  assert.deepEqual([...r.checkpointVertex], [6,13,21]);
+  assert.deepEqual(r.pads.map(p => [...p]), []);
   assert.deepEqual([...r.patrolProgress], [.08,.19,.32,.48,.66,.90]);
   assert.deepEqual(DUNGEON_PATROLS.map(p => [p.id, p.progress, p.foe, p.level, p.name]),
     [0,1,2,3,4,5].map(i => [`th:asia:patrol:${i}`, [.08,.19,.32,.48,.66,.90][i], [2,3,2,5,3,5][i], 1 + Math.floor(i / 2), 'ปีศาจลาดตระเวน']));
   assert.deepEqual(dungeonPatrols('th:asia'), DUNGEON_PATROLS);
-  assert.equal(dungeonBackground('th', 'th:asia', 1), 'img/frontier-route/zone1-2-v6.webp');
+  assert.equal(dungeonBackground('th', 'th:asia', 1), 'img/frontier-route/zone1-2-v7.webp');
   assert.equal(r.ambient.trees.length, 0); assert.equal(r.ambient.waterfalls.length, 0);
-  assert.equal(r.ambient.flowUrl, 'img/frontier-route/zone1-2-v6-flow.webp');
-  // checkpoints sit on the trail at vertices 7 / 15 / 23 (the cave is the third)
-  assert.deepEqual(DUNGEON_CHECKPOINTS.map(p => p.map(v => +v.toFixed(2))), [[.42,.43],[.79,.50],[.53,.75]]);
+  assert.equal(r.ambient.flowUrl, 'img/frontier-route/zone1-2-v7-flow.webp');
+  // The cave courtyard is the third story checkpoint.
+  assert.deepEqual(DUNGEON_CHECKPOINTS.map(p => p.map(v => +v.toFixed(2))), [[.41,.42],[.85,.55],[.50,.73]]);
   assert.deepEqual(dungeonCheckpointProgress('th:asia'), DUNGEON_PROGRESS);
-  assert.deepEqual(r.bossCave, { zone:'th', checkpoint:2, eventKey:'thBorderBoss', breachKey:'frontierBreach', guide:[.055,.01], interactReach:.065 });
+  assert.deepEqual(r.bossCave, { zone:'th', checkpoint:2, eventKey:'thBorderBoss', breachKey:'frontierBreach', guide:r.bossCave.guide, interactReach:.065 });
   assert.deepEqual(routeBossCave('th:asia'), r.bossCave);
-  assert.equal(dungeonWalkable([.12,.22], 'th:asia'), true); assert.equal(dungeonWalkable([.53,.78], 'th:asia'), true); assert.equal(dungeonWalkable([.5,.1], 'th:asia'), false);
+  assert.equal(dungeonWalkable(DUNGEON_CORRIDOR[0], 'th:asia'), true); assert.equal(dungeonWalkable(DUNGEON_CHECKPOINTS[2], 'th:asia'), true); assert.equal(dungeonWalkable([.5,.1], 'th:asia'), false);
 });
 
 test('route 3-4 uses its independent owner floor and ordinary checkpoints', () => {
@@ -65,6 +65,6 @@ test('Zone 1-2 cave rules still come from its row: boss at checkpoint 2, locked 
   for (let i = 0; i < 2; i++) { const e = nextDungeonEncounter(g); resolveDungeonEncounter(g, e.token, true); }
   const cave = nextDungeonEncounter(g); assert.equal(cave.boss, true);
   assert.equal(resolveDungeonEncounter(g, cave.token, true), false, 'a boss checkpoint cannot be won as an ordinary fight');
-  const anchor = dungeonGuideAnchor(g), c = dungeonPoint(DUNGEON_PROGRESS[2]);
-  assert.ok(Math.abs(anchor[0] - (c[0] + .055)) < 1e-12 && Math.abs(anchor[1] - (c[1] + .01)) < 1e-12);
+  const anchor = dungeonGuideAnchor(g);
+  assert.ok(Math.abs(anchor[0] - (916/1672)) < 1e-12 && Math.abs(anchor[1] - (679/941)) < 1e-12);
 });

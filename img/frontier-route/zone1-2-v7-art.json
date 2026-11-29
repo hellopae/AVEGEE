@@ -1,0 +1,53 @@
+{
+  "source": "img/frontier-route/zone1-2-v7.webp",
+  "sha256": "1078dbff4d0fb7cf84df5f6d4f3157d62ff08626a831294979598cf57d998a06",
+  "detailSize": [
+    3344,
+    1882
+  ],
+  "tiles": [
+    {
+      "tile": "northwest",
+      "native": [
+        1672,
+        941
+      ],
+      "inliers": 277,
+      "detailTrust": 0.753
+    },
+    {
+      "tile": "northeast",
+      "native": [
+        1672,
+        941
+      ],
+      "inliers": 428,
+      "detailTrust": 0.779
+    },
+    {
+      "tile": "southwest",
+      "native": [
+        1672,
+        941
+      ],
+      "inliers": 376,
+      "detailTrust": 0.743
+    },
+    {
+      "tile": "southeast",
+      "native": [
+        1672,
+        941
+      ],
+      "inliers": 354,
+      "detailTrust": 0.773
+    }
+  ],
+  "flow": "img/frontier-route/zone1-2-v7-flow.webp",
+  "kindCells": {
+    "2": 205,
+    "3": 335,
+    "4": 1446,
+    "5": 901
+  }
+}

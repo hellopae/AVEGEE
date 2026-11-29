@@ -26,11 +26,12 @@ test('B12 zoom fits complete image at desktop/390 and max camera keeps hero in v
   const x=Math.max(w-FRONTIER_WORLD.w*scale,Math.min(0,w/2-.53*1672*scale));assert.ok(.53*1672*scale+x>=0&&.53*1672*scale+x<=w);
  }
 });
-test('B12 removes overlay trees/falls and pins new flow to v6 without changing other route FX',()=>{
+test('B12 removes overlay trees/falls and registers flow to v7 without changing other route FX',()=>{
  const a=ROUTE_GEOMETRY['th:asia'].ambient;assert.deepEqual(a.trees,[]);assert.deepEqual(a.waterfalls,[]);assert.equal(a.leafArea,null);
- assert.equal(a.flowUrl,'img/frontier-route/zone1-2-v6-flow.webp');
- const trace=JSON.parse(readFileSync('output/coordination/2026-10-30-b12-fx/flow-trace.json'));
+ assert.equal(a.flowUrl,'img/frontier-route/zone1-2-v7-flow.webp');
+ const trace=JSON.parse(readFileSync('img/frontier-route/zone1-2-v7-art.json'));
  assert.equal(trace.sha256,createHash('sha256').update(readFileSync(trace.source)).digest('hex'),'flow trace belongs to the shipped painting');
+ assert.equal(trace.flow,a.flowUrl);assert.deepEqual(trace.detailSize,[3344,1882]);
  for(const k of [2,3,4,5])assert.ok(trace.kindCells[k]>100,`surface ${k} exists`);
  assert.equal(ROUTE_GEOMETRY['asia:west'].ambient.waterfallAnchors.length,4);assert.equal(ROUTE_GEOMETRY['asia:west'].ambient.waterfalls.length,0);assert.equal(ROUTE_GEOMETRY['west:cyberhell'].ambient.trees.length,0);assert.equal(ROUTE_GEOMETRY['west:cyberhell'].ambient.bakedTrees.length,28);
 });

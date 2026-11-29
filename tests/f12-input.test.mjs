@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const manifest=JSON.parse(readFileSync(new URL('../img/manifest.json',import.meta.url)));
 globalThis.fetch=async()=>({ok:true,json:async()=>manifest});
-globalThis.Image=class {complete=true;naturalWidth=512;naturalHeight=1024;set src(v){this._src=v;if(v==='img/frontier-route/zone1-2-v6-flow.webp'){this.naturalWidth=1;this.naturalHeight=1;}if(v==='img/frontier-route/zone1-2-v6.webp'){this.naturalWidth=3344;this.naturalHeight=1882;}queueMicrotask(()=>this.onload?.());}get src(){return this._src;}};
+globalThis.Image=class {decode(){return Promise.resolve();}complete=true;naturalWidth=512;naturalHeight=1024;set src(v){this._src=v;if(v==='img/frontier-route/zone1-2-v7-flow.webp'){this.naturalWidth=1;this.naturalHeight=1;}if(v.includes('zone1-2-v7/terrain-')){this.naturalWidth=1672;this.naturalHeight=v.includes('terrain-0-')?940:942;}queueMicrotask(()=>this.onload?.());}get src(){return this._src;}};
 const drawn=[];let captureDraw=false;
 const ctx=new Proxy({getImageData:()=>({data:new Uint8ClampedArray(4)}),drawImage(...args){if(captureDraw)drawn.push(args);},createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}})}, {get:(o,k)=>o[k]??(()=>{}),set:(o,k,v)=>{o[k]=v;return true;}});
 const node=()=>({getContext:()=>ctx,handlers:{},addEventListener(k,f){this.handlers[k]=f;},removeEventListener(){},focus(){},setPointerCapture(){},remove(){}});
@@ -15,28 +15,32 @@ let root;
 globalThis.document={documentElement:{},createElement(tag){if(tag==='canvas')return node();const main=node(),mini=node(),status=node(),loading=node(),guide=node(),challenge=node(),menu=node();
  main.parentElement={insertAdjacentHTML(){},getBoundingClientRect:()=>({width:size,height:800})};main.getBoundingClientRect=()=>({left:0,top:0,width:size,height:800});
  root={...node(),classList:{add(){}},querySelectorAll:()=>[],main,mini,querySelector:s=>({'.dungeon-stage':main.parentElement,'[data-zoom="less"]':node(),'[data-zoom="more"]':node(),'[data-zoom="overview"]':node(),'.dungeon-stage > canvas':main,'.dungeon-minimap':mini,'.dungeon-status':status,'.dungeon-load':loading,'.dungeon-guide':guide,'.dungeon-challenge':challenge,'[data-action="menu"]':menu})[s]};return root;}};
+const {routeRow}=await import('../src/route-geometry.js');
+const layout=routeRow('th:asia'),pixel=([x,y])=>[x/1672,y/941];
+const branchGoals=[[557,582],[895,65],[1450,535],[965,904],[692,727],[829,619]].map(pixel);
 const view=await import('../src/dungeon-view.js');const travel=await import('../src/zone-travel.js');const {frontierCameraTarget}=await import('../src/frontier-view-metrics.js');
 await new Promise(r=>setImmediate(r));
+const settle=()=>new Promise(resolve=>setImmediate(resolve));
 const tick=(ms=16)=>{clock+=ms;frame(clock);};
 const pos=g=>Object.values(g.zoneTravel.active.position);
 function game(ready=true){const g={zone:'th',bossCleared:{th:true},zoneEvents:{th:{thBorderBoss:'cleared'}},save(){}};travel.initializeZoneTravel(g);travel.beginDungeon(g,'asia');if(ready)for(let i=0;i<3;i++){const e=travel.nextDungeonEncounter(g);travel.resolveDungeonEncounter(g,e.token,true);}g.zoneTravel.active.patrolDefeated=travel.dungeonPatrols('th:asia').map(p=>p.id);return g;}
-function click(g,p){const cam=frontierCameraTarget(size,800,pos(g)),e={pointerId:1,clientX:cam.x+p[0]*1672*cam.scale,clientY:cam.y+p[1]*941*cam.scale};root.main.handlers.pointerdown(e);root.main.handlers.pointerup(e);}
+function click(g,p){const cam=frontierCameraTarget(size,800,pos(g),false,layout.zoomLevels[0]),e={pointerId:1,clientX:cam.x+p[0]*1672*cam.scale,clientY:cam.y+p[1]*941*cam.scale};root.main.handlers.pointerdown(e);root.main.handlers.pointerup(e);}
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
-for(const width of [1280,390])test(`F12 input ${width}: real view click handler reaches six branches, key and joystick use 2D positions`,()=>{
+for(const width of [1280,390])test(`F12 input ${width}: real view click handler reaches six branches, key and joystick use 2D positions`,async()=>{
  size=width;
- for(const goal of [[.357,.636],[.59,.247],[.889,.596],[.575,.946],[.435,.735],[.512,.525]]){
-  const g=game(),destroy=view.mountDungeonView({append(){}},g);for(let i=0;i<3;i++)tick();click(g,goal);
+ for(const goal of branchGoals){
+  const g=game(),destroy=view.mountDungeonView({append(){}},g);await settle();for(let i=0;i<3;i++)tick();click(g,goal);
   for(let i=0;i<1800&&distance(pos(g),goal)>.001;i++){tick(50);assert.ok(view.dungeonWalkable(pos(g)));}
   assert.ok(distance(pos(g),goal)<.001,`${width} click endpoint ${goal}: ${pos(g)}`);destroy();
  }
- const g=game(),destroy=view.mountDungeonView({append(){}},g);tick();const before=pos(g);
+ const g=game(),destroy=view.mountDungeonView({append(){}},g);await settle();tick();const before=pos(g);
  root.main.handlers.keydown({key:'d',preventDefault(){}});for(let i=0;i<10;i++)tick();windowHandlers.keyup({key:'d'});assert.ok(pos(g)[0]>before[0]);
  const after=pos(g);root.main.handlers.pointerdown({pointerId:1,clientX:100,clientY:100});root.main.handlers.pointermove({pointerId:1,clientX:140,clientY:130});for(let i=0;i<10;i++)tick();root.main.handlers.pointerup({pointerId:1});assert.ok(distance(after,pos(g))>.001);assert.ok(view.dungeonWalkable(pos(g)));destroy();
 });
-test('F12 input: held directional keys can traverse all six branch paths',()=>{
+test('F12 input: held directional keys can traverse all six branch paths',async()=>{
  size=390;
- for(const goal of [[.357,.636],[.59,.247],[.889,.596],[.575,.946],[.435,.735],[.512,.525]]){
-  const g=game(),destroy=view.mountDungeonView({append(){}},g),path=view.dungeonPath(view.dungeonPoint(0),goal);tick();
+ for(const goal of branchGoals){
+  const g=game(),destroy=view.mountDungeonView({append(){}},g),path=view.dungeonPath(view.dungeonPoint(0),goal);await settle();tick();
   let previous=[];
   for(const waypoint of path){
    for(let guard=0;guard<7000;guard++){
@@ -51,23 +55,26 @@ test('F12 input: held directional keys can traverse all six branch paths',()=>{
   for(const key of previous)windowHandlers.keyup({key});assert.ok(distance(pos(g),goal)<.001);destroy();
  }
 });
-test('F12 input: mount migrates old save to allowed cell; click and held key cannot bypass first checkpoint',()=>{
+test('F12 input: mount migrates old save to allowed cell; click and held key cannot bypass first checkpoint',async()=>{
  const g=game(false);g.zoneTravel.active.position={x:.79,y:.51};const destroy=view.mountDungeonView({append(){}},g),limit=view.dungeonCheckpointProgress('th:asia')[0]-view.DUNGEON_GATE_GAP;   // Q4-2: the road ends .006 before the gate
- assert.ok(view.dungeonCellProgress(pos(g))<=limit);tick();click(g,[.575,.946]);for(let i=0;i<50;i++)tick();
+ assert.ok(view.dungeonCellProgress(pos(g))<=limit);await settle();tick();click(g,[.575,.946]);for(let i=0;i<50;i++)tick();
  root.main.handlers.keydown({key:'d',preventDefault(){}});for(let i=0;i<300;i++){tick();assert.ok(view.dungeonCellProgress(pos(g))<=limit);}windowHandlers.keyup({key:'d'});destroy();
 });
-test('legacy tree fixture: trees and Yama share root-y draw ordering at an occlusion position',async()=>{
- const {ROUTE_GEOMETRY}=await import('../src/route-geometry.js');
- const {BORDER12_TREES}=await import('../src/frontier-walkmask-th-asia-b12.js');
- const ambient=ROUTE_GEOMETRY['th:asia'].ambient;ambient.trees=BORDER12_TREES;
+test('A layered tree shares depth order with Yama at the bridge approach',async()=>{
+ size=1280;
+ const g=game();
+ const tree=layout.scenery.layers.find(layer=>layer.x===1142);
+ g.zoneTravel.active.position={x:1202/1672,y:617/941};
+ const destroy=view.mountDungeonView({append(){}},g);
  try{
- const tree=ROUTE_GEOMETRY['th:asia'].ambient.trees.find(t=>view.dungeonWalkable([t.x,t.y-.018]));assert.ok(tree);
- const g=game();g.zoneTravel.active.position={x:tree.x,y:tree.y-.018};const destroy=view.mountDungeonView({append(){}},g);drawn.length=0;captureDraw=true;tick();captureDraw=false;
- const cam=frontierCameraTarget(size,800,pos(g)),ty=cam.y+tree.y*941*cam.scale;
- const treeDraw=drawn.findIndex(a=>a[0]?.src===ROUTE_GEOMETRY['th:asia'].ambient.treeArt[tree.kind]&&Math.abs(a[2]+a[4]*ROUTE_GEOMETRY['th:asia'].ambient.treeAnchors[tree.kind][1]-ty)<.01);
- const heroDraw=drawn.findIndex(a=>/hero-yama|yama.*walk|hero.*walk/.test(a[0]?.src||''));
- assert.ok(treeDraw>=0,'overlapping tree was drawn');assert.ok(heroDraw>=0,'Yama was drawn');assert.ok(heroDraw<treeDraw,'tree crown drawn over Yama behind root');destroy();
- }finally{ambient.trees=[];}
+  await settle();drawn.length=0;captureDraw=true;tick();captureDraw=false;
+  const cam=frontierCameraTarget(size,800,pos(g),false,layout.zoomLevels[0]);
+  const treeDraw=drawn.findIndex(a=>a[0]?.src===tree.src&&a[1]===Math.round(cam.x+tree.x*cam.scale));
+  const heroDraw=drawn.findIndex(a=>/hero-yama|yama.*walk|hero.*walk/.test(a[0]?.src||''));
+  assert.ok(treeDraw>=0,'overlapping tree was drawn');
+  assert.ok(heroDraw>=0,'Yama was drawn');
+  assert.ok(heroDraw<treeDraw,'tree crown drawn above Yama behind the root');
+ }finally{captureDraw=false;destroy();}
 });
 
 test('B5b: actual route view retains cave position after all checkpoints before ruler victory',()=>{
@@ -79,16 +86,17 @@ test('B5b: actual route view retains cave position after all checkpoints before 
 });
 
 
-test('B12 v3: 3344x1882 background draws in the same normalized navigation world',()=>{
+test('B12 v7: high-resolution tiles draw in the normalized navigation world',async()=>{
  size=1280;const g=game(),destroy=view.mountDungeonView({append(){}},g);
  try{
-  drawn.length=0;captureDraw=true;tick();captureDraw=false;
-  const cam=frontierCameraTarget(size,800,pos(g));
-  const art=drawn.find(a=>a[0]?.src==='img/frontier-route/zone1-2-v6.webp'&&a[3]>180);
-  assert.ok(art,'full scene was rendered');
-  assert.deepEqual([art[0].naturalWidth,art[0].naturalHeight],[3344,1882]);
-  assert.deepEqual(art.slice(1),[cam.x,cam.y,1672*cam.scale,941*cam.scale]);
-  const goal=[.53,.75];click(g,goal);
+  await settle();drawn.length=0;captureDraw=true;tick();captureDraw=false;
+  const cam=frontierCameraTarget(size,800,pos(g),false,layout.zoomLevels[0]);
+  const art=drawn.find(a=>a[0]?.src===layout.scenery.tiles[0].src&&a[3]>180);
+  assert.ok(art,'the visible native-detail tile was drawn');
+  assert.deepEqual([art[0].naturalWidth,art[0].naturalHeight],[1672,940]);
+  assert.deepEqual(art.slice(1),[Math.round(cam.x),Math.round(cam.y),
+    Math.round(cam.x+836*cam.scale)-Math.round(cam.x),Math.round(cam.y+470*cam.scale)-Math.round(cam.y)]);
+  const goal=pixel([843,685]);click(g,goal);
   for(let i=0;i<1800&&distance(pos(g),goal)>.001;i++)tick(50);
   assert.ok(distance(pos(g),goal)<.001,'normalized click reaches cave with double-size artwork');
  }finally{captureDraw=false;destroy();}

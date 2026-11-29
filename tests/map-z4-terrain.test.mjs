@@ -97,6 +97,8 @@ test('MAP-Z4: unchanged fallback and routes retain their baseline, allowing B12 
       // Authenticate the pre-B12 fixture against the unchanged MAP-Z4 baseline.
       assert.equal(createHash('sha256').update(base.replace(current,original)).digest('hex'),hash);
       const normalize=text=>text
+        .replace("import {BORDER12_REDRAW} from './frontier-layout-th-asia.js';\n",'')
+        .replace("import {FRONTIER_CINEMATIC} from './frontier-view-metrics.js';\n",'')
         .replace(/import \{BORDER12_MASK(?:,BORDER12_TREES)?\} from '\.\/frontier-walkmask-th-asia-b12\.js';\n/,'')
         .replace(/import \{[^}]+\} from '\.\/frontier-walkmask-th-asia\.js';/,"import OWNER from './frontier-walkmask-th-asia.js';")
         .replace(/export const DUNGEON_CORRIDOR = .*?;\n/,'B12_CORRIDOR\n')

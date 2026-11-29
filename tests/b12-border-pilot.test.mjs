@@ -47,9 +47,9 @@ test('B12: repaint migration keeps cleared checkpoints and current-format positi
  const {initializeZoneTravel}=await import('../src/zone-travel.js');
  for(let checkpoint=0;checkpoint<=3;checkpoint++){
   const g={zone:'th',bossCleared:{th:true}},cleared=Array.from({length:checkpoint},(_,i)=>`th:asia:${i}`);
-  initializeZoneTravel(g,{version:1,visited:{th:true},ports:{th:true},active:{route:'th:asia',checkpoint,cleared,position:{x:.65,y:.53},guidePosition:{x:.65,y:.53},attempt:7,pending:'stale-battle'}});
+  initializeZoneTravel(g,{version:1,visited:{th:true},ports:{th:true},active:{route:'th:asia',checkpoint,cleared,geometryVersion:2,position:{x:.65,y:.53},guidePosition:{x:.65,y:.53},attempt:7,pending:'stale-battle'}});
   const a=g.zoneTravel.active;assert.ok(a);assert.deepEqual(a.cleared,cleared);assert.equal(a.checkpoint,checkpoint);assert.equal(a.attempt,7);
-  assert.equal(a.pending,null);assert.equal(a.geometryVersion,2);assert.equal(a.guidePosition,null);
+  assert.equal(a.pending,null);assert.equal(a.geometryVersion,3);assert.equal(a.guidePosition,null);
   assert.deepEqual([a.position.x,a.position.y],route.corridor[checkpoint?route.checkpointVertex[checkpoint-1]:0]);
   assert.ok(nav.walkable([a.position.x,a.position.y]));
   a.position={x:.512,y:.525};initializeZoneTravel(g);assert.deepEqual(g.zoneTravel.active.position,{x:.512,y:.525});

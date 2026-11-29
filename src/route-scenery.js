@@ -1,0 +1,31 @@
+const loadedScenery=new WeakMap();
+
+function loadPiece(piece,width,height){
+  const image=new Image();
+  image.src=piece.src;
+  return image.decode().then(()=>({
+    image,
+    x:piece.x/width,y:piece.y/height,w:piece.w/width,h:piece.h/height,
+    depth:piece.depth/height
+  }));
+}
+
+export function loadRouteScenery(scenery){
+  if(loadedScenery.has(scenery))return loadedScenery.get(scenery);
+  const {size:[width,height],tiles,layers}=scenery;
+  const load=piece=>loadPiece(piece,width,height);
+  const pending=Promise.all([Promise.all(tiles.map(load)),Promise.all(layers.map(load))])
+    .then(([terrain,foreground])=>({terrain,foreground}))
+    .catch(error=>{loadedScenery.delete(scenery);throw error;});
+  loadedScenery.set(scenery,pending);
+  return pending;
+}
+
+export function drawSceneryPiece(ctx,piece,{x,y,w,h},viewport){
+  const left=x+piece.x*w,top=y+piece.y*h;
+  const right=x+(piece.x+piece.w)*w,bottom=y+(piece.y+piece.h)*h;
+  if(right<=0||bottom<=0||left>=viewport.width||top>=viewport.height)return;
+  // Round the shared edges so adjacent tiles meet at the same destination pixel.
+  const x0=Math.round(left),y0=Math.round(top);
+  ctx.drawImage(piece.image,x0,y0,Math.round(right)-x0,Math.round(bottom)-y0);
+}

@@ -24,7 +24,11 @@ test('overview contains the complete map and scales every actor with the terrain
 });
 
 test('frontier decoration trunks stay outside the walkable road',async()=>{
- const {FRONTIER_TREES}=await import('../src/frontier-ambient.js');
+ const {routeRow}=await import('../src/route-geometry.js');
  const {dungeonWalkable}=await import('../src/dungeon-view.js');
- for(const p of FRONTIER_TREES)assert.equal(dungeonWalkable([p.x,p.y]),false,`tree trunk ${p.x},${p.y}`);
+ const {layers,size:[width,height]}=routeRow('th:asia').scenery;
+ for(const p of layers.filter(p=>p.src.includes('/tree-'))){
+  const root=[(p.x+p.w*.56)/width,p.depth/height];
+  assert.equal(dungeonWalkable(root),false,`tree trunk ${p.src} at ${root}`);
+ }
 });

@@ -6,6 +6,7 @@ import {bindMapZoom} from './map-zoom-controls.js?v=20261030-b12-fx';
 import {createRouteFlow} from './route-flow.js?v=20261030-b12-fx';
 import {mapActorHeight,routeCharacterScale} from './character-scale.js';
 import {ROUTE_FOREGROUND,drawRouteForeground} from './route-occlusion.js';
+import {loadRouteScenery,drawSceneryPiece} from './route-scenery.js';
 import {createFrontierNavigation} from './dungeon-navigation.js';
 import {drawFrontierAmbient,drawFrontierTree,drawFrontierWeather} from './frontier-ambient.js';
 import {FRONTIER_WORLD,frontierActorHeight,frontierCameraTarget,FRONTIER_CINEMATIC} from './frontier-view-metrics.js';
@@ -272,13 +273,13 @@ function drawStartMarker(ctx,routeId,screen,reach,w,cam,t,reduced){
 export const BORDER_ZOOM=Object.freeze([1,1.5]);
 function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},onLeave=()=>{},onMenu=()=>{},onChallenge=()=>{},onMerchant=()=>{},onGuide=()=>{},onHud=()=>{},isPaused=()=>false}={}) {
   if(!dungeonStatus(g)) throw new Error('An unlocked active dungeon route is required');
-  const routeId=dungeonStatus(g).route.id,points=dungeonCheckpointProgress(routeId);
+  const routeId=dungeonStatus(g).route.id,points=dungeonCheckpointProgress(routeId),routeLayout=routeRow(routeId);
   const point=v=>dungeonPoint(v,routeId);
   const root=document.createElement('section'); root.className='dungeon-view';
   root.innerHTML=dungeonShell('คุยกับผู้ตรวจการ · ออกเดินทาง');
   container.append(root);
   // A repainted route opts into the shared B12 zoom/HUD/flow implementation.
-  const enhanced=!!routeRow(routeId).ambient.flowUrl;
+  const enhanced=!!routeLayout.ambient.flowUrl||!!routeLayout.scenery;
   if(enhanced){
     root.classList.add('b12-fx');
     root.querySelector('.dungeon-stage').insertAdjacentHTML('beforeend',`<div class="dungeon-zoom town-camera-controls"><button type="button" data-zoom="less" aria-label="ซูมออก / Zoom out">−</button><button type="button" data-zoom="more" aria-label="ซูมเข้า / Zoom in">+</button></div><nav class="dungeon-hud-left" aria-label="ผู้เล่น"><button type="button" data-hud="profile" aria-label="โปรไฟล์"><img src="img/hero-yama-profile.webp" alt=""></button><button type="button" data-hud="manual" aria-label="คู่มือ"><img src="img/ui/icon-book.webp" alt=""></button><button type="button" data-hud="bag" aria-label="กระเป๋า"><img src="img/ui/icon-bag.webp" alt=""></button></nav><nav class="dungeon-hud-right" aria-label="เมนู"><button type="button" data-hud="pause" aria-label="พัก"><img src="img/ui/icon-pause.webp" alt=""></button><button type="button" data-hud="settings" aria-label="ตั้งค่า"><img src="img/ui/icon-setting2.webp" alt=""></button></nav>`);
@@ -306,10 +307,12 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
   let encounterCooldown=g.dungeonChaseCooldown?CHASE.cooldownMs:0;g.dungeonChaseCooldown=false;
   const niraMotion={face:1,moving:false,distance:0},guideMotion={face:1,moving:false,distance:0};
   let joystick=null,pointerStart=null,pinching=false;
-  const flow=enhanced?createRouteFlow(routeRow(routeId).ambient.flowUrl):null;
+  const flow=routeLayout.ambient.flowUrl?createRouteFlow(routeLayout.ambient.flowUrl):null;
+  let scenery=null,sceneryFailed=false;
   const keys=new Set(),handlers=[];
   const listen=(node,name,fn,options)=>{node.addEventListener(name,fn,options);handlers.push(()=>node.removeEventListener(name,fn,options));};
-  const zoom=enhanced?bindMapZoom({less:root.querySelector('[data-zoom="less"]'),more:root.querySelector('[data-zoom="more"]'),overview:null,surface:canvas,levels:BORDER_ZOOM,level:0,gestures:true,onGestureEnd:()=>{pinching=false;},onGesture:()=>{pinching=true;pointerStart=null;joystick=null;target=null;keys.clear();}}):null;
+  const zoomLevels=routeLayout.zoomLevels||BORDER_ZOOM;
+  const zoom=enhanced?bindMapZoom({less:root.querySelector('[data-zoom="less"]'),more:root.querySelector('[data-zoom="more"]'),overview:null,surface:canvas,levels:zoomLevels,level:0,gestures:true,onGestureEnd:()=>{pinching=false;},onGesture:()=>{pinching=true;pointerStart=null;joystick=null;target=null;keys.clear();}}):null;
   if(enhanced)root.querySelectorAll('[data-hud]').forEach(button=>listen(button,'click',()=>{target=null;keys.clear();pointerStart=null;joystick=null;save();onHud(button.dataset.hud);}));
   const limit=()=>{const s=dungeonStatus(g);return s?.ready||s?.checkpoint>=points.length?1:points[s?.checkpoint||0]-DUNGEON_GATE_GAP;};
   const saved=g.zoneTravel.active.position;
@@ -329,6 +332,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
   let exitLatch=!!(dungeonStatus(g)?.ready&&dungeonAtExit(g));// standing at the gate on mount (reload / failed arrival) must step away first
   let startLatch=true;// the route begins on the start arrow: no bounce back to the post until Yama steps away and returns
   const syncBackground=status=>{
+    if(routeLayout.scenery&&!sceneryFailed)return;
     const src=dungeonBackground(g.zone,status.route.id,status.checkpoint);
     if(src===backgroundSrc)return;
     backgroundSrc=src;loading.hidden=false;loading.textContent='กำลังโหลดฉากชายแดน…';
@@ -346,7 +350,15 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     image=backgrounds.get(src);
     if(image.complete&&image.naturalWidth)loading.hidden=true;
   };
-  syncBackground(dungeonStatus(g));
+  if(routeLayout.scenery){
+    loading.hidden=false;
+    loading.textContent='กำลังโหลดฉากชายแดน…';
+    loadRouteScenery(routeLayout.scenery).then(result=>{
+      if(!destroyed){scenery=result;loading.hidden=true;}
+    }).catch(()=>{
+      if(!destroyed){sceneryFailed=true;syncBackground(dungeonStatus(g));}
+    });
+  }else syncBackground(dungeonStatus(g));
   const resize=()=>{
     const rect=canvas.parentElement.getBoundingClientRect();width=Math.max(320,rect.width);height=Math.max(260,rect.height);
     const dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
@@ -356,7 +368,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
   observer?.observe(canvas.parentElement);listen(window,'resize',resize);resize();
   const world=()=>FRONTIER_WORLD;
   function camera(dt) {
-    const base=frontierCameraTarget(width,height,position,false,zoom?BORDER_ZOOM[zoom.level]:1);
+    const base=frontierCameraTarget(width,height,position,false,zoom?zoomLevels[zoom.level]:1);
     const f=reduced.matches?1:1-Math.exp(-dt/FRONTIER_CINEMATIC.smoothingMs);cam.x+=(base.x-cam.x)*f;cam.y+=(base.y-cam.y)*f;cam.scale+=(base.scale-cam.scale)*f;
   }
   const screenPoint=p=>{const w=world();return [cam.x+p[0]*w.w*cam.scale,cam.y+p[1]*w.h*cam.scale];};
@@ -369,7 +381,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
   function update(dt) {
     const status=dungeonStatus(g);if(!status)return;
     syncBackground(status);
-    if(isPaused())return;
+    if(isPaused()||(routeLayout.scenery&&!scenery&&!sceneryFailed))return;
     enemyTime+=dt;
     const old=[...position],oldFollower=[...follower],oldGuide=[...guidePosition];
     // Q4-3: which way Yama is pushing (held key / drag / next waypoint of a tapped route) — an enemy only starts a fight when she walks toward it.
@@ -433,7 +445,10 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
   }
   function render(t) {
     ctx.clearRect(0,0,width,height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';const w=world();
-    if(image.complete&&image.naturalWidth) ctx.drawImage(image,cam.x,cam.y,w.w*cam.scale,w.h*cam.scale);
+    const mapRect={x:cam.x,y:cam.y,w:w.w*cam.scale,h:w.h*cam.scale},viewport={width,height};
+    if(scenery){
+      for(const piece of scenery.terrain)drawSceneryPiece(ctx,piece,mapRect,viewport);
+    }else if(image.complete&&image.naturalWidth)ctx.drawImage(image,mapRect.x,mapRect.y,mapRect.w,mapRect.h);
     flow?.draw(ctx,{time:t,reduced:reduced.matches,paused:isPaused(),x:cam.x,y:cam.y,w:w.w*cam.scale,h:w.h*cam.scale,width,height});
     if(isWildernessRoute(routeId))drawFrontierAmbient(ctx,{time:t,reduced:reduced.matches,x:cam.x,y:cam.y,w:w.w*cam.scale,h:w.h*cam.scale,...routeRow(routeId).ambient,trees:[]});
     const snowArea=routeId==='asia:west'?[.48,0,1,1]:routeId==='west:cyberhell'?[0,0,.5,1]:null;
@@ -447,7 +462,11 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     // the playfield clear of geographic captions and use the footer/minimap for progress.
     const hero=position,nira=follower;
     const actors=[{p:hero,kind:'yama'},{p:nira,kind:'nira'},...routeRow(routeId).ambient.trees.map(tree=>({p:[tree.x,tree.y],kind:'tree',tree}))];
-    for(const foreground of ROUTE_FOREGROUND[routeId]||[])actors.push({p:[0,foreground.depth],kind:'foreground',foreground});
+    if(scenery){
+      for(const piece of scenery.foreground)actors.push({p:[0,piece.depth],kind:'scenery',piece});
+    }else if(!routeLayout.scenery){
+      for(const foreground of ROUTE_FOREGROUND[routeId]||[])actors.push({p:[0,foreground.depth],kind:'foreground',foreground});
+    }
     const nextEnemies=new Map(dungeonEnemyPositions(g,enemyTime+100).map(e=>[e.id,e]));
     for(const enemy of dungeonEnemyPositions(g,enemyTime))actors.push({p:enemy.position,kind:'enemy',enemy});
     if(bossGuideWaiting(g)){actors.push({p:dungeonGuideAnchor(g),kind:'guide'});}
@@ -456,7 +475,8 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     if(merchantShown())actors.push({p:merchantSpot,kind:'merchant'});
     if(bossGuideFollowing(g))actors.push({p:guidePosition,kind:'guide',following:true});
     actors.sort((a,b)=>a.p[1]-b.p[1]).forEach(a=>{
-      if(a.kind==='foreground'){drawRouteForeground(ctx,image,a.foreground,{x:cam.x,y:cam.y,w:w.w*cam.scale,h:w.h*cam.scale});return;}
+      if(a.kind==='scenery'){drawSceneryPiece(ctx,a.piece,mapRect,viewport);return;}
+      if(a.kind==='foreground'){drawRouteForeground(ctx,image,a.foreground,mapRect);return;}
       const p=screenPoint(a.p),h=frontierActorHeight(a.kind,cam.scale,routeId),animationTime=reduced.matches?0:t;
       if(a.kind==='tree'){drawFrontierTree(ctx,a.tree,{x:p[0],y:p[1],height:w.h*cam.scale,image:treeImages[a.tree.kind],anchor:treeImages[a.tree.kind]?.frontierAnchor});return;}
       ctx.fillStyle='rgba(10,8,14,.28)';ctx.beginPath();ctx.ellipse(p[0],p[1]-h*.025,h*.22,h*.065,0,0,Math.PI*2);ctx.fill();
@@ -477,7 +497,11 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
       drawStandee(ctx,'hero-yama',p[0],p[1],h,animationTime,'👑',face,false,g.zone);
     });
     drawFrontierWeather(ctx,{routeId,time:t,paused:enhanced?isPaused():g.paused,reduced:reduced.matches,x:cam.x,y:cam.y,w:w.w*cam.scale,h:w.h*cam.scale});
-    mc.clearRect(0,0,180,110);if(image.complete&&image.naturalWidth)mc.drawImage(image,0,0,180,110);
+    mc.clearRect(0,0,180,110);
+    if(scenery){
+      const bounds={x:0,y:0,w:180,h:110},size={width:180,height:110};
+      for(const piece of scenery.terrain)drawSceneryPiece(mc,piece,bounds,size);
+    }else if(image.complete&&image.naturalWidth)mc.drawImage(image,0,0,180,110);
     if(maskEpoch!==gpuLossEpoch())paintMask();
     mc.drawImage(miniMask,0,0,180,110);
     mc.fillStyle='#fff';mc.beginPath();mc.arc(hero[0]*180,hero[1]*110,3,0,Math.PI*2);mc.fill();
@@ -487,7 +511,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
   const tick=t=>{if(destroyed)return;const dt=last?Math.min(50,t-last):16;last=t;update(dt);if(destroyed)return;if(!isPaused()){camera(dt);fxTime+=dt;}render(enhanced?fxTime:t);frame=requestAnimationFrame(tick);};
   const pointerPoint=e=>{const r=canvas.getBoundingClientRect(),w=world();return [(e.clientX-r.left-cam.x)/(w.w*cam.scale),(e.clientY-r.top-cam.y)/(w.h*cam.scale)];};
   listen(canvas,'pointerdown',e=>{
-    if(g.battle||g.pendingRecovery||dungeonStatus(g)?.pending)return;
+    if((routeLayout.scenery&&!scenery&&!sceneryFailed)||g.battle||g.pendingRecovery||dungeonStatus(g)?.pending)return;
     if(pinching)return;
     canvas.focus();canvas.setPointerCapture?.(e.pointerId);
     pointerStart={x:e.clientX,y:e.clientY,id:e.pointerId,dragged:false};

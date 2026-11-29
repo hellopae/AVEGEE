@@ -8,7 +8,8 @@ test('T3/2: two zoom levels, medium (default, = the old 1x) and near, and the wh
   const dv = src('src/dungeon-view.js');
   assert.match(dv, /BORDER_ZOOM=Object\.freeze\(\[1,1\.5\]\)/);
   assert.doesNotMatch(dv, /data-zoom="overview"/, 'no whole-map button on the border routes');
-  assert.match(dv, /levels:BORDER_ZOOM,level:0/);
+  assert.match(dv, /zoomLevels=routeLayout\.zoomLevels\|\|BORDER_ZOOM/);
+  assert.match(dv, /levels:zoomLevels,level:0/);
   const medium = frontierCameraTarget(390, 844, [.5, .5], false, 1), near = frontierCameraTarget(390, 844, [.5, .5], false, 1.5);
   assert.ok(near.scale > medium.scale, 'near is closer than medium');
 });
