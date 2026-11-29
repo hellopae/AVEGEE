@@ -1,0 +1,57 @@
+{
+  "background": "th/courtyard.webp",
+  "size": [
+    1672,
+    941
+  ],
+  "pieces": [
+    {
+      "src": "th/west-shrine.webp",
+      "at": [
+        236,
+        209
+      ],
+      "sortY": 0.366548
+    },
+    {
+      "src": "th/west-fence.webp",
+      "at": [
+        233,
+        348
+      ],
+      "sortY": 0.446619
+    },
+    {
+      "src": "th/east-fence.webp",
+      "at": [
+        1243,
+        344
+      ],
+      "sortY": 0.44306
+    },
+    {
+      "src": "th/southeast-fence.webp",
+      "at": [
+        1128,
+        604
+      ],
+      "sortY": 0.701068
+    },
+    {
+      "src": "th/southwest-post.webp",
+      "at": [
+        576,
+        683
+      ],
+      "sortY": 0.94484
+    },
+    {
+      "src": "th/southeast-post.webp",
+      "at": [
+        937,
+        681
+      ],
+      "sortY": 0.94484
+    }
+  ]
+}

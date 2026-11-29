@@ -48,6 +48,7 @@ import { escortCrewPosition, soulWalkPosition } from './escort.js';
 import { t as tr } from './i18n.js';
 import { lockedByEvent } from './unlocks.js';
 import { cityFireOn, gateControlled, drawCityFire, drawControlledMark } from './city-fire.js';   // FB3-L4 / L5
+import { drawWatsonScan, stopWatsonScan } from './watson-scan.js?v=scan-v1';
 import { waitingEvents } from './npc-stand.js';
 
 export const UI_SCALE_MAP = 1.2;
@@ -741,6 +742,8 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     const motion = actorWalkMotion(guard, t, g.zone);
     const h = mapActorHeight('guard');
     const meal = guard.mealSeq;
+    const scanAllowed = g.zone === 'cyberhell' && !reduced && !motion.moving && !meal && !guard.teaRest;
+    if (!scanAllowed) stopWatsonScan(guard);
     spot_(guard.x, guard.y, h * CHAR_SCALE_MAP);
     at(guard.y, () => {
       const mealKey = meal && `crew-guard-${meal.phase}`;
@@ -748,6 +751,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
       if (meal && !hasMealPose) mealMark(ctx, guard.x, guard.y - h * CHAR_SCALE_MAP, meal, t);
       if (sel && sel.kind === 'guard') ring(ctx, guard.x, guard.y, t, 34);
       shade(guard.x, guard.y, h * CHAR_SCALE_MAP, c => {
+        if (scanAllowed && drawWatsonScan(c, guard, h * CHAR_SCALE_MAP, motion.face, t)) return;
         if (meal) {
           mapStandee(c, hasMealPose ? mealKey : GUARD.img, guard.x, guard.y, h, t, '🛡️', guard.face || motion.face, false, g.zone);
           return;

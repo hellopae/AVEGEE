@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ทดลองเลเยอร์ประตูชายแดน</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #211923; color: #f3e7d8; font: 16px system-ui, sans-serif; }
+  main { margin: 0 auto; max-width: 1210px; padding: 16px; }
+  header { display: flex; gap: 10px 20px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  h1 { margin: 0; font-size: 20px; }
+  select { margin-left: 5px; }
+  canvas { display: block; width: 100%; height: auto; border: 1px solid #b2905d; touch-action: manipulation; }
+  p { margin: 10px 0 0; }
+</style>
+<main>
+  <header>
+    <h1>ทดลองเลเยอร์ประตูชายแดน</h1>
+    <label>ฉาก <select id="zone"><option value="th">สุวรรณภูมิ · b1</option><option value="asia">บูรพา · b2</option><option value="west">ปัจฉิม · b3</option><option value="cyberhell">นรกเครือข่าย · b4</option></select></label>
+    <label><input id="foreground" type="checkbox" checked> ใช้ชั้นบังตัวละคร</label>
+  </header>
+  <canvas id="map" width="1672" height="941" aria-label="ลานประตูชายแดน"></canvas>
+  <p>คลิกหรือแตะตำแหน่งที่ต้องการดูว่ายามาจะอยู่หน้าหรือหลังสิ่งก่อสร้างในจุดนั้น</p>
+</main>
+<script>
+const manifest = {"th":{"background":"th/courtyard.webp","size":[1672,941],"pieces":[{"src":"th/west-shrine.webp","at":[236,209],"sortY":0.366548},{"src":"th/west-fence.webp","at":[233,348],"sortY":0.446619},{"src":"th/east-fence.webp","at":[1243,344],"sortY":0.44306},{"src":"th/southeast-fence.webp","at":[1128,604],"sortY":0.701068},{"src":"th/southwest-post.webp","at":[576,683],"sortY":0.94484},{"src":"th/southeast-post.webp","at":[937,681],"sortY":0.94484}]},"asia":{"background":"asia/courtyard.webp","size":[1672,941],"pieces":[{"src":"asia/left-roof.webp","at":[205,187],"sortY":0.418478},{"src":"asia/right-roof.webp","at":[1280,187],"sortY":0.434783},{"src":"asia/right-fence.webp","at":[1147,630],"sortY":0.737319},{"src":"asia/southwest-post.webp","at":[610,668],"sortY":0.898551},{"src":"asia/southeast-post.webp","at":[932,669],"sortY":0.898551}]},"west":{"background":"west/courtyard.webp","size":[1672,941],"pieces":[{"src":"west/supply-rack.webp","at":[251,259],"sortY":0.391304},{"src":"west/east-fence.webp","at":[1238,393],"sortY":0.494565},{"src":"west/east-marker.webp","at":[1374,455],"sortY":0.570652},{"src":"west/southwest-guardian.webp","at":[572,709],"sortY":0.891304},{"src":"west/southeast-guardian.webp","at":[948,707],"sortY":0.891304}]},"cyberhell":{"background":"cyberhell/courtyard.webp","size":[1672,941],"pieces":[{"src":"cyberhell/west-station.webp","at":[226,251],"sortY":0.430605},{"src":"cyberhell/west-pylons.webp","at":[225,405],"sortY":0.512456},{"src":"cyberhell/east-reactor.webp","at":[1126,207],"sortY":0.430605},{"src":"cyberhell/east-gate.webp","at":[1303,274],"sortY":0.510676},{"src":"cyberhell/southwest-post.webp","at":[668,649],"sortY":0.848754},{"src":"cyberhell/southeast-post.webp","at":[929,652],"sortY":0.848754}]}};
+const heroPaths = {
+  th: '../../../img/hero-yama.webp',
+  asia: '../../../img/Asia/hero-yama-asia.webp',
+  west: '../../../img/West/hero-yama-west.webp',
+  cyberhell: '../../../img/CyberHell/hero-yama-cyberhell.webp',
+};
+const canvas = document.querySelector('#map');
+const ctx = canvas.getContext('2d');
+const zones = document.querySelector('#zone');
+const foreground = document.querySelector('#foreground');
+let scene, revision = 0, lastTime = 0;
+let foot = [.49, .52], target = foot;
+
+async function loadImage(path) {
+  const image = new Image();
+  image.src = path;
+  await image.decode();
+  return image;
+}
+async function select(zone) {
+  const current = ++revision;
+  const { background, pieces } = manifest[zone];
+  const [plate, hero, ...overlays] = await Promise.all(
+    [loadImage('../../../img/frontier-courtyards/' + background), loadImage(heroPaths[zone]),
+      ...pieces.map(piece => loadImage('../../../img/frontier-courtyards/' + piece.src))]
+  );
+  if (current !== revision) return;
+  scene = {plate, hero, pieces: pieces.map((piece, i) => ({...piece, image:overlays[i]}))};
+  canvas.width = plate.naturalWidth;
+  canvas.height = plate.naturalHeight;
+  foot = [.49, .52];
+  target = foot;
+}
+function frame(time) {
+  const dt = Math.min(50, time - lastTime);
+  lastTime = time;
+  if (scene) {
+    const [x, y] = foot;
+    const [tx, ty] = target;
+    const distance = Math.hypot(tx - x, ty - y);
+    const step = distance ? Math.min(1, dt * .00036 / distance) : 0;
+    foot = [x + (tx - x) * step, y + (ty - y) * step];
+    const {plate, hero, pieces} = scene;
+    ctx.drawImage(plate, 0, 0);
+    const depth = foreground.checked ? pieces.slice() : [];
+    depth.push({sortY:foot[1], image:hero});
+    depth.sort((a,b) => a.sortY - b.sortY);
+    for (const {image, at} of depth) {
+      if (at) ctx.drawImage(image, ...at);
+      else {
+        const scale = canvas.height * .075 / image.naturalHeight;
+        const h = image.naturalHeight * scale, w = image.naturalWidth * scale;
+        ctx.drawImage(image, foot[0] * canvas.width - w / 2, foot[1] * canvas.height - h, w, h);
+      }
+    }
+  }
+  requestAnimationFrame(frame);
+}
+zones.addEventListener('change', () => select(zones.value));
+canvas.addEventListener('pointerdown', event => {
+  const rect = canvas.getBoundingClientRect();
+  target = [(event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height];
+});
+select(zones.value);
+requestAnimationFrame(frame);
+</script>
+</html>

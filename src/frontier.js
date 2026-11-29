@@ -28,6 +28,7 @@ import { drawStandee, drawHeroWalk } from './art.js';
 import { walkDirection } from './walk-direction.js';
 import { walkStridePx, walkSlices, walkDrawDistance, WALK_GRACE_MS } from './walk-motion.js';
 import { frontierWalkable, frontierPath, frontierSegmentClear, liveBlockers } from './frontier-navigation.js';
+import { FRONTIER_COURTYARD_ART, FRONTIER_COURTYARD_SIZE } from './frontier-courtyard-art.js';
 import {gpuLossEpoch} from './gpu-budget.js';
 
 // ทางเดินและสิ่งกีดขวางแต่ละโซนอยู่ใน frontier-navigation.js
@@ -143,7 +144,9 @@ export function makeFrontierWalk(cv, g, opts) {
   let walkDistance = 0, direction = 'down', simClock = 0, movedSim = -1e9;   // F1: นาฬิกาของการเดินเอง ไม่ผูกกับเฟรมวาด
   let bgCache = null;   // F1: ฉากที่ย่อ/ขยายตามจอแล้ว วาดทีเดียว (ดู draw)
 
-  const bgRec = loadImg(bg);
+  const courtyard = FRONTIER_COURTYARD_ART[g.zone];
+  const bgRec = loadImg(courtyard?.background || bg);
+  const foreground = (courtyard?.foreground || []).map(piece => ({ ...piece, image: loadImg(piece.src) }));
 
   const px = u => box.ox + u * box.w, py = v => box.oy + v * box.h;
   const unit = () => Math.min(box.w, box.h);
@@ -300,14 +303,26 @@ export function makeFrontierWalk(cv, g, opts) {
     }
 
     cameraTime = t;
-    if (bgRec.ok) drawFrontierAtmosphere(ctx,g.zone,box,t,!!reducedMotion?.matches);
-    if (bgRec.ok) drawFrontierBiome(ctx, { zone: g.zone, time: t, reduced: !!reducedMotion?.matches, x: box.ox, y: box.oy, w: box.w, h: box.h });   // Q5: snow + fog (zone 3), rain + lightning (zone 4)
+    if (bgRec.ok && !courtyard) drawFrontierAtmosphere(ctx,g.zone,box,t,!!reducedMotion?.matches);
+    const weather = { zone: g.zone, time: t, reduced: !!reducedMotion?.matches, x: box.ox, y: box.oy, w: box.w, h: box.h };
+    if (bgRec.ok && !courtyard) drawFrontierBiome(ctx, weather);
     const U = unit();
     // P5: ลูกศรทางออกบนพื้น (ไม่มีปุ่ม) — ประตูบนชี้ขึ้น · ทางล่างชี้ลง · ทางล่างจางกว่าถ้าเส้นทางนอกชายแดนยังไม่เปิด
     const reduced = !!reducedMotion?.matches, r = FRONTIER_EXIT_TRIGGER;
     drawExitMarker(ctx, px(GATE[0]), py(GATE[1]), { rx: r * box.w, ry: r * box.h, dir: [0, -1], u: U, t, alpha: 0.9, reduced });
     if (!invasion.length) drawExitMarker(ctx, px(FRONTIER_EXIT[0]), py(FRONTIER_EXIT[1]), { rx: r * box.w, ry: r * box.h, dir: [0, 1], u: U, t, alpha: opts.exitOpen?.() === false ? 0.45 : 0.9, reduced });
     const acts = [];
+    if (bgRec.ok) {
+      const [artWidth, artHeight] = FRONTIER_COURTYARD_SIZE;
+      const scaleX = box.w / artWidth, scaleY = box.h / artHeight;
+      for (const { x, y, sortY, image } of foreground) {
+        if (!image.ok) continue;
+        const im = image.el;
+        acts.push({ y: sortY, fn: () => {
+          ctx.drawImage(im, px(x / artWidth), py(y / artHeight), im.naturalWidth * scaleX, im.naturalHeight * scaleY);
+        } });
+      }
+    }
     for (const en of [...sess.enemies, ...crowd]) {
       const pose = swayPose(en, t, reduced);   // FB3-T5 (owner EV17): the border-boss army paces a short beat instead of standing still
       acts.push({ y: pose.y, fn: () => {
@@ -343,7 +358,11 @@ export function makeFrontierWalk(cv, g, opts) {
     acts.push({ y: NIRA[1], fn: () => drawStandee(ctx, 'crew-nira', px(NIRA[0]), py(NIRA[1]), U * ADULT_H * characterScale('nira'), t, '📋') });
     acts.sort((a, b) => a.y - b.y).forEach(o => o.fn());
     // Q5: cloud shadows fall over the floor and every actor; DOM buttons and labels sit above this canvas.
-    if (bgRec.ok) drawFrontierPostWeather(ctx, { zone: g.zone, time: t, reduced, x: box.ox, y: box.oy, w: box.w, h: box.h });
+    if (bgRec.ok && courtyard) {
+      drawFrontierAtmosphere(ctx, g.zone, box, t, reduced);
+      drawFrontierBiome(ctx, weather);
+    }
+    if (bgRec.ok) drawFrontierPostWeather(ctx, weather);
 
     // ปุ่ม "เริ่มต่อสู้" ลอย — DOM element ที่ ui.js ส่งเข้ามา ไฟล์นี้แค่โชว์/ซ่อน/จัดตำแหน่งเป็น %
     // (ใช้ % แทนพิกเซลจริง กันปัญหาขนาด canvas จริง (backing store) กับขนาด CSS ไม่ตรงกันตอน dpr>1)

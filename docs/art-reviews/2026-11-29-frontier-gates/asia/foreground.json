@@ -1,0 +1,49 @@
+{
+  "background": "asia/courtyard.webp",
+  "size": [
+    1672,
+    941
+  ],
+  "pieces": [
+    {
+      "src": "asia/left-roof.webp",
+      "at": [
+        205,
+        187
+      ],
+      "sortY": 0.418478
+    },
+    {
+      "src": "asia/right-roof.webp",
+      "at": [
+        1280,
+        187
+      ],
+      "sortY": 0.434783
+    },
+    {
+      "src": "asia/right-fence.webp",
+      "at": [
+        1147,
+        630
+      ],
+      "sortY": 0.737319
+    },
+    {
+      "src": "asia/southwest-post.webp",
+      "at": [
+        610,
+        668
+      ],
+      "sortY": 0.898551
+    },
+    {
+      "src": "asia/southeast-post.webp",
+      "at": [
+        932,
+        669
+      ],
+      "sortY": 0.898551
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "background": "west/courtyard.webp",
+  "size": [
+    1672,
+    941
+  ],
+  "pieces": [
+    {
+      "src": "west/supply-rack.webp",
+      "at": [
+        251,
+        259
+      ],
+      "sortY": 0.391304
+    },
+    {
+      "src": "west/east-fence.webp",
+      "at": [
+        1238,
+        393
+      ],
+      "sortY": 0.494565
+    },
+    {
+      "src": "west/east-marker.webp",
+      "at": [
+        1374,
+        455
+      ],
+      "sortY": 0.570652
+    },
+    {
+      "src": "west/southwest-guardian.webp",
+      "at": [
+        572,
+        709
+      ],
+      "sortY": 0.891304
+    },
+    {
+      "src": "west/southeast-guardian.webp",
+      "at": [
+        948,
+        707
+      ],
+      "sortY": 0.891304
+    }
+  ]
+}

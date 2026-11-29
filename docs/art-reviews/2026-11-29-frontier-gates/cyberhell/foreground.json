@@ -1,0 +1,57 @@
+{
+  "background": "cyberhell/courtyard.webp",
+  "size": [
+    1672,
+    941
+  ],
+  "pieces": [
+    {
+      "src": "cyberhell/west-station.webp",
+      "at": [
+        226,
+        251
+      ],
+      "sortY": 0.430605
+    },
+    {
+      "src": "cyberhell/west-pylons.webp",
+      "at": [
+        225,
+        405
+      ],
+      "sortY": 0.512456
+    },
+    {
+      "src": "cyberhell/east-reactor.webp",
+      "at": [
+        1126,
+        207
+      ],
+      "sortY": 0.430605
+    },
+    {
+      "src": "cyberhell/east-gate.webp",
+      "at": [
+        1303,
+        274
+      ],
+      "sortY": 0.510676
+    },
+    {
+      "src": "cyberhell/southwest-post.webp",
+      "at": [
+        668,
+        649
+      ],
+      "sortY": 0.848754
+    },
+    {
+      "src": "cyberhell/southeast-post.webp",
+      "at": [
+        929,
+        652
+      ],
+      "sortY": 0.848754
+    }
+  ]
+}

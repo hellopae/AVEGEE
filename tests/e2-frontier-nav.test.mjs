@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { FRONTIER_NAV, frontierWalkable, frontierPath, frontierSegmentClear } from '../src/frontier-navigation.js';
+import { FRONTIER_NAV_SOURCE } from '../src/frontier-navigation-source.js';
 import { clearFrontierSession, frontierSession, frontierAnchors } from '../src/frontier.js';
 
 // Read runtime anchors/ranges so moving a standee or spawn range cannot silently
@@ -51,12 +52,28 @@ for(const zone of Object.keys(FRONTIER_NAV)) {
   }
   assert.ok(tested>=30, 'adequate floor coverage');
  });
- test(`${zone}: source-mask discrepancy remains below 3%`, () => {
+ test(`${zone}: original source-mask discrepancy remains below 3%`, () => {
   const metrics=JSON.parse(readFileSync(new URL('../output/Codex/e2-preview/extraction-metrics.json',import.meta.url)))[zone];
-  assert.equal(metrics.runtime_geometry_sha256,createHash('sha256').update(JSON.stringify(FRONTIER_NAV[zone])).digest('hex'),'metrics must describe current runtime polygons');
+  assert.equal(metrics.runtime_geometry_sha256,createHash('sha256').update(JSON.stringify(FRONTIER_NAV_SOURCE[zone])).digest('hex'),'metrics must describe the polygons from the painted source');
   assert.ok(metrics.inliers>100);
   assert.ok(metrics.max_simplification_boundary_error_px <= .01*metrics.background_size[0], "simplification stays within 1% of background width");
   assert.ok(metrics.mismatch_percent<3, `cleaned reference: ${metrics.mismatch_percent}%`);
   assert.ok(metrics.raw_color_mismatch_percent<3, `raw paint detection: ${metrics.raw_color_mismatch_percent}%`);
+ });
+}
+
+for (const [zone, y, blockedBase] of [
+ ['asia', 287 / 562, [.208, .367]],
+ ['west', 282 / 562, [.198, .376]],
+]) {
+ test(`${zone}: the new left path connects to the courtyard and the structure base blocks walking`, () => {
+  const entrance = [.025, y];
+  route(zone, [.485, .35], entrance);
+  route(zone, entrance, [.5, .90]);
+  assert.ok(!frontierWalkable(zone, .05, y - .055), 'the upper railing blocks movement');
+  assert.ok(!frontierWalkable(zone, .05, y + .055), 'the lower railing blocks movement');
+  assert.ok(!frontierWalkable(zone, ...blockedBase), 'the structure base blocks movement');
+  assert.ok(!frontierSegmentClear(zone, [blockedBase[0], .33], [blockedBase[0], .46]));
+  route(zone, [blockedBase[0], .33], [blockedBase[0], .46]);
  });
 }

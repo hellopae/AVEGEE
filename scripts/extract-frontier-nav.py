@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Extract E2 polygons in runtime background coordinates (Python + OpenCV + NumPy).
-Read-only inputs; --write-nav replaces only FRONTIER_NAV, never pathfinding code.
+Read-only inputs; --write-nav replaces only FRONTIER_NAV_SOURCE, never pathfinding code.
 Run: python3 scripts/extract-frontier-nav.py --write-nav
 """
 import argparse
@@ -124,21 +124,19 @@ def main():
         navs[zone]=geometry(floor)
         refs[zone]=(reference,red,valid,aligned,floor.copy())
         meta[zone]={'source':name,**info,'simplification_epsilon_px': .0025*bg.shape[1]}
-    target=ROOT/'src/frontier-navigation.js'
+    target=ROOT/'src/frontier-navigation-source.js'
     if args.write_nav:
-        text=target.read_text()
-        start=text.index('function inPolygon')
         header='// Background-normalized E2 navigation, extracted 2026-10-08.\n'
         header+='// th: Map-Zone1-3.jpg; asia: Map-Zone2-4.jpg; west: Map-Zone3-5.jpg.\n'
         header+='// cyberhell: approved Map-Zone4-w.jpg red-mask source.\n'
         header+='// Regenerate with scripts/extract-frontier-nav.py --write-nav; portals and actors are documented there.\n'
-        body = 'export const FRONTIER_NAV = {\n'
+        body = 'export const FRONTIER_NAV_SOURCE = {\n'
         for zone,nav in navs.items():
             body += ' '+zone+': {\n  outer: '+json.dumps(nav['outer'],separators=(',',':'))+',\n  holes: '+json.dumps(nav['holes'],separators=(',',':'))+'\n },\n'
-        target.write_text(header+body+'};\n'+text[start:])
-    # Always preview actual exported runtime polygons, including if hand-edited.
+        target.write_text(header+body+'};\n')
+    # Compare the original painted masks with the corresponding extracted polygons.
     actual=json.loads(subprocess.check_output(['node','--input-type=module','-e',
-        "import {FRONTIER_NAV} from './src/frontier-navigation.js'; console.log(JSON.stringify(FRONTIER_NAV));"],cwd=ROOT))
+        "import {FRONTIER_NAV_SOURCE} from './src/frontier-navigation-source.js'; console.log(JSON.stringify(FRONTIER_NAV_SOURCE));"],cwd=ROOT))
     for zone,nav in actual.items():
         bg=cv2.imread(str(ROOT/f'img/theme-v4/frontier-{zone}.webp'))
         floor=raster(nav,bg.shape[:2]); blocked=floor==0

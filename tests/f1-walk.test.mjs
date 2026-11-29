@@ -134,8 +134,8 @@ test('frontier: scene image is resampled once, then blitted from a cached canvas
   calls.length = 0;
   for (let i = 0; i < 20; i++) rafCb(clock += 16);
   performance.now = orig; FW.destroy();
-  const full = calls.filter(c => c.length === 9 && c[0]?.src?.includes('frontier-cyberhell'));
+  const full = calls.filter(c => c.length === 9 && c[0]?.src?.endsWith('/cyberhell/courtyard.webp'));
   const blits = calls.filter(c => c[0]?.isCache && c.length === 9);
-  assert.equal(full.length, 1, 'the 1678px scene image is scaled exactly once');
+  assert.equal(full.length, 1, 'the courtyard image is scaled exactly once');
   assert.equal(blits.length, 20, 'one cached-canvas blit per frame');
 });

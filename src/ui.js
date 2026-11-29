@@ -103,7 +103,8 @@ import { AUDIO, saveAudio, unlock, sfx, powerSfx, isUltimatePower, playUltimate,
 import { preloadZone, prewarmZone } from './preload.js?v=h1-g5-h4-h5b-cane-trojan-zoom-intro-v3-sword-schools-skillatk-minigame-review-20261011-m2-layered-battle9-20261015-r1-k3m';
 import { createGame, loadSave, clearSave, sameLabel } from './game.js?v=minigame-review-20261011-j-k1d-l3-l1-l2-l5';
 import { GRAPHICS_MODES, getGraphicsMode, setGraphicsMode, frameDue } from './graphics-setting.js';   // GFX-1110
-import { setMapViewport, mapViewport, render as renderMap, toScene, hitStation, hitActor, afterlifeWalkPosition, nearBuild, hitFrontier, hitBuildPrompt, CHAR_SCALE_MAP, mapCharK, bossWalkPosition, soulMapPosition } from './scene.js?v=mapfx-m1-l1';
+import { setMapViewport, mapViewport, render as renderMap, toScene, hitStation, hitActor, afterlifeWalkPosition, nearBuild, hitFrontier, hitBuildPrompt, CHAR_SCALE_MAP, mapCharK, bossWalkPosition, soulMapPosition } from './scene.js?v=mapfx-m1-l1-watson-scan';
+import { startWatsonScan, stopWatsonScan } from './watson-scan.js?v=scan-v1';
 import { makeRoom } from './room.js?v=minigame-review-20261011';
 import { stepTo, nearestWalk, findPath } from './walk.js?v=k1d';
 import { soulKey, artUrl, img, zoneImg, bindZone, bindHeroStyle, warmZone, drawCrewWalk, drawStandee, drawHeroWalk, drawBoat } from './art.js';
@@ -1329,13 +1330,17 @@ function clampInView(d) {
 const talkHelpers = { walkPosition: afterlifeWalkPosition };
 let talkSess = null;        // { id, n, until } บับเบิลที่เปิดอยู่
 let pendingTalk = null;     // { id, at } แตะตัวละครไกล → เดินเข้าหา แล้วเปิดเองเมื่อถึง (D9) · ผู้เล่นเดินเอง/แตะที่อื่น = ยกเลิก
-function closeTalk() { ov.querySelectorAll('.mark.talk').forEach(e => e.remove()); talkSess = null; }
+function closeTalk() {
+  if (talkSess?.id === 'guard:0') stopWatsonScan(g.guard);
+  ov.querySelectorAll('.mark.talk').forEach(e => e.remove()); talkSess = null;
+}
 function bindOwnerQuestButtons(root){root.querySelectorAll('[data-quest-owner]').forEach(button=>button.onclick=event=>{event.stopPropagation();closeTalk();openOwnerQuests(button.dataset.questOwner);});}
 function showTalkLine() {
   const tg = talkSess && findTalkTarget(g, talkSess.id, talkHelpers);
   const line = tg && pickTalk(g, tg, { heroName: HERO_NAME, heroTitle: HERO_TITLE });
   if (!line) return closeTalk();
   talkSess.n++; talkSess.until = Date.now() + TALK_MS;
+  if (talkSess.n === 1 && tg.kind === 'guard' && g.zone === 'cyberhell') startWatsonScan(g.guard);
   const more = talkSess.n < TALK_MAX_LINES;
   const owner=tg.kind==='crew'?tg.key:tg.kind==='guard'?'guard':null;
   const questAction=owner?questOwnerButtonHtml(g,owner):'';

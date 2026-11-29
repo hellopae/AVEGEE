@@ -9,13 +9,15 @@ for(const zone of ['th','asia','west','cyberhell']) {
   assert.equal(frontierWalkable(zone,.01,.5),false);
  });
 }
-test('Thai annotated fences and tower block walking; clicks route around the tower',()=>{
- assert.equal(frontierWalkable('th',.20,.35),false);
- assert.equal(frontierWalkable('th',.75,.48),false);
- // Map-Zone1-3.jpg paints the former [.15,.32] start inside the tower.
- // Start on the north-west floor; retain the same obstacle and detour checks.
- let from=[.145,.265];assert.ok(frontierWalkable('th',...from));
- const path=frontierPath('th',from,[.28,.40]);assert.ok(path.length>1);
+test('Suvarnabhumi shrine and fences block walking; clicks route around the shrine',()=>{
+ assert.equal(frontierWalkable('th',.176,.34),false);
+ assert.equal(frontierWalkable('th',.766,.43),false);
+ assert.equal(frontierWalkable('th',.25,.96),false,'the river is outside the bridge');
+ // The floor immediately behind and in front of the shrine is connected around the side.
+ let from=[.175,.294];const target=[.175,.386];
+ assert.ok(frontierWalkable('th',...from));
+ const path=frontierPath('th',from,target);assert.ok(path.length>1);
+ assert.deepEqual(path.at(-1),target);
  for(const to of path){assert.ok(frontierSegmentClear('th',from,to));from=to;}
 });
 test('Zone-specific water, buildings and machinery block movement and destination clicks',()=>{
@@ -26,8 +28,8 @@ test('Zone-specific water, buildings and machinery block movement and destinatio
   assert.ok(frontierWalkable(zone,...from));
  }
 });
-test('approved cyber frontier mask blocks structures and connects side floor, gate and stairs',()=>{
- for(const p of [[.43,.265],[.575,.265],[.16,.5],[.7,.36],[.82,.48],[.3,.8]])assert.equal(frontierWalkable('cyberhell',...p),false,`blocked ${p}`);
+test('CyberHell courtyard blocks machinery and connects side floor, gate and stairs',()=>{
+ for(const p of [[.43,.265],[.61,.265],[.16,.5],[.7,.36],[.82,.48],[.3,.8]])assert.equal(frontierWalkable('cyberhell',...p),false,`blocked ${p}`);
  for(const p of [[.5,.19],[.46,.30],[.548,.30],[.23,.55],[.80,.58],[.5,.955]]){
   assert.ok(frontierWalkable('cyberhell',...p),`floor ${p}`);
   let from=[.485,.35];const path=frontierPath('cyberhell',from,p);assert.ok(path.length);
