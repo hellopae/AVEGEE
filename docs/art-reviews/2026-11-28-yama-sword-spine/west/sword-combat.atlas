@@ -1,0 +1,77 @@
+sword-swap.webp
+size: 1500, 1286
+filter: Linear, Linear
+repeat: none
+body-3
+bounds: 3, 3, 223, 455
+body-4
+bounds: 229, 3, 361, 386
+body-2
+bounds: 593, 3, 340, 361
+body-6
+bounds: 936, 3, 429, 355
+body-5
+bounds: 3, 461, 426, 354
+body-1
+bounds: 432, 461, 320, 348
+body-8
+bounds: 755, 461, 328, 348
+body-7
+bounds: 1086, 461, 389, 324
+default-4
+bounds: 3, 818, 194, 219
+fang-4
+bounds: 200, 818, 184, 211
+fang-8
+bounds: 387, 818, 204, 211
+default-8
+bounds: 594, 818, 204, 209
+default-3
+bounds: 801, 818, 45, 206
+fang-3
+bounds: 849, 818, 46, 204
+fang-1
+bounds: 898, 818, 194, 196
+default-1
+bounds: 1095, 818, 198, 195
+fang-2
+bounds: 3, 1040, 322, 180
+default-2
+bounds: 328, 1040, 327, 170
+default-6
+bounds: 658, 1040, 198, 124
+default-7
+bounds: 859, 1040, 182, 121
+fang-6
+bounds: 1044, 1040, 191, 118
+fang-7
+bounds: 1238, 1040, 178, 118
+default-5
+bounds: 3, 1223, 191, 60
+fang-5
+bounds: 197, 1223, 190, 60
+
+sword-reactions.webp
+size: 1350, 1191
+filter: Linear, Linear
+repeat: none
+idle-1
+bounds: 3, 3, 381, 422
+idle-2
+bounds: 387, 3, 381, 421
+idle-3
+bounds: 771, 3, 374, 422
+idle-4
+bounds: 3, 428, 382, 422
+idle-5
+bounds: 388, 428, 376, 421
+idle-6
+bounds: 767, 428, 377, 422
+hurt-1
+bounds: 3, 853, 294, 335
+hurt-2
+bounds: 300, 853, 298, 322
+hurt-3
+bounds: 601, 853, 275, 332
+hurt-4
+bounds: 879, 853, 307, 334

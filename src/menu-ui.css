@@ -65,6 +65,11 @@ dialog.bag[open]{
 .bag-equipment>b{color:#f3c264;overflow-wrap:anywhere}
 .bag-equipment small,.bag-lamp-slot small{color:var(--menu-muted);line-height:1.4}
 .bag-equipment .bag-equip-art{margin-top:auto}
+.bag-outfits .bag-equip-art{margin-top:0}
+@supports(grid-template-rows:subgrid){
+ .bag-outfits>.bag-equipment{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:5px}
+ .bag-outfits .bag-equipped,.bag-outfits button{grid-row:4}
+}
 .bag-equipment button{min-height:44px}
 .bag-equip-art,.bag-slot-art,.bag-helper-icon{display:grid;place-items:center;position:relative;isolation:isolate;background:#1c1117;border:1px solid #d2a050}
 .bag-equip-art{aspect-ratio:1}
@@ -198,3 +203,24 @@ dialog.rpg:has(.battle-command-dock)>.combat-arena{grid-column:1;grid-row:1;min-
 .pause-actions button:hover,.pause-actions button:focus-visible,.pause-modal .pause-actions button:focus-visible{outline:none;background:transparent;color:#ffe5ab;text-shadow:0 0 10px #efc665aa}
 .pause-actions button:active{background:transparent;color:#fff0c8}
 .pause-actions button:is(:hover,:focus-visible) img{filter:brightness(1.16) drop-shadow(0 0 8px #efc66599)}
+
+dialog.bag-use-animation[open]{
+  position:fixed;inset:0;margin:auto;display:grid;justify-items:center;isolation:isolate;
+  width:min(310px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;
+  padding:14px 16px 10px;border:1px solid #dfb466;border-radius:16px;
+  background:#291621;color:#fff6f1;
+}
+dialog.bag-use-animation::backdrop{background:rgba(10,4,6,.43)}
+.bag-use-animation h2{margin:2px 36px 0;text-align:center;font-size:clamp(17px,4.5vw,22px);line-height:1.35}
+.bag-use-close{
+  position:absolute;right:8px;top:8px;width:42px;height:42px;padding:0;
+  border:0;background:transparent;font-size:28px;line-height:1;color:#ffe1a1
+}
+.bag-use-close:focus-visible{outline:2px solid #ffe1a1;outline-offset:2px}
+.bag-use-stage{
+  position:relative;overflow:hidden;width:min(176px,46dvh,100%);aspect-ratio:220/320;
+}
+.bag-use-stage>img{height:100%;top:0;left:0;display:block;position:absolute;pointer-events:none}
+.bag-use-stage>img[hidden]{display:none}
+.bag-use-fallback{width:100%;object-fit:contain}
+.bag-use-sprite{max-width:none}

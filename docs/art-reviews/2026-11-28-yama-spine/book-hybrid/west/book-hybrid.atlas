@@ -1,0 +1,130 @@
+book-hybrid.webp
+size: 1260, 1326
+filter: Linear, Linear
+repeat: none
+head-idle-right-1
+bounds: 3, 3, 146, 181
+head-idle-right-2
+bounds: 152, 3, 142, 181
+head-idle-right-3
+bounds: 297, 3, 142, 181
+head-idle-right-4
+bounds: 442, 3, 146, 181
+head-walk-left
+bounds: 591, 3, 144, 173
+walk-up-5
+bounds: 738, 3, 158, 173
+head-idle-left-1
+bounds: 899, 3, 144, 173
+head-idle-left-2
+bounds: 1046, 3, 144, 173
+head-idle-left-3
+bounds: 3, 187, 144, 173
+head-idle-left-4
+bounds: 150, 187, 145, 173
+walk-up-4
+bounds: 298, 187, 159, 172
+walk-up-6
+bounds: 460, 187, 155, 172
+head-walk-right
+bounds: 618, 187, 153, 171
+walk-up-8
+bounds: 774, 187, 159, 170
+walk-down-6
+bounds: 936, 187, 152, 169
+walk-up-2
+bounds: 1091, 187, 157, 169
+walk-down-4
+bounds: 3, 363, 152, 167
+walk-down-8
+bounds: 158, 363, 151, 167
+head-walk-down
+bounds: 312, 363, 148, 164
+walk-down-2
+bounds: 463, 363, 148, 164
+walk-down-5
+bounds: 614, 363, 152, 164
+walk-right-5
+bounds: 769, 363, 152, 164
+head-walk-up
+bounds: 924, 363, 158, 164
+walk-up-1
+bounds: 1085, 363, 155, 163
+head-idle-down-1
+bounds: 3, 533, 153, 163
+head-idle-down-3
+bounds: 159, 533, 153, 163
+walk-down-1
+bounds: 315, 533, 145, 160
+walk-down-7
+bounds: 463, 533, 151, 160
+walk-left-5
+bounds: 617, 533, 145, 160
+walk-up-3
+bounds: 765, 533, 152, 159
+head-idle-up-1
+bounds: 920, 533, 152, 159
+head-idle-up-2
+bounds: 1075, 533, 152, 159
+head-idle-up-3
+bounds: 3, 699, 152, 159
+head-idle-up-4
+bounds: 158, 699, 152, 159
+walk-left-8
+bounds: 313, 699, 146, 158
+walk-right-1
+bounds: 462, 699, 153, 158
+walk-right-6
+bounds: 618, 699, 149, 158
+walk-right-8
+bounds: 770, 699, 146, 158
+walk-down-3
+bounds: 919, 699, 148, 157
+walk-left-1
+bounds: 1070, 699, 141, 157
+walk-left-2
+bounds: 3, 861, 146, 157
+walk-left-6
+bounds: 152, 861, 148, 157
+walk-up-7
+bounds: 303, 861, 156, 157
+walk-right-4
+bounds: 462, 861, 155, 156
+idle-up-2
+bounds: 620, 861, 152, 156
+idle-up-3
+bounds: 775, 861, 151, 156
+idle-up-4
+bounds: 929, 861, 152, 156
+walk-left-3
+bounds: 1084, 861, 148, 155
+walk-left-4
+bounds: 3, 1021, 145, 155
+idle-up-1
+bounds: 151, 1021, 152, 155
+walk-left-7
+bounds: 306, 1021, 143, 154
+walk-right-3
+bounds: 452, 1021, 146, 153
+walk-right-7
+bounds: 601, 1021, 142, 153
+idle-down-1
+bounds: 746, 1021, 153, 151
+walk-right-2
+bounds: 902, 1021, 153, 150
+idle-left-1
+bounds: 1058, 1021, 144, 144
+idle-left-2
+bounds: 3, 1179, 144, 144
+idle-left-3
+bounds: 150, 1179, 144, 144
+idle-left-4
+bounds: 297, 1179, 145, 143
+idle-right-1
+bounds: 445, 1179, 143, 143
+idle-right-2
+bounds: 591, 1179, 145, 143
+idle-right-3
+bounds: 739, 1179, 143, 143
+idle-right-4
+bounds: 885, 1179, 144, 143

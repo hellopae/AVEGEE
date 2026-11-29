@@ -97,6 +97,7 @@ import { SINS, STATIONS, CREW, BAL, POWERS, SCENE, SPOTS, QUEUE_LINE,
          ORDER_WARN, crewName, FRONTIER, returnsToFrontier, MERCHANT, BOON_SHOP, UPGRADES, INTENSITY_NAME,
          CREW_HELP_LV, authorityOf, WEAPONS, BOSS_NAMES, CHALLENGE_STAND, CHALLENGE_REST_WAVE, CREW_POWER, REMORSE_PASS, FINAL_EVENT } from './data.js';
 import { weaponEffectLines, battleWeaponHudHtml, weaponIconSrc, weaponCooldownState, baseSwordIconSrc, baseSwordAttack, weaponSpriteSrc } from './weapons.js?v=i1b';
+import { showBagUseAnimation } from './bag-use-animation.js?v=large-items';
 import { BAG_SECTIONS, PROFILE_SECTIONS, carriedItems, weaponBonusComparison, bindMenuTabs } from './menu-ui.js';
 import { AUDIO, saveAudio, unlock, sfx, powerSfx, isUltimatePower, playUltimate, bgm, syncBgm, primeAudio } from './sfx.js';
 import { preloadZone, prewarmZone } from './preload.js?v=h1-g5-h4-h5b-cane-trojan-zoom-intro-v3-sword-schools-skillatk-minigame-review-20261011-m2-layered-battle9-20261015-r1-k3m';
@@ -6213,8 +6214,13 @@ function openBag() {
         sfx('gong'); openBag(); refresh();
       });
       d.querySelectorAll('[data-use-item]').forEach(b => b.onclick = () => {
-        if (!g.useBag(b.dataset.useItem)) return;
+        const key = b.dataset.useItem;
+        if (!g.useBag(key)) return;
         sfx('gong'); openBag(); refresh();
+        const focus = d.querySelector(`[data-use-item="${key}"]:enabled`) ||
+          d.querySelector(`[data-bag-filter="${bagFilter}"]`);
+        focus?.focus({preventScroll:true});
+        showBagUseAnimation(key, itemName(key), t('common.close'), artUrl('hero-yama', 'webp') || heroFace(), g.outfit || g.zone);
       });
       d.querySelectorAll('[data-bag-outfit]').forEach(b => b.onclick = () => {
         if (!g.setOutfit(b.dataset.bagOutfit)) return;
@@ -6915,10 +6921,11 @@ function openStation(k, emergency = false, atPractice = false) {
       if (k === 'tea') {
         // P1 (22 ต.ค. 2569): ไม่มีปุ่มซื้อที่นอนแล้ว — สร้างศาลาน้ำชาเสร็จก็นอนได้เลย (ปุ่มนี้อยู่ในห้องศาลา จึงมีเฉพาะหลังสร้างเสร็จ)
         const asleep = R?.sleeping();
-        specs[0][3] ||= !!asleep;
+        const rising = R?.rising();
+        specs[0][3] ||= !!asleep || !!rising;
         specs.push([asleep ? 'กำลังนอนพัก…' : 'นอนพัก',
           null, () => { R.setSleep(); panels(); },
-          !!asleep || !!R?.sitting() || !R?.nearBed() || g.hp >= g.hpMax,
+          !!asleep || !!rising || !!R?.sitting() || !R?.nearBed() || g.hp >= g.hpMax,
           asleep ? 'HP ค่อย ๆ ฟื้นระหว่างนอน' : g.hp >= g.hpMax ? 'บารมีเต็มแล้ว' : R?.nearBed() ? 'HP ค่อย ๆ ฟื้นระหว่างนอน 5 วินาที' : 'เดินไปที่นอนก่อน']);
       }
       put(A, specs.map(([label, hint, , disabled, why], i) => {
@@ -7292,14 +7299,19 @@ function openStation(k, emergency = false, atPractice = false) {
   R = makeRoom(cv2, g, def, room, stBg(k), artUrl('BG-Turn-Base', 'webp'), mine);
   R.st = stationHere();
   if (room.practice) R.onPracticeProp = requestPractice;
-  if (k === 'tea') { img('hero-yama-unconscious'); img('hero-yama-tea-clean'); }   // FB2-13: warm the lying/sitting poses while the player walks to the bed
+  if (k === 'tea') {
+    img(g.pendingRecovery ? 'hero-yama-unconscious' : 'hero-yama-sleep');
+    img('hero-yama-tea-clean');
+    img('hero-yama-wake-poses', g.outfit || g.zone);
+    img('ferry-yama-jump', g.outfit || g.zone);
+  }
   R.onAct = () => {
     if (nearPractice()) { beginPractice(); return; }
     if (k === 'krata') { openKrata(false); return; }
     if (k === 'sala' && R.inTrainingReach()) { openMinigame(k); return; }
     if (k !== 'krata' && room.training && R.inTrainingReach() && TRAINING_GAMES[k]) { openTraining(k); return; }
     // ศาลาน้ำชา: เว้นวรรค/ปุ่มขวาที่จุดนั่งสลับนั่ง-ลุกได้เลย ไม่ต้องไล่กดปุ่มในแผงขวา (ข้อ A 24 ก.ย. 2569)
-    if (R.sleeping()) return;
+    if (R.sleeping() || R.rising()) return;
     if (R.canSit && R.nearBed()) { R.setSleep(); panels(); return; }
     if (R.canSit) { R.setSit(!R.sitting()); panels(); return; }
     panels();           // เว้นวรรคในห้องเปิดข้อมูลล่าสุด; การส่งวิญญาณต้องกดเลือกชื่อ
@@ -7346,7 +7358,7 @@ function openStation(k, emergency = false, atPractice = false) {
     onDlgClose(() => diag?.close(true));
   }
   if (emergency) R.setSleep(true);
-  let wasNear = null, wasTrainingNear = null, wasSitting = false, wasSleeping = R.sleeping(), wasRecoveryWake = false;
+  let wasNear = null, wasTrainingNear = null, wasSitting = false, wasRising = false, wasSleeping = R.sleeping(), wasRecoveryWake = false;
   const exit = roomExit(k, g.zone, room);
   // P5: ไม่มีปุ่ม "ออกไปแผนที่" แล้ว — เดินถึงวงทางออกบนพื้น (บันไดล่างของห้อง) = ออกเลย
   // latch: เข้าห้องแล้วยืนตรงทางออกอยู่ (ห้องส่วนใหญ่เกิดที่ทางออกเอง) ไม่เด้งออก ต้องเดินออกจากวงก่อน
@@ -7357,7 +7369,7 @@ function openStation(k, emergency = false, atPractice = false) {
   R.onFrame = near => {
     if (practiceRequested && nearPractice() && beginPractice()) return;
     const leave = exitStep({ at: nearRoomExit(R.pos(), exit), latched: exitLatched,
-      blocked: mgOpen || R.isLocked() || R.sleeping() || !!g.battle || !!trainingQuit || !!minigameQuit });
+      blocked: mgOpen || R.isLocked() || R.sleeping() || R.rising() || !!g.battle || !!trainingQuit || !!minigameQuit });
     exitLatched = leave.latched;
     if (leave.fire) { dlg.close(); return; }
     // นั่งอยู่ — บารมีขยับทุกเฟรมจริง (room.js เขียนตรงที่ g.hp โดยไม่ผ่าน onChange/refresh()
@@ -7392,7 +7404,9 @@ function openStation(k, emergency = false, atPractice = false) {
       setTimeout(() => { if (mine() && dlg.open && !R?.sleeping()) dlg.close(); }, 350);
     }
     if (R.sleeping() !== wasSleeping) { wasSleeping = R.sleeping(); panels(); refresh(); }
-    if (R.sitting() !== wasSitting) { wasSitting = R.sitting(); panels(); }  // เต็มแล้วลุกเอง → วาดปุ่มใหม่
+    if (R.sitting() !== wasSitting || R.rising() !== wasRising) {
+      wasSitting = R.sitting(); wasRising = R.rising(); panels();
+    }
     if (k === 'tea') {   // FB2-13: HP/MP live under the profile (bottom-left), no bars inside the window
       const mpf = dlg.querySelector('#st-hud-mp'); if (mpf) mpf.style.width = `${Math.max(0, Math.min(100, 100 * g.mp / (g.mpMax || 1)))}%`;
     }

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="../../../">
+<title>เทียบท่าเดินยามา · สุวรรณภูมิ</title>
+<style>
+  :root{color-scheme:dark;font:16px system-ui;background:#17121c;color:#f4e8dc}
+  body{max-width:900px;margin:auto;padding:24px 16px}
+  h1{font-size:1.55rem;margin:0 0 18px}
+  .settings,.views{display:grid;gap:12px}
+  .settings{grid-template-columns:repeat(auto-fit,minmax(114px,1fr));margin-bottom:16px}
+  label{display:grid;gap:4px}
+  select,button{font:inherit;padding:7px;background:#2d2131;color:inherit;border:1px solid #a28266;border-radius:6px}
+  :focus-visible{outline:2px solid #ffdb8e;outline-offset:2px}
+  .views{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+  figure{margin:0;background:#271d2c;border-radius:8px;overflow:hidden}
+  figcaption{padding:8px 12px;color:#ffdb8e}
+  canvas{display:block;width:100%;height:180px}
+  #status{font-size:.9rem;color:#dbc6b7;min-height:1.4em}
+</style>
+<main>
+  <h1>ท่าเดินยามา · สุวรรณภูมิ</h1>
+  <div class="settings">
+    <label>ทิศ
+      <select id="direction"><option value="down">หน้า</option><option value="left">ซ้าย</option><option value="right" selected>ขวา</option><option value="up">หลัง</option></select>
+    </label>
+    <label>ท่า
+      <select id="mode"><option value="walk">เดิน</option><option value="stand">ยืน</option></select>
+    </label>
+    <label>ขนาด
+      <select id="size"><option value="39.36">บนแผนที่เมือง</option><option value="120">ขยายดูรายละเอียด</option></select>
+    </label>
+    <button type="button" id="play" disabled>หยุด</button>
+  </div>
+  <div class="views">
+    <figure><figcaption>ชีตที่เกมใช้ตอนนี้</figcaption><canvas id="live"></canvas></figure>
+    <figure><figcaption>ต้นแบบจากเฟรมที่เกมใช้</figcaption><canvas id="full-rig"></canvas></figure>
+    <figure><figcaption>ชีตอ้างอิงที่คุณเป้ส่ง</figcaption><canvas id="reference"></canvas></figure>
+    <figure><figcaption>ต้นแบบใช้หัวซ้ำ · เดิน 4 เฟรม</figcaption><canvas id="rig"></canvas></figure>
+  </div>
+  <p id="status" role="status">กำลังโหลดภาพ…</p>
+</main>
+<script type="module">
+import {drawYamaBook} from './src/yama-animation.js';
+import {drawContactShadow} from './src/scene-style.js';
+import {heroWalkSheet} from './src/hero-walk-assets.js';
+
+const canvases = ['live', 'full-rig', 'reference', 'rig'].map(id => document.getElementById(id));
+const contexts = canvases.map(canvas => canvas.getContext('2d'));
+const direction = document.getElementById('direction');
+const mode = document.getElementById('mode');
+const size = document.getElementById('size');
+const play = document.getElementById('play');
+const status = document.getElementById('status');
+const sheet = heroWalkSheet('th');
+const cycleMs = 760, idleMs = 1900;
+let elapsed = 0;
+let previous = null;
+let running = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+async function image(src) {
+  const bitmap = new Image();
+  bitmap.src = src;
+  await bitmap.decode();
+  return bitmap;
+}
+
+async function resource(src) {
+  const response = await fetch(src);
+  if (!response.ok) throw new Error(src);
+  return response;
+}
+
+async function loadPoseAtlas(stem, rigFile = stem + '.spine.json') {
+  const path = extension => new URL(stem + extension, location.href);
+  const [atlas, atlasText, data] = await Promise.all([
+    image(path('.webp')),
+    resource(path('.atlas')).then(response => response.text()),
+    resource(new URL(rigFile, location.href)).then(response => response.json())
+  ]);
+  const regions = new Map([...atlasText.matchAll(/^([\w-]+)\nbounds:\s+([\d, ]+)$/gm)]
+    .map(([, name, bounds]) => [name, bounds.split(',').map(Number)]));
+  return {atlas, regions, data};
+}
+
+try {
+  const [reference, original, live] = await Promise.all([
+    image(sheet.src),
+    loadPoseAtlas('yama-th-atlas', 'yama-th-four-directions.spine.json'),
+    loadPoseAtlas('live-poses/book-live')
+  ]);
+
+  function drawReference(ctx, x, y, height, face, moving, time) {
+    const frame = moving ? Math.floor(time / (cycleMs / 4)) : 0;
+    const box = sheet.directions[face][frame];
+    const scale = height * sheet.heightScale / sheet.frameSize.h;
+    ctx.drawImage(reference, box.x, box.y, box.w, box.h,
+      x + (box.ox - sheet.frameSize.w / 2) * scale,
+      y - height * sheet.footOffset + (box.oy - sheet.frameSize.h) * scale,
+      box.w * scale, box.h * scale);
+  }
+
+  // The review renders the exported attachment timelines directly on Canvas.
+  function drawPose({atlas, regions, data}, ctx, x, y, height, animation, time) {
+    const slots = data.animations[animation].slots;
+    const attachments = data.skins[0].attachments;
+    const scale = height / data.skeleton.height;
+    for (const {name:slot} of data.slots) {
+      const keys = slots[slot].attachment;
+      const {name} = keys.findLast(key => (key.time ?? 0) <= time / 1000);
+      const box = attachments[slot][name];
+      const width = box.width * (box.scaleX ?? 1);
+      const height = box.height * (box.scaleY ?? 1);
+      ctx.drawImage(atlas, ...regions.get(box.path ?? name), x + (box.x - width / 2) * scale,
+        y - (box.y + height / 2) * scale, width * scale, height * scale);
+      ctx.canvas.dataset.pose = name;
+    }
+  }
+
+  const renderers = [
+    (ctx, x, y, height, face, moving, time, idleTime) =>
+      drawYamaBook(ctx, 'th', x, y, height, time / cycleMs * 56, face, moving, idleTime),
+    (ctx, x, y, height, face, moving, time, idleTime) => {
+      drawContactShadow(ctx, x, y, height);
+      drawPose(live, ctx, x, y, height, `book-${moving ? 'walk' : 'idle'}-${face}`, moving ? time : idleTime % idleMs);
+    },
+    drawReference,
+    (ctx, x, y, height, face, moving, time) =>
+      drawPose(original, ctx, x, y, height, `book-${moving ? 'walk' : 'stand'}-${face}`, time)
+  ];
+
+  function paint() {
+    const walking = mode.value === 'walk';
+    const at = elapsed % cycleMs;
+    renderers.forEach((render, index) => {
+      const canvas = canvases[index];
+      const ctx = contexts[index];
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      const ratio = devicePixelRatio;
+      if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
+        canvas.width = Math.round(width * ratio);
+        canvas.height = Math.round(height * ratio);
+      }
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+      const ground = height - 25;
+      ctx.fillStyle = '#826654';
+      ctx.fillRect(16, ground, width - 32, 1);
+      render(ctx, width / 2, ground, Number(size.value), direction.value, walking, at, elapsed);
+    });
+  }
+
+  function step(time) {
+    if (running && previous !== null) elapsed += time - previous;
+    previous = time;
+    paint();
+    requestAnimationFrame(step);
+  }
+
+  play.disabled = false;
+  play.textContent = running ? 'หยุด' : 'เล่น';
+  play.onclick = () => {
+    running = !running;
+    previous = null;
+    play.textContent = running ? 'หยุด' : 'เล่น';
+  };
+  status.textContent = 'เส้นใต้ตัวละครคือระดับพื้นเดียวกันทั้งสี่ภาพ';
+  requestAnimationFrame(step);
+} catch (error) {
+  status.textContent = 'โหลดภาพทดสอบไม่สำเร็จ กรุณาเปิดผ่านเซิร์ฟเวอร์ของเกม';
+  console.error(error);
+}
+</script>
+</html>

@@ -39,6 +39,18 @@ import { frontTreeArt } from './front-tree-colour.js';   // FB3-T9: the colour o
 
 const HERO_H = 0.13 * characterScale('yama');      // ความสูงตัวละครเทียบกับด้านสั้นของกรอบภาพ
 const CREW_H = 0.13;
+const SIT_RISE_STAND_MS = 620;
+// Match the face in the tea sprite to the newly seated frame before the body moves off the cushion.
+const SIT_RISE_SEAT_OFFSET = {
+  th: [-.10, -.11],
+  asia: [-.17, -.10],
+  west: [-.025, -.18],
+  cyberhell: [-.125, -.085],
+};
+const riseEase = (elapsed, start, end) => {
+  const p = Math.max(0, Math.min(1, (elapsed - start) / (end - start)));
+  return p * p * (3 - 2 * p);
+};
 const SOUL_H = 0.085;     // วิญญาณเล็กกว่าคนเป็น — ต้องพอดีปากกระทะ ไม่ใช่ล้นออกมา
 const MAGIC_MIRROR_W = 0.07;   // N1/N1b: กระจกวิเศษภาพจริงบนฐานดอกบัว (แยกจากฉากหลัง เพื่อให้ปรากฏหลังผู้เล่นวางกระจกเท่านั้น)
 let magicMirror = null;
@@ -247,11 +259,12 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
    *  sitting=true ระหว่างนั่ง: ล็อกไม่ให้เดิน เติม MP ด้วยเวลาจริง (ไม่ผ่าน g.step() ที่พักไปพร้อมกล่องโมดัล)
    *  ลุกเองอัตโนมัติเมื่อเต็ม · ผู้เล่นกด "ลุกขึ้น" เองก่อนเต็มก็ได้ (ui.js เรียก api.setSit(false)) */
   const canSit = def.k === 'tea';
-  let sitting = false, sipAt = 0, sipping = false;
+  let sitting = false, sitRise = null;
   let lying = false, sleepElapsed = 0, recoverySleep = false, sleepStartHp = 0, sleepHoldMs = 0;
   let wakeTeam = null;       // T5'/0: the fallen teammates sitting in the tea house when the defeat wake-up reaches its last beat - they stand up with Yama (captured once, drawn standing)
   const sleepMs = () => recoverySleep ? RECOVERY_SLEEP_MS : TEA_SLEEP_MS;    // how long Yama stays lying before the wake beat (the defeat wake-up has Nira's run + line in it)
   const restTotalMs = () => sleepMs() + TEA_WAKE_MS;
+  const sleepArt = () => recoverySleep ? 'hero-yama-unconscious' : 'hero-yama-sleep';
   const mpAcc = { frac:0 };   // เศษ MP ที่ยังไม่ครบหน่วย (ข้อ 5 ชุด 30B)
   // ข้อ 7 ใบงานชุดที่ 9 (มินิเกม "เร่งการทำงาน") — ระหว่างมินิเกมเปิดทับอยู่ ห้องนี้ต้อง
   // "เดินต่อได้ตามปกติแต่ไม่รับอินพุตซ้ำ" กันเว้นวรรค/ลูกศรของห้องไปชนกับปุ่มของมินิเกม
@@ -328,6 +341,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
   // ---- แตะ/คลิกบนฉาก = เดินไปตรงนั้น ----
   const onDown = e => {
     if (locked || sitting || lying || jump) return;              // มินิเกมกำลังเปิดอยู่ — แตะฉากไม่ให้ตัวละครเดิน
+    if (sitRise) return;
     // box อยู่ในหน่วยพิกเซลของ canvas (backing store) — แปลงพิกัดเมาส์ให้เป็นหน่วยเดียวกัน
     const r = cv.getBoundingClientRect();
     const cx = (e.clientX - r.left) / r.width * cv.width;
@@ -358,18 +372,26 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
   function land() {
     const j = jump; jump = null; if (!j) return;
     P.x = j.to[0]; P.y = j.to[1]; P.tx = null; P.ty = null;
-    if (j.then === 'sit') { if (g.mp < g.mpMax && !lying) { sitting = true; sipAt = performance.now() + 1800; sipping = false; } }
+    if (j.then === 'sit') { if (g.mp < g.mpMax && !lying) sitting = true; }
     else beginSleep(false);
   }
   function setSit(on) {
+    if (sitRise) return false;
     if (on) {
       if (jump) return true;
       if (lying || !canSit || !inReach() || g.mp >= g.mpMax) return false;
       startJump(room.act, 'sit');
     } else {
+      if (!sitting) return false;
       sitting = false;
-      // H2: จุดนั่งอยู่บนเบาะ (สูงกว่าขอบพื้นที่เดินได้) — ลุกขึ้นแล้วต้องย้ายกลับเข้าพื้นที่เดินได้ ไม่งั้นตัวละครขยับไม่ได้
-      const [sx, sy] = snap(P.x, P.y); P.x = sx; P.y = sy;
+      const outfit = g.outfit || g.zone;
+      const poses = prefersReducedMotion() ? null : img('hero-yama-wake-poses', outfit);
+      if (poses && img('hero-yama-tea-clean', outfit)) {
+        sitRise = { poses, outfit, elapsed: 0, from: [P.x, P.y] };
+      }
+      // The seat can be outside the walkable floor. Keep the snapped point as the logical destination.
+      [P.x, P.y] = snap(P.x, P.y);
+      P.tx = null; P.ty = null;
     }
     return true;
   }
@@ -381,7 +403,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
   function setSleep(emergency = false) {
     // P1: ไม่มีเตียงให้ซื้อแล้ว — ห้องนี้ (canSit) มีก็ต่อเมื่อศาลาน้ำชาสร้างเสร็จ จึงนอนได้เลยเมื่อยืนใกล้ที่นอนและบารมียังไม่เต็ม
     if (jump) return true;
-    if (!canSit || lying || sitting || (!emergency &&
+    if (!canSit || lying || sitting || sitRise || (!emergency &&
         (Math.hypot(P.x-room.bed[0], (P.y-room.bed[1])*.7) > REACH || g.hp >= g.hpMax))) return false;
     if (!emergency) { startJump(room.bed, 'sleep'); return true; }   // FB3-MP5: he hops onto the bed; the defeat wake-up (emergency) still starts lying down at once
     beginSleep(emergency); return true;
@@ -391,7 +413,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     sleepElapsed = emergency && g.pendingRecovery?.stage === 'wake' ? RECOVERY_LIE_MS : 0;    // a save made while Nira was coming replays her arrival
     wakeTeam = null;
     sleepStartHp = g.hp; sleepHoldMs = 0;
-    img('hero-yama-unconscious');       // FB2-13: start loading the lying pose now (it is lazy - on a slow link the bed stayed empty for the whole 5 s sleep)
+    img(sleepArt());
     P.x = room.bed[0]; P.y = room.bed[1]; P.tx = null; P.ty = null;
   }
 
@@ -399,7 +421,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     if (jump) { if (performance.now() - jump.start >= JUMP_MS) land(); return; }
     if (lying) {
       // FB2-13: the sleep clock waits (max 8 s) until the lying picture has loaded, so the player always sees Yama on the bed
-      if (imgState('hero-yama-unconscious') === 'loading' && sleepHoldMs < 8000) { sleepHoldMs += dt; return; }
+      if (imgState(sleepArt()) === 'loading' && sleepHoldMs < 8000) { sleepHoldMs += dt; return; }
       sleepElapsed += dt;
       g.hp = teaRecoveredHp(sleepStartHp, g.hpMax, sleepElapsed, sleepMs());
       if (sleepElapsed >= RECOVERY_LIE_MS && recoverySleep && g.pendingRecovery?.stage !== 'wake') g.finishTeaSleep();     // Nira is on her way
@@ -422,8 +444,11 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         regenMp(g, mpAcc, dt);   // ชุด 30B ข้อ 5 — MP เป็นจำนวนเต็มเสมอ (ดู mp-regen.js)
         if (g.mp >= g.mpMax) setSit(false);
       } else setSit(false);
-      const now = performance.now();
-      if (now >= sipAt) { sipping = !sipping; sipAt = now + 1800 + Math.random() * 900; }
+      return;
+    }
+    if (sitRise) {
+      sitRise.elapsed += dt;
+      if (sitRise.elapsed >= SIT_RISE_STAND_MS) sitRise = null;
       return;
     }
     for (const slice of walkSlices(dt, Infinity)) walkStep(slice);   // F1: เดินทีละก้อนเล็ก (เวลานั่ง/นอนด้านบนใช้ dt เต็มเหมือนเดิม)
@@ -810,7 +835,12 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       } });
     }
 
-    acts.push({ y: def.k === 'krajok' ? mirrorHeroSortY(P.x, P.y) : P.y, fn: () => {
+    const riseTravel = sitRise
+      ? (g.zone === 'cyberhell' ? riseEase(sitRise.elapsed, 140, 520) : riseEase(sitRise.elapsed, 70, 200))
+      : 1;
+    const heroX = sitRise ? sitRise.from[0] + (P.x - sitRise.from[0]) * riseTravel : P.x;
+    const heroY = sitRise ? sitRise.from[1] + (P.y - sitRise.from[1]) * riseTravel : P.y;
+    acts.push({ y: def.k === 'krajok' ? mirrorHeroSortY(heroX, heroY) : heroY, fn: () => {
       // A6: mirror adjustment uses the outfit's ordinary idle, facing the
       // apparatus. Combat art can contain a painted fireball and is not a room gesture.
       if (def.k === 'krajok' && api.mirrorState?.().adjusting && !(simClock - movedSim < WALK_GRACE_MS)) {
@@ -824,7 +854,46 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         const p = Math.min(1, (performance.now() - jump.start) / JUMP_MS), x = jump.from[0] + (jump.to[0] - jump.from[0]) * p, y = jump.from[1] + (jump.to[1] - jump.from[1]) * p;
         const lift = Math.sin(Math.PI * p);
         ctx.save(); drawContactShadow(ctx, px(x), py(y), U * HERO_H * (1 - .3 * lift)); ctx.restore();
-        drawStandee(ctx, 'hero-yama', px(x), py(y) - lift * U * .075, U * HERO_H * (1 + .04 * lift), t, '👑', P.face, false, null, false);
+        const outfit = g.outfit || g.zone;
+        const tucked = p >= .12 && p <= .88 && img('ferry-yama-jump', outfit);
+        const height = U * HERO_H * (tucked ? .9 : 1) * (1 + .04 * lift);
+        drawStandee(ctx, tucked ? 'ferry-yama-jump' : 'hero-yama', px(x), py(y) - lift * U * .075,
+          height, tucked ? 0 : t, '👑', P.face, false, outfit, false);
+        return;
+      }
+      if (sitRise) {
+        const { poses, outfit, elapsed } = sitRise;
+        const x = px(heroX), y = py(heroY), heroH = U * HERO_H;
+        const lean = riseEase(elapsed, 210, 320);
+        const standing = riseEase(elapsed, 425, 570);
+        const releaseCup = riseEase(elapsed, 0, 125);
+        const [seatX, seatY] = SIT_RISE_SEAT_OFFSET[outfit] || SIT_RISE_SEAT_OFFSET.th;
+        const cellWidth = poses.naturalWidth / 2;
+        function drawRiseCell(cell, opacity, scale, dx = 0, dy = 0) {
+          if (opacity <= 0) return;
+          const height = heroH * scale, width = height * cellWidth / poses.naturalHeight;
+          ctx.save();
+          ctx.globalAlpha *= opacity;
+          ctx.translate(x + dx * heroH * P.face, y + dy * heroH); ctx.scale(P.face, 1);
+          ctx.drawImage(poses, cell * cellWidth, 0, cellWidth, poses.naturalHeight,
+            -width / 2, -height, width, height);
+          ctx.restore();
+        }
+        if (releaseCup < 1) {
+          const breath = (1 - Math.cos(t * Math.PI / 1400)) * .009;
+          ctx.save(); ctx.globalAlpha *= 1 - releaseCup;
+          drawStandee(ctx, 'hero-yama-tea-clean', x, y, heroH * (1 + breath), t, '👑', P.face, false, outfit, false);
+          ctx.restore();
+        }
+        drawRiseCell(0, releaseCup * (1 - lean), .9, seatX * (1 - lean), seatY * (1 - lean));
+        drawRiseCell(1, lean * (1 - standing), .87 + .10 * standing);
+        if (standing > 0) {
+          ctx.save(); ctx.globalAlpha *= standing;
+          if (!drawHeroWalk(ctx, x, y, heroH, 0, P.face, direction, false, t)) {
+            drawStandee(ctx, 'hero-yama', x, y, heroH, t, '👑', P.face, false, outfit);
+          }
+          ctx.restore();
+        }
         return;
       }
       if (lying && teaSleepPhase(sleepElapsed, sleepMs()) === 'wake') {
@@ -834,11 +903,13 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         ctx.restore(); return;
       }
       if (lying) {
-        const down = img('hero-yama-unconscious');
+        const down = img(sleepArt());
         if (!down) drawStandee(ctx,'hero-yama',px(P.x),py(P.y),U*HERO_H,t,'👑',P.face);     // still loading: the ordinary pose on the bed, never an empty bed
         if (down) {
           const width = U * lyingWidth(down, img('hero-yama')), height = width * down.naturalHeight / down.naturalWidth;
-          ctx.drawImage(down, px(P.x)-width/2, py(P.y)-height/2, width, height);
+          const breath = recoverySleep || prefersReducedMotion() ? 0 : (1 - Math.cos(sleepElapsed * Math.PI / 1400)) * .012;
+          ctx.drawImage(down, px(P.x) - width / 2, py(P.y) - height * (.5 + breath),
+            width, height * (1 + breath));
         }
         return;
       }
@@ -856,7 +927,8 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       if (!(!sitting && !swinging && drawHeroWalk(ctx, px(P.x), py(P.y), heroH, moving ? walkDrawDistance(walkDist, heroH) : 0, P.face, direction, moving))) {
         const gait = Math.floor(t / 180) % 4;
         const hop = moving && gait % 2 ? U * 0.010 : 0;
-        const stretch = moving ? (gait % 2 ? 1.045 : 0.965) : 1;
+        const breath = sitting && haveSitArt && !prefersReducedMotion() ? (1 - Math.cos(t * Math.PI / 1400)) * .009 : 0;
+        const stretch = moving ? (gait % 2 ? 1.045 : 0.965) : 1 + breath;
         drawStandee(ctx, key, px(P.x), py(P.y) - hop, heroH * stretch, t, '👑', P.face, false, null, !sitting);   // FB3-MP5: no floor shadow under the seated pose (it floated away from the body)
       }
       // ยังไม่มีไฟล์ท่านั่ง — ใช้ท่ายืนเดิมแทนพร้อมสัญลักษณ์ 💤 กำกับว่ากำลังพัก (ข้อ A ข้อห้าม 24 ก.ย. 2569)
@@ -1000,6 +1072,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     crewHeight: CREW_H,
     canSit,                 // มีจุดนั่งพักไหม — เฉพาะศาลาน้ำชา (ข้อ A 24 ก.ย. 2569)
     sitting: () => sitting,
+    rising: () => !!sitRise,
     jumping: () => !!jump,
     /** tests / save-load: finish a hop at once (the real room lands after JUMP_MS) */
     skipJump: () => { if (jump) land(); },

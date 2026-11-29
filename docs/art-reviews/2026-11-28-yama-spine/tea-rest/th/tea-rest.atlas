@@ -1,0 +1,16 @@
+tea-rest.webp
+size: 1350, 2229
+filter: Linear, Linear
+repeat: none
+stand
+bounds: 3, 3, 193, 512
+sit
+bounds: 3, 518, 1185, 1213
+sleep
+bounds: 3, 1734, 514, 286
+tuck
+bounds: 520, 1734, 284, 492
+wake-seat
+bounds: 807, 1734, 188, 320
+wake-rise
+bounds: 998, 1734, 161, 320

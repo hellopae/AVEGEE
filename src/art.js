@@ -139,7 +139,9 @@ export function artUrl(key, ext = 'png', sourceZone = null) {
   if (key.replace(POSE, '') === 'spirit-recruit') return key === 'spirit-recruit' ? 'img/Thai/spirit-recruit-th-v3.webp' : null;
   if (key.replace(POSE, '') === 'spirit-graduate') return key === 'spirit-graduate' ? 'img/West/spirit-graduate-west-v3.webp' : null;
   if (key === 'hero-yama-unconscious') return yamaDownImage(z);
+  if (key === 'hero-yama-sleep') return `img/hero-yama-${z}-sleep-v1.webp`;
   if (key === 'hero-yama-tea-clean') return `img/hero-yama-${z}-tea-clean.webp`;
+  if (key === 'hero-yama-wake-poses') return `img/yama-wake/hero-yama-${z}-wake-v1.webp`;
   if (key === 'hero-yama-walk-4dir') return heroWalkSheet(z).src;
   if (/^crew-(nira|taan|plerng|dam|kan|boon|guard)-walk$/.test(key))
     return crewWalkSheet(key.slice(0, -5), z)?.src || null;

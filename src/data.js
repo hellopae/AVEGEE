@@ -2518,8 +2518,8 @@ const ZONE_PRICES = [
   ['west',      85, 65, 35, 155, 115],
   ['cyberhell', 95, 75, 40, 170, 135],
 ];
-ITEMS.healthLarge = { ...ITEMS.health, img:'item-health' };      // icon: normal-size art until a dedicated one is drawn
-ITEMS.holyWaterLarge = { ...ITEMS.holyWater, img:'item-holywater' };
+ITEMS.healthLarge = { ...ITEMS.health, img:'item-health-large' };
+ITEMS.holyWaterLarge = { ...ITEMS.holyWater, img:'item-holywater-large' };
 for (const [zone, hpCost, mpCost, teaCost, hpLargeCost, mpLargeCost] of ZONE_PRICES) {
   MERCHANT_STOCK_BY_ZONE[zone] = [
     ...MERCHANT.stock.map(item => {

@@ -1,0 +1,52 @@
+sword-swap.webp
+size: 1500, 1489
+filter: Linear, Linear
+repeat: none
+body-3
+bounds: 3, 3, 221, 434
+body-4
+bounds: 227, 3, 393, 389
+body-6
+bounds: 623, 3, 438, 376
+body-2
+bounds: 1064, 3, 335, 360
+body-5
+bounds: 3, 440, 448, 356
+body-1
+bounds: 454, 440, 326, 354
+body-8
+bounds: 783, 440, 325, 354
+body-7
+bounds: 3, 799, 426, 346
+default-3
+bounds: 432, 799, 64, 207
+default-4
+bounds: 499, 799, 203, 206
+fang-1
+bounds: 705, 799, 211, 204
+default-1
+bounds: 919, 799, 214, 203
+fang-8
+bounds: 1136, 799, 207, 203
+default-8
+bounds: 3, 1148, 208, 202
+fang-3
+bounds: 214, 1148, 62, 199
+fang-4
+bounds: 279, 1148, 189, 194
+fang-2
+bounds: 471, 1148, 323, 165
+default-2
+bounds: 797, 1148, 327, 161
+default-6
+bounds: 1127, 1148, 192, 140
+default-7
+bounds: 3, 1353, 207, 133
+fang-6
+bounds: 213, 1353, 184, 131
+fang-7
+bounds: 400, 1353, 200, 131
+default-5
+bounds: 603, 1353, 211, 64
+fang-5
+bounds: 817, 1353, 210, 64

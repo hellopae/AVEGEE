@@ -1,0 +1,96 @@
+book-live.webp
+size: 1480, 1582
+filter: Linear, Linear
+repeat: none
+walk-down-1
+bounds: 3, 3, 138, 322
+walk-down-2
+bounds: 144, 3, 137, 322
+walk-down-4
+bounds: 284, 3, 136, 322
+walk-down-5
+bounds: 423, 3, 137, 322
+walk-down-6
+bounds: 563, 3, 135, 322
+walk-down-8
+bounds: 701, 3, 136, 322
+idle-down-1
+bounds: 840, 3, 152, 322
+idle-down-3
+bounds: 995, 3, 152, 322
+idle-left-4
+bounds: 1150, 3, 138, 316
+idle-left-1
+bounds: 1291, 3, 139, 315
+idle-left-3
+bounds: 3, 328, 139, 315
+idle-up-1
+bounds: 145, 328, 160, 315
+idle-up-3
+bounds: 308, 328, 159, 315
+idle-up-4
+bounds: 470, 328, 160, 315
+walk-left-1
+bounds: 633, 328, 124, 314
+walk-left-5
+bounds: 760, 328, 128, 314
+idle-left-2
+bounds: 891, 328, 140, 314
+idle-right-1
+bounds: 1034, 328, 142, 314
+idle-right-3
+bounds: 1179, 328, 144, 314
+idle-right-4
+bounds: 1326, 328, 145, 314
+idle-up-2
+bounds: 3, 646, 159, 314
+walk-up-2
+bounds: 165, 646, 135, 313
+walk-up-5
+bounds: 303, 646, 135, 313
+walk-up-8
+bounds: 441, 646, 135, 313
+walk-up-1
+bounds: 579, 646, 137, 312
+walk-up-4
+bounds: 719, 646, 135, 312
+walk-up-6
+bounds: 857, 646, 135, 312
+idle-right-2
+bounds: 995, 646, 144, 312
+walk-left-2
+bounds: 1142, 646, 127, 311
+walk-left-4
+bounds: 1272, 646, 125, 311
+walk-left-6
+bounds: 3, 963, 128, 311
+walk-left-3
+bounds: 134, 963, 124, 310
+walk-left-7
+bounds: 261, 963, 127, 310
+walk-left-8
+bounds: 391, 963, 127, 310
+walk-down-3
+bounds: 521, 963, 143, 307
+walk-right-5
+bounds: 667, 963, 135, 306
+walk-right-1
+bounds: 805, 963, 128, 304
+walk-right-6
+bounds: 936, 963, 139, 303
+walk-right-2
+bounds: 1078, 963, 132, 302
+walk-right-4
+bounds: 1213, 963, 135, 302
+walk-right-8
+bounds: 3, 1277, 134, 302
+walk-right-3
+bounds: 140, 1277, 125, 301
+walk-right-7
+bounds: 268, 1277, 127, 301
+walk-down-7
+bounds: 398, 1277, 140, 298
+walk-up-3
+bounds: 541, 1277, 133, 294
+walk-up-7
+bounds: 677, 1277, 129, 289

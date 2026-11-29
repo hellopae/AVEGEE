@@ -1,0 +1,45 @@
+{
+  "image": "yama-th-rice-v1.webp",
+  "direction": "front-three-quarter",
+  "foot": [
+    110,
+    298
+  ],
+  "height": 268,
+  "loop": false,
+  "durationMs": 810,
+  "frames": [
+    {
+      "name": "hold",
+      "x": 0,
+      "y": 0,
+      "width": 220,
+      "height": 320,
+      "durationMs": 200
+    },
+    {
+      "name": "lift",
+      "x": 220,
+      "y": 0,
+      "width": 220,
+      "height": 320,
+      "durationMs": 140
+    },
+    {
+      "name": "bite",
+      "x": 440,
+      "y": 0,
+      "width": 220,
+      "height": 320,
+      "durationMs": 210
+    },
+    {
+      "name": "lower",
+      "x": 660,
+      "y": 0,
+      "width": 220,
+      "height": 320,
+      "durationMs": 260
+    }
+  ]
+}

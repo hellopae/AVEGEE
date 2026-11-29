@@ -1,0 +1,22 @@
+right-joints.webp
+size: 720, 327
+filter: Linear, Linear
+repeat: none
+head
+bounds: 3, 3, 125, 171
+body-1
+bounds: 131, 3, 128, 147
+body-2
+bounds: 262, 3, 127, 147
+body-3
+bounds: 392, 3, 119, 147
+body-4
+bounds: 514, 3, 135, 147
+body-5
+bounds: 3, 177, 135, 147
+body-6
+bounds: 141, 177, 133, 147
+body-7
+bounds: 277, 177, 119, 147
+body-8
+bounds: 399, 177, 134, 147
