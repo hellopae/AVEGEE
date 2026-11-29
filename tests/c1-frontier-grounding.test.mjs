@@ -20,8 +20,9 @@ test('frontier tree contact remains at the authored root, under the canopy at ev
   }
 });
 test('approved 1-2 and 3-4 routes select their own tree art',()=>{
-  const art=new Set(ROUTE_GEOMETRY['th:asia'].scenery.layers.map(layer=>layer.src).filter(src=>src.includes('/tree-')));
-  assert.deepEqual([...art].sort(),['tree-bamboo-v2','tree-maple-v2','tree-pine-v2'].map(name=>'img/frontier-route/'+name+'.webp'));
+  const art=new Set(ROUTE_GEOMETRY['th:asia'].scenery.layers.filter(layer=>Number.isFinite(layer.rootX)).map(layer=>layer.src));
+  assert.equal(art.size,8);
+  assert.ok([...art].every(src=>src.startsWith('img/frontier-route/zone1-2-v7/tree-ground-')));
   for(const file of art){
     assert.ok(existsSync(file));const png=readFileSync(file);
     assert.ok(imageMeta(png).hasAlpha,'keeps RGBA transparency');

@@ -31,14 +31,14 @@ export const BORDER12_REDRAW = {
       {"src":"img/frontier-route/zone1-2-v7/jade-gate-west-column.webp","x":1415,"y":667,"w":80,"h":103,"depth":775},
       {"src":"img/frontier-route/zone1-2-v7/jade-gate-east-column.webp","x":1533,"y":666,"w":90,"h":136,"depth":797},
       {"src":"img/frontier-route/zone1-2-v7/jade-bridge-near-rail.webp","x":1120,"y":798,"w":433,"h":94,"depth":884},
-      {"src":"img/frontier-route/tree-maple-v2.webp","x":139,"y":267,"w":114,"h":129,"depth":396},
-      {"src":"img/frontier-route/tree-pine-v2.webp","x":494,"y":380,"w":107,"h":119,"depth":499},
-      {"src":"img/frontier-route/tree-pine-v2.webp","x":1142,"y":555,"w":118,"h":132,"depth":687},
-      {"src":"img/frontier-route/tree-bamboo-v2.webp","x":1226,"y":632,"w":118,"h":134,"depth":766},
-      {"src":"img/frontier-route/tree-maple-v2.webp","x":200,"y":181,"w":152,"h":166,"depth":345},
-      {"src":"img/frontier-route/tree-pine-v2.webp","x":623,"y":327,"w":144,"h":157,"depth":478},
-      {"src":"img/frontier-route/tree-maple-v2.webp","x":592,"y":635,"w":146,"h":160,"depth":793},
-      {"src":"img/frontier-route/tree-bamboo-v2.webp","x":1281,"y":756,"w":131,"h":143,"depth":895},
+      {"src":"img/frontier-route/zone1-2-v7/tree-ground-lava-ledge.webp","x":174,"y":310,"w":85,"h":106,"depth":402,"rootX":222},
+      {"src":"img/frontier-route/zone1-2-v7/tree-ground-west-stair.webp","x":493,"y":392,"w":103,"h":122,"depth":500,"rootX":551},
+      {"src":"img/frontier-route/zone1-2-v7/tree-ground-bridge-stair.webp","x":1140,"y":560,"w":121,"h":141,"depth":687,"rootX":1209},
+      {"src":"img/frontier-route/zone1-2-v7/tree-ground-gate-grove.webp","x":1224,"y":636,"w":122,"h":144,"depth":766,"rootX":1286},
+      {"src":"img/frontier-route/zone1-2-v7/tree-ground-suvarnabhumi-stair.webp","x":180,"y":216,"w":141,"h":166,"depth":368,"rootX":260},
+      {"src":"img/frontier-route/zone1-2-v7/tree-ground-waterfall-ledgerock.webp","x":623,"y":319,"w":136,"h":157,"depth":462,"rootX":700},
+      {"src":"img/frontier-route/zone1-2-v7/tree-ground-cave-courtyard.webp","x":605,"y":656,"w":134,"h":159,"depth":801,"rootX":681},
+      {"src":"img/frontier-route/zone1-2-v7/tree-ground-eastern-bridge.webp","x":1286,"y":760,"w":121,"h":142,"depth":888,"rootX":1348},
     ]
   }
 };

@@ -63,7 +63,7 @@ test('F12 input: mount migrates old save to allowed cell; click and held key can
 test('A layered tree shares depth order with Yama at the bridge approach',async()=>{
  size=1280;
  const g=game();
- const tree=layout.scenery.layers.find(layer=>layer.x===1142);
+ const tree=layout.scenery.layers.find(layer=>layer.src.endsWith("/tree-ground-bridge-stair.webp"));
  g.zoneTravel.active.position={x:1202/1672,y:617/941};
  const destroy=view.mountDungeonView({append(){}},g);
  try{
