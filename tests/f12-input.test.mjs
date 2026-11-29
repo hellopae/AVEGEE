@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const manifest=JSON.parse(readFileSync(new URL('../img/manifest.json',import.meta.url)));
 globalThis.fetch=async()=>({ok:true,json:async()=>manifest});
-globalThis.Image=class {decode(){return Promise.resolve();}complete=true;naturalWidth=512;naturalHeight=1024;set src(v){this._src=v;if(v==='img/frontier-route/zone1-2-v7-flow.webp'){this.naturalWidth=1;this.naturalHeight=1;}if(v.includes('zone1-2-v7/terrain-')){this.naturalWidth=1672;this.naturalHeight=v.includes('terrain-0-')?940:942;}queueMicrotask(()=>this.onload?.());}get src(){return this._src;}};
+globalThis.Image=class {decode(){return Promise.resolve();}complete=true;naturalWidth=512;naturalHeight=1024;set src(v){this._src=v;if(v==='img/frontier-route/zone1-2-v7-flow.webp'){this.naturalWidth=1;this.naturalHeight=1;}if(v.includes('zone1-2-v8/terrain-')){this.naturalWidth=2508;this.naturalHeight=v.includes('terrain-0-')?1410:1413;}queueMicrotask(()=>this.onload?.());}get src(){return this._src;}};
 const drawn=[];let captureDraw=false;
 const ctx=new Proxy({getImageData:()=>({data:new Uint8ClampedArray(4)}),drawImage(...args){if(captureDraw)drawn.push(args);},createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}})}, {get:(o,k)=>o[k]??(()=>{}),set:(o,k,v)=>{o[k]=v;return true;}});
 const node=()=>({getContext:()=>ctx,handlers:{},addEventListener(k,f){this.handlers[k]=f;},removeEventListener(){},focus(){},setPointerCapture(){},remove(){}});
@@ -86,18 +86,32 @@ test('B5b: actual route view retains cave position after all checkpoints before 
 });
 
 
-test('B12 v7: high-resolution tiles draw in the normalized navigation world',async()=>{
+test('B12 v8: high-resolution tiles draw in the normalized navigation world',async()=>{
  size=1280;const g=game(),destroy=view.mountDungeonView({append(){}},g);
  try{
   await settle();drawn.length=0;captureDraw=true;tick();captureDraw=false;
   const cam=frontierCameraTarget(size,800,pos(g),false,layout.zoomLevels[0]);
   const art=drawn.find(a=>a[0]?.src===layout.scenery.tiles[0].src&&a[3]>180);
   assert.ok(art,'the visible native-detail tile was drawn');
-  assert.deepEqual([art[0].naturalWidth,art[0].naturalHeight],[1672,940]);
+  assert.deepEqual([art[0].naturalWidth,art[0].naturalHeight],[2508,1410]);
   assert.deepEqual(art.slice(1),[Math.round(cam.x),Math.round(cam.y),
     Math.round(cam.x+836*cam.scale)-Math.round(cam.x),Math.round(cam.y+470*cam.scale)-Math.round(cam.y)]);
   const goal=pixel([843,685]);click(g,goal);
   for(let i=0;i<1800&&distance(pos(g),goal)>.001;i++)tick(50);
-  assert.ok(distance(pos(g),goal)<.001,'normalized click reaches cave with double-size artwork');
+  assert.ok(distance(pos(g),goal)<.001,'normalized click reaches cave with high-resolution artwork');
  }finally{captureDraw=false;destroy();}
+});
+
+test('Border trees fade to the zone 1 opacity only while Yama stands behind them',async()=>{
+ const {drawSceneryPiece}=await import('../src/route-scenery.js');
+ const draws=[];
+ const ctx={globalAlpha:1,save(){this.saved=this.globalAlpha;},restore(){this.globalAlpha=this.saved;},drawImage(){draws.push(this.globalAlpha);}};
+ const piece={image:{},x:.35,y:.32,w:.12,h:.2,rootX:.42,depth:.49};
+ const map={x:0,y:0,w:1672,h:941},screen={width:1700,height:1200};
+ drawSceneryPiece(ctx,piece,map,screen,[.42,.43]);
+ drawSceneryPiece(ctx,piece,map,screen,[.42,.51]);
+ drawSceneryPiece(ctx,piece,map,screen,[.55,.43]);
+ drawSceneryPiece(ctx,{...piece,rootX:null},map,screen,[.42,.43]);
+ assert.deepEqual(draws,[.4,1,1,1]);
+ assert.equal(ctx.globalAlpha,1);
 });

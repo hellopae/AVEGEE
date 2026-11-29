@@ -6,7 +6,7 @@ function loadPiece(piece,width,height){
   return image.decode().then(()=>({
     image,
     x:piece.x/width,y:piece.y/height,w:piece.w/width,h:piece.h/height,
-    depth:piece.depth/height
+    depth:piece.depth/height,rootX:Number.isFinite(piece.rootX)?piece.rootX/width:null
   }));
 }
 
@@ -21,11 +21,15 @@ export function loadRouteScenery(scenery){
   return pending;
 }
 
-export function drawSceneryPiece(ctx,piece,{x,y,w,h},viewport){
+export function drawSceneryPiece(ctx,piece,{x,y,w,h},viewport,hero=null){
   const left=x+piece.x*w,top=y+piece.y*h;
   const right=x+(piece.x+piece.w)*w,bottom=y+(piece.y+piece.h)*h;
   if(right<=0||bottom<=0||left>=viewport.width||top>=viewport.height)return;
   // Round the shared edges so adjacent tiles meet at the same destination pixel.
   const x0=Math.round(left),y0=Math.round(top);
+  const faded=hero&&Number.isFinite(piece.rootX)&&Math.abs(hero[0]-piece.rootX)<piece.w*.45
+    &&hero[1]<piece.depth&&hero[1]>piece.y;
+  if(faded){ctx.save();ctx.globalAlpha=.4;}
   ctx.drawImage(piece.image,x0,y0,Math.round(right)-x0,Math.round(bottom)-y0);
+  if(faded)ctx.restore();
 }

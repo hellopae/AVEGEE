@@ -8,10 +8,10 @@ export const FRONTIER_COURTYARD_ART = {
     foreground: [
       piece('th', 'west-shrine', 236, 209, 0.366548),
       piece('th', 'west-fence', 233, 348, 0.446619),
-      piece('th', 'east-fence', 1243, 344, 0.44306),
+      piece('th', 'east-fence-v2', 1247, 352, 0.4474),
       piece('th', 'southeast-fence', 1128, 604, 0.701068),
       piece('th', 'southwest-post', 576, 683, 0.94484),
-      piece('th', 'southeast-post', 937, 681, 0.94484),
+      piece('th', 'southeast-post-v2', 936, 683, 0.94484),
     ],
   },
   asia: {
