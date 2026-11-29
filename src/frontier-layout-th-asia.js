@@ -35,6 +35,10 @@ export const BORDER12_REDRAW = {
       {"src":"img/frontier-route/tree-pine-v2.webp","x":494,"y":380,"w":107,"h":119,"depth":499},
       {"src":"img/frontier-route/tree-pine-v2.webp","x":1142,"y":555,"w":118,"h":132,"depth":687},
       {"src":"img/frontier-route/tree-bamboo-v2.webp","x":1226,"y":632,"w":118,"h":134,"depth":766},
+      {"src":"img/frontier-route/tree-maple-v2.webp","x":200,"y":181,"w":152,"h":166,"depth":345},
+      {"src":"img/frontier-route/tree-pine-v2.webp","x":623,"y":327,"w":144,"h":157,"depth":478},
+      {"src":"img/frontier-route/tree-maple-v2.webp","x":592,"y":635,"w":146,"h":160,"depth":793},
+      {"src":"img/frontier-route/tree-bamboo-v2.webp","x":1281,"y":756,"w":131,"h":143,"depth":895},
     ]
   }
 };
