@@ -65,6 +65,6 @@ dialog.pavilion-interior-dialog[open] {
   transform:translateX(-50%);
   filter:drop-shadow(2px 3px 3px #3f221b99);
 }
-.pavilion-interior-yama { left:41%; bottom:19.8%; height:31%; }
+.pavilion-interior-yama { left:41%; bottom:22%; height:28%; }
 .pavilion-interior-nira { left:59.4%; }
-.pavilion-interior-actions { display:flex; justify-content:flex-end; margin-top:12px; }
+.pavilion-interior-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:12px; }

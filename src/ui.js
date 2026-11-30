@@ -5757,14 +5757,17 @@ function playCaveScene(onDone) {
   setTimeout(resume, 400);
 }
 function openBorderPavilion() {
+  g.hp=g.hpMax;
+  g.mp=g.mpMax;
+  g.save();
   const en=getLang()==='en';
   modal(`<h2>${en?'Waterfall pavilion':'ศาลาริมน้ำตก'}</h2>
     <div class="pavilion-interior-scene">
       <img class="pavilion-interior-bg" src="img/frontier-route/zone1-2-v8/rest-pavilion-interior.webp" alt="${en?'Inside the pavilion beside the waterfall':'ด้านในศาลาพักริมหน้าผาและน้ำตก'}">
-      <img class="pavilion-interior-actor pavilion-interior-yama" src="img/hero-yama-sit.webp" alt="${en?'Yama':'ยามา'}">
+      <img class="pavilion-interior-actor pavilion-interior-yama" src="img/frontier-route/zone1-2-v8/rest-pavilion-yama.webp" alt="${en?'Yama':'ยามา'}">
       <img class="pavilion-interior-actor pavilion-interior-nira" src="img/tea-rest/crew-nira-th-sit-v1.webp" alt="${en?'Nira':'นิรา'}">
     </div>
-    <div class="pavilion-interior-actions"><button type="button" class="gold" data-close>${en?'Return to the trail':'ออกจากศาลา'}</button></div>`,
+    <div class="pavilion-interior-actions"><span role="status">${en?'HP and MP fully restored':'HP และ MP เต็มแล้ว'}</span><button type="button" class="gold" data-close>${en?'Return to the trail':'ออกจากศาลา'}</button></div>`,
     null,'pavilion-interior-dialog');
   onDlgClose(openDungeon);
 }
