@@ -43,7 +43,7 @@ export const ROUTE_GEOMETRY = {
     corridor:DUNGEON_CORRIDOR,checkpointVertex:BORDER12_REDRAW.checkpointVertex,
     walkMask:BORDER12_REDRAW.walkMask,pads:[],
     enabled:true,geometryVersion:3,background:'img/frontier-route/zone1-2-v7.webp',patrolFoe:[2,3,2,5,3,5],
-    scenery:BORDER12_REDRAW.scenery,
+    scenery:BORDER12_REDRAW.scenery, restPavilion:BORDER12_REDRAW.restPavilion, challengeCamp:BORDER12_REDRAW.challengeCamp,
     zoomLevels:[1.7,2.03].map(scale=>scale/FRONTIER_CINEMATIC.scale),
     ambient:{trees:[],waterfalls:[],leafArea:null,flowUrl:'img/frontier-route/zone1-2-v7-flow.webp'},
     bossCave:{zone:'th',checkpoint:2,eventKey:'thBorderBoss',breachKey:'frontierBreach',guide:BORDER12_REDRAW.guide,interactReach:.065},
@@ -79,5 +79,6 @@ export function enableRoute(routeId) { ROUTE_GEOMETRY[routeId].enabled = true; }
 export function disableRoute(routeId) { if (routeId === 'th:asia') throw new Error('reference route'); ROUTE_GEOMETRY[routeId].enabled = false; }
 
 /** Post-invasion captain refuge; separate from the ruler's story encounter. */
+export const routeChallengeCamp = routeId => routeRow(routeId)?.challengeCamp ?? null;
 export const routeCaptainCave = routeId => isWildernessRoute(routeId)?routeRow(routeId)?.captainCave:null;
 export const captainCaveForZone = zone => Object.values(ROUTE_GEOMETRY).find(r=>r.enabled&&r.captainCave?.zone===zone)?.captainCave||null;

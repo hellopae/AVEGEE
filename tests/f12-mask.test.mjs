@@ -7,7 +7,7 @@ const nav=dungeonNavigation(),start=DUNGEON_CORRIDOR[0];
 // B12 repainted terminal floors: left water, north, east after bridge,
 // south stairs from cave yard, west plaza edge, central stair spur.
 const pixel=([x,y])=>[x/1672,y/941];
-const BRANCHES=[[557,582],[895,65],[1450,535],[965,904],[692,727],[829,619]].map(pixel);
+const BRANCHES=[[557,582],[895,65],[1450,535],[865,850],[692,727],[829,619]].map(pixel);
 test('F12: exact source dimensions, connected white surface, every cell gets finite geodesic progress',()=>{
  assert.deepEqual([nav.cols,nav.rows],[418,235]);assert.equal(nav.cells.length,418*235);
  let count=0;for(let i=0;i<nav.cells.length;i++)if(nav.cells[i]){count++;assert.ok(Number.isFinite(nav.cellProgress[i]));}
@@ -62,4 +62,13 @@ test('F12: owner route 3-4 has an independent enabled corridor',()=>{
  assert.notDeepEqual(ROUTE_GEOMETRY['west:cyberhell'].corridor,ORIGINAL);
  assert.ok(ROUTE_GEOMETRY['west:cyberhell'].walkMask.runs.length);
  assert.notDeepEqual(ROUTE_GEOMETRY['asia:west'].corridor,ORIGINAL);
+});
+
+test('the new lookout retains its landing but cannot be used to descend',()=>{
+ const landing=pixel([865,850]),oldStairs=pixel([965,904]);
+ assert.ok(dungeonWalkable(landing));
+ assert.ok(dungeonPath(start,landing).length);
+ assert.equal(dungeonWalkable(oldStairs),false);
+ assert.deepEqual(dungeonPath(landing,oldStairs),[]);
+ assert.ok(dungeonWalkable(dungeonSnap(oldStairs)));
 });

@@ -42,12 +42,12 @@ for (const zone of Object.keys(CHALLENGE_STAND)) {
       assert.equal(fw.enemyCount(),0,'NPC does not consume an enemy slot');
       if(zone==='th') {
         assert.ok(!labels.includes(BOSS_NAMES.th.frontier),'zone1 replay boss is removed from checkpoint');
-        const travel=await import('../src/zone-travel.js'),d=await import('../src/dungeon-view.js');
+        const travel=await import('../src/zone-travel.js'),r=await import('../src/route-geometry.js');
         travel.initializeZoneTravel(g);assert.equal(travel.beginDungeon(g,'asia'),true);
-        const at=d.dungeonPoint(d.DUNGEON_PROGRESS[2]);g.zoneTravel.active.position={x:at[0],y:at[1]};
-        assert.equal(g.challengeCanTalk(),true,'cave proximity opens replay');
-        const battle=g.startChallenge();assert.equal(battle.challenge,true);assert.equal(battle.sceneBiome,'cave');
-        assert.deepEqual(g.battleCrew().map(a=>a.k),g.party.members,'ordinary cave replay keeps the selected team, including Nira');
+        const at=r.routeChallengeCamp('th:asia').position;g.zoneTravel.active.position={x:at[0],y:at[1]};
+        assert.equal(g.challengeCanTalk(),true,'upper terrace opens replay');
+        const battle=g.startChallenge();assert.equal(battle.challenge,true);assert.equal(battle.sceneBiome,'border');
+        assert.deepEqual(g.battleCrew().map(a=>a.k),g.party.members,'ordinary terrace replay keeps the selected team, including Nira');
         return;
       }
       if(zone==='asia'){

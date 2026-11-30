@@ -12,12 +12,12 @@ const windowHandlers={};
 globalThis.window={matchMedia:()=>({matches:true}),devicePixelRatio:1,addEventListener(k,f){windowHandlers[k]=f;},removeEventListener(){}};
 globalThis.requestAnimationFrame=f=>{frame=f;return 1;};globalThis.cancelAnimationFrame=()=>{};
 let root;
-globalThis.document={documentElement:{},createElement(tag){if(tag==='canvas')return node();const main=node(),mini=node(),status=node(),loading=node(),guide=node(),challenge=node(),menu=node();
+globalThis.document={documentElement:{},createElement(tag){if(tag==='canvas')return node();const main=node(),mini=node(),status=node(),loading=node(),guide=node(),challenge=node(),rest=node(),menu=node();
  main.parentElement={insertAdjacentHTML(){},getBoundingClientRect:()=>({width:size,height:800})};main.getBoundingClientRect=()=>({left:0,top:0,width:size,height:800});
- root={...node(),classList:{add(){}},querySelectorAll:()=>[],main,mini,querySelector:s=>({'.dungeon-stage':main.parentElement,'[data-zoom="less"]':node(),'[data-zoom="more"]':node(),'[data-zoom="overview"]':node(),'.dungeon-stage > canvas':main,'.dungeon-minimap':mini,'.dungeon-status':status,'.dungeon-load':loading,'.dungeon-guide':guide,'.dungeon-challenge':challenge,'[data-action="menu"]':menu})[s]};return root;}};
+ root={...node(),classList:{add(){}},querySelectorAll:()=>[],main,mini,querySelector:s=>({'.dungeon-stage':main.parentElement,'[data-zoom="less"]':node(),'[data-zoom="more"]':node(),'[data-zoom="overview"]':node(),'.dungeon-stage > canvas':main,'.dungeon-minimap':mini,'.dungeon-status':status,'.dungeon-load':loading,'.dungeon-guide':guide,'.dungeon-challenge':challenge,'.dungeon-rest':rest,'[data-action="menu"]':menu})[s]};return root;}};
 const {routeRow}=await import('../src/route-geometry.js');
 const layout=routeRow('th:asia'),pixel=([x,y])=>[x/1672,y/941];
-const branchGoals=[[557,582],[895,65],[1450,535],[965,904],[692,727],[829,619]].map(pixel);
+const branchGoals=[[557,582],[895,65],[1450,535],[865,850],[692,727],[829,619]].map(pixel);
 const view=await import('../src/dungeon-view.js');const travel=await import('../src/zone-travel.js');const {frontierCameraTarget}=await import('../src/frontier-view-metrics.js');
 await new Promise(r=>setImmediate(r));
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
@@ -115,4 +115,26 @@ test('Border trees fade to the zone 1 opacity only while Yama stands behind them
  drawSceneryPiece(ctx,{...piece,rootX:null},map,screen,[.42,.43]);
  assert.deepEqual(draws,[.4,1,1,1]);
  assert.equal(ctx.globalAlpha,1);
+});
+
+test('Border 1–2 pavilion seats both companions and lets Yama resume walking',async()=>{
+ size=1280;
+ const g=game(),{restPavilion}=layout;
+ const [x,y]=restPavilion.position;
+ g.zoneTravel.active.position={x:x-.008,y:y+.007};
+ const destroy=view.mountDungeonView({append(){}},g);
+ try{
+  await settle();tick();
+  const rest=root.querySelector('.dungeon-rest');
+  assert.equal(rest.hidden,false);
+  rest.handlers.click();
+  for(let i=0;i<25&&rest.textContent!=='ลุกจากศาลา';i++)tick(50);
+  assert.equal(rest.textContent,'ลุกจากศาลา');
+  assert.ok(distance(pos(g),restPavilion.position)<.001);
+  drawn.length=0;captureDraw=true;tick();captureDraw=false;
+  assert.ok(drawn.some(a=>a[0]?.src==='img/hero-yama-sit.webp'));
+  assert.ok(drawn.some(a=>a[0]?.src==='img/tea-rest/crew-nira-th-sit-v1.webp'));
+  rest.handlers.click();tick();
+  assert.equal(rest.textContent,'พักที่ศาลากับนิรา');
+ }finally{captureDraw=false;destroy();}
 });

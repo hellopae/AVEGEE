@@ -49,7 +49,7 @@ import {dungeonBackground} from './dungeon-art.js';
 import {themeBackground} from './theme-assets.js';
 import {dungeonAtCheckpoint,dungeonAtPatrol,dungeonAtExit,dungeonChaseReach,dungeonPoint,DUNGEON_PROGRESS,DUNGEON_TOTAL,dungeonRouteTotal,dungeonCheckpointProgress} from './dungeon-view.js?v=l5';
 import {retreatS} from './dungeon-chase.js?v=l5';
-import { routeBossCave, routeCaptainCave, captainCaveForZone } from './route-geometry.js';
+import { routeBossCave, routeCaptainCave, captainCaveForZone, routeChallengeCamp } from './route-geometry.js';
 import {initializeZoneTravel,openDungeonRoutes,beginDungeon,dungeonStatus,nextDungeonEncounter,resolveDungeonEncounter,leaveDungeon,activateHarbour,harbourDestinations,canTravelZone,finishZoneArrival,dungeonPatrols} from './zone-travel.js';
 import {foeFit} from './foe-turn-fit.js';
 import {ensureTurnQueue,activeCombatUnit,completeCombatTurn,combatTimeline,foeTurnsOf,foeHitScale,makeFoeBurn,burnTickDamage} from './battle-turns.js';
@@ -3531,10 +3531,9 @@ const API = {
       return !!(!frontierPlayer&&!this.battle&&!this.over&&!this.pendingRecovery&&!bossJusticeActive(this)&&this.challengeUnlocked()&&cave?.zone===this.zone&&p&&Math.hypot(p.x-cave.position[0],p.y-cave.position[1])<=cave.interactReach);
     }
     if(this.zone==='th') {
-      if(frontierPlayer || bossJusticeActive(this))return false;
-      const status=dungeonStatus(this),p=this.zoneTravel?.active?.position,bossCave=routeBossCave(status?.route.id);
-      const cave=dungeonPoint(DUNGEON_PROGRESS[bossCave?.checkpoint??2],status?.route.id);
-      return !!(!this.battle&&!this.over&&!this.pendingRecovery&&this.challengeUnlocked()&&bossCave?.zone===this.zone&&p&&Math.hypot(p.x-cave[0],p.y-cave[1])<=(bossCave.interactReach??.065));
+      const camp=routeChallengeCamp(dungeonStatus(this)?.route.id),p=this.zoneTravel?.active?.position;
+      return !!(!frontierPlayer&&!this.battle&&!this.over&&!this.pendingRecovery&&!bossJusticeActive(this)&&this.challengeUnlocked()&&camp&&p&&
+        Math.hypot(p.x-camp.position[0],p.y-camp.position[1])<=camp.interactReach);
     }
     return !this.battle && !this.over && !this.pendingRecovery && this.challengeUnlocked() &&
       !!frontierPlayer && Math.hypot(frontierPlayer.x - CHALLENGE_STAND[this.zone].x, frontierPlayer.y - CHALLENGE_STAND[this.zone].y) <= .09;
@@ -3553,7 +3552,7 @@ const API = {
     this.fights++;
     // ทีมที่จัดไว้ที่ชายแดน (ถ้ามี) ไม่งั้นใช้ทีมปกติของเกม — เหมือนศึกระลอกชายแดนเดิม
     const team = this.frontierOf().team.filter(k => this.crewHelpers().some(c => c.k === k));
-    this.battle = prepareBattle({ ...(zone==='th'?{sceneBiome:'cave'}:{}), kind:'zoneEvent', eventKey:ev.k, zone, challenge:true, rematch:st.wins > 0,
+    this.battle = prepareBattle({ ...(zone==='th'?{sceneBiome:'border'}:{}), kind:'zoneEvent', eventKey:ev.k, zone, challenge:true, rematch:st.wins > 0,
       expeditionParty:!!this.zoneTravel?.active&&bossGuideFollowing(this),
       ...(team.length ? { team:[...team] } : {}), bg:artUrl('BG-Frontier', 'webp', zone),
       wave, startWave:wave, pendingWave:null, foes, selectedFoeId:foes[0].id, who:foes[0].who, sub:foes[0].sub, sp:foes[0].sp,

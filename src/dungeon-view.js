@@ -241,7 +241,7 @@ export function dungeonChaseReach(g) {
 }
 /** O1/P5: the route is one full-bleed map. Only floating controls remain: bag, minimap, status chip and the two talk buttons.
  *  Going back to the frontier post is done by walking back onto the route start (arrow on the ground), not by a button. */
-const dungeonShell=guideLabel=>'<div class="dungeon-stage"><canvas tabindex="0" aria-label="เส้นทางดันเจี้ยน เดินด้วย WASD หรือปุ่มลูกศร หรือคลิกจุดหมาย"></canvas><canvas class="dungeon-minimap" aria-label="แผนที่ย่อเส้นทาง"></canvas><p class="dungeon-load" role="status">กำลังโหลดฉากชายแดน…</p><button type="button" class="dungeon-icon dungeon-menu" data-action="menu" aria-label="เมนู · กระเป๋า">☰</button><p class="dungeon-status" aria-live="polite"></p><div class="dungeon-actions"><button type="button" class="dungeon-guide" hidden>'+guideLabel+'</button><button type="button" class="dungeon-challenge" hidden>เข้าถ้ำ · พบบอสชายแดน</button><button type="button" class="dungeon-merchant" hidden>🧳 คุยพ่อค้านรก · ซื้อขาย</button></div></div>';
+const dungeonShell=guideLabel=>'<div class="dungeon-stage"><canvas tabindex="0" aria-label="เส้นทางดันเจี้ยน เดินด้วย WASD หรือปุ่มลูกศร หรือคลิกจุดหมาย"></canvas><canvas class="dungeon-minimap" aria-label="แผนที่ย่อเส้นทาง"></canvas><p class="dungeon-load" role="status">กำลังโหลดฉากชายแดน…</p><button type="button" class="dungeon-icon dungeon-menu" data-action="menu" aria-label="เมนู · กระเป๋า">☰</button><p class="dungeon-status" aria-live="polite"></p><div class="dungeon-actions"><button type="button" class="dungeon-guide" hidden>'+guideLabel+'</button><button type="button" class="dungeon-challenge" hidden>เข้าถ้ำ · พบบอสชายแดน</button><button type="button" class="dungeon-rest" hidden>พักที่ศาลากับนิรา</button><button type="button" class="dungeon-merchant" hidden>🧳 คุยพ่อค้านรก · ซื้อขาย</button></div></div>';
 /** Reaching the gate enters the next land by itself; the latch needs a step away before it can fire again. */
 export function dungeonExitArrival(g,latched,{cut=0,destroyed=false}={}) {
   const s=dungeonStatus(g),at=!!(s?.ready&&dungeonAtExit(g));
@@ -377,7 +377,21 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
   const merchantSpot=routeMerchant(routeId),merchantButton=root.querySelector('.dungeon-merchant');
   const merchantShown=()=>!!merchantSpot&&!!g.zoneCaptivesFree?.()&&!!g.merchantAvailable?.();
   const merchantNear=p=>!!merchantSpot&&Math.hypot(p[0]-merchantSpot[0],p[1]-merchantSpot[1])<=.075;
-  const cave0=routeBossCave(routeId),captainCave=routeCaptainCave(routeId),challengeStandeeShown=()=>!!(captainCave||cave0)&&(!!captainCave||!bossGuideWaiting(g))&&!g.bossJustice?.active&&!!g.challengeUnlocked?.();
+  const cave0=routeBossCave(routeId),captainCave=routeCaptainCave(routeId);
+  const camp=routeLayout.challengeCamp,pavilion=routeLayout.restPavilion;
+  const challengeButton=root.querySelector('.dungeon-challenge');
+  const restButton=root.querySelector('.dungeon-rest');
+  const challengeStandeeShown=()=>!!(camp||captainCave||cave0)&&(!!(camp||captainCave)||!bossGuideWaiting(g))&&!g.bossJustice?.active&&!!g.challengeUnlocked?.();
+  if(camp)challengeButton.textContent='คุยกับบอสชายแดน · ท้าประลอง';
+  let resting=false,goingToRest=false;
+  const seated={};
+  if(pavilion){
+    for(const [kind,src] of [['yama','img/hero-yama-sit.webp'],['nira','img/tea-rest/crew-nira-th-sit-v1.webp']]){
+      const image=seated[kind]=new Image();image.src=src;
+    }
+  }
+  const canRest=()=>pavilion&&!g.battle&&!g.pendingRecovery&&!dungeonStatus(g)?.pending&&
+    Math.hypot(position[0]-pavilion.position[0],position[1]-pavilion.position[1])<=pavilion.reach;
   function update(dt) {
     const status=dungeonStatus(g);if(!status)return;
     syncBackground(status);
@@ -417,7 +431,17 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
       const dx=waypoint[0]-from[0],dy=waypoint[1]-from[1],d=Math.hypot(dx,dy),step=Math.min(d,dt*speed);
       return d>1e-7?dungeonMove(from,[from[0]+dx/d*step,from[1]+dy/d*step],routeId,limit()):from;
     };
-    if(trail.length)follower=follow(follower,.025,.00024);
+    if(resting&&(heading||!canRest()))resting=false;
+    if(goingToRest&&(keys.size||joystick||g.battle||g.pendingRecovery||status.pending)){
+      goingToRest=false;target=null;
+    }
+    if(goingToRest&&!target?.length){
+      goingToRest=false;
+      if(Math.hypot(position[0]-pavilion.position[0],position[1]-pavilion.position[1])<.002){
+        resting=true;follower=[...pavilion.companion];trail.length=0;save();
+      }
+    }
+    if(!resting&&trail.length)follower=follow(follower,.025,.00024);
     if(bossGuideFollowing(g)&&trail.length)guidePosition=follow(guidePosition,.055,.0002);
     for(const [motion,from,to] of [[niraMotion,oldFollower,follower],[guideMotion,oldGuide,guidePosition]]){
       const dx=to[0]-from[0],dy=to[1]-from[1];motion.moving=Math.hypot(dx,dy)>1e-7;
@@ -431,7 +455,12 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     if(!encounterDispatch&&nearby){
       encounterDispatch=true;target=null;keys.clear();save();queueMicrotask(()=>{if(!destroyed)onEncounter(nearby.patrol?{patrol:nearby.patrol}:{...status.route.checkpoints[nearby.checkpoint],checkpoint:nearby.checkpoint});});
     }
-    root.querySelector('.dungeon-challenge').hidden=!challengeStandeeShown()||!g.challengeCanTalk?.();
+    challengeButton.hidden=!challengeStandeeShown()||!g.challengeCanTalk?.();
+    if(restButton){
+      restButton.hidden=!canRest()||goingToRest;
+      const label=resting?'ลุกจากศาลา':'พักที่ศาลากับนิรา';
+      if(restButton.textContent!==label)restButton.textContent=label;
+    }
     if(merchantButton)merchantButton.hidden=!merchantShown()||!merchantNear(position);
     root.querySelector('.dungeon-guide').hidden=!bossGuideWaiting(g)||(cave0?Math.hypot(position[0]-point(points[cave0.checkpoint])[0],position[1]-point(points[cave0.checkpoint])[1])>.09:!dungeonCanTalkGuide(g,position));
     // O1: reaching the gate enters the land by itself (no button). Same reach the button used to need.
@@ -470,8 +499,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     const nextEnemies=new Map(dungeonEnemyPositions(g,enemyTime+100).map(e=>[e.id,e]));
     for(const enemy of dungeonEnemyPositions(g,enemyTime))actors.push({p:enemy.position,kind:'enemy',enemy});
     if(bossGuideWaiting(g)){actors.push({p:dungeonGuideAnchor(g),kind:'guide'});}
-    // Z1-EVENTS (owner e9): where the cave interior is drawn the border boss stands INSIDE it - no standee at the cave mouth, the button leads in
-    if(challengeStandeeShown()&&!BREACH_ART.caveInterior[g.zone]){actors.push({p:captainCave?.position||dungeonGuideAnchor(g),kind:'challenge'});}
+    if(challengeStandeeShown()&&(camp||!BREACH_ART.caveInterior[g.zone])){actors.push({p:camp?.position||captainCave?.position||dungeonGuideAnchor(g),kind:'challenge'});}
     if(merchantShown())actors.push({p:merchantSpot,kind:'merchant'});
     if(bossGuideFollowing(g))actors.push({p:guidePosition,kind:'guide',following:true});
     actors.sort((a,b)=>a.p[1]-b.p[1]).forEach(a=>{
@@ -491,6 +519,11 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
         if(strolling&&!reduced.matches&&enemyWalkReady(foe.img)&&drawCrewWalk(ctx,foe.img,p[0],p[1],h,animationTime*.05,facing))return;
         ctx.save();if(!reduced.matches&&!boss)ctx.translate(0,Math.sin(animationTime/180)*h*.012);
         drawStandee(ctx,boss?'zone-boss':foe.img,p[0],p[1],boss?h*1.75:h,animationTime,'👹',facing,false,g.zone);ctx.restore();return;
+      }
+      const sit=resting&&seated[a.kind];
+      if(sit?.complete&&sit.naturalWidth){
+        const sitH=h*.74,sitW=sitH*sit.naturalWidth/sit.naturalHeight;
+        ctx.drawImage(sit,p[0]-sitW/2,p[1]-sitH,sitW,sitH);return;
       }
       if(a.kind==='nira') {if(niraMotion.moving&&!reduced.matches&&drawCrewWalk(ctx,'crew-nira',p[0],p[1],h,niraMotion.distance,niraMotion.face))return;drawStandee(ctx,'crew-nira',p[0],p[1],h,animationTime,'📋',niraMotion.face,false,g.zone);return;}
       if(!reduced.matches&&drawHeroWalk(ctx,p[0],p[1],h,moving?walkDistance:0,face,direction,moving,enhanced?t:undefined))return;
@@ -525,7 +558,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
   listen(canvas,'pointerup',e=>{
     if(pinching){pointerStart=null;joystick=null;return;}
     if(!pointerStart||e.pointerId!==pointerStart.id)return;
-    if(!pointerStart.dragged)target=dungeonPath(position,pointerPoint(e),routeId,limit());
+    if(!pointerStart.dragged){goingToRest=false;target=dungeonPath(position,pointerPoint(e),routeId,limit());}
     pointerStart=null;joystick=null;
   });
   listen(canvas,'pointercancel',()=>{pointerStart=null;joystick=null;});
@@ -534,7 +567,14 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
   listen(window,'blur',()=>{keys.clear();joystick=null;pointerStart=null;target=null;save();});listen(canvas,'blur',()=>{keys.clear();joystick=null;pointerStart=null;target=null;});
   listen(root.querySelector('.dungeon-guide'),'click',()=>{if(!bossGuideWaiting(g))return;target=null;keys.clear();save();onGuide();});
   if(merchantButton)listen(merchantButton,'click',()=>{if(!merchantShown()||!merchantNear(position))return;target=null;keys.clear();save();onMerchant();});
-  listen(root.querySelector('.dungeon-challenge'),'click',()=>{if(!g.challengeCanTalk?.())return;target=null;keys.clear();save();onChallenge();});
+  if(restButton&&pavilion)listen(restButton,'click',()=>{
+    if(!canRest())return;
+    if(resting){resting=false;canvas.focus();return;}
+    const path=dungeonPath(position,pavilion.position,routeId,limit());
+    if(!path.length||!dungeonWalkable(pavilion.companion,routeId,limit()))return;
+    keys.clear();joystick=null;target=path;goingToRest=true;canvas.focus();
+  });
+  listen(challengeButton,'click',()=>{if(!g.challengeCanTalk?.())return;target=null;keys.clear();save();onChallenge();});
   listen(root.querySelector('[data-action="menu"]'),'click',()=>{save();onMenu();});
   remember();frame=requestAnimationFrame(tick);canvas.focus();
   return function destroy(){if(destroyed)return;destroyed=true;zoom?.destroy();flow?.destroy();save();cancelAnimationFrame(frame);observer?.disconnect();handlers.forEach(fn=>fn());backgrounds.forEach(scene=>{scene.onload=scene.onerror=null;});root.remove();};

@@ -145,7 +145,7 @@ test('farewell dismisses the guide from the city pier (talk spot, rematch menu, 
   }
 });
 
-test('after the farewell zone 1 captain stays in its cave; other frontier stands remain usable',async()=>{
+test('after the farewell zone 1 captain stays on the upper terrace; other frontier stands remain usable',async()=>{
   const {frontierSession}=await import('../src/frontier.js');
   for(const zone of ['th','asia','west','cyberhell']){
     for(const mode of zone==='cyberhell'?['none']:['following','farewell']){
@@ -165,14 +165,14 @@ test('after the farewell zone 1 captain stays in its cave; other frontier stands
       }finally{fw.destroy();}
     }
   }
-  // The cave captain remains visible and talkable after the guide has left.
-  const after=game('th','farewell');toGate(after);const cave=view.dungeonPoint(view.DUNGEON_PROGRESS[2]);
-  after.zoneTravel.active.position={x:cave[0],y:cave[1]};
-  assert.equal(after.challengeCanTalk(),true,'captain remains at the cave after the farewell');
+  const {routeChallengeCamp}=await import('../src/route-geometry.js');
+  const after=game('th','farewell');toGate(after);
+  const {position:[x,y]}=routeChallengeCamp('th:asia');
+  after.zoneTravel.active.position={x,y};
+  assert.equal(after.challengeCanTalk(),true,'captain remains at the terrace after the farewell');
   const js=read('../src/dungeon-view.js');
-  assert.match(js,/\.dungeon-challenge'\)\.hidden=!challengeStandeeShown\(\)/,'cave button is tied to the drawn standee');
-  // Z1-EVENTS (owner e9): where a cave interior is drawn the boss stands inside it, so the mouth standee is skipped there - same predicate otherwise
-  assert.match(js,/if\(challengeStandeeShown\(\)&&!BREACH_ART\.caveInterior\[g\.zone\]\)\{/,'and the same predicate draws the boss');
+  assert.match(js,/challengeButton\.hidden=!challengeStandeeShown\(\)/,'cave button is tied to the drawn standee');
+  assert.match(js,/if\(challengeStandeeShown\(\)&&\(camp\|\|!BREACH_ART\.caveInterior\[g\.zone\]\)\)/,'and the same predicate draws the boss');
 });
 
 test('route again after the farewell: Yama + Nira only (no hired keepers, guard or guide); first escort keeps the guide',()=>{
@@ -201,8 +201,9 @@ test('an old save that already said farewell never shows the guide again and kee
   assert.equal(bossGuideDismissed(legacy,'th'),true);assert.equal(bossGuideDismissed(legacy,'asia'),false);
 });
 
- test('B5b: cave replay survives saved farewell and released court without duplicate grants',()=>{
- const g=game('th','farewell');toGate(g);const cave=view.dungeonPoint(view.DUNGEON_PROGRESS[2]);g.zoneTravel.active.position={x:cave[0],y:cave[1]};
+ test('B5b: terrace replay survives saved farewell and released court without duplicate grants',async()=>{
+ const {routeChallengeCamp}=await import('../src/route-geometry.js');
+ const g=game('th','farewell');toGate(g);const {position:[x,y]}=routeChallengeCamp('th:asia');g.zoneTravel.active.position={x,y};
  g.bossJustice={version:1,active:null,ledger:{captain:{id:'captain',zone:'th',phase:'released',frontierBoss:true,art:'boss-frontier-th',name:'หัวหน้าชายแดน'}}};
  const money=g.coin,h=newGame();h.restore(g.snapshot());
  assert.equal(h.challengeCanTalk(),true);assert.equal(h.challengeCanTalk(CHALLENGE_STAND.th),false,'no invisible frontier interaction');

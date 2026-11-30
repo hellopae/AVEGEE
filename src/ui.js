@@ -5765,7 +5765,12 @@ function openDungeon() {
       onMerchant:()=>{destroy?.();destroy=null;openMerchant();   // T3/2: the same shop as in town; closing it puts Yama back on the route
         const back=()=>{if(dlg.open)return;dlg.removeEventListener('close',back);if(dungeonStatus(g)&&!g.battle&&!g.pendingRecovery)openDungeon();};
         dlg.addEventListener('close',back);},
-      onChallenge:()=>{destroy?.();destroy=null;openCaveInterior(()=>{if(!g.pendingRecovery)openDungeon();});},
+      onChallenge:()=>{
+        destroy?.();destroy=null;
+        const returnToTrail=()=>{if(!g.pendingRecovery)openDungeon();};
+        if(g.zone==='th')openChallenge(returnToTrail);
+        else openCaveInterior(returnToTrail);
+      },
       onEncounter:(location,opts)=>{
         destroy?.();destroy=null;
         // T5'/3 (Rae 6.1): the middle of the cave on the walk with Yomathat - NF-1, then the cage scene, then the checkpoint goes on as before

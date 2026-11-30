@@ -163,16 +163,20 @@ test('ต้องชนะบอสชายแดนในเนื้อเ�
   }
 });
 
-test('zone 1 challenge boss waits by the cave, other zones keep their town stand', async () => {
+test('zone 1 challenge boss waits on the upper terrace, other zones keep their town stand', async () => {
   const {initializeZoneTravel,beginDungeon}=await import('../src/zone-travel.js');
   const {dungeonPoint,DUNGEON_PROGRESS}=await import('../src/dungeon-view.js');
+  const {routeChallengeCamp}=await import('../src/route-geometry.js');
   const g=unlocked('th');
   assert.ok(!standPoints(g).some(([x,y])=>x===CHALLENGE_STAND.x&&y===CHALLENGE_STAND.y));
   g.player.x=CHALLENGE_STAND.x;g.player.y=CHALLENGE_STAND.y;
   assert.equal(g.challengeCanTalk(),false);
   initializeZoneTravel(g);assert.equal(beginDungeon(g,'asia'),true);
-  const [x,y]=dungeonPoint(DUNGEON_PROGRESS[2]);g.zoneTravel.active.position={x,y};
+  const [oldX,oldY]=dungeonPoint(DUNGEON_PROGRESS[2]);g.zoneTravel.active.position={x:oldX,y:oldY};
+  assert.equal(g.challengeCanTalk(),false);
+  const {position:[x,y]}=routeChallengeCamp('th:asia');g.zoneTravel.active.position={x,y};
   assert.equal(g.challengeCanTalk(),true);
+  g.zoneEvents.th.frontierBreach='pending';assert.equal(g.challengeCanTalk(),false);
   g.zoneTravel.active.position={x:.12,y:.24};assert.equal(g.challengeCanTalk(),false);
 });
 
