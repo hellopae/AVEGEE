@@ -240,10 +240,13 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     ? document.createElement('canvas') : null;
   const backdropCtx = backdrop?.getContext('2d');
   let backdropImage, backdropEpoch = -1, weatherLayer;
-  const previousCanvasStyle = backdropCtx ? { background:cv.style.background, zIndex:cv.style.zIndex } : null;
+  const previousCanvasStyle = backdropCtx ? { background:cv.style.background, zIndex:cv.style.zIndex, position:cv.style.position } : null;
   if (backdropCtx) {
     backdrop.setAttribute('aria-hidden','true');
     Object.assign(backdrop.style, { position:'absolute', inset:'0', pointerEvents:'none', zIndex:'0' });
+    // On wide layouts the room is a block. Position the actor canvas so its
+    // z-index still puts it above the absolutely positioned backdrop.
+    if ((globalThis.getComputedStyle?.(cv)?.position ?? 'static') === 'static') cv.style.position='relative';
     cv.style.background = 'transparent';
     cv.style.zIndex = '1';
     cv.after(backdrop);

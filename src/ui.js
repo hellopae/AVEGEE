@@ -29,7 +29,7 @@ import {teamHudHtml,teamManageHtml} from './team-hud.js';
 import {beginMapTravel,advanceMapTravel,finishMapTravel,skipMapTravel,cancelMapTravel,KAN_HANDOFF} from './map-travel.js';
 import { rewardView, startRewardCount, selectedVisibleFoeId, battleStatuses, specialMoveKey } from './battle-result.js';
 import { isMeleeAction, planDash, dashTiming, createDashSequence } from './battle-dash.js';
-import {pendingBossGuideGrant,acknowledgeBossGuideGrant,bossPierRetired} from './boss-guides.js';
+import {pendingBossGuideGrant,acknowledgeBossGuideGrant,bossPierRetired,bossGuideCombatant} from './boss-guides.js';
 import {bossJusticeCase,bossJusticeActors,bossJusticeActive,bossJusticeStations,bossJusticeCrew,bossJusticeAnswer,interrogateBoss,mirrorBoss,sentenceBoss,releaseBoss} from './boss-justice.js';
 import {workersPanelHtml,workerSupplyBlocked,bindWorkersPanel,canteenPanelHtml} from './worker-ui.js';
 import {BUILD_PLAN,hireRank,recommendedHire,unlockedAtLevel,lockedByEvent} from './unlocks.js';
@@ -71,7 +71,7 @@ import { nextFinalEncounter, finalEventActors, finalPreparationTargets, archonAr
 import { Z4H_NF2, finalBannerLabel } from './z4h-final.js';   // T8d (NF-2 window, NF-3 banner)
 import { punishmentScene } from './punishment-scene.js';
 import { merchantStock, medicineResult, medicineHp } from './progression.js';
-import { DEFEAT_SCENE_MS, NIRA_WAKE_LINE, teaBackground, teaRoom, yamaDownImage } from './tea-recovery.js';
+import { DEFEAT_SCENE_MS, NIRA_WAKE_LINE, teaBackground, teaRoom, yamaDownImage, TEA_SLEEP_MS, teaRecoveredHp } from './tea-recovery.js';
 import { INTERACTION_REACH, ROOM_EXIT_REACH, nearestInteraction, mapInteractions, roomExit, nearRoomExit, talkInteractions } from './proximity.js';
 import { daisFoeSpot } from './npc-stand.js';
 import { talkTargets, findTalkTarget, talkDistance, pickTalk, TALK_REACH, TALK_DISMISS, TALK_MS, TALK_MAX_LINES } from './talk.js';
@@ -120,6 +120,7 @@ import { HARBOR, PIER_TALK as LIAN_TALK } from './z2b-harbor.js';   // T6/4
 import { RYUJIN } from './z2b-ryujin.js';   // T6/5
 import { CERBERUS } from './z2b-cerberus.js';   // T6/6
 import { HARBOR_ZONES } from './boss-guides.js';
+import { regenMp } from './mp-regen.js';
 import { GATE } from './z2-gate.js';
 import { BOATMAN, BOATMAN_TEXT, ART as BOAT_ART, canListen, canSing, heardCount, ensureBoatman, boatLine, VERSE_OF_ZONE } from './boatman.js';
 import { lt } from './lamp-text.js';
@@ -5757,9 +5758,6 @@ function playCaveScene(onDone) {
   setTimeout(resume, 400);
 }
 function openBorderPavilion() {
-  g.hp=g.hpMax;
-  g.mp=g.mpMax;
-  g.save();
   const en=getLang()==='en';
   const dir='img/frontier-route/zone1-2-v8/';
   const actors=[
@@ -5769,6 +5767,11 @@ function openBorderPavilion() {
   if(g.bossGuideFollowing())actors.push(
     ['yomathat',en?'Yomathat':'ยมทัต',`${dir}rest-pavilion-yomathat-sit.webp`,null,`${dir}rest-pavilion-yomathat-rise.webp`,'img/zone-boss.webp']
   );
+  const companions={nira:g.crewOf('nira'),yomathat:actors.length===3?bossGuideCombatant(g):null};
+  const cards=actors.map(([kind,name])=>`<div class="pavilion-vital" data-pavilion-vital="${kind}"><b>${name}</b>
+    <label><span>HP</span><progress aria-label="${name} HP"></progress><small></small></label>
+    <label><span>${kind==='yama'?'MP':en?'Skill':'สกิล'}</span><progress aria-label="${name} ${kind==='yama'?'MP':en?'Skill':'สกิล'}"></progress><small></small></label></div>`).join('');
+  let stopRest=()=>{};
   const poses=['sit','brace','lean','stand'];
   const figures=actors.map(([kind,name,...files])=>`<div class="pavilion-actor pavilion-actor-${kind}" role="img" aria-label="${name}">
     ${files.map((file,i)=>file?`<img class="pavilion-pose pavilion-pose-${poses[i]}" src="${file}" alt="">`:'').join('')}</div>`).join('');
@@ -5777,11 +5780,61 @@ function openBorderPavilion() {
       <img class="pavilion-interior-bg" src="${dir}rest-pavilion-interior-three.webp" alt="${en?'Inside the pavilion beside the waterfall':'ด้านในศาลาพักริมหน้าผาและน้ำตก'}">
       ${figures}
     </div>
-    <div class="pavilion-interior-actions"><span role="status">${en?'HP and MP fully restored':'HP และ MP เต็มแล้ว'}</span><button type="button" class="gold" data-pavilion-exit>${en?'Return to the trail':'ออกจากศาลา'}</button></div>`,
+    <div class="pavilion-vitals">${cards}</div>
+    <div class="pavilion-interior-actions"><span role="status"></span><button type="button" class="gold" data-pavilion-exit>${en?'Return to the trail':'ออกจากศาลา'}</button></div>`,
     d=>{
       const scene=d.querySelector('.pavilion-interior-scene');
       const exit=d.querySelector('[data-pavilion-exit]');
+      const status=d.querySelector('.pavilion-interior-actions [role="status"]');
+      const meters=[...d.querySelectorAll('[data-pavilion-vital]')];
+      const hpStart=g.hp,mpAcc={frac:0};
+      const party=Object.values(companions).filter(actorStanding).map(actor=>({
+        actor,hp:actor.morale??100,cooldown:actor.helpRemainingMs||0,
+      }));
+      let elapsed=0,last=performance.now(),timer,dirty=false;
+      const paint=()=>{
+        for(const card of meters){
+          const kind=card.dataset.pavilionVital,hero=kind==='yama',actor=companions[kind];
+          const hp=hero?g.hp:actor?.morale??100,hpMax=hero?g.hpMax:100;
+          const cooldown=Math.ceil((actor?.helpRemainingMs||0)/1000),skillMax=specialCooldown(actor);
+          const values=hero?[[hp,hpMax],[g.mp,g.mpMax]]:[[hp,hpMax],[Math.max(0,skillMax-cooldown),skillMax]];
+          const labels=card.querySelectorAll('label');
+          values.forEach(([value,max],i)=>{
+            const bar=labels[i].querySelector('progress');
+            bar.max=max;bar.value=value;
+            labels[i].querySelector('small').textContent=i===1&&!hero?
+              (cooldown?`${cooldown}s`:en?'Ready':'พร้อม'):`${Math.round(value)}/${max}`;
+          });
+        }
+      };
+      stopRest=()=>{
+        clearInterval(timer);
+        if(dirty){dirty=false;g.save();}
+      };
+      const recover=()=>{
+        if(!scene.isConnected||!d.open){stopRest();return;}
+        const now=performance.now(),dt=Math.min(250,now-last);
+        last=now;
+        if(document.hidden)return;
+        elapsed+=dt;
+        g.hp=teaRecoveredHp(hpStart,g.hpMax,elapsed);
+        regenMp(g,mpAcc,dt);
+        for(const {actor,hp,cooldown} of party){
+          actor.morale=teaRecoveredHp(hp,100,elapsed);
+          actor.helpRemainingMs=Math.max(0,Math.round(cooldown*(1-elapsed/TEA_SLEEP_MS)));
+        }
+        dirty=true;
+        paint();
+        if(g.hp>=g.hpMax&&g.mp>=g.mpMax&&party.every(({actor})=>actor.morale>=100&&!actor.helpRemainingMs)){
+          status.textContent=en?'Rest complete':'ฟื้นพลังเต็มแล้ว';
+          stopRest();
+        }
+      };
+      status.textContent=en?'Recovering…':'กำลังฟื้นพลัง…';
+      paint();
+      timer=setInterval(recover,100);
       exit.onclick=async()=>{
+        stopRest();
         exit.disabled=true;
         scene.classList.add('pavilion-rising');
         const animations=scene.getAnimations({subtree:true});
@@ -5789,7 +5842,7 @@ function openBorderPavilion() {
         if(d.open&&exit.isConnected)d.close();
       };
     },'pavilion-interior-dialog');
-  onDlgClose(openDungeon);
+  onDlgClose(()=>{stopRest();openDungeon();});
 }
 
 function openDungeon() {
