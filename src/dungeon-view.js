@@ -271,7 +271,7 @@ function drawStartMarker(ctx,routeId,screen,reach,w,cam,t,reduced){
 /** Mount inside a dialog/panel. All city player coordinates remain untouched. */
 /** T3/2 (owner 18 Nov, G2): the border routes are a straight path, so only two camera distances - medium (the old default) and near - and no whole-map view */
 export const BORDER_ZOOM=Object.freeze([1,1.5]);
-function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},onLeave=()=>{},onMenu=()=>{},onChallenge=()=>{},onMerchant=()=>{},onGuide=()=>{},onHud=()=>{},isPaused=()=>false}={}) {
+function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},onLeave=()=>{},onMenu=()=>{},onChallenge=()=>{},onRest=null,onMerchant=()=>{},onGuide=()=>{},onHud=()=>{},isPaused=()=>false}={}) {
   if(!dungeonStatus(g)) throw new Error('An unlocked active dungeon route is required');
   const routeId=dungeonStatus(g).route.id,points=dungeonCheckpointProgress(routeId),routeLayout=routeRow(routeId);
   const point=v=>dungeonPoint(v,routeId);
@@ -439,6 +439,10 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
       goingToRest=false;
       if(Math.hypot(position[0]-pavilion.position[0],position[1]-pavilion.position[1])<.002){
         resting=true;follower=[...pavilion.companion];trail.length=0;save();
+        if(onRest){
+          queueMicrotask(()=>{if(!destroyed)onRest();});
+          return;
+        }
       }
     }
     if(!resting&&trail.length)follower=follow(follower,.025,.00024);

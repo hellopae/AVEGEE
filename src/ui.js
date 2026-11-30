@@ -43,7 +43,7 @@ import { drawTownTerrain } from './town-terrain.js?v=k1d';
 import {openDungeonRoutes,dungeonStatus,harbourDestinations} from './zone-travel.js';
 import {seizedActive,walkBackTarget,walkBackCavePending,returnGuardPending} from './seized.js';   // T8c
 import {routeBossCave} from './route-geometry.js';
-import {mountDungeonView} from './dungeon-view.js?v=l5';
+import {mountDungeonView} from './dungeon-view.js?v=border-pavilion-interior';
 import { isTownZone, townZoomLevels, townDefaultZoom, townTitle, townSites, townNearbyAction } from './town-map.js?v=l1';
 import { runKrataQte } from './minigames/krata-qte.js?v=minigame-review-20261011-fire-theme-v2';
 import { gateKarma, archiveRecord, archiveCard, GATE_EFFECT_MS, GATE_EFFECT_REDUCED_MS } from './h4-location-ui.js';
@@ -5756,6 +5756,19 @@ function playCaveScene(onDone) {
   };
   setTimeout(resume, 400);
 }
+function openBorderPavilion() {
+  const en=getLang()==='en';
+  modal(`<h2>${en?'Waterfall pavilion':'ศาลาริมน้ำตก'}</h2>
+    <div class="pavilion-interior-scene">
+      <img class="pavilion-interior-bg" src="img/frontier-route/zone1-2-v8/rest-pavilion-interior.webp" alt="${en?'Inside the pavilion beside the waterfall':'ด้านในศาลาพักริมหน้าผาและน้ำตก'}">
+      <img class="pavilion-interior-actor pavilion-interior-yama" src="img/hero-yama-sit.webp" alt="${en?'Yama':'ยามา'}">
+      <img class="pavilion-interior-actor pavilion-interior-nira" src="img/tea-rest/crew-nira-th-sit-v1.webp" alt="${en?'Nira':'นิรา'}">
+    </div>
+    <div class="pavilion-interior-actions"><button type="button" class="gold" data-close>${en?'Return to the trail':'ออกจากศาลา'}</button></div>`,
+    null,'pavilion-interior-dialog');
+  onDlgClose(openDungeon);
+}
+
 function openDungeon() {
   if(!dungeonStatus(g)||g.battle||g.pendingRecovery)return;
   let destroy=null;
@@ -5765,6 +5778,7 @@ function openDungeon() {
       onMerchant:()=>{destroy?.();destroy=null;openMerchant();   // T3/2: the same shop as in town; closing it puts Yama back on the route
         const back=()=>{if(dlg.open)return;dlg.removeEventListener('close',back);if(dungeonStatus(g)&&!g.battle&&!g.pendingRecovery)openDungeon();};
         dlg.addEventListener('close',back);},
+      onRest:()=>{destroy?.();destroy=null;openBorderPavilion();},
       onChallenge:()=>{
         destroy?.();destroy=null;
         const returnToTrail=()=>{if(!g.pendingRecovery)openDungeon();};
