@@ -1,5 +1,6 @@
+import {BORDER23_LAYOUT,BORDER23_WALK_MASK} from './frontier-layout-asia-west.js';
 import {BORDER34_REDRAW_MASK,BORDER34_REDRAW_CORRIDOR} from './frontier-walkmask-west-cyberhell-redraw.js';
-import {BORDER23_REDRAW_MASK,BORDER23_REDRAW_CORRIDOR} from './frontier-walkmask-asia-west-redraw.js';
+import {BORDER23_REDRAW_CORRIDOR} from './frontier-walkmask-asia-west-redraw.js';
 import {BORDER12_REDRAW} from './frontier-layout-th-asia.js';
 import {FRONTIER_CINEMATIC} from './frontier-view-metrics.js';
 import {BORDER34_CHECKPOINT_VERTEX,BORDER34_TREES} from './frontier-walkmask-west-cyberhell.js';
@@ -49,9 +50,10 @@ export const ROUTE_GEOMETRY = {
     bossCave:{zone:'th',checkpoint:2,eventKey:'thBorderBoss',breachKey:'frontierBreach',guide:BORDER12_REDRAW.guide,interactReach:.065},
   }),
   'asia:west': row('asia:west', {
-    enabled:true, geometryVersion:2, background:'img/frontier-route/zone2-3-v4.webp', foes:[6,7,9],
+    enabled:true, geometryVersion:2, background:'img/frontier-route/zone2-3-v5/overview.webp', foes:[6,7,9],
+    ...BORDER23_LAYOUT,
     captainCave:{zone:'asia',breachKey:'asiaRageBreach',position:[.55,.72],interactReach:.055},
-    corridor:BORDER23_REDRAW_CORRIDOR, checkpointVertex:BORDER23_CHECKPOINT_VERTEX, pads:[], walkMask:BORDER23_REDRAW_MASK,
+    corridor:BORDER23_REDRAW_CORRIDOR, checkpointVertex:BORDER23_CHECKPOINT_VERTEX, pads:[], walkMask:BORDER23_WALK_MASK,
     // B23-REDRAW: water flow is traced on v4; retain original falls as author anchors.
     // Autumn leaves stay west of the snow-covered mountains.
     ambient:{trees:[],waterfalls:[],flowUrl:'img/frontier-route/zone2-3-v4-flow.webp',waterfallAnchors:[[.066,.53,.08],[.264,.61,.10],

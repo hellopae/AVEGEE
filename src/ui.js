@@ -42,8 +42,8 @@ import { bindCommandPress } from './command-press.js?v=20261015-k2';
 import { drawTownTerrain } from './town-terrain.js?v=k1d';
 import {openDungeonRoutes,dungeonStatus,harbourDestinations} from './zone-travel.js';
 import {seizedActive,walkBackTarget,walkBackCavePending,returnGuardPending} from './seized.js';   // T8c
-import {routeBossCave} from './route-geometry.js';
-import {mountDungeonView} from './dungeon-view.js?v=border-pavilion-interior';
+import {routeBossCave,routeChallengeCamp} from './route-geometry.js';
+import {mountDungeonView} from './dungeon-view.js';
 import { isTownZone, townZoomLevels, townDefaultZoom, townTitle, townSites, townNearbyAction } from './town-map.js?v=l1';
 import { runKrataQte } from './minigames/krata-qte.js?v=minigame-review-20261011-fire-theme-v2';
 import { gateKarma, archiveRecord, archiveCard, GATE_EFFECT_MS, GATE_EFFECT_REDUCED_MS } from './h4-location-ui.js';
@@ -5760,14 +5760,24 @@ function playCaveScene(onDone) {
 function openBorderPavilion() {
   const en=getLang()==='en';
   const dir='img/frontier-route/zone1-2-v8/';
+  const snowRoute=dungeonStatus(g)?.route.id==='asia:west';
+  const snowDir='img/frontier-route/zone2-3-v5/';
+  const interior=snowRoute?snowDir+'rest-interior.webp':dir+'rest-pavilion-interior-three.webp';
   const actors=[
-    ['yama',en?'Yama':'ยามา',`${dir}rest-pavilion-yama.webp`,`${dir}rest-pavilion-yama-brace.webp`,`${dir}rest-pavilion-yama-rise.webp`,'img/hero-yama.webp'],
-    ['nira',en?'Nira':'นิรา','img/tea-rest/crew-nira-th-sit-v1.webp',null,`${dir}rest-pavilion-nira-rise.webp`,'img/crew-nira.webp'],
+    snowRoute
+      ? ['yama',en?'Yama':'ยามา',`img/boat/ferry-yama-sit-${g.outfit||g.zone}-v1.webp`,null,null,artUrl('hero-yama')||'img/hero-yama.webp']
+      : ['yama',en?'Yama':'ยามา',`${dir}rest-pavilion-yama.webp`,`${dir}rest-pavilion-yama-brace.webp`,`${dir}rest-pavilion-yama-rise.webp`,'img/hero-yama.webp'],
+    ['nira',en?'Nira':'นิรา',`img/tea-rest/crew-nira-${snowRoute?'asia':'th'}-sit-v1.webp`,null,snowRoute?null:`${dir}rest-pavilion-nira-rise.webp`,(snowRoute?artUrl('crew-nira'):null)||'img/crew-nira.webp'],
   ];
-  if(g.bossGuideFollowing())actors.push(
-    ['yomathat',en?'Yomathat':'ยมทัต',`${dir}rest-pavilion-yomathat-sit.webp`,null,`${dir}rest-pavilion-yomathat-rise.webp`,'img/zone-boss.webp']
-  );
-  const companions={nira:g.crewOf('nira'),yomathat:actors.length===3?bossGuideCombatant(g):null};
+  const companions={nira:g.crewOf('nira')};
+  const guide=bossGuideCombatant(g);
+  if(guide?.homeZone==='asia'){
+    companions.musashi=guide;
+    actors.push(['musashi',guide.name,`${snowDir}rest-musashi.webp`,null,null,'img/z2-events/char-musashi-asia.webp']);
+  }else if(guide){
+    companions.yomathat=guide;
+    actors.push(['yomathat',en?'Yomathat':'ยมทัต',`${dir}rest-pavilion-yomathat-sit.webp`,null,`${dir}rest-pavilion-yomathat-rise.webp`,'img/zone-boss.webp']);
+  }
   const cards=actors.map(([kind,name])=>`<div class="pavilion-vital" data-pavilion-vital="${kind}"><b>${name}</b>
     <label><span>HP</span><progress aria-label="${name} HP"></progress><small></small></label>
     <label><span>${kind==='yama'?'MP':en?'Skill':'สกิล'}</span><progress aria-label="${name} ${kind==='yama'?'MP':en?'Skill':'สกิล'}"></progress><small></small></label></div>`).join('');
@@ -5777,7 +5787,7 @@ function openBorderPavilion() {
     ${files.map((file,i)=>file?`<img class="pavilion-pose pavilion-pose-${poses[i]}" src="${file}" alt="">`:'').join('')}</div>`).join('');
   modal(`<h2>${en?'Waterfall pavilion':'ศาลาริมน้ำตก'}</h2>
     <div class="pavilion-interior-scene">
-      <img class="pavilion-interior-bg" src="${dir}rest-pavilion-interior-three.webp" alt="${en?'Inside the pavilion beside the waterfall':'ด้านในศาลาพักริมหน้าผาและน้ำตก'}">
+      <img class="pavilion-interior-bg" src="${interior}" alt="${en?'Inside the pavilion beside the waterfall':'ด้านในศาลาพักริมหน้าผาและน้ำตก'}">
       ${figures}
     </div>
     <div class="pavilion-vitals">${cards}</div>
@@ -5845,6 +5855,60 @@ function openBorderPavilion() {
   onDlgClose(()=>{stopRest();openDungeon();});
 }
 
+function openBorderTeam() {
+  const en=getLang()==='en';
+  const medicines=['health','healthLarge'];
+  const paint=()=>{
+    const nira=g.crewOf('nira'), guide=bossGuideCombatant(g);
+    const actors=[
+      nira&&['nira',en?'Nira':'นิรา',crewArt(nira,'-profile'),nira],
+      guide&&[guide.id,guide.homeZone==='th'?(en?'Yomathat':'ยมทัต'):guide.name,
+        guide.profileArt||'img/zone-boss.webp',guide],
+    ].filter(Boolean);
+    return `<h2>${en?'Travel party':'จัดทีมเดินทาง'}</h2><div class="border-team-roster">${actors.map(([id,name,portrait,actor])=>{
+      const hp=Math.max(0,Math.min(100,actor.morale??100));
+      const resting=actor.teaRest&&!actor.teaRest.recovery;
+      return `<article class="border-team-member">
+        <img src="${esc(portrait)}" alt=""><div><b>${esc(name)}</b>
+        <div>HP ${Math.round(hp)} / 100${hp<=0?(en?' · Down':' · หมดสภาพ'):''}</div>
+        <meter min="0" max="100" value="${hp}" aria-label="${esc(name)} HP"></meter></div>
+        <div class="row">${medicines.map(k=>{
+          const count=g.inventory[k]||0;
+          return `<button type="button" data-border-actor="${esc(id)}" data-border-medicine="${k}" ${!count||hp>=100||resting?'disabled':''}>${esc(itemName(k))} ×${count}</button>`;
+        }).join('')}</div>
+      </article>`;
+    }).join('')}</div><button type="button" class="gold" data-close>${en?'Return to the trail':'กลับเส้นทางชายแดน'}</button>`;
+  };
+  const bind=d=>{
+    d.querySelectorAll('[data-border-medicine]').forEach(b=>b.onclick=()=>{
+      if(!g.healBorderCompanion(b.dataset.borderActor,b.dataset.borderMedicine))return;
+      sfx('coin');
+      d.innerHTML=paint();
+      bind(d);
+      const next=[...d.querySelectorAll('[data-border-medicine]')].find(el=>
+        el.dataset.borderActor===b.dataset.borderActor&&el.dataset.borderMedicine===b.dataset.borderMedicine);
+      (next&&!next.disabled?next:d.querySelector('[data-close]')).focus();
+    });
+  };
+  modal(paint(),bind);
+}
+
+function openBorderBoatman() {
+  const en=getLang()==='en', label=o=>o[en?'en':'th'];
+  modal(`<h2>${en?"The boatman's house":'บ้านลุงพายเรือ'}</h2>
+    <div class="boatman-quest"><img src="${esc(BOAT_ART.portrait)}" alt="">
+      <p>${en?'Come in, traveler. I keep my oars here, above the falls.':'เข้ามาสิพ่อหนุ่ม ลุงเก็บไม้พายไว้ที่นี่ เหนือน้ำตก'}</p></div>
+    <div class="row">${canListen(g)?`<button class="gold" data-boat-song="listen">${esc(label(BOATMAN_TEXT.listen))}</button>`:''}
+      ${canSing(g)?`<button class="gold" data-boat-song="sing">${esc(label(BOATMAN_TEXT.talk))}</button>`:''}
+      <button data-close>${en?'Return to the trail':'กลับเส้นทางชายแดน'}</button></div>`,d=>{
+    d.querySelectorAll('[data-boat-song]').forEach(b=>b.onclick=()=>{
+      const ok=b.dataset.boatSong==='listen'?g.boatListen():g.boatSing();
+      if(ok)d.close();
+    });
+  });
+  onDlgClose(()=>{if(g.storyQueue.length||g.notices.length)whenIdle(openDungeon);else openDungeon();});
+}
+
 function openDungeon() {
   if(!dungeonStatus(g)||g.battle||g.pendingRecovery)return;
   let destroy=null;
@@ -5854,11 +5918,12 @@ function openDungeon() {
       onMerchant:()=>{destroy?.();destroy=null;openMerchant();   // T3/2: the same shop as in town; closing it puts Yama back on the route
         const back=()=>{if(dlg.open)return;dlg.removeEventListener('close',back);if(dungeonStatus(g)&&!g.battle&&!g.pendingRecovery)openDungeon();};
         dlg.addEventListener('close',back);},
+      onBoatman:()=>{destroy?.();destroy=null;openBorderBoatman();},
       onRest:()=>{destroy?.();destroy=null;openBorderPavilion();},
       onChallenge:()=>{
         destroy?.();destroy=null;
         const returnToTrail=()=>{if(!g.pendingRecovery)openDungeon();};
-        if(g.zone==='th')openChallenge(returnToTrail);
+        if(routeChallengeCamp(dungeonStatus(g)?.route.id))openChallenge(returnToTrail);
         else openCaveInterior(returnToTrail);
       },
       onEncounter:(location,opts)=>{
@@ -5888,7 +5953,7 @@ function openDungeon() {
         proceed();
       },
       onLeave:()=>{destroy?.();destroy=null;if(g.leaveBorderDungeon())openFrontierWalk();},
-      isPaused:()=>dungeonStatus(g)?.route.id==='th:asia'&&(pauseDlg.open||userPaused||autoPausePending),
+      isPaused:()=>pauseDlg.open||userPaused||autoPausePending,
       onHud:function borderHud(action){
         if(action==='pause'){
           openPause(true);
@@ -5904,7 +5969,7 @@ function openDungeon() {
           const observer=new MutationObserver(back);dlg.addEventListener('close',back);
           observer.observe(heroProfile,{attributes:true,attributeFilter:['hidden']});return;
         }
-        destroy?.();destroy=null;({settings:openSettings,manual:openHelp,bag:openBag})[action]?.();
+        destroy?.();destroy=null;({settings:openSettings,manual:openHelp,bag:openBag,team:openBorderTeam})[action]?.();
         const back=()=>{if(dlg.open)return;dlg.removeEventListener('close',back);if(dungeonStatus(g)&&!g.battle&&!g.pendingRecovery)openDungeon();};
         dlg.addEventListener('close',back);
       },

@@ -36,12 +36,13 @@ dialog#dlg.dungeon-dialog>.modal-corner-close{display:none!important}
 .b12-fx .dungeon-zoom button{min-width:44px;min-height:44px;padding:3px 6px}
 .b12-fx .dungeon-zoom [data-zoom=overview]{min-width:0;font-size:12px;white-space:nowrap}
 .b12-fx .dungeon-status{top:calc(env(safe-area-inset-top,0px) + 174px)}
-.b12-fx .dungeon-hud-left,.b12-fx .dungeon-hud-right{position:absolute;display:flex;gap:6px;z-index:3}
-.b12-fx .dungeon-hud-left{left:calc(env(safe-area-inset-left,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
-.b12-fx .dungeon-hud-right{right:calc(env(safe-area-inset-right,0px) + 196px);top:calc(env(safe-area-inset-top,0px) + 8px)}
-.b12-fx [data-hud]{width:44px;height:44px;padding:5px;background:#160e18df}
-.b12-fx [data-hud] img{width:100%;height:100%;object-fit:contain}
-@media(max-width:600px){.b12-fx .dungeon-zoom{top:calc(env(safe-area-inset-top,0px) + 86px);width:160px}.b12-fx .dungeon-minimap{width:160px;height:74px}.b12-fx .dungeon-status{top:calc(env(safe-area-inset-top,0px) + 138px);width:160px}.b12-fx .dungeon-hud-right{right:calc(env(safe-area-inset-right,0px) + 176px)}.b12-fx .dungeon-actions{bottom:calc(env(safe-area-inset-bottom,0px) + 64px)}}
+.b12-fx .dungeon-hud-right{position:absolute;display:flex;gap:6px;z-index:3;right:calc(env(safe-area-inset-right,0px) + 196px);top:calc(env(safe-area-inset-top,0px) + 8px)}
+.b12-fx .dungeon-hud-right [data-hud]{width:44px;height:44px;padding:5px;background:#160e18df}
+.b12-fx .dungeon-hud-right [data-hud] img{width:100%;height:100%;object-fit:contain}
+.b12-fx .dungeon-team-button{position:absolute;right:3%;bottom:calc(env(safe-area-inset-bottom,0px) + 2.6%);z-index:6;min-height:44px;padding:8px 14px;background:#160e18e8}
+.b12-fx .dungeon-hud-left button:focus-visible,.b12-fx .dungeon-team-button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media(max-width:700px){.b12-fx .dungeon-hud-left .hud-icon-btn{width:44px;height:44px}.b12-fx .dungeon-actions{bottom:calc(env(safe-area-inset-bottom,0px) + 98px)}}
+@media(max-width:600px){.b12-fx .dungeon-zoom{top:calc(env(safe-area-inset-top,0px) + 86px);width:160px}.b12-fx .dungeon-minimap{width:160px;height:74px}.b12-fx .dungeon-status{top:calc(env(safe-area-inset-top,0px) + 138px);width:160px}.b12-fx .dungeon-hud-right{right:calc(env(safe-area-inset-right,0px) + 176px)}}
 
 
 dialog.pavilion-interior-dialog[open] {
@@ -67,6 +68,7 @@ dialog.pavilion-interior-dialog[open] {
 }
 .pavilion-actor-yama { --seat:32.5%; --seated:28%; --standing:36%; }
 .pavilion-actor-nira { --seat:50%; --seated:27%; --standing:35%; --rise-delay:55ms; }
+.pavilion-actor-musashi { --seat:67.5%; --seated:29%; --standing:38%; --rise-delay:110ms; }
 .pavilion-actor-yomathat { --seat:67.5%; --seated:32%; --standing:43%; --rise-delay:110ms; }
 .pavilion-pose {
   position:absolute;
@@ -110,3 +112,11 @@ dialog.pavilion-interior-dialog[open] {
   .pavilion-vitals { gap:4px; }
   .pavilion-vital { padding:4px; font-size:11px; }
 }
+
+.border-team-roster{display:grid;gap:12px;margin-block:16px}
+.border-team-member{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;padding:12px;border:1px solid #725638;border-radius:12px}
+.border-team-member img{width:54px;height:60px;object-fit:contain}
+.border-team-member meter{display:block;width:100%;height:12px;accent-color:#5fd987}
+.border-team-member meter::-webkit-meter-bar{background:#120d12;border:1px solid #78593f;border-radius:8px}
+.border-team-member meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,#4cc778,#287f51)}
+.border-team-member .row{grid-column:2;margin:0}

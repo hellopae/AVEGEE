@@ -16,7 +16,7 @@ import { LEGACY_CORRIDOR, LEGACY_CHECKPOINT_PROGRESS, routeRow, isWildernessRout
 import { routeMerchant } from './route-merchant.js';
 import { themeBackground } from './theme-assets.js';
 import { dungeonBackground } from './dungeon-art.js';
-import { drawHeroWalk, drawCrewWalk, drawStandee } from './art.js';
+import { drawHeroWalk, drawCrewWalk, drawStandee, artUrl } from './art.js';
 import { exitStep, drawExitMarker } from './exit-marker.js';
 import { MOB, MERCHANT } from './data.js';
 import { enemyWalkReady } from './enemy-walk-assets.js';
@@ -271,7 +271,7 @@ function drawStartMarker(ctx,routeId,screen,reach,w,cam,t,reduced){
 /** Mount inside a dialog/panel. All city player coordinates remain untouched. */
 /** T3/2 (owner 18 Nov, G2): the border routes are a straight path, so only two camera distances - medium (the old default) and near - and no whole-map view */
 export const BORDER_ZOOM=Object.freeze([1,1.5]);
-function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},onLeave=()=>{},onMenu=()=>{},onChallenge=()=>{},onRest=null,onMerchant=()=>{},onGuide=()=>{},onHud=()=>{},isPaused=()=>false}={}) {
+function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},onLeave=()=>{},onMenu=()=>{},onChallenge=()=>{},onRest=null,onBoatman=()=>{},onMerchant=()=>{},onGuide=()=>{},onHud=()=>{},isPaused=()=>false}={}) {
   if(!dungeonStatus(g)) throw new Error('An unlocked active dungeon route is required');
   const routeId=dungeonStatus(g).route.id,points=dungeonCheckpointProgress(routeId),routeLayout=routeRow(routeId);
   const point=v=>dungeonPoint(v,routeId);
@@ -282,7 +282,16 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
   const enhanced=!!routeLayout.ambient.flowUrl||!!routeLayout.scenery;
   if(enhanced){
     root.classList.add('b12-fx');
-    root.querySelector('.dungeon-stage').insertAdjacentHTML('beforeend',`<div class="dungeon-zoom town-camera-controls"><button type="button" data-zoom="less" aria-label="ซูมออก / Zoom out">−</button><button type="button" data-zoom="more" aria-label="ซูมเข้า / Zoom in">+</button></div><nav class="dungeon-hud-left" aria-label="ผู้เล่น"><button type="button" data-hud="profile" aria-label="โปรไฟล์"><img src="img/hero-yama-profile.webp" alt=""></button><button type="button" data-hud="manual" aria-label="คู่มือ"><img src="img/ui/icon-book.webp" alt=""></button><button type="button" data-hud="bag" aria-label="กระเป๋า"><img src="img/ui/icon-bag.webp" alt=""></button></nav><nav class="dungeon-hud-right" aria-label="เมนู"><button type="button" data-hud="pause" aria-label="พัก"><img src="img/ui/icon-pause.webp" alt=""></button><button type="button" data-hud="settings" aria-label="ตั้งค่า"><img src="img/ui/icon-setting2.webp" alt=""></button></nav>`);
+    root.querySelector('.dungeon-stage').insertAdjacentHTML('beforeend',`<div class="dungeon-zoom town-camera-controls"><button type="button" data-zoom="less" aria-label="ซูมออก / Zoom out">−</button><button type="button" data-zoom="more" aria-label="ซูมเข้า / Zoom in">+</button></div><nav class="dungeon-hud-left hud-bottom-left" aria-label="ผู้เล่น">
+      <button type="button" class="hud-avatar" data-hud="profile" aria-label="สถานะยามา">
+        <span class="hud-ava-row"><img src="${artUrl('hero-yama-profile')||'img/hero-yama-profile.webp'}" alt="">
+          <span class="hud-rank-stars" aria-hidden="true">${[1,2,3].map(level=>`<i class="rk-star${g.level>=level?' on':''}">★</i>`).join('')}</span></span>
+        <span class="hud-hpbar" title="HP"><i style="width:${100*g.hp/g.hpMax}%"></i></span>
+        <span class="hud-hpbar mp" title="MP"><i style="width:${100*g.mp/g.mpMax}%"></i></span><small>ยามา</small>
+      </button>
+      <button type="button" class="hud-icon-btn hud-icon-btn--lg" data-hud="manual" aria-label="คู่มือ"><img src="img/ui/icon-book.webp" alt=""></button>
+      <button type="button" class="hud-icon-btn hud-icon-btn--lg" data-hud="bag" aria-label="กระเป๋า"><img src="img/ui/icon-bag.webp" alt=""></button>
+    </nav><button class="dungeon-team-button" type="button" data-hud="team">จัดทีม</button><nav class="dungeon-hud-right" aria-label="เมนู"><button type="button" data-hud="pause" aria-label="พัก"><img src="img/ui/icon-pause.webp" alt=""></button><button type="button" data-hud="settings" aria-label="ตั้งค่า"><img src="img/ui/icon-setting2.webp" alt=""></button></nav>`);
   }
   const canvas=root.querySelector('.dungeon-stage > canvas'),mini=root.querySelector('.dungeon-minimap');
   const ctx=canvas.getContext('2d'),mc=mini.getContext('2d'),info=root.querySelector('.dungeon-status'),loading=root.querySelector('.dungeon-load');
@@ -378,7 +387,16 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
   const merchantShown=()=>!!merchantSpot&&!!g.zoneCaptivesFree?.()&&!!g.merchantAvailable?.();
   const merchantNear=p=>!!merchantSpot&&Math.hypot(p[0]-merchantSpot[0],p[1]-merchantSpot[1])<=.075;
   const cave0=routeBossCave(routeId),captainCave=routeCaptainCave(routeId);
-  const camp=routeLayout.challengeCamp,pavilion=routeLayout.restPavilion;
+  const camp=routeLayout.challengeCamp,pavilion=routeLayout.restPavilion,boatman=routeLayout.boatman;
+  const actions=boatman?root.querySelector('.dungeon-actions'):null;
+  actions?.insertAdjacentHTML('beforeend','<button type="button" class="dungeon-boatman" hidden>คุยกับลุงพายเรือ</button>');
+  const boatmanButton=actions?.querySelector('.dungeon-boatman');
+  const boatmanNear=()=>boatman&&!g.battle&&!g.pendingRecovery&&!dungeonStatus(g)?.pending&&
+    Math.hypot(position[0]-boatman.position[0],position[1]-boatman.position[1])<=boatman.reach;
+  if(boatmanButton)listen(boatmanButton,'click',()=>{
+    if(!boatmanNear())return;
+    target=null;keys.clear();pointerStart=null;joystick=null;save();onBoatman();
+  });
   const challengeButton=root.querySelector('.dungeon-challenge');
   const restButton=root.querySelector('.dungeon-rest');
   const challengeStandeeShown=()=>!!(camp||captainCave||cave0)&&(!!(camp||captainCave)||!bossGuideWaiting(g))&&!g.bossJustice?.active&&!!g.challengeUnlocked?.();
@@ -459,6 +477,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     if(!encounterDispatch&&nearby){
       encounterDispatch=true;target=null;keys.clear();save();queueMicrotask(()=>{if(!destroyed)onEncounter(nearby.patrol?{patrol:nearby.patrol}:{...status.route.checkpoints[nearby.checkpoint],checkpoint:nearby.checkpoint});});
     }
+    if(boatmanButton)boatmanButton.hidden=!boatmanNear();
     challengeButton.hidden=!challengeStandeeShown()||!g.challengeCanTalk?.();
     if(restButton){
       restButton.hidden=!canRest()||goingToRest;

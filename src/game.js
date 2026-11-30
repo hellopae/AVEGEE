@@ -2781,6 +2781,23 @@ const API = {
     this.save(); this.onChange(); return true;
   },
 
+  healBorderCompanion(id, item) {
+    if (!dungeonStatus(this) || this.battle || this.pendingRecovery ||
+        !['health', 'healthLarge'].includes(item) || !(this.inventory[item] > 0)) return false;
+    const guide = bossGuideCombatant(this);
+    const actor = id === 'nira' ? this.crewOf('nira') : id === guide?.id ? guide : null;
+    if (!actor || actor.teaRest && !actor.teaRest.recovery) return false;
+    const result = medicineResult(item, actor.morale ?? 100, 100, 0, 0);
+    if (!result) return false;
+    actor.morale = result.hp;
+    actor.recoverUntil = 0;
+    if (actor.teaRest?.recovery) actor.teaRest = null;
+    if (--this.inventory[item] <= 0) delete this.inventory[item];
+    this.save();
+    this.onChange();
+    return true;
+  },
+
   /** ใช้ของที่พกอยู่ ผู้เล่นเป็นคนเลือกจังหวะเอง ไม่กินของทันทีที่เดินผ่าน */
   useBag(k, recipientId = 'you') {
     if (recipientId !== 'you') return false;
@@ -3525,15 +3542,13 @@ const API = {
   },
   challengeDone(zone = this.zone) { return (this.challenge[zone]?.wins || 0) > 0; },
   challengeCanTalk(frontierPlayer) {
-    // B5b: the captain remains at the approved Zone 1 cave after the guide farewell.
-    if(captainCaveForZone(this.zone)){
-      const cave=routeCaptainCave(dungeonStatus(this)?.route.id),p=this.zoneTravel?.active?.position;
-      return !!(!frontierPlayer&&!this.battle&&!this.over&&!this.pendingRecovery&&!bossJusticeActive(this)&&this.challengeUnlocked()&&cave?.zone===this.zone&&p&&Math.hypot(p.x-cave.position[0],p.y-cave.position[1])<=cave.interactReach);
-    }
-    if(this.zone==='th') {
-      const camp=routeChallengeCamp(dungeonStatus(this)?.route.id),p=this.zoneTravel?.active?.position;
-      return !!(!frontierPlayer&&!this.battle&&!this.over&&!this.pendingRecovery&&!bossJusticeActive(this)&&this.challengeUnlocked()&&camp&&p&&
-        Math.hypot(p.x-camp.position[0],p.y-camp.position[1])<=camp.interactReach);
+    const routeId=dungeonStatus(this)?.route.id;
+    const refuge=routeChallengeCamp(routeId)||routeCaptainCave(routeId);
+    if(this.zone==='th'||captainCaveForZone(this.zone)){
+      const p=this.zoneTravel?.active?.position;
+      return !!(!frontierPlayer&&!this.battle&&!this.over&&!this.pendingRecovery&&!bossJusticeActive(this)&&
+        this.challengeUnlocked()&&refuge&&(!refuge.zone||refuge.zone===this.zone)&&p&&
+        Math.hypot(p.x-refuge.position[0],p.y-refuge.position[1])<=refuge.interactReach);
     }
     return !this.battle && !this.over && !this.pendingRecovery && this.challengeUnlocked() &&
       !!frontierPlayer && Math.hypot(frontierPlayer.x - CHALLENGE_STAND[this.zone].x, frontierPlayer.y - CHALLENGE_STAND[this.zone].y) <= .09;
@@ -3552,7 +3567,9 @@ const API = {
     this.fights++;
     // ทีมที่จัดไว้ที่ชายแดน (ถ้ามี) ไม่งั้นใช้ทีมปกติของเกม — เหมือนศึกระลอกชายแดนเดิม
     const team = this.frontierOf().team.filter(k => this.crewHelpers().some(c => c.k === k));
+    const camp = routeChallengeCamp(dungeonStatus(this)?.route.id);
     this.battle = prepareBattle({ ...(zone==='th'?{sceneBiome:'border'}:{}), kind:'zoneEvent', eventKey:ev.k, zone, challenge:true, rematch:st.wins > 0,
+      worldBackground:camp?.battleBackground,
       expeditionParty:!!this.zoneTravel?.active&&bossGuideFollowing(this),
       ...(team.length ? { team:[...team] } : {}), bg:artUrl('BG-Frontier', 'webp', zone),
       wave, startWave:wave, pendingWave:null, foes, selectedFoeId:foes[0].id, who:foes[0].who, sub:foes[0].sub, sp:foes[0].sp,

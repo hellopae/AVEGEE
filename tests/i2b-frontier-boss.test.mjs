@@ -1,3 +1,4 @@
+import {routeRow} from '../src/route-geometry.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -53,7 +54,7 @@ for (const zone of Object.keys(CHALLENGE_STAND)) {
       if(zone==='asia'){
         assert.ok(!labels.includes(BOSS_NAMES.asia.frontier),'captain moved to route cave');
         const travel=await import('../src/zone-travel.js');travel.initializeZoneTravel(g);assert.ok(travel.beginDungeon(g,'west'));
-        g.zoneTravel.active.position={x:.55,y:.72};assert.ok(g.challengeCanTalk());assert.equal(g.challengeCanTalk(CHALLENGE_STAND.asia),false);
+        const [x,y]=routeRow('asia:west').challengeCamp.position;g.zoneTravel.active.position={x,y};assert.ok(g.challengeCanTalk());assert.equal(g.challengeCanTalk(CHALLENGE_STAND.asia),false);
         assert.equal(g.startChallenge()?.challenge,true);return;
       }
       assert.ok(!labels.includes(BOSS_NAMES[zone].frontier),'boss nameplate removed from frontier');

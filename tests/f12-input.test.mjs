@@ -14,7 +14,7 @@ globalThis.requestAnimationFrame=f=>{frame=f;return 1;};globalThis.cancelAnimati
 let root;
 globalThis.document={documentElement:{},createElement(tag){if(tag==='canvas')return node();const main=node(),mini=node(),status=node(),loading=node(),guide=node(),challenge=node(),rest=node(),menu=node();
  main.parentElement={insertAdjacentHTML(){},getBoundingClientRect:()=>({width:size,height:800})};main.getBoundingClientRect=()=>({left:0,top:0,width:size,height:800});
- root={...node(),classList:{add(){}},querySelectorAll:()=>[],main,mini,querySelector:s=>({'.dungeon-stage':main.parentElement,'[data-zoom="less"]':node(),'[data-zoom="more"]':node(),'[data-zoom="overview"]':node(),'.dungeon-stage > canvas':main,'.dungeon-minimap':mini,'.dungeon-status':status,'.dungeon-load':loading,'.dungeon-guide':guide,'.dungeon-challenge':challenge,'.dungeon-rest':rest,'[data-action="menu"]':menu})[s]};return root;}};
+ root={...node(),classList:{add(){}},querySelectorAll:()=>[],main,mini,querySelector:s=>({'.dungeon-stage':main.parentElement,'[data-zoom="less"]':node(),'[data-zoom="more"]':node(),'[data-zoom="overview"]':node(),'.dungeon-stage > canvas':main,'.dungeon-minimap':mini,'.dungeon-status':status,'.dungeon-actions':{insertAdjacentHTML(){},querySelector:()=>node()},'.dungeon-load':loading,'.dungeon-guide':guide,'.dungeon-challenge':challenge,'.dungeon-rest':rest,'[data-action="menu"]':menu})[s]};return root;}};
 const {routeRow}=await import('../src/route-geometry.js');
 const layout=routeRow('th:asia'),pixel=([x,y])=>[x/1672,y/941];
 const branchGoals=[[557,582],[895,65],[1450,535],[865,850],[692,727],[829,619]].map(pixel);
@@ -78,12 +78,12 @@ test('Border 1–2 draws the bridge rail above Yama without the temporary tree l
  }finally{captureDraw=false;destroy();}
 });
 
-test('B5b: actual route view retains cave position after all checkpoints before ruler victory',()=>{
+test('B23: actual route view retains the arena position after the checkpoints before ruler victory',async()=>{
  size=1280;const g={zone:'asia',bossCleared:{},zoneEvents:{asia:{asiaRageBreach:'cleared'}},save(){},challengeUnlocked:()=>true,challengeCanTalk:()=>true};
  travel.initializeZoneTravel(g);assert.ok(travel.beginDungeon(g,'west'));
  for(let i=0;i<3;i++){const e=travel.nextDungeonEncounter(g);assert.ok(travel.resolveDungeonEncounter(g,e.token,true));}
- g.zoneTravel.active.patrolDefeated=travel.dungeonPatrols('asia:west').map(p=>p.id);g.zoneTravel.active.position={x:.55,y:.72};
- const destroy=view.mountDungeonView({append(){}},g);try{tick();assert.ok(distance(pos(g),[.55,.72])<.001,'completed trail must not snap back to entry while ruler is locked');assert.equal(root.querySelector('.dungeon-challenge').hidden,false);assert.equal(travel.dungeonStatus(g).ready,false);}finally{destroy();}
+ g.zoneTravel.active.patrolDefeated=travel.dungeonPatrols('asia:west').map(p=>p.id);const [x,y]=routeRow('asia:west').challengeCamp.position;g.zoneTravel.active.position={x,y};
+ const destroy=view.mountDungeonView({append(){}},g);try{await settle();tick();assert.ok(distance(pos(g),[x,y])<.001,'completed trail must not snap back to entry while ruler is locked');assert.equal(root.querySelector('.dungeon-challenge').hidden,false);assert.equal(travel.dungeonStatus(g).ready,false);}finally{destroy();}
 });
 
 
