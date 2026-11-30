@@ -13,6 +13,7 @@ export const BORDER12_REDRAW = {
       {"src":"img/frontier-route/zone1-2-v8/terrain-1-0.webp","x":0,"y":470,"w":836,"h":471},
       {"src":"img/frontier-route/zone1-2-v8/terrain-1-1.webp","x":836,"y":470,"w":836,"h":471},
     ],
+    // Foreground architecture stays active while new tree positions are reviewed.
     layers:[
       {"src":"img/frontier-route/zone1-2-v8/west-stairs-newel.webp","x":476,"y":351,"w":36,"h":63,"depth":411},
       {"src":"img/frontier-route/zone1-2-v8/pool-rail-west-span.webp","x":506,"y":393,"w":74,"h":55,"depth":447},
@@ -36,14 +37,6 @@ export const BORDER12_REDRAW = {
       {"src":"img/frontier-route/zone1-2-v8/jade-gate-west-column.webp","x":1415,"y":667,"w":80,"h":103,"depth":775},
       {"src":"img/frontier-route/zone1-2-v8/jade-gate-east-column.webp","x":1533,"y":666,"w":90,"h":136,"depth":797},
       {"src":"img/frontier-route/zone1-2-v8/jade-bridge-near-rail.webp","x":1120,"y":798,"w":433,"h":94,"depth":884},
-      {"src":"img/frontier-route/zone1-2-v7/tree-ground-lava-ledge.webp","x":174,"y":310,"w":85,"h":106,"depth":402,"rootX":222},
-      {"src":"img/frontier-route/zone1-2-v7/tree-ground-west-stair-v2.webp","x":471,"y":366,"w":98,"h":117,"depth":469,"rootX":527},
-      {"src":"img/frontier-route/zone1-2-v7/tree-ground-bridge-stair.webp","x":1140,"y":560,"w":121,"h":141,"depth":687,"rootX":1209},
-      {"src":"img/frontier-route/zone1-2-v7/tree-ground-gate-grove.webp","x":1224,"y":636,"w":122,"h":144,"depth":766,"rootX":1286},
-      {"src":"img/frontier-route/zone1-2-v7/tree-ground-suvarnabhumi-stair.webp","x":180,"y":216,"w":141,"h":166,"depth":368,"rootX":260},
-      {"src":"img/frontier-route/zone1-2-v7/tree-ground-waterfall-ledgerock.webp","x":623,"y":319,"w":136,"h":157,"depth":462,"rootX":700},
-      {"src":"img/frontier-route/zone1-2-v7/tree-ground-cave-courtyard.webp","x":605,"y":656,"w":134,"h":159,"depth":801,"rootX":681},
-      {"src":"img/frontier-route/zone1-2-v7/tree-ground-eastern-bridge.webp","x":1286,"y":760,"w":121,"h":142,"depth":888,"rootX":1348},
     ]
   }
 };

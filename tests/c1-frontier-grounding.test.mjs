@@ -19,13 +19,14 @@ test('frontier tree contact remains at the authored root, under the canopy at ev
     const [,x,y,width,height]=images[0];assert.ok(Math.abs(y+height*anchor[1]-(-17+tree.y*h))<1e-9);assert.ok(Math.abs(x+width*anchor[0]-(31+tree.x*w))<1e-9);
   }
 });
-test('approved 1-2 and 3-4 routes select their own tree art',()=>{
-  const art=new Set(ROUTE_GEOMETRY['th:asia'].scenery.layers.filter(layer=>Number.isFinite(layer.rootX)).map(layer=>layer.src));
-  assert.equal(art.size,8);
-  assert.ok([...art].every(src=>src.startsWith('img/frontier-route/zone1-2-v7/tree-ground-')));
-  for(const file of art){
-    assert.ok(existsSync(file));const png=readFileSync(file);
-    assert.ok(imageMeta(png).hasAlpha,'keeps RGBA transparency');
+test('Border 1–2 keeps translucent architecture with tree layers held for placement',()=>{
+  const {layers}=ROUTE_GEOMETRY['th:asia'].scenery;
+  assert.equal(layers.some(layer=>Number.isFinite(layer.rootX)),false);
+  for(const name of ['th-gate-roof','th-gate-west-pillar','west-stairs-newel','pool-rail-west-span',
+                     'bridge-near-rail','cave-lintel','cave-east-column','jade-gate-roof','jade-bridge-near-rail']){
+    const layer=layers.find(piece=>piece.src.endsWith('/'+name+'.webp'));
+    assert.ok(layer&&existsSync(layer.src),name);
+    assert.ok(imageMeta(readFileSync(layer.src)).hasAlpha,name+' keeps transparency');
   }
   assert.equal(ROUTE_GEOMETRY['asia:west'].ambient.treeArt,undefined);
   assert.deepEqual(Object.keys(ROUTE_GEOMETRY['west:cyberhell'].ambient.treeArt).sort(),['purple','teal','white']);

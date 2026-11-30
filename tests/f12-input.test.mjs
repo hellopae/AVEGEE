@@ -60,20 +60,21 @@ test('F12 input: mount migrates old save to allowed cell; click and held key can
  assert.ok(view.dungeonCellProgress(pos(g))<=limit);await settle();tick();click(g,[.575,.946]);for(let i=0;i<50;i++)tick();
  root.main.handlers.keydown({key:'d',preventDefault(){}});for(let i=0;i<300;i++){tick();assert.ok(view.dungeonCellProgress(pos(g))<=limit);}windowHandlers.keyup({key:'d'});destroy();
 });
-test('A layered tree shares depth order with Yama at the bridge approach',async()=>{
+test('Border 1–2 draws the bridge rail above Yama without the temporary tree layer',async()=>{
  size=1280;
  const g=game();
- const tree=layout.scenery.layers.find(layer=>layer.src.endsWith("/tree-ground-bridge-stair.webp"));
- g.zoneTravel.active.position={x:1202/1672,y:617/941};
+ const rail=layout.scenery.layers.find(layer=>layer.src.endsWith('/bridge-near-rail.webp'));
+ g.zoneTravel.active.position={x:1190/1672,y:400/941};
  const destroy=view.mountDungeonView({append(){}},g);
  try{
   await settle();drawn.length=0;captureDraw=true;tick();captureDraw=false;
   const cam=frontierCameraTarget(size,800,pos(g),false,layout.zoomLevels[0]);
-  const treeDraw=drawn.findIndex(a=>a[0]?.src===tree.src&&a[1]===Math.round(cam.x+tree.x*cam.scale));
+  const railDraw=drawn.findIndex(a=>a[0]?.src===rail.src&&a[1]===Math.round(cam.x+rail.x*cam.scale));
   const heroDraw=drawn.findIndex(a=>/hero-yama|yama.*walk|hero.*walk/.test(a[0]?.src||''));
-  assert.ok(treeDraw>=0,'overlapping tree was drawn');
+  assert.ok(railDraw>=0,'near rail was drawn');
   assert.ok(heroDraw>=0,'Yama was drawn');
-  assert.ok(heroDraw<treeDraw,'tree crown drawn above Yama behind the root');
+  assert.ok(heroDraw<railDraw,'the near rail occludes Yama on the deck');
+  assert.ok(drawn.every(a=>!a[0]?.src?.includes('/tree-ground-')));
  }finally{captureDraw=false;destroy();}
 });
 
