@@ -5761,14 +5761,34 @@ function openBorderPavilion() {
   g.mp=g.mpMax;
   g.save();
   const en=getLang()==='en';
+  const dir='img/frontier-route/zone1-2-v8/';
+  const actors=[
+    ['yama',en?'Yama':'ยามา',`${dir}rest-pavilion-yama.webp`,`${dir}rest-pavilion-yama-brace.webp`,`${dir}rest-pavilion-yama-rise.webp`,'img/hero-yama.webp'],
+    ['nira',en?'Nira':'นิรา','img/tea-rest/crew-nira-th-sit-v1.webp',null,`${dir}rest-pavilion-nira-rise.webp`,'img/crew-nira.webp'],
+  ];
+  if(g.bossGuideFollowing())actors.push(
+    ['yomathat',en?'Yomathat':'ยมทัต',`${dir}rest-pavilion-yomathat-sit.webp`,null,`${dir}rest-pavilion-yomathat-rise.webp`,'img/zone-boss.webp']
+  );
+  const poses=['sit','brace','lean','stand'];
+  const figures=actors.map(([kind,name,...files])=>`<div class="pavilion-actor pavilion-actor-${kind}" role="img" aria-label="${name}">
+    ${files.map((file,i)=>file?`<img class="pavilion-pose pavilion-pose-${poses[i]}" src="${file}" alt="">`:'').join('')}</div>`).join('');
   modal(`<h2>${en?'Waterfall pavilion':'ศาลาริมน้ำตก'}</h2>
     <div class="pavilion-interior-scene">
-      <img class="pavilion-interior-bg" src="img/frontier-route/zone1-2-v8/rest-pavilion-interior.webp" alt="${en?'Inside the pavilion beside the waterfall':'ด้านในศาลาพักริมหน้าผาและน้ำตก'}">
-      <img class="pavilion-interior-actor pavilion-interior-yama" src="img/frontier-route/zone1-2-v8/rest-pavilion-yama.webp" alt="${en?'Yama':'ยามา'}">
-      <img class="pavilion-interior-actor pavilion-interior-nira" src="img/tea-rest/crew-nira-th-sit-v1.webp" alt="${en?'Nira':'นิรา'}">
+      <img class="pavilion-interior-bg" src="${dir}rest-pavilion-interior-three.webp" alt="${en?'Inside the pavilion beside the waterfall':'ด้านในศาลาพักริมหน้าผาและน้ำตก'}">
+      ${figures}
     </div>
-    <div class="pavilion-interior-actions"><span role="status">${en?'HP and MP fully restored':'HP และ MP เต็มแล้ว'}</span><button type="button" class="gold" data-close>${en?'Return to the trail':'ออกจากศาลา'}</button></div>`,
-    null,'pavilion-interior-dialog');
+    <div class="pavilion-interior-actions"><span role="status">${en?'HP and MP fully restored':'HP และ MP เต็มแล้ว'}</span><button type="button" class="gold" data-pavilion-exit>${en?'Return to the trail':'ออกจากศาลา'}</button></div>`,
+    d=>{
+      const scene=d.querySelector('.pavilion-interior-scene');
+      const exit=d.querySelector('[data-pavilion-exit]');
+      exit.onclick=async()=>{
+        exit.disabled=true;
+        scene.classList.add('pavilion-rising');
+        const animations=scene.getAnimations({subtree:true});
+        await Promise.allSettled(animations.map(animation=>animation.finished));
+        if(d.open&&exit.isConnected)d.close();
+      };
+    },'pavilion-interior-dialog');
   onDlgClose(openDungeon);
 }
 

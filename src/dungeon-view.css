@@ -57,14 +57,45 @@ dialog.pavilion-interior-dialog[open] {
   line-height:0;
 }
 .pavilion-interior-bg { display:block; width:100%; height:auto; }
-.pavilion-interior-actor {
+.pavilion-actor {
   position:absolute;
-  bottom:22.2%;
-  height:27%;
+  left:var(--seat);
+  bottom:var(--baseline,22%);
+  width:0;
+  height:100%;
+  --rise-duration:720ms;
+}
+.pavilion-actor-yama { --seat:32.5%; --seated:28%; --standing:36%; }
+.pavilion-actor-nira { --seat:50%; --seated:27%; --standing:35%; --rise-delay:55ms; }
+.pavilion-actor-yomathat { --seat:67.5%; --seated:32%; --standing:43%; --rise-delay:110ms; }
+.pavilion-pose {
+  position:absolute;
+  left:0;
+  bottom:0;
+  height:var(--seated);
   width:auto;
+  max-width:none;
+  opacity:0;
   transform:translateX(-50%);
   filter:drop-shadow(2px 3px 3px #3f221b99);
+  pointer-events:none;
 }
-.pavilion-interior-yama { left:41%; bottom:22%; height:28%; }
-.pavilion-interior-nira { left:59.4%; }
+.pavilion-pose-sit { opacity:1; }
+.pavilion-pose-lean { height:calc((var(--seated) + var(--standing)) / 2); }
+.pavilion-pose-stand { height:var(--standing); }
+@media (prefers-reduced-motion:no-preference) {
+  .pavilion-rising .pavilion-actor { animation:pavilion-step var(--rise-duration) var(--rise-delay,0ms) ease-in-out both; }
+  .pavilion-rising .pavilion-pose { animation-duration:var(--rise-duration); animation-delay:var(--rise-delay,0ms); animation-fill-mode:both; }
+  .pavilion-rising .pavilion-pose-sit { animation-name:pavilion-seat; }
+  .pavilion-rising .pavilion-actor-yama .pavilion-pose-sit { animation-name:pavilion-yama-seat; }
+  .pavilion-rising .pavilion-pose-brace { animation-name:pavilion-brace; }
+  .pavilion-rising .pavilion-pose-lean { animation-name:pavilion-lean; }
+  .pavilion-rising .pavilion-pose-stand { animation-name:pavilion-stand; }
+  @keyframes pavilion-step { 0%,30% { bottom:var(--baseline,22%); } 72%,100% { bottom:calc(var(--baseline,22%) - 5%); } }
+  @keyframes pavilion-seat { 0%,25% { opacity:1; } 36%,100% { opacity:0; } }
+  @keyframes pavilion-yama-seat { 0%,10% { opacity:1; } 20%,100% { opacity:0; } }
+  @keyframes pavilion-brace { 0%,10%,36%,100% { opacity:0; } 20%,25% { opacity:1; } }
+  @keyframes pavilion-lean { 0%,25%,61%,100% { opacity:0; } 36%,48% { opacity:1; } }
+  @keyframes pavilion-stand { 0%,48% { opacity:0; } 61%,100% { opacity:1; } }
+}
 .pavilion-interior-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:12px; }
