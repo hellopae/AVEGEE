@@ -49,7 +49,7 @@ import {dungeonBackground} from './dungeon-art.js';
 import {themeBackground} from './theme-assets.js';
 import {dungeonAtCheckpoint,dungeonAtPatrol,dungeonAtExit,dungeonChaseReach,dungeonPoint,DUNGEON_PROGRESS,DUNGEON_TOTAL,dungeonRouteTotal,dungeonCheckpointProgress} from './dungeon-view.js?v=l5';
 import {retreatS} from './dungeon-chase.js?v=l5';
-import { routeBossCave, routeCaptainCave, captainCaveForZone, routeChallengeCamp } from './route-geometry.js';
+import { routeBossCave, routeCaptainCave, captainCaveForZone, routeChallengeCamp, challengeCampForZone } from './route-geometry.js';
 import {initializeZoneTravel,openDungeonRoutes,beginDungeon,dungeonStatus,nextDungeonEncounter,resolveDungeonEncounter,leaveDungeon,activateHarbour,harbourDestinations,canTravelZone,finishZoneArrival,dungeonPatrols} from './zone-travel.js';
 import {foeFit} from './foe-turn-fit.js';
 import {ensureTurnQueue,activeCombatUnit,completeCombatTurn,combatTimeline,foeTurnsOf,foeHitScale,makeFoeBurn,burnTickDamage} from './battle-turns.js';
@@ -3544,7 +3544,7 @@ const API = {
   challengeCanTalk(frontierPlayer) {
     const routeId=dungeonStatus(this)?.route.id;
     const refuge=routeChallengeCamp(routeId)||routeCaptainCave(routeId);
-    if(this.zone==='th'||captainCaveForZone(this.zone)){
+    if(challengeCampForZone(this.zone)||captainCaveForZone(this.zone)){
       const p=this.zoneTravel?.active?.position;
       return !!(!frontierPlayer&&!this.battle&&!this.over&&!this.pendingRecovery&&!bossJusticeActive(this)&&
         this.challengeUnlocked()&&refuge&&(!refuge.zone||refuge.zone===this.zone)&&p&&

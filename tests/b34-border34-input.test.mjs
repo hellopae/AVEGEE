@@ -1,11 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {ROUTE_FOREGROUND} from '../src/route-occlusion.js';
 const manifest=JSON.parse(readFileSync(new URL('../img/manifest.json',import.meta.url)));
 globalThis.fetch=async()=>({ok:true,json:async()=>manifest});
 let failReplacement=false;
-globalThis.Image=class {complete=true;naturalWidth=512;naturalHeight=1024;set src(v){this._src=v;queueMicrotask(()=>failReplacement&&v.startsWith('img/frontier-route/tree-')?this.onerror?.():this.onload?.());}get src(){return this._src;}};
+globalThis.Image=class {decode(){return Promise.resolve();}complete=true;naturalWidth=512;naturalHeight=1024;set src(v){this._src=v;queueMicrotask(()=>failReplacement&&v.startsWith('img/frontier-route/tree-')?this.onerror?.():this.onload?.());}get src(){return this._src;}};
 const drawn=[];let captureDraw=false;
 const ctx=new Proxy({drawImage(...args){if(captureDraw)drawn.push(args);},getImageData:()=>({data:new Uint8ClampedArray(512*1024*4)}),createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}})}, {get:(o,k)=>o[k]??(()=>{}),set:(o,k,v)=>{o[k]=v;return true;}});
 const node=()=>({getContext:()=>ctx,handlers:{},addEventListener(k,f){this.handlers[k]=f;},removeEventListener(){},focus(){},setPointerCapture(){},remove(){}});
@@ -15,10 +14,10 @@ globalThis.window={matchMedia:()=>({matches:true}),devicePixelRatio:1,addEventLi
 globalThis.requestAnimationFrame=f=>{frame=f;return 1;};globalThis.cancelAnimationFrame=()=>{};
 let root;
 globalThis.document={documentElement:{},createElement(tag){if(tag==='canvas')return node();const main=node(),mini=node(),status=node(),loading=node(),guide=node(),challenge=node(),menu=node();
- const hud=['profile','manual','bag','pause','settings'].map(k=>Object.assign(node(),{dataset:{hud:k}}));
- const stage={insertAdjacentHTML(){}},controls=Object.fromEntries(['less','more','overview'].map(k=>[k,node()]));
+ const hud=['profile','manual','bag','team','pause','settings'].map(k=>Object.assign(node(),{dataset:{hud:k}}));
+ const stage={insertAdjacentHTML(){}}, actions={insertAdjacentHTML(){},querySelector:()=>node()},controls=Object.fromEntries(['less','more','overview'].map(k=>[k,node()]));
  main.parentElement={getBoundingClientRect:()=>({width:size,height:stageHeight})};main.getBoundingClientRect=()=>({left:0,top:0,width:size,height:stageHeight});
- root={...node(),classList:{add(){}},querySelectorAll:()=>hud,controls,hud,main,mini,querySelector:s=>s==='.dungeon-stage'?stage:s.startsWith('[data-zoom=')?controls[s.match(/"(.*?)"/)[1]]:({' .unused':null,'.dungeon-stage > canvas':main,'.dungeon-minimap':mini,'.dungeon-status':status,'.dungeon-load':loading,'.dungeon-guide':guide,'.dungeon-challenge':challenge,'[data-action="menu"]':menu})[s]};return root;}};
+ root={...node(),classList:{add(){}},querySelectorAll:()=>hud,controls,hud,main,mini,querySelector:s=>s==='.dungeon-stage'?stage:s.startsWith('[data-zoom=')?controls[s.match(/"(.*?)"/)[1]]:({' .unused':null,'.dungeon-stage > canvas':main,'.dungeon-minimap':mini,'.dungeon-status':status,'.dungeon-actions':actions,'.dungeon-load':loading,'.dungeon-guide':guide,'.dungeon-challenge':challenge,'[data-action="menu"]':menu})[s]};return root;}};
 const view=await import('../src/dungeon-view.js');const travel=await import('../src/zone-travel.js');const {frontierCameraTarget}=await import('../src/frontier-view-metrics.js');
 await new Promise(r=>setImmediate(r));
 const tick=(ms=16)=>{clock+=ms;frame(clock);};
@@ -32,7 +31,7 @@ for(const width of [1280,390])test(`B34 native view handlers ${width}: traverse 
  size=width;stageHeight=width===390?844:800;const g=game();let arrived=false;
  for(let cp=0;cp<3;cp++){
   let encounter=null;const destroy=view.mountDungeonView({append(){}},g,{onEncounter:e=>{encounter=e;}});
-  tick();const goal=view.dungeonPoint(view.dungeonCheckpointProgress(id)[cp],id);
+  await new Promise(r=>setImmediate(r));tick();const goal=view.dungeonPoint(view.dungeonCheckpointProgress(id)[cp],id);
   click(g,view.dungeonSnap(goal,id,view.dungeonCheckpointProgress(id)[cp]-.018));
   let still=0,last=pos(g),pressed=false;
   for(let i=0;i<2000&&!encounter;i++){
@@ -44,25 +43,26 @@ for(const width of [1280,390])test(`B34 native view handlers ${width}: traverse 
   assert.equal(encounter.checkpoint,cp);assert.ok(view.dungeonAtCheckpoint(g,cp));
   destroy();const e=travel.nextDungeonEncounter(g,cp);assert.equal(e.kindIdx,10+cp);assert.ok(travel.resolveDungeonEncounter(g,e.token,true));
  }
- const destroy=view.mountDungeonView({append(){}},g,{onArrival:()=>{arrived=true;}});tick();const exit=row.corridor.at(-1);click(g,exit);
+ const destroy=view.mountDungeonView({append(){}},g,{onArrival:()=>{arrived=true;}});await new Promise(r=>setImmediate(r));tick();const exit=row.corridor.at(-1);click(g,exit);
  for(let i=0;i<2000&&!view.dungeonAtExit(g);i++){tick(50);assert.ok(view.dungeonWalkable(pos(g),id));}
  assert.ok(view.dungeonAtExit(g));await new Promise(r=>setImmediate(r));assert.ok(arrived);destroy();
 });
-test('B34 renderer reuses painted foreground and never draws the removed tree sprites',()=>{
+test('B34 draws the new terrain pieces and keeps distant trees painted on the map',async()=>{
  size=1280;stageHeight=800;const g=game();
- const destroy=view.mountDungeonView({append(){}},g);drawn.length=0;captureDraw=true;tick();captureDraw=false;
+ const destroy=view.mountDungeonView({append(){}},g);
+ await new Promise(r=>setImmediate(r));drawn.length=0;captureDraw=true;tick();captureDraw=false;
  assert.deepEqual(row.ambient.trees,[]);assert.equal(row.ambient.bakedTrees.length,28);
- assert.ok(ROUTE_FOREGROUND[id].length>=3);
- assert.ok(drawn.filter(a=>a.length===9&&a[0]?.src===row.background).length>=ROUTE_FOREGROUND[id].length,'cropped foreground comes from the new route image');
+ assert.ok(row.scenery.layers.length>=3);
+ assert.ok(drawn.some(a=>a[0]?.src?.includes('/zone3-4-v3/terrain-')));
  assert.equal(drawn.some(a=>Object.values(row.ambient.treeArt).includes(a[0]?.src)),false);
  destroy();
 });
-test('B34 native input handlers: six blocked banks reject clicks and held keys, including northern branch',()=>{
+test('B34 native input handlers: six blocked banks reject clicks and held keys',async()=>{
  size=1280;stageHeight=800;const nav=view.dungeonNavigation(id);
  for(const bank of [[.12,.14],[.22,.22],[.4,.47],[.58,.29],[.81,.6],[.67,.78]]){
   const g=game();for(let i=0;i<3;i++){const e=travel.nextDungeonEncounter(g);assert.ok(travel.resolveDungeonEncounter(g,e.token,true));}
   const start=nav.snap(bank);g.zoneTravel.active.position={x:start[0],y:start[1]};
-  const destroy=view.mountDungeonView({append(){}},g);tick();click(g,bank);
+  const destroy=view.mountDungeonView({append(){}},g);await new Promise(r=>setImmediate(r));tick();click(g,bank);
   for(let i=0;i<20;i++){tick(50);assert.ok(nav.walkable(pos(g)));}
   assert.deepEqual(pos(g),start,'blocked click must not set a walking target');
   const keys=[bank[0]<start[0]?'a':'d',bank[1]<start[1]?'w':'s'];
@@ -73,15 +73,16 @@ test('B34 native input handlers: six blocked banks reject clicks and held keys, 
  }
 });
 
-test('redraw native renderer: zoom buttons and five HUD actions work at 390 and desktop',()=>{
+test('redraw native renderer: zoom buttons and six HUD actions work at 390 and desktop',async()=>{
  for(const w of [390,1280]){
   size=w;stageHeight=w===390?844:800;const g=game(),actions=[];
   const destroy=view.mountDungeonView({append(){}},g,{onHud:a=>actions.push(a)});
-  const imageWidth=()=>{drawn.length=0;captureDraw=true;tick();captureDraw=false;return drawn.find(a=>a.length===5&&a[0]?.src===row.background)?.[3];};
+  await new Promise(r=>setImmediate(r));
+  const imageWidth=()=>{drawn.length=0;captureDraw=true;tick();captureDraw=false;return drawn.find(a=>a.length===5&&a[0]?.src?.includes('/zone3-4-v3/terrain-')&&a[3]>180)?.[3];};
   const ordinary=imageWidth();assert.ok(ordinary>0);
   root.controls.more.handlers.click();assert.ok(imageWidth()>ordinary);
   root.controls.less.handlers.click();assert.ok(Math.abs(imageWidth()-ordinary)<1e-6,'T3/2: two zoom levels only (medium / near), the minus button goes back to the medium one');
-  for(const button of root.hud)button.handlers.click();assert.deepEqual(actions,['profile','manual','bag','pause','settings']);
+  for(const button of root.hud)button.handlers.click();assert.deepEqual(actions,['profile','manual','bag','team','pause','settings']);
   destroy();
  }
 });

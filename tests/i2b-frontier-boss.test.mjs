@@ -51,10 +51,10 @@ for (const zone of Object.keys(CHALLENGE_STAND)) {
         assert.deepEqual(g.battleCrew().map(a=>a.k),g.party.members,'ordinary terrace replay keeps the selected team, including Nira');
         return;
       }
-      if(zone==='asia'){
-        assert.ok(!labels.includes(BOSS_NAMES.asia.frontier),'captain moved to route cave');
-        const travel=await import('../src/zone-travel.js');travel.initializeZoneTravel(g);assert.ok(travel.beginDungeon(g,'west'));
-        const [x,y]=routeRow('asia:west').challengeCamp.position;g.zoneTravel.active.position={x,y};assert.ok(g.challengeCanTalk());assert.equal(g.challengeCanTalk(CHALLENGE_STAND.asia),false);
+      if(zone==='asia'||zone==='west'){
+        assert.ok(!labels.includes(BOSS_NAMES[zone].frontier),'captain moved to the route duel court');
+        const travel=await import('../src/zone-travel.js');travel.initializeZoneTravel(g);const to=zone==='asia'?'west':'cyberhell';assert.ok(travel.beginDungeon(g,to));
+        const [x,y]=routeRow(zone+':'+to).challengeCamp.position;g.zoneTravel.active.position={x,y};assert.ok(g.challengeCanTalk());assert.equal(g.challengeCanTalk(CHALLENGE_STAND[zone]),false);
         assert.equal(g.startChallenge()?.challenge,true);return;
       }
       assert.ok(!labels.includes(BOSS_NAMES[zone].frontier),'boss nameplate removed from frontier');

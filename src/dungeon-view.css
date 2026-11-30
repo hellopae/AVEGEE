@@ -68,7 +68,7 @@ dialog.pavilion-interior-dialog[open] {
 }
 .pavilion-actor-yama { --seat:32.5%; --seated:28%; --standing:36%; }
 .pavilion-actor-nira { --seat:50%; --seated:27%; --standing:35%; --rise-delay:55ms; }
-.pavilion-actor-musashi { --seat:67.5%; --seated:29%; --standing:38%; --rise-delay:110ms; }
+.pavilion-actor-musashi,.pavilion-actor-home67 { --seat:67.5%; --seated:29%; --standing:38%; --rise-delay:110ms; }
 .pavilion-actor-yomathat { --seat:67.5%; --seated:32%; --standing:43%; --rise-delay:110ms; }
 .pavilion-pose {
   position:absolute;

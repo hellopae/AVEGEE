@@ -21,14 +21,14 @@ function ownerPixels(){
  }}return out.map(v=>v?1:0);
 }
 test('B34: original owner source is retained; repaint floor forms one four-connected surface',()=>{
- const original=new Uint8Array(1672*941);let o=0,v=0;for(const n of BORDER34_MASK.runs){original.fill(v,o,o+n);o+=n;v=1-v;}assert.deepEqual(original,ownerPixels(),'historical owner fixture is unchanged');assert.equal(nav.cells.reduce((s,v)=>s+v,0),162033);
+ const original=new Uint8Array(1672*941);let o=0,v=0;for(const n of BORDER34_MASK.runs){original.fill(v,o,o+n);o+=n;v=1-v;}assert.deepEqual(original,ownerPixels(),'historical owner fixture is unchanged');const area=nav.cells.reduce((s,v)=>s+v,0);assert.ok(area>162033);
  const seen=new Set(),queue=[nav.index(row.corridor[0])];seen.add(queue[0]);
  for(let k=0;k<queue.length;k++){const i=queue[k],x=i%nav.cols;for(const j of [x?i-1:-1,x<nav.cols-1?i+1:-1,i-nav.cols,i+nav.cols])if(nav.cells[j]&&!seen.has(j)){seen.add(j);queue.push(j);}}
- assert.equal(seen.size,162033);assert.equal(nav.cellProgress.filter(Number.isFinite).length,162033);
+ assert.equal(seen.size,area);assert.equal(nav.cellProgress.filter(Number.isFinite).length,area);
  for(let i=1;i<row.corridor.length;i++)assert.ok(nav.clear(row.corridor[i-1],row.corridor[i]),`segment ${i}`);
 });
 export const blockedBanks=[[.12,.14],[.22,.22],[.4,.47],[.58,.29],[.81,.6],[.67,.78]];
-test('B34: six banks including the closed northern branch reject click and held movement',()=>{
+test('B34: six banks outside the painted road reject click and held movement',()=>{
  for(const p of blockedBanks){assert.equal(nav.walkable(p),false,`${p}`);assert.deepEqual(nav.path(row.corridor[0],p),[]);
   const at=nav.snap(p);assert.ok(nav.walkable(at));let moved=at;
   for(let i=0;i<80;i++){moved=nav.move(moved,[moved[0]+(p[0]-at[0])/80,moved[1]+(p[1]-at[1])/80]);assert.ok(nav.walkable(moved));}

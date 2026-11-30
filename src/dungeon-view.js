@@ -271,7 +271,7 @@ function drawStartMarker(ctx,routeId,screen,reach,w,cam,t,reduced){
 /** Mount inside a dialog/panel. All city player coordinates remain untouched. */
 /** T3/2 (owner 18 Nov, G2): the border routes are a straight path, so only two camera distances - medium (the old default) and near - and no whole-map view */
 export const BORDER_ZOOM=Object.freeze([1,1.5]);
-function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},onLeave=()=>{},onMenu=()=>{},onChallenge=()=>{},onRest=null,onBoatman=()=>{},onMerchant=()=>{},onGuide=()=>{},onHud=()=>{},isPaused=()=>false}={}) {
+function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},onLeave=()=>{},onMenu=()=>{},onChallenge=()=>{},onRest=null,onBoatman=()=>{},onColosseum=()=>{},onMerchant=()=>{},onGuide=()=>{},onHud=()=>{},isPaused=()=>false}={}) {
   if(!dungeonStatus(g)) throw new Error('An unlocked active dungeon route is required');
   const routeId=dungeonStatus(g).route.id,points=dungeonCheckpointProgress(routeId),routeLayout=routeRow(routeId);
   const point=v=>dungeonPoint(v,routeId);
@@ -385,12 +385,22 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
   // T3/2 (G3): the hell merchant waits in front of the cave; he is there only when the town's merchant is (same rule as the town: captives freed, merchant arrived)
   const merchantSpot=routeMerchant(routeId),merchantButton=root.querySelector('.dungeon-merchant');
   const merchantShown=()=>!!merchantSpot&&!!g.zoneCaptivesFree?.()&&!!g.merchantAvailable?.();
-  const merchantNear=p=>!!merchantSpot&&Math.hypot(p[0]-merchantSpot[0],p[1]-merchantSpot[1])<=.075;
+  const merchantNear=p=>!!merchantSpot&&Math.hypot(p[0]-merchantSpot[0],p[1]-merchantSpot[1])<=(routeLayout.merchantHouse?.reach??.075);
   const cave0=routeBossCave(routeId),captainCave=routeCaptainCave(routeId);
   const camp=routeLayout.challengeCamp,pavilion=routeLayout.restPavilion,boatman=routeLayout.boatman;
-  const actions=boatman?root.querySelector('.dungeon-actions'):null;
-  actions?.insertAdjacentHTML('beforeend','<button type="button" class="dungeon-boatman" hidden>คุยกับลุงพายเรือ</button>');
-  const boatmanButton=actions?.querySelector('.dungeon-boatman');
+  if(routeLayout.merchantHouse&&merchantButton)merchantButton.textContent='บ้านพ่อค้านรก · ซื้อขาย';
+  const colosseum=routeLayout.colosseum;
+  const actions=boatman||colosseum?root.querySelector('.dungeon-actions'):null;
+  if(colosseum)actions?.insertAdjacentHTML('beforeend','<button type="button" class="dungeon-colosseum" hidden>เข้าโคลอสเซียมของลูซิเฟอร์</button>');
+  const colosseumButton=colosseum?actions?.querySelector('.dungeon-colosseum'):null;
+  const colosseumNear=()=>colosseum&&!g.battle&&!g.pendingRecovery&&!dungeonStatus(g)?.pending&&
+    Math.hypot(position[0]-colosseum.position[0],position[1]-colosseum.position[1])<=colosseum.reach;
+  if(colosseumButton)listen(colosseumButton,'click',()=>{
+    if(!colosseumNear())return;
+    target=null;keys.clear();pointerStart=null;joystick=null;save();onColosseum();
+  });
+  if(boatman)actions?.insertAdjacentHTML('beforeend','<button type="button" class="dungeon-boatman" hidden>คุยกับลุงพายเรือ</button>');
+  const boatmanButton=boatman?actions?.querySelector('.dungeon-boatman'):null;
   const boatmanNear=()=>boatman&&!g.battle&&!g.pendingRecovery&&!dungeonStatus(g)?.pending&&
     Math.hypot(position[0]-boatman.position[0],position[1]-boatman.position[1])<=boatman.reach;
   if(boatmanButton)listen(boatmanButton,'click',()=>{
@@ -400,7 +410,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
   const challengeButton=root.querySelector('.dungeon-challenge');
   const restButton=root.querySelector('.dungeon-rest');
   const challengeStandeeShown=()=>!!(camp||captainCave||cave0)&&(!!(camp||captainCave)||!bossGuideWaiting(g))&&!g.bossJustice?.active&&!!g.challengeUnlocked?.();
-  if(camp)challengeButton.textContent='คุยกับบอสชายแดน · ท้าประลอง';
+  if(camp)challengeButton.textContent=camp.label||'คุยกับบอสชายแดน · ท้าประลอง';
   let resting=false,goingToRest=false;
   const seated={};
   if(pavilion){
@@ -478,6 +488,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
       encounterDispatch=true;target=null;keys.clear();save();queueMicrotask(()=>{if(!destroyed)onEncounter(nearby.patrol?{patrol:nearby.patrol}:{...status.route.checkpoints[nearby.checkpoint],checkpoint:nearby.checkpoint});});
     }
     if(boatmanButton)boatmanButton.hidden=!boatmanNear();
+    if(colosseumButton)colosseumButton.hidden=!colosseumNear();
     challengeButton.hidden=!challengeStandeeShown()||!g.challengeCanTalk?.();
     if(restButton){
       restButton.hidden=!canRest()||goingToRest;

@@ -1,5 +1,5 @@
 /** Persisted travel rules; rendering and combat remain owned by the game. */
-import { ROUTE_GEOMETRY, routeRow, isWildernessRoute, routeBossCave, routeCaptainCave } from './route-geometry.js';
+import { ROUTE_GEOMETRY, routeRow, isWildernessRoute, routeBossCave, routeCaptainCave, routeChallengeCamp } from './route-geometry.js';
 import { harbourOpen, walkBackTarget, walkBackCavePending, fatherCavePending, seizedActive } from './seized.js';   // T8c: the seized world (harbours locked, the way back on foot)
 export const TRAVEL_VERSION = 1;
 export const TRAVEL_ZONES = Object.freeze(['th', 'asia', 'west', 'cyberhell']);
@@ -37,7 +37,8 @@ const definition = id => DUNGEON_ROUTES.find(r => r.id === id);
 // Approved cave routes open after the invasion; destination entry still requires the ruler victory.
 const routeAvailable = (g,r) => {
   const cave=routeBossCave(r.id),captain=routeCaptainCave(r.id);
-  return !!g.bossCleared?.[r.from] || !!captain&&g.zoneEvents?.[r.from]?.[captain.breachKey]==='cleared' ||
+  const breach=routeChallengeCamp(r.id)?.breachKey||captain?.breachKey;
+  return !!g.bossCleared?.[r.from] || !!breach&&g.zoneEvents?.[r.from]?.[breach]==='cleared' ||
     !!cave&&(g.zoneEvents?.[cave.zone]?.[cave.breachKey]==='cleared'||['pending','active'].includes(g.zoneEvents?.[cave.zone]?.[cave.eventKey]));
 };
 const busy = g => !!(g.battle || g.over || g.pendingRecovery || g.mapTravel&&!g.mapTravel.committing);

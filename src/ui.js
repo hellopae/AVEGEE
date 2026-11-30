@@ -5730,7 +5730,7 @@ function playColosseumScene(onDone) {
   const more = n => {   // between bouts: on, or out to the mouth of the cave to rest
     if (g.colosseumNext() === null) { onDone(); return; }
     const en = getLang() === 'en';
-    modal(`<h2>${esc(en ? `Bout ${n} won` : `ผ่านด่านที่ ${n}`)}</h2><div class="row"><button class="gold" data-col-next>${esc(en ? 'Next bout' : 'ต่อด่านถัดไป')}</button><button data-col-rest>${esc(en ? 'Rest at the mouth of the cave' : 'ออกไปพักที่ปากถ้ำ')}</button></div>`, d => {
+    modal(`<h2>${esc(en ? `Bout ${n} won` : `ผ่านด่านที่ ${n}`)}</h2><div class="row"><button class="gold" data-col-next>${esc(en ? 'Next bout' : 'ต่อด่านถัดไป')}</button><button data-col-rest>${esc(en ? 'Return to the colosseum entrance' : 'ออกไปพักหน้าลานโคลอสเซียม')}</button></div>`, d => {
       d.querySelector('[data-col-next]').onclick = () => { dlg.close(); idle(bout); };
       d.querySelector('[data-col-rest]').onclick = () => { dlg.close(); onDone(); };
     });
@@ -5760,18 +5760,23 @@ function playCaveScene(onDone) {
 function openBorderPavilion() {
   const en=getLang()==='en';
   const dir='img/frontier-route/zone1-2-v8/';
-  const snowRoute=dungeonStatus(g)?.route.id==='asia:west';
-  const snowDir='img/frontier-route/zone2-3-v5/';
+  const routeId=dungeonStatus(g)?.route.id;
+  const westRoute=routeId==='west:cyberhell';
+  const snowRoute=westRoute||routeId==='asia:west';
+  const snowDir=westRoute?'img/frontier-route/zone3-4-v3/':'img/frontier-route/zone2-3-v5/';
   const interior=snowRoute?snowDir+'rest-interior.webp':dir+'rest-pavilion-interior-three.webp';
   const actors=[
     snowRoute
       ? ['yama',en?'Yama':'ยามา',`img/boat/ferry-yama-sit-${g.outfit||g.zone}-v1.webp`,null,null,artUrl('hero-yama')||'img/hero-yama.webp']
       : ['yama',en?'Yama':'ยามา',`${dir}rest-pavilion-yama.webp`,`${dir}rest-pavilion-yama-brace.webp`,`${dir}rest-pavilion-yama-rise.webp`,'img/hero-yama.webp'],
-    ['nira',en?'Nira':'นิรา',`img/tea-rest/crew-nira-${snowRoute?'asia':'th'}-sit-v1.webp`,null,snowRoute?null:`${dir}rest-pavilion-nira-rise.webp`,(snowRoute?artUrl('crew-nira'):null)||'img/crew-nira.webp'],
+    ['nira',en?'Nira':'นิรา',`img/tea-rest/crew-nira-${westRoute?'west':snowRoute?'asia':'th'}-sit-v1.webp`,null,snowRoute?null:`${dir}rest-pavilion-nira-rise.webp`,(snowRoute?artUrl('crew-nira'):null)||'img/crew-nira.webp'],
   ];
   const companions={nira:g.crewOf('nira')};
   const guide=bossGuideCombatant(g);
-  if(guide?.homeZone==='asia'){
+  if(guide?.homeZone==='west'){
+    companions.home67=guide;
+    actors.push(['home67','HOME-67',`${snowDir}rest-home67.webp`,null,null,'img/z3-events/char-home67.webp']);
+  }else if(guide?.homeZone==='asia'){
     companions.musashi=guide;
     actors.push(['musashi',guide.name,`${snowDir}rest-musashi.webp`,null,null,'img/z2-events/char-musashi-asia.webp']);
   }else if(guide){
@@ -5919,6 +5924,15 @@ function openDungeon() {
         const back=()=>{if(dlg.open)return;dlg.removeEventListener('close',back);if(dungeonStatus(g)&&!g.battle&&!g.pendingRecovery)openDungeon();};
         dlg.addEventListener('close',back);},
       onBoatman:()=>{destroy?.();destroy=null;openBorderBoatman();},
+      onColosseum:()=>{
+        destroy?.();destroy=null;
+        if(g.colosseumDue(COL.checkpoint)){playColosseumScene(()=>openDungeon());return;}
+        const en=getLang()==='en',done=g.colosseumNext()===null;
+        modal(`<h2>${en?'Lucifer’s Colosseum':'โคลอสเซียมของลูซิเฟอร์'}</h2>
+          <p>${done?(en?'All bouts cleared.':'ผ่านการประลองครบทุกด่านแล้ว'):(en?'Return with HOME-67 to enter.':'กลับมาพร้อม HOME-67 เพื่อเข้าประลอง')}</p>
+          <button class="gold" data-close>${en?'Return to the trail':'กลับเส้นทางชายแดน'}</button>`);
+        onDlgClose(openDungeon);
+      },
       onRest:()=>{destroy?.();destroy=null;openBorderPavilion();},
       onChallenge:()=>{
         destroy?.();destroy=null;
@@ -5930,7 +5944,7 @@ function openDungeon() {
         destroy?.();destroy=null;
         // T5'/3 (Rae 6.1): the middle of the cave on the walk with Yomathat - NF-1, then the cage scene, then the checkpoint goes on as before
         if(!opts?.chased&&!location?.patrol&&g.z34ArriveDue?.(location?.checkpoint)){playStoryScene(Z4A.arriveStory,()=>openDungeon());return;}   // T8a: the cave of Frontier 3-4 (z34-arrive), then the checkpoint goes on
-        if(!opts?.chased&&!location?.patrol&&g.colosseumDue?.(location?.checkpoint)){playColosseumScene(()=>openDungeon());return;}   // T8a/2: Lucifer's colosseum comes before that checkpoint's own fight
+        if(!opts?.chased&&!location?.patrol&&location?.checkpoint===2&&g.colosseumDue?.(COL.checkpoint)){playColosseumScene(()=>openDungeon());return;}   // T8a/2: Lucifer's colosseum comes before that checkpoint's own fight
         if(!opts?.chased&&!location?.patrol&&g.ryujinFightDue?.(location?.checkpoint)){playRyujinScene(()=>openDungeon());return;}   // T6/5: the water cave (NR-1, the scene, the fight, the win scene) comes before that checkpoint's own fight
         if(!opts?.chased&&!location?.patrol&&g.caveSceneDue(location?.checkpoint)){playCaveScene(()=>openDungeon());return;}
         if(g.startDungeonEncounter(opts?.chased?opts:location?.patrol?{patrol:location.patrol}:location?.checkpoint))openBattle(()=>{if(!g.pendingRecovery)openDungeon();});

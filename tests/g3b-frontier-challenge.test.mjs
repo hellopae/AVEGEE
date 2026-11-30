@@ -181,7 +181,7 @@ test('zone 1 challenge boss waits on the upper terrace, other zones keep their t
 });
 
 test('บอสประลองย้ายออกจากแผนที่โซนทั้ง 4 และคุยได้จากตำแหน่งผู้เล่นในฉากชายแดนเท่านั้น', () => {
-  for (const zone of ZONE_IDS.filter(z=>!['th','asia'].includes(z))) {
+  for (const zone of ZONE_IDS.filter(z=>!['th','asia','west'].includes(z))) {
     const g = unlocked(zone), {x,y} = CHALLENGE_STAND[zone];
     assert.ok(!standPoints(g).some(([sx,sy]) => sx === x && sy === y));
     assert.ok(!mapInteractions(g, MERCHANT).some(a => a.kind === 'challenge'));
