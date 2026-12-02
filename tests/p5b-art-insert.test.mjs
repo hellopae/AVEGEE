@@ -87,7 +87,7 @@ test('P5b worker rows follow what the worker is doing (v2) with natural escort w
 
 test('P5b drawWorker falls back to the 12-row v2 sheet by row and the 4-row v1 sheet for a zone without v2 (P9: only an unknown zone falls back now)',()=>{
   const prevImage=globalThis.Image,srcs=[];
-  globalThis.Image=class{constructor(){this.complete=true;}set src(v){this._s=v;if(v.includes('/worker-rig-v1/')){this.naturalWidth=0;this.onerror?.();return;}srcs.push(v);this.naturalWidth=1280;this.naturalHeight=v.includes('-v2')?3840:1280;}get src(){return this._s;}};
+  globalThis.Image=class{constructor(){this.complete=true;}set src(v){this._s=v;if(v.includes('/worker-rig-v1/')||v.endsWith('worker-th-meal-rig-v2.webp')){this.naturalWidth=0;this.onerror?.();return;}srcs.push(v);this.naturalWidth=1280;this.naturalHeight=v.includes('-v2')?3840:1280;}get src(){return this._s;}};
   const calls=[];
   const ctx=new Proxy({},{get:(_,k)=>k==='drawImage'?(...a)=>calls.push(a):()=>{},set:()=>true});
   const mk=(homeZone,extra)=>({homeZone,x:100,y:100,face:1,job:null,moving:false,arrived:false,cargo:null,...extra});

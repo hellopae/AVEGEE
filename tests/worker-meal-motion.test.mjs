@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createGame} from '../src/game.js';
 import {canteenState,serveMeal} from '../src/canteen.js';
 import {advanceWorkerMealMotions,projectWorkerMealMotion,workerMealBusy,WORKER_HANDOFF_MS} from '../src/worker-meal-motion.js';
-import {workerMealPose} from '../src/worker-meal-rig.js';
+import {thaiSideWalkFrame,workerMealPose} from '../src/worker-meal-rig.js';
 
 function pair(face){
   const g=createGame();g.save=()=>true;g.onChange=()=>{};
@@ -60,4 +60,10 @@ test('the regular feed action starts a solo bite without a second debit or heal 
   for(let i=0;i<16;i++)advanceWorkerMealMotions([receiver],120);
   assert.equal(receiver.mealMotion,undefined);
   assert.equal(receiver.hunger,70);assert.equal(g.food,before-1);
+});
+
+test('the Thai side walk advances only with distance and uses all eight poses before looping',()=>{
+  assert.deepEqual(Array.from({length:8},(_,i)=>thaiSideWalkFrame(3000,i*8)),[0,1,2,3,4,5,6,7]);
+  assert.equal(thaiSideWalkFrame(1000,37),thaiSideWalkFrame(9000,37));
+  assert.equal(thaiSideWalkFrame(1000,64),0);
 });

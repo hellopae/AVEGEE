@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,statSync} from 'node:fs';
 import {drawWorker,WORKER_SHEETS_V2,workerFit,workerRow} from '../src/workers.js';
+import {TH_WALK_PARTS,TH_WALK_SRC,WORKER_MEAL_PARTS,WORKER_MEAL_SRC} from '../src/worker-meal-rig-assets.js';
 import {WORKER_RIGS} from '../src/worker-rig-assets.js';
 
 const assets=[];
@@ -28,11 +29,13 @@ test('the game selects each worker pose, uses a shared atlas per zone and preser
       const fit=workerFit(WORKER_SHEETS_V2[zone],row),scale=48*fit.scale/320;
       args.length=scales.length=0;
       drawWorker(ctx,worker,frame*160,48);
-      const parts=page.rows[row][frame];
+      const side=zone==='th'&&row===1;
+      const idle=zone==='th'&&row===0;
+      const parts=side?[TH_WALK_PARTS[Math.floor(frame*160/88)%8]]:idle?[WORKER_MEAL_PARTS.idle]:page.rows[row][frame];
       assert.equal(args.length,parts.length);
       assert.deepEqual(scales,[[-1,1]]);
       for(const [i,[x,y,w,h,dx,dy]] of parts.entries()){
-        assert.equal(args[i][0].path,page.src);
+        assert.equal(args[i][0].path,side?TH_WALK_SRC:idle?WORKER_MEAL_SRC:page.src);
         assert.deepEqual(args[i].slice(1,5),[x,y,w,h]);
         const [destX,destY,width,height]=args[i].slice(5);
         near(destX,(-160+fit.dx+dx)*scale);near(destY,(-320+dy)*scale);

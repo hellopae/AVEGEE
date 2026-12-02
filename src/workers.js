@@ -1,5 +1,5 @@
 import {advanceWorkerMealMotions,workerMealBusy} from './worker-meal-motion.js';
-import {drawWorkerMeal} from './worker-meal-rig.js';
+import {drawThaiWorkerIdle,drawThaiWorkerWalk,drawWorkerMeal,warmThaiWorkerPoses} from './worker-meal-rig.js';
 import {WORKER_RIGS} from './worker-rig-assets.js';
 import {planWorkerEscort,workerDropoff} from './worker-escort-spacing.js';
 import {startTeaRest,advanceTeaRest} from './tea-staff-rest.js';
@@ -204,11 +204,19 @@ function idleSpot(g,w){
   if(canteenActive(g)){const p=kitchenSpot(g,i+1);if(p)return p;}   // FB3-MN5: every idle worker waits INSIDE the stall (spot 0 is the foreman's)
   return workerStandbyPoint(i);
 }
+function rememberStride(w,x,y){
+  if(w.homeZone!=='th'||!w.moving)return;
+  const step=Math.hypot(w.x-x,w.y-y);
+  if(step>24)return;
+  if(w.walkDistance==null)Object.defineProperty(w,'walkDistance',{value:0,writable:true,configurable:true});
+  w.walkDistance=(w.walkDistance+step)%64;
+}
 export function advanceWorkers(g,dt,now=Date.now()) {
   if(g.paused||g.over||g.battle||g.finalEventOnMap?.()||!Number.isFinite(dt)||dt<=0)return;
   let paths=1;   // at most one A* per frame across all workers: six workers sent off together would otherwise stall one frame
   const workers=zoneWorkers(g);
   advanceWorkerMealMotions(workers,dt);
+  const starts=workers.filter(w=>w.homeZone==='th').map(w=>[w,w.x,w.y]);
   for(const w of workers) {
     w.moving=false;w.sitting=false;w.pathRetry=Math.max(0,(w.pathRetry||0)-Math.min(dt,120));
     if(workerMealBusy(w)||advanceCanteenDiner(g,w,dt))continue;
@@ -261,6 +269,7 @@ export function advanceWorkers(g,dt,now=Date.now()) {
       else if(ready&&!st[`${field}Wait`]&&st[field]>now){const gain=Math.min(Math.min(dt,120)*WORKER_RULES.repair,st[field]-now);st[field]-=gain;state(g).ledger[`${field}Ms`]+=gain;}
     }
   }
+  for(const [w,x,y] of starts)rememberStride(w,x,y);
 }
 export function assignWorkerEscort(g,walk) {
   if(walk?.destination==='station'||!walk?.path?.length||walk.escort||walk.courier||g.food<WORKER_RULES.food)return false;
@@ -280,10 +289,11 @@ export function advanceWorkerEscort(g,walk) {
   const w=zoneWorkers(g).find(w=>w.id===walk.escort?.workerId);if(!w)return;
   const pos=escortCrewPosition(walk);
   if(pos){
-    const dx=pos.x-w.x,dy=pos.y-w.y;
+    const x=w.x,y=w.y,dx=pos.x-x,dy=pos.y-y;
     w.moving=Math.hypot(dx,dy)>.01;
     if(w.moving)w.heading=workerHeading(dx,dy);
     w.x=pos.x;w.y=pos.y;w.face=pos.face;
+    rememberStride(w,x,y);
   } else w.moving=false;
 }
 export function releaseWorkerEscort(g,walk) {
@@ -436,6 +446,7 @@ function drawWorkerPose(ctx,im,parts,scale,dx) {
   }
 }
 export function drawWorker(ctx,w,time,height=48) {
+  if(w.homeZone==='th')warmThaiWorkerPoses();
   if(!w.teaRest&&drawWorkerMeal(ctx,w,height))return;
   if(w.job?.kind==='cook'&&w.arrived&&!w.moving){const art=cookArt(w.homeZone);if(readyImage(art?.im)){drawStrip(ctx,art,cookRow(w),time,w,height);return;}}
   if(w.meal&&!w.sitting){const art=carryArt(w.homeZone);if(readyImage(art?.im)){drawStrip(ctx,art,carryRow(w),w.moving?time:0,w,height);return;}}
@@ -455,6 +466,12 @@ export function drawWorker(ctx,w,time,height=48) {
   ctx.fillStyle='rgba(14,8,18,.28)';ctx.beginPath();
   ctx.ellipse(shadowX,w.y-2,height*(repairing?.52:.22),height*(repairing?.085:.065),0,0,Math.PI*2);
   ctx.fill();
+  if(w.homeZone==='th'&&(row===WORKER_ROW_V2.walk||row===WORKER_ROW_V2.idle)){
+    ctx.save();ctx.translate(w.x,w.y);if(w.face===-1)ctx.scale(-1,1);
+    const drew=row===WORKER_ROW_V2.walk?drawThaiWorkerWalk(ctx,w,height,time):drawThaiWorkerIdle(ctx,height);
+    ctx.restore();
+    if(drew){ctx.restore();return;}
+  }
   if(usingRig||readyImage(idle)||readyImage(old)) {
     const fit=workerFit(v2,row);
     ctx.translate(w.x,w.y);if(w.face===-1)ctx.scale(-1,1);
