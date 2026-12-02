@@ -29,3 +29,30 @@ export function withFerryOcclusion(ctx,zone,draw){
   ctx.clip('evenodd');draw();
  }finally{ctx.restore();}
 }
+
+// E2 (owner 29 Nov, MP3): while the court is closed the boat no longer rows on the spot - it drifts to and fro along the river in front of the berth.
+/** Milliseconds for one full there-and-back drift. Peak speed is ~40 world units per second, the pace of the arrival ferry. */
+export const BOAT_PATROL_MS = 26000;
+/** [left, right] x of the drift. It starts at the berth the ferry leaves from (right end) and never goes nearer to the pier / bridge than `ferry.from` + 80
+ *  (the bridge outlines above all lie left of `from`), nor further than 340 units, nor shorter than 120. */
+export function boatLane(ferry) {
+  const hi = ferry.to[0], lo = Math.min(hi - 120, Math.max(ferry.from[0] + 80, hi - 340));
+  return [lo, hi];
+}
+/** Where the drifting boat wants to be at `time` ms: a sine between the lane ends, so it slows to a stop at each end before it turns. */
+export function boatPatrolTarget(lane, time) {
+  const [lo, hi] = lane;
+  return (lo + hi) / 2 - (hi - lo) / 2 * Math.cos(time * 2 * Math.PI / BOAT_PATROL_MS);
+}
+/** Moves `state` ({x, v}) towards `target` by at most `maxSpeed` units per second over `dtMs` and returns it. `v` (signed, units per second) drives the wake and
+ *  the way the bow faces; a boat that is told to jump (the court reopens while it is far from its ferry berth) glides instead. */
+export function stepBoat(state, target, dtMs, maxSpeed = 90) {
+  if (!Number.isFinite(state.x)) { state.x = target; state.v = 0; return state; }
+  const dt = Math.max(0, Math.min(250, dtMs)) / 1000;
+  if (!(dt > 0)) return state;
+  const step = Math.max(-maxSpeed * dt, Math.min(maxSpeed * dt, target - state.x));
+  state.x += step; state.v = step / dt;
+  return state;
+}
+/** 0..1 strength of the wake for a boat moving at `v` units per second (0 at rest, 1 at the patrol's peak and above). */
+export const boatWake = v => Math.max(0, Math.min(1, Math.abs(v) / 38));

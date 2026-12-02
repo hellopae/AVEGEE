@@ -188,7 +188,7 @@ function requestMask(st, name) {
   if (e.state === 'error' && Date.now() - e.failedAt > RETRY_MS) e.state = 'idle';
   if (e.state !== 'idle' || st.loading >= MAX_LOADING) return e;
   e.state = 'loading'; st.loading++;
-  loadImage(st.dir + 'masks/' + name + '.webp').then(image => { e.image = image; e.state = 'ready'; })
+  loadImage(st.dir + 'masks/' + name + '.webp?v=20261203-e2').then(image => { e.image = image; e.state = 'ready'; })
     .catch(() => { e.state = 'error'; e.failedAt = Date.now(); }).finally(() => { st.loading--; });
   return e;
 }

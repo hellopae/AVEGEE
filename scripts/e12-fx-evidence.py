@@ -13,10 +13,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location('q5', os.path.join(HERE, 'q5-fx-evidence.py'))
 q5 = importlib.util.module_from_spec(spec); spec.loader.exec_module(q5)
 
-def boot(p, w=1440, h=900, reduced=False):
+def boot(p, w=1440, h=900, reduced=False, video_dir=None):
     browser = p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
     ctx = browser.new_context(viewport={'width': w, 'height': h}, device_scale_factor=1,
-                              reduced_motion='reduce' if reduced else 'no-preference')
+                              reduced_motion='reduce' if reduced else 'no-preference',
+                              **({'record_video_dir': video_dir, 'record_video_size': {'width': w, 'height': h}} if video_dir else {}))
     pg = ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(BASE); pg.wait_for_timeout(2500)

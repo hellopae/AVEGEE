@@ -216,11 +216,13 @@ export function ensureFluidShader(dir) {
   })().catch(e => { st.status = 'failed'; st.error = String(e && e.message || e); });
   return st;
 }
+/** E2: the zone 1 flow files were re-cut (water only, no stone): a new query string so a cached copy of the old file is never used. */
+const FLOW_FILE_VERSION = '?v=20261203-e2';
 /** Flow file of a piece -> GL texture (async, at most a few at a time). */
 function ensurePieceTexture(st, sp) {
   if (sp.state !== 'idle' || st.loading >= 6) return;
   sp.state = 'loading'; st.loading++;
-  loadImage(st.base + sp.p.flow).then(flow => {
+  loadImage(st.base + sp.p.flow + FLOW_FILE_VERSION).then(flow => {
     const gl = st.gl; if (!gl) return;   // GPU-BUDGET: the store was given back while the file was loading
     const tex = gl.createTexture();
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex); texParams(gl);

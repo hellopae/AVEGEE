@@ -20,6 +20,7 @@ import { DAIS_GEOMETRY, daisWorldPoint } from './town-dais-geometry.js';
 import { drawTownTerrain, townTerrainImage } from './town-terrain.js?v=k1d';
 import { drawTownFlow } from './town-flow.js?v=n4';
 import { drawTownFluidFx, townFluidFxClock } from './town-fluid-fx.js?v=v5fx';
+import { boatLane, boatPatrolTarget, stepBoat, boatWake } from './ferry-geometry.js';   // E2: the closed-court boat drifts to and fro, with a wake
 import { mapDprCap } from './graphics-setting.js';   // GFX-1110
 import { addGroundSpriteLayers } from './town-ground-sprites.js';
 import { addBridgeRailFrontLayers } from './town-bridge-rail-front.js';
@@ -83,6 +84,8 @@ let lastHeroActor = null, lastHeroZone = null;
 const crewWalkTracks = new WeakMap();
 const reducedMotion = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 let ambientTime = 0;
+/** E2: the town boat's own motion (x, signed speed, which way its bow points), kept between frames so the wake and the bow follow what it really does. */
+const boatMotion = { zone: null, x: NaN, v: 0, t: NaN, face: 1 };
 const weatherLabels=[];
 const mapViews = new WeakMap();
 export const setMapViewport = (cv, view) => mapViews.set(cv, view);
@@ -405,7 +408,18 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     const eased=progress*progress*(3-2*progress);
     const fx=f.to[0]+(f.from[0]-f.to[0])*eased;
     const riders=ferry&&!rescue?Math.min(2,(g.courtArrivals||[]).filter(a=>a.zone===g.zone&&a.phase==='ferry').length):0;
-    if(!g.mapTravel)drawBoat(ctx,fx,f.from[1]+120,soulTime,riders,true);
+    if(!g.mapTravel){
+      // E2 (owner 29 Nov): with the court closed the boat drifts along the river instead of rowing on the spot; it glides back to its ferry track when the court reopens.
+      // Reduced motion: no drift, no wake. The wake follows the real speed, so it fades as the boat slows at the end of its drift.
+      if(boatMotion.zone!==g.zone){boatMotion.zone=g.zone;boatMotion.x=NaN;boatMotion.v=0;boatMotion.t=NaN;boatMotion.face=1;}
+      const closed=!!g.courtClosed&&!reduced,target=closed?boatPatrolTarget(boatLane(f),soulTime):fx;
+      const dtMs=Number.isFinite(boatMotion.t)?soulTime-boatMotion.t:0;boatMotion.t=soulTime;
+      if(reduced)boatMotion.x=NaN;
+      stepBoat(boatMotion,target,dtMs>=0&&dtMs<1000?dtMs:0);
+      if(Math.abs(boatMotion.v)>2)boatMotion.face=boatMotion.v>0?1:-1;
+      const wake=reduced?-1:boatWake(boatMotion.v);
+      drawBoat(ctx,boatMotion.x,f.from[1]+120,soulTime,riders,boatMotion.face>0,wake>.1||(riders>0&&!g.courtClosed),wake);
+    }
     if (bg && !isTownZone(g.zone)) {
       ctx.save(); ctx.beginPath();
       const bridge = [[770,620],[904,620],[904,757],[943,790],[943,880],
