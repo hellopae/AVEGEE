@@ -1,0 +1,50 @@
+// E3b (owner 3 Dec, MP9b): a tree's shadow is cut at the edge of the floor.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const { floorGrid, shadowBox, shadowKept } = await import('../src/tree-shadow-clip.js');
+const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+
+test('floorGrid: 1 where there is floor, 0 over a cliff / the air, and the floor is grown by the allowed overhang only', () => {
+  const floor = (x, y) => x < 50;                         // floor on the left half, a cliff edge at x = 50
+  const g = floorGrid(floor, 0, 0, 20, 4, 5, 0);          // 20 cells of 5 units: x 0..100
+  for (let i = 0; i < 20; i++) assert.equal(g[i], i * 5 + 2.5 < 50 ? 1 : 0, 'cell ' + i);
+  const grown = floorGrid(floor, 0, 0, 20, 4, 5, 10);     // may reach 10 units (2 cells) past the edge
+  for (let i = 0; i < 20; i++) assert.equal(grown[i], i < 12 ? 1 : 0, 'grown cell ' + i);
+  assert.equal(grown[3 * 20 + 11], 1); assert.equal(grown[3 * 20 + 12], 0, 'rows behave the same');
+  // an island of floor grows in every direction by the same amount
+  const isle = floorGrid((x, y) => x > 40 && x < 50 && y > 40 && y < 50, 0, 0, 20, 20, 5, 5);
+  assert.equal(isle[8 * 20 + 7], 1); assert.equal(isle[8 * 20 + 10], 1); assert.equal(isle[7 * 20 + 8], 1); assert.equal(isle[10 * 20 + 8], 1);
+  assert.equal(isle[8 * 20 + 6], 0); assert.equal(isle[8 * 20 + 11], 0); assert.equal(isle[6 * 20 + 8], 0); assert.equal(isle[11 * 20 + 8], 0);
+});
+
+test('shadowBox: the sheared hull of the sprite - lower right of the foot, as long as the sun (kx .42, ky .3) makes it', () => {
+  const c = { x:100, y:200, left:-50, top:-100, w:100, h:100, lift:1 };
+  const b = shadowBox(c, .42, .3);
+  assert.equal(b.x, 100 - 50 + 0);                                  // the foot-level left corner (v = 0 at the bottom: top + h = 0)
+  assert.ok(Math.abs((b.x + b.w) - (100 + 50 + .42 * 100)) < 1e-9, 'the top of the sprite lands 42 units to the right');
+  assert.ok(Math.abs(b.y - 200) < 1e-9 && Math.abs((b.y + b.h) - (200 + .3 * 100)) < 1e-9, 'and 30 units below the foot');
+});
+
+test('shadowKept: the share of the shadow that stands on floor', () => {
+  const alpha = new Uint8Array(10 * 10).fill(100);
+  assert.equal(shadowKept(alpha, 10, 10, new Uint8Array(4).fill(1), 2, 2), 1);
+  assert.equal(shadowKept(alpha, 10, 10, new Uint8Array([1, 0, 1, 0]), 2, 2), .5);
+  assert.equal(shadowKept(new Uint8Array(100), 10, 10, new Uint8Array(4), 2, 2), 1, 'no shadow = nothing lost');
+});
+
+test('town-shade: trees (and only trees) are baked clipped to townFloorAt; the unclipped path stays for everything else and as the fallback; the old structure of drawTownShadows is intact', () => {
+  const src = read('src/town-shade.js');
+  assert.match(src, /import \{[^}]*townFloorAt[^}]*\} from '\.\/town-layout\.js\?v=k1d'/);
+  assert.match(src, /if \(p\.kind === 'tree'\) c\.floorClip = true;/);
+  assert.match(src, /floorGrid\(townFloorAt, bx, by, cols, rows, CLIP_CELL, CLIP_GROW\)/);
+  assert.match(src, /globalCompositeOperation = 'destination-in'/);
+  assert.match(src, /if \(c\.floorClip\) continue;/, 'the old loop leaves clipped trees to the new one');
+  assert.match(src, /if \(!k\) \{ for \(const \[level, a\] of \[\['soft', \.3\], \['tight', \.38\]\]\)/, 'a tree that cannot be baked is drawn the old way');
+  // same two silhouettes at the same alphas as the unclipped path (soft .3, tight .38)
+  assert.match(src, /ctx\.globalAlpha = level === 'soft' \? \.3 : \.38;/);
+  assert.match(src, /p\.globalAlpha = level === 'soft' \? \.3 : \.38; paintTinted\(p, c, level\)/);
+  // the contact shade of the trees (AO) is not part of the clip: it is drawn by town-scenery's contactShadow and is untouched
+  assert.doesNotMatch(src, /drawContactAO\([^)]*floor/);
+  assert.match(read('index.html'), /"\.\/src\/tree-shadow-clip\.js": "\.\/src\/tree-shadow-clip\.js\?v=20261203-e3b"/);
+});
