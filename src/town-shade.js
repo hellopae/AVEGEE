@@ -174,9 +174,8 @@ export function listCasters(resolve, houseKey, stations, propArt) {
     if (art) {
       const h = p.w * (art.naturalHeight || art.height) / (art.naturalWidth || art.width);
       const foot=townArtFoot(art,p.x,p.y,p.w,h);
-      const c = spriteCaster(art, foot.x, foot.y, p.w, h, false, 1);
-      if (p.kind === 'tree') c.floorClip = true;   // E3b: a tree's shadow stops at the edge of the floor (see bakeClipped)
-      out.push(c);
+      out.push(spriteCaster(art, foot.x, foot.y, p.w, h, false, 1));
+      if (p.kind === 'tree') out[out.length - 1].floorClip = true;   // E3b: a tree's shadow stops at the edge of the floor (see bakeClipped)
     } else if (p.kind === 'lamp' || p.kind === 'torch' || p.kind === 'palm') {
       out.push({ kind:'post', x:p.x, y:p.y, h:p.h || 72, crown:p.kind === 'palm' ? p.w * .5 : 0 });
     } else if (p.kind === 'rock') {

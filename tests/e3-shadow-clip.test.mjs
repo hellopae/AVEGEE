@@ -36,7 +36,7 @@ test('shadowKept: the share of the shadow that stands on floor', () => {
 test('town-shade: trees (and only trees) are baked clipped to townFloorAt; the unclipped path stays for everything else and as the fallback; the old structure of drawTownShadows is intact', () => {
   const src = read('src/town-shade.js');
   assert.match(src, /import \{[^}]*townFloorAt[^}]*\} from '\.\/town-layout\.js\?v=k1d'/);
-  assert.match(src, /if \(p\.kind === 'tree'\) c\.floorClip = true;/);
+  assert.match(src, /if \(p\.kind === 'tree'\) out\[out\.length - 1\]\.floorClip = true;/);
   assert.match(src, /floorGrid\(townFloorAt, bx, by, cols, rows, CLIP_CELL, CLIP_GROW\)/);
   assert.match(src, /globalCompositeOperation = 'destination-in'/);
   assert.match(src, /if \(c\.floorClip\) continue;/, 'the old loop leaves clipped trees to the new one');
