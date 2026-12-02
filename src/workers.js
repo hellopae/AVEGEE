@@ -1,3 +1,4 @@
+import {WORKER_RIGS} from './worker-rig-assets.js';
 import {planWorkerEscort,workerDropoff} from './worker-escort-spacing.js';
 import {startTeaRest,advanceTeaRest} from './tea-staff-rest.js';
 import {canteenActive,canteenPoint,canteenState,mealRecipients,needsMeal,mealRecipient,serveMeal,feedActor,advanceCanteenDiner,kitchenSpot} from './canteen.js';
@@ -402,23 +403,64 @@ export function drawDamCarry(ctx,c,zone,kind,time,height,moving){
  drawStrip(ctx,art,carryRow(c),moving?time:0,c,height);return true;
 }
 const sheets=new Map();
+function workerImage(src) {
+  let image=sheets.get(src);
+  if(!image&&typeof Image!=='undefined'){
+    image=new Image();
+    image.src=src;
+    sheets.set(src,image);
+  }
+  return image;
+}
+const rigImages=new Map();
+function rigImage(src) {
+  let rec=rigImages.get(src);
+  if(!rec&&typeof Image!=='undefined'){
+    const image=new Image();
+    rec={image,failed:false};
+    rigImages.set(src,rec);
+    image.onerror=()=>{rec.failed=true;};
+    image.src=src;
+  }
+  return rec;
+}
+const readyImage=im=>im?.complete&&im.naturalWidth;
+function drawWorkerPose(ctx,im,parts,scale,dx) {
+  const left=(-160+dx)*scale,top=-320*scale;
+  for(const [x,y,w,h,atX,atY] of parts){
+    ctx.drawImage(im,x,y,w,h,left+atX*scale,top+atY*scale,w*scale,h*scale);
+  }
+}
 export function drawWorker(ctx,w,time,height=48) {
-  if(w.job?.kind==='cook'&&w.arrived&&!w.moving){const art=cookArt(w.homeZone);if(art?.im.complete&&art.im.naturalWidth){drawStrip(ctx,art,cookRow(w),time,w,height);return;}}
-  if(w.meal&&!w.sitting){const art=carryArt(w.homeZone);if(art?.im.complete&&art.im.naturalWidth){drawStrip(ctx,art,carryRow(w),w.moving?time:0,w,height);return;}}
-  const v2=WORKER_SHEETS_V2[w.homeZone],source=v2?workerSheetV2(w.homeZone):workerSheet(w.homeZone);let image=sheets.get(source);
-  if(!image&&typeof Image!=='undefined'){image=new Image();image.src=source;sheets.set(source,image);}
-  if(w.sitting){let rest=sheets.get('rest:'+w.homeZone);if(!rest&&typeof Image!=='undefined'){rest=new Image();rest.src=`img/workers/worker-${w.homeZone}-rest-v1.webp`;sheets.set('rest:'+w.homeZone,rest);}if(rest?.complete&&rest.naturalWidth){ctx.drawImage(rest,w.x-height*.39,w.y-height*.78,height*.78,height*.78);return;}}
+  if(w.job?.kind==='cook'&&w.arrived&&!w.moving){const art=cookArt(w.homeZone);if(readyImage(art?.im)){drawStrip(ctx,art,cookRow(w),time,w,height);return;}}
+  if(w.meal&&!w.sitting){const art=carryArt(w.homeZone);if(readyImage(art?.im)){drawStrip(ctx,art,carryRow(w),w.moving?time:0,w,height);return;}}
+  if(w.sitting){
+    const rest=workerImage(`img/workers/worker-${w.homeZone}-rest-v1.webp`);
+    if(readyImage(rest)){ctx.drawImage(rest,w.x-height*.39,w.y-height*.78,height*.78,height*.78);return;}
+  }
+  const v2=WORKER_SHEETS_V2[w.homeZone],row=workerRow(w,!!v2),col=Math.floor(Math.max(0,time)/160)%4;
+  const rig=WORKER_RIGS[w.homeZone],page=rig&&(rig.walk.rows[row]?rig.walk:rig.work);
+  const rec=page&&rigImage(page.src),usingRig=readyImage(rec?.image);
+  const waiting=rec&&!rec.failed&&!usingRig;
+  const idle=waiting&&page===rig.work?rigImage(rig.walk.src)?.image:null;
+  const old=!rec||rec.failed?workerImage(v2?workerSheetV2(w.homeZone):workerSheet(w.homeZone)):null;
   ctx.save();
   ctx.fillStyle='rgba(14,8,18,.28)';ctx.beginPath();ctx.ellipse(w.x,w.y-2,height*.22,height*.065,0,0,Math.PI*2);ctx.fill();
-  if(image?.complete&&image.naturalWidth) {
-    const rows=v2?v2.rows:4,fw=image.naturalWidth/4,fh=image.naturalHeight/rows;
-    const row=workerRow(w,!!v2),col=Math.floor(time/160)%4,width=height*fw/fh;
+  if(usingRig||readyImage(idle)||readyImage(old)) {
+    const fit=workerFit(v2,row);
     ctx.translate(w.x,w.y);if(w.face===-1)ctx.scale(-1,1);
-    const frame=workerFrameRect(w.homeZone,row,col,v2?.insets),fit=workerFit(v2,row);
-    // scale about the foot baseline (cell bottom, x=0 after the shift); dx re-centres the feet on the cell middle
-    const sx=width*fit.scale,sy=height*fit.scale,shift=fit.dx/320*sx;
-    ctx.drawImage(image,frame.x*fw,frame.y*fh,frame.w*fw,frame.h*fh,
-      -sx/2+shift+frame.left*sx,-sy+frame.top*sy,sx*frame.w,sy*frame.h);
+    if(usingRig){
+      drawWorkerPose(ctx,rec.image,page.rows[row][col],height*fit.scale/320,fit.dx);
+    }else if(readyImage(idle)){
+      drawWorkerPose(ctx,idle,rig.walk.rows[0][col],height/320,0);
+    }else{
+      const fw=old.naturalWidth/4,fh=old.naturalHeight/(v2?.rows||4);
+      const frame=workerFrameRect(w.homeZone,row,col,v2?.insets);
+      // Keep the original row fit relative to the feet and crop cell bleed.
+      const sx=height*fw/fh*fit.scale,sy=height*fit.scale,shift=fit.dx/320*sx;
+      ctx.drawImage(old,frame.x*fw,frame.y*fh,frame.w*fw,frame.h*fh,
+        -sx/2+shift+frame.left*sx,-sy+frame.top*sy,sx*frame.w,sy*frame.h);
+    }
   } else {
     ctx.fillStyle={th:'#7b9d55',asia:'#a74a64',west:'#8061a3',cyberhell:'#479dba'}[w.homeZone]||'#7b9d55';
     ctx.fillRect(w.x-height*.16,w.y-height*.65,height*.32,height*.6);

@@ -26,6 +26,9 @@ for (const path of files) {
   // These full frames are only fallbacks now. Tea rigs are loaded on entry to the tea room.
   if (/^img\/yama-animation-v1\/[^/]+\/(?:book-(?:idle|walk)|sword-(?:idle|hurt))\.webp$/.test(path) ||
       /^img\/yama-rig-v1\/[^/]+-tea\.webp$/.test(path)) continue;
+  // Worker walks warm with the zone. Work poses and legacy fallbacks load on demand.
+  if (/^img\/workers\/worker-[a-z]+-sheet-v2\.webp$/.test(path) ||
+      /^img\/worker-rig-v1\/[^/]+-work\.webp$/.test(path)) continue;
   if (/hero-yama-.*-roar-cutscene-v3\.webp$/.test(path)) continue;
   // Annotated map review replaces nine station sprites in every zone.
   if (/^img\/theme-v4\/st-(dab|ngiw|krata|frontier|sawan|tarang|lan|krajok|sala)-(th|asia|west|cyberhell)\.webp$/.test(path)) continue;

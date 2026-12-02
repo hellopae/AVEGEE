@@ -57,7 +57,8 @@ test('P5b worker sheet v2: 1280x3840, v1 stays for every zone and for thumbnails
   assert.deepEqual(webpSize('img/workers/worker-th-sheet-v2.webp'),[1280,3840]);
   assert.equal(WORKER_SHEETS_V2.th.insets.length,48);
   assert.deepEqual(workerFrameRect('th',3,0,WORKER_SHEETS_V2.th.insets),{left:0,top:0,right:0,bottom:0,x:0,y:3,w:1,h:1});
-  assert.ok(allCatalogFiles.includes('img/workers/worker-th-sheet-v2.webp'));
+  assert.ok(!allCatalogFiles.includes('img/workers/worker-th-sheet-v2.webp'));
+  assert.ok(allCatalogFiles.includes('img/worker-rig-v1/th-walk.webp'));
   assertVersionedImports(html, ['workers.js']);
   assertVersionedImports(html, ['ui.js']);
 });
@@ -84,9 +85,9 @@ test('P5b worker rows follow what the worker is doing (v2) with natural escort w
   assert.equal(workerHeading(1,10),'down');assert.equal(workerHeading(1,-10),'up');assert.equal(workerHeading(10,3),'side');assert.equal(workerHeading(-5,5),'side');
 });
 
-test('P5b drawWorker reads the 12-row v2 sheet by row and the 4-row v1 sheet for a zone without v2 (P9: only an unknown zone falls back now)',()=>{
+test('P5b drawWorker falls back to the 12-row v2 sheet by row and the 4-row v1 sheet for a zone without v2 (P9: only an unknown zone falls back now)',()=>{
   const prevImage=globalThis.Image,srcs=[];
-  globalThis.Image=class{constructor(){this.complete=true;}set src(v){this._s=v;srcs.push(v);this.naturalWidth=1280;this.naturalHeight=v.includes('-v2')?3840:1280;}get src(){return this._s;}};
+  globalThis.Image=class{constructor(){this.complete=true;}set src(v){this._s=v;if(v.includes('/worker-rig-v1/')){this.naturalWidth=0;this.onerror?.();return;}srcs.push(v);this.naturalWidth=1280;this.naturalHeight=v.includes('-v2')?3840:1280;}get src(){return this._s;}};
   const calls=[];
   const ctx=new Proxy({},{get:(_,k)=>k==='drawImage'?(...a)=>calls.push(a):()=>{},set:()=>true});
   const mk=(homeZone,extra)=>({homeZone,x:100,y:100,face:1,job:null,moving:false,arrived:false,cargo:null,...extra});
