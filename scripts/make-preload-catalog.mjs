@@ -20,6 +20,9 @@ for (const path of files) {
   if (path === 'img/cover-v4-full.png') continue;
   // Only preload the corrected animation; authoring sources stay outside the catalog.
   if (path.startsWith('img/yama-sword-v1/') || path === 'img/yama-sword-v2/hero-yama-th-sword.webp') continue;
+  // The Canvas rig supplies normal and Fang slashes. Frame sheets remain available on demand for previews and fallbacks.
+  if (/^img\/yama-sword-v[34]\/hero-yama-[a-z]+-sword\.webp$/.test(path) ||
+      /^img\/yama-sword-weapons\/hero-yama-[a-z]+-sword-fang\.webp$/.test(path)) continue;
   if (/hero-yama-.*-roar-cutscene-v3\.webp$/.test(path)) continue;
   // Annotated map review replaces nine station sprites in every zone.
   if (/^img\/theme-v4\/st-(dab|ngiw|krata|frontier|sawan|tarang|lan|krajok|sala)-(th|asia|west|cyberhell)\.webp$/.test(path)) continue;

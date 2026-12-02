@@ -1,4 +1,5 @@
 import { SWORD_SHEETS } from './yama-sword-v2-assets.js?v=20261009-f2-merge-f3-f4-sala-books';
+import { SWORD_RIGS } from './yama-sword-rig-assets.js';
 import { weaponSpriteSrc } from './weapons.js';
 import { drawYamaSwordIdle } from './yama-animation.js?v=20261015-live-v1';
 export { drawYamaSwordIdle } from './yama-animation.js?v=20261015-live-v1';
@@ -55,16 +56,33 @@ function resolveSword(style, weapon) {
   return { sheet:base, im:baseImage(base) };
 }
 export const weaponSheetFor = (style, weapon) => resolveSword(style, weapon).sheet;
-export function swordImage(style, weapon = null) { return resolveSword(style, weapon).im; }
+function swordRig(style, weapon) {
+  return !weapon || weapon === 'fang' ? (SWORD_RIGS[style] || SWORD_RIGS.th) : null;
+}
+function swordArt(style, weapon) {
+  const rig = swordRig(style, weapon);
+  if (rig) {
+    const rec = weaponRecord(rig.src);
+    if (!rec.failed) return { sheet:swordSheet(style), rig, im:rec.im };
+  }
+  return resolveSword(style, weapon);
+}
+export function swordImage(style, weapon = null) { return swordArt(style, weapon).im; }
 
 /** Fixed body height and feet anchor across all frames; blade may extend beyond the body. */
 export function drawYamaSword(ctx, style, x, feet, bodyHeight, elapsed = 0, face = 1, weapon = null) {
-  const { sheet, im } = resolveSword(style, weapon);
-  if (!im.complete || !im.naturalWidth) return false;
+  const { sheet, rig, im } = swordArt(style, weapon);
+  if (!im?.complete || !im.naturalWidth) return false;
   const scale = bodyHeight / sheet.bodyHeight, frame = swordDrawFrame(style, elapsed);
   ctx.save(); ctx.translate(x, feet); ctx.scale(face < 0 ? -1 : 1, 1);
-  ctx.drawImage(im, frame * sheet.size, 0, sheet.size, sheet.size,
-    -sheet.anchor.x * scale, -sheet.anchor.y * scale, sheet.size * scale, sheet.size * scale);
+  if (rig) {
+    for (const [sx, sy, w, h, dx, dy] of [rig.body[frame], rig[weapon === 'fang' ? 'fang' : 'default'][frame]]) {
+      ctx.drawImage(im, sx, sy, w, h, dx * scale, dy * scale, w * scale, h * scale);
+    }
+  } else {
+    ctx.drawImage(im, frame * sheet.size, 0, sheet.size, sheet.size,
+      -sheet.anchor.x * scale, -sheet.anchor.y * scale, sheet.size * scale, sheet.size * scale);
+  }
   ctx.restore();
   return true;
 }
@@ -95,12 +113,12 @@ export function mountBattleSword(stage, style, startedAt, weapon = null) {
   Object.assign(canvas.style, { position:'absolute', pointerEvents:'none', maxWidth:'none', zIndex:'1' });
   actor.append(canvas);
   const ctx = canvas.getContext('2d');
-  if (swordImage(style, weapon).naturalWidth) standing.style.visibility = 'hidden';   // FB2-v2: no 1-3 frame flash of the book picture before the first slash frame is drawn
+  if (swordImage(style, weapon)?.naturalWidth) standing.style.visibility = 'hidden';   // FB2-v2: no 1-3 frame flash of the book picture before the first slash frame is drawn
   const finish = () => { const live = canvas.isConnected; standing.style.visibility = ''; canvas.remove(); if (live && swordIdleDrawn && actor.isConnected) mountBattleSwordIdle(stage, style); };   // FB2-v2: hand over to the sword idle at once (the next repaint used to leave 1-3 frames of the book picture)
   const render = () => {
     const elapsed = Date.now() - startedAt;
     if (!canvas.isConnected || elapsed >= SWORD_DURATION_MS) { finish(); return; }
-    if (standing.complete && standing.naturalWidth && swordImage(style, weapon).naturalWidth) {
+    if (standing.complete && standing.naturalWidth && swordImage(style, weapon)?.naturalWidth) {
       const r = standing.getBoundingClientRect(), ar = actor.getBoundingClientRect();
       const box = standingBox(standing), scale = Math.min(r.width / standing.naturalWidth, r.height / standing.naturalHeight);
       const w = standing.naturalWidth * scale, h = standing.naturalHeight * scale;

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { swordSheet, swordFrame, SWORD_DURATION_MS, isYamaSwordAttack, drawYamaSword } from '../src/yama-sword.js';
+import { SWORD_RIGS } from '../src/yama-sword-rig-assets.js';
 import { createTrainingGame } from '../src/minigames/training/index.js';
 
 test('all four outfits have shipped transparent atlases and consistent frame anchors', () => {
@@ -13,7 +14,7 @@ test('all four outfits have shipped transparent atlases and consistent frame anc
   }
   assert.equal(swordSheet('unknown'), swordSheet('th'));
 });
-test('corrected v4 outfits are registered in both manifest and regional preload catalog', () => {
+test('corrected frame sheets stay available for fallback and only their rigs are preloaded', () => {
   const manifest = JSON.parse(fs.readFileSync('img/manifest.json', 'utf8'));
   const catalog = JSON.parse(fs.readFileSync('img/preload-catalog.json', 'utf8'));
   for (const [style, height] of Object.entries({asia:352, west:346, cyberhell:320})) {
@@ -21,7 +22,9 @@ test('corrected v4 outfits are registered in both manifest and regional preload 
     assert.equal(sheet.src, `img/yama-sword-v4/hero-yama-${style}-sword.webp`);
     assert.equal(sheet.bodyHeight, height);
     assert.ok(manifest.zones[style].includes(sheet.src.slice(4)), style);
-    assert.equal(catalog.zones[style].filter(url => url === sheet.src).length, 1, style);
+    assert.ok(!catalog.zones[style].includes(sheet.src), style);
+    assert.equal(catalog.zones[style].filter(url => url === SWORD_RIGS[style].src).length, 1, style);
+    assert.ok(!catalog.zones[style].some(url => url.endsWith(`hero-yama-${style}-sword-fang.webp`)), style);
     assert.ok(!catalog.zones[style].includes(`img/yama-sword-v2/hero-yama-${style}-sword.webp`));
   }
   assert.equal(swordSheet('th').src, 'img/yama-sword-v3/hero-yama-th-sword.webp');
@@ -42,6 +45,14 @@ test('canvas crops the selected frame and keeps the feet fixed when facing eithe
   const calls=[],ctx={save(){},restore(){},translate(...a){calls.push(['translate',...a]);},scale(...a){calls.push(['scale',...a]);},drawImage(...a){calls.push(['draw',...a.slice(1)]);}};
   assert.equal(drawYamaSword(ctx,'west',100,200,swordSheet('west').bodyHeight,260,-1),true);
   assert.deepEqual(calls[0],['translate',100,200]); assert.deepEqual(calls[1],['scale',-1,1]);
+  const draw = ([x,y,w,h,dx,dy]) => ['draw',x,y,w,h,dx,dy,w,h];
+  const rig = SWORD_RIGS.west;
+  assert.deepEqual(calls.slice(2), [draw(rig.body[4]), draw(rig.default[4])]);
+  calls.length = 0;
+  assert.equal(drawYamaSword(ctx,'west',100,200,swordSheet('west').bodyHeight,260,-1,'fang'),true);
+  assert.deepEqual(calls.slice(2), [draw(rig.body[4]), draw(rig.fang[4])]);
+  calls.length = 0;
+  assert.equal(drawYamaSword(ctx,'west',100,200,swordSheet('west').bodyHeight,260,-1,'cane'),true);
   assert.deepEqual(calls[2],['draw',2560,0,640,640,-240,-570,640,640]);
 });
 test('sword training accepts each note once and exposes the next note', () => {
