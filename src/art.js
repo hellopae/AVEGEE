@@ -168,6 +168,7 @@ export function artUrl(key, ext = 'png', sourceZone = null) {
 function load(src) {
   const ready = startupImage(src);
   if (ready) {
+    ready.__srcUrl = ready.__srcUrl || src;   // E3a: a picture preloaded through a blob URL still knows which file it is (tree-sway.js looks up the clump data by file name)
     const old = CACHE.get(src);
     if (old?.el === ready) return old;
     const rec = { el:ready, ok:true, failedAt:0 };
@@ -176,7 +177,7 @@ function load(src) {
   }
   const old = CACHE.get(src);
   if (old && (!old.failedAt || Date.now() - old.failedAt < 10000)) return old;
-  const el = new Image();
+  const el = new Image(); el.__srcUrl = src;
   const rec = { el, ok: false, failedAt:0 };
   el.onload = () => { rec.ok = true; };
   el.onerror = () => { rec.ok = false; rec.failedAt = Date.now(); };

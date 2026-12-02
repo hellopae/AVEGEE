@@ -44,6 +44,7 @@ function tintedArt(image,biome) {
     c=document.createElement('canvas');c.width=image.naturalWidth;c.height=image.naturalHeight;
     const p=c.getContext('2d');p.filter=filter;p.drawImage(image,0,0);
     c.__sprite=true; // scene.js downscale cache may treat this canvas like an image
+    c.__treeSrc=image.__srcUrl||image.currentSrc||image.src; // E3a: tree-sway.js finds the clump data of the picture this copy was made from
     per.set(biome,c);
   }
   return c;
@@ -72,7 +73,7 @@ function sprite(ctx,image,x,y,w) {
 function swaySprite(ctx,image,x,y,w,time,reduced) {
   if(reduced||!image||typeof document==='undefined'){sprite(ctx,image,x,y,w);return;}
   const h=w*(image.naturalHeight||image.height)/(image.naturalWidth||image.width),foot=townArtFoot(image,x,y,w,h);
-  drawSwayingTree(ctx,image,foot.x-w/2,foot.y-h,w,h,time,x);
+  drawSwayingTree(ctx,image,foot.x-w/2,foot.y-h,w,h,time,x,y);
 }
 export function drawTownCastShadow(ctx,image,x,y,w) {
   if(!image)return;
