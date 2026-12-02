@@ -445,7 +445,11 @@ export function drawWorker(ctx,w,time,height=48) {
   const idle=waiting&&page===rig.work?rigImage(rig.walk.src)?.image:null;
   const old=!rec||rec.failed?workerImage(v2?workerSheetV2(w.homeZone):workerSheet(w.homeZone)):null;
   ctx.save();
-  ctx.fillStyle='rgba(14,8,18,.28)';ctx.beginPath();ctx.ellipse(w.x,w.y-2,height*.22,height*.065,0,0,Math.PI*2);ctx.fill();
+  const repairing=w.homeZone==='th'&&row===WORKER_ROW_V2.repair;
+  const shadowX=w.x+(repairing?(w.face===-1?-1:1)*height*.26:0);
+  ctx.fillStyle='rgba(14,8,18,.28)';ctx.beginPath();
+  ctx.ellipse(shadowX,w.y-2,height*(repairing?.52:.22),height*(repairing?.085:.065),0,0,Math.PI*2);
+  ctx.fill();
   if(usingRig||readyImage(idle)||readyImage(old)) {
     const fit=workerFit(v2,row);
     ctx.translate(w.x,w.y);if(w.face===-1)ctx.scale(-1,1);

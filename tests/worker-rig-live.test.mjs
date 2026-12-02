@@ -8,8 +8,8 @@ const assets=[];
 globalThis.Image=class{
   set src(path){this.path=path;this.complete=true;this.naturalWidth=1200;assets.push(path);}
 };
-const args=[],scales=[];
-const ctx={save(){},restore(){},beginPath(){},ellipse(){},fill(){},translate(){},
+const args=[],scales=[],shadows=[];
+const ctx={save(){},restore(){},beginPath(){},ellipse(...a){shadows.push(a);},fill(){},translate(){},
   scale(...a){scales.push(a);},drawImage(...a){args.push(a);}
 };
 const cases=[
@@ -52,5 +52,20 @@ test('the first download covers walking; work remains available on demand and re
     assert.ok(!catalog.zones[zone].includes(`img/workers/worker-${zone}-sheet-v2.webp`));
     drawWorker(ctx,{homeZone:zone,x:100,y:180,sitting:true},0,48);
     assert.equal(args.at(-1)[0].path,`img/workers/worker-${zone}-rest-v1.webp`);
+  }
+});
+
+test('Thai walking coils have room to swing and the repair shadow reaches the far brick on both sides',()=>{
+  const {walk,work}=WORKER_RIGS.th;
+  for(const col of [0,1]) {
+    assert.ok(walk.rows[1][col].some(([, , width, , x])=>x+width>320));
+  }
+  const height=48,x=100,fit=workerFit(WORKER_SHEETS_V2.th,8);
+  for(const face of [1,-1])for(let col=0;col<4;col++){
+    drawWorker(ctx,{homeZone:'th',x,y:180,face,arrived:true,job:{kind:'repair'}},col*160,height);
+    const [cx,,rx,ry]=shadows.at(-1);
+    const edge=Math.max(...work.rows[8][col].map(([, , width, , atX])=>atX+width));
+    assert.ok((cx-x)*face+rx>=(edge-160+fit.dx)*height*fit.scale/320);
+    assert.ok(ry>height*.065);
   }
 });
