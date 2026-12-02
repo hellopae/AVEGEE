@@ -1,5 +1,6 @@
 // Drawn pose atlases share fixed feet and isotropic scale. Existing sprites remain measurable fallbacks.
 import {battleSpriteRect} from './battle-scale.js?v=battle-anchor-20261012-k2-l2';
+import {drawYamaHurt,yamaHurtFrame} from './yama-animation.js?v=20261015-live-v1';
 let catalog=null,catalogRequest=null,catalogFailedAt=0;
 const images=new Map();
 function metadata(){
@@ -64,15 +65,21 @@ export async function mountCombatSprites(stage,entries){
   for(const a of actors){
    const rec=recordFor(a.key,a.mode),anim=rec?.modes?.[a.mode];if(!rec||!anim)continue;
    if(a.mode==='hurt'&&now<(a.startedAt||0))continue;   // O2: a hurt pose held back until a cutscene card clears — the stand-up stays meanwhile
-   const im=imageFor(rec.src);if(!im)continue;
+   const elapsed=now-(a.startedAt||0);
    const s=a.foot.h/rec.bodyHeight,w=rec.frameWidth*s,h=rec.frameHeight*s;
-   const frame=poseFrame(now-(a.startedAt||0),anim.frames,anim.durations,!!anim.loop);
+   const c=a.canvas.getContext('2d');
    if(a.canvas.width!==rec.frameWidth||a.canvas.height!==rec.frameHeight){a.canvas.width=rec.frameWidth;a.canvas.height=rec.frameHeight;}
+   c.clearRect(0,0,rec.frameWidth,rec.frameHeight);
+   const yamaHurt=a.mode==='hurt'&&a.key.startsWith('yama:')
+     &&drawYamaHurt(c,a.key.slice(5),rec.anchor[0],rec.anchor[1],rec.bodyHeight,elapsed,a.face);
+   const frame=yamaHurt?yamaHurtFrame(elapsed):poseFrame(elapsed,anim.frames,anim.durations,!!anim.loop);
+   if(!yamaHurt){
+    const im=imageFor(rec.src);if(!im)continue;
+    if(a.face===-1){c.save();c.translate(rec.frameWidth,0);c.scale(-1,1);}
+    c.drawImage(im,frame%rec.cols*rec.frameWidth,Math.floor(frame/rec.cols)*rec.frameHeight,rec.frameWidth,rec.frameHeight,0,0,rec.frameWidth,rec.frameHeight);
+    if(a.face===-1)c.restore();
+   }
    Object.assign(a.canvas.style,{left:`${a.foot.x-rec.anchor[0]*s}px`,top:`${a.foot.y-rec.anchor[1]*s}px`,width:`${w}px`,height:`${h}px`});
-   const c=a.canvas.getContext('2d');c.clearRect(0,0,rec.frameWidth,rec.frameHeight);
-   if(a.face===-1){c.save();c.translate(rec.frameWidth,0);c.scale(-1,1);}
-   c.drawImage(im,frame%rec.cols*rec.frameWidth,Math.floor(frame/rec.cols)*rec.frameHeight,rec.frameWidth,rec.frameHeight,0,0,rec.frameWidth,rec.frameHeight);
-   if(a.face===-1)c.restore();
    a.image.style.opacity='0';for(const old of a.root.querySelectorAll('canvas:not(.combat-pose-atlas)'))old.style.opacity='0';a.root.dataset.poseMode=a.mode;a.root.dataset.poseFrame=String(frame);a.root.dataset.poseKey=a.key;
   }
   requestAnimationFrame(tick);

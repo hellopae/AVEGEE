@@ -1,9 +1,10 @@
+import {YAMA_POSES} from './yama-pose-assets.js';
 import {yamaFit} from './yama-fit.js';
 import { drawContactShadow } from './scene-style.js';
 // Production exports of the reviewed ear-v6 / zone outfit animation library.
 const DIRECTIONS = ['down', 'left', 'right', 'up'];
 const records = new Map();
-const durations = Object.freeze({ book:[1000,320,100,480], sword:[1000,240,420,100,100,260] });
+const durations = Object.freeze({ book:[1000,320,100,480], sword:[1000,240,420,100,100,260], hurt:[100,150,140,160] });
 export const yamaAnimationStyle = style => ['th','asia','west','cyberhell'].includes(style) ? style : 'th';
 export const yamaAnimationSrc = (style, mode) => `img/yama-animation-v1/${yamaAnimationStyle(style)}/${mode}.webp`;
 export function animationFrame(elapsed, timing) {
@@ -11,32 +12,103 @@ export function animationFrame(elapsed, timing) {
   for (let i=0;i<timing.length;i++) { if (t<timing[i]) return i; t-=timing[i]; }
   return 0;
 }
-function loaded(src) {
+function imageRecord(src) {
   let rec=records.get(src);
-  if (!rec || rec.failed && Date.now()-rec.failed>10000) {
-    const im=new Image();rec={im,ready:false,failed:0};records.set(src,rec);
-    im.onload=()=>{rec.ready=true};im.onerror=()=>{rec.failed=Date.now()};im.src=src;
+  if ((!rec || rec.failed && Date.now()-rec.failed>10000) && typeof Image === 'function') {
+    const im=new Image();rec={im,failed:0};records.set(src,rec);
+    im.onerror=()=>{rec.failed=Date.now();};im.src=src;
   }
-  return rec.ready && rec.im.naturalWidth ? rec.im : null;
+  return rec;
+}
+const ready = rec => rec?.im.complete && rec.im.naturalWidth ? rec.im : null;
+const loaded = src => ready(imageRecord(src));
+const poses = style => YAMA_POSES[yamaAnimationStyle(style)];
+export const yamaPoseSrc = (style, kind) => poses(style)[kind].src;
+
+function drawPart(ctx, im, part) {
+  const [sx,sy,sw,sh,x,y,w,h,dx=0,dy=0,deg=0] = part;
+  if (deg) {
+    ctx.save();ctx.translate(dx,dy);ctx.rotate(deg*Math.PI/180);
+    ctx.drawImage(im,sx,sy,sw,sh,x,y,w,h);ctx.restore();
+  } else ctx.drawImage(im,sx,sy,sw,sh,x+dx,y+dy,w,h);
+}
+
+function drawPose(ctx,im,parts,x,y,h,face=1) {
+  ctx.save();ctx.translate(x,y);ctx.scale(face < 0 ? -h : h,h);
+  for(const part of parts) drawPart(ctx,im,part);
+  ctx.restore();
 }
 /** Advance eight walking poses over the old 56-unit full stride; movement speed is unchanged. */
 export function drawYamaBook(ctx,style,x,y,h,distance,direction,moving,now=performance.now()) {
-  const mode=moving?'book-walk':'book-idle',im=loaded(yamaAnimationSrc(style,mode));
-  if (!im) return false;
+  const mode=moving?'book-walk':'book-idle';
+  const book=poses(style).book, record=imageRecord(book.src), im=ready(record);
+  const row=Math.max(0,DIRECTIONS.indexOf(direction));
   const frame=moving?Math.floor(Math.max(0,distance)/7)%8:animationFrame(now,durations.book);
-  const row=Math.max(0,DIRECTIONS.indexOf(direction)),fit=yamaFit(style).book[row],scale=h/fit.height;
-  drawContactShadow(ctx,x,y,h);
-  const footX=moving?fit.walkFootX:fit.footX,footY=moving?fit.walkFootY:fit.footY;
-  ctx.drawImage(im,frame*320,row*480,320,480,x-footX*scale,y-footY*scale,320*scale,480*scale);
+  if (im) {
+    drawContactShadow(ctx,x,y,h);
+    drawPose(ctx,im,book.clips[(moving?'walk-':'idle-')+DIRECTIONS[row]][frame],x,y,h);
+  } else {
+    const sheet=record?.failed && loaded(yamaAnimationSrc(style,mode));
+    if (!sheet) return false;
+    const fit=yamaFit(style).book[row],scale=h/fit.height;
+    const footX=moving?fit.walkFootX:fit.footX,footY=moving?fit.walkFootY:fit.footY;
+    drawContactShadow(ctx,x,y,h);
+    ctx.drawImage(sheet,frame*320,row*480,320,480,x-footX*scale,y-footY*scale,320*scale,480*scale);
+  }
   if(ctx.canvas?.dataset)Object.assign(ctx.canvas.dataset,{yamaAnimation:mode,yamaFrame:String(frame+1),yamaDirection:DIRECTIONS[row],yamaStyle:yamaAnimationStyle(style)});
   return true;
 }
 /** Frames are redrawn poses; keep one scale and foot anchor, with no breathing deformation. */
 export function drawYamaSwordIdle(ctx,style,x,y,h,elapsed=performance.now(),face=1) {
   style=yamaAnimationStyle(style);
-  const im=loaded(yamaAnimationSrc(style,'sword-idle'));if(!im)return false;
-  const fit=yamaFit(style).sword,scale=h/fit.height,frame=animationFrame(elapsed,durations.sword);
+  const frame=animationFrame(elapsed,durations.sword);
+  const combat=poses(style).combat, record=imageRecord(combat.src), image=ready(record);
+  if (image) {
+    drawPose(ctx,image,[combat.clips.idle[frame]],x,y,h,face);
+    return true;
+  }
+  const im=record?.failed && loaded(yamaAnimationSrc(style,'sword-idle'));if(!im)return false;
+  const fit=yamaFit(style).sword,scale=h/fit.height;
   ctx.save();ctx.translate(x,y);ctx.scale(face<0?-1:1,1);
   ctx.drawImage(im,frame*640,0,640,640,-fit.footX*scale,-fit.footY*scale,640*scale,640*scale);ctx.restore();
+  return true;
+}
+
+export function yamaHurtFrame(elapsed) {
+  return animationFrame(Math.min(elapsed,549),durations.hurt);
+}
+export function drawYamaHurt(ctx,style,x,y,h,elapsed,face=1) {
+  const combat=poses(style).combat, im=loaded(combat.src);
+  if (!im) return false;
+  drawPose(ctx,im,[combat.clips.hurt[yamaHurtFrame(elapsed)]],x,y,h,face);
+  return true;
+}
+
+function sampleTrack(keys,time,fallback) {
+  if (!keys.length) return fallback;
+  const i=keys.findIndex(key=>key[0]>time);
+  if (i<0) return keys.at(-1).slice(1);
+  if (!i) return keys[0].slice(1);
+  const [before,...a]=keys[i-1], [after,...b]=keys[i];
+  return a.map((v,k)=>v+(b[k]-v)*(time-before)/(after-before));
+}
+
+export function warmYamaTea(style) {
+  return !!loaded(poses(style).tea.src);
+}
+
+export const yamaTeaSleepOffset = style => poses(style).tea.sleepHalfHeight;
+
+export function drawYamaTea(ctx,style,mode,x,y,h,elapsed=0,face=1) {
+  const tea=poses(style).tea,im=loaded(tea.src);
+  if (!im) return false;
+  const clip=tea.clips[mode];
+  const time=mode==='sit'||mode==='sleep' ? Math.max(0,elapsed)%2800 : Math.max(0,elapsed);
+  const name=clip.poses.findLast(key=>key[0]<=time)[1];
+  const [sx,sy]=sampleTrack(clip.scale,time,[1,1]);
+  const [lift]=sampleTrack(clip.lift,time,[0]);
+  ctx.save();ctx.translate(x,y-h*lift);ctx.scale(face<0?-h*sx:h*sx,h*sy);
+  drawPart(ctx,im,tea.parts[name]);
+  ctx.restore();
   return true;
 }

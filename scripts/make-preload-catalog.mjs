@@ -23,6 +23,9 @@ for (const path of files) {
   // The Canvas rig supplies normal and Fang slashes. Frame sheets remain available on demand for previews and fallbacks.
   if (/^img\/yama-sword-v[34]\/hero-yama-[a-z]+-sword\.webp$/.test(path) ||
       /^img\/yama-sword-weapons\/hero-yama-[a-z]+-sword-fang\.webp$/.test(path)) continue;
+  // These full frames are only fallbacks now. Tea rigs are loaded on entry to the tea room.
+  if (/^img\/yama-animation-v1\/[^/]+\/(?:book-(?:idle|walk)|sword-(?:idle|hurt))\.webp$/.test(path) ||
+      /^img\/yama-rig-v1\/[^/]+-tea\.webp$/.test(path)) continue;
   if (/hero-yama-.*-roar-cutscene-v3\.webp$/.test(path)) continue;
   // Annotated map review replaces nine station sprites in every zone.
   if (/^img\/theme-v4\/st-(dab|ngiw|krata|frontier|sawan|tarang|lan|krajok|sala)-(th|asia|west|cyberhell)\.webp$/.test(path)) continue;
