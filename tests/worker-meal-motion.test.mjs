@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createGame} from '../src/game.js';
 import {canteenState,serveMeal} from '../src/canteen.js';
 import {advanceWorkerMealMotions,projectWorkerMealMotion,workerMealBusy,WORKER_HANDOFF_MS} from '../src/worker-meal-motion.js';
-import {thaiSideWalkFrame,workerMealPose} from '../src/worker-meal-rig.js';
+import {drawWorkerMeal,thaiSideWalkFrame,workerMealPose} from '../src/worker-meal-rig.js';
 
 function pair(face){
   const g=createGame();g.save=()=>true;g.onChange=()=>{};
@@ -66,4 +66,23 @@ test('the Thai side walk advances only with distance and uses all eight poses be
   assert.deepEqual(Array.from({length:8},(_,i)=>thaiSideWalkFrame(3000,i*8)),[0,1,2,3,4,5,6,7]);
   assert.equal(thaiSideWalkFrame(1000,37),thaiSideWalkFrame(9000,37));
   assert.equal(thaiSideWalkFrame(1000,64),0);
+});
+
+test('after receiving, the rice stays in the drawn grip through mouth contact and the bitten remainder',()=>{
+  const {g,receiver}=pair(1);
+  assert.ok(g.feedActor(receiver.id));
+  const drawn=[];
+  globalThis.Image=class{complete=true;naturalWidth=930;};
+  const ctx={save(){},restore(){},beginPath(){},ellipse(){},fill(){},translate(){},scale(){},drawImage(...args){drawn.push(args);}};
+  for(const [elapsed,name,rice] of [
+    [140,'receive',1],[320,'lift',1],[500,'openMouth',1],[690,'biteFood',1],
+    [930,'bittenFood',1],[1260,'swallow',0],
+  ]){
+    receiver.mealMotion.event.elapsed=elapsed;
+    const pose=workerMealPose(receiver,48);
+    assert.equal(pose.pose,name);assert.equal(pose.rice,rice);assert.equal(pose.riceInPose,true);
+    drawn.length=0;
+    assert.ok(drawWorkerMeal(ctx,receiver,48));
+    assert.equal(drawn.length,1,'the prop and visible fingers share the authored drawing');
+  }
 });

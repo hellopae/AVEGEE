@@ -68,11 +68,17 @@ def main():
         walk = sheet.convert('RGBA')
     meals = {}
     # The generation preserved stance but moved the figures slightly inside their grid cells.
-    for index, (name, foot_x) in enumerate(zip(('idle','hold','offer','bite','chew'), (283, 251, 218, 283, 251))):
+    for index, (name, foot_x) in enumerate(zip(('idle','hold','offer'), (283, 251, 218))):
         raw, box = cel(meal, 3, index)
         meals[name] = register(raw, box, foot_x, .682)
+    with Image.open(REVIEW / 'eating-poses.png') as sheet:
+        eating = sheet.convert('RGBA')
+    eating_names = ('receive','lift','openMouth','biteFood','bittenFood','swallow')
+    for index, name in enumerate(eating_names):
+        raw, box = cel(eating, 3, index)
+        meals[name] = register(raw, box, (284, 252, 220)[index % 3], .682)
     meals['rice'] = rice_piece()
-    meal_src = 'img/workers/worker-th-meal-rig-v2.webp'
+    meal_src = 'img/workers/worker-th-meal-rig-v3.webp'
     meal_parts = pack(meals, meal_src, 930)
     walk_src = 'img/workers/worker-th-side-walk-v2.webp'
     poses = {}

@@ -15,7 +15,12 @@ export function warmThaiWorkerPoses() {
 }
 const mix=(a,b,t)=>a+(b-a)*t;
 const ease=t=>{t=Math.min(1,Math.max(t,0));return t*t*(3-2*t);};
-const GRIP={hold:[196,205],offer:[230,207],bite:[175,165],chew:[181,202]};
+const GRIP={hold:[196,205],offer:[230,207]};
+const RECEIVE_SETTLE_MS=120;
+const EAT_POSES=[
+  [285,'receive',true],[455,'lift',true],[610,'openMouth',true],[780,'biteFood',true],
+  [1135,'bittenFood',true],[Infinity,'swallow',false],
+];
 
 export function thaiSideWalkFrame(time, distance) {
   const step=Number.isFinite(distance)?distance/8:time/88;
@@ -57,13 +62,15 @@ export function workerMealPose(w,height) {
       rice:role==='serve'&&ms<WORKER_HANDOFF_MS?1:0};
   }
   const t=ms-(event.paired?WORKER_HANDOFF_MS:0);
-  const pose=event.paired&&t<125?'offer':t<315?'hold':t<685?'bite':t<1110?'chew':'idle';
-  const pull=ease(t/250);
-  const lift=ease((t-260)/260), lower=ease((t-670)/295);
-  return {face,pose,
-    x:mix(mix(mix(handoff[0],GRIP.hold[0],pull),GRIP.bite[0],lift),GRIP.chew[0],lower),
-    y:mix(mix(mix(handoff[1],GRIP.hold[1],pull),GRIP.bite[1],lift),GRIP.chew[1],lower),
-    rice:t<535?1:t<790?.57:0};
+  if(event.paired&&t<RECEIVE_SETTLE_MS){
+    const settle=ease(t/RECEIVE_SETTLE_MS);
+    return {face,pose:'offer',x:mix(handoff[0],GRIP.offer[0],settle),
+      y:mix(handoff[1],GRIP.offer[1],settle),rice:1};
+  }
+  const [,pose,rice]=EAT_POSES.find(([end])=>t<end);
+  // Fingers and rice are authored together from the chest to the open mouth.
+  // The next cel shows a bite missing without scaling the remaining triangle.
+  return {face,pose,rice:Number(rice),riceInPose:true};
 }
 
 export function drawWorkerMeal(ctx,w,height) {
@@ -74,20 +81,19 @@ export function drawWorkerMeal(ctx,w,height) {
   const {face,x,y,rice}=pose,k=height/320;
   const [sx,sy,width,h,atX,atY]=PARTS[pose.pose];
   // Match the palm to the hand-off without morphing arms or the head.
-  const palm=GRIP[pose.pose];
   const event=w.mealMotion.event;
   const gap=event.paired?Math.abs(event.to[0]-event.from[0]):0;
   // Preserve room for both hats at close range. Only the offer pose steps in.
   const headClearance=event.paired?(gap/2-height*.28)/k:0;
-  const reach=pose.pose==='offer'?Math.max(-22,Math.min(22,headClearance,x-palm[0])):0;
+  const reach=pose.pose==='offer'?Math.max(-22,Math.min(22,headClearance,x-GRIP.offer[0])):0;
   ctx.save();
   ctx.fillStyle='rgba(14,8,18,.28)';ctx.beginPath();
   ctx.ellipse(w.x+face*k*reach,w.y-2,height*.22,height*.065,0,0,Math.PI*2);ctx.fill();
   ctx.translate(w.x,w.y);ctx.scale(face*k,k);ctx.translate(-160,-320);
   ctx.drawImage(im,sx,sy,width,h,atX+reach,atY,width,h);
-  if(rice){
+  if(rice&&!pose.riceInPose){
     const [rx,ry,rw,rh,dx,dy]=PARTS.rice;
-    ctx.drawImage(im,rx,ry,rw,rh,x+dx*rice,y+dy*rice,rw*rice,rh*rice);
+    ctx.drawImage(im,rx,ry,rw,rh,x+dx,y+dy,rw,rh);
   }
   ctx.restore();
   return true;
