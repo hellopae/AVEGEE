@@ -1,0 +1,46 @@
+worker-th-atlas.webp
+size: 1412, 684
+filter: Linear, Linear
+repeat: none
+walk-head
+bounds: 1083, 554, 203, 66
+walk-body-1
+bounds: 3, 3, 231, 240
+walk-body-2
+bounds: 237, 3, 303, 240
+walk-body-3
+bounds: 845, 3, 299, 237
+walk-body-4
+bounds: 543, 3, 299, 238
+carry-head-1
+bounds: 271, 554, 267, 126
+carry-body-1
+bounds: 543, 246, 266, 156
+carry-head-2
+bounds: 541, 554, 268, 126
+carry-body-2
+bounds: 3, 246, 269, 157
+carry-head-3
+bounds: 3, 554, 265, 127
+carry-body-3
+bounds: 1147, 3, 262, 158
+carry-head-4
+bounds: 812, 554, 268, 125
+carry-body-4
+bounds: 275, 246, 265, 157
+repair-head-1
+bounds: 980, 406, 203, 137
+repair-body-1
+bounds: 812, 246, 291, 149
+repair-head-2
+bounds: 774, 406, 203, 138
+repair-body-2
+bounds: 3, 406, 290, 145
+repair-head-3
+bounds: 296, 406, 203, 143
+repair-body-3
+bounds: 502, 406, 269, 143
+repair-head-4
+bounds: 1186, 406, 202, 137
+repair-body-4
+bounds: 1106, 246, 279, 147
