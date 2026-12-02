@@ -1,5 +1,6 @@
 import {SPOTS} from './data.js';
 import {nearestWalk,findPath,stepTo} from './walk.js?v=k1d';
+import {startWorkerMealMotion,startWorkerHandoff} from './worker-meal-motion.js';
 import {actorStanding} from './actor-recovery.js';
 export const CANTEEN_CAPACITY=6;
 /** FB3-MP10 (owner map13): the kitchen feeds itself. A cook on duty at an active canteen MAKES rice balls into the shared pantry (g.food) on his own - no trip to the merchant.
@@ -47,7 +48,7 @@ export function takeFood(g,n=1){
 }
 export function feedActor(g,id){
  if(!canFeedActor(g,id)||!takeFood(g,1))return false;
- restoreMeal(feedRecipient(g,id));return true;
+ const c=feedRecipient(g,id);restoreMeal(c);startWorkerMealMotion(c);return true;
 }
 // Old crew cooking API is deliberately closed; unfinished paid queues are refunded on load.
 export const orderRice=()=>false;
@@ -98,8 +99,10 @@ export function stepCanteen(g,dt){
 }
 export function serveMeal(g,w){
  const c=mealRecipient(g,w.job?.recipient);if(!c||!w.meal||!needsMeal(c))return false;
- if(isMealActor(c)){if(!beginMeal(g,c,{from:[w.x,w.y]}))return false;w.meal=false;canteenState(g).served++;return true;}   // T3/12: crew / Guard stop, receive and eat (restoreMeal runs when he has eaten)
- restoreMeal(c);w.meal=false;canteenState(g).served++;return true;
+ if(isMealActor(c)){
+  if(!beginMeal(g,c,{from:[w.x,w.y]}))return false;
+ }else restoreMeal(c);
+ startWorkerHandoff(w,c);w.meal=false;canteenState(g).served++;return true;
 }
 export function canteenCookPose(g,c){
  if(c?.homeZone!==g.zone||c?.job?.kind!=='cook'||!c.arrived||!canteenActive(g))return null;

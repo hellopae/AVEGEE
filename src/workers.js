@@ -1,3 +1,5 @@
+import {advanceWorkerMealMotions,workerMealBusy} from './worker-meal-motion.js';
+import {drawWorkerMeal} from './worker-meal-rig.js';
 import {WORKER_RIGS} from './worker-rig-assets.js';
 import {planWorkerEscort,workerDropoff} from './worker-escort-spacing.js';
 import {startTeaRest,advanceTeaRest} from './tea-staff-rest.js';
@@ -205,9 +207,11 @@ function idleSpot(g,w){
 export function advanceWorkers(g,dt,now=Date.now()) {
   if(g.paused||g.over||g.battle||g.finalEventOnMap?.()||!Number.isFinite(dt)||dt<=0)return;
   let paths=1;   // at most one A* per frame across all workers: six workers sent off together would otherwise stall one frame
-  for(const w of zoneWorkers(g)) {
+  const workers=zoneWorkers(g);
+  advanceWorkerMealMotions(workers,dt);
+  for(const w of workers) {
     w.moving=false;w.sitting=false;w.pathRetry=Math.max(0,(w.pathRetry||0)-Math.min(dt,120));
-    if(advanceCanteenDiner(g,w,dt))continue;
+    if(workerMealBusy(w)||advanceCanteenDiner(g,w,dt))continue;
     if(w.teaRest===true){w.teaRest=null;restWorkerAtTea(g,w.id,now);} // legacy boolean order: travel, then a full minute
     if(w.teaRest){advanceTeaRest(g,w,now);w.moving=w.teaRest?.phase==='travel';w.sitting=w.teaRest?.phase==='rest';continue;}
     if(!canWalk(w.x,w.y)){const safe=nearestWalk(w.x,w.y);if(safe){[w.x,w.y]=safe;w.path=null;}}
@@ -432,6 +436,7 @@ function drawWorkerPose(ctx,im,parts,scale,dx) {
   }
 }
 export function drawWorker(ctx,w,time,height=48) {
+  if(!w.teaRest&&drawWorkerMeal(ctx,w,height))return;
   if(w.job?.kind==='cook'&&w.arrived&&!w.moving){const art=cookArt(w.homeZone);if(readyImage(art?.im)){drawStrip(ctx,art,cookRow(w),time,w,height);return;}}
   if(w.meal&&!w.sitting){const art=carryArt(w.homeZone);if(readyImage(art?.im)){drawStrip(ctx,art,carryRow(w),w.moving?time:0,w,height);return;}}
   if(w.sitting){

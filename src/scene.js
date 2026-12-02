@@ -1,3 +1,4 @@
+import {awaitingWorkerHandoff} from './worker-meal-motion.js';
 import {drawSnowGround,TH_ATMOS_LAMPS,TH_LAMP_ART} from './scene-atmosphere.js';
 import {registerGpuCache,LossWeakMap,registerGpuLossReset} from './gpu-budget.js';
 import {updateSnowTracks,drawSnowTracks} from './snow-footprints.js';
@@ -741,7 +742,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     const guard = g.guard;
     const motion = actorWalkMotion(guard, t, g.zone);
     const h = mapActorHeight('guard');
-    const meal = guard.mealSeq;
+    const meal = !awaitingWorkerHandoff(guard) && guard.mealSeq;
     const scanAllowed = g.zone === 'cyberhell' && !reduced && !motion.moving && !meal && !guard.teaRest;
     if (!scanAllowed) stopWatsonScan(guard);
     spot_(guard.x, guard.y, h * CHAR_SCALE_MAP);
@@ -776,7 +777,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     spot_(c.x, c.y, crewHeight);
     at(c.y, () => {
       const base = 'crew-' + c.k;
-      const meal = c.mealSeq;
+      const meal = !awaitingWorkerHandoff(c) && c.mealSeq;
       const mealKey = meal && `${base}-${meal.phase}`;
       const hasMealPose = mealKey && img(mealKey,g.zone);
       if (sel && sel.kind === 'crew' && sel.key === c.k) ring(ctx, c.x, c.y, t);

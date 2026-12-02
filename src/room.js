@@ -1,3 +1,4 @@
+import {advanceWorkerMealMotions,projectWorkerMealMotion} from './worker-meal-motion.js';
 import {punishmentLevel,punishmentRemaining} from './punishment.js';
 import {canteenCookPose,cookProgress,canteenPoint,canteenActive} from './canteen.js';
 import {foremanPhase,foremanCrew} from './foreman.js';
@@ -427,6 +428,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
   }
 
   function step(dt) {
+    if(def.k==='canteen'&&g.paused)advanceWorkerMealMotions(zoneWorkers(g),dt);
     if (jump) { if (performance.now() - jump.start >= JUMP_MS) land(); return; }
     if (lying) {
       // FB2-13: the sleep clock waits (max 8 s) until the lying picture has loaded, so the player always sees Yama on the bed
@@ -704,19 +706,27 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     }
     // (ชุด 27A: ตัดป้ายชื่อใต้ NPC/ผู้คุม/ของในฉากออก — แบบ UI4 ไม่มีตัวหนังสือบนฉาก)
     if (def.k === 'canteen') {
-      for(const c of zoneWorkers(g)){
-        const pose=canteenCookPose(g,c);if(!pose)continue;
-        const [x,y]=pose.point,cp=cookProgress(g,c);
-        acts.push({y,fn:()=>{const h=U*CREW_H*characterScale('worker');drawWorker(ctx,{...c,x:px(x),y:py(y),moving:false,sitting:false,face:pose.face},t,h);
-          if(cp!=null){const w=U*.075,bh=U*.011,bx=px(x)-w/2,by=py(y)-h-U*.02;ctx.save();ctx.fillStyle='rgba(0,0,0,.72)';rr(ctx,bx,by,w,bh,bh/2);ctx.fill();ctx.fillStyle='#e8b45a';rr(ctx,bx,by,w*Math.max(.05,cp),bh,bh/2);ctx.fill();ctx.restore();}}});   // FB3-MP10: the progress bar over the cook's head
+      const workers=zoneWorkers(g), positions=new Map(), visible=[];
+      const addWorker=(worker,[x,y],face,progress=null)=>{
+        positions.set(worker.id,[px(x),py(y)]);
+        visible.push({worker,face,progress,y});
+      };
+      for(const worker of workers){
+        const pose=canteenCookPose(g,worker);
+        if(pose)addWorker(worker,pose.point,pose.face,cookProgress(g,worker));
       }
-      // FB3-MN5 (owner m4): Dam and the other workers stand INSIDE the canteen (the room), on the free floor to the left of the door - the same ones who stand in the stall on the map
+      // Dam and idle workers use the clear floor by the door.
       if(canteenActive(g)){
-        const at=canteenPoint(g),near=w=>Math.hypot(w.x-at[0],w.y-at[1])<110&&!w.teaRest&&!w.eatOrder&&!w.cargo&&!canteenCookPose(g,w);
+        const at=canteenPoint(g),near=w=>Math.hypot(w.x-at[0],w.y-at[1])<110&&!w.teaRest&&!w.eatOrder&&!w.cargo&&!positions.has(w.id);
         const spots=ROOM_CANTEEN_SPOTS.slice();
         if(foremanPhase(g)==='canteen'){const d=foremanCrew(g),a=spots.shift();acts.push({y:a[1],fn:()=>drawStandee(ctx,'crew-dam',px(a[0]),py(a[1]),U*CREW_H*characterScale('dam'),t,'',1)});}
-        for(const w of zoneWorkers(g)){if(!near(w)||!spots.length)continue;const a=spots.shift();acts.push({y:a[1],fn:()=>drawWorker(ctx,{...w,x:px(a[0]),y:py(a[1]),moving:false,sitting:false,face:1},t,U*CREW_H*characterScale('worker'))});}
+        for(const worker of workers)if(spots.length&&near(worker))addWorker(worker,spots.shift(),1);
       }
+      for(const {worker,face,progress,y} of visible)acts.push({y,fn:()=>{
+        const h=U*CREW_H*characterScale('worker'),[atX,atY]=positions.get(worker.id);
+        drawWorker(ctx,{...worker,x:atX,y:atY,moving:false,sitting:false,face,mealMotion:projectWorkerMealMotion(worker,positions)},t,h);
+        if(progress!=null){const w=U*.075,bh=U*.011,bx=atX-w/2,by=atY-h-U*.02;ctx.save();ctx.fillStyle='rgba(0,0,0,.72)';rr(ctx,bx,by,w,bh,bh/2);ctx.fill();ctx.fillStyle='#e8b45a';rr(ctx,bx,by,w*Math.max(.05,progress),bh,bh/2);ctx.fill();ctx.restore();}
+      }});
     }
     if (def.k === 'tea' && lying && recoverySleep && sleepElapsed >= RECOVERY_LIE_MS) {
       // T5'/0: Nira runs in from the door, stops at the bedside and stays there until everybody is up
