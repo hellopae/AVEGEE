@@ -87,3 +87,10 @@ test('Zone 2 gets Guan Yu as its Guard on the first arrival (no hire, no proving
 test('pictures are .webp files that exist (placeholders until Codex draws them)', () => {
   for (const f of [...Object.values(ART), ...Object.values(L.SUMMONERS.yomathat.art)]) { assert.ok(f.endsWith('.webp'), f); assert.ok(existsSync(new URL('../' + f, import.meta.url)), f); }
 });
+
+test('TX6a: the flame-in-the-lamp window shows the lamp cut, and the file exists', () => {
+  const n = NOTICES[GATE.flameNotice];
+  assert.equal(n.art, 'img/z2-events/cut-yomathat-flame-lamp-asia.webp');
+  assert.equal(n.art, ART.lamp);
+  assert.ok(existsSync(new URL('../' + n.art, import.meta.url)), 'lamp cut file is in the repo');
+});
