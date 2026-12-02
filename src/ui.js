@@ -25,13 +25,14 @@ import {weatherEnabled,setWeatherEnabled} from './map-ambient.js?v=mapfx-k1d';
 import { soulPoseForPress, soulPoseForScare, soulPoseAssets, soulCardForScare } from './soul-poses.js';
 import {teaStaff,STAFF_TEA_REST_MS} from './tea-staff-rest.js';
 import {traitForKeeper} from './interrogation.js';
-import {teamHudHtml,teamManageHtml} from './team-hud.js';
+import {teamHudHtml,teamManageHtml,personnelDialogHtml,bindPersonnelTabs,hireWorkerCardsHtml} from './team-hud.js';
+import {WORKER_RULES} from './workers.js';
 import {beginMapTravel,advanceMapTravel,finishMapTravel,skipMapTravel,cancelMapTravel,KAN_HANDOFF} from './map-travel.js';
 import { rewardView, startRewardCount, selectedVisibleFoeId, battleStatuses, specialMoveKey } from './battle-result.js';
 import { isMeleeAction, planDash, dashTiming, createDashSequence } from './battle-dash.js';
 import {pendingBossGuideGrant,acknowledgeBossGuideGrant,bossPierRetired,bossGuideCombatant} from './boss-guides.js';
 import {bossJusticeCase,bossJusticeActors,bossJusticeActive,bossJusticeStations,bossJusticeCrew,bossJusticeAnswer,interrogateBoss,mirrorBoss,sentenceBoss,releaseBoss} from './boss-justice.js';
-import {workersPanelHtml,workerSupplyBlocked,bindWorkersPanel,canteenPanelHtml} from './worker-ui.js';
+import {workerSupplyBlocked,bindWorkersPanel,canteenPanelHtml} from './worker-ui.js';
 import {BUILD_PLAN,hireRank,recommendedHire,unlockedAtLevel,lockedByEvent} from './unlocks.js';
 import {mountInterrogationStyles,spiritNameHtml,keeperCurrentJob,keeperBlockLabel,keeperSuitText,keeperCaseGuideHtml,pressReaction,kanOrbHtml,bindKanClue,teamReportsHtml,bindTeamReports,onceFeedbackDismiss} from './interrogation-ui.js';
 mountInterrogationStyles();
@@ -551,9 +552,13 @@ function drawTeamHud(){
 }
 function openTeamManage(selected=''){
   pauseForDlg();
+  const worker=id=>g.workers().some(w=>w.id===id);
+  let active=worker(selected)?'workers':'combat';
   const paint=()=>{
-    const scroll=dlg.scrollTop;dlg.innerHTML=teamManageHtml(g,c=>crewArt(c,'-profile'),selected);dlg.scrollTop=scroll;
-    const worker=id=>g.workers().some(w=>w.id===id);
+    const scroll=dlg.scrollTop;
+    dlg.innerHTML=teamManageHtml(g,c=>crewArt(c,'-profile'),selected,active,{stand:crewArt,ability:crewAbility});
+    dlg.scrollTop=scroll;
+    bindPersonnelTabs(dlg,tab=>{active=tab;});
     const done=ok=>{if(ok){sfx('coin');paint();refresh();}};
     dlg.querySelectorAll('[data-team-feed]').forEach(b=>b.onclick=()=>done(g.feedActor(b.dataset.teamFeed)));
     dlg.querySelectorAll('[data-team-eat]').forEach(b=>b.onclick=()=>{if(g.eatAtCanteen(b.dataset.teamEat)){dlg.close();refresh();}});
@@ -563,6 +568,7 @@ function openTeamManage(selected=''){
     dlg.querySelectorAll('[data-team-mode]').forEach(b=>b.onchange=()=>done(g.setWorkerMode(b.dataset.teamMode,b.value)));
   };
   paint();openDlg('team-manage');
+  dlg.scrollTop=0;
   if(selected)dlg.querySelector(`[data-team-card="${CSS.escape(selected)}"]`)?.scrollIntoView({block:'nearest'});
 }
 
@@ -1231,7 +1237,7 @@ dlg.addEventListener('close', () => { setTimeout(() => { if (!dlg.open) g.onChan
 new MutationObserver(() => {
   if (!dlg.open || dlg.classList.contains('defeat-recovery') || dlg.classList.contains('pause-modal') ||
       dlg.querySelector('.st-hud') || dlg.classList.contains('event-alert') || dlg.classList.contains('frontier-map-dialog') || dlg.querySelector(':scope > .modal-corner-close') ||
-      dlg.querySelector('.settings-close,.trial-close,.bag-close') ||
+      dlg.querySelector('.settings-close,.trial-close,.bag-close,.personnel-close') ||
       (dlg.classList.contains('rpg') && dlg.querySelector('.combat-wheel'))) return;
   const close = document.createElement('button');
   close.className = 'modal-corner-close';
@@ -3676,49 +3682,68 @@ function openNiraOffice() {
     return;
   }
   pauseForDlg();
-  const niraGreet = greetLine({ kind: 'nira', name: g.crewOf('nira')?.name || 'นิรา' });   // P4: บรรทัดทักจากชุดบทของ Rae (ไม่มีผลต่อเกม)
+  let active = 'combat';
   const paint = () => {
+    const scroll = dlg.scrollTop;
     const final = g.finalTeamSelection(), max = g.partyMax();
     const party = (final ? g.party?.finalMembers : g.party?.members) || [];
     const candidates = final ? g.finalTeamCandidates() : CREW;
-    // P1: การ์ดเรียงตามลำดับแนะนำจ้าง (unlocks.js HIRE_PLAN) — ป้าย "ลำดับจ้าง N" + "★ แนะนำ" ที่ตัวถัดไป
-    // ลำดับ 0 (ทัณฑ์ที่มีตั้งแต่เริ่ม / ทีมศึกสุดท้าย) ขึ้นก่อน · sort เสถียร จึงไม่สลับกันเอง
     const nextHire = recommendedHire(g);
     const hireTag = (id, hired) => {
       const rank = hireRank(id);
       return rank && !hired ? `<small class="hire-rank">${esc(t('hire.rank', { n: rank }))}${nextHire === id ? ` · <b>★ ${esc(t('hire.recommend'))}</b>` : ''}</small>` : '';
     };
+    const price = amount => `<span class="personnel-price"><img src="img/ui/icon-coin.webp" alt="เบี้ยกรรม"> ${amount}</span>`;
+    const detail = (icon, label) => `<p>${icon ? `<img src="${esc(icon)}" alt="">` : ''}<span>${esc(label)}</span></p>`;
+    const identity = (name, art, badge) => `<div class="personnel-recruit-identity">
+      <div class="personnel-portrait pw-av"><img src="${esc(art)}" alt="">${badge}</div><h3>${esc(name)}</h3></div>`;
     const cardList = candidates.map(def => {
       const c = final ? def : g.crew.find(x => x.k === def.k), key = c && (final ? c.id : c.k), on = c && party.includes(key);
-      const why = final ? g.finalTeamWhy(c) : '';
-      const rank = final ? 0 : hireRank(def.k);
-      return { rank, html: `<article class="shop-card${!final && !c && nextHire === def.k ? ' hire-recommended' : ''}"><span class="pw-av"><img src="${crewArt(c || def, '-profile')}" alt="">${powerBadgeHtml(def.k, { zone: g.zone, actor: c })}</span>
-          <span><b>${esc(c?.name || crewName(def, g.zone))}</b><small>${esc(def.duty)}</small>${final ? `<small>${esc(ZONES.find(z => z.k === c.homeZone)?.name || c.homeZone)} · กำลังใจ ${Math.round(c.morale)}</small><small>${esc(why)}</small>` : ''}
-          ${!final ? hireTag(def.k, !!c) : ''}
-          ${c ? `<small>แรง ${c.raeng} · ระเบียบ ${c.rabiab}</small><small>ท่าสู้: ${crewAbility(c)} · คูลดาวน์ ${BATTLE.crewCd} วินาที</small>` : `<small>ค่าจ้าง ${def.hire} เบี้ยกรรม · ท่าสู้: ${crewAbility(def.k)}</small>`}
-          </span>
-          ${c ? `<span class="nira-party-pick"><button class="sm${on ? '' : ' gold'}" data-nira-party="${esc(key)}" aria-pressed="${!!on}" ${!on && (party.length >= max || why) ? 'disabled' : ''}>${on ? 'ออกจากทีมต่อสู้' : 'เข้าทีมต่อสู้'}</button><small>${why && !on ? esc(why) : `ทีมต่อสู้ ${party.length}/${max}`}</small></span>` : `<button data-hire="${def.k}" class="sm gold" ${g.coin < def.hire ? 'disabled' : ''}>จ้าง</button>`}
-
-        </article>` };
+      const why = final ? g.finalTeamWhy(c) : '', stats = c || def;
+      const power = CREW_POWER[def.k];
+      const badge = powerBadgeHtml(def.k, { zone: g.zone, actor: c });
+      const action = c
+        ? `<span class="personnel-pill">จ้างแล้ว</span><button class="personnel-secondary" data-nira-party="${esc(key)}" aria-pressed="${!!on}" ${!on && (party.length >= max || why) ? 'disabled' : ''}>${on ? 'ออกจากทีมต่อสู้' : 'เข้าทีมต่อสู้'}</button>${why && !on ? `<small>${esc(why)}</small>` : ''}`
+        : `${price(def.hire)}<button data-hire="${esc(def.k)}" class="personnel-pill gold" ${g.coin < def.hire ? 'disabled' : ''}>จ้าง</button>`;
+      return { rank: final ? 0 : hireRank(def.k), html: `<article class="personnel-recruit-card">
+        ${identity(c?.name || crewName(def, g.zone), crewArt(stats, '-profile'), badge)}
+        <div class="personnel-recruit-details">${final
+          ? `<small>${esc(ZONES.find(z => z.k === c.homeZone)?.name || c.homeZone)} · กำลังใจ ${Math.round(c.morale)}</small>`
+          : hireTag(def.k, !!c)}
+          <p>แรง ${stats.raeng} / ระเบียบ ${stats.rabiab}</p>
+          ${detail(power?.jobIcon, def.duty)}
+          ${detail(power?.icon, crewAbility(c || def.k))}
+          ${c ? `<small>คูลดาวน์ ${BATTLE.crewCd} วินาที</small>` : ''}
+        </div><div class="personnel-recruit-action">${action}</div>
+      </article>` };
     });
-    // ข้อ G คุณเป้เจอ 25 ก.ย. 2569 — การ์ดยักษ์ทวารบาลในหน้าต่างเดียวกับยมทูต แทนย่อหน้ายาวด้านล่างเดิม
-    // (ยักษ์ไม่ต้องจัดเข้าทีม 2 คน แต่ยังอยากเห็นแรง/ท่าสู้/คูลดาวน์/สถานะแบบเดียวกัน)
-    // e2 (owner 13 Nov): Zone 1's Guard is not for hire - he joins through the frontier event, so his card appears only once he is with the team
-    if (g.guard || g.guardUnlocked()) cardList.push({ rank: hireRank('guard'), html: `<article class="shop-card${nextHire === 'guard' ? ' hire-recommended' : ''}">
-        <span class="pw-av"><img src="${artUrl('crew-guard-profile') || artUrl('crew-guard')}" alt="">${powerBadgeHtml('guard', { zone: g.zone, actor: g.guard })}</span>
-        <span><b>${esc(guardName(g.zone))}</b><small>${esc(guardTitle(g.zone) || 'ยามประจำโซน')} — นับรวมในทีม</small>
-        ${hireTag('guard', !!g.guard)}
-        <small>ท่าสู้: ${crewAbility('guard')} · คูลดาวน์ ${GUARD.helpCdMs % 60000 === 0 ? GUARD.helpCdMs / 60000 + ' นาที' : GUARD.helpCdMs / 1000 + ' วินาที'}</small></span>
-        ${g.guard
-          ? `<button class="sm" disabled title="พร้อมช่วยรบอัตโนมัติเมื่อทีมปลดช่องที่ 4">${g.guardActive() ? '✓ พร้อมช่วยรบ' : 'พักฟื้น — ไม่ร่วมต่อสู้'}<small>(นับรวมยามาและยักษ์ ${g.partyCap()} คน)</small></button>`
-          : `<button data-hire-guard class="sm gold" ${g.coin < GUARD.hire ? 'disabled' : ''} title="จ้างแล้วช่วยรบทุกฉากต่อสู้ให้เองอัตโนมัติ ไม่ต้องจัดเข้าทีม">จ้าง ${GUARD.hire}</button>`}
+    if (g.guard || g.guardUnlocked()) {
+      const power = CREW_POWER.guard;
+      const cooldown = GUARD.helpCdMs % 60000 === 0 ? `${GUARD.helpCdMs / 60000} นาที` : `${GUARD.helpCdMs / 1000} วินาที`;
+      const action = g.guard
+        ? `<span class="personnel-pill">${g.guardActive() ? 'พร้อมช่วยรบ' : 'พักฟื้น — ไม่ร่วมต่อสู้'}</span><small>นับรวมยามาและผู้เฝ้าประตู ${g.partyCap()} คน</small>`
+        : `${price(GUARD.hire)}<button data-hire-guard class="personnel-pill gold" ${g.coin < GUARD.hire ? 'disabled' : ''} title="จ้างแล้วช่วยรบอัตโนมัติ">จ้าง</button>`;
+      cardList.push({ rank: hireRank('guard'), html: `<article class="personnel-recruit-card">
+        ${identity(guardName(g.zone), crewArt(g.guard || { k: 'guard', homeZone: g.zone }, '-profile'), powerBadgeHtml('guard', { zone: g.zone, actor: g.guard }))}
+        <div class="personnel-recruit-details">
+          ${hireTag('guard', !!g.guard)}
+          ${detail(power?.jobIcon, guardTitle(g.zone) || 'ยามประจำโซน')}
+          ${detail(power?.icon, crewAbility('guard'))}
+          <small>คูลดาวน์ ${cooldown}</small>
+        </div><div class="personnel-recruit-action">${action}</div>
       </article>` });
-    const cards = cardList.map((x, i) => ({ ...x, i })).sort((a, b) => a.rank - b.rank || a.i - b.i).map(x => x.html);
-    dlg.innerHTML = `<h2>📋 โต๊ะนิรา — จ้างบุคลากรและจัดการภารกิจ</h2>${questOwnerButtonHtml(g,'nira')}${final ? '' : niraGreet}
-      <p class="hint">จ้างยมทูตและคนงานที่นี่ · จัดทีมต่อสู้ กำหนดหน้าที่ ให้ข้าว และสั่งพักได้ที่ปุ่มจัดทีม</p>
-      <div class="market-grid">${cards.join('')}</div>
-      ${workersPanelHtml(g)}
-      <div class="row"><button class="gold" data-close>เสร็จแล้ว</button></div>`;
+    }
+    const cards = cardList.sort((a, b) => a.rank - b.rank).map(x => x.html).join('');
+    const reaperCount = CREW.filter(def => g.crew.some(c => c.k === def.k)).length;
+    const combat = `<div class="personnel-intro personnel-intro-action">
+      <p>สมุดบันทึกของนิรา สำหรับจ้างงานยมทูตให้มาช่วยงาน${final ? ` · ทีมต่อสู้ ${party.length}/${max}` : ''}</p>
+      ${questOwnerButtonHtml(g,'nira')}</div>
+      <div class="personnel-grid">${cards}</div>
+      <footer class="personnel-footer"><button class="personnel-confirm gold" data-close>เสร็จแล้ว</button></footer>`;
+    dlg.innerHTML = personnelDialogHtml(active, `จ้างยมทูต ${reaperCount}/${CREW.length}`,
+      `จ้างคนงาน ${g.workers().length}/${WORKER_RULES.capacity}`, combat, hireWorkerCardsHtml(g), 'โต๊ะนิรา');
+    dlg.scrollTop = scroll;
+    bindPersonnelTabs(dlg, tab => { active = tab; });
     bindOwnerQuestButtons(dlg);
     bindWorkersPanel(dlg,g,() => { paint();refresh(); });
     dlg.querySelectorAll('[data-hire]').forEach(b => b.onclick = () => { if (g.hire(b.dataset.hire)) { sfx('coin'); paint(); refresh(); } });
@@ -3734,6 +3759,7 @@ function openNiraOffice() {
     };
   };
   paint(); openDlg('nira-office');
+  dlg.scrollTop = 0;
   const generation = dlgGen;
   afterPowerSheet = () => { if (dlg.open && dlgGen === generation) paint(); };
   const restState = () => Object.values(g.roster).map(c => `${c.id}:${c.teaRest?.phase || ''}`).join(',');

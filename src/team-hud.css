@@ -42,3 +42,230 @@
 .worker-roster-card{display:grid!important;grid-template-columns:64px minmax(0,1fr);column-gap:12px;row-gap:0;align-items:center;padding:12px!important}
 .worker-roster-card .worker-face{width:64px;height:64px;grid-row:1/span 2}
 .worker-roster-card b,.worker-roster-card small{grid-column:2;min-width:0;overflow-wrap:anywhere}
+
+/* Team management and Nira's hiring book share the owner's tabbed design. */
+dialog.team-manage[open],dialog.nira-office[open] {
+  --personnel-bg:#271620;
+  --personnel-card:#2b1822;
+  --personnel-inset:#1d1216;
+  --personnel-gold:#d6ab61;
+  --personnel-line:#f0e2eb;
+  box-sizing:border-box;
+  width:min(83vw,1800px);
+  max-width:none;
+  max-height:94dvh;
+  margin:auto;
+  padding:0;
+  overflow:auto;
+  overscroll-behavior:contain;
+  border:1px solid var(--personnel-gold);
+  border-radius:16px;
+  background:var(--personnel-bg);
+  color:#fff8fb;
+}
+.personnel-dialog { --personnel-gutter:clamp(16px,3.25vw,72px); line-height:1.45; }
+.personnel-dialog p,.personnel-dialog h3 { margin:0; }
+.personnel-dialog [hidden] { display:none; }
+.personnel-header {
+  position:sticky;
+  top:0;
+  z-index:2;
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:10px;
+  padding:clamp(10px,1.25vw,26px) clamp(10px,1.5vw,30px) 0 var(--personnel-gutter);
+  background:var(--personnel-bg);
+  border-bottom:1px solid var(--personnel-gold);
+}
+.personnel-tabs { display:flex; gap:clamp(4px,1vw,24px); min-width:0; margin-bottom:-1px; }
+.personnel-tabs [role=tab] {
+  min-width:clamp(146px,16vw,360px);
+  min-height:clamp(54px,4vw,90px);
+  padding:8px 14px;
+  border:1px solid var(--personnel-gold);
+  border-radius:12px 12px 0 0;
+  background:var(--personnel-card);
+  color:inherit;
+  font-size:clamp(15px,1.6vw,36px);
+  font-weight:750;
+  line-height:1.25;
+}
+.personnel-tabs [aria-selected=true] { background:var(--personnel-bg); border-bottom-color:var(--personnel-bg); }
+.personnel-tabs [role=tab]:hover { background:#38232d; }
+.personnel-dialog .personnel-close {
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:clamp(44px,3.1vw,70px);
+  min-height:44px;
+  aspect-ratio:1;
+  padding:0;
+  background:none;
+  border:0;
+}
+.personnel-close img { width:100%; height:100%; object-fit:contain; }
+.personnel-panel { padding:clamp(12px,1.35vw,32px) var(--personnel-gutter) clamp(18px,1.75vw,42px); }
+.personnel-intro { margin-bottom:clamp(12px,1.5vw,32px); color:#eadde5; font-size:clamp(14px,1.05vw,23px); }
+.personnel-intro-action { display:flex; align-items:center; justify-content:space-between; gap:8px 20px; flex-wrap:wrap; }
+.personnel-lineup {
+  display:grid;
+  grid-template-columns:repeat(var(--lineup-columns),minmax(0,1fr));
+  align-items:center;
+  gap:clamp(6px,1.25vw,28px);
+  padding:clamp(7px,1.2vw,28px);
+  border:1px solid var(--personnel-line);
+  border-radius:8px;
+  background:var(--personnel-card);
+  margin-bottom:clamp(12px,1.35vw,28px);
+}
+.personnel-slot {
+  width:min(100%,clamp(56px,12.4vw,264px));
+  aspect-ratio:3/4;
+  overflow:hidden;
+  display:grid;
+  place-items:center;
+  border:1px solid var(--personnel-gold);
+  background:var(--personnel-inset);
+}
+.personnel-slot img { width:100%; height:100%; min-height:0; object-fit:contain; transform:scale(1.15); }
+.personnel-slot.is-empty {
+  border:clamp(2px,.35vw,7px) solid transparent;
+  background:linear-gradient(var(--personnel-inset),var(--personnel-inset)) padding-box,
+    linear-gradient(110deg,#ffe5a3,#996324 68%,#ecc573) border-box;
+}
+.personnel-slot.is-guard { border-color:transparent; background:none; }
+.personnel-roster {
+  display:grid;
+  grid-template-columns:repeat(7,minmax(0,1fr));
+  gap:clamp(10px,2.5vw,54px);
+}
+.personnel-member { display:flex; flex-direction:column; gap:6px; min-width:0; scroll-margin-top:100px; }
+.personnel-member.is-selected .personnel-portrait { outline:2px solid var(--personnel-gold); outline-offset:2px; }
+.personnel-member h3,.personnel-recruit-card h3 { font-size:clamp(15px,1.15vw,23px); overflow-wrap:anywhere; }
+.personnel-portrait {
+  position:relative;
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:1;
+  border:1px solid var(--personnel-gold);
+  background:var(--personnel-inset);
+}
+.personnel-portrait > img { display:block; width:100%; height:100%; object-fit:cover; }
+.personnel-portrait > img.personnel-worker-portrait { object-fit:contain; }
+.personnel-portrait.is-picked > img { opacity:.56; }
+.personnel-duty-tag {
+  position:absolute;
+  inset:0 0 auto;
+  padding:3px 4px 10px;
+  background:linear-gradient(#190b14c9,transparent);
+  color:white;
+  font-size:clamp(10px,.8vw,16px);
+  text-align:center;
+}
+.personnel-member-copy { display:grid; gap:4px; min-width:0; align-content:start; }
+.personnel-roster h3 { text-align:center; }
+.personnel-member .team-meter { height:clamp(6px,.55vw,12px); border:0; background:#140a0e; }
+.personnel-member .team-meter.hp i { background:#00a757; }
+.personnel-member .team-meter.hunger i { background:#d2a962; }
+.personnel-readings { font-size:clamp(12px,.9vw,18px); }
+.personnel-ability { display:flex; align-items:center; gap:5px; min-height:28px; font-size:clamp(11px,.85vw,17px); overflow-wrap:anywhere; }
+.personnel-ability img { width:clamp(20px,1.9vw,38px); height:auto; flex:none; }
+.personnel-care { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:3px; }
+.personnel-care button:not(.personnel-secondary) { padding:2px; width:44px; min-height:44px; background:none; border:1px solid transparent; }
+.personnel-care button:not(.personnel-secondary):hover:not(:disabled) { border-color:var(--personnel-gold); }
+.personnel-care img { display:block; width:100%; height:36px; object-fit:contain; }
+.personnel-dialog .personnel-pill,.personnel-dialog .personnel-confirm {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:6px 12px;
+  min-height:44px;
+  border:1px solid var(--personnel-line);
+  border-radius:14px;
+  color:inherit;
+  background:#34232e;
+  font-size:clamp(12px,.82vw,17px);
+  font-weight:700;
+  text-align:center;
+  white-space:normal;
+}
+.personnel-dialog .personnel-pill.gold,.personnel-dialog .personnel-confirm.gold { background:#a46a25; border-color:var(--personnel-gold); }
+.personnel-dialog .gold:hover:not(:disabled) { background:#b77930; }
+.personnel-dialog .personnel-confirm { min-width:106px; }
+.personnel-guard-status { min-height:44px; display:grid; place-items:center; font-size:clamp(12px,.85vw,17px); text-align:center; }
+.personnel-dialog .personnel-secondary { min-height:44px; padding:4px 8px; font-size:clamp(11px,.82vw,16px); white-space:normal; }
+.personnel-dialog :is(button,select):focus-visible { outline:2px solid #ffe7a2; outline-offset:2px; }
+.personnel-dialog button:disabled { opacity:.48; cursor:default; }
+.personnel-footer { display:flex; justify-content:center; margin-top:clamp(16px,1.6vw,36px); }
+.personnel-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(10px,1.25vw,28px); }
+.personnel-stock { display:flex; align-items:center; gap:8px; margin-top:12px; font-size:clamp(24px,2.25vw,48px); }
+.personnel-stock img { width:clamp(32px,2.8vw,64px); }
+.worker-manage-grid .personnel-member { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); align-items:center; gap:clamp(7px,1.2vw,26px); }
+.worker-manage-grid .personnel-care { justify-content:flex-start; }
+.worker-manage-grid .personnel-secondary { justify-self:start; }
+.personnel-duty { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:5px; font-size:clamp(11px,.9vw,19px); }
+.personnel-duty select { width:100%; min-width:0; min-height:44px; padding:4px; color:inherit; background:var(--personnel-inset); border:1px solid var(--personnel-line); }
+.personnel-worker-empty { width:54%; aspect-ratio:1; display:grid; place-items:center; background:var(--personnel-inset); border:1px solid var(--personnel-gold); }
+.personnel-lock {
+  display:block;
+  position:relative;
+  width:clamp(48px,5vw,100px);
+  aspect-ratio:4/5;
+}
+.personnel-lock::before,.personnel-lock::after { content:""; position:absolute; box-sizing:border-box; }
+.personnel-lock::before { inset:0 10% 38%; border:clamp(5px,.62vw,13px) solid #bacbe4; border-bottom:0; border-radius:99px 99px 0 0; }
+.personnel-lock::after {
+  inset:43% 0 0;
+  border:3px solid #dbad62;
+  background:linear-gradient(90deg,#ffda83,#9b621f 68%,#e6b969);
+  box-shadow:inset 0 -2px #ffe4a2;
+}
+.personnel-recruit-card {
+  display:grid;
+  grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);
+  grid-template-rows:1fr auto;
+  align-items:start;
+  gap:clamp(8px,1vw,22px);
+  padding:clamp(10px,1vw,22px);
+  border:1px solid var(--personnel-line);
+  border-radius:8px;
+  background:var(--personnel-card);
+}
+.personnel-recruit-identity h3 { text-align:center; margin-top:6px; }
+.personnel-recruit-identity .pw-av { flex:none; width:100%; height:auto; }
+.personnel-recruit-identity .pw-av > img { width:100%; height:100%; border:0; border-radius:0; }
+.personnel-recruit-details {
+  display:grid;
+  gap:clamp(4px,.55vw,12px);
+  font-size:clamp(12px,.95vw,19px);
+  color:#eee3e9;
+  overflow-wrap:anywhere;
+}
+.personnel-recruit-details p { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+.personnel-recruit-details p:has(> span) { flex-wrap:nowrap; }
+.personnel-recruit-details p img { flex:none; width:clamp(19px,1.8vw,36px); height:auto; }
+.personnel-role-label { flex:none; font-weight:400; }
+.personnel-role { padding:3px 6px; border:1px solid var(--personnel-line); background:var(--personnel-inset); }
+.personnel-recruit-action { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:5px 10px; justify-content:center; align-items:center; }
+.personnel-price { display:inline-flex; align-items:center; gap:6px; color:white; font-size:clamp(16px,1.2vw,24px); font-weight:750; }
+.personnel-price img { width:clamp(24px,2.2vw,46px); }
+.personnel-recruit-empty { grid-template-columns:minmax(0,1fr); grid-template-rows:1fr auto auto; justify-items:center; align-items:center; text-align:center; background:var(--personnel-inset); }
+.personnel-recruit-empty .personnel-lock { margin:10px 0; }
+.personnel-hire-reason { color:#edd3a6; }
+@media(max-width:1100px) {
+  dialog.team-manage[open],dialog.nira-office[open] { width:calc(100vw - 28px); }
+  .personnel-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .personnel-roster { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@media(max-width:620px) {
+  dialog.team-manage[open],dialog.nira-office[open] { width:calc(100vw - 12px); max-height:calc(100dvh - 12px); }
+  .personnel-dialog { --personnel-gutter:12px; }
+  .personnel-tabs { flex:1; }
+  .personnel-tabs [role=tab] { min-width:0; flex:1; padding:6px 5px; }
+  .personnel-grid { grid-template-columns:minmax(0,1fr); }
+  .personnel-roster { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .personnel-lineup { grid-template-columns:repeat(min(var(--lineup-columns),4),minmax(0,1fr)); }
+  .personnel-worker-empty { width:100%; min-height:90px; aspect-ratio:auto; }
+}
