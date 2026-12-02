@@ -5,7 +5,7 @@ import {BORDER12_TREES} from './frontier-walkmask-th-asia-b12.js';
 // M2 R1: the Zone 1-2 trees / waterfalls are the ambient column of its ROUTE_GEOMETRY row; kept exported for tests and as the defaults.
 export const FRONTIER_TREES=BORDER12_TREES;
 export const FRONTIER_WATERFALLS=Object.freeze([[.435,.215,.08],[.423,.34,.045],[.37,.46,.065],[.35,.565,.07],[.32,.69,.065],[.94,.86,.10]]);
-export function drawFrontierAmbient(ctx,{time=0,reduced=false,x=0,y=0,w,h,tree=null,trees=FRONTIER_TREES,waterfalls=FRONTIER_WATERFALLS,leafArea=[0,0,1,1],snowArea=null,rainArea=null,leafRegions=null,snowAreas=null,rainAreas=null,mist=null,snowFog=false,torches=null}) {
+export function drawFrontierAmbient(ctx,{time=0,reduced=false,x=0,y=0,w,h,tree=null,trees=FRONTIER_TREES,waterfalls=FRONTIER_WATERFALLS,leafArea=[0,0,1,1],snowArea=null,rainArea=null,leafRegions=null,snowAreas=null,rainAreas=null,mist=null,snowFog=false,torches=null,windows=null}) {
   const budget=weatherBudget({...weatherViewport(ctx),reduced});
   ctx.save();ctx.translate(x,y);ctx.scale(w,h);
   for(const item of trees){
@@ -38,9 +38,10 @@ export function drawFrontierAmbient(ctx,{time=0,reduced=false,x=0,y=0,w,h,tree=n
 
   }
   ctx.restore();
-  if(reduced || !weatherEnabled() || !(snowArea || rainArea || snowAreas || rainAreas || torches))return;
+  if(reduced || !weatherEnabled() || !(snowArea || rainArea || snowAreas || rainAreas || torches || windows))return;
   ctx.save();ctx.translate(x,y);
   if(torches?.length)drawTorchGlow(ctx,torches,time,w,h);
+  if(windows?.length)drawWindowGlow(ctx,windows,time,w,h);
   if(mist)drawBiomeWeather(ctx,mist,time,w,h,reduced,[0,0,1,1],MIST_FLAKES,{layer:'all'});   // faint banks over the whole picture, a few flakes only
   if(snowArea)drawBiomeWeather(ctx,'west',time,w,h,reduced,snowArea);
   if(rainArea)drawBiomeWeather(ctx,'cyberhell',time,w,h,reduced,rainArea);
@@ -76,6 +77,23 @@ function drawTorchGlow(ctx,torches,time,w,h){
     if(px<vx0||px>vx1||py<vy0||py>vy1)continue;   // only the flames on screen
     const flick=.5+.5*Math.sin(time/(95+i%5*17)+i*1.9)*Math.sin(time/(230+i%3*41)+i);
     ctx.globalAlpha=.2+.2*flick;
+    ctx.drawImage(sprite,px-size/2,py-size/2,size,size);
+  }
+  ctx.restore();
+}
+
+/** E1b: the lit windows / lamps of the new buildings (pavilion, merchant house, colosseum) glow a little and breathe slowly - the same warm sprite and the same slow swell as the town's house lights (scene-style drawLocalLight:
+ *  .8 +- .12 * sin(t / 650)). Positions are read from the picture; nothing is drawn off screen. */
+function drawWindowGlow(ctx,windows,time,w,h){
+  if(typeof document==='undefined')return;
+  const sprite=lanternGlow();if(!sprite)return;
+  const size=w*.0135,view=viewMetrics(ctx,w,h);if(!view)return;
+  const vx0=view.x-size,vx1=view.x+view.w+size,vy0=view.y-size,vy1=view.y+view.h+size;
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<windows.length;i++){
+    const [wx,wy]=windows[i],px=wx*w,py=wy*h;
+    if(px<vx0||px>vx1||py<vy0||py>vy1)continue;
+    ctx.globalAlpha=.34*(.8+.12*Math.sin(time/650+i*2.3));
     ctx.drawImage(sprite,px-size/2,py-size/2,size,size);
   }
   ctx.restore();
