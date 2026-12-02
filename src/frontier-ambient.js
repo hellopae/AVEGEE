@@ -1,10 +1,11 @@
-import {drawBiomeWeather,drawMapWeather,weatherBudget,weatherEnabled,weatherViewport} from './map-ambient.js?v=mapfx-k1d';
+import {drawBiomeWeather,drawMapWeather,weatherBudget,weatherEnabled,weatherViewport,viewMetrics,biomeBudget,lanternGlow,MAP_FX} from './map-ambient.js?v=mapfx-k1d';
+import {FRONTIER_MIX} from './frontier-fx-mix.js';
 import {BORDER12_TREES} from './frontier-walkmask-th-asia-b12.js';
 // Small world-space props and animation over the painted frontier road.
 // M2 R1: the Zone 1-2 trees / waterfalls are the ambient column of its ROUTE_GEOMETRY row; kept exported for tests and as the defaults.
 export const FRONTIER_TREES=BORDER12_TREES;
 export const FRONTIER_WATERFALLS=Object.freeze([[.435,.215,.08],[.423,.34,.045],[.37,.46,.065],[.35,.565,.07],[.32,.69,.065],[.94,.86,.10]]);
-export function drawFrontierAmbient(ctx,{time=0,reduced=false,x=0,y=0,w,h,tree=null,trees=FRONTIER_TREES,waterfalls=FRONTIER_WATERFALLS,leafArea=[0,0,1,1],snowArea=null,rainArea=null,leafRegions=null}) {
+export function drawFrontierAmbient(ctx,{time=0,reduced=false,x=0,y=0,w,h,tree=null,trees=FRONTIER_TREES,waterfalls=FRONTIER_WATERFALLS,leafArea=[0,0,1,1],snowArea=null,rainArea=null,leafRegions=null,snowAreas=null,rainAreas=null,mist=null,snowFog=false,torches=null}) {
   const budget=weatherBudget({...weatherViewport(ctx),reduced});
   ctx.save();ctx.translate(x,y);ctx.scale(w,h);
   for(const item of trees){
@@ -37,10 +38,46 @@ export function drawFrontierAmbient(ctx,{time=0,reduced=false,x=0,y=0,w,h,tree=n
 
   }
   ctx.restore();
-  if(reduced || !weatherEnabled() || !(snowArea || rainArea))return;
+  if(reduced || !weatherEnabled() || !(snowArea || rainArea || snowAreas || rainAreas || torches))return;
   ctx.save();ctx.translate(x,y);
+  if(torches?.length)drawTorchGlow(ctx,torches,time,w,h);
+  if(mist)drawBiomeWeather(ctx,mist,time,w,h,reduced,[0,0,1,1],MIST_FLAKES,{layer:'all'});   // faint banks over the whole picture, a few flakes only
   if(snowArea)drawBiomeWeather(ctx,'west',time,w,h,reduced,snowArea);
   if(rainArea)drawBiomeWeather(ctx,'cyberhell',time,w,h,reduced,rainArea);
+  if(snowAreas)drawAreaWeather(ctx,'west',snowAreas,time,w,h,MAP_FX.snow.max,snowFog);
+  if(rainAreas)drawAreaWeather(ctx,'cyberhell',rainAreas,time,w,h,MAP_FX.rain.max);
+  ctx.restore();
+}
+const MIST_FLAKES=24;
+/** E1: snow / rain over several authored patches. The route's particle budget is shared by the patches in proportion to the part of each one on screen,
+ *  so the number of flakes per screen pixel is the same wherever the camera looks, and the whole route never costs more than one old half-map call. */
+function drawAreaWeather(ctx,zone,areas,time,w,h,ceiling,fog=false){
+  const view=viewMetrics(ctx,w,h);if(!view)return;
+  const total=biomeBudget(ctx,w,h,ceiling),viewArea=Math.max(1,view.w*view.h);
+  const vx0=view.x/w,vy0=view.y/h,vx1=(view.x+view.w)/w,vy1=(view.y+view.h)/h;
+  for(const area of areas){
+    const [a,b,c,d]=area,ix=Math.min(c,vx1)-Math.max(a,vx0),iy=Math.min(d,vy1)-Math.max(b,vy0);
+    if(!(ix>0&&iy>0))continue;
+    const count=Math.round(total*ix*iy*w*h/viewArea*SHARE);
+    if(count<4)continue;
+    drawBiomeWeather(ctx,zone,time,w,h,false,area,Math.min(count,total),{layer:zone==='west'?(fog?'all':'sky'):'over'});   // 'all' = snow with a faint fog bank, 'sky' = snow only, 'over' = rain without fog
+  }
+}
+const SHARE=.65;
+/** E1: soft flicker on the painted rim torches. Positions are baked from the picture; nothing is drawn where there is no painted flame. */
+function drawTorchGlow(ctx,torches,time,w,h){
+  if(typeof document==='undefined')return;
+  const sprite=lanternGlow();if(!sprite)return;
+  const size=w*.026,view=viewMetrics(ctx,w,h);if(!view){return;}
+  const vx0=view.x-size,vx1=view.x+view.w+size,vy0=view.y-size,vy1=view.y+view.h+size;
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<torches.length;i++){
+    const [tx,ty,th]=torches[i],px=tx*w,py=(ty-th*.55)*h;
+    if(px<vx0||px>vx1||py<vy0||py>vy1)continue;   // only the flames on screen
+    const flick=.5+.5*Math.sin(time/(95+i%5*17)+i*1.9)*Math.sin(time/(230+i%3*41)+i);
+    ctx.globalAlpha=.2+.2*flick;
+    ctx.drawImage(sprite,px-size/2,py-size/2,size,size);
+  }
   ctx.restore();
 }
 
@@ -53,14 +90,10 @@ export function drawFrontierTree(ctx,tree,{x,y,height,image,anchor=[.5,1]}) {
 
 /** Post-actor weather uses the same camera as the existing frontier scenery. */
 export function drawFrontierWeather(ctx,{routeId,time,reduced,x,y,w,h,viewport,enabled,paused=false}) {
-  const regions=routeId==='th:asia'?[{zone:'th',from:0,to:.48},{zone:'asia',from:.48,to:1}]:
-    routeId==='asia:west'?[{zone:'asia',from:0,to:.44},{zone:'west',from:.48,to:1}]:
-    routeId==='west:cyberhell'?[{zone:'west',from:0,to:.5},{zone:'cyberhell',from:.5,to:1}]:null;
+  // E1 (owner 3 Dec): no more left half / right half - both zones' weather is spread over the whole picture (frontier-fx-mix.js).
+  const mix=FRONTIER_MIX[routeId],regions=mix?.weather||null;
   if(!regions)return;
-  if(routeId==='th:asia'&&enabled!==false)drawFrontierAmbient(ctx,{time, reduced,x,y,w,h,trees:[],waterfalls:[],leafArea:null,leafRegions:[
-    {area:[0,0,.46,1],colors:['rgba(210,64,34,.7)','rgba(239,184,48,.7)']},
-    {area:[.48,0,1,1],slender:true,colors:['rgba(74,147,61,.65)','rgba(135,181,72,.65)']},
-  ]});
+  if(routeId==='th:asia'&&enabled!==false)drawFrontierAmbient(ctx,{time, reduced,x,y,w,h,trees:[],waterfalls:[],leafArea:null,leafRegions:mix.leafRegions});
   // Frontier 1–2 has no authored flame anchors; never invent fires on its road.
   drawMapWeather(ctx,{time,paused,reduced,x,y,W:w,H:h,viewport,regions,enabled});
 }

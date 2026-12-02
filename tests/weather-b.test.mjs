@@ -35,11 +35,15 @@ test('WEATHER-B budgets shrink with viewport/DPR; settings and reduced motion st
   }
  }finally{globalThis.devicePixelRatio=old;setWeatherEnabled(true);}
 });
-test('WEATHER-B border 3–4 clips snow west and storm east, leaving the transition clear',()=>{
+test('WEATHER-B border 3–4 (E1): snow patches and storm patches are spread over the picture and overlap in the transition',()=>{
  const {ctx,calls}=record();const ambient=ROUTE_GEOMETRY['west:cyberhell'].ambient;
+ assert.equal(ambient.snowArea,null);assert.equal(ambient.rainArea,null,'no west half / east half any more');
+ assert.ok(ambient.snowAreas.length>=2&&ambient.rainAreas.length>=1);
+ const snowRight=Math.max(...ambient.snowAreas.map(a=>a[2])),rainLeft=Math.min(...ambient.rainAreas.map(a=>a[0]));
+ assert.ok(rainLeft<snowRight,'the two weathers overlap where the forest turns into the machinery');
  drawFrontierAmbient(ctx,{w:1600,h:900,time:9050,...ambient,trees:[]});
- assert.deepEqual(calls.filter(c=>c[0]==='rect'&&c[3]>=100),[['rect',0,0,736,900],['rect',864,0,736,900]],'only the two biome clips are map-sized; the rest are flakes');
  assert.ok(calls.some(c=>c[0]==='lineTo'),'rain/lightning actually drawn');
+ assert.ok(calls.some(c=>c[0]==='rect'&&c[3]<8),'snow flakes drawn');
 });
 test('WEATHER-B weather renders before actors/labels; settings checkbox is bound',()=>{
  const scene=readFileSync('src/scene.js','utf8'),ui=readFileSync('src/ui.js','utf8');
