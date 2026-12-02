@@ -94,6 +94,11 @@ export function mapTravelPose(a,t=0){
  }
  return {boat:{x:boatX,y:boatY},hero,reader,heroState,readerState,onboard,walking:a.phase==='approach'};
 }
+/** E2: strength of the wake of the Fast-travel boat: full while it sails, fading as it slides in to the quay, rising as it casts off, nothing while it is moored. */
+export function travelWake(a){
+ const p=clampProgress(a.progress||0),fade=q=>q<.75?1:1-(q-.75)/.25;
+ return a.phase==='approach'||a.phase==='arrive'?fade(p):a.phase==='depart'?Math.min(1,p/.2):0;
+}
 export function drawMapTravel(ctx,g,t,height=48){
  const a=g.mapTravel,pose=mapTravelPose(a,t);if(!pose)return;
  const {boat,hero,reader,heroState,readerState,onboard,walking}=pose;
@@ -115,7 +120,7 @@ export function drawMapTravel(ctx,g,t,height=48){
   if(!(name==='nira'&&walking&&drawCrewWalk(ctx,base,x,y,h,t*.1,1)))drawStandee(ctx,base,x,y,h,t,glyph,1);
  };
  withFerryOcclusion(ctx,g.zone,()=>{
-  drawBoat(ctx,boat.x,boat.y,a.reduced?0:t,0,true,!a.reduced&&(onboard||a.phase==='approach'));
+  drawBoat(ctx,boat.x,boat.y,a.reduced?0:t,0,true,!a.reduced&&(onboard||a.phase==='approach'),a.reduced?-1:travelWake(a));   // E2: wake while the boat sails; it settles when the boat stops at the quay
   for(const actor of actors)if(actor.state==='sit')drawActor(actor);
  });
  // Feet on the quay are in front of its rail; only waterborne actors go under

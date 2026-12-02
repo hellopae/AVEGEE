@@ -700,10 +700,51 @@ export function drawFire(ctx, x, y, w, t, n = 3) {
 }
 
 /** เรือข้ามธารลาวา — วิญญาณที่มาไม่ทันคิวนั่งมากับลำนี้ */
-export function drawBoat(ctx, x, y, t, riders = 0, inbound = true, rowing = riders > 0) {
+/** E2 (owner 29 Nov, MP4): water that the hull parts. `power` 0..1 = how fast the boat moves (0 = at rest: only a faint ring, nothing at all with power < 0);
+ *  `face` +1 = head to the right.  Drawn in two passes: under the hull (rings, the long wake, foam behind the stern) and over it (spray at the bow).
+ *  Plain strokes in the water's own pale blue - the painted river and boat are untouched. */
+function drawBoatWake(ctx, x, y, t, face, power, over) {
+  const p = Math.max(0, Math.min(1, power)), wy = y + 16, TAU = Math.PI * 2;
+  ctx.save(); ctx.lineCap = 'round';
+  if (!over) {
+    ctx.strokeStyle = '#e4f4ff'; ctx.fillStyle = '#eaf7ff';
+    for (let k = 0; k < 2; k++) {   // rings that spread from the hull; calmer and smaller when the boat has stopped
+      const age = (t / 2600 + k / 2) % 1;
+      ctx.globalAlpha = (.18 + .3 * p) * (1 - age); ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.ellipse(x, wy, 54 + age * (18 + 26 * p), 8 + age * (4 + 6 * p), 0, 0, TAU); ctx.stroke();
+    }
+    if (p > .04) {
+      ctx.globalAlpha = .55 * p; ctx.lineWidth = 2.6;   // the water the hull pushes aside: a bright line along the waterline of the hull
+      ctx.beginPath(); ctx.ellipse(x, wy - 1, 60, 8.5, 0, face > 0 ? Math.PI * .2 : -Math.PI * 1.2, face > 0 ? Math.PI * 1.2 : -Math.PI * .2); ctx.stroke();
+      const bow = x + face * 56, tail = x - face * (66 + 96 * p);
+      for (const side of [-1, 1]) {   // the two arms of the bow wave open behind the boat
+        ctx.globalAlpha = .62 * p; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(bow, wy - 1); ctx.quadraticCurveTo(x + face * 6, wy + side * (5 + 6 * p), tail, wy + side * (14 + 18 * p)); ctx.stroke();
+        ctx.globalAlpha = .4 * p; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x - face * 40, wy + side * 3); ctx.quadraticCurveTo(x - face * 80, wy + side * (9 + 8 * p), tail - face * 30, wy + side * (24 + 22 * p)); ctx.stroke();
+      }
+      for (let i = 0; i < 8; i++) {   // foam churned by the stern, carried back and fading
+        const age = (t / 1000 + i / 8) % 1, px = x - face * (50 + age * (56 + 50 * p)), py = wy + Math.sin(i * 2.7 + age * 5) * (4 + 5 * p);
+        ctx.globalAlpha = .8 * p * (1 - age); ctx.beginPath(); ctx.ellipse(px, py, 5 + age * 8, 1.8 + age * 1.6, 0, 0, TAU); ctx.fill();
+      }
+    }
+  } else if (p > .04) {
+    ctx.strokeStyle = '#f4fbff';
+    for (let k = 0; k < 3; k++) {   // spray lifting at the bow
+      const age = (t / 520 + k / 3) % 1, bx = x + face * (58 + age * 8), by = wy - 1 - age * 7 * p;
+      ctx.globalAlpha = .6 * p * (1 - age); ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(bx, by, 3 + age * 4, Math.PI * (face > 0 ? 1.1 : -.1), Math.PI * (face > 0 ? 1.9 : 1.1)); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+export function drawBoat(ctx, x, y, t, riders = 0, inbound = true, rowing = riders > 0, wake = -1) {
   const bob = Math.sin(t / 620) * 5;
   const W = 132;
   const im = img('prop-boat');
+  const face = inbound ? 1 : -1;   // the picture is mirrored when `inbound`: the dragon head then looks to the right
+  if (wake >= 0) drawBoatWake(ctx, x, y, t, face, wake, false);
   if (im) {                                  // รูปจริงหัวนาคอยู่ซ้าย = หันซ้าย · ขามาให้พลิกกระจก
     ctx.save();
     ctx.translate(x, y - W * 0.78 + bob);
@@ -742,6 +783,7 @@ export function drawBoat(ctx, x, y, t, riders = 0, inbound = true, rowing = ride
   }
   for (let i = 0; i < riders; i++)
     drawSoul(ctx, x - 22 + i * 30, y - 14 + bob, 38, t + i * 500, '#bfe9ff', i + 1);
+  if (wake >= 0) drawBoatWake(ctx, x, y, t, face, wake, true);
 }
 
 // ---------- บรรยากาศ ----------

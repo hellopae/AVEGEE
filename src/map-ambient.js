@@ -115,7 +115,7 @@ export function strictSurfaceCells(data,sw,sh,width,height,zone) {
 
 let lanternSprite;
 /** One shared warm radial sprite, built lazily on the first H3 frame (after the allocation-free reduced-motion check). */
-function lanternGlow() {
+export function lanternGlow() {
   if (lanternSprite !== undefined) return lanternSprite;
   lanternSprite = null;
   const cv = document.createElement('canvas'); cv.width = cv.height = 64;
@@ -589,6 +589,7 @@ export function drawMapWeather(ctx,{zone='th',time=0,W,H,x=0,y=0,reduced=false,
   // Keep atmosphere continuous: rectangular text holes exposed bright terrain as white boxes.
   ctx.clip();ctx.translate(x,y);
   const halves=regions||[{zone,from:0,to:1}];
+  const mixed=halves.filter(r=>r.mix),mixZones=[...new Set(mixed.map(r=>r.zone))];   // E1: regions flagged mix cover the whole map; `rects` says where that zone's own particles live
   // Cloud shadows come last in the actor pass, so floor, buildings and characters darken together;
   // Text retains its dark outline; HUD buttons are DOM layers above this canvas.
   const view=viewMetrics(ctx,W,H),base=MAP_FX.cloud;
@@ -602,30 +603,44 @@ export function drawMapWeather(ctx,{zone='th',time=0,W,H,x=0,y=0,reduced=false,
   if(view&&real!==null&&clouds){
     // Wind speed keeps the old lattice so the drift is the same for every zone.
     const off=driftOffset(ctx,'cloud',time,[base.drift[0]*view.w*base.cell[0]*(sceneTh?.speed||1),base.drift[1]*view.h*base.cell[1]*(sceneTh?.speed||1)],!reduced&&!paused);
-    const bankAt=cx=>real||blobSprites((WEATHER_ZONES[(halves.find(r=>cx>=r.from*W&&cx<r.to*W)||halves[0]).zone]||{tint:cloud.fallbackTint}).tint);
+    // E1: a mixed map (frontier routes) tints each shadow bank by its position hash, so both zones' clouds share the whole picture instead of two halves.
+    const bankZone=cx=>mixZones.length?mixZones[Math.floor(seed(Math.round(cx/Math.max(1,W*.06))+7)*mixZones.length)%mixZones.length]:(halves.find(r=>cx>=r.from*W&&cx<r.to*W)||halves[0]).zone;
+    const bankAt=cx=>real||blobSprites((WEATHER_ZONES[bankZone(cx)]||{tint:cloud.fallbackTint}).tint);
     cloudLayer=composedClouds(ctx,view,cloud,off,t,bankAt);
     if(!cloudLayer)drawPatchField(ctx,view,{...cloud,peak:Math.min(...halves.map(r=>cloudOpacityForZone(r.zone)))},off,t,bankAt);
     ctx.globalAlpha=1;
   }
+  if(cloudLayer&&view&&mixed.length){   // E1: one shadow pass over the whole mixed map (a pass per region would double it)
+    ctx.globalAlpha=mixed.reduce((v,r)=>v+cloudOpacityForZone(r.zone),0)/mixed.length;ctx.drawImage(cloudLayer,view.x,view.y,view.w,view.h);ctx.globalAlpha=1;
+  }
   for(const region of halves){
     const style=WEATHER_ZONES[region.zone];if(!style)continue;
     const left=region.from*W,rw=(region.to-region.from)*W;
-    ctx.save();ctx.beginPath();ctx.rect(left,0,rw,H);ctx.clip();
-    if(cloudLayer&&view){ctx.globalAlpha=sceneTh&&region.zone==='th'?sceneTh.peak:townZone?base.town.peak:cloudOpacityForZone(region.zone);ctx.drawImage(cloudLayer,view.x,view.y,view.w,view.h);ctx.globalAlpha=1;}
+    ctx.save();ctx.beginPath();ctx.rect(region.mix?0:left,0,region.mix?W:rw,H);ctx.clip();
+    if(cloudLayer&&view&&!region.mix){ctx.globalAlpha=sceneTh&&region.zone==='th'?sceneTh.peak:townZone?base.town.peak:cloudOpacityForZone(region.zone);ctx.drawImage(cloudLayer,view.x,view.y,view.w,view.h);ctx.globalAlpha=1;}
     if(region.zone==='asia'){
       ctx.globalAlpha=1;
-      // Soft textured shafts follow visible scene coordinates and remain clipped to this biome.
-      if(view){const rayX=Math.max(left,view.x),rayRight=Math.min(left+rw,view.x+view.w);
-        drawAsiaSunRays(ctx,{x:rayX,y:view.y,w:rayRight-rayX,h:view.h},clock.elapsed,{reduced});}
-      // Zone2 has slender jade/gold leaves, distinct from Thai embers and fire-pillar light.
-      for(let i=0;i<Math.min(36,Math.ceil(budget/halves.length));i++){
-        const px=left+mod(seed(i+390)*rw+t*(8+seed(i+42)*5),rw),py=mod(seed(i+89)*H+t*(10+seed(i+24)*9),H),size=Math.max(3,Math.min(11,W*.007));
-        ctx.save();ctx.translate(px,py);ctx.rotate(t*.7+i);ctx.globalAlpha=.4+seed(i+18)*.25;ctx.fillStyle=i%3?'#95b86b':'#e4c474';ctx.beginPath();ctx.moveTo(-size,0);ctx.quadraticCurveTo(0,-size*.45,size,0);ctx.quadraticCurveTo(0,size*.4,-size,0);ctx.fill();ctx.restore();
-      }
-      for(let i=0;i<Math.floor(budget/halves.length);i++){
-        const px=left+mod(seed(i+51)*rw+t*3,rw),py=mod(seed(i+91)*H-t*5,H);
-        ctx.globalAlpha=.12+seed(i+18)*.13;ctx.fillStyle='#fff1bd';ctx.beginPath();ctx.arc(px,py,1+seed(i+3),0,Math.PI*2);ctx.fill();
-      }
+      // A half keeps one band (the whole strip); a mixed region keeps one band per authored rectangle and shares the particle budget by area.
+      const bands=region.mix&&region.rects?region.rects.map(([x0,y0,x1,y1])=>({left:x0*W,top:y0*H,rw:(x1-x0)*W,rh:(y1-y0)*H})):[{left:region.mix?0:left,top:0,rw:region.mix?W:rw,rh:H}];
+      const total=bands.reduce((v,band)=>v+band.rw*band.rh,0)||1;
+      bands.forEach((band,bi)=>{
+        const share=bands.length===1?1/halves.length:band.rw*band.rh/total/Math.max(1,mixed.length||halves.length);
+        const nLeaf=bands.length===1?Math.min(36,Math.ceil(budget*share)):Math.min(36,Math.max(1,Math.ceil(budget*share))),nDust=Math.floor(budget*share);
+        ctx.save();ctx.beginPath();ctx.rect(band.left,band.top,band.rw,band.rh);ctx.clip();
+        // Soft textured shafts follow visible scene coordinates and remain clipped to this biome.
+        if(view){const rayX=Math.max(band.left,view.x),rayRight=Math.min(band.left+band.rw,view.x+view.w),rayY=Math.max(band.top,view.y),rayBottom=Math.min(band.top+band.rh,view.y+view.h);
+          if(rayRight>rayX&&rayBottom>rayY)drawAsiaSunRays(ctx,{x:rayX,y:rayY,w:rayRight-rayX,h:rayBottom-rayY},clock.elapsed,{reduced});}
+        // Zone2 has slender jade/gold leaves, distinct from Thai embers and fire-pillar light.
+        for(let i=0;i<nLeaf;i++){
+          const k=i+bi*37,px=band.left+mod(seed(k+390)*band.rw+t*(8+seed(k+42)*5),band.rw),py=band.top+mod(seed(k+89)*band.rh+t*(10+seed(k+24)*9),band.rh),size=Math.max(3,Math.min(11,W*.007));
+          ctx.save();ctx.translate(px,py);ctx.rotate(t*.7+k);ctx.globalAlpha=.4+seed(k+18)*.25;ctx.fillStyle=k%3?'#95b86b':'#e4c474';ctx.beginPath();ctx.moveTo(-size,0);ctx.quadraticCurveTo(0,-size*.45,size,0);ctx.quadraticCurveTo(0,size*.4,-size,0);ctx.fill();ctx.restore();
+        }
+        for(let i=0;i<nDust;i++){
+          const k=i+bi*37,px=band.left+mod(seed(k+51)*band.rw+t*3,band.rw),py=band.top+mod(seed(k+91)*band.rh-t*5,band.rh);
+          ctx.globalAlpha=.12+seed(k+18)*.13;ctx.fillStyle='#fff1bd';ctx.beginPath();ctx.arc(px,py,1+seed(k+3),0,Math.PI*2);ctx.fill();
+        }
+        ctx.restore();
+      });
     }
     if(region.zone==='th'&&budget&&sources.length){
       for(let i=0;i<Math.floor(budget/halves.length);i++){
