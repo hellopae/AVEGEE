@@ -21,9 +21,9 @@ test('A3 pickup direction, cargo/work priority and v1 fallback retain their mean
  w.moving=false;w.arrived=true;w.job={kind:'repair'};assert.equal(workerRow(w,true),8);w.job={kind:'build'};assert.equal(workerRow(w,true),2);
  w.job={kind:'escort'};assert.equal(workerRow(w),0);
 });
-test('A3 drawWorker crops normal walking rows for all four zones and columns without changing foot fit',()=>{
+test('A3 walk fallback crops normal walking rows for all four zones and columns without changing foot fit',()=>{
  const previous=globalThis.Image;
- globalThis.Image=class{constructor(){this.complete=true;this.naturalWidth=1280;this.naturalHeight=3840;}set src(v){this.source=v;if((v.includes('/worker-rig-v1/')||v.endsWith('worker-th-side-walk-v3.webp'))){this.naturalWidth=0;this.onerror?.();return;}}};
+ globalThis.Image=class{constructor(){this.complete=true;this.naturalWidth=1280;this.naturalHeight=3840;}set src(v){this.source=v;if((v.includes('/worker-rig-v1/')||v.endsWith('worker-th-side-walk-v3.webp')||v.endsWith('-walk-meal-v4.webp')||v.endsWith('-meal-v5.webp'))){this.naturalWidth=0;this.onerror?.();return;}}};
  const calls=[],ctx=new Proxy({},{get:(_,k)=>k==='drawImage'?(...a)=>calls.push(a):()=>{},set:()=>true});
  try{for(const homeZone of ['th','asia','west','cyberhell'])for(const [heading,row] of [['side',1],['down',4],['up',5]])for(let col=0;col<4;col++){
   drawWorker(ctx,{id:'worker:1',homeZone,x:100,y:100,face:1,job:{kind:'escort'},moving:true,heading},col*160,48);

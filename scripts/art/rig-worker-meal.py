@@ -37,21 +37,23 @@ def register(raw, box, foot_x, scale, root=320):
     return image, round(160 + (l - foot_x) * scale), root - image.height
 
 
-def pack(parts, target, width=1200):
+def pack(parts, target, width=1200, lossless=True):
     x = y = 3
     row_height = 0
-    atlas = Image.new('RGBA', (width, 1500))
     bounds = {}
     for name, (image, at_x, at_y) in parts.items():
-        if x + image.width + 3 > atlas.width:
+        if x + image.width + 3 > width:
             x = 3
             y += row_height + 3
             row_height = 0
-        atlas.alpha_composite(image, (x, y))
         bounds[name] = [x, y, image.width, image.height, at_x, at_y]
         x += image.width + 3
         row_height = max(row_height, image.height)
-    atlas.crop((0, 0, atlas.width, y + row_height + 3)).save(ROOT / target, lossless=True, method=6)
+    height = y + row_height + 3
+    atlas = Image.new('RGBA', (width, height))
+    for name, (image, _, _) in parts.items():
+        atlas.alpha_composite(image, tuple(bounds[name][:2]))
+    atlas.save(ROOT / target, lossless=lossless, quality=93 if not lossless else 80, method=6)
     return bounds
 
 

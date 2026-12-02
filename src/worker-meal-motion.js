@@ -1,23 +1,28 @@
+import {WORKER_REGION_RIGS} from './worker-region-rig-assets.js';
+
 // The meal state is visual only. Stock and recovery still settle through canteen.js.
 export const WORKER_HANDOFF_MS = 360;
 const SERVE_MS = 650;
 const EAT_MS = 1540;
 
-const thaiWorker = actor => actor?.homeZone === 'th' && actor.stamina != null;
+const animatedWorker = actor => actor?.stamina != null &&
+  (actor.homeZone==='th'||Object.hasOwn(WORKER_REGION_RIGS,actor.homeZone));
 function setMotion(actor, role, event) {
   Object.defineProperty(actor, 'mealMotion', { value:{role,event}, writable:true, configurable:true });
 }
 export function startWorkerMealMotion(actor) {
-  if (thaiWorker(actor) && actor.job?.kind !== 'escort') setMotion(actor, 'eat', { elapsed:0 });
+  if (animatedWorker(actor) && actor.job?.kind !== 'escort') setMotion(actor, 'eat', { elapsed:0 });
 }
 export function startWorkerHandoff(server, receiver) {
-  if (!thaiWorker(server) || !receiver) return;
+  if (!animatedWorker(server) || !receiver) return;
   const x=receiver.x??receiver.hx, y=receiver.y??receiver.hy;
   if (![x,y,server.x,server.y].every(Number.isFinite)) return;
   const face=x===server.x?(server.face||1):Math.sign(x-server.x);
-  const event={elapsed:0, paired:true, from:[server.x,server.y], to:[x,y], server:server.id, receiver:receiver.id, face};
+  const receiveWorker=animatedWorker(receiver)&&receiver.job?.kind!=='escort';
+  const event={elapsed:0, paired:true, from:[server.x,server.y], to:[x,y], server:server.id,
+    receiver:receiver.id, face};
   setMotion(server,'serve',event);
-  setMotion(receiver,thaiWorker(receiver)&&receiver.job?.kind!=='escort'?'receive':'wait',event);
+  setMotion(receiver,receiveWorker?'receive':'wait',event);
 }
 export function advanceWorkerMealMotions(workers, dt) {
   const events=new Set();

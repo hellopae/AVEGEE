@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,statSync} from 'node:fs';
 import {drawWorker,WORKER_SHEETS_V2,workerFit,workerRow} from '../src/workers.js';
 import {TH_WALK_PARTS,TH_WALK_SRC,WORKER_MEAL_PARTS,WORKER_MEAL_SRC} from '../src/worker-meal-rig-assets.js';
+import {WORKER_REGION_RIGS} from '../src/worker-region-rig-assets.js';
 import {WORKER_RIGS} from '../src/worker-rig-assets.js';
 
 const assets=[];
@@ -21,7 +22,7 @@ const cases=[
 ];
 const near=(got,want)=>assert.ok(Math.abs(got-want)<1e-9,`${got} ≠ ${want}`);
 
-test('the game selects each worker pose, uses a shared atlas per zone and preserves fit and facing',()=>{
+test('the game selects each worker pose and preserves fit and facing',()=>{
   for(const [zone,rig] of Object.entries(WORKER_RIGS)){
     for(const state of cases)for(let frame=0;frame<4;frame++){
       const worker={id:'worker:1',homeZone:zone,x:100,y:180,face:-1,...state};
@@ -29,13 +30,14 @@ test('the game selects each worker pose, uses a shared atlas per zone and preser
       const fit=workerFit(WORKER_SHEETS_V2[zone],row),scale=48*fit.scale/320;
       args.length=scales.length=0;
       drawWorker(ctx,worker,frame*160,48);
-      const side=zone==='th'&&row===1;
-      const idle=zone==='th'&&row===0;
-      const parts=side?[TH_WALK_PARTS[Math.floor(frame*160/88)%8]]:idle?[WORKER_MEAL_PARTS.idle]:page.rows[row][frame];
+      const side=row===1;
+      const regional=WORKER_REGION_RIGS[zone];
+      const idle=row===0;
+      const parts=side?[(regional?.walk??TH_WALK_PARTS)[Math.floor(frame*160/88)%8]]:idle?[(regional?.meal??WORKER_MEAL_PARTS).idle]:page.rows[row][frame];
       assert.equal(args.length,parts.length);
       assert.deepEqual(scales,[[-1,1]]);
       for(const [i,[x,y,w,h,dx,dy]] of parts.entries()){
-        assert.equal(args[i][0].path,side?TH_WALK_SRC:idle?WORKER_MEAL_SRC:page.src);
+        assert.equal(args[i][0].path,side?(regional?.walkSrc??TH_WALK_SRC):idle?(regional?.src??WORKER_MEAL_SRC):page.src);
         assert.deepEqual(args[i].slice(1,5),[x,y,w,h]);
         const [destX,destY,width,height]=args[i].slice(5);
         near(destX,(-160+fit.dx+dx)*scale);near(destY,(-320+dy)*scale);

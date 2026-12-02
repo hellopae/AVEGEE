@@ -1,5 +1,5 @@
 import {advanceWorkerMealMotions,workerMealBusy} from './worker-meal-motion.js';
-import {drawThaiWorkerIdle,drawThaiWorkerWalk,drawWorkerMeal,warmThaiWorkerPoses} from './worker-meal-rig.js';
+import {drawWorkerIdle,drawWorkerWalk,drawWorkerMeal,warmWorkerPoses} from './worker-meal-rig.js';
 import {WORKER_RIGS} from './worker-rig-assets.js';
 import {planWorkerEscort,workerDropoff} from './worker-escort-spacing.js';
 import {startTeaRest,advanceTeaRest} from './tea-staff-rest.js';
@@ -205,7 +205,7 @@ function idleSpot(g,w){
   return workerStandbyPoint(i);
 }
 function rememberStride(w,x,y){
-  if(w.homeZone!=='th'||!w.moving)return;
+  if(!w.moving)return;
   const step=Math.hypot(w.x-x,w.y-y);
   if(step>24)return;
   if(w.walkDistance==null)Object.defineProperty(w,'walkDistance',{value:0,writable:true,configurable:true});
@@ -216,7 +216,7 @@ export function advanceWorkers(g,dt,now=Date.now()) {
   let paths=1;   // at most one A* per frame across all workers: six workers sent off together would otherwise stall one frame
   const workers=zoneWorkers(g);
   advanceWorkerMealMotions(workers,dt);
-  const starts=workers.filter(w=>w.homeZone==='th').map(w=>[w,w.x,w.y]);
+  const starts=workers.map(w=>[w,w.x,w.y]);
   for(const w of workers) {
     w.moving=false;w.sitting=false;w.pathRetry=Math.max(0,(w.pathRetry||0)-Math.min(dt,120));
     if(workerMealBusy(w)||advanceCanteenDiner(g,w,dt))continue;
@@ -446,7 +446,7 @@ function drawWorkerPose(ctx,im,parts,scale,dx) {
   }
 }
 export function drawWorker(ctx,w,time,height=48) {
-  if(w.homeZone==='th')warmThaiWorkerPoses();
+  warmWorkerPoses(w.homeZone);
   if(!w.teaRest&&drawWorkerMeal(ctx,w,height))return;
   if(w.job?.kind==='cook'&&w.arrived&&!w.moving){const art=cookArt(w.homeZone);if(readyImage(art?.im)){drawStrip(ctx,art,cookRow(w),time,w,height);return;}}
   if(w.meal&&!w.sitting){const art=carryArt(w.homeZone);if(readyImage(art?.im)){drawStrip(ctx,art,carryRow(w),w.moving?time:0,w,height);return;}}
@@ -466,9 +466,9 @@ export function drawWorker(ctx,w,time,height=48) {
   ctx.fillStyle='rgba(14,8,18,.28)';ctx.beginPath();
   ctx.ellipse(shadowX,w.y-2,height*(repairing?.52:.22),height*(repairing?.085:.065),0,0,Math.PI*2);
   ctx.fill();
-  if(w.homeZone==='th'&&(row===WORKER_ROW_V2.walk||row===WORKER_ROW_V2.idle)){
+  if(row===WORKER_ROW_V2.walk||row===WORKER_ROW_V2.idle){
     ctx.save();ctx.translate(w.x,w.y);if(w.face===-1)ctx.scale(-1,1);
-    const drew=row===WORKER_ROW_V2.walk?drawThaiWorkerWalk(ctx,w,height,time):drawThaiWorkerIdle(ctx,height);
+    const drew=row===WORKER_ROW_V2.walk?drawWorkerWalk(ctx,w,height,time):drawWorkerIdle(ctx,w,height);
     ctx.restore();
     if(drew){ctx.restore();return;}
   }
