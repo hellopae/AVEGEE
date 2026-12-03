@@ -1,12 +1,16 @@
+import {drawSwayingTree} from './tree-sway.js';   // E5: the trees of border 3-4 sway like the town trees (clump data: img/tree-clumps/<piece.sway>.json)
 const loadedScenery=new WeakMap();
 
 function loadPiece(piece,width,height){
   const image=new Image();
+  // E5: a layer with `sway:'<data stem>'` is a tree picture of its own (alpha cut-out): tree-sway.js finds its clump data by that name, whatever the file is called
+  if(piece.sway)image.__treeSrc=piece.sway+'.webp';
   image.src=piece.src;
   return image.decode().then(()=>({
     image,
     x:piece.x/width,y:piece.y/height,w:piece.w/width,h:piece.h/height,
-    depth:piece.depth/height,rootX:Number.isFinite(piece.rootX)?piece.rootX/width:null
+    depth:piece.depth/height,rootX:Number.isFinite(piece.rootX)?piece.rootX/width:null,
+    tree:piece.sway?{x:piece.x,y:piece.y,w:piece.w,h:piece.h,mapW:width,mapH:height}:null
   }));
 }
 
@@ -21,11 +25,19 @@ export function loadRouteScenery(scenery){
   return pending;
 }
 
-export function drawSceneryPiece(ctx,piece,{x,y,w,h},viewport,hero=null){
+/** fx = {time (ms, the view's own clock - it stands still while paused), reduced}: a tree piece sways unless motion is reduced. */
+export function drawSceneryPiece(ctx,piece,{x,y,w,h},viewport,hero=null,fx=null){
   const left=x+piece.x*w,top=y+piece.y*h;
   const right=x+(piece.x+piece.w)*w,bottom=y+(piece.y+piece.h)*h;
   if(right<=0||bottom<=0||left>=viewport.width||top>=viewport.height)return;
   // Round the shared edges so adjacent tiles meet at the same destination pixel.
+  if(piece.tree&&fx&&!fx.reduced){
+    // draw in the scenery's own units (the 5016-wide picture): the wind of tree-wind.js is tuned on map units, so every tree feels the same gust whatever the zoom
+    const t=piece.tree,sx=w/t.mapW,sy=h/t.mapH;
+    ctx.save();ctx.translate(x,y);ctx.scale(sx,sy);
+    drawSwayingTree(ctx,piece.image,t.x,t.y,t.w,t.h,fx.time,t.x+t.w/2,t.y+t.h);
+    ctx.restore();return;
+  }
   const x0=Math.round(left),y0=Math.round(top);
   const faded=hero&&Number.isFinite(piece.rootX)&&Math.abs(hero[0]-piece.rootX)<piece.w*.45
     &&hero[1]<piece.depth&&hero[1]>piece.y;
