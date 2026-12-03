@@ -2340,7 +2340,7 @@ function openBossAlert() {
 function openZoneArrival(z) {
   const zn = ZONES.findIndex(x => x.k === z.k) + 1;
   const intro = zoneIntroduction(z.k);
-  const pages = [{ image:artUrl(`intro-zone${zn}`), speaker:z.name,
+  const pages = [{ image:artUrl(`intro-zone${zn}`, 'png', z.k), speaker:z.name,
     line:intro?.welcome || `${z.intro}${z.sub ? ` · ${z.sub}` : ''}`,
     hint:'นิราตามท่านมา · จัดสถานีและทีมยมทูตประจำสาขาให้พร้อม' }];
   if (intro) pages.push({ image:intro.image, speaker:intro.speaker, line:intro.guidance,
