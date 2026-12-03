@@ -1,0 +1,16 @@
+nira-th-poses.webp
+size: 1350, 498
+filter: Linear, Linear
+repeat: none
+ferry-jump
+bounds: 3, 3, 278, 492
+stand
+bounds: 284, 3, 188, 383
+wake-rise
+bounds: 475, 3, 165, 346
+wake-brace
+bounds: 643, 3, 159, 294
+ko
+bounds: 805, 3, 363, 201
+pavilion-sit
+bounds: 1171, 3, 131, 199

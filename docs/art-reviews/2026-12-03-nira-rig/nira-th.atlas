@@ -1,0 +1,54 @@
+nira-th.webp
+size: 1350, 2048
+filter: Linear, Linear
+repeat: none
+walk-left-1
+bounds: 3, 3, 318, 692
+walk-left-2
+bounds: 324, 3, 320, 692
+walk-left-3
+bounds: 647, 3, 319, 692
+walk-left-4
+bounds: 969, 3, 318, 692
+work-1
+bounds: 3, 698, 329, 512
+idle-1
+bounds: 335, 698, 186, 381
+idle-2
+bounds: 524, 698, 187, 381
+idle-3
+bounds: 714, 698, 186, 381
+idle-4
+bounds: 903, 698, 188, 381
+combat-idle-1
+bounds: 1094, 698, 168, 272
+combat-idle-2
+bounds: 3, 1213, 167, 272
+combat-idle-3
+bounds: 173, 1213, 165, 272
+combat-idle-4
+bounds: 341, 1213, 166, 272
+attack-1
+bounds: 510, 1213, 166, 270
+attack-2
+bounds: 679, 1213, 206, 268
+attack-3
+bounds: 888, 1213, 252, 270
+attack-4
+bounds: 1143, 1213, 168, 271
+hurt-1
+bounds: 3, 1488, 176, 266
+hurt-2
+bounds: 182, 1488, 208, 271
+hurt-3
+bounds: 393, 1488, 170, 239
+hurt-4
+bounds: 566, 1488, 168, 265
+heal-1
+bounds: 737, 1488, 206, 278
+heal-2
+bounds: 946, 1488, 242, 273
+heal-3
+bounds: 3, 1769, 268, 265
+heal-4
+bounds: 274, 1769, 235, 276
