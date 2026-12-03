@@ -1,7 +1,7 @@
 import {drawSwayingTree} from './tree-sway.js';   // E5: the trees of border 3-4 sway like the town trees (clump data: img/tree-clumps/<piece.sway>.json)
 const loadedScenery=new WeakMap();
 
-function loadPiece(piece,width,height){
+function loadPiece(piece,width,height,unit=1){
   const image=new Image();
   // E5: a layer with `sway:'<data stem>'` is a tree picture of its own (alpha cut-out): tree-sway.js finds its clump data by that name, whatever the file is called
   if(piece.sway)image.__treeSrc=piece.sway+'.webp';
@@ -10,14 +10,15 @@ function loadPiece(piece,width,height){
     image,
     x:piece.x/width,y:piece.y/height,w:piece.w/width,h:piece.h/height,
     depth:piece.depth/height,rootX:Number.isFinite(piece.rootX)?piece.rootX/width:null,
-    tree:piece.sway?{x:piece.x,y:piece.y,w:piece.w,h:piece.h,mapW:width,mapH:height}:null
+    // E6: `unit` = artwork px per layout unit (border 1-2 is laid out in 1672-wide world units, 3 px each): the sway is drawn in artwork units so the wind (tuned on the 5016-wide picture) is the same on every route
+    tree:piece.sway?{x:piece.x*unit,y:piece.y*unit,w:piece.w*unit,h:piece.h*unit,mapW:width*unit,mapH:height*unit}:null
   }));
 }
 
 export function loadRouteScenery(scenery){
   if(loadedScenery.has(scenery))return loadedScenery.get(scenery);
-  const {size:[width,height],tiles,layers}=scenery;
-  const load=piece=>loadPiece(piece,width,height);
+  const {size:[width,height],tiles,layers,treeUnit=1}=scenery;
+  const load=piece=>loadPiece(piece,width,height,treeUnit);
   const pending=Promise.all([Promise.all(tiles.map(load)),Promise.all(layers.map(load))])
     .then(([terrain,foreground])=>({terrain,foreground}))
     .catch(error=>{loadedScenery.delete(scenery);throw error;});

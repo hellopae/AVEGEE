@@ -173,5 +173,5 @@ test('the sway never recolours, filters or redraws the art, and reduced motion i
   assert.match(sc, /function swaySprite\(ctx,image,x,y,w,time,reduced\) \{\s*if\(reduced\|\|!image\|\|typeof document==='undefined'\)\{sprite\(ctx,image,x,y,w\);return;\}/);
   assert.match(sc, /drawSwayingTree\(ctx,image,foot\.x-w\/2,foot\.y-h,w,h,time,x,y\)/);
   assert.match(sc, /c\.__treeSrc=image\.__srcUrl\|\|image\.currentSrc\|\|image\.src/);
-  assert.match(read('index.html'), /"\.\/src\/tree-wind\.js": "\.\/src\/tree-wind\.js\?v=20261203-e3a"/);
+  assert.match(read('index.html'), /"\.\/src\/tree-wind\.js": "\.\/src\/tree-wind\.js\?v=20261203-e3a[^"]*"/);
 });

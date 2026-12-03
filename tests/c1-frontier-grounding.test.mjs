@@ -24,7 +24,7 @@ test('Border 1–2 keeps translucent architecture with tree layers held for plac
   assert.equal(layers.some(layer=>Number.isFinite(layer.rootX)),false);
   for(const name of ['th-gate-roof','th-gate-west-pillar','west-stairs-newel','pool-rail-west-span',
                      'bridge-near-rail','cave-lintel','cave-east-column','jade-gate-roof','jade-bridge-near-rail']){
-    const layer=layers.find(piece=>piece.src.endsWith('/'+name+'.webp'));
+    const layer=layers.find(piece=>piece.src.endsWith('/'+name+'.webp')||piece.src.endsWith('/'+name+'-front.webp'));   // E6: a piece that also held leaves is rebuilt as <name>-front.webp (the leaves are swaying sprites now)
     assert.ok(layer&&existsSync(layer.src),name);
     assert.ok(imageMeta(readFileSync(layer.src)).hasAlpha,name+' keeps transparency');
   }

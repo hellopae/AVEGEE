@@ -27,6 +27,7 @@ export const KINDS = Object.freeze({
   oak:  Object.freeze({ push:2.2, period:2.2, damping:.35 }),
   bush: Object.freeze({ push:1.4, period:1.0, damping:.35 }),
   pine: Object.freeze({ push:3.6, period:2.8, damping:.22 }),
+  bamboo: Object.freeze({ push:1.7, period:3.8, damping:.3 }),   // E6: a grove bends from the root, softly and slowly
 });
 
 const TAU = Math.PI * 2;
@@ -65,12 +66,13 @@ export const wavePhase = (tSec, along) => TAU * (tSec / WAVE_PERIOD_S - along / 
 
 /** The offset of one clump in WHOLE tree-pixels. w = 0.35..1 (how free the clump is: outer = 1), h = 0..1 (height up the tree), lean = the tree's current lean (tree-pixels), kind 'oak' | 'bush' | 'pine'.
  *  amp scales the whole motion (a bare tree has no leaf masses to swing). */
-export function clumpOffset(kind, w, h, lean, breeze, gust, phase, amp = 1) {
+export function clumpOffset(kind, w, h, lean, breeze, gust, phase, amp = 1, res = 1) {
   const swing = .5 - .5 * Math.cos(phase);
-  const ride = kind === 'pine' ? lean * lerp(w, h * h, .8) : lean * w;
+  const ride = kind === 'pine' || kind === 'bamboo' ? lean * lerp(w, h * h, .8) : lean * w;
   const dx = ride + w * (.9 * breeze + 1.3 * gust) * swing * amp;
   const dy = -w * (.75 * breeze + .5 * gust) * Math.max(Math.sin(phase), 0) * amp;
-  return { dx:Math.round(dx) + 0, dy:Math.round(dy) + 0 };   // + 0: never -0
+  // res = steps per tree-pixel (1 = whole tree-pixels like the original; a big sprite asks for 2 so that it moves in half-pixel steps and not in jumps)
+  return { dx:Math.round(dx * res) / res + 0, dy:Math.round(dy * res) / res + 0 };   // + 0: never -0
 }
 
 /** The lean spring: one step of dt seconds. state = { lean, speed }; target = push * gust at the root. Semi-implicit Euler, split in sub-steps so a long frame cannot blow it up. */
