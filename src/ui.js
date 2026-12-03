@@ -72,6 +72,7 @@ import { nextFinalEncounter, finalEventActors, finalPreparationTargets, archonAr
 import { Z4H_NF2, finalBannerLabel } from './z4h-final.js';   // T8d (NF-2 window, NF-3 banner)
 import { punishmentScene } from './punishment-scene.js';
 import { merchantStock, medicineResult, medicineHp } from './progression.js';
+import { mountInteriorFx } from './border-interior-fx.js';   // E4: lamps, leaves, snow, spray and embers over the border pavilions and caves
 import { DEFEAT_SCENE_MS, NIRA_WAKE_LINE, teaBackground, teaRoom, yamaDownImage, TEA_SLEEP_MS, teaRecoveredHp } from './tea-recovery.js';
 import { INTERACTION_REACH, ROOM_EXIT_REACH, nearestInteraction, mapInteractions, roomExit, nearRoomExit, talkInteractions } from './proximity.js';
 import { daisFoeSpot } from './npc-stand.js';
@@ -3939,6 +3940,7 @@ function openCaveInterior(onLeave) {
   modal(`<div class="cave-interior"><div class="cave-interior-scene"><img class="cave-interior-bg" src="${esc(bg)}" alt="ในถ้ำ">
       <img class="cave-interior-boss" src="${esc(sprite)}" alt="${esc(name)}"><img class="cave-interior-yama" src="${esc(artUrl('hero-yama'))}" alt="${esc(HERO_NAME)}"></div>
     <div class="row"><button data-cave-leave>ออกจากถ้ำ</button><button class="gold" data-cave-talk>💬 คุยกับ${esc(name)}</button></div></div>`, d => {
+    const fx = mountInteriorFx(d.querySelector('.cave-interior-scene'), d.querySelector('.cave-interior-bg'), bg); d.addEventListener('close', () => fx.destroy(), { once:true });
     d.querySelector('[data-cave-leave]').onclick = () => { dlg.close(); };
     d.querySelector('[data-cave-talk]').onclick = () => { left = true; openChallenge(() => openCaveInterior(onLeave)); };
   }, 'cave-interior-dialog');
@@ -5825,6 +5827,7 @@ function openBorderPavilion() {
     <div class="pavilion-interior-actions"><span role="status"></span><button type="button" class="gold" data-pavilion-exit>${en?'Return to the trail':'ออกจากศาลา'}</button></div>`,
     d=>{
       const scene=d.querySelector('.pavilion-interior-scene');
+      const fx=mountInteriorFx(scene,scene.querySelector('.pavilion-interior-bg'),interior);d.addEventListener('close',()=>fx.destroy(),{once:true});
       const exit=d.querySelector('[data-pavilion-exit]');
       const status=d.querySelector('.pavilion-interior-actions [role="status"]');
       const meters=[...d.querySelectorAll('[data-pavilion-vital]')];
