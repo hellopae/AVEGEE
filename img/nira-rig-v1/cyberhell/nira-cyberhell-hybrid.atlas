@@ -1,0 +1,38 @@
+nira-cyberhell-hybrid.webp
+size: 1350, 1358
+filter: Linear, Linear
+repeat: none
+walk-4
+bounds: 3, 3, 329, 421
+walk-8
+bounds: 335, 3, 329, 421
+walk-1
+bounds: 667, 3, 329, 417
+walk-5
+bounds: 999, 3, 329, 417
+walk-3
+bounds: 3, 427, 329, 416
+walk-7
+bounds: 335, 427, 329, 416
+walk-2
+bounds: 667, 427, 329, 411
+walk-6
+bounds: 999, 427, 329, 411
+head-walk-left
+bounds: 3, 846, 361, 323
+idle-1
+bounds: 367, 846, 166, 237
+idle-2
+bounds: 536, 846, 166, 236
+idle-4
+bounds: 705, 846, 166, 236
+idle-3
+bounds: 874, 846, 166, 234
+head-idle-3
+bounds: 1043, 846, 154, 184
+head-idle-2
+bounds: 3, 1172, 155, 183
+head-idle-4
+bounds: 161, 1172, 154, 183
+head-idle-1
+bounds: 318, 1172, 155, 182

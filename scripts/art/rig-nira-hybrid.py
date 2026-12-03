@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Build Nira's Suvarnabhumi neck rig, Canvas export, and art comparisons."""
+"""Build Nira's neck rigs, Canvas exports, and art comparisons."""
 import argparse
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from importlib import import_module
 import json
 from math import cos, radians, sin
@@ -13,8 +13,6 @@ from yama_pose_atlas import pack_pose_atlas
 source = import_module('rig-nira-th')
 canvas = import_module('export-yama-pose-canvas')
 ROOT, REVIEW = source.ROOT, source.REVIEW
-DEST = ROOT / 'img/nira-rig-v1/th'
-STEM = 'nira-th-hybrid'
 SCENE_STEM = 'nira-th-poses'
 WAKE_SHEET = 'img/nira-rig-v1/th/wake-frames.webp'
 
@@ -28,7 +26,6 @@ WALK_REFERENCE = 2  # Third pose is closest to the other heads at map size.
 WALK_KEYS = ((0, -.25, -.12), (2, .25, -.12), (0, 0, 0), (1, -.25, .15))
 WALK_CHEST_Y = 323
 WALK_V3_SHEET = 'img/crew-nira-walk-v3.webp'
-WALK_V3_CELL = (406, 692)
 WALK_V3_COLS = 4
 WALK_V3_HEAD_X = 32
 WALK_V3_BOB = (4, 10, 5, 0, 4, 10, 5, 0)
@@ -40,6 +37,53 @@ IDLE_SHIFT = (0, -4, -9, -11)
 IDLE_CHEST_Y = 294
 GAME_HEIGHT = 62.32
 BG = (42, 47, 55, 255)
+
+
+@dataclass(frozen=True)
+class RegionalArt:
+    sheet: str
+    walk_seam: tuple
+    walk_pivot: tuple
+    idle_seam: tuple
+    idle_pivot: tuple
+    idle_bob: tuple
+
+
+# Seam coordinates are in native, unreflected cells. The idle artwork is already
+# a turn and blink, so each idle pose keeps its own head at the traced neck.
+REGIONAL_ART = {
+    'asia': RegionalArt(
+        'img/Asia/crew-nira-asia-walk-v3.webp',
+        ((0, 286), (88, 286), (100, 305), (116, 322), (145, 337), (169, 339),
+         (197, 335), (224, 325), (250, 310), (271, 290), (284, 290),
+         (298, 283), (311, 270), (322, 255),
+         (365, 258)),
+        (169, 331),
+        ((0, 246), (72, 246), (82, 247), (91, 256), (112, 265), (138, 267),
+         (160, 259), (176, 246), (194, 242), (210, 227), (256, 227)),
+        (138, 261), (0, 1, 2, 0),
+    ),
+    'west': RegionalArt(
+        'img/West/crew-nira-west-walk-v3.webp',
+        ((0, 245), (108, 245), (118, 272), (136, 290), (159, 303), (183, 311),
+         (209, 307), (234, 298), (258, 283), (282, 266), (306, 257), (329, 239),
+         (467, 239)),
+        (190, 301),
+        ((0, 248), (58, 248), (71, 249), (80, 266), (98, 279), (122, 280),
+         (146, 273), (162, 262), (178, 253), (195, 238), (256, 238)),
+        (119, 274), (0, 3, 3, 1),
+    ),
+    'cyberhell': RegionalArt(
+        'img/CyberHell/crew-nira-cyberhell-walk-v3.webp',
+        ((0, 263), (53, 265), (71, 277), (96, 283), (118, 292), (146, 307),
+         (170, 316), (195, 320), (215, 317), (235, 309), (253, 295),
+         (272, 271), (381, 269)),
+        (180, 313),
+        ((0, 255), (78, 255), (89, 267), (103, 275), (120, 279), (141, 278),
+         (164, 269), (179, 259), (185, 253), (196, 248), (207, 234), (256, 234)),
+        (137, 270), (0, 1, 2, 1),
+    ),
+}
 
 
 def clean_pixels(image):
@@ -85,9 +129,9 @@ def part_bank():
     return poses, skins, store
 
 
-def v3_walk_clip(old):
-    sheet = source.image_at(WALK_V3_SHEET)
-    width, height = WALK_V3_CELL
+def v3_walk_clip(old, path):
+    sheet = source.image_at(path)
+    width, height = old.poses[0].size
     count = len(WALK_V3_BOB)
     assert sheet.size == (WALK_V3_COLS * width, count // WALK_V3_COLS * height), sheet.size
     poses = tuple(source.grid_frame(sheet, i, WALK_V3_COLS, width, height)
@@ -99,16 +143,17 @@ def v3_walk_clip(old):
                    anchor=(width / 2, height), scale=1 / height, stride=stride)
 
 
-def locomotion(clips, skins, store, walk_v3=False):
+def locomotion(clips, skins, store, walk_v3=False, art=None):
     sequences = {}
     walk = clips['walk-left']
-    wx, wy = WALK_PIVOT
+    walk_seam = art.walk_seam if art else WALK_SEAM
+    wx, wy = art.walk_pivot if art else WALK_PIVOT
     if walk_v3:
         # All eight poses share the same original upper artwork, with integer bob offsets.
         ref_index = WALK_V3_BOB.index(0)
         ref_pose = walk.poses[ref_index]
-        ref_offset = WALK_V3_HEAD_X
-        head = cut_pose(ref_pose, head_mask(ref_pose.size, WALK_SEAM, ref_offset))
+        ref_offset = 0 if art else WALK_V3_HEAD_X
+        head = cut_pose(ref_pose, head_mask(ref_pose.size, walk_seam, ref_offset))
     else:
         ref_pose = walk.poses[WALK_REFERENCE]
         ref_offset = ref_pose.getbbox()[0]
@@ -122,9 +167,15 @@ def locomotion(clips, skins, store, walk_v3=False):
         frames = []
         for i, pose in enumerate(clip.poses):
             if name == 'idle':
-                shift = IDLE_SHIFT[i]
-                pivot = (145 + shift, 285)
-                mask = head_mask(pose.size, IDLE_SEAM, shift)
+                if art:
+                    px, py = art.idle_pivot
+                    dy = art.idle_bob[i]
+                    pivot = (px, py + dy)
+                    mask = head_mask(pose.size, art.idle_seam, 0, dy)
+                else:
+                    shift = IDLE_SHIFT[i]
+                    pivot = (145 + shift, 285)
+                    mask = head_mask(pose.size, IDLE_SEAM, shift)
                 body_name, head_name = f'idle-{i+1}', f'head-idle-{i+1}'
                 store('head', head_name, cut_pose(pose, mask), pivot, clip.scale)
                 store('body', body_name, cut_pose(pose, ImageChops.invert(mask)),
@@ -132,7 +183,7 @@ def locomotion(clips, skins, store, walk_v3=False):
                 angle = 0
             else:
                 if walk_v3:
-                    offset = WALK_V3_HEAD_X
+                    offset = ref_offset
                     dx, dy, angle = 0, WALK_V3_BOB[i], 0
                     seam_y = dy
                 else:
@@ -142,7 +193,7 @@ def locomotion(clips, skins, store, walk_v3=False):
                 pivot = (offset + wx + dx, wy + dy)
                 body_name, head_name = f'walk-{i+1}', f'head-{name}'
                 if name == 'walk-left':
-                    mask = head_mask(pose.size, WALK_SEAM, offset + dx, seam_y)
+                    mask = head_mask(pose.size, walk_seam, offset + dx, seam_y)
                     store('body', body_name, cut_pose(pose, ImageChops.invert(mask)),
                           clip.anchor, clip.scale)
             x = (pivot[0] - clip.anchor[0]) * clip.scale
@@ -206,10 +257,10 @@ def make_animation(frames, durations, flip, loop=True):
     return animation
 
 
-def write_rig(stem, timelines, timings, poses, skins, flips=None):
+def write_rig(dest, stem, timelines, timings, poses, skins, flips=None):
     flips = flips or {}
     poses = dict(sorted(poses.items(), key=lambda item: -(item[1][1][3] - item[1][1][1])))
-    atlas, attachments = pack_pose_atlas(poses, DEST, f'{stem}.webp')
+    atlas, attachments = pack_pose_atlas(poses, dest, f'{stem}.webp')
     has_head = bool(skins['head'])
     first_body, first_head, setup_x, setup_y, _ = next(iter(timelines.values()))[0]
     data = {
@@ -234,13 +285,13 @@ def write_rig(stem, timelines, timings, poses, skins, flips=None):
             for move in animation['bones']['head']['translate']:
                 move['x'] = round(move['x'] - setup_x, 9)
                 move['y'] = round(move['y'] - setup_y, 9)
-    (DEST / f'{stem}.spine.json').write_text(json.dumps(data, separators=(',', ':')) + '\n')
-    (DEST / f'{stem}.atlas').write_text(atlas)
+    (dest / f'{stem}.spine.json').write_text(json.dumps(data, separators=(',', ':')) + '\n')
+    (dest / f'{stem}.atlas').write_text(atlas)
 
 
-def export_canvas(stem):
+def export_canvas(dest, stem):
     """Export the same (src, clips of drawPart arrays) format as Yama's book."""
-    data, regions = canvas.read_rig(DEST, stem)
+    data, regions = canvas.read_rig(dest, stem)
     skin = data['skins'][0]['attachments']
     clips = {}
     for name, animation in data['animations'].items():
@@ -261,8 +312,8 @@ def export_canvas(stem):
 
     for name, frames in clips.items():
         clips[name] = [[[round(value, 9) for value in part] for part in frame] for frame in frames]
-    path = DEST / f'{stem}.json'
-    book = {'src': (DEST / f'{stem}.webp').relative_to(ROOT).as_posix(), 'clips': clips}
+    path = dest / f'{stem}.json'
+    book = {'src': (dest / f'{stem}.webp').relative_to(ROOT).as_posix(), 'clips': clips}
     path.write_text(json.dumps(book, separators=(',', ':')) + '\n')
     return json.loads(path.read_text())['clips']
 
@@ -386,7 +437,7 @@ def review_wake(page, frames, idle, durations):
     save_gif(REVIEW / 'new-poses.gif', preview, [750, *durations[1:3], 950])
 
 
-def review_v3(page, clips, reference, old_walk):
+def review_v3(page, clips, reference, old_walk, region):
     rendered = {}
     for name in ('idle', 'walk-left', 'walk-right'):
         clip = reference[name]
@@ -400,7 +451,9 @@ def review_v3(page, clips, reference, old_walk):
             rendered[name].append(rebuilt)
         print(f'{name}: {len(clip.poses)} poses match source RGBA and floor')
 
-    walk = reference['walk-left']
+    native = 'walk-left' if old_walk.flip > 0 else 'walk-right'
+    walk = reference[native]
+    suffix = '' if region == 'th' else f'-{region}'
     panel = (176, 224)
     floor = 198
     preview_height = 180
@@ -410,18 +463,18 @@ def review_v3(page, clips, reference, old_walk):
         preview = Image.new('RGB', (panel[0] * 3, panel[1]), BG[:3])
         old_index = i * walk.stride // old_walk.stride
         for j, (pose, clip) in enumerate(((old_walk.poses[old_index], old_walk),
-                                        (walk.poses[i], walk), (rendered['walk-left'][i], walk))):
+                                        (walk.poses[i], walk), (rendered[native][i], walk))):
             cell = Image.new('RGBA', panel, BG)
             draw = ImageDraw.Draw(cell)
             draw.line((0, floor, panel[0] - 1, floor), fill=(135, 146, 160), width=2)
-            # Move the pavement right in a seamless loop while all sprites face left.
-            for x in range((i * 12) % 48 - 48, panel[0], 48):
+            # Move the pavement opposite the sprite's native direction.
+            for x in range((i * 12 * old_walk.flip) % 48 - 48, panel[0], 48):
                 draw.line((x, floor + 5, x + 20, floor + 5), fill=(88, 99, 113), width=2)
             cell.alpha_composite(fit(pose, clip.anchor, clip.scale, preview_height, panel, floor))
             preview.paste(cell.convert('RGB'), (j * panel[0], 0))
         frames.append(preview)
     # GIF timing has centisecond precision. Alternate around 75 ms for a 600 ms cycle.
-    save_gif(REVIEW / 'walk-v3-compare.gif', frames, [80, 70] * (count // 2))
+    save_gif(REVIEW / f'walk-v3-compare{suffix}.gif', frames, [80, 70] * (count // 2))
 
     panel = (132, 212)
     strip = Image.new('RGB', (panel[0] * count, panel[1]), BG[:3])
@@ -429,38 +482,46 @@ def review_v3(page, clips, reference, old_walk):
         strip.paste(matte(fit(pose, walk.anchor, walk.scale, preview_height, panel, floor)),
                     (i * panel[0], 0))
     ImageDraw.Draw(strip).line((0, floor, strip.width - 1, floor), fill=(135, 146, 160))
-    strip.save(REVIEW / 'walk-v3-frames.jpg', quality=96, subsampling=0)
+    strip.save(REVIEW / f'walk-v3-frames{suffix}.jpg', quality=96, subsampling=0)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--walk-sheet', choices=('v2', 'v3'), default='v2')
-    walk_v3 = parser.parse_args().walk_sheet == 'v3'
-    DEST.mkdir(parents=True, exist_ok=True)
+    parser.add_argument('--region', choices=('th', *REGIONAL_ART), default='th')
+    parser.add_argument('--walk-sheet', choices=('v2', 'v3'),
+                        help='defaults to v2 for th and v3 for the other regions')
+    args = parser.parse_args()
+    art = REGIONAL_ART.get(args.region)
+    walk_v3 = (args.walk_sheet or ('v3' if art else 'v2')) == 'v3'
+    if art and not walk_v3:
+        parser.error('--walk-sheet v2 is only available for th')
+    dest = ROOT / 'img/nira-rig-v1' / args.region
+    stem = f'nira-{args.region}-hybrid'
+    dest.mkdir(parents=True, exist_ok=True)
     REVIEW.mkdir(parents=True, exist_ok=True)
-    clips = source.source_clips()
+    clips = source.motion_clips(args.region) if art else source.source_clips()
     old_walk = clips['walk-left']
     if walk_v3:
-        clips['walk-left'] = v3_walk_clip(old_walk)
+        clips['walk-left'] = v3_walk_clip(old_walk, art.sheet if art else WALK_V3_SHEET)
         clips['walk-right'] = replace(clips['walk-left'], flip=-clips['walk-left'].flip)
     poses, skins, store = part_bank()
-    moves = locomotion(clips, skins, store, walk_v3)
+    moves = locomotion(clips, skins, store, walk_v3, art)
     timings = {name: clips[name].durations for name in moves}
     flips = {name: clips[name].flip for name in moves}
-    write_rig(STEM, moves, timings, poses, skins, flips)
-    frames = export_canvas(STEM)
-    page = source.image_at(DEST / f'{STEM}.webp')
+    write_rig(dest, stem, moves, timings, poses, skins, flips)
+    frames = export_canvas(dest, stem)
+    page = source.image_at(dest / f'{stem}.webp')
     if walk_v3:
-        review_v3(page, frames, clips, old_walk)
+        review_v3(page, frames, clips, old_walk, args.region)
         return
     review_locomotion(page, frames, clips)
 
     poses, skins, store = part_bank()
     scenes = scene_poses(clips['idle'], store)
     timings = {'sit': (1000,), 'wake': (130, 230, 240, 200), 'ferry-jump': (560,), 'ko': (1000,)}
-    write_rig(SCENE_STEM, scenes, timings, poses, skins)
-    frames = export_canvas(SCENE_STEM)
-    page = source.image_at(DEST / f'{SCENE_STEM}.webp')
+    write_rig(dest, SCENE_STEM, scenes, timings, poses, skins)
+    frames = export_canvas(dest, SCENE_STEM)
+    page = source.image_at(dest / f'{SCENE_STEM}.webp')
     review_wake(page, frames['wake'], clips['idle'], timings['wake'])
 
 
