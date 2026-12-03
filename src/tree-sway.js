@@ -137,7 +137,8 @@ function toCanvas(piece) {
 function bakePieces(type, set) {
   const { full } = set, pw = full.width, ph = full.height;
   const rgba = full.getContext('2d', { willReadFrequently:true }).getImageData(0, 0, pw, ph).data;
-  if (fingerprintGap(type.meta, rgba, pw, ph) > 14) { type.state = 'off'; if (typeof console !== 'undefined') console.warn('tree-sway: the picture of', type.meta.stem, 'is not the one scripts/art/split-tree-clumps.py cut - it stands still until the script is run again'); return false; }
+  // E5: the fingerprint grid (16 x 16) is only meaningful on a picture of real size: at about 40 px a tiny tree reads 20+ (measured: town-tree-th-v1 21 at 32 px, 4 at 128 px) and one far-zoom / phone draw switched the tree off for the whole session
+  if (pw >= 64 && ph >= 64 && fingerprintGap(type.meta, rgba, pw, ph) > 14) { type.state = 'off'; if (typeof console !== 'undefined') console.warn('tree-sway: the picture of', type.meta.stem, 'is not the one scripts/art/split-tree-clumps.py cut - it stands still until the script is run again'); return false; }
   const cut = splitPieces(rgba, pw, ph, type.lab, type.ins, type.LW, type.LH);
   const byId = new Map(cut.pieces.map(p => [p.id, toCanvas(p)]));
   set.pieces = { trunk:byId.get(1) || null, clumps:type.meta.pieces.map(p => byId.get(p.id) || null), inside:cut.inside ? toCanvas(cut.inside) : null };
