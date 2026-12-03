@@ -19,8 +19,13 @@ export const fatherCavePending = g => zoneSeized(g, 'th')
   && !g.storySeen?.[Z4G_KEYS.fatherCaveStory]
   && !reachedReturnGate(g, 'th');
 
-/** A helper answers again when their own return fight is won. */
+/** E7 (owner 3 Dec, Zone 4 quest helper): the record hall of Zone 4 is held by the AI Scammer Robot (PHANTOM-404) from the moment case 10 opens until it falls - the hypnosis keeps Lupin from answering.
+ *  States are the event's own (`cyberSala`): 'pending' / 'active' = held · 'cleared' = the robot fell (a save that is past it is free at once) · anything else = case 10 has not been reached yet. */
+export const hallHeldByRobot = g => ['pending', 'active'].includes(ev(g, 'cyberhell', 'cyberSala'));
+
+/** A helper answers again when their own return fight is won (Lupin: when the AI Scammer Robot falls). */
 export function returnSummonerBlock(g, key) {
+  if (key === 'lupin' && hallHeldByRobot(g)) return 'controlled';
   if (key === 'jormungandr' && zoneSeized(g, 'west')) return 'controlled';
   if (key === 'liangang' && zoneSeized(g, 'asia')) return 'controlled';
   if (key === 'yomathat' && zoneSeized(g, 'th')) return 'controlled';
