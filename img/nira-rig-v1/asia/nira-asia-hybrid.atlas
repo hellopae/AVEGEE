@@ -1,0 +1,38 @@
+nira-asia-hybrid.webp
+size: 1350, 1618
+filter: Linear, Linear
+repeat: none
+walk-4
+bounds: 3, 3, 394, 457
+walk-8
+bounds: 400, 3, 376, 457
+walk-1
+bounds: 779, 3, 376, 453
+walk-5
+bounds: 3, 463, 392, 453
+walk-3
+bounds: 398, 463, 383, 452
+walk-7
+bounds: 784, 463, 377, 452
+walk-2
+bounds: 3, 919, 376, 447
+walk-6
+bounds: 382, 919, 387, 447
+head-walk-left
+bounds: 772, 919, 340, 342
+idle-1
+bounds: 1115, 919, 197, 246
+idle-4
+bounds: 3, 1369, 197, 246
+idle-2
+bounds: 203, 1369, 199, 244
+idle-3
+bounds: 405, 1369, 197, 241
+head-idle-3
+bounds: 605, 1369, 159, 186
+head-idle-2
+bounds: 767, 1369, 159, 185
+head-idle-1
+bounds: 929, 1369, 158, 184
+head-idle-4
+bounds: 1090, 1369, 159, 184

@@ -1,0 +1,38 @@
+nira-west-hybrid.webp
+size: 1350, 2264
+filter: Linear, Linear
+repeat: none
+walk-4
+bounds: 3, 3, 463, 460
+walk-8
+bounds: 469, 3, 461, 460
+walk-1
+bounds: 3, 466, 461, 456
+walk-5
+bounds: 467, 466, 463, 456
+walk-3
+bounds: 3, 925, 462, 455
+walk-7
+bounds: 468, 925, 461, 455
+walk-2
+bounds: 3, 1383, 461, 450
+walk-6
+bounds: 467, 1383, 462, 450
+head-walk-left
+bounds: 932, 1383, 277, 314
+idle-3
+bounds: 3, 1836, 212, 245
+idle-1
+bounds: 218, 1836, 216, 243
+idle-2
+bounds: 437, 1836, 213, 243
+idle-4
+bounds: 653, 1836, 214, 243
+head-idle-1
+bounds: 870, 1836, 152, 178
+head-idle-2
+bounds: 1025, 1836, 152, 177
+head-idle-3
+bounds: 1180, 1836, 150, 177
+head-idle-4
+bounds: 3, 2084, 151, 177

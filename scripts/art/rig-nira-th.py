@@ -34,15 +34,15 @@ def grid_frame(sheet, index, cols, width, height):
     return sheet.crop((x, y, x + width, y + height))
 
 
-def source_clips():
+def motion_clips(region):
     sprites = json.loads((ROOT / 'img/combat-animation-v1/manifest.json').read_text())['sprites']
-    idle = sprites['nira:th']
+    idle = sprites[f'nira:{region}']
     mode = idle['modes']['idle']
     idle_sheet = image_at(idle['src'])
     idle_poses = tuple(grid_frame(idle_sheet, i, idle['cols'], idle['frameWidth'], idle['frameHeight'])
                        for i in mode['frames'])
 
-    walk_defs = (ROOT / 'src/crew-walk-assets.js').read_text().split('"th:nira": ', 1)[1]
+    walk_defs = (ROOT / 'src/crew-walk-assets.js').read_text().split(f'"{region}:nira": ', 1)[1]
     walk, _ = json.JSONDecoder().raw_decode(walk_defs)
     walk_sheet = image_at(walk['src'])
     cell_size = walk['frameSize']['w'], walk['frameSize']['h']
@@ -59,14 +59,18 @@ def source_clips():
     left = Clip(tuple(walk_poses), (150,) * len(walk_poses), walk_anchor, walk_scale,
                 flip=-1 if walk['rightFacing'] else 1, stride=stride)
 
-    work = image_at('img/crew-nira-work.webp')
-    assert work.width == work.height, 'drawStandee fits this artwork to a square'
-    clips = {
+    return {
         'idle': Clip(idle_poses, tuple(mode['durations']), tuple(idle['anchor']), 1 / idle['bodyHeight']),
         'walk-left': left,
         'walk-right': replace(left, flip=-left.flip),
-        'work': Clip((work,), (1200,), (work.width / 2, work.height), 1 / work.height),
     }
+
+
+def source_clips():
+    clips = motion_clips('th')
+    work = image_at('img/crew-nira-work.webp')
+    assert work.width == work.height, 'drawStandee fits this artwork to a square'
+    clips['work'] = Clip((work,), (1200,), (work.width / 2, work.height), 1 / work.height)
 
     # The v2 sheet is sliced directly by nira-combat.js in four rows of four.
     combat = image_at('img/nira-combat/nira-th-sheet-v2.webp')
