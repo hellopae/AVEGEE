@@ -75,6 +75,26 @@ TREES = {
     'town-tree-b-west-v1':      dict(src='img/theme-v4/town-tree-b-west-v1.webp',      kind='bush', wood=None,             amp=.6, min_size=12, trunk_part=.5,  canopy=.62),
 }
 
+
+# E6: the trees of border 1-2 (Codex C8b-12 / C8c, img/frontier-route/zone1-2-v9/) and 2-3 (C8b, img/frontier-route/zone2-3-v5/).  Data stems are prefixed with the route (border12- / border23-)
+# like border34-; the game names a picture through image.__treeSrc.  Broadleaf trees (maples, bonsai pines) = 'oak': bark (brown, dark) is the still trunk, leaf masses are clumps
+# found by the watershed.  Conifers = 'pine' tiers.  The bamboo grove = 'bamboo' (bends from the root, slow wave, every clump on its own beat, finer steps) and the cliff maple masses
+# sway less than a single tree (amp).  `res` = steps per tree-pixel (2 = half-pixel steps: a big sprite moves softly instead of jumping a whole tree-pixel).
+def wood_bark(h, s, v):          # dark brown bark: orange-brown hue, mid saturation, not bright (leaves of the red / yellow maples are brighter or redder / yellower)
+    return (h >= 12) & (h <= 40) & (s >= .3) & (s <= .85) & (v <= .6)
+def _b(route, d, name, kind='oak', **kw):
+    stem = f'border{route}-tree-{name}-only'
+    cfg = dict(src=f'img/frontier-route/{d}/tree-{name}-only.webp', kind=kind)
+    if kind == 'pine': cfg.update(wood=None, tiers=kw.pop('tiers', 8))
+    elif kind == 'bamboo': cfg.update(wood=None, min_size=8, trunk_part=.3, canopy=.8, amp=.5, slow=1.7, jitter=1.4, res=2, no_inside=True)
+    else: cfg.update(wood=wood_bark, min_size=8, trunk_part=.3, canopy=.88)   # a low leaf layer of a wide maple sways too (only clumps centred in the lowest 30% stay with the trunk)
+    cfg.update(kw); TREES[stem] = cfg
+for n in ('01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'): _b('12', 'zone1-2-v9', n, res=2)
+_b('12', 'zone1-2-v9', '13', 'bamboo')
+for n in ('01', '02', '03', '04'): _b('12', 'zone1-2-v9', 'mass-' + n, amp=.5, res=2)
+_b('23', 'zone2-3-v5', '01', res=2); _b('23', 'zone2-3-v5', '04', res=2)
+for n, t in (('02', 8), ('03', 7), ('05', 6), ('06', 8), ('07', 8), ('08', 8), ('09', 8), ('10', 8), ('11', 8), ('12', 6)): _b('23', 'zone2-3-v5', n, 'pine', tiers=t)
+
 def load(path):
     im = Image.open(ROOT / path).convert('RGBA')
     return np.asarray(im)
@@ -239,6 +259,7 @@ def split_one(stem, cfg, debug=None):
     dist_out = ndi.distance_transform_edt(A >= 128)
     canopy_zone = ndi.binary_dilation(foliage, iterations=int(r_in * 2)) if foliage.any() else foliage
     inside = (A >= 128) & (dist_out >= r_in) & canopy_zone
+    if cfg.get('no_inside'): inside[:] = False         # E6: a thin, airy picture (bamboo leaves) has no solid canopy to hide a hole in - the dark copy would only show as a ghost of every moved leaf star
 
     out = np.zeros((H, W, 4), np.uint8)
     out[..., 0] = label_full; out[..., 1] = np.where(inside, 255, 0); out[..., 3] = 255
@@ -262,7 +283,7 @@ def split_one(stem, cfg, debug=None):
         p['w'] = round(0.35 + (1 - 0.35) * d, 4)                                   # lerp(0.35, 1, min(distance, 1))
         p['h'] = round(float(np.clip((bot - p['cy']) / float(th), 0, 1)), 4)         # height above the foot, 0..1
         p['cx'] = round(p['cx'], 1); p['cy'] = round(p['cy'], 1)
-    meta = dict(version=1, stem=stem, amp=cfg.get('amp', 1.0), source=cfg['src'], width=W, height=H, kind=kind,
+    meta = dict(version=1, stem=stem, amp=cfg.get('amp', 1.0), slow=cfg.get('slow', 1.0), jitter=cfg.get('jitter', 0.0), res=cfg.get('res', 1), source=cfg['src'], width=W, height=H, kind=kind,
                 visible=[int(left), int(top), int(right), int(bot)], foot=[round(foot[0], 1), foot[1]],
                 height_px=int(th), pieces=pieces, trunk=1,
                 fingerprint=alpha_fingerprint(A), fp_grid=FP,

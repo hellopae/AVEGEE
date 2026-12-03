@@ -72,15 +72,16 @@ export function fingerprintGap(meta, rgba, W, H) {
 }
 /** The offsets of every piece of one tree at one pose tick, in WHOLE tree-pixels: { dx[], dy[] } indexed like meta.pieces; the lean is the tree's current lean. */
 export function poseOf(meta, tSec, left, top, w, h, lean, amp = 1) {
-  const n = meta.pieces.length, dx = new Int16Array(n), dy = new Int16Array(n), vis = meta.visible, H = meta.height, W = meta.width;
-  const hp = meta.height_px;
+  const n = meta.pieces.length, dx = new Float32Array(n), dy = new Float32Array(n), vis = meta.visible, H = meta.height, W = meta.width;   // E6: halves of a tree-pixel exist for big sprites (meta.res)
+  const hp = meta.height_px, slow = meta.slow || 1, jitter = meta.jitter || 0, res = meta.res || 1;
   for (let i = 0; i < n; i++) {
     const p = meta.pieces[i];
     const wx = left + (p.cx / W) * w, wy = top + (p.cy / H) * h;      // map units of the clump's centre
     const fromTop = (p.cy - vis[1]) / hp * 100;
     const wind = windAt(tSec, alongOf(wx, wy), gustY(fromTop));
-    const phase = 2 * Math.PI * (tSec / 1.54 - alongOf(wx, wy) / 69);
-    const o = clumpOffset(meta.kind, p.w, p.h, lean, wind.breeze, wind.gust, phase, amp);
+    // E6: a grove (meta.slow > 1) swings on a longer period and every clump keeps its own beat (meta.jitter radians, a fixed hash of the clump id); a plain tree has neither
+    const phase = 2 * Math.PI * (tSec / (1.54 * slow) - alongOf(wx, wy) / 69) + (jitter ? jitter * Math.sin(p.id * 2.399) : 0);
+    const o = clumpOffset(meta.kind, p.w, p.h, lean, wind.breeze, wind.gust, phase, amp, res);
     dx[i] = o.dx; dy[i] = o.dy;
   }
   return { dx, dy };
