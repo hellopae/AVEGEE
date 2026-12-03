@@ -125,13 +125,18 @@ def town_mouse(pg, a, b, frames=None):
     if frames is not None: frames.append(pg.screenshot())
     pg.evaluate(SAMPLE, [50, 0])
     pg.mouse.click(c[0], c[1])
-    last, still = None, 0
+    last, still, resumed = None, 0, 0
     for i in range(100):
         pg.wait_for_timeout(250)
         if frames is not None and i < 24: frames.append(pg.screenshot())
         if i % 4 == 3:
             pos = pg.evaluate("()=>[G.player.x,G.player.y]")
             if math.hypot(pos[0] - b[0], pos[1] - b[1]) <= 14: break
+            if pg.evaluate("()=>document.querySelectorAll('dialog[open]').length") and resumed < 3:    # a story pop-up opened mid-walk and paused the game: read it to the end, then tap the far landing again
+                dismiss(pg); pg.evaluate("()=>{G.paused=false}"); resumed += 1
+                c = on_screen(pg, b); pg.evaluate("([x,y])=>{for(let k=0;k<6;k++){const e=document.elementFromPoint(x,y);if(!e||e.tagName==='CANVAS')break;e.style.pointerEvents='none';}}", c)
+                pg.mouse.click(c[0], c[1]); last, still = None, 0
+                continue
             still = still + 1 if last and math.hypot(pos[0] - last[0], pos[1] - last[1]) < .5 and math.hypot(pos[0] - a[0], pos[1] - a[1]) > 20 else 0
             last = pos
             if still >= 2: break          # walked and stopped: the game snapped the goal to the nearest floor (a landing point just off the deck)
@@ -164,6 +169,9 @@ def hold_keys(pg, get_pos, goal, seconds, dead=10, way=None):
         for k in want - held: pg.keyboard.down(k)
         held = want
         pg.wait_for_timeout(40); t += 0.04
+        if int(t * 25) % 12 == 0 and pg.evaluate("()=>document.querySelectorAll('dialog[open]').length"):      # a story pop-up opened mid-walk: read it out, let go of the keys, carry on
+            for k in held: pg.keyboard.up(k)
+            held = set(); dismiss(pg); pg.evaluate("()=>{if(window.G)G.paused=false}")
     for k in held: pg.keyboard.up(k)
     return trace
 
