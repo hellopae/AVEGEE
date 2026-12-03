@@ -120,13 +120,20 @@ test('regional kitchen workers hand off one portion and reach the mouth with the
       for(let t=0;t<=end;t++){
         event.elapsed=t;
         const pose=workerMealPose(actor,48)?.pose;
+        assert.equal(Boolean(pose),t<end,zone+' '+actor.mealMotion.role+' ended at '+t+' ms');
         if(pose===previous)continue;
         if(previous)runs.push({pose:previous,start,end:t});
         previous=pose;start=t;
       }
+      const expected=actor===server
+        ? ['hold','offer','idle']
+        : ['idle','catch','receive','lift','openMouth','biteFood','bittenFood','swallow'];
+      assert.deepEqual(runs.map(run=>run.pose),expected,zone+' '+actor.mealMotion.role);
       for(const [i,run] of runs.entries()){
         assert.ok(run.end-run.start>=110,zone+' '+run.pose+' on screen too briefly');
-        if(runs[i+2]?.pose===run.pose)assert.ok(runs[i+2].start-run.start>=250);
+        if(runs[i+2]?.pose===run.pose){
+          assert.ok(runs[i+2].start-run.end>=250,zone+' '+run.pose+' appeared again too soon');
+        }
       }
     }
     for(const [elapsed,cue] of [
