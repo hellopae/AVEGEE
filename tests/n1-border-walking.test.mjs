@@ -139,3 +139,29 @@ test('N1 5: zone 1 shadow ground - stone yards take a tree shadow, lava / the so
   assert.equal(shadowFloorFor('th', walk)(1000, 1825), true, 'zone 1 = ground OR walk floor');
   assert.equal(shadowFloorFor('asia', walk), walk, 'other zones use the walk floor only');
 });
+
+test('N1 3: city bridge decks (zones 1-4, decks A-E): arrow keys steered along the deck (stepTo, 5 units a frame) cross it - the key does not stick to the rail on a slanted deck', () => {
+  const g = createGame(); bindZone(() => g.zone);
+  const decks = z => z === 'th' ? [...BRIDGE_RAILS.th, ...BRIDGE_RAILS.asia.slice(1)] : BRIDGE_RAILS[z];
+  const KEYS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]].map(([x, y]) => { const n = Math.hypot(x, y); return [x / n, y / n]; });
+  let walks = 0;
+  for (const zone of ['th', 'asia', 'west', 'cyberhell']) {
+    TL.applyTownZoneLayout(zone, undefined, true); W.resetWalk(); W.setBlocks([], []); W.setNpcDiscs([]);
+    for (const [bi, b] of decks(zone).entries()) for (const way of [b.path, [...b.path].reverse()]) {
+      const P = { x:way[0][0], y:way[0][1] }, goal = way.at(-1);
+      if (!W.canWalk(P.x, P.y) || !W.canWalk(goal[0], goal[1])) continue;
+      let k = 1, steps = 0, still = 0;
+      while (Math.hypot(goal[0] - P.x, goal[1] - P.y) > 8 && steps++ < 600) {
+        while (k < way.length - 1 && Math.hypot(way[k][0] - P.x, way[k][1] - P.y) < 10) k++;
+        const dx = way[k][0] - P.x, dy = way[k][1] - P.y;
+        const key = KEYS.reduce((best, c) => (c[0] * dx + c[1] * dy > best[0] * dx + best[1] * dy ? c : best));
+        const bx = P.x, by = P.y; W.stepTo(P, key[0] * 5.12, key[1] * 5.12, true);
+        still = Math.hypot(P.x - bx, P.y - by) < .2 ? still + 1 : 0;
+        if (still > 4) break;
+      }
+      walks++;
+      assert.ok(Math.hypot(goal[0] - P.x, goal[1] - P.y) <= 8, `${zone} deck ${bi}: keys stuck at (${P.x.toFixed(0)},${P.y.toFixed(0)}) of ${goal.map(Math.round)}`);
+    }
+  }
+  assert.ok(walks >= 30, 'walks ' + walks);
+});
