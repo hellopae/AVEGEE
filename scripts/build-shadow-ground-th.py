@@ -6,7 +6,7 @@
 
 Nothing is drawn: the mask is read from the painted ground (img/map-zone1/v7r tiles, 9830x6554 = 2.56 px per world unit) by colour - the warm cobble / earth / plank
 of floor is a narrow band of hue and brightness, the cliff faces (darker, redder), lava (brighter, redder), the purple soul river and the blue falls are not.
-White-grey snow yards of the ice quarter count as floor too.  Small specks (a leaf, a stone) are closed, small islands dropped, and the result is stored at the
+The grey ice yards are not read from colour (clouds and snowy cliffs share it): the walk floor covers them.  Small specks (a leaf, a stone) are closed, small islands dropped, and the result is stored at the
 4-unit cell the shadow clip samples (960x640, alternating runs, first run = no ground).  At run time the game also treats the walk floor (townFloorAt) as ground,
 so a path or bridge deck that the colours miss still takes a shadow.  Never touches artwork."""
 import hashlib, json, sys
@@ -36,8 +36,9 @@ H = np.zeros_like(V); m = d > 1e-6
 rc = (mx == r_) & m; gc = (mx == g_) & m & ~rc; bc = m & ~rc & ~gc
 H[rc] = ((g_ - b_)[rc] / d[rc]) % 6; H[gc] = ((b_ - r_)[gc] / d[gc]) + 2; H[bc] = ((r_ - g_)[bc] / d[bc]) + 4; H *= 60
 warm = (H >= 19) & (H <= 36) & (S > .38) & (S < .82) & (V >= .55)
-snow = (S < .22) & (V > .5) & (H > 180) & (H < 270)
-ground = warm | snow
+# (snow was tried: the grey-white of the ice quarter is also the colour of clouds and of snow on cliffs and tree tops, which spilled over the edge.  The ice yards are walkable,
+#  so the run-time union with the walk floor covers them without any guess from colour.)
+ground = warm
 ground = ndi.binary_closing(ground, np.ones((9, 9)))          # specks of leaf / stone / crack
 ground = ndi.binary_opening(ground, np.ones((7, 7)))          # thin warm edges of cliffs and lava seams
 lab, n = ndi.label(ground)
