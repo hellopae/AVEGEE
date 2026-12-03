@@ -1,4 +1,5 @@
-import { TOWN_SIZE, TOWN_DAIS, townContains, townPathCell } from './town-layout.js?v=k1d';
+import { TOWN_SIZE, TOWN_DAIS, townContains, townPathCell, townLayoutZone } from './town-layout.js?v=k1d';
+import { BRIDGE_RAILS } from './town-bridge-rails.js';
 // walk.js — พื้นที่ที่เดินได้ (6 ก.ย. 2569)
 // เดิมยมบาทเดินทะลุลาวากับแม่น้ำวิญญาณได้ ทำให้ฉากเสียความหมาย
 //
@@ -151,11 +152,17 @@ function roomAround(x, y) {
   }
   return least;
 }
+const FOOT_REACH = 180;      // footholds only where a bridge is within this many units (the landing roads at both ends too): the rest of the map paths exactly as it did
 function placeFootholds(G) {
   const rowStep = COLS, open = new Uint8Array(G);
+  // zone 1 (th) only has its ice-gate arch in the rail table; its four stone bridges stand at the same places as the east city's decks B-E (the table of 'asia'), so those count too
+  const zone = townLayoutZone(), decks = [...(BRIDGE_RAILS[zone] || []), ...(zone === 'th' ? BRIDGE_RAILS.asia.slice(1) : [])].map(b => b.rect);
+  if (!decks.length) return;
+  const nearDeck = (x, y) => decks.some(r => x >= r[0] - FOOT_REACH && x <= r[2] + FOOT_REACH && y >= r[1] - FOOT_REACH && y <= r[3] + FOOT_REACH);
   for (let cy = 0; cy < ROWS; cy++)
     for (let cx = 0; cx < COLS; cx++) {
       const k = cy * rowStep + cx;
+      if (!nearDeck(cx * CELL + CELL / 2, cy * CELL + CELL / 2)) continue;
       // boundary = some 8-neighbour centre differs from this one (a wholly blocked or wholly open surrounding needs nothing)
       let differs = false;
       for (let dy = -1; dy <= 1 && !differs; dy++)

@@ -98,9 +98,13 @@ def boot_town(p, zone, w, h):
     pg.on('response', lambda r: errs.append('http %d %s' % (r.status, r.url)) if r.status >= 400 else None)
     pg.evaluate("()=>{for(const k of ['th','asia','west','cyberhell'])G.zoneIntroSeen[k]=true;}")
     q5.goto_zone(pg, zone)
+    pg.wait_for_timeout(1500)
+    dismiss(pg)
+    pg.evaluate("()=>{G.paused=false}")      # the zone-arrival story leaves the game paused until it is read; the walk tests are not about that pop-up
     return browser, pg, errs
 
 def place_town(pg, pt):
+    dismiss(pg)
     pg.evaluate("([x,y])=>{const P=G.player;P.x=x;P.y=y;P.tx=null;P.path=null;}", pt)
     pg.wait_for_timeout(1500)
 
@@ -117,7 +121,7 @@ def town_mouse(pg, a, b, frames=None):
     place_town(pg, a)
     c = on_screen(pg, b)
     # a HUD button (the overview, the minimap ...) may sit over the far landing on this camera: the click is meant for the map, so that one element is made click-through for the test
-    pg.evaluate("([x,y])=>{const e=document.elementFromPoint(x,y);if(e&&e.tagName!=='CANVAS')e.style.pointerEvents='none'}", c)
+    pg.evaluate("([x,y])=>{for(let k=0;k<6;k++){const e=document.elementFromPoint(x,y);if(!e||e.tagName==='CANVAS')break;e.style.pointerEvents='none';}}", c)
     if frames is not None: frames.append(pg.screenshot())
     pg.evaluate(SAMPLE, [50, 0])
     pg.mouse.click(c[0], c[1])
