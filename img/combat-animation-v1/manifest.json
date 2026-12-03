@@ -1424,13 +1424,13 @@
       }
     },
     "boss:asia:boss-tester": {
-      "src": "img/boss-combat-v1/asia/boss-tester.webp",
-      "frameWidth": 384,
+      "src": "img/boss-combat-v1/asia/boss-tester-v2.webp",
+      "frameWidth": 576,
       "frameHeight": 512,
       "cols": 3,
       "rows": 4,
       "anchor": [
-        192,
+        288,
         484
       ],
       "bodyHeight": 337,
