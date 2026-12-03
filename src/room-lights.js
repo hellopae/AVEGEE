@@ -3,6 +3,7 @@
 // a small compact blob of very bright, glowing colour (a flame core, a lantern, a neon orb) is a light; a soft halo is breathed over it, so a glow can never be anywhere the picture has no light.
 // Big bright areas (lava fields, ice blocks, sun on snow, a lit window) and thin streaks are not lights: the area / shape filters throw them out.
 // Pure functions (findLightsIn) are separate from the canvas reading (findLights) so a test can feed pixels.
+import { LossMap } from './gpu-budget.js';
 export const LIGHT_SCAN = Object.freeze({
   width:480,            // the picture is read at this width (once per picture, cached)
   minArea:4, maxArea:230, maxNeonArea:110, maxAspect:4.5, minFill:.42, maxSize:17,   // in pixels of the scan
@@ -102,7 +103,7 @@ export function lightLevel(kind, i, timeMs) {
   return .74 + .26 * Math.sin(t * (1.1 + noise(i + 9) * .8) + ph) * Math.sin(t * .37 + ph * .5 + 1) ** 2;
 }
 
-const sprites = new Map();
+const sprites = new LossMap();   // T1c: forgotten on a GPU loss, so the halos are baked again
 /** One shared soft halo per kind (a 64 px radial gradient); null when there is no canvas. */
 export function lightSprite(kind) {
   if (sprites.has(kind)) return sprites.get(kind);

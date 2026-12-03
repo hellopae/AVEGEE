@@ -4,6 +4,7 @@
 // The picture file is never touched. Every position is a share (0..1) of the picture, read from the picture: lamps, flames and crystals at their painted places, particles only inside the openings (never over a pillar, a roof, a wall or a bench).
 // Reduced motion and the weather switch: nothing is mounted at all (the picture stays exactly as drawn). The loop stops when the dialog closes.
 import { weatherEnabled } from './map-ambient.js';
+import { gpuLossEpoch } from './gpu-budget.js';   // T1c: the halo sprites are baked canvases - bake them again after a GPU loss
 
 const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 /** The three pavilion pictures share one frame: pillars at the sides, lanterns hanging in front of the side openings, a view over the low wall between the middle pillars. */
@@ -63,8 +64,9 @@ export function mountInteriorFx(scene, bg, src, { reduced = prefersReduced, enab
   const glowCv = mk('screen'), airCv = mk('normal');
   bg.after(glowCv, airCv);
   const glowC = glowCv.getContext('2d'), airC = airCv.getContext('2d');
-  const halos = { warm:sprite(GLOW_RGB.warm.join(','), false), cool:sprite(GLOW_RGB.cool.join(','), true) };
-  const spray = sprite('255,255,255', true);
+  let halos, spray, bakedAt = -1;
+  const bake = () => { bakedAt = gpuLossEpoch(); halos = { warm:sprite(GLOW_RGB.warm.join(','), false), cool:sprite(GLOW_RGB.cool.join(','), true) }; spray = sprite('255,255,255', true); };
+  bake();
   const winBox = bboxOf(spec.windows), airSpec = spec.air || {};
   let W = 0, H = 0, raf = 0, dead = false, last = -1e9, t0 = performance.now();
   const size = () => {
@@ -79,6 +81,7 @@ export function mountInteriorFx(scene, bg, src, { reduced = prefersReduced, enab
     if (!scene.isConnected) { api.destroy(); return; }
     raf = requestAnimationFrame(draw);
     if (document.hidden || now - last < frameMs || !size()) return;
+    if (bakedAt !== gpuLossEpoch()) bake();
     last = now; const t = now - t0;
     glowC.clearRect(0, 0, W, H);
     spec.glow.forEach(([u, v, r, kind], i) => {
