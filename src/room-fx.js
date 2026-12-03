@@ -10,16 +10,21 @@ import { sceneWeatherCap, atmosphereBudget } from './scene-atmosphere.js';
 import { roomWindAt } from './room-tree-wind.js';
 import { gpuLossEpoch } from './gpu-budget.js';
 import { openAreasOf } from './room-open-areas.js';
+import { findLights, lightLevel, lightSprite } from './room-lights.js';
 
 export const ROOM_FX = Object.freeze({
   maxPixels:110000,            // each off-screen layer
   frameMs:55,                  // shortest weather update interval; the room still draws every frame
   shadowFrameMs:130,
   lavaFrameMs:190,
+  glowFrameMs:70,              // E4: the lamps / torches / neon of the picture breathe at ~14 Hz updates (they are soft, it reads smooth)
+  glow:Object.freeze({ warm:.62, cool:.58, violet:.58 }),   // peak opacity of one halo (room-lights.js sprites are already soft)
+  glowMin:.018,                // smallest halo radius (a share of the picture width)
   maxParticles:Object.freeze({ west:200, cyberhell:220 }),
   leaves:Object.freeze({ count:14, fall:Object.freeze([14, 26]), size:Object.freeze([3, 5.5]) }),   // Zone 1 leaves (per room, before the area share)
   // Zone 2's map renderer paints both cloud shadows and sun shafts.
-  effects:Object.freeze({ th:Object.freeze(['cloud', 'leaves', 'lava']), asia:Object.freeze(['cloud']), west:Object.freeze(['snow']), cyberhell:Object.freeze(['rain']) }),
+  // E4: every zone's rooms also light their own lamps (room-lights.js reads them from the picture): warm torches and lanterns in 1-2, cold-blue lanterns too in 3, neon orbs and lamps in 4.
+  effects:Object.freeze({ th:Object.freeze(['cloud', 'leaves', 'lava', 'lights']), asia:Object.freeze(['cloud', 'lights']), west:Object.freeze(['snow', 'lights']), cyberhell:Object.freeze(['rain', 'lights']) }),
 });
 const noise = n => { const f = Math.sin(n * 127.1 + 311.7) * 43758.5453; return f - Math.floor(f); };
 const mod = (n, d) => ((n % d) + d) % d;
@@ -81,21 +86,23 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
     const values = points.map(point => point[axis]);
     return [clamp(Math.min(...values)), clamp(Math.max(...values))];
   });
-  const [[left, right], [top, bottom]] = bounds;
+  const hasLights = effects.includes('lights');
+  const [[left, right], [top, bottom]] = hasLights ? [[0, 1], [0, 1]] : bounds;   // a lamp can hang anywhere in the picture: the layer then covers the whole box
   if (right <= left || bottom <= top) return NOOP;
 
   const leafBoxes = areas.leaves.map(([a, b, c, d]) => { const p = toBox([a, b]), q = toBox([c, d]); return [Math.min(p[0], q[0]), Math.min(p[1], q[1]), Math.max(p[0], q[0]), Math.max(p[1], q[1])]; });
-  let sky = null, air = null, lava = null, composed = null, composeCtx = null, epoch = -1, sizeKey = '', drawnAt = -1e9, clock = 0, last = null;
-  let nextShadows = 0, nextLava = 0, visible = false;
+  let sky = null, air = null, lava = null, glow = null, composed = null, composeCtx = null, epoch = -1, sizeKey = '', drawnAt = -1e9, clock = 0, last = null;
+  let nextShadows = 0, nextLava = 0, nextGlow = 0, visible = false, lamps = null, lampsFor = null;
   const rebuild = box => {
     const key = `${Math.round(box.w)}x${Math.round(box.h)}`;
     if (epoch === gpuLossEpoch() && key === sizeKey && composed) return;
     epoch = gpuLossEpoch(); sizeKey = key; drawnAt = -1e9;
-    nextShadows = nextLava = clock;
+    nextShadows = nextLava = nextGlow = clock;
     sky = effects.includes('cloud') && floor.length ? layerFor(box.w, box.h, floor, 34) : null;
     air = hasAir ? layerFor(box.w, box.h, airAreas, 14) : null;
     lava = effects.includes('lava') ? layerFor(box.w, box.h, lavaAreas, 8) : null;
-    const layers = [sky, air, lava].filter(Boolean);
+    glow = hasLights ? layerFor(box.w, box.h, [[[0, 0], [1, 0], [1, 1], [0, 1]]], 1) : null;
+    const layers = [sky, air, lava, glow].filter(Boolean);
     composed = layers[0].cv;
     composeCtx = null;
     if (layers.length > 1) {
@@ -111,7 +118,8 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
     const dt = last === null ? 0 : Math.max(0, Math.min(100, t - last)); last = t; clock += dt;   // a long stall does not make the weather jump
     const repaintSky = sky && clock >= nextShadows;
     const repaintLava = lava && bg && clock >= nextLava;
-    if (!repaintSky && !air && !repaintLava) return;
+    const repaintGlow = glow && bg?.naturalWidth && clock >= nextGlow;
+    if (!repaintSky && !air && !repaintLava && !repaintGlow) return;
     if (repaintSky) {
       nextShadows = clock + ROOM_FX.shadowFrameMs;
       const { ctx: c, cv } = sky; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
@@ -149,9 +157,25 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
       c.restore();
       maskLayer(lava);
     }
+    if (repaintGlow) {
+      nextGlow = clock + ROOM_FX.glowFrameMs;
+      const { ctx: c, cv } = glow; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
+      if (lampsFor !== bg) {   // read the picture once (room-lights.js caches per picture), then put every light into the drawn box (crop, mirror)
+        lampsFor = bg;
+        lamps = findLights(bg, zone).map((L, i) => { const [x, y] = toBox([L.u, L.v]); return { ...L, i, x, y, rad:Math.max(ROOM_FX.glowMin, L.r * 2.4) / crop[2] }; });
+      }
+      for (const L of lamps) {
+        if (L.x < -.02 || L.x > 1.02 || L.y < -.02 || L.y > 1.02) continue;                  // outside the cropped view of this room
+        const img = lightSprite(L.kind); if (!img) continue;
+        const rad = L.rad * cv.width, level = lightLevel(L.kind, L.i, clock);
+        c.globalAlpha = Math.min(1, ROOM_FX.glow[L.kind] * level);
+        c.drawImage(img, L.x * cv.width - rad, L.y * cv.height - rad, rad * 2, rad * 2);
+      }
+      c.globalAlpha = 1;
+    }
     if (composeCtx) {
       composeCtx.clearRect(0, 0, composed.width, composed.height);
-      for (const layer of [sky, air, lava]) if (layer) composeCtx.drawImage(layer.cv, 0, 0);
+      for (const layer of [sky, air, lava, glow]) if (layer) composeCtx.drawImage(layer.cv, 0, 0);
     }
   };
   const update = (box, t, { bg, paused = false } = {}) => {
@@ -175,8 +199,9 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
   };
   return {
     active:true, effects,
-    layers: () => ({ sky, air, lava }),   // (tests, evidence)
-    destroy() { visible = false; sky = air = lava = composed = composeCtx = null; },
+    layers: () => ({ sky, air, lava, glow }),   // (tests, evidence)
+    lamps: () => lamps,                          // the lights found in the picture, in 0..1 of the drawn box (tests, evidence)
+    destroy() { visible = false; sky = air = lava = glow = composed = composeCtx = lamps = lampsFor = null; },
     update, surface:() => visible ? composed : null,
     draw(ctx, box, t, options) {
       update(box, t, options);
