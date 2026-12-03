@@ -1,0 +1,38 @@
+nira-th-hybrid.webp
+size: 1350, 1404
+filter: Linear, Linear
+repeat: none
+walk-4
+bounds: 3, 3, 308, 444
+walk-8
+bounds: 314, 3, 308, 444
+walk-1
+bounds: 625, 3, 308, 440
+walk-5
+bounds: 936, 3, 308, 440
+walk-3
+bounds: 3, 450, 308, 439
+walk-7
+bounds: 314, 450, 308, 439
+walk-2
+bounds: 625, 450, 314, 434
+walk-6
+bounds: 942, 450, 314, 434
+head-walk-left
+bounds: 3, 892, 268, 320
+idle-2
+bounds: 274, 892, 172, 242
+idle-3
+bounds: 449, 892, 171, 242
+idle-4
+bounds: 623, 892, 171, 242
+idle-1
+bounds: 797, 892, 166, 240
+head-idle-1
+bounds: 966, 892, 157, 186
+head-idle-2
+bounds: 1126, 892, 154, 186
+head-idle-3
+bounds: 3, 1215, 155, 186
+head-idle-4
+bounds: 161, 1215, 155, 186
