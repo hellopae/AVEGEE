@@ -44,19 +44,27 @@ test('E2 the wake is 0 at rest, full at the drift peak speed, and the Fast trave
  assert.equal(travelWake({phase:'approach',progress:.5}),1);assert.ok(travelWake({phase:'approach',progress:1})<.01,'it has stopped when it docks');
 });
 
-test('E2 drawBoat: a negative wake draws exactly what it drew before; a moving boat adds strokes, a stopped one only a faint ring',()=>{
+// E7-7: the wake is stamped from three soft sprites baked once (no strokes).  Node has no canvas: a tiny document stub hands out recording 2d contexts that support gradients.
+const bakes=[];
+globalThis.document??={createElement:()=>{const c={width:0,height:0,stops:0};c.getContext=()=>new Proxy({},{get:(o,k)=>k==='createRadialGradient'?()=>({addColorStop(){c.stops++;}}):k in o?o[k]:()=>{},set:(o,k,v)=>(o[k]=v,true)});bakes.push(c);return c;}};
+test('E2/E7-7 drawBoat: a negative wake draws exactly what it drew before; a moving boat is stamped from soft sprites (no strokes), a stopped one only a faint ring',()=>{
  const legacy=recorder();drawBoat(legacy.ctx,100,100,1000,0,true,false);
  const off=recorder();drawBoat(off.ctx,100,100,1000,0,true,false,-1);
  assert.deepEqual(off.calls,legacy.calls,'reduced motion / unknown callers see no wake');
  const rest=recorder();drawBoat(rest.ctx,100,100,1000,0,true,false,0);
  const sail=recorder();drawBoat(sail.ctx,100,100,1000,0,true,true,1);
- const strokes=r=>r.calls.filter(c=>c[0]==='stroke').length,fills=r=>r.calls.filter(c=>c[0]==='fill').length;
- assert.ok(strokes(rest)>strokes(legacy)&&strokes(rest)-strokes(legacy)<=3,'at rest: two faint rings');
- assert.ok(strokes(sail)>strokes(rest)+4&&fills(sail)>fills(legacy)+4,'sailing: bow arms, long wake lines, foam and spray');
+ const n=(r,k)=>r.calls.filter(c=>c[0]===k).length;
+ assert.equal(n(sail,'stroke')-n(legacy,'stroke'),0,'the wake adds not one stroked line');
+ assert.equal(n(sail,'ellipse')-n(legacy,'ellipse'),0,'nor a drawn ellipse');
+ const stamp=r=>n(r,'drawImage')-n(legacy,'drawImage');
+ assert.ok(stamp(rest)>=1&&stamp(rest)<=3,'at rest: two faint rings, '+stamp(rest));
+ assert.ok(stamp(sail)>stamp(rest)+8&&stamp(sail)<=24,'sailing: V of the wake, band, foam dots and spray, '+stamp(sail));
+ assert.equal(bakes.length,3,'three sprites (dot, ring, V) are baked once and then reused');
  const t0=recorder(),t1=recorder();drawBoat(t0.ctx,100,100,0,0,true,true,1);drawBoat(t1.ctx,100,100,700,0,true,true,1);
  assert.notDeepEqual(t0.calls,t1.calls,'the wake moves with time');
  const left=recorder(),right=recorder();drawBoat(left.ctx,100,100,300,0,false,true,1);drawBoat(right.ctx,100,100,300,0,true,true,1);
  assert.notDeepEqual(left.calls,right.calls,'the wake trails behind whichever way the bow points');
+ assert.equal(bakes.length,3,'still three: nothing is baked per frame');
 });
 
 test('E2 scene drives the boat only when the court is closed, never under reduced motion, and the wake follows the real speed',()=>{
