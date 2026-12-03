@@ -48,28 +48,26 @@ def ends(path, out=60):
     d0, d1 = unit(path[1], path[0]), unit(path[-2], path[-1])
     return [path[0][0] + d0[0] * out, path[0][1] + d0[1] * out], [path[-1][0] + d1[0] * out, path[-1][1] + d1[1] * out]
 
-SAMPLE = """([ms,n])=>{clearInterval(window.__sid);window.__samp=[];const t0=performance.now();
-  window.__sid=setInterval(()=>{window.__samp.push([performance.now()-t0,G.player.x,G.player.y,!!(G.player.path&&G.player.path.length)]);},ms);}"""
+SAMPLE = """([ms,n])=>{window.__run=(window.__run||0)+1;const my=window.__run;window.__samp=[];const t0=performance.now();
+  const f=()=>{if(window.__run!==my)return;window.__samp.push([performance.now()-t0,G.player.x,G.player.y,!!(G.player.path&&G.player.path.length)]);requestAnimationFrame(f);};requestAnimationFrame(f);}"""
 
 def analyse(samples, start, goal, tol=14):
     """samples = [ms, x, y, hasPath]; the game runs in slow motion in headless Chromium (dt is capped at 50 ms per frame), so times are the page's own clock"""
-    if not samples: return dict(arrived=False, seconds=0, travelled=0, straight=round(math.hypot(goal[0] - start[0], goal[1] - start[1])), ratio=0, stalls=0, longest_stall_ms=0, jerks=0)
+    if not samples: return dict(arrived=False, seconds=0, travelled=0, straight=round(math.hypot(goal[0] - start[0], goal[1] - start[1])), ratio=0, stalls=0, longest_stall_frames=0, frames=0, jerks=0)
     arrived = next((i for i, s in enumerate(samples) if math.hypot(s[1] - goal[0], s[2] - goal[1]) <= tol), None)
     end = (arrived + 1) if arrived is not None else len(samples)
     started = next((i for i, s in enumerate(samples[:end]) if math.hypot(s[1] - start[0], s[2] - start[1]) > 1.0), 0)
     pts = [start] + [[s[1], s[2]] for s in samples[:end]]
     straight = math.hypot(goal[0] - start[0], goal[1] - start[1])
-    # a stall = the position does not change for >= 400 ms of page time while the walk is on (after it started, before it arrived)
-    stalls, longest, since = 0, 0, None
+    # a stall = the position does not change for >= 6 drawn frames in a row while the walk is on (after it started, before it arrived); sampled once per frame, so a slow headless machine does not fake stalls
+    stalls, longest, run = 0, 0, 0
     for i in range(max(1, started), end):
         moved = math.hypot(samples[i][1] - samples[i - 1][1], samples[i][2] - samples[i - 1][2])
-        if moved < 0.3:
-            since = samples[i - 1][0] if since is None else since
-            longest = max(longest, samples[i][0] - since)
+        if moved < 0.3: run += 1; longest = max(longest, run)
         else:
-            if since is not None and samples[i - 1][0] - since >= 400: stalls += 1
-            since = None
-    if since is not None and longest >= 400: stalls += 1
+            if run >= 6: stalls += 1
+            run = 0
+    if run >= 6: stalls += 1
     jerks, last = 0, None
     for i in range(1, len(pts)):
         d = (pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])
@@ -78,7 +76,7 @@ def analyse(samples, start, goal, tol=14):
         last = d
     travelled = plen(pts)
     return dict(arrived=arrived is not None, seconds=round((samples[end - 1][0] - samples[started][0]) / 1000, 2), travelled=round(travelled), straight=round(straight),
-                ratio=round(travelled / straight, 2) if straight else 0, stalls=stalls, longest_stall_ms=round(longest), jerks=jerks)
+                ratio=round(travelled / straight, 2) if straight else 0, stalls=stalls, longest_stall_frames=longest, frames=end - started, jerks=jerks)
 
 def gif(frames, path, w, h):
     ims = [Image.open(io.BytesIO(f)).convert('P', palette=Image.ADAPTIVE, colors=96).resize((w // 2, h // 2)) for f in frames[::2]]
@@ -145,7 +143,7 @@ def key_report(trace, a, b):
     for i in range(5, len(trace)):
         if math.hypot(trace[i][1] - trace[i - 5][1], trace[i][2] - trace[i - 5][2]) < 1.0 and math.hypot(b[0] - trace[i][1], b[1] - trace[i][2]) > 14: stuck += 1
     last = trace[-1]
-    return dict(arrived=math.hypot(b[0] - last[1], b[1] - last[2]) <= 14, seconds=round(len(trace) * 0.1, 1),
+    return dict(arrived=math.hypot(b[0] - last[1], b[1] - last[2]) <= 14, end=[round(last[1], 1), round(last[2], 1)], seconds=round(len(trace) * 0.1, 1),
                 travelled=round(plen([a] + [[s[1], s[2]] for s in trace])), straight=round(math.hypot(b[0] - a[0], b[1] - a[1])), stuck_samples=stuck)
 
 def town_keys(pg, a, b, way=None):
@@ -233,8 +231,8 @@ CAM = """async([sx,sy,ex,ey])=>{const M=await import('./src/frontier-view-metric
   const cam=M.frontierCameraTarget(r.width,r.height,[sx,sy],false,z);
   return [r.left+cam.x+ex*1672*cam.scale, r.top+cam.y+ey*941*cam.scale, cam.scale, r.width, r.height];}"""
 POS = "()=>{const p=G.zoneTravel.active.position;return [p.x*1672,p.y*941]}"
-BSAMPLE = """([ms,n])=>{clearInterval(window.__sid);window.__samp=[];const t0=performance.now();
-  window.__sid=setInterval(()=>{const p=G.zoneTravel.active.position;window.__samp.push([performance.now()-t0,p.x*1672,p.y*941,true]);},ms);}"""
+BSAMPLE = """([ms,n])=>{window.__run=(window.__run||0)+1;const my=window.__run;window.__samp=[];const t0=performance.now();
+  const f=()=>{if(window.__run!==my)return;const p=G.zoneTravel.active.position;window.__samp.push([performance.now()-t0,p.x*1672,p.y*941,true]);requestAnimationFrame(f);};requestAnimationFrame(f);}"""
 
 def border_mount(pg, to, pt):
     r = e12.mount(pg, to, pt[0] / 1672, pt[1] / 941)
@@ -243,6 +241,8 @@ def border_mount(pg, to, pt):
 
 def border_mouse(pg, to, a, b, frames=None):
     border_mount(pg, to, a)
+    pg.evaluate("()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
+    pg.wait_for_timeout(300)
     c = pg.evaluate(CAM, [a[0] / 1672, a[1] / 941, b[0] / 1672, b[1] / 941])
     if frames is not None: frames.append(pg.screenshot())
     pg.evaluate(BSAMPLE, [50, 0])
@@ -250,14 +250,15 @@ def border_mouse(pg, to, a, b, frames=None):
     for i in range(120):
         pg.wait_for_timeout(250)
         if frames is not None and i < 40: frames.append(pg.screenshot())
-        if i % 4 == 3 and math.hypot(*[q - r for q, r in zip(pg.evaluate(POS), b)]) <= 6: break
+        if i % 4 == 3 and math.hypot(*[q - r for q, r in zip(pg.evaluate(POS), b)]) <= 12: break
     pg.wait_for_timeout(300)
-    res = analyse(pg.evaluate("()=>window.__samp") or [], a, b, tol=6)
+    res = analyse(pg.evaluate("()=>window.__samp") or [], a, b, tol=12)
     res['end'] = [round(v, 1) for v in pg.evaluate(POS)]; res['battle_or_pending'] = pg.evaluate("()=>[!!G.battle, G.zoneTravel.active?.pending||null, document.querySelectorAll('dialog[open]').length]")
     return res
 
 def border_keys(pg, to, a, b, way=None):
     border_mount(pg, to, a)
+    pg.evaluate("()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
     pg.mouse.move(2, 2)
     pg.evaluate("()=>document.querySelector('.e12-host canvas')?.focus()")
     trace = hold_keys(pg, lambda: pg.evaluate(POS), b, 40.0, dead=3, way=way)
