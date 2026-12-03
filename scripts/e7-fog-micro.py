@@ -25,6 +25,6 @@ JS = """async()=>{
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={'width': 1440, 'height': 900}); pg.goto(BASE); pg.wait_for_timeout(2500)
     r = pg.evaluate(JS); print('ms per fog repaint (incl. the extra compose drawImage):', r)
-    rate = 110.0
+    rate = 140.0
     for k, v in (r.items() if isinstance(r, dict) else []): print(f'  {k}: {v:.3f} ms per repaint -> {v / rate * 16.7:.4f} ms averaged per 60 Hz frame (repaint every {rate:.0f} ms)')
     b.close()

@@ -17,7 +17,7 @@ export const ROOM_FX = Object.freeze({
   frameMs:55,                  // shortest weather update interval; the room still draws every frame
   shadowFrameMs:130,
   lavaFrameMs:190,
-  fogFrameMs:110,              // E7: the low floor fog of zone 3 slides at ~9 Hz updates (it is one baked picture drawn twice; the room blits it every frame)
+  fogFrameMs:140,              // E7: the low floor fog of zone 3 slides at ~7 Hz updates (140 ms keeps the software-raster worst case under 0.3 ms per 60 Hz frame) (it is one baked picture drawn twice; the room blits it every frame)
   fog:Object.freeze({ alpha:.34, speed:Object.freeze([.011, -.007]) }),   // peak opacity of the baked banks; drift in picture widths per second (two banks, opposite ways)
   glowFrameMs:70,              // E4: the lamps / torches / neon of the picture breathe at ~14 Hz updates (they are soft, it reads smooth)
   glow:Object.freeze({ warm:.62, cool:.58, violet:.58 }),   // peak opacity of one halo (room-lights.js sprites are already soft)
