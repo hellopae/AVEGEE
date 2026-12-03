@@ -77,7 +77,10 @@ def cmd_video(out, seconds, x, y, zoom=2, w=900, h=640):
         pg.evaluate("()=>{for(const k of ['th','asia','west','cyberhell'])G.zoneIntroSeen[k]=true;}")
         q5.goto_zone(pg, 'west'); force(pg)
         at(pg, float(x), float(y), int(zoom), 3000)
-        t0 = pg.evaluate('performance.now()'); pg.wait_for_timeout(int(float(seconds) * 1000))
+        seen = []
+        for _ in range(int(float(seconds) * 2)):
+            pg.wait_for_timeout(500); seen.append(pg.evaluate("async()=>{const S=await import('./src/tree-sway.js');return [S.swayStats.pieces,S.swayStats.moving]}"))
+        print('trees on screen / moving, sampled every 0.5 s: on screen max', max(a for a, _ in seen), '| samples with at least one tree moving', sum(1 for _, m in seen if m), 'of', len(seen))
         ctx.close(); browser.close()
     webm = [os.path.join(vd, f) for f in os.listdir(vd) if f.endswith('.webm')][0]
     # the recording starts at page creation: cut from the moment the route view was up (about the last `seconds` + 0.5)
@@ -108,6 +111,21 @@ def cmd_layers(out, phase, trees='3,25,8,12,6,14'):
                 print('tree', n, flush=True)
             print(log)
         finally: browser.close()
+
+def cmd_towns(seconds=6):
+    """every request that answers >= 400 (and every console error) while the town of each of the four zones is on screen and then each border route is mounted"""
+    out = {}
+    with sync_playwright() as p:
+        browser, pg, log = open_route(p, 900, 640)
+        try:
+            for zone in ('th', 'asia', 'west', 'cyberhell'):
+                n0 = len(log['bad']); q5.goto_zone(pg, zone); pg.wait_for_timeout(int(float(seconds) * 1000))
+                out[zone] = log['bad'][n0:]
+            for to in ('asia', 'west', 'cyberhell'):
+                n0 = len(log['bad']); e12.mount(pg, to, .3, .4); pg.wait_for_timeout(2500); out['route->' + to] = log['bad'][n0:]
+            out['all responses >= 400 in the whole session'] = log['bad']; out['console errors'] = log['err']
+        finally: browser.close()
+    print(json.dumps(out, indent=1))
 
 def cmd_reduced(out):
     """reduced motion: two screenshots 2.5 s apart on a tree-rich spot; count the pixels that changed (FORCE = the strongest gust on every tree, so any sway would show)"""
@@ -140,4 +158,4 @@ def cmd_fps(secs, build):
         finally: browser.close()
 
 if __name__ == '__main__':
-    {'still': cmd_still, 'trees': cmd_trees, 'video': cmd_video, 'net': cmd_net, 'fps': cmd_fps, 'reduced': cmd_reduced, 'layers': cmd_layers}[sys.argv[1]](*sys.argv[2:])
+    {'still': cmd_still, 'trees': cmd_trees, 'video': cmd_video, 'net': cmd_net, 'fps': cmd_fps, 'reduced': cmd_reduced, 'layers': cmd_layers, 'towns': cmd_towns}[sys.argv[1]](*sys.argv[2:])

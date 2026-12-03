@@ -8,7 +8,8 @@ const previous='img/frontier-route/zone3-4-v2.webp';
 const job='b34',id='west:cyberhell',out=`tests/fixtures/${job}-redraw`,row=routeRow(id);
 const json=name=>JSON.parse(readFileSync(`${out}/${name}.json`));
 const sha=file=>createHash('sha256').update(readFileSync(file)).digest('hex');
-function webpSize(file){const b=readFileSync(file),kind=b.toString('ascii',12,16);if(kind==='VP8X')return [b.readUIntLE(24,3)+1,b.readUIntLE(27,3)+1];assert.equal(kind,'VP8 ');return [b.readUInt16LE(26)&16383,b.readUInt16LE(28)&16383];}
+function webpSize(file){const b=readFileSync(file),kind=b.toString('ascii',12,16);if(kind==='VP8X')return [b.readUIntLE(24,3)+1,b.readUIntLE(27,3)+1];if(kind==='VP8L'){const v=b.readUInt32LE(21);return [(v&16383)+1,((v>>14)&16383)+1];}   // E5: the Codex -notrees tiles are lossless
+ assert.equal(kind,'VP8 ');return [b.readUInt16LE(26)&16383,b.readUInt16LE(28)&16383];}
 test(`${job}: real 2x raster and generated tile provenance match shipped painting`,()=>{
  const audit=json('art-audit'),stitch=json('stitch-report');
  assert.deepEqual(webpSize(previous),[3344,1882]);assert.equal(audit.sha256,sha(previous));assert.equal(stitch.assetSHA256,audit.sha256);
