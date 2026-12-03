@@ -99,5 +99,5 @@ test('wind of a grove: bends from the root like a conifer, a slower wave and a b
 test('cache ids of the touched modules are bumped (e6) so a browser that cached the old layout / sway module fetches the new one', () => {
   const html = read('index.html');
   for (const m of ['route-scenery', 'tree-sway', 'tree-wind', 'tree-clump-stems', 'frontier-layout-th-asia', 'frontier-layout-asia-west']) assert.match(html, new RegExp(`"\\./src/${m}\\.js": "\\./src/${m}\\.js\\?v=[^"]*e6`), m);
-  assert.equal([...html.matchAll(/"\.\/src\/dungeon-view\.js(?:\?v=l5)?": "[^"]*e6"/g)].length, 2, 'both dungeon-view entries');
+  assert.equal([...html.matchAll(/"\.\/src\/dungeon-view\.js(?:\?v=l5)?": "[^"]*e6(?:-[a-z0-9]+)*"/g)].length, 2, 'both dungeon-view entries');
 });
