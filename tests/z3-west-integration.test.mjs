@@ -24,14 +24,14 @@ test('Z3: production west skin has all16 sprites/preloads and20 chunks; border 3
  assert.equal(ROUTE_GEOMETRY['west:cyberhell'].enabled,true);
 });
 
-test('Z3: owner grid preserves27328 cells, one component, small blocked reserves and no dilation',()=>{
+test('Z3: owner grid preserves 27328 + 1 cells (E7: the east end of bridge B), one component, small blocked reserves and no dilation',()=>{
  setup('west');assert.equal(L.townPathCell(),8);assert.deepEqual(walk.walkGridSize(),{cols:480,rows:320});
- assert.equal(TOWN_OWNER_MASK_META.dilate,0);assert.equal(TOWN_OWNER_MASK_META.walkable_cells,27328);
+ assert.equal(TOWN_OWNER_MASK_META.dilate,0);assert.equal(TOWN_OWNER_MASK_META.walkable_cells,27329);
  assert.equal(L.TOWN_ZONE_LAYOUT.west.patches,false);
- const {data,cols,rows}=L.TOWN_WALK_MASK;assert.equal(data.reduce((a,b)=>a+b,0),27328);
+ const {data,cols,rows}=L.TOWN_WALK_MASK;assert.equal(data.reduce((a,b)=>a+b,0),27329);
  const start=data.findIndex(x=>x),seen=new Set([start]),q=[start];
  for(let h=0;h<q.length;h++){const c=q[h],x=c%cols,y=c/cols|0;for(const n of [x?c-1:-1,x+1<cols?c+1:-1,y?c-cols:-1,y+1<rows?c+cols:-1])if(n>=0&&data[n]&&!seen.has(n)){seen.add(n);q.push(n);}}
- assert.equal(seen.size,27328);
+ assert.equal(seen.size,27329);
  const runtimeFloor=(x,y)=>{const deck=bridgeSurface('west',x,y);if(deck>=0)return deck===1;   // F13: bridge decks are narrow strips of their own
   return !daisBlocks(x,y,'west',L.TOWN_DAIS)&&(daisFloorAt(x,y,'west',L.TOWN_DAIS)||data[(y/8|0)*cols+(x/8|0)]===1);};
  for(let y=4;y<2560;y+=8)for(let x=4;x<3840;x+=8)assert.equal(L.townFloorAt(x,y),runtimeFloor(x,y),'owner mask stays authoritative outside the judgement sprite floor/rails');
