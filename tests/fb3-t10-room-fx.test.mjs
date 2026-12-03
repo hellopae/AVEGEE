@@ -28,7 +28,7 @@ test('every room picture of every zone has open areas (data), well formed, and t
 });
 
 test('the effect of each zone: 1 cloud shadows + leaves + lava + 2 light and shade + 3 snow + 4 rain', () => {
-  assert.deepEqual(roomEffectsOf('th'), ['cloud', 'leaves', 'lava', 'lights']); assert.deepEqual(roomEffectsOf('asia'), ['cloud', 'lights']); assert.deepEqual(roomEffectsOf('west'), ['snow', 'lights']);   // E4 added 'lights'
+  assert.deepEqual(roomEffectsOf('th'), ['cloud', 'leaves', 'lava', 'lights']); assert.deepEqual(roomEffectsOf('asia'), ['cloud', 'lights']); assert.deepEqual(roomEffectsOf('west'), ['snow', 'fog', 'lights']);   // E4 added 'lights', E7 the floor fog
   assert.deepEqual(roomEffectsOf('cyberhell'), ['rain', 'lights']);
   assert.deepEqual(roomEffectsOf('nowhere'), []);
   assert.ok(ROOM_FX.maxPixels <= 300000 && ROOM_FX.frameMs >= 40, 'a small canvas, ~30 fps');
@@ -76,7 +76,7 @@ test('wiring: room.js lays the weather over the picture, before the characters; 
 test('Zone 3: snow in the open air only - the closed tea hall has no floor to snow on, every other room snows on floor + view, never on a roof', () => {
   const tea = openAreasOf('img/tea-west-recovery.webp'); assert.equal(tea.floor, null); assert.ok(tea.outside.length >= 1, 'only the window looks out');
   const cx = new Proxy({ canvas:{ width:1000, height:600 }, getTransform:() => ({ a:1, d:1, b:0, c:0 }) }, { get:(t, k) => k in t ? t[k] : () => {}, set:() => true }), box = { ox:0, oy:0, w:800, h:450 };
-  const fx = makeRoomFx({ zone:'west', bgSrc:'img/tea-west-recovery.webp', reduced:() => false, enabled:() => true }); fx.draw(cx, box, 1000, {}); assert.deepEqual(fx.effects, ['snow', 'lights']); assert.ok(fx.layers().air && !fx.layers().sky);
+  const fx = makeRoomFx({ zone:'west', bgSrc:'img/tea-west-recovery.webp', reduced:() => false, enabled:() => true }); fx.draw(cx, box, 1000, {}); assert.deepEqual(fx.effects, ['snow', 'fog', 'lights']); assert.ok(fx.layers().air && !fx.layers().sky && !fx.layers().fog, 'the closed hall has no floor: no floor fog');
   const krata = makeRoomFx({ zone:'west', bgSrc:'img/rooms-wide/west-krata.webp', reduced:() => false, enabled:() => true }); krata.draw(cx, box, 1000, {}); assert.ok(krata.layers().air);
   assert.ok(ROOM_FX.maxParticles.west <= 220);
 });
