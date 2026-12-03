@@ -19,26 +19,33 @@ const L = {
     menu: [[84, 30, 209, 60], [88, 64, 213, 94], [92, 98, 217, 128], [96, 132, 221, 162], [100, 166, 225, 196]].map(a => R(...a)), others: [R(86, 288, 215, 337)], stageW: 360},
 };
 for (const [name, lay] of Object.entries(L)) {
-  test(`E8-1 ${name}: he stands right of the menu, ends at the owner's line, clear of Yama / menu / card, tablet clear of the defendant`, () => {
+  test(`E8-1 ${name}: old size (1.0x), ends at the owner's line, clear of Yama / Yama's card, tablet clear of the defendant, on Yama's ground line`, () => {
     const at = placeTrialWatson(lay); assert.ok(at, 'there is room');
     const body = bodyOf(at), menuR = Math.max(...lay.menu.map(m => m.r)), line = menuR + (lay.foe.l - menuR) * T.lineAt;
-    assert.ok(at.scale <= lay.s0 + 1e-9 && at.scale >= lay.s0 * T.floor, 'size between the floor and the old size: ' + (at.scale / lay.s0).toFixed(2));
+    assert.equal(at.scale, lay.s0, 'exactly the old size');
     assert.ok(body.r <= line + 1e-6, 'body ends at or before the line');
-    for (const b of [lay.you, ...lay.menu, ...lay.others]) assert.equal(hit(body, b), false, 'no overlap with ' + JSON.stringify(b));
-    assert.ok(at.footX > lay.you.r, 'to the right of Yama');
+    for (const b of [lay.you, ...lay.others]) assert.equal(hit(body, b), false, 'no overlap with ' + JSON.stringify(b));
+    assert.ok(body.l > lay.you.r, 'to the right of Yama');
     assert.ok(at.footX + T.tabletR * at.scale <= lay.foe.l, 'the held tablet does not reach the defendant');
+    assert.ok(body.r < lay.foe.l, 'body clear of the defendant');
     assert.equal(at.groundY, lay.you.b, 'on Yama\'s ground line');
   });
 }
-test('E8-1 desktop keeps most of the old size; he is never drawn larger than before', () => {
-  const at = placeTrialWatson(L['desktop 1920x1080']); assert.ok(at.scale / L['desktop 1920x1080'].s0 > .8);
-  const wide = placeTrialWatson({...L['desktop 1920x1080'], menu: []}); assert.ok(wide.scale <= L['desktop 1920x1080'].s0 + 1e-9);
+test('E8-1 at 1100 and 1366 the menu covers part of him (he is behind it)', () => {
+  for (const n of ['desktop 1100x700', 'desktop 1366x768']) { const at = placeTrialWatson(L[n]), b = bodyOf(at); assert.ok(L[n].menu.some(m => hit(b, m)), n + ' overlaps the menu'); }
 });
-test('E8-1 no room (menu runs right up to the defendant) -> null, the scan is skipped', () => {
-  const lay = L['desktop 1100x700']; assert.equal(placeTrialWatson({...lay, foe: R(360, 221, 587, 468), stageW: 587}), null);
+test('E8-1 the menu is not an obstacle: the same spot with or without menu rects when the line is the same', () => {
+  const lay = L['desktop 1100x700']; const a = placeTrialWatson(lay), b = placeTrialWatson({...lay, menu: [lay.menu.at(-1)]}); assert.equal(a.scale, b.scale);
 });
-test('E8-1 the scan code uses the placement, not the old spot beside Yama', () => {
+test('E8-1 he is never drawn larger than before and is moved left (not shrunk) when the defendant is close; null when there is no spot at all', () => {
+  const lay = L['desktop 1100x700'];
+  const close = placeTrialWatson({...lay, foe: R(430, 221, 587, 468)}); assert.ok(close); assert.equal(close.scale, lay.s0); assert.ok(close.footX + T.tabletR * close.scale <= 430);
+  assert.equal(placeTrialWatson({...lay, foe: R(160, 221, 587, 468)}), null, 'defendant right next to Yama: skipped');
+});
+test('E8-1 layering: the sprite sits behind the command menu (z-index below the menu\'s 25), takes no clicks, and the scan code uses the placement', () => {
   const src = readFileSync('src/watson-scan-dom.js', 'utf8');
+  assert.ok(T.z < 25, 'z ' + T.z); assert.match(src, /pointer-events:none;z-index:'\+TRIAL_WATSON\.z/);
+  assert.match(readFileSync('src/trial-comment8.css', 'utf8'), /\.trial-comment8 \.comment8-menu\{[^}]*z-index:25/);
   assert.match(src, /placeTrialWatson\(\{ you: R\(you\)/); assert.doesNotMatch(src, /W\.frame \* scale \* \.45/);
   assert.match(src, /comment8-menu button/);
 });

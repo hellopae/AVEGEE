@@ -15,7 +15,7 @@ function mount(frame) {
   sess.miss = 0; sess.t0 ??= performance.now();                                  // the clock starts when the sprite can first be placed
   if (!sess.el || sess.el.parentNode !== box.host) {                       // a repaint replaced the dialog's children: put the sprite back
     sess.el?.remove(); const el = document.createElement('i'); el.className = 'watson-scan-fx'; el.setAttribute('aria-hidden', 'true');
-    el.style.cssText = 'position:absolute;pointer-events:none;z-index:6;background-repeat:no-repeat;image-rendering:inherit';
+    el.style.cssText = 'position:absolute;pointer-events:none;z-index:'+TRIAL_WATSON.z+';background-repeat:no-repeat;image-rendering:inherit';
     if (getComputedStyle(box.host).position === 'static') box.host.style.position = 'relative';
     box.host.appendChild(el); sess.el = el;
   }
@@ -52,21 +52,22 @@ export function playWatsonBattleScan() {
       left: img.offsetLeft + img.offsetWidth / 2 - W.footX * scale, top: img.offsetTop + img.offsetHeight - W.footY * scale };
   });
 }
-/** E8 (owner 4 Dec): where WATSON-03 stands in the interrogation room.  Pure geometry (stage-local px) so it can be tested without a browser.
- *  He stands on Yama's ground line on the free floor between the command menu and the defendant: his body (idle width BODY_L..BODY_R around the foot) ends at the owner's
- *  line - a point 45 % of the way from the menu's right edge to the defendant's left edge - and clear of Yama, every menu button and Yama's card; the held tablet (to TABLET_R)
- *  stays clear of the defendant.  He is drawn as large as fits (at most the old size s0, at least FLOOR of it); null = no room, the scan is skipped.
- *  rects are {l,t,r,b}: you (Yama's .fig), foe (the defendant's .fig, optional), menu[] (visible command buttons), others[] (e.g. Yama's card), stageW. */
-export const TRIAL_WATSON = Object.freeze({ bodyL: 42, bodyR: 42, tabletR: 78, bodyH: 168, lineAt: .45, floor: .3, pad: 3 });
+/** E8 (owner 4 Dec; round 2 the same day, "ขนาดเท่าเดิม อยู่หลังเมนูได้บางส่วน"): where WATSON-03 stands in the interrogation room.  Pure geometry (stage-local px) so it can be tested without a browser.
+ *  He is drawn at his old size (s0, 1.0x) on Yama's ground line, right of the command menu, his body (idle width BODY_L..BODY_R around the foot) ending at the owner's line - a point 45 % of the way
+ *  from the menu's right edge to the defendant's left edge.  The menu is NOT an obstacle: he stands on the layer behind it (the sprite's z-index is below the menu's, 25) and the menu simply covers
+ *  part of him; he never takes a click (pointer-events:none).  He must stay clear of Yama, Yama's card and the defendant (the held tablet, to TABLET_R, may not reach the defendant's box);
+ *  if the line is too close to Yama / the defendant he is moved left as far as needed, and null (no scan) only when there is no such spot.
+ *  rects are {l,t,r,b}: you (Yama's .fig), foe (the defendant's .fig, optional), menu[] (the command buttons), others[] (e.g. Yama's card), stageW. */
+export const TRIAL_WATSON = Object.freeze({ bodyL: 42, bodyR: 42, tabletR: 78, bodyH: 168, lineAt: .45, pad: 3, z: 6 });
 const hit = (a, b, p) => a.l < b.r + p && a.r > b.l - p && a.t < b.b + p && a.b > b.t - p;
 export function placeTrialWatson({ you, foe, menu = [], others = [], stageW, s0 }) {
-  const T = TRIAL_WATSON, ground = you.b;
+  const T = TRIAL_WATSON, ground = you.b, s = s0;
   const menuR = menu.length ? Math.max(...menu.map(m => m.r)) : you.r;
   const foeL = foe ? foe.l : stageW;
   const line = menuR + (foeL - menuR) * T.lineAt;
-  const blockers = [you, ...menu, ...others];
-  for (let s = s0; s >= s0 * T.floor; s *= .97) {
-    const foot = line - T.bodyR * s, body = { l: foot - T.bodyL * s, r: foot + T.bodyR * s, t: ground - T.bodyH * s, b: ground };
+  const blockers = [you, ...others];
+  for (let foot = line - T.bodyR * s; foot - T.bodyL * s > you.l; foot -= 2) {
+    const body = { l: foot - T.bodyL * s, r: foot + T.bodyR * s, t: ground - T.bodyH * s, b: ground };
     if (foot + T.tabletR * s > foeL - T.pad) continue;
     if (blockers.some(b => hit(body, b, T.pad))) continue;
     return { scale: s, footX: foot, groundY: ground };
