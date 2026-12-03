@@ -119,14 +119,17 @@ def town_mouse(pg, a, b, frames=None):
     pg.wait_for_timeout(300)
     return analyse(pg.evaluate("()=>window.__samp") or [], a, b)
 
-def hold_keys(pg, get_pos, goal, seconds, dead=10):
-    """hold the arrow keys toward the goal, re-chosen every 100 ms from the real position (like a player steering); returns the position trace"""
-    trace, held, t = [], set(), 0.0
+def hold_keys(pg, get_pos, goal, seconds, dead=10, way=None):
+    """hold the arrow keys toward the next waypoint of the road (`way`, else straight at the goal), re-chosen every 100 ms from the real position (like a player steering); returns the position trace"""
+    trace, held, t, wi = [], set(), 0.0, 0
+    way = list(way or [goal])
     while t < seconds:
         x, y = get_pos()
         trace.append([t * 1000, x, y, True])
-        dx, dy = goal[0] - x, goal[1] - y
-        if math.hypot(dx, dy) <= 14: break
+        while wi < len(way) - 1 and math.hypot(way[wi][0] - x, way[wi][1] - y) <= max(10, dead + 4): wi += 1
+        tx, ty = way[wi]
+        dx, dy = tx - x, ty - y
+        if math.hypot(goal[0] - x, goal[1] - y) <= 14: break
         want = set()
         if abs(dx) > dead: want.add('ArrowRight' if dx > 0 else 'ArrowLeft')
         if abs(dy) > dead: want.add('ArrowDown' if dy > 0 else 'ArrowUp')
@@ -145,10 +148,10 @@ def key_report(trace, a, b):
     return dict(arrived=math.hypot(b[0] - last[1], b[1] - last[2]) <= 14, seconds=round(len(trace) * 0.1, 1),
                 travelled=round(plen([a] + [[s[1], s[2]] for s in trace])), straight=round(math.hypot(b[0] - a[0], b[1] - a[1])), stuck_samples=stuck)
 
-def town_keys(pg, a, b):
+def town_keys(pg, a, b, way=None):
     place_town(pg, a)
     pg.mouse.move(5, 5)
-    trace = hold_keys(pg, lambda: pg.evaluate("()=>[G.player.x,G.player.y]"), b, 9.0)
+    trace = hold_keys(pg, lambda: pg.evaluate("()=>[G.player.x,G.player.y]"), b, 9.0, way=way)
     return key_report(trace, a, b)
 
 def cmd_town(out, zones='th,asia,west,cyberhell', w=1440, h=900):
@@ -164,7 +167,8 @@ def cmd_town(out, zones='th,asia,west,cyberhell', w=1440, h=900):
                     for tag, a, b in (('fwd', s, e), ('back', e, s)):
                         frames = [] if clips else None
                         m = town_mouse(pg, a, b, frames)
-                        k = town_keys(pg, a, b)
+                        deck = [[float(q[0]), float(q[1])] for q in path]
+                        k = town_keys(pg, a, b, [a] + (deck if tag == 'fwd' else deck[::-1]) + [b])
                         row = dict(zone=zone, bridge=letter, dir=tag, start=[round(a[0]), round(a[1])], goal=[round(b[0]), round(b[1])], mouse=m, keyboard=k)
                         print(json.dumps(row), flush=True); results.append(row)
                         if frames and letter in os.environ.get('CLIP_BRIDGES', 'B'): gif(frames, f'{out}/n1-town-{zone}-{letter}-{tag}.gif', w, h)
@@ -212,9 +216,14 @@ def scenarios(route, reach=(60, 130)):
         if len(cand) < 2: out.append(dict(label=label, error='no ends')); continue
         # the two candidates that are farthest apart = the two sides of the place
         a = cand[0]; far = cand[np.argmax(((cand - a) ** 2).sum(1))]; b = cand[np.argmax(((cand - far) ** 2).sum(1))]
-        da = dijkstra(g, indices=ids[far[0], far[1]], limit=900, directed=False)
+        da, pred = dijkstra(g, indices=ids[far[0], far[1]], limit=900, directed=False, return_predecessors=True)
         ideal = float(da[ids[b[0], b[1]]])
-        out.append(dict(label=label, place=[x, y], width=width, a=[int(far[1]), int(far[0])], b=[int(b[1]), int(b[0])], ideal=round(ideal, 1)))
+        # the walk a player steers along: the geodesic from A to B on the picture, one waypoint every ~24 units
+        flat = np.argwhere(m); node = int(ids[b[0], b[1]]); chain = [node]
+        while pred[node] >= 0: node = int(pred[node]); chain.append(node)
+        chain = chain[::-1]; way = [flat[i] for i in chain[::24]] + [flat[chain[-1]]]
+        out.append(dict(label=label, place=[x, y], width=width, a=[int(far[1]), int(far[0])], b=[int(b[1]), int(b[0])], ideal=round(ideal, 1),
+                        way=[[int(w_[1]), int(w_[0])] for w_ in way]))
     return out
 
 MOUNT_POS = """([to,x,y])=>{const a=G.zoneTravel.active;a.position={x,y};return 1}"""
@@ -247,11 +256,11 @@ def border_mouse(pg, to, a, b, frames=None):
     res['end'] = [round(v, 1) for v in pg.evaluate(POS)]; res['battle_or_pending'] = pg.evaluate("()=>[!!G.battle, G.zoneTravel.active?.pending||null, document.querySelectorAll('dialog[open]').length]")
     return res
 
-def border_keys(pg, to, a, b):
+def border_keys(pg, to, a, b, way=None):
     border_mount(pg, to, a)
     pg.mouse.move(2, 2)
     pg.evaluate("()=>document.querySelector('.e12-host canvas')?.focus()")
-    trace = hold_keys(pg, lambda: pg.evaluate(POS), b, 12.0, dead=3)
+    trace = hold_keys(pg, lambda: pg.evaluate(POS), b, 40.0, dead=3, way=way)
     rep = key_report(trace, a, b)
     return rep
 
@@ -272,8 +281,9 @@ def cmd_border(out, routes='12,23,34', w=1440, h=900):
                     if 'error' in sc: print(r, sc); continue
                     for tag, a, b in (('fwd', sc['a'], sc['b']), ('back', sc['b'], sc['a'])):
                         frames = [] if clips else None
+                        way = sc['way'] if tag == 'fwd' else sc['way'][::-1]
                         m = border_mouse(pg, to, a, b, frames)
-                        k = border_keys(pg, to, a, b)
+                        k = border_keys(pg, to, a, b, way)
                         row = dict(route=r, label=sc['label'], width=sc['width'], dir=tag, start=a, goal=b, ideal=sc['ideal'], mouse=m, keyboard=k,
                                    mouse_ratio_vs_ideal=round(m['travelled'] / sc['ideal'], 2) if sc['ideal'] else None)
                         print(json.dumps(row), flush=True); results.append(row)
