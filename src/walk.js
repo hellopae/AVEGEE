@@ -121,10 +121,63 @@ const DIRS = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
 function grid() {
   if (okGrid) return okGrid;
   okGrid = new Uint8Array(COLS * ROWS);
+  repX = new Float32Array(COLS * ROWS); repY = new Float32Array(COLS * ROWS);
   for (let cy = 0; cy < ROWS; cy++)
-    for (let cx = 0; cx < COLS; cx++)
-      okGrid[cy * COLS + cx] = canWalk(cx * CELL + CELL / 2, cy * CELL + CELL / 2) ? 1 : 0;
+    for (let cx = 0; cx < COLS; cx++) {
+      const k = cy * COLS + cx;
+      okGrid[k] = canWalk(cx * CELL + CELL / 2, cy * CELL + CELL / 2) ? 1 : 0;
+      repX[k] = cx * CELL + CELL / 2; repY[k] = cy * CELL + CELL / 2;
+    }
+  if (SCENE.w === TOWN_SIZE.w) placeFootholds(okGrid);
   return okGrid;
+}
+
+// N1 (owner 3 Dec, MP1 / MP2a): a bridge deck is 14-20 units wide, the path grid is 8-16.  A deck that runs diagonally leaves cell centres that touch only
+// corner to corner (the "no corner cutting" rule then cuts the bridge in two and Yama walks round the whole map), and a centre that lies 1-2 units from a rail
+// fails the 3-unit side margin of clearLine.  So a boundary cell (one with a blocked neighbour) gets a FOOTHOLD: the point of the cell that has the most room
+// round it, and a blocked cell that holds a good point is opened.  Cells inside open ground keep their centre, so wide plazas path exactly as before.
+// Every edge is still validated by clearLine on the real map, so a foothold can never open a way through a wall.
+let repX = null, repY = null;
+const FOOT_OFFSETS = [[0,0],[-.28,0],[.28,0],[0,-.28],[0,.28],[-.28,-.28],[.28,-.28],[-.28,.28],[.28,.28],[-.42,0],[.42,0],[0,-.42],[0,.42]];
+const ROOM = [[1,0],[-1,0],[0,1],[0,-1],[.7071,.7071],[-.7071,.7071],[.7071,-.7071],[-.7071,-.7071]];
+/** how much room is round (x,y): the shortest free run (1-unit steps, 0..FOOT_ROOM) over eight directions */
+const FOOT_ROOM = 5;
+function roomAround(x, y) {
+  let least = FOOT_ROOM;
+  for (const [dx, dy] of ROOM) {
+    let r = 0;
+    while (r < least && canWalk(x + dx * (r + 1), y + dy * (r + 1))) r++;
+    if (r < least) least = r;
+  }
+  return least;
+}
+function placeFootholds(G) {
+  const rowStep = COLS, open = new Uint8Array(G);
+  for (let cy = 0; cy < ROWS; cy++)
+    for (let cx = 0; cx < COLS; cx++) {
+      const k = cy * rowStep + cx;
+      // boundary = some 8-neighbour centre differs from this one (a wholly blocked or wholly open surrounding needs nothing)
+      let differs = false;
+      for (let dy = -1; dy <= 1 && !differs; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = cx + dx, ny = cy + dy;
+          if ((dx || dy) && nx >= 0 && ny >= 0 && nx < COLS && ny < ROWS && open[ny * rowStep + nx] !== open[k]) { differs = true; break; }
+        }
+      if (!differs) continue;
+      const x0 = cx * CELL + CELL / 2, y0 = cy * CELL + CELL / 2;
+      let best = -1, bx = x0, by = y0;
+      for (const [ox, oy] of FOOT_OFFSETS) {
+        const x = x0 + ox * CELL, y = y0 + oy * CELL;
+        if (!canWalk(x, y)) continue;
+        const room = roomAround(x, y), d = ox * ox + oy * oy;
+        // a point with 4+ units of room is as good as any; among those the nearest the centre wins
+        const score = Math.min(room, 4) * 10 - d;
+        if (score > best) { best = score; bx = x; by = y; }
+        if (room >= 4 && !ox && !oy) break;
+      }
+      if (best < 0) continue;                       // nothing walkable in this cell
+      G[k] = 1; repX[k] = bx; repY[k] = by;
+    }
 }
 
 /** เดินเส้นตรงจาก a ไป b ได้ตลอดสายไหม — ใช้ดัดเส้นทางให้ไม่หักซิกแซก */
@@ -174,7 +227,7 @@ export function findPath(fx, fy, tx, ty, avoid = false) {
   if (!G[start] && canWalk(fx, fy)) {
     for (let yy = Math.max(0, sy - 2); yy <= Math.min(ROWS - 1, sy + 2); yy++) {
       for (let xx = Math.max(0, sx - 2); xx <= Math.min(COLS - 1, sx + 2); xx++) {
-        const k = yy * COLS + xx, point = [(xx + .5) * CELL, (yy + .5) * CELL];
+        const k = yy * COLS + xx, point = [repX[k], repY[k]];
         if (G[k] && prev[k] === -2 && clearLine([fx, fy], point, walkable)) { prev[k] = start; q.push(k); }
       }
     }
@@ -198,7 +251,7 @@ export function findPath(fx, fy, tx, ty, avoid = false) {
       const edge=cur*9+(dy+1)*3+dx+1,cacheable=!avoid&&cur!==start;
       let safe=cacheable?edges[edge]:0;
       if(!safe){
-        safe=clearLine(cur===start?[fx,fy]:[(cx+.5)*CELL,(cy+.5)*CELL],[(nx+.5)*CELL,(ny+.5)*CELL],walkable)?1:2;
+        safe=clearLine(cur===start?[fx,fy]:[repX[cur],repY[cur]],[repX[nk],repY[nk]],walkable)?1:2;
         if(cacheable)edges[edge]=safe;
       }
       if(safe!==1)continue;
@@ -211,7 +264,7 @@ export function findPath(fx, fy, tx, ty, avoid = false) {
   const cells = [];
   while (node !== start && node >= 0) { cells.push(node); node = prev[node]; }
   cells.reverse();
-  const pts = cells.map(k => [(k % COLS) * CELL + CELL / 2, (k / COLS | 0) * CELL + CELL / 2]);
+  const pts = cells.map(k => [repX[k], repY[k]]);
   if (found >= 0 && clearLine(pts.length>1?pts.at(-2):[fx,fy],[tx,ty],walkable)) pts[pts.length - 1] = [tx, ty];        // ปลายทางใช้พิกัดที่คลิกจริง
 
   // ดัดเส้นทาง: มองข้ามจุดแวะที่เดินตรงข้ามไปได้เลย (มองไกลสุด 40 ช่อง กันช้า)
