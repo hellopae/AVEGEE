@@ -167,6 +167,8 @@ function bakeContour(c, level) {
 
 // propArt(p) = the scenery's own resolver (town-scenery.js: tree / rock / torch-pillar sprite), so shadow == what is drawn
 const treeArt = (p, resolve, propArt) => propArt ? propArt(p) : (p.key ? (resolve(p.key) || (p.kind === 'tree' ? resolve('town-tree-th') : null)) : null);
+/** E3b decision 1 (3 Dec): zone 1's walk mask is only the paths, not the whole floor, so clipping there would cut the shadows on the stone yard too - zone 1 keeps the shadows as before E3b; zones 2-4 are cut at the floor edge. */
+export const floorClipZone = zone => zone !== 'th';
 export function listCasters(resolve, houseKey, stations, propArt) {
   const out = [];
   for (const p of TOWN_PROP_SITES) {
@@ -175,7 +177,7 @@ export function listCasters(resolve, houseKey, stations, propArt) {
       const h = p.w * (art.naturalHeight || art.height) / (art.naturalWidth || art.width);
       const foot=townArtFoot(art,p.x,p.y,p.w,h);
       out.push(spriteCaster(art, foot.x, foot.y, p.w, h, false, 1));
-      if (p.kind === 'tree') out[out.length - 1].floorClip = true;   // E3b: a tree's shadow stops at the edge of the floor (see bakeClipped)
+      if (p.kind === 'tree' && floorClipZone(activeTownZone())) out[out.length - 1].floorClip = true;   // E3b: a tree's shadow stops at the edge of the floor (see bakeClipped) - not in zone 1
     } else if (p.kind === 'lamp' || p.kind === 'torch' || p.kind === 'palm') {
       out.push({ kind:'post', x:p.x, y:p.y, h:p.h || 72, crown:p.kind === 'palm' ? p.w * .5 : 0 });
     } else if (p.kind === 'rock') {
