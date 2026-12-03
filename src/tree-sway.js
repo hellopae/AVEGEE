@@ -6,6 +6,7 @@
 //          While the tree is calm - and whenever a picture has no data yet / was redrawn - the tree is one plain picture copy, exactly the still tree.
 // Nothing here recolours, filters or redraws the art; a drawing saved over a tree file only needs the script run again (until then that tree simply stands still).
 import { LossMap, registerGpuCache } from './gpu-budget.js';
+import { TREE_CLUMP_STEMS } from './tree-clump-stems.js';
 import { TP_WORLD, POSE_MS, alongOf, gustY, windAt, clumpOffset, stepLean } from './tree-wind.js';
 
 export const CLUMP_DIR = 'img/tree-clumps/';
@@ -90,6 +91,7 @@ const types = new Map();   // stem -> { state:'loading'|'ready'|'off', meta, lab
 function loadType(stem) {
   let t = types.get(stem); if (t) return t;
   t = { state:'loading' }; types.set(stem, t);
+  if (!TREE_CLUMP_STEMS.has(stem)) { t.state = 'off'; return t; }   // E5: a picture the script never cut (landmarks, new art) stands still and asks for NO file (no 404)
   if (typeof fetch !== 'function' || typeof Image === 'undefined' || typeof document === 'undefined') { t.state = 'off'; return t; }
   (async () => {
     try {
