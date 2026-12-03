@@ -170,15 +170,20 @@ def cmd_clip(out, zone, secs='5'):
         pg.evaluate("()=>{for(const k of ['th','asia','west','cyberhell'])G.zoneIntroSeen[k]=true;}")
         if zone == 'border':
             t_cut = time.time() - t_ctx
-            for frm, to, name in BORDERS + [(f, None, n) for f, n in CAVES]:
+            for frm, to, name in [b for b in BORDERS + [(f, None, n) for f, n in CAVES] if not os.environ.get('E4_ONLY') or b[2] in os.environ['E4_ONLY'].split(',')]:   # E4_ONLY=pavilion-34 re-records one scene
                 pg.evaluate("()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());G.zoneTravel.active=null;}"); pg.wait_for_timeout(500)   # leave the last route, or the zone cannot change
                 q5.goto_zone(pg, frm)
                 open_border(pg, frm, to, name); pg.wait_for_timeout(int(float(secs) * 1000))
         else:
-            q5.goto_zone(pg, zone); t_cut = time.time() - t_ctx
-            for k in KEYS: open_room(pg, k, int(float(secs) * 1000))
+            q5.goto_zone(pg, zone)
+            names = [f for f in os.listdir(os.path.join(os.path.dirname(HERE), 'img', 'rooms-wide')) if f.startswith(zone + '-')]   # decode every room picture of the zone first: a picture that is still loading shows the previous room
+            pg.evaluate("async(n)=>{await Promise.all(n.map(f=>{const i=new Image();i.src='img/rooms-wide/'+f;return i.decode().catch(()=>0)}))}", names)
+            t_cut = time.time() - t_ctx
+            for k in KEYS:
+                open_room(pg, k, int(float(secs) * 1000))
+                if not pg.evaluate("()=>!!document.querySelector('#st-cv')"): open_room(pg, k, int(float(secs) * 1000))
         ctx.close(); browser.close()
-    webm = glob.glob(vd + '/*.webm')[0]; mp4 = f'{out}/e4-{zone}.mp4'
+    webm = glob.glob(vd + '/*.webm')[0]; mp4 = f'{out}/e4-{zone}' + ('-' + os.environ['E4_ONLY'] if os.environ.get('E4_ONLY') else '') + '.mp4'
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', f'{max(0, t_cut - .5):.1f}', '-i', webm, '-vf', 'scale=1280:720', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '27', '-movflags', '+faststart', mp4], check=True)
     shutil.rmtree(vd, ignore_errors=True); print(mp4)
 
