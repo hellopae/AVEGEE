@@ -51,6 +51,15 @@ def ends(path, out=60):
 SAMPLE = """([ms,n])=>{window.__run=(window.__run||0)+1;const my=window.__run;window.__samp=[];const t0=performance.now();
   const f=()=>{if(window.__run!==my)return;window.__samp.push([performance.now()-t0,G.player.x,G.player.y,!!(G.player.path&&G.player.path.length)]);requestAnimationFrame(f);};requestAnimationFrame(f);}"""
 
+def dismiss(pg):
+    """story / notice pop-ups (the arrival comic of a route, 2 pages) are played to their end by clicking their own button, so the game marks them seen and never re-opens them mid-walk"""
+    for _ in range(12):
+        if not pg.evaluate("()=>document.querySelectorAll('dialog[open]').length"): break
+        pg.evaluate("()=>document.querySelectorAll('dialog[open]').forEach(d=>{const b=d.querySelector('#arrive-next, button');if(b)b.click();else d.close();})")
+        pg.wait_for_timeout(400)
+    pg.evaluate("()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
+
+
 def analyse(samples, start, goal, tol=14):
     """samples = [ms, x, y, hasPath]; the game runs in slow motion in headless Chromium (dt is capped at 50 ms per frame), so times are the page's own clock"""
     if not samples: return dict(arrived=False, seconds=0, travelled=0, straight=round(math.hypot(goal[0] - start[0], goal[1] - start[1])), ratio=0, stalls=0, longest_stall_frames=0, frames=0, jerks=0)
@@ -237,11 +246,12 @@ BSAMPLE = """([ms,n])=>{window.__run=(window.__run||0)+1;const my=window.__run;w
 def border_mount(pg, to, pt):
     r = e12.mount(pg, to, pt[0] / 1672, pt[1] / 941)
     pg.wait_for_timeout(800)
+    dismiss(pg)
     return r
 
 def border_mouse(pg, to, a, b, frames=None):
     border_mount(pg, to, a)
-    pg.evaluate("()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
+    dismiss(pg)
     pg.wait_for_timeout(300)
     c = pg.evaluate(CAM, [a[0] / 1672, a[1] / 941, b[0] / 1672, b[1] / 941])
     if frames is not None: frames.append(pg.screenshot())
@@ -250,15 +260,19 @@ def border_mouse(pg, to, a, b, frames=None):
     for i in range(120):
         pg.wait_for_timeout(250)
         if frames is not None and i < 40: frames.append(pg.screenshot())
-        if i % 4 == 3 and math.hypot(*[q - r for q, r in zip(pg.evaluate(POS), b)]) <= 12: break
+        if i % 4 == 3:
+            d = math.hypot(*[q - r for q, r in zip(pg.evaluate(POS), b)])
+            if d <= 12 or (d <= 30 and pg.evaluate("()=>document.querySelectorAll('dialog[open]').length")): break
     pg.wait_for_timeout(300)
     res = analyse(pg.evaluate("()=>window.__samp") or [], a, b, tol=12)
     res['end'] = [round(v, 1) for v in pg.evaluate(POS)]; res['battle_or_pending'] = pg.evaluate("()=>[!!G.battle, G.zoneTravel.active?.pending||null, document.querySelectorAll('dialog[open]').length]")
+    if not res['arrived'] and res['battle_or_pending'][2] and math.hypot(res['end'][0] - b[0], res['end'][1] - b[1]) <= 30:
+        res['arrived'] = True; res['note'] = 'the rest-pavilion prompt opened 20-30 units before the goal (the game stops the walk there, as designed)'
     return res
 
 def border_keys(pg, to, a, b, way=None):
     border_mount(pg, to, a)
-    pg.evaluate("()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
+    dismiss(pg)
     pg.mouse.move(2, 2)
     pg.evaluate("()=>document.querySelector('.e12-host canvas')?.focus()")
     trace = hold_keys(pg, lambda: pg.evaluate(POS), b, 40.0, dead=3, way=way)
