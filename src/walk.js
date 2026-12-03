@@ -358,6 +358,15 @@ export function stepTo(p, dx, dy, avoid = false) {
   if (ok(p.x + dx, p.y + dy)) { p.x += dx; p.y += dy; return true; }
   if (dx && ok(p.x + dx, p.y)) { p.x += dx; return true; }
   if (dy && ok(p.x, p.y + dy)) { p.y += dy; return true; }
+  // N1 (owner 3 Dec, MP2a "the bridge is hard to walk with keys"): a deck that runs at a slant has no free x-only or y-only step, so the two slides above find nothing and the
+  // key sticks to the rail.  Turn the push toward the side that is open (smallest turn first, up to 75 degrees; a full step, then half, then a quarter - to creep up to the rail
+  // instead of stopping 5 units short of it), keeping the part of the push that runs along the bank (cos).  Open ground never gets here: the straight step already worked.
+  const narrow = isNarrowSpot(p.x, p.y);       // turns past 20 degrees only on a bridge / stair / lane: on a plaza a push straight into a wall just stops, it does not drift sideways
+  for (const turn of narrow ? [.35, .7, 1.05, 1.3] : [.35]) for (const scale of [1, .5, .25]) for (const sign of [1, -1]) {
+    const c = Math.cos(turn * sign), sn = Math.sin(turn * sign), k = c * scale;
+    const mx = (dx * c - dy * sn) * k, my = (dx * sn + dy * c) * k;
+    if (ok(p.x + mx, p.y + my)) { p.x += mx; p.y += my; return true; }
+  }
   return false;
 }
 
