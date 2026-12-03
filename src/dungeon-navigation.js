@@ -56,7 +56,34 @@ export function createFrontierNavigation({cols,rows,runs},corridor) {
     for(let i=0;i<steps;i++){
       const next=[p[0]+dx,p[1]+dy];
       if(clear(p,next,limit))p=next;
-      else {const x=[p[0]+dx,p[1]],y=[p[0],p[1]+dy];if(clear(p,x,limit))p=x;const slideY=[p[0],y[1]];if(clear(p,slideY,limit))p=slideY;}
+      else {
+        const x=[p[0]+dx,p[1]],y=[p[0],p[1]+dy],before=p;if(clear(p,x,limit))p=x;const slideY=[p[0],y[1]];if(clear(p,slideY,limit))p=slideY;
+        // N1 (owner 3 Dec, MP1): on a bridge that runs at a slant, "right" alone has no y part, so the axis slides above find nothing and the key sticks to the rail; a staircase edge (1-px notches)
+        // blocks the small slide of a tilted bank too.  So: find which way the bank faces by looking 5 and 9 cells round (where it is blocked), take the part of the push that runs along it,
+        // and try it whole, then its x and its y part alone (a notch lets only one of them through).
+        if(p[0]===before[0]&&p[1]===before[1]){
+          let nx=0,ny=0;
+          for(const r of [5,9])for(let k=0;k<16;k++){const a=k*Math.PI/8,ox=Math.cos(a),oy=Math.sin(a);if(!walkable([p[0]+ox*r/cols,p[1]+oy*r/rows],limit)){nx+=ox;ny+=oy;}}
+          const nl=Math.hypot(nx,ny);
+          if(nl>1e-9){
+            nx/=nl;ny/=nl;
+            const px=dx*cols,py=dy*rows,into=px*nx+py*ny;
+            if(into>0){
+              const sx=(px-into*nx)/cols,sy=(py-into*ny)/rows;
+              for(const q of [[p[0]+sx,p[1]+sy],[p[0]+sx,p[1]],[p[0],p[1]+sy]])if((q[0]!==p[0]||q[1]!==p[1])&&clear(p,q,limit)){p=q;break;}
+            }
+          }
+        }
+        // last resort: turn the push up to 75 degrees toward whichever side is open (the closer turn first), keeping the part of it that follows the bank (cos)
+        if(p[0]===before[0]&&p[1]===before[1])for(const turn of [.35,.7,1.05,1.3]){
+          let best=null,bestD=Infinity;
+          for(const sign of [1,-1]){
+            const c=Math.cos(turn*sign),sn=Math.sin(turn*sign),mx=(dx*cols*c-dy*rows*sn)/cols*c,my=(dx*cols*sn+dy*rows*c)/rows*c,q=[p[0]+mx,p[1]+my];
+            if(clear(p,q,limit)){const d=Math.hypot((to[0]-q[0])*cols,(to[1]-q[1])*rows);if(d<bestD){bestD=d;best=q;}}
+          }
+          if(best){p=best;break;}
+        }
+      }
     }
     return p;
   }
