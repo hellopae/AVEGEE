@@ -256,13 +256,17 @@ def border_mouse(pg, to, a, b, frames=None):
     c = pg.evaluate(CAM, [a[0] / 1672, a[1] / 941, b[0] / 1672, b[1] / 941])
     if frames is not None: frames.append(pg.screenshot())
     pg.evaluate(BSAMPLE, [50, 0])
-    pg.mouse.click(c[0], c[1])
+    pg.mouse.click(c[0], c[1]); resumed = 0
     for i in range(120):
         pg.wait_for_timeout(250)
         if frames is not None and i < 40: frames.append(pg.screenshot())
         if i % 4 == 3:
             d = math.hypot(*[q - r for q, r in zip(pg.evaluate(POS), b)])
-            if d <= 12 or (d <= 30 and pg.evaluate("()=>document.querySelectorAll('dialog[open]').length")): break
+            dlg = pg.evaluate("()=>document.querySelectorAll('dialog[open]').length")
+            if d <= 12 or (d <= 30 and dlg): break
+            if dlg and resumed < 3:      # a story / hint pop-up that opened mid-walk stops the walk (game rule): play it out and tap again, as a player would
+                dismiss(pg); resumed += 1
+                c = pg.evaluate(CAM, [pg.evaluate(POS)[0] / 1672, pg.evaluate(POS)[1] / 941, b[0] / 1672, b[1] / 941]); pg.mouse.click(c[0], c[1])
     pg.wait_for_timeout(300)
     res = analyse(pg.evaluate("()=>window.__samp") or [], a, b, tol=12)
     res['end'] = [round(v, 1) for v in pg.evaluate(POS)]; res['battle_or_pending'] = pg.evaluate("()=>[!!G.battle, G.zoneTravel.active?.pending||null, document.querySelectorAll('dialog[open]').length]")
