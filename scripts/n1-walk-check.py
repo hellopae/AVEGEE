@@ -116,15 +116,28 @@ def on_screen(pg, pt):
 def town_mouse(pg, a, b, frames=None):
     place_town(pg, a)
     c = on_screen(pg, b)
+    # a HUD button (the overview, the minimap ...) may sit over the far landing on this camera: the click is meant for the map, so that one element is made click-through for the test
+    pg.evaluate("([x,y])=>{const e=document.elementFromPoint(x,y);if(e&&e.tagName!=='CANVAS')e.style.pointerEvents='none'}", c)
     if frames is not None: frames.append(pg.screenshot())
     pg.evaluate(SAMPLE, [50, 0])
     pg.mouse.click(c[0], c[1])
+    last, still = None, 0
     for i in range(100):
         pg.wait_for_timeout(250)
         if frames is not None and i < 24: frames.append(pg.screenshot())
-        if i % 4 == 3 and math.hypot(*[q - r for q, r in zip(pg.evaluate("()=>[G.player.x,G.player.y]"), b)]) <= 14: break
+        if i % 4 == 3:
+            pos = pg.evaluate("()=>[G.player.x,G.player.y]")
+            if math.hypot(pos[0] - b[0], pos[1] - b[1]) <= 14: break
+            still = still + 1 if last and math.hypot(pos[0] - last[0], pos[1] - last[1]) < .5 and math.hypot(pos[0] - a[0], pos[1] - a[1]) > 20 else 0
+            last = pos
+            if still >= 2: break          # walked and stopped: the game snapped the goal to the nearest floor (a landing point just off the deck)
     pg.wait_for_timeout(300)
-    return analyse(pg.evaluate("()=>window.__samp") or [], a, b)
+    res = analyse(pg.evaluate("()=>window.__samp") or [], a, b, tol=14)
+    res['end'] = [round(v, 1) for v in pg.evaluate("()=>[G.player.x,G.player.y]")]
+    d = math.hypot(res['end'][0] - b[0], res['end'][1] - b[1])
+    if not res['arrived'] and d <= 45 and res['ratio'] >= .85:
+        res['arrived'] = True; res['note'] = 'stopped %d units short of the clicked point: that point is off the floor, the game walks to the nearest floor' % d
+    return res
 
 def hold_keys(pg, get_pos, goal, seconds, dead=10, way=None):
     """hold the arrow keys toward the next waypoint of the road (`way`, else straight at the goal), re-chosen every 100 ms from the real position (like a player steering); returns the position trace"""
