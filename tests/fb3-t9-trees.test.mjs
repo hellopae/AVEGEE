@@ -6,8 +6,6 @@ import { readFileSync, existsSync } from 'node:fs';
 globalThis.document = { documentElement:{}, createElement:() => ({ width:0, height:0, getContext:() => ({ imageSmoothingEnabled:true, drawImage(){} }) }) };
 const { frontTreeColour, frontTreeArt, mapThird, ZONE1_BUILDING_X, FRONT_TREE_ART } = await import('../src/front-tree-colour.js');
 const { TOWN_SIZE } = await import('../src/town-layout.js');
-const { swayBandOffset, drawSwayingTree, SWAY_BANDS, SWAY_CANOPY, SWAY_AMPLITUDE } = await import('../src/tree-sway.js');
-const { roomWindAt } = await import('../src/room-tree-wind.js');
 const { townPropArt } = await import('../src/town-scenery.js');
 const { setActiveTownZone } = await import('../src/zone-skin.js');
 const src = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
@@ -24,36 +22,7 @@ test('room trees: left third of the map = red, middle = green, right third = whi
   const room = src('src/room.js'); assert.match(room, /const art = frontTreeArt\(def\.k\); return art \? \{\.\.\.tree, src:art, wind:'banyan', opacity:1\}/); assert.doesNotMatch(room.slice(room.indexOf('const frontTrees'), room.indexOf('const frontTrees') + 400), /hue-rotate|saturate\(|filter/);
 });
 
-test('map trees: the canopy slides in the gusts of the rooms, the trunk and roots never move, the higher the further, nothing outside gusts', () => {
-  const peak = (() => { let best = 0, bt = 0; for (let t = 0; t < 7400; t += 20) { const s = roomWindAt(t, 1000 / 1400); const v = s.strength * (1 + s.wave * .62); if (v > best) { best = v; bt = t; } } return bt; })();
-  const top = swayBandOffset(peak, 1000, 180, 0), low = swayBandOffset(peak, 1000, 180, SWAY_BANDS - 1);
-  assert.ok(Math.abs(top.dx) > 0.2 && Math.abs(top.dx) <= SWAY_AMPLITUDE * 180 * 1.7, 'top band moves, by well under 3 px on a 180 px tree: ' + top.dx);
-  assert.ok(Math.abs(top.dx) > Math.abs(low.dx) * 3, 'the lowest canopy band hardly moves'); assert.ok(top.dy < 0, 'a little lift');
-  for (let b = 1; b < SWAY_BANDS; b++) assert.ok(Math.abs(swayBandOffset(peak, 1000, 180, b - 1).dx) >= Math.abs(swayBandOffset(peak, 1000, 180, b).dx) - 1e-9, 'monotone down the canopy');
-  assert.deepEqual(swayBandOffset(peak, 1000, 180, SWAY_BANDS), { dx:0, dy:0 }, 'the trunk piece');
-  let calm = null; for (let t = 0; t < 7400; t += 10) if (roomWindAt(t, 1000 / 1400).strength === 0) { calm = t; break; } assert.notEqual(calm, null);
-  { const c = swayBandOffset(calm, 1000, 180, 0); assert.equal(c.dx, 0); assert.equal(Math.abs(c.dy), 0, 'between gusts the tree stands still'); }
-  // a gust travels: a tree far down the wind peaks later than this one
-  assert.notEqual(swayBandOffset(peak, 3000, 180, 0).dx.toFixed(3), top.dx.toFixed(3));
-});
-
-/** a canvas context that only records drawImage calls */
-const recorder = () => { const calls = []; return { calls, ctx:{ getTransform:() => ({ a:1, d:1, b:0, c:0 }), save(){}, restore(){}, drawImage:(...a) => calls.push(a), imageSmoothingEnabled:true, imageSmoothingQuality:'low' } }; };
-const fakeImage = { naturalWidth:1199, naturalHeight:1312, width:1199, height:1312 };
-test('drawSwayingTree: one still piece for trunk + roots at the same place in every frame; only canopy bands move; same pixels (no filter, no recolour)', () => {
-  const peakT = 2280, calmT = 0;
-  const calm = recorder(), gust = recorder();
-  assert.equal(drawSwayingTree(calm.ctx, fakeImage, 100, 50, 180, 197, calmT, 0), true); assert.equal(drawSwayingTree(gust.ctx, fakeImage, 100, 50, 180, 197, peakT, 0), true);
-  assert.equal(calm.calls.length, SWAY_BANDS + 1); assert.equal(gust.calls.length, SWAY_BANDS + 1);
-  const trunk = c => c.calls[0]; assert.deepEqual(trunk(calm).slice(1), trunk(gust).slice(1), 'trunk piece: same source and destination in a calm and in a gust');
-  assert.ok(trunk(gust)[2] >= Math.round(197 * SWAY_CANOPY) - 1 && trunk(gust)[2] <= Math.round(197 * SWAY_CANOPY) + 1, 'the trunk starts where the canopy ends');
-  const moved = gust.calls.slice(1).filter((c, i) => Math.abs(c[5] - calm.calls[i + 1][5]) > 1e-6);
-  assert.ok(moved.length >= 3, 'canopy bands slide: ' + moved.length);
-  for (const c of gust.calls) assert.equal(c[0], gust.calls[0][0], 'every piece is cut from the same baked copy of the sprite');
-  const covered = gust.calls.slice(1).reduce((s, c) => s + c[4], 0); assert.ok(covered >= Math.round(197 * SWAY_CANOPY) - 1, 'the bands cover the whole canopy (no gap)');
-  // too small / rotated: one plain still draw
-  const small = recorder(); assert.equal(drawSwayingTree(small.ctx, fakeImage, 0, 0, 10, 10, peakT, 0), false); assert.equal(small.calls.length, 1);
-});
+// E3a (3 Dec): the map trees' sway moved to the SpriteCook-style clump system - its tests are tests/e3-tree-clumps.test.mjs (the old band-shear tests were replaced there).
 
 test('reduced motion: the map draws the still picture (no sway) - wired in town-scenery, the sway module itself never reads the preference', () => {
   const s = src('src/town-scenery.js');

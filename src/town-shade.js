@@ -11,7 +11,8 @@
 // This file never re-grades anything; it only multiplies a dark, soft shadow on top of the graded ground, and the
 // torch pillars it lights are casters here too (their sprite comes from the same resolver the scenery draws with).
 import { stationBox } from './art.js';
-import { TOWN_PROP_SITES, TOWN_HOUSE_SITES, TOWN_DAIS, TOWN_SIZE, onTownLayoutChange } from './town-layout.js?v=k1d';
+import { TOWN_PROP_SITES, TOWN_HOUSE_SITES, TOWN_DAIS, TOWN_SIZE, onTownLayoutChange, townFloorAt } from './town-layout.js?v=k1d';
+import { floorGrid, shadowBox } from './tree-shadow-clip.js';
 import { activeTownZone, townArtFoot } from './zone-skin.js';
 import {LossWeakMap,registerGpuLossReset} from './gpu-budget.js';
 
@@ -174,6 +175,7 @@ export function listCasters(resolve, houseKey, stations, propArt) {
       const h = p.w * (art.naturalHeight || art.height) / (art.naturalWidth || art.width);
       const foot=townArtFoot(art,p.x,p.y,p.w,h);
       out.push(spriteCaster(art, foot.x, foot.y, p.w, h, false, 1));
+      if (p.kind === 'tree') out[out.length - 1].floorClip = true;   // E3b: a tree's shadow stops at the edge of the floor (see bakeClipped)
     } else if (p.kind === 'lamp' || p.kind === 'torch' || p.kind === 'palm') {
       out.push({ kind:'post', x:p.x, y:p.y, h:p.h || 72, crown:p.kind === 'palm' ? p.w * .5 : 0 });
     } else if (p.kind === 'rock') {
@@ -257,10 +259,11 @@ function scheduleContourWarm() {
   if (typeof setTimeout !== 'function' || typeof document === 'undefined') return;
   clearTimeout(warmTimer);
   const todo = []; for (const c of casters) if (c.kind === 'sprite' && c.contour) for (const level of ['tight', 'soft']) todo.push([c, level]);
+  for (const c of casters) if (c.floorClip) todo.push([c, 'clip']);   // E3b: the floor-clipped shadow of each tree is baked in the same idle slots
   const step = () => {
     warmTimer = 0;
     const next = todo.shift(); if (!next) return;
-    try { bakeContour(next[0], next[1]); } catch { /* the on-demand path reports it */ }
+    try { if (next[1] === 'clip') { if (next[0].clipBake === undefined) next[0].clipBake = bakeClipped(next[0]); } else bakeContour(next[0], next[1]); } catch { /* the on-demand path reports it */ }
     warmTimer = setTimeout(step, 120);   // leave several frames between two bakes
   };
   warmTimer = setTimeout(step, 600);
@@ -282,17 +285,53 @@ export function townShadeAt(x, y, h) {
 }
 
 // ---------- drawing ----------
+// E3b (owner 3 Dec, MP9b): a tree on a ledge threw its shadow over the cliff face / the wall / the air beyond the floor.  Each tree's shadow (the same two silhouettes, the same alphas) is baked ONCE into one small
+// canvas and multiplied (destination-in) by the floor under it - townFloorAt() sampled every CLIP_CELL map units, grown by CLIP_GROW so the soft edge is not bitten off, upscaled bilinearly so the cut is soft.
+// The shadow stays exactly as before wherever there is floor; the trees' contact shade (AO) and every other caster are untouched.  A tree cannot be baked (no canvas) = drawn the old way.
+const CLIP_CELL = 4, CLIP_GROW = 5, CLIP_BAKE = 1;     // map units per floor cell · map units the shadow may reach past the floor · baked pixels per map unit (the silhouettes themselves are ~1 px per unit)
+function bakeClipped(c) {
+  try {
+    const b = shadowBox(c, SUN.kx, SUN.ky), pad = CLIP_CELL * 2;
+    const bx = Math.floor(b.x - pad), by = Math.floor(b.y - pad), bw = Math.ceil(b.w + pad * 2), bh = Math.ceil(b.h + pad * 2);
+    if (!(bw > 1 && bh > 1) || bw * bh > 1.2e6) return null;
+    const cv = document.createElement('canvas'); cv.width = Math.ceil(bw * CLIP_BAKE); cv.height = Math.ceil(bh * CLIP_BAKE);
+    const p = cv.getContext('2d'); if (!p) return null;
+    p.setTransform(CLIP_BAKE, 0, 0, CLIP_BAKE, -bx * CLIP_BAKE, -by * CLIP_BAKE); p.imageSmoothingEnabled = true;
+    for (const level of ['soft', 'tight']) { p.save(); p.globalAlpha = level === 'soft' ? .3 : .38; paintTinted(p, c, level); p.restore(); }   // the very draw of the unclipped path
+    const cols = Math.ceil(bw / CLIP_CELL), rows = Math.ceil(bh / CLIP_CELL), grid = floorGrid(townFloorAt, bx, by, cols, rows, CLIP_CELL, CLIP_GROW);
+    const m = document.createElement('canvas'); m.width = cols; m.height = rows;
+    const mc = m.getContext('2d'), id = mc.createImageData(cols, rows);
+    for (let i = 0; i < grid.length; i++) id.data[i * 4 + 3] = grid[i] ? 255 : 0;
+    mc.putImageData(id, 0, 0);
+    p.setTransform(1, 0, 0, 1, 0, 0); p.globalCompositeOperation = 'destination-in'; p.imageSmoothingEnabled = true; p.imageSmoothingQuality = 'low';
+    p.drawImage(m, 0, 0, cols, rows, 0, 0, cols * CLIP_CELL * CLIP_BAKE, rows * CLIP_CELL * CLIP_BAKE);
+    p.globalCompositeOperation = 'source-over';
+    return { canvas:cv, x:bx, y:by, w:cv.width / CLIP_BAKE, h:cv.height / CLIP_BAKE };
+  } catch { return null; }
+}
+function drawClippedTreeShadows(ctx, x0, y0, x1, y1) {
+  for (const c of casters) {
+    if (!c.floorClip) continue;
+    if (c.clipBake === undefined) c.clipBake = bakeClipped(c);
+    const k = c.clipBake;
+    if (!k) { for (const [level, a] of [['soft', .3], ['tight', .38]]) { ctx.save(); ctx.globalAlpha = a; paintTinted(ctx, c, level); ctx.restore(); } continue; }
+    if (k.x + k.w < x0 || k.x > x1 || k.y + k.h < y0 || k.y > y1) continue;
+    ctx.drawImage(k.canvas, k.x, k.y, k.w, k.h);
+  }
+}
 /** Ground shadows of every caster (call before the depth-sorted layer, after the terrain). */
 export function drawTownShadows(ctx) {
   const m = ctx.getTransform?.(), plain = m && !m.b && !m.c && m.a && m.d;
   const x0 = plain ? -m.e / m.a : -1e9, y0 = plain ? -m.f / m.d : -1e9;
   const x1 = plain ? x0 + ctx.canvas.width / m.a : 1e9, y1 = plain ? y0 + ctx.canvas.height / m.d : 1e9;
+  drawClippedTreeShadows(ctx, x0, y0, x1, y1);
   // PERF-1110: 'high' quality turns every sheared silhouette blit into a bicubic/mip draw (~2.5 ms/frame on an iGPU at DPR 2); the shadows are soft
   // dark blobs drawn at or above their baked resolution, so bilinear is visually identical (pixel-diffed, see Output/Toby/2026-11-10-avegee-perf-stutter.md).
   ctx.save(); ctx.imageSmoothingQuality = 'low';
   for (const level of ['soft', 'tight']) {
     ctx.fillStyle = ctx.strokeStyle = GROUND[level];
     for (const c of casters) {
+      if (c.floorClip) continue;   // E3b: drawn above, clipped to the floor
       const reach = (c.kind === 'post' ? c.h : c.h * c.lift) * SUN.kx + (c.kind === 'post' ? c.crown : c.w);
       if (c.x + reach < x0 || c.x - reach > x1 || c.y + reach * .5 < y0 || c.y - (c.kind === 'post' ? c.h : c.h) > y1) continue;
       if (c.kind === 'sprite') {   // sprites are silhouettes in white: tint through alpha of a pre-multiplied colour pass

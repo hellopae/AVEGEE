@@ -31,8 +31,8 @@ const PATROL_PROGRESS = Object.freeze([.08,.19,.32,.48,.66,.90]);
 const PATROL_FROM_CHECKPOINT = Object.freeze([0,1,0,2,1,2]);
 
 const fallbackMask=FRONTIER_CORRIDOR_MASK;
-/** The mixed-weather part of a route's ambient row (leaf groves, snow / rain patches, mist, torches); see frontier-fx-mix.js. */
-const mixAmbient=id=>{const {leafRegions,snowAreas,rainAreas,mist,snowFog,torches}=FRONTIER_MIX[id];return {leafRegions,snowAreas,rainAreas,mist,snowFog,torches};};
+/** The mixed-weather part of a route's ambient row (leaf groves, snow / rain patches, mist, torches, lit windows); see frontier-fx-mix.js. */
+const mixAmbient=id=>{const {leafRegions,snowAreas,rainAreas,mist,snowFog,torches,windows}=FRONTIER_MIX[id];return {leafRegions,snowAreas,rainAreas,mist,snowFog,torches,windows};};
 const row = (id, o) => ({
   id, enabled:false,
   corridor:FALLBACK_CORRIDOR, checkpointVertex:CHECKPOINT_VERTEX, pads:PADS,
