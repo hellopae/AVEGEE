@@ -59,7 +59,7 @@ test('room-lights: a small bright glowing blob on a dark ground is a light; a fi
   assert.equal(lightKindOf(255, 255, 255), null); assert.equal(lightKindOf(200, 120, 40), null, 'not bright enough to glow'); assert.equal(lightKindOf(255, 225, 130), 'warm');
   assert.ok(findLightsIn(d, W, H, ['warm', 'cool', 'violet'], 2).length === 2, 'capped');
   for (const kind of ['warm', 'cool', 'violet']) for (let i = 0; i < 8; i++) for (let t = 0; t < 30000; t += 337) { const v = lightLevel(kind, i, t); assert.ok(v >= .3 && v <= 1.05, `${kind} level ${v}`); }
-  assert.ok(LIGHT_SCAN.cap.cyberhell >= 12 && LIGHT_SCAN.kinds.cyberhell.every(k => k !== 'warm'), 'zone 4: neon only, its lava is not a lamp');
+  assert.ok(LIGHT_SCAN.cap.cyberhell >= 12 && LIGHT_SCAN.kinds.cyberhell.every(k => k !== 'warm'), 'zone 4: neon only (zone 3: warm; its cool = ice), its lava is not a lamp');
 });
 
 test('makeRoomFx with lights: the glow layer exists for every zone, covers the whole picture, nothing is drawn when reduced / switched off, destroy frees it', () => {

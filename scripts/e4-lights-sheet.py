@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw
 from playwright.sync_api import sync_playwright
 BASE = os.environ.get('ROOT', 'http://127.0.0.1:8794')
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-JS = """async([src,zone])=>{const m=await import('/src/room-lights.js');const im=new Image();im.src='/'+src;await im.decode();return m.findLights(im,zone);}"""
+JS = """async([src,zone])=>{const m=await import('/src/room-lights.js');const im=new Image();im.src='/'+src;await im.decode();return m.findLights(im,zone,src.split('/').pop().replace(/\\.\\w+$/,''));}"""
 COL = {'warm': (255, 255, 0), 'cool': (0, 255, 255), 'violet': (255, 0, 255)}
 
 def main():

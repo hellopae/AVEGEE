@@ -8,7 +8,20 @@ export const LIGHT_SCAN = Object.freeze({
   minArea:4, maxArea:230, maxNeonArea:110, maxAspect:4.5, minFill:.42, maxSize:17,   // in pixels of the scan
   ringBright:.3,        // a light sits on something darker: if more than this share of the ring around it is bright too (lava, ice, blossom, sunlit snow) it is not a lamp
   cap:{ th:14, asia:14, west:16, cyberhell:18 },        // strongest lights kept per picture
-  kinds:{ th:['warm'], asia:['warm'], west:['warm', 'cool'], cyberhell:['cool', 'violet'] },   // what a zone's rooms light up (cyberhell: neon only - its lava is not a lamp)
+  kinds:{ th:['warm'], asia:['warm'], west:['warm'], cyberhell:['cool', 'violet'] },   // what a zone's rooms light up (west: warm only - its cool colours are ice, sky and waterfalls; cyberhell: neon only - its lava is not a lamp)
+});
+/** Pictures whose lamps are not the zone's usual kind: the closed tea hall of zone 3 has blue lanterns (elsewhere in zone 3 'cool' is only ice, sky and waterfall). */
+export const LIGHT_KINDS_OF = Object.freeze({ 'tea-west-recovery':['warm', 'cool'] });
+/** Reviewed by eye on contact sheets (scripts/e4-lights-sheet.py): bright things that are not lamps - gold finials, dumplings, glints on the floor, a lit banner, sky beams. [u, v, radius] as shares of the picture. */
+export const LIGHT_EXCLUDE = Object.freeze({
+  'tea-th-recovery-v2':[[.283, .686, .03], [.844, .70, .03]],
+  'interior-th':[[.506, .366, .03], [.617, .419, .04]],
+  'interior':[[.717, .425, .03]],
+  'th-sawan':[[.955, .254, .06], [.869, .74, .03]],
+  'asia-krata':[[.633, .46, .035], [.70, .736, .035]],
+  'asia-sawan':[[.872, .33, .09], [.444, .087, .05], [.444, .139, .05]],
+  'west-sala':[[.117, .694, .05], [.894, .684, .04], [.787, .46, .03], [.41, .84, .05], [.575, .84, .05]],
+  'west-tarang':[[.411, .954, .06], [.583, .944, .06], [.144, .57, .05]],
 });
 export const LIGHT_RGB = Object.freeze({ warm:[255, 178, 78], cool:[112, 228, 255], violet:[208, 130, 255] });
 
@@ -20,7 +33,7 @@ export function lightKindOf(r, g, b) {
   if (s < .08 || s > .65 || d === 0) return null;
   let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
   h *= 60; if (h < 0) h += 360;
-  if (mx >= 246 && s >= .10 && s <= .62 && h >= 14 && h <= 64) return 'warm';
+  if (mx >= 246 && s >= .14 && s <= .62 && h >= 14 && h <= 64) return 'warm';   // s >= .14: pure white (snow, glints) is not a flame
   if (h >= 165 && h <= 210) return 'cool';
   if (h >= 250 && h <= 330) return 'violet';
   return null;
@@ -65,18 +78,20 @@ export function findLightsIn(data, w, h, kinds, cap = 16) {
 
 const cache = new WeakMap();
 /** The lights of a loaded room picture for a zone (cached per picture and zone); [] when the pixels cannot be read. */
-export function findLights(bg, zone) {
+export function findLights(bg, zone, stem = '') {
   if (!bg?.naturalWidth || typeof globalThis.document?.createElement !== 'function') return [];
   let byZone = cache.get(bg); if (!byZone) cache.set(bg, byZone = new Map());
-  if (byZone.has(zone)) return byZone.get(zone);
+  const cacheKey = zone + '/' + stem;
+  if (byZone.has(cacheKey)) return byZone.get(cacheKey);
   let lights = [];
   try {
     const w = LIGHT_SCAN.width, h = Math.max(1, Math.round(w * bg.naturalHeight / bg.naturalWidth));
     const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
     const cx = cv.getContext('2d', { willReadFrequently:true }); cx.drawImage(bg, 0, 0, w, h);
-    lights = findLightsIn(cx.getImageData(0, 0, w, h).data, w, h, LIGHT_SCAN.kinds[zone] || [], LIGHT_SCAN.cap[zone] || 12);
+    lights = findLightsIn(cx.getImageData(0, 0, w, h).data, w, h, LIGHT_KINDS_OF[stem] || LIGHT_SCAN.kinds[zone] || [], LIGHT_SCAN.cap[zone] || 12)
+      .filter(L => !(LIGHT_EXCLUDE[stem] || []).some(([u, v, r]) => Math.hypot(L.u - u, (L.v - v) * h / w) <= r));
   } catch { lights = []; }
-  byZone.set(zone, lights); return lights;
+  byZone.set(cacheKey, lights); return lights;
 }
 
 const noise = n => { const f = Math.sin(n * 127.1 + 311.7) * 43758.5453; return f - Math.floor(f); };

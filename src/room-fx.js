@@ -9,7 +9,7 @@ import { drawMapWeather, drawBiomeWeather, drawSceneLava, weatherEnabled } from 
 import { sceneWeatherCap, atmosphereBudget } from './scene-atmosphere.js';
 import { roomWindAt } from './room-tree-wind.js';
 import { gpuLossEpoch } from './gpu-budget.js';
-import { openAreasOf } from './room-open-areas.js';
+import { openAreasOf, roomPictureStem } from './room-open-areas.js';
 import { findLights, lightLevel, lightSprite } from './room-lights.js';
 
 export const ROOM_FX = Object.freeze({
@@ -162,7 +162,7 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
       const { ctx: c, cv } = glow; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
       if (lampsFor !== bg) {   // read the picture once (room-lights.js caches per picture), then put every light into the drawn box (crop, mirror)
         lampsFor = bg;
-        lamps = findLights(bg, zone).map((L, i) => { const [x, y] = toBox([L.u, L.v]); return { ...L, i, x, y, rad:Math.max(ROOM_FX.glowMin, L.r * 2.4) / crop[2] }; });
+        lamps = findLights(bg, zone, roomPictureStem(bgSrc)).map((L, i) => { const [x, y] = toBox([L.u, L.v]); return { ...L, i, x, y, rad:Math.max(ROOM_FX.glowMin, L.r * 2.4) / crop[2] }; });
       }
       for (const L of lamps) {
         if (L.x < -.02 || L.x > 1.02 || L.y < -.02 || L.y > 1.02) continue;                  // outside the cropped view of this room
