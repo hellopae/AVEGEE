@@ -52,12 +52,39 @@ export function playWatsonBattleScan() {
       left: img.offsetLeft + img.offsetWidth / 2 - W.footX * scale, top: img.offsetTop + img.offsetHeight - W.footY * scale };
   });
 }
-/** the scan in the interrogation room: WATSON-03 steps in beside Yama while the clue (the evidence check) is read */
+/** E8 (owner 4 Dec): where WATSON-03 stands in the interrogation room.  Pure geometry (stage-local px) so it can be tested without a browser.
+ *  He stands on Yama's ground line on the free floor between the command menu and the defendant: his body (idle width BODY_L..BODY_R around the foot) ends at the owner's
+ *  line - a point 45 % of the way from the menu's right edge to the defendant's left edge - and clear of Yama, every menu button and Yama's card; the held tablet (to TABLET_R)
+ *  stays clear of the defendant.  He is drawn as large as fits (at most the old size s0, at least FLOOR of it); null = no room, the scan is skipped.
+ *  rects are {l,t,r,b}: you (Yama's .fig), foe (the defendant's .fig, optional), menu[] (visible command buttons), others[] (e.g. Yama's card), stageW. */
+export const TRIAL_WATSON = Object.freeze({ bodyL: 42, bodyR: 42, tabletR: 78, bodyH: 168, lineAt: .45, floor: .3, pad: 3 });
+const hit = (a, b, p) => a.l < b.r + p && a.r > b.l - p && a.t < b.b + p && a.b > b.t - p;
+export function placeTrialWatson({ you, foe, menu = [], others = [], stageW, s0 }) {
+  const T = TRIAL_WATSON, ground = you.b;
+  const menuR = menu.length ? Math.max(...menu.map(m => m.r)) : you.r;
+  const foeL = foe ? foe.l : stageW;
+  const line = menuR + (foeL - menuR) * T.lineAt;
+  const blockers = [you, ...menu, ...others];
+  for (let s = s0; s >= s0 * T.floor; s *= .97) {
+    const foot = line - T.bodyR * s, body = { l: foot - T.bodyL * s, r: foot + T.bodyR * s, t: ground - T.bodyH * s, b: ground };
+    if (foot + T.tabletR * s > foeL - T.pad) continue;
+    if (blockers.some(b => hit(body, b, T.pad))) continue;
+    return { scale: s, footX: foot, groundY: ground };
+  }
+  return null;
+}
+/** the scan in the interrogation room: WATSON-03 stands on the floor to the right of the command menu (see placeTrialWatson) and scans toward the defendant */
 export function playWatsonTrialScan() {
   return playWatsonOverlay(() => {
     const host = document.querySelector('.trial-hud .hud-stage'), you = host?.querySelector('.fig.you');
     if (!host || !you || !you.offsetHeight) return null;
-    const scale = you.offsetHeight * .86 / W.standingHeight;
-    return { host, scale, flip: false, left: you.offsetLeft - W.footX * scale * .2 - W.frame * scale * .45, top: you.offsetTop + you.offsetHeight - W.footY * scale };
+    const hr = host.getBoundingClientRect(), k = host.offsetWidth ? hr.width / host.offsetWidth : 1;
+    const R = e => { const b = e.getBoundingClientRect(); return { l: (b.left - hr.left) / k, t: (b.top - hr.top) / k, r: (b.right - hr.left) / k, b: (b.bottom - hr.top) / k }; };
+    const vis = e => { const b = e.getBoundingClientRect(); return b.width > 2 && b.height > 2; };
+    const foe = host.querySelector('.fig.foe'), card = document.querySelector('.trial-hud .port.you');
+    const menu = [...document.querySelectorAll('.trial-hud .comment8-menu button, .trial-hud .comment8-menu .court-options.is-open')].filter(vis).map(R);   // the menu lives in the second .hud-stage, not the one with the figures
+    const at = placeTrialWatson({ you: R(you), foe: foe && vis(foe) ? R(foe) : null, menu, others: card && vis(card) ? [R(card)] : [], stageW: host.offsetWidth, s0: you.offsetHeight * .86 / W.standingHeight });
+    if (!at) return null;
+    return { host, scale: at.scale, flip: false, left: at.footX - W.footX * at.scale, top: at.groundY - W.footY * at.scale };
   });
 }
