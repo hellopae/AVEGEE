@@ -17,8 +17,8 @@ EATING_POSES = ('receive', 'lift', 'openMouth', 'biteFood', 'bittenFood', 'swall
 # Measured on the registered cels at the line where the rice meets the palms.
 GRIPS = {
     'asia': {'hold': [179,194], 'offer': [195,193], 'catch': [191,192]},
-    'west': {'hold': [179,204], 'offer': [200,204], 'catch': [190,202]},
-    'cyberhell': {'hold': [189,200], 'offer': [202,199], 'catch': [195,194]},
+    'west': {'hold': [179,204], 'offer': [193,208], 'catch': [190,202]},
+    'cyberhell': {'hold': [189,200], 'offer': [195,203], 'catch': [195,194]},
 }
 
 
@@ -68,7 +68,8 @@ def main():
     units = {}
     for zone, walk in approved.items():
         poses = region_meals(zone, walk)
-        atlas_src = f'img/workers/worker-{zone}-meal-v5.webp'
+        version = 7 if zone == 'west' else 6
+        atlas_src = f'img/workers/worker-{zone}-meal-v{version}.webp'
         parts = meal.pack(poses, atlas_src, lossless=True)
         units[zone] = {
             'src': atlas_src, 'walkSrc': walk['src'], 'walk': walk['walk'],
