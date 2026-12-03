@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 globalThis.matchMedia = () => ({matches: false});
 globalThis.Image = class { constructor() { this.complete = true; this.naturalWidth = 512; this.naturalHeight = 512; } set src(v) { this._s = v; queueMicrotask(() => this.onload?.()); } get src() { return this._s; } };
-const {drawStandee, drawCrewWalk, NIRA_STANDS_LEFT} = await import('../src/art.js');
+const {drawStandee, drawCrewWalk} = await import('../src/art.js');
 const {niraRigSign} = await import('../src/nira-rig-walk.js');
 const rec = () => { const calls = []; return {calls, ctx: new Proxy({}, {get: (o, k) => k in o ? o[k] : (...a) => calls.push([k, ...a]), set: (o, k, v) => (o[k] = v, true)})}; };
 for (const k of ['crew-nira', 'crew-nira-work', 'crew-guard', 'crew-kan', 'crew-dam']) drawStandee(rec().ctx, k, 0, 0, 100, 0, '', 1, false, 'th', false);   // start the picture loads
@@ -13,9 +13,8 @@ await new Promise(r => setTimeout(r, 10));
 /** +1 = the picture ends up as it was drawn, -1 = mirrored by the standee (the standee mirrors with scale(-1, 1)) */
 const mirrored = (key, face) => { const r = rec(); drawStandee(r.ctx, key, 100, 200, 100, 0, '', face, false, 'th', false); return r.calls.some(c => c[0] === 'scale' && c[1] === -1); };
 
-test('E8-fix which pictures count as "Nira stands facing left": her stand / work / build-work, nobody else', () => {
-  for (const k of ['crew-nira', 'crew-nira-work', 'crew-nira-build-work']) assert.match(k, NIRA_STANDS_LEFT);
-  for (const k of ['crew-guard', 'crew-kan', 'crew-nira-walk', 'crew-nira-profile', 'ferry-nira-sit', 'hero-yama', 'crew-dam']) assert.doesNotMatch(k, NIRA_STANDS_LEFT);
+test('E8-fix only her own standing pictures are flipped: stand / work / build-work (the key is matched exactly)', () => {
+  assert.ok(readFileSync('src/art.js', 'utf8').includes("/^crew-nira(-work|-build-work)?$/.test(key)) face = -face;"));
 });
 test('E8-fix Nira standing, face +1 (looks right) = her left-facing picture mirrored; face -1 = as drawn', () => {
   for (const k of ['crew-nira', 'crew-nira-work']) { assert.equal(mirrored(k, 1), true, k + ' face +1'); assert.equal(mirrored(k, -1), false, k + ' face -1'); }

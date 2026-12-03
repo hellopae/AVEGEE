@@ -528,8 +528,6 @@ export function drawBuilding(ctx, def, t, uiScale = 1) {
 export const STANDEE_FIT = { 'cyberhell:crew-taan': 1.148 };
 export const standeeFit = (key, zone) => STANDEE_FIT[`${zone}:${key.replace(POSE, '').replace(/-(receive|eat)$/, '')}`] || 1;
 
-/** E8: the canvas standing pictures of Nira (stand, work, build-work, every zone) face LEFT natively; face > 0 means "looks right" everywhere else, and her walk follows it */
-export const NIRA_STANDS_LEFT = /^crew-nira(-work|-build-work)?$/;
 export function drawStandee(ctx, key, x, y, h, t, glyph = '❓', face = 1, walking = false, sourceZone = null, shadow = true) {
   h *= standeeFit(key, sourceZone || zoneOf());
   const storyWalk = walking && storyWalkSheet(key, sourceZone || zoneOf());
@@ -541,7 +539,7 @@ export function drawStandee(ctx, key, x, y, h, t, glyph = '❓', face = 1, walki
       return;
     }
   }
-  if (NIRA_STANDS_LEFT.test(key)) face = -face;   // E8: Nira's standing pictures are drawn facing left, every other crew picture faces right - flip so that face > 0 looks right for her too (the walk already does)
+  if (/^crew-nira(-work|-build-work)?$/.test(key)) face = -face;   // E8: the canvas standing pictures of Nira (stand, work, build-work, every zone) face LEFT natively; Nira's standing pictures are drawn facing left, every other crew picture faces right - flip so that face > 0 looks right for her too (the walk already does)
   const gait = Math.floor(t / 105) % 2;
   const bob = walking ? (gait ? -h * 0.065 : 0) : Math.sin(t / 700 + x) * (h * 0.012);
   if (shadow) drawContactShadow(ctx, x, y, h);   // FB3-MP5: a seated Yama / a hop in the air carry no floor shadow of their own
