@@ -11,7 +11,7 @@ const game = () => { const g = { zone:'th', bossCleared:{}, zoneSave:{}, zoneEve
 
 test('Zone 1-2 places the three story events on the redrawn road', () => {
   assert.equal(DUNGEON_CORRIDOR.length, 29);
-  assert.deepEqual(DUNGEON_CORRIDOR[0], [176/1672,208/941]); assert.deepEqual(DUNGEON_CORRIDOR.at(-1), [1515/1672,721/941]);
+  assert.deepEqual(DUNGEON_CORRIDOR[0], [176/1672,208/941]); assert.deepEqual(DUNGEON_CORRIDOR.at(-1), [0.9061,0.82253]);   // N1: the owner's w1 leaves the gate passage (1515,721) red, so the exit stands on the nearest floor in front of the gate
   const r = ROUTE_GEOMETRY['th:asia'];
   assert.deepEqual([...r.checkpointVertex], [6,13,21]);
   assert.deepEqual(r.pads.map(p => [...p]), []);

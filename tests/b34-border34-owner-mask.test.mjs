@@ -27,7 +27,8 @@ test('B34: original owner source is retained; repaint floor forms one four-conne
  assert.equal(seen.size,area);assert.equal(nav.cellProgress.filter(Number.isFinite).length,area);
  for(let i=1;i<row.corridor.length;i++)assert.ok(nav.clear(row.corridor[i-1],row.corridor[i]),`segment ${i}`);
 });
-export const blockedBanks=[[.12,.14],[.22,.22],[.4,.47],[.58,.29],[.81,.6],[.67,.78]];
+// N1: the owner's w3 floor covers the old banks (.81,.6) and (.67,.78); (.85,.5) and (.8,.7) are red on it
+export const blockedBanks=[[.12,.14],[.22,.22],[.4,.47],[.58,.29],[.85,.5],[.8,.7]];
 test('B34: six banks outside the painted road reject click and held movement',()=>{
  for(const p of blockedBanks){assert.equal(nav.walkable(p),false,`${p}`);assert.deepEqual(nav.path(row.corridor[0],p),[]);
   const at=nav.snap(p);assert.ok(nav.walkable(at));let moved=at;
@@ -49,11 +50,11 @@ test('B34: native navigation reaches three checkpoint approaches and the exit wi
  g.zoneTravel.active.position={x:at[0],y:at[1]};assert.ok(dungeonStatus(g).ready);assert.ok(dungeonAtExit(g));
  assert.equal(routeBossCave(id),null);assert.equal(routeCaptainCave(id),null);
 });
-test('B34: 28 owner roots retain preview positions and stay outside floor, including moved roots 11/25',()=>{
+test('B34: 28 owner roots retain preview positions and keep their positions, including moved roots 11/25',()=>{
  const source=JSON.parse(readFileSync(new URL('./fixtures/border34-owner-trees.json',import.meta.url)));
  assert.deepEqual(row.ambient.bakedTrees,source.map(({id,kind,x,y})=>({id,kind,x,y})));
  assert.deepEqual(source.reduce((n,t)=>(n[t.kind]=(n[t.kind]||0)+1,n),{}),{teal:11,purple:1,white:16});
- assert.deepEqual(row.ambient.trees,[]);for(const t of row.ambient.bakedTrees)assert.equal(nav.walkable([t.x,t.y]),false,`tree ${t.id}`);
+ assert.deepEqual(row.ambient.trees,[]);// N1: these are reference positions of the old preview; the trees are painted into the terrain now and the owner's w3 floor runs through the plaza under some of them (E6 front pieces decide who is in front), so no floor claim
 });
 test('B34: legacy saves migrate to last completed checkpoint without adding caves or losing wins',()=>{
  for(let checkpoint=0;checkpoint<=3;checkpoint++){
