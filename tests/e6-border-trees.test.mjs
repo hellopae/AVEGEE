@@ -13,9 +13,9 @@ const W = await import('../src/tree-wind.js');
 const S = await import('../src/tree-sway.js');
 const sc12 = BORDER12_REDRAW.scenery, sc23 = BORDER23_LAYOUT.scenery;
 
-test('border 1-2: 16 trees + the bamboo grove sway (17 layers), each with clump data; the 10 cleared terrain squares are the -notrees ones; every file named exists', () => {
+test('border 1-2: 16 trees sway (the bamboo grove is a still picture since 3 Dec, 17 layers when its switch is on), each with clump data; the 10 cleared terrain squares are the -notrees ones; every file named exists', () => {
   const sway = sc12.layers.filter(l => l.sway);
-  assert.equal(sway.length, 17, '12 trees + 4 masses + bamboo');
+  assert.equal(sway.length, BORDER12_BAMBOO_SWAYS ? 17 : 16, '12 trees + 4 masses (+ bamboo when its switch is on)');
   assert.equal(sc12.treeUnit, 3, 'border 1-2 is laid out in 1672-wide world units, 3 artwork px each');
   for (const l of sway) {
     assert.ok(TREE_CLUMP_STEMS.has(l.sway), l.sway + ' has clump data');
@@ -27,12 +27,12 @@ test('border 1-2: 16 trees + the bamboo grove sway (17 layers), each with clump 
   const terrain = sc12.tiles.filter(t => /terrain-/.test(t.src)); assert.equal(terrain.length, 12);
   for (const t of terrain) assert.equal(t.src.includes('-notrees'), cleared.includes(/terrain-(\d-\d)/.exec(t.src)[1]), t.src);
   for (const l of [...sc12.tiles, ...sc12.layers]) assert.ok(exists(l.src), l.src);
-  assert.equal(BORDER12_BAMBOO_SWAYS, true);
+  assert.equal(BORDER12_BAMBOO_SWAYS, false, 'owner 3 Dec: the bamboo grove stays still');
 });
 
 test('border 1-2: the bamboo switch is one constant - off = the same picture, standing still (no sway key, so no clump data is asked for)', () => {
   const bamboo = sc12.layers.find(l => /tree-13-only/.test(l.src));
-  assert.equal(bamboo.sway, 'border12-tree-13-only', 'on');
+  assert.equal(bamboo.sway, BORDER12_BAMBOO_SWAYS ? 'border12-tree-13-only' : undefined, 'off = no sway key (owner 3 Dec)');
   assert.match(read('src/frontier-layout-th-asia.js'), /"sway":BORDER12_BAMBOO_SWAYS\?"border12-tree-13-only":undefined/);
   const m = JSON.parse(read('img/tree-clumps/border12-tree-13-only.json'));
   assert.equal(m.kind, 'bamboo'); assert.ok(m.slow > 1 && m.amp < 1 && m.jitter > 0 && m.res >= 2, 'a grove: slower, smaller, every clump on its own beat, finer steps');
