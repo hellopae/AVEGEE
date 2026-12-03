@@ -24,7 +24,7 @@ test('E7-9 the rig draws body then head on the foot line, scaled by h, mirrored 
  assert.ok(r2.calls.filter(c=>c[0]==='drawImage').length>=2,'body + head pieces');
  const f=rec(),g=rec();drawNiraRigWalk(f.ctx,0,0,50,0,1);drawNiraRigWalk(g.ctx,0,0,50,7,1);assert.notDeepEqual(f.calls,g.calls,'the next 7 units show the next frame');
 });
-test('E7-9 only the th set uses the rig; the other zones keep their own sheet',()=>{
+test('E7-9 Nira uses the rig (E8: every region has one now; a region without a rig keeps its own sheet)',()=>{
  const art=readFileSync('src/art.js','utf8');
- assert.match(art,/key === 'crew-nira' && zoneOf\(\) === 'th' && drawNiraRigWalk\(/);
+ assert.match(art,/key === 'crew-nira' && niraRigRegion\(zoneOf\(\)\) && drawNiraRigWalk\(/);
 });
