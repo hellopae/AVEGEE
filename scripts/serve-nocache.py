@@ -17,6 +17,7 @@ class H(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
     def log_message(self, *a): pass
 
-with socketserver.TCPServer(('', PORT), H) as httpd:
+socketserver.ThreadingTCPServer.allow_reuse_address = True   # E4: a single-threaded server froze on one idle pre-connected browser socket (page.goto timeouts)
+with socketserver.ThreadingTCPServer(('', PORT), H) as httpd:
     print(f'เสิร์ฟที่ http://localhost:{PORT} (ห้ามแคช)')
     httpd.serve_forever()
