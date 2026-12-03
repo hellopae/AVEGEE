@@ -158,6 +158,27 @@ def cmd_border(out, phase):
                 open_border(pg, z, None, name); dialog_shot(pg, f'{out}/{phase}-{name}.png'); print(name, 'errors:', errs, flush=True)
             finally: browser.close()
 
+def cmd_clip(out, zone, secs='5'):
+    """one screen recording (webm -> mp4) per zone: every room ~secs seconds; zone 'border' = the three pavilions and the three caves"""
+    import glob, shutil, subprocess
+    os.makedirs(out, exist_ok=True); vd = out + '/_video'; shutil.rmtree(vd, ignore_errors=True)
+    with sync_playwright() as p:
+        browser = p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
+        ctx = browser.new_context(viewport={'width': 1280, 'height': 720}, device_scale_factor=1, record_video_dir=vd, record_video_size={'width': 1280, 'height': 720})
+        pg = ctx.new_page(); pg.route('**/src/ui.js*', hook)
+        pg.goto(BASE); pg.wait_for_timeout(2500); pg.click('text=START'); pg.wait_for_timeout(2000); pg.click('text=New Game >> nth=0'); pg.wait_for_timeout(2500); pg.click('#intro-skip'); pg.wait_for_timeout(1500)
+        pg.evaluate("()=>{for(const k of ['th','asia','west','cyberhell'])G.zoneIntroSeen[k]=true;}")
+        if zone == 'border':
+            for frm, to, name in BORDERS + [(f, None, n) for f, n in CAVES]:
+                q5.goto_zone(pg, frm); open_border(pg, frm, to, name); pg.wait_for_timeout(int(float(secs) * 1000))
+        else:
+            q5.goto_zone(pg, zone)
+            for k in KEYS: open_room(pg, k, int(float(secs) * 1000))
+        ctx.close(); browser.close()
+    webm = glob.glob(vd + '/*.webm')[0]; mp4 = f'{out}/e4-{zone}.mp4'
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', webm, '-vf', 'scale=1280:720', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '24', '-movflags', '+faststart', mp4], check=True)
+    shutil.rmtree(vd, ignore_errors=True); print(mp4)
+
 def cmd_frames(out, zone, key, n, step):
     os.makedirs(out, exist_ok=True)
     with sync_playwright() as p:
@@ -170,9 +191,35 @@ def cmd_frames(out, zone, key, n, step):
         finally:
             browser.close()
 
-if __name__ == '__main__':
+def _main():
     c = sys.argv[1]
     if c == 'shots': cmd_shots(*sys.argv[2:])
     elif c == 'survey': cmd_survey(*sys.argv[2:])
     elif c == 'border': cmd_border(*sys.argv[2:])
+    elif c == 'clip': cmd_clip(*sys.argv[2:])
     elif c == 'frames': cmd_frames(*sys.argv[2:])
+
+def cmd_reduced():
+    """prefers-reduced-motion: reduce -> the rooms have no weather / glow canvas and the pavilion / cave have no effect canvas; two stills 1.5 s apart of the pavilion are identical"""
+    import io, numpy as np
+    from PIL import Image
+    with sync_playwright() as p:
+        for zone in ('th', 'cyberhell'):
+            browser, pg, errs = setup(p, zone, 1280, 720, reduced=True)
+            try:
+                for k in ('krata', 'tea'):
+                    open_room(pg, k, 2500)
+                    n = pg.evaluate("()=>{const cv=document.querySelector('#st-cv');const w=cv?.nextElementSibling?.nextElementSibling;return {canvasesInRoom:cv?cv.parentElement.querySelectorAll('canvas').length:-1,weatherCanvas:!!(w&&w.tagName==='CANVAS')}}")
+                    print(zone, k, 'reduced ->', n, flush=True)
+                frm, to, name = BORDERS[0] if zone == 'th' else BORDERS[2]
+                open_border(pg, frm, to, name)
+                c = pg.evaluate("()=>document.querySelectorAll('canvas.interior-fx').length")
+                a = np.asarray(Image.open(io.BytesIO(dialog_shot(pg))).convert('L'), dtype=int); pg.wait_for_timeout(1500)
+                b = np.asarray(Image.open(io.BytesIO(dialog_shot(pg))).convert('L'), dtype=int)
+                print(zone, name, 'reduced -> effect canvases:', c, ' pixels changed in 1.5 s:', int((np.abs(a - b) > 6).sum()), flush=True)
+            finally: browser.close()
+
+
+if __name__ == '__main__':
+    if sys.argv[1] == 'reduced': cmd_reduced()
+    else: _main()
