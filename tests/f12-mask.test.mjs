@@ -5,20 +5,20 @@ import {dungeonNavigation,dungeonWalkable,dungeonMove,dungeonPath,dungeonSegment
 import {drawFrontierTree} from '../src/frontier-ambient.js';
 const nav=dungeonNavigation(),start=DUNGEON_CORRIDOR[0];
 // B12 repainted terminal floors: left water, north, east after bridge,
-// south stairs from cave yard, west plaza edge, central stair spur.
+// south stairs from cave yard, west plaza edge, central stair spur (N1: the spur's end moved to (829,648), the nearest floor of the owner's w1).
 const pixel=([x,y])=>[x/1672,y/941];
-const BRANCHES=[[557,582],[895,65],[1450,535],[865,850],[692,727],[829,619]].map(pixel);
+const BRANCHES=[[557,582],[895,65],[1450,535],[865,850],[692,727],[829,648]].map(pixel);
 test('F12: exact source dimensions, connected white surface, every cell gets finite geodesic progress',()=>{
- assert.deepEqual([nav.cols,nav.rows],[418,235]);assert.equal(nav.cells.length,418*235);
+ assert.deepEqual([nav.cols,nav.rows],[1672,941]);assert.equal(nav.cells.length,1672*941);   // N1: the owner's w1 walk area at the world grid (was 418x235)
  let count=0;for(let i=0;i<nav.cells.length;i++)if(nav.cells[i]){count++;assert.ok(Number.isFinite(nav.cellProgress[i]));}
- assert.ok(count>20000);
+ assert.ok(count>200000);
 });
 test('F12: every corrected vertex and every segment stays within owner mask',()=>{
  for(const p of DUNGEON_CORRIDOR)assert.ok(dungeonWalkable(p),String(p));
  for(let i=1;i<DUNGEON_CORRIDOR.length;i++)assert.ok(dungeonSegmentClear(DUNGEON_CORRIDOR[i-1],DUNGEON_CORRIDOR[i]),`segment ${i-1}`);
 });
 test('F12: red ground rejects clicks and movement never tunnels through a cliff',()=>{
- const railCaps=[[494,382],[504,583],[502,589],[400,544]].map(pixel);
+ const railCaps=[[400,544]].map(pixel);   // N1: the owner's w1 draws the plaza edge through the torch pillar caps (494,382) (504,583) (502,589), so those three are floor now
  for(const p of [[.05,.5],[.65,.53],[.5,.1],[.93,.3],...railCaps]){assert.equal(dungeonWalkable(p),false);assert.deepEqual(dungeonPath(start,p),[]);}
  const moved=dungeonMove(start,[.65,.53]);assert.ok(dungeonWalkable(moved));assert.ok(dungeonPath(start,moved).length,'long input can slide around a bend on connected floor');
  const bank=pixel([673,396]),stopped=dungeonMove(bank,pixel([673,490]));

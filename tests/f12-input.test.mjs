@@ -17,7 +17,7 @@ globalThis.document={documentElement:{},createElement(tag){if(tag==='canvas')ret
  root={...node(),classList:{add(){}},querySelectorAll:()=>[],main,mini,querySelector:s=>({'.dungeon-stage':main.parentElement,'[data-zoom="less"]':node(),'[data-zoom="more"]':node(),'[data-zoom="overview"]':node(),'.dungeon-stage > canvas':main,'.dungeon-minimap':mini,'.dungeon-status':status,'.dungeon-actions':{insertAdjacentHTML(){},querySelector:()=>node()},'.dungeon-load':loading,'.dungeon-guide':guide,'.dungeon-challenge':challenge,'.dungeon-rest':rest,'[data-action="menu"]':menu})[s]};return root;}};
 const {routeRow}=await import('../src/route-geometry.js');
 const layout=routeRow('th:asia'),pixel=([x,y])=>[x/1672,y/941];
-const branchGoals=[[557,582],[895,65],[1450,535],[865,850],[692,727],[829,619]].map(pixel);
+const branchGoals=[[557,582],[895,65],[1450,535],[865,850],[692,727],[829,648]].map(pixel);
 const view=await import('../src/dungeon-view.js');const travel=await import('../src/zone-travel.js');const {frontierCameraTarget}=await import('../src/frontier-view-metrics.js');
 await new Promise(r=>setImmediate(r));
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
