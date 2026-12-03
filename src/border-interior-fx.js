@@ -62,7 +62,8 @@ export function mountInteriorFx(scene, bg, src, { reduced = prefersReduced, enab
   if (!spec || !scene || !bg || reduced() || !enabled() || typeof document?.createElement !== 'function') return NOOP;
   const mk = blend => { const cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); cv.className = 'interior-fx'; Object.assign(cv.style, { position:'absolute', left:'0', top:'0', width:'100%', height:'100%', pointerEvents:'none', mixBlendMode:blend }); return cv; };
   const glowCv = mk('screen'), airCv = mk('normal');
-  bg.after(glowCv, airCv);
+  bg.after(glowCv);
+  scene.append(airCv);   // E7 (owner 3 Dec): snow / leaves / spray fall over the standing figures, the glow stays behind them
   const glowC = glowCv.getContext('2d'), airC = airCv.getContext('2d');
   let halos, spray, bakedAt = -1;
   const bake = () => { bakedAt = gpuLossEpoch(); halos = { warm:sprite(GLOW_RGB.warm.join(','), false), cool:sprite(GLOW_RGB.cool.join(','), true) }; spray = sprite('255,255,255', true); };

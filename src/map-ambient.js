@@ -310,7 +310,7 @@ export function ambientParticles(zone, time, W, H, limit = null) {
  *  Snow (zone 3) is laid out over the VISIBLE part of the area in CSS pixels, so its density and flake size are the
  *  same at any zoom; the embers and dust of zones 1-2 keep their original world-space layout. */
 /** `layer`: 'all' = everything of the biome in one pass (frontier, dialog scenes); 'sky' = what lies UNDER the actors of the zone 3 / 4 town
- *  (zone 3: the snow only, the fog banks are depth-sorted into the actor list; zone 4: nothing); 'over' = what falls ABOVE every sprite (zone 4: rain, splashes, lightning). */
+ *  (zone 3: the snow only, the fog banks are depth-sorted into the actor list; zone 4: nothing); 'over' = what falls ABOVE every sprite (zone 4: rain, splashes, lightning); 'top' (E7) = what falls above every sprite in either zone (zone 3: the snow only, no fog banks; zone 4: as 'over'). */
 export function drawBiomeWeather(ctx, zone, time, W, H, reduced = false, area = [0,0,1,1], maxParticles = null, { quiet = false, layer = 'all' } = {}) {
   if(reduced || !weatherOn)return;
   const [x0,y0,x1,y1]=area, aw=(x1-x0)*W, ah=(y1-y0)*H;
@@ -666,11 +666,14 @@ function fogSprite() {
   c.scale(1,.25);c.fillStyle=g;c.fillRect(0,0,128,128);return fogCache=cv;
 }
 export function drawMapAmbientSky(ctx, zone, time, W, H, reduced = false, town = false) {
+  if(town&&(zone==='west'||zone==='cyberhell'))return;   // E7 (owner 3 Dec): the zone 3 / 4 town's snow and rain fall over every sprite (drawMapAmbientOver), never under the buildings / trees / people
   drawBiomeWeather(ctx,zone,time,W,H,reduced,undefined,null,{layer:town?'sky':'all'});
 }
-/** Zone 4 town: rain, splashes and lightning, painted after every sprite so they fall over buildings and characters too. */
+/** Zone 3 / 4 town: snow (zone 3) and rain, splashes and lightning (zone 4), painted after every sprite so they fall over buildings, trees and characters too.
+ *  (layer 'top' = the snow without its fog banks - those are depth-sorted into the actor list - or the rain.) */
 export function drawMapAmbientOver(ctx, zone, time, W, H, reduced = false) {
   if(zone==='cyberhell')drawBiomeWeather(ctx,zone,time,W,H,reduced,undefined,null,{layer:'over'});
+  else if(zone==='west')drawBiomeWeather(ctx,zone,time,W,H,reduced,undefined,null,{layer:'top'});
 }
 
 // T1c: the shared sprites (lantern glow, weather puff, fog puff, the real-cloud shadow textures) are blank after a GPU loss: forget them, the next frame bakes them again

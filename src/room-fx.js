@@ -45,7 +45,7 @@ export function roomLeafAt(i, timeMs, box) {
 }
 const LEAF_FILL = ['#c2452a', '#d8742c', '#b8532f'];   // the maple palette of the trees in the room (particles; the pictures are never touched)
 
-const NOOP = Object.freeze({ draw() {}, update() {}, surface:() => null, active:false, effects:[], destroy() {} });
+const NOOP = Object.freeze({ draw() {}, drawTop() {}, update() {}, surface:() => null, topSurface:() => null, active:false, effects:[], destroy() {} });
 
 /** `edge` = the polygon this layer may show in (0..1 of the box); its soft-edged mask is baked once so the weather fades out at the border instead of being cut by a straight line. */
 const layerFor = (w, h, edge, blurPx = 7) => {
@@ -87,6 +87,7 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
     return [clamp(Math.min(...values)), clamp(Math.max(...values))];
   });
   const hasLights = effects.includes('lights');
+  const topAir = effects.includes('snow') || effects.includes('rain');
   const [[left, right], [top, bottom]] = hasLights ? [[0, 1], [0, 1]] : bounds;   // a lamp can hang anywhere in the picture: the layer then covers the whole box
   if (right <= left || bottom <= top) return NOOP;
 
@@ -102,8 +103,9 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
     air = hasAir ? layerFor(box.w, box.h, airAreas, 14) : null;
     lava = effects.includes('lava') ? layerFor(box.w, box.h, lavaAreas, 8) : null;
     glow = hasLights ? layerFor(box.w, box.h, [[[0, 0], [1, 0], [1, 1], [0, 1]]], 1) : null;
-    const layers = [sky, air, lava, glow].filter(Boolean);
-    composed = layers[0].cv;
+    // E7 (owner 3 Dec): the snow / rain is its own surface, laid OVER the people and the front trees by the room; everything else stays behind them
+    const layers = [sky, topAir ? null : air, lava, glow].filter(Boolean);
+    composed = layers[0]?.cv || null;
     composeCtx = null;
     if (layers.length > 1) {
       // Compose at the layer resolution and upscale only once when drawing to the room.
@@ -175,7 +177,7 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
     }
     if (composeCtx) {
       composeCtx.clearRect(0, 0, composed.width, composed.height);
-      for (const layer of [sky, air, lava, glow]) if (layer) composeCtx.drawImage(layer.cv, 0, 0);
+      for (const layer of [sky, topAir ? null : air, lava, glow]) if (layer) composeCtx.drawImage(layer.cv, 0, 0);
     }
   };
   const update = (box, t, { bg, paused = false } = {}) => {
@@ -188,24 +190,27 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
     if (t - drawnAt >= ROOM_FX.frameMs) { drawnAt = t; paintLayers(box, t, bg); }
     else if (last === null) last = t;
   };
-  const paint = (ctx, box) => {
-    if (!visible || !composed) return;
+  const blit = (ctx, cv, box) => {
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     const w = right - left, h = bottom - top;
-    ctx.drawImage(composed, left * composed.width, top * composed.height, w * composed.width, h * composed.height,
+    ctx.drawImage(cv, left * cv.width, top * cv.height, w * cv.width, h * cv.height,
       box.ox + left * box.w, box.oy + top * box.h, w * box.w, h * box.h);
     ctx.restore();
   };
+  const paint = (ctx, box) => { if (visible && composed) blit(ctx, composed, box); };
+  const paintTop = (ctx, box) => { if (visible && topAir && air) blit(ctx, air.cv, box); };
   return {
     active:true, effects,
     layers: () => ({ sky, air, lava, glow }),   // (tests, evidence)
     lamps: () => lamps,                          // the lights found in the picture, in 0..1 of the drawn box (tests, evidence)
     destroy() { visible = false; sky = air = lava = glow = composed = composeCtx = lamps = lampsFor = null; },
     update, surface:() => visible ? composed : null,
+    topSurface:() => visible && topAir && air ? air.cv : null,   // E7: the snow / rain layer, to be laid over the people (same crop box as surface())
     draw(ctx, box, t, options) {
       update(box, t, options);
       paint(ctx, box);
     },
+    drawTop(ctx, box) { paintTop(ctx, box); },                    // E7: for a room without a DOM backdrop - call after the people / front layers are drawn
   };
 }

@@ -100,7 +100,8 @@ test('border interiors: a falling leaf / flake never leaves its opening; lamps b
     const L = dropAt(i, t, box); assert.ok(L.x >= box[0] - 1e-9 && L.x <= box[2] + 1e-9 && L.y >= box[1] - 1e-9 && L.y <= box[3] + 1e-9, `drop ${i} at ${t}: ${L.x},${L.y}`);
   }
   for (const kind of ['warm', 'cool']) for (let i = 0; i < 8; i++) for (let t = 0; t < 20000; t += 313) { const v = glowLevel(kind, i, t); assert.ok(v >= .3 && v <= 1.05, `${kind} ${v}`); }
-  const mkScene = () => { const kids = []; const scene = { isConnected:true, getBoundingClientRect:() => ({ width:900, height:506 }) }; const bg = { after(...n) { kids.push(...n); } }; return { scene, bg, kids }; };
+  // E7: the air canvas is appended to the scene (over the figures), the glow stays behind them (bg.after)
+  const mkScene = () => { const kids = []; const scene = { isConnected:true, getBoundingClientRect:() => ({ width:900, height:506 }), append(...n) { kids.push(...n); } }; const bg = { after(...n) { kids.push(...n); } }; return { scene, bg, kids }; };
   const key = 'img/frontier-route/zone2-3-v5/rest-interior.webp';
   let m = mkScene(); assert.equal(mountInteriorFx(m.scene, m.bg, key, { reduced:() => true, enabled:() => true }).active, false); assert.equal(m.kids.length, 0, 'reduced motion: no canvas at all, the picture stays as drawn');
   m = mkScene(); assert.equal(mountInteriorFx(m.scene, m.bg, key, { reduced:() => false, enabled:() => false }).active, false); assert.equal(m.kids.length, 0, 'weather switch off');
@@ -109,4 +110,20 @@ test('border interiors: a falling leaf / flake never leaves its opening; lamps b
   assert.equal(m.kids[0].style.mixBlendMode, 'screen', 'the glow only adds light'); assert.equal(m.kids[0].attrs['aria-hidden'], 'true');
   raf.length = 0; globalThis.performance ??= { now:() => 0 }; fx.canvases[0].width = 0;
   fx.destroy(); assert.ok(m.kids.every(c => c.removed), 'destroy takes the canvases off'); fx.destroy();
+});
+
+test('E7 (owner 3 Dec): the snow / rain of a zone 3 / 4 room is its own surface (laid over the people by the room); sun / leaves / lamps of the other zones stay on the base surface', () => {
+  const box = { ox:0, oy:0, w:800, h:450 };
+  const ctx = new Proxy({ canvas:{ width:1000, height:600 }, getTransform:() => ({ a:1, d:1, b:0, c:0 }) }, { get:(t, k) => k in t ? t[k] : () => {}, set:() => true });
+  for (const zone of ZONES) for (const { k, src: s } of pictures(zone)) {
+    const fx = makeRoomFx({ zone, bgSrc:s, reduced:() => false, enabled:() => true }); fx.update(box, 1000, { bg:{ naturalWidth:100, naturalHeight:60 } });
+    const top = fx.topSurface(), wet = zone === 'west' || zone === 'cyberhell';
+    assert.equal(!!top, wet, `${zone}/${k}: top surface only for snow / rain`);
+    if (wet) { assert.notEqual(top, fx.surface(), `${zone}/${k}: not mixed into the base (lamp glow) surface`); assert.equal(top, fx.layers().air.cv); }
+    fx.destroy(); assert.equal(fx.topSurface(), null);
+  }
+  const off = makeRoomFx({ zone:'west', bgSrc:pictures('west')[0].src, reduced:() => true, enabled:() => true }); off.update(box, 1000, {}); assert.equal(off.topSurface(), null, 'reduced motion: no snow');
+  const room = src('src/room.js'); assert.match(room, /topLayer/); assert.match(room, /cv\.after\(top\)/, 'the snow canvas sits right after the actor canvas, above it (same z-index, later in the page)');
+  assert.match(room, /if \(!backdropCtx\) roomFx\.drawTop\(ctx, box\)/, 'a room without the DOM backdrop blits the snow last');
+  assert.match(src('src/border-interior-fx.js'), /scene\.append\(airCv\)/, 'pavilion / cave: the air layer is appended over the figures');
 });

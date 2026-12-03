@@ -78,17 +78,22 @@ test('Z4-RAIN: splashes are small, short lived and bounded',()=>{
  assert.ok(S.life<=1&&S.alpha<=.6);
 });
 
-test('Z4-RAIN: the town draws no rain in the sky pass, the rain pass runs after the actors, other zones are untouched',()=>{
+test('Z4-RAIN: the town draws no rain / snow in the sky pass, the rain / snow pass runs after the actors, other zones are untouched',()=>{
  const sky=mockCtx(.5);drawMapAmbientSky(sky.ctx,'cyberhell',5000,3840,2560,false,true);
  assert.ok(!sky.calls.some(c=>c[0]==='stroke'),'town sky pass: no rain');
  const over=mockCtx(.5);drawMapAmbientOver(over.ctx,'cyberhell',5000,3840,2560,false);
  const strokes=over.calls.filter(c=>c[0]==='stroke').length;assert.ok(strokes>=3&&strokes<=5,'rain: one stroke per distance layer plus the splashes (each full-screen stroke is a raster pass): '+strokes);
- const none=mockCtx(.5);drawMapAmbientOver(none.ctx,'west',5000,3840,2560,false);drawMapAmbientOver(none.ctx,'th',5000,3840,2560,false);
- assert.equal(none.calls.length,0,'only zone 4 has an over pass');
+ const none=mockCtx(.5);drawMapAmbientOver(none.ctx,'th',5000,3840,2560,false);drawMapAmbientOver(none.ctx,'asia',5000,3840,2560,false);
+ assert.equal(none.calls.length,0,'only zones 3 and 4 have an over pass');
+ // E7 (owner 3 Dec): the zone 3 town's snow falls over the sprites too - nothing in the sky pass, flakes (no fog banks) in the over pass
+ const snowSky=mockCtx(.5);drawMapAmbientSky(snowSky.ctx,'west',5000,3840,2560,false,true);assert.equal(snowSky.calls.length,0,'zone 3 town sky pass: no snow any more');
+ const snowOver=mockCtx(.5);drawMapAmbientOver(snowOver.ctx,'west',5000,3840,2560,false);assert.ok(snowOver.calls.some(c=>c[0]==='fill'||c[0]==='rect'),'zone 3 over pass: snow');
+ const snowQuiet=mockCtx(.5);drawMapAmbientOver(snowQuiet.ctx,'west',5000,3840,2560,true);assert.equal(snowQuiet.calls.length,0,'zone 3 reduced / paused: no snow');
  const quiet=mockCtx(.5);drawMapAmbientOver(quiet.ctx,'cyberhell',5000,3840,2560,true);assert.equal(quiet.calls.length,0,'reduced motion / paused: no rain');
  const dialog=mockCtx(.5);drawBiomeWeather(dialog.ctx,'cyberhell',5000,3840,2560,false);assert.ok(dialog.calls.some(c=>c[0]==='stroke'),'dialog scenes keep rain in one pass');
  const scene=readFileSync('src/scene.js','utf8'),at=scene.indexOf("drawMapAmbientOver(ctx,g.zone"),sort=scene.indexOf('layer.sort('),weather=scene.indexOf('  drawMapWeather(ctx,{zone:g.zone');
- assert.ok(sort>0&&at>sort&&at<weather,'rain after the sorted sprites, before the cloud shadows');
+ assert.ok(sort>0&&at>sort&&at<weather,'rain / snow after the sorted sprites, before the cloud shadows');
+ assert.match(scene,/town&&\(g\.zone==='cyberhell'\|\|g\.zone==='west'\)\)drawMapAmbientOver/,'the zone 3 snow is part of the over pass');
 });
 
 test('Z4-WIRES: every span sags, the cable is a slim line in device pixels at every zoom, with a highlight; tip sparks are budgeted',()=>{

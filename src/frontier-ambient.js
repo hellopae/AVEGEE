@@ -5,8 +5,10 @@ import {BORDER12_TREES} from './frontier-walkmask-th-asia-b12.js';
 // M2 R1: the Zone 1-2 trees / waterfalls are the ambient column of its ROUTE_GEOMETRY row; kept exported for tests and as the defaults.
 export const FRONTIER_TREES=BORDER12_TREES;
 export const FRONTIER_WATERFALLS=Object.freeze([[.435,.215,.08],[.423,.34,.045],[.37,.46,.065],[.35,.565,.07],[.32,.69,.065],[.94,.86,.10]]);
-export function drawFrontierAmbient(ctx,{time=0,reduced=false,x=0,y=0,w,h,tree=null,trees=FRONTIER_TREES,waterfalls=FRONTIER_WATERFALLS,leafArea=[0,0,1,1],snowArea=null,rainArea=null,leafRegions=null,snowAreas=null,rainAreas=null,mist=null,snowFog=false,torches=null,windows=null}) {
+export function drawFrontierAmbient(ctx,{time=0,reduced=false,x=0,y=0,w,h,tree=null,trees=FRONTIER_TREES,waterfalls=FRONTIER_WATERFALLS,leafArea=[0,0,1,1],snowArea=null,rainArea=null,leafRegions=null,snowAreas=null,rainAreas=null,mist=null,snowFog=false,torches=null,windows=null,part='all'}) {
+  // E7 (owner 3 Dec): part 'base' = trees, waterfalls, leaves, torch / window glow (under the sprites); part 'weather' = the snow / rain / mist, painted by the caller AFTER the sprites so it falls over buildings, trees and people; 'all' = both (old behaviour)
   const budget=weatherBudget({...weatherViewport(ctx),reduced});
+  if(part!=='weather'){
   ctx.save();ctx.translate(x,y);ctx.scale(w,h);
   for(const item of trees){
     const [tx,ty]=Array.isArray(item)?item:[item.x,item.y];
@@ -38,10 +40,14 @@ export function drawFrontierAmbient(ctx,{time=0,reduced=false,x=0,y=0,w,h,tree=n
 
   }
   ctx.restore();
+  }
   if(reduced || !weatherEnabled() || !(snowArea || rainArea || snowAreas || rainAreas || torches || windows))return;
   ctx.save();ctx.translate(x,y);
+  if(part!=='weather'){
   if(torches?.length)drawTorchGlow(ctx,torches,time,w,h);
   if(windows?.length)drawWindowGlow(ctx,windows,time,w,h);
+  }
+  if(part==='base'){ctx.restore();return;}
   if(mist)drawBiomeWeather(ctx,mist,time,w,h,reduced,[0,0,1,1],MIST_FLAKES,{layer:'all'});   // faint banks over the whole picture, a few flakes only
   if(snowArea)drawBiomeWeather(ctx,'west',time,w,h,reduced,snowArea);
   if(rainArea)drawBiomeWeather(ctx,'cyberhell',time,w,h,reduced,rainArea);
