@@ -32,6 +32,23 @@ def session(p, url, seconds, forced):
         browser.close()
     return out
 
+BORDER_SPOTS = [('b34-colosseum', .5, .62), ('b34-pavilion', .16, .36), ('b34-merchant', .76, .4)]
+
+def session_border(p, url, seconds):
+    """border 3-4 (the real route view, 1x zoom) at three spots: the colosseum, the pavilion and the merchant house, torches + lit windows in view"""
+    e12.BASE = url
+    browser, pg, errs = e12.boot(p, 1440, 900)
+    out = {}
+    try:
+        pg.set_default_timeout(90000); pg.evaluate("()=>{for(const k of ['th','asia','west','cyberhell'])G.zoneIntroSeen[k]=true;}")
+        q5.goto_zone(pg, 'west')
+        for name, x, y in BORDER_SPOTS:
+            e12.mount(pg, 'cyberhell', x, y); pg.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close())"); pg.wait_for_timeout(2000)
+            out[name] = pg.evaluate(FPS, seconds); print('   ', name, round(out[name], 1), flush=True)
+    finally:
+        browser.close()
+    return out
+
 def one(url, forced, secs):
     with sync_playwright() as p:
         return session(p, url, secs, forced)
@@ -44,8 +61,9 @@ def table(lines):
             d = json.loads(ln); res[d['build']].append(d['fps'])
     print('\nscene     base fps   new fps   new/base   forced fps   forced/base   (median of %d rounds)' % len(res['base']))
     for k in res['base'][0]:
-        b = statistics.median(r[k] for r in res['base']); n = statistics.median(r[k] for r in res['new']); f = statistics.median(r[k] for r in res['new-forced'])
-        print(f'{k:9s} {b:8.1f} {n:9.1f} {n / b:9.3f} {f:12.1f} {f / b:12.3f}')
+        b = statistics.median(r[k] for r in res['base']); n = statistics.median(r[k] for r in res['new'])
+        f = statistics.median(r[k] for r in res['new-forced']) if res['new-forced'] else None
+        print(f'{k:13s} {b:8.1f} {n:9.1f} {n / b:9.3f}' + (f'{f:12.1f} {f / b:12.3f}' if f is not None else '          -            -'))
 
 def main():
     """one <url> <build-name> <forced 0|1> [seconds]  -> one JSON line;   table <file>  -> the table.  (each session in its own process: a long run of sessions in one Playwright process hung once)"""
@@ -55,6 +73,11 @@ def main():
         url, name, forced = sys.argv[2], sys.argv[3], sys.argv[4] == '1'
         secs = float(sys.argv[5]) if len(sys.argv) > 5 else 6
         print(json.dumps({'build': name, 'fps': one(url, forced, secs)}), flush=True)
+    elif cmd == 'oneb':     # oneb <url> <build-name> [seconds]
+        url, name = sys.argv[2], sys.argv[3]
+        secs = float(sys.argv[4]) if len(sys.argv) > 4 else 6
+        with sync_playwright() as p:
+            print(json.dumps({'build': name, 'fps': session_border(p, url, secs)}), flush=True)
     else:
         table(open(sys.argv[2]).read().splitlines())
 

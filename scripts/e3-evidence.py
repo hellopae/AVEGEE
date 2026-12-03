@@ -66,7 +66,7 @@ def cmd_gif(zone, x, y, out, seconds=24, t0=0, w=720, h=520, step=0.1):
                 if k < 0: continue
                 png = pg.screenshot()
                 frames.append(Image.open(io.BytesIO(png)).convert('RGB'))
-            small = [f.convert('P', palette=Image.ADAPTIVE, colors=96) for f in frames]
+            small = [f.convert('P', palette=Image.ADAPTIVE, colors=128) for f in frames]
             small[0].save(out, save_all=True, append_images=small[1:], duration=int(step * 1000), loop=0, optimize=False)
             print('wrote', out, len(frames), 'frames', os.path.getsize(out) // 1024, 'KB; errors:', errs)
         finally:
