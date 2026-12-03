@@ -7,7 +7,7 @@
         50 ms; report path length / straight line, stalls and sharp turns; then the same walk with the arrow keys held toward the far landing
   python3 scripts/n1-walk-check.py border <out-dir> [routes=12,23,34] [w=1440] [h=900]
         the narrow places of the borders (route view, src/dungeon-view.js): mouse and keyboard, same report
-  env: CLIPS=1 also writes a GIF per walk (every 2nd frame of a screenshot every 250 ms)
+  env: KEYS_ONLY=1 (border) skips the mouse walks · CLIPS=1 also writes a GIF per walk (every 2nd frame of a screenshot every 250 ms)
 Everything is an in-memory fixture (the save file is never written). Results: <out-dir>/n1-<kind>-results.json"""
 import importlib.util, io, json, math, os, sys
 os.environ.setdefault('BASE', 'http://127.0.0.1:8795/index.html')
@@ -329,7 +329,7 @@ def cmd_border(out, routes='12,23,34', w=1440, h=900):
                     for tag, a, b in (('fwd', sc['a'], sc['b']), ('back', sc['b'], sc['a'])):
                         frames = [] if clips else None
                         way = sc['way'] if tag == 'fwd' else sc['way'][::-1]
-                        m = border_mouse(pg, to, a, b, frames)
+                        m = border_mouse(pg, to, a, b, frames) if os.environ.get('KEYS_ONLY') != '1' else dict(arrived=None, ratio=0, travelled=0, stalls=0, jerks=0, seconds=0)
                         k = border_keys(pg, to, a, b, way)
                         row = dict(route=r, label=sc['label'], width=sc['width'], dir=tag, start=a, goal=b, ideal=sc['ideal'], mouse=m, keyboard=k,
                                    mouse_ratio_vs_ideal=round(m['travelled'] / sc['ideal'], 2) if sc['ideal'] else None)
