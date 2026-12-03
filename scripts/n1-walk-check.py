@@ -133,26 +133,29 @@ def hold_keys(pg, get_pos, goal, seconds, dead=10, way=None):
     while t < seconds:
         x, y = get_pos()
         trace.append([t * 1000, x, y, True])
-        while wi < len(way) - 1 and math.hypot(way[wi][0] - x, way[wi][1] - y) <= max(10, dead + 4): wi += 1
+        # a waypoint is done when the player is within 14 units of it or has gone past it along the road (the headless clock is slow-motion, one step can be 40 units: never steer back to a point already passed)
+        while wi < len(way) - 1 and (math.hypot(way[wi][0] - x, way[wi][1] - y) <= max(10, dead + 4)
+                                     or (x - way[wi][0]) * (way[wi + 1][0] - way[wi][0]) + (y - way[wi][1]) * (way[wi + 1][1] - way[wi][1]) >= 0): wi += 1
         tx, ty = way[wi]
         dx, dy = tx - x, ty - y
         if math.hypot(goal[0] - x, goal[1] - y) <= 14: break
-        want = set()
-        if abs(dx) > dead: want.add('ArrowRight' if dx > 0 else 'ArrowLeft')
-        if abs(dy) > dead: want.add('ArrowDown' if dy > 0 else 'ArrowUp')
+        want = set()      # the eight directions of the arrow keys: the one closest to the bearing of the next waypoint (a player steers by the picture, not by axes)
+        dd = math.hypot(dx, dy) or 1
+        if abs(dx) / dd > .38 and abs(dx) > 2: want.add('ArrowRight' if dx > 0 else 'ArrowLeft')
+        if abs(dy) / dd > .38 and abs(dy) > 2: want.add('ArrowDown' if dy > 0 else 'ArrowUp')
         for k in held - want: pg.keyboard.up(k)
         for k in want - held: pg.keyboard.down(k)
         held = want
-        pg.wait_for_timeout(100); t += 0.1
+        pg.wait_for_timeout(40); t += 0.04
     for k in held: pg.keyboard.up(k)
     return trace
 
 def key_report(trace, a, b):
     stuck = 0
-    for i in range(5, len(trace)):
-        if math.hypot(trace[i][1] - trace[i - 5][1], trace[i][2] - trace[i - 5][2]) < 1.0 and math.hypot(b[0] - trace[i][1], b[1] - trace[i][2]) > 14: stuck += 1
+    for i in range(12, len(trace)):
+        if math.hypot(trace[i][1] - trace[i - 12][1], trace[i][2] - trace[i - 12][2]) < 1.0 and math.hypot(b[0] - trace[i][1], b[1] - trace[i][2]) > 14: stuck += 1
     last = trace[-1]
-    return dict(arrived=math.hypot(b[0] - last[1], b[1] - last[2]) <= 14, end=[round(last[1], 1), round(last[2], 1)], seconds=round(len(trace) * 0.1, 1),
+    return dict(arrived=math.hypot(b[0] - last[1], b[1] - last[2]) <= 14, end=[round(last[1], 1), round(last[2], 1)], seconds=round(len(trace) * 0.04, 1),
                 travelled=round(plen([a] + [[s[1], s[2]] for s in trace])), straight=round(math.hypot(b[0] - a[0], b[1] - a[1])), stuck_samples=stuck)
 
 def town_keys(pg, a, b, way=None):
