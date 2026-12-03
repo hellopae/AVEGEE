@@ -554,7 +554,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     const h=actor.id==='justice-boss'?CREW_H*1.2:CREW_H;
     spot_(actor.x,actor.y,h);
     at(actor.y+2,()=>shade(actor.x,actor.y,h,cx=>{
-      drawStandee(cx,actor.art,actor.x,actor.y,h,t,'⚖️',1,!!actor.moving,actor.sourceZone);
+      drawStandee(cx,actor.art,actor.x,actor.y,h,t,'⚖️',actor.art==='crew-nira'?-1:1,!!actor.moving,actor.sourceZone);   // E8d: Nira on the dais / as the escort keeps looking the way she did (the standee now follows face > 0 = right)
       if(actor.bound){
         cx.save();cx.strokeStyle='#dfbf78';cx.lineWidth=3.5;cx.setLineDash([5,2]);
         for(const slope of [-1,1]){cx.beginPath();cx.moveTo(actor.x-h*.2,actor.y-h*(slope<0?.48:.62));cx.lineTo(actor.x+h*.2,actor.y-h*(slope<0?.62:.48));cx.stroke();}
