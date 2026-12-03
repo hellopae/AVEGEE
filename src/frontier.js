@@ -305,7 +305,6 @@ export function makeFrontierWalk(cv, g, opts) {
     cameraTime = t;
     if (bgRec.ok && !courtyard) drawFrontierAtmosphere(ctx,g.zone,box,t,!!reducedMotion?.matches);
     const weather = { zone: g.zone, time: t, reduced: !!reducedMotion?.matches, x: box.ox, y: box.oy, w: box.w, h: box.h };
-    if (bgRec.ok && !courtyard) drawFrontierBiome(ctx, weather);
     const U = unit();
     // P5: ลูกศรทางออกบนพื้น (ไม่มีปุ่ม) — ประตูบนชี้ขึ้น · ทางล่างชี้ลง · ทางล่างจางกว่าถ้าเส้นทางนอกชายแดนยังไม่เปิด
     const reduced = !!reducedMotion?.matches, r = FRONTIER_EXIT_TRIGGER;
@@ -358,10 +357,8 @@ export function makeFrontierWalk(cv, g, opts) {
     acts.push({ y: NIRA[1], fn: () => drawStandee(ctx, 'crew-nira', px(NIRA[0]), py(NIRA[1]), U * ADULT_H * characterScale('nira'), t, '📋') });
     acts.sort((a, b) => a.y - b.y).forEach(o => o.fn());
     // Q5: cloud shadows fall over the floor and every actor; DOM buttons and labels sit above this canvas.
-    if (bgRec.ok && courtyard) {
-      drawFrontierAtmosphere(ctx, g.zone, box, t, reduced);
-      drawFrontierBiome(ctx, weather);
-    }
+    if (bgRec.ok && courtyard) drawFrontierAtmosphere(ctx, g.zone, box, t, reduced);
+    if (bgRec.ok) drawFrontierBiome(ctx, weather);   // E7 (owner 3 Dec): the snow / rain of the post fall over the buildings, trees and people (it used to be laid under them outside the courtyard)
     if (bgRec.ok) drawFrontierPostWeather(ctx, weather);
 
     // ปุ่ม "เริ่มต่อสู้" ลอย — DOM element ที่ ui.js ส่งเข้ามา ไฟล์นี้แค่โชว์/ซ่อน/จัดตำแหน่งเป็น %

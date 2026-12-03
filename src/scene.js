@@ -345,7 +345,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     drawTownShadows(ctx);
     drawTownSceneryShadows(ctx,sceneryHouse,sceneryTree,sceneryWaterfall,cameraView,reduced,img);
   }
-  drawMapAmbientSky(ctx, g.zone, ambientTime, SCENE.w, SCENE.h, !!reducedMotion?.matches || !!g.paused, town && (g.zone === 'west' || g.zone === 'cyberhell'));   // zone 3 / 4 town: snow only here; the fog banks and the rain are laid over the sprites below
+  drawMapAmbientSky(ctx, g.zone, ambientTime, SCENE.w, SCENE.h, !!reducedMotion?.matches || !!g.paused, town && (g.zone === 'west' || g.zone === 'cyberhell'));   // zone 3 / 4 town: nothing here; the snow / rain are laid over the sprites below, the fog banks are depth-sorted into the actor list
   const cloudMs=townFluidFxClock();   // CLOUDS-MIX: one clock (stops with pause) for the direct Codex layer, the shader's paint and the puffs
   if(town&&townTerrainImage()&&cloudsMode()==='mix')drawCodexClouds(ctx,cloudMs,{reduced});   // Codex's layers under the shader: it paints opaque over them inside its own mask, so nothing is doubled
   if(town&&townTerrainImage())drawTownFluidFx(ctx,t,{reduced,paused:!!g.paused});   // Z1-V5-FX: painted lava / river / fall / cloud-sea frames
@@ -918,7 +918,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     } else drawStandee(ctx, 'hero-boss', SPOTS.throne.x, SPOTS.throne.y, 92 * CHAR_SCALE_MAP * 1.2, t, '👹');
   }
 
-  if(town&&g.zone==='cyberhell')drawMapAmbientOver(ctx,g.zone,ambientTime,SCENE.w,SCENE.h,reduced||!!g.paused);   // Z4-RAIN: over every sprite, under the cloud shadows
+  if(town&&(g.zone==='cyberhell'||g.zone==='west'))drawMapAmbientOver(ctx,g.zone,ambientTime,SCENE.w,SCENE.h,reduced||!!g.paused);   // Z4-RAIN / E7 zone 3 snow: over every sprite (buildings, trees, people), under the cloud shadows
   drawMapWeather(ctx,{zone:g.zone,time:ambientTime,paused:g.paused,W:SCENE.w,H:SCENE.h,reduced,townShadows:town&&g.zone!=='th'&&!zone234ShadowsOff(),
     labels:weatherLabels,sources:town&&g.zone==='th' ? [
       ...g.stations.filter(st=>st.def.k==='krata'&&!st.build).map(st=>

@@ -77,5 +77,5 @@ test('the view hands the scenery its clock and the reduced-motion flag; cache id
   assert.match(read('src/dungeon-view.js'), /drawSceneryPiece\(ctx,a\.piece,mapRect,viewport,hero,\{time:t,reduced:reduced\.matches\}\)/);
   const html = read('index.html');
   for (const m of ['route-scenery', 'tree-sway', 'dungeon-view', 'frontier-layout-west-cyberhell', 'tree-clump-stems']) assert.match(html, new RegExp(`"\\./src/${m}\\.js": "\\./src/${m}\\.js\\?v=[^"]*e[56]`), m);
-  assert.equal([...html.matchAll(/"\.\/src\/dungeon-view\.js(?:\?v=l5)?": "[^"]*e[56]"/g)].length, 2, 'both dungeon-view entries');
+  assert.equal([...html.matchAll(/"\.\/src\/dungeon-view\.js(?:\?v=l5)?": "[^"]*e[56](?:-[a-z0-9]+)*"/g)].length, 2, 'both dungeon-view entries');
 });

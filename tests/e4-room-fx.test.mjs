@@ -8,7 +8,7 @@ const raf = []; globalThis.requestAnimationFrame = f => raf.push(f); globalThis.
 globalThis.document = { documentElement:{}, hidden:false, createElement:() => fakeCanvas() };
 globalThis.Image = class { set src(v) {} };
 const { openAreasOf, ROOM_AREA_FAMILIES } = await import('../src/room-open-areas.js');
-const { makeRoomFx, roomEffectsOf, ROOM_FX } = await import('../src/room-fx.js');
+const { makeRoomFx, roomEffectsOf, ROOM_FX, fogOffsets } = await import('../src/room-fx.js');
 const { findLightsIn, lightKindOf, lightLevel, LIGHT_SCAN } = await import('../src/room-lights.js');
 const { INTERIOR_FX, interiorFxOf, interiorKey, dropAt, glowLevel, mountInteriorFx } = await import('../src/border-interior-fx.js');
 const src = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
@@ -24,7 +24,7 @@ test('every room of every zone has effect data: open areas for the weather AND a
     for (const { k, src: s } of pictures(zone)) assert.ok(openAreasOf(s), `${zone}/${k} has open areas (${s})`);
   }
   assert.deepEqual(roomEffectsOf('th'), ['cloud', 'leaves', 'lava', 'lights']); assert.deepEqual(roomEffectsOf('asia'), ['cloud', 'lights']);
-  assert.deepEqual(roomEffectsOf('west'), ['snow', 'lights']); assert.deepEqual(roomEffectsOf('cyberhell'), ['rain', 'lights']);
+  assert.deepEqual(roomEffectsOf('west'), ['snow', 'fog', 'lights']); assert.deepEqual(roomEffectsOf('cyberhell'), ['rain', 'lights']);
 });
 
 test('tea houses and canteens: the floor polygon follows the painted floor (inside 0..1, well formed, starts below the back wall, leaves the left rail out)', () => {
@@ -71,8 +71,8 @@ test('makeRoomFx with lights: the glow layer exists for every zone, covers the w
     draws.length = 0; fx.draw(ctx, box, 1100, { bg:{ naturalWidth:100, naturalHeight:60 } });
     for (const [, , , , , x, y, w, h] of draws) assert.ok(x >= 0 && y >= 0 && x + w <= box.w + .001 && y + h <= box.h + .001, 'inside the picture box');
     fx.destroy(); assert.equal(fx.layers().glow, null);
-    draws.length = 0; const still = makeRoomFx({ zone, bgSrc:s, reduced:() => true, enabled:() => true }); still.draw(ctx, box, 1000, {}); assert.equal(draws.length, 0, `${zone}/${k} reduced motion: nothing`);
-    const off = makeRoomFx({ zone, bgSrc:s, reduced:() => false, enabled:() => false }); off.draw(ctx, box, 1000, {}); assert.equal(draws.length, 0, 'weather switch off: nothing');
+    draws.length = 0; const still = makeRoomFx({ zone, bgSrc:s, reduced:() => true, enabled:() => true }); still.draw(ctx, box, 1000, {}); assert.equal(draws.length, zone === 'west' && still.layers().fog ? 1 : 0, `${zone}/${k} reduced motion: nothing (E7: only the still floor fog of zone 3, painted into the room once)`);
+    draws.length = 0; const off = makeRoomFx({ zone, bgSrc:s, reduced:() => false, enabled:() => false }); off.draw(ctx, box, 1000, {}); assert.equal(draws.length, 0, 'weather switch off: nothing');
   }
   assert.ok(ROOM_FX.glowFrameMs >= 40 && ROOM_FX.maxPixels <= 300000, 'the glow is one small layer repainted ~14 Hz');
 });
@@ -100,7 +100,8 @@ test('border interiors: a falling leaf / flake never leaves its opening; lamps b
     const L = dropAt(i, t, box); assert.ok(L.x >= box[0] - 1e-9 && L.x <= box[2] + 1e-9 && L.y >= box[1] - 1e-9 && L.y <= box[3] + 1e-9, `drop ${i} at ${t}: ${L.x},${L.y}`);
   }
   for (const kind of ['warm', 'cool']) for (let i = 0; i < 8; i++) for (let t = 0; t < 20000; t += 313) { const v = glowLevel(kind, i, t); assert.ok(v >= .3 && v <= 1.05, `${kind} ${v}`); }
-  const mkScene = () => { const kids = []; const scene = { isConnected:true, getBoundingClientRect:() => ({ width:900, height:506 }) }; const bg = { after(...n) { kids.push(...n); } }; return { scene, bg, kids }; };
+  // E7: the air canvas is appended to the scene (over the figures), the glow stays behind them (bg.after)
+  const mkScene = () => { const kids = []; const scene = { isConnected:true, getBoundingClientRect:() => ({ width:900, height:506 }), append(...n) { kids.push(...n); } }; const bg = { after(...n) { kids.push(...n); } }; return { scene, bg, kids }; };
   const key = 'img/frontier-route/zone2-3-v5/rest-interior.webp';
   let m = mkScene(); assert.equal(mountInteriorFx(m.scene, m.bg, key, { reduced:() => true, enabled:() => true }).active, false); assert.equal(m.kids.length, 0, 'reduced motion: no canvas at all, the picture stays as drawn');
   m = mkScene(); assert.equal(mountInteriorFx(m.scene, m.bg, key, { reduced:() => false, enabled:() => false }).active, false); assert.equal(m.kids.length, 0, 'weather switch off');
@@ -109,4 +110,37 @@ test('border interiors: a falling leaf / flake never leaves its opening; lamps b
   assert.equal(m.kids[0].style.mixBlendMode, 'screen', 'the glow only adds light'); assert.equal(m.kids[0].attrs['aria-hidden'], 'true');
   raf.length = 0; globalThis.performance ??= { now:() => 0 }; fx.canvases[0].width = 0;
   fx.destroy(); assert.ok(m.kids.every(c => c.removed), 'destroy takes the canvases off'); fx.destroy();
+});
+
+test('E7 (owner 3 Dec): the snow / rain of a zone 3 / 4 room is its own surface (laid over the people by the room); sun / leaves / lamps of the other zones stay on the base surface', () => {
+  const box = { ox:0, oy:0, w:800, h:450 };
+  const ctx = new Proxy({ canvas:{ width:1000, height:600 }, getTransform:() => ({ a:1, d:1, b:0, c:0 }) }, { get:(t, k) => k in t ? t[k] : () => {}, set:() => true });
+  for (const zone of ZONES) for (const { k, src: s } of pictures(zone)) {
+    const fx = makeRoomFx({ zone, bgSrc:s, reduced:() => false, enabled:() => true }); fx.update(box, 1000, { bg:{ naturalWidth:100, naturalHeight:60 } });
+    const top = fx.topSurface(), wet = zone === 'west' || zone === 'cyberhell';
+    assert.equal(!!top, wet, `${zone}/${k}: top surface only for snow / rain`);
+    if (wet) { assert.notEqual(top, fx.surface(), `${zone}/${k}: not mixed into the base (lamp glow) surface`); assert.equal(top, fx.layers().air.cv); }
+    fx.destroy(); assert.equal(fx.topSurface(), null);
+  }
+  const off = makeRoomFx({ zone:'west', bgSrc:pictures('west')[0].src, reduced:() => true, enabled:() => true }); off.update(box, 1000, {}); assert.equal(off.topSurface(), null, 'reduced motion: no snow');
+  const room = src('src/room.js'); assert.match(room, /topLayer/); assert.match(room, /cv\.after\(top\)/, 'the snow canvas sits right after the actor canvas, above it (same z-index, later in the page)');
+  assert.match(room, /if \(!backdropCtx\) roomFx\.drawTop\(ctx, box\)/, 'a room without the DOM backdrop blits the snow last');
+  assert.match(src('src/border-interior-fx.js'), /scene\.append\(airCv\)/, 'pavilion / cave: the air layer is appended over the figures');
+});
+
+test('E7 (owner 3 Dec): zone 3 rooms get a thin floor fog - one baked picture slid across the floor mask; reduced motion = the same fog standing still; the weather switch = none; no floor = no fog', () => {
+  const box = { ox:0, oy:0, w:800, h:450 }, calls = [];
+  const ctx = new Proxy({ canvas:{ width:1000, height:600 }, getTransform:() => ({ a:1, d:1, b:0, c:0 }) }, { get:(t, k) => k in t ? t[k] : (...a) => { calls.push(k); }, set:() => true });
+  const west = pictures('west'), withFloor = west.filter(({ src: s }) => openAreasOf(s)?.floor), noFloor = west.filter(({ src: s }) => !openAreasOf(s)?.floor);
+  assert.ok(withFloor.length >= 8 && noFloor.length >= 1, 'most rooms have a floor, the closed tea hall does not');
+  for (const { k, src: s } of withFloor) {
+    const fx = makeRoomFx({ zone:'west', bgSrc:s, reduced:() => false, enabled:() => true }); fx.update(box, 1000, { bg:{ naturalWidth:100, naturalHeight:60 } }); assert.ok(fx.layers().fog, `west/${k} fog layer`);
+    fx.destroy(); assert.equal(fx.layers().fog, null);
+    const calm = makeRoomFx({ zone:'west', bgSrc:s, reduced:() => true, enabled:() => true }); calm.update(box, 1000, {}); assert.ok(calm.surface(), `west/${k} reduced: the fog stands`); assert.equal(calm.topSurface(), null, 'reduced: no snow');
+    const off = makeRoomFx({ zone:'west', bgSrc:s, reduced:() => false, enabled:() => false }); off.update(box, 1000, {}); assert.equal(off.surface(), null, 'weather switch off: no fog');
+  }
+  for (const { k, src: s } of noFloor) { const fx = makeRoomFx({ zone:'west', bgSrc:s, reduced:() => false, enabled:() => true }); fx.update(box, 1000, {}); assert.equal(fx.layers().fog, null, `west/${k}: no floor, no fog`); }
+  for (const zone of ['th', 'asia', 'cyberhell']) assert.ok(!roomEffectsOf(zone).includes('fog'), zone + ' keeps its own weather');
+  assert.ok(ROOM_FX.fog.alpha <= .4 && ROOM_FX.fogFrameMs >= 80, 'thin and repainted slowly');
+  const a = fogOffsets(0), b = fogOffsets(20000); assert.ok(a.every(n => n >= 0 && n < 1) && b.every(n => n >= 0 && n < 1), 'wrapped'); assert.notEqual(a[0], b[0], 'it drifts'); assert.ok(Math.abs(b[0] - a[0]) < .5, 'slowly');
 });

@@ -241,7 +241,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
   const backdrop = roomFx.active && cv.parentElement?.classList?.contains('st-room')
     ? document.createElement('canvas') : null;
   const backdropCtx = backdrop?.getContext('2d');
-  let backdropImage, backdropEpoch = -1, weatherLayer;
+  let backdropImage, backdropEpoch = -1, weatherLayer, topLayer;
   const previousCanvasStyle = backdropCtx ? { background:cv.style.background, zIndex:cv.style.zIndex, position:cv.style.position } : null;
   if (backdropCtx) {
     backdrop.setAttribute('aria-hidden','true');
@@ -587,10 +587,24 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
           }
         }
         const { ox, oy, w, h } = box;
-        if (weatherLayer && (layerChanged || layoutChanged)) {
+        const place = el => {
           const cut = [Math.max(0,-oy)/h, Math.max(0,ox+w-W)/w, Math.max(0,oy+h-H)/h, Math.max(0,-ox)/w].map(n => `${n*100}%`);
-          Object.assign(weatherLayer.style, { left:`${ox/W*100}%`, top:`${oy/H*100}%`, width:`${w/W*100}%`, height:`${h/H*100}%`, clipPath:`inset(${cut.join(' ')})` });
+          Object.assign(el.style, { left:`${ox/W*100}%`, top:`${oy/H*100}%`, width:`${w/W*100}%`, height:`${h/H*100}%`, clipPath:`inset(${cut.join(' ')})` });
+        };
+        if (weatherLayer && (layerChanged || layoutChanged)) place(weatherLayer);
+        // E7 (owner 3 Dec): the snow / rain is its own canvas ABOVE the actor canvas (people, front trees); the page's buttons (z-index 2 and up, outside this room) stay above it
+        const top = roomFx.topSurface();
+        const topChanged = top !== topLayer;
+        if (topChanged) {
+          topLayer?.remove();
+          topLayer = top;
+          if (top) {
+            top.setAttribute('aria-hidden','true');
+            Object.assign(top.style, { position:'absolute', pointerEvents:'none', zIndex:'1', background:'transparent', borderRadius:'0' });
+            cv.after(top);
+          }
         }
+        if (topLayer && (topChanged || layoutChanged)) place(topLayer);
       } else {
         paintBackdrop(ctx);
         roomFx.draw(ctx, box, t, { bg, paused:locked });
@@ -1045,6 +1059,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         if (age > 500) pots.cx.forEach(x=>drawFire(ctx,px(x),py(pots.fireY)+U*.04,U*(stokeFx.hit?.09:.035),t,stokeFx.hit?5:2));
       }
     }
+    if (!backdropCtx) roomFx.drawTop(ctx, box);   // E7: no DOM backdrop (the room is not in the st-room column) - the snow / rain is blitted last, over the people
 
   }
 
@@ -1141,7 +1156,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       for(const fx of pending) {if(fx.walk)releaseWorkerEscort(g,fx.walk);fx.done();}
       dead = true;
       roomFx.destroy();
-      if (backdropCtx) { weatherLayer?.remove(); backdrop.remove(); Object.assign(cv.style, previousCanvasStyle); }
+      if (backdropCtx) { weatherLayer?.remove(); topLayer?.remove(); backdrop.remove(); Object.assign(cv.style, previousCanvasStyle); }
       cancelAnimationFrame(raf);
       removeEventListener('keydown', onKey);
       removeEventListener('keyup', onKey);

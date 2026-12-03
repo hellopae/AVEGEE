@@ -513,7 +513,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
       for(const piece of scenery.terrain)drawSceneryPiece(ctx,piece,mapRect,viewport);
     }else if(image.complete&&image.naturalWidth)ctx.drawImage(image,mapRect.x,mapRect.y,mapRect.w,mapRect.h);
     flow?.draw(ctx,{time:t,reduced:reduced.matches,paused:isPaused(),x:cam.x,y:cam.y,w:w.w*cam.scale,h:w.h*cam.scale,width,height});
-    if(isWildernessRoute(routeId))drawFrontierAmbient(ctx,{time:t,reduced:reduced.matches,x:cam.x,y:cam.y,w:w.w*cam.scale,h:w.h*cam.scale,...routeRow(routeId).ambient,trees:[]});
+    if(isWildernessRoute(routeId))drawFrontierAmbient(ctx,{time:t,reduced:reduced.matches,x:cam.x,y:cam.y,w:w.w*cam.scale,h:w.h*cam.scale,...routeRow(routeId).ambient,trees:[],part:'base'});
     const snowArea=routeId==='asia:west'?[.48,0,1,1]:routeId==='west:cyberhell'?[0,0,.5,1]:null;
     const floor=(x,y)=>!!snowArea&&x/w.w>=snowArea[0]&&x/w.w<=snowArea[2]&&nav.walkable([x/w.w,y/w.h]);
     const snow=updateSnowTracks(root,[{id:'you',x:position[0]*w.w,y:position[1]*w.h},{id:'nira',x:follower[0]*w.w,y:follower[1]*w.h}],t,{active:!!snowArea&&weatherEnabled()&&!reduced.matches,paused:isPaused(),validAt:floor});
@@ -563,6 +563,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
       if(!reduced.matches&&drawHeroWalk(ctx,p[0],p[1],h,moving?walkDistance:0,face,direction,moving,enhanced?t:undefined))return;
       drawStandee(ctx,'hero-yama',p[0],p[1],h,animationTime,'👑',face,false,g.zone);
     });
+    if(isWildernessRoute(routeId))drawFrontierAmbient(ctx,{time:t,reduced:reduced.matches,x:cam.x,y:cam.y,w:w.w*cam.scale,h:w.h*cam.scale,...routeRow(routeId).ambient,trees:[],part:'weather'});   // E7 (owner 3 Dec): snow / rain / mist over the buildings, trees and people
     drawFrontierWeather(ctx,{routeId,time:t,paused:enhanced?isPaused():g.paused,reduced:reduced.matches,x:cam.x,y:cam.y,w:w.w*cam.scale,h:w.h*cam.scale});
     mc.clearRect(0,0,180,110);
     if(scenery){

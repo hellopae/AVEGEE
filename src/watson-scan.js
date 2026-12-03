@@ -8,6 +8,13 @@ const FOOT_Y = 185;
 const STANDING_HEIGHT = 168;
 const scans = new WeakMap();
 let sheet = null;
+/** E7-4: the sheet's numbers and loader, shared with the DOM overlay (watson-scan-dom.js) so the battle / trial scans play the very same frames */
+export const WATSON_SCAN = Object.freeze({ src:SCAN_SOURCE, frame:FRAME_SIZE, columns:COLUMNS, rows:FRAMES / COLUMNS, frameMs:FRAME_MS, frames:FRAMES, footX:FOOT_X, footY:FOOT_Y, standingHeight:STANDING_HEIGHT });
+export const watsonScanAllowed = () => !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+export function watsonScanSheet() {
+  if (!sheet) { sheet = new Image(); sheet.onerror = () => { sheet = null; }; sheet.src = SCAN_SOURCE; }
+  return sheet?.naturalWidth === FRAME_SIZE * COLUMNS ? sheet : null;
+}
 
 export function startWatsonScan(guard) {
   if (!guard || scans.has(guard) || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;

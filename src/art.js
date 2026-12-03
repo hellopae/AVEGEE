@@ -6,6 +6,7 @@ import { Z4_ART_KEY } from './z4b-colosseum.js';   // T8a/2
 import { Z4C_ART_KEY } from './z4c-cases.js';   // T8b
 import { startupImage } from './town-startup.js';
 import {yamaFit} from './yama-fit.js';
+import {drawNiraRigWalk} from './nira-rig-walk.js';
 import { drawContactShadow } from './scene-style.js';
 import { yamaDownImage } from './tea-recovery.js';
 import { themeArt } from './theme-assets.js';
@@ -603,6 +604,7 @@ export function drawHeroWalk(ctx, x, y, h, distance, face = 1, direction = face 
 
 /** Native RGBA walk frames preserve scale and anchors; phase follows actual travel. */
 export function drawCrewWalk(ctx, key, x, y, h, distance, face = 1) {
+  if (key === 'crew-nira' && zoneOf() === 'th' && drawNiraRigWalk(ctx, x, y, h, distance, face)) return true;   // E7-9: the 8-frame rig walk of the th set
   const im = img(`${key}-walk`);
   if (!im || !im.naturalWidth || !im.naturalHeight) return false;
   const sheet = crewWalkSheet(key, zoneOf());
@@ -701,40 +703,64 @@ export function drawFire(ctx, x, y, w, t, n = 3) {
 }
 
 /** เรือข้ามธารลาวา — วิญญาณที่มาไม่ทันคิวนั่งมากับลำนี้ */
-/** E2 (owner 29 Nov, MP4): water that the hull parts. `power` 0..1 = how fast the boat moves (0 = at rest: only a faint ring, nothing at all with power < 0);
- *  `face` +1 = head to the right.  Drawn in two passes: under the hull (rings, the long wake, foam behind the stern) and over it (spray at the bow).
- *  Plain strokes in the water's own pale blue - the painted river and boat are untouched. */
+/** E2 (owner 29 Nov, MP4) + E7-7 (owner 3 Dec): water that the hull parts.  `power` 0..1 = how fast the boat moves (0 = at rest: only a faint ring, nothing at all with power < 0);
+ *  `face` +1 = head to the right.  Drawn in two passes: under the hull (rings, the V of the wake, foam behind the stern) and over it (spray at the bow).
+ *  E7-7: the owner found the E2 wake "all lines".  It is now made of three soft sprites baked ONCE (a dot, a ring and the V) and stamped with drawImage - no stroke, no hard edge,
+ *  ~16 stamps a frame; the colour is a pale water-tinted lavender-blue, not white.  The painted river and boat are untouched. */
+const WAKE_RGB = '214,224,248', WAKE_FOAM_RGB = '238,244,255';
+const wakeBake = new LossMap();
+function wakeSprite(kind) {
+  let cv = wakeBake.get(kind);
+  if (cv !== undefined) return cv;
+  cv = null;
+  if (typeof document !== 'undefined') {
+    const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+    const blob = (q, x, y, r, a, rgb) => {   // one soft round blob: centre alpha a, fading to nothing at r
+      const g = q.createRadialGradient?.(x, y, 0, x, y, r); if (!g) return false;
+      g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(.45, `rgba(${rgb},${a * .45})`); g.addColorStop(1, `rgba(${rgb},0)`);
+      q.fillStyle = g; q.fillRect(x - r, y - r, r * 2, r * 2); return true;
+    };
+    let c = null, q = null;
+    if (kind === 'dot') { c = mk(32, 32); q = c.getContext('2d'); if (!q || !blob(q, 16, 16, 16, .95, WAKE_FOAM_RGB)) c = null; }
+    else if (kind === 'ring') {   // a soft ring: round gradient squashed into an ellipse by the draw size
+      c = mk(128, 128); q = c.getContext('2d'); const g = q?.createRadialGradient?.(64, 64, 0, 64, 64, 64);
+      if (g) { g.addColorStop(0, `rgba(${WAKE_RGB},0)`); g.addColorStop(.62, `rgba(${WAKE_RGB},0)`); g.addColorStop(.82, `rgba(${WAKE_RGB},.55)`); g.addColorStop(1, `rgba(${WAKE_RGB},0)`); q.fillStyle = g; q.fillRect(0, 0, 128, 128); } else c = null;
+    } else if (kind === 'vee') {   // bow at the left middle, the two arms of the bow wave and the churned centre open towards the right and fade out
+      c = mk(384, 192); q = c.getContext('2d'); let ok = !!q;
+      for (let k = 0; ok && k <= 44; k++) {
+        const u = k / 44, x = 12 + u * 330, fade = Math.pow(1 - u, 1.15), r = 11 + u * 20;
+        for (const side of [-1, 1]) ok = blob(q, x, 96 + side * (4 + u * 46), r, .7 * fade, WAKE_RGB) && ok;
+        ok = blob(q, x, 96, 10 + u * 18, .4 * fade, WAKE_FOAM_RGB) && ok;
+      }
+      if (!ok) c = null;
+    }
+    cv = c;
+  }
+  wakeBake.set(kind, cv);
+  return cv;
+}
 function drawBoatWake(ctx, x, y, t, face, power, over) {
-  const p = Math.max(0, Math.min(1, power)), wy = y + 16, TAU = Math.PI * 2;
-  ctx.save(); ctx.lineCap = 'round';
+  const dot = wakeSprite('dot'); if (!dot) return;
+  const p = Math.max(0, Math.min(1, power)), wy = y + 16;
+  ctx.save();
   if (!over) {
-    ctx.strokeStyle = '#e4f4ff'; ctx.fillStyle = '#eaf7ff';
-    for (let k = 0; k < 2; k++) {   // rings that spread from the hull; calmer and smaller when the boat has stopped
-      const age = (t / 2600 + k / 2) % 1;
-      ctx.globalAlpha = (.18 + .3 * p) * (1 - age); ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.ellipse(x, wy, 54 + age * (18 + 26 * p), 8 + age * (4 + 6 * p), 0, 0, TAU); ctx.stroke();
+    const ring = wakeSprite('ring'), vee = wakeSprite('vee');
+    for (let k = 0; ring && k < 2; k++) {   // rings that spread from the hull; calmer and smaller when the boat has stopped
+      const age = (t / 2600 + k / 2) % 1, rx = 60 + age * (18 + 26 * p), ry = 11 + age * (5 + 7 * p);
+      ctx.globalAlpha = (.4 + .5 * p) * (1 - age); ctx.drawImage(ring, x - rx, wy - ry, rx * 2, ry * 2);
     }
     if (p > .04) {
-      ctx.globalAlpha = .55 * p; ctx.lineWidth = 2.6;   // the water the hull pushes aside: a bright line along the waterline of the hull
-      ctx.beginPath(); ctx.ellipse(x, wy - 1, 60, 8.5, 0, face > 0 ? Math.PI * .2 : -Math.PI * 1.2, face > 0 ? Math.PI * 1.2 : -Math.PI * .2); ctx.stroke();
-      const bow = x + face * 56, tail = x - face * (66 + 96 * p);
-      for (const side of [-1, 1]) {   // the two arms of the bow wave open behind the boat
-        ctx.globalAlpha = .62 * p; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(bow, wy - 1); ctx.quadraticCurveTo(x + face * 6, wy + side * (5 + 6 * p), tail, wy + side * (14 + 18 * p)); ctx.stroke();
-        ctx.globalAlpha = .4 * p; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(x - face * 40, wy + side * 3); ctx.quadraticCurveTo(x - face * 80, wy + side * (9 + 8 * p), tail - face * 30, wy + side * (24 + 22 * p)); ctx.stroke();
-      }
-      for (let i = 0; i < 8; i++) {   // foam churned by the stern, carried back and fading
-        const age = (t / 1000 + i / 8) % 1, px = x - face * (50 + age * (56 + 50 * p)), py = wy + Math.sin(i * 2.7 + age * 5) * (4 + 5 * p);
-        ctx.globalAlpha = .8 * p * (1 - age); ctx.beginPath(); ctx.ellipse(px, py, 5 + age * 8, 1.8 + age * 1.6, 0, 0, TAU); ctx.fill();
+      ctx.globalAlpha = .3 * p; ctx.drawImage(dot, x - 66, wy - 9, 132, 17);   // the water the hull pushes aside: a soft bright band along the waterline
+      if (vee) { const sw = 120 + 190 * p, sh = sw * .5 * (.6 + .4 * p); ctx.save(); ctx.translate(x + face * 56, wy - 1); ctx.scale(-face, 1); ctx.globalAlpha = p; ctx.drawImage(vee, 0, -sh / 2, sw, sh); ctx.restore(); }
+      for (let i = 0; i < 8; i++) {   // foam churned by the stern: soft dots carried back and fading
+        const age = (t / 1000 + i / 8) % 1, px = x - face * (50 + age * (56 + 50 * p)), py = wy + Math.sin(i * 2.7 + age * 5) * (4 + 5 * p), w = 9 + age * 13;
+        ctx.globalAlpha = .75 * p * (1 - age); ctx.drawImage(dot, px - w / 2, py - w * .26, w, w * .52);
       }
     }
   } else if (p > .04) {
-    ctx.strokeStyle = '#f4fbff';
-    for (let k = 0; k < 3; k++) {   // spray lifting at the bow
-      const age = (t / 520 + k / 3) % 1, bx = x + face * (58 + age * 8), by = wy - 1 - age * 7 * p;
-      ctx.globalAlpha = .6 * p * (1 - age); ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.arc(bx, by, 3 + age * 4, Math.PI * (face > 0 ? 1.1 : -.1), Math.PI * (face > 0 ? 1.9 : 1.1)); ctx.stroke();
+    for (let k = 0; k < 3; k++) {   // spray lifting at the bow: soft specks that rise and fade
+      const age = (t / 520 + k / 3) % 1, bx = x + face * (58 + age * 8), by = wy - 3 - age * 9 * p, w = 6 + age * 6;
+      ctx.globalAlpha = .7 * p * (1 - age); ctx.drawImage(dot, bx - w / 2, by - w / 2, w, w);
     }
   }
   ctx.restore();
