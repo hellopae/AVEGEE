@@ -37,7 +37,7 @@ test('town-shade: trees (and only trees) are baked clipped to townFloorAt; the u
   const src = read('src/town-shade.js');
   assert.match(src, /import \{[^}]*townFloorAt[^}]*\} from '\.\/town-layout\.js\?v=k1d'/);
   assert.match(src, /if \(p\.kind === 'tree' && floorClipZone\(activeTownZone\(\)\)\) out\[out\.length - 1\]\.floorClip = true;/);
-  assert.match(src, /floorGrid\(townFloorAt, bx, by, cols, rows, CLIP_CELL, CLIP_GROW\)/);
+  assert.match(src, /floorGrid\(shadowFloorFor\(activeTownZone\(\), townFloorAt\), bx, by, cols, rows, CLIP_CELL, CLIP_GROW\)/);   // N1: zone 1 = painted ground + walk floor
   assert.match(src, /globalCompositeOperation = 'destination-in'/);
   assert.match(src, /if \(c\.floorClip\) continue;/, 'the old loop leaves clipped trees to the new one');
   assert.match(src, /if \(!k\) \{ for \(const \[level, a\] of \[\['soft', \.3\], \['tight', \.38\]\]\)/, 'a tree that cannot be baked is drawn the old way');
@@ -49,21 +49,21 @@ test('town-shade: trees (and only trees) are baked clipped to townFloorAt; the u
   assert.match(read('index.html'), /"\.\/src\/tree-shadow-clip\.js": "\.\/src\/tree-shadow-clip\.js\?v=20261203-e3b"/);
 });
 
-test('E3b decision 1: zone 1 (th) keeps its tree shadows unclipped as before E3b; zones 2-4 are clipped; the flag follows the active zone when the zone changes', async () => {
+test('E3b decision 1 (N1: zone 1 now has its own ground mask): every zone clips its tree shadows; the flag follows the active zone when the zone changes', async () => {
   const stubCtx = { drawImage(){}, getImageData:(x, y, w, h) => ({ data:new Uint8ClampedArray(w * h * 4) }), createRadialGradient:() => null };
   globalThis.document = { createElement:() => ({ width:0, height:0, getContext:() => stubCtx }) };
   const { listCasters, floorClipZone } = await import('../src/town-shade.js');
   const { TOWN_PROP_SITES } = await import('../src/town-layout.js');
   const { setActiveTownZone, activeTownZone } = await import('../src/zone-skin.js');
-  assert.equal(floorClipZone('th'), false);
-  for (const z of ['asia', 'west', 'cyberhell']) assert.equal(floorClipZone(z), true, z);
+  assert.equal(floorClipZone('th'), true);   // N1: zone 1 has its own ground mask (town-shadow-ground.js)
+  for (const z of ['th', 'asia', 'west', 'cyberhell']) assert.equal(floorClipZone(z), true, z);
   const art = { naturalWidth:100, naturalHeight:100, width:100, height:100 };
   const flagged = zone => { setActiveTownZone(zone); return listCasters(() => art, k => k, [], () => art).filter(c => c.floorClip).length; };
   const nTrees = TOWN_PROP_SITES.filter(p => p.kind === 'tree').length;
   try {
-    assert.equal(flagged('th'), 0, 'zone 1: no tree is clipped');
+    assert.equal(flagged('th'), nTrees, 'zone 1: every tree is clipped (N1: against the painted-ground mask)');
     assert.equal(flagged('asia'), nTrees, 'zone 2: every tree is clipped (when it has trees)');
-    assert.equal(flagged('th'), 0, 'back in zone 1 nothing is left over from zone 2');
+    assert.equal(flagged('th'), nTrees, 'back in zone 1 the same');
     assert.equal(flagged('west'), nTrees, 'zone 3');
     // the shade signature carries the zone, so a zone switch rebuilds the casters
     assert.match(read('src/town-shade.js'), /let s = activeTownZone\(\) \+ '\|'/);

@@ -13,6 +13,7 @@
 import { stationBox } from './art.js';
 import { TOWN_PROP_SITES, TOWN_HOUSE_SITES, TOWN_DAIS, TOWN_SIZE, onTownLayoutChange, townFloorAt } from './town-layout.js?v=k1d';
 import { floorGrid, shadowBox } from './tree-shadow-clip.js';
+import { shadowFloorFor } from './town-shadow-ground.js';
 import { activeTownZone, townArtFoot } from './zone-skin.js';
 import {LossWeakMap,registerGpuLossReset} from './gpu-budget.js';
 
@@ -167,8 +168,8 @@ function bakeContour(c, level) {
 
 // propArt(p) = the scenery's own resolver (town-scenery.js: tree / rock / torch-pillar sprite), so shadow == what is drawn
 const treeArt = (p, resolve, propArt) => propArt ? propArt(p) : (p.key ? (resolve(p.key) || (p.kind === 'tree' ? resolve('town-tree-th') : null)) : null);
-/** E3b decision 1 (3 Dec): zone 1's walk mask is only the paths, not the whole floor, so clipping there would cut the shadows on the stone yard too - zone 1 keeps the shadows as before E3b; zones 2-4 are cut at the floor edge. */
-export const floorClipZone = zone => zone !== 'th';
+/** E3b decision 1 (3 Dec): zone 1's walk mask is only the paths, not the whole floor, so E3b left zone 1 uncut.  N1 (3 Dec): zone 1 has its own "ground a shadow may fall on" mask (town-shadow-ground.js), so every zone is cut at the edge of its floor now. */
+export const floorClipZone = zone => true;
 export function listCasters(resolve, houseKey, stations, propArt) {
   const out = [];
   for (const p of TOWN_PROP_SITES) {
@@ -177,7 +178,7 @@ export function listCasters(resolve, houseKey, stations, propArt) {
       const h = p.w * (art.naturalHeight || art.height) / (art.naturalWidth || art.width);
       const foot=townArtFoot(art,p.x,p.y,p.w,h);
       out.push(spriteCaster(art, foot.x, foot.y, p.w, h, false, 1));
-      if (p.kind === 'tree' && floorClipZone(activeTownZone())) out[out.length - 1].floorClip = true;   // E3b: a tree's shadow stops at the edge of the floor (see bakeClipped) - not in zone 1
+      if (p.kind === 'tree' && floorClipZone(activeTownZone())) out[out.length - 1].floorClip = true;   // E3b: a tree's shadow stops at the edge of the floor (see bakeClipped)
     } else if (p.kind === 'lamp' || p.kind === 'torch' || p.kind === 'palm') {
       out.push({ kind:'post', x:p.x, y:p.y, h:p.h || 72, crown:p.kind === 'palm' ? p.w * .5 : 0 });
     } else if (p.kind === 'rock') {
@@ -300,7 +301,7 @@ function bakeClipped(c) {
     const p = cv.getContext('2d'); if (!p) return null;
     p.setTransform(CLIP_BAKE, 0, 0, CLIP_BAKE, -bx * CLIP_BAKE, -by * CLIP_BAKE); p.imageSmoothingEnabled = true;
     for (const level of ['soft', 'tight']) { p.save(); p.globalAlpha = level === 'soft' ? .3 : .38; paintTinted(p, c, level); p.restore(); }   // the very draw of the unclipped path
-    const cols = Math.ceil(bw / CLIP_CELL), rows = Math.ceil(bh / CLIP_CELL), grid = floorGrid(townFloorAt, bx, by, cols, rows, CLIP_CELL, CLIP_GROW);
+    const cols = Math.ceil(bw / CLIP_CELL), rows = Math.ceil(bh / CLIP_CELL), grid = floorGrid(shadowFloorFor(activeTownZone(), townFloorAt), bx, by, cols, rows, CLIP_CELL, CLIP_GROW);
     const m = document.createElement('canvas'); m.width = cols; m.height = rows;
     const mc = m.getContext('2d'), id = mc.createImageData(cols, rows);
     for (let i = 0; i < grid.length; i++) id.data[i * 4 + 3] = grid[i] ? 255 : 0;
