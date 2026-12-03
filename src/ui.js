@@ -107,6 +107,7 @@ import { createGame, loadSave, clearSave, sameLabel } from './game.js?v=minigame
 import { GRAPHICS_MODES, getGraphicsMode, setGraphicsMode, frameDue } from './graphics-setting.js';   // GFX-1110
 import { setMapViewport, mapViewport, render as renderMap, toScene, hitStation, hitActor, afterlifeWalkPosition, nearBuild, hitFrontier, hitBuildPrompt, CHAR_SCALE_MAP, mapCharK, bossWalkPosition, soulMapPosition } from './scene.js?v=mapfx-m1-l1';
 import { startWatsonScan, stopWatsonScan } from './watson-scan.js?v=scan-v1';
+import { playWatsonBattleScan, playWatsonTrialScan } from './watson-scan-dom.js';   // E7-4
 import { makeRoom } from './room.js?v=minigame-review-20261011';
 import { stepTo, nearestWalk, findPath } from './walk.js?v=k1d';
 import { soulKey, artUrl, img, zoneImg, bindZone, bindHeroStyle, warmZone, drawCrewWalk, drawStandee, drawHeroWalk, drawBoat } from './art.js';
@@ -136,6 +137,7 @@ import { Z4A, HOME67_HARBOR_LINES } from './z4a-border.js';   // T8a
 import { COL, Z4_ART_KEY } from './z4b-colosseum.js';   // T8a/2
 import { Z4C_ART_KEY } from './z4c-cases.js';   // T8b
 import { Z4T } from './z4d-trojan.js';   // T8b/2
+import { Z4S } from './z4e-sala.js';   // E7-4: the case-10 fight (WATSON-03's scan)
 import { Z4L, Z4L_TALK, LUPIN_LET_GO } from './z4f-lupin.js';   // T8b/6
 import { zoneIntroduction, regionalCrewCutscene, travelPath } from './zone-introductions.js';
 import { walkDirection } from './walk-direction.js';
@@ -3286,7 +3288,7 @@ function openTrial(initialError = '') {
     });
     dlg.querySelector('[data-trial-pause]').onclick = () => openPause(true);
     dlg.querySelector('[data-cmd="ask"]').onclick = () => dlg.querySelector('[data-line]:not(:disabled)')?.focus();
-    bindKanClue(dlg,g,s,clue=>{kanClueResult=clue.text;sfx('crack');g.save();paint();refresh();});
+    bindKanClue(dlg,g,s,clue=>{kanClueResult=clue.text;sfx('crack');g.save();paint();refresh();if(g.zone==='cyberhell'&&g.guardActive?.())playWatsonTrialScan();});   // E7-4 (b): WATSON-03 scans while the evidence (Kan's clue) is checked
     dlg.querySelector('[data-nira-advice]')?.addEventListener('click', () => {   // FB3-EV1: Rae R1 A3 - Nira advises holding the case (the line joins the record, the hold button gets the "Nira advises" tag)
       if (s.niraAdvised) return; s.niraAdvised = true; s.said.push({ kind:'hint', text:getLang() === 'en' ? SITA.hearing.nira.sayEn : SITA.hearing.nira.say }); sfx('crack'); g.save(); paint();
     });
@@ -4286,6 +4288,7 @@ function afterBreachBattle(_, done) {
 
 // ---------- ฉากต่อสู้ ----------
 // ใช้ทั้งกับวิญญาณที่ขัดขืน และกับพญายมตอนบารมีหมด (ฉากหลังไม่มีทางชนะ ตั้งใจให้แพ้)
+const watsonBattleScans = new WeakMap();   // E7-4: which scans each battle has already played
 function openBattle(after) {
   const B = g.battle;
   if (!B) return;
@@ -4908,6 +4911,11 @@ function openBattle(after) {
 
     const stage = dlg.querySelector('.combat-arena');
     camera.attach(stage);
+    // E7-4 (a): in the case-10 fight WATSON-03 scans when the AI Scammer Robot speaks its opening line and again at the half-way line; the scan is the same 20 frames as on the map
+    if (b.eventKey === Z4S.eventKey && b.guardGuest && !b.over && g.guardActive()) {
+      const seen = (watsonBattleScans.get(b) || watsonBattleScans.set(b, {}).get(b));
+      if (!seen.start) { seen.start = true; playWatsonBattleScan(); } else if (b.halfSaid && !seen.half) { seen.half = true; playWatsonBattleScan(); }
+    }
     if (b.sceneBiome !== 'water-cave') mountSceneAtmosphere(stage,{zone:g.zone,context:'battle',paused:()=>userPaused||document.hidden});          // M1: the camera keeps its own state across repaints; re-bind it to the fresh scene before anything measures (camera first, then the fx canvas)
     applyDashPosition();
     if (!phase) clearMoveName(); else renderMoveName();
