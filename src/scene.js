@@ -816,7 +816,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
         if (cookingPose) { drawStandee(cx, base+'-cook', c.x, c.y, crewHeight, t, c.glyph, motion.face); return; }
         const animated = !buildingHere && motion.moving &&
           drawCrewWalk(cx, base, c.x, c.y, crewHeight, motion.distance, motion.face);
-        const idleNira=c.k==='nira'&&!working&&!motion.moving&&drawAnimatedSprite(cx,'nira:'+g.zone,'idle',c.x,c.y,crewHeight,t,motion.face);
+        const idleNira=c.k==='nira'&&!working&&!motion.moving&&drawAnimatedSprite(cx,'nira:'+g.zone,'idle',c.x,c.y,crewHeight,t,-motion.face);   // E8: the idle pictures face left natively (face > 0 = looks right, like her walk)
         if (!animated&&!idleNira) drawStandee(cx, working && !motion.moving ? poseOr(base + (buildingHere ? '-build-work' : '-work'), base) : base,
           c.x, c.y, crewHeight, t, c.glyph, motion.face, motion.moving && !buildingHere);
       });

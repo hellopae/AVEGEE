@@ -15,7 +15,7 @@ function mount(frame) {
   sess.miss = 0; sess.t0 ??= performance.now();                                  // the clock starts when the sprite can first be placed
   if (!sess.el || sess.el.parentNode !== box.host) {                       // a repaint replaced the dialog's children: put the sprite back
     sess.el?.remove(); const el = document.createElement('i'); el.className = 'watson-scan-fx'; el.setAttribute('aria-hidden', 'true');
-    el.style.cssText = 'position:absolute;pointer-events:none;z-index:6;background-repeat:no-repeat;image-rendering:inherit';
+    el.style.cssText = 'position:absolute;pointer-events:none;z-index:'+TRIAL_WATSON.z+';background-repeat:no-repeat;image-rendering:inherit';
     if (getComputedStyle(box.host).position === 'static') box.host.style.position = 'relative';
     box.host.appendChild(el); sess.el = el;
   }
@@ -52,12 +52,40 @@ export function playWatsonBattleScan() {
       left: img.offsetLeft + img.offsetWidth / 2 - W.footX * scale, top: img.offsetTop + img.offsetHeight - W.footY * scale };
   });
 }
-/** the scan in the interrogation room: WATSON-03 steps in beside Yama while the clue (the evidence check) is read */
+/** E8 (owner 4 Dec; round 2 the same day, "ขนาดเท่าเดิม อยู่หลังเมนูได้บางส่วน"): where WATSON-03 stands in the interrogation room.  Pure geometry (stage-local px) so it can be tested without a browser.
+ *  He is drawn at his old size (s0, 1.0x) on Yama's ground line, right of the command menu, his body (idle width BODY_L..BODY_R around the foot) ending at the owner's line - a point 45 % of the way
+ *  from the menu's right edge to the defendant's left edge.  The menu is NOT an obstacle: he stands on the layer behind it (the sprite's z-index is below the menu's, 25) and the menu simply covers
+ *  part of him; he never takes a click (pointer-events:none).  He must stay clear of Yama, Yama's card and the defendant (the held tablet, to TABLET_R, may not reach the defendant's box);
+ *  if the line is too close to Yama / the defendant he is moved left as far as needed, and null (no scan) only when there is no such spot.
+ *  rects are {l,t,r,b}: you (Yama's .fig), foe (the defendant's .fig, optional), menu[] (the command buttons), others[] (e.g. Yama's card), stageW. */
+export const TRIAL_WATSON = Object.freeze({ bodyL: 42, bodyR: 42, tabletR: 78, bodyH: 168, lineAt: .45, pad: 3, z: 6 });
+const hit = (a, b, p) => a.l < b.r + p && a.r > b.l - p && a.t < b.b + p && a.b > b.t - p;
+export function placeTrialWatson({ you, foe, menu = [], others = [], stageW, s0 }) {
+  const T = TRIAL_WATSON, ground = you.b, s = s0;
+  const menuR = menu.length ? Math.max(...menu.map(m => m.r)) : you.r;
+  const foeL = foe ? foe.l : stageW;
+  const line = menuR + (foeL - menuR) * T.lineAt;
+  const blockers = [you, ...others];
+  for (let foot = line - T.bodyR * s; foot - T.bodyL * s > you.l; foot -= 2) {
+    const body = { l: foot - T.bodyL * s, r: foot + T.bodyR * s, t: ground - T.bodyH * s, b: ground };
+    if (foot + T.tabletR * s > foeL - T.pad) continue;
+    if (blockers.some(b => hit(body, b, T.pad))) continue;
+    return { scale: s, footX: foot, groundY: ground };
+  }
+  return null;
+}
+/** the scan in the interrogation room: WATSON-03 stands on the floor to the right of the command menu (see placeTrialWatson) and scans toward the defendant */
 export function playWatsonTrialScan() {
   return playWatsonOverlay(() => {
     const host = document.querySelector('.trial-hud .hud-stage'), you = host?.querySelector('.fig.you');
     if (!host || !you || !you.offsetHeight) return null;
-    const scale = you.offsetHeight * .86 / W.standingHeight;
-    return { host, scale, flip: false, left: you.offsetLeft - W.footX * scale * .2 - W.frame * scale * .45, top: you.offsetTop + you.offsetHeight - W.footY * scale };
+    const hr = host.getBoundingClientRect(), k = host.offsetWidth ? hr.width / host.offsetWidth : 1;
+    const R = e => { const b = e.getBoundingClientRect(); return { l: (b.left - hr.left) / k, t: (b.top - hr.top) / k, r: (b.right - hr.left) / k, b: (b.bottom - hr.top) / k }; };
+    const vis = e => { const b = e.getBoundingClientRect(); return b.width > 2 && b.height > 2; };
+    const foe = host.querySelector('.fig.foe'), card = document.querySelector('.trial-hud .port.you');
+    const menu = [...document.querySelectorAll('.trial-hud .comment8-menu button, .trial-hud .comment8-menu .court-options.is-open, .trial-hud .comment8-menu .court-missing')].filter(vis).map(R);   // the menu lives in the second .hud-stage, not the one with the figures
+    const at = placeTrialWatson({ you: R(you), foe: foe && vis(foe) ? R(foe) : null, menu, others: card && vis(card) ? [R(card)] : [], stageW: host.offsetWidth, s0: you.offsetHeight * .86 / W.standingHeight });
+    if (!at) return null;
+    return { host, scale: at.scale, flip: false, left: at.footX - W.footX * at.scale, top: at.groundY - W.footY * at.scale };
   });
 }

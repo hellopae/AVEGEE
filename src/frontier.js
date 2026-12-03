@@ -354,7 +354,7 @@ export function makeFrontierWalk(cv, g, opts) {
         drawStandee(ctx, 'hero-yama', px(P.x), py(P.y), U * HERO_H, t, '👑', P.face, moving);
     } });
     if(actorStanding(g.guard)) acts.push({ y: GUARD[1], fn: () => drawStandee(ctx, 'crew-guard', px(GUARD[0]), py(GUARD[1]), U * ADULT_H * characterScale('guard'), t, '🛡️') });
-    acts.push({ y: NIRA[1], fn: () => drawStandee(ctx, 'crew-nira', px(NIRA[0]), py(NIRA[1]), U * ADULT_H * characterScale('nira'), t, '📋') });
+    acts.push({ y: NIRA[1], fn: () => drawStandee(ctx, 'crew-nira', px(NIRA[0]), py(NIRA[1]), U * ADULT_H * characterScale('nira'), t, '📋', -1) });   // E8: -1 keeps her looking the way she always has here (the standee now follows face > 0 = right)
     acts.sort((a, b) => a.y - b.y).forEach(o => o.fn());
     // Q5: cloud shadows fall over the floor and every actor; DOM buttons and labels sit above this canvas.
     if (bgRec.ok && courtyard) drawFrontierAtmosphere(ctx, g.zone, box, t, reduced);
