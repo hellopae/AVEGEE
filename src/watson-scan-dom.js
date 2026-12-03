@@ -82,7 +82,7 @@ export function playWatsonTrialScan() {
     const R = e => { const b = e.getBoundingClientRect(); return { l: (b.left - hr.left) / k, t: (b.top - hr.top) / k, r: (b.right - hr.left) / k, b: (b.bottom - hr.top) / k }; };
     const vis = e => { const b = e.getBoundingClientRect(); return b.width > 2 && b.height > 2; };
     const foe = host.querySelector('.fig.foe'), card = document.querySelector('.trial-hud .port.you');
-    const menu = [...document.querySelectorAll('.trial-hud .comment8-menu button, .trial-hud .comment8-menu .court-options.is-open')].filter(vis).map(R);   // the menu lives in the second .hud-stage, not the one with the figures
+    const menu = [...document.querySelectorAll('.trial-hud .comment8-menu button, .trial-hud .comment8-menu .court-options.is-open, .trial-hud .comment8-menu .court-missing')].filter(vis).map(R);   // the menu lives in the second .hud-stage, not the one with the figures
     const at = placeTrialWatson({ you: R(you), foe: foe && vis(foe) ? R(foe) : null, menu, others: card && vis(card) ? [R(card)] : [], stageW: host.offsetWidth, s0: you.offsetHeight * .86 / W.standingHeight });
     if (!at) return null;
     return { host, scale: at.scale, flip: false, left: at.footX - W.footX * at.scale, top: at.groundY - W.footY * at.scale };
