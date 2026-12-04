@@ -34,6 +34,6 @@ test('B1 a delayed tick still dispatches pose, one hit, return then finish in or
  advance(5000);advance(6000);assert.deepEqual(events,['pose','hit','return','finish']);
 });
 test('B1 only physical melee recipes opt in; ranged, magic, healing and items stay on their existing path',()=>{
- for(const a of ['atk','strike','guard','crew:taan','crew:dam'])assert.equal(isMeleeAction(a),true,a);
- for(const a of ['fire','flameCharge','ice','wind','windFan','valkyrieSpear','hypno','crew:kan','crew:plerng','crew:boon','crew:nira','food','tea','health','rage','mirror','cooldownClock','defend','flee'])assert.equal(isMeleeAction(a),false,a);
+ for(const a of ['atk','strike','guard','flameCharge','crew:taan','crew:dam']  /* B1-BT1a: the flame charge runs into the foe */)assert.equal(isMeleeAction(a),true,a);
+ for(const a of ['fire','ice','wind','windFan','valkyrieSpear','hypno','crew:kan','crew:plerng','crew:boon','crew:nira','food','tea','health','rage','mirror','cooldownClock','defend','flee'])assert.equal(isMeleeAction(a),false,a);
 });

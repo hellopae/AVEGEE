@@ -1,0 +1,31 @@
+// B1 (owner 3 Dec, battle scene): one short test per item.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { planDash, isMeleeAction } from '../src/battle-dash.js';
+const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+
+test('B1-BT1a: the flame charge is a melee run (it was a fire effect thrown from where Yama stood) and its own card plays before he launches', () => {
+  assert.equal(isMeleeAction('flameCharge'), true);
+  assert.match(ui, /\['guard', 'flameCharge'\]\.includes\(action\)/);
+  assert.match(ui, /!\(k === 'flameCharge' && g\.battle\.breachFinale\)/, 'the case-15 closing move keeps its own scene');
+});
+
+test('B1-BT2b: every runner stops at the near visible edge of the foe, whatever the foe size or side', () => {
+  for (const foeW of [30, 49, 120, 300]) for (const srcW of [28, 54, 80]) {
+    const src = { l:100, r:100 + srcW, t:500, b:600 }, foe = { l:900, r:900 + foeW, t:480, b:620 };
+    const d = planDash(src, foe);
+    assert.equal(src.r + d.x, foe.l - 8, `foe ${foeW} runner ${srcW}: stops 8px before the foe's near edge, not at its centre`);
+  }
+});
+
+test('B1-BT2a/b: the distance is measured again after the repaint that gives the runner .turn-forward (the step it was missing made it stop inside the foe, under its picture)', () => {
+  assert.match(ui, /const aim = tgtFoeId \? foeImg\(tgtFoeId\)/);
+  assert.match(ui, /delta2 = planDash\(src2, tgt2\)/);
+  assert.match(ui, /createDashSequence\(\{ timing, delta:delta2,/);
+});
+
+test('B1-BT2c: the escort guide runs in with the team combo as a hit with no number of his own', () => {
+  assert.match(ui, /a => a\.guestGuide\), aim = hits\.find/);
+  assert.match(ui, /dealt:0, visualOnly:true/);
+});

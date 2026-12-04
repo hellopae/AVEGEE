@@ -4577,7 +4577,6 @@ function openBattle(after) {
     }
     root.style.setProperty('z-index', depth(dash.source.b + dash.position.y), 'important');
   };
-  const LEAD_CUT_ACTIONS = new Set(['guard', 'flameCharge']);   // B1-BT1a: the move's own card plays first, then the runner launches
   const runDash = async ({ side = 'you', key, targetImage, contact, pose, travel, onHit, onFinish, action, crew, displayOnly = false, visualSkill = null }) => {
     const b = g.battle, stage = dlg.querySelector('.combat-arena');
     if (!b || !stage) return;
@@ -4594,6 +4593,7 @@ function openBattle(after) {
     const initialRoot = dashRoot();
     await bounded(Promise.all((initialRoot?.getAnimations({subtree:true}) || [])
       .filter(a => Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a => a.finished.catch(() => {}))), () => []);
+    const tgtFoeId = targetImage?.closest?.('.fig.foe')?.dataset.foeId, tgtAllyKey = targetImage?.closest?.('[data-crew-pick]')?.dataset.crewPick;
     const measureDash = image => image ? bounded(fxRect(image), () => cameraRectOf(image)) : Promise.resolve(null);
     const source = await measureDash(side === 'you' ? allyImg(key) : foeImg(key));
     const target = await measureDash(targetImage);
@@ -4607,12 +4607,26 @@ function openBattle(after) {
     dash = { side, key, depths, actor:side === 'you' ? g.battleActors().find(a => keyOfActor(a.id) === key) : null, source:source || { b:0 }, position:{ x:0, y:0 }, posed:false, hit:false };
     fxNow = null; fxHandled = true; if (!displayOnly) { b.dmg = {}; b.mid = null; b.helper = null; } paint();
     // Guard also takes the melee path: show his own cutscene before launching, then pay/hit only at contact.
-    if (!displayOnly && side === 'you' && LEAD_CUT_ACTIONS.has(action)) await battleCutscenes.wait(cutsceneSource(action));
+    if (!displayOnly && side === 'you' && ['guard', 'flameCharge'].includes(action)) await battleCutscenes.wait(cutsceneSource(action));
     if (g.battle !== b || !dlg.open) return;
-    const leadIn = !displayOnly && side === 'you' && LEAD_CUT_ACTIONS.has(action) && playActionCutscene(action) ? ACTION_CUT_MS : 0;
+    const leadIn = !displayOnly && side === 'you' && ['guard', 'flameCharge'].includes(action) && playActionCutscene(action) ? ACTION_CUT_MS : 0;
+    // B1-BT2b/BT2a (owner 3 Dec: "everyone runs a little past the foe", "Yama vanishes for a while"): the distance above was measured BEFORE the paint() that
+    // gives the runner `.turn-forward` (a teammate who is not the actor on turn steps forward by --turn-step-x the moment it runs - Yama does it in his own combo slot), so each
+    // runner overshot by exactly that step and came to rest INSIDE the foe's picture, drawn under it (that was the "vanishing"). Measure again now that the layout has settled,
+    // from the edge of the foe that faces the runner, so the stop is the visible edge to visible edge gap for every size of foe.
+    let delta2 = delta;
+    if (!reduced) {
+      await bounded(dlg.querySelector('.combat-arena')?._battleSpriteFit, () => false);
+      await bounded(Promise.all((dashRoot()?.getAnimations({subtree:true}) || []).filter(a => Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a => a.finished.catch(() => {}))), () => []);
+      if (g.battle !== b || !dlg.open) { b.commandBusy = false; dash = null; phase = null; return; }
+      // the picture the runner is aiming at is a new element after paint(): look it up again by its id
+      const aim = tgtFoeId ? foeImg(tgtFoeId) : tgtAllyKey ? allyImg(tgtAllyKey) : targetImage;
+      const src2 = await measureDash(side === 'you' ? allyImg(key) : foeImg(key)), tgt2 = await measureDash(aim);
+      if (src2 && tgt2) { delta2 = planDash(src2, tgt2); dash.source = src2; }
+    }
     const timing = dashTiming({ contact, pose, reduced, leadIn, travel });
     let clockAt = performance.now(), elapsed = 0;
-    const advance = createDashSequence({ timing, delta,
+    const advance = createDashSequence({ timing, delta:delta2,
       onPosition:position => { dash.position = position; applyDashPosition(); },
       onPose:() => {
         dash.posed = true; phaseAt = Date.now(); dash.poseAt = phaseAt;
@@ -5346,7 +5360,13 @@ function openBattle(after) {
       }
       await playSkillScene(action, action === 'teamJudgment' ? scenes.slice(0,1) : scenes, action === 'copperInferno' ? 900 : ['laborJudgment','shadowCleaver'].includes(action) ? 700 : 800);
       if (g.battle !== b || !dlg.open) return;
-      const hits = action === 'teamJudgment' ? b.comboHits : [{ actorId:who.id, kind:who.k, foeId:allDamage.foeId, dealt:allDamage.foe }];
+      const hits = action === 'teamJudgment' ? [...b.comboHits] : [{ actorId:who.id, kind:who.k, foeId:allDamage.foeId, dealt:allDamage.foe }];
+      // B1-BT2c (owner 3 Dec: "Yomathat does not rush in with the others"): the escort guide is not part of the combo's arithmetic (game.js teamCombo skips `guestGuide`, and the
+      // damage balance is not touched here), but he runs in with the team like everybody else: a hit with no number of his own, in the slot just before Yama's closing blow.
+      if (action === 'teamJudgment') {
+        const guest = g.battleActors().find(a => a.guestGuide), aim = hits.find(h => h.foeId)?.foeId;
+        if (guest && aim && !hits.some(h => h.actorId === guest.id)) hits.splice(Math.max(0, hits.findIndex(h => h.actorId === 'you')), 0, { actorId:guest.id, kind:guest.k, foeId:aim, dealt:0, visualOnly:true });
+      }
       for (const hit of hits) {
         if (g.battle !== b || !dlg.open) return;
         if (action === 'teamJudgment' && !hit.foeId) continue;
