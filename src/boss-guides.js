@@ -74,7 +74,11 @@ export function bossGuideFollowing(g,zone=guideZone(g)){const s=bossGuideState(g
 export function bossGuideCombatant(g,force=false) {
   if(!force&&!bossGuideFollowing(g))return null;   // T8b/2: `force` = HOME-67 comes down from the Zone 4 pier for the lower-frontier fight (he is not in the team any more, he is the guest of that fight)
   const gz=force?'west':guideZone(g),state=bossGuideState(g,gz),actor=state.combat ||= {morale:100,helpRemainingMs:0,recoverUntil:0};
-  if(actor.recoverUntil&&Date.now()>=actor.recoverUntil){actor.recoverUntil=0;actor.morale=50;}
+  // B1-BT7 (owner 3 Dec: "Yomathat at 0 HP is gone from every later battle"): when the guide falls, game.js downActor gives him the recovery tea-rest like any teammate (`teaRest`, 2 minutes).
+  // The roster loop that ends that rest (updateActorRecovery -> finishRecoveryRest) never sees him (he is a guest, not on the roster), so after the timer he had morale 50 and no deadline but
+  // `teaRest` stayed set -> actorStanding() (which needs no teaRest) said "not standing" for ever and he was left out of every fight. The rest ends here instead, with the same result (50 morale).
+  if(actor.recoverUntil&&Date.now()>=actor.recoverUntil){actor.recoverUntil=0;actor.morale=50;actor.teaRest=null;}
+  else if(!actor.recoverUntil&&actor.teaRest&&actor.morale>0)actor.teaRest=null;   // a save that was already stuck this way gets him back
   return Object.assign(actor,{id:`guide:${gz}`,k:'guide',kind:'guide',guestGuide:true,homeZone:gz,
     name:gz==='asia'?MUSASHI.name:gz==='west'?'HOME-67':ZONES.find(z=>z.k===gz)?.bossName || 'ผู้ตรวจการนำทาง',speed:9,...(gz==='asia'?{artKey:MUSASHI.artKey,profileArt:MUSASHI.profile}:gz==='west'?{artKey:'char-home67',profileArt:'img/z3-events/char-home67-profile.webp'}:{})});   // T6/4: Zone 2's guest is Musashi · T8a: Zone 3's is HOME-67
 }

@@ -65,3 +65,17 @@ test('B1-BT6: Yomathat (guide) and Hanuman are enlarged in battle after the team
   assert.equal(boosted[1].h, plain[1].h);
   assert.equal(boosted[2].h, plain[2].h);
 });
+
+test('B1-BT7: the escort guide who fell comes back after his recovery (the leftover tea rest no longer keeps him out of every later fight)', async () => {
+  const { bossGuideCombatant } = await import('../src/boss-guides.js');
+  const { actorStanding } = await import('../src/actor-recovery.js');
+  const combat = { morale:0, helpRemainingMs:0, recoverUntil:Date.now() + 120000, teaRest:{ phase:'rest', recovery:true, zone:'th', seat:0, until:Date.now() + 120000, returnAt:[0, 0] } };
+  const g = { zone:'th', bossGuides:{ version:2, zones:{ th:{ won:true, praised:true, welcomed:true, following:true, farewell:false, combat } } } };
+  assert.equal(actorStanding(bossGuideCombatant(g)), false);   // still resting: out of the fight, as the rule says
+  combat.recoverUntil = Date.now() - 1;                          // the two minutes are over
+  const back = bossGuideCombatant(g);
+  assert.equal(back.morale, 50);
+  assert.equal(actorStanding(back), true);
+  combat.teaRest = { phase:'rest', recovery:true };              // a save that was already stuck (morale 50, no deadline, rest left over)
+  assert.equal(actorStanding(bossGuideCombatant(g)), true);
+});
