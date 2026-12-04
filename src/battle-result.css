@@ -15,7 +15,8 @@ dialog.battle-reward.reward-world[open]{padding:16px}
 .reward-totals .reward-row{padding:12px 10px}.reward-totals .amt{font-size:clamp(20px,2.6vw,30px);font-variant-numeric:tabular-nums}
 .reward-actions{display:flex;justify-content:flex-end;border-top:1px solid #7a603a;padding-top:12px}.reward-actions button{min-width:180px;min-height:44px}
 .b3-sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
-.arena.combat-arena .fig.foe.is-target{outline:2px solid #ffe3a0!important;outline-offset:4px;border-radius:10px;box-shadow:0 0 0 3px #1b101ddd}
+.arena.combat-arena .fig.foe.is-target{outline:0!important;box-shadow:none}   /* B1-BT8: the selected enemy is marked by a glow around its drawn shape (command-wheel.css), not by a box */
+.arena.combat-arena .fig.foe.is-target:not(.choose-target) :is(img:not(.fx),canvas.combat-pose-atlas){filter:drop-shadow(0 0 2px #fff6d0cc) drop-shadow(0 0 9px #f6b941aa)}
 .arena.combat-arena .fig.foe.down{outline:none!important;box-shadow:none}
 .battle-state-tags{position:absolute;bottom:calc(100% + 3px);left:50%;transform:translateX(-50%);display:flex;justify-content:center;flex-wrap:wrap;gap:3px;width:max-content;max-width:150px;pointer-events:none;z-index:13}
 .fig.foe.is-target .battle-state-tags{bottom:calc(100% + 22px)}
@@ -42,7 +43,6 @@ dialog.battle-reward.reward-world[open]{padding:16px}
 .battle-weapon-hud summary:focus-visible{outline:2px solid #ffe4ac;outline-offset:3px}
 .weapon-hud-details{position:absolute;bottom:calc(100% + 8px);left:0;z-index:55;width:min(220px,56vw);padding:12px;background:#251420f5;border:1px solid #cfae70;border-radius:8px;color:#fff1d2;font-size:12px;line-height:1.5;box-sizing:border-box}
 .weapon-hud-details p{margin:5px 0}
-.arena.combat-arena .fig.foe.choose-target.is-target{border-radius:0}
 
 /* Scroll companions within the available width while Yama and the sword stay visible. */
 .arena.combat-arena .battle-team-hud,.arena.combat-arena.final-team .battle-team-hud{overflow:visible;align-items:flex-start}

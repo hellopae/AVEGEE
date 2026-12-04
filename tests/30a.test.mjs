@@ -159,9 +159,9 @@ test('30A: ending popup uses a clipped cover thumbnail, with crop preparation', 
   assert.ok(prepared); assert.match(html, /\.final-ending \.ending-thumbnail img\{[^}]*object-fit:cover/);
 });
 
-test('30A: only the two requested action sources opt out of mirroring; runtime adds right-facing class', () => {
+test('30A: only the requested action sources opt out of mirroring (B1-BT3b added the zone 2 Guard card); runtime adds right-facing class', () => {
   assert.deepEqual(Object.keys(ACTION_CUTSCENE_PRESENTATION).sort(), [
-    'img/CyberHell/crew-plerng-cyberhell-cutscene.webp', 'img/West/crew-guard-west-cutscene.webp']);
+    'img/Asia/crew-guard-asia-cutscene.webp', 'img/CyberHell/crew-plerng-cyberhell-cutscene.webp', 'img/West/crew-guard-west-cutscene.webp']);
   for (const src of [...Object.keys(ACTION_CUTSCENE_PRESENTATION), 'img/West/crew-plerng-west-cutscene.webp']) {
     const cut = {className:'',prepend() {},classList:{add(cls) {cut.className += ` ${cls}`;}},querySelector:() => ({}),remove() {}};
     const dlg = {open:true,querySelector:() => null,appendChild(node) {assert.equal(node, cut);}};

@@ -91,7 +91,7 @@ export const BOSS_SKILLS = Object.freeze({
     { id:'noMoreHolding', kind:'heavyHit', warn:1, power:1.7, name:T('พี่ไม่ออมมืออีกแล้ว', 'No More Holding Back'),
       warnText:T('ยมทัตกำดาบสองมือ เปลวไฟเข้มขึ้น — รอบหน้าจะฟันหนักใส่คนเดียว!', 'Yomathat grips the blade in both hands, the flames deepening — a heavy cut at one target next turn!'),
       useText:T('ยมทัต: "ถ้าผ่านท่านี้ได้ พี่ค่อยยอม!"', 'Yomathat: "Take this one and I will yield!"'),
-      when:{ hpBelow:.5, everyActs:4 } },
+      when:{ hpBelow:.5, everyActs:4 }, image:IMG.yomathat },   // B1-BT1b (owner 3 Dec: "the elder brother uses his ultimate and no cutscene picture appears"): this move had no card; it shows the same full-frame flame-blade card as his first move
   ]),
   yamaPossessed:Object.freeze([
     { id:'ledgerTide', kind:'groupHit', warn:1, power:.8, name:T('คลื่นบัญชีกรรม', 'Tide of Ledgers'),
