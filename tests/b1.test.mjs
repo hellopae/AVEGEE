@@ -51,3 +51,17 @@ test('B1-BT3b: the zone 2 Guard (Guan Yu) card is drawn facing right, so the def
   const { ACTION_CUTSCENE_PRESENTATION: P } = await import('../src/cutscene-presentation.js');
   assert.equal(P['img/Asia/crew-guard-asia-cutscene.webp']?.flip, false);
 });
+
+test('B1-BT6: Yomathat (guide) and Hanuman are enlarged in battle after the team fit, so nobody else shrinks', async () => {
+  const { fitAllySizes, battleBoost } = await import('../src/character-scale.js');
+  assert.equal(battleBoost('guide'), 1.3);
+  assert.equal(battleBoost('summon-hanuman'), 1.78);
+  assert.equal(battleBoost('taan'), 1);
+  const slots = [{ x:100, y:300, scale:1 }, { x:200, y:300, scale:1 }, { x:300, y:300, scale:1 }];
+  const box = { l:.1, t:.05, w:.8, h:.9 };
+  const plain = fitAllySizes(100, [{ key:'taan', box, aspect:1 }, { key:'nira', box, aspect:1 }, { key:'yama', box, aspect:1 }], slots, { width:600, height:400 });
+  const boosted = fitAllySizes(100, [{ key:'guide', box, aspect:1 }, { key:'nira', box, aspect:1 }, { key:'yama', box, aspect:1 }], slots, { width:600, height:400 });
+  assert.ok(Math.abs(boosted[0].h / plain[0].h - 1.3) < 1e-9);
+  assert.equal(boosted[1].h, plain[1].h);
+  assert.equal(boosted[2].h, plain[2].h);
+});
