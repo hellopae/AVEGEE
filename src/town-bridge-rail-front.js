@@ -17,15 +17,18 @@ export function deckY(b, x) {
   for (let i = 1; i < p.length; i++) if (x <= p[i][0]) { const a = p[i - 1], c = p[i], t = c[0] === a[0] ? 0 : (x - a[0]) / (c[0] - a[0]); return a[1] + (c[1] - a[1]) * t; }
   return p[p.length - 1][1];
 }
+/** N2 (owner 3 Dec, m4): a bridge entry may carry `rail:[top, bottom]` = where its near rail stands relative to the deck centre line (world units, negative = above it): from the top bar of the near rail
+ *  down to just below its foot.  Without it the old band applies (the rail starts a little below the centre line).  The band is the near rail only - the back rail stays behind everybody. */
+export const railSpan = (b, band = RAIL_BAND) => b.rail ? [b.rail[0], b.rail[1]] : [b.hw * band.topK, b.hw + band.below];
 /** the slices of the rail band of bridge `b`: [{ poly:[[x,y]...], depth, rect:[x,y,w,h] }] (world units) */
 export function railBandSlices(b, band = RAIL_BAND) {
-  const [x0, , x1] = b.rect, out = [], n = band.slices, step = (x1 - x0) / n, N = 6;
+  const [x0, , x1] = b.rect, out = [], n = band.slices, step = (x1 - x0) / n, N = 6, [rt, rb] = railSpan(b, band);
   for (let s = 0; s < n; s++) {
     const a = x0 + s * step, e = a + step, top = [], bottom = [];
     let depth = -Infinity;
     for (let i = 0; i <= N; i++) {
       const x = a + (e - a) * i / N, yc = deckY(b, x);
-      top.push([x, yc + b.hw * band.topK]); bottom.push([x, yc + b.hw + band.below]);
+      top.push([x, yc + rt]); bottom.push([x, yc + rb]);
       depth = Math.max(depth, yc + b.hw);
     }
     const poly = [...top, ...bottom.reverse()];

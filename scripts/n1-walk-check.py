@@ -7,7 +7,7 @@
         50 ms; report path length / straight line, stalls and sharp turns; then the same walk with the arrow keys held toward the far landing
   python3 scripts/n1-walk-check.py border <out-dir> [routes=12,23,34] [w=1440] [h=900]
         the narrow places of the borders (route view, src/dungeon-view.js): mouse and keyboard, same report
-  env: KEYS_ONLY=1 (border) skips the mouse walks · CLIPS=1 also writes a GIF per walk (every 2nd frame of a screenshot every 250 ms)
+  env: ONLY=A,D (town) only those decks · KEYS_ONLY=1 (border) skips the mouse walks · CLIPS=1 also writes a GIF per walk (every 2nd frame of a screenshot every 250 ms)
 Everything is an in-memory fixture (the save file is never written). Results: <out-dir>/n1-<kind>-results.json"""
 import importlib.util, io, json, math, os, sys
 os.environ.setdefault('BASE', 'http://127.0.0.1:8795/index.html')
@@ -22,11 +22,12 @@ from PIL import Image
 A_TH = [[2904, 419], [2912, 418], [2931, 413], [2966, 409], [3000, 407], [3034, 408], [3069, 412], [3084, 415], [3096, 417]]
 B_ASIA = [[838, 612], [850, 614], [910, 624], [990, 640], [1020, 648], [1032, 652]]
 C_ASIA = [[816, 949], [822, 950], [850, 954], [900, 964], [950, 974], [990, 982], [1008, 986]]
-D_ASIA = [[2396, 987], [2400, 986], [2446, 983], [2497, 984], [2548, 990], [2556, 992]]
+D_OLD = [[2396, 987], [2400, 986], [2446, 983], [2497, 984], [2548, 990], [2556, 992]]      # zone 1's own stone bridge D stands here (no rail strip in zone 1); zone 2's red arch D moved in N2
+D_ASIA = [[2396, 993], [2400, 992], [2446, 989], [2497, 990], [2548, 996], [2556, 998]]
 E_ASIA = [[3136, 1586], [3143, 1584], [3176, 1576], [3240, 1565], [3304, 1560], [3326, 1558], [3340, 1556]]
 BRIDGE_PATHS = {
-    'th': {'A': A_TH, 'B': B_ASIA, 'C': C_ASIA, 'D': D_ASIA, 'E': E_ASIA},
-    'asia': {'A': [[2846, 438], [2860, 432], [2880, 420], [2900, 416], [2920, 409], [2940, 408], [2960, 405], [2980, 404], [3000, 408], [3020, 408], [3040, 408], [3060, 415], [3080, 423], [3100, 430]],
+    'th': {'A': A_TH, 'B': B_ASIA, 'C': C_ASIA, 'D': D_OLD, 'E': E_ASIA},
+    'asia': {'A': [[2846, 443], [2860, 437], [2880, 425], [2900, 421], [2920, 414], [2940, 413], [2960, 410], [2980, 409], [3000, 413], [3020, 413], [3040, 413], [3060, 420], [3080, 428], [3100, 435]],
              'B': B_ASIA, 'C': C_ASIA, 'D': D_ASIA, 'E': E_ASIA},
     'west': {'A': [[2866, 432], [2870, 431], [2895, 421], [2916, 413], [2950, 407], [3000, 404], [3050, 408], [3070, 413], [3085, 420], [3096, 425]],
              'B': [[845, 614], [860, 614], [890, 615], [950, 625], [990, 634], [1020, 642], [1028, 644]]},
@@ -36,6 +37,9 @@ BRIDGE_PATHS = {
                   'D': [[2408, 997], [2420, 996], [2463, 998], [2514, 1001], [2548, 1005], [2556, 1006]],
                   'E': [[3130, 1586], [3165, 1580], [3218, 1573], [3283, 1567], [3315, 1566], [3332, 1565]]},
 }
+
+# N2: the landing points of the two big arches of zone 2 stay where N1 measured them (the landings did not move; only the strip behind the near rail did)
+LANDINGS = {('asia', 'A'): ([2790.9, 461.6], [3156.6, 449.8]), ('asia', 'D'): ([2337.8, 1001.6], [2614.2, 1006.6])}
 
 def unit(a, b):
     d = math.hypot(b[0] - a[0], b[1] - a[1]) or 1
@@ -198,7 +202,8 @@ def cmd_town(out, zones='th,asia,west,cyberhell', w=1440, h=900):
             browser, pg, errs = boot_town(p, zone, w, h)
             try:
                 for letter, path in BRIDGE_PATHS[zone].items():
-                    s, e = ends(path)
+                    if os.environ.get('ONLY') and letter not in os.environ['ONLY'].split(','): continue      # N2: ONLY=A,D checks just those decks
+                    s, e = LANDINGS.get((zone, letter)) or ends(path)
                     for tag, a, b in (('fwd', s, e), ('back', e, s)):
                         frames = [] if clips else None
                         m = town_mouse(pg, a, b, frames)

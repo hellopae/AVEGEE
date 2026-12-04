@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { BRIDGE_RAILS } from '../src/town-bridge-rails.js';
-import { railBandSlices, deckY, addBridgeRailFrontLayers, RAIL_BAND, RAIL_FRONT, setBridgeRailFront } from '../src/town-bridge-rail-front.js';
+import { railBandSlices, railSpan, deckY, addBridgeRailFrontLayers, RAIL_BAND, RAIL_FRONT, setBridgeRailFront } from '../src/town-bridge-rail-front.js';
 
 test('T3/5: 13 bridges (th 1, asia 5, west 2, cyberhell 5), each cut into slices that cover the whole span just below the deck centre line', () => {
   const all = Object.entries(BRIDGE_RAILS).flatMap(([z, l]) => l.map(b => [z, b]));
@@ -16,7 +16,7 @@ test('T3/5: 13 bridges (th 1, asia 5, west 2, cyberhell 5), each cut into slices
       const xs = s.poly.map(p => p[0]), lo = Math.min(...xs), hi = Math.max(...xs);
       for (const x of [lo, (lo + hi) / 2, hi]) {
         const ys = s.poly.filter(p => Math.abs(p[0] - x) < 1e-6).map(p => p[1]);
-        assert.ok(Math.min(...ys) > deckY(b, x), `${z}: the band starts below the deck centre line (the posts)`);
+        assert.ok(b.rail ? Math.min(...ys) <= deckY(b, x) - b.hw : Math.min(...ys) > deckY(b, x), `${z}: the band starts below the deck centre line (the posts), or - N2 - above the strip when the bridge says where its near rail's top bar is`);
         assert.ok(Math.max(...ys) >= deckY(b, x) + b.hw, `${z}: and reaches the near edge of the walkable strip`);
       }
       // anyone standing on the deck strip (feet y <= centre + hw) is drawn BEFORE the band (depth is past the near edge of every point of the slice)
