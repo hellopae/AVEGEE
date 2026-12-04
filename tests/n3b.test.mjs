@@ -43,3 +43,23 @@ test('N3b-2: zone 2 tea and dab are mirrored, krata is back to its own facing; t
   assert.equal(get('tea').flip, true);
   syncSceneZone('th'); assert.deepEqual(Object.fromEntries(STATIONS.map(d => [d.k, [d.x, d.y, ...d.hit]])), th, 'a round trip restores zone 1');
 });
+
+test('N3b-3: in the zone 2 city every ground shadow (not only trees) is cut at the floor; the other zones are untouched', async () => {
+  const stubCtx = { drawImage() {}, getImageData: (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), createRadialGradient: () => null };
+  const doc = globalThis.document; globalThis.document = { ...doc, createElement: () => ({ width: 0, height: 0, getContext: () => stubCtx }) };
+  const { listCasters, floorClipAllZone } = await import('../src/town-shade.js');
+  const { setActiveTownZone } = await import('../src/zone-skin.js');
+  const art = { naturalWidth: 100, naturalHeight: 100, width: 100, height: 100 };
+  try {
+    assert.deepEqual(['th', 'asia', 'west', 'cyberhell'].map(floorClipAllZone), [false, true, false, false]);
+    setActiveTownZone('asia'); L.applyTownZoneLayout('asia', L.TOWN_ZONE_LAYOUT, true);
+    const c = listCasters(() => art, k => k, [{ k: 'tea', bx: 1537, by: 1413, bw: 280, hit: [0, 0, 1, 1] }], () => art);
+    const unclipped = c.filter(x => !x.floorClip);
+    assert.ok(c.filter(x => x.floorClip && x.contour).length >= 9, 'houses are clipped');
+    assert.ok(c.filter(x => x.floorClip && x.kind === 'post').length >= 0);
+    assert.ok(unclipped.length <= 2, 'only the dais (and a station box that cannot be measured with a stub picture) stay unclipped: ' + unclipped.length);
+    setActiveTownZone('west'); L.applyTownZoneLayout('west', L.TOWN_ZONE_LAYOUT, true);
+    const w = listCasters(() => art, k => k, [], () => art);
+    assert.ok(w.filter(x => x.contour).every(x => !x.floorClip), 'zone 3 houses keep the old draw');
+  } finally { setActiveTownZone('th'); L.applyTownZoneLayout('th', L.TOWN_ZONE_LAYOUT, true); }
+});

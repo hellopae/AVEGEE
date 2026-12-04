@@ -170,6 +170,8 @@ function bakeContour(c, level) {
 const treeArt = (p, resolve, propArt) => propArt ? propArt(p) : (p.key ? (resolve(p.key) || (p.kind === 'tree' ? resolve('town-tree-th') : null)) : null);
 /** E3b decision 1 (3 Dec): zone 1's walk mask is only the paths, not the whole floor, so E3b left zone 1 uncut.  N1 (3 Dec): zone 1 has its own "ground a shadow may fall on" mask (town-shadow-ground.js), so every zone is cut at the edge of its floor now. */
 export const floorClipZone = zone => true;
+/** N3b (owner 4 Dec, zone 2 city): in these zones EVERY ground shadow (houses, stations, lamps, torches, rocks - not only trees) is cut at the floor edge.  The other zones keep trees only until their own check (see the N3b report). */
+export const floorClipAllZone = zone => zone === 'asia';
 export function listCasters(resolve, houseKey, stations, propArt) {
   const out = [];
   for (const p of TOWN_PROP_SITES) {
@@ -178,23 +180,25 @@ export function listCasters(resolve, houseKey, stations, propArt) {
       const h = p.w * (art.naturalHeight || art.height) / (art.naturalWidth || art.width);
       const foot=townArtFoot(art,p.x,p.y,p.w,h);
       out.push(spriteCaster(art, foot.x, foot.y, p.w, h, false, 1));
-      if (p.kind === 'tree' && floorClipZone(activeTownZone())) out[out.length - 1].floorClip = true;   // E3b: a tree's shadow stops at the edge of the floor (see bakeClipped)
+      if (p.kind === 'tree' ? floorClipZone(activeTownZone()) : floorClipAllZone(activeTownZone())) out[out.length - 1].floorClip = true;   // N3b: zone 2 cuts every prop sprite (rock, lamp, torch pillar), the other zones trees only;   // E3b: a tree's shadow stops at the edge of the floor (see bakeClipped)
     } else if (p.kind === 'lamp' || p.kind === 'torch' || p.kind === 'palm') {
-      out.push({ kind:'post', x:p.x, y:p.y, h:p.h || 72, crown:p.kind === 'palm' ? p.w * .5 : 0 });
+      out.push({ kind:'post', x:p.x, y:p.y, h:p.h || 72, crown:p.kind === 'palm' ? p.w * .5 : 0, floorClip:floorClipAllZone(activeTownZone()) });   // N3b: posts are cut at the floor too (zone 2)
     } else if (p.kind === 'rock') {
-      out.push({ kind:'post', x:p.x, y:p.y, h:p.w * .34, crown:p.w * .3 });
+      out.push({ kind:'post', x:p.x, y:p.y, h:p.w * .34, crown:p.w * .3, floorClip:floorClipAllZone(activeTownZone()) });
     }
   }
   const houseFallback = resolve('town-house-th');
   TOWN_HOUSE_SITES.forEach((s, i) => {
     const art = resolve(houseKey(i)) || houseFallback; if (!art) return;
     out.push(spriteCaster(art, s.x, s.y, s.w, s.h, !!s.flip, 1, true));
+    if (floorClipAllZone(activeTownZone())) out[out.length - 1].floorClip = true;   // N3b: buildings are cut at the floor edge like trees (the owner's cliff-air shadow), zone 2
   });
   for (const d of stations) {
     const b = stationBox(d); if (!b) continue;
     // Full facade silhouette: the former .48 lift cut the roof and crane shadows in half,
     // leaving the large punishment buildings looking detached from their ground plane.
     out.push(spriteCaster(b.im,b.x+b.w/2,b.y+b.h,b.w,b.h,!!b.flip,.92,true));
+    if (floorClipAllZone(activeTownZone())) out[out.length - 1].floorClip = true;   // N3b
   }
   const dais = resolve('town-judgment-th');
   if (dais) {   // a flat platform: its sprite height is mostly ground, so it throws a short shadow
@@ -292,15 +296,24 @@ export function townShadeAt(x, y, h) {
 // canvas and multiplied (destination-in) by the floor under it - townFloorAt() sampled every CLIP_CELL map units, grown by CLIP_GROW so the soft edge is not bitten off, upscaled bilinearly so the cut is soft.
 // The shadow stays exactly as before wherever there is floor; the trees' contact shade (AO) and every other caster are untouched.  A tree cannot be baked (no canvas) = drawn the old way.
 const CLIP_CELL = 4, CLIP_GROW = 5, CLIP_BAKE = 1;     // map units per floor cell · map units the shadow may reach past the floor · baked pixels per map unit (the silhouettes themselves are ~1 px per unit)
+// N3b: lamps / torches / rock stand-ins ('post' casters, a thin line + crown) are cut at the floor the same way.
+const casterBox = c => c.kind === 'post'
+  ? { x:c.x - c.crown - 6, y:c.y - 6, w:SUN.kx * c.h + c.crown * 2 + 12, h:SUN.ky * c.h + c.crown * .76 + 12 }
+  : shadowBox(c, SUN.kx, SUN.ky);
+/** the very layers of the unclipped draw (same colours, same alphas) of one caster */
+function paintShadowLayers(p, c) {
+  if (c.kind === 'post') { for (const level of ['soft', 'tight']) paintCaster(p, c, level, GROUND[level]); return; }
+  for (const level of ['soft', 'tight']) { p.save(); p.globalAlpha = level === 'soft' ? .3 : .38; paintTinted(p, c, level); p.restore(); }
+}
 function bakeClipped(c) {
   try {
-    const b = shadowBox(c, SUN.kx, SUN.ky), pad = CLIP_CELL * 2;
+    const b = casterBox(c), pad = CLIP_CELL * 2;
     const bx = Math.floor(b.x - pad), by = Math.floor(b.y - pad), bw = Math.ceil(b.w + pad * 2), bh = Math.ceil(b.h + pad * 2);
     if (!(bw > 1 && bh > 1) || bw * bh > 1.2e6) return null;
     const cv = document.createElement('canvas'); cv.width = Math.ceil(bw * CLIP_BAKE); cv.height = Math.ceil(bh * CLIP_BAKE);
     const p = cv.getContext('2d'); if (!p) return null;
     p.setTransform(CLIP_BAKE, 0, 0, CLIP_BAKE, -bx * CLIP_BAKE, -by * CLIP_BAKE); p.imageSmoothingEnabled = true;
-    for (const level of ['soft', 'tight']) { p.save(); p.globalAlpha = level === 'soft' ? .3 : .38; paintTinted(p, c, level); p.restore(); }   // the very draw of the unclipped path
+    paintShadowLayers(p, c);   // the very draw of the unclipped path
     const cols = Math.ceil(bw / CLIP_CELL), rows = Math.ceil(bh / CLIP_CELL), grid = floorGrid(shadowFloorFor(activeTownZone(), townFloorAt), bx, by, cols, rows, CLIP_CELL, CLIP_GROW);
     const m = document.createElement('canvas'); m.width = cols; m.height = rows;
     const mc = m.getContext('2d'), id = mc.createImageData(cols, rows);
@@ -312,12 +325,47 @@ function bakeClipped(c) {
     return { canvas:cv, x:bx, y:by, w:cv.width / CLIP_BAKE, h:cv.height / CLIP_BAKE };
   } catch { return null; }
 }
+/** N3b evidence tool (browser only): draws the town's ground shadows exactly as the game does (drawTownShadows) into a half-resolution canvas of the whole map and reports where the
+ *  shadow is on ground that is NOT floor (floorOf grown by `grow` map units) and not hidden under a caster's own picture.
+ *  Returns {total, off, blobs:[{x, y, w, h, area}] (map units, biggest first), mask: Uint8Array (cols x rows at AUDIT_SCALE)}; `total` / `off` = shadow alpha sum / off-floor alpha sum in map units squared. */
+export function auditShadowOverhang({ floorOf = shadowFloorFor(activeTownZone(), townFloorAt), grow = 10, scale = .5, minAlpha = 12 } = {}) {
+  const W = Math.ceil(TOWN_SIZE.w * scale), H = Math.ceil(TOWN_SIZE.h * scale);
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const p = cv.getContext('2d', { willReadFrequently: true }); p.setTransform(scale, 0, 0, scale, 0, 0);
+  drawTownShadows(p);
+  const body = document.createElement('canvas'); body.width = W; body.height = H;
+  const q = body.getContext('2d', { willReadFrequently: true }); q.setTransform(scale, 0, 0, scale, 0, 0);
+  for (const c of casters) {
+    if (c.kind !== 'sprite') continue;
+    q.save();
+    if (c.flip) { q.translate(c.x + c.left + c.w / 2, 0); q.scale(-1, 1); q.translate(-(c.x + c.left + c.w / 2), 0); }
+    q.drawImage(c.art, c.x + c.left, c.y + c.top, c.w, c.h); q.restore();
+  }
+  const sh = p.getImageData(0, 0, W, H).data, bd = q.getImageData(0, 0, W, H).data;
+  const floor = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) floor[y * W + x] = floorOf((x + .5) / scale, (y + .5) / scale) ? 1 : 0;
+  const r = Math.max(1, Math.round(grow * scale)), tmp = new Uint8Array(W * H), near = new Uint8Array(W * H);   // floor grown by r pixels (separable box)
+  for (let y = 0; y < H; y++) { let last = -1e9; for (let x = 0; x < W; x++) { if (floor[y * W + x]) last = x; tmp[y * W + x] = x - last <= r ? 1 : 0; } last = 1e9; for (let x = W - 1; x >= 0; x--) { if (floor[y * W + x]) last = x; if (last - x <= r) tmp[y * W + x] = 1; } }
+  for (let x = 0; x < W; x++) { let last = -1e9; for (let y = 0; y < H; y++) { if (tmp[y * W + x]) last = y; near[y * W + x] = y - last <= r ? 1 : 0; } last = 1e9; for (let y = H - 1; y >= 0; y--) { if (tmp[y * W + x]) last = y; if (last - y <= r) near[y * W + x] = 1; } }
+  const mask = new Uint8Array(W * H); let total = 0, off = 0;
+  for (let i = 0; i < W * H; i++) { const a = sh[i * 4 + 3]; if (!a) continue; total += a; if (a >= minAlpha && !near[i] && bd[i * 4 + 3] < 40) { mask[i] = 1; off += a; } }
+  const seen = new Uint8Array(W * H), blobs = [], k = 1 / (scale * scale * 255);
+  for (let i0 = 0; i0 < W * H; i0++) {
+    if (!mask[i0] || seen[i0]) continue;
+    const q2 = [i0]; seen[i0] = 1; let x1 = W, y1 = H, x2 = 0, y2 = 0, n = 0;
+    for (let h = 0; h < q2.length; h++) { const i = q2[h], x = i % W, y = (i / W) | 0; n++; x1 = Math.min(x1, x); x2 = Math.max(x2, x); y1 = Math.min(y1, y); y2 = Math.max(y2, y);
+      for (const j of [x ? i - 1 : -1, x < W - 1 ? i + 1 : -1, y ? i - W : -1, y < H - 1 ? i + W : -1]) if (j >= 0 && mask[j] && !seen[j]) { seen[j] = 1; q2.push(j); } }
+    if (n >= 6) blobs.push({ x: Math.round(x1 / scale), y: Math.round(y1 / scale), w: Math.round((x2 - x1 + 1) / scale), h: Math.round((y2 - y1 + 1) / scale), area: Math.round(n / (scale * scale)) });
+  }
+  blobs.sort((a, b2) => b2.area - a.area);
+  return { total: Math.round(total * k), off: Math.round(off * k), blobs, W, H, scale, mask };
+}
 function drawClippedTreeShadows(ctx, x0, y0, x1, y1) {
   for (const c of casters) {
     if (!c.floorClip) continue;
     if (c.clipBake === undefined) c.clipBake = bakeClipped(c);
     const k = c.clipBake;
-    if (!k) { for (const [level, a] of [['soft', .3], ['tight', .38]]) { ctx.save(); ctx.globalAlpha = a; paintTinted(ctx, c, level); ctx.restore(); } continue; }
+    if (!k) { paintShadowLayers(ctx, c); continue; }
     if (k.x + k.w < x0 || k.x > x1 || k.y + k.h < y0 || k.y > y1) continue;
     ctx.drawImage(k.canvas, k.x, k.y, k.w, k.h);
   }

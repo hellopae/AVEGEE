@@ -36,11 +36,11 @@ test('shadowKept: the share of the shadow that stands on floor', () => {
 test('town-shade: trees (and only trees) are baked clipped to townFloorAt; the unclipped path stays for everything else and as the fallback; the old structure of drawTownShadows is intact', () => {
   const src = read('src/town-shade.js');
   assert.match(src, /import \{[^}]*townFloorAt[^}]*\} from '\.\/town-layout\.js\?v=k1d'/);
-  assert.match(src, /if \(p\.kind === 'tree' && floorClipZone\(activeTownZone\(\)\)\) out\[out\.length - 1\]\.floorClip = true;/);
+  assert.match(src, /if \(p\.kind === 'tree' \? floorClipZone\(activeTownZone\(\)\) : floorClipAllZone\(activeTownZone\(\)\)\) out\[out\.length - 1\]\.floorClip = true;/);   // N3b: zone 2 cuts every prop sprite
   assert.match(src, /floorGrid\(shadowFloorFor\(activeTownZone\(\), townFloorAt\), bx, by, cols, rows, CLIP_CELL, CLIP_GROW\)/);   // N1: zone 1 = painted ground + walk floor
   assert.match(src, /globalCompositeOperation = 'destination-in'/);
   assert.match(src, /if \(c\.floorClip\) continue;/, 'the old loop leaves clipped trees to the new one');
-  assert.match(src, /if \(!k\) \{ for \(const \[level, a\] of \[\['soft', \.3\], \['tight', \.38\]\]\)/, 'a tree that cannot be baked is drawn the old way');
+  assert.match(src, /if \(!k\) \{ paintShadowLayers\(ctx, c\); continue; \}/, 'a caster that cannot be baked is drawn the old way');
   // same two silhouettes at the same alphas as the unclipped path (soft .3, tight .38)
   assert.match(src, /ctx\.globalAlpha = level === 'soft' \? \.3 : \.38;/);
   assert.match(src, /p\.globalAlpha = level === 'soft' \? \.3 : \.38; paintTinted\(p, c, level\)/);
@@ -62,7 +62,10 @@ test('E3b decision 1 (N1: zone 1 now has its own ground mask): every zone clips 
   const nTrees = TOWN_PROP_SITES.filter(p => p.kind === 'tree').length;
   try {
     assert.equal(flagged('th'), nTrees, 'zone 1: every tree is clipped (N1: against the painted-ground mask)');
-    assert.equal(flagged('asia'), nTrees, 'zone 2: every tree is clipped (when it has trees)');
+    // N3b: zone 2 cuts every caster but the judgement dais (houses, stations, lamps, torches, rocks, trees)
+    setActiveTownZone('asia'); const all = listCasters(() => art, k => k, [], () => art);
+    assert.equal(flagged('asia'), all.length - 1, 'zone 2: every caster except the dais is clipped');
+    assert.ok(all.filter(c => c.floorClip).length > nTrees + 15, 'zone 2: far more than the trees (N3b)');
     assert.equal(flagged('th'), nTrees, 'back in zone 1 the same');
     assert.equal(flagged('west'), nTrees, 'zone 3');
     // the shade signature carries the zone, so a zone switch rebuilds the casters
