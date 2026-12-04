@@ -25,6 +25,7 @@ const REVIEWED={
  'yama-sword.js':'live overlay canvases (repainted every frame) and a CPU measuring canvas',
  'yama-trial-idle.js':'frames are object URLs / data (CPU); the canvases are scratch',
  'gpu-hold.js':'T3/13: the last-picture copy is a CPU canvas (willReadFrequently) published as a JPEG blob behind a <div> - it must NOT be lost with the GPU, that is its whole purpose',
+ 'gpu-hold-worker.js':'P2: worker-side canvas of one small copy (draws the ImageBitmap, encodes a JPEG); the picture is a blob in gpu-hold.js (CPU memory), nothing lives on the GPU',
  'ui.js':'one 24x24 CPU scratch canvas (willReadFrequently) for the post-recovery check',
 };
 const files=readdirSync(SRC).filter(f=>f.endsWith('.js'));

@@ -1,7 +1,7 @@
 import { townStartupAssets, withTownStartupAssets, retainStartupImage } from './town-startup.js';
-import {preloadTownTerrainPreview,TOWN_TERRAIN_PREVIEW} from './town-terrain.js?v=k1d';
+import {preloadTownTerrainPreview,TOWN_TERRAIN_PREVIEW,prefetchTownGround,townGroundWaiting} from './town-terrain.js?v=k1d';
 import { townSkinOf, isTownZone } from './zone-skin.js';
-import { createAssetQueue, loadImage, warmImage, zoneTiers, fetchWithTimeout, useImageCacheVersion } from './asset-preload.js?v=yama-live-20261015';
+import { createAssetQueue, loadImage, warmImage, zoneTiers, fetchWithTimeout, useImageCacheVersion, moveUnusedStationsToLate } from './asset-preload.js?v=yama-live-20261015';
 import { preloadBgm } from './sfx.js';
 import { getLang } from './i18n.js';
 
@@ -11,7 +11,7 @@ const readySet = new Set(), startupUrls = new Set();
 const queue = createAssetQueue(async url => {
   if (url.startsWith('audio:')) return preloadBgm(url.slice(6));
   const image = await loadImage(url);
-  if (startupUrls.has(url)) retainStartupImage(url, image);
+  if (startupUrls.has(url)) retainStartupImage(url, image);   // P2: every picture of the blocking tier is kept (see tiersFor) - the renderer reuses it instead of asking the network a second time
 }, 3, readySet);
 // เบื้องหลัง: ดึงไฟล์ลงแคชโดยไม่ถอดรหัสภาพ · 2 เลนเพื่อไม่แย่งแบนด์วิดท์กับเกม
 const bgQueue = createAssetQueue(url => url.startsWith('audio:') ? preloadBgm(url.slice(6)) : warmImage(url), 2);
@@ -98,6 +98,12 @@ async function tiersFor(zone, outfit, opts) {
   // and fallback props absent from a stale generated catalog.
   for (const url of townStartupAssets(zone)) startupUrls.add(url);
   const startup = withTownStartupAssets(t, zone);
+  // P2 (Q5): zone 1 draws the revised facades (-v2) of sala / sawan / krajok / tea; the first-generation stations of the same name (img/map-v5/st-*-th.webp, 5.4 MB) are fallbacks
+  // that the renderer never reaches while the facade exists (map-art-v5.js mapReviewArt) - they moved from the blocking tier to the last tier.  Nothing else about the tiers changed.
+  const tiersOut = skin ? moveUnusedStationsToLate(startup, townStartupAssets(zone)) : startup;   // P2 (Q5): see asset-preload.js
+  Object.assign(startup, tiersOut);
+  // P2: everything the blocking tier decodes is retained for the renderer (art.js / yama-animation.js ask startupImage(url) before they make their own request)
+  for (const url of startup.critical) if (/^img\//.test(url)) startupUrls.add(url);
   const background = ['audio:bgm-zone', `img/food-art/canteen-${zone}.webp`, `img/workers/worker-${zone}-rest-v1.webp`, ...startup.background];
   background.splice(Math.min(25, background.length), 0, 'audio:bgm-battle');
   return { critical:[...startup.critical, 'audio:bgm-title'], background:[...new Set(background)].filter(u => !startup.critical.includes(u)), late:startup.late };
@@ -107,8 +113,21 @@ async function tiersFor(zone, outfit, opts) {
 let bgToken = 0;
 const idle = () => new Promise(resolve => typeof requestIdleCallback === 'function'
   ? requestIdleCallback(resolve, { timeout:2500 }) : setTimeout(resolve, 250));
-/** ทยอยโหลดชั้น background แล้วชั้น late ทีละไฟล์ 2 เลน · หยุดเมื่อมีหน้าโหลดจริง (เปลี่ยนโซน) หรือมีคำสั่งรอบใหม่ */
-function warmRest(tiers) {
+/** ทยอยโหลดชั้น background แล้วชั้น late ทีละไฟล์ 2 เลน · หยุดเมื่อมีหน้าโหลดจริง (เปลี่ยนโซน) หรือมีคำสั่งรอบใหม่
+ *  P2: (1) ชิ้นพื้นรอบจุดเกิด (มุมมองแรกของเมือง) มาก่อนทุกอย่าง · (2) ระหว่างที่ผู้เล่นอยู่ในเมืองแล้วเห็นพื้นเบลอรอชิ้นคม งานเบื้องหลังพักไว้ ไม่แย่งแบนด์วิดท์ */
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+/** P2: the opening video (img/intro-opening-v3.mp4, 5 MB) is no longer fetched while the loading page is up (index.html preload="none"); it streams when the opening plays.
+ *  While it is playing with less than 4 s buffered ahead, the background downloads wait, so they cannot starve it on a slow line. */
+function introVideoNeedsBandwidth() {
+  if (typeof document === 'undefined') return false;
+  const splash = document.getElementById('splash'), video = document.getElementById('splash-video');
+  if (!splash || !video || splash.hidden || !splash.classList.contains('playing') || video.ended || !(video.duration > 0)) return false;
+  const b = video.buffered;
+  if (!b.length) return true;
+  const end = b.end(b.length - 1);
+  return end < video.duration - .5 && end - video.currentTime < 4;
+}
+function warmRest(tiers, zone) {
   const token = ++bgToken;
   const saveData = typeof navigator !== 'undefined' && navigator.connection?.saveData;
   const todo = bgQueue.missing([...tiers.background, ...(saveData ? [] : tiers.late)]);
@@ -116,13 +135,15 @@ function warmRest(tiers) {
   const lane = async () => {
     while (token === bgToken && next < todo.length) {
       if (active) { await active.catch(() => {}); continue; }
+      if (townGroundWaiting() || introVideoNeedsBandwidth()) { await sleep(300); continue; }   // P2: the sharp ground of the first view is still on its way / the opening video is still buffering
       await idle();
       if (token !== bgToken) return;
       const url = todo[next++];
       try { await bgQueue.run([url]); } catch {}
     }
   };
-  return Promise.all([lane(), lane()]).catch(() => {});
+  const ground = zone && isTownZone(zone) ? prefetchTownGround(zone).catch(() => 0) : Promise.resolve();
+  return ground.then(() => token === bgToken ? Promise.all([lane(), lane()]) : null).catch(() => {});
 }
 
 async function run(zone, outfit, boot, show = null) {
@@ -131,7 +152,7 @@ async function run(zone, outfit, boot, show = null) {
   let tiers;
   try { tiers = await tiersFor(zone, outfit, opts); } catch {}
   // T3/4 (owner 16 Nov, "ได้ครับ"): after the ferry the loading page shows for a moment EVERY time (show.minMs), even when the pictures are already cached
-  if (!show?.minMs && tiers && !queue.missing(tiers.critical).length) { try { if(isTownZone(zone))await preloadTownTerrainPreview(30000,zone); boot?.remove(); warmRest(tiers); return; } catch {} }
+  if (!show?.minMs && tiers && !queue.missing(tiers.critical).length) { try { if(isTownZone(zone))await preloadTownTerrainPreview(30000,zone); boot?.remove(); warmRest(tiers, zone); return; } catch {} }
   const el = screen(boot);
   const notes = rotateNotes(el, zone);
   const siblings = boot ? [...document.body.children].filter(n => n !== boot && !n.inert) : [];
@@ -148,7 +169,12 @@ async function run(zone, outfit, boot, show = null) {
         });
         if(!failed.length&&isTownZone(zone)){try{await preloadTownTerrainPreview(30000,zone);}catch{failed.push(townSkinOf(zone).terrain.preview);}}
       } catch { failed = ['catalog']; }
-      if (!failed.length) { el.querySelector('.bar i').style.width = '100%'; el.querySelector('.pct').textContent = '100%'; break; }
+      if (!failed.length) {
+        el.querySelector('.bar i').style.width = '100%'; el.querySelector('.pct').textContent = '100%';
+        // P2: arriving in another zone, the six chunks of its first view are fetched while the loading page is still up (at most 10 s more); at first boot the title page gives them the time
+        if (!boot && isTownZone(zone)) await Promise.race([prefetchTownGround(zone).catch(() => 0), sleep(10000)]);
+        break;
+      }
       if (!await choose(el, `ยังโหลดไม่สำเร็จ ${failed.length} รายการ ตรวจการเชื่อมต่อแล้วลองใหม่ได้ครับ`, notes)) break;
     }
   } finally {
@@ -159,7 +185,7 @@ async function run(zone, outfit, boot, show = null) {
     el.remove();
   }
   // เข้าเกมแล้ว: ที่เหลือของโซนทยอยโหลดตอนว่าง (ไม่รอ)
-  if (tiers) setTimeout(() => warmRest(tiers), 0);
+  if (tiers) setTimeout(() => warmRest(tiers, zone), 0);
 }
 /** F14: fetch the blocking tier quietly (no loading page) while the ferry animation plays; the gate afterwards finds it all cached and stays out of the way. */
 async function warmCritical(zone, outfit) {

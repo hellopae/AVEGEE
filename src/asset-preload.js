@@ -92,6 +92,13 @@ export function zoneTiers(catalog, zone = 'th', outfit = zone, opts = {}) {
   return out;
 }
 
+/** P2 (Q5): zone 1 draws the revised facades (-v2) of sala / sawan / krajok / tea (map-art-v5.js mapReviewArt), so the first-generation stations of the same names (img/map-v5/st-*-th.webp, ~5.4 MB)
+ *  are fallbacks the renderer never reaches: they leave the blocking tier for the last one.  `own` = the exterior URLs the renderer resolves for the zone (town-startup.js townStartupAssets). */
+export function moveUnusedStationsToLate(tiers, own) {
+  const keep = new Set(own), unused = url => /^img\/(map-v5|theme-v4)\/st-[a-z]+-th\.webp$/.test(url) && !keep.has(url);
+  return { critical:tiers.critical.filter(url => !unused(url)), background:tiers.background, late:[...tiers.late, ...tiers.critical.filter(unused)] };
+}
+
 export function createAssetQueue(load, lanes = 3, ready = new Set()) {
   const pending = new Map();
   async function one(url) {
