@@ -25,18 +25,23 @@ export const GATE_TEXT = Object.freeze({
   lines:{ start:'กวนอู: "ข้าไม่ลดมือ เพราะข้าไม่อยากให้ท่านคิดว่าข้าออมแรง"', half:'กวนอู: "ท่านยืนได้นานกว่าที่ข้านึก ฟันที่สองข้าไม่ถอยแล้ว"' },
   yomathatLine:'ยมทัต: "ลุยเลยน้อง พี่อยู่ข้างหลัง"',
 });
+export const GATE_VICTORY = Object.freeze({
+  art:ART.portrait,
+  th:'กวนอูกลับไปยืนเฝ้าประตูบูรพาตามเดิม และพร้อมเข้าทีมเพื่อมาช่วยสู้ศึก',
+  en:'Guan Yu returns to guard the Eastern Gate and is ready to join your team in battle.',
+});
 export const GATE_NOTICES = Object.freeze({
   // NG-1 (the notice that comes with the alert before the scene)
-  [GATE.arriveNotice]:{ title:GATE_TEXT.title.th, text:GATE_TEXT.alert.th, button:GATE_TEXT.go.th, art:ART.portrait, en:{ title:GATE_TEXT.title.en, text:GATE_TEXT.alert.en, button:GATE_TEXT.go.en } },
+  [GATE.arriveNotice]:{ borderGate:true, title:GATE_TEXT.title.th, text:GATE_TEXT.alert.th, button:GATE_TEXT.go.th, art:ART.portrait, en:{ title:GATE_TEXT.title.en, text:GATE_TEXT.alert.en, button:GATE_TEXT.go.en } },
   // NG-4 (comes on the first day in Zone 2, when he stands at the gate as the Guard)
   [GATE.guardNotice]:{ ...GATE_TEXT.guard, art:ART.portrait },
   // NY-4 (after the gift scene; NY-3 "A gift from your brother" is the grant receipt of src/boss-guides.js - Thai text there, the receipt window has no English yet)
-  [GATE.flameNotice]:{ title:'ยมทัตฝากไฟไว้ในตะเกียง', text:'ยมทัตออกจากทีมเพราะสาขาบูรพาไม่ใช่เขตของเขา เขาฝากไฟไว้ในตะเกียงวิเศษ ท่านเรียกเขาในศึกได้ เรียกได้ 1 ครั้ง อยู่ในทีม 3 ตา หมดแล้วเติมไฟที่หอส่องกรรม', button:'ดูตะเกียง', openLamp:true, art:ART.lamp,
-    en:{ title:'Yomathat Leaves a Flame in the Lamp', text:'Yomathat leaves the team because the eastern branch is not his jurisdiction. He leaves a flame in the Magic Lamp. You can call him in battle, once, and he stays in your team for 3 turns. When the flame is spent, recharge at the Mirror Tower.', button:'See the Lamp' } },
+  [GATE.flameNotice]:{ title:'ยมทัตฝากไฟไว้ในตะเกียง', text:'ยมทัตออกจากทีมเพราะสาขาบูรพาไม่ใช่เขตของเขา เขาฝากไฟไว้ในตะเกียงวิเศษ ท่านเรียกเขาในศึกได้', button:'ดูตะเกียง', openLamp:true, art:ART.lamp,
+    en:{ title:'Yomathat Leaves a Flame in the Lamp', text:'Yomathat leaves the team because the eastern branch is not his jurisdiction. He leaves a flame in the Magic Lamp. You can call him in battle.', button:'See the Lamp' } },
 });
 
 export const GATE_STORIES = Object.freeze({
-  'z2-guanyu-open':{ title:'ผู้เฝ้าประตูบูรพา', pages:[
+  'z2-guanyu-open':{ borderGate:true, title:'ผู้เฝ้าประตูบูรพา', pages:[
     page(ART.gate, 'ข้าชื่อกวนอู',
       'บรรยาย: ประตูไม้แดงบานสูงของบูรพาตั้งตระหง่านอยู่กลางหมอกบาง ๆ หน้าประตูมีชายร่างสูงใหญ่ใบหน้าแดงเข้ม เคราดำยาวเกือบถึงอก สวมเกราะและเสื้อคลุมสีเขียวเข้มลายมังกร มือหนึ่งถือง้าวด้ามยาวปลายโค้งตั้งตรงกับพื้น เขาไม่ขยับแม้ลมจะพัดชายเสื้อคลุม\n'
       + 'กวนอู: "ผู้ถือบัญชีแห่งสุวรรณภูมิ ข้าชื่อกวนอู ข้าเฝ้าประตูบูรพานี้ ผู้ใดจะผ่าน ต้องผ่านข้าก่อน"\n'
@@ -52,10 +57,10 @@ export const GATE_STORIES = Object.freeze({
       + 'บรรยาย: กวนอูยกง้าวขึ้นจากพื้นหนึ่งชั่วลมหายใจ เสียงลมแหวกอากาศดังขึ้นก่อนที่ใครจะเห็นใบมีด เขาตั้งท่าแล้ว ยืนนิ่งเหมือนภูเขา\n'
       + 'กวนอู: "ข้าไม่ถือว่าท่านเป็นศัตรู แต่ข้าไม่ลดมือ จงแสดงให้ข้าเห็นว่าคำสัตย์ของท่านหนักแค่ไหน"'),
   ] },
-  'z2-guanyu-win':{ title:'กวนอูยอมรับ', pages:[
+  'z2-guanyu-win':{ borderGate:true, title:'กวนอูยอมรับ', pages:[
     page(ART.yields, 'ข้าเห็นแล้ว',
       'บรรยาย: กวนอูหยุดง้าวกลางอากาศ ลดปลายลงช้า ๆ แล้วปักด้ามลงที่พื้น เขาประสานมือหน้าอก ก้มศีรษะให้ยามาหนึ่งครั้ง\n'
-      + 'กวนอู: "พอแล้ว ข้าเห็นแล้ว ท่านไม่ละคำที่พูดไว้เลยแม้ตอนข้าฟันแรงที่สุด ข้าไม่ยอมรับท่านเพราะข้าแพ้ ข้ายอมรับเพราะท่านไม่ปล่อยมือจากคำสัตย์ของท่าน"'),
+      + 'กวนอู: "พอแล้ว ข้าเห็นแล้ว ท่านไม่มีเจตนาร้ายด้วยซ้ำแม้ตอนข้าฟันแรงที่สุด ข้าแพ้แล้ว ข้ายอมรับท่าน"'),
     page(ART.yields, 'ข้าจะเฝ้าให้ท่าน',
       'กวนอู: "ตั้งแต่วันนี้ ข้าจะเฝ้าประตูบูรพาแทนท่าน ท่านจะเรียกข้าเมื่อใด ข้าจะมา ข้าขอเพียงอย่างเดียว อย่าให้ผู้ใดเปิดประตูนี้จากข้างใน"\n'
       + 'ยมบาทน้อย: "ผมสัญญาครับ"\n'
@@ -66,18 +71,18 @@ export const GATE_STORIES = Object.freeze({
   ] },
 });
 /** 8.3 the gift scene. The guide system plays it as Zone 1's farewell (`boss-guide-th-farewell`); `z2-yomathat-gift` is Rae's own key for the same scene. */
-const giftStory = Object.freeze({ title:'ของฝากจากพี่', pages:[
+const giftStory = Object.freeze({ borderGate:true, title:'ของฝากจากพี่', pages:[
   page(ART.gift, 'ก่อนเข้าประตู',
     'บรรยาย: ประตูแดงบานสูงเปิดออกครึ่งหนึ่ง ลมกลิ่นไผ่พัดผ่านช่องว่าง ยมทัตหยิบห่อผ้าและถุงเงินใบเล็กออกมาจากอกเสื้อ ยื่นให้ยามาด้วยสองมือ\n'
     + 'ยมทัต: "ชุดบูรพาของน้อง พี่เตรียมไว้ตั้งแต่ก่อนศึก กับเงินแปดร้อยเบี้ย ที่นั่นไม่มีใครรู้จักน้อง น้องต้องซื้อทุกอย่างด้วยมือตัวเอง"\n'
-    + 'ยมบาทน้อย: "พี่ ผมไม่ได้ขอ—"\n'
-    + 'ยมทัต: "ไม่ต้องขอ พี่ให้"'),
+    + 'ยมบาทน้อย: "พี่ ขอบคุณครับ"\n'
+    + 'ยมทัต: "ทำให้เต็มที่ละน้องชาย"'),
   page(ART.gift, 'ที่นี่ไม่ใช่เขตพี่',
     'ยมทัต: "พี่ไปต่อไม่ได้ น้องจำเรื่องสาขาได้ใช่ไหม ผู้ตรวจการมีเขตที่ตนดูแล บูรพาเป็นเขตอื่น ถ้าพี่เดินเข้าไป พี่จะกลายเป็นผู้บุกรุกในสายตาคนที่นั่น"\n'
     + 'ยมทัต: "พี่ต้องกลับไปรายงานพ่อ ตรวจสาขา และเรื่องทัณฑสูรที่ถ้ำนั้น พี่ยังไม่ลืม พี่จะหาทางเอง ตามที่บอกไว้"\n'
     + 'นิรา: "ดิฉันจะดูแลท่านยมบาทน้อยให้ค่ะ ท่านยมทัต"\n'
     + 'ยมทัต: "ฝากด้วย แม่นิรา"'),
-  page(ART.gift, 'เรียกพี่เมื่อต้องการ',
+  page(ART.lamp, 'เรียกพี่เมื่อต้องการ',
     'บรรยาย: ยมทัตวางฝ่ามือเหนือตะเกียงวิเศษที่ห้อยข้างเอวยามา เปลวสีแดงส้มของดาบเพลิงไหลลงมาจากข้อมือ จุดไส้ตะเกียงอีกดวงหนึ่ง เปลวสีแดงนิ่งสนิท ไม่ร้อนกับมือใครเลย\n'
     + 'ยมทัต: "น้องไปที่ใด พี่ไปไม่ได้ แต่ถ้าน้องจุดตะเกียงนี้แล้วเรียกพี่ พี่จะมา ไม่ว่าน้องจะอยู่ที่ใดของเมืองนรก"\n'
     + 'ยมทัต: "ไปเถอะ พี่ไม่ได้ลาเพราะเราจะไม่เจอกันอีก พี่ลาเพราะมีงานต้องทำ"\n'

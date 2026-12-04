@@ -47,6 +47,8 @@ test('the fight: Yama + Nira + Yomathat; a lost fight sends Yama to rest and can
   assert.equal(g.zoneEventStatus(GATE.eventKey), 'pending'); assert.ok(!g.guanyuEarned);
   g.hp = g.hpMax; b = g.startGateFight(); assert.ok(b); win(g);
   assert.equal(g.guanyuEarned, true); assert.equal(g.zoneEventStatus(GATE.eventKey), 'cleared'); assert.ok(g.storyQueue.some(s => s.key === 'z2-guanyu-win'));
+  assert.equal(g.pendingReward.victoryProfile.art, ART.portrait);
+  assert.equal(g.pendingReward.victoryProfile.th, 'กวนอูกลับไปยืนเฝ้าประตูบูรพาตามเดิม และพร้อมเข้าทีมเพื่อมาช่วยสู้ศึก');
   drain(g); assert.equal(g.gateFightDue(), false, 'once');
   const copy = createGame(); copy.restore(JSON.parse(JSON.stringify(g.snapshot()))); assert.equal(copy.guanyuEarned, true);
 });

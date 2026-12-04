@@ -12,7 +12,7 @@ import {useMedkit} from './medkit.js';
 import {startTeaRest,advanceTeaRest,startRecoveryTeaRest,finishRecoveryRest} from './tea-staff-rest.js';
 import { WANTHONG } from './z1-wanthong.js';   // T5'/1
 import { YOMATHAT } from './z1-yomathat.js';   // T5'/2-3
-import { GATE, GATE_GRANT } from './z2-gate.js';   // T5'/4-5
+import { GATE, GATE_GRANT, GATE_VICTORY } from './z2-gate.js';   // T5'/4-5
 import { GUANYIN, PETAL_NOTE } from './z2b-guanyin.js';   // T6/2
 import { Z3_ARRIVE, Z3_PHANTOM_NOTE } from './z3c-arrival.js';   // T7/1
 import { Z3_FRONTIER, Z3_FRONTIER_TEXT, Z3_HYPNO_TEAM, VH_JOURNAL } from './z3c-frontier.js';   // T7/2
@@ -1308,7 +1308,7 @@ const API = {
       out.push({ kind:'hint', text: line ? `💢 ข้อ ${line.i + 1} นำไปสู่บาปหลัก — กดสอบสวนข้อที่มี 💢` : this.roarWhy(soul) });
       const station = this.trialAnswer(soul).station;
       out.push({ kind: 'truth', text: station
-        ? `🪞 กระจกเผยที่ไหน ความแรง และผู้คุมบนวงคำสั่ง${this.stations.some(st => st.def.k === station.k && !st.build) ? '' : ' — ต้องสร้างสถานีเฉลยก่อน'}`
+        ? `🪞 กระจกเผยสถานี ความแรง และผู้คุม${this.stations.some(st => st.def.k === station.k && !st.build) ? '' : ' — ต้องสร้างสถานีก่อน'}`
         : '🪞 ยังไม่มีสถานีที่ตรงกรรมของดวงนี้' });
 
     } else if (k === 'roar') {
@@ -4694,10 +4694,12 @@ const API = {
         const items = Object.keys(this.inventory).filter(k => (this.inventory[k] || 0) > (before.inv[k] || 0))
           .map(k => ({ k, n:this.inventory[k] - (before.inv[k] || 0) }));
         for (const [k, n] of Object.entries(gain.items)) { const row = items.find(x => x.k === k); if (row) row.n += n; else items.push({ k, n }); }
+        const gateVictory = B.kind === 'zoneEvent' && B.eventKey === GATE.eventKey;
         const borderReward=['frontier','frontierBreach'].includes(B.kind)||
           B.kind==='zoneEvent'&&(ZONE_EVENTS[B.zone||this.zone]||[]).some(ev=>ev.k===B.eventKey&&ev.team==='frontier');
         B.summary = { kind:B.kind, who:B.who, zone:B.zone || this.zone,
-          background:B.worldBackground||(B.dungeonToken?dungeonBackground(this.zone,this.zoneTravel?.active?.route,this.zoneTravel?.active?.checkpoint):borderReward?themeBackground(B.zone||this.zone,'frontier'):null),
+          background:B.worldBackground||((B.dungeonToken||gateVictory)?dungeonBackground(this.zone,this.zoneTravel?.active?.route,this.zoneTravel?.active?.checkpoint):borderReward?themeBackground(B.zone||this.zone,'frontier'):null),
+          ...(gateVictory ? { victoryProfile:GATE_VICTORY } : {}),
           coin:this.coin - before.coin + gain.coin, exp:expGain, items,
           weapons:B.challenge && B.reward?.weapon ? [B.reward.weapon] : [],
           abilities:Object.keys(this.abilities).filter(k => this.abilities[k] && !before.ab[k]) };

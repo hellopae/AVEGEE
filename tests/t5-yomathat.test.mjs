@@ -29,7 +29,7 @@ test('after the win: the scene "he waits at the harbor", then NY-1; he stands at
 test('"together": the scene, NY-2, he follows; "prepare first" changes nothing; the join survives a save', () => {
   const g = afterBossWin(); g.notices = [];
   assert.equal(g.inviteBossGuide(), true); assert.equal(g.storyQueue[0].key, 'boss-guide-th-welcome');
-  assert.match(storyOf('boss-guide-th-welcome').pages[0].line, /ถ้าพี่ห้ามอะไร น้องฟังพี่ก่อนครั้งเดียว/);
+  assert.match(storyOf('boss-guide-th-welcome').pages[0].line, /ถ้าพี่ห้ามอะไร ขอให้น้องฟังซักนิด/);
   drain(g);
   assert.equal(bossGuideFollowing(g), true); assert.ok(g.notices.includes(YOMATHAT.joinNotice)); assert.match(NOTICES[YOMATHAT.joinNotice].text, /ยามา นิรา และยมทัต/);
   const copy = createGame(); copy.restore(JSON.parse(JSON.stringify(g.snapshot()))); assert.equal(bossGuideFollowing(copy), true);
@@ -47,7 +47,7 @@ test('the cave: the cage scene is due once, in the middle of the cave, only whil
   a.checkpoint = cave.checkpoint; a.cleared = st.route.checkpoints.slice(0, cave.checkpoint).map(c => c.id);
   assert.equal(g.caveSceneDue(), true, 'the middle of the cave, walking with him'); assert.equal(g.caveSceneDue(0), false);
   g.guard = null; g.bossGuides.zones.th.following = false; assert.equal(g.caveSceneDue(), false, 'he is not with them'); g.bossGuides.zones.th.following = true;
-  assert.equal(storyOf(YOMATHAT.fatherStory).pages.length, 3); assert.match(storyOf(YOMATHAT.fatherStory).pages[2].line, /ครั้งเดียวที่พี่ขอ/); assert.match(storyOf(YOMATHAT.fatherStory).pages[2].line, /ความเข้มงวด/);
+  assert.equal(storyOf(YOMATHAT.fatherStory).pages.length, 3); assert.match(storyOf(YOMATHAT.fatherStory).pages[2].line, /เดี๋ยวพี่จัดการเอง/); assert.match(storyOf(YOMATHAT.fatherStory).pages[2].line, /ความเข้มงวด/);
   g.queueNotice(YOMATHAT.caveNotice); g.ackNotice(YOMATHAT.caveNotice);
   assert.equal(g.storyQueue[0].key, YOMATHAT.fatherStory); drain(g); assert.ok(g.storySeen[YOMATHAT.fatherStory]);
   assert.equal(g.caveSceneDue(), false);

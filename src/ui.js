@@ -124,7 +124,7 @@ import { RYUJIN } from './z2b-ryujin.js';   // T6/5
 import { CERBERUS } from './z2b-cerberus.js';   // T6/6
 import { HARBOR_ZONES } from './boss-guides.js';
 import { regenMp } from './mp-regen.js';
-import { GATE } from './z2-gate.js';
+import { GATE, ART as GUAN_YU_ART } from './z2-gate.js';
 import { BOATMAN, BOATMAN_TEXT, ART as BOAT_ART, canListen, canSing, heardCount, ensureBoatman, boatLine, VERSE_OF_ZONE } from './boatman.js';
 import { lt } from './lamp-text.js';
 import * as LAMP from './lamp.js';   // T4: Magic Lamp
@@ -2343,7 +2343,8 @@ function openBossAlert() {
 function openZoneArrival(z) {
   const zn = ZONES.findIndex(x => x.k === z.k) + 1;
   const intro = zoneIntroduction(z.k);
-  const pages = [{ image:artUrl(`intro-zone${zn}`, 'png', z.k), speaker:z.name,
+  const arrivalArt = z.k === 'asia' ? 'img/Asia/intro-zone2-border-approach-v1.webp' : artUrl(`intro-zone${zn}`, 'png', z.k);
+  const pages = [{ image:arrivalArt, speaker:z.name,
     line:intro?.welcome || `${z.intro}${z.sub ? ` · ${z.sub}` : ''}`,
     hint:'นิราตามท่านมา · จัดสถานีและทีมยมทูตประจำสาขาให้พร้อม' }];
   if (intro) pages.push({ image:intro.image, speaker:intro.speaker, line:intro.guidance,
@@ -3905,15 +3906,22 @@ function openStoryNotice(id) {
   pauseForDlg();
   let detail = false;
   if (n.en && getLang() === 'en') n = { ...n, ...n.en };   // T4: notices that carry an English block (R1 A / R2 A) show it
-  const paint = () => modal(`<div class="event-alert-main z1-notice"><h2>${esc(n.title)}</h2><p>${esc(detail ? n.detail : n.text)}</p>
+  const relative = id.startsWith('kin-') ? Z2_KIN_BY_KEY[id.slice(4)] : null;
+  const paint = () => {
+    const speaker = detail && relative
+      ? relative.crew === 'guard' ? GUAN_YU_ART.portrait : artUrl(`crew-${relative.crew}-profile`, 'webp', 'asia')
+      : '';
+    modal(`<div class="event-alert-main z1-notice"><h2>${esc(n.title)}</h2><div class="story-notice-text">
+      ${speaker ? `<img src="${esc(speaker)}" alt="" onerror="this.remove()">` : ''}<p>${esc(detail ? n.detail : n.text)}</p></div>
       ${n.art ? `<img class="event-alert-foe" src="${esc(n.art)}" alt="" onerror="this.remove()">` : ''}
       <div class="event-alert-actions"><button class="gold" data-notice-ok>${esc(detail || !n.detail ? (detail ? 'ปิด' : n.button) : n.button)}</button></div></div>`, d => {
-    d.querySelector('[data-notice-ok]').onclick = () => {
-      if (n.detail && !detail) { detail = true; paint(); return; }
-      g.ackNotice(id); dlg.close(); setTimeout(() => g.onChange(), 0);
-      if (n.openLamp) setTimeout(() => { bagSection = 'lamp'; lampPickSlot = null; openBag(); }, 80);   // T4: "ดูตะเกียง" opens the bag's lamp tab
-    };
-  }, 'event-alert');
+      d.querySelector('[data-notice-ok]').onclick = () => {
+        if (n.detail && !detail) { detail = true; paint(); return; }
+        g.ackNotice(id); dlg.close(); setTimeout(() => g.onChange(), 0);
+        if (n.openLamp) setTimeout(() => { bagSection = 'lamp'; lampPickSlot = null; openBag(); }, 80);   // T4: "ดูตะเกียง" opens the bag's lamp tab
+      };
+    }, n.borderGate ? 'event-alert border-gate-backdrop' : 'event-alert');
+  };
   paint();
   onDlgClose(() => { if (g.notices.includes(id)) g.ackNotice(id); });
 }
@@ -7815,6 +7823,7 @@ function openBattleReward() {
   if (!r || rewardOpen || dlg.open) return;
   rewardOpen = true; sfx('star');
   const model = rewardView(r), totals = [], rows = [];
+  const profile = r.victoryProfile;
   if (model.coin > 0) totals.push(`<div class="reward-row"><img src="img/ui/icon-coin.webp" alt=""><span><b>${esc(t('reward.coin'))}</b></span><span class="amt" aria-hidden="true" data-reward-coin>+${model.coin}</span></div>`);
   if (model.exp > 0) totals.push(`<div class="reward-row"><span class="badge">EXP</span><span><b>${esc(t('reward.exp'))}</b></span><span class="amt" aria-hidden="true" data-reward-exp>+${model.exp}</span></div>`);
   for (const it of model.items) if (ITEMS[it.k]) rows.push(`<div class="reward-row">${itemImg(it.k)}<span><b>${esc(itemName(it.k))}</b></span><span class="amt">×${it.n}</span></div>`);
@@ -7823,7 +7832,7 @@ function openBattleReward() {
   if (!r.guideZone && !rows.length) rows.push(`<div class="reward-none">${esc(t('reward.noDrop'))}</div>`);
   modal(`${r.background ? `<img class="reward-world-image" src="${esc(r.background)}" alt="${esc(t('reward.background'))}">` : ''}<section class="reward-world-panel">
     <header class="reward-heading"><img class="reward-glow" src="img/ui/result-glow-v1.webp" alt="" aria-hidden="true" onerror="this.remove()"><div class="reward-title"><img class="reward-banner" src="img/ui/result-banner-v1.webp" alt="" aria-hidden="true" onerror="this.remove()"><h2>${esc(r.title || t('reward.title'))}</h2></div>
-    <p class="reward-who">${esc(r.who || '')}</p>${r.description ? `<p class="reward-description">${esc(r.description)}</p>` : ''}</header>
+    ${profile ? `<img class="reward-victory-profile" src="${esc(profile.art)}" alt="${esc(r.who || '')}"><p class="reward-description">${esc(getLang() === 'en' ? profile.en : profile.th)}</p>` : `<p class="reward-who">${esc(r.who || '')}</p>`}${r.description ? `<p class="reward-description">${esc(r.description)}</p>` : ''}</header>
     <div class="reward-content"><section class="reward-totals"><h3>${esc(t('reward.summary'))}</h3><div class="reward-list">${totals.join('') || `<p class="reward-none">${esc(t('reward.noGain'))}</p>`}</div></section>
       <section class="reward-loot"><h3>${esc(t('reward.loot'))}</h3><div class="reward-list">${rows.join('')}</div></section></div>
     <p class="b3-sr-only" role="status" aria-live="polite" aria-atomic="true" data-reward-live></p>
@@ -7926,9 +7935,13 @@ function showPendingStory() {
     };
     dlg.addEventListener('close', handler);
   };
-  if (pending.stage === 'comic' && storyOf(pending.key)) {
-    pauseForDlg(); openDlg('intro-comic-dialog');
-    renderStoryComic(dlg, storyOf(pending.key), () => dlg.close());
+  const comic = pending.stage === 'comic' ? storyOf(pending.key) : null;
+  if (comic) {
+    const classes = ['intro-comic-dialog'];
+    if (comic.compact) classes.push('compact-story-portrait');
+    if (comic.borderGate) classes.push('border-gate-backdrop');
+    pauseForDlg(); openDlg(classes.join(' '));
+    renderStoryComic(dlg, comic, () => dlg.close());
     closed(() => {
       g.completeStory();
     });
