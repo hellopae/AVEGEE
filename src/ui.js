@@ -108,7 +108,7 @@ import { GRAPHICS_MODES, getGraphicsMode, setGraphicsMode, frameDue } from './gr
 import { setMapViewport, mapViewport, render as renderMap, toScene, hitStation, hitActor, afterlifeWalkPosition, nearBuild, hitFrontier, hitBuildPrompt, CHAR_SCALE_MAP, mapCharK, bossWalkPosition, soulMapPosition } from './scene.js?v=mapfx-m1-l1';
 import { startWatsonScan, stopWatsonScan } from './watson-scan.js?v=scan-v1';
 import { playWatsonBattleScan, playWatsonTrialScan } from './watson-scan-dom.js';   // E7-4
-import { makeRoom, warmRoomArt } from './room.js?v=minigame-review-20261011';
+import { makeRoom } from './room.js?v=minigame-review-20261011';
 import { stepTo, nearestWalk, findPath } from './walk.js?v=k1d';
 import { soulKey, artUrl, img, zoneImg, bindZone, bindHeroStyle, warmZone, drawCrewWalk, drawStandee, drawHeroWalk, drawBoat } from './art.js';
 import { MINIGAMES } from './minigames/index.js?v=20261009-book-art-g5-h4';   // มินิเกม "เร่งการทำงาน" — ชุดที่ 9 คุณเป้ 24 ก.ย. 2569
@@ -485,18 +485,6 @@ function mapDrawDue(now) {
 /** scene.js render(), but skipped while a full-bleed opaque dialog hides the map (see mapDrawDue) */
 function render(c, game, now, ...rest) { if (mapDrawDue(now)) renderMap(c, game, now, ...rest); }
 
-// P2: a station room's painting is decoded while Yama is still walking up to the door (every 600 ms: nearby stations only, one request + one decode per file - room.js warmRoomArt)
-let warmRoomsAt = 0;
-const WARM_ROOM_REACH = 520;
-function warmNearRooms(now) {
-  if (now < warmRoomsAt || !started || g.battle || document.hidden) return;
-  warmRoomsAt = now + 600;
-  for (const st of g.stations) {
-    const d = st.def; if (!d || st.build) continue;
-    if (Math.hypot(g.player.x - d.x, g.player.y - d.y) > WARM_ROOM_REACH) continue;
-    try { warmRoomArt(stBg(d.k)); } catch {}
-  }
-}
 function frame(now) {
   if (!frameDue(now)) { requestAnimationFrame(frame); return; }   // GFX-1110: Performance graphics draws at most 60 times a second
   const elapsed = Math.max(0, now - last);
@@ -511,7 +499,6 @@ function frame(now) {
     while (acc >= step) { acc -= step; g.step(); if (g.over || g.paused) break; }
   }
   gpuBudgetTick(now, g.zone);   // T1b: after a stay in a zone, the graphics memory of the other zones is given back
-  warmNearRooms(now);           // P2: the painting of a room Yama is walking up to is requested and decoded before the door is used
   updateMapCamera(now);
   render(ctx, g, now, hover, sel, mapCam.view);
   updateTownHud(now);

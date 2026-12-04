@@ -204,18 +204,6 @@ function bgOf(src, fallback) {
   return null;
 }
 
-/** P2: ask for a room painting and decode it before the player opens the room (ui.js calls this when Yama walks near a station door).  The first draw of a 2 MB painting used to
- *  decode it synchronously while the room was already open (a blank frame or two).  Safe to call every time: one request, one decode per file. */
-export function warmRoomArt(src) {
-  if (!src || typeof Image === 'undefined') return;
-  bgOf(src);
-  const rec = bgCache.get(src);
-  if (!rec || rec.decodeAsked) return;
-  rec.decodeAsked = true;
-  const go = () => { try { rec.el.decode?.().catch(() => {}); } catch {} };
-  if (rec.el.complete && rec.el.naturalWidth) go(); else rec.el.addEventListener('load', go, { once:true });
-}
-
 // Transparent near-side rails and posts, registered to the exact room painting.
 const ROOM_FOREGROUNDS = {
   'img/tea-th-recovery-v2.webp': 'img/rooms-wide/th-tea-front-v1.webp',

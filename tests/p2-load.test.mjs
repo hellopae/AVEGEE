@@ -1,4 +1,4 @@
-// P2 (4 Dec 2026): the load fixes.  Q4 chunk loader (spawn chunks prefetched + adopted, no 15 s kill, preview survives a GPU loss), Q2 gpu-hold, Q3 30 Hz, Q5 gate, room painting.
+// P2 (4 Dec 2026): the load fixes.  Q4 chunk loader (spawn chunks prefetched + adopted, no 15 s kill, preview survives a GPU loss), Q2 gpu-hold, Q3 30 Hz, Q5 gate.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -92,18 +92,4 @@ test('Q5: the pictures of the blocking tier are kept decoded and the renderer as
   assert.match(read('src/preload.js'), /for \(const url of startup\.critical\) if \(\/\^img\\\/\/\.test\(url\)\) startupUrls\.add\(url\)/);
   assert.match(read('src/yama-animation.js'), /const kept=startupImage\(src\)/);
   assert.match(read('src/art.js'), /const ready = startupImage\(src\)/);
-});
-
-test('room: a painting is requested and decoded once, when Yama walks up to the door', async () => {
-  const made = [];
-  class FakeImage { complete = false; naturalWidth = 0; constructor() { made.push(this); } set src(v) { this._src = v; } get src() { return this._src; } decode() { this.decoded = (this.decoded || 0) + 1; return Promise.resolve(); } addEventListener(k, f) { this.l = f; } }
-  const saved = globalThis.Image; globalThis.Image = FakeImage;
-  try {
-    const { warmRoomArt } = await import('../src/room.js?p2-room');
-    warmRoomArt('img/rooms-wide/th-sala.webp'); warmRoomArt('img/rooms-wide/th-sala.webp');
-    assert.equal(made.length, 1, 'one request');
-    made[0].complete = true; made[0].naturalWidth = 10; made[0].l?.(); await flush();
-    assert.equal(made[0].decoded, 1, 'one decode');
-  } finally { globalThis.Image = saved; }
-  assert.match(read('src/ui.js'), /warmNearRooms\(now\);/);
 });

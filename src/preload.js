@@ -169,7 +169,12 @@ async function run(zone, outfit, boot, show = null) {
         });
         if(!failed.length&&isTownZone(zone)){try{await preloadTownTerrainPreview(30000,zone);}catch{failed.push(townSkinOf(zone).terrain.preview);}}
       } catch { failed = ['catalog']; }
-      if (!failed.length) { el.querySelector('.bar i').style.width = '100%'; el.querySelector('.pct').textContent = '100%'; break; }
+      if (!failed.length) {
+        el.querySelector('.bar i').style.width = '100%'; el.querySelector('.pct').textContent = '100%';
+        // P2: arriving in another zone, the six chunks of its first view are fetched while the loading page is still up (at most 10 s more); at first boot the title page gives them the time
+        if (!boot && isTownZone(zone)) await Promise.race([prefetchTownGround(zone).catch(() => 0), sleep(10000)]);
+        break;
+      }
       if (!await choose(el, `ยังโหลดไม่สำเร็จ ${failed.length} รายการ ตรวจการเชื่อมต่อแล้วลองใหม่ได้ครับ`, notes)) break;
     }
   } finally {
