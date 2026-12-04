@@ -21,6 +21,7 @@ import { drawTownTerrain, townTerrainImage } from './town-terrain.js?v=k1d';
 import { drawTownFlow } from './town-flow.js?v=n4';
 import { drawTownFluidFx, townFluidFxClock } from './town-fluid-fx.js?v=v5fx';
 import { boatLane, boatPatrolTarget, stepBoat, boatWake } from './ferry-geometry.js';   // E2: the closed-court boat drifts to and fro, with a wake
+import { HARBOUR_BELLS } from './boatman.js';
 import { mapDprCap } from './graphics-setting.js';   // GFX-1110
 import { addGroundSpriteLayers } from './town-ground-sprites.js';
 import { addBridgeRailFrontLayers } from './town-bridge-rail-front.js';
@@ -412,7 +413,9 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
       // E2 (owner 29 Nov): with the court closed the boat drifts along the river instead of rowing on the spot; it glides back to its ferry track when the court reopens.
       // Reduced motion: no drift, no wake. The wake follows the real speed, so it fades as the boat slows at the end of its drift.
       if(boatMotion.zone!==g.zone){boatMotion.zone=g.zone;boatMotion.x=NaN;boatMotion.v=0;boatMotion.t=NaN;boatMotion.face=1;}
-      const closed=!!g.courtClosed&&!reduced,target=closed?boatPatrolTarget(boatLane(f),soulTime):fx;
+      const closed=!!g.courtClosed&&!reduced;
+      const called=!ferry && (g.harbourBellAt || 0) > 0 && performance.now() - g.harbourBellAt < 4000;
+      const target=called?f.from[0]:closed?boatPatrolTarget(boatLane(f),soulTime):fx;
       const dtMs=Number.isFinite(boatMotion.t)?soulTime-boatMotion.t:0;boatMotion.t=soulTime;
       if(reduced)boatMotion.x=NaN;
       stepBoat(boatMotion,target,dtMs>=0&&dtMs<1000?dtMs:0);
@@ -443,6 +446,20 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   // FB-UI 5 (owner 10 Nov): the judgement dais is sorted by its BACK edge (top of the back rail) - anyone walking on the ring road
   // behind the platform is drawn first and is covered by the dais; anyone on the platform, the stairs or in front is drawn after it.
   if(drawDais)at(daisDepthY(g.zone),drawDais);
+  const bell=town && g.harbourBellAvailable?.() ? HARBOUR_BELLS[g.zone] : null;
+  if (bell) at(bell.y, () => {
+    const post = img(`bell-post-${g.zone}`), chime = img(`bell-${g.zone}`);
+    const scale = .1193, left = bell.x - 256*scale, top = bell.y - 768*scale;
+    if (post) ctx.drawImage(post,left,top,512*scale,768*scale);
+    if (!chime) return;
+    const elapsed = (g.harbourBellAt || 0) > 0 ? performance.now() - g.harbourBellAt : Infinity;
+    const swing = !reduced && elapsed < 900 ? Math.sin(elapsed/72) * .27 * (1 - elapsed/900) : 0;
+    ctx.save();
+    ctx.translate(left + bell.hook[0]*scale,top + bell.hook[1]*scale);
+    ctx.rotate(swing);
+    ctx.drawImage(chime,-128*scale,0,256*scale,256*scale);
+    ctx.restore();
+  });
   if(town&&g.zone==='th'){
     const lamp=img('town-prop-lamp-gold');
     if(lamp?.naturalWidth)for(const site of TH_ATMOS_LAMPS)at(site.y,()=>{

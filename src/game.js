@@ -25,14 +25,14 @@ import { Z4C_JOURNAL, Z4C_HINT_AFTER, Z4_KIN } from './z4c-cases.js';   // T8b
 import { Z4T, Z4T_TEXT, Z4T_JOURNAL } from './z4d-trojan.js';   // T8b/2
 import { Z4S } from './z4e-sala.js';   // T8b/5
 import { Z4G_KEYS } from './seized-keys.js';   // T8c
-import { walkBackTarget, walkBackCavePending, fatherCavePending, zoneSeized, returnGuardPending } from './seized.js';   // T8c
+import { walkBackTarget, walkBackCavePending, fatherCavePending, zoneSeized, returnGuardPending, harbourOpen } from './seized.js';   // T8c
 import { Z4L } from './z4f-lupin.js';   // T8b/6
 import { Z4H, Z4H_RULER_START, Z4H_DUEL, finalBannerLabel } from './z4h-final.js';   // T8d
 import { WUKONG_FLAME } from './z2b-wukong.js';   // T6/3
 import { HARBOR } from './z2b-harbor.js';   // T6/4
 import { RYUJIN, RYUJIN_STRIKE_LOG } from './z2b-ryujin.js';   // T6/5
 import { CERBERUS, GUARD_LINES } from './z2b-cerberus.js';   // T6/6-7
-import { BOATMAN, ensureBoatman, heardCount, canListen, canSing, boatLine, VERSE_OF_ZONE, BOATMAN_TEXT } from './boatman.js';   // T5'/7
+import { BOATMAN, ensureBoatman, heardCount, canListen, canSing, boatLine, VERSE_OF_ZONE, BOATMAN_TEXT, BOAT_POEMS, HARBOUR_BELLS, boatPoem } from './boatman.js';   // T5'/7
 /** T5'/0: a lost side-quest fight also ends at the tea house (owner: "every kind of fight"). Set false to go back to "a lost quest fight costs nothing and stays on the map". */
 export const QUEST_FIGHT_LOSE_TO_TEA = true;
 /** T7: the lines of a zone event in the language of the game (data.js `lines` = Thai, `linesEn` = English when the script has it). */
@@ -5325,11 +5325,28 @@ const API = {
     const b = ensureBoatman(this); if (b.firstSeen) return false;
     b.firstSeen = true; this.queueStory('boatman-first'); this.save(); return true;
   },
-  /** called when a boat journey has ARRIVED (moveZone): counts the ride; after the second one he stops Yama (step 1) and the quest is open. */
+  /** Called after a crossing. New verses begin when Yama rings a harbour bell and speaks to Lung Chaew. */
   boatArrived() {
     const b = ensureBoatman(this); b.rides++;
-    this.log(`🚣 ${boatLine(this, 'mid')}`, 'event'); this.log(`🚣 ${boatLine(this, 'arrive')}`, 'event');   // 10.2: the lines of the crossing (after the quest: the "I sing every evening" line)
-    if (b.quest === 'none' && b.rides >= BOATMAN.askAfterRides) { b.quest = 'active'; this.queueStory('boatman-ask'); this.queueNotice(BOATMAN.askNotice); }
+    this.log(`🚣 ${boatLine(this, 'mid')}`, 'event');
+    this.log(`🚣 ${boatLine(this, 'arrive')}`, 'event');
+  },
+  boatCompose(choices) {
+    const b = ensureBoatman(this), zone = this.zone;
+    if (!this.atHarbour() || !this.harbourBellAvailable() || this.battle || this.mapTravel || !boatPoem(zone, choices)) return false;
+    const first = !b.poems[zone];
+    b.poems[zone] = [...choices];
+    const complete = Object.keys(BOAT_POEMS).every(k => boatPoem(k, b.poems[k]));
+    if (complete && b.quest !== 'done') {
+      b.quest = 'done';
+      this.coin += BOATMAN.reward.coin;
+      const note = 'ไม้แจวเพลงเรือ · ลุงแจวขีดรอยไว้สี่รอยสำหรับกลอนจากท่าเรือทั้งสี่โซน';
+      if (!(this.journalNotes ||= []).includes(note)) this.journalNotes.push(note);
+      this.log(`🎶 แต่งกลอนครบสี่ท่า · ได้ ${BOATMAN.reward.coin} เบี้ยกรรมและไม้แจวเพลงเรือ`, 'good');
+    } else if (first) {
+      this.log('🎶 ลุงแจวจำกลอนบทนี้ไว้ร้องระหว่างพายเรือ', 'good');
+    }
+    this.save(); this.onChange(); return true;
   },
   /** step 2: Yama stands at the end of the landing and listens - this zone's verse (Zone 1 = verse 2, Zone 2 = verse 3). */
   boatListen() {
@@ -5441,7 +5458,12 @@ const API = {
   },
   zonesOpen() { const keys=[...harbourDestinations(this),...openDungeonRoutes(this).map(r=>r.to)];return ZONES.filter(z=>keys.includes(z.k)); },
   harbourPoint() { return {x:SPOTS.ferry.from[0],y:SPOTS.ferry.from[1]}; },
-  atHarbour() { const p=this.harbourPoint();return Math.hypot(this.player.x-p.x,this.player.y-p.y)<=105; },
+  harbourBellAvailable() { return !!HARBOUR_BELLS[this.zone] && !!this.zoneTravel.ports[this.zone] && harbourOpen(this,this.zone); },
+  atHarbour() {
+    const p = this.harbourPoint(), bell = this.harbourBellAvailable() ? HARBOUR_BELLS[this.zone] : null;
+    return Math.hypot(this.player.x-p.x,this.player.y-p.y)<=105 ||
+      (!!bell && Math.hypot(this.player.x-bell.x,this.player.y-bell.y)<=105);
+  },
   activatePort() {if(!this.atHarbour()||!activateHarbour(this))return false;this.save();this.onChange();return true;},
   /** T8a: HOME-67 walks with the team through Frontier 3-4 (and Zone 4's entry). Not before he has answered "I am ready" (NH-4 says so). */
   /** T8a/3 (Rae 2.1 step 6): after Lumen-01 HOME-67 steps out of the team and waits on the pier of Zone 4 (he is no longer the guest of the walk) */

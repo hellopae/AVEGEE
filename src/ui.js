@@ -125,7 +125,7 @@ import { CERBERUS } from './z2b-cerberus.js';   // T6/6
 import { HARBOR_ZONES } from './boss-guides.js';
 import { regenMp } from './mp-regen.js';
 import { GATE, ART as GUAN_YU_ART } from './z2-gate.js';
-import { BOATMAN, BOATMAN_TEXT, ART as BOAT_ART, canListen, canSing, heardCount, ensureBoatman, boatLine, VERSE_OF_ZONE } from './boatman.js';
+import { BOATMAN, BOATMAN_TEXT, ART as BOAT_ART, canListen, canSing, heardCount, ensureBoatman, boatLine, VERSE_OF_ZONE, HARBOUR_BELLS, BOAT_POEMS, boatPoem } from './boatman.js';
 import { lt } from './lamp-text.js';
 import * as LAMP from './lamp.js';   // T4: Magic Lamp
 import { mountGuidePages } from './guide-pages.js';   // FB3-MN1: the five handbook pages (boxes + pictures)
@@ -1720,10 +1720,12 @@ function updateEnemyPointers(now) {
 function baseMapInteraction() {
   if (g.over || g.battle || dlg.open) return null;
   const point=g.harbourPoint();
+  const bell=g.harbourBellAvailable() ? HARBOUR_BELLS[g.zone] : null;
   return nearestInteraction(g.player,[...mapInteractions(g, MERCHANT),
     // N1 (คุณเป้ 16 ต.ค. ภาพ 7 ลูกศรชี้ไปที่เท้ายมบาทปลายท่า): ปุ่มกึ่งกลางอยู่ที่ปลายท่าใต้เท้า (หน้าหินหัวท่า) ไม่ลอยกลางน้ำ
     // และไม่ทับป้ายบอสที่อยู่เหนือท่า (ท่าอยู่ห่างบอสแค่ ~100 หน่วย — วางเหนือหัวแล้วปุ่มสองอันซ้อนกันบนจอแคบ)
-    {id:'harbour',kind:'harbour',x:point.x,y:point.y,bx:point.x,by:point.y+26,label:'ท่าเรือ · Fast Travel'}]);
+    {id:'harbour',kind:'harbour',x:point.x,y:point.y,bx:point.x,by:point.y+26,label:bell ? t('harbour.ring') : t('harbour.title')},
+    ...(bell ? [{id:'harbour-bell',kind:'harbour',x:bell.x,y:bell.y,bx:bell.x,by:bell.y+26,label:t('harbour.ring')}] : [])]);
 }
 function talkInteraction() {
   if (g.over || g.battle || dlg.open || !started || talkSess) return null;   // บับเบิลเปิดอยู่ → ซ่อนปุ่ม 💬 (E/Enter = บทถัดไป · Esc = ปิด)
@@ -3906,7 +3908,7 @@ function openStoryNotice(id) {
   pauseForDlg();
   let detail = false;
   if (n.en && getLang() === 'en') n = { ...n, ...n.en };   // T4: notices that carry an English block (R1 A / R2 A) show it
-  const relative = id.startsWith('kin-') ? Z2_KIN_BY_KEY[id.slice(4)] : null;
+  const relative = g.zone === 'asia' && id.startsWith('kin-') ? Z2_KIN_BY_KEY[id.slice(4)] : null;
   const paint = () => {
     const speaker = detail && relative
       ? relative.crew === 'guard' ? GUAN_YU_ART.portrait : artUrl(`crew-${relative.crew}-profile`, 'webp', 'asia')
@@ -6072,20 +6074,59 @@ function openDungeon() {
   },'dungeon-dialog');
 }
 function openHarbour() {
-  if(!g.atHarbour()||g.battle)return;
-  if(!g.zoneTravel.ports[g.zone])g.activatePort();
-  const destinations=harbourDestinations(g);
-  // T5'/7 (Rae R2 A 10): the boatman's quest lives at the end of the landing - this window is that place
-  const en=getLang()==='en',pickL=x=>x[en?'en':'th'],bm=ensureBoatman(g);
-  const quest=bm.quest==='active'?`<div class="boatman-quest"><img src="${esc(BOAT_ART.portrait)}" alt="" onerror="this.remove()"><p>${esc(pickL(BOATMAN.name))} · ${esc(pickL(BOATMAN_TEXT.log).replace('{m}',heardCount(g)))}</p></div>`:'';
-  modal(`<h2>ท่าเรือรับวิญญาณ</h2><p>Yama และ Nira เดินทางด้วยเรือไปเมืองที่เปิดท่าเรือแล้ว</p>${quest}
-    <div class="row">${canListen(g)?`<button class="gold" data-boat-listen>${esc(pickL(BOATMAN_TEXT.listen))}</button>`:''}${canSing(g)?`<button class="gold" data-boat-sing>${esc(pickL(BOATMAN_TEXT.talk))}</button>`:''}
-    ${destinations.map(k=>`<button class="gold" data-sail="${k}">${esc(ZONES.find(z=>z.k===k).name)}</button>`).join('')||(seizedActive(g)?`<p>${esc(en?'The harbour has been locked from outside. No boat can sail until the lord of each zone is freed from control. Walk back through the frontiers, one zone at a time.':'ท่าเรือถูกล็อกจากภายนอก เรือยังออกไม่ได้จนกว่าจะช่วยผู้ถูกควบคุมของแต่ละโซนให้เป็นอิสระ ต้องเดินกลับผ่านชายแดนไปทีละโซน')}</p>`:'<p>ยังไม่มีท่าเรือปลายทาง — ผ่านดันเจี้ยนไปค้นพบเมืองใหม่ก่อน</p>')}
-    <button data-close>ปิด</button></div>`,d=>{
-      d.querySelectorAll('[data-sail]').forEach(btn=>btn.onclick=()=>sailTo(btn.dataset.sail));
-      d.querySelector('[data-boat-listen]')?.addEventListener('click',()=>{if(g.boatListen())dlg.close();});
-      d.querySelector('[data-boat-sing]')?.addEventListener('click',()=>{if(g.boatSing())dlg.close();});
+  if (!g.atHarbour() || g.battle) return;
+  if (!g.zoneTravel.ports[g.zone]) g.activatePort();
+  if (g.harbourBellAvailable()) {
+    g.harbourBellAt = performance.now(); sfx('gong');
+  }
+  showHarbourMenu();
+}
+function showHarbourMenu(mode = 'bell') {
+  const destinations = harbourDestinations(g), open = g.harbourBellAvailable();
+  const row = label => `<button type="button" data-close>${esc(t(label))}</button>`;
+  if (mode === 'sail' || !open) {
+    modal(`<h2>${esc(t('harbour.sail'))}</h2><div class="row">
+      ${destinations.map(k=>`<button class="gold" data-sail="${k}">${esc(ZONES.find(z=>z.k===k).name)}</button>`).join('') ||
+        `<p>${esc(t(seizedActive(g) ? 'harbour.locked' : 'harbour.noDestination'))}</p>`}
+      ${open ? `<button data-harbour-back>${esc(t('harbour.back'))}</button>` : row('room.close')}</div>`, d => {
+        d.querySelectorAll('[data-sail]').forEach(btn => btn.onclick = () => sailTo(btn.dataset.sail));
+        d.querySelector('[data-harbour-back]')?.addEventListener('click', () => showHarbourMenu());
+      });
+    return;
+  }
+  modal(`<h2>${esc(t('harbour.title'))}</h2>
+    <div class="boatman-quest"><img src="${esc(BOAT_ART.portrait)}" alt=""><p>${esc(t('harbour.greeting'))}</p></div>
+    <div class="row"><button class="gold" data-harbour-talk>${esc(t('harbour.talk'))}</button>
+      <button data-harbour-sail>${esc(t('harbour.sail'))}</button>${row('room.close')}</div>`, d => {
+      d.querySelector('[data-harbour-talk]').onclick = openBoatPoem;
+      d.querySelector('[data-harbour-sail]').onclick = () => showHarbourMenu('sail');
     });
+}
+function openBoatPoem() {
+  const zone = g.zone, b = ensureBoatman(g), scheme = BOAT_POEMS[zone], lang = getLang() === 'en' ? 'en' : 'th';
+  if (!scheme || !g.atHarbour() || !g.harbourBellAvailable()) return;
+  const saved = boatPoem(zone, b.poems[zone]) ? [...b.poems[zone]] : [0,0];
+  let recorded = false;
+  const paint = () => {
+    const poem = boatPoem(zone,saved), count = Object.keys(BOAT_POEMS).filter(k => boatPoem(k,b.poems[k])).length;
+    const selectLine = (slot, options) => `<label class="boat-poem-choice"><span>${esc(t('harbour.line', {n:slot*2+2}))}</span>
+      <select data-poem-slot="${slot}">${options.map((line,i)=>`<option value="${i}"${i === saved[slot] ? ' selected' : ''}>${esc(line[lang])}</option>`).join('')}</select></label>`;
+    modal(`<h2>${esc(t('harbour.poem'))}</h2><div class="boatman-quest"><img src="${esc(BOAT_ART.portrait)}" alt=""><p>${esc(t('harbour.poemAsk'))}</p></div>
+      <p class="boat-poem-preview" data-poem-preview aria-live="polite">${poem.map(line=>esc(line[lang])).join('<br>')}</p>
+      ${selectLine(0, scheme[1])}${selectLine(1, scheme[3])}
+      <p role="status">${esc(recorded ? t('harbour.saved', {n:count}) : t('harbour.progress', {n:count}))}</p>
+      <div class="row"><button class="gold" data-poem-record>${esc(t('harbour.record'))}</button><button data-harbour-back>${esc(t('harbour.back'))}</button></div>`, d => {
+        d.querySelectorAll('[data-poem-slot]').forEach(slot => slot.onchange = () => {
+          saved[Number(slot.dataset.poemSlot)] = Number(slot.value);
+          d.querySelector('[data-poem-preview]').innerHTML = boatPoem(zone,saved).map(line=>esc(line[lang])).join('<br>');
+        });
+        d.querySelector('[data-poem-record]').onclick = () => {
+          if (g.boatCompose(saved)) { recorded = true; sfx('item'); paint(); }
+        };
+        d.querySelector('[data-harbour-back]').onclick = () => showHarbourMenu();
+      },'boat-poem-dialog');
+  };
+  paint();
 }
 /** wait until nothing is open / playing, then run `cb` (the scenes of this package chain this way) */
 function whenIdle(cb) {

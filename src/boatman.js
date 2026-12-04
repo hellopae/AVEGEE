@@ -62,11 +62,12 @@ export const BOATMAN_STORIES = Object.freeze({
 export const BOATMAN_NOTICES = Object.freeze(Object.fromEntries(Object.entries(BOATMAN_TEXT.notices).map(([id, n]) => [id, { ...n.th, art:ART.portrait, en:n.en }])));
 
 // ---- the record in the save: g.boatman = { rides, quest:'none'|'active'|'done', heard:{th,asia}, firstSeen } ----
-export const freshBoatman = () => ({ rides:0, quest:'none', heard:{}, firstSeen:false });
+export const freshBoatman = () => ({ rides:0, quest:'none', heard:{}, firstSeen:false, poems:{} });
 export function ensureBoatman(g) {
   const b = g.boatman;
   if (!b || typeof b !== 'object') return (g.boatman = freshBoatman());
   b.rides = Math.max(0, Number(b.rides) || 0); b.quest = ['none', 'active', 'done'].includes(b.quest) ? b.quest : 'none'; b.heard = b.heard && typeof b.heard === 'object' ? b.heard : {}; b.firstSeen = !!b.firstSeen;
+  if (!b.poems || typeof b.poems !== 'object' || Array.isArray(b.poems)) b.poems = {};
   return b;
 }
 export const heardCount = g => BOATMAN.zones.filter(z => ensureBoatman(g).heard[z]).length;
@@ -79,4 +80,53 @@ export function boatLine(g, group, lang = 'th', rnd = Math.random) {
   const b = ensureBoatman(g);
   const row = group === 'first' ? BOAT_LINES.first : group === 'mid' && b.quest === 'done' ? BOAT_LINES.done : (() => { const arr = BOAT_LINES[group]; return arr[Math.floor(rnd() * arr.length) % arr.length]; })();
   return (row[lang] || row.th);
+}
+
+export const HARBOUR_BELLS = Object.freeze({
+  th:{ x:2300, y:1672, hook:[412,427] },
+  asia:{ x:2296, y:1664, hook:[396,408] },
+  west:{ x:2296, y:1660, hook:[440,381] },
+  cyberhell:{ x:2300, y:1664, hook:[476,405] },
+});
+
+export const BOAT_POEMS = Object.freeze({
+  th:[
+    L('ลมค่ำพัดผ่านลานศาลาริมธาร','Evening wind crosses the riverside court.'),
+    [L('แสงโคมผ่านผิวน้ำตามเรือไกล','Lantern light follows the boat downstream.'),
+      L('ลุงแจวผ่านแสงทองล่องเรือไป','Uncle Chaew rows through a trail of gold.')],
+    L('เสียงระฆังดังเบาเราจำไว้','We remember the soft ring of the bell.'),
+    [L('ฝากดวงใจกลับท่าเมื่อฟ้ามืด','Let the heart come home as the sky grows dark.'),
+      L('ยังมีไฟคอยเราที่ปลายทาง','A light still waits for us at the far landing.')],
+  ],
+  asia:[
+    L('โคมแดงส่องประตูอยู่เหนือผา','Red lanterns light the gate above the cliff.'),
+    [L('เสียงธารพาคำเก่าลอยลงไป','The stream takes an old word downstream.'),
+      L('ลมยอดผาพากลิ่นไผ่มาไกล','A cliffside wind carries the scent of bamboo afar.')],
+    L('ผ่านกี่โค้งยังมองเห็นแสงไฟ','Around each bend the lanterns stay in sight.'),
+    [L('ฝากเพลงไว้ข้างโคมเผื่อลมพัด','Leave our song by a lantern for the wind.'),
+      L('พายเรือไปจนถึงท่าบูรพา','Row on until the Eastern landing.')],
+  ],
+  west:[
+    L('เกล็ดหิมะลอยขาวเหนือราวหิน','Snow drifts white above the stone rail.'),
+    [L('เรือค่อยรินผ่านม่านหมอกไปไกล','The boat slips quietly through the drifting fog.'),
+      L('ลมหนาวรินแต่น้ำยังคงไหล','Cold wind spills across the water, which keeps flowing.')],
+    L('เห็นถ่านแดงกลางคืนก็ชื่นใจ','Red embers in the night warm the heart.'),
+    [L('มีอุ่นไอรอคนพ้นหิมะ','Warmth waits for those who come in from the snow.'),
+      L('พายเรือไปจนพบไฟปลายท่า','Row on until the light at the landing.')],
+  ],
+  cyberhell:[
+    L('ฝนแต้มเงาเสาไฟลงในน้ำ','Rain stipples the lamps reflected in the water.'),
+    [L('แสงม่วงย้ำทางท่าพาเรือไป','Violet lights guide the boat from the pier.'),
+      L('คลื่นกระหน่ำยังมองเห็นแสงไฟ','Even in rough water the lights stay visible.')],
+    L('เสียงระฆังยังดังข้ามสายไฟ','The bell still rings across the wires.'),
+    [L('เพลงลอยไกลไปถึงท่าทุกแห่ง','The song carries as far as every landing.'),
+      L('พายกลับไปเก็บเพลงไว้ข้างใจ','Row home and keep the song close.')],
+  ],
+});
+
+/** Two selectable lines, with the first and third shared by every version. */
+export function boatPoem(zone, choices) {
+  const poem = BOAT_POEMS[zone];
+  if (!poem || !Array.isArray(choices) || choices.length !== 2 || !choices.every(i => Number.isInteger(i) && i >= 0 && i < 2)) return null;
+  return [poem[0],poem[1][choices[0]],poem[2],poem[3][choices[1]]];
 }
