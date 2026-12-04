@@ -63,3 +63,28 @@ test('N3b-3: in the zone 2 city every ground shadow (not only trees) is cut at t
     assert.ok(w.filter(x => x.contour).every(x => !x.floorClip), 'zone 3 houses keep the old draw');
   } finally { setActiveTownZone('th'); L.applyTownZoneLayout('th', L.TOWN_ZONE_LAYOUT, true); }
 });
+
+import { BORDER12_REDRAW } from '../src/frontier-layout-th-asia.js';
+import { BORDER12_WALL_BANDS, withWallBands } from '../src/border12-wall-bands.js';
+import { ROUTE_GEOMETRY } from '../src/route-geometry.js';
+const decode = ({ cols, rows, runs }) => { const c = new Uint8Array(cols * rows); let at = 0, on = 0; for (const n of runs) { if (on) c.fill(1, at, at + n); at += n; on ^= 1; } return c; };
+
+test('N3b-4: border 1-2, long wall north of the garden plot - the floor reaches the wall\'s base (not its top), only there, and the wall layer that draws over Yama is the one that exists', () => {
+  const owner = BORDER12_REDRAW.walkMask, mine = ROUTE_GEOMETRY['th:asia'].walkMask, a = decode(owner), b = decode(mine);
+  assert.deepEqual([mine.cols, mine.rows], [1672, 941]);
+  let added = 0, lost = 0;
+  for (let i = 0; i < a.length; i++) { if (!a[i] && b[i]) added++; if (a[i] && !b[i]) lost++; }
+  assert.equal(lost, 0, 'nothing the owner opened is closed');
+  assert.equal(added, BORDER12_WALL_BANDS.reduce((s, [, y0, y1]) => s + y1 - y0, 0), 'exactly the bands are added');
+  assert.ok(added > 1500 && added < 4000, 'a thin strip along the wall (' + added + ' cells)');
+  for (const [x, y0, y1] of BORDER12_WALL_BANDS) {
+    assert.ok(x >= 490 && x <= 905 && y1 - y0 <= 26, 'band inside the wall layer: ' + [x, y0, y1]);
+    assert.equal(a[(y0 - 1) * 1672 + x], 1, 'the band starts right under the plaza floor, column ' + x);
+    assert.equal(b[(y0) * 1672 + x], 1); assert.equal(b[y1 * 1672 + x], 0, 'and stops above the cliff / garden below, column ' + x);
+  }
+  // the pure function: nothing to add = the same cells
+  assert.deepEqual(decode(withWallBands(owner, [])), a);
+  // the layer that hides his lower body is a real foreground piece with a depth below the base of every band
+  const wall = BORDER12_REDRAW.scenery.layers.find(l => l.src.endsWith('pool-road-rail-front.webp'));
+  assert.ok(wall && wall.depth >= Math.max(...BORDER12_WALL_BANDS.map(b => b[2])), 'Yama (y < depth) is drawn behind the wall picture at every band row');
+});
