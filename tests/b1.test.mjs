@@ -90,3 +90,15 @@ test('B1-BT8: the enemy being chosen glows along its drawn shape - no rectangle 
   assert.match(result, /\.fig\.foe\.is-target\{outline:0!important;box-shadow:none\}/);
   assert.doesNotMatch(wheel, /@keyframes[^{]*foeGlow/);   // static glow: nothing to switch off for reduced motion
 });
+
+test('B1-BT1b: both moves of the zone 1 boss (Yomathat) have the full-frame card', async () => {
+  const { BOSS_SKILLS } = await import('../src/boss-skills-data.js');
+  assert.deepEqual(BOSS_SKILLS.yomathat.map(s => s.image), ['img/zone-boss-cutscene.webp', 'img/zone-boss-cutscene.webp']);
+});
+
+test('B1-BT4/BT5: the zone 2 deva boss (Kuroha) uses the redrawn sheet whose frames stay inside their cells (Codex C9, 3 Dec)', () => {
+  const m = JSON.parse(readFileSync(new URL('../img/combat-animation-v1/manifest.json', import.meta.url), 'utf8'));
+  const e = m.sprites || m.entries || m;
+  assert.equal(e['boss:asia:boss-tester'].src, 'img/boss-combat-v1/asia/boss-tester-v2.webp');
+  assert.equal(e['boss:asia:boss-tester'].frameWidth, 576);
+});
