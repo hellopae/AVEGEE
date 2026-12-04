@@ -29,3 +29,9 @@ test('B1-BT2c: the escort guide runs in with the team combo as a hit with no num
   assert.match(ui, /a => a\.guestGuide\), aim = hits\.find/);
   assert.match(ui, /dealt:0, visualOnly:true/);
 });
+
+test('B1-BT1b: the escort guide has a cutscene card for his special (zone 1 = the full-frame flame-blade card)', () => {
+  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  assert.match(ui, /GUIDE_CUTSCENE = Object\.freeze\(\{ th:'img\/zone-boss-cutscene\.webp' \}\)/);
+  assert.doesNotMatch(ui, /if\(k==='guide'\)return null;/);
+});

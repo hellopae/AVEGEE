@@ -2929,8 +2929,11 @@ function actionCutsceneSrc(k) {
 }
 
 /** Crew and Guard use their branch's action art, regardless of Yama's outfit. */
+/** B1-BT1b (owner 3 Dec: "Yomathat uses his special and no cutscene appears"): the escort guide had no card at all (`crewCutsceneSrc('guide')` was null, so nothing played before his blow).
+ *  Zone 1's guide is the elder brother: his own picture is the full-frame flame-blade card the zone boss uses (img/zone-boss-cutscene.webp - the whole blade is inside the picture). */
+const GUIDE_CUTSCENE = Object.freeze({ th:'img/zone-boss-cutscene.webp' });
 function crewCutsceneSrc(k) {
-  if(k==='guide')return null;
+  if(k==='guide'){const src=GUIDE_CUTSCENE[g.battleActors().find(a=>a.guestGuide)?.homeZone];return src?{src,fallback:null}:null;}
   const actor = g.roster[k] || (k === 'guard' ? g.guard : null), kind = actor?.kind || k, zone = actor?.homeZone || g.zone;
   const scene = regionalCrewCutscene(kind, zone);
   return { src:scene.src, fallback:scene.regional ? artUrl(`crew-${kind}`, 'png', zone) : null };
