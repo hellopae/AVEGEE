@@ -46,3 +46,8 @@ test('B1-BT3a: our crew standing pictures drawn facing left are mirrored to face
   assert.equal(f.foeAtlasFace('crew:asia:plerng', 'attack'), -1);
   assert.match(ui, /face:c\.guestGuide\?-1:teamAtlasFace\(atlasKey,mode\)/);
 });
+
+test('B1-BT3b: the zone 2 Guard (Guan Yu) card is drawn facing right, so the default mirror is switched off for that one file', async () => {
+  const { ACTION_CUTSCENE_PRESENTATION: P } = await import('../src/cutscene-presentation.js');
+  assert.equal(P['img/Asia/crew-guard-asia-cutscene.webp']?.flip, false);
+});

@@ -51,6 +51,9 @@ export function bossArrivalScene(zone) {
 export const ACTION_CUTSCENE_PRESENTATION = {
   'img/West/crew-guard-west-cutscene.webp':{ flip:false },
   'img/CyberHell/crew-plerng-cyberhell-cutscene.webp':{ flip:false },
+  // B1-BT3b (owner 3 Dec "the Guan Yu cutscene faces the wrong way, make it face right"): the zone 2 Guard's card is drawn facing RIGHT (the blade sweeps to the right), so the default mirror turned him to the left.
+  // Only the picture is turned (it has no text inside; the name / move title are separate HTML and are never mirrored).
+  'img/Asia/crew-guard-asia-cutscene.webp':{ flip:false },
 };
 
 /** Retain the decoded element actually mounted by the renderer (not just HTTP bytes).
