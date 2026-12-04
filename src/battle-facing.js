@@ -62,7 +62,20 @@ export const TRIAL_SOUL_DRAWN_FACING_RIGHT = new Set([
  *  (กุญแจ = คีย์ในไฟล์ combat-animation-v1/manifest.json) · วาดท่ายืนใหม่ให้หันซ้ายเมื่อไร ลบบรรทัดนี้ */
 export const ATLAS_IDLE_DRAWN_FACING_RIGHT = new Set(['boss:cyberhell:boss-frontier']);
 /** ศัตรูที่เล่นท่าจากแผ่นท่า: face = -1 พลิกกระจก (ยมทูตที่ถูกสะกดจิตวาดหันขวา · ท่ายืนที่วาดหันขวา) · 1 = ตามที่วาด (ศัตรูวาดหันซ้ายมา) */
-export const foeAtlasFace = (key, mode) => String(key).startsWith('crew:') || (mode === 'idle' && ATLAS_IDLE_DRAWN_FACING_RIGHT.has(key)) ? -1 : 1;
+/** B1-BT3a (owner 3 Dec "our Yomathoot all face the wrong way, make them face right"): the crew's attack / hurt poses are drawn facing RIGHT, but several of their STANDING
+ *  pictures (the `crew:<zone>:<k>:idle` atlases, drawn as-is on our side) are drawn facing LEFT, so a crew member turned his back on the foe the moment he stopped attacking.
+ *  Judged one by one from the drawing (sheet Output/Review/2026-12-04-b1/BT3a-crew-idle-facing.png). Listed here = drawn facing left -> mirrored on our side.
+ *  Pictures that stand square to the camera are NOT listed (a mirror would change nothing). A redrawn standing picture that faces right -> delete its line. */
+export const CREW_IDLE_ATLAS_DRAWN_FACING_LEFT = new Set([
+  'crew:th:dam', 'crew:th:taan', 'crew:th:guard',
+  'crew:asia:dam', 'crew:asia:taan', 'crew:asia:plerng', 'crew:asia:boon', 'crew:asia:kan', 'crew:asia:guard',
+  'crew:west:dam', 'crew:west:boon', 'crew:west:kan', 'crew:west:guard',
+  'crew:cyberhell:taan', 'crew:cyberhell:guard',
+]);
+/** Our crew's pose atlas: face = -1 mirrors. Standing pictures drawn facing left are mirrored; attack / hurt / ko are drawn facing right already. */
+export const teamAtlasFace = (key, mode) => mode === 'idle' && CREW_IDLE_ATLAS_DRAWN_FACING_LEFT.has(String(key)) ? -1 : 1;
+/** Enemy side (a hypnotised crew member): attack / hurt drawn facing right -> mirrored; a standing picture drawn facing left is already facing our team -> as drawn. */
+export const foeAtlasFace = (key, mode) => (String(key).startsWith('crew:') && !(mode === 'idle' && CREW_IDLE_ATLAS_DRAWN_FACING_LEFT.has(String(key)))) || (mode === 'idle' && ATLAS_IDLE_DRAWN_FACING_RIGHT.has(key)) ? -1 : 1;
 
 /** ชื่อฐานของไฟล์ภาพ: ตัด path, query, นามสกุล และ -v2 */
 export function spriteKey(src) {

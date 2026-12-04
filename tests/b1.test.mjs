@@ -35,3 +35,14 @@ test('B1-BT1b: the escort guide has a cutscene card for his special (zone 1 = th
   assert.match(ui, /GUIDE_CUTSCENE = Object\.freeze\(\{ th:'img\/zone-boss-cutscene\.webp' \}\)/);
   assert.doesNotMatch(ui, /if\(k==='guide'\)return null;/);
 });
+
+test('B1-BT3a: our crew standing pictures drawn facing left are mirrored to face right; attack / hurt untouched; a hypnotised crew member keeps facing our team', async () => {
+  const f = await import('../src/battle-facing.js');
+  assert.equal(f.teamAtlasFace('crew:asia:plerng', 'idle'), -1);
+  assert.equal(f.teamAtlasFace('crew:asia:plerng', 'attack'), 1);
+  assert.equal(f.teamAtlasFace('crew:asia:plerng', 'hurt'), 1);
+  assert.equal(f.teamAtlasFace('crew:th:boon', 'idle'), 1);   // stands square to the camera: left alone
+  assert.equal(f.foeAtlasFace('crew:asia:plerng', 'idle'), 1);   // enemy side: the left-facing standing picture already looks at our team
+  assert.equal(f.foeAtlasFace('crew:asia:plerng', 'attack'), -1);
+  assert.match(ui, /face:c\.guestGuide\?-1:teamAtlasFace\(atlasKey,mode\)/);
+});
