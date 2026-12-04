@@ -42,6 +42,42 @@ test('T3/13: the frame hold is wired: shown on context loss, faded out when the 
   assert.doesNotMatch(hold, /requestAnimationFrame/, 'no per-frame work');
   assert.doesNotMatch(hold, /getImageData/, 'no pixel read');
 });
+test('P2: a worker encode error takes a synchronous snapshot and retires that worker', async t => {
+  let terminations = 0;
+  const overrides = {
+    Image: class { decode() { return Promise.resolve(); } },
+    OffscreenCanvas: class {},
+    createImageBitmap: async () => ({ close() {} }),
+    Worker: class {
+      postMessage({ id }) {
+        queueMicrotask(() => this.onmessage({ data: { id, error: 'No worker 2D context' } }));
+      }
+      terminate() { terminations++; }
+    }
+  };
+  const entries = Object.entries(overrides);
+  const originals = entries.map(([key]) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]);
+  for (const [key, value] of entries) Object.defineProperty(globalThis, key, { configurable:true, writable:true, value });
+  t.mock.method(URL, 'createObjectURL', () => 'blob:fallback');
+  t.mock.method(URL, 'revokeObjectURL', () => {});
+  const { doc } = fakeDoc();
+  const cv = { width: 800, height: 600, insertAdjacentElement() {} };
+  const hold = createFrameHold(cv, { doc, setEvery: () => 0, clearEvery() {} });
+  try {
+    hold.snapshotNow();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual([hold.state.async, hold.state.sync, hold.state.hasPicture], [1, 1, true]);
+    assert.equal(terminations, 1);
+    hold.snapshotNow();
+    assert.deepEqual([hold.state.async, hold.state.sync], [1, 2]);
+  } finally {
+    hold.destroy();
+    for (const [key, descriptor] of originals) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+      else delete globalThis[key];
+    }
+  }
+});
 test('T3/13: gpu-recovery calls the hooks (lost, rebuilt) around the rebuild', () => {
   const calls = []; const handlers = {};
   const canvas = { addEventListener: (k, f) => { handlers[k] = f; }, removeEventListener() {} };

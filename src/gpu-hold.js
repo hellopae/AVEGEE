@@ -17,8 +17,9 @@ export function createFrameHold(cv, { every = HOLD_EVERY_MS, scale = HOLD_SCALE,
   cv.insertAdjacentElement ? cv.insertAdjacentElement('afterend', img) : cv.parentNode?.appendChild(img);
   const snap = doc.createElement('canvas'); let sctx = null; try { sctx = snap.getContext('2d', { willReadFrequently: true }); } catch {}
   const st = { shown: false, hasPicture: false, snapshots: 0, url: null, busy: false, token: 0, lastAt: 0, born: now(), async: 0, sync: 0 };
+  let destroyed = false;
   const publish = blob => {
-    st.busy = false; if (!blob || st.shown) return;
+    st.busy = false; if (!blob || st.shown || destroyed) return;
     const old = st.url; st.url = URL.createObjectURL(blob);
     const probe = new Image(); probe.src = st.url;   // decoded before it is needed
     (probe.decode ? probe.decode() : Promise.resolve()).catch(() => {}).then(() => { img.style.backgroundImage = 'url("' + st.url + '")'; st.hasPicture = true; if (old) URL.revokeObjectURL(old); });
@@ -37,12 +38,28 @@ export function createFrameHold(cv, { every = HOLD_EVERY_MS, scale = HOLD_SCALE,
    *  every frame still queued on the GPU, so it must not run on the main thread (toBlob there froze a frame for 100-190 ms).  No worker / OffscreenCanvas = the synchronous copy. */
   let worker = null, workerFailed = typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined' || typeof createImageBitmap !== 'function', nextId = 0;
   const waiting = new Map();
+  const retrySync = () => {
+    st.busy = false;
+    if (!destroyed && !st.shown && !doc.hidden && cv.width && cv.height) snapshotSync();
+  };
+  const abandonWorker = () => {
+    workerFailed = true;
+    worker?.terminate?.();
+    worker = null;
+    waiting.clear();
+    retrySync();
+  };
   const getWorker = () => {
     if (worker || workerFailed) return worker;
     try {
       worker = new Worker(new URL('./gpu-hold-worker.js?v=p2b', import.meta.url), { type: 'module' });
-      worker.onmessage = e => { const cb = waiting.get(e.data.id); if (!cb) return; waiting.delete(e.data.id); if (e.data.blob) publish(e.data.blob); else { st.busy = false; } };
-      worker.onerror = () => { workerFailed = true; worker = null; waiting.clear(); st.busy = false; };
+      worker.onmessage = ({ data }) => {
+        if (!waiting.delete(data.id)) return;
+        if (data.blob) publish(data.blob);
+        else abandonWorker();
+      };
+      worker.onerror = abandonWorker;
+      worker.onmessageerror = abandonWorker;
     } catch { workerFailed = true; worker = null; }
     return worker;
   };
@@ -51,10 +68,16 @@ export function createFrameHold(cv, { every = HOLD_EVERY_MS, scale = HOLD_SCALE,
     const [pw, ph] = size(Math.min(scale, HOLD_ASYNC_SCALE));
     let p; try { p = createImageBitmap(cv, { resizeWidth: pw, resizeHeight: ph, resizeQuality: 'low' }); } catch { return snapshotSync(); }
     st.busy = true; st.async++;
-    p.then(bmp => { const id = ++nextId; waiting.set(id, true); try { w.postMessage({ id, bmp, w: pw, h: ph }, [bmp]); } catch { waiting.delete(id); st.busy = false; bmp.close?.(); } }).catch(() => { st.busy = false; });
+    p.then(bmp => {
+      if (destroyed || worker !== w) { bmp.close?.(); return; }
+      const id = ++nextId;
+      waiting.set(id, true);
+      try { w.postMessage({ id, bmp, w: pw, h: ph }, [bmp]); }
+      catch { bmp.close?.(); abandonWorker(); }
+    }, () => { if (worker === w) retrySync(); });
   };
   const snapshotNow = (force = false) => {
-    if (!sctx || st.busy || st.shown || (doc.hidden && !force) || !cv.width || !cv.height) return;
+    if (!sctx || destroyed || st.busy || st.shown || (doc.hidden && !force) || !cv.width || !cv.height) return;
     st.lastAt = now();
     if (!force && typeof createImageBitmap === 'function') snapshotAsync(); else snapshotSync();
   };
@@ -83,7 +106,12 @@ export function createFrameHold(cv, { every = HOLD_EVERY_MS, scale = HOLD_SCALE,
       };
       setTimer(tick, HOLD_POLL_MS);
     },
-    destroy() { clearEvery(timer); worker?.terminate?.(); doc.removeEventListener?.('visibilitychange', onVis); img.remove(); if (st.url) URL.revokeObjectURL(st.url); },
+    destroy() {
+      destroyed = true;
+      clearEvery(timer); worker?.terminate?.(); waiting.clear();
+      doc.removeEventListener?.('visibilitychange', onVis); img.remove();
+      if (st.url) URL.revokeObjectURL(st.url);
+    },
     get state() { return { shown: st.shown, hasPicture: st.hasPicture, snapshots: st.snapshots, async: st.async, sync: st.sync }; },
   };
 }
