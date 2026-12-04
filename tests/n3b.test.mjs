@@ -88,3 +88,27 @@ test('N3b-4: border 1-2, long wall north of the garden plot - the floor reaches 
   const wall = BORDER12_REDRAW.scenery.layers.find(l => l.src.endsWith('pool-road-rail-front.webp'));
   assert.ok(wall && wall.depth >= Math.max(...BORDER12_WALL_BANDS.map(b => b[2])), 'Yama (y < depth) is drawn behind the wall picture at every band row');
 });
+
+test('N3b-5: three slanted rails of border 1-2 carry a depth per strip (measured from their own pictures); every other layer is as before', () => {
+  const layers = BORDER12_REDRAW.scenery.layers, striped = layers.filter(l => l.stripDepth);
+  assert.deepEqual(striped.map(l => l.src.split('/').pop()).sort(), ['bridge-near-rail.webp', 'landing-near-rail.webp', 'th-road-near-rail-front.webp']);
+  for (const l of striped) {
+    const { unit, depths } = l.stripDepth;
+    assert.equal(depths.length, Math.ceil(l.w / unit), l.src + ': one depth per strip, strips cover the picture');
+    assert.ok(depths.every(d => d >= l.y && d <= l.y + l.h), l.src + ': every strip depth lies inside the picture');
+    assert.ok(Math.max(...depths) - Math.min(...depths) > 10, l.src + ': it really is slanted');
+  }
+  const src = readFileSync(new URL('../src/route-scenery.js', import.meta.url), 'utf8');
+  assert.match(src, /piece\.stripDepth\?stripPiece\(/); assert.match(src, /foreground:foreground\.flat\(\)/);
+});
+import { readFileSync } from 'node:fs';
+
+test('N3b-1b: the visible house keeps its centre when it is resized (owner frames for slots 6 and 9, zone 1\'s x for 4 and 7) - the bigger canvas must not push a house over a bridge landing', () => {
+  setup('asia'); const h = L.TOWN_HOUSE_SITES;
+  const vc = i => { const [a, b] = h[i].flip ? [1 - h[i].vis[1], 1 - h[i].vis[0]] : h[i].vis; return h[i].x - h[i].w / 2 + (a + b) / 2 * h[i].w; };
+  assert.ok(Math.abs(vc(9) - 672.46) < 1.5, 'slot 9 stays in the owner\'s frame: ' + vc(9));
+  assert.ok(Math.abs(vc(6) - 1558) < 1.5, 'slot 6: ' + vc(6));
+  assert.ok(Math.abs(vc(4) - 2239) < 1.5, 'slot 4 = zone 1 x: ' + vc(4));
+  assert.ok(Math.abs(vc(7) - 2283) < 1.5, 'slot 7 = zone 1 x: ' + vc(7));
+  assert.ok(L.TOWN_HOUSES[4][2] < 2330, 'slot 4 body ends before the bridge D landing (x 2337): ' + L.TOWN_HOUSES[4][2]);
+});
