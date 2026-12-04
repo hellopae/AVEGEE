@@ -6,13 +6,24 @@ function loadPiece(piece,width,height,unit=1){
   // E5: a layer with `sway:'<data stem>'` is a tree picture of its own (alpha cut-out): tree-sway.js finds its clump data by that name, whatever the file is called
   if(piece.sway)image.__treeSrc=piece.sway+'.webp';
   image.src=piece.src;
-  return image.decode().then(()=>({
+  return image.decode().then(()=>{
+    const whole={
     image,
     x:piece.x/width,y:piece.y/height,w:piece.w/width,h:piece.h/height,
     depth:piece.depth/height,rootX:Number.isFinite(piece.rootX)?piece.rootX/width:null,
     // E6: `unit` = artwork px per layout unit (border 1-2 is laid out in 1672-wide world units, 3 px each): the sway is drawn in artwork units so the wind (tuned on the 5016-wide picture) is the same on every route
     tree:piece.sway?{x:piece.x*unit,y:piece.y*unit,w:piece.w*unit,h:piece.h*unit,mapW:width*unit,mapH:height*unit}:null
-  }));
+    };
+    return piece.stripDepth?stripPiece(whole,piece.stripDepth,piece.x,piece.w,height):whole;
+  });
+}
+// N3b: a slanted rail / wall picture has ONE depth in the old data, so a hero who stands behind its lower end was drawn in front of it.  `stripDepth:{unit,depths}` cuts the picture into vertical strips of `unit` world units
+// (a crop of the SAME picture, nothing is drawn or recoloured) and gives each strip its own depth (= the lowest opaque row of that strip, measured by scripts/build-border12-strip-depths.py).
+function stripPiece(whole,{unit,depths},x,w,height){
+  return depths.map((d,i)=>{
+    const a=i*unit/w,b=Math.min(1,(i+1)*unit/w);
+    return {...whole,x:whole.x+whole.w*a,w:whole.w*(b-a),depth:d/height,crop:{a,b}};
+  });
 }
 
 export function loadRouteScenery(scenery){
@@ -20,7 +31,7 @@ export function loadRouteScenery(scenery){
   const {size:[width,height],tiles,layers,treeUnit=1}=scenery;
   const load=piece=>loadPiece(piece,width,height,treeUnit);
   const pending=Promise.all([Promise.all(tiles.map(load)),Promise.all(layers.map(load))])
-    .then(([terrain,foreground])=>({terrain,foreground}))
+    .then(([terrain,foreground])=>({terrain:terrain.flat(),foreground:foreground.flat()}))
     .catch(error=>{loadedScenery.delete(scenery);throw error;});
   loadedScenery.set(scenery,pending);
   return pending;
@@ -43,6 +54,8 @@ export function drawSceneryPiece(ctx,piece,{x,y,w,h},viewport,hero=null,fx=null)
   const faded=hero&&Number.isFinite(piece.rootX)&&Math.abs(hero[0]-piece.rootX)<piece.w*.45
     &&hero[1]<piece.depth&&hero[1]>piece.y;
   if(faded){ctx.save();ctx.globalAlpha=.4;}
-  ctx.drawImage(piece.image,x0,y0,Math.round(right)-x0,Math.round(bottom)-y0);
+  if(piece.crop){const iw=piece.image.naturalWidth||piece.image.width,ih=piece.image.naturalHeight||piece.image.height;   // N3b: one strip of a depth-striped picture
+    ctx.drawImage(piece.image,piece.crop.a*iw,0,(piece.crop.b-piece.crop.a)*iw,ih,x0,y0,Math.round(right)-x0,Math.round(bottom)-y0);}
+  else ctx.drawImage(piece.image,x0,y0,Math.round(right)-x0,Math.round(bottom)-y0);
   if(faded)ctx.restore();
 }

@@ -21,9 +21,11 @@ export const ASIA_N3_HOUSES = Object.freeze({
   1:Object.freeze({x:2115.7,y:771.0,w:192.0}),   // front-one was 2118,766 w129
   2:Object.freeze({x:1541.6,y:1083.0,w:203.0}),   // front-one was 1546,1073 w129
   5:Object.freeze({x:2005.1,y:1303.0,w:204.6}),   // front-one was 2010,1294 w138
-  6:Object.freeze({x:1513.7,y:1677.6,w:220.0}),   // right-two was 1551,1661 w120
+  6:Object.freeze({x:1514.7,y:1677.6,w:215.0}),   // right-two was 1551,1661 w120 (N3b: 215 = zone 1's visible size)
+  4:Object.freeze({x:2183.5,y:1014,w:283.3}),   // right-one, N3b: canvas width so its VISIBLE house equals zone 1's (169 x .985 / .595), visible centre = zone 1's x 2239 (the canvas of this art is half empty, so the foot moves 56 left; the old foot would put the house over the bridge D landing)
+  7:Object.freeze({x:2248.7,y:1588,w:170.5}),   // right-two, N3b: same rule (zone 1: 103.7 canvas = 102 visible; visible centre = zone 1's x 2283)
   8:Object.freeze({x:643.6,y:761.0,w:205.4}),   // front-one was 639,751 w142
-  9:Object.freeze({x:734.3,y:1247.5,w:315.9}),   // right-one was 710,1204 w149
+  9:Object.freeze({x:721.3,y:1247.5,w:249.7}),   // right-one was 710,1204 w149.  N3b (owner 4 Dec): the pentagon houses are as big on screen as the same house of zone 1 (see ASIA_N3B_PENTAGON); N3 had 315.9 = the frame
 });
 // Owner tree marks (world foot x,y).  `mark` = where he drew it, present only when the foot was moved (at most ~30 units, the least that clears the painted foliage: scripts/n3-z2-match.py --nudge).  kind: green = pine, red = maple (lava side), white = snow tree.
 export const ASIA_N3_TREES = Object.freeze([
@@ -86,3 +88,8 @@ export const ASIA_N3_TREES = Object.freeze([
 ]);
 // Indices of ASIA_TREE_POINTS the owner's marks replace (a mark within 100 units = the same tree, moved to where he drew it).
 export const ASIA_N3_REPLACED_OLD = Object.freeze([0, 3, 4, 5, 6, 7, 10, 12, 14, 17]);
+// N3b (owner 4 Dec: "pentagon houses = the size of zone 1"): zone 2's pentagon houses (right-one / right-two sprites) have ~40 % transparent canvas, so their canvas width `w` is NOT their size on screen.
+// Rule: canvas width w2 = (zone 1 canvas width x zone 1 art's visible fraction) / zone 2 art's visible fraction, averaged over width and height.  Zone 1 widths = base width x town-zone1-g1.js k.
+// The VISIBLE house keeps its centre: slots 6 and 9 the centre of the owner's blue frame (what N3 fitted), slots 4 and 7 zone 1's x - so the foot x moves when the canvas grows (the empty part of the canvas is on one side).
+// slot -> [zone 1 canvas width, sprite]; the alpha boxes are in town-layout.js HOUSE_VIS (zone 2) and were measured on house-*-v1.webp for zone 1 ([.985,.970] right-one, [.987,.980] right-two).
+export const ASIA_N3B_PENTAGON = Object.freeze({4:['right-one',147*1.15],6:['right-two',120*1.09],7:['right-two',114*.91],9:['right-one',149]});

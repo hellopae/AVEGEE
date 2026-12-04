@@ -3,6 +3,7 @@ import {BORDER23_LAYOUT,BORDER23_WALK_MASK} from './frontier-layout-asia-west.js
 import {BORDER34_REDRAW_CORRIDOR} from './frontier-walkmask-west-cyberhell-redraw.js';
 import {BORDER23_REDRAW_CORRIDOR} from './frontier-walkmask-asia-west-redraw.js';
 import {BORDER12_REDRAW} from './frontier-layout-th-asia.js';
+import {withWallBands} from './border12-wall-bands.js';   // N3b: the owner's walk mask + the floor at the foot of the long wall (mask.png)
 import {FRONTIER_CINEMATIC} from './frontier-view-metrics.js';
 import {FRONTIER_MIX} from './frontier-fx-mix.js';
 import {BORDER34_CHECKPOINT_VERTEX,BORDER34_TREES} from './frontier-walkmask-west-cyberhell.js';
@@ -46,7 +47,7 @@ const row = (id, o) => ({
 export const ROUTE_GEOMETRY = {
   'th:asia': row('th:asia', {
     corridor:DUNGEON_CORRIDOR,checkpointVertex:BORDER12_REDRAW.checkpointVertex,
-    walkMask:BORDER12_REDRAW.walkMask,pads:[],
+    walkMask:withWallBands(BORDER12_REDRAW.walkMask),pads:[],
     enabled:true,geometryVersion:3,background:'img/frontier-route/zone1-2-v7.webp',patrolFoe:[2,3,2,5,3,5],
     scenery:BORDER12_REDRAW.scenery, restPavilion:BORDER12_REDRAW.restPavilion, challengeCamp:BORDER12_REDRAW.challengeCamp,
     zoomLevels:[1.7,2.03].map(scale=>scale/FRONTIER_CINEMATIC.scale),

@@ -983,6 +983,8 @@ export function daisDepthY(zone) {
 }
 
 /** อาคารหนึ่งหลังบนแผนที่ — รวมนั่งร้านตอนกำลังสร้าง และไฟไหม้ตอนผีมาเผา */
+/** N3b: a station drawn mirrored in the zone 2 city carries its scaffold and its flames to the mirrored side (other zones keep theirs as they were). */
+const mirrored = (g, d) => !!d.flip && g.zone === 'asia';
 function drawStation(ctx, g, st, t) {
   const d = st.def;
   if (st.build) {                                   // กำลังก่อสร้าง — นั่งร้าน + แถบเวลา
@@ -991,6 +993,7 @@ function drawStation(ctx, g, st, t) {
     const bw = d.bw || 200, im = img('st-building');
     // FB3-MP8 (owner map11): the animation was bigger than the building and stood up on the cliff wall - draw it CONSTRUCTION_SCALE of its size around the foot point and CONSTRUCTION_DROP world units lower (a transform: the sheet geometry in construction-sheets.js is unchanged)
     ctx.save(); ctx.translate(d.bx, d.by + CONSTRUCTION_DROP); ctx.scale(CONSTRUCTION_SCALE, CONSTRUCTION_SCALE); ctx.translate(-d.bx, -d.by);
+    if (mirrored(g, d)) { ctx.translate(d.bx, 0); ctx.scale(-1, 1); ctx.translate(-d.bx, 0); }   // N3b: a mirrored zone 2 plot is built mirrored too (crane on the other side), about the same foot
     const drewConstruction = drawConstruction(ctx, d, p, t, g.zone);
     ctx.restore();
     if (drewConstruction) { /* Z1-V5-FX3: animated crane + posts + scaffold sheets (img/construction/<zone>/) */ }
@@ -1025,7 +1028,7 @@ function drawStation(ctx, g, st, t) {
     const bw = d.bw || 180;
     const n = 1 + Math.round(st.fire / 34);
     if (g.mobs.some(m => m.at === d.k)) for (let i = 0; i < n; i++)
-      drawFire(ctx, d.bx - bw * 0.28 + i * (bw * 0.28), d.by - 6, 34 + st.fire * 0.22, t + i * 400, 3);
+      drawFire(ctx, d.bx + (mirrored(g, d) ? -1 : 1) * (i - 1) * (bw * 0.28), d.by - 6, 34 + st.fire * 0.22, t + i * 400, 3);
     const q = 0.5 + 0.5 * Math.sin(t / 150);
     ctx.save(); ctx.globalAlpha = 0.55 + q * 0.45;
     label(ctx, '⚠️', d.bx, (topOf(d) ?? d.by - (d.bw || 180)) - 18, 34, '#ff6a4a');
