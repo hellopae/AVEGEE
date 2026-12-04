@@ -11,7 +11,7 @@ test('F13: bridges are measured in every fenced zone (zone 1: the ice arch; zone
   assert.deepEqual(zones,['th','asia','west','cyberhell']);
   assert.equal(BRIDGE_RAILS.th.length,1);assert.equal(BRIDGE_RAILS.asia.length,5);assert.equal(BRIDGE_RAILS.west.length,2);assert.equal(BRIDGE_RAILS.cyberhell.length,5);
   for(const z of zones)for(const b of BRIDGE_RAILS[z]){
-    assert.ok(b.hw>=7&&b.hw<=10,'deck stays comfortably walkable but not the rails');
+    assert.ok(b.hw>=5&&b.hw<=10,'deck stays comfortably walkable but not the rails (N2: the two big arches have a 10-unit strip behind their near rail)');
     assert.ok(b.path.length>=5);
     assert.ok(b.rect[0]<b.rect[2]&&b.rect[1]<b.rect[3]);
   }

@@ -30,7 +30,7 @@ const dv = await import('../src/dungeon-view.js');
 const { createGame } = await import('../src/game.js');
 const { bindZone } = await import('../src/art.js');
 const W = await import('../src/walk.js?v=k1d');
-const TL = await import('../src/town-layout.js');
+const TL = await import('../src/town-layout.js?v=k1d');
 const { BRIDGE_RAILS } = await import('../src/town-bridge-rails.js');
 const { shadowGroundAt, shadowFloorFor } = await import('../src/town-shadow-ground.js');
 await new Promise(r => setImmediate(r));
