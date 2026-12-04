@@ -7008,17 +7008,16 @@ function openStation(k, emergency = false, atPractice = false) {
   let diag = null;                      // P4: ใบวินิจฉัยวิญญาณ (เฉพาะตะราง/ประตูสวรรค์) — mountDiagnosis() ตอนสร้างห้องเสร็จ
   let mgOpen = false;                   // มินิเกม "เร่งการทำงาน" กำลังเปิดอยู่ไหม (ชุดที่ 9)
   let treasureMsg = '';                 // T4: the last line the Mirror Tower panel said (refilled / upgraded / refused)
-  const itemIcon = it => it === 'mirror' ? '<img src="img/item-mirror.webp" alt="">' : it === 'clock' ? '<img src="img/fx-clock-reset.webp" alt="">'
-    : LAMP.LAMP_ICON_SRC ? `<img src="${esc(LAMP.LAMP_ICON_SRC)}" alt="">` : '<span class="tre-glyph" aria-hidden="true">🪔</span>';   // no drawing of the lamp yet: a glyph, no 404
-  /** T4: Mirror Tower pane - one card per treasure (state + refill) and, once the lamp is owned, the lamp upgrade (a TEMPORARY button while LAMP_DEV_UPGRADE_BUTTON). Text: Rae R2 A 2.1 / 2.4. */
+  const treasureIcons = { mirror:'img/item-mirror.webp', clock:'img/fx-clock-reset.webp', lamp:LAMP.LAMP_ICON_SRC };
+  /** Select a treasure for the altar. The upgrade action is independent of charging. */
   const treasurePaneHtml = () => {
     const cards = LAMP.TREASURES.map(it => {
       const s = LAMP.treasureState(g, it), name = lt(`item.${it}.name`);
       const stateTxt = s.state === 'none' ? lt('state.notFound') : s.state === 'charged' ? lt('state.charged')
         : s.state === 'partial' ? lt('state.partial', { n:s.n, max:s.max }) : lt('state.spent');
-      const can = s.state === 'partial' || s.state === 'spent';
-      return `<div class="st-row tre-card tre-${s.state}"><span class="tre-icon">${itemIcon(it)}</span><span class="tre-text"><b>${esc(name)}</b><small>${esc(lt(`item.${it}.desc`))}</small><em>${esc(stateTxt)}</em></span>
-        <button class="btn-gold" data-recharge="${it}" ${can ? '' : 'disabled'} ${s.state === 'none' ? `title="${esc(lt('tower.noItem', { item:name }))}"` : ''}>${esc(lt('tower.recharge'))}</button></div>`;
+      const can = g.canChargeTowerTreasure(it);
+      return `<div class="st-row tre-card tre-${s.state}"><span class="tre-icon"><img src="${esc(treasureIcons[it])}" alt=""></span><span class="tre-text"><b>${esc(name)}</b><small>${esc(lt(`item.${it}.desc`))}</small><em>${esc(stateTxt)}</em></span>
+        <button class="btn-gold" data-place-treasure="${it}" ${can ? '' : 'disabled'} ${s.state === 'none' ? `title="${esc(lt('tower.noItem', { item:name }))}"` : ''}>${esc(t('room.krajok.place'))}</button></div>`;
     }).join('');
     const owned = LAMP.lampOwned(g), lvl = LAMP.lampSlotCount(g), zoneUp = !!LAMP.ensureMagic(g).lamp.towers[g.zone];
     const upgrade = !owned ? `<div class="st-pane-note">${esc(lt('tower.upNoLamp'))}</div>`
@@ -7029,7 +7028,6 @@ function openStation(k, emergency = false, atPractice = false) {
       <button class="st-drawer-x" type="button" data-drawer-close aria-label="${esc(t('room.close'))}">✕</button>
       <div class="st-pane-title">${esc(lt('tower.heading'))}</div><div class="st-pane-note">${esc(lt('tower.note'))}</div>
       ${cards}
-      <div class="st-row tre-all"><span></span><button class="btn-gold" data-recharge="all">${esc(lt('tower.rechargeAll'))}</button></div>
       ${treasureMsg ? `<div class="st-pane-note tre-msg" role="status">${esc(treasureMsg)}</div>` : ''}
       ${upgrade}
     </div>`;
@@ -7151,7 +7149,6 @@ function openStation(k, emergency = false, atPractice = false) {
     // spec = [ป้ายปุ่ม, คำใต้ปุ่ม, handler, กดไม่ได้?, คำแทนคำใต้ปุ่มตอนกดไม่ได้เพราะเงื่อนไขของเกม]
     if (A) {
       const toggle = mode => () => { drawerMode = drawerMode === mode ? null : mode; panels(); };
-      const mp = k === 'krajok' ? g.powerOf('mirror') : null;
 
       const specs = ['ngiw','dab'].includes(k) ? [] : k === 'tarang' ? [      // 29C: ปุ่มจัดการรายชื่อย้ายไปลอยบนหัวนิรา (npcTags) — กลางฉากไม่มีปุ่มแล้ว
       ] : k === 'sala' ? [
@@ -7168,9 +7165,7 @@ function openStation(k, emergency = false, atPractice = false) {
       ] : k === 'krajok' ? [
         ['room.krajok.adjust', null, () => mirrorCharge?.adjust(), !mirrorCharge?.placed() || !nearMirror(R?.pos() || [0,0]),
           mirrorCharge?.placed() && !nearMirror(R?.pos() || [0,0]) ? t('h4.mirrorNear') : ''],
-        ['room.krajok.place', null, () => { mirrorCharge?.place(); panels(); }, g.powerLocked(mp) || !!mirrorCharge?.placed(),
-          g.powerLocked(mp) ? t('room.krajok.needMirror') : ''],
-        ['lt:tower.button', null, toggle('treasure')],   // T4: refill the three treasures + upgrade the lamp
+        ['room.krajok.place', null, toggle('treasure')],
       ] : [[`room.${k}.action`, `room.${k}.hint`, () => openMinigame(k), !mgReady, mgWhy]];
       if (k === 'tea') {
         // P1 (22 ต.ค. 2569): ไม่มีปุ่มซื้อที่นอนแล้ว — สร้างศาลาน้ำชาเสร็จก็นอนได้เลย (ปุ่มนี้อยู่ในห้องศาลา จึงมีเฉพาะหลังสร้างเสร็จ)
@@ -7257,10 +7252,12 @@ function openStation(k, emergency = false, atPractice = false) {
       };
     }
     dlg.querySelectorAll('[data-drawer-close]').forEach(b => b.onclick = () => { drawerMode = null; panels(); });
-    dlg.querySelectorAll('[data-recharge]').forEach(b => b.onclick = () => {
-      const what = b.dataset.recharge, done = g.rechargeMagic(what);
-      treasureMsg = !done.length ? lt('tower.already') : what === 'all' ? lt('tower.doneAll') : lt('tower.doneOne', { item:lt(`item.${what}.name`) });
-      if (done.length) sfx('gong'); panels(); refresh();
+    dlg.querySelectorAll('[data-place-treasure]').forEach(b => b.onclick = () => {
+      const id = b.dataset.placeTreasure;
+      if (!mirrorCharge?.place({ id, name:lt(`item.${id}.name`), src:treasureIcons[id] })) return;
+      drawerMode = null;
+      mirrorCharge.adjust();
+      panels();
     });
     dlg.querySelector('[data-lamp-dev-upgrade]')?.addEventListener('click', () => {
       const r = g.upgradeLampDev(g.zone);
@@ -7674,9 +7671,13 @@ function openStation(k, emergency = false, atPractice = false) {
       anchor:(...p) => R.anchor(...p), alive:mine, paused:() => g.paused,
       onState:() => { if(mine())panels(); },
       canAdjust:()=>nearMirror(R.pos()),
-      canPlace:() => !g.powerLocked(g.powerOf('mirror')),
-      canCharge:() => { const st=stationHere(), p=g.powerOf('mirror'); return !!st && !g.powerLocked(p) && p.ammo<p.max && g.tick >= (st.kanCd || 0); },
-      onCharge:(angle,aspect) => { const ok=g.chargeMirror(angle,aspect); if(ok) {sfx('item');panels();refresh();} return ok; },
+      canPlace:item => g.canChargeTowerTreasure(item?.id),
+      canCharge:item => g.canChargeTowerTreasure(item?.id),
+      onCharge:(angle,aspect,item) => {
+        const ok = g.chargeTowerTreasure(item?.id, angle, aspect);
+        if (ok) { sfx('item'); panels(); refresh(); }
+        return ok;
+      },
     });
     R.mirrorPlaced=()=>!!mirrorCharge?.placed();
     R.mirrorState=()=>({placed:!!mirrorCharge?.placed(), angle:mirrorCharge?.angle() || 0, adjusting:!!mirrorCharge?.panelOpen()});

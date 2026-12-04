@@ -52,18 +52,19 @@ export function mirrorClearPosition(x,y) {
 export const nearMirror = ([x,y]) => Math.hypot(x-MIRROR_FOOT[0],(y-MIRROR_FOOT[1])*.7) <= .105;
 export function mountMirrorCharge(roomEl, { anchor, canPlace, canCharge, canAdjust = () => true, onCharge, onState = () => {}, alive, paused = () => false }) {
   const layer=document.createElement('div');layer.className='mirror-room-layer';roomEl.append(layer);
-  layer.innerHTML=`<svg class="mirror-light" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path data-ray-glow fill="none" stroke="#eeb743" stroke-width=".8" opacity=".45"/><path data-ray fill="none" stroke="#fff1b6" stroke-width=".22"/><circle data-source r=".9" fill="#ffe9a7"/><circle data-target r="3.1" fill="none" stroke="#dca452" stroke-width=".18"/></svg><img class="mirror-charge-base" src="img/mirror-charge-base.webp" alt=""><img class="mirror-charge-pane" src="img/mirror-charge-pane.webp" alt="${t('mirror.reflector')}" draggable="false">`;
+  layer.innerHTML=`<svg class="mirror-light" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path data-ray-glow fill="none" stroke="#eeb743" stroke-width=".8" opacity=".45"/><path data-ray fill="none" stroke="#fff1b6" stroke-width=".22"/><circle data-source r=".9" fill="#ffe9a7"/><circle data-target r="3.1" fill="none" stroke="#dca452" stroke-width=".18"/></svg><img class="mirror-charge-treasure" alt="" hidden><img class="mirror-charge-base" src="img/mirror-charge-base.webp" alt=""><img class="mirror-charge-pane" src="img/mirror-charge-pane.webp" alt="${t('mirror.reflector')}" draggable="false">`;
   const panel=document.createElement('section');panel.className='mirror-room-controls';panel.setAttribute('aria-label',t('room.krajok.adjust'));roomEl.append(panel);
   panel.innerHTML=`<div class="mirror-puzzle-footer"><label>${t('mirror.angle')} <output>0°</output><input aria-label="${t('room.krajok.adjust')}" type="range" min="0" max="179" step="1" value="0"></label><div class="mirror-charge-stepper"><button type="button" data-turn="-1">↶ −1°</button><button type="button" data-turn="1">↷ +1°</button><button type="button" data-remove>${t('mirror.remove')}</button><button type="button" data-mirror-close>${t('room.close')}</button></div><progress max="1800" value="0" aria-label="${t('mirror.progress')}"></progress><small class="mirror-status" role="status"></small></div>`;
   const ray=layer.querySelector('[data-ray]'),glow=layer.querySelector('[data-ray-glow]'),source=layer.querySelector('[data-source]'),target=layer.querySelector('[data-target]');
   const base=layer.querySelector('.mirror-charge-base'),pane=layer.querySelector('.mirror-charge-pane'),range=panel.querySelector('input'),output=panel.querySelector('output'),progress=panel.querySelector('progress'),status=panel.querySelector('.mirror-status');
-  let placed=false,angle=0,held=0,charged=false,frame=0,last=performance.now(),stopped=false,drag=null;
+  const treasure=layer.querySelector('.mirror-charge-treasure');
+  let item=null,placed=false,angle=0,held=0,charged=false,frame=0,last=performance.now(),stopped=false,drag=null;
   const turn=v=>{if(paused() || charged || !canAdjust())return;angle=((Number(v)%180)+180)%180;range.value=angle;output.value=`${angle}°`;held=0;};
   range.oninput=()=>turn(range.value);
   panel.querySelectorAll('[data-turn]').forEach(b=>b.onclick=()=>turn(angle+Number(b.dataset.turn)));
   const close=()=>{drag=null;panel.hidden=true;onState();};
   panel.querySelector('[data-mirror-close]').onclick=close;   // I1-A: เดิมใช้ data-close ซึ่งตัวจับกลางใน ui.js ปิดทั้งห้องไปด้วย — ปิดแผงต้องปิดแค่แผง
-  panel.querySelector('[data-remove]').onclick=()=>{placed=false;charged=false;held=0;layer.hidden=true;close();};
+  panel.querySelector('[data-remove]').onclick=()=>{item=null;placed=false;charged=false;held=0;treasure.hidden=true;layer.hidden=true;close();};
   const pointerAngle=e=>{const rect=pane.getBoundingClientRect();return Math.atan2(e.clientY-rect.top-rect.height/2,e.clientX-rect.left-rect.width/2)*180/Math.PI;};
   pane.onpointerdown=e=>{if(!placed || !canAdjust() || paused() || charged)return;e.preventDefault();drag={id:e.pointerId,start:pointerAngle(e),angle};pane.setPointerCapture(e.pointerId);panel.hidden=false;onState();};
   pane.onpointermove=e=>{if(drag?.id===e.pointerId)turn(drag.angle+pointerAngle(e)-drag.start);};
@@ -79,16 +80,17 @@ export function mountMirrorCharge(roomEl, { anchor, canPlace, canCharge, canAdju
       const origin=anchor(0,0),xaxis=anchor(1,0),yaxis=anchor(0,1);
       const aspect=(xaxis[0]-origin[0])*roomEl.clientWidth/Math.max(1,(yaxis[1]-origin[1])*roomEl.clientHeight);
       const beam=mirrorBeam(angle,aspect,layout),end=anchor(...beam.end);
-      if(!charged && !paused() && beam.hit && canCharge())held+=dt;else if(!charged && !paused())held=0;
+      if(!charged && !paused() && beam.hit && canCharge(item))held+=dt;else if(!charged && !paused())held=0;
       if(held>=MIRROR_HOLD_MS && !charged){
         // Existing reward validation remains calibrated in its original coordinates.
         const delta=((angle-mirrorSolution(aspect,layout)+270)%180)-90;
         const distance=Math.hypot((layout.target[0]-layout.pivot[0])*aspect,layout.target[1]-layout.pivot[1]);
         const oldDistance=Math.hypot((MIRROR_LAYOUT.target[0]-MIRROR_LAYOUT.pivot[0])*16/9,MIRROR_LAYOUT.target[1]-MIRROR_LAYOUT.pivot[1]);
         const mapped=Math.asin(Math.max(-1,Math.min(1,Math.sin(2*rad(delta))*distance/oldDistance)))*90/Math.PI;
-        charged=!!onCharge((mirrorSolution()+mapped+180)%180,16/9);held=charged?MIRROR_HOLD_MS:0;
+        charged=!!onCharge((mirrorSolution()+mapped+180)%180,16/9,item);held=charged?MIRROR_HOLD_MS:0;
       }
       point(base,anchor(...MIRROR_FOOT));point(pane,pp);
+      if (item) point(treasure,tp);
       const width=Math.abs(xaxis[0]-origin[0])*.075; base.style.width=pane.style.width=`${width}%`;
       pane.style.transform=`translate(-50%,-50%) rotate(${angle}deg)`;
       ray.setAttribute('d',`M${xy(sp)} L${xy(pp)} L${xy(end)}`);glow.setAttribute('d',ray.getAttribute('d'));
@@ -96,11 +98,17 @@ export function mountMirrorCharge(roomEl, { anchor, canPlace, canCharge, canAdju
       target.setAttribute('stroke',beam.hit?'#fff1b6':'#dca452');layer.classList.toggle('mirror-hit',beam.hit);
       progress.value=held;range.disabled=charged || paused() || !canAdjust();
       panel.querySelectorAll('[data-turn]').forEach(b=>b.disabled=range.disabled);
-      status.textContent=charged?t('mirror.success'):paused()?t('mirror.paused'):!canAdjust()?t('h4.mirrorNear'):!canCharge()?t('mirror.wait'):beam.hit?t('mirror.hold'):t('mirror.aim');
+      status.textContent=charged?t('mirror.success'):paused()?t('mirror.paused'):!canAdjust()?t('h4.mirrorNear'):!canCharge(item)?t('mirror.wait'):beam.hit?t('mirror.hold'):t('mirror.aim');
     }
     frame=requestAnimationFrame(draw);
   };
   const destroy=()=>{if(stopped)return;stopped=true;cancelAnimationFrame(frame);layer.remove();panel.remove();onState();};
   layer.hidden=true;panel.hidden=true;frame=requestAnimationFrame(draw);
-  return {angle:()=>angle,panelOpen:()=>placed && !panel.hidden,place(){if(stopped || !canPlace())return false;placed=true;layer.hidden=false;onState();return true;},adjust(){if(stopped || !placed || !canAdjust())return false;panel.hidden=false;charged=false;held=0;last=performance.now();onState();return true;},placed:()=>placed,playing:()=>false,destroy};
+  return {angle:()=>angle,panelOpen:()=>placed && !panel.hidden,place(selected = null){
+    if(stopped || !canPlace(selected))return false;
+    item=selected; placed=true; held=0; charged=false; last=performance.now(); layer.hidden=false;
+    treasure.hidden=!item;
+    if (item) { treasure.src=item.src; treasure.alt=item.name; }
+    onState(); return true;
+  },adjust(){if(stopped || !placed || !canAdjust())return false;panel.hidden=false;charged=false;held=0;last=performance.now();onState();return true;},placed:()=>placed,playing:()=>false,destroy};
 }

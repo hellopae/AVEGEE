@@ -55,8 +55,8 @@ export const LAMP_TEXT = Object.freeze({
   'battle.groupHit':{ th:'ตีหมู่ · แรงปานกลาง', en:'Group hit · moderate power' },
   // 2.4 tower
   'tower.button':{ th:'เติมพลังของวิเศษ', en:'Recharge the Treasures' },
-  'tower.heading':{ th:'เติมพลังของวิเศษ', en:'Recharge the Treasures' },
-  'tower.note':{ th:'แสงจากหอส่องกรรมเติมพลังให้ของวิเศษทั้งสามชิ้น', en:'Light from the Mirror Tower refills all three treasures.' },
+  'tower.heading':{ th:'เลือกของวิเศษ', en:'Choose a Treasure' },
+  'tower.note':{ th:'วางของวิเศษบนแท่น แล้วหมุนกระจกให้แสงส่องถึง', en:'Place a treasure on the altar, then turn the mirror until the beam reaches it.' },
   'tower.recharge':{ th:'เติมพลัง', en:'Recharge' },
   'tower.rechargeAll':{ th:'เติมพลังทั้งหมด', en:'Recharge All' },
   'tower.doneOne':{ th:'{item} พลังเต็มแล้ว', en:'{item} is fully charged.' },

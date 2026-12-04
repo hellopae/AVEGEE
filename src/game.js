@@ -98,7 +98,7 @@ import { TH_STORY_CASES, TH_STORY_CASE_KEYS, EVENT_AFTER_CASE, storyCaseDone, ow
 import { KIN_BY_KEY as Z2_KIN_BY_KEY, Z3_KIN, Z3_KIN_AWAY } from './z3g-kin.js';   // T7c/6: one lookup for the relatives of Zone 2 and Zone 3
 import { Z2_KIN, Z2_TEXT, Z2_JOURNAL, WUKONG_CAMEO, Z2_KIN_REPEAT_LINE } from './z2-events.js';
 import { LAMP_TEXT } from './lamp-text.js';
-import { freshMagic, ensureMagic, receiveLamp, unlockSummoner, summonerOf, rechargeTreasures, devUpgradeLamp, setSlot, summonWhy, summonDamage, summonGuard, spendSummon, lampAllSpent, lampOwned, SUMMON_USES, HELPER_ACTS, SUMMON_LEAVE_MS, helperActor, helperActDamage, helperGuardAct } from './lamp.js';   // T4: Magic Lamp / summon state (global, not per zone)
+import { freshMagic, ensureMagic, receiveLamp, unlockSummoner, summonerOf, rechargeTreasures, treasureState, devUpgradeLamp, setSlot, summonWhy, summonDamage, summonGuard, spendSummon, lampAllSpent, lampOwned, SUMMON_USES, HELPER_ACTS, SUMMON_LEAVE_MS, helperActor, helperActDamage, helperGuardAct } from './lamp.js';   // T4: Magic Lamp / summon state (global, not per zone)
 import { applySoulPortrait, reconcileSoulPortraits, reconcileSoulTraits } from './soul-portraits.js';
 import { escortCrewPosition, pathLength, ESCORT_PICKUP_SPEED } from './escort.js';
 const ZONE_BOSS_SKILL_KEY = { th:'yomathat', asia:'lianGang', west:'severin', cyberhell:'archonZero' };   // BOSS-SKILLS: data-driven boss moves
@@ -848,6 +848,16 @@ const API = {
     const done = rechargeTreasures(this, item);
     if (done.length) { this.log(`🪞 เติมพลัง ${done.join(' · ')}`, 'good'); this.save(); this.onChange(); }
     return done;
+  },
+  canChargeTowerTreasure(item) {
+    if (!this.stations.some(st => st.def.k === 'krajok' && !st.build)) return false;
+    const {state} = treasureState(this, item);
+    return state === 'spent' || state === 'partial';
+  },
+  chargeTowerTreasure(item, angle, aspect = 16/9) {
+    if (!this.canChargeTowerTreasure(item) || !Number.isFinite(angle) || !Number.isFinite(aspect) ||
+        aspect <= 0 || !mirrorBeam(angle, aspect).hit) return false;
+    return this.rechargeMagic(item).length > 0;
   },
   /** T4: put helper `k` in lamp slot `i` (k = null empties it). Returns true when it was done. */
   placeHelper(i, k) {

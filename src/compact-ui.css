@@ -69,6 +69,8 @@ dialog :is(.soul,.crew,.shop,.bag-item){font-size:13px}
 .mirror-charge-base,.mirror-charge-pane{position:absolute;width:8%;height:auto;transform:translate(-50%,-50%);pointer-events:none}.mirror-charge-base{margin-top:3%;filter:drop-shadow(0 3px 3px #211624aa)}.mirror-charge-pane{filter:drop-shadow(0 0 3px #ffd16d);transform-origin:50% 50%}.mirror-charge-layer svg circle{filter:drop-shadow(0 0 3px #ffd16d)}
 /* H4: apparatus stays on the real room floor; only controls occupy the bottom edge. */
 .mirror-room-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.mirror-charge-treasure{position:absolute;width:clamp(26px,6%,72px);aspect-ratio:1;object-fit:contain;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 3px #140f19)}
+.mirror-hit .mirror-charge-treasure{filter:drop-shadow(0 0 8px #f9d77a)}
 .mirror-room-layer .mirror-charge-base{margin:0;transform:translate(-50%,-70%)}
 /* I1-A: ฐาน+แผ่นกระจกถูกวาดลง canvas ของห้อง (เรียงลึกตามแกน y กับยมบาท) — แผ่นใน DOM คงไว้เป็นพื้นที่ลาก แต่ไม่วาดซ้ำ */
 .mirror-room-layer .mirror-charge-base{visibility:hidden}

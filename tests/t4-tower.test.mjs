@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { createGame } from '../src/game.js';
 import { storyOf } from '../src/story.js';
 import * as L from '../src/lamp.js';
+import { STATIONS } from '../src/data.js';
+import { mirrorSolution } from '../src/mirror-charge.js';
 import { lt } from '../src/lamp-text.js';
 globalThis.document = { documentElement:{} };
 globalThis.Image = class { set src(value) {} };
@@ -58,4 +60,22 @@ test('g.placeHelper (the bag tab): only unlocked helpers, only inside the lamp l
   assert.equal(g.placeHelper(0, 'kumanthong'), true); assert.deepEqual(g.magic.lamp.slots.slice(0, 2), ['kumanthong', 'hanuman'], 'moving him swaps, never two copies');
   assert.equal(g.placeHelper(0, null), true); assert.deepEqual(L.slottedSummoners(g), ['hanuman']);
   assert.equal(L.lampSlotCount(g), 2);
+});
+
+test('M1: an aligned beam recharges only the placed treasure at a built tower', () => {
+  const g = createGame(); g.giveLamp(); g.powerLocked = () => false;
+  const p = g.powerOf('mirror'); p.ammo = 0; L.spendSummon(g, 'hanuman');
+  const st = { def:STATIONS.find(row => row.k === 'krajok'), build:1 };
+  g.stations.push(st);
+  const aligned = mirrorSolution();
+  assert.equal(g.chargeTowerTreasure('lamp', aligned), false);
+  st.build = 0;
+  assert.equal(g.chargeTowerTreasure('lamp', aligned + 20), false);
+  assert.equal(g.chargeTowerTreasure('all', aligned), false);
+  assert.equal(g.chargeTowerTreasure('lamp', aligned), true);
+  assert.equal(g.chargeTowerTreasure('lamp', aligned), false);
+  assert.equal(L.summonUsesLeft(g, 'hanuman'), L.SUMMON_USES);
+  assert.equal(p.ammo, 0);
+  assert.equal(g.chargeTowerTreasure('mirror', aligned), true);
+  assert.equal(p.ammo, p.max);
 });
