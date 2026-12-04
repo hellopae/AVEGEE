@@ -79,3 +79,14 @@ test('B1-BT7: the escort guide who fell comes back after his recovery (the lefto
   combat.teaRest = { phase:'rest', recovery:true };              // a save that was already stuck (morale 50, no deadline, rest left over)
   assert.equal(actorStanding(bossGuideCombatant(g)), true);
 });
+
+test('B1-BT8: the enemy being chosen glows along its drawn shape - no rectangle outline / box-shadow on the target box any more', () => {
+  const wheel = readFileSync(new URL('../src/command-wheel.css', import.meta.url), 'utf8');
+  const result = readFileSync(new URL('../src/battle-result.css', import.meta.url), 'utf8');
+  const rule = wheel.match(/\.arena\.combat-arena \[data-foe-id\]\.choose-target\{[^}]*\}/)[0];
+  assert.doesNotMatch(rule, /outline:\s*[1-9]/);
+  assert.match(rule, /outline:0/);
+  assert.match(wheel, /choose-target :is\(img:not\(\.fx\),canvas\.combat-pose-atlas\)\{\s*filter:drop-shadow/);
+  assert.match(result, /\.fig\.foe\.is-target\{outline:0!important;box-shadow:none\}/);
+  assert.doesNotMatch(wheel, /@keyframes[^{]*foeGlow/);   // static glow: nothing to switch off for reduced motion
+});
