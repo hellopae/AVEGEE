@@ -13,5 +13,5 @@ test('F7: the battle window renders no enemy speech box (B.talk stays internal t
 test('F9: enemy plates are boxless in every state (stylesheet pinned, cache id bumped)', () => {
   const css = read('src/command-wheel.css'), html = read('index.html');
   assert.match(css, /\.arena\.combat-arena \.foe-group \.fig\.foe \.plate,[^{]*\{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important/);
-  assert.match(html, /src\/command-wheel\.css\?v=20261029-c1-v2-q3-t1bugs"/);
+  assert.match(html, /src\/command-wheel\.css\?v=20261029-c1-v2-q3-t1bugs-b1"/);
 });
