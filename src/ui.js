@@ -5365,8 +5365,8 @@ function openBattle(after) {
       await playSkillScene(action, action === 'teamJudgment' ? scenes.slice(0,1) : scenes, action === 'copperInferno' ? 900 : ['laborJudgment','shadowCleaver'].includes(action) ? 700 : 800);
       if (g.battle !== b || !dlg.open) return;
       const hits = action === 'teamJudgment' ? [...b.comboHits] : [{ actorId:who.id, kind:who.k, foeId:allDamage.foeId, dealt:allDamage.foe }];
-      // B1-BT2c (owner 3 Dec: "Yomathat does not rush in with the others"): the escort guide is not part of the combo's arithmetic (game.js teamCombo skips `guestGuide`, and the
-      // damage balance is not touched here), but he runs in with the team like everybody else: a hit with no number of his own, in the slot just before Yama's closing blow.
+      // B1-BT2c (owner 3 Dec: "Yomathat does not rush in with the others"): the escort guide runs in with the team. Since round 2 teamCombo gives him a real hit; this only adds a number-less
+      // hit (just before Yama's closing blow) in the rare case a combo has none for him.
       if (action === 'teamJudgment') {
         const guest = g.battleActors().find(a => a.guestGuide), aim = hits.find(h => h.foeId)?.foeId;
         if (guest && aim && !hits.some(h => h.actorId === guest.id)) hits.splice(Math.max(0, hits.findIndex(h => h.actorId === 'you')), 0, { actorId:guest.id, kind:guest.k, foeId:aim, dealt:0, visualOnly:true });

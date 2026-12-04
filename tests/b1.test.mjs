@@ -102,3 +102,19 @@ test('B1-BT4/BT5: the zone 2 deva boss (Kuroha) uses the redrawn sheet whose fra
   assert.equal(e['boss:asia:boss-tester'].src, 'img/boss-combat-v1/asia/boss-tester-v2.webp');
   assert.equal(e['boss:asia:boss-tester'].frameWidth, 576);
 });
+
+test('B1 round 2: the escort guide deals real damage in the team judgment - his own blow x the same crew multiplier, nobody else changes', async () => {
+  const { teamCombo, COMBO_CREW_MULT } = await import('../src/combat-skills.js');
+  const { effectiveAllyStats } = await import('../src/progression.js');
+  const training = {};
+  const taan = { id:'th:taan', k:'taan', kind:'taan', homeZone:'th' };
+  const guide = { id:'guide:th', k:'guide', kind:'guide', guestGuide:true, homeZone:'th' };
+  const stub = actors => ({ zone:'th', level:1, training, battleActors:() => actors,
+    allyStats: a => a?.guestGuide ? { ...effectiveAllyStats('taan', a.homeZone, training) } : effectiveAllyStats(a, 'th', training) });
+  const without = teamCombo(stub([{ id:'you' }, taan]));
+  const withGuide = teamCombo(stub([{ id:'you' }, taan, guide]));
+  const hit = withGuide.find(h => h.actorId === 'guide:th');
+  assert.equal(hit.damage, COMBO_CREW_MULT * effectiveAllyStats('taan', 'th', training).dmg);
+  assert.ok(hit.damage > 0);
+  assert.deepEqual(withGuide.filter(h => h.actorId !== 'guide:th'), without);   // everybody else's hit is exactly as before
+});
