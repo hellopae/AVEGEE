@@ -3,6 +3,8 @@ import {CREW_POWER,guardName} from './data.js';
 import {actorStanding} from './actor-recovery.js';
 import {WORKER_MODES,WORKER_RULES,workerHireCost,workerHireWhy,workerSheet,zoneWorkers} from './workers.js';
 import {PLERNG_WARRANT_FOOD} from './interrogation.js';
+import {MEDKIT,medkitCount,canUseMedkit,needsMedkit} from './medkit.js';   // B1 round 2: the medicine-box button
+import {bossGuideCombatant,bossGuideFollowing} from './boss-guides.js';
 import {foremanStarving} from './foreman.js';   // QUEST-DAM-B: a hungry Dam stops the foreman's work and waits for a rice ball (the same words a hungry worker shows)
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct=v=>Math.max(0,Math.min(100,Math.round(v??100)));
@@ -79,6 +81,9 @@ export function teamManageHtml(g,art,selected='',active='combat',{stand=art,abil
  const reapers=final
   ?[...g.finalTeamCandidates().map(a=>({a,worker:false})),...regional.filter(({a})=>a.k==='guard')]
   :regional.sort((a,b)=>rank(a.a)-rank(b.a));
+ // B1 round 2 (owner 4 Dec): the escort guide (a guest, not on the roster) has his own card here while he walks with the team, so he can be given a medicine box too
+ const guideActor=!final&&bossGuideFollowing(g)?bossGuideCombatant(g):null;
+ if(guideActor)reapers.push({a:guideActor,worker:false});
  const guard=reapers.find(({a})=>a.k==='guard')?.a;
  const memberKey=a=>final?a.id:a.k;
  const inParty=a=>party.includes(memberKey(a));
@@ -89,7 +94,7 @@ export function teamManageHtml(g,art,selected='',active='combat',{stand=art,abil
  });
  if(guard&&!final)slots.push(`<div class="personnel-slot is-guard" aria-label="${esc(guard.name)}">${icon(stand(guard)||art(guard))}</div>`);
  const renderCard=({a,worker})=>{
-  const s=teamStatus(g,a,worker),isGuard=a.k==='guard',picked=inParty(a);
+  const s=teamStatus(g,a,worker),isGuard=a.k==='guard',isGuide=!!a.guestGuide,picked=!isGuide&&inParty(a);
   const why=final&&!isGuard?g.finalTeamWhy(a):'';
   const canRest=worker?tea&&!a.teaRest:tea&&!a.reader&&actorStanding(a)&&(s.hp<100||s.hunger<100);
   return `<article class="personnel-member${a.id===selected?' is-selected':''}" data-team-card="${esc(a.id)}">
@@ -100,11 +105,12 @@ export function teamManageHtml(g,art,selected='',active='combat',{stand=art,abil
    ${worker?`<label class="personnel-duty">หน้าที่ <select data-team-mode="${esc(a.id)}">${Object.entries(WORKER_MODES).map(([key,label])=>`<option value="${key}" ${key===a.mode?'selected':''}>${esc(label)}</option>`).join('')}</select></label><small>${esc(s.duty)}</small>`
    :`<p class="personnel-ability">${CREW_POWER[a.k]?.icon?icon(CREW_POWER[a.k].icon):''}${esc(ability(a))}</p>`}
    <div class="personnel-care">
-    <button data-team-feed="${esc(a.id)}" aria-label="ให้ข้าวปั้น ${esc(a.name)}" title="ให้ข้าวปั้น" ${canFeedActor(g,a.id)?'':'disabled'}>${icon('img/item-food.webp')}</button>
+    ${worker||!needsMedkit(a)?'':`<button data-team-medkit="${esc(a.id)}" aria-label="ใช้กล่องยา ${esc(a.name)}" title="${medkitCount(g)>0?`กล่องยา (เหลือ ${medkitCount(g)}) · เติมเลือดเต็ม`:'ไม่มีกล่องยาในกระเป๋า'}" ${canUseMedkit(g,a.id)?'':'disabled'}>${icon('img/item-health.webp')}</button>`}
+    ${isGuide?'':`<button data-team-feed="${esc(a.id)}" aria-label="ให้ข้าวปั้น ${esc(a.name)}" title="ให้ข้าวปั้น" ${canFeedActor(g,a.id)?'':'disabled'}>${icon('img/item-food.webp')}</button>
     <button data-team-rest="${esc(a.id)}" aria-label="พักศาลาน้ำชา ${esc(a.name)}" title="พักศาลาน้ำชา" ${canRest?'':'disabled'}>${icon('img/st-tea.webp')}</button>
-    <button class="personnel-secondary" data-team-eat="${esc(a.id)}" ${canOrderCanteenMeal(g,a.id)?'':'disabled hidden'}>ไปกินที่โรงอาหาร</button>
+    <button class="personnel-secondary" data-team-eat="${esc(a.id)}" ${canOrderCanteenMeal(g,a.id)?'':'disabled hidden'}>ไปกินที่โรงอาหาร</button>`}
    </div>
-   ${worker?`<button class="personnel-secondary" data-team-dismiss="${esc(a.id)}">เลิกจ้าง</button>`:isGuard?`<b class="personnel-guard-status">${g.guardActive?.()?'พร้อมช่วยรบ':'เฝ้าประตู'}</b>`:
+   ${worker?`<button class="personnel-secondary" data-team-dismiss="${esc(a.id)}">เลิกจ้าง</button>`:isGuide?`<b class="personnel-guard-status">ผู้นำทาง · เดินไปกับทีม</b>`:isGuard?`<b class="personnel-guard-status">${g.guardActive?.()?'พร้อมช่วยรบ':'เฝ้าประตู'}</b>`:
    `<button class="personnel-pill${picked?'':' gold'}" data-team-party="${esc(memberKey(a))}" aria-pressed="${picked}" ${!picked&&(party.length>=max||why)?'disabled':''} title="${esc(why)}">${picked?'ออกจากทีมต่อสู้':'เข้าทีมต่อสู้'}</button>`}
    </div></article>`;
  };

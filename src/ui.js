@@ -564,6 +564,7 @@ function openTeamManage(selected=''){
     bindPersonnelTabs(dlg,tab=>{active=tab;});
     const done=ok=>{if(ok){sfx('coin');paint();refresh();}};
     dlg.querySelectorAll('[data-team-feed]').forEach(b=>b.onclick=()=>done(g.feedActor(b.dataset.teamFeed)));
+    dlg.querySelectorAll('[data-team-medkit]').forEach(b=>b.onclick=()=>done(g.useMedkit(b.dataset.teamMedkit)));   // B1 round 2: กล่องยา
     dlg.querySelectorAll('[data-team-eat]').forEach(b=>b.onclick=()=>{if(g.eatAtCanteen(b.dataset.teamEat)){dlg.close();refresh();}});
     dlg.querySelectorAll('[data-team-rest]').forEach(b=>b.onclick=()=>done(worker(b.dataset.teamRest)?g.restWorkerAtTea(b.dataset.teamRest):g.restActor(b.dataset.teamRest)));
     dlg.querySelectorAll('[data-team-dismiss]').forEach(b=>b.onclick=()=>done(g.dismissWorker(b.dataset.teamDismiss)));

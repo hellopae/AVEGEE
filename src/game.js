@@ -8,6 +8,7 @@ import { QUEST_FIGHTS, questFightFoes } from './quest-fights.js';
 import { COMBAT_SKILLS, skillForActor, skillBelongsTo, skillUnlocked, skillEffect, grantProtection, absorbShield, attackBuff, teamCombo, applyCombo } from './combat-skills.js';
 import { partyCap, selectablePartyMax, scaleEncounter } from './party-balance.js';
 import { rollFrontierFoeCount, FRONTIER_REWARD_SCALE } from './encounter-balance.js';
+import {useMedkit} from './medkit.js';
 import {startTeaRest,advanceTeaRest,startRecoveryTeaRest,finishRecoveryRest} from './tea-staff-rest.js';
 import { WANTHONG } from './z1-wanthong.js';   // T5'/1
 import { YOMATHAT } from './z1-yomathat.js';   // T5'/2-3
@@ -6042,6 +6043,7 @@ const API = {
   },
 
   feedActor(id) {const ok=feedActor(this,id);if(ok){this.save();this.onChange();}return ok;},
+  useMedkit(id) {const ok=useMedkit(this,id);if(ok){this.save();this.onChange();}return ok;},   // B1 round 2: the team page's medicine-box button (src/medkit.js)
   eatAtCanteen(id) {const ok=orderCanteenMeal(this,id);if(ok){this.save();this.onChange();}return ok;},
   setWorkerServeTarget(id,target) {const ok=setWorkerServeTarget(this,id,target);if(ok){this.save();this.onChange();}return ok;},
   orderRice(key,n) {return orderRice(this,key,n);},

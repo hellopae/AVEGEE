@@ -118,3 +118,32 @@ test('B1 round 2: the escort guide deals real damage in the team judgment - his 
   assert.ok(hit.damage > 0);
   assert.deepEqual(withGuide.filter(h => h.actorId !== 'guide:th'), without);   // everybody else's hit is exactly as before
 });
+
+test('B1 round 2: the medicine-box button fills HP, ends the recovery rest, spends one box, and works for the escort guide', async () => {
+  const { useMedkit, canUseMedkit, MEDKIT, medkitKey } = await import('../src/medkit.js');
+  const { teamManageHtml } = await import('../src/team-hud.js');
+  const taan = { id:'th:taan', k:'taan', kind:'taan', homeZone:'th', morale:0, hunger:100, recoverUntil:Date.now() + 90000,
+    teaRest:{ phase:'rest', recovery:true, zone:'th', returnAt:[10, 20], until:Date.now() + 90000 } };
+  const nira = { id:'global:nira', k:'nira', kind:'nira', homeZone:'global', morale:40, hunger:100, reader:true };
+  const combat = { morale:0, recoverUntil:Date.now() + 90000, teaRest:{ phase:'rest', recovery:true, returnAt:[0, 0] } };
+  const g = { zone:'th', battle:null, over:false, inventory:{ healthLarge:1, health:2 }, roster:{ [taan.id]:taan, [nira.id]:nira }, crew:[taan, nira], guard:null,
+    stations:[], party:{ members:['taan'] }, partyMax:() => 2, workers:() => [], finalTeamSelection:() => false,
+    bossGuides:{ version:2, zones:{ th:{ won:true, praised:true, welcomed:true, following:true, farewell:false, combat } } } };
+  assert.equal(MEDKIT.cost, 1);
+  assert.equal(medkitKey(g), 'health');                       // the plain box is spent first
+  // the card shows the button on a hurt teammate, on Nira, and on the guide
+  const html = teamManageHtml(g, a => 'a.webp', '', 'combat');
+  assert.equal((html.match(/data-team-medkit=/g) || []).length, 3);
+  assert.match(html, /data-team-medkit="guide:th"/);
+  assert.equal(useMedkit(g, 'th:taan'), true);
+  assert.equal(taan.morale, 100); assert.equal(taan.recoverUntil, 0); assert.equal(taan.teaRest, null);
+  assert.deepEqual([g.inventory.health, g.inventory.healthLarge], [1, 1]);
+  assert.equal(useMedkit(g, 'guide:th'), true);
+  assert.equal(combat.morale, 100); assert.equal(combat.recoverUntil, 0); assert.equal(combat.teaRest, null);
+  assert.equal(useMedkit(g, 'th:taan'), false);               // full HP: nothing to do, nothing spent
+  assert.equal(g.inventory.health, undefined);
+  assert.equal(canUseMedkit({ ...g, battle:{} }, 'global:nira'), false);   // never inside a fight
+  assert.equal(useMedkit(g, 'global:nira'), true);
+  assert.equal(g.inventory.healthLarge, undefined);           // the large box went last
+  assert.equal(useMedkit({ ...g, inventory:{} }, 'global:nira'), false);
+});
