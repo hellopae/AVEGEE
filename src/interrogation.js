@@ -57,6 +57,9 @@ export function revealOneIssue(soul){
   return {kind:'truth',text};
 }
 
+// Owner-reviewed Eastern cases explicitly use these testimony styles.
+const reviewedTestimony = Object.freeze({ A10:'concealing', A15:'resisting', A16:'concealing' });
+
 /** Trait distribution rule (P2). Everything is read from the case data a soul carries on entering court —
  *  never from evidence the player has since uncovered — so the colour is the same before and after questioning.
  *  Priority: ดื้อ (แดง) → ปิดบัง (ม่วง) → ปฏิเสธเสียงแข็ง (แดง) → ยอมรับ (เขียว). */
@@ -74,6 +77,7 @@ export function traitKeyFor(soul,def=null){
   const pure=def?(kind==='innocent'||kind==='deva'):s.pure;
   const denies=def?(Array.isArray(def.claims)&&def.claims.some(l=>l?.kind==='deny')):false;
   if(resist&&!calm&&!pure)return 'resisting';
+  if(def && reviewedTestimony[def.k])return reviewedTestimony[def.k];
   if(merits.some(m=>m?.fake===true)||(typeof secret==='string'&&secret.trim())||heavyHiddenOf(hiddenDeeds,()=>true)>=TRAIT_RULE.heavyHidden)return 'concealing';
   const deniesNow=denies||(Array.isArray(s.lines)&&s.lines.some(l=>l?.kind==='deny'));
   const seenDeeds=def?(def.seen||[]):(s.deeds||[]).filter(d=>d&&d.known!==false);
@@ -82,14 +86,69 @@ export function traitKeyFor(soul,def=null){
   if(!kind&&!pure&&!s.hard&&!!s.denied)return 'resisting';   // generated cases: denied the heaviest charge on entry
   return 'accepting';
 }
-/** Locks the colour once. Existing values (saved or locked earlier) are never recomputed. */
+/** Keep saved colours and apply the owner's revised styles to the three Eastern cases. */
 export function lockSoulTrait(soul,def=null){
-  if(soul&&typeof soul==='object'&&!(soul.traitKey in traits))soul.traitKey=traitKeyFor(soul,def);
+  if (!soul || typeof soul !== 'object') return soul;
+  if ((def && reviewedTestimony[def.k]) || !(soul.traitKey in traits)) soul.traitKey=traitKeyFor(soul,def);
   return soul;
 }
 /** Locked at court entry (`soul.traitKey`); a soul that was never locked reads the same rule without storing it. */
 export function spiritTrait(soul){
   return traits[soul?.traitKey]||traits[traitKeyFor(soul)];
+}
+
+const resistingLines = [
+  'ข้าจะพูดให้ชัด ข้าไม่รับข้อกล่าวหาของท่าน',
+  'จะถามอีกกี่ครั้งก็เหมือนเดิม เรื่องนี้ไม่ใช่ฝีมือข้า',
+  'ข้าไม่กลัวตราของศาล ใครกล่าวหาก็ให้มาพูดต่อหน้าข้า',
+  'ถ้าท่านคิดว่ารู้เรื่องทั้งหมด ก็เอาหลักฐานออกมา',
+];
+const concealingLines = [
+  'มีคนจำผิดแล้ว เรื่องในสำนวนไม่เกี่ยวกับข้า',
+  'เรื่องนั้นข้าเพิ่งได้ยินจากท่านเหมือนกัน',
+  'ท่านถามผิดคนแล้ว ข้าไม่มีส่วนกับเรื่องที่เขาเล่า',
+  'คำให้การเดิมของข้าตรงทุกอย่าง ข้าไม่มีอะไรจะเพิ่ม',
+];
+const confession = deed => `ข้ายอมรับว่าข้า${deed.t}`;
+const knownWrongdoing = soul => (soul.deeds || []).filter(deed => deed.known && Number(deed.w) > 0);
+
+export function soulTestimonyLine(soul, line) {
+  if (soul.pure || soul.storyHearing || (reviewedTestimony[soul.case] && !soul.back)) return line.t;
+  const trait = spiritTrait(soul).key;
+  if (trait !== 'accepting') {
+    if (line.kind === 'deny' || line.kind === 'boast') return line.t;
+    const lines = trait === 'resisting' ? resistingLines : concealingLines;
+    return lines[(line.i || 0) % lines.length];
+  }
+  if (line.kind === 'plea') return line.t;
+  const linked = soul.deeds?.[line.deedIndex];
+  if (linked && !linked.known) return 'ข้ายังมีเรื่องที่ต้องรับผิดอีก ขอให้ท่านฟังข้าให้จบ';
+  const known = knownWrongdoing(soul);
+  const deed = linked || known.find(entry => line.t.includes(entry.t));
+  if (deed && Number(deed.w) > 0) return confession(deed);
+  if (line.kind === 'deny') return known[0] ? confession(known[0]) : 'ข้าจะเล่าตามที่เกิดขึ้นทุกอย่าง';
+  const truthful = [
+    'เรื่องที่เกิดขึ้นเป็นความรับผิดของข้า',
+    'ถ้าคำให้การยังมีส่วนที่ไม่ครบ ข้าจะตอบให้หมด',
+    'ข้าเสียใจกับสิ่งที่ทำและพร้อมรับคำตัดสิน',
+    'ข้าพร้อมให้ท่านตรวจทั้งสิ่งที่ข้าทำและผลที่เกิดขึ้น',
+  ];
+  return truthful[(line.i || 0) % truthful.length];
+}
+
+export function soulTestimonyLog(soul) {
+  const log = soul.said || [];
+  if (soul.pure || soul.storyHearing || !soul.lines?.length) return log;
+  const trait = spiritTrait(soul).key;
+  const existing = log[0];
+  if (existing?.kind === 'deny' || existing?.kind === 'confess') {
+    const deed = knownWrongdoing(soul)[0];
+    const text = trait === 'accepting' ? deed ? confession(deed) : 'ข้าพร้อมเล่าเรื่องทั้งหมดตามจริง'
+      : trait === 'resisting' ? 'ข้าไม่กลัวคำถามของท่าน ข้าไม่ยอมรับข้อกล่าวหาพวกนี้'
+      : 'เรื่องที่กล่าวหามาไม่เกี่ยวกับข้า มีคนจำผิดแน่';
+    return [{ kind:trait === 'accepting' ? 'confess' : 'deny',text }, ...log.slice(1)];
+  }
+  return log;
 }
 
 /** Operational bonuses cannot turn a wrong destination or excessive/short sentence into justice. */

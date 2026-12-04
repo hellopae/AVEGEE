@@ -24,7 +24,7 @@ import { SKILL_ICONS, skillScenes, SKILL_CAST_MS } from './combat-skill-assets.j
 import {weatherEnabled,setWeatherEnabled} from './map-ambient.js?v=mapfx-k1d';
 import { soulPoseForPress, soulPoseForScare, soulPoseAssets, soulCardForScare } from './soul-poses.js';
 import {teaStaff,STAFF_TEA_REST_MS} from './tea-staff-rest.js';
-import {traitForKeeper} from './interrogation.js';
+import {traitForKeeper,soulTestimonyLine,soulTestimonyLog} from './interrogation.js';
 import {teamHudHtml,teamManageHtml,personnelDialogHtml,bindPersonnelTabs,hireWorkerCardsHtml} from './team-hud.js';
 import {WORKER_RULES} from './workers.js';
 import {beginMapTravel,advanceMapTravel,finishMapTravel,skipMapTravel,cancelMapTravel,KAN_HANDOFF} from './map-travel.js';
@@ -1030,7 +1030,7 @@ function sideBody() {
       const rec = q.case ? publicDossier(q, 'row-truth') : q.deeds.filter(d => d.known)
         .map(d => `<div class="row-truth">${SINS[d.s].name} · ${esc(d.t)} · ${weightLabel(d.w)}</div>`).join('')
         || '<div class="row-truth">สำนวนว่างเปล่า</div>';
-      const said = q.said.map(x => `<div class="row-truth ${SAID_STYLE[x.kind] || ''}">${esc(x.text)}</div>`).join('')
+      const said = soulTestimonyLog(q).map(x => `<div class="row-truth ${SAID_STYLE[x.kind] || ''}">${esc(x.text)}</div>`).join('')
         || '<div class="row-truth">...เขาก้มหน้าไม่พูดอะไร</div>';
       return profile(soulKey(q.sp || 7), q.who, `สำนวน #${String(q.id).padStart(3, '0')} · รอคิว ${q.waited} วาระ`,
           q.hard ? 'สำนวนหนาผิดปกติ — คดีนี้ถูกกับผิดปนกัน' : 'รอขึ้นแท่นพิพากษา')
@@ -1501,7 +1501,7 @@ function drawOverlay() {
     `<span class="who">นิรา · สำนวน #${String(s.id).padStart(3, '0')}</span>ผู้ตายเป็น<b>${esc(s.name || s.who)}</b>${rec}`);
   if (nira) nm.dataset.follow = 'nira';        // เธอเดินเตร็ดเตร่ หมุดต้องตามหัวไปทุกเฟรม
 
-  const said = s.said.slice(-6).map(x =>
+  const said = soulTestimonyLog(s).slice(-6).map(x =>
     `<div class="line ${SAID_STYLE[x.kind] || ''}">${SAID_ICON[x.kind] || ''} ${esc(x.text)}</div>`).join('')
     || '<div class="line">...เขาก้มหน้าไม่พูดอะไร</div>';
   const hasNew = s.said.some(x => x.kind === 'truth' || x.kind === 'confess' || x.kind === 'false');
@@ -3187,7 +3187,7 @@ function openTrial(initialError = '') {
     const opt = `<h4>${s.case ? esc(t('trial.chooseIssue')) : 'ข้ออ้างของเขา — เลือกข้อที่ขัดกับสำนวน'}</h4>` + s.lines.map(l => {
       const cls = !l.used ? '' : l.kind === 'solid' ? 'miss' : 'hit';
       return `<button class="say ${cls}${roarHint === l.i && !l.used ? ' roar-hint' : ''}" style="${roarHint === l.i && !l.used ? 'outline:3px solid #e9b448' : ''}" data-line="${l.i}" ${l.used || s.presses <= 0 ? 'disabled' : ''}
-        >${roarHint === l.i && !l.used ? '💢 ' : ''}${l.used ? (l.kind === 'solid' ? '✗ ' : '✓ ') : ''}“${esc(l.t)}”</button>`;
+        >${roarHint === l.i && !l.used ? '💢 ' : ''}${l.used ? (l.kind === 'solid' ? '✗ ' : '✓ ') : ''}“${esc(soulTestimonyLine(s, l))}”</button>`;
     }).join('');
 
     const foePose = Date.now() < fearUntil && activeSoulPose || Date.now() < powerPoseUntil && powerPose || null;
@@ -3239,7 +3239,7 @@ function openTrial(initialError = '') {
 
           <div class="hud-card">
             <h4>${esc(t('trial.saveRecord'))}</h4>
-            <div class="hud-log">${s.said.slice(-6).map(x =>
+            <div class="hud-log">${soulTestimonyLog(s).slice(-6).map(x =>
               `<div class="${x.kind === 'truth' || x.kind === 'confess' ? 'hi' : ''}">${esc(x.text)}</div>`).join('')
               || '<div>ยังไม่มีอะไร — เขายืนก้มหน้าอยู่เฉย ๆ</div>'}</div>
           </div>

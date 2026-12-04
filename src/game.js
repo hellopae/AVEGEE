@@ -1349,25 +1349,27 @@ const API = {
     const sealed = soul.deeds.filter(d => d.known && d.visible === false);
     sealed.forEach(d => { d.visible = true; out.push({ kind: 'truth', text: `📂 นิราเปิดรายการกรรมชั้นแรก — ${d.t}` }); });
 
+    const accepting = spiritTrait(soul).key === 'accepting';
     if (L.kind === 'deny') {
       // จนมุม — เรื่องที่สำนวนไม่ได้เขียนไว้โผล่ออกมาเอง ไม่ต้องเสียพลังสักอย่าง
       const hidden = this.pressDeeds(soul, L)[0];
-      if (!soul.storyHearing) out.push({ kind: 'confess', text: `⚖️ ${pickFresh(CRACK_LINES, this.recentLines)}` });   // FB3-EV1: nobody is "caught red-handed" in Sita's hearing - the file is what is wrong
-      // สำนวนที่เขียนมือมีบทของตัวเอง — ใช้บทนั้นแทนบทกลาง
-      if (L.reveal) out.push({ kind: 'truth', text: L.reveal });
+      // Preserve the same draw for seeded replays. Scripted hearings already skip the generic reaction.
+      if (!soul.storyHearing) pickFresh(CRACK_LINES, this.recentLines);
+      if (L.reveal) out.push({ kind:'truth', text:L.reveal });
       if (hidden) {
         hidden.known = true;
-        if (!L.reveal) out.push({ kind: 'truth', text: Number.isInteger(L.deedIndex) || L.sin
-          ? `"${voice('{i}ยอมรับเรื่องนี้{p}', soul.sex)}" — ${hidden.t}`
-          : `"${voice('...จริง ๆ แล้วยังมีอีกเรื่องหนึ่ง{p}', soul.sex)}" — ${hidden.t}` });
-        else out.push({ kind: 'truth', text: `เปิดเพิ่มในสำนวน — ${hidden.t}` });
+        hidden.visible = true;
+        if (accepting && !soul.storyHearing && !L.reveal)
+          out.push({ kind:'truth', text:`"${voice('{i}ยอมรับเรื่องนี้{p}', soul.sex)}" — ${hidden.t}` });
+        else out.push({ kind:'truth', text:`นิราเปิดข้อเท็จจริงในสำนวน — ${hidden.t}` });
       } else if (soul.denied) {
-        out.push({ kind: 'truth', text: `"${voice(`ที่{i}ปฏิเสธเรื่อง${soul.denied} — {i}ทำจริง{p}`, soul.sex)}"` });
+        const disputed = soul.denied;
         soul.denied = null;
-      } else if (soul.storyHearing) {
-        // FB3-EV1: Sita's `deny` has nothing hidden to confess - the reveal above (what Nira sees in the file) is all, never "everything in the file was right"
-      } else {
-        out.push({ kind: 'truth', text: `"${voice('{i}พูดเกินไปเอง{p} ในสำนวนนั้นถูกทั้งหมดแล้ว', soul.sex)}"` });
+        out.push(accepting
+          ? { kind:'confess', text:`"${voice('{i}ยอมรับเรื่องนี้{p}', soul.sex)}" — ${disputed}` }
+          : { kind:'truth', text:`นิราพบหลักฐานในสำนวน — ${disputed}` });
+      } else if (!soul.storyHearing && !L.reveal) {
+        out.push({ kind:'hint', text:accepting ? 'นิราบันทึกคำยืนยันไว้แล้ว' : 'เขายังยืนยันคำให้การเดิม' });
       }
 
     } else if (L.kind === 'boast') {
@@ -1379,9 +1381,9 @@ const API = {
     } else if (L.kind === 'plea') {
       // คดีที่ถูกกับผิดปนกัน — จี้แล้วเจอด้านที่ทำให้เห็นใจ
       const hidden = this.pressDeeds(soul, L);
-      if (L.reveal) out.push({ kind: 'confess', text: `⚖️ ${L.reveal}` });
+      if (L.reveal) out.push({ kind:accepting ? 'confess' : 'truth', text:`⚖️ ${L.reveal}` });
       if (hidden.length) {
-        hidden.forEach(d => { d.known = true; out.push({ kind: 'truth', text: `⚖️ เขาเล่าต่อจนจบ — ${d.t}` }); });
+        hidden.forEach(d => { d.known = true; out.push({ kind:'truth', text:`⚖️ ${accepting ? 'เขาเล่าต่อจนจบ' : 'นิราตรวจพบเพิ่มเติม'} — ${d.t}` }); });
       } else if (!L.reveal) {
         out.push({ kind: 'truth', text: '⚖️ เขาเล่าซ้ำอีกรอบ ไม่มีอะไรเพิ่มจากที่พูดไปแล้ว' });
       }

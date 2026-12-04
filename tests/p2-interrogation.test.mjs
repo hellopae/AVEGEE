@@ -7,7 +7,7 @@ import {ALL_CASES,CASES} from '../src/cases.js';
 import {Z2_KIN} from '../src/z2-events.js';
 import {Z3_KIN} from '../src/z3g-kin.js';
 import {Z4_STORY_CASES,Z4_KIN} from '../src/z4c-cases.js';   // T8b
-import {spiritTrait,traitKeyFor,lockSoulTrait,keeperWorkPlan,hiddenIssues,revealOneIssue,TRAIT_KEYS} from '../src/interrogation.js';
+import {spiritTrait,traitKeyFor,lockSoulTrait,keeperWorkPlan,hiddenIssues,revealOneIssue,TRAIT_KEYS,soulTestimonyLine,soulTestimonyLog} from '../src/interrogation.js';
 import {kanOrbHtml} from '../src/interrogation-ui.js';
 import {soulTraitGuide,keeperTeamGuide,firstInterrogationLesson,sentencingChapters} from '../src/sentencing-guide.js';
 
@@ -162,4 +162,22 @@ test('P2 case 15: the false-charity merit and its boast claim replace the old ch
  const s2=(()=>{const h=game();h.zone='th';h.casesDone=1;h.spawns=3;h.usedCases=ALL_CASES.map(x=>x.k).filter(k=>k!=='novice');const x=h.nextNamedCase([]);h.queue=[x];x.courtDisembarked=true;h.cancelCourtArrival?.(x.id);return [h,x];})();
  const [h,x]=s2,idx=x.lines.findIndex(l=>l.kind==='boast');const out=h.press(x,idx);
  assert.ok(out?.some(l=>l.kind==='truth'||l.kind==='confess'),'pressing the boast reveals');assert.ok(x.merits.find(m=>m.fake).exposed);
+});
+
+test('S2: all named case prompts can be shown by colour without mutating claims or the saved log',()=>{
+ for (const soul of namedSouls()) {
+   const lines=structuredClone(soul.lines), log=structuredClone(soul.said);
+   assert.ok(soul.lines.every(line=>typeof soulTestimonyLine(soul,line)==='string' && soulTestimonyLine(soul,line).trim()),soul.case);
+   assert.ok(soulTestimonyLog(soul).length, soul.case);
+   assert.deepEqual(soul.lines,lines,soul.case);
+   assert.deepEqual(soul.said,log,soul.case);
+ }
+ for (const traitKey of TRAIT_KEYS) {
+   const soul={traitKey,deeds:[{t:'โกงเงินบริษัท',known:true,w:4}],said:[{kind:'deny',text:'ไม่ได้ทำ'}]};
+   const line={kind:'solid',i:0,t:'ข้าขอยอมรับว่าโกงเงินบริษัท'};
+   soul.lines=[line];
+   assert.equal(soulTestimonyLog(soul)[0].kind,traitKey==='accepting'?'confess':'deny');
+   if (traitKey==='accepting') assert.match(soulTestimonyLine(soul,line),/ยอมรับ.*โกงเงินบริษัท/);
+   else assert.doesNotMatch(soulTestimonyLine(soul,line),/ยอมรับว่าโกง/);
+ }
 });
