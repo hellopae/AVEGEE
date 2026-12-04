@@ -2764,7 +2764,8 @@ const clockUnlocked = () => !!(g.abilities?.cooldownClock || g.inventory?.cooldo
 const crewArt = (c, pose = '') => c.k==='summon'
   ? (LAMP.summonerOf(c.summonKey)?.art?.[pose === '-profile' ? 'icon' : 'battle'] || LAMP.summonerOf(c.summonKey)?.art?.battle)   // FB3-EV5: the helper's own drawing (img/summon/battle-<key>.webp · icon-<key>.webp) - saved under that name it replaces the placeholder
   : c.k==='guide'
-  ? (c.artKey ? artUrl(c.artKey + (pose === '-profile' ? '-profile' : ''), 'png', c.homeZone) : artUrl('zone-boss','png',c.homeZone))   // T6/4: Zone 2's guest is Musashi (his own drawing)
+  ? (c.artKey ? artUrl(c.artKey + (pose === '-profile' ? '-profile' : ''), 'png', c.homeZone)
+    : c.homeZone === 'th' ? 'img/zone-boss-guide-v2.webp' : artUrl('zone-boss','png',c.homeZone))
   : artUrl('crew-' + c.k + pose, 'png', c.homeZone) || artUrl('crew-' + c.k, 'png', c.homeZone);
 function battleTurnOrderHtml(b) {
   if(!b.turnQueue||b.over)return '';
@@ -4507,7 +4508,7 @@ function openBattle(after) {
   // The camera never changes game rules or timers: it only reacts to the same phase changes the fight already has.
   // Codex's drawn combat animations (img/combat-animation-v1): read-only — only used to time the camera impact to the attack's contact frame.
   let animSprites = null;
-  if (typeof fetch === 'function') fetch('img/combat-animation-v1/manifest.json?v=night-v1-p9-ko-c-fb3t2-c9').then(r => r.ok ? r.json() : null).then(j => { animSprites = j?.sprites || null; }).catch(() => {});
+  if (typeof fetch === 'function') fetch('img/combat-animation-v1/manifest.json?v=night-v1-p9-ko-c-fb3t2-c9-b1art').then(r => r.ok ? r.json() : null).then(j => { animSprites = j?.sprites || null; }).catch(() => {});
   const strikeOf = key => { const rec = animSprites && key && (animSprites[`${key}:attack`] || animSprites[key]); return strikeTime(rec?.modes?.attack?.durations); };
   const impactLead = key => { const t = strikeOf(key); return t == null ? undefined : Math.max(150, t - (Date.now() - phaseAt)); };
   const actorKeyOf = a => !a ? 'you' : a.id === 'you' ? 'you' : crewBattleKey(a);
@@ -5092,7 +5093,7 @@ function openBattle(after) {
         const ko=koInfo.get(c.id), koMode=ko?.pose&&(ko.phase==='fall'||ko.phase==='down');
         const mode=koMode?'ko':phase==='foe'&&hits.has(c.id)?'hurt':attacking?'attack':'idle';
         const atlasKey=c.guestGuide?(c.artKey?`boss:${c.homeZone}:musashi`:`boss:${c.homeZone}:zone-boss`):`crew:${c.k==='nira'?g.zone:c.homeZone||g.zone}:${c.k}`;
-        entries.push({root,key:atlasKey,face:c.guestGuide?-1:teamAtlasFace(atlasKey,mode),mode,startedAt:mode==='ko'?koSince(b,c.id):mode==='idle'?key.length*271:mode==='hurt'?hurtStart():(dash?.poseAt||phaseAt)});
+        entries.push({root,key:atlasKey,face:c.guestGuide?-foeAtlasFace(atlasKey,mode):teamAtlasFace(atlasKey,mode),mode,startedAt:mode==='ko'?koSince(b,c.id):mode==='idle'?key.length*271:mode==='hurt'?hurtStart():(dash?.poseAt||phaseAt)});
       }
       if(koInfo.get('you')?.pose&&['fall','down'].includes(koInfo.get('you').phase))entries.push({root:stage.querySelector('.fig.you'),key:koInfo.get('you').key,mode:'ko',startedAt:koSince(b,'you')});
       else if(phase==='foe'&&b.dmg?.you>0)entries.push({root:stage.querySelector('.fig.you'),key:`yama:${g.outfit||g.zone}`,mode:'hurt',startedAt:hurtStart()});

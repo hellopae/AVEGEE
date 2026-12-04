@@ -44,7 +44,10 @@ test('B1-BT3a: our crew standing pictures drawn facing left are mirrored to face
   assert.equal(f.teamAtlasFace('crew:th:boon', 'idle'), 1);   // stands square to the camera: left alone
   assert.equal(f.foeAtlasFace('crew:asia:plerng', 'idle'), 1);   // enemy side: the left-facing standing picture already looks at our team
   assert.equal(f.foeAtlasFace('crew:asia:plerng', 'attack'), -1);
-  assert.match(ui, /face:c\.guestGuide\?-1:teamAtlasFace\(atlasKey,mode\)/);
+  assert.match(ui, /face:c\.guestGuide\?-foeAtlasFace\(atlasKey,mode\):teamAtlasFace\(atlasKey,mode\)/);
+  assert.equal(f.foeAtlasFace('boss:th:zone-boss', 'idle'), -1);
+  assert.equal(f.foeAtlasFace('boss:th:zone-boss', 'attack'), 1);
+  assert.equal(f.teamNeedsMirror('img/zone-boss-guide-v2.webp'), false);
 });
 
 test('B1-BT3b: the zone 2 Guard (Guan Yu) card is drawn facing right, so the default mirror is switched off for that one file', async () => {

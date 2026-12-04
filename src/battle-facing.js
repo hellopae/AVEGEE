@@ -12,6 +12,7 @@
 /** ภาพฝั่งเราที่วาดหันขวามาอยู่แล้ว → ห้ามพลิก */
 export const TEAM_DRAWN_FACING_RIGHT = new Set([
   'hero-yama-west', 'hero-yama-west-atk-R',
+  'zone-boss-guide',
   'char-home67', // The revised map and battle standee faces right, like his walking frames.
   'crew-guard', 'crew-taan-west', 'crew-plerng-west', 'crew-kan-west', 'crew-boon-west', 'crew-dam-west', 'crew-guard-west',   // โซน 3: ใบงาน 30B #12/#28
   // FB3-EV5 (owner 26 Nov: a called helper stands in OUR team and must face right): the helpers' battle pictures, judged one by one from the drawing (sheet Output/Review/2026-11-26-fb3-t4/facing-summon.jpg).
@@ -60,7 +61,7 @@ export const TRIAL_SOUL_DRAWN_FACING_RIGHT = new Set([
 
 /** FB3-EV13: แผ่นท่าต่อสู้ของบอส (img/boss-combat-v1) ที่ "ท่ายืน (idle)" วาดหันขวา แต่ท่าตี/โดนตีของแผ่นเดียวกันหันซ้าย — วาดกลับด้านตอนแสดงเฉพาะท่ายืน
  *  (กุญแจ = คีย์ในไฟล์ combat-animation-v1/manifest.json) · วาดท่ายืนใหม่ให้หันซ้ายเมื่อไร ลบบรรทัดนี้ */
-export const ATLAS_IDLE_DRAWN_FACING_RIGHT = new Set(['boss:cyberhell:boss-frontier']);
+export const ATLAS_IDLE_DRAWN_FACING_RIGHT = new Set(['boss:th:zone-boss', 'boss:cyberhell:boss-frontier']);
 /** ศัตรูที่เล่นท่าจากแผ่นท่า: face = -1 พลิกกระจก (ยมทูตที่ถูกสะกดจิตวาดหันขวา · ท่ายืนที่วาดหันขวา) · 1 = ตามที่วาด (ศัตรูวาดหันซ้ายมา) */
 /** B1-BT3a (owner 3 Dec "our Yomathoot all face the wrong way, make them face right"): the crew's attack / hurt poses are drawn facing RIGHT, but several of their STANDING
  *  pictures (the `crew:<zone>:<k>:idle` atlases, drawn as-is on our side) are drawn facing LEFT, so a crew member turned his back on the foe the moment he stopped attacking.

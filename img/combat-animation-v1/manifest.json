@@ -542,7 +542,7 @@
       }
     },
     "boss:th:zone-boss": {
-      "src": "img/boss-combat-v1/th/zone-boss.webp",
+      "src": "img/boss-combat-v1/th/zone-boss-v2.webp",
       "frameWidth": 384,
       "frameHeight": 512,
       "cols": 3,
