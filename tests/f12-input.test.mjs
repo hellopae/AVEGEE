@@ -69,7 +69,10 @@ test('Border 1–2 draws the bridge rail above Yama without the temporary tree l
  try{
   await settle();drawn.length=0;captureDraw=true;tick();captureDraw=false;
   const cam=frontierCameraTarget(size,800,pos(g),false,layout.zoomLevels[0]);
-  const railDraw=drawn.findIndex(a=>a[0]?.src===rail.src&&a[1]===Math.round(cam.x+rail.x*cam.scale));
+  // N3b: the near rail is drawn in vertical strips (route-scenery stripPiece, 9-argument drawImage, dest x = a[5]); the strip that covers Yama's x is the one that must occlude him
+  const {unit}=rail.stripDepth,strip=Math.floor((1190-rail.x)/unit),wantX=cam.x+(rail.x+strip*unit)*cam.scale;
+  assert.ok(drawn.filter(a=>a[0]?.src===rail.src).length>=3,'the rail is drawn as strips');
+  const railDraw=drawn.findIndex(a=>a[0]?.src===rail.src&&Math.abs(a[5]-wantX)<=1.5);
   const heroDraw=drawn.findIndex(a=>/hero-yama|yama.*walk|hero.*walk/.test(a[0]?.src||''));
   assert.ok(railDraw>=0,'near rail was drawn');
   assert.ok(heroDraw>=0,'Yama was drawn');
