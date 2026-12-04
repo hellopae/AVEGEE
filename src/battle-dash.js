@@ -1,5 +1,6 @@
 // B1: stage-local opaque bounds; no combat arithmetic or random rolls here.
-const MELEE_ACTIONS = new Set(['atk', 'strike', 'guard', 'crew:taan', 'crew:dam', 'helper:attack']);   // FB3-EV5: a standing helper's plain blow runs at the foe like a teammate's
+const MELEE_ACTIONS = new Set(['atk', 'strike', 'guard', 'flameCharge', 'crew:taan', 'crew:dam', 'helper:attack']);   // FB3-EV5: a standing helper's plain blow runs at the foe like a teammate's
+/** B1-BT1a: 'flameCharge' (พุ่งชนเพลิง) runs INTO the foe like a blow; it used to be a fire effect thrown from where Yama stood. */
 export const isMeleeAction = action => MELEE_ACTIONS.has(action);
 export function planDash(source, target, gap = 8) {
   const right = (target.l + target.r) >= (source.l + source.r);

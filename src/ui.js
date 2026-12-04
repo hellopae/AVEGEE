@@ -4577,6 +4577,7 @@ function openBattle(after) {
     }
     root.style.setProperty('z-index', depth(dash.source.b + dash.position.y), 'important');
   };
+  const LEAD_CUT_ACTIONS = new Set(['guard', 'flameCharge']);   // B1-BT1a: the move's own card plays first, then the runner launches
   const runDash = async ({ side = 'you', key, targetImage, contact, pose, travel, onHit, onFinish, action, crew, displayOnly = false, visualSkill = null }) => {
     const b = g.battle, stage = dlg.querySelector('.combat-arena');
     if (!b || !stage) return;
@@ -4606,9 +4607,9 @@ function openBattle(after) {
     dash = { side, key, depths, actor:side === 'you' ? g.battleActors().find(a => keyOfActor(a.id) === key) : null, source:source || { b:0 }, position:{ x:0, y:0 }, posed:false, hit:false };
     fxNow = null; fxHandled = true; if (!displayOnly) { b.dmg = {}; b.mid = null; b.helper = null; } paint();
     // Guard also takes the melee path: show his own cutscene before launching, then pay/hit only at contact.
-    if (!displayOnly && side === 'you' && action === 'guard') await battleCutscenes.wait(cutsceneSource('guard'));
+    if (!displayOnly && side === 'you' && LEAD_CUT_ACTIONS.has(action)) await battleCutscenes.wait(cutsceneSource(action));
     if (g.battle !== b || !dlg.open) return;
-    const leadIn = !displayOnly && side === 'you' && action === 'guard' && playActionCutscene('guard') ? ACTION_CUT_MS : 0;
+    const leadIn = !displayOnly && side === 'you' && LEAD_CUT_ACTIONS.has(action) && playActionCutscene(action) ? ACTION_CUT_MS : 0;
     const timing = dashTiming({ contact, pose, reduced, leadIn, travel });
     let clockAt = performance.now(), elapsed = 0;
     const advance = createDashSequence({ timing, delta,
@@ -5415,15 +5416,16 @@ function openBattle(after) {
       const actor = action.startsWith('crew:') ? g.battleCrew().find(c => crewBattleKey(c) === action.slice(5)) : null;
       const k = actor ? 'crew:' + actor.k : action;
       const vitalsBefore = vitalsOf(g);
-      if (isMeleeAction(k) && g.battle.turnQueue && !['dad','yama'].includes(g.battle.kind)) {
+      if (isMeleeAction(k) && g.battle.turnQueue && !['dad','yama'].includes(g.battle.kind) && !(k === 'flameCharge' && g.battle.breachFinale)) {
         const who = g.battleActors().find(a => a.id === (g.battle.actorId || 'you'));
         if (!who || g.battle.commandBusy || g.currentBattleTurn()?.side !== 'ally') return;
         const atlas = `crew:${who.homeZone || g.zone}:${who.k}`;
-        const contact = who.id === 'you' ? swordContactMs(SWORD_FRAME_MS) : poseContactMs(poseDurations(atlas)) || 260;
+        const charge = k === 'flameCharge';   // B1-BT1a: no sword frames - the body of fire reaches the foe, holds the pose a moment, then runs home
+        const contact = charge ? 220 : who.id === 'you' ? swordContactMs(SWORD_FRAME_MS) : poseContactMs(poseDurations(atlas)) || 260;
         const durations = poseDurations(atlas);
         runDash({ key:keyOfActor(who.id), targetImage:foeImg(g.battle.selectedFoeId), action:k,
           crew:who.id === 'you' ? null : who.k, contact,
-          pose:who.id === 'you' ? SWORD_DURATION_MS : durations?.reduce((a,b)=>a+b,0) || 580,
+          pose:charge ? 900 : who.id === 'you' ? SWORD_DURATION_MS : durations?.reduce((a,b)=>a+b,0) || 580,
           onHit:() => g.confirmBattleCommand(action, recipient),
           onFinish:() => showHeals(vitalsBefore, 0) });
         return;
