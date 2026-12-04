@@ -118,9 +118,9 @@ for (const zone of ZONES) {
   });
 }
 
-test('zone-1 tea pavilion is drawn mirrored (left-to-right); other zones unchanged', async () => {
+test('zone-1 tea pavilion is drawn mirrored (left-to-right); zone 2 mirrored since N3b', async () => {
   syncSceneZone('th'); assert.equal(STATIONS.find(s => s.k === 'tea').flip, true);
-  syncSceneZone('asia'); assert.equal(STATIONS.find(s => s.k === 'tea').flip, false);
+  syncSceneZone('asia'); assert.equal(STATIONS.find(s => s.k === 'tea').flip, true);   // N3b (4 Dec): zone 2 tea is mirrored too
   syncSceneZone('west'); assert.equal(STATIONS.find(s => s.k === 'tea').flip, true);
   syncSceneZone('th');
 });

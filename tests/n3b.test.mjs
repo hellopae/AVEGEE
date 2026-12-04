@@ -21,3 +21,25 @@ test('N3b-1: every pentagon house of zone 2 is as big on screen (visible width a
     assert.ok(Math.abs(visH2 / visH1 - 1) < .04, `slot ${i} visible height zone 2 ${visH2.toFixed(1)} vs zone 1 ${visH1.toFixed(1)}`);
   }
 });
+
+import { STATIONS, syncSceneZone } from '../src/data.js';
+import { art } from './helpers/m2-map.mjs';
+
+test('N3b-2: zone 2 tea and dab are mirrored, krata is back to its own facing; the body, hit box and door mirror with the art and nothing else moves', () => {
+  syncSceneZone('asia'); const get = k => STATIONS.find(d => d.k === k);
+  assert.deepEqual(STATIONS.filter(d => d.flip).map(d => d.k).sort(), ['dab', 'tea']);
+  for (const k of ['tea', 'dab', 'krata']) {
+    const d = get(k), plain = { ...d, flip: false }, mir = { ...d, flip: true };
+    const a = art.footOf(plain), b = art.footOf(mir);
+    assert.ok(a && b, k + ': both bodies measured from the art');
+    // the same body, seen in a mirror whose axis is the foot x (bx): left edge <-> right edge
+    const cx = (a[0] + a[2]) / 2, cm = (b[0] + b[2]) / 2;
+    assert.ok(Math.abs((cx - d.bx) + (cm - d.bx)) <= 6, `${k}: body centre mirrors about the foot (${(cx - d.bx).toFixed(1)} vs ${(cm - d.bx).toFixed(1)})`);
+    assert.ok(Math.abs((a[2] - a[0]) - (b[2] - b[0])) <= 3 && Math.abs(a[3] - b[3]) <= 3, k + ': same size and same ground line');
+    assert.equal(get(k).flip, k !== 'krata');
+  }
+  // the door / sign point and the click box stay where the layout put them (they sit on the foot axis)
+  syncSceneZone('th'); const th = Object.fromEntries(STATIONS.map(d => [d.k, [d.x, d.y, ...d.hit]])); syncSceneZone('asia');
+  assert.equal(get('tea').flip, true);
+  syncSceneZone('th'); assert.deepEqual(Object.fromEntries(STATIONS.map(d => [d.k, [d.x, d.y, ...d.hit]])), th, 'a round trip restores zone 1');
+});

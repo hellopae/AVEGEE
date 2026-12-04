@@ -2273,7 +2273,10 @@ export const ZONES = [
  */
 export const STATION_FLIP = {
   // Map-Zone1-3 review arrows: each facade opens toward its approach road.
-  th: ['krata', 'dab', 'tarang', 'lokan', 'tea'], asia: ['krata'],   // FB-UI 4 (owner 10 Nov): zone-1 tea pavilion mirrored to face left-to-right
+  // FB-UI 4 (owner 10 Nov): zone-1 tea pavilion mirrored to face left-to-right
+  th: ['krata', 'dab', 'tarang', 'lokan', 'tea'],
+  // N3b (owner 4 Dec, circular arrows on his zone 2 frames): zone 2 tea and dab mirrored; krata goes back to the facing its art has
+  asia: ['tea', 'dab'],
   west: ['krata', 'tea'], cyberhell: ['krata'],
 };
 
