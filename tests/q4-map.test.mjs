@@ -32,7 +32,7 @@ test('Q4-8: the canteen stands where the crossed-out house was in zones 1-3 (hou
   for(const z of ['th','asia','west']){
     const {g}=setup(z);g.syncBlocks(true);
     const c=STATIONS.find(s=>s.k==='canteen');
-    assert.deepEqual([c.bx,c.by],[1572,646],z+': canteen at the old upper-left house spot');
+    assert.deepEqual([c.bx,c.by],z==='asia'?[1548.4,695]:[1572,646],z+': canteen at the old upper-left house spot (zone 2: the owner\'s N3 frame, lower and larger)');
     assert.equal(TOWN_HOUSE_SITES.length,10,z+': the crossed-out house is gone');
     assert.equal(TOWN_HOUSES.length,9);
     assert.ok(!TOWN_HOUSE_SITES.some(h=>h.x===1551&&h.y===655),z+': no house left at the old spot');

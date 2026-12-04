@@ -1,4 +1,5 @@
 import './helpers/zone1-ground-v5.mjs';   // this file tests the v5 ground set (see the helper)
+import { ASIA_N3_STATIONS } from '../src/town-asia-n3.js';
 import { assertVersionedImports } from './helpers/versioned-imports.mjs';
 // M2 round 0: zone skin table, per-zone town layout, light emitters. Zone 1 must be byte-for-byte what it was.
 import test from 'node:test';
@@ -99,14 +100,15 @@ test('syncSceneZone puts a skin-enabled zone on the 3840x2560 city, same station
     assert.deepEqual([SCENE.w, SCENE.h], [3840, 2560]);
     assert.equal(activeTownZone(), 'asia');
     const [stations,spots]=JSON.parse(snap()),[baseStations,baseSpots]=JSON.parse(zone1);
-    // G1 (owner 19 Nov): Zone 1 alone draws the Tea and Sala halls 12% smaller; zones 2-4 keep the old size, every other station site is shared
-    const rest=l=>l.filter(s=>!['tea','sala'].includes(s[0]));
-    assert.deepEqual(rest(stations),rest(baseStations),'ART-DAIS2 changes no station sites');
-    for(const [k,bw,scale] of [['tea',215,.86],['sala',209,.68]]){
-      const z=stations.find(s=>s[0]===k),o=baseStations.find(s=>s[0]===k);
-      assert.deepEqual([z[3],z[4]],[bw,scale],k+' keeps the old size outside Zone 1');
-      assert.ok(o[3]<bw&&o[4]<scale,k+' is smaller in Zone 1 (G1)');
+    // N3 (owner 3 Dec): zone 2 fits nine stations to his blue frames (src/town-asia-n3.js); every other station site is still shared with Zone 1 (G1: Tea and Sala are 12% smaller in Zone 1 only)
+    const n3=Object.keys(ASIA_N3_STATIONS).concat('canteen');
+    const rest=l=>l.filter(s=>!n3.includes(s[0])&&!['tea','sala'].includes(s[0]));
+    assert.deepEqual(rest(stations),rest(baseStations),'ART-DAIS2 changes no station sites outside the N3 list');
+    for(const [k,v] of Object.entries(ASIA_N3_STATIONS)){
+      const z=stations.find(s=>s[0]===k);
+      assert.deepEqual([z[1],z[2]],[v.bx,v.by],k+' stands on the owner frame foot');
     }
+    for(const k of ['tea','sala']){const z=stations.find(s=>s[0]===k),o=baseStations.find(s=>s[0]===k);assert.ok(o[3]<z[3]&&o[4]<z[4],k+' is smaller in Zone 1 (G1) than in zone 2');}
     assert.deepEqual(spots,{...baseSpots,throne:{x:1862,y:966}},'Asia interaction anchor stays in front of the solid seat');
     assert.deepEqual(L.TOWN_CREW.nira,[1938,968]);
     assert.deepEqual(L.TOWN_CREW_STAGE.nira,[1914,956,1956,982]);

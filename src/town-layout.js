@@ -10,6 +10,7 @@ import { TOWN_OWNER_WALK_RUNS as ASIA_WALK_RUNS } from './town-owner-walkmask-as
 import { TOWN_OWNER_WALK_RUNS as WEST_WALK_RUNS } from './town-owner-walkmask-west.js';
 import { TOWN_OWNER_WALK_RUNS as CYBERHELL_WALK_RUNS } from './town-owner-walkmask-cyberhell.js';
 import { ASIA_TREE_POINTS } from './town-asia-trees.js';
+import { ASIA_N3_STATIONS, ASIA_N3_HOUSES, ASIA_N3_TREES, ASIA_N3_REPLACED_OLD } from './town-asia-n3.js';
 import { CYBERHELL_LAYOUT } from './town-cyberhell-layout.js';
 import { daisBlocks, daisFloorAt } from './town-dais-geometry.js';
 import { bridgeSurface } from './town-bridge-rails.js';
@@ -155,6 +156,12 @@ export const TOWN_HOUSE_SITES = [
 ];
 // Only the ground floor of a house is solid; the roof can be walked behind and is faded by scenery.
 const houseRect = h=>{
+  // N3: a house that carries `vis` = [left,right,bottom] (fractions of its sprite canvas, measured from the art's alpha) blocks only the painted building,
+  // not the empty canvas beside / under it (right-one / right-two are 60 % of their canvas).  Mirrored houses flip the fractions.
+  if(h.vis){
+    const [a,b,bot]=h.flip?[1-h.vis[1],1-h.vis[0],h.vis[2]]:h.vis,left=h.x-h.w/2+a*h.w,right=h.x-h.w/2+b*h.w,floor=h.y-h.h*(1-bot),band=Math.min(46,h.h*(bot-.0)*.34);
+    return [left+(right-left)*.06,floor-band,right-(right-left)*.06,floor];
+  }
   const band=Math.min(46,h.h*.34);
   return [h.x-h.w/2+h.w*.06,h.y-band,h.x+h.w/2-h.w*.06,h.y];
 };
@@ -227,9 +234,14 @@ export function townInPolygon(x,y,points) {
   }
   return inside;
 }
+// N3-MP6: the owner's walk mask has every building's silhouette left blocked, also where nothing is built yet (the empty plot was a wall).  game.syncBlocks hands in the cells of the plots
+// that are still empty (or only scaffolding): they count as floor until the building stands (src/slot-open.js decides which cells).
+let slotOpen=null;
+export function setTownSlotOpen(cells){slotOpen=cells&&cells.size?cells:null;}
+export const townSlotOpenAt=(x,y)=>!!slotOpen&&slotOpen.has(((y/TOWN_WALK_CELL)|0)*TOWN_WALK_COLS+((x/TOWN_WALK_CELL)|0));
 export function townContains(x,y) {
   if(!Number.isFinite(x)||!Number.isFinite(y))return false;
-  if(!townFloorAt(x,y))return false;
+  if(!townFloorAt(x,y)&&!townSlotOpenAt(x,y))return false;
   return !TOWN_HOUSES.some(r=>townInRect(x,y,r))&&!townPropBlocks(x,y);
 }
 
@@ -253,8 +265,25 @@ const ASIA_PROPS = [
     ...deco(`asia-tree-${i}`, 'tree', p.x*TOWN_SIZE.w, p.y*TOWN_SIZE.h,
       160*(p.big?1.4:1), 'city', 16, 11, ASIA_TREE_KEYS[p.kind]),
     treeKind:p.kind, big:!!p.big, on_walk:p.on_walk, fallbackKey:ASIA_TREE_FALLBACK[p.kind],
+  })).filter((_,i)=>!ASIA_N3_REPLACED_OLD.includes(i)),
+  // N3: the trees the owner drew on his 9 screen photos (town-asia-n3.js); same sprites as the rest of the zone, depth by foot like every tree.
+  ...ASIA_N3_TREES.map((p,i)=>({
+    ...deco(`asia-n3-tree-${i}`, 'tree', p.x, p.y, 160, 'city', 16, 11, ASIA_TREE_KEYS[p.kind]),
+    treeKind:p.kind, big:false, on_walk:true, fallbackKey:ASIA_TREE_FALLBACK[p.kind],
   })),
 ];
+// N3: zone 2 buildings the owner framed in blue.  Scale the Zone 1 site about its foot by k, then move the foot (door, label and hit box ride along).
+const scaledSite = (key,{k,bx,by}) => {
+  const s=TOWN_STATION_SITES[key],mv=(v,o,n)=>n+(v-o)*k;
+  return {...s,bx,by,bw:s.bw*k,mapScale:s.mapScale*k,x:mv(s.x,s.bx,bx),y:mv(s.y,s.by,by),sx:mv(s.sx,s.bx,bx),sy:mv(s.sy,s.by,by),
+    hit:[mv(s.hit[0],s.bx,bx),mv(s.hit[1],s.by,by),mv(s.hit[2],s.bx,bx),mv(s.hit[3],s.by,by)].map(v=>Math.round(v*10)/10)};
+};
+// vis = alpha box of the sprite (img/town-district/house-*-asia-v3.webp): [left, right, bottom] as fractions of the canvas.
+const HOUSE_VIS = {'front-one':[.0036,1,1],'right-one':[.0063,.6022,.9854],'left-two':[.5508,1,1],'right-two':[.0029,.5946,.9888]};
+const ASIA_HOUSES = TOWN_HOUSE_SITES.map((h,i)=>{
+  const n=ASIA_N3_HOUSES[i];return n&&i!==3?{...h,x:n.x,y:n.y,w:n.w,h:n.w*HOUSE_RATIO[h.key],vis:HOUSE_VIS[h.key]}:n?{...h,x:n.x,y:n.y,w:n.w,h:n.w*HOUSE_RATIO[h.key],doorDx:24,doorDy:5}:{...h};   // canteen (index 3): its door sits 5 below the foot - the old +38 fell off the plaza once the building came down to the owner's frame (N3)
+});
+const ASIA_STATIONS = Object.fromEntries(Object.entries(ASIA_N3_STATIONS).map(([key,v])=>[key,scaledSite(key,v)]));
 const WEST_PROPS = [
   ...TOWN_PROP_SITES.filter(p=>p.kind!=='tree'&&p.kind!=='palm'),
   ...WEST_TREE_POINTS.map((p,i)=>({
@@ -286,8 +315,8 @@ export const TOWN_ZONE_LAYOUT = {
   th:        { stations:G1_STATIONS, houses:G1_HOUSE_SITES, props:G1_PROP_SITES },
   // ART-DAIS2: front-facing repaint; throne seat ~[768,458], clear right-hand floor ~[1030..1270,520..650].
   // Keep the platform/queue fixed and fit only the ruler point and Nira's floor/home to the new painting.
-  asia:      { walkRuns:ASIA_WALK_RUNS, patches:ASIA_WALK_RUNS?false:true, props:ASIA_PROPS, pathCell:8,
-    spots:{throne:{x:1862,y:966}},entry:{niraGoal:[1938,968]},crew:{nira:[1938,968],dam:[1620,692]},crewStage:{nira:[1914,956,1956,982],taan:TOWN_TAAN_STAGE} },
+  asia:      { walkRuns:ASIA_WALK_RUNS, patches:ASIA_WALK_RUNS?false:true, props:ASIA_PROPS, pathCell:8, stations:ASIA_STATIONS, houses:ASIA_HOUSES,
+    spots:{throne:{x:1862,y:966}},entry:{niraGoal:[1938,968]},crew:{nira:[1938,968],dam:[1468,664]},crewStage:{nira:[1914,956,1956,982],taan:TOWN_TAAN_STAGE} },
   west:      { spots:{throne:{x:1862,y:970}}, entry:{niraGoal:[1938,974]}, crewStage:{nira:[1914,964,1950,982],taan:TOWN_TAAN_STAGE}, crew:{nira:[1938,974],boon:[2460,468],dam:[1620,708]}, walkRuns:WEST_WALK_RUNS, patches:WEST_WALK_RUNS?false:true, props:WEST_PROPS, pathCell:8, strictFloor:true, stations:{ngiw:{x:532,y:1508}} },
   cyberhell: { ...CYBERHELL_LAYOUT, walkRuns:CYBERHELL_WALK_RUNS },
 };

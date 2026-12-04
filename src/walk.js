@@ -327,8 +327,8 @@ function gridAvoid(fx, fy) {
 /** ฐานอาคารที่สร้างแล้ว — เดินทับไม่ได้ (9 ก.ย. 2569)
  *  game.js เป็นคนส่งเข้ามาทุกครั้งที่รายการสถานีเปลี่ยน (สร้างเสร็จ · ถูกเผาพัง · ย้ายโซน) */
 let blocks = [], holes = [];
-export function setBlocks(rects, keepOpen) {
-  const sig = JSON.stringify([rects, keepOpen]);
+export function setBlocks(rects, keepOpen, openSig = '') {   // openSig: N3 - which empty plots are open floor (town-layout setTownSlotOpen); a change must re-plan the paths too
+  const sig = JSON.stringify([rects, keepOpen, openSig]);
   if (sig !== blocksSig) { blocksSig = sig; version++; }
   blocks = (rects || []).filter(Boolean);
   // holes = จุดที่ต้องเหยียบได้เสมอถึงกรอบอาคารจะทับ — จุดยืนของผู้คุมประจำหลังนั้น
