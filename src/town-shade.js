@@ -170,8 +170,8 @@ function bakeContour(c, level) {
 const treeArt = (p, resolve, propArt) => propArt ? propArt(p) : (p.key ? (resolve(p.key) || (p.kind === 'tree' ? resolve('town-tree-th') : null)) : null);
 /** E3b decision 1 (3 Dec): zone 1's walk mask is only the paths, not the whole floor, so E3b left zone 1 uncut.  N1 (3 Dec): zone 1 has its own "ground a shadow may fall on" mask (town-shadow-ground.js), so every zone is cut at the edge of its floor now. */
 export const floorClipZone = zone => true;
-/** N3b (owner 4 Dec, zone 2 city): in these zones EVERY ground shadow (houses, stations, lamps, torches, rocks - not only trees) is cut at the floor edge.  The other zones keep trees only until their own check (see the N3b report). */
-export const floorClipAllZone = zone => zone === 'asia';
+/** N3b/N3c: clip house, station and prop shadows to the floor in the Eastern and Western cities. */
+export const floorClipAllZone = zone => zone === 'asia' || zone === 'west';
 export function listCasters(resolve, houseKey, stations, propArt) {
   const out = [];
   for (const p of TOWN_PROP_SITES) {
@@ -180,9 +180,9 @@ export function listCasters(resolve, houseKey, stations, propArt) {
       const h = p.w * (art.naturalHeight || art.height) / (art.naturalWidth || art.width);
       const foot=townArtFoot(art,p.x,p.y,p.w,h);
       out.push(spriteCaster(art, foot.x, foot.y, p.w, h, false, 1));
-      if (p.kind === 'tree' ? floorClipZone(activeTownZone()) : floorClipAllZone(activeTownZone())) out[out.length - 1].floorClip = true;   // N3b: zone 2 cuts every prop sprite (rock, lamp, torch pillar), the other zones trees only;   // E3b: a tree's shadow stops at the edge of the floor (see bakeClipped)
+      if (p.kind === 'tree' ? floorClipZone(activeTownZone()) : floorClipAllZone(activeTownZone())) out[out.length - 1].floorClip = true;
     } else if (p.kind === 'lamp' || p.kind === 'torch' || p.kind === 'palm') {
-      out.push({ kind:'post', x:p.x, y:p.y, h:p.h || 72, crown:p.kind === 'palm' ? p.w * .5 : 0, floorClip:floorClipAllZone(activeTownZone()) });   // N3b: posts are cut at the floor too (zone 2)
+      out.push({ kind:'post', x:p.x, y:p.y, h:p.h || 72, crown:p.kind === 'palm' ? p.w * .5 : 0, floorClip:floorClipAllZone(activeTownZone()) });
     } else if (p.kind === 'rock') {
       out.push({ kind:'post', x:p.x, y:p.y, h:p.w * .34, crown:p.w * .3, floorClip:floorClipAllZone(activeTownZone()) });
     }
@@ -191,7 +191,7 @@ export function listCasters(resolve, houseKey, stations, propArt) {
   TOWN_HOUSE_SITES.forEach((s, i) => {
     const art = resolve(houseKey(i)) || houseFallback; if (!art) return;
     out.push(spriteCaster(art, s.x, s.y, s.w, s.h, !!s.flip, 1, true));
-    if (floorClipAllZone(activeTownZone())) out[out.length - 1].floorClip = true;   // N3b: buildings are cut at the floor edge like trees (the owner's cliff-air shadow), zone 2
+    if (floorClipAllZone(activeTownZone())) out[out.length - 1].floorClip = true;
   });
   for (const d of stations) {
     const b = stationBox(d); if (!b) continue;

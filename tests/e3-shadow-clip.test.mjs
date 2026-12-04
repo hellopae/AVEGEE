@@ -33,7 +33,7 @@ test('shadowKept: the share of the shadow that stands on floor', () => {
   assert.equal(shadowKept(new Uint8Array(100), 10, 10, new Uint8Array(4), 2, 2), 1, 'no shadow = nothing lost');
 });
 
-test('town-shade: trees (and only trees) are baked clipped to townFloorAt; the unclipped path stays for everything else and as the fallback; the old structure of drawTownShadows is intact', () => {
+test('town-shade: flagged casters are baked against the floor with the original drawing path as fallback', () => {
   const src = read('src/town-shade.js');
   assert.match(src, /import \{[^}]*townFloorAt[^}]*\} from '\.\/town-layout\.js\?v=k1d'/);
   assert.match(src, /if \(p\.kind === 'tree' \? floorClipZone\(activeTownZone\(\)\) : floorClipAllZone\(activeTownZone\(\)\)\) out\[out\.length - 1\]\.floorClip = true;/);   // N3b: zone 2 cuts every prop sprite
@@ -67,7 +67,8 @@ test('E3b decision 1 (N1: zone 1 now has its own ground mask): every zone clips 
     assert.equal(flagged('asia'), all.length - 1, 'zone 2: every caster except the dais is clipped');
     assert.ok(all.filter(c => c.floorClip).length > nTrees + 15, 'zone 2: far more than the trees (N3b)');
     assert.equal(flagged('th'), nTrees, 'back in zone 1 the same');
-    assert.equal(flagged('west'), nTrees, 'zone 3');
+    assert.equal(flagged('west'), all.length - 1, 'zone 3: every caster except the dais is clipped');
+    assert.equal(flagged('cyberhell'), nTrees, 'zone 4 clips the trees');
     // the shade signature carries the zone, so a zone switch rebuilds the casters
     assert.match(read('src/town-shade.js'), /let s = activeTownZone\(\) \+ '\|'/);
   } finally { setActiveTownZone('th'); }

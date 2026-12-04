@@ -20,10 +20,15 @@ def boot(p, w=1440, h=900, reduced=False, video_dir=None):
                               **({'record_video_dir': video_dir, 'record_video_size': {'width': w, 'height': h}} if video_dir else {}))
     pg = ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.goto(BASE); pg.wait_for_timeout(2500)
-    pg.click('text=START'); pg.wait_for_timeout(2000)       # title -> slot menu
-    pg.click('text=New Game >> nth=0'); pg.wait_for_timeout(2500)
-    pg.click('#intro-skip'); pg.wait_for_timeout(1500)
+    pg.goto(BASE, wait_until='commit')
+    enter = pg.locator('#enter-button')
+    start = pg.locator('#t-start')
+    pg.locator('#enter-button:visible, #splash.playing:visible, #t-start:visible').first.wait_for(timeout=180000)
+    if enter.is_visible():
+        enter.click()
+    start.click(timeout=60000)
+    pg.locator('[data-save-slot]').first.click()
+    pg.locator('#intro-skip').click(timeout=60000)
     pg.add_style_tag(content='dialog{display:none!important}')   # story / notice pop-ups never cover the evidence
     return browser, pg, errs
 
