@@ -1,6 +1,6 @@
 import {dischargePath,dischargeBranches,drawDischarge} from './electric-fx.js';
 import {drawAsiaSunRays} from './sun-shafts.js';
-import { drawH3Lanterns, drawH3Surfaces, h3SurfaceContains, prepareH3SurfaceTracks } from './map-fx-h3.js?v=mapfx';
+import { drawH3Lanterns, drawH3Surfaces, h3SurfacePixelKind, prepareH3SurfaceTracks, strictSurfaceCells as classifySurfaceCells } from './map-fx-h3.js?v=mapfx';
 import { zoneStyle } from './scene-style.js';
 import { TOWN_SIZE, TOWN_RIVER_Y, townContains } from './town-layout.js?v=k1d';
 import { drawFogField } from './zone3-fog.js';
@@ -8,6 +8,7 @@ import {LossMap,LossWeakMap,registerGpuLossReset} from './gpu-budget.js';
 import { zoneShadowSprites } from './zone-clouds.js';   // FLUID-Z234: cloud-shaped shadows of zones 2-4 (made in code)
 // Decorative motion over painted map art. Never changes collision or gameplay state.
 const cache = new LossWeakMap();
+const roomMasksPending = new LossWeakMap();
 const frac = n => n - Math.floor(n);
 const seed = n => frac(Math.sin(n * 127.1 + 311.7) * 43758.5453);
 const mod = (n, d) => ((n % d) + d) % d;
@@ -84,33 +85,20 @@ export function ambientPixelKind(r, g, b, y, zone, x = .5) {
     if(x<.39 && r>180 && g>25 && g<r*.65 && r>b*1.5) return 'lava';
     return null;
   }
-  if ((zone === 'th' || zone === 'asia') && !h3SurfaceContains(zone, x, y)) return null;
+  if (zone === 'th' || zone === 'asia') return h3SurfacePixelKind(r, g, b, y, zone, x);
   const frozenChannel = (x > .312 && x < .522 && y > .153 && y < .282) ||
     (x > .308 && x < .397 && y > .25 && y < .7) ||
     (x > .37 && x < .657 && y > .60 && y < .697) ||
     (x > .626 && x < .708 && y > .648 && y < .765);
-  if ((zone==='th'||zone==='asia') && y<.77 && r>180 && g>25 && r>g*.94 && r>b*1.5 && b<190)return 'lava';
   if (zone !== 'west' && r > 190 && g > 65 && g < 225 && b < 100 && y < .77) return 'lava';
-  if ((y > ((zone === 'th' || zone === 'asia') ? .735 : .745) || zone === 'west' && frozenChannel) && b > 65 && b > r * 1.18 && b >= g * .92 &&
+  if ((y > .745 || zone === 'west' && frozenChannel) && b > 65 && b > r * 1.18 && b >= g * .92 &&
       (zone !== 'west' || r < 150 && g > r * 1.5)) return 'water';
   if (zone === 'cyberhell' && y < .74 && b > 160 && r > 75 && b > r * 1.3 && g < r * .8) return 'electric';
   return null;
 }
 
-export function strictSurfaceCells(data,sw,sh,width,height,zone) {
-  const result=new Array(width*height).fill(null);
-  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
-    let kind,valid=true;
-    for(let sy=Math.floor(y*sh/height);sy<Math.ceil((y+1)*sh/height)&&valid;sy++)
-      for(let sx=Math.floor(x*sw/width);sx<Math.ceil((x+1)*sw/width);sx++){
-        const i=(sy*sw+sx)*4;
-        const current=data[i+3]?ambientPixelKind(data[i],data[i+1],data[i+2],sy/sh,zone,sx/sw):null;
-        if(!current || kind&&current!==kind){valid=false;break;}
-        kind=current;
-      }
-    if(valid)result[y*width+x]=kind;
-  }
-  return result;
+export function strictSurfaceCells(data, sw, sh, width, height, zone) {
+  return classifySurfaceCells(data, sw, sh, width, height, zone, ambientPixelKind);
 }
 
 let lanternSprite;
@@ -126,7 +114,29 @@ export function lanternGlow() {
   return lanternSprite = cv;
 }
 
-function masksFor(bg, zone) {
+function roomMaskCells(bg, zone, width, height) {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL('./room-lava-worker.js?v=20261205', import.meta.url), { type:'module' });
+    let done = false;
+    const finish = (value, error) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer); worker.terminate();
+      if (error) reject(error);
+      else resolve(value);
+    };
+    const timer = setTimeout(() => finish(null, new Error('room lava mask timed out')), 10000);
+    worker.onmessage = ({ data }) => data.error ? finish(null, new Error(data.error)) : finish(data.cells);
+    worker.onerror = worker.onmessageerror = error => finish(null, error);
+    Promise.resolve().then(() => createImageBitmap(bg)).then(bitmap => {
+      if (done) { bitmap.close?.(); return; }
+      try { worker.postMessage({ bitmap, zone, width, height }, [bitmap]); }
+      catch (error) { bitmap.close?.(); finish(null, error); }
+    }, error => finish(null, error));
+  });
+}
+
+function masksFor(bg, zone, asyncRoom = false) {
   let zones = cache.get(bg);
   if (!zones) { zones=new Map();cache.set(bg,zones); }
   if (zones.has(zone)) return zones.get(zone);
@@ -134,6 +144,19 @@ function masksFor(bg, zone) {
   // Build quarter-resolution layers once; no pixel readback in the animation loop.
   const width=Math.ceil(bg.naturalWidth/4), height=Math.ceil(bg.naturalHeight/4);
   const h3=zone==='th'||zone==='asia';
+  // A new room's full-size pixel readback can block its first frame. The room
+  // can draw its backdrop and actors while the worker finds the lava boundary.
+  if (h3 && asyncRoom && typeof Worker === 'function' && typeof OffscreenCanvas === 'function' && typeof createImageBitmap === 'function') {
+    let builds = roomMasksPending.get(bg);
+    if (!builds) { builds = new Map(); roomMasksPending.set(bg, builds); }
+    if (!builds.has(zone)) {
+      builds.set(zone, 'pending');
+      roomMaskCells(bg, zone, width, height).then(cells => {
+        if (cache.get(bg) === zones && !zones.has(zone)) zones.set(zone, buildMasks(width, height, zone, null, cells));
+      }).catch(() => { builds.set(zone, 'failed'); });
+    }
+    if (builds.get(zone) === 'pending') return null;
+  }
   const sample=document.createElement('canvas');
   sample.width=h3?bg.naturalWidth:width;sample.height=h3?bg.naturalHeight:height;
   const sc=sample.getContext('2d',{willReadFrequently:true});sc.imageSmoothingEnabled=false;
@@ -144,6 +167,12 @@ function masksFor(bg, zone) {
   // H3 requires every original pixel covered by a coarse cell to be the same
   // surface. Small painted rocks and railings cannot disappear in downsampling.
   const cells=h3?strictSurfaceCells(data,sample.width,sample.height,width,height,zone):null;
+  const result = buildMasks(width, height, zone, data, cells);
+  zones.set(zone, result);
+  return result;
+}
+
+function buildMasks(width, height, zone, data, cells) {
   const layers={}, layerPixels={};
   for (const kind of ['water','lava','electric']) {
     const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
@@ -172,7 +201,7 @@ function masksFor(bg, zone) {
     c.putImageData(safe,0,0);
     tracks[kind]=prepareH3SurfaceTracks(zone,kind,points[kind],edges);
   }
-  const result={...layers,fx,width,height,tracks};zones.set(zone,result);return result;
+  return {...layers,fx,width,height,tracks};
 }
 
 function masked(ctx, masks, kind, W, H, draw) {
@@ -184,9 +213,9 @@ function masked(ctx, masks, kind, W, H, draw) {
 }
 
 /** Reuse the material mask from the actual dialog backdrop; never wash the whole floor orange. */
-export function drawSceneLava(ctx,bg,zone,time,W,H,reduced=false){
+export function drawSceneLava(ctx,bg,zone,time,W,H,reduced=false,{ asyncRoom=false }={}){
   if(reduced||!weatherEnabled()||!['th','asia'].includes(zone))return false;
-  const masks=masksFor(bg,zone);if(!masks)return false;
+  const masks=masksFor(bg,zone,asyncRoom);if(!masks)return false;
   ctx.save();masked(ctx,masks,'lava',W,H,c=>drawH3Surfaces(c,zone,'lava',time,W,H,masks.tracks.lava));ctx.restore();return true;
 }
 

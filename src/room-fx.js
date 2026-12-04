@@ -197,7 +197,7 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
       const fw = cv.width / crop[2], fh = cv.height / crop[3];
       c.save(); if (mirror) { c.translate(cv.width, 0); c.scale(-1, 1); }
       c.translate(-crop[0] * fw, -crop[1] * fh);
-      drawSceneLava(c, bg, zone, clock, fw, fh, false);
+      drawSceneLava(c, bg, zone, clock, fw, fh, false, { asyncRoom:true });
       c.restore();
       maskLayer(lava);
     }

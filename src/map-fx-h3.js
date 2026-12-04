@@ -34,6 +34,30 @@ export function h3SurfaceContains(zone,x,y) {
 }
 const frac=n=>n-Math.floor(n);
 const seed=n=>frac(Math.sin(n*127.1+311.7)*43758.5453);
+export function h3SurfacePixelKind(r, g, b, y, zone, x) {
+  if (!h3SurfaceContains(zone, x, y)) return null;
+  if (y < .77 && r > 180 && g > 25 && r > g * .94 && r > b * 1.5 && b < 190) return 'lava';
+  if (y < .77 && r > 190 && g > 65 && g < 225 && b < 100) return 'lava';
+  if (y > .735 && b > 65 && b > r * 1.18 && b >= g * .92) return 'water';
+  return null;
+}
+
+export function strictSurfaceCells(data,sw,sh,width,height,zone,pixelKind=h3SurfacePixelKind) {
+  const result=new Array(width*height).fill(null);
+  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+    let kind,valid=true;
+    for(let sy=Math.floor(y*sh/height);sy<Math.ceil((y+1)*sh/height)&&valid;sy++)
+      for(let sx=Math.floor(x*sw/width);sx<Math.ceil((x+1)*sw/width);sx++){
+        const i=(sy*sw+sx)*4;
+        const current=data[i+3]?pixelKind(data[i],data[i+1],data[i+2],sy/sh,zone,sx/sw):null;
+        if(!current || kind&&current!==kind){valid=false;break;}
+        kind=current;
+      }
+    if(valid)result[y*width+x]=kind;
+  }
+  return result;
+}
+
 /** Budgets raised in the map-fx pass so zones 1-2 read as alive as zones 3-4 (west / cyberhell). Everything is still clipped to the strict H3 surface mask. */
 export const H3_BUDGET = Object.freeze({edgeGlow:44,lavaFlow:72,bubbles:52,sparks:36,lavaFalls:34,
   waves:96,foam:24,waterFalls:30,mist:20,blobs:10,twinkles:0});
