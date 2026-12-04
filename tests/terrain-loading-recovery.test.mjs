@@ -48,7 +48,8 @@ test('a failed sharp tile retries after backoff with a fresh URL while the decod
 test('stalled requests release all three loading lanes and ignore late callbacks from the expired generation',async()=>{
   const f=await fixture({w:1300,h:900});try {
     f.draw();assert.equal(f.chunks().length,3);const expired=f.chunks().map(im=>im.onload);
-    await f.advance(15000);assert.equal(f.module.townTerrainStats().loading,0);assert.equal(f.module.townTerrainStats().error,3);
+    await f.advance(14999);assert.equal(f.module.townTerrainStats().loading,3,'P2: a download that is still running is NOT killed after 15 s any more');
+    await f.advance(45001);assert.equal(f.module.townTerrainStats().loading,0);assert.equal(f.module.townTerrainStats().error,3);   // P2: 60 s without the file arriving
     f.draw();assert.equal(f.chunks().length,4,'an unfetched visible tile can use a released lane');
     for(const callback of expired)await callback();assert.equal(f.module.townTerrainStats().loading,1);
     assert.equal(f.module.townTerrainStats().ready,0,'stale responses cannot publish expired images');
@@ -60,7 +61,7 @@ test('stalled requests release all three loading lanes and ignore late callbacks
 test('a decode that finishes after timeout cannot overwrite its successful replacement',async()=>{
   let finishOld;const f=await fixture({decode:image=>image.hang?new Promise(resolve=>{finishOld=resolve;}):Promise.resolve()});try {
     f.draw();const old=f.chunks()[0];old.hang=true;const pending=old.onload();await flush();
-    await f.advance(16000);assert.equal(f.module.townTerrainStats().loading,0);f.draw();
+    await f.advance(121000);assert.equal(f.module.townTerrainStats().loading,0);f.draw();   // P2: once the file is here decode + grading have 120 s of their own
     const replacement=f.chunks()[1];await replacement.onload();assert.equal(f.module.townTerrainStats().ready,1);
     finishOld();await pending;assert.equal(f.module.townTerrainStats().ready,1);assert.equal(f.module.townTerrainStats().loading,0);
   }finally{f.restore();}

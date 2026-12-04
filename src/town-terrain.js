@@ -3,7 +3,7 @@ import {repairTownTerrain} from './town-terrain-repair.js';
 // cut into 20 webp chunks (1024 px; last column 819, last row 205) plus a 1536x1024 preview. (v7: same grid at 2x, see zone-skin.js)
 // Only chunks that touch the camera are fetched and decoded; the preview stands in for chunks that are
 // not ready yet and serves the overview (<0.38 device px per unit) and the minimap on its own.
-import {TOWN_SIZE} from './town-layout.js?v=k1d';
+import {TOWN_SIZE,TOWN_ENTRY} from './town-layout.js?v=k1d';
 import {drawHellTerrain,prepareTownLighting,releaseTownLighting,townLightingBakedPixels,townLightingBakeStats} from './town-lighting.js?v=fire-v2';
 import {activeTownSkin,activeTownZone,townSkinOf,ZONE_SKIN} from './zone-skin.js';
 import {registerGpuLossReset} from './gpu-budget.js';
@@ -32,14 +32,16 @@ export function townChunkRect(row,col,zone=activeTownZone()) {
 export const townChunkUrl = (row,col,zone=activeTownZone()) => `${(townSkinOf(zone)||ZONE_SKIN.th).terrain.dir}r${row}-c${col}.webp`;
 const DETAIL_FROM = 0.38;         // preview density is1536/3840=.4px/unit; switch before it magnifies
 const MAX_LOADING = 3;
-const CHUNK_TIMEOUT_MS = 15000, RETRY_BASE_MS = 1000, RETRY_MAX_MS = 30000;
+// P2 (4 Dec 2026): the old 15 s timeout killed a download that was still running (400 KB/s + a slow CPU: three chunks timed out twice, the ground took 45 s to turn sharp).
+// A chunk now has a long download budget (an image has no progress events, so "no progress" = this much time without the file arriving) and its own budget for decode + grade.
+const CHUNK_TIMEOUT_MS = 60000, CHUNK_BAKE_TIMEOUT_MS = 120000, RETRY_BASE_MS = 1000, RETRY_MAX_MS = 30000;
 export const townTerrainImage = () => store().preview?.ready ? store().preview.image : null;
 
 // One store per zone skin: its 1536x1024 preview and its chunks (a zone switch never mixes ground).
 const stores = new Map();
 const store = (zone=activeTownZone()) => {
   let st = stores.get(zone);
-  if (!st) { st = {chunks:new Map(), preview:null, previewWait:null,view:{mode:'pending',visible:0}}; stores.set(zone,st); }
+  if (!st) { st = {chunks:new Map(), preview:null, previewWait:null, pre:new Map(), view:{mode:'pending',visible:0}}; stores.set(zone,st); }
   return st;
 };
 let loading = 0, frame = 0;
@@ -48,10 +50,15 @@ let loading = 0, frame = 0;
 registerGpuLossReset('town-terrain', () => {
   for (const st of stores.values()) {
     for (const c of st.chunks.values()) { c.generation++; c.image = null; c.state = 'idle'; c.failures = 0; c.retryAt = 0; }
-    if (!st.previewWait) st.preview = null;
+    // S3 (P2): the preview is a permanent second layer - it is a decoded <img> (CPU memory, not a GPU canvas), so it survives the loss; only its graded canvas is gone, and drawHellTerrain
+    // grades it again on the next draw.  It used to be set to null here: no picture at all for 2-7 s (black ground) until it had been fetched and graded again.
+    st.pre.clear();
   }
   loading = 0;
+  lossLog.resets++;
+  try { console.warn('[avegee] ground reset after a GPU loss (#' + lossLog.resets + '): ' + [...stores.values()].reduce((n,st)=>n+st.chunks.size,0) + ' chunks go back to idle, the preview stays on screen while the sharp chunks are fetched again'); } catch {}
 });
+export const lossLog = {resets:0};
 // A chunk the camera is already waiting for (the sharp view is held back on the overview until every visible chunk is ready) is graded with a bigger slice
 // per frame than one that is only being prefetched.
 const bakeBudget = () => store().urgent ? 10 : 4;
@@ -75,16 +82,19 @@ export function preloadTownTerrainPreview(timeoutMs=30000,zone=activeTownZone())
 }
 function ensurePreview(){if(!store().preview&&typeof Image!=='undefined')preloadTownTerrainPreview().catch(()=>{});}
 function request(row,col) {
-  const key = row+','+col, zone = activeTownZone(), chunks = store(zone).chunks;
+  const key = row+','+col, zone = activeTownZone(), zst = store(zone), chunks = zst.chunks;
   let c = chunks.get(key);
   if (!c) { c = {image:null, state:'idle', at:0, failures:0, retryAt:0, generation:0}; chunks.set(key,c); }
   if (c.state === 'error' && Date.now() >= c.retryAt) c.state = 'idle';
   if (c.state !== 'idle' || loading >= MAX_LOADING || typeof Image === 'undefined') return c;
   c.state = 'loading'; loading++;
   const generation=++c.generation;
-  const image = new Image(); c.image = image; image.decoding = 'async';
+  // P2: a chunk the loading page already fetched and decoded (prefetchTownGround) is adopted as it is: no second request, no second decode
+  const adopted = c.failures ? null : zst.pre.get(key) || null;
+  if (adopted) zst.pre.delete(key);
+  const image = adopted || new Image(); c.image = image; image.decoding = 'async';
   let settled=false;
-  const timer=setTimeout(()=>done(false),CHUNK_TIMEOUT_MS);
+  let timer=setTimeout(()=>done(false),CHUNK_TIMEOUT_MS);
   const current=()=>!settled&&c.generation===generation;
   const done = (ok,ready=null) => {
     if(!current())return;
@@ -93,8 +103,9 @@ function request(row,col) {
     if(ok){c.failures=0;c.retryAt=0;}
     else {c.failures++;c.retryAt=Date.now()+Math.min(RETRY_MAX_MS,RETRY_BASE_MS*2**Math.min(5,c.failures-1));}
   };
-  image.onload = async () => {
+  const process = async () => {
     if(!current())return;
+    clearTimeout(timer); timer=setTimeout(()=>done(false),CHUNK_BAKE_TIMEOUT_MS);   // the file is here: the download budget is over, decode + grading get their own
     try {
       if(image.decode)await image.decode();
       if(!current())return;
@@ -106,9 +117,59 @@ function request(row,col) {
       done(true,ready);
     } catch {done(false);}
   };
+  image.onload = process;
   image.onerror = () => done(false);
-  image.src = townChunkUrl(row,col,zone)+(c.failures?`?recover=${Date.now()}`:'');
+  if (adopted) process();
+  else image.src = townChunkUrl(row,col,zone)+(c.failures?`?recover=${Date.now()}`:'');
   return c;
+}
+// P2: which chunks does the first view of a town show?  The camera opens on the judgement dais (TOWN_ENTRY.goal); `half` is half the visible world rectangle
+// (1791 x 981 window = about 460 x 270 world units: 6 chunks of the zone-1 ground).  Bigger windows scale it.
+export function townSpawnChunks(zone=activeTownZone(), scale=1) {
+  const [cx,cy] = TOWN_ENTRY.goal, hx = 460*scale, hy = 270*scale, G = townTerrainGrid(zone), out = [];
+  for (let row = 1; row <= G.rows; row++) for (let col = 1; col <= G.cols; col++) {
+    const r = townChunkRect(row,col,zone);
+    if (r.x > cx+hx || r.x + r.w < cx-hx || r.y > cy+hy || r.y + r.h < cy-hy) continue;
+    out.push([row,col,Math.hypot(r.x+r.w/2-cx,r.y+r.h/2-cy)]);
+  }
+  return out.sort((a,b)=>a[2]-b[2]).map(([row,col])=>({row,col,url:townChunkUrl(row,col,zone)}));
+}
+const prefetching = new Map();
+/** P2: fetch + decode the chunks around the spawn (the first view) before the player enters the town, three at a time, one request per file; request() adopts them.
+ *  Resolves when every one is in (or has failed: the normal loader then asks again).  Safe to call twice. */
+export function prefetchTownGround(zone=activeTownZone(), viewport=(typeof innerWidth==='number'?{w:innerWidth,h:innerHeight}:null)) {
+  if (typeof Image === 'undefined') return Promise.resolve(0);
+  if (prefetching.has(zone)) return prefetching.get(zone);
+  const k = viewport ? Math.max(.7, Math.min(1.8, Math.max(viewport.w/1791, viewport.h/981))) : 1;
+  const zst = store(zone), list = townSpawnChunks(zone,k).filter(({row,col}) => !zst.pre.has(row+','+col) && !(zst.chunks.get(row+','+col)?.state === 'ready'));
+  let next = 0, got = 0;
+  const lane = async () => {
+    while (next < list.length) {
+      const {row,col,url} = list[next++], key = row+','+col, existing = zst.chunks.get(key);
+      if (existing && existing.state !== 'idle') continue;   // the camera already asked for it
+      try {
+        await new Promise((resolve,reject) => {
+          const image = new Image(); image.decoding = 'async';
+          const timer = setTimeout(() => { image.onload = image.onerror = null; reject(new Error('timeout')); }, CHUNK_TIMEOUT_MS);
+          image.onload = async () => {
+            clearTimeout(timer);
+            try {
+              if (image.decode) await image.decode();
+              // grade it now (in the worker, off the main thread) while the player is still on the title page: the first frame in the town then finds the sharp chunk ready.
+              // Only when the zone being loaded is the zone the grader reads its light from (activeTownSkin), and not for a zone whose ground needs the repair pass.
+              if (activeTownZone() === zone && !(townSkinOf(zone)||ZONE_SKIN.th).terrain.repairs) { const r = townChunkRect(row,col,zone); try { await prepareTownLighting(image,[r.x,r.y,r.w,r.h],4); } catch { /* graded on demand instead */ } }
+              zst.pre.set(key,image); got++; resolve();
+            } catch (e) { reject(e); }
+          };
+          image.onerror = () => { clearTimeout(timer); reject(new Error('unavailable')); };
+          image.src = url;
+        });
+      } catch { /* the camera's own loader will ask again */ }
+    }
+  };
+  const p = Promise.all([lane(),lane(),lane()]).then(() => got).finally(() => { setTimeout(() => prefetching.delete(zone), 0); });
+  prefetching.set(zone,p);
+  return p;
 }
 /** FLUID-SHADER: draw the part of the graded ground (grade + detail + glow, exactly what the camera shows) inside `rect` (world units) onto `ctx`,
  *  whose transform maps world -> its pixels.  Only chunks that are ALREADY decoded are used (nothing is requested, no camera state is touched);
@@ -151,7 +212,11 @@ export function requestTownGroundRect(rect) {
 }
 /** Test / tool hook: how many chunks are decoded or on their way. */
 export const townTerrainViewStats = () => ({...store().view});
-const recordView=(ctx,view)=>{if(ctx.canvas.width>=300)store().view=view;}; // minimap must not overwrite camera diagnostics
+let viewAt = 0;
+const recordView=(ctx,view)=>{if(ctx.canvas.width>=300){store().view=view;viewAt=typeof performance!=='undefined'?performance.now():Date.now();}}; // minimap must not overwrite camera diagnostics
+/** P2: true while the camera is on screen, showing the blurred preview because the sharp chunks it needs are still on their way.  preload.js pauses its background
+ *  downloads while this is true so they do not take the bandwidth of the chunks the player is waiting for (on the title screen it is false: the background load runs). */
+export const townGroundWaiting = () => store().view.mode === 'loading-detail' && (typeof performance!=='undefined'?performance.now():Date.now()) - viewAt < 1500;
 export const townTerrainStats = () => {
   const s = {idle:0, loading:0, ready:0, error:0};
   for (const c of store().chunks.values()) s[c.state]++;

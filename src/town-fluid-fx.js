@@ -346,13 +346,13 @@ export function drawTownFluidFx(ctx, time, { reduced = false, paused = false } =
   view[2] = Math.min(TOWN_SIZE.w, (cv.width - m.e) / m.a) - view[0]; view[3] = Math.min(TOWN_SIZE.h, (cv.height - m.f) / m.d) - view[1];
   if (!(view[2] > 0 && view[3] > 0)) return;
   const loadView = [view[0] - LOAD_PAD, view[1] - LOAD_PAD, view[2] + 2 * LOAD_PAD, view[3] + 2 * LOAD_PAD];
-  const sec = st.clock / 1000, t0 = performance.now(), fluidMs = graphicsProfile().fluidIntervalMs;
+  const sec = st.clock / 1000, t0 = performance.now(), fluidMs = Math.max(graphicsProfile().fluidIntervalMs, SHADER_BASE_MS);   // P2: the painted layers are re-composed 30 times a second at most too (High graphics, every zone)
   st.frameNo++;
   if (!fluidMs && st.last.size) st.last.clear();
   let drawn = 0;
   // FLUID-SHADER: the default, before the drawn layers (so its copy of the ground is clean).  Any failure leaves st.shader.status 'failed' = drawn frames only.
   st.shader = fluidMode() === 'shader' ? ensureFluidShader(cfg.dir) : null;
-  if (fluidShaderActive(st.shader)) drawn += drawFluidShader(ctx, st.shader, { m, view, cv, sec, time, geometry: layerGeometry, intersect, lodMs: cfg.shaderOnly ? SHADER_LOD_MS : 0, baseMs: cfg.shaderOnly ? SHADER_BASE_MS : 0 });
+  if (fluidShaderActive(st.shader)) drawn += drawFluidShader(ctx, st.shader, { m, view, cv, sec, time, geometry: layerGeometry, intersect, lodMs: cfg.shaderOnly ? SHADER_LOD_MS : 0, baseMs: SHADER_BASE_MS });
   const shaderOwns = fluidMode() === 'none' || fluidShaderActive(st.shader) || fluidShaderPending(st.shader);   // loading: the painted ground holds the liquid for the moment - no frames, no flip
   for (const item of st.plan) {
     const p = item.piece || item.puffs[0], rect = item.rect;

@@ -193,7 +193,7 @@ function initGL(st) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
   gl.activeTexture(gl.TEXTURE0);
-  cv.addEventListener('webglcontextlost', st.onLost = e => { e.preventDefault(); st.status = 'failed'; st.error = 'context lost'; });
+  cv.addEventListener('webglcontextlost', st.onLost = e => { e.preventDefault(); st.status = 'failed'; st.error = 'context lost'; try { console.warn('[avegee] fluid-shader WebGL context LOST (GPU reset or out of graphics memory); the water shader stops for this zone'); } catch {} });
   st.glCanvas = cv; st.gl = gl; st.prog = prog; st.loc = loc;
 }
 function texParams(gl) {
@@ -316,8 +316,8 @@ export function drawFluidShader(ctx, st, h) {
   // FLUID-Z234: zones 2-4 (h.lodMs): when the camera shows many liquid pieces at once (the whole-map view), the shader runs at most every lodMs - the liquid is tiny there, and its pass cost (measured ~4 ms a frame
   // for ~60 pieces) is what the old particle flow never had; in between the last result is blitted again, as in Performance graphics.  Zone 1 (no lodMs) is untouched.
   const profMs = graphicsProfile().fluidIntervalMs; let fluidMs = profMs, far = false;
-  if (h.lodMs) {   // zones 2-4: the shader runs at 30 Hz at most even in High graphics (the liquid moves slowly), and at lodMs in the far view
-    fluidMs = Math.max(fluidMs, h.baseMs || 0);
+  fluidMs = Math.max(fluidMs, h.baseMs || 0);   // P2: 30 Hz at most in High graphics in every zone (zone 1 too): real-time `time`, the last result is blitted again in between (resolution is not touched)
+  if (h.lodMs) {   // zones 2-4: at lodMs in the far view
     let nVis = 0; for (const sp of st.pieces) if (h.intersect(sp.core, view)) nVis++;
     if (nVis > LOD_PIECES) { far = true; fluidMs = Math.max(fluidMs, h.lodMs); }
   }

@@ -1,6 +1,7 @@
 import {YAMA_POSES} from './yama-pose-assets.js';
 import {yamaFit} from './yama-fit.js';
 import { drawContactShadow } from './scene-style.js';
+import { startupImage } from './town-startup.js';
 // Production exports of the reviewed ear-v6 / zone outfit animation library.
 const DIRECTIONS = ['down', 'left', 'right', 'up'];
 const records = new Map();
@@ -15,6 +16,8 @@ export function animationFrame(elapsed, timing) {
 function imageRecord(src) {
   let rec=records.get(src);
   if ((!rec || rec.failed && Date.now()-rec.failed>10000) && typeof Image === 'function') {
+    const kept=startupImage(src);   // P2: the loading page already fetched and decoded it
+    if(kept){rec={im:kept,failed:0};records.set(src,rec);kept.__srcUrl=kept.__srcUrl||src;return rec;}
     const im=new Image();rec={im,failed:0};records.set(src,rec);
     im.onerror=()=>{rec.failed=Date.now();};im.src=src;
   }

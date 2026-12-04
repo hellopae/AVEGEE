@@ -1,8 +1,9 @@
-// T3/13: the last picture stays over the canvas while the ground is baked again after a GPU loss (no black screen); read-backs happen every 2.5 s only
+// T3/13: the last picture stays over the canvas while the ground is baked again after a GPU loss (no black screen)
+// P2: the copy is no longer a full read-back every 2.5 s: the timer only looks at the clock; the first copy comes after HOLD_FIRST_MS, then one per HOLD_MAX_AGE_MS (+ one when the tab is hidden)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createFrameHold, HOLD_EVERY_MS, HOLD_FADE_MS } from '../src/gpu-hold.js';
+import { createFrameHold, HOLD_EVERY_MS, HOLD_FADE_MS, HOLD_MAX_AGE_MS, HOLD_FIRST_MS } from '../src/gpu-hold.js';
 import { watchGraphicsLoss } from '../src/gpu-recovery.js';
 const fakeDoc = () => {
   const made = [];
@@ -10,23 +11,31 @@ const fakeDoc = () => {
   let draws = 0;
   return { doc: { createElement: el, hidden: false }, made, draws: () => draws };
 };
-test('T3/13: nothing to show before the first snapshot; after it show() covers the canvas at once and hideWhen() fades out when the ground is back', () => {
+test('T3/13 + P2: nothing to show before the first snapshot; the timer takes it after HOLD_FIRST_MS and then at most once per HOLD_MAX_AGE_MS', () => {
   globalThis.URL ??= {}; URL.createObjectURL = () => 'blob:x'; URL.revokeObjectURL = () => {};
   globalThis.Image = class { decode() { return Promise.resolve(); } };
-  const { doc, draws } = fakeDoc(); const timers = []; let every;
+  const savedBitmap = globalThis.createImageBitmap; delete globalThis.createImageBitmap;   // the synchronous fallback is what node has; the async path is measured in the browser
+  const { doc, draws } = fakeDoc(); const timers = []; let every, clock = 0;
   const cv = { width: 390, height: 844, offsetLeft: 8, offsetTop: 8, clientWidth: 374, clientHeight: 828, insertAdjacentElement() {} };
-  const hold = createFrameHold(cv, { doc, setTimer: (f, ms) => timers.push([f, ms]), setEvery: f => { every = f; return 1; }, clearEvery() {}, now: () => 0 });
+  const hold = createFrameHold(cv, { doc, setTimer: (f, ms) => timers.push([f, ms]), setEvery: f => { every = f; return 1; }, clearEvery() {}, now: () => clock });
   assert.equal(hold.show(), false, 'no picture yet: shows nothing (and nothing breaks)');
-  every();   // the 2.5 s tick
-  assert.equal(draws(), 1, 'one small copy per tick');
+  every();   // a 2.5 s tick right after start: only the clock is looked at
+  assert.equal(draws(), 0, 'no pixel work before HOLD_FIRST_MS');
+  clock = HOLD_FIRST_MS; every();
+  assert.equal(draws(), 1, 'the first small copy');
   return Promise.resolve().then(() => Promise.resolve()).then(() => {
     assert.equal(hold.state.snapshots, 1);
+    clock += HOLD_EVERY_MS; every(); every();
+    assert.equal(draws(), 1, 'a 2.5 s tick does not copy again');
+    clock += HOLD_MAX_AGE_MS; every();
+    assert.equal(draws(), 2, 'one fresh copy per HOLD_MAX_AGE_MS');
+    if (savedBitmap) globalThis.createImageBitmap = savedBitmap;
   });
 });
-test('T3/13: the frame hold is wired: shown on context loss, faded out when the ground is painted, read-back only on a 2.5 s timer', () => {
-  assert.equal(HOLD_EVERY_MS, 2500); assert.equal(HOLD_FADE_MS, 200);
+test('T3/13: the frame hold is wired: shown on context loss, faded out when the ground is painted, no read-back on the 2.5 s timer (P2)', () => {
+  assert.equal(HOLD_EVERY_MS, 2500); assert.equal(HOLD_FADE_MS, 200); assert.ok(HOLD_MAX_AGE_MS >= 15000, 'a whole-canvas copy at most every 15 s or so');
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
-  assert.match(ui, /createFrameHold\(cv\)/);
+  assert.match(ui, /createFrameHold\(cv, \{ canSnap: \(\) => started && groundPainted\(\) \}\)/);
   assert.match(ui, /onLost: \(\) => gpuHold\.show\(\), onRebuilt: \(\) => gpuHold\.hideWhen\(groundPainted\)/);
   assert.match(ui, /m === 'detail' \|\| \(m === 'overview' && !!townTerrainImage\(\)\)/);
   const hold = readFileSync(new URL('../src/gpu-hold.js', import.meta.url), 'utf8');
