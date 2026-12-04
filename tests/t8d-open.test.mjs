@@ -119,3 +119,13 @@ test('old saves: four-wave progress becomes three-wave progress (nothing is paid
   save.finalBattle.encounter = 'minion:4'; save.finalEvent.minionsCleared = 3; save.finalEvent.phase = 'minions'; save.finalEvent.activeEncounter = 'minion:4';
   const h = finalGame(); assert.equal(h.restore(save), true); assert.equal(h.battle, null, 'dropped'); assert.equal(h.finalEvent.activeEncounter, null); assert.notEqual(h.finalEvent.phase, 'minions');
 });
+
+test('D8: the creator reveal uses the commissioned HOME-67 panel before the chapter prompt',()=>{
+  const page=storyOf('z4-archon-creator').pages[0];
+  assert.equal(page.image,'img/z4-events/cut-z4-archon-home67-reveal.webp');
+  assert.ok(readFileSync(new URL('../'+page.image,import.meta.url)).length>0);
+  assert.match(page.line,/ข้าสร้าง PHANTOM-404/);
+  assert.match(page.line,/มันเป็นผู้ลงมือแก้บัญชี/);
+  const ui=readFileSync(new URL('../src/ui.js',import.meta.url),'utf8');
+  assert.match(ui,/function openFinalGate\(\) \{[\s\S]+?queueStory\(Z4H\.revealStory\)[\s\S]+?<button class="gold" data-final-begin>/);
+});

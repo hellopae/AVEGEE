@@ -69,7 +69,7 @@ import { enemyPointerTargets, layoutPointers, roughDistance, POINTER } from './e
 import { residentPresent, keeperPresent } from './crew-presence.js';
 import { foremanDesk, foremanStarving } from './foreman.js';   // FOREMAN: Dam leads the workers - talk to him at the canteen for the kitchen orders
 import { nextFinalEncounter, finalEventActors, finalPreparationTargets, archonArrivalPending } from './final-event.js';
-import { Z4H_NF2, finalBannerLabel } from './z4h-final.js';   // T8d (NF-2 window, NF-3 banner)
+import { Z4H, Z4H_NF2, finalBannerLabel } from './z4h-final.js';   // T8d (NF-2 window, NF-3 banner)
 import { punishmentScene } from './punishment-scene.js';
 import { merchantStock, medicineResult, medicineHp } from './progression.js';
 import { mountInteriorFx } from './border-interior-fx.js';   // E4: lamps, leaves, snow, spray and embers over the border pavilions and caves
@@ -134,7 +134,7 @@ import { KIN_BY_KEY as Z2_KIN_BY_KEY } from './z3g-kin.js';   // T7c/6: the rela
 import { Z3_ART_KEY } from './z3d-cases.js';   // T7b/3
 import { SEV, HOME67_TALK } from './z3f-severin.js';   // T7b-2/5
 import { Z4A, HOME67_HARBOR_LINES } from './z4a-border.js';   // T8a
-import { COL, Z4_ART_KEY } from './z4b-colosseum.js';   // T8a/2
+import { COL, COL_EVENTS, Z4_ART_KEY } from './z4b-colosseum.js';   // T8a/2
 import { Z4C_ART_KEY } from './z4c-cases.js';   // T8b
 import { Z4T } from './z4d-trojan.js';   // T8b/2
 import { Z4S } from './z4e-sala.js';   // E7-4: the case-10 fight (WATSON-03's scan)
@@ -2048,6 +2048,13 @@ function openFinalEncounter(id) {
 }
 /** T8d (Rae NF-2): "You are about to enter the final chapter ... ready your team" - Begin plays z4-final-open, Not yet lets the player rest and shop first; the warning shows only while HOME-67's side job is pending */
 function openFinalGate() {
+  const stage = g.finalEventState();
+  if (!stage.openSeen && !g.storySeen[Z4H.revealStory]) {
+    stage.presentation = 'gate';
+    g.queueStory(Z4H.revealStory);
+    g.save(); g.onChange();
+    return;
+  }
   const en = getLang() === 'en', pick = v => (en ? v.en : v.th);
   const warn = g.lupinPending?.() ? `<p class="final-gate-warn">${esc(pick(Z4H_NF2.warn))}</p>` : '';
   modal(`<h2>${esc(pick(Z4H_NF2.title))}</h2><p>${esc(pick(Z4H_NF2.text))}</p>${warn}<div class="row"><button data-final-notyet>${esc(pick(Z4H_NF2.notYet))}</button><button class="gold" data-final-begin>${esc(pick(Z4H_NF2.begin))}</button></div>`, d => {
@@ -5794,6 +5801,20 @@ function playCerberusScene(onDone) {
 }
 /** T5'/3: NF-1 (the sound in the cave) -> its button leads into z1-frontier12-father (game.js ackNotice) -> `onDone` once both are closed. */
 /** T8a: queue one scene, wait until it and everything else has closed, then `onDone` */
+function openColosseumReplay() {
+  const options = COL_EVENTS.map((bout,i)=>`<option value="${i+1}">${esc(zoneEventText(bout.title))}</option>`).join('');
+  modal(`<h2>${esc(t('colosseum.replay'))}</h2><p>${esc(t('colosseum.replayNote'))}</p>
+    <label>${esc(t('colosseum.bout'))} <select data-col-replay-round>${options}</select></label>
+    <div class="row"><button data-close>${esc(t('room.close'))}</button>
+      <button class="gold" data-col-replay>${esc(t('event.prep.fight'))}</button></div>`, d=>{
+    d.querySelector('[data-col-replay]').onclick = () => {
+      const round = Number(d.querySelector('[data-col-replay-round]').value);
+      if (g.startColosseumReplay(round)) openBattle(() => { if (!g.pendingRecovery) openDungeon(); });
+    };
+  });
+  onDlgClose(() => { if (!g.battle && !g.pendingRecovery) openDungeon(); });
+}
+
 /** T8a/2 (Rae 1.1): the colosseum - col-gate (once) -> N-COL-1 -> bout after bout; after a won bout the player may go on or rest outside; a lost bout = the tea house and the same bout later. */
 function playColosseumScene(onDone) {
   const idle = cb => { const w = () => { if (g.over || g.battle) return; if (dlg.open || storyPlaying || g.storyQueue.length || g.notices.length || g.pendingReward || rewardOpen) { setTimeout(w, 250); return; } cb(); }; setTimeout(w, 300); };
@@ -6004,6 +6025,7 @@ function openDungeon() {
       onColosseum:()=>{
         destroy?.();destroy=null;
         if(g.colosseumDue(COL.checkpoint)){playColosseumScene(()=>openDungeon());return;}
+        if(g.colosseumReplayDue()){openColosseumReplay();return;}
         const en=getLang()==='en',done=g.colosseumNext()===null;
         modal(`<h2>${en?'Lucifer’s Colosseum':'โคลอสเซียมของลูซิเฟอร์'}</h2>
           <p>${done?(en?'All bouts cleared.':'ผ่านการประลองครบทุกด่านแล้ว'):(en?'Return with HOME-67 to enter.':'กลับมาพร้อม HOME-67 เพื่อเข้าประลอง')}</p>

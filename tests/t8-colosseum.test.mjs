@@ -67,3 +67,24 @@ test('R2 restores the unique necklace for arena winners but not for unfinished s
   assert.equal(g.restore(structuredClone(legacy)), true);
   assert.equal(g.inventory.luciferEye, 1);
 });
+
+test('CL2: a cleared colosseum bout replays without clearing, rewarding, or opening its story a second time',()=>{
+  const g=onTheWalk();
+  assert.equal(g.startColosseumReplay(10),null);
+  const states = g.zoneEvents.west ||= {};
+  for (let round=1; round<=COL.bouts; round++) states[COL.key(round)]='cleared';
+  const before={coin:g.coin,exp:g.exp,inventory:structuredClone(g.inventory),helpers:L.unlockedSummoners(g)};
+  assert.equal(g.startColosseumReplay(0),null);
+  const replay=g.startColosseumReplay(10);
+  assert.equal(replay.eventKey,COL.key(10));
+  assert.equal(replay.replayColosseum,true);
+  assert.equal(g.zoneEventStatus(replay.eventKey),'cleared');
+  win(g,replay);
+  assert.equal(g.zoneEventStatus(replay.eventKey),'cleared');
+  assert.equal(g.pendingReward,null);
+  assert.equal(g.coin,before.coin);
+  assert.equal(g.exp,before.exp);
+  assert.deepEqual(g.inventory,before.inventory);
+  assert.deepEqual(L.unlockedSummoners(g),before.helpers);
+  assert.ok(!g.storyQueue.some(story=>story.key===COL.luciferWin));
+});

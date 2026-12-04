@@ -8,8 +8,9 @@ const A = n => `img/z4-events/${n}.webp`;
 const L2 = (th, en) => ({ th, en });
 const pick = (v, lang) => (lang === 'en' ? v.en : v.th);
 
-export const Z4H = Object.freeze({ openStory:'z4-final-open', archonDownStory:'z4-archon-down', codaStory:'ending-coda', rulerFree:Object.freeze({ th:'z4-ruler-free-th', asia:'z4-ruler-free-asia', west:'z4-ruler-free-west', cyberhell:'z4-ruler-free-cyberhell' }) });
+export const Z4H = Object.freeze({ openStory:'z4-final-open', revealStory:'z4-archon-creator', archonDownStory:'z4-archon-down', codaStory:'ending-coda', rulerFree:Object.freeze({ th:'z4-ruler-free-th', asia:'z4-ruler-free-asia', west:'z4-ruler-free-west', cyberhell:'z4-ruler-free-cyberhell' }) });
 export const Z4H_ART = Object.freeze({
+  reveal:A('cut-z4-archon-home67-reveal'),
   open:A('cut-final-open'),   // F1 (placeholder: Rae allows the old 01-v2 until it is drawn)
   coda:A('cut-ending-coda'),   // F2 (not compulsory)
   approach:'img/story-cyberhell-01-v2.webp', reinforcements:'img/story-cyberhell-reinforcements-01.webp', reinforcementsAdvance:'img/story-cyberhell-reinforcements-02.webp',
@@ -70,8 +71,20 @@ const freeStory = zone => { const n = rulerName(zone), line = said(n, RAW_Z4H_RU
 /** the page after the fall of Archon-Zero (Rae 8.5 "the line after the win, before ending-capture"; the titles are Rae's, T9) */
 const ARCHON_DOWN = { title:'อาร์คอน-ศูนย์ล้ม', en:{ title:'Archon-Zero Falls' }, pages:[{ image:Z4H_ART.duel, title:'รายการที่ยังไม่ปิด', line:RAW_Z4H_AFTER_WIN.map(w => `${w.speaker.th}: "${w.th}"`).join('\n'), fallback:'📜',
   en:{ title:'Item Not Yet Closed', line:RAW_Z4H_AFTER_WIN.map(w => `${w.speaker.en}: "${w.en}"`).join('\n') } }] };
+const CREATOR_REVEAL = { title:'ต้นทางของคำสั่ง', en:{ title:'The Source of the Orders' }, pages:[{
+  image:Z4H_ART.reveal, title:'ผู้สร้าง PHANTOM-404', fallback:'📜',
+  line:'บรรยาย: ที่ลานข้อมูล HOME-67 ถูกมัดด้วยสายแสงอยู่ข้างอาร์คอน-ศูนย์\n'
+    + 'อาร์คอน-ศูนย์: "ข้าสร้าง PHANTOM-404 ข้ามอบพลังและส่งคำสั่งให้มัน มันเป็นผู้ลงมือแก้บัญชีทุกบรรทัดที่ข้าชี้"\n'
+    + 'นิรา: "พบต้นทางของคำสั่งแล้วค่ะท่าน บันทึกไว้ทั้งผู้สั่งการและผู้ลงมือ"',
+  en:{ title:'The Creator of PHANTOM-404',
+    line:'Narration: In the data square, HOME-67 is bound by strands of light beside Archon-Zero.\n'
+      + 'Archon-Zero: "I built PHANTOM-404. I gave it power and sent it orders. It altered every ledger entry I pointed to."\n'
+      + 'Nira: "We found the source of the orders, sir. I have recorded who gave them and who carried them out."' },
+}]};
+
 /** new keys (story.js reads them through Z1_STORIES) */
 export const Z4H_STORIES = Object.freeze({
+  [Z4H.revealStory]:CREATOR_REVEAL,
   [Z4H.openStory]:rae('z4-final-open', Z4H_ART.open),
   [Z4H.codaStory]:rae('ending-coda', Z4H_ART.coda),
   [Z4H.archonDownStory]:ARCHON_DOWN,

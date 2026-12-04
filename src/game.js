@@ -3507,11 +3507,12 @@ const API = {
     const item = ZONE_EVENTS[this.zone]?.find(event => event.k === key)?.requiresItem;
     return item && !(this.inventory[item] > 0) ? item : null;
   },
-  startZoneEvent(key, signalChoice = null) {
+  startZoneEvent(key, signalChoice = null, replayColosseum = false) {
     if (bossJusticeActive(this) || this.zoneEventMissingItem(key)) return null;
     const ev = (ZONE_EVENTS[this.zone] || []).find(e => e.k === key);
     if (key === 'cyberFinal') return this.startFinalEncounter();
-    if (!ev || this.battle || this.over || this.zoneEventStatus(key) !== 'pending') return null;
+    if (!ev || this.battle || this.over) return null;
+    if (replayColosseum ? !ev.colBout || !this.colosseumReplayDue() : this.zoneEventStatus(key) !== 'pending') return null;
     if (ev.returnCave && (!this.walkBackReady('asia') || !walkBackCavePending(this) || !this.storySeen[Z4G_KEYS.caveOpen])) return null;
     if (ev.returnGuard && (!this.returnGuardAtGate() || !this.storySeen[Z4G_KEYS.guardStory[this.zone]])) return null;
     if (ev.signal && returnGuardPending(this)) return null;
@@ -3520,7 +3521,8 @@ const API = {
     const foes = this.zoneEventFoes(ev, 1);
     if (!foes.length) return null;
     const state = this.zoneEvents[this.zone];
-    state[key] = 'active'; this.fights++;
+    if (!replayColosseum) state[key] = 'active';
+    this.fights++;
     if (key === 'westVampireBreach' && !this.guard) {   // T7/2: Van Helsing steps in as the Guard of this fight; he stays only if it is won (benchLockedGuard)
       this.guard = actorFromLegacy({ x:GUARD_POST[0], y:GUARD_POST[1] }, 'west', 'guard'); this.guard.breachGuest = true; syncRoster(this);
     }
@@ -3531,7 +3533,7 @@ const API = {
       this.guard = actorFromLegacy({ x:GUARD_POST[0], y:GUARD_POST[1] }, 'cyberhell', 'guard'); this.guard.breachGuest = true; syncRoster(this);
     }
     if (key === 'westVampireBreach' && !frontierTeam.length) frontierTeam.push(...this.crewHelpers().slice(0,2).map(c => c.k));
-    this.battle = prepareBattle({ kind:'zoneEvent', eventKey:key, zone:this.zone,
+    this.battle = prepareBattle({ kind:'zoneEvent', eventKey:key, zone:this.zone, replayColosseum,
       ...(key === 'westHypnotized' ? { team:['taan'] } : key === 'cyberFinal' ? { team:this.finalPartyCrew().filter(c => !this.finalTeamWhy(c)).map(c => c.id).slice(0, this.teamLimits.finalTeamMax) }
         : frontierTeam.length ? { team:[...frontierTeam] } : {}),
       wave:1, pendingWave:null, foes, selectedFoeId:foes[0].id,
@@ -4613,6 +4615,8 @@ const API = {
         if (this.zoneCases.th >= ZONE_EVENTS.th[1].atCases && !this.zoneEvents.th.frontierBreach)
           this.zoneEvents.th.frontierBreach = 'pending';
         this.bossPending = this.bossReady();
+      } else if (B.replayColosseum) {
+        say(t('colosseum.replayWon'));
       } else if (B.kind === 'zoneEvent') {
         const ev = ZONE_EVENTS[B.zone]?.find(e => e.k === B.eventKey);
         this.zoneEvents[B.zone][B.eventKey] = 'cleared';
@@ -4694,13 +4698,13 @@ const API = {
         B.loot = this.winLoot();
         say(`เขาทรุดลงกับพื้นแล้วไม่ลุกอีก — +${BATTLE.winCoin} เบี้ยกรรม · ออกหมายได้แล้ว${B.loot}`);
       }
-      grantStoryBattleAbilities(this,B);
+      if (!B.replayColosseum) grantStoryBattleAbilities(this,B);
       if (B.kind !== 'prisonBreak' && B.kind !== 'frontierBreach' && B.kind !== 'devaTest' && B.kind !== 'zoneEvent') talk('lose');
       this.hp = clamp(B.youHp, 1, this.hpMax);
-      const expGain = B.kind === 'questFight' ? 0 : this.isFinalBattle(B) ? (B.reward?.exp || 0) : B.challenge ? (B.rematch ? CHALLENGE_REPLAY.exp : CHALLENGE_EXP) : B.kind === 'zoneBoss' ? 100 : B.kind === 'frontierBreach' ? 65 : B.kind === 'devaTest' ? 60 : B.kind === 'zoneEvent' ? ((ZONE_EVENTS[B.zone]||[]).find(e=>e.k===B.eventKey)?.reward?.exp ?? 60) : B.kind === 'prisonBreak' ? 40 : B.kind === 'frontier' ? Math.round(20 * (FRONTIER_REWARD_SCALE[B.frontierCount] ?? 1)) : 20;
+      const expGain = B.kind === 'questFight' || B.replayColosseum ? 0 : this.isFinalBattle(B) ? (B.reward?.exp || 0) : B.challenge ? (B.rematch ? CHALLENGE_REPLAY.exp : CHALLENGE_EXP) : B.kind === 'zoneBoss' ? 100 : B.kind === 'frontierBreach' ? 65 : B.kind === 'devaTest' ? 60 : B.kind === 'zoneEvent' ? ((ZONE_EVENTS[B.zone]||[]).find(e=>e.k===B.eventKey)?.reward?.exp ?? 60) : B.kind === 'prisonBreak' ? 40 : B.kind === 'frontier' ? Math.round(20 * (FRONTIER_REWARD_SCALE[B.frontierCount] ?? 1)) : 20;
       // หน้าต่างรางวัลหลังชนะปีศาจ/บอส (ชุด 28B) — วิญญาณขัดขืนในห้องไต่สวน (kind:'soul') ไม่เด้ง เพราะต้องไปต่อที่คำตัดสินทันที
       // คิดก่อน gainExp เพราะการเลื่อนขั้นเติมเบี้ยกรรมโบนัสเอง (เป็นหน้าต่างเลื่อนขั้นของมันต่างหาก)
-      if (B.kind !== 'soul' && B.kind !== 'questFight') {
+      if (B.kind !== 'soul' && B.kind !== 'questFight' && !B.replayColosseum) {
         // G3b — ของที่ได้ระหว่างระลอก (เบี้ยกรรม/น้ำมนต์ที่จุดพัก) จ่ายไปก่อนแล้ว บวกกลับให้สรุปครั้งเดียวตอนจบ · อาวุธใหม่แยกแถว
         const gain = B.waveGain || { coin:0, items:{} };
         const items = Object.keys(this.inventory).filter(k => (this.inventory[k] || 0) > (before.inv[k] || 0))
@@ -4999,6 +5003,9 @@ const API = {
         say(B.talk);
       } else if (B.challenge) {
         this.loseChallenge(B, say);
+      } else if (B.replayColosseum) {
+        this.hp = 1;
+        say(t('colosseum.replayLost'));
       } else if (B.kind === 'zoneEvent') {
         if (B.eventKey === 'sitaHanuman') this.queueStory('sita-hanuman-lose');
         const loseEv = ZONE_EVENTS[B.zone]?.find(e => e.k === B.eventKey);
@@ -5148,6 +5155,9 @@ const API = {
       }
       this.pendingReward = s.pendingReward;
       this.persistFinalEvent(); this.onChange(); return B;
+    }
+    if (B.replayColosseum) {
+      this.save(); this.onChange(); return B;
     }
     if (B.kind === 'zoneEvent') {
       if (B.eventKey === 'cyberRescue' && B.over !== 'win') this.devaVisits.cyberhell = { phase:'waiting' };
@@ -5507,6 +5517,14 @@ const API = {
   colosseumDue(idx = null) {
     const st = dungeonStatus(this);
     return !!st && this.zone === 'west' && st.route.id === 'west:cyberhell' && this.home67Guest() && !this.battle && this.colosseumNext() !== null && (Number.isInteger(idx) ? idx : st.checkpoint) === COL.checkpoint;
+  },
+  colosseumReplayDue() {
+    return !this.battle && !this.over && !this.pendingRecovery && !this.pendingReward &&
+      dungeonStatus(this)?.route.id === 'west:cyberhell' && this.colosseumNext() === null;
+  },
+  startColosseumReplay(n) {
+    if (!Number.isInteger(n) || n < 1 || n > COL.bouts || !this.colosseumReplayDue()) return null;
+    return this.startZoneEvent(COL.key(n),null,true);
   },
   startColosseumBout() {
     const n = this.colosseumNext();
