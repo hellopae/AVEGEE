@@ -4,6 +4,7 @@ import {existsSync,readFileSync} from 'node:fs';
 import {setup,walk,art} from './helpers/m2-map.mjs';
 import * as L from '../src/town-layout.js?v=k1d';
 import {TOWN_OWNER_MASK_META} from '../src/town-owner-walkmask-asia.js';
+import * as N3 from '../src/town-asia-n3.js';
 import {townPropArt,addTownSceneryLayers} from '../src/town-scenery.js?v=k1d';
 import {townSkinArt} from '../src/zone-skin.js';
 const source=JSON.parse(readFileSync(new URL('./fixtures/z2-asia-trees-source.json',import.meta.url)));
@@ -31,17 +32,26 @@ test('Z2: owner mask loads as one four-connected component and disables Zone 1 p
   assert.equal(L.townFloorAt(1402,466),false,'old upper-bridge patch stays closed under the new mask');
 });
 
-test('Z2: exactly 29 owner tree feet, kinds, big scale and solid roots; no inherited trees',()=>{
+test('Z2 + N3: the 29 owner feet of Z2-CODE minus the ones the 9 photos of 4 Dec move, plus the 56 photo marks; kinds, scale and solid roots; no inherited trees',()=>{
   setup('asia');
   const trees=L.TOWN_PROP_SITES.filter(p=>p.kind==='tree');
-  assert.equal(trees.length,29);assert.equal(source.length,29);
-  assert.deepEqual(trees.reduce((m,p)=>(m[p.treeKind]=(m[p.treeKind]||0)+1,m),{}),{green:17,red:9,white:2,teal:1});
+  assert.equal(source.length,29);
+  const kept=source.map((s,i)=>[s,i]).filter(([,i])=>!N3.ASIA_N3_REPLACED_OLD.includes(i));
+  assert.equal(trees.length,kept.length+N3.ASIA_N3_TREES.length);
+  assert.equal(N3.ASIA_N3_TREES.length,56);
   const keys={green:'town-tree-th',red:'town-tree-red-th',white:'town-tree-snow-th',teal:'town-tree-willow'};
-  for(const [i,p] of trees.entries()){
-    assert.deepEqual([p.x,p.y],[source[i].x*3840,source[i].y*2560],p.id);
-    assert.equal(p.treeKind,source[i].kind);assert.equal(p.key,keys[source[i].kind]);
-    assert.equal(p.w,160*(source[i].big?1.4:1));assert.equal(p.on_walk,source[i].on_walk);
+  for(const [j,[src,i]] of kept.entries()){
+    const p=trees[j];
+    assert.deepEqual([p.x,p.y],[src.x*3840,src.y*2560],p.id);
+    assert.equal(p.id,'asia-tree-'+i);
+    assert.equal(p.treeKind,src.kind);assert.equal(p.key,keys[src.kind]);
+    assert.equal(p.w,160*(src.big?1.4:1));assert.equal(p.on_walk,src.on_walk);
     assert.deepEqual([p.rx,p.ry],[16,11]);assert.equal(walk.canWalk(p.x,p.y),false,p.id);
+  }
+  for(const [i,m] of N3.ASIA_N3_TREES.entries()){
+    const p=trees[kept.length+i];
+    assert.deepEqual([p.x,p.y],[m.x,m.y],p.id);assert.equal(p.treeKind,m.kind);assert.equal(p.key,keys[m.kind]);assert.equal(p.w,160);
+    assert.deepEqual([p.rx,p.ry],[16,11]);
   }
   const depths=[];
   addTownSceneryLayers((depth)=>depths.push(depth),{},null,null,null,{},0,null,true,()=>null);
@@ -61,13 +71,23 @@ test('Z2: optional willow files fall back; cold pine primary through the actual 
   }
 });
 
-test('Z2: buildings, all 11 house placements (four types), lamps and torches retain Zone 1 coordinates and restore',()=>{
+test('Z2 + N3: buildings and houses keep the Zone 1 layout except the ones the owner framed on 4 Dec; dais, lamps and torches retain Zone 1 coordinates and restore',()=>{
   setup('th');
   const snap=()=>structuredClone([L.TOWN_STATION_SITES,L.TOWN_DAIS,L.TOWN_HOUSE_SITES,L.TOWN_PROP_SITES.filter(p=>['lamp','torch'].includes(p.kind))]);
   const zone1=snap();
   // G1 (owner 19 Nov): Zone 1 has its own sizes now; zones 2-4 keep the layout they always shared (th:{} = the base)
   L.applyTownZoneLayout('th',{th:{}},true);const baseline=snap();L.applyTownZoneLayout('th',L.TOWN_ZONE_LAYOUT,true);
-  setup('asia');assert.deepEqual(snap(),baseline);assert.equal(L.townPathCell(),8);
+  setup('asia');const asia=snap();assert.equal(L.townPathCell(),8);
+  assert.deepEqual(asia[1],baseline[1],'dais');assert.deepEqual(asia[3],baseline[3],'lamps and torches');
+  for(const [k,s] of Object.entries(baseline[0]))
+    if(N3.ASIA_N3_STATIONS[k]){assert.equal(asia[0][k].bx,N3.ASIA_N3_STATIONS[k].bx,k);assert.equal(asia[0][k].by,N3.ASIA_N3_STATIONS[k].by,k);
+      assert.ok(Math.abs(asia[0][k].bw/s.bw-N3.ASIA_N3_STATIONS[k].k)<1e-9,k+' one uniform scale');assert.ok(Math.abs(asia[0][k].mapScale/s.mapScale-N3.ASIA_N3_STATIONS[k].k)<1e-9,k+' sprite scale follows');}
+    else assert.deepEqual(asia[0][k],s,k+' unframed station is unchanged');
+  baseline[2].forEach((h,i)=>{
+    const n=N3.ASIA_N3_HOUSES[i];
+    if(n){assert.deepEqual([asia[2][i].x,asia[2][i].y,asia[2][i].w],[n.x,n.y,n.w],'house '+i);assert.equal(asia[2][i].key,h.key);assert.equal(asia[2][i].flip,h.flip);}
+    else assert.deepEqual(asia[2][i],h,'house '+i+' unframed is unchanged');
+  });
   setup('th');assert.deepEqual(snap(),zone1);assert.equal(L.townPathCell(),16);
 });
 

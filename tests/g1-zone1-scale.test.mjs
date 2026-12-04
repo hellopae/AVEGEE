@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as L from '../src/town-layout.js?v=k1d';
+import * as N3 from '../src/town-asia-n3.js';
 import { G1_HOUSES, G1_STATION_K, G1_TREES, G1_TREE_MOVES, G1_TREE_REMOVED, G1_ROCKS } from '../src/town-zone1-g1.js';
 
 // G1 (owner 18-19 Nov, drawings 1-8): building sizes / facing, trees and rocks of Zone 1 only.
@@ -60,10 +61,15 @@ test('G1: zones 2-4 get none of it (their layout is still the base)', () => {
     L.applyTownZoneLayout(zone, L.TOWN_ZONE_LAYOUT, true);
     try {
       assert.equal(L.TOWN_PROP_SITES.some(p => p.id.startsWith('g1-')), false, zone + ' props');
-      if (zone !== 'cyberhell') {
+      if (zone === 'west') {
         assert.deepEqual(L.TOWN_HOUSE_SITES.map(h => [h.x, h.y, h.w, h.flip]), OLD.houses.map(h => [h.x, h.y, h.w, h.flip]), zone + ' houses');
         assert.equal(L.TOWN_STATION_SITES.tea.bw, OLD.stations.tea.bw, zone + ' tea');
         assert.equal(L.TOWN_STATION_SITES.sala.mapScale, OLD.stations.sala.mapScale, zone + ' sala');
+      }
+      if (zone === 'asia') {   // N3: zone 2 alone follows the owner's blue frames (src/town-asia-n3.js); G1's Zone 1 changes still do not reach it
+        for (const [i, n] of Object.entries(N3.ASIA_N3_HOUSES)) assert.deepEqual([L.TOWN_HOUSE_SITES[i].x, L.TOWN_HOUSE_SITES[i].y, L.TOWN_HOUSE_SITES[i].w], [n.x, n.y, n.w], 'asia house ' + i);
+        assert.equal(L.TOWN_STATION_SITES.tea.bx, N3.ASIA_N3_STATIONS.tea.bx, 'asia tea');
+        assert.ok(Math.abs(L.TOWN_STATION_SITES.tea.bw - OLD.stations.tea.bw * N3.ASIA_N3_STATIONS.tea.k) < 1e-6, 'asia tea = base x the owner frame scale');
       }
     } finally { L.applyTownZoneLayout('th', L.TOWN_ZONE_LAYOUT, true); }
   }

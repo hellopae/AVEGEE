@@ -54,7 +54,8 @@ import {initializeZoneTravel,openDungeonRoutes,beginDungeon,dungeonStatus,nextDu
 import {foeFit} from './foe-turn-fit.js';
 import {ensureTurnQueue,activeCombatUnit,completeCombatTurn,combatTimeline,foeTurnsOf,foeHitScale,makeFoeBurn,burnTickDamage} from './battle-turns.js';
 import { CREW_HOME_STATION } from './crew-presence.js';
-import { TOWN_CREW, TOWN_CREW_STAGE, TOWN_GUARD_POST, TOWN_SPOTS, TOWN_RIVER_Y, TOWN_SHORE_SPANS } from './town-layout.js?v=k1d';
+import { TOWN_CREW, TOWN_CREW_STAGE, TOWN_GUARD_POST, TOWN_SPOTS, TOWN_RIVER_Y, TOWN_SHORE_SPANS, setTownSlotOpen, townFloorAt } from './town-layout.js?v=k1d';
+import { solidRects, slotOpenCells } from './slot-open.js';
 import { isTownZone, TOWN_SKIN_ZONES } from './zone-skin.js';
 import { gateKarma, gateTotalKarma, relieveGateKarma } from './h4-location-ui.js';
 import { krataMethods, normalizeFireControl } from './krata-control.js';
@@ -2862,7 +2863,23 @@ const API = {
         } else rects.push(...blk);
       } else waiting = true;
     }
-    setBlocks(rects, holes);
+    // N3-MP6: an empty plot (no station, or a scaffold) is open floor; the cells close when the building is finished (the push-out below then moves anyone standing there)
+    let openSig = '';
+    if (isTownZone(this.zone)) {
+      const lists = [];
+      for (const def of STATIONS) {
+        if (def.k === 'frontier') continue;
+        const st = this.stations.find(s => s.def.k === def.k);
+        if (st && !st.build) continue;
+        const blk = blockRectsOf(def);
+        if (!blk) { waiting = true; continue; }
+        lists.push(solidRects(blk));
+      }
+      const cells = slotOpenCells(lists, townFloorAt);
+      setTownSlotOpen(cells);
+      openSig = this.zone + ':' + cells.size + ':' + [...cells].reduce((h, k) => (h * 31 + k) >>> 0, 7);
+    } else setTownSlotOpen(null);
+    setBlocks(rects, holes, openSig);
     // ถ้าอาคารเพิ่งสร้างครอบตำแหน่งผู้เล่น ให้ย้ายออกสู่พื้นเดินใกล้ที่สุดทันที
     // ไม่ปล่อยให้เซฟค้างอยู่ในฐานอาคารจนกดเดินไม่ได้อีก
     const insideBase = rects.some(r => this.player.x >= r[0] && this.player.x <= r[2]

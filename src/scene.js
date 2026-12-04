@@ -728,10 +728,9 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   }
 
   const runningMerchant=merchantRun(g);
+  // N3-MP8: the purple trapezoid that used to stand here ("closed stall" placeholder, drawn by code - no picture) is gone: the owner saw a purple box where the merchant will stand.
+  // Only the small tag stays, so the spot is still explained until the merchant arrives; once he has arrived the standee above takes its place (merchantAvailable).
   if(g.zone==='asia'&&!merchantAvailable(g))at(MERCHANT.y,()=>{
-    ctx.save();ctx.fillStyle='#675c72';ctx.beginPath();
-    ctx.moveTo(MERCHANT.x-40,MERCHANT.y-45);ctx.lineTo(MERCHANT.x+40,MERCHANT.y-45);
-    ctx.lineTo(MERCHANT.x+48,MERCHANT.y);ctx.lineTo(MERCHANT.x-48,MERCHANT.y);ctx.closePath();ctx.fill();ctx.restore();
     tag(ctx,MERCHANT.x,MERCHANT.y-65,t,['แผงปิด · รอพ่อค้าควันทอง','#d8c9b8']);
   });
   if(runningMerchant)at(runningMerchant.y,()=>mapStandee(ctx,'merchant',runningMerchant.x,runningMerchant.y,MERCHANT.h,t,'🧳',1,true));

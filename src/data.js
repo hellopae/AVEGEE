@@ -2368,7 +2368,7 @@ export function syncSceneZone(zone) {
     RIVER_Y=TOWN_RIVER_Y;NO_WALK.splice(0,NO_WALK.length,[0,0,SCENE.w,100],[0,0,100,SCENE.h],[SCENE.w-100,0,SCENE.w,SCENE.h],[0,RIVER_Y,SCENE.w,SCENE.h]);
   }
   const foodSite=TOWN_HOUSE_SITES[3]||{x:1536,y:960,w:98};
-  if(town&&!TOWN_STATION_SITES.canteen)Object.assign(STATIONS.find(s=>s.k==='canteen'),{bx:foodSite.x,by:foodSite.y,bw:foodSite.w,x:foodSite.x,y:foodSite.y+38,hit:[foodSite.x-foodSite.w*.44,foodSite.y-33,foodSite.x+foodSite.w*.44,foodSite.y]});
+  if(town&&!TOWN_STATION_SITES.canteen)Object.assign(STATIONS.find(s=>s.k==='canteen'),{bx:foodSite.x,by:foodSite.y,bw:foodSite.w,x:foodSite.x+(foodSite.doorDx??0),y:foodSite.y+(foodSite.doorDy??38),hit:[foodSite.x-foodSite.w*.44,foodSite.y-33,foodSite.x+foodSite.w*.44,foodSite.y]});
   for (const s of STATIONS) {
     s.flip = (skin?.stationFlip || STATION_FLIP[z.k]).includes(s.k);
     if(!town) {

@@ -6,7 +6,9 @@ export const DEVA_MAP = {
   west:{ key:'westDevaTest', prerequisite:'westVampireBreach', x:1160, y:400 },
   // Z2-EVENTS: was (1120,400) from the 1x map - on the 2x ground that spot is a cliff nobody can walk to (nearest walkable point 240 px away > the 100 px reach),
   // so Kuroha could not be talked to. He now waits on the court plaza (SPOTS.plaza 1862,1090), as Rae writes: "ลานหน้าศาล".
-  asia:{ key:'asiaDevaTest', prerequisite:'asiaPrisonFire', x:2050, y:1100 },
+  // N3-MP11 (owner 27 Nov, m5): at (2050,1100) the old bonsai beside the stairs - and the tree he marked in the same place (src/town-asia-n3.js) - hid the whole figure.  Up and a little right, onto the open ring between
+  // the dais and the torch pillar (2100,1080): the nearest spot clear of every tree crown, still on the walkable ring (the 100 px talk reach is met from the plaza).
+  asia:{ key:'asiaDevaTest', prerequisite:'asiaPrisonFire', x:2070, y:1060 },
 };
 export const DEVA_DESCENT_MS = 3200;
 // art key: th sprite sits at img root; other zones resolve 'boss-tester' via the zone manifest (artUrl)

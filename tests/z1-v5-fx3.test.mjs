@@ -16,7 +16,7 @@ test('canteen: mirrored like the old one and drawn lower (visual only), station 
   assert.match(art, /y:def\.by-h\*\(CANTEEN_ART_FOOT_Y\[zone\]\?\?1\)\+\(physical\?0:CANTEEN_ART_DY\[zone\]\?\?0\)/);
   for (const fn of ['footOf', 'bodyBoxOf', 'blockRectsOf']) assert.match(art.slice(art.indexOf('export function ' + fn + '(def)')), /const box = stationBox\(def, true\);/, fn + ' (walk blocking) ignores the visual offset');
   const data = readFileSync(file('src/data.js'), 'utf8');
-  assert.match(data, /bx:foodSite\.x,by:foodSite\.y,bw:foodSite\.w,x:foodSite\.x,y:foodSite\.y\+38/, 'the station def (position, worker spot) is not moved');
+  assert.match(data, /bx:foodSite\.x,by:foodSite\.y,bw:foodSite\.w,x:foodSite\.x\+\(foodSite\.doorDx\?\?0\),y:foodSite\.y\+\(foodSite\.doorDy\?\?38\)/, 'the station def (position, worker spot) is not moved: +38 below the foot and no sideways shift unless the layout asks (N3: zone 2 canteen doorDx/doorDy)');
 });
 
 test('foam: 30 hand-checked crests (36 after FX3, 6 more cut in Claudy review), each cut / snap documented, anchors on the shore band', () => {
