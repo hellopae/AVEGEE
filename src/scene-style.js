@@ -36,6 +36,17 @@ export function drawContactShadow(ctx, x, y, h) {
 const glows = new LossMap();
 export function drawLocalLight(ctx, zone, x, y, radius, time = 0, reduced = false) {
   if (!(radius > 0)) return;
+  // The light sprite is a square in world units. Use the transformed
+  // corners so zooming, mirroring and rotated room effects retain edge glows.
+  const canvas = ctx.canvas;
+  const m = canvas?.width > 0 && canvas.height > 0 ? ctx.getTransform?.() : null;
+  if (m) {
+    const cx = m.a*x + m.c*y + m.e, cy = m.b*x + m.d*y + m.f;
+    const halfWidth = radius * (Math.abs(m.a) + Math.abs(m.c)) + 1;
+    const halfHeight = radius * (Math.abs(m.b) + Math.abs(m.d)) + 1;
+    if (cx + halfWidth < 0 || cx - halfWidth > canvas.width ||
+        cy + halfHeight < 0 || cy - halfHeight > canvas.height) return;
+  }
   const style = zoneStyle(zone);
   let sprite = glows.get(style.light);
   if (!sprite) {

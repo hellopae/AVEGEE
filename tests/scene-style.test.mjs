@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {followCamera, ZONE_STYLE, drawFrontierAtmosphere} from '../src/scene-style.js';
+import {followCamera, ZONE_STYLE, drawFrontierAtmosphere, drawLocalLight} from '../src/scene-style.js';
 
 test('camera smoothing keeps the world in bounds at every edge, including resize',()=>{
   let camera=null;
@@ -42,4 +42,24 @@ test('frontier weather is bounded and reduced motion keeps only static light',()
     assert.equal(lights,1);assert.ok(particles<=24);
     particles=0;drawFrontierAtmosphere(ctx,zone,box,2000,true);assert.equal(particles,0);
   }
+});
+
+
+test('offscreen glows skip blits while partially visible and transformed glows are kept',()=> {
+  const gradient={addColorStop(){}};
+  globalThis.document={createElement:()=>({getContext:()=>({createRadialGradient:()=>gradient,fillRect(){}})})};
+  let draws=0;
+  let transform={a:2,b:0,c:0,d:2,e:-80,f:-60};
+  const ctx={canvas:{width:200,height:120},getTransform:()=>transform,save(){},restore(){},drawImage(){draws++;}};
+  drawLocalLight(ctx,'th',15,55,16);
+  drawLocalLight(ctx,'th',65,120,10);
+  assert.equal(draws,0);
+  drawLocalLight(ctx,'th',32,55,16);  // left edge is outside but the glow crosses it
+  drawLocalLight(ctx,'th',146,90,16); // same on the right
+  assert.equal(draws,2);
+
+  transform={a:0,b:2,c:-2,d:0,e:200,f:0};
+  drawLocalLight(ctx,'th',20,95,10);
+  drawLocalLight(ctx,'th',20,115,10);
+  assert.equal(draws,3,'the rotated light clip uses transformed bounds');
 });
