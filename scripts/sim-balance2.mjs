@@ -6,6 +6,7 @@ import { ENCOUNTER_BALANCE } from '../src/encounter-balance.js';
 import { createGame } from '../src/game.js';
 import { LEVELS, ZONE_EVENTS, TRAINING_RULES } from '../src/data.js';
 import { actorFromLegacy, syncRoster } from '../src/roster.js';
+import { receiveLamp, summonWhy } from '../src/lamp.js';
 import { COMBAT_SKILLS, recordSkillTraining, skillForActor } from '../src/combat-skills.js';
 export const zones = ['th','asia','west','cyberhell'];
 export const teamOrder = ['taan','nira','guard','dam','plerng','boon'];
@@ -23,7 +24,7 @@ export function scenarios() {
   }
   return cases;
 }
-export function setup({zone,size,kind,encounter,eventKey,moves,fullBreach=false,team}) {
+export function setup({zone,size,kind,encounter,eventKey,moves,fullBreach=false,team,level,teamJudgment,signalChoice='rush'}) {
   const g=createGame();g.save=()=>true;g.onChange=()=>{};g.zone=zone;
   const index=zones.indexOf(zone),kinds=team || teamOrder.slice(0,size-1);
   g.bossCleared=Object.fromEntries(zones.slice(0,index).map(z=>[z,true]));
@@ -31,13 +32,16 @@ export function setup({zone,size,kind,encounter,eventKey,moves,fullBreach=false,
   g.guard=kinds.includes('guard')?actorFromLegacy({morale:100},zone,'guard'):null;
   g.roster={};syncRoster(g);g.party.members=kinds.filter(k=>k!=='guard');
   g.party.finalMembers=g.crew.map(a=>a.id);g.frontierOf().team=[...g.party.members];
-  g.level=index+2;g.hp=g.hpMax=LEVELS[g.level-1].hpMax;g.mp=g.mpMax=LEVELS[g.level-1].mpMax;
+  g.level=level ?? index+2;
+  const rank=LEVELS[g.level-1];
+  if(!Number.isInteger(g.level)||!rank) throw Error(`invalid hero level ${g.level}`);
+  g.hp=g.hpMax=rank.hpMax;g.mp=g.mpMax=rank.mpMax;
   g.inventory={health:Math.ceil(size/2),holyWater:Math.ceil(size/2)};
   g.zoneEvents[zone]=Object.fromEntries(ZONE_EVENTS[zone].map(ev=>[ev.k,'cleared']));
   if(zone==='th'&&kind!=='boss'&&!((kind==='mob'||kind==='soul')&&size>=4))g.zoneEvents.th.frontierBreach='pending';   // T1b: a team of 4 in zone 1 is the one after the breach (the gate keeper has joined)
   else g.zoneEvents.th={...g.zoneEvents.th,frontierBreach:'cleared'};
   g.abilities.bigFire=zone!=='th'||kind==='boss';
-  g.abilities.teamJudgment=!!moves&&(zone!=='th'||kind==='boss');
+  g.abilities.teamJudgment=teamJudgment ?? (!!moves&&(zone!=='th'||kind==='boss'));
   if(moves) for(const actor of [...g.crew,g.guard].filter(Boolean)) {
     const skill=skillForActor(actor),records=actor.k==='nira'?g.training.shared:(g.training.zones[zone]||={});
     const record=records[actor.id]||={exp:0,readyAtTick:0,attempts:{}};
@@ -58,7 +62,7 @@ export function setup({zone,size,kind,encounter,eventKey,moves,fullBreach=false,
   else if(kind==='event') {   // Z2-FIXUP: a single story fight of the zone (ZONE_EVENTS[zone][eventKey]) on its own, the way the player first meets it
     // BOSS-SKILLS: the signal-arc fights (SIGNAL_EVENTS: the border lords met again, hypnotised) need their opening story seen and a choice made; 'rush' = no free stun on the boss (the harder way)
     const sig=ZONE_EVENTS[zone].find(e=>e.k===eventKey);
-    if(sig?.signal){if(zone!=='cyberhell'){g.zoneEvents.cyberhell={...g.zoneEvents.cyberhell,cyberSignal:'cleared'};for(const [z,k] of [['west','signalWest'],['asia','signalAsia']])if(z!==zone)(g.zoneEvents[z] ||= {})[k]='cleared';}   /* T8c: the order 3 -> 2 -> 1: the zones above must be freed first */g.storySeen[eventKey==='cyberSignal'?'cyber-signal-open':`signal-${zone}-open`]=true;g.signalChoices[eventKey]='rush';}
+    if(sig?.signal){if(zone!=='cyberhell'){g.zoneEvents.cyberhell={...g.zoneEvents.cyberhell,cyberSignal:'cleared'};for(const [z,k] of [['west','signalWest'],['asia','signalAsia']])if(z!==zone)(g.zoneEvents[z] ||= {})[k]='cleared';}   /* T8c: the order 3 -> 2 -> 1: the zones above must be freed first */g.storySeen[eventKey==='cyberSignal'?'cyber-signal-open':`signal-${zone}-open`]=true;g.signalChoices[eventKey]=signalChoice;}
     g.zoneEvents[zone][eventKey]='pending';g.startZoneEvent(eventKey);
   }
   else if(kind==='breach') {
@@ -89,8 +93,9 @@ export function setup({zone,size,kind,encounter,eventKey,moves,fullBreach=false,
   if (actual !== expected) throw Error(`team size ${actual}, expected ${expected}`);
   return g;
 }
-function choose(g,moves) {
+function choose(g,{moves,teamJudgment=moves,useLamp=false}) {
   const b=g.battle,actor=g.battleActors().find(a=>a.id===b.actorId),hero=actor.id==='you';
+  if(actor.k==='summon') return ['helper:move','you'];
   const missing=a=>a.id==='you'?b.youMax-b.youHp:100-a.morale;
   const receiver=g.battleActors().slice().sort((a,c)=>missing(c)-missing(a))[0];
   const skill=skillForActor(actor);
@@ -101,10 +106,11 @@ function choose(g,moves) {
     if(!g.crewHelpWhy(actor))return ['crew:'+(g.isFinalBattle()?actor.id:actor.k),receiver.id];
   }
   if(hero) {
-    if(moves&&!g.skillWhy('teamJudgment',actor))return ['teamJudgment','you'];
+    if(teamJudgment&&!g.skillWhy('teamJudgment',actor))return ['teamJudgment','you'];
     if(!b.simFireUsed&&g.mp>=8){b.simFireUsed=true;return ['fire','you'];}
     return ['atk','you'];
   }
+  if(useLamp&&b.wave===2&&actor.k==='guard'&&!summonWhy(g,'hanuman',b))return ['summon:hanuman','you'];
   if(!['boon','nira'].includes(actor.k)) {
     if(moves&&!g.skillWhy(skill,actor))return [skill,'you'];
     if(actor.k==='guard'&&!g.guardHelpWhy())return ['guard','you'];
@@ -117,8 +123,9 @@ export function simulate(options) {
   const random=Math.random,now=Date.now;Math.random=seeded(options.seed);Date.now=()=>1800000000000;
   try {
     const g=setup(options),b=g.battle;
+    if(options.useLamp) receiveLamp(g);
     const initial=b.foes.map(({hp,atk,boss})=>({hp,atk,boss:!!boss}));
-    let actions=0,round=1,completedRounds=0,healing=0,absorbed=0,ultimates=0,lastUlt=b.ultimateLastTurn;
+    let actions=0,round=1,completedRounds=0,healing=0,absorbed=0,ultimates=0,summoned=0,lastUlt=b.ultimateLastTurn;
     while(!b.over&&actions<1000) {
       // Z1-EVENTS: the story holds the fight at the border boss's last quarter; the closing move (breach: team move, case 15: fire charge) ends it, whoever's turn it was
       if(b.breachFinale==='ready'){if(b.storyInterlude==='th')g.completeBattleInterlude();if(!g.breachFinaleStrike())throw Error('finale rejected');actions++;g.finishBattleCommand();continue;}
@@ -130,9 +137,10 @@ export function simulate(options) {
         if(b.ultimate&&b.ultimateLastTurn!==lastUlt){ultimates++;lastUlt=b.ultimateLastTurn;}
       }
       else {
-        const [action,recipient]=choose(g,options.moves);
+        const [action,recipient]=choose(g,options);
         const target=b.foes.find(f=>f.boss&&f.hp>0)||b.foes.find(f=>f.hp>0);if(target)g.selectFoe(target.id);
         if(!g.confirmBattleCommand(action,recipient))throw Error(`rejected ${turn.id}/${action}`);
+        if(action.startsWith('summon:')) summoned++;
         healing+=b.dmg?.healAmount||0;
       }
       absorbed+=(b.dmg?.enemyHits||[]).reduce((sum,h)=>sum+(h.absorbed||0),0);
@@ -146,7 +154,7 @@ export function simulate(options) {
       }
     }
     return {...options,result:b.over||'timeout',rounds:completedRounds+round,bossRounds:round,actions,healing,absorbed,heroHp:b.youHp,ultimates,firstUltAct:b.ultimateActs?.[0]||0,bossActs:Math.max(0,...b.foes.filter(f=>f.boss).map(f=>f.attacks||0)),
-      fallen:(b.absentActors||[]).length,initial,
+      fallen:(b.absentActors||[]).length,initial,summoned,
       clones:b.foes.filter(f=>f.summoned).length,skillUses:b.foes.reduce((n,f)=>n+Object.values(f.sk?.used||{}).reduce((a,v)=>a+v,0),0)};   // BOSS-SKILLS: summoned foes in the fight / moves the foes played
   } finally {Math.random=random;Date.now=now;}
 }

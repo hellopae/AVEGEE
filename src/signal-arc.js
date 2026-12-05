@@ -11,7 +11,7 @@ const SIGNAL_NAMES_EN = { th:'Tanthasura', asia:'Akura', west:'Valdric', cyberhe
 const configs = [
   ['cyberhell','โทรจัน-9',340,[23,36],11,150,{holyWater:2},0],   // BOSS-SKILLS set A: boss hp / atk were 170 / 18-28, 140 / 13-20, 175 / 13-20, 190 / 14-21 (all won 100 %)
   ['th','ทัณฑสูร',160,[12,20],0,120,{bladeShard:2,lotus:1},8],
-  ['asia','อากุระ',226,[10,16],6,140,{health:2},8],
+  ['asia','อากุระ',266,[10,16],6,140,{health:2},8],
   ['west','วาลดริก',215,[18,29],10,160,{holyWater:1,lotus:1},8],
 ];
 // T8c (Rae R2 D 7 / owner D6): the order of the way back is fixed - Trojan-9 (Zone 4, after the record hall of case 10), then Valdric (Zone 3), Akura (Zone 2), Tanthasura (Zone 1); a zone's lord can be reached only once the one above is freed
@@ -33,8 +33,8 @@ const GUARD_STATS = { west:[122,[10,15]], asia:[116,[9,14]], th:[110,[9,14]] };
 const CONTROLLED_CERBERUS = {name:'เซอร์เบอรัส',nameEn:'Cerberus',sp:'boss-cerberus-gate-west',hp:85,atk:[12,18],hypno:true};
 const CONTROLLED_JORMUNGANDR = {name:'ยอร์มุนกันดร์',nameEn:'Jörmungandr',sp:'boss-jormungandr-west',hp:330,atk:[19,30],boss:true,hypno:true,
   skills:BOSS_SKILLS.jormungandr,partyScale:{hp:[1,1.6,2.2],atk:[1,1.1,1.4]}};
-// Lian Gang uses the base health, attack and skills from his original Eastern boss fight.
-const CONTROLLED_LIAN_GANG = {name:'เหลียนกัง',nameEn:'Lian Gang',sp:'zone-boss',hp:294,atk:[16,25],boss:true,hypno:true,
+// A7: the Eastern return pair has its own health and attack. Lian Gang keeps the original boss moves.
+const CONTROLLED_LIAN_GANG = {name:'เหลียนกัง',nameEn:'Lian Gang',sp:'zone-boss',hp:354,atk:[17,26],boss:true,hypno:true,
   skills:BOSS_SKILLS.lianGang};
 // Yomathat uses his original Thai Border Boss base values and moves.
 const CONTROLLED_YOMATHAT = {name:'ยมทัต',nameEn:'Yomathat',sp:'zone-boss',hp:543,atk:[14,22],boss:true,hypno:true,
