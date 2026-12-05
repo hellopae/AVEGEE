@@ -469,11 +469,25 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   // L1: actors on the Zone 1 map get a cast shadow on the ground and go darker inside building / tree shadows.
   const justice=bossJusticeCase(g);
   const actorSpots = [];
-  const shade = (x, y, h, fn) => town ? withTownShade(ctx, x, y, h, fn) : fn(ctx);
-  const spot_ = (x, y, h) => { if (town) actorSpots.push([x, y, h]); };
-  const archiveHouse = isTownZone(g.zone) ? img('town-house-th') : null;
-  if (archiveHouse) for (const [index,site] of townHouseSites().entries())
-    at(townHouseDepth(site), () => {if(index===3)return;else drawTownHouse(ctx,img(townHouseKey(index))||archiveHouse,site);});
+  const view = town && viewMetrics(ctx, SCENE.w, SCENE.h);
+  const inView = (left, top, right, bottom) => !view ||
+    (right >= view.x && left <= view.x + view.w && bottom >= view.y && top <= view.y + view.h);
+  // Allow for weapons, head motion, contact shadows and the shade mask.
+  const actorInView = (x, y, h) => !Number.isFinite(x + y + h) || inView(x - 2*h, y - 2*h, x + 2*h, y + h);
+  const shade = (x, y, h, fn) => {
+    if (!town) return fn(ctx);
+    if (actorInView(x, y, h)) return withTownShade(ctx, x, y, h, fn);
+  };
+  const spot_ = (x, y, h) => { if (town && actorInView(x, y, h)) actorSpots.push([x, y, h]); };
+  const archiveHouse = town ? img('town-house-th') : null;
+  if (archiveHouse) for (const [index,site] of townHouseSites().entries()) {
+    if (index === 3) continue;
+    const art = img(townHouseKey(index)) || archiveHouse;
+    const height = site.w * art.naturalHeight / art.naturalWidth;
+    const pad = site.w * .25;
+    if (inView(site.x - site.w/2 - pad, site.y - height - pad, site.x + site.w/2 + pad, site.y + pad))
+      at(townHouseDepth(site), () => drawTownHouse(ctx, art, site));
+  }
   if(town)addTownSceneryLayers(at,ctx,archiveHouse,sceneryTree,sceneryWaterfall,g,t,cameraView,reduced,img);
   if(town)addBridgeRailFrontLayers(at,ctx,g.zone,t);   // T3/5: the near rail of every bridge is drawn again over the legs of whoever stands on the deck
   if(town&&g.zone==='th')addGroundSpriteLayers(at,ctx);   // Z1-V5-FX2: trees / beds / rocks / bridge rails painted out of the HD chunks, drawn again as sprites
