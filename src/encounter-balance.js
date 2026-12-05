@@ -15,7 +15,8 @@ export const ENCOUNTER_BALANCE = {
   "asia:breach": {"3":{"hp":2,"atk":1.89},"4":{"hp":3,"atk":1.71},"5":{"hp":2,"atk":1.52}},
   "asia:boss": {"3":{"hp":1.5,"atk":0.87},"4":{"hp":1.5,"atk":1.05},"5":{"hp":1.65,"atk":0.96}},
   "west:frontier": {"3":{"hp":2,"atk":4.452},"4":{"hp":2,"atk":6.011},"5":{"hp":2.5,"atk":2.477,"atkLow":0.369,"atkHigh":4.458},"6":{"hp":2.5,"atk":4.049}},
-  "west:breach": {"3":{"hp":1.5,"atk":1.98},"4":{"hp":2,"atk":1.98},"5":{"hp":2,"atk":1.43},"6":{"hp":2,"atk":1.71}},
+  // T11: Valdric's final-wave HP, fitted separately from the approach and hypnosis waves.
+  "west:breach": {"3":{"hp":1.5,"atk":1.98},"4":{"hp":2,"atk":1.98,"bossHp":1.45},"5":{"hp":2,"atk":1.43,"bossHp":1.4},"6":{"hp":2,"atk":1.71,"bossHp":1.3}},
   "west:boss": {"3":{"hp":0.65,"atk":1.17},"4":{"hp":1,"atk":1.05},"5":{"hp":1,"atk":0.93},"6":{"hp":1.27,"atk":0.84}},
   "cyberhell:frontier": {"3":{"hp":2,"atk":4.424},"4":{"hp":2,"atk":5.807},"5":{"hp":2.5,"atk":2.299,"atkLow":0.342,"atkHigh":4.138},"6":{"hp":1.53,"atk":5.283},"7":{"hp":2.5,"atk":2.622}},
   "cyberhell:breach": {"3":{"hp":1.5,"atk":0.14},"4":{"hp":1.5,"atk":0.6},"5":{"hp":1.5,"atk":0.79},"6":{"hp":2,"atk":0.79},"7":{"hp":1.5,"atk":0.88}},

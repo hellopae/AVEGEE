@@ -93,7 +93,7 @@ export function setup({zone,size,kind,encounter,eventKey,moves,fullBreach=false,
   if (actual !== expected) throw Error(`team size ${actual}, expected ${expected}`);
   return g;
 }
-function choose(g,{moves,teamJudgment=moves,useLamp=false}) {
+function choose(g,{moves,teamJudgment=moves,useLamp=false,summonWave=2}) {
   const b=g.battle,actor=g.battleActors().find(a=>a.id===b.actorId),hero=actor.id==='you';
   if(actor.k==='summon') return ['helper:move','you'];
   const missing=a=>a.id==='you'?b.youMax-b.youHp:100-a.morale;
@@ -110,7 +110,7 @@ function choose(g,{moves,teamJudgment=moves,useLamp=false}) {
     if(!b.simFireUsed&&g.mp>=8){b.simFireUsed=true;return ['fire','you'];}
     return ['atk','you'];
   }
-  if(useLamp&&b.wave===2&&actor.k==='guard'&&!summonWhy(g,'hanuman',b))return ['summon:hanuman','you'];
+  if(useLamp&&b.wave===summonWave&&actor.k==='guard'&&!summonWhy(g,'hanuman',b))return ['summon:hanuman','you'];
   if(!['boon','nira'].includes(actor.k)) {
     if(moves&&!g.skillWhy(skill,actor))return [skill,'you'];
     if(actor.k==='guard'&&!g.guardHelpWhy())return ['guard','you'];
@@ -154,7 +154,7 @@ export function simulate(options) {
       }
     }
     return {...options,result:b.over||'timeout',rounds:completedRounds+round,bossRounds:round,actions,healing,absorbed,heroHp:b.youHp,ultimates,firstUltAct:b.ultimateActs?.[0]||0,bossActs:Math.max(0,...b.foes.filter(f=>f.boss).map(f=>f.attacks||0)),
-      fallen:(b.absentActors||[]).length,initial,summoned,
+      fallen:(b.absentActors||[]).length,initial,summoned,wave:b.wave,
       clones:b.foes.filter(f=>f.summoned).length,skillUses:b.foes.reduce((n,f)=>n+Object.values(f.sk?.used||{}).reduce((a,v)=>a+v,0),0)};   // BOSS-SKILLS: summoned foes in the fight / moves the foes played
   } finally {Math.random=random;Date.now=now;}
 }
