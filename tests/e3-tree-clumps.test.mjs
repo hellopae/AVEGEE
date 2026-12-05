@@ -141,6 +141,21 @@ test('drawSwayingTree: calm = ONE copy of the baked picture; moving = inside, tr
   const same = rec(); S.drawSwayingTree(same.ctx, fakeImg, 100, 50, 80, 80, moving + 1000 * 60 * 60, 100, 130);   // some other time, same tree: still the same first two pieces
   assert.deepEqual(same.calls[0].slice(1, 3), b.calls[0].slice(1, 3), 'inside layer fixed'); assert.deepEqual(same.calls[1].slice(1, 3), b.calls[1].slice(1, 3), 'trunk fixed');
 });
+test('drawSwayingTree keeps distinct baked pixels for two drawables using the same tree clump data', () => {
+  loadFake();
+  const first = rec(.4);
+  const second = rec(.4);
+  const tint = { ...fakeImg, __treeSrc:fakeImg.__srcUrl };
+  const time = 41000;
+  const draw = (r, image) => S.drawSwayingTree(r.ctx, image, 90, 55, 88, 88, time, 100, 130);
+  assert.equal(draw(first, fakeImg), true);
+  assert.equal(draw(second, tint), true);
+  assert.notEqual(first.calls[0][0], second.calls[0][0]);
+  const again = rec(.4);
+  assert.equal(draw(again, tint), true);
+  assert.equal(again.calls[0][0], second.calls[0][0]);
+});
+
 test('drawSwayingTree: a faded tree (the player stands behind it), a tiny tree, an unknown picture and a rotated map are ONE plain still copy', () => {
   loadFake(); const { moving } = pickTimes();
   const faded = rec(.4); S.drawSwayingTree(faded.ctx, fakeImg, 100, 50, 80, 80, moving, 100, 130); assert.equal(faded.calls.length, 1, 'faded: one copy, no pieces doubling up');

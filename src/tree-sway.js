@@ -114,7 +114,9 @@ export const treeDataState = stem => types.get(stem)?.state || 'none';
 export function setTreeData(stem, meta, lab, ins, LW, LH) { types.set(stem, { state:'ready', meta, lab, ins, LW, LH }); }
 
 // ---------- baked copies per (picture, size) ----------
-const sets = new LossMap();   // 'stem|pwxph' -> { full, pieces, cost, used }
+const sets = new LossMap();   // 'drawable|pwxph' -> { full, pieces, cost, used }
+const drawableIds = new WeakMap();
+let nextDrawableId = 0;
 let framePx = 0, frameStamp = -1, bakesLeft = BAKES_PER_FRAME, usedPx = 0;
 registerGpuCache('tree-sway', () => { const mb = Math.round(usedPx * 4 / 1048576); sets.clear(); usedPx = 0; return mb; });
 function evict(keep) {
@@ -127,7 +129,7 @@ function evict(keep) {
 }
 function bakeFull(image, pw, ph) {
   const c = document.createElement('canvas'); c.width = pw; c.height = ph;
-  const p = c.getContext('2d', { willReadFrequently:true }); p.imageSmoothingEnabled = true; p.imageSmoothingQuality = 'high'; p.drawImage(image, 0, 0, pw, ph);
+  const p = c.getContext('2d'); p.imageSmoothingEnabled = true; p.imageSmoothingQuality = 'high'; p.drawImage(image, 0, 0, pw, ph);
   return c;
 }
 function toCanvas(piece) {
@@ -137,7 +139,14 @@ function toCanvas(piece) {
 }
 function bakePieces(type, set) {
   const { full } = set, pw = full.width, ph = full.height;
-  const rgba = full.getContext('2d', { willReadFrequently:true }).getImageData(0, 0, pw, ph).data;
+  // Keep the frequently blitted still image separate from the software
+  // canvas needed only to read pixels when making the moving clumps.
+  const scratch = document.createElement('canvas');
+  scratch.width = pw;
+  scratch.height = ph;
+  const readback = scratch.getContext('2d', { willReadFrequently:true });
+  readback.drawImage(full, 0, 0);
+  const rgba = readback.getImageData(0, 0, pw, ph).data;
   // E5: the fingerprint grid (16 x 16) is only meaningful on a picture of real size: at about 40 px a tiny tree reads 20+ (measured: town-tree-th-v1 21 at 32 px, 4 at 128 px) and one far-zoom / phone draw switched the tree off for the whole session
   if (pw >= 64 && ph >= 64 && fingerprintGap(type.meta, rgba, pw, ph) > 14) { type.state = 'off'; if (typeof console !== 'undefined') console.warn('tree-sway: the picture of', type.meta.stem, 'is not the one scripts/art/split-tree-clumps.py cut - it stands still until the script is run again'); return false; }
   const cut = splitPieces(rgba, pw, ph, type.lab, type.ins, type.LW, type.LH);
@@ -183,7 +192,10 @@ export function drawSwayingTree(ctx, image, left, top, w, h, timeMs, worldX, wor
   if (pw < MIN_PX || ph < MIN_PX) return still();
   const type = loadType(stem);
   if (type.state !== 'ready' || type.meta.width !== (image.naturalWidth || image.width)) return still();
-  const key = stem + '|' + pw + 'x' + ph;
+  // A tinted tree and the original can share the clump data, but their
+  // rendered pixels must each be baked from the correct drawable.
+  if (!drawableIds.has(image)) drawableIds.set(image, ++nextDrawableId);
+  const key = drawableIds.get(image) + '|' + pw + 'x' + ph;
   let set = sets.get(key);
   if (frameStamp !== timeMs) { frameStamp = timeMs; bakesLeft = BAKES_PER_FRAME; }
   if (!set) {

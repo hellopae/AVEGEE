@@ -2,6 +2,7 @@ import {YAMA_POSES} from './yama-pose-assets.js';
 import {yamaFit} from './yama-fit.js';
 import { drawContactShadow } from './scene-style.js';
 import { startupImage } from './town-startup.js';
+import { registerGpuCache } from './gpu-budget.js';
 // Production exports of the reviewed ear-v6 / zone outfit animation library.
 const DIRECTIONS = ['down', 'left', 'right', 'up'];
 const records = new Map();
@@ -41,6 +42,62 @@ function drawPose(ctx,im,parts,x,y,h,face=1) {
   for(const part of parts) drawPart(ctx,im,part);
   ctx.restore();
 }
+// The map book pose has a body and a separately rotated head. Bake that
+// composition once per pose and display scale, then move a single sprite.
+const bookSprites = new Map();
+const BOOK_SPRITE_PIXELS = 4_000_000;
+let bookSpritePixels = 0;
+registerGpuCache('yama-book-sprites', () => {
+  const mb = bookSpritePixels * 4 / 1048576;
+  bookSprites.clear();
+  bookSpritePixels = 0;
+  return mb;
+});
+
+function drawBookSprite(ctx, image, parts, x, y, h) {
+  const m = ctx.getTransform?.();
+  if (!m || m.b || m.c || !(m.a > 0 && m.d > 0) || typeof document === 'undefined') {
+    drawPose(ctx, image, parts, x, y, h);
+    return;
+  }
+  const density = Math.ceil(h * Math.max(m.a, m.d));
+  if (density < 16 || density > 384) {
+    drawPose(ctx, image, parts, x, y, h);
+    return;
+  }
+  // World-scaled anchor. The atlas poses fit inside these bounds, including
+  // the head rotation; use integer raster padding to keep the foot fixed.
+  const left = Math.ceil(density * .75), top = Math.ceil(density * 1.25);
+  const width = 2 * left, height = top + Math.ceil(density * .25);
+  let sprite = bookSprites.get(parts);
+  if (sprite) {
+    bookSprites.delete(parts);
+    bookSpritePixels -= sprite.canvas.width * sprite.canvas.height;
+  }
+  if (sprite?.image !== image || sprite.density !== density) {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const raster = canvas.getContext('2d');
+    if (!raster) {
+      drawPose(ctx, image, parts, x, y, h);
+      return;
+    }
+    raster.imageSmoothingQuality = 'high';
+    drawPose(raster, image, parts, left, top, density);
+    sprite = { canvas, image, density };
+  }
+  bookSprites.set(parts, sprite);
+  bookSpritePixels += width * height;
+  while (bookSpritePixels > BOOK_SPRITE_PIXELS) {
+    const [oldParts, old] = bookSprites.entries().next().value;
+    bookSpritePixels -= old.canvas.width * old.canvas.height;
+    bookSprites.delete(oldParts);
+  }
+  const scale = h / density;
+  ctx.drawImage(sprite.canvas, x - left * scale, y - top * scale, width * scale, height * scale);
+}
+
 /** Advance eight walking poses over the old 56-unit full stride; movement speed is unchanged. */
 export function drawYamaBook(ctx,style,x,y,h,distance,direction,moving,now=performance.now()) {
   const mode=moving?'book-walk':'book-idle';
@@ -49,7 +106,7 @@ export function drawYamaBook(ctx,style,x,y,h,distance,direction,moving,now=perfo
   const frame=moving?Math.floor(Math.max(0,distance)/7)%8:animationFrame(now,durations.book);
   if (im) {
     drawContactShadow(ctx,x,y,h);
-    drawPose(ctx,im,book.clips[(moving?'walk-':'idle-')+DIRECTIONS[row]][frame],x,y,h);
+    drawBookSprite(ctx,im,book.clips[(moving?'walk-':'idle-')+DIRECTIONS[row]][frame],x,y,h);
   } else {
     const sheet=record?.failed && loaded(yamaAnimationSrc(style,mode));
     if (!sheet) return false;
