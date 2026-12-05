@@ -155,7 +155,7 @@ test('after the farewell zone 1 captain stays on the upper terrace; other fronti
       const challenge={hidden:true,style:{},dataset:{}},fw=makeFrontierWalk(canvas(),g,{bg:`img/theme-v4/frontier-${zone}.webp`,kinds:[],wave:1,alive:()=>true,challenge});
       try{
         await Promise.resolve();fw.start();
-        const stands=!['th','asia'].includes(zone);
+        const stands=zone==='cyberhell';
         // R1: the frontier boss no longer carries a name plate - detect the boss standee (glyph fallback or boss art) instead
         assert.equal(labels.includes('👹')||images.some(s=>/boss/i.test(s)),stands,`${zone}/${mode}: boss drawn at the stand`);
         assert.equal(fw.canTalkChallenge(),stands,`${zone}/${mode}: talk spot exists exactly when the boss is drawn`);
@@ -166,10 +166,14 @@ test('after the farewell zone 1 captain stays on the upper terrace; other fronti
     }
   }
   const {routeChallengeCamp}=await import('../src/route-geometry.js');
-  const after=game('th','farewell');toGate(after);
-  const {position:[x,y]}=routeChallengeCamp('th:asia');
-  after.zoneTravel.active.position={x,y};
-  assert.equal(after.challengeCanTalk(),true,'captain remains at the terrace after the farewell');
+  for (const zone of ['th','asia','west']) {
+    const after=game(zone,'farewell');
+    toGate(after);
+    const {position:[x,y]}=routeChallengeCamp(`${zone}:${NEXT[zone]}`);
+    after.zoneTravel.active.position={x,y};
+    assert.equal(after.challengeCanTalk(),true,`${zone}: replay is available at the route camp after the farewell`);
+    assert.equal(after.startChallenge()?.challenge,true,`${zone}: camp starts the challenge`);
+  }
   const js=read('../src/dungeon-view.js');
   assert.match(js,/challengeButton\.hidden=!challengeStandeeShown\(\)/,'cave button is tied to the drawn standee');
   assert.match(js,/if\(challengeStandeeShown\(\)&&\(camp\|\|!BREACH_ART\.caveInterior\[g\.zone\]\)\)/,'and the same predicate draws the boss');

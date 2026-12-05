@@ -10,8 +10,9 @@ const game=()=>({zone:'asia',bossCleared:{asia:true},zoneSave:{},zoneEvents:{}})
 test('registered owner floor is one connected surface and every route segment stays inside it',()=>{
   assert.equal(createHash('sha256').update(readFileSync(new URL('./fixtures/border23-owner-mask.png',import.meta.url))).digest('hex'),'52c3ff4b7b32bff1ff2410e8b8a00e1d531211734b9ea46351405d4010933b1c');
   assert.deepEqual([nav.cols,nav.rows],[1672,941]);
-  assert.equal(nav.cells.reduce((n,v)=>n+v,0),194976);
-  assert.equal(nav.cellProgress.filter(Number.isFinite).length,194976,'all floor is reachable from the trail');
+  const area=nav.cells.reduce((n,v)=>n+v,0);
+  assert.equal(area,285203,'N1 floor traced from the owner’s w2 mask');
+  assert.equal(nav.cellProgress.filter(Number.isFinite).length,area,'all floor is reachable from the trail');
   for(let i=1;i<row.corridor.length;i++)assert.ok(nav.clear(row.corridor[i-1],row.corridor[i]),`segment ${i}`);
   const start=row.corridor[0],end=row.corridor.at(-1),path=nav.path(start,end);
   assert.ok(path.length>1);let p=start;for(const q of path){assert.ok(nav.clear(p,q));p=nav.move(p,q);assert.deepEqual(p,q);}assert.deepEqual(p,end);

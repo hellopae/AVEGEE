@@ -14,6 +14,6 @@ test('B3 battle helper buttons, cooldown title and final-team cards pass the act
   assert.match(specialChoice, /actor\.k === 'nira' \? .*g\.allyStats\(actor\)\.heal.* : crewAbility\(actor\)/,
     'Nira healing and ordinary helper descriptions both use the actual actor');
   assert.match(ui, /button\.title=g\.crewHelpWhy\(c\)\|\|crewAbility\(c\);/);
-  assert.match(ui, /ท่าสู้: \$\{crewAbility\(c\)\} · คูลดาวน์/);
+  assert.match(ui, /ท่าสู้: <b>\$\{crewAbility\(c\)\}<\/b> · คูลดาวน์/);
   assert.doesNotMatch(ui, /crewAbility\(c\.k\)\}<\/small>`;\s*\n\s*\}\)\.join/);
 });

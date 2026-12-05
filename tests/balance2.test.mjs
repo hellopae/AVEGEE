@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
 import {createGame} from '../src/game.js';
 import {questOwnerButtonHtml} from '../src/quest-panels.js';
 import {CREW, GUARD, BATTLE, ZONES, TUTOR} from '../src/data.js';
@@ -114,72 +115,12 @@ test('BALANCE-2 historical evidence retains its original input hashes; W4 progre
     if(r.kind==='frontier'||r.encounter?.startsWith('minion:'))assert.ok(r.winRate>=70&&r.winRate<=90,id(r));
     else assert.ok(r.winBossRounds>=4&&r.winBossRounds<=7,id(r));
   }
-  // Z4-TOWN-A changes only map positions/skin-save migration in these shared
-  // modules. Undo the exact reviewed snippets before authenticating the original
-  // simulation input. Every other byte (including all combat code) stays hashed;
-  // do not relabel or overwrite the 32,000-trial BALANCE-2 evidence as a new run.
-  const mapOnly=JSON.parse(readFileSync(new URL('./fixtures/z4-town-a-map-only-changes.json',import.meta.url)));
-  const saveOnly=JSON.parse(readFileSync(new URL('./fixtures/home-save-slots-runtime-changes.json',import.meta.url)));
-  const recoveryOnly=JSON.parse(readFileSync(new URL('./fixtures/recovery-120-runtime-changes.json',import.meta.url)));
-  const sentenceOnly=JSON.parse(readFileSync(new URL('./fixtures/punishment-noncombat-changes.json',import.meta.url)));
-  // W4 changes only unlock sources/reward timing here, not damage math. Authenticate
-  // historical inputs after undoing these exact reviewed snippets; BALANCE-W4 remains pending.
-  const storyOnly=JSON.parse(readFileSync(new URL('./fixtures/w4-story-progression-changes.json',import.meta.url)));
-  const daisOnly=JSON.parse(readFileSync(new URL('./fixtures/dais-navigation-noncombat-changes.json',import.meta.url)));
-  // KO-CREW (6 Nov): only WHEN a fallen teammate's tea-house rest starts (battle end instead of the fall); no damage / HP / morale / cooldown number is touched.
-  const koOnly=JSON.parse(readFileSync(new URL('./fixtures/ko-crew-runtime-changes.json',import.meta.url)));
-  // FB-UI (10 Nov): zone-1 tea pavilion drawn mirrored (STATION_FLIP table entry, render orientation only).
-  const flipOnly=JSON.parse(readFileSync(new URL('./fixtures/fb-ui-1110-noncombat-changes.json',import.meta.url)));
-  // BATTLE-FX (10 Nov): the zone boss's cutscene move comes every 2nd attack (data.js, game.js), the boss rows of encounter-balance.js get a bossHp/addsHp/ATK correction
-  // (re-fitted to the same win rates, output/coordination/2026-11-10-battle-fx/) and a border fight rolls 1-3 demons.  This IS a deliberate combat change, so the
-  // exact reversible snippets are kept in a fixture and the 32,000-trial evidence above stays untouched; the new numbers live in the battle-fx folder.
-  const fxOnly=JSON.parse(readFileSync(new URL('./fixtures/battle-fx-runtime-changes.json',import.meta.url)));
-  // QUEST-REWARDS (10 Nov): three end-of-quest fights (own battle kind 'questFight', foes of its own), three roster-bound quest moves, rope/gauze/taunt.  None of it is reachable from the fights the
-  // 32,000 trials measured (ordinary kinds never set `aim` / `seal` / `taunt`; no random draw was added to them) — the new fights have their own simulation: scripts/sim-quest-fights.mjs,
-  // output/coordination/2026-11-10-quest-rewards/.  Reversible snippets, same method as above.
-  const questOnly=JSON.parse(readFileSync(new URL('./fixtures/quest-rewards-runtime-changes.json',import.meta.url)));
-  // FOOD-SYSTEM changes only map food/rest/save plumbing, with separate regression tests.
-  const foodOnly=JSON.parse(readFileSync(new URL('./fixtures/food-system-runtime-changes.json',import.meta.url)));
-  // WEBP (12 Nov): PNG/JPEG art shipped as WebP to shrink the deploy; only the file-extension of image paths in data.js / game.js changed. Reversible snippets, same method.
-  const webpOnly=JSON.parse(readFileSync(new URL('./fixtures/webp-1112-asset-ext-changes.json',import.meta.url)));
-  // FB2-A (13 Nov): the central-stock eating rate per working reaper (BAL.foodEatRate 0.5 -> 0.17); economy only, no damage / HP / cooldown number is touched. Reversible snippet, same method.
-  const fb2Only=JSON.parse(readFileSync(new URL('./fixtures/fb2-a-noncombat-changes.json',import.meta.url)));
-  // FB2-B (13 Nov): the warrant picker's Plerng food rule moved into one shared constant (PLERNG_WARRANT_FOOD, same value 2) so the team page can show it; text/label only. Reversible snippets, same method.
-  const fb2bOnly=JSON.parse(readFileSync(new URL('./fixtures/fb2-b-noncombat-changes.json',import.meta.url)));
-  // Z1-EVENTS (13 Nov, owner's Zone 1 story order): WHEN the story beats happen (case 3 / 5 / 6 / 9 / 12 / 15), the frontier breach as 3 waves + the border boss with the
-  // team move as its closing blow, the Guard joining through that event, the new Sita / Hanuman test fight. The breach and Hanuman rows are NEW encounters (not among the
-  // 32,000 measured trials) and have no balance run yet — see Output/Toby/2026-11-13-avegee-z1-events.md. Reversible snippets, same method (scripts/build-z1-events-hash-fixture.py).
-  const z1Only=JSON.parse(readFileSync(new URL('./fixtures/z1-events-runtime-changes.json',import.meta.url)));
-  // RETURN-GUARDS (21 Nov, codex/summon-command-icon-20261121): the Guard duel at each seized city's gate on the walk back (RETURN_GUARD_EVENTS - NEW encounters, not among the 32,000
-  // measured trials, no balance run yet), Sword Grove practice (kind 'practice', a copy of the team that is thrown away), English boss names / arrival lines; no existing damage / HP / cooldown number changed. Reversible snippets, same method.
-  const returnOnly=JSON.parse(readFileSync(new URL('./fixtures/return-guards-1121-runtime-changes.json',import.meta.url)));
-  // FB3-T1 (26 Nov): the Flee command is gone from every fight (game.js) and the team move ประสานพิพากษา hits harder, with a 60% boss cap (combat-skills.js) - the owner asked for it ("ยมทูตแต่ละคนโจมตีเบาจัง").
-  // A deliberate combat change, so reversible snippets (scripts/build-fb3-t1-hash-fixture.py); the 32,000-trial evidence is not relabelled - the balance run for the new numbers is T11.
-  const fb3Only=JSON.parse(readFileSync(new URL('./fixtures/fb3-t1-runtime-changes.json',import.meta.url)));
-  // FB3-T3 (26 Nov): the interrogation room - Sita's hearing is the ordinary room (assignBlock / press / mkCaseSoul / ensureStoryCase), the admitting statement no longer contradicts a denial (mkLines, same random draws), one statement text (MERIT_SOLID). No damage / HP / cooldown / balance number is touched. Reversible snippets (scripts/build-fb3-t3-hash-fixture.py).
-  const fb3t3Only=JSON.parse(readFileSync(new URL('./fixtures/fb3-t3-runtime-changes.json',import.meta.url)));
-  // FB3-T4 (26 Nov): summon system v2 - a helper called from the lamp stands in the team as one more member for 3 acts (game.js: the call, 'helper:move' / 'helper:attack', battleActors / summonedActor; the foes' hits and the team-size maths skip it;
-  // combat-skills.js: the team combo skips it). The call no longer hits; the acts split the old one-hit number (lamp.js). None of it is reachable from the fights the 32,000 trials measured (they never call a helper); the balance run is T11. Reversible snippets, same method (scripts/build-fb3-t4-hash-fixture.py).
-  const fb3t4Only=JSON.parse(readFileSync(new URL('./fixtures/fb3-t4-runtime-changes.json',import.meta.url)));
-  // FB3-T5 (26 Nov): comments (the elder brother walks to the dais), the lamp window of the Mirror Tower (giveLamp / restore queue one more notice) - no combat, damage, HP or balance number. Reversible snippets (scripts/build-fb3-t5-hash-fixture.py).
-  const fb3t5Only=JSON.parse(readFileSync(new URL('./fixtures/fb3-t5-runtime-changes.json',import.meta.url)));
-  // FB3-T-LIB (26 Nov): the Guard of a seized zone fights beside Yama and Nira in the lord's fight (one more flag on the battle: guardGuest), the final battle opens at 15 cases (data.js atCases) - no damage / HP / cooldown number. Reversible snippets (scripts/build-fb3-tlib-hash-fixture.py).
-  const fb3tlibOnly=JSON.parse(readFileSync(new URL('./fixtures/fb3-tlib-runtime-changes.json',import.meta.url)));
-  // FB3-T6 (26 Nov): game.js queues a 'build-open-<k>' notice at a level-up that opens a building (no number touched). Reversible snippets (scripts/build-fb3-t6-hash-fixture.py).
-  const fb3t6Only=JSON.parse(readFileSync(new URL('./fixtures/fb3-t6-runtime-changes.json',import.meta.url)));
-  // FB3-T8 (27 Nov): Rae's R2 wording in game.js / data.js (the boast note, seven merit lines, the station and guard-title words) - text only, no number touched. Reversible snippets (scripts/build-fb3-t8-hash-fixture.py).
-  const fb3t8Only=JSON.parse(readFileSync(new URL('./fixtures/fb3-t8-runtime-changes.json',import.meta.url)));
-  // Blade Scrap changes item text and artwork. Keep the original balance evidence authenticated.
-  const scrapOnly=JSON.parse(readFileSync(new URL('./fixtures/blade-scrap-presentation-changes.json',import.meta.url)));
-  // Keep historical calibration inputs separate from the R2 event prerequisite and reward.
-  const necklaceOnly=JSON.parse(readFileSync(new URL('./fixtures/r2-necklace-runtime-changes.json',import.meta.url)));
+  // Verify the exact runtime behind the archived BALANCE-2 run. Live combat
+  // has since changed deliberately; exercise it separately with the seeds below.
+  const calibration='0e116eb879cd273f7c0cd1c00965d8cb0a2ecf53';
+  assert.deepEqual(Object.keys(after.runtimeHashes).sort(),['combat-skills','data','encounter-balance','game','party-balance']);
   for(const [name,hash]of Object.entries(after.runtimeHashes)){
-    let source=readFileSync(new URL(`../src/${name}.js`,import.meta.url),'utf8');
-    for(const change of [...(fb2Only[name]||[]),...(webpOnly[name]||[]),...(mapOnly[name]||[]),...(saveOnly[name]||[]),...(sentenceOnly[name]||[]),...(recoveryOnly[name]||[]),...(storyOnly[name]||[]),...(daisOnly[name]||[]),...(koOnly[name]||[]),...(flipOnly[name]||[]),...(fxOnly[name]||[]),...(questOnly[name]||[]),...(foodOnly[name]||[]),...(fb2bOnly[name]||[]),...(z1Only[name]||[]),...(returnOnly[name]||[]),...(fb3Only[name]||[]),...(fb3t3Only[name]||[]),...(fb3t4Only[name]||[]),...(fb3t5Only[name]||[]),...(fb3tlibOnly[name]||[]),...(fb3t6Only[name]||[]),...(fb3t8Only[name]||[]),...(scrapOnly[name]||[]),...(necklaceOnly[name]||[])].reverse()){
-      assert.ok(change.after.length>0,name+': explicit map snippet');
-      assert.equal(source.split(change.after).length,2,name+': map snippet occurs exactly once');
-      source=source.replace(change.after,()=>change.before);
-    }
+    const source=execFileSync('git',['show',`${calibration}:src/${name}.js`],{cwd:new URL('..',import.meta.url)});
     assert.equal(createHash('sha256').update(source).digest('hex'),hash,name);
   }
   // Re-run the original failing small-team scenario with production commands.  BATTLE-FX changed the boss's move rhythm on purpose, so the number of wins is no

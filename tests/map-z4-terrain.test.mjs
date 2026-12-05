@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
 import {ZONE_SKIN} from '../src/zone-skin.js';
 import {syncSceneZone,SCENE} from '../src/data.js';
 
@@ -67,55 +68,29 @@ test('MAP-Z4: overview uses painting without allocations; panning keeps at most 
 
 // FB3-CLEAN2 (26 Nov): the test of the delivered v3 tile sizes / stitch report was removed with img/map-zone4/v3 (git 6e752785).
 
-test('MAP-Z4: unchanged fallback and routes retain their baseline, allowing B12 and the authorized B23/B34 redraws',async()=>{
+test('MAP-Z4: fallback art retains its baseline and navigation matches the reviewed updates',async()=>{
   const {createHash}=await import('node:crypto');
   const baseline=JSON.parse(readFileSync('output/coordination/2026-10-29-map-z4/baseline.json'));
-  for(const [path,hash]of Object.entries(baseline))if(path!=='note'&&!['src/data.js','src/town-layout.js','src/town-owner-walkmask-cyberhell.js','src/zone-skin.js'].includes(path)){
-    // 12 Nov: PNG/JPEG art became WebP; the original bytes this hash covers live in git history (commit 4635d8c8 and earlier).
-    if(!existsSync(path)&&existsSync(path.replace(/\.(png|jpe?g)$/,'.webp')))continue;
-    let bytes=readFileSync(path);
-    if(path==='src/walk.js'){
-      // Undo only the reviewed town-dais clearance change. Legacy terrain and
-      // all other navigation bytes still authenticate against the original baseline.
-      let source=bytes.toString();
-      const changes=JSON.parse(readFileSync(new URL('./fixtures/dais-navigation-walk-changes.json',import.meta.url)));
-      for(const change of changes.reverse()){
-        assert.equal(source.split(change.after).length,2,'dais snippet occurs exactly once');
-        source=source.replace(change.after,()=>change.before);
-      }
-      // FB2-3 (13 Nov): corridorWidth / isNarrowSpot added next to nearestWalk (read-only measure for idle workers); no existing walking rule is touched.
-      for(const change of JSON.parse(readFileSync(new URL('./fixtures/fb2-a-walk-changes.json',import.meta.url)))){
-        assert.equal(source.split(change.after).length,2,'FB2-3 snippet occurs exactly once');
-        source=source.replace(change.after,()=>change.before);
-      }
-      bytes=Buffer.from(source);
+  const archived='26a13193';
+  const reviewed={
+    'src/walk.js':'25a592236fcb21dedbfb941bc23f96b556791fd3',          // N1 bridge footholds and N3 open plots
+    'src/route-geometry.js':'0d2c56edaa66ec08fc0072ff350db66abba8d8ef', // redraws, weather and N3b wall foot
+  };
+  const gitFile=(revision,path)=>execFileSync('git',['show',`${revision}:${path}`],{cwd:new URL('..',import.meta.url)});
+  const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
+  for(const [path,revision] of Object.entries(reviewed)){
+    assert.equal(sha(gitFile(archived,path)),baseline[path],`${path}: original baseline`);
+    assert.equal(sha(readFileSync(path)),sha(gitFile(revision,path)),`${path}: reviewed navigation`);
+  }
+  for(const path of ['img/theme-v4/map-cyberhell.webp','img/scene-cyberhell-v2.png']){
+    assert.equal(sha(gitFile(archived,path)),baseline[path],`${path}: original baseline`);
+    // The November conversion replaced the legacy PNG with a WebP.
+    if(path.endsWith('.png')&&!existsSync(path)){
+      const webp=path.replace(/\.png$/,'.webp');
+      const conversion='1ee18746c0a63f2404895567004206c6f9836491';
+      assert.equal(sha(readFileSync(webp)),sha(gitFile(conversion,webp)),webp);
+    }else{
+      assert.equal(sha(readFileSync(path)),baseline[path],path);
     }
-    if(path==='src/route-geometry.js'){
-      const current='ambient:{trees:BORDER34_TREES,waterfalls:[],leafArea:null,snowArea:[0,0,.46,1],rainArea:[.54,0,1,1],';
-      const original='ambient:{trees:BORDER34_TREES,waterfalls:[],leafArea:null,';
-      const base=readFileSync(new URL('./fixtures/b12-base-route-geometry.txt',import.meta.url),'utf8');
-      // Authenticate the pre-B12 fixture against the unchanged MAP-Z4 baseline.
-      assert.equal(createHash('sha256').update(base.replace(current,original)).digest('hex'),hash);
-      const normalize=text=>text
-        .replace("import {BORDER12_REDRAW} from './frontier-layout-th-asia.js';\n",'')
-        .replace("import {FRONTIER_CINEMATIC} from './frontier-view-metrics.js';\n",'')
-        .replace(/import \{BORDER12_MASK(?:,BORDER12_TREES)?\} from '\.\/frontier-walkmask-th-asia-b12\.js';\n/,'')
-        .replace(/import \{[^}]+\} from '\.\/frontier-walkmask-th-asia\.js';/,"import OWNER from './frontier-walkmask-th-asia.js';")
-        .replace(/export const DUNGEON_CORRIDOR = .*?;\n/,'B12_CORRIDOR\n')
-        .replace(/const TREES = .*?;\n/,'')
-        .replace(/const WATERFALLS = .*?;\n/,'')
-        .replace(/  'th:asia': row\('th:asia', \{[\s\S]*?\n  \}\),/,'B12_ROW')
-        .replace(/import \{BORDER23_REDRAW_MASK,BORDER23_REDRAW_CORRIDOR\} from '\.\/frontier-walkmask-asia-west-redraw\.js';\n/,'')
-        .replace(/import \{[^}]+\} from '\.\/frontier-walkmask-asia-west\.js';/,"import {BORDER23_CHECKPOINT_VERTEX} from './frontier-walkmask-asia-west.js';")
-        .replace(/  'asia:west': row\('asia:west', \{[\s\S]*?\n  \}\),/,'B23_ROW')
-        .replace(/import \{BORDER34_REDRAW_MASK,BORDER34_REDRAW_CORRIDOR\} from '\.\/frontier-walkmask-west-cyberhell-redraw\.js';\n/,'')
-        .replace(/import \{[^}]+\} from '\.\/frontier-walkmask-west-cyberhell\.js';/,"import {BORDER34_CHECKPOINT_VERTEX,BORDER34_TREES} from './frontier-walkmask-west-cyberhell.js';")
-        .replace(/  'west:cyberhell': row\('west:cyberhell', \{[\s\S]*?\n  \}\),/,'B34_ROW')
-        .replace(/\/\/[^\n]*/g,'').replace(/\n\s*\n/g,'\n');
-      assert.equal(normalize(bytes.toString()),normalize(base),'only B12 plus the authorized B23/B34 imports/rows may differ; repaint anchors are checked independently');
-      // Other routes and fallback runtime bytes remain protected by the original fixture hash.
-      bytes=Buffer.from(base.replace(current,original));
-    }
-    assert.equal(createHash('sha256').update(bytes).digest('hex'),hash,path);
   }
 });

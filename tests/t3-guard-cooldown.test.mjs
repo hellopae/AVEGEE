@@ -15,6 +15,7 @@ test('T3/14: one value (60 s) feeds the data, the actor fallback, a reloaded gua
     assert.ok(g.helpRemainingMs > 40000 && g.helpRemainingMs <= 60000, `${zone}: a cooldown of 50 s left on an old save is kept, now capped at 60 s (${g.helpRemainingMs})`);
   }
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
-  assert.match(ui, /คูลดาวน์ \$\{GUARD\.helpCdMs % 60000 === 0 \? GUARD\.helpCdMs \/ 60000 \+ ' นาที'/, 'the card says "1 นาที"');
+  assert.match(ui, /const cooldown = GUARD\.helpCdMs % 60000 === 0 \? `\$\{GUARD\.helpCdMs \/ 60000\} นาที`/);
+  assert.match(ui, /<small>คูลดาวน์ \$\{cooldown\}<\/small>/, 'the card uses the computed duration');
   assert.doesNotMatch(readFileSync(new URL('../src/data.js', import.meta.url), 'utf8'), /helpCdMs:20000/);
 });

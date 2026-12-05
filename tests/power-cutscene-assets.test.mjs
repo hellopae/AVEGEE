@@ -16,7 +16,7 @@ test('all four visual powers ship four outfits, selected independently from the 
 
 test('successful interrogation powers show fitted cutscenes, including roar', () => {
   const ui=readFileSync('src/ui.js','utf8');
-  assert.match(ui,/const style = g\.outfit \|\| g\.zone;\s*const powerArt = powerCutsceneImage\(k, style, g\.abilities\);/);
+  assert.match(ui,/const style = battleHeroStyle\(\);\s*const powerArt = powerCutsceneImage\(k, style, g\.abilities\);/);
   assert.match(ui,/if \(!g\.usePower\(k, s\)\) return;[\s\S]*?playActionCutscene\(k\);/);
   assert.doesNotMatch(ui,/if \(k === 'roar'\) return null;/);
   assert.match(ui,/\['hypno', 'mirror', 'roar', 'ice'/);

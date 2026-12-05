@@ -47,7 +47,7 @@ test('B12 pause settings/manual destroy the old renderer and return to the borde
    dlg,g:{},destroy:()=>calls.push('destroy'),
    pauseDlg:{querySelector:id=>{if(!buttons.has(id))buttons.set(id,{});return buttons.get(id);}},
    openPause:()=>calls.push('pause'),finishPause:()=>calls.push('resume'),
-   openSettings:()=>calls.push('settings'),openHelp:()=>calls.push('manual'),openBag:()=>calls.push('bag'),
+   openSettings:()=>calls.push('settings'),openHelp:()=>calls.push('manual'),openBag:()=>calls.push('bag'),openBorderTeam:()=>calls.push('team'),
    dungeonStatus:()=>true,openDungeon:()=>calls.push('border'),
   });
   const hud=vm.runInContext(`(${source})`,context);

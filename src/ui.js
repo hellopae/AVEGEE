@@ -5880,9 +5880,12 @@ function openBorderPavilion() {
     companions.yomathat=guide;
     actors.push(['yomathat',en?'Yomathat':'ยมทัต',`${dir}rest-pavilion-yomathat-sit.webp`,null,`${dir}rest-pavilion-yomathat-rise.webp`,'img/zone-boss.webp']);
   }
-  const cards=actors.map(([kind,name])=>`<div class="pavilion-vital" data-pavilion-vital="${kind}"><b>${name}</b>
+  const cards=actors.map(([kind,name])=>{
+    const resource=kind==='yama'?t('battle.mp'):en?'Skill':'สกิล';
+    return `<div class="pavilion-vital" data-pavilion-vital="${kind}"><b>${name}</b>
     <label><span>HP</span><progress aria-label="${name} HP"></progress><small></small></label>
-    <label><span>${kind==='yama'?'MP':en?'Skill':'สกิล'}</span><progress aria-label="${name} ${kind==='yama'?'MP':en?'Skill':'สกิล'}"></progress><small></small></label></div>`).join('');
+    <label><span>${resource}</span><progress aria-label="${name} ${resource}"></progress><small></small></label></div>`;
+  }).join('');
   let stopRest=()=>{};
   const poses=['sit','brace','lean','stand'];
   const figures=actors.map(([kind,name,...files])=>`<div class="pavilion-actor pavilion-actor-${kind}" role="img" aria-label="${name}">
