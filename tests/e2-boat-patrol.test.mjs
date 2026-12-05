@@ -69,7 +69,9 @@ test('E2/E7-7 drawBoat: a negative wake draws exactly what it drew before; a mov
 
 test('E2 scene drives the boat only when the court is closed, never under reduced motion, and the wake follows the real speed',()=>{
  const scene=readFileSync('src/scene.js','utf8');
- assert.match(scene,/const closed=!!g\.courtClosed&&!reduced,target=closed\?boatPatrolTarget\(boatLane\(f\),soulTime\):fx;/);
+ assert.match(scene,/const closed=!!g\.courtClosed&&!reduced;/);
+ assert.match(scene,/const called=!ferry && .*g\.harbourBellAt < 4000;/);
+ assert.match(scene,/const target=called\?f\.from\[0\]:closed\?boatPatrolTarget\(boatLane\(f\),soulTime\):fx;/);
  assert.match(scene,/const wake=reduced\?-1:boatWake\(boatMotion\.v\);/);
  assert.match(scene,/drawBoat\(ctx,boatMotion\.x,f\.from\[1\]\+120,soulTime,riders,boatMotion\.face>0,/);
  const travel=readFileSync('src/map-travel.js','utf8');

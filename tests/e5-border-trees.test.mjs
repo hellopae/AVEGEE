@@ -48,9 +48,10 @@ test('border 3-4: 12 swaying tree layers, each with clump data from the picture 
 });
 
 test('no layer still carries a tree that is also a sprite: the 13 old rectangles are rebuilt as -front pieces (rails, torches, rock stay in front of the walker); every file exists', () => {
-  const plain = sc.layers.filter(l => !l.sway);
+  const plain = sc.layers.filter(l => !l.sway && /tree-\d+-front\.webp$/.test(l.src));
   assert.equal(plain.length, 13, 'tree 3 6 8 11 12 13 14 15 19 24 25 27 28');
   for (const l of plain) { assert.match(l.src, /tree-\d+-front\.webp$/, 'old tree-N.webp is not used any more: ' + l.src); assert.ok(existsSync(new URL('../' + l.src, import.meta.url))); }
+  assert.ok(sc.layers.every(l => !/tree-\d+\.webp$/.test(l.src)), 'removed combined tree sprites are never used');
   for (const l of sc.layers) assert.ok(existsSync(new URL('../' + l.src, import.meta.url)), l.src);
 });
 

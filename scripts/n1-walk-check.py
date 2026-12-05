@@ -39,7 +39,7 @@ BRIDGE_PATHS = {
 }
 
 # N2: the landing points of the two big arches of zone 2 stay where N1 measured them (the landings did not move; only the strip behind the near rail did)
-LANDINGS = {('asia', 'A'): ([2790.9, 461.6], [3156.6, 449.8]), ('asia', 'D'): ([2337.8, 1001.6], [2614.2, 1006.6])}
+LANDINGS = {('asia', 'A'): ([2790.9, 461.6], [3156.6, 449.8]), ('asia', 'D'): ([2337.8, 1001.6], [2614.2, 1006.6]), ('cyberhell', 'D'): ([2333, 1006], [2616, 1013])}
 
 def unit(a, b):
     d = math.hypot(b[0] - a[0], b[1] - a[1]) or 1

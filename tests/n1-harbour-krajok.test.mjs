@@ -22,7 +22,7 @@ test('N1-1 dock: feet cannot leave the painted pier (front face, right post and 
 
 test('N1-2 Fast Travel button sits at the pier standing point (below the feet), not floating over the water', () => {
   const ui = read('src/ui.js');
-  assert.match(ui, /id:'harbour',kind:'harbour',x:point\.x,y:point\.y,bx:point\.x,by:point\.y\+\d+,label:'ท่าเรือ · Fast Travel'/);
+  assert.match(ui, /id:'harbour',kind:'harbour',x:point\.x,y:point\.y,bx:point\.x,by:point\.y\+\d+,label:bell \? t\('harbour\.ring'\) : t\('harbour\.title'\)/);
 });
 
 test('N1-3 cleared zone boss: no black "คุยกับ…" tag; the yellow button is anchored over the head', () => {

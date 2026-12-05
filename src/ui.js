@@ -8005,6 +8005,7 @@ function showPendingStory() {
     if (comic.compact) classes.push('compact-story-portrait');
     if (comic.borderGate) classes.push('border-gate-backdrop');
     pauseForDlg(); openDlg(classes.join(' '));
+    if (Object.values(Z4G_KEYS.restored).includes(pending.key)) sfx('restore');
     renderStoryComic(dlg, comic, () => dlg.close());
     closed(() => {
       g.completeStory();
