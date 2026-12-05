@@ -4,8 +4,9 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { ENCOUNTER_BALANCE } from '../src/encounter-balance.js';
 import { createGame } from '../src/game.js';
-import { LEVELS, ZONE_EVENTS, TRAINING_RULES } from '../src/data.js';
+import { BATTLE, LEVELS, ZONE_EVENTS, TRAINING_RULES } from '../src/data.js';
 import { actorFromLegacy, syncRoster } from '../src/roster.js';
+import { yamaSkillRemaining } from '../src/yama-cooldown.js';
 import { receiveLamp, summonWhy } from '../src/lamp.js';
 import { COMBAT_SKILLS, recordSkillTraining, skillForActor } from '../src/combat-skills.js';
 export const zones = ['th','asia','west','cyberhell'];
@@ -93,7 +94,7 @@ export function setup({zone,size,kind,encounter,eventKey,moves,fullBreach=false,
   if (actual !== expected) throw Error(`team size ${actual}, expected ${expected}`);
   return g;
 }
-function choose(g,{moves,teamJudgment=moves,useLamp=false,summonWave=2}) {
+function choose(g,{moves,teamJudgment=moves,useJudgment=teamJudgment,useStoryPowers=false,useLamp=false,summonWave=2}) {
   const b=g.battle,actor=g.battleActors().find(a=>a.id===b.actorId),hero=actor.id==='you';
   if(actor.k==='summon') return ['helper:move','you'];
   const missing=a=>a.id==='you'?b.youMax-b.youHp:100-a.morale;
@@ -106,8 +107,13 @@ function choose(g,{moves,teamJudgment=moves,useLamp=false,summonWave=2}) {
     if(!g.crewHelpWhy(actor))return ['crew:'+(g.isFinalBattle()?actor.id:actor.k),receiver.id];
   }
   if(hero) {
-    if(teamJudgment&&!g.skillWhy('teamJudgment',actor))return ['teamJudgment','you'];
-    if(!b.simFireUsed&&g.mp>=8){b.simFireUsed=true;return ['fire','you'];}
+    if(useJudgment&&!g.skillWhy('teamJudgment',actor))return ['teamJudgment','you'];
+    const canCast = (power, cost) => !yamaSkillRemaining(b,power) && g.mp >= cost;
+    if(useStoryPowers&&g.abilities.windFan&&b.foes.filter(foe=>foe.hp>0).length>1&&canCast('windFan',BATTLE.mpCost.wind))return ['windFan','you'];
+    if((useStoryPowers || !b.simFireUsed) && canCast('fire',BATTLE.mpCost.fire)){
+      b.simFireUsed=true;return ['fire','you'];
+    }
+    if(useStoryPowers&&g.abilities.flameCharge&&canCast('flameCharge',BATTLE.mpCost.charge))return ['flameCharge','you'];
     return ['atk','you'];
   }
   if(useLamp&&b.wave===summonWave&&actor.k==='guard'&&!summonWhy(g,'hanuman',b))return ['summon:hanuman','you'];
@@ -124,6 +130,7 @@ export function simulate(options) {
   try {
     const g=setup(options),b=g.battle;
     if(options.useLamp) receiveLamp(g);
+    if(options.useStoryPowers) Object.assign(g.abilities,{flameCharge:true,windFan:true});
     const initial=b.foes.map(({hp,atk,boss})=>({hp,atk,boss:!!boss}));
     let actions=0,round=1,completedRounds=0,healing=0,absorbed=0,ultimates=0,summoned=0,lastUlt=b.ultimateLastTurn;
     while(!b.over&&actions<1000) {
@@ -138,7 +145,10 @@ export function simulate(options) {
       }
       else {
         const [action,recipient]=choose(g,options);
-        const target=b.foes.find(f=>f.boss&&f.hp>0)||b.foes.find(f=>f.hp>0);if(target)g.selectFoe(target.id);
+        const preferBoss = !options.preferAdds;
+        const first = b.foes.find(foe=>foe.hp>0 && Boolean(foe.boss)===preferBoss);
+        const target = first || b.foes.find(foe=>foe.hp>0);
+        if(target)g.selectFoe(target.id);
         if(!g.confirmBattleCommand(action,recipient))throw Error(`rejected ${turn.id}/${action}`);
         if(action.startsWith('summon:')) summoned++;
         healing+=b.dmg?.healAmount||0;
