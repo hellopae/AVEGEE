@@ -75,13 +75,17 @@ test('BALANCE-2 changed runtime modules share release identities; stylesheet is 
 });
 
 test('BALANCE-2 Western hypnosis uses the initial party size for its solo-Yama enemy group',()=>{
-  const g=createGame();g.battle={zone:'west',kind:'zoneEvent',eventKey:'westVampireBreach',wave:3,
-    balance:{wave:2,partySize:6},foes:[{id:'hypnotized',hp:91,maxHp:91,atk:[12,18],boss:false}]};
+  const g=createGame();g.battle={zone:'west',kind:'zoneEvent',eventKey:'westVampireBreach',wave:4,
+    balance:{wave:3,partySize:6},foes:[{id:'hypnotized',hp:91,maxHp:91,atk:[12,18],boss:false}]};
   g.battleActors=()=>[{id:'you'}];g.prepareEncounter();
   const tuning=ENCOUNTER_BALANCE['west:hypnosis'][6];
   assert.equal(g.battle.balance.partySize,6);assert.equal(g.battle.foes.length,1);
   assert.equal(g.battle.foes[0].hp,Math.round(91*tuning.hp));
   assert.deepEqual(g.battle.foes[0].atk,[12,18].map(v=>Math.max(1,Math.round(v*tuning.atk))));
+  const approach={zone:'west',kind:'zoneEvent',eventKey:'westVampireBreach',wave:3,
+    foes:[{id:'approach',hp:91,maxHp:91,atk:[12,18],boss:false}]};
+  scaleEncounter(approach,6);
+  assert.deepEqual([approach.foes[0].hp,approach.foes[0].atk],[91,[12,18]]);
 });
 
 test('Western breach simulation distinguishes a scripted guest from a selected guard', async () => {

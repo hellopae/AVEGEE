@@ -162,7 +162,11 @@ test('G5 QTE host: waits for walking, uses timing windows, stops after outcome, 
     body.querySelector('.g5-choices').children[1].onclick();
     // Five independent contracting circles; match within the green tolerance each time.
     for(let n=0;n<5;n++){advance(n===0?1600:2250);if(n===0){train.paused=true;body.querySelector('[data-fire]').onclick();assert.equal(train._krataSession.hits,0);train.paused=false;globalThis.document.hidden=true;body.querySelector('[data-fire]').onclick();assert.equal(train._krataSession.hits,0);globalThis.document.hidden=false;}const fire=body.querySelector(n===0?'.g5-closeup':'[data-fire]');const event=new Event('pointerdown',{cancelable:true});Object.defineProperty(event,'button',{value:0});fire.dispatchEvent(event);if(fire.onclick)fire.onclick({detail:1});}
-    assert.equal(train.fireControlState(c).level,1);assert.equal(train.fireControlState().level,0);stop();assert.equal(frame,null);
+    assert.equal(train.fireControlState(c).level,1);assert.equal(train.fireControlState().level,0);
+    assert.equal(body.querySelector('[data-fire]').hidden,true);
+    assert.equal(body.querySelector('.g5-round-message').hidden,true);
+    assert.equal(body.children.at(-1).role,'status');
+    stop();assert.equal(frame,null);
     now=performance.now();
     stop=runKrataQte(host,{g:train,st,room,training:true,alive:()=>true,onClose:()=>closed++});
     body=host.querySelector('.g5-content');body.querySelector('.g5-choices').children[0].onclick();advance(6000);

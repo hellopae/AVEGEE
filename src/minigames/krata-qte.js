@@ -16,8 +16,17 @@ export function runKrataQte(host, {g, st, room, training=false, alive, onClose})
   const body=host.querySelector('.g5-content');
   const finish = won => {
     result=true;
-    body.querySelector('[data-fire]')?.setAttribute('disabled','');
+    const button = body.querySelector('[data-fire]');
+    if (button) button.disabled = true;
+    // The outcome uses the space occupied by the tap controls so it is
+    // still visible on a short screen in landscape.
+    if (training) {
+      if (button) button.hidden = true;
+      const hint = body.querySelector('.g5-round-message');
+      if (hint) hint.hidden = true;
+    }
     const msg=document.createElement('p'); msg.className='g5-result';
+    msg.setAttribute('role','status');
     msg.textContent=t(won ? training?'g5.trained':'g5.stoked' : 'g5.miss'); body.append(msg);
   };
   function play(actor) {

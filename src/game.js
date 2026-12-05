@@ -3481,7 +3481,7 @@ const API = {
     return states;
   },
   zoneEventFoes(ev, wave = 1) {
-    if (ev.k === 'westVampireBreach' && wave === 4) {
+    if (ev.k === Z3_FRONTIER.eventKey && wave === Z3_FRONTIER.hypnosisWave) {
       // T7/2 (Rae R2 C 2.1 + owner 19 Nov): wave 4 is a FIXED team under Valdric's spell - Poena + Noir + Nira + Cerberus (green eyes). Van Helsing is not touched and fights beside Yama.
       return Z3_HYPNO_TEAM.map((c, i) => {
         const hp = scaleFoeHp('west', c.k === 'cerberus' ? 85 : 65, 'event');
@@ -3817,12 +3817,12 @@ const API = {
     // explicit continue button resumes a completed combat stage.
     if (this.zoneEventRestReady() && !resume) return false;
     b.wave = b.pendingWave; b.pendingWave = null;
-    if (ev.k === 'westVampireBreach') {
-      if (b.wave === 4) {   // T7/2: the hypnosis scene, then our helpers stand aside (their place is the fixed wave-4 foes); the Guard (Van Helsing) is not touched
+    if (ev.k === Z3_FRONTIER.eventKey) {
+      if (b.wave === Z3_FRONTIER.hypnosisWave) {   // T7/2: the hypnosis scene, then our helpers stand aside (their place is the fixed wave-4 foes); the Guard (Van Helsing) is not touched
         b.hypnosisAbsentBefore = [...(b.absentActors || [])];
         b.absentActors = [...new Set([...b.hypnosisAbsentBefore, ...this.battleCrew().map(c => c.id).filter(Boolean)])];
         b.storyInterlude = 'west-hypnosis';
-      } else if (b.wave === 5 && b.hypnosisAbsentBefore) b.absentActors = b.hypnosisAbsentBefore;
+      } else if (b.wave === Z3_FRONTIER.hypnosisWave + 1 && b.hypnosisAbsentBefore) b.absentActors = b.hypnosisAbsentBefore;
     }
     b.foes = this.zoneEventFoes(ev, b.wave);
     b.selectedFoeId = b.foes[0].id; b.counterIndex = 0;

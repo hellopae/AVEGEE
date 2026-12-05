@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 globalThis.document = { documentElement:{} };
 globalThis.Image = class { set src(value) {} };
-const { setLang } = await import('../src/i18n.js');
+const { setLang, t } = await import('../src/i18n.js');
 const { storyOf, STORY } = await import('../src/story.js');
 const { Z1_STORIES } = await import('../src/z1-events.js');
 const { SIGNAL_STORIES } = await import('../src/e1-content.js');
@@ -67,8 +67,13 @@ test('Patch\'s and the sala robot\'s use lines, Nira\'s wake line (Reese\'s EN),
 
 test('the polished one-line texts are in the source: locked harbour (TH + Reese\'s EN), frontier exit labels (TH + EN), lost quest fight note (TH + EN) - and "ผู้ครอบงำ" is gone everywhere', () => {
   const ui = src('ui.js');
-  assert.ok(ui.includes('ท่าเรือถูกล็อกจากภายนอก เรือยังออกไม่ได้จนกว่าจะช่วยผู้ถูกควบคุมของแต่ละโซนให้เป็นอิสระ ต้องเดินกลับผ่านชายแดนไปทีละโซน'));
-  assert.ok(ui.includes('The harbour has been locked from outside. No boat can sail until the lord of each zone is freed from control. Walk back through the frontiers, one zone at a time.'));
+  assert.ok(ui.includes("seizedActive(g) ? 'harbour.locked' : 'harbour.noDestination'"));
+  setLang('th');
+  assert.equal(t('harbour.locked'), 'ท่าเรือถูกล็อกจากภายนอก เรือยังออกไม่ได้จนกว่าจะช่วยผู้ถูกควบคุมของแต่ละโซนให้เป็นอิสระ ต้องเดินกลับผ่านชายแดนไปทีละโซน');
+  setLang('en');
+  try {
+    assert.equal(t('harbour.locked'), 'The harbour has been locked from outside. No boat can sail until the lord of each zone is freed from control. Walk back through the frontiers, one zone at a time.');
+  } finally { setLang('th'); }
   assert.ok(ui.includes('เดินกลับผ่านชายแดน · ไปโซนก่อนหน้า') && ui.includes('Walk back through the frontier · previous zone'));
   assert.ok(ui.includes('ประตูถูกแสงเขียวปิดไว้ · ช่วยผู้ถูกควบคุมของโซนนี้ก่อน') && ui.includes('Gate sealed with green light · free this zone'));
   assert.ok(ui.includes('QUEST_FIGHT_SYSTEM_TEXT.loseNoteTeaEn'));

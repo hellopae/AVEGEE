@@ -1,3 +1,5 @@
+import { Z3_FRONTIER } from './z3c-frontier.js';
+
 // T1b (16 Nov 2026): the :frontier rows' atk refitted again (scripts/fit-t1b-frontier.mjs) for the harder rule: the first try drops ~10 points but never below 70 %; a row already under 70 % keeps its first-try win %.
 // (th:frontier is stored before the BATTLE_FX_FRONTIER_ATK x0.95 below: 2.79 x 0.95 = the 2.65 that gives ~72 %.)
 // F3 (15 Nov 2026): the :frontier rows' atk was refitted (first try, locked: x0.9-1.9 of the old numbers) for the new turn rule (battle-turns.js: the enemy side acts as often as the team, each blow lighter) - same first-try win % as before.
@@ -39,7 +41,7 @@ export const ENCOUNTER_BALANCE = {
   "cyberhell:soul": {"4":{"hp":7.8,"atk":1.07},"5":{"hp":9.42,"atk":1.27},"6":{"hp":11.56,"atk":1.27},"7":{"hp":11.37,"atk":1.58}},
 };
 export function encounterBalanceKey(battle, profile) {
-  const phase = battle.eventKey === 'westVampireBreach' && battle.wave === 3 ? 'hypnosis'
+  const phase = battle.eventKey === Z3_FRONTIER.eventKey && battle.wave === Z3_FRONTIER.hypnosisWave ? 'hypnosis'
     : profile.kind === 'breach' && !battle.foes.some(foe => foe.boss) ? 'breachApproach'
     : battle.encounter || profile.kind;
   return `${battle.zone}:${phase}`;

@@ -2,7 +2,7 @@
 // Valdric falls, Yama gets Hypnosis, Van Helsing becomes the Gate Guard of the West, Valdric is tried and sent home. Text is Rae's, copied verbatim (TH + EN); the Cerberus lines are narration (owner decision 19 Nov), worded by Rae (T9); Yama's line on hypnosis page 2 is "ผม...ครับ" (Rae's proposal, Claudy ruling).
 // Keys: `westVampireBreach` (data.js) · `z3-freeze` · `z3-vh-frontier` · `z3-hypnosis-v2` · `z3-valdric-down` · `z3-vh-guard` · `frontier-west-boss-to-dais/punished/released` · notices N5-1 NV-1 NV-2 N5-5 N5-6. Imports nothing.
 const A = n => `img/z3-events/${n}.webp`;
-export const Z3_FRONTIER = Object.freeze({ eventKey:'westVampireBreach', freezeStory:'z3-freeze', frontierStory:'z3-vh-frontier', hypnosisStory:'z3-hypnosis-v2', downStory:'z3-valdric-down', guardStory:'z3-vh-guard',
+export const Z3_FRONTIER = Object.freeze({ eventKey:'westVampireBreach', hypnosisWave:4, freezeStory:'z3-freeze', frontierStory:'z3-vh-frontier', hypnosisStory:'z3-hypnosis-v2', downStory:'z3-valdric-down', guardStory:'z3-vh-guard',
   freezeNotice:'z3-frozen', powerNotice:'z3-hypno-gift', guardNotice:'z3-vh-guard-notice', daisNotice:'z3-valdric-to-dais', manorNotice:'z3-valdric-manor' });
 export const Z3_FRONTIER_ART = Object.freeze({
   freeze:A('cut-freeze-west'), frontier:A('cut-vh-frontier-west'), hypnosisV1:'img/frontier-west-hypnosis-v1.webp', hypnosisV2:'img/frontier-west-hypnosis-v2.webp', down:A('cut-valdric-down-west'), guard:A('cut-vh-guard-west'),
