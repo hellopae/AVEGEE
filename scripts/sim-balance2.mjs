@@ -80,8 +80,13 @@ export function setup({zone,size,kind,encounter,eventKey,moves,fullBreach=false,
   } else if(zone==='th') {g.zoneEvents.th.thBorderBoss='pending';g.startZoneEvent('thBorderBoss');}
   else {g.bossGuarding[zone]=true;g.startZoneBoss('alert');}
   if(!g.battle)throw Error(`cannot start ${zone}/${kind}/${encounter}`);
-  const actual=g.battleActors().filter(a=>!a.guestGuide).length;
-  if(actual!==size+(zone==='th'&&kind==='breach'&&fullBreach?1:0))throw Error(`team size ${actual}, expected ${size}`);   // BOSS-SKILLS: the Thai breach adds the gate keeper as a guest (Z1-EVENTS), so 3 chosen = 4 in the fight
+  const actual = g.battleActors().filter(a => !a.guestGuide).length;
+  // The Western breach recruits Van Helsing only when the selected roster
+  // has no guard. A guard already selected is included in size.
+  const storyGuard = kind === 'breach' && fullBreach &&
+    (zone === 'th' || (zone === 'west' && g.guard?.breachGuest === true));
+  const expected = size + Number(storyGuard);
+  if (actual !== expected) throw Error(`team size ${actual}, expected ${expected}`);
   return g;
 }
 function choose(g,moves) {

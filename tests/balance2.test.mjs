@@ -84,6 +84,17 @@ test('BALANCE-2 Western hypnosis uses the initial party size for its solo-Yama e
   assert.deepEqual(g.battle.foes[0].atk,[12,18].map(v=>Math.max(1,Math.round(v*tuning.atk))));
 });
 
+test('Western breach simulation distinguishes a scripted guest from a selected guard', async () => {
+  const {setup}=await import('../scripts/sim-balance2.mjs');
+  const build = size => setup({zone:'west',kind:'breach',fullBreach:true,moves:true,size});
+  const invited = build(3);
+  assert.equal(invited.guard.breachGuest,true);
+  assert.equal(invited.battleActors().length,4);
+  const selected = build(4);
+  assert.ok(!selected.guard.breachGuest);
+  assert.equal(selected.battleActors().length,4);
+});
+
 test('BALANCE-2 historical evidence retains its original input hashes; W4 progression requires its own balance run',async()=>{
   const {createHash}=await import('node:crypto');
   const {scenarios,simulate,outDir}=await import('../scripts/sim-balance2.mjs');
