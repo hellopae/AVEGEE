@@ -94,6 +94,8 @@ _b('12', 'zone1-2-v9', '13', 'bamboo')
 for n in ('01', '02', '03', '04'): _b('12', 'zone1-2-v9', 'mass-' + n, amp=.5, res=2)
 _b('23', 'zone2-3-v5', '01', res=2); _b('23', 'zone2-3-v5', '04', res=2)
 for n, t in (('02', 8), ('03', 7), ('05', 6), ('06', 8), ('07', 8), ('08', 8), ('09', 8), ('10', 8), ('11', 8), ('12', 6)): _b('23', 'zone2-3-v5', n, 'pine', tiers=t)
+_b('23', 'zone2-3-v5', 'fir-bend', 'pine', tiers=5, amp=.65)
+_b('23', 'zone2-3-v5', 'fir-lower', 'pine', tiers=6, amp=.65)
 
 def load(path):
     im = Image.open(ROOT / path).convert('RGBA')

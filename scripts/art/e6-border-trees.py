@@ -33,7 +33,12 @@ R23 = {
  '01': (724, 72, 319, 373, 910, 440),   '02': (2383, 647, 152, 265, 2455, 905), '03': (2488, 621, 102, 144, 2523, 753), '04': (1833, 857, 267, 240, 1945, 1090),
  '05': (2101, 1008, 77, 111, 2145, 1110), '06': (2358, 1720, 149, 213, 2438, 1912), '07': (2502, 1484, 102, 171, 2550, 1650), '08': (2607, 1429, 108, 161, 2660, 1578),
  '09': (3199, 1540, 136, 170, 3280, 1705), '10': (3463, 1928, 163, 221, 3545, 2135), '11': (3949, 2062, 111, 161, 4005, 2210), '12': (4491, 2527, 87, 125, 4535, 2643),
+ 'fir-bend': (2456, 1397, 42, 68, 2475, 1462), 'fir-lower': (3609, 2075, 77, 105, 3645, 2177),
 }
+FIR23_TILES = (
+    dict(src='img/frontier-route/zone2-3-v5/fir-bend-backdrop.webp', x=2456, y=1397, w=42, h=68),
+    dict(src='img/frontier-route/zone2-3-v5/fir-lower-backdrop.webp', x=3609, y=2075, w=77, h=105),
+)
 ROUTES = {
  '12': dict(dir='img/frontier-route/zone1-2-v9', layout='src/frontier-layout-th-asia.js', rows=(0, 942, 1881), unit=3, sprites=R12, tile=lambda r, c: (c * 1254, (0, 942, 1881)[r])),
  '23': dict(dir='img/frontier-route/zone2-3-v5', layout='src/frontier-layout-asia-west.js', rows=(0, 941, 1882), unit=1, sprites=R23, tile=lambda r, c: (c * 1254, (0, 941, 1882)[r])),
@@ -49,6 +54,9 @@ def terrain(rt):
             if not f.exists(): f = d / f'terrain-{r}-{c}.webp'
             names[(r, c)] = f.name
             t.paste(Image.open(f).convert('RGBA'), rt['tile'](r, c))
+    if rt['sprites'] is R23:
+        for tile in FIR23_TILES:
+            t.alpha_composite(Image.open(ROOT / tile['src']).convert('RGBA'), (tile['x'], tile['y']))
     return np.asarray(t), names
 
 def holes(rt):
@@ -72,6 +80,11 @@ def rebuild(route, rt, ter, hole, check):
     for l in old_layers(rt, route):
         # a front piece we wrote ourselves is never the input of the next run
         if l['src'].endswith('-front.webp') and 'tree-' in Path(l['src']).name: continue
+        if l.get('sway'): continue  # tree_layers regenerates all tree sprites below
+        # The painted rail matte protects the depth order of the lower fir.
+        if l['src'].endswith('/fir-lower-rail-front.webp'):
+            out.append(l)
+            continue
         p = ROOT / l['src']; im = Image.open(p).convert('RGBA'); iw, ih = im.size
         X, Y, W, H = (round(l[k] * unit) for k in ('x', 'y', 'w', 'h'))
         x0, y0 = max(0, X), max(0, Y); x1, y1 = min(MAPW, X + W), min(MAPH, Y + H)
@@ -140,6 +153,7 @@ def main(check):
             x, y = rt['tile'](r, c); h = 941 if r != 1 or route == '23' else 939
             if route == '12': h = (942, 939, 942)[r]
             tiles.append({'src': f'{rt["dir"]}/{name}', 'x': x // rt['unit'], 'y': y // rt['unit'], 'w': 1254 // rt['unit'], 'h': h // rt['unit']})
+        if route == '23': tiles.extend(FIR23_TILES)
         extra = ROOT / 'scripts/data' / f'e6-border{route}-layers.json'
         if not check: extra.write_text(json.dumps({'tiles': tiles, 'layers': layers}, separators=(',', ':')))
         if '--apply' in sys.argv and not check: apply_layout(route, rt, tiles, layers); print('  layout file written:', rt['layout'])

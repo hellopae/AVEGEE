@@ -1,4 +1,4 @@
-// E6 (owner 3 Dec, "ต้นไม้ชายแดนให้ไหวด้วย"): the trees of border 1-2 (12 trees + 4 cliff maple masses + the bamboo grove) and border 2-3 (12 trees) sway like the town trees.
+// E6 (owner 3 Dec, "ต้นไม้ชายแดนให้ไหวด้วย"): the trees of border 1-2 (12 trees + 4 cliff maple masses + the bamboo grove) and border 2-3 (14 trees) sway like the town trees.
 // Short checks: every file the layouts name exists (no 404), every swaying layer has its clump data, the bamboo switch, the world-unit -> artwork-unit scaling, reduced motion, the wind of a grove.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -39,19 +39,24 @@ test('border 1-2: the bamboo switch is one constant - off = the same picture, st
   for (const n of ['01', '02', '03', '04']) assert.ok(JSON.parse(read(`img/tree-clumps/border12-tree-mass-${n}-only.json`)).amp < 1, 'a cliff maple mass sways less than a single tree');
 });
 
-test('border 2-3: 12 swaying trees on the README frames, clump data for each; the 8 cleared squares are -notrees; the 3 old pieces (stair post, 2 snow firs = torch / rail) are kept as they were', () => {
+test('border 2-3: 14 swaying trees on the README frames, clump data for each; the 8 cleared squares are -notrees; the old torch pieces stay static and the lower fir stands behind the rail', () => {
   const sway = sc23.layers.filter(l => l.sway);
-  assert.equal(sway.length, 12);
+  assert.equal(sway.length, 14);
   const READ = { '01':[724,72,319,373], '02':[2383,647,152,265], '03':[2488,621,102,144], '04':[1833,857,267,240], '05':[2101,1008,77,111], '06':[2358,1720,149,213], '07':[2502,1484,102,171],
-    '08':[2607,1429,108,161], '09':[3199,1540,136,170], '10':[3463,1928,163,221], '11':[3949,2062,111,161], '12':[4491,2527,87,125] };
+    '08':[2607,1429,108,161], '09':[3199,1540,136,170], '10':[3463,1928,163,221], '11':[3949,2062,111,161], '12':[4491,2527,87,125], 'fir-bend':[2456,1397,42,68], 'fir-lower':[3609,2075,77,105] };
   for (const l of sway) {
-    const id = /tree-(\d\d)-only/.exec(l.src)[1]; assert.deepEqual([l.x, l.y, l.w, l.h], READ[id], 'frame of 23-' + id);
+    const id = /tree-(\d\d|fir-bend|fir-lower)-only/.exec(l.src)[1]; assert.deepEqual([l.x, l.y, l.w, l.h], READ[id], 'frame of 23-' + id);
     assert.equal(l.sway, `border23-tree-${id}-only`); assert.ok(TREE_CLUMP_STEMS.has(l.sway));
     assert.ok(l.depth > l.y && l.depth <= l.y + l.h + 2, 'depth = the root: ' + id);
   }
   const cleared = ['0-0', '0-1', '0-2', '1-1', '1-2', '2-1', '2-2', '2-3'];
-  for (const t of sc23.tiles) assert.equal(t.src.includes('-notrees'), cleared.includes(/terrain-(\d-\d)/.exec(t.src)[1]), t.src);
-  assert.deepEqual(sc23.layers.filter(l => !l.sway).map(l => l.src.split('/').pop()), ['stair-post.webp', 'snow-fir-bend.webp', 'snow-fir-lower.webp']);
+  for (const t of sc23.tiles.filter(t => /terrain-/.test(t.src))) assert.equal(t.src.includes('-notrees'), cleared.includes(/terrain-(\d-\d)/.exec(t.src)[1]), t.src);
+  assert.deepEqual(sc23.layers.filter(l => !l.sway).map(l => l.src.split('/').pop()), ['stair-post.webp', 'snow-fir-bend.webp', 'snow-fir-lower.webp', 'fir-lower-rail-front.webp']);
+  for (const t of sc23.tiles.filter(t => /fir-.*-backdrop/.test(t.src))) {
+    const tree = sway.find(l => l.src.includes(t.src.split('/').pop().replace('-backdrop.webp', '-only.webp')));
+    assert.deepEqual([t.x, t.y, t.w, t.h], [tree.x, tree.y, tree.w, tree.h]);
+  }
+  assert.ok(sc23.layers.find(l => l.src.endsWith('fir-lower-rail-front.webp')).depth > sway.find(l => l.sway.endsWith('fir-lower-only')).depth);
   for (const l of [...sc23.tiles, ...sc23.layers]) assert.ok(exists(l.src), l.src);
 });
 

@@ -29,6 +29,8 @@ export const TREE_CLUMP_STEMS = new Set([
   'border23-tree-10-only',
   'border23-tree-11-only',
   'border23-tree-12-only',
+  'border23-tree-fir-bend-only',
+  'border23-tree-fir-lower-only',
   'border34-tree-11-only',
   'border34-tree-12-only',
   'border34-tree-13-only',
