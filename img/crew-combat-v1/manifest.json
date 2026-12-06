@@ -823,13 +823,13 @@
     }
   },
   "crew:asia:guard:idle": {
-    "src": "img/crew-combat-v1/asia/guard-idle.webp",
-    "frameWidth": 256,
+    "src": "img/crew-combat-v1/asia/guard-idle-edge-v2.webp",
+    "frameWidth": 320,
     "frameHeight": 384,
     "cols": 4,
     "rows": 1,
     "anchor": [
-      128,
+      160,
       356
     ],
     "bodyHeight": 276,
@@ -1488,13 +1488,13 @@
     }
   },
   "crew:cyberhell:guard": {
-    "src": "img/crew-combat-v1/cyberhell/guard.webp",
-    "frameWidth": 384,
+    "src": "img/crew-combat-v1/cyberhell/guard-attack-edge-v2.webp",
+    "frameWidth": 448,
     "frameHeight": 512,
     "cols": 4,
     "rows": 2,
     "anchor": [
-      192,
+      224,
       484
     ],
     "bodyHeight": 374,
