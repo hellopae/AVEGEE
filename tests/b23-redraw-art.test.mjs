@@ -31,10 +31,14 @@ test(`${job}: story anchors are unchanged; no overlay trees; new flow belongs to
 
 test('B23: twelve painted tiles cover the whole canvas and every new destination is reachable',()=>{
  const {size:[w,h],tiles}=row.scenery;
+ const terrain=tiles.filter(t=>/\/terrain-\d-\d/.test(t.src));
+ const overlays=tiles.filter(t=>!/\/terrain-\d-\d/.test(t.src));
  assert.deepEqual([w,h],[5016,2823]);
- assert.equal(tiles.length,12);
- assert.equal(tiles.reduce((area,t)=>area+t.w*t.h,0),w*h);
- for(const tile of tiles)assert.deepEqual(webpSize(tile.src),[tile.w,tile.h]);
+ assert.equal(terrain.length,12);
+ assert.equal(terrain.reduce((area,t)=>area+t.w*t.h,0),w*h);
+ assert.deepEqual(overlays.map(t=>t.src.split('/').pop()),['fir-bend-backdrop.webp','fir-lower-backdrop.webp']);
+ for(const tile of overlays)assert.ok(tile.x>=0&&tile.y>=0&&tile.x+tile.w<=w&&tile.y+tile.h<=h);
+ for(const tile of terrain)assert.deepEqual(webpSize(tile.src),[tile.w,tile.h]);
  const nav=dungeonNavigation(id);
  for(const location of [row.restPavilion,row.boatman,row.challengeCamp]){
   assert.ok(nav.walkable(location.position));
