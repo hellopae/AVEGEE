@@ -980,13 +980,13 @@
       }
     },
     "crew:asia:guard": {
-      "src": "img/crew-combat-v1/asia/guard.webp",
-      "frameWidth": 384,
+      "src": "img/crew-combat-v1/asia/guard-thrust-v2.webp",
+      "frameWidth": 576,
       "frameHeight": 512,
       "cols": 4,
       "rows": 2,
       "anchor": [
-        192,
+        288,
         484
       ],
       "bodyHeight": 388,
