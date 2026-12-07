@@ -4212,6 +4212,7 @@ const API = {
       return true;
     }
 
+    let kanHypnosis = false;
     let dmg = 0, stunFoe = 0, confuseFoe = 0, swing = null, rageMult = 1;
     let skillPlan = null;      // BOSS-SKILLS: the move the boss plays this turn (boss-skills.js planSkill)
     B.weaponNote = null;
@@ -4367,6 +4368,7 @@ const API = {
         B.talk = c.k === 'nira' ? `${c.name}: "ตั้งสตินะคะท่าน ดิฉันจะช่วยฟื้นบารมีให้ค่ะ"`
           : `${c.name}: "ตั้งสติก่อนนะครับท่าน ผมช่วยฟื้นบารมีให้แล้ว"`;
       } else if (c.k === 'kan') {
+        kanHypnosis = true;
         confuseFoe = pw.confuse || 1;
         target.confuseMultiplier = pw.confuseMultiplier;
         say(`${c.name}สะกดจิตศัตรู — ตาถัดไปเขาจะฟาดใส่ตัวเอง`);
@@ -4456,7 +4458,7 @@ const API = {
       this.mp -= BATTLE.mpCost.hypno;
       confuseFoe = 1;
       this.karma = clamp(this.karma + 1, 0, 100);
-      say('🌀 สะกดจิตศัตรูทุกคน — ตานี้จะหันไปโจมตีกันเอง');
+      say('🌀 สะกดจิตศัตรูทุกคน — ในเทิร์นถัดไปของแต่ละตัวจะหันไปโจมตีฝ่ายตัวเอง');
 
     } else {
       const it = BATTLE.items.find(x => x.k === what);
@@ -4502,18 +4504,18 @@ const API = {
       if (hit.replay) { dmg += hit.replay; B.weaponNote = { k:'replay', n:hit.replay }; say(`🔁 ย้อนแพ็กเก็ต — ฟันซ้ำอีก ${hit.replay} หน่วย`); }
     }
     const areaAttack = ['ice', 'windFan', 'hypno', 'valkyrieSpear'].includes(what) || !!newSkill?.area || (isHelperAct && what === 'helper:move' && summonerOf(actor.summonKey)?.move?.kind === 'group');
+    const singleTurnHypnosis = what === 'hypno' || kanHypnosis;
     affected = areaAttack ? B.foes.filter(f => f.hp > 0) : [target];
     for (const foe of affected) {
       foe.hp = Math.max(0, foe.hp - dmg);
-      // T1b (owner 16 Nov): a status the player puts on a foe lasts that many ROUNDS of the foe, not that many of its turns - with several turns a round (battle-turns.js) one frozen
-      // turn would be nothing, so the count is multiplied by the foe's turns per round (1 foe turn per round = exactly what it was)
-      const perRound = (stunFoe || confuseFoe) ? this.foeActsPerRound(foe.id) : 1;
-      if (stunFoe) foe.stun = (foe.stun || 0) + stunFoe * perRound;
+      // Other statuses can last a full round. Kan and Yama redirect only the next enemy action.
+      if (stunFoe) foe.stun = (foe.stun || 0) + stunFoe * this.foeActsPerRound(foe.id);
       if (confuseFoe) {
-        foe.confuse = (foe.confuse || 0) + confuseFoe * perRound;
-        if (newSkill?.reflect) foe.confuseMultiplier = newSkill.reflect;   // เนตรรอคำอนุญาต: the foe's next attack comes back at it, harder
-        else if (what !== 'crew:kan') foe.confuseMultiplier = 1;
-        if(what==='hypno'&&B.initiativeAction)foe.confuseKind='group';
+        foe.confuse = singleTurnHypnosis ? 1 : (foe.confuse || 0) + confuseFoe * this.foeActsPerRound(foe.id);
+        if (newSkill?.reflect) foe.confuseMultiplier = newSkill.reflect;
+        else if (!kanHypnosis) foe.confuseMultiplier = 1;
+        if (what === 'hypno' && B.initiativeAction) foe.confuseKind = 'group';
+        else if (singleTurnHypnosis) delete foe.confuseKind;
       }
     }
     // ไฟที่ติดมาจากตาก่อนหน้าลวกต่อ (ตาที่เพิ่งติดไฟยังไม่ลวกในตานี้) · ติดไฟใหม่จากฟาดนี้
@@ -4841,7 +4843,7 @@ const API = {
         const groupVictims=B.foes.filter(f=>f.hp>0&&f.id!==foe.id);
         const victim = what === 'hypno' && confused.length > 1 ? confused[(i+1)%confused.length]
           : enemyOnly&&foe.confuseKind==='group'&&groupVictims.length?groupVictims[0]:foe;
-        // T1b: confusion now lasts a whole round of the foe (its turns per round), so each self-blow is the 1/n share - the total over the round stays what it was before F3
+        // Scale redirected damage like one normal attack from this foe.
         const damage = Math.round(foeAtkRoll(foe) * (what === 'hypno' ? 1 : foe.confuseMultiplier || 1) * foeHitScale(this.foeActsPerRound(foe.id), 1));
         if (!foe.confuse) {delete foe.confuseMultiplier;delete foe.confuseKind;}
         return { attackerId:foe.id, id:victim.id, damage };

@@ -71,3 +71,41 @@ test('F3: the visible timeline lists the repeated turns and a lone boss warned o
  const line=g.battleTimeline();assert.equal(line.filter(u=>u.side==='foe').length,4,'two rounds of the queue = 2 + 2 enemy turns');
  for(let i=0;i<line.length-1;i++)assert.ok(!(line[i].side==='foe'&&line[i+1].side==='foe'));
 });
+
+test('Yama hypnosis redirects one action even when a foe acts twice per round',()=>{
+ const g=setup(), b=g.battle, [boss]=b.foes;
+ g.abilities.hypno=true;g.mp=100;
+ g.beginBattleTurns();assert.equal(g.foeActsPerRound(boss.id),2);
+ boss.confuse=2;boss.confuseKind='group';
+ assert.equal(g.confirmBattleCommand('hypno'),true);assert.equal(boss.confuse,1);
+ g.finishBattleCommand();assert.equal(g.runEnemyTurn(),true);assert.equal(b.dmg.confuseHits[0].id,boss.id);
+ assert.equal(boss.confuse,0);g.finishBattleCommand();
+ assert.equal(g.confirmBattleCommand('defend'),true);g.finishBattleCommand();
+ assert.equal(g.runEnemyTurn(),true);assert.equal(b.dmg.confuseHits,undefined);
+});
+
+test('Kan replaces group hypnosis with exactly one self-hit on his chosen target',()=>{
+ const g=setup(), b=g.battle;
+ g.hire('kan');g.party.members=['taan','kan'];
+ const other={...b.foes[0],id:'other',speed:1};
+ b.foes.push(other);const [boss]=b.foes;boss.speed=9;
+ const kan=g.crewOf('kan');
+ for(let i=0;i<18;i++){
+   const turn=g.beginBattleTurns();
+   if(turn.id===kan.id)break;
+   assert.ok(turn.side==='foe'?g.runEnemyTurn():g.confirmBattleCommand('defend'));g.finishBattleCommand();
+ }
+ assert.equal(g.currentBattleTurn().id,kan.id);
+ assert.ok(g.foeActsPerRound(boss.id)>1);
+ boss.confuse=2;boss.confuseKind='group';g.selectFoe(boss.id);
+ assert.equal(g.confirmBattleCommand('crew:kan'),true);assert.equal(boss.confuse,1);
+ assert.equal(other.confuse,0);assert.equal(boss.confuseKind,undefined);
+ g.finishBattleCommand();
+ for(let i=0;i<12;i++){
+   const turn=g.beginBattleTurns();
+   if(turn.id===boss.id)break;
+   assert.ok(turn.side==='foe'?g.runEnemyTurn():g.confirmBattleCommand('defend'));g.finishBattleCommand();
+ }
+ assert.equal(g.currentBattleTurn().id,boss.id);assert.ok(g.runEnemyTurn());
+ assert.equal(b.dmg.confuseHits[0].id,boss.id);assert.equal(boss.confuse,0);
+});

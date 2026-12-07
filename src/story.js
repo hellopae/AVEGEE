@@ -95,7 +95,7 @@ export const ABILITY_REWARDS = {
 
 Object.assign(ABILITY_REWARDS, {
  windFan:{name:'พัดสายลม', image:'img/fx-fan-wind.webp', text:'โจมตีศัตรูทุกคนด้วยลม', howTo:'ในฉากต่อสู้ กดพัดสายลมบนวงคำสั่ง ใช้พลังเวท'},
- hypno:{name:'สะกดจิต', image:'img/fx-hypno.webp', text:'ควบคุมศัตรูทุกคนให้โจมตีกันเอง 1 รอบ', howTo:'ในฉากต่อสู้ กดสะกดจิตบนวงคำสั่ง ใช้พลังเวท'},
+ hypno:{name:'สะกดจิต', image:'img/fx-hypno.webp', text:'ให้ศัตรูแต่ละตัวโจมตีฝ่ายตัวเองในเทิร์นถัดไป', howTo:'ในฉากต่อสู้ กดสะกดจิตบนวงคำสั่ง ใช้พลังเวท'},
  valkyrieSpear:{name:'หอกวาลคีรี', image:'img/fx-valkyrie-spear.webp', text:'กวาดแทงศัตรูทุกคนด้วยหอก ความเสียหายต่อคนเท่าเดิม', howTo:'ในฉากต่อสู้ กดหอกวาลคีรีบนวงคำสั่ง ใช้พลังเวท'},
  cooldownClock:{name:'นาฬิกาย้อนเวลา', image:'img/fx-clock-reset.webp', text:'คืนคูลดาวน์ให้ทีม ยกเว้นประสานพิพากษา', howTo:'ในฉากต่อสู้ เลือกไอเท็ม → นาฬิกาย้อนเวลา ไม่ใช้พลังเวท · ใช้ได้ครั้งเดียวต่อชุดการต่อสู้'},
 });
