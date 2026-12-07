@@ -3664,7 +3664,7 @@ function openSignalChoice(ev){
     const wait=()=>{if(g.zoneEventStatus(ev.k)!=='pending')return;if(g.storySeen[key]&&!storyPlaying&&!dlg.open)show();else setTimeout(wait,200);};setTimeout(wait,200);return;
   }
   show();
-  function show(){modal(`<h2>${esc(ev.title.th)}</h2><p>เสียงเดิมของเขายังอยู่ข้างใน เป็นแต่คำสั่งทับอยู่ข้างบน</p><div class="row"><button data-signal="call">เรียกคำฝาก · บอสข้ามเทิร์นแรก</button><button data-signal="rush">บุกทันที · เบี้ยรางวัล +25%</button><button data-close>เตรียมตัวต่อ</button></div>`,d=>d.querySelectorAll('[data-signal]').forEach(b=>b.onclick=()=>{if(g.startZoneEvent(ev.k,b.dataset.signal))openBattle(afterBreachBattle);}));}
+  function show(){modal(`<h2>${esc(ev.title.th)}</h2><p>เสียงเดิมของเขายังอยู่ข้างใน เป็นแต่คำสั่งทับอยู่ข้างบน</p><div class="row"><button data-signal="call">เรียกคำฝาก · ${ev.k==='signalWest'?'วาลดริก':'บอส'}ข้ามเทิร์นแรก</button><button data-signal="rush">บุกทันที · เบี้ยรางวัล +25%</button><button data-close>เตรียมตัวต่อ</button></div>`,d=>d.querySelectorAll('[data-signal]').forEach(b=>b.onclick=()=>{if(g.startZoneEvent(ev.k,b.dataset.signal))openBattle(afterBreachBattle);}));}
 }
 
 function openReturnGuard() {

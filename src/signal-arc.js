@@ -32,7 +32,7 @@ const GUARD_STATS = { west:[122,[10,15]], asia:[116,[9,14]], th:[110,[9,14]] };
 // Cerberus uses his existing controlled-reaper encounter stats for the return gate.
 const CONTROLLED_CERBERUS = {name:'เซอร์เบอรัส',nameEn:'Cerberus',sp:'boss-cerberus-gate-west',hp:85,atk:[12,18],hypno:true};
 const CONTROLLED_JORMUNGANDR = {name:'ยอร์มุนกันดร์',nameEn:'Jörmungandr',sp:'boss-jormungandr-west',hp:330,atk:[19,30],boss:true,hypno:true,
-  skills:BOSS_SKILLS.jormungandr,partyScale:{hp:[1,1.6,2.2],atk:[1,1.1,1.4]}};
+  ignoresSignalCall:true,skills:BOSS_SKILLS.jormungandr,partyScale:{hp:[1,1.6,2.2],atk:[1,1.1,1.4]}};
 // A7: the Eastern return pair has its own health and attack. Lian Gang keeps the original boss moves.
 const CONTROLLED_LIAN_GANG = {name:'เหลียนกัง',nameEn:'Lian Gang',sp:'zone-boss',hp:354,atk:[17,26],boss:true,hypno:true,
   skills:BOSS_SKILLS.lianGang};

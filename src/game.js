@@ -3502,7 +3502,7 @@ const API = {
       return { id:`${ev.k}-${wave}-${group}-${i}`, who:entry.sp === 'boss-tester-cyberhell' ? `ลูเมน-${String(i + 1).padStart(2,'0')}` : name || (mob.nameKey ? t(mob.nameKey) : mob.name),
         sub:ev.bossApart && entry.boss ? t('event.frontierBreach.bossSub') : ev.banners ? (getLang() === 'en' ? ev.banners.en : ev.banners.th)[wave - 1] : ev.mode === 'waves' ? `ระลอก ${wave}/${ev.bossApart ? ev.waves.length - 1 : ev.waves.length}` : '',
         sp:entry.sp || mob.img, boss:!!entry.boss, hypno:!!entry.hypno, ...((entry.skillsEach ? entry.skillsEach[i] : entry.skills) ? { skills:structuredClone(entry.skillsEach ? entry.skillsEach[i] : entry.skills) } : {}), ...(entry.partyScale ? { partyScale:structuredClone(entry.partyScale) } : {}),
-        hp, maxHp:hp, atk:scaleFoeAtk(zone, entry.atk, kindOf), stun:ev.signal && entry.boss && this.signalChoices[ev.k]==='call' ? 1 : 0, confuse:0 };
+        hp, maxHp:hp, atk:scaleFoeAtk(zone, entry.atk, kindOf), stun:ev.signal && entry.boss && !entry.ignoresSignalCall && this.signalChoices[ev.k]==='call' ? 1 : 0, confuse:0 };
     }));
   },
   zoneEventMissingItem(key) {
