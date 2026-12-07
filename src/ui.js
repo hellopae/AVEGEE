@@ -329,31 +329,45 @@ function updateMapCamera(now) {
   // fractional offsets (not offsetLeft/Top, which round) so canvas pixels line up with the DOM overlay
   const sRect = stage.getBoundingClientRect(), bRect = box.getBoundingClientRect();
   const L = bRect.left - sRect.left, T = bRect.top - sRect.top;
+  const fabs = box.querySelector('.fabs');
+  // Read geometry together, before changing widths, positions or transforms.
+  const fabX = fabs?.offsetLeft ?? 0, fabY = fabs?.offsetTop ?? 0;
   const view = mapViewport(cw, ch, bw, bh, mapCam);
   setMapViewport(cv, view);
   mapCam.viewport = view;
   mapCam.view = {cx:(cw/2-view.tx)/view.sx,cy:(ch/2-view.ty)/view.sy,zoom:mapCam.z};
-  box.style.setProperty('--map-label-scale',(1/mapCam.z).toFixed(4));
-  // The canvas covers the stage; only DOM labels retain the old world-space scale.
-  cv.style.left = `${-L}px`; cv.style.top = `${-T}px`;
-  cv.style.width = `${cw}px`; cv.style.height = `${ch}px`;
-  // FB-UI 7: the town vignette element covers exactly the canvas (the stage); its geometry is written only when it changes (resize / letterbox), never per frame
-  const vig = document.getElementById('map-vignette');
-  if (vig?.dataset && vig.style?.setProperty) {
-    const geo = `${-L}|${-T}|${cw}|${ch}`;
-    if (vig.dataset.geo !== geo) {
-      vig.dataset.geo = geo;
-      vig.style.left = `${-L}px`; vig.style.top = `${-T}px`; vig.style.width = `${cw}px`; vig.style.height = `${ch}px`;
-      vig.style.setProperty('--vig-h', `${ch}px`);
+  const scale = (1/mapCam.z).toFixed(4);
+  if (mapCam.labelScale !== scale) {
+    mapCam.labelScale = scale;
+    box.style.setProperty('--map-label-scale',scale);
+  }
+  // The canvas and vignette have the same rectangle. It changes on resize,
+  // while camera movement affects only the world transform and projection.
+  const geo = `${-L}|${-T}|${cw}|${ch}`;
+  if (mapCam.geometry !== geo) {
+    mapCam.geometry = geo;
+    const vig = document.getElementById('map-vignette');
+    const frame = { left:`${-L}px`, top:`${-T}px`, width:`${cw}px`, height:`${ch}px` };
+    Object.assign(cv.style,frame);
+    if (vig?.style?.setProperty) {
+      Object.assign(vig.style,frame);
+      vig.style.setProperty('--vig-h', frame.height);
     }
   }
   const overlay = document.getElementById('ov');
-  overlay.style.transformOrigin = '0 0';
-  overlay.style.transform = `translate(${view.tx - L}px,${view.ty - T}px) scale(${mapCam.z})`;
-  const fabs = box.querySelector('.fabs');
+  const mapTransform = `translate(${view.tx - L}px,${view.ty - T}px) scale(${mapCam.z})`;
+  if (mapCam.overlayTransform !== mapTransform) {
+    mapCam.overlayTransform = mapTransform;
+    overlay.style.transformOrigin = '0 0';
+    overlay.style.transform = mapTransform;
+  }
   if (fabs) {
-    fabs.style.transformOrigin = '0 0';
-    fabs.style.transform = `translate(${view.tx - L + (mapCam.z - 1) * fabs.offsetLeft}px,${view.ty - T + (mapCam.z - 1) * fabs.offsetTop}px) scale(${mapCam.z})`;
+    const transform = `translate(${view.tx - L + (mapCam.z - 1) * fabX}px,${view.ty - T + (mapCam.z - 1) * fabY}px) scale(${mapCam.z})`;
+    if (mapCam.fabTransform !== transform) {
+      mapCam.fabTransform = transform;
+      fabs.style.transformOrigin = '0 0';
+      fabs.style.transform = transform;
+    }
   }
 }
 
@@ -1782,20 +1796,25 @@ function updateQuestTracker(now=performance.now(),force=false){
  const stage=document.querySelector('.stage'),compact=top+165>stage.clientHeight;
  tracker.classList.toggle('is-compact',compact);tracker.style.top=(compact?88:top)+'px';tracker.style.right=compact?'auto':getComputedStyle(panel).right;tracker.style.left=compact?'10px':'auto';tracker.style.width=Math.min(panel.offsetWidth,stage.clientWidth-20)+'px';
 }
+let townActionLabel = null;
 function updateTownHud(now) {
   const show=started && isTownZone(g.zone) && !g.over && !g.battle;
-  townPanel.hidden=!show;
+  if (townPanel.hidden === show) townPanel.hidden = !show;
   updateQuestTracker(now);
   const title=townTitle(g.zone, g.zoneDef().name);
   const summary=townPanel.querySelector('summary');
   if (summary.textContent!==title) summary.textContent=title;
   const action=show ? currentTownAction() : null;
-  townActionButton.hidden=!action || action.kind==='interaction' && action.target.kind==='harbour';
-  if (action) {
+  const hideAction = !action || action.kind==='interaction' && action.target.kind==='harbour';
+  if (townActionButton.hidden !== hideAction) townActionButton.hidden = hideAction;
+  if (!hideAction) {
     const label=action.kind==='build' ? (g.buildLocked(action.target.k) ? `🔒 ${action.target.name} · ${buildLockHint(action.target.k)}` : `${g.recommendedBuild()===action.target.k ? '★ ' : ''}${t('town.build')} · ${action.target.name}`)
       : action.kind==='frontier' ? t('town.frontier')
       : [action.target.label,STATIONS.find(s=>s.k===action.target.key)?.name].filter(Boolean).join(' · ');
-    townActionButton.innerHTML=`<kbd>E</kbd>${esc(label)}`;
+    if (label !== townActionLabel) {
+      townActionLabel = label;
+      townActionButton.innerHTML=`<kbd>E</kbd>${esc(label)}`;
+    }
   }
   if (!show || !townPanel.open || now-townHudAt<100) return;
   townHudAt=now;
