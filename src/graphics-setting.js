@@ -13,7 +13,8 @@ export const GRAPHICS_PROFILES = Object.freeze({
 });
 export const GRAPHICS_MODES = Object.freeze(Object.keys(GRAPHICS_PROFILES));
 export const GRAPHICS_KEY = 'avegee.graphics';
-export const DEFAULT_GRAPHICS_MODE = 'high';
+export const localMac = globalThis.location?.protocol === 'avegee:' && /Mac/.test(globalThis.navigator?.platform || '');
+export const DEFAULT_GRAPHICS_MODE = localMac ? 'performance' : 'high';
 
 const store = () => { try { return globalThis.window?.localStorage ?? globalThis.localStorage ?? null; } catch { return null; } };
 let mode = DEFAULT_GRAPHICS_MODE;
@@ -41,7 +42,7 @@ function queryMapDpr() {
   try { const q = Number(new URLSearchParams(globalThis.location?.search || '').get('mapdpr')); if (q >= 1 && q <= 2) queryDpr = q; } catch { /* no location (tests) */ }
   return queryDpr;
 }
-export const mapDprCap = () => queryMapDpr() || graphicsProfile().mapDprCap;
+export const mapDprCap = () => queryMapDpr() || (localMac && mode === 'performance' ? 1 : graphicsProfile().mapDprCap);
 
 /** Frame limiter for the main loop: true when this display frame should be drawn.  Skipped frames keep their time (the caller's `last` is not advanced),
  *  so movement stays real-time.  A 1 ms slack stops a 60 Hz display with jittery timestamps from losing every other frame. */

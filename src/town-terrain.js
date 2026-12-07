@@ -1,3 +1,4 @@
+import {useLocalAtlas,loadLocalAtlas,drawLocalAtlas} from './town-local-atlas.js';
 import {repairTownTerrain} from './town-terrain-repair.js';
 // Zone 1 ground = the painted map img/map-zone1/v5 (4915x3277 px for the 3840x2560 world, 1.28 px per unit),
 // cut into 20 webp chunks (1024 px; last column 819, last row 205) plus a 1536x1024 preview. (v7: same grid at 2x, see zone-skin.js)
@@ -44,6 +45,7 @@ const store = (zone=activeTownZone()) => {
   if (!st) { st = {chunks:new Map(), preview:null, previewWait:null, pre:new Map(), view:{mode:'pending',visible:0}}; stores.set(zone,st); }
   return st;
 };
+const localAtlasFor = (zone=activeTownZone()) => useLocalAtlas(zone,(townSkinOf(zone)||ZONE_SKIN.th).terrain);
 let loading = 0, frame = 0;
 // T1c: after a GPU loss the graded ground of every chunk and the preview are blank: every chunk goes back to 'idle' (the camera asks for the visible ones again and they are
 // fetched / graded exactly like a first visit), in-flight loads are made stale, the preview is requested again.
@@ -64,6 +66,7 @@ export const lossLog = {resets:0};
 const bakeBudget = () => store().urgent ? 10 : 4;
 export function preloadTownTerrainPreview(timeoutMs=30000,zone=activeTownZone()) {
   const st = store(zone), url = (townSkinOf(zone)||ZONE_SKIN.th).terrain.preview, repairs = !!(townSkinOf(zone)||ZONE_SKIN.th).terrain.repairs;
+  if(localAtlasFor(zone)) loadLocalAtlas();
   if(st.preview?.ready)return Promise.resolve(st.preview.image);
   if(st.previewWait)return st.previewWait;
   st.previewWait=new Promise((resolve,reject)=>{
@@ -139,6 +142,7 @@ const prefetching = new Map();
  *  Resolves when every one is in (or has failed: the normal loader then asks again).  Safe to call twice. */
 export function prefetchTownGround(zone=activeTownZone(), viewport=(typeof innerWidth==='number'?{w:innerWidth,h:innerHeight}:null)) {
   if (typeof Image === 'undefined') return Promise.resolve(0);
+  if (localAtlasFor(zone)) return loadLocalAtlas().then(ok=>ok ? 1 : prefetchTownGround(zone,viewport));
   if (prefetching.has(zone)) return prefetching.get(zone);
   const k = viewport ? Math.max(.7, Math.min(1.8, Math.max(viewport.w/1791, viewport.h/981))) : 1;
   const zst = store(zone), list = townSpawnChunks(zone,k).filter(({row,col}) => !zst.pre.has(row+','+col) && !(zst.chunks.get(row+','+col)?.state === 'ready'));
@@ -175,6 +179,7 @@ export function prefetchTownGround(zone=activeTownZone(), viewport=(typeof inner
  *  whose transform maps world -> its pixels.  Only chunks that are ALREADY decoded are used (nothing is requested, no camera state is touched);
  *  returns false, drawing nothing, when any chunk the rectangle needs is not ready yet. */
 export function drawTownGroundRectIfReady(ctx, rect, time=0) {
+  if (localAtlasFor()) return drawLocalAtlas(ctx,rect,time,false);
   const G = grid(), st = store(), need = [];
   for (let row = 1; row <= G.rows; row++) for (let col = 1; col <= G.cols; col++) {
     const r = townChunkRect(row,col);
@@ -202,6 +207,7 @@ export function drawTownGroundRectAny(ctx, rect, time=0, mode='any') {   // mode
 }
 /** FLUID-SHADER: ask for the chunks a rectangle needs (the camera only asks for the ones it shows).  Cheap when they are already there. */
 export function requestTownGroundRect(rect) {
+  if(localAtlasFor()) return;
   const G = grid();
   for (let row = 1; row <= G.rows; row++) for (let col = 1; col <= G.cols; col++) {
     const r = townChunkRect(row,col);
@@ -256,6 +262,14 @@ export function drawTownTerrain(ctx,resolve,time=0,reduced=true) {
   ctx.save();
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   const pv = store().preview?.ready ? store().preview.image : null;
+  if (plain && localAtlasFor()) {
+    loadLocalAtlas();
+    const drawn=drawLocalAtlas(ctx,[vx0,vy0,vx1-vx0,vy1-vy0],time,reduced);
+    if (!drawn && pv) drawHellTerrain(ctx,pv,time,reduced,0,0,TOWN_SIZE.w,TOWN_SIZE.h);
+    recordView(ctx,{mode:drawn?'detail':'loading-detail',visible:drawn?1:0});
+    ctx.restore();
+    return;
+  }
   const G = grid();
   if (scale < DETAIL_FROM) {
     recordView(ctx,{mode:'overview',visible:0});

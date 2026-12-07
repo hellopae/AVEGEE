@@ -215,16 +215,14 @@ function pruneLayers(st, frameNo) {
   if (frameNo % 180) return;
   for (const [id, s] of st.layers) if (frameNo - s.used > 300) { s.canvas.width = s.canvas.height = 1; st.layers.delete(id); }
 }
-function tilePatterns(g, level) {
-  if (!level.patterns) {
-    level.patterns = level.frames.map(canvas => {
-      const p = g.createPattern(canvas, 'repeat');
-      // tile pixels -> world units, so a pattern tile is exactly tileWorld big and anchored at world (0,0)
-      if (p?.setTransform && typeof DOMMatrix !== 'undefined') p.setTransform(new DOMMatrix([level.tileWorld[0] / canvas.width, 0, 0, level.tileWorld[1] / canvas.height, 0, 0]));
-      return p;
-    });
+function tilePattern(g, level, index) {
+  const patterns = level.patterns ||= [];
+  if (patterns[index]) return patterns[index];
+  const canvas = level.frames[index], p = g.createPattern(canvas,'repeat');
+  if (p?.setTransform && typeof DOMMatrix !== 'undefined') {
+    p.setTransform(new DOMMatrix([level.tileWorld[0]/canvas.width,0,0,level.tileWorld[1]/canvas.height,0,0]));
   }
-  return level.patterns;
+  return patterns[index] = p;
 }
 /** Draw `fn(frameIndex, alpha)` for the two mixed frames with premultiplied adds: a true cross-fade of two drawn frames. */
 function mixFrames(g, frame, fn) {
@@ -255,8 +253,8 @@ function drawPiece(st, p, geo, rect, sec) {
   g.setTransform(geo.sx, 0, 0, geo.sy, -geo.wx0 * geo.sx, -geo.wy0 * geo.sy);
   const sheet = st.sheets.get(p.sheet), frame = fluidFrame(p.frames, p.fps, sec * 1000);
   if (p.kind === 'tile') {
-    const level = sheet.tiles[fluidTileLevel(Math.max(geo.sx, geo.sy))], pats = tilePatterns(g, level);
-    mixFrames(g, frame, f => { g.fillStyle = pats[f]; g.fillRect(geo.wx0, geo.wy0, geo.lw / geo.sx + 1, geo.lh / geo.sy + 1); });
+    const level = sheet.tiles[fluidTileLevel(Math.max(geo.sx, geo.sy))];
+    mixFrames(g, frame, f => { g.fillStyle = tilePattern(g, level, f); g.fillRect(geo.wx0, geo.wy0, geo.lw / geo.sx + 1, geo.lh / geo.sy + 1); });
   } else {
     const m0 = sheet.mips[0], mip = sheet.mips[Math.min(fluidMipFor(m0.w, rect[2] * geo.sx), fluidMipFor(m0.h, rect[3] * geo.sy))];
     mixFrames(g, frame, f => g.drawImage(mip.frames[f], rect[0], rect[1], rect[2], rect[3]));

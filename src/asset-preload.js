@@ -153,6 +153,9 @@ export async function warmImage(url, timeoutMs = 45000) {
   } finally { fetched.release(); }
 }
 export async function loadImage(url, timeoutMs = 30000, onLoaded = null) {
+  if (globalThis.location?.protocol === 'avegee:' && /^img\//.test(url)) {
+    return decodeImage(url, timeoutMs, onLoaded);
+  }
   let cachedUrl, cache;
   // Unsupported/disabled storage falls back to normal HTTP image caching.
   if (typeof window !== 'undefined' && globalThis.caches && /^img\//.test(url)) {

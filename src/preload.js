@@ -130,7 +130,11 @@ function introVideoNeedsBandwidth() {
 function warmRest(tiers, zone) {
   const token = ++bgToken;
   const saveData = typeof navigator !== 'undefined' && navigator.connection?.saveData;
-  const todo = bgQueue.missing([...tiers.background, ...(saveData ? [] : tiers.late)]);
+  // Every local image is already installed. Warming the HTTP cache would read the
+  // entire pack again while the player walks. Audio still uses its usual preloader.
+  const assets = [...tiers.background, ...(saveData ? [] : tiers.late)];
+  const todo = bgQueue.missing(globalThis.location?.protocol === 'avegee:'
+    ? assets.filter(url=>url.startsWith('audio:')) : assets);
   let next = 0;
   const lane = async () => {
     while (token === bgToken && next < todo.length) {
