@@ -9,6 +9,9 @@ import { LossMap, registerGpuCache } from './gpu-budget.js';
 import { TREE_CLUMP_STEMS } from './tree-clump-stems.js';
 import { TP_WORLD, POSE_MS, alongOf, gustY, windAt, clumpOffset, stepLean } from './tree-wind.js';
 
+// Town canopies use a gentler breeze than the exposed border routes.
+export const TOWN_TREE_WIND = Object.freeze({ speed: .58, amplitude: .48, resolution: 2 });
+
 export const CLUMP_DIR = 'img/tree-clumps/';
 const INSIDE_SHADE = .78;          // the inside layer = the canopy x 0.78 (the notes use 0.55 on 100 px pixel art; on a painted tree 0.55 shows as a dark line wherever two clumps part)
 const MIN_PX = 24;                 // smaller than this on screen: not worth slicing
@@ -71,9 +74,9 @@ export function fingerprintGap(meta, rgba, W, H) {
   return sum / (g * g);
 }
 /** The offsets of every piece of one tree at one pose tick, in WHOLE tree-pixels: { dx[], dy[] } indexed like meta.pieces; the lean is the tree's current lean. */
-export function poseOf(meta, tSec, left, top, w, h, lean, amp = 1) {
+export function poseOf(meta, tSec, left, top, w, h, lean, amp = 1, minResolution = 1) {
   const n = meta.pieces.length, dx = new Float32Array(n), dy = new Float32Array(n), vis = meta.visible, H = meta.height, W = meta.width;   // E6: halves of a tree-pixel exist for big sprites (meta.res)
-  const hp = meta.height_px, slow = meta.slow || 1, jitter = meta.jitter || 0, res = meta.res || 1;
+  const hp = meta.height_px, slow = meta.slow || 1, jitter = meta.jitter || 0, res = Math.max(meta.res || 1, minResolution);
   for (let i = 0; i < n; i++) {
     const p = meta.pieces[i];
     const wx = left + (p.cx / W) * w, wy = top + (p.cy / H) * h;      // map units of the clump's centre
@@ -165,7 +168,8 @@ function treeState(stem, x, y) {
   return s;
 }
 /** Advance one tree to `timeMs`: the spring every call, the pose every POSE_MS. Returns the state (state.moving = some piece is off its rest place). */
-export function advanceTree(state, meta, timeMs, left, top, w, h) {
+export function advanceTree(state, meta, timeMs, left, top, w, h, motion) {
+  timeMs *= motion?.speed ?? 1;
   const tSec = timeMs / 1000, kind = meta.kind;
   const root = windAt(tSec, alongOf(left + meta.foot[0] / meta.width * w, top + meta.foot[1] / meta.height * h), gustY(100));
   if (state.t === null || timeMs - state.t > 1500 || timeMs < state.t) { state.lean = 0; state.speed = 0; state.tick = -1; }
@@ -174,7 +178,9 @@ export function advanceTree(state, meta, timeMs, left, top, w, h) {
   const tick = Math.floor(timeMs / POSE_MS);
   if (tick !== state.tick) {
     state.tick = tick;
-    const amp = meta.amp ?? 1, pose = poseOf(meta, tick * POSE_MS / 1000, left, top, w, h, state.lean, amp);
+    const strength = motion?.amplitude ?? 1;
+    const pose = poseOf(meta, tick * POSE_MS / 1000, left, top, w, h,
+      state.lean * strength, (meta.amp ?? 1) * strength, motion?.resolution);
     state.dx = pose.dx; state.dy = pose.dy;
     state.moving = pose.dx.some(v => v) || pose.dy.some(v => v);
   }
@@ -183,7 +189,7 @@ export function advanceTree(state, meta, timeMs, left, top, w, h) {
 
 /** Draw the tree: (left, top) = the corner where a still draw would put it, w x h = its drawn size in map units, (worldX, worldY) = its root. Returns true when it was drawn from baked pieces
  *  (calm or moving); false = one plain draw of the picture (no data yet, too small, rotated map, a fade in progress ...). */
-export function drawSwayingTree(ctx, image, left, top, w, h, timeMs, worldX, worldY = 0) {
+export function drawSwayingTree(ctx, image, left, top, w, h, timeMs, worldX, worldY = 0, motion) {
   const m = ctx.getTransform?.(), stem = stemOf(image);
   if (swayStats.t !== timeMs) { swayStats.t = timeMs; swayStats.pieces = swayStats.moving = swayStats.still = 0; }
   const still = () => { swayStats.still++; ctx.drawImage(image, left, top, w, h); return false; };
@@ -204,7 +210,7 @@ export function drawSwayingTree(ctx, image, left, top, w, h, timeMs, worldX, wor
     set = { full:bakeFull(image, pw, ph), pieces:null, cost:pw * ph, used:timeMs }; sets.set(key, set); usedPx += set.cost; evict(set);
   }
   set.used = timeMs;
-  const state = advanceTree(treeState(stem, worldX, worldY), type.meta, timeMs, left, top, w, h);
+  const state = advanceTree(treeState(stem, worldX, worldY), type.meta, timeMs, left, top, w, h, motion);
   // device-pixel placement: the copy is baked at pw x ph device pixels, so it goes down 1:1 on whole pixels
   const dl = Math.round(left * sx + m.e), dt = Math.round(top * sy + m.f), L = (dl - m.e) / sx, T = (dt - m.f) / sy;
   const moving = state.moving && ctx.globalAlpha >= .999;   // while the tree is faded (the player stands behind it) the pieces would double up: one plain copy

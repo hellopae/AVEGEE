@@ -5,7 +5,7 @@ import { activeTownSkin, activeTownZone, ZONE1_TOWN_ART, townArtFoot } from './z
 import { drawLocalLight } from './scene-style.js';
 import { drawContactAO, visibleBase } from './town-shade.js?v=l1';
 import {LossWeakMap} from './gpu-budget.js';
-import {drawSwayingTree} from './tree-sway.js';   // FB3-T9 / O2: the canopies sway, the trunks stand still
+import {drawSwayingTree,TOWN_TREE_WIND} from './tree-sway.js';   // FB3-T9 / O2: the canopies sway, the trunks stand still
 
 const clamp = (n,a,b) => Math.max(a,Math.min(b,n));
 export const TOWN_TREES = TOWN_PROP_SITES.filter(p=>p.kind==='tree');
@@ -73,7 +73,7 @@ function sprite(ctx,image,x,y,w) {
 function swaySprite(ctx,image,x,y,w,time,reduced) {
   if(reduced||!image||typeof document==='undefined'){sprite(ctx,image,x,y,w);return;}
   const h=w*(image.naturalHeight||image.height)/(image.naturalWidth||image.width),foot=townArtFoot(image,x,y,w,h);
-  drawSwayingTree(ctx,image,foot.x-w/2,foot.y-h,w,h,time,x,y);
+  drawSwayingTree(ctx,image,foot.x-w/2,foot.y-h,w,h,time,x,y,TOWN_TREE_WIND);
 }
 export function drawTownCastShadow(ctx,image,x,y,w) {
   if(!image)return;

@@ -127,6 +127,24 @@ function pickTimes() {
   }
   return { moving:moving * 1000, calm:calm * 1000 };
 }
+test('town canopies move less and update more slowly than exposed border trees', () => {
+  const motion = S.TOWN_TREE_WIND;
+  const make = () => ({ lean:0, speed:0, t:null, tick:-1 });
+  const normal = make(), gentle = make();
+  const maximum = state => Math.max(...state.dx.map(Math.abs), ...state.dy.map(Math.abs));
+  let normalPeak = 0, gentlePeak = 0;
+  W.windDebug.force = 1;
+  try {
+    for (let time = 0; time <= 10000; time += 20) {
+      S.advanceTree(normal, meta, time, 100, 50, 80, 80);
+      S.advanceTree(gentle, meta, time, 100, 50, 80, 80, motion);
+      normalPeak = Math.max(normalPeak, maximum(normal));
+      gentlePeak = Math.max(gentlePeak, maximum(gentle));
+    }
+    assert.ok(gentle.tick < normal.tick);
+    assert.ok(gentlePeak > 0 && gentlePeak < normalPeak);
+  } finally { W.windDebug.force = null; }
+});
 test('drawSwayingTree: calm = ONE copy of the baked picture; moving = inside, trunk, then every clump at a whole-pixel offset; the trunk never moves', () => {
   loadFake(); const { moving, calm } = pickTimes(); assert.ok(moving !== null && calm !== null);
   const a = rec(); assert.equal(S.drawSwayingTree(a.ctx, fakeImg, 100, 50, 80, 80, calm, 100, 130), true);
@@ -186,7 +204,7 @@ test('the sway never recolours, filters or redraws the art, and reduced motion i
   for (const text of [sway, wind]) assert.doesNotMatch(text, /\.filter\s*=|hue-rotate|globalCompositeOperation|fillStyle|fillRect|createLinearGradient/, 'no recolour');
   const sc = read('src/town-scenery.js');
   assert.match(sc, /function swaySprite\(ctx,image,x,y,w,time,reduced\) \{\s*if\(reduced\|\|!image\|\|typeof document==='undefined'\)\{sprite\(ctx,image,x,y,w\);return;\}/);
-  assert.match(sc, /drawSwayingTree\(ctx,image,foot\.x-w\/2,foot\.y-h,w,h,time,x,y\)/);
+  assert.match(sc, /drawSwayingTree\(ctx,image,foot\.x-w\/2,foot\.y-h,w,h,time,x,y,TOWN_TREE_WIND\)/);
   assert.match(sc, /c\.__treeSrc=image\.__srcUrl\|\|image\.currentSrc\|\|image\.src/);
   assert.match(read('index.html'), /"\.\/src\/tree-wind\.js": "\.\/src\/tree-wind\.js\?v=20261203-e3a[^"]*"/);
 });
