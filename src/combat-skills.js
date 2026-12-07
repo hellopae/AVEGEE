@@ -1,3 +1,4 @@
+import {drillRank} from './station-mastery.js';
 import { ALLY_ZONE_SCALE, TRAINING_RULES } from './data.js';
 import { actorTraining, effectiveAllyStats } from './progression.js';
 
@@ -100,10 +101,11 @@ export const COMBO_CREW_MULT = 2, COMBO_YAMA_BASE = 120, COMBO_YAMA_PER_LEVEL = 
 export function teamCombo(game) {
   // B1 round 2 (owner 4 Dec "Yomathat deals damage too"): the escort guide is a combo member with the same formula as the crew - his own blow (game.allyStats: the strength the battle
   // menu already shows him with) x COMBO_CREW_MULT. Nobody else's multiplier changes.
+  const power=1+.05*drillRank(game,'lokan');
   return [...game.battleActors().filter(a => a.id !== 'you' && !a.summoned)
     .map(a => { const own = (a.guestGuide ? game.allyStats(a) : effectiveAllyStats(a, game.zone, game.training)).dmg ?? Math.round(COMBO_NO_STRIKE_BASE * skillScale(game, a));   // Kan / Boon have no blow of their own: a plain 30 at their scale
-      return { actorId:a.id, kind:a.k, homeZone:a.homeZone, damage:Math.round(COMBO_CREW_MULT * own) }; }),
-    { actorId:'you', kind:'yama', damage:COMBO_YAMA_BASE + COMBO_YAMA_PER_LEVEL * (game.level - 1) }];
+      return { actorId:a.id, kind:a.k, homeZone:a.homeZone, damage:Math.round(COMBO_CREW_MULT * own * power) }; }),
+    { actorId:'you', kind:'yama', damage:Math.round((COMBO_YAMA_BASE + COMBO_YAMA_PER_LEVEL * (game.level - 1))*power) }];
 }
 export function applyCombo(battle, hits) {
   let target = battle.foes.find(f => f.id === battle.selectedFoeId && f.hp > 0);

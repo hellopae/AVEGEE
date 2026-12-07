@@ -1,3 +1,4 @@
+import {drillRank,allyHp,allyHpMax,moralePoints} from './station-mastery.js';
 import {storyPowerLocked,grantStoryBattleAbilities,restoreStoryAbilities} from './story-progression.js';
 import {LEGACY_SAVE_KEY,validSlot,writeSaveSlot,readSaveSlot,clearSaveSlot,recordPlayTime} from './save-slots.js';
 import {punishmentLevel,normalizePunishment,advancePunishments} from './punishment.js';
@@ -201,6 +202,7 @@ export function createGame() {
     stations: [],
     zone: 'th',                       // โซนที่กำลังคุมอยู่ (ดู ZONES ใน data.js)
     zoneCases: {}, zoneEvents: {}, eventMapClosed: {}, legacyBossGate:false, bossCleared: {}, bossRetryAt: {}, bossPending: false,
+    stationDrills:{},
     magic: freshMagic(),               // T4: Magic Lamp / summon state (src/lamp.js) - one for the whole game, saved at the top level of a save
     storyCaseDone: {}, home67: null, lupin: null, notices: [], kinSeen: {}, kinDone: {}, apeVerdict: null, z1EventsVersion: 1,   // Z1-EVENTS: judged story cases · queued notice windows (ui.js openStoryNotice)
     gameCompleted: false, teaBeds: {}, pendingRecovery:null,
@@ -2339,8 +2341,8 @@ const API = {
     if (this.level >= 4) this.coin += 500;
     // ข้อ L คุณเป้เจอ 25 ก.ย. 2569 — บารมีสูงสุดเพิ่มทีละน้อยทุกขั้น (อ่านจาก LEVELS.hpMax ตรง ๆ
     // ไม่ใช่ค่าคงที่ 120 เฉพาะขั้น 4 อีกต่อไป) เต็มให้ทันทีเหมือนพฤติกรรมเดิม
-    if (nx.hpMax) { this.hpMax = nx.hpMax; this.hp = this.hpMax; }
-    if (nx.mpMax) { this.mpMax = nx.mpMax; this.mp = this.mpMax; }
+    if (nx.hpMax) { this.hpMax = nx.hpMax + 5*drillRank(this,'lan'); this.hp = this.hpMax; }
+    if (nx.mpMax) { this.mpMax = nx.mpMax + 3*drillRank(this,'sawan'); this.mp = this.mpMax; }
     this.powers.forEach(p => { if (p.lv <= this.level) p.ammo = Math.max(p.ammo, p.lv === this.level ? p.max : 1); });
     if (this.level >= 5) this.powers.forEach(p => { p.ammo = p.max; });
     // Dale ตรวจชุด 11 พบ 25 ก.ย. 2569 — ของ 'ice' อาจสุ่มตกและถูกเก็บตั้งแต่ก่อนเลเวลปลดล็อกคัมภีร์น้ำแข็ง
@@ -2787,9 +2789,9 @@ const API = {
       if ((c.hunger ?? 100) >= 100) return false;
       c.hunger = Math.min(100, (c.hunger ?? 100) + BAL.feedHunger);
     } else {
-      const result = medicineResult(k, c.morale, 100, 0, 0);
+      const result = medicineResult(k, allyHp(this,c), allyHpMax(this), 0, 0);
       if (!result) return false;
-      c.morale = result.hp;
+      c.morale = moralePoints(this,result.hp);
     }
     if (--this.inventory[k] <= 0) delete this.inventory[k];
     this.save(); this.onChange(); return true;
@@ -2801,9 +2803,9 @@ const API = {
     const guide = bossGuideCombatant(this);
     const actor = id === 'nira' ? this.crewOf('nira') : id === guide?.id ? guide : null;
     if (!actor || actor.teaRest && !actor.teaRest.recovery) return false;
-    const result = medicineResult(item, actor.morale ?? 100, 100, 0, 0);
+    const result = medicineResult(item, allyHp(this,actor), allyHpMax(this), 0, 0);
     if (!result) return false;
-    actor.morale = result.hp;
+    actor.morale = moralePoints(this,result.hp);
     actor.recoverUntil = 0;
     if (actor.teaRest?.recovery) actor.teaRest = null;
     if (--this.inventory[item] <= 0) delete this.inventory[item];
@@ -4074,7 +4076,7 @@ const API = {
     if (!(this.inventory[k] > 0)) return 'ไม่มีของ / No stock';
     if (id !== 'you' && ITEMS[k]?.mp) return 'เฉพาะยมบาท / Yama only';
     if (k !== 'food' && !ITEMS[k]?.consumable) return 'ใช้ไม่ได้ / Unavailable';
-    const hp = id === 'you' ? b.youHp : c.morale, max = id === 'you' ? b.youMax : 100;
+    const hp = id === 'you' ? b.youHp : allyHp(this,c), max = id === 'you' ? b.youMax : allyHpMax(this);
     if (k === 'food') return hp >= max && (id === 'you' || (c.hunger ?? 100) >= 100) ? 'เต็มแล้ว / Full' : '';
     return medicineResult(k, hp, max, id === 'you' ? this.mp : 0, id === 'you' ? this.mpMax : 0, 'battle') ? '' : 'เต็มแล้ว / Full';
   },
@@ -4256,8 +4258,8 @@ const API = {
           let healed = 0;
           for (const a of this.battleActors()) {
             if (a.summoned) continue;
-            const room = a.id === 'you' ? B.youMax - B.youHp : 100 - a.morale, gain = Math.max(0, Math.min(guardMove.heal, room));
-            if (a.id === 'you') B.youHp += gain; else a.morale += gain;
+            const room = a.id === 'you' ? B.youMax - B.youHp : allyHpMax(this) - allyHp(this,a), gain = Math.max(0, Math.min(guardMove.heal, room));
+            if (a.id === 'you') B.youHp += gain; else a.morale += moralePoints(this,gain);
             healed += gain; grantProtection(B, a.id, { shield:guardMove.shield, buff:0 });
           }
           for (const f of this.battleFallen()) {
@@ -4283,8 +4285,8 @@ const API = {
         if (newSkill.heal) {
           let total = 0;
           for (const a of team) {
-            const room = a.id === 'you' ? B.youMax - B.youHp : 100 - a.morale, gain = Math.max(0, Math.min(effect.heal, room));
-            if (a.id === 'you') B.youHp += gain; else a.morale += gain;
+            const room = a.id === 'you' ? B.youMax - B.youHp : allyHpMax(this) - allyHp(this,a), gain = Math.max(0, Math.min(effect.heal, room));
+            if (a.id === 'you') B.youHp += gain; else a.morale += moralePoints(this,gain);
             total += gain;
           }
           B.dmg.healActorId = 'you'; B.dmg.healAmount = total;
@@ -4299,8 +4301,8 @@ const API = {
         if (newSkill.damage) dmg = effect.damage;
         say(`${c.name || 'ยมทูต'}ใช้ ${newSkill.name}`);
       } else if (newSkill.heal) {
-        const heal = Math.max(0, Math.min(effect.heal, receiver.id === 'you' ? B.youMax - B.youHp : 100 - receiver.morale));
-        if (receiver.id === 'you') B.youHp += heal; else receiver.morale += heal;
+        const heal = Math.max(0, Math.min(effect.heal, receiver.id === 'you' ? B.youMax - B.youHp : allyHpMax(this) - allyHp(this,receiver)));
+        if (receiver.id === 'you') B.youHp += heal; else receiver.morale += moralePoints(this,heal);
         grantProtection(B, receiver.id, effect);
         if (receiver.id === c.id) B.protection[receiver.id].expires++;
         B.dmg.healActorId = receiver.id; B.dmg.healAmount = heal;
@@ -4358,8 +4360,8 @@ const API = {
       B.helper = { id:c.id, homeZone:c.homeZone, k: c.k, name: c.name, at: Date.now(), lunge: !['boon','kan','nira'].includes(c.k), pose:c.k === 'nira' ? 'heal' : undefined };
       if (c.k === 'boon' || c.k === 'nira') {
         const receiver = recipient || { id:'you' };
-        const heal = Math.min(pw.heal, receiver.id === 'you' ? B.youMax - B.youHp : 100 - receiver.morale);
-        if (receiver.id === 'you') B.youHp += heal; else receiver.morale += heal;
+        const heal = Math.min(pw.heal, receiver.id === 'you' ? B.youMax - B.youHp : allyHpMax(this) - allyHp(this,receiver));
+        if (receiver.id === 'you') B.youHp += heal; else receiver.morale += moralePoints(this,heal);
         B.dmg.healActorId = receiver.id; B.dmg.healAmount = heal;
         say(`${c.name}ฟื้นบารมีให้ ${heal} หน่วย`);
         B.talk = c.k === 'nira' ? `${c.name}: "ตั้งสตินะคะท่าน ดิฉันจะช่วยฟื้นบารมีให้ค่ะ"`
@@ -4955,7 +4957,7 @@ const API = {
         if(guarded){B.dmg.guarded=true;say(`🛡️ ${victim.actor?.name||'ยมบาทน้อย'}ตั้งรับไว้ — ความเสียหายลดจาก ${d} เหลือ ${damage}`);}
         if (victim.actor) B.dmg.hitActors.push({...victim.actor});
         if (victim.id === 'you') { B.youHp = Math.max(0, B.youHp - damage); B.dmg.you = damage; }
-        else { victim.actor.morale = Math.max(0, victim.actor.morale - damage); B.dmg.crew = damage;
+        else { victim.actor.morale = Math.max(0, victim.actor.morale - moralePoints(this,damage)); B.dmg.crew = damage;
           if (!victim.actor.morale) this.downActor(victim.actor); }
       }
       B.dmg.targetActorId = victims[0].id;
@@ -6228,7 +6230,7 @@ API.snapshot = function (withEntry = true) {
     zone: this.zone, outfit: this.outfit || this.zone, zoneSave: this.zoneSave || {},
     zoneCases: this.zoneCases, zoneEvents: this.zoneEvents, eventMapClosed:this.eventMapClosed, legacyBossGate:this.legacyBossGate,
     storyCaseDone:{...this.storyCaseDone}, notices:[...this.notices], kinSeen:{...this.kinSeen}, kinDone:structuredClone(this.kinDone), apeVerdict:this.apeVerdict||null, z1EventsVersion:1, journalNotes:[...(this.journalNotes||[])],
-    sitaChoice:this.sitaChoice||null, wanthongPath:this.wanthongPath||null, guanyuEarned:!!this.guanyuEarned, lupin:this.lupin ? { ...this.lupin } : null, home67:this.home67 ? { ...this.home67 } : null, home67Joined:!!this.home67Joined, boatman:structuredClone(ensureBoatman(this)), guardReserve:this.guardReserve||null, magic:structuredClone(ensureMagic(this)),
+    sitaChoice:this.sitaChoice||null, wanthongPath:this.wanthongPath||null, guanyuEarned:!!this.guanyuEarned, lupin:this.lupin ? { ...this.lupin } : null, home67:this.home67 ? { ...this.home67 } : null, home67Joined:!!this.home67Joined, boatman:structuredClone(ensureBoatman(this)), guardReserve:this.guardReserve||null, stationDrills:{...this.stationDrills}, magic:structuredClone(ensureMagic(this)),
     gameCompleted: !!this.gameCompleted,
     e1Version:1, sideQuests:structuredClone(this.sideQuests),
     merchantJourney:structuredClone(this.merchantJourney),questPortsOpened:!!this.questPortsOpened,signalChoices:{...this.signalChoices},
@@ -6370,7 +6372,7 @@ API.restore = function (d) {
   keep.forEach(k => { if (d[k] != null) this[k] = d[k]; });
   if (d.exp == null) this.exp = Math.max(0, (LEVELS[this.level - 1]?.exp || 0) + (this.greens || 0) * 10);
   if (!Number.isFinite(this.exp)) this.exp = LEVELS[this.level - 1]?.exp || 0;
-  if (d.mpMax == null) this.mpMax = LEVELS[this.level - 1]?.mpMax || LEVELS[0].mpMax;
+  if (d.mpMax == null) this.mpMax = (LEVELS[this.level - 1]?.mpMax || LEVELS[0].mpMax) + 3*drillRank({stationDrills:d.stationDrills},'sawan');
   if (d.mp == null) this.mp = this.mpMax;
   this.mp = clamp(Math.round(this.mp), 0, this.mpMax);   // ชุด 30B ข้อ 5 — เซฟเก่าที่ MP เป็นทศนิยมโหลดแล้วปัดเป็นจำนวนเต็ม
   // JSON แปลง NaN เป็น null; เซฟที่ถูกแก้มืออาจมี NaN ตรง ๆ
@@ -6386,7 +6388,9 @@ API.restore = function (d) {
   // ข้อ L คุณเป้เจอ 25 ก.ย. 2569 — บารมีสูงสุดตอนนี้ผูกกับขั้นตรง ๆ ผ่าน LEVELS.hpMax (เดิมกระโดด
   // 100→120 ครั้งเดียวตอนขั้น 4) เซฟเก่าอาจมี this.hpMax ไม่ตรงตารางใหม่ตามขั้นปัจจุบัน — ปรับให้ตรงเสมอ
   // ตอนโหลด โดยไม่ลดทอนบารมีที่ผู้เล่นมีอยู่ตอนนี้ (เพดานสูงขึ้นเท่าไหร่ บารมีปัจจุบันได้เพิ่มเท่านั้นด้วย)
-  const lvHpMax = LEVELS[this.level - 1]?.hpMax;
+  this.stationDrills={};
+  for(const k of ['lan','sawan','lokan']) this.stationDrills[k]=drillRank({stationDrills:d.stationDrills},k);
+  const lvHpMax = (LEVELS[this.level - 1]?.hpMax || 0) + 5*drillRank(this,'lan');
   if (lvHpMax && this.hpMax !== lvHpMax) {
     const diff = lvHpMax - this.hpMax;
     this.hpMax = lvHpMax;

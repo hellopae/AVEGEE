@@ -1,3 +1,5 @@
+import {drills,playDrill} from './minigames/station-drills.js';
+import {awardDrill,drillRank,drillStatus,allyHp,allyHpMax} from './station-mastery.js';
 import {foodAvailable,canFeedActor} from './canteen.js';
 import {storyPowerHint} from './story-progression.js';
 import {questOwnerButtonHtml,questTrackerHtml,questJournalHtml,createQuestAction} from './quest-panels.js';
@@ -1111,7 +1113,7 @@ function guardRestWidget(c, showName = false) {
   const rest = c.teaRest, ready = g.stations.some(st => st.def.k === 'tea' && !st.build);
   const progress = rest?.phase === 'rest' ? Math.max(0, Math.min(100, 100*(Date.now()-rest.startedAt)/(rest.until-rest.startedAt))) : 0;
   return `<div class="hunger-line" data-guard-status="${esc(c.id)}">
-    ${showName ? `<b class="rest-name">${esc(c.name || (c.k === 'guard' ? guardName(g.zone) : c.k))}</b>` : ''}<span class="bar hp"><i style="width:${Math.max(0,c.morale)}%"></i></span><small>HP ${Math.round(c.morale)}/100</small>
+    ${showName ? `<b class="rest-name">${esc(c.name || (c.k === 'guard' ? guardName(g.zone) : c.k))}</b>` : ''}<span class="bar hp"><i style="width:${Math.max(0,c.morale)}%"></i></span><small>HP ${Math.round(allyHp(g,c))}/${allyHpMax(g)}</small>
     ${rest ? `<small>${esc(t(rest.phase !== 'rest' ? 'g1.travel' : 'g1.resting'))}</small><span class="bar"><i style="width:${progress}%"></i></span><small>${rest.phase === 'rest' ? esc(t('g1.seconds', {n:Math.max(0,Math.ceil((rest.until-Date.now())/1000))})) : ''}</small>`
       : (() => {
         // L3: ปุ่มพักมีทุกคนที่ไม่ใช่ผู้อ่าน — จางพร้อมบอกเหตุผลเมื่อ HP เต็ม / ยังไม่มีศาลาน้ำชา / ล้มอยู่ / อยู่ในศึก
@@ -5006,7 +5008,7 @@ function openBattle(after) {
           const fallen = (b.fallen || []).includes(c.id);
           return `<button class="battle-portrait${view.defending?.[c.id] ? ' is-defending' : ''}${fallen ? ' is-fallen' : ''}" data-crew-pick="${esc(crewBattleKey(c))}" aria-label="${esc(c.name)}"${fallen ? ' aria-disabled="true" tabindex="-1"' : ''}>
             ${b.protection?.[c.id] ? `<small class="battle-protection">โล่ ${b.protection[c.id].shield} · +${Math.round(b.protection[c.id].buff * 100)}%</small>` : ''}${view.defending?.[c.id] ? defendShieldHtml() : ''}<img src="${esc(crewArt(c, '-profile'))}" alt=""><b>${esc(c.name)}</b>
-            <div class="battle-numbered-meter">${meter(c.morale, 100, 'health', t('battle.hp'))}<small>${Math.round(c.morale)}/100</small></div><span data-crew-ready="${esc(crewBattleKey(c))}">${meter(duration - remaining, duration, 'ready', c.name)}</span>${g.isFinalBattle() && c.k !== 'guard' ? `<small>กำลังใจ ${Math.round(c.morale)} · ฝึก ${c.upLv || 0}</small>` : ''}
+            <div class="battle-numbered-meter">${meter(c.morale, 100, 'health', t('battle.hp'))}<small>${Math.round(allyHp(g,c))}/${allyHpMax(g)}</small></div><span data-crew-ready="${esc(crewBattleKey(c))}">${meter(duration - remaining, duration, 'ready', c.name)}</span>${g.isFinalBattle() && c.k !== 'guard' ? `<small>กำลังใจ ${Math.round(c.morale)} · ฝึก ${c.upLv || 0}</small>` : ''}
           </button>`;
         }).join('')}
         </div>
@@ -7107,8 +7109,7 @@ function openStation(k, emergency = false, atPractice = false) {
     const owned = LAMP.lampOwned(g), lvl = LAMP.lampSlotCount(g), zoneUp = !!LAMP.ensureMagic(g).lamp.towers[g.zone];
     const upgrade = !owned ? `<div class="st-pane-note">${esc(lt('tower.upNoLamp'))}</div>`
       : `<div class="st-pane-title">${esc(lt('tower.upHeading'))}</div><div class="st-pane-note">${esc(lt('tower.upNow', { n:lvl }))}</div>`
-        + (LAMP.LAMP_DEV_UPGRADE_BUTTON ? `<div class="st-row tre-dev"><span><small class="dev-tag">${esc(lt('tower.devTag'))}</small></span>
-          <button class="btn-gold" data-lamp-dev-upgrade ${zoneUp ? 'disabled' : ''}>${esc(lt('tower.upTemp'))}</button></div>${zoneUp ? `<div class="st-pane-note">${esc(lt('tower.upAlready'))}</div>` : ''}` : '');
+        + (zoneUp ? '<div class="st-pane-note">'+esc(lt('tower.upAlready'))+'</div>' : '');
     return `<div class="st-pane" data-pane="treasure">
       <button class="st-drawer-x" type="button" data-drawer-close aria-label="${esc(t('room.close'))}">✕</button>
       <div class="st-pane-title">${esc(lt('tower.heading'))}</div><div class="st-pane-note">${esc(lt('tower.note'))}</div>
@@ -7344,11 +7345,6 @@ function openStation(k, emergency = false, atPractice = false) {
       mirrorCharge.adjust();
       panels();
     });
-    dlg.querySelector('[data-lamp-dev-upgrade]')?.addEventListener('click', () => {
-      const r = g.upgradeLampDev(g.zone);
-      treasureMsg = r === 'already' ? lt('tower.upAlready') : r === 'noLamp' ? lt('tower.upNoLamp') : r ? '' : lt('tower.upDone', { n:LAMP.lampSlotCount(g) });
-      if (!r) sfx('gong'); panels(); refresh();
-    });
     dlg.querySelectorAll('[data-diag]').forEach(el => {
       const open = () => diag?.show(el.dataset.diag, el);
       el.onclick = open;
@@ -7513,6 +7509,47 @@ function openStation(k, emergency = false, atPractice = false) {
    *  ระหว่างเล่น: ห้องล็อกอินพุต (R.lock) กันเว้นวรรค/ลูกศรชนกับปุ่มมินิเกม — ส่วนเกมหลัก (g.step()) เดินต่อ
    *  ตามปกติไม่พัก (หน้าสถานีนี้ไม่เคยเรียก pauseForDlg() อยู่แล้วตั้งแต่ต้น) เลือกแบบนี้เพราะปลอดภัยสุด
    *  ไม่ต้องแตะ pauseForDlg/releaseDlgPause ที่เคยมีบั๊กเกมค้างมาก่อน (ดูคอมเมนต์ยาวเหนือฟังก์ชันนั้น) */
+  function lightMirrorRoom(){
+    const canvas=dlg.querySelector('#st-cv');
+    if(canvas&&k==='krajok'&&LAMP.ensureMagic(g).lamp.towers[g.zone]){
+      canvas.style.transition='filter 800ms ease-out';
+      canvas.style.filter='brightness(1.24) saturate(1.12)';
+    }
+  }
+  function openStationDrill(){
+    if(mgOpen||!drills[k]||!stationHere())return;
+    const def=drills[k],ov=dlg.querySelector('#mg-ov'),reason=drillStatus(g,k);
+    const prizes={krajok:'ตะเกียงวิเศษ +1 Lv / Lamp level',sawan:'ยามา Max MP +3',lan:'Max HP +5 ทั้งทีม / All allies',lokan:'ประสานพิพากษา +5% / Team Judgment'};
+    mgOpen=true; R.lock(true); ov.hidden=false; ov.classList.add('mg-train');
+    ov.innerHTML='<div class="mg-head"><b>'+esc(def.name)+'</b><button class="mg-x" type="button">✕ '+esc(t('room.close'))+'</button></div><div class="mg-stage"></div>';
+    const stage=ov.querySelector('.mg-stage');
+    const rank=k==='krajok'?LAMP.lampSlotCount(g):drillRank(g,k)+(k==='lokan'?1:0);
+    stage.innerHTML='<p>'+esc(def.tip)+'</p><p>'+esc(prizes[k])+' · Lv '+rank+'</p>';
+    let stop=null,closed=false,settled=false;
+    const alive=()=>!closed&&mine()&&g.stations.includes(stationHere());
+    const close=()=>{
+      if(closed)return;
+      closed=true;stop?.();ov.hidden=true;ov.classList.remove('mg-train');minigameQuit=null;mgOpen=false;
+      if(mine()){R.lock(false);panels();}
+    };
+    minigameQuit=close;ov.querySelector('.mg-x').onclick=close;
+    if(reason){const p=document.createElement('p');p.textContent=reason;stage.append(p);return;}
+    const start=document.createElement('button');start.type='button';start.className='gold';start.textContent='เริ่ม / Start';stage.append(start);
+    start.onclick=()=>{
+      start.disabled=true;
+      stop=playDrill(stage,k,alive,result=>{
+        if(settled||!alive())return;
+        settled=true;
+        const prize=result.completed?awardDrill(g,k):'';
+        if(prize){g.save();sfx('gong');}
+        stage.replaceChildren();
+        if(prize&&k==='krajok'){lightMirrorRoom();stage.style.background='radial-gradient(ellipse,#986527,#392417 65%,#241823)';const lanterns=document.createElement('p');lanterns.style.cssText='text-align:center;font-size:2.5rem';lanterns.textContent='🏮　🏮　🏮';stage.append(lanterns);}
+        const p=document.createElement('p');p.setAttribute('role','status');p.textContent=prize||'ยังไม่ผ่าน · ลองอีกครั้งได้ / Try again';stage.append(p);
+        const back=document.createElement('button');back.type='button';back.textContent='กลับห้อง / Return';back.onclick=close;stage.append(back);
+      },close);
+    };
+  }
+
   function openKrata(training) {
     const st=stationHere(), ov=dlg.querySelector('#mg-ov');
     if (mgOpen || !st || !ov || (training ? !g.crew.some(c=>c.k==='plerng') : !!g.stokeWhy(st))) return;
@@ -7611,6 +7648,7 @@ function openStation(k, emergency = false, atPractice = false) {
       <div class="st-drawer" id="st-right" hidden></div>
       <div class="st-alert" id="st-alert"></div>
       <div class="st-controls">
+        ${drills[k] ? '<button type="button" class="btn-gold" id="st-drill">'+esc(drills[k].name)+'</button>' : ''}
         <button id="st-pause" class="st-icon-btn" aria-label="${esc(t('hud.pause'))}"><img src="img/ui/icon-pause.webp" alt=""></button>
       </div>
       <div class="st-bottom-left">
@@ -7623,6 +7661,9 @@ function openStation(k, emergency = false, atPractice = false) {
   openDlg('hudwrap');           // กรอบเดียวกับห้องสอบสวน — .hud ต้องการกรอบใสเต็มความกว้าง
   myGen = dlgGen;
   document.activeElement?.blur?.();     // กล่องโฟกัสปุ่มแรกให้เอง — ไม่ให้เห็นกรอบโฟกัสบนปุ่มพักตั้งแต่เปิด
+  const drillButton=dlg.querySelector('#st-drill');
+  if(drillButton)drillButton.onclick=openStationDrill;
+  lightMirrorRoom();
   dlg.querySelector('#st-pause').onclick = () => {
     if (trainingQuit) { dlg.querySelector('.training-pause')?.click(); return; }
     if (k === 'sala' && mgOpen) { dlg.querySelector('.doc-pause')?.click(); return; }

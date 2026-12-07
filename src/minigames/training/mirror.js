@@ -76,19 +76,25 @@ export function makeLevel(seed) {
     }
   }
   // unreachable in practice (tests sweep seeds); keep a known-good hand layout so the game never hangs
-  const level = { source: { x: 0, y: 50, dir: 0 }, mirrors: [{ x: 50, y: 50 }, { x: 50, y: 20 }], exit: { x: 80, y: 20 }, solution: [45, 135] };
+  const level = { source: { x: 0, y: 50, dir: 0 }, mirrors: [{ x: 50, y: 50 }, { x: 50, y: 20 }], exit: { x: 80, y: 20 }, solution: [135, 135] };
   return { ...level, start: [0, 0] };
 }
 
-export function create(seed = 1) {
+export function create(seed = 1, temple = false) {
   const level = makeLevel(seed), angles = [...level.start];
-  let time = 0, hold = 0, selected = 0, solvedAt = null, done = false, beam = trace(level, angles);
+  level.temple = temple;
+  const lightPath = () => {
+    const beam = trace(level, angles);
+    if (temple) beam.hit &&= new Set(beam.order).size === level.mirrors.length;
+    return beam;
+  };
+  let time = 0, hold = 0, selected = 0, solvedAt = null, done = false, beam = lightPath();
   return {
     level,
     step(dt) {
       if (done || !Number.isFinite(dt) || dt <= 0) return;
       dt = Math.min(dt, SECONDS - time); time += dt;
-      beam = trace(level, angles);
+      beam = lightPath();
       if (beam.hit) { hold += dt; if (hold >= HOLD_SECONDS) { solvedAt = time; done = true; } } else hold = 0;
       if (time >= SECONDS) done = true;
     },
@@ -99,7 +105,7 @@ export function create(seed = 1) {
       if (a.type === 'select') selected = i;
       else if (a.type === 'rotate' && Number.isFinite(a.delta)) { selected = i; angles[i] = norm(angles[i] + Math.round(a.delta / MIRROR_STEP) * MIRROR_STEP); }
       else if (a.type === 'set' && Number.isFinite(a.angle)) { selected = i; angles[i] = norm(Math.round(a.angle / MIRROR_STEP) * MIRROR_STEP); }
-      beam = trace(level, angles);
+      beam = lightPath();
       if (!beam.hit) hold = 0;
     },
     view() { return { kind: 'mirror', time, seconds: SECONDS, angles: [...angles], selected, beam, hold, solved: solvedAt != null, done }; },
@@ -114,7 +120,7 @@ export function mount(host, engine, ctx) {
   const bar = el('progress', { max: HOLD_SECONDS, value: 0, attrs: { 'aria-label': 'ค้างแสง / Hold the light' } });
   const beam = svg('polyline', { cls: 'tr-beam', attrs: { points: '' } });
   const exitRing = svg('circle', { cls: 'tr-exit', attrs: { cx: level.exit.x, cy: level.exit.y, r: EXIT_R } });
-  const exitLabel = svg('text', { cls: 'tr-exit-label', text: '⛩', attrs: { x: level.exit.x, y: level.exit.y + 2.6, 'text-anchor': 'middle' } });
+  const exitLabel = svg('text', { cls: 'tr-exit-label', text: level.temple ? '🏮' : '⛩', attrs: { x: level.exit.x, y: level.exit.y + 2.6, 'text-anchor': 'middle' } });
   const mirrors = level.mirrors.map((m, i) => {
     const line = svg('line', { cls: 'tr-mirror', attrs: { x1: m.x - MIRROR_HALF, y1: m.y, x2: m.x + MIRROR_HALF, y2: m.y } });
     const hit = svg('circle', { cls: 'tr-hit', attrs: { cx: m.x, cy: m.y, r: 10 } });
@@ -173,7 +179,7 @@ export function mount(host, engine, ctx) {
       selectors.forEach((b, i) => b.setAttribute('aria-pressed', String(i === v.selected)));
       bar.value = v.hold;
       info.textContent = pause ? 'หยุดพัก / Paused'
-        : clockText(v.beam.hit ? `ค้างแสง / Hold ${v.hold.toFixed(1)}/${HOLD_SECONDS}s` : 'ส่องแสงไปที่ทางออก ⛩ / Light the exit ⛩', v.seconds, v.time);
+        : clockText(v.beam.hit ? `ค้างแสง / Hold ${v.hold.toFixed(1)}/${HOLD_SECONDS}s` : (level.temple ? 'ส่องแสงถึงโคม / Light the lamp' : 'ส่องแสงไปที่ทางออก ⛩ / Light the exit ⛩'), v.seconds, v.time);
       label.textContent = `กระจก / Mirror ${v.selected + 1}/${v.angles.length} · ${v.angles[v.selected]}°`;
       for (const b of [left, right, ...selectors]) b.disabled = pause;
     },
