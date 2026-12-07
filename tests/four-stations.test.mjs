@@ -8,12 +8,20 @@ import {drills} from '../src/minigames/station-drills.js';
 
 test('training carries through save and respects caps',()=>{
   const game=createGame(),hp=game.hpMax,mp=game.mpMax;
-  for(let n=0;n<12;n++)for(const k of ['lan','sawan','lokan'])awardDrill(game,k);
+  const food=game.inventory.food||0;
+  for(const zone of ['th','asia','west','cyberhell']){
+    game.zone=zone;
+    for(const k of ['lan','sawan','lokan']){
+      awardDrill(game,k);assert.match(awardDrill(game,k),/Supply pack/);
+    }
+  }
+  assert.equal(game.inventory.food,food+12);
   const restored=createGame();restored.restore(JSON.parse(JSON.stringify(game.snapshot())));
-  assert.equal(restored.hpMax,hp+50);assert.equal(restored.mpMax,mp+30);
-  assert.equal(allyHpMax(restored),150);assert.equal(moralePoints(restored,15),10);
+  assert.equal(restored.hpMax,hp+20);assert.equal(restored.mpMax,mp+12);
+  assert.equal(allyHpMax(restored),120);assert.equal(moralePoints(restored,12),10);
+  assert.match(awardDrill(restored,'sawan'),/Supply pack/);
   const combo=g=>teamCombo(g).at(-1).damage;
-  assert.equal(combo(restored),Math.round(combo(createGame())*1.5));
+  assert.equal(combo(restored),Math.round(combo(createGame())*1.2));
   const legacy=createGame().snapshot();delete legacy.stationDrills;
   restored.restore(legacy);assert.equal(allyHpMax(restored),100);assert.equal(restored.hpMax,hp);
 });
@@ -38,4 +46,20 @@ test('idle sessions expire without completing, all generated mirror routes can w
     e.level.solution.forEach((angle,index)=>e.input({type:'set',angle,index}));
     e.step(2);assert.equal(e.completed(),true);
   }
+});
+
+test('fire and sword claims survive returning to a cleared zone',()=>{
+  const g=createGame();g.save=()=>true;
+  const fire=now=>{
+    const s=g.beginFireTraining('yama',now);assert.ok(s);
+    for(let i=0;i<5;i++)g.attemptFireTraining(s,true,now);
+    assert.equal(g.attemptFireTraining(s,true,now),null);
+    return s;
+  };
+  fire(1);g.zone='asia';fire(300002);g.zone='th';
+  assert.match(fire(600003).item,/Supply pack/);
+  assert.equal(g.fireControlState().level,2);
+  const legacy=g.snapshot();delete legacy.zoneRewards;
+  legacy.stationDrills={lan:1,sawan:0,lokan:0};
+  g.restore(legacy);assert.match(awardDrill(g,'lan'),/Supply pack/);
 });

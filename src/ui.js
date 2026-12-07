@@ -1,5 +1,5 @@
 import {drills,playDrill} from './minigames/station-drills.js';
-import {awardDrill,drillRank,drillStatus,allyHp,allyHpMax} from './station-mastery.js';
+import {zoneClaimed,itemRewardText,saveDrillWin,drillRank,drillStatus,allyHp,allyHpMax} from './station-mastery.js';
 import {foodAvailable,canFeedActor} from './canteen.js';
 import {storyPowerHint} from './story-progression.js';
 import {questOwnerButtonHtml,questTrackerHtml,questJournalHtml,createQuestAction} from './quest-panels.js';
@@ -6790,12 +6790,12 @@ function drawHeroProfile() {
     ['valkyrieSpear', 'img/fx-valkyrie-spear.webp', t('battle.mp') + ' ' + BATTLE.mpCost.spear, 'spear'],
   ].filter(([k]) => g.abilities[k]).map(([, img, v, key]) => row(img, v, t('profile.ab.' + key)));
   const powers = row('img/icon-sword.webp', `${g.normalAttack(BATTLE.atk[0])}–${g.normalAttack(BATTLE.atk[1])}`, t('profile.attack'))
-    + row('img/fx-fireball.webp', fireDmg, `${t('profile.fire')} ×${g.fireAmmo} · ${t('g5.level')} ${g.fireControlState().level}/3`)
+    + row('img/fx-fireball.webp', fireDmg, `${t('profile.fire')} ×${g.fireAmmo} · ${t('g5.level')} ${g.fireControlState().level}/4`)
     + abilityRows.join('')
     + POWERS.filter(p => !g.powerLocked(p)).map(p => row(powerIcon[p.k], p.name, t('profile.power.' + p.k))).join('');
   const carried = Object.entries(g.inventory || {}).filter(([k, n]) => n > 0 && ITEMS[k]);
   const bag = carried.length ? carried.map(([k, n]) => row(itemImg(k), `×${n}`, itemName(k))).join('') : `<small>${esc(t('profile.emptyBag'))}</small>`;
-  const crew = g.crew.map(c => `<div class="hero-profile-row crew"><span class="pw-av"><img src="${artUrl(`crew-${c.k}-profile`) || artUrl(`crew-${c.k}`)}" alt="">${powerBadgeHtml(c.k, { zone: g.zone, actor: c })}</span><span class="profile-row-text"><b>${esc(crewName(c, g.zone))}</b><small>${esc(crewAbility(c))}</small>${c.k === 'plerng' ? `<small>${esc(t('g5.level'))} ${g.fireControlState(c).level}/3</small>` : ''}<small>${esc(t('profile.wage'))} ${c.pay} · ${esc(t('profile.order'))} ${c.reader ? g.allyStats(c).order : c.rabiab} · ${esc(t('profile.training'))} ${g.allyStats(c).level}</small></span></div>`).join('');
+  const crew = g.crew.map(c => `<div class="hero-profile-row crew"><span class="pw-av"><img src="${artUrl(`crew-${c.k}-profile`) || artUrl(`crew-${c.k}`)}" alt="">${powerBadgeHtml(c.k, { zone: g.zone, actor: c })}</span><span class="profile-row-text"><b>${esc(crewName(c, g.zone))}</b><small>${esc(crewAbility(c))}</small>${c.k === 'plerng' ? `<small>${esc(t('g5.level'))} ${g.fireControlState(c).level}/4</small>` : ''}<small>${esc(t('profile.wage'))} ${c.pay} · ${esc(t('profile.order'))} ${c.reader ? g.allyStats(c).order : c.rabiab} · ${esc(t('profile.training'))} ${g.allyStats(c).level}</small></span></div>`).join('');
   const guard = `<div class="hero-profile-row crew"><span class="pw-av"><img src="${artUrl('crew-guard-profile') || artUrl('crew-guard')}" alt="">${powerBadgeHtml('guard', { zone: g.zone, actor: g.guard })}</span><span class="profile-row-text"><b>${esc(guardName(g.zone))}</b><small>${esc(t('profile.guardTeam'))}</small><small>${esc(t('profile.attack'))} ${g.allyStats(g.guard || 'guard').dmg} · ${esc(t('profile.wage'))} ${GUARD.pay}</small></span></div>`;
   $('#hero-profile-columns').innerHTML = [
     [t('profile.status'), status], [t('profile.powers'), powers],
@@ -7447,14 +7447,14 @@ function openStation(k, emergency = false, atPractice = false) {
       const why = g.trainingWhy(sk, select.value);
       const pr = trainingProgress(g, select.value);
       const progress = `Lv ${pr.level}/${pr.cap} · EXP ${pr.exp}`;
-      reason.textContent = `${progress} · ${why || (['dab','ngiw'].includes(sk) ? 'เพิ่มเฉพาะโจมตีปกติ / Normal attack only' : 'เพิ่มพลังผู้ฝึกคนที่เลือก / Selected trainee only')}`;
+      reason.textContent = `${progress} · ${why || (['dab','ngiw'].includes(sk) ? (zoneClaimed(g,'attack')||pr.level>=pr.cap?itemRewardText:'พลังโจมตีปกติ +1 Lv / Normal attack +1 Lv') : 'เพิ่มพลังผู้ฝึกคนที่เลือก / Selected trainee only')}`;
       start.disabled = !!why;
     };
     select.onchange = check; check();
     if (['dab','ngiw'].includes(sk)) {
       const intro=ov.querySelector('.mg-intro');intro.classList.add('sword-intro');
       const targets=g.trainingTargets(sk);
-      intro.innerHTML=`<div class="training-guide"><article><h3>1 · เลือกดาบ</h3><p>ใช้ดาบที่มีในกระเป๋า · ได้ดาบใหม่จากการประลองชายแดน</p><div class="training-weapons"></div></article><article><h3>2 · เลือกผู้ฝึก</h3><p>ฝึกสำเร็จเพิ่ม EXP พลังโจมตีปกติ</p><div class="training-actors"></div></article><article><h3>3 · วิธีเล่น</h3><p>${sk==='ngiw'?'กดเมาส์ค้างแล้วลากผ่านท่อนไม้ที่ลอยขึ้นมา':'คลิกปุ่มสีหรือช่องบนลาน เมื่อโน้ตเข้าแถบทอง'}</p><div class="training-rule"><b>⚔ โดน 10 ครั้ง</b><span>ก่อนพลาด 10 ครั้ง</span></div><p>ฝึกได้ 2 ครั้งใน 100 วาระ · พัก 30 วาระหลังฝึก<br>เริ่มแล้วปิดเกมจะใช้สิทธิ์ 1 ครั้ง</p></article></div>`;
+      intro.innerHTML=`<div class="training-guide"><article><h3>1 · เลือกดาบ</h3><p>ใช้ดาบที่มีในกระเป๋า · ได้ดาบใหม่จากการประลองชายแดน</p><div class="training-weapons"></div></article><article><h3>2 · เลือกผู้ฝึก</h3><p>ชนะครั้งแรกในโซนเพิ่มพลังโจมตีปกติ 1 ขั้น · ชนะซ้ำได้ห่อเสบียง</p><div class="training-actors"></div></article><article><h3>3 · วิธีเล่น</h3><p>${sk==='ngiw'?'กดเมาส์ค้างแล้วลากผ่านท่อนไม้ที่ลอยขึ้นมา':'คลิกปุ่มสีหรือช่องบนลาน เมื่อโน้ตเข้าแถบทอง'}</p><div class="training-rule"><b>⚔ โดน 10 ครั้ง</b><span>ก่อนพลาด 10 ครั้ง</span></div><p>ฝึกได้ 2 ครั้งใน 100 วาระ · พัก 30 วาระหลังฝึก<br>เริ่มแล้วปิดเกมจะใช้สิทธิ์ 1 ครั้ง</p></article></div>`;
       const weaponGrid=intro.querySelector('.training-weapons');
       for(const id of [null,...Object.keys(g.weapons?.owned || {}).filter(id=>g.weapons.owned[id])]){
         const b=document.createElement('button');b.type='button';b.className='training-choice';b.dataset.weapon=id || '';
@@ -7496,7 +7496,7 @@ function openStation(k, emergency = false, atPractice = false) {
             if (!receipt) { teardown(); return; }
             session = null;
             const next = receipt.next == null ? 'MAX' : receipt.next;
-            stage.textContent = `${receipt.unlockedSkill ? 'ปลดล็อก ' + COMBAT_SKILLS[receipt.unlockedSkill].name + ' · ' : ''}${receipt.score} / 100 · EXP +${receipt.exp} (${receipt.total}/${next}) · Lv ${receipt.before} → ${receipt.level} · พลัง / Power ×${receipt.multiplierBefore.toFixed(2)} → ×${receipt.multiplierAfter.toFixed(2)}`;
+            stage.textContent = receipt.item || `${receipt.unlockedSkill ? 'ปลดล็อก ' + COMBAT_SKILLS[receipt.unlockedSkill].name + ' · ' : ''}${receipt.score} / 100 · EXP +${receipt.exp} (${receipt.total}/${next}) · Lv ${receipt.before} → ${receipt.level} · พลัง / Power ×${receipt.multiplierBefore.toFixed(2)} → ×${receipt.multiplierAfter.toFixed(2)}`;
             refresh();
           } });
       } catch (error) { teardown(); throw error; }
@@ -7518,18 +7518,25 @@ function openStation(k, emergency = false, atPractice = false) {
   }
   function openStationDrill(){
     if(mgOpen||!drills[k]||!stationHere())return;
-    const def=drills[k],ov=dlg.querySelector('#mg-ov'),reason=drillStatus(g,k);
+    const zone=g.zone,station=stationHere(),def=drills[k],ov=dlg.querySelector('#mg-ov'),reason=drillStatus(g,k);
     const prizes={krajok:'ตะเกียงวิเศษ +1 Lv / Lamp level',sawan:'ยามา Max MP +3',lan:'Max HP +5 ทั้งทีม / All allies',lokan:'ประสานพิพากษา +5% / Team Judgment'};
-    mgOpen=true; R.lock(true); ov.hidden=false; ov.classList.add('mg-train');
+    mgOpen=true; R.lock(true); ov.hidden=false; ov.classList.add('mg-train','station-scene');
+    ov.style.setProperty('--room-image','url("'+stBg(k)+'")');
+    ov.style.setProperty('--sit-image','url("'+artUrl('hero-yama-sit')+'")');
+    ov.style.setProperty('--guide-image','url("'+artUrl('crew-boon')+'")');
     ov.innerHTML='<div class="mg-head"><b>'+esc(def.name)+'</b><button class="mg-x" type="button">✕ '+esc(t('room.close'))+'</button></div><div class="mg-stage"></div>';
     const stage=ov.querySelector('.mg-stage');
     const rank=k==='krajok'?LAMP.lampSlotCount(g):drillRank(g,k)+(k==='lokan'?1:0);
-    stage.innerHTML='<p>'+esc(def.tip)+'</p><p>'+esc(prizes[k])+' · Lv '+rank+'</p>';
-    let stop=null,closed=false,settled=false;
-    const alive=()=>!closed&&mine()&&g.stations.includes(stationHere());
+    stage.innerHTML='<p>'+esc(def.tip)+'</p><p>'+esc(zoneClaimed(g,k)?itemRewardText:prizes[k])+' · Lv '+rank+'</p>';
+    let stop=null,closed=false,settled=false,paused=false;
+    const pause=document.createElement('button');
+    pause.type='button';pause.textContent='พัก / Pause';pause.hidden=true;
+    ov.querySelector('.mg-head').prepend(pause);
+    pause.onclick=()=>{paused=!paused;pause.textContent=paused?'เล่นต่อ / Resume':'พัก / Pause';};
+    const alive=()=>!closed&&mine()&&zone===g.zone&&g.stations.includes(station);
     const close=()=>{
       if(closed)return;
-      closed=true;stop?.();ov.hidden=true;ov.classList.remove('mg-train');minigameQuit=null;mgOpen=false;
+      closed=true;stop?.();ov.hidden=true;ov.classList.remove('mg-train','station-scene');minigameQuit=null;mgOpen=false;
       if(mine()){R.lock(false);panels();}
     };
     minigameQuit=close;ov.querySelector('.mg-x').onclick=close;
@@ -7537,16 +7544,17 @@ function openStation(k, emergency = false, atPractice = false) {
     const start=document.createElement('button');start.type='button';start.className='gold';start.textContent='เริ่ม / Start';stage.append(start);
     start.onclick=()=>{
       start.disabled=true;
+      pause.hidden=false;
       stop=playDrill(stage,k,alive,result=>{
         if(settled||!alive())return;
-        settled=true;
-        const prize=result.completed?awardDrill(g,k):'';
-        if(prize){g.save();sfx('gong');}
+        settled=true;pause.hidden=true;
+        const {prize,message}=result.completed?saveDrillWin(g,k):{prize:'',message:''};
+        if(prize)sfx('gong');
         stage.replaceChildren();
         if(prize&&k==='krajok'){lightMirrorRoom();stage.style.background='radial-gradient(ellipse,#986527,#392417 65%,#241823)';const lanterns=document.createElement('p');lanterns.style.cssText='text-align:center;font-size:2.5rem';lanterns.textContent='🏮　🏮　🏮';stage.append(lanterns);}
-        const p=document.createElement('p');p.setAttribute('role','status');p.textContent=prize||'ยังไม่ผ่าน · ลองอีกครั้งได้ / Try again';stage.append(p);
+        const p=document.createElement('p');p.setAttribute('role','status');p.textContent=message||'ยังไม่ผ่าน · ลองอีกครั้งได้ / Try again';stage.append(p);
         const back=document.createElement('button');back.type='button';back.textContent='กลับห้อง / Return';back.onclick=close;stage.append(back);
-      },close);
+      },close,{hero:heroFace(),left:artUrl('crew-kan'),right:artUrl('crew-nira')},()=>paused);
     };
   }
 

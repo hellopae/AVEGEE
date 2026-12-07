@@ -75,9 +75,9 @@ test('G5 stoke: 20% remaining on every active pot, miss unchanged, 20s cooldown,
   assert.ok(stokeHit(.42));assert.ok(stokeHit(.58));assert.equal(stokeHit(.419),false);
 });
 
-test('G5 training: both trainees, 5 hits +1, 3 misses no loss, individual 5-minute cooldown and cap 3',()=>{
-  const {g,c}=trainee();
-  for(const actor of ['yama',c]) {
+test('G5 training: both trainees, 5 hits +1, 3 misses no loss, individual 5-minute cooldown and zone rewards',()=>{
+  for(const kind of ['yama','plerng']) {
+    const {g,c}=trainee(),actor=kind==='yama'?'yama':c;
     const before={mp:g.mp,coin:g.coin};
     const fail=g.beginFireTraining(actor,1000);for(let i=0;i<3;i++)g.attemptFireTraining(fail,false,1000);
     assert.equal(fail.done,true);assert.equal(fail.won,false);assert.equal(g.fireControlState(actor).level,0);
@@ -85,14 +85,16 @@ test('G5 training: both trainees, 5 hits +1, 3 misses no loss, individual 5-minu
     for(let lv=1;lv<=3;lv++) {
       const now=1000+(lv-1)*300000,session=g.beginFireTraining(actor,now);assert.ok(session);
       for(let n=0;n<5;n++){g.attemptFireTraining(session,true,now);assert.equal(session.hits,n+1);}
-      assert.equal(session.won,true);assert.equal(g.fireControlState(actor).level,lv);
+      assert.equal(session.won,true);assert.equal(g.fireControlState(actor).level,1);
+      if(lv>1)assert.match(session.item,/Supply pack/);
       assert.equal(g.attemptFireTraining(session,true,now),null);
       if(lv<3){assert.equal(g.beginFireTraining(actor,now+299999),null);assert.equal(g.fireTrainingWhy(actor,now+300000),'');}
     }
-    assert.equal(g.fireTrainingWhy(actor,9999999),'g5.max');
+    assert.equal(g.fireTrainingWhy(actor,9999999),'');
   }
+  const {g}=trainee();
   assert.equal(g.fireTrainingWhy('someone'), 'g5.unavailable');
-  const session=g.beginFireTraining('yama',10000000);assert.equal(session,null);
+  const session=g.beginFireTraining('yama',10000000);assert.ok(session);
   assert.ok(trainingHit(1));assert.equal(trainingHit(1.15),false);assert.ok(trainingRadius(0)>2);
 });
 
@@ -114,7 +116,7 @@ test('G5 save/load preserves levels and real-time cooldowns, old saves default t
   const data=JSON.parse(JSON.stringify(g.snapshot(false))),loaded=createGame();loaded.restore(data);
   assert.deepEqual(loaded.fireControl,g.fireControl);assert.equal(loaded.fireControlState(loaded.crew.find(x=>x.k==='plerng')).level,2);
   delete data.fireControl;loaded.restore(data);assert.equal(loaded.fireControlState().level,0);assert.equal(loaded.fireControlState(loaded.crew.find(x=>x.k==='plerng')).level,0);
-  assert.equal(normalizeFireControl({actors:{yama:{level:90,readyAt:NaN}}}).actors.yama.level,3);
+  assert.equal(normalizeFireControl({actors:{yama:{level:90,readyAt:NaN}}}).actors.yama.level,4);
 });
 
 test('G5 new texts have TH+EN; all artwork registered and prompts retained',()=>{

@@ -33,7 +33,7 @@ test('B4 EXP thresholds, caps, zone IDs and global hero identity', () => {
   assert.equal(trainingProgress(g,'th:taan').level,2); assert.equal(trainingProgress(g,'asia:taan').level,1);
   win(g,'dab',HERO_TRAINING_ID); g.zone = 'west';
   assert.equal(g.trainingTargets('dab')[0].id,HERO_TRAINING_ID);
-  assert.equal(rec(g,HERO_TRAINING_ID).exp,40);
+  assert.equal(rec(g,HERO_TRAINING_ID).exp,60);
 });
 
 test('B4 lan rewards only the selected trainee; station speed remains unchanged', () => {
@@ -93,7 +93,7 @@ test('B4 failed result save rolls back and retry pays exactly once', () => {
   g.save = () => false;
   const result = { sessionId:s.id, completed:true, score:100 };
   assert.equal(g.finishTraining(result),null); assert.equal(rec(g,HERO_TRAINING_ID).exp,0);
-  g.save = () => true; assert.equal(g.finishTraining(result).exp,40); assert.equal(g.finishTraining(result),null);
+  g.save = () => true; assert.equal(g.finishTraining(result).exp,60); assert.equal(g.finishTraining(result),null);
 });
 
 test('B4 sword affects actual normal battle attack only; MP abilities/items unchanged', () => {

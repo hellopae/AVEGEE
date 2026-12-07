@@ -1,4 +1,4 @@
-import {drillRank,allyHp,allyHpMax,moralePoints} from './station-mastery.js';
+import {loadZoneRewards,drillRank,allyHp,allyHpMax,moralePoints} from './station-mastery.js';
 import {storyPowerLocked,grantStoryBattleAbilities,restoreStoryAbilities} from './story-progression.js';
 import {LEGACY_SAVE_KEY,validSlot,writeSaveSlot,readSaveSlot,clearSaveSlot,recordPlayTime} from './save-slots.js';
 import {punishmentLevel,normalizePunishment,advancePunishments} from './punishment.js';
@@ -202,7 +202,7 @@ export function createGame() {
     stations: [],
     zone: 'th',                       // โซนที่กำลังคุมอยู่ (ดู ZONES ใน data.js)
     zoneCases: {}, zoneEvents: {}, eventMapClosed: {}, legacyBossGate:false, bossCleared: {}, bossRetryAt: {}, bossPending: false,
-    stationDrills:{},
+    zoneRewards:{},stationDrills:{},
     magic: freshMagic(),               // T4: Magic Lamp / summon state (src/lamp.js) - one for the whole game, saved at the top level of a save
     storyCaseDone: {}, home67: null, lupin: null, notices: [], kinSeen: {}, kinDone: {}, apeVerdict: null, z1EventsVersion: 1,   // Z1-EVENTS: judged story cases · queued notice windows (ui.js openStoryNotice)
     gameCompleted: false, teaBeds: {}, pendingRecovery:null,
@@ -6006,10 +6006,11 @@ const API = {
     return session;
   },
   finishTraining(result) {
+    const zones=structuredClone(this.zoneRewards), inventory={...this.inventory};
     const before = structuredClone(this.training);
     const receipt = finishTraining(this, result);
     if (!receipt) return null;
-    if (!this.save()) { this.training = before; return null; }
+    if (!this.save()) { this.training = before; this.zoneRewards=zones; this.inventory=inventory; return null; }
     this.onChange();
     return receipt;
   },
@@ -6230,7 +6231,7 @@ API.snapshot = function (withEntry = true) {
     zone: this.zone, outfit: this.outfit || this.zone, zoneSave: this.zoneSave || {},
     zoneCases: this.zoneCases, zoneEvents: this.zoneEvents, eventMapClosed:this.eventMapClosed, legacyBossGate:this.legacyBossGate,
     storyCaseDone:{...this.storyCaseDone}, notices:[...this.notices], kinSeen:{...this.kinSeen}, kinDone:structuredClone(this.kinDone), apeVerdict:this.apeVerdict||null, z1EventsVersion:1, journalNotes:[...(this.journalNotes||[])],
-    sitaChoice:this.sitaChoice||null, wanthongPath:this.wanthongPath||null, guanyuEarned:!!this.guanyuEarned, lupin:this.lupin ? { ...this.lupin } : null, home67:this.home67 ? { ...this.home67 } : null, home67Joined:!!this.home67Joined, boatman:structuredClone(ensureBoatman(this)), guardReserve:this.guardReserve||null, stationDrills:{...this.stationDrills}, magic:structuredClone(ensureMagic(this)),
+    sitaChoice:this.sitaChoice||null, wanthongPath:this.wanthongPath||null, guanyuEarned:!!this.guanyuEarned, lupin:this.lupin ? { ...this.lupin } : null, home67:this.home67 ? { ...this.home67 } : null, home67Joined:!!this.home67Joined, boatman:structuredClone(ensureBoatman(this)), guardReserve:this.guardReserve||null, zoneRewards:structuredClone(this.zoneRewards),stationDrills:{...this.stationDrills}, magic:structuredClone(ensureMagic(this)),
     gameCompleted: !!this.gameCompleted,
     e1Version:1, sideQuests:structuredClone(this.sideQuests),
     merchantJourney:structuredClone(this.merchantJourney),questPortsOpened:!!this.questPortsOpened,signalChoices:{...this.signalChoices},
@@ -6388,6 +6389,7 @@ API.restore = function (d) {
   // ข้อ L คุณเป้เจอ 25 ก.ย. 2569 — บารมีสูงสุดตอนนี้ผูกกับขั้นตรง ๆ ผ่าน LEVELS.hpMax (เดิมกระโดด
   // 100→120 ครั้งเดียวตอนขั้น 4) เซฟเก่าอาจมี this.hpMax ไม่ตรงตารางใหม่ตามขั้นปัจจุบัน — ปรับให้ตรงเสมอ
   // ตอนโหลด โดยไม่ลดทอนบารมีที่ผู้เล่นมีอยู่ตอนนี้ (เพดานสูงขึ้นเท่าไหร่ บารมีปัจจุบันได้เพิ่มเท่านั้นด้วย)
+  this.zoneRewards=loadZoneRewards(d);
   this.stationDrills={};
   for(const k of ['lan','sawan','lokan']) this.stationDrills[k]=drillRank({stationDrills:d.stationDrills},k);
   const lvHpMax = (LEVELS[this.level - 1]?.hpMax || 0) + 5*drillRank(this,'lan');

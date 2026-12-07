@@ -1,3 +1,4 @@
+import {zoneClaimed,itemRewardText} from '../station-mastery.js';
 import { t } from '../i18n.js';
 import { stokePosition, stokeHit, trainingRadius, trainingHit, trainingFar, TRAINING_RESET } from '../krata-control.js';
 
@@ -53,7 +54,7 @@ export function runKrataQte(host, {g, st, room, training=false, alive, onClose})
         body.querySelector('.g5-green').classList.remove('fire-ready');
         body.querySelector('.g5-white').style.transform=`translate(-50%,-50%) scale(${trainingRadius(0)})`;
         flash(body.querySelector('.g5-closeup'),hit?'g5-hit':'g5-miss');
-        if (state.done) { finish(state.won); if (state.unlockedSkill) body.querySelector('.g5-result').textContent += ' · '+t('g5.infernoUnlocked'); }
+        if (state.done) { finish(state.won); if(state.item)body.querySelector('.g5-result').textContent=state.item; if (state.unlockedSkill) body.querySelector('.g5-result').textContent += ' · '+t('g5.infernoUnlocked'); }
       } else {
         g.finishStoke(session,hit); room.stokeEffect(hit); finish(hit);
       }
@@ -137,7 +138,7 @@ export function runKrataQte(host, {g, st, room, training=false, alive, onClose})
     for (const actor of ['yama',plerng].filter(Boolean)) {
       const why=g.fireTrainingWhy(actor), state=g.fireControlState(actor);
       const b=document.createElement('button'); b.className='btn-gold'; b.type='button'; b.disabled=!!why;
-      b.textContent=`${t(actor==='yama'?'g5.yama':'g5.plerng')} · ${t('g5.level')} ${state.level}/3${why?' · '+t(why):''}`;
+      b.textContent=`${t(actor==='yama'?'g5.yama':'g5.plerng')} · ${t('g5.level')} ${state.level}/4 · ${zoneClaimed(g,'fire')||state.level>=4?itemRewardText:'ลูกไฟ +1 Lv'}${why?' · '+t(why):''}`;
       b.onclick=()=>play(actor); choices.append(b);
     }
   } else play('yama');

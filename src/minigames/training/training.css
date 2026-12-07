@@ -60,3 +60,21 @@
 .tr-spot.cut{background:rgba(255,227,173,.92);border-color:#fff;color:#1a0d10}
 .tr-spot.thorn{background:rgba(120,20,30,.92);border-color:#ff7b7b;border-style:dashed}
 .tr-spot:disabled{cursor:default}
+
+/* Station trials keep the room visible behind the live controls. */
+#mg-ov.station-scene{background:linear-gradient(180deg,#1e101738,transparent 42%,#150c1766),var(--room-image) center/cover no-repeat;color:#fff3db}
+.station-scene .mg-head{justify-content:center;position:relative;padding:3px 64px;text-align:center}
+.station-scene .mg-head b,.station-scene .mg-stage button{border:1px solid #e5c074;border-radius:10px;background:linear-gradient(#ffe09b,#ba8341);color:#251509;font-weight:700;padding:5px 12px}
+.station-scene .mg-head .mg-x{position:absolute;right:0;top:0}
+.station-scene .mg-stage{align-items:center;justify-content:safe center;text-align:center}
+.station-scene .mg-stage>p,.station-scene .tr-dots{width:fit-content;max-width:90%;padding:3px 9px;background:#23151bd9;color:white;border-radius:5px}
+.station-scene .mg-stage canvas{width:min(95%,840px)!important;max-width:95%!important;max-height:50vh!important}
+.station-scene .tr-board{width:min(96%,57vh);background:transparent;border:0}
+.station-scene .tr-bg{fill:transparent}
+.station-scene .tr-beam{stroke:#ffdb84;filter:drop-shadow(0 0 1px #efad33)}
+.station-scene .tr-num{fill:white;paint-order:stroke;stroke:#28150a;stroke-width:.8px}
+.station-scene .tr-breath-ring{border:3px solid #fff7db;width:min(54vh,50vw)}
+.station-scene .tr-breath-ring .tr-breath-orb{box-sizing:border-box;border:10px solid #ffd774;background:transparent;box-shadow:0 0 12px #f6be56}
+.station-scene .tr-hold{width:auto;min-height:44px}
+[data-room=sawan] .station-scene .mg-stage:has(.tr-breath-ring)::after,[data-room=sawan] .station-scene .mg-stage:has(.tr-breath-ring)::before{content:'';position:absolute;pointer-events:none;right:8%;bottom:26%;width:12%;height:24%;background:var(--sit-image) center bottom/contain no-repeat}
+[data-room=sawan] .station-scene .mg-stage:has(.tr-breath-ring)::before{left:9%;right:auto;bottom:16%;background-image:var(--guide-image)}

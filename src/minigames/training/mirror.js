@@ -125,7 +125,7 @@ export function mount(host, engine, ctx) {
     const line = svg('line', { cls: 'tr-mirror', attrs: { x1: m.x - MIRROR_HALF, y1: m.y, x2: m.x + MIRROR_HALF, y2: m.y } });
     const hit = svg('circle', { cls: 'tr-hit', attrs: { cx: m.x, cy: m.y, r: 10 } });
     const num = svg('text', { cls: 'tr-num', text: String(i + 1), attrs: { x: m.x, y: m.y - 11.5, 'text-anchor': 'middle' } });
-    const g = svg('g', { cls: 'tr-mirror-g', attrs: { 'data-mirror': i } }, line, hit, num);
+    const g = svg('g', { cls: 'tr-mirror-g', attrs: { 'data-mirror': i } }, ...(level.temple?[svg('image',{attrs:{href:'img/krajok-magic-mirror.webp',x:m.x-8,y:m.y-8,width:16,height:16}})]:[]), line, hit, num);
     return { g, line, hit, num, m };
   });
   const board = svg('svg', { cls: 'tr-board', attrs: { viewBox: '0 0 100 100', role: 'img', 'aria-label': 'กระจกและลำแสง / Mirrors and light beam' } },

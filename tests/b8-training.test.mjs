@@ -436,10 +436,10 @@ test('Sword schools share Yama progress, cooldown and quota without increasing D
   const s=g.startTraining('ngiw',HERO_TRAINING_ID);
   assert.equal(g.finishTraining({sessionId:s.id+'wrong',score:100,completed:true}),null);
   const result={sessionId:s.id,score:100,completed:true};
-  assert.equal(g.finishTraining(result).exp,40);assert.equal(g.finishTraining(result),null);
+  assert.equal(g.finishTraining(result).exp,60);assert.equal(g.finishTraining(result),null);
   assert.equal(rec(g,'th:dam')?.exp||0,0);assert.ok(g.trainingWhy('dab',HERO_TRAINING_ID));
-  g.tick=30;assert.equal(win(g,'dab',HERO_TRAINING_ID,100).exp,40);
-  assert.equal(rec(g,HERO_TRAINING_ID).exp,80);
+  g.tick=30;assert.equal(win(g,'dab',HERO_TRAINING_ID,100).item.includes('Supply pack'),true);
+  assert.equal(rec(g,HERO_TRAINING_ID).exp,60);
   const h=game('asia');assert.deepEqual(h.trainingTargets('ngiw').map(a=>a.id),[HERO_TRAINING_ID]);
 });
 
@@ -456,7 +456,7 @@ test('B8 all 8 training stations are playable: registry, kinds, seconds, trainee
     const id = g.trainingTargets(k)[0].id, s = g.startTraining(k, id);
     assert.equal(g.cancelTraining(s.id).exp, 0);
     g.tick = 30; const s2 = g.startTraining(k, id), r = { sessionId:s2.id, completed:true, score:100 };
-    assert.equal(g.finishTraining(r).exp, 40); assert.equal(g.finishTraining(r), null);
+    assert.equal(g.finishTraining(r).exp, ['dab','ngiw'].includes(k)?60:40); assert.equal(g.finishTraining(r), null);
   }
   const expTarget = { dab:HERO_TRAINING_ID, lan:'th:taan', lokan:'th:guard', krata:'th:plerng', krajok:'th:kan', sawan:'th:boon', sala:'global:nira', ngiw:HERO_TRAINING_ID };
   for (const [k, id] of Object.entries(expTarget)) assert.ok(game().trainingTargets(k).some(a => a.id === id), `${k} → ${id}`);
