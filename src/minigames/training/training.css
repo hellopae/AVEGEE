@@ -78,3 +78,5 @@
 .station-scene .tr-hold{width:auto;min-height:44px}
 [data-room=sawan] .station-scene .mg-stage:has(.tr-breath-ring)::after,[data-room=sawan] .station-scene .mg-stage:has(.tr-breath-ring)::before{content:'';position:absolute;pointer-events:none;right:8%;bottom:26%;width:12%;height:24%;background:var(--sit-image) center bottom/contain no-repeat}
 [data-room=sawan] .station-scene .mg-stage:has(.tr-breath-ring)::before{left:9%;right:auto;bottom:16%;background-image:var(--guide-image)}
+.st-hud.zone1-room .station-scene .mg-stage canvas{background:transparent;position:static;flex:0 1 auto;height:auto}
+.st-hud:has(.station-scene:not([hidden])) :is(.st-controls,.st-npc){visibility:hidden}
