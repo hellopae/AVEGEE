@@ -38,7 +38,11 @@ const CONTROLLED_LIAN_GANG = {name:'เหลียนกัง',nameEn:'Lian Ga
   skills:BOSS_SKILLS.lianGang};
 // Yomathat uses his original Thai Border Boss base values and moves.
 const CONTROLLED_YOMATHAT = {name:'ยมทัต',nameEn:'Yomathat',sp:'zone-boss',hp:543,atk:[14,22],boss:true,hypno:true,
-  skills:BOSS_SKILLS.yomathat};
+  // The return pair alternates opening area warnings. Yomathat spends his
+  // warning turn charging, so the party can act before the next sweep.
+  skills:BOSS_SKILLS.yomathat.map(skill => skill.id === 'blazeBlade'
+    ? { ...skill, charge:true, when:{ firstAct:4, everyActs:4 } }
+    : skill)};
 const SIGNAL_PARTNERS = { west:CONTROLLED_JORMUNGANDR, asia:CONTROLLED_LIAN_GANG, th:CONTROLLED_YOMATHAT };
 const SIGNAL_PAIR_TEXT = {
   asia:{ th:'เหลียนกังกับอากุระ', en:'Lian Gang and Akura', city:'บูรพา', cityEn:'Eastern' },

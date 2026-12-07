@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { BOSS_SKILLS } from '../src/boss-skills-data.js';
+import { planSkill, skillState } from '../src/boss-skills.js';
+import { ZONE_EVENTS } from '../src/data.js';
+import { setup } from '../scripts/sim-balance2.mjs';
+
+test('the Thai return wave staggers the group warnings and gives Yomathat a charge turn',()=>{
+  const g=setup({zone:'th',level:4,kind:'event',eventKey:'signalTh',size:3,team:['nira','guard']});
+  const b=g.battle;
+  assert.equal(b.wave,1);
+  assert.equal(b.foes.length,5);
+  b.pendingWave=2;
+  assert.equal(g.advanceZoneEventWave(true),true);
+  const [tanthasura,yomathat]=b.foes;
+  skillState(tanthasura).turns=2;
+  assert.equal(planSkill(b,tanthasura).skill.id,'armyCharge');
+  skillState(yomathat).turns=2;
+  assert.equal(planSkill(b,yomathat),null);
+  skillState(yomathat).turns=3;
+  const plan=planSkill(b,yomathat);
+  assert.equal(plan.mode,'warn');
+  assert.equal(plan.noAttack,true);
+  assert.equal(plan.skill.id,'blazeBlade');
+  Object.assign(skillState(yomathat),{turns:4,pending:'blazeBlade',pendingAt:4});
+  const blow=planSkill(b,yomathat);
+  assert.equal(blow.mode,'run');
+  assert.equal(blow.noAttack,false);
+  assert.equal(blow.skill.power,BOSS_SKILLS.yomathat[0].power);
+  const standalone=ZONE_EVENTS.th.find(ev=>ev.k==='thBorderBoss');
+  const boss=(standalone.foes||[standalone.foe])[0];
+  assert.equal(boss.skills[0].when.firstAct,3);
+  assert.equal(boss.skills[0].charge,undefined);
+});
