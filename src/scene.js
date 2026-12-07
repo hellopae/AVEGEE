@@ -43,7 +43,7 @@ import { addZ4PoleLayers } from './z4-poles.js?v=z4-poles';
 // ระบบพิกัดเดียวกับที่เป้วาดฉากมา (SCENE.w x SCENE.h) — โค้ดย่อให้พอดี canvas ตอนวาด
 
 import { SCENE, STATIONS, SPOTS, QUEUE_LINE, ITEMS, MOB, GUARD, BUILD_TIME, REPAIR_TIME, FRONTIER, MERCHANT, ZONE_EVENTS, ZONE_ENTRY } from './data.js';
-import { img, zoneImg, drawFallbackGround, drawStandee, drawHeroWalk, drawCrewWalk, drawBuilding, drawSoul, drawBoat,
+import { img, zoneImg, drawFallbackGround, drawStandee, drawHeroWalk, drawCrewWalk, drawVerticalWalk, drawBuilding, drawSoul, drawBoat,
          drawFire, drawVignette, drawScreenVignette, drawStationShadow, footOf, rr, topOf, depthOf, bodyBoxOf, soulKey } from './art.js';
 import { buildWalk,canWalk } from './walk.js?v=k1d';
 import { walkDirection } from './walk-direction.js';
@@ -200,13 +200,14 @@ export function actorWalkMotion(actor, time, zone = 'th', position = null) {
   const [x, y] = position || [actor.x, actor.y];
   let state = crewWalkTracks.get(actor);
   if (!state || state.zone !== zone || !Number.isFinite(x) || !Number.isFinite(y)) {
-    state = { x, y, zone, distance:0, movingUntil:0, face:actor.face || 1 };
+    state = { x, y, zone, distance:0, movingUntil:0, face:actor.face || 1, direction:actor.face < 0 ? 'left' : 'right' };
     crewWalkTracks.set(actor, state);
     return { ...state, moving:false };
   }
   const dx = x - state.x, dy = y - state.y, moved = Math.hypot(dx, dy);
   if (moved > 0.15 && moved < 30) {
     state.distance += moved; state.movingUntil = time + 120;
+    state.direction = walkDirection(dx, dy, state.direction);
     if (Math.abs(dx) > 0.15) state.face = dx < 0 ? -1 : 1;
   } else if (moved >= 30) {
     // Teleports, rescue placement and branch changes are not a walking step.
@@ -572,7 +573,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
       at(crewAt[1] + 1, () => {
         const key = `crew-${v.crew}`;
         shade(position[0], position[1], CREW_H, c => {
-          if (motion.moving && drawCrewWalk(c, key, position[0], position[1], CREW_H*characterScale(key), motion.distance, motion.face)) return;
+          if (motion.moving && drawCrewWalk(c, key, position[0], position[1], CREW_H*characterScale(key), motion.distance, motion.face, motion.direction)) return;
           drawStandee(c, motion.moving ? key : poseOr(`${key}-work`, key), position[0], position[1], CREW_H*characterScale(key), t,
             v.crewGlyph || '👹', motion.face, motion.moving);
         });
@@ -581,11 +582,17 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   }
 
   // Hired assistants share actor depth and ground collision, but never enter combat parties.
+  let justiceMotion;
   for(const actor of bossJusticeActors(g)) {
+    if (actor.id === 'justice-boss' && actor.moving && justice) {
+      justiceMotion = actorWalkMotion(justice, t, g.zone, [actor.x, actor.y]);
+    }
     const h=actor.id==='justice-boss'?CREW_H*1.2:CREW_H;
     spot_(actor.x,actor.y,h);
     at(actor.y+2,()=>shade(actor.x,actor.y,h,cx=>{
-      drawStandee(cx,actor.art,actor.x,actor.y,h,t,'⚖️',actor.art==='crew-nira'?-1:1,!!actor.moving,actor.sourceZone);   // E8d: Nira on the dais / as the escort keeps looking the way she did (the standee now follows face > 0 = right)
+      const walked = actor.moving && justiceMotion?.moving && !reduced &&
+        drawVerticalWalk(cx, actor.art, actor.x, actor.y, h, justiceMotion.distance, justiceMotion.direction, actor.sourceZone);
+      if (!walked) drawStandee(cx,actor.art,actor.x,actor.y,h,t,'⚖️',actor.art==='crew-nira'?-1:1,!!actor.moving,actor.sourceZone);
       if(actor.bound){
         cx.save();cx.strokeStyle='#dfbf78';cx.lineWidth=3.5;cx.setLineDash([5,2]);
         for(const slope of [-1,1]){cx.beginPath();cx.moveTo(actor.x-h*.2,actor.y-h*(slope<0?.48:.62));cx.lineTo(actor.x+h*.2,actor.y-h*(slope<0?.62:.48));cx.stroke();}
@@ -640,7 +647,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
         at(pos.y + 1, () => {
           const key = `crew-${crew.k}`;
           shade(pos.x, pos.y, (CREW_H*characterScale(crew.k)), c => {
-            if (motion.moving && drawCrewWalk(c, key, pos.x, pos.y, (CREW_H*characterScale(crew.k)), motion.distance, motion.face)) return;
+            if (motion.moving && drawCrewWalk(c, key, pos.x, pos.y, (CREW_H*characterScale(crew.k)), motion.distance, motion.face, motion.direction)) return;
             drawStandee(c, motion.moving ? key : poseOr(`${key}-work`, key), pos.x, pos.y, (CREW_H*characterScale(crew.k)), t,
               crew.glyph || '👹', motion.moving ? motion.face : pos.face, motion.moving);
           });
@@ -687,10 +694,15 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     const cleared = !walk && g.bossCleared?.[g.zone];
     const [x, y] = walk ? bossWalkPosition(walk, now) : [SPOTS.bossPier.x, SPOTS.bossPier.y];
     const face = walk ? bossWalkFacing(walk, now) : 1;
+    const motion = walking && actorWalkMotion(walk, t, g.zone, [x, y]);
     spot_(x, y, 92 * CHAR_SCALE_MAP * 1.12);
     at(1e5 + y, () => {
       ring(ctx, x, y, t, 32);
-      shade(x, y, 92 * CHAR_SCALE_MAP * 1.12, c => drawStandee(c, 'zone-boss', x, y, 92 * CHAR_SCALE_MAP * 1.12, t, '👑', face, walking));
+      const h = 92 * CHAR_SCALE_MAP * 1.12;
+      shade(x, y, h, c => {
+        if (motion?.moving && !reduced && drawVerticalWalk(c, 'zone-boss', x, y, h, motion.distance, motion.direction, g.zone)) return;
+        drawStandee(c, 'zone-boss', x, y, h, t, '👑', face, walking);
+      });
       // N1 (คุณเป้ 16 ต.ค.): ชนะแล้ว = ไม่มีป้ายดำ "คุยกับ…" บนหัว — ปุ่มเหลือง 💬 (ui.js updateBossFab) วางบนหัวแทนตอนเดินเข้าใกล้
       if (!cleared) tag(ctx, x, y - 92 * CHAR_SCALE_MAP * 1.12 - 15, t,
           [walk ? `${g.zoneDef().bossName}เดินมาท้าสู้` : `${g.zoneDef().bossName}เฝ้าสะพาน`, '#f7c371']);
@@ -802,7 +814,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
           return;
         }
         if (motion.moving && drawCrewWalk(c, GUARD.img, guard.x, guard.y,
-            h * CHAR_SCALE_MAP, motion.distance, motion.face)) return;
+            h * CHAR_SCALE_MAP, motion.distance, motion.face, motion.direction)) return;
         mapStandee(c, GUARD.img, guard.x, guard.y, h, t, '🛡️', motion.face, motion.moving);
         if (gateControlled(g)) drawControlledMark(c, guard.x, guard.y, h * CHAR_SCALE_MAP, t, reduced);   // FB3-L4: under the spell until Nira frees him
       });
@@ -845,7 +857,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
         const cookingPose = c.cook && !motion.moving && g.zone==='th' && img(base+'-cook');
         if (cookingPose) { drawStandee(cx, base+'-cook', c.x, c.y, crewHeight, t, c.glyph, motion.face); return; }
         const animated = !buildingHere && motion.moving &&
-          drawCrewWalk(cx, base, c.x, c.y, crewHeight, motion.distance, motion.face);
+          drawCrewWalk(cx, base, c.x, c.y, crewHeight, motion.distance, motion.face, motion.direction);
         const idleNira=c.k==='nira'&&!working&&!motion.moving&&drawAnimatedSprite(cx,'nira:'+g.zone,'idle',c.x,c.y,crewHeight,t,-motion.face);   // E8: the idle pictures face left natively (face > 0 = looks right, like her walk)
         if (!animated&&!idleNira) drawStandee(cx, working && !motion.moving ? poseOr(base + (buildingHere ? '-build-work' : '-work'), base) : base,
           c.x, c.y, crewHeight, t, c.glyph, motion.face, motion.moving && !buildingHere);

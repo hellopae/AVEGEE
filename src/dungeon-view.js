@@ -16,7 +16,7 @@ import { LEGACY_CORRIDOR, LEGACY_CHECKPOINT_PROGRESS, routeRow, isWildernessRout
 import { routeMerchant } from './route-merchant.js';
 import { themeBackground } from './theme-assets.js';
 import { dungeonBackground } from './dungeon-art.js';
-import { drawHeroWalk, drawCrewWalk, drawStandee, artUrl } from './art.js';
+import { drawHeroWalk, drawCrewWalk, drawVerticalWalk, drawStandee, artUrl } from './art.js';
 import { exitStep, drawExitMarker } from './exit-marker.js';
 import { MOB, MERCHANT } from './data.js';
 import { enemyWalkReady } from './enemy-walk-assets.js';
@@ -478,6 +478,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     for(const [motion,from,to] of [[niraMotion,oldFollower,follower],[guideMotion,oldGuide,guidePosition]]){
       const dx=to[0]-from[0],dy=to[1]-from[1];motion.moving=Math.hypot(dx,dy)>1e-7;
       if(Math.abs(dx)>1e-7)motion.face=dx<0?-1:1;
+      if(motion.moving)motion.direction=Math.abs(dy)>Math.abs(dx*1.79)?(dy<0?'up':'down'):(motion.face<0?'left':'right');
       motion.distance+=Math.hypot(dx*1.79,dy)*world().h;
     }
     if(wasMoving&&!moving)save();wasMoving=moving;
@@ -542,7 +543,13 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
       const p=screenPoint(a.p),h=frontierActorHeight(a.kind,cam.scale,routeId),animationTime=reduced.matches?0:t;
       if(a.kind==='tree'){drawFrontierTree(ctx,a.tree,{x:p[0],y:p[1],height:w.h*cam.scale,image:treeImages[a.tree.kind],anchor:treeImages[a.tree.kind]?.frontierAnchor});return;}
       ctx.fillStyle='rgba(10,8,14,.28)';ctx.beginPath();ctx.ellipse(p[0],p[1]-h*.025,h*.22,h*.065,0,0,Math.PI*2);ctx.fill();
-      if(a.kind==='guide'){drawStandee(ctx,a.following&&g.zone==='asia'?'char-musashi-asia':a.following&&g.zone==='west'?'char-home67':'zone-boss',p[0],p[1],h*1.15,animationTime,'👑',a.following?guideMotion.face:face,!!a.following&&guideMotion.moving,g.zone);return;}
+      if(a.kind==='guide'){
+        const key=a.following&&g.zone==='asia'?'char-musashi-asia':a.following&&g.zone==='west'?'char-home67':'zone-boss';
+        const walking=!!a.following&&guideMotion.moving;
+        if(walking&&!reduced.matches&&drawVerticalWalk(ctx,key,p[0],p[1],h*1.15,guideMotion.distance,guideMotion.direction,g.zone))return;
+        drawStandee(ctx,key,p[0],p[1],h*1.15,animationTime,'👑',a.following?guideMotion.face:face,walking,g.zone);
+        return;
+      }
       if(a.kind==='merchant'){drawStandee(ctx,MERCHANT.img,p[0],p[1],h*1.15,animationTime,MERCHANT.glyph,-1,false,g.zone);return;}
       if(a.kind==='challenge'){drawStandee(ctx,g.zone==='th'?'boss-frontier-th':'boss-frontier',p[0],p[1],h*1.15,animationTime,'👹',-1,false,g.zone);return;}
       if(a.kind==='enemy'){
@@ -559,7 +566,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
         const sitH=h*.74,sitW=sitH*sit.naturalWidth/sit.naturalHeight;
         ctx.drawImage(sit,p[0]-sitW/2,p[1]-sitH,sitW,sitH);return;
       }
-      if(a.kind==='nira') {if(niraMotion.moving&&!reduced.matches&&drawCrewWalk(ctx,'crew-nira',p[0],p[1],h,niraMotion.distance,niraMotion.face))return;drawStandee(ctx,'crew-nira',p[0],p[1],h,animationTime,'📋',niraMotion.face,false,g.zone);return;}
+      if(a.kind==='nira') {if(niraMotion.moving&&!reduced.matches&&drawCrewWalk(ctx,'crew-nira',p[0],p[1],h,niraMotion.distance,niraMotion.face,niraMotion.direction))return;drawStandee(ctx,'crew-nira',p[0],p[1],h,animationTime,'📋',niraMotion.face,false,g.zone);return;}
       if(!reduced.matches&&drawHeroWalk(ctx,p[0],p[1],h,moving?walkDistance:0,face,direction,moving,enhanced?t:undefined))return;
       drawStandee(ctx,'hero-yama',p[0],p[1],h,animationTime,'👑',face,false,g.zone);
     });
@@ -754,11 +761,18 @@ function mountLegacyDungeonView(container,g,{onEncounter=()=>{},onArrival=()=>{}
     actors.sort((a,b)=>a.p[1]-b.p[1]).forEach(a=>{
       const p=screenPoint(a.p),h=w.h*cam.scale*.092*routeCharacterScale(routeId)*(a.kind==='yama'||a.kind==='nira'?mapActorHeight(a.kind)/82:1),animationTime=reduced.matches?0:t;
       ctx.fillStyle='rgba(10,8,14,.28)';ctx.beginPath();ctx.ellipse(p[0],p[1]-h*.025,h*.22,h*.065,0,0,Math.PI*2);ctx.fill();
-      if(a.kind==='guide'){drawStandee(ctx,a.following&&g.zone==='asia'?'char-musashi-asia':a.following&&g.zone==='west'?'char-home67':'zone-boss',p[0],p[1],h*1.15,animationTime,'👑',face,!!a.following&&moving,g.zone);if(!a.following){ctx.fillStyle='#ffe2a0';ctx.fillText('ผู้ตรวจการ · คุยเพื่อออกเดินทาง',p[0],p[1]+21);}return;}
+      if(a.kind==='guide'){
+        const key=a.following&&g.zone==='asia'?'char-musashi-asia':a.following&&g.zone==='west'?'char-home67':'zone-boss';
+        const walking=!!a.following&&moving;
+        if(walking&&!reduced.matches&&drawVerticalWalk(ctx,key,p[0],p[1],h*1.15,walkDistance,direction,g.zone))return;
+        drawStandee(ctx,key,p[0],p[1],h*1.15,animationTime,'👑',face,walking,g.zone);
+        if(!a.following){ctx.fillStyle='#ffe2a0';ctx.fillText('ผู้ตรวจการ · คุยเพื่อออกเดินทาง',p[0],p[1]+21);}
+        return;
+      }
       if(a.kind==='enemy'){const foe=MOB.kinds[status.location.foe]||MOB;drawStandee(ctx,foe.img,p[0],p[1],h*1.15,animationTime,'👹',1,false,g.zone);
         if(chase&&chaseAlerted(chase)){const bob=reduced.matches?0:Math.sin((t-alertAt)/90)*3;ctx.save();if(alertArt.complete&&alertArt.naturalWidth){ctx.drawImage(alertArt,p[0]-17,p[1]-h*1.15-35+bob,34,34);ctx.restore();}else{ctx.font='bold 26px sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#2a0d10';ctx.fillStyle='#ff4a3d';ctx.strokeText('❗',p[0],p[1]-h*1.15-8+bob);ctx.fillText('❗',p[0],p[1]-h*1.15-8+bob);ctx.restore();}}
         return;}
-      if(a.kind==='nira') {if(moving&&!reduced.matches&&drawCrewWalk(ctx,'crew-nira',p[0],p[1],h,walkDistance,face))return;drawStandee(ctx,'crew-nira',p[0],p[1],h,animationTime,'📋',face,false,g.zone);return;}
+      if(a.kind==='nira') {if(moving&&!reduced.matches&&drawCrewWalk(ctx,'crew-nira',p[0],p[1],h,walkDistance,face,direction))return;drawStandee(ctx,'crew-nira',p[0],p[1],h,animationTime,'📋',face,false,g.zone);return;}
       if(!reduced.matches&&drawHeroWalk(ctx,p[0],p[1],h,moving?walkDistance:0,face,direction))return;
       drawStandee(ctx,'hero-yama',p[0],p[1],h,animationTime,'👑',face,false,g.zone);
     });

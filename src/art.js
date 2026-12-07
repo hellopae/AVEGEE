@@ -121,6 +121,11 @@ export function artUrl(key, ext = 'png', sourceZone = null) {
   // Z2-EVENTS: the same for the zone 2 story souls and Wukong (img/z2-events)
   if (Z2_ART_KEY.test(key)) return `img/z2-events/${key}.webp`;
   const z = sourceZone || (key.startsWith('hero-yama') ? (heroStyleOf() || zoneOf()) : zoneOf());
+  if (/^(crew-(nira|taan|plerng|dam|kan|boon|guard)|zone-boss|char-musashi-asia|char-home67)-walk-vertical$/.test(key)) {
+    const actor = key.slice(0, -14);
+    const name = actor.replace(/^crew-/, '');
+    return `img/crew-walk-vertical/${z}/${name}.webp`;
+  }
   if (key.endsWith('-walk')) {
     const storyWalk = storyWalkSheet(key.slice(0, -5), z);
     if (storyWalk) return storyWalk.src;
@@ -604,8 +609,24 @@ export function drawHeroWalk(ctx, x, y, h, distance, face = 1, direction = face 
   return true;
 }
 
+/** Draw the front or rear row from the distance-driven walk strip. */
+export function drawVerticalWalk(ctx, key, x, y, h, distance, direction, zone = zoneOf()) {
+  if (direction !== 'up' && direction !== 'down') return false;
+  if (!crewWalkSheet(key, zone) && !storyWalkSheet(key, zone)) return false;
+  const vertical = img(`${key}-walk-vertical`, zone);
+  if (!vertical?.naturalWidth || !vertical.naturalHeight) return false;
+  const cellW = vertical.naturalWidth / 4, cellH = vertical.naturalHeight / 2;
+  const phase = Math.floor(Math.max(0, distance) / HERO_WALK_STRIDE) % 4;
+  const width = h * cellW / cellH;
+  drawContactShadow(ctx, x, y, h);
+  ctx.drawImage(vertical, phase * cellW, direction === 'up' ? cellH : 0, cellW, cellH,
+    x - width / 2, y - h, width, h);
+  return true;
+}
+
 /** Native RGBA walk frames preserve scale and anchors; phase follows actual travel. */
-export function drawCrewWalk(ctx, key, x, y, h, distance, face = 1) {
+export function drawCrewWalk(ctx, key, x, y, h, distance, face = 1, direction) {
+  if (drawVerticalWalk(ctx, key, x, y, h, distance, direction)) return true;
   if (key === 'crew-nira' && niraRigRegion(zoneOf()) && drawNiraRigWalk(ctx, x, y, h, distance, face, zoneOf())) return true;   // E7-9 / E8: the 8-frame rig walk of every region (th, asia, west, cyberhell)
   const im = img(`${key}-walk`);
   if (!im || !im.naturalWidth || !im.naturalHeight) return false;
