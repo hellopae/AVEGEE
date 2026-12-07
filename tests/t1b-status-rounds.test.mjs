@@ -1,4 +1,4 @@
-// T1b (owner 16 Nov): freeze / hypnosis / fire put on a foe last in ROUNDS of the foe - the count is multiplied by the foe's turns per round (battle-turns.js F3).
+// T1b (owner 16 Nov): freeze / fire put on a foe last in ROUNDS of the foe - the count is multiplied by the foe's turns per round (battle-turns.js F3).
 import test from 'node:test';import assert from 'node:assert/strict';
 import {createGame} from '../src/game.js';
 const setup=(members)=>{const g=createGame();g.save=()=>true;g.onChange=()=>{};g.coin=10000;
@@ -15,16 +15,18 @@ test('T1b: a lone yama (1 foe turn a round) still freezes exactly 1 turn - nothi
  assert.equal(g.foeActsPerRound(b.foes[0].id),1);
  assert.equal(g.confirmBattleCommand('ice'),true);assert.equal(b.foes[0].stun,1);
 });
-test('T1b: hypnosis lasts the foe\'s whole round and each self-blow is its 1/n share (same total as one full blow)',()=>{
+test('T1b: hypnosis redirects one action and scales its damage like one normal blow',()=>{
  const g=setup(['taan','dam']),b=g.battle;g.abilities.hypno=true;g.mp=100;
  assert.equal(g.confirmBattleCommand('hypno'),true);
- assert.equal(b.foes[0].confuse,3);
+ assert.equal(g.foeActsPerRound(b.foes[0].id),3);
+ assert.equal(b.foes[0].confuse,1);
  g.finishBattleCommand();
  let hit=0;const hp0=b.foes[0].hp;
  for(let i=0;i<8&&b.turnQueue.remaining.length;i++){
-  const t=g.currentBattleTurn();if(t.side==='foe'){g.runEnemyTurn();g.finishBattleCommand();if(b.foes[0].confuse<3)break;}
+  const t=g.currentBattleTurn();if(t.side==='foe'){g.runEnemyTurn();g.finishBattleCommand();break;}
   else{g.confirmBattleCommand('defend');g.finishBattleCommand();}
  }
+ assert.equal(b.foes[0].confuse,0);
  hit=hp0-b.foes[0].hp;assert.ok(hit>0&&hit<=10,'a confused blow on itself is ~10/3, not 10 ('+hit+')');
 });
 test('T1c: fire lasts the foe\'s rounds (ticks = turns x its turns per round) but the TOTAL is what it was before F3',()=>{
