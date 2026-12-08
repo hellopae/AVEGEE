@@ -119,9 +119,10 @@ export function drawYamaBook(ctx,style,x,y,h,distance,direction,moving,now=perfo
   return true;
 }
 /** Frames are redrawn poses; keep one scale and foot anchor, with no breathing deformation. */
+export const swordIdleFrame = elapsed => animationFrame(elapsed,durations.sword);
 export function drawYamaSwordIdle(ctx,style,x,y,h,elapsed=performance.now(),face=1) {
   style=yamaAnimationStyle(style);
-  const frame=animationFrame(elapsed,durations.sword);
+  const frame=swordIdleFrame(elapsed);
   const combat=poses(style).combat, record=imageRecord(combat.src), image=ready(record);
   if (image) {
     drawPose(ctx,image,[combat.clips.idle[frame]],x,y,h,face);

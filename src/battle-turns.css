@@ -223,6 +223,23 @@ html.defend-shield-art .defend-shield::before,html.defend-shield-art .defend-shi
 
 /* KO-CREW (owner 6 Nov): a fallen teammate lies in the scene until the battle is over - not clickable, card greyed. */
 .arena.combat-arena .battle-squad .is-fallen,.arena.combat-arena .fig.you.ko-down{pointer-events:none}
+
+/* Rotate the painted body into its ground slot. HP and damage stay upright. */
+.arena.combat-arena .fig.foe.down{cursor:default}
+.arena.combat-arena .fig.foe.down > img:not(.fx){
+  --foe-face:1;
+  transform-origin:var(--foe-pivot,50% 50%);
+  --lying:translateY(var(--foe-drop,25%)) scaleY(.65) rotate(90deg) scaleX(var(--foe-face));
+  transform:var(--lying);
+}
+.arena.combat-arena .fig.foe.down > img.face-flip{--foe-face:-1}
+@media(prefers-reduced-motion:no-preference){
+  .arena.combat-arena .fig.foe.foe-falling > img:not(.fx){animation:foeFall .3s ease-in var(--fall-delay,0ms) both}
+}
+@keyframes foeFall{
+  from{transform:scaleX(var(--foe-face))}
+  to{transform:var(--lying)}
+}
 .battle-team-hud .battle-portrait.is-fallen{opacity:.55;pointer-events:none}
 
 /* BATTLE-LABEL-390 (12 Nov 2569, Dale): three foes on a phone shared 48 % of the width (59 px per plate): 9 px names cut in the middle of the name, "กำลังใจ 94 / 94" fell on

@@ -66,13 +66,17 @@ export async function mountCombatSprites(stage,entries){
    const rec=recordFor(a.key,a.mode),anim=rec?.modes?.[a.mode];if(!rec||!anim)continue;
    if(a.mode==='hurt'&&now<(a.startedAt||0))continue;   // O2: a hurt pose held back until a cutscene card clears — the stand-up stays meanwhile
    const elapsed=now-(a.startedAt||0);
+   const isYamaHurt=a.mode==='hurt'&&a.key.startsWith('yama:');
+   const atlasFrame=poseFrame(elapsed,anim.frames,anim.durations,!!anim.loop);
+   // A held pose keeps its pixels and placement until the pose or geometry changes.
+   if(!isYamaHurt && a.lastFrame===atlasFrame && a.lastFoot===a.foot)continue;
    const s=a.foot.h/rec.bodyHeight,w=rec.frameWidth*s,h=rec.frameHeight*s;
    const c=a.canvas.getContext('2d');
    if(a.canvas.width!==rec.frameWidth||a.canvas.height!==rec.frameHeight){a.canvas.width=rec.frameWidth;a.canvas.height=rec.frameHeight;}
    c.clearRect(0,0,rec.frameWidth,rec.frameHeight);
-   const yamaHurt=a.mode==='hurt'&&a.key.startsWith('yama:')
+   const yamaHurt=isYamaHurt
      &&drawYamaHurt(c,a.key.slice(5),rec.anchor[0],rec.anchor[1],rec.bodyHeight,elapsed,a.face);
-   const frame=yamaHurt?yamaHurtFrame(elapsed):poseFrame(elapsed,anim.frames,anim.durations,!!anim.loop);
+   const frame=yamaHurt?yamaHurtFrame(elapsed):atlasFrame;
    if(!yamaHurt){
     const im=imageFor(rec.src);if(!im)continue;
     if(a.face===-1){c.save();c.translate(rec.frameWidth,0);c.scale(-1,1);}
@@ -80,6 +84,7 @@ export async function mountCombatSprites(stage,entries){
     if(a.face===-1)c.restore();
    }
    Object.assign(a.canvas.style,{left:`${a.foot.x-rec.anchor[0]*s}px`,top:`${a.foot.y-rec.anchor[1]*s}px`,width:`${w}px`,height:`${h}px`});
+   a.lastFrame=frame;a.lastFoot=a.foot;
    a.image.style.opacity='0';for(const old of a.root.querySelectorAll('canvas:not(.combat-pose-atlas)'))old.style.opacity='0';a.root.dataset.poseMode=a.mode;a.root.dataset.poseFrame=String(frame);a.root.dataset.poseKey=a.key;
   }
   requestAnimationFrame(tick);

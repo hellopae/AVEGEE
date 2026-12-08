@@ -16,7 +16,7 @@ test('30B-2: ทีมโซน 3 หันขวามาแล้ว; เท�
   assert.equal(teamNeedsMirror('img/CyberHell/crew-plerng-cyberhell.webp'), true);
   assert.equal(teamNeedsMirror('img/West/crew-guard-west-v2.webp'), false);
   assert.equal(teamNeedsMirror('img/crew-plerng.webp'), true);
-  assert.equal(teamNeedsMirror('img/Asia/crew-guard-asia-v2.webp'), true);
+  assert.equal(teamNeedsMirror('img/Asia/crew-guard-asia-v2.webp'), false);
   assert.equal(teamFaceClass('img/West/crew-kan-west.webp'), 'face-native');
   assert.equal(teamFaceClass('img/z3-events/char-home67.webp'), 'face-native');
   assert.equal(teamFaceClass('img/Asia/crew-kan-asia.webp'), '');

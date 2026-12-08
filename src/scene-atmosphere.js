@@ -68,6 +68,7 @@ let styles=false;
 function mountStyles(){if(styles)return;styles=true;const sheet=document.createElement('style');sheet.textContent=`
 .scene-atmosphere{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:6;pointer-events:none!important;contain:strict}
 .scene-atmosphere-ground{z-index:0!important}
+.scene-weather-off>.scene-atmosphere,.scene-atmosphere-ground[hidden]{display:none!important}
 .scene-atmosphere.scene-fluid[data-blend=overlay]{mix-blend-mode:overlay}.scene-atmosphere.scene-fluid[data-blend=screen]{mix-blend-mode:screen}.scene-atmosphere.scene-fluid[data-blend=soft-light]{mix-blend-mode:soft-light}.scene-atmosphere.scene-fluid[data-blend=luminosity]{mix-blend-mode:luminosity}
 .arena .scene-atmosphere[data-context=battle]:not(.scene-atmosphere-ground){z-index:30}
 .arena>.cam-world{isolation:isolate}.arena>.battle-team-hud,.arena>.battle-boss-hud,.arena>.battle-scene-talk,.arena>.battle-timeline{z-index:10}
@@ -112,7 +113,7 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',paused=()
   for(const g of groups.values())sizeGroup(g);
   canvas.dataset.pixelBudget=String(canvas.width*canvas.height+(ground?ground.width*ground.height:0)+[...groups.values()].reduce((n,g)=>n+g.canvas.width*g.canvas.height,0));}
  const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(resize):null;observer?.observe(world);resize();
- if(!settled&&bgKey)loadSceneFxLayout().then(l=>{settled=true;scene=sceneFxFor(l,bgKey);if(scene&&groundCtx){groundCtx.setTransform(1,0,0,1,0,0);groundCtx.clearRect(0,0,ground.width,ground.height);}});
+ if(!settled&&bgKey)loadSceneFxLayout().then(l=>{settled=true;scene=sceneFxFor(l,bgKey);if(scene&&ground)ground.hidden=true;});
  /** CSS-px rectangles (world space) of the things that must stay clean; measured through the canvas' own box so the camera zoom does not matter. */
  function measureHoles(){
   const cb=canvas.getBoundingClientRect(),k=cb.width>0?width/cb.width:1;holes=[];holeK=k;
@@ -121,9 +122,17 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',paused=()
    holes.push([(r.left-cb.left)*k-4,(r.top-cb.top)*k-4,r.width*k+8,r.height*k+8]);
   }
  }
- function destroy(){if(disposed)return;disposed=true;cancelAnimationFrame(frame);observer?.disconnect();canvas.remove();ground?.remove();for(const g of groups.values())g.canvas.remove();groups.clear();active.delete(world);release();}
+ function destroy(){if(disposed)return;disposed=true;cancelAnimationFrame(frame);observer?.disconnect();canvas.remove();ground?.remove();for(const g of groups.values())g.canvas.remove();groups.clear();world.classList.remove('scene-weather-off');active.delete(world);release();}
  const state={canvas,ground,destroy,groups,stats:()=>({elapsed:shared.elapsed,width,height,pixels:+canvas.dataset.pixelBudget,disposed,fluid:player?.stats?.()||null,holes:holes.length}),holes:()=>holes};active.set(world,state);
+ let weatherVisible=true;
  function tick(now){if(disposed)return;const dialog=stage.closest('dialog');if(!world.isConnected||(dialog&&!dialog.open)){destroy();return;}
+  const enabled=weatherEnabled();
+  if(enabled!==weatherVisible){
+   weatherVisible=enabled;world.classList.toggle('scene-weather-off',!enabled);
+   heldDrawn=false;drawAt=-Infinity;
+  }
+  // An empty blend layer still makes the compositor process the entire arena.
+  if(!enabled){last=now;frame=requestAnimationFrame(tick);return;}
   const hold=paused()||document.hidden;const dt=last?Math.min(120,Math.max(0,now-last)):0;last=now;if(!hold&&!reduced.matches)shared.elapsed+=dt;
   // a held scene (pause menu, hidden tab) is drawn once more without any flash, then left alone
   if(hold&&heldDrawn){frame=requestAnimationFrame(tick);return;}
@@ -137,7 +146,6 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',paused=()
    if(on&&scene&&box){
     if(!player)player=playerFor(bgKey,scene,sceneFxLayoutNow(),background);
     const n=player.draw(groupCtx,elapsed/1000,box,{dprF:fluidDpr,W:width,H:height});canvas.dataset.fluidPieces=String(n);
-    if(groundCtx){groundCtx.setTransform(1,0,0,1,0,0);groundCtx.clearRect(0,0,ground.width,ground.height);}
    }else if(groundCtx){
     groundCtx.setTransform(1,0,0,1,0,0);groundCtx.clearRect(0,0,ground.width,ground.height);
     if(on&&wantsOldLava()&&box){

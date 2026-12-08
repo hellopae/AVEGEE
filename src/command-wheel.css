@@ -113,7 +113,7 @@
 .arena.combat-arena .foe-group .fig.foe .plate .hpbar{display:block;margin-top:3px;height:7px}
 .arena.combat-arena .foe-group .fig.foe.lunge{animation:lungeL .58s cubic-bezier(.34,1.3,.64,1)}
 .arena.combat-arena .foe-group .fig.foe.selected{box-shadow:none;background:none}   /* B1-BT8: no box - see the glow rules below */
-.arena.combat-arena .foe-group .fig.foe.down{opacity:.38;filter:grayscale(1);cursor:default}
+.arena.combat-arena .foe-group .fig.foe.down{cursor:default}
 .arena.combat-arena .target-arrow{position:absolute;bottom:100%;color:#ffe398;font:700 12px var(--font-display);text-shadow:0 2px 5px #000;white-space:nowrap}
 .prison-alert-spirits{display:flex;justify-content:center;gap:14px;margin:12px 0}
 .prison-alert-spirits img{height:clamp(90px,16vh,150px);width:25%;object-fit:contain}

@@ -469,7 +469,7 @@ setInterval(() => {
 }, 400);
 
 // ---------- ลูป ----------
-let saveAt = 0;
+let saveAt = 0, townFrozenForBattle = false;
 
 /** LOAD-01b: แผนที่ที่อยู่ใต้กล่องเต็มจอ (ต่อสู้ · สอบสวน · ชายแดน) ยังถูกวาดทุกเฟรมทั้งที่มองไม่เห็น —
  *  บนมือถือกินราว 20 ms ต่อเฟรมแบบไม่มีใครได้เห็น · กล่องที่ทึบและคลุมแคนวาสเกือบทั้งใบ (>= 85% ของพื้นที่ — เดิม 95% แต่กล่องต่อสู้ที่หน้าต่าง 1792x958 คลุมแค่ 90%)
@@ -515,10 +515,15 @@ function frame(now) {
     while (acc >= step) { acc -= step; g.step(); if (g.over || g.paused) break; }
   }
   gpuBudgetTick(now, g.zone);   // T1b: after a stay in a zone, the graphics memory of the other zones is given back
-  updateMapCamera(now);
-  render(ctx, g, now, hover, sel, mapCam.view);
-  updateTownHud(now);
-  followMarks(); drawAtk(); updateTrialBtn(); updateMobFab(); updateBossFab(); updateLupinFab(); updateFrontierFab(); updateRepairFabs(); updateEnemyPointers(now); updateTalk(); drawPauseTag();
+  // Combat pauses the town. Keep its last frame visible around the arena.
+  const battleCoversTown = !!g.battle && dlg.open;
+  if (!battleCoversTown || !townFrozenForBattle) {
+    updateMapCamera(now);
+    render(ctx, g, now, hover, sel, mapCam.view);
+    updateTownHud(now);
+    followMarks(); drawAtk(); updateTrialBtn(); updateMobFab(); updateBossFab(); updateLupinFab(); updateFrontierFab(); updateRepairFabs(); updateEnemyPointers(now); updateTalk(); drawPauseTag();
+  }
+  townFrozenForBattle = battleCoversTown;
   requestAnimationFrame(frame);
 }
 
@@ -2923,7 +2928,7 @@ function arena(title, foe, hp, act, closable, fx, helper, controls = '', squad =
         ${battleStatusHtml(f)}<span class="plate"><b>${esc(f.who)}</b><span class="sub">${f.hp <= 0 ? t('event.prisonBreak.down') : esc(f.sub || '')}</span>
           ${bar(f.hp, f.maxHp, 'foe', 'กำลังใจ')}</span>
       </button>`;
-    }).join('')}</div>` : `<div ${hp ? `data-foe-id="${esc(hp.foes?.[0]?.id)}" role="button" tabindex="0" aria-current="${!!selectedId}"` : ''} class="fig foe${hp?.foes?.[0]?.hypno ? ' signal-controlled' : ''}${hp?.foes?.[0]?.boss ? ' boss-foe' : ''}${cls('foe')}${selectedId ? ' selected is-target' : ''}">
+    }).join('')}</div>` : `<div ${hp ? `data-foe-id="${esc(hp.foes?.[0]?.id)}" role="button" tabindex="0" aria-current="${!!selectedId}"` : ''} class="fig foe${hp?.foes?.[0]?.hypno ? ' signal-controlled' : ''}${hp?.foes?.[0]?.boss ? ' boss-foe' : ''}${hp?.foes?.[0]?.hp <= 0 ? ' down' : ''}${cls('foe')}${selectedId ? ' selected is-target' : ''}">
       ${selectedId ? `<span class="target-arrow">▼ ${esc(t('event.prisonBreak.target'))}</span>` : ''}
       ${fxAt('foe')}${dmgAt('foe', hp && hp.dmg ? hp.dmg.foe : 0)}
       <img src="${foeSrc}" class="${foeFaceClass(foeSrc)}" alt="" onerror="this.onerror=null;this.src='${hp?.foes?.[0]?.boss ? bossFallback : 'img/spirit7.webp'}'">
@@ -2967,7 +2972,8 @@ function actionCutsceneSrc(k) {
 const GUIDE_CUTSCENE = Object.freeze({ th:'img/zone-boss-cutscene.webp' });
 function crewCutsceneSrc(k) {
   if(k==='guide'){const src=GUIDE_CUTSCENE[g.battleActors().find(a=>a.guestGuide)?.homeZone];return src?{src,fallback:null}:null;}
-  const actor = g.roster[k] || (k === 'guard' ? g.guard : null), kind = actor?.kind || k, zone = actor?.homeZone || g.zone;
+  const actor = g.roster[k] || (k === 'guard' ? g.guard : g.battleActors().find(a => a.id === k || a.k === k));
+  const kind = actor?.kind || actor?.k || k, zone = actor?.homeZone || g.zone;
   const scene = regionalCrewCutscene(kind, zone);
   return { src:scene.src, fallback:scene.regional ? artUrl(`crew-${kind}`, 'png', zone) : null };
 }
@@ -4608,21 +4614,40 @@ function openBattle(after) {
 
   const dashRoot = () => dash && (dash.side === 'you'
     ? allyImg(dash.key)?.closest('[data-crew-pick]') : foeImg(dash.key)?.closest('.fig.foe'));
-  const applyDashPosition = () => {
-    const root = dashRoot(); if (!root) return;
-    root.classList.add('battle-dashing');
-    root.dataset.dashPhase = dash.returning ? 'return' : dash.hit ? 'hit' : dash.posed ? 'attack' : 'outbound';
-    root.style.setProperty('translate', `${dash.position.x}px ${dash.position.y}px`, 'important');
-    // The foot determines occlusion while crossing the formation (HUD remains above the world).
-    const stage = dlg.querySelector('.combat-arena');
-    const depth = foot => String(5 + Math.round(20 * foot / (stage?.offsetHeight || 1)));
-    for (const item of dash.depths) {
-      const el = item.side === 'you' ? allyImg(item.key)?.closest('[data-crew-pick]') : foeImg(item.key)?.closest('.fig.foe');
-      el?.style.setProperty('z-index', depth(item.foot), 'important');
+  const applyDashPosition = (stage = null) => {
+    if (!dash) return;
+    // paint replaces the actor elements, and a refit can resize the arena. Read layout only at those boundaries.
+    if (stage || !dash.view) {
+      stage ??= dlg.querySelector('.combat-arena');
+      if (!stage?.isConnected) return;
+      const root = dashRoot();
+      if (!root) { dash.view = null; return; }
+      const height = stage.offsetHeight || 1;
+      const depth = foot => String(5 + Math.round(20 * foot / height));
+      const standing = [];
+      for (const item of dash.depths) {
+        const el = item.side === 'you' ? allyImg(item.key)?.closest('[data-crew-pick]') : foeImg(item.key)?.closest('.fig.foe');
+        if (el && el !== root) standing.push({ el, z:depth(item.foot) });
+      }
+      dash.view = { root, depth, standing };
+      root.classList.add('battle-dashing');
     }
-    root.style.setProperty('z-index', depth(dash.source.b + dash.position.y), 'important');
+    const view = dash.view, { root } = view;
+    const phase = dash.returning ? 'return' : dash.hit ? 'hit' : dash.posed ? 'attack' : 'outbound';
+    if (root.dataset.dashPhase !== phase) root.dataset.dashPhase = phase;
+    const { x, y } = dash.position;
+    if (x !== view.x || y !== view.y) {
+      root.style.setProperty('translate', `${x}px ${y}px`, 'important');
+      view.x = x; view.y = y;
+    }
+    // Camera cues and formation fitting can also set inline depth. Read inline styles without forcing layout.
+    for (const { el, z } of view.standing) {
+      if (el.style.zIndex !== z) el.style.setProperty('z-index', z, 'important');
+    }
+    const z = view.depth(dash.source.b + y);
+    if (root.style.zIndex !== z) root.style.setProperty('z-index', z, 'important');
   };
-  const runDash = async ({ side = 'you', key, targetImage, contact, pose, travel, onHit, onFinish, action, crew, displayOnly = false, visualSkill = null }) => {
+  const runDash = async ({ side = 'you', key, targetImage, contact, pose, travel, onHit, onFinish, action, cardAction = action, crew, displayOnly = false, visualSkill = null }) => {
     const b = g.battle, stage = dlg.querySelector('.combat-arena');
     if (!b || !stage) return;
     phase = side; phaseAt = Date.now(); commandMenuOpen = false;
@@ -4652,9 +4677,10 @@ function openBattle(after) {
     dash = { side, key, depths, actor:side === 'you' ? g.battleActors().find(a => keyOfActor(a.id) === key) : null, source:source || { b:0 }, position:{ x:0, y:0 }, posed:false, hit:false };
     fxNow = null; fxHandled = true; if (!displayOnly) { b.dmg = {}; b.mid = null; b.helper = null; } paint();
     // Guard also takes the melee path: show his own cutscene before launching, then pay/hit only at contact.
-    if (!displayOnly && side === 'you' && ['guard', 'flameCharge'].includes(action)) await battleCutscenes.wait(cutsceneSource(action));
+    const showMeleeCard = !displayOnly && side === 'you' && (action.startsWith('crew:') || ['guard', 'flameCharge'].includes(action));
+    if (showMeleeCard) await battleCutscenes.wait(cutsceneSource(cardAction));
     if (g.battle !== b || !dlg.open) return;
-    const leadIn = !displayOnly && side === 'you' && ['guard', 'flameCharge'].includes(action) && playActionCutscene(action) ? ACTION_CUT_MS : 0;
+    const leadIn = showMeleeCard && playActionCutscene(cardAction) ? ACTION_CUT_MS : 0;
     // B1-BT2b/BT2a (owner 3 Dec: "everyone runs a little past the foe", "Yama vanishes for a while"): the distance above was measured BEFORE the paint() that
     // gives the runner `.turn-forward` (a teammate who is not the actor on turn steps forward by --turn-step-x the moment it runs - Yama does it in his own combo slot), so each
     // runner overshot by exactly that step and came to rest INSIDE the foe's picture, drawn under it (that was the "vanishing"). Measure again now that the layout has settled,
@@ -4977,7 +5003,7 @@ function openBattle(after) {
       if (!seen.start) { seen.start = true; playWatsonBattleScan(); } else if (b.halfSaid && !seen.half) { seen.half = true; playWatsonBattleScan(); }
     }
     if (b.sceneBiome !== 'water-cave') mountSceneAtmosphere(stage,{zone:g.zone,context:'battle',paused:()=>userPaused||document.hidden});          // M1: the camera keeps its own state across repaints; re-bind it to the fresh scene before anything measures (camera first, then the fx canvas)
-    applyDashPosition();
+    applyDashPosition(stage);
     if (!phase) clearMoveName(); else renderMoveName();
     attachBattleFx(stage); stage.classList.toggle('fx-handled', fxHandled && !!phase);
     stage.insertAdjacentHTML('beforeend', acts);
@@ -5094,10 +5120,20 @@ function openBattle(after) {
       ? crewBattleKey(g.battleActors().find(c=>c.id===b.actorId)||b.helper||{})
       : phase==='you'&&!fxNow?.crew&&fxNow?.side==='foe'&&['atk','flameCharge'].includes(fxNow?.action) ? 'you' : null;
     if (dash) formationMotion.attackKey = null;
-    const fitTeam = () => stage._battleSpriteFit = fitBattleSprites(stage, heroFace(), 0, formationMotion).then(result => { stage._combatResize?.(); applyDashPosition(); return result; });
+    const fitTeam = () => stage._battleSpriteFit = fitBattleSprites(stage, heroFace(), 0, formationMotion).then(result => { stage._combatResize?.(); applyDashPosition(stage); return result; });
+    for (const foe of view.foes || []) {
+      const key = 'foe:' + foe.id;
+      const state = koPhase(koTrackOf(b), key, foe.hp <= 0, Date.now());
+      if (state !== 'fall') continue;
+      const root = stage.querySelector(`[data-foe-id="${CSS.escape(String(foe.id))}"]`);
+      if (root) {
+        root.classList.add('foe-falling');
+        root.style.setProperty('--fall-delay', (koSince(b,key) - Date.now()) + 'ms');
+      }
+    }
     fitTeam();
     aimFoeLunge();   // FB3-BT8a: every repaint builds fresh elements (the animation restarts), so the measured distance is handed to them each time, after the layout is back
-    mountNiraCombatSprite(stage,g.zone,b,phase,fitTeam,()=>{const cut=dlg.querySelector('.action-cutscene');return cut?Date.now()+Math.max(0,Math.round(ACTION_CUT_MS*.88)-(Date.now()-phaseAt)):0;});
+    mountNiraCombatSprite(stage,g.zone,b,phase,fitTeam,()=>{const cut=dlg.querySelector('.action-cutscene');return cut?Date.now()+Math.max(0,Math.round(ACTION_CUT_MS*.88)-(Date.now()-phaseAt)):0;},dash?.poseAt || phaseAt || Date.now());
     if (dash) stage.querySelectorAll('.lunge').forEach(el => el.classList.remove('lunge'));
     cameraSync(b, !!(b.over || prepOn), activeKey);
     stage._battleSpriteFit.then(() => {
@@ -5489,7 +5525,7 @@ function openBattle(after) {
         const charge = k === 'flameCharge';   // B1-BT1a: no sword frames - the body of fire reaches the foe, holds the pose a moment, then runs home
         const contact = charge ? 220 : who.id === 'you' ? swordContactMs(SWORD_FRAME_MS) : poseContactMs(poseDurations(atlas)) || 260;
         const durations = poseDurations(atlas);
-        runDash({ key:keyOfActor(who.id), targetImage:foeImg(g.battle.selectedFoeId), action:k,
+        runDash({ key:keyOfActor(who.id), targetImage:foeImg(g.battle.selectedFoeId), action:k, cardAction:action,
           crew:who.id === 'you' ? null : who.k, contact,
           pose:charge ? 900 : who.id === 'you' ? SWORD_DURATION_MS : durations?.reduce((a,b)=>a+b,0) || 580,
           onHit:() => g.confirmBattleCommand(action, recipient),

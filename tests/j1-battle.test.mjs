@@ -43,7 +43,7 @@ test('J1 rage assets expect J2 filenames and retain real charge pose fallback',(
 });
 test('J1 direction audit: every standing team sprite renders right using independent image audit',()=>{
  // Right-facing raw pixels observed in the 24-image sheet; all remaining files face left.
- const right={th:['guard'],asia:[],west:['taan','plerng','kan','boon','dam','guard'],cyberhell:[]};
+ const right={th:['guard'],asia:['guard'],west:['taan','plerng','kan','boon','dam','guard'],cyberhell:[]};
  const dirs={th:['',''],asia:['Asia/','-asia'],west:['West/','-west'],cyberhell:['CyberHell/','-cyberhell']};
  for(const [z,[dir,suffix]] of Object.entries(dirs))for(const k of ['taan','plerng','kan','boon','dam','guard']){
   let src=`img/${dir}crew-${k}${suffix}.webp`;if(!existsSync(new URL('../'+src,import.meta.url)))src=src.replace('.webp','-v2.webp');

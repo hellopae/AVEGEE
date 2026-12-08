@@ -72,7 +72,7 @@ function loadSheet(zone) {
       const ctx = canvas.getContext('2d'), frames = [];
       // O2 I: drop the neighbour-cell leaks (see stripNeighbourLeaks) from an in-memory copy; unreadable canvas = use the sheet as is.
       let source = image;
-      try {
+      if (!niraSheetIsV2(zone)) try {
         const whole = document.createElement('canvas'); whole.width = image.naturalWidth; whole.height = image.naturalHeight;
         const wctx = whole.getContext('2d'); wctx.drawImage(image,0,0);
         const pixels = wctx.getImageData(0,0,whole.width,whole.height);
@@ -83,10 +83,10 @@ function loadSheet(zone) {
         for(let col=0;col<4;col++) {
           ctx.clearRect(0,0,canvas.width,canvas.height);
           ctx.drawImage(source,col*canvas.width,row*canvas.height,canvas.width,canvas.height,0,0,canvas.width,canvas.height);
-          frames[row].push(canvas.toDataURL());
+          frames[row].push(new Promise(done => canvas.toBlob(blob => done(blob && URL.createObjectURL(blob)))));
         }
       }
-      resolve(frames);
+      Promise.all(frames.map(row => Promise.all(row))).then(rows => resolve(rows.flat().every(Boolean) ? rows : null));
     };
     image.onerror = () => resolve(null); image.src = source;
   }));
@@ -94,15 +94,14 @@ function loadSheet(zone) {
 }
 
 /** holdUntil (optional) = () => epoch ms before which the hurt row must not start (a full-screen cutscene card is covering the arena). */
-export function mountNiraCombatSprite(stage, zone, battle, phase, refit, holdUntil = null) {
-  if (!isFrontierDuoBattle(battle)) return;
+export function mountNiraCombatSprite(stage, zone, battle, phase, refit, holdUntil = null, poseAt = Date.now()) {
   const image = stage.querySelector('.battle-squad [data-crew-pick="nira"] img, .battle-squad [data-crew-pick="global:nira"] img');
   if (!image) return;
   const niraActing = phase === 'you' && battle.helper?.k === 'nira';
   const hurtIds=new Set([...(battle.dmg?.hitActors||[]).map(actor=>actor.id),battle.dmg?.hitActor?.id,battle.dmg?.targetActorId].filter(Boolean));
   const hurt = phase === 'foe' && (hurtIds.has('nira')||hurtIds.has('global:nira')||(battle.dmg?.crew>0&&battle.dmg?.hitActor?.k==='nira'));
   const pose = niraActing ? battle.helper.pose || 'attack' : hurt ? 'hurt' : 'idle';
-  const start = Date.now(), reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const start = poseAt, reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   loadSheet(zone).then(frames => {
     if (!frames || !image.isConnected) return;
     // O2/P9: facing. v2 sheets are drawn facing RIGHT, toward the enemies, in every row, so every pose opts out of the squad's ally mirror
@@ -113,14 +112,14 @@ export function mountNiraCombatSprite(stage, zone, battle, phase, refit, holdUnt
     const tick = () => {
       if (!image.isConnected) return;
       const now = Date.now(), waiting = now < hold;
-      const frame = waiting ? niraCombatFrame('idle',reduced ? 0 : now-start) : niraCombatFrame(pose,reduced ? 0 : now-(hold || start));
+      const frame = waiting ? niraCombatFrame('idle',reduced ? 0 : now-start) : niraCombatFrame(pose,reduced ? (pose === 'attack' ? 300 : 0) : now-(hold || start));
       const cell = frame.row * 4 + frame.column;
       if (cell !== previous) {
         const first = previous < 0; previous = cell;
         if(first) image.addEventListener('load',() => refit?.(),{once:true});
         image.src = frames[frame.row][frame.column];
       }
-      if (!reduced) requestAnimationFrame(tick);
+      if (!reduced || waiting) setTimeout(tick, waiting ? Math.min(150, hold-now) : 150 - (now-(hold || start)) % 150);
     };
     tick();
   });

@@ -1,7 +1,7 @@
 import { SWORD_SHEETS } from './yama-sword-v2-assets.js?v=20261009-f2-merge-f3-f4-sala-books';
 import { SWORD_RIGS } from './yama-sword-rig-assets.js';
 import { weaponSpriteSrc } from './weapons.js';
-import { drawYamaSwordIdle } from './yama-animation.js?v=20261015-live-v1';
+import { drawYamaSwordIdle, swordIdleFrame } from './yama-animation.js?v=20261015-live-v1';
 export { drawYamaSwordIdle } from './yama-animation.js?v=20261015-live-v1';
 
 // One physical slash, synchronized to the existing 580 ms battle lunge.
@@ -124,8 +124,10 @@ export function mountBattleSword(stage, style, startedAt, weapon = null) {
       const w = standing.naturalWidth * scale, h = standing.naturalHeight * scale;
       const x0 = r.left - ar.left + (r.width-w)/2, y0 = r.top - ar.top + r.height-h;
       // O2 K: back the canvas at device resolution (it used to be CSS px, so a Retina screen stretched it 2x and Yama looked soft next to the crew)
-      const dpr = canvasScale(); canvas.width = Math.ceil(w*3*dpr); canvas.height = Math.ceil(h*2*dpr);
-      ctx.setTransform(dpr,0,0,dpr,0,0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      const dpr = canvasScale(), width = Math.ceil(w*3*dpr), height = Math.ceil(h*2*dpr);
+      if (canvas.width !== width) canvas.width = width;
+      if (canvas.height !== height) canvas.height = height;
+      ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,width/dpr,height/dpr); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
       Object.assign(canvas.style, { left:`${x0-w}px`, top:`${y0-h}px`, width:`${w*3}px`, height:`${h*2}px` });
       const flipped = getComputedStyle(standing).transform.startsWith('matrix(-1');
       const center = flipped ? 1-box.center : box.center;
@@ -149,6 +151,7 @@ export function mountBattleSwordIdle(stage, style) {
   // FB2-v2: every repaint builds a fresh canvas that is only drawn on the next frame — in that gap the standing-with-book picture showed for 1-2 frames
   // (the "Yama flips to the small book pose" flicker). Once the sword idle has drawn once, hide the reference picture at mount time.
   if(swordIdleDrawn)standing.style.visibility='hidden';
+  let lastFrame=-1,lastWidth=0,lastHeight=0,lastFlip=false,lastDpr=0;
   const render=()=>{
     if(!canvas.isConnected)return;
     if(standing.complete && standing.naturalWidth){
@@ -158,13 +161,18 @@ export function mountBattleSwordIdle(stage, style) {
       const x0=r.left-ar.left+(r.width-w)/2,y0=r.top-ar.top+r.height-h;
       const dpr=canvasScale(),width=Math.ceil(w*3*dpr),height=Math.ceil(h*2*dpr);
       // O2 K: device-resolution backing store + high-quality downscale (the 640px frames are drawn ~3x smaller than their source)
-      if(canvas.width!==width || canvas.height!==height){canvas.width=width;canvas.height=height}
-      ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-      ctx.clearRect(0,0,w*3,h*2);
       Object.assign(canvas.style,{left:`${x0-w}px`,top:`${y0-h}px`,width:`${w*3}px`,height:`${h*2}px`});
       const flipped=getComputedStyle(standing).transform.startsWith('matrix(-1');
-      if(drawYamaSwordIdle(ctx,style,w*(1+(flipped?1-box.center:box.center)),h*(1+box.bottom),h*(box.bottom-box.top))){
-        standing.style.visibility='hidden';canvas.dataset.animated='true';swordIdleDrawn=true;
+      const now=performance.now(),frame=swordIdleFrame(now);
+      if(frame!==lastFrame || w!==lastWidth || h!==lastHeight || flipped!==lastFlip || dpr!==lastDpr){
+        if(canvas.width!==width)canvas.width=width;
+        if(canvas.height!==height)canvas.height=height;
+        ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+        ctx.clearRect(0,0,width/dpr,height/dpr);
+        if(drawYamaSwordIdle(ctx,style,w*(1+(flipped?1-box.center:box.center)),h*(1+box.bottom),h*(box.bottom-box.top),now)){
+          lastFrame=frame;lastWidth=w;lastHeight=h;lastFlip=flipped;lastDpr=dpr;
+          standing.style.visibility='hidden';canvas.dataset.animated='true';swordIdleDrawn=true;
+        }
       }
     }
     requestAnimationFrame(render);

@@ -12,7 +12,7 @@
 /** ภาพฝั่งเราที่วาดหันขวามาอยู่แล้ว → ห้ามพลิก */
 export const TEAM_DRAWN_FACING_RIGHT = new Set([
   'hero-yama-west', 'hero-yama-west-atk-R',
-  'zone-boss-guide',
+  'zone-boss-guide', 'crew-guard-asia', 'guard-vanhelsing-west', 'guard-watson03', 'crew-boon-west-f',
   'char-home67', // The revised map and battle standee faces right, like his walking frames.
   'crew-guard', 'crew-taan-west', 'crew-plerng-west', 'crew-kan-west', 'crew-boon-west', 'crew-dam-west', 'crew-guard-west',   // โซน 3: ใบงาน 30B #12/#28
   // FB3-EV5 (owner 26 Nov: a called helper stands in OUR team and must face right): the helpers' battle pictures, judged one by one from the drawing (sheet Output/Review/2026-11-26-fb3-t4/facing-summon.jpg).
@@ -68,10 +68,7 @@ export const ATLAS_IDLE_DRAWN_FACING_RIGHT = new Set(['boss:th:zone-boss', 'boss
  *  Judged one by one from the drawing (sheet Output/Review/2026-12-04-b1/BT3a-crew-idle-facing.png). Listed here = drawn facing left -> mirrored on our side.
  *  Pictures that stand square to the camera are NOT listed (a mirror would change nothing). A redrawn standing picture that faces right -> delete its line. */
 export const CREW_IDLE_ATLAS_DRAWN_FACING_LEFT = new Set([
-  'crew:th:dam', 'crew:th:taan', 'crew:th:guard',
   'crew:asia:dam', 'crew:asia:taan', 'crew:asia:plerng', 'crew:asia:boon', 'crew:asia:kan', 'crew:asia:guard',
-  'crew:west:dam', 'crew:west:boon', 'crew:west:kan', 'crew:west:guard',
-  'crew:cyberhell:taan', 'crew:cyberhell:guard',
 ]);
 /** Our crew's pose atlas: face = -1 mirrors. Standing pictures drawn facing left are mirrored; attack / hurt / ko are drawn facing right already. */
 export const teamAtlasFace = (key, mode) => mode === 'idle' && CREW_IDLE_ATLAS_DRAWN_FACING_LEFT.has(String(key)) ? -1 : 1;
