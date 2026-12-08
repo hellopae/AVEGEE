@@ -20,6 +20,6 @@ test('T3/11: the four ordinary-foe moves use R1 D1 names and lines (TH + EN), "n
   assert.deepEqual(all.map(s => s.name.en), ['Wailing Horde', 'Frenzied Smash', 'Echoing Spite', 'Last Gasp Strike']);
   for (const s of all) { assert.match(s.warnText.th, /รอบหน้า/); assert.match(s.warnText.en, /next round/); assert.ok(!/["“”]/.test(s.warnText.th + s.useText.th), 'no speech marks'); }
 });
-test('T3/11: ice / hypnosis texts say a full round', () => {
+test('T3/11: ice text says a full round', () => {
   assert.match(t('profile.power.ice'), /หนึ่งรอบเต็ม/);
 });

@@ -411,7 +411,7 @@ export const CREW_POWER = {
             name:'เพลิงพิพากษา', icon:'img/ui/power-fire.webp', jobIcon:'img/ui/job-subdue.webp', tint:'#e8832e', kind:'fire' },
   dam:    { dmg: 35, trainDmg: 2, desc: 'โจมตีช่วย',
             name:'คมดาบ', icon:'img/ui/power-blade.webp', jobIcon:'img/ui/job-crowd.webp', tint:'#6f93b5', kind:'strike' },
-  // สะกดจิต — ไม่ได้ทำดาเมจตรง แต่ทำให้ศัตรูมึน 1 เทิร์น (ฟาดใส่ตัวเองแทนฟาดยมบาทน้อย · ศัตรูลงมือกี่เทิร์นต่อรอบก็มึนทุกเทิร์นของรอบนั้น)
+  // สะกดจิต — ศัตรูเป้าหมายฟาดใส่ตัวเองหนึ่งครั้งในเทิร์นถัดไป แล้วสถานะจะหมด
   kan:    { confuse: 1, desc: 'สะกดจิต — ศัตรูหนึ่งตัวฟาดตัวเองในเทิร์นถัดไป',
             name:'พลังสะกดจิต', icon:'img/ui/power-hypno.webp', jobIcon:'img/ui/job-reveal.webp', tint:'#8a5fc7', kind:'hypno' },
   boon:   { heal: 50, desc: 'ฟื้นบารมี',
