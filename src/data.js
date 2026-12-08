@@ -1965,7 +1965,7 @@ export const ZONE_EVENTS = {
   th: [{ k:'prisonBreak', atCases:3, mode:'group',
     title:{ th:'วิญญาณแหกคุก', en:'Prison break' },
     alert:{ th:'มีวิญญาณแหกคุกออกมาหลายตน', en:'Several spirits have escaped' },
-    foes:[{ sp:'spirit', count:3, hp:30, atk:[5, 8] }],
+    foes:[{ sp:'spirit7', count:3, hp:30, atk:[5, 8] }],
     reward:{ coin:75, order:2 }, lose:{ hp:9, order:4 } },
   // Z1-EVENTS (owner 13 Nov 2026): case 9 · three demon waves, then the border boss as the closing encounter.
   // The last row is the boss; game.js frontierBreachFoes() labels it as the boss, not as a numbered wave.

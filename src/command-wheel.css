@@ -240,9 +240,9 @@
 #title button.title-action{justify-content:flex-start;text-align:left}
 #title button.title-action .label{align-items:flex-start;text-align:left}
 #title .title-secondary{display:none}
-dialog#dlg .modal-corner-close{all:unset;box-sizing:border-box;position:absolute;right:12px;top:10px;width:42px;height:42px;cursor:pointer;z-index:100;display:grid;place-items:center}
-dialog#dlg .modal-corner-close img{width:100%;height:100%;object-fit:contain}
-dialog#dlg .modal-corner-close:hover{filter:brightness(1.2)}
+dialog:is(#dlg,.help-modal) .modal-corner-close{all:unset;box-sizing:border-box;position:absolute;right:12px;top:10px;width:42px;height:42px;cursor:pointer;z-index:100;display:grid;place-items:center}
+dialog:is(#dlg,.help-modal) .modal-corner-close img{width:100%;height:100%;object-fit:contain}
+dialog:is(#dlg,.help-modal) .modal-corner-close:hover{filter:brightness(1.2)}
 dialog#dlg:has(> .modal-corner-close) .x[data-close]{display:none}
 dialog.pause-modal[open]{width:min(560px,calc(100vw - 32px));max-width:560px;min-height:270px;padding:28px;background:#1b0d13;border:1.5px solid #d8ad62;box-shadow:0 20px 80px #000b}
 .pause-head{display:flex;align-items:center;gap:22px;padding:0 50px 0 4%;margin-bottom:42px}

@@ -497,7 +497,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   // ความลึกของอาคารใช้ depthOf (ขอบหลังของแถบฐานที่วัดจากพิกเซลจริง) ไม่ใช่ def.by
   // เหตุผลเต็มอยู่ที่ depthOf ใน art.js — โดยย่อ: by คือขอบหน้าสุดของสไปรท์
   // ใช้เรียงแล้วคนที่ยืนบนลานหน้าอาคารจะถูกวาดก่อนอาคารเสมอ = หายไปทั้งตัว
-  for (const st of g.stations) at(depthOf(st.def), () => drawStation(ctx, g, st, t));
+  for (const st of g.stations) at(depthOf(st.def), () => drawStation(ctx, g, st, t, reduced));
   // ทุกสาขามีด่านชายแดนของตัวเอง ใช้ประตูผังเดียวกันแต่เก็บระลอกแยกโซน
   at(depthOf(FRONTIER), () => drawBuilding(ctx, FRONTIER, t, UI_SCALE_MAP));
 
@@ -1028,7 +1028,7 @@ export function daisDepthY(zone) {
 /** อาคารหนึ่งหลังบนแผนที่ — รวมนั่งร้านตอนกำลังสร้าง และไฟไหม้ตอนผีมาเผา */
 /** N3b: a station drawn mirrored in the zone 2 city carries its scaffold and its flames to the mirrored side (other zones keep theirs as they were). */
 const mirrored = (g, d) => !!d.flip && g.zone === 'asia';
-function drawStation(ctx, g, st, t) {
+function drawStation(ctx, g, st, t, reduced) {
   const d = st.def;
   if (st.build) {                                   // กำลังก่อสร้าง — นั่งร้าน + แถบเวลา
     const left = st.workerWork?st.workerWork.remaining:Math.max(0, st.build - Date.now());
@@ -1055,11 +1055,13 @@ function drawStation(ctx, g, st, t) {
   }
   drawBuilding(ctx, d, t, UI_SCALE_MAP);
   // FX5 (owner 23:40): the canteen carries no map label (the painted building says what it is); its button / interaction are unchanged
-  if (d.k === 'tarang' && prisonEventBurning(g)) {
+  const prisonFire = d.k === 'tarang' && prisonEventBurning(g);
+  const fireTime = reduced || g.paused ? 0 : t;
+  if (prisonFire) {
     // flames climb from the base to the roofline (smaller sprites so the building stays readable)
     const bw = d.bw || 180, top = topOf(d) ?? d.by - bw, mid = (d.by + top) / 2;
     [[-.3,d.by-6,60],[0,d.by-6,68],[.3,d.by-6,60],[-.2,mid+14,54],[.2,mid+14,54],[0,top+44,56]]
-      .forEach(([fx,fy,fw],i) => drawFire(ctx, d.bx + fx * bw, fy, fw, t + i*350, 2));
+      .forEach(([fx,fy,fw],i) => drawFire(ctx, d.bx + fx * bw, fy, fw, fireTime + i*350, 2));
   }
   if (st.repair) {
     const builder = g.crew.find(c => c.buildK === d.k);
@@ -1067,12 +1069,20 @@ function drawStation(ctx, g, st, t) {
       : `🔧 กำลังซ่อม ${Math.round(Math.max(0, 1 - (st.repair - Date.now()) / REPAIR_TIME) * 100)}%`,
       d.bx, d.by + 34, MAP_NAME_SIZE, '#ffe7c4', 3);
   }
-  if (st.fire > 0) {                                // ผีกำลังเผาอยู่ — ไฟไต่ขึ้นตามความเสียหาย
+  if (st.fire > 0) {
     const bw = d.bw || 180;
-    const n = 1 + Math.round(st.fire / 34);
-    if (g.mobs.some(m => m.at === d.k)) for (let i = 0; i < n; i++)
-      drawFire(ctx, d.bx + (mirrored(g, d) ? -1 : 1) * (i - 1) * (bw * 0.28), d.by - 6, 34 + st.fire * 0.22, t + i * 400, 3);
-    const q = 0.5 + 0.5 * Math.sin(t / 150);
+    const top = topOf(d) ?? d.by - bw;
+    if (!prisonFire) {
+      const strength = Math.min(1, st.fire / MOB.burnMax);
+      const count = 1 + Math.ceil(strength * 2);
+      const width = Math.max(42, Math.min(115, bw * (.14 + strength * .11)));
+      for (let i = 0; i < count; i++) {
+        const across = i - (count - 1) / 2;
+        const height = i % 2 === 0 ? .39 : .62;
+        drawFire(ctx, d.bx + across * bw * .23, d.by + (top - d.by) * height, width, fireTime + i * 410, 2);
+      }
+    }
+    const q = 0.5 + 0.5 * Math.sin(fireTime / 150);
     ctx.save(); ctx.globalAlpha = 0.55 + q * 0.45;
     label(ctx, '⚠️', d.bx, (topOf(d) ?? d.by - (d.bw || 180)) - 18, 34, '#ff6a4a');
     ctx.restore();

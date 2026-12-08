@@ -3432,7 +3432,7 @@ const API = {
     const kind = this.zone === 'west' ? 10 : this.zone === 'cyberhell' ? 11 : this.zone === 'asia' ? 6 : 0;
     const p = nearestWalk(760, 680) || [760, 680];
     this.mobs.push({ id:SEQ++, x:p[0], y:p[1], hp:MOB.hp, kind, eventKey:key,
-      eventArt:this.zone === 'th' && key === 'prisonBreak' ? 'spirit7' : null });
+      eventArt:this.zone === 'th' && key === 'prisonBreak' ? ZONE_EVENTS.th[0].foes[0].sp : null });
   },
   devaTestStatus(zone = this.zone) {
     return this.zoneEvents[zone]?.devaTest || 'locked';
@@ -3919,15 +3919,11 @@ const API = {
   startPrisonBreak() {
     if (bossJusticeActive(this)) return null;
     if (this.zone !== 'th' || this.battle || this.over || this.prisonBreakStatus() !== 'pending') return null;
-    const event = ZONE_EVENTS.th[0];
-    const spirits = [1, 2, 3, 4, 5, 6, 7];
-    for (let i = spirits.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [spirits[i], spirits[j]] = [spirits[j], spirits[i]];
-    }
-    const foes = spirits.slice(0, 3).map((sp, i) => ({ id:`prison-${i + 1}`, who:t('event.prisonBreak.foe'),
-      sub:`${i + 1}/3`, sp, hp:event.foes[0].hp, maxHp:event.foes[0].hp,
-      atk:event.foes[0].atk, stun:0, confuse:0 }));
+    const { sp, count, hp, atk } = ZONE_EVENTS.th[0].foes[0];
+    const foes = Array.from({ length:count }, (_, i) => ({
+      id:`prison-${i + 1}`, who:t('event.prisonBreak.foe'), sub:`${i + 1}/${count}`,
+      sp, hp, maxHp:hp, atk, stun:0, confuse:0
+    }));
     this.zoneEvents.th.prisonBreak = 'active';
     this.fights++;
     this.battle = prepareBattle({ kind:'prisonBreak', foes, selectedFoeId:foes[0].id,

@@ -36,7 +36,7 @@ import {pendingBossGuideGrant,acknowledgeBossGuideGrant,bossPierRetired,bossGuid
 import {bossJusticeCase,bossJusticeActors,bossJusticeActive,bossJusticeStations,bossJusticeCrew,bossJusticeAnswer,interrogateBoss,mirrorBoss,sentenceBoss,releaseBoss} from './boss-justice.js';
 import {workerSupplyBlocked,bindWorkersPanel,canteenPanelHtml} from './worker-ui.js';
 import {BUILD_PLAN,hireRank,recommendedHire,unlockedAtLevel,lockedByEvent} from './unlocks.js';
-import {mountInterrogationStyles,spiritNameHtml,keeperCurrentJob,keeperBlockLabel,keeperSuitText,keeperCaseGuideHtml,pressReaction,kanOrbHtml,bindKanClue,teamReportsHtml,bindTeamReports,onceFeedbackDismiss} from './interrogation-ui.js';
+import {mountInterrogationStyles,spiritNameHtml,keeperCurrentJob,keeperBlockLabel,keeperSuitText,pressReaction,kanOrbHtml,bindKanClue,teamReportsHtml,bindTeamReports,onceFeedbackDismiss} from './interrogation-ui.js';
 mountInterrogationStyles();
 import { koTrackOf, koPhase, koClass, koSince, hasKoPose } from './battle-ko.js';
 import { mountCombatSprites, bossSpriteKey } from './combat-sprites.js?v=night-v1';
@@ -1971,7 +1971,7 @@ const eventAlertMainHtml = (title, description, art, actionsHtml, { note = '', e
 
 function openPrisonAlert() {
   openEventAlert('prisonBreak', t('event.prisonBreak.title'), t('event.prisonBreak.alert'),
-    'img/spirit7.webp', t('event.prisonBreak.go'), () => {
+    storyFoeArt(ZONE_EVENTS.th[0].foes[0].sp), t('event.prisonBreak.go'), () => {
       if (g.startPrisonBreak()) { prisonTried = true; openBattle(); }
     }, true);
 }
@@ -2644,8 +2644,8 @@ function guideCards(html) {
   const content = template.innerHTML;
   return `<section class="guide-card"><h3>${esc(heading)}</h3>${content}</section>`;
 }
-function openHelp(initialTab = 'guide') {
-  modal(`<div class="help-source" hidden><h2>วิธีเล่น</h2>
+function openHelp(initialTab = 'guide', fromTrial = false) {
+  const html = `<div class="help-source" hidden><h2>วิธีเล่น</h2>
     <p style="line-height:var(--leading-body);font-size:var(--text-sm)">
     ท่านคือยมบาทมือใหม่ที่พ่อส่งมาคุมนรกโซนไทย งานคือ <b>พิพากษาให้ตรงกรรม</b> ไม่ใช่ลงโทษให้แรงที่สุด<br>
     <span style="color:var(--muted-foreground);font-size:var(--text-xs)">
@@ -2701,7 +2701,8 @@ function openHelp(initialTab = 'guide') {
       ${sentencingChapters.filter(ch => ch !== sentenceColorGuide).map(ch => `<li>${ch}</li>`).join('')}${clockUnlocked() ? `<li>${clockGuide}</li>` : ''}
     </ol>
     <p style="font-size:var(--text-xs);color:var(--muted-foreground)">เกมบันทึกเองอัตโนมัติทุกไม่กี่วินาที ปิดแล้วเปิดใหม่เล่นต่อได้</p></div>
-    <div class="help-reader"></div>`, d => {
+    <div class="help-reader"></div>`;
+  const render = d => {
       const source = d.querySelector('.help-source');
       for (const duplicate of source.querySelectorAll('[data-handbook-duplicate]')) duplicate.remove();
       let number = 0;
@@ -2721,9 +2722,36 @@ function openHelp(initialTab = 'guide') {
       const select=tab=>{for(const button of reader.querySelectorAll('[data-help-tab]')){const on=button.dataset.helpTab===tab;button.setAttribute('aria-selected',String(on));button.tabIndex=on?0:-1;reader.querySelector('#help-'+button.dataset.helpTab+'-panel').hidden=!on;}};
       reader.querySelectorAll('[data-help-tab]').forEach(button=>{button.onclick=()=>select(button.dataset.helpTab);button.onkeydown=event=>{const tabs=[...reader.querySelectorAll('[data-help-tab]')],index=tabs.indexOf(button);let next=null;if(event.key==='ArrowRight')next=(index+1)%tabs.length;else if(event.key==='ArrowLeft')next=(index+tabs.length-1)%tabs.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=tabs.length-1;if(next!==null){event.preventDefault();select(tabs[next].dataset.helpTab);tabs[next].focus();}};});
       select(initialTab==='quests'?'quests':'guide');
-      reader.querySelectorAll('[data-journal-quest]').forEach(button=>button.onclick=()=>openQuests(button.dataset.journalQuest));
-      reader.querySelectorAll('[data-track-quest]').forEach(button=>button.onclick=()=>{trackedQuestId=button.dataset.trackQuest;updateQuestTracker();openHelp('quests');});
-    }, 'help-modal');
+      reader.querySelectorAll('[data-journal-quest]').forEach(button => button.onclick = () => {
+        if (fromTrial) d.close();
+        openQuests(button.dataset.journalQuest);
+      });
+      reader.querySelectorAll('[data-track-quest]').forEach(button => button.onclick = () => {
+        trackedQuestId = button.dataset.trackQuest;
+        updateQuestTracker();
+        initialTab = 'quests';
+        render(d);
+      });
+  };
+  if (!fromTrial) {
+    modal(html, render, 'help-modal');
+    return;
+  }
+  const guide = document.createElement('dialog');
+  guide.className = 'help-modal';
+  guide.setAttribute('aria-label', t('trial.guideBook'));
+  guide.innerHTML = html + `<button type="button" class="modal-corner-close" aria-label="${esc(t('common.close'))}">${CLOSE_IMG}</button>`;
+  guide.querySelector('.modal-corner-close').onclick = () => guide.close();
+  document.body.append(guide);
+  const closeGuide = () => guide.close();
+  dlg.addEventListener('close', closeGuide);
+  guide.addEventListener('close', () => {
+    dlg.removeEventListener('close', closeGuide);
+    guide.remove();
+    dlg.querySelector('#t-guide')?.focus();
+  }, { once:true });
+  render(guide);
+  guide.showModal();
 }
 
 // ---------- Phase 3 · หน้าต่างมินิเกม ----------
@@ -3335,20 +3363,7 @@ function openTrial(initialError = '') {
       if (s.niraAdvised) return; s.niraAdvised = true; s.said.push({ kind:'hint', text:getLang() === 'en' ? SITA.hearing.nira.sayEn : SITA.hearing.nira.say }); sfx('crack'); g.save(); paint();
     });
     dlg.querySelector('[data-kin-assist]')?.addEventListener('click',()=>{if(g.kinAssist(s)){sfx('crack');paint();refresh();}});   // Z2-EVENTS: the relative tells the truth himself
-    dlg.querySelector('#t-guide').onclick = () => {
-      const guide = document.createElement('dialog');
-      guide.className = 'court-guide';
-      guide.innerHTML = `<button class="guide-close" aria-label="${esc(t('common.close'))}">${CLOSE_IMG}</button><h2>คู่มือนรก</h2>
-        <p>กติกาของอเวจี · อ่านสำนวน → ไต่สวน → เลือกสถานที่ ผู้คุม และความแรง → ออกหมาย</p>
-        ${guideColumns()}
-        ${keeperCaseGuideHtml(g,s,pick.st,shownCrew,c=>crewArt(c))}
-        <div class="guide-crew-grid">${CREW.filter(c=>!c.reader).map(c=>`<section class="guide-card guide-crew"><img class="guide-portrait" src="${esc(crewArt(c))}" alt="" loading="lazy" onerror="this.remove()"><div><h3>${esc(crewName(c, g.zone))}</h3><p> — ${c.duty}<br>แรง ${c.raeng} · ระเบียบ ${c.rabiab} · ปัญญา ${c.panya} · เมตตา ${c.metta}<br>ในสนามรบ: ${crewAbility(c.k)}</p></div></section>`).join('')}</div>
-        <h3>ทีมต่อสู้</h3><p>จัดทีมยมทูตได้ 2 คนก่อนเข้าสู้ ใช้ความสามารถของแต่ละคนผ่านเมนูยมทูต คูลดาวน์คนละ ${BATTLE.crewCd} วินาที และใช้กำลังใจ ${BATTLE.crewMorale} หน่วย แถบสีเหลืองเต็มจึงพร้อมใช้ใหม่</p>`;
-      guide.insertAdjacentHTML('beforeend',historyHtml());
-      dlg.append(guide); guide.showModal();
-      guide.querySelector('button').onclick=()=>guide.close();
-      guide.addEventListener('close',()=>guide.remove());
-    };
+    dlg.querySelector('#t-guide').onclick = () => openHelp('guide', true);
     dlg.querySelectorAll('[data-pickkey]').forEach(el => el.onclick = () => {
       pick[el.dataset.pickkey] = el.dataset.k ?? +el.dataset.v;
       if (el.dataset.pickkey === 'st') {
@@ -3553,17 +3568,6 @@ document.addEventListener('keydown', e => {
 }, true);
 
 const plainQuest = text => String(text || '').replace(/\*\*|`/g,'').replace(/\*\([^)]*\)\*/g,'').replace(/ · ผล:.*/g,'');
-/** FB2-14/16: the court guide cards in three stacked columns that all end at about the same height (no empty cell beside a tall card):
- *  A = the numbered steps in reading order · B = the two colour cards · C = team effects, the clock card (when owned) and the karma -> place table. */
-function guideColumns() {
-  const cards = sentencingChapters.map(html => ({ html, title: html.match(/<h3>(.*?)<\/h3>/s)?.[1] || '' }));
-  const steps = cards.filter(c => /^\d+\./.test(c.title)), colour = cards.filter(c => !/^\d+\./.test(c.title) && c.title.includes('สี'));
-  const rest = cards.filter(c => !steps.includes(c) && !colour.includes(c));
-  const table = `<section class="guide-card guide-sins"><h3>บาปไหน ลงทัณฑ์ที่ไหน</h3><table><thead><tr><th>กรรม</th><th>สถานที่</th></tr></thead><tbody>${STATIONS.filter(x=>x.tags.length).map(x=>`<tr><td>${x.tags.map(k=>SINS[k]?.name||k).join(' / ')}</td><td>${x.name}</td></tr>`).join('')}</tbody></table></section>`;
-  const col = (list, extra = '') => `<div class="guide-col">${list.map(c => guideCards(c.html)).join('')}${extra}</div>`;
-  return `<div class="guide-cols">${col(steps)}${col(colour)}${col(rest, (clockUnlocked() ? guideCards(clockGuide) : '') + table)}</div>`;
-}
-
 function historyHtml(){
   const cards=openHistoryCards(g);
   const note=showFamilyNote(g)?'<h3>วงศ์เดียวกัน คนละยุค เวลาในนรกไม่เรียงตามปี</h3><p>ยมทูตแต่ละโซนเป็นคนละคน พ่อค้าควันทองเป็นคนเดียวกันทุกโซน</p>':'';
