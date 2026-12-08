@@ -1,3 +1,4 @@
+import {getGraphicsMode,onGraphicsChange} from './graphics-setting.js';
 import {drawMapWeather,drawBiomeWeather,drawSceneLava,weatherEnabled,weatherBudget,viewMetrics,MAP_FX} from './map-ambient.js';
 import {createSceneFluid,loadSceneFxLayout,sceneFxLayoutNow,sceneFxFor,sceneFxKey} from './scene-fluid-fx.js';
 export const ATMOSPHERE = Object.freeze({maxCanvasPixels:900000,maxParticles:160,mobileParticles:70,frameMs:33});
@@ -105,14 +106,17 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',paused=()
  };
  const ctx=canvas.getContext('2d'),reduced=matchMedia('(prefers-reduced-motion: reduce)');let width=1,height=1,dpr=1,fluidDpr=1,frame=0,last=0,drawAt=-Infinity,disposed=false,clearAt=0,holes=[],holeK=1,heldDrawn=false;
  const sizeGroup=g=>{g.canvas.width=Math.max(1,Math.floor(width*fluidDpr));g.canvas.height=Math.max(1,Math.floor(height*fluidDpr));};
+ const lightTrial = () => context === 'trial' && getGraphicsMode() === 'performance';
  function resize(){width=Math.max(1,world.clientWidth);height=Math.max(1,world.clientHeight);
-  dpr=Math.min(globalThis.devicePixelRatio||1,1.5,Math.sqrt(ATMOSPHERE.maxCanvasPixels/(width*height*(ground?2:1))));
+  dpr=Math.min(lightTrial() ? .5 : 1.5,globalThis.devicePixelRatio||1,Math.sqrt(ATMOSPHERE.maxCanvasPixels/(width*height*(ground?2:1))));
   fluidDpr=Math.min(1,dpr,Math.sqrt(ATMOSPHERE.maxCanvasPixels/(width*height*2)));
   canvas.width=Math.max(1,Math.floor(width*dpr));canvas.height=Math.max(1,Math.floor(height*dpr));
   if(ground){ground.width=Math.max(1,Math.floor(width*dpr));ground.height=Math.max(1,Math.floor(height*dpr));}
-  for(const g of groups.values())sizeGroup(g);
+  if(ground)ground.hidden=!!scene||lightTrial();
+  for(const g of groups.values()){g.canvas.hidden=lightTrial();sizeGroup(g);}
   canvas.dataset.pixelBudget=String(canvas.width*canvas.height+(ground?ground.width*ground.height:0)+[...groups.values()].reduce((n,g)=>n+g.canvas.width*g.canvas.height,0));}
  const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(resize):null;observer?.observe(world);resize();
+ const unsubscribeGraphics=context==='trial' ? onGraphicsChange(resize) : null;
  if(!settled&&bgKey)loadSceneFxLayout().then(l=>{settled=true;scene=sceneFxFor(l,bgKey);if(scene&&ground)ground.hidden=true;});
  /** CSS-px rectangles (world space) of the things that must stay clean; measured through the canvas' own box so the camera zoom does not matter. */
  function measureHoles(){
@@ -122,7 +126,7 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',paused=()
    holes.push([(r.left-cb.left)*k-4,(r.top-cb.top)*k-4,r.width*k+8,r.height*k+8]);
   }
  }
- function destroy(){if(disposed)return;disposed=true;cancelAnimationFrame(frame);observer?.disconnect();canvas.remove();ground?.remove();for(const g of groups.values())g.canvas.remove();groups.clear();world.classList.remove('scene-weather-off');active.delete(world);release();}
+ function destroy(){if(disposed)return;disposed=true;cancelAnimationFrame(frame);observer?.disconnect();unsubscribeGraphics?.();canvas.remove();ground?.remove();for(const g of groups.values())g.canvas.remove();groups.clear();world.classList.remove('scene-weather-off');active.delete(world);release();}
  const state={canvas,ground,destroy,groups,stats:()=>({elapsed:shared.elapsed,width,height,pixels:+canvas.dataset.pixelBudget,disposed,fluid:player?.stats?.()||null,holes:holes.length}),holes:()=>holes};active.set(world,state);
  let weatherVisible=true;
  function tick(now){if(disposed)return;const dialog=stage.closest('dialog');if(!world.isConnected||(dialog&&!dialog.open)){destroy();return;}
@@ -137,18 +141,18 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',paused=()
   // a held scene (pause menu, hidden tab) is drawn once more without any flash, then left alone
   if(hold&&heldDrawn){frame=requestAnimationFrame(tick);return;}
   heldDrawn=hold;
-  if(now-drawAt>=ATMOSPHERE.frameMs||hold){drawAt=now;const elapsed=shared.elapsed;
+  if(now-drawAt>=(lightTrial() ? 100 : ATMOSPHERE.frameMs)||hold){drawAt=now;const elapsed=shared.elapsed;
    const on=weatherEnabled()&&!reduced.matches;
    // ---- ground: painted fluids (or the older colour-keyed lava) between the picture and the figures
    const bgReady=background?.complete&&background.naturalWidth;
    const box=bgReady?sceneBackgroundBox(width,height,background.naturalWidth,background.naturalHeight,getComputedStyle(world).backgroundPosition):null;
    for(const g of groups.values()){g.ctx.setTransform(1,0,0,1,0,0);g.ctx.clearRect(0,0,g.canvas.width,g.canvas.height);g.ctx.setTransform(fluidDpr,0,0,fluidDpr,0,0);}
-   if(on&&scene&&box){
+   if(on&&scene&&box&&!lightTrial()){
     if(!player)player=playerFor(bgKey,scene,sceneFxLayoutNow(),background);
     const n=player.draw(groupCtx,elapsed/1000,box,{dprF:fluidDpr,W:width,H:height});canvas.dataset.fluidPieces=String(n);
    }else if(groundCtx){
     groundCtx.setTransform(1,0,0,1,0,0);groundCtx.clearRect(0,0,ground.width,ground.height);
-    if(on&&wantsOldLava()&&box){
+    if(on&&!lightTrial()&&wantsOldLava()&&box){
      groundCtx.setTransform(dpr,0,0,dpr,0,0);groundCtx.save();groundCtx.translate(box.x,box.y);
      ground.dataset.lavaDrawn=String(drawSceneLava(groundCtx,background,zone,elapsed,box.w,box.h,reduced.matches));groundCtx.restore();
     }

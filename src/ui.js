@@ -469,7 +469,7 @@ setInterval(() => {
 }, 400);
 
 // ---------- ลูป ----------
-let saveAt = 0, townFrozenForBattle = false;
+let saveAt = 0, townViewFrozen = false;
 
 /** LOAD-01b: แผนที่ที่อยู่ใต้กล่องเต็มจอ (ต่อสู้ · สอบสวน · ชายแดน) ยังถูกวาดทุกเฟรมทั้งที่มองไม่เห็น —
  *  บนมือถือกินราว 20 ms ต่อเฟรมแบบไม่มีใครได้เห็น · กล่องที่ทึบและคลุมแคนวาสเกือบทั้งใบ (>= 85% ของพื้นที่ — เดิม 95% แต่กล่องต่อสู้ที่หน้าต่าง 1792x958 คลุมแค่ 90%)
@@ -515,15 +515,15 @@ function frame(now) {
     while (acc >= step) { acc -= step; g.step(); if (g.over || g.paused) break; }
   }
   gpuBudgetTick(now, g.zone);   // T1b: after a stay in a zone, the graphics memory of the other zones is given back
-  // Combat pauses the town. Keep its last frame visible around the arena.
-  const battleCoversTown = !!g.battle && dlg.open;
-  if (!battleCoversTown || !townFrozenForBattle) {
+  // Keep the last town frame around full-screen interiors. Simulation and saving run above.
+  const coveredTown = dlg.open && (!!g.battle || dlg.classList.contains('town-interior'));
+  if (!coveredTown || !townViewFrozen) {
     updateMapCamera(now);
     render(ctx, g, now, hover, sel, mapCam.view);
     updateTownHud(now);
     followMarks(); drawAtk(); updateTrialBtn(); updateMobFab(); updateBossFab(); updateLupinFab(); updateFrontierFab(); updateRepairFabs(); updateEnemyPointers(now); updateTalk(); drawPauseTag();
   }
-  townFrozenForBattle = battleCoversTown;
+  townViewFrozen = coveredTown;
   requestAnimationFrame(frame);
 }
 
@@ -3454,7 +3454,7 @@ function openTrial(initialError = '') {
   };
 
   paint();
-  openDlg('hudwrap');
+  openDlg('hudwrap town-interior');
   // ข้อ A คุณเป้ 24 ก.ย. 2569 — ตวาดข่มขู่โชว์เวลานับถอยหลังบนปุ่ม ต้องรีเฟรชเองเป็นระยะ
   // (paint() ปกติวาดใหม่แค่ตอนมีการกดปุ่ม ไม่ใช่ทุกวินาที) — อัปเดตแค่ปุ่มเดียวตรง ๆ ไม่เรียก paint() เต็ม
   // ทุกวินาที เพราะจะรื้อ DOM ทั้งกล่องทิ้งโดยไม่จำเป็น (เจอปัญหาอิลิเมนต์อื่นเด้งหาย/โฟกัสหลุดตอนทดสอบจริง)
@@ -7702,7 +7702,7 @@ function openStation(k, emergency = false, atPractice = false) {
         <button id="st-bag" class="st-hud-item" aria-label="${esc(t('hud.bag'))}"><img src="img/ui/icon-bag.webp" alt=""><span>${esc(t('hud.bag'))}</span></button>
       </div>
     </div>`;
-  openDlg('hudwrap');           // กรอบเดียวกับห้องสอบสวน — .hud ต้องการกรอบใสเต็มความกว้าง
+  openDlg('hudwrap town-interior');           // กรอบเดียวกับห้องสอบสวน — .hud ต้องการกรอบใสเต็มความกว้าง
   myGen = dlgGen;
   document.activeElement?.blur?.();     // กล่องโฟกัสปุ่มแรกให้เอง — ไม่ให้เห็นกรอบโฟกัสบนปุ่มพักตั้งแต่เปิด
   const drillButton=dlg.querySelector('#st-drill');
@@ -8039,7 +8039,7 @@ function openBossJustice() {
     },'intro-comic-dialog');return;
   }
   if(c.final||c.arena){   // Z1-EVENTS: Zone 1's border boss is tried on the same trial page as the final boss (answer locked by the mirror) - not the small form (owner e5 / e6)
-    pauseForDlg();bgm('bgm-trial');openDlg('hudwrap');
+    pauseForDlg();bgm('bgm-trial');openDlg('hudwrap town-interior');
     mountFinalBossCourt(dlg,g,{
       assets:{background:artUrl('BG-Turn-Base','webp'),hero:heroFace(),portrait:artUrl('hero-yama-profile')||heroFace(),foe:storyFoeArt(c.art),
         station:stBg,crew:k=>artUrl(`crew-${k}-profile`)||artUrl(`crew-${k}`)},
