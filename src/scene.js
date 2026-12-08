@@ -297,6 +297,7 @@ export function cookBar(ctx, x, y, p) {
 export function soulMapPosition(g, soul) {
   if (!soul) return null;
   const docked = (g.courtArrivals || []).filter(a => a.zone === g.zone && a.phase === 'dock');
+  if (g.courtArrivals?.some(a => a.zone === g.zone && a.phase === 'ferry' && a.soulId === soul.id)) return null;
   const di = docked.findIndex(a => a.soulId === soul.id);
   if (di >= 0) return [SPOTS.ferry.from[0] + (di % 3 - 1) * 24, SPOTS.ferry.from[1] - Math.floor(di / 3) * 22];
   const walk = (g.afterlifeWalks || []).find(w => w.destination === 'arrival' && w.soul?.id === soul.id);
@@ -509,8 +510,18 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
       : (g.stations.some(x => x.def.k === def.k) || spot?.k === def.k));
     if (shown) {
       const [x1, y1, x2, y2] = stationHitBox(def);
-      ctx.strokeStyle = '#ffd27a'; ctx.lineWidth = 2.5;
-      rr(ctx, x1, y1, x2 - x1, y2 - y1, 8); ctx.stroke();
+      const x = (x1 + x2) / 2, y = y2 - 6;
+      const rx = Math.max(24, (x2 - x1) * .55);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(rx, Math.max(9, (y2 - y1) * .20));
+      const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+      glow.addColorStop(0, '#ffd57877');
+      glow.addColorStop(.65, '#ffc34c45');
+      glow.addColorStop(1, '#ffc34c00');
+      ctx.fillStyle = glow;
+      ctx.fillRect(-1, -1, 2, 2);
+      ctx.restore();
     }
   }
 

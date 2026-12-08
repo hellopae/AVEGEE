@@ -338,11 +338,6 @@ function updateMapCamera(now) {
   setMapViewport(cv, view);
   mapCam.viewport = view;
   mapCam.view = {cx:(cw/2-view.tx)/view.sx,cy:(ch/2-view.ty)/view.sy,zoom:mapCam.z};
-  const scale = (1/mapCam.z).toFixed(4);
-  if (mapCam.labelScale !== scale) {
-    mapCam.labelScale = scale;
-    box.style.setProperty('--map-label-scale',scale);
-  }
   // The canvas and vignette have the same rectangle. It changes on resize,
   // while camera movement affects only the world transform and projection.
   const geo = `${-L}|${-T}|${cw}|${ch}`;
@@ -357,11 +352,13 @@ function updateMapCamera(now) {
     }
   }
   const overlay = document.getElementById('ov');
-  const mapTransform = `translate(${view.tx - L}px,${view.ty - T}px) scale(${mapCam.z})`;
-  if (mapCam.overlayTransform !== mapTransform) {
-    mapCam.overlayTransform = mapTransform;
-    overlay.style.transformOrigin = '0 0';
-    overlay.style.transform = mapTransform;
+  // Lay out labels at their screen size to keep text crisp during pinch/zoom on WebKit.
+  const overlayWidth = bw * mapCam.z, overlayHeight = bh * mapCam.z;
+  const mapTransform = `translate(${view.tx - L}px,${view.ty - T}px)`;
+  const overlayGeometry = `${overlayWidth}|${overlayHeight}|${mapTransform}`;
+  if (mapCam.overlayTransform !== overlayGeometry) {
+    mapCam.overlayTransform = overlayGeometry;
+    Object.assign(overlay.style, { width:`${overlayWidth}px`, height:`${overlayHeight}px`, transform:mapTransform });
   }
   if (fabs) {
     const transform = `translate(${view.tx - L + (mapCam.z - 1) * fabX}px,${view.ty - T + (mapCam.z - 1) * fabY}px) scale(${mapCam.z})`;
@@ -1359,7 +1356,7 @@ function clampInView(d) {
 }
 
 // ---------- P4 §4 · กดคุยตัวละครบนแผนที่ (บรรยากาศล้วน — ไม่ให้ทรัพยากร/เบาะแส ไม่หยุดเกม) ----------
-const talkHelpers = { walkPosition: afterlifeWalkPosition };
+const talkHelpers = { walkPosition: afterlifeWalkPosition, soulPosition: soulMapPosition };
 let talkSess = null;        // { id, n, until } บับเบิลที่เปิดอยู่
 let pendingTalk = null;     // { id, at } แตะตัวละครไกล → เดินเข้าหา แล้วเปิดเองเมื่อถึง (D9) · ผู้เล่นเดินเอง/แตะที่อื่น = ยกเลิก
 function closeTalk() {
@@ -1378,7 +1375,7 @@ function showTalkLine() {
   const questAction=owner?questOwnerButtonHtml(g,owner):'';
   ov.querySelectorAll('.mark.talk').forEach(e => e.remove());
   const pin = line.first ? 'pin-talk-new' : more ? 'pin-talk-more' : 'pin-talk';
-  const el = mark('talk', tg.x, tg.y - charH() * tg.top - 8, `<img class="talk-pin" src="img/ui/${pin}.webp" alt="" width="32" height="32">`,
+  const el = mark('talk', tg.x, tg.y - charH() * tg.top, `<img class="talk-pin" src="img/ui/${pin}.webp" alt="" width="32" height="32">`,
     `<span class="who">${esc(line.who)}</span><span class="talk-text" role="status">${esc(line.text)}</span><button type="button" class="talk-next">${esc(t(more ? 'talk.next' : 'talk.close'))}</button>${questAction}`, true);
   bindOwnerQuestButtons(el);
   el.dataset.talkId = tg.id;
@@ -1445,12 +1442,14 @@ function followMarks() {
   for (const d of ov.children) {
     if (d.dataset.talkId) {                      // P4: บับเบิลคุยตามตัวที่คุยด้วย (ยมทูต/คนงาน/วิญญาณเดินได้)
       const tg = findTalkTarget(g, d.dataset.talkId, talkHelpers);
-      if (tg) { d.dataset.sx = tg.x; d.dataset.sy = tg.y - charH() * tg.top - 8; place(d); clampTalk(d); }
+      if (tg) { d.dataset.sx = tg.x; d.dataset.sy = tg.y - charH() * tg.top; place(d); clampTalk(d); }
+      else d.style.visibility = 'hidden';
       continue;
     }
     if (d.dataset.followSoul) {                   // FB3-MP2: the speech pin of the soul in front follows that soul (pier -> stairs -> queue place)
       const sp = soulMapPosition(g, g.queue.find(q => String(q.id) === d.dataset.followSoul));
-      if (sp) { d.dataset.sx = sp[0]; d.dataset.sy = sp[1] - charH() - 8; place(d); }
+      if (sp) { d.dataset.sx = sp[0]; d.dataset.sy = sp[1] - charH() * .63; place(d); }
+      else d.style.visibility = 'hidden';
       continue;
     }
     if (!d.dataset.follow) continue;
@@ -1526,8 +1525,9 @@ function drawOverlay() {
     `<div class="line ${SAID_STYLE[x.kind] || ''}">${SAID_ICON[x.kind] || ''} ${esc(x.text)}</div>`).join('')
     || '<div class="line">...เขาก้มหน้าไม่พูดอะไร</div>';
   const hasNew = s.said.some(x => x.kind === 'truth' || x.kind === 'confess' || x.kind === 'false');
-  const soulAt = soulMapPosition(g, s) || QUEUE_LINE[0];   // FB3-MP2: over the soul's real place, not always the first place of the queue
-  const soulPin = mark('soul speech-side', soulAt[0], soulAt[1] - charH() - 8, hasNew ? '❗' : '💬',
+  const soulAt = soulMapPosition(g, s);   // FB3-MP2: over the soul's real place, not always the first place of the queue
+  if (!soulAt) return;
+  const soulPin = mark('soul speech-side', soulAt[0], soulAt[1] - charH() * .63, hasNew ? '❗' : '💬',
     `<span class="who">${esc(s.who)}</span>${said}`);
   soulPin.dataset.followSoul = String(s.id);
 }

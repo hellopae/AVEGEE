@@ -1,3 +1,7 @@
+import { mapBodyDrawn } from './crew-presence.js';
+import { escortCrewPosition } from './escort.js';
+import { bossJusticeCase } from './boss-justice.js';
+import { westRescuePending } from './west-events.js';
 import { crossZoneTalk } from './side-quests.js';
 import { zoneSeized } from './seized.js';   // T8c
 import { RAW_Z4G_CONTROLLED_TAP } from './z4g-raw.js';   // T8c (Rae 7.2)
@@ -20,14 +24,21 @@ const RECENT_CAP = 30;
  *  @param {object} helpers  { walkPosition(walk) → [x,y] } ฉีดมาจาก ui.js (scene.js ลาก canvas เข้ามาในเทสต์ไม่ได้) */
 export function talkTargets(g, helpers = {}) {
   const out = [];
-  for (const c of g.crew || [])
-    if (c.k !== 'nira' && actorStanding(c) && c.x != null) out.push({ id: `crew:${c.k}`, kind: 'crew', key: c.k, x: c.x, y: c.y, top: 1, name: c.name });
+  const rescue = westRescuePending(g), justice = bossJusticeCase(g);
+  for (const c of g.crew || []) {
+    if (c.k === 'nira' || !actorStanding(c)) continue;
+    const walk = g.afterlifeWalks?.find(w => w.zone === g.zone && (w.escort?.k === c.k || w.courier === c.k));
+    const position = !rescue && walk
+      ? escortCrewPosition(walk.courier ? { ...walk, escort:{ k:c.k } } : walk)
+      : mapBodyDrawn(g, c, { rescue, justice }) ? c : null;
+    if (position) out.push({ id:`crew:${c.k}`, kind:'crew', key:c.k, x:position.x, y:position.y, top:1, name:c.name });
+  }
   const gd = g.guard;
-  if (gd && actorStanding(gd) && gd.x != null) out.push({ id: 'guard:0', kind: 'guard', key: 0, x: gd.x, y: gd.y, top: 1.15, name: gd.name });
+  if (!rescue && gd && actorStanding(gd) && gd.x != null) out.push({ id: 'guard:0', kind: 'guard', key: 0, x: gd.x, y: gd.y, top: 1.15, name: gd.name });
   for (const w of zoneWorkers(g))
-    if (Number.isFinite(w.x)) out.push({ id: `worker:${w.id}`, kind: 'worker', key: w.id, x: w.x, y: w.y, top: .8, name: w.name });
+    if (Number.isFinite(w.x) && (!w.teaRest || w.teaRest.phase === 'travel')) out.push({ id: `worker:${w.id}`, kind: 'worker', key: w.id, x: w.x, y: w.y, top: .8, name: w.name });
   (g.queue || []).forEach((s, i) => {
-    const p = QUEUE_LINE[i];
+    const p = helpers.soulPosition ? helpers.soulPosition(g, s) : QUEUE_LINE[i];
     if (i >= 1 && p) out.push({ id: `soul:${s.id}`, kind: 'soul', key: s.id, x: p[0], y: p[1], top: .85, name: s.name || s.who, mode: 'queue', rank: i + 1 });
   });
   for (const walk of g.afterlifeWalks || []) {

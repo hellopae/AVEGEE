@@ -225,16 +225,18 @@ html.defend-shield-art .defend-shield::before,html.defend-shield-art .defend-shi
 .arena.combat-arena .battle-squad .is-fallen,.arena.combat-arena .fig.you.ko-down{pointer-events:none}
 
 /* Rotate the painted body into its ground slot. HP and damage stay upright. */
-.arena.combat-arena .fig.foe.down{cursor:default}
+.arena.combat-arena .fig.foe.down{cursor:default;animation:none!important}
 .arena.combat-arena .fig.foe.down > img:not(.fx){
   --foe-face:1;
   transform-origin:var(--foe-pivot,50% 50%);
   --lying:translateY(var(--foe-drop,25%)) scaleY(.65) rotate(90deg) scaleX(var(--foe-face));
   transform:var(--lying);
+  animation:none!important;
+  opacity:1;
 }
 .arena.combat-arena .fig.foe.down > img.face-flip{--foe-face:-1}
 @media(prefers-reduced-motion:no-preference){
-  .arena.combat-arena .fig.foe.foe-falling > img:not(.fx){animation:foeFall .3s ease-in var(--fall-delay,0ms) both}
+  .arena.combat-arena .fig.foe.foe-falling > img:not(.fx){animation:foeFall .3s ease-in var(--fall-delay,0ms) both!important}
 }
 @keyframes foeFall{
   from{transform:scaleX(var(--foe-face))}
