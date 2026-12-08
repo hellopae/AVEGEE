@@ -577,7 +577,7 @@ function openTeamManage(selected=''){
   let active=worker(selected)?'workers':'combat';
   const paint=()=>{
     const scroll=dlg.scrollTop;
-    dlg.innerHTML=teamManageHtml(g,c=>crewArt(c,'-profile'),selected,active,{stand:crewArt,ability:crewAbility});
+    dlg.innerHTML=teamManageHtml(g,c=>crewArt(c,'-profile'),selected,active,{stand:crewArt,ability:a=>a.k==='kan' ? (getLang()==='en'?'Hypnotize enemy':'สะกดจิตศัตรู') : crewAbility(a)});
     dlg.scrollTop=scroll;
     bindPersonnelTabs(dlg,tab=>{active=tab;});
     const done=ok=>{if(ok){sfx('coin');paint();refresh();}};
@@ -3279,8 +3279,6 @@ function openTrial(initialError = '') {
       </div>
       <button class="trial-close" data-close aria-label="${esc(t('trial.close'))}">${CLOSE_IMG}</button>
 
-      ${!g.taught.includes('trial-calculation') ? `<div class="trial-first-lesson" role="dialog" aria-label="วิธีออกหมายครั้งแรก">${firstTrialLesson}<button class="gold" data-lesson-done>เข้าใจแล้ว เริ่มสอบสวน</button></div>`
-        : !g.taught.includes('interrogation-traits') ? traitLessonHtml(traitLessonPage) : ''}
       <div class="hud-body">
         <div class="hud-stage">
           <span class="trial-case-no">${esc(t('trial.caseNo'))} : ${String(s.id).padStart(3, '0')}</span>
@@ -3321,7 +3319,12 @@ function openTrial(initialError = '') {
              .hud-log ด้านบน และข้อมูลตัวตนซ้ำกับ .fig.foe ที่อยู่บนเวทีอยู่แล้ว (รูป+ชื่อเดียวกัน)
              เอาออกทุกจอ ไม่ใช่แค่จอแคบ — ดูสะอาดกว่าและไม่เสียข้อมูลอะไรไป การ์ดยมบาทน้อยฝั่งซ้ายคงไว้ -->
       </div>
-    </div>`;
+    </div>
+    ${!g.taught.includes('trial-calculation') ? `<div class="trial-first-lesson" role="dialog" aria-modal="true" aria-label="วิธีออกหมายครั้งแรก">${firstTrialLesson}<button class="gold" data-lesson-done>เข้าใจแล้ว เริ่มสอบสวน</button></div>`
+        : !g.taught.includes('interrogation-traits') ? traitLessonHtml(traitLessonPage) : ''}`;
+    const lesson = dlg.querySelector('.trial-first-lesson');
+    dlg.querySelector('.trial-hud').inert = !!lesson;
+    if (lesson && dlg.open) lesson.querySelector('button').focus({preventScroll:true});
 
     // N2: Yama stands (map idle pose) instead of bobbing — the suspect keeps floating
     const yamaImg = dlg.querySelector('.trial-hud .hud-stage .fig.you img');
@@ -3826,8 +3829,17 @@ function openNiraOffice() {
   }, 250);
 }
 
-function foodSupplyCard(disabled=false) {
-  return `<article class="shop-card" style="grid-template-columns:42px minmax(0,1fr)">${itemImg('food','class="shop-item-img"')}<span><b>ข้าวปั้นเข้าคลังเสบียง ×10</b><small>${BAL.foodPrice*10} เบี้ยกรรม · ใช้ป้อนยมทูต · เหลือ ${Math.round(g.food)} ห่อ</small></span><button class="gold" style="grid-column:1/-1" data-buy-supply ${disabled||g.coin<BAL.foodPrice*10?'disabled':''}>ซื้อข้าวปั้น</button></article>`;
+function merchantAmounts(price, owned, storage = 'ในกระเป๋า') {
+  return `<span class="merchant-amounts"><span><img src="img/ui/icon-coin.webp" alt="ราคา เบี้ยกรรม"> ${price}</span><span><img src="img/ui/icon-bag.webp" alt="${storage}"> ${owned}</span></span>`;
+}
+function merchantOwned(k) {
+  if (k === 'fire') return g.fireAmmo;
+  const ice = k === 'ice' && g.powerOf('ice');
+  return (g.inventory[k] || 0) + (ice && !g.powerLocked(ice) ? ice.ammo : 0);
+}
+function foodSupplyCard() {
+  const price = BAL.foodPrice * 10;
+  return `<article class="shop-card merchant-offer">${itemImg('food','class="shop-item-img"')}<span><b>ข้าวปั้นเข้าคลังเสบียง ×10</b><small>ใช้ป้อนยมทูต</small>${merchantAmounts(price, Math.round(g.food), 'ในคลังเสบียง')}</span><button class="gold" data-buy-supply ${g.coin < price ? 'disabled' : ''}>ซื้อข้าวปั้น</button></article>`;
 }
 function bindFoodSupply(root,after,allowed=()=>true){
   root.querySelector('[data-buy-supply]')?.addEventListener('click',()=>{if(allowed()&&g.buy('food',1)){g.save();sfx('coin');after();refresh();}});
@@ -3851,7 +3863,7 @@ function openMerchant() {
       }).join('') : '<div class="hint">ยังไม่มีของสนามรบในกระเป๋า</div>'}</div>
       <h3>สินค้า</h3><div class="market-grid">${offers().map(s => {
         const d = ITEMS[s.k], lock = g.level < s.lv, full = !!s.cap && (g.inventory[s.k] || 0) + (s.qty || 1) > s.cap;
-        return `<article class="shop-card">${itemImg(s.k, 'class="shop-item-img"')}<span><b>${esc(itemName(s.k))}${s.qty ? ` ×${s.qty}` : ''}</b><small>${lock ? `ปลดล็อกที่ขั้น ${LEVELS[s.lv - 1].name}` : `${s.cost} เบี้ยกรรม`}${d.consumable ? ` · ${esc(itemText(s.k, 'desc'))}` : ''}${s.k === 'phoenixFeather' ? ` · ${esc(itemText(s.k, 'desc'))} · “${esc(t('item.phoenixFeather.tag'))}” · ${full ? esc(t('item.phoenixFeather.full', { n:s.cap })) : `${g.inventory[s.k] || 0}/${s.cap}`}` : ''}</small></span>
+        return `<article class="shop-card merchant-offer">${itemImg(s.k, 'class="shop-item-img"')}<span><b>${esc(itemName(s.k))}${s.qty ? ` ×${s.qty}` : ''}</b><small>${lock ? `ปลดล็อกที่ขั้น ${LEVELS[s.lv - 1].name}` : ''}${d.consumable ? ` · ${esc(itemText(s.k, 'desc'))}` : ''}${s.k === 'phoenixFeather' ? ` · ${esc(itemText(s.k, 'desc'))} · “${esc(t('item.phoenixFeather.tag'))}” · ${full ? esc(t('item.phoenixFeather.full', { n:s.cap })) : `${g.inventory[s.k] || 0}/${s.cap}`}` : ''}</small>${merchantAmounts(s.cost, merchantOwned(s.k))}</span>
           <button data-buy="${s.k}" class="gold" ${lock || full || g.coin < s.cost ? 'disabled' : ''}>ซื้อ</button></article>`;
       }).join('')}</div>
       <div class="row"><button class="gold" data-close>กลับแผนที่</button></div>`;

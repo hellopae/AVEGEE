@@ -269,3 +269,12 @@ dialog.team-manage[open],dialog.nira-office[open] {
   .personnel-lineup { grid-template-columns:repeat(min(var(--lineup-columns),4),minmax(0,1fr)); }
   .personnel-worker-empty { width:100%; min-height:90px; aspect-ratio:auto; }
 }
+
+.personnel-roster .personnel-member-copy { display:flex; flex:1; flex-direction:column; }
+.personnel-roster .personnel-care { margin-top:auto; }
+.merchant .merchant-offer { grid-template-columns:clamp(44px,5vw,68px) minmax(0,1fr) auto; padding:12px; border-color:#785c37; background:linear-gradient(110deg,#392532,#261923); }
+.merchant .merchant-offer .shop-item-img { width:100%; height:auto; aspect-ratio:1; }
+.merchant .merchant-offer button { min-height:40px; padding:6px 14px; font-size:14px; }
+.merchant .merchant-amounts,.merchant .merchant-amounts span { display:inline-flex; align-items:center; gap:5px; }
+.merchant .merchant-amounts { gap:18px; margin-top:5px; font-weight:700; color:#ffdf9b; }
+.merchant .merchant-amounts img { width:24px; height:24px; object-fit:contain; background:none; border:0; border-radius:0; }

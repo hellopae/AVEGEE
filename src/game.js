@@ -430,13 +430,26 @@ function mkLines(soul, g) {
       `เรื่อง${known[0].t} {i}ไม่ได้ทำอย่างที่สำนวนเขียน{p}`,
       `เรื่อง${known[0].t} {i}เลิกมานานแล้ว{p} ท่านไปถามคนที่บ้านก็ได้`,
       `เรื่อง${known[0].t} {i}โดนใส่ความ{p} คนอื่นเป็นคนทำ`,
+      `ใครว่ามา{p}ว่า{i}${known[0].t} ขอฟังจากปากเขาเองสักครั้ง`,
+      `ตอนนิราอ่านว่า “${known[0].t}” {i}ยังนึกว่าท่านหยิบสำนวนผิดเล่ม`,
+      `“${known[0].t}” หรือ{p} ชื่อเป็นชื่อ{i}จริง แต่เรื่องที่ต่อท้ายนั่นไม่ใช่`,
+      `ถ้าจะจดเรื่อง${known[0].t} ขอให้จดด้วยว่า{i}ค้านตั้งแต่วันแรก`,
+      `คนเล่าเรื่อง${known[0].t}ให้ท่านฟัง เคยถาม{i}สักคำหรือยัง`,
     ];
     if (deny) out.push({ kind: 'deny', t: voice(Array.isArray(deny) ? pickFresh(deny, recent) : deny, soul.sex), sin: known[0].s, deedIndex:soul.deeds.indexOf(known[0]) });
   }
   // A separate, explicit claim keeps hidden facts discoverable without switching subjects.
   const hidden = !soul.hard && soul.deeds.filter(d => !d.known).sort((a,b) => b.w-a.w)[0];
-  if (hidden) out.push({kind:'deny', t:voice(`ส่วนเรื่อง${hidden.t} {i}ไม่เกี่ยวข้องด้วย{p}`,soul.sex),
+  if (hidden) {
+    const excuses = [
+      `ส่วนเรื่อง${hidden.t} {i}ไม่เกี่ยวข้องด้วย{p}`,
+      `เดี๋ยวก่อน{p} เรื่อง${hidden.t} ใครเอามาปนกับเรื่องของ{i}`,
+      `จะให้{i}เล่าเรื่อง${hidden.t}ได้ยังไง ในเมื่อ{i}เพิ่งได้ยินที่ศาลนี้เอง`,
+      `ถ้ามีใครบอกว่า{i}${hidden.t} ก็เรียกเขามาถามเถอะ{p} {i}ไม่เคยบอกอย่างนั้น`,
+    ];
+    out.push({kind:'deny', t:voice(excuses[soul.id % excuses.length],soul.sex),
     sin:hidden.s, deedIndex:soul.deeds.indexOf(hidden)});
+  }
   const fake = soul.merits.find(m => m.fake);
   if (fake) out.push({ kind: 'boast', t: voice(`ท่านดูบุญ{my}ด้วย{na} — ${fake.t}`, soul.sex), merit: fake.t });
 

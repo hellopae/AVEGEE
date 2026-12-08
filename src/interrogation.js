@@ -1,3 +1,4 @@
+import { voice } from './data.js';
 /** Pure courtroom rules. Trait colors describe behavior, never guilt or sentence severity. */
 const traits=Object.freeze({
   concealing:Object.freeze({key:'concealing',icon:'🔮',label:'ปิดบังความจริง',color:'#b78ae5',keeper:'kan'}),
@@ -98,54 +99,85 @@ export function spiritTrait(soul){
 }
 
 const resistingLines = [
-  'ข้าจะพูดให้ชัด ข้าไม่รับข้อกล่าวหาของท่าน',
-  'จะถามอีกกี่ครั้งก็เหมือนเดิม เรื่องนี้ไม่ใช่ฝีมือข้า',
-  'ข้าไม่กลัวตราของศาล ใครกล่าวหาก็ให้มาพูดต่อหน้าข้า',
-  'ถ้าท่านคิดว่ารู้เรื่องทั้งหมด ก็เอาหลักฐานออกมา',
+  'จะจดก็จดไป แต่เว้นที่ไว้ให้คำของ{i}ด้วย',
+  'ใครเป็นคนเล่าเรื่องนี้ให้ท่านฟัง ขอให้เขามายืนตรงนี้ด้วย',
+  'อ่านช้า ๆ ทีละข้อสิท่าน รีบอ่านอย่างนั้นจะให้ทักตรงไหนทัน',
+  'คำเดียวที่{i}ทัก ทำไมคนจดถึงข้ามไปเสียล่ะ',
+  'นิราวางสำนวนลงก่อนเถอะ {i}พูดกับท่านอยู่',
+  'รู้ไหมว่า{i}รอฟังอะไรอยู่ คำของคนที่อยู่ตรงนั้นจริง ๆ',
+  'ถ้า{i}พยักหน้าแค่เพราะอยากกลับ ท่านจะเอาไปนับว่าจริงหรือ',
+  'ท่านถามมาสองเรื่องในคำเดียว จะให้ตอบเรื่องไหนก่อน',
+  'เดี๋ยวก่อน ใครพูดว่า “ตั้งใจ” คำนั้นไม่ได้ออกจากปาก{i}',
+  'ขออ่านบรรทัดเมื่อกี้อีกที {i}ติดใจอยู่คำหนึ่ง',
+  'ตราศาลประทับได้บนกระดาษ จะให้ประทับลงบนปาก{i}ด้วยหรือ',
+  'ฟังจนจบก่อนสิท่าน ปลายปากกาของนิราจ่ออยู่แล้ว',
 ];
 const concealingLines = [
-  'มีคนจำผิดแล้ว เรื่องในสำนวนไม่เกี่ยวกับข้า',
-  'เรื่องนั้นข้าเพิ่งได้ยินจากท่านเหมือนกัน',
-  'ท่านถามผิดคนแล้ว ข้าไม่มีส่วนกับเรื่องที่เขาเล่า',
-  'คำให้การเดิมของข้าตรงทุกอย่าง ข้าไม่มีอะไรจะเพิ่ม',
+  'คราวนั้นหรือ… ท่านหมายถึงคราวไหนนะ{i}กลัวจะเล่าคนละเรื่อง',
+  'ที่จำได้แม่นคือหลังจากนั้น ส่วนก่อนหน้านั้นมันเลือน ๆ',
+  'คำที่นิราอ่านฟังดูคุ้นอยู่ จะให้ยืนยันตอนนี้ก็เร็วไป',
+  'ขอให้อ่านท่อนท้ายก่อน เผื่อ{i}จะนึกต้นเรื่องออก',
+  'มีเรื่องอื่นในเล่มด้วยนี่ท่าน จะถามแต่หน้านี้หรือ',
+  'ถ้าถามว่ารู้จักไหม ก็รู้จัก แต่รู้จักกับรู้เห็นมันคนละอย่าง',
+  'ตอนนั้นใคร ๆ ก็เล่ากันอย่างนี้ {i}แยกไม่ออกแล้วว่าฟังมาจากใคร',
+  'ขอตอบเฉพาะที่ท่านถามดีกว่า เดี๋ยวจะพาคนอื่นเดือดร้อน',
+  'ที่เล่าไปเมื่อครู่เป็นส่วนที่{i}จำได้ ส่วนที่เหลือ… ขอคิดก่อน',
+  'นิราลองอ่านวันให้ฟังอีกทีสิ บางที{i}อาจจำสลับกัน',
+  'ฟังจากปาก{i}คงได้เท่าที่ท่านจดไว้แล้วล่ะ',
+  'ถ้าจะจดชื่อใครเพิ่ม ขอให้เว้นชื่อ{i}ไว้ก่อนจนกว่าจะถามคนอื่น',
 ];
-const confession = deed => `ข้ายอมรับว่าข้า${deed.t}`;
+// A procedural witness can react to the subject already visible in the dossier.
+const subjectReplies = {
+  kong: ['ท่านปิดชื่อในบัญชีไว้ก่อน แล้วให้คนกล่าวหาชี้เองว่าเงินถึงมือใคร', 'ตัวเลขพวกนี้{i}จำไม่แม่น ให้พูดคร่าว ๆ จะได้ไหม'],
+  kam: ['เรื่องในบ้าน ถ้าจะฟังเขาก็ต้องฟัง{i}จนจบเหมือนกัน', 'ตอนนั้นเราคุยกันไว้ยังไงหรือ… เรื่องนี้ให้เจ้าตัวเล่าเองดีกว่า'],
+  kha: ['เอาคำคนที่เห็นกับตามาอ่าน คนที่ได้ยินทีหลังจะไปรู้อะไร', 'จำได้ว่าตกใจกันหมด ใครยืนตรงไหนบ้าง{i}เรียงให้ท่านฟังไม่ถูกแล้ว'],
+  pak: ['อ่านทั้งประโยคสิท่าน ตัดมาแค่ครึ่งเดียวใครก็เสียคน', 'คำมันผ่านมาหลายปากแล้วนะท่าน {i}เองยังจำถ้อยคำเป๊ะ ๆ ไม่ได้'],
+  mao: ['กลิ่นเหล้าอย่างเดียวบอกได้ด้วยหรือว่าใครทำอะไร', 'จำช่วงหัวค่ำได้ดีทีเดียว ท่านเริ่มถามจากตรงนั้นก่อนได้ไหม'],
+  bian: ['เรื่องของใครก็ให้คนนั้นมาพูด อย่าเอาคำคนอื่นมาแทนเขา', 'ตอนนั้น{i}นึกว่าเขาไม่ถือสา เขาเล่าให้ท่านฟังอีกอย่างหรือ'],
+  akata: ['คนในบ้านยังพูดกันไม่จบ คนนอกชิงเขียนสำนวนเสียแล้ว', 'ถ้าถามเรื่องที่บ้าน {i}จำแต่วันที่เรายังคุยกันดี ๆ ได้ชัด'],
+};
+const admissionLines = [
+  '{i}ยอมรับ เรื่อง{d}เป็นฝีมือ{i}เอง',
+  'เรื่อง{d} จดตามนั้นได้เลย{p} คราวนี้{i}จะไม่หลบตาแล้ว',
+  'ตอนทำ{i}หาเหตุผลเข้าข้างตัวเองได้สารพัด พอมาฟังคำว่า “{d}” ถึงรู้ว่ามันฟังยังไง',
+  'นิราอ่านถูกแล้ว{p} เรื่อง{d}ไม่ต้องแก้สักคำ',
+  'ถ้าจะให้เล่าตรง ๆ {i}เป็นคนทำเอง{p} เรื่อง{d}',
+  'ตอนมีคนถามเรื่อง{d} {i}เคยเดินหนี วันนี้จะนั่งตอบตรงนี้',
+  'เรื่อง{d}นี่แหละที่{i}อยากพูดก่อน มันค้างอยู่ในใจมานาน',
+  'ขอให้ลงชื่อ{i}กำกับไว้ตรงเรื่อง{d} คนอื่นไม่ต้องรับแทน',
+];
+function testimony(soul, pool, slot = 0, deed) {
+  const offset = 5 * Math.abs(Number(soul.id) || 0) + (soul.case || '').length;
+  return voice(pool[(offset + slot) % pool.length].replace('{d}', () => deed?.t || ''), soul.sex);
+}
 const knownWrongdoing = soul => (soul.deeds || []).filter(deed => deed.known && Number(deed.w) > 0);
 
 export function soulTestimonyLine(soul, line) {
-  if (soul.pure || soul.storyHearing || (reviewedTestimony[soul.case] && !soul.back)) return line.t;
+  if (soul.pure || soul.storyHearing || (soul.case && !soul.back) || line.kind === 'plea') return line.t;
   const trait = spiritTrait(soul).key;
   if (trait !== 'accepting') {
-    if (line.kind === 'deny' || line.kind === 'boast') return line.t;
-    const lines = trait === 'resisting' ? resistingLines : concealingLines;
-    return lines[(line.i || 0) % lines.length];
+    if (line.kind !== 'solid') return line.t;
+    const firstSolid = soul.lines?.find(entry => entry.kind === 'solid');
+    const subject = soul.deeds?.find(d => d.known && d.visible !== false && subjectReplies[d.s]);
+    if (subject && firstSolid?.i === line.i) return voice(subjectReplies[subject.s][trait === 'resisting' ? 0 : 1], soul.sex);
+    return testimony(soul, trait === 'resisting' ? resistingLines : concealingLines, line.i || 0);
   }
-  if (line.kind === 'plea') return line.t;
+  if (line.kind !== 'deny') return line.t;
   const linked = soul.deeds?.[line.deedIndex];
-  if (linked && !linked.known) return 'ข้ายังมีเรื่องที่ต้องรับผิดอีก ขอให้ท่านฟังข้าให้จบ';
-  const known = knownWrongdoing(soul);
-  const deed = linked || known.find(entry => line.t.includes(entry.t));
-  if (deed && Number(deed.w) > 0) return confession(deed);
-  if (line.kind === 'deny') return known[0] ? confession(known[0]) : 'ข้าจะเล่าตามที่เกิดขึ้นทุกอย่าง';
-  const truthful = [
-    'เรื่องที่เกิดขึ้นเป็นความรับผิดของข้า',
-    'ถ้าคำให้การยังมีส่วนที่ไม่ครบ ข้าจะตอบให้หมด',
-    'ข้าเสียใจกับสิ่งที่ทำและพร้อมรับคำตัดสิน',
-    'ข้าพร้อมให้ท่านตรวจทั้งสิ่งที่ข้าทำและผลที่เกิดขึ้น',
-  ];
-  return truthful[(line.i || 0) % truthful.length];
+  if (linked && !linked.known) return voice('{i}ยังเล่าไม่หมด ขอเวลารวบรวมใจก่อน{p}', soul.sex);
+  const deed = linked || knownWrongdoing(soul)[0];
+  return deed ? testimony(soul, admissionLines, line.i || 0, deed) : voice('{i}จะเล่าตามที่เกิดขึ้นทุกอย่าง{p}', soul.sex);
 }
 
 export function soulTestimonyLog(soul) {
   const log = soul.said || [];
-  if (soul.pure || soul.storyHearing || !soul.lines?.length) return log;
+  if (soul.pure || soul.storyHearing || !soul.lines?.length || (soul.case && !soul.back)) return log;
   const trait = spiritTrait(soul).key;
-  const existing = log[0];
-  if (existing?.kind === 'deny' || existing?.kind === 'confess') {
+  if (log[0]?.kind === 'deny' || log[0]?.kind === 'confess') {
+    if (trait !== 'accepting' && log[0].kind === 'deny') return log;
     const deed = knownWrongdoing(soul)[0];
-    const text = trait === 'accepting' ? deed ? confession(deed) : 'ข้าพร้อมเล่าเรื่องทั้งหมดตามจริง'
-      : trait === 'resisting' ? 'ข้าไม่กลัวคำถามของท่าน ข้าไม่ยอมรับข้อกล่าวหาพวกนี้'
-      : 'เรื่องที่กล่าวหามาไม่เกี่ยวกับข้า มีคนจำผิดแน่';
+    const text = trait === 'accepting' ? deed ? testimony(soul, admissionLines, 4, deed) : voice('{i}พร้อมเล่าตามจริง{p}', soul.sex)
+      : testimony(soul, trait === 'resisting' ? resistingLines : concealingLines, 5);
     return [{ kind:trait === 'accepting' ? 'confess' : 'deny',text }, ...log.slice(1)];
   }
   return log;

@@ -59,6 +59,7 @@ function noise({ t = 0.12, vol = 0.4, hp = 800, delay = 0 }) {
 
 /** ตารางเสียงทั้งหมด — ชื่อตรงกับ AUDIO.md */
 const BANK = {
+  coin: () => [1568, 2093].forEach((f,i) => tone({f,t:.18,vol:.20,delay:i*.065})),
   gong:   () => { tone({ f:78,  f2:62,  t:2.4, type:'sine',     vol:0.55 });
                   tone({ f:156, f2:130, t:1.6, type:'triangle', vol:0.22 }); },
   stamp:  () => { noise({ t:0.06, vol:0.5, hp:1400 });
