@@ -180,9 +180,9 @@ export const SITA_CASE = Object.freeze({ k:'sitaledger', story:true, zone:'th', 
 function lampNotices() {
   const T = LAMP_TEXT, slot = LAMP_FIRST_SLOT_ON === 'receive';
   const out = {
-    'lamp-received':{ title:T['notice.received.title'].th, text:T['notice.received.text'].th + (slot ? T['notice.received.slot'].th : ''), button:T['notice.received.button'].th, openLamp:true, art:SUMMONERS.hanuman.art.icon,
+    'lamp-received':{ title:T['notice.received.title'].th, text:T['notice.received.text'].th + (slot ? T['notice.received.slot'].th : ''), button:T['notice.received.button'].th, openLamp:true, building:'krajok', art:SUMMONERS.hanuman.art.icon,
       en:{ title:T['notice.received.title'].en, text:T['notice.received.text'].en + (slot ? T['notice.received.slot'].en : ''), button:T['notice.received.button'].en } },
-    'lamp-tower-open':{ title:T['notice.tower.title'].th, text:T['notice.tower.text'].th, button:T['notice.tower.button'].th, art:SUMMONERS.hanuman.art.icon,
+    'lamp-tower-open':{ title:T['notice.tower.title'].th, text:T['notice.tower.text'].th, button:T['notice.tower.button'].th, building:'krajok',
       en:{ title:T['notice.tower.title'].en, text:T['notice.tower.text'].en, button:T['notice.tower.button'].en } },
     'lamp-low':{ title:T['notice.low.title'].th, text:T['notice.low.text'].th, button:T['notice.low.button'].th, art:SUMMONERS.hanuman.art.icon,
       en:{ title:T['notice.low.title'].en, text:T['notice.low.text'].en, button:T['notice.low.button'].en } },
@@ -200,7 +200,7 @@ function buildOpenNotices() {
   for (const k of BUILD_PLAN.filter(p => p.lv > 1 && !EVENT_UNLOCKS[p.k]).map(p => p.k)) {
     const def = STATIONS.find(s => s.k === k); if (!def) continue;
     const en = BUILD_NAME_EN[k] || def.name;
-    out[`build-open-${k}`] = { title:`สร้าง${def.name}ได้แล้ว`, text:`ยามาเลื่อนขั้นแล้ว ตอนนี้สร้าง${def.name}ได้ เดินไปที่ป้ายก่อสร้างบนแผนที่แล้วกดสร้างได้เลย`, button:'รับทราบ',
+    out[`build-open-${k}`] = { building:k, title:`สร้าง${def.name}ได้แล้ว`, text:`ยามาเลื่อนขั้นแล้ว ตอนนี้สร้าง${def.name}ได้ เดินไปที่ป้ายก่อสร้างบนแผนที่แล้วกดสร้างได้เลย`, button:'รับทราบ',
       en:{ title:`You can build ${en} now`, text:`Yama has risen in rank, and ${en} can now be built. Walk to its building spot on the map and press build.`, button:'Understood' } };
   }
   return out;

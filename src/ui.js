@@ -3946,6 +3946,7 @@ function openStoryNotice(id) {
   pauseForDlg();
   let detail = false;
   if (n.en && getLang() === 'en') n = { ...n, ...n.en };   // T4: notices that carry an English block (R1 A / R2 A) show it
+  const buildingArt = n.building && artUrl(`st-${n.building}`, 'webp');
   const relative = g.zone === 'asia' && id.startsWith('kin-') ? Z2_KIN_BY_KEY[id.slice(4)] : null;
   const paint = () => {
     const speaker = detail && relative
@@ -3954,6 +3955,7 @@ function openStoryNotice(id) {
     modal(`<div class="event-alert-main z1-notice"><h2>${esc(n.title)}</h2><div class="story-notice-text">
       ${speaker ? `<img src="${esc(speaker)}" alt="" onerror="this.remove()">` : ''}<p>${esc(detail ? n.detail : n.text)}</p></div>
       ${n.art ? `<img class="event-alert-foe" src="${esc(n.art)}" alt="" onerror="this.remove()">` : ''}
+      ${buildingArt ? `<img class="event-alert-foe" data-notice-building="${esc(n.building)}" src="${esc(buildingArt)}" alt="${esc(STATIONS.find(st => st.k === n.building)?.name || '')}" onerror="this.remove()">` : ''}
       <div class="event-alert-actions"><button class="gold" data-notice-ok>${esc(detail || !n.detail ? (detail ? 'ปิด' : n.button) : n.button)}</button></div></div>`, d => {
       d.querySelector('[data-notice-ok]').onclick = () => {
         if (n.detail && !detail) { detail = true; paint(); return; }
@@ -6191,20 +6193,30 @@ function showHarbourMenu(mode = 'bell') {
 function openBoatPoem() {
   const zone = g.zone, b = ensureBoatman(g), scheme = BOAT_POEMS[zone], lang = getLang() === 'en' ? 'en' : 'th';
   if (!scheme || !g.atHarbour() || !g.harbourBellAvailable()) return;
-  const saved = boatPoem(zone, b.poems[zone]) ? [...b.poems[zone]] : [0,0];
+  const saved = boatPoem(zone, b.poems[zone]) ? [...b.poems[zone]] : [null, null];
   let recorded = false;
   const paint = () => {
-    const poem = boatPoem(zone,saved), count = Object.keys(BOAT_POEMS).filter(k => boatPoem(k,b.poems[k])).length;
-    const selectLine = (slot, options) => `<label class="boat-poem-choice"><span>${esc(t('harbour.line', {n:slot*2+2}))}</span>
-      <select data-poem-slot="${slot}">${options.map((line,i)=>`<option value="${i}"${i === saved[slot] ? ' selected' : ''}>${esc(line[lang])}</option>`).join('')}</select></label>`;
+    const count = Object.keys(BOAT_POEMS).filter(k => boatPoem(k,b.poems[k])).length;
+    const selectLine = (slot, options) => {
+      const label = esc(t('harbour.line', { n:slot * 2 + 2 }));
+      return `<label class="boat-poem-choice">
+        <select data-poem-slot="${slot}" aria-label="${label}">
+          <option value="" disabled${saved[slot] == null ? ' selected' : ''}>${esc(t('harbour.chooseLine', { n:slot * 2 + 2 }))}</option>
+          ${options.map((line,i) => `<option value="${i}"${i === saved[slot] ? ' selected' : ''}>${esc(line[lang])}</option>`).join('')}
+        </select></label>`;
+    };
     modal(`<h2>${esc(t('harbour.poem'))}</h2><div class="boatman-quest"><img src="${esc(BOAT_ART.portrait)}" alt=""><p>${esc(t('harbour.poemAsk'))}</p></div>
-      <p class="boat-poem-preview" data-poem-preview aria-live="polite">${poem.map(line=>esc(line[lang])).join('<br>')}</p>
-      ${selectLine(0, scheme[1])}${selectLine(1, scheme[3])}
+      <div class="boat-poem-preview">
+        <div>${esc(scheme[0][lang])}</div>
+        ${selectLine(0, scheme[1])}
+        <div>${esc(scheme[2][lang])}</div>
+        ${selectLine(1, scheme[3])}
+      </div>
       <p role="status">${esc(recorded ? t('harbour.saved', {n:count}) : t('harbour.progress', {n:count}))}</p>
-      <div class="row"><button class="gold" data-poem-record>${esc(t('harbour.record'))}</button><button data-harbour-back>${esc(t('harbour.back'))}</button></div>`, d => {
+      <div class="row"><button class="gold" data-poem-record ${saved.includes(null) ? 'disabled' : ''}>${esc(t('harbour.record'))}</button><button data-harbour-back>${esc(t('harbour.back'))}</button></div>`, d => {
         d.querySelectorAll('[data-poem-slot]').forEach(slot => slot.onchange = () => {
           saved[Number(slot.dataset.poemSlot)] = Number(slot.value);
-          d.querySelector('[data-poem-preview]').innerHTML = boatPoem(zone,saved).map(line=>esc(line[lang])).join('<br>');
+          d.querySelector('[data-poem-record]').disabled = saved.includes(null);
         });
         d.querySelector('[data-poem-record]').onclick = () => {
           if (g.boatCompose(saved)) { recorded = true; sfx('item'); paint(); }
@@ -7245,14 +7257,10 @@ function openStation(k, emergency = false, atPractice = false) {
           ? `<button class="btn-gold" data-gate-send="${x.soul.id}">${esc(t(x.karmaLeft > 0 ? 'room.toReborn' : 'room.toSky'))}</button>`
           : `<button class="btn-gold" data-gate-check="${x.soul.id}">${esc(t('room.gateCheck'))}</button>`);
       }).join('');
-      // ปุ่มของเกมที่แบบไม่มี: ดอกบัว + มินิเกมเร่งประตู — คงไว้ในแผงเดียวกัน
-      // 29C: แถว "ให้ดอกบัว" แยกออกไปเป็นปุ่มลอยข้างบุญ (ดู npcTags ด้านล่าง) — หน้าต่างนี้เหลือรายการรอตรวจ + มินิเกม
       drawer = `<div class="st-pane" data-pane="inspect">
           <button class="st-drawer-x" type="button" data-drawer-close aria-label="${esc(t('room.close'))}">✕</button>
-          <div class="st-pane-title">${esc(t('room.gateTitle').replace('{n}', arrivals.length))}</div>
-          ${rows}
-          ${mgOn ? row(esc(mgWhy || t('room.mgNote')),
-            `<button class="btn-gold" data-mg="${k}" ${mgReady ? '' : 'disabled'}>${esc(t('room.mgBtn').replace('{n}', st.speedLv || 0))}</button>`) : ''}
+          <div class="st-pane-title">${esc(t('room.gateTitle', { n:arrivals.length }))}</div>
+          ${rows || note(t('room.gateEmpty'))}
         </div>`;
     }
     if (Rg) {
@@ -7283,7 +7291,7 @@ function openStation(k, emergency = false, atPractice = false) {
       ] : k === 'krata' ? [
         ['g5.stoke', 'g5.stokeHint', () => openKrata(false), !mgReady, mgWhy],
       ] : k === 'sawan' ? [
-        ['room.sawan.action', 'room.sawan.hint', toggle('inspect')],
+        ['room.sawan.action', 'room.sawan.hint', toggle('inspect'), mgOpen],
       ] : k === 'tea' ? [
         [R?.sitting() ? 'room.tea.rise' : 'room.tea.action', 'room.tea.hint', () => { R.setSit(!R.sitting()); panels(); },
           !R?.sitting() && (!inside || g.mp >= g.mpMax),
@@ -7560,7 +7568,9 @@ function openStation(k, emergency = false, atPractice = false) {
     if(mgOpen||!drills[k]||!stationHere())return;
     const zone=g.zone,station=stationHere(),def=drills[k],ov=dlg.querySelector('#mg-ov'),reason=drillStatus(g,k);
     const prizes={krajok:'ตะเกียงวิเศษ +1 Lv / Lamp level',sawan:'ยามา Max MP +3',lan:'Max HP +5 ทั้งทีม / All allies',lokan:'ประสานพิพากษา +5% / Team Judgment'};
+    if (k === 'sawan') drawerMode = null;
     mgOpen=true; R.lock(true); ov.hidden=false; ov.classList.add('mg-train','station-scene');
+    if (k === 'sawan') panels();
     ov.style.setProperty('--room-image','url("'+stBg(k)+'")');
     ov.style.setProperty('--sit-image','url("'+artUrl('hero-yama-sit')+'")');
     ov.style.setProperty('--guide-image','url("'+artUrl('crew-boon')+'")');
@@ -7739,6 +7749,7 @@ function openStation(k, emergency = false, atPractice = false) {
     if (R.sleeping() || R.rising()) return;
     if (R.canSit && R.nearBed()) { R.setSleep(); panels(); return; }
     if (R.canSit) { R.setSit(!R.sitting()); panels(); return; }
+    if (k === 'sawan' && !mgOpen) drawerMode = drawerMode === 'inspect' ? null : 'inspect';
     panels();           // เว้นวรรคในห้องเปิดข้อมูลล่าสุด; การส่งวิญญาณต้องกดเลือกชื่อ
   };
   R.onCollect = () => { panels(); refresh(); };

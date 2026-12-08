@@ -1,5 +1,6 @@
 import * as mirror from './training/mirror.js';
 import * as breath from './training/breath.js';
+import {t} from '../i18n.js';
 import {runPanel} from './training/panel-host.js';
 
 const BEAT=1.25, FIRST=1.5, WINDOW=.22, BEATS=10;
@@ -81,7 +82,7 @@ function exercisePanel(host,engine,ctx){
 }
 export const drills={
  krajok:{name:'จุดโคมวิหาร / Temple mirrors',tip:'หมุนกระจกทุกบานให้แสงต่อถึงโคม ค้าง 2 วินาที / Reflect the beam through every mirror into the lamp for 2 s.',seconds:45,create:seed=>mirror.create(seed,true),ui:mirror.mount},
- sawan:{name:'สมาธิลมหายใจ / Breath meditation',tip:'กดค้างตอนหายใจเข้า ปล่อยตรงจังหวะหายใจออก ให้ได้ 6 จาก 8 รอบ / Hold on inhale and release on exhale, 6 of 8 rounds.',seconds:32,create:breath.create,ui:breath.mount},
+ sawan:{get name(){return t('room.sawan.train');},tip:'กดค้างตอนหายใจเข้า ปล่อยตรงจังหวะหายใจออก ให้ได้ 6 จาก 8 รอบ / Hold on inhale and release on exhale, 6 of 8 rounds.',seconds:32,create:breath.create,ui:breath.mount},
  lan:{name:'ฝึกพละกำลัง / Stone lifts',tip:'หยิบหิน กดซ้ำเพื่อยก แล้ววางบนแท่น 3 ก้อนใน 22 วินาที / Tap rapidly to raise the stone three times in 22 s.',seconds:22,create:()=>createExercise('lan'),ui:exercisePanel},
  lokan:{name:'ฝึกความสามัคคี / Team rope jump',tip:'กดกระโดดหรือ Space ตอนเชือกถึงเท้า พร้อมกัน 7 จาก 10 จังหวะ / Jump together when the rope reaches your feet, 7 of 10 beats.',seconds:14,create:()=>createExercise('lokan'),ui:exercisePanel}
 };

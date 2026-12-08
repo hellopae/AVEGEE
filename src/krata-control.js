@@ -3,6 +3,7 @@ import { finishPersonalSkillTraining } from './training.js';
 // G5: real-time cooldowns; game ticks are work periods, not calendar days.
 export const STOKE_COOLDOWN = 20_000;
 export const TRAIN_COOLDOWN = 300_000;
+export const FIRE_MAX_LEVEL = 4;
 export const FIRE_BONUS_PER_LEVEL = .03;   // Claudy 10 ต.ค.: ลด .05 → .03 หลัง G4 ทำให้ cyber breach เป็นหน้าผา (สูงสุด 3 ระดับ = +9%)
 export const KRATA_WALK = [{poly:[[.12,.44],[.84,.44],[.84,.49],[.74,.52],[.73,.68],[.79,.72],[.79,.79],[.59,.79],[.59,1],[.41,1],[.41,.79],[.23,.79],[.21,.70],[.15,.66],[.15,.59],[.10,.58]]}];
 export function normalizeFireControl(value) {
@@ -11,7 +12,7 @@ export function normalizeFireControl(value) {
   out.stokeReadyAt = Number.isFinite(value.stokeReadyAt) ? Math.max(0,value.stokeReadyAt) : 0;
   for (const [id, state] of Object.entries(value.actors || {})) {
     if (!state || typeof state !== 'object') continue;
-    out.actors[id] = { level:Math.max(0,Math.min(4,Math.floor(Number(state.level)||0))), readyAt:Number.isFinite(state.readyAt)?Math.max(0,state.readyAt):0 };
+    out.actors[id] = { level:Math.max(0,Math.min(FIRE_MAX_LEVEL,Math.floor(Number(state.level)||0))), readyAt:Number.isFinite(state.readyAt)?Math.max(0,state.readyAt):0 };
   }
   return out;
 }
@@ -81,7 +82,7 @@ export const krataMethods = {
       if (session.won) {
         this.fireControl = normalizeFireControl(this.fireControl);
         const state = this.fireControlState(session.actor);
-        const repeat=zoneClaimed(this,'fire')||state.level>=4;
+        const repeat=zoneClaimed(this,'fire')||state.level>=FIRE_MAX_LEVEL;
         if(repeat)session.item=giveReplayItem(this);
         else recordZoneWin(this,'fire');
         this.fireControl.actors[session.id] = {level:state.level+(repeat?0:1),readyAt:now+TRAIN_COOLDOWN};

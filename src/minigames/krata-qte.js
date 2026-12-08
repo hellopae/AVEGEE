@@ -1,6 +1,6 @@
 import {zoneClaimed,itemRewardText} from '../station-mastery.js';
 import { t } from '../i18n.js';
-import { stokePosition, stokeHit, trainingRadius, trainingHit, trainingFar, TRAINING_RESET } from '../krata-control.js';
+import { stokePosition, stokeHit, trainingRadius, trainingHit, trainingFar, TRAINING_RESET, FIRE_MAX_LEVEL, FIRE_BONUS_PER_LEVEL } from '../krata-control.js';
 
 // One room-owned overlay. All input and animation are removed by stop().
 export function runKrataQte(host, {g, st, room, training=false, alive, onClose}) {
@@ -138,8 +138,19 @@ export function runKrataQte(host, {g, st, room, training=false, alive, onClose})
     for (const actor of ['yama',plerng].filter(Boolean)) {
       const why=g.fireTrainingWhy(actor), state=g.fireControlState(actor);
       const b=document.createElement('button'); b.className='btn-gold'; b.type='button'; b.disabled=!!why;
-      b.textContent=`${t(actor==='yama'?'g5.yama':'g5.plerng')} · ${t('g5.level')} ${state.level}/4 · ${zoneClaimed(g,'fire')||state.level>=4?itemRewardText:'ลูกไฟ +1 Lv'}${why?' · '+t(why):''}`;
-      b.onclick=()=>play(actor); choices.append(b);
+      b.textContent=t(actor==='yama'?'g5.yama':'g5.plerng');
+      const card=document.createElement('div');
+      card.className='g5-trainee';
+      const progress=document.createElement('small');
+      progress.textContent=t('g5.fireProgress', { bonus:Math.round(FIRE_BONUS_PER_LEVEL*100), level:state.level, max:FIRE_MAX_LEVEL });
+      b.onclick=()=>play(actor);
+      card.append(b,progress);
+      if (why || zoneClaimed(g,'fire') || state.level >= FIRE_MAX_LEVEL) {
+        const status=document.createElement('small');
+        status.textContent=why ? t(why) : itemRewardText;
+        card.append(status);
+      }
+      choices.append(card);
     }
   } else play('yama');
   return stop;
