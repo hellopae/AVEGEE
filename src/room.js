@@ -391,6 +391,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     } else {
       if (!sitting) return false;
       sitting = false;
+      direction = 'down';
       const outfit = g.outfit || g.zone;
       if (!prefersReducedMotion()) {
         const rig = warmYamaTea(outfit);
@@ -443,6 +444,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       }
       if (sleepElapsed >= restTotalMs()) {
         lying = false;
+        direction = 'down';
         [P.x, P.y] = snap(...wakePoint()); P.tx = null; P.ty = null;
         if (recoverySleep) g.completeTeaRecovery();
         else { g.hp = g.hpMax; g.save(); g.onChange(); }
@@ -869,7 +871,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     }
 
     const riseTravel = sitRise
-      ? (g.zone === 'cyberhell' ? riseEase(sitRise.elapsed, 140, 520) : riseEase(sitRise.elapsed, 70, 200))
+      ? riseEase(sitRise.elapsed, 320, SIT_RISE_STAND_MS)
       : 1;
     const heroX = sitRise ? sitRise.from[0] + (P.x - sitRise.from[0]) * riseTravel : P.x;
     const heroY = sitRise ? sitRise.from[1] + (P.y - sitRise.from[1]) * riseTravel : P.y;
@@ -901,7 +903,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         const lean = riseEase(elapsed, 210, 320);
         const standing = riseEase(elapsed, 425, 570);
         const releaseCup = riseEase(elapsed, 0, 125);
-        const [seatX, seatY] = SIT_RISE_SEAT_OFFSET[outfit] || SIT_RISE_SEAT_OFFSET.th;
+        const [seatX] = SIT_RISE_SEAT_OFFSET[outfit] || SIT_RISE_SEAT_OFFSET.th;
         function drawRiseCell(cell, opacity, scale, dx = 0, dy = 0) {
           if (opacity <= 0) return;
           const atX = x + dx * heroH * P.face, atY = y + dy * heroH;
@@ -926,7 +928,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
           }
           ctx.restore();
         }
-        drawRiseCell(0, releaseCup * (1 - lean), .9, seatX * (1 - lean), seatY * (1 - lean));
+        drawRiseCell(0, releaseCup * (1 - lean), .9, seatX * (1 - lean), 0);
         drawRiseCell(1, lean * (1 - standing), .87 + .10 * standing);
         if (standing > 0) {
           ctx.save(); ctx.globalAlpha *= standing;
@@ -940,10 +942,13 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       if (lying && teaSleepPhase(sleepElapsed, sleepMs()) === 'wake') {
         const outfit = g.outfit || g.zone, heroH = U * HERO_H, elapsed = sleepElapsed - sleepMs();
         const time = recoverySleep ? 120 + elapsed * 740 / TEA_WAKE_MS : elapsed * 860 / TEA_WAKE_MS;
-        const move = riseEase(time, 120, 680), [wx, wy] = wakePoint();
+        const move = riseEase(time, 400, 860), [wx, wy] = snap(...wakePoint());
         const x = px(P.x + (wx - P.x) * move);
         const y = py(P.y + (wy - P.y) * move) + heroH * yamaTeaSleepOffset(outfit) * (1 - move);
-        if (!prefersReducedMotion() && drawYamaTea(ctx, outfit, 'wake', x, y, heroH, time, P.face)) return;
+        if (time >= 400 || prefersReducedMotion()) {
+          const distance = Math.hypot(px(wx) - px(P.x), py(wy) - py(P.y)) * move;
+          if (drawHeroWalk(ctx, x, y, heroH, walkDrawDistance(distance, heroH), P.face, 'down', move < .99 && !prefersReducedMotion(), t)) return;
+        } else if (drawYamaTea(ctx, outfit, 'wake', x, y, heroH, time, P.face)) return;
         ctx.save();
         ctx.globalAlpha = Math.min(1,(sleepElapsed-sleepMs())/TEA_WAKE_MS);
         drawStandee(ctx,'hero-yama',px(wakePoint()[0]),py(wakePoint()[1]),U*HERO_H,t,'👑',P.face);

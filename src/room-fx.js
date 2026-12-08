@@ -79,9 +79,14 @@ const layerFor = (w, h, edge, blurPx = 7) => {
   const m = mask.getContext('2d');
   m.fillStyle = '#fff'; m.beginPath();
   for (const poly of edge) { poly.forEach(([u, v], i) => (i ? m.lineTo : m.moveTo).call(m, u * mask.width, v * mask.height)); m.closePath(); }
-  m.clip();
-  if (typeof m.filter === 'string') m.filter = `blur(${Math.max(1, blurPx * s).toFixed(1)}px)`;
   m.fill();
+  // Feather inward so the shadow reaches zero at the terrace boundary.
+  m.globalCompositeOperation = 'destination-out';
+  const feather = Math.max(1, blurPx * s);
+  if (typeof m.filter === 'string') m.filter = `blur(${(feather / 3).toFixed(1)}px)`;
+  m.lineWidth = feather * 2;
+  m.lineJoin = 'round';
+  m.stroke();
   return { cv, ctx:cv.getContext('2d'), scale:s, mask };
 };
 /** Keep only what is inside the soft mask. */
