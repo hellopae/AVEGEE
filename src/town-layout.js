@@ -103,7 +103,7 @@ const interactionPads=[...Object.values(TOWN_STATION_SITES),...Object.values(TOW
  *  Polygons traced from the owner's cyan lines (the screenshot was matched to the game view: 2.1 px per world unit, Yama at 1147,969). Zone 1 only; a bridge deck is still decided by its own strip first. */
 export const TOWN_OWNER_BLOCKS = Object.freeze({
   th:Object.freeze([
-    Object.freeze([[1008,903],[1426,903],[1426,950],[1385,972],[1353,999],[1310,1030],[1260,1038],[1210,1032],[1162,1023],[1120,1012],[1096,1006],[1088,998],[1094,982],[1083,975],[1049,970],[1008,943]]),
+    Object.freeze([[1008,903],[1426,903],[1426,950],[1385,972],[1353,990],[1300,1008],[1278,1025],[1250,1033],[1210,1032],[1162,1023],[1120,1012],[1096,1006],[1088,998],[1094,982],[1083,975],[1049,970],[1008,943]]),
     Object.freeze([[1376,1031],[1337,1042],[1304,1057],[1290,1070],[1295,1087],[1309,1101],[1328,1112],[1356,1122],[1386,1130],[1386,1031]]),   // the ledge under the stairs - kept clear of the stair lane (tests/town-navigation lower bridge stairs)
   ]),
 });

@@ -69,7 +69,7 @@ test('MN5: no "go and talk to Dam" button; Dam and the idle workers stand INSIDE
 
 test('MP4: the red-bush slope and the rock ledge of the owner\'s map5 are not floor; the stair lane and the bridge stay open', () => {
   assert.ok(TOWN_OWNER_BLOCKS.th.length === 2);
-  for (const [x, y] of [[1147, 969], [1200, 930], [1280, 930], [1330, 940], [1360, 1060]]) assert.equal(townOwnerBlocked(x, y, 'th'), true, `${x},${y} blocked`);
+  for (const [x, y] of [[1147, 969], [1228, 1004], [1200, 930], [1280, 930], [1330, 940], [1360, 1060]]) assert.equal(townOwnerBlocked(x, y, 'th'), true, `${x},${y} blocked`);
   for (const [x, y] of [[1243, 1064], [1100, 1030], [1000, 1000], [900, 960], [1300, 1010]]) assert.equal(townOwnerBlocked(x, y, 'th'), false, `${x},${y} open`);
   assert.equal(townOwnerBlocked(1147, 969, 'asia'), false, 'Zone 1 only');
 });
