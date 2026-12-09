@@ -1,0 +1,2631 @@
+(node:56987) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 30A: every story page puts caption and controls after the image; navigation finishes once (63.182619ms)
+✔ 30A: back navigation retains the separate caption (1.291318ms)
+✔ 30A: zones 2–4 choose real arrival scenes even with a loaded boss profile; zone 1 keeps resolver behavior (6.8585ms)
+✔ 30A: opening intro and both regional arrival pages keep text below the frame (29.800197ms)
+✔ 30A: crop geometry removes letterbox rows without horizontal cropping in the story frame (43.064881ms)
+✔ 30A: crop updates cached, newly loaded and fallback images; thumbnail stays square (1.308098ms)
+✔ 30A: ending popup uses a clipped cover thumbnail, with crop preparation (2.002507ms)
+✔ 30A: only the requested action sources opt out of mirroring (B1-BT3b added the zone 2 Guard card); runtime adds right-facing class (2.873505ms)
+(node:56988) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 30B-2: spriteKey ตัด path/นามสกุล/-v2/query (35.345757ms)
+✔ 30B-2: ทีมโซน 3 หันขวามาแล้ว; เทอร์โบโซน 4 ต้องพลิกตามภาพจริง J1 (1.745723ms)
+✔ 30B-2: ศัตรูที่วาดหันขวา (กากิ) ถูกพลิก ตัวอื่นแสดงตามต้นฉบับ (1.706094ms)
+✔ 30B-2: mirrorBox สลับขอบซ้ายตามการพลิก และพลิกซ้ำคืนค่าเดิม (2.679703ms)
+✔ 30B-4: ท่า Rage ของทุกชุดชี้ไฟล์ที่มีจริง (โซน 3-4 ใช้ atk-R ที่หันขวา) (25.580021ms)
+✔ 30B-4: Rage ยังเพิ่มดาเมจ 3 ครั้งเหมือนเดิม และตัวมันเองไม่ทำดาเมจ (91.144901ms)
+✔ 30B-4: ui.js — Rage แสดงฝั่งเรา ไม่ขึ้นที่ศัตรู และไม่ทำให้ศัตรูสะดุ้ง (6.185561ms)
+✔ 30B-5: regenMp เติมเป็นจำนวนเต็ม ไม่เกิน mpMax และเก็บเศษข้ามเฟรม (0.805974ms)
+✔ 30B-5: เซฟเก่าที่ MP เป็นทศนิยมโหลดแล้วเป็นจำนวนเต็ม + ui ปัดตัวเลขทุกจุด (100.068258ms)
+✔ 30B-6/7: ปุ่ม "รับรางวัล" / "ฟังคำตัดสิน" มี TH+EN และไม่มีข้อความเก่าเหลือ (5.200224ms)
+✔ 30B-7: โปรไฟล์หัวหน้าโซน 3 ต่อโค้ดไว้ มีไฟล์เมื่อไหร่ใช้เมื่อนั้น ไม่มีก็ใช้ภาพเดิม (3.7484ms)
+✔ 30B-8: หัวใจสำรองไม่ใช้ภาพกล่องยาแล้ว (ชี้ item-heart + glyph ❤️) และยังชุบชีวิตเหมือนเดิม (0.472398ms)
+✔ 30B-9: บุญและนิราเติมบารมีมีแสง 0.6–1 วิ และเคารพ reduced-motion (6.293703ms)
+✔ 30B-9: บุญเติมบารมีจริงตามเดิม (ตัวเลขสมดุลไม่ถูกแตะ) (4.567814ms)
+✔ 30B-10: คัตซีนยมทูต เต็มกรอบเมื่อจอกว้าง · แถบดำหายไป · จอแนวตั้งถอยไป contain ไม่ตัดหน้าตัวละคร (0.714626ms)
+(node:56989) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ pause is idempotent and restores map after one resume (7.995756ms)
+✔ pause is idempotent and restores battle after one resume (5.429578ms)
+✔ pause is idempotent and restores popup after one resume (4.448119ms)
+✔ pause is idempotent and restores cutscene after one resume (27.871022ms)
+✔ stale native close event cannot consume new dialog close handler (2.87646ms)
+✔ all new zones clear previous bridge and walk commands; first souls are new (13047.53264ms)
+✔ delayed returns stay in original zone, including legacy saves (2335.567282ms)
+✔ a soul actually punished in its branch can still return (1805.671828ms)
+✔ voice fraud uses existing kong category and generates contradictory claim (4.023938ms)
+(node:56990) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 1. น้ำสองข้างสะพาน/เกาะหน้าประตูชายแดนเหยียบไม่ได้ · สะพาน เกาะ ประตู จุดเฝ้ายักษ์ยังเดินได้ (5.081168ms)
+✔ 1. คลิกในน้ำข้างประตู → ไปยืนบนเกาะที่ใกล้ที่สุด ไม่ลงน้ำ (158.124303ms)
+✔ 2. กล่องอาคารที่ส่งเข้า setBlocks กันเดินทับทั้งหลัง แต่ช่องประจำของผู้คุม (holes) ยังเดินเข้าถึงได้ (137.793498ms)
+✔ 2. วงรอบตัวละครที่ยืนอยู่: เส้นทางของยมบาทอ้อมวง · ก้าวทับไม่ได้ · ตัวละครอื่น (ไม่ avoid) ไม่เห็นวง (242.408864ms)
+✔ 2. ยมบาทที่ถูกยมทูตเดินมายืนทับ ออกจากวงได้ทุกทิศ (ไม่ติดค้าง) (48.855606ms)
+✔ 2. standPoints รวมทุกตัวที่ยืนบนแผนที่: ยมทูต พ่อค้า ยักษ์ บอสที่ท่าเรือ ผู้ท้าทายที่รอ · ข้ามตัวที่ถูกพาไปกับวิญญาณ (5.083701ms)
+✔ 2. ฉากชายแดน: เส้นทางอ้อมศัตรูที่ยืนอยู่ · คลิกบนตัวศัตรู → ไปจุดใกล้ที่สุดนอกวง (2047.333388ms)
+✔ 3. ปุ่มของอาคารอยู่บนหลังคา (F2 ข้อ 8: ลงมา 48% ของความสูงตัวอาคาร) ไม่ขึ้นกับ bw · x = กึ่งกลางตัวอาคาร · รูปยังไม่มา = สูตรเดิม (2.402119ms)
+✔ 3. mapInteractions ส่งตำแหน่งปุ่มของสถานีผ่าน stationButtonPos (ไม่มีภาพใน node → สูตรเดิม anchor center) (35.695216ms)
+✔ 4. ฉากชายแดน: P5 — ไม่มีปุ่ม #frw-gate / #frw-exit แล้ว เดินถึงวงบนพื้นแล้วออกเอง (วงเดิมของปุ่มยังเป็นจุดเดียวกัน) (29.376011ms)
+✔ 5. ป้ายอีเวนต์ชายแดนโซน 2-4 เลือกรูปบอสปีศาจท้ายระลอก · อีเวนต์ kind ใช้รูป mob ของ kind นั้น ไม่ตกไป spirit7 (4.40796ms)
+✔ 6. ความสูงตัวจริงของยมทูตทุกตัวทุกโซน (ท่าเดิน) อยู่ใน ±15% ของกันและกัน · ซิสอ็อปโซน 4 ไม่เตี้ยกว่าเพื่อน (1.026926ms)
+✔ 6. ท่ายืน: ขยายเฉพาะทัณฑ์โซน 4 (ทุกท่า) ให้ 0.871 × fit ≈ 1 · โซนอื่น/ตัวอื่นไม่เปลี่ยน (0.703598ms)
+✔ E1 supersedes 30D orientations; zone round trips restore geometry (36.850778ms)
+(node:56992) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 30E: regional prison row stays on the landing, separated from Nira and the guard at both requested sizes (5.440544ms)
+✔ 30E: long Thai/English names fit without splitting combining marks; short names stay intact (175.462991ms)
+✔ 30E: real manifest resolves every popup to its own zone image and anchors, including fallback (121.168348ms)
+✔ 30E: renderer uses bounded nameplates for both occupied and waiting prison slots (1382.288787ms)
+✔ 30E: all new popup strings are present in Thai and English (2.481051ms)
+(node:56993) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 30F: CyberHell translations move hits and worker/service points together and restore on every branch change (571.937579ms)
+✔ 30F: selected story image uses the C5b frame size; selected regional map sprites have alpha and are registered (1555.187443ms)
+✔ 30F: real alpha footprints and lava mask allow paths to every station with all buildings present; old saves restore (13712.770647ms)
+✔ 30F review: new Rage image is full-bleed, so the old letterbox crop is gone from cutscene-presentation (11.034667ms)
+✔ themed sprites keep every zone station reachable with its terrain or town street layout (63281.871913ms)
+(node:57017) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ roar points to an unexamined evidence claim in every authored case, without RNG (100.737762ms)
+✔ discovery queue covers pickups, shops, levels, abilities and survives save; legacy saves seed owned items (148.6143ms)
+✔ discovery modal waits for reward and existing dialogs, shows one entry, and acknowledges only on close (35.766832ms)
+✔ all item icons have files or usable error fallback; blade scrap shares the helper and lotus name has no duplicated emoji (27.740528ms)
+✔ outfit cards use the same ownership rule as equipping, show a visible lock reason and enable owned outfits (27.048726ms)
+✔ ordinary close dispatch preserves reward and level priority before explanations (17.218491ms)
+✔ roar handles generated cases and exhausted interrogation attempts without inventing evidence (367.739991ms)
+✔ th: Guard timeline resolves an existing image, including when visiting another zone (8.270045ms)
+✔ asia: Guard timeline resolves an existing image, including when visiting another zone (2.027628ms)
+✔ west: Guard timeline resolves an existing image, including when visiting another zone (1.946209ms)
+✔ cyberhell: Guard timeline resolves an existing image, including when visiting another zone (1.951892ms)
+(node:57043) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ นิราตรวจหลังครบวาระ แล้วบุญแยกเกิดใหม่กับขึ้นสวรรค์ (2397.122688ms)
+✔ คนไม่เข็ดกลับคิว และผลตรวจไม่สุ่มซ้ำ (1262.228802ms)
+✔ ประตูสวรรค์ปฏิเสธคนที่ส่งผิด และตะรางรอสร้างประตูให้เสร็จ (1358.925669ms)
+✔ ครบวาระทัณฑ์เข้าตะราง ส่วนดวงบริสุทธิ์รอบุญที่ประตู (2265.725927ms)
+✔ เดินตามทางจากสถานีไปตะราง แล้วตะรางไปประตู ก่อนเปลี่ยนรายชื่อ (2712.38587ms)
+✔ เส้นทางคำนวณจากตำแหน่งสถานีปัจจุบันทุกโซน (11644.000924ms)
+✔ เซฟระหว่างเดินแล้วโหลดส่งถึงปลายทางหนึ่งครั้ง; เซฟเก่ายังโหลดได้ (3160.87696ms)
+✔ ไมเกรตเซฟเก่า: bossArriveSeen ที่ติดธงมาก่อนแพตช์ต้องรีเซ็ตเฉพาะโซนที่ยังไม่ชนะบอส (54.87274ms)
+(node:57063) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ ice deals immediate damage to all living foes and suppresses exactly one counter turn (264.553269ms)
+✔ wind damages every foe once, charges MP once, and does not freeze them (5.704999ms)
+✔ hypnosis makes every foe attack a different foe in the same enemy phase (38.90995ms)
+✔ area kills finish battle; hypnosis handles simultaneous kills and a single survivor (39.29659ms)
+✔ Valkyrie spear hits every living target at the original damage, MP cost and cooldown (25.353335ms)
+✔ spear area kills all targets and single-target sword/fire stay unchanged (36.159016ms)
+✔ Grace replacement assets retain their original dimensions and transparency (661.632522ms)
+(node:57079) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 28D revisions and MP icon exist and are preloaded by their consumers (3.04157ms)
+✔ ruler lookup selects v2 in both zones, with an old-manifest fallback (261.440448ms)
+✔ prep-art preserves story letterboxing, revision names and real asset formats (8420.507965ms)
+✔ L4a: all regional sword variants ship in manifest and zone preload (39.161818ms)
+✔ L4a: cold/failed images are safe; warm images retain original tips and angles without filters (2.272176ms)
+✔ artUrl never builds a legacy-extension path when the shipped file has another extension (the 1ee18746 regression class) (636.177609ms)
+✔ every art the game actually resolves for its own keys exists as a file (art that was never delivered keeps its placeholder, not a request) (34.86067ms)
+✔ img/manifest.json: every listed file (zones, rest, critical, walk sheets) exists (31.65854ms)
+✔ img/preload-catalog.json lists only files that exist (30.696681ms)
+✔ regional spirit aliases and the soul pose tables point at shipped files (21.350474ms)
+✔ strip-art json (worker cook / carry, construction): image files exist at the size the json declares (16.600108ms)
+✔ construction: the th sheets are plugged in at 704 px frames drawn 256 world units wide, foot on the station foot point (3.056629ms)
+✔ zone bundle covers rooms, intro and chosen outfit without downloading every branch (109.618589ms)
+✔ bounded concurrency, retries, failed URLs retried on next run, successes reused (58.544081ms)
+✔ image gate waits for decoding and rejects missing/stalled images (10.433426ms)
+✔ zone transition pauses before opening arrival and repeated change events do not duplicate loading (14.934649ms)
+✔ image cache name follows catalog version and older avegee-images caches are deleted (3.972392ms)
+✔ เข้า-ออกฉากต่อสู้ซ้ำ 10 ครั้ง: 1 AudioContext, <audio> ต่อเพลงตัวเดียว, ไม่สลับ src, ไม่ซ้อนเกินสองเพลง, ผลรวมไม่เกิน bgm (51.388885ms)
+✔ crossfade มี fade จริง: ไม่มีขั้นความดังกระโดดเกินหนึ่งก้าวของ ticker (0.968388ms)
+✔ สลับรัวในมิลลิวินาทีเดียวกัน 40 ครั้ง: ไม่ซ้อน ไม่เกิน bgm ไม่ขว้าง RangeError (3.531825ms)
+✔ ค่า bgm เสียหายใน localStorage (เกิน 1 / NaN) ไม่ทำให้พัง (5.648304ms)
+✔ ปิดเสียง (AUDIO.on=false): เพลงความดัง 0 ทุก element (0.645114ms)
+✔ ทุกท่าไม้ตายในฉากต่อสู้และพลังในวงไต่สวนมีเสียงของตัวเองที่มีจริงในตาราง (1.153314ms)
+✔ เสียงใหม่ทุกเสียงดังขึ้นจริง สั้นไม่เกิน ~1 วิ และผลรวมชั้นที่ซ้อนกันไม่เกิน 0.8 (ไม่กลบเพลง/ไม่ล้น) (70.500576ms)
+✔ ปิดเสียง effect แล้วเงียบ: AUDIO.on=false หรือสไลเดอร์ sfx=0 ไม่สร้างโหนดเสียงเลย (2.453019ms)
+✔ preloading downloads whole music once, reuses track, and does not autoplay (29.721528ms)
+(node:57149) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ B1 measured endpoint leaves a sprite-width-aware gap in either direction and aligns feet (5.687994ms)
+✔ B1 outbound, contact hold, return and exact home position (2.6599ms)
+✔ B1 real command damages exactly once at contact and holds the turn until home (reduced=false) (123.289874ms)
+✔ B1 real command damages exactly once at contact and holds the turn until home (reduced=true) (5.028074ms)
+✔ B1 a delayed tick still dispatches pose, one hit, return then finish in order (0.850405ms)
+✔ B1 only physical melee recipes opt in; ranged, magic, healing and items stay on their existing path (0.557083ms)
+(node:57177) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ B1 IDs are unique across all kinds/zones; Nira has one global identity (73.458935ms)
+✔ B1 actual v3 branch topology loads all owned actors and preserves every value (170.392419ms)
+✔ B1 migration is idempotent including zero morale, entry snapshots and invalid team keys (637.255025ms)
+✔ B1 dormant actors share roster state; moveZone round trip preserves stats and ownership (719.6801ms)
+✔ B1 backup precedes migration, remains unchanged on repeat, and failed backup stops restore (388.931735ms)
+✔ B1 new hires and guards get IDs immediately; party counts the purchased guard in its unlocked cap (4.45333ms)
+✔ B1 migration supplies missing hunger, keeps guard morale/training/CD and supports v2 (243.248204ms)
+(node:57217) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ B1-BT1a: the flame charge is a melee run (it was a fire effect thrown from where Yama stood) and its own card plays before he launches (4.101461ms)
+✔ B1-BT2b: every runner stops at the near visible edge of the foe, whatever the foe size or side (1.270517ms)
+✔ B1-BT2a/b: the distance is measured again after the repaint that gives the runner .turn-forward (the step it was missing made it stop inside the foe, under its picture) (30.425647ms)
+✔ B1-BT2c: the escort guide runs in with the team combo as a hit with no number of his own (1.017665ms)
+✔ B1-BT1b: the escort guide has a cutscene card for his special (zone 1 = the full-frame flame-blade card) (4.400779ms)
+✔ B1-BT3a: our crew standing pictures drawn facing left are mirrored to face right; attack / hurt untouched; a hypnotised crew member keeps facing our team (23.499798ms)
+✔ B1-BT3b: the zone 2 Guard (Guan Yu) card is drawn facing right, so the default mirror is switched off for that one file (491.10629ms)
+✔ B1-BT6: Yomathat (guide) and Hanuman are enlarged in battle after the team fit, so nobody else shrinks (25.100596ms)
+✔ B1-BT7: the escort guide who fell comes back after his recovery (the leftover tea rest no longer keeps him out of every later fight) (7.280044ms)
+✔ B1-BT8: the enemy being chosen glows along its drawn shape - no rectangle outline / box-shadow on the target box any more (4.956443ms)
+✔ B1-BT1b: both moves of the zone 1 boss (Yomathat) have the full-frame card (2.746187ms)
+✔ B1-BT4/BT5: the zone 2 deva boss (Kuroha) uses the redrawn sheet whose frames stay inside their cells (Codex C9, 3 Dec) (2.862455ms)
+✔ B1 round 2: the escort guide deals real damage in the team judgment - his own blow x the same crew multiplier, nobody else changes (73.526158ms)
+✔ B1 round 2: the medicine-box button fills HP, ends the recovery rest, spends one box, and works for the escort guide (148.696074ms)
+(node:57251) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ B12: the entire floor is one four-neighbor component reachable from entry (293.071599ms)
+✔ B12: actual navigation walks entry, all three checkpoints including cave, and exit (327.765329ms)
+✔ B12: wider floor cannot bypass any checkpoint lock, and a removed rock spur rejects input (0.801162ms)
+✔ B12: repaint migration keeps cleared checkpoints and current-format positions (31.464978ms)
+✔ B12 shared town control: buttons clamp, overview, wheel, pinch cancel and cleanup (7.29202ms)
+✔ B12 zoom fits complete image at desktop/390 and max camera keeps hero in view (1.033949ms)
+✔ B12 removes overlay trees/falls and registers flow to v7 without changing other route FX (10.502077ms)
+✔ B12 pause settings/manual destroy the old renderer and return to the border on close (82.208232ms)
+✔ shared town zoom follows zone-dependent levels after switching cities (0.726279ms)
+(node:57295) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ B2 Nira selects five IDs across zones and Guard fit the seven-person cap (567.088094ms)
+✔ B2 zero morale, resting and locked branches cannot join; removal remains possible (327.488095ms)
+✔ B2 map rests apply ID team edits and keep five into the next encounter (456.75646ms)
+✔ B2 ordinary frontier uses the unlocked cap and admits the owned global Nira (225.062577ms)
+✔ B2 helper morale, cooldown and trained damage belong to the source ID after battle/save (441.850439ms)
+✔ B2 art uses source zone for both standee/profile and keeps default lookup (112.613944ms)
+✔ B2 returning to a repair branch keeps its original builder even when sv aliases actor (599.343747ms)
+(node:57330) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ b23: real 2x raster and generated tile provenance match shipped painting (107.792918ms)
+✔ b23: each entry/checkpoint/exit section has at least p10 40px, median 48px floor width (422.697657ms)
+✔ b23: story anchors are unchanged; no overlay trees; new flow belongs to this painting (75.506205ms)
+✔ B23: twelve painted tiles cover the whole canvas and every new destination is reachable (281.962446ms)
+(node:57341) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ B23 native view handlers 1280: traverse three gated fights and reach snow exit (2391.865969ms)
+✔ B23 native view handlers 390: traverse three gated fights and reach snow exit (1580.237251ms)
+✔ B23 renderer draws the native-resolution tiles and leaves distant trees in the terrain (78.821156ms)
+✔ B23 native input handlers: blocked banks reject clicks and held keys (2663.968934ms)
+✔ redraw native renderer: zoom buttons and six HUD actions work at 390 and desktop (132.501766ms)
+(node:57398) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ three minion waves (T8d: was four) pay coin and an item exactly once; wave 3 reward precedes the cutscenes then map (1705.265053ms)
+✔ fixed ruler order, individual persisted wins, boss gate, ending only after boss (4185.414545ms)
+✔ defeat and reload retry the same ruler without clearing earlier victories (498.324806ms)
+✔ active encounter round trips turn, targets, foes, HP, status and one-use flags (390.11614ms)
+✔ confusion victory also records a single receipt (170.264169ms)
+✔ map preparation remains accessible between every fight and management is suspended (5559.832118ms)
+✔ legacy migration is idempotent and keeps the closest explicit Wave x/8 progress without retroactive loot (448.880294ms)
+✔ failed storage blocks acknowledgement and the next encounter; retry does not double pay (266.90779ms)
+✔ map boss stands with the zone-boss standee art, not the battle-only sprite key (172.799391ms)
+✔ B3 battle helper buttons, cooldown title and final-team cards pass the actor object to crewAbility (8.794367ms)
+(node:57434) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ B3 zone tables and actual damage/heal match the displayed ability at every training level (868.87232ms)
+✔ B3 paid discipline/intelligence/mercy upgrades do not add attack; strength does (3.945881ms)
+✔ B3 training follows roster IDs and home zone, with shared Yama/Nira and EXP-derived caps (2.691126ms)
+✔ B3 Yama training scales only normal attack, before critical, leaving MP powers unchanged (60.283823ms)
+✔ B3 Kan scales enemy self damage but player hypnosis resets the source multiplier (33.377651ms)
+✔ B3 medicine price/effect table and all three use paths agree for every zone item (285.829367ms)
+✔ B3 medicines retain old-zone effects, cap gains, and do not consume when full or preparation is closed (3.91794ms)
+✔ B3 legacy upLv migration keeps active/dormant crew and Guard bonuses across repeated save/load (141.364715ms)
+✔ B3 all eight training stations are declared without wiring training into minigames (2.983128ms)
+✔ B3 Nira order and active registry recovery use shared training; construction and recovery disable it (68.170535ms)
+(node:57436) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ B3 receipt view combines duplicate drops without modifying a paid receipt (22.603183ms)
+✔ B3 display reaches the exact totals within 800ms and announces only once (1.943296ms)
+✔ B3 deadline finishes without animation frames and is cancelled with the dialog (1.84986ms)
+✔ B3 skip finishes once; reduced motion and zero totals do not queue frames (0.836476ms)
+✔ B3 cancellation and receipt identity prevent writes from an old animation (0.982691ms)
+✔ B3 target and status presentation follows live state, deaths and replacement waves (0.921026ms)
+✔ B3 only special moves get a name; ordinary attacks and consumables stay ordinary (0.637088ms)
+✔ B3 real paid mob receipt: opening, skipping, repeated clicking and closing never grant again (140.715181ms)
+✔ B3 close during counting cancels pending frames and cannot clear a replacement receipt (5.27856ms)
+✔ B3 guide and final receipts retain titles, descriptions and exactly one acknowledgement (4.76474ms)
+✔ B3 empty and long loot receipts preserve static quantities and do not invent EXP rows (4.387883ms)
+✔ B3 new UI keys resolve in both languages, including status labels and special names (25.201788ms)
+(node:57500) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ B34 native view handlers 1280: traverse three gated fights and reach cyber exit (2221.813082ms)
+✔ B34 native view handlers 390: traverse three gated fights and reach cyber exit (1549.399662ms)
+✔ B34 draws the new terrain pieces and keeps distant trees painted on the map (60.705092ms)
+✔ B34 native input handlers: six blocked banks reject clicks and held keys (2325.347953ms)
+✔ redraw native renderer: zoom buttons and six HUD actions work at 390 and desktop (158.929687ms)
+(node:57525) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ B34: original owner source is retained; repaint floor forms one four-connected surface (1431.933758ms)
+✔ B34: six banks outside the painted road reject click and held movement (378.302718ms)
+✔ B34: native navigation reaches three checkpoint approaches and the exit with ordinary foes 10/11/12 (417.676945ms)
+✔ B34: 28 owner roots retain preview positions and keep their positions, including moved roots 11/25 (1.716837ms)
+✔ B34: legacy saves migrate to last completed checkpoint without adding caves or losing wins (1.495845ms)
+(node:57531) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ b34: real 2x raster and generated tile provenance match shipped painting (68.315496ms)
+✔ b34: each entry/checkpoint/exit section has at least p10 40px, median 48px floor width (387.210686ms)
+✔ b34: story anchors are unchanged; no overlay trees; new flow belongs to this painting (50.348894ms)
+✔ B34: twelve new tiles cover the full terrain and four landmarks are walkable (296.631503ms)
+(node:57592) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ I2-C: both surfaces share icon markup; empty base items and owned higher tiers remain visible (72.211326ms)
+✔ I2-C: bag clicks consume once, fill caps HP using existing item rates, and exhausted/full actions do nothing (7.292141ms)
+✔ I2-C: prep clicks consume once, fill caps HP using existing item rates, and exhausted/full actions do nothing (34.581265ms)
+✔ I2-C: fill stops when HP supplies run out; higher-tier HP supplies still work (5.32911ms)
+✔ I2-C: frontier rest uses the same handlers; entering the next wave prevents further preparation use (34.133056ms)
+✔ I2-C: no inventory disables all three icons and the fill action (40.294675ms)
+(node:57627) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ B4 EXP thresholds, caps, zone IDs and global hero identity (104.388523ms)
+✔ B4 lan rewards only the selected trainee; station speed remains unchanged (24.095431ms)
+✔ B4 cancel, interruption, wrong ID and duplicate callbacks cannot reward (121.015196ms)
+✔ B4 successful result only pays once and survives JSON save/load (39.760088ms)
+✔ B4 Guard shares lan/lokan cooldown and two attempts per 100 ticks (22.137929ms)
+✔ B4 no quota before start; unavailable station/actor, pause, and storage failure block start (8.998579ms)
+✔ B4 failed result save rolls back and retry pays exactly once (3.396354ms)
+✔ B4 sword affects actual normal battle attack only; MP abilities/items unchanged (151.043292ms)
+✔ B4 selected helper damage uses its progression, not another branch (22.2409ms)
+✔ B4 original station acceleration still works independently (3.270173ms)
+✔ B4 stone mechanics shared, sword note timing, fire clock finishes at 30 seconds (3.261882ms)
+✔ B4 cancellation input never changes sword/fire score or heat (1.087578ms)
+✔ B4 host freezes timers/input on pause/hidden, abandons and cancels frame/listeners (41.035735ms)
+✔ B4 paused fire host preserves heat and stops exactly once after 30 active seconds (3.897665ms)
+✔ B4 actual helper combat reads only selected actor progression including Guard (51.823139ms)
+✔ B4 finished sessions feed the real B3 power: hero normal attack and selected ally stats rise (3.932753ms)
+✔ B4 in-progress session survives snapshot (needed to report the result) and is cleared on load (33.649378ms)
+(node:57654) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ weights are exactly Guard 3 / Yama 2 / each crew 1; recovery cannot be targeted (31.893583ms)
+✔ actual counters hit crew and Guard, down excludes actions; crew and guard lie down in the scene, both rest at the tea house when the battle is over (owner 6 Nov: no 1-HP special case) (164.114075ms)
+✔ crew recovers after 120 real seconds including reload; the fallen guard rests the same 120 s and returns to his post (146.396404ms)
+✔ Yama loss stages persist through return, sleep, Nira wake; spare heart precedes loss (59.470931ms)
+✔ five selected final helpers retain distinct HP and CD; cooldown stops paused/hidden and survives reload (481.981755ms)
+✔ down worker stops station progress and movement; last special action still resolves at zero morale (1699.119408ms)
+(node:57664) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ B5b zone2: refuge is on connected owner floor and keeps all checkpoints and ruler encounter separate (397.635338ms)
+✔ B5b zone2: cleared invasion permits visiting captain but cannot bypass the ruler or enter zone3 (305.055285ms)
+✔ B5b zone2: no refuge talk before unlock, at a distance, during battle or sentencing (227.700813ms)
+(node:57678) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ selection/cancel do not spend turns; selected actor attacks and duplicate confirmation is locked (130.521506ms)
+✔ items reach chosen crew/Guard/Yama; full and MP-ineligible recipients cost nothing (33.986284ms)
+✔ Boon heals chosen friend; special cooldown blocks repetition, ordinary crew attack is removed (26.526051ms)
+✔ one successful command schedules exactly one enemy counter (142.162365ms)
+✔ data-driven petals carry actor identity; court retains old four segments and warrant (3.835195ms)
+✔ actor ownership is rechecked; down recipient and actor cannot execute (26.896309ms)
+✔ Kan applies hypnosis to the selected enemy (4.809025ms)
+✔ final battle exposes seven actors and dispatches to the selected cross-zone twin (212.269058ms)
+(node:57700) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ B7 uses top/right/bottom Yama petals and top/right crew or Guard petals (6.074141ms)
+✔ B7 petal files are registered manually in the manifest (1.619134ms)
+(node:57726) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ B8 krajok: every level is solvable (brute-force solver), starts unsolved, and the planted solution works (1025.02785ms)
+✔ B8 krajok: solving needs the 2 s hold; moving away resets it; score by solve time (40.946062ms)
+✔ B8 krajok: rotate snaps to 15°, wraps, ignores bad input, cancel/strings do nothing (0.870225ms)
+✔ B8 krajok: host runs the real mirror UI, freezes on pause/hidden, abandons and cleans up (26.6047ms)
+✔ B8 krajok: host reports one result when solved (planted answer, real UI path) (3.006716ms)
+✔ B8 krajok → kan: EXP reaches only the selected Kan; cancel, wrong id, repeat give nothing (86.410919ms)
+✔ B8 sawan: 8 breaths fit exactly in 32 s and perfect timing scores 100 (31.672847ms)
+✔ B8 sawan: tolerance edges, accuracy-based score, 6 of 8 needed (102.760904ms)
+✔ B8 sawan: stray presses, repeats, cancel and unreleased holds never score (3.15203ms)
+✔ B8 sawan: host buttons, pause freezes and cancels the hold, abandon cleans up (3.721022ms)
+✔ B8 sawan: host plays a perfect session through pointer events and reports once (68.37435ms)
+✔ B8 sawan → boon: EXP reaches only the selected Boon; cancel gives nothing; heal follows the real progression (5.069421ms)
+✔ B8 sala: every board is solvable by adjacent swaps, starts unsorted, 3–6 swaps, numbers/categories valid (153.852362ms)
+✔ B8 sala: engine rules — select, deselect, reselect, non-adjacent, swaps counted, 2 sets then done, perfect = 100 (29.927685ms)
+✔ B8 sala: wasted swaps lower the score (5% each, floor 70% of a set); partial/unsolved never completes (1.859392ms)
+✔ B8 sala: host UI — buttons ≥6, pause blocks taps, solve through real clicks reports once (2.785109ms)
+✔ B8 sala → nira: EXP reaches global Nira from any zone, nobody else; order/regeneration follow her level (38.474057ms)
+✔ B8 ngiw: schedule — 12 slots in 30 s, 6 thorn slots, thorn never on the mark, no repeated mark cell (26.719947ms)
+✔ B8 ngiw: perfect run = 12 cuts, score 100; 8 cuts completes; 7 does not; thorns cost half a mark (49.831493ms)
+✔ B8 ngiw: only the visible spot counts — late, early, duplicate, wrong slot/kind and pause-cancel taps do nothing (3.260203ms)
+✔ B8 ngiw: host — spots are real ≥ buttons, pointer + click both work once, pause blocks, abandon cleans up (9.856954ms)
+✔ Sword schools share Yama progress, cooldown and quota without increasing Dam or station speed (6.834937ms)
+✔ B8 all 8 training stations are playable: registry, kinds, seconds, trainee kinds and mobile-safe durations (195.126307ms)
+✔ B8 every new game: closing mid-play leaves no frame/listener behind and an old save loads without B8 data (101.600914ms)
+(node:57751) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ BALANCE-2 team-management buttons remove and restore taan+nira without moving map actors (114.756268ms)
+✔ BALANCE-2 tutor keeps the exact approved sentence; intro and help disclose back-line support (23.234411ms)
+✔ BALANCE-2 every new move renders an unclipped-name row, ultimate chip short name and full tooltip/manual (22.827494ms)
+✔ BALANCE-2 enemy scaling freezes the initial party count and does not rescale an ongoing/restored wave (48.64773ms)
+✔ BALANCE-2 changed runtime modules share release identities; stylesheet is versioned (176.466581ms)
+✔ BALANCE-2 Western hypnosis uses the initial party size for its solo-Yama enemy group (4.603029ms)
+✔ Western breach simulation distinguishes a scripted guest from a selected guard (91.161472ms)
+✔ BALANCE-2 historical evidence retains its original input hashes; W4 progression requires its own balance run (3213.042766ms)
+(node:57757) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ approved balance constants (3.074001ms)
+✔ every dossier deserves 1–5 terms and Thai level-five share falls (2.396727ms)
+✔ force does not add appropriateness or karma penalties (70.827789ms)
+✔ matching primary sin pays a separate bonus of about 30 percent (4.644572ms)
+✔ case completion pays the total once and names the bonus in the log (3231.82112ms)
+✔ hammer and healer earn fairness for their actual positive sin (4.56638ms)
+✔ pending saved cases adopt the simple rule while assigned sentences retain their verdict (90.774679ms)
+(node:57761) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ FOE_SCALE: โซน 1 = ค่าเดิม · โซน 2 < 3 < 4 ทั้ง HP และ ATK ของศัตรูทั่วไป (ชุด 28E: อีเวนต์คูณ HP แล้ว) (9.116176ms)
+✔ ศัตรูที่สร้างจริงใช้ตัวคูณโซน: ผีบนแผนที่ · ชายแดน · วิญญาณขัดขืน โซน 2 < 3 < 4 (208.796793ms)
+✔ ฐานบอส/อีเวนต์คูณ HP ตามโซน แล้วใช้ตาราง BALANCE-2 ต่อครั้งเดียว (92.938439ms)
+✔ G1 recovery items: prepared parties still win events/bosses; breach benchmark remains winnable (4058.974589ms)
+✔ G1 recovery items: legacy eight-wave benchmark retains preparation sensitivity (2066.346586ms)
+✔ น้ำมนต์: พ่อค้านรกขาย · ราคา/ปริมาณสมเหตุสมผลเทียบหีบยา · ใช้เติม MP ได้จริงจากกระเป๋า (43.241217ms)
+✔ น้ำมนต์: ดื่มผ่านกระเป๋าบนแผนที่ระหว่างศึกสุดท้ายและเตรียมศึกบอส แต่ไม่ใช่กลางศึก (39.528012ms)
+✔ สรุปรางวัล: ชนะผีบนแผนที่ → เบี้ยกรรม · EXP · ของที่ตก ตรงกับที่ได้จริง (4.260896ms)
+✔ สรุปรางวัล: แพ้ไม่มี · วิญญาณขัดขืนในห้องไต่สวนไม่เด้ง · บอสที่ปลดพลังใหม่มีพลังในสรุป และคิวเรื่องราวพลังเดิมยังอยู่ (ui เรียงต่อกัน) (33.9555ms)
+✔ สรุปรางวัล: ศึกหลายระลอกสรุปครั้งเดียวตอนจบศึก · ของจากรางวัลอีเวนต์ (หัวใจสำรอง) อยู่ในสรุป (31.369159ms)
+✔ ข้อความหน้าต่างรางวัล/น้ำมนต์/ชื่อพลังมีทั้งไทยและอังกฤษ (1.531462ms)
+✔ น้ำมนต์ดื่มได้กลางศึกทุกประเภท: ผีบนแผนที่ · ชายแดน · อีเวนต์หลายระลอก · บอสโซน · ศึกสุดท้าย · วิญญาณขัดขืน (60.710701ms)
+✔ น้ำมนต์ในวงคำสั่งต่อสู้: มีใน BATTLE.items · ไม่มีอีโมจิ · ค่า MP อ่านจาก ITEMS ที่เดียว (0.342569ms)
+✔ วิญญาณขัดขืนบนแท่นไต่สวน: ชนะแล้วไม่มีสรุปรางวัล และไม่เด้งหน้าต่างรางวัล (คงเดิมตามคุณเป้ 28E) (2.512387ms)
+(node:57783) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ ราคาห่อเสบียงลดครึ่งทั้งร้านและแท็บก่อสร้าง (2.944753ms)
+✔ ครบ KPI หรือบอสสาขาเก่ายังไม่จบเกมก่อนศึกสุดท้าย รวมเซฟ v3 ที่เคยติดฉากจบ (151.88308ms)
+✔ ท่าไม้ตายบอสออกที่การโจมตีครั้งที่ 2, 4, 6 ... ไม่ติดกัน ไม่ผูกกับเลือด (2.89051ms)
+✔ ทีมยมบาทน้อย ทัณฑ์ เพลิง ใช้ MP และยาจากกระเป๋าชนะบอสทั้ง 4 โซน (406.72087ms)
+✔ ยมบาทเริ่มที่ประตูบน และเปิดหน้าจัดทีมแล้วเซสชันชายแดนคงศัตรูเดิม (1.473543ms)
+✔ ผู้สร้างอยู่ข้างไซต์จนงานเสร็จ และเซฟเดิมที่ทำ buildK หายกู้กลับได้ (2413.075303ms)
+(node:57890) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ กระจกในกระเป๋าไม่ถูกใช้บนแผนที่ แต่พลังในห้องสอบสวนยังทำงาน (66.981373ms)
+✔ อาคารถูกเผาอยู่รอซ่อม และทัณฑ์ติดงานหรือมีเปรตสั่งซ่อมไม่ได้ (3.910316ms)
+✔ ทัณฑ์เดินถึงก่อนเริ่มซ่อม เซฟ/โหลดระหว่างรอและระหว่างซ่อม แล้วกลับจุดประจำ (2586.08777ms)
+(node:57935) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ ปีศาจบนแผนที่ไม่เสียเลือดหรือกระสุนจากการฟาด/ขว้างหรือเดินถึง (2188.669209ms)
+✔ ยักษ์ทวารบาลยังปราบปีศาจบนแผนที่ได้ (3.918039ms)
+✔ เซฟเก่าทิ้งปีศาจชนิดที่ถอดออกและเลื่อน index ชนิดอื่นเพียงครั้งเดียว (154.639322ms)
+✔ ทุกโซนคิวอยู่แนวสะพานและท่าเรือกับจุดคุยบอสเดินถึงได้ (9537.443004ms)
+✔ CyberHell มีสิทธิ์เปิดหลังชนะบอสโซน 3 และเดินเรือกลับได้เมื่อค้นพบท่าแล้ว โดยไม่ต้องรอระดับ 5 (1637.762672ms)
+(node:57938) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ closed court finishes punishment and afterlife walk without advancing punitive clocks (3100.131026ms)
+✔ an escort already dispatched keeps delivering souls while court is closed (2981.961741ms)
+✔ closed court admits a returning case without spawning a new soul (15.00589ms)
+✔ hired guard crosses the city waterfront route and defeats a mob without player combat (20528.805127ms)
+✔ without guard player combat remains available and mobs spawn on reachable lower shore in every zone (12101.640744ms)
+✔ older saves without court status restore with an open court (323.138455ms)
+(node:57953) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 27C: เรียกยมทูตช่วยในฉากสู้ได้ตั้งแต่เลเวล 1 และหน้าต่างเลื่อนขั้นไม่มีข้อเรียกยมทูต (43.305746ms)
+✔ 27C: ตวาดข่มขู่ใช้ไอคอนเขี้ยวและไม่มี cutscene ลูกไฟ (18.921385ms)
+✔ 27C: บทสอนไม่อ้างแถบแดง และไม่อ้าง emoji ⏭️/🔒 ที่เปลี่ยนเป็นไอคอนใหม่ (0.58338ms)
+✔ frontierBreach โซน 1 มี 3 ระลอก + บอสชายแดน และข้อความไทย/อังกฤษบอกว่า 3 (1.678085ms)
+✔ 27C: key i18n ใหม่มีทั้งไทยและอังกฤษ (6.791105ms)
+✔ Thai map fights select biome at the encounter location (2.956062ms)
+✔ route encounters use new wilderness and cave art while other realms keep their own art (1.126486ms)
+(node:58017) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ M1 clampCenter keeps the view inside the world (no edge ever shows) (7.105391ms)
+✔ M1 viewTransform: the focus point lands in the middle of the stage, edges stay covered (0.751589ms)
+✔ M1 planCamera lowers the zoom (never below 1) so every keepVisible rect stays on screen (1.377169ms)
+✔ M1 click after transform: mapRect / unmapRect are exact inverses (hit points still land on the sprite) (0.586687ms)
+✔ M1 shake: 2–4 px per axis, 150–250 ms, decays to zero (4.614304ms)
+✔ M1 timing contract: values in the brief (zoom 1.08–1.12 select, 1.2–1.3 skill, dim 35–50 %, hit-stop 60–90 ms) (0.552618ms)
+✔ M1 camera zooms and re-centres, flags busy while moving, and lands exactly on the plan (93.840449ms)
+✔ M1 reduced-motion: no zoom, no pan, no shake — events still fire on schedule, dim still works (404.555193ms)
+✔ M1 settings toggle: off = same as reduced motion, persisted in localStorage; on again restores moves (18.334427ms)
+✔ M1 single speed knob: timeScale shortens every camera duration (101.628937ms)
+✔ M1 cue emits impact exactly once even when a newer cue replaces it mid-way (594.069885ms)
+✔ M1 wiring: only .cam-world is transformed; HUD stays outside; release module and stylesheet identities agree in both entry pages (579.148389ms)
+✔ M1 strikeTime: contact frame of a drawn attack (Codex combat-animation-v1) and camera impact retimed to it (905.900391ms)
+✔ normal party feet form a diagonal with room to step toward foes (16.461887ms)
+✔ eight-member party has two distinct diagonal files and stable back-to-front slots (0.620912ms)
+✔ Yama and companions in two/three-member parties stay within a compact shared file (11.254182ms)
+(node:58035) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ hit weight grows normal < lord < boss in every knob, and the colours exist as art keys (5.761206ms)
+✔ foeRank: ordinary demon / border lord / zone boss (0.942177ms)
+✔ camera: rank hit-stop / shake boost play only when camera effects are on and the OS has no reduced-motion preference (2012.625387ms)
+✔ the UI wires rank into the camera cue, the canvas recipe and the struck figure; recoil follows the camera-effects gate (8.328118ms)
+✔ boss cutscene move: attack 2, 4, 6 ... (never twice in a row, not tied to HP), softer than the old 1.7x (0.893267ms)
+✔ a real zone-boss fight shows the cutscene move on its 2nd and 4th attack, with damage to the whole team (50.751058ms)
+✔ other story bosses keep the old rule (under half HP, 4 turns apart): border lords, deva tests and possessed rulers do not move (4.94118ms)
+✔ BATTLE_FX_BOSS rows are applied once on top of BALANCE-2 (bossHp / addsHp / ATK) (0.615887ms)
+✔ border fight demon count: 30 / 45 / 25 %, always 1-3 (28.157144ms)
+✔ every zone: a border fight builds 1-3 selectable demons with separate HP cards, turn order and balanced HP/ATK (267.199405ms)
+✔ border-fight reward grows with the number of demons (coin and EXP), but less than proportionally (26.738422ms)
+✔ the border map holds a few more demons (3, then 4 from wave 4) (0.607938ms)
+✔ boss story fights are untouched: zone bosses and story events never roll a demon count (5.829943ms)
+✔ cache-busting: the changed modules moved to a new release string (78.232526ms)
+✔ portrait foe group is wide enough for three plates; names clamp to 2 lines, the HP line never wraps (5.42477ms)
+✔ single-foe HUD name stays on one line (ellipsis, never cut in the middle of the name) and the foe talk box sits under the command rows (0.695129ms)
+✔ the command column stops above the squad cards instead of hanging over them (0.872543ms)
+✔ มีภาพยมทูต/ยักษ์ให้ตรวจครบทุกโซน (2.735892ms)
+✔ ทุกโซน ทุกยมทูต (รวมยักษ์ทวารบาล): ความสูงตัวจริงมากกว่ายามาเด็กในขนาดจอเดสก์ท็อปและมือถือ (1650.61595ms)
+✔ ภาพผู้ใหญ่ที่กรอบตัวจริงเตี้ย/แคบต่างกัน ได้ความสูงตัวจริงเท่ากันหมด (ไม่ใช่ความสูงกล่องภาพ) (0.623995ms)
+✔ คัตซีนยมทูต/ยักษ์ทวารบาลทุกใบทุกโซน: ส่วนที่มีภาพจริงอยู่ในฉากครบและเต็มอย่างน้อยหนึ่งแกน (5641.386075ms)
+✔ menu anchor excludes transparent pixels and follows the displayed mirrored sprite (31.963023ms)
+(node:58129) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ remembered enemy stays unmarked at rest; attacks and AOE ask for confirmation, heals and cancellation do not mark foes (154.118271ms)
+✔ weapon HUD collapses to sword + effect icon; actual cooldown and notes remain available on request (3.786886ms)
+✔ weapon details retain translated names and quantities (1.174612ms)
+✔ UI-JW renders the sword details beside Yama inside his team card, outside companion scrolling (26.686559ms)
+(node:58160) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ each living ally and enemy gets a distinct turn; commands cannot bypass the active unit (143.704707ms)
+✔ dead foes drop out and every remaining enemy acts once per round (5.405164ms)
+✔ defense lasts through enemy turns, reduces damage and expires on actor next action (16.533971ms)
+✔ queue survives JSON save shape and a new wave starts a fresh round (6.174671ms)
+✔ queued hypnosis redirects each enemy on its own turn, and burns tick only on that enemy turn (132.38626ms)
+✔ retreat cannot skip a dungeon checkpoint or bypass a story boss (4.970527ms)
+✔ F3: foe turns per round = team size (never fewer than one each); the old rule is ratio 0 (2.413988ms)
+✔ F3: no two turns of the foe side touch each other when the team can keep them apart (a warned move always leaves us a turn), also across the round change (36.631959ms)
+✔ F3: the visible timeline lists the repeated turns and a lone boss warned on one turn is used only after one of our turns (34.79981ms)
+✔ Yama hypnosis redirects one action even when a foe acts twice per round (4.829912ms)
+✔ Kan replaces group hypnosis with exactly one self-hit on his chosen target (11.1942ms)
+(node:58172) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ battle HUD labels exist in Thai and English (2.957418ms)
+✔ frontier breach wave count comes from event data (3 demon waves + the border boss) (123.540826ms)
+(node:58224) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ ordinary frontier reward keeps its frontier backdrop and selected office team (148.272517ms)
+✔ accepted guide journey starts with three actual combatants and preserves outside-map reward scene (301.448391ms)
+✔ enemy patrols travel smoothly along the road without snapping back to an anchor (465.445427ms)
+✔ worker office directs empty supplies to merchant/team controls and exposes no food actions (33.967483ms)
+(node:58234) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ frontier medicine restores Nira and revives the actual escort, consuming only successful doses (91.667899ms)
+(node:58259) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ first boss victory praises once, invitation follows, farewell dismisses once (21.296625ms)
+✔ each guide farewell uses dedicated money and outfit handover artwork (0.694716ms)
+✔ migration skips past praise and completed journeys without deleting unfinished invitations (1.109308ms)
+✔ captured bosses cannot guide until their sentencing has finished (0.767755ms)
+✔ follow positions stay on recorded bends instead of cutting across a ravine (2.608583ms)
+✔ guide state and acknowledged cutscenes survive real game snapshot/restore (129.107275ms)
+✔ acknowledged guide stories repair a partial guide save instead of locking the gate (0.713451ms)
+✔ th farewell grants 800 once on acknowledgment, with a persistent receipt (1.097179ms)
+✔ legacy acknowledged farewells and repaired partial saves never retroactively grant money (0.7597ms)
+✔ a real reload before farewell acknowledgment pays exactly once and saves the unpaid receipt (71.746246ms)
+✔ a restored active asia route can meet its waiting guide and finish the journey (2079.551548ms)
+✔ a restored active west route can meet its waiting guide and finish the journey (1784.660042ms)
+✔ th actual snapshots preserve welcome, farewell payment and acknowledged receipt boundaries (280.442279ms)
+✔ west: a Zone 3 ruler win leaves no guide, no praise / welcome / farewell scene and no payment; Severin is gone (the scenes are z3-sev-win + z3-sev-collateral) (0.395508ms)
+✔ หัวหน้ากับบอสของทุกโซนเป็นคนละไฟล์ ไฟล์มีจริงและอยู่ใน manifest (57.557419ms)
+✔ บอสโซน 2-4 ที่ใช้ในเกม = Boss Zone<N> ที่คุณเป้ยืนยัน (ภาพเดียวกัน) (4.683296ms)
+✔ ภาพ "บอสมาถึง" โซน 2-4 เป็นภาพบอส ไม่ใช่หัวหน้า (profile ของบอสโซน 2 ต้องมี ไม่ตกไปใช้ฉากรวม) (0.795167ms)
+✔ ทุกจุดในโค้ดเรียกหัวหน้าด้วยคีย์ hero-boss และบอสด้วย zone-boss (ไม่สลับกัน) (14.769141ms)
+(node:58302) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ captured zone boss is tried, escorted along map route, punished and released exactly once (2320.825701ms)
+✔ final boss requires asked dossier, mandatory mirror and all correct maximum choices before ending02 (1480.884762ms)
+✔ saved escort and sentence choices resume without receiving another battle reward (2884.743136ms)
+✔ lost battles and ordinary mobs never start a boss docket (122.75679ms)
+✔ all four frontier bosses receive one persistent docket and rematches do not repeat sentencing (2149.872548ms)
+✔ partial saves with no station or keeper requisition court resources and can finish finale (1519.273611ms)
+✔ interrupted final sentencing does not auto-complete or skip back to ending02 on load (348.34561ms)
+✔ actual stepWorld drives court escort, punishment and release; dialog pause release resumes it (1720.141604ms)
+✔ released frontier NPC selects newest returned captain without duplicating a ruler guide or active invasion (3.008072ms)
+✔ final world sentencing keeps ending02 locked until mirror, actual punishment and sentencing cutscene acknowledgement (1613.770984ms)
+✔ actual completed tenth-wave frontier challenges enter court in every zone; unfinished wave does not (773.141312ms)
+✔ a replayed final capture acknowledgement cannot rewind an already sentenced boss after reload (1572.943871ms)
+✔ th court resumes every saved phase without duplicate docket, money or temporary chamber (258.226844ms)
+✔ asia court resumes every saved phase without duplicate docket, money or temporary chamber (1795.322826ms)
+✔ west court resumes every saved phase without duplicate docket, money or temporary chamber (1936.943874ms)
+✔ cyberhell court resumes every saved phase without duplicate docket, money or temporary chamber (6170.353453ms)
+✔ a requisitioned construction site resumes its original build state after a saved court sentence (5832.945461ms)
+✔ final court survives capture, mirror, escort and sentencing saves before one ending acknowledgement (5732.706458ms)
+✔ zone bosses (rulers) have no court in any zone; a save still holding one at the court is moved on, keeping everything else (183.071547ms)
+(node:58303) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ เข้าบอส — แฟ้มหลักฐานเป็นโบนัสอัตโนมัติถ้าภารกิจสาขาสำเร็จ ไม่ต้องกดปุ่มเลือก (72.760045ms)
+✔ ไม่มี b.prepUsed / โหมด crew/power เดิมอีกต่อไป — prepareBoss() ถูกถอดออกแล้ว (16.175749ms)
+✔ กินหีบยาเติมบารมีระหว่างเตรียมศึก — ใช้ของจากกระเป๋าจริง กินซ้ำได้หลายครั้งถ้ามีของพอ (4.200842ms)
+✔ ไม่มีหีบยา หรือบารมีเต็มแล้ว — กินไม่ได้ คืน false (23.229753ms)
+✔ กดเข้าสู้แล้ว กินหีบยาเพิ่มไม่ได้ (พ้นช่วงเตรียมศึกแล้ว) (3.241355ms)
+✔ พ่อค้านรกขายของฟื้นฟูและเสบียง ไม่ขายพลังโจมตี (29.422895ms)
+(node:58323) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Rae table: 24 bosses (PHANTOM-404 = the AI Scammer Robot, one boss) each have the moves of the table (5.585473ms)
+✔ every move is announced one turn ahead, has TH + EN text, and a card (groupHit) that exists as a file (2.398914ms)
+✔ the pictures that came from Kittanate / Codex are the real size (cards 1672x941, sprites 512x512) (93.916304ms)
+✔ owner spellings: เขาฮวยก๊วย / เซอร์เบอรัส / ยอร์มุนกันดร์ / (no ฮั้งกัวซัน, ยอร์มุงกันด์ anywhere in the game text) (190.683398ms)
+✔ BOSS_ULTIMATE names are Rae's (zone 2 = the chain-weight, zone 3 = the blue flame - they were swapped) (47.40913ms)
+✔ the data reaches the foes: every fight of the set carries its moves (events, breach bosses, hypnotised lords, the Lumen, the four possessed rulers, the zone bosses) (0.919744ms)
+✔ live battles: the Thai deva test, the Thai breach boss, the two Lumen (one each), the zone bosses of Asia and West, the final boss all have their own moves (160.64765ms)
+✔ a boss with moves does not also use the old unwarned cutscene rhythm (zone bosses of Asia / West) (206.35655ms)
+✔ summon names follow the language (1.955071ms)
+✔ sim sanity (30 seeds): the hardest-tuned early fights are still winnable, the zone boss is not a wall for a trained team, and the fights are long enough to see the moves (3000.059539ms)
+(node:58368) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ plan: a warned move is announced one boss turn before it is used, then waits for its next slot (37.738311ms)
+✔ plan: once / maxUses / hpBelow / gap / room for summons / nothing to heal (1.101548ms)
+✔ summoned foes: made from the data, capped by max, and gone when the summoner falls (1.503057ms)
+✔ data: Wukong has the clone blast, the sweep and a stronger body; the Gate Guard has a warned heavy blow (23.810691ms)
+✔ Wukong: the sweep is announced a round ahead (with the usual attack), then hits every ally once, with a card (175.919848ms)
+✔ Wukong: blowing his hair summons 2-3 clones that join the fight, and they are gone when he falls (fight ends as a win) (53.552126ms)
+✔ Wukong: a lost fight is not a dead end - retry stays available (zone event goes back to pending, no save damage) (6.238317ms)
+✔ Gate Guard test: the heavy blow is announced a turn ahead and hits one ally harder than a normal blow (42.657784ms)
+✔ a foe without skills plays exactly as before (no state, no notice) (48.404841ms)
+✔ the live state of a warned move survives a save (plain JSON) (0.957005ms)
+✔ F3: planSkill counts firstAct/everyActs in rounds and uses a warned move only in a later round (perRound 3) (0.987007ms)
+(node:58404) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Zone 1 finale triggers even on a lethal hit, injures the hero, plays the story inside the fight, then the fire charge ends it and awards flame charge once (338.154162ms)
+✔ Zone 2 finale saves Nira, unlocks Rage and allows a visit during three turns of rest (272.108488ms)
+✔ Zone 3 wins grant ice and queue its two story panels (183.570863ms)
+✔ Rage requires 60 active seconds and three boosted attacks before reuse (71.929983ms)
+✔ old saves keep earned powers and derive the revised milestone rewards (50.903729ms)
+
+Interrupted while running:
+
+⚠ tests/breach-march29c.test.mjs (tests/breach-march29c.test.mjs:1:1)
+⚠ tests/c1-combat-skills.test.mjs (tests/c1-combat-skills.test.mjs:1:1)
+⚠ tests/c1-frontier-grounding.test.mjs (tests/c1-frontier-grounding.test.mjs:1:1)
+⚠ tests/c3-town-root.test.mjs (tests/c3-town-root.test.mjs:1:1)
+⚠ tests/c6-border23-owner-mask.test.mjs (tests/c6-border23-owner-mask.test.mjs:1:1)
+⚠ tests/clean-404.test.mjs (tests/clean-404.test.mjs:1:1)
+⚠ tests/clock-item.test.mjs (tests/clock-item.test.mjs:1:1)
+⚠ tests/combat-power.test.mjs (tests/combat-power.test.mjs:1:1)
+⚠ tests/combat-sprites.test.mjs (tests/combat-sprites.test.mjs:1:1)
+⚠ tests/construction-arrival.test.mjs (tests/construction-arrival.test.mjs:1:1)
+⚠ tests/construction-art.test.mjs (tests/construction-art.test.mjs:1:1)
+⚠ tests/construction-workers.test.mjs (tests/construction-workers.test.mjs:1:1)
+⚠ tests/court-worker-cancel.test.mjs (tests/court-worker-cancel.test.mjs:1:1)
+⚠ tests/crew-directional-walk.test.mjs (tests/crew-directional-walk.test.mjs:1:1)
+⚠ tests/crew-names-west-cyberhell.test.mjs (tests/crew-names-west-cyberhell.test.mjs:1:1)
+⚠ tests/crew-walking.test.mjs (tests/crew-walking.test.mjs:1:1)
+⚠ tests/cutscene-fit.test.mjs (tests/cutscene-fit.test.mjs:1:1)
+⚠ tests/dais-navigation.test.mjs (tests/dais-navigation.test.mjs:1:1)
+⚠ tests/detail-update.test.mjs (tests/detail-update.test.mjs:1:1)
+⚠ tests/deva-test.test.mjs (tests/deva-test.test.mjs:1:1)
+⚠ tests/document-puzzle.test.mjs (tests/document-puzzle.test.mjs:1:1)
+⚠ tests/dungeon-art.test.mjs (tests/dungeon-art.test.mjs:1:1)
+⚠ tests/dungeon-patrols.test.mjs (tests/dungeon-patrols.test.mjs:1:1)
+⚠ tests/dungeon-view.test.mjs (tests/dungeon-view.test.mjs:1:1)
+⚠ tests/e1-building-flip.test.mjs (tests/e1-building-flip.test.mjs:1:1)
+⚠ tests/e1-signal-quests.test.mjs (tests/e1-signal-quests.test.mjs:1:1)
+⚠ tests/e2-boat-patrol.test.mjs (tests/e2-boat-patrol.test.mjs:1:1)
+⚠ tests/e2-frontier-nav.test.mjs (tests/e2-frontier-nav.test.mjs:1:1)
+⚠ tests/e3-border34-lights.test.mjs (tests/e3-border34-lights.test.mjs:1:1)
+⚠ tests/e3-events-z1z2.test.mjs (tests/e3-events-z1z2.test.mjs:1:1)
+⚠ tests/e3-shadow-clip.test.mjs (tests/e3-shadow-clip.test.mjs:1:1)
+⚠ tests/e3-tree-clumps.test.mjs (tests/e3-tree-clumps.test.mjs:1:1)
+⚠ tests/e4-events-z3.test.mjs (tests/e4-events-z3.test.mjs:1:1)
+⚠ tests/e4-room-fx.test.mjs (tests/e4-room-fx.test.mjs:1:1)
+⚠ tests/e5-border-trees.test.mjs (tests/e5-border-trees.test.mjs:1:1)
+⚠ tests/e5-events-z4.test.mjs (tests/e5-events-z4.test.mjs:1:1)
+⚠ tests/e6-border-trees.test.mjs (tests/e6-border-trees.test.mjs:1:1)
+⚠ tests/e6-name-labels.test.mjs (tests/e6-name-labels.test.mjs:1:1)
+⚠ tests/e7-lupin-return.test.mjs (tests/e7-lupin-return.test.mjs:1:1)
+⚠ tests/e7-nira-rig-walk.test.mjs (tests/e7-nira-rig-walk.test.mjs:1:1)
+⚠ tests/e7-snow-over.test.mjs (tests/e7-snow-over.test.mjs:1:1)
+⚠ tests/e7-watson-scan.test.mjs (tests/e7-watson-scan.test.mjs:1:1)
+⚠ tests/e7-west-bridge-b.test.mjs (tests/e7-west-bridge-b.test.mjs:1:1)
+⚠ tests/e8-nira-facing.test.mjs (tests/e8-nira-facing.test.mjs:1:1)
+⚠ tests/e8-nira-rig-walk.test.mjs (tests/e8-nira-rig-walk.test.mjs:1:1)
+⚠ tests/e8-watson-place.test.mjs (tests/e8-watson-place.test.mjs:1:1)
+⚠ tests/electric-fx.test.mjs (tests/electric-fx.test.mjs:1:1)
+⚠ tests/ending-video.test.mjs (tests/ending-video.test.mjs:1:1)
+⚠ tests/enemy-art.test.mjs (tests/enemy-art.test.mjs:1:1)
+⚠ tests/enemy-pointers.test.mjs (tests/enemy-pointers.test.mjs:1:1)
+⚠ tests/enemy-walk-asia.test.mjs (tests/enemy-walk-asia.test.mjs:1:1)
+⚠ tests/enemy-walk-th.test.mjs (tests/enemy-walk-th.test.mjs:1:1)
+⚠ tests/enemy-walk-west-cyber.test.mjs (tests/enemy-walk-west-cyber.test.mjs:1:1)
+⚠ tests/escort29c.test.mjs (tests/escort29c.test.mjs:1:1)
+⚠ tests/event-progression.test.mjs (tests/event-progression.test.mjs:1:1)
+⚠ tests/expedition-party.test.mjs (tests/expedition-party.test.mjs:1:1)
+⚠ tests/f1-walk.test.mjs (tests/f1-walk.test.mjs:1:1)
+⚠ tests/f12-input.test.mjs (tests/f12-input.test.mjs:1:1)
+✖ tests/breach-march29c.test.mjs (118421.291675ms)
+(node:58469) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ C1 personal training unlocks each of seven moves once, persists by ID, and requires 60/80 evidence (447.830061ms)
+✔ C1 capped old saves can train only for a missing skill; failed saves roll back skill and session together (8.757033ms)
+✔ C1 acceleration and old fire-control levels do not fabricate personal scores; fire QTE unlocks once (74.984428ms)
+✔ C1 damage/heal formula uses existing effective stats and fire bonus exactly once; base specials share CD (151.912423ms)
+✔ C1 support skills target full HP, shield takes post-defend damage, stronger effects replace rather than add (9.805072ms)
+✔ C1 self protection lasts through two subsequent owner turns; non-damaging commands do not consume attack charges (4.328932ms)
+✔ C1 combo snapshots 2 actual teammates, charges once, ignores rage/buff/weapon, and T1 becomes ready on T6 (3) (7.855442ms)
+✔ C1 combo snapshots 4 actual teammates, charges once, ignores rage/buff/weapon, and T1 becomes ready on T6 (5) (179.329783ms)
+✔ C1 combo snapshots 6 actual teammates, charges once, ignores rage/buff/weapon, and T1 becomes ready on T6 (7) (6.67044ms)
+✔ C1 combo retargets deterministically without spill and omits fallen/absent/guest actors (29.49898ms)
+✔ C1 total party cap grows 3/4/5/6/7 without creating actors or deleting excess saved selections (118.889337ms)
+✔ C1 victory grants teamJudgment and Guard once; old cleared saves infer only Yama entitlement (193.513683ms)
+✔ C1 final save/load retains cooldown, protection and already-applied hits; next encounter keeps remaining owner turns (106.960177ms)
+✔ C1 encounter scaling is frozen at creation, handles teams 3–7, and does not increase enemy ATK (1.716018ms)
+✔ C1 regional art uses explicit Thai fallbacks and all referenced scenes/icons exist (3.135521ms)
+✔ C1 skip/duplicate animation completion applies once, reduced motion=false (actual UI executeSkill) (486.227289ms)
+✔ C1 skip/duplicate animation completion applies once, reduced motion=true (actual UI executeSkill) (10.940617ms)
+✔ C1 wave transition keeps owner-turn cooldown and encounter party size after a teammate falls (4.859674ms)
+✔ C1 loading a final command before animation completes settles its turn once without replaying costs or damage (365.795397ms)
+✖ C1 imported release aliases and review entry share the changed modules and stylesheet (313.070519ms)
+✔ C1 ranged FX fly once for 250 ms in either direction; reduced motion keeps only the impact (55.927417ms)
+(node:58484) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ frontier tree contact remains at the authored root, under the canopy at every world scale (20.064509ms)
+✔ Border 1–2 keeps translucent architecture with tree layers held for placement (10.516956ms)
+✔ C3 actual scenery and shadow caster use the same drawn box and keep visible roots at owner feet (68.336314ms)
+✔ C3 anchor compensation stays local to Asia and preserves legacy art elsewhere (4.509557ms)
+(node:58534) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ registered owner floor is one connected surface and every route segment stays inside it (856.564586ms)
+✔ stair passage connects southwest and northeast road mouths without cliff shortcuts (0.768489ms)
+✔ checkpoints and moving patrols stay on owner floor; an uncompleted checkpoint limits movement (247.31362ms)
+✔ old vertical-route saves migrate at the last cleared checkpoint without losing progress or restoring a battle (1.878581ms)
+✔ literal image and audio URLs in active source exist (355.381595ms)
+✔ mobile boss portrait and HP occupy separate grid rows (8.21574ms)
+(node:58608) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ clock is a reusable item, works with zero MP, persists unlock and cannot be consumed from map bag (231.768612ms)
+✔ clock cannot refresh between ordinary event waves (135.391874ms)
+✔ finale clock shared by all minions (T8d: three waves), then all four rulers, then final boss, including save/load (2796.686355ms)
+✔ handbook explains duration-only severity while legacy deserved calculation remains available (0.541166ms)
+(node:58623) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ ตารางค่าพลัง B — ทัณฑ์/เพลิง/ดำ/ยักษ์ ดาเมจตรงเป๊ะ ไม่สุ่ม (180.986371ms)
+✔ คูลดาวน์ B5 — ยมทูตและยักษ์ 120 วิ ของเวลาศึก (28.0048ms)
+✔ ลูกไฟ 40 คงที่ · น้ำแข็ง 30 + ศัตรูข้าม 1 ตา — ไม่สุ่มอีกต่อไป (28.176101ms)
+✔ บุญเติมบารมี 50 (ไม่เกินเพดาน) — ค่าฐานตรงตาราง B (3.799742ms)
+✔ กานต์สะกดจิต — เทิร์นถัดไปของศัตรู มึน ฟาดใส่ตัวเองแทนยมบาทน้อย (24.78165ms)
+✔ ระบบฝึก "แรง" (upgradeCrew) ยังเพิ่มดาเมจต่อยอดบนฐานใหม่ได้ตามเดิม (4.33359ms)
+✔ สะกดจิตฆ่าศัตรูตายพอดี — ประกาศชนะทันทีในคอลเดียวกัน ไม่ต้องรอกดโจมตีอีกครั้ง (23.743656ms)
+✔ each fighting crew/guard has attack and hurt art; Nira is non-combat (3.759138ms)
+✔ frame timing holds recovery at end of hit/attack and loops idle naturally (0.688319ms)
+✔ every crop fits the declared atlas and source ships with fixed feet geometry (22.233785ms)
+✔ boss lookup keeps home identity including possessed rulers and excludes minions (1.581081ms)
+✔ the cliff stays solid outside the new painted stairs (2.288644ms)
+✔ new lava stairs and lower landing are continuously walkable, without walking through an overlay tree (30.497733ms)
+(node:58668) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ tests/construction-arrival.test.mjs (105394.131571ms)
+✔ construction poses resolve to all eight zone-specific transparent PNG assets (3.750958ms)
+(node:58693) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ dam builds while taan is on duty, escorting, or building; busy crew cannot take another job (102.335068ms)
+✖ two simultaneous builds preserve their owners on reload and release each worker independently (1876.982354ms)
+✔ dam repairs independently while taan builds, keeping ownership through walking, reload and completion (1933.092586ms)
+✔ repair never interrupts an escort and still requires enemies to be cleared (4.011135ms)
+✔ loading a dam-owned repair does not assign taan to the same site (22.167418ms)
+✔ two repair jobs keep separate owners when leaving and returning to a branch (3971.828226ms)
+✔ a builder stopped 45 units from lan approaches instead of roaming forever, with a mob present (4022.758784ms)
+(node:58746) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ early trial preserves the worker's pickup position before station delivery (4080.432308ms)
+✔ early trial preserves the worker's lead position before station delivery (3072.290503ms)
+(node:58775) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ city walking follows displacement and retains heading at exact diagonals (3.003398ms)
+✔ both vertical rows resolve for seven characters across four zones and draw each phase (71.656103ms)
+✔ workers already route vertical movement to dedicated rows (27.456589ms)
+(node:58814) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ crewName() คืนชื่อ west/cyberhell ตามตารางที่คุณเป้อนุมัติ (3.752455ms)
+✔ crewName() โซนไทย (th) ยังใช้ชื่อเดิม ไม่หลุดไปใช้ชื่อ west/cyberhell (0.478209ms)
+✔ g.crew[].name อัปเดตเป็นชื่อโซน west/cyberhell จริงตอนจ้างใหม่ในโซนนั้น (ไม่ใช่แค่ crewName เฉย ๆ) (2149.157331ms)
+(node:58886) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ all 28 native PNG sheets exist and every crop stays inside its image (137.719761ms)
+✔ all seven crew walk assets resolve the current zone before manifest loads (12.539071ms)
+✔ four crop frames retain the foot anchor, mirror right-facing art and use distance phase (5.076995ms)
+✔ crew and Guard movement advances only with displacement, preserves direction and stops at rest (1.002361ms)
+✔ escort travel reads its actual timeline position without changing game coordinates (0.55814ms)
+✔ all cutscene and story assets preserve proportions and keep visible content inside varied viewports (7.778275ms)
+✔ cutscene CSS cannot crop or zoom beyond the frame; every battle cutscene uses fitted layout (10.197002ms)
+(node:58923) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ th: rails and throne block all foot approaches; Nira remains reachable through front stairs (1576.355691ms)
+✔ asia: rails and throne block all foot approaches; Nira remains reachable through front stairs (2911.122314ms)
+✔ west: rails and throne block all foot approaches; Nira remains reachable through front stairs (1386.807491ms)
+✔ cyberhell: rails and throne block all foot approaches; Nira remains reachable through front stairs (1590.209302ms)
+✔ Cyber platform matches other town widths and geometry scales around its fixed foot (216.578881ms)
+(node:58927) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ mirrors unlock only after beating zone-one tester and preserve the reward through save/restore (232.727792ms)
+✔ young conscript and graduate keep young identities in courtroom, battle and old saves (32.71353ms)
+✔ boss pier edges have return paths and a delayed frame cannot overshoot a waypoint (7519.110281ms)
+(node:59004) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the zone-one border boss waits for deva and frontier events (151.550639ms)
+✔ a failed deva test can be retried, and an active save restarts the test (103.325208ms)
+✔ case six schedules deva after prison; case nine schedules frontier after deva (21.768926ms)
+✔ a pre-event save already at the boss keeps its old access; a new save does not (70.995421ms)
+(node:59066) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 300 seeded boards have no initial matches, always have a legal swap, and are reproducible (1606.352157ms)
+✔ only adjacent matching swaps count as moves; invalid and no-match swaps preserve state (4.46227ms)
+✔ crossing and long runs count once per connected category, with no wrapped row matches (1.500814ms)
+✔ cascades expose each matched frame, count groups rather than books, and preserve gravity order (46.490487ms)
+✔ blue can be matched despite its zero goal and winning requires the other three categories (956.203608ms)
+✔ dead boards and impossible color distributions recover to a stable playable board (174.962526ms)
+✔ sala win awards order once, caps at 100, persists cooldown, does not award speed (141.764851ms)
+✔ sala floor reaches entrance and document desk while excluding furniture and side walls (1.667136ms)
+✔ failed reward save leaves order and cooldown unchanged and permits retry (27.192932ms)
+✔ all three owner-approved routes use their own continuous maps (3.274911ms)
+✔ arrival keeps the final gate backdrop and malformed/legacy routes safely fall back (0.608986ms)
+(node:59110) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ six extra patrols move only on the walkable road and proximity chooses their real encounter (697.583392ms)
+✔ patrols cannot start remotely or via forged ids and stale results cannot grant victory (40.405123ms)
+✔ patrol victories persist but never impersonate story checkpoints, including after the cave (17.728691ms)
+✔ restore clears interrupted patrol tokens for retry and rejects unknown saved patrol evidence (3.329907ms)
+(node:59117) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Nira stays visible beside Yama even when both enter at progress zero (22.889002ms)
+✔ corridor click routing stays on its finite connected path at every point (9.084862ms)
+✔ clicks beyond an uncleared checkpoint project onto the allowed route before its gate (0.947726ms)
+✔ checkpoint battle requires real persisted position at the CURRENT checkpoint (3.665842ms)
+✔ exit requires all victories AND physical exit proximity (1.053448ms)
+✔ E1: one final flip table toggles exactly the eight requested rendered orientations (59.636434ms)
+✔ E1: disabled legacy CyberHell tower moves right, scales 1.3 versus regional art, updates service/hit, and restores every branch (69.729843ms)
+✖ tests/e1-signal-quests.test.mjs (74387.212903ms)
+✔ E2 boat lane keeps clear of the pier and bridge, is between 120 and 340 units wide and ends at the ferry berth (14.581307ms)
+✔ E2 the drift visits both ends, never leaves the lane, and stops at each end before it turns (2.334116ms)
+✔ E2 stepBoat glides, never faster than its limit, snaps on first use, and v is the signed speed (1.128801ms)
+✔ E2 the wake is 0 at rest, full at the drift peak speed, and the Fast travel boat only trails one while it sails (0.780013ms)
+✔ E2/E7-7 drawBoat: a negative wake draws exactly what it drew before; a moving boat is stamped from soft sprites (no strokes), a stopped one only a faint ring (20.718685ms)
+✔ E2 scene drives the boat only when the court is closed, never under reduced motion, and the wake follows the real speed (2.082362ms)
+(node:59189) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ th: runtime start, NPC feet, top gate and bottom spawn connect (176.165291ms)
+✔ th: sampled runtime enemy destinations connect from the spawn stairs (5717.997553ms)
+✔ th: original source-mask discrepancy remains below 3% (18.069742ms)
+✔ asia: runtime start, NPC feet, top gate and bottom spawn connect (123.307644ms)
+✔ asia: sampled runtime enemy destinations connect from the spawn stairs (3829.635643ms)
+✔ asia: original source-mask discrepancy remains below 3% (1.004539ms)
+✔ west: runtime start, NPC feet, top gate and bottom spawn connect (93.489114ms)
+✔ west: sampled runtime enemy destinations connect from the spawn stairs (5502.520731ms)
+✔ west: original source-mask discrepancy remains below 3% (0.965145ms)
+✔ cyberhell: runtime start, NPC feet, top gate and bottom spawn connect (112.44415ms)
+✔ cyberhell: sampled runtime enemy destinations connect from the spawn stairs (6446.159587ms)
+✔ cyberhell: original source-mask discrepancy remains below 3% (0.762754ms)
+✔ asia: the new left path connects to the courtyard and the structure base blocks walking (166.26487ms)
+✔ west: the new left path connects to the courtyard and the structure base blocks walking (217.294613ms)
+(node:59227) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ border 3-4: every painted torch has a flame glow - the old 14 grew to the whole rim, all of the same size (height) and every one stands on the road's rim (or the painted compass terrace above it) (425.009356ms)
+✔ border 3-4: lit windows of the pavilion, the merchant house and the colosseum are authored and carried by the route's ambient row (and only this route) (16.56619ms)
+✔ window glow: drawn on the lit spots, breathes slowly (a few percent), is the same warm sprite as the torches, and is still under reduced motion (6.724792ms)
+(node:59253) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ case five monk → praise → test → mirror once (2284.233937ms)
+✔ case five monk → warning → test → mirror once (1314.014302ms)
+✔ Asia: ONE kill (Z2-EVENTS) → saved descent → intro → deva defeats third → waiting actor → test → disappears (984.963909ms)
+✔ legacy active fire restarts safely, cleared fire waits, completed tester never repeats (766.347256ms)
+✔ breaches keep thresholds, waves, bosses and saved marching state (252.371097ms)
+✔ area damage and self-hit still leave the third spirit to the deva (132.003326ms)
+✔ case five cannot be deferred or replaced; old case-four saves receive the monk (17.530413ms)
+✔ breach actors stand on navigable ground with a reachable boss; UI waits for approach (248.285796ms)
+✔ both deva intro images preload only in their zones and cache version changed (16.675085ms)
+✔ temple beggar deity stays separate from the abbot and old saves load (1598.497892ms)
+✔ legacy case-five monk is refreshed as the innocent temple beggar without changing soul id (2.441483ms)
+✔ floorGrid: 1 where there is floor, 0 over a cliff / the air, and the floor is grown by the allowed overhang only (6.322724ms)
+✔ shadowBox: the sheared hull of the sprite - lower right of the foot, as long as the sun (kx .42, ky .3) makes it (0.927882ms)
+✔ shadowKept: the share of the shadow that stands on floor (0.823103ms)
+✔ town-shade: flagged casters are baked against the floor with the original drawing path as fallback (36.406382ms)
+✔ E3b decision 1 (N1: zone 1 now has its own ground mask): every zone clips its tree shadows; the flag follows the active zone when the zone changes (829.042526ms)
+✔ wind: a gust crosses and leaves calm behind it, the breeze is wider than the gust, nothing is negative (14.922395ms)
+✔ clump offsets are WHOLE tree-pixels; a clump with w=1 in a steady breeze walks (0,0) -> (0,-1) -> (1,-1) -> (1,0) -> (0,0) (the notes) (19.169031ms)
+✔ lean spring: pushed by a gust it leans over, then comes back to 0 and settles (damped, no blow-up on a long frame) (2.082313ms)
+✔ pieces stacked at their rest place give the picture back EXACTLY (every pixel in exactly one piece); the inside layer is a darker copy that only ever sits under them (21.420639ms)
+✔ stemOf: the picture file name is found from a preloaded picture (blob url + __srcUrl), a plain url with a query, or a tinted copy (0.958929ms)
+✔ a redrawn picture is noticed: the alpha fingerprint gap is small for the picture the data was cut from and large for another (3.361921ms)
+✔ town canopies move less and update more slowly than exposed border trees (41.082176ms)
+✔ drawSwayingTree: calm = ONE copy of the baked picture; moving = inside, trunk, then every clump at a whole-pixel offset; the trunk never moves (64.177432ms)
+✔ drawSwayingTree keeps distinct baked pixels for two drawables using the same tree clump data (0.956996ms)
+✔ drawSwayingTree: a faded tree (the player stands behind it), a tiny tree, an unknown picture and a rotated map are ONE plain still copy (1.653279ms)
+✔ every tree picture the town maps draw has its clump data (json + lossless label map of the picture's size), made from the picture on disk (20.987489ms)
+✔ the sway never recolours, filters or redraws the art, and reduced motion is a still picture (4.723359ms)
+(node:59502) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ arrival: only rescue actors/interactions; yama + Taan; unchanged stats/reward; building unlocks (1867.226228ms)
+✔ case 3 freezes all walkers and management until vampire win; thaw resumes elapsed position (1709.61824ms)
+✔ vampire approach uses zone art and existing intro; three demon waves, the team under the spell (wave 4), then Valdric and the reward (T7/2) (0.980657ms)
+✔ case 7: run from bottom → saved intro with five bilingual lines → move right → wait → fight → spear once (2107.060445ms)
+✔ old cleared rescue save is never replayed; interrupted deva battle retries on map (1935.541287ms)
+✔ west intro preloads in west only; new cache token and rescue proximity UI are wired (10.851204ms)
+✔ frozen transit deadlines resume from same point and vampire loss leaves spirits frozen (1322.07442ms)
+✔ deva defeat returns to waiting actor and permits another challenge without replaying intro (1343.455572ms)
+(node:59510) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every room of every zone has effect data: open areas for the weather AND a zone effect list that lights its lamps (8.07991ms)
+✔ tea houses and canteens: the floor polygon follows the painted floor (inside 0..1, well formed, starts below the back wall, leaves the left rail out) (1.286229ms)
+✔ room-lights: a small bright glowing blob on a dark ground is a light; a field, a streak, a lit surround or a wrong colour is not (92.728922ms)
+✔ makeRoomFx with lights: the glow layer exists for every zone, covers the whole picture, nothing is drawn when reduced / switched off, destroy frees it (489.817216ms)
+✔ border interiors: the three pavilions and the three caves have an effect table that stays inside the picture; the pictures it names are the ones the game opens (28.20834ms)
+✔ border interiors: a falling leaf / flake never leaves its opening; lamps breathe within range; reduced motion and the weather switch mount nothing; destroy removes the canvases (52.832688ms)
+✔ E7 (owner 3 Dec): the snow / rain of a zone 3 / 4 room is its own surface (laid over the people by the room); sun / leaves / lamps of the other zones stay on the base surface (72.463538ms)
+✔ E7 (owner 3 Dec): zone 3 rooms get a thin floor fog - one baked picture slid across the floor mask; reduced motion = the same fog standing still; the weather switch = none; no floor = no fog (22.100345ms)
+✔ tree-clump-stems.js lists exactly the pictures that have data (json + label map) in img/tree-clumps - so no 404 is ever asked for (22.621882ms)
+✔ a picture without data (the landmark that 404ed in E3, a new tree) stands still and asks for NO file (2.44181ms)
+✔ border 3-4: 12 swaying tree layers, each with clump data from the picture on disk, each placed on the README frame; the terrain tiles of the 6 cleared squares are the -notrees ones (55.907735ms)
+✔ no layer still carries a tree that is also a sprite: the 13 old rectangles are rebuilt as -front pieces (rails, torches, rock stay in front of the walker); every file exists (3.026459ms)
+✔ route-scenery: a tree layer is drawn through drawSwayingTree in the map's own units unless motion is reduced; other layers are untouched (3.576895ms)
+✔ the view hands the scenery its clock and the reduced-motion flag; cache ids of the touched modules are bumped (21.454043ms)
+(node:59578) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ E5 a→e (T8d order): warp, NF-2 gate, opening scene, preparation, THREE waves, approach after wave 3, reinforcement map, control, four rulers, duel and ending exactly once (3496.86473ms)
+✔ E5 rescue: deva at throne, saved three-line bilingual intro, unchanged foes/reward, loss retry and captives released on win (598.561021ms)
+✔ E5 cyber breach uses walk-to-boss before existing intro; four waves and spare heart unchanged (7.057982ms)
+✔ E5 three preparation destinations produce reachable paths to merchant, Nira and existing tea pavilion/fallback (3787.986365ms)
+✔ E5 every legacy final phase normalizes to a resumable map, reward, story or ending without changing ledger (3352.086328ms)
+✔ E5 interrupted presentation reloads each cutscene and map/preparation without repeating rewards (1469.930534ms)
+✔ E5 runtime intro is preloaded only in CyberHell, cache bumped, canvas lightning stops with release (3.090918ms)
+✔ E5 old nonempty rewards acknowledge once; serialized battles resume; seen reinforcement saves cannot lock the gate (1455.378411ms)
+✔ E5 restore outside Zone 4 must queue Lumen intro on later arrival, and preserve cleared rescue on return (1284.421069ms)
+✔ border 1-2: 16 trees sway (the bamboo grove is a still picture since 3 Dec, 17 layers when its switch is on), each with clump data; the 10 cleared terrain squares are the -notrees ones; every file named exists (22.872002ms)
+✔ border 1-2: the bamboo switch is one constant - off = the same picture, standing still (no sway key, so no clump data is asked for) (2.710971ms)
+✔ border 2-3: 14 swaying trees on the README frames, clump data for each; the 8 cleared squares are -notrees; the old torch pieces stay static and the lower fir stands behind the rail (4.932915ms)
+✔ a plain old piece that held leaves is a -front piece (rail / roof pixels from the new terrain, the leaves cut out); none of the old tree-bearing files is named any more (0.919799ms)
+✔ route-scenery: a layout with treeUnit gives its trees artwork-unit frames (the wind is tuned on the 5016 wide picture); no treeUnit = the layout units (53.375342ms)
+✔ reduced motion: the route view hands the reduced flag to the scenery, which then draws the plain picture and never calls the sway system (7.132532ms)
+✔ wind of a grove: bends from the root like a conifer, a slower wave and a beat of its own per clump; a tree without the new fields moves exactly as before (3.739591ms)
+✔ cache ids of the touched modules are bumped (e6) so a browser that cached the old layout / sway module fetches the new one (25.9575ms)
+(node:59813) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ map names and bubble share one size; all name drawing sites use mapName (26.03991ms)
+✔ crew names and Nira recovery use dialogue size in all four map zones (1249.431231ms)
+✔ final wave, reinforcement, ruler and warp boss names use the same map style (716.726748ms)
+✔ map status tags use compact map type while deva skill prompts keep their own size (0.610285ms)
+✖ tests/e6-name-labels.test.mjs (48985.075779ms)
+(node:59869) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Lupin: free before case 10, held while the robot holds the hall, free again when it falls (44.143386ms)
+✔ Lupin: only Lupin is touched; an old save that is past the robot (or in the walk back) has him at once, in any zone (18.676598ms)
+✔ E7-9 the embedded clips are the hybrid rig JSON: 8 frames each way, atlas file exists (18.307635ms)
+✔ E7-9 eight frames over the old 56-unit stride (7 per frame), never negative, wraps (0.657818ms)
+✔ E7-9 the rig draws body then head on the foot line, scaled by h, mirrored for the left (3.660749ms)
+✔ E7-9 Nira uses the rig (E8: every region has one now; a region without a rig keeps its own sheet) (1.133055ms)
+(node:59954) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ frontier route: part "base" paints no snow, part "weather" paints the snow (and the fog), "all" = both as before; reduced motion paints neither (128.481313ms)
+✔ the callers lay the weather part after the sprites: route view after the actor sort, frontier post after the actor list (never before) (1.981697ms)
+✔ E7-4 the sheet is the 5x4 grid of 192 px frames at 80 ms, shared with the map scan (4.467954ms)
+✔ E7-4 the battle scan plays 20 frames over the Guard sprite, hides his standing picture, and ends by itself (17.140975ms)
+✔ E7-4 the scan stops at once when the dialog it stands in is gone (the inspection ends) (0.570165ms)
+✔ E7-4 reduced motion never starts it (0.414151ms)
+✔ E7-4 ui hooks: the fight scans at its opening and at the half-way line (case 10 only), the interrogation room on Kan's clue in Zone 4 (22.639009ms)
+(node:60005) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ zone 3, bridge B: the deck end is floor and the way across is (nearly) the straight line, both directions (1327.400198ms)
+✔ E8-fix only her own standing pictures are flipped: stand / work / build-work (the key is matched exactly) (22.35217ms)
+✔ E8-fix Nira standing, face +1 (looks right) = her left-facing picture mirrored; face -1 = as drawn (1.104238ms)
+✔ E8-fix every other crew picture is untouched (face +1 as drawn, -1 mirrored) (1.895331ms)
+✔ E8-fix stand -> walk -> stand: for every face and every region the standing picture and the walk look the same way (0.9523ms)
+✔ E8-fix the v2 sheet walk (fallback while the rig loads) still looks the way she moves: sheets face left and are mirrored for face +1 (1.36259ms)
+✔ E8-fix the town idle atlas (drawn facing left) gets the flipped face; the frontier camp spot keeps the way she has always looked (1.547496ms)
+✔ E8-2 every region embeds its hybrid rig JSON: 8 frames each way, the atlas file exists (18.282867ms)
+✔ E8-2 the generated module is up to date with the JSON (scripts/gen-nira-rig-assets.mjs) (0.797452ms)
+✔ E8-2 direction: th / asia / west sheets face left, cyberhell faces right - the mirror flips for the other way only (0.794795ms)
+✔ E8-2 each region draws its own atlas at the foot point, scaled by h, with the right mirror, 7 units per frame (25.877159ms)
+✔ E8-2 standing <-> walking: every frame of every region stands on the foot line (y = 0) and is as tall as the standing rig (4.219614ms)
+✔ E8-2 art.js asks the rig for every region and passes the zone (2.690441ms)
+✔ E8-1 desktop 1100x700: old size (1.0x), ends at the owner's line, clear of Yama / Yama's card, tablet clear of the defendant, on Yama's ground line (4.978386ms)
+✔ E8-1 desktop 1366x768: old size (1.0x), ends at the owner's line, clear of Yama / Yama's card, tablet clear of the defendant, on Yama's ground line (12.721046ms)
+✔ E8-1 desktop 1920x1080: old size (1.0x), ends at the owner's line, clear of Yama / Yama's card, tablet clear of the defendant, on Yama's ground line (0.445893ms)
+✔ E8-1 phone 390x844: old size (1.0x), ends at the owner's line, clear of Yama / Yama's card, tablet clear of the defendant, on Yama's ground line (0.428276ms)
+✔ E8-1 at 1100 and 1366 the menu covers part of him (he is behind it) (0.72639ms)
+✔ E8-1 the menu is not an obstacle: the same spot with or without menu rects when the line is the same (0.539682ms)
+✔ E8-1 he is never drawn larger than before and is moved left (not shrunk) when the defendant is close; null when there is no spot at all (0.73449ms)
+✔ E8-1 layering: the sprite sits behind the command menu (z-index below the menu's 25), takes no clicks, and the scan code uses the placement (1.597467ms)
+✔ discharges pin both attachment points and keep stable finite branches while fading (54.66749ms)
+✔ discharge strokes taper and restore blend/opacity; expired strikes draw nothing (1.536177ms)
+(node:60159) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ ending plays panorama then father acceptance, using shipped media and posters (22.572003ms)
+✔ ending video navigation pauses outgoing clips, keeps manual completion, and falls back on failure (2.669712ms)
+✔ only the post-zone4 ending uses video; boss and deva stories have shipped stills (2.290593ms)
+✔ every data enemy resolves for maps, battle portraits and turn icons (unavailable manifest) (238.765394ms)
+✔ every data enemy resolves for maps, battle portraits and turn icons (loaded manifest) (159.129876ms)
+✔ new fallback sprites are transparent 512px PNGs and existing regional identity stays intact (10.960304ms)
+(node:60210) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ targets: ordinary pests and event raiders both get a pointer; defeated = gone (61.949176ms)
+✔ targets: nothing while a fight is open or the game is over (21.564698ms)
+✔ targets: the frontier breach points at the gate (zone 1 needs the deva test cleared first) (4.678307ms)
+✔ targets: zones 2-4 frontier events and the Zone 3 rescue also get a pointer (19.349415ms)
+✔ targets: challengers waiting at the pier get a pointer (zone 2 Wukong) (4.648446ms)
+✔ targets: with the Guard hired the pests are his job, event raiders stay on the list (3.081241ms)
+✔ layout: an enemy inside the screen gets a head marker, never an arrow (17.089796ms)
+✔ layout: pests carry a "press to fight" label already - their marker rides above it, not on it (4.01232ms)
+✔ layout: an enemy off the screen gets an arrow on the edge pointing straight at it (1.399203ms)
+✔ layout: the arrow aims at the target from where the badge really sits (diagonals too) (1.511012ms)
+✔ layout: close enemies off the same edge merge into one badge with a count; far apart ones stay separate (1.110449ms)
+✔ layout: the more important enemy leads a merged badge; its distance is the nearest member (0.448632ms)
+✔ layout: badges slide along the edge to stay clear of HUD panels (11.062505ms)
+✔ layout: safe-area insets keep badges inside the notch / home bar (0.610459ms)
+✔ layout: at most POINTER.maxArrows badges; nearer / more important enemies win (0.601554ms)
+✔ layout: a 390x844 phone keeps every badge on screen and 44px+ to touch (1.403764ms)
+✔ layout: a camera with no size gives nothing instead of crashing (0.4629ms)
+✔ geometry helpers: perimeter parameter round-trips and the ray hits the rectangle edge (0.438895ms)
+✔ distance text is rough: whole fives, never zero (0.299663ms)
+✔ wiring: markup, stylesheet, frame loop, camera peek and both language entries are in place (10.11556ms)
+✔ mob-gaki: four distinct RGBA cells retain size, bottom pivot and transparent margins (1287.059851ms)
+✔ mob-kasha: four distinct RGBA cells retain size, bottom pivot and transparent margins (1243.572737ms)
+✔ mob-nukekubi: four distinct RGBA cells retain size, bottom pivot and transparent margins (1309.394563ms)
+✔ mob-hitodama: four distinct RGBA cells retain size, bottom pivot and transparent margins (1189.018929ms)
+✔ walk registry retains fallback for unregistered keys and every enabled strip exists (22.694857ms)
+✔ mob-pret: four distinct RGBA cells retain size, bottom pivot and transparent margins (1236.795237ms)
+✔ mob-pret2: four distinct RGBA cells retain size, bottom pivot and transparent margins (1140.279882ms)
+✔ mob-werewolf: four distinct RGBA cells retain size, bottom pivot and transparent margins (1129.991193ms)
+✔ mob-krahang: four distinct RGBA cells retain size, bottom pivot and transparent margins (1127.876687ms)
+✔ mob-pop: four distinct RGBA cells retain size, bottom pivot and transparent margins (1094.514004ms)
+✔ mob-tanee: four distinct RGBA cells retain size, bottom pivot and transparent margins (1161.356344ms)
+✔ walk registry retains fallback for unregistered keys and every enabled strip exists (37.215652ms)
+✔ mob-skeleton: four distinct RGBA cells retain size, bottom pivot and transparent margins (1287.842953ms)
+✔ mob-bot: four distinct RGBA cells retain size, bottom pivot and transparent margins (1070.356353ms)
+✔ mob-bug: four distinct RGBA cells retain size, bottom pivot and transparent margins (1161.15777ms)
+✔ mob-worm: four distinct RGBA cells retain size, bottom pivot and transparent margins (1081.964023ms)
+✔ mob-cyber-guard: four distinct RGBA cells retain size, bottom pivot and transparent margins (1162.118439ms)
+✔ mob-cyber-lancer: four distinct RGBA cells retain size, bottom pivot and transparent margins (1195.118441ms)
+✔ mob-cyber-brute: four distinct RGBA cells retain size, bottom pivot and transparent margins (1164.713246ms)
+✔ walk registry retains fallback for unregistered keys and every enabled strip exists (61.24684ms)
+✖ tests/escort29c.test.mjs (26007.165574ms)
+(node:60585) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Zone 1 case 15 boss with two demons awards flame charge and opens Zone 2 (122.469416ms)
+✔ Zone 2 fire, deva, and three waves unlock wind fan and reserve Rage for the zone boss (53.888173ms)
+✔ Zone 3 blocks building until hypnotized spirits are freed, then awards hypnosis and spear (120.963872ms)
+✔ Zone 4 rescue releases Taan, clock, and four-wave heart reward; loss retries from wave one (57.342594ms)
+(node:60637) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ ordinary border patrol keeps the selected keepers and hired guard even while a guide is available (102.627375ms)
+✔ a dungeon before the guiding journey retains its selected team (15.91202ms)
+✔ th guide joins Yama and Nira as a real combatant only on the journey (223.30743ms)
+✔ asia guide joins Yama and Nira as a real combatant only on the journey (194.954795ms)
+✔ west guide joins Yama and Nira as a real combatant only on the journey (240.002699ms)
+✔ guide cannot attack while down and no office replacement is added; farewell removes the guest and the route stays Yama + Nira (197.574757ms)
+✔ the guide receives a selectable turn and Nira can heal the guide (6.590262ms)
+(node:60724) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ speed is hero-heights/second whatever the frame length (17.420465ms)
+✔ long frames are consumed in small slices, never clamped to 50ms (2.298064ms)
+✔ walk phase follows distance in hero heights and matches the art.js frame counter (1.062917ms)
+✔ room: same distance walked at 60fps, 12fps and 4fps; speed = 2.5 hero heights/s (103.245075ms)
+✔ frontier: speed and walk frames independent of frame rate; background resampled once; always walk frames while moving (476.742671ms)
+✔ frontier: scene image is resampled once, then blitted from a cached canvas every frame (121.411191ms)
+(node:60800) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ F12 input 1280: real view click handler reaches six branches, key and joystick use 2D positions (4123.343039ms)
+✔ F12 input 390: real view click handler reaches six branches, key and joystick use 2D positions (2974.622491ms)
+✖ tests/f12-input.test.mjs (12928.219011ms)
+✖ tests/f12-mask.test.mjs
+✖ tests/f2-ui.test.mjs
+✖ tests/f6-foe-fx-aim.test.mjs
+✖ tests/f7-f9-battle-boxes.test.mjs
+✖ tests/f8-ko-pose-files.test.mjs
+✖ tests/fb-ui-1110.test.mjs
+✖ tests/fb2-a-map.test.mjs
+✖ tests/fb2-b-battle.test.mjs
+✖ tests/fb2-b-trial-idle.test.mjs
+✖ tests/fb2-b-trial.test.mjs
+✖ tests/fb2-c-slot-delete.test.mjs
+✖ tests/fb2-c-tea-sleep.test.mjs
+✖ tests/fb3-bt1-no-flee.test.mjs
+✖ tests/fb3-ev14-team-judgment.test.mjs
+✖ tests/fb3-ev21-prefight-team.test.mjs
+✖ tests/fb3-t1-battle-feel.test.mjs
+✖ tests/fb3-t10-room-fx.test.mjs
+✖ tests/fb3-t2-battle-look.test.mjs
+✖ tests/fb3-t3-trial-text.test.mjs
+✖ tests/fb3-t4-summon-v2.test.mjs
+✖ tests/fb3-t5-stage-moves.test.mjs
+✖ tests/fb3-t6-town-ui.test.mjs
+✖ tests/fb3-t7-kitchen.test.mjs
+✖ tests/fb3-t7b-front-mask.test.mjs
+✖ tests/fb3-t8-copy-guide.test.mjs
+✖ tests/fb3-t8-review-fixes.test.mjs
+✖ tests/fb3-t9-trees.test.mjs
+✖ tests/fb3-tlib-liberation.test.mjs
+✖ tests/fb3-twalk.test.mjs
+✖ tests/feather-quest.test.mjs
+✖ tests/ferry-geometry.test.mjs
+✖ tests/final-court-view.test.mjs
+✖ tests/final-gauntlet.test.mjs
+✖ tests/fluid-shader.test.mjs
+✖ tests/food-a.test.mjs
+✖ tests/food-system-bugs.test.mjs
+✖ tests/food-system.test.mjs
+✖ tests/foreman-hunger.test.mjs
+✖ tests/foreman.test.mjs
+✖ tests/four-stations.test.mjs
+✖ tests/frontier-breach.test.mjs
+✖ tests/frontier-cave-progression.test.mjs
+✖ tests/frontier-navigation.test.mjs
+✖ tests/frontier-view-metrics.test.mjs
+✖ tests/g1-items-guard-rest.test.mjs
+✖ tests/g1-zone1-scale.test.mjs
+✖ tests/g2-intro-art.test.mjs
+✖ tests/g3b-frontier-challenge.test.mjs
+✖ tests/g4-items-balance.test.mjs
+✖ tests/g5-krata-minigames.test.mjs
+✖ tests/gfx-1110.test.mjs
+✖ tests/gpu-recovery.test.mjs
+✖ tests/guard-cutscene.test.mjs
+✖ tests/h1-preload-tiers.test.mjs
+✖ tests/h2-building-block.test.mjs
+✖ tests/h2-fixes.test.mjs
+✖ tests/h3-map-ambience.test.mjs
+✖ tests/h4-location-ui.test.mjs
+✖ tests/h5a-cover-video.test.mjs
+✖ tests/h5b-cover-fx.test.mjs
+✖ tests/hero-walking.test.mjs
+✖ tests/hf-deva-heaven.test.mjs
+✖ tests/home-no-unlock-popup.test.mjs
+✖ tests/home-save-slots.test.mjs
+✖ tests/hunger.test.mjs
+✖ tests/i1a-gate.test.mjs
+✖ tests/i1a-scenes.test.mjs
+✖ tests/i1b-battle-ui.test.mjs
+✖ tests/i1b-mute.test.mjs
+✖ tests/i1b-yama-facing.test.mjs
+✖ tests/i2b-frontier-boss.test.mjs
+✖ tests/interrogation-integration.test.mjs
+✖ tests/interrogation-picker.test.mjs
+✖ tests/interrogation-rules.test.mjs
+✖ tests/interrogation-ui.test.mjs
+✖ tests/j1-battle.test.mjs
+✖ tests/j3-nira-guard.test.mjs
+✖ tests/j4-rooms-colors.test.mjs
+✖ tests/k1d-terrain.test.mjs
+✖ tests/k1e-sprites.test.mjs
+✖ tests/k2-menu.test.mjs
+✖ tests/k3-perf.test.mjs
+✖ tests/k5-battle-layout.test.mjs
+✖ tests/ko-crew.test.mjs
+✖ tests/l1-town-depth.test.mjs
+✖ tests/l2-battle-trial-pause.test.mjs
+✖ tests/l3-biome-weather.test.mjs
+✖ tests/l3-crew-rest-hypno.test.mjs
+✖ tests/l4b-outfit-assets.test.mjs
+✖ tests/l5-auto-encounter.test.mjs
+✖ tests/load01b-perf.test.mjs
+✖ tests/m1-map-zoom.test.mjs
+✖ tests/m2-battle-fx.test.mjs
+✖ tests/m2-map-access.test.mjs
+✖ tests/m2-route-geometry.test.mjs
+✖ tests/m2-skin-migration.test.mjs
+✖ tests/m2-zone-skin.test.mjs
+✖ tests/m3-asia-skin.test.mjs
+✖ tests/m5-cutscene-fx.test.mjs
+✖ tests/map-ambient.test.mjs
+✖ tests/map-travel-handoff.test.mjs
+✖ tests/map-z4-terrain.test.mjs
+✖ tests/menu-ui.test.mjs
+✖ tests/minigame.test.mjs
+✖ tests/mirror-art-puzzle.test.mjs
+✖ tests/mirror-charge-f3.test.mjs
+✖ tests/mirror-pose-a6.test.mjs
+✖ tests/n1-border-walking.test.mjs
+✖ tests/n1-harbour-krajok.test.mjs
+✖ tests/n2-bridge-rails.test.mjs
+✖ tests/n2-sprite-bleed.test.mjs
+✖ tests/n3.test.mjs
+✖ tests/n3b-merit.test.mjs
+✖ tests/n3b.test.mjs
+✖ tests/n4-flow.test.mjs
+✖ tests/narrative-cutscenes.test.mjs
+✖ tests/new-battle-abilities.test.mjs
+✖ tests/nira-combat.test.mjs
+✖ tests/nira-court-courier.test.mjs
+✖ tests/nira-office-cards.test.mjs
+✖ tests/o1-frontier-fullscreen.test.mjs
+✖ tests/o2-battle-audit.test.mjs
+✖ tests/onboard-food.test.mjs
+✖ tests/p1-early-game.test.mjs
+✖ tests/p2-interrogation.test.mjs
+✖ tests/p2-load.test.mjs
+✖ tests/p3-verdict-scene.test.mjs
+✖ tests/p4-diagnosis.test.mjs
+✖ tests/p4-power-ui.test.mjs
+✖ tests/p4-remorse.test.mjs
+✖ tests/p4-talk.test.mjs
+✖ tests/p5-map-exits.test.mjs
+✖ tests/p5b-art-insert.test.mjs
+✖ tests/p5c-worker-scale.test.mjs
+✖ tests/p6-cauldron-fireball.test.mjs
+✖ tests/p7-copy-apply.test.mjs
+✖ tests/p8-copy.test.mjs
+✖ tests/p9-art-insert.test.mjs
+✖ tests/part-a-quest-hire.test.mjs
+✖ tests/perf-1110.test.mjs
+✖ tests/phoenix-feather.test.mjs
+✖ tests/playtest21.test.mjs
+✖ tests/power-cutscene-assets.test.mjs
+✖ tests/prep-art-webp.test.mjs
+✖ tests/prison-break.test.mjs
+✖ tests/progression-mp-outfit.test.mjs
+✖ tests/proximity29b.test.mjs
+✖ tests/prune-catalogs.test.mjs
+✖ tests/punishment-duration.test.mjs
+✖ tests/q2-history.test.mjs
+✖ tests/q3-ui.test.mjs
+✖ tests/q4-map.test.mjs
+✖ tests/quest-owner.test.mjs
+✖ tests/quest-panels.test.mjs
+✖ tests/quest-rewards.test.mjs
+✖ tests/r1-map-ui.test.mjs
+✖ tests/r2-battle-fx.test.mjs
+✖ tests/r3-character-scale.test.mjs
+✖ tests/recovery-120.test.mjs
+✖ tests/regional-spirit-art.test.mjs
+✖ tests/regional-story-acceptance.test.mjs
+✖ tests/release-20261019.test.mjs
+✖ tests/room-asia29g.test.mjs
+✖ tests/room-cutscene29f.test.mjs
+✖ tests/room-tree-wind.test.mjs
+✖ tests/room-ui4.test.mjs
+✖ tests/s-fixes.test.mjs
+✖ tests/save-visual.test.mjs
+✖ tests/scene-fx.test.mjs
+✖ tests/scene-style.test.mjs
+✖ tests/scene-zones.test.mjs
+✖ tests/skill-atk.test.mjs
+✖ tests/soul-battle-sp.test.mjs
+✖ tests/soul-portraits.test.mjs
+✖ tests/soul-poses.test.mjs
+✖ tests/story-art.test.mjs
+✖ tests/story-progression.test.mjs
+✖ tests/sword-practice.test.mjs
+✖ tests/sword-schools.test.mjs
+✖ tests/system-review-20261007.test.mjs
+✖ tests/t11-th-pair.test.mjs
+✖ tests/t11-west-call.test.mjs
+✖ tests/t1b-crowd.test.mjs
+✖ tests/t1b-gpu-budget.test.mjs
+✖ tests/t1b-harder.test.mjs
+✖ tests/t1b-status-rounds.test.mjs
+✖ tests/t1c-gpu-cache-audit.test.mjs
+✖ tests/t2-bridge-rails.test.mjs
+✖ tests/t2-dais.test.mjs
+✖ tests/t2-ferry-outline.test.mjs
+✖ tests/t2-map-travel.test.mjs
+✖ tests/t2-map-zoom.test.mjs
+✖ tests/t3-border-zoom.test.mjs
+✖ tests/t3-bridge-rail-front.test.mjs
+✖ tests/t3-document-bonus.test.mjs
+✖ tests/t3-gpu-hold.test.mjs
+✖ tests/t3-guard-cooldown.test.mjs
+✖ tests/t3-loading-after-boat.test.mjs
+✖ tests/t3-meal-seq.test.mjs
+✖ tests/t3-merchant-run.test.mjs
+✖ tests/t3-one-body.test.mjs
+✖ tests/t3-r1-texts.test.mjs
+✖ tests/t4-guard-name.test.mjs
+✖ tests/t4-lamp-state.test.mjs
+✖ tests/t4-sita-lamp.test.mjs
+✖ tests/t4-sita-r1a.test.mjs
+✖ tests/t4-summon.test.mjs
+✖ tests/t4-tower.test.mjs
+✖ tests/t5-boatman.test.mjs
+✖ tests/t5-defeat-tea.test.mjs
+✖ tests/t5-gate.test.mjs
+✖ tests/t5-wanthong.test.mjs
+✖ tests/t5-yomathat.test.mjs
+✖ tests/t6-cerberus.test.mjs
+✖ tests/t6-guanyin.test.mjs
+✖ tests/t6-harbor.test.mjs
+✖ tests/t6-order.test.mjs
+✖ tests/t6-ryujin.test.mjs
+✖ tests/t6-wukong.test.mjs
+✖ tests/t7-arrival.test.mjs
+✖ tests/t7-cases.test.mjs
+✖ tests/t7-frontier.test.mjs
+✖ tests/t7-kin.test.mjs
+✖ tests/t7-order.test.mjs
+✖ tests/t7-severin.test.mjs
+✖ tests/t8-border.test.mjs
+✖ tests/t8-colosseum.test.mjs
+✖ tests/t8-order.test.mjs
+✖ tests/t8-zone4.test.mjs
+✖ tests/t8b-aiscam.test.mjs
+✖ tests/t8b-kin.test.mjs
+✖ tests/t8b-lupin.test.mjs
+✖ tests/t8b-order.test.mjs
+✖ tests/t8b-sala.test.mjs
+✖ tests/t8b-trojan.test.mjs
+✖ tests/t8b-watkin.test.mjs
+✖ tests/t8c-return.test.mjs
+✖ tests/t8c-sala-court.test.mjs
+✖ tests/t8d-lords.test.mjs
+✖ tests/t8d-open.test.mjs
+✖ tests/t8d-order.test.mjs
+✖ tests/t9-strings.test.mjs
+✖ tests/tea-entry-walk.test.mjs
+✖ tests/tea-recovery.test.mjs
+✖ tests/tea-staff-rest.test.mjs
+✖ tests/team-hud-interrogation.test.mjs
+✖ tests/terrain-detail.test.mjs
+✖ tests/terrain-loading-recovery.test.mjs
+✖ tests/theme-v4.test.mjs
+✖ tests/torch-flames.test.mjs
+✖ tests/town-clouds-codex.test.mjs
+✖ tests/town-layout.test.mjs
+✖ tests/town-lighting.test.mjs
+✖ tests/town-map.test.mjs
+✖ tests/town-navigation.test.mjs
+✖ tests/town-props.test.mjs
+✖ tests/town-scenery.test.mjs
+✖ tests/town-startup.test.mjs
+✖ tests/town-world.test.mjs
+✖ tests/trial-destinations29c.test.mjs
+✖ tests/trial-reveal.test.mjs
+✖ tests/trial29h.test.mjs
+✖ tests/ui27d-map-items.test.mjs
+✖ tests/ui27e-events.test.mjs
+✖ tests/ui28a.test.mjs
+✖ tests/ui29e.test.mjs
+✖ tests/update-banner.test.mjs
+✖ tests/verdict-comments-a5.test.mjs
+✖ tests/walk-edges.test.mjs
+✖ tests/watson-scan.test.mjs
+✖ tests/weather-a.test.mjs
+✖ tests/weather-b.test.mjs
+✖ tests/west-hit-facing.test.mjs
+✖ tests/wide-station-rooms.test.mjs
+✖ tests/win-autosave.test.mjs
+✖ tests/worker-dock-resume.test.mjs
+✖ tests/worker-meal-motion.test.mjs
+✖ tests/worker-regional-acceptance.test.mjs
+✖ tests/worker-rig-live.test.mjs
+✖ tests/worker-spacing-a4.test.mjs
+✖ tests/worker-walk-a3.test.mjs
+✖ tests/workers-canteen-travel.test.mjs
+✖ tests/workers.test.mjs
+✖ tests/yama-animation-live.test.mjs
+✖ tests/yama-size-a7.test.mjs
+✖ tests/yama-sword.test.mjs
+✖ tests/z1-events-order.test.mjs
+✖ tests/z1-fx5.test.mjs
+✖ tests/z1-ground-install.test.mjs
+✖ tests/z1-red-trees.test.mjs
+✖ tests/z1-v5-fx.test.mjs
+✖ tests/z1-v5-fx2.test.mjs
+✖ tests/z1-v5-fx3.test.mjs
+✖ tests/z1-v5-fx4.test.mjs
+✖ tests/z2-code.test.mjs
+✖ tests/z2-events-order.test.mjs
+✖ tests/z23-ground.test.mjs
+✖ tests/z234-fluids-clouds.test.mjs
+✖ tests/z3-new-mask-regression.test.mjs
+✖ tests/z3-west-integration.test.mjs
+✖ tests/z3z4-weather.test.mjs
+✖ tests/z4-pole-art.test.mjs
+✖ tests/z4-poles.test.mjs
+✖ tests/z4-town-a.test.mjs
+✖ tests/zone-atmosphere.test.mjs
+✖ tests/zone-entry29c.test.mjs
+✖ tests/zone-introductions.test.mjs
+✖ tests/zone-map.test.mjs
+✖ tests/zone-travel-game.test.mjs
+✖ tests/zone-travel.test.mjs
+✖ tests/zone1-map-review.test.mjs
+✖ tests/zone3-refinements.test.mjs
+ℹ tests 1075
+ℹ suites 0
+ℹ pass 755
+ℹ fail 2
+ℹ cancelled 318
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 183005.601125
+
+✖ failing tests:
+
+test at tests/breach-march29c.test.mjs:1:1
+✖ tests/breach-march29c.test.mjs (118421.291675ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/c1-combat-skills.test.mjs:247:1
+✖ C1 imported release aliases and review entry share the changed modules and stylesheet (313.070519ms)
+  AssertionError [ERR_ASSERTION]: ./src/minigames/krata-qte.js?v=minigame-review-20261011-fire-theme-v2-cl8-visible-result-menus resolves to the canonical src/minigames/krata-qte.js module
+  + actual - expected
+  
+  + 'https://avegee.test/AVEGEE/src/minigames/krata-qte.js?v=20261029-c1-v2-w1112-fb3t6-cl8-visible-result-menus'
+  - 'https://avegee.test/AVEGEE/src/minigames/krata-qte.js?v=20261029-c1-v2-w1112-fb3t6-cl8-visible-result-menus-mg1209'
+  
+      at assertModuleRelease (file:///Users/agapae/agapae-work/.codex-worktrees/20261209T170216Z-325df854/tests/helpers/release-imports.mjs:57:12)
+      at TestContext.<anonymous> (file:///Users/agapae/agapae-work/.codex-worktrees/20261209T170216Z-325df854/tests/c1-combat-skills.test.mjs:253:5)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'https://avegee.test/AVEGEE/src/minigames/krata-qte.js?v=20261029-c1-v2-w1112-fb3t6-cl8-visible-result-menus',
+    expected: 'https://avegee.test/AVEGEE/src/minigames/krata-qte.js?v=20261029-c1-v2-w1112-fb3t6-cl8-visible-result-menus-mg1209',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/construction-arrival.test.mjs:1:1
+✖ tests/construction-arrival.test.mjs (105394.131571ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/construction-workers.test.mjs:30:1
+✖ two simultaneous builds preserve their owners on reload and release each worker independently (1876.982354ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(st.build > Date.now() + BUILD_TIME - 1000)
+  
+      at TestContext.<anonymous> (file:///Users/agapae/agapae-work/.codex-worktrees/20261209T170216Z-325df854/tests/construction-workers.test.mjs:51:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/e1-signal-quests.test.mjs:1:1
+✖ tests/e1-signal-quests.test.mjs (74387.212903ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/e6-name-labels.test.mjs:1:1
+✖ tests/e6-name-labels.test.mjs (48985.075779ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/escort29c.test.mjs:1:1
+✖ tests/escort29c.test.mjs (26007.165574ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/f12-input.test.mjs:1:1
+✖ tests/f12-input.test.mjs (12928.219011ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/f12-mask.test.mjs:1:1
+✖ tests/f12-mask.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/f2-ui.test.mjs:1:1
+✖ tests/f2-ui.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/f6-foe-fx-aim.test.mjs:1:1
+✖ tests/f6-foe-fx-aim.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/f7-f9-battle-boxes.test.mjs:1:1
+✖ tests/f7-f9-battle-boxes.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/f8-ko-pose-files.test.mjs:1:1
+✖ tests/f8-ko-pose-files.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/fb-ui-1110.test.mjs:1:1
+✖ tests/fb-ui-1110.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/fb2-a-map.test.mjs:1:1
+✖ tests/fb2-a-map.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/fb2-b-battle.test.mjs:1:1
+✖ tests/fb2-b-battle.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/fb2-b-trial-idle.test.mjs:1:1
+✖ tests/fb2-b-trial-idle.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/fb2-b-trial.test.mjs:1:1
+✖ tests/fb2-b-trial.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/fb2-c-slot-delete.test.mjs:1:1
+✖ tests/fb2-c-slot-delete.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/fb2-c-tea-sleep.test.mjs:1:1
+✖ tests/fb2-c-tea-sleep.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/fb3-bt1-no-flee.test.mjs:1:1
+✖ tests/fb3-bt1-no-flee.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/fb3-ev14-team-judgment.test.mjs:1:1
+✖ tests/fb3-ev14-team-judgment.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/fb3-ev21-prefight-team.test.mjs:1:1
+✖ tests/fb3-ev21-prefight-team.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/fb3-t1-battle-feel.test.mjs:1:1
+✖ tests/fb3-t1-battle-feel.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/fb3-t10-room-fx.test.mjs:1:1
+✖ tests/fb3-t10-room-fx.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/fb3-t2-battle-look.test.mjs:1:1
+✖ tests/fb3-t2-battle-look.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/fb3-t3-trial-text.test.mjs:1:1
+✖ tests/fb3-t3-trial-text.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/fb3-t4-summon-v2.test.mjs:1:1
+✖ tests/fb3-t4-summon-v2.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/fb3-t5-stage-moves.test.mjs:1:1
+✖ tests/fb3-t5-stage-moves.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/fb3-t6-town-ui.test.mjs:1:1
+✖ tests/fb3-t6-town-ui.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/fb3-t7-kitchen.test.mjs:1:1
+✖ tests/fb3-t7-kitchen.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/fb3-t7b-front-mask.test.mjs:1:1
+✖ tests/fb3-t7b-front-mask.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/fb3-t8-copy-guide.test.mjs:1:1
+✖ tests/fb3-t8-copy-guide.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/fb3-t8-review-fixes.test.mjs:1:1
+✖ tests/fb3-t8-review-fixes.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/fb3-t9-trees.test.mjs:1:1
+✖ tests/fb3-t9-trees.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/fb3-tlib-liberation.test.mjs:1:1
+✖ tests/fb3-tlib-liberation.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/fb3-twalk.test.mjs:1:1
+✖ tests/fb3-twalk.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/feather-quest.test.mjs:1:1
+✖ tests/feather-quest.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/ferry-geometry.test.mjs:1:1
+✖ tests/ferry-geometry.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/final-court-view.test.mjs:1:1
+✖ tests/final-court-view.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/final-gauntlet.test.mjs:1:1
+✖ tests/final-gauntlet.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/fluid-shader.test.mjs:1:1
+✖ tests/fluid-shader.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/food-a.test.mjs:1:1
+✖ tests/food-a.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/food-system-bugs.test.mjs:1:1
+✖ tests/food-system-bugs.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/food-system.test.mjs:1:1
+✖ tests/food-system.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/foreman-hunger.test.mjs:1:1
+✖ tests/foreman-hunger.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/foreman.test.mjs:1:1
+✖ tests/foreman.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/four-stations.test.mjs:1:1
+✖ tests/four-stations.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/frontier-breach.test.mjs:1:1
+✖ tests/frontier-breach.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/frontier-cave-progression.test.mjs:1:1
+✖ tests/frontier-cave-progression.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/frontier-navigation.test.mjs:1:1
+✖ tests/frontier-navigation.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/frontier-view-metrics.test.mjs:1:1
+✖ tests/frontier-view-metrics.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/g1-items-guard-rest.test.mjs:1:1
+✖ tests/g1-items-guard-rest.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/g1-zone1-scale.test.mjs:1:1
+✖ tests/g1-zone1-scale.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/g2-intro-art.test.mjs:1:1
+✖ tests/g2-intro-art.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/g3b-frontier-challenge.test.mjs:1:1
+✖ tests/g3b-frontier-challenge.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/g4-items-balance.test.mjs:1:1
+✖ tests/g4-items-balance.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/g5-krata-minigames.test.mjs:1:1
+✖ tests/g5-krata-minigames.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/gfx-1110.test.mjs:1:1
+✖ tests/gfx-1110.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/gpu-recovery.test.mjs:1:1
+✖ tests/gpu-recovery.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/guard-cutscene.test.mjs:1:1
+✖ tests/guard-cutscene.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/h1-preload-tiers.test.mjs:1:1
+✖ tests/h1-preload-tiers.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/h2-building-block.test.mjs:1:1
+✖ tests/h2-building-block.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/h2-fixes.test.mjs:1:1
+✖ tests/h2-fixes.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/h3-map-ambience.test.mjs:1:1
+✖ tests/h3-map-ambience.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/h4-location-ui.test.mjs:1:1
+✖ tests/h4-location-ui.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/h5a-cover-video.test.mjs:1:1
+✖ tests/h5a-cover-video.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/h5b-cover-fx.test.mjs:1:1
+✖ tests/h5b-cover-fx.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/hero-walking.test.mjs:1:1
+✖ tests/hero-walking.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/hf-deva-heaven.test.mjs:1:1
+✖ tests/hf-deva-heaven.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/home-no-unlock-popup.test.mjs:1:1
+✖ tests/home-no-unlock-popup.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/home-save-slots.test.mjs:1:1
+✖ tests/home-save-slots.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/hunger.test.mjs:1:1
+✖ tests/hunger.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/i1a-gate.test.mjs:1:1
+✖ tests/i1a-gate.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/i1a-scenes.test.mjs:1:1
+✖ tests/i1a-scenes.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/i1b-battle-ui.test.mjs:1:1
+✖ tests/i1b-battle-ui.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/i1b-mute.test.mjs:1:1
+✖ tests/i1b-mute.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/i1b-yama-facing.test.mjs:1:1
+✖ tests/i1b-yama-facing.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/i2b-frontier-boss.test.mjs:1:1
+✖ tests/i2b-frontier-boss.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/interrogation-integration.test.mjs:1:1
+✖ tests/interrogation-integration.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/interrogation-picker.test.mjs:1:1
+✖ tests/interrogation-picker.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/interrogation-rules.test.mjs:1:1
+✖ tests/interrogation-rules.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/interrogation-ui.test.mjs:1:1
+✖ tests/interrogation-ui.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/j1-battle.test.mjs:1:1
+✖ tests/j1-battle.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/j3-nira-guard.test.mjs:1:1
+✖ tests/j3-nira-guard.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/j4-rooms-colors.test.mjs:1:1
+✖ tests/j4-rooms-colors.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/k1d-terrain.test.mjs:1:1
+✖ tests/k1d-terrain.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/k1e-sprites.test.mjs:1:1
+✖ tests/k1e-sprites.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/k2-menu.test.mjs:1:1
+✖ tests/k2-menu.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/k3-perf.test.mjs:1:1
+✖ tests/k3-perf.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/k5-battle-layout.test.mjs:1:1
+✖ tests/k5-battle-layout.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/ko-crew.test.mjs:1:1
+✖ tests/ko-crew.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/l1-town-depth.test.mjs:1:1
+✖ tests/l1-town-depth.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/l2-battle-trial-pause.test.mjs:1:1
+✖ tests/l2-battle-trial-pause.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/l3-biome-weather.test.mjs:1:1
+✖ tests/l3-biome-weather.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/l3-crew-rest-hypno.test.mjs:1:1
+✖ tests/l3-crew-rest-hypno.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/l4b-outfit-assets.test.mjs:1:1
+✖ tests/l4b-outfit-assets.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/l5-auto-encounter.test.mjs:1:1
+✖ tests/l5-auto-encounter.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/load01b-perf.test.mjs:1:1
+✖ tests/load01b-perf.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/m1-map-zoom.test.mjs:1:1
+✖ tests/m1-map-zoom.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/m2-battle-fx.test.mjs:1:1
+✖ tests/m2-battle-fx.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/m2-map-access.test.mjs:1:1
+✖ tests/m2-map-access.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/m2-route-geometry.test.mjs:1:1
+✖ tests/m2-route-geometry.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/m2-skin-migration.test.mjs:1:1
+✖ tests/m2-skin-migration.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/m2-zone-skin.test.mjs:1:1
+✖ tests/m2-zone-skin.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/m3-asia-skin.test.mjs:1:1
+✖ tests/m3-asia-skin.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/m5-cutscene-fx.test.mjs:1:1
+✖ tests/m5-cutscene-fx.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/map-ambient.test.mjs:1:1
+✖ tests/map-ambient.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/map-travel-handoff.test.mjs:1:1
+✖ tests/map-travel-handoff.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/map-z4-terrain.test.mjs:1:1
+✖ tests/map-z4-terrain.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/menu-ui.test.mjs:1:1
+✖ tests/menu-ui.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/minigame.test.mjs:1:1
+✖ tests/minigame.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/mirror-art-puzzle.test.mjs:1:1
+✖ tests/mirror-art-puzzle.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/mirror-charge-f3.test.mjs:1:1
+✖ tests/mirror-charge-f3.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/mirror-pose-a6.test.mjs:1:1
+✖ tests/mirror-pose-a6.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/n1-border-walking.test.mjs:1:1
+✖ tests/n1-border-walking.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/n1-harbour-krajok.test.mjs:1:1
+✖ tests/n1-harbour-krajok.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/n2-bridge-rails.test.mjs:1:1
+✖ tests/n2-bridge-rails.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/n2-sprite-bleed.test.mjs:1:1
+✖ tests/n2-sprite-bleed.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/n3.test.mjs:1:1
+✖ tests/n3.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/n3b-merit.test.mjs:1:1
+✖ tests/n3b-merit.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/n3b.test.mjs:1:1
+✖ tests/n3b.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/n4-flow.test.mjs:1:1
+✖ tests/n4-flow.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/narrative-cutscenes.test.mjs:1:1
+✖ tests/narrative-cutscenes.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/new-battle-abilities.test.mjs:1:1
+✖ tests/new-battle-abilities.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/nira-combat.test.mjs:1:1
+✖ tests/nira-combat.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/nira-court-courier.test.mjs:1:1
+✖ tests/nira-court-courier.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/nira-office-cards.test.mjs:1:1
+✖ tests/nira-office-cards.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/o1-frontier-fullscreen.test.mjs:1:1
+✖ tests/o1-frontier-fullscreen.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/o2-battle-audit.test.mjs:1:1
+✖ tests/o2-battle-audit.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/onboard-food.test.mjs:1:1
+✖ tests/onboard-food.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/p1-early-game.test.mjs:1:1
+✖ tests/p1-early-game.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/p2-interrogation.test.mjs:1:1
+✖ tests/p2-interrogation.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/p2-load.test.mjs:1:1
+✖ tests/p2-load.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/p3-verdict-scene.test.mjs:1:1
+✖ tests/p3-verdict-scene.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/p4-diagnosis.test.mjs:1:1
+✖ tests/p4-diagnosis.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/p4-power-ui.test.mjs:1:1
+✖ tests/p4-power-ui.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/p4-remorse.test.mjs:1:1
+✖ tests/p4-remorse.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/p4-talk.test.mjs:1:1
+✖ tests/p4-talk.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/p5-map-exits.test.mjs:1:1
+✖ tests/p5-map-exits.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/p5b-art-insert.test.mjs:1:1
+✖ tests/p5b-art-insert.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/p5c-worker-scale.test.mjs:1:1
+✖ tests/p5c-worker-scale.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/p6-cauldron-fireball.test.mjs:1:1
+✖ tests/p6-cauldron-fireball.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/p7-copy-apply.test.mjs:1:1
+✖ tests/p7-copy-apply.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/p8-copy.test.mjs:1:1
+✖ tests/p8-copy.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/p9-art-insert.test.mjs:1:1
+✖ tests/p9-art-insert.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/part-a-quest-hire.test.mjs:1:1
+✖ tests/part-a-quest-hire.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/perf-1110.test.mjs:1:1
+✖ tests/perf-1110.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/phoenix-feather.test.mjs:1:1
+✖ tests/phoenix-feather.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/playtest21.test.mjs:1:1
+✖ tests/playtest21.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/power-cutscene-assets.test.mjs:1:1
+✖ tests/power-cutscene-assets.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/prep-art-webp.test.mjs:1:1
+✖ tests/prep-art-webp.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/prison-break.test.mjs:1:1
+✖ tests/prison-break.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/progression-mp-outfit.test.mjs:1:1
+✖ tests/progression-mp-outfit.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/proximity29b.test.mjs:1:1
+✖ tests/proximity29b.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/prune-catalogs.test.mjs:1:1
+✖ tests/prune-catalogs.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/punishment-duration.test.mjs:1:1
+✖ tests/punishment-duration.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/q2-history.test.mjs:1:1
+✖ tests/q2-history.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/q3-ui.test.mjs:1:1
+✖ tests/q3-ui.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/q4-map.test.mjs:1:1
+✖ tests/q4-map.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/quest-owner.test.mjs:1:1
+✖ tests/quest-owner.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/quest-panels.test.mjs:1:1
+✖ tests/quest-panels.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/quest-rewards.test.mjs:1:1
+✖ tests/quest-rewards.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/r1-map-ui.test.mjs:1:1
+✖ tests/r1-map-ui.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/r2-battle-fx.test.mjs:1:1
+✖ tests/r2-battle-fx.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/r3-character-scale.test.mjs:1:1
+✖ tests/r3-character-scale.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/recovery-120.test.mjs:1:1
+✖ tests/recovery-120.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/regional-spirit-art.test.mjs:1:1
+✖ tests/regional-spirit-art.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/regional-story-acceptance.test.mjs:1:1
+✖ tests/regional-story-acceptance.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/release-20261019.test.mjs:1:1
+✖ tests/release-20261019.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/room-asia29g.test.mjs:1:1
+✖ tests/room-asia29g.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/room-cutscene29f.test.mjs:1:1
+✖ tests/room-cutscene29f.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/room-tree-wind.test.mjs:1:1
+✖ tests/room-tree-wind.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/room-ui4.test.mjs:1:1
+✖ tests/room-ui4.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/s-fixes.test.mjs:1:1
+✖ tests/s-fixes.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/save-visual.test.mjs:1:1
+✖ tests/save-visual.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/scene-fx.test.mjs:1:1
+✖ tests/scene-fx.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/scene-style.test.mjs:1:1
+✖ tests/scene-style.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/scene-zones.test.mjs:1:1
+✖ tests/scene-zones.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/skill-atk.test.mjs:1:1
+✖ tests/skill-atk.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/soul-battle-sp.test.mjs:1:1
+✖ tests/soul-battle-sp.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/soul-portraits.test.mjs:1:1
+✖ tests/soul-portraits.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/soul-poses.test.mjs:1:1
+✖ tests/soul-poses.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/story-art.test.mjs:1:1
+✖ tests/story-art.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/story-progression.test.mjs:1:1
+✖ tests/story-progression.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/sword-practice.test.mjs:1:1
+✖ tests/sword-practice.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/sword-schools.test.mjs:1:1
+✖ tests/sword-schools.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/system-review-20261007.test.mjs:1:1
+✖ tests/system-review-20261007.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t11-th-pair.test.mjs:1:1
+✖ tests/t11-th-pair.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t11-west-call.test.mjs:1:1
+✖ tests/t11-west-call.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t1b-crowd.test.mjs:1:1
+✖ tests/t1b-crowd.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t1b-gpu-budget.test.mjs:1:1
+✖ tests/t1b-gpu-budget.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t1b-harder.test.mjs:1:1
+✖ tests/t1b-harder.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t1b-status-rounds.test.mjs:1:1
+✖ tests/t1b-status-rounds.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t1c-gpu-cache-audit.test.mjs:1:1
+✖ tests/t1c-gpu-cache-audit.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t2-bridge-rails.test.mjs:1:1
+✖ tests/t2-bridge-rails.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t2-dais.test.mjs:1:1
+✖ tests/t2-dais.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t2-ferry-outline.test.mjs:1:1
+✖ tests/t2-ferry-outline.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t2-map-travel.test.mjs:1:1
+✖ tests/t2-map-travel.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t2-map-zoom.test.mjs:1:1
+✖ tests/t2-map-zoom.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t3-border-zoom.test.mjs:1:1
+✖ tests/t3-border-zoom.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t3-bridge-rail-front.test.mjs:1:1
+✖ tests/t3-bridge-rail-front.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t3-document-bonus.test.mjs:1:1
+✖ tests/t3-document-bonus.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t3-gpu-hold.test.mjs:1:1
+✖ tests/t3-gpu-hold.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t3-guard-cooldown.test.mjs:1:1
+✖ tests/t3-guard-cooldown.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t3-loading-after-boat.test.mjs:1:1
+✖ tests/t3-loading-after-boat.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t3-meal-seq.test.mjs:1:1
+✖ tests/t3-meal-seq.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t3-merchant-run.test.mjs:1:1
+✖ tests/t3-merchant-run.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t3-one-body.test.mjs:1:1
+✖ tests/t3-one-body.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t3-r1-texts.test.mjs:1:1
+✖ tests/t3-r1-texts.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t4-guard-name.test.mjs:1:1
+✖ tests/t4-guard-name.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t4-lamp-state.test.mjs:1:1
+✖ tests/t4-lamp-state.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t4-sita-lamp.test.mjs:1:1
+✖ tests/t4-sita-lamp.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t4-sita-r1a.test.mjs:1:1
+✖ tests/t4-sita-r1a.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t4-summon.test.mjs:1:1
+✖ tests/t4-summon.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t4-tower.test.mjs:1:1
+✖ tests/t4-tower.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t5-boatman.test.mjs:1:1
+✖ tests/t5-boatman.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t5-defeat-tea.test.mjs:1:1
+✖ tests/t5-defeat-tea.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t5-gate.test.mjs:1:1
+✖ tests/t5-gate.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t5-wanthong.test.mjs:1:1
+✖ tests/t5-wanthong.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t5-yomathat.test.mjs:1:1
+✖ tests/t5-yomathat.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t6-cerberus.test.mjs:1:1
+✖ tests/t6-cerberus.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t6-guanyin.test.mjs:1:1
+✖ tests/t6-guanyin.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t6-harbor.test.mjs:1:1
+✖ tests/t6-harbor.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t6-order.test.mjs:1:1
+✖ tests/t6-order.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t6-ryujin.test.mjs:1:1
+✖ tests/t6-ryujin.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t6-wukong.test.mjs:1:1
+✖ tests/t6-wukong.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t7-arrival.test.mjs:1:1
+✖ tests/t7-arrival.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t7-cases.test.mjs:1:1
+✖ tests/t7-cases.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t7-frontier.test.mjs:1:1
+✖ tests/t7-frontier.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t7-kin.test.mjs:1:1
+✖ tests/t7-kin.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t7-order.test.mjs:1:1
+✖ tests/t7-order.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t7-severin.test.mjs:1:1
+✖ tests/t7-severin.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t8-border.test.mjs:1:1
+✖ tests/t8-border.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t8-colosseum.test.mjs:1:1
+✖ tests/t8-colosseum.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t8-order.test.mjs:1:1
+✖ tests/t8-order.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t8-zone4.test.mjs:1:1
+✖ tests/t8-zone4.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t8b-aiscam.test.mjs:1:1
+✖ tests/t8b-aiscam.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t8b-kin.test.mjs:1:1
+✖ tests/t8b-kin.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t8b-lupin.test.mjs:1:1
+✖ tests/t8b-lupin.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t8b-order.test.mjs:1:1
+✖ tests/t8b-order.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t8b-sala.test.mjs:1:1
+✖ tests/t8b-sala.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t8b-trojan.test.mjs:1:1
+✖ tests/t8b-trojan.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t8b-watkin.test.mjs:1:1
+✖ tests/t8b-watkin.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t8c-return.test.mjs:1:1
+✖ tests/t8c-return.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t8c-sala-court.test.mjs:1:1
+✖ tests/t8c-sala-court.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t8d-lords.test.mjs:1:1
+✖ tests/t8d-lords.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t8d-open.test.mjs:1:1
+✖ tests/t8d-open.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t8d-order.test.mjs:1:1
+✖ tests/t8d-order.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/t9-strings.test.mjs:1:1
+✖ tests/t9-strings.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/tea-entry-walk.test.mjs:1:1
+✖ tests/tea-entry-walk.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/tea-recovery.test.mjs:1:1
+✖ tests/tea-recovery.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/tea-staff-rest.test.mjs:1:1
+✖ tests/tea-staff-rest.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/team-hud-interrogation.test.mjs:1:1
+✖ tests/team-hud-interrogation.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/terrain-detail.test.mjs:1:1
+✖ tests/terrain-detail.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/terrain-loading-recovery.test.mjs:1:1
+✖ tests/terrain-loading-recovery.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/theme-v4.test.mjs:1:1
+✖ tests/theme-v4.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/torch-flames.test.mjs:1:1
+✖ tests/torch-flames.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/town-clouds-codex.test.mjs:1:1
+✖ tests/town-clouds-codex.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/town-layout.test.mjs:1:1
+✖ tests/town-layout.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/town-lighting.test.mjs:1:1
+✖ tests/town-lighting.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/town-map.test.mjs:1:1
+✖ tests/town-map.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/town-navigation.test.mjs:1:1
+✖ tests/town-navigation.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/town-props.test.mjs:1:1
+✖ tests/town-props.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/town-scenery.test.mjs:1:1
+✖ tests/town-scenery.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/town-startup.test.mjs:1:1
+✖ tests/town-startup.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/town-world.test.mjs:1:1
+✖ tests/town-world.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/trial-destinations29c.test.mjs:1:1
+✖ tests/trial-destinations29c.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/trial-reveal.test.mjs:1:1
+✖ tests/trial-reveal.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/trial29h.test.mjs:1:1
+✖ tests/trial29h.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/ui27d-map-items.test.mjs:1:1
+✖ tests/ui27d-map-items.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/ui27e-events.test.mjs:1:1
+✖ tests/ui27e-events.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/ui28a.test.mjs:1:1
+✖ tests/ui28a.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/ui29e.test.mjs:1:1
+✖ tests/ui29e.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/update-banner.test.mjs:1:1
+✖ tests/update-banner.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/verdict-comments-a5.test.mjs:1:1
+✖ tests/verdict-comments-a5.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/walk-edges.test.mjs:1:1
+✖ tests/walk-edges.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/watson-scan.test.mjs:1:1
+✖ tests/watson-scan.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/weather-a.test.mjs:1:1
+✖ tests/weather-a.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/weather-b.test.mjs:1:1
+✖ tests/weather-b.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/west-hit-facing.test.mjs:1:1
+✖ tests/west-hit-facing.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/wide-station-rooms.test.mjs:1:1
+✖ tests/wide-station-rooms.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/win-autosave.test.mjs:1:1
+✖ tests/win-autosave.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/worker-dock-resume.test.mjs:1:1
+✖ tests/worker-dock-resume.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/worker-meal-motion.test.mjs:1:1
+✖ tests/worker-meal-motion.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/worker-regional-acceptance.test.mjs:1:1
+✖ tests/worker-regional-acceptance.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/worker-rig-live.test.mjs:1:1
+✖ tests/worker-rig-live.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/worker-spacing-a4.test.mjs:1:1
+✖ tests/worker-spacing-a4.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/worker-walk-a3.test.mjs:1:1
+✖ tests/worker-walk-a3.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/workers-canteen-travel.test.mjs:1:1
+✖ tests/workers-canteen-travel.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/workers.test.mjs:1:1
+✖ tests/workers.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/yama-animation-live.test.mjs:1:1
+✖ tests/yama-animation-live.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/yama-size-a7.test.mjs:1:1
+✖ tests/yama-size-a7.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/yama-sword.test.mjs:1:1
+✖ tests/yama-sword.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/z1-events-order.test.mjs:1:1
+✖ tests/z1-events-order.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/z1-fx5.test.mjs:1:1
+✖ tests/z1-fx5.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/z1-ground-install.test.mjs:1:1
+✖ tests/z1-ground-install.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/z1-red-trees.test.mjs:1:1
+✖ tests/z1-red-trees.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/z1-v5-fx.test.mjs:1:1
+✖ tests/z1-v5-fx.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/z1-v5-fx2.test.mjs:1:1
+✖ tests/z1-v5-fx2.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/z1-v5-fx3.test.mjs:1:1
+✖ tests/z1-v5-fx3.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/z1-v5-fx4.test.mjs:1:1
+✖ tests/z1-v5-fx4.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/z2-code.test.mjs:1:1
+✖ tests/z2-code.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/z2-events-order.test.mjs:1:1
+✖ tests/z2-events-order.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/z23-ground.test.mjs:1:1
+✖ tests/z23-ground.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/z234-fluids-clouds.test.mjs:1:1
+✖ tests/z234-fluids-clouds.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/z3-new-mask-regression.test.mjs:1:1
+✖ tests/z3-new-mask-regression.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/z3-west-integration.test.mjs:1:1
+✖ tests/z3-west-integration.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/z3z4-weather.test.mjs:1:1
+✖ tests/z3z4-weather.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/z4-pole-art.test.mjs:1:1
+✖ tests/z4-pole-art.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/z4-poles.test.mjs:1:1
+✖ tests/z4-poles.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/z4-town-a.test.mjs:1:1
+✖ tests/z4-town-a.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/zone-atmosphere.test.mjs:1:1
+✖ tests/zone-atmosphere.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/zone-entry29c.test.mjs:1:1
+✖ tests/zone-entry29c.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/zone-introductions.test.mjs:1:1
+✖ tests/zone-introductions.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/zone-map.test.mjs:1:1
+✖ tests/zone-map.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/zone-travel-game.test.mjs:1:1
+✖ tests/zone-travel-game.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/zone-travel.test.mjs:1:1
+✖ tests/zone-travel.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/zone1-map-review.test.mjs:1:1
+✖ tests/zone1-map-review.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/zone3-refinements.test.mjs:1:1
+✖ tests/zone3-refinements.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'

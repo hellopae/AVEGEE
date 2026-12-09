@@ -3083,7 +3083,7 @@
         320,
         300
       ],
-      "bodyHeight": 269,
+      "bodyHeight": 348,
       "modes": {
         "ko": {
           "frames": [
@@ -3435,7 +3435,7 @@
         320,
         308
       ],
-      "bodyHeight": 273,
+      "bodyHeight": 326,
       "modes": {
         "ko": {
           "frames": [
@@ -3523,7 +3523,7 @@
         320,
         308
       ],
-      "bodyHeight": 343,
+      "bodyHeight": 314,
       "modes": {
         "ko": {
           "frames": [
@@ -3567,7 +3567,7 @@
         320,
         300
       ],
-      "bodyHeight": 357,
+      "bodyHeight": 451,
       "modes": {
         "ko": {
           "frames": [
@@ -3589,7 +3589,7 @@
         320,
         308
       ],
-      "bodyHeight": 314,
+      "bodyHeight": 280,
       "modes": {
         "ko": {
           "frames": [
@@ -3743,7 +3743,7 @@
         320,
         300
       ],
-      "bodyHeight": 312,
+      "bodyHeight": 452,
       "modes": {
         "ko": {
           "frames": [
@@ -3766,6 +3766,380 @@
         271
       ],
       "bodyHeight": 318,
+      "modes": {
+        "ko": {
+          "frames": [
+            0
+          ],
+          "durations": [
+            1000
+          ]
+        }
+      }
+    },
+    "foe:mob-bot-cyberhell:ko": {
+      "src": "img/ko-pose-v1/foes/mob-bot-cyberhell.webp",
+      "frameWidth": 512,
+      "frameHeight": 274,
+      "cols": 1,
+      "rows": 1,
+      "anchor": [
+        256,
+        268
+      ],
+      "bodyHeight": 463,
+      "modes": {
+        "ko": {
+          "frames": [
+            0
+          ],
+          "durations": [
+            1000
+          ]
+        }
+      }
+    },
+    "foe:mob-bug-cyberhell:ko": {
+      "src": "img/ko-pose-v1/foes/mob-bug-cyberhell.webp",
+      "frameWidth": 512,
+      "frameHeight": 227,
+      "cols": 1,
+      "rows": 1,
+      "anchor": [
+        256,
+        221
+      ],
+      "bodyHeight": 464,
+      "modes": {
+        "ko": {
+          "frames": [
+            0
+          ],
+          "durations": [
+            1000
+          ]
+        }
+      }
+    },
+    "foe:mob-cyber-brute-cyberhell:ko": {
+      "src": "img/ko-pose-v1/foes/mob-cyber-brute-cyberhell.webp",
+      "frameWidth": 512,
+      "frameHeight": 193,
+      "cols": 1,
+      "rows": 1,
+      "anchor": [
+        256,
+        188
+      ],
+      "bodyHeight": 460,
+      "modes": {
+        "ko": {
+          "frames": [
+            0
+          ],
+          "durations": [
+            1000
+          ]
+        }
+      }
+    },
+    "foe:mob-cyber-guard-cyberhell:ko": {
+      "src": "img/ko-pose-v1/foes/mob-cyber-guard-cyberhell.webp",
+      "frameWidth": 512,
+      "frameHeight": 173,
+      "cols": 1,
+      "rows": 1,
+      "anchor": [
+        256,
+        167
+      ],
+      "bodyHeight": 462,
+      "modes": {
+        "ko": {
+          "frames": [
+            0
+          ],
+          "durations": [
+            1000
+          ]
+        }
+      }
+    },
+    "foe:mob-cyber-lancer-cyberhell:ko": {
+      "src": "img/ko-pose-v1/foes/mob-cyber-lancer-cyberhell.webp",
+      "frameWidth": 512,
+      "frameHeight": 172,
+      "cols": 1,
+      "rows": 1,
+      "anchor": [
+        255,
+        166
+      ],
+      "bodyHeight": 461,
+      "modes": {
+        "ko": {
+          "frames": [
+            0
+          ],
+          "durations": [
+            1000
+          ]
+        }
+      }
+    },
+    "foe:mob-gaki-asia:ko": {
+      "src": "img/ko-pose-v1/foes/mob-gaki-asia.webp",
+      "frameWidth": 512,
+      "frameHeight": 189,
+      "cols": 1,
+      "rows": 1,
+      "anchor": [
+        256,
+        183
+      ],
+      "bodyHeight": 459,
+      "modes": {
+        "ko": {
+          "frames": [
+            0
+          ],
+          "durations": [
+            1000
+          ]
+        }
+      }
+    },
+    "foe:mob-hitodama-asia:ko": {
+      "src": "img/ko-pose-v1/foes/mob-hitodama-asia.webp",
+      "frameWidth": 512,
+      "frameHeight": 152,
+      "cols": 1,
+      "rows": 1,
+      "anchor": [
+        258,
+        144
+      ],
+      "bodyHeight": 458,
+      "modes": {
+        "ko": {
+          "frames": [
+            0
+          ],
+          "durations": [
+            1000
+          ]
+        }
+      }
+    },
+    "foe:mob-kasha-asia:ko": {
+      "src": "img/ko-pose-v1/foes/mob-kasha-asia.webp",
+      "frameWidth": 512,
+      "frameHeight": 196,
+      "cols": 1,
+      "rows": 1,
+      "anchor": [
+        258,
+        191
+      ],
+      "bodyHeight": 460,
+      "modes": {
+        "ko": {
+          "frames": [
+            0
+          ],
+          "durations": [
+            1000
+          ]
+        }
+      }
+    },
+    "foe:mob-krahang:ko": {
+      "src": "img/ko-pose-v1/foes/mob-krahang.webp",
+      "frameWidth": 512,
+      "frameHeight": 156,
+      "cols": 1,
+      "rows": 1,
+      "anchor": [
+        256,
+        151
+      ],
+      "bodyHeight": 464,
+      "modes": {
+        "ko": {
+          "frames": [
+            0
+          ],
+          "durations": [
+            1000
+          ]
+        }
+      }
+    },
+    "foe:mob-nukekubi-asia:ko": {
+      "src": "img/ko-pose-v1/foes/mob-nukekubi-asia.webp",
+      "frameWidth": 512,
+      "frameHeight": 179,
+      "cols": 1,
+      "rows": 1,
+      "anchor": [
+        256,
+        174
+      ],
+      "bodyHeight": 465,
+      "modes": {
+        "ko": {
+          "frames": [
+            0
+          ],
+          "durations": [
+            1000
+          ]
+        }
+      }
+    },
+    "foe:mob-pop:ko": {
+      "src": "img/ko-pose-v1/foes/mob-pop.webp",
+      "frameWidth": 512,
+      "frameHeight": 131,
+      "cols": 1,
+      "rows": 1,
+      "anchor": [
+        256,
+        126
+      ],
+      "bodyHeight": 462,
+      "modes": {
+        "ko": {
+          "frames": [
+            0
+          ],
+          "durations": [
+            1000
+          ]
+        }
+      }
+    },
+    "foe:mob-pret:ko": {
+      "src": "img/ko-pose-v1/foes/mob-pret.webp",
+      "frameWidth": 512,
+      "frameHeight": 133,
+      "cols": 1,
+      "rows": 1,
+      "anchor": [
+        255,
+        129
+      ],
+      "bodyHeight": 465,
+      "modes": {
+        "ko": {
+          "frames": [
+            0
+          ],
+          "durations": [
+            1000
+          ]
+        }
+      }
+    },
+    "foe:mob-pret2:ko": {
+      "src": "img/ko-pose-v1/foes/mob-pret2.webp",
+      "frameWidth": 512,
+      "frameHeight": 164,
+      "cols": 1,
+      "rows": 1,
+      "anchor": [
+        256,
+        158
+      ],
+      "bodyHeight": 462,
+      "modes": {
+        "ko": {
+          "frames": [
+            0
+          ],
+          "durations": [
+            1000
+          ]
+        }
+      }
+    },
+    "foe:mob-skeleton-west:ko": {
+      "src": "img/ko-pose-v1/foes/mob-skeleton-west.webp",
+      "frameWidth": 512,
+      "frameHeight": 176,
+      "cols": 1,
+      "rows": 1,
+      "anchor": [
+        256,
+        171
+      ],
+      "bodyHeight": 461,
+      "modes": {
+        "ko": {
+          "frames": [
+            0
+          ],
+          "durations": [
+            1000
+          ]
+        }
+      }
+    },
+    "foe:mob-tanee:ko": {
+      "src": "img/ko-pose-v1/foes/mob-tanee.webp",
+      "frameWidth": 512,
+      "frameHeight": 122,
+      "cols": 1,
+      "rows": 1,
+      "anchor": [
+        256,
+        117
+      ],
+      "bodyHeight": 467,
+      "modes": {
+        "ko": {
+          "frames": [
+            0
+          ],
+          "durations": [
+            1000
+          ]
+        }
+      }
+    },
+    "foe:mob-werewolf:ko": {
+      "src": "img/ko-pose-v1/foes/mob-werewolf.webp",
+      "frameWidth": 512,
+      "frameHeight": 165,
+      "cols": 1,
+      "rows": 1,
+      "anchor": [
+        257,
+        159
+      ],
+      "bodyHeight": 463,
+      "modes": {
+        "ko": {
+          "frames": [
+            0
+          ],
+          "durations": [
+            1000
+          ]
+        }
+      }
+    },
+    "foe:mob-worm-cyberhell:ko": {
+      "src": "img/ko-pose-v1/foes/mob-worm-cyberhell.webp",
+      "frameWidth": 512,
+      "frameHeight": 166,
+      "cols": 1,
+      "rows": 1,
+      "anchor": [
+        257,
+        160
+      ],
+      "bodyHeight": 457,
       "modes": {
         "ko": {
           "frames": [

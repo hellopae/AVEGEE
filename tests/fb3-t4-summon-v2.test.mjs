@@ -135,13 +135,13 @@ test('the lamp cutscene: the zone\'s drawing first, then the older lamp picture,
 });
 
 test('a helper on our side faces right: judged from the drawings (registry) and every battle picture exists', () => {
-  const drawnRight = ['wukong', 'ryujin', 'jormungandr', 'thor', 'lucifer', 'lupin', 'musashi', 'kumanthong'], drawnLeft = ['hanuman'], square = ['eirlin', 'liangang', 'yomathat'];
+  const drawnRight = ['hanuman', 'wukong', 'ryujin', 'jormungandr', 'thor', 'lucifer', 'lupin', 'musashi', 'kumanthong'], square = ['eirlin', 'liangang', 'yomathat'];
   for (const k of ALL) {
     const f = L.SUMMONERS[k].art.battle; assert.ok(existsSync(new URL('../' + f, import.meta.url)), f);
     if (drawnRight.includes(k)) { assert.equal(teamNeedsMirror(f), false, k + ' is drawn facing right: not mirrored'); assert.equal(teamFaceClass(f), 'face-native'); }
-    else { assert.equal(teamNeedsMirror(f), true, k + ' is mirrored as every ally'); assert.equal(teamFaceClass(f), ''); }
+    else { assert.equal(teamNeedsMirror(f), true, k + ' keeps the default mirror for forward-facing art'); assert.equal(teamFaceClass(f), ''); }
   }
-  assert.equal([...drawnRight, ...drawnLeft, ...square].sort().join(), [...ALL].sort().join(), 'all 12 are judged');
+  assert.equal([...drawnRight, ...square].sort().join(), [...ALL].sort().join(), 'all helpers are covered');
   assert.ok(TEAM_DRAWN_FACING_RIGHT.has('battle-thor'));
 });
 

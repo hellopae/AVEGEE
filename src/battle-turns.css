@@ -224,23 +224,21 @@ html.defend-shield-art .defend-shield::before,html.defend-shield-art .defend-shi
 /* KO-CREW (owner 6 Nov): a fallen teammate lies in the scene until the battle is over - not clickable, card greyed. */
 .arena.combat-arena .battle-squad .is-fallen,.arena.combat-arena .fig.you.ko-down{pointer-events:none}
 
-/* Rotate the painted body into its ground slot. HP and damage stay upright. */
+/* The atlas draws a fallen pose in the standing sprite's ground slot. */
 .arena.combat-arena .fig.foe.down{cursor:default;animation:none!important}
 .arena.combat-arena .fig.foe.down > img:not(.fx){
-  --foe-face:1;
-  transform-origin:var(--foe-pivot,50% 50%);
-  --lying:translateY(var(--foe-drop,25%)) scaleY(.65) rotate(90deg) scaleX(var(--foe-face));
-  transform:var(--lying);
   animation:none!important;
-  opacity:1;
+  opacity:.45;
 }
-.arena.combat-arena .fig.foe.down > img.face-flip{--foe-face:-1}
+.arena.combat-arena .fig.foe.foe-ko-fallback > img:not(.fx){
+  translate:0 8px;
+}
 @media(prefers-reduced-motion:no-preference){
-  .arena.combat-arena .fig.foe.foe-falling > img:not(.fx){animation:foeFall .3s ease-in var(--fall-delay,0ms) both!important}
+  .arena.combat-arena .fig.foe.foe-ko-fallback.foe-falling > img:not(.fx){animation:foeFall .3s ease-in var(--fall-delay,0ms) both!important}
 }
 @keyframes foeFall{
-  from{transform:scaleX(var(--foe-face))}
-  to{transform:var(--lying)}
+  from{translate:0 0;opacity:1}
+  to{translate:0 8px;opacity:.45}
 }
 .battle-team-hud .battle-portrait.is-fallen{opacity:.55;pointer-events:none}
 

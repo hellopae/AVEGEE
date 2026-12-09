@@ -50,13 +50,17 @@ test('BT7: Boon is trimmed on the battle stage only; the other teammates and the
   assert.ok(Math.abs(s[1].h / s[0].h - .93) < 1e-9);
   assert.match(read('src/character-scale.js'), /CHARACTER_SCALE = Object\.freeze\(\{yama:\.80, adult:1, nira:\.95, guard:1\.25, worker:1\}\)/, 'the map sizes are untouched');
 });
-test('BT7: every lying picture is shown KO_SCALE (1.2) bigger than the standing figure it belongs to', () => {
+test('BT2: the 32 team KO poses keep their baseline or a measured per-pose scale', () => {
   const m = JSON.parse(read('img/combat-animation-v1/manifest.json')).sprites;
   const standing = k => k.replace(/:ko$/, '').replace(/^crew:([a-z]+):nira$/, 'nira:$1');
+  const adjusted = {
+    'yama:th:ko':348, 'yama:west:ko':326, 'crew:west:boon:ko':314,
+    'crew:west:guard:ko':451, 'crew:west:nira:ko':280, 'crew:cyberhell:guard:ko':452,
+  };
   let n = 0;
   for (const [k, rec] of Object.entries(m)) {
-    if (!k.endsWith(':ko')) continue;
-    n++; assert.equal(rec.bodyHeight, Math.round(m[standing(k)].bodyHeight / 1.2), k);
+    if (!/^(?:crew|yama):.*:ko$/.test(k)) continue;
+    n++; assert.equal(rec.bodyHeight, adjusted[k] ?? Math.round(m[standing(k)].bodyHeight / 1.2), k);
   }
   assert.equal(n, 32);
 });

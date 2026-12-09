@@ -122,7 +122,6 @@ dialog.bag[open]{
 .hero-profile-row>img,.profile-emoji{width:44px;height:44px;flex:none}
 .hero-profile-hp{height:8px;margin-top:8px;max-width:220px}
 .hero-profile-row .profile-help{flex:none;margin-left:auto;width:36px;height:36px;min-width:36px;min-height:36px;padding:0;border-radius:50%;font-weight:700;font-size:16px;line-height:1;color:#ffe1a1;background:#3a2230;border:1px solid #8f6840;cursor:pointer}
-.hero-profile-row .profile-help:hover{background:#4b2d3d}
 .hero-profile-shortcuts{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}
 .hero-profile-shortcuts button{min-height:44px;font-size:14px}
 .hero-profile-actions{top:20px;right:20px}
@@ -224,3 +223,32 @@ dialog.bag-use-animation::backdrop{background:rgba(10,4,6,.43)}
 .bag-use-stage>img[hidden]{display:none}
 .bag-use-fallback{width:100%;object-fit:contain}
 .bag-use-sprite{max-width:none}
+
+/* Icon controls highlight their artwork or glyph. The shared button hover remains for text actions. */
+:root { --icon-glow:drop-shadow(0 0 3px #ffe6a3) drop-shadow(0 0 8px #edb744); }
+button:is(
+  .title-gear, .save-slot-trash, .hud-icon-btn, .hud-avatar, .mute-icon, .team-member, [data-team-food],
+  .battle-portrait, .icon-settings-mini, .battle-pause, .trial-pause, .trial-close, .modal-corner-close,
+  .st-icon-btn, .st-hud-item, .st-drawer-x, .settings-close, .settings-square, .settings-row-toggle, .lang-toggle,
+  .personnel-close, .profile-help, .kan-orb-btn, .bag-close, .bag-use-close, .doc-book, .practice-exit, .diag-x,
+  .x[data-close], .x[data-frontier-back], #town-zoom-less, #town-zoom-more,
+  .town-camera-controls > [data-zoom=less], .town-camera-controls > [data-zoom=more],
+  .dungeon-hud-right [data-hud], [data-prep-pause], [data-prep-hide], [data-slot-back], [data-diag-prev],
+  [data-diag-next], [data-gp-prev], [data-gp-next], .gp-dot.is-locked
+):is(:hover,:focus-visible):not(:disabled,[aria-disabled=true]) {
+  background:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  outline:none!important;
+  text-shadow:0 0 4px #ffe6a3,0 0 9px #edb744;
+}
+button:is(
+  .title-gear, .save-slot-trash, .hud-icon-btn, .mute-icon, .team-member, [data-team-food],
+  .battle-portrait, .icon-settings-mini, .battle-pause, .trial-pause, .trial-close, .modal-corner-close,
+  .st-icon-btn, .st-hud-item, .settings-close, .settings-square, .settings-row-toggle, .lang-toggle,
+  .personnel-close, .kan-orb-btn, .bag-close, .doc-book, .dungeon-hud-right [data-hud], [data-prep-pause]
+):is(:hover,:focus-visible):not(:disabled,[aria-disabled=true]) > :is(img,svg,.team-face),
+button.hud-avatar:is(:hover,:focus-visible) .hud-ava-row > img {
+  filter:var(--icon-glow)!important;
+}

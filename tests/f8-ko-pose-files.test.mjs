@@ -5,7 +5,12 @@ import {mkdtempSync, mkdirSync, cpSync, readFileSync, writeFileSync, rmSync, exi
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 const read = readFileSync;
-import {hasKoPose} from '../src/battle-ko.js';
+import {foeKoKey, hasKoPose} from '../src/battle-ko.js';
+import {teamNeedsMirror, foeNeedsMirror} from '../src/battle-facing.js';
+import {MOB, ZONE_EVENTS, ZONES} from '../src/data.js';
+import {enemyArt} from '../src/enemy-art.js';
+import {artUrl} from '../src/art.js';
+import {createGame} from '../src/game.js';
 
 // F8 (owner 15 Nov, a2): a fallen teammate lies in a drawn pose.  Pictures are dropped as img/ko-pose-v1/<zone>/<key>.webp and scripts/add-ko-poses.py writes the `:ko` records.
 const root = new URL('..', import.meta.url).pathname;
@@ -23,30 +28,79 @@ test('F8: add-ko-poses.py writes scaled records for the pictures that exist and 
   const tmp = mkdtempSync(join(tmpdir(), 'ko-'));
   try {
     mkdirSync(join(tmp, 'img/combat-animation-v1'), {recursive:true}); mkdirSync(join(tmp, 'img/ko-pose-v1/th'), {recursive:true}); mkdirSync(join(tmp, 'img/ko-pose-v1/asia'), {recursive:true});
+    mkdirSync(join(tmp, 'img/ko-pose-v1/foes'), {recursive:true});
     cpSync(join(root, 'img/combat-animation-v1/manifest.json'), join(tmp, 'img/combat-animation-v1/manifest.json'));
     makeWebp(join(tmp, 'img/ko-pose-v1/th/taan.webp'), 512, 256, [100, 180, 400, 250]);
     makeWebp(join(tmp, 'img/ko-pose-v1/th/nira.webp'), 512, 256, [60, 200, 300, 250]);
     makeWebp(join(tmp, 'img/ko-pose-v1/th/yama.webp'), 512, 256, [20, 190, 420, 255]);
     makeWebp(join(tmp, 'img/ko-pose-v1/asia/guard.webp'), 512, 256, [10, 150, 500, 230]);
+    makeWebp(join(tmp, 'img/ko-pose-v1/foes/mob-skeleton-west.webp'), 512, 256, [10, 160, 450, 230]);
     const r = py(tmp, ['--root', tmp]); assert.equal(r.status, 0, r.stderr);
     const s = JSON.parse(readFileSync(join(tmp, 'img/combat-animation-v1/manifest.json'), 'utf8')).sprites;
     const base = JSON.parse(read(join(root, 'img/combat-animation-v1/manifest.json'), 'utf8')).sprites;
-    assert.deepEqual(Object.keys(s).filter(k => k.endsWith(':ko')).sort(), ['crew:asia:guard:ko', 'crew:th:nira:ko', 'crew:th:taan:ko', 'yama:th:ko']);
+    assert.deepEqual(Object.keys(s).filter(k => k.endsWith(':ko')).sort(), ['crew:asia:guard:ko', 'crew:th:nira:ko', 'crew:th:taan:ko', 'foe:mob-skeleton-west:ko', 'yama:th:ko']);
     const t = s['crew:th:taan:ko'];
     assert.equal(t.src, 'img/ko-pose-v1/th/taan.webp'); assert.deepEqual([t.frameWidth, t.frameHeight, t.cols, t.rows], [512, 256, 1, 1]);
     assert.deepEqual(t.anchor, [250, 250], 'centre of the visible pixels, bottom of the visible pixels');
     const K = 1.2;   // FB3-BT7: scripts/add-ko-poses.py KO_SCALE
     assert.equal(t.bodyHeight, Math.round(base['crew:th:taan'].bodyHeight / K), 'the standing scale, shown KO_SCALE bigger');
-    assert.equal(s['crew:th:nira:ko'].bodyHeight, Math.round(base['nira:th'].bodyHeight / K)); assert.equal(s['yama:th:ko'].bodyHeight, Math.round(base['yama:th'].bodyHeight / K));
+    assert.equal(s['crew:th:nira:ko'].bodyHeight, Math.round(base['nira:th'].bodyHeight / K)); assert.equal(s['yama:th:ko'].bodyHeight, 348);
     assert.equal(s['crew:asia:guard:ko'].bodyHeight, Math.round(base['crew:asia:guard'].bodyHeight / K));
     assert.deepEqual(t.modes.ko, {frames:[0], durations:[1000]});
     assert.equal(hasKoPose('crew:th:taan', s), true, 'battle-ko.js sees the record');
     assert.equal(hasKoPose('crew:th:kan', s), false, 'a figure without a file keeps the tilt');
+    const skeleton = foeKoKey('img/West/mob-skeleton-west.webp?v=1');
+    assert.equal(hasKoPose(skeleton, s), true);
+    assert.deepEqual(s[skeleton + ':ko'].anchor, [230, 230]);
+    assert.equal(s[skeleton + ':ko'].bodyHeight, Math.round(440 / 1.08));
     rmSync(join(tmp, 'img/ko-pose-v1/th/taan.webp'));
+    rmSync(join(tmp, 'img/ko-pose-v1/foes/mob-skeleton-west.webp'));
     assert.equal(py(tmp, ['--root', tmp]).status, 0);
     const s2 = JSON.parse(readFileSync(join(tmp, 'img/combat-animation-v1/manifest.json'), 'utf8')).sprites;
     assert.ok(!('crew:th:taan:ko' in s2), 'a record whose file is gone is removed'); assert.ok('yama:th:ko' in s2);
+    assert.equal(hasKoPose(skeleton, s2), false);
   } finally { rmSync(tmp, {recursive:true, force:true}); }
+});
+
+test('BT3: every wandering or wave mob resolves a KO pose for its regional battle art', () => {
+  const {sprites} = JSON.parse(read(join(root, 'img/combat-animation-v1/manifest.json'), 'utf8'));
+  for (const zone of ZONES) {
+    const kinds = new Set(zone.mobs);
+    for (const event of ZONE_EVENTS[zone.k]) {
+      for (const foe of (event.waves || []).flat()) if (!foe.sp && Number.isInteger(foe.kind)) kinds.add(foe.kind);
+    }
+    for (const i of kinds) {
+      const art = artUrl(MOB.kinds[i].img, 'webp', zone.k);
+      assert.equal(art, enemyArt(MOB.kinds[i].img, zone.k));
+      assert.ok(hasKoPose(foeKoKey(art), sprites), art);
+    }
+  }
+  assert.equal(hasKoPose(foeKoKey('img/boss-hanuman-th.webp'), sprites), false);
+});
+
+test('BT3: West frontier wave 4 keeps the two defeated skeletons and a living target', () => {
+  const {sprites} = JSON.parse(read(join(root, 'img/combat-animation-v1/manifest.json'), 'utf8'));
+  const g = createGame();
+  g.zone = 'west';
+  const random = Math.random;
+  let battle;
+  try {
+    Math.random = () => .95;
+    battle = g.startFrontierBattle({level:4, kindIdx:10});
+  } finally {
+    Math.random = random;
+  }
+  assert.equal(battle.wave, 4);
+  assert.deepEqual(battle.foes.map(foe => foe.sp), Array(3).fill('mob-skeleton'));
+  battle.foes.slice(0, 2).forEach(foe => { foe.hp = 0; });
+  assert.equal(battle.foes.filter(foe => foe.hp <= 0 && hasKoPose(
+    foeKoKey(artUrl(foe.sp, 'webp', battle.zone)), sprites)).length, 2);
+  assert.ok(battle.foes[2].hp > 0);
+});
+
+test('BT1: the lamp battle sprite faces right and the separate boss sprite is still mirrored', () => {
+  assert.equal(teamNeedsMirror('img/summon/battle-hanuman.webp'), false);
+  assert.equal(foeNeedsMirror('img/z1-events/boss-hanuman-th.webp'), true);
 });
 test('F8: Nira and the Guard are looked up under the zone they stand in', () => {
   const ui = read(join(root, 'src/ui.js'), 'utf8');
