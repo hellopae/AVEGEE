@@ -7583,6 +7583,7 @@ function openStation(k, emergency = false, atPractice = false) {
     if (k === 'sawan') drawerMode = null;
     mgOpen=true; R.lock(true); ov.hidden=false; ov.classList.add('mg-train','station-scene');
     if (k === 'sawan') panels();
+    if(k === 'lokan') ov.style.background = 'center / cover no-repeat url("'+stBg(k)+'")';
     ov.style.setProperty('--room-image','url("'+stBg(k)+'")');
     ov.style.setProperty('--sit-image','url("'+artUrl('hero-yama-sit')+'")');
     ov.style.setProperty('--guide-image','url("'+artUrl('crew-boon')+'")');
@@ -7598,7 +7599,7 @@ function openStation(k, emergency = false, atPractice = false) {
     const alive=()=>!closed&&mine()&&zone===g.zone&&g.stations.includes(station);
     const close=()=>{
       if(closed)return;
-      closed=true;stop?.();ov.hidden=true;ov.classList.remove('mg-train','station-scene');minigameQuit=null;mgOpen=false;
+      closed=true;stop?.();ov.hidden=true;if(k==='lokan') ov.style.removeProperty('background');ov.classList.remove('mg-train','station-scene');minigameQuit=null;mgOpen=false;
       if(mine()){R.lock(false);panels();}
     };
     minigameQuit=close;ov.querySelector('.mg-x').onclick=close;
@@ -7616,7 +7617,7 @@ function openStation(k, emergency = false, atPractice = false) {
         if(prize&&k==='krajok'){lightMirrorRoom();stage.style.background='radial-gradient(ellipse,#986527,#392417 65%,#241823)';const lanterns=document.createElement('p');lanterns.style.cssText='text-align:center;font-size:2.5rem';lanterns.textContent='🏮　🏮　🏮';stage.append(lanterns);}
         const p=document.createElement('p');p.setAttribute('role','status');p.textContent=message||'ยังไม่ผ่าน · ลองอีกครั้งได้ / Try again';stage.append(p);
         const back=document.createElement('button');back.type='button';back.textContent='กลับห้อง / Return';back.onclick=close;stage.append(back);
-      },close,{hero:heroFace(),left:artUrl('crew-kan'),right:artUrl('crew-nira')},()=>paused);
+      },close,k==='krajok'?{treasure:mirrorCharge?.placedItem()}:{zone,hero:heroFace(),left:artUrl('crew-kan'),right:artUrl('crew-nira')},()=>paused);
     };
   }
 

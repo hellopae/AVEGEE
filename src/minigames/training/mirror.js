@@ -1,6 +1,8 @@
 // B8 krajok → กานต์ — Mirror training. Rotate mirrors in 15° steps so the light reaches the exit and stays on it 2 s.
 // Field is 0..100 in both axes. Every level is built FROM a solution (so it is always solvable) and then scrambled;
 // tests/b8-training.test.mjs re-solves every seed by brute force.
+import { MIRROR_ART_LAYOUT } from '../../mirror-charge.js';
+import { heroWalkSheet } from '../../hero-walk-assets.js';
 import { rng, clamp, el, clockText } from './kit.js';
 
 export const MIRROR_STEP = 15, MIRROR_STATES = 12, MIRROR_HALF = 9, EXIT_R = 6.5, HOLD_SECONDS = 2, SECONDS = 45, MAX_BOUNCES = 8;
@@ -25,11 +27,19 @@ export function trace(level, angles) {
     let edge = Infinity;
     if (dx > 1e-9) edge = Math.min(edge, (100 - x) / dx); else if (dx < -1e-9) edge = Math.min(edge, -x / dx);
     if (dy > 1e-9) edge = Math.min(edge, (100 - y) / dy); else if (dy < -1e-9) edge = Math.min(edge, -y / dy);
+    for(const wall of level.walls || []){
+      const vertical = wall.x1 === wall.x2;
+      const speed = vertical ? dx : dy;
+      if(Math.abs(speed) < 1e-9) continue;
+      const distance = vertical ? (wall.x1-x)/dx : (wall.y1-y)/dy;
+      const cross = vertical ? y+dy*distance : x+dx*distance;
+      if(distance > 1e-6 && cross >= (vertical ? wall.y1 : wall.x1) && cross <= (vertical ? wall.y2 : wall.x2)) edge = Math.min(edge,distance);
+    }
     const len = Math.min(best, edge);
     // closest approach of the exit disc to this segment (the beam ends inside the disc)
     const ex = exit.x - x, ey = exit.y - y, along = clamp(ex * dx + ey * dy, 0, len);
     const off = Math.hypot(ex - along * dx, ey - along * dy);
-    if (off <= EXIT_R) {
+    if (off <= (level.exitRadius ?? EXIT_R)) {
       const reach = clamp(along, 0, len);
       path.push([x + dx * reach, y + dy * reach]);
       return { path, hit: true, order };
@@ -80,8 +90,29 @@ export function makeLevel(seed) {
   return { ...level, start: [0, 0] };
 }
 
+// Construct the four reflection points along a solvable path, starting from the right.
+function templeLevel(seed){
+  const random = rng(seed + 1);
+  const near = {x:76+random()*9, y:49+random()*9};
+  const offset = 12+random()*4;
+  const low = {x:near.x-offset, y:near.y+Math.sqrt(3)*offset};
+  const left = {x:16+random()*9,y:low.y};
+  const exit={x:MIRROR_ART_LAYOUT.target[0]*100,y:MIRROR_ART_LAYOUT.target[1]*100};
+  // The last ray leaves at -30 degrees. Move its reflector, never the altar.
+  const high={x:left.x,y:exit.y+(exit.x-left.x)/Math.sqrt(3)};
+  const solution = [150,150,45,120];
+  const walls = [
+    {x1:47,y1:41,x2:76,y2:41},
+    {x1:32,y1:56,x2:44,y2:56},
+    {x1:44,y1:56,x2:44,y2:66}
+  ];
+  return {source:{x:100,y:near.y,dir:180}, mirrors:[near,low,left,high],
+    exit, exitRadius:1, walls, solution,
+    start:solution.map(angle=>norm(angle+15*(1+Math.floor(random()*11))))};
+}
+
 export function create(seed = 1, temple = false) {
-  const level = makeLevel(seed), angles = [...level.start];
+  const level = temple ? templeLevel(seed) : makeLevel(seed), angles = [...level.start];
   level.temple = temple;
   const lightPath = () => {
     const beam = trace(level, angles);
@@ -115,6 +146,7 @@ export function create(seed = 1, temple = false) {
 }
 
 export function mount(host, engine, ctx) {
+  if(engine.level.temple) return mountTemple(host,engine,ctx);
   const level = engine.level, svg = (tag, props = {}, ...kids) => el(tag, { svg: true, ...props }, ...kids);
   const info = el('p', { cls: 'tr-info', attrs: { 'aria-live': 'off' } });
   const bar = el('progress', { max: HOLD_SECONDS, value: 0, attrs: { 'aria-label': 'ค้างแสง / Hold the light' } });
@@ -184,4 +216,147 @@ export function mount(host, engine, ctx) {
       for (const b of [left, right, ...selectors]) b.disabled = pause;
     },
   };
+}
+
+function mountTemple(host,engine,ctx){
+  const {source,mirrors,exit,walls} = engine.level;
+  const board = el('div',{cls:'temple-board'});
+  const svg = (tag,attrs) => el(tag,{svg:true,attrs});
+  const overlay = svg('svg',{viewBox:'0 0 100 100',preserveAspectRatio:'none','aria-hidden':'true'});
+  // A fixed optical plane keeps the bloom round at each reflection.
+  const light=svg('svg',{width:100,height:100,viewBox:'0 0 1600 900',preserveAspectRatio:'none'});
+  const shafts=svg('g',{}), contacts=svg('g',{});light.append(shafts,contacts);
+  let lastPath='';
+  function drawLight(path,seconds){
+    const key=path.map(p=>p.join(',')).join(' ');
+    if(key!==lastPath){
+      lastPath=key;shafts.replaceChildren();contacts.replaceChildren();
+      const points=path.map(([x,y])=>[16*x,9*y]);
+      points.forEach(([x,y],i)=>{
+        const size=i===0?112:i===points.length-1?68:100;
+        contacts.append(svg('image',{href:'img/minigames/mirror-light-glint.png',
+          x:x-size/2,y:y-size/2,width:size,height:size}));
+        if(!i)return;
+        const [sx,sy]=points[i-1], dx=x-sx, dy=y-sy;
+        shafts.append(svg('image',{href:'img/minigames/mirror-light-shaft.png',x:0,y:-19,
+          width:Math.hypot(dx,dy),height:38,preserveAspectRatio:'none',
+          transform:'translate('+sx+' '+sy+') rotate('+Math.atan2(dy,dx)*180/Math.PI+')'}));
+      });
+    }
+    contacts.setAttribute('opacity',String(.91+.09*Math.cos(seconds*3.2)));
+  }
+  const masonry=svg('svg',{width:100,height:100,viewBox:'0 0 1600 900',preserveAspectRatio:'none'});
+  // Use the optical collision segments as the centerlines of the painted panels.
+  for(const {x1,y1,x2,y2} of walls){
+    const dx=(x2-x1)*16,dy=(y2-y1)*9;
+    const length=Math.hypot(dx,dy),height=29;
+    const run=svg('g',{transform:'translate('+x1*16+' '+y1*9+') rotate('+Math.atan2(dy,dx)*180/Math.PI+')'});
+    const count=Math.max(1,Math.round(length/155));
+    for(let i=0;i<count;i++){
+      run.append(svg('image',{href:'img/minigames/mirror-lacquer-wall.webp',
+        x:i*length/count,y:-height/2,width:length/count+.35,height,preserveAspectRatio:'none'}));
+    }
+    masonry.append(run);
+  }
+  overlay.append(masonry);
+  overlay.append(light);
+  board.append(overlay);
+  function position(node,x,y){node.style.left=x+'%';node.style.top=y+'%';board.append(node);}
+  const treasures={
+    mirror:{name:'กระจกวิเศษ',src:'img/krajok-magic-mirror.webp',focusY:50},
+    lamp:{name:'ตะเกียงวิเศษ',src:'img/ui/item-magic-lamp-lit.webp',focusY:58},
+    luciferEye:{name:'สร้อยคอวิเศษ',src:'img/item-lucifer-eye.webp',focusY:67},
+    clock:{name:'นาฬิกาวิเศษ',src:'img/item-magic-clock.webp',focusY:56}
+  };
+  const goal=el('img',{cls:'temple-goal',draggable:false});
+  position(goal,exit.x,exit.y);
+  const select=el('select',{attrs:{'aria-label':'ของวิเศษบนแท่น'}});
+  for(const [id,item] of Object.entries(treasures))select.append(el('option',{value:id,text:item.name}));
+  select.value=Object.hasOwn(treasures,ctx.art?.treasure)?ctx.art.treasure:'mirror';
+  function placeTreasure(){
+    const item=treasures[select.value];
+    goal.src=item.src;goal.alt=item.name;
+    goal.style.transform='translate(-50%, -'+item.focusY+'%)';
+  }
+  placeTreasure();ctx.listen(select,'change',placeTreasure);
+  const choice=el('label',{cls:'temple-treasure-choice'},'ของวิเศษบนแท่น ',select);
+  position(el('span',{cls:'temple-source'}),source.x,source.y);
+  const keeper=el('span',{cls:'temple-keeper',attrs:{'aria-hidden':'true'}});
+  let x=9,y=68,lastTime=0,distanceWalked=0,turnTime=0;
+  position(keeper,x,y);
+  const actor=svg('svg',{viewBox:'0 0 144 176'});
+  keeper.append(actor);
+  const walkSheet=heroWalkSheet('th');
+  // Frame bounds are crown to sole; both sheets share the same on-screen height and foot anchor.
+  const poseBox={x:0,y:13,width:144,height:150,preserveAspectRatio:'xMidYMax meet',overflow:'hidden'};
+  const walk=svg('svg',poseBox);
+  walk.append(svg('image',{href:walkSheet.src,width:1254,height:1254}));
+  const working=svg('svg',{...poseBox,viewBox:'0 9 320 370'});
+  working.append(svg('image',{href:'img/minigames/yama-mirror-reach.webp',width:1280,height:400}));
+  actor.append(walk,working);
+  const orders=[];
+  const wanted=engine.view().angles.slice();
+  function request(index,angle=wanted[index]){
+    if(ctx.frozen() || engine.view().done)return;
+    wanted[index]=angle;
+    if(!orders.includes(index))orders.push(index);
+  }
+  let resident=null;
+  const pieces=mirrors.map((m,index)=>{
+    const plate=el('img',{cls:'temple-plate',src:'img/minigames/mirror-plate-v1.webp',alt:''});
+    position(plate,m.x,m.y);
+    const slider=el('input',{cls:'temple-angle',type:'range',min:0,max:165,step:15,
+      attrs:{'aria-label':'มุมกระจกบานที่ '+(index+1)}});
+    position(slider,m.x,Math.min(97,m.y+14));
+    ctx.listen(plate,'click',()=>{slider.focus();request(index);});
+    ctx.listen(slider,'focus',()=>request(index));
+    ctx.listen(slider,'pointerdown',()=>request(index));
+    ctx.listen(slider,'input',()=>request(index,Number(slider.value)));
+    return {plate,slider};
+  });
+  const status=el('p',{cls:'tr-info'});
+  host.replaceChildren(board,choice,status);
+  return {update(v,paused){
+    select.disabled=paused;
+    const dt=paused ? 0 : Math.max(0,v.time-lastTime);
+    lastTime=v.time;
+    const index=orders[0] ?? resident;
+    let walking=false;
+    if(index!==null){
+      const m=mirrors[index], dx=m.x-2.6-x, dy=m.y-2.8-y;
+      const aspect=board.clientHeight/(board.clientWidth || 1);
+      const distance=Math.hypot(dx,dy*aspect);
+      const stride=Math.min(distance,dt*64);
+      if(distance>.001){
+        walking=true;
+        x+=dx*stride/distance;y+=dy*stride/distance;distanceWalked+=stride;
+        const dir=Math.abs(dx)>Math.abs(dy*aspect) ? (dx<0?'left':'right') : (dy<0?'up':'down');
+        const f=walkSheet.directions[dir][Math.floor(distanceWalked/2.2)%4];
+        walk.setAttribute('viewBox',[f.x,f.y,f.w,f.h].join(' '));
+        turnTime=0;
+      }else if(orders.length && !paused){
+        resident=index;
+        turnTime+=dt;
+        const delta=wanted[index]-v.angles[index];
+        if(!delta)orders.shift();
+        else if(turnTime>=.09){
+          turnTime=0;
+          ctx.input({type:'set',index,angle:v.angles[index]+Math.sign(delta)*MIRROR_STEP});
+          v=engine.view();
+        }
+      }
+    }
+    keeper.style.left=x+'%';keeper.style.top=y+'%';
+    walk.style.display=walking?'':'none';working.style.display=walking?'none':'';
+    const gripFrame=resident===null ? 0 : Math.round(v.angles[resident]/165*3);
+    working.setAttribute('viewBox',(gripFrame*320)+' 9 320 370');
+    drawLight(v.beam.path,v.time);
+    pieces.forEach(({plate,slider},i)=>{
+      const angle = v.angles[i]*Math.PI/180;
+      const displayAngle=Math.atan2(Math.sin(angle)*board.clientHeight,Math.cos(angle)*board.clientWidth);
+      plate.style.transform='translate(-50%,-50%) rotate('+displayAngle+'rad)';
+      slider.value=String(wanted[i]);slider.setAttribute('aria-valuetext',wanted[i]+'°');slider.disabled=paused;
+    });
+    status.textContent=paused?'หยุดพัก':clockText((index===null?'':'กระจก '+(index+1)+' · '+v.angles[index]+'° / '+wanted[index]+'° · ')+'สะท้อนผ่าน '+(new Set(v.beam.order).size+Number(v.beam.hit))+'/5 · ค้างแสง '+v.hold.toFixed(1)+'/2 s',v.seconds,v.time);
+  }};
 }

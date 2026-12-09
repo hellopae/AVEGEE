@@ -1,89 +1,159 @@
+import {stoneYard,stonePanel} from './stone-yard.js';
 import * as mirror from './training/mirror.js';
 import * as breath from './training/breath.js';
-import {t} from '../i18n.js';
 import {runPanel} from './training/panel-host.js';
 
 const BEAT=1.25, FIRST=1.5, WINDOW=.22, BEATS=10;
 export function createExercise(kind){
-  const lift=kind==='lan';
-  let phase='pick';
-  let time=0,height=0,lifts=0,hits=0,lastTap=-1,lastBeat=-1,jump=-1,done=false;
-  const seconds=lift?22:FIRST+(BEATS-1)*BEAT+WINDOW;
-  const completed=()=>lift?lifts===3:hits>=7;
+  if(kind==='lan')return stoneYard();
+
+  let time=0, hits=0, jump=-Infinity, stumble=-Infinity, nextBeat=0, done=false;
+  const cleared = new Set();
+  const landing = .48, recovery = .48;
+  const seconds=FIRST+(BEATS-1)*BEAT+WINDOW+recovery;
   return {
     input(action){
-      if(done||action!=='tap'||time-lastTap<.09)return;
-      lastTap=time;
-      if(lift){
-        if(phase==='pick'){phase='lift';return;}
-        if(phase==='place'){lifts++;height=0;phase='pick';done=completed();return;}
-        height=Math.min(1,height+.14);
-        if(height>=1)phase='place';
-      }else{
-        if(time-jump<.48)return;
-        jump=time;
-        const beat=Math.round((time-FIRST)/BEAT);
-        if(beat>=0&&beat<BEATS&&beat!==lastBeat&&Math.abs(time-FIRST-beat*BEAT)<=WINDOW){hits++;lastBeat=beat;}
+      if(done || action!=='tap' || time-jump<landing || time-stumble<recovery) return;
+      jump=time;
+      const beat=Math.round((time-FIRST)/BEAT);
+      if(beat>=nextBeat && beat<BEATS && !cleared.has(beat) && Math.abs(time-FIRST-beat*BEAT)<=WINDOW){
+        cleared.add(beat);
+        hits++;
       }
     },
     step(dt){
-      if(done||!(dt>0))return;
+      if(done || !(dt>0)) return;
       time=Math.min(seconds,time+dt);
-      if(lift&&phase==='lift')height=Math.max(0,height-dt*.15);
-      done||=time>=seconds;
+      while(nextBeat<BEATS && time>FIRST+nextBeat*BEAT+WINDOW){
+        if(!cleared.has(nextBeat)) stumble=FIRST+nextBeat*BEAT+WINDOW;
+        nextBeat++;
+      }
+      done=time>=seconds;
     },
-    view:()=>({time,seconds,done,height,lifts,hits,jump,lift,phase}),
-    completed,score:()=>Math.round(100*(lift?lifts/3:hits/BEATS))
+    view:()=>({time,seconds,done,hits,jump,stumble}),
+    completed:()=>hits>=7,
+    score:()=>Math.round(100*hits/BEATS)
   };
 }
+// Gold-tipped handles are painted in the cels. These are the cord joints in each cel.
+const ROPE_JOINTS = [[[194.0, 150.5], [207.0, 124.0], [205.5, 79.0]], [[66.0, 151.5], [51.0, 129.0], [54.0, 74.0]]];
+
+function drawJumpRope(g, left, right, middleY) {
+  const [start, startY] = left, [end, endY] = right;
+  const span = end - start;
+  const controlY = 2 * middleY - (startY + endY) / 2;
+  g.save();
+  g.lineCap = 'round';
+  g.beginPath();
+  g.moveTo(start, startY);
+  g.quadraticCurveTo((start + end) / 2, controlY, end, endY);
+  for (const [width, color] of [[6, '#23141b'], [4.6, '#94663b'], [2.7, '#edbb78']]) {
+    g.lineWidth = width;
+    g.strokeStyle = color;
+    g.stroke();
+  }
+  // Braid grooves wrap around the curve, inheriting its local tangent.
+  g.beginPath();
+  for (let i = 1; i < 48; i++) {
+    const t = i / 48, rest = 1 - t;
+    const x = start + span * t;
+    const y = rest * rest * startY + 2 * rest * t * controlY + t * t * endY;
+    const slope = 2 * (rest * (controlY - startY) + t * (endY - controlY)) / span;
+    const unit = 1 / Math.hypot(1, slope);
+    const dx = (1.1 + 1.65 * slope) * unit, dy = (1.1 * slope - 1.65) * unit;
+    g.moveTo(x - dx, y - dy);
+    g.quadraticCurveTo(x + unit, y + slope * unit, x + dx, y + dy);
+  }
+  g.strokeStyle = '#704225';
+  g.lineWidth = 1.15;
+  g.stroke();
+  g.restore();
+}
+
 function exercisePanel(host,engine,ctx){
   const canvas=document.createElement('canvas'), status=document.createElement('p'), button=document.createElement('button');
-  canvas.width=520;canvas.height=195;canvas.style.cssText='width:100%;max-width:520px;max-height:36vh;object-fit:contain;align-self:center';
-  button.type='button';button.className='gold training-action';button.textContent=engine.view().lift?'ยกหิน / Lift':'กระโดด / Jump';
+  canvas.width=1040;canvas.height=390;canvas.style.cssText='width:100%;max-width:520px;max-height:36vh;object-fit:contain;align-self:center';
+  button.type='button';button.className='gold training-action';button.textContent='กระโดด / Jump';
   host.replaceChildren(canvas,status,button);button.focus();
   ctx.listen(button,'click',()=>ctx.input('tap'));
   ctx.listen(host.parentElement,'keydown',e=>{
     if(e.code!=='Space'||e.target.closest('button')&&e.target!==button)return;
     e.preventDefault();if(!e.repeat)ctx.input('tap');
   });
-  const g=canvas.getContext('2d'), sprites={};
-  for(const [key,src] of Object.entries({...ctx.art,rock:'img/map-zone1/prop-rock-v1.webp'})){
-    const image=new Image();image.src=src;sprites[key]=image;
+  const g=canvas.getContext('2d');
+  const thai = !ctx.art?.hero || /(?:^|\/)hero-yama\.(?:png|webp)(?:[?#]|$)/.test(ctx.art.hero);
+  g.scale(2,2);
+  const yama = new Image();
+  if (thai) yama.src = 'img/minigames/lokan-yama-jump.webp';
+  const cast = new Image();
+  if (thai) cast.src = 'img/minigames/lokan-rope-cast.webp';
+  const sprites = {};
+  for (const [key,src] of Object.entries(thai ? {} : ctx.art)) {
+    const image = new Image();image.src = src;sprites[key] = image;
   }
-  function actor(key,x,foot,height){
-    const image=sprites[key];
-    if(!image?.naturalWidth)return;
-    const width=height*image.naturalWidth/image.naturalHeight;
+  function actor(key,x,foot,height,frame) {
+    if (thai) {
+      if (key==='hero') {
+        if (yama.naturalWidth) g.drawImage(yama,frame*256,0,256,256,x-height/2,foot-height,height,height);
+        return;
+      }
+      if (!cast.naturalWidth) return;
+      const column = {left:0,hero:1,right:2}[key];
+      const width = height * 256 / 220;
+      g.drawImage(cast,column*256,frame*220,256,220,x-width/2,foot-height,width,height);
+      return;
+    }
+    const image = sprites[key];
+    if (!image?.naturalWidth) return;
+    const width = height * image.naturalWidth / image.naturalHeight;
     g.drawImage(image,x-width/2,foot-height,width,height);
   }
   return {update(v,paused){
     g.clearRect(0,0,520,195);g.textAlign='center';
-    if(v.lift){
-      const x=v.phase==='place'?250:345;
-      actor('hero',x,169,83);
-      actor('rock',x+(v.phase==='pick'?52:0),v.phase==='pick'?173:113-v.height*35,44);
-      for(let i=0;i<v.lifts;i++)actor('rock',135+44*i,160,40);
-      g.fillStyle='#271822';g.fillRect(55,177,410,9);g.fillStyle='#edbe65';g.fillRect(55,177,410*v.height,9);
-      button.textContent=v.phase==='pick'?'หยิบ / Pick up':v.phase==='place'?'วาง / Place':'กดเพื่อยก / Lift';
-      status.textContent='ยกก้อนหิน / Lifts '+v.lifts+'/3';
-    }else{
-      const angle=(v.time-FIRST)*2*Math.PI/BEAT;
-      const rise=v.jump<0?0:42*Math.sin(Math.PI*Math.min(1,(v.time-v.jump)/.46));
-      actor('left',135,168,80);actor('right',385,168,80);
-      const rope=()=>{g.strokeStyle='#ffe19a';g.lineWidth=4;g.beginPath();g.moveTo(148,130);
-        g.quadraticCurveTo(260,91+122*Math.cos(angle),372,130);g.stroke();};
-      if(Math.sin(angle)<0)rope();actor('hero',260,167-rise,80);if(Math.sin(angle)>=0)rope();
+    const turns=(v.time-FIRST)/BEAT;
+    const angle = turns * 2 * Math.PI;
+    const swing = Math.cos(angle);
+    const turn = Math.round(1 - swing);
+    const jump = Math.min(1,(v.time-v.jump)/.48);
+    const recoil = v.time-v.stumble;
+    const stumbling = recoil<.48;
+    const frame = stumbling ? (recoil<.23 ? 6 : 7)
+      : jump<.13 ? 1 : jump<.28 ? 2 : jump<.62 ? 3 : jump<.82 ? 4 : jump<.95 ? 5 : 0;
+    const room = host.parentElement.getBoundingClientRect(), box = canvas.getBoundingClientRect();
+    const drawScale = Math.min(box.width/520,box.height/195) || 1;
+    // Match the visible 300/320 of the Heaven Gate sprite on the same wide room art.
+    const coveredRoomHeight = Math.max(room.height, room.width * 917 / 1716);
+    const visibleHeight = Math.min(room.height * .13, coveredRoomHeight * .117) * (300 / 320) / drawScale;
+    const holderHeight = thai ? visibleHeight * 220 / 188 : visibleHeight;
+    const heroHeight = thai ? visibleHeight * 256 / 217 : visibleHeight;
+    const canvasTop = box.top + (box.height - 195 * drawScale) / 2;
+    const foot = Math.min(185, (room.top + room.height * .636 - canvasTop) / drawScale);
+    const holderSpots = [180, 340];
+    const airtime = Math.max(0,Math.min(1,(jump-.13)/.69));
+    const rise = stumbling ? 0 : holderHeight*.40*Math.sin(Math.PI*airtime);
+    actor('left',holderSpots[0],foot,holderHeight,turn);
+    actor('right',holderSpots[1],foot,holderHeight,turn);
+    const scale = holderHeight / 220;
+    const [left, right] = ROPE_JOINTS.map((poses, i) => {
+      const [x,y] = poses[turn];
+      return thai ? [holderSpots[i]+(x-128)*scale, foot-holderHeight+y*scale] : [holderSpots[i]+(i ? -.28 : .28)*holderHeight, foot-.61*holderHeight];
+    });
+    const caught = stumbling && recoil<.19;
+    const rope = () => drawJumpRope(g,left,right,caught ? foot-5 : foot-1-(1-swing)*holderHeight*.78);
+    if(!caught && Math.sin(angle)<0) rope();
+    const stumbleX = stumbling ? 8*Math.sin(Math.PI*recoil/.48) : 0;
+    actor('hero',260+stumbleX,foot-rise,heroHeight,frame);
+    if(caught || Math.sin(angle)>=0) rope();
       const near=Math.abs(Math.atan2(Math.sin(angle),Math.cos(angle)))<=WINDOW*2*Math.PI/BEAT && v.time>=FIRST-WINDOW;
-      g.fillStyle=near?'#ffde79':'#d2c4cd';g.font='bold 20px sans-serif';g.strokeStyle='#261521';g.lineWidth=4;const cue=near?'กระโดด! / JUMP!':'เตรียม / READY';g.strokeText(cue,260,28);g.fillText(cue,260,28);
+      g.fillStyle=near?'#ffde79':'#d2c4cd';g.font='bold 16px sans-serif';g.strokeStyle='#261521';g.lineWidth=4;const cue=stumbling?'เชือกเกี่ยวเท้า! / TRIPPED':near?'กระโดด! / JUMP!':'เตรียม / READY';g.strokeText(cue,260,18);g.fillText(cue,260,18);
       status.textContent='โดดพร้อมกัน / In sync '+v.hits+'/7';
-    }
     status.textContent+=' · '+Math.ceil(v.seconds-v.time)+' s';button.disabled=paused;
   }};
 }
 export const drills={
- krajok:{name:'จุดโคมวิหาร / Temple mirrors',tip:'หมุนกระจกทุกบานให้แสงต่อถึงโคม ค้าง 2 วินาที / Reflect the beam through every mirror into the lamp for 2 s.',seconds:45,create:seed=>mirror.create(seed,true),ui:mirror.mount},
- sawan:{get name(){return t('room.sawan.train');},tip:'กดค้างตอนหายใจเข้า ปล่อยตรงจังหวะหายใจออก ให้ได้ 6 จาก 8 รอบ / Hold on inhale and release on exhale, 6 of 8 rounds.',seconds:32,create:breath.create,ui:breath.mount},
- lan:{name:'ฝึกพละกำลัง / Stone lifts',tip:'หยิบหิน กดซ้ำเพื่อยก แล้ววางบนแท่น 3 ก้อนใน 22 วินาที / Tap rapidly to raise the stone three times in 22 s.',seconds:22,create:()=>createExercise('lan'),ui:exercisePanel},
+ krajok:{name:'หมุนกระจก / Temple mirrors',tip:'เลือกกระจกแล้วเลื่อนองศา ยามาจะเดินไปหมุนให้แสงตกบนของวิเศษ ค้าง 2 วินาที / Reflect the beam through every mirror onto the treasure for 2 s.',seconds:45,create:seed=>mirror.create(seed,true),ui:mirror.mount},
+ sawan:{name:'กำหนดลมหายใจ',tip:'กดพุทโธค้างขณะหายใจเข้า แล้วปล่อยเมื่อวงสีขาวทับวงสีทอง ให้ได้ 5 รอบ',seconds:32,create:breath.meditation,ui:breath.mountMeditation},
+ lan:{name:'ฝึกพละกำลัง',tip:'หยิบหิน กดก้าวครั้งละหนึ่งก้าว แล้ววางที่พื้นลานฝั่งซ้ายให้ครบ 3 ก้อนใน 30 วินาที',seconds:30,create:stoneYard,ui:stonePanel},
  lokan:{name:'ฝึกความสามัคคี / Team rope jump',tip:'กดกระโดดหรือ Space ตอนเชือกถึงเท้า พร้อมกัน 7 จาก 10 จังหวะ / Jump together when the rope reaches your feet, 7 of 10 beats.',seconds:14,create:()=>createExercise('lokan'),ui:exercisePanel}
 };
 export function playDrill(host,key,alive,onResult,onAbandon,art={},paused=()=>false){

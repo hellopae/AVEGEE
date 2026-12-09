@@ -38,6 +38,11 @@ export function runKrataQte(host, {g, st, room, training=false, alive, onClose})
     const portrait=actor==='yama'?(zone==='th'?'img/krata-minigame/yama-cutscene.webp':`img/hero-yama-${zone}-fire-cutscene-v3.webp`):(zone==='th'?'img/krata-minigame/plerng-cutscene.webp':`img/krata-minigame/plerng-${zone}-training-v2.webp`);
     body.innerHTML=training ? `<div class="g5-count" aria-live="polite">🔥 0/5 · ${t('g5.misses')} 0/3</div><div class="g5-closeup"><img class="g5-portrait" src="${portrait}" alt=""><div class="g5-orb" style="left:${actor === 'yama' ? 39 : 31}%;top:${actor === 'yama' ? 49 : 54}%"><img src="img/krata-minigame/fireball.webp" alt=""><i class="g5-green"></i><i class="g5-white"></i></div></div><button class="btn-gold" data-fire type="button">${t('g5.fire')}</button><small class="g5-round-message" role="status">${t('g5.hintIdle')}</small>`
       : `<p>${t('g5.approach')}</p><div class="g5-bar"><i class="g5-zone"></i><i class="g5-needle"></i></div><button class="btn-gold" data-fire type="button" disabled>${t('g5.fire')}</button>`;
+    const cast=training && actor==='yama' && zone==='th' ? body.querySelector('.g5-portrait') : null;
+    if(cast){
+      cast.classList.add('g5-casting');
+      cast.src='img/minigames/hero-yama-fire-cast.webp';
+    }
     if (!training) room.walkTo(...stApproach());
     let ready=training;
     const button=body.querySelector('[data-fire]');
@@ -105,6 +110,10 @@ export function runKrataQte(host, {g, st, room, training=false, alive, onClose})
         } else {
           elapsed+=dt;
           if (training) {
+            if(cast) {
+              const frame=elapsed<0 ? Math.min(7,Math.floor((elapsed+650)/82)) : Math.floor(Math.max(0,elapsed)/260)%4;
+              cast.style.objectPosition=(frame*100/7)+'% center';
+            }
             button.classList.toggle('fire-wait',elapsed<0);
             if(elapsed<0){setText(button,t('g5.btnWait'));raf=requestAnimationFrame(frame);return;}
             const radius=trainingRadius(elapsed);

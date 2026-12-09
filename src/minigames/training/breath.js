@@ -78,3 +78,53 @@ export function mount(host, engine, ctx) {
     },
   };
 }
+
+// Hold during the inhale and release where the rings meet.
+export function meditation() {
+  const period = 3.5;
+  let time = 0, hits = 0, attempted = -1, held = -1;
+  const cycle = () => Math.floor(time / period);
+  const scale = () => 1 - .8 * ((time % period) / period);
+  return {
+    step(dt) { if (dt > 0 && hits < 5) time = Math.min(SECONDS, time + dt); },
+    input(action) {
+      if (action === 'cancel') { held = -1; return; }
+      if (time >= SECONDS || hits >= 5 || attempted === cycle()) return;
+      if (action === 'hold') { if (scale() > .50) held = cycle(); return; }
+      if (action !== 'release' || held !== cycle()) return;
+      held = -1;
+      attempted = cycle();
+      if (Math.abs(scale() - .45) <= .05) hits++;
+    },
+    view: () => ({time, seconds:SECONDS, hits, holding:held === cycle(), scale:scale(), attempted:attempted === cycle(), done:hits >= 5 || time >= SECONDS}),
+    completed: () => hits >= 5, score: () => hits * 20
+  };
+}
+
+export function mountMeditation(host,engine,ctx) {
+  const info = el('p',{cls:'tr-info'});
+  const wave = el('div',{cls:'meditation-wave'});
+  const ring = el('div',{cls:'tr-breath-ring meditation-ring'+(ctx.art?.zone==='th'?' meditation-th':'')},wave);
+  const tap = el('button',{type:'button',cls:'tr-hold',text:'พุทโธ'});
+  host.replaceChildren(info,ring,tap);
+  ctx.listen(tap,'pointerdown',e=>{
+    if (!e.isPrimary || e.button !== 0) return;
+    e.preventDefault();tap.setPointerCapture?.(e.pointerId);ctx.input('hold');
+  });
+  ctx.listen(tap,'pointerup',e=>{if(e.isPrimary)ctx.input('release');});
+  for(const event of ['pointercancel','lostpointercapture','blur']) ctx.listen(tap,event,()=>engine.input('cancel'));
+  ctx.listen(tap,'keydown',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();if(!e.repeat)ctx.input('hold');}});
+  ctx.listen(tap,'keyup',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();ctx.input('release');}});
+  tap.focus();
+  return {update(v,paused) {
+    const progress = (1 - v.scale) / .8;
+    const inhalePeak = (1 - .45) / .8;
+    const breath = progress <= inhalePeak ? progress / inhalePeak : (1 - progress) / (1 - inhalePeak);
+    const pose = Math.round(11 * (.5 - .5 * Math.cos(Math.PI * breath)));
+    host.parentElement.style.setProperty('--meditation-frame',pose*100/11+'%');
+    tap.setAttribute('aria-pressed',String(v.holding));
+    wave.style.transform = 'scale('+v.scale+')';
+    info.textContent = clockText('กำหนดลมหายใจ '+v.hits+'/5',v.seconds,v.time);
+    tap.setAttribute('aria-disabled',String(paused || v.attempted));
+  }};
+}

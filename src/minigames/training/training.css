@@ -80,3 +80,82 @@
 [data-room=sawan] .station-scene .mg-stage:has(.tr-breath-ring)::before{left:9%;right:auto;bottom:16%;background-image:var(--guide-image)}
 .st-hud.zone1-room .station-scene .mg-stage canvas{background:transparent;position:static;flex:0 1 auto;height:auto}
 .st-hud:has(.station-scene:not([hidden])) :is(.st-controls,.st-npc){visibility:hidden}
+
+.temple-board{position:relative;width:min(100%,110vh);aspect-ratio:16/9;flex:none;box-sizing:border-box;border:2px solid var(--gold);border-radius:12px;background:center/cover url('../../../img/minigames/mirror-room-v1.webp');overflow:hidden}
+.temple-board>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.temple-plate,.temple-goal,.temple-source,.temple-angle{position:absolute;transform:translate(-50%,-50%)}
+.temple-plate{width:17%;height:auto;pointer-events:none}
+.temple-goal{width:5.6%;height:auto;pointer-events:none}
+.temple-treasure-choice{display:flex;align-items:center;gap:.6em;background:#23151bee;color:#ffe9c6;border-radius:6px;padding:2px 8px}
+.temple-treasure-choice select{min-height:32px;font:inherit;color:inherit;background:#39252c;border:1px solid #bc955b;border-radius:5px}
+.temple-source{width:1.2%;aspect-ratio:1;border-radius:50%;background:#fff9d2;box-shadow:0 0 9px 3px #ffc062}
+.temple-angle{width:15%;height:24px;margin:0;accent-color:#e2ac53;z-index:3;cursor:pointer}
+
+.st-hud[data-room=lan]:has(.station-scene:not([hidden])) #st-cv{visibility:hidden}
+.station-scene .meditation-ring{border:0}
+.meditation-ring::before,.meditation-wave{content:'';position:absolute;box-sizing:border-box;inset:0;border-radius:50%;pointer-events:none}
+.meditation-ring::before{inset:25%;border:solid #ffcf64b3;border-width:min(2.7vh,2.5vw)}
+.meditation-wave{border:4px solid white}
+
+.temple-keeper{position:absolute;width:11%;aspect-ratio:144/176;transform:translate(-50%,-50%);z-index:2;pointer-events:none}
+[data-room=sawan] .station-scene .mg-stage:has(.meditation-ring)::after{background-image:url('../../../img/minigames/hero-yama-meditate-sd.webp');width:auto;height:12%;aspect-ratio:192/320;transform:scaleX(-1);background-size:1200% 100%;background-position:var(--meditation-frame,0%) center}
+.g5-closeup .g5-casting{object-fit:cover;object-position:0% center}
+
+.temple-board .temple-keeper>svg{display:block;width:100%;height:100%}
+.temple-board .temple-plate{pointer-events:auto;cursor:pointer}
+
+.temple-keeper{z-index:4}
+.temple-angle{appearance:none;background:transparent}
+.temple-angle::-webkit-slider-runnable-track{height:5px;border-radius:6px;background:#442c26;border:1px solid #e5af5d}
+.temple-angle::-webkit-slider-thumb{appearance:none;margin-top:-5px;width:13px;height:13px;border:2px solid #ffe0a0;border-radius:50%;background:#a97632;box-shadow:0 1px 3px #382015}
+.temple-angle:focus-visible{outline:1px solid #ffda8c;outline-offset:1px;border-radius:6px}
+
+/* Anchor the seated sprite to the painted cushion after the room's cover crop. */
+.station-scene:has(.meditation-th){container-type:size}
+[data-room=sawan] .station-scene:has(.meditation-th)::after{
+  --room-wide: max(100cqw, 187.13cqh);
+  --room-high: max(53.44cqw, 100cqh);
+  content:'';position:absolute;pointer-events:none;
+  left:clamp(74%, calc(50% + var(--room-wide) * .354), 91%);
+  top:calc(50% + var(--room-high) * .079);
+  height:min(13%, calc(var(--room-high) * .117));aspect-ratio:192/320;
+  transform:translate(-50%,-98%) scaleX(-1);
+  background:url('../../../img/minigames/hero-yama-meditate-sd.webp') var(--meditation-frame,0%) center/1200% 100% no-repeat;
+}
+[data-room=sawan] .station-scene .mg-stage:has(.meditation-th)::after{content:none}
+
+.station-scene:has(.lan-carry-canvas) .mg-stage{position:static;justify-content:flex-end;padding-bottom:clamp(14px,9vh,100px)}
+.station-scene:has(.lan-carry-canvas) :is(.mg-head,.mg-stage>p,.training-action){z-index:1}
+#mg-ov.station-scene .mg-stage canvas.lan-carry-canvas{
+  position:absolute;inset:0;pointer-events:none;
+  width:100%!important;height:100%;max-width:none!important;max-height:none!important;
+}
+
+.mg-lan-lifter{
+  align-self:center;
+  height:clamp(84px,38dvh,340px);
+  aspect-ratio:224/256;
+  flex:none;
+  background:url('../../../img/minigames/lan-yama-lift.webp') 0 center/800% 100% no-repeat;
+  filter:drop-shadow(0 9px 12px #120a0ac4);
+  pointer-events:none;
+}
+
+.lan-power-control{align-self:center;display:flex;align-items:center;gap:clamp(10px,2vw,22px);z-index:1}
+.lan-power-gauge{position:relative;width:clamp(18px,3vw,35px);height:clamp(62px,16dvh,145px);
+  border:1px solid #edc67f;border-radius:4px;box-shadow:0 2px 8px #110808c9;
+  background:linear-gradient(to top,#c92637 0 17%,#f25830 17% 33%,#f5a03d 33% 50%,#ffe252 50% 67%,#a0c84b 67% 83%,#20944d 83% 100%)}
+.lan-power-needle{position:absolute;height:5px;bottom:var(--lan-power,0%);left:-5px;right:-5px;
+  border:1px solid #ffe6ae;border-radius:3px;background:#3b221a;box-shadow:0 1px 5px #15090b;transform:translateY(50%)}
+button.lan-power-button.gold{position:relative;isolation:isolate;min-width:clamp(64px,11dvh,104px);
+  min-height:clamp(64px,11dvh,104px);border-radius:50%;border:2px solid #ffdc92;
+  background:radial-gradient(circle at 43% 38%,#ffdf91,#d8a24a 60%,#9d6329);
+  color:#392009;font-weight:800;box-shadow:inset 0 0 0 5px #fff0b745,0 3px 9px #160b0ab3;
+  touch-action:manipulation}
+.lan-power-button.gold::before{content:'';position:absolute;inset:-10px;z-index:-1;border-radius:50%;
+  background:radial-gradient(circle,transparent 53%,#c7533c 56% 72%,transparent 73%);
+  clip-path:polygon(50% 0,61% 12%,77% 6%,82% 23%,96% 29%,90% 45%,100% 57%,86% 67%,87% 84%,70% 84%,57% 100%,47% 87%,30% 94%,25% 78%,9% 73%,14% 56%,0 45%,14% 35%,14% 19%,31% 18%,38% 5%);
+  pointer-events:none}
+.lan-power-button.gold:active{filter:brightness(1.12);transform:translateY(1px)}
+.lan-power-button.gold[aria-disabled=true]{opacity:.78}
+.station-scene:has(.lan-carry-canvas) .mg-stage{padding-bottom:clamp(9px,4vh,52px)}

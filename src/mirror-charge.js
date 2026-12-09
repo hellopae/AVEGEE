@@ -104,7 +104,7 @@ export function mountMirrorCharge(roomEl, { anchor, canPlace, canCharge, canAdju
   };
   const destroy=()=>{if(stopped)return;stopped=true;cancelAnimationFrame(frame);layer.remove();panel.remove();onState();};
   layer.hidden=true;panel.hidden=true;frame=requestAnimationFrame(draw);
-  return {angle:()=>angle,panelOpen:()=>placed && !panel.hidden,place(selected = null){
+  return {placedItem:()=>item?.id,angle:()=>angle,panelOpen:()=>placed && !panel.hidden,place(selected = null){
     if(stopped || !canPlace(selected))return false;
     item=selected; placed=true; held=0; charged=false; last=performance.now(); layer.hidden=false;
     treasure.hidden=!item;
