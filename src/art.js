@@ -20,7 +20,7 @@ import { regionalSpiritAliases, SPIRIT_ARCHETYPES } from './regional-spirits.js'
 import { crewWalkSheet, storyWalkSheet } from './crew-walk-assets.js';
 import { heroWalkSheet } from './hero-walk-assets.js';
 import { drawYamaBook } from './yama-animation.js?v=20261015-live-v1';
-import {LossMap,LossWeakMap,registerGpuLossReset} from './gpu-budget.js';
+import {LossMap,LossWeakMap,registerGpuCache,registerGpuLossReset} from './gpu-budget.js';
 
 const CACHE = new Map();
 const HERO_WALK_STRIDE = 14; // world units per sprite frame; walk speed stays unchanged
@@ -490,10 +490,11 @@ export function drawStationShadow(ctx, def) {
 
 /** อาคารสถานี — ไฟล์ img/st-<k>.png วางกึ่งกลาง-ฐานที่ (bx,by) กว้าง bw
  *  ไม่มีไฟล์ก็ไม่วาดอะไร (ฉากรุ่นเก่ามีอาคารวาดติดมาอยู่แล้ว) */
-export function drawBuilding(ctx, def, t, uiScale = 1) {
+export function drawBuilding(ctx, def, t, uiScale = 1, cacheRaster = false) {
   if (def.bx == null) return;
   const b = stationBox(def);
   if (b) {
+    if (cacheRaster && drawBuildingRaster(ctx,b)) return;
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
@@ -523,6 +524,45 @@ export function drawBuilding(ctx, def, t, uiScale = 1) {
   ctx.fillStyle = '#d4a355';
   ctx.fillText(def.name, def.bx, y + h * 0.78);
   ctx.restore();
+}
+
+const buildingRasters=new LossMap();
+registerGpuCache('building-rasters',keep=>{
+  for(const zone of buildingRasters.keys())if(zone!==keep)buildingRasters.delete(zone);
+  return 0;
+});
+
+/** Reuse a static building at the current device size while the town camera pans. */
+function drawBuildingRaster(ctx,{im,x,y,w,h,flip}){
+  const m=ctx.getTransform?.(),cv=ctx.canvas;
+  if(!m||m.b||m.c||!(m.a>0&&m.d>0&&cv?.width&&cv?.height)||typeof document==='undefined')return false;
+  const left=x*m.a+m.e,top=y*m.d+m.f;
+  const width=Math.round(w*m.a),height=Math.round(h*m.d);
+  if(left+width<=0||top+height<=0||left>=cv.width||top>=cv.height)return true;
+  if(width<1||height<1||width*height>1_000_000)return false;
+  const key=`${width}:${height}:${!!flip}`;
+  const zone=zoneOf();
+  if(!buildingRasters.has(zone))buildingRasters.set(zone,new WeakMap());
+  const zoneRasters=buildingRasters.get(zone);
+  let raster=zoneRasters.get(im);
+  if(raster?.key!==key){
+    // Wait for a repeated size so an animated zoom does not continually bake canvases.
+    zoneRasters.set(im,{key,canvas:null});
+    return false;
+  }
+  if(!raster.canvas){
+    const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+    const c=canvas.getContext('2d');
+    c.imageSmoothingQuality='high';
+    if(flip)c.setTransform(-1,0,0,1,width,0);
+    c.drawImage(im,0,0,width,height);
+    raster.canvas=canvas;
+  }
+  ctx.save();
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.drawImage(raster.canvas,Math.round(left),Math.round(top));
+  ctx.restore();
+  return true;
 }
 
 // ---------- ตัวละคร ----------

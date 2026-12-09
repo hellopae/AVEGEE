@@ -14,13 +14,13 @@ export function dischargeBranches(path,seed,spread=5){
   return dischargePath(a,[a[0]+dx*.8+side*dy/length*spread*3,a[1]+dy*.8-side*dx/length*spread*3],seed+i*31,spread*.45,7);
  });
 }
-export function drawDischarge(ctx,path,branches,age,unit=1){
+export function drawDischarge(ctx,path,branches,age,unit=1,strength=1){
  if(age<0||age>=1)return;
  // Fast ignition, bright return stroke, then a long cooling tail, without geometry jitter.
  const power=Math.min(1,age/.055)*Math.pow(1-age,1.65);
  ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.lineJoin='round';
  const stroke=(pts,width,alpha,color)=>{
-  ctx.strokeStyle=color;ctx.globalAlpha=power*alpha;
+  ctx.strokeStyle=color;ctx.globalAlpha=power*alpha*strength;
   // Taper towards the tips instead of a constant-width zigzag.
   for(let i=1;i<pts.length;i++){
    ctx.beginPath();ctx.moveTo(...pts[i-1]);ctx.lineTo(...pts[i]);

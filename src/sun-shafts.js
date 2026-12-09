@@ -22,11 +22,11 @@ function shaftTexture(){
  }
  ctx.putImageData(image,0,0);texture=canvas;return texture;
 }
-export function drawAsiaSunRays(ctx,view,time,{reduced=false}={}){
+export function drawAsiaSunRays(ctx,view,time,{reduced=false,strength=1}={}){
  if(!view||view.w<=0||view.h<=0)return false;const art=shaftTexture();if(!art)return false;
  const t=reduced?0:time/1000,drift=Math.sin(t*.11)*view.w*.018;
- ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=.8+.08*Math.sin(t*.19);
+ ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=strength*(.8+.08*Math.sin(t*.19));
  ctx.drawImage(art,view.x+drift,view.y,view.w,view.h);
- ctx.globalAlpha=.20;ctx.drawImage(art,view.x+view.w*.045-drift*.4,view.y-view.h*.025,view.w*.94,view.h*1.04);
+ ctx.globalAlpha=strength*.20;ctx.drawImage(art,view.x+view.w*.045-drift*.4,view.y-view.h*.025,view.w*.94,view.h*1.04);
  ctx.restore();return true;
 }

@@ -24,7 +24,7 @@ const settle=()=>new Promise(resolve=>setImmediate(resolve));
 const tick=(ms=16)=>{clock+=ms;frame(clock);};
 const pos=g=>Object.values(g.zoneTravel.active.position);
 function game(ready=true){const g={zone:'th',bossCleared:{th:true},zoneEvents:{th:{thBorderBoss:'cleared'}},save(){}};travel.initializeZoneTravel(g);travel.beginDungeon(g,'asia');if(ready)for(let i=0;i<3;i++){const e=travel.nextDungeonEncounter(g);travel.resolveDungeonEncounter(g,e.token,true);}g.zoneTravel.active.patrolDefeated=travel.dungeonPatrols('th:asia').map(p=>p.id);return g;}
-function click(g,p){const cam=frontierCameraTarget(size,800,pos(g),false,layout.zoomLevels[0]),e={pointerId:1,clientX:cam.x+p[0]*1672*cam.scale,clientY:cam.y+p[1]*941*cam.scale};root.main.handlers.pointerdown(e);root.main.handlers.pointerup(e);}
+function click(g,p){const cam=frontierCameraTarget(size,800,pos(g),false,view.BORDER_ZOOM[0]),e={pointerId:1,clientX:cam.x+p[0]*1672*cam.scale,clientY:cam.y+p[1]*941*cam.scale};root.main.handlers.pointerdown(e);root.main.handlers.pointerup(e);}
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 for(const width of [1280,390])test(`F12 input ${width}: real view click handler reaches six branches, key and joystick use 2D positions`,async()=>{
  size=width;
@@ -68,7 +68,7 @@ test('Border 1–2 draws the bridge rail above Yama without the temporary tree l
  const destroy=view.mountDungeonView({append(){}},g);
  try{
   await settle();drawn.length=0;captureDraw=true;tick();captureDraw=false;
-  const cam=frontierCameraTarget(size,800,pos(g),false,layout.zoomLevels[0]);
+  const cam=frontierCameraTarget(size,800,pos(g),false,view.BORDER_ZOOM[0]);
   // N3b: the near rail is drawn in vertical strips (route-scenery stripPiece, 9-argument drawImage, dest x = a[5]); the strip that covers Yama's x is the one that must occlude him
   const {unit}=rail.stripDepth,strip=Math.floor((1190-rail.x)/unit),wantX=cam.x+(rail.x+strip*unit)*cam.scale;
   assert.ok(drawn.filter(a=>a[0]?.src===rail.src).length>=3,'the rail is drawn as strips');
@@ -94,7 +94,7 @@ test('B12 v9: independently painted tiles draw in the normalized navigation worl
  size=1280;const g=game(),destroy=view.mountDungeonView({append(){}},g);
  try{
   await settle();drawn.length=0;captureDraw=true;tick();captureDraw=false;
-  const cam=frontierCameraTarget(size,800,pos(g),false,layout.zoomLevels[0]);
+  const cam=frontierCameraTarget(size,800,pos(g),false,view.BORDER_ZOOM[0]);
   const art=drawn.find(a=>a[0]?.src===layout.scenery.tiles[0].src&&a[3]>180);
   assert.ok(art,'the visible native-detail tile was drawn');
   assert.deepEqual([art[0].naturalWidth,art[0].naturalHeight],[1254,942]);
@@ -140,4 +140,33 @@ test('Border 1–2 pavilion seats both companions and lets Yama resume walking',
   rest.handlers.click();tick();
   assert.equal(rest.textContent,'พักที่ศาลากับนิรา');
  }finally{captureDraw=false;destroy();}
+});
+
+test('Route terrain keeps a high-density tile across camera pans and rebuilds it after a GPU reset', async () => {
+ const {drawRouteTerrain}=await import('../src/route-scenery.js');
+ const {resetAfterGpuLoss}=await import('../src/gpu-budget.js');
+ const originals=[{naturalWidth:300,naturalHeight:300},{naturalWidth:300,naturalHeight:300}];
+ const pieces=originals.map((image,i)=>({image,x:i*.5,y:0,w:.5,h:1}));
+ const allocations=[],painted=[];
+ const create=document.createElement;
+ document.createElement=()=>{
+  const canvas={getContext:()=>({drawImage:(...args)=>allocations.push([canvas,args])})};
+  return canvas;
+ };
+ const ctx={canvas:{width:400},save(){},restore(){},setTransform(){},drawImage:(...args)=>painted.push(args)};
+ const map={x:0,y:0,w:200,h:100},viewport={width:200,height:100};
+ try{
+  drawRouteTerrain(ctx,pieces,map,viewport,2,true);
+  assert.equal(allocations.length,1,'at most one tile baked this frame');
+  assert.deepEqual(allocations[0][1],[originals[0],0,0,200,200]);
+  assert.equal(painted[1][0],originals[1],'a pending tile still uses the original');
+  drawRouteTerrain(ctx,pieces,{...map,x:-2.5},viewport,2,true);
+  assert.equal(allocations.length,2);
+  assert.deepEqual(painted[2],[allocations[0][0],-5,0],'1:1 backing pixel blit, including half CSS pixel pans');
+  drawRouteTerrain(ctx,pieces,map,viewport,2,false);
+  assert.equal(painted[4][0],originals[0],'animated zoom uses the original');
+  resetAfterGpuLoss();
+  drawRouteTerrain(ctx,pieces,map,viewport,2,true);
+  assert.equal(allocations.length,3,'GPU reset forces a fresh tile');
+ }finally{document.createElement=create;}
 });

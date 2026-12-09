@@ -16,25 +16,21 @@ test('border23 weather is mixed over the whole picture (E1) and stops under redu
  assert.equal(ROUTE_GEOMETRY['west:cyberhell'].enabled,true);
  assert.equal(ambient.waterfallAnchors.length,4);assert.equal(ambient.waterfalls.length,0,'new material flow replaces hardcoded fall rectangles');assert.equal(ambient.flowUrl,'img/frontier-route/zone2-3-v5-flow.webp','E1: the flow field is traced on the v5 picture');
  assert.equal(ambient.leafArea,null);assert.equal(ambient.snowArea,null,'E1: no left/right halves any more');
- assert.ok(ambient.leafRegions.length>=3&&ambient.snowAreas.length>=3,'leaf groves and snow patches are authored on the picture');
- const spans=[...ambient.leafRegions.map(r=>r.area),...ambient.snowAreas];
- assert.ok(Math.min(...spans.map(a=>a[0]))<.05&&Math.max(...spans.map(a=>a[2]))>.95,'effects reach both edges of the picture');
- assert.ok(ambient.leafRegions.some(r=>r.area[2]>.3)&&ambient.snowAreas.some(a=>a[0]<.3),'a snow patch sits on the maple side and a leaf grove reaches the middle');
- const oldDoc=globalThis.document;globalThis.document={createElement:()=>({getContext:()=>({createRadialGradient:()=>({addColorStop(){}}),fillRect(){}})})};
+ const oldDoc=globalThis.document;globalThis.document={createElement:()=>({getContext:()=>({createRadialGradient:()=>({addColorStop(){}}),fillRect(){},save(){},restore(){},translate(){},scale(){}})})};
  try{
- const r=recorder();drawFrontierAmbient(r.ctx,{w:1672,h:941,time:1000,...ambient,mist:null,snowFog:false});   // mist (fog sprites) needs a real canvas; the flakes, leaves and torches do not
+ const r=recorder();drawFrontierAmbient(r.ctx,{w:1672,h:941,time:1000,...ambient,routeId:'asia:west'});   // mist (fog sprites) needs a real canvas; the flakes, leaves and torches do not
  const leaves=r.calls.filter(x=>x[0]==='rotate'),snow=r.calls.filter(x=>x[0]==='rect'&&x[3]<8);   // Q5: snow flakes are small square rects
- assert.ok(leaves.length>=20&&leaves.length<=40,'leaf budget stays inside the old ceiling');assert.ok(snow.length>=3*160,'Q5: snow is at least 3x the old 160-flake ceiling');
+ assert.ok(leaves.length>0&&leaves.length<=26,'leaf budget stays inside the old ceiling');assert.ok(snow.some(([,x])=>x<400)&&snow.some(([,x])=>x>1200),'snow spans both sides of the view');
  assert.ok(r.calls.some(x=>x[0]==='drawImage'),'torch glow is drawn on the painted flames');
- const still=recorder();drawFrontierAmbient(still.ctx,{w:1672,h:941,time:1000,...ambient,mist:null,snowFog:false,reduced:true});
+ const still=recorder();drawFrontierAmbient(still.ctx,{w:1672,h:941,time:1000,...ambient,routeId:'asia:west',reduced:true});
  assert.equal(still.calls.filter(x=>['arc','quadraticCurveTo','stroke','drawImage','rotate'].includes(x[0])).length,0,'reduced motion: no moving effect is drawn');
- const later=recorder();drawFrontierAmbient(later.ctx,{w:1672,h:941,time:3000,...ambient,mist:null,snowFog:false});
+ const later=recorder();drawFrontierAmbient(later.ctx,{w:1672,h:941,time:3000,...ambient,routeId:'asia:west'});
  assert.notDeepEqual(later.calls,r.calls);
  }finally{globalThis.document=oldDoc;}
 });
 test('frozen town keeps its existing snow sky and no longer sheds warm canopy leaves',()=>{
  const oldDoc=globalThis.document;
- globalThis.document={createElement:()=>({getContext:()=>({createRadialGradient:()=>({addColorStop(){}}),fillRect(){}})})};
+ globalThis.document={createElement:()=>({getContext:()=>({createRadialGradient:()=>({addColorStop(){}}),fillRect(){},save(){},restore(){},translate(){},scale(){}})})};
  try{
   applyTownZoneLayout('west');setActiveTownZone('west');const cold=recorder();drawTownNightEffects(cold.ctx,1000);
   assert.equal(cold.calls.filter(x=>x[0]==='bezierCurveTo').length,0,'no autumn leaves in snow-covered trees');

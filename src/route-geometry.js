@@ -4,7 +4,6 @@ import {BORDER34_REDRAW_CORRIDOR} from './frontier-walkmask-west-cyberhell-redra
 import {BORDER23_REDRAW_CORRIDOR} from './frontier-walkmask-asia-west-redraw.js';
 import {BORDER12_REDRAW} from './frontier-layout-th-asia.js';
 import {withWallBands} from './border12-wall-bands.js';   // N3b: the owner's walk mask + the floor at the foot of the long wall (mask.png)
-import {FRONTIER_CINEMATIC} from './frontier-view-metrics.js';
 import {FRONTIER_MIX} from './frontier-fx-mix.js';
 import {BORDER34_CHECKPOINT_VERTEX,BORDER34_TREES} from './frontier-walkmask-west-cyberhell.js';
 import {BORDER23_CHECKPOINT_VERTEX} from './frontier-walkmask-asia-west.js';
@@ -32,8 +31,7 @@ const PATROL_PROGRESS = Object.freeze([.08,.19,.32,.48,.66,.90]);
 const PATROL_FROM_CHECKPOINT = Object.freeze([0,1,0,2,1,2]);
 
 const fallbackMask=FRONTIER_CORRIDOR_MASK;
-/** The mixed-weather part of a route's ambient row (leaf groves, snow / rain patches, mist, torches, lit windows); see frontier-fx-mix.js. */
-const mixAmbient=id=>{const {leafRegions,snowAreas,rainAreas,mist,snowFog,torches,windows}=FRONTIER_MIX[id];return {leafRegions,snowAreas,rainAreas,mist,snowFog,torches,windows};};
+const routeLights=id=>{const {torches,windows}=FRONTIER_MIX[id];return {torches,windows};};
 const row = (id, o) => ({
   id, enabled:false,
   corridor:FALLBACK_CORRIDOR, checkpointVertex:CHECKPOINT_VERTEX, pads:PADS,
@@ -50,7 +48,6 @@ export const ROUTE_GEOMETRY = {
     walkMask:withWallBands(BORDER12_REDRAW.walkMask),pads:[],
     enabled:true,geometryVersion:3,background:'img/frontier-route/zone1-2-v7.webp',patrolFoe:[2,3,2,5,3,5],
     scenery:BORDER12_REDRAW.scenery, restPavilion:BORDER12_REDRAW.restPavilion, challengeCamp:BORDER12_REDRAW.challengeCamp,
-    zoomLevels:[1.7,2.03].map(scale=>scale/FRONTIER_CINEMATIC.scale),
     ambient:{trees:[],waterfalls:[],leafArea:null,flowUrl:'img/frontier-route/zone1-2-v7-flow.webp'},
     bossCave:{zone:'th',checkpoint:2,eventKey:'thBorderBoss',breachKey:'frontierBreach',guide:BORDER12_REDRAW.guide,interactReach:.065},
   }),
@@ -64,13 +61,13 @@ export const ROUTE_GEOMETRY = {
     // E1: the flow field and torches are traced on the v5 picture (scripts/bake-border-flow.py); weather is mixed over the whole map (frontier-fx-mix.js).
     ambient:{trees:[],waterfalls:[],flowUrl:'img/frontier-route/zone2-3-v5-flow.webp',waterfallAnchors:[[.066,.53,.08],[.264,.61,.10],
       [.621,.472,.08],[.615,.82,.07]],
-      leafArea:null,snowArea:null,...mixAmbient('asia:west')},
+      leafArea:null,snowArea:null,...routeLights('asia:west')},
   }),
   'west:cyberhell': row('west:cyberhell', {
     enabled:true, geometryVersion:2, background:'img/frontier-route/zone3-4-v3/overview.webp', foes:[10,11,12],
     ...BORDER34_LAYOUT,
     corridor:BORDER34_REDRAW_CORRIDOR, checkpointVertex:BORDER34_CHECKPOINT_VERTEX, pads:[], walkMask:BORDER34_WALK_MASK,
-    ambient:{trees:[],bakedTrees:BORDER34_TREES,waterfalls:[],flowUrl:'img/frontier-route/zone3-4-v3-flow.webp',leafArea:null,snowArea:null,rainArea:null,...mixAmbient('west:cyberhell'),
+    ambient:{trees:[],bakedTrees:BORDER34_TREES,waterfalls:[],flowUrl:'img/frontier-route/zone3-4-v3-flow.webp',leafArea:null,snowArea:null,rainArea:null,...routeLights('west:cyberhell'),
       treeArt:{white:'img/theme-v4/town-tree-snow-th-v1.webp',teal:'img/frontier-route/tree-pine-v2.webp',purple:'img/theme-v4/town-tree-cyberhell-v1.webp'},
       treeAnchors:{white:[.569224354,.987804878],teal:[.567556297,.958841463],purple:[.5,.987804878]}},
   }),

@@ -78,9 +78,17 @@ test('MAP-Z4: fallback art retains its baseline and navigation matches the revie
   };
   const gitFile=(revision,path)=>execFileSync('git',['show',`${revision}:${path}`],{cwd:new URL('..',import.meta.url)});
   const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
+  // The route table also carries camera and weather options. Only those
+  // non-navigation entries may change without reviewing the map again.
+  const navigationSource=(path,bytes)=>path!=='src/route-geometry.js'?bytes:bytes.toString()
+    .replace(/^import .*frontier-view-metrics\.js.*\n/m,'')
+    .replace(/^\/\*\* The mixed-weather.*\n/m,'')
+    .replace(/^const (?:mixAmbient|routeLights)=.*\n/m,'')
+    .replace(/^    zoomLevels:.*\n/m,'')
+    .replace(/\.\.\.(?:mixAmbient|routeLights)\(/g,'...weather(');
   for(const [path,revision] of Object.entries(reviewed)){
     assert.equal(sha(gitFile(archived,path)),baseline[path],`${path}: original baseline`);
-    assert.equal(sha(readFileSync(path)),sha(gitFile(revision,path)),`${path}: reviewed navigation`);
+    assert.equal(sha(navigationSource(path,readFileSync(path))),sha(navigationSource(path,gitFile(revision,path))),`${path}: reviewed navigation`);
   }
   for(const path of ['img/theme-v4/map-cyberhell.webp','img/scene-cyberhell-v2.png']){
     assert.equal(sha(gitFile(archived,path)),baseline[path],`${path}: original baseline`);

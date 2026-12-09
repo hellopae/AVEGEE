@@ -1064,7 +1064,7 @@ function drawStation(ctx, g, st, t, reduced) {
     label(ctx, st.workerWork?(st.workerWork.ready?'✅ สร้างเสร็จ · รอทัณฑ์ตรวจรับ':`🏗️ กำลังก่อสร้าง ${Math.round(p*100)}%`):st.buildWait ? '🏗️ กำลังก่อสร้าง' : `🏗️ กำลังก่อสร้าง ${Math.round(Math.max(0, p) * 100)}%`, d.bx, by - 8, BUILD_LABEL_SIZE, '#ffe7c4', 3);
     return;
   }
-  drawBuilding(ctx, d, t, UI_SCALE_MAP);
+  drawBuilding(ctx, d, t, UI_SCALE_MAP, isTownZone(g.zone));
   // FX5 (owner 23:40): the canteen carries no map label (the painted building says what it is); its button / interaction are unchanged
   const prisonFire = d.k === 'tarang' && prisonEventBurning(g);
   const fireTime = reduced || g.paused ? 0 : t;

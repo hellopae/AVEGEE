@@ -22,7 +22,7 @@ const view=await import('../src/dungeon-view.js');const travel=await import('../
 await new Promise(r=>setImmediate(r));
 const tick=(ms=16)=>{clock+=ms;frame(clock);};
 const pos=g=>Object.values(g.zoneTravel.active.position);
-function click(g,p){const cam=frontierCameraTarget(size,stageHeight,pos(g)),e={pointerId:1,clientX:cam.x+p[0]*1672*cam.scale,clientY:cam.y+p[1]*941*cam.scale};root.main.handlers.pointerdown(e);root.main.handlers.pointerup(e);}
+function click(g,p){const cam=frontierCameraTarget(size,stageHeight,pos(g),false,view.BORDER_ZOOM[0]),e={pointerId:1,clientX:cam.x+p[0]*1672*cam.scale,clientY:cam.y+p[1]*941*cam.scale};root.main.handlers.pointerdown(e);root.main.handlers.pointerup(e);}
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const id='asia:west';
 const {routeRow}=await import('../src/route-geometry.js');const row=routeRow(id);

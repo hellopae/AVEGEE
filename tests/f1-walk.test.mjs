@@ -24,11 +24,14 @@ globalThis.Image = class {
   get src() { return this._src; }
 };
 const calls = [];
-const ctx = new Proxy({ drawImage(...a) { calls.push(a); }, createRadialGradient: () => ({addColorStop(){}}), measureText: () => ({ width: 20 }) },
+const ctx = new Proxy({ get canvas(){return currentCanvas;}, drawImage(...a) { calls.push(a); }, createRadialGradient: () => ({addColorStop(){}}), measureText: () => ({ width: 20 }) },
   { get: (o, k) => k in o ? o[k] : () => {}, set: () => true });
-const mkCanvas = (w, h) => ({ width: 0, height: 0, getContext: () => ctx,
-  getBoundingClientRect: () => ({ left: 0, top: 0, width: w, height: h }),
-  addEventListener() {}, removeEventListener() {} });
+let currentCanvas;
+const mkCanvas = (w, h) => ({
+  width:0,height:0,getContext(){currentCanvas=this;return ctx;},
+  getBoundingClientRect:()=>({left:0,top:0,width:w,height:h}),
+  addEventListener(){},removeEventListener(){},
+});
 
 const { ROOMS, STATIONS } = await import('../src/data.js');
 const { makeRoom } = await import('../src/room.js');
@@ -126,16 +129,18 @@ test('frontier: speed and walk frames independent of frame rate; background resa
   })();
 });
 
-test('frontier: scene image is resampled once, then blitted from a cached canvas every frame', async () => {
+test('frontier: courtyard tiles are resampled on warm-up, then blitted at backing size', async () => {
   clearFrontierSession();
   let clock = 5000; const orig = performance.now; performance.now = () => clock;
   const FW = makeFrontierWalk(mkCanvas(1758, 964), { zone: 'cyberhell', guard: null }, { bg: 'img/theme-v4/frontier-cyberhell.webp', kinds: [], wave: 1, alive: () => true });
   FW.start(); await new Promise(r => setImmediate(r));
+  for (let i = 0; i < 8; i++) rafCb(clock += 16);
   calls.length = 0;
   for (let i = 0; i < 20; i++) rafCb(clock += 16);
   performance.now = orig; FW.destroy();
   const full = calls.filter(c => c.length === 9 && c[0]?.src?.endsWith('/cyberhell/courtyard.webp'));
-  const blits = calls.filter(c => c[0]?.isCache && c.length === 9);
-  assert.equal(full.length, 1, 'the courtyard image is scaled exactly once');
-  assert.equal(blits.length, 20, 'one cached-canvas blit per frame');
+  const blits = calls.filter(c => c[0]?.isCache && c.length === 3);
+  assert.equal(full.length, 0, 'the original courtyard image is no longer scaled after warm-up');
+  assert.equal(new Set(blits.map(c=>c[0])).size,6);
+  assert.equal(blits.length, 6 * 20, 'each visible cached tile is blitted once per frame');
 });
