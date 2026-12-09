@@ -51,7 +51,8 @@ test('border 2-3: 14 swaying trees on the README frames, clump data for each; th
   }
   const cleared = ['0-0', '0-1', '0-2', '1-1', '1-2', '2-1', '2-2', '2-3'];
   for (const t of sc23.tiles.filter(t => /terrain-/.test(t.src))) assert.equal(t.src.includes('-notrees'), cleared.includes(/terrain-(\d-\d)/.exec(t.src)[1]), t.src);
-  assert.deepEqual(sc23.layers.filter(l => !l.sway).map(l => l.src.split('/').pop()), ['stair-post.webp', 'snow-fir-bend.webp', 'snow-fir-lower.webp', 'fir-lower-rail-front.webp']);
+  const originalStatic = sc23.layers.filter(l => !l.sway && l.src.startsWith('img/frontier-route/zone2-3-v5/'));
+  assert.deepEqual(originalStatic.map(l => l.src.split('/').pop()), ['stair-post.webp', 'snow-fir-bend.webp', 'snow-fir-lower.webp', 'fir-lower-rail-front.webp']);
   for (const t of sc23.tiles.filter(t => /fir-.*-backdrop/.test(t.src))) {
     const tree = sway.find(l => l.src.includes(t.src.split('/').pop().replace('-backdrop.webp', '-only.webp')));
     assert.deepEqual([t.x, t.y, t.w, t.h], [tree.x, tree.y, tree.w, tree.h]);

@@ -15,17 +15,21 @@ function loadPiece(piece,width,height,unit=1){
     // E6: `unit` = artwork px per layout unit (border 1-2 is laid out in 1672-wide world units, 3 px each): the sway is drawn in artwork units so the wind (tuned on the 5016-wide picture) is the same on every route
     tree:piece.sway?{x:piece.x*unit,y:piece.y*unit,w:piece.w*unit,h:piece.h*unit,mapW:width*unit,mapH:height*unit}:null
     };
-    return piece.stripDepth?stripPiece(whole,piece.stripDepth,piece.x,piece.w,height):whole;
+    return piece.stripDepth?stripPiece(whole,piece.stripDepth,piece.w,height):whole;
   });
 }
 // N3b: a slanted rail / wall picture has ONE depth in the old data, so a hero who stands behind its lower end was drawn in front of it.  `stripDepth:{unit,depths}` cuts the picture into vertical strips of `unit` world units
-// (a crop of the SAME picture, nothing is drawn or recoloured) and gives each strip its own depth (= the lowest opaque row of that strip, measured by scripts/build-border12-strip-depths.py).
-function stripPiece(whole,{unit,depths},x,w,height){
+// of the same picture and gives each strip its measured or traced ground depth.
+export function stripPiece(whole,{unit,depths},w,height){
   return depths.map((d,i)=>{
     const a=i*unit/w,b=Math.min(1,(i+1)*unit/w);
     return {...whole,x:whole.x+whole.w*a,w:whole.w*(b-a),depth:d/height,crop:{a,b}};
   });
 }
+
+// A foot level with the base is covered in both border renderers.
+export const compareSceneryDepth = (a,b,aForeground,bForeground) =>
+  a-b || Number(!!aForeground)-Number(!!bForeground);
 
 export function loadRouteScenery(scenery){
   if(loadedScenery.has(scenery))return loadedScenery.get(scenery);

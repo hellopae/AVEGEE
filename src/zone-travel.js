@@ -160,9 +160,16 @@ export function harbourDestinations(g) {
   if (!harbourOpen(g, g.zone)) return [];   // T8c (D6): while Zones 1-3 are seized every harbour is locked from outside; NR-1 opens them one by one
   return TRAVEL_ZONES.filter(k => k !== g.zone && s.visited[k] && s.ports[k] && harbourOpen(g, k));
 }
+// Ordinary return crossings are offered only by the left paths in Asia and West.
+const RETURN_FROM = Object.freeze({asia:'th', west:'asia'});
+export function frontierReturnTarget(g, from = g.zone) {
+  const to = RETURN_FROM[from];
+  return to && !seizedActive(g) && g.zoneTravel?.visited[to] === true && !g.zoneTravel.active ? to : null;
+}
 /** Put this guard in moveZone itself, not only its menu. */
-export function canTravelZone(g, to) {
+export function canTravelZone(g, to, mode) {
   if (!known(to) || to === g.zone || busy(g)) return false;
+  if (mode === 'frontier-return') return frontierReturnTarget(g) === to && g.nearFrontierGate();
   const status = dungeonStatus(g);
   if (status) return status.ready && status.route.to === to && !status.pending;
   if (state(g).active) return false;
@@ -185,6 +192,8 @@ export function finishZoneArrival(g, from, to, mode) {
     if (a || !s.visited[from] || !s.visited[to] || !s.ports[from] || !s.ports[to]) return false;
   } else if (mode === 'walk') {   // T8c: back through the frontier on foot - only down the chain Zone 4 -> 3 -> 2 -> 1, from a zone whose lord is freed
     if (a || walkBackTarget(g, from) !== to) return false;
+  } else if (mode === 'frontier-return') {
+    if (frontierReturnTarget(g, from) !== to) return false;
   } else return false;
   s.visited[to] = true;
   s.active = null;

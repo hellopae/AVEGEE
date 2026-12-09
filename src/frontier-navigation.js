@@ -1,5 +1,6 @@
 import { FRONTIER_NAV_SOURCE } from './frontier-navigation-source.js';
 import { FRONTIER_COURTYARD_NAV } from './frontier-courtyard-nav.js';
+import { FRONTIER_COURTYARD_SIZE } from './frontier-courtyard-art.js';
 
 export const FRONTIER_NAV = {...FRONTIER_NAV_SOURCE, ...FRONTIER_COURTYARD_NAV};
 
@@ -27,11 +28,32 @@ function grid(zone,blk) {
  if(!caches.has(zone)) caches.set(zone,Array.from({length:SIZE*SIZE},(_,i)=>frontierWalkable(zone,(i%SIZE+.5)/SIZE,(Math.floor(i/SIZE)+.5)/SIZE)));
  return caches.get(zone);
 }
-function nearest(zone,x,y,cells) {
+function nearest(x,y,cells) {
  let best=-1,d=Infinity;
  for(let i=0;i<cells.length;i++) if(cells[i]) {
   const dd=((i%SIZE+.5)/SIZE-x)**2+((Math.floor(i/SIZE)+.5)/SIZE-y)**2;
   if(dd<d){best=i;d=dd;}
+ }
+ return best;
+}
+export function frontierSnap(zone,p,blk) {
+ if(frontierWalkable(zone,...p,blk)) return p;
+ return snapFromCell(zone,p,blk,nearest(...p,grid(zone,blk)));
+}
+function snapFromCell(zone,[x,y],blk,cell) {
+ if(cell<0) return null;
+ const [width,height] = FRONTIER_COURTYARD_SIZE;
+ const px=x*width, py=y*height;
+ let best=[(cell%SIZE+.5)/SIZE,(Math.floor(cell/SIZE)+.5)/SIZE];
+ let distance=Math.hypot(best[0]*width-px,best[1]*height-py);
+ // The nearby pathfinding cell bounds the search for the nearest walkable artwork pixel.
+ const left=Math.max(0,Math.floor(px-distance)), right=Math.min(width,Math.ceil(px+distance));
+ const top=Math.max(0,Math.floor(py-distance)), bottom=Math.min(height,Math.ceil(py+distance));
+ for(let row=top;row<bottom;row++) for(let col=left;col<right;col++) {
+  const d=Math.hypot(col+.5-px,row+.5-py);
+  if(d>=distance) continue;
+  const point=[(col+.5)/width,(row+.5)/height];
+  if(frontierWalkable(zone,...point,blk)){best=point;distance=d;}
  }
  return best;
 }
@@ -42,10 +64,10 @@ export function frontierSegmentClear(zone,a,b,blk) {
 }
 export function frontierPath(zone,from,to,blockers) {
  const blk=liveBlockers(blockers,from);
- const cells=grid(zone,blk),start=nearest(zone,...from,cells),end=nearest(zone,...to,cells);
+ const cells=grid(zone,blk),start=nearest(...from,cells),end=nearest(...to,cells);
  const xy=i=>[(i%SIZE+.5)/SIZE,(Math.floor(i/SIZE)+.5)/SIZE];
  if(start<0 || end<0) return [];
- const target=frontierWalkable(zone,...to,blk)?to:xy(end);
+ const target=frontierWalkable(zone,...to,blk)?to:snapFromCell(zone,to,blk,end);
  if(frontierSegmentClear(zone,from,target,blk)) return [target];
  const costs=new Float64Array(cells.length).fill(Infinity),prev=new Int32Array(cells.length).fill(-1),open=new Set([start]);
  costs[start]=0;

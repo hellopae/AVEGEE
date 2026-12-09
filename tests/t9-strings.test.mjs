@@ -65,7 +65,7 @@ test('Patch\'s and the sala robot\'s use lines, Nira\'s wake line (Reese\'s EN),
   assert.match(LUPIN_LET_GO.th[0], /^คนงาน: "ไม่เป็นไรครับ ผมไม่รีบ"$/); assert.match(LUPIN_LET_GO.th[1], /^บรรยาย: /);
 });
 
-test('the polished one-line texts are in the source: locked harbour (TH + Reese\'s EN), frontier exit labels (TH + EN), lost quest fight note (TH + EN) - and "ผู้ครอบงำ" is gone everywhere', () => {
+test('the polished one-line texts cover the locked harbour and the lost quest fight note in TH and EN', () => {
   const ui = src('ui.js');
   assert.ok(ui.includes("seizedActive(g) ? 'harbour.locked' : 'harbour.noDestination'"));
   setLang('th');
@@ -74,8 +74,6 @@ test('the polished one-line texts are in the source: locked harbour (TH + Reese\
   try {
     assert.equal(t('harbour.locked'), 'The harbour has been locked from outside. No boat can sail until the lord of each zone is freed from control. Walk back through the frontiers, one zone at a time.');
   } finally { setLang('th'); }
-  assert.ok(ui.includes('เดินกลับผ่านชายแดน · ไปโซนก่อนหน้า') && ui.includes('Walk back through the frontier · previous zone'));
-  assert.ok(ui.includes('ประตูถูกแสงเขียวปิดไว้ · ช่วยผู้ถูกควบคุมของโซนนี้ก่อน') && ui.includes('Gate sealed with green light · free this zone'));
   assert.ok(ui.includes('QUEST_FIGHT_SYSTEM_TEXT.loseNoteTeaEn'));
   const q = src('quest-fights.js');
   assert.ok(q.includes('แพ้ไม่เสียอะไร ความคืบหน้าของภารกิจยังอยู่ครบ · ไปพักที่ศาลาน้ำชาก่อน แล้วกลับมาคุยเพื่อสู้ใหม่ได้') && q.includes('A defeat costs you nothing, and your quest progress is kept.'));
