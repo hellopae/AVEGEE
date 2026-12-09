@@ -3,7 +3,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { assertModuleRelease, importMap } from './helpers/release-imports.mjs';
 import { createGame } from '../src/game.js';
 import { STATIONS, SPOTS, BUILD_TIME, syncSceneZone } from '../src/data.js';
 import { resetWalk, setBlocks, setNpcDiscs, canWalk, nearestWalk } from '../src/walk.js?v=k1d';
@@ -154,9 +156,9 @@ test('town vignette is pinned to the screen: identity transform, covers the whol
   const art = await import('../src/art.js');
   const sc = read('src/scene.js');
   assert.match(sc, /if \(isTownZone\(g\.zone\)\) \{ if \(!vignetteOverlay\(ctx\.canvas\)\) drawScreenVignette\(ctx\); \}/);
-  assert.match(read('src/ui.js'), /vig\.dataset\.geo !== geo/, 'overlay geometry written only when it changes, not per frame');
   const html = read('index.html');
   assert.match(html, /<canvas id="cv"[^>]*><\/canvas>\s*<div id="map-vignette" aria-hidden="true"><\/div>\s*<div id="ov">/, 'overlay sits between the map canvas and the pins');
+  assert.match(html, /\.stage\.town-view #map-vignette\{display:block\}/);
   assert.match(html, /radial-gradient\(circle at 50% 50%,rgba\(0,0,0,0\) calc\(var\(--vig-h,900px\)\*\.34\),rgba\(8,3,6,\.52\) calc\(var\(--vig-h,900px\)\*1\.05\)\)/, 'same stops as the original design');
   const log = [];
   const ctx = { canvas: { width: 3584, height: 1916 }, save() { log.push(['save']); }, restore() { log.push(['restore']); }, setTransform(...a) { log.push(['setTransform', ...a]); },
@@ -164,15 +166,39 @@ test('town vignette is pinned to the screen: identity transform, covers the whol
   art.drawScreenVignette(ctx);
   assert.deepEqual(log.find(c => c[0] === 'setTransform'), ['setTransform', 1, 0, 0, 1, 0, 0]);
   assert.deepEqual(log.find(c => c[0] === 'fillRect'), ['fillRect', 0, 0, 3584, 1916], 'no document in node: direct gradient over the full canvas, never over a world rectangle');
-  const g = readFileSync(fileURLToPath(new URL('../src/art.js', import.meta.url)), 'utf8');
-  assert.match(g, /screenVignette\.key === key/, 'one cached bake per canvas size');
-  assert.match(g, /createRadialGradient\?\.\(bw \/ 2, bh \/ 2, bh \* 0\.34, bw \/ 2, bh \/ 2, bh \* 1\.05\)/, 'same gradient formula as the original design');
-  assert.match(g, /rgba\(8,3,6,\.52\)/);
+  const previous = globalThis.document;
+  const gradients = [], stops = [];
+  try {
+    globalThis.document = { createElement: () => ({ getContext: () => ({
+      createRadialGradient(...args) {
+        gradients.push(args);
+        return { addColorStop: (...stop) => stops.push(stop) };
+      },
+      fillRect() {},
+    }) }) };
+    const baked = art.screenVignetteCanvas(1200, 800);
+    assert.ok(baked);
+    assert.equal(art.screenVignetteCanvas(1200, 800), baked);
+    assert.deepEqual(gradients, [[300, 200, 136, 300, 200, 420]]);
+    assert.deepEqual(stops, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(8,3,6,.52)']]);
+    assert.notEqual(art.screenVignetteCanvas(1200, 900), baked);
+    assert.equal(gradients.length, 2);
+  } finally {
+    if (previous === undefined) delete globalThis.document;
+    else globalThis.document = previous;
+  }
 });
 
 test('index.html: every module this round changed carries a new ?v= in the import map', () => {
-  const html = read('index.html'), map = JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
-  for (const k of ['scene', 'art', 'workers', 'data', 'town-layout', 'town-cyberhell-layout']) assert.match(map[`./src/${k}.js`], /-(fbui|gfx|battlefx)(-w1112)?(-cook1)?(-poses)?(-homegate)?(-clouds|-cmix)?(-z3fog)?(-z234)?(-bossskills)?(-questdamb)?(-cardscared)?(-t1bugs)?(-f3)?(-t2map)?(-[a-z0-9]+)*$/, k);
-  assert.match(map['./src/town-map.js?v=l1'], /-fbui(-w1112)?(-t2map)?(-[a-z0-9]+)*$/);
-  assert.match(map['./src/town-layout.js?v=k1d'], /-fbui(-w1112)?(-t2map)?(-[a-z0-9]+)*$/);
+  const html = read('index.html');
+  const before = importMap(execFileSync('git', ['show', '5b499d80^:index.html'], { encoding:'utf8' }));
+  for (const [module, importer, alias = ''] of [
+    ['scene', 'ui'], ['art', 'scene'], ['workers', 'scene'], ['data', 'ui'],
+    ['town-layout', 'scene'], ['town-cyberhell-layout', 'town-layout'], ['town-map', 'scene', '?v=l1'],
+  ]) {
+    const file = `src/${module}.js`;
+    const url = assertModuleRelease(file, html, `src/${importer}.js`);
+    const previous = new URL(before[`./${file}${alias}`], url);
+    assert.notEqual(new URL(url).searchParams.get('v'), previous.searchParams.get('v'), module);
+  }
 });

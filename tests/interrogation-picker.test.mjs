@@ -32,7 +32,10 @@ test('the handbook holds current keeper attributes, role benefit and cost with e
  const c={...actors[0],name:'<กาญ>'};const g={keeperTrialInfo:()=>({benefit:'ช่วย <คดี>',cost:'เสบียง 2 & เวลา'})};
  const before=JSON.stringify(c),html=keeperCaseGuideHtml(g,{},'krata',[c]);
  assert.match(html,/พลังและต้นทุนผู้คุม/);assert.match(html,/แรง 8 · ระเบียบ 6 · ปัญญา 4 · เมตตา 2/);assert.match(html,/เสบียง 2 &amp; เวลา/);assert.match(html,/&lt;กาญ&gt;/);assert.match(html,/ช่วย &lt;คดี&gt;/);assert.equal(JSON.stringify(c),before);
- assert.match(source,/keeperCaseGuideHtml\(g,s,pick.st,shownCrew,c=>crewArt\(c\)\)/);assert.doesNotMatch(source,/choices:crewChoices\+`<details class="keeper-menu-info"/);
+ assert.match(source,/keeperCaseGuideHtml\(g, s, pick\.st, shownCrew,/);
+ assert.match(source,/openHelp\('guide', true, caseGuide\)/);
+ assert.match(source,/\$\{caseGuide\}\$\{historyHtml\(\)\}/);
+ assert.doesNotMatch(source,/choices:crewChoices\+`<details class="keeper-menu-info"/);
 });
 test('choosing a destination or keeper closes its flyout and keeps the next command reachable',()=>{
  const start=source.indexOf("dlg.querySelectorAll('[data-pickkey]')"),body=source.slice(source.indexOf('      pick[',start),source.indexOf('\n    });',start));

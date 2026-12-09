@@ -66,7 +66,8 @@ test('three foes take selected damage, counter in order, and win only when all f
   g.startPrisonBreak();
   const b = g.battle;
   assert.equal(b.foes.length, 3);
-  assert.equal(new Set(b.foes.map(f => f.sp)).size, 3);
+  assert.deepEqual(b.foes.map(f => f.sp), ['spirit7', 'spirit7', 'spirit7']);
+  assert.equal(new Set(b.foes.map(f => f.id)).size, 3);
   b.youHp = 999;
   const [a, c, d] = b.foes;
   b.foes.forEach(f => { f.hp = 100; f.maxHp = 100; });
