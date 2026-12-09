@@ -3,7 +3,8 @@
 //    held on the last one by combat-sprites.js). It is picked up as soon as the Codex pose exists - no code change.
 //  * Until then: a TEMPORARY fall - the figure tilts ~84 deg backwards (away from the foe, they all face right) about its feet in 300 ms and dims a little;
 //    revived = it rises again in 300 ms. No picture is drawn or altered.
-import { loadPoseCatalog } from './battle-fx.js';
+import { loadPoseCatalog } from './combat-sprites.js';
+import { spriteKey } from './battle-facing.js';
 export const KO = Object.freeze({ tiltDeg: -84, fallMs: 300, riseMs: 300, dim: .8 });
 const tracks = new WeakMap();      // battle object -> Map(actor id -> {ko, since})
 
@@ -12,6 +13,8 @@ export function hasKoPose(key, catalog = loadPoseCatalog()) {
   const rec = catalog && (catalog[key + ':ko'] || catalog[key]);
   return !!rec?.modes?.ko;
 }
+/** Match the resolved standing art, including the regional art when an enemy shares its kind across zones. */
+export const foeKoKey = src => `foe:${spriteKey(src)}`;
 /** Phase of one figure at `now`: 'up' | 'fall' | 'down' | 'rise'. A figure that is already down when the scene opens is simply 'down' (no fall played). */
 export function koPhase(track, id, isKo, now) {
   const prev = track.get(id);

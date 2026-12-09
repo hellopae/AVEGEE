@@ -173,9 +173,6 @@ function applyFoeSizes(stage, adultVis, sr, measured) {
       roomW:root.closest('.foe-group') && rr.width > 8 ? rr.width : Infinity });
     if (!plan) continue;
     const props = { width:`${plan.w}px`, height:`${plan.h}px`, 'max-width':'none', 'max-height':'none', 'object-fit':'fill' };
-    const body = im.classList.contains('face-flip') ? mirrorBox(box) : box;
-    props['--foe-pivot'] = `${(body.l + body.w/2)*100}% ${(body.t + body.h/2)*100}%`;
-    props['--foe-drop'] = `${(box.h*plan.h - .65*box.w*plan.w)/2}px`;
     putStyle(im, props);
     const id = root.dataset.foeId; if (id) out.set(id, { src:im.getAttribute('src') || '', props });
   }

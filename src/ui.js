@@ -38,8 +38,8 @@ import {workerSupplyBlocked,bindWorkersPanel,canteenPanelHtml} from './worker-ui
 import {BUILD_PLAN,hireRank,recommendedHire,unlockedAtLevel,lockedByEvent} from './unlocks.js';
 import {mountInterrogationStyles,spiritNameHtml,keeperCurrentJob,keeperBlockLabel,keeperSuitText,pressReaction,kanOrbHtml,bindKanClue,teamReportsHtml,bindTeamReports,onceFeedbackDismiss} from './interrogation-ui.js';
 mountInterrogationStyles();
-import { koTrackOf, koPhase, koClass, koSince, hasKoPose } from './battle-ko.js';
-import { mountCombatSprites, bossSpriteKey } from './combat-sprites.js?v=night-v1';
+import { koTrackOf, koPhase, koClass, koSince, hasKoPose, foeKoKey } from './battle-ko.js';
+import { mountCombatSprites, bossSpriteKey, whenPoseCatalogReady } from './combat-sprites.js?v=night-v1';
 import { mountYamaTrialIdle } from './yama-trial-idle.js?v=n2';
 import { bindCommandPress } from './command-press.js?v=20261015-k2';
 import { drawTownTerrain } from './town-terrain.js?v=k1d';
@@ -4570,10 +4570,9 @@ function openBattle(after) {
   };
   // ---- M1: camera hooks (see src/battle-camera.js · docs/battle-camera-api.md) ----
   // The camera never changes game rules or timers: it only reacts to the same phase changes the fight already has.
-  // Codex's drawn combat animations (img/combat-animation-v1): read-only — only used to time the camera impact to the attack's contact frame.
-  let animSprites = null;
-  if (typeof fetch === 'function') fetch('img/combat-animation-v1/manifest.json?v=night-v1-p9-ko-c-fb3t2-c9-b1art-guanyu-thrust-atlas-edges').then(r => r.ok ? r.json() : null).then(j => { animSprites = j?.sprites || null; }).catch(() => {});
-  const strikeOf = key => { const rec = animSprites && key && (animSprites[`${key}:attack`] || animSprites[key]); return strikeTime(rec?.modes?.attack?.durations); };
+  // Use the pose manifest for attack contact timing and to choose drawn KO poses.
+  void whenPoseCatalogReady();
+  const strikeOf = key => strikeTime(key ? poseDurations(key) : []);
   const impactLead = key => { const t = strikeOf(key); return t == null ? undefined : Math.max(150, t - (Date.now() - phaseAt)); };
   const actorKeyOf = a => !a ? 'you' : a.id === 'you' ? 'you' : crewBattleKey(a);
   const actorKeyById = id => actorKeyOf(g.battleActors().find(a => a.id === id) || { id });
@@ -5154,7 +5153,7 @@ function openBattle(after) {
     mountNiraCombatSprite(stage,g.zone,b,phase,fitTeam,()=>{const cut=dlg.querySelector('.action-cutscene');return cut?Date.now()+Math.max(0,Math.round(ACTION_CUT_MS*.88)-(Date.now()-phaseAt)):0;},dash?.poseAt || phaseAt || Date.now());
     if (dash) stage.querySelectorAll('.lunge').forEach(el => el.classList.remove('lunge'));
     cameraSync(b, !!(b.over || prepOn), activeKey);
-    stage._battleSpriteFit.then(() => {
+    Promise.all([stage._battleSpriteFit, whenPoseCatalogReady()]).then(([, animSprites]) => {
       if(!stage.isConnected)return;
       // O2 A/E: when a full-screen cutscene card covers the arena (boss ultimate, Yama's/crew's special), the hurt poses used to play
       // underneath it and were over by the time the card faded. Hold them until the card is nearly gone (it fades from ~88%).
@@ -5167,7 +5166,7 @@ function openBattle(after) {
         const phase = koPhase(koTrack, c.id, isKo, koNow);
         const key = c.id === 'you' ? `yama:${battleHeroStyle()}` : c.guestGuide ? null : `crew:${c.k === 'nira' ? g.zone : c.homeZone || g.zone}:${c.k}`;   // Nira's home zone is 'global': her KO picture is filed under the zone she stands in
         const root = c.id === 'you' ? stage.querySelector('.fig.you') : stage.querySelector(`.battle-squad [data-crew-pick="${crewBattleKey(c)}"], .fig.helper[data-crew-pick="${crewBattleKey(c)}"]`);
-        const pose = !!key && hasKoPose(key);
+        const pose = !!key && hasKoPose(key, animSprites);
         koInfo.set(c.id, { phase, pose, key });
         if (root) { root.classList.remove('ko-fall', 'ko-down', 'ko-rise'); const cls = koClass(phase); if (cls && !pose) root.classList.add(cls); root.dataset.ko = phase; }
       }
@@ -5193,8 +5192,16 @@ function openBattle(after) {
       else if(phase==='foe'&&b.dmg?.you>0)entries.push({root:stage.querySelector('.fig.you'),key:`yama:${g.outfit||g.zone}`,mode:'hurt',startedAt:hurtStart()});
       const attacker=b.dmg?.counterFoeId||(currentTurn?.side==='foe'?currentTurn.id:null);
       for(const root of stage.querySelectorAll('.fig.foe')){
-        if(root.classList.contains('down'))continue;
-        const image=root.querySelector('img:not(.fx)'),key=image&&bossSpriteKey(image.getAttribute('src'),b.zone||g.zone,root.classList.contains('signal-controlled'));
+        const image=root.querySelector('img:not(.fx)');
+        if(!image)continue;
+        const src=image.getAttribute('src');
+        if(root.classList.contains('down')){
+          const key=foeKoKey(src);
+          if(hasKoPose(key, animSprites))entries.push({root,key,mode:'ko',startedAt:koSince(b,'foe:'+root.dataset.foeId)});
+          else root.classList.add('foe-ko-fallback');
+          continue;
+        }
+        const key=bossSpriteKey(src,b.zone||g.zone,root.classList.contains('signal-controlled'));
         if(!key)continue;
         const id=root.dataset.foeId,mode=root.classList.contains('struck')?'hurt':phase==='foe'&&(!dash||dash.posed)&&(!attacker||id===attacker)?'attack':'idle';
         entries.push({root,key,mode,face:foeAtlasFace(key,mode),startedAt:mode==='idle'?key.length*331:mode==='hurt'?hurtStart():(dash?.poseAt||phaseAt)});

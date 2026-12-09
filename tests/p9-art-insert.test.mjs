@@ -110,8 +110,10 @@ test('P9 Trojan horse: cyberhell boss-frontier atlas reads the v2 file (same geo
   for(const z of ['th','asia','west'])assert.equal(sprites[`boss:${z}:boss-frontier`].src,`img/boss-combat-v1/${z}/boss-frontier.webp`);
 });
 
-test('P9 manifest fetch carries a new cache key in all three readers, so returning players do not keep the old atlas path',()=>{
-  for(const f of ['src/ui.js','src/battle-fx.js','src/combat-sprites.js'])assert.match(readFileSync(f,'utf8'),/combat-animation-v1\/manifest\.json\?v=night-v1-p9'?/,f);
+test('P9 manifest fetch carries a cache key shared by the battle UI and sprite renderer',()=>{
+  assert.match(readFileSync('src/combat-sprites.js','utf8'),/combat-animation-v1\/manifest\.json\?v=night-v1-p9[\w-]+/);
+  assert.match(readFileSync('src/ui.js','utf8'),/whenPoseCatalogReady\(\)/);
+  assert.match(readFileSync('src/battle-fx.js','utf8'),/loadPoseCatalog\(\)/);
 });
 
 import {VERDICT_ART,verdictSceneImage} from '../src/verdict-scene.js';
