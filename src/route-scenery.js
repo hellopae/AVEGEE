@@ -41,6 +41,14 @@ export function loadRouteScenery(scenery){
 const terrainCanvases=new LossWeakMap();
 const TERRAIN_CACHE_PIXELS=16_000_000;
 
+function drawTerrainImage(ctx,piece,x,y,w,h){
+  const {image,source}=piece;
+  if(source){
+    const [sx,sy,sw,sh]=source,iw=image.naturalWidth,ih=image.naturalHeight;
+    ctx.drawImage(image,sx*iw,sy*ih,sw*iw,sh*ih,x,y,w,h);
+  }else ctx.drawImage(image,x,y,w,h);
+}
+
 /** The camera translates finished tiles without resampling their source on each
  * frame. Bake at the actual backing density once the camera finishes zooming. */
 export function drawRouteTerrain(ctx,pieces,map,viewport,dpr,stable){
@@ -56,17 +64,21 @@ export function drawRouteTerrain(ctx,pieces,map,viewport,dpr,stable){
   }
   const visible=piece=>map.x+(piece.x+piece.w)*map.w>0&&map.y+(piece.y+piece.h)*map.h>0
     &&map.x+piece.x*map.w<viewport.width&&map.y+piece.y*map.h<viewport.height;
+  // Round map edges and translation separately in backing pixels. The tile size
+  // stays constant during a pan, and adjacent pieces share the same edge.
+  const ox=Math.round(map.x*dpr),oy=Math.round(map.y*dpr),mw=map.w*dpr,mh=map.h*dpr;
+  ctx.save();
+  ctx.setTransform(1,0,0,1,0,0);
   let built=false;
   for(const piece of pieces){
     if(!visible(piece))continue;
-    const left=map.x+piece.x*map.w,top=map.y+piece.y*map.h;
-    const right=map.x+(piece.x+piece.w)*map.w,bottom=map.y+(piece.y+piece.h)*map.h;
-    const x=Math.round(left),y=Math.round(top),w=Math.round(right)-x,h=Math.round(bottom)-y;
+    const left=Math.round(piece.x*mw),top=Math.round(piece.y*mh);
+    const width=Math.round((piece.x+piece.w)*mw)-left,height=Math.round((piece.y+piece.h)*mh)-top;
+    if(width<1||height<1)continue;
     let tile=cache.tiles.get(piece);
     if(!tile&&!built){
-      const width=Math.round(piece.w*map.w*dpr),height=Math.round(piece.h*map.h*dpr);
       const pixels=width*height;
-      if(pixels<=TERRAIN_CACHE_PIXELS&&width>=1&&height>=1&&width<=4096&&height<=4096){
+      if(pixels<=TERRAIN_CACHE_PIXELS&&width<=4096&&height<=4096){
         for(const [old,canvas] of cache.tiles){
           if(cache.pixels+pixels<=TERRAIN_CACHE_PIXELS)break;
           if(!visible(old)){
@@ -78,17 +90,20 @@ export function drawRouteTerrain(ctx,pieces,map,viewport,dpr,stable){
           tile=document.createElement('canvas');tile.width=width;tile.height=height;
           const raster=tile.getContext('2d');
           raster.imageSmoothingEnabled=true;raster.imageSmoothingQuality='high';
-          raster.drawImage(piece.image,0,0,width,height);
+          drawTerrainImage(raster,piece,0,0,width,height);
           cache.pixels+=pixels;built=true;
         }
       }
     }
     if(tile){
       cache.tiles.delete(piece);cache.tiles.set(piece,tile);
+      ctx.drawImage(tile,ox+left,oy+top);
+    }else{
+      ctx.imageSmoothingQuality='high';
+      drawTerrainImage(ctx,piece,ox+left,oy+top,width,height);
     }
-    ctx.imageSmoothingQuality=tile?'low':'high';
-    ctx.drawImage(tile||piece.image,x,y,w,h);
   }
+  ctx.restore();
 }
 /** fx = {time (ms, the view's own clock - it stands still while paused), reduced}: a tree piece sways unless motion is reduced. */
 export function drawSceneryPiece(ctx,piece,{x,y,w,h},viewport,hero=null,fx=null){
@@ -109,6 +124,6 @@ export function drawSceneryPiece(ctx,piece,{x,y,w,h},viewport,hero=null,fx=null)
   if(faded){ctx.save();ctx.globalAlpha=.4;}
   if(piece.crop){const iw=piece.image.naturalWidth||piece.image.width,ih=piece.image.naturalHeight||piece.image.height;   // N3b: one strip of a depth-striped picture
     ctx.drawImage(piece.image,piece.crop.a*iw,0,(piece.crop.b-piece.crop.a)*iw,ih,x0,y0,Math.round(right)-x0,Math.round(bottom)-y0);}
-  else ctx.drawImage(piece.image,x0,y0,Math.round(right)-x0,Math.round(bottom)-y0);
+  else drawTerrainImage(ctx,piece,x0,y0,Math.round(right)-x0,Math.round(bottom)-y0);
   if(faded)ctx.restore();
 }

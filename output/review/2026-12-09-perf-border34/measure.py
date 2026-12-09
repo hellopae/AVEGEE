@@ -29,12 +29,19 @@ MOUNT = """async ([to,x,y])=>{
   return true;
 }"""
 SAMPLER = """ms=>new Promise(resolve=>{
-  let first,last; const frames=[];
+  let first,last; const frames=[],longTasks=[];
+  const observer=new PerformanceObserver(list=>longTasks.push(...list.getEntries().map(e=>({at:e.startTime,ms:e.duration}))));
+  observer.observe({entryTypes:['longtask']});
   function tick(t){
     first??=t;
     if(last!==undefined)frames.push(t-last);
     last=t;
-    if(t-first<ms)requestAnimationFrame(tick);else resolve(frames);
+    if(t-first<ms)requestAnimationFrame(tick);
+    else{
+      longTasks.push(...observer.takeRecords().map(e=>({at:e.startTime,ms:e.duration})));
+      observer.disconnect();
+      resolve({frames,longTasks});
+    }
   }
   requestAnimationFrame(tick);
 })"""
@@ -49,7 +56,9 @@ SETUP = """async()=>{
   for(const d of document.querySelectorAll('dialog[open]'))d.close();
 }"""
 ZONE = """to=>{
-  if(G.zone!==to){Object.assign(G.player,G.harbourPoint()); G.moveZone(to);}
+  if(G.zone===to)return true;
+  Object.assign(G.player,G.harbourPoint());
+  return G.moveZone(to);
 }"""
 POINT = """async progress=>window.__dv.dungeonSnap(window.__dv.dungeonPoint(progress,window.__route),window.__route)"""
 CLICK = """async ([progress,zoom])=>{
@@ -62,13 +71,15 @@ CLICK = """async ([progress,zoom])=>{
 }"""
 BACKING = """()=>[...document.querySelectorAll('canvas')].filter(c=>c.getClientRects().length)
   .map(c=>[c.id||c.className,c.width,c.height,c.clientWidth,c.clientHeight])"""
-BATTLE = """async ()=>{
+BATTLE = """async()=>{
   G.mobs.length=0;
   Object.assign(G.player,{x:600,y:900,tx:600,ty:900});
   G.mobs.push({id:777,x:600,y:900,hp:300,kind:0});
   if(!G.startMobBattle(0))throw Error('Zone 4 battle fixture failed');
-  const entry=document.querySelector('script[type=module][src*="/ui.js"]').src;
-  (await import(entry)).openBattle();
+  if(!document.querySelector('.combat-arena')){
+    const entry=document.querySelector('script[type=module][src*="/ui.js"]').src;
+    (await import(entry)).openBattle();
+  }
 }"""
 WAIT = 750
 
@@ -87,12 +98,13 @@ def boot(page, url):
     start.click(timeout=60000)
     page.locator('[data-save-slot]').first.click()
     page.locator('#intro-skip').click(timeout=90000)
+    page.locator('#dlg').wait_for(state='hidden')
     page.evaluate(SETUP)
 
 
 def zone(page, name):
-    page.evaluate(ZONE, name)
-    page.wait_for_function("to=>G.zone===to&&!document.querySelector('dialog.asset-loading[open]')", arg=name)
+    assert page.evaluate(ZONE, name), f'Could not enter {name}'
+    page.wait_for_function("to=>G.zone===to&&!G.assetsLoading&&!G.pendingZone", arg=name, timeout=90000)
     page.wait_for_timeout(850)
     page.evaluate(SETUP)
 
@@ -109,7 +121,10 @@ def mount(page, route, progress):
 
 
 def unmount(page):
-    page.evaluate("()=>document.querySelector('#dlg[open]')?.close()")
+    page.evaluate("""()=>{
+      document.querySelector('#dlg[open]')?.close();
+      G.zoneTravel.active=null;
+    }""")
     page.wait_for_timeout(200)
 
 
@@ -151,17 +166,26 @@ def profile_summary(profile):
 
 def measure(page, cdp, args, data, name, action, ms):
     cap = page.evaluate(BACKING)
+    start = None
+    if name.startswith('border'):
+        start = page.evaluate("()=>Object.values(G.zoneTravel.active.position)")
+    if name == 'town1':
+        start = page.evaluate("()=>[G.player.x,G.player.y]")
     if args.profile:
         cdp.send('Profiler.enable')
         cdp.send('Profiler.setSamplingInterval', {'interval':1000})
         cdp.send('Profiler.start')
     action()
-    frames = page.evaluate(SAMPLER, ms)
-    result = dict(**summary(frames), canvas=cap, rawFrames=frames)
+    sample = page.evaluate(SAMPLER, ms)
+    frames = sample['frames']
+    result = dict(**summary(frames), canvas=cap, rawFrames=frames, longTasks=sample['longTasks'])
     if name.startswith('border'):
-        result['position']=page.evaluate("()=>G.zoneTravel.active.position")
+        result['position']=page.evaluate("()=>Object.values(G.zoneTravel.active.position)")
     if name == 'town1':
         result['position']=page.evaluate("()=>[G.player.x,G.player.y]")
+    if start is not None:
+        result['start']=start
+        assert math.dist(start,result['position']) > (.02 if name.startswith('border') else 30), result
     data['scenes'][name]=result
     print(args.phase,args.dpr,name,summary(frames),result.get('position'),flush=True)
     if args.profile:
@@ -180,9 +204,13 @@ def run_bench(page, cdp, args, data):
     page.wait_for_timeout(WAIT)
     measure(page,cdp,args,data,'town1',lambda: page.keyboard.down('ArrowUp'),7200)
     page.keyboard.up('ArrowUp')
-    for name,start,goal,ms in [('border-walk',.07,.24,4200),('border-bridge',.32,.47,3500)]:
+    for name,start,goal,ms in [('border-walk',.12,.24,4200),('border-bridge',.405,.535,3500)]:
         mount(page,'34',start)
-        measure(page,cdp,args,data,name,lambda: click_route(page,goal,args.route_zoom or page.evaluate('()=>window.__dv.BORDER_ZOOM[0]')),ms)
+        zoom = page.evaluate("""async()=>{
+          const {routeRow}=await import('./src/route-geometry.js');
+          return (routeRow(window.__route).zoomLevels||window.__dv.BORDER_ZOOM)[0];
+        }""")
+        measure(page,cdp,args,data,name,lambda: click_route(page,goal,zoom),ms)
         unmount(page)
     zone(page,'cyberhell')
     page.evaluate(BATTLE)
@@ -197,7 +225,7 @@ def main(p,args):
         context=browser.contexts[0]
         page=context.pages[0]
     else:
-        browser=p.chromium.launch(headless=args.headless, args=['--autoplay-policy=no-user-gesture-required'] + (['--single-process','--disable-gpu'] if args.headless else []))
+        browser=p.chromium.launch(headless=args.headless, args=['--autoplay-policy=no-user-gesture-required','--window-size=1600,1000'])
         context=browser.new_context(viewport={'width':1600,'height':900},device_scale_factor=args.dpr)
         page=context.new_page()
     errs=[]
@@ -207,11 +235,12 @@ def main(p,args):
         cdp.send('Emulation.setDeviceMetricsOverride',dict(width=1600,height=900,deviceScaleFactor=args.dpr,mobile=False))
     try:
         boot(page,None if args.cdp else f'{args.url}?mapdpr={args.dpr}')
-        if args.cdp and args.dpr == 2:
+        if args.cdp:
             page.evaluate("async()=>(await import('./src/graphics-setting.js')).setGraphicsMode('high')")
         data=dict(phase=args.phase,dpr=args.dpr,version=browser.version,view=page.evaluate(
             '()=>({w:innerWidth,h:innerHeight,dpr:devicePixelRatio,visibility:document.visibilityState})'),
             headless=args.headless,scenes={},errors=errs)
+        assert data['view'] == dict(w=1600,h=900,dpr=args.dpr,visibility='visible'), data['view']
         run_bench(page,cdp,args,data)
     finally:
         browser.close()
@@ -223,7 +252,6 @@ if __name__ == '__main__':
     parser.add_argument('dpr',type=int,choices=[1,2])
     parser.add_argument('--headless', action='store_true')
     parser.add_argument('--profile', action='store_true')
-    parser.add_argument('--route-zoom',type=float,default=None)
     parser.add_argument('--cdp')
     parser.add_argument('--url',default=os.environ.get('BASE','http://127.0.0.1:8799/index.html'))
     with sync_playwright() as playwright:

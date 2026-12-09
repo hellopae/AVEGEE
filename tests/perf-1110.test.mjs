@@ -59,3 +59,47 @@ test('map canvas density: scene.js asks graphics-setting for the cap (High = 2 b
   assert.match(gs, /q >= 1 && q <= 2/);
   assert.match(gs, /high: +Object\.freeze\(\{ mapDprCap: 2,/);
 });
+
+test('a town building is baked at backing density and reused through camera pans', async () => {
+  const oldImage=globalThis.Image,oldDocument=globalThis.document,rasters=[],draws=[];
+  globalThis.Image=class {
+    naturalWidth=40;
+    naturalHeight=40;
+    set src(value){this.url=value;this.onload();}
+  };
+  globalThis.document={createElement(){
+    const canvas={getContext:()=>({drawImage:(...args)=>rasters.push({canvas,args})})};
+    return canvas;
+  }};
+  try{
+    const {drawBuilding}=await import('../src/art.js');
+    const {resetAfterGpuLoss}=await import('../src/gpu-budget.js');
+    let offset=0;
+    const ctx={
+      canvas:{width:320,height:180},getTransform:()=>({a:2,b:0,c:0,d:2,e:offset,f:0}),
+      save(){},restore(){},setTransform(){},drawImage:(...args)=>draws.push(args),
+    };
+    const def={k:'raster-fixture',bx:40,by:45,bw:256};
+    const paint=()=>drawBuilding(ctx,def,0,1,true);
+    paint();paint();
+    assert.equal(rasters.length,1);
+    const [{canvas,args}]=rasters;
+    assert.deepEqual(args.slice(1),[0,0,40,40]);
+    assert.deepEqual(draws.at(-1),[canvas,60,50]);
+    offset=9;
+    paint();
+    assert.deepEqual(draws.at(-1),[canvas,69,50]);
+    assert.equal(rasters.length,1);
+    offset=400;
+    const shown=draws.length;
+    paint();
+    assert.equal(draws.length,shown,'offscreen building art is skipped');
+    offset=0;
+    resetAfterGpuLoss();
+    paint();paint();
+    assert.equal(rasters.length,2);
+  }finally{
+    if(oldImage===undefined)delete globalThis.Image;else globalThis.Image=oldImage;
+    if(oldDocument===undefined)delete globalThis.document;else globalThis.document=oldDocument;
+  }
+});

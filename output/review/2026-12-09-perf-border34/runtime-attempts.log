@@ -1,0 +1,28 @@
+python3 output/review/2026-12-09-perf-border34/measure.py before 2 --profile --url http://127.0.0.1:8800/index.html
+exit 1
+playwright._impl._errors.TargetClosedError: BrowserType.launch: Target page, context or browser has been closed
+[pid=89526][err] [1210/015550.219503:ERROR:third_party/crashpad/crashpad/util/mach/bootstrap.cc:65] bootstrap_check_in org.chromium.crashpad.child_port_handshake.89530.4039687.IAZVNXOUPFEVZCMU: Permission denied (1100)
+[pid=89526][err] [1210/015550.227733:ERROR:third_party/crashpad/crashpad/util/mach/bootstrap.cc:65] bootstrap_check_in org.chromium.crashpad.child_port_handshake.89528.4039685.GNCLJIUSYDKXUORB: Permission denied (1100)
+[pid=89526][err] [1210/015550.236279:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:208] open /Users/agapae/Library/Application Support/Google/Chrome for Testing/Crashpad/settings.dat: Operation not permitted (1)
+
+python3 output/review/2026-12-09-perf-border34/measure.py before 1 --profile --url http://127.0.0.1:8800/index.html
+exit 1
+playwright._impl._errors.TargetClosedError: BrowserType.launch: Target page, context or browser has been closed
+[pid=89534][err] [1210/015552.166494:ERROR:third_party/crashpad/crashpad/util/mach/bootstrap.cc:65] bootstrap_check_in org.chromium.crashpad.child_port_handshake.89538.4039740.LPFOBWHOHWTYOKBS: Permission denied (1100)
+[pid=89534][err] [1210/015552.173959:ERROR:third_party/crashpad/crashpad/util/mach/bootstrap.cc:65] bootstrap_check_in org.chromium.crashpad.child_port_handshake.89536.4039738.QAFDZNNLDSJWLRXD: Permission denied (1100)
+[pid=89534][err] [1210/015552.177068:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:208] open /Users/agapae/Library/Application Support/Google/Chrome for Testing/Crashpad/settings.dat: Operation not permitted (1)
+
+python3 output/review/2026-12-09-perf-border34/measure.py after 2 --profile --url http://127.0.0.1:8799/index.html
+exit 1
+playwright._impl._errors.TargetClosedError: BrowserType.launch: Target page, context or browser has been closed
+[pid=89544][err] [1210/015554.029351:ERROR:third_party/crashpad/crashpad/util/mach/bootstrap.cc:65] bootstrap_check_in org.chromium.crashpad.child_port_handshake.89548.4039793.KYKRNKKBGYLCDCTM: Permission denied (1100)
+[pid=89544][err] [1210/015554.036565:ERROR:third_party/crashpad/crashpad/util/mach/bootstrap.cc:65] bootstrap_check_in org.chromium.crashpad.child_port_handshake.89546.4039791.DWKCRZYFHLOOJHUK: Permission denied (1100)
+[pid=89544][err] [1210/015554.039553:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:208] open /Users/agapae/Library/Application Support/Google/Chrome for Testing/Crashpad/settings.dat: Operation not permitted (1)
+
+python3 output/review/2026-12-09-perf-border34/measure.py after 1 --profile --url http://127.0.0.1:8799/index.html
+exit 1
+playwright._impl._errors.TargetClosedError: BrowserType.launch: Target page, context or browser has been closed
+[pid=89551][err] [1210/015555.915730:ERROR:third_party/crashpad/crashpad/util/mach/bootstrap.cc:65] bootstrap_check_in org.chromium.crashpad.child_port_handshake.89555.4039827.EYTGWNXPKKZWVTEH: Permission denied (1100)
+[pid=89551][err] [1210/015555.925942:ERROR:third_party/crashpad/crashpad/util/mach/bootstrap.cc:65] bootstrap_check_in org.chromium.crashpad.child_port_handshake.89553.4039825.KBJANQLPDLGBUKAZ: Permission denied (1100)
+[pid=89551][err] [1210/015555.929239:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:208] open /Users/agapae/Library/Application Support/Google/Chrome for Testing/Crashpad/settings.dat: Operation not permitted (1)
+

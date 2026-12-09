@@ -1,5 +1,17 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {drawTerrainDetail,terrainDetailStats} from '../src/terrain-detail.js';
+
+test('an oversized town bitmap draws the visible source region at the original camera scale',()=>{
+ const old=globalThis.document,calls=[];
+ globalThis.document={};
+ try{
+  const image={width:2000,height:1000};
+  const ctx={canvas:{width:1600,height:900},getTransform:()=>({a:2,d:2,b:0,c:0,e:-199,f:-99}),
+    drawImage:(...args)=>calls.push(args)};
+  drawTerrainDetail(ctx,image,[0,0,2000,1000]);
+  assert.deepEqual(calls,[[image,99,49,801,451,99,49,801,451]]);
+ }finally{if(old===undefined)delete globalThis.document;else globalThis.document=old;}
+});
 test('terrain detail resamples once per device size, stays within the hard budget and avoids full-world zoom canvases',()=>{
  const old=globalThis.document;let builds=0;const blits=[];
  globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>({drawImage(){builds++;}})})};

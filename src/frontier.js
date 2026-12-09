@@ -31,6 +31,7 @@ import { walkStridePx, walkSlices, walkDrawDistance, WALK_GRACE_MS } from './wal
 import { frontierWalkable, frontierPath, frontierSegmentClear, liveBlockers } from './frontier-navigation.js';
 import { FRONTIER_COURTYARD_ART, FRONTIER_COURTYARD_SIZE } from './frontier-courtyard-art.js';
 import {gpuLossEpoch} from './gpu-budget.js';
+import {drawRouteTerrain} from './route-scenery.js';
 
 // ทางเดินและสิ่งกีดขวางแต่ละโซนอยู่ใน frontier-navigation.js
 const ADULT_H = 0.085;
@@ -157,6 +158,11 @@ export function makeFrontierWalk(cv, g, opts) {
     zoom=bindMapZoom({less:controls.firstElementChild,more:controls.lastElementChild,surface:cv,levels:COURTYARD_ZOOM});
   }
   const bgRec = loadImg(courtyard?.background || bg);
+  // Keep the authored image and cache its visible sections at backing resolution.
+  const courtyardTerrain=courtyard&&Array.from({length:6},(_,i)=>{
+    const x=(i%3)/3,y=Math.floor(i/3)/2,w=1/3,h=1/2;
+    return {image:bgRec.el,x,y,w,h,source:[x,y,w,h]};
+  });
   const foreground = (courtyard?.foreground || []).map(piece => ({ ...piece, image: loadImg(piece.src) }));
 
   const px = u => box.ox + u * box.w, py = v => box.oy + v * box.h;
@@ -299,7 +305,10 @@ export function makeFrontierWalk(cv, g, opts) {
       // = ค้างที่ ~12fps ตามวิดีโอของเจ้าของ) ตอนนี้ปรับขนาดครั้งเดียวลง canvas นอกจอ แล้วคัดลอก 1:1 ทุกเฟรม
       // คุณภาพภาพเท่าเดิม (ยังเป็น smoothing 'high' ครั้งเดียว) เปลี่ยนเฉพาะเมื่อขนาดจอเปลี่ยน
       const bw2 = Math.max(1, Math.round(w)), bh2 = Math.max(1, Math.round(h));
-      if (bw2 > 4096 || bh2 > 4096) {
+      if (courtyardTerrain) {
+        ctx.imageSmoothingEnabled = true;
+        drawRouteTerrain(ctx,courtyardTerrain,{x:box.ox,y:box.oy,w,h},{width:W,height:H},1,true);
+      } else if (bw2 > 4096 || bh2 > 4096) {
         bgCache = null;
         ctx.imageSmoothingEnabled = true;
         ctx.drawImage(im, box.ox, box.oy, box.w, box.h);

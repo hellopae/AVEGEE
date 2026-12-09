@@ -153,16 +153,16 @@ test('Route terrain keeps a high-density tile across camera pans and rebuilds it
   const canvas={getContext:()=>({drawImage:(...args)=>allocations.push([canvas,args])})};
   return canvas;
  };
- const ctx={canvas:{width:400},drawImage:(...args)=>painted.push(args)};
+ const ctx={canvas:{width:400},save(){},restore(){},setTransform(){},drawImage:(...args)=>painted.push(args)};
  const map={x:0,y:0,w:200,h:100},viewport={width:200,height:100};
  try{
   drawRouteTerrain(ctx,pieces,map,viewport,2,true);
   assert.equal(allocations.length,1,'at most one tile baked this frame');
   assert.deepEqual(allocations[0][1],[originals[0],0,0,200,200]);
   assert.equal(painted[1][0],originals[1],'a pending tile still uses the original');
-  drawRouteTerrain(ctx,pieces,{...map,x:-2},viewport,2,true);
+  drawRouteTerrain(ctx,pieces,{...map,x:-2.5},viewport,2,true);
   assert.equal(allocations.length,2);
-  assert.deepEqual(painted[2],[allocations[0][0],-2,0,100,100]);
+  assert.deepEqual(painted[2],[allocations[0][0],-5,0],'1:1 backing pixel blit, including half CSS pixel pans');
   drawRouteTerrain(ctx,pieces,map,viewport,2,false);
   assert.equal(painted[4][0],originals[0],'animated zoom uses the original');
   resetAfterGpuLoss();
