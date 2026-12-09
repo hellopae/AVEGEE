@@ -1,5 +1,5 @@
 // T5'/2-3 · Yomathat (the elder brother, Zone 1's boss) waits at the harbor and asks to go with Yama; the walk to Border 1-2 and the cage in the cave (Rae R2 A sections 5 and 6).
-// Text: Rae R2 part A (Output/Rae/2026-11-19-avegee-r2a-zone1-2.md). Thai lines are copied as written; the windows carry her English too. Replaces the old T5 (boss waits at the gate).
+// Text: Rae R2 part A (Output/Rae/2026-11-19-avegee-r2a-zone1-2.md). The cave uses Rae's English with the current Thai script and character design. Replaces the old T5 (boss waits at the gate).
 // Keys: `z1-yomathat-wait` (the scene after the win - it IS the Zone 1 "praise" beat of src/boss-guides.js, `boss-guide-th-praise`) · `boss-guide-th-welcome` (the answer "together") ·
 // `z1-frontier12-father` (the cave) · notices NY-1 / NY-2 / NF-1 / the reminder of 5.6.
 export const YOMATHAT = Object.freeze({ waitNotice:'z1-yomathat-wait', joinNotice:'z1-yomathat-join', caveNotice:'z1-frontier12-cave', remindNotice:'z1-yomathat-remind', fatherStory:'z1-frontier12-father',
@@ -28,23 +28,39 @@ export const YOMATHAT_STORIES = Object.freeze({
       + 'นิรา: "รับทราบค่ะ"'),
   ] },
   // 6.3 - the cave
-  [YOMATHAT.fatherStory]:{ title:'ผู้ที่ทำงานไม่สำเร็จ', pages:[
-    page(ART.cage, 'กรงเหล็กกลางถ้ำ',
+  [YOMATHAT.fatherStory]:{ title:'ผู้ที่ทำงานไม่สำเร็จ', en:{ title:'Those Who Fail Their Task' }, pages:[
+    { ...page(ART.cage, 'กรงเหล็กกลางถ้ำ',
       'บรรยาย: ลึกเข้าไปในถ้ำ แสงคบไฟสีส้มส่องให้เห็นกรงเหล็กสนิมที่ตั้งอยู่กลางลานหิน ทัณฑสูรนั่งขัดสมาธิอยู่ข้างใน กระบองหนามถูกวางไว้นอกกรง รอยช้ำเรียงบนไหล่และแขน เขาไม่เงยหน้าเมื่อเห็นยามา\n'
       + 'ทัณฑสูร: "ตัวกระเปี๊ยก ... ไม่ต้องมามอง ข้าไม่ได้ต้องการให้ใครมาเห็น"\n'
-      + 'บรรยาย: ร่างสูงใหญ่คลุมเสื้อคลุมยาวสีดำสนิทยืนอยู่ข้างกรง เงาของเขาทอดยาวทับพื้นถ้ำจนเกือบถึงรองเท้าของยามา เขาไม่ได้หันมา'),
-    page(ART.cage, 'ข้าไม่เรียกว่าลูก',
-      'บิดาของทัณฑสูร: "ผู้ที่ถือบัญชีแห่งสุวรรณภูมิ ท่านมาถึงเร็วกว่าที่ข้าคาด ข้าไม่ได้ขวางทางท่าน นี่เป็นเรื่องในบ้านของข้า"\n'
-      + 'บิดาของทัณฑสูร: "ข้าส่งเขาไปคุมทัพที่ชายแดนด้วยงานเดียว คือบุกให้สำเร็จ เขากลับมาโดยมีหมายตัดสินในมือ ข้าไม่เรียกผู้ที่ทำงานไม่สำเร็จว่าลูก ข้าเรียกว่าผู้ที่ยังต้องเรียนรู้"\n'
-      + 'ยมบาทน้อย: "ท่านครับ เขารับโทษตามหมายครบแล้วครับ การลงโทษซ้ำโดยไม่ผ่านศาล—"\n'
-      + 'บิดาของทัณฑสูร: "ไม่ใช่โทษตามหมาย ข้าไม่ได้ลงโทษ ข้าอบรม นี่คือบ้านของข้า ศาลของท่านไม่มีหมายมาถึงที่นี่"'),
-    page(ART.stop, 'ครั้งเดียวที่พี่ขอ',
+      + 'บรรยาย: ร่างสูงใหญ่ในผ้าคลุมม่วงเข้มปักทองยืนอยู่ข้างกรง เงาของเขาทอดยาวทับพื้นถ้ำจนเกือบถึงรองเท้าของยามา เขาไม่ได้หันมา'),
+      en:{ title:'The Iron Cage', line:
+        'Narration: Deep in the cave, torchlight shows a rusted iron cage at the centre of a stone yard. Tanthasura sits cross-legged inside, his spiked club laid outside the bars, bruises along his shoulders and arms. He does not look up when he sees Yama.\n'
+        + 'Tanthasura: "Little runt ... do not look. I did not ask anyone to come and see."\n'
+        + 'Narration: A tall figure in a dark purple cloak embroidered with gold stands beside the cage. His shadow stretches across the cave floor almost to Yama’s boots. He does not turn.' } },
+    { ...page(ART.cage, 'ข้าไม่เรียกว่าลูก',
+      'ทัณฑบดี: "ผู้ที่ถือบัญชีแห่งสุวรรณภูมิ ท่านมาถึงเร็วกว่าที่ข้าคาด ข้าไม่ได้ขวางทางท่าน นี่เป็นเรื่องในบ้านของข้า"\n'
+      + 'ทัณฑบดี: "ข้าส่งเขาไปคุมทัพที่ชายแดนด้วยงานเดียว คือบุกให้สำเร็จ เขากลับมาโดยมีหมายตัดสินในมือ ข้าไม่เรียกผู้ที่ทำงานไม่สำเร็จว่าลูก ข้าเรียกว่าผู้ที่ยังต้องเรียนรู้"\n'
+      + 'ยมบาทน้อย: "ท่านทัณฑบดีครับ เขารับโทษตามหมายครบแล้วครับ การลงโทษซ้ำโดยไม่ผ่านศาล—"\n'
+      + 'ทัณฑบดี: "ไม่ใช่โทษตามหมาย ข้าไม่ได้ลงโทษ ข้าอบรม นี่คือบ้านของข้า ศาลของท่านไม่มีหมายมาถึงที่นี่"'),
+      en:{ title:'I Do Not Call Him My Son', line:
+        'Thanthabodi: "Keeper of the ledger of Suvarnabhumi. You arrived sooner than I expected. I am not blocking your way. This is a matter inside my house."\n'
+        + 'Thanthabodi: "I sent him to command the army at the frontier with a single task: break through. He came back with a verdict in his hand. I do not call one who fails his task my son. I call him one who has yet to learn."\n'
+        + 'Yama: "Lord Thanthabodi, he has served his sentence in full. Punishing him again without a court—"\n'
+        + 'Thanthabodi: "It is not a sentence. I do not punish, I train. This is my house. Your court holds no writ that reaches here."' } },
+    { ...page(ART.stop, 'ครั้งเดียวที่พี่ขอ',
       'บรรยาย: ยามาก้าวไปข้างหน้าหนึ่งก้าว ฝ่ามือที่หนักและอุ่นวางลงบนไหล่เขาจากด้านหลัง\n'
       + 'ยมทัต: "น้อง หยุดก่อน เดี๋ยวพี่จัดการเอง"\n'
       + 'ยมบาทน้อย: "พี่ แต่เขา—"\n'
       + 'ยมทัต: "พี่รู้ พี่เห็นเหมือนกัน พี่เติบโตมากับความเข้มงวดแบบนี้ แต่ถ้าน้องก้าวเข้าไปตอนนี้ น้องจะเป็นผู้บุกบ้านเขา ไม่ใช่ผู้ตัดสิน ให้พี่ไปส่งน้องที่ประตูก่อน ที่เหลือพี่จะหาทางเอง"\n'
       + 'ทัณฑสูร: "...ตัวกระเปี๊ยก ไปได้ ข้าไม่ต้องการให้ใครสงสาร"\n'
       + 'บรรยาย: ยามากำหมัดแน่น แล้วคลายออกช้า ๆ เขาหันหลังเดินตามทางที่ยมทัตชี้ นิราเดินเป็นคนสุดท้าย หันไปมองกรงนั้นอีกครั้งก่อนลับโค้งถ้ำ'),
+      en:{ title:'The One Time I Ask', line:
+        'Narration: Yama steps forward once. A heavy, warm hand settles on his shoulder from behind.\n'
+        + 'Yomathat: "Brother, stop. I will handle this."\n'
+        + 'Yama: "Brother, but he—"\n'
+        + 'Yomathat: "I know. I see it too. I grew up under strictness like this. But if you step in now, you are the one who invaded his house, not the judge. Let me take you to the gate first. I will find my own way with the rest."\n'
+        + 'Tanthasura: "...Little runt, go. I do not need anyone’s pity."\n'
+        + 'Narration: Yama clenches his fist, then loosens it slowly. He turns and follows the path Yomathat points out. Nira walks last, looking back at the cage once more before the cave bends out of sight."' } },
   ] },
 });
 
