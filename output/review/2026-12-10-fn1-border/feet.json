@@ -1,0 +1,242 @@
+[
+  {
+    "label": "photo-1-merchant",
+    "scene": "west:cyberhell",
+    "target": [
+      1272,
+      385
+    ],
+    "near": [
+      1268,
+      377
+    ],
+    "counts": {
+      "closed": 1821,
+      "opened": 0
+    },
+    "feet": [
+      [
+        1272.5,
+        385.5
+      ],
+      [
+        1267.5,
+        380.5
+      ],
+      [
+        1268.5,
+        377.5
+      ]
+    ],
+    "baseAllowed": true,
+    "blocked": true
+  },
+  {
+    "label": "photo-2-terrace",
+    "scene": "west:cyberhell",
+    "target": [
+      652,
+      436
+    ],
+    "near": [
+      661,
+      427
+    ],
+    "counts": {
+      "closed": 1821,
+      "opened": 0
+    },
+    "feet": [
+      [
+        652.5,
+        436.5
+      ],
+      [
+        646.5,
+        426.5
+      ],
+      [
+        661.5,
+        427.5
+      ]
+    ],
+    "baseAllowed": true,
+    "blocked": true
+  },
+  {
+    "label": "border-12",
+    "scene": "th:asia",
+    "target": [
+      504,
+      583
+    ],
+    "near": [
+      506,
+      575
+    ],
+    "counts": {
+      "closed": 10072,
+      "opened": 0
+    },
+    "feet": [
+      [
+        504.5,
+        583.5
+      ],
+      [
+        504.5,
+        576.5
+      ],
+      [
+        506.5,
+        575.5
+      ]
+    ],
+    "baseAllowed": true,
+    "blocked": true
+  },
+  {
+    "label": "border-23",
+    "scene": "asia:west",
+    "target": [
+      993,
+      751
+    ],
+    "near": [
+      1018,
+      754
+    ],
+    "counts": {
+      "closed": 6088,
+      "opened": 0
+    },
+    "feet": [
+      [
+        993.5,
+        751.5
+      ],
+      [
+        997.5,
+        742.5
+      ],
+      [
+        1018.5,
+        754.5
+      ]
+    ],
+    "baseAllowed": true,
+    "blocked": true
+  },
+  {
+    "label": "courtyard-th",
+    "scene": "th",
+    "target": [
+      238,
+      480
+    ],
+    "near": [
+      248,
+      479
+    ],
+    "feet": [
+      [
+        238.5,
+        480.5
+      ],
+      [
+        246.5,
+        480.5
+      ],
+      [
+        248.5,
+        479.5
+      ]
+    ],
+    "baseAllowed": true,
+    "blocked": true
+  },
+  {
+    "label": "courtyard-asia",
+    "scene": "asia",
+    "target": [
+      80,
+      508
+    ],
+    "near": [
+      80,
+      506
+    ],
+    "feet": [
+      [
+        80.5,
+        508.5
+      ],
+      [
+        80.5,
+        506.5
+      ],
+      [
+        80.5,
+        506.5
+      ]
+    ],
+    "baseAllowed": true,
+    "blocked": true
+  },
+  {
+    "label": "courtyard-west",
+    "scene": "west",
+    "target": [
+      638,
+      725
+    ],
+    "near": [
+      638,
+      715
+    ],
+    "feet": [
+      [
+        638.5,
+        725.5
+      ],
+      [
+        643.5,
+        720.5
+      ],
+      [
+        638.5,
+        715.5
+      ]
+    ],
+    "baseAllowed": true,
+    "blocked": true
+  },
+  {
+    "label": "courtyard-cyberhell",
+    "scene": "cyberhell",
+    "target": [
+      459,
+      676
+    ],
+    "near": [
+      463,
+      673
+    ],
+    "feet": [
+      [
+        459.5,
+        676.5
+      ],
+      [
+        462.5,
+        672.5
+      ],
+      [
+        463.5,
+        673.5
+      ]
+    ],
+    "baseAllowed": true,
+    "blocked": true
+  }
+]

@@ -6,7 +6,7 @@ import {bindMapZoom} from './map-zoom-controls.js?v=20261030-b12-fx';
 import {createRouteFlow} from './route-flow.js?v=20261030-b12-fx';
 import {mapActorHeight,routeCharacterScale} from './character-scale.js';
 import {ROUTE_FOREGROUND,drawRouteForeground} from './route-occlusion.js';
-import {loadRouteScenery,drawSceneryPiece} from './route-scenery.js';
+import {loadRouteScenery,drawSceneryPiece,compareSceneryDepth} from './route-scenery.js';
 import {createFrontierNavigation} from './dungeon-navigation.js';
 import {drawFrontierAmbient,drawFrontierTree,drawFrontierWeather} from './frontier-ambient.js';
 import {FRONTIER_WORLD,frontierActorHeight,frontierCameraTarget,FRONTIER_CINEMATIC} from './frontier-view-metrics.js';
@@ -326,6 +326,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
   const limit=()=>{const s=dungeonStatus(g);return s?.ready||s?.checkpoint>=points.length?1:points[s?.checkpoint||0]-DUNGEON_GATE_GAP;};
   const saved=g.zoneTravel.active.position;
   position=dungeonSnap(saved?[saved.x,saved.y]:point(0),routeId,limit());
+  dirty=!!saved && (position[0]!==saved.x || position[1]!==saved.y);
   // Q4-1: remount (after a battle, a menu, a reload) must not stack Nira on Yama; she stands at her normal walking gap.
   follower=dungeonFollowerRest(position,routeId,limit());trail=[[...follower]];
   guidePosition=g.zoneTravel.active.guidePosition?[g.zoneTravel.active.guidePosition.x,g.zoneTravel.active.guidePosition.y]:[position[0]+.04,position[1]+.014];
@@ -527,7 +528,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     const hero=position,nira=follower;
     const actors=[{p:hero,kind:'yama'},{p:nira,kind:'nira'},...routeRow(routeId).ambient.trees.map(tree=>({p:[tree.x,tree.y],kind:'tree',tree}))];
     if(scenery){
-      for(const piece of scenery.foreground)actors.push({p:[0,piece.depth],kind:'scenery',piece});
+      for(const piece of scenery.foreground)actors.push({p:[0,piece.depth],kind:'scenery',piece,foreground:true});
     }else if(!routeLayout.scenery){
       for(const foreground of ROUTE_FOREGROUND[routeId]||[])actors.push({p:[0,foreground.depth],kind:'foreground',foreground});
     }
@@ -537,7 +538,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     if(challengeStandeeShown()&&(camp||!BREACH_ART.caveInterior[g.zone])){actors.push({p:camp?.position||captainCave?.position||dungeonGuideAnchor(g),kind:'challenge'});}
     if(merchantShown())actors.push({p:merchantSpot,kind:'merchant'});
     if(bossGuideFollowing(g))actors.push({p:guidePosition,kind:'guide',following:true});
-    actors.sort((a,b)=>a.p[1]-b.p[1]).forEach(a=>{
+    actors.sort((a,b)=>compareSceneryDepth(a.p[1],b.p[1],!!a.foreground,!!b.foreground)).forEach(a=>{
       if(a.kind==='scenery'){drawSceneryPiece(ctx,a.piece,mapRect,viewport,hero,{time:t,reduced:reduced.matches});return;}
       if(a.kind==='foreground'){drawRouteForeground(ctx,image,a.foreground,mapRect);return;}
       const p=screenPoint(a.p),h=frontierActorHeight(a.kind,cam.scale,routeId),animationTime=reduced.matches?0:t;

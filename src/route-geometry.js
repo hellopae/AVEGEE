@@ -9,6 +9,7 @@ import {FRONTIER_MIX} from './frontier-fx-mix.js';
 import {BORDER34_CHECKPOINT_VERTEX,BORDER34_TREES} from './frontier-walkmask-west-cyberhell.js';
 import {BORDER23_CHECKPOINT_VERTEX} from './frontier-walkmask-asia-west.js';
 import {FRONTIER_CORRIDOR_MASK} from './frontier-walkmask-th-asia.js';
+import {FN1_ROUTE_RAILS} from './frontier-border-rails.js';
 // M2 R1 — ROUTE GEOMETRY: one row per frontier route (the walk between two cities).
 //
 // Route 'th:asia' (Zone 1-2) is the reference: a 31-point trail on one full-screen picture, three checkpoints on trail
@@ -57,6 +58,7 @@ export const ROUTE_GEOMETRY = {
   'asia:west': row('asia:west', {
     enabled:true, geometryVersion:2, background:'img/frontier-route/zone2-3-v5/overview.webp', foes:[6,7,9],
     ...BORDER23_LAYOUT,
+    scenery:{...BORDER23_LAYOUT.scenery,layers:[...BORDER23_LAYOUT.scenery.layers,...FN1_ROUTE_RAILS['2-3']]},
     captainCave:{zone:'asia',breachKey:'asiaRageBreach',position:[.55,.72],interactReach:.055},
     corridor:BORDER23_REDRAW_CORRIDOR, checkpointVertex:BORDER23_CHECKPOINT_VERTEX, pads:[], walkMask:BORDER23_WALK_MASK,
     // B23-REDRAW: water flow is traced on v4; retain original falls as author anchors.
@@ -69,6 +71,7 @@ export const ROUTE_GEOMETRY = {
   'west:cyberhell': row('west:cyberhell', {
     enabled:true, geometryVersion:2, background:'img/frontier-route/zone3-4-v3/overview.webp', foes:[10,11,12],
     ...BORDER34_LAYOUT,
+    scenery:{...BORDER34_LAYOUT.scenery,layers:[...BORDER34_LAYOUT.scenery.layers,...FN1_ROUTE_RAILS['3-4']]},
     corridor:BORDER34_REDRAW_CORRIDOR, checkpointVertex:BORDER34_CHECKPOINT_VERTEX, pads:[], walkMask:BORDER34_WALK_MASK,
     ambient:{trees:[],bakedTrees:BORDER34_TREES,waterfalls:[],flowUrl:'img/frontier-route/zone3-4-v3-flow.webp',leafArea:null,snowArea:null,rainArea:null,...mixAmbient('west:cyberhell'),
       treeArt:{white:'img/theme-v4/town-tree-snow-th-v1.webp',teal:'img/frontier-route/tree-pine-v2.webp',purple:'img/theme-v4/town-tree-cyberhell-v1.webp'},

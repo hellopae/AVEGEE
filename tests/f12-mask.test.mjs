@@ -18,7 +18,7 @@ test('F12: every corrected vertex and every segment stays within owner mask',()=
  for(let i=1;i<DUNGEON_CORRIDOR.length;i++)assert.ok(dungeonSegmentClear(DUNGEON_CORRIDOR[i-1],DUNGEON_CORRIDOR[i]),`segment ${i-1}`);
 });
 test('F12: red ground rejects clicks and movement never tunnels through a cliff',()=>{
- const railCaps=[[400,544]].map(pixel);   // N1: the owner's w1 draws the plaza edge through the torch pillar caps (494,382) (504,583) (502,589), so those three are floor now
+ const railCaps=[[400,544],[494,382],[504,583],[502,589]].map(pixel);
  for(const p of [[.05,.5],[.65,.53],[.5,.1],[.93,.3],...railCaps]){assert.equal(dungeonWalkable(p),false);assert.deepEqual(dungeonPath(start,p),[]);}
  const moved=dungeonMove(start,[.65,.53]);assert.ok(dungeonWalkable(moved));assert.ok(dungeonPath(start,moved).length,'long input can slide around a bend on connected floor');
  const bank=pixel([673,396]),stopped=dungeonMove(bank,pixel([673,490]));

@@ -311,10 +311,10 @@ test('a controlled reaper of a seized zone says only Rae\'s one line when touche
 });
 test('the UI is wired (source check - the browser is not opened here): the frontier exit leads back through walkBackTarget, the harbour says it is locked, the walk back is a journey of its own', () => {
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
-  assert.ok(ui.includes("const back = walkBackTarget(g); if (back) { FW.destroy(); startWalkBack(back); return; }")); assert.ok(ui.includes("startMapJourney(to, 'walk')")); assert.ok(ui.includes("keepBorder=mode==='dungeon'"));
+  assert.match(ui, /frontierExitAccess\(g,id\)/); assert.match(ui, /mode === 'walk'\) \{ FW.destroy\(\); startWalkBack\(to\); \}/);
+  assert.ok(ui.includes("startMapJourney(to, 'walk')")); assert.ok(ui.includes("keepBorder=mode==='dungeon'"));
   const translations = readFileSync(new URL('../src/i18n.js', import.meta.url), 'utf8');
   assert.ok(translations.includes('The harbour has been locked from outside.'));
-  assert.ok(ui.includes("const routeOpen = () => openDungeonRoutes(g).length > 0 || !!walkBackTarget(g);"));
   assert.match(ui, /if \(Object\.values\(Z4G_KEYS\.restored\)\.includes\(pending\.key\)\) sfx\('restore'\);/);
 });
 test('the walk back goes through the same journey object as the boat / dungeon (beginMapTravel mode "walk" -> finishMapTravel): refused away from the gate or out of order, then the zone changes', async () => {

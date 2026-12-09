@@ -1,0 +1,43 @@
+FN1 / GT1 / GT2 — ผลทดสอบใน worktree
+HEAD bec6d625 · main ขณะตรวจ release b4db1413
+
+$ node --test --test-concurrency=6 tests/{fn1-border,c6-border23-owner-mask,b34-border34-owner-mask,n1-border-walking,n3b,t8c-return,t5-gate,t6-cerberus,e2-frontier-nav,p5-map-exits,b34-border34-input,zone-travel-game,zone-travel,30d,f12-mask}.test.mjs
+ℹ canvas left asia -> th; canvas lower + three resolved encounters + far gate asia -> west
+ℹ canvas left west -> asia; canvas lower + three resolved encounters + far gate west -> cyberhell
+ℹ tests 138
+ℹ pass 138
+ℹ fail 0
+ℹ cancelled 0
+
+$ node --test --test-concurrency=6 tests/{t8c-return,t5-gate,t6-cerberus}.test.mjs
+ℹ tests 26
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+
+$ node --test --test-concurrency=6 tests/{balance2,battle-camera,c1-combat-skills}.test.mjs
+✔ BALANCE-2 changed runtime modules share release identities; stylesheet is versioned (208.153444ms)
+✔ M1 wiring: only .cam-world is transformed; HUD stays outside; release module and stylesheet identities agree in both entry pages (634.652733ms)
+✖ C1 imported release aliases and review entry share the changed modules and stylesheet (366.177814ms)
+ℹ tests 42
+ℹ pass 41
+ℹ fail 1
+C1 ตกด้วย alias เก่าของ krata-qte.js ทั้งบน main b4db1413 และ worktree เมื่อทดสอบซ้ำ
+
+$ python3 scripts/build-border-walkmask-n1.py --check
+
+exit 0
+$ python3 -m py_compile scripts/fn1_border_art.py scripts/fn1-browser-evidence.py
+exit 0
+Regeneration: WebP 8 ชิ้นและ JS ที่สร้างจากภาพ 1 ไฟล์ตรงกันทุกไบต์
+Version coverage: โมดูลที่เปลี่ยน 15 ไฟล์มี ?v=fn1-gt หรือ suffix -fn1-gt
+
+$ python3 scripts/fn1-browser-evidence.py
+
+Chromium launch: MachPortRendezvousServer bootstrap_check_in denied (1100)
+
+คำขอ launch นอก sandbox: approval request failed
+
+$ node --test --test-concurrency=6 tests/*.test.mjs
+
+รอผลชุดเต็มหลังแก้ version ของ UI

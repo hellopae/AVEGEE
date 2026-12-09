@@ -1,5 +1,6 @@
 import { FRONTIER_NAV_SOURCE } from './frontier-navigation-source.js';
 import { FRONTIER_COURTYARD_NAV } from './frontier-courtyard-nav.js';
+import { FRONTIER_COURTYARD_SIZE } from './frontier-courtyard-art.js';
 
 export const FRONTIER_NAV = {...FRONTIER_NAV_SOURCE, ...FRONTIER_COURTYARD_NAV};
 
@@ -32,6 +33,22 @@ function nearest(zone,x,y,cells) {
  for(let i=0;i<cells.length;i++) if(cells[i]) {
   const dd=((i%SIZE+.5)/SIZE-x)**2+((Math.floor(i/SIZE)+.5)/SIZE-y)**2;
   if(dd<d){best=i;d=dd;}
+ }
+ return best;
+}
+export function frontierSnap(zone,x,y) {
+ if(frontierWalkable(zone,x,y)) return [x,y];
+ const i=nearest(zone,x,y,grid(zone));
+ if(i<0) return null;
+ const [w,h]=FRONTIER_COURTYARD_SIZE;
+ let best=[(i%SIZE+.5)/SIZE,(Math.floor(i/SIZE)+.5)/SIZE];
+ const distance=(a,b)=>Math.hypot((a-x)*w,(b-y)*h);
+ let d=distance(...best);
+ for(let row=Math.max(0,Math.floor(y*h-d));row<Math.min(h,y*h+d);row++){
+  for(let col=Math.max(0,Math.floor(x*w-d));col<Math.min(w,x*w+d);col++){
+   const a=(col+.5)/w,b=(row+.5)/h,next=distance(a,b);
+   if(next<d&&frontierWalkable(zone,a,b)){best=[a,b];d=next;}
+  }
  }
  return best;
 }

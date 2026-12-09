@@ -54,7 +54,7 @@ test('no exit buttons are left anywhere (markup, css, handlers)',()=>{
   assert.match(dv,/data-action="menu"/,'the bag icon stays');
   // Every exit goes through exitStep (one latch for all three scene kinds).
   assert.match(ui,/exitStep\(\{ at: nearRoomExit\(R\.pos\(\), exit\)/);
-  assert.match(strip(read('../src/frontier.js')),/exitStep\(\{ at: atFrontierGate\(P\)/);
+  assert.match(strip(read('../src/frontier.js')),/exitStep\(\{ at:atCourtyardExit\(P,exit\)/);
   assert.match(dv,/dungeonStartDeparture\(g,startLatch/);
   assert.match(strip(read('../src/room.js')),/drawExitMarker\(ctx, px\(e\.x\), py\(e\.y\)/,'rooms draw the floor arrow');
 });
@@ -72,13 +72,13 @@ test('station rooms: the exit zone never swallows the working spot, training spo
   assert.ok(rooms>=40);
 });
 
-test('frontier post: exits sit on the old button spots; start is not on an exit; labels reuse the old copy',()=>{
+test('frontier post: top and lower exits keep the old spots and lock notice',()=>{
   assert.equal(fr.atFrontierGate({x:.485,y:.35}),false);assert.equal(fr.atFrontierExit({x:.485,y:.35}),false,'start is neither');
   assert.equal(fr.atFrontierGate({x:.5,y:.19}),true);assert.equal(fr.atFrontierExit({x:fr.FRONTIER_EXIT[0],y:fr.FRONTIER_EXIT[1]}),true);
   assert.equal(fr.atFrontierGate({x:.5,y:.19+.06}),false,'trigger is tighter than the old .09 button reach');
   assert.ok(fr.FRONTIER_EXIT_TRIGGER<.09);
   const ui=read('../src/ui.js');
-  assert.match(ui,/ออกนอกชายแดน · เส้นทางโซน 2/);assert.match(ui,/ทางนอกชายแดน · ยังไม่เปิด/);assert.match(ui,/ออกนอกชายแดน · ดินแดนถัดไป/);
+  assert.match(ui,/ทางนอกชายแดนยังไม่เปิด/);
 });
 
 const newGame=()=>{const g=createGame();g.save=()=>true;g.onChange=()=>{};g.coin=10000;return g;};

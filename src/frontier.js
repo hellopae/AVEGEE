@@ -27,9 +27,11 @@ import { t as tr } from './i18n.js';
 import { drawStandee, drawHeroWalk } from './art.js';
 import { walkDirection } from './walk-direction.js';
 import { walkStridePx, walkSlices, walkDrawDistance, WALK_GRACE_MS } from './walk-motion.js';
-import { frontierWalkable, frontierPath, frontierSegmentClear, liveBlockers } from './frontier-navigation.js';
+import { frontierWalkable, frontierPath, frontierSegmentClear, frontierSnap, liveBlockers } from './frontier-navigation.js';
 import { FRONTIER_COURTYARD_ART, FRONTIER_COURTYARD_SIZE } from './frontier-courtyard-art.js';
+import { courtyardExits, FRONTIER_EXIT_TRIGGER, FRONTIER_GATE, FRONTIER_LOWER_EXIT } from './frontier-courtyard-nav.js';
 import {gpuLossEpoch} from './gpu-budget.js';
+import {compareSceneryDepth, stripPiece} from './route-scenery.js';
 
 // ทางเดินและสิ่งกีดขวางแต่ละโซนอยู่ใน frontier-navigation.js
 const ADULT_H = 0.085;
@@ -37,15 +39,16 @@ const HERO_H = ADULT_H * characterScale('yama');
 const MOB_H = 0.088;
 const BOSS_H = 0.1725; // authored/boss scale stays at the former 0.115 * 1.5
 const REACH = 0.09;                 // ระยะเดินเข้าใกล้ศัตรูแล้วปุ่ม "เริ่มต่อสู้" โผล่เหนือหัวตัวนั้น
-const GATE = [0.5, 0.19], NIRA = [0.575, 0.265], GUARD = [0.43, 0.265];
-export const FRONTIER_EXIT = Object.freeze([.5,.90]);
+const GATE = FRONTIER_GATE.point, NIRA = [0.575, 0.265], GUARD = [0.43, 0.265];
+export const FRONTIER_EXIT = Object.freeze(FRONTIER_LOWER_EXIT.point);
 export const nearFrontierExit = p => Math.hypot(p.x-FRONTIER_EXIT[0],p.y-FRONTIER_EXIT[1])<=REACH;
 export const nearFrontierGate = p => Math.hypot(p.x - GATE[0], p.y - GATE[1]) <= REACH;
 // P5: ปุ่มกลับเข้าโซน/ออกนอกชายแดนถูกตัดแล้ว — เดินถึงวงนี้ = ออกเลย · วงแคบกว่า REACH เดิม
 // (REACH .09 ของประตูบนทับระยะคุยกับนิรา — ยืนคุยนิราแล้วโดนเตะออกไม่ได้) ยังเป็นจุดเดียวกับที่ปุ่มเคยอยู่
-export const FRONTIER_EXIT_TRIGGER = 0.055;
-export const atFrontierGate = p => Math.hypot(p.x - GATE[0], p.y - GATE[1]) <= FRONTIER_EXIT_TRIGGER;
-export const atFrontierExit = p => Math.hypot(p.x - FRONTIER_EXIT[0], p.y - FRONTIER_EXIT[1]) <= FRONTIER_EXIT_TRIGGER;
+export { FRONTIER_EXIT_TRIGGER, courtyardExits };
+const atCourtyardExit = (p, {point:[x,y], radius:[rx,ry]}) => Math.hypot((p.x-x)/rx,(p.y-y)/ry)<=1;
+export const atFrontierGate = p => atCourtyardExit(p,FRONTIER_GATE);
+export const atFrontierExit = p => atCourtyardExit(p,FRONTIER_LOWER_EXIT);
 export const frontierAnchors = zone => ({ GATE, NIRA:zone === 'cyberhell' ? [0.548,0.30] : NIRA, GUARD:zone === 'cyberhell' ? [0.46,0.30] : GUARD });
 export const nearFrontierNira = (p, zone = 'th') => { const {NIRA} = frontierAnchors(zone); return Math.hypot(p.x - NIRA[0], p.y - NIRA[1]) <= REACH; };
 const SPAWN_EVERY = 2600;           // ลองสร้างศัตรูใหม่ทุกเท่านี้ (ms) ถ้ายังไม่เต็มจอ
@@ -118,9 +121,9 @@ export function releasedFrontierBoss(g, { guide = false, invasion = false } = {}
 }
 
 export function makeFrontierWalk(cv, g, opts) {
-  const {GATE,NIRA,GUARD} = frontierAnchors(g.zone);
+  const {NIRA,GUARD} = frontierAnchors(g.zone);
   // kinds = ดัชนีของ MOB.kinds ที่ใช้ได้ในโซนนี้ (g.zoneDef().mobs — ui.js กรองมาให้แล้ว)
-  const { bg, kinds, wave, alive, fab, nira, challenge, guide, onGate, onExit } = opts;
+  const { bg, kinds, wave, alive, fab, nira, challenge, guide, exitAction } = opts;
   const invasion = breachApproachActors(g.zone, opts.invasionKey);
   const sess = frontierSession(invasion.length ? `${g.zone}:${opts.invasionKey}` : g.zone);
   if (invasion.length) sess.enemies = invasion;
@@ -132,7 +135,9 @@ export function makeFrontierWalk(cv, g, opts) {
   const challengeBoss = !guideBoss&&!challengeCampForZone(g.zone)&&!captainCaveForZone(g.zone) && !invasion.length && g.challengeUnlocked?.() ? CHALLENGE_STAND[g.zone] : null;
   const releasedBoss=challengeCampForZone(g.zone)||captainCaveForZone(g.zone)?null:releasedFrontierBoss(g,{guide:!!guideBoss,invasion:!!invasion.length});
   const P = sess.player;
-  if (!frontierWalkable(g.zone, P.x, P.y)) { P.x = .485; P.y = .35; }
+  if (!frontierWalkable(g.zone, P.x, P.y)) {
+    [P.x,P.y] = frontierSnap(g.zone,P.x,P.y) || [.485,.35];
+  }
   let route = P.tx == null ? [] : frontierPath(g.zone,[P.x,P.y],[P.tx,P.ty]);
   const routes = new Map();
   const KEY = {};
@@ -161,7 +166,8 @@ export function makeFrontierWalk(cv, g, opts) {
   };
   let replanAt = 0;
   // P5: เปิดหน้ามายืนที่จุดออกอยู่แล้ว (เพิ่งกลับจากเส้นทาง/ศึก) ไม่เด้งออก — ต้องเดินออกจากวงก่อน
-  let gateLatched = true, exitLatched = true;
+  const exits = courtyardExits(g.zone,!!invasion.length).map(exit => ({...exit, latched:true}));
+  let leaving = false;
 
   function spawnOne() {
     if (invasion.length) return;
@@ -253,15 +259,23 @@ export function makeFrontierWalk(cv, g, opts) {
       if (dd <= REACH && dd < bestD) { bestD = dd; bestId = en.id; }
     }
     nearId = bestId;
-    // P5: เดินถึงประตูบน = กลับโซน · เดินถึงทางล่าง = ออกนอกชายแดน (ไม่ trigger ขณะสู้/ฟื้นตัว/ถูกทำลายแล้ว)
-    const blocked = dead || !!g.battle || !!g.pendingRecovery;
-    const gs = exitStep({ at: atFrontierGate(P), latched: gateLatched, blocked });
-    gateLatched = gs.latched;
-    const es = exitStep({ at: !invasion.length && atFrontierExit(P), latched: exitLatched, blocked });
-    exitLatched = es.latched;
-    const fire = gs.fire ? onGate : es.fire ? onExit : null;
-    if (gs.fire) { P.x = .485; P.y = .35; }   // ออกทางประตูบน → เข้าครั้งหน้าเริ่มที่จุดเริ่มเดิม ไม่ใช่ยืนค้างที่ประตู
-    if (fire) { P.tx = null; P.ty = null; route = []; for (const k of Object.keys(KEY)) KEY[k] = false; queueMicrotask(() => { if (!dead) fire(); }); }
+    const blocked = dead || leaving || !!(g.battle || g.pendingRecovery || g.over || g.travelLoading || g.mapTravel);
+    for (const exit of exits) {
+      const action = exitAction?.(exit.id);
+      const fire = action?.open ? action.run : action?.onLocked;
+      const next = exitStep({ at:atCourtyardExit(P,exit), latched:exit.latched, blocked:blocked || !fire });
+      exit.latched = next.latched;
+      if (!next.fire) continue;
+      leaving = true;
+      if (exit.id === 'gate') [P.x,P.y] = [.485,.35];
+      P.tx = P.ty = null; route = [];
+      for (const k of Object.keys(KEY)) KEY[k] = false;
+      queueMicrotask(() => {
+        leaving = false;
+        if (!dead && alive()) fire();
+      });
+      break;
+    }
   }
 
   function draw(t) {
@@ -306,18 +320,29 @@ export function makeFrontierWalk(cv, g, opts) {
     if (bgRec.ok && !courtyard) drawFrontierAtmosphere(ctx,g.zone,box,t,!!reducedMotion?.matches);
     const weather = { zone: g.zone, time: t, reduced: !!reducedMotion?.matches, x: box.ox, y: box.oy, w: box.w, h: box.h };
     const U = unit();
-    // P5: ลูกศรทางออกบนพื้น (ไม่มีปุ่ม) — ประตูบนชี้ขึ้น · ทางล่างชี้ลง · ทางล่างจางกว่าถ้าเส้นทางนอกชายแดนยังไม่เปิด
-    const reduced = !!reducedMotion?.matches, r = FRONTIER_EXIT_TRIGGER;
-    drawExitMarker(ctx, px(GATE[0]), py(GATE[1]), { rx: r * box.w, ry: r * box.h, dir: [0, -1], u: U, t, alpha: 0.9, reduced });
-    if (!invasion.length) drawExitMarker(ctx, px(FRONTIER_EXIT[0]), py(FRONTIER_EXIT[1]), { rx: r * box.w, ry: r * box.h, dir: [0, 1], u: U, t, alpha: opts.exitOpen?.() === false ? 0.45 : 0.9, reduced });
+    const reduced = !!reducedMotion?.matches;
+    for (const {id, point:[x,y], radius:[rx,ry], dir} of exits) {
+      const open = exitAction?.(id)?.open ?? id === 'gate';
+      drawExitMarker(ctx, px(x), py(y), { rx:rx*box.w, ry:ry*box.h, dir, u:U, t, alpha:open ? 0.9 : 0.45, reduced });
+    }
     const acts = [];
     if (bgRec.ok) {
       const [artWidth, artHeight] = FRONTIER_COURTYARD_SIZE;
       const scaleX = box.w / artWidth, scaleY = box.h / artHeight;
-      for (const { x, y, sortY, image } of foreground) {
+      for (const { x, y, sortY, image, stripDepth } of foreground) {
         if (!image.ok) continue;
         const im = image.el;
-        acts.push({ y: sortY, fn: () => {
+        if (stripDepth) {
+          const strips = stripPiece({x,w:im.naturalWidth},stripDepth,im.naturalWidth,artHeight);
+          for (const {x:left,w,depth,crop} of strips) {
+            acts.push({ y:depth, foreground:true, fn:() => {
+              const x0=Math.round(px(left/artWidth)), x1=Math.round(px((left+w)/artWidth));
+              ctx.drawImage(im,crop.a*im.naturalWidth,0,w,im.naturalHeight,x0,py(y/artHeight),x1-x0,im.naturalHeight*scaleY);
+            } });
+          }
+          continue;
+        }
+        acts.push({ y: sortY, foreground:true, fn: () => {
           ctx.drawImage(im, px(x / artWidth), py(y / artHeight), im.naturalWidth * scaleX, im.naturalHeight * scaleY);
         } });
       }
@@ -355,7 +380,7 @@ export function makeFrontierWalk(cv, g, opts) {
     } });
     if(actorStanding(g.guard)) acts.push({ y: GUARD[1], fn: () => drawStandee(ctx, 'crew-guard', px(GUARD[0]), py(GUARD[1]), U * ADULT_H * characterScale('guard'), t, '🛡️') });
     acts.push({ y: NIRA[1], fn: () => drawStandee(ctx, 'crew-nira', px(NIRA[0]), py(NIRA[1]), U * ADULT_H * characterScale('nira'), t, '📋', -1) });   // E8: -1 keeps her looking the way she always has here (the standee now follows face > 0 = right)
-    acts.sort((a, b) => a.y - b.y).forEach(o => o.fn());
+    acts.sort((a,b) => compareSceneryDepth(a.y,b.y,!!a.foreground,!!b.foreground)).forEach(o => o.fn());
     // Q5: cloud shadows fall over the floor and every actor; DOM buttons and labels sit above this canvas.
     if (bgRec.ok && courtyard) drawFrontierAtmosphere(ctx, g.zone, box, t, reduced);
     if (bgRec.ok) drawFrontierBiome(ctx, weather);   // E7 (owner 3 Dec): the snow / rain of the post fall over the buildings, trees and people (it used to be laid under them outside the courtyard)

@@ -1,6 +1,7 @@
 /** Persisted travel rules; rendering and combat remain owned by the game. */
 import { ROUTE_GEOMETRY, routeRow, isWildernessRoute, routeBossCave, routeCaptainCave, routeChallengeCamp } from './route-geometry.js';
 import { harbourOpen, walkBackTarget, walkBackCavePending, fatherCavePending, seizedActive } from './seized.js';   // T8c: the seized world (harbours locked, the way back on foot)
+import { courtyardExits } from './frontier-courtyard-nav.js';
 export const TRAVEL_VERSION = 1;
 export const TRAVEL_ZONES = Object.freeze(['th', 'asia', 'west', 'cyberhell']);
 const route = (from, to, name, checkpoints, foes) => Object.freeze({
@@ -76,6 +77,23 @@ export function initializeZoneTravel(g, saved = g.zoneTravel) {
 export function openDungeonRoutes(g) {
   if (seizedActive(g)) return [];   // T8c: while the world is seized the frontiers lead only back (walkBackTarget), never on to the next zone
   return DUNGEON_ROUTES.filter(r => r.from === g.zone && routeAvailable(g,r));
+}
+export function frontierReturnTarget(g, from = g.zone) {
+  const to = courtyardExits(from).find(exit => exit.id === 'left')?.previous;
+  return to && !seizedActive(g) && state(g).visited[to] === true ? to : null;
+}
+
+/** The courtyard arrows read the same destinations as their crossing handlers. */
+export function frontierExitAccess(g, exit) {
+  const entry = courtyardExits(g.zone).find(e => e.id === exit);
+  if (!entry || exit === 'gate') return null;
+  if (entry.previous) {
+    const back = walkBackTarget(g) === entry.previous ? entry.previous : null;
+    const to = back || (!entry.seizedOnly && frontierReturnTarget(g));
+    return to ? {to, mode:back ? 'walk' : 'frontier-return'} : null;
+  }
+  const route = openDungeonRoutes(g)[0];
+  return route ? {to:route.to, mode:'dungeon'} : null;
 }
 export function beginDungeon(g, to) {
   const s = state(g), r = openDungeonRoutes(g).find(r => r.to === to);
@@ -161,8 +179,11 @@ export function harbourDestinations(g) {
   return TRAVEL_ZONES.filter(k => k !== g.zone && s.visited[k] && s.ports[k] && harbourOpen(g, k));
 }
 /** Put this guard in moveZone itself, not only its menu. */
-export function canTravelZone(g, to) {
+export function canTravelZone(g, to, mode) {
   if (!known(to) || to === g.zone || busy(g)) return false;
+  if (mode === 'frontier-return') {
+    return !state(g).active && frontierReturnTarget(g) === to && !!g.nearFrontierGate?.();
+  }
   const status = dungeonStatus(g);
   if (status) return status.ready && status.route.to === to && !status.pending;
   if (state(g).active) return false;
@@ -185,6 +206,8 @@ export function finishZoneArrival(g, from, to, mode) {
     if (a || !s.visited[from] || !s.visited[to] || !s.ports[from] || !s.ports[to]) return false;
   } else if (mode === 'walk') {   // T8c: back through the frontier on foot - only down the chain Zone 4 -> 3 -> 2 -> 1, from a zone whose lord is freed
     if (a || walkBackTarget(g, from) !== to) return false;
+  } else if (mode === 'frontier-return') {
+    if (a || frontierReturnTarget(g, from) !== to) return false;
   } else return false;
   s.visited[to] = true;
   s.active = null;
