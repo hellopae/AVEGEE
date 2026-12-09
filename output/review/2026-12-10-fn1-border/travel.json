@@ -1,0 +1,110 @@
+[
+  {
+    "zone": "asia",
+    "direction": "left",
+    "travel": {
+      "from": "asia",
+      "to": "th",
+      "mode": "frontier-return",
+      "route": null,
+      "checkpoint": null,
+      "arrival": "th"
+    },
+    "arrival": {
+      "zone": "th",
+      "guard": null,
+      "visited": {
+        "th": true,
+        "asia": true,
+        "west": true,
+        "cyberhell": true
+      },
+      "ports": {}
+    },
+    "pageErrors": [],
+    "preloadSimulatedCached": false,
+    "interludeSkippedViaUI": false
+  },
+  {
+    "zone": "west",
+    "direction": "left",
+    "travel": {
+      "from": "west",
+      "to": "asia",
+      "mode": "frontier-return",
+      "route": null,
+      "checkpoint": null,
+      "arrival": "asia"
+    },
+    "arrival": {
+      "zone": "asia",
+      "guard": null,
+      "visited": {
+        "th": true,
+        "asia": true,
+        "west": true,
+        "cyberhell": true
+      },
+      "ports": {}
+    },
+    "pageErrors": [],
+    "preloadSimulatedCached": false,
+    "interludeSkippedViaUI": true
+  },
+  {
+    "zone": "asia",
+    "direction": "bottom",
+    "travel": {
+      "from": "asia",
+      "to": "west",
+      "mode": "dungeon",
+      "route": "asia:west",
+      "checkpoint": 3,
+      "arrival": "west"
+    },
+    "arrival": {
+      "zone": "west",
+      "guard": null,
+      "visited": {
+        "th": true,
+        "asia": true,
+        "west": true,
+        "cyberhell": true
+      },
+      "ports": {}
+    },
+    "pageErrors": [],
+    "preloadSimulatedCached": true,
+    "interludeSkippedViaUI": true,
+    "routeCheckpointAtEntry": 0,
+    "routeCheckpointAtCrossing": 3
+  },
+  {
+    "zone": "west",
+    "direction": "bottom",
+    "travel": {
+      "from": "west",
+      "to": "cyberhell",
+      "mode": "dungeon",
+      "route": "west:cyberhell",
+      "checkpoint": 3,
+      "arrival": "cyberhell"
+    },
+    "arrival": {
+      "zone": "cyberhell",
+      "guard": null,
+      "visited": {
+        "th": true,
+        "asia": true,
+        "west": true,
+        "cyberhell": true
+      },
+      "ports": {}
+    },
+    "pageErrors": [],
+    "preloadSimulatedCached": true,
+    "interludeSkippedViaUI": true,
+    "routeCheckpointAtEntry": 0,
+    "routeCheckpointAtCrossing": 3
+  }
+]

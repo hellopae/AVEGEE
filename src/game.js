@@ -5649,8 +5649,10 @@ const API = {
    *  ถ้ายกสถานีกับคนไปด้วย สาขาที่สองจะไม่มีอะไรให้ทำเลยนอกจากกดเดินวาระ */
   moveZone(k) {
     const z = ZONES.find(x => x.k === k);
-    if (!z || !canTravelZone(this,k)) return false;
-    const from=this.zone,travelMode=dungeonStatus(this)?.ready?'dungeon':this.walkBackReady(k)?'walk':'boat';   // T8c: 'walk' = back through the frontier below while the world is seized (D6)
+    const journey = this.mapTravel;
+    const returnMode = journey?.committing && journey.from === this.zone && journey.to === k && journey.mode === 'frontier-return';
+    if (!z || !canTravelZone(this,k,returnMode ? journey.mode : undefined)) return false;
+    const from=this.zone,travelMode=returnMode?'frontier-return':dungeonStatus(this)?.ready?'dungeon':this.walkBackReady(k)?'walk':'boat';   // T8c: 'walk' = back through the frontier below while the world is seized (D6)
     if(travelMode==='dungeon'&&((bossGuideFollowing(this)&&!(this.zone==='west'&&this.home67Guest()))||bossGuideWaiting(this)))return false;   // T8a: HOME-67 does not say farewell at the gate of Zone 4 - he goes in with the team
     if(travelMode==='boat'&&(!this.atHarbour()||!harbourDestinations(this).includes(k))||travelMode==='dungeon'&&!dungeonAtExit(this))return false;   // T8c: a boat needs an open harbour (canTravelZone also says yes to the walk back)
 
@@ -5778,6 +5780,12 @@ const API = {
     if (k === 'cyberhell' && !back && this.home67Joined && !this.storySeen[Z4A.zone4Story]) this.queueStory(Z4A.zone4Story);   // T8a (2.3): the city with nobody in it
     if (k === 'west' && !back && this.zoneEventStatus(Z3_ARRIVE.eventKey) === 'pending') this.queueStory(Z3_ARRIVE.arriveStory);   // T7/1: the first arrival in Zone 3 (Rae R2 C 1.4)
     if (travelMode === 'walk') this.walkBackArrived(k);   // T8c: the fire scene of the zone, once
+    if (travelMode === 'frontier-return') {
+      const [x,y] = nearestWalk(FRONTIER.x,FRONTIER.y) || [FRONTIER.x,FRONTIER.y];
+      Object.assign(this.player,{x,y,tx:null,ty:null,path:null});
+      const nira = this.crewOf('nira');
+      if (nira) Object.assign(nira,{x:x-24,y,path:null});
+    }
     if (travelMode === 'boat') this.boatArrived();   // T5'/7
     if(travelMode==='boat'){
       const p=this.harbourPoint(),at=nearestWalk(p.x,p.y)||[p.x,p.y];

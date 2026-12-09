@@ -1,0 +1,93 @@
+{
+  "command": "node --test --test-concurrency=6 tests/*.test.mjs",
+  "mainRevision": "e27cd7788b35debe6ec1598c51864e66acdd7597",
+  "branch": "codex/20261209T190532Z-55ad6632",
+  "main": {
+    "tests": 2872,
+    "pass": 2855,
+    "fail": 17,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "worktree": {
+    "tests": 2895,
+    "pass": 2878,
+    "fail": 17,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "failuresOnBoth": [
+    {
+      "file": "tests/c1-combat-skills.test.mjs",
+      "test": "C1 imported release aliases and review entry share the changed modules and stylesheet"
+    },
+    {
+      "file": "tests/e1-signal-quests.test.mjs",
+      "test": "authored assets exist, history opens with full S0 and Grace is female; history is reachable from both manuals"
+    },
+    {
+      "file": "tests/f2-ui.test.mjs",
+      "test": "4. หนังสือคู่มือ: หน้านาฬิกาย้อนเวลามีรูปไอเท็ม และการ์ดยมทูตทุกคนมีรูปประจำตัวที่มีไฟล์จริง"
+    },
+    {
+      "file": "tests/fb-ui-1110.test.mjs",
+      "test": "index.html: every module this round changed carries a new ?v= in the import map"
+    },
+    {
+      "file": "tests/fb-ui-1110.test.mjs",
+      "test": "town vignette is pinned to the screen: identity transform, covers the whole canvas, baked once and rebuilt only when the size changes"
+    },
+    {
+      "file": "tests/fb2-b-trial.test.mjs",
+      "test": "FB2-10/15: locked powers and the locked clock are not shown at all; keeper guide cards carry a portrait"
+    },
+    {
+      "file": "tests/interrogation-picker.test.mjs",
+      "test": "the handbook holds current keeper attributes, role benefit and cost with escaped text"
+    },
+    {
+      "file": "tests/m1-map-zoom.test.mjs",
+      "test": "M1: UI camera keeps DOM anchors and pointers aligned through town follow zoom and overview"
+    },
+    {
+      "file": "tests/n1-harbour-krajok.test.mjs",
+      "test": "N1 release entries, module aliases and direct imports use coherent versioned URLs"
+    },
+    {
+      "file": "tests/n1-harbour-krajok.test.mjs",
+      "test": "N1-root counter-scaled map buttons scale around their anchor (0 0) — otherwise they drift ~(1-1/zoom)*w/2 from it"
+    },
+    {
+      "file": "tests/n4-flow.test.mjs",
+      "test": "N4: scene.js hands the town ground to town-flow and the old colour-guess ambience is off for the town"
+    },
+    {
+      "file": "tests/p3-verdict-scene.test.mjs",
+      "test": "star badge is anchored: the .score badge scales around its own anchor and quiet verdicts skip it"
+    },
+    {
+      "file": "tests/prison-break.test.mjs",
+      "test": "three foes take selected damage, counter in order, and win only when all fall"
+    },
+    {
+      "file": "tests/q2-history.test.mjs",
+      "test": "Q2 guide HTML wires the cards, not the full list; hooks exist in ui.js"
+    },
+    {
+      "file": "tests/t4-tower.test.mjs",
+      "test": "the dev upgrade is one flag: with it off nothing upgrades"
+    },
+    {
+      "file": "tests/theme-v4.test.mjs",
+      "test": "simple sentence ignores other guilt weights and fake merit, and clamps to levels one to five"
+    },
+    {
+      "file": "tests/z1-v5-fx2.test.mjs",
+      "test": "ground set v7r (v7 + the 7 repaired spots): 70 tiles of 1024 px (10 x 7; last col 614, last row 410), preview, sprites, walkmask untouched, <= 40 MB"
+    }
+  ],
+  "additionalFailures": [],
+  "baselineOnlyFailures": []
+}

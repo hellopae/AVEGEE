@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""N3b (item 5): give three slanted foreground rails of border 1-2 a depth per vertical strip (src/route-scenery.js stripPiece) instead of one depth for the whole picture.
+"""N3b (item 5): give slanted foreground rails of border 1-2 a depth per vertical strip (src/route-scenery.js stripPiece) instead of one depth for the whole picture.
 Each strip's depth = the lowest opaque row of that strip of the SAME picture, in world units, so a hero standing behind the rail's low end is drawn behind it as he already is at its high end.
 Patches the layer lines of src/frontier-layout-th-asia.js (adds "stripDepth":{"unit":12,"depths":[...]} after "depth"); art untouched.   python3 scripts/build-border12-strip-depths.py"""
 import json, re
@@ -7,7 +7,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 root = Path(__file__).resolve().parents[1]
-PIECES = ['th-road-near-rail-front', 'bridge-near-rail', 'landing-near-rail']
+PIECES = ['th-road-near-rail-front', 'bridge-near-rail', 'landing-near-rail', 'pool-road-rail-front', 'jade-bridge-near-rail',
+          'western-terrace-end-rail', 'pool-rail-west-span-front']
 UNIT = 12
 path = root / 'src/frontier-layout-th-asia.js'
 text = path.read_text()

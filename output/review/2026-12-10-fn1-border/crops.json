@@ -1,0 +1,448 @@
+{
+  "route12": [
+    {
+      "phase": "BEFORE",
+      "mode": "OLD SAVE",
+      "requested": [
+        504,
+        583
+      ],
+      "feet": [
+        504.5,
+        583.5
+      ]
+    },
+    {
+      "phase": "BEFORE",
+      "mode": "FLOOR",
+      "requested": [
+        501,
+        575
+      ],
+      "feet": [
+        501.5,
+        575.5
+      ]
+    },
+    {
+      "phase": "AFTER",
+      "mode": "OLD SAVE",
+      "requested": [
+        504,
+        583
+      ],
+      "feet": [
+        506.5,
+        580.5
+      ]
+    },
+    {
+      "phase": "AFTER",
+      "mode": "FLOOR",
+      "requested": [
+        501,
+        575
+      ],
+      "feet": [
+        501.5,
+        575.5
+      ]
+    }
+  ],
+  "route23": [
+    {
+      "phase": "BEFORE",
+      "mode": "OLD SAVE",
+      "requested": [
+        993,
+        751
+      ],
+      "feet": [
+        993.5,
+        751.5
+      ]
+    },
+    {
+      "phase": "BEFORE",
+      "mode": "FLOOR",
+      "requested": [
+        993,
+        745
+      ],
+      "feet": [
+        993.5,
+        745.5
+      ]
+    },
+    {
+      "phase": "AFTER",
+      "mode": "OLD SAVE",
+      "requested": [
+        993,
+        751
+      ],
+      "feet": [
+        993.5,
+        745.5
+      ]
+    },
+    {
+      "phase": "AFTER",
+      "mode": "FLOOR",
+      "requested": [
+        993,
+        745
+      ],
+      "feet": [
+        993.5,
+        745.5
+      ]
+    }
+  ],
+  "ref1-merchant": [
+    {
+      "phase": "BEFORE",
+      "mode": "OLD SAVE",
+      "requested": [
+        1272,
+        385
+      ],
+      "feet": [
+        1272.5,
+        385.5
+      ]
+    },
+    {
+      "phase": "BEFORE",
+      "mode": "FLOOR",
+      "requested": [
+        1265,
+        382
+      ],
+      "feet": [
+        1265.5,
+        382.5
+      ]
+    },
+    {
+      "phase": "AFTER",
+      "mode": "OLD SAVE",
+      "requested": [
+        1272,
+        385
+      ],
+      "feet": [
+        1265.5,
+        382.5
+      ]
+    },
+    {
+      "phase": "AFTER",
+      "mode": "FLOOR",
+      "requested": [
+        1265,
+        382
+      ],
+      "feet": [
+        1265.5,
+        382.5
+      ]
+    }
+  ],
+  "ref2-river": [
+    {
+      "phase": "BEFORE",
+      "mode": "OLD SAVE",
+      "requested": [
+        652,
+        436
+      ],
+      "feet": [
+        652.5,
+        436.5
+      ]
+    },
+    {
+      "phase": "BEFORE",
+      "mode": "FLOOR",
+      "requested": [
+        652,
+        425
+      ],
+      "feet": [
+        652.5,
+        425.5
+      ]
+    },
+    {
+      "phase": "AFTER",
+      "mode": "OLD SAVE",
+      "requested": [
+        652,
+        436
+      ],
+      "feet": [
+        645.5,
+        431.5
+      ]
+    },
+    {
+      "phase": "AFTER",
+      "mode": "FLOOR",
+      "requested": [
+        652,
+        425
+      ],
+      "feet": [
+        652.5,
+        425.5
+      ]
+    }
+  ],
+  "courtyard-th": [
+    {
+      "phase": "BEFORE",
+      "mode": "OLD SAVE",
+      "requested": [
+        229,
+        485
+      ],
+      "feet": [
+        810.92,
+        329.35
+      ]
+    },
+    {
+      "phase": "BEFORE",
+      "mode": "FLOOR",
+      "requested": [
+        247,
+        471
+      ],
+      "feet": [
+        247.5,
+        471.5
+      ]
+    },
+    {
+      "phase": "AFTER",
+      "mode": "OLD SAVE",
+      "requested": [
+        229,
+        485
+      ],
+      "feet": [
+        232.5,
+        499.5
+      ]
+    },
+    {
+      "phase": "AFTER",
+      "mode": "FLOOR",
+      "requested": [
+        247,
+        471
+      ],
+      "feet": [
+        247.5,
+        471.5
+      ]
+    }
+  ],
+  "courtyard-asia": [
+    {
+      "phase": "BEFORE",
+      "mode": "OLD SAVE",
+      "requested": [
+        28,
+        508
+      ],
+      "feet": [
+        28.5,
+        508.5
+      ]
+    },
+    {
+      "phase": "BEFORE",
+      "mode": "FLOOR",
+      "requested": [
+        26,
+        503
+      ],
+      "feet": [
+        26.5,
+        503.5
+      ]
+    },
+    {
+      "phase": "AFTER",
+      "mode": "OLD SAVE",
+      "requested": [
+        28,
+        508
+      ],
+      "feet": [
+        28.5,
+        503.5
+      ]
+    },
+    {
+      "phase": "AFTER",
+      "mode": "FLOOR",
+      "requested": [
+        26,
+        503
+      ],
+      "feet": [
+        26.5,
+        503.5
+      ]
+    }
+  ],
+  "courtyard-west": [
+    {
+      "phase": "BEFORE",
+      "mode": "OLD SAVE",
+      "requested": [
+        60,
+        509
+      ],
+      "feet": [
+        810.92,
+        329.35
+      ]
+    },
+    {
+      "phase": "BEFORE",
+      "mode": "FLOOR",
+      "requested": [
+        49,
+        506
+      ],
+      "feet": [
+        810.92,
+        329.35
+      ]
+    },
+    {
+      "phase": "AFTER",
+      "mode": "OLD SAVE",
+      "requested": [
+        60,
+        509
+      ],
+      "feet": [
+        60.5,
+        501.5
+      ]
+    },
+    {
+      "phase": "AFTER",
+      "mode": "FLOOR",
+      "requested": [
+        49,
+        506
+      ],
+      "feet": [
+        49.5,
+        506.5
+      ]
+    }
+  ],
+  "courtyard-cyberhell": [
+    {
+      "phase": "BEFORE",
+      "mode": "OLD SAVE",
+      "requested": [
+        460,
+        690
+      ],
+      "feet": [
+        460.5,
+        690.5
+      ]
+    },
+    {
+      "phase": "BEFORE",
+      "mode": "FLOOR",
+      "requested": [
+        462,
+        684
+      ],
+      "feet": [
+        462.5,
+        684.5
+      ]
+    },
+    {
+      "phase": "AFTER",
+      "mode": "OLD SAVE",
+      "requested": [
+        460,
+        690
+      ],
+      "feet": [
+        462.5,
+        689.5
+      ]
+    },
+    {
+      "phase": "AFTER",
+      "mode": "FLOOR",
+      "requested": [
+        462,
+        684
+      ],
+      "feet": [
+        462.5,
+        684.5
+      ]
+    }
+  ],
+  "courtyard-asia-newel": [
+    {
+      "phase": "BEFORE",
+      "requested": [
+        194,
+        533
+      ],
+      "feet": [
+        194.5,
+        533.5
+      ]
+    },
+    {
+      "phase": "BEFORE",
+      "requested": [
+        202,
+        553
+      ],
+      "feet": [
+        202.5,
+        553.5
+      ]
+    },
+    {
+      "phase": "AFTER",
+      "requested": [
+        194,
+        533
+      ],
+      "feet": [
+        194.5,
+        533.5
+      ]
+    },
+    {
+      "phase": "AFTER",
+      "requested": [
+        202,
+        553
+      ],
+      "feet": [
+        202.5,
+        553.5
+      ]
+    }
+  ]
+}

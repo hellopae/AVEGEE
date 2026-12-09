@@ -4,7 +4,7 @@
   python3 scripts/build-border-walkmask-n1.py            # rewrites the walk mask of each border layout file from art-src/border-walkmask-n1/walkmask-*.png
   python3 scripts/build-border-walkmask-n1.py --check    # exits 1 if a layout file differs from the pictures (tests/n1-border-masks.test.mjs does the same in JS)
 
-The pictures (white = floor, 1672x941 = the world grid of the route view) were made from the owner's red-on-art paintings by art-src/border-walkmask-n1/extract.py
+The pictures (white = floor, 1672x941 = the world grid of the route view) were traced from the owner's red-on-art paintings by art-src/border-walkmask-n1/extract.py and corrected at the FN1 rail bases
 (ORB/RANSAC registration on the border artwork, one connected floor).  This script only encodes them in the game's alternating-run format (first run = blocked, one cell per pixel).
 It never touches artwork.  The old masks stay in src/frontier-walkmask-*.js (history; tests/b34-border34-owner-mask.test.mjs pins the 3-4 one)."""
 import hashlib, json, re, sys
@@ -37,8 +37,8 @@ for route, (rel, pattern, make) in TARGETS.items():
         if new != text: print('DIFFERS', rel); bad += 1
         continue
     # keep a one-line provenance comment right above the mask (replace an earlier one)
-    note = f'// N1 (3 Dec 2026): owner walk area w{route[0]} = art-src/border-walkmask-n1/walkmask-{route}.png, sha256 {hashlib.sha256(png.read_bytes()).hexdigest()[:16]}; scripts/build-border-walkmask-n1.py\n'
-    new = re.sub(r'^// N1 \(3 Dec 2026\): owner walk area.*\n', '', new, flags=re.M)
+    note = f'// N1/FN1: owner walk area w{route[0]} with local rail and post footprint corrections = art-src/border-walkmask-n1/walkmask-{route}.png, sha256 {hashlib.sha256(png.read_bytes()).hexdigest()[:16]}; scripts/build-border-walkmask-n1.py\n'
+    new = re.sub(r'^ *(?:// N1 \(3 Dec 2026\): owner walk area|// N1/FN1:).*\n', '', new, flags=re.M)
     lines = new.split('\n')
     at = next(i for i, l in enumerate(lines) if ('BORDER23_WALK_MASK=' in l or 'BORDER34_WALK_MASK=' in l or l.startswith('  walkMask:')))
     if lines[at].startswith('  walkMask:'): lines.insert(at, '  ' + note.rstrip('\n'))

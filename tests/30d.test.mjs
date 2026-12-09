@@ -154,7 +154,7 @@ test('4. ฉากชายแดน: P5 — ไม่มีปุ่ม #frw-ga
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(!/id="frw-gate"|id="frw-exit"/.test(ui), 'ไม่มีปุ่มกลับโซน/ออกนอกชายแดนใน markup');
   assert.ok(!/\.frw-fab\.frw-gate|\.frw-exit\{/.test(html), 'CSS ของปุ่มที่ตัดแล้วถูกลบ');
-  assert.match(ui, /onGate: leaveToZone, onExit: leaveToRoute/, 'ฉากชายแดนส่ง callback ออกให้ makeFrontierWalk');
+  assert.match(ui, /exits:\{gate:leaveToZone, forward:leaveToRoute, back:leaveBack\}/, 'ฉากชายแดนส่ง callback ทั้งสามทางให้ makeFrontierWalk');
   assert.equal(nearFrontierExit({x:.485,y:.35}),false);assert.equal(nearFrontierExit({x:.5,y:.9}),true);
   assert.equal(nearFrontierGate({ x: .485, y: .35 }), false, 'จุดเริ่มเดินยังไม่ใกล้ทางออก');
   assert.equal(nearFrontierGate({ x: .5, y: .25 }), true, 'เดินเข้าใกล้ประตูบน (ระยะเดิม)');

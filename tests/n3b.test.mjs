@@ -90,9 +90,13 @@ test('N3b-4: border 1-2, long wall north of the garden plot - the floor reaches 
   assert.ok(wall && wall.depth >= Math.max(...BORDER12_WALL_BANDS.map(b => b[2])), 'Yama (y < depth) is drawn behind the wall picture at every band row');
 });
 
-test('N3b-5: three slanted rails of border 1-2 carry a depth per strip (measured from their own pictures); every other layer is as before', () => {
+test('N3b/FN1: slanted rails of border 1-2 carry a depth per strip measured from their own pictures', () => {
   const layers = BORDER12_REDRAW.scenery.layers, striped = layers.filter(l => l.stripDepth);
-  assert.deepEqual(striped.map(l => l.src.split('/').pop()).sort(), ['bridge-near-rail.webp', 'landing-near-rail.webp', 'th-road-near-rail-front.webp']);
+  assert.deepEqual(striped.map(l => l.src.split('/').pop()).sort(), [
+    'bridge-near-rail.webp', 'jade-bridge-near-rail.webp', 'landing-near-rail.webp',
+    'pool-rail-west-span-front.webp', 'pool-road-rail-front.webp', 'th-road-near-rail-front.webp',
+    'western-terrace-end-rail.webp',
+  ]);
   for (const l of striped) {
     const { unit, depths } = l.stripDepth;
     assert.equal(depths.length, Math.ceil(l.w / unit), l.src + ': one depth per strip, strips cover the picture');

@@ -43,7 +43,7 @@ import { mountCombatSprites, bossSpriteKey, whenPoseCatalogReady } from './comba
 import { mountYamaTrialIdle } from './yama-trial-idle.js?v=n2';
 import { bindCommandPress } from './command-press.js?v=20261015-k2';
 import { drawTownTerrain } from './town-terrain.js?v=k1d';
-import {openDungeonRoutes,dungeonStatus,harbourDestinations} from './zone-travel.js';
+import {openDungeonRoutes,dungeonStatus,harbourDestinations,frontierReturnTarget} from './zone-travel.js';
 import {seizedActive,walkBackTarget,walkBackCavePending,returnGuardPending} from './seized.js';   // T8c
 import {routeBossCave,routeChallengeCamp} from './route-geometry.js';
 import {mountDungeonView} from './dungeon-view.js';
@@ -4217,8 +4217,6 @@ function openFrontierWalk(invasionKey = null) {
   const kinds = g.zoneDef().mobs || [];
   const frontierBg = themeBackground(g.zone, 'frontier');
   const chosen = state.team || [];
-  const zoneName = g.zoneDef().name;
-  const gateName = zoneName.startsWith('โซน') ? zoneName : `โซน${zoneName}`;
 
   dlg.innerHTML = `
     <div class="frw-fullscreen">
@@ -4248,30 +4246,29 @@ function openFrontierWalk(invasionKey = null) {
   const nira = dlg.querySelector('#frw-nira');
   const challenge = dlg.querySelector('#frw-challenge');
   const guide=dlg.querySelector('#frw-guide');
-  // P5: ไม่มีปุ่ม "กลับเข้าโซน" / "ออกนอกชายแดน" — เดินถึงลูกศรบนพื้น (ประตูบน / ทางล่าง) แล้วออกเอง (src/frontier.js)
-  // ป้ายบนพื้นใช้ข้อความเดิมของปุ่มทุกคำ
-  // T8c (owner D6): while the world is seized the way out of a frontier leads only BACK (walkBackTarget) - and only once this zone's controlled lord is freed; until then the gate is shut with green light (labels: Rae's, T9)
-  const routeOpen = () => openDungeonRoutes(g).length > 0 || !!walkBackTarget(g);
-  const enL = getLang() === 'en';   // the two seized-world labels have EN (Rae); the other frontier labels are Thai only (as they were)
-  const exitLabel = walkBackTarget(g) ? (enL ? 'Walk back through the frontier · previous zone' : 'เดินกลับผ่านชายแดน · ไปโซนก่อนหน้า') : seizedActive(g) ? (enL ? 'Gate sealed with green light · free this zone\'s lord first' : 'ประตูถูกแสงเขียวปิดไว้ · ช่วยผู้ถูกควบคุมของโซนนี้ก่อน') : !routeOpen() ? 'ทางนอกชายแดน · ยังไม่เปิด' : g.zone !== 'th' ? 'ออกนอกชายแดน · ดินแดนถัดไป' : 'ออกนอกชายแดน · เส้นทางโซน 2';
   const cv2 = dlg.querySelector('#frw-cv');
 
   let FW = null;
   const leaveToZone = () => { FW.destroy(); dlg.close(); };
-  const leaveToRoute = () => {
-    { const back = walkBackTarget(g); if (back) { FW.destroy(); startWalkBack(back); return; } }   // T8c: the walk back through the frontier below
+  const leaveToRoute = to => {
     if(g.bossGuideWaiting?.()){if(HARBOR_ZONES.includes(g.zone)){FW.destroy();openStoryNotice(g.zone==='asia'?HARBOR.remindNotice:YOMATHAT.remindNotice);const back=()=>{if(dlg.open)return;dlg.removeEventListener('close',back);openFrontierWalk();};dlg.addEventListener('close',back);return;}askGuide();return;}   // T5'/2 (Rae 5.6): in Zone 1 he is at the harbor - speak to him first
-    const route=openDungeonRoutes(g)[0];
-    if(!route){
+    if(!to){
       FW.destroy();
       modal('<h2>ทางนอกชายแดนยังไม่เปิด</h2><p>ผ่านภารกิจประจำโซนและการทดสอบเทวดาก่อน แล้วจึงออกไปตามหาบอสในถ้ำได้</p><button data-close>กลับด่านชายแดน</button>');
       const back=()=>{if(dlg.open)return;dlg.removeEventListener('close',back);openFrontierWalk();};dlg.addEventListener('close',back);
       return;
     }
-    FW.destroy();startBorderExpedition(route.to);
+    FW.destroy();startBorderExpedition(to);
+  };
+  const leaveBack = async (to,mode) => {
+    FW.destroy();
+    if (mode === 'walk') { startWalkBack(to); return; }
+    const zone = g.zone;
+    borderGateLatched = true;
+    if (!await startMapJourney(to,mode) && mine() && g.zone === zone) openFrontierWalk();
   };
   FW = makeFrontierWalk(cv2, g, { bg: frontierBg, kinds, wave, alive: mine, fab, nira, challenge, guide, invasionKey,
-    onGate: leaveToZone, onExit: leaveToRoute, gateLabel: `กลับเข้า${gateName}`, exitLabel, exitOpen: routeOpen });
+    exits:{gate:leaveToZone, forward:leaveToRoute, back:leaveBack} });
   FW.start();
   const menu = fn => {
     const zone=g.zone;
@@ -5810,7 +5807,7 @@ function openZone() {
   modal(`<h2>แผนที่อเวจี</h2><img src="img/zone-world-map.webp" alt="สี่ดินแดนอเวจี" style="width:100%;border-radius:12px">
     <p>ชนะบอส → เดินออกชายแดน → ผ่านดันเจี้ยน → ถึงเมืองใหม่ → เปิดท่าเรือ</p>
     <div class="row">${ZONES.map(z=>`<span>${esc(z.name)} · ${g.zoneTravel.visited[z.k]?'ค้นพบแล้ว':'ยังไม่ถึง'}${g.zoneTravel.ports[z.k]?' · ท่าเรือเปิด':''}</span>`).join('')}</div>
-    <div class="row"><button id="walk-border" ${routes.length||walkBackTarget(g)?'':'disabled'}>เดินไปชายแดน</button><button id="walk-port">เดินไปท่าเรือ</button><button data-close>ปิด</button></div>
+    <div class="row"><button id="walk-border" ${routes.length||walkBackTarget(g)||frontierReturnTarget(g)?'':'disabled'}>เดินไปชายแดน</button><button id="walk-port">เดินไปท่าเรือ</button><button data-close>ปิด</button></div>
     <p>${ports.length?'เดินทางเรือได้ '+ports.map(k=>ZONES.find(z=>z.k===k).name).map(esc).join(' · '):'Fast Travel เปิดได้เมื่อค้นพบและเปิดท่าเรือปลายทางแล้ว'}</p>`,d=>{
       d.querySelector('#walk-border').onclick=()=>{dlg.close();g.walkTo(FRONTIER.x,FRONTIER.y);};
       d.querySelector('#walk-port').onclick=()=>{const p=g.harbourPoint();dlg.close();g.walkTo(p.x,p.y);};
@@ -6300,7 +6297,7 @@ async function startMapJourney(to,mode='boat') {
  const destOutfit=g.outfit||to;
  if(mode!=='boat'){
   const travelGeneration=dlgGen;g.travelLoading=true;try{await preloadZone(to,destOutfit);}catch{g.log('โหลดภาพปลายทางไม่สำเร็จ กรุณาลองใหม่','bad');return;}finally{g.travelLoading=false;}
-  if(mode==='dungeon'&&(!dlg.open||travelGeneration!==dlgGen))return;   // T8c: only the dungeon trip keeps the frontier screen open as its backdrop; the walk back has closed it
+  if((mode==='dungeon'||mode==='frontier-return')&&(!dlg.open||travelGeneration!==dlgGen))return;
  }
  if(!beginMapTravel(g,to,{mode,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,load:mode==='boat'?()=>preloadZone(to,destOutfit,null,{minMs:900}):null}))return;
  if(mode==='boat')prewarmZone(to,destOutfit);
@@ -6320,7 +6317,7 @@ async function startMapJourney(to,mode='boat') {
  const cancel=document.createElement('button');cancel.textContent='ยกเลิก';panel.append(cancel);host.append(panel);
  let last=performance.now(),frame=0,done=false;
  const keyguard=e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(!g.mapTravel?.committed&&cancelMapTravel(g))close();}else if(e.key!=='Tab'&&!panel.contains(document.activeElement)){e.preventDefault();e.stopImmediatePropagation();}};document.addEventListener('keydown',keyguard,true);skip.focus();
- const close=()=>{if(done)return;done=true;cancelAnimationFrame(frame);panel.remove();blocker.remove();document.removeEventListener('keydown',keyguard,true);if(keepBorder){if(g.zone!==fromZone){if(dlg.open)dlg.close();}else openDungeon();}g.paused=dlg.open;refresh();g.onChange();};
+ const close=()=>{if(done)return;done=true;cancelAnimationFrame(frame);panel.remove();blocker.remove();document.removeEventListener('keydown',keyguard,true);if(keepBorder){if(g.zone!==fromZone){if(dlg.open)dlg.close();}else openDungeon();}else if(mode==='frontier-return'&&g.zone===fromZone)openFrontierWalk();g.paused=dlg.open;refresh();g.onChange();};
  skip.onclick=()=>{
   const fail=()=>{close();g.log('เดินทางไม่ได้ กรุณาลองใหม่','bad');};
   if(g.mapTravel?.loaded){if(finishMapTravel(g))close();else fail();return;}
@@ -6336,6 +6333,7 @@ async function startMapJourney(to,mode='boat') {
   speech.hidden=a.phase!=='handoff';speech.style.display=speech.hidden?'none':'flex';
   text.hidden=a.phase==='handoff';text.textContent=phase[a.phase]||'';cancel.hidden=a.committed;frame=requestAnimationFrame(animate);
  };frame=requestAnimationFrame(animate);
+ return true;
 }
 
 function openOutfit() {

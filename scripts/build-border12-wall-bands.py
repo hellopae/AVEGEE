@@ -27,6 +27,7 @@ file, lx, ly = LAYER
 a = np.array(Image.open(root / file).convert('RGBA'))[..., 3] > 40
 bands = []
 for x in range(lx, lx + a.shape[1] // 3):
+    if x <= 513: continue  # FN1: the stair newel occupies the start of the wall.
     col = m[:, x]
     edge = next((y for y in range(SCAN[0], SCAN[1]) if col[y - 1] and not col[y]), None)
     if edge is None: continue
