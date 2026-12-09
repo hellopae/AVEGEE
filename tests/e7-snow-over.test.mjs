@@ -7,11 +7,10 @@ globalThis.document = { createElement:() => ({ width:0, height:0, getContext:() 
 const mock = () => { const calls = [], ctx = new Proxy({ canvas:{ width:1440, height:900 }, getTransform:() => ({ a:1, b:0, c:0, d:1, e:-1900, f:-700 })   /* = the translate(x, y) of the caller */, createLinearGradient:() => gradient, createRadialGradient:() => gradient },
   { get:(t, k) => k in t ? t[k] : (...x) => { calls.push([k, ...x]); }, set:(t, k, v) => { t[k] = v; return true; } }); return { ctx, calls }; };
 const { drawFrontierAmbient } = await import('../src/frontier-ambient.js');
-const { FRONTIER_MIX } = await import('../src/frontier-fx-mix.js');
 const src = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const flakes = calls => calls.filter(c => c[0] === 'rect' || c[0] === 'stroke').length;
 const args = (id, part) => ({ time:5000, reduced:false, x:-1900, y:-700, w:3840, h:2160,   // the camera looks at the snowy part of the route
-    trees:[], waterfalls:[], leafArea:null, ...FRONTIER_MIX[id], part });
+    trees:[], waterfalls:[], leafArea:null, routeId:id, part });
 
 test('frontier route: part "base" paints no snow, part "weather" paints the snow (and the fog), "all" = both as before; reduced motion paints neither', () => {
   for (const id of ['asia:west', 'west:cyberhell']) {

@@ -1442,6 +1442,7 @@ dialog.hudwrap{max-width:1320px;width:calc(100% - 32px);min-width:min(1320px,cal
 .frw-team-list{font-size:var(--text-xs);line-height:var(--leading-body)}
 dialog.frontier-map-dialog[open]{inset:0;margin:0;padding:0;width:100vw;max-width:none;height:100dvh;max-height:none;border:0;border-radius:0;overflow:hidden;background:#100a15}
 dialog.frontier-map-dialog>.modal-corner-close{display:none!important}
+.frw-map .frw-zoom{position:absolute;left:auto;right:12px;top:auto;bottom:88px;z-index:3;display:flex;gap:4px}
 .frw-fullscreen{position:relative;width:100%;height:100%;overflow:hidden;container-type:inline-size}
 .frw-map{position:absolute;inset:0}
 .frw-map canvas{display:block;width:100%;height:100%;touch-action:none;image-rendering:auto}
@@ -2514,7 +2515,7 @@ dialog.help-modal[open] .guide-card-grid>.guide-card.guide-crew{display:grid}
     "./src/canteen-art-layout.js": "./src/canteen-art-layout.js?v=20261105-z1v5-fx4",
     "./src/z4-poles.js?v=z4-poles": "./src/z4-poles.js?v=20261115-z4wires-t1b-restore",
     "./src/z4-poles.js": "./src/z4-poles.js?v=20261115-z4wires-t1b-restore",
-    "./src/electric-fx.js": "./src/electric-fx.js?v=20261103-electric-polish",
+    "./src/electric-fx.js": "./src/electric-fx.js?v=20261103-electric-polish-pf-border34",
     "./src/z4-pole-art.js": "./src/z4-pole-art.js?v=20261103-electric-polish",
     "./src/enemy-walk-assets.js": "./src/enemy-walk-assets.js?v=20261101-art-mob-walk-th-asia-west-cyber",
     "./src/deva-map.js": "./src/deva-map.js?v=20261030-z4-town-a-n3",
@@ -2533,9 +2534,9 @@ dialog.help-modal[open] .guide-card-grid>.guide-card.guide-crew{display:grid}
     "./src/frontier-walkmask-th-asia-b12.js": "./src/frontier-walkmask-th-asia-b12.js?v=20261030-map-b12-v3",
     "./src/frontier-layout-th-asia.js": "./src/frontier-layout-th-asia.js?v=border12-v8-fences-e6-trees-n1-e7a-n3b",
     "./src/frontier-layout-asia-west.js": "./src/frontier-layout-asia-west.js?v=20261203-e6-border-trees-n1-c8-firs",
-    "./src/route-scenery.js": "./src/route-scenery.js?v=border12-v7-fade-e5-e6-n3b",
+    "./src/route-scenery.js": "./src/route-scenery.js?v=border12-v7-fade-e5-e6-n3b-pf-border34",
     "./src/frontier-layout-west-cyberhell.js": "./src/frontier-layout-west-cyberhell.js?v=20261203-e5-border-trees-n1-n2-viaduct",
-    "./src/route-geometry.js": "./src/route-geometry.js?v=20261101-b23-redraw-b34-redraw-w1112-border12-v7-b23-v5-b34-v3-e1-fx-mix-e1b-n3b",
+    "./src/route-geometry.js": "./src/route-geometry.js?v=20261101-b23-redraw-b34-redraw-w1112-border12-v7-b23-v5-b34-v3-e1-fx-mix-e1b-n3b-pf-border34",
     "./src/route-merchant.js": "./src/route-merchant.js?v=20261119-t3-merchant-b34-v3",
     "./src/map-art-v5.js": "./src/map-art-v5.js?v=m2",
     "./src/walk.js?v=k1d": "./src/walk.js?v=k1d-z2-code-dais-navigation-n1-n1b-n3",
@@ -2617,7 +2618,7 @@ dialog.help-modal[open] .guide-card-grid>.guide-card.guide-crew{display:grid}
     "./src/sfx.js": "./src/sfx.js?v=20261110-battlefx-fb3",
     "./src/graphics-setting.js": "./src/graphics-setting.js?v=20261110-gfx",
     "./src/bag-use-animation.js?v=large-items": "./src/bag-use-animation.js?v=large-items-outfits-v1",
-    "./src/ui.js": "./src/ui.js?v=20261110-questrewards-w1112-cook1-poses-homegate-bossskills-questdamb-cardscared-t1bugs-t2map-t1b-crowd-t1b-gpu-t1b-restore-t1b-onebody-t1b-border-t1b-guardcd-t1b-loading-t1b-docbonus-t1b-framehold-t1b-lamp-t1b-recovery-t1b-wanthong-t1b-yomathat-t1b-gate-t1b-boatman-t1b-guanyin-t1b-lian-t1b-ryujin-t1b-cerberus-t1b-westarrival-t1b-westfrontier-t1b-westcases-t1b-westcasesb-t1b-westeirlin-t1b-westboss-t1b-westbosstwo-t1b-westkin-t1b-zfourborder-t1b-zfourcol-t1b-zfourlumen-t1b-zfouraiscam-t1b-zfourtrojan-t1b-zfourwat-t1b-zfoursala-t1b-zfourlupin-t1b-zfourlupinb-t1b-zfourreturnui-t1b-zfourfinal-t1b-stringa-t1b-stringc-t1b-kopose-t1b-koguard-t1b-summonicon-t1b-finalarrival-ferry-camera-v1-return-guards-v1-t1b-swordpractice-t1b-canteen-th-z1-room-rails-fb3-fb3t2-fb3t3-fb3t4-fb3t5-fb3tlib-fb3tlib2-fb3t6-fb3t7-t8-t9-fb3twalk-blade-scrap-r2-eye-r2-west-r2-west-a7-r2-water-cave-r2-water-cave-art-r2-water-cave-flow-handbook-owner-cuts-owner-bag-v3-outfit-icons-v2-yama-tea-assets-20261129-watson-scan-b12-detail-v9-b23-v5-b34-v3-personnel-v1-e4-e5intro-c9-e7h-b1-p2e-p2h-b1art-hanumancut-s1-gate-reward-s2-testimony-m1-treasure-f1-harbour-ocl-cl8-city-restore-pavilion-mp-guanyu-thrust-atlas-edges-map-layout-dec09-map-battle-menus-mg1209",
+    "./src/ui.js": "./src/ui.js?v=20261110-questrewards-w1112-cook1-poses-homegate-bossskills-questdamb-cardscared-t1bugs-t2map-t1b-crowd-t1b-gpu-t1b-restore-t1b-onebody-t1b-border-t1b-guardcd-t1b-loading-t1b-docbonus-t1b-framehold-t1b-lamp-t1b-recovery-t1b-wanthong-t1b-yomathat-t1b-gate-t1b-boatman-t1b-guanyin-t1b-lian-t1b-ryujin-t1b-cerberus-t1b-westarrival-t1b-westfrontier-t1b-westcases-t1b-westcasesb-t1b-westeirlin-t1b-westboss-t1b-westbosstwo-t1b-westkin-t1b-zfourborder-t1b-zfourcol-t1b-zfourlumen-t1b-zfouraiscam-t1b-zfourtrojan-t1b-zfourwat-t1b-zfoursala-t1b-zfourlupin-t1b-zfourlupinb-t1b-zfourreturnui-t1b-zfourfinal-t1b-stringa-t1b-stringc-t1b-kopose-t1b-koguard-t1b-summonicon-t1b-finalarrival-ferry-camera-v1-return-guards-v1-t1b-swordpractice-t1b-canteen-th-z1-room-rails-fb3-fb3t2-fb3t3-fb3t4-fb3t5-fb3tlib-fb3tlib2-fb3t6-fb3t7-t8-t9-fb3twalk-blade-scrap-r2-eye-r2-west-r2-west-a7-r2-water-cave-r2-water-cave-art-r2-water-cave-flow-handbook-owner-cuts-owner-bag-v3-outfit-icons-v2-yama-tea-assets-20261129-watson-scan-b12-detail-v9-b23-v5-b34-v3-personnel-v1-e4-e5intro-c9-e7h-b1-p2e-p2h-b1art-hanumancut-s1-gate-reward-s2-testimony-m1-treasure-f1-harbour-ocl-cl8-city-restore-pavilion-mp-guanyu-thrust-atlas-edges-map-layout-dec09-map-battle-menus-mg1209-pf-border34",
     "./src/asset-preload.js?v=yama-live-20261015": "./src/asset-preload.js?v=20261105-z1v5-fx4-w1112-cook1-yama-rig-v1-p2i",
     "./src/combat-sprites.js?v=night-v1": "./src/combat-sprites.js?v=20261020-border-party-grace-f-t1b-kopose-t1b-koguard-return-guards-v1-fb3t2-yama-rig-v1-c9-b1art-guanyu-thrust-atlas-edges",
     "./src/game.js?v=minigame-review-20261011-j-k1d-l3-l1-l2-l5-team-cl6-west-hypnosis": "./src/game.js?v=20261110-questrewards-w1112-bossskills-questdamb-t1bugs-f3-t1b-status-t1b-crowd-t1b-fire-t1b-onebody-t1b-guardcd-t1b-docbonus-t1b-rtext-t1b-mealseq-t1b-lamp-t1b-recovery-t1b-wanthong-t1b-yomathat-t1b-gate-t1b-boatman-t1b-guanyin-t1b-wukong-t1b-lian-t1b-ryujin-t1b-cerberus-t1b-westarrival-t1b-westfrontier-t1b-westcases-t1b-westeirlin-t1b-westboss-t1b-westbosstwo-t1b-westkin-t1b-zfourborder-t1b-zfourcol-t1b-zfourlumen-t1b-zfouraiscam-t1b-zfourtrojan-t1b-zfourwat-t1b-zfoursala-t1b-zfourlupin-t1b-zfourcourt-t1b-zfourreturn-t1b-zfourfinal-return-guards-v1-t1b-swordpractice-fb3-fb3t3-fb3t4-fb3t5-fb3tlib-fb3t6-fb3t7-t8-fb3t8dale2-r2-eye-r2-water-cave-r2-water-cave-b-r2-south-return-b23-v5-b34-v3-n3-b1-s1-gate-reward-s2-testimony-m1-treasure-f1-harbour-ocl-cl6-west-hypnosis",
@@ -2628,8 +2629,8 @@ dialog.help-modal[open] .guide-card-grid>.guide-card.guide-crew{display:grid}
     "./src/town-lighting.js?v=fire-v2": "./src/town-lighting.js?v=20261110-perf-t1b-restore",
     "./src/battle-formation.js?v=20261015-k2": "./src/battle-formation.js?v=20261021-town-repairs",
     "./src/frontier-view-metrics.js": "./src/frontier-view-metrics.js?v=20261021-worker-supplies-o1-r3-scale-zone-atmosphere",
-    "./src/dungeon-view.js": "./src/dungeon-view.js?v=20261101-b23-redraw-b34-redraw-zone-atmosphere-w1112-t1b-restore-t1b-border-t1b-lian-t1b-zfourborder-t9-border12-v7-border-visual-fixes-b23-v5-b34-v3-e1-fx-mix-e6-e7b",
-    "./src/dungeon-view.js?v=l5": "./src/dungeon-view.js?v=20261101-b23-redraw-b34-redraw-zone-atmosphere-w1112-t1b-restore-t1b-border-t1b-lian-t1b-zfourborder-t9-border12-v7-border-visual-fixes-b23-v5-b34-v3-e1-fx-mix-e6-e7b",
+    "./src/dungeon-view.js": "./src/dungeon-view.js?v=20261101-b23-redraw-b34-redraw-zone-atmosphere-w1112-t1b-restore-t1b-border-t1b-lian-t1b-zfourborder-t9-border12-v7-border-visual-fixes-b23-v5-b34-v3-e1-fx-mix-e6-e7b-pf-border34",
+    "./src/dungeon-view.js?v=l5": "./src/dungeon-view.js?v=20261101-b23-redraw-b34-redraw-zone-atmosphere-w1112-t1b-restore-t1b-border-t1b-lian-t1b-zfourborder-t9-border12-v7-border-visual-fixes-b23-v5-b34-v3-e1-fx-mix-e6-e7b-pf-border34",
     "./src/data.js": "./src/data.js?v=20261110-battlefx-w1112-bossskills-questdamb-f3-t1b-status-t1b-guardcd-t1b-docbonus-t1b-rtext-t1b-lamp-t1b-wanthong-t1b-gate-t1b-wukong-t1b-lian-t1b-ryujin-t1b-cerberus-t1b-westarrival-t1b-westfrontier-t1b-westcases-t1b-westcasesb-t1b-westeirlin-t1b-westboss-t1b-westbosstwo-t1b-westkin-t1b-zfourcol-t1b-zfourlumen-t1b-zfouraiscam-t1b-zfourtrojan-t1b-zfoursala-t1b-zfourlupin-t1b-zfourlupinb-t1b-zfourfinal-t1b-stringc-t1b-stringe-t1b-storynames-return-guards-v1-t1b-arrivalen-fb3t3-fb3t5-fb3tlib-t8-blade-scrap-r2-eye-r2-water-cave-r2-water-cave-b-yama-tea-assets-20261129-n3-n3b-s1-story",
     "./src/data.js?v=minigame-review-20261011": "./src/data.js?v=20261110-battlefx-w1112-bossskills-questdamb-f3-t1b-status-t1b-guardcd-t1b-docbonus-t1b-rtext-t1b-lamp-t1b-wanthong-t1b-gate-t1b-wukong-t1b-lian-t1b-ryujin-t1b-cerberus-t1b-westarrival-t1b-westfrontier-t1b-westcases-t1b-westcasesb-t1b-westeirlin-t1b-westboss-t1b-westbosstwo-t1b-westkin-t1b-zfourcol-t1b-zfourlumen-t1b-zfouraiscam-t1b-zfourtrojan-t1b-zfoursala-t1b-zfourlupin-t1b-zfourlupinb-t1b-zfourfinal-t1b-stringc-t1b-stringe-t1b-storynames-return-guards-v1-t1b-arrivalen-fb3t3-fb3t5-fb3tlib-t8-blade-scrap-r2-eye-r2-water-cave-r2-water-cave-b-yama-tea-assets-20261129-n3-n3b-s1-story",
     "./src/cases.js": "./src/cases.js?v=20261030-e1-v2-t1b-rtext-t1b-wanthong-t1b-westcases-t1b-westkin-t1b-zfouraiscam",
@@ -2643,11 +2644,11 @@ dialog.help-modal[open] .guide-card-grid>.guide-card.guide-crew{display:grid}
     "./src/gpu-recovery.js": "./src/gpu-recovery.js?v=20261118-t1b-restore-t1b-framehold-p2a",
     "./src/gpu-hold.js": "./src/gpu-hold.js?v=20261119-t3-hold3-p2b-p2g-p2h-p2fix",
     "./src/scene-style.js": "./src/scene-style.js?v=20261118-t1b-restore-visible-lights",
-    "./src/zone3-fog.js": "./src/zone3-fog.js?v=20261118-t1b-restore",
+    "./src/zone3-fog.js": "./src/zone3-fog.js?v=20261118-t1b-restore-pf-border34",
     "./src/foe-turn-fit.js": "./src/foe-turn-fit.js?v=20261115-f3-t1b-hard-t1b-aux",
     "./src/battle-background.js": "./src/battle-background.js?v=20261016-boss-justice-workers-v1-t1b-swordpractice-r2-water-cave-b23-v5",
     "./src/dungeon-art.js": "./src/dungeon-art.js?v=20261020-m2-frontier-scale",
-    "./src/frontier.js": "./src/frontier.js?v=20261110-battlefx-t1b-restore-t1b-yomathat-t1b-lian-fb3t5-fb3tlib-courtyard-v1-b34-v3-e7b-e8c",
+    "./src/frontier.js": "./src/frontier.js?v=20261110-battlefx-t1b-restore-t1b-yomathat-t1b-lian-fb3t5-fb3tlib-courtyard-v1-b34-v3-e7b-e8c-pf-border34",
     "./src/exit-marker.js": "./src/exit-marker.js?v=20261028-r1-map-ui",
     "./src/zone-introductions.js": "./src/zone-introductions.js?v=20261029-grace-f-w1112",
     "./src/zone-travel.js": "./src/zone-travel.js?v=20261021-m2-b5bz2-c6-interrogation-roles-wft-t1b-zfourreturn-r2-water-cave-r2-south-return-b34-v3",
@@ -2669,8 +2670,8 @@ dialog.help-modal[open] .guide-card-grid>.guide-card.guide-crew{display:grid}
     "./src/weapons.js": "./src/weapons.js?v=20261028-target-weapon-w1112",
     "./src/weapons.js?v=i1b": "./src/weapons.js?v=20261028-target-weapon-w1112",
     "./src/final-event.js": "./src/final-event.js?v=20261030-z4-town-a-t1b-zfourfinal-fb3twalk",
-    "./src/map-ambient.js": "./src/map-ambient.js?v=20261115-z3fog-z234-t1b-restore-e1-fx-mix-e7b-roommask",
-    "./src/map-ambient.js?v=mapfx-k1d": "./src/map-ambient.js?v=20261115-z3fog-z234-t1b-restore-e1-fx-mix-e7b-roommask",
+    "./src/map-ambient.js": "./src/map-ambient.js?v=20261115-z3fog-z234-t1b-restore-e1-fx-mix-e7b-roommask-pf-border34",
+    "./src/map-ambient.js?v=mapfx-k1d": "./src/map-ambient.js?v=20261115-z3fog-z234-t1b-restore-e1-fx-mix-e7b-roommask-pf-border34",
     "./src/map-fx-h3.js?v=mapfx": "./src/map-fx-h3.js?v=20261029-weather-b-roommask",
     "./src/map-fx-h3.js": "./src/map-fx-h3.js?v=20261029-weather-b-roommask",
     "./src/town-flow.js": "./src/town-flow.js?v=20261105-z1v5-fx4",
@@ -2678,8 +2679,8 @@ dialog.help-modal[open] .guide-card-grid>.guide-card.guide-crew{display:grid}
     "./src/battle-scale.js": "./src/battle-scale.js?v=20261016-boss-justice-workers-v1-r6-o2-r3-scale-t1bugs-fb3-fb3t2",
     "./src/battle-fx-tex.js": "./src/battle-fx-tex.js?v=20261029-c1-v2-t1b-restore",
     "./src/battle-fx-tex.js?v=m2": "./src/battle-fx-tex.js?v=20261029-c1-v2-t1b-restore",
-    "./src/frontier-ambient.js": "./src/frontier-ambient.js?v=20261031-q5-fx3-zone-atmosphere-e1-fx-mix-e1b-e7b",
-    "./src/frontier-fx-mix.js": "./src/frontier-fx-mix.js?v=20261203-e1-fx-mix-e1b",
+    "./src/frontier-ambient.js": "./src/frontier-ambient.js?v=20261031-q5-fx3-zone-atmosphere-e1-fx-mix-e1b-e7b-pf-border34",
+    "./src/frontier-fx-mix.js": "./src/frontier-fx-mix.js?v=20261203-e1-fx-mix-e1b-pf-border34",
     "./src/training.js": "./src/training.js?v=20261029-c1-v2",
     "./src/training.js?v=minigame-review-20261011": "./src/training.js?v=20261029-c1-v2",
     "./src/medkit.js": "./src/medkit.js?v=b1",
@@ -2733,9 +2734,9 @@ dialog.help-modal[open] .guide-card-grid>.guide-card.guide-crew{display:grid}
     "./src/battle-ko.js": "./src/battle-ko.js?v=20261106-fx5",
     "./src/scene-fluid-fx.js": "./src/scene-fluid-fx.js?v=20261106-fx5-t1b-restore",
     "./src/scene-atmosphere.js": "./src/scene-atmosphere.js?v=20261106-fx5",
-    "./src/snow-footprints.js": "./src/snow-footprints.js?v=20261101-zone-atmosphere",
+    "./src/snow-footprints.js": "./src/snow-footprints.js?v=20261101-zone-atmosphere-pf-border34",
     "./src/onboarding.js": "./src/onboarding.js?v=20261102-onboard-food",
-    "./src/sun-shafts.js": "./src/sun-shafts.js?v=20261102-cloud-rays-t1b-restore",
+    "./src/sun-shafts.js": "./src/sun-shafts.js?v=20261102-cloud-rays-t1b-restore-pf-border34",
     "./src/quest-journal.js": "./src/quest-journal.js?v=20261102-quest-owner-m1112-questdamb",
     "./src/quest-panels.js": "./src/quest-panels.js?v=20261110-questrewards",
     "./src/story-progression.js": "./src/story-progression.js?v=20261102-w4-foundation",
@@ -2852,7 +2853,7 @@ dialog.help-modal[open] .guide-card-grid>.guide-card.guide-crew{display:grid}
 </script>
 <script type="module" src="src/preload.js?v=20261105-z1v5-fx3-tiles-t2map-t1b-loading-z1-room-art-pages-20261122-yama-rig-v1-worker-rig-v1-p2a-p2c-p2i-p2j"></script>
 <script type="module" src="src/cover-fx-h5b.js?v=h5b-intro-v3-coverfx-i2a"></script>
-<script type="module" src="src/ui.js?v=20261110-questrewards-w1112-cook1-poses-homegate-bossskills-questdamb-cardscared-t1bugs-t2map-t1b-crowd-t1b-gpu-t1b-restore-t1b-onebody-t1b-border-t1b-guardcd-t1b-loading-t1b-docbonus-t1b-framehold-t1b-lamp-t1b-recovery-t1b-wanthong-t1b-yomathat-t1b-gate-t1b-boatman-t1b-guanyin-t1b-lian-t1b-ryujin-t1b-cerberus-t1b-westarrival-t1b-westfrontier-t1b-westcases-t1b-westcasesb-t1b-westeirlin-t1b-westboss-t1b-westbosstwo-t1b-westkin-t1b-zfourborder-t1b-zfourcol-t1b-zfourlumen-t1b-zfouraiscam-t1b-zfourtrojan-t1b-zfourwat-t1b-zfoursala-t1b-zfourlupin-t1b-zfourlupinb-t1b-zfourreturnui-t1b-zfourfinal-t1b-stringa-t1b-stringc-t1b-kopose-t1b-koguard-t1b-summonicon-t1b-finalarrival-ferry-camera-v1-return-guards-v1-t1b-swordpractice-t1b-canteen-th-z1-room-rails-fb3-fb3t2-fb3t3-fb3t4-fb3t5-fb3tlib-fb3tlib2-fb3t6-fb3t7-t8-t9-fb3twalk-blade-scrap-r2-eye-r2-west-r2-west-a7-r2-water-cave-r2-water-cave-art-r2-water-cave-flow-handbook-owner-cuts-owner-bag-v3-outfit-icons-v2-yama-tea-assets-20261129-watson-scan-b12-detail-v9-b23-v5-b34-v3-personnel-v1-e4-e5intro-c9-e7h-b1-p2e-p2h-b1art-hanumancut-s1-gate-reward-s2-testimony-m1-treasure-f1-harbour-ocl-cl8-city-restore-pavilion-mp-guanyu-thrust-atlas-edges-map-layout-dec09-map-battle-menus"></script>
+<script type="module" src="src/ui.js?v=20261110-questrewards-w1112-cook1-poses-homegate-bossskills-questdamb-cardscared-t1bugs-t2map-t1b-crowd-t1b-gpu-t1b-restore-t1b-onebody-t1b-border-t1b-guardcd-t1b-loading-t1b-docbonus-t1b-framehold-t1b-lamp-t1b-recovery-t1b-wanthong-t1b-yomathat-t1b-gate-t1b-boatman-t1b-guanyin-t1b-lian-t1b-ryujin-t1b-cerberus-t1b-westarrival-t1b-westfrontier-t1b-westcases-t1b-westcasesb-t1b-westeirlin-t1b-westboss-t1b-westbosstwo-t1b-westkin-t1b-zfourborder-t1b-zfourcol-t1b-zfourlumen-t1b-zfouraiscam-t1b-zfourtrojan-t1b-zfourwat-t1b-zfoursala-t1b-zfourlupin-t1b-zfourlupinb-t1b-zfourreturnui-t1b-zfourfinal-t1b-stringa-t1b-stringc-t1b-kopose-t1b-koguard-t1b-summonicon-t1b-finalarrival-ferry-camera-v1-return-guards-v1-t1b-swordpractice-t1b-canteen-th-z1-room-rails-fb3-fb3t2-fb3t3-fb3t4-fb3t5-fb3tlib-fb3tlib2-fb3t6-fb3t7-t8-t9-fb3twalk-blade-scrap-r2-eye-r2-west-r2-west-a7-r2-water-cave-r2-water-cave-art-r2-water-cave-flow-handbook-owner-cuts-owner-bag-v3-outfit-icons-v2-yama-tea-assets-20261129-watson-scan-b12-detail-v9-b23-v5-b34-v3-personnel-v1-e4-e5intro-c9-e7h-b1-p2e-p2h-b1art-hanumancut-s1-gate-reward-s2-testimony-m1-treasure-f1-harbour-ocl-cl8-city-restore-pavilion-mp-guanyu-thrust-atlas-edges-map-layout-dec09-map-battle-menus-mg1209-pf-border34"></script>
 <script type="module" src="src/version-check.js?v=20261112-update2"></script>
 </body>
 </html>

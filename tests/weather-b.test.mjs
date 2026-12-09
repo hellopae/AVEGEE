@@ -35,15 +35,23 @@ test('WEATHER-B budgets shrink with viewport/DPR; settings and reduced motion st
   }
  }finally{globalThis.devicePixelRatio=old;setWeatherEnabled(true);}
 });
-test('WEATHER-B border 3–4 (E1): snow patches and storm patches are spread over the picture and overlap in the transition',()=>{
- const {ctx,calls}=record();const ambient=ROUTE_GEOMETRY['west:cyberhell'].ambient;
- assert.equal(ambient.snowArea,null);assert.equal(ambient.rainArea,null,'no west half / east half any more');
- assert.ok(ambient.snowAreas.length>=2&&ambient.rainAreas.length>=1);
- const snowRight=Math.max(...ambient.snowAreas.map(a=>a[2])),rainLeft=Math.min(...ambient.rainAreas.map(a=>a[0]));
- assert.ok(rainLeft<snowRight,'the two weathers overlap where the forest turns into the machinery');
- drawFrontierAmbient(ctx,{w:1600,h:900,time:9050,...ambient,trees:[]});
- assert.ok(calls.some(c=>c[0]==='lineTo'),'rain/lightning actually drawn');
- assert.ok(calls.some(c=>c[0]==='rect'&&c[3]<8),'snow flakes drawn');
+test('border 3–4 has both weathers across the viewport, with opposite density gradients along the trail',()=>{
+ const ambient=ROUTE_GEOMETRY['west:cyberhell'].ambient;
+ const draw=trailProgress=>{
+  const {ctx,calls}=record();
+  drawFrontierAmbient(ctx,{w:1600,h:900,time:5000,...ambient,routeId:'west:cyberhell',trailProgress,trees:[],part:'weather',paused:true});
+  return {
+   snow:calls.filter(c=>c[0]==='rect'&&c[3]<8),
+   rain:calls.filter(c=>c[0]==='lineTo'),
+  };
+ };
+ const west=draw(.1),middle=draw(.5),east=draw(.9);
+ for(const {snow,rain} of [west,middle,east])for(const kind of [snow,rain]){
+  assert.ok(kind.some(([,x])=>x<400));
+  assert.ok(kind.some(([,x])=>x>1200));
+ }
+ assert.ok(west.snow.length>middle.snow.length&&middle.snow.length>east.snow.length);
+ assert.ok(west.rain.length<middle.rain.length&&middle.rain.length<east.rain.length);
 });
 test('WEATHER-B weather renders before actors/labels; settings checkbox is bound',()=>{
  const scene=readFileSync('src/scene.js','utf8'),ui=readFileSync('src/ui.js','utf8');

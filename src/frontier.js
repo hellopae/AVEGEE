@@ -1,3 +1,4 @@
+import {bindMapZoom} from './map-zoom-controls.js?v=20261030-b12-fx';
 import {characterScale} from './character-scale.js';
 import {captainCaveForZone, challengeCampForZone} from './route-geometry.js';
 import {bossGuideWaiting,HARBOR_ZONES} from './boss-guides.js';
@@ -117,6 +118,8 @@ export function releasedFrontierBoss(g, { guide = false, invasion = false } = {}
   return {id:`released:${c.id}`,docket:c.id,art:c.art,name:c.name,sourceZone:c.zone,...post};
 }
 
+export const COURTYARD_ZOOM=Object.freeze([1.25,1.55]);
+
 export function makeFrontierWalk(cv, g, opts) {
   const {GATE,NIRA,GUARD} = frontierAnchors(g.zone);
   // kinds = ดัชนีของ MOB.kinds ที่ใช้ได้ในโซนนี้ (g.zoneDef().mobs — ui.js กรองมาให้แล้ว)
@@ -145,6 +148,14 @@ export function makeFrontierWalk(cv, g, opts) {
   let bgCache = null;   // F1: ฉากที่ย่อ/ขยายตามจอแล้ว วาดทีเดียว (ดู draw)
 
   const courtyard = FRONTIER_COURTYARD_ART[g.zone];
+  let zoom,zoomControls;
+  if(courtyard&&cv.parentElement){
+    const controls=zoomControls=document.createElement('div');
+    controls.className='frw-zoom town-camera-controls';
+    controls.innerHTML='<button type="button" data-frontier-zoom="less" aria-label="ซูมออก / Zoom out">−</button><button type="button" data-frontier-zoom="more" aria-label="ซูมเข้า / Zoom in">+</button>';
+    cv.parentElement.append(controls);
+    zoom=bindMapZoom({less:controls.firstElementChild,more:controls.lastElementChild,surface:cv,levels:COURTYARD_ZOOM});
+  }
   const bgRec = loadImg(courtyard?.background || bg);
   const foreground = (courtyard?.foreground || []).map(piece => ({ ...piece, image: loadImg(piece.src) }));
 
@@ -280,7 +291,7 @@ export function makeFrontierWalk(cv, g, opts) {
       const im = bgRec.el, sw = im.naturalWidth, sh = im.naturalHeight;
       // Fill the viewport without stretching the map. Narrow screens follow Yama;
       // pointer coordinates still map back to the same navigation polygons.
-      const s = Math.max(W / sw, H / sh), w = sw * s, h = sh * s;
+      const s = Math.max(W / sw, H / sh) * (zoom ? COURTYARD_ZOOM[zoom.level] : 1), w = sw * s, h = sh * s;
       camera = followCamera(camera,{w:W,h:H},{w,h},P,t-cameraTime,!!reducedMotion?.matches);
       box = camera;
       ctx.fillStyle = '#0d0710'; ctx.fillRect(0, 0, W, H);
@@ -288,14 +299,22 @@ export function makeFrontierWalk(cv, g, opts) {
       // = ค้างที่ ~12fps ตามวิดีโอของเจ้าของ) ตอนนี้ปรับขนาดครั้งเดียวลง canvas นอกจอ แล้วคัดลอก 1:1 ทุกเฟรม
       // คุณภาพภาพเท่าเดิม (ยังเป็น smoothing 'high' ครั้งเดียว) เปลี่ยนเฉพาะเมื่อขนาดจอเปลี่ยน
       const bw2 = Math.max(1, Math.round(w)), bh2 = Math.max(1, Math.round(h));
-      if (!bgCache || bgCache.key !== `${bw2}x${bh2}:${bgRec.el.src}:${gpuLossEpoch()}`) {   // T1c: the epoch changes after a GPU loss (the baked picture is blank)
-        const c = document.createElement('canvas'); c.width = bw2; c.height = bh2;
-        const cc = c.getContext('2d');
-        cc.imageSmoothingEnabled = true; cc.imageSmoothingQuality = 'high';
-        cc.drawImage(im, 0, 0, sw, sh, 0, 0, bw2, bh2);
-        bgCache = { key: `${bw2}x${bh2}:${bgRec.el.src}:${gpuLossEpoch()}`, c };
+      if (bw2 > 4096 || bh2 > 4096) {
+        bgCache = null;
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(im, box.ox, box.oy, box.w, box.h);
+      } else {
+        const key = `${bw2}x${bh2}:${bgRec.el.src}:${gpuLossEpoch()}`;
+        if (!bgCache || bgCache.key !== key) {
+          const c = document.createElement('canvas'); c.width = bw2; c.height = bh2;
+          const cc = c.getContext('2d');
+          cc.imageSmoothingEnabled = true; cc.imageSmoothingQuality = 'high';
+          cc.drawImage(im, 0, 0, sw, sh, 0, 0, bw2, bh2);
+          bgCache = { key, c };
+        }
+        ctx.drawImage(bgCache.c, 0, 0, bw2, bh2, box.ox, box.oy, box.w, box.h);
       }
-      ctx.drawImage(bgCache.c, 0, 0, bw2, bh2, box.ox, box.oy, box.w, box.h);
+      ctx.imageSmoothingEnabled = false;
     } else {
       box = { ox: 0, oy: 0, w: W, h: H };
       ctx.fillStyle = '#1c0f16'; ctx.fillRect(0, 0, W, H);
@@ -423,6 +442,8 @@ export function makeFrontierWalk(cv, g, opts) {
     destroy() {
       dead = true;
       cancelAnimationFrame(raf);
+      zoom?.destroy();
+      zoomControls?.remove();
       removeEventListener('keydown', onKey);
       removeEventListener('keyup', onKey);
       cv.removeEventListener('pointerdown', onDown);

@@ -1,0 +1,1010 @@
+[
+  {
+    "file": "after-software-dpr1-bridge.cpuprofile.gz",
+    "totalMs": 1629.6,
+    "inclusiveMs": [
+      [
+        "(root)",
+        1629.6
+      ],
+      [
+        "tick (render-check.mjs)",
+        1444.4
+      ],
+      [
+        "tick (dungeon-view.js)",
+        1444.4
+      ],
+      [
+        "render (dungeon-view.js)",
+        1390.6
+      ],
+      [
+        "ImageData",
+        1038.1
+      ],
+      [
+        "drawFrontierAmbient (frontier-ambient.js)",
+        810.0
+      ],
+      [
+        "drawBiomeWeather (map-ambient.js)",
+        699.1
+      ],
+      [
+        "wrapper (index.js)",
+        469.2
+      ],
+      [
+        "drawRainAndStorm (map-ambient.js)",
+        369.8
+      ],
+      [
+        "drawSnowAndFog (map-ambient.js)",
+        299.5
+      ],
+      [
+        "ctx.drawImage (render-check.mjs)",
+        229.3
+      ],
+      [
+        "drawImage (index.js)",
+        221.8
+      ],
+      [
+        "post (node:inspector)",
+        168.7
+      ],
+      [
+        "post (render-check.mjs)",
+        168.7
+      ],
+      [
+        "drawDischarge (electric-fx.js)",
+        165.4
+      ],
+      [
+        "drawSceneryPiece (route-scenery.js)",
+        156.8
+      ],
+      [
+        "stroke (electric-fx.js)",
+        152.8
+      ],
+      [
+        "draw (route-flow.js)",
+        84.0
+      ],
+      [
+        "stroke (index.js)",
+        67.4
+      ],
+      [
+        "drawSwayingTree (tree-sway.js)",
+        59.2
+      ],
+      [
+        "ambientParticles (map-ambient.js)",
+        57.5
+      ],
+      [
+        "drawFrontierWeather (frontier-ambient.js)",
+        56.5
+      ],
+      [
+        "drawMapWeather (map-ambient.js)",
+        55.0
+      ],
+      [
+        "update (dungeon-view.js)",
+        52.8
+      ],
+      [
+        "drawTorchGlow (frontier-ambient.js)",
+        52.4
+      ],
+      [
+        "drawExitMarker (exit-marker.js)",
+        46.1
+      ],
+      [
+        "drawStartMarker (dungeon-view.js)",
+        46.1
+      ],
+      [
+        "fill (index.js)",
+        43.6
+      ],
+      [
+        "drawContactShadow (scene-style.js)",
+        42.8
+      ],
+      [
+        "seed (map-ambient.js)",
+        39.4
+      ]
+    ]
+  },
+  {
+    "file": "after-software-dpr1-walk.cpuprofile.gz",
+    "totalMs": 1687.9,
+    "inclusiveMs": [
+      [
+        "(root)",
+        1687.9
+      ],
+      [
+        "tick (render-check.mjs)",
+        1507.2
+      ],
+      [
+        "tick (dungeon-view.js)",
+        1507.2
+      ],
+      [
+        "render (dungeon-view.js)",
+        1393.2
+      ],
+      [
+        "ImageData",
+        953.8
+      ],
+      [
+        "drawFrontierAmbient (frontier-ambient.js)",
+        733.0
+      ],
+      [
+        "drawBiomeWeather (map-ambient.js)",
+        635.0
+      ],
+      [
+        "wrapper (index.js)",
+        435.7
+      ],
+      [
+        "drawSnowAndFog (map-ambient.js)",
+        364.6
+      ],
+      [
+        "drawRainAndStorm (map-ambient.js)",
+        256.8
+      ],
+      [
+        "draw (route-flow.js)",
+        185.7
+      ],
+      [
+        "ctx.drawImage (render-check.mjs)",
+        178.1
+      ],
+      [
+        "drawImage (index.js)",
+        173.1
+      ],
+      [
+        "drawSceneryPiece (route-scenery.js)",
+        167.1
+      ],
+      [
+        "drawDischarge (electric-fx.js)",
+        148.9
+      ],
+      [
+        "stroke (electric-fx.js)",
+        141.9
+      ],
+      [
+        "post (node:inspector)",
+        137.6
+      ],
+      [
+        "post (render-check.mjs)",
+        137.6
+      ],
+      [
+        "draw (town-flow.js)",
+        127.5
+      ],
+      [
+        "drawSwayingTree (tree-sway.js)",
+        121.3
+      ],
+      [
+        "update (dungeon-view.js)",
+        110.7
+      ],
+      [
+        "ambientParticles (map-ambient.js)",
+        92.5
+      ],
+      [
+        "follow (dungeon-view.js)",
+        81.2
+      ],
+      [
+        "path (dungeon-navigation.js)",
+        77.0
+      ],
+      [
+        "dungeonPath (dungeon-view.js)",
+        77.0
+      ],
+      [
+        "drawTorchGlow (frontier-ambient.js)",
+        49.2
+      ],
+      [
+        "stroke (index.js)",
+        48.5
+      ],
+      [
+        "drawFogField (zone3-fog.js)",
+        47.6
+      ],
+      [
+        "drawFogBank (zone3-fog.js)",
+        39.8
+      ],
+      [
+        "(garbage collector)",
+        39.7
+      ]
+    ]
+  },
+  {
+    "file": "after-software-dpr2-bridge.cpuprofile.gz",
+    "totalMs": 15908.6,
+    "inclusiveMs": [
+      [
+        "(root)",
+        15908.6
+      ],
+      [
+        "tick (render-check.mjs)",
+        15669.0
+      ],
+      [
+        "tick (dungeon-view.js)",
+        15668.1
+      ],
+      [
+        "render (dungeon-view.js)",
+        15608.6
+      ],
+      [
+        "ImageData",
+        15309.4
+      ],
+      [
+        "ctx.drawImage (render-check.mjs)",
+        14623.8
+      ],
+      [
+        "drawImage (index.js)",
+        14619.7
+      ],
+      [
+        "drawRouteTerrain (route-scenery.js)",
+        13018.0
+      ],
+      [
+        "drawCrewWalk (art.js)",
+        811.2
+      ],
+      [
+        "drawNiraRigWalk (nira-rig-walk.js)",
+        809.7
+      ],
+      [
+        "drawSceneryPiece (route-scenery.js)",
+        773.6
+      ],
+      [
+        "drawFrontierAmbient (frontier-ambient.js)",
+        714.5
+      ],
+      [
+        "drawBiomeWeather (map-ambient.js)",
+        589.8
+      ],
+      [
+        "wrapper (index.js)",
+        361.6
+      ],
+      [
+        "drawRainAndStorm (map-ambient.js)",
+        347.1
+      ],
+      [
+        "drawSnowAndFog (map-ambient.js)",
+        225.2
+      ],
+      [
+        "post (node:inspector)",
+        196.3
+      ],
+      [
+        "post (render-check.mjs)",
+        196.3
+      ],
+      [
+        "drawDischarge (electric-fx.js)",
+        154.8
+      ],
+      [
+        "stroke (electric-fx.js)",
+        145.9
+      ],
+      [
+        "drawTorchGlow (frontier-ambient.js)",
+        67.6
+      ],
+      [
+        "stroke (index.js)",
+        66.9
+      ],
+      [
+        "draw (route-flow.js)",
+        64.8
+      ],
+      [
+        "drawSwayingTree (tree-sway.js)",
+        50.9
+      ],
+      [
+        "update (dungeon-view.js)",
+        50.7
+      ],
+      [
+        "draw (town-flow.js)",
+        48.5
+      ],
+      [
+        "(garbage collector)",
+        43.2
+      ],
+      [
+        "ambientParticles (map-ambient.js)",
+        42.1
+      ],
+      [
+        "drawExitMarker (exit-marker.js)",
+        42.0
+      ],
+      [
+        "drawStartMarker (dungeon-view.js)",
+        42.0
+      ]
+    ]
+  },
+  {
+    "file": "after-software-dpr2-walk.cpuprofile.gz",
+    "totalMs": 17311.3,
+    "inclusiveMs": [
+      [
+        "(root)",
+        17311.3
+      ],
+      [
+        "tick (render-check.mjs)",
+        16997.7
+      ],
+      [
+        "tick (dungeon-view.js)",
+        16996.2
+      ],
+      [
+        "render (dungeon-view.js)",
+        16858.8
+      ],
+      [
+        "ImageData",
+        16354.1
+      ],
+      [
+        "ctx.drawImage (render-check.mjs)",
+        15672.0
+      ],
+      [
+        "drawImage (index.js)",
+        15669.4
+      ],
+      [
+        "drawRouteTerrain (route-scenery.js)",
+        14055.8
+      ],
+      [
+        "drawCrewWalk (art.js)",
+        912.2
+      ],
+      [
+        "drawNiraRigWalk (nira-rig-walk.js)",
+        910.6
+      ],
+      [
+        "drawSceneryPiece (route-scenery.js)",
+        693.4
+      ],
+      [
+        "drawFrontierAmbient (frontier-ambient.js)",
+        690.1
+      ],
+      [
+        "drawBiomeWeather (map-ambient.js)",
+        576.6
+      ],
+      [
+        "drawSwayingTree (tree-sway.js)",
+        460.4
+      ],
+      [
+        "wrapper (index.js)",
+        310.6
+      ],
+      [
+        "drawSnowAndFog (map-ambient.js)",
+        291.6
+      ],
+      [
+        "post (node:inspector)",
+        275.9
+      ],
+      [
+        "post (render-check.mjs)",
+        275.9
+      ],
+      [
+        "drawRainAndStorm (map-ambient.js)",
+        218.6
+      ],
+      [
+        "drawDischarge (electric-fx.js)",
+        152.0
+      ],
+      [
+        "stroke (electric-fx.js)",
+        147.2
+      ],
+      [
+        "update (dungeon-view.js)",
+        132.5
+      ],
+      [
+        "drawYamaBook (yama-animation.js)",
+        109.0
+      ],
+      [
+        "drawHeroWalk (art.js)",
+        109.0
+      ],
+      [
+        "follow (dungeon-view.js)",
+        96.9
+      ],
+      [
+        "dungeonPath (dungeon-view.js)",
+        94.1
+      ],
+      [
+        "path (dungeon-navigation.js)",
+        92.6
+      ],
+      [
+        "draw (route-flow.js)",
+        88.2
+      ],
+      [
+        "drawBookSprite (yama-animation.js)",
+        87.3
+      ],
+      [
+        "drawFrontierWeather (frontier-ambient.js)",
+        80.6
+      ]
+    ]
+  },
+  {
+    "file": "before-software-dpr1-bridge.cpuprofile.gz",
+    "totalMs": 6580.5,
+    "inclusiveMs": [
+      [
+        "(root)",
+        6580.5
+      ],
+      [
+        "tick (render-check.mjs)",
+        6335.1
+      ],
+      [
+        "tick (dungeon-view.js)",
+        6333.9
+      ],
+      [
+        "render (dungeon-view.js)",
+        6203.4
+      ],
+      [
+        "ImageData",
+        5268.8
+      ],
+      [
+        "ctx.drawImage (render-check.mjs)",
+        3122.9
+      ],
+      [
+        "drawImage (index.js)",
+        3107.8
+      ],
+      [
+        "drawSceneryPiece (route-scenery.js)",
+        2977.7
+      ],
+      [
+        "drawFrontierAmbient (frontier-ambient.js)",
+        2298.3
+      ],
+      [
+        "drawAreaWeather (frontier-ambient.js)",
+        2002.3
+      ],
+      [
+        "drawBiomeWeather (map-ambient.js)",
+        1984.3
+      ],
+      [
+        "drawRainAndStorm (map-ambient.js)",
+        1381.4
+      ],
+      [
+        "wrapper (index.js)",
+        1379.1
+      ],
+      [
+        "drawSnowAndFog (map-ambient.js)",
+        526.0
+      ],
+      [
+        "draw (route-flow.js)",
+        441.2
+      ],
+      [
+        "draw (town-flow.js)",
+        339.9
+      ],
+      [
+        "drawDischarge (electric-fx.js)",
+        297.7
+      ],
+      [
+        "stroke (electric-fx.js)",
+        276.3
+      ],
+      [
+        "drawSwayingTree (tree-sway.js)",
+        234.4
+      ],
+      [
+        "post (node:inspector)",
+        203.2
+      ],
+      [
+        "post (render-check.mjs)",
+        203.2
+      ],
+      [
+        "drawTorchGlow (frontier-ambient.js)",
+        193.9
+      ],
+      [
+        "drawFogField (zone3-fog.js)",
+        131.9
+      ],
+      [
+        "drawFogBank (zone3-fog.js)",
+        129.5
+      ],
+      [
+        "update (dungeon-view.js)",
+        122.4
+      ],
+      [
+        "put (town-flow.js)",
+        110.2
+      ],
+      [
+        "getTransform (index.js)",
+        105.5
+      ],
+      [
+        "stroke (index.js)",
+        102.8
+      ],
+      [
+        "drawFrontierWeather (frontier-ambient.js)",
+        97.8
+      ],
+      [
+        "drawMapWeather (map-ambient.js)",
+        87.0
+      ]
+    ]
+  },
+  {
+    "file": "before-software-dpr1-walk.cpuprofile.gz",
+    "totalMs": 5232.3,
+    "inclusiveMs": [
+      [
+        "(root)",
+        5232.3
+      ],
+      [
+        "tick (render-check.mjs)",
+        5010.4
+      ],
+      [
+        "tick (dungeon-view.js)",
+        5010.4
+      ],
+      [
+        "render (dungeon-view.js)",
+        4917.0
+      ],
+      [
+        "ImageData",
+        4189.3
+      ],
+      [
+        "ctx.drawImage (render-check.mjs)",
+        2663.0
+      ],
+      [
+        "drawImage (index.js)",
+        2644.7
+      ],
+      [
+        "drawSceneryPiece (route-scenery.js)",
+        2435.1
+      ],
+      [
+        "drawFrontierAmbient (frontier-ambient.js)",
+        1645.9
+      ],
+      [
+        "drawAreaWeather (frontier-ambient.js)",
+        1379.5
+      ],
+      [
+        "drawBiomeWeather (map-ambient.js)",
+        1353.5
+      ],
+      [
+        "wrapper (index.js)",
+        898.7
+      ],
+      [
+        "drawRainAndStorm (map-ambient.js)",
+        751.1
+      ],
+      [
+        "drawSnowAndFog (map-ambient.js)",
+        563.2
+      ],
+      [
+        "draw (route-flow.js)",
+        377.8
+      ],
+      [
+        "draw (town-flow.js)",
+        318.7
+      ],
+      [
+        "drawDischarge (electric-fx.js)",
+        209.7
+      ],
+      [
+        "stroke (electric-fx.js)",
+        204.3
+      ],
+      [
+        "drawFogField (zone3-fog.js)",
+        202.2
+      ],
+      [
+        "drawFogBank (zone3-fog.js)",
+        186.7
+      ],
+      [
+        "drawSwayingTree (tree-sway.js)",
+        178.0
+      ],
+      [
+        "post (node:inspector)",
+        173.1
+      ],
+      [
+        "post (render-check.mjs)",
+        173.1
+      ],
+      [
+        "drawTorchGlow (frontier-ambient.js)",
+        119.6
+      ],
+      [
+        "put (town-flow.js)",
+        115.4
+      ],
+      [
+        "drawWindowGlow (frontier-ambient.js)",
+        113.7
+      ],
+      [
+        "drawFrontierWeather (frontier-ambient.js)",
+        97.6
+      ],
+      [
+        "drawMapWeather (map-ambient.js)",
+        94.4
+      ],
+      [
+        "update (dungeon-view.js)",
+        89.9
+      ],
+      [
+        "document.createElement (render-check.mjs)",
+        75.7
+      ]
+    ]
+  },
+  {
+    "file": "before-software-dpr2-bridge.cpuprofile.gz",
+    "totalMs": 35851.5,
+    "inclusiveMs": [
+      [
+        "(root)",
+        35851.5
+      ],
+      [
+        "tick (render-check.mjs)",
+        35610.9
+      ],
+      [
+        "tick (dungeon-view.js)",
+        35610.9
+      ],
+      [
+        "render (dungeon-view.js)",
+        35567.3
+      ],
+      [
+        "ImageData",
+        35208.8
+      ],
+      [
+        "ctx.drawImage (render-check.mjs)",
+        33829.8
+      ],
+      [
+        "drawImage (index.js)",
+        33821.0
+      ],
+      [
+        "drawSceneryPiece (route-scenery.js)",
+        33196.9
+      ],
+      [
+        "drawSwayingTree (tree-sway.js)",
+        2162.6
+      ],
+      [
+        "drawFrontierAmbient (frontier-ambient.js)",
+        1251.1
+      ],
+      [
+        "drawAreaWeather (frontier-ambient.js)",
+        1109.8
+      ],
+      [
+        "drawBiomeWeather (map-ambient.js)",
+        1102.0
+      ],
+      [
+        "drawSnowAndFog (map-ambient.js)",
+        641.0
+      ],
+      [
+        "wrapper (index.js)",
+        575.1
+      ],
+      [
+        "drawFogField (zone3-fog.js)",
+        448.1
+      ],
+      [
+        "drawRainAndStorm (map-ambient.js)",
+        446.1
+      ],
+      [
+        "drawFogBank (zone3-fog.js)",
+        441.8
+      ],
+      [
+        "drawYamaBook (yama-animation.js)",
+        438.1
+      ],
+      [
+        "drawHeroWalk (art.js)",
+        438.1
+      ],
+      [
+        "drawBookSprite (yama-animation.js)",
+        428.7
+      ],
+      [
+        "drawStandee (art.js)",
+        388.6
+      ],
+      [
+        "post (node:inspector)",
+        201.2
+      ],
+      [
+        "post (render-check.mjs)",
+        201.2
+      ],
+      [
+        "draw (route-flow.js)",
+        116.6
+      ],
+      [
+        "drawDischarge (electric-fx.js)",
+        107.5
+      ],
+      [
+        "stroke (electric-fx.js)",
+        103.8
+      ],
+      [
+        "draw (town-flow.js)",
+        99.8
+      ],
+      [
+        "drawTorchGlow (frontier-ambient.js)",
+        83.2
+      ],
+      [
+        "drawFrontierWeather (frontier-ambient.js)",
+        69.6
+      ],
+      [
+        "drawMapWeather (map-ambient.js)",
+        66.9
+      ]
+    ]
+  },
+  {
+    "file": "before-software-dpr2-walk.cpuprofile.gz",
+    "totalMs": 100814.9,
+    "inclusiveMs": [
+      [
+        "(root)",
+        100814.9
+      ],
+      [
+        "tick (render-check.mjs)",
+        100230.0
+      ],
+      [
+        "tick (dungeon-view.js)",
+        100230.0
+      ],
+      [
+        "render (dungeon-view.js)",
+        99988.9
+      ],
+      [
+        "ImageData",
+        99093.0
+      ],
+      [
+        "ctx.drawImage (render-check.mjs)",
+        97882.4
+      ],
+      [
+        "drawImage (index.js)",
+        97869.7
+      ],
+      [
+        "drawSceneryPiece (route-scenery.js)",
+        87086.5
+      ],
+      [
+        "drawStandee (art.js)",
+        10599.0
+      ],
+      [
+        "drawFrontierAmbient (frontier-ambient.js)",
+        1470.6
+      ],
+      [
+        "drawSwayingTree (tree-sway.js)",
+        1407.9
+      ],
+      [
+        "drawAreaWeather (frontier-ambient.js)",
+        1230.8
+      ],
+      [
+        "drawBiomeWeather (map-ambient.js)",
+        1221.4
+      ],
+      [
+        "drawRainAndStorm (map-ambient.js)",
+        741.8
+      ],
+      [
+        "wrapper (index.js)",
+        651.3
+      ],
+      [
+        "drawSnowAndFog (map-ambient.js)",
+        464.2
+      ],
+      [
+        "post (node:inspector)",
+        437.2
+      ],
+      [
+        "post (render-check.mjs)",
+        437.2
+      ],
+      [
+        "drawDischarge (electric-fx.js)",
+        307.6
+      ],
+      [
+        "stroke (electric-fx.js)",
+        289.4
+      ],
+      [
+        "drawCrewWalk (art.js)",
+        263.4
+      ],
+      [
+        "drawNiraRigWalk (nira-rig-walk.js)",
+        259.3
+      ],
+      [
+        "update (dungeon-view.js)",
+        237.7
+      ],
+      [
+        "draw (route-flow.js)",
+        154.3
+      ],
+      [
+        "draw (town-flow.js)",
+        148.3
+      ],
+      [
+        "(garbage collector)",
+        143.7
+      ],
+      [
+        "drawMapWeather (map-ambient.js)",
+        139.4
+      ],
+      [
+        "drawFrontierWeather (frontier-ambient.js)",
+        139.4
+      ],
+      [
+        "drawFogField (zone3-fog.js)",
+        132.1
+      ],
+      [
+        "drawFogBank (zone3-fog.js)",
+        127.5
+      ]
+    ]
+  }
+]

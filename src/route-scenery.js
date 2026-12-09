@@ -1,3 +1,4 @@
+import {LossWeakMap} from './gpu-budget.js';
 import {drawSwayingTree} from './tree-sway.js';   // E5: the trees of border 3-4 sway like the town trees (clump data: img/tree-clumps/<piece.sway>.json)
 const loadedScenery=new WeakMap();
 
@@ -37,6 +38,58 @@ export function loadRouteScenery(scenery){
   return pending;
 }
 
+const terrainCanvases=new LossWeakMap();
+const TERRAIN_CACHE_PIXELS=16_000_000;
+
+/** The camera translates finished tiles without resampling their source on each
+ * frame. Bake at the actual backing density once the camera finishes zooming. */
+export function drawRouteTerrain(ctx,pieces,map,viewport,dpr,stable){
+  if(!stable||!ctx.canvas?.width||typeof document==='undefined'){
+    for(const piece of pieces)drawSceneryPiece(ctx,piece,map,viewport);
+    return;
+  }
+  const key=`${map.w}:${map.h}:${dpr}`;
+  let cache=terrainCanvases.get(ctx);
+  if(cache?.key!==key){
+    cache={key,pixels:0,tiles:new Map()};
+    terrainCanvases.set(ctx,cache);
+  }
+  const visible=piece=>map.x+(piece.x+piece.w)*map.w>0&&map.y+(piece.y+piece.h)*map.h>0
+    &&map.x+piece.x*map.w<viewport.width&&map.y+piece.y*map.h<viewport.height;
+  let built=false;
+  for(const piece of pieces){
+    if(!visible(piece))continue;
+    const left=map.x+piece.x*map.w,top=map.y+piece.y*map.h;
+    const right=map.x+(piece.x+piece.w)*map.w,bottom=map.y+(piece.y+piece.h)*map.h;
+    const x=Math.round(left),y=Math.round(top),w=Math.round(right)-x,h=Math.round(bottom)-y;
+    let tile=cache.tiles.get(piece);
+    if(!tile&&!built){
+      const width=Math.round(piece.w*map.w*dpr),height=Math.round(piece.h*map.h*dpr);
+      const pixels=width*height;
+      if(pixels<=TERRAIN_CACHE_PIXELS&&width>=1&&height>=1&&width<=4096&&height<=4096){
+        for(const [old,canvas] of cache.tiles){
+          if(cache.pixels+pixels<=TERRAIN_CACHE_PIXELS)break;
+          if(!visible(old)){
+            cache.pixels-=canvas.width*canvas.height;
+            cache.tiles.delete(old);
+          }
+        }
+        if(cache.pixels+pixels<=TERRAIN_CACHE_PIXELS){
+          tile=document.createElement('canvas');tile.width=width;tile.height=height;
+          const raster=tile.getContext('2d');
+          raster.imageSmoothingEnabled=true;raster.imageSmoothingQuality='high';
+          raster.drawImage(piece.image,0,0,width,height);
+          cache.pixels+=pixels;built=true;
+        }
+      }
+    }
+    if(tile){
+      cache.tiles.delete(piece);cache.tiles.set(piece,tile);
+    }
+    ctx.imageSmoothingQuality=tile?'low':'high';
+    ctx.drawImage(tile||piece.image,x,y,w,h);
+  }
+}
 /** fx = {time (ms, the view's own clock - it stands still while paused), reduced}: a tree piece sways unless motion is reduced. */
 export function drawSceneryPiece(ctx,piece,{x,y,w,h},viewport,hero=null,fx=null){
   const left=x+piece.x*w,top=y+piece.y*h;

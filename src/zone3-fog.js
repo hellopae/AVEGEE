@@ -106,7 +106,11 @@ export function drawFogBank(ctx, b, fx = FOG_FX) {
 }
 /** Immediate-mode fog (frontier map, dialog scenes): same banks, drawn in one pass, no depth sorting. */
 export function drawFogField(ctx, view, time, opts = {}) {
-  const fx = opts.peak ? {...FOG_FX, peak: opts.peak} : FOG_FX;
+  const fx = opts.peak == null && opts.layers == null ? FOG_FX : {
+    ...FOG_FX,
+    peak: opts.peak ?? FOG_FX.peak,
+    layers: opts.layers == null ? FOG_FX.layers : {high:opts.layers,performance:opts.layers},
+  };
   for (const b of fogBanks(ctx, view, time, {...opts, fx})) drawFogBank(ctx, b, fx);
 }
 /** Zone 3 town: add this frame's fog banks to the depth-sorted layer list `at(y, fn)`. `world` = {w,h} of the map (the density map covers it all). */

@@ -50,7 +50,7 @@ test('frontiers mix both zones over the whole picture (E1), retain cold snow, an
  for(const routeId of ['th:asia','asia:west']){
   const r=record();drawFrontierWeather(r.ctx,{routeId,time:3000,w:1672,h:941,x:0,y:0,viewport});
   const rects=r.calls.filter(c=>c[0]==='rect');
-  assert.ok(rects.length>=3,'one clip per region plus one per authored rectangle');
+  assert.ok(rects.length>=3,'clip the full map and the mixed regions');
   assert.ok(rects.filter(c=>c[1]===0&&c[3]===1672).length>=2,'E1: both regions are clipped to the whole map width, not to halves');
   assert.ok(r.calls.filter(c=>c[0]==='drawImage').length<=MAX_PATCHES,'cloud shadow patches only: no invented smoke');
   assert.ok(r.calls.some(c=>c[0]==='arc'),'Asia dust is present');
@@ -60,8 +60,8 @@ test('frontiers mix both zones over the whole picture (E1), retain cold snow, an
  const flakes=r.calls.filter(c=>c[0]==='rect'&&c[3]<8).length;   // snow flakes are small square rects; clip rects are map-sized
  assert.ok(flakes<=MAP_FX.snow.max&&flakes>=24,'phone-sized canvas keeps snow inside the biomeBudget ceiling');
  const mix=record();mix.ctx.canvas={width:780,height:1688,clientWidth:390,clientHeight:844};
- drawFrontierAmbient(mix.ctx,{w:1672,h:941,trees:[],waterfalls:[],...ROUTE_GEOMETRY['asia:west'].ambient,leafRegions:null});
- assert.ok(mix.calls.filter(c=>c[0]==='rect'&&c[3]<8).length<=MAP_FX.snow.max,'E1: patched snow on a phone-sized canvas stays inside the biomeBudget ceiling');
+ drawFrontierAmbient(mix.ctx,{w:1672,h:941,trees:[],waterfalls:[],...ROUTE_GEOMETRY['asia:west'].ambient,routeId:'asia:west'});
+ assert.ok(mix.calls.filter(c=>c[0]==='rect'&&c[3]<8).length<=MAP_FX.snow.max,'mixed snow on a phone-sized canvas stays inside the biomeBudget ceiling');
 });
 test('scene schedules weather after actors, before dialogue/badges; cache aliases share settings instance',()=>{
  const scene=readFileSync('src/scene.js','utf8'),html=readFileSync('index.html','utf8'),ui=readFileSync('src/ui.js','utf8');

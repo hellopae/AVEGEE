@@ -340,14 +340,14 @@ export function ambientParticles(zone, time, W, H, limit = null) {
  *  same at any zoom; the embers and dust of zones 1-2 keep their original world-space layout. */
 /** `layer`: 'all' = everything of the biome in one pass (frontier, dialog scenes); 'sky' = what lies UNDER the actors of the zone 3 / 4 town
  *  (zone 3: the snow only, the fog banks are depth-sorted into the actor list; zone 4: nothing); 'over' = what falls ABOVE every sprite (zone 4: rain, splashes, lightning); 'top' (E7) = what falls above every sprite in either zone (zone 3: the snow only, no fog banks; zone 4: as 'over'). */
-export function drawBiomeWeather(ctx, zone, time, W, H, reduced = false, area = [0,0,1,1], maxParticles = null, { quiet = false, layer = 'all' } = {}) {
+export function drawBiomeWeather(ctx, zone, time, W, H, reduced = false, area = [0,0,1,1], maxParticles = null, { quiet = false, layer = 'all', strength = 1, fogLayers } = {}) {
   if(reduced || !weatherOn)return;
   const [x0,y0,x1,y1]=area, aw=(x1-x0)*W, ah=(y1-y0)*H;
   ctx.save();ctx.beginPath();ctx.rect(x0*W,y0*H,aw,ah);ctx.clip();ctx.translate(x0*W,y0*H);
   const viewZone=zone==='west'||zone==='cyberhell',view=viewZone?viewMetrics(ctx,aw,ah):null;
   if(viewZone){
-    if(view&&zone==='west'){if(layer!=='over')drawSnowAndFog(ctx,view,time,W,H,maxParticles,{fog:layer==='all'});}
-    else if(view&&layer!=='sky')drawRainAndStorm(ctx,view,time,W,H,maxParticles,quiet);
+    if(view&&zone==='west'){if(layer!=='over')drawSnowAndFog(ctx,view,time,W,H,maxParticles,{fog:layer==='all',strength,fogLayers});}
+    else if(view&&layer!=='sky')drawRainAndStorm(ctx,view,time,W,H,maxParticles,quiet,strength);
   }else{
     const count=biomeBudget(ctx,W,H,MAP_FX.legacyBase[zone]??MAP_FX.legacyBase.th);
     for(const p of ambientParticles(zone,time,aw,ah,count)){
@@ -359,9 +359,9 @@ export function drawBiomeWeather(ctx, zone, time, W, H, reduced = false, area = 
   ctx.restore();
 }
 /** Zone 3: drifting low fog banks, then a dense snowfall. Both are sized from the visible area. */
-function drawSnowAndFog(ctx,view,time,W,H,maxParticles=null,{fog:withFog=true}={}){
+function drawSnowAndFog(ctx,view,time,W,H,maxParticles=null,{fog:withFog=true,strength=1,fogLayers}={}){
   // Z3-FOG: puffy rolling banks (zone3-fog.js). The zone 3 town skips this call and lays the same banks into its depth-sorted actor list instead (scene.js).
-  if(withFog)drawFogField(ctx,view,time,{densityAt:()=>.45,peak:maxParticles!==null?.12:undefined});
+  if(withFog)drawFogField(ctx,view,time,{densityAt:()=>.45,peak:maxParticles!==null?.12*strength:undefined,layers:fogLayers});
   const snow=MAP_FX.snow,list=ambientParticles('west',time,view.w/view.u,view.h/view.u,Math.min(maxParticles??Infinity,biomeBudget(ctx,W,H,snow.max)));
   const lo=snow.alpha[0],span=snow.alpha[1]-lo,BINS=4;
   ctx.fillStyle=snow.color;
@@ -405,7 +405,7 @@ export function rainSplashes(time,w,h,count){
   return out;
 }
 /** Zone 4: heavy slanted rain over the visible area, plus lightning: a jagged bolt and a faint whole-screen flash. */
-function drawRainAndStorm(ctx,view,time,W,H,maxParticles=null,quiet=false){
+function drawRainAndStorm(ctx,view,time,W,H,maxParticles=null,quiet=false,strength=1){
   const R=MAP_FX.rain,u=view.u,count=Math.min(maxParticles??Infinity,biomeBudget(ctx,W,H,R.max)),drops=rainDrops(time,view.w/u,view.h/u,count);
   // One stroke per layer: every full-screen stroke costs a fixed raster pass, and the old single-layer rain used four. Drops differ in length, speed and slant instead of opacity.
   for(let layer=0;layer<3;layer++){
@@ -430,12 +430,12 @@ function drawRainAndStorm(ctx,view,time,W,H,maxParticles=null,quiet=false){
   }
   ctx.globalAlpha=1;
   const strike=quiet?null:stormStrike(time),flash=quiet?0:stormFlash(time);   // quiet = paused scene: the rain holds, but a flash never freezes on screen
-  if(flash){ctx.globalAlpha=flash;ctx.fillStyle='#d7eaff';ctx.fillRect(view.x,view.y,view.w,view.h);}
+  if(flash){ctx.globalAlpha=flash*strength;ctx.fillStyle='#d7eaff';ctx.fillRect(view.x,view.y,view.w,view.h);}
   if(strike&&strike.age<MAP_FX.storm.boltMs){
     const bx=view.x+view.w*strike.x,bottom=view.y+view.h*(.5+.25*seed(strike.n+3.1));
     const end=[bx+(seed(strike.n+2.2)-.5)*view.w*.13,bottom];
     const pts=dischargePath([bx,view.y-12*u],end,strike.n,view.w*.026,24);
-    drawDischarge(ctx,pts,dischargeBranches(pts,strike.n,view.w*.016),strike.age/MAP_FX.storm.boltMs,u*1.5);
+    drawDischarge(ctx,pts,dischargeBranches(pts,strike.n,view.w*.016),strike.age/MAP_FX.storm.boltMs,u*1.5,strength);
   }
   ctx.globalAlpha=1;
 }
@@ -640,7 +640,7 @@ export function drawMapWeather(ctx,{zone='th',time=0,W,H,x=0,y=0,reduced=false,
     ctx.globalAlpha=1;
   }
   if(cloudLayer&&view&&mixed.length){   // E1: one shadow pass over the whole mixed map (a pass per region would double it)
-    ctx.globalAlpha=mixed.reduce((v,r)=>v+cloudOpacityForZone(r.zone),0)/mixed.length;ctx.drawImage(cloudLayer,view.x,view.y,view.w,view.h);ctx.globalAlpha=1;
+    ctx.globalAlpha=mixed.reduce((v,r)=>v+cloudOpacityForZone(r.zone)*(r.weight??1/mixed.length),0);ctx.drawImage(cloudLayer,view.x,view.y,view.w,view.h);ctx.globalAlpha=1;
   }
   for(const region of halves){
     const style=WEATHER_ZONES[region.zone];if(!style)continue;
@@ -653,19 +653,21 @@ export function drawMapWeather(ctx,{zone='th',time=0,W,H,x=0,y=0,reduced=false,
       const bands=region.mix&&region.rects?region.rects.map(([x0,y0,x1,y1])=>({left:x0*W,top:y0*H,rw:(x1-x0)*W,rh:(y1-y0)*H})):[{left:region.mix?0:left,top:0,rw:region.mix?W:rw,rh:H}];
       const total=bands.reduce((v,band)=>v+band.rw*band.rh,0)||1;
       bands.forEach((band,bi)=>{
-        const share=bands.length===1?1/halves.length:band.rw*band.rh/total/Math.max(1,mixed.length||halves.length);
+        const share=bands.length===1?(region.weight??1/halves.length):band.rw*band.rh/total/Math.max(1,mixed.length||halves.length);
         const nLeaf=bands.length===1?Math.min(36,Math.ceil(budget*share)):Math.min(36,Math.max(1,Math.ceil(budget*share))),nDust=Math.floor(budget*share);
         ctx.save();ctx.beginPath();ctx.rect(band.left,band.top,band.rw,band.rh);ctx.clip();
         // Soft textured shafts follow visible scene coordinates and remain clipped to this biome.
         if(view){const rayX=Math.max(band.left,view.x),rayRight=Math.min(band.left+band.rw,view.x+view.w),rayY=Math.max(band.top,view.y),rayBottom=Math.min(band.top+band.rh,view.y+view.h);
-          if(rayRight>rayX&&rayBottom>rayY)drawAsiaSunRays(ctx,{x:rayX,y:rayY,w:rayRight-rayX,h:rayBottom-rayY},clock.elapsed,{reduced});}
+          if(rayRight>rayX&&rayBottom>rayY)drawAsiaSunRays(ctx,{x:rayX,y:rayY,w:rayRight-rayX,h:rayBottom-rayY},clock.elapsed,{reduced,strength:region.weight??1});}
         // Zone2 has slender jade/gold leaves, distinct from Thai embers and fire-pillar light.
+        const px0=region.weight!=null&&view?view.x:band.left,py0=region.weight!=null&&view?view.y:band.top;
+        const pw=region.weight!=null&&view?view.w:band.rw,ph=region.weight!=null&&view?view.h:band.rh;
         for(let i=0;i<nLeaf;i++){
-          const k=i+bi*37,px=band.left+mod(seed(k+390)*band.rw+t*(8+seed(k+42)*5),band.rw),py=band.top+mod(seed(k+89)*band.rh+t*(10+seed(k+24)*9),band.rh),size=Math.max(3,Math.min(11,W*.007));
+          const k=i+bi*37,px=px0+mod(seed(k+390)*pw+t*(8+seed(k+42)*5),pw),py=py0+mod(seed(k+89)*ph+t*(10+seed(k+24)*9),ph),size=Math.max(3,Math.min(11,W*.007));
           ctx.save();ctx.translate(px,py);ctx.rotate(t*.7+k);ctx.globalAlpha=.4+seed(k+18)*.25;ctx.fillStyle=k%3?'#95b86b':'#e4c474';ctx.beginPath();ctx.moveTo(-size,0);ctx.quadraticCurveTo(0,-size*.45,size,0);ctx.quadraticCurveTo(0,size*.4,-size,0);ctx.fill();ctx.restore();
         }
         for(let i=0;i<nDust;i++){
-          const k=i+bi*37,px=band.left+mod(seed(k+51)*band.rw+t*3,band.rw),py=band.top+mod(seed(k+91)*band.rh-t*5,band.rh);
+          const k=i+bi*37,px=px0+mod(seed(k+51)*pw+t*3,pw),py=py0+mod(seed(k+91)*ph-t*5,ph);
           ctx.globalAlpha=.12+seed(k+18)*.13;ctx.fillStyle='#fff1bd';ctx.beginPath();ctx.arc(px,py,1+seed(k+3),0,Math.PI*2);ctx.fill();
         }
         ctx.restore();

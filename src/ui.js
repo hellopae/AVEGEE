@@ -513,7 +513,7 @@ function frame(now) {
   }
   gpuBudgetTick(now, g.zone);   // T1b: after a stay in a zone, the graphics memory of the other zones is given back
   // Keep the last town frame around full-screen interiors. Simulation and saving run above.
-  const coveredTown = dlg.open && (!!g.battle || dlg.classList.contains('town-interior'));
+  const coveredTown = dlg.open && (!!g.battle || dlg.matches('.town-interior,.dungeon-dialog,.frontier-map-dialog'));
   if (!coveredTown || !townViewFrozen) {
     updateMapCamera(now);
     render(ctx, g, now, hover, sel, mapCam.view);

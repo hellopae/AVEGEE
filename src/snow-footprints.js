@@ -29,8 +29,8 @@ export function updateSnowTracks(owner,actors,time,{active=true,paused=false,val
  return state;
 }
 export function snowTrackAlpha(point,clock){return Math.max(0,Math.min(1,(SNOW_TRACKS.ttl-(clock-point.born))/SNOW_TRACKS.fade))*.36;}
-export function drawSnowTracks(ctx,state){
+export function drawSnowTracks(ctx,state,strength=1){
  if(!state)return;ctx.save();ctx.fillStyle='#52748d';
- for(const p of state.points){ctx.globalAlpha=snowTrackAlpha(p,state.clock);ctx.beginPath();ctx.ellipse(p.x,p.y,4,1.8,p.angle,0,Math.PI*2);ctx.fill();}
+ for(const p of state.points){ctx.globalAlpha=snowTrackAlpha(p,state.clock)*strength;ctx.beginPath();ctx.ellipse(p.x,p.y,4,1.8,p.angle,0,Math.PI*2);ctx.fill();}
  ctx.restore();
 }
