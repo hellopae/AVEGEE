@@ -175,8 +175,10 @@ test('Q2 an old save without history data opens cards by existing progress', () 
 
 test('Q2 guide HTML wires the cards, not the full list; hooks exist in ui.js', () => {
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
-  assert.ok(ui.includes('${historyHtml()}'));
-  assert.ok(ui.includes("guide.insertAdjacentHTML('beforeend',historyHtml())"));
+  const history = ui.slice(ui.indexOf('function historyHtml('), ui.indexOf('function openOwnerQuests('));
+  assert.match(history, /const cards=openHistoryCards\(g\)/);
+  assert.match(history, /cards\.map\(p=>`<article[^>]*data-history="\$\{esc\(p\.id\)\}"/);
+  assert.match(ui, /id="help-guide-panel"[^>]*>\$\{guideHtml\}/);
   assert.doesNotMatch(ui, /FAMILY_HISTORY|CHARACTER_HISTORY\.map/);
   assert.match(ui, /openVerdictScene[\s\S]{0,400}markHistoryHead\(sc\.zone\)/);
   assert.match(ui, /openAuthorityWarning[\s\S]{0,300}markHistoryHead\(g\.zone\)/);

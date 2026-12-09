@@ -53,29 +53,37 @@ test('M1: UI camera keeps DOM anchors and pointers aligned through town follow z
     const ratio=Math.min(width/SCENE.w,height/SCENE.h);
     const bw=Math.round(SCENE.w*ratio),bh=Math.round(SCENE.h*ratio);
     const fabs={offsetLeft:100,offsetTop:200,style:{}};
-    const box={querySelector:()=>fabs,offsetWidth:bw,offsetHeight:bh,offsetLeft:(width-bw)/2,offsetTop:(height-bh)/2,style:{setProperty(){}},getBoundingClientRect(){return {left:this.offsetLeft,top:this.offsetTop};}};
+    const box={querySelector:()=>fabs,offsetWidth:bw,offsetHeight:bh,left:(width-bw)/2+.25,top:(height-bh)/2+.25,style:{},getBoundingClientRect(){return {left:this.left,top:this.top};}};
     const stage={clientWidth:width,clientHeight:height,classList:{toggle(){}},getBoundingClientRect:()=>({left:0,top:0})}; const overlay={style:{}};
+    const vignetteWrites=[];
+    const vignette={style:{setProperty:(...args)=>vignetteWrites.push(args)}};
     const cv={style:{},getBoundingClientRect:()=>({left:0,top:0,width,height})};
     const mapCam={level:0,z:1,x:SCENE.w/2,y:SCENE.h/2,at:0,init:false,full:true};   // F2: starts in the whole-map view
     const g={zone:'th',player:{x:880,y:455}};
-    const sandbox={bossJusticeCase:()=>null,bossJusticeActors:()=>[],SCENE,mapCam,g,cv,cameraZone:'th',isTownZone,townZoomLevels,townDefaultZoom,setMapZoom:level=>mapCam.level=level,MAP_ZOOM_LEVELS:townZoomLevels('th'),mapViewport,setMapViewport,matchMedia:()=>({matches:false}),document:{querySelector:s=>s==='.stage'?stage:box,getElementById:()=>overlay}};
+    const sandbox={bossJusticeCase:()=>null,bossJusticeActors:()=>[],SCENE,mapCam,g,cv,cameraZone:'th',isTownZone,townZoomLevels,townDefaultZoom,setMapZoom:level=>mapCam.level=level,MAP_ZOOM_LEVELS:townZoomLevels('th'),mapViewport,setMapViewport,matchMedia:()=>({matches:false}),document:{querySelector:s=>s==='.stage'?stage:box,getElementById:id=>({'ov':overlay,'map-vignette':vignette})[id]}};
     vm.createContext(sandbox);vm.runInContext(source,sandbox);
     let now=0;
     const check=()=>{
       sandbox.updateMapCamera(now+=16);
-      const match=overlay.style.transform.match(/translate\(([^p]+)px,([^p]+)px\) scale\(([^)]+)\)/);
-      assert.ok(match); const [,tx,ty,z]=match.map(Number);
+      const match=overlay.style.transform.match(/^translate\(([^p]+)px,([^p]+)px\)$/);
+      assert.ok(match, 'overlay moves the anchors while its labels keep their CSS size');
+      const [,tx,ty]=match.map(Number), z=mapCam.z;
+      const projectedWidth=parseFloat(overlay.style.width), projectedHeight=parseFloat(overlay.style.height);
+      assert.equal(projectedWidth,bw*z);assert.equal(projectedHeight,bh*z);
       for(const [sx,sy] of [[880,455],[835,400],[1100,570]]) {
-        const px=box.offsetLeft+tx+sx/SCENE.w*bw*z;
-        const py=box.offsetTop+ty+sy/SCENE.h*bh*z;
+        const px=box.left+tx+sx/SCENE.w*projectedWidth;
+        const py=box.top+ty+sy/SCENE.h*projectedHeight;
         const actual=toScene(cv,{clientX:px,clientY:py});
         assert.ok(Math.abs(actual[0]-sx)<1e-8);assert.ok(Math.abs(actual[1]-sy)<1e-8);
       }
       assert.equal(cv.style.width,`${width}px`);assert.equal(cv.style.height,`${height}px`);
       assert.equal(box.style.transform,undefined);
+      for (const key of ['left','top','width','height']) assert.equal(vignette.style[key],cv.style[key]);
+      assert.equal(vignette.style.transform,undefined);
       const fm=fabs.style.transform.match(/translate\(([^p]+)px,([^p]+)px\) scale\(([^)]+)\)/).map(Number);
       assert.ok(Math.abs(fm[1]-(tx+(z-1)*fabs.offsetLeft))<1e-9);
       assert.ok(Math.abs(fm[2]-(ty+(z-1)*fabs.offsetTop))<1e-9);
+      assert.equal(fm[3],z);assert.equal(fabs.style.transformOrigin,'0 0');
     };
     check();
     for(let i=0;i<100;i++)check();
@@ -83,6 +91,12 @@ test('M1: UI camera keeps DOM anchors and pointers aligned through town follow z
     assert.equal(mapCam.z,1);mapCam.full=false;
     for(const level of [1,0,1]){mapCam.level=level;for(let i=0;i<100;i++)check();assert.ok(Math.abs(mapCam.z-townZoomLevels('th')[level])<.002);}
     mapCam.full=true;for(let i=0;i<100;i++)check();assert.equal(mapCam.z,1);mapCam.full=false;   // F2: whole-map view
+    assert.deepEqual(vignetteWrites,[['--vig-h',`${height}px`]]);
+    stage.clientHeight+=40;
+    sandbox.updateMapCamera(now+=16);
+    assert.equal(vignette.style.height,`${height+40}px`);
+    assert.deepEqual(vignetteWrites.at(-1),['--vig-h',`${height+40}px`]);
+    assert.equal(vignetteWrites.length,2);
   }
 });
 

@@ -123,11 +123,12 @@ test('art slots exist for every zone and kind (P9: all four zones have their own
   assert.ok(m.includes('head-th-praise-cutscene-v1.webp')&&m.includes('head-th-scold-cutscene-v1.webp'));
 });
 
-test('star badge is anchored: the .score badge scales around its own anchor and quiet verdicts skip it',()=>{
-  const css=read('src/town-map.css');
-  assert.match(css,/\.town-view #ov > \.score\{transform-origin:0 0\}/);
-  assert.match(read('src/ui.js'),/if \(fx && !fx\.quiet\)/);
-  assert.match(read('src/ui.js'),/quiet: !!g\.pendingVerdictScene/);
+test('the fixed-size star badge is anchored above the bench and quiet verdicts skip it',()=>{
+  const ui=read('src/ui.js');
+  assert.match(read('index.html'),/\.score\{transform:translate\(-50%,-100%\);/);
+  assert.doesNotMatch(read('src/town-map.css'), /--map-label-scale/);
+  assert.match(ui,/if \(fx && !fx\.quiet\)[\s\S]*?d\.className = 'score';\s*d\.dataset\.sx = SPOTS\.bench\.x; d\.dataset\.sy = SPOTS\.bench\.y - \d+;[\s\S]*?ov\.appendChild\(d\); place\(d\);/);
+  assert.match(ui,/quiet: !!g\.pendingVerdictScene/);
 });
 
 test('small items: kan clue text says พลังเวท, not MP; cache-bust suffixes',()=>{

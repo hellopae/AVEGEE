@@ -28,13 +28,20 @@ test('g.upgradeLampDev: zone 1 tower confirms level 1, zone 2/3/4 lift it to 2/3
   for (const [z, n] of [['asia', 2], ['west', 3], ['cyberhell', 4]]) { assert.equal(g.upgradeLampDev(z), ''); assert.equal(L.lampSlotCount(g), n, z); }
 });
 
-test('the dev upgrade is one flag: with it off nothing upgrades', async () => {
-  // the flag is a module constant: read the source once to be sure the button and the entry point both check it
+test('the legacy dev upgrade respects its flag and the tower uses earned upgrades', async () => {
   const { readFileSync } = await import('node:fs');
-  const lamp = readFileSync(new URL('../src/lamp.js', import.meta.url), 'utf8'), ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
-  assert.match(lamp, /if \(!LAMP_DEV_UPGRADE_BUTTON\) return 'off'/);
-  assert.match(ui, /LAMP\.LAMP_DEV_UPGRADE_BUTTON \?/);
-  assert.equal([...(lamp + ui).matchAll(/LAMP_DEV_UPGRADE_BUTTON/g)].length >= 3, true);
+  const lampUrl = new URL('../src/lamp.js', import.meta.url);
+  const lamp = readFileSync(lampUrl, 'utf8');
+  const disabled = lamp.replace(/(const LAMP_DEV_UPGRADE_BUTTON = )true/, '$1false')
+    .replace(/(from ')\.\/([^']+)'/g, (_, prefix, path) => `${prefix}${new URL(path, lampUrl)}'`);
+  const off = await import(`data:text/javascript,${encodeURIComponent(disabled)}`);
+  const g = createGame(); g.giveLamp();
+  const before = structuredClone(g.magic.lamp);
+  assert.equal(off.devUpgradeLamp(g, 'asia'), 'off');
+  assert.deepEqual(g.magic.lamp, before);
+  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(ui, /data-lamp-dev-upgrade|\.upgradeLampDev\(/);
+  assert.match(ui, /k==='krajok'\?LAMP\.lampSlotCount\(g\):drillRank\(g,k\)/);
 });
 
 test('z1-kan-lamp: Kan\'s lecture is Rae\'s 2.5 text, one page, and plays once', () => {

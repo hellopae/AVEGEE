@@ -140,7 +140,13 @@ test('authored assets exist, history opens with full S0 and Grace is female; his
  for(const [z,k]of Object.entries(SIGNAL_KEYS))for(const item of Object.keys(ZONE_EVENTS[z].find(e=>e.k===k).reward.items))assert.ok(ITEMS[item],item);
  assert.equal(Object.keys(SIGNAL_STORIES).length,9);for(const story of Object.values(SIGNAL_STORIES))for(const p of story.pages)assert.ok(existsSync(p.image),p.image);
  assert.equal(CHARACTER_HISTORY.length,44);assert.match(CHARACTER_HISTORY[0].text,/ไม่ใช่คำสอนทางพุทธศาสนา/);assert.match(CROSS_ZONE_LINES.find(p=>p.id==='xz-boon-as-we-f').line,/ดิฉัน|ค่ะ/);
- const ui=readFileSync(new URL('../src/ui.js',import.meta.url),'utf8');assert.ok(ui.includes('${historyHtml()}'));assert.ok(ui.includes("guide.insertAdjacentHTML('beforeend',historyHtml())"));
+ const ui=readFileSync(new URL('../src/ui.js',import.meta.url),'utf8');
+ const handbook=ui.slice(ui.indexOf('function openHelp('),ui.indexOf('guide.showModal();'));
+ assert.match(ui, /\$\('#hud-book'\)\.onclick = \(\) => openHelp\(\)/);
+ assert.match(ui, /dlg\.querySelector\('#t-guide'\)\.onclick = \(\) => \{[^}]*openHelp\('guide', true, caseGuide\)/);
+ assert.match(handbook, /\$\{historyHtml\(\)\}/);
+ assert.match(handbook, /modal\(html, render, 'help-modal'\)/);
+ assert.match(handbook, /render\(guide\)/);
  const soul={deeds:[],merits:[],traitKey:'accepting',deserved:2},args={soul,keeperK:'boon',intensity:2,verdict:{tham:100}};assert.equal(calcRemorse({...args,soul:{...soul,remorseBonus:15}}).total,Math.min(100,calcRemorse(args).total+15));
 });
 

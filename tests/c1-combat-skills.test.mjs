@@ -250,7 +250,8 @@ test('C1 imported release aliases and review entry share the changed modules and
     const html=readReleaseFile(page);
     for(const module of modules) assertModuleRelease(`src/${module}.js`,html);
     assertModuleRelease('src/ui.js',html,null,{entry:true});
-    assertModuleRelease('src/minigames/krata-qte.js',html);
+    assertModuleRelease('src/minigames/krata-qte.js',html,'src/ui.js');
+    assertModuleRelease('src/minigames/krata-qte.js',html,'src/minigames/index.js');
     assertStylesheetRelease('src/command-wheel.css',html);
   }
 });

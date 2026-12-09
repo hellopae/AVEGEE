@@ -102,15 +102,34 @@ test('3. ป้ายชื่อวิญญาณใต้ตัว (soulLabel
 });
 
 // ---------- ข้อ 4: รูปในหนังสือคู่มือ ----------
-import { clockGuide } from '../src/sentencing-guide.js';
-import { CREW } from '../src/data.js';
-test('4. หนังสือคู่มือ: หน้านาฬิกาย้อนเวลามีรูปไอเท็ม และการ์ดยมทูตทุกคนมีรูปประจำตัวที่มีไฟล์จริง', () => {
-  assert.match(clockGuide, /<img class="guide-art" src="img\/fx-clock-reset\.webp"/);
-  assert.ok(fs.statSync('img/fx-clock-reset.webp').size > 1000);
+import { clockGuide, keeperTeamGuide, sentencingChapters } from '../src/sentencing-guide.js';
+import { CREW, ZONES } from '../src/data.js';
+test('4. หนังสือคู่มือ: หน้านาฬิกาย้อนเวลามีรูปไอเท็ม และการ์ดยมทูตทุกคนมีรูปประจำตัวที่มีไฟล์จริง', async () => {
+  const clock = clockGuide.match(/<img class="guide-art" src="([^"]+)"/);
+  assert.ok(clock);
+  assert.ok(fs.statSync(clock[1]).size > 1000);
   const ui = src('src/ui.js');
-  assert.match(ui, /class="guide-card guide-crew"><img class="guide-portrait" src="\$\{esc\(crewArt\(c\)\)\}"/);
-  for (const c of CREW.filter(x => !x.reader)) assert.ok(fs.existsSync(`img/crew-${c.k}.webp`), `crew-${c.k}.webp`);
+  assert.ok(sentencingChapters.includes(keeperTeamGuide));
+  const slots = [...keeperTeamGuide.matchAll(/data-profile-slot="([^"]+)"/g)].map(([, k]) => k);
+  assert.deepEqual(slots.sort(), CREW.filter(c => !c.reader).map(c => c.k).sort());
+  assert.match(ui, /crewArt\(\{ k:slot\.dataset\.profileSlot \}, '-profile'\)/);
+  assert.match(ui, /slot\.innerHTML = `<img class="guide-portrait" src="\$\{esc\(src\)\}"/);
   assert.match(src('src/compact-ui.css'), /\.guide-portrait\{/);
+
+  const fetch = globalThis.fetch;
+  const manifest = JSON.parse(src('img/manifest.json'));
+  try {
+    globalThis.fetch = async () => ({ ok:true, json:async () => manifest });
+    const { artUrl, artEpoch } = await import('../src/art.js?handbook-art');
+    await new Promise(resolve => setImmediate(resolve));
+    assert.ok(artEpoch() > 0, 'regional art manifest loaded');
+    for (const zone of ZONES) for (const k of slots) {
+      const portrait = artUrl(`crew-${k}-profile`, 'webp', zone.k);
+      assert.ok(portrait && fs.statSync(portrait).size > 1000, `${zone.k}/${k}: ${portrait}`);
+    }
+  } finally {
+    globalThis.fetch = fetch;
+  }
 });
 
 // ---------- ข้อ 5: วิญญาณในกระทะ + ไฟ ----------

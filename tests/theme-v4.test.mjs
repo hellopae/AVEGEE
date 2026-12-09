@@ -4,6 +4,7 @@ import {existsSync,readFileSync} from 'node:fs';
 import {THEME_ZONES,THEME_STATIONS,themeArt,themeBackground} from '../src/theme-assets.js';
 import {createGame,deservedOf,refreshPendingSentences} from '../src/game.js';
 import {firstTrialLesson,sentencingChapters} from '../src/sentencing-guide.js';
+import {punishmentTimeLabel} from '../src/punishment.js';
 globalThis.Image=class {};
 test('all four zones resolve complete exterior, arena and frontier sets shipped in preload',()=>{
  const catalog=JSON.parse(readFileSync(new URL('../img/preload-catalog.json',import.meta.url)));
@@ -21,7 +22,10 @@ test('simple sentence ignores other guilt weights and fake merit, and clamps to 
  assert.equal(deservedOf(soul),3);assert.equal(deservedOf({...soul,deeds:[{w:4}]}),3);
  assert.equal(deservedOf({...soul,merits:[{v:20}]}),1);
  assert.equal(deservedOf({...soul,deeds:[{w:9}],merits:[]}),5);
- for(const html of [firstTrialLesson,sentencingChapters[1]]){assert.ok(html.includes('เบา 30 วินาที'));assert.ok(html.includes('สีเขียว'));assert.ok(!/0\.7|0\.3/.test(html));}
+ assert.match(firstTrialLesson,/เบา สีเขียว/);
+ assert.match(firstTrialLesson,/อ่านรายละเอียดเพิ่มเติมได้ที่ <b>หนังสือคู่มือ/);
+ assert.ok(sentencingChapters[1].includes(`เบา ${punishmentTimeLabel(2)} · สีเขียว`));
+ for(const html of [firstTrialLesson,sentencingChapters[1]]) assert.doesNotMatch(html,/0\.7|0\.3/);
 });
 test('pending cases update across saved zones without changing handed-down punishments',()=>{
  const g=createGame();const s={id:777,deeds:[{w:4},{w:2}],merits:[{v:1}],deserved:2};

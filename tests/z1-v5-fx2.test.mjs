@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { townFloorAt } from '../src/town-layout.js?v=k1d';
 
 const file = u => fileURLToPath(new URL('../' + u, import.meta.url));
 const FX = 'img/map-zone1/v5-fx/', GD = 'img/map-zone1/v7r/';
@@ -88,7 +89,7 @@ test('spot state: swell breathes and drifts to the shore, once plays the drawn f
   assert.ok(fx.fluidSpotState(rise, rs, 0.001).alpha < .05 && fx.fluidSpotState(rise, rs, 9.999).alpha < .05, 'and fades in / out');
 });
 
-test('ground set v7r (v7 + the 7 repaired spots): 70 tiles of 1024 px (10 x 7; last col 614, last row 410), preview, sprites, walkmask untouched, <= 40 MB', () => {
+test('ground set v7r: 70 tiles, preview, sprites and <= 40 MB, with the baked mask and corrected cliff approach', () => {
   const g = skin.ZONE1_GROUND.v7r;
   assert.equal(skin.ZONE1_GROUND_SET, 'v7r'); assert.strictEqual(skin.ZONE_SKIN.th.terrain, g);
   assert.equal(g.chunk, 1024); assert.deepEqual({ ...g.fullPx }, { w: 9830, h: 6554 }); assert.equal(g.repairs, false);
@@ -103,12 +104,12 @@ test('ground set v7r (v7 + the 7 repaired spots): 70 tiles of 1024 px (10 x 7; l
   assert.equal(man.tiles, 70); assert.equal(man.tilePx, 1024); assert.ok(man.quality >= 85, 'tiles are cut at a quality that keeps the painted detail');
   assert.ok(existsSync(file(GD + 'pack-manifest.json')), 'the Codex pack manifest travels with the tiles');
   assert.match(readFileSync(file('src/asset-preload.js'), 'utf8'), /v\[2-9\]r\?\(\?:-partial\)\?/, 'preload tier knows the partial preview');
-  // the walk mask is not derived from the ground set: its file and the code that builds it are untouched by this branch
-  const diff = execFileSync('git', ['diff', '--name-only', '812152d2', 'HEAD'], { cwd: file('.'), encoding: 'utf8' });
-  // Foreman carry JSON files describe sprite frames in each zone.
-  // 3 Dec (N1): art-src/border-walkmask-n1/ holds the owner's three BORDER walk masks (routes 1-2 / 2-3 / 3-4), unrelated to the zone 1 ground set; src/walk.js got footholds + wall sliding for the city bridges
-  // 13 Nov: src/walk.js got a read-only corridorWidth() measure (FB2-3, authenticated by tests/fixtures/fb2-a-walk-changes.json); art-src/z1-foam-mask is a fluid-mask backup, not a walk file
-  assert.ok(!/walk/i.test(diff.split('\n').filter(f => /^(art-src|src\/walk|img\/.*walk)/.test(f) && !/^art-src\/border-walkmask-n1\//.test(f) && !/-walk(-[^/]*)?\.(png|webp)$/.test(f) && f !== 'src/walk.js' && !/^img\/(?:crew-dam|Asia\/crew-dam-asia|West\/crew-dam-west|CyberHell\/crew-dam-cyberhell)-carry-walk-v1\.json$/.test(f) && !/^art-src\/z1-foam-mask\//.test(f)).join('\n')), 'no walkmask file changed');
+  // The ground tiles are independent of the baked Zone 1 masks. The Dec 9 correction lives in town-layout's overlay.
+  const masks = ['src/town-walkmask.js', 'src/town-owner-walkmask.js'];
+  const diff = execFileSync('git', ['diff', '--name-only', '812152d2', '--', ...masks], { cwd: file('.'), encoding: 'utf8' });
+  assert.equal(diff, '', 'the two baked Zone 1 masks match the pre-v7r ground baseline');
+  assert.equal(townFloorAt(1228, 1004), false, 'the extended cliff is solid');
+  assert.equal(townFloorAt(1300, 1010), true, 'the adjacent stair approach stays open');
 });
 
 test('ground set v7r: pack manifest lists the 7 repaired spots, no v5 fallback left, the pier rails stay off because the repaired stair has them painted in', () => {

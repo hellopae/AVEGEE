@@ -26,7 +26,10 @@ test('FB2-10/15: locked powers and the locked clock are not shown at all; keeper
   const ui=read('src/ui.js');
   assert.match(ui,/powerDefs\.filter\(p => !g\.powerLocked\(p\)\)\.map/);
   assert.match(ui,/const clockUnlocked = \(\) => !!\(g\.abilities\?\.cooldownClock \|\| g\.inventory\?\.cooldownClock\)/);
-  assert.equal((ui.match(/clockUnlocked\(\) \?/g)||[]).length,2,'both guide places gate the clock card');
+  const handbook=ui.slice(ui.indexOf('function openHelp('),ui.indexOf('guide.showModal();'));
+  assert.match(handbook,/clockUnlocked\(\) \? `<li>\$\{clockGuide\}<\/li>` : ''/);
+  assert.match(handbook,/modal\(html, render, 'help-modal'\)/);
+  assert.match(handbook,/guide\.innerHTML = html \+/);
   assert.doesNotMatch(ui,/<li>\$\{clockGuide\}<\/li>\n/,'no ungated clock card');
   const html=keeperCaseGuideHtml({keeperTrialInfo:()=>({benefit:'b',cost:'c'})},{},'krata',[{k:'taan',name:'ทัณฑ์',raeng:8,rabiab:5,panya:4,metta:2}],c=>`img/crew-${c.k}-profile.webp`);
   assert.match(html,/keeper-guide-portrait" src="img\/crew-taan-profile\.webp"/);

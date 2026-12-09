@@ -36,7 +36,7 @@ import {pendingBossGuideGrant,acknowledgeBossGuideGrant,bossPierRetired,bossGuid
 import {bossJusticeCase,bossJusticeActors,bossJusticeActive,bossJusticeStations,bossJusticeCrew,bossJusticeAnswer,interrogateBoss,mirrorBoss,sentenceBoss,releaseBoss} from './boss-justice.js';
 import {workerSupplyBlocked,bindWorkersPanel,canteenPanelHtml} from './worker-ui.js';
 import {BUILD_PLAN,hireRank,recommendedHire,unlockedAtLevel,lockedByEvent} from './unlocks.js';
-import {mountInterrogationStyles,spiritNameHtml,keeperCurrentJob,keeperBlockLabel,keeperSuitText,pressReaction,kanOrbHtml,bindKanClue,teamReportsHtml,bindTeamReports,onceFeedbackDismiss} from './interrogation-ui.js';
+import {mountInterrogationStyles,spiritNameHtml,keeperCurrentJob,keeperBlockLabel,keeperSuitText,keeperCaseGuideHtml,pressReaction,kanOrbHtml,bindKanClue,teamReportsHtml,bindTeamReports,onceFeedbackDismiss} from './interrogation-ui.js';
 mountInterrogationStyles();
 import { koTrackOf, koPhase, koClass, koSince, hasKoPose, foeKoKey } from './battle-ko.js';
 import { mountCombatSprites, bossSpriteKey, whenPoseCatalogReady } from './combat-sprites.js?v=night-v1';
@@ -2636,15 +2636,15 @@ function guideCards(html) {
   for (const p of template.content.querySelectorAll('p')) {
     const tile=document.createElement('div');tile.className='guide-tile';tile.innerHTML=p.innerHTML;p.replaceWith(tile);
   }
-  // P2: keeper-team page — each article carries a slot for that keeper's drawn profile (assets/crew-<k>-profile.png)
+  // Use the regional portrait, falling back to the keeper's standing art.
   for (const slot of template.content.querySelectorAll('[data-profile-slot]')) {
-    const src = artUrl(`crew-${slot.dataset.profileSlot}-profile`);
+    const src = crewArt({ k:slot.dataset.profileSlot }, '-profile');
     if (src) slot.innerHTML = `<img class="guide-portrait" src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">`;
   }
   const content = template.innerHTML;
   return `<section class="guide-card"><h3>${esc(heading)}</h3>${content}</section>`;
 }
-function openHelp(initialTab = 'guide', fromTrial = false) {
+function openHelp(initialTab = 'guide', fromTrial = false, caseGuide = '') {
   const html = `<div class="help-source" hidden><h2>วิธีเล่น</h2>
     <p style="line-height:var(--leading-body);font-size:var(--text-sm)">
     ท่านคือยมบาทมือใหม่ที่พ่อส่งมาคุมนรกโซนไทย งานคือ <b>พิพากษาให้ตรงกรรม</b> ไม่ใช่ลงโทษให้แรงที่สุด<br>
@@ -2714,7 +2714,7 @@ function openHelp(initialTab = 'guide', fromTrial = false) {
         ${source.querySelector('.tline').outerHTML}${source.querySelector('ol + p').outerHTML}`;
       const reader = d.querySelector('.help-reader');
       const guideHtml = `${intro}<div data-gp-root></div><div class="guide-card-grid">${items.map(({html, number}) =>
-        guideCards(`<h3>${number}. ${html.includes('<h3>') ? html.match(/<h3>(.*?)<\/h3>/s)[1].replace(/^\d+\.\s*/, '') : (html.match(/<b>(.*?)<\/b>/s)?.[1] || 'วิธีเล่น')}</h3>${html.replace(/<h3>.*?<\/h3>/s, '')}`)).join('')}</div>${historyHtml()}`;
+        guideCards(`<h3>${number}. ${html.includes('<h3>') ? html.match(/<h3>(.*?)<\/h3>/s)[1].replace(/^\d+\.\s*/, '') : (html.match(/<b>(.*?)<\/b>/s)?.[1] || 'วิธีเล่น')}</h3>${html.replace(/<h3>.*?<\/h3>/s, '')}`)).join('')}</div>${caseGuide}${historyHtml()}`;
       reader.innerHTML = `<div class="quest-help-tabs" role="tablist" aria-label="หนังสือคู่มือ"><button type="button" id="help-guide-tab" role="tab" aria-controls="help-guide-panel" data-help-tab="guide">วิธีเล่น</button><button type="button" id="help-quests-tab" role="tab" aria-controls="help-quests-panel" data-help-tab="quests">ภารกิจ</button></div><section id="help-guide-panel" class="quest-help-panel" role="tabpanel" aria-labelledby="help-guide-tab">${guideHtml}</section><section id="help-quests-panel" class="quest-help-panel" role="tabpanel" aria-labelledby="help-quests-tab">${questJournalHtml(g,trackedQuestId)}</section>`;
       // FB3-MN1: the five handbook pages; pages 4 (lamp) and 5 (a seized city) stay shut until the story has got there
       mountGuidePages(reader.querySelector('[data-gp-root]'), { lang:getLang(), t, art:k => artUrl(k) || '', stationImg:k => wideStationRoom(g.zone, k)?.image || wideStationRoom('th', k)?.image || artUrl(`BG-${k[0].toUpperCase()}${k.slice(1)}`, 'webp') || '',
@@ -3366,7 +3366,11 @@ function openTrial(initialError = '') {
       if (s.niraAdvised) return; s.niraAdvised = true; s.said.push({ kind:'hint', text:getLang() === 'en' ? SITA.hearing.nira.sayEn : SITA.hearing.nira.say }); sfx('crack'); g.save(); paint();
     });
     dlg.querySelector('[data-kin-assist]')?.addEventListener('click',()=>{if(g.kinAssist(s)){sfx('crack');paint();refresh();}});   // Z2-EVENTS: the relative tells the truth himself
-    dlg.querySelector('#t-guide').onclick = () => openHelp('guide', true);
+    dlg.querySelector('#t-guide').onclick = () => {
+      const caseGuide = keeperCaseGuideHtml(g, s, pick.st, shownCrew, c =>
+        c.self ? artUrl('hero-yama-profile') || artUrl('hero-yama') : crewArt(c, '-profile'));
+      openHelp('guide', true, caseGuide);
+    };
     dlg.querySelectorAll('[data-pickkey]').forEach(el => el.onclick = () => {
       pick[el.dataset.pickkey] = el.dataset.k ?? +el.dataset.v;
       if (el.dataset.pickkey === 'st') {

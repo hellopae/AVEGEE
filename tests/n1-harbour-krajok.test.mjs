@@ -32,9 +32,14 @@ test('N1-3 cleared zone boss: no black "คุยกับ…" tag; the yellow b
   assert.match(ui, /f\.dataset\.sy = SPOTS\.bossPier\.y - 92 \* 1\.12 \* CHAR_SCALE_MAP - 12;/);
 });
 
-test('N1-root counter-scaled map buttons scale around their anchor (0 0) — otherwise they drift ~(1-1/zoom)*w/2 from it', () => {
-  const css = read('src/town-map.css');
-  assert.match(css, /#ov > button\.repairfab,\.town-view #ov > button\.bossfab,\.town-view #ov > button\.mobfab,\.town-view #ov > button\.frontierfab\{transform-origin:0 0\}/);
+test('N1-root map buttons keep their screen size and their anchor as the overlay grows', () => {
+  const html = read('index.html');
+  for (const kind of ['bossfab', 'mobfab', 'frontierfab']) {
+    assert.match(html, new RegExp(`#ov \\.${kind}\\{[^}]*transform:translate\\(-50%,-100%\\);`));
+  }
+  assert.match(html, /#ov \.repairfab\{[^}]*transform:translate\(-50%,-50%\);/);
+  assert.match(html, /#ov \.repairfab\.anchor-top\{transform:translate\(-50%,-100%\);/);
+  assert.doesNotMatch(read('src/town-map.css'), /--map-label-scale/);
 });
 
 test('N1-4 krajok room: the floor "จุดฝึก" ring/label is gone and cannot come back', () => {
@@ -67,6 +72,8 @@ test('N1 release entries, module aliases and direct imports use coherent version
   assertModuleRelease('src/scene.js',html,'src/ui.js');
   assertModuleRelease('src/town-layout.js',html,'src/scene.js');
   assertModuleRelease('src/room.js',html,'src/ui.js');
+  assertModuleRelease('src/mirror-charge.js',html,'src/ui.js');
+  assertModuleRelease('src/mirror-charge.js',html,'src/room.js');
   assert.equal(assertStylesheetRelease('src/town-map.css',html),assertStylesheetRelease('src/town-map.css',review));
   assertModuleRelease('src/town-walkmask.js',html,'src/town-layout.js');
   assertModuleRelease('src/room-art-assets.js',html,'src/ui.js');
