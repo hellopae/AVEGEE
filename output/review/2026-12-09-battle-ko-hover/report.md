@@ -1,13 +1,18 @@
 # รายงาน AVEGEE · BT1–BT3 และ UI1
 
+## งานแต่ละรอบ
+
+- **รอบ 1** ลงทะเบียนภาพหนุมานฝ่ายเรา ปรับสเกล KO 6 ท่า วาดและลงทะเบียนศัตรูทั่วไป 17 แบบด้วย ImageGen แบบ built-in เปลี่ยน fallback ของศัตรู และวางกฎ CSS เรืองทอง ภาพหลักฐานรอบนั้นมาจากการเทียบสไปรต์และแค็ตตาล็อก
+- **รอบ 2** ตรวจ diff จาก `b4db1413` และตรวจภาพ WebP ทั้ง 17 ไฟล์ รวมตัวโหลดแค็ตตาล็อกไว้ที่เดียวให้จังหวะตี การเลือกท่า KO และตัววาดใช้ข้อมูลชุดเดียวกัน เติมปุ่มไอคอนที่ยังตกหล่น ตรวจใน Chromium และเทียบเทสต์กับ `main` เก็บผลเทสต์รอบนี้เป็นสรุปแทนล็อกเก่าหลายพันบรรทัด
+
 ## รายการศัตรูก่อนเริ่มวาด
 
-- th · เปรต (mob-pret) · เปรตปากเท่ารูเข็ม (mob-pret2) · สุนัขนรก (mob-werewolf) · ผีกระหัง (mob-krahang) · ผีปอบ (mob-pop) · ผีตานี (mob-tanee)
+- th · เปรต (mob-pret) · เปรตปากเท่ารูเข็ม (mob-pret2) · สุนัขนรก (mob-werewolf) · ผีกระหัง (mob-krahang) · ผีปอบ (mob-pop) · ผีตานี (mob-tanee) · กากิ (mob-gaki ในระลอกอีเวนต์ ใช้ภาพเดียวกับโซน 2)
 - asia · กากิ (mob-gaki) · คาชะ (mob-kasha) · นุเคะคุบิ (mob-nukekubi) · ดวงไฟวิญญาณ (mob-hitodama)
 - west · โครงกระดูก (mob-skeleton) · สุนัขนรก (mob-werewolf)
 - cyberhell · บอต (mob-bot) · บั๊ก (mob-bug) · หนอน (mob-worm) · อสูรโล่ม่วง (mob-cyber-guard) · อสูรหอกม่วง (mob-cyber-lancer) · อสูรค้อนม่วง (mob-cyber-brute)
 
-ที่ baseline `bec6d625` แค็ตตาล็อกมีท่า KO ของฝ่ายเรา 32 รายการ และไม่มีท่า KO ของศัตรู รายการด้านบนครอบคลุมศึกเร่ร่อนและระลอกชายแดนทั้งสี่โซน มี 17 แบบไม่ซ้ำ สุนัขนรกใช้ภาพเดียวกันในโซน 1 และระลอกโซน 3
+ที่ฐาน `main` (`b4db1413`) แค็ตตาล็อกมีท่า KO ของฝ่ายเรา 32 รายการ และไม่มีท่า KO ของศัตรู รายการด้านบนครอบคลุมศึกเร่ร่อนและระลอกชายแดนทั้งสี่โซน มี 17 แบบไม่ซ้ำ สุนัขนรกใช้ภาพเดียวกันในโซน 1 และระลอกโซน 3
 
 ### ภาพที่ยังใช้ fallback
 
@@ -20,20 +25,20 @@
 
 - ศึกบอสประจำโซนและศึกพ่อใช้ `zone-boss` และ `hero-boss` ตามโซน ยังไม่มีท่าล้มของศัตรู
 - ศึกภารกิจพิเศษยังเหลือ `mob-q-debtor`, `mob-q-collector`, `mob-q-gauze-big`, `mob-q-gauze`, `mob-q-tale-big`, `mob-q-tale`, `mob-q-ashsmoke-big`, `mob-q-ashsmoke` และหุ่นซ้อม `sword-practice-dummy`
-- ศึกวิญญาณขัดขืนใช้ภาพ `spirit1` ถึง `spirit10` รวมถึงภาพเฉพาะรายจาก `ALL_CASES` ใน `src/cases.js` เกมมีท่าตกใจของวิญญาณบางแบบอยู่แล้ว รายการนี้ยังไม่มีท่า KO
+- ศึกวิญญาณขัดขืนใช้ภาพ `spirit1` ถึง `spirit10` รวมถึงภาพเฉพาะรายจากบัญชีสำนวน เกมมีท่าตกใจของวิญญาณบางแบบอยู่แล้ว รายการนี้ยังไม่มีท่า KO สำนวนพิเศษยังมี `soul-sita-th` และ `boss-akura-asia`
 
 ภาพเฉพาะรายในบัญชีสำนวน (32 แบบ) · `soul-admin-cyber`, `soul-aiscam-cyber`, `soul-ape-elder-asia`, `soul-archivist-cyber`, `soul-boy`, `soul-carer-daughter-west`, `soul-commander-asia`, `soul-cupdealer-asia`, `soul-deserter-asia`, `soul-deva`, `soul-false-judge-west`, `soul-gate-sentry-west`, `soul-gen`, `soul-girl`, `soul-granary-sister-asia`, `soul-guanyin-father-asia`, `soul-loki-priest-west`, `soul-lord`, `soul-monk`, `soul-nun`, `soul-nurse`, `soul-pol`, `soul-prophecy-client-west`, `soul-recruit`, `soul-redhood-west`, `soul-satori-father-asia`, `soul-singer-cyber`, `soul-soup-cook-west`, `soul-star`, `soul-wanthong-th`, `soul-witch-bread-west`, `soul-younger-brother-west`
 
 
 ## BT1 · หนุมาน
 
-ภาพ `battle-hanuman.webp` วาดหันขวาอยู่แล้ว จึงเพิ่มเข้ากฎฝั่งทีม `TEAM_DRAWN_FACING_RIGHT` ซึ่งใช้ร่วมกันทุกโซน ฝั่งบอส `boss-hanuman-th` ยังพลิกเข้าหาทีมทางซ้าย เทสต์ตรวจทั้งสองชื่อภาพ หนุมานจากตะเกียงใช้ภาพยืนใบเดียวในฉากและศัตรูเลือกโจมตีเขาไม่ได้ จึงไม่มีท่า hurt หรือ KO ที่เรียกได้จากการเล่นปกติ [ภาพเทียบสไปรต์](bt1-facing-comparison.webp)
+ภาพ `battle-hanuman.webp` วาดหันขวาอยู่แล้ว ฝ่ายเราจึงใช้ภาพตามต้นฉบับในทุกโซน ฝั่งบอส `boss-hanuman-th` ยังพลิกเข้าหาทีมทางซ้าย ตรวจใน Chromium ทั้งสี่โซนและกดโจมตีจริงในระลอก 4 โซน 3 ได้ดาเมจ 11 หนุมานจากตะเกียงมีภาพต่อสู้ใบเดียว ศัตรูเลือกตีเขาไม่ได้ตามกติกาเดิม จึงตรวจสถานะ hurt และ KO โดยป้อนสถานะทดสอบเข้า renderer เดิม ภาพยังหันขวาทั้งสองสถานะ [ยืน](bt1-west-hanuman-idle.webp) · [โจมตี](bt1-west-hanuman-attack.webp) · [จำลอง hurt](bt1-west-hanuman-hurt-preview.webp) · [จำลอง KO](bt1-west-hanuman-ko-preview.webp) · [บอส](bt1-hanuman-boss.webp)
 
 ## BT2 · ขนาดท่า KO
 
 วัดพิกเซลที่ alpha > 40 ของเฟรมยืนแรกกับเฟรม KO แล้วคูณสเกลที่เกมใช้ คอลัมน์ H และ W เทียบมิติเดียวกัน คอลัมน์ W KO/H ยืนเทียบความยาวเมื่อนอนกับความสูงเมื่อยืน ใช้เกณฑ์ ±15% กับสเกลเชิงเส้นจากรากที่สองของอัตราส่วนพื้นที่พิกเซล เพื่อประเมินมวลของท่าที่เปลี่ยนแนว มิติแนวตั้งและแนวนอนแสดงไว้ให้ตรวจแยกกัน [สคริปต์วัด](measure.py)
 
-แวน เฮลซิงลดจาก 1.20 เหลือ 0.95 ของสเกลท่ายืน ความยาวเมื่อล้มลดจาก 1.28 เหลือ 1.01 เท่าของความสูงเมื่อยืน เกรซอยู่ที่ 0.92 และซิบิล 0.93 แก้ไป 6 จาก 32 แบบด้วยค่า `bodyHeight` ของแต่ละท่า [ภาพเทียบสเกลก่อนและหลังจากข้อมูลแค็ตตาล็อก](bt2-scale-comparison.webp)
+แวน เฮลซิงลดจาก 1.20 เหลือ 0.95 ของสเกลท่ายืน ความยาวเมื่อล้มลดจาก 1.28 เหลือ 1.01 เท่าของความสูงเมื่อยืน เกรซอยู่ที่ 0.92 และซิบิล 0.93 แก้ไป 6 จาก 32 แบบด้วยค่า `bodyHeight` ของแต่ละท่า ในภาพศึกใช้แวน เฮลซิง เกรซ ซิบิล และศัตรูชุดเดียวกัน [ท่ายืน](bt2-west-standing.webp) · [KO บน main](bt2-west-ko-before.webp) · [KO หลังแก้](bt2-bt3-west-ko-after.webp) · [ภาพเทียบสเกลจากแค็ตตาล็อก](bt2-scale-comparison.webp)
 
 | เขต | ตัวละคร | H KO/ยืน ก่อน → หลัง | W KO/ยืน ก่อน → หลัง | W KO/H ยืน ก่อน → หลัง | สเกลจากพื้นที่ทึบ ก่อน → หลัง |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -74,15 +79,30 @@
 
 วาดครบ 17 แบบในบัญชีศัตรูทั่วไปด้วย ImageGen แบบ built-in โดยเริ่มจากโครงกระดูกโซน 3 ทุกไฟล์เป็น WebP พื้นโปร่งใสใน `img/ko-pose-v1/foes/` ผูกกับชื่อภาพยืนที่เกมใช้ผ่านคีย์ `foe:<ชื่อภาพยืน>:ko` ตั้งจุดยึดที่กึ่งกลางและขอบล่างของพิกเซลที่มองเห็น เพื่อให้ภาพล้มลงที่ตำแหน่งเท้าเดิม ศัตรูที่ยังไม่มีภาพใช้การจางและเลื่อนลง 8 พิกเซลโดยคงสัดส่วนเดิม [ภาพเทียบครบ 17 แบบ](bt3-sprite-sheet.webp)
 
+| โซน | ท่าล้มที่ตรวจในฉากต่อสู้ |
+| --- | --- |
+| 1 สุวรรณภูมิ | เปรตและผีตานี [ภาพในเกม](bt3-th-ko.webp) |
+| 2 บูรพา | กากิและดวงไฟวิญญาณ [ภาพในเกม](bt3-asia-ko.webp) |
+| 3 ปัจฉิม | โครงกระดูก 1/3 และ 2/3 ล้ม ส่วน 3/3 ยังยืน [ภาพในเกม](bt2-bt3-west-ko-after.webp) · [ท่า KO หลังหนุมานโจมตีจริงจน HP เหลือ 0](bt3-west-ko-from-hit.webp) |
+| 4 นรกเครือข่าย | บอตและอสูรค้อนม่วง [ภาพในเกม](bt3-cyberhell-ko.webp) |
+
+ตรวจขนาดเฟรม ช่อง alpha และจุดยึดขอบล่างของ WebP ทั้ง 17 ไฟล์ ตรวจ fallback กับบอสหนุมานหลัง HP เป็น 0 ภาพยังมีความกว้างและสูงเดิม เลื่อนลง 8 พิกเซลและมี opacity 0.45
+
 Prompt ใช้ภาพยืนของตัวนั้นเป็นต้นแบบและให้วาดใหม่เป็นสไปรต์ 2D ในเกม AVEGEE รักษาทรงตัวละคร สี อุปกรณ์ และลายเส้น วาดข้อต่อในท่าทรุดนอน ให้เห็นเต็มตัวแนวนอน พื้นใส และเงาชิดพื้น สำหรับหัวลอยและไฟวิญญาณให้ทิ้งตัวถึงพื้นโดยคงรูปร่างเดิม สำหรับเครื่องจักรให้แขนขาตกและไฟหรี่ลง
 
 ## UI1 · เรืองทอง
 
-ตรวจแหล่งที่มาใน CSS และเทมเพลตของปุ่มเมือง ไอคอนทีม หนังสือ กระเป๋า พัก ตั้งค่า ปุ่มของห้องและดันเจี้ยน รวมถึงปุ่มปิดและปุ่มลูกศร กำหนด `:hover` และ `:focus-visible` ให้พื้นใสและใช้ `drop-shadow` กับภาพ หรือ `text-shadow` กับสัญลักษณ์ ปุ่มข้อความยังใช้สไตล์เดิม
+ตรวจแหล่งที่มาใน CSS และเทมเพลตของปุ่มเมือง ไอคอนทีม หนังสือ กระเป๋า พัก ตั้งค่า ปุ่มของห้องและดันเจี้ยน รวมถึงปุ่มปิด ปุ่มลูกศร กระดิ่งแจ้งเตือน และไอคอนดูแลลูกทีมในหน้าจัดทีม กำหนด `:hover` และ `:focus-visible` ให้พื้นใสและใช้ `drop-shadow` กับภาพ หรือ `text-shadow` กับสัญลักษณ์ ปุ่มข้อความยังใช้สไตล์เดิม
 
-## ข้อจำกัดของภาพหลักฐาน
+ตรวจ `background-color: rgba(0, 0, 0, 0)` และ `box-shadow: none` พร้อมตัวกรองเรืองทองขณะชี้หรือใช้คีย์บอร์ด ตรวจปุ่มพัก ปุ่มตั้งค่า และปุ่มปิดในหน้ากระเป๋าเพิ่มด้วย [ลูกทีมในเมืองโซน 1](ui1-hover-team.webp) · [หนังสือ](ui1-hover-book.webp) · [กระเป๋า](ui1-hover-bag.webp) · [โฟกัสหนังสือ](ui1-focus-book.webp)
 
-ภาพที่แนบเป็นแผ่นเทียบสไปรต์และสเกลจากแค็ตตาล็อก การถ่ายจากฉากเกมจริงติดข้อจำกัดเครื่องรัน Chromium หยุดที่สิทธิ์ของ macOS และระบบอนุมัติไม่สามารถเปิดคำขอรันนอก sandbox ได้ เบราว์เซอร์ในตัวเชื่อมต่อโฮสต์ไม่ได้ จึงยังยืนยันภาพระหว่างเล่นจริงและภาพ hover/focus จากเบราว์เซอร์ไม่ได้
+## วิธีเก็บหลักฐาน
+
+ใช้ Chromium 139 แสดงเกมจากเซิร์ฟเวอร์ localhost ที่ 1440×900 สถานะทดสอบกำหนดโซน ลำดับเทิร์น และ HP เพื่อเข้าฉากซ้ำจากทั้ง `main` และ worktree ตัววาดฉากและสไตล์มาจากไฟล์เกม ภาพ UI เก็บด้วยการเลื่อนเมาส์และโฟกัสจากคีย์บอร์ด
+
+## ผลเทสต์
+
+ดูจำนวนและรายชื่อเคสใน [ผลเทสต์](tests-summary.md)
 
 ## Prompt ที่ใช้กับ ImageGen
 
@@ -112,4 +132,3 @@ Prompt ใช้ภาพยืนของตัวนั้นเป็นต�
 - `CyberHell/mob-cyber-guard-cyberhell` · The same purple cyber shield soldier collapsed onto its side, limbs relaxed and bent, head low left, exact shield tipped against the floor next to the shoulder. Keep exact armor and proportions.
 - `CyberHell/mob-cyber-lancer-cyberhell` · The same purple cyber spear soldier collapsed onto its side, its exact spear dropped beside the body along the floor, preserving every armor color and the helmet.
 - `CyberHell/mob-cyber-brute-cyberhell` · The same purple heavy cyber hammer soldier collapsed onto its side, original massive hammer fallen along the ground by its hands, preserve full original bulk, armor and colors.
-

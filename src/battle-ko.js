@@ -3,7 +3,7 @@
 //    held on the last one by combat-sprites.js). It is picked up as soon as the Codex pose exists - no code change.
 //  * Until then: a TEMPORARY fall - the figure tilts ~84 deg backwards (away from the foe, they all face right) about its feet in 300 ms and dims a little;
 //    revived = it rises again in 300 ms. No picture is drawn or altered.
-import { loadPoseCatalog } from './battle-fx.js';
+import { loadPoseCatalog } from './combat-sprites.js';
 import { spriteKey } from './battle-facing.js';
 export const KO = Object.freeze({ tiltDeg: -84, fallMs: 300, riseMs: 300, dim: .8 });
 const tracks = new WeakMap();      // battle object -> Map(actor id -> {ko, since})

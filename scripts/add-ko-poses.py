@@ -3,7 +3,8 @@
 
 Drop one picture per figure in  img/ko-pose-v1/<zone>/<key>.webp   (zone = th asia west cyberhell · key = yama taan kan dam boon plerng guard nira)
 and run  python3 scripts/add-ko-poses.py   - it writes the `:ko` record of each picture that exists (and removes the `:ko` record of one that is gone).
-The game (battle-ko.js + combat-sprites.js) already draws a record `<key>:ko` instead of tilting the standing picture; a figure without a file keeps the old tilt.
+The game (battle-ko.js + combat-sprites.js) draws a record `<key>:ko`.
+Without a record, teammates tilt and defeated foes fade and sink.
 
   record key      yama -> yama:<zone>:ko · nira -> crew:<zone>:nira:ko · the rest -> crew:<zone>:<key>:ko
   frame           the whole picture, 1 x 1 cells, held (one frame)
@@ -11,7 +12,7 @@ The game (battle-ko.js + combat-sprites.js) already draws a record `<key>:ko` in
   bodyHeight      the STANDING record's bodyHeight / KO_SCALE (the file is drawn at the standing picture's scale, then shown KO_SCALE x bigger - see KO_SCALE)
   --check         only report, write nothing   --root DIR  repo root (tests)
 Enemies use img/ko-pose-v1/foes/<standing-art-stem>.webp and are registered as foe:<standing-art-stem>:ko.
-Then bump the manifest query in battle-fx.js and combat-sprites.js so browsers pick up the new records."""
+Then bump the manifest query in combat-sprites.js so browsers pick up the new records."""
 import json, sys
 from pathlib import Path
 from PIL import Image

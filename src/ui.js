@@ -39,7 +39,7 @@ import {BUILD_PLAN,hireRank,recommendedHire,unlockedAtLevel,lockedByEvent} from 
 import {mountInterrogationStyles,spiritNameHtml,keeperCurrentJob,keeperBlockLabel,keeperSuitText,pressReaction,kanOrbHtml,bindKanClue,teamReportsHtml,bindTeamReports,onceFeedbackDismiss} from './interrogation-ui.js';
 mountInterrogationStyles();
 import { koTrackOf, koPhase, koClass, koSince, hasKoPose, foeKoKey } from './battle-ko.js';
-import { mountCombatSprites, bossSpriteKey } from './combat-sprites.js?v=night-v1';
+import { mountCombatSprites, bossSpriteKey, whenPoseCatalogReady } from './combat-sprites.js?v=night-v1';
 import { mountYamaTrialIdle } from './yama-trial-idle.js?v=n2';
 import { bindCommandPress } from './command-press.js?v=20261015-k2';
 import { drawTownTerrain } from './town-terrain.js?v=k1d';
@@ -4571,12 +4571,8 @@ function openBattle(after) {
   // ---- M1: camera hooks (see src/battle-camera.js · docs/battle-camera-api.md) ----
   // The camera never changes game rules or timers: it only reacts to the same phase changes the fight already has.
   // Use the pose manifest for attack contact timing and to choose drawn KO poses.
-  let animSprites = null;
-  const posesReady = typeof fetch === 'function'
-    ? fetch('img/combat-animation-v1/manifest.json?v=night-v1-p9-ko-c-fb3t2-c9-b1art-guanyu-thrust-atlas-edges-dec09-ko')
-        .then(r => r.ok ? r.json() : null).then(j => { animSprites = j?.sprites || null; }).catch(() => {})
-    : Promise.resolve();
-  const strikeOf = key => { const rec = animSprites && key && (animSprites[`${key}:attack`] || animSprites[key]); return strikeTime(rec?.modes?.attack?.durations); };
+  void whenPoseCatalogReady();
+  const strikeOf = key => strikeTime(key ? poseDurations(key) : []);
   const impactLead = key => { const t = strikeOf(key); return t == null ? undefined : Math.max(150, t - (Date.now() - phaseAt)); };
   const actorKeyOf = a => !a ? 'you' : a.id === 'you' ? 'you' : crewBattleKey(a);
   const actorKeyById = id => actorKeyOf(g.battleActors().find(a => a.id === id) || { id });
@@ -5157,7 +5153,7 @@ function openBattle(after) {
     mountNiraCombatSprite(stage,g.zone,b,phase,fitTeam,()=>{const cut=dlg.querySelector('.action-cutscene');return cut?Date.now()+Math.max(0,Math.round(ACTION_CUT_MS*.88)-(Date.now()-phaseAt)):0;},dash?.poseAt || phaseAt || Date.now());
     if (dash) stage.querySelectorAll('.lunge').forEach(el => el.classList.remove('lunge'));
     cameraSync(b, !!(b.over || prepOn), activeKey);
-    Promise.all([stage._battleSpriteFit, posesReady]).then(() => {
+    Promise.all([stage._battleSpriteFit, whenPoseCatalogReady()]).then(([, animSprites]) => {
       if(!stage.isConnected)return;
       // O2 A/E: when a full-screen cutscene card covers the arena (boss ultimate, Yama's/crew's special), the hurt poses used to play
       // underneath it and were over by the time the card faded. Hold them until the card is nearly gone (it fades from ~88%).

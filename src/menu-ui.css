@@ -227,14 +227,16 @@ dialog.bag-use-animation::backdrop{background:rgba(10,4,6,.43)}
 /* Icon controls highlight their artwork or glyph. The shared button hover remains for text actions. */
 :root { --icon-glow:drop-shadow(0 0 3px #ffe6a3) drop-shadow(0 0 8px #edb744); }
 button:is(
-  .title-gear, .save-slot-trash, .hud-icon-btn, .hud-avatar, .mute-icon, .team-member, [data-team-food],
+  .title-gear, .save-slot-trash, .coach-bell, .hud-icon-btn, .hud-avatar, .mute-icon, .team-member, [data-team-food],
   .battle-portrait, .icon-settings-mini, .battle-pause, .trial-pause, .trial-close, .modal-corner-close,
   .st-icon-btn, .st-hud-item, .st-drawer-x, .settings-close, .settings-square, .settings-row-toggle, .lang-toggle,
   .personnel-close, .profile-help, .kan-orb-btn, .bag-close, .bag-use-close, .doc-book, .practice-exit, .diag-x,
+  [data-team-medkit], [data-team-feed], [data-team-rest],
   .x[data-close], .x[data-frontier-back], #town-zoom-less, #town-zoom-more,
   .town-camera-controls > [data-zoom=less], .town-camera-controls > [data-zoom=more],
-  .dungeon-hud-right [data-hud], [data-prep-pause], [data-prep-hide], [data-slot-back], [data-diag-prev],
-  [data-diag-next], [data-gp-prev], [data-gp-next], .gp-dot.is-locked
+  .dungeon-menu, .dungeon-hud-right [data-hud], [data-prep-pause], [data-prep-hide], [data-slot-back],
+  [data-diag-prev], [data-diag-next], [data-gp-prev], [data-gp-next], .gp-dot.is-locked,
+  .command-segment, #t-go.command-center
 ):is(:hover,:focus-visible):not(:disabled,[aria-disabled=true]) {
   background:transparent!important;
   border-color:transparent!important;
@@ -242,13 +244,10 @@ button:is(
   backdrop-filter:none!important;
   outline:none!important;
   text-shadow:0 0 4px #ffe6a3,0 0 9px #edb744;
-}
-button:is(
-  .title-gear, .save-slot-trash, .hud-icon-btn, .mute-icon, .team-member, [data-team-food],
-  .battle-portrait, .icon-settings-mini, .battle-pause, .trial-pause, .trial-close, .modal-corner-close,
-  .st-icon-btn, .st-hud-item, .settings-close, .settings-square, .settings-row-toggle, .lang-toggle,
-  .personnel-close, .kan-orb-btn, .bag-close, .doc-book, .dungeon-hud-right [data-hud], [data-prep-pause]
-):is(:hover,:focus-visible):not(:disabled,[aria-disabled=true]) > :is(img,svg,.team-face),
-button.hud-avatar:is(:hover,:focus-visible) .hud-ava-row > img {
-  filter:var(--icon-glow)!important;
+
+  & > :is(img,svg,.team-face), &.hud-avatar .hud-ava-row > img {
+    filter:var(--icon-glow)!important;
+  }
+  &.kan-orb-btn { overflow:visible; }
+  &.kan-orb-btn > img { border-radius:50%; }
 }

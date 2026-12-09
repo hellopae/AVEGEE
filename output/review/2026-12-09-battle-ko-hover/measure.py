@@ -5,7 +5,7 @@ from pathlib import Path
 import subprocess
 from PIL import Image
 
-BASELINE = 'bec6d625'
+BASELINE = 'b4db1413'
 MANIFEST = 'img/combat-animation-v1/manifest.json'
 FOLDERS = {'th': '', 'asia': 'Asia/', 'west': 'West/', 'cyberhell': 'CyberHell/'}
 

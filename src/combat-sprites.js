@@ -1,12 +1,30 @@
 // Drawn pose atlases share fixed feet and isotropic scale. Existing sprites remain measurable fallbacks.
 import {battleSpriteRect} from './battle-scale.js?v=battle-anchor-20261012-k2-l2';
 import {drawYamaHurt,yamaHurtFrame} from './yama-animation.js?v=20261015-live-v1';
-let catalog=null,catalogRequest=null,catalogFailedAt=0;
-const images=new Map();
-function metadata(){
- if(!catalogRequest&&Date.now()-catalogFailedAt>10000&&typeof fetch==='function')catalogRequest=fetch('img/combat-animation-v1/manifest.json?v=night-v1-p9-ko-c-fb3t2-c9-b1art-guanyu-thrust-atlas-edges-dec09-ko').then(r=>{if(!r.ok)throw Error(r.status);return r.json();}).then(j=>{catalog=j.sprites;}).catch(()=>{catalogRequest=null;catalogFailedAt=Date.now();});
- return catalog;
+
+/** Share one pose catalog between contact timing, KO selection and drawing. */
+let poseCatalog = null, poseRequest = null, poseFailedAt = -Infinity;
+export function whenPoseCatalogReady() {
+  if (!poseRequest && Date.now() - poseFailedAt >= 10000 && typeof fetch === 'function') {
+    poseRequest = fetch('img/combat-animation-v1/manifest.json?v=night-v1-p9-ko-c-fb3t2-c9-b1art-guanyu-thrust-atlas-edges-dec10-ko')
+      .then(r => {
+        if (!r.ok) throw new Error(`Pose catalog HTTP ${r.status}`);
+        return r.json();
+      })
+      .then(j => (poseCatalog = j.sprites))
+      .catch(() => {
+        poseRequest = null;
+        poseFailedAt = Date.now();
+        return null;
+      });
+  }
+  return poseRequest || Promise.resolve(null);
 }
+export function loadPoseCatalog() {
+  if (!poseCatalog && !poseRequest) void whenPoseCatalogReady();
+  return poseCatalog;
+}
+const images=new Map();
 function imageFor(src){
  let r=images.get(src);if(!r||r.failed&&Date.now()-r.failed>10000){
   const image=new Image();r={image,ready:false};images.set(src,r);
@@ -20,7 +38,7 @@ export function poseFrame(elapsed,frames,durations,loop=false){
  for(let i=0;i<frames.length;i++){if(t<durations[i])return frames[i];t-=durations[i];}
  return frames.at(-1);
 }
-function recordFor(key,mode){const c=metadata();return c&&(c[key+':'+mode]||c[key]);}
+function recordFor(key,mode){const c=loadPoseCatalog();return c&&(c[key+':'+mode]||c[key]);}
 export function drawAnimatedSprite(ctx,key,mode,x,y,h,elapsed,face=1){
  const rec=recordFor(key,mode),anim=rec?.modes?.[mode];if(!anim)return false;
  const image=imageFor(rec.src);if(!image)return false;
@@ -43,7 +61,7 @@ export function bossSpriteKey(src,zone,controlled=false){
 /** entries: {root, key, mode, startedAt}. One RAF per arena, stopped as soon as the arena is replaced. */
 export async function mountCombatSprites(stage,entries){
  if(!stage?.isConnected||stage.dataset.combatAtlasMounted)return;
- stage.dataset.combatAtlasMounted='true';metadata();
+ stage.dataset.combatAtlasMounted='true';
  const actors=(await Promise.all(entries.filter(e=>e.key&&e.root).map(async e=>{
   const image=e.root.querySelector(':scope > img:not(.fx)');if(!image)return null;
   if(image.complete&&!image.naturalWidth)return null;
