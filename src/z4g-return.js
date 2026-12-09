@@ -60,19 +60,19 @@ const waterCaveFreed = fromRae({title:waterCaveTitle,pages:[{title:waterCaveFree
   'บรรยาย: ยามาชู Lucifer’s Eye นิราประคองแสงเหนือสายน้ำ ริวจินลดศีรษะลง มูซาชิเก็บดาบเข้าฝัก\nมูซาชิ: “ข้าจำเสียงท่านได้แล้ว ท่านยามา”\nริวจิน: “หากท่านต้องการเรา เรียกเราจากตะเกียงได้อีกครั้ง”',
   'Narration: Yama raises Lucifer’s Eye and Nira guides its light across the water. Ryujin lowers his head and Musashi sheathes his swords.\nMusashi: “I remember your voice now, Lord Yama.”\nRyujin: “Should you need us, you may call us from the lamp again.”',
 )}]}, A('cut-frontier23-lucifer-eye-release'));
-const fatherCaveTitle = L2('ถ้ำชายแดน · บิดาทัณฑสูร','The Frontier Cave · Tanthasura’s Father');
+const fatherCaveTitle = L2('ถ้ำชายแดน · ทัณฑบดี','The Frontier Cave · Thanthabodi');
 const fatherCave = fromRae({title:fatherCaveTitle,pages:[
-  {title:fatherCaveTitle,line:L2(
-    'บรรยาย: ยามากับนิราพบบิดาทัณฑสูรนอนบาดเจ็บอยู่ในถ้ำ ลูกน้องของเขาหลายคนนอนสลบอยู่ใกล้ ๆ\nบิดาทัณฑสูร: “ตอนข้าล้มลง เสียงที่สั่งอยู่ในหัวก็เงียบไป ช่วยดูคนของข้าด้วย”',
-    'Narration: Yama and Nira find Tanthasura’s father injured in the cave, with several of his followers unconscious nearby.\nTanthasura’s father: “When I fell, the voice in my head went quiet. Please tend to my people.”',
+  {title:L2('จอมวินัยชายแดน','Frontier Warden'),line:L2(
+    'บรรยาย: ยามากับนิราพบทัณฑบดีนอนบาดเจ็บพิงเสาในถ้ำ ลูกน้องของเขาหลายคนนอนสลบอยู่ใกล้ ๆ\nทัณฑบดี: “ตอนข้าล้มลง เสียงที่สั่งอยู่ในหัวก็เงียบไป ช่วยดูคนของข้าด้วย”',
+    'Narration: Yama and Nira find Thanthabodi lying injured against a pillar in the cave, with several of his followers unconscious nearby.\nThanthabodi: “When I fell, the voice in my head went quiet. Please tend to my people.”',
   )},
   {title:L2('เพื่อนเก่าที่มาเปิดกรง','The Old Friend Who Opened the Cage'),line:L2(
-    'บิดาทัณฑสูร: “หลังลูกข้าแพ้ท่าน ข้าขังเขาไว้ลงโทษ ยมทัตมาช่วยเขาออกจากกรง ทั้งสองสู้กับข้าและคนของข้าจนชนะ”\nยามา: “พี่รู้จักทัณฑสูรมาตั้งแต่เด็ก ถึงได้บอกว่าจะจัดการเอง”\nบิดาทัณฑสูร: “ใช่ พอวางอาวุธ เราก็คุยกันจนเข้าใจ”',
-    'Tanthasura’s father: “After my son lost to you, I locked him up as punishment. Yomathat opened his cage. Together they defeated me and my followers.”\nYama: “My brother has known him since childhood. That’s why he said he’d handle it himself.”\nTanthasura’s father: “Yes. We laid down our weapons and talked until we understood each other.”',
+    'ทัณฑบดี: “หลังลูกข้าแพ้ท่าน ข้าขังเขาไว้ลงโทษ ยมทัตมาช่วยเขาออกจากกรง ทั้งสองสู้กับข้าและคนของข้าจนชนะ”\nยามา: “พี่รู้จักทัณฑสูรมาตั้งแต่เด็ก ถึงได้บอกว่าจะจัดการเอง”\nทัณฑบดี: “ใช่ พอวางอาวุธ เราก็คุยกันจนเข้าใจ”',
+    'Thanthabodi: “After my son lost to you, I locked him up as punishment. Yomathat opened his cage. Together they defeated me and my followers.”\nYama: “My brother has known him since childhood. That’s why he said he’d handle it himself.”\nThanthabodi: “Yes. We laid down our weapons and talked until we understood each other.”',
   )},
   {title:L2('ทางไปสุวรรณภูมิ','The Road to Suvarnabhumi'),line:L2(
-    'บิดาทัณฑสูร: “แล้วเสียงนั้นก็สั่งให้พวกเราฆ่ากันเอง ยมทัตกับลูกข้าโจมตีพวกเราจนล้ม ตอนนี้ทั้งคู่มุ่งเข้าเมืองสุวรรณภูมิไปแล้ว”\nนิรา: “ดิฉันจะช่วยห้ามเลือดให้ค่ะ แล้วเราจะตามไปหยุดทั้งสองคน”',
-    'Tanthasura’s father: “Then the voice ordered us to kill one another. Yomathat and my son struck us down. They’ve gone into Suvarnabhumi.”\nNira: “I’ll stop the bleeding. Then we’ll go after them.”',
+    'ทัณฑบดี: “แล้วเสียงนั้นก็สั่งให้พวกเราฆ่ากันเอง ยมทัตกับลูกข้าโจมตีพวกเราจนล้ม ตอนนี้ทั้งคู่มุ่งเข้าเมืองสุวรรณภูมิไปแล้ว”\nนิรา: “ดิฉันจะช่วยห้ามเลือดให้ค่ะ แล้วเราจะตามไปหยุดทั้งสองคน”',
+    'Thanthabodi: “Then the voice ordered us to kill one another. Yomathat and my son struck us down. They’ve gone into Suvarnabhumi.”\nNira: “I’ll stop the bleeding. Then we’ll go after them.”',
   )},
 ]}, A('cut-frontier12-father-return-th-v2'));
 fatherCave.pages[1].image = A('cut-frontier12-yomathat-rescues-tanthasura');
