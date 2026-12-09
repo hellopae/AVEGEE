@@ -1,3 +1,4 @@
+import {createFrontierLayers,frontierSpriteBounds} from './frontier-layers.js';
 import {bindMapZoom} from './map-zoom-controls.js?v=20261030-b12-fx';
 import {characterScale} from './character-scale.js';
 import {captainCaveForZone, challengeCampForZone} from './route-geometry.js';
@@ -167,12 +168,14 @@ export function makeFrontierWalk(cv, g, opts) {
   let raf = 0, last = performance.now(), dead = false, nextSpawn = 500;
   let box = { ox: 0, oy: 0, w: 1, h: 1 };
   let nearId = null;
-  let camera = null, cameraTime = performance.now();
+  let camera=null,cameraTime=performance.now(),inputWidth=cv.width,inputHeight=cv.height;
   const reducedMotion = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   let walkDistance = 0, direction = 'down', simClock = 0, movedSim = -1e9;   // F1: นาฬิกาของการเดินเอง ไม่ผูกกับเฟรมวาด
   let bgCache = null;   // F1: ฉากที่ย่อ/ขยายตามจอแล้ว วาดทีเดียว (ดู draw)
 
   const courtyard = FRONTIER_COURTYARD_ART[g.zone];
+  const layers=courtyard&&cv.parentElement?createFrontierLayers(cv):null;
+  if(layers)cv.width=cv.height=1;
   let zoom,zoomControls;
   if(courtyard&&cv.parentElement){
     const controls=zoomControls=document.createElement('div');
@@ -240,8 +243,8 @@ export function makeFrontierWalk(cv, g, opts) {
 
   const onDown = e => {
     const r = cv.getBoundingClientRect();
-    const cx = (e.clientX - r.left) / r.width * cv.width;
-    const cy = (e.clientY - r.top) / r.height * cv.height;
+    const cx = (e.clientX - r.left) / r.width * inputWidth;
+    const cy = (e.clientY - r.top) / r.height * inputHeight;
     route = frontierPath(g.zone, [P.x,P.y], [(cx-box.ox)/box.w,(cy-box.oy)/box.h], blockers());
     const target=route.at(-1);
     P.tx=target?.[0] ?? null; P.ty=target?.[1] ?? null;
@@ -327,28 +330,41 @@ export function makeFrontierWalk(cv, g, opts) {
     const rect = cv.getBoundingClientRect();
     const bw = Math.max(64, Math.round((rect.width || cv.clientWidth || 640) * dpr));
     const bh = Math.max(64, Math.round((rect.height || cv.clientHeight || 420) * dpr));
-    if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
+    inputWidth=bw;inputHeight=bh;
+    if(!layers&&(cv.width!==bw||cv.height!==bh)){cv.width=bw;cv.height=bh;}
     const W = bw, H = bh;
-    const ctx = cv.getContext('2d');
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, W, H);
-    ctx.imageSmoothingEnabled = false;
+    const ctx = layers ? null : cv.getContext('2d');
+    let base=ctx;
+    if(layers){
+      layers.begin(W,H,dpr,dpr);
+      base=layers.base();
+    }else{
+      ctx.setTransform(1,0,0,1,0,0);
+      ctx.clearRect(0,0,W,H);
+      ctx.imageSmoothingEnabled=false;
+    }
+    const loadingText='กำลังโหลดฉากชายแดน…',loadingColor='rgba(240,225,215,.6)';
+    const loaded=bgRec.ok&&bgRec.el.naturalWidth;
+    layers?.caption('loading',loaded?null:loadingText,W/2,H/2,16,1,c=>label(c,loadingText,W/2,H/2,16,loadingColor));
 
-    if (bgRec.ok && bgRec.el.naturalWidth) {
+    if (loaded) {
       const im = bgRec.el, sw = im.naturalWidth, sh = im.naturalHeight;
       // Fill the viewport without stretching the map. Narrow screens follow Yama;
       // pointer coordinates still map back to the same navigation polygons.
       const s = Math.max(W / sw, H / sh) * (zoom ? COURTYARD_ZOOM[zoom.level] : 1), w = sw * s, h = sh * s;
       camera = followCamera(camera,{w:W,h:H},{w,h},P,t-cameraTime,!!reducedMotion?.matches);
       box = camera;
-      ctx.fillStyle = '#0d0710'; ctx.fillRect(0, 0, W, H);
-      // F1 — เดิมย่อ/ขยายภาพฉากด้วย smoothing 'high' ทุกเฟรม (ฉาก 1678px → 3516px บนจอ retina ≈ 40-80ms/เฟรม
-      // = ค้างที่ ~12fps ตามวิดีโอของเจ้าของ) ตอนนี้ปรับขนาดครั้งเดียวลง canvas นอกจอ แล้วคัดลอก 1:1 ทุกเฟรม
-      // คุณภาพภาพเท่าเดิม (ยังเป็น smoothing 'high' ครั้งเดียว) เปลี่ยนเฉพาะเมื่อขนาดจอเปลี่ยน
-      const bw2 = Math.max(1, Math.round(w)), bh2 = Math.max(1, Math.round(h));
-      if (courtyardTerrain) {
-        ctx.imageSmoothingEnabled = true;
-        drawRouteTerrain(ctx,courtyardTerrain,{x:box.ox,y:box.oy,w,h},{width:W,height:H},1,true);
+      if(ctx){ctx.fillStyle='#0d0710';ctx.fillRect(0,0,W,H);}
+      const terrain={x:box.ox,y:box.oy,w,h};
+      const bw2=Math.max(1,Math.round(w)),bh2=Math.max(1,Math.round(h));
+      if(layers){
+        layers.ground(terrain,im,(c,bounds,size,density)=>{
+          c.fillStyle='#0d0710';c.fillRect(0,0,size.width,size.height);
+          drawRouteTerrain(c,courtyardTerrain,bounds,size,density,true);
+        });
+      }else if(courtyardTerrain){
+        ctx.imageSmoothingEnabled=true;
+        drawRouteTerrain(ctx,courtyardTerrain,terrain,{width:W,height:H},1,true);
       } else if (bw2 > 4096 || bh2 > 4096) {
         bgCache = null;
         ctx.imageSmoothingEnabled = true;
@@ -364,11 +380,14 @@ export function makeFrontierWalk(cv, g, opts) {
         }
         ctx.drawImage(bgCache.c, 0, 0, bw2, bh2, box.ox, box.oy, box.w, box.h);
       }
-      ctx.imageSmoothingEnabled = false;
+      if(ctx)ctx.imageSmoothingEnabled=false;
     } else {
       box = { ox: 0, oy: 0, w: W, h: H };
-      ctx.fillStyle = '#1c0f16'; ctx.fillRect(0, 0, W, H);
-      label(ctx, 'กำลังโหลดฉากชายแดน…', W / 2, H / 2, 16, 'rgba(240,225,215,.6)');
+      if(layers)layers.ground({x:0,y:0,w:W,h:H},null,c=>{c.fillStyle='#1c0f16';c.fillRect(0,0,W,H);});
+      else{
+        ctx.fillStyle='#1c0f16';ctx.fillRect(0,0,W,H);
+        label(ctx,loadingText,W/2,H/2,16,loadingColor);
+      }
     }
 
     cameraTime = t;
@@ -376,16 +395,22 @@ export function makeFrontierWalk(cv, g, opts) {
     const weather = { zone: g.zone, time: t, reduced: !!reducedMotion?.matches, x: box.ox, y: box.oy, w: box.w, h: box.h };
     const U = unit();
     const reduced = !!reducedMotion?.matches, r = FRONTIER_EXIT_TRIGGER;
+    const markerScale=layers?Math.min(1,dpr)/dpr:1;
+    base.setTransform(1,0,0,1,0,0);
     for (const {point:[x,y], dir, status} of exits) {
-      drawExitMarker(ctx, px(x), py(y), {rx:r*box.w, ry:r*box.h, dir, u:U, t, alpha:status().open ? .9 : .45, reduced});
+      drawExitMarker(base, px(x)*markerScale, py(y)*markerScale, {rx:r*box.w*markerScale, ry:r*box.h*markerScale, dir, u:U*markerScale, t, alpha:status().open ? .9 : .45, reduced});
     }
     const acts = [];
+    const actor=(x,y,h,paint)=>acts.push({y,bounds:frontierSpriteBounds(px(x),py(y),h),smoothing:false,paint});
     if (bgRec.ok) {
       const scaleX = box.w / artWidth, scaleY = box.h / artHeight;
-      for (const { x, y, w, depth, image, crop } of foreground) {
+      for (const piece of foreground) {
+        const {x,y,w,depth,image,crop}=piece;
         if (!image.ok) continue;
         const im = image.el;
-        acts.push({ y:depth, isForeground:true, fn: () => {
+        const dw=crop?w*box.w:im.naturalWidth*scaleX,dh=im.naturalHeight*scaleY;
+        acts.push({ y:depth, isForeground:true, still:piece,smoothing:false,
+          bounds:[px(x)-2,py(y)-2,px(x)+dw+2,py(y)+dh+2],paint:ctx=>{
           if (crop) {
             ctx.drawImage(im, crop.a * im.naturalWidth, 0, (crop.b-crop.a)*im.naturalWidth, im.naturalHeight,
               px(x), py(y), w*box.w, im.naturalHeight*scaleY);
@@ -395,11 +420,12 @@ export function makeFrontierWalk(cv, g, opts) {
     }
     for (const en of [...sess.enemies, ...crowd]) {
       const pose = swayPose(en, t, reduced);   // FB3-T5 (owner EV17): the border-boss army paces a short beat instead of standing still
-      acts.push({ y: pose.y, fn: () => {
+      const h=U*(en.boss?BOSS_H:MOB_H);
+      actor(pose.x,pose.y,h,ctx=>{
         const x = px(pose.x), y = py(pose.y);
         const inReach = en.id === nearId;
         const kd = MOB.kinds[en.kindIdx] || MOB;
-        drawStandee(ctx, en.art || kd.img, x, y, U * (en.boss ? BOSS_H : MOB_H), t, '👹', pose.face ?? (en.x < P.x ? 1 : -1), pose.face ? pose.moving : !en.arrived);
+        drawStandee(ctx, en.art || kd.img, x, y, h, t, '👹', pose.face ?? (en.x < P.x ? 1 : -1), pose.face ? pose.moving : !en.arrived);
         if(en.hypno){
           ctx.save();ctx.strokeStyle='#a1ffe1';ctx.globalAlpha=.7;ctx.lineWidth=2;
           {const hh=U*(en.boss?BOSS_H:MOB_H);for(let k=0;k<7;k++){const sy=y-hh+(k/7+(t%700)/4900)*hh;ctx.beginPath();ctx.moveTo(x-U*(en.boss?.035:.024),sy);ctx.lineTo(x+U*(en.boss?.035:.024),sy);ctx.stroke();}}   // FB3-L4: the controlled reapers of a signal event get the lines at their own height
@@ -410,27 +436,32 @@ export function makeFrontierWalk(cv, g, opts) {
           ctx.lineWidth = 2.5;
           ctx.beginPath(); ctx.ellipse(x, y, U * 0.05, U * 0.02, 0, 0, 7); ctx.stroke();
         }
-      } });
+      });
     }
-    if(guideBoss)acts.push({y:guideBoss.y,fn:()=>{drawStandee(ctx,'zone-boss',px(guideBoss.x),py(guideBoss.y),U*BOSS_H,t,'👑',1,false,g.zone);}});
-    if(releasedBoss)acts.push({y:releasedBoss.y,fn:()=>{
+    if(guideBoss)actor(guideBoss.x,guideBoss.y,U*BOSS_H,ctx=>drawStandee(ctx,'zone-boss',px(guideBoss.x),py(guideBoss.y),U*BOSS_H,t,'👑',1,false,g.zone));
+    if(releasedBoss)actor(releasedBoss.x,releasedBoss.y,U*BOSS_H,ctx=>{
       drawStandee(ctx,releasedBoss.art,px(releasedBoss.x),py(releasedBoss.y),U*BOSS_H,t,'👹',1,false,releasedBoss.sourceZone);
-    }});
-    if (challengeBoss && !releasedBoss) acts.push({ y:challengeBoss.y, fn:() => {
-      drawStandee(ctx, g.zone === 'th' ? 'boss-frontier-th' : 'boss-frontier', px(challengeBoss.x), py(challengeBoss.y), U * BOSS_H, t, '👹');
-    } });
-    acts.push({ y: P.y, fn: () => {
+    });
+    if(challengeBoss&&!releasedBoss)actor(challengeBoss.x,challengeBoss.y,U*BOSS_H,ctx=>{
+      drawStandee(ctx,g.zone==='th'?'boss-frontier-th':'boss-frontier',px(challengeBoss.x),py(challengeBoss.y),U*BOSS_H,t,'👹');
+    });
+    actor(P.x,P.y,U*HERO_H,ctx=>{
       const moving = simClock - movedSim < WALK_GRACE_MS;
       if (!drawHeroWalk(ctx, px(P.x), py(P.y), U * HERO_H, moving ? walkDrawDistance(walkDistance, U * HERO_H) : 0, P.face, direction))
         drawStandee(ctx, 'hero-yama', px(P.x), py(P.y), U * HERO_H, t, '👑', P.face, moving);
-    } });
-    if(actorStanding(g.guard)) acts.push({ y: GUARD[1], fn: () => drawStandee(ctx, 'crew-guard', px(GUARD[0]), py(GUARD[1]), U * ADULT_H * characterScale('guard'), t, '🛡️') });
-    acts.push({ y: NIRA[1], fn: () => drawStandee(ctx, 'crew-nira', px(NIRA[0]), py(NIRA[1]), U * ADULT_H * characterScale('nira'), t, '📋', -1) });   // E8: -1 keeps her looking the way she always has here (the standee now follows face > 0 = right)
-    acts.sort((a,b) => compareSceneryDepth(a.y,b.y,a.isForeground,b.isForeground)).forEach(o => o.fn());
-    // Q5: cloud shadows fall over the floor and every actor; DOM buttons and labels sit above this canvas.
-    if (bgRec.ok && courtyard) drawFrontierAtmosphere(ctx, g.zone, box, t, reduced);
-    if (bgRec.ok) drawFrontierBiome(ctx, weather);   // E7 (owner 3 Dec): the snow / rain of the post fall over the buildings, trees and people (it used to be laid under them outside the courtyard)
-    if (bgRec.ok) drawFrontierPostWeather(ctx, weather);
+    });
+    if(actorStanding(g.guard))actor(...GUARD,U*ADULT_H*characterScale('guard'),ctx=>drawStandee(ctx,'crew-guard',px(GUARD[0]),py(GUARD[1]),U*ADULT_H*characterScale('guard'),t,'🛡️'));
+    actor(...NIRA,U*ADULT_H*characterScale('nira'),ctx=>drawStandee(ctx,'crew-nira',px(NIRA[0]),py(NIRA[1]),U*ADULT_H*characterScale('nira'), t, '📋', -1)); // E8: standing Nira faces left
+    acts.sort((a,b)=>compareSceneryDepth(a.y,b.y,a.isForeground,b.isForeground));
+    if(layers)layers.depth(acts,{x:box.ox,y:box.oy,w:box.w,h:box.h});
+    else acts.forEach(o=>o.paint(ctx));
+    // Q5 / E7: atmosphere and weather cover the actors, under the captions and HUD.
+    {
+      const ctx=layers?layers.weather():base;
+      if(bgRec.ok&&courtyard)drawFrontierAtmosphere(ctx,g.zone,box,t,reduced);
+      if(bgRec.ok)drawFrontierBiome(ctx, weather);
+      if(bgRec.ok)drawFrontierPostWeather(ctx, weather);
+    }
 
     // ปุ่ม "เริ่มต่อสู้" ลอย — DOM element ที่ ui.js ส่งเข้ามา ไฟล์นี้แค่โชว์/ซ่อน/จัดตำแหน่งเป็น %
     // (ใช้ % แทนพิกเซลจริง กันปัญหาขนาด canvas จริง (backing store) กับขนาด CSS ไม่ตรงกันตอน dpr>1)
@@ -466,9 +497,10 @@ export function makeFrontierWalk(cv, g, opts) {
       }
     }
 
-    if (!sess.enemies.length) {
-      label(ctx, 'ยังไม่มีศัตรูในสนาม — รอครู่หนึ่งให้มันเดินเข้ามา', W / 2, py(.22) - U * 0.02, 13, 'rgba(240,225,215,.72)');
-    }
+    const emptyText='ยังไม่มีศัตรูในสนาม — รอครู่หนึ่งให้มันเดินเข้ามา',emptyY=py(.22)-U*.02;
+    const emptyLabel=c=>label(c,emptyText,W/2,emptyY,13,'rgba(240,225,215,.72)');
+    if(layers)layers.caption('empty',sess.enemies.length?null:emptyText,W/2,emptyY,13,10001,emptyLabel);
+    else if(!sess.enemies.length)emptyLabel(ctx);
   }
 
   function frame(now) {
@@ -494,6 +526,7 @@ export function makeFrontierWalk(cv, g, opts) {
     destroy() {
       dead = true;
       cancelAnimationFrame(raf);
+      layers?.destroy();
       zoom?.destroy();
       zoomControls?.remove();
       removeEventListener('keydown', onKey);

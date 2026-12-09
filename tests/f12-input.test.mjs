@@ -6,13 +6,13 @@ globalThis.fetch=async()=>({ok:true,json:async()=>manifest});
 globalThis.Image=class {decode(){return Promise.resolve();}complete=true;naturalWidth=512;naturalHeight=1024;set src(v){this._src=v;if(v==='img/frontier-route/zone1-2-v7-flow.webp'){this.naturalWidth=1;this.naturalHeight=1;}if(v.includes('zone1-2-v9/terrain-')){this.naturalWidth=1254;this.naturalHeight=v.includes('terrain-1-')?939:942;}queueMicrotask(()=>this.onload?.());}get src(){return this._src;}};
 const drawn=[];let captureDraw=false;
 const ctx=new Proxy({getImageData:()=>({data:new Uint8ClampedArray(4)}),drawImage(...args){if(captureDraw)drawn.push(args);},createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}})}, {get:(o,k)=>o[k]??(()=>{}),set:(o,k,v)=>{o[k]=v;return true;}});
-const node=()=>({getContext:()=>ctx,handlers:{},addEventListener(k,f){this.handlers[k]=f;},removeEventListener(){},focus(){},setPointerCapture(){},remove(){}});
+const node=()=>({dataset:{},style:{},children:[],append(child){this.children.push(child);},setAttribute(){},after(sibling){this.layers=sibling;},getContext:()=>ctx,handlers:{},addEventListener(k,f){this.handlers[k]=f;},removeEventListener(){},focus(){},setPointerCapture(){},remove(){}});
 let frame,clock=1000,size=1280;
 const windowHandlers={};
 globalThis.window={matchMedia:()=>({matches:true}),devicePixelRatio:1,addEventListener(k,f){windowHandlers[k]=f;},removeEventListener(){}};
 globalThis.requestAnimationFrame=f=>{frame=f;return 1;};globalThis.cancelAnimationFrame=()=>{};
 let root;
-globalThis.document={documentElement:{},createElement(tag){if(tag==='canvas')return node();const main=node(),mini=node(),status=node(),loading=node(),guide=node(),challenge=node(),rest=node(),menu=node();
+globalThis.document={documentElement:{},createElement(tag){if(tag!=='section')return node();const main=node(),mini=node(),status=node(),loading=node(),guide=node(),challenge=node(),rest=node(),menu=node();
  main.parentElement={insertAdjacentHTML(){},getBoundingClientRect:()=>({width:size,height:800})};main.getBoundingClientRect=()=>({left:0,top:0,width:size,height:800});
  root={...node(),classList:{add(){}},querySelectorAll:()=>[],main,mini,querySelector:s=>({'.dungeon-stage':main.parentElement,'[data-zoom="less"]':node(),'[data-zoom="more"]':node(),'[data-zoom="overview"]':node(),'.dungeon-stage > canvas':main,'.dungeon-minimap':mini,'.dungeon-status':status,'.dungeon-actions':{insertAdjacentHTML(){},querySelector:()=>node()},'.dungeon-load':loading,'.dungeon-guide':guide,'.dungeon-challenge':challenge,'.dungeon-rest':rest,'[data-action="menu"]':menu})[s]};return root;}};
 const {routeRow}=await import('../src/route-geometry.js');
@@ -98,7 +98,9 @@ test('B12 v9: independently painted tiles draw in the normalized navigation worl
   const art=drawn.find(a=>a[0]?.src===layout.scenery.tiles[0].src&&a[3]>180);
   assert.ok(art,'the visible native-detail tile was drawn');
   assert.deepEqual([art[0].naturalWidth,art[0].naturalHeight],[1254,942]);
-  assert.deepEqual(art.slice(1),[Math.round(cam.x),Math.round(cam.y),
+  const ground=root.main.layers.children.find(c=>c.dataset.frontierLayer==='ground');
+  const [,offsetX,offsetY]=ground.style.transform.match(/translate\((-?\d+)px,(-?\d+)px\)/).map(Number);
+  assert.deepEqual([art[1]+offsetX,art[2]+offsetY,...art.slice(3)],[Math.round(cam.x),Math.round(cam.y),
     Math.round(cam.x+418*cam.scale)-Math.round(cam.x),Math.round(cam.y+314*cam.scale)-Math.round(cam.y)]);
   const goal=pixel([843,685]);click(g,goal);
   for(let i=0;i<1800&&distance(pos(g),goal)>.001;i++)tick(50);
