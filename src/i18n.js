@@ -1161,6 +1161,9 @@ yama: นายเป็นใคร
   'final.prep.merchant':'ไปหาพ่อค้านรกซื้อของ',
   'final.prep.nira':'ไปหานิราจัดทีม',
   'final.prep.tea':'ไปนอนพักที่ศาลาน้ำชา',
+  'final.teamHint.title':'ทีมยังไม่ครบ',
+  'final.teamHint.line':'ไปหานิราเพื่อจัดทีมได้สูงสุด 6 คน',
+  'final.teamHint.ack':'รับทราบ',
   'final.map.continue':'ดูเหตุการณ์ต่อ',
   'deva.asia.arrival':DEVA_ASIA_ARRIVAL.th,   // Z2-EVENTS: Rae 1.10 (the deva comes down after ONE spirit fell)
 });
@@ -1183,6 +1186,9 @@ Lumen: I am the representative sent from above to see whether you deserve to rul
   'final.prep.merchant':'Walk to the merchant to shop',
   'final.prep.nira':'Walk to Nira to arrange the team',
   'final.prep.tea':'Walk to the tea pavilion to sleep',
+  'final.teamHint.title':'Team not full',
+  'final.teamHint.line':'Visit Nira to field up to 6 reapers',
+  'final.teamHint.ack':'OK',
   'final.map.continue':'Continue the story',
   'deva.asia.arrival':DEVA_ASIA_ARRIVAL.en,
 });
