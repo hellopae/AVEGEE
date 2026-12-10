@@ -74,6 +74,13 @@ export function nextFinalEncounter(s) {
   const ruler = RULER_ORDER.find(k => !s.rulersCleared.includes(k));
   return ruler ? `ruler:${ruler}` : 'boss';
 }
+
+export function needsFinalTeamHint(g) {
+  const usable = new Set(g.finalPartyCrew().filter(c => !g.finalTeamWhy(c)).map(c => c.id));
+  return usable.size < g.teamLimits.finalTeamMax &&
+    g.finalTeamCandidates().some(c => !usable.has(c.id) && !g.finalTeamWhy(c));
+}
+
 export function winFinalEncounter(s, id, reward) {
   if (s.activeEncounter !== id || s.rewardLedger[id]) return false;
   if (id.startsWith('minion:')) s.minionsCleared = Number(id.split(':')[1]);
