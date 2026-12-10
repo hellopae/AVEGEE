@@ -1,3 +1,4 @@
+import {syncFrontierLayers,frontierSpriteBounds} from './frontier-layers.js';
 import {frontierWeatherWeights} from './frontier-fx-mix.js';
 import {BREACH_ART} from './z1-events.js';
 import {drawSnowGround} from './scene-atmosphere.js';
@@ -295,7 +296,8 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     </nav><button class="dungeon-team-button" type="button" data-hud="team">จัดทีม</button><nav class="dungeon-hud-right" aria-label="เมนู"><button type="button" data-hud="pause" aria-label="พัก"><img src="img/ui/icon-pause.webp" alt=""></button><button type="button" data-hud="settings" aria-label="ตั้งค่า"><img src="img/ui/icon-setting2.webp" alt=""></button></nav>`);
   }
   const canvas=root.querySelector('.dungeon-stage > canvas'),mini=root.querySelector('.dungeon-minimap');
-  const ctx=canvas.getContext('2d'),mc=mini.getContext('2d'),info=root.querySelector('.dungeon-status'),loading=root.querySelector('.dungeon-load');
+  let layers=null,singleCtx=null;
+  const mc=mini.getContext('2d'),info=root.querySelector('.dungeon-status'),loading=root.querySelector('.dungeon-load');
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
   const treeImages={};
   // Dedicated route palette (FB3-T9: the old legacy-art fallback is gone - no route has loose `trees` any more, and its two pictures are deleted).
@@ -374,8 +376,17 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
   }else syncBackground(dungeonStatus(g));
   const resize=()=>{
     const rect=canvas.parentElement.getBoundingClientRect();width=Math.max(320,rect.width);height=Math.max(260,rect.height);
-    dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
-    ctx.setTransform(dpr,0,0,dpr,0,0);mini.width=180;mini.height=110;
+    dpr=Math.min(2,window.devicePixelRatio||1);
+    layers=syncFrontierLayers(canvas,dpr,layers);
+    if(layers){
+      if(canvas.width!==1)canvas.width=1;
+      if(canvas.height!==1)canvas.height=1;
+    }else{
+      canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+      singleCtx??=canvas.getContext('2d');
+      singleCtx.setTransform(dpr,0,0,dpr,0,0);
+    }
+    mini.width=180;mini.height=110;
   };
   const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(resize):null;
   observer?.observe(canvas.parentElement);listen(window,'resize',resize);resize();
@@ -517,12 +528,24 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     if(info.textContent!==text)info.textContent=text;
   }
   function render(t) {
-    ctx.clearRect(0,0,width,height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';const w=world();
-    const mapRect={x:cam.x,y:cam.y,w:w.w*cam.scale,h:w.h*cam.scale},viewport={width,height},epoch=gpuLossEpoch();
-    if(scenery){
-      drawRouteTerrain(ctx,scenery.terrain,mapRect,viewport,dpr,settledScale);
-    }else if(image.complete&&image.naturalWidth)ctx.drawImage(image,mapRect.x,mapRect.y,mapRect.w,mapRect.h);
-    ctx.imageSmoothingQuality='low';   // terrain keeps high-quality sampling; small FX sprites and soft fog use bilinear
+    const w=world(),mapRect={x:cam.x,y:cam.y,w:w.w*cam.scale,h:w.h*cam.scale},viewport={width,height},epoch=gpuLossEpoch();
+    const source=scenery||(image.complete&&image.naturalWidth?image:null);
+    const paintGround=(ctx,bounds,size,density)=>{
+      if(scenery)drawRouteTerrain(ctx,scenery.terrain,bounds,size,density,settledScale);
+      else if(source)ctx.drawImage(source,bounds.x,bounds.y,bounds.w,bounds.h);
+    };
+    let ctx=singleCtx;
+    if(layers){
+      layers.begin(width,height,dpr);
+      layers.ground(mapRect,source,paintGround);
+      ctx=layers.base();
+    }else{
+      ctx.clearRect(0,0,width,height);
+      ctx.imageSmoothingEnabled=true;
+      ctx.imageSmoothingQuality='high';
+      paintGround(ctx,mapRect,viewport,dpr);
+      ctx.imageSmoothingQuality='low';
+    }
     flow?.draw(ctx,{time:t,reduced:reduced.matches,paused:isPaused(),x:cam.x,y:cam.y,w:w.w*cam.scale,h:w.h*cam.scale,width,height});
     if(isWildernessRoute(routeId))drawFrontierAmbient(ctx,{time:t,reduced:reduced.matches,x:cam.x,y:cam.y,w:w.w*cam.scale,h:w.h*cam.scale,...routeLayout.ambient,routeId,trailProgress,trees:[],part:'base'});
     const weights=frontierWeatherWeights(trailProgress);
@@ -537,7 +560,6 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     }else updateSnowTracks(root,[],t,{active:false});
     const status=dungeonStatus(g);if(!status)return;
     drawStartMarker(ctx,routeId,screenPoint,DUNGEON_START_REACH,w,cam,t,reduced.matches);
-    ctx.font='bold 13px sans-serif';ctx.textAlign='center';
     // The painted road already communicates forest/waterfall/gorge/cave. Keep
     // the playfield clear of geographic captions and use the footer/minimap for progress.
     const hero=position,nira=follower;
@@ -553,12 +575,21 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     if(challengeStandeeShown()&&(camp||!BREACH_ART.caveInterior[g.zone])){actors.push({p:camp?.position||captainCave?.position||dungeonGuideAnchor(g),kind:'challenge'});}
     if(merchantShown())actors.push({p:merchantSpot,kind:'merchant'});
     if(bossGuideFollowing(g))actors.push({p:guidePosition,kind:'guide',following:true});
-    ctx.imageSmoothingQuality='high';
-    actors.sort((a,b)=>compareSceneryDepth(a.p[1],b.p[1],a.isForeground,b.isForeground)).forEach(a=>{
-      if(a.kind==='scenery'){drawSceneryPiece(ctx,a.piece,mapRect,viewport,hero,{time:t,reduced:reduced.matches});return;}
+    // Tree rasters are keyed by pixel size. While the camera interpolates
+    // between zoom levels, draw the art directly and reuse the settled cache
+    // as soon as the destination scale is reached.
+    const sceneryFx={time:t,reduced:reduced.matches||!settledScale};
+    const animationTime=reduced.matches?0:t;
+    const paintActor=(ctx,a)=>{
+      if(a.kind==='scenery'){drawSceneryPiece(ctx,a.piece,mapRect,viewport,hero,sceneryFx);return;}
       if(a.kind==='foreground'){drawRouteForeground(ctx,image,a.foreground,mapRect);return;}
-      const p=screenPoint(a.p),h=frontierActorHeight(a.kind,cam.scale,routeId),animationTime=reduced.matches?0:t;
-      if(a.kind==='tree'){drawFrontierTree(ctx,a.tree,{x:p[0],y:p[1],height:w.h*cam.scale,image:treeImages[a.tree.kind],anchor:treeImages[a.tree.kind]?.frontierAnchor});return;}
+      const p=screenPoint(a.p);
+      if(a.kind==='tree'){
+        const im=treeImages[a.tree.kind];
+        drawFrontierTree(ctx,a.tree,{x:p[0],y:p[1],height:w.h*cam.scale,image:im,anchor:im?.frontierAnchor});
+        return;
+      }
+      const h=frontierActorHeight(a.kind,cam.scale,routeId);
       ctx.fillStyle='rgba(10,8,14,.28)';ctx.beginPath();ctx.ellipse(p[0],p[1]-h*.025,h*.22,h*.065,0,0,Math.PI*2);ctx.fill();
       if(a.kind==='guide'){
         const key=a.following&&g.zone==='asia'?'char-musashi-asia':a.following&&g.zone==='west'?'char-home67':'zone-boss';
@@ -586,12 +617,47 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
       if(a.kind==='nira') {if(niraMotion.moving&&!reduced.matches&&drawCrewWalk(ctx,'crew-nira',p[0],p[1],h,niraMotion.distance,niraMotion.face,niraMotion.direction))return;drawStandee(ctx,'crew-nira',p[0],p[1],h,animationTime,'📋',niraMotion.face,false,g.zone);return;}
       if(!reduced.matches&&drawHeroWalk(ctx,p[0],p[1],h,moving?walkDistance:0,face,direction,moving,enhanced?t:undefined))return;
       drawStandee(ctx,'hero-yama',p[0],p[1],h,animationTime,'👑',face,false,g.zone);
-    });
-    ctx.imageSmoothingQuality='low';
-    if(isWildernessRoute(routeId))drawFrontierAmbient(ctx,{time:t,reduced:reduced.matches,x:cam.x,y:cam.y,w:w.w*cam.scale,h:w.h*cam.scale,...routeLayout.ambient,routeId,trailProgress,paused:isPaused(),trees:[],part:'weather'});   // E7 (owner 3 Dec): snow / rain / mist over the buildings, trees and people
-    drawFrontierWeather(ctx,{routeId,trailProgress,time:t,paused:enhanced?isPaused():g.paused,reduced:reduced.matches,x:cam.x,y:cam.y,w:w.w*cam.scale,h:w.h*cam.scale});
+    };
+    actors.sort((a,b)=>compareSceneryDepth(a.p[1],b.p[1],a.isForeground,b.isForeground));
+    if(layers){
+      const screenBounds=(x0,y0,x1,y1,pad=2)=>[
+        cam.x+x0*mapRect.w-pad,cam.y+y0*mapRect.h-pad,cam.x+x1*mapRect.w+pad,cam.y+y1*mapRect.h+pad,
+      ];
+      const items=actors.map(a=>{
+        if(a.kind==='scenery'){
+          const {x,y,w:pw,h:ph,tree,rootX,depth}=a.piece;
+          const sways=tree&&!sceneryFx.reduced;
+          const variant=Number.isFinite(rootX)&&Math.abs(hero[0]-rootX)<pw*.45&&hero[1]<depth&&hero[1]>y;
+          return {bounds:screenBounds(x,y,x+pw,y+ph,sways?Math.max(pw*mapRect.w,ph*mapRect.h)*.25:2),
+            still:sways?null:a.piece,soft:true,variant,paint:ctx=>paintActor(ctx,a)};
+        }
+        if(a.kind==='foreground'){
+          const xs=a.foreground.polygon.map(p=>p[0]),ys=a.foreground.polygon.map(p=>p[1]);
+          return {bounds:screenBounds(Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)),
+            still:a.foreground,variant:source,paint:ctx=>paintActor(ctx,a)};
+        }
+        const p=screenPoint(a.p),h=frontierActorHeight(a.kind,cam.scale,routeId);
+        if(a.kind==='tree'){
+          const im=treeImages[a.tree.kind];
+          const size=w.h*cam.scale*.052*(a.tree.big?1.4:1);
+          const [ax,ay]=im?.frontierAnchor??[.5,1],tw=im?.naturalWidth?size*im.naturalWidth/im.naturalHeight:0;
+          const x=p[0]-tw*ax,y=p[1]-size*ay;
+          return {bounds:[x-2,y-2,x+tw+2,y+size+2],still:a.tree,variant:im?.naturalWidth,
+            paint:ctx=>paintActor(ctx,a)};
+        }
+        const maxHeight=h*(a.enemy?.boss?1.75:a.kind==='yama'||a.kind==='nira'?1:1.15);
+        return {bounds:frontierSpriteBounds(...p,maxHeight),paint:ctx=>paintActor(ctx,a)};
+      });
+      layers.depth(items,mapRect);
+    }else{
+      ctx.imageSmoothingQuality='high';
+      for(const actor of actors)paintActor(ctx,actor);
+      ctx.imageSmoothingQuality='low';
+    }
+    const weather=layers?layers.weather():ctx;
+    if(isWildernessRoute(routeId))drawFrontierAmbient(weather,{time:t,reduced:reduced.matches,x:cam.x,y:cam.y,w:w.w*cam.scale,h:w.h*cam.scale,...routeLayout.ambient,routeId,trailProgress,paused:isPaused(),trees:[],part:'weather'});   // E7: snow / rain / mist over the buildings, trees and people
+    drawFrontierWeather(weather,{routeId,trailProgress,time:t,paused:enhanced?isPaused():g.paused,reduced:reduced.matches,x:cam.x,y:cam.y,w:w.w*cam.scale,h:w.h*cam.scale});
     mc.clearRect(0,0,180,110);
-    const source=scenery||(image.complete&&image.naturalWidth?image:null);
     if(source&&(source!==miniSource||epoch!==miniEpoch)){
       const m=miniGround.getContext('2d');
       m.clearRect(0,0,180,110);
