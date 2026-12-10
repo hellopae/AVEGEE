@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { onRoomFloor } from './helpers/room-floor.mjs';
 
 // Exercise the real renderer and pointer/tick movement with a recording canvas.
 // This does not substitute for a browser screenshot or a gameplay QA run.
@@ -50,16 +51,6 @@ const art = await import('../src/art.js');
 await new Promise(resolve => setImmediate(resolve));
 art.bindZone(() => 'asia');
 
-function inside(x, y, walk) {
-  return walk.some(({poly}) => {
-    let hit = false;
-    for (let i=0,j=poly.length-1;i<poly.length;j=i++) {
-      const a=poly[i],b=poly[j];
-      if ((a[1]>y)!==(b[1]>y) && x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]) hit=!hit;
-    }
-    return hit;
-  });
-}
 async function fixture(key, zone) {
   const config = wideStationRoom(zone,key);
   const calls = [], handlers = {};
@@ -82,7 +73,7 @@ async function fixture(key, zone) {
 
 test('all 36 regional rooms draw their new background and allow service, training and exit travel', async () => {
   for (const zone of ['th','asia','west','cyberhell']) for (const key of keys) {
-    const f = await fixture(key,zone), allowed=(x,y)=>inside(x,y,f.config.walk);
+    const f = await fixture(key,zone), allowed=(x,y)=>onRoomFloor(f.config.walk,[x,y]);
     async function walkTo(target) {
       assert.ok(allowed(...target),`${zone}/${key}: floor destination`);
       const [cx,cy] = f.room.project(target);
@@ -100,7 +91,9 @@ test('all 36 regional rooms draw their new background and allow service, trainin
       if (zone === 'th' && ['krata','lan','tarang'].includes(key)) {
         await new Promise(resolve => setImmediate(resolve)); f.room.tick(0);
         const foreground = f.calls.at(-1);
-        assert.equal(foreground[0].src.split('?')[0], `img/rooms-wide/th-${key}-front-v1.webp`);   // FB3-T7b: + a cache query
+        const [path, query] = foreground[0].src.split('?');
+        assert.equal(path, `img/rooms-wide/th-${key}-front-${key === 'krata' ? 'v2' : 'v1'}.webp`);
+        assert.match(query, /^v=[\w-]+$/);
         assert.deepEqual(foreground.slice(1), draw.slice(1), 'foreground follows the exact room transform');
       }
       const exit=roomExit(key,zone,f.config);

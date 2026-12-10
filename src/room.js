@@ -207,15 +207,25 @@ function bgOf(src, fallback) {
 // Transparent near-side rails and posts, registered to the exact room painting.
 const TH_TEA_BG = 'img/tea-th-recovery-v2.webp';
 const TH_TEA_TABLE = { src:'img/rooms-wide/th-tea-table-v2.webp', y:.512 };
+const TH_KRATA_BG = 'img/rooms-wide/th-krata-v2.webp';
+// Sort by the near edge of each footprint, not the top of the painted object.
+const ROOM_DEPTH_LAYERS = {
+  [TH_TEA_BG]: [TH_TEA_TABLE],
+  [TH_KRATA_BG]: [
+    { src:'img/rooms-wide/th-krata-jars-v1.webp', y:.630 },
+    { src:'img/rooms-wide/th-krata-forge-v1.webp', y:.710 },
+    { src:'img/rooms-wide/th-krata-shed-v1.webp', y:.755 },
+  ],
+};
 const ROOM_FOREGROUNDS = {
   [TH_TEA_BG]: 'img/rooms-wide/th-tea-front-v2.webp',
   'img/food-art/interior-th.webp': 'img/rooms-wide/th-canteen-front-v1.webp',
-  'img/rooms-wide/th-krata-v2.webp': 'img/rooms-wide/th-krata-front-v1.webp',
+  [TH_KRATA_BG]: 'img/rooms-wide/th-krata-front-v2.webp',
   'img/rooms-wide/th-lan-v2.webp': 'img/rooms-wide/th-lan-front-v1.webp',
   'img/rooms-wide/th-tarang-v2.webp': 'img/rooms-wide/th-tarang-front-v1.webp',
 };
 
-const FRONT_CACHE = '?v=sl1-20261210';
+const FRONT_CACHE = { default:'?v=sl1-20261210', [TH_KRATA_BG]:'?v=sl3-20261210' };
 const RED_TREE = 'img/theme-v4/town-tree-red-th-v1.webp';
 const CLIFF_TREE = 'img/map-zone1/v7r/sprites/pilot-red-tree-00.webp';
 
@@ -226,7 +236,7 @@ const ROOM_FRONT_TREES = {
     {src:CLIFF_TREE, wind:'cliff', x:1.002, y:1.04, height:.66},
   ],
   [TH_TEA_BG]: [{src:CLIFF_TREE, wind:'cliff', x:.125, y:1.14, height:.49}],
-  'img/rooms-wide/th-krata-v2.webp': [{src:RED_TREE, wind:'banyan', x:.105, y:1.13, height:.50}],
+  [TH_KRATA_BG]: [{src:RED_TREE, wind:'banyan', x:.105, y:1.13, height:.50}],
   'img/rooms-wide/th-lan-v2.webp': [{src:CLIFF_TREE, wind:'cliff', x:.94, y:1.14, height:.53}],
   'img/rooms-wide/th-tarang-v2.webp': [{src:RED_TREE, wind:'banyan', x:.105, y:1.14, height:.49}],
 };
@@ -236,6 +246,9 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
   const P = { x: room.me[0], y: room.me[1], tx: null, ty: null, face: 1 };
   const foregroundSrc = ROOM_FOREGROUNDS[bgSrc];
   const teaTable = bgSrc === TH_TEA_BG ? TH_TEA_TABLE : null;
+  const depthLayers = ROOM_DEPTH_LAYERS[bgSrc] || [];
+  const frontCache = FRONT_CACHE[bgSrc] || FRONT_CACHE.default;
+  const opaqueFrontTrees = teaTable || bgSrc === TH_KRATA_BG;
   // FB3-T9 (owner 22 Nov): left of the map = red, middle = green, right = white (the banyan of that colour, same place and height as before); (these room pictures are Zone 1's)
   const frontTrees = (ROOM_FRONT_TREES[bgSrc] || []).map(tree => { const art = frontTreeArt(def.k); return art ? {...tree, src:art, wind:'banyan', opacity:1} : {...tree, opacity:1}; });
   let treeFrameAt, windStartedAt;
@@ -541,7 +554,8 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     // room.crop = [sx,sy,sw,sh] สัดส่วน 0-1 ของภาพต้นฉบับ — ถ้ามี ตัดเฉพาะส่วนนั้นมาขยายเต็มกรอบ
     // แทนที่จะยัดภาพทั้งใบ (ใช้ซูมเข้าไปในอาคารโดยไม่ต้องวาดภาพใหม่ — ข้อ D คุณเป้ 24 ก.ย. 2569)
     // จุดยึด (me/walk/act/item) ของห้องที่มี crop ต้องวัดใหม่เทียบกับกรอบที่ครอปแล้ว ไม่ใช่ภาพเต็มอีกต่อไป
-    let drawForeground, drawTeaTable;
+    let drawForeground;
+    const acts = [];
     const bg = bgOf(bgSrc, bgFallback) || (bgFallback ? bgOf(bgFallback) : null);
     if (bg && bg.naturalWidth) {
       const crop = room.crop;
@@ -629,7 +643,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       }
       const roomOccluder = src => {
         if (!src) return;
-        const layer = bgOf(src + FRONT_CACHE);
+        const layer = bgOf(src + frontCache);
         if (layer?.naturalWidth !== bg.naturalWidth || layer.naturalHeight !== bg.naturalHeight) return;
         return () => {
           ctx.save();
@@ -640,7 +654,10 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         };
       };
       drawForeground = roomOccluder(foregroundSrc);
-      drawTeaTable = roomOccluder(teaTable?.src);
+      for (const {src, y} of depthLayers) {
+        const fn = roomOccluder(src);
+        if (fn) acts.push({ y, fn });
+      }
     } else {
       box = { ox: 0, oy: 0, w: W, h: H };
       ctx.fillStyle = '#221324'; ctx.fillRect(0, 0, W, H);
@@ -686,8 +703,6 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       ctx.restore();
     };
     // ---- คนทั้งห้อง เรียงจากหลังมาหน้า ----
-    const acts = [];
-    if (drawTeaTable) acts.push({ y: teaTable.y, fn: drawTeaTable });
     for (const a of room.souls || []) acts.push({y:a[1] + (def.k === 'ngiw' ? 0.001 : 0),fn:()=>drawSchoolProps(ctx,def.k,px(a[0]),py(a[1]),U,g.zone)});
     (st ? st.slots : []).forEach((sl, i) => {
       const a = room.souls[i] || room.souls[room.souls.length - 1];
@@ -1063,7 +1078,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         const feetX = px(P.x), feetY = py(P.y);
         const heroOverlaps = Math.abs(feetX - trunkX) < width * .46
           && feetY < baseY && feetY > baseY - height;
-        const target = heroOverlaps && !teaTable ? .4 : 1;
+        const target = heroOverlaps && !opaqueFrontTrees ? .4 : 1;
         tree.opacity += Math.sign(target - tree.opacity) * Math.min(Math.abs(target - tree.opacity), transition);
         ctx.save();
         ctx.imageSmoothingEnabled = true;

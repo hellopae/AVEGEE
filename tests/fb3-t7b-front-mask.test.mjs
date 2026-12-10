@@ -59,6 +59,7 @@ print(json.dumps(out))`);
 test('MP3: the trimmer script, the cache query on the layers and the checked-in sheet exist', () => {
   assert.ok(existsSync(root + 'scripts/trim-room-front.py'));
   const room = readFileSync(root + 'src/room.js', 'utf8');
-  assert.match(room, /FRONT_CACHE = '\?v=[\w-]+'/);
-  assert.match(room, /bgOf\(src \+ FRONT_CACHE\)/);
+  assert.match(room, /FRONT_CACHE = \{ default:'\?v=[\w-]+'/);
+  assert.match(room, /frontCache = FRONT_CACHE\[bgSrc\] \|\| FRONT_CACHE\.default/);
+  assert.match(room, /bgOf\(src \+ frontCache\)/);
 });

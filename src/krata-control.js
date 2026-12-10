@@ -5,7 +5,19 @@ export const STOKE_COOLDOWN = 20_000;
 export const TRAIN_COOLDOWN = 300_000;
 export const FIRE_MAX_LEVEL = 4;
 export const FIRE_BONUS_PER_LEVEL = .03;   // Claudy 10 ต.ค.: ลด .05 → .03 หลัง G4 ทำให้ cyber breach เป็นหน้าผา (สูงสุด 3 ระดับ = +9%)
-export const KRATA_WALK = [{poly:[[.12,.44],[.84,.44],[.84,.49],[.74,.52],[.73,.68],[.79,.72],[.79,.79],[.59,.79],[.59,1],[.41,1],[.41,.79],[.23,.79],[.21,.70],[.15,.66],[.15,.59],[.10,.58]]}];
+// Zone 1 stone courtyard and carpet. The forge cuts into the right edge;
+// the jars sit inside the courtyard, with a narrow strip of stone in front.
+export const KRATA_WALK = [{
+  poly:[
+    [.033,.563],[.061,.541],[.119,.482],[.109,.446],[.181,.422],[.182,.379],
+    [.246,.322],[.245,.438],[.756,.438],[.753,.320],[.778,.328],[.811,.367],
+    [.830,.441],[.862,.488],[.850,.547],[.768,.572],[.722,.606],[.759,.710],
+    [.826,.715],[.861,.756],[.962,.765],[.992,.752],[.992,.772],[.858,.802],
+    [.566,.810],[.577,1],[.423,1],[.434,.810],[.204,.802],[.196,.727],
+    [.151,.673],[.063,.646],[.039,.609],
+  ],
+  holes:[[[.064,.580],[.095,.573],[.138,.580],[.142,.630],[.118,.636],[.084,.640],[.061,.629]]],
+}];
 export function normalizeFireControl(value) {
   const out = { actors:{}, stokeReadyAt:0 };
   if (!value || typeof value !== 'object') return out;
