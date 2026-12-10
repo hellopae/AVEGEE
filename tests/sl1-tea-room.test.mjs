@@ -115,6 +115,7 @@ test('SL1 seat, bed and stairs are reachable through room pointer movement', asy
   assert.deepEqual(transition, {latched: true, fire: false}, 'the entrance does not trigger a bounce out');
 
   click(config.act);
+  assert.ok(onFloor(position()));
   assert.ok(room.inReach());
   assert.ok(room.setSit(true));
   room.skipJump();
@@ -122,6 +123,7 @@ test('SL1 seat, bed and stairs are reachable through room pointer movement', asy
   assert.ok(room.setSit(false));
   assert.ok(onFloor(position()));
 
+  click([.445,.57]);  // clear the cushions before heading diagonally toward the bed
   click(config.bed);
   assert.ok(room.nearBed(), `bed click snaps to a reachable point at ${position()}`);
   assert.ok(room.setSleep());
@@ -136,8 +138,12 @@ test('SL1 seat, bed and stairs are reachable through room pointer movement', asy
   assert.ok(exitStep({at: nearRoomExit(position(), exit), latched: leftStairs.latched}).fire);
 });
 
-test('SL1 table switches order across its base while the rail always draws over Yama', async t => {
-  const {calls, click} = await fixture(t);
+test('SL2 table and cushions block walking from either side and preserve the table and rail draw order', async t => {
+  for (const point of [[.29,.46], [.22,.50], [.33,.494], [.366,.447]]) {
+    assert.equal(onFloor(point), false, `furniture footprint at ${point}`);
+  }
+  assert.equal(onFloor(config.act), false, 'the seat is reached by the tea action');
+  const {calls, click, press, position} = await fixture(t);
   function drawOrder() {
     const [backdrop, yama, furniture, foreground] = [bg, 'yama', table, rail].map(
       name => calls.findIndex(([src]) => src?.split('?')[0] === name));
@@ -149,8 +155,24 @@ test('SL1 table switches order across its base while the rail always draws over 
     assert.ok(yama < foreground && furniture < foreground);
     return yama < furniture;
   }
-  click([.29,.490]);
-  assert.equal(drawOrder(), true, 'feet above the table baseline');
   click([.29,.558]);
-  assert.equal(drawOrder(), false, 'feet below the table baseline');
+  press('ArrowUp');
+  const front = position();
+  assert.ok(front[1] >= .512 && front[1] < .525, String(front));
+  assert.equal(drawOrder(), false, 'Yama draws in front right up against the cushions');
+  press('ArrowUp');
+  assert.deepEqual(position(), front);
+
+  click([.42,.56]);
+  click([.42,.411]);
+  click([.348,.405]);
+  click([.29,.385]);
+  press('ArrowDown');
+  const back = position();
+  assert.ok(back[0] < .30 && back[1] < .409, String(back));
+  assert.equal(drawOrder(), true, 'the table draws over Yama behind it');
+  press('ArrowDown');
+  assert.deepEqual(position(), back);
+  click([.29,.59]);
+  assert.ok(position()[1] < .409, 'a pointer target across the table cannot cross the footprint');
 });

@@ -1,8 +1,8 @@
 // FB3-T10 / O3 (owner 21 and 26 Nov): the weather of the outside map, inside the rooms.
 //   Zone 1 cloud shadows on the floor + leaves blown along the terrace + lava glints in the view · Zone 2 light shafts and shade on the floor (+ slim leaves) · Zone 3 snow · Zone 4 rain.
 // It is the SAME engine as the dialog scenes and the map (map-ambient.js `drawMapWeather` / `drawBiomeWeather` / `drawSceneLava`, scene-atmosphere.js budgets), drawn once per frame into small
-// off-screen canvases and then laid onto the room picture through the open-air polygons of room-open-areas.js - so nothing is ever drawn over a roof, a building or a button, and it sits UNDER the
-// characters (room.js calls draw() right after the picture, before anything stands on it). The leaves blow in the same gusts as the front trees (room-tree-wind.js `roomWindAt`).
+// off-screen canvases and laid onto the room picture through the polygons of room-open-areas.js.
+// Rooms with a building silhouette project the same shadow onto their foreground cutouts. Leaves blow in the same gusts as the front trees.
 // Budget: the off-screen canvases are at most ROOM_FX.maxPixels, redrawn at ROOM_FX.frameMs (the blits in between are cheap), the particle caps are the scenes' own (scene-atmosphere.js sceneWeatherCap)
 // limited again per room; reduced motion and the weather switch turn it all off; a lost GPU context rebuilds the canvases (gpuLossEpoch). The room's frame loop stops when the room closes, and so does this.
 import { drawMapWeather, drawBiomeWeather, drawSceneLava, weatherEnabled } from './map-ambient.js';
@@ -69,18 +69,18 @@ export function roomLeafAt(i, timeMs, box) {
 }
 const LEAF_FILL = ['#c2452a', '#d8742c', '#b8532f'];   // the maple palette of the trees in the room (particles; the pictures are never touched)
 
-const NOOP = Object.freeze({ draw() {}, drawTop() {}, update() {}, surface:() => null, topSurface:() => null, active:false, effects:[], destroy() {} });
+const NOOP = Object.freeze({ draw() {}, drawTop() {}, drawShadow() {}, update() {}, surface:() => null, topSurface:() => null, active:false, effects:[], destroy() {} });
 
 /** `edge` = the polygon this layer may show in (0..1 of the box); its soft-edged mask is baked once so the weather fades out at the border instead of being cut by a straight line. */
-const layerFor = (w, h, edge, blurPx = 7) => {
+const layerFor = (w, h, edge, blurPx = 7, fillRule = 'nonzero') => {
   const s = Math.min(1, Math.sqrt(ROOM_FX.maxPixels / Math.max(1, w * h)));
   const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(w * s)); cv.height = Math.max(1, Math.round(h * s));
   const mask = document.createElement('canvas'); mask.width = cv.width; mask.height = cv.height;
   const m = mask.getContext('2d');
   m.fillStyle = '#fff'; m.beginPath();
   for (const poly of edge) { poly.forEach(([u, v], i) => (i ? m.lineTo : m.moveTo).call(m, u * mask.width, v * mask.height)); m.closePath(); }
-  m.fill();
-  // Feather inward so the shadow reaches zero at the terrace boundary.
+  m.fill(fillRule);
+  // Feather inward so the shadow reaches zero at the silhouette boundary.
   m.globalCompositeOperation = 'destination-out';
   const feather = Math.max(1, blurPx * s);
   if (typeof m.filter === 'string') m.filter = `blur(${(feather / 3).toFixed(1)}px)`;
@@ -101,11 +101,14 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
   const toBox = ([u, v]) => [((mirror ? 1 - u : u) - (mirror ? 1 - crop[0] - crop[2] : crop[0])) / crop[2], (v - crop[1]) / crop[3]];
   const polyBox = poly => poly.map(toBox);
   const floor = areas.floor ? [polyBox(areas.floor)] : [];
+  const cloud = areas.cloud?.map(polyBox);
+  const cloudAreas = cloud || floor;
   const airAreas = [...floor, ...areas.outside.map(polyBox)];
   const lavaAreas = (areas.lava || areas.outside).map(polyBox);
   const hasAir = effects.some(e => ['leaves', 'snow', 'rain'].includes(e));
   const points = [
-    ...(effects.includes('cloud') || effects.includes('fog') ? floor : []),
+    ...(effects.includes('cloud') ? cloudAreas : []),
+    ...(effects.includes('fog') ? floor : []),
     ...(hasAir ? airAreas : []),
     ...(effects.includes('lava') ? lavaAreas : []),
   ].flat();
@@ -123,13 +126,25 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
 
   const leafBoxes = areas.leaves.map(([a, b, c, d]) => { const p = toBox([a, b]), q = toBox([c, d]); return [Math.min(p[0], q[0]), Math.min(p[1], q[1]), Math.max(p[0], q[0]), Math.max(p[1], q[1])]; });
   let sky = null, air = null, lava = null, glow = null, fog = null, composed = null, composeCtx = null, epoch = -1, sizeKey = '', drawnAt = -1e9, clock = 0, last = null;
+  let unmaskedSky = null, movingShadow = null;
+  const cutoutShadows = new Map();
   let nextShadows = 0, nextLava = 0, nextGlow = 0, nextFog = 0, visible = false, still = false, stillDone = false, lamps = null, lampsFor = null;
+  const shadowCanvas = () => {
+    const cv = document.createElement('canvas');
+    cv.width = sky.cv.width;
+    cv.height = sky.cv.height;
+    return cv;
+  };
   const rebuild = box => {
     const key = `${Math.round(box.w)}x${Math.round(box.h)}`;
     if (epoch === gpuLossEpoch() && key === sizeKey && composed) return;
     epoch = gpuLossEpoch(); sizeKey = key; drawnAt = -1e9;
     nextShadows = nextLava = nextGlow = nextFog = clock; stillDone = false;
-    sky = effects.includes('cloud') && floor.length ? layerFor(box.w, box.h, floor, 34) : null;
+    sky = effects.includes('cloud') && cloudAreas.length
+      ? layerFor(box.w, box.h, cloudAreas, cloud ? 5 : 34, cloud ? 'evenodd' : 'nonzero') : null;
+    unmaskedSky = sky && cloud ? shadowCanvas() : null;
+    movingShadow = null;
+    cutoutShadows.clear();
     air = hasAir ? layerFor(box.w, box.h, airAreas, 14) : null;
     lava = effects.includes('lava') ? layerFor(box.w, box.h, lavaAreas, 8) : null;
     glow = hasLights ? layerFor(box.w, box.h, [[[0, 0], [1, 0], [1, 1], [0, 1]]], 1) : null;
@@ -146,6 +161,27 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
       composed = target;
       composeCtx = target.getContext('2d');
     }
+  };
+  /** Reapply the current shadow only on a cutout's opaque pixels, in the cutout's draw pass.
+   *  Static cutouts use the building mask. Moving sprites use their own silhouette. */
+  const drawShadow = (ctx, box, drawCutout, staticCutout) => {
+    if (!visible || !unmaskedSky) return;
+    const cached = staticCutout && cutoutShadows.get(staticCutout);
+    const cv = cached?.cv || (staticCutout ? shadowCanvas() : (movingShadow ||= shadowCanvas()));
+    if (cached?.at !== nextShadows) {
+      const c = cv.getContext('2d');
+      c.clearRect(0, 0, cv.width, cv.height);
+      c.save();
+      c.scale(cv.width / box.w, cv.height / box.h);
+      c.translate(-box.ox, -box.oy);
+      drawCutout(c);
+      c.restore();
+      c.globalCompositeOperation = 'source-in';
+      c.drawImage(staticCutout ? sky.cv : unmaskedSky, 0, 0);
+      c.globalCompositeOperation = 'source-over';
+      if (staticCutout) cutoutShadows.set(staticCutout, { cv, at:nextShadows });
+    }
+    blit(ctx, cv, box);
   };
   /** the fog layer at `timeMs`: the baked banks slid across the floor mask - two strips at different heights, drifting opposite ways, then the soft floor edge */
   const paintFog = timeMs => {
@@ -173,6 +209,11 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
       nextShadows = clock + ROOM_FX.shadowFrameMs;
       const { ctx: c, cv } = sky; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
       drawMapWeather(c, { zone, time:clock, W:cv.width, H:cv.height, reduced:false, paused:false, enabled:true, clouds:true, sceneClouds:true, townShadows:zone !== 'th', viewport:{ width:cv.width, height:cv.height, dpr:1 } });
+      if (unmaskedSky) {
+        const raw = unmaskedSky.getContext('2d');
+        raw.clearRect(0, 0, cv.width, cv.height);
+        raw.drawImage(cv, 0, 0);
+      }
       maskLayer(sky);
     }
     if (air) {
@@ -259,7 +300,11 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
     active:true, effects,
     layers: () => ({ sky, air, lava, glow, fog }),   // (tests, evidence)
     lamps: () => lamps,                          // the lights found in the picture, in 0..1 of the drawn box (tests, evidence)
-    destroy() { visible = false; sky = air = lava = glow = fog = composed = composeCtx = lamps = lampsFor = null; },
+    destroy() {
+      visible = false;
+      sky = air = lava = glow = fog = composed = composeCtx = lamps = lampsFor = unmaskedSky = movingShadow = null;
+      cutoutShadows.clear();
+    },
     update, surface:() => visible ? composed : null,
     topSurface:() => visible && !still && topAir && air ? air.cv : null,   // E7: the snow / rain layer, to be laid over the people (same crop box as surface())
     draw(ctx, box, t, options) {
@@ -267,5 +312,6 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
       paint(ctx, box);
     },
     drawTop(ctx, box) { paintTop(ctx, box); },                    // E7: for a room without a DOM backdrop - call after the people / front layers are drawn
+    drawShadow,
   };
 }

@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { polygonContains } from './helpers/room-floor.mjs';
 const fakeCanvas = () => { const c = { width:0, height:0, getContext:() => ctx2d(c) }; return c; };
 const ctx2d = canvas => new Proxy({ canvas, filter:'none', getTransform:() => ({ a:1, d:1, b:0, c:0, e:0, f:0 }), createLinearGradient:() => ({ addColorStop(){} }), createRadialGradient:() => ({ addColorStop(){} }) }, { get:(t, k) => k in t ? t[k] : () => {}, set:(t, k, v) => { t[k] = v; return true; } });
 globalThis.document = { documentElement:{}, createElement:() => fakeCanvas() };
@@ -25,6 +26,43 @@ test('every room picture of every zone has open areas (data), well formed, and t
   }
   assert.equal(openAreasOf('img/nowhere/unknown.webp'), null, 'a picture that is not in the table gets no weather');
   assert.equal(roomPictureStem('img/rooms-wide/th-krajok.webp?v=20261018-n1b'), 'th-krajok'); assert.equal(openAreasOf('img/rooms-wide/th-krajok.webp?v=20261018-n1b'), ROOM_AREA_FAMILIES.WIDE);
+});
+
+test('SL2 tea cloud mask includes the pavilion and excludes the sky, mountain and view through the curtains', () => {
+  const bgSrc = pictures('th').find(({k}) => k === 'tea').src;
+  const {cloud} = openAreasOf(bgSrc);
+  const inMask = point => cloud.filter(ring => polygonContains(ring, point)).length % 2 === 1;
+  for (const [name, point] of Object.entries({
+    roof:[.59,.083], deck:[.53,.68], nearRail:[.19,.64], farRail:[.20,.414],
+    post:[.73,.334], curtain:[.73,.27], bed:[.70,.442], table:[.27,.44], pot:[.30,.90],
+  })) assert.equal(inMask(point), true, name);
+  for (const [name, point] of Object.entries({
+    sky:[.17,.055], mountain:[.235,.205], cliff:[.11,.74], betweenCurtains:[.82,.34],
+    aboveRightRoof:[.87,.035],
+  })) assert.equal(inMask(point), false, name);
+  assert.equal(openAreasOf('img/tea-th-recovery.webp').cloud, undefined);
+  assert.equal(openAreasOf('img/food-art/interior-th.webp').cloud, undefined);
+
+  const paths = [], fills = [], createElement = document.createElement;
+  document.createElement = () => {
+    const cv = fakeCanvas();
+    const c = cv.getContext();
+    cv.getContext = () => c;
+    c.moveTo = (...point) => paths.push(point);
+    c.fill = mode => fills.push(mode);
+    return cv;
+  };
+  try {
+    const fx = makeRoomFx({ zone:'th', bgSrc, room:{crop:[.1,.2,.8,.6]}, mirror:true, enabled:() => true });
+    fx.update({ox:0, oy:0, w:800, h:450}, 0);
+    const {width, height} = fx.layers().sky.mask;
+    assert.equal(fills[0], 'evenodd');
+    for (const [i, [[u, v]]] of cloud.entries()) {
+      assert.ok(Math.abs(paths[i][0] / width - (.9 - u) / .8) < 1e-12);
+      assert.ok(Math.abs(paths[i][1] / height - (v - .2) / .6) < 1e-12);
+    }
+    fx.destroy();
+  } finally { document.createElement = createElement; }
 });
 
 test('the effect of each zone: 1 cloud shadows + leaves + lava + 2 light and shade + 3 snow + 4 rain', () => {

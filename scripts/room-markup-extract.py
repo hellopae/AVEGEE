@@ -95,16 +95,27 @@ def extract(args):
         mask[:, :4] = mask[:, -4:] = False
 
     walk_mask = cv.morphologyEx(bright.astype(np.uint8), cv.MORPH_CLOSE, np.ones((9, 9), np.uint8))
-    outlines = contours(walk_mask)
-    floor = max(outlines, key=cv.contourArea, default=None)
+    outlines, hierarchy = cv.findContours(walk_mask, cv.RETR_CCOMP, cv.CHAIN_APPROX_SIMPLE)
+    parents = hierarchy[0, :, 3] if hierarchy is not None else []
+    floor_index = max((i for i, parent in enumerate(parents) if parent == -1),
+                      key=lambda i: cv.contourArea(outlines[i]), default=None)
+    floor = outlines[floor_index] if floor_index is not None else None
     if floor is None or cv.contourArea(floor) < width * height * 0.01:
         raise ValueError("Could not find a walkable region. Check the masks and --walk-ratio.")
-    epsilon = max(width, height) * 0.001
-    while len(poly := cv.approxPolyDP(floor, epsilon, True)) > 40:
-        epsilon *= 1.2
-    points = cv.transform(poly.astype(np.float32), to_art).reshape(-1, 2)
-    uv = (points - [left, top]) / [crop.shape[1], crop.shape[0]]
-    polygon = np.clip(uv, 0, 1).round(4).tolist()
+    def normalized_ring(outline):
+        epsilon = max(width, height) * 0.001
+        while len(poly := cv.approxPolyDP(outline, epsilon, True)) > 40:
+            epsilon *= 1.2
+        points = cv.transform(poly.astype(np.float32), to_art).reshape(-1, 2)
+        uv = (points - [left, top]) / [crop.shape[1], crop.shape[0]]
+        return np.clip(uv, 0, 1).round(4).tolist()
+
+    walk_area = {"poly": normalized_ring(floor)}
+    if args.walk_holes:
+        min_area = width * height * 0.0002
+        holes = [normalized_ring(outlines[i]) for i, parent in enumerate(parents)
+                 if parent == floor_index and cv.contourArea(outlines[i]) >= min_area]
+        walk_area["holes"] = [ring for ring in holes if len(ring) >= 3]
 
     red_mask = cv.morphologyEx(painted.astype(np.uint8), cv.MORPH_CLOSE, np.ones((5, 5), np.uint8))
     filled = np.zeros_like(red_mask)
@@ -120,7 +131,7 @@ def extract(args):
         depth[args.depth_region] = filled[args.depth_region]
         filled[args.depth_region] = 0
         layers["depth"] = depth
-    return art, to_art, polygon, layers
+    return art, to_art, walk_area, layers
 
 
 def main():
@@ -136,18 +147,20 @@ def main():
     parser.add_argument("--ignore", type=rectangle, action="append", default=[],
                         help="ignore a HUD rectangle in screenshot pixels, repeat as needed")
     parser.add_argument("--depth-region", type=rectangle, help="split out the objects in this screenshot rectangle")
+    parser.add_argument("--walk-holes", action="store_true",
+                        help="keep marked obstacle footprints enclosed by the walk polygon")
     parser.add_argument("--walk-ratio", type=float, default=0.62)
     parser.add_argument("--red-threshold", type=float, default=25.0)
     args = parser.parse_args()
     cv.setNumThreads(2)
     try:
-        art, to_art, polygon, layers = extract(args)
+        art, to_art, walk_area, layers = extract(args)
     except (OSError, ValueError, cv.error) as error:
         parser.error(str(error))
 
     args.out.mkdir(parents=True, exist_ok=True)
     height, width = art.shape[:2]
-    (args.out / "walk.json").write_text(json.dumps({"poly": polygon}) + "\n")
+    (args.out / "walk.json").write_text(json.dumps(walk_area) + "\n")
     for name, mask in layers.items():
         alpha = cv.warpAffine(mask, to_art, (width, height), flags=cv.INTER_NEAREST)
         alpha = cv.GaussianBlur(alpha, (5, 5), 0.8)
