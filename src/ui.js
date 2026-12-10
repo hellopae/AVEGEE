@@ -70,7 +70,7 @@ import { devaMapActors, DEVA_DESCENT_MS, DEVA_MAP } from './deva-map.js';
 import { enemyPointerTargets, layoutPointers, roughDistance, POINTER } from './enemy-pointers.js';   // POINTERS: arrows to every enemy the player has to walk to
 import { residentPresent, keeperPresent } from './crew-presence.js';
 import { foremanDesk, foremanStarving } from './foreman.js';   // FOREMAN: Dam leads the workers - talk to him at the canteen for the kitchen orders
-import { nextFinalEncounter, finalEventActors, finalPreparationTargets, archonArrivalPending } from './final-event.js';
+import { nextFinalEncounter, finalEventActors, finalPreparationTargets, archonArrivalPending, needsFinalTeamHint } from './final-event.js';
 import { Z4H, Z4H_NF2, finalBannerLabel } from './z4h-final.js';   // T8d (NF-2 window, NF-3 banner)
 import { punishmentScene } from './punishment-scene.js';
 import { merchantStock, medicineResult, medicineHp } from './progression.js';
@@ -1258,6 +1258,7 @@ dlg.addEventListener('close', () => { setTimeout(() => { if (!dlg.open) g.onChan
 // กล่องทั่วไปถูกสร้างจากหลายจุด; วางปุ่มปิดทองไว้ขวาบนทุกครั้งที่วาดใหม่
 new MutationObserver(() => {
   if (!dlg.open || dlg.classList.contains('defeat-recovery') || dlg.classList.contains('pause-modal') ||
+      dlg.classList.contains('final-team-hint') ||
       dlg.querySelector('.st-hud') || dlg.classList.contains('event-alert') || dlg.classList.contains('frontier-map-dialog') || dlg.querySelector(':scope > .modal-corner-close') ||
       dlg.querySelector('.settings-close,.trial-close,.bag-close,.personnel-close') ||
       (dlg.classList.contains('rpg') && dlg.querySelector('.combat-wheel'))) return;
@@ -2070,7 +2071,7 @@ function openFinalEncounter(id) {
   if (!a?.enabled || nextFinalEncounter(g.finalEventState()) !== id) return;
   if (Math.hypot(g.player.x-a.x,g.player.y-a.y) > INTERACTION_REACH) { g.walkTo(a.x,a.y); return; }
   if (id === 'minion:1' && !g.finalEventState().openSeen) { openFinalGate(); return; }   // T8d: first time at the army - NF-2 "The Final Chapter" (Begin / Not yet)
-  openFinalPreparation(id);
+  openFinalPreparationWithHint(id);
 }
 /** T8d (Rae NF-2): "You are about to enter the final chapter ... ready your team" - Begin plays z4-final-open, Not yet lets the player rest and shop first; the warning shows only while HOME-67's side job is pending */
 function openFinalGate() {
@@ -2088,6 +2089,12 @@ function openFinalGate() {
     d.querySelector('[data-final-notyet]').onclick = () => { g.declineFinalChapter(); dlg.close(); };
   });
   onDlgClose(() => g.declineFinalChapter());
+}
+function openFinalPreparationWithHint(id = null) {
+  if (!needsFinalTeamHint(g)) { openFinalPreparation(id); return; }
+  modal(`<h2>${esc(t('final.teamHint.title'))}</h2><p>${esc(t('final.teamHint.line'))}</p>
+    <div class="row"><button class="gold" data-close>${esc(t('final.teamHint.ack'))}</button></div>`, null, 'final-team-hint');
+  onDlgClose(() => openFinalPreparation(id));
 }
 function openFinalPreparation(id = null) {
   const targets = finalPreparationTargets(g);
@@ -8293,7 +8300,7 @@ g.onChange = () => {
     }
     if (g.beginFinalArrival()) { refresh(); return; }
     if (s.presentation === 'gate') { openFinalGate(); return; }   // T8d: the army has appeared in front of him - NF-2
-    if (s.presentation === 'prepare') { openFinalPreparation(s.minionsCleared === 0 ? nextFinalEncounter(s) : null); return; }   // T8d: after z4-final-open the window carries the fight button for wave 1
+    if (s.presentation === 'prepare') { openFinalPreparationWithHint(s.minionsCleared === 0 ? nextFinalEncounter(s) : null); return; }   // T8d: after z4-final-open the window carries the fight button for wave 1
     if (s.presentation === 'reinforcementMap') {
       let button = ov.querySelector('.final-continue');
       if (!button) {

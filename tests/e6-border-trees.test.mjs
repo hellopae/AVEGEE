@@ -80,7 +80,9 @@ test('route-scenery: a layout with treeUnit gives its trees artwork-unit frames 
 });
 
 test('reduced motion: the route view hands the reduced flag to the scenery, which then draws the plain picture and never calls the sway system', async () => {
-  assert.match(read('src/dungeon-view.js'), /drawSceneryPiece\(ctx,a\.piece,mapRect,viewport,hero,\{time:t,reduced:reduced\.matches\}\)/);
+  const view=read('src/dungeon-view.js');
+  assert.match(view, /const sceneryFx=\{time:t,reduced:reduced\.matches\|\|!settledScale\}/);
+  assert.match(view, /drawSceneryPiece\(ctx,a\.piece,mapRect,viewport,hero,sceneryFx\)/);
   const R = await import('../src/route-scenery.js'); const ops = [];
   const ctx = { globalAlpha: 1, save() {}, restore() {}, translate: (...a) => ops.push(['translate', ...a]), scale() {}, getTransform: () => ({ a: 1, d: 1, b: 0, c: 0, e: 0, f: 0 }), drawImage: (...a) => ops.push(['draw', ...a.slice(1)]) };
   const piece = { image: { naturalWidth: 590, width: 590, __treeSrc: 'border12-tree-01-only.webp' }, x: 1796 / 5016, y: 408 / 2823, w: 295 / 5016, h: 214 / 2823, depth: 616 / 2823, rootX: null, tree: { x: 1796, y: 408, w: 295, h: 214, mapW: 5016, mapH: 2823 } };

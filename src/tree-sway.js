@@ -140,15 +140,17 @@ function toCanvas(piece) {
   const p = c.getContext('2d'); p.putImageData(new ImageData(piece.data, piece.w, piece.h), 0, 0);
   return { x:piece.x, y:piece.y, w:piece.w, h:piece.h, canvas:c, id:piece.id };
 }
-function bakePieces(type, set) {
+function bakePieces(type, image, set) {
   const { full } = set, pw = full.width, ph = full.height;
-  // Keep the frequently blitted still image separate from the software
-  // canvas needed only to read pixels when making the moving clumps.
+  // Sample the original image on a software canvas. Copying the still
+  // canvas here can force a GPU readback before getImageData even runs.
   const scratch = document.createElement('canvas');
   scratch.width = pw;
   scratch.height = ph;
   const readback = scratch.getContext('2d', { willReadFrequently:true });
-  readback.drawImage(full, 0, 0);
+  readback.imageSmoothingEnabled = true;
+  readback.imageSmoothingQuality = 'high';
+  readback.drawImage(image, 0, 0, pw, ph);
   const rgba = readback.getImageData(0, 0, pw, ph).data;
   // E5: the fingerprint grid (16 x 16) is only meaningful on a picture of real size: at about 40 px a tiny tree reads 20+ (measured: town-tree-th-v1 21 at 32 px, 4 at 128 px) and one far-zoom / phone draw switched the tree off for the whole session
   if (pw >= 64 && ph >= 64 && fingerprintGap(type.meta, rgba, pw, ph) > 14) { type.state = 'off'; if (typeof console !== 'undefined') console.warn('tree-sway: the picture of', type.meta.stem, 'is not the one scripts/art/split-tree-clumps.py cut - it stands still until the script is run again'); return false; }
@@ -214,7 +216,7 @@ export function drawSwayingTree(ctx, image, left, top, w, h, timeMs, worldX, wor
   // device-pixel placement: the copy is baked at pw x ph device pixels, so it goes down 1:1 on whole pixels
   const dl = Math.round(left * sx + m.e), dt = Math.round(top * sy + m.f), L = (dl - m.e) / sx, T = (dt - m.f) / sy;
   const moving = state.moving && ctx.globalAlpha >= .999;   // while the tree is faded (the player stands behind it) the pieces would double up: one plain copy
-  if (moving && !set.pieces && bakesLeft > 0) { bakesLeft--; if (!bakePieces(type, set)) return still(); }
+  if (moving && !set.pieces && bakesLeft > 0) { bakesLeft--; if (!bakePieces(type, image, set)) return still(); }
   swayStats.pieces++;
   ctx.save(); ctx.imageSmoothingEnabled = false;
   if (!moving || !set.pieces) ctx.drawImage(set.full, L, T, pw / sx, ph / sy);

@@ -98,9 +98,8 @@ test('B12 v9: independently painted tiles draw in the normalized navigation worl
   const art=drawn.find(a=>a[0]?.src===layout.scenery.tiles[0].src&&a[3]>180);
   assert.ok(art,'the visible native-detail tile was drawn');
   assert.deepEqual([art[0].naturalWidth,art[0].naturalHeight],[1254,942]);
-  const ground=root.main.layers.children.find(c=>c.dataset.frontierLayer==='ground');
-  const [,offsetX,offsetY]=ground.style.transform.match(/translate\((-?\d+)px,(-?\d+)px\)/).map(Number);
-  assert.deepEqual([art[1]+offsetX,art[2]+offsetY,...art.slice(3)],[Math.round(cam.x),Math.round(cam.y),
+  assert.equal(root.main.layers,undefined,'DPR 1 paints directly into the input canvas');
+  assert.deepEqual([art[1],art[2],...art.slice(3)],[Math.round(cam.x),Math.round(cam.y),
     Math.round(cam.x+418*cam.scale)-Math.round(cam.x),Math.round(cam.y+314*cam.scale)-Math.round(cam.y)]);
   const goal=pixel([843,685]);click(g,goal);
   for(let i=0;i<1800&&distance(pos(g),goal)>.001;i++)tick(50);

@@ -7,7 +7,7 @@ let failReplacement=false;
 globalThis.Image=class {decode(){return Promise.resolve();}complete=true;naturalWidth=512;naturalHeight=1024;set src(v){this._src=v;queueMicrotask(()=>failReplacement&&v.startsWith('img/frontier-route/tree-')?this.onerror?.():this.onload?.());}get src(){return this._src;}};
 const drawn=[];let captureDraw=false;
 const ctx=new Proxy({drawImage(...args){if(captureDraw)drawn.push(args);},getImageData:()=>({data:new Uint8ClampedArray(512*1024*4)}),createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}})}, {get:(o,k)=>o[k]??(()=>{}),set:(o,k,v)=>{o[k]=v;return true;}});
-const node=()=>({dataset:{},style:{},children:[],append(child){this.children.push(child);},setAttribute(){},after(sibling){this.layers=sibling;},getContext:()=>ctx,handlers:{},addEventListener(k,f){this.handlers[k]=f;},removeEventListener(){},focus(){},setPointerCapture(){},remove(){}});
+const node=()=>({dataset:{},style:{},children:[],append(child){this.children.push(child);},setAttribute(){},after(sibling){this.layers=sibling;},getContext:()=>ctx,handlers:{},addEventListener(k,f){this.handlers[k]=f;},removeEventListener(){},focus(){},setPointerCapture(){},remove(){this.removed=true;}});
 let frame,clock=1000,size=1280,stageHeight=800;
 const windowHandlers={};
 globalThis.window={matchMedia:()=>({matches:true}),devicePixelRatio:1,addEventListener(k,f){windowHandlers[k]=f;},removeEventListener(){}};
@@ -27,6 +27,33 @@ const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const id='west:cyberhell';
 const {routeRow}=await import('../src/route-geometry.js');const row=routeRow(id);
 function game(){const g={zone:'west',bossCleared:{west:true},zoneEvents:{},save(){}};travel.initializeZoneTravel(g);travel.beginDungeon(g,'cyberhell');g.zoneTravel.active.patrolDefeated=travel.dungeonPatrols(id).map(p=>p.id);return g;}
+
+test('B34 draws one map at DPR 1 and keeps a CSS-pixel pointer when layers turn on at DPR 2',async()=>{
+ size=1280;stageHeight=800;
+ const g=game();
+ const {route}=travel.dungeonStatus(g);
+ Object.assign(g.zoneTravel.active,{checkpoint:route.checkpoints.length,cleared:route.checkpoints.map(c=>c.id)});
+ const [x,y]=view.dungeonPoint(.06,id);
+ g.zoneTravel.active.position={x,y};
+ const destroy=view.mountDungeonView({append(){}},g);
+ try{
+  await new Promise(r=>setImmediate(r));tick();
+  assert.equal(root.main.layers,undefined);
+  assert.deepEqual([root.main.width,root.main.height],[size,stageHeight]);
+  window.devicePixelRatio=2;windowHandlers.resize();tick();
+  const host=root.main.layers;
+  const ground=host.children.find(c=>c.dataset.frontierLayer==='ground');
+  assert.deepEqual([root.main.width,root.main.height],[1,1]);
+  assert.equal(ground.width/parseFloat(ground.style.width),2);
+  const goal=view.dungeonPoint(.085,id);
+  click(g,goal);
+  for(let i=0;i<200&&distance(pos(g),goal)>.001;i++)tick(50);
+  assert.ok(distance(pos(g),goal)<.001,`click reached ${pos(g)} instead of ${goal}`);
+  window.devicePixelRatio=1;windowHandlers.resize();tick();
+  assert.equal(host.removed,true);
+  assert.deepEqual([root.main.width,root.main.height],[size,stageHeight]);
+ }finally{window.devicePixelRatio=1;destroy();}
+});
 for(const width of [1280,390])test(`B34 native view handlers ${width}: traverse three gated fights and reach cyber exit`,async()=>{
  size=width;stageHeight=width===390?844:800;const g=game();let arrived=false;
  for(let cp=0;cp<3;cp++){

@@ -1,4 +1,4 @@
-import {createFrontierLayers,frontierSpriteBounds} from './frontier-layers.js';
+import {syncFrontierLayers,frontierSpriteBounds} from './frontier-layers.js';
 import {bindMapZoom} from './map-zoom-controls.js?v=20261030-b12-fx';
 import {characterScale} from './character-scale.js';
 import {captainCaveForZone, challengeCampForZone} from './route-geometry.js';
@@ -174,8 +174,7 @@ export function makeFrontierWalk(cv, g, opts) {
   let bgCache = null;   // F1: ฉากที่ย่อ/ขยายตามจอแล้ว วาดทีเดียว (ดู draw)
 
   const courtyard = FRONTIER_COURTYARD_ART[g.zone];
-  const layers=courtyard&&cv.parentElement?createFrontierLayers(cv):null;
-  if(layers)cv.width=cv.height=1;
+  let layers=null;
   let zoom,zoomControls;
   if(courtyard&&cv.parentElement){
     const controls=zoomControls=document.createElement('div');
@@ -331,7 +330,11 @@ export function makeFrontierWalk(cv, g, opts) {
     const bw = Math.max(64, Math.round((rect.width || cv.clientWidth || 640) * dpr));
     const bh = Math.max(64, Math.round((rect.height || cv.clientHeight || 420) * dpr));
     inputWidth=bw;inputHeight=bh;
-    if(!layers&&(cv.width!==bw||cv.height!==bh)){cv.width=bw;cv.height=bh;}
+    if(courtyard&&cv.parentElement)layers=syncFrontierLayers(cv,dpr,layers);
+    if(layers){
+      if(cv.width!==1)cv.width=1;
+      if(cv.height!==1)cv.height=1;
+    }else if(cv.width!==bw||cv.height!==bh){cv.width=bw;cv.height=bh;}
     const W = bw, H = bh;
     const ctx = layers ? null : cv.getContext('2d');
     let base=ctx;
@@ -401,7 +404,7 @@ export function makeFrontierWalk(cv, g, opts) {
       drawExitMarker(base, px(x)*markerScale, py(y)*markerScale, {rx:r*box.w*markerScale, ry:r*box.h*markerScale, dir, u:U*markerScale, t, alpha:status().open ? .9 : .45, reduced});
     }
     const acts = [];
-    const actor=(x,y,h,paint)=>acts.push({y,bounds:frontierSpriteBounds(px(x),py(y),h),smoothing:false,paint});
+    const actor=(x,y,h,paint)=>acts.push({y,bounds:layers?frontierSpriteBounds(px(x),py(y),h):null,smoothing:false,paint});
     if (bgRec.ok) {
       const scaleX = box.w / artWidth, scaleY = box.h / artHeight;
       for (const piece of foreground) {
@@ -410,7 +413,7 @@ export function makeFrontierWalk(cv, g, opts) {
         const im = image.el;
         const dw=crop?w*box.w:im.naturalWidth*scaleX,dh=im.naturalHeight*scaleY;
         acts.push({ y:depth, isForeground:true, still:piece,smoothing:false,
-          bounds:[px(x)-2,py(y)-2,px(x)+dw+2,py(y)+dh+2],paint:ctx=>{
+          bounds:layers?[px(x)-2,py(y)-2,px(x)+dw+2,py(y)+dh+2]:null,paint:ctx=>{
           if (crop) {
             ctx.drawImage(im, crop.a * im.naturalWidth, 0, (crop.b-crop.a)*im.naturalWidth, im.naturalHeight,
               px(x), py(y), w*box.w, im.naturalHeight*scaleY);

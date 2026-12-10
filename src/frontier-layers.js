@@ -8,9 +8,15 @@ export function frontierSpriteBounds(x,y,h) {
 const overlaps=([left,top,right,bottom],w,h)=>right>0&&bottom>0&&left<w&&top<h;
 const same=(a,b)=>a?.length===b.length&&a.every((value,i)=>value===b[i]);
 
+export function syncFrontierLayers(input,dpr,layers) {
+  if(dpr>1)return layers??createFrontierLayers(input);
+  layers?.destroy();
+  return null;
+}
+
 /** The input canvas stays in layout. Visual canvases share its coordinates and
  * never receive pointer events. The courtyard still draws in its backing units. */
-export function createFrontierLayers(input) {
+function createFrontierLayers(input) {
   const host=document.createElement('div');
   host.className='frontier-layers';
   host.setAttribute('aria-hidden','true');
@@ -107,6 +113,25 @@ export function createFrontierLayers(input) {
      * sprite or swaying tree that can cover it. */
     depth(items,map) {
       let z=3,m=0,s=0,run=[];
+      let sprites=[],spriteDensity,spriteBounds,spriteArea=0;
+      const flushSprites=()=>{
+        if(!sprites.length)return;
+        const layer=moving[m]??(moving[m]=surface('sprite'));m++;
+        const scale=spriteDensity/units;
+        const [left,top,right,bottom]=spriteBounds;
+        const x=Math.floor(left*scale),y=Math.floor(top*scale);
+        const w=Math.ceil((right-left)*scale)+1,h=Math.ceil((bottom-top)*scale)+1;
+        place(layer,[x,y,w,h],spriteDensity,z++);
+        const ctx=clear(layer,w,h,scale,x,y);
+        for(const item of sprites){
+          ctx.save();
+          ctx.imageSmoothingEnabled=item.smoothing??true;
+          ctx.imageSmoothingQuality='high';
+          item.paint(ctx);
+          ctx.restore();
+        }
+        sprites=[];spriteArea=0;
+      };
       const flush=()=>{
         if(!run.length)return;
         const layer=still[s]??(still[s]=surface('scenery'));s++;
@@ -132,19 +157,24 @@ export function createFrontierLayers(input) {
       };
       for(const item of items){
         if(!overlaps(item.bounds,width,height))continue;
-        if(item.still){run.push(item);continue;}
+        if(item.still){flushSprites();run.push(item);continue;}
         flush();
-        const layer=moving[m]??(moving[m]=surface('sprite'));m++;
-        const density=item.soft?Math.min(1.5,dpr):dpr,scale=density/units;
+        const density=item.soft?Math.min(1.5,dpr):dpr;
         const [left,top,right,bottom]=item.bounds;
-        const x=Math.floor(left*scale),y=Math.floor(top*scale);
-        const w=Math.ceil((right-left)*scale)+1,h=Math.ceil((bottom-top)*scale)+1;
-        place(layer,[x,y,w,h],density,z++);
-        const ctx=clear(layer,w,h,scale,x,y);
-        ctx.imageSmoothingEnabled=item.smoothing??true;
-        ctx.imageSmoothingQuality='high';
-        item.paint(ctx);
+        const area=(right-left)*(bottom-top);
+        if(sprites.length){
+          const [l,t,r,b]=spriteBounds;
+          const merged=[Math.min(l,left),Math.min(t,top),Math.max(r,right),Math.max(b,bottom)];
+          const mergedArea=(merged[2]-merged[0])*(merged[3]-merged[1]);
+          // Share a canvas only when the draw order and raster density agree.
+          // Cap overdraw so spread-out actors don't rebuild a viewport-sized layer.
+          if(density!==spriteDensity||mergedArea>1.25*(spriteArea+area))flushSprites();
+          else spriteBounds=merged;
+        }
+        if(!sprites.length){spriteDensity=density;spriteBounds=item.bounds;}
+        sprites.push(item);spriteArea+=area;
       }
+      flushSprites();
       flush();
       for(let i=m;i<moving.length;i++)moving[i].canvas.hidden=true;
       for(let i=s;i<still.length;i++)still[i].canvas.hidden=true;

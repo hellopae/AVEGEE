@@ -1,21 +1,50 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createFrontierLayers,frontierSpriteBounds} from '../src/frontier-layers.js';
+import {syncFrontierLayers,frontierSpriteBounds} from '../src/frontier-layers.js';
 import {compareSceneryDepth} from '../src/route-scenery.js';
 import {resetAfterGpuLoss} from '../src/gpu-budget.js';
 
-function fixture(t) {
+function fixture(t,dpr=2) {
   const original=globalThis.document;
   t.after(()=>{if(original===undefined)delete globalThis.document;else globalThis.document=original;});
   globalThis.document={createElement(tag) {
     if(tag==='div')return {children:[],append(c){this.children.push(c);},setAttribute(){},remove(){this.removed=true;}};
     const canvas={dataset:{},style:{},getContext:()=>ctx};
-    const ctx={canvas,clears:0,clearRect(){this.clears++;},setTransform(...transform){this.transform=transform;},measureText:()=>({width:80})};
+    const ctx={canvas,clears:0,clearRect(){this.clears++;},setTransform(...transform){this.transform=transform;},
+      save(){},restore(){},measureText:()=>({width:80})};
     return canvas;
   }};
   const input={after(host){this.host=host;}};
-  return {layers:createFrontierLayers(input),host:input.host};
+  const layers=syncFrontierLayers(input,dpr);
+  return {input,layers,host:input.host};
 }
+
+test('PF3: DPR 1 and below allocate no visual layers; switching back from DPR 2 removes them',t=>{
+  const {input,layers}=fixture(t,1);
+  assert.equal(layers,null);
+  assert.equal(syncFrontierLayers(input,.75),null);
+  assert.equal(input.host,undefined);
+  const retina=syncFrontierLayers(input,2);
+  const host=input.host;
+  assert.equal(host.children.length,3);
+  assert.equal(syncFrontierLayers(input,1.5,retina),retina);
+  assert.equal(syncFrontierLayers(input,1,retina),null);
+  assert.equal(host.removed,true);
+});
+
+test('PF3: nearby moving sprites share a raster only at matching density and depth order',t=>{
+  const {layers,host}=fixture(t);
+  const map={x:0,y:0,w:1600,h:900},paints=[];
+  const item=(name,x,fields={})=>({bounds:[x,250,x+100,350],paint:()=>paints.push(name),...fields});
+  layers.begin(1600,900,2);
+  layers.depth([item('yama',100),item('nira',130),item('tree',150,{soft:true}),item('rail',160,{still:{}}),item('enemy',150),item('far',1000)],map);
+  assert.deepEqual(paints,['yama','nira','tree','rail','enemy','far']);
+  const visible=host.children.slice(3);
+  assert.deepEqual(visible.map(c=>c.dataset.frontierLayer),['sprite','sprite','scenery','sprite','sprite']);
+  assert.equal(visible[0].width/parseFloat(visible[0].style.width),2);
+  assert.equal(visible[1].width/parseFloat(visible[1].style.width),1.5);
+  assert.ok(visible[0].width<300,'the nearby pair uses one bounded surface');
+});
 
 test('PF3: static runs retain their raster at 1.5× while bounded characters redraw at device DPR',t=>{
   const {layers,host}=fixture(t);
