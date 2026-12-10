@@ -205,15 +205,17 @@ function bgOf(src, fallback) {
 }
 
 // Transparent near-side rails and posts, registered to the exact room painting.
+const TH_TEA_BG = 'img/tea-th-recovery-v2.webp';
+const TH_TEA_TABLE = { src:'img/rooms-wide/th-tea-table-v2.webp', y:.512 };
 const ROOM_FOREGROUNDS = {
-  'img/tea-th-recovery-v2.webp': 'img/rooms-wide/th-tea-front-v1.webp',
+  [TH_TEA_BG]: 'img/rooms-wide/th-tea-front-v2.webp',
   'img/food-art/interior-th.webp': 'img/rooms-wide/th-canteen-front-v1.webp',
   'img/rooms-wide/th-krata-v2.webp': 'img/rooms-wide/th-krata-front-v1.webp',
   'img/rooms-wide/th-lan-v2.webp': 'img/rooms-wide/th-lan-front-v1.webp',
   'img/rooms-wide/th-tarang-v2.webp': 'img/rooms-wide/th-tarang-front-v1.webp',
 };
 
-const FRONT_CACHE = '?v=fb3t7b';
+const FRONT_CACHE = '?v=sl1-20261210';
 const RED_TREE = 'img/theme-v4/town-tree-red-th-v1.webp';
 const CLIFF_TREE = 'img/map-zone1/v7r/sprites/pilot-red-tree-00.webp';
 
@@ -223,7 +225,7 @@ const ROOM_FRONT_TREES = {
     {src:RED_TREE, wind:'banyan', x:.405, y:1.18, height:.62},
     {src:CLIFF_TREE, wind:'cliff', x:1.002, y:1.04, height:.66},
   ],
-  'img/tea-th-recovery-v2.webp': [{src:CLIFF_TREE, wind:'cliff', x:.125, y:1.14, height:.49}],
+  [TH_TEA_BG]: [{src:CLIFF_TREE, wind:'cliff', x:.125, y:1.14, height:.49}],
   'img/rooms-wide/th-krata-v2.webp': [{src:RED_TREE, wind:'banyan', x:.105, y:1.13, height:.50}],
   'img/rooms-wide/th-lan-v2.webp': [{src:CLIFF_TREE, wind:'cliff', x:.94, y:1.14, height:.53}],
   'img/rooms-wide/th-tarang-v2.webp': [{src:RED_TREE, wind:'banyan', x:.105, y:1.14, height:.49}],
@@ -233,6 +235,7 @@ const ROOM_FRONT_TREES = {
 export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true) {
   const P = { x: room.me[0], y: room.me[1], tx: null, ty: null, face: 1 };
   const foregroundSrc = ROOM_FOREGROUNDS[bgSrc];
+  const teaTable = bgSrc === TH_TEA_BG ? TH_TEA_TABLE : null;
   // FB3-T9 (owner 22 Nov): left of the map = red, middle = green, right = white (the banyan of that colour, same place and height as before); (these room pictures are Zone 1's)
   const frontTrees = (ROOM_FRONT_TREES[bgSrc] || []).map(tree => { const art = frontTreeArt(def.k); return art ? {...tree, src:art, wind:'banyan', opacity:1} : {...tree, opacity:1}; });
   let treeFrameAt, windStartedAt;
@@ -525,7 +528,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     // room.crop = [sx,sy,sw,sh] สัดส่วน 0-1 ของภาพต้นฉบับ — ถ้ามี ตัดเฉพาะส่วนนั้นมาขยายเต็มกรอบ
     // แทนที่จะยัดภาพทั้งใบ (ใช้ซูมเข้าไปในอาคารโดยไม่ต้องวาดภาพใหม่ — ข้อ D คุณเป้ 24 ก.ย. 2569)
     // จุดยึด (me/walk/act/item) ของห้องที่มี crop ต้องวัดใหม่เทียบกับกรอบที่ครอปแล้ว ไม่ใช่ภาพเต็มอีกต่อไป
-    let drawForeground;
+    let drawForeground, drawTeaTable;
     const bg = bgOf(bgSrc, bgFallback) || (bgFallback ? bgOf(bgFallback) : null);
     if (bg && bg.naturalWidth) {
       const crop = room.crop;
@@ -611,15 +614,19 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         paintBackdrop(ctx);
         roomFx.draw(ctx, box, t, { bg, paused:locked });
       }
-      const foreground = foregroundSrc && bgOf(foregroundSrc + FRONT_CACHE);   // FB3-T7b: the front layers were trimmed (same file names) - the query makes a browser that cached the old ones fetch the new
-      if (foreground?.naturalWidth === bg.naturalWidth && foreground.naturalHeight === bg.naturalHeight) {
-        drawForeground = () => {
+      const roomOccluder = src => {
+        if (!src) return;
+        const layer = bgOf(src + FRONT_CACHE);
+        if (layer?.naturalWidth !== bg.naturalWidth || layer.naturalHeight !== bg.naturalHeight) return;
+        return () => {
           ctx.save();
           if (Math.abs(bf - 1) > 0.02 && canFilter()) ctx.filter = `brightness(${bf.toFixed(2)})`;
-          drawRoomLayer(foreground);
+          drawRoomLayer(layer);
           ctx.restore();
         };
-      }
+      };
+      drawForeground = roomOccluder(foregroundSrc);
+      drawTeaTable = roomOccluder(teaTable?.src);
     } else {
       box = { ox: 0, oy: 0, w: W, h: H };
       ctx.fillStyle = '#221324'; ctx.fillRect(0, 0, W, H);
@@ -666,6 +673,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     };
     // ---- คนทั้งห้อง เรียงจากหลังมาหน้า ----
     const acts = [];
+    if (drawTeaTable) acts.push({ y: teaTable.y, fn: drawTeaTable });
     for (const a of room.souls || []) acts.push({y:a[1] + (def.k === 'ngiw' ? 0.001 : 0),fn:()=>drawSchoolProps(ctx,def.k,px(a[0]),py(a[1]),U,g.zone)});
     (st ? st.slots : []).forEach((sl, i) => {
       const a = room.souls[i] || room.souls[room.souls.length - 1];
@@ -875,7 +883,10 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       : 1;
     const heroX = sitRise ? sitRise.from[0] + (P.x - sitRise.from[0]) * riseTravel : P.x;
     const heroY = sitRise ? sitRise.from[1] + (P.y - sitRise.from[1]) * riseTravel : P.y;
-    acts.push({ y: def.k === 'krajok' ? mirrorHeroSortY(heroX, heroY) : heroY, fn: () => {
+    // The tea pose sits on the cushion, so its hop, seat and rise draw over it.
+    const onCushion = teaTable && (sitting || sitRise || jump?.then === 'sit');
+    const heroSortY = onCushion ? Math.max(heroY, teaTable.y) : heroY;
+    acts.push({ y: def.k === 'krajok' ? mirrorHeroSortY(heroX, heroY) : heroSortY, fn: () => {
       // A6: mirror adjustment uses the outfit's ordinary idle, facing the
       // apparatus. Combat art can contain a painted fireball and is not a room gesture.
       if (def.k === 'krajok' && api.mirrorState?.().adjusting && !(simClock - movedSim < WALK_GRACE_MS)) {
@@ -1038,7 +1049,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         const feetX = px(P.x), feetY = py(P.y);
         const heroOverlaps = Math.abs(feetX - trunkX) < width * .46
           && feetY < baseY && feetY > baseY - height;
-        const target = heroOverlaps ? .4 : 1;
+        const target = heroOverlaps && !teaTable ? .4 : 1;
         tree.opacity += Math.sign(target - tree.opacity) * Math.min(Math.abs(target - tree.opacity), transition);
         ctx.save();
         ctx.imageSmoothingEnabled = true;
