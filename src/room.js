@@ -289,7 +289,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
   const py = v => box.oy + v * box.h;
   const unit = () => Math.min(box.w, box.h);     // ใช้คิดความสูงตัวละครให้คงที่ทุกอัตราส่วน
 
-  // walk รองรับทั้งกรอบและ polygon — ฉากหน้าผาใช้ polygon เพื่อไม่ให้กรอบสี่เหลี่ยมคร่อมเหว
+  // A walk area can be a rectangle or a polygon with optional obstacle holes.
   const areas = Array.isArray(room.walk) && (Array.isArray(room.walk[0]) || room.walk[0]?.poly)
     ? room.walk : [room.walk];
   const insidePoly = (x, y, p) => {
@@ -300,7 +300,8 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     }
     return hit;
   };
-  const inArea = (x, y) => !(def.k === 'krajok' && mirrorObstacle(x,y)) && areas.some(a => a.poly ? insidePoly(x, y, a.poly)
+  const inArea = (x, y) => !(def.k === 'krajok' && mirrorObstacle(x,y)) && areas.some(a => a.poly
+                                                   ? insidePoly(x, y, a.poly) && !a.holes?.some(hole => insidePoly(x, y, hole))
                                                    : x >= a[0] && y >= a[1] && x <= a[2] && y <= a[3]);
   /** จุดที่เดินได้ซึ่งใกล้ (x,y) ที่สุด — ใช้ตอนแตะนอกพื้นที่ */
   const snap = (x, y) => {
@@ -314,12 +315,24 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         if (d < bd) { bd = d; best = [cx, cy]; }
         continue;
       }
-      for (let i = 0; i < a.poly.length; i++) {
-        const p = a.poly[i], q = a.poly[(i + 1) % a.poly.length];
-        const vx = q[0] - p[0], vy = q[1] - p[1];
-        const u = Math.max(0, Math.min(1, ((x - p[0]) * vx + (y - p[1]) * vy) / (vx * vx + vy * vy || 1)));
-        const cx = p[0] + u * vx, cy = p[1] + u * vy, d = Math.hypot(cx - x, cy - y);
-        if (d < bd) { bd = d; best = [cx, cy]; }
+      for (const ring of [a.poly, ...(a.holes || [])]) {
+        for (let i = 0; i < ring.length; i++) {
+          const p = ring[i], q = ring[(i + 1) % ring.length];
+          const vx = q[0] - p[0], vy = q[1] - p[1];
+          const u = Math.max(0, Math.min(1, ((x - p[0]) * vx + (y - p[1]) * vy) / (vx * vx + vy * vy || 1)));
+          let cx = p[0] + u * vx, cy = p[1] + u * vy;
+          const d = Math.hypot(cx - x, cy - y);
+          if (d >= bd) continue;
+          if (a.holes?.length) {
+            // Probe the walkable side of a snapped edge, including a click exactly on it.
+            const n = 1e-6 / (Math.hypot(vx, vy) || 1);
+            const candidates = [[cx - vy * n, cy + vx * n], [cx + vy * n, cy - vx * n]];
+            const point = candidates.find(([xx, yy]) => inArea(xx, yy));
+            if (!point) continue;
+            [cx, cy] = point;
+          }
+          bd = d; best = [cx, cy];
+        }
       }
     }
     return best || [x, y];
@@ -623,6 +636,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
           if (Math.abs(bf - 1) > 0.02 && canFilter()) ctx.filter = `brightness(${bf.toFixed(2)})`;
           drawRoomLayer(layer);
           ctx.restore();
+          roomFx.drawShadow(ctx, box, target => drawRoomLayer(layer, target), layer);
         };
       };
       drawForeground = roomOccluder(foregroundSrc);
@@ -1060,7 +1074,9 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
           tree.windFrame ??= makeRoomTreeWind(sprite, tree.wind);
           art = tree.windFrame(t - windStartedAt, tree.x);
         }
-        ctx.drawImage(art, trunkX - width / 2, baseY - height, width, height);
+        const drawTree = target => target.drawImage(art, trunkX - width / 2, baseY - height, width, height);
+        drawTree(ctx);
+        roomFx.drawShadow(ctx, box, drawTree);
         ctx.restore();
       }
     }
