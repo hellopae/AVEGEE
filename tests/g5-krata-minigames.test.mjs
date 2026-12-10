@@ -8,18 +8,12 @@ import { wideStationRoom } from '../src/room-art-assets.js';
 import { walkSegmentInside, makeRoom } from '../src/room.js';
 import { setLang, t, englishKeys } from '../src/i18n.js';
 import { runBalance } from '../output/Codex/g5/balance.mjs';
+import { onRoomFloor } from './helpers/room-floor.mjs';
 
 globalThis.Image ??= class {};
 globalThis.devicePixelRatio=1;
 globalThis.document ??= {documentElement:{}};
-const inside=(x,y)=>KRATA_WALK.some(({poly})=>{
-  let hit=false;
-  for(let i=0,j=poly.length-1;i<poly.length;j=i++) {
-    const a=poly[i],b=poly[j];
-    if((a[1]>y)!==(b[1]>y) && x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]) hit=!hit;
-  }
-  return hit;
-});
+const inside=(x,y)=>onRoomFloor(KRATA_WALK,[x,y]);
 function pots() {
   const g=createGame();
   g.save=()=>true;
@@ -31,10 +25,11 @@ function trainee() {
   return {g,c:g.crew.find(c=>c.k==='plerng')};
 }
 
-test('G5 walk: bright courtyard and carpet; blocks pot plinth, rail, stairs, jars and right stove (12 points)',()=>{
+test('G5 walk: bright courtyard, marked stairs and carpet; blocks the pot plinth, rail, jars and right stove',()=>{
   for (const [name,x,y,allowed] of [
     ['center',.5,.64,true],['left floor',.25,.54,true],['right floor',.68,.62,true],['pot approach',.5,.54,true],['carpet',.5,.95,true],['crew',.28,.74,true],
-    ['pot plinth',.5,.36,false],['rail',.63,.40,false],['stairs',.23,.38,false],['jars',.12,.60,false],['right stove',.8,.60,false],['outside carpet',.65,.95,false],
+    ['marked stairs',.23,.38,true],['pot plinth',.5,.36,false],['back rail',.63,.40,false],['past stairs',.23,.30,false],
+    ['jars',.12,.60,false],['right stove',.8,.60,false],['outside carpet',.65,.95,false],
   ]) assert.equal(inside(x,y),allowed,name);
   const room=wideStationRoom('th','krata');assert.equal(room.walk,KRATA_WALK);
   assert.ok(walkSegmentInside(...room.me,...room.act,inside));
