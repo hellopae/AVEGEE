@@ -52,13 +52,21 @@ export function parseSoulBase(baseSrc) {
   return m && ZONE_OF_DIR[m[1]] === m[3] ? { archetype:m[2], zone:m[3] } : null;
 }
 export function genericSoulPose(baseSrc, pose) {
+  if (pose === 'scared') {
+    const named = /^img\/souls-named\/(soul-[a-z]+)-v2\.webp$/.exec(baseSrc || '');
+    if (named) {
+      const path = `img/soul-poses/${named[1]}-scared-v2.webp`;
+      return SOUL_POSE_FILES.has(path) ? path : null;
+    }
+  }
   const id = parseSoulBase(baseSrc);
   if (!id) return null;
   for (const name of POSE_FILE_NAMES[pose] || []) {
     const path = `img/soul-poses/${id.archetype}-${id.zone}-${name}-v1.webp`;
     if (SOUL_POSE_FILES.has(path)) return path;
   }
-  return null;
+  // The recruit card is already a full transparent pose of the same sprite.
+  return pose === 'scared' && baseSrc === 'img/Thai/spirit-recruit-th-v3.webp' ? soulCardScaredFile(baseSrc) : null;
 }
 const scaredLine = (soul, line) => line.kind === 'deny' ||
   line.kind === 'boast' && !!soul.merits?.some(m => m.t === line.merit && m.fake && !m.exposed);

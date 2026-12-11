@@ -1,17 +1,21 @@
 // Regional courtroom spirits share semantic portrait keys with the cases.
 // Each region owns its artwork; changing Yama's outfit never changes the souls.
 export const SPIRIT_ARCHETYPES = ['worker', 'executive', 'officer', 'cleric', 'woman', 'clerk', 'boy', 'girl', 'business', 'elder-woman'];
+const recruit = 'img/Thai/spirit-recruit-th-v3.webp';
 export const DEDICATED_SPIRIT_ART = Object.freeze({
   'soul-nurse': 'img/soul-nurse-v2.webp',
   'soul-deva': 'img/soul-deva-v2.webp',
+  'soul-pol': 'img/souls-named/soul-pol-v2.webp',
+  'soul-gen': 'img/souls-named/soul-gen-v2.webp',
+  'soul-lord': 'img/souls-named/soul-lord-v2.webp',
+  'soul-star': 'img/souls-named/soul-star-v2.webp',
+  'soul-monk': 'img/souls-named/soul-monk-v2.webp',
+  'soul-nun': 'img/souls-named/soul-nun-v2.webp',
+  'soul-recruit': recruit,
+  'spirit-recruit': recruit,
   spirit7: 'img/spirit7-v2.webp',
 });
 const numbered = ['worker', 'business', 'officer', 'clerk', 'executive', 'clerk', 'woman', 'worker', 'elder-woman', 'girl'];
-const named = {
-  pol: 'officer', gen: 'officer', nun: 'woman', recruit: 'officer',
-  star: 'worker', lord: 'business', girl: 'girl', boy: 'boy',
-  deva: 'worker', nurse: 'woman', monk: 'cleric',
-};
 export function regionalSpiritAliases(zone) {
   const folder = { th: 'Thai', asia: 'Asia', west: 'West', cyberhell: 'CyberHell' }[zone];
   if (!folder) return {};
@@ -20,6 +24,9 @@ export function regionalSpiritAliases(zone) {
   return Object.fromEntries([
     ...SPIRIT_ARCHETYPES.map(type => alias(`spirit-${type}`, type)),
     ...numbered.map((type, i) => alias(`spirit${i + 1}`, type)),
-    ...Object.entries(named).map(([key, type]) => alias(`soul-${key}`, type)),
+    alias('soul-girl', 'girl'),
+    alias('soul-boy', 'boy'),
+    ...Object.entries(DEDICATED_SPIRIT_ART).filter(([key]) => key !== 'spirit7')
+      .map(([key, src]) => [`${key}-${zone}`, src.slice(4)]),
   ]);
 }

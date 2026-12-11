@@ -48,6 +48,8 @@ test('no substitution for a solid line, exhausted press, return, an `other` case
 const ORIGINAL_DIR={th:'Thai',asia:'Asia',west:'West',cyberhell:'CyberHell'};
 // every generic file (manifest) belongs to an original: <archetype>-<zone>-<scared|cry|caught-lie|necessity>-v1 -> img/<Dir>/spirit-<archetype>-<zone>-v*.webp
 const originalOf=path=>{
+ const named=/^img\/soul-poses\/(soul-[a-z]+)-scared-v2\.webp$/.exec(path);
+ if(named)return `img/souls-named/${named[1]}-v2.webp`;
  const m=/^img\/soul-poses\/([a-z-]+)-(th|asia|west|cyberhell)-(?:scared|cry|caught-lie|necessity)-v1\.webp$/.exec(path);
  assert.ok(m,`bad pose file name: ${path}`);
  const dir=`img/${ORIGINAL_DIR[m[2]]}`;
@@ -55,7 +57,7 @@ const originalOf=path=>{
  if(m[1]==='graduate')return 'img/West/spirit-graduate-west-v3.webp';
  assert.equal(found.length,1,`original of ${path}`);return `${dir}/${found[0]}`;
 };
-test('registered assets exist, preserve canvas size and transparent PNG format',()=>{
+test('registered assets exist, preserve canvas size and transparent image format',()=>{
  const pairs=[...Object.entries(SOUL_POSE_ASSETS).flatMap(([o,v])=>Object.values(v).map(p=>[o,p])),...[...SOUL_POSE_FILES].map(p=>[originalOf(p),p])];
  for(const [original,path] of pairs){
   assert.ok(existsSync(path),path);

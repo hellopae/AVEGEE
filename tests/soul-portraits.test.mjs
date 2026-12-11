@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ALL_CASES } from '../src/cases.js';
+import { ALL_CASES, CASES_BY_ZONE, CASE_EVERY } from '../src/cases.js';
 import { createGame } from '../src/game.js';
 import { soulArchetype, soulPortrait, reconcileSoulPortraits } from '../src/soul-portraits.js';
 
@@ -39,7 +39,7 @@ test('large male business roles get their body archetype without changing guilt 
 });
 
 test('Thai and other branches resolve canonical roles consistently after restyling', () => {
-  for (const key of ['girl','boy','monk']) {
+  for (const key of ['girl','boy']) {
     assert.equal(soulPortrait(named(key), 'th'), `spirit-${soulArchetype(named(key))}`);
   }
   assert.equal(soulPortrait(named('nurse'), 'th'), 'soul-nurse', 'FB3-EV16 (owner 26 Nov): Nira\'s old desk-mate has her own drawing, not the woman archetype');
@@ -92,6 +92,27 @@ test('game spawn, restore, returned cases and soul battles keep semantic portrai
   assert.equal(restored.restore(saved), true);
   assert.equal(restored.queue[0].sex, 'f');
   assert.equal(restored.queue[0].sp, 'soul-nurse', 'FB3-EV16: a saved nurse is re-drawn with her own picture');
+});
+
+test('Thai named cases restore their own identities from old generic keys', () => {
+  const oldPortraits = {
+    pol:'spirit-officer', gen:'spirit-officer', lord:'spirit-business', star:'spirit-worker',
+    monk:'spirit-cleric', nun:'spirit-woman', recruit:'spirit-officer',
+  };
+  const g = createGame();
+  g.casesDone = 1;
+  g.spawns = CASE_EVERY;
+  const souls = Object.entries(oldPortraits).map(([key, sp]) => {
+    g.usedCases = CASES_BY_ZONE.th.map(c => c.k).filter(k => k !== key);
+    const soul = g.nextNamedCase([]);
+    assert.equal(soul.case, key);
+    return { ...soul, sp };
+  });
+  const saved = g.snapshot();
+  saved.queue = souls;
+  const restored = createGame();
+  assert.equal(restored.restore(saved), true);
+  assert.deepEqual(restored.queue.map(s => s.sp), souls.map(s => s.case === 'recruit' ? 'spirit-recruit' : `soul-${s.case}`));
 });
 
 
