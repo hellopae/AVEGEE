@@ -5,6 +5,7 @@ import {drawWorker,WORKER_SHEETS_V2,workerFit,workerRow} from '../src/workers.js
 import {TH_WALK_PARTS,TH_WALK_SRC,WORKER_MEAL_PARTS,WORKER_MEAL_SRC} from '../src/worker-meal-rig-assets.js';
 import {WORKER_REGION_RIGS} from '../src/worker-region-rig-assets.js';
 import {WORKER_RIGS} from '../src/worker-rig-assets.js';
+import {imageMeta} from './helpers/image-meta.mjs';
 
 const assets=[];
 globalThis.Image=class{
@@ -60,11 +61,34 @@ test('the first download covers walking; work remains available on demand and re
   }
 });
 
-test('Thai walking coils have room to swing and the repair shadow reaches the far brick on both sides',()=>{
-  const {walk,work}=WORKER_RIGS.th;
-  for(const col of [0,1]) {
-    assert.ok(walk.rows[1][col].some(([, , width, , x])=>x+width>320));
+test('empty-handed walk cels fit their atlas and stay inside the 320 px cell',()=>{
+  for(const [zone,{walk}] of Object.entries(WORKER_RIGS)){
+    const regional=WORKER_REGION_RIGS[zone];
+    const sideSrc=regional?.walkSrc??TH_WALK_SRC,side=regional?.walk??TH_WALK_PARTS;
+    assert.equal(side.length,8);
+    for(const [frame,part] of side.entries()){
+      args.length=0;
+      drawWorker(ctx,{homeZone:zone,x:100,y:180,face:1,moving:true,heading:'side',walkDistance:frame*8},0,48);
+      assert.equal(args.length,1);
+      assert.equal(args[0][0].path,sideSrc);
+      assert.deepEqual(args[0].slice(1,5),part.slice(0,4));
+    }
+    for(const [path,parts] of [
+      [sideSrc,side],
+      [walk.src,[1,4,5].flatMap(row=>walk.rows[row].flat())],
+    ]){
+      const {width,height,hasAlpha}=imageMeta(path);
+      assert.equal(hasAlpha,true);
+      for(const [sx,sy,w,h,x,y] of parts){
+        assert.ok(sx>=0&&sy>=0&&w>0&&h>0&&sx+w<=width&&sy+h<=height);
+        assert.ok(x>=0&&y>=0&&x+w<=320&&y+h<=320);
+      }
+    }
   }
+});
+
+test('the Thai repair shadow reaches the far brick on both sides',()=>{
+  const {work}=WORKER_RIGS.th;
   const height=48,x=100,fit=workerFit(WORKER_SHEETS_V2.th,8);
   for(const face of [1,-1])for(let col=0;col<4;col++){
     drawWorker(ctx,{homeZone:'th',x,y:180,face,arrived:true,job:{kind:'repair'}},col*160,height);
