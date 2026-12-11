@@ -47,14 +47,10 @@ test('all four frontier bosses receive one persistent docket and rematches do no
   const g=game();g.zone=zone;syncSceneZone(zone);
   const b={kind:zone==='th'?'frontierBreach':'zoneEvent',zone,eventKey,over:'win',foes:[{who:'ลูกน้อง',sp:'spirit1'},{who:'หัวหน้าชายแดน',sp:`boss-frontier-${zone}`,boss:true}]};
   assert.equal(queueBossJustice(g,b),true);assert.equal(bossJusticeCase(g).name,'หัวหน้าชายแดน');
-  if(zone==='th'||zone==='asia'||zone==='west'){   // T7/2: Zone 3's Valdric is tried in the arena too   // Z1-EVENTS / Z2-EVENTS: cutscene to the dais -> trial arena with the mirror-locked answer -> cutscenes (no escort walk)
-   assert.equal(bossJusticeCase(g).phase,'capture');while(g.storyQueue.length)g.completeStory();
-   interrogateBoss(g);assert.equal(sentenceBoss(g,bossJusticeAnswer(g)),false);mirrorBoss(g);assert.equal(sentenceBoss(g,bossJusticeAnswer(g)),true);
-   assert.equal(bossJusticeCase(g).phase,'aftermath');while(g.storyQueue.length)g.completeStory();
-  } else {
-  interrogateBoss(g);sentenceBoss(g,{...bossJusticeAnswer(g),intensity:2});advance(g,'return');
-  for(let i=0;i<2000&&g.bossJustice.active;i++)advanceBossJustice(g,100);
-  }
+  assert.equal(bossJusticeCase(g).arena,true);
+  assert.equal(bossJusticeCase(g).phase,'capture');while(g.storyQueue.length)g.completeStory();
+  interrogateBoss(g);assert.equal(sentenceBoss(g,bossJusticeAnswer(g)),false);mirrorBoss(g);assert.equal(sentenceBoss(g,bossJusticeAnswer(g)),true);
+  assert.equal(bossJusticeCase(g).phase,'aftermath');while(g.storyQueue.length)g.completeStory();
   assert.equal(g.bossJustice.active,null);
   assert.equal(queueBossJustice(g,b),false);
   assert.equal(queueBossJustice(g,{...b,justiceDocket:null,challenge:true,rematch:true}),false);
@@ -83,8 +79,12 @@ test('actual stepWorld drives court escort, punishment and release; dialog pause
  const {releasedFrontierBoss}=await import('../src/frontier.js');
  const source=readFileSync(new URL('../src/ui.js',import.meta.url),'utf8');
  const start=source.indexOf('function releaseDlgPause() {'),end=source.indexOf('\n}',start)+2;
- // Z1/Z2-EVENTS: Zone 1's and Zone 2's border bosses no longer walk an escort (cutscenes) - the map escort is exercised with Zone 3's
- const g=game();g.zone='cyberhell';syncSceneZone('cyberhell');queueBossJustice(g,{kind:'zoneEvent',zone:'cyberhell',eventKey:'cyberBreach',over:'win',foes:[{boss:true,who:'หัวหน้าชายแดน',sp:'boss-frontier-cyberhell'}]});   // T7/2: Zone 3 moved to the arena; the map escort is exercised with Zone 4's border boss
+ // Restore a pre-TJ2 field-court docket to exercise its existing stepWorld path.
+ const g=game();g.zone='cyberhell';syncSceneZone('cyberhell');
+ queueBossJustice(g,{kind:'zoneEvent',zone:'cyberhell',eventKey:'cyberBreach',over:'win',foes:[{boss:true,who:'หัวหน้าชายแดน',sp:'boss-frontier-cyberhell'}]});
+ const legacy=g.snapshot(),entry=legacy.bossJustice.ledger['cyberhell:cyberBreach'];
+ delete entry.arena;entry.phase='dais';legacy.storyQueue=[];
+ assert.equal(g.restore(legacy),true);
  interrogateBoss(g);assert.equal(sentenceBoss(g,{...bossJusticeAnswer(g),intensity:1}),true);
  const c=bossJusticeCase(g),first=bossJusticeActors(g)[0];g.paused=true;
  const dlg={open:true},pauseDlg={open:false};let playUpdates=0;
@@ -162,27 +162,19 @@ for(const [zone,eventKey] of [['th','frontierBreach'],['asia','asiaRageBreach'],
  const battle={kind:zone==='th'?'frontierBreach':'zoneEvent',zone,eventKey,over:'win',who:'ผู้คุมชายแดน',sp:`boss-frontier-${zone}`};
  assert.equal(queueBossJustice(g,battle),true);const money=g.coin;
  assert.equal(g.stations.length,1);assert.equal(g.stations[0].bossCourtTemporary,true);
+ const chamber=['asia','cyberhell'].includes(zone)?'lan':'krata';
  const reload=phase=>{
   const before=structuredClone(bossJusticeCase(g)),copy=game();assert.equal(copy.restore(JSON.parse(JSON.stringify(g.snapshot()))),true);
   assert.equal(bossJusticeCase(copy)?.phase,phase);assert.deepEqual(bossJusticeCase(copy),before);assert.equal(copy.coin,money);
-  assert.equal(copy.stations.find(st=>st.def.k===(zone==='asia'?'lan':'krata')).bossCourtTemporary,true);g=copy;
+  assert.equal(copy.stations.find(st=>st.def.k===chamber).bossCourtTemporary,true);g=copy;
  };
- if(zone==='th'||zone==='asia'||zone==='west'){   // T7/2: Zone 3's Valdric is tried in the arena too   // Z1/Z2-EVENTS: capture (cutscene) -> dais -> trial (mirror-locked answer) -> aftermath (cutscenes) -> released
-  reload('capture');while(g.storyQueue.length)g.completeStory();reload('dais');interrogateBoss(g);reload('trial');mirrorBoss(g);reload('trial');
-  const pick=bossJusticeAnswer(g);assert.equal(sentenceBoss(g,{...pick,intensity:2}),false,'the answer is locked');assert.equal(sentenceBoss(g,pick),true);
-  reload('aftermath');assert.equal(sentenceBoss(g,pick),false,'saved sentence cannot be issued twice');
-  while(g.storyQueue.length)g.completeStory();
- } else {
- reload('dais');interrogateBoss(g);reload('trial');mirrorBoss(g);reload('trial');
- const pick={...bossJusticeAnswer(g),intensity:2};assert.equal(sentenceBoss(g,pick),true);
- advanceBossJustice(g,100);reload('escort');assert.equal(sentenceBoss(g,pick),false,'saved sentence cannot be issued twice');
- advance(g,'punishment');advanceBossJustice(g,100);reload('punishment');
- advance(g,'return');advanceBossJustice(g,100);reload('return');
- for(let i=0;i<2000&&g.bossJustice.active;i++)advanceBossJustice(g,100);
- }
- assert.equal(g.bossJustice.active,null);assert.equal(g.stations.some(st=>st.def.k==='krata'),false);assert.equal(g.coin,money);
+ reload('capture');while(g.storyQueue.length)g.completeStory();reload('dais');interrogateBoss(g);reload('trial');mirrorBoss(g);reload('trial');
+ const pick=bossJusticeAnswer(g);assert.equal(sentenceBoss(g,{...pick,intensity:1}),false,'the answer is locked');assert.equal(sentenceBoss(g,pick),true);
+ reload('aftermath');assert.equal(sentenceBoss(g,pick),false,'saved sentence cannot be issued twice');
+ while(g.storyQueue.length)g.completeStory();
+ assert.equal(g.bossJustice.active,null);assert.equal(g.stations.some(st=>st.def.k===chamber),false);assert.equal(g.coin,money);
  const copy=game();assert.equal(copy.restore(JSON.parse(JSON.stringify(g.snapshot()))),true);
- assert.equal(copy.bossJustice.active,null);assert.equal(copy.stations.some(st=>st.def.k==='krata'),false);
+ assert.equal(copy.bossJustice.active,null);assert.equal(copy.stations.some(st=>st.def.k===chamber),false);
  assert.equal(queueBossJustice(copy,{...battle}),false);assert.equal(releaseBoss(copy),false);
  assert.equal(Object.keys(copy.bossJustice.ledger).length,1);assert.equal(copy.coin,money);
 });

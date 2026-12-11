@@ -5,6 +5,7 @@ import { findPath, nearestWalk } from './walk.js?v=k1d';
 import { pointAtDistance, pathLength } from './escort.js';
 import { AKURA_TRIAL } from './z2-events.js';
 import { WEST_TRIAL } from './z3c-frontier.js';   // T7/2: Zone 3's border boss Valdric is tried the same way
+import { CYBER_TRIAL } from './z4d-trojan.js';
 export const JUSTICE_PHASES = ['capture','dais','trial','escort','punishment','sentenceScene','return','aftermath','released'];
 // Z1-EVENTS (owner 13 Nov 2026): Zone 1's border boss is tried in the real trial arena with the answer locked by the mirror, and the
 // walk to the dais / the punishment / the release are cutscenes (no small form, no escort walk on the map - owner e5 e6 e7).
@@ -12,9 +13,12 @@ export const JUSTICE_PHASES = ['capture','dais','trial','escort','punishment','s
 export const ARENA_STORY = Object.freeze({ toDais:'frontier-th-boss-to-dais', punished:'frontier-th-boss-punished', released:'frontier-th-boss-released' });
 // Z2-EVENTS (owner 14 Nov 2026): Zone 2's border boss Akura is tried the same way - the answer is locked by the mirror, here the exercise yard at middle strength (AKURA_TRIAL).
 export const ARENA_STORIES = Object.freeze({ th:ARENA_STORY, asia:Object.freeze({ toDais:'frontier-asia-boss-to-dais', punished:'frontier-asia-boss-punished', released:'frontier-asia-boss-released' }),
-  west:Object.freeze({ toDais:'frontier-west-boss-to-dais', punished:'frontier-west-boss-punished', released:'frontier-west-boss-released' }) });
+  west:Object.freeze({ toDais:'frontier-west-boss-to-dais', punished:'frontier-west-boss-punished', released:'frontier-west-boss-released' }),
+  cyberhell:Object.freeze({ toDais:'frontier-cyberhell-boss-to-dais', punished:'frontier-cyberhell-boss-punished', released:'frontier-cyberhell-boss-released' }) });
 const arenaStories = c => ARENA_STORIES[c?.zone] || ARENA_STORY;
-const arenaDocket = (zone, role, final) => !final && (zone === 'th' || zone === 'asia' || zone === 'west') && role === 'frontier';
+const arenaDocket = (zone, role, final) => !final && Object.hasOwn(ARENA_STORIES, zone) && role === 'frontier';
+const arenaTrials = Object.freeze({ asia:AKURA_TRIAL, west:WEST_TRIAL, cyberhell:CYBER_TRIAL });
+export const bossArenaTrial = c => c?.arena ? arenaTrials[c.zone] : null;
 /** After a reload: a docket waiting on a cutscene that is no longer queued must not hang. */
 export function reconcileArenaDocket(g) {
   const c = bossJusticeCase(g); if (!c?.arena) return;
@@ -72,17 +76,22 @@ export function queueBossJustice(g,b,{final=false}={}) {
   b.justiceDocket=id;
   const boss=b.foes?.find(f=>f.boss)||b.foes?.find(f=>String(f.sp).includes('boss-frontier'));
   const courtResources={temporary:[],construction:[]};
-  if(!bossJusticeStations(g).length){
-    const wanted=zone==='asia'?'lan':'krata';   // the locked answer's station (Z2: the exercise yard)
-    const def=STATIONS.find(d=>d.k===wanted&&!g.stations.some(st=>st.def.k===d.k))||STATIONS.find(d=>d.k==='krata'&&!g.stations.some(st=>st.def.k===d.k))||STATIONS.find(d=>!d.heaven&&!['tea','sala','krajok','tarang'].includes(d.k)&&!g.stations.some(st=>st.def.k===d.k));
-    if(def){g.stations.push({def,slots:[],crewK:null,intensity:3,build:0,repair:0,fire:0,bossCourtTemporary:true});courtResources.temporary.push(def.k);}
+  const arena=arenaDocket(zone,role,final),toDaisSeen=!!g.storySeen?.[arenaStories({zone}).toDais];
+  const cyberTrial=arena&&zone==='cyberhell'?CYBER_TRIAL:null;
+  const stations=bossJusticeStations(g);
+  if(cyberTrial?!stations.some(st=>st.def.k===cyberTrial.station):!stations.length){
+    const wanted=cyberTrial?.station||(zone==='asia'?'lan':'krata');
+    const missing=d=>!g.stations.some(st=>st.def.k===d.k);
+    const chamber=d=>!d.heaven&&!['tea','sala','krajok','tarang'].includes(d.k);
+    const def=STATIONS.find(d=>d.k===wanted&&missing(d))||
+      (!cyberTrial&&(STATIONS.find(d=>d.k==='krata'&&missing(d))||STATIONS.find(d=>chamber(d)&&missing(d))));
+    if(def){g.stations.push({def,slots:[],crewK:null,intensity:cyberTrial?.intensity??3,build:0,repair:0,fire:0,bossCourtTemporary:true});courtResources.temporary.push(def.k);}
     else {
-      const held=g.stations.find(st=>!st.def.heaven&&!['tea','sala','krajok','tarang'].includes(st.def.k));
+      const held=g.stations.find(st=>cyberTrial?st.def.k===wanted:chamber(st.def));
       if(held){held.bossCourtConstruction={build:held.build||0,buildWait:!!held.buildWait};courtResources.construction.push({key:held.def.k,...held.bossCourtConstruction});held.build=0;held.buildWait=false;}
     }
   }
   const throne=SPOTS.throne;
-  const arena=arenaDocket(zone,role,final),toDaisSeen=!!g.storySeen?.[arenaStories({zone}).toDais];
   const c={id, encounterRole:final?'final':storyEncounterRole(b), frontierBoss:!!frontier, zone:b.zone||g.zone, name:boss?.who||boss?.name||b.who, art:boss?.sp||b.sp||'zone-boss', final, ...(arena?{arena:true}:{}), phase:final||arena&&!toDaisSeen?'capture':'dais', elapsed:0,
     asked:false, mirror:false, pick:{station:null,crew:null,intensity:null}, courtResources,
     dais:[throne.x,throne.y+55], suspendedRoute:g.zoneTravel?.active?structuredClone(g.zoneTravel.active):null};
@@ -93,15 +102,19 @@ export function queueBossJustice(g,b,{final=false}={}) {
   if(arena&&!toDaisSeen)g.queueStory?.(arenaStories({zone}).toDais);
   return true;
 }
-export function bossJusticeCrew(g) { const owned=(g.crew||[]).filter(c=>!c.reader&&!c.self&&c.k!=='nira');return owned.length?owned:[{...CREW.find(c=>c.k==='taan'),name:'ผู้คุมศาล · ทัณฑ์ (รับหมายชั่วคราว)'}]; }
+export function bossJusticeCrew(g) {
+  const owned=(g.crew||[]).filter(c=>!c.reader&&!c.self&&c.k!=='nira');
+  const taan=CREW.find(c=>c.k==='taan');
+  if(bossArenaTrial(bossJusticeCase(g))===CYBER_TRIAL&&!owned.some(c=>c.k==='taan'))return [...owned,taan];
+  return owned.length?owned:[{...taan,name:'ผู้คุมศาล · ทัณฑ์ (รับหมายชั่วคราว)'}];
+}
 export function bossJusticeStations(g) {
   // Court temporarily requisitions an existing chamber, including its busy keeper.
   return (g.stations||[]).filter(s=>!s.build&&!s.def.heaven&&!['tea','sala','krajok','tarang'].includes(s.def.k));
 }
 export function bossJusticeAnswer(g) {
   const dest=bossJusticeStations(g), crew=bossJusticeCrew(g), c=bossJusticeCase(g);
-  // Z2-EVENTS: Akura's locked answer is the exercise yard at middle strength (owner 14 Nov); every other docket keeps the old one
-  const trial=c?.arena?(c.zone==='asia'?AKURA_TRIAL:c.zone==='west'?WEST_TRIAL:null):null;   // T7/2: Valdric = the copper pan, heavy (4 of 5)
+  const trial=bossArenaTrial(c);
   return {station:(dest.find(s=>s.def.k===(trial?trial.station:'krata'))||dest.find(s=>s.def.k==='krata')||dest[0])?.def.k,
     crew:(crew.find(c=>c.k==='taan')||crew[0])?.k,intensity:trial?trial.intensity:5};
 }
