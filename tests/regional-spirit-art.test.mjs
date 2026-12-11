@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { regionalSpiritAliases, SPIRIT_ARCHETYPES } from '../src/regional-spirits.js';
 import { regionalCrewCutscene, zoneIntroduction } from '../src/zone-introductions.js';
+import { NOTICES } from '../src/z1-events.js';
+import { soulPoseAssets } from '../src/soul-poses.js';
 const manifest = JSON.parse(readFileSync(new URL('../img/manifest.json', import.meta.url)));
 const available = path => existsSync(new URL(`../img/${path}`, import.meta.url));
 test('every semantic soul portrait resolves to a registered regional asset', () => {
@@ -66,4 +68,50 @@ test('semantic portraits retain a valid path even if the async manifest cannot l
       }
     }
   } finally { globalThis.fetch=previousFetch; }
+});
+
+test('dedicated portraits and legacy aliases use their shipped art with or without the manifest', async () => {
+  const previousFetch = globalThis.fetch;
+  const previousImage = globalThis.Image;
+  let resolveManifest;
+  globalThis.fetch = () => new Promise(resolve => { resolveManifest = resolve; });
+  globalThis.Image = class {};
+  const dedicated = {
+    'soul-nurse': 'img/soul-nurse-v2.webp',
+    'soul-deva': 'img/soul-deva-v2.webp',
+    spirit7: 'img/spirit7-v2.webp',
+  };
+  try {
+    const { artUrl, bindZone, soulKey } = await import('../src/art.js?legacy-spirit-loading-test');
+    const { soulPortrait } = await import('../src/soul-portraits.js');
+    const check = () => {
+      for (const zone of ['th','asia','west','cyberhell']) {
+        bindZone(() => zone);
+        const aliases = regionalSpiritAliases(zone);
+        for (const [alias, regional] of Object.entries(aliases)) {
+          const key = alias.slice(0, -zone.length - 1);
+          const expected = dedicated[key] || 'img/' + regional;
+          assert.equal(artUrl(key), expected, `${zone}/${key}`);
+          assert.equal(artUrl(key, 'webp', zone), expected);
+          assert.equal(artUrl(alias), expected);
+          assert.ok(available(expected.slice(4)), expected);
+        }
+        assert.equal(artUrl(soulKey(7)), dedicated.spirit7);
+        assert.equal(artUrl(soulPortrait({ caseK:'nurse' }, zone)), dedicated['soul-nurse']);
+        assert.equal(artUrl(soulPortrait({ case:'devaMonk' }, zone)), dedicated['soul-deva']);
+        for (const [key, path] of Object.entries(dedicated)) {
+          assert.equal(artUrl(key + '-profile'), null);
+          assert.deepEqual(soulPoseAssets(path), []);
+        }
+      }
+    };
+    check();
+    resolveManifest({ ok:true, json:async () => manifest });
+    await new Promise(resolve => setImmediate(resolve));
+    check();
+    assert.equal(NOTICES['nurse-ledger'].art, dedicated['soul-nurse']);
+  } finally {
+    globalThis.fetch = previousFetch;
+    globalThis.Image = previousImage;
+  }
 });

@@ -140,11 +140,10 @@ test('MN6: the admitting line never speaks about a deed that a `deny` line alrea
 });
 
 // ---- EV16 ----
-test('EV16: Nira\'s old desk-mate (the nurse) is drawn with img/soul-nurse.webp in the room and everywhere else her soul is shown (never the woman archetype)', () => {
+test('EV16: Nira\'s old desk-mate (the nurse) is drawn with img/soul-nurse-v2.webp in the room and everywhere else her soul is shown (never the woman archetype)', () => {
   const nurse = ALL_CASES.find(c => c.k === 'nurse');
   assert.equal(soulPortrait({ case:'nurse', sex:'f' }), 'soul-nurse');
   assert.equal(applySoulPortrait({ case:'nurse', sex:'f', who:nurse.who }, 'th').sp, 'soul-nurse');
-  assert.ok(read('src/art.js').includes("if (key === 'soul-nurse') return 'img/soul-nurse.webp'"));
   assert.notEqual(soulPortrait({ case:'pol', sex:'m' }), 'soul-nurse');
   const g = game(); g.storyCaseDone.nurse = false; g.zoneCases.th = 4; g.has = () => true; g.ensureStoryCase();
   const s = g.queue.find(x => x.case === 'nurse'); assert.ok(s); assert.equal(s.sp, 'soul-nurse');

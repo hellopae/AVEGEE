@@ -85,13 +85,13 @@ test('full run: case 0 -> 15 in the owner\'s order, nothing early, nothing twice
   assert.equal(NOTICES['nurse-ledger'].text, 'ลายมือในแฟ้มต้นทางที่สลับเลขเป็นของเพื่อนร่วมโต๊ะเดิมของนิรา');
   g.ackNotice('nurse-ledger'); assert.deepEqual(nt(g), []);
   assert.equal(status(g, 'devaTest'), 'locked');
-  // ---- case 6 = temple beggar -> deva-intro-th-beggar-v2 -> fight -> mirror
+  // ---- case 6 = temple beggar -> deva-intro-th-beggar-v3 -> fight -> mirror
   g = reload(g);
   assert.equal(g.storyCaseOwed(), 'devaMonk'); assert.equal(g.queue[0].case, 'devaMonk');
   assert.equal(g.queue.filter(s => s.case === 'devaMonk').length, 1);
   const beggar = judgeNext(g); assert.equal(beggar.case, 'devaMonk'); assert.equal(g.zoneCases.th, 6);
   assert.equal(g.storyQueue[0].key, 'deva-th-praise');
-  assert.equal(storyOf('deva-th-praise').pages[0].image, 'img/deva-intro/deva-intro-th-beggar-v2.webp');
+  assert.equal(storyOf('deva-th-praise').pages[0].image, 'img/deva-intro/deva-intro-th-beggar-v3.webp');
   assert.equal(soulAnywhere(g, 'devaMonk'), false, 'e1: once judged the beggar IS the deva - no beggar soul is left standing');
   g = reload(g); assert.equal(soulAnywhere(g, 'devaMonk'), false);
   g.completeStory(); assert.equal(g.battle.kind, 'devaTest');

@@ -1,3 +1,4 @@
+import { DEDICATED_SPIRIT_ART } from './regional-spirits.js';
 // Z1-EVENTS (owner spec 13 Nov 2026 · Output/Claudy/briefs/2026-11-13-avegee-z1-events-owner-spec.md)
 // One table for the order of Zone 1's story beats, so the order can be read (and tested) in one place:
 //
@@ -208,7 +209,7 @@ function buildOpenNotices() {
 export const NOTICES = Object.freeze({
   ...buildOpenNotices(),
   // Case 5 — the owner's own sentence (spec 13 Nov 2026)
-  'nurse-ledger':{ title:'คดีพยาบาลห้องฉุกเฉิน', text:'ลายมือในแฟ้มต้นทางที่สลับเลขเป็นของเพื่อนร่วมโต๊ะเดิมของนิรา', button:'รับทราบ', art:'img/soul-nurse.webp' },
+  'nurse-ledger':{ title:'คดีพยาบาลห้องฉุกเฉิน', text:'ลายมือในแฟ้มต้นทางที่สลับเลขเป็นของเพื่อนร่วมโต๊ะเดิมของนิรา', button:'รับทราบ', art:DEDICATED_SPIRIT_ART['soul-nurse'] },
   'sita-arrive':{ ...SITA.notices.arrive, art:SITA.art.portrait },
   'sita-phantom':{ ...SITA.notices.phantom, detail:SITA.journal, art:SITA.art.phantom },
   ...lampNotices(),

@@ -1,4 +1,5 @@
 import { MERCHANT } from './data.js';
+import { Z3_ARRIVE } from './z3c-arrival.js';
 export const WEST_RESCUE = { x:380, y:460 };
 export function westRescuePending(g) {
   return g.zone === 'west' && ['pending','active'].includes(g.zoneEventStatus('westHypnotized'));
@@ -8,9 +9,9 @@ export function westRescueActors(g) {
   return [
     { id:'rescue:taan', art:'crew-taan', x:310, y:460 },
     { id:'rescue:merchant', art:MERCHANT.img, x:230, y:500 },
-    { id:'rescue:spirit:1', art:'spirit1', x:375, y:380 },
-    { id:'rescue:spirit:2', art:'spirit2', x:460, y:450 },
-    { id:'rescue:spirit:3', art:'spirit3', x:440, y:555 },
+    ...[[375,380], [460,450], [440,555]].map(([x,y], i) => ({
+      id:`rescue:spirit:${i + 1}`, art:Z3_ARRIVE.spiritSprites[i], x, y,
+    })),
   ];
 }
 export function westSpiritsFrozen(g) {

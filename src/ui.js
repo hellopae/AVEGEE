@@ -113,6 +113,7 @@ import { playWatsonBattleScan, playWatsonTrialScan } from './watson-scan-dom.js'
 import { makeRoom } from './room.js?v=minigame-review-20261011';
 import { stepTo, nearestWalk, findPath } from './walk.js?v=k1d';
 import { soulKey, artUrl, img, zoneImg, bindZone, bindHeroStyle, warmZone, drawCrewWalk, drawStandee, drawHeroWalk, drawBoat } from './art.js';
+import { DEDICATED_SPIRIT_ART } from './regional-spirits.js';
 import { MINIGAMES } from './minigames/index.js?v=20261009-book-art-g5-h4';   // มินิเกม "เร่งการทำงาน" — ชุดที่ 9 คุณเป้ 24 ก.ย. 2569
 import { makeFrontierWalk, maxOnScreen, removeSessionEnemy } from './frontier.js';   // แผนที่ชายแดน — ข้อ A ชุด 14
 import { t, getLang, setLang, onLangChange, applyI18n } from './i18n.js';
@@ -2038,7 +2039,7 @@ function updateDevaFab() {
 
 const LEGACY_ZONE_EVENTS = new Set(['prisonBreak', 'frontierBreach', 'devaTest']);
 function storyFoeArt(sp) {
-  if (typeof sp !== 'string') return `img/spirit${sp || 7}.webp`;
+  if (typeof sp !== 'string') return artUrl(soulKey(sp || 7));
   // Possessed rulers keep their home-zone identity in the CyberHell arena.
   if (/^leader-(th|asia|west|cyberhell)-possessed$/.test(sp)) return `img/${sp}.webp`;
   if (Z2_ART_KEY.test(sp) || Z3_ART_KEY.test(sp) || Z4_ART_KEY.test(sp) || Z4C_ART_KEY.test(sp)) return artUrl(sp);   // Z2-EVENTS: Wukong has his own folder (img/z2-events)
@@ -2142,7 +2143,7 @@ function openZoneEventAlert(ev) {
   }
   const foe = ev.foe || ev.foes?.[0] || ev.waves?.[0]?.[0];
   const foeArt = foe?.sp && foe.sp !== 'spirit' ? storyFoeArt(foe.sp)
-    : foe?.kind != null ? artUrl(MOB.kinds[foe.kind].img) : 'img/spirit7.webp';
+    : foe?.kind != null ? artUrl(MOB.kinds[foe.kind].img) : DEDICATED_SPIRIT_ART.spirit7;
   // Z1-EVENTS (owner e8): the elder brother stands on the dais and can be talked to - this window IS that talk (prepare / fight), no cave walk
   if (ev.team === 'frontier') {              // ชุด 29C ข้อ 9 — ระลอกชายแดนของโซน 2–4: แจ้งเตือน → เดินไปชายแดนเอง → เตรียมทีม → สู้
     openEventAlert(ev.k, title, ev.k === 'westVampireBreach' || ev.k === 'asiaRageBreach' || ev.k === Z4T.eventKey ? zoneEventText(ev.alert) : t('event.frontierBreach.march'), foeArt, t('event.frontierBreach.ack'), () => dlg.close(), false, true);   // Z2-EVENTS: Rae N11-1 for Zone 2
@@ -2959,14 +2960,14 @@ function arena(title, foe, hp, act, closable, fx, helper, controls = '', squad =
         data-foe-id="${esc(f.id)}" ${f.hp <= 0 ? 'disabled' : ''} aria-current="${selectedId === f.id}" aria-label="${esc(f.who)} ${Math.round(f.hp)}/${f.maxHp}">
         ${hit ? fxAt('foe') + dmgAt('foe', damage ?? hp.dmg?.confuseSelf ?? hp.dmg?.foe ?? 0) : ''}
         ${selectedId === f.id && f.hp > 0 ? `<span class="target-arrow">▼ ${t('event.prisonBreak.target')}</span>` : ''}
-        <img src="${esc(src)}" class="${foeFaceClass(src)}" alt="" onerror="this.onerror=null;this.src='${f.boss ? bossFallback : 'img/spirit7.webp'}'">
+        <img src="${esc(src)}" class="${foeFaceClass(src)}" alt="" onerror="this.onerror=null;this.src='${f.boss ? bossFallback : DEDICATED_SPIRIT_ART.spirit7}'">
         ${battleStatusHtml(f)}<span class="plate"><b>${esc(f.who)}</b><span class="sub">${f.hp <= 0 ? t('event.prisonBreak.down') : esc(f.sub || '')}</span>
           ${bar(f.hp, f.maxHp, 'foe', 'กำลังใจ')}</span>
       </button>`;
     }).join('')}</div>` : `<div ${hp ? `data-foe-id="${esc(hp.foes?.[0]?.id)}" role="button" tabindex="0" aria-current="${!!selectedId}"` : ''} class="fig foe${hp?.foes?.[0]?.hypno ? ' signal-controlled' : ''}${hp?.foes?.[0]?.boss ? ' boss-foe' : ''}${hp?.foes?.[0]?.hp <= 0 ? ' down' : ''}${cls('foe')}${selectedId ? ' selected is-target' : ''}">
       ${selectedId ? `<span class="target-arrow">▼ ${esc(t('event.prisonBreak.target'))}</span>` : ''}
       ${fxAt('foe')}${dmgAt('foe', hp && hp.dmg ? hp.dmg.foe : 0)}
-      <img src="${foeSrc}" class="${foeFaceClass(foeSrc)}" alt="" onerror="this.onerror=null;this.src='${hp?.foes?.[0]?.boss ? bossFallback : 'img/spirit7.webp'}'">
+      <img src="${foeSrc}" class="${foeFaceClass(foeSrc)}" alt="" onerror="this.onerror=null;this.src='${hp?.foes?.[0]?.boss ? bossFallback : DEDICATED_SPIRIT_ART.spirit7}'">
       ${hp ? battleStatusHtml(hp.foes?.[0]) : ''}<span class="plate"><b>${esc(foe.name)}</b><span class="sub">${esc(foe.sub || '')}</span>
         ${bar(hp ? hp.foes?.[0]?.hp : 0, hp ? hp.foes?.[0]?.maxHp : 1, 'foe', 'กำลังใจ')}</span>
     </div>`}
@@ -3105,7 +3106,7 @@ function openTrial(initialError = '') {
   let trialError = initialError, courtPanel = null, kanClueResult = '', traitLessonPage = 0, fearUntil = 0, fearBusy = false, reaction = 'fear', trialClosed = false;
   const reactionTimers=[];
   let activeSoulPose = null, powerPose = null, powerPoseUntil = 0, powerPoseTimer = 0;   // powerPose: the "scared" drawing held while mirror / hypnosis plays
-  const baseSoulSrc = typeof s.sp === 'string' ? artUrl(s.sp) || `img/${s.sp}.webp` : `img/spirit${s.sp || 7}.webp`;
+  const baseSoulSrc = artUrl(soulKey(s.sp || 7)) || DEDICATED_SPIRIT_ART.spirit7;
   soulPoseAssets(baseSoulSrc).forEach(src => { const im = new Image(); im.src = src; });
   // P2: the three-page "read the name colour" lesson, once per save (after the first-warrant lesson)
   const traitLessonHtml = page => {
@@ -3272,7 +3273,7 @@ function openTrial(initialError = '') {
                onerror="this.onerror=null;this.src='${artUrl('hero-yama')}'">
           <span class="nm">${esc(HERO_NAME)}</span></div>
         <div class="fig foe${foePose ? ' has-soul-pose' : ''}${Date.now() < fearUntil ? reaction==='relief'?' is-relieved':' is-frightened' : ''}" data-cam="suspect"><img src="${esc(foeSrc)}" class="${trialSoulFaceClass(foeSrc)}" alt=""
-               onerror="this.onerror=null;this.src='img/spirit7.webp'">
+               onerror="this.onerror=null;this.src='${DEDICATED_SPIRIT_ART.spirit7}'">
           ${spiritNameHtml(g.spiritTrait?.(s), s.name || s.who)}
           <div class="soul-relief" aria-hidden="true"><i class="relief-tear left"></i><i class="relief-tear right"></i></div>
           <div class="soul-fear" aria-hidden="true"><i class="fear-gloom"></i><i class="fear-burst"></i><i class="fear-sweat s1"></i><i class="fear-sweat s2"></i><i class="fear-sweat s3"></i><i class="fear-tremble l"></i><i class="fear-tremble r"></i></div></div>
@@ -7790,7 +7791,7 @@ function openStation(k, emergency = false, atPractice = false) {
     const after = ok => { if (ok) { sfx('stamp'); if (mine()) panels(); refresh(); } return ok; };
     diag = mountDiagnosis({
       g, roomK: k, box: sheet,
-      portrait: m => artUrl(soulKey(m.sp || 7)) || 'img/spirit7.webp',
+      portrait: m => artUrl(soulKey(m.sp || 7)) || DEDICATED_SPIRIT_ART.spirit7,
       escorting: id => !!R?.prisonEscorting(id),
       onOpen: () => { pauseForDlg(); hud?.classList.add('diag-open'); R.lock(true); covered().forEach(el => el.inert = true); },
       onClose: () => {

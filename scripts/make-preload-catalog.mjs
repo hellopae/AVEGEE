@@ -18,6 +18,10 @@ for (const path of files) {
   if (!existsSync(path)) continue;
   // Cover authoring master is retained for edits; the game loads the compressed WebP.
   if (path === 'img/cover-v4-full.png') continue;
+  // SR1 keeps the original portraits and cutscenes on disk for comparison.
+  if (/^img\/(?:soul-(?:boy|deva|gen|girl|lord|monk|nun|nurse|pol|recruit|star)|spirit(?:10|[1-9]))\.webp$/.test(path) ||
+      path === 'img/deva-intro/deva-intro-th-beggar-v2.webp' ||
+      path === 'img/z3-events/cut-arrive-west.webp') continue;
   // Only preload the corrected animation; authoring sources stay outside the catalog.
   if (path.startsWith('img/yama-sword-v1/') || path === 'img/yama-sword-v2/hero-yama-th-sword.webp') continue;
   // The Canvas rig supplies normal and Fang slashes. Frame sheets remain available on demand for previews and fallbacks.
