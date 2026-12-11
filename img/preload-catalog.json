@@ -185,7 +185,24 @@
     "img/ui/icon-defend-shield.webp",
     "img/ui/alert-mark.webp",
     "img/ui/result-banner-v1.webp",
-    "img/ui/result-glow-v1.webp"
+    "img/ui/result-glow-v1.webp",
+    "img/enemy-walk-vertical/mob-bot.webp",
+    "img/enemy-walk-vertical/mob-bug.webp",
+    "img/enemy-walk-vertical/mob-cyber-brute.webp",
+    "img/enemy-walk-vertical/mob-cyber-guard.webp",
+    "img/enemy-walk-vertical/mob-cyber-lancer.webp",
+    "img/enemy-walk-vertical/mob-gaki.webp",
+    "img/enemy-walk-vertical/mob-hitodama.webp",
+    "img/enemy-walk-vertical/mob-kasha.webp",
+    "img/enemy-walk-vertical/mob-krahang.webp",
+    "img/enemy-walk-vertical/mob-nukekubi.webp",
+    "img/enemy-walk-vertical/mob-pop.webp",
+    "img/enemy-walk-vertical/mob-pret.webp",
+    "img/enemy-walk-vertical/mob-pret2.webp",
+    "img/enemy-walk-vertical/mob-skeleton.webp",
+    "img/enemy-walk-vertical/mob-tanee.webp",
+    "img/enemy-walk-vertical/mob-werewolf.webp",
+    "img/enemy-walk-vertical/mob-worm.webp"
   ],
   "zones": {
     "th": [
