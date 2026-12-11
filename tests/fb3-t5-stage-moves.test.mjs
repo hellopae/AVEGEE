@@ -12,7 +12,7 @@ import { bossWalkEnds, Z1_STORIES, NOTICES, SITA } from '../src/z1-events.js';
 import { breachApproachActors, breachCrowdActors, swayPose, BREACH_CROWD_POINTS } from '../src/breach-approach.js';
 import { frontierWalkable } from '../src/frontier-navigation.js';
 import { foeNeedsMirror, teamNeedsMirror, trialSoulNeedsMirror } from '../src/battle-facing.js';
-import { buildLocked, unlockedAtLevel, lockedByEvent, EVENT_UNLOCKS } from '../src/unlocks.js';
+import { buildLocked, buildLockLabel, lockedByEvent, EVENT_UNLOCKS, Z1_BUILD_PLAN } from '../src/unlocks.js';
 import { t } from '../src/i18n.js';
 globalThis.document = { documentElement:{} };
 globalThis.Image = class { set src(value) {} };
@@ -153,7 +153,7 @@ test('F5: the Mirror Tower opens when the lamp is in Yama\'s hands - at any rank
   assert.equal(g.build('krajok'), true);
   assert.deepEqual(g.notices.filter(n => n.startsWith('lamp-')), ['lamp-received'], 'the lamp window, then the tower window');   // FB3-T8 (Dale): ONE window - the lamp window carries the tower sentence
   // the table: still listed for the order, no longer announced at rank 5
-  assert.deepEqual(unlockedAtLevel(5), ['lokan']); assert.equal(lockedByEvent('krajok'), true); assert.equal(lockedByEvent('lokan'), false);
+  assert.deepEqual(Z1_BUILD_PLAN.filter(p => p.lv === 5).map(p => p.k), ['lokan']); assert.equal(lockedByEvent('krajok'), true); assert.equal(lockedByEvent('lokan'), false);
   assert.equal(Object.keys(EVENT_UNLOCKS).join(), 'krajok');
 });
 
@@ -180,6 +180,7 @@ test('F5: the tower window exists in Thai and English, and nothing the player re
   assert.equal(t('unlock.towerEvent'), 'เปิดหลังได้ตะเกียงวิเศษ');   // FB3-T8: Claudy ruling 3 - the real condition
   const ui = src('src/ui.js');
   assert.ok(!/หอส่องกรรม[^\n]{0,40}ขั้น 5/.test(ui) && !/ขั้น 5[^\n]{0,40}หอส่องกรรม/.test(ui.replace(/ตั้งแต่ขั้น 5 เติมเต็ม/, '')), 'no "tower ... rank 5" left in ui.js');
-  for (const f of ['src/scene.js', 'src/town-map.js']) assert.match(src(f), /lockedByEvent\(/);
-  assert.match(src('src/ui.js'), /lockedByEvent\(k\)\?t\('unlock\.towerEvent'\)/);
+  for (const f of ['src/scene.js', 'src/town-map.js']) assert.match(src(f), /buildLockLabel\(/);
+  assert.match(ui, /buildLockLabel\(g,k\)/);
+  assert.equal(buildLockLabel(game(), 'krajok'), t('unlock.towerEvent'));
 });

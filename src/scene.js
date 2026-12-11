@@ -49,7 +49,7 @@ import { buildWalk,canWalk } from './walk.js?v=k1d';
 import { walkDirection } from './walk-direction.js';
 import { escortCrewPosition, soulWalkPosition } from './escort.js';
 import { t as tr } from './i18n.js';
-import { lockedByEvent } from './unlocks.js';
+import { buildLockLabel } from './unlocks.js';
 import { cityFireOn, gateControlled, drawCityFire, drawControlledMark } from './city-fire.js';   // FB3-L4 / L5
 import { drawWatsonScan, stopWatsonScan } from './watson-scan.js?v=scan-v1';
 import { waitingEvents } from './npc-stand.js';
@@ -1164,11 +1164,11 @@ export function nearBuild(g, x, y) {
  *  (ชุดที่ 10 คุณเป้ 25 ก.ย. 2569 ข้อ E3 — เดิมกรอบคลิกจริงคือ def.hit ที่ระดับพื้น แต่ป้ายลอยอยู่
  *  เหนือหัวตัวละคร cy = def.y-122 ซึ่งบางหลัง (โดยเฉพาะหลังเตี้ย/แคบ) ป้ายลอยพ้นกรอบ def.hit ไปเลย
  *  ผู้เล่นเห็นป้าย "กดตรงนี้" แล้วกดตรงป้ายจริง ๆ แต่กรอบคลิกจริงอยู่คนละที่ กดเท่าไหร่ก็ไม่ติด) */
-/** P1: ข้อความป้ายสร้าง — ล็อกอยู่ (level ยังไม่ถึง) / แนะนำถัดไป / ปกติ · ใช้ร่วมกันทั้งวาดและเช็คคลิก */
+/** P1: ข้อความป้ายสร้าง — ล็อกอยู่ / แนะนำถัดไป / ปกติ · ใช้ร่วมกันทั้งวาดและเช็คคลิก */
 function promptInfo(g, def, afford) {
   const locked = !!g?.buildLocked?.(def.k), rec = !locked && g?.recommendedBuild?.() === def.k;
   const l1 = `${rec ? '★ ' : ''}${def.glyph} ${def.name}`;
-  const l2 = locked ? `🔒 ${lockedByEvent(def.k) ? tr('unlock.towerEvent') : tr('unlock.lockedAt', { n: g.buildUnlockLv(def.k) })}`
+  const l2 = locked ? `🔒 ${buildLockLabel(g, def.k)}`
     : afford ? `⚒ กดตรงนี้เพื่อสร้าง — ${def.cost} เบี้ยกรรม` : `🔒 ต้องมี ${def.cost} เบี้ยกรรม`;
   return { l1, l2, locked, rec, afford };
 }

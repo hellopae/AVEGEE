@@ -40,9 +40,14 @@ test('P7 krata-qte: no Thai string literals left in code (comments aside); every
   setLang('th');
 });
 
-test('P7 P1 copy: unlock labels say ขั้น (matches the profile card), tea desc matches step(), no Lv. on lock badges',()=>{
-  setLang('th');assert.equal(t('unlock.lockedAt',{n:3}),'ปลดล็อกที่ขั้น 3');
-  setLang('en');assert.equal(t('unlock.lockedAt',{n:3}),'Unlocks at rank 3');setLang('th');
+test('P7 P1 copy: unlock labels name the event or verdict count in Thai and English, and tea desc matches step()',()=>{
+  setLang('th');
+  assert.equal(t('unlock.afterEvent',{ev:'วิญญาณแหกคุก'}),'เปิดหลังเหตุการณ์ "วิญญาณแหกคุก"');
+  assert.equal(t('unlock.afterCases',{n:11,done:10}),'เปิดเมื่อตัดสินครบ 11 คดีในโซนแรก (10/11)');
+  setLang('en');
+  assert.equal(t('unlock.afterEvent',{ev:'Prison break'}),'Opens after "Prison break"');
+  assert.equal(t('unlock.afterCases',{n:11,done:10}),'Opens after 11 verdicts in the first zone (10/11)');
+  setLang('th');
   assert.doesNotMatch(read('src/ui.js'),/'🔒 Lv\.'/);assert.doesNotMatch(read('src/town-map.js'),/🔒 Lv\./);
   assert.match(read('src/data.js'),/ที่พักของยมบาทและยมทูต · สร้างเสร็จแล้วนอนฟื้นบารมีได้เลย/);
 });

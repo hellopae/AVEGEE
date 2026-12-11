@@ -87,14 +87,14 @@ test('construction sign: small, and reads "กำลังก่อสร้า�
   assert.match(sc, /d\.bx, by - 8, BUILD_LABEL_SIZE, '#ffe7c4', 3\)/, 'label size 7 (FB3-MP1; was 10, 14 before)');
 });
 
-test('locked build site is a lettered plaque with a lock: "ปลดล็อกที่ขั้น N", not a grey box', () => {
+test('locked Sword Forest shows a lettered plaque and padlock naming the prison break', () => {
   const g = game('th', 1);
   const calls = [];
   const grad = { addColorStop() {} };
   const ctx = new Proxy({}, { get: (t, k) => k === 'createLinearGradient' ? () => grad : k === 'measureText' ? s => ({ width: String(s).length * 7 }) : k in t ? t[k] : (...a) => { calls.push([k, ...a]); }, set: (t, k, v) => { t[k] = v; return true; } });
   drawTownGround(ctx, g, 1000);
   const texts = calls.filter(c => c[0] === 'fillText').map(c => c[1]);
-  assert.ok(texts.some(s => /^ปลดล็อกที่ขั้น \d+$/.test(s)), 'plaque text present: ' + JSON.stringify(texts.slice(0, 6)));
+  assert.ok(texts.includes('เปิดหลังเหตุการณ์ "วิญญาณแหกคุก"'), 'plaque text present: ' + JSON.stringify(texts.slice(0, 6)));
   assert.ok(!texts.some(s => /^🔒/.test(s)), 'old emoji box label is gone');
   assert.ok(calls.some(c => c[0] === 'arc'), 'padlock shackle drawn');
   assert.ok(calls.some(c => c[0] === 'quadraticCurveTo'), 'crest drawn');

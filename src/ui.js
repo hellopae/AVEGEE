@@ -35,7 +35,7 @@ import { isMeleeAction, planDash, dashTiming, createDashSequence } from './battl
 import {pendingBossGuideGrant,acknowledgeBossGuideGrant,bossPierRetired,bossGuideCombatant} from './boss-guides.js';
 import {bossJusticeCase,bossJusticeActors,bossJusticeActive,bossJusticeStations,bossJusticeCrew,bossJusticeAnswer,interrogateBoss,mirrorBoss,sentenceBoss,releaseBoss} from './boss-justice.js';
 import {workerSupplyBlocked,bindWorkersPanel,canteenPanelHtml} from './worker-ui.js';
-import {BUILD_PLAN,hireRank,recommendedHire,unlockedAtLevel,lockedByEvent} from './unlocks.js';
+import {BUILD_PLAN,hireRank,recommendedHire,buildLockLabel} from './unlocks.js';
 import {mountInterrogationStyles,spiritNameHtml,keeperCurrentJob,keeperBlockLabel,keeperSuitText,keeperCaseGuideHtml,pressReaction,kanOrbHtml,bindKanClue,teamReportsHtml,bindTeamReports,onceFeedbackDismiss} from './interrogation-ui.js';
 mountInterrogationStyles();
 import { koTrackOf, koPhase, koClass, koSince, hasKoPose, foeKoKey } from './battle-ko.js';
@@ -804,7 +804,7 @@ function drawTab() {
       + `<div style="font-size:var(--text-xs);color:var(--muted-foreground);margin:12px 0 6px">
            สถานีทัณฑ์ — <b>สร้างแนวไหน สำนวนแนวนั้นถึงจะถูกส่งเข้าคิว</b><br>
            ตอนนี้โซนนี้รับได้: ${g.activeTags().map(t => `<span class="tag" style="background:${SINS[t].color}22;color:${SINS[t].color}">${SINS[t].name}</span>`).join(' ') || 'ยังไม่มีเลย'}</div>`
-      + [...STATIONS.filter(s => s.cost > 0)].sort((a, b) => g.buildUnlockLv(a.k) - g.buildUnlockLv(b.k) || BUILD_PLAN.findIndex(p => p.k === a.k) - BUILD_PLAN.findIndex(p => p.k === b.k)).map(s => {
+      + [...STATIONS.filter(s => s.cost > 0)].sort((a, b) => BUILD_PLAN.findIndex(p => p.k === a.k) - BUILD_PLAN.findIndex(p => p.k === b.k)).map(s => {
         const built = g.stations.some(x => x.def.k === s.k);
         const bt = g.availableBuilder(), builderBusy = !bt&&!g.workers().length;
         const lockedS = !built && g.buildLocked(s.k), recS = !built && g.recommendedBuild() === s.k;
@@ -815,7 +815,7 @@ function drawTab() {
             <div>${s.tags.length ? 'ตรงกรรม: ' + s.tags.map(t => SINS[t].name).join(' · ') : 'ไม่ใช้ลงทัณฑ์'}</div>
             ${!built && open.length ? `<div style="color:var(--gold)">สร้างแล้วจะเริ่มมีสำนวน "${open.join(' · ')}" ส่งเข้าคิว</div>` : ''}</span>
           <button class="sm" data-build="${s.k}" ${built || lockedS || g.coin < s.cost || builderBusy ? 'disabled' : ''}
-            ${!built && !lockedS && builderBusy ? `title="${esc(g.builders().length ? 'ช่างทุกคนติดงานอื่นอยู่' : 'ต้องจ้างช่างก่อน')}"` : ''}>${built ? 'สร้างแล้ว' : lockedS ? '🔒 ' + buildLockHint(s.k) : builderBusy ? 'ช่างไม่ว่าง' : 'สร้าง ' + s.cost}</button>
+            ${!built && !lockedS && builderBusy ? `title="${esc(g.builders().length ? 'ช่างทุกคนติดงานอื่นอยู่' : 'ต้องจ้างช่างก่อน')}"` : ''}>${built ? 'สร้างแล้ว' : lockedS ? '🔒 ' + esc(buildLockHint(s.k)) : builderBusy ? 'ช่างไม่ว่าง' : 'สร้าง ' + s.cost}</button>
         </div>`;
       }).join('');
     const bl = $('#buylotus'); if (bl) bl.onclick = () => { g.buy('lotus'); refresh(); };
@@ -2679,8 +2679,8 @@ function openHelp(initialTab = 'guide', fromTrial = false, caseGuide = '') {
           ข้างในคือทุกคำตัดสินที่ผิดพลาดและวิญญาณที่กลับมาอีกครั้ง</li>
       <li><b>สถานีที่มี = สำนวนที่จะได้รับ</b> — โซนนี้รับได้เฉพาะกรรมที่ท่านมีที่ลง
           มีแต่กระทะทองแดง ก็มีแต่คดีฉ้อโกงกับมัวเมา · สร้างป่าดาบเพิ่ม คดีฆ่า/ทำร้ายกับวจีทุจริตถึงจะเริ่มเข้าคิว
-          · ที่ลงใหม่<b>ปลดล็อกทีละขั้น</b> แนะนำเริ่มจากศาลาน้ำชา → ป่าดาบ (ขั้น 2) → ประตูสวรรค์ (ขั้น 3) ·
-          ที่ยังล็อกจะเห็นเป็นเงาพร้อมบอกว่าปลดล็อกที่ขั้นไหน
+          · สถานีลงทัณฑ์<b>ปลดล็อกตามเหตุการณ์และจำนวนคดีในโซนแรก</b> แนะนำสร้างศาลาน้ำชา แล้วตามด้วยป่าดาบและประตูสวรรค์เมื่อปลดล็อก
+          สถานีที่ยังล็อกจะแสดงเงาและป้ายบอกเงื่อนไข
           (แท็บ <b>ก่อสร้าง</b> บอกไว้ทุกหลังว่าสร้างแล้วเปิดแนวไหน)</li>
       <li><b>เลื่อนขั้นด้วย EXP</b> — พญายมให้ดาว 0–5 ดวงทุกคดี ทุกคำตัดสินได้ EXP ตามคะแนน
           ทุกศึกที่ชนะก็ได้ EXP สะสมถึงเกณฑ์แล้วเลื่อนขั้น · ห้าดาวยัง<b>ลดกรรมของท่าน</b>ให้ด้วยครั้งละ ${KARMA_RELIEF.star5}</li>
@@ -7257,7 +7257,7 @@ function openStation(k, emergency = false, atPractice = false) {
         const needSawan = x.repentant && !g.stations.some(s => s.def.k === 'sawan' && !s.build);
         const status = x.inspected ? t(x.repentant ? 'room.repentant' : 'room.notRepentant')
           : ready ? '' : t('room.wait').replace('{n}', (x.readyAt ?? x.until) - g.tick);
-        const label = `#${String(x.soul.id).padStart(3, '0')} ${name}${status ? ` · ${esc(status)}` : ''}${needSawan ? ` · ${esc(t('room.needSawan'))}${g.buildLocked('sawan') ? ` (${esc(t('unlock.lockedAt', { n: g.buildUnlockLv('sawan') }))})` : ''}` : ''}`;
+        const label = `#${String(x.soul.id).padStart(3, '0')} ${name}${status ? ` · ${esc(status)}` : ''}${needSawan ? ` · ${esc(t('room.needSawan'))}${g.buildLocked('sawan') ? ` (${esc(buildLockHint('sawan'))})` : ''}` : ''}`;
         return drow(`prison:${x.soul.id}`, name, label, x.inspected
           ? `<button class="btn-gold" data-prison-send="${x.soul.id}" ${!R?.prisonEscorting(x.soul.id) && (!x.repentant || !needSawan) ? '' : 'disabled'}>${esc(t(x.repentant ? 'room.toGate' : 'room.toQueue'))}</button>`
           : `<button class="btn-gold" data-prison-check="${x.soul.id}" ${ready ? '' : 'disabled'}>${esc(t('room.niraCheck'))}</button>`);
@@ -7920,7 +7920,7 @@ function openStation(k, emergency = false, atPractice = false) {
   // (close ยิงแบบ async · ใบที่ปิดไปตอน openDlg จะมาถึงหลังกล่องใหม่เปิด แล้วเก็บของใหม่ทิ้ง)
 }
 
-function buildLockHint(k){return k==='canteen'&&g.buildLocked(k)?t('unlock.canteenBoss'):lockedByEvent(k)?t('unlock.towerEvent'):t('unlock.lockedAt',{n:g.buildUnlockLv(k)});}
+function buildLockHint(k){return k==='canteen'&&g.buildLocked(k)?t('unlock.canteenBoss'):buildLockLabel(g,k);}
 function openBuild(def) {
   const worker = g.availableBuilder();
   const zoneBlock = g.zone === 'west' && g.zoneEventStatus('westHypnotized') !== 'cleared' ? t('build.westBlocked')
@@ -7953,8 +7953,7 @@ function openLevelUp(lv) {
   const prev = LEVELS[g.level - 2];
   const zonesNew = g.pendingZoneOpen || [];
   g.pendingZoneOpen = null;                 // บอกในกล่องนี้แล้ว ไม่ต้องเด้งซ้ำอีกกล่อง
-  // P1: สถานที่ลงทัณฑ์ที่เพิ่งปลดล็อก — แจ้งในกล่องเลื่อนขั้นนี้ครั้งเดียว + ชี้ว่าแนะนำสร้างอะไรถัดไป
-  // FB3-MP6: what a rank opens is told in its own notice window per building (game.js checkLevel -> 'build-open-<k>'), so the level-up window no longer repeats it
+  // Construction unlocks are announced by their own notices.
   const unlockRows = [];
   const nextBuild = STATIONS.find(x => x.k === g.recommendedBuild());
   if (nextBuild) unlockRows.push({ g: '★', t: t('unlock.next', { name: nextBuild.name }), d: t('unlock.why.' + nextBuild.k) });

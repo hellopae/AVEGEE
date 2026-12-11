@@ -1,58 +1,69 @@
-// P1 (คุณเป้ 22 ต.ค. 2569) — ช่วงต้นเกม: สถานที่ลงทัณฑ์ปลดล็อกทีละ level + ลำดับแนะนำสร้าง/จ้าง
-// "ไม่งั้นผู้เล่นจะไม่รู้ว่าควรสร้างอันไหนก่อน แนะนำให้เริ่มจาก ศาลาน้ำชา ป่าดาบ ประตูสวรรค์"
-//
-// ไฟล์นี้เป็นตารางล้วน ๆ ไม่แตะ state — game.js / ui.js / scene.js อ่านจากที่นี่ที่เดียว
-// กฎสำคัญ: ล็อกเฉพาะ "การสั่งสร้างใหม่" (g.build) · อาคารที่สร้างไปแล้ว (เซฟเก่า) ยังอยู่และใช้ได้เสมอ
-// เพราะ g.stations ไม่ผูกกับ level เลย · level ใช้ g.level (ขั้นของยมบาท ที่เกมใช้อยู่แล้ว — LEVELS ใน data.js)
+import { ZONE_EVENTS } from './data.js';
+import { getLang, t } from './i18n.js';
 
 /** ตารางปลดล็อก เรียงตามลำดับที่แนะนำให้สร้าง
- *  lv = ขั้นยมบาทที่ต้องถึงก่อนสั่งสร้างได้ · key ใช้ต่อท้าย unlock.why.<k> ใน i18n */
+ *  ev/cases = เงื่อนไขในโซน 1 · lv = ขั้นสำรองสำหรับสถานีลงทัณฑ์ */
 export const BUILD_PLAN = Object.freeze([
   { k:'krata',  lv:1 },   // โซน 1 มีให้ตั้งแต่เริ่ม · โซนอื่นสร้างเป็นที่ลงทัณฑ์แห่งแรก
   { k:'tea',    lv:1 },   // ศาลาน้ำชา — ที่นอนพัก (ไม่ต้องซื้อเตียงแยกแล้ว)
-  { k:'dab',    lv:2 },   // ป่าดาบ — ฆ่า/ทำร้าย + วจีทุจริต
-  { k:'sawan',  lv:3 },   // ประตูสวรรค์ — ปิดวงจรคดี ดวงบริสุทธิ์/สำนึกแล้ว
-  { k:'ngiw',   lv:4 },   // ดงต้นงิ้ว — ผิดกาม
-  { k:'lan',    lv:4 },   // ลานตรากตรำ — เบียดเบียน
-  { k:'lokan',  lv:5 },   // โลกันตนรก — อกตัญญู
+  { k:'dab',    lv:2, ev:'prisonBreak' },   // ป่าดาบ — ฆ่า/ทำร้าย + วจีทุจริต
+  { k:'sawan',  lv:3, ev:'devaTest' },   // ประตูสวรรค์ — ปิดวงจรคดี ดวงบริสุทธิ์/สำนึกแล้ว
+  { k:'ngiw',   lv:4, ev:'frontierBreach' },   // ดงต้นงิ้ว — ผิดกาม
+  { k:'lan',    lv:4, ev:'frontierBreach' },   // ลานตรากตรำ — เบียดเบียน
+  { k:'lokan',  lv:5, cases:11 },   // โลกันตนรก — อกตัญญู
   { k:'krajok', lv:5 },   // หอส่องกรรม — เติมกระจกวิเศษ
   { k:'canteen',lv:1 },   // โรงอาหาร — สั่งข้าวปั้นที่เคาน์เตอร์
 ]);
 
-const LV = Object.fromEntries(BUILD_PLAN.map(p => [p.k, p.lv]));
+const PLAN_BY_KEY = Object.fromEntries(BUILD_PLAN.map(p => [p.k, p]));
+export const Z1_BUILD_PLAN = Object.freeze(BUILD_PLAN.filter(p => p.ev || p.cases));
 
-/** FB3-T5 (owner 26 Nov): the Mirror Tower no longer waits for rank 5 - it recharges the Magic Lamp, so it opens the moment Sita's lamp is in Yama's hands
- *  (the end of her / Hanuman's case). A save that already holds the lamp opens at load. `lv` in BUILD_PLAN is kept only for the order of the list. */
+/** FB3-T5: the Mirror Tower opens with Sita's lamp, including in saves that already hold it. */
 export const EVENT_UNLOCKS = Object.freeze({ krajok:g => !!g.magic?.lamp?.owned });
 
-/** true = this station opens by a story beat, not by a rank (its lock label must not say "rank N") */
-export const lockedByEvent = k => !!EVENT_UNLOCKS[k];
+export const lockedByEvent = k => !!(EVENT_UNLOCKS[k] || PLAN_BY_KEY[k]?.ev);
+export const buildUnlockLv = k => PLAN_BY_KEY[k]?.lv ?? 1;
 
-/** ขั้นที่ปลดล็อกสถานีนี้ — สถานีที่ไม่อยู่ในตาราง (หอทะเบียน/ตะราง ฯลฯ) ไม่ล็อก */
-export const buildUnlockLv = k => LV[k] ?? 1;
-
-/** ล็อกอยู่ไหม — สร้างแล้วถือว่าไม่ล็อก (เซฟเก่าที่สร้างไปก่อน level ถึงต้องใช้ได้ต่อ) */
+/** ล็อกเฉพาะการสั่งสร้าง อาคารที่มีอยู่แล้วใช้ได้เสมอ */
 export function buildLocked(g, k) {
   if (g.stations.some(s => s.def.k === k)) return false;
   if(k==='canteen'&&!(g.zoneEvents?.th?.frontierBreach==='cleared'||g.bossCleared?.th))return true;
   if (EVENT_UNLOCKS[k]) return !EVENT_UNLOCKS[k](g);
-  return (g.level || 1) < buildUnlockLv(k);
+  const plan = PLAN_BY_KEY[k];
+  if ((g.level || 1) >= buildUnlockLv(k)) return false;
+  if (plan?.ev || plan?.cases) {
+    const events = g.zoneEvents?.th;
+    if (g.bossCleared?.th || events?.thBorderBoss === 'cleared') return false;
+    if (plan.ev) return events?.[plan.ev] !== 'cleared';
+    return (g.zoneCases?.th || 0) < plan.cases;
+  }
+  return true;
 }
 
-/** สถานีที่แนะนำให้สร้างถัดไป — ตัวแรกในตารางที่ยังไม่มีในโซนนี้ · ถ้าตัวนั้นยังล็อกอยู่ด้วยขั้น = ไม่แนะนำอะไร (ถ้าล็อกด้วยเหตุการณ์เนื้อเรื่อง ข้ามไปตัวถัดไป)
- *  (ไม่ข้ามไปแนะนำตัวหลังที่ปลดล็อกแล้ว เพราะลำดับคือสิ่งที่คุณเป้ต้องการสื่อ) */
+/** ชื่อสองภาษาของเหตุการณ์ที่ต้องผ่านก่อนสร้างสถานี */
+export function waitingBuildEvent(g, k) {
+  const key = PLAN_BY_KEY[k]?.ev;
+  return key && buildLocked(g, k) ? ZONE_EVENTS.th.find(e => e.k === key) : undefined;
+}
+
+export function buildLockLabel(g, k) {
+  const event = waitingBuildEvent(g, k);
+  if (event) return t('unlock.afterEvent', { ev:event.title[getLang()] });
+  const cases = PLAN_BY_KEY[k]?.cases;
+  if (cases) return t('unlock.afterCases', { n:cases, done:g.zoneCases?.th || 0 });
+  if (EVENT_UNLOCKS[k]) return t('unlock.towerEvent');
+  return t('unlock.lockedAt', { n:buildUnlockLv(k) });
+}
+
+/** แนะนำตามลำดับตาราง ข้ามสถานีที่รอเนื้อเรื่องหรือจำนวนคดี */
 export function recommendedBuild(g) {
   for (const p of BUILD_PLAN) {
     if (g.stations.some(s => s.def.k === p.k)) continue;
-    // FB3-L6 (Dale, T5 review): a station that waits for a STORY beat (the Mirror Tower, until the lamp) must not stop the list - skip it and recommend the next one; a station that waits for a rank still stops it
-    if (EVENT_UNLOCKS[p.k] && buildLocked(g, p.k)) continue;
-    return buildLocked(g, p.k) ? null : p.k;
+    if (!buildLocked(g, p.k)) return p.k;
+    if (!lockedByEvent(p.k) && !p.cases) return null;
   }
   return null;
 }
-
-/** สถานีที่เพิ่งปลดล็อกพอดีที่ขั้นนี้ (ใช้ในหน้าต่างเลื่อนขั้น) */
-export const unlockedAtLevel = lv => BUILD_PLAN.filter(p => p.lv === lv && p.lv > 1 && !EVENT_UNLOCKS[p.k]).map(p => p.k);   // the tower opens with the lamp, not with a rank
 
 // ---------- ลำดับแนะนำจ้าง ----------
 // ผูกกับลำดับอาคารด้านบน — ดูเหตุผลเต็มในรายงาน Output/Toby/2026-10-22-avegee-p1-early-game.md
