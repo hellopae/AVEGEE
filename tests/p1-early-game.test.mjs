@@ -1,27 +1,26 @@
-// P1 (22 ต.ค. 2569) — ช่วงต้นเกม: ปลดล็อกสถานที่ทีละขั้น · นอนเมื่อสร้างศาลาน้ำชา · ลำดับแนะนำจ้าง · ตัดปุ่มงานบริหารออกจากโปรไฟล์
+// P1 (22 ต.ค. 2569) — ช่วงต้นเกม: ปลดล็อกสถานที่ตามความคืบหน้า · นอนเมื่อสร้างศาลาน้ำชา · ลำดับแนะนำจ้าง · ตัดปุ่มงานบริหารออกจากโปรไฟล์
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createGame } from '../src/game.js';
 import { STATIONS, CREW } from '../src/data.js';
 import { CASES_BY_ZONE, isPure } from '../src/cases.js';
-import { BUILD_PLAN, HIRE_PLAN, buildUnlockLv, unlockedAtLevel, hireRank, recommendedHire } from '../src/unlocks.js';
+import { BUILD_PLAN, HIRE_PLAN, buildUnlockLv, hireRank, recommendedHire } from '../src/unlocks.js';
 
 globalThis.Image ??= class {};
 const game = () => { const g = createGame(); g.save = () => true; g.onChange = () => {}; g.coin = 100000; return g; };
 const finish = (g, k) => { const st = g.stations.at(-1); assert.equal(st.def.k, k); st.build = 0; st.buildWait = false; g.crewOf('taan').buildK = null; g.crewOf('dam') && (g.crewOf('dam').buildK = null); };
 
-test('unlock table: tea Lv1 -> dab Lv2 -> sawan Lv3 -> ngiw/lan Lv4 -> lokan/krajok Lv5, every plan entry is a real buildable station', () => {
+test('unlock table: recommended order, legacy ranks and real buildable stations', () => {
   assert.deepEqual(BUILD_PLAN.map(p => p.k), ['krata', 'tea', 'dab', 'sawan', 'ngiw', 'lan', 'lokan', 'krajok', 'canteen']);
   assert.deepEqual(BUILD_PLAN.map(p => p.lv), [1, 1, 2, 3, 4, 4, 5, 5, 1]);
   for (const p of BUILD_PLAN) assert.ok(STATIONS.find(s => s.k === p.k && s.cost > 0), p.k);
   // every buildable station is covered by the plan (nothing silently unlocked at Lv1)
   assert.deepEqual(STATIONS.filter(s => s.cost > 0).map(s => s.k).sort(), BUILD_PLAN.map(p => p.k).sort());
   assert.equal(buildUnlockLv('sala'), 1); assert.equal(buildUnlockLv('tarang'), 1);
-  assert.deepEqual(unlockedAtLevel(1), []); assert.deepEqual(unlockedAtLevel(2), ['dab']); assert.deepEqual(unlockedAtLevel(4), ['ngiw', 'lan']);
 });
 
-test('g.build refuses a locked station without charging, and accepts it the moment the level is reached', () => {
+test('g.build refuses a locked station without charging, and accepts it the moment the Zone 1 requirement is met', () => {
   const g = game();
   assert.equal(g.level, 1);
   for (const [k, lv] of [['dab', 2], ['sawan', 3], ['ngiw', 4], ['lan', 4], ['lokan', 5], ['krajok', 5]]) {   // krajok: lv 5 is only its place in the list - FB3-T5: it opens with Sita's lamp
@@ -32,10 +31,16 @@ test('g.build refuses a locked station without charging, and accepts it the mome
   assert.equal(g.buildLocked('tea'), false);
   assert.equal(g.hire('dam'), true);
   assert.equal(g.build('tea'), true); finish(g, 'tea');
-  g.level = 2; assert.equal(g.build('dab'), true); finish(g, 'dab');
-  g.level = 3; assert.equal(g.build('sawan'), true); finish(g, 'sawan');
-  g.level = 4; assert.equal(g.build('ngiw'), true); finish(g, 'ngiw'); assert.equal(g.build('lan'), true); finish(g, 'lan');
-  g.level = 5; assert.equal(g.build('lokan'), true); finish(g, 'lokan');
+  g.zoneEvents.th = { prisonBreak:'cleared' };
+  assert.equal(g.build('dab'), true); finish(g, 'dab');
+  g.zoneEvents.th.devaTest = 'cleared';
+  assert.equal(g.build('sawan'), true); finish(g, 'sawan');
+  g.zoneEvents.th.frontierBreach = 'cleared';
+  assert.equal(g.build('ngiw'), true); finish(g, 'ngiw'); assert.equal(g.build('lan'), true); finish(g, 'lan');
+  g.zoneCases.th = 11;
+  assert.equal(g.build('lokan'), true); finish(g, 'lokan');
+  assert.equal(g.level, 1);
+  g.level = 5;
   assert.equal(g.build('krajok'), false, 'FB3-T5: rank 5 alone no longer opens the Mirror Tower'); g.giveLamp(); assert.equal(g.build('krajok'), true, '... the lamp does');
 });
 
@@ -60,10 +65,10 @@ test('recommended build follows tea -> dab -> sawan, never recommends a locked s
   const g = game();
   assert.equal(g.recommendedBuild(), 'tea');
   assert.equal(g.hire('dam'), true); assert.equal(g.build('tea'), true); finish(g, 'tea');
-  assert.equal(g.recommendedBuild(), null, 'dab is still locked at Lv1 — nothing to recommend');
-  g.level = 2; assert.equal(g.recommendedBuild(), 'dab');
+  assert.equal(g.recommendedBuild(), null, 'all remaining stations are still locked');
+  g.zoneEvents.th = { prisonBreak:'cleared' }; assert.equal(g.recommendedBuild(), 'dab');
   assert.equal(g.build('dab'), true); finish(g, 'dab');
-  assert.equal(g.recommendedBuild(), null); g.level = 3; assert.equal(g.recommendedBuild(), 'sawan');
+  assert.equal(g.recommendedBuild(), null); g.zoneEvents.th.devaTest = 'cleared'; assert.equal(g.recommendedBuild(), 'sawan');
   const fresh = game(); fresh.stations = fresh.stations.filter(s => ['sala', 'tarang'].includes(s.def.k));
   assert.equal(fresh.recommendedBuild(), 'krata');
 });

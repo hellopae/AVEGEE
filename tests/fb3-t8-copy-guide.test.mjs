@@ -74,7 +74,7 @@ test('Rae R2 wording, checked item by item (ก ข ค ช ซ ฌ ญ ฎ ฏ 
   }
   assert.equal(LIB_TEXT['team.duel'].th, 'ที่ประตู มีเพียงยามากับนิราที่เข้าไปได้'); assert.equal(LIB_TEXT['team.lord'].en, 'Yama · Nira · {guard} (freed from the spell)');
   // ฎ - "you can build X now" windows, kitchen help, the fireball hint
-  const b = NOTICES['build-open-dab']; assert.ok(b.text.endsWith('เดินไปที่ป้ายก่อสร้างบนแผนที่แล้วกดสร้างได้เลย')); assert.match(b.en.text, /^Yama has risen in rank, and the Sword Forest can now be built\. Walk to its building spot on the map and press build\.$/);
+  const b = NOTICES['build-open-dab']; assert.ok(b.text.endsWith('เดินไปที่ป้ายก่อสร้างบนแผนที่แล้วกดสร้างได้เลย')); assert.match(b.en.text, /^You can build the Sword Forest now\. Walk to its building spot on the map and press build\.$/);
   assert.match(both('g5.hintIdle')[0], /โดน 5 ครั้งชนะ พลาด 3 ครั้งแพ้$/); assert.match(both('g5.hintIdle')[1], /5 hits win, 3 misses lose\.$/);
   assert.match(both('canteen.help')[0], /^พ่อครัวปั้นข้าวเข้าคลังเสบียงเองทุก \{sec\} วินาที ได้ครั้งละ \{batch\} ห่อ/); assert.match(both('canteen.help')[1], /for \{price\} karma coins of ingredients/);
   for (const k of ['canteen.help.foreman', 'foreman.canteen.go']) assert.deepEqual(both(k), [k, k], k + ' is gone');

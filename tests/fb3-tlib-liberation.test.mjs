@@ -134,13 +134,14 @@ test('L5: the seized city burns while the lord is controlled (Zones 1-3 only), i
   assert.ok(!/drawImage\([^)]*fire/i.test(src('src/city-fire.js').replace(/glow|smoke/g, '')), 'no new picture of fire - flames are drawn in code');
 });
 
-test('L6: the build recommendation skips a station that waits for a story beat (the Mirror Tower, until the lamp) and goes on; a rank lock still stops it', () => {
+test('L6: the build recommendation skips a station that waits for a story beat (the Mirror Tower, until the lamp) and goes on', () => {
   const g = game(); g.level = 5; g.zoneEvents.th = { frontierBreach:'cleared' };
   g.stations = ['krata', 'tea', 'dab', 'sawan', 'ngiw', 'lan', 'lokan'].map(k => ({ def:STATIONS.find(d => d.k === k), crewK:null, intensity:3, fire:0, build:0, slots:[] }));
   assert.equal(g.buildLocked('krajok'), true); assert.equal(g.recommendedBuild(), 'canteen', 'tower locked by the story -> the next one (the canteen)');
   g.giveLamp(); assert.equal(g.recommendedBuild(), 'krajok', 'with the lamp the tower is the next');
   const low = game(); low.level = 2; low.stations = ['krata', 'tea', 'dab'].map(k => ({ def:STATIONS.find(d => d.k === k), crewK:null, intensity:3, fire:0, build:0, slots:[] }));
-  assert.equal(low.recommendedBuild(), null, 'a rank lock (the gate of heaven needs rank 3) still stops the list');
+  low.zoneCases.th = 11;
+  assert.equal(low.recommendedBuild(), 'lokan', 'event locks can be skipped to reach the case-count unlock');
 });
 
 test('L3: each guard release has its own deployed art and falls back to the gate scene', () => {

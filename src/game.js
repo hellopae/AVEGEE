@@ -71,7 +71,7 @@ import { migrateFinalEvent, nextFinalEncounter, winFinalEncounter, acknowledgeFi
 import { LEGACY_ITEM_IDS, PHOENIX_FEATHER, FINAL_EVENT, TEAM_PRESSURE, BOSS_BALANCE, BOSS_ULTIMATE, BOSS_ULTIMATE_RHYTHM, bossUltimateDue, WEAPONS, WEAPON_EFFECT_COOLDOWN, CHALLENGE_STORY_KEY, CHALLENGE_REST_WAVE, CHALLENGE_REPLAY, CHALLENGE_EXP, CHALLENGE_STAND, challengeKeyOf } from './data.js';
 import { ROSTER_VERSION, TEAM_LIMITS, ROSTER_BACKUP_KEY, rosterId, actorFromLegacy, snapshotRoster, teamIds, teamKeys, migrateRosterSave, syncRoster } from './roster.js';
 import { mirrorBeam } from './mirror-charge.js';
-import { buildLocked, buildUnlockLv, recommendedBuild, unlockedAtLevel } from './unlocks.js';
+import { buildLocked, buildUnlockLv, recommendedBuild, Z1_BUILD_PLAN } from './unlocks.js';
 import { authorityPunishmentCutscene } from './narrative-cutscenes.js';
 import { buildVerdictScene, buildVerdictReview } from './verdict-scene.js';
 import { calcRemorse, remorseOf, isRepentant } from './remorse.js';
@@ -812,6 +812,23 @@ const API = {
     this.queue = this.queue.filter(x => !mine(x) || this.storyCaseOwed() === 'devaMonk');
     this.courtArrivals = (this.courtArrivals || []).filter(a => this.queue.some(q => q.id === a.soulId));
   },
+  lockedZoneOneBuilds() {
+    return Z1_BUILD_PLAN.filter(p => this.buildLocked(p.k));
+  },
+  queueBuildOpenNotices(previouslyLocked) {
+    for (const { k } of previouslyLocked) {
+      if (this.buildLocked(k)) continue;
+      const def = STATIONS.find(s => s.k === k);
+      this.log(`🔓 ปลดล็อก${def.name} — สร้างได้แล้ว`, 'good');
+      this.queueNotice(`build-open-${k}`);
+    }
+  },
+  countZoneVerdict() {
+    const previouslyLocked = this.zone === 'th' ? this.lockedZoneOneBuilds() : [];
+    this.zoneCases[this.zone] = (this.zoneCases[this.zone] || 0) + 1;
+    this.queueBuildOpenNotices(previouslyLocked);
+  },
+
   /** Z1-EVENTS notice windows (case 5 nurse ledger, case 12 Sita arrival / Hanuman / PHANTOM-404). Persisted, shown once each by ui.js. */
   queueNotice(id) { if (!this.notices.includes(id) && !this.storySeen[`notice:${id}`]) this.notices.push(id); },
   ackNotice(id) {
@@ -835,7 +852,7 @@ const API = {
     if (i < 0 || !pickK || this.battle || this.over || this.zone !== 'th') return false;
     const [soul] = this.queue.splice(i, 1);
     this.cancelCourtArrival(soul.id);
-    this.casesDone++; this.zoneCases.th = (this.zoneCases.th || 0) + 1;
+    this.casesDone++; this.countZoneVerdict();
     this.storyCaseDone[SITA.caseKey] = true; this.sitaChoice = pickK;
     this.ledger.push({ id:soul.id, who:soul.who, tick:this.tick, over:0, short:0, karma:0, stars:5, score:null, tham:null,
       boss:'great', heaven:false, right:true, deserved:0, back:false, story:SITA.caseKey,
@@ -1636,7 +1653,7 @@ const API = {
     if (Number.isFinite(r.karma)) this.karma = clamp(this.karma + r.karma, 0, 100);
     if (Number.isFinite(r.score)) this.order = clamp(this.order + (r.score - 55) / 12, 0, 100);
     this.casesDone++; if (Number.isFinite(r.score)) this.scoreSum += r.score;
-    this.zoneCases[this.zone] = (this.zoneCases[this.zone] || 0) + 1;
+    this.countZoneVerdict();
     this.refreshZoneEvents(this.zone);
     // เป้าหมายสั้น ๆ รายสาขา: เปิดหลักฐานที่ซ่อนอยู่และตัดสินได้ดีสามคดี
     const goal = this.miniGoals[this.zone] ||= { truth:0, earned:false };
@@ -2346,6 +2363,7 @@ const API = {
   checkLevel() {
     const nx = LEVELS[this.level];              // เลเวลถัดไป (index = level เพราะ level เริ่มที่ 1)
     if (!nx || this.exp < nx.exp) return;
+    const previouslyLocked = this.lockedZoneOneBuilds();
     this.level++;
     // ของที่ได้ต้องจับต้องได้ทุกขั้น — พลังที่เพิ่งปลดล็อกต้องมีกระสุนติดมือทันที
     // ไม่งั้นผู้เล่นเห็นแค่ชื่อขั้นเปลี่ยน แล้วก็ยังกดอะไรใหม่ไม่ได้อยู่ดี
@@ -2365,11 +2383,7 @@ const API = {
     // เลเวลอัพปลดล็อกพลังนั้น ไม่ต้องรอ reload
     this.migrateBagCombatItems();
     this.log(`🎖️ เลื่อนขั้นเป็น "${nx.name}" — ${nx.bonus}`, 'good');
-    for (const k of unlockedAtLevel(this.level)) {       // P1: แจ้งปลดล็อกสถานที่ (ครั้งเดียวต่อขั้น — ขั้นขึ้นได้ครั้งเดียว)
-      const def = STATIONS.find(s => s.k === k);
-      if (def) this.log(`🔓 ปลดล็อก${def.name} — สร้างได้แล้วที่ขั้นนี้`, 'good');
-      if (def) this.queueNotice(`build-open-${k}`);   // FB3-MP6 (owner map8 map14): a notice window when Yama's rank opens a building - once per building (queueNotice keeps it in storySeen); only at the moment of the rank, so old saves are not told again
-    }
+    this.queueBuildOpenNotices(previouslyLocked);
     this.pendingLevel = nx;
     // การเดินทางปลดด้วยบอสประจำสาขา เลเวลใช้เพิ่มค่าพลังเท่านั้น
   },
@@ -3037,7 +3051,7 @@ const API = {
   // teaBeds ใน state/เซฟยังอยู่เป็นข้อมูลเก่า (เซฟที่เคยซื้อเตียงไว้ไม่เสียอะไร ไม่คืนเงิน) แต่ไม่มีใครอ่านเพื่อกั้นการนอนอีก
   /** นอนได้ไหม = ศาลาน้ำชาของโซนนี้สร้างเสร็จแล้ว */
   teaBedReady() { return this.stations.some(st => st.def.k === 'tea' && !st.build); },
-  /** สถานีนี้ยังล็อกอยู่ไหม (level ยังไม่ถึง และยังไม่เคยสร้าง) — เซฟเก่าที่สร้างไปแล้วไม่ล็อก */
+  /** สถานีนี้ยังล็อกอยู่ไหม — เซฟเก่าที่สร้างไปแล้วไม่ล็อก */
   buildLocked(k) { return buildLocked(this, k); },
   buildUnlockLv(k) { return buildUnlockLv(k); },
   /** สถานีที่แนะนำให้สร้างถัดไป (key) หรือ null */
@@ -4581,6 +4595,7 @@ const API = {
       if (B.kind === 'practice') { this.onChange(); return true; }
       // ชุด 28B — จำของก่อนรับรางวัล เพื่อสรุปให้หน้าต่างรางวัลจากส่วนต่างจริง (ไม่เดาแยกตามชนิดศึก)
       const before = { coin:this.coin, inv:{ ...this.inventory }, ab:{ ...this.abilities } };
+      const previouslyLocked = this.lockedZoneOneBuilds();
       if (this.isFinalBattle(B)) {
         const s = this.finalEventState(), id = B.encounter;
         const r = id === 'boss' ? FINAL_EVENT.bossReward : id.startsWith('minion:') ? FINAL_EVENT.waveRewards[B.wave - 1] : FINAL_EVENT.rulerReward;
@@ -4733,6 +4748,7 @@ const API = {
           weapons:B.challenge && B.reward?.weapon ? [B.reward.weapon] : [],
           abilities:Object.keys(this.abilities).filter(k => this.abilities[k] && !before.ab[k]) };
       }
+      this.queueBuildOpenNotices(previouslyLocked);
       this.gainExp(expGain, 'ต่อสู้');
       if (this.isFinalBattle(B)) { this.finalEvent.pendingReward = { ...B.summary, encounter:B.encounter }; this.persistFinalEvent(); }
       // Z2-EVENTS step 0: the win is written down the moment it is won. Before this, the result lived in memory until the "back to the zone" button
@@ -6097,7 +6113,7 @@ const API = {
     const def = STATIONS.find(s => s.k === k);
     if (!def || this.coin < def.cost) return false;
     if (this.stations.some(s => s.def.k === k)) return false;
-    if (this.buildLocked(k)) return false;            // P1: ยังไม่ถึงขั้นปลดล็อก
+    if (this.buildLocked(k)) return false;            // สถานียังไม่ปลดล็อก
     const before = this.activeTags();
     const helpers=zoneWorkers(this).length>0;
     const worker = helpers?null:this.availableBuilder();

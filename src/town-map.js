@@ -1,7 +1,7 @@
 // Zone 1 town presentation. Existing world coordinates, collision and save data stay authoritative.
 import { SCENE, STATIONS, SPOTS, FRONTIER } from './data.js';
 import { t } from './i18n.js';
-import { lockedByEvent } from './unlocks.js';
+import { buildLockLabel } from './unlocks.js';
 import { TOWN_HOUSES, TOWN_HOUSE_SITES, TOWN_SIZE } from './town-layout.js?v=k1d';
 import { drawContactAO, visibleBase } from './town-shade.js?v=l1';
 import { isTownZone } from './zone-skin.js';
@@ -112,7 +112,7 @@ function drawLockPlaque(ctx,x,bottom,text) {
 }
 
 /** Construction sites are visible; roads and stairs are supplied by the new town painting.
- *  P1: a site whose unlock level is not reached yet is only a dark footprint ("shadow") with a lock + rank N;
+ *  A locked site is a dark footprint with a plaque explaining the unlock requirement;
  *  the next recommended site gets a brighter pulsing ring and a star. Buildings already built are never touched. */
 export function drawTownGround(ctx,g,now=Date.now()) {
   if (!isTownZone(g.zone)) return;
@@ -132,7 +132,7 @@ export function drawTownGround(ctx,g,now=Date.now()) {
     }
     ctx.setLineDash([6,5]); ctx.beginPath(); ctx.ellipse(d.bx,cy,rx,20,0,0,Math.PI*2);ctx.stroke();
     ctx.setLineDash([]); ctx.shadowBlur=0;
-    if(locked) { drawLockPlaque(ctx,d.x,d.y-4,lockedByEvent(d.k)?t('unlock.towerEvent'):t('unlock.lockedAt',{n:g.buildUnlockLv(d.k)})); ctx.restore(); continue; }
+    if(locked) { drawLockPlaque(ctx,d.x,d.y-4,buildLockLabel(g,d.k)); ctx.restore(); continue; }
     ctx.fillStyle='rgba(33,16,23,.9)';
     const label=isRec?'★ +':'+';
     ctx.font=`600 ${isRec?13:12}px sans-serif`;

@@ -1325,6 +1325,8 @@ Object.assign(EN, {
 Object.assign(TH, {
   'sleep.needTea':'สร้างศาลาน้ำชาเพื่อนอนพัก',
   'unlock.lockedAt':'ปลดล็อกที่ขั้น {n}',
+  'unlock.afterEvent':'เปิดหลังเหตุการณ์ "{ev}"',
+  'unlock.afterCases':'เปิดเมื่อตัดสินครบ {n} คดีในโซนแรก ({done}/{n})',
   // FB3-T5 (owner): the Mirror Tower opens after Sita's / Hanuman's case, not at rank 5. Wording: Rae R2 (ช), label per Claudy ruling 3 (the real condition: the lamp).
   'unlock.towerEvent':'เปิดหลังได้ตะเกียงวิเศษ',
   'unlock.towerWhen':'สร้างได้หลังจบเหตุการณ์นางสีดาและหนุมาน (ได้ตะเกียงวิเศษ)',
@@ -1349,6 +1351,8 @@ Object.assign(TH, {
 Object.assign(EN, {
   'sleep.needTea':'Build the Tea Pavilion to rest',
   'unlock.lockedAt':'Unlocks at rank {n}',
+  'unlock.afterEvent':'Opens after "{ev}"',
+  'unlock.afterCases':'Opens after {n} verdicts in the first zone ({done}/{n})',
   'unlock.towerEvent':"Opens once you have the Magic Lamp",
   'unlock.towerWhen':"can be built after the Sita and Hanuman event (when you receive the Magic Lamp)",
   'unlock.canteenBoss':'Defeat the zone-1 frontier boss first',
