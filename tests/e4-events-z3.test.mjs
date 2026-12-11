@@ -43,7 +43,7 @@ test('arrival: only rescue actors/interactions; yama + Taan; unchanged stats/rew
  assert.equal(g.build('tea'),false);
  const coin=g.coin;const b=g.startZoneEvent('westHypnotized');
  assert.deepEqual(b.team,['taan']);assert.deepEqual(g.battleActors().map(a=>a.k),['yama','taan']);
- assert.deepEqual(b.foes.map(f=>f.sp),['spirit1','spirit1','spirit1']);
+ assert.deepEqual(b.foes.map(f=>f.sp),actors.slice(2).map(a=>a.art));
  const ev=ZONE_EVENTS.west[0];assert.ok(ev.foes.every(f=>f.hp===42 && String(f.atk)==='8,12'));
  win(g);assert.equal(g.coin,coin+70);assert.equal(westRescueActors(g).length,0);
  assert.ok(mapInteractions(g,MERCHANT).some(a=>a.kind==='nira'));

@@ -2,6 +2,7 @@
 // ใบเป็นชั้นทับบนฉากห้องเดียวกัน (แนวเดียวกับหอทะเบียน #st-arch) ไม่ใช่กล่องโมดัลใหม่
 //   → ห้องไม่ถูกสร้างใหม่ ปิดใบแล้วกลับมายืนที่เดิม
 import { t } from './i18n.js';
+import { DEDICATED_SPIRIT_ART } from './regional-spirits.js';
 import { voice } from './data.js';
 import { TALK_LINES } from './talk-lines.js';
 import { diagnosisModel, diagnosisSubjects, nextTodo, subjectKey } from './diagnosis.js';
@@ -125,7 +126,7 @@ export function diagnosisHtml(m, { pos, total, portraitSrc, escorting = false, m
     </header>
     <div class="diag-body">
       <section class="diag-who">
-        <div class="diag-portrait"><img src="${esc(portraitSrc)}" alt="" onerror="this.onerror=null;this.src='img/spirit7.webp'"></div>
+        <div class="diag-portrait"><img src="${esc(portraitSrc)}" alt="" onerror="this.onerror=null;this.src='${DEDICATED_SPIRIT_ART.spirit7}'"></div>
         <h2>${esc(m.name)}</h2>${m.name !== m.who ? `<p class="diag-job">${esc(m.who)}</p>` : ''}
         <div class="diag-banner tone-${b.tone}" role="status">${seal ? `<img src="${seal}" alt="" width="40" height="40">` : `<span class="diag-mark" aria-hidden="true">${TONE_MARK[b.tone] || '…'}</span>`}<span>${esc(bannerText)}</span></div>
       </section>

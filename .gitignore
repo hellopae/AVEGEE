@@ -29,3 +29,5 @@ output/Toby/
 
 # Recoverable local 3D archive; exclude from deployment and version control.
 /Backup/
+
+/output/coordination/2026-12-12-sr1/

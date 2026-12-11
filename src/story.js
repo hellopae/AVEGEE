@@ -9,7 +9,7 @@ import { Z4H_STORY_OVERRIDES } from './z4h-final.js';   // T8d (Rae R2 D 8): the
 // Story panels share the intro comic layout; rewards are granted by game logic.
 const panel = (id, title, line) => ({ image:`img/story-${id}.webp`, title, line });
 const devaPanel = (zone, lineKey) => ({ get title() { return t('deva.intro.title'); }, pages:[{
-  image:zone === 'th' ? 'img/deva-intro/deva-intro-th-beggar-v2.webp' : `img/deva-intro/deva-intro-${zone}-v1.webp`, get title() { return t('deva.intro.title'); }, get line() { return t(lineKey); },
+  image:zone === 'th' ? 'img/deva-intro/deva-intro-th-beggar-v3.webp' : `img/deva-intro/deva-intro-${zone}-v1.webp`, get title() { return t('deva.intro.title'); }, get line() { return t(lineKey); },
 }] });
 // G3b — คัตซีนรับอาวุธประจำโซน: ภาพ 16:9 วาดโดย Kittanate/Codex ที่ img/weapons/weapon-cutscene-<id>.jpeg
 // แยกจาก STORY ตั้งใจ: ภาพยังไม่มีไฟล์ได้ (renderStoryComic ใส่ภาพแทนให้เอง ไม่ error) · เทสต์ "ทุกหน้าเรื่องมีไฟล์จริง" จึงไม่ตีธงรายการนี้

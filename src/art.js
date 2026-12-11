@@ -17,7 +17,7 @@ import { enemyVerticalReady } from './enemy-walk-assets.js';
 // กฎ: ทุกชิ้นต้องมี placeholder ที่โค้ดวาดเองได้ ถ้ามีไฟล์ img/<key>.png ให้ใช้ไฟล์แทนอัตโนมัติ
 // => ดรอปรูปจริงลง img/ แล้วเกมเปลี่ยนหน้าตาทันที โดยไม่ต้องแตะโค้ดสักบรรทัด
 
-import { regionalSpiritAliases, SPIRIT_ARCHETYPES } from './regional-spirits.js';
+import { DEDICATED_SPIRIT_ART, regionalSpiritAliases } from './regional-spirits.js';
 import { crewWalkSheet, storyWalkSheet } from './crew-walk-assets.js';
 import { heroWalkSheet } from './hero-walk-assets.js';
 import { drawYamaBook } from './yama-animation.js?v=20261015-live-v1';
@@ -34,6 +34,8 @@ const HERO_WALK_STRIDE = 14; // world units per sprite frame; walk speed stays u
 let zoneOf = () => 'th';
 let heroStyleOf = () => null;             // ชุด Yama เลือกแยกจากโซนที่กำลังคุมได้
 const ZMAP = {};                         // zone → { ชื่อไฟล์ไม่มีนามสกุล: path ใต้ img/ }
+const SPIRIT_ALIASES = Object.fromEntries(['th', 'asia', 'west', 'cyberhell']
+  .map(zone => [zone, regionalSpiritAliases(zone)]));
 let BOXES = {};                          // กรอบเนื้อภาพของอาคาร st-* (0-1) — ดู boxes ใน make-manifest.py
 let STATION_SIZES = {};                  // ขนาดภาพจริงของสถานีหลังครอป
 const warmed = new Set();
@@ -67,9 +69,6 @@ fetch('img/manifest.json?v=20261009-f2-merge-f3-f4-sala-books-g3ca-g2b-cover-v5-
       ZMAP[mapZone] = {};
       if (mapZone !== z) ZMAP[z] = ZMAP[mapZone];
       for (const p of list) ZMAP[z][p.split('/').pop().replace(/\.[a-z]+$/i, '')] = p;
-      for (const [key, path] of Object.entries(regionalSpiritAliases(mapZone))) {
-        if (list.includes(path)) ZMAP[z][key] = path;
-      }
       // ART-ATK2: preserve the semantic attack key while keeping the original PNG archived.
       if (z === 'asia' && ZMAP[z]['hero-yama-asia-atk-v2'])
         ZMAP[z]['hero-yama-asia-atk'] = ZMAP[z]['hero-yama-asia-atk-v2'];
@@ -115,8 +114,6 @@ export function artUrl(key, ext = 'png', sourceZone = null) {
   if(key==='st-canteen')return `img/food-art/canteen-${sourceZone || zoneOf()}.webp`;
   if (key === 'worker-rice') return 'img/food-art/worker-rice.webp';
   if (key === 'crew-dam-cook' || key === 'crew-plerng-cook') return `img/food-art/cook-${key.split('-')[1]}.webp`;
-  if (key === 'soul-nurse') return 'img/soul-nurse.webp'; // FB3-EV16: the ER nurse (case 5) has her own drawing; the zone alias would turn it into the woman archetype
-  if (key === 'soul-deva') return 'img/soul-deva.webp'; // เทวดาปลอมเป็นขอทาน ใช้รูปที่เจ้าของระบุ
   // Z1-EVENTS (case 12): Sita / Hanuman art lives in its own folder under its own names - a new drawing overwrites the file, no code change
   if (/^(soul-sita-th|boss-hanuman-th|soul-wanthong-th|boss-khunphaen-th)(-profile)?$/.test(key)) return `img/z1-events/${key}.webp`;
   // T6/6: Cerberus of the western gate (img/z3-events)
@@ -157,17 +154,14 @@ export function artUrl(key, ext = 'png', sourceZone = null) {
   if (key === 'hero-yama-walk-4dir') return heroWalkSheet(z).src;
   if (/^crew-(nira|taan|plerng|dam|kan|boon|guard)-walk$/.test(key))
     return crewWalkSheet(key.slice(0, -5), z)?.src || null;
-  // Semantic soul assets ship at known paths, including before the async manifest arrives.
+  // Both saved legacy keys and semantic keys resolve before the manifest arrives.
   const soulKey = key.replace(POSE, '');
-  if (soulKey.startsWith('spirit-') && SPIRIT_ARCHETYPES.includes(soulKey.slice(7))) {
-    if (soulKey !== key) return null; // No separate profile pose: use the full sprite.
-    const path = regionalSpiritAliases(z)[`${key}-${z}`] || regionalSpiritAliases('th')[`${key}-th`];
-    return 'img/' + path;
-  }
-  if (z === 'th' && map && /^(spirit\d+|soul-)/.test(key)) {
-    const regional = regionalSpiritAliases('th')[`${key}-th`];
-    if (regional && Object.values(map).includes(regional)) return 'img/' + regional;
-  }
+  if (Object.hasOwn(DEDICATED_SPIRIT_ART, soulKey))
+    return key === soulKey ? DEDICATED_SPIRIT_ART[soulKey] : null;
+  const spiritZone = Object.hasOwn(SPIRIT_ALIASES, z) ? z : 'th';
+  const aliases = SPIRIT_ALIASES[spiritZone];
+  const regional = aliases[`${soulKey}-${spiritZone}`] || (Object.hasOwn(aliases, soulKey) && aliases[soulKey]);
+  if (regional) return key === soulKey ? 'img/' + regional : null;
   if (map) {
     const hit = map[zoneStem(key, z)];
     if (hit) return 'img/' + hit;

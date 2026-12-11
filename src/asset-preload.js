@@ -53,7 +53,7 @@ const SPLIT_RULES = [
   [0, 0, /^img\/(\w+\/)?crew-[a-z]+(-(build-work|work|walk-v2))?(-v2)?\.webp$/],
   [0, 0, /^img\/ui\/(?!Button\d)/],
   [0, 0, /^img\/(merchant|prop-boat|prop-lantern|prop-throne-platform)\.webp$/],
-  [0, 0, /^img\/(soul-[a-z]+|spirit\d+)\.webp$/],
+  [0, 0, /^img\/(soul-[a-z]+|spirit\d+)(?:-v2)?\.webp$/],
   [0, 0, /^img\/(item-[a-z-]+|icon-force-\d|icon-lock|icon-skip)\.webp$/],
   // G5 (10 ต.ค.): ภาพมินิเกมห้องกระทะทองแดง (close-up + ลูกไฟ) — โหลดเบื้องหลัง ไม่กั้นหน้าโหลด · ต้องอยู่ก่อนกฎ cutscene ด้านล่าง
   [1, 4, /^img\/krata-minigame\//],

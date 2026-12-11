@@ -2065,7 +2065,7 @@ export const ZONE_EVENTS = {
     // T7/1 (Rae R2 C 1): spirits under a spell pace the square - break the spell on all of them before anything can be built. NO Cerberus (he keeps the western gate); Poena's roster carries PHANTOM-404 (z3-clear).
     { k:'westHypnotized', atCases:0, mode:'group',
       title:Z3A.title, alert:Z3A.alert, go:Z3A.go, banner:Z3A.banner, lines:Z3A.lines, linesEn:Z3A.linesEn,
-      foes:[{ name:Z3A.foe.th, nameEn:Z3A.foe.en, sp:'spirit1', count:3, hp:42, atk:[8,12] }],
+      foes:Z3_ARRIVE.spiritSprites.map(sp => ({ name:Z3A.foe.th, nameEn:Z3A.foe.en, sp, count:1, hp:42, atk:[8,12] })),
       winStories:[Z3_ARRIVE.clearStory], winNotices:[Z3_ARRIVE.clearedNotice], win:{ title:Z3A.win.title, text:Z3A.lines.last }, reward:{ coin:70 } },
     // T7/2 (Rae R2 C 2): case 5 - the spirits stop; Van Helsing (a guest in the fight, then the Gate Guard of the West) holds the frontier against Valdric. 3 demon waves, then wave 4 = our own team under the spell
     // (fixed: Poena + Noir + Nira + Cerberus - game.js zoneEventFoes), then Valdric (his row is counted apart, like Akura). Reward `hypno` as before; atCases 3 -> 5.
