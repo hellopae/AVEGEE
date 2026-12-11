@@ -18,16 +18,25 @@ import { LEGACY_CORRIDOR, LEGACY_CHECKPOINT_PROGRESS, routeRow, isWildernessRout
 import { routeMerchant } from './route-merchant.js';
 import { themeBackground } from './theme-assets.js';
 import { dungeonBackground } from './dungeon-art.js';
-import { drawHeroWalk, drawCrewWalk, drawVerticalWalk, drawStandee, artUrl } from './art.js';
+import { drawHeroWalk, drawCrewWalk, drawVerticalWalk, drawEnemyVerticalWalk, drawStandee, artUrl } from './art.js';
 import { exitStep, drawExitMarker } from './exit-marker.js';
 import { MOB, MERCHANT } from './data.js';
 import { enemyWalkReady } from './enemy-walk-assets.js';
+import { workerHeading } from './workers.js';
 import { CHASE, newChase, stepChase, chaseAlerted, chaseInReach } from './dungeon-chase.js?v=l5';
 import {gpuLossEpoch} from './gpu-budget.js';
 
 // M2 R1: trails, checkpoint vertices, pads and boss caves are rows of ROUTE_GEOMETRY (route-geometry.js); a route whose row is
 // not enabled keeps the original vertical corridor.
 export const DUNGEON_CORRIDOR=routeRow('th:asia').corridor;
+
+export function drawDungeonEnemyWalk(ctx,key,x,y,h,animationTime,dx,dy,reducedMotion) {
+  if(reducedMotion)return false;
+  const distance=animationTime*.05;
+  return drawEnemyVerticalWalk(ctx,key,x,y,h,distance,workerHeading(dx,dy))
+    || (enemyWalkReady(key)&&drawCrewWalk(ctx,key,x,y,h,distance,dx<0?-1:1));
+}
+
 const navigationCache=new Map();
 export function dungeonNavigation(routeId='th:asia'){
   if(!isWildernessRoute(routeId))return null;
@@ -444,7 +453,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     const status=dungeonStatus(g);if(!status)return;
     syncBackground(status);
     if(isPaused()||(routeLayout.scenery&&!scenery&&!sceneryFailed))return;
-    enemyTime+=dt;
+    if(!reduced.matches)enemyTime+=dt;
     const old=[...position],oldFollower=[...follower],oldGuide=[...guidePosition];
     // Q4-3: which way Yama is pushing (held key / drag / next waypoint of a tapped route) — an enemy only starts a fight when she walks toward it.
     const heading=(()=>{
@@ -604,8 +613,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
         const foe=MOB.kinds[a.enemy.kindIdx]||MOB,boss=a.enemy.boss;
         const next=nextEnemies.get(a.enemy.id),dx=next?next.position[0]-a.p[0]:0,dy=next?next.position[1]-a.p[1]:0,facing=dx<0?-1:1;
         const strolling=!boss&&Math.hypot(dx,dy)>1e-6;
-        // Q4-3 slot: when Codex draws img/<mob>-walk.png (4 frames) and lists it in enemy-walk-assets.js, strolling enemies use it; until then the standing sprite bobs as before.
-        if(strolling&&!reduced.matches&&enemyWalkReady(foe.img)&&drawCrewWalk(ctx,foe.img,p[0],p[1],h,animationTime*.05,facing))return;
+        if(strolling&&drawDungeonEnemyWalk(ctx,foe.img,p[0],p[1],h,animationTime,dx*w.w,dy*w.h,reduced.matches))return;
         ctx.save();if(!reduced.matches&&!boss)ctx.translate(0,Math.sin(animationTime/180)*h*.012);
         drawStandee(ctx,boss?'zone-boss':foe.img,p[0],p[1],boss?h*1.75:h,animationTime,'👹',facing,false,g.zone);ctx.restore();return;
       }

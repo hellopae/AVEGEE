@@ -12,6 +12,7 @@ import { yamaDownImage } from './tea-recovery.js';
 import { themeArt } from './theme-assets.js';
 import { reviewStationBox } from './map-art-v5.js';
 import { enemyArt } from './enemy-art.js';
+import { enemyVerticalReady } from './enemy-walk-assets.js';
 // art.js — ชั้นวาดภาพทั้งหมด
 // กฎ: ทุกชิ้นต้องมี placeholder ที่โค้ดวาดเองได้ ถ้ามีไฟล์ img/<key>.png ให้ใช้ไฟล์แทนอัตโนมัติ
 // => ดรอปรูปจริงลง img/ แล้วเกมเปลี่ยนหน้าตาทันที โดยไม่ต้องแตะโค้ดสักบรรทัด
@@ -102,6 +103,10 @@ export function artUrl(key, ext = 'png', sourceZone = null) {
   if (/^bell-(?:post-)?(?:th|asia|west|cyberhell)$/.test(key)) return `img/boat/${key}.webp`;
   if (key === 'prop-boat') return 'img/boat/ferry-hull-v1.webp';
   if (key === 'ferry-rower') return 'img/boat/ferry-rower-v1.webp';
+  if (key.startsWith('mob-') && key.endsWith('-walk-vertical')) {
+    const mob = key.slice(0, -14);
+    return enemyVerticalReady(mob) ? `img/enemy-walk-vertical/${mob}.webp` : null;
+  }
   if (/^ferry-(yama|nira)-(jump|sit)$/.test(key)) return `img/boat/${key}-${sourceZone || zoneOf()}-v1.webp`;
   const signal = key.match(/^boss-frontier-(th|asia|west)-signal(-profile)?$/);
   // FB3-T6/8: Codex drew the controlled lords as a 3x4 SHEET (art-src/story-sig-sheets/…-signal-v1.webp, not shipped); the game needs one picture - the standing pose cut out of it by scripts/crop-signal-boss.py (a real single drawing may overwrite the -idle file)
@@ -654,6 +659,15 @@ export function drawVerticalWalk(ctx, key, x, y, h, distance, direction, zone = 
   if (direction !== 'up' && direction !== 'down') return false;
   if (!crewWalkSheet(key, zone) && !storyWalkSheet(key, zone)) return false;
   const vertical = img(`${key}-walk-vertical`, zone);
+  return drawVerticalWalkFrame(ctx, vertical, x, y, h, distance, direction);
+}
+
+export function drawEnemyVerticalWalk(ctx, key, x, y, h, distance, direction) {
+  if ((direction !== 'down' && direction !== 'up') || !enemyVerticalReady(key)) return false;
+  return drawVerticalWalkFrame(ctx, img(`${key}-walk-vertical`), x, y, h, distance, direction);
+}
+
+function drawVerticalWalkFrame(ctx, vertical, x, y, h, distance, direction) {
   if (!vertical?.naturalWidth || !vertical.naturalHeight) return false;
   const cellW = vertical.naturalWidth / 4, cellH = vertical.naturalHeight / 2;
   const phase = Math.floor(Math.max(0, distance) / HERO_WALK_STRIDE) % 4;
