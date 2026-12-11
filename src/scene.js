@@ -618,8 +618,18 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   }
   for (const worker of (rescue ? [] : zoneWorkers(g))) {
     if(worker.teaRest&&worker.teaRest.phase!=='travel')continue;   // FB3-MP10: a cook at work is drawn on the map too (inside the stall) - his progress bar is over his head
-    spot_(worker.x,worker.y,mapWorkerHeight()*CHAR_SCALE_MAP);
-    at(worker.y+1,()=>{shade(worker.x,worker.y,mapWorkerHeight()*CHAR_SCALE_MAP,c=>{const h=mapWorkerHeight()*CHAR_SCALE_MAP;if(worker.meal&&worker.homeZone==='th'&&!workerCarryReady('th')&&img('worker-rice'))drawStandee(c,'worker-rice',worker.x,worker.y,h,t,'🍙',worker.face||1,true);else drawWorker(c,worker,t,h);});if(worker.meal&&worker.homeZone!=='th')label(ctx,'🍙',worker.x+16,worker.y-24,14);if(worker.supplyRest||(worker.hunger??100)<=0)hungerMark(ctx,worker.x,worker.y-mapWorkerHeight()*CHAR_SCALE_MAP-6);const cp=cookProgress(g,worker);if(cp!=null)cookBar(ctx,worker.x,worker.y-mapWorkerHeight()*CHAR_SCALE_MAP-8,cp);});   // FB2-6: out of food = just stops; a small rice icon over the head is the only sign
+    const h=mapWorkerHeight()*CHAR_SCALE_MAP;
+    spot_(worker.x,worker.y,h);
+    at(worker.y+1,()=>{
+      shade(worker.x,worker.y,h,c=>{
+        if(worker.meal&&worker.homeZone==='th'&&!workerCarryReady('th')&&img('worker-rice'))
+          drawStandee(c,'worker-rice',worker.x,worker.y,h,t,'🍙',worker.face||1,true);
+        else drawWorker(c,worker,t,h);
+      });
+      if(worker.supplyRest||(worker.hunger??100)<=0)hungerMark(ctx,worker.x,worker.y-h-6);
+      const cp=cookProgress(g,worker);
+      if(cp!=null)cookBar(ctx,worker.x,worker.y-h-8,cp);
+    });
   }
 
   // The destination roster is filled only after the walk completes in game.js.

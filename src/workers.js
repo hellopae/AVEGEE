@@ -345,7 +345,7 @@ export const WORKER_SHEETS_V2=Object.freeze({th:v2Entry('th',WORKER_FIT_TH_V2),a
 /** Fit of one row of a v2 sheet. No table / no entry means no compensation. */
 export const workerFit=(v2,row)=>{const f=v2?.fit?.[row];return {scale:f?.scale??1,dx:f?.dx??0};};
 export const workerSheetV2=zone=>WORKER_SHEETS_V2[zone]?`img/workers/worker-${zone}-sheet-v2.webp`:null;
-/** v2 row map (Mind spec section 4). Rows 12-16 (rest, vertical carry) are not drawn yet, so they are never used. */
+/** v2 row map (Mind spec section 4). Carry rows are the fallback for the separate four-direction strips. */
 export const WORKER_ROW_V2=Object.freeze({idle:0,walk:1,build:2,escort:3,down:4,up:5,chopThorns:6,collectShards:7,repair:8,supervise:9,carryThorns:10,carryShards:11});
 /** Screen heading of a step: vertical only when clearly more vertical than horizontal, otherwise the side-view row (flipped by face). */
 export const workerHeading=(dx,dy)=>Math.abs(dy)>Math.abs(dx)*1.2?(dy>0?'down':'up'):'side';
@@ -370,8 +370,17 @@ export function workerRow(w,v2=false) {
   return R.idle;
 }
 export const workerCookAssets=zone=>({image:`img/workers/worker-${zones.includes(zone)?zone:'th'}-cook-v1.webp`,metadata:`img/workers/worker-${zones.includes(zone)?zone:'th'}-cook-v1.json`});
-// Only the TH server has a carry-the-rice walk (side / side-left / down / up); other zones keep their own walk rows and the 🍙 marker.
-export const workerCarryAssets=zone=>zone==='th'?{image:'img/workers/worker-th-carry-v1.webp',metadata:'img/workers/worker-th-carry-v1.json'}:null;
+function workerCarryFiles(zone,suffix) {
+  if(!zones.includes(zone))return null;
+  const stem=`img/workers/worker-${zone}-carry${suffix}-v1`;
+  return {image:`${stem}.webp`,metadata:`${stem}.json`};
+}
+export const workerCarryAssets=zone=>workerCarryFiles(zone,'');
+export function workerCargoAssets(zone,cargo) {
+  if(cargo==='ngiwWood')return workerCarryFiles(zone,'-thorns');
+  if(cargo==='dabShards')return workerCarryFiles(zone,'-shards');
+  return null;
+}
 // Strip art loaded from <name>.json: {enabled,frames,frameMs,rows:[{row,scale?}]}; each row is one facing, frames side by side, feet registered to the cell centre bottom.
 const stripAssets=new Map();
 function stripArt(key,files){
@@ -390,7 +399,7 @@ const cookArt=zone=>stripArt('cook:'+zone,workerCookAssets(zone));
 const carryArt=zone=>stripArt('carry:'+zone,workerCarryAssets(zone));
 /** The strip art is drawn only once its image has decoded; until then callers fall back to the old poses. */
 export const workerCarryReady=zone=>{const a=carryArt(zone);return !!(a?.im.complete&&a.im.naturalWidth);};
-/** Row of a cook strip (0 right, 1 left) and of the TH carry strip (0 side, 1 side-left, 2 down, 3 up) for a worker's current facing. */
+/** Row of a cook strip (0 right, 1 left) and of a carry strip (0 side, 1 side-left, 2 down, 3 up) for a worker's current facing. */
 export const cookRow=w=>w.face===-1&&(cookArt(w.homeZone)?.rows.length||1)>1?1:0;
 export const carryRow=w=>w.heading==='down'?2:w.heading==='up'?3:w.face===-1?1:0;
 function drawStrip(ctx,art,row,time,w,height){
@@ -449,7 +458,10 @@ export function drawWorker(ctx,w,time,height=48) {
   warmWorkerPoses(w.homeZone);
   if(!w.teaRest&&drawWorkerMeal(ctx,w,height))return;
   if(w.job?.kind==='cook'&&w.arrived&&!w.moving){const art=cookArt(w.homeZone);if(readyImage(art?.im)){drawStrip(ctx,art,cookRow(w),time,w,height);return;}}
-  if(w.meal&&!w.sitting){const art=carryArt(w.homeZone);if(readyImage(art?.im)){drawStrip(ctx,art,carryRow(w),w.moving?time:0,w,height);return;}}
+  if(!w.sitting&&(w.meal||w.cargo)){
+    const art=w.meal?carryArt(w.homeZone):stripArt(`cargo:${w.homeZone}:${w.cargo}`,workerCargoAssets(w.homeZone,w.cargo));
+    if(readyImage(art?.im)){drawStrip(ctx,art,carryRow(w),w.moving?time:0,w,height);return;}
+  }
   if(w.sitting){
     const rest=workerImage(`img/workers/worker-${w.homeZone}-rest-v1.webp`);
     if(readyImage(rest)){ctx.drawImage(rest,w.x-height*.39,w.y-height*.78,height*.78,height*.78);return;}

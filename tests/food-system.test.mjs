@@ -86,7 +86,7 @@ test('every zone ships the registered cook strip (2 rows x 8 frames of 320 px, f
   assert.equal(meta.enabled,true);assert.equal(meta.frames,8);assert.equal(meta.cell,320);assert.deepEqual(meta.foot,[160,320]);assert.deepEqual(meta.rows.map(r=>r.dir),['right','left']);
   for(const r of meta.rows)assert.equal(r.order.length,8);
   const buf=readFileSync(new URL('../'+files.image,import.meta.url));assert.equal(buf.toString('ascii',0,4),'RIFF');assert.equal(buf.toString('ascii',8,12),'WEBP');}
- const carry=workerCarryAssets('th');assert.equal(carry.image,'img/workers/worker-th-carry-v1.webp');assert.equal(workerCarryAssets('asia'),null);
+ const carry=workerCarryAssets('th');assert.equal(carry.image,'img/workers/worker-th-carry-v1.webp');
  const meta=JSON.parse(readFileSync(new URL('../'+carry.metadata,import.meta.url),'utf8'));assert.deepEqual(meta.rows.map(r=>r.dir),['side','side-left','down','up']);for(const r of meta.rows)assert.ok(r.scale>=1&&r.scale<1.2);
 });
 test('cook strip picks the facing row; the TH carry strip follows heading then face',()=>{

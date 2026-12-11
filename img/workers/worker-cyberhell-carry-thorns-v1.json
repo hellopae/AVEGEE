@@ -1,0 +1,74 @@
+{
+  "enabled": true,
+  "image": "worker-cyberhell-carry-thorns-v1.webp",
+  "frames": 8,
+  "frameMs": 125,
+  "cell": 320,
+  "foot": [
+    160,
+    320
+  ],
+  "rows": [
+    {
+      "dir": "side",
+      "row": 0,
+      "scale": 1,
+      "order": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "dir": "side-left",
+      "row": 1,
+      "scale": 1,
+      "order": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "dir": "down",
+      "row": 2,
+      "scale": 1,
+      "order": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "dir": "up",
+      "row": 3,
+      "scale": 1,
+      "order": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    }
+  ],
+  "source": "Zone worker sheet side poses and built-in ImageGen vertical poses, registered to the in-game foot baseline."
+}
