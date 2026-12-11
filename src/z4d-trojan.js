@@ -44,11 +44,11 @@ export const Z4T_STORIES = Object.freeze({
   'frontier-cyberhell-boss-punished':{
     title:'ลงโทษเรียบร้อย', en:{ title:'Sentence Served' }, pages:[{
       image:Z4T_ART.punished, title:'ท้องที่บรรทุกหิน', line:
-      'บรรยาย: ที่ลานตรากตรำ ธารลาวาไหลล้อมสามด้าน โทรจัน-9 หย่อนฝาท้องลงเป็นทางลาดบนพื้นหิน ทาน ยมทูตผู้คุมทัณฑ์ ช่วยกลิ้งหินขึ้นไปเรียงในที่ที่ปีศาจเคยยืนเป็นแถว ล้อไม้ลั่นเอี๊ยดทุกครั้งที่เขาลากของหนักออกจากลาน ไปวางที่ประตูหลังชายแดนล่างแล้ววนกลับมาเอาก้อนใหม่ แสงวงจรสีม่วงแดงในท้องวูบดับไปครั้งหนึ่ง แล้วไม่กลับมากะพริบอีกจนครบวาระ\n'
+      'บรรยาย: ที่ลานตรากตรำ ธารลาวาไหลล้อมสามด้าน โทรจัน-9 หย่อนฝาท้องลงเป็นทางลาดบนพื้นหิน ซิสอ็อป ยมทูตผู้คุมทัณฑ์ ช่วยกลิ้งหินขึ้นไปเรียงในที่ที่ปีศาจเคยยืนเป็นแถว ล้อไม้ลั่นเอี๊ยดทุกครั้งที่เขาลากของหนักออกจากลาน ไปวางที่ประตูหลังชายแดนล่างแล้ววนกลับมาเอาก้อนใหม่ แสงวงจรสีม่วงแดงในท้องวูบดับไปครั้งหนึ่ง แล้วไม่กลับมากะพริบอีกจนครบวาระ\n'
       + 'โทรจัน-9: "หนัก ... แต่ข้ารู้ว่าข้ากำลังแบกอะไร ครั้งก่อนข้าแบกของที่ข้าไม่ได้เลือก"\n'
       + 'นิรา: "ท่านคะ กรอบประตูหลังชายแดนล่างตั้งขึ้นครบแล้วค่ะ ดิฉันจดไว้ในแฟ้มแล้ว"',
       en:{ title:'A Belly Full of Stone', line:
-      'Narration: At the exercise yard, with rivers of lava running on three sides, Trojan-9 lowers his hatch to the stone floor as a ramp. Taan, the reaper who keeps the sentence, helps roll stone after stone up into the place where the demons once stood in rows. His wooden wheels groan each time he drags the load out of the yard to the back door of the lower frontier, sets it down, and circles back for the next. The magenta circuit light in his belly goes out once, and does not flicker again until the sentence is done.\n'
+      'Narration: At the exercise yard, with rivers of lava running on three sides, Trojan-9 lowers his hatch to the stone floor as a ramp. Sysop, the reaper who keeps the sentence, helps roll stone after stone up into the place where the demons once stood in rows. His wooden wheels groan each time he drags the load out of the yard to the back door of the lower frontier, sets it down, and circles back for the next. The magenta circuit light in his belly goes out once, and does not flicker again until the sentence is done.\n'
       + 'Trojan-9: "Heavy ... but I know what I am carrying. Last time I carried what I had not chosen."\n'
       + 'Nira: "Sir, the frame of the lower frontier\'s back door now stands complete. I have noted it in the file."' },
     }],
