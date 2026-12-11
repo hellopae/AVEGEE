@@ -1,7 +1,7 @@
 // T7/1 (Rae R2 part C, section 1): Zone 3 case 0 - arriving in the West. NO Cerberus here any more (he keeps the western gate, part B): the spirits under the spell are the only fight,
 // then Poena's duty roster carries the PHANTOM-404 clue (moved from the old Cerberus roster). Text is Rae's, copied verbatim (TH + EN). This module imports nothing (data.js / z1-events.js read it).
 // Keys: `westHypnotized` (the event, data.js) · `z3-arrive` (2 pages, queued on the first arrival in Zone 3) · `z3-clear` (1 page) · notices N0-1 (the event alert), N0-2 (map label), N0-3 (banner), N0-4' (`z3-cleared`).
-const ART = 'img/z3-events/cut-arrive-west-v2.webp';
+const ART = 'img/z3-events/cut-arrive-west-v3.webp';
 export const Z3_ARRIVE = Object.freeze({ eventKey:'westHypnotized', arriveStory:'z3-arrive', clearStory:'z3-clear', clearedNotice:'z3-cleared', art:ART,
   spiritSprites:['spirit1', 'spirit2', 'spirit3'] });
 

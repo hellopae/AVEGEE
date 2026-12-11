@@ -298,7 +298,7 @@ export const AKURA_TRIAL = Object.freeze({
 
 /** The notice that introduces each relative: the window (N7K-x) and, behind its button, what the crew member says before the bench. */
 const KIN_NOTICES = Object.fromEntries(Z2_KIN.map(r => [`kin-${r.k}`, { title:r.notice.title, text:r.notice.text, button:r.notice.button, detail:r.before.join('\n'), ...(r.notice.en ? { en:{ ...r.notice.en, detail:(r.beforeEn || r.before).join('\n') } } : {}),
-  art:Z2_SOUL_SPRITE[r.k] ? A(`${Z2_SOUL_SPRITE[r.k]}-profile`) : 'img/Asia/spirit-worker-asia-v2.webp' }]));
+  art:Z2_SOUL_SPRITE[r.k] ? A(`${Z2_SOUL_SPRITE[r.k]}-profile`) : 'img/Asia/spirit-worker-asia-v3.webp' }]));
 /** Notice windows (Rae N3-4, N7-1, N7-6, N13-1, N15-1 and the relatives'): game.js queueNotice / ackNotice · ui.js openStoryNotice. */
 export const Z2_NOTICES = Object.freeze({ ...BASE_NOTICES, ...KIN_NOTICES, ...GUANYIN_NOTICES, ...HARBOR_NOTICES, [RYUJIN.arriveNotice]:RYUJIN_TEXT.arrive, [CERBERUS.arriveNotice]:CERBERUS_TEXT.arrive, [CERBERUS.winNotice]:CERBERUS_TEXT.win });
 

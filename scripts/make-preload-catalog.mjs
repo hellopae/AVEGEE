@@ -10,7 +10,12 @@ if (process.argv.includes('--prune-missing')) {
   console.log('Pruned missing entries; preserved curated order and groups');
   process.exit(0);
 }
+const { regionalSpiritAliases } = await import('../src/regional-spirits.js');
 const zones = ['th', 'asia', 'west', 'cyberhell'];
+const previousPortraits = new Set(zones.flatMap(zone =>
+  Object.values(regionalSpiritAliases(zone))
+    .filter(path => path.endsWith('-v3.webp'))
+    .map(path => 'img/' + path.replace('-v3.webp', '-v2.webp'))));
 const catalog = { shared: [], zones: Object.fromEntries(zones.map(z => [z, []])) };
 const files = execFileSync('git', ['ls-files', '-z', 'img'], { encoding:'utf8' }).split('\0');
 for (const path of files) {
@@ -18,10 +23,11 @@ for (const path of files) {
   if (!existsSync(path)) continue;
   // Cover authoring master is retained for edits; the game loads the compressed WebP.
   if (path === 'img/cover-v4-full.png') continue;
-  // SR1 keeps the original portraits and cutscenes on disk for comparison.
+  // SR1/SR1b keep the original portraits and cutscenes on disk for comparison.
   if (/^img\/(?:soul-(?:boy|deva|gen|girl|lord|monk|nun|nurse|pol|recruit|star)|spirit(?:10|[1-9]))\.webp$/.test(path) ||
+      previousPortraits.has(path) ||
       path === 'img/deva-intro/deva-intro-th-beggar-v2.webp' ||
-      path === 'img/z3-events/cut-arrive-west.webp') continue;
+      /^img\/z3-events\/(?:cut-arrive-west(?:-v2)?|cut-freeze-west)\.webp$/.test(path)) continue;
   // Only preload the corrected animation; authoring sources stay outside the catalog.
   if (path.startsWith('img/yama-sword-v1/') || path === 'img/yama-sword-v2/hero-yama-th-sword.webp') continue;
   // The Canvas rig supplies normal and Fang slashes. Frame sheets remain available on demand for previews and fallbacks.
