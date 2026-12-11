@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as L from '../src/lamp.js';
+import { ARENA_STORIES, bossJusticeAnswer, interrogateBoss, mirrorBoss, sentenceBoss } from '../src/boss-justice.js';
 import { zone4, drain, judge } from './helpers/zone4.mjs';
 test('Zone 4 cases 4 -> 7 -> 8 -> 9 -> 10 -> 12 and HOME-67\'s quest: every scene and window in order', () => {
   const g = zone4(); const played = [], notices = [];
@@ -17,8 +18,9 @@ test('Zone 4 cases 4 -> 7 -> 8 -> 9 -> 10 -> 12 and HOME-67\'s quest: every scen
   g.zoneCases.cyberhell = 7; g.refreshZoneEvents(); assert.equal(g.zoneEventStatus('cyberBreach'), 'pending'); assert.equal(g.guard, null, 'WATSON-03 is not here yet');
   for (const k of ['z4-troj-run', 'z4-troj-pre']) { g.queueStory(k); } drain(g);
   const b = g.startZoneEvent('cyberBreach'); assert.ok(g.guard.breachGuest); win(b); assert.ok(g.guard && !g.guard.breachGuest, 'WATSON-03 stays');
-  // Trojan-9 is tried in the arena as before (boss-justice) - nothing else can start until that is over: here the trial is closed by hand
-  for (const e of Object.values(g.bossJustice?.ledger || {})) e.phase = 'released';
+  const court = ARENA_STORIES.cyberhell;
+  assert.ok(interrogateBoss(g) && mirrorBoss(g) && sentenceBoss(g, bossJusticeAnswer(g)));
+  drain(g);
   // cases 8 and 9
   g.zoneCases.cyberhell = 8; g.ensureStoryCase(); judge(g, 'kin8'); judge(g, 'kin9'); assert.equal(g.zoneCases.cyberhell, 10);
   // case 10: the record hall
@@ -27,7 +29,8 @@ test('Zone 4 cases 4 -> 7 -> 8 -> 9 -> 10 -> 12 and HOME-67\'s quest: every scen
   g.zoneCases.cyberhell = 12; g.ensureKinCases(); assert.ok(g.queue.some(s => s.case === 'watkin')); judge2(g);
   // HOME-67's quest
   assert.equal(g.takeLupinQuest(), true); g.queueStory('z4-lupin-catch'); drain(g); win(g.startLupinFight());
-  assert.deepEqual(played.filter(k => k !== undefined), ['z4-troj-run', 'z4-troj-pre', 'z4-wat-join', 'z4-reveal', 'z4-sala-win', 'z4-lupin-catch', 'z4-lupin-win']);
+  assert.deepEqual(played.filter(k => k !== undefined), ['z4-troj-run', 'z4-troj-pre', 'z4-wat-join', court.toDais, court.punished, court.released,
+    'z4-reveal', 'z4-sala-win', 'z4-lupin-catch', 'z4-lupin-win']);
   assert.deepEqual(notices, ['z4-aiscam-arrive', 'z4-wat-guard', 'z4-kin8-arrive', 'z4-kin9-arrive', 'z4-seized', 'kin-watkin', 'kin-after-watkin', 'z4-lupin-take', 'z4-lupin-done', 'lamp-helper-lupin']);
   assert.deepEqual(g.journalNotes.map(x => x.split(' ')[0]), ['PHANTOM-404:', 'WATSON-03:', 'PHANTOM-404:', 'PHANTOM-404:']); assert.match(g.journalNotes[0], /ครูเกษียณ/); assert.match(g.journalNotes[1], /ผู้เฝ้าด่านนรกเครือข่าย/); assert.match(g.journalNotes[2], /นักร้อง/); assert.match(g.journalNotes[3], /หอจดหมายเหตุ/);
   assert.ok(L.unlockedSummoners(g).includes('lupin')); assert.equal(g.lupin.phase, 'done');
