@@ -7,9 +7,9 @@ import {WORKER_REGION_RIGS} from '../src/worker-region-rig-assets.js';
 import {WORKER_RIGS} from '../src/worker-rig-assets.js';
 import {imageMeta} from './helpers/image-meta.mjs';
 
-const assets=[];
+const assets=[],images=new Map();
 globalThis.Image=class{
-  set src(path){this.path=path;this.complete=true;this.naturalWidth=1200;assets.push(path);}
+  set src(path){this.path=path;this.complete=true;this.naturalWidth=1200;assets.push(path);images.set(path,this);}
 };
 const args=[],scales=[],shadows=[];
 const ctx={save(){},restore(){},beginPath(){},ellipse(...a){shadows.push(a);},fill(){},translate(){},
@@ -66,13 +66,25 @@ test('empty-handed walk cels fit their atlas and stay inside the 320 px cell',()
     const regional=WORKER_REGION_RIGS[zone];
     const sideSrc=regional?.walkSrc??TH_WALK_SRC,side=regional?.walk??TH_WALK_PARTS;
     assert.equal(side.length,8);
+    assert.equal(walk.rows[1].length,8);
     for(const [frame,part] of side.entries()){
       args.length=0;
-      drawWorker(ctx,{homeZone:zone,x:100,y:180,face:1,moving:true,heading:'side',walkDistance:frame*8},0,48);
+      const height=40;
+      drawWorker(ctx,{homeZone:zone,x:100,y:180,face:1,moving:true,heading:'side',walkDistance:frame*(height*24/320)},0,height);
       assert.equal(args.length,1);
       assert.equal(args[0][0].path,sideSrc);
       assert.deepEqual(args[0].slice(1,5),part.slice(0,4));
     }
+    const sideImage=images.get(sideSrc);
+    sideImage.complete=false;
+    try{
+      for(let frame=0;frame<8;frame++){
+        args.length=0;
+        drawWorker(ctx,{homeZone:zone,x:100,y:180,face:-1,moving:true,heading:'side',walkDistance:frame*6},0,80);
+        assert.equal(args[0][0].path,walk.src);
+        assert.deepEqual(args[0].slice(1,5),walk.rows[1][frame][0].slice(0,4));
+      }
+    }finally{sideImage.complete=true;}
     for(const [path,parts] of [
       [sideSrc,side],
       [walk.src,[1,4,5].flatMap(row=>walk.rows[row].flat())],

@@ -87,9 +87,10 @@ def pack_zone(zone, insets):
 
         for row in rows:
             frames[row] = []
-            for col in range(4):
+            for col in range(8 if row == 1 else 4):
                 key = row, col
-                original = cell_at(sheet, zone, insets, row, col)
+                sheet_row = 12 if row == 1 and col >= 4 else row
+                original = cell_at(sheet, zone, insets, sheet_row, col % 4)
                 originals[key] = original
                 if row in rig:
                     refs = [region(split[name], dx, dy) for name, dx, dy in rig[row][col]]
@@ -103,7 +104,7 @@ def pack_zone(zone, insets):
         page.save(path, lossless=True, method=6)
         with Image.open(path) as decoded:
             for row in rows:
-                for col in range(4):
+                for col in range(8 if row == 1 else 4):
                     refs = trims[row, col]
                     coords = [list(atlas[name]) + [x, y] for name, x, y in refs]
                     frames[row].append(coords)

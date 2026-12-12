@@ -31,7 +31,7 @@ test('P5c rows without an entry, and zones without a table, are not compensated'
 
 test('P5c drawWorker applies the row fit: bigger, feet shifted, baseline unchanged; v1 sheets and fit-less rows untouched',()=>{
   const prevImage=globalThis.Image;
-  globalThis.Image=class{constructor(){this.complete=true;}set src(v){this._s=v;if(v.includes('/worker-rig-v1/')||v.endsWith('worker-th-meal-rig-v3.webp')){this.naturalWidth=0;this.onerror?.();return;}this.naturalWidth=1280;this.naturalHeight=v.includes('-v2')?3840:1280;}get src(){return this._s;}};
+  globalThis.Image=class{constructor(){this.complete=true;}set src(v){this._s=v;if(v.includes('/worker-rig-v1/')||v.endsWith('worker-th-meal-rig-v3.webp')){this.naturalWidth=0;this.onerror?.();return;}this.naturalWidth=1280;this.naturalHeight=v.includes('-v2')?4160:1280;}get src(){return this._s;}};
   const calls=[];
   const ctx=new Proxy({},{get:(_,k)=>k==='drawImage'?(...a)=>calls.push(a):()=>{},set:()=>true});
   const mk=(homeZone,extra)=>({homeZone,x:100,y:100,face:1,job:null,moving:false,arrived:false,cargo:null,...extra});

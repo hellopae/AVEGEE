@@ -54,11 +54,11 @@ test('P9 workers: regional v2 sheets stay as fallback and their walking atlases 
   assert.deepEqual(Object.keys(WORKER_SHEETS_V2),ZONES);
   for(const z of ['asia','west','cyberhell']) {
     const f=`img/workers/worker-${z}-sheet-v2.webp`;
-    assert.equal(workerSheetV2(z),f);assert.deepEqual(webpSize(f),[1280,3840]);
+    assert.equal(workerSheetV2(z),f);assert.deepEqual(webpSize(f),[1280,4160]);
     assert.ok(existsSync(`img/workers/worker-${z}-sheet-v1.webp`));assert.ok(!allCatalogFiles.includes(f),`${z} v2 lazy fallback`);
     assert.ok(allCatalogFiles.includes(`img/worker-rig-v1/${z}-walk.webp`),`${z} walk preloaded`);
     const v2=WORKER_SHEETS_V2[z];
-    assert.equal(v2.rows,12);assert.equal(v2.insets.length,48);
+    assert.equal(v2.rows,13);assert.equal(v2.insets.length,52);
     assert.deepEqual(v2.insets.slice(0,12),WORKER_FRAME_INSETS[z].slice(0,12),'rows 0-2 are v1 copies and keep the zone v1 insets');
     assert.ok(v2.insets.slice(12).every(i=>i.every(n=>n===0)),'rows 3-11 were drawn with >= 6 px margin, no insets');
   }
@@ -78,7 +78,7 @@ test('P9 workers: upright rows end within 2 % of the zone own v1 standing height
 
 test('P9 drawWorker: asia/west/cyberhell read v2 rows by what the worker does (repair=8, carry shards=11) and apply their scale about the foot baseline',()=>{
   const prevImage=globalThis.Image;
-  globalThis.Image=class{constructor(){this.complete=true;}set src(v){this._s=v;if(v.includes('/worker-rig-v1/')){this.naturalWidth=0;this.onerror?.();return;}this.naturalWidth=1280;this.naturalHeight=v.includes('-v2')?3840:1280;}get src(){return this._s;}};
+  globalThis.Image=class{constructor(){this.complete=true;}set src(v){this._s=v;if(v.includes('/worker-rig-v1/')){this.naturalWidth=0;this.onerror?.();return;}this.naturalWidth=1280;this.naturalHeight=v.includes('-v2')?4160:1280;}get src(){return this._s;}};
   const calls=[],ctx=new Proxy({},{get:(_,k)=>k==='drawImage'?(...a)=>calls.push(a):()=>{},set:()=>true});
   const mk=(homeZone,extra)=>({homeZone,x:100,y:100,face:1,job:null,moving:false,arrived:false,cargo:null,...extra});
   drawWorker(ctx,mk('asia',{arrived:true,job:{kind:'repair'}}),0,48);                 // row 8, no scale

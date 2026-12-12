@@ -48,14 +48,14 @@ test('P5b walk mask is untouched: pier floor strip still walkable, water beside 
   assert.ok(!townFloorAt(2150,1700),'water left of the pier');
 });
 
-test('P5b worker sheet v2: 1280x3840, v1 stays for every zone and for thumbnails (P9: all four zones now have a v2 entry)',()=>{
+test('P5b worker sheet v2: 1280x4160, v1 stays for every zone and for thumbnails (P9: all four zones now have a v2 entry)',()=>{
   assert.deepEqual(Object.keys(WORKER_SHEETS_V2),['th','asia','west','cyberhell']);
   assert.equal(workerSheetV2('th'),'img/workers/worker-th-sheet-v2.webp');
   for(const z of ['asia','west','cyberhell'])assert.equal(workerSheetV2(z),`img/workers/worker-${z}-sheet-v2.webp`);
   assert.equal(workerSheetV2('nowhere'),null);
   for(const z of ['th','asia','west','cyberhell'])assert.equal(workerSheet(z),`img/workers/worker-${z}-sheet-v1.webp`);
-  assert.deepEqual(webpSize('img/workers/worker-th-sheet-v2.webp'),[1280,3840]);
-  assert.equal(WORKER_SHEETS_V2.th.insets.length,48);
+  assert.deepEqual(webpSize('img/workers/worker-th-sheet-v2.webp'),[1280,4160]);
+  assert.equal(WORKER_SHEETS_V2.th.insets.length,52);
   assert.deepEqual(workerFrameRect('th',3,0,WORKER_SHEETS_V2.th.insets),{left:0,top:0,right:0,bottom:0,x:0,y:3,w:1,h:1});
   assert.ok(!allCatalogFiles.includes('img/workers/worker-th-sheet-v2.webp'));
   assert.ok(allCatalogFiles.includes('img/worker-rig-v1/th-walk.webp'));
@@ -87,7 +87,7 @@ test('P5b worker rows follow what the worker is doing (v2) with natural escort w
 
 test('P5b drawWorker falls back to the 12-row v2 sheet by row and the 4-row v1 sheet for a zone without v2 (P9: only an unknown zone falls back now)',()=>{
   const prevImage=globalThis.Image,srcs=[];
-  globalThis.Image=class{constructor(){this.complete=true;}set src(v){this._s=v;if(v.includes('/worker-rig-v1/')||v.endsWith('worker-th-meal-rig-v3.webp')){this.naturalWidth=0;this.onerror?.();return;}srcs.push(v);this.naturalWidth=1280;this.naturalHeight=v.includes('-v2')?3840:1280;}get src(){return this._s;}};
+  globalThis.Image=class{constructor(){this.complete=true;}set src(v){this._s=v;if(v.includes('/worker-rig-v1/')||v.endsWith('worker-th-meal-rig-v3.webp')){this.naturalWidth=0;this.onerror?.();return;}srcs.push(v);this.naturalWidth=1280;this.naturalHeight=v.includes('-v2')?4160:1280;}get src(){return this._s;}};
   const calls=[];
   const ctx=new Proxy({},{get:(_,k)=>k==='drawImage'?(...a)=>calls.push(a):()=>{},set:()=>true});
   const mk=(homeZone,extra)=>({homeZone,x:100,y:100,face:1,job:null,moving:false,arrived:false,cargo:null,...extra});

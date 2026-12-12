@@ -64,9 +64,12 @@ test('the regular feed action starts a solo bite without a second debit or heal 
 });
 
 test('the Thai side walk advances only with distance and uses all eight poses before looping',()=>{
-  assert.deepEqual(Array.from({length:8},(_,i)=>thaiSideWalkFrame(3000,i*8)),[0,1,2,3,4,5,6,7]);
+  for(const height of [40,80]) {
+    const step=height*24/320;
+    assert.deepEqual(Array.from({length:8},(_,i)=>thaiSideWalkFrame(3000,i*step,height)),[0,1,2,3,4,5,6,7]);
+    assert.equal(thaiSideWalkFrame(1000,8*step,height),0);
+  }
   assert.equal(thaiSideWalkFrame(1000,37),thaiSideWalkFrame(9000,37));
-  assert.equal(thaiSideWalkFrame(1000,64),0);
 });
 
 test('after receiving, the rice stays in the drawn grip through mouth contact and the bitten remainder',()=>{
