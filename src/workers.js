@@ -1,5 +1,5 @@
 import {advanceWorkerMealMotions,workerMealBusy} from './worker-meal-motion.js';
-import {drawWorkerIdle,drawWorkerWalk,drawWorkerMeal,warmWorkerPoses} from './worker-meal-rig.js';
+import {drawWorkerIdle,drawWorkerWalk,drawWorkerMeal,thaiSideWalkFrame,warmWorkerPoses} from './worker-meal-rig.js';
 import {WORKER_RIGS} from './worker-rig-assets.js';
 import {planWorkerEscort,workerDropoff} from './worker-escort-spacing.js';
 import {startTeaRest,advanceTeaRest} from './tea-staff-rest.js';
@@ -206,10 +206,9 @@ function idleSpot(g,w){
 }
 function rememberStride(w,x,y){
   if(!w.moving)return;
-  const step=Math.hypot(w.x-x,w.y-y);
-  if(step>24)return;
+  if(Math.hypot(w.x-x,w.y-y)>24)return;
   if(w.walkDistance==null)Object.defineProperty(w,'walkDistance',{value:0,writable:true,configurable:true});
-  w.walkDistance=(w.walkDistance+step)%64;
+  w.walkDistance+=Math.abs(w.x-x);
 }
 export function advanceWorkers(g,dt,now=Date.now()) {
   if(g.paused||g.over||g.battle||g.finalEventOnMap?.()||!Number.isFinite(dt)||dt<=0)return;
@@ -322,7 +321,7 @@ export function workerFrameRect(zone,row=0,column=0,insets=null) {
     x:column+l/320,y:row+t/320,w:1-(l+r)/320,h:1-(t+b)/320};
 }
 export const workerSheet=zone=>`img/workers/worker-${zones.includes(zone)?zone:'th'}-sheet-v1.webp`;
-// P5b — v2 sheets (12 rows x 4 frames of 320px). A zone listed here draws from its v2 sheet; every other
+// P5b — v2 sheets (4 columns of 320px cells). A zone listed here draws from its v2 sheet; every other
 // zone keeps the 4-row v1 sheet and the old pose logic. To switch another zone: drop worker-<zone>-sheet-v2.webp
 // next to the others, add the zone here with its inset table (rows 0-2 are v1 copies and keep v1 insets).
 // P5c — optional `fit` table per zone: row -> {scale,dx} that cancels the drawing drift of a v2 sheet without touching
@@ -340,7 +339,9 @@ export const WORKER_FIT_TH_V2=Object.freeze({
 export const WORKER_FIT_ASIA_V2=Object.freeze({4:{scale:0.974},5:{scale:1.022},11:{scale:0.977}});
 export const WORKER_FIT_WEST_V2=Object.freeze({});
 export const WORKER_FIT_CYBERHELL_V2=Object.freeze({3:{scale:0.98},5:{scale:1.026},10:{scale:0.976},11:{scale:0.98}});
-const v2Entry=(zone,fit)=>Object.freeze({rows:12,insets:Object.freeze([...WORKER_FRAME_INSETS[zone].slice(0,12),...Array.from({length:36},()=>[0,0,0,0])]),fit});
+// Row 12 continues side walking. Existing pose rows keep their original coordinates.
+const SIDE_WALK_CONTINUATION_ROW=12;
+const v2Entry=(zone,fit)=>Object.freeze({rows:13,insets:Object.freeze([...WORKER_FRAME_INSETS[zone].slice(0,12),...Array.from({length:40},()=>[0,0,0,0])]),fit});
 export const WORKER_SHEETS_V2=Object.freeze({th:v2Entry('th',WORKER_FIT_TH_V2),asia:v2Entry('asia',WORKER_FIT_ASIA_V2),west:v2Entry('west',WORKER_FIT_WEST_V2),cyberhell:v2Entry('cyberhell',WORKER_FIT_CYBERHELL_V2)});
 /** Fit of one row of a v2 sheet. No table / no entry means no compensation. */
 export const workerFit=(v2,row)=>{const f=v2?.fit?.[row];return {scale:f?.scale??1,dx:f?.dx??0};};
@@ -467,6 +468,8 @@ export function drawWorker(ctx,w,time,height=48) {
     if(readyImage(rest)){ctx.drawImage(rest,w.x-height*.39,w.y-height*.78,height*.78,height*.78);return;}
   }
   const v2=WORKER_SHEETS_V2[w.homeZone],row=workerRow(w,!!v2),col=Math.floor(Math.max(0,time)/160)%4;
+  const side=!!v2&&row===WORKER_ROW_V2.walk;
+  const sideFrame=side?thaiSideWalkFrame(time,w.walkDistance,height):col;
   const rig=WORKER_RIGS[w.homeZone],page=rig&&(rig.walk.rows[row]?rig.walk:rig.work);
   const rec=page&&rigImage(page.src),usingRig=readyImage(rec?.image);
   const waiting=rec&&!rec.failed&&!usingRig;
@@ -488,12 +491,13 @@ export function drawWorker(ctx,w,time,height=48) {
     const fit=workerFit(v2,row);
     ctx.translate(w.x,w.y);if(w.face===-1)ctx.scale(-1,1);
     if(usingRig){
-      drawWorkerPose(ctx,rec.image,page.rows[row][col],height*fit.scale/320,fit.dx);
+      drawWorkerPose(ctx,rec.image,page.rows[row][sideFrame],height*fit.scale/320,fit.dx);
     }else if(readyImage(idle)){
       drawWorkerPose(ctx,idle,rig.walk.rows[0][col],height/320,0);
     }else{
       const fw=old.naturalWidth/4,fh=old.naturalHeight/(v2?.rows||4);
-      const frame=workerFrameRect(w.homeZone,row,col,v2?.insets);
+      const sheetRow=side&&sideFrame>=4?SIDE_WALK_CONTINUATION_ROW:row;
+      const frame=workerFrameRect(w.homeZone,sheetRow,sideFrame%4,v2?.insets);
       // Keep the original row fit relative to the feet and crop cell bleed.
       const sx=height*fw/fh*fit.scale,sy=height*fit.scale,shift=fit.dx/320*sx;
       ctx.drawImage(old,frame.x*fw,frame.y*fh,frame.w*fw,frame.h*fh,

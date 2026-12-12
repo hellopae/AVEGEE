@@ -800,7 +800,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       for (const {actor:c,point:[x,y],face,distance} of teaRoomArrivals(g)) {
         acts.push({y,fn:()=>{
           const h=U*CREW_H*characterScale(c.k||'worker'),atX=px(x),atY=py(y);
-          if(c.id.startsWith('worker:'))drawWorker(ctx,{...c,x:atX,y:atY,sitting:false,moving:true,face},distance*8000,h);
+          if(c.id.startsWith('worker:'))drawWorker(ctx,{...c,x:atX,y:atY,sitting:false,moving:true,face,walkDistance:distance*box.w},distance*8000,h);
           else if(!drawCrewWalk(ctx,'crew-'+c.k,atX,atY,h,distance*U,face))drawStandee(ctx,'crew-'+c.k,atX,atY,h,t,'',face);
         }});
       }

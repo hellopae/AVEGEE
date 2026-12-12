@@ -30,8 +30,9 @@ const EAT_POSES=[
   [1135,'bittenFood',true],[Infinity,'swallow',false],
 ];
 
-export function thaiSideWalkFrame(time, distance) {
-  const step=Number.isFinite(distance)?distance/8:time/88;
+export function thaiSideWalkFrame(time, distance, height=48) {
+  // The support foot moves back 24 pixels per cel in the 320px artwork.
+  const step=Number.isFinite(distance)?distance/(height*24/320):time/88;
   return Math.floor(Math.max(0,step))%TH_WALK_PARTS.length;
 }
 
@@ -40,7 +41,7 @@ export function drawWorkerWalk(ctx,w,height,time) {
   const src=regional?.walkSrc??(w.homeZone==='th'?TH_WALK_SRC:null);
   const im=src&&ready(src);
   if(!im)return false;
-  const k=height/320, [sx,sy,width,h,x,y]=(regional?.walk??TH_WALK_PARTS)[thaiSideWalkFrame(time,w.walkDistance)];
+  const k=height/320, [sx,sy,width,h,x,y]=(regional?.walk??TH_WALK_PARTS)[thaiSideWalkFrame(time,w.walkDistance,height)];
   ctx.drawImage(im,sx,sy,width,h,(x-160)*k,(y-320)*k,width*k,h*k);
   return true;
 }
