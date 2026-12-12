@@ -113,5 +113,5 @@ test('all enemy vertical sheets preload in the background and modules use their 
     assert.match(url, version);
     if (module === 'preload') assert.match(url, /-dr1b2$/);
   }
-  assert.match(assertModuleRelease('src/ui.js', undefined, null, {entry:true}), /-20261211-tw2(?:-tj2)?(?:-dr1b1(?:-[a-z]+)?)*-dr1b2-tw3c$/);
+  assert.match(assertModuleRelease('src/ui.js', undefined, null, {entry:true}), /-20261211-tw2(?:-tj2)?(?:-dr1b1(?:-[a-z]+)?)*-dr1b2-tw3c-tw3d$/);
 });
