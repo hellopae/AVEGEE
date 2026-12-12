@@ -1,3 +1,4 @@
+import {revisedImageUrl} from '../src/asset-preload.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,statSync} from 'node:fs';
@@ -38,14 +39,14 @@ test('the game selects each worker pose and preserves fit and facing',()=>{
       assert.equal(args.length,parts.length);
       assert.deepEqual(scales,[[-1,1]]);
       for(const [i,[x,y,w,h,dx,dy]] of parts.entries()){
-        assert.equal(args[i][0].path,side?(regional?.walkSrc??TH_WALK_SRC):idle?(regional?.src??WORKER_MEAL_SRC):page.src);
+        assert.equal(args[i][0].path,revisedImageUrl(side?(regional?.walkSrc??TH_WALK_SRC):idle?(regional?.src??WORKER_MEAL_SRC):page.src));
         assert.deepEqual(args[i].slice(1,5),[x,y,w,h]);
         const [destX,destY,width,height]=args[i].slice(5);
         near(destX,(-160+fit.dx+dx)*scale);near(destY,(-320+dy)*scale);
         near(width,w*scale);near(height,h*scale);
       }
     }
-    for(const page of Object.values(rig))assert.equal(assets.filter(src=>src===page.src).length,1);
+    for(const page of Object.values(rig))assert.equal(assets.filter(src=>src===revisedImageUrl(page.src)).length,1);
   }
   assert.equal(assets.some(src=>src.includes('sheet-v2')),false);
 });
@@ -72,16 +73,16 @@ test('empty-handed walk cels fit their atlas and stay inside the 320 px cell',()
       const height=40;
       drawWorker(ctx,{homeZone:zone,x:100,y:180,face:1,moving:true,heading:'side',walkDistance:frame*(height*24/320)},0,height);
       assert.equal(args.length,1);
-      assert.equal(args[0][0].path,sideSrc);
+      assert.equal(args[0][0].path,revisedImageUrl(sideSrc));
       assert.deepEqual(args[0].slice(1,5),part.slice(0,4));
     }
-    const sideImage=images.get(sideSrc);
+    const sideImage=images.get(revisedImageUrl(sideSrc));
     sideImage.complete=false;
     try{
       for(let frame=0;frame<8;frame++){
         args.length=0;
         drawWorker(ctx,{homeZone:zone,x:100,y:180,face:-1,moving:true,heading:'side',walkDistance:frame*6},0,80);
-        assert.equal(args[0][0].path,walk.src);
+        assert.equal(args[0][0].path,revisedImageUrl(walk.src));
         assert.deepEqual(args[0].slice(1,5),walk.rows[1][frame][0].slice(0,4));
       }
     }finally{sideImage.complete=true;}
