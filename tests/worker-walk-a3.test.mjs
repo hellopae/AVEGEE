@@ -23,7 +23,7 @@ test('A3 pickup direction, cargo/work priority and v1 fallback retain their mean
 });
 test('Sheet fallback draws all eight side cels and preserves up/down rows and fit',()=>{
  const previous=globalThis.Image;
- globalThis.Image=class{constructor(){this.complete=true;this.naturalWidth=1280;this.naturalHeight=4160;}set src(v){this.source=v;if((v.includes('/worker-rig-v1/')||v.endsWith('worker-th-side-walk-v3.webp?v=tw3e')||v.endsWith('worker-west-walk-meal-v4.webp?v=tw3e')||v.endsWith('-walk-meal-v4.webp?v=tw3d')||v.endsWith('-meal-v5.webp'))){this.naturalWidth=0;this.onerror?.();return;}}};
+ globalThis.Image=class{constructor(){this.complete=true;this.naturalWidth=1280;this.naturalHeight=4160;}set src(v){this.source=v;if((v.includes('/worker-rig-v1/')||v.endsWith('worker-th-side-walk-v3.webp?v=tw3efix')||v.endsWith('worker-west-walk-meal-v4.webp?v=tw3efix')||v.endsWith('-walk-meal-v4.webp?v=tw3d')||v.endsWith('-meal-v5.webp'))){this.naturalWidth=0;this.onerror?.();return;}}};
  const calls=[],ctx=new Proxy({},{get:(_,k)=>k==='drawImage'?(...a)=>calls.push(a):()=>{},set:()=>true});
  try{for(const homeZone of ['th','asia','west','cyberhell'])for(const [heading,row] of [['side',1],['down',4],['up',5]])for(let i=0;i<(heading==='side'?8:4);i++){
   const height=40;

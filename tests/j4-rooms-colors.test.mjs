@@ -59,7 +59,7 @@ test('J4 prison escort keeps soul until walking completes, rejects duplicate and
  const g={zone:'th',items:[],held:[],food:100,coin:1000,stations:[],sentences:[{zone:'th',stage:'prison',repentant:true,soul}],workerState:normalizeWorkers({workers:[{id:'worker:1',homeZone:'th',x:prison.x-120,y:prison.y,stamina:100}]})};
  const worker=g.workerState.workers[0];
  const config=wideStationRoom('th','tarang');const room=makeRoom(cv,g,STATIONS.find(s=>s.k==='tarang'),config,config.image,null);room.start();await new Promise(r=>setImmediate(r));
- const escortSprite=WORKER_RIGS.th.walk.src+'?v=tw3e';
+ const escortSprite=WORKER_RIGS.th.walk.src+'?v=tw3efix';
  let transfers=0;
  assert.equal(room.prisonEscort(42,()=>transfers++),true);
  assert.equal(room.prisonEscort(42,()=>transfers++),false);
