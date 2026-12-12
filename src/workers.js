@@ -374,7 +374,8 @@ export function workerRow(w,v2=false) {
 export const workerCookAssets=zone=>({image:`img/workers/worker-${zones.includes(zone)?zone:'th'}-cook-v1.webp`,metadata:`img/workers/worker-${zones.includes(zone)?zone:'th'}-cook-v1.json`});
 function workerCarryFiles(zone,suffix) {
   if(!zones.includes(zone))return null;
-  const stem=`img/workers/worker-${zone}-carry${suffix}-v1`;
+  const version=zone==='th'&&suffix==='-side'?'v2':'v1';
+  const stem=`img/workers/worker-${zone}-carry${suffix}-${version}`;
   return {image:`${stem}.webp`,metadata:`${stem}.json`};
 }
 export const workerCarryAssets=zone=>workerCarryFiles(zone,'');
