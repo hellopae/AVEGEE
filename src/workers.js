@@ -378,10 +378,10 @@ function workerCarryFiles(zone,suffix) {
   return {image:`${stem}.webp`,metadata:`${stem}.json`};
 }
 export const workerCarryAssets=zone=>workerCarryFiles(zone,'');
+const cargoKind=cargo=>cargo==='ngiwWood'?'thorns':cargo==='dabShards'?'shards':null;
 export function workerCargoAssets(zone,cargo) {
-  if(cargo==='ngiwWood')return workerCarryFiles(zone,'-thorns');
-  if(cargo==='dabShards')return workerCarryFiles(zone,'-shards');
-  return null;
+  const kind=cargoKind(cargo);
+  return kind?workerCarryFiles(zone,'-'+kind):null;
 }
 // Strip art loaded from <name>.json: {enabled,frames,frameMs,rows:[{row,scale?}]}; each row is one facing, frames side by side, feet registered to the cell centre bottom.
 const stripAssets=new Map();
@@ -450,6 +450,47 @@ function rigImage(src) {
   return rec;
 }
 const readyImage=im=>im?.complete&&im.naturalWidth;
+const carrySides=new Map();
+function validCarryFrame(frame,meta){
+  if(!Array.isArray(frame)||frame.length!==6||!frame.every(Number.isInteger))return false;
+  const [x,y,w,h,dx,dy]=frame;
+  return x>=0&&y>=0&&w>0&&h>0&&x+w<=meta.width&&y+h<=meta.height&&
+    dx>=0&&dy>=0&&dx+w<=320&&dy+h===320;
+}
+function carrySideArt(zone){
+  if(!carrySides.has(zone)){
+    const files=workerCarryFiles(zone,'-side');
+    if(!files||typeof fetch!=='function')return null;
+    carrySides.set(zone,null);
+    const im=workerImage(files.image);
+    fetch(files.metadata).then(r=>r.ok?r.json():null).then(meta=>{
+      if(!meta?.sets||meta.cell!==320||meta.foot?.[0]!==160||meta.foot[1]!==320)return;
+      for(const set of Object.values(meta.sets)){
+        if(!Number.isFinite(set.scale)||set.scale<=0||set.frames.length!==8||
+          !set.frames.every(frame=>validCarryFrame(frame,meta)))return;
+      }
+      carrySides.set(zone,{im,meta});
+    }).catch(()=>{}); // The four-direction strip remains usable without this atlas.
+  }
+  return carrySides.get(zone);
+}
+function drawCarrySide(ctx,w,height){
+  const kind=w.meal?'carry':cargoKind(w.cargo);
+  if(!kind)return false;
+  const art=carrySideArt(w.homeZone);
+  if(!readyImage(art?.im))return false;
+  const {im,meta}=art,set=meta.sets[kind];
+  if(!set||im.naturalWidth!==meta.width||im.naturalHeight!==meta.height)return false;
+  const size=height*set.scale;
+  const frame=set.frames[w.moving?thaiSideWalkFrame(0,w.walkDistance,size):0];
+  ctx.save();
+  ctx.fillStyle='rgba(14,8,18,.28)';ctx.beginPath();ctx.ellipse(w.x,w.y-2,height*.22,height*.065,0,0,Math.PI*2);ctx.fill();
+  ctx.translate(w.x,w.y);
+  if(w.face===-1)ctx.scale(-1,1);
+  drawWorkerPose(ctx,im,[frame],size/320,0);
+  ctx.restore();
+  return true;
+}
 function drawWorkerPose(ctx,im,parts,scale,dx) {
   const left=(-160+dx)*scale,top=-320*scale;
   for(const [x,y,w,h,atX,atY] of parts){
@@ -462,7 +503,9 @@ export function drawWorker(ctx,w,time,height=48) {
   if(w.job?.kind==='cook'&&w.arrived&&!w.moving){const art=cookArt(w.homeZone);if(readyImage(art?.im)){drawStrip(ctx,art,cookRow(w),time,w,height);return;}}
   if(!w.sitting&&(w.meal||w.cargo)){
     const art=w.meal?carryArt(w.homeZone):stripArt(`cargo:${w.homeZone}:${w.cargo}`,workerCargoAssets(w.homeZone,w.cargo));
-    if(readyImage(art?.im)){drawStrip(ctx,art,carryRow(w),w.moving?time:0,w,height);return;}
+    const row=carryRow(w);
+    if(row<2&&drawCarrySide(ctx,w,height))return;
+    if(readyImage(art?.im)){drawStrip(ctx,art,row,w.moving?time:0,w,height);return;}
   }
   if(w.sitting){
     const rest=workerImage(`img/workers/worker-${w.homeZone}-rest-v1.webp`);
