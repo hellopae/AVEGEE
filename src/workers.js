@@ -1,3 +1,4 @@
+import {revisedImageUrl} from './asset-preload.js';
 import {advanceWorkerMealMotions,workerMealBusy} from './worker-meal-motion.js';
 import {drawWorkerIdle,drawWorkerWalk,drawWorkerMeal,thaiSideWalkFrame,warmWorkerPoses} from './worker-meal-rig.js';
 import {WORKER_RIGS} from './worker-rig-assets.js';
@@ -431,7 +432,7 @@ function workerImage(src) {
   let image=sheets.get(src);
   if(!image&&typeof Image!=='undefined'){
     image=new Image();
-    image.src=src;
+    image.src=revisedImageUrl(src);
     sheets.set(src,image);
   }
   return image;
@@ -444,7 +445,7 @@ function rigImage(src) {
     rec={image,failed:false};
     rigImages.set(src,rec);
     image.onerror=()=>{rec.failed=true;};
-    image.src=src;
+    image.src=revisedImageUrl(src);
   }
   return rec;
 }

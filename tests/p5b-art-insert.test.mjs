@@ -94,7 +94,7 @@ test('P5b drawWorker falls back to the 12-row v2 sheet by row and the 4-row v1 s
   drawWorker(ctx,mk('th',{arrived:true,job:{kind:'repair'}}),0,48);
   drawWorker(ctx,mk('nowhere',{arrived:true,job:{kind:'repair'}}),0,48);
   globalThis.Image=prevImage;
-  assert.ok(srcs.includes('img/workers/worker-th-sheet-v2.webp')&&srcs.includes('img/workers/worker-th-sheet-v1.webp'));
+  assert.ok(srcs.includes('img/workers/worker-th-sheet-v2.webp?v=tw3c')&&srcs.includes('img/workers/worker-th-sheet-v1.webp'));
   const th=calls[0],asia=calls[1];
   assert.equal(th[2],8*320,'th repair = v2 row 8 (source y in pixels)');assert.equal(th[4],320);
   assert.equal(Math.floor(asia[2]/320),2,'a zone without a v2 entry keeps v1 build row 2 (th inset table adds a few px of top inset)');

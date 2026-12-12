@@ -1,3 +1,4 @@
+import {revisedImageUrl} from './asset-preload.js';
 import {WORKER_REGION_RIGS} from './worker-region-rig-assets.js';
 import {WORKER_HANDOFF_MS,workerMealBusy} from './worker-meal-motion.js';
 import {TH_WALK_PARTS,TH_WALK_SRC,WORKER_MEAL_PARTS as PARTS,WORKER_MEAL_SRC} from './worker-meal-rig-assets.js';
@@ -6,7 +7,7 @@ const images=new Map();
 function ready(src) {
   let im=images.get(src);
   if(!im&&typeof Image==='function'){
-    im=new Image();images.set(src,im);im.src=src;
+    im=new Image();images.set(src,im);im.src=revisedImageUrl(src);
   }
   return im?.complete&&im.naturalWidth?im:null;
 }

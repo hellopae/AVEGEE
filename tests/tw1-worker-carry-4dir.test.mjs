@@ -1,3 +1,4 @@
+import {revisedImageUrl} from '../src/asset-preload.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -130,7 +131,7 @@ for (const missing of ['Metadata', 'Image']) {
       const parts = page.rows[row][2];
       assert.equal(calls.length, parts.length);
       for (const [i, [im, ...args]] of calls.entries()) {
-        assert.equal(im.path, page.src);
+        assert.equal(im.path, revisedImageUrl(page.src));
         assert.deepEqual(args.slice(0, 4), parts[i].slice(0, 4));
       }
     }

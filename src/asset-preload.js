@@ -131,6 +131,7 @@ export function createAssetQueue(load, lanes = 3, ready = new Set()) {
 
 // Keep logical asset paths in resolvers and use the same HTTP URL for preloads and direct image requests.
 const IMAGE_REVISIONS = [
+  [/^img\/(?:workers\/worker-(?:th-side-walk-v3|(?:asia|west|cyberhell)-walk-meal-v4|(?:th|asia|west|cyberhell)-sheet-v2)|worker-rig-v1\/(?:th|asia|west|cyberhell)-walk)\.webp$/, 'tw3c'],
   [/^img\/(?:yama-sword-weapons|yama-sword-v[34])\/[^/]+\.webp$/, 'dr1b1-sword'],
   [/^img\/(?:yama-(?:sword-)?rig-v1\/[^/]+|nira-rig-v1\/[^/]+\/[^/]+-hybrid)\.webp$/, 'dr1b1-rigs'],
   [/^img\/yama-animation-v1\/[^/]+\/(?:book-walk|sword-idle)\.webp$/, 'dr1b1-frames'],
