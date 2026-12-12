@@ -2,10 +2,12 @@ import { createPuzzle, ROWS, COLS, GOALS } from './document-puzzle.js';
 import { t } from '../i18n.js';
 
 // Tight SVG viewports select the painted atlas without modifying its pixels.
-const BOOK_X = [87, 614, 1142, 1671];
+const BOOK_SCALE = 100 / 181;
+const BOOK_X = [87, 614, 1142, 1671].map(x => x * BOOK_SCALE);
+const BOOK_CROP = [93, 412, 520].map(value => value * BOOK_SCALE).join(' ');
 function bookArt(color) {
  if(color === 'rainbow')return '<img src="img/minigames/sala-book-rainbow-h4-v1.webp" alt="" draggable="false">';
- return `<svg viewBox="${BOOK_X[color]} 93 412 520" aria-hidden="true" focusable="false"><image href="img/minigames/sala-books-v2.webp" width="2172" height="724"/></svg>`;
+ return `<svg viewBox="${BOOK_X[color]} ${BOOK_CROP}" aria-hidden="true" focusable="false"><image href="img/minigames/sala-books-v2.webp?v=dr1b1-sala" width="1200" height="400"/></svg>`;
 }
 
 export default {

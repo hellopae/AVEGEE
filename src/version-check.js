@@ -91,7 +91,7 @@ export function mountVersionCheck(win = globalThis.window) {
 
   const chip = doc.createElement('button');
   chip.id = 'update-chip'; chip.type = 'button'; chip.hidden = true;
-  chip.innerHTML = '<img src="img/ui/icon-restart.webp" alt=""><span class="uc-text"></span>';
+  chip.innerHTML = '<img src="img/ui/icon-restart.webp?v=dr1b1-icons" alt=""><span class="uc-text"></span>';
   doc.body.appendChild(chip);
 
   const watch = createVersionWatch({

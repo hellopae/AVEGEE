@@ -15,7 +15,7 @@ const ctx={
  beginPath(){},ellipse(){},fill(){},
  drawImage(im,sx,sy,sw,sh,x,y,w,h){
   const [tx,ty,kx,ky]=transform;
-  records.push({...current,path:im.path,args:[sx,sy,sw,sh,tx+x*kx,ty+y*ky,w*kx,h*ky]});
+  records.push({...current,path:im.path.split('?', 1)[0],args:[sx,sy,sw,sh,tx+x*kx,ty+y*ky,w*kx,h*ky]});
  }
 };
 async function warm(fn){const n=records.length;fn();await Promise.resolve();records.length=n;}

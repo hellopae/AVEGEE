@@ -300,9 +300,9 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
         <span class="hud-hpbar" title="HP"><i style="width:${100*g.hp/g.hpMax}%"></i></span>
         <span class="hud-hpbar mp" title="MP"><i style="width:${100*g.mp/g.mpMax}%"></i></span><small>ยามา</small>
       </button>
-      <button type="button" class="hud-icon-btn hud-icon-btn--lg" data-hud="manual" aria-label="คู่มือ"><img src="img/ui/icon-book.webp" alt=""></button>
-      <button type="button" class="hud-icon-btn hud-icon-btn--lg" data-hud="bag" aria-label="กระเป๋า"><img src="img/ui/icon-bag.webp" alt=""></button>
-    </nav><button class="dungeon-team-button" type="button" data-hud="team">จัดทีม</button><nav class="dungeon-hud-right" aria-label="เมนู"><button type="button" data-hud="pause" aria-label="พัก"><img src="img/ui/icon-pause.webp" alt=""></button><button type="button" data-hud="settings" aria-label="ตั้งค่า"><img src="img/ui/icon-setting2.webp" alt=""></button></nav>`);
+      <button type="button" class="hud-icon-btn hud-icon-btn--lg" data-hud="manual" aria-label="คู่มือ"><img src="img/ui/icon-book.webp?v=dr1b1-icons" alt=""></button>
+      <button type="button" class="hud-icon-btn hud-icon-btn--lg" data-hud="bag" aria-label="กระเป๋า"><img src="img/ui/icon-bag.webp?v=dr1b1-icons" alt=""></button>
+    </nav><button class="dungeon-team-button" type="button" data-hud="team">จัดทีม</button><nav class="dungeon-hud-right" aria-label="เมนู"><button type="button" data-hud="pause" aria-label="พัก"><img src="img/ui/icon-pause.webp?v=dr1b1-icons" alt=""></button><button type="button" data-hud="settings" aria-label="ตั้งค่า"><img src="img/ui/icon-setting2.webp?v=dr1b1-icons" alt=""></button></nav>`);
   }
   const canvas=root.querySelector('.dungeon-stage > canvas'),mini=root.querySelector('.dungeon-minimap');
   let layers=null,singleCtx=null;
@@ -754,7 +754,7 @@ function mountLegacyDungeonView(container,g,{onEncounter=()=>{},onArrival=()=>{}
   const frontierTree=new Image();frontierTree.src='img/theme-v4/town-tree-th-v1.webp';
   let image=new Image(),backgroundSrc=null;
   const backgrounds=new Map();
-  const alertArt=new Image();alertArt.src='img/ui/alert-mark.webp';
+  const alertArt=new Image();alertArt.src='img/ui/alert-mark.webp?v=dr1b1-icons';
   let cooldown=g.dungeonChaseCooldown?CHASE.cooldownMs:0,chase=null,chaseCheckpoint=-1,cut=0,cutFired=false,alertAt=-1;g.dungeonChaseCooldown=false;
   let guideDispatched=false;
   let destroyed=false,frame=0,last=0,progress=0,target=null,width=800,height=460,face=1,direction='up',walkDistance=0,moving=false,wasMoving=false,dirty=false,cam={x:0,y:0,scale:1},saveClock=0;

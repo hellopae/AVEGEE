@@ -28,8 +28,7 @@ jobs:
       - name: Stage game files (allowlist)
         run: |
           mkdir _site
-          cp index.html .nojekyll _site/
-          cp -r src img audio _site/
+          rsync -a --exclude-from=scripts/deploy-exclude.txt index.html .nojekyll src img audio _site/
           # deploy id: short commit sha -> <meta name="avegee-deploy"> in _site/index.html + _site/version.json
           # (src/version-check.js compares them so an old open tab can offer "new version available").
           node scripts/stamp-build.mjs _site "${GITHUB_SHA::8}"

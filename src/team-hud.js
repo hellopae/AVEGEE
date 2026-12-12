@@ -1,3 +1,4 @@
+import { revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
 import {canteenBuilt,canteenState,canFeedActor,canOrderCanteenMeal} from './canteen.js';
 import {CREW_POWER,guardName} from './data.js';
 import {actorStanding} from './actor-recovery.js';
@@ -38,7 +39,7 @@ export function personnelDialogHtml(active, firstLabel, secondLabel, combat, wor
  return `<div class="personnel-dialog">
  <header class="personnel-header"><div class="personnel-tabs" role="tablist" aria-label="${esc(label)}">
  ${tabs.map(([key,name])=>`<button type="button" role="tab" id="personnel-tab-${key}" aria-controls="personnel-panel-${key}" aria-selected="${key===active}" tabindex="${key===active?0:-1}" data-personnel-tab="${key}">${esc(name)}</button>`).join('')}
- </div><button type="button" class="personnel-close" data-close aria-label="ปิด"><img src="img/ui/icon-close.webp" alt=""></button></header>
+ </div><button type="button" class="personnel-close" data-close aria-label="ปิด"><img src="img/ui/icon-close.webp?v=dr1b1-icons" alt=""></button></header>
  ${tabs.map(([key,,body])=>`<section class="personnel-panel" id="personnel-panel-${key}" role="tabpanel" aria-labelledby="personnel-tab-${key}" ${key!==active?'hidden':''}>${body}</section>`).join('')}
  </div>`;
 }
@@ -67,7 +68,7 @@ export function bindPersonnelTabs(root, onSelect) {
 
 const done=()=>'<button class="personnel-confirm gold" type="button" data-close>เสร็จแล้ว</button>';
 const footer=()=>`<footer class="personnel-footer">${done()}</footer>`;
-const icon=(src)=>`<img src="${esc(src)}" alt="">`;
+const icon=(src)=>`<img src="${esc(revisedImageUrl(src))}" alt="">`;
 const lock=()=>'<span class="personnel-lock" aria-hidden="true"></span>';
 const workerPortrait=a=>`<img class="personnel-worker-portrait" src="img/workers/worker-${esc(a.homeZone)}-rest-v1.webp" alt="">`;
 const wages=()=>`ค่าจ้าง ${WORKER_RULES.wage} เบี้ยกรรม / ${WORKER_RULES.wageEvery} วาระทำงาน · เสบียง ${WORKER_RULES.food} ห่อ / วาระ`;
@@ -129,14 +130,14 @@ export function hireWorkerCardsHtml(g) {
  const cards=workers.map(a=>`<article class="personnel-recruit-card">
   <div class="personnel-recruit-identity"><div class="personnel-portrait">${workerPortrait(a)}</div><h3>${esc(a.name)}</h3></div>
   <div class="personnel-recruit-details"><p><b class="personnel-role-label">หน้าที่</b> <span class="personnel-role">${esc(WORKER_MODES[a.mode])}</span></p>
-  <p>ค่าจ้าง ${icon('img/ui/icon-coin.webp')} ${WORKER_RULES.wage} / ${WORKER_RULES.wageEvery} วาระ</p>
+  <p>ค่าจ้าง ${icon('img/ui/icon-coin.webp?v=dr1b1-icons')} ${WORKER_RULES.wage} / ${WORKER_RULES.wageEvery} วาระ</p>
   <p>${icon('img/item-food.webp')} ${WORKER_RULES.food} ห่อ / วาระ</p></div>
   <div class="personnel-recruit-action"><span class="personnel-pill">จ้างแล้ว</span></div></article>`);
  for(let i=workers.length;i<WORKER_RULES.capacity;i++){
   const next=i===workers.length,reason=next?why:'จ้างผู้ช่วยช่องก่อนหน้าก่อน';
   cards.push(`<article class="personnel-recruit-card personnel-recruit-empty">
    ${lock()}<h3>อสูรผู้ช่วย ${i+1}</h3>
-   <div class="personnel-recruit-action"><span class="personnel-price">${icon('img/ui/icon-coin.webp')} ${cost+(i-workers.length)*WORKER_RULES.hireExtra}</span>
+   <div class="personnel-recruit-action"><span class="personnel-price">${icon('img/ui/icon-coin.webp?v=dr1b1-icons')} ${cost+(i-workers.length)*WORKER_RULES.hireExtra}</span>
    <button type="button" class="personnel-pill gold" ${next?'data-hire-worker':''} ${reason?'disabled':''} title="${esc(reason)}">จ้าง</button></div>
    ${next&&why?`<small class="personnel-hire-reason">${esc(why)}</small>`:''}</article>`);
  }

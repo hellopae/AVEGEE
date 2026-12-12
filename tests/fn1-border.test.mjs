@@ -301,7 +301,9 @@ test('FN1: changed modules and the UI entry use the current cache keys', () => {
   for(const name of ['frontier-rail-art','frontier-courtyard-art','frontier-courtyard-nav','frontier-navigation',
     'frontier-layout-th-asia','frontier-layout-asia-west','frontier-layout-west-cyberhell','border12-wall-bands',
     'frontier','dungeon-view','route-scenery','ui','game','map-travel','zone-travel']) {
-    assert.match(imports[`./src/${name}.js`],/20261210-fn1(?:-t1-handbook)?(?:-pf3(?:-r2)?)?(?:-ul1)?(?:-tw1)?(?:-20261211-tw2)?(?:-tj2)?$/);   // later releases extend the FN1 cache keys
+    const url=imports[`./src/${name}.js`];
+    if(name==='ui') assert.match(url,/-dr1b2$/);
+    assert.match(url.replace(/-dr1b2$/,''),/20261210-fn1(?:-t1-handbook)?(?:-pf3(?:-r2)?)?(?:-ul1)?(?:-tw1)?(?:-20261211-tw2)?(?:-tj2)?(?:-dr1b1-icons)?$/);   // later releases extend the FN1 cache keys
   }
   const entry=html.match(/<script type="module" src="(src\/ui.js\?[^"]+)"/)[1];
   assert.equal('./'+entry,imports['./src/ui.js']);

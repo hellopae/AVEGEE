@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { STORY } from '../src/story.js';
 import { ZONES, BAL, CREW_POWER } from '../src/data.js';
 import { zoneIntroduction } from '../src/zone-introductions.js';
+import { revisedImageUrl } from '../src/asset-preload.js';
 import { comicImageLayout, prepareComicImages, bossArrivalScene, ACTION_CUTSCENE_PRESENTATION } from '../src/cutscene-presentation.js';
 import {imageMeta} from './helpers/image-meta.mjs';
 
@@ -163,13 +164,15 @@ test('30A: only the requested action sources opt out of mirroring (B1-BT3b added
   assert.deepEqual(Object.keys(ACTION_CUTSCENE_PRESENTATION).sort(), [
     'img/Asia/crew-guard-asia-cutscene.webp', 'img/CyberHell/crew-plerng-cyberhell-cutscene.webp', 'img/West/crew-guard-west-cutscene.webp']);
   for (const src of [...Object.keys(ACTION_CUTSCENE_PRESENTATION), 'img/West/crew-plerng-west-cutscene.webp']) {
+    const image = {};
     const cut = {className:'',prepend() {},classList:{add(cls) {cut.className += ` ${cls}`;}},querySelector:() => ({}),remove() {}};
     const dlg = {open:true,querySelector:() => null,appendChild(node) {assert.equal(node, cut);}};
-    renderer('playActionCutscene', {dlg, battleCutscenes:{image:()=>({}),warm:async()=>{}}, document:{createElement:() => cut}, esc, ACTION_CUTSCENE_PRESENTATION,
+    renderer('playActionCutscene', {dlg, battleCutscenes:{image:()=>image,warm:async()=>{}}, document:{createElement:() => cut}, esc, revisedImageUrl, ACTION_CUTSCENE_PRESENTATION,
       g:{roster:{guard:{name:'ยักษ์ทวารบาล'}}},CREW:{},CREW_POWER,camera:{enabled:true},matchMedia:() => ({matches:false}),
       actionCutsceneTheme:() => 'club',actionCutsceneLabel:() => 'กระบองพิทักษ์',mountActionCutsceneFx:() => () => {},
       crewCutsceneSrc:() => ({src}), actionCutsceneSrc:() => null, fitCutsceneImage() {},setTimeout() {},ACTION_CUT_MS:1300})('crew:guard');
     assert.equal(cut.className.includes('right-facing'), ACTION_CUTSCENE_PRESENTATION[src]?.flip === false);
+    assert.equal(image.src, revisedImageUrl(src));
     assert.ok(existsSync(new URL(`../${src}`, import.meta.url)));
   }
 });

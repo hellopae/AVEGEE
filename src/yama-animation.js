@@ -1,3 +1,4 @@
+import { revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
 import {YAMA_POSES} from './yama-pose-assets.js';
 import {yamaFit} from './yama-fit.js';
 import { drawContactShadow } from './scene-style.js';
@@ -20,7 +21,8 @@ function imageRecord(src) {
     const kept=startupImage(src);   // P2: the loading page already fetched and decoded it
     if(kept){rec={im:kept,failed:0};records.set(src,rec);kept.__srcUrl=kept.__srcUrl||src;return rec;}
     const im=new Image();rec={im,failed:0};records.set(src,rec);
-    im.onerror=()=>{rec.failed=Date.now();};im.src=src;
+    im.onerror=()=>{rec.failed=Date.now();};
+    im.src = revisedImageUrl(src);
   }
   return rec;
 }

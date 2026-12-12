@@ -1,4 +1,5 @@
 // Drawn pose atlases share fixed feet and isotropic scale. Existing sprites remain measurable fallbacks.
+import {revisedImageUrl} from './asset-preload.js';
 import {battleSpriteRect} from './battle-scale.js?v=battle-anchor-20261012-k2-l2';
 import {drawYamaHurt,yamaHurtFrame} from './yama-animation.js?v=20261015-live-v1';
 
@@ -28,7 +29,7 @@ const images=new Map();
 function imageFor(src){
  let r=images.get(src);if(!r||r.failed&&Date.now()-r.failed>10000){
   const image=new Image();r={image,ready:false};images.set(src,r);
-  image.onload=()=>{r.ready=true;};image.onerror=()=>{r.failed=Date.now();};image.src=src;
+  image.onload=()=>{r.ready=true;};image.onerror=()=>{r.failed=Date.now();};image.src=revisedImageUrl(src);
  }
  return r.ready?r.image:null;
 }
