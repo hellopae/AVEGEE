@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { regionalSpiritAliases, SPIRIT_ARCHETYPES } from '../src/regional-spirits.js';
 import { regionalCrewCutscene, zoneIntroduction } from '../src/zone-introductions.js';
 import { NOTICES } from '../src/z1-events.js';
-import { soulPoseAssets } from '../src/soul-poses.js';
+import { soulCardForScare, soulPoseAssets, soulPoseForPress, soulPoseForScare } from '../src/soul-poses.js';
 import { zoneAssets } from '../src/asset-preload.js';
 import { foeNeedsMirror, trialSoulNeedsMirror } from '../src/battle-facing.js';
 const manifest = JSON.parse(readFileSync(new URL('../img/manifest.json', import.meta.url)));
@@ -118,6 +118,9 @@ test('dedicated portraits and legacy aliases use their shipped art with or witho
     'soul-deva': 'img/soul-deva-v2.webp',
     spirit7: 'img/spirit7-v2.webp',
   };
+  const cases = Object.fromEntries(['pol','gen','lord','star','monk','nun']
+    .map(key => [key, `img/souls-named/soul-${key}-v2.webp`]));
+  cases.recruit = 'img/Thai/spirit-recruit-th-v3.webp';
   try {
     const { artUrl, bindZone, soulKey } = await import('../src/art.js?legacy-spirit-loading-test');
     const { soulPortrait } = await import('../src/soul-portraits.js');
@@ -140,6 +143,14 @@ test('dedicated portraits and legacy aliases use their shipped art with or witho
           assert.equal(artUrl(key + '-profile'), null);
           assert.deepEqual(soulPoseAssets(path), []);
         }
+        for (const [key, base] of Object.entries(cases)) {
+          const legacy = `soul-${key}`;
+          const portrait = soulPortrait({ case:key, sp:legacy }, zone);
+          assert.equal(artUrl(legacy), base);
+          assert.equal(artUrl(portrait), base);
+          assert.equal(artUrl(portrait + '-profile'), null);
+          assert.ok(available(base.slice(4)), base);
+        }
       }
     };
     check();
@@ -150,5 +161,22 @@ test('dedicated portraits and legacy aliases use their shipped art with or witho
   } finally {
     globalThis.fetch = previousFetch;
     globalThis.Image = previousImage;
+  }
+});
+
+test('named cases keep their identity in interrogation reactions and battle cards', () => {
+  for (const key of ['pol','gen','lord','star','monk','nun','recruit']) {
+    const recruit = key === 'recruit';
+    const base = recruit ? 'img/Thai/spirit-recruit-th-v3.webp' : `img/souls-named/soul-${key}-v2.webp`;
+    const scared = recruit ? 'img/soul-card-scared/spirit-recruit-th-v3-scared.webp' : `img/soul-poses/soul-${key}-scared-v2.webp`;
+    const pressed = recruit ? 'img/soul-poses/recruit-th-necessity-v1.webp' : scared;
+    const soul = { case:key, presses:2, merits:[{ t:'merit', fake:true }] };
+    const game = { pressDeeds:() => [{ w:-2, known:false }] };
+    assert.equal(soulPoseForPress(game, soul, { kind:recruit ? 'plea' : 'deny' }, base), pressed, key);
+    if (!recruit) assert.equal(soulPoseForPress(game, soul, { kind:'boast', merit:'merit' }, base), pressed, key);
+    assert.equal(soulPoseForScare(soul, base), scared, key);
+    assert.equal(soulCardForScare(soul, base), scared, key);
+    assert.deepEqual(new Set(soulPoseAssets(base)), new Set([scared,pressed]), key);
+    for (const path of [scared,pressed]) assert.ok(available(path.slice(4)), path);
   }
 });

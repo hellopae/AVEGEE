@@ -48,13 +48,15 @@ test('no substitution for a solid line, exhausted press, return, an `other` case
 const ORIGINAL_DIR={th:'Thai',asia:'Asia',west:'West',cyberhell:'CyberHell'};
 // Version 1 poses were drawn for v2 portraits, except the dedicated recruit and graduate.
 const originalOf=path=>{
+ const named=/^img\/soul-poses\/(soul-[a-z]+)-scared-v2\.webp$/.exec(path);
+ if(named)return `img/souls-named/${named[1]}-v2.webp`;
  const m=/^img\/soul-poses\/([a-z-]+)-(th|asia|west|cyberhell)-(?:scared|cry|caught-lie|necessity)-v(1|3)\.webp$/.exec(path);
  assert.ok(m,`bad pose file name: ${path}`);
  const [,archetype,zone,version]=m;
  const baseVersion=version==='3'||['graduate','recruit'].includes(archetype)?'3':'2';
  return `img/${ORIGINAL_DIR[zone]}/spirit-${archetype}-${zone}-v${baseVersion}.webp`;
 };
-test('registered assets exist, preserve canvas size and transparent PNG format',()=>{
+test('registered assets exist, preserve canvas size and transparent image format',()=>{
  const pairs=[...Object.entries(SOUL_POSE_ASSETS).flatMap(([o,v])=>Object.values(v).map(p=>[o,p])),...[...SOUL_POSE_FILES].map(p=>[originalOf(p),p])];
  for(const [original,path] of pairs){
   assert.ok(existsSync(path),path);

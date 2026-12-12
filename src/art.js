@@ -145,7 +145,6 @@ export function artUrl(key, ext = 'png', sourceZone = null) {
   const enemy = enemyArt(key, z);
   if (enemy !== undefined) return enemy;
   const map = ZMAP[z];
-  if (key.replace(POSE, '') === 'spirit-recruit') return key === 'spirit-recruit' ? 'img/Thai/spirit-recruit-th-v3.webp' : null;
   if (key.replace(POSE, '') === 'spirit-graduate') return key === 'spirit-graduate' ? 'img/West/spirit-graduate-west-v3.webp' : null;
   if (key === 'hero-yama-unconscious') return yamaDownImage(z);
   if (key === 'hero-yama-sleep') return `img/hero-yama-${z}-sleep-v1.webp`;

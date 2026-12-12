@@ -108,7 +108,8 @@ test('all enemy vertical sheets preload in the background and modules use their 
   for (const [module, importer] of [
     ['enemy-walk-assets', 'art'], ['art', 'dungeon-view'], ['dungeon-view', 'ui'], ['preload', 'ui'],
   ]) {
-    assert.match(assertModuleRelease(`src/${module}.js`, undefined, `src/${importer}.js`), /-20261211-tw2(?:-tj2)?$/);
+    const version = module === 'art' ? /-20261211-tw2-sr2$/ : /-20261211-tw2(?:-tj2)?$/;
+    assert.match(assertModuleRelease(`src/${module}.js`, undefined, `src/${importer}.js`), version);
   }
   assert.match(assertModuleRelease('src/ui.js', undefined, null, {entry:true}), /-20261211-tw2(?:-tj2)?$/);
 });
