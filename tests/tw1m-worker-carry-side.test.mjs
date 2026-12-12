@@ -9,10 +9,19 @@ const variants = {
   thorns: { cargo: 'ngiwWood' },
   shards: { cargo: 'dabShards' },
 };
-const stem = zone => `img/workers/worker-${zone}-carry-side-v1`;
+const stem = zone => `img/workers/worker-${zone}-carry-side-${zone === 'th' ? 'v2' : 'v1'}`;
 const read = path => readFileSync(new URL('../' + path, import.meta.url));
 const json = path => JSON.parse(read(path));
 const settle = () => new Promise(resolve => setImmediate(resolve));
+
+test('TW1n: returning browsers load the updated worker module and only the v2 Thai side atlas', () => {
+  const html = read('index.html').toString();
+  const { imports } = JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]);
+  assert.match(imports['./src/workers.js'], /[=-]tw1n(?:-|$)/);
+  const catalog = json('img/preload-catalog.json');
+  assert.deepEqual(catalog.zones.th.filter(path => path.includes('worker-th-carry-side-')),
+    ['img/workers/worker-th-carry-side-v2.webp']);
+});
 
 test('TW1m: four zone-local lossless atlases with 24 padded right-facing frames each fit 5 MB', () => {
   const catalog = json('img/preload-catalog.json');
@@ -120,7 +129,7 @@ test('TW1m: distance, render scale, wrap, stop, mirror and side to vertical tran
         }
         assert.deepEqual(draw({ ...worker, moving: false, walkDistance: 76*k }, height).slice(1, 5), frames[0].slice(0, 4));
       }
-      const base = stem(homeZone).replace('-side-', kind === 'carry' ? '-' : '-' + kind + '-');
+      const base = `img/workers/worker-${homeZone}-carry${kind === 'carry' ? '' : '-' + kind}-v1`;
       const { frameMs, rows } = json(base + '.json');
       for (const [heading, row] of [['down', 2], ['up', 3]]) {
         const dh = 48 * rows[row].scale, dw = dh * 320 / 320;
