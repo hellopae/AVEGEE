@@ -38,7 +38,7 @@ test('E8-2 each region draws its own atlas at the foot point, scaled by h, with 
     const a = rec(), b = rec(); drawNiraRigWalk(a.ctx, 0, 0, 50, 0, 1, r); drawNiraRigWalk(b.ctx, 0, 0, 50, 7, 1, r); assert.notDeepEqual(a.calls, b.calls, r + ' next frame after 7 units');
     const c0 = rec(), c8 = rec(); drawNiraRigWalk(c0.ctx, 0, 0, 50, 0, 1, r); drawNiraRigWalk(c8.ctx, 0, 0, 50, 56, 1, r); assert.deepEqual(c0.calls, c8.calls, r + ' cycle = 56 units');
   }
-  for (const r of REGIONS) assert.ok(loaded.includes(NIRA_RIG_WALK[r].src), r + ' atlas requested');
+  for (const r of REGIONS) assert.ok(loaded.includes(NIRA_RIG_WALK[r].src + '?v=dr1b1-rigs'), r + ' versioned atlas requested');
   assert.equal(niraRigFrame(55.9), 7); assert.equal(niraRigFrame(56), 0);
 });
 test('E8-2 standing <-> walking: every frame of every region stands on the foot line (y = 0) and is as tall as the standing rig', () => {

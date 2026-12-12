@@ -1,3 +1,4 @@
+import { revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
 import { SWORD_SHEETS } from './yama-sword-v2-assets.js?v=20261009-f2-merge-f3-f4-sala-books';
 import { SWORD_RIGS } from './yama-sword-rig-assets.js';
 import { weaponSpriteSrc } from './weapons.js';
@@ -36,22 +37,23 @@ function weaponRecord(src) {
     if (typeof Image === 'function') {
       rec.im = new Image();
       rec.im.onerror = () => { rec.failed = true; };
-      rec.im.src = src;
+      rec.im.src = revisedImageUrl(src);
     } else rec.failed = true;
     weaponRecords.set(src, rec);
   }
   return weaponRecords.get(src);
 }
 function baseImage(sheet) {
-  if (!images.has(sheet.src)) { const im = new Image(); im.src = sheet.src; images.set(sheet.src, im); }
+  if (!images.has(sheet.src)) { const im = new Image(); im.src = revisedImageUrl(sheet.src); images.set(sheet.src, im); }
   return images.get(sheet.src);
 }
 /** แผ่น+ภาพที่ใช้วาดจริง: อาวุธ+ชุดนี้ถ้ามีไฟล์และโหลดสำเร็จแล้ว ไม่งั้นแผ่นดาบเดิมของชุด */
 function resolveSword(style, weapon) {
   const base = swordSheet(style);
   if (weapon) {
-    const rec = weaponRecord(weaponSpriteSrc(weapon, SWORD_SHEETS[style] ? style : 'th'));
-    if (!rec.failed && rec.im?.complete && rec.im.naturalWidth) return { sheet:{ ...base, src:rec.im.src }, im:rec.im };
+    const src = weaponSpriteSrc(weapon, SWORD_SHEETS[style] ? style : 'th');
+    const rec = weaponRecord(src);
+    if (!rec.failed && rec.im?.complete && rec.im.naturalWidth) return { sheet:{ ...base, src }, im:rec.im };
   }
   return { sheet:base, im:baseImage(base) };
 }

@@ -4,8 +4,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
-import { dirname, basename, join } from 'node:path';
-const root = new URL('../', import.meta.url).pathname;
+import { join, posix } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { pagesFiles } from '../scripts/pages-files.mjs';
+const root = fileURLToPath(new URL('../', import.meta.url));
 const exists = p => existsSync(join(root, p));
 const json = p => JSON.parse(readFileSync(join(root, p), 'utf8'));
 const manifest = json('img/manifest.json');
@@ -110,3 +112,130 @@ test('construction: the th sheets are plugged in at 704 px frames drawn 256 worl
   }
   cs.resetConstructionForTest();
 });
+
+const { zoneAssets, revisedImageUrl } = await import('../src/asset-preload.js');
+const { townStartupAssets } = await import('../src/town-startup.js');
+const { useLocalAtlas } = await import('../src/town-local-atlas.js');
+const { weaponSpriteSrc, WEAPON_IDS } = await import('../src/weapons.js');
+const { yamaAnimationSrc, yamaPoseSrc } = await import('../src/yama-animation.js');
+const { swordSheet } = await import('../src/yama-sword.js');
+const { SKILL_ICONS } = await import('../src/combat-skill-assets.js');
+const { ALL_CASES } = await import('../src/cases.js');
+const { applySoulPortrait } = await import('../src/soul-portraits.js');
+const { NIRA_RIG_WALK } = await import('../src/nira-rig-assets.js');
+
+function treeFiles(directory, prefix = '') {
+  return readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
+    const path = prefix + entry.name;
+    return entry.isDirectory() ? treeFiles(join(directory, entry.name), path + '/') : [path];
+  });
+}
+
+const deployInputs = new Set(['index.html', '.nojekyll', ...['src', 'img', 'audio']
+  .flatMap(dir => treeFiles(join(root, dir), dir + '/'))]);
+const shipped = pagesFiles();
+const required = new Map();
+
+function requirePath(path, origin) {
+  const url = path.split(/[?#]/, 1)[0];
+  if (!required.has(url)) required.set(url, origin);
+}
+
+function collect(value, origin) {
+  if (Array.isArray(value)) {
+    value.forEach(entry => collect(entry, origin));
+  } else if (value && typeof value === 'object') {
+    for (const [key, entry] of Object.entries(value)) {
+      collect(key, origin);
+      collect(entry, origin);
+    }
+  } else if (typeof value === 'string' && /\.(?:webp|png|jpe?g|gif|svg|mp4|mp3|ogg|m4a|css|m?js|json|atlas|woff2?)(?:[?#].*)?$/.test(value)) {
+    const path = value.split(/[?#]/, 1)[0];
+    const candidates = /^(?:img|audio|src)\//.test(path) ? [path]
+      : [posix.join(posix.dirname(origin), path), path];
+    for (const candidate of candidates) {
+      if (deployInputs.has(candidate)) requirePath(candidate, origin);
+    }
+  }
+}
+
+for (const source of shipped) {
+  if (source.endsWith('.json') && source.startsWith('img/')) {
+    collect(json(source), source);
+  } else if (source.endsWith('.atlas')) {
+    readFileSync(join(root, source), 'utf8').split(/\r?\n/).forEach(line => collect(line.trim(), source));
+  } else if (/\.(?:html|js|css)$/.test(source)) {
+    const content = readFileSync(join(root, source), 'utf8')
+      .replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '');
+    for (const [, , url] of content.matchAll(/(["'`])((?:\.\.?\/|img\/|audio\/|src\/)[^"'`\n<>]+)\1/g)) collect(url, source);
+    for (const [, url] of content.matchAll(/\burl\(\s*["']?([^\s"')]+)/g)) collect(url, source);
+  }
+}
+
+const preloadCatalog = json('img/preload-catalog.json');
+for (const zone of ZONES) {
+  bindZone(() => zone);
+  for (const key of keyUniverse()) for (const ext of ['png', 'webp', 'jpeg', 'jpg']) {
+    const url = artUrl(key, ext, zone);
+    // Placeholder art has no file in the source tree.
+    if (deployInputs.has(url)) requirePath(url, `artUrl(${key}, ${zone})`);
+  }
+  for (const outfit of ZONES) {
+    zoneAssets(preloadCatalog, zone, outfit).forEach(url => requirePath(url, `preload ${zone}/${outfit}`));
+  }
+  for (const { k, sp } of ALL_CASES) {
+    const oldSoul = { caseK: k, sp };
+    applySoulPortrait(oldSoul, zone);
+    requirePath(artUrl(oldSoul.sp, 'webp', zone), `saved soul ${k}/${zone}`);
+  }
+  Object.values(regionalSpiritAliases(zone)).forEach(path => requirePath('img/' + path, `spirit aliases ${zone}`));
+  requirePath(NIRA_RIG_WALK[zone].src, 'Nira hybrid atlas');
+  townStartupAssets(zone).forEach(url => requirePath(url, `town startup ${zone}`));
+  for (const mode of ['book-walk', 'book-idle', 'sword-idle', 'sword-hurt']) {
+    requirePath(yamaAnimationSrc(zone, mode), 'Yama frame fallback');
+  }
+  for (const pose of ['book', 'combat', 'tea']) requirePath(yamaPoseSrc(zone, pose), 'Yama pose atlas');
+  for (const weapon of WEAPON_IDS) requirePath(weaponSpriteSrc(weapon, zone), 'weapon sheet');
+  requirePath(swordSheet(zone).src, 'base sword fallback');
+}
+for (const [base, poses] of Object.entries(SOUL_POSE_ASSETS)) {
+  [base, ...Object.values(poses)].forEach(url => requirePath(url, 'soul pose fallback'));
+}
+for (const name of [...Array.from({ length: 10 }, (_, i) => `Button${i + 1}`), 'b1', 'b2', 'b3', 'b4',
+  'pin-talk', 'pin-talk-new', 'pin-talk-more', 'icon-sound-close', 'icon-music-close', 'icon-music']) {
+  requirePath(`img/ui/${name}.webp`, 'dynamic UI icon');
+}
+Object.values(SKILL_ICONS).forEach(url => requirePath(url, 'skill icon'));
+
+function assertRequiredPaths(stage) {
+  const missing = [...required].filter(([path]) => !stage.has(path)).map(([path, origin]) => `${path} ← ${origin}`);
+  assert.deepEqual(missing, [], 'Pages stage misses runtime dependencies');
+}
+
+test('Pages stage keeps runtime URLs with exact path casing', () => {
+  // The local Mac terrain atlas is gated by avegee: protocol even in performance mode.
+  assert.equal(useLocalAtlas('th', { dir: 'img/map-zone1/v7r/' }), false);
+  assertRequiredPaths(shipped);
+  if (process.env.SITE_ROOT) assertRequiredPaths(new Set(treeFiles(process.env.SITE_ROOT)));
+});
+
+test('Pages image revision agrees with direct icon URLs and leaves protected fallback frames on their original URL', () => {
+  for (const url of Object.values(SKILL_ICONS)) {
+    assert.equal(revisedImageUrl(url.split('?')[0]), url);
+    assert.equal(revisedImageUrl(url), url);
+  }
+  const protectedFrame = yamaAnimationSrc('th', 'book-idle');
+  assert.equal(revisedImageUrl(protectedFrame), protectedFrame);
+  assert.match(revisedImageUrl(yamaAnimationSrc('th', 'book-walk')), /\?v=dr1b1-frames$/);
+});
+
+for (const path of [
+  'img/frontier-route/zone1-2-v8/rest-pavilion.webp',
+  'img/nira-rig-v1/th/nira-th-hybrid.webp',
+]) {
+  test(`Pages guard rejects excluding ${path}`, () => {
+    const stage = pagesFiles({ extra: ['/' + path] });
+    assert.equal(stage.has(path), false);
+    assert.throws(() => assertRequiredPaths(stage), error => error.actual?.some(entry => entry.startsWith(path + ' ←')));
+  });
+}

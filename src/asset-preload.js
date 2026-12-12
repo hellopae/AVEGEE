@@ -129,6 +129,19 @@ export function createAssetQueue(load, lanes = 3, ready = new Set()) {
   } };
 }
 
+// Keep logical asset paths in resolvers and use the same HTTP URL for preloads and direct image requests.
+const IMAGE_REVISIONS = [
+  [/^img\/(?:yama-sword-weapons|yama-sword-v[34])\/[^/]+\.webp$/, 'dr1b1-sword'],
+  [/^img\/(?:yama-(?:sword-)?rig-v1\/[^/]+|nira-rig-v1\/[^/]+\/[^/]+-hybrid)\.webp$/, 'dr1b1-rigs'],
+  [/^img\/yama-animation-v1\/[^/]+\/(?:book-walk|sword-idle)\.webp$/, 'dr1b1-frames'],
+  [/^img\/(?:ui|skills-v1\/icons)\/[^/]+\.webp$/, 'dr1b1-icons'],
+  [/^img\/minigames\/sala-books-v2\.webp$/, 'dr1b1-sala'],
+];
+export function revisedImageUrl(path) {
+  const revision = IMAGE_REVISIONS.find(([pattern]) => pattern.test(path));
+  return revision ? `${path}?v=${revision[1]}` : path;
+}
+
 // Cache name follows the catalog version, so a bumped version never serves overwritten files from an old cache.
 const IMAGE_CACHE_PREFIX = 'avegee-images-';
 let IMAGE_CACHE = IMAGE_CACHE_PREFIX + 'unversioned';
@@ -142,6 +155,7 @@ export function useImageCacheVersion(version) {
 /** โหลดเบื้องหลัง: ดึงไฟล์ลง HTTP cache + Cache Storage โดยไม่ถอดรหัสภาพ (ไม่กินเฟรม) — ภาพจะถอดรหัสตอนถูกใช้จริง */
 export async function warmImage(url, timeoutMs = 45000) {
   if (typeof window === 'undefined' || !globalThis.caches || !/^img\//.test(url)) return loadImage(url, timeoutMs);
+  url = revisedImageUrl(url);
   let cache;
   try { cache = await caches.open(IMAGE_CACHE); if (await cache.match(url)) return; } catch { cache = null; }
   const fetched = await fetchWithTimeout(url, {}, timeoutMs);
@@ -156,6 +170,7 @@ export async function loadImage(url, timeoutMs = 30000, onLoaded = null) {
   if (globalThis.location?.protocol === 'avegee:' && /^img\//.test(url)) {
     return decodeImage(url, timeoutMs, onLoaded);
   }
+  url = revisedImageUrl(url);
   let cachedUrl, cache;
   // Unsupported/disabled storage falls back to normal HTTP image caching.
   if (typeof window !== 'undefined' && globalThis.caches && /^img\//.test(url)) {

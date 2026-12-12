@@ -1,11 +1,13 @@
 // Only shipped images: never include raw art, experiments or untracked references.
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync, statSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, statSync } from 'node:fs';
+import { pagesFiles } from './pages-files.mjs';
+const shipped = pagesFiles();
 // Preserve manually curated order/groups and exclusions during an asset prune.
 if (process.argv.includes('--prune-missing')) {
   const current = JSON.parse(readFileSync('img/preload-catalog.json', 'utf8'));
-  current.shared = current.shared.filter(existsSync);
-  for (const zone of Object.keys(current.zones)) current.zones[zone] = current.zones[zone].filter(existsSync);
+  current.shared = current.shared.filter(path => shipped.has(path));
+  for (const zone of Object.keys(current.zones)) current.zones[zone] = current.zones[zone].filter(path => shipped.has(path));
   writeFileSync('img/preload-catalog.json', JSON.stringify(current, null, 2) + '\n');
   console.log('Pruned missing entries; preserved curated order and groups');
   process.exit(0);
@@ -20,7 +22,7 @@ const catalog = { shared: [], zones: Object.fromEntries(zones.map(z => [z, []]))
 const files = execFileSync('git', ['ls-files', '-z', 'img'], { encoding:'utf8' }).split('\0');
 for (const path of files) {
   // A local archive can move tracked files before the deletion is staged.
-  if (!existsSync(path)) continue;
+  if (!shipped.has(path)) continue;
   // Cover authoring master is retained for edits; the game loads the compressed WebP.
   if (path === 'img/cover-v4-full.png') continue;
   // SR1/SR1b keep the original portraits and cutscenes on disk for comparison.

@@ -1,3 +1,4 @@
+import { revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
 import {drills,playDrill} from './minigames/station-drills.js';
 import {zoneClaimed,itemRewardText,saveDrillWin,drillRank,drillStatus,allyHp,allyHpMax} from './station-mastery.js';
 import {foodAvailable,canFeedActor} from './canteen.js';
@@ -547,9 +548,9 @@ function bar(v, cls = '') { return `<span class="bar ${cls}"><i style="width:${M
  *  บารมี (g.hp) ไม่ได้อยู่แถวนี้แล้วในม็อกอัป — ย้ายไปเป็นแถบเขียวใต้รูปยมบาทน้อย (drawHudAvatar) */
 function drawRes() {
   $('#res').innerHTML = `
-    <span class="chip tap" data-ex="coin"><img src="img/ui/icon-coin.webp" alt=""><b>${Math.round(g.coin)}</b></span>
-    <span class="chip tap" data-ex="order"><img src="img/ui/icon-justice.webp" alt=""><b>${Math.round(g.order)}</b></span>
-    <span class="chip tap" data-ex="karma"><img src="img/ui/icon-skull.webp" alt=""><b>${g.karma.toFixed(1)}</b></span>
+    <span class="chip tap" data-ex="coin"><img src="img/ui/icon-coin.webp?v=dr1b1-icons" alt=""><b>${Math.round(g.coin)}</b></span>
+    <span class="chip tap" data-ex="order"><img src="img/ui/icon-justice.webp?v=dr1b1-icons" alt=""><b>${Math.round(g.order)}</b></span>
+    <span class="chip tap" data-ex="karma"><img src="img/ui/icon-skull.webp?v=dr1b1-icons" alt=""><b>${g.karma.toFixed(1)}</b></span>
     ${g.mobs.length ? `<span class="chip mob-warn">👹 <b>${g.mobs.length}</b></span>` : ''}`;
   $('#res').querySelectorAll('[data-ex]').forEach(el => el.onclick = () => explainBar(el.dataset.ex));
   drawTeamHud();
@@ -1247,7 +1248,7 @@ function goTrial() {
 
 // ---------- โมดัล ----------
 // FB2-14: if the close picture cannot load (a deploy in progress, a lost file) the button still shows a visible X
-const CLOSE_IMG = `<img src="img/ui/icon-close.webp" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'close-glyph',textContent:'\u2715'}))">`;
+const CLOSE_IMG = `<img src="img/ui/icon-close.webp?v=dr1b1-icons" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'close-glyph',textContent:'\u2715'}))">`;
 const dlg = $('#dlg');
 // Keep the active scene and its listeners intact while the player is away.
 const pauseDlg = document.createElement('dialog');
@@ -1377,7 +1378,7 @@ function showTalkLine() {
   const questAction=owner?questOwnerButtonHtml(g,owner):'';
   ov.querySelectorAll('.mark.talk').forEach(e => e.remove());
   const pin = line.first ? 'pin-talk-new' : more ? 'pin-talk-more' : 'pin-talk';
-  const el = mark('talk', tg.x, tg.y - charH() * tg.top, `<img class="talk-pin" src="img/ui/${pin}.webp" alt="" width="32" height="32">`,
+  const el = mark('talk', tg.x, tg.y - charH() * tg.top, `<img class="talk-pin" src="img/ui/${pin}.webp?v=dr1b1-icons" alt="" width="32" height="32">`,
     `<span class="who">${esc(line.who)}</span><span class="talk-text" role="status">${esc(line.text)}</span><button type="button" class="talk-next">${esc(t(more ? 'talk.next' : 'talk.close'))}</button>${questAction}`, true);
   bindOwnerQuestButtons(el);
   el.dataset.talkId = tg.id;
@@ -1871,7 +1872,7 @@ function updateRepairFabs() {
     const labelKey=`${target.kind}|${target.label}`;
     if(f.__labelKey!==labelKey){
       f.__labelKey=labelKey;
-      if(target.kind==='talk')f.innerHTML=`<img class="talk-ico" src="img/ui/icon-talk.webp" alt="" width="20" height="20">${esc(target.label)}`;else f.textContent=target.label;
+      if(target.kind==='talk')f.innerHTML=`<img class="talk-ico" src="img/ui/icon-talk.webp?v=dr1b1-icons" alt="" width="20" height="20">${esc(target.label)}`;else f.textContent=target.label;
     }
     f.disabled=target.kind==='repair'&&!g.canRepair(target.key);
     f.dataset.sx=target.bx;f.dataset.sy=target.by;f.classList.toggle('anchor-top', target.anchor === 'top');
@@ -2856,7 +2857,7 @@ function defendShieldHtml() {
   // No <img> inside: fitBattleSprites() treats every <img> in the squad/fig as a sprite. Art swap is CSS-only (class set below).
   return `<span class="defend-shield" role="img" aria-label="${esc(t('battle.defend.on'))}" title="${esc(t('battle.defend.on'))}"></span>`;
 }
-{ const im = new Image(); im.onload = () => document.documentElement.classList.add('defend-shield-art'); im.src = 'img/ui/icon-defend-shield.webp'; }
+{ const im = new Image(); im.onload = () => document.documentElement.classList.add('defend-shield-art'); im.src = 'img/ui/icon-defend-shield.webp?v=dr1b1-icons'; }
 
 function battleStatusHtml(actor, options = {}) {
   const states = battleStatuses(actor, options);
@@ -2931,7 +2932,7 @@ function arena(title, foe, hp, act, closable, fx, helper, controls = '', squad =
     ${closable ? '<button class="x" data-close title="ปิดห้องสอบสวน">✕</button>' : ''}
     ${hp?.kind === 'practice' && !hp.over ? `<button class="practice-exit" data-practice-exit aria-label="${esc(t('practice.leave'))}" title="${esc(t('practice.leave'))}">✕</button>` : ''}
     <button class="icon-settings-mini" data-arena-settings title="ตั้งค่า"
-      style="right:${closable ? '50px' : '8px'}"><img src="img/ui/icon-setting2.webp" alt=""></button>
+      style="right:${closable ? '50px' : '8px'}"><img src="img/ui/icon-setting2.webp?v=dr1b1-icons" alt=""></button>
     <div class="ttl">${esc(title)}</div>
     ${hp ? `<div class="cam-world" style="background-image:url('${esc(bg)}')">` : ''}
     ${helper && !squad.length ? `<div class="fig helper${act && act.lunge === 'you' && helper.lunge !== false ? ' lunge' : ''}">
@@ -3157,7 +3158,7 @@ function openTrial(initialError = '') {
     // ไอคอนปุ่มสอบสวนใช้ไฟล์ที่เตรียมไว้ใน img/
     const topActions =
       `<button data-cmd="ask">${esc(t('trial.interrogateLeft'))}<br>${s.presses} ${esc(t('trial.times'))}</button>
-       <button id="t-guide"><img class="tab-ico" src="img/ui/icon-book.webp" alt="">${esc(t('trial.guideBook'))}</button>
+       <button id="t-guide"><img class="tab-ico" src="img/ui/icon-book.webp?v=dr1b1-icons" alt="">${esc(t('trial.guideBook'))}</button>
        <button id="t-jail" ${!s.storyHearing && g.has('tarang') && g.jailFree() > 0 ? '' : 'disabled'} title="${s.storyHearing ? STORY_HEARING_LOCKED_NOTE : g.has('tarang') ? 'ต้องมีที่ว่างในตะราง' : 'สร้างตะรางรอวาระก่อน'}"><img class="tab-ico" src="img/icon-lock.webp" alt="">${esc(t('trial.lockCase'))}</button>
        <button id="t-skip" ${s.storyHearing || g.queue.length > 1 ? '' : 'disabled'}><img class="tab-ico" src="img/icon-skip.webp" alt="">${esc(t('trial.skipCase'))}${s.storyHearing && s.niraAdvised ? ` <span class="tag nira-tag">${esc(getLang() === 'en' ? SITA.hearing.nira.tagEn : SITA.hearing.nira.tag)}</span>` : ''}</button>`;
     const orbImg = (src, alt = '') => `<img src="${src}" alt="${esc(alt)}">`;
@@ -3282,8 +3283,8 @@ function openTrial(initialError = '') {
       <span class="corner-tick tl"></span><span class="corner-tick tr"></span>
       <span class="corner-tick bl"></span><span class="corner-tick br"></span>
       <div class="top-left-icons">
-        <button class="trial-pause" data-trial-pause aria-label="${esc(t('trial.pause'))}"><img src="img/ui/icon-pause.webp" alt=""></button>
-        <button class="icon-settings-mini" data-arena-settings title="${esc(t('trial.settings'))}"><img src="img/ui/icon-setting2.webp" alt=""></button>
+        <button class="trial-pause" data-trial-pause aria-label="${esc(t('trial.pause'))}"><img src="img/ui/icon-pause.webp?v=dr1b1-icons" alt=""></button>
+        <button class="icon-settings-mini" data-arena-settings title="${esc(t('trial.settings'))}"><img src="img/ui/icon-setting2.webp?v=dr1b1-icons" alt=""></button>
       </div>
       <button class="trial-close" data-close aria-label="${esc(t('trial.close'))}">${CLOSE_IMG}</button>
 
@@ -3636,7 +3637,7 @@ function openQuests(id = null,{owner=null,notice='',celebrate=false}={}){
 function questReceiptHtml(r,celebrate=false){
   if(!r)return '';
   const rows=[];
-  if(r.coin)rows.push(`<div class="reward-row"><img src="img/ui/icon-coin.webp" alt=""><span><b>${esc(t('reward.coin'))}</b></span><span class="amt">${r.coin>0?'+':''}${r.coin}</span></div>`);
+  if(r.coin)rows.push(`<div class="reward-row"><img src="img/ui/icon-coin.webp?v=dr1b1-icons" alt=""><span><b>${esc(t('reward.coin'))}</b></span><span class="amt">${r.coin>0?'+':''}${r.coin}</span></div>`);
   if(r.exp)rows.push(`<div class="reward-row"><span class="badge">EXP</span><span><b>${esc(t('reward.exp'))}</b></span><span class="amt">+${r.exp}</span></div>`);
   for(const[k,n]of Object.entries(r.items||{}))if(n>0&&ITEMS[k])rows.push(`<div class="reward-row">${itemImg(k)}<span><b>${esc(itemName(k))}</b></span><span class="amt">×${n}</span></div>`);
   if(r.skill&&COMBAT_SKILLS[r.skill])rows.push(`<div class="reward-row power"><img src="${esc(SKILL_ICONS[r.skill]||'')}" alt="" onerror="this.remove()"><span><b>${esc(COMBAT_SKILLS[r.skill].name)}</b><small>ท่าไม้ตายใหม่</small></span></div>`);
@@ -3757,8 +3758,8 @@ function openNiraOffice() {
       const rank = hireRank(id);
       return rank && !hired ? `<small class="hire-rank">${esc(t('hire.rank', { n: rank }))}${nextHire === id ? ` · <b>★ ${esc(t('hire.recommend'))}</b>` : ''}</small>` : '';
     };
-    const price = amount => `<span class="personnel-price"><img src="img/ui/icon-coin.webp" alt="เบี้ยกรรม"> ${amount}</span>`;
-    const detail = (icon, label) => `<p>${icon ? `<img src="${esc(icon)}" alt="">` : ''}<span>${esc(label)}</span></p>`;
+    const price = amount => `<span class="personnel-price"><img src="img/ui/icon-coin.webp?v=dr1b1-icons" alt="เบี้ยกรรม"> ${amount}</span>`;
+    const detail = (icon, label) => `<p>${icon ? `<img src="${esc(revisedImageUrl(icon))}" alt="">` : ''}<span>${esc(label)}</span></p>`;
     const identity = (name, art, badge) => `<div class="personnel-recruit-identity">
       <div class="personnel-portrait pw-av"><img src="${esc(art)}" alt="">${badge}</div><h3>${esc(name)}</h3></div>`;
     const cardList = candidates.map(def => {
@@ -3842,7 +3843,7 @@ function openNiraOffice() {
 }
 
 function merchantAmounts(price, owned, storage = 'ในกระเป๋า') {
-  return `<span class="merchant-amounts"><span><img src="img/ui/icon-coin.webp" alt="ราคา เบี้ยกรรม"> ${price}</span><span><img src="img/ui/icon-bag.webp" alt="${storage}"> ${owned}</span></span>`;
+  return `<span class="merchant-amounts"><span><img src="img/ui/icon-coin.webp?v=dr1b1-icons" alt="ราคา เบี้ยกรรม"> ${price}</span><span><img src="img/ui/icon-bag.webp?v=dr1b1-icons" alt="${storage}"> ${owned}</span></span>`;
 }
 function merchantOwned(k) {
   if (k === 'fire') return g.fireAmmo;
@@ -4238,17 +4239,17 @@ function openFrontierWalk(invasionKey = null) {
         <button class="frw-fab" id="frw-challenge" type="button" hidden></button>
         <button class="frw-fab" id="frw-nira" type="button" hidden>📋 คุยกับนิรา</button></div>
       <div class="frw-res" aria-label="ทรัพยากร">
-        ${[['img/ui/icon-coin.webp',Math.round(g.coin),'เบี้ยกรรม'],['img/item-food.webp',Math.round(g.food),'เสบียง'],['img/ui/icon-justice.webp',Math.round(g.order),'ระเบียบ'],['img/ui/icon-skull.webp',g.karma.toFixed(1),'กรรม']].map(([src,value,name])=>`<span title="${name}"><img src="${src}" alt="${name}"><b>${value}</b></span>`).join('')}
+        ${[['img/ui/icon-coin.webp?v=dr1b1-icons',Math.round(g.coin),'เบี้ยกรรม'],['img/item-food.webp',Math.round(g.food),'เสบียง'],['img/ui/icon-justice.webp?v=dr1b1-icons',Math.round(g.order),'ระเบียบ'],['img/ui/icon-skull.webp?v=dr1b1-icons',g.karma.toFixed(1),'กรรม']].map(([src,value,name])=>`<span title="${name}"><img src="${src}" alt="${name}"><b>${value}</b></span>`).join('')}
       </div>
       <div class="frw-controls">
-        <button id="frw-pause" class="st-icon-btn" aria-label="${esc(t('hud.pause'))}"><img src="img/ui/icon-pause.webp" alt=""></button>
-        <button id="frw-settings" class="st-icon-btn" aria-label="${esc(t('pause.settings'))}"><img src="img/ui/icon-setting2.webp" alt=""></button>
+        <button id="frw-pause" class="st-icon-btn" aria-label="${esc(t('hud.pause'))}"><img src="img/ui/icon-pause.webp?v=dr1b1-icons" alt=""></button>
+        <button id="frw-settings" class="st-icon-btn" aria-label="${esc(t('pause.settings'))}"><img src="img/ui/icon-setting2.webp?v=dr1b1-icons" alt=""></button>
       </div>
       <div class="frw-bottom">
         <div class="frw-avatar"><div><img src="${artUrl('hero-yama-profile') || heroFace()}" alt="${esc(HERO_NAME)}"><span>${[1,2,3].map(l=>`<i class="${g.level>=l?'on':''}">★</i>`).join('')}</span></div>
           <span class="hud-hpbar"><i style="width:${Math.max(0,Math.min(100,g.hp/g.hpMax*100))}%"></i></span><b>${esc(t('hud.heroName'))}</b></div>
-        <button id="frw-book" class="st-hud-item" aria-label="${esc(t('room.hud.book'))}"><img src="img/ui/icon-book.webp" alt=""><span>${esc(t('room.hud.book'))}</span></button>
-        <button id="frw-bag" class="st-hud-item" aria-label="${esc(t('hud.bag'))}"><img src="img/ui/icon-bag.webp" alt=""><span>${esc(t('hud.bag'))}</span></button>
+        <button id="frw-book" class="st-hud-item" aria-label="${esc(t('room.hud.book'))}"><img src="img/ui/icon-book.webp?v=dr1b1-icons" alt=""><span>${esc(t('room.hud.book'))}</span></button>
+        <button id="frw-bag" class="st-hud-item" aria-label="${esc(t('hud.bag'))}"><img src="img/ui/icon-bag.webp?v=dr1b1-icons" alt=""><span>${esc(t('hud.bag'))}</span></button>
       </div>
       <small class="frw-status">ระลอก ${wave} · ศัตรู <b id="frw-count">0</b>/${maxOnScreen(wave)}</small>
     </div>`;
@@ -4859,7 +4860,7 @@ function openBattle(after) {
         rest ? (b.challenge ? t('challenge.rest.text', { wave:b.pendingWave }) : b.pendingWave === 4 ? t('battle.prep.rest4') : t('battle.prep.rest8')) : t('battle.prep.sub'),
         prepFoeArt(), `<button class="gold event-alert-go" data-prep-go>⚔️ ${esc(goLabel)}</button>`,
         { note: b.proofBonus ? `<div class="prep-note good">✓ ${esc(t('battle.prep.proof'))} ${b.proofBonus}</div>` : '',
-          extraTop: `<div class="prep-top-actions"><button data-prep-pause aria-label="${esc(t('battle.pause'))}"><img src="img/ui/icon-pause.webp" alt=""></button>
+          extraTop: `<div class="prep-top-actions"><button data-prep-pause aria-label="${esc(t('battle.pause'))}"><img src="img/ui/icon-pause.webp?v=dr1b1-icons" alt=""></button>
             <button data-prep-hide aria-label="${esc(t('common.close'))}">✕</button></div>` })}
       <div class="event-alert-prep"><p>${esc(t('event.prep.title'))}</p><div class="event-alert-cards">
         ${prepCardHtml('merchant', t('event.prep.merchant'), g.zoneCaptivesFree() ? t('event.prep.merchantLine') : t('event.prep.merchantLocked'), 'img/merchant-profile.webp', !g.zoneCaptivesFree())}
@@ -4951,7 +4952,7 @@ function openBattle(after) {
     const acts = currentTurn?.side==='foe' || phase || dash || b.commandBusy || !commandMenuOpen || rest || (b.kind === 'zoneBoss' && !b.prepStarted) || b.over ? '' :
       `<section class="command-wheel actor-wheel battle-command-dock battle9-menu ${phase?'busy':''} ${pending?'targeting':''}" aria-label="${esc(actor.name)} — คำสั่งต่อสู้">
         <div class="battle-command-heading"><b>${esc(isHelper ? LAMP.summonerName(actor.summonKey, getLang()) : actor.name)}</b>${isHelper ? `<small class="helper-acts-left" data-summon-acts="${actor.left}">${esc(lt('helper.acts', { n:actor.left, max:LAMP.HELPER_ACTS }))}</small>` : ''}</div>
-        <div class="battle-command-tabs">${segments.map((v,i)=>`<button class="actor-segment" style="--command-index:${i}" data-command="${v.id}" ${v.action?`data-primary-action="${v.action}"`:''} aria-expanded="${commandPanel===v.id}" aria-pressed="${commandPanel===v.id||!!(v.action&&pending===v.action)}" ${v.disabled?`aria-disabled="true" title="${esc(v.reason)}"`:''} ${phase||v.disabled?'disabled':''}><span>${v.summon ? '<img src="img/ui/cmd-summon.webp" width="18" height="18" alt="">' : ''}
+        <div class="battle-command-tabs">${segments.map((v,i)=>`<button class="actor-segment" style="--command-index:${i}" data-command="${v.id}" ${v.action?`data-primary-action="${v.action}"`:''} aria-expanded="${commandPanel===v.id}" aria-pressed="${commandPanel===v.id||!!(v.action&&pending===v.action)}" ${v.disabled?`aria-disabled="true" title="${esc(v.reason)}"`:''} ${phase||v.disabled?'disabled':''}><span>${v.summon ? '<img src="img/ui/cmd-summon.webp?v=dr1b1-icons" width="18" height="18" alt="">' : ''}
           <span>${esc(battle9Label(v.label))}${v.disabled?`<em class="segment-reason">${esc(v.reason)}</em>`:''}</span></span></button>`).join('')}</div>
         ${segments.filter(v=>v.choices).map(v=>`<div class="command-options ${commandPanel===v.id&&!pending?'is-open':''}" data-options="${v.id}" ${commandPanel===v.id&&!pending?'':'inert'} aria-label="${esc(battle9Label(v.label))}">${v.choices}</div>`).join('')}
         <div class="battle9-confirm" ${selection?'':'hidden'}>${selection}</div>
@@ -5049,7 +5050,7 @@ function openBattle(after) {
     const meter = (value, max, type, label = '') => `<span class="battle-meter ${type}" role="progressbar" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${Math.max(0, Math.round(value))}"><i style="width:${Math.max(0, Math.min(100, 100 * value / (max || 1)))}%"></i></span>`;
     // Same stable back-to-front order as the visible squad; Yama is the last/front slot.
     const team = squadMembers;
-    stage.insertAdjacentHTML('beforeend', `${b.over ? '' : `<button class="battle-pause" data-battle-pause aria-label="${esc(t('battle.pause'))}"><img src="img/ui/icon-pause.webp" alt=""></button>`}
+    stage.insertAdjacentHTML('beforeend', `${b.over ? '' : `<button class="battle-pause" data-battle-pause aria-label="${esc(t('battle.pause'))}"><img src="img/ui/icon-pause.webp?v=dr1b1-icons" alt=""></button>`}
       ${battleTurnOrderHtml(b)}
       <div class="battle-team-hud">
         <div class="battle-team-roster">
@@ -6595,7 +6596,7 @@ function openBag() {
     <section id="bag-panel-items" class="menu-panel" role="tabpanel" aria-labelledby="bag-tab-items" ${bagSection === 'items' ? '' : 'hidden'}>
       <div class="bag-intro"><div class="bag-hero-status"><img src="${esc(artUrl('hero-yama-profile') || heroFace())}" alt="">
       <b>${en ? 'Young Yama' : 'ยมบาทน้อย'}</b>${stat(en ? 'HP' : 'พลังชีวิต', g.hp, g.hpMax, 'hp')}${stat(t('battle.mp'), g.mp, g.mpMax, 'mp')}</div>
-      <img class="bag-intro-icon" src="img/ui/icon-bag.webp" alt=""><div><h2>${esc(t('menu.bagTitle'))}</h2><p>${esc(t('menu.bagHint'))}</p></div></div>
+      <img class="bag-intro-icon" src="img/ui/icon-bag.webp?v=dr1b1-icons" alt=""><div><h2>${esc(t('menu.bagTitle'))}</h2><p>${esc(t('menu.bagHint'))}</p></div></div>
       <div class="bag-filters" role="group" aria-label="${esc(t('menu.items'))}">${['all','recovery','material','other'].map(key => `<button data-bag-filter="${key}" aria-pressed="${bagFilter === key}">${esc(t('menu.' + key))}</button>`).join('')}</div>
       <div class="bag-inventory-grid">${itemCards}</div>
     </section>
@@ -6669,7 +6670,7 @@ function openCoachInbox() {
   g.save();
   const paint = () => {
     const st = available[index];
-    dlg.innerHTML = `<div class="coach-reader-head"><img src="img/ui/icon-bell.webp" alt=""><h2>${esc(t('coach.notice'))}</h2></div>
+    dlg.innerHTML = `<div class="coach-reader-head"><img src="img/ui/icon-bell.webp?v=dr1b1-icons" alt=""><h2>${esc(t('coach.notice'))}</h2></div>
       ${!st ? `<h3>📜 ${esc(t('coach.goal'))}</h3><p>${esc(miniGoalText())}</p>` : `
       <p class="coach-reader-count">${esc(t('coach.chapter'))} ${TUTOR.indexOf(st) + 1} / ${TUTOR.length}</p>
       <h3>${esc(st.title)}</h3><p>${esc(st.text)}</p>
@@ -6714,7 +6715,7 @@ function drawCoach() {
   const unread = available.filter(st => !g.taught.includes(st.k)).length;
   coachEl.hidden = false;
   coachEl.innerHTML = `<button class="coach-bell ${unread ? 'has-unread' : ''}" aria-label="${esc(t('coach.notice'))}">
-    <img src="img/ui/icon-bell.webp" alt="">${unread ? `<span class="coach-count">${unread}</span>` : ''}</button>`;
+    <img src="img/ui/icon-bell.webp?v=dr1b1-icons" alt="">${unread ? `<span class="coach-count">${unread}</span>` : ''}</button>`;
   coachEl.querySelector('button').onclick = openCoachInbox;
 }
 
@@ -6741,10 +6742,10 @@ function openPause(allowReplacing = false) {
       <strong>${esc(t('pause.title'))}</strong>
     </div>
     <nav class="pause-actions" aria-label="${esc(t('pause.title'))}">
-      <button id="pause-home"><img src="img/ui/icon-home.webp" alt=""><span>${esc(t('pause.home'))}</span></button>
-      <button id="pause-resume"><img src="img/ui/icon-play.webp" alt=""><span>${esc(t('pause.resume'))}</span></button>
-      <button id="pause-settings"><img src="img/ui/icon-setting2.webp" alt=""><span>${esc(t('pause.settings'))}</span></button>
-      <button id="pause-more"><img src="img/ui/icon-book.webp" alt=""><span>${esc(t('profile.more'))}</span></button>
+      <button id="pause-home"><img src="img/ui/icon-home.webp?v=dr1b1-icons" alt=""><span>${esc(t('pause.home'))}</span></button>
+      <button id="pause-resume"><img src="img/ui/icon-play.webp?v=dr1b1-icons" alt=""><span>${esc(t('pause.resume'))}</span></button>
+      <button id="pause-settings"><img src="img/ui/icon-setting2.webp?v=dr1b1-icons" alt=""><span>${esc(t('pause.settings'))}</span></button>
+      <button id="pause-more"><img src="img/ui/icon-book.webp?v=dr1b1-icons" alt=""><span>${esc(t('profile.more'))}</span></button>
     </nav>`;
   pauseDlg.querySelector('#pause-resume').onclick = finishPause;
   pauseDlg.querySelector('#pause-home').onclick = () => { finishPause(); goMenu(); };
@@ -6788,7 +6789,7 @@ function updatePlay() {
   }
   // PAUSE ขวาบนเปิดหน้าต่างพักเสมอ; ปุ่มเปิด/ปิดศาลด้านล่างคุมเฉพาะคดีใหม่และการมาถึง
   const hp = $('#hud-pause-img');
-  if (hp) hp.src = 'img/ui/icon-pause.webp';
+  if (hp) hp.src = 'img/ui/icon-pause.webp?v=dr1b1-icons';
   const court = $('#hud-open-court');
   if (court) {
     court.textContent = t(g.courtClosed ? 'hud.openCourt' : 'hud.closeCourt');
@@ -6855,11 +6856,11 @@ function drawHeroProfile() {
   const sleepHint = !g.teaBedReady() && g.hp < g.hpMax ? `<small class="profile-hint">${esc(t('sleep.needTea'))}</small>` : '';
   const status = row('<span class="profile-emoji">❤️</span>', `${Math.round(g.hp)}/${g.hpMax}`, t('profile.hp'), hpBar + sleepHint, 'hp')
     + row('<span class="profile-emoji">🔹</span>', `${Math.round(g.mp)}/${g.mpMax}`, t('battle.mp'), `<span class="hero-profile-hp profile-mp"><i style="width:${Math.max(0, Math.min(100, 100 * g.mp / g.mpMax))}%"></i></span>`)
-    + row('img/ui/icon-coin.webp', Math.round(g.coin), t('profile.coin'))
+    + row('img/ui/icon-coin.webp?v=dr1b1-icons', Math.round(g.coin), t('profile.coin'))
     + row('img/item-food.webp', Math.round(g.food), t('profile.food'))
-    + row('img/ui/icon-justice.webp', Math.round(g.order), t('profile.order'))
-    + row('img/ui/icon-skull.webp', g.karma.toFixed(1), t('profile.karma'))
-    + row('img/ui/icon-book.webp', g.casesDone, t('profile.cases'));
+    + row('img/ui/icon-justice.webp?v=dr1b1-icons', Math.round(g.order), t('profile.order'))
+    + row('img/ui/icon-skull.webp?v=dr1b1-icons', g.karma.toFixed(1), t('profile.karma'))
+    + row('img/ui/icon-book.webp?v=dr1b1-icons', g.casesDone, t('profile.cases'));
   const attack = `${BATTLE.atk[0] + (g.level - 1) * 2}–${BATTLE.atk[1] + (g.level - 1) * 2}`;
   const lvBonus = (g.level - 1) * 2;
   const fireDmg = g.controlledFireDamage(BATTLE.fireDmg + (g.abilities.bigFire ? 20 : 0) + lvBonus);
@@ -6934,7 +6935,7 @@ function drawMute() {
   if (!b) return;
   const off = allMuted();
   const img = b.querySelector('img');
-  if (img) img.src = `img/ui/${off ? 'icon-sound-close' : 'icon-sound'}.webp`;
+  if (img) img.src = `img/ui/${off ? 'icon-sound-close' : 'icon-sound'}.webp?v=dr1b1-icons`;
   b.setAttribute('aria-pressed', String(off));
   const label = t(off ? 'hud.unmute' : 'hud.mute');
   b.title = label; b.setAttribute('aria-label', label);
@@ -7737,13 +7738,13 @@ function openStation(k, emergency = false, atPractice = false) {
       <div class="st-alert" id="st-alert"></div>
       <div class="st-controls">
         ${drills[k] ? '<button type="button" class="btn-gold" id="st-drill">'+esc(drills[k].name)+'</button>' : ''}
-        <button id="st-pause" class="st-icon-btn" aria-label="${esc(t('hud.pause'))}"><img src="img/ui/icon-pause.webp" alt=""></button>
+        <button id="st-pause" class="st-icon-btn" aria-label="${esc(t('hud.pause'))}"><img src="img/ui/icon-pause.webp?v=dr1b1-icons" alt=""></button>
       </div>
       <div class="st-bottom-left">
         <div class="st-avatar"><span class="st-ava-row"><img src="img/hero-yama-profile.webp" alt=""><span class="hud-rank-stars" id="st-stars"><i class="rk-star" data-lv="1">★</i><i class="rk-star" data-lv="2">★</i><i class="rk-star" data-lv="3">★</i></span></span>
           <span class="hud-hpbar" title="HP"><i id="st-hud-hp"></i></span><span class="hud-hpbar mp" title="${esc(t('battle.mp'))}"><i id="st-hud-mp"></i></span><small>${esc(HERO_NAME)}</small></div>
-        <button id="st-book" class="st-hud-item" aria-label="${esc(t('room.hud.book'))}"><img src="img/ui/icon-book.webp" alt=""><span>${esc(t('room.hud.book'))}</span></button>
-        <button id="st-bag" class="st-hud-item" aria-label="${esc(t('hud.bag'))}"><img src="img/ui/icon-bag.webp" alt=""><span>${esc(t('hud.bag'))}</span></button>
+        <button id="st-book" class="st-hud-item" aria-label="${esc(t('room.hud.book'))}"><img src="img/ui/icon-book.webp?v=dr1b1-icons" alt=""><span>${esc(t('room.hud.book'))}</span></button>
+        <button id="st-bag" class="st-hud-item" aria-label="${esc(t('hud.bag'))}"><img src="img/ui/icon-bag.webp?v=dr1b1-icons" alt=""><span>${esc(t('hud.bag'))}</span></button>
       </div>
     </div>`;
   openDlg('hudwrap town-interior');           // กรอบเดียวกับห้องสอบสวน — .hud ต้องการกรอบใสเต็มความกว้าง
@@ -8039,14 +8040,14 @@ function openBattleReward() {
   rewardOpen = true; sfx('star');
   const model = rewardView(r), totals = [], rows = [];
   const profile = r.victoryProfile;
-  if (model.coin > 0) totals.push(`<div class="reward-row"><img src="img/ui/icon-coin.webp" alt=""><span><b>${esc(t('reward.coin'))}</b></span><span class="amt" aria-hidden="true" data-reward-coin>+${model.coin}</span></div>`);
+  if (model.coin > 0) totals.push(`<div class="reward-row"><img src="img/ui/icon-coin.webp?v=dr1b1-icons" alt=""><span><b>${esc(t('reward.coin'))}</b></span><span class="amt" aria-hidden="true" data-reward-coin>+${model.coin}</span></div>`);
   if (model.exp > 0) totals.push(`<div class="reward-row"><span class="badge">EXP</span><span><b>${esc(t('reward.exp'))}</b></span><span class="amt" aria-hidden="true" data-reward-exp>+${model.exp}</span></div>`);
   for (const it of model.items) if (ITEMS[it.k]) rows.push(`<div class="reward-row">${itemImg(it.k)}<span><b>${esc(itemName(it.k))}</b></span><span class="amt">×${it.n}</span></div>`);
   for (const id of model.weapons) rows.push(`<div class="reward-row power">${weaponImg(id)}<span><b>${esc(t(`weapon.${id}.name`))}</b><small>${esc(t('weapon.reward.hint'))}</small></span></div>`);
   for (const k of model.abilities) rows.push(`<div class="reward-row power">${ABILITY_FX[k] ? `<img src="${ABILITY_FX[k]}" alt="">` : '<span class="badge">+</span>'}<span><b>${esc(COMBAT_SKILLS[k]?.name || t('power.' + k))}</b><small>${esc(t('reward.power'))}</small></span></div>`);
   if (!r.guideZone && !rows.length) rows.push(`<div class="reward-none">${esc(t('reward.noDrop'))}</div>`);
   modal(`${r.background ? `<img class="reward-world-image" src="${esc(r.background)}" alt="${esc(t('reward.background'))}">` : ''}<section class="reward-world-panel">
-    <header class="reward-heading"><img class="reward-glow" src="img/ui/result-glow-v1.webp" alt="" aria-hidden="true" onerror="this.remove()"><div class="reward-title"><img class="reward-banner" src="img/ui/result-banner-v1.webp" alt="" aria-hidden="true" onerror="this.remove()"><h2>${esc(r.title || t('reward.title'))}</h2></div>
+    <header class="reward-heading"><img class="reward-glow" src="img/ui/result-glow-v1.webp?v=dr1b1-icons" alt="" aria-hidden="true" onerror="this.remove()"><div class="reward-title"><img class="reward-banner" src="img/ui/result-banner-v1.webp?v=dr1b1-icons" alt="" aria-hidden="true" onerror="this.remove()"><h2>${esc(r.title || t('reward.title'))}</h2></div>
     ${profile ? `<img class="reward-victory-profile" src="${esc(profile.art)}" alt="${esc(r.who || '')}"><p class="reward-description">${esc(getLang() === 'en' ? profile.en : profile.th)}</p>` : `<p class="reward-who">${esc(r.who || '')}</p>`}${r.description ? `<p class="reward-description">${esc(r.description)}</p>` : ''}</header>
     <div class="reward-content"><section class="reward-totals"><h3>${esc(t('reward.summary'))}</h3><div class="reward-list">${totals.join('') || `<p class="reward-none">${esc(t('reward.noGain'))}</p>`}</div></section>
       <section class="reward-loot"><h3>${esc(t('reward.loot'))}</h3><div class="reward-list">${rows.join('')}</div></section></div>
@@ -8583,8 +8584,8 @@ function openSaveSlots(message='') {
  *  และทุกครั้งที่ภาษาเปลี่ยนระหว่างกล่องเปิดอยู่ (ผูกกับ onLangChange ด้านล่าง) */
 function paintSettingsLangAssets(d) {
   const en = getLang() === 'en';
-  const save = d.querySelector('#s-save-img'); if (save) save.src = en ? 'img/ui/icon-save-eng.webp' : 'img/ui/icon-save-th.webp';
-  const lg = d.querySelector('#s-lang-img'); if (lg) lg.src = en ? 'img/ui/icon-change-eng.webp' : 'img/ui/icon-change-th.webp';
+  const save = d.querySelector('#s-save-img'); if (save) save.src = en ? 'img/ui/icon-save-eng.webp?v=dr1b1-icons' : 'img/ui/icon-save-th.webp?v=dr1b1-icons';
+  const lg = d.querySelector('#s-lang-img'); if (lg) lg.src = en ? 'img/ui/icon-change-eng.webp?v=dr1b1-icons' : 'img/ui/icon-change-th.webp?v=dr1b1-icons';
 }
 
 /** ข้อ B ชุด 15 — กล่องมืดขอบทอง ตามม็อกอัป UI3-menu-*.jpg
@@ -8592,14 +8593,14 @@ function paintSettingsLangAssets(d) {
 function openSettings() {
   const inGame = started;
   modal(`<div class="settings-head">
-      <img class="settings-gear" src="img/ui/icon-setting2.webp" alt="">
+      <img class="settings-gear" src="img/ui/icon-setting2.webp?v=dr1b1-icons" alt="">
       <span class="settings-title-pill" data-t="settings.title"></span>
       <button class="settings-close" data-close aria-label="close">${CLOSE_IMG}</button>
     </div>
 
     <div class="settings-row" data-off="${AUDIO.bgmOn === false}">
       <button type="button" id="s-bgm-toggle" class="settings-row-icon settings-row-toggle" aria-pressed="${AUDIO.bgmOn === false}"
-        aria-label="${esc(t('settings.musicToggle'))}" title="${esc(t('settings.musicToggle'))}"><img src="img/ui/${AUDIO.bgmOn === false ? 'icon-music-close' : 'icon-music'}.webp" alt=""></button>
+        aria-label="${esc(t('settings.musicToggle'))}" title="${esc(t('settings.musicToggle'))}"><img src="img/ui/${AUDIO.bgmOn === false ? 'icon-music-close' : 'icon-music'}.webp?v=dr1b1-icons" alt=""></button>
       <div class="settings-row-body">
         <label for="s-bgm"><span data-t="settings.music"></span><output for="s-bgm" id="s-bgm-value">${Math.round(AUDIO.bgm * 100)}%</output></label>
         <input type="range" id="s-bgm" min="0" max="100" value="${Math.round(AUDIO.bgm * 100)}">
@@ -8607,7 +8608,7 @@ function openSettings() {
     </div>
     <div class="settings-row" data-off="${AUDIO.sfxOn === false}">
       <button type="button" id="s-sfx-toggle" class="settings-row-icon settings-row-toggle" aria-pressed="${AUDIO.sfxOn === false}"
-        aria-label="${esc(t('settings.soundsToggle'))}" title="${esc(t('settings.soundsToggle'))}"><img src="img/ui/${AUDIO.sfxOn === false ? 'icon-sound-close' : 'icon-sound'}.webp" alt=""></button>
+        aria-label="${esc(t('settings.soundsToggle'))}" title="${esc(t('settings.soundsToggle'))}"><img src="img/ui/${AUDIO.sfxOn === false ? 'icon-sound-close' : 'icon-sound'}.webp?v=dr1b1-icons" alt=""></button>
       <div class="settings-row-body">
         <label for="s-sfx"><span data-t="settings.sounds"></span><output for="s-sfx" id="s-sfx-value">${Math.round(AUDIO.sfx * 100)}%</output></label>
         <input type="range" id="s-sfx" min="0" max="100" value="${Math.round(AUDIO.sfx * 100)}">
@@ -8637,17 +8638,17 @@ function openSettings() {
     <div class="settings-lang">
       <label data-t="settings.language"></label>
       <button id="s-lang-toggle" class="lang-toggle" aria-label="เปลี่ยนภาษา / change language">
-        <img id="s-lang-img" src="img/ui/icon-change-th.webp" alt="">
+        <img id="s-lang-img" src="img/ui/icon-change-th.webp?v=dr1b1-icons" alt="">
       </button>
     </div>
 
     <div class="settings-actions">
       ${inGame ? `<div class="settings-action-wrap"><button id="s-home" class="settings-square" data-t-title="settings.home" data-t-aria="settings.home" aria-label="home">
-          <img src="img/ui/icon-home.webp" alt=""></button><small data-t="settings.home"></small></div>
+          <img src="img/ui/icon-home.webp?v=dr1b1-icons" alt=""></button><small data-t="settings.home"></small></div>
         <div class="settings-action-wrap"><button id="s-restart" class="settings-square" data-t-title="settings.restart" data-t-aria="settings.restart" aria-label="restart">
-          <img src="img/ui/icon-restart.webp" alt=""></button><small data-t="settings.restart"></small></div>` : ''}
+          <img src="img/ui/icon-restart.webp?v=dr1b1-icons" alt=""></button><small data-t="settings.restart"></small></div>` : ''}
       <div class="settings-action-wrap"><button id="s-save" ${inGame?'':'disabled'} class="settings-square settings-square--save" data-t-aria="settings.save" aria-label="save">
-        <img id="s-save-img" src="img/ui/icon-save-th.webp" alt="">
+        <img id="s-save-img" src="img/ui/icon-save-th.webp?v=dr1b1-icons" alt="">
       </button><small data-t="settings.save"></small></div>
     </div>
     <div class="hint" id="s-saved-hint" style="text-align:center;min-height:1.4em"></div>`,
@@ -8667,7 +8668,7 @@ function openSettings() {
         b.onclick = () => {
           AUDIO[key] = AUDIO[key] === false;           // เปิด↔ปิด
           const off = AUDIO[key] === false;
-          img.src = `img/ui/${off ? offIcon : onIcon}.webp`; b.setAttribute('aria-pressed', String(off)); row.dataset.off = String(off);
+          img.src = `img/ui/${off ? offIcon : onIcon}.webp?v=dr1b1-icons`; b.setAttribute('aria-pressed', String(off)); row.dataset.off = String(off);
           syncBgm(); saveAudio(); drawMute();
           if (!off && key === 'sfxOn') { unlock(); sfx('stamp'); }
         };

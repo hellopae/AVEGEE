@@ -9,7 +9,7 @@ import { diagnosisModel, diagnosisSubjects, nextTodo, subjectKey } from './diagn
 import { REMORSE } from './data.js';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const SEAL = { prisonNotKed: 'img/ui/seal-return.webp', gateReborn: 'img/ui/seal-reborn.webp', gateHeaven: 'img/ui/seal-heaven.webp' };
+const SEAL = { prisonNotKed: 'img/ui/seal-return.webp?v=dr1b1-icons', gateReborn: 'img/ui/seal-reborn.webp?v=dr1b1-icons', gateHeaven: 'img/ui/seal-heaven.webp?v=dr1b1-icons' };
 const TONE_MARK = { good: '✓', bad: '↩', info: '✦', neutral: '…' };
 
 /** ถ้อยคำท้ายใบ (Rae) — เลือกบทตายตัวต่อดวง (id mod จำนวนบท) ไม่กระพริบเวลาวาดซ้ำ · ผ่าน voice() */
@@ -51,7 +51,7 @@ function orderHtml(m) {
 
 function remorseHtml(m) {
   const r = m.remorse;
-  const icon = `<img src="img/ui/icon-remorse.webp" alt="" width="32" height="32"><b>${esc(t('diag.remorse'))}</b>`;
+  const icon = `<img src="img/ui/icon-remorse.webp?v=dr1b1-icons" alt="" width="32" height="32"><b>${esc(t('diag.remorse'))}</b>`;
   if (r.state === 'locked') {
     const why = t(r.why === 'held' ? 'diag.remorse.lockedHeld' : 'diag.remorse.lockedUninspected');
     return `<div class="diag-meter locked"><div class="diag-meter-head">${icon}<span class="diag-lock" role="status">🔒 ${esc(why)}</span></div>${bar(0)}<small>${esc(t('diag.remorse.hint', { n: REMORSE.pass }))}</small></div>`;
@@ -73,7 +73,7 @@ function remorseHtml(m) {
 }
 function kedHtml(m) {
   const k = m.ked;
-  const icon = `<img src="img/ui/icon-deterrence.webp" alt="" width="32" height="32"><b>${esc(t('diag.ked'))}</b>`;
+  const icon = `<img src="img/ui/icon-deterrence.webp?v=dr1b1-icons" alt="" width="32" height="32"><b>${esc(t('diag.ked'))}</b>`;
   if (k.locked || k.value === null) return `<div class="diag-meter locked"><div class="diag-meter-head">${icon}<span class="diag-lock" role="status">🔒 ${esc(t('diag.locked.held'))}</span></div>${bar(0)}<small>${esc(t('diag.ked.hint'))}</small></div>`;
   return `<div class="diag-meter"><div class="diag-meter-head">${icon}<span class="diag-num">${k.value}</span></div>${k.fear ? `<span class="diag-fear">🔥 ${esc(t('diag.ked.fear'))}</span>` : ''}${bar(k.value, 'ked')}<small>${esc(t('diag.ked.hint'))}</small></div>`;
 }

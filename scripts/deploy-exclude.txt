@@ -1,0 +1,17 @@
+/img/frontier-route/zone1-2-v[78]/terrain-[01]-[01].webp
+/img/frontier-route/zone1-2-v6.webp
+/img/frontier-route/zone2-3-v4.webp
+/img/frontier-route/zone3-4-v2.webp
+/img/map-zone1/v7r/local-atlas-v1/terrain.webp
+/img/map-zone1/v7r/local-atlas-v1/terrain-glow.webp
+/img/deva-intro/deva-intro-th-beggar-v2.webp
+/img/z3-events/cut-arrive-west.webp
+/img/z3-events/cut-arrive-west-v2.webp
+/img/z3-events/cut-freeze-west.webp
+/img/nira-rig-v1/th/nira-th.webp
+/img/nira-rig-v1/th/nira-th.json
+/img/nira-rig-v1/th/nira-th-poses.*
+/img/nira-rig-v1/th/wake-frames.webp
+/img/**/*.md
+/img/**/*.txt
+/img/yama-sword-v1/prompts.json

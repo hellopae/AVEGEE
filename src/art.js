@@ -1,3 +1,4 @@
+import { revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
 import {CANTEEN_ART_SCALE,CANTEEN_ART_FOOT_Y,CANTEEN_ART_FLIP,CANTEEN_ART_SCALE_BY_ZONE,CANTEEN_ART_DY} from './canteen-art-layout.js';
 import { Z2_ART_KEY } from './z2-events.js';
 import { Z3_ART_KEY } from './z3d-cases.js';   // T7b/3
@@ -186,7 +187,7 @@ function load(src) {
   const rec = { el, ok: false, failedAt:0 };
   el.onload = () => { rec.ok = true; };
   el.onerror = () => { rec.ok = false; rec.failedAt = Date.now(); };
-  el.src = src;
+  el.src = revisedImageUrl(src);
   CACHE.set(src, rec);
   return rec;
 }

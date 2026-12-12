@@ -13,7 +13,7 @@ const thai = {
 const allSkills = Object.keys(thai);
 export const SKILL_SCENES = Object.fromEntries(['th','asia','west','cyberhell'].map(zone => [zone,
   Object.fromEntries(allSkills.map(skill => [skill, thai[skill].map(f => `img/skills-v1/th/${f}.webp`)]))]));
-export const SKILL_ICONS = Object.fromEntries(allSkills.map(k => [k, `img/skills-v1/icons/${k}.webp`]));
+export const SKILL_ICONS = Object.fromEntries(allSkills.map(k => [k, `img/skills-v1/icons/${k}.webp?v=dr1b1-icons`]));
 export const skillScenes = (skill, zone = 'th') => SKILL_SCENES[zone]?.[skill] || SKILL_SCENES.th[skill] || [];
 export const SKILL_FX = {
   copperInferno:{ projectile:'fx-fire-orb', impact:'fx-fire-explosion', shared:true, size:768 },

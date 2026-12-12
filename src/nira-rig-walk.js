@@ -1,3 +1,4 @@
+import { revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
 // E8 (owner 4 Dec, "ใส่ได้เลย"): the same 8-frame rig walk for the other three regions (asia, west, cyberhell) - one atlas per region, picked by the zone.  The sheets differ in the
 // way they are drawn natively (th/asia/west face left, cyberhell faces right - rightFacing in nira-rig-assets.js), so the mirror is decided per region.
 // E7-9 (owner 3 Dec, "ดูโอเคครับ ทำต่อได้เลย"): Nira's new 8-frame Suvarnabhumi (th) walk, drawn from the hybrid rig (body + shared head with a neck joint) by the same part drawer
@@ -11,7 +12,7 @@ function sheet(region) {
   const walk = NIRA_RIG_WALK[region]; if (!walk) return null;
   let rec = recs[region];
   if (!rec && typeof Image === 'function') {
-    const im = new Image(); rec = recs[region] = {im, failed: 0}; im.onerror = () => { rec.failed = Date.now(); }; im.src = walk.src;
+    const im = new Image(); rec = recs[region] = {im, failed: 0}; im.onerror = () => { rec.failed = Date.now(); }; im.src = revisedImageUrl(walk.src);
   } else if (rec?.failed && Date.now() - rec.failed > 10000) { delete recs[region]; }
   return rec?.im.complete && rec.im.naturalWidth ? rec.im : null;
 }
