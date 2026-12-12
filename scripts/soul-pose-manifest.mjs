@@ -1,7 +1,7 @@
 // Rewrites src/soul-pose-manifest.js from the files that really sit in img/soul-poses/.
 //   node scripts/soul-pose-manifest.mjs          write
 //   node scripts/soul-pose-manifest.mjs --check  exit 1 if the manifest is out of date
-// Drop a new <archetype>-<zone>-{scared,cry}-v1.webp in img/soul-poses/, run this, commit both.
+// Use the portrait's version for redrawn poses. The original pose set uses v1.
 // img/soul-card-scared/<original file name without .webp>-scared.webp = the battle profile card (bottom right) of a beaten soul; same manifest file.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 const root = new URL('..', import.meta.url);

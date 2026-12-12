@@ -5,7 +5,7 @@ const A = n => `img/z3-events/${n}.webp`;
 export const Z3_FRONTIER = Object.freeze({ eventKey:'westVampireBreach', hypnosisWave:4, freezeStory:'z3-freeze', frontierStory:'z3-vh-frontier', hypnosisStory:'z3-hypnosis-v2', downStory:'z3-valdric-down', guardStory:'z3-vh-guard',
   freezeNotice:'z3-frozen', powerNotice:'z3-hypno-gift', guardNotice:'z3-vh-guard-notice', daisNotice:'z3-valdric-to-dais', manorNotice:'z3-valdric-manor' });
 export const Z3_FRONTIER_ART = Object.freeze({
-  freeze:A('cut-freeze-west'), frontier:A('cut-vh-frontier-west'), hypnosisV1:'img/frontier-west-hypnosis-v1.webp', hypnosisV2:'img/frontier-west-hypnosis-v2.webp', down:A('cut-valdric-down-west'), guard:A('cut-vh-guard-west'),
+  freeze:A('cut-freeze-west-v2'), frontier:A('cut-vh-frontier-west'), hypnosisV1:'img/frontier-west-hypnosis-v1.webp', hypnosisV2:'img/frontier-west-hypnosis-v2.webp', down:A('cut-valdric-down-west'), guard:A('cut-vh-guard-west'),
   toDais:A('cut-frontier-boss-to-dais-west'), punished:A('cut-frontier-boss-punished-west'), released:A('cut-frontier-boss-released-west'),
   vhGuard:'guard-vanhelsing-west', vhProfile:A('guard-vanhelsing-west-profile') });
 

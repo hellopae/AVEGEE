@@ -48,6 +48,14 @@ export const FOE_DRAWN_FACING_RIGHT = new Set([
   'crew-guard', 'crew-taan-west', 'crew-plerng-west', 'crew-kan-west', 'crew-boon-west', 'crew-dam-west', 'crew-guard-west',
 ]);
 
+// The v3 portraits and their matching poses can face differently from the v2 artwork.
+const V3_SOUL_FACING_RIGHT = new Map([
+  ['spirit-worker-th', true], ['spirit-officer-th', true],
+  ['spirit-worker-asia', true], ['spirit-officer-asia', true], ['spirit-cleric-asia', true],
+  ['spirit-worker-west', true], ['spirit-officer-west', true], ['spirit-cleric-west', true],
+  ['spirit-worker-cyberhell', true], ['spirit-officer-cyberhell', true], ['spirit-clerk-cyberhell', false],
+]);
+
 /** FB3-EV6/EV13 หน้าสอบสวน: วิญญาณยืนฝั่งขวา ต้องหันซ้ายเข้าหายมบาทน้อย
  *  · วิญญาณ spirit-<ชนิด>-<โซน> ใช้ภาพวาดเดียวกับในศึก → ใช้ทะเบียนศัตรู (FOE_DRAWN_FACING_RIGHT) ชุดเดียวกัน
  *  · วิญญาณประจำเนื้อเรื่อง soul-* ไม่เคยขึ้นเป็นศัตรู จึงขึ้นทะเบียนที่นี่ — ตัดสินจากภาพจริงทีละไฟล์ (แผ่น Output/Review/2026-11-26-fb3-t3/facing-trial-*.jpg)
@@ -83,7 +91,12 @@ export function spriteKey(src) {
 /** ทีมเรา: ต้องพลิกกระจกไหม (true = พลิกตามธรรมเนียมเดิม) */
 export const teamNeedsMirror = src => !TEAM_DRAWN_FACING_RIGHT.has(spriteKey(src));
 /** ศัตรู: ต้องพลิกกระจกไหม */
-export const foeNeedsMirror = src => FOE_DRAWN_FACING_RIGHT.has(spriteKey(src)) || FOE_DRAWN_FACING_RIGHT.has(soulPoseBaseKey(src));
+export const foeNeedsMirror = src => {
+  const key = soulPoseBaseKey(src) || spriteKey(src);
+  if (/-v3\.[a-z0-9]+(?:\?|$)/i.test(String(src)) && V3_SOUL_FACING_RIGHT.has(key))
+    return V3_SOUL_FACING_RIGHT.get(key);
+  return FOE_DRAWN_FACING_RIGHT.has(key);
+};
 /** ท่าตกใจ/ร้องไห้ของวิญญาณ (img/soul-poses/<ชนิด>-<โซน>-<ท่า>-vN) เป็นภาพวาดคนละใบ แต่เป็นตัวเดียวกับภาพยืน → หันทิศเดียวกับ spirit-<ชนิด>-<โซน>
  *  (ไม่งั้นพอแพ้ศึกวิญญาณจะหมุนกลับไปอีกทาง) · ไม่ใช่ไฟล์ท่า → '' */
 export const soulPoseBaseKey = src => {

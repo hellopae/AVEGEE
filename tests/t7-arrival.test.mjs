@@ -1,12 +1,14 @@
 // T7/1 - Zone 3 case 0 (Rae R2 part C section 1): no Cerberus, three spirits under a spell, z3-arrive on the first arrival, z3-clear + N0-4' after the last, PHANTOM-404 on Poena's roster, English on every page.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { createGame } from '../src/game.js';
 import { ZONE_EVENTS } from '../src/data.js';
 import { storyOf } from '../src/story.js';
 import { setLang } from '../src/i18n.js';
 import { westRescueActors } from '../src/west-events.js';
 import { Z3_ARRIVE_NOTICES } from '../src/z3c-arrival.js';
+import { artUrl } from '../src/art.js';
 import { harbourTravel } from './helpers/travel.mjs';
 globalThis.document = { documentElement:{} };
 globalThis.Image = class { set src(value) {} };
@@ -18,6 +20,11 @@ test('Zone 3 case 0: z3-arrive on the first arrival, 3 spirits, z3-clear + N0-4,
   assert.equal(ev.foes.reduce((n, f) => n + f.count, 0), 3);
   const spirits = westRescueActors(g).filter(a => a.id.startsWith('rescue:spirit:'));
   assert.deepEqual(ev.foes.map(f => f.sp), spirits.map(a => a.art));
+  assert.deepEqual(spirits.map(a => artUrl(a.art, 'webp', 'west')), [
+    'img/West/spirit-worker-west-v3.webp',
+    'img/West/spirit-business-west-v2.webp',
+    'img/West/spirit-officer-west-v3.webp',
+  ]);
   assert.ok(!JSON.stringify(ev).includes('เซอร์เบอรัส') && !JSON.stringify(ZONE_EVENTS.west.map(e => e.k)).includes('erberus'), 'no Cerberus fight in Zone 3 case 0');
   g.storyQueue.length = 0;
   const b = g.startZoneEvent('westHypnotized');
@@ -40,11 +47,12 @@ test('z3-arrive / z3-clear carry English on every page and the Zone 3 robes line
       const s = storyOf(k); assert.equal(s.pages.length, pages);
       for (const p of s.pages) {
         assert.ok(p.line && p.title);
-        assert.equal(p.image, 'img/z3-events/cut-arrive-west-v2.webp');
+        assert.equal(p.image, 'img/z3-events/cut-arrive-west-v3.webp');
+        assert.ok(existsSync(p.image), p.image);
         if (lang === 'en') assert.ok(!/[฀-๿]/.test(p.line + p.title), `${k} English page has no Thai`);
       }
     }
   }
-  assert.equal(Z3_ARRIVE_NOTICES['z3-cleared'].art, 'img/z3-events/cut-arrive-west-v2.webp');
+  assert.equal(Z3_ARRIVE_NOTICES['z3-cleared'].art, 'img/z3-events/cut-arrive-west-v3.webp');
   setLang('en'); assert.match(storyOf('z3-arrive').pages[0].line, /Poena: "You came, and you came through the gate/); setLang('th');
 });

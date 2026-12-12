@@ -12,10 +12,19 @@ const named = {
   star: 'worker', lord: 'business', girl: 'girl', boy: 'boy',
   deva: 'worker', nurse: 'woman', monk: 'cleric',
 };
+const refreshed = {
+  th: ['worker', 'officer', 'clerk'],
+  asia: ['worker', 'officer', 'cleric', 'clerk'],
+  west: ['worker', 'officer', 'cleric', 'clerk'],
+  cyberhell: ['worker', 'officer', 'cleric', 'clerk'],
+};
 export function regionalSpiritAliases(zone) {
   const folder = { th: 'Thai', asia: 'Asia', west: 'West', cyberhell: 'CyberHell' }[zone];
   if (!folder) return {};
-  const path = type => `${folder}/spirit-${type}-${zone}-v2.webp`;
+  const path = type => {
+    const version = refreshed[zone].includes(type) ? 3 : 2;
+    return `${folder}/spirit-${type}-${zone}-v${version}.webp`;
+  };
   const alias = (key, type) => [`${key}-${zone}`, DEDICATED_SPIRIT_ART[key]?.slice(4) || path(type)];
   return Object.fromEntries([
     ...SPIRIT_ARCHETYPES.map(type => alias(`spirit-${type}`, type)),

@@ -5,6 +5,8 @@ import { regionalSpiritAliases, SPIRIT_ARCHETYPES } from '../src/regional-spirit
 import { regionalCrewCutscene, zoneIntroduction } from '../src/zone-introductions.js';
 import { NOTICES } from '../src/z1-events.js';
 import { soulPoseAssets } from '../src/soul-poses.js';
+import { zoneAssets } from '../src/asset-preload.js';
+import { foeNeedsMirror, trialSoulNeedsMirror } from '../src/battle-facing.js';
 const manifest = JSON.parse(readFileSync(new URL('../img/manifest.json', import.meta.url)));
 const available = path => existsSync(new URL(`../img/${path}`, import.meta.url));
 test('every semantic soul portrait resolves to a registered regional asset', () => {
@@ -17,6 +19,41 @@ test('every semantic soul portrait resolves to a registered regional asset', () 
     }
     assert.ok(aliases[`soul-girl-${zone}`].includes('spirit-girl-'));
     assert.ok(aliases[`soul-boy-${zone}`].includes('spirit-boy-'));
+  }
+});
+test('refreshed portraits preload their own matching reactions for each existing slot', () => {
+  const catalog = JSON.parse(readFileSync(new URL('../img/preload-catalog.json', import.meta.url)));
+  for (const zone of ['th','asia','west','cyberhell']) {
+    const aliases = regionalSpiritAliases(zone);
+    for (const type of SPIRIT_ARCHETYPES) {
+      const current = `img/${aliases[`spirit-${type}-${zone}`]}`;
+      if (!current.endsWith('-v3.webp')) continue;
+      const old = current.replace('-v3.webp', '-v2.webp');
+      const originalReactions = soulPoseAssets(old);
+      assert.ok(originalReactions.length > 0, old);
+      const expected = originalReactions.map(path => path.replace(/-v[12](?=-scared\.webp|\.webp)/, '-v3'));
+      const actual = soulPoseAssets(current);
+      assert.deepEqual(actual, expected, current);
+      const ready = zoneAssets(catalog, zone);
+      assert.ok(ready.includes(current), current);
+      for (const path of expected) {
+        assert.ok(ready.includes(path), path);
+        assert.ok(available(path.slice(4)), path);
+      }
+    }
+  }
+});
+test('redrawn sprites and their field poses face the player in battle and at trial', () => {
+  for (const [zone, type, mirror] of [
+    ['west', 'worker', true], ['west', 'officer', true], ['cyberhell', 'clerk', false],
+  ]) {
+    const portrait = `img/${regionalSpiritAliases(zone)[`spirit-${type}-${zone}`]}`;
+    assert.ok(portrait.endsWith('-v3.webp'));
+    for (const path of [portrait, ...soulPoseAssets(portrait).filter(p => p.includes('/soul-poses/'))]) {
+      assert.equal(foeNeedsMirror(path), mirror, path);
+      assert.equal(trialSoulNeedsMirror(path), mirror, path);
+    }
+    assert.equal(foeNeedsMirror(portrait.replace('-v3.webp', '-v2.webp')), !mirror);
   }
 });
 test('regional welcome and all six crew powers ship with their PNG assets', () => {

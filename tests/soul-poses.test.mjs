@@ -46,14 +46,13 @@ test('no substitution for a solid line, exhausted press, return, an `other` case
  assert.equal(soulPoseForPress(g,recruit,recruit.lines[0],'img/CyberHell/spirit-boy-cyberhell-v2.webp'),null,'no drawing for this slot yet; never another zone costume');
 });
 const ORIGINAL_DIR={th:'Thai',asia:'Asia',west:'West',cyberhell:'CyberHell'};
-// every generic file (manifest) belongs to an original: <archetype>-<zone>-<scared|cry|caught-lie|necessity>-v1 -> img/<Dir>/spirit-<archetype>-<zone>-v*.webp
+// Version 1 poses were drawn for v2 portraits, except the dedicated recruit and graduate.
 const originalOf=path=>{
- const m=/^img\/soul-poses\/([a-z-]+)-(th|asia|west|cyberhell)-(?:scared|cry|caught-lie|necessity)-v1\.webp$/.exec(path);
+ const m=/^img\/soul-poses\/([a-z-]+)-(th|asia|west|cyberhell)-(?:scared|cry|caught-lie|necessity)-v(1|3)\.webp$/.exec(path);
  assert.ok(m,`bad pose file name: ${path}`);
- const dir=`img/${ORIGINAL_DIR[m[2]]}`;
- const found=readdirSync(dir).filter(f=>new RegExp(`^spirit-${m[1]}-${m[2]}-v\\d+\\.webp$`).test(f));
- if(m[1]==='graduate')return 'img/West/spirit-graduate-west-v3.webp';
- assert.equal(found.length,1,`original of ${path}`);return `${dir}/${found[0]}`;
+ const [,archetype,zone,version]=m;
+ const baseVersion=version==='3'||['graduate','recruit'].includes(archetype)?'3':'2';
+ return `img/${ORIGINAL_DIR[zone]}/spirit-${archetype}-${zone}-v${baseVersion}.webp`;
 };
 test('registered assets exist, preserve canvas size and transparent PNG format',()=>{
  const pairs=[...Object.entries(SOUL_POSE_ASSETS).flatMap(([o,v])=>Object.values(v).map(p=>[o,p])),...[...SOUL_POSE_FILES].map(p=>[originalOf(p),p])];

@@ -41,7 +41,7 @@ export const SOUL_POSE_ASSETS = Object.freeze({
   'img/Thai/spirit-executive-th-v2.webp': Object.freeze({ caught_lie:'img/soul-poses/executive-th-caught-lie-v1.webp' }),
   'img/Thai/spirit-clerk-th-v2.webp': Object.freeze({ caught_lie:'img/soul-poses/clerk-th-caught-lie-v1.webp' }),
 });
-// Generic poses: img/soul-poses/<archetype>-<zone>-{scared,cry}-v1.webp, found from the base image path.
+// Generic poses use the portrait version first, then the original v1 pose set.
 // Lookup per slot: own file -> alias (the old caught-lie / necessity drawing, same archetype + same zone) -> nothing.
 // "Nothing" = the caller keeps the CSS effect (shake / sweat / tears). A file that is not in SOUL_POSE_FILES is never requested (no 404).
 // No cross-zone fallback: a Thai drawing must never stand in for an Asia/West/CyberHell costume.
@@ -54,9 +54,12 @@ export function parseSoulBase(baseSrc) {
 export function genericSoulPose(baseSrc, pose) {
   const id = parseSoulBase(baseSrc);
   if (!id) return null;
-  for (const name of POSE_FILE_NAMES[pose] || []) {
-    const path = `img/soul-poses/${id.archetype}-${id.zone}-${name}-v1.webp`;
-    if (SOUL_POSE_FILES.has(path)) return path;
+  const version = /-v(\d+)\.webp$/.exec(baseSrc)[1];
+  for (const poseVersion of new Set([version, '1'])) {
+    for (const name of POSE_FILE_NAMES[pose] || []) {
+      const path = `img/soul-poses/${id.archetype}-${id.zone}-${name}-v${poseVersion}.webp`;
+      if (SOUL_POSE_FILES.has(path)) return path;
+    }
   }
   return null;
 }
