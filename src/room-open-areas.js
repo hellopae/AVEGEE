@@ -154,6 +154,20 @@ const CANTEEN_OTHER = Object.freeze({
 const OVERRIDES = Object.freeze({
   'tea-th-recovery-v2': TH_TEA_V2, 'tea-th-recovery': TEA_TH, 'tea-asia-recovery': TEA_ASIA, 'tea-cyberhell-recovery': TEA_CYBER,
   'th-krata-v2': KRATA_TH,
+  'th-tarang-v2': {
+    ...WIDE,
+    cloud:[[[15,373],[16,338],[34,315],[39,268],[65,251],[83,213],[93,238],
+      [161,195],[171,182],[171,140],[162,134],[169,119],[184,96],
+      [183,73],[173,70],[181,52],[196,34],[202,4],[210,32],[224,53],
+      [240,43],[246,17],[255,23],[347,23],[359,6],[367,23],[391,21],
+      [399,5],[405,17],[424,0],[478,0],[497,21],[505,7],[512,23],
+      [534,24],[540,7],[549,24],[643,23],[650,15],[657,41],[676,53],
+      [691,32],[698,3],[705,32],[725,55],[719,72],[716,100],
+      [731,119],[730,137],[729,198],[779,203],[789,230],[836,264],
+      [842,295],[881,336],[887,372],[858,390],[789,402],[702,411],
+      [608,419],[580,422],[530,433],[534,482],[368,482],[374,432],
+      [298,422],[199,413],[104,402],[48,390]].map(([x,y])=>[x/900,y/482])],
+  },
   'interior-th': CANTEEN_TH, 'interior': CANTEEN_OTHER,
   // Zone 3's tea house is a closed log hall with a fireplace: only the window at the top-left looks outside, the floor is indoors - no snow on it
   'tea-west-recovery': Object.freeze({ floor:null, outside:[[[0, 0], [.18, 0], [.10, .15], [0, .21]]], lava:[], leaves:[] }),

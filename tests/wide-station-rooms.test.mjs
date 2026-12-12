@@ -92,7 +92,7 @@ test('all 36 regional rooms draw their new background and allow service, trainin
         await new Promise(resolve => setImmediate(resolve)); f.room.tick(0);
         const foreground = f.calls.at(-1);
         const [path, query] = foreground[0].src.split('?');
-        assert.equal(path, `img/rooms-wide/th-${key}-front-${key === 'krata' ? 'v2' : 'v1'}.webp`);
+        assert.equal(path, `img/rooms-wide/th-${key}-front-${['krata','tarang'].includes(key) ? 'v2' : 'v1'}.webp`);
         assert.match(query, /^v=[\w-]+$/);
         assert.deepEqual(foreground.slice(1), draw.slice(1), 'foreground follows the exact room transform');
       }

@@ -1433,6 +1433,25 @@ export const GATE_PLATFORMS = {
   west:[[.39,.46],[.505,.46],[.61,.46]],
   cyberhell:[[.433,.485],[.53,.485],[.63,.485]],
 };
+// Thai prison only. Coordinates are registered to the uncropped 1713 × 918 painting.
+export const TARANG_LAMPS = [
+  // Centre X, rear Y, near Y and half-width of each stone plinth.
+  [.390, .531, .551, .008], [.463, .531, .551, .008],
+  [.538, .531, .551, .008], [.611, .531, .551, .008],
+  [.763, .627, .647, .010], [.870, .624, .644, .010],
+  [.792, .721, .744, .012], [.906, .714, .735, .012],
+];
+const TARANG_WALK = [{
+  poly:[[.309,.512],[.691,.512],[.696,.553],[.806,.550],[.801,.483],
+    [.852,.461],[.864,.524],[.974,.751],[.983,.777],[.948,.819],
+    [.858,.848],[.680,.879],[.584,.886],[.581,.922],[.586,1],
+    [.414,1],[.419,.922],[.416,.887],[.322,.884],[.178,.857],
+    [.065,.830],[.014,.781],[.020,.752],[.047,.738],[.116,.745],
+    [.153,.722],[.219,.657],[.250,.618],[.248,.601],[.230,.601],
+    [.237,.553],[.306,.553]],
+  holes:TARANG_LAMPS.map(([x,back,front,r]) =>
+    [[x-r*.75,back],[x+r*.75,back],[x+r,front],[x-r,front]]),
+}];
 export function wideStationRoom(zone, key) {
   const art = WIDE_ROOM_ART[zone]?.[key];
   if (!art) return null;
@@ -1444,7 +1463,7 @@ export function wideStationRoom(zone, key) {
     // N1 (คุณเป้ 16 ต.ค. ภาพ 10): หอส่องกรรมไม่มี "จุดฝึก" บนพื้นแล้ว (ถอดทั้งวง+ป้าย+ทางเข้า) — กันกลับด้วย tests/n1-harbour-krajok.test.mjs
     training:!['krata','ngiw','dab','sawan','krajok'].includes(key) && art.trainingApproach && [art.trainingApproach[0], Math.min(.78,art.trainingApproach[1])],
     actions:key === 'sala' ? [[.50,.19],[.74,.51]] : [[.50,.30],[.64,.30]], exit:{x:.5,y:.96,reach:.05},
-    walk:key === 'krata' && zone === 'th' ? KRATA_WALK : key === 'sala' ? SALA_WALK.map(a=>({poly:a.poly.map(p=>[...p])})) : [{poly:[[.17,.51],[.71,.51],[.71,.69],[.80,.69],[.80,.81],[.68,.81],
+    walk:key === 'tarang' && zone === 'th' ? TARANG_WALK : key === 'krata' && zone === 'th' ? KRATA_WALK : key === 'sala' ? SALA_WALK.map(a=>({poly:a.poly.map(p=>[...p])})) : [{poly:[[.17,.51],[.71,.51],[.71,.69],[.80,.69],[.80,.81],[.68,.81],
       [.68,.83],[.59,.83],[.59,1],[.41,1],[.41,.83],[.23,.83],[.17,.72]]}],
   };
 }
