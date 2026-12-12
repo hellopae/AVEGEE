@@ -229,6 +229,24 @@ test('Pages image revision agrees with direct icon URLs and leaves protected fal
   assert.match(revisedImageUrl(yamaAnimationSrc('th', 'book-walk')), /\?v=dr1b1-frames$/);
 });
 
+test('Pages image revision covers the recompressed facades, atlas sources, soul art and cutscenes', () => {
+  const { sprites } = json('img/combat-animation-v1/manifest.json');
+  for (const path of new Set([
+    ...Object.values(sprites).map(record => record.src),
+    'img/map-v5/st-sala-th-v2.webp',
+    'img/soul-poses/officer-th-caught-lie-v1.webp',
+    'img/soul-card-scared/spirit-clerk-cyberhell-v3-scared.webp',
+    'img/z3-events/cut-cerberus-howl-west.webp',
+    'img/hero-yama-cyberhell-fire-cutscene-v3.webp',
+    'img/CyberHell/crew-guard-cyberhell-cutscene.webp',
+  ])) {
+    assert.ok(shipped.has(path), path);
+    const url = revisedImageUrl(path);
+    assert.equal(url, `${path}?v=dr1b2`);
+    assert.equal(revisedImageUrl(url), url);
+  }
+});
+
 for (const path of [
   'img/frontier-route/zone1-2-v8/rest-pavilion.webp',
   'img/nira-rig-v1/th/nira-th-hybrid.webp',

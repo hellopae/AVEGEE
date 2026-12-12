@@ -136,6 +136,12 @@ const IMAGE_REVISIONS = [
   [/^img\/yama-animation-v1\/[^/]+\/(?:book-walk|sword-idle)\.webp$/, 'dr1b1-frames'],
   [/^img\/(?:ui|skills-v1\/icons)\/[^/]+\.webp$/, 'dr1b1-icons'],
   [/^img\/minigames\/sala-books-v2\.webp$/, 'dr1b1-sala'],
+  [/^img\/map-v5\/st-[^/]+\.webp$/, 'dr1b2'],
+  [/^img\/(?:boss-combat-v1|crew-combat-v1|ko-pose-v1|nira-idle-v1|soul-poses|soul-card-scared)\/.+\.webp$/, 'dr1b2'],
+  [/^img\/yama-animation-v1\/[^/]+\/sword-hurt\.webp$/, 'dr1b2'],
+  [/^img\/(?:Asia|West|CyberHell)\/(?:crew-guard-[^/]+|boss-(?:frontier|tester)-[^/]+)-cutscene(?:-[^/]+)?\.webp$/, 'dr1b2'],
+  [/^img\/(?:CyberHell\/hero-yama-cyberhell-[^/]+-cutscene|hero-yama-cyberhell-[^/]+-cutscene-v[234])\.webp$/, 'dr1b2'],
+  [/^img\/(?:z3-events\/cut-(?:cerberus-howl|jormungandr-tide)-west|z4-events\/cut-(?:phantom404-delete|scammer-phishing)-cyberhell)\.webp$/, 'dr1b2'],
 ];
 export function revisedImageUrl(path) {
   const revision = IMAGE_REVISIONS.find(([pattern]) => pattern.test(path));

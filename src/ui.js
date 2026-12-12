@@ -2968,7 +2968,7 @@ function arena(title, foe, hp, act, closable, fx, helper, controls = '', squad =
     }).join('')}</div>` : `<div ${hp ? `data-foe-id="${esc(hp.foes?.[0]?.id)}" role="button" tabindex="0" aria-current="${!!selectedId}"` : ''} class="fig foe${hp?.foes?.[0]?.hypno ? ' signal-controlled' : ''}${hp?.foes?.[0]?.boss ? ' boss-foe' : ''}${hp?.foes?.[0]?.hp <= 0 ? ' down' : ''}${cls('foe')}${selectedId ? ' selected is-target' : ''}">
       ${selectedId ? `<span class="target-arrow">▼ ${esc(t('event.prisonBreak.target'))}</span>` : ''}
       ${fxAt('foe')}${dmgAt('foe', hp && hp.dmg ? hp.dmg.foe : 0)}
-      <img src="${foeSrc}" class="${foeFaceClass(foeSrc)}" alt="" onerror="this.onerror=null;this.src='${hp?.foes?.[0]?.boss ? bossFallback : DEDICATED_SPIRIT_ART.spirit7}'">
+      <img src="${esc(revisedImageUrl(foeSrc))}" class="${foeFaceClass(foeSrc)}" alt="" onerror="this.onerror=null;this.src='${hp?.foes?.[0]?.boss ? bossFallback : DEDICATED_SPIRIT_ART.spirit7}'">
       ${hp ? battleStatusHtml(hp.foes?.[0]) : ''}<span class="plate"><b>${esc(foe.name)}</b><span class="sub">${esc(foe.sub || '')}</span>
         ${bar(hp ? hp.foes?.[0]?.hp : 0, hp ? hp.foes?.[0]?.maxHp : 1, 'foe', 'กำลังใจ')}</span>
     </div>`}
@@ -3063,7 +3063,7 @@ function playActionCutscene(k, ultimate = null, imageOverride = null, nameOverri
     playUltimate('boss');
   }
   const img = battleCutscenes.image(src) || (!g.battle ? document.createElement('img') : null);
-  if (img) { if (!img.src) img.src = src; img.onerror = () => img.remove(); img.alt = 'ภาพคั่นท่าพิเศษ — แตะเพื่อข้าม'; cut.prepend(img); }
+  if (img) { if (!img.src) img.src = revisedImageUrl(src); img.onerror = () => img.remove(); img.alt = 'ภาพคั่นท่าพิเศษ — แตะเพื่อข้าม'; cut.prepend(img); }
   else { cut.dataset.imageState = 'unavailable'; void battleCutscenes.warm([src]); }
   let done = false;
   const finish = () => { if (done) return; done = true; const mounted = cut.isConnected; cut.remove(); if (mounted) camera.cue('idle'); };
@@ -3108,7 +3108,7 @@ function openTrial(initialError = '') {
   const reactionTimers=[];
   let activeSoulPose = null, powerPose = null, powerPoseUntil = 0, powerPoseTimer = 0;   // powerPose: the "scared" drawing held while mirror / hypnosis plays
   const baseSoulSrc = artUrl(soulKey(s.sp || 7)) || DEDICATED_SPIRIT_ART.spirit7;
-  soulPoseAssets(baseSoulSrc).forEach(src => { const im = new Image(); im.src = src; });
+  soulPoseAssets(baseSoulSrc).forEach(src => { const im = new Image(); im.src = revisedImageUrl(src); });
   // P2: the three-page "read the name colour" lesson, once per save (after the first-warrant lesson)
   const traitLessonHtml = page => {
     const n = firstInterrogationLesson.length, step = firstInterrogationLesson[page];
@@ -3273,7 +3273,7 @@ function openTrial(initialError = '') {
         <div class="fig you" data-cam="you"><img src="${heroFace()}" alt=""
                onerror="this.onerror=null;this.src='${artUrl('hero-yama')}'">
           <span class="nm">${esc(HERO_NAME)}</span></div>
-        <div class="fig foe${foePose ? ' has-soul-pose' : ''}${Date.now() < fearUntil ? reaction==='relief'?' is-relieved':' is-frightened' : ''}" data-cam="suspect"><img src="${esc(foeSrc)}" class="${trialSoulFaceClass(foeSrc)}" alt=""
+        <div class="fig foe${foePose ? ' has-soul-pose' : ''}${Date.now() < fearUntil ? reaction==='relief'?' is-relieved':' is-frightened' : ''}" data-cam="suspect"><img src="${esc(revisedImageUrl(foeSrc))}" class="${trialSoulFaceClass(foeSrc)}" alt=""
                onerror="this.onerror=null;this.src='${DEDICATED_SPIRIT_ART.spirit7}'">
           ${spiritNameHtml(g.spiritTrait?.(s), s.name || s.who)}
           <div class="soul-relief" aria-hidden="true"><i class="relief-tear left"></i><i class="relief-tear right"></i></div>
@@ -3406,7 +3406,7 @@ function openTrial(initialError = '') {
       activeSoulPose = revealed ? nextSoulPose : null;
       const soulFig = dlg.querySelector('.fig.foe');
       soulFig?.classList.toggle('has-soul-pose', !!activeSoulPose);
-      if (activeSoulPose && soulFig) soulFig.querySelector('img').src = activeSoulPose;
+      if (activeSoulPose && soulFig) soulFig.querySelector('img').src = revisedImageUrl(activeSoulPose);
       // portrait: the ✓ lines sit below the fold, so bring the stage into view for the beat and put the reader back afterwards
       const backTo = dlg.scrollTop; if (backTo > 40) dlg.scrollTo({ top:0, behavior:'smooth' });
       const hud = dlg.querySelector('.trial-comment8');
@@ -3980,7 +3980,7 @@ function openStoryNotice(id) {
     modal(`<div class="event-alert-main z1-notice"><h2>${esc(n.title)}</h2><div class="story-notice-text">
       ${speaker ? `<img src="${esc(speaker)}" alt="" onerror="this.remove()">` : ''}<p>${esc(detail ? n.detail : n.text)}</p></div>
       ${n.art ? `<img class="event-alert-foe" src="${esc(n.art)}" alt="" onerror="this.remove()">` : ''}
-      ${buildingArt ? `<img class="event-alert-foe" data-notice-building="${esc(n.building)}" src="${esc(buildingArt)}" alt="${esc(STATIONS.find(st => st.k === n.building)?.name || '')}" onerror="this.remove()">` : ''}
+      ${buildingArt ? `<img class="event-alert-foe" data-notice-building="${esc(n.building)}" src="${esc(revisedImageUrl(buildingArt))}" alt="${esc(STATIONS.find(st => st.k === n.building)?.name || '')}" onerror="this.remove()">` : ''}
       <div class="event-alert-actions"><button class="gold" data-notice-ok>${esc(detail || !n.detail ? (detail ? 'ปิด' : n.button) : n.button)}</button></div></div>`, d => {
       d.querySelector('[data-notice-ok]').onclick = () => {
         if (n.detail && !detail) { detail = true; paint(); return; }
@@ -5079,7 +5079,7 @@ function openBattle(after) {
         // a soul that has just lost its fight: its profile card (bottom right) turns to the "scared" drawing like the figure on the field (any failure = the normal card)
         const beatenCard = g.battle?.kind === 'soul' && g.battle.over === 'win' ? soulCardForScare(g.queue.find(x => x.id === g.battle.soulId), storyFoeArt(f.sp)) : null;
         return `<div class="battle-boss-hud">
-        <img src="${esc(beatenCard || bossProfileOverride(f.sp, g.zone) || (String(f.sp ?? '').startsWith('leader-') ? storyFoeArt(f.sp) : artUrl(f.sp + '-profile') || storyFoeArt(f.sp)))}" alt="${esc(f.who)}" onerror="this.onerror=null;this.src='${esc(storyFoeArt(f.sp))}'">
+        <img src="${esc(revisedImageUrl(beatenCard || bossProfileOverride(f.sp, g.zone) || (String(f.sp ?? '').startsWith('leader-') ? storyFoeArt(f.sp) : artUrl(f.sp + '-profile') || storyFoeArt(f.sp))))}" alt="${esc(f.who)}" onerror="this.onerror=null;this.src='${esc(storyFoeArt(f.sp))}'">
         <div class="battle-boss-status"><b>${esc(f.who)}</b>${meter(f.hp, f.maxHp, 'health', t('battle.morale'))}<small>${esc(t('battle.morale'))} ${Math.round(f.hp)}/${f.maxHp}</small></div>
         ${f.sub ? `<p>${esc(f.sub)}</p>` : ''}
       </div>`; })() : ''/* e4 (owner 13 Nov): no speech box under the enemies - demons, werewolves ... do not talk */}
