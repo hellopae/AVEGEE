@@ -22,6 +22,13 @@ TH = 8          # alpha considered "solid"
 D = 1           # detach distance: dilation steps (gap > 2px = separate piece)
 SPECK = 600
 STRUCT = np.ones((3, 3), bool)
+# Frame-by-frame exceptions (file, grid frame index): detached bits that are DRAWN ON PURPOSE (energy arcs, chain sparks), so they are neither reported nor removed.
+# Explicit file + frame only - never a whole file or folder. Approved by Claudy 13 Dec 2026 ("deliberate effect bits, FA13b").
+EXEMPT = {
+    ('img/boss-combat-v1/cyberhell/boss-tester-heavy.webp', 4),          # blue energy arcs beside the body
+    ('img/boss-combat-v1/cyberhell/leader-possessed-group.webp', 5),     # crystal sparks / purple chain
+    ('img/boss-combat-v1/cyberhell/leader-possessed-ko.webp', 0),        # loose chain fragments beside the fallen body
+}
 
 
 def plan(root):
@@ -48,6 +55,7 @@ def plan(root):
         rm = np.zeros(A.shape, bool)
         pieces = []
         for f in frames:
+            if (src, f) in EXEMPT: continue
             fr = cell(f)
             dil = ndi.binary_dilation(fr, STRUCT, iterations=D)
             lab, n = ndi.label(dil, STRUCT)

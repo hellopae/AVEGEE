@@ -20,6 +20,13 @@ test('N2: every drawn combat frame is free of neighbour bleed (edge pieces, stra
   assert.match(out,/pieces 0/);
 });
 
+test('N2: the only bleed exceptions are three named FA13b frames (file + frame, deliberate effect bits - Claudy 13 Dec 2026), never a whole file / folder',()=>{
+  const src=readFileSync(join(root,'scripts/art/clean-combat-atlas-bleed.py'),'utf8');
+  const block=src.slice(src.indexOf('EXEMPT = {'),src.indexOf('}',src.indexOf('EXEMPT = {')));
+  const entries=[...block.matchAll(/\('([^']+)',\s*(\d+)\)/g)].map(m=>`${m[1]}#${m[2]}`);
+  assert.deepEqual(entries,['img/boss-combat-v1/cyberhell/boss-tester-heavy.webp#4','img/boss-combat-v1/cyberhell/leader-possessed-group.webp#5','img/boss-combat-v1/cyberhell/leader-possessed-ko.webp#0']);
+});
+
 test('N2: the atlases still match the manifest geometry (cleaning never resizes a sheet)',{skip:!haveScipy&&'python3 PIL missing'},()=>{
   const man=JSON.parse(read('img/combat-animation-v1/manifest.json')).sprites,seen=new Map();
   for(const r of Object.values(man))seen.set(r.src,r);
