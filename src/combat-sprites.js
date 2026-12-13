@@ -102,7 +102,7 @@ export async function mountCombatSprites(stage,entries){
    const atlasFrame=poseFrame(elapsed,anim.frames,anim.durations,!!anim.loop);
    // A held pose keeps its pixels and placement until the pose or geometry changes.
    if(!isYamaHurt && a.lastFrame===atlasFrame && a.lastFoot===a.foot)continue;
-   const s=a.foot.h/rec.bodyHeight,w=rec.frameWidth*s,h=rec.frameHeight*s;
+   const s=a.foot.h/(a.bodyHeights?.[a.mode]||rec.bodyHeight),w=rec.frameWidth*s,h=rec.frameHeight*s;   // FA2f: an enemy-side crew pose may name its own body height per mode (foe-combat.js)
    const c=a.canvas.getContext('2d');
    if(a.canvas.width!==rec.frameWidth||a.canvas.height!==rec.frameHeight){a.canvas.width=rec.frameWidth;a.canvas.height=rec.frameHeight;}
    c.clearRect(0,0,rec.frameWidth,rec.frameHeight);
