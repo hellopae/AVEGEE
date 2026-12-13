@@ -41,7 +41,7 @@ import {mountInterrogationStyles,spiritNameHtml,keeperCurrentJob,keeperBlockLabe
 mountInterrogationStyles();
 import { koTrackOf, koPhase, koClass, koSince, hasKoPose, koRestMs, koResultWaitMs, koPauseMsOf } from './battle-ko.js';
 import { mountCombatSprites, whenPoseCatalogReady, loadPoseCatalog } from './combat-sprites.js?v=night-v1';
-import { foeCombatKeys, foeIsControlled, foeModeChain, foeSkillOf, resolveFoePose, foePoseFace, foeContactMs, foeStaysPut, foeCardPoseStart, foeCardTurnMs } from './foe-combat.js';
+import { foeCombatKeys, foeIsControlled, FOE_SIDE_CREW_BODY_HEIGHT, foeModeChain, foeSkillOf, resolveFoePose, foePoseFace, foeContactMs, foeStaysPut, foeCardPoseStart, foeCardTurnMs } from './foe-combat.js';
 import { mountYamaTrialIdle } from './yama-trial-idle.js?v=n2';
 import { bindCommandPress } from './command-press.js?v=20261015-k2';
 import { drawTownTerrain } from './town-terrain.js?v=k1d';
@@ -5294,7 +5294,7 @@ function openBattle(after) {
         const id=root.dataset.foeId,keys=foeCombatKeys(foeStandingOf(root),b.zone||g.zone,root.dataset.controlled==='1');
         if(root.classList.contains('down')){
           const pick=resolveFoePose(animSprites,keys,['ko']);
-          if(pick){root.classList.add('foe-ko-atlas');entries.push({root,key:pick.key,mode:'ko',face:foePoseFace(pick,foeAtlasFace),startedAt:koSince(b,'foe:'+id)});}
+          if(pick){root.classList.add('foe-ko-atlas');entries.push({root,key:pick.key,mode:'ko',face:foePoseFace(pick,foeAtlasFace),startedAt:koSince(b,'foe:'+id),bodyHeights:FOE_SIDE_CREW_BODY_HEIGHT[pick.key]});}
           else root.classList.add('foe-ko-fallback');
           continue;
         }
@@ -5303,7 +5303,7 @@ function openBattle(after) {
         const pick=resolveFoePose(animSprites,keys,modes);
         if(!pick)continue;
         const {key,mode}=pick,wail=mode==='group'&&!!b.ultimate?.noCard;
-        entries.push({root,key,mode,face:foePoseFace(pick,foeAtlasFace),startedAt:mode==='idle'?key.length*331:mode==='hurt'?hurtStart():foeActionStart(pick,wail),...(mode==='idle'||mode==='hurt'?{}:{settle:0})});   // FA2c: a drawn move ends on its last frame, then the foe stands again (combat-sprites.js `settle`)
+        entries.push({root,key,mode,face:foePoseFace(pick,foeAtlasFace),bodyHeights:FOE_SIDE_CREW_BODY_HEIGHT[key],startedAt:mode==='idle'?key.length*331:mode==='hurt'?hurtStart():foeActionStart(pick,wail),...(mode==='idle'||mode==='hurt'?{}:{settle:0})});   // FA2c: a drawn move ends on its last frame, then the foe stands again (combat-sprites.js `settle`)
       }
       // combat-sprites.js (Codex, read-only) measures roots with getBoundingClientRect(); while the camera is zoomed that rect is scaled, so hand it
       // roots whose rect is the un-zoomed one (everything else passes straight through to the real element)
