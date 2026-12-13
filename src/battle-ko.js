@@ -31,10 +31,15 @@ export const koSince = (battle, id) => koTrackOf(battle).get(id)?.since ?? 0;
 // FA2c: the result button of a won fight waits for the last enemy's drawn KO. The fall frames (every frame but the held last one) play first, then a short pause, so the player
 // sees the enemy go down (a soul: its surrender) before the "collect / take to the station" button appears. Only for enemies that have a drawn KO (no drawing = the old behaviour).
 export const FOE_KO_PAUSE_MS = 400;
+// FA2d: a BOSS stays down on screen longer (owner 13 Dec: "let it lie a little longer") - ~1.2 s after its fall - before the result button shows / the story finale cuts in.
+export const FOE_BOSS_KO_HOLD_MS = 1200;
 /** ms from the start of a drawn KO to its held (last) frame: the sum of every duration but the last. Reduced motion shows the lying frame at once (combat-sprites.js) = 0. */
 export const koRestMs = (rec, reduced = false) => {
   const d = rec?.modes?.ko?.durations;
   return reduced || !Array.isArray(d) || d.length < 2 ? 0 : d.slice(0, -1).reduce((a, b) => a + b, 0);
 };
-/** ms still to wait before the result button may show: the latest of `entries` ({ since, restMs }: when the enemy's KO began, how long its fall takes) + the pause. 0 = show now. */
-export const koResultWaitMs = (entries, now) => Math.max(0, ...entries.map(e => e.since + e.restMs + FOE_KO_PAUSE_MS - now));
+/** ms still to wait before the result button may show (or a story finale may close the fight): the latest of `entries` ({ since, restMs, pauseMs? }: when the enemy's KO began, how long its
+ *  fall takes, the pause after it - default FOE_KO_PAUSE_MS, a boss: FOE_BOSS_KO_HOLD_MS). 0 = show now. */
+export const koResultWaitMs = (entries, now) => Math.max(0, ...entries.map(e => e.since + e.restMs + (e.pauseMs ?? FOE_KO_PAUSE_MS) - now));
+/** the pause after the fall for one enemy: a boss lies longer than a mob / soul */
+export const koPauseMsOf = foe => foe?.boss ? FOE_BOSS_KO_HOLD_MS : FOE_KO_PAUSE_MS;
