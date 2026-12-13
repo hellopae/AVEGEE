@@ -41,7 +41,7 @@ test('FA2c 1: every drawn foe KO in the manifest has a short fall (the wait is i
 test('FA2c 1: the arena hides the result button until the wait is over, repaints when it ends, and drops the timer when the fight closes', () => {
   assert.match(ui, /const foeKoResultWait = \(b, view\) =>/);
   assert.match(ui, /const done = b\.over && !finaleBusy && !skillView && !koWait/, 'the result row needs koWait = 0');
-  assert.match(ui, /koWaitTimer = setTimeout\(\(\) => \{ if \(g\.battle === b && dlg\.open\) paint\(\); \}, koWait \+ 30\)/, 'repaint when the wait ends');
+  assert.match(ui, /koWaitTimer = setTimeout\(\(\) => \{ if \(g\.battle === b && dlg\.open\) \{ paint\(\); holdFinaleExit\(b\); \} \}, koWait \+ 30\)/, 'repaint when the wait ends');
   assert.match(ui, /clearTimeout\(phaseTimer\); clearTimeout\(koWaitTimer\);/, 'finish() drops the timer');
   const fn = ui.slice(ui.indexOf('const foeKoResultWait'), ui.indexOf('const fxRect = async'));
   assert.match(fn, /if \(b\.over !== 'win'\) return 0;/, 'only a won fight waits (a lost fight / a flee shows its button at once)');

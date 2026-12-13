@@ -39,7 +39,7 @@ import {workerSupplyBlocked,bindWorkersPanel,canteenPanelHtml} from './worker-ui
 import {BUILD_PLAN,hireRank,recommendedHire,buildLockLabel} from './unlocks.js';
 import {mountInterrogationStyles,spiritNameHtml,keeperCurrentJob,keeperBlockLabel,keeperSuitText,keeperCaseGuideHtml,pressReaction,kanOrbHtml,bindKanClue,teamReportsHtml,bindTeamReports,onceFeedbackDismiss} from './interrogation-ui.js';
 mountInterrogationStyles();
-import { koTrackOf, koPhase, koClass, koSince, hasKoPose, koRestMs, koResultWaitMs } from './battle-ko.js';
+import { koTrackOf, koPhase, koClass, koSince, hasKoPose, koRestMs, koResultWaitMs, koPauseMsOf } from './battle-ko.js';
 import { mountCombatSprites, whenPoseCatalogReady, loadPoseCatalog } from './combat-sprites.js?v=night-v1';
 import { foeCombatKeys, foeModeChain, foeSkillOf, resolveFoePose, foePoseFace, foeContactMs, foeStaysPut, foeCardPoseStart, foeCardTurnMs } from './foe-combat.js';
 import { mountYamaTrialIdle } from './yama-trial-idle.js?v=n2';
@@ -4403,7 +4403,7 @@ function openBattle(after) {
   // phase = null (นิ่ง) · 'you' (ตาเรา) · 'foe' (ตาเขา) — ระหว่างเล่นจังหวะ ปุ่มถูกล็อก
   // phaseAt = เวลาที่เริ่มจังหวะ ใช้กู้เมื่อจังหวะค้าง (ดู phaseGuard ท้ายฟังก์ชัน)
   let phase = null, fxNow = null, phaseTimer = 0, phaseAt = 0, storyActive = false;
-  let koWaitTimer = 0;   // FA2c
+  let koWaitTimer = 0, koFinishTimer = 0;   // FA2c / FA2d
   let dash = null, skillView = null;
   let moveName = null, moveNameTimer = 0;
   const clearMoveName = () => { clearTimeout(moveNameTimer); moveName = null; dlg.querySelectorAll('.battle-move-name').forEach(el => el.remove()); };
@@ -4491,9 +4491,19 @@ function openBattle(after) {
       if (!pick) continue;
       if ((shown.get(f.id)?.hp ?? 0) > 0) { blowPending = true; continue; }
       const seen = track.get('foe:' + f.id);   // read only: the arena's own koPhase() call (further down this paint) is the one that starts the fall
-      entries.push({ since:seen?.ko ? seen.since : now, restMs:koRestMs(pick.rec, reduced) });
+      entries.push({ since:seen?.ko ? seen.since : now, restMs:koRestMs(pick.rec, reduced), pauseMs:koPauseMsOf(f) });   // FA2d: a boss lies ~1.2 s, the rest 400 ms
     }
     return blowPending ? 1 : koResultWaitMs(entries, now);
+  };
+  /** FA2d: close the fight of a story finale (the boss falls, then the story takes over) only after the boss's drawn KO has played and lain ~1.2 s. A paint first, so the arena starts the fall
+   *  (its koPhase() call is the one that stamps the start); then the same wait as the result button (foeKoResultWait: fall + the boss hold). No drawn KO = 0 = closes at once, as before.
+   *  Only called from the three storyFinale closings: a lost fight, a hero-boss punishment scene ('dad') and the middle of a multi-wave fight never come here. */
+  const finishAfterKo = b => {
+    if (koFinishTimer) return;
+    if (g.battle === b && dlg.open) paint();
+    const wait = g.battle === b && dlg.open ? foeKoResultWait(b, { foes:b.foes }) : 0;
+    if (wait <= 1) { finish(); return; }
+    koFinishTimer = setTimeout(() => { koFinishTimer = 0; finish(); }, wait);
   };
   const fxRect = async img => {
     const stage = dlg.querySelector('.combat-arena');
@@ -4822,7 +4832,7 @@ function openBattle(after) {
         dash = null; phase = displayOnly ? 'you' : null; fxNow = null;
         clearMoveName(); onFinish(); if (displayOnly) return; g.finishBattleCommand(); commandMenuOpen = true;
         // Preserve the original boss-finale flow after the attacker has returned home.
-        if (b.storyFinale) { sfx('win'); finish(); return; }
+        if (b.storyFinale) { sfx('win'); finishAfterKo(b); return; }
         if (g.battle) { finishWaveAfterDash(); paint(); if (b.over) sfx(b.over === 'win' ? 'win' : 'lose'); }
       }
     });
@@ -5054,7 +5064,7 @@ function openBattle(after) {
     // Only these finales are held, and only until the animation ends (phase/dash/skillView clear, or the 6 s phase guard resets them), so the old "dead end" cannot come back.
     const finaleBusy = b.breachFinale === 'done' && !!(phase || dash || skillView || !fxIdle());
     const koWait = foeKoResultWait(b, view);   // FA2c: the last enemy's drawn KO is seen before the result button
-    clearTimeout(koWaitTimer); if (koWait > 1) koWaitTimer = setTimeout(() => { if (g.battle === b && dlg.open) paint(); }, koWait + 30);
+    clearTimeout(koWaitTimer); if (koWait > 1) koWaitTimer = setTimeout(() => { if (g.battle === b && dlg.open) { paint(); holdFinaleExit(b); } }, koWait + 30);   // FA2d: a story-finale move whose effect still runs when the wait ends keeps polling (it used to hide the button for good: no later repaint)
     const done = b.over && !finaleBusy && !skillView && !koWait   // FB3-EV14: not while a skill replay is still playing (e8: reward button over a half-played ประสานพิพากษา)
       ? `${challengeLine}<div class="row"><button class="${b.over === 'win' ? 'gold' : ''}" data-fin>${finLabel}</button></div>` : '';
 
@@ -5588,7 +5598,7 @@ function openBattle(after) {
       if (g.battle !== b) return;
       b.dmg = allDamage; b.mid = allMid; skillView = null; phase = null; fxNow = null;
       showHeals(before,0); g.finishBattleCommand(); commandMenuOpen = true;
-      if (b.storyFinale) { finish(); return; }
+      if (b.storyFinale) { finishAfterKo(b); return; }
       finishWave(); paint(); holdFinaleExit(b); refresh();
     };
     // FB3-EV14: the result row waits for skillView (the replay of a combo the game has already settled). Whatever ends playSkill early (battle closed, error), the replay state is dropped here.
@@ -5670,7 +5680,7 @@ function openBattle(after) {
       powerSound(k);                            // ท่าไม้ตายทุกท่ามีเสียงของตัวเอง (28C) · ท่าอื่น = 'hit' · F2: ท่าไม้ตายที่มีคัตซีน = เสียงชาร์จ→ระเบิด ~1.3 วิ
       if (k.startsWith('crew:')) refresh();     // กำลังใจของเขาลด แผงข้างล่างต้องอัปเดตด้วย
       const nb = g.battle;
-      if (nb.storyFinale) { sfx('win'); finish(); return; }
+      if (nb.storyFinale) { sfx('win'); finishAfterKo(nb); return; }
       if (nb.kind === 'dad') {
         phase='foe'; phaseAt=Date.now(); fxNow={key:'foe',side:'you'}; paint();
         startActionCue(playActionCutscene('boss',nb.ultimate) ? ACTION_CUT_MS : 0); sfx('hurt');
@@ -5791,7 +5801,7 @@ function openBattle(after) {
     camera.detach();
     battleUI = null;
     lastBattleEnd = Date.now();
-    clearTimeout(phaseTimer); clearTimeout(koWaitTimer);
+    clearTimeout(phaseTimer); clearTimeout(koWaitTimer); clearTimeout(koFinishTimer); koFinishTimer = 0;
     healTimers.forEach(clearTimeout);
     stopBattleFx();
     clearInterval(phaseGuard);
