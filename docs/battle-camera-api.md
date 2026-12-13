@@ -109,6 +109,7 @@ camera.cue(kind: 'select'|'attack'|'skill'|'foe-attack'|'heal'|'interrogate-ask'
                   crit?: boolean; scope?: 'single'|'all'; // 'all' = wide pull-back instead of a pan to one target
                   cutMs?: number;                         // length of a full-screen action cutscene covering the stage (0 if none)
                   impactAt?: number;                      // 'attack' / 'foe-attack': ms from now to the hit (windup / pan / recover re-time around it); ui.js derives it from the attacker's drawn animation (see below)
+                  impactMax?: number;                     // FA2b: ceiling for impactAt (default 1100 ms); a drawn foe move under a full-screen card lands later (ui.js passes 2000)
                   dim?: boolean;                          // darken the background (default: true for 'skill')
                   flash?: boolean }): { done: Promise<void>, cancel(): void, impactAt: number }
 ```

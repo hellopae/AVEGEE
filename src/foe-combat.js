@@ -72,3 +72,29 @@ export function foeContactMs(rec, mode) {
   if (!anim || !Number.isInteger(f) || f < 0) return null;
   return anim.durations.slice(0, Math.min(f, anim.durations.length)).reduce((a, b) => a + b, 0);
 }
+
+/** FA2b: moves that are a RUSH (the boss charges the team) and keep the dash even if one day they lose their card. Skill ids, so no foe is named in code. */
+export const FOE_RUSH_SKILLS = Object.freeze(['armyCharge', 'skyDash', 'simoCharge']);
+
+/** FA2b: does the foe stay where it stands for this blow? The small foes' howl / spite (a group move with no card, drawn as a `group` sheet) is a sound that leaves them -
+ *  the wave runs to the team by itself. Heavy / attack blows and every move with a card (the bosses') dash as before; a rush skill dashes whatever its card says.
+ *  `ultimate` = battle.ultimate, `mode` = the drawn mode the foe plays. */
+export const foeStaysPut = (ultimate, mode) => mode === 'group' && !!ultimate?.noCard && !FOE_RUSH_SKILLS.includes(ultimate.skill);
+
+/** FA2b: a drawn move under a full-screen card. The card hides the arena until it starts to fade, so the move starts early enough that frame `revealFrame` (the wind-up,
+ *  frame 2 = index 1) begins just as the card starts to fade. Returns ms from the start of the turn to START the sheet (never negative). */
+export const FOE_CARD_REVEAL_FRAME = 1;
+export function foeCardPoseStart(rec, mode, fadeAtMs, revealFrame = FOE_CARD_REVEAL_FRAME) {
+  const durations = rec?.modes?.[mode]?.durations;
+  if (!Array.isArray(durations)) return Math.max(0, fadeAtMs);
+  return Math.max(0, fadeAtMs - durations.slice(0, Math.min(revealFrame, durations.length)).reduce((a, b) => a + b, 0));
+}
+
+/** FA2b: ms from the start of a card turn to the END of the drawn move (the whole sheet played from `foeCardPoseStart`), plus a short tail. The turn is never shorter than
+ *  `baseMs` (the old card turn), and never longer than `baseMs + maxExtraMs`. */
+export function foeCardTurnMs(rec, mode, fadeAtMs, baseMs, { tailMs = 30, maxExtraMs = 600 } = {}) {
+  const durations = rec?.modes?.[mode]?.durations;
+  if (!Array.isArray(durations)) return baseMs;
+  const end = foeCardPoseStart(rec, mode, fadeAtMs) + durations.reduce((a, b) => a + b, 0) + tailMs;
+  return Math.min(baseMs + maxExtraMs, Math.max(baseMs, Math.round(end)));
+}

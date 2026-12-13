@@ -428,7 +428,7 @@ export function createBattleCamera() {
     cueKey = kind;
     // optional: ctx.impactAt (ms from the cue start) re-times windup / pan / impact / recover around a drawn animation's contact frame
     const retime = c => {
-      const impactAt = clamp(ctx.impactAt ?? c.impactAt, 200, 1100);
+      const impactAt = clamp(ctx.impactAt ?? c.impactAt, 200, ctx.impactMax ?? 1100);   // FA2b: impactMax = a drawn move under a card lands later than 1.1 s
       return { ...c, impactAt, windup:Math.min(c.windup, impactAt - 100), panAt:Math.max(40, impactAt - c.panMs), recoverAt:impactAt + (c.recoverAt - c.impactAt) };
     };
     if (kind === 'attack') {

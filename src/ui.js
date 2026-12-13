@@ -41,7 +41,7 @@ import {mountInterrogationStyles,spiritNameHtml,keeperCurrentJob,keeperBlockLabe
 mountInterrogationStyles();
 import { koTrackOf, koPhase, koClass, koSince, hasKoPose } from './battle-ko.js';
 import { mountCombatSprites, whenPoseCatalogReady, loadPoseCatalog } from './combat-sprites.js?v=night-v1';
-import { foeCombatKeys, foeModeChain, foeSkillOf, resolveFoePose, foePoseFace, foeContactMs } from './foe-combat.js';
+import { foeCombatKeys, foeModeChain, foeSkillOf, resolveFoePose, foePoseFace, foeContactMs, foeStaysPut, foeCardPoseStart, foeCardTurnMs } from './foe-combat.js';
 import { mountYamaTrialIdle } from './yama-trial-idle.js?v=n2';
 import { bindCommandPress } from './command-press.js?v=20261015-k2';
 import { drawTownTerrain } from './town-terrain.js?v=k1d';
@@ -2044,6 +2044,13 @@ const LEGACY_ZONE_EVENTS = new Set(['prisonBreak', 'frontierBreach', 'devaTest']
 const foeStandingOf = root => root?.dataset?.standingSrc || root?.querySelector?.('img:not(.fx)')?.getAttribute('src') || '';
 /** FA2: does the pose catalog hold a drawn KO for this enemy? (then the figure stays on its standing picture and the drawing is laid over it) */
 const foeHasDrawnKo = (standingSrc, zone, controlled = false) => !!resolveFoePose(loadPoseCatalog(), foeCombatKeys(standingSrc, zone, controlled), ['ko']);
+/** FA2b: does enemy `f` stay where it stands for the blow it is making this turn? (the small foes' drawn howl / spite: the wave runs to the team, the foe does not.)
+ *  Same key / mode rules as the arena's pose (foe-combat.js), so the picture, the dash and the effect agree. */
+const foeHoldsGround = (b, f, standingSrc) => {
+  if (!b?.ultimate?.noCard || !f || b.dmg?.counterFoeId !== f.id) return false;
+  const pick = resolveFoePose(loadPoseCatalog(), foeCombatKeys(standingSrc, b.zone || g.zone, !!f.hypno), foeModeChain({ attacking:true, skill:foeSkillOf(b, f.id), ultimate:b.ultimate }));
+  return !!pick && foeStaysPut(b.ultimate, pick.mode);
+};
 function storyFoeArt(sp) {
   if (typeof sp !== 'string') return artUrl(soulKey(sp || 7));
   // Possessed rulers keep their home-zone identity in the CyberHell arena.
@@ -2961,7 +2968,7 @@ function arena(title, foe, hp, act, closable, fx, helper, controls = '', squad =
       const damage = hits?.filter(h => h.id === f.id).reduce((sum,h) => sum+h.damage,0);
       const hit = act?.struck === 'foe' && (hits ? damage > 0 :
         (hp.dmg?.confuseSelf > 0 ? hp.dmg?.counterFoeId === f.id : hp.dmg?.foeId === f.id));
-      const counterHit = hp.dmg?.counterFoeId === f.id && act?.lunge === 'foe';
+      const counterHit = hp.dmg?.counterFoeId === f.id && act?.lunge === 'foe' && !foeHoldsGround(hp, f, src);   // FA2b: a howl is not a rush
       return `<button type="button" class="fig foe${f.hypno ? ' signal-controlled' : ''}${f.boss ? ' boss-foe' : ''}${f.summoned ? ' summoned' : ''}${f.hp <= 0 ? ' down' : ''}${f.hp <= 0 && foeHasDrawnKo(src, hp.zone || g.zone, !!f.hypno) ? ' foe-ko-atlas' : ''}${selectedId === f.id ? ' selected is-target' : ''}${hit ? ' struck' : ''}${counterHit ? ' lunge' : ''}"
         data-foe-id="${esc(f.id)}" data-standing-src="${esc(src)}" ${f.hp <= 0 ? 'disabled' : ''} aria-current="${selectedId === f.id}" aria-label="${esc(f.who)} ${Math.round(f.hp)}/${f.maxHp}">
         ${hit ? fxAt('foe') + dmgAt('foe', damage ?? hp.dmg?.confuseSelf ?? hp.dmg?.foe ?? 0) : ''}
@@ -2970,7 +2977,7 @@ function arena(title, foe, hp, act, closable, fx, helper, controls = '', squad =
         ${battleStatusHtml(f)}<span class="plate"><b>${esc(f.who)}</b><span class="sub">${f.hp <= 0 ? t('event.prisonBreak.down') : esc(f.sub || '')}</span>
           ${bar(f.hp, f.maxHp, 'foe', 'กำลังใจ')}</span>
       </button>`;
-    }).join('')}</div>` : `<div ${hp ? `data-foe-id="${esc(hp.foes?.[0]?.id)}" data-standing-src="${esc(foeBase)}" role="button" tabindex="0" aria-current="${!!selectedId}"` : ''} class="fig foe${hp?.foes?.[0]?.hypno ? ' signal-controlled' : ''}${hp?.foes?.[0]?.boss ? ' boss-foe' : ''}${hp?.foes?.[0]?.hp <= 0 ? ' down' : ''}${hp?.foes?.[0]?.hp <= 0 && foeHasDrawnKo(foeBase, hp.zone || g.zone, !!hp.foes[0].hypno) ? ' foe-ko-atlas' : ''}${cls('foe')}${selectedId ? ' selected is-target' : ''}">
+    }).join('')}</div>` : `<div ${hp ? `data-foe-id="${esc(hp.foes?.[0]?.id)}" data-standing-src="${esc(foeBase)}" role="button" tabindex="0" aria-current="${!!selectedId}"` : ''} class="fig foe${hp?.foes?.[0]?.hypno ? ' signal-controlled' : ''}${hp?.foes?.[0]?.boss ? ' boss-foe' : ''}${hp?.foes?.[0]?.hp <= 0 ? ' down' : ''}${hp?.foes?.[0]?.hp <= 0 && foeHasDrawnKo(foeBase, hp.zone || g.zone, !!hp.foes[0].hypno) ? ' foe-ko-atlas' : ''}${act?.lunge === 'foe' && foeHoldsGround(hp, hp.foes?.[0], foeBase) ? cls('foe').replace(' lunge', '') : cls('foe')}${selectedId ? ' selected is-target' : ''}">
       ${selectedId ? `<span class="target-arrow">▼ ${esc(t('event.prisonBreak.target'))}</span>` : ''}
       ${fxAt('foe')}${dmgAt('foe', hp && hp.dmg ? hp.dmg.foe : 0)}
       <img src="${esc(revisedImageUrl(foeSrc))}" class="${foeFaceClass(foeSrc)}" alt="" onerror="this.onerror=null;this.src='${hp?.foes?.[0]?.boss ? bossFallback : DEDICATED_SPIRIT_ART.spirit7}'">
@@ -3024,6 +3031,7 @@ function crewCutsceneSrc(k) {
 // ยืดเป็น 1.3 วิ (อยู่ในช่วง 1.2–1.5 ที่ขอ) ให้ตรงกับ CSS .action-cutscene ใน index.html
 // (คีย์เฟรม actionCut/actionRush/speedLines ต้องยืดเวลาให้เท่ากันที่นั่นด้วย — ดูคอมเมนต์ที่นั่น)
 const ACTION_CUT_MS = 1300;
+const ACTION_CUT_FADE_MS = Math.round(ACTION_CUT_MS * .88);   // the card is fully opaque until here (index.html @keyframes actionCut: 88%), then fades out
 const DEFEND_STANCE_MS = 700;     // L2: how long the shield pop-in plays before the turn passes
 /** เสียงตอนลงมือ — ท่าไม้ตายที่ขึ้นคัตซีนใช้เสียงชาร์จ→ระเบิดยาวเท่าคัตซีน (F2 ข้อ 6) · ท่าอื่นใช้เสียงสั้นเดิม */
 function powerSound(k) {
@@ -4455,6 +4463,19 @@ function openBattle(after) {
     if (pick.mode === 'attack' || cueImpactDate == null) return legacy;
     return Math.max(legacy, cueImpactDate - (wail ? RECIPE_META.foe_wail.hit : 0) - (foeStrike(pick) ?? 0));
   };
+  /** FA2b: when OUR side flinches at a drawn foe move - the moment the blow lands (the camera's impact: the contact frame; a howl: when its wave arrives), not at the start of the turn.
+   *  null = no drawn heavy / group move this turn (the old start of the flinch applies). */
+  const foeFlinchAt = () => {
+    const id = phase === 'foe' ? g.battle?.dmg?.counterFoeId : null, fp = id ? foeActionPose(id) : null;
+    return fp && fp.mode !== 'attack' && cueImpactDate != null ? Math.max(phaseAt, cueImpactDate) : null;
+  };
+  /** FA2b: how long a foe turn lasts. A card move with a drawn group sheet runs until the whole sheet has played (foeCardTurnMs: at most +600 ms on the old card turn);
+   *  everything else keeps `fallback`. Read at the end of the turn: `b` is the battle, `id` the foe that acted. */
+  const foeTurnMs = (b, id, fallback) => {
+    if (!b.ultimate || b.ultimate.noCard) return fallback;
+    const fp = foeActionPose(id);
+    return fp?.mode === 'group' ? foeCardTurnMs(fp.rec, fp.mode, ACTION_CUT_FADE_MS, fallback) : fallback;
+  };
   const fxRect = async img => {
     const stage = dlg.querySelector('.combat-arena');
     if (!stage || !img) return null;
@@ -4622,7 +4643,7 @@ function openBattle(after) {
     return Math.max(floor, share >= .3 ? 3 : share >= .15 ? 2 : 1);
   };
   /** start the action choreography for the phase that was just entered (called right after paint(), once per phase) */
-  let cueImpactAtMs = null, cueImpactDate = null;   // M-merge: wall-clock time (performance.now) the running action cue's impact lands — M2's canvas effect starts so its own hit moment meets it · cueImpactDate = the same moment as Date.now() (FA2: drawn foe moves start from it)
+  let cueImpactAtMs = null, cueImpactDate = null, cueCardMs = 0;   // M-merge: wall-clock time (performance.now) the running action cue's impact lands — M2's canvas effect starts so its own hit moment meets it · cueImpactDate = the same moment as Date.now() (FA2: drawn foe moves start from it)
   const cue = (kind, ctx) => {
     const d = g.battle?.dmg;
     if (moveName && (d?.foe > 0 || d?.you > 0 || d?.crew > 0)) ctx = {...ctx, flash:{alpha:.3}};
@@ -4630,7 +4651,7 @@ function openBattle(after) {
   };
   const startActionCue = (cutMs = 0) => {
     const b = g.battle;
-    cueImpactAtMs = null; cueImpactDate = null;
+    cueImpactAtMs = null; cueImpactDate = null; cueCardMs = 0;
     if (!b || !camera.stageEl()) return;
     setMoveName(phase === 'you' ? fxNow?.action : null, phase === 'foe' ? b.ultimate : null, cutMs);
     if (phase === 'you') {
@@ -4654,9 +4675,12 @@ function openBattle(after) {
       const targets = hit.length ? [...new Set(hit)] : ['you'];
       // FA2: the camera's impact comes from the drawn pose of THIS foe (the same record the arena plays); a howl lands when its wave arrives, a card move as the card fades
       const fp = foeActionPose(attacker), strike = foeStrike(fp), wail = fp?.mode === 'group' && !!b.ultimate?.noCard && !cutMs;
-      const atkImpact = strike == null ? undefined : fp.mode === 'group' && cutMs > 0 ? ACTION_CUT_MS - 200
+      // FA2b: a card move - the drawn move starts early enough that its wind-up frame appears as the card starts to fade (foeCardPoseStart), so the camera, the effect and the damage land at the
+      // contact frame AFTER the card; the player sees wind-up -> blow -> recover on the open arena (the old rule landed it 200 ms before the card was gone)
+      cueCardMs = fp?.mode === 'group' && cutMs > 0 ? cutMs : 0;
+      const atkImpact = strike == null ? undefined : cueCardMs > 0 ? Math.max(150, foeCardPoseStart(fp.rec, fp.mode, ACTION_CUT_FADE_MS) + strike - (Date.now() - phaseAt))
         : Math.max(150, strike + (wail ? RECIPE_META.foe_wail.hit : 0) - (Date.now() - phaseAt));
-      cue('foe-attack', { impactAt:atkImpact, user:`foe:${attacker}`, targets, action:'foe', hitStop:FOE_RANK_FX[foeRank(b, attacker, !!b.ultimate)].hitStop, shakeBoost:FOE_RANK_FX[foeRank(b, attacker, !!b.ultimate)].shake * 2, power:b.ultimate ? 3 : (b.dmg?.you || b.dmg?.crew || 0) >= (b.youMax || 100) * .2 ? 2 : 1, scope:targets.length > 1 ? 'all' : 'single', cutMs });
+      cue('foe-attack', { impactAt:atkImpact, impactMax:cueCardMs > 0 ? 2000 : undefined, user:`foe:${attacker}`, targets, action:'foe', hitStop:FOE_RANK_FX[foeRank(b, attacker, !!b.ultimate)].hitStop, shakeBoost:FOE_RANK_FX[foeRank(b, attacker, !!b.ultimate)].shake * 2, power:b.ultimate ? 3 : (b.dmg?.you || b.dmg?.crew || 0) >= (b.youMax || 100) * .2 ? 2 : 1, scope:targets.length > 1 ? 'all' : 'single', cutMs });
     }
   };
   /** after every paint: park the camera for the state the fight is in (action cues are started by executeCommand / enemy turn) */
@@ -5190,7 +5214,7 @@ function openBattle(after) {
     }
     fitTeam();
     aimFoeLunge();   // FB3-BT8a: every repaint builds fresh elements (the animation restarts), so the measured distance is handed to them each time, after the layout is back
-    mountNiraCombatSprite(stage,g.zone,b,phase,fitTeam,()=>{const cut=dlg.querySelector('.action-cutscene');return cut?Date.now()+Math.max(0,Math.round(ACTION_CUT_MS*.88)-(Date.now()-phaseAt)):0;},dash?.poseAt || phaseAt || Date.now());
+    mountNiraCombatSprite(stage,g.zone,b,phase,fitTeam,()=>{const at=foeFlinchAt();if(at!=null)return at;const cut=dlg.querySelector('.action-cutscene');return cut?Date.now()+Math.max(0,Math.round(ACTION_CUT_MS*.88)-(Date.now()-phaseAt)):0;},dash?.poseAt || phaseAt || Date.now());
     if (dash) stage.querySelectorAll('.lunge').forEach(el => el.classList.remove('lunge'));
     cameraSync(b, !!(b.over || prepOn), activeKey);
     Promise.all([stage._battleSpriteFit, whenPoseCatalogReady()]).then(([, animSprites]) => {
@@ -5199,6 +5223,7 @@ function openBattle(after) {
       // underneath it and were over by the time the card faded. Hold them until the card is nearly gone (it fades from ~88%).
       const hurtHold=dlg.querySelector('.action-cutscene')?Math.max(0,Math.round(ACTION_CUT_MS*.88)-(Date.now()-phaseAt)):0;
       const hurtStart=()=>hurtHold>0?Date.now()+hurtHold:phaseAt;
+      const flinchStart=()=>foeFlinchAt()??hurtStart();   // FA2b: our side's flinch (see foeFlinchAt)
       // FX5: teammates whose health / morale is gone lie down (drawn `:ko` pose when the catalog has it, else a temporary tilt - see battle-ko.js)
       const koNow = Date.now(), koTrack = koTrackOf(b), koInfo = new Map();
       for (const c of [...g.battleActors(), ...g.battleFallen()]) {
@@ -5226,10 +5251,10 @@ function openBattle(after) {
         const ko=koInfo.get(c.id), koMode=ko?.pose&&(ko.phase==='fall'||ko.phase==='down');
         const mode=koMode?'ko':phase==='foe'&&hits.has(c.id)?'hurt':attacking?'attack':'idle';
         const atlasKey=c.guestGuide?(c.artKey?`boss:${c.homeZone}:musashi`:`boss:${c.homeZone}:zone-boss`):`crew:${c.k==='nira'?g.zone:c.homeZone||g.zone}:${c.k}`;
-        entries.push({root,key:atlasKey,face:c.guestGuide?-foeAtlasFace(atlasKey,mode):teamAtlasFace(atlasKey,mode),mode,startedAt:mode==='ko'?koSince(b,c.id):mode==='idle'?key.length*271:mode==='hurt'?hurtStart():(dash?.poseAt||phaseAt)});
+        entries.push({root,key:atlasKey,face:c.guestGuide?-foeAtlasFace(atlasKey,mode):teamAtlasFace(atlasKey,mode),mode,startedAt:mode==='ko'?koSince(b,c.id):mode==='idle'?key.length*271:mode==='hurt'?flinchStart():(dash?.poseAt||phaseAt)});
       }
       if(koInfo.get('you')?.pose&&['fall','down'].includes(koInfo.get('you').phase))entries.push({root:stage.querySelector('.fig.you'),key:koInfo.get('you').key,mode:'ko',startedAt:koSince(b,'you')});
-      else if(phase==='foe'&&b.dmg?.you>0)entries.push({root:stage.querySelector('.fig.you'),key:`yama:${g.outfit||g.zone}`,mode:'hurt',startedAt:hurtStart()});
+      else if(phase==='foe'&&b.dmg?.you>0)entries.push({root:stage.querySelector('.fig.you'),key:`yama:${g.outfit||g.zone}`,mode:'hurt',startedAt:flinchStart()});
       const attacker=b.dmg?.counterFoeId||(currentTurn?.side==='foe'?currentTurn.id:null);
       for(const root of stage.querySelectorAll('.fig.foe')){
         const image=root.querySelector('img:not(.fx)');
@@ -5679,7 +5704,7 @@ function openBattle(after) {
           phaseTimer = setTimeout(() => {
             phase = null; fxNow = null; g.finishBattleCommand();
             if (g.battle) { finishWave(); paint(); if (g.battle.over) sfx(g.battle.over === 'win' ? 'win' : 'lose'); }
-          }, nb.ultimate && !nb.ultimate.noCard ? ACTION_CUT_MS + 120 : 780);
+          }, nb.ultimate && !nb.ultimate.noCard ? foeTurnMs(nb, nb.dmg?.counterFoeId, ACTION_CUT_MS + 120) : 780);
         }, COUNTER_WAIT_MS);
       }, Math.max(ACTION_CUT_MS, cutMs) + 120);
     };
@@ -5724,7 +5749,7 @@ function openBattle(after) {
         fxHandled=true;
         sfx('hurt');paint();{const cutMs=b.ultimate&&playActionCutscene('boss',b.ultimate)?ACTION_CUT_MS:0;startActionCue(cutMs);startMoveFx('foe',null,cutMs?ACTION_CUT_MS-120:0,cutMs);}
         if(b.skillNotice&&(!b.ultimate||b.ultimate.noCard))showSkillBanner(b.skillNotice);      // BOSS-SKILLS: warning of a move / a heavy blow (T1b: also the small foes' card-less group move)
-        phaseTimer=setTimeout(()=>{phase=null;fxNow=null;g.finishBattleCommand();commandMenuOpen=true;finishWave();paint();},b.ultimate&&!b.ultimate.noCard?ACTION_CUT_MS+120:b.skillNotice?2200:900);
+        phaseTimer=setTimeout(()=>{phase=null;fxNow=null;g.finishBattleCommand();commandMenuOpen=true;finishWave();paint();},b.ultimate&&!b.ultimate.noCard?foeTurnMs(b,b.dmg?.counterFoeId,ACTION_CUT_MS+120):b.skillNotice?2200:900);
       },600);
     }
     if (b.kind === 'dad' && !b.over && !authorityAttackScheduled) {
