@@ -1,0 +1,5346 @@
+{
+  "baseline": "5ed624124115f363894202861e949206ad3d74b6",
+  "seedStarts": [
+    62000,
+    72000,
+    82000
+  ],
+  "blockSize": 64,
+  "count": 192,
+  "rows": [
+    {
+      "zone": "th",
+      "id": "mob",
+      "level": 2,
+      "team": [
+        "yama",
+        "taan",
+        "nira"
+      ],
+      "scalingSize": 3,
+      "target": [
+        85,
+        100
+      ],
+      "before": {
+        "wins": 190,
+        "winsByBlock": [
+          62,
+          64,
+          64
+        ],
+        "rate": 98.95833333333333,
+        "rounds": 3.43,
+        "hp": 57.88,
+        "summons": 0,
+        "combos": 0,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 190
+          }
+        }
+      },
+      "after": {
+        "wins": 190,
+        "winsByBlock": [
+          62,
+          64,
+          64
+        ],
+        "rate": 98.95833333333333,
+        "rounds": 3.43,
+        "hp": 57.88,
+        "summons": 0,
+        "combos": 0,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 190
+          }
+        }
+      }
+    },
+    {
+      "zone": "th",
+      "id": "soul",
+      "level": 2,
+      "team": [
+        "yama",
+        "taan",
+        "nira"
+      ],
+      "scalingSize": 3,
+      "target": [
+        85,
+        100
+      ],
+      "before": {
+        "wins": 179,
+        "winsByBlock": [
+          59,
+          59,
+          61
+        ],
+        "rate": 93.22916666666667,
+        "rounds": 3.39,
+        "hp": 80.41,
+        "summons": 0,
+        "combos": 0,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 179
+          }
+        }
+      },
+      "after": {
+        "wins": 179,
+        "winsByBlock": [
+          59,
+          59,
+          61
+        ],
+        "rate": 93.22916666666667,
+        "rounds": 3.39,
+        "hp": 80.41,
+        "summons": 0,
+        "combos": 0,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 179
+          }
+        }
+      }
+    },
+    {
+      "zone": "th",
+      "id": "frontier",
+      "level": 2,
+      "team": [
+        "yama",
+        "taan",
+        "nira"
+      ],
+      "scalingSize": 3,
+      "target": [
+        70,
+        90
+      ],
+      "before": {
+        "wins": 166,
+        "winsByBlock": [
+          55,
+          59,
+          52
+        ],
+        "rate": 86.45833333333333,
+        "rounds": 5.37,
+        "hp": 45.27,
+        "summons": 0,
+        "combos": 0,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 166
+          }
+        }
+      },
+      "after": {
+        "wins": 166,
+        "winsByBlock": [
+          55,
+          59,
+          52
+        ],
+        "rate": 86.45833333333333,
+        "rounds": 5.37,
+        "hp": 45.27,
+        "summons": 0,
+        "combos": 0,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 166
+          }
+        }
+      }
+    },
+    {
+      "zone": "th",
+      "id": "road",
+      "level": 2,
+      "team": [
+        "yama",
+        "nira",
+        "guide"
+      ],
+      "scalingSize": 2,
+      "target": [
+        85,
+        100
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 1,
+        "hp": 110,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 1,
+        "hp": 110,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      }
+    },
+    {
+      "zone": "th",
+      "id": "prisonBreak",
+      "level": 2,
+      "team": [
+        "yama",
+        "taan",
+        "nira"
+      ],
+      "scalingSize": 3,
+      "target": [
+        70,
+        90
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 2,
+        "hp": 101.32,
+        "summons": 0,
+        "combos": 0,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 166,
+        "winsByBlock": [
+          55,
+          53,
+          58
+        ],
+        "rate": 86.45833333333333,
+        "rounds": 5.31,
+        "hp": 44.75,
+        "summons": 0,
+        "combos": 0,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 166
+          }
+        }
+      }
+    },
+    {
+      "zone": "th",
+      "id": "frontierBreach",
+      "level": 2,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "guard"
+      ],
+      "scalingSize": 4,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 140,
+        "winsByBlock": [
+          51,
+          44,
+          45
+        ],
+        "rate": 72.91666666666667,
+        "rounds": 8.83,
+        "hp": 42.15,
+        "summons": 0,
+        "combos": 0,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "2": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "3": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "4": {
+            "entered": 192,
+            "cleared": 140
+          }
+        }
+      },
+      "after": {
+        "wins": 140,
+        "winsByBlock": [
+          51,
+          44,
+          45
+        ],
+        "rate": 72.91666666666667,
+        "rounds": 8.83,
+        "hp": 42.15,
+        "summons": 0,
+        "combos": 0,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "2": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "3": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "4": {
+            "entered": 192,
+            "cleared": 140
+          }
+        }
+      }
+    },
+    {
+      "zone": "th",
+      "id": "devaTest",
+      "level": 2,
+      "team": [
+        "yama",
+        "taan",
+        "nira"
+      ],
+      "scalingSize": 3,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 21,
+        "winsByBlock": [
+          8,
+          6,
+          7
+        ],
+        "rate": 10.9375,
+        "rounds": 6.51,
+        "hp": 13.1,
+        "summons": 0,
+        "combos": 0,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 21
+          }
+        }
+      },
+      "after": {
+        "wins": 141,
+        "winsByBlock": [
+          47,
+          49,
+          45
+        ],
+        "rate": 73.4375,
+        "rounds": 7.07,
+        "hp": 29.96,
+        "summons": 0,
+        "combos": 0,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 141
+          }
+        }
+      }
+    },
+    {
+      "zone": "th",
+      "id": "sitaHanuman",
+      "level": 2,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "guard"
+      ],
+      "scalingSize": 4,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 2,
+        "hp": 95.17,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 146,
+        "winsByBlock": [
+          45,
+          48,
+          53
+        ],
+        "rate": 76.04166666666667,
+        "rounds": 3.55,
+        "hp": 48.94,
+        "summons": 0,
+        "combos": 1.01,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 146
+          }
+        }
+      }
+    },
+    {
+      "zone": "th",
+      "id": "khunPhaen",
+      "level": 2,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "guard"
+      ],
+      "scalingSize": 4,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 2,
+        "hp": 94.25,
+        "summons": 0.75,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 136,
+        "winsByBlock": [
+          42,
+          50,
+          44
+        ],
+        "rate": 70.83333333333333,
+        "rounds": 4.07,
+        "hp": 35.5,
+        "summons": 1,
+        "combos": 1.01,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 136
+          }
+        }
+      }
+    },
+    {
+      "zone": "th",
+      "id": "thBorderBoss",
+      "level": 2,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "guard"
+      ],
+      "scalingSize": 4,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 6.13,
+        "hp": 52.81,
+        "summons": 1,
+        "combos": 1.99,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 134,
+        "winsByBlock": [
+          43,
+          42,
+          49
+        ],
+        "rate": 69.79166666666667,
+        "rounds": 5.67,
+        "hp": 15.93,
+        "summons": 0.99,
+        "combos": 1.74,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 134
+          }
+        }
+      }
+    },
+    {
+      "zone": "th",
+      "id": "z2Gate",
+      "level": 2,
+      "team": [
+        "yama",
+        "nira",
+        "guide"
+      ],
+      "scalingSize": 2,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 3.83,
+        "hp": 82.39,
+        "summons": 1,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 121,
+        "winsByBlock": [
+          41,
+          38,
+          42
+        ],
+        "rate": 63.020833333333336,
+        "rounds": 5.73,
+        "hp": 40.32,
+        "summons": 1,
+        "combos": 1.55,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 121
+          }
+        }
+      }
+    },
+    {
+      "zone": "th",
+      "id": "thChallenge",
+      "level": 2,
+      "team": [
+        "yama",
+        "nira",
+        "guide"
+      ],
+      "scalingSize": 2,
+      "target": [
+        70,
+        90
+      ],
+      "before": {
+        "wins": 0,
+        "winsByBlock": [
+          0,
+          0,
+          0
+        ],
+        "rate": 0,
+        "rounds": 17.51,
+        "hp": null,
+        "summons": 0,
+        "combos": 3,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "2": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "3": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "4": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "5": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "6": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "7": {
+            "entered": 192,
+            "cleared": 140
+          },
+          "8": {
+            "entered": 140,
+            "cleared": 75
+          },
+          "9": {
+            "entered": 75,
+            "cleared": 0
+          }
+        }
+      },
+      "after": {
+        "wins": 156,
+        "winsByBlock": [
+          48,
+          53,
+          55
+        ],
+        "rate": 81.25,
+        "rounds": 22.49,
+        "hp": 36.76,
+        "summons": 0.95,
+        "combos": 3.14,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "2": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "3": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "4": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "5": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "6": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "7": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "8": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "9": {
+            "entered": 192,
+            "cleared": 182
+          },
+          "10": {
+            "entered": 182,
+            "cleared": 156
+          }
+        }
+      }
+    },
+    {
+      "zone": "th",
+      "id": "signalTh",
+      "level": 5,
+      "team": [
+        "yama",
+        "nira",
+        "guard"
+      ],
+      "scalingSize": 3,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 190,
+        "winsByBlock": [
+          64,
+          64,
+          62
+        ],
+        "rate": 98.95833333333333,
+        "rounds": 8.69,
+        "hp": 74.43,
+        "summons": 1,
+        "combos": 2.05,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "2": {
+            "entered": 192,
+            "cleared": 190
+          }
+        }
+      },
+      "after": {
+        "wins": 149,
+        "winsByBlock": [
+          46,
+          46,
+          57
+        ],
+        "rate": 77.60416666666667,
+        "rounds": 9.09,
+        "hp": 64.27,
+        "summons": 1,
+        "combos": 2.16,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "2": {
+            "entered": 192,
+            "cleared": 149
+          }
+        }
+      }
+    },
+    {
+      "zone": "th",
+      "id": "returnGuard",
+      "level": 5,
+      "team": [
+        "yama",
+        "nira"
+      ],
+      "scalingSize": 2,
+      "target": [
+        70,
+        90
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 1,
+        "hp": 140,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 149,
+        "winsByBlock": [
+          51,
+          48,
+          50
+        ],
+        "rate": 77.60416666666667,
+        "rounds": 5.03,
+        "hp": 53.36,
+        "summons": 0,
+        "combos": 1.13,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 149
+          }
+        }
+      }
+    },
+    {
+      "zone": "th",
+      "id": "zoneBoss",
+      "level": 2,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "guard"
+      ],
+      "scalingSize": 4,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 1,
+        "hp": 67.18,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 137,
+        "winsByBlock": [
+          47,
+          44,
+          46
+        ],
+        "rate": 71.35416666666667,
+        "rounds": 4.1,
+        "hp": 13.5,
+        "summons": 0.99,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 137
+          }
+        }
+      }
+    },
+    {
+      "zone": "th",
+      "id": "sqGuard",
+      "level": 5,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "guard"
+      ],
+      "scalingSize": 4,
+      "target": [
+        70,
+        90
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 2.11,
+        "hp": 134.85,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 142,
+        "winsByBlock": [
+          47,
+          46,
+          49
+        ],
+        "rate": 73.95833333333333,
+        "rounds": 5.72,
+        "hp": 51.73,
+        "summons": 0,
+        "combos": 1.55,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 142
+          }
+        }
+      }
+    },
+    {
+      "zone": "th",
+      "id": "dad",
+      "level": 2,
+      "team": [
+        "yama"
+      ],
+      "scalingSize": 1,
+      "target": null,
+      "before": {
+        "wins": 0,
+        "winsByBlock": [
+          0,
+          0,
+          0
+        ],
+        "rate": 0,
+        "rounds": 1,
+        "hp": null,
+        "summons": 0,
+        "combos": 0,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 0
+          }
+        }
+      },
+      "after": {
+        "wins": 0,
+        "winsByBlock": [
+          0,
+          0,
+          0
+        ],
+        "rate": 0,
+        "rounds": 1,
+        "hp": null,
+        "summons": 0,
+        "combos": 0,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 0
+          }
+        }
+      }
+    },
+    {
+      "zone": "th",
+      "id": "yama",
+      "level": 2,
+      "team": [
+        "yama"
+      ],
+      "scalingSize": 1,
+      "target": null,
+      "before": {
+        "wins": 0,
+        "winsByBlock": [
+          0,
+          0,
+          0
+        ],
+        "rate": 0,
+        "rounds": 1,
+        "hp": null,
+        "summons": 0,
+        "combos": 0,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 0
+          }
+        }
+      },
+      "after": {
+        "wins": 0,
+        "winsByBlock": [
+          0,
+          0,
+          0
+        ],
+        "rate": 0,
+        "rounds": 1,
+        "hp": null,
+        "summons": 0,
+        "combos": 0,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 0
+          }
+        }
+      }
+    },
+    {
+      "zone": "th",
+      "id": "practice",
+      "level": 2,
+      "team": [
+        "yama"
+      ],
+      "scalingSize": 1,
+      "target": null,
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 1,
+        "hp": 110,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 1,
+        "hp": 110,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      }
+    },
+    {
+      "zone": "asia",
+      "id": "mob",
+      "level": 3,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "dam"
+      ],
+      "scalingSize": 4,
+      "target": [
+        85,
+        100
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 1,
+        "hp": 120,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 1,
+        "hp": 120,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      }
+    },
+    {
+      "zone": "asia",
+      "id": "soul",
+      "level": 3,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "dam",
+        "guard"
+      ],
+      "scalingSize": 5,
+      "target": [
+        85,
+        100
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 1.01,
+        "hp": 116.35,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 1.01,
+        "hp": 116.35,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      }
+    },
+    {
+      "zone": "asia",
+      "id": "frontier",
+      "level": 3,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "dam",
+        "guard"
+      ],
+      "scalingSize": 5,
+      "target": [
+        70,
+        90
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 1.5,
+        "hp": 111.97,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 154,
+        "winsByBlock": [
+          49,
+          53,
+          52
+        ],
+        "rate": 80.20833333333333,
+        "rounds": 4.45,
+        "hp": 57.9,
+        "summons": 0,
+        "combos": 1.01,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 154
+          }
+        }
+      }
+    },
+    {
+      "zone": "asia",
+      "id": "road",
+      "level": 3,
+      "team": [
+        "yama",
+        "nira",
+        "guide"
+      ],
+      "scalingSize": 2,
+      "target": [
+        85,
+        100
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 1,
+        "hp": 120,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 1,
+        "hp": 120,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      }
+    },
+    {
+      "zone": "asia",
+      "id": "asiaPrisonFire",
+      "level": 3,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "dam"
+      ],
+      "scalingSize": 4,
+      "target": null,
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 1,
+        "hp": 120,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 1,
+        "hp": 120,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      }
+    },
+    {
+      "zone": "asia",
+      "id": "asiaDevaTest",
+      "level": 3,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "dam"
+      ],
+      "scalingSize": 4,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 3,
+        "hp": 81.05,
+        "summons": 0.95,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 121,
+        "winsByBlock": [
+          42,
+          42,
+          37
+        ],
+        "rate": 63.020833333333336,
+        "rounds": 4.17,
+        "hp": 35.94,
+        "summons": 0.99,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 121
+          }
+        }
+      }
+    },
+    {
+      "zone": "asia",
+      "id": "asiaWukong",
+      "level": 3,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "dam"
+      ],
+      "scalingSize": 4,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 4,
+        "hp": 94.46,
+        "summons": 1,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 125,
+        "winsByBlock": [
+          43,
+          43,
+          39
+        ],
+        "rate": 65.10416666666667,
+        "rounds": 5.53,
+        "hp": 41.69,
+        "summons": 0.99,
+        "combos": 1.65,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 125
+          }
+        }
+      }
+    },
+    {
+      "zone": "asia",
+      "id": "asiaRageBreach",
+      "level": 3,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "dam"
+      ],
+      "scalingSize": 4,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 8.01,
+        "hp": 78.32,
+        "summons": 1,
+        "combos": 2,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "2": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "3": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "4": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 130,
+        "winsByBlock": [
+          43,
+          46,
+          41
+        ],
+        "rate": 67.70833333333333,
+        "rounds": 8.88,
+        "hp": 38.99,
+        "summons": 1,
+        "combos": 2,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "2": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "3": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "4": {
+            "entered": 192,
+            "cleared": 130
+          }
+        }
+      }
+    },
+    {
+      "zone": "asia",
+      "id": "asiaGuardTest",
+      "level": 3,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "dam"
+      ],
+      "scalingSize": 4,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 3.02,
+        "hp": 99.28,
+        "summons": 0.99,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 144,
+        "winsByBlock": [
+          45,
+          50,
+          49
+        ],
+        "rate": 75,
+        "rounds": 5.28,
+        "hp": 49.81,
+        "summons": 1,
+        "combos": 1.28,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 144
+          }
+        }
+      }
+    },
+    {
+      "zone": "asia",
+      "id": "z2Ryujin",
+      "level": 3,
+      "team": [
+        "yama",
+        "nira",
+        "guide"
+      ],
+      "scalingSize": 2,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 1.44,
+        "hp": 99.64,
+        "summons": 0.41,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 136,
+        "winsByBlock": [
+          45,
+          43,
+          48
+        ],
+        "rate": 70.83333333333333,
+        "rounds": 5.26,
+        "hp": 53.34,
+        "summons": 1,
+        "combos": 1.26,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 136
+          }
+        }
+      }
+    },
+    {
+      "zone": "asia",
+      "id": "z3Cerberus",
+      "level": 3,
+      "team": [
+        "yama",
+        "nira",
+        "guide"
+      ],
+      "scalingSize": 2,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 3.77,
+        "hp": 82.6,
+        "summons": 1,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 120,
+        "winsByBlock": [
+          43,
+          35,
+          42
+        ],
+        "rate": 62.5,
+        "rounds": 5.36,
+        "hp": 47.35,
+        "summons": 1,
+        "combos": 1.28,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 120
+          }
+        }
+      }
+    },
+    {
+      "zone": "asia",
+      "id": "asiaChallenge",
+      "level": 3,
+      "team": [
+        "yama",
+        "nira",
+        "guide"
+      ],
+      "scalingSize": 2,
+      "target": [
+        70,
+        90
+      ],
+      "before": {
+        "wins": 39,
+        "winsByBlock": [
+          14,
+          13,
+          12
+        ],
+        "rate": 20.3125,
+        "rounds": 20.45,
+        "hp": 20.74,
+        "summons": 0.75,
+        "combos": 3,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "2": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "3": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "4": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "5": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "6": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "7": {
+            "entered": 192,
+            "cleared": 188
+          },
+          "8": {
+            "entered": 188,
+            "cleared": 182
+          },
+          "9": {
+            "entered": 182,
+            "cleared": 144
+          },
+          "10": {
+            "entered": 144,
+            "cleared": 39
+          }
+        }
+      },
+      "after": {
+        "wins": 159,
+        "winsByBlock": [
+          52,
+          49,
+          58
+        ],
+        "rate": 82.8125,
+        "rounds": 21.88,
+        "hp": 40.46,
+        "summons": 0.99,
+        "combos": 3,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "2": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "3": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "4": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "5": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "6": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "7": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "8": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "9": {
+            "entered": 192,
+            "cleared": 191
+          },
+          "10": {
+            "entered": 191,
+            "cleared": 159
+          }
+        }
+      }
+    },
+    {
+      "zone": "asia",
+      "id": "signalAsia",
+      "level": 5,
+      "team": [
+        "yama",
+        "nira",
+        "guard"
+      ],
+      "scalingSize": 3,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 156,
+        "winsByBlock": [
+          51,
+          48,
+          57
+        ],
+        "rate": 81.25,
+        "rounds": 8.08,
+        "hp": 57.05,
+        "summons": 1,
+        "combos": 2.01,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "2": {
+            "entered": 192,
+            "cleared": 156
+          }
+        }
+      },
+      "after": {
+        "wins": 140,
+        "winsByBlock": [
+          46,
+          40,
+          54
+        ],
+        "rate": 72.91666666666667,
+        "rounds": 8.18,
+        "hp": 46.73,
+        "summons": 1,
+        "combos": 2.01,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "2": {
+            "entered": 192,
+            "cleared": 140
+          }
+        }
+      }
+    },
+    {
+      "zone": "asia",
+      "id": "returnGuard",
+      "level": 5,
+      "team": [
+        "yama",
+        "nira"
+      ],
+      "scalingSize": 2,
+      "target": [
+        70,
+        90
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 1,
+        "hp": 140,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 144,
+        "winsByBlock": [
+          50,
+          47,
+          47
+        ],
+        "rate": 75,
+        "rounds": 5.75,
+        "hp": 44.04,
+        "summons": 0,
+        "combos": 1.75,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 144
+          }
+        }
+      }
+    },
+    {
+      "zone": "asia",
+      "id": "zoneBoss",
+      "level": 3,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "dam",
+        "guard"
+      ],
+      "scalingSize": 5,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 188,
+        "winsByBlock": [
+          61,
+          64,
+          63
+        ],
+        "rate": 97.91666666666667,
+        "rounds": 4,
+        "hp": 82.29,
+        "summons": 1,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 188
+          }
+        }
+      },
+      "after": {
+        "wins": 126,
+        "winsByBlock": [
+          45,
+          44,
+          37
+        ],
+        "rate": 65.625,
+        "rounds": 4.55,
+        "hp": 39.62,
+        "summons": 0.97,
+        "combos": 1.14,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 126
+          }
+        }
+      }
+    },
+    {
+      "zone": "asia",
+      "id": "sqKan",
+      "level": 5,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "kan",
+        "guard"
+      ],
+      "scalingSize": 5,
+      "target": [
+        70,
+        90
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 2.08,
+        "hp": 132.85,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 167,
+        "winsByBlock": [
+          57,
+          53,
+          57
+        ],
+        "rate": 86.97916666666667,
+        "rounds": 3.96,
+        "hp": 97.19,
+        "summons": 0,
+        "combos": 1.09,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 167
+          }
+        }
+      }
+    },
+    {
+      "zone": "asia",
+      "id": "sqMerchantFeather",
+      "level": 5,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "dam",
+        "guard"
+      ],
+      "scalingSize": 5,
+      "target": [
+        70,
+        90
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 2.12,
+        "hp": 129.6,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 137,
+        "winsByBlock": [
+          45,
+          45,
+          47
+        ],
+        "rate": 71.35416666666667,
+        "rounds": 5.82,
+        "hp": 51.5,
+        "summons": 0,
+        "combos": 1.69,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 137
+          }
+        }
+      }
+    },
+    {
+      "zone": "asia",
+      "id": "dad",
+      "level": 3,
+      "team": [
+        "yama"
+      ],
+      "scalingSize": 1,
+      "target": null,
+      "before": {
+        "wins": 0,
+        "winsByBlock": [
+          0,
+          0,
+          0
+        ],
+        "rate": 0,
+        "rounds": 1,
+        "hp": null,
+        "summons": 0,
+        "combos": 0,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 0
+          }
+        }
+      },
+      "after": {
+        "wins": 0,
+        "winsByBlock": [
+          0,
+          0,
+          0
+        ],
+        "rate": 0,
+        "rounds": 1,
+        "hp": null,
+        "summons": 0,
+        "combos": 0,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 0
+          }
+        }
+      }
+    },
+    {
+      "zone": "asia",
+      "id": "yama",
+      "level": 3,
+      "team": [
+        "yama"
+      ],
+      "scalingSize": 1,
+      "target": null,
+      "before": {
+        "wins": 0,
+        "winsByBlock": [
+          0,
+          0,
+          0
+        ],
+        "rate": 0,
+        "rounds": 1,
+        "hp": null,
+        "summons": 0,
+        "combos": 0,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 0
+          }
+        }
+      },
+      "after": {
+        "wins": 0,
+        "winsByBlock": [
+          0,
+          0,
+          0
+        ],
+        "rate": 0,
+        "rounds": 1,
+        "hp": null,
+        "summons": 0,
+        "combos": 0,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 0
+          }
+        }
+      }
+    },
+    {
+      "zone": "asia",
+      "id": "practice",
+      "level": 3,
+      "team": [
+        "yama"
+      ],
+      "scalingSize": 1,
+      "target": null,
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 1,
+        "hp": 120,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 1,
+        "hp": 120,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      }
+    },
+    {
+      "zone": "west",
+      "id": "mob",
+      "level": 4,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "dam",
+        "plerng"
+      ],
+      "scalingSize": 5,
+      "target": [
+        85,
+        100
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 1,
+        "hp": 130,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 1,
+        "hp": 130,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      }
+    },
+    {
+      "zone": "west",
+      "id": "soul",
+      "level": 4,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "dam",
+        "plerng",
+        "guard"
+      ],
+      "scalingSize": 6,
+      "target": [
+        85,
+        100
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 1.02,
+        "hp": 125.1,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 1.02,
+        "hp": 125.1,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      }
+    },
+    {
+      "zone": "west",
+      "id": "frontier",
+      "level": 4,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "dam",
+        "plerng",
+        "guard"
+      ],
+      "scalingSize": 6,
+      "target": [
+        70,
+        90
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 1,
+        "hp": 130,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 163,
+        "winsByBlock": [
+          54,
+          58,
+          51
+        ],
+        "rate": 84.89583333333333,
+        "rounds": 3.94,
+        "hp": 65.85,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 163
+          }
+        }
+      }
+    },
+    {
+      "zone": "west",
+      "id": "road",
+      "level": 4,
+      "team": [
+        "yama",
+        "nira",
+        "guide"
+      ],
+      "scalingSize": 2,
+      "target": [
+        85,
+        100
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 1,
+        "hp": 130,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 1,
+        "hp": 130,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      }
+    },
+    {
+      "zone": "west",
+      "id": "westHypnotized",
+      "level": 4,
+      "team": [
+        "yama",
+        "taan"
+      ],
+      "scalingSize": 2,
+      "target": [
+        70,
+        90
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 2,
+        "hp": 123.68,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 135,
+        "winsByBlock": [
+          50,
+          47,
+          38
+        ],
+        "rate": 70.3125,
+        "rounds": 4.53,
+        "hp": 40.18,
+        "summons": 0,
+        "combos": 1.06,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 135
+          }
+        }
+      }
+    },
+    {
+      "zone": "west",
+      "id": "westVampireBreach",
+      "level": 4,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "guard"
+      ],
+      "scalingSize": 4,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 191,
+        "winsByBlock": [
+          64,
+          64,
+          63
+        ],
+        "rate": 99.47916666666667,
+        "rounds": 9.26,
+        "hp": 67.97,
+        "summons": 0.98,
+        "combos": 2.01,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "2": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "3": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "4": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "5": {
+            "entered": 192,
+            "cleared": 191
+          }
+        }
+      },
+      "after": {
+        "wins": 151,
+        "winsByBlock": [
+          50,
+          53,
+          48
+        ],
+        "rate": 78.64583333333333,
+        "rounds": 10,
+        "hp": 47.33,
+        "summons": 1,
+        "combos": 2.07,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "2": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "3": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "4": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "5": {
+            "entered": 192,
+            "cleared": 151
+          }
+        }
+      }
+    },
+    {
+      "zone": "west",
+      "id": "westVampireBreach",
+      "level": 4,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "guard"
+      ],
+      "scalingSize": 4,
+      "noCombo": true,
+      "target": [
+        50,
+        100
+      ],
+      "before": {
+        "wins": 14,
+        "winsByBlock": [
+          5,
+          2,
+          7
+        ],
+        "rate": 7.291666666666667,
+        "rounds": 13.35,
+        "hp": 14.86,
+        "summons": 1,
+        "combos": 0,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "2": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "3": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "4": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "5": {
+            "entered": 192,
+            "cleared": 14
+          }
+        }
+      },
+      "after": {
+        "wins": 148,
+        "winsByBlock": [
+          50,
+          55,
+          43
+        ],
+        "rate": 77.08333333333333,
+        "rounds": 11.93,
+        "hp": 47.38,
+        "summons": 1,
+        "combos": 0,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "2": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "3": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "4": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "5": {
+            "entered": 192,
+            "cleared": 148
+          }
+        }
+      }
+    },
+    {
+      "zone": "west",
+      "id": "westVampireBreach",
+      "level": 4,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "dam",
+        "guard"
+      ],
+      "scalingSize": 5,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 178,
+        "winsByBlock": [
+          59,
+          62,
+          57
+        ],
+        "rate": 92.70833333333333,
+        "rounds": 9.77,
+        "hp": 46.4,
+        "summons": 0.98,
+        "combos": 2.01,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "2": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "3": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "4": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "5": {
+            "entered": 192,
+            "cleared": 178
+          }
+        }
+      },
+      "after": {
+        "wins": 125,
+        "winsByBlock": [
+          43,
+          42,
+          40
+        ],
+        "rate": 65.10416666666667,
+        "rounds": 10.32,
+        "hp": 40.44,
+        "summons": 1,
+        "combos": 2.32,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "2": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "3": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "4": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "5": {
+            "entered": 192,
+            "cleared": 125
+          }
+        }
+      }
+    },
+    {
+      "zone": "west",
+      "id": "westVampireBreach",
+      "level": 4,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "dam",
+        "guard"
+      ],
+      "scalingSize": 5,
+      "noCombo": true,
+      "target": [
+        50,
+        100
+      ],
+      "before": {
+        "wins": 0,
+        "winsByBlock": [
+          0,
+          0,
+          0
+        ],
+        "rate": 0,
+        "rounds": 9.9,
+        "hp": null,
+        "summons": 1,
+        "combos": 0,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "2": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "3": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "4": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "5": {
+            "entered": 192,
+            "cleared": 0
+          }
+        }
+      },
+      "after": {
+        "wins": 142,
+        "winsByBlock": [
+          43,
+          50,
+          49
+        ],
+        "rate": 73.95833333333333,
+        "rounds": 11.07,
+        "hp": 40.45,
+        "summons": 1,
+        "combos": 0,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "2": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "3": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "4": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "5": {
+            "entered": 192,
+            "cleared": 142
+          }
+        }
+      }
+    },
+    {
+      "zone": "west",
+      "id": "westDevaTest",
+      "level": 4,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "dam",
+        "plerng",
+        "guard"
+      ],
+      "scalingSize": 6,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 2.04,
+        "hp": 109.17,
+        "summons": 0.64,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 152,
+        "winsByBlock": [
+          47,
+          53,
+          52
+        ],
+        "rate": 79.16666666666667,
+        "rounds": 5.08,
+        "hp": 64.03,
+        "summons": 1,
+        "combos": 1.05,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 152
+          }
+        }
+      }
+    },
+    {
+      "zone": "west",
+      "id": "westLoki",
+      "level": 4,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "dam",
+        "plerng",
+        "guard"
+      ],
+      "scalingSize": 6,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 2,
+        "hp": 114.46,
+        "summons": 0.74,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 122,
+        "winsByBlock": [
+          40,
+          40,
+          42
+        ],
+        "rate": 63.541666666666664,
+        "rounds": 4.91,
+        "hp": 46.96,
+        "summons": 1,
+        "combos": 1.04,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 122
+          }
+        }
+      }
+    },
+    {
+      "zone": "west",
+      "id": "westJorm",
+      "level": 4,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "dam",
+        "plerng",
+        "guard"
+      ],
+      "scalingSize": 6,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 2.02,
+        "hp": 114.1,
+        "summons": 0.69,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 128,
+        "winsByBlock": [
+          37,
+          46,
+          45
+        ],
+        "rate": 66.66666666666667,
+        "rounds": 4.65,
+        "hp": 48.55,
+        "summons": 1,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 128
+          }
+        }
+      }
+    },
+    {
+      "zone": "west",
+      "id": "colS1",
+      "level": 4,
+      "team": [
+        "yama",
+        "nira",
+        "guide"
+      ],
+      "scalingSize": 2,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 2.01,
+        "hp": 115.09,
+        "summons": 0.95,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 137,
+        "winsByBlock": [
+          46,
+          44,
+          47
+        ],
+        "rate": 71.35416666666667,
+        "rounds": 4.07,
+        "hp": 60.58,
+        "summons": 1,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 137
+          }
+        }
+      }
+    },
+    {
+      "zone": "west",
+      "id": "colS2",
+      "level": 4,
+      "team": [
+        "yama",
+        "nira",
+        "guide"
+      ],
+      "scalingSize": 2,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 2.04,
+        "hp": 114.52,
+        "summons": 0.92,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 118,
+        "winsByBlock": [
+          40,
+          38,
+          40
+        ],
+        "rate": 61.458333333333336,
+        "rounds": 4.17,
+        "hp": 53.91,
+        "summons": 1,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 118
+          }
+        }
+      }
+    },
+    {
+      "zone": "west",
+      "id": "colS3",
+      "level": 4,
+      "team": [
+        "yama",
+        "nira",
+        "guide"
+      ],
+      "scalingSize": 2,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 3,
+        "hp": 106.59,
+        "summons": 0.99,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 124,
+        "winsByBlock": [
+          44,
+          41,
+          39
+        ],
+        "rate": 64.58333333333333,
+        "rounds": 4.4,
+        "hp": 49.38,
+        "summons": 1,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 124
+          }
+        }
+      }
+    },
+    {
+      "zone": "west",
+      "id": "colS4",
+      "level": 4,
+      "team": [
+        "yama",
+        "nira",
+        "guide"
+      ],
+      "scalingSize": 2,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 3,
+        "hp": 109.98,
+        "summons": 0.98,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 122,
+        "winsByBlock": [
+          43,
+          41,
+          38
+        ],
+        "rate": 63.541666666666664,
+        "rounds": 4.57,
+        "hp": 47.18,
+        "summons": 1,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 122
+          }
+        }
+      }
+    },
+    {
+      "zone": "west",
+      "id": "colS5",
+      "level": 4,
+      "team": [
+        "yama",
+        "nira",
+        "guide"
+      ],
+      "scalingSize": 2,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 3.05,
+        "hp": 111.59,
+        "summons": 0.97,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 123,
+        "winsByBlock": [
+          45,
+          43,
+          35
+        ],
+        "rate": 64.0625,
+        "rounds": 4.64,
+        "hp": 35.24,
+        "summons": 1,
+        "combos": 1.01,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 123
+          }
+        }
+      }
+    },
+    {
+      "zone": "west",
+      "id": "colS6",
+      "level": 4,
+      "team": [
+        "yama",
+        "nira",
+        "guide"
+      ],
+      "scalingSize": 2,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 3.16,
+        "hp": 108.53,
+        "summons": 0.98,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 127,
+        "winsByBlock": [
+          44,
+          46,
+          37
+        ],
+        "rate": 66.14583333333333,
+        "rounds": 4.69,
+        "hp": 36.72,
+        "summons": 1,
+        "combos": 1.01,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 127
+          }
+        }
+      }
+    },
+    {
+      "zone": "west",
+      "id": "colS7",
+      "level": 4,
+      "team": [
+        "yama",
+        "nira",
+        "guide"
+      ],
+      "scalingSize": 2,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 3.44,
+        "hp": 105.62,
+        "summons": 1,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 124,
+        "winsByBlock": [
+          45,
+          44,
+          35
+        ],
+        "rate": 64.58333333333333,
+        "rounds": 4.64,
+        "hp": 36.44,
+        "summons": 1,
+        "combos": 1.01,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 124
+          }
+        }
+      }
+    },
+    {
+      "zone": "west",
+      "id": "colS8",
+      "level": 4,
+      "team": [
+        "yama",
+        "nira",
+        "guide"
+      ],
+      "scalingSize": 2,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 190,
+        "winsByBlock": [
+          64,
+          63,
+          63
+        ],
+        "rate": 98.95833333333333,
+        "rounds": 3.52,
+        "hp": 89.19,
+        "summons": 1,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 190
+          }
+        }
+      },
+      "after": {
+        "wins": 120,
+        "winsByBlock": [
+          40,
+          41,
+          39
+        ],
+        "rate": 62.5,
+        "rounds": 4.58,
+        "hp": 46.68,
+        "summons": 1,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 120
+          }
+        }
+      }
+    },
+    {
+      "zone": "west",
+      "id": "colS9",
+      "level": 4,
+      "team": [
+        "yama",
+        "nira",
+        "guide"
+      ],
+      "scalingSize": 2,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 3.87,
+        "hp": 96.72,
+        "summons": 1,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 126,
+        "winsByBlock": [
+          44,
+          46,
+          36
+        ],
+        "rate": 65.625,
+        "rounds": 4.72,
+        "hp": 35.86,
+        "summons": 1,
+        "combos": 1.02,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 126
+          }
+        }
+      }
+    },
+    {
+      "zone": "west",
+      "id": "colS10",
+      "level": 4,
+      "team": [
+        "yama",
+        "nira",
+        "guide"
+      ],
+      "scalingSize": 2,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 162,
+        "winsByBlock": [
+          58,
+          54,
+          50
+        ],
+        "rate": 84.375,
+        "rounds": 4.24,
+        "hp": 70.39,
+        "summons": 1,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 162
+          }
+        }
+      },
+      "after": {
+        "wins": 123,
+        "winsByBlock": [
+          42,
+          41,
+          40
+        ],
+        "rate": 64.0625,
+        "rounds": 4.81,
+        "hp": 43.87,
+        "summons": 1,
+        "combos": 1.08,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 123
+          }
+        }
+      }
+    },
+    {
+      "zone": "west",
+      "id": "westChallenge",
+      "level": 4,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "dam",
+        "plerng",
+        "guard"
+      ],
+      "scalingSize": 6,
+      "target": [
+        70,
+        90
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 11.48,
+        "hp": 85.3,
+        "summons": 0.21,
+        "combos": 3,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "2": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "3": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "4": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "5": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "6": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "7": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "8": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "9": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "10": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 161,
+        "winsByBlock": [
+          54,
+          54,
+          53
+        ],
+        "rate": 83.85416666666667,
+        "rounds": 14.88,
+        "hp": 39.43,
+        "summons": 0.99,
+        "combos": 3.19,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "2": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "3": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "4": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "5": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "6": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "7": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "8": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "9": {
+            "entered": 192,
+            "cleared": 191
+          },
+          "10": {
+            "entered": 191,
+            "cleared": 161
+          }
+        }
+      }
+    },
+    {
+      "zone": "west",
+      "id": "signalWest",
+      "level": 5,
+      "team": [
+        "yama",
+        "nira",
+        "guard"
+      ],
+      "scalingSize": 3,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 187,
+        "winsByBlock": [
+          62,
+          63,
+          62
+        ],
+        "rate": 97.39583333333333,
+        "rounds": 6.5,
+        "hp": 64.77,
+        "summons": 1,
+        "combos": 1.97,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "2": {
+            "entered": 192,
+            "cleared": 187
+          }
+        }
+      },
+      "after": {
+        "wins": 131,
+        "winsByBlock": [
+          44,
+          46,
+          41
+        ],
+        "rate": 68.22916666666667,
+        "rounds": 7.09,
+        "hp": 35.35,
+        "summons": 1,
+        "combos": 1.86,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "2": {
+            "entered": 192,
+            "cleared": 131
+          }
+        }
+      }
+    },
+    {
+      "zone": "west",
+      "id": "returnGuard",
+      "level": 5,
+      "team": [
+        "yama",
+        "nira"
+      ],
+      "scalingSize": 2,
+      "target": [
+        70,
+        90
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 3,
+        "hp": 122.02,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 150,
+        "winsByBlock": [
+          57,
+          46,
+          47
+        ],
+        "rate": 78.125,
+        "rounds": 5.78,
+        "hp": 48.56,
+        "summons": 0,
+        "combos": 1.78,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 150
+          }
+        }
+      }
+    },
+    {
+      "zone": "west",
+      "id": "returnWaterCave",
+      "level": 5,
+      "team": [
+        "yama",
+        "nira"
+      ],
+      "scalingSize": 2,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 6.01,
+        "hp": 92.05,
+        "summons": 1,
+        "combos": 2,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 144,
+        "winsByBlock": [
+          45,
+          52,
+          47
+        ],
+        "rate": 75,
+        "rounds": 6.53,
+        "hp": 32.2,
+        "summons": 1,
+        "combos": 1.81,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 144
+          }
+        }
+      }
+    },
+    {
+      "zone": "west",
+      "id": "zoneBoss",
+      "level": 4,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "dam",
+        "plerng",
+        "guard"
+      ],
+      "scalingSize": 6,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 3.52,
+        "hp": 101.83,
+        "summons": 0.96,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 144,
+        "winsByBlock": [
+          45,
+          53,
+          46
+        ],
+        "rate": 75,
+        "rounds": 5.38,
+        "hp": 52.03,
+        "summons": 1,
+        "combos": 1.26,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 144
+          }
+        }
+      }
+    },
+    {
+      "zone": "west",
+      "id": "sqBoon",
+      "level": 5,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "dam",
+        "boon",
+        "guard"
+      ],
+      "scalingSize": 6,
+      "target": [
+        70,
+        90
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 2,
+        "hp": 138.23,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 168,
+        "winsByBlock": [
+          55,
+          55,
+          58
+        ],
+        "rate": 87.5,
+        "rounds": 4.41,
+        "hp": 82.63,
+        "summons": 0,
+        "combos": 1.08,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 168
+          }
+        }
+      }
+    },
+    {
+      "zone": "west",
+      "id": "dad",
+      "level": 4,
+      "team": [
+        "yama"
+      ],
+      "scalingSize": 1,
+      "target": null,
+      "before": {
+        "wins": 0,
+        "winsByBlock": [
+          0,
+          0,
+          0
+        ],
+        "rate": 0,
+        "rounds": 1,
+        "hp": null,
+        "summons": 0,
+        "combos": 0,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 0
+          }
+        }
+      },
+      "after": {
+        "wins": 0,
+        "winsByBlock": [
+          0,
+          0,
+          0
+        ],
+        "rate": 0,
+        "rounds": 1,
+        "hp": null,
+        "summons": 0,
+        "combos": 0,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 0
+          }
+        }
+      }
+    },
+    {
+      "zone": "west",
+      "id": "yama",
+      "level": 4,
+      "team": [
+        "yama"
+      ],
+      "scalingSize": 1,
+      "target": null,
+      "before": {
+        "wins": 0,
+        "winsByBlock": [
+          0,
+          0,
+          0
+        ],
+        "rate": 0,
+        "rounds": 1,
+        "hp": null,
+        "summons": 0,
+        "combos": 0,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 0
+          }
+        }
+      },
+      "after": {
+        "wins": 0,
+        "winsByBlock": [
+          0,
+          0,
+          0
+        ],
+        "rate": 0,
+        "rounds": 1,
+        "hp": null,
+        "summons": 0,
+        "combos": 0,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 0
+          }
+        }
+      }
+    },
+    {
+      "zone": "west",
+      "id": "practice",
+      "level": 4,
+      "team": [
+        "yama"
+      ],
+      "scalingSize": 1,
+      "target": null,
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 1,
+        "hp": 130,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 1,
+        "hp": 130,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      }
+    },
+    {
+      "zone": "cyberhell",
+      "id": "mob",
+      "level": 5,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "dam",
+        "plerng",
+        "boon"
+      ],
+      "scalingSize": 6,
+      "target": [
+        85,
+        100
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 2,
+        "hp": 122.62,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 2,
+        "hp": 122.62,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      }
+    },
+    {
+      "zone": "cyberhell",
+      "id": "soul",
+      "level": 5,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "dam",
+        "plerng",
+        "boon",
+        "guard"
+      ],
+      "scalingSize": 7,
+      "target": [
+        85,
+        100
+      ],
+      "before": {
+        "wins": 191,
+        "winsByBlock": [
+          64,
+          64,
+          63
+        ],
+        "rate": 99.47916666666667,
+        "rounds": 2.3,
+        "hp": 122.27,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 191
+          }
+        }
+      },
+      "after": {
+        "wins": 191,
+        "winsByBlock": [
+          64,
+          64,
+          63
+        ],
+        "rate": 99.47916666666667,
+        "rounds": 2.3,
+        "hp": 122.27,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 191
+          }
+        }
+      }
+    },
+    {
+      "zone": "cyberhell",
+      "id": "frontier",
+      "level": 5,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "dam",
+        "plerng",
+        "boon",
+        "guard"
+      ],
+      "scalingSize": 7,
+      "target": [
+        70,
+        90
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 1,
+        "hp": 139.48,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 152,
+        "winsByBlock": [
+          53,
+          49,
+          50
+        ],
+        "rate": 79.16666666666667,
+        "rounds": 5.31,
+        "hp": 60.3,
+        "summons": 0,
+        "combos": 1.18,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 152
+          }
+        }
+      }
+    },
+    {
+      "zone": "cyberhell",
+      "id": "cyberRescue",
+      "level": 5,
+      "team": [
+        "yama",
+        "nira",
+        "guide"
+      ],
+      "scalingSize": 2,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 3.29,
+        "hp": 110.05,
+        "summons": 1,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 132,
+        "winsByBlock": [
+          44,
+          50,
+          38
+        ],
+        "rate": 68.75,
+        "rounds": 5.67,
+        "hp": 41.17,
+        "summons": 1,
+        "combos": 1.32,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 132
+          }
+        }
+      }
+    },
+    {
+      "zone": "cyberhell",
+      "id": "cyberBreach",
+      "level": 5,
+      "team": [
+        "yama",
+        "nira",
+        "guide",
+        "guard"
+      ],
+      "scalingSize": 3,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 11.17,
+        "hp": 130.41,
+        "summons": 1,
+        "combos": 2.72,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "2": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "3": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "4": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "5": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 148,
+        "winsByBlock": [
+          46,
+          50,
+          52
+        ],
+        "rate": 77.08333333333333,
+        "rounds": 12.78,
+        "hp": 49.76,
+        "summons": 1,
+        "combos": 3,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "2": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "3": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "4": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "5": {
+            "entered": 192,
+            "cleared": 148
+          }
+        }
+      }
+    },
+    {
+      "zone": "cyberhell",
+      "id": "minion:1",
+      "level": 5,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "dam",
+        "plerng",
+        "boon",
+        "guard"
+      ],
+      "scalingSize": 7,
+      "target": [
+        70,
+        90
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 1,
+        "hp": 140,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 151,
+        "winsByBlock": [
+          49,
+          52,
+          50
+        ],
+        "rate": 78.64583333333333,
+        "rounds": 3.91,
+        "hp": 61.39,
+        "summons": 0,
+        "combos": 1.01,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 151
+          }
+        }
+      }
+    },
+    {
+      "zone": "cyberhell",
+      "id": "minion:2",
+      "level": 5,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "dam",
+        "plerng",
+        "boon",
+        "guard"
+      ],
+      "scalingSize": 7,
+      "target": [
+        70,
+        90
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 1,
+        "hp": 140,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "2": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 155,
+        "winsByBlock": [
+          48,
+          53,
+          54
+        ],
+        "rate": 80.72916666666667,
+        "rounds": 2.98,
+        "hp": 75.05,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "2": {
+            "entered": 192,
+            "cleared": 155
+          }
+        }
+      }
+    },
+    {
+      "zone": "cyberhell",
+      "id": "minion:3",
+      "level": 5,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "dam",
+        "plerng",
+        "boon",
+        "guard"
+      ],
+      "scalingSize": 7,
+      "target": [
+        70,
+        90
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 1,
+        "hp": 140,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "3": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 159,
+        "winsByBlock": [
+          50,
+          53,
+          56
+        ],
+        "rate": 82.8125,
+        "rounds": 2.96,
+        "hp": 77.26,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "3": {
+            "entered": 192,
+            "cleared": 159
+          }
+        }
+      }
+    },
+    {
+      "zone": "cyberhell",
+      "id": "ruler:th",
+      "level": 5,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "dam",
+        "plerng",
+        "boon",
+        "guard"
+      ],
+      "scalingSize": 7,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 2,
+        "hp": 125.52,
+        "summons": 0.84,
+        "combos": 1,
+        "waves": {
+          "4": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 144,
+        "winsByBlock": [
+          41,
+          53,
+          50
+        ],
+        "rate": 75,
+        "rounds": 5.05,
+        "hp": 40.47,
+        "summons": 1,
+        "combos": 1.17,
+        "waves": {
+          "4": {
+            "entered": 192,
+            "cleared": 144
+          }
+        }
+      }
+    },
+    {
+      "zone": "cyberhell",
+      "id": "ruler:asia",
+      "level": 5,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "dam",
+        "plerng",
+        "boon",
+        "guard"
+      ],
+      "scalingSize": 7,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 3.04,
+        "hp": 90.23,
+        "summons": 0.94,
+        "combos": 1,
+        "waves": {
+          "5": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 111,
+        "winsByBlock": [
+          38,
+          40,
+          33
+        ],
+        "rate": 57.8125,
+        "rounds": 4.49,
+        "hp": 38.08,
+        "summons": 1,
+        "combos": 1.01,
+        "waves": {
+          "5": {
+            "entered": 192,
+            "cleared": 111
+          }
+        }
+      }
+    },
+    {
+      "zone": "cyberhell",
+      "id": "ruler:west",
+      "level": 5,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "dam",
+        "plerng",
+        "boon",
+        "guard"
+      ],
+      "scalingSize": 7,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 2.12,
+        "hp": 118.06,
+        "summons": 0.78,
+        "combos": 1,
+        "waves": {
+          "6": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 134,
+        "winsByBlock": [
+          41,
+          51,
+          42
+        ],
+        "rate": 69.79166666666667,
+        "rounds": 5.06,
+        "hp": 42.36,
+        "summons": 1,
+        "combos": 1.17,
+        "waves": {
+          "6": {
+            "entered": 192,
+            "cleared": 134
+          }
+        }
+      }
+    },
+    {
+      "zone": "cyberhell",
+      "id": "ruler:cyberhell",
+      "level": 5,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "dam",
+        "plerng",
+        "boon",
+        "guard"
+      ],
+      "scalingSize": 7,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 2.14,
+        "hp": 119.05,
+        "summons": 0.7,
+        "combos": 1,
+        "waves": {
+          "7": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 126,
+        "winsByBlock": [
+          42,
+          43,
+          41
+        ],
+        "rate": 65.625,
+        "rounds": 5.3,
+        "hp": 36.33,
+        "summons": 1,
+        "combos": 1.3,
+        "waves": {
+          "7": {
+            "entered": 192,
+            "cleared": 126
+          }
+        }
+      }
+    },
+    {
+      "zone": "cyberhell",
+      "id": "boss",
+      "level": 5,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "dam",
+        "plerng",
+        "boon",
+        "guard"
+      ],
+      "scalingSize": 7,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 4.01,
+        "hp": 100.69,
+        "summons": 1,
+        "combos": 1,
+        "waves": {
+          "8": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 140,
+        "winsByBlock": [
+          45,
+          48,
+          47
+        ],
+        "rate": 72.91666666666667,
+        "rounds": 5.23,
+        "hp": 49.79,
+        "summons": 1,
+        "combos": 1.14,
+        "waves": {
+          "8": {
+            "entered": 192,
+            "cleared": 140
+          }
+        }
+      }
+    },
+    {
+      "zone": "cyberhell",
+      "id": "cyberSala",
+      "level": 5,
+      "team": [
+        "yama",
+        "nira",
+        "guard"
+      ],
+      "scalingSize": 3,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 2.37,
+        "hp": 119.76,
+        "summons": 0.68,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 131,
+        "winsByBlock": [
+          46,
+          43,
+          42
+        ],
+        "rate": 68.22916666666667,
+        "rounds": 4.69,
+        "hp": 44.51,
+        "summons": 0.98,
+        "combos": 1.15,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 131
+          }
+        }
+      }
+    },
+    {
+      "zone": "cyberhell",
+      "id": "z4Lupin",
+      "level": 5,
+      "team": [
+        "yama",
+        "nira",
+        "guide"
+      ],
+      "scalingSize": 2,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 3,
+        "hp": 112.47,
+        "summons": 0.97,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 111,
+        "winsByBlock": [
+          40,
+          40,
+          31
+        ],
+        "rate": 57.8125,
+        "rounds": 3.88,
+        "hp": 47.27,
+        "summons": 0.99,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 111
+          }
+        }
+      }
+    },
+    {
+      "zone": "cyberhell",
+      "id": "cyberChallenge",
+      "level": 5,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "dam",
+        "plerng",
+        "boon",
+        "guard"
+      ],
+      "scalingSize": 7,
+      "target": [
+        70,
+        90
+      ],
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 13.26,
+        "hp": 101.59,
+        "summons": 0.88,
+        "combos": 3,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "2": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "3": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "4": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "5": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "6": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "7": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "8": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "9": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "10": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 155,
+        "winsByBlock": [
+          48,
+          51,
+          56
+        ],
+        "rate": 80.72916666666667,
+        "rounds": 15.51,
+        "hp": 46.92,
+        "summons": 0.99,
+        "combos": 3.49,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "2": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "3": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "4": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "5": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "6": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "7": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "8": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "9": {
+            "entered": 192,
+            "cleared": 191
+          },
+          "10": {
+            "entered": 191,
+            "cleared": 155
+          }
+        }
+      }
+    },
+    {
+      "zone": "cyberhell",
+      "id": "cyberSignal",
+      "level": 5,
+      "team": [
+        "yama",
+        "taan",
+        "nira",
+        "dam",
+        "plerng",
+        "boon",
+        "guard"
+      ],
+      "scalingSize": 7,
+      "target": [
+        55,
+        80
+      ],
+      "before": {
+        "wins": 146,
+        "winsByBlock": [
+          50,
+          47,
+          49
+        ],
+        "rate": 76.04166666666667,
+        "rounds": 5.03,
+        "hp": 50.65,
+        "summons": 1,
+        "combos": 1.08,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "2": {
+            "entered": 192,
+            "cleared": 146
+          }
+        }
+      },
+      "after": {
+        "wins": 146,
+        "winsByBlock": [
+          50,
+          47,
+          49
+        ],
+        "rate": 76.04166666666667,
+        "rounds": 5.03,
+        "hp": 50.65,
+        "summons": 1,
+        "combos": 1.08,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          },
+          "2": {
+            "entered": 192,
+            "cleared": 146
+          }
+        }
+      }
+    },
+    {
+      "zone": "cyberhell",
+      "id": "dad",
+      "level": 5,
+      "team": [
+        "yama"
+      ],
+      "scalingSize": 1,
+      "target": null,
+      "before": {
+        "wins": 0,
+        "winsByBlock": [
+          0,
+          0,
+          0
+        ],
+        "rate": 0,
+        "rounds": 1,
+        "hp": null,
+        "summons": 0,
+        "combos": 0,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 0
+          }
+        }
+      },
+      "after": {
+        "wins": 0,
+        "winsByBlock": [
+          0,
+          0,
+          0
+        ],
+        "rate": 0,
+        "rounds": 1,
+        "hp": null,
+        "summons": 0,
+        "combos": 0,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 0
+          }
+        }
+      }
+    },
+    {
+      "zone": "cyberhell",
+      "id": "yama",
+      "level": 5,
+      "team": [
+        "yama"
+      ],
+      "scalingSize": 1,
+      "target": null,
+      "before": {
+        "wins": 0,
+        "winsByBlock": [
+          0,
+          0,
+          0
+        ],
+        "rate": 0,
+        "rounds": 1,
+        "hp": null,
+        "summons": 0,
+        "combos": 0,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 0
+          }
+        }
+      },
+      "after": {
+        "wins": 0,
+        "winsByBlock": [
+          0,
+          0,
+          0
+        ],
+        "rate": 0,
+        "rounds": 1,
+        "hp": null,
+        "summons": 0,
+        "combos": 0,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 0
+          }
+        }
+      }
+    },
+    {
+      "zone": "cyberhell",
+      "id": "practice",
+      "level": 5,
+      "team": [
+        "yama"
+      ],
+      "scalingSize": 1,
+      "target": null,
+      "before": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 1,
+        "hp": 140,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      },
+      "after": {
+        "wins": 192,
+        "winsByBlock": [
+          64,
+          64,
+          64
+        ],
+        "rate": 100,
+        "rounds": 1,
+        "hp": 140,
+        "summons": 0,
+        "combos": 1,
+        "waves": {
+          "1": {
+            "entered": 192,
+            "cleared": 192
+          }
+        }
+      }
+    }
+  ]
+}

@@ -7,28 +7,28 @@ import { Z3_FRONTIER } from './z3c-frontier.js';
 // atkLow/atkHigh override the endpoint multipliers when the ordinary fight needs wider variance.
 // Applied once to new waves; basic damage formulas and saved ongoing waves remain unchanged.
 export const ENCOUNTER_BALANCE = {
-  "west:hypnosis": {"3":{"hp":0.25,"atk":0.25},"4":{"hp":0.25,"atk":0.25},"5":{"hp":0.25,"atk":0.25},"6":{"hp":0.25,"atk":0.25}},
+  "west:hypnosis": {"3":{"hp":0.25,"atk":0.25},"4":{"hp":0.5,"atk":0.25},"5":{"hp":0.55,"atk":0.25},"6":{"hp":0.25,"atk":0.25}},
   "th:frontier": {"3":{"hp":3.6,"atk":2.79}},
   "th:breach": {"3":{"hp":1.5,"atk":1.8}},
-  "th:boss": {"3":{"hp":0.55,"atk":1.11},"4":{"hp":1,"atk":1.04}},
-  "asia:frontier": {"3":{"hp":2,"atk":4.445},"4":{"hp":2,"atk":7.115},"5":{"hp":3.4,"atk":2.384}},
-  "asia:breach": {"3":{"hp":2,"atk":1.89},"4":{"hp":3,"atk":1.71},"5":{"hp":2,"atk":1.52}},
+  "th:boss": {"3":{"hp":0.55,"atk":1.11},"4":{"hp":1,"atk":2.35}},
+  "asia:frontier": {"3":{"hp":2,"atk":4.445},"4":{"hp":2,"atk":7.115},"5":{"hp":6,"atk":2.63}},
+  "asia:breach": {"3":{"hp":2,"atk":1.89},"4":{"hp":3.45,"atk":2.25},"5":{"hp":2,"atk":1.52}},
   "asia:boss": {"3":{"hp":1.5,"atk":0.87},"4":{"hp":1.5,"atk":1.05},"5":{"hp":1.65,"atk":0.96}},
-  "west:frontier": {"3":{"hp":2,"atk":4.452},"4":{"hp":2,"atk":6.011},"5":{"hp":2.5,"atk":2.477,"atkLow":0.369,"atkHigh":4.458},"6":{"hp":2.5,"atk":4.049}},
+  "west:frontier": {"3":{"hp":2,"atk":4.452},"4":{"hp":2,"atk":6.011},"5":{"hp":2.5,"atk":2.477,"atkLow":0.369,"atkHigh":4.458},"6":{"hp":7,"atk":3.08}},
   // T11: Valdric's final-wave HP, fitted separately from the approach and hypnosis waves.
-  "west:breach": {"3":{"hp":1.5,"atk":1.98},"4":{"hp":2,"atk":1.98,"bossHp":1.45},"5":{"hp":2,"atk":1.43,"bossHp":1.4},"6":{"hp":2,"atk":1.71,"bossHp":1.3}},
+  "west:breach": {"3":{"hp":1.5,"atk":1.98},"4":{"hp":1.3,"atk":3.45},"5":{"hp":1.6,"atk":1.64},"6":{"hp":2,"atk":1.71,"bossHp":1.3}},
   "west:boss": {"3":{"hp":0.65,"atk":1.17},"4":{"hp":1,"atk":1.05},"5":{"hp":1,"atk":0.93},"6":{"hp":1.27,"atk":0.84}},
-  "cyberhell:frontier": {"3":{"hp":2,"atk":4.424},"4":{"hp":2,"atk":5.807},"5":{"hp":2.5,"atk":2.299,"atkLow":0.342,"atkHigh":4.138},"6":{"hp":1.53,"atk":5.283},"7":{"hp":2.5,"atk":2.622}},
-  "cyberhell:breach": {"3":{"hp":1.5,"atk":0.14},"4":{"hp":1.5,"atk":0.6},"5":{"hp":1.5,"atk":0.79},"6":{"hp":2,"atk":0.79},"7":{"hp":1.5,"atk":0.88}},
-  "cyberhell:minion:1": {"3":{"hp":1.8,"atk":1.51},"4":{"hp":1.53,"atk":1.91},"5":{"hp":2,"atk":1.91},"6":{"hp":3,"atk":1.63},"7":{"hp":3,"atk":1.66}},
-  "cyberhell:minion:2": {"3":{"hp":2,"atk":1.02,"atkLow":0.15,"atkHigh":1.83},"4":{"hp":2,"atk":1.06,"atkLow":0.16,"atkHigh":1.9},"5":{"hp":2,"atk":1.91},"6":{"hp":2,"atk":1.75},"7":{"hp":2,"atk":1.75}},
-  "cyberhell:minion:3": {"3":{"hp":1.2,"atk":0.86,"atkLow":0.01,"atkHigh":2.31},"4":{"hp":2,"atk":1.08},"5":{"hp":2,"atk":1.6},"6":{"hp":2,"atk":1.6},"7":{"hp":2,"atk":1.67}},
+  "cyberhell:frontier": {"3":{"hp":2,"atk":4.424},"4":{"hp":2,"atk":5.807},"5":{"hp":2.5,"atk":2.299,"atkLow":0.342,"atkHigh":4.138},"6":{"hp":1.53,"atk":5.283},"7":{"hp":6,"atk":1.99}},
+  "cyberhell:breach": {"3":{"hp":2.23,"atk":2.5},"4":{"hp":1.5,"atk":0.6},"5":{"hp":1.5,"atk":0.79},"6":{"hp":2,"atk":0.79},"7":{"hp":1.5,"atk":0.88}},
+  "cyberhell:minion:1": {"3":{"hp":1.8,"atk":1.51},"4":{"hp":1.53,"atk":1.91},"5":{"hp":2,"atk":1.91},"6":{"hp":3,"atk":1.63},"7":{"hp":8.4,"atk":2.09}},
+  "cyberhell:minion:2": {"3":{"hp":2,"atk":1.02,"atkLow":0.15,"atkHigh":1.83},"4":{"hp":2,"atk":1.06,"atkLow":0.16,"atkHigh":1.9},"5":{"hp":2,"atk":1.91},"6":{"hp":2,"atk":1.75},"7":{"hp":6.5,"atk":2.9}},
+  "cyberhell:minion:3": {"3":{"hp":1.2,"atk":0.86,"atkLow":0.01,"atkHigh":2.31},"4":{"hp":2,"atk":1.08},"5":{"hp":2,"atk":1.6},"6":{"hp":2,"atk":1.6},"7":{"hp":6,"atk":2.8}},
   "cyberhell:minion:4": {"3":{"hp":3.95,"atk":0.42,"atkLow":0.06,"atkHigh":0.78},"4":{"hp":2,"atk":0.86,"atkLow":0.13,"atkHigh":1.55},"5":{"hp":2,"atk":1.29},"6":{"hp":4,"atk":0.89},"7":{"hp":3,"atk":1.29}},
-  "cyberhell:ruler:th": {"3":{"hp":1.7,"atk":1.23},"4":{"hp":2,"atk":1.35},"5":{"hp":2.75,"atk":1.11},"6":{"hp":3.16,"atk":1.08},"7":{"hp":2.75,"atk":1.23}},
-  "cyberhell:ruler:asia": {"3":{"hp":1.5,"atk":1.04},"4":{"hp":2,"atk":1.24},"5":{"hp":2,"atk":1.35},"6":{"hp":2.75,"atk":1.24},"7":{"hp":3.16,"atk":1.4}},
-  "cyberhell:ruler:west": {"3":{"hp":1,"atk":1.17},"4":{"hp":1.5,"atk":1.11},"5":{"hp":1.5,"atk":1.11},"6":{"hp":2,"atk":1.11},"7":{"hp":2,"atk":1.35}},
-  "cyberhell:ruler:cyberhell": {"3":{"hp":1,"atk":1.11},"4":{"hp":1,"atk":1.11},"5":{"hp":1.5,"atk":1.11},"6":{"hp":2,"atk":0.99},"7":{"hp":2,"atk":1.11}},
-  "cyberhell:boss": {"3":{"hp":0.65,"atk":0.81},"4":{"hp":1,"atk":0.75},"5":{"hp":1.03,"atk":0.73},"6":{"hp":1.5,"atk":0.63},"7":{"hp":1.5,"atk":0.69}},
+  "cyberhell:ruler:th": {"3":{"hp":1.7,"atk":1.23},"4":{"hp":2,"atk":1.35},"5":{"hp":2.75,"atk":1.11},"6":{"hp":3.16,"atk":1.08},"7":{"hp":4.7,"atk":0.98}},
+  "cyberhell:ruler:asia": {"3":{"hp":1.5,"atk":1.04},"4":{"hp":2,"atk":1.24},"5":{"hp":2,"atk":1.35},"6":{"hp":2.75,"atk":1.24},"7":{"hp":4,"atk":1.71}},
+  "cyberhell:ruler:west": {"3":{"hp":1,"atk":1.17},"4":{"hp":1.5,"atk":1.11},"5":{"hp":1.5,"atk":1.11},"6":{"hp":2,"atk":1.11},"7":{"hp":3.3,"atk":1.08}},
+  "cyberhell:ruler:cyberhell": {"3":{"hp":1,"atk":1.11},"4":{"hp":1,"atk":1.11},"5":{"hp":1.5,"atk":1.11},"6":{"hp":2,"atk":0.99},"7":{"hp":3.5,"atk":0.86}},
+  "cyberhell:boss": {"3":{"hp":0.65,"atk":0.81},"4":{"hp":1,"atk":0.75},"5":{"hp":1.03,"atk":0.73},"6":{"hp":1.5,"atk":0.63},"7":{"hp":1.85,"atk":0.98}},
   // T1b (owner 16 Nov): the wandering ghosts (kind 'mob') and the resisting spirits (kind 'soul') - fitted by scripts/fit-t1b-crowd.mjs so the first try wins ~89 % (inside the owner's 85-95 band) and a fight lasts about 5 (mob) / 6 (soul) rounds
   // T1c (owner 18 Nov): zones 1-3 (th / asia / west) refitted to 3-4 rounds a fight (cyberhell, zone 4, keeps its longer 5 / 6 rounds) - same ~89 % first-try win, scripts/fit-t1b-crowd.mjs with ROUNDS=3.5
   // (team sizes a zone really has; any other size takes the nearest row, see party-balance.js).  hp / atk are multipliers of the foe's own numbers.
@@ -40,8 +40,65 @@ export const ENCOUNTER_BALANCE = {
   "asia:soul": {"2":{"hp":2.09,"atk":1.85},"3":{"hp":2.39,"atk":2.06},"4":{"hp":4,"atk":2.15},"5":{"hp":5.08,"atk":2.27}},
   "west:soul": {"3":{"hp":2.35,"atk":2.06},"4":{"hp":4,"atk":2.2},"5":{"hp":5,"atk":2.47},"6":{"hp":6.35,"atk":2.47}},
   "cyberhell:soul": {"4":{"hp":7.8,"atk":1.07},"5":{"hp":9.42,"atk":1.27},"6":{"hp":11.56,"atk":1.27},"7":{"hp":11.37,"atk":1.58}},
+  // T11b: first attempts, by encounter and initial party size (guides excluded).
+  "th:arunadet": {"3":{"hp":1,"atk":0.77}},
+  "th:khunPhaen": {"4":{"hp":2,"atk":1.67}},
+  "th:prisonBreak": {"3":{"hp":2.73,"atk":2.99}},
+  "th:returnGuard": {"2":{"hp":3.72,"atk":4.1}},
+  "th:signalTh": {"3":{"hp":1,"atk":1,"atkLow":0.1,"atkHigh":1.83}},
+  "th:sitaHanuman": {"4":{"hp":2,"atk":2.28}},
+  "th:sqGuard": {"4":{"hp":1.5,"atk":1.36}},
+  "th:thChallenge": {"2":{"hp":0.8,"atk":0.67}},
+  "th:z2Gate": {"2":{"hp":1.4,"atk":0.89}},
+  "th:zoneBoss": {"4":{"hp":3.22,"atk":1.74}},
+  "asia:asiaChallenge": {"2":{"hp":0.9,"atk":0.8}},
+  "asia:asiaDevaTest": {"4":{"hp":1.4,"atk":1.24}},
+  "asia:asiaGuardTest": {"4":{"hp":1.55,"atk":0.98}},
+  "asia:asiaWukong": {"4":{"hp":1.35,"atk":1.75}},
+  "asia:returnGuard": {"2":{"hp":3.72,"atk":3.46}},
+  "asia:signalAsia": {"3":{"hp":1,"atk":1.05}},
+  "asia:sqKan": {"5":{"hp":1.45,"atk":1.81}},
+  "asia:sqMerchantFeather": {"5":{"hp":1.85,"atk":0.98}},
+  "asia:z2Ryujin": {"2":{"hp":2.05,"atk":0.89}},
+  "asia:z3Cerberus": {"2":{"hp":1.4,"atk":0.89}},
+  "west:colS1": {"2":{"hp":2.09,"atk":1.75}},
+  "west:colS2": {"2":{"hp":1.98,"atk":1.67}},
+  "west:colS3": {"2":{"hp":1.87,"atk":1.5}},
+  "west:colS4": {"2":{"hp":1.76,"atk":1.46}},
+  "west:colS5": {"2":{"hp":1.65,"atk":1.75}},
+  "west:colS6": {"2":{"hp":1.54,"atk":1.58}},
+  "west:colS7": {"2":{"hp":1.43,"atk":1.58}},
+  "west:colS8": {"2":{"hp":1.32,"atk":1.23}},
+  "west:colS9": {"2":{"hp":1.21,"atk":1.41}},
+  "west:colS10": {"2":{"hp":1.1,"atk":1.1}},
+  "west:returnGuard": {"2":{"hp":1.92,"atk":3.15}},
+  "west:returnWaterCave": {"2":{"hp":1.1,"atk":1.27}},
+  "west:signalWest": {"3":{"hp":1.1,"atk":1.19}},
+  "west:sqBoon": {"6":{"hp":1.65,"atk":1.25}},
+  "west:westChallenge": {"6":{"hp":1.22,"atk":1.1}},
+  "west:westDevaTest": {"6":{"hp":2,"atk":0.71}},
+  "west:westHypnotized": {"2":{"hp":1.85,"atk":2.58}},
+  "west:westJorm": {"6":{"hp":2,"atk":1.1}},
+  "west:westLoki": {"6":{"hp":2.2,"atk":1.15}},
+  "cyberhell:cyberChallenge": {"7":{"hp":1.2,"atk":1.75}},
+  "cyberhell:cyberRescue": {"2":{"hp":1.55,"atk":1.04}},
+  "cyberhell:cyberSala": {"3":{"hp":2.2,"atk":1.32}},
+  "cyberhell:z4Lupin": {"2":{"hp":1.65,"atk":2.1}},
 };
+// Other Thai party sizes retain the original shared boss tuning.
+ENCOUNTER_BALANCE['th:zoneBoss'][3] = ENCOUNTER_BALANCE['th:boss'][3];
 export function encounterBalanceKey(battle, profile) {
+  // startDevaTest builds a boss. The generic devaTest event lacks the boss
+  // flag and uses different HP and turn scaling.
+  if (battle.kind === 'devaTest') return 'th:arunadet';
+  // The prison scene predates battle.zone.
+  if (battle.kind === 'prisonBreak') return 'th:prisonBreak';
+  if (battle.kind === 'zoneBoss' && battle.zone === 'th') return 'th:zoneBoss';
+  // Preserve the controlled crew and the other Signal approach waves.
+  if (battle.signalChoice && !battle.foes.some(f => f.boss)) return `${battle.zone}:other`;
+  if (profile.kind === 'other' && !battle.encounter && (battle.eventKey || battle.questId)) {
+    return `${battle.zone}:${battle.eventKey || battle.questId}`;
+  }
   const phase = battle.eventKey === Z3_FRONTIER.eventKey && battle.wave === Z3_FRONTIER.hypnosisWave ? 'hypnosis'
     : profile.kind === 'breach' && !battle.foes.some(foe => foe.boss) ? 'breachApproach'
     : battle.encounter || profile.kind;
@@ -94,7 +151,7 @@ for (const [key, sizes] of Object.entries(BATTLE_FX_FRONTIER_ATK)) for (const [s
 // the owner wants them harder.  Final rows per team size (hp / atk multipliers incl. the BATTLE-FX split above), fitted one size at a time by scripts/solve-boss-skills.mjs on the
 // production sim: the trained team (all moves unlocked) wins ~70-82 %, the fight lasts 6-7 rounds.  (Before: 86-96 % trained, 2-4 rounds of the old rhythm.)
 export const BOSS_SKILLS_ROWS = Object.freeze({
-  'asia:boss': { 3:{ hp:1.95, atk:.739 }, 4:{ hp:1.95, atk:.889 }, 5:{ hp:2.145, atk:.825 } },
-  'west:boss': { 3:{ hp:.845, atk:.737 }, 4:{ hp:1.3, atk:.745 }, 5:{ hp:1.3, atk:.739 }, 6:{ hp:1.651, atk:.769 } },
+  'asia:boss': { 3:{ hp:1.95, atk:.739 }, 4:{ hp:1.95, atk:.889 }, 5:{ hp:2.3, atk:1.32 } },
+  'west:boss': { 3:{ hp:.845, atk:.737 }, 4:{ hp:1.3, atk:.745 }, 5:{ hp:1.3, atk:.739 }, 6:{ hp:2.2, atk:1.14 } },
 });
 for (const [key, sizes] of Object.entries(BOSS_SKILLS_ROWS)) for (const [size, v] of Object.entries(sizes)) Object.assign(ENCOUNTER_BALANCE[key][size], v);

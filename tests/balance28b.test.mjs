@@ -186,9 +186,15 @@ const LEGACY_BOSSES = [
   ...[[3, 145, [18, 27]], [4, 160, [19, 28]], [5, 175, [20, 30]], [6, 190, [22, 31]], [7, 220, [23, 34]]].map(([i, hp, atk]) => [() => ZONE_EVENTS.cyberhell.find(e => e.k === 'cyberFinal').waves[i][0], hp, atk]),
 ];
 function withLegacyBosses(fn) {
+  // The G1 item benchmark predates T11b's prison multipliers. Use its original
+  // enemies with the legacy items/AI here. sim-t11b checks the live encounter.
+  const prison = ENCOUNTER_BALANCE['th:prisonBreak'];
+  delete ENCOUNTER_BALANCE['th:prisonBreak'];
   const saved = LEGACY_BOSSES.map(([get]) => { const e = get(); return [e, structuredClone({ hp:e.hp, atk:e.atk, skills:e.skills, skillsEach:e.skillsEach, partyScale:e.partyScale })]; });
   for (const [i, [get, hp, atk]] of LEGACY_BOSSES.entries()) { const e = get(); if (hp) e.hp = hp; e.atk = atk; delete e.skills; delete e.skillsEach; delete e.partyScale; }
-  try { return fn(); } finally { for (const [e, v] of saved) { for (const k of ['hp', 'atk', 'skills', 'skillsEach', 'partyScale']) if (v[k] === undefined) delete e[k]; else e[k] = v[k]; } }
+  try { return fn(); } finally {
+    ENCOUNTER_BALANCE['th:prisonBreak'] = prison;
+    for (const [e, v] of saved) { for (const k of ['hp', 'atk', 'skills', 'skillsEach', 'partyScale']) if (v[k] === undefined) delete e[k]; else e[k] = v[k]; } }
 }
 function winRate([name, zone, level, ab, chests, start], runs, seed) {
   return withSeed(seed, () => {
