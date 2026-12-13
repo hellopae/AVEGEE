@@ -562,6 +562,25 @@ R.foe_ult = X => {
   at(80, () => cam.shake(14, 560)); cam.dim(.5, 1100);
   return 1100;
 };
+R.foe_wail = X => {
+  // FA2: the small foes' howl / spite (wailSwarm, curseChorus). The drawn group pose is the breath in and the cry; this is only the sound leaving it - rings carried from the
+  // foe's mouth over the whole team, a soft ring on each one who is hit. No full-screen card, so it stays light (reduced / low quality: fewer rings).
+  const hue = ZONE_HIT_HUE[X.opts.zone] || ZONE_HIT_HUE.th, s = X.src, ringTex = `fx-common-ring-${hue.ring}`;
+  const mouth = { x:s.x + X.dir * s.w * .28, y:s.top + s.h * .3 };
+  const reach = X.tg.reduce((m, t) => X.dir > 0 ? Math.max(m, t.x) : Math.min(m, t.x), mouth.x);
+  const rings = E.reduce ? 2 : 4;
+  for (let i = 0; i < rings; i++) {
+    spr(ringTex, { x:k => lerp(mouth.x, reach, k), y:mouth.y, w:s.h * 1.3, h:s.h * 1.3, sq:.9, dur:330 + i * 40, delay:i * 70, sx:[.35, 1, 'out'], sy:[.35, 1, 'out'], a:kf([[0, 0], [.12, .9 - i * .12], [1, 0]]) });
+  }
+  cam.flash(hue.flash, .2, 320, 120);
+  X.tg.forEach((u, i) => {
+    const d = 300 + i * 50;
+    spr(ringTex, { x:u.x, y:u.y, w:u.h * 1.8, h:u.h * 1.8, sq:.5, dur:480, delay:d, sx:[.2, 1.1, 'out'], sy:[.2, 1.1, 'out'], a:kf([[0, 0], [.1, .85], [1, 0]]) });
+    at(d + 30, () => sparks(`fx-common-sparks-${hue.spark}`, u.x, u.y, 6, { v:[120, 340] }));
+  });
+  at(300, () => cam.shake(5, 280));
+  return 900;
+};
 R.burn = X => {
   X.hit = 0; X.tg.forEach(t => { for (let i = 0; i < 3; i++) spr(`fx-fire-flame-${'abc'[i]}`, { x:t.x + (i - 1) * t.w * .3, y:t.feet, w:t.h * .4, h:t.h * .8, ax:.5, ay:1, dur:600, delay:i * 60, sy:[.2, 1, 'out'], a:kf([[0, 0], [.2, 1], [.7, .7], [1, 0]]) }); at(0, () => sparks('fx-fire-embers', t.x, t.feet, 5, { v:[30, 120], arc:[-2.4, -.7], g:-80 })); });
   return 700;
@@ -573,7 +592,7 @@ const RUN = {
   fire_s:X => R.fire(X, 's'), fire_m:X => R.fire(X, 'm'), fire_l:X => R.fire(X, 'l'), fire_charge:X => R.fire_charge(X),
   ice:X => R.ice(X), wind:X => R.wind(X), hypno:X => R.hypno(X), spear:X => R.spear(X),
   heal:X => R.heal(X), rage:X => R.rage(X), clock:X => R.clock(X), mirror:X => R.mirror(X),
-  foe_claw_s:X => R.foe_claw(X, 's'), foe_claw_m:X => R.foe_claw(X, 'm'), foe_claw_l:X => R.foe_claw(X, 'l'), foe_ult:X => R.foe_ult(X), burn:X => R.burn(X),
+  foe_claw_s:X => R.foe_claw(X, 's'), foe_claw_m:X => R.foe_claw(X, 'm'), foe_claw_l:X => R.foe_claw(X, 'l'), foe_ult:X => R.foe_ult(X), foe_wail:X => R.foe_wail(X), burn:X => R.burn(X),
 };
 export const IMPLEMENTED_RECIPES = Object.freeze(Object.keys(RUN));
 /** textures each recipe uses, so they can be warmed before the first play */

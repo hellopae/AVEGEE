@@ -7,7 +7,7 @@ export const RECIPE_IDS = Object.freeze([
   'fire_s', 'fire_m', 'fire_l', 'fire_charge',
   'ice', 'wind', 'hypno', 'spear',
   'heal', 'rage', 'clock', 'mirror',
-  'foe_claw_s', 'foe_claw_m', 'foe_claw_l', 'foe_ult', 'burn',
+  'foe_claw_s', 'foe_claw_m', 'foe_claw_l', 'foe_ult', 'foe_wail', 'burn',
 ]);
 
 /** Fireball size tier from the damage the game already computed (fireDmg 40 +20 bigFire +2/level; Plerng 40+). */
@@ -121,6 +121,7 @@ export const RECIPE_META = Object.freeze({
   foe_claw_m:  { hit:170, camera:{ power:2, scope:'single', dim:false, flash:false } },
   foe_claw_l:  { hit:170, camera:{ power:3, scope:'single', dim:true,  flash:true } },
   foe_ult:     { hit:80,  camera:{ power:3, scope:'all',    dim:true,  flash:true } },
+  foe_wail:    { hit:320, camera:{ power:2, scope:'all',    dim:true,  flash:false } },   // FA2: the small foes' howl / spite (wailSwarm, curseChorus) - a wave from the foe over the whole team
   burn:        { hit:0,   camera:{ power:1, scope:'single', dim:false, flash:false } },
 });
 
@@ -143,7 +144,8 @@ export function cueImpactAt(kind, cutMs = 0, timing = DEFAULT_CUE_TIMING) {
 export const MELEE_RECIPES = new Set(['slash', 'slash_cross', 'slash_multi', 'club', 'club_big']);
 /** ms from the start of an attack pose to its contact frame: the manifest has no explicit hit frame, so use the end of the first half of the frames
  *  (6 frames [100,90,100,...] -> 290 ms). Pure; undefined/empty -> 0 (unknown). */
-export const poseContactMs = durations => Array.isArray(durations) && durations.length ? durations.slice(0, Math.ceil(durations.length / 2)).reduce((a, b) => a + b, 0) : 0;
+export const poseContactMs = (durations, contactFrame) => Array.isArray(durations) && durations.length
+  ? durations.slice(0, Number.isInteger(contactFrame) && contactFrame >= 0 ? contactFrame : Math.ceil(durations.length / 2)).reduce((a, b) => a + b, 0) : 0;   // FA2: a record that names its contact frame (modes.<mode>.contact) wins over the "first half" guess
 /** Sword swing (yama-sword.js SWORD_FRAME_MS): contact is the end of frame 4 (cut + follow-through start). */
 export const swordContactMs = frameMs => Array.isArray(frameMs) ? frameMs.slice(0, 4).reduce((a, b) => a + b, 0) : 0;
 /** start delay of a recipe so it lines up with the attacker's animation. contactMs = 0 when unknown (falls back to a small fixed lead-in). */

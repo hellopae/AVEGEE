@@ -87,7 +87,7 @@ test('EV13: a boss sheet whose standing frames face right is mirrored for the st
   assert.equal(foeAtlasFace('boss:cyberhell:boss-frontier', 'hurt'), 1);
   assert.equal(foeAtlasFace('boss:th:boss-frontier', 'idle'), 1);
   assert.equal(foeAtlasFace('crew:west:taan', 'idle'), -1);
-  assert.match(read('src/ui.js'), /face:foeAtlasFace\(key,mode\)/);
+  assert.match(read('src/ui.js'), /face:foePoseFace\(pick,foeAtlasFace\)/);   // FA2: the key / mode now come from foe-combat.js; the fallback is still foeAtlasFace
 });
 test('BT3: in the standing-with-book sheet of every zone the sideways-glance frame has the eyes of the neutral frame', () => {
   const r = spawnSync('python3', ['-I', '-c', `

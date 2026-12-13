@@ -107,3 +107,36 @@ test('F8: Nira and the Guard are looked up under the zone they stand in', () => 
   assert.match(ui, /`crew:\$\{c\.k === 'nira' \? g\.zone : c\.homeZone \|\| g\.zone\}:\$\{c\.k\}`/);
   assert.match(ui, /c\.k==='nira'&&!\(koInfo\.get\(c\.id\)\?\.pose&&\['fall','down'\]\.includes\(koInfo\.get\(c\.id\)\?\.phase\)\)\)continue/);
 });
+
+// ---- FA2 ----
+import {foeCombatKeys, resolveFoePose} from '../src/foe-combat.js';
+test('FA2: all 17 old enemy KO pictures are still picked up through the new key chooser (mobs, regional art, v2 files)', () => {
+  const {sprites} = JSON.parse(read(join(root, 'img/combat-animation-v1/manifest.json'), 'utf8'));
+  const old = Object.keys(sprites).filter(k => /^foe:.+:ko$/.test(k));
+  assert.equal(old.length, 17);
+  for (const zone of ZONES) for (const i of new Set(zone.mobs)) {
+    const art = artUrl(MOB.kinds[i].img, 'webp', zone.k), pick = resolveFoePose(sprites, foeCombatKeys(art, zone.k), ['ko']);
+    assert.equal(pick?.key + ':ko', foeKoKey(art) + ':ko', art);
+    assert.ok(hasKoPose(pick.key, sprites), art);
+  }
+});
+test('FA2: add-ko-poses.py never deletes or overwrites a :ko record that came from another folder (a many-frame enemy fall)', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'ko-keep-'));
+  try {
+    mkdirSync(join(tmp, 'img/combat-animation-v1'), {recursive:true}); mkdirSync(join(tmp, 'img/ko-pose-v1/foes'), {recursive:true}); mkdirSync(join(tmp, 'img/foe-combat-v1/mob-pret'), {recursive:true});
+    const m = JSON.parse(read(join(root, 'img/combat-animation-v1/manifest.json'), 'utf8'));
+    const fall = {src:'img/foe-combat-v1/mob-pret/ko.webp', frameWidth:512, frameHeight:512, cols:5, rows:1, anchor:[256, 484], bodyHeight:300, modes:{ko:{frames:[0, 1, 2, 3, 4], durations:[70, 70, 80, 80, 1000]}}};
+    m.sprites['foe:mob-pret:ko'] = fall;                                                              // a record of another source
+    m.sprites['boss:th:zone-boss:ko'] = {...fall, src:'img/boss-combat-v1/th/zone-boss-ko.webp'};
+    writeFileSync(join(tmp, 'img/combat-animation-v1/manifest.json'), JSON.stringify(m));
+    makeWebp(join(tmp, 'img/ko-pose-v1/foes/mob-pret.webp'), 512, 133, [10, 20, 480, 130]);      // the old single lying picture of the same key
+    makeWebp(join(tmp, 'img/ko-pose-v1/foes/mob-pho.webp'), 512, 133, [10, 20, 480, 130]);
+    const r = py(tmp, ['--root', tmp]); assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /left alone: foe:mob-pret:ko/);
+    const s = JSON.parse(readFileSync(join(tmp, 'img/combat-animation-v1/manifest.json'), 'utf8')).sprites;
+    assert.deepEqual(s['foe:mob-pret:ko'], fall, 'the fall stays');
+    assert.equal(s['boss:th:zone-boss:ko'].src, 'img/boss-combat-v1/th/zone-boss-ko.webp', 'a boss KO is not the script\'s to delete');
+    assert.equal(s['foe:mob-pho:ko'].src, 'img/ko-pose-v1/foes/mob-pho.webp', 'its own pictures are still registered');
+    assert.ok(!Object.keys(s).some(k => /^foe:mob-skeleton-west:ko$/.test(k)), 'an old record of its own folder whose file is not here is still cleared');
+  } finally { rmSync(tmp, {recursive:true, force:true}); }
+});
