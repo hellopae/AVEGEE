@@ -32,12 +32,35 @@ const flick = (t, i, k) => 0.5 + 0.5 * Math.sin(t / (170 + k * 37) + i * 2.3 + k
 const FX = {};
 const fxImg = name => {
   if (!FX[name] && typeof Image !== 'undefined') { const im = new Image(); im.src = `img/fx/${name}.webp`; FX[name] = im; }
-  const im = FX[name]; return im && im.complete && im.naturalWidth ? im : null;
+  const im = FX[name];
+  if (!im?.complete || !im.naturalWidth) return null;
+  if (!name.includes('fire')) return im;
+  if (im.clean) return im.clean;
+  // Unpremultiply the flame sheets once, before they enter the pot buffer.
+  // The additive fallback also works when a browser disallows pixel reads.
+  try {
+    const c = document.createElement('canvas');
+    c.width = im.naturalWidth;
+    c.height = im.naturalHeight;
+    const v = c.getContext('2d');
+    v.drawImage(im, 0, 0);
+    const pixels = v.getImageData(0, 0, c.width, c.height), a = pixels.data;
+    for (let j = 0; j < a.length; j += 4) {
+      const m = Math.max(a[j], a[j+1], a[j+2]);
+      a[j+3] *= Math.max(0, (m - 25) / 230);
+      if (m > 25) for (let l = 0; l < 3; l++) a[j+l] *= 255 / m;
+    }
+    v.putImageData(pixels, 0, 0);
+    im.clean = c;
+  } catch {
+    im.clean = im;
+  }
+  return im.clean;
 };
 const FLAMES = ['fx-fire-flame-a', 'fx-fire-flame-b', 'fx-fire-flame-c'];
 const SWEAT_CELLS = [0, 1, 3];      // แผ่นเหงื่อ 512×128 = 4 ช่อง 128×128: 0 หยดคู่ · 1 หยดใหญ่ · 2 กระเด็น · 3 หยดตก
 let haze = null;                    // ไอร้อน: วงแสงนุ่มวาดครั้งเดียว ใช้ซ้ำ
-registerGpuLossReset('pot-souls', () => { haze = null; bufs.length = 0; });   // T1c: blank after a GPU loss
+registerGpuLossReset('pot-souls', () => { haze = null; bufs.length = 0; for (const im of Object.values(FX)) delete im.clean; });   // T1c: blank after a GPU loss
 const hazeSprite = () => {
   if (haze !== null) return haze;
   haze = false;
@@ -83,7 +106,7 @@ export function drawPotSoul(ctx, pot, i, { px, py, U, t, reduced = false }, draw
   const mouthY = py(pot.mouthY), rxPx = Math.abs(px(pot.rx) - px(0)), ryPx = py(pot.frontY) - mouthY;
   const soulH = U * 0.085, y = py(pot.frontY) + soulH * SINK, frontPx = py(pot.frontY);
   const pulse = reduced ? 0 : Math.max(0, Math.sin(t / 190 + i * 2.1)) ** 2;       // จังหวะแดงกะพริบ ~1.2 วิ/รอบ เหลื่อมกันทีละใบ
-  const redA = reduced ? 0.22 : 0.08 + 0.58 * pulse;
+  const redA = reduced ? 0.22 : 0.08 + 0.32 * pulse;
 
   // 1) ไฟหลังตัว: แสงกองไฟในปากกระทะ + ลิ้นไฟวาดมือสามแบบซ้อนกัน (เดิมเป็นลิ่มสามเหลี่ยมโค้ดวาด ดูแปะ) — ตัดไว้ในปากกระทะ
   ctx.save();
@@ -104,7 +127,7 @@ export function drawPotSoul(ctx, pot, i, { px, py, U, t, reduced = false }, draw
   const buf = bufFor(i, Math.ceil(bw * k), Math.ceil(bh * k)), bctx = buf && buf.getContext('2d');
   const shake = reduced ? 0 : (pulse > 0.2 ? Math.sin(t / 23 + i * 5) * U * 0.0014 : 0);          // สั่นนิดตอนไฟลวก
   if (bctx) {
-    const ox = bw / 2, oy = soulH * 1.18;
+    const ox = bw / 2, oy = soulH * 1.38;
     bctx.setTransform(1, 0, 0, 1, 0, 0); bctx.clearRect(0, 0, buf.width, buf.height); bctx.setTransform(k, 0, 0, k, 0, 0);
     drawSoulAt(ox, oy, bctx);
     bctx.globalCompositeOperation = 'source-atop'; bctx.fillStyle = `rgba(255,32,20,${redA.toFixed(3)})`; bctx.fillRect(0, 0, bw, bh);

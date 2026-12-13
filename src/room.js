@@ -13,6 +13,7 @@ import { actorStanding } from './actor-recovery.js';
 import { drawYamaSword, SWORD_DURATION_MS } from './yama-sword.js?v=20261009-f2-merge-f3-f4-sala-books-mirror-art-book-art-oriverse-25d-g1-g3b';
 import { drawYamaTea, warmYamaTea, yamaTeaSleepOffset } from './yama-animation.js?v=20261015-live-v1';
 import { fitSoulName, soulNameplateWidth } from './soul-nameplate.js';
+import { drawAnimatedSprite } from './combat-sprites.js?v=night-v1';
 import { potLayout, drawPotSoul } from './pot-souls.js';
 import { TEA_SLEEP_MS, TEA_WAKE_MS, RECOVERY_LIE_MS, RECOVERY_SLEEP_MS, RECOVERY_TOTAL_MS, teaSleepPhase, teaRecoveredHp, recoveryPhase, niraRunPose, roomImageBox, sleepSpriteWidth } from './tea-recovery.js';
 import { regenMp } from './mp-regen.js';
@@ -690,7 +691,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       ctx.beginPath(); ctx.ellipse(ax, ay, U * 0.075, U * 0.028, 0, 0, 7); ctx.stroke();
     }
 
-    if (room.training && !['sala','ngiw','dab','sawan'].includes(def.k)) {
+    if (room.training && !(g.zone === 'th' && ['lokan','krata'].includes(def.k) && st?.slots?.length) && !['sala','ngiw','dab','sawan'].includes(def.k)) {
       const [x,y] = room.training, ready = inTrainingReach();
       ctx.strokeStyle = ready ? '#ffe29a' : 'rgba(255,226,154,.65)';
       ctx.beginPath(); ctx.ellipse(px(x),py(y),U*.065,U*.022,0,0,Math.PI*2); ctx.stroke();
@@ -726,6 +727,58 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         // F2 ข้อ 5: กระทะทองแดง — วิญญาณยืนในกระทะ มีไฟลุกใต้ตัว (src/pot-souls.js) · แท่นเดิมเหลือไว้เป็นจุดวางชื่อ/หลอดความคืบหน้า
         drawSchoolProps(ctx,def.k,x,y,U,g.zone);
         const pot = def.k === 'krata' ? potLayout(bgSrc) : null;
+        // These offsets are measured on the three Thai vessels and the freezer doors.
+        if (g.zone === 'th' && (pot || def.k === 'lokan') && i < 3) {
+          const mx = px(pot ? pot.cx[i] : [.376, .5, .624][i]), my = py(pot ? pot.frontY : .325);
+          const reduced = prefersReducedMotion(), time = reduced ? 0 : t + i * 530;
+          const spirit = (c, sx, sy, h) => {
+            const beat = time % 1250;
+            if (!reduced && beat < 420 && drawAnimatedSprite(c, 'foe:' + sl.soul.sp + '-th', 'hurt', sx, sy, h, beat)) return;
+            drawSoul(c, sx, sy, h, time, pot ? '#ffe0b4' : '#bfe9ff', sl.soul.sp || 7);
+          };
+          if (pot) drawPotSoul(ctx, pot, i, {px,py,U,t,reduced}, (sx,sy,c=ctx) => spirit(c,sx,sy,U*.112));
+          else {
+            ctx.save();
+            ctx.translate(mx,my);
+            ctx.beginPath();
+            rr(ctx,-.044*U,-.133*U,.088*U,.139*U,U*.009);
+            ctx.clip();
+            spirit(ctx, reduced ? 0 : Math.sin(time/34)*U*.001, 0, U*.124);
+            const ice = ctx.createLinearGradient(-.04*U,0,.04*U,0);
+            [.56,.07,.2,.06,.48].forEach((v,j) => ice.addColorStop(j/4,'rgba(134,218,255,'+v+')'));
+            ctx.fillStyle=ice;
+            ctx.fillRect(-U*.05,-U*.14,U*.1,U*.15);
+            ctx.fillStyle='#eaffffdb';
+            for(let j=0;j<39;j++) {
+              const x = Math.sin(j*23+Math.sin(time/520+j)*.14)*U*.041;
+              const y = ((time/2200+j*.618)%1-1)*.136*U;
+              ctx.beginPath();
+              ctx.arc(x,y,U*(.0007+j%3*.00054),0,Math.PI*2);
+              ctx.fill();
+            }
+            ctx.rotate(.4);
+            ctx.fillStyle='#eaffff38';
+            ctx.fillRect(-U*.051,-U*.16,U*.007,U*.2);
+            ctx.fillRect(-U*.041,-U*.16,U*.002,U*.2);
+            ctx.restore();
+          }
+          ctx.save();
+          ctx.font='bold '+Math.round(U*.023)+'px sans-serif';
+          ctx.textAlign='center';
+          ctx.textBaseline='middle';
+          const name=sl.soul.name || sl.soul.who;
+          const w=Math.min(U*.183,ctx.measureText(name).width+U*.023);
+          ctx.fillStyle='#170d18ef';
+          ctx.strokeStyle=pot?'#e6b365':'#b4ecff';
+          ctx.lineWidth=1.2;
+          rr(ctx,mx-w/2,my+U*.013,w,U*.042,U*.012);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle=pot?'#fff0ca':'#e3f8ff';
+          ctx.fillText(name,mx,my+U*.035,w-U*.015);
+          ctx.restore();
+          return;
+        }
         if (pot) drawPotSoul(ctx, pot, i, { px, py, U, t, reduced:prefersReducedMotion() }, (sx, sy, c = ctx) => drawSoul(c, sx, sy, U * SOUL_H, t + sl.soul.id * 200, punishmentLevel(sl.intensity).color, sl.soul.sp || 7));
         else drawSoul(ctx, x, y, U * SOUL_H, t + sl.soul.id * 200, punishmentLevel(sl.intensity).color, sl.soul.sp || 7);
         chains(x,y);
@@ -854,7 +907,9 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
 
     if (st && st.crewK && room.crew) {
       const c = g.crewOf(st.crewK);
-      const guard = def.k === 'krata' && c?.k !== 'plerng' ? [.42,.74] : room.guard || [room.crew[0] + (['sawan','tarang','ngiw','dab'].includes(def.k) ? 0.13 : 0), room.crew[1]];
+      const guard = g.zone === 'th' && def.k === 'krata' && c?.k === 'plerng' ? [.43,.49]
+        : g.zone === 'th' && def.k === 'lokan' && c?.k === 'taan' ? [.432,.54]
+        : def.k === 'krata' && c?.k !== 'plerng' ? [.42,.74] : room.guard || [room.crew[0] + (['sawan','tarang','ngiw','dab'].includes(def.k) ? 0.13 : 0), room.crew[1]];
       if (actorStanding(c) && !c.self && keeperPresent(g, st)) acts.push({ y: guard[1], fn: () => {
         const x = px(guard[0]), y = py(guard[1]);
         drawStandee(ctx, 'crew-' + c.k, x, y, U * CREW_H * characterScale(c.k), t, c.glyph, room.crew[0] < room.act[0] ? 1 : -1);

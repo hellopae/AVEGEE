@@ -23,7 +23,7 @@ export const mapWorkerHeight = (adultHeight=82) => mapActorHeight('yama', adultH
 
 /** FB3-BT7 (owner 26 Nov: "Boon looks a little too big, make him smaller"): a battle-only trim on top of CHARACTER_SCALE, so the map / rooms / cutscenes keep Boon's size.
  *  Boon's drawing is the widest of the team (lotus, robe, horns), so at the same visible height he reads bigger than Plerng / Kan: 7 % shorter on the battle stage. */
-export const BATTLE_TRIM = Object.freeze({ boon:.93 });
+export const BATTLE_TRIM = Object.freeze({ boon:.93, nira:.9 });
 export const battleTrim = (key='adult') => BATTLE_TRIM[key.replace(/^.*:/,'').replace(/^crew-/,'')] ?? 1;
 
 /** B1-BT6 (owner 3 Dec, outlines drawn on b1 / b2 / b4: "make Yomathat and Hanuman bigger like the picture"): a battle-only enlargement applied AFTER the team fit below, on top of CHARACTER_SCALE.

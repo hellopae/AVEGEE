@@ -38,6 +38,12 @@ export function scaleEncounter(battle, count) {
     if (b.atk) b.atk = b.atk.map(v => Math.max(1, Math.round(v * atkK)));
   }
   const source = ordinary || (boss && { ...boss, boss:false, hp:Math.max(1,Math.round(boss.maxHp / 4)), maxHp:Math.max(1,Math.round(boss.maxHp / 4)) });
+  // Solo zone bosses use a scaled attendant. Do not copy the boss's name,
+  // sprite or signature skill into the attendant slot on a large-team rematch.
+  if (battle.kind === 'zoneBoss' && !ordinary && source) {
+    if (battle.zone === 'th') Object.assign(source, {sp:'mob-pret', who:'เปรต', skills:[]});
+    if (battle.zone === 'cyberhell') Object.assign(source, {sp:'mob-cyber-guard', who:'อสูรโล่ม่วง', skills:[]});
+  }
   // Breach additions belong only to its boss wave; preserve earlier story waves.
   const adds = profile.kind === 'breach' && !boss ? 0 : profile.adds;
   if (source) for (let i=0;i<adds;i++) battle.foes.push({ ...source, id:`c1-${wave}-${i}`, stun:0, confuse:0, speed:Math.min(8,source.speed || 8) });

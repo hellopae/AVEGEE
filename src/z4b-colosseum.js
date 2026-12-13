@@ -44,7 +44,7 @@ const atkOf = n => [14 + n, 22 + n];
 /** the move of a bout as a rulebook entry (boss-skills.js): announced one turn ahead, TH + EN, a card for the group moves */
 const skillOf = b => Object.freeze([Object.freeze({ id:`colMove${b.n}`, kind:b.group ? 'groupHit' : 'heavyHit', warn:1, power:b.group ? .7 : 1.6, name:L2(b.move.th, b.move.en),
   warnText:MOVE_TEXT[b.n].warn,
-  useText:MOVE_TEXT[b.n].use, when:{ firstAct:3, everyActs:4 }, ...(b.group ? { image:COL.card(b.n) } : {}) })]);
+  useText:MOVE_TEXT[b.n].use, when:{ firstAct:3, everyActs:4 }, image:COL.card(b.n) })]);
 const speaker = b => b.speaker || b.name;
 /** ZONE_EVENTS rows (data.js appends them to Zone 3's list: the walk of Frontier 3-4 starts there) */
 export const COL_EVENTS = Object.freeze(BOUTS.map(b => ({ k:COL.key(b.n), atCases:999, mode:'single', gate:true, colBout:b.n,

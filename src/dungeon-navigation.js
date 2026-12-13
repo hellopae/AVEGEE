@@ -1,8 +1,30 @@
 // Pixel mask navigation. No DOM or game state; positions remain normalized {x,y} in saves.
-export function createFrontierNavigation({cols,rows,runs},corridor) {
+export function createFrontierNavigation({cols,rows,runs},corridor,footprint=0) {
   const cells=new Uint8Array(cols*rows);let offset=0,on=0;
   for(const run of runs){if(on)cells.fill(1,offset,offset+run);offset+=run;on^=1;}
   if(offset!==cells.length)throw new Error('Invalid frontier mask dimensions');
+  // Inset both banks before building the flood fill. The centre of a character
+  // can be on a road pixel while the outside foot is already through a railing.
+  // Two sliding windows, so the cost is independent of the footprint size.
+  function inset() {
+    const surface = cells.slice();
+    const pass = (lines, length, stride, radius) => {
+      const old = surface.slice();
+      for (let line=0; line<lines; line++) {
+        const start = stride === 1 ? line*cols : line;
+        let sum = 0;
+        for (let x=0; x<length+radius; x++) {
+          if (x<length) sum += old[start+x*stride];
+          if (x>2*radius) sum -= old[start+(x-2*radius-1)*stride];
+          if (x>=radius) surface[start+(x-radius)*stride] = Number(sum===2*radius+1);
+        }
+      }
+    };
+    pass(rows,cols,1,footprint);
+    pass(cols,rows,cols,Math.ceil(footprint/2));
+    return surface;
+  }
+  const interior = footprint ? inset() : null;
   const index=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[0]>=0&&p[1]>=0&&p[0]<1&&p[1]<1?Math.floor(p[1]*rows)*cols+Math.floor(p[0]*cols):-1;
   const point=i=>[(i%cols+.5)/cols,(Math.floor(i/cols)+.5)/rows];
   const neighbors=(i,fn)=>{const x=i%cols;if(x)fn(i-1);if(x<cols-1)fn(i+1);if(i>=cols)fn(i-cols);if(i<cells.length-cols)fn(i+cols);};
@@ -30,7 +52,9 @@ export function createFrontierNavigation({cols,rows,runs},corridor) {
     for(let i=0;i<cells.length;i++)if(allowed(i,limit)){const q=point(i),d=((q[0]-target[0])*cols)**2+((q[1]-target[1])*rows)**2;if(d<dist){dist=d;best=i;}}
     return best<0?null:point(best);
   }
-  function clear(a,b,limit=1){
+  function clear(a,b,limit=1,margin=null){
+    const valid=i=>allowed(i,limit)&&(!margin||margin[i]);
+    if(margin&&(!valid(index(a))||!valid(index(b))))return false;
     if(!walkable(a,limit)||!walkable(b,limit))return false;
     let x=Math.floor(a[0]*cols),y=Math.floor(a[1]*rows);
     const endX=Math.floor(b[0]*cols),endY=Math.floor(b[1]*rows),dx=(b[0]-a[0])*cols,dy=(b[1]-a[1])*rows;
@@ -39,10 +63,10 @@ export function createFrontierNavigation({cols,rows,runs},corridor) {
     while(x!==endX||y!==endY){
       if(x===endX)mx=Infinity;if(y===endY)my=Infinity;
       if(Math.abs(mx-my)<1e-12){
-        if(!allowed(y*cols+x+sx,limit)||!allowed((y+sy)*cols+x,limit))return false;
+        if(!valid(y*cols+x+sx)||!valid((y+sy)*cols+x))return false;
         x+=sx;y+=sy;mx+=tx;my+=ty;
       }else if(mx<my){x+=sx;mx+=tx;}else{y+=sy;my+=ty;}
-      if(x<0||y<0||x>=cols||y>=rows||!allowed(y*cols+x,limit))return false;
+      if(x<0||y<0||x>=cols||y>=rows||!valid(y*cols+x))return false;
     }
     return true;
   }
@@ -88,15 +112,24 @@ export function createFrontierNavigation({cols,rows,runs},corridor) {
     return p;
   }
   function path(from,to,limit=1){
+    // Prefer full foot clearance. Some hand-painted bridges have a single
+    // narrow span. A blocked inset must never make an exit unreachable.
+    if(interior && interior[index(from)] && interior[index(to)]) {
+      const safe=route(from,to,limit,interior);
+      if(safe.length)return safe;
+    }
+    return route(from,to,limit,null);
+  }
+  function route(from,to,limit,margin){
     if(!walkable(from,limit)||!walkable(to,limit))return [];
-    if(clear(from,to,limit))return [to];
+    if(clear(from,to,limit,margin))return [to];
     const start=index(from),end=index(to),parent=new Int32Array(cells.length);parent.fill(-1);
     let h=0,t=0;queue[t++]=start;parent[start]=start;
-    while(h<t&&parent[end]<0){const i=queue[h++];neighbors(i,j=>{if(parent[j]<0&&allowed(j,limit)){parent[j]=i;queue[t++]=j;}});}
+    while(h<t&&parent[end]<0){const i=queue[h++];neighbors(i,j=>{if(parent[j]<0&&allowed(j,limit)&&(!margin||margin[j])){parent[j]=i;queue[t++]=j;}});}
     if(parent[end]<0)return [];
     const raw=[to];for(let i=end;i!==start;){i=parent[i];raw.push(point(i));}raw.reverse();
     const result=[];let at=from,k=0;
-    while(k<raw.length){let last=k;for(let j=k+1;j<raw.length;j++){if(!clear(at,raw[j],limit))break;last=j;}result.push(raw[last]);at=raw[last];k=last+1;}
+    while(k<raw.length){let last=k;for(let j=k+1;j<raw.length;j++){if(!clear(at,raw[j],limit,margin))break;last=j;}result.push(raw[last]);at=raw[last];k=last+1;}
     return result;
   }
   return {cols,rows,cells,cellProgress,index,point,walkable,progress,snap,clear,move,path};

@@ -46,6 +46,7 @@ const SPECIAL = Object.freeze({
 /** Tier (units of the team's adult height) for one enemy picture. Unknown pictures are treated as ordinary ghosts, never as bosses. */
 export function foeUnits(src, { boss = false } = {}) {
   const key = spriteKey(src).replace(/^(.*?)(-profile)$/, '$1');
+  if (key === 'zone-boss-west' || /^boss zone3/i.test(key)) return FOE_TIER.giant;
   if (Object.hasOwn(SPECIAL, key)) return SPECIAL[key];
   if (/^(hero-boss|zone-boss|boss zone\d)/i.test(key)) return FOE_TIER.bigBoss;
   if (/^(boss-frontier|boss-tester)/.test(key)) return FOE_TIER.bigBoss;
