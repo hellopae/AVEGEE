@@ -25,6 +25,7 @@ export function loadPoseCatalog() {
   if (!poseCatalog && !poseRequest) void whenPoseCatalogReady();
   return poseCatalog;
 }
+const reducedMotion=()=>!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const images=new Map();
 function imageFor(src){
  let r=images.get(src);if(!r||r.failed&&Date.now()-r.failed>10000){
@@ -39,7 +40,9 @@ export function poseFrame(elapsed,frames,durations,loop=false){
  for(let i=0;i<frames.length;i++){if(t<durations[i])return frames[i];t-=durations[i];}
  return frames.at(-1);
 }
-function recordFor(key,mode){const c=loadPoseCatalog();return c&&(c[key+':'+mode]||c[key]);}
+/** The record of `key` for `mode`: a sheet of its own (`<key>:<mode>`, e.g. foe:mob-pret:heavy) first, else the shared sheet `<key>`. */
+export function poseRecord(catalog,key,mode){return catalog&&(catalog[key+':'+mode]||catalog[key]);}
+function recordFor(key,mode){return poseRecord(loadPoseCatalog(),key,mode);}
 export function drawAnimatedSprite(ctx,key,mode,x,y,h,elapsed,face=1){
  const rec=recordFor(key,mode),anim=rec?.modes?.[mode];if(!anim)return false;
  const image=imageFor(rec.src);if(!image)return false;
@@ -84,7 +87,7 @@ export async function mountCombatSprites(stage,entries){
   for(const a of actors){
    const rec=recordFor(a.key,a.mode),anim=rec?.modes?.[a.mode];if(!rec||!anim)continue;
    if(a.mode==='hurt'&&now<(a.startedAt||0))continue;   // O2: a hurt pose held back until a cutscene card clears — the stand-up stays meanwhile
-   const elapsed=now-(a.startedAt||0);
+   const elapsed=a.mode==='ko'&&reducedMotion()?1e9:now-(a.startedAt||0);   // reduced motion: the fall is not played, the lying pose is shown at once
    const isYamaHurt=a.mode==='hurt'&&a.key.startsWith('yama:');
    const atlasFrame=poseFrame(elapsed,anim.frames,anim.durations,!!anim.loop);
    // A held pose keeps its pixels and placement until the pose or geometry changes.

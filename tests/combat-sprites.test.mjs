@@ -43,3 +43,73 @@ test('the cliff stays solid outside the new painted stairs',()=>{
 test('new lava stairs and lower landing are continuously walkable, without walking through an overlay tree',()=>{
  for(const [a,b] of [[[1060,1000],[1110,1090]],[[1110,1090],[1460,1000]]])for(let i=0;i<=24;i++){const t=i/24,x=a[0]*(1-t)+b[0]*t,y=a[1]*(1-t)+b[1]*t;assert.equal(townContains(x,y),true,`${x},${y}`);}
 });
+
+// ---- FA2: enemy pose keys / modes (src/foe-combat.js) ----
+import {poseRecord} from '../src/combat-sprites.js';
+import {foeCombatKeys,foeModeChain,resolveFoePose,foePoseFace,foeContactMs} from '../src/foe-combat.js';
+import {foeAtlasFace} from '../src/battle-facing.js';
+/** the real manifest + record borrowed from a crew sheet for an enemy that has no drawing yet (test only - the real manifest is not touched) */
+const borrowed=(key,mode,from='crew:th:taan',extra={})=>{const r=structuredClone(records[from]),m=r.modes[mode==='ko'?'attack':mode]||Object.values(r.modes)[0];return {[key]:{...r,modes:{[mode]:{...m,...extra}}}};};
+test('FA2: an enemy gets a key from its STANDING picture: boss, hypnotised crew, then foe:<stem> (mobs, souls, event bosses)',()=>{
+ assert.deepEqual(foeCombatKeys('img/zone-boss-v2.webp','th'),['boss:th:zone-boss','foe:zone-boss']);
+ assert.deepEqual(foeCombatKeys('img/mob-pret.webp?v=1','th'),['foe:mob-pret']);
+ assert.deepEqual(foeCombatKeys('img/Asia/mob-gaki-asia.webp','asia'),['foe:mob-gaki-asia']);
+ assert.deepEqual(foeCombatKeys('img/souls-named/soul-pol-v2.webp','th'),['foe:soul-pol']);
+ assert.deepEqual(foeCombatKeys('img/Thai/spirit-worker-th-v3.webp','th'),['foe:spirit-worker-th']);
+ assert.deepEqual(foeCombatKeys('img/z1-events/boss-hanuman-th.webp','th'),['foe:boss-hanuman-th']);
+ assert.deepEqual(foeCombatKeys('img/West/crew-dam-west.webp','west',true),['crew:west:dam','foe:crew-dam-west'],'a hypnotised teammate: his own atlas first');
+ assert.deepEqual(foeCombatKeys('img/West/crew-dam-west.webp','west',false),['foe:crew-dam-west'],'not marked controlled: as before');
+ assert.deepEqual(foeCombatKeys('',"th"),[]);
+});
+test('FA2: record lookup per mode: <key>:<mode> first, then the shared sheet <key>',()=>{
+ const cat={'foe:a:heavy':{modes:{heavy:{}}},'foe:a':{modes:{attack:{}}}};
+ assert.equal(poseRecord(cat,'foe:a','heavy'),cat['foe:a:heavy']);assert.equal(poseRecord(cat,'foe:a','attack'),cat['foe:a']);assert.equal(poseRecord(null,'foe:a','attack'),null);
+});
+test('FA2: mode chain: ko > hurt > skill pose > group > heavy > attack > idle; a missing sheet falls back to the next',()=>{
+ assert.deepEqual(foeModeChain({down:true,struck:true,attacking:true}),['ko']);
+ assert.deepEqual(foeModeChain({struck:true,attacking:true}),['hurt','idle']);
+ assert.deepEqual(foeModeChain({}),['idle']);
+ assert.deepEqual(foeModeChain({attacking:true}),['attack','idle']);
+ assert.deepEqual(foeModeChain({attacking:true,skill:{id:'wailSwarm',kind:'groupHit',phase:'use'},ultimate:{skill:'wailSwarm',noCard:true}}),['wailSwarm','group','attack','idle']);
+ assert.deepEqual(foeModeChain({attacking:true,skill:{id:'frenzyBlow',kind:'heavyHit',phase:'use'},ultimate:null}),['frenzyBlow','heavy','attack','idle'],'heavyHit makes no b.ultimate - it is still the heavy pose');
+ assert.deepEqual(foeModeChain({attacking:true,skill:{id:'frenzyBlow',kind:'heavyHit',phase:'warn'},ultimate:null}),['attack','idle'],'a WARNING turn strikes as usual');
+ assert.deepEqual(foeModeChain({attacking:true,skill:null,ultimate:{name:'old rhythm'}}),['group','attack','idle'],'an unwarned boss ultimate (no skill id) hits the whole team');
+ assert.deepEqual(foeModeChain({attacking:true,skill:{id:'summon1',kind:'summon',phase:'use'},ultimate:null}),['summon1','attack','idle'],'a summon / heal is no group or heavy blow');
+});
+test('FA2: resolveFoePose picks the first drawn mode; heavy / group fall back to attack; no sheet at all = null (old behaviour)',()=>{
+ const keys=['boss:th:zone-boss','foe:zone-boss'];
+ assert.equal(resolveFoePose(records,keys,['group','attack'])?.mode,'attack','no group sheet yet: the boss keeps its old attack');
+ const cat={...records,...borrowed('boss:th:zone-boss:group','group','boss:th:zone-boss')};
+ const g=resolveFoePose(cat,keys,['group','attack']);assert.deepEqual([g.key,g.mode],['boss:th:zone-boss','group']);
+ assert.equal(resolveFoePose(cat,keys,['heavy','attack'])?.mode,'attack');
+ assert.equal(resolveFoePose(records,['foe:mob-pret'],['group','heavy','attack','idle']),null,'a mob with no drawn sheet: null -> the standing picture lunges like before');
+ assert.equal(resolveFoePose(null,keys,['attack']),null);
+ const mobCat=borrowed('foe:mob-pret:attack','attack');
+ assert.equal(resolveFoePose(mobCat,['foe:mob-pret'],['group','heavy','attack','idle']).mode,'attack','only an attack sheet drawn: heavy and group fall back to it');
+ const wrong=borrowed('foe:mob-pret:heavy','attack');
+ assert.equal(resolveFoePose({...mobCat,...wrong},['foe:mob-pret'],['heavy','attack']).mode,'attack','a record filed as :heavy that holds no heavy mode does not count');
+ const h2=borrowed('foe:mob-pret:heavy','heavy','crew:th:taan');assert.equal(resolveFoePose({...mobCat,...h2},['foe:mob-pret'],['heavy','attack']).mode,'heavy');
+});
+test('FA2: KO: the new <key>:ko and the 17 old foe:<stem>:ko pictures are both found; a boss can have one',()=>{
+ const old=Object.keys(records).filter(k=>/^foe:.+:ko$/.test(k));assert.equal(old.length,17);
+ for(const k of old){const stem=k.slice(4,-3);const pick=resolveFoePose(records,[`foe:${stem}`],['ko']);assert.deepEqual([pick?.key,pick?.mode],[`foe:${stem}`,'ko'],k);}
+ const cat={...records,...borrowed('boss:th:zone-boss:ko','ko','boss:th:zone-boss')};
+ assert.equal(resolveFoePose(cat,foeCombatKeys('img/zone-boss-v2.webp','th'),['ko'])?.key,'boss:th:zone-boss');
+ assert.equal(resolveFoePose(records,foeCombatKeys('img/zone-boss-v2.webp','th'),['ko']),null,'no boss KO drawn yet: the fade-and-sink stays');
+});
+test('FA2: facing: a new enemy sheet is drawn facing left (1); a borrowed crew sheet is mirrored (-1); a record can say face',()=>{
+ assert.equal(foePoseFace({key:'foe:mob-pret',mode:'attack',rec:{}},foeAtlasFace),1);
+ assert.equal(foePoseFace({key:'crew:west:dam',mode:'attack',rec:{}},foeAtlasFace),-1);
+ assert.equal(foePoseFace({key:'foe:mob-pret',mode:'attack',rec:{face:-1}},foeAtlasFace),-1);
+ assert.equal(foePoseFace({key:'foe:mob-pret',mode:'ko',rec:{}},foeAtlasFace),1,'KO of a foe: as drawn (it was never mirrored)');
+});
+test('FA2: one contact number: a named contact frame is used as it is; unnamed records keep the old rules',()=>{
+ const d=[100,90,100,120,100,140];
+ assert.equal(poseContactMs(d),290,'old rule unchanged');assert.equal(strikeTime(d),410,'old rule unchanged');
+ assert.equal(poseContactMs(d,4),410);assert.equal(strikeTime(d,4),410,'named frame 4: the picture, the effect and the camera all say 410');
+ assert.equal(foeContactMs({modes:{attack:{durations:d,contact:4}}},'attack'),410);assert.equal(foeContactMs({modes:{attack:{durations:d}}},'attack'),null);
+ assert.equal(poseContactMs([],2),0);assert.equal(strikeTime([],2),null);
+ assert.equal(strikeTime([100,100],9),100,'a contact frame past the end is clamped to the last frame');
+});
+import {poseContactMs} from '../src/battle-fx-map.js';
+import {strikeTime} from '../src/battle-camera.js';

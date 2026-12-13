@@ -230,6 +230,8 @@ html.defend-shield-art .defend-shield::before,html.defend-shield-art .defend-shi
   animation:none!important;
   opacity:.45;
 }
+/* FA2: a drawn KO (foe-ko-atlas) is the whole fall - the standing picture under it is neither dimmed nor sunk, so nothing doubles while the sheet loads or plays */
+.arena.combat-arena .fig.foe.foe-ko-atlas > img:not(.fx){opacity:1;translate:none;animation:none!important}
 .arena.combat-arena .fig.foe.foe-ko-fallback > img:not(.fx){
   translate:0 8px;
 }

@@ -3,6 +3,7 @@
 
 Drop one picture per figure in  img/ko-pose-v1/<zone>/<key>.webp   (zone = th asia west cyberhell · key = yama taan kan dam boon plerng guard nira)
 and run  python3 scripts/add-ko-poses.py   - it writes the `:ko` record of each picture that exists (and removes the `:ko` record of one that is gone).
+It only ever touches records whose picture is in img/ko-pose-v1/; a `:ko` record of another source (scripts/add-foe-combat.py) is left alone and wins its key.
 The game (battle-ko.js + combat-sprites.js) draws a record `<key>:ko`.
 Without a record, teammates tilt and defeated foes fade and sink.
 
@@ -35,6 +36,11 @@ TEAM_BODY_HEIGHT = {
 }
 FOE_LENGTH_FACTOR = 1.08  # visible lying width / visible standing height
 MANIFEST = 'img/combat-animation-v1/manifest.json'
+
+
+def managed(record):
+    """True when the record's picture lives in the folder this script owns (img/ko-pose-v1/)."""
+    return str(record.get('src', '')).startswith(DIR + '/')
 
 
 def record_key(zone, key):
@@ -73,18 +79,26 @@ def build(root):
     path = root / MANIFEST
     m = json.loads(path.read_text())
     sprites = m['sprites']
-    for k in [k for k in sprites if k.endswith(':ko')]:
+    # FA2: only the `:ko` records THIS script made (their picture is in img/ko-pose-v1/) are cleared and rebuilt. A `:ko` record from anywhere else (e.g. a many-frame fall
+    # registered by scripts/add-foe-combat.py from img/foe-combat-v1/ or img/boss-combat-v1/) is never deleted, and is never overwritten by a single lying picture of the same key.
+    for k in [k for k in sprites if k.endswith(':ko') and managed(sprites[k])]:
         del sprites[k]
-    added = []
+    added, kept = [], []
+
+    def put(key, entry):
+        if key in sprites:
+            kept.append(key)      # a record of another source holds this key: it wins
+        else:
+            sprites[key] = entry; added.append(key)
     for zone in ZONES:
         for key in KEYS:
             e = entry_for(root, zone, key, sprites)
             if e:
-                sprites[record_key(zone, key)] = e; added.append(record_key(zone, key))
+                put(record_key(zone, key), e)
     for f in sorted((root / DIR / 'foes').glob('*.webp')):
-        key = f'foe:{f.stem}:ko'
-        sprites[key] = pose_entry(root, f)
-        added.append(key)
+        put(f'foe:{f.stem}:ko', pose_entry(root, f))
+    if kept:
+        print(f'{len(kept)} key(s) already hold a record from another source, left alone:', ', '.join(kept))
     return m, added, path
 
 

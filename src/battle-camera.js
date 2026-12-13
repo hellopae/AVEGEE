@@ -41,9 +41,10 @@ export function viewTransform(W, H, z, cx, cy) {
 
 /** Contact time of a drawn attack animation (ms from its start). The manifest has no explicit hit frame, so the strike is taken at the
  *  start of the frame ~55 % of the way through the sequence (e.g. 6 frames -> frame 4). Used to line the camera impact up with combat-sprites. */
-export function strikeTime(durations) {
+export function strikeTime(durations, contactFrame) {
   if (!Array.isArray(durations) || !durations.length) return null;
-  const idx = Math.min(durations.length - 1, Math.max(1, Math.ceil(durations.length * .55)));
+  // FA2: a record that names its contact frame (modes.<mode>.contact) is used as it is - the same number the drawn pose and the effect use
+  const idx = Number.isInteger(contactFrame) && contactFrame >= 0 ? Math.min(durations.length - 1, contactFrame) : Math.min(durations.length - 1, Math.max(1, Math.ceil(durations.length * .55)));
   return durations.slice(0, idx).reduce((a, b) => a + b, 0);
 }
 

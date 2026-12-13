@@ -1,0 +1,118 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {mkdtempSync, mkdirSync, cpSync, readFileSync, writeFileSync, rmSync, existsSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {foeCombatKeys, resolveFoePose} from '../src/foe-combat.js';
+import {RECIPE_IDS, RECIPE_META} from '../src/battle-fx-map.js';
+import {IMPLEMENTED_RECIPES} from '../src/battle-fx.js';
+
+// FA2: scripts/add-foe-combat.py registers drawn enemy sheets without touching any other record; the arena then finds them.
+const root = new URL('..', import.meta.url).pathname;
+const py = (cwd, args) => spawnSync('python3', ['-I', join(root, 'scripts/add-foe-combat.py'), ...args], {encoding:'utf8', cwd});
+const sheet = (file, w, h) => { mkdirSync(join(file, '..'), {recursive:true}); spawnSync('python3', ['-I', '-c', `
+from PIL import Image
+im=Image.new('RGBA',(${w},${h}),(0,0,0,0)); im.paste((200,80,60,255),(10,10,60,60))
+im.save(${JSON.stringify(file)})`], {encoding:'utf8'}); };
+const rec = (cols, rows, modes, extra = {}) => ({frameWidth:512, frameHeight:512, cols, rows, anchor:[256, 484], bodyHeight:350, modes, ...extra});
+const D6 = [100, 90, 100, 120, 100, 140], D8 = [120, 120, 110, 120, 140, 120, 110, 120], KO = [70, 70, 80, 80, 1000];
+function workspace() {
+  const tmp = mkdtempSync(join(tmpdir(), 'fc-'));
+  for (const f of ['img/combat-animation-v1/manifest.json', 'src/combat-sprites.js', 'index.html']) { mkdirSync(join(tmp, f, '..'), {recursive:true}); cpSync(join(root, f), join(tmp, f)); }
+  mkdirSync(join(tmp, 'docs/art-reviews/fa1'), {recursive:true});
+  return tmp;
+}
+const manifestOf = tmp => JSON.parse(readFileSync(join(tmp, 'img/combat-animation-v1/manifest.json'), 'utf8')).sprites;
+
+test('FA2 script: sheets become one record per mode, other records stay byte-identical, the manifest query is bumped, and the arena finds them', () => {
+  const tmp = workspace();
+  try {
+    sheet(join(tmp, 'img/foe-combat-v1/mob-pret/attack.webp'), 2048, 1024);        // attack 0-5 + hurt 6-7
+    sheet(join(tmp, 'img/foe-combat-v1/mob-pret/group.webp'), 2048, 1024);
+    sheet(join(tmp, 'img/foe-combat-v1/mob-pret/ko.webp'), 2560, 512);
+    sheet(join(tmp, 'img/foe-combat-v1/soul-pol/ko.webp'), 2560, 512);
+    sheet(join(tmp, 'img/boss-combat-v1/th/zone-boss-group.webp'), 2048, 1024);
+    writeFileSync(join(tmp, 'docs/art-reviews/fa1/records.json'), JSON.stringify({
+      'foe:mob-pret:attack': rec(4, 2, {attack:{frames:[0, 1, 2, 3, 4, 5], durations:D6}, hurt:{frames:[6, 7], durations:[200, 220]}}),
+      'foe:mob-pret:group': rec(4, 2, {group:{frames:[0, 1, 2, 3, 4, 5, 6, 7], durations:D8, contact:4}}),
+      'foe:mob-pret:ko': rec(5, 1, {ko:{frames:[0, 1, 2, 3, 4], durations:KO}}),
+      'foe:soul-pol:ko': rec(5, 1, {ko:{frames:[0, 1, 2, 3, 4], durations:KO}}, {face:'right'}),
+      'boss:th:zone-boss:group': rec(4, 2, {group:{frames:[0, 1, 2, 3, 4, 5, 6, 7], durations:D8}}),
+    }));
+    const before = manifestOf(tmp), r = py(tmp, ['--root', tmp]); assert.equal(r.status, 0, r.stdout + r.stderr);
+    const s = manifestOf(tmp);
+    for (const [k, v] of Object.entries(before)) if (!['foe:mob-pret:ko'].includes(k)) assert.deepEqual(s[k], v, `${k} is not the script's`);   // (foe:mob-pret:ko existed? see below)
+    assert.deepEqual(Object.keys(s).filter(k => !(k in before)).sort(),
+      ['boss:th:zone-boss:group', 'foe:mob-pret:attack', 'foe:mob-pret:group', 'foe:mob-pret:hurt', 'foe:soul-pol:ko'].filter(k => !(k in before)).sort());
+    assert.deepEqual(s['foe:mob-pret:attack'].modes, {attack:{frames:[0, 1, 2, 3, 4, 5], durations:D6, contact:4}}, 'contact written: ~55% frame by default');
+    assert.deepEqual(s['foe:mob-pret:hurt'].modes, {hurt:{frames:[6, 7], durations:[200, 220]}});
+    assert.equal(s['foe:mob-pret:hurt'].src, 'img/foe-combat-v1/mob-pret/attack.webp', 'the same sheet');
+    assert.equal(s['foe:mob-pret:group'].modes.group.contact, 4, 'a named contact frame is kept');
+    assert.equal(s['boss:th:zone-boss:group'].modes.group.contact, 4, 'group default = the middle frame');
+    assert.equal(s['foe:soul-pol:ko'].face, -1); assert.equal(s['foe:mob-pret:ko'].face, undefined, 'face 1 (left) is the default and is not written');
+    assert.deepEqual(s['foe:soul-pol:ko'].modes.ko, {frames:[0, 1, 2, 3, 4], durations:KO});
+    assert.equal(s['boss:th:zone-boss'].modes.attack.frames.length, 6, 'the boss own sheet is untouched');
+    // what the arena sees
+    assert.equal(resolveFoePose(s, foeCombatKeys('img/mob-pret.webp', 'th'), ['group', 'heavy', 'attack']).mode, 'group');
+    assert.equal(resolveFoePose(s, foeCombatKeys('img/mob-pret.webp', 'th'), ['heavy', 'attack']).mode, 'attack', 'no heavy sheet: falls back to attack');
+    assert.equal(resolveFoePose(s, foeCombatKeys('img/mob-pret.webp', 'th'), ['hurt']).mode, 'hurt');
+    assert.equal(resolveFoePose(s, foeCombatKeys('img/souls-named/soul-pol-v2.webp', 'th'), ['ko']).key, 'foe:soul-pol');
+    assert.equal(resolveFoePose(s, foeCombatKeys('img/zone-boss-v2.webp', 'th'), ['group', 'attack']).mode, 'group');
+    // cache busting
+    const cs = readFileSync(join(tmp, 'src/combat-sprites.js'), 'utf8'), ix = readFileSync(join(tmp, 'index.html'), 'utf8');
+    const tag = cs.match(/manifest\.json\?v=[\w.-]*?(-fc[0-9a-f]{8})'/)?.[1];
+    assert.ok(tag, 'the manifest URL carries the new tag');
+    assert.equal((ix.match(new RegExp(`combat-sprites\\.js\\?v=[^"]*${tag}"`, 'g')) || []).length, 2, 'both import-map entries of combat-sprites.js');
+    assert.match(cs, /manifest\.json\?v=night-v1-p9[\w-]+-fc[0-9a-f]{8}'/);
+    // a second run changes nothing and does not stack tags
+    const again = py(tmp, ['--root', tmp]); assert.equal(again.status, 0);
+    assert.deepEqual(manifestOf(tmp), s); assert.equal(readFileSync(join(tmp, 'src/combat-sprites.js'), 'utf8').match(/-fc[0-9a-f]{8}/g).length, 1);
+  } finally { rmSync(tmp, {recursive:true, force:true}); }
+});
+
+test('FA2 script: a sheet with no measurements, or one that does not fit them, stops the run and writes nothing', () => {
+  const tmp = workspace();
+  try {
+    const manifest = readFileSync(join(tmp, 'img/combat-animation-v1/manifest.json'), 'utf8');
+    sheet(join(tmp, 'img/foe-combat-v1/mob-pret/attack.webp'), 2048, 1024);
+    sheet(join(tmp, 'img/foe-combat-v1/soul-pol/ko.webp'), 2560, 400);         // wrong height
+    writeFileSync(join(tmp, 'docs/art-reviews/fa1/records.json'), JSON.stringify({'foe:soul-pol:ko': rec(5, 1, {ko:{frames:[0, 1, 2, 3, 9], durations:KO}})}));
+    const r = py(tmp, ['--root', tmp]); assert.equal(r.status, 1);
+    assert.match(r.stdout, /PROBLEM .*mob-pret\/attack\.webp: no measurements for foe:mob-pret:attack/);
+    assert.match(r.stdout, /PROBLEM .*soul-pol\/ko\.webp: picture is 2560x400/);
+    assert.match(r.stdout, /frame 9 is outside/);
+    assert.equal(readFileSync(join(tmp, 'img/combat-animation-v1/manifest.json'), 'utf8'), manifest, 'nothing written');
+    assert.equal(py(tmp, ['--root', tmp, '--check']).status, 1);
+  } finally { rmSync(tmp, {recursive:true, force:true}); }
+});
+
+test('FA2 script: no sheets = nothing to do, the manifest is not even rewritten', () => {
+  const tmp = workspace();
+  try {
+    const before = readFileSync(join(tmp, 'img/combat-animation-v1/manifest.json'), 'utf8'), r = py(tmp, ['--root', tmp]);
+    assert.equal(r.status, 0); assert.match(r.stdout, /^0 record\(s\)/); assert.equal(readFileSync(join(tmp, 'img/combat-animation-v1/manifest.json'), 'utf8'), before);
+  } finally { rmSync(tmp, {recursive:true, force:true}); }
+});
+
+test('FA2: the real manifest is untouched by this branch (no foe sheet is registered yet) and the foe_wail effect is a complete recipe', () => {
+  const real = JSON.parse(readFileSync(join(root, 'img/combat-animation-v1/manifest.json'), 'utf8')).sprites;
+  assert.equal(Object.keys(real).length, 125);
+  assert.ok(!Object.keys(real).some(k => /^foe:.+:(attack|heavy|group|hurt)$/.test(k) || /^boss:.+:(group|heavy|ko)$/.test(k)));
+  assert.ok(RECIPE_IDS.includes('foe_wail') && IMPLEMENTED_RECIPES.includes('foe_wail') && RECIPE_META.foe_wail.hit > 0);
+  assert.deepEqual([...RECIPE_IDS].sort(), [...IMPLEMENTED_RECIPES].sort());
+});
+
+test('FA2: ui wiring: the move / camera / effect / picture all ask the same foeActionPose, and only a DRAWN group howl gets the wave', () => {
+  const ui = readFileSync(join(root, 'src/ui.js'), 'utf8');
+  assert.equal((ui.match(/foeActionPose\(/g) || []).length, 3, 'effect, camera cue, solo dash');
+  assert.match(ui, /foeActionPose\(attacker\.id, \{ plain:true \}\)/, 'before the foe acts, last turn\'s ultimate must not leak in');
+  assert.match(ui, /recipe:b\.ultimate \? \(wail \? 'foe_wail' : 'foe_ult'\)/);
+  assert.match(ui, /const wail = fp\?\.mode === 'group' && !!b\.ultimate\?\.noCard && !cutMs/, 'no drawn group sheet = the old burst, a card move keeps its card');
+  assert.match(ui, /ACTION_CUT_MS - 200/, 'a card move: the camera lands as the card fades (the picture follows it through cueImpactDate)');
+  assert.match(ui, /foeActionStart\(pick,wail\)/);
+  assert.match(ui, /mine=b\.dmg\?\.counterFoeId===id/, 'a skill / ultimate belongs to the foe that just acted');
+  const css = readFileSync(join(root, 'src/battle-turns.css'), 'utf8');
+  assert.match(css, /\.fig\.foe\.foe-ko-atlas > img:not\(\.fx\)\{opacity:1;translate:none;animation:none!important\}/);
+  assert.ok(css.indexOf('foe-ko-atlas') > css.indexOf('.fig.foe.down > img:not(.fx)'), 'later than the dim rule: it wins at equal weight');
+});

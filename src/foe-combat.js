@@ -1,0 +1,74 @@
+// FA2: which drawn pose (sprite key + mode) an ENEMY plays in a fight. Pure functions (no DOM) so tests and ui.js share one answer.
+//
+// Key order for one enemy, best first:
+//   boss:<zone>:<id>  (the zone / frontier / tester bosses and possessed rulers)  ·  crew:<zone>:<id>  (a hypnotised teammate, `controlled`)  ·  foe:<standing-picture stem>
+// The key always comes from the STANDING picture (`standingSrc`, kept on the figure as data-standing-src), never from the picture on screen:
+// a beaten soul swaps to its "scared" drawing, and `foe:soul-pol-scared` would not exist.
+// A record is found per mode: `<key>:<mode>` first (one sheet per mode: `foe:mob-pret:heavy`), else `<key>` (one sheet with several modes: `boss:th:zone-boss`).
+// KO: `<key>:ko` - the old `foe:<stem>:ko` pictures (img/ko-pose-v1/foes) are exactly this shape, so they keep working.
+import { bossSpriteKey, poseRecord } from './combat-sprites.js';
+import { spriteKey } from './battle-facing.js';
+
+/** Candidate sprite keys of one enemy (see above). `zone` = the zone the fight is in, `controlled` = a hypnotised teammate fighting for the enemy. */
+export function foeCombatKeys(standingSrc, zone, controlled = false) {
+  const keys = [], boss = bossSpriteKey(String(standingSrc || ''), zone, controlled), stem = spriteKey(standingSrc);
+  if (boss) keys.push(boss);
+  if (stem) keys.push(`foe:${stem}`);
+  return keys;
+}
+
+/** The mode a catalog record plays, or null. */
+export const foePoseMode = (catalog, key, mode) => poseRecord(catalog, key, mode)?.modes?.[mode] || null;
+
+/** What the foe's current turn uses: `skill` = { id, kind:'groupHit'|'heavyHit', phase:'warn'|'use' } of THIS foe (or null), `ultimate` = battle.ultimate.
+ *  A move is only "used" in phase 'use' (a 'warn' turn is announced after an ordinary blow); b.ultimate alone never decides - heavyHit makes none, and a summon / heal makes none either. */
+export function foeAttackKind(skill, ultimate) {
+  if (skill?.phase === 'use') {
+    if (skill.kind === 'groupHit' || ultimate?.skill === skill.id) return 'group';
+    if (skill.kind === 'heavyHit') return 'heavy';
+  }
+  return ultimate && !ultimate.skill ? 'group' : 'attack';   // the old, unwarned boss ultimates (no skill id) hit the whole team too
+}
+
+/** Modes to try, most specific first. A mode with no drawing falls back to the next: skill pose -> group / heavy -> attack -> idle. */
+export function foeModeChain({ down = false, struck = false, attacking = false, skill = null, ultimate = null } = {}) {
+  if (down) return ['ko'];
+  if (struck) return ['hurt', 'idle'];
+  if (!attacking) return ['idle'];
+  const kind = foeAttackKind(skill, ultimate), chain = [];
+  if (skill?.phase === 'use' && skill.id) chain.push(skill.id);
+  if (kind !== 'attack') chain.push(kind);
+  chain.push('attack', 'idle');
+  return chain;
+}
+
+/** First (mode, key) of the chain that has a drawing: { key, mode, rec } or null (= draw nothing, the standing picture stays). */
+export function resolveFoePose(catalog, keys, modes) {
+  if (!catalog) return null;
+  for (const mode of modes) for (const key of keys) {
+    const rec = poseRecord(catalog, key, mode);
+    if (rec?.modes?.[mode]) return { key, mode, rec };
+  }
+  return null;
+}
+
+/** The skill of foe `id` for this paint: { id, kind, phase } from battle.skillNotice, else null. */
+export function foeSkillOf(battle, id) {
+  const n = battle?.skillNotice;
+  if (!n || n.foeId !== id || !n.skillId) return null;
+  const foe = battle.foes?.find(f => f.id === id);
+  const kind = foe?.skills?.find(s => s.id === n.skillId)?.kind || (battle.ultimate?.skill === n.skillId ? 'groupHit' : null);
+  return { id: n.skillId, kind, phase: n.phase };
+}
+
+/** Mirror to apply to a drawn foe sheet (-1 = mirror, 1 = as drawn). New enemy sheets are drawn facing LEFT (toward our team) = 1; a sheet may say otherwise with `face`.
+ *  `fallback` is battle-facing.js foeAtlasFace (borrowed teammate sheets are drawn facing right = -1). */
+export const foePoseFace = (pick, fallback) => pick?.rec?.face === -1 || pick?.rec?.face === 1 ? pick.rec.face : fallback(pick.key, pick.mode);
+
+/** ms from the start of a pose to its contact frame. ONE number for the picture, the camera and the effect: `modes[mode].contact` (a frame index) when the record names it,
+ *  else null (callers keep their old rule for the old attack sheets so nothing that exists moves). */
+export function foeContactMs(rec, mode) {
+  const anim = rec?.modes?.[mode], f = anim?.contact;
+  if (!anim || !Number.isInteger(f) || f < 0) return null;
+  return anim.durations.slice(0, Math.min(f, anim.durations.length)).reduce((a, b) => a + b, 0);
+}

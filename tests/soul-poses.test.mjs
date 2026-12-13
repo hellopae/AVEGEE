@@ -270,3 +270,26 @@ test('card for a beaten soul: own card, else the field scared drawing, else noth
  assert.equal(soulCardForScare({...s,back:{}},th),null);assert.equal(soulCardForScare(soulFor('nurse'),th),null);assert.equal(soulCardForScare(null,th),null);
  assert.ok(soulPoseAssets(th).includes('img/soul-card-scared/spirit-officer-th-v2-scared.webp'),'preloaded');
 });
+
+// ---- FA2: a beaten soul keeps its standing key ----
+import { foeCombatKeys } from '../src/foe-combat.js';
+import { foeKoKey } from '../src/battle-ko.js';
+test('FA2: the pose key of a beaten soul comes from its standing picture - the scared drawing would give a key no sheet has',()=>{
+ const g=createGame();
+ for(const [stand,scared] of [['img/souls-named/soul-pol-v2.webp','img/soul-poses/soul-pol-scared-v2.webp'],['img/souls-named/soul-gen-v2.webp','img/soul-poses/soul-gen-scared-v2.webp']]){
+  const s=scared.replace(/.*\/(soul-[a-z]+)-scared-v2\.webp/,'$1');
+  assert.equal(soulPoseForScare({case:'x'},stand),scared,'the scared drawing is what the field figure turns to');
+  assert.equal(foeKoKey(scared),`foe:${s}-scared`,'the OLD key from the picture on screen: no sheet is ever drawn under this name');
+  assert.deepEqual(foeCombatKeys(stand,'th'),[`foe:${s}`],'the key every sheet (:attack :heavy :group :ko) is filed under');
+ }
+ const worker='img/Thai/spirit-worker-th-v3.webp',caught=soulPoseForScare({case:null,reaction:'fear'},worker)||soulPoseForScare({},worker);
+ if(caught)assert.notEqual(foeCombatKeys(caught,'th')[0],foeCombatKeys(worker,'th')[0]);
+ assert.deepEqual(foeCombatKeys(worker,'th'),['foe:spirit-worker-th']);
+});
+test('FA2: arena() keeps the standing picture on the figure (data-standing-src) and the beaten-soul swap is skipped only when a drawn KO exists',()=>{
+ const ui=readFileSync(new URL('../src/ui.js',import.meta.url),'utf8');
+ assert.match(ui,/data-foe-id="\$\{esc\(hp\.foes\?\.\[0\]\?\.id\)\}" data-standing-src="\$\{esc\(foeBase\)\}"/);
+ assert.match(ui,/data-foe-id="\$\{esc\(f\.id\)\}" data-standing-src="\$\{esc\(src\)\}"/);
+ assert.match(ui,/beatenSoul && !foeHasDrawnKo\(foeBase, hp\?\.zone \|\| g\.zone, !!hp\?\.foes\?\.\[0\]\?\.hypno\) && soulPoseForScare\(beatenSoul, foeBase\) \|\| foeBase/);
+ assert.match(ui,/foeCombatKeys\(foeStandingOf\(root\),b\.zone\|\|g\.zone,root\.classList\.contains\('signal-controlled'\)\)/,'the arena asks for keys with the standing picture, not the <img>');
+});
