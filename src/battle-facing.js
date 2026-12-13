@@ -40,6 +40,9 @@ export const FOE_DRAWN_FACING_RIGHT = new Set([
   'boss-hanuman-th', 'boss-khunphaen-th', 'boss-ryujin-asia', 'boss-tester-asia', 'boss-frontier-cyberhell', 'boss-loki-west',
   'mob-kasha-asia', 'mob-worm-cyberhell',
   'col-s1', 'col-s3', 'col-s6', 'col-s7', 'col-s8', 'col-s9',
+  // FA14 (Dale merge6, 13 Dec): the new colosseum fight poses (img/foe-combat-v1/col-s*) are drawn facing LEFT. The standing pictures of col-s2 (ninja), col-s5 (Medusa) and col-s10 (Lucifer) are the
+  // mirror image of their pose frame 0 (weapon / free hand on the other side), so unmirrored they snapped round at the start and the end of every move -> mirrored like the other bouts.
+  'col-s2', 'col-s5', 'col-s10',
   'spirit-business-th', 'spirit-business-asia',
   // FB3-F2 (owner 26 Nov round 2: "หงอคงฝั่งศัตรู ให้หันมาทางซ้าย"): both Wukong drawings (the boss and his split-off clone) are drawn facing RIGHT (head / eyes turned right, tail on the left) -> mirrored on the enemy side.
   // The summoned Wukong on OUR side (battle-wukong, T4) is a different drawing and stays facing right.
