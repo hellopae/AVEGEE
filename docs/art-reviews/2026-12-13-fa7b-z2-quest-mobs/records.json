@@ -1,0 +1,306 @@
+{
+  "foe:mob-q-debtor:attack": {
+    "src": "img/foe-combat-v1/mob-q-debtor/attack.webp",
+    "frameWidth": 576,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 2,
+    "anchor": [
+      288,
+      484
+    ],
+    "bodyHeight": 468,
+    "face": 1,
+    "modes": {
+      "attack": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          90,
+          100,
+          120,
+          100,
+          140
+        ],
+        "contact": 3
+      },
+      "hurt": {
+        "frames": [
+          6,
+          7
+        ],
+        "durations": [
+          160,
+          260
+        ]
+      }
+    }
+  },
+  "foe:mob-q-debtor:ko": {
+    "src": "img/foe-combat-v1/mob-q-debtor/ko.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 5,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 468,
+    "face": 1,
+    "modes": {
+      "ko": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "durations": [
+          70,
+          70,
+          80,
+          80,
+          1000
+        ],
+        "loop": false
+      }
+    }
+  },
+  "foe:mob-q-collector:attack": {
+    "src": "img/foe-combat-v1/mob-q-collector/attack.webp",
+    "frameWidth": 640,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 2,
+    "anchor": [
+      320,
+      484
+    ],
+    "bodyHeight": 384,
+    "face": 1,
+    "modes": {
+      "attack": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          90,
+          100,
+          120,
+          100,
+          140
+        ],
+        "contact": 3
+      },
+      "hurt": {
+        "frames": [
+          6,
+          7
+        ],
+        "durations": [
+          160,
+          260
+        ]
+      }
+    }
+  },
+  "foe:mob-q-collector:ko": {
+    "src": "img/foe-combat-v1/mob-q-collector/ko.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 5,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 384,
+    "face": 1,
+    "modes": {
+      "ko": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "durations": [
+          70,
+          70,
+          80,
+          80,
+          1000
+        ],
+        "loop": false
+      }
+    }
+  },
+  "foe:mob-q-ashsmoke:attack": {
+    "src": "img/foe-combat-v1/mob-q-ashsmoke/attack.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 2,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 244,
+    "face": 1,
+    "modes": {
+      "attack": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          90,
+          100,
+          120,
+          100,
+          140
+        ],
+        "contact": 3
+      },
+      "hurt": {
+        "frames": [
+          6,
+          7
+        ],
+        "durations": [
+          160,
+          260
+        ]
+      }
+    }
+  },
+  "foe:mob-q-ashsmoke:ko": {
+    "src": "img/foe-combat-v1/mob-q-ashsmoke/ko.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 5,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 244,
+    "face": 1,
+    "modes": {
+      "ko": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "durations": [
+          70,
+          70,
+          80,
+          80,
+          1000
+        ],
+        "loop": false
+      }
+    }
+  },
+  "foe:mob-q-ashsmoke-big:attack": {
+    "src": "img/foe-combat-v1/mob-q-ashsmoke-big/attack.webp",
+    "frameWidth": 576,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 2,
+    "anchor": [
+      288,
+      484
+    ],
+    "bodyHeight": 468,
+    "face": 1,
+    "modes": {
+      "attack": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          90,
+          100,
+          120,
+          100,
+          140
+        ],
+        "contact": 3
+      },
+      "hurt": {
+        "frames": [
+          6,
+          7
+        ],
+        "durations": [
+          160,
+          260
+        ]
+      }
+    }
+  },
+  "foe:mob-q-ashsmoke-big:ko": {
+    "src": "img/foe-combat-v1/mob-q-ashsmoke-big/ko.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 5,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 468,
+    "face": 1,
+    "modes": {
+      "ko": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "durations": [
+          70,
+          70,
+          80,
+          80,
+          1000
+        ],
+        "loop": false
+      }
+    }
+  }
+}
