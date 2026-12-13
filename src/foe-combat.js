@@ -9,6 +9,11 @@
 import { bossSpriteKey, poseRecord } from './combat-sprites.js';
 import { spriteKey } from './battle-facing.js';
 
+/** FA2e: is enemy `f` one of OUR team fighting for the enemy? Then it plays its own crew atlas (`crew:<zone>:<id>`), as the old `hypno` foes already did.
+ *  `hypno` = the Signal events (it ALSO draws the green scan lines - index.html `.signal-controlled` - so it is only set where that look is wanted);
+ *  `controlled` = the same "our teammate" fact with no look attached; `crewK` = the west wave-4 team under Valdric's spell (kept for fights saved before the flag existed). */
+export const foeIsControlled = f => !!f && !!(f.hypno || f.controlled || f.crewK);
+
 /** Candidate sprite keys of one enemy (see above). `zone` = the zone the fight is in, `controlled` = a hypnotised teammate fighting for the enemy. */
 export function foeCombatKeys(standingSrc, zone, controlled = false) {
   const keys = [], boss = bossSpriteKey(String(standingSrc || ''), zone, controlled), stem = spriteKey(standingSrc);

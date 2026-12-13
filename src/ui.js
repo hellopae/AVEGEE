@@ -41,7 +41,7 @@ import {mountInterrogationStyles,spiritNameHtml,keeperCurrentJob,keeperBlockLabe
 mountInterrogationStyles();
 import { koTrackOf, koPhase, koClass, koSince, hasKoPose, koRestMs, koResultWaitMs, koPauseMsOf } from './battle-ko.js';
 import { mountCombatSprites, whenPoseCatalogReady, loadPoseCatalog } from './combat-sprites.js?v=night-v1';
-import { foeCombatKeys, foeModeChain, foeSkillOf, resolveFoePose, foePoseFace, foeContactMs, foeStaysPut, foeCardPoseStart, foeCardTurnMs } from './foe-combat.js';
+import { foeCombatKeys, foeIsControlled, foeModeChain, foeSkillOf, resolveFoePose, foePoseFace, foeContactMs, foeStaysPut, foeCardPoseStart, foeCardTurnMs } from './foe-combat.js';
 import { mountYamaTrialIdle } from './yama-trial-idle.js?v=n2';
 import { bindCommandPress } from './command-press.js?v=20261015-k2';
 import { drawTownTerrain } from './town-terrain.js?v=k1d';
@@ -2048,7 +2048,7 @@ const foeHasDrawnKo = (standingSrc, zone, controlled = false) => !!resolveFoePos
  *  Same key / mode rules as the arena's pose (foe-combat.js), so the picture, the dash and the effect agree. */
 const foeHoldsGround = (b, f, standingSrc) => {
   if (!b?.ultimate?.noCard || !f || b.dmg?.counterFoeId !== f.id) return false;
-  const pick = resolveFoePose(loadPoseCatalog(), foeCombatKeys(standingSrc, b.zone || g.zone, !!f.hypno), foeModeChain({ attacking:true, skill:foeSkillOf(b, f.id), ultimate:b.ultimate }));
+  const pick = resolveFoePose(loadPoseCatalog(), foeCombatKeys(standingSrc, b.zone || g.zone, foeIsControlled(f)), foeModeChain({ attacking:true, skill:foeSkillOf(b, f.id), ultimate:b.ultimate }));
   return !!pick && foeStaysPut(b.ultimate, pick.mode);
 };
 function storyFoeArt(sp) {
@@ -2922,7 +2922,7 @@ function arena(title, foe, hp, act, closable, fx, helper, controls = '', squad =
     : showRage ? (rageArtSrc(battleHeroStyle()) || ragePoseSrc(battleHeroStyle()) || heroAtk()) : heroFace();
   // a soul that has just lost its fight: the "scared" drawing when one exists for this original (else the standing picture)
   const foeBase = storyFoeArt(foe.sp), beatenSoul = g.battle?.kind === 'soul' && g.battle.over === 'win' && !(hp?.foes?.length > 1) ? g.queue.find(x => x.id === g.battle.soulId) : null;
-  const foeSrc = beatenSoul && !foeHasDrawnKo(foeBase, hp?.zone || g.zone, !!hp?.foes?.[0]?.hypno) && soulPoseForScare(beatenSoul, foeBase) || foeBase;   // FA2: a drawn KO is the surrender - the standing picture stays under it
+  const foeSrc = beatenSoul && !foeHasDrawnKo(foeBase, hp?.zone || g.zone, foeIsControlled(hp?.foes?.[0])) && soulPoseForScare(beatenSoul, foeBase) || foeBase;   // FA2: a drawn KO is the surrender - the standing picture stays under it
   const bossFallback = artUrl(MOB.kinds[0].img);
   // ข้อ K คุณเป้เจอ 25 ก.ย. 2569 — ฉากต่อสู้สำรอง (ไม่มี bg เฉพาะทาง) ใช้ Turn-Base ตามโซนแล้ว
   const bg = hp ? battleBackground(g.zone, hp, g.player) : artUrl('BG-Turn-Base', 'webp');
@@ -2969,15 +2969,15 @@ function arena(title, foe, hp, act, closable, fx, helper, controls = '', squad =
       const hit = act?.struck === 'foe' && (hits ? damage > 0 :
         (hp.dmg?.confuseSelf > 0 ? hp.dmg?.counterFoeId === f.id : hp.dmg?.foeId === f.id));
       const counterHit = hp.dmg?.counterFoeId === f.id && act?.lunge === 'foe' && !foeHoldsGround(hp, f, src);   // FA2b: a howl is not a rush
-      return `<button type="button" class="fig foe${f.hypno ? ' signal-controlled' : ''}${f.boss ? ' boss-foe' : ''}${f.summoned ? ' summoned' : ''}${f.hp <= 0 ? ' down' : ''}${f.hp <= 0 && foeHasDrawnKo(src, hp.zone || g.zone, !!f.hypno) ? ' foe-ko-atlas' : ''}${selectedId === f.id ? ' selected is-target' : ''}${hit ? ' struck' : ''}${counterHit ? ' lunge' : ''}"
-        data-foe-id="${esc(f.id)}" data-standing-src="${esc(src)}" ${f.hp <= 0 ? 'disabled' : ''} aria-current="${selectedId === f.id}" aria-label="${esc(f.who)} ${Math.round(f.hp)}/${f.maxHp}">
+      return `<button type="button" class="fig foe${f.hypno ? ' signal-controlled' : ''}${f.boss ? ' boss-foe' : ''}${f.summoned ? ' summoned' : ''}${f.hp <= 0 ? ' down' : ''}${f.hp <= 0 && foeHasDrawnKo(src, hp.zone || g.zone, foeIsControlled(f)) ? ' foe-ko-atlas' : ''}${selectedId === f.id ? ' selected is-target' : ''}${hit ? ' struck' : ''}${counterHit ? ' lunge' : ''}"
+        data-foe-id="${esc(f.id)}" data-standing-src="${esc(src)}"${foeIsControlled(f) ? ' data-controlled="1"' : ''} ${f.hp <= 0 ? 'disabled' : ''} aria-current="${selectedId === f.id}" aria-label="${esc(f.who)} ${Math.round(f.hp)}/${f.maxHp}">
         ${hit ? fxAt('foe') + dmgAt('foe', damage ?? hp.dmg?.confuseSelf ?? hp.dmg?.foe ?? 0) : ''}
         ${selectedId === f.id && f.hp > 0 ? `<span class="target-arrow">▼ ${t('event.prisonBreak.target')}</span>` : ''}
         <img src="${esc(src)}" class="${foeFaceClass(src)}" alt="" onerror="this.onerror=null;this.src='${f.boss ? bossFallback : DEDICATED_SPIRIT_ART.spirit7}'">
         ${battleStatusHtml(f)}<span class="plate"><b>${esc(f.who)}</b><span class="sub">${f.hp <= 0 ? t('event.prisonBreak.down') : esc(f.sub || '')}</span>
           ${bar(f.hp, f.maxHp, 'foe', 'กำลังใจ')}</span>
       </button>`;
-    }).join('')}</div>` : `<div ${hp ? `data-foe-id="${esc(hp.foes?.[0]?.id)}" data-standing-src="${esc(foeBase)}" role="button" tabindex="0" aria-current="${!!selectedId}"` : ''} class="fig foe${hp?.foes?.[0]?.hypno ? ' signal-controlled' : ''}${hp?.foes?.[0]?.boss ? ' boss-foe' : ''}${hp?.foes?.[0]?.hp <= 0 ? ' down' : ''}${hp?.foes?.[0]?.hp <= 0 && foeHasDrawnKo(foeBase, hp.zone || g.zone, !!hp.foes[0].hypno) ? ' foe-ko-atlas' : ''}${act?.lunge === 'foe' && foeHoldsGround(hp, hp.foes?.[0], foeBase) ? cls('foe').replace(' lunge', '') : cls('foe')}${selectedId ? ' selected is-target' : ''}">
+    }).join('')}</div>` : `<div ${hp ? `data-foe-id="${esc(hp.foes?.[0]?.id)}" data-standing-src="${esc(foeBase)}"${foeIsControlled(hp.foes?.[0]) ? ' data-controlled="1"' : ''} role="button" tabindex="0" aria-current="${!!selectedId}"` : ''} class="fig foe${hp?.foes?.[0]?.hypno ? ' signal-controlled' : ''}${hp?.foes?.[0]?.boss ? ' boss-foe' : ''}${hp?.foes?.[0]?.hp <= 0 ? ' down' : ''}${hp?.foes?.[0]?.hp <= 0 && foeHasDrawnKo(foeBase, hp.zone || g.zone, !!hp.foes[0].hypno) ? ' foe-ko-atlas' : ''}${act?.lunge === 'foe' && foeHoldsGround(hp, hp.foes?.[0], foeBase) ? cls('foe').replace(' lunge', '') : cls('foe')}${selectedId ? ' selected is-target' : ''}">
       ${selectedId ? `<span class="target-arrow">▼ ${esc(t('event.prisonBreak.target'))}</span>` : ''}
       ${fxAt('foe')}${dmgAt('foe', hp && hp.dmg ? hp.dmg.foe : 0)}
       <img src="${esc(revisedImageUrl(foeSrc))}" class="${foeFaceClass(foeSrc)}" alt="" onerror="this.onerror=null;this.src='${hp?.foes?.[0]?.boss ? bossFallback : DEDICATED_SPIRIT_ART.spirit7}'">
@@ -4448,7 +4448,7 @@ function openBattle(after) {
     const b = g.battle, root = (id && dlg.querySelector(`.fig.foe[data-foe-id="${id}"]`)) || dlg.querySelector('.fig.foe');
     if (!b || !root) return null;
     const fid = root.dataset.foeId, mine = !plain && b.dmg?.counterFoeId === fid;
-    const pick = resolveFoePose(loadPoseCatalog(), foeCombatKeys(foeStandingOf(root), b.zone || g.zone, root.classList.contains('signal-controlled')),
+    const pick = resolveFoePose(loadPoseCatalog(), foeCombatKeys(foeStandingOf(root), b.zone || g.zone, root.dataset.controlled === '1'),
       foeModeChain({ attacking:true, skill:mine ? foeSkillOf(b, fid) : null, ultimate:mine ? b.ultimate : null }));
     return pick && pick.mode !== 'idle' ? pick : null;
   };
@@ -4487,7 +4487,7 @@ function openBattle(after) {
     let blowPending = false;
     for (const f of b.foes || []) {
       if (!(f.hp <= 0)) continue;
-      const pick = resolveFoePose(catalog, foeCombatKeys(storyFoeArt(f.sp), b.zone || g.zone, !!f.hypno), ['ko']);
+      const pick = resolveFoePose(catalog, foeCombatKeys(storyFoeArt(f.sp), b.zone || g.zone, foeIsControlled(f)), ['ko']);
       if (!pick) continue;
       if ((shown.get(f.id)?.hp ?? 0) > 0) { blowPending = true; continue; }
       const seen = track.get('foe:' + f.id);   // read only: the arena's own koPhase() call (further down this paint) is the one that starts the fall
@@ -5291,7 +5291,7 @@ function openBattle(after) {
         const image=root.querySelector('img:not(.fx)');
         if(!image)continue;
         // FA2: the pose key comes from the STANDING picture of this enemy (data-standing-src), not from the <img> on screen - a beaten soul shows its "scared" drawing there
-        const id=root.dataset.foeId,keys=foeCombatKeys(foeStandingOf(root),b.zone||g.zone,root.classList.contains('signal-controlled'));
+        const id=root.dataset.foeId,keys=foeCombatKeys(foeStandingOf(root),b.zone||g.zone,root.dataset.controlled==='1');
         if(root.classList.contains('down')){
           const pick=resolveFoePose(animSprites,keys,['ko']);
           if(pick){root.classList.add('foe-ko-atlas');entries.push({root,key:pick.key,mode:'ko',face:foePoseFace(pick,foeAtlasFace),startedAt:koSince(b,'foe:'+id)});}
