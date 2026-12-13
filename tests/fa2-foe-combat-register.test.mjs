@@ -20,6 +20,10 @@ const D6 = [100, 90, 100, 120, 100, 140], D8 = [120, 120, 110, 120, 140, 120, 11
 function workspace() {
   const tmp = mkdtempSync(join(tmpdir(), 'fc-'));
   for (const f of ['img/combat-animation-v1/manifest.json', 'src/combat-sprites.js', 'index.html']) { mkdirSync(join(tmp, f, '..'), {recursive:true}); cpSync(join(root, f), join(tmp, f)); }
+  // the repo now holds the registered FA1/FA3/FA4 sheets; these tests register their own fixtures, so start from the manifest without the script's records
+  const mp = join(tmp, 'img/combat-animation-v1/manifest.json'), m = JSON.parse(readFileSync(mp, 'utf8'));
+  for (const [k, v] of Object.entries(m.sprites)) if (/^img\/foe-combat-v1\//.test(v.src) || /^img\/boss-combat-v1\/[^/]+\/[^/]+-(group|heavy|ko)\.webp$/.test(v.src)) delete m.sprites[k];
+  writeFileSync(mp, JSON.stringify(m));
   mkdirSync(join(tmp, 'docs/art-reviews/fa1'), {recursive:true});
   return tmp;
 }
@@ -44,7 +48,7 @@ test('FA2 script: sheets become one record per mode, other records stay byte-ide
     const s = manifestOf(tmp);
     for (const [k, v] of Object.entries(before)) if (!['foe:mob-pret:ko'].includes(k)) assert.deepEqual(s[k], v, `${k} is not the script's`);   // (foe:mob-pret:ko existed? see below)
     assert.deepEqual(Object.keys(s).filter(k => !(k in before)).sort(),
-      ['boss:th:zone-boss:group', 'foe:mob-pret:attack', 'foe:mob-pret:group', 'foe:mob-pret:hurt', 'foe:soul-pol:ko'].filter(k => !(k in before)).sort());
+      ['boss:th:zone-boss:group', 'foe:mob-pret:attack', 'foe:mob-pret:group', 'foe:mob-pret:hurt', 'foe:mob-pret:ko', 'foe:soul-pol:ko'].sort());
     assert.deepEqual(s['foe:mob-pret:attack'].modes, {attack:{frames:[0, 1, 2, 3, 4, 5], durations:D6, contact:4}}, 'contact written: ~55% frame by default');
     assert.deepEqual(s['foe:mob-pret:hurt'].modes, {hurt:{frames:[6, 7], durations:[200, 220]}});
     assert.equal(s['foe:mob-pret:hurt'].src, 'img/foe-combat-v1/mob-pret/attack.webp', 'the same sheet');
@@ -95,10 +99,12 @@ test('FA2 script: no sheets = nothing to do, the manifest is not even rewritten'
   } finally { rmSync(tmp, {recursive:true, force:true}); }
 });
 
-test('FA2: the real manifest is untouched by this branch (no foe sheet is registered yet) and the foe_wail effect is a complete recipe', () => {
+test('FA: the real manifest holds the registered pilot / zone-1 sheets on top of the 125 older records, and the foe_wail effect is a complete recipe', () => {
   const real = JSON.parse(readFileSync(join(root, 'img/combat-animation-v1/manifest.json'), 'utf8')).sprites;
-  assert.equal(Object.keys(real).length, 125);
-  assert.ok(!Object.keys(real).some(k => /^foe:.+:(attack|heavy|group|hurt)$/.test(k) || /^boss:.+:(group|heavy|ko)$/.test(k)));
+  assert.equal(Object.keys(real).length, 125 + 71, '125 older records + 71 new keys (77 registered, 6 of them replace an old single-picture enemy KO under the same key)');
+  for (const stem of ['mob-pret', 'mob-pret2', 'mob-krahang', 'mob-pop', 'mob-tanee', 'mob-werewolf', 'soul-pol', 'spirit-business-th', 'spirit-clerk-th', 'spirit-elder-woman-th', 'spirit-executive-th', 'spirit-girl-th', 'spirit-officer-th', 'spirit-woman-th', 'spirit-worker-th'])
+    for (const mode of ['attack', 'hurt', 'heavy', 'group', 'ko']) assert.ok(real[`foe:${stem}:${mode}`]?.modes?.[mode], `foe:${stem}:${mode}`);
+  assert.ok(real['boss:th:zone-boss:group'].modes.group && real['boss:th:zone-boss:ko'].modes.ko);
   assert.ok(RECIPE_IDS.includes('foe_wail') && IMPLEMENTED_RECIPES.includes('foe_wail') && RECIPE_META.foe_wail.hit > 0);
   assert.deepEqual([...RECIPE_IDS].sort(), [...IMPLEMENTED_RECIPES].sort());
 });

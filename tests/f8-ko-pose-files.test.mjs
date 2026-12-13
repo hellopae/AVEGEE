@@ -29,7 +29,10 @@ test('F8: add-ko-poses.py writes scaled records for the pictures that exist and 
   try {
     mkdirSync(join(tmp, 'img/combat-animation-v1'), {recursive:true}); mkdirSync(join(tmp, 'img/ko-pose-v1/th'), {recursive:true}); mkdirSync(join(tmp, 'img/ko-pose-v1/asia'), {recursive:true});
     mkdirSync(join(tmp, 'img/ko-pose-v1/foes'), {recursive:true});
-    cpSync(join(root, 'img/combat-animation-v1/manifest.json'), join(tmp, 'img/combat-animation-v1/manifest.json'));
+    // FA: a `:ko` record of another folder (img/foe-combat-v1, img/boss-combat-v1) is not this script's - it is left alone - so start from the manifest without them
+    const full = JSON.parse(read(join(root, 'img/combat-animation-v1/manifest.json'), 'utf8'));
+    for (const k of Object.keys(full.sprites)) if (k.endsWith(':ko') && !full.sprites[k].src.startsWith('img/ko-pose-v1/')) delete full.sprites[k];
+    writeFileSync(join(tmp, 'img/combat-animation-v1/manifest.json'), JSON.stringify(full));
     makeWebp(join(tmp, 'img/ko-pose-v1/th/taan.webp'), 512, 256, [100, 180, 400, 250]);
     makeWebp(join(tmp, 'img/ko-pose-v1/th/nira.webp'), 512, 256, [60, 200, 300, 250]);
     makeWebp(join(tmp, 'img/ko-pose-v1/th/yama.webp'), 512, 256, [20, 190, 420, 255]);
@@ -112,8 +115,9 @@ test('F8: Nira and the Guard are looked up under the zone they stand in', () => 
 import {foeCombatKeys, resolveFoePose} from '../src/foe-combat.js';
 test('FA2: all 17 old enemy KO pictures are still picked up through the new key chooser (mobs, regional art, v2 files)', () => {
   const {sprites} = JSON.parse(read(join(root, 'img/combat-animation-v1/manifest.json'), 'utf8'));
-  const old = Object.keys(sprites).filter(k => /^foe:.+:ko$/.test(k));
+  const old = ['foe:mob-bot-cyberhell:ko', 'foe:mob-bug-cyberhell:ko', 'foe:mob-cyber-brute-cyberhell:ko', 'foe:mob-cyber-guard-cyberhell:ko', 'foe:mob-cyber-lancer-cyberhell:ko', 'foe:mob-gaki-asia:ko', 'foe:mob-hitodama-asia:ko', 'foe:mob-kasha-asia:ko', 'foe:mob-krahang:ko', 'foe:mob-nukekubi-asia:ko', 'foe:mob-pop:ko', 'foe:mob-pret2:ko', 'foe:mob-pret:ko', 'foe:mob-skeleton-west:ko', 'foe:mob-tanee:ko', 'foe:mob-werewolf:ko', 'foe:mob-worm-cyberhell:ko'];   // the 17 that existed before FA2 (six are now replaced by a many-frame fall under the same key)
   assert.equal(old.length, 17);
+  for (const k of old) assert.ok(sprites[k], k);
   for (const zone of ZONES) for (const i of new Set(zone.mobs)) {
     const art = artUrl(MOB.kinds[i].img, 'webp', zone.k), pick = resolveFoePose(sprites, foeCombatKeys(art, zone.k), ['ko']);
     assert.equal(pick?.key + ':ko', foeKoKey(art) + ':ko', art);

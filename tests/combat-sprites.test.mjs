@@ -49,6 +49,8 @@ import {poseRecord} from '../src/combat-sprites.js';
 import {foeCombatKeys,foeModeChain,resolveFoePose,foePoseFace,foeContactMs} from '../src/foe-combat.js';
 import {foeAtlasFace} from '../src/battle-facing.js';
 /** the real manifest + record borrowed from a crew sheet for an enemy that has no drawing yet (test only - the real manifest is not touched) */
+const legacy=Object.fromEntries(Object.entries(records).filter(([,r])=>!/^img\/foe-combat-v1\//.test(r.src)&&!/^img\/boss-combat-v1\/[^/]+\/[^/]+-(group|heavy|ko)\.webp$/.test(r.src)));   // the manifest as it was before the FA sheets were registered (those are tested for real in fa2-foe-combat-register.test.mjs)
+const OLD_FOE_KO=['foe:mob-bot-cyberhell:ko','foe:mob-bug-cyberhell:ko','foe:mob-cyber-brute-cyberhell:ko','foe:mob-cyber-guard-cyberhell:ko','foe:mob-cyber-lancer-cyberhell:ko','foe:mob-gaki-asia:ko','foe:mob-hitodama-asia:ko','foe:mob-kasha-asia:ko','foe:mob-krahang:ko','foe:mob-nukekubi-asia:ko','foe:mob-pop:ko','foe:mob-pret2:ko','foe:mob-pret:ko','foe:mob-skeleton-west:ko','foe:mob-tanee:ko','foe:mob-werewolf:ko','foe:mob-worm-cyberhell:ko'];   // the 17 single-picture enemy KOs that existed before FA2 (a many-frame fall may replace one of them: same key)
 const borrowed=(key,mode,from='crew:th:taan',extra={})=>{const r=structuredClone(records[from]),m=r.modes[mode==='ko'?'attack':mode]||Object.values(r.modes)[0];return {[key]:{...r,modes:{[mode]:{...m,...extra}}}};};
 test('FA2: an enemy gets a key from its STANDING picture: boss, hypnotised crew, then foe:<stem> (mobs, souls, event bosses)',()=>{
  assert.deepEqual(foeCombatKeys('img/zone-boss-v2.webp','th'),['boss:th:zone-boss','foe:zone-boss']);
@@ -78,11 +80,11 @@ test('FA2: mode chain: ko > hurt > skill pose > group > heavy > attack > idle; a
 });
 test('FA2: resolveFoePose picks the first drawn mode; heavy / group fall back to attack; no sheet at all = null (old behaviour)',()=>{
  const keys=['boss:th:zone-boss','foe:zone-boss'];
- assert.equal(resolveFoePose(records,keys,['group','attack'])?.mode,'attack','no group sheet yet: the boss keeps its old attack');
- const cat={...records,...borrowed('boss:th:zone-boss:group','group','boss:th:zone-boss')};
+ assert.equal(resolveFoePose(legacy,keys,['group','attack'])?.mode,'attack','no group sheet yet: the boss keeps its old attack');
+ const cat={...legacy,...borrowed('boss:th:zone-boss:group','group','boss:th:zone-boss')};
  const g=resolveFoePose(cat,keys,['group','attack']);assert.deepEqual([g.key,g.mode],['boss:th:zone-boss','group']);
  assert.equal(resolveFoePose(cat,keys,['heavy','attack'])?.mode,'attack');
- assert.equal(resolveFoePose(records,['foe:mob-pret'],['group','heavy','attack','idle']),null,'a mob with no drawn sheet: null -> the standing picture lunges like before');
+ assert.equal(resolveFoePose(legacy,['foe:mob-pret'],['group','heavy','attack','idle']),null,'a mob with no drawn sheet: null -> the standing picture lunges like before');
  assert.equal(resolveFoePose(null,keys,['attack']),null);
  const mobCat=borrowed('foe:mob-pret:attack','attack');
  assert.equal(resolveFoePose(mobCat,['foe:mob-pret'],['group','heavy','attack','idle']).mode,'attack','only an attack sheet drawn: heavy and group fall back to it');
@@ -91,11 +93,11 @@ test('FA2: resolveFoePose picks the first drawn mode; heavy / group fall back to
  const h2=borrowed('foe:mob-pret:heavy','heavy','crew:th:taan');assert.equal(resolveFoePose({...mobCat,...h2},['foe:mob-pret'],['heavy','attack']).mode,'heavy');
 });
 test('FA2: KO: the new <key>:ko and the 17 old foe:<stem>:ko pictures are both found; a boss can have one',()=>{
- const old=Object.keys(records).filter(k=>/^foe:.+:ko$/.test(k));assert.equal(old.length,17);
- for(const k of old){const stem=k.slice(4,-3);const pick=resolveFoePose(records,[`foe:${stem}`],['ko']);assert.deepEqual([pick?.key,pick?.mode],[`foe:${stem}`,'ko'],k);}
- const cat={...records,...borrowed('boss:th:zone-boss:ko','ko','boss:th:zone-boss')};
+ const old=OLD_FOE_KO;assert.equal(old.length,17);
+ for(const k of old){assert.ok(records[k],k+' is still registered');const stem=k.slice(4,-3);const pick=resolveFoePose(records,[`foe:${stem}`],['ko']);assert.deepEqual([pick?.key,pick?.mode],[`foe:${stem}`,'ko'],k);}
+ const cat={...legacy,...borrowed('boss:th:zone-boss:ko','ko','boss:th:zone-boss')};
  assert.equal(resolveFoePose(cat,foeCombatKeys('img/zone-boss-v2.webp','th'),['ko'])?.key,'boss:th:zone-boss');
- assert.equal(resolveFoePose(records,foeCombatKeys('img/zone-boss-v2.webp','th'),['ko']),null,'no boss KO drawn yet: the fade-and-sink stays');
+ assert.equal(resolveFoePose(legacy,foeCombatKeys('img/zone-boss-v2.webp','th'),['ko']),null,'no boss KO drawn yet: the fade-and-sink stays');
 });
 test('FA2: facing: a new enemy sheet is drawn facing left (1); a borrowed crew sheet is mirrored (-1); a record can say face',()=>{
  assert.equal(foePoseFace({key:'foe:mob-pret',mode:'attack',rec:{}},foeAtlasFace),1);
