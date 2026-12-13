@@ -2407,7 +2407,7 @@ const API = {
     refreshSignalClose(this);
     this.syncBlocks();                 // อาคารที่สร้างเสร็จ/ถูกเผาพัง กันทางเดินให้ตรงเสมอ
     // เดินได้เฉพาะพื้นที่เหยียบได้ — ลาวากับแม่น้ำวิญญาณกันไว้ที่ src/walk.js
-    const P = this.player, SP = 0.19 * dt;
+    const P = this.player, SP = 0.125 * dt;
     // เซฟเก่า (หรือฉากที่วาดใหม่) อาจทำให้ยืนค้างกลางลาวา — ดันขึ้นฝั่งให้เอง
     if (!canWalk(P.x, P.y)) {
       const p = nearestWalk(P.x, P.y);

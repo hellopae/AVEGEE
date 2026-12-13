@@ -1,3 +1,4 @@
+import { summonMotion } from './summon-motion.js';
 import { revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
 import {drills,playDrill} from './minigames/station-drills.js';
 import {zoneClaimed,itemRewardText,saveDrillWin,drillRank,drillStatus,allyHp,allyHpMax} from './station-mastery.js';
@@ -4472,10 +4473,10 @@ function openBattle(after) {
   };
   /** FA2b: how long a foe turn lasts. A card move with a drawn group sheet runs until the whole sheet has played (foeCardTurnMs: at most +600 ms on the old card turn);
    *  everything else keeps `fallback`. Read at the end of the turn: `b` is the battle, `id` the foe that acted. */
-  const foeTurnMs = (b, id, fallback) => {
-    if (!b.ultimate || b.ultimate.noCard) return fallback;
+  const foeTurnMs = (b, id, fallback, card = b.ultimate) => {
+    if (!card || card.noCard) return fallback;
     const fp = foeActionPose(id);
-    return fp?.mode === 'group' ? foeCardTurnMs(fp.rec, fp.mode, ACTION_CUT_FADE_MS, fallback) : fallback;
+    return ['group','heavy'].includes(fp?.mode) ? foeCardTurnMs(fp.rec, fp.mode, ACTION_CUT_FADE_MS, fallback) : fallback;
   };
   /** FA2c: ms the result button of a won fight must still wait for the last enemy's DRAWN KO (its fall frames + a short pause). 0 = show now, 1 = the final blow is still being played (the
    *  arena still shows the enemy standing, `view`): keep the button hidden, the repaint after the blow computes the real wait. Enemies with no drawn KO never wait. */
@@ -4706,7 +4707,7 @@ function openBattle(after) {
       const fp = foeActionPose(attacker), strike = foeStrike(fp), wail = fp?.mode === 'group' && !!b.ultimate?.noCard && !cutMs;
       // FA2b: a card move - the drawn move starts early enough that its wind-up frame appears as the card starts to fade (foeCardPoseStart), so the camera, the effect and the damage land at the
       // contact frame AFTER the card; the player sees wind-up -> blow -> recover on the open arena (the old rule landed it 200 ms before the card was gone)
-      cueCardMs = fp?.mode === 'group' && cutMs > 0 ? cutMs : 0;
+      cueCardMs = ['group','heavy'].includes(fp?.mode) && cutMs > 0 ? cutMs : 0;
       const atkImpact = strike == null ? undefined : cueCardMs > 0 ? Math.max(150, foeCardPoseStart(fp.rec, fp.mode, ACTION_CUT_FADE_MS) + strike - (Date.now() - phaseAt))
         : Math.max(150, strike + (wail ? RECIPE_META.foe_wail.hit : 0) - (Date.now() - phaseAt));
       cue('foe-attack', { impactAt:atkImpact, impactMax:cueCardMs > 0 ? 2000 : undefined, user:`foe:${attacker}`, targets, action:'foe', hitStop:FOE_RANK_FX[foeRank(b, attacker, !!b.ultimate)].hitStop, shakeBoost:FOE_RANK_FX[foeRank(b, attacker, !!b.ultimate)].shake * 2, power:b.ultimate ? 3 : (b.dmg?.you || b.dmg?.crew || 0) >= (b.youMax || 100) * .2 ? 2 : 1, scope:targets.length > 1 ? 'all' : 'single', cutMs });
@@ -5708,7 +5709,11 @@ function openBattle(after) {
         cutMs = sd && playActionCutscene(action, null, sd.art.cut, LAMP.summonerMoveName(sk, lang), LAMP.summonerName(sk, lang), (nb.summon?.use || sd.say.use)[lang === 'en' ? 'en' : 'th']) ? ACTION_CUT_MS : 0;
       }
       else cutMs = playActionCutscene(action) ? ACTION_CUT_MS : 0;
-      startActionCue(cutMs); startMoveFx('you', k, cutMs ? cutMs - 120 : 0, cutMs);
+      const motionMs = helperNow ? summonMotion(dlg.querySelector('.combat-arena'), helperNow.summonKey,
+        allyImg(keyOfActor(helperNow.id)), (nb.dmg?.foeHits?.length ? nb.dmg.foeHits : [{id:nb.selectedFoeId}])
+          .map(hit=>foeImg(hit.id)).filter(Boolean), cutMs) : 0;
+      startActionCue(cutMs);
+      startMoveFx('you', k, motionMs ? cutMs + 360 : cutMs ? cutMs - 120 : 0, cutMs);
 
       clearTimeout(phaseTimer);
       phaseTimer = setTimeout(() => {
@@ -5737,7 +5742,7 @@ function openBattle(after) {
             if (g.battle) { finishWave(); paint(); if (g.battle.over) sfx(g.battle.over === 'win' ? 'win' : 'lose'); }
           }, nb.ultimate && !nb.ultimate.noCard ? foeTurnMs(nb, nb.dmg?.counterFoeId, ACTION_CUT_MS + 120) : 780);
         }, COUNTER_WAIT_MS);
-      }, Math.max(ACTION_CUT_MS, cutMs) + 120);
+      }, Math.max(ACTION_CUT_MS, cutMs, motionMs) + 120);
     };
     dlg.querySelectorAll('[data-execute]').forEach(el => el.onclick = () => executeCommand(el.dataset.execute, el.dataset.recipient || 'you'));
     const fin = dlg.querySelector('[data-fin]');
@@ -5767,7 +5772,11 @@ function openBattle(after) {
         phase='foe';phaseAt=Date.now();
         const vitalsBeforeFoe=vitalsOf(g);
         if(!g.runEnemyTurn()){phase=null;paint();return;}
-        await battleCutscenes.wait(b.ultimate?.image);
+        // A single-target arena move also has a card. Keep its damage and pose single-target.
+        const arenaMove = b.skillNotice?.phase === 'use' && attacker?.skills?.find(s =>
+          s.kind === 'heavyHit' && s.id === b.skillNotice.skillId && s.image);
+        const foeCard = b.ultimate || (arenaMove && { name:b.skillNotice.name, image:arenaMove.image });
+        await battleCutscenes.wait(foeCard?.image);
         if(g.battle!==b||!dlg.open)return;
         if(b.dmg?.skillOnly){      // BOSS-SKILLS: a charge / clone blast / heal turn - nothing hits anybody, the banner tells what happened
           phaseAt=Date.now();fxNow=null;sfx('hurt');paint();showSkillBanner(b.skillNotice);
@@ -5778,9 +5787,9 @@ function openBattle(after) {
         showHeals(vitalsBeforeFoe,400);   // L2: e.g. a spare heart bringing Yama back
         fxNow=b.dmg?.confuseSelf?{key:'atk',side:'foe'}:{key:'foe',side:'you'};
         fxHandled=true;
-        sfx('hurt');paint();{const cutMs=b.ultimate&&playActionCutscene('boss',b.ultimate)?ACTION_CUT_MS:0;startActionCue(cutMs);startMoveFx('foe',null,cutMs?ACTION_CUT_MS-120:0,cutMs);}
-        if(b.skillNotice&&(!b.ultimate||b.ultimate.noCard))showSkillBanner(b.skillNotice);      // BOSS-SKILLS: warning of a move / a heavy blow (T1b: also the small foes' card-less group move)
-        phaseTimer=setTimeout(()=>{phase=null;fxNow=null;g.finishBattleCommand();commandMenuOpen=true;finishWave();paint();},b.ultimate&&!b.ultimate.noCard?foeTurnMs(b,b.dmg?.counterFoeId,ACTION_CUT_MS+120):b.skillNotice?2200:900);
+        sfx('hurt');paint();{const cutMs=foeCard&&playActionCutscene('boss',foeCard)?ACTION_CUT_MS:0;startActionCue(cutMs);startMoveFx('foe',null,cutMs?ACTION_CUT_MS-120:0,cutMs);}
+        if(b.skillNotice&&(!foeCard||foeCard.noCard))showSkillBanner(b.skillNotice);      // BOSS-SKILLS: warning of a move / a heavy blow (T1b: also the small foes' card-less group move)
+        phaseTimer=setTimeout(()=>{phase=null;fxNow=null;g.finishBattleCommand();commandMenuOpen=true;finishWave();paint();},foeCard&&!foeCard.noCard?foeTurnMs(b,b.dmg?.counterFoeId,ACTION_CUT_MS+120,foeCard):b.skillNotice?2200:900);
       },600);
     }
     if (b.kind === 'dad' && !b.over && !authorityAttackScheduled) {
@@ -7179,7 +7188,7 @@ addEventListener('blur', () => { for (const key in KEY) KEY[key] = false; });
 
 function keyWalk(dt) {
   if(bossJusticeActive(g))return;
-  const P = g.player, sp = 0.32 * dt;
+  const P = g.player, sp = 0.205 * dt;
   let dx = 0, dy = 0;
   if (KEY.a || KEY.arrowleft) dx -= 1;
   if (KEY.d || KEY.arrowright) dx += 1;

@@ -40,7 +40,7 @@ export function drawDungeonEnemyWalk(ctx,key,x,y,h,animationTime,dx,dy,reducedMo
 const navigationCache=new Map();
 export function dungeonNavigation(routeId='th:asia'){
   if(!isWildernessRoute(routeId))return null;
-  if(!navigationCache.has(routeId)){const row=routeRow(routeId);navigationCache.set(routeId,createFrontierNavigation(row.walkMask,row.corridor));}
+  if(!navigationCache.has(routeId)){const row=routeRow(routeId);navigationCache.set(routeId,createFrontierNavigation(row.walkMask,row.corridor,6));}
   return navigationCache.get(routeId);
 }
 export const dungeonCellProgress=(p,routeId='th:asia')=>dungeonNavigation(routeId)?.progress(p)??dungeonProjection(p,1,routeId).progress;
@@ -281,7 +281,7 @@ function drawStartMarker(ctx,routeId,screen,reach,w,cam,t,reduced){
 }
 /** Mount inside a dialog/panel. All city player coordinates remain untouched. */
 /** Two route camera distances, expressed relative to the cinematic base camera. */
-export const BORDER_ZOOM=Object.freeze([1.9,2.24].map(scale=>scale/FRONTIER_CINEMATIC.scale));
+export const BORDER_ZOOM=Object.freeze([2.2,2.52].map(scale=>scale/FRONTIER_CINEMATIC.scale));
 function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},onLeave=()=>{},onMenu=()=>{},onChallenge=()=>{},onRest=null,onBoatman=()=>{},onColosseum=()=>{},onMerchant=()=>{},onGuide=()=>{},onHud=()=>{},isPaused=()=>false}={}) {
   if(!dungeonStatus(g)) throw new Error('An unlocked active dungeon route is required');
   const routeId=dungeonStatus(g).route.id,points=dungeonCheckpointProgress(routeId),routeLayout=routeRow(routeId);
@@ -465,9 +465,9 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     else if(keys.size||joystick){
       target=null;
       const dx=joystick?.[0]??((keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0)),dy=joystick?.[1]??((keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0)),norm=Math.hypot(dx,dy)||1;
-      position=dungeonMove(position,[position[0]+dx/norm*dt*.00012,position[1]+dy/norm*dt*.00019],routeId,limit());
+      position=dungeonMove(position,[position[0]+dx/norm*dt*.000048,position[1]+dy/norm*dt*.000082],routeId,limit());
     }else if(target?.length){
-      const goal=target[0],dx=goal[0]-position[0],dy=goal[1]-position[1],d=Math.hypot(dx*1.79,dy),step=dt*.00019;
+      const goal=target[0],dx=goal[0]-position[0],dy=goal[1]-position[1],d=Math.hypot(dx*1.79,dy),step=dt*.000082;
       if(d<=step){position=dungeonMove(position,goal,routeId,limit());target.shift();}
       else position=dungeonMove(position,[position[0]+dx/d*step,position[1]+dy/d*step],routeId,limit());
     }
@@ -485,7 +485,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
       const wanted=bossGuideFollowPoint(trail,position,distance);
       const waypoint=dungeonSegmentClear(from,wanted,routeId,limit())?wanted:dungeonPath(from,wanted,routeId,limit())[0];
       if(!waypoint)return from;
-      const dx=waypoint[0]-from[0],dy=waypoint[1]-from[1],d=Math.hypot(dx,dy),step=Math.min(d,dt*speed);
+      const dx=waypoint[0]-from[0],dy=waypoint[1]-from[1],d=Math.hypot(dx*1.79,dy),step=Math.min(d,dt*speed);
       return d>1e-7?dungeonMove(from,[from[0]+dx/d*step,from[1]+dy/d*step],routeId,limit()):from;
     };
     if(resting&&(heading||!canRest()))resting=false;
@@ -502,8 +502,8 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
         }
       }
     }
-    if(!resting&&trail.length)follower=follow(follower,.025,.00024);
-    if(bossGuideFollowing(g)&&trail.length)guidePosition=follow(guidePosition,.055,.0002);
+    if(!resting&&trail.length)follower=follow(follower,.025,.000098);
+    if(bossGuideFollowing(g)&&trail.length)guidePosition=follow(guidePosition,.055,.000093);
     for(const [motion,from,to] of [[niraMotion,oldFollower,follower],[guideMotion,oldGuide,guidePosition]]){
       const dx=to[0]-from[0],dy=to[1]-from[1];motion.moving=Math.hypot(dx,dy)>1e-7;
       if(Math.abs(dx)>1e-7)motion.face=dx<0?-1:1;
@@ -814,9 +814,9 @@ function mountLegacyDungeonView(container,g,{onEncounter=()=>{},onArrival=()=>{}
       target=null;const dx=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0);
       const dy=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0);
       const p=dungeonPoint(progress),norm=Math.hypot(dx,dy)||1;
-      progress=dungeonProjection([p[0]+dx/norm*dt*.00019,p[1]+dy/norm*dt*.00019],max).progress;
+      progress=dungeonProjection([p[0]+dx/norm*dt*.000082,p[1]+dy/norm*dt*.000082],max).progress;
     } else if(target!==null) {
-      const step=dt*.00019/total,diff=target-progress;
+      const step=dt*.000082/total,diff=target-progress;
       if(Math.abs(diff)<=step){progress=target;target=null;}else progress+=Math.sign(diff)*step;
     }
     progress=clamp(progress,0,max);moving=Math.abs(progress-old)>1e-7;

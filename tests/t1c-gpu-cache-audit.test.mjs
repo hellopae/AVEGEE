@@ -14,6 +14,7 @@ const REVIEWED={
  'action-cutscene-fx.js':'live canvas, repainted every animation frame',
  'battle-fx.js':'live effect layer, repainted every animation frame (its textures: battle-fx-tex.js, wired)',
  'battle-scale.js':'CPU canvas (willReadFrequently) used once to measure a picture, keeps numbers only',
+ 'summon-motion.js':'live overlay drawn on every animation frame and discarded at the end of one attack',
  'combat-sprites.js':'live pose canvas, redrawn on every requestAnimationFrame tick',
  'cover-fx-h5b.js':'title-screen engine: built by installCoverFx() every time the title is shown, never lives through play',
  'nira-combat.js':'frames are kept as data URLs (CPU), the canvases are scratch',

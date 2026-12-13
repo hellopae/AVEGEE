@@ -55,7 +55,9 @@ test('T1b: the group move hits every ally with no card (noCard), the heavy blow 
 test('T1b: the battle screen treats a card-less group move like a banner move (no cut-scene card, not the solo dash)',()=>{
  const ui=readFileSync(new URL('../src/ui.js',import.meta.url),'utf8');
  assert.match(ui,/if \(ultimate\?\.noCard\) return false;/);
- assert.match(ui,/b\.skillNotice&&\(!b\.ultimate\|\|b\.ultimate\.noCard\)/);
+ // AV4: the arena move card joined b.ultimate as foeCard (foeCard = b.ultimate || arena move), so the same guard is written on foeCard
+ assert.match(ui,/const foeCard = b\.ultimate \|\|/);
+ assert.match(ui,/b\.skillNotice&&\(!foeCard\|\|foeCard\.noCard\)/);
  assert.match(ui,/!attacker\.skills\?\.length/);
 });
 // T1c (owner 18 Nov): zones 1-3 fights last 3-4 rounds; zone 4 (cyberhell) stays longer

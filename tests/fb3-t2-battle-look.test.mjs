@@ -42,9 +42,10 @@ test('EV12: Khun Phaen is as tall as Boon or Kan within 5 %', () => {
   assert.equal(foeUnits('img/z1-events/boss-khunphaen-th.webp', {boss:true}), KHUNPHAEN_UNITS);
   for (const ref of [boon, kan]) assert.ok(Math.abs(KHUNPHAEN_UNITS / ref - 1) <= .05, `${KHUNPHAEN_UNITS} vs ${ref}`);
 });
-test('BT7: Boon is trimmed on the battle stage only; the other teammates and the map keep their sizes', () => {
+test('BT7: Boon and Nira are trimmed on the battle stage only; the other teammates and the map keep their sizes', () => {
   assert.equal(battleTrim('boon'), .93); assert.equal(battleTrim('crew-boon'), .93); assert.equal(battleTrim('th:boon'), .93);
-  for (const k of ['kan', 'taan', 'dam', 'plerng', 'nira', 'guard', 'you', 'yama']) assert.equal(battleTrim(k), 1, k);
+  assert.equal(battleTrim('nira'), .90);
+  for (const k of ['kan', 'taan', 'dam', 'plerng', 'guard', 'you', 'yama']) assert.equal(battleTrim(k), 1, k);
   const box = {l:.1, t:.04, w:.5, h:.8}, order = ['kan', 'boon', 'yama'], slots = planBattleFormation(3, 1792, 1120);
   const s = fitAllySizes(260, order.map(key => ({key, box, aspect:1})), slots, {width:1792, height:1120});
   assert.ok(Math.abs(s[1].h / s[0].h - .93) < 1e-9);

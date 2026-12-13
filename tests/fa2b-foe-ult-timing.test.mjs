@@ -67,7 +67,7 @@ test('FA2b: ui wiring - one rule for the dash, the flinch, the camera and the en
   assert.match(ui, /foeStaysPut\(b\.ultimate, pick\.mode\)/, 'the dash decision uses the data rule, no foe name');
   assert.equal((ui.match(/foeHoldsGround\(/g) || []).length, 2, 'used for the group figures and for the single figure');
   assert.match(ui, /counterHit = hp\.dmg\?\.counterFoeId === f\.id && act\?\.lunge === 'foe' && !foeHoldsGround\(hp, f, src\)/);
-  assert.match(ui, /cueCardMs = fp\?\.mode === 'group' && cutMs > 0 \? cutMs : 0/);
+  assert.match(ui, /cueCardMs = \['group','heavy'\]\.includes\(fp\?\.mode\) && cutMs > 0 \? cutMs : 0/);
   assert.match(ui, /impactMax:cueCardMs > 0 \? 2000 : undefined/);
   assert.equal((ui.match(/foeTurnMs\(/g) || []).length, 2, 'used at the end of both foe-turn paths');
   assert.match(ui, /fp && fp\.mode !== 'attack' && cueImpactDate != null \? Math\.max\(phaseAt, cueImpactDate\) : null/, 'the team flinches when the blow lands');
