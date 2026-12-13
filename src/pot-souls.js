@@ -106,7 +106,7 @@ export function drawPotSoul(ctx, pot, i, { px, py, U, t, reduced = false }, draw
   const mouthY = py(pot.mouthY), rxPx = Math.abs(px(pot.rx) - px(0)), ryPx = py(pot.frontY) - mouthY;
   const soulH = U * 0.085, y = py(pot.frontY) + soulH * SINK, frontPx = py(pot.frontY);
   const pulse = reduced ? 0 : Math.max(0, Math.sin(t / 190 + i * 2.1)) ** 2;       // จังหวะแดงกะพริบ ~1.2 วิ/รอบ เหลื่อมกันทีละใบ
-  const redA = reduced ? 0.22 : 0.08 + 0.32 * pulse;
+  const redA = reduced ? 0.22 : 0.08 + 0.58 * pulse;
 
   // 1) ไฟหลังตัว: แสงกองไฟในปากกระทะ + ลิ้นไฟวาดมือสามแบบซ้อนกัน (เดิมเป็นลิ่มสามเหลี่ยมโค้ดวาด ดูแปะ) — ตัดไว้ในปากกระทะ
   ctx.save();

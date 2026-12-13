@@ -691,7 +691,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       ctx.beginPath(); ctx.ellipse(ax, ay, U * 0.075, U * 0.028, 0, 0, 7); ctx.stroke();
     }
 
-    if (room.training && !(g.zone === 'th' && ['lokan','krata'].includes(def.k) && st?.slots?.length) && !['sala','ngiw','dab','sawan'].includes(def.k)) {
+    if (room.training && !['sala','ngiw','dab','sawan'].includes(def.k)) {
       const [x,y] = room.training, ready = inTrainingReach();
       ctx.strokeStyle = ready ? '#ffe29a' : 'rgba(255,226,154,.65)';
       ctx.beginPath(); ctx.ellipse(px(x),py(y),U*.065,U*.022,0,0,Math.PI*2); ctx.stroke();
@@ -728,7 +728,8 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         drawSchoolProps(ctx,def.k,x,y,U,g.zone);
         const pot = def.k === 'krata' ? potLayout(bgSrc) : null;
         // These offsets are measured on the three Thai vessels and the freezer doors.
-        if (g.zone === 'th' && (pot || def.k === 'lokan') && i < 3) {
+        const staged = g.zone === 'th' && (pot || def.k === 'lokan') && i < 3;   // soul + name plate drawn here; the time label, bar and training ring below still draw
+        if (staged) {
           const mx = px(pot ? pot.cx[i] : [.376, .5, .624][i]), my = py(pot ? pot.frontY : .325);
           const reduced = prefersReducedMotion(), time = reduced ? 0 : t + i * 530;
           const spirit = (c, sx, sy, h) => {
@@ -777,9 +778,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
           ctx.fillStyle=pot?'#fff0ca':'#e3f8ff';
           ctx.fillText(name,mx,my+U*.035,w-U*.015);
           ctx.restore();
-          return;
-        }
-        if (pot) drawPotSoul(ctx, pot, i, { px, py, U, t, reduced:prefersReducedMotion() }, (sx, sy, c = ctx) => drawSoul(c, sx, sy, U * SOUL_H, t + sl.soul.id * 200, punishmentLevel(sl.intensity).color, sl.soul.sp || 7));
+        } else if (pot) drawPotSoul(ctx, pot, i, { px, py, U, t, reduced:prefersReducedMotion() }, (sx, sy, c = ctx) => drawSoul(c, sx, sy, U * SOUL_H, t + sl.soul.id * 200, punishmentLevel(sl.intensity).color, sl.soul.sp || 7));
         else drawSoul(ctx, x, y, U * SOUL_H, t + sl.soul.id * 200, punishmentLevel(sl.intensity).color, sl.soul.sp || 7);
         chains(x,y);
         const p = Math.min(1, sl.progress / sl.need);
@@ -792,7 +791,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         soulLabel(ctx,`${punishmentLevel(sl.intensity).name} · ${seconds} วิ`,x,y-U*SOUL_H-U*.014,U);
         const nm = sl.soul.who.length > 9 ? sl.soul.who.slice(0, 8) + '…' : sl.soul.who;
         if (def.k === 'tarang') prisonName(sl.soul.name || sl.soul.who, x, y, i);
-        else soulLabel(ctx, nm, x, y + U * 0.033 + (i % 2) * U * 0.024, U);
+        else if (!staged) soulLabel(ctx, nm, x, y + U * 0.033 + (i % 2) * U * 0.024, U);   // staged souls already carry their name plate
       } });
     });
 
