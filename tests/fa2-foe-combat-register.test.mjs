@@ -111,11 +111,11 @@ test('FA: the real manifest holds the registered pilot / zone-1 sheets on top of
 
 test('FA2: ui wiring: the move / camera / effect / picture all ask the same foeActionPose, and only a DRAWN group howl gets the wave', () => {
   const ui = readFileSync(join(root, 'src/ui.js'), 'utf8');
-  assert.equal((ui.match(/foeActionPose\(/g) || []).length, 3, 'effect, camera cue, solo dash');
+  assert.equal((ui.match(/foeActionPose\(/g) || []).length, 5, 'effect, camera cue, solo dash, + FA2b: the team\'s flinch, the length of a card turn');
   assert.match(ui, /foeActionPose\(attacker\.id, \{ plain:true \}\)/, 'before the foe acts, last turn\'s ultimate must not leak in');
   assert.match(ui, /recipe:b\.ultimate \? \(wail \? 'foe_wail' : 'foe_ult'\)/);
   assert.match(ui, /const wail = fp\?\.mode === 'group' && !!b\.ultimate\?\.noCard && !cutMs/, 'no drawn group sheet = the old burst, a card move keeps its card');
-  assert.match(ui, /ACTION_CUT_MS - 200/, 'a card move: the camera lands as the card fades (the picture follows it through cueImpactDate)');
+  assert.match(ui, /foeCardPoseStart\(fp\.rec, fp\.mode, ACTION_CUT_FADE_MS\) \+ strike/, 'a card move (FA2b): the camera lands at the contact frame of a move that starts as the card fades (the picture follows it through cueImpactDate)');
   assert.match(ui, /foeActionStart\(pick,wail\)/);
   assert.match(ui, /mine=b\.dmg\?\.counterFoeId===id/, 'a skill / ultimate belongs to the foe that just acted');
   const css = readFileSync(join(root, 'src/battle-turns.css'), 'utf8');
