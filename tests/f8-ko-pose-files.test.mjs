@@ -132,6 +132,8 @@ test('FA2: add-ko-poses.py never deletes or overwrites a :ko record that came fr
     const fall = {src:'img/foe-combat-v1/mob-pret/ko.webp', frameWidth:512, frameHeight:512, cols:5, rows:1, anchor:[256, 484], bodyHeight:300, modes:{ko:{frames:[0, 1, 2, 3, 4], durations:[70, 70, 80, 80, 1000]}}};
     m.sprites['foe:mob-pret:ko'] = fall;                                                              // a record of another source
     m.sprites['boss:th:zone-boss:ko'] = {...fall, src:'img/boss-combat-v1/th/zone-boss-ko.webp'};
+    // FA10a drew a many-frame fall for the skeleton, so the real manifest no longer holds its old lying picture: put one back to prove the script still clears an old record of its own folder
+    m.sprites['foe:mob-skeleton-west:ko'] = {src:'img/ko-pose-v1/foes/mob-skeleton-west.webp', frameWidth:512, frameHeight:176, cols:1, rows:1, anchor:[256, 171], bodyHeight:461, modes:{ko:{frames:[0], durations:[1000]}}};
     writeFileSync(join(tmp, 'img/combat-animation-v1/manifest.json'), JSON.stringify(m));
     makeWebp(join(tmp, 'img/ko-pose-v1/foes/mob-pret.webp'), 512, 133, [10, 20, 480, 130]);      // the old single lying picture of the same key
     makeWebp(join(tmp, 'img/ko-pose-v1/foes/mob-pho.webp'), 512, 133, [10, 20, 480, 130]);

@@ -4128,22 +4128,30 @@
       }
     },
     "foe:mob-skeleton-west:ko": {
-      "src": "img/ko-pose-v1/foes/mob-skeleton-west.webp",
+      "src": "img/foe-combat-v1/mob-skeleton-west/ko.webp",
       "frameWidth": 512,
-      "frameHeight": 176,
-      "cols": 1,
+      "frameHeight": 512,
+      "cols": 5,
       "rows": 1,
       "anchor": [
         256,
-        171
+        484
       ],
-      "bodyHeight": 461,
+      "bodyHeight": 368,
       "modes": {
         "ko": {
           "frames": [
-            0
+            0,
+            1,
+            2,
+            3,
+            4
           ],
           "durations": [
+            70,
+            70,
+            80,
+            80,
             1000
           ]
         }
@@ -9093,6 +9101,4149 @@
             150
           ],
           "contact": 3
+        }
+      }
+    },
+    "foe:boss-guanyu-asia:attack": {
+      "src": "img/foe-combat-v1/boss-guanyu-asia/attack.webp",
+      "frameWidth": 640,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        320,
+        484
+      ],
+      "bodyHeight": 416,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:boss-guanyu-asia:hurt": {
+      "src": "img/foe-combat-v1/boss-guanyu-asia/attack.webp",
+      "frameWidth": 640,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        320,
+        484
+      ],
+      "bodyHeight": 416,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:boss-guanyu-asia:group": {
+      "src": "img/foe-combat-v1/boss-guanyu-asia/group.webp",
+      "frameWidth": 640,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        320,
+        484
+      ],
+      "bodyHeight": 416,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:boss-guanyu-asia:heavy": {
+      "src": "img/foe-combat-v1/boss-guanyu-asia/heavy.webp",
+      "frameWidth": 640,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        320,
+        484
+      ],
+      "bodyHeight": 416,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:boss-guanyu-asia:ko": {
+      "src": "img/foe-combat-v1/boss-guanyu-asia/ko.webp",
+      "frameWidth": 576,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        288,
+        484
+      ],
+      "bodyHeight": 416,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "foe:boss-ryujin-asia:attack": {
+      "src": "img/foe-combat-v1/boss-ryujin-asia/attack.webp",
+      "frameWidth": 576,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        288,
+        484
+      ],
+      "bodyHeight": 370,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:boss-ryujin-asia:hurt": {
+      "src": "img/foe-combat-v1/boss-ryujin-asia/attack.webp",
+      "frameWidth": 576,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        288,
+        484
+      ],
+      "bodyHeight": 370,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:boss-ryujin-asia:group": {
+      "src": "img/foe-combat-v1/boss-ryujin-asia/group.webp",
+      "frameWidth": 640,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        320,
+        484
+      ],
+      "bodyHeight": 370,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:boss-ryujin-asia:heavy": {
+      "src": "img/foe-combat-v1/boss-ryujin-asia/heavy.webp",
+      "frameWidth": 640,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        320,
+        484
+      ],
+      "bodyHeight": 370,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:boss-ryujin-asia:ko": {
+      "src": "img/foe-combat-v1/boss-ryujin-asia/ko.webp",
+      "frameWidth": 576,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        288,
+        484
+      ],
+      "bodyHeight": 370,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "foe:boss-wukong-asia:attack": {
+      "src": "img/foe-combat-v1/boss-wukong-asia/attack.webp",
+      "frameWidth": 576,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        288,
+        484
+      ],
+      "bodyHeight": 366,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:boss-wukong-asia:hurt": {
+      "src": "img/foe-combat-v1/boss-wukong-asia/attack.webp",
+      "frameWidth": 576,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        288,
+        484
+      ],
+      "bodyHeight": 366,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:boss-wukong-asia:group": {
+      "src": "img/foe-combat-v1/boss-wukong-asia/group.webp",
+      "frameWidth": 576,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        288,
+        484
+      ],
+      "bodyHeight": 366,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:boss-wukong-asia:ko": {
+      "src": "img/foe-combat-v1/boss-wukong-asia/ko.webp",
+      "frameWidth": 576,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        288,
+        484
+      ],
+      "bodyHeight": 366,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "foe:boss-wukong-clone-asia:attack": {
+      "src": "img/foe-combat-v1/boss-wukong-clone-asia/attack.webp",
+      "frameWidth": 576,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        288,
+        484
+      ],
+      "bodyHeight": 360,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:boss-wukong-clone-asia:hurt": {
+      "src": "img/foe-combat-v1/boss-wukong-clone-asia/attack.webp",
+      "frameWidth": 576,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        288,
+        484
+      ],
+      "bodyHeight": 360,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:boss-wukong-clone-asia:ko": {
+      "src": "img/foe-combat-v1/boss-wukong-clone-asia/ko.webp",
+      "frameWidth": 576,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        288,
+        484
+      ],
+      "bodyHeight": 360,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "foe:char-musashi-asia:attack": {
+      "src": "img/foe-combat-v1/char-musashi-asia/attack.webp",
+      "frameWidth": 640,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        320,
+        484
+      ],
+      "bodyHeight": 382,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:char-musashi-asia:hurt": {
+      "src": "img/foe-combat-v1/char-musashi-asia/attack.webp",
+      "frameWidth": 640,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        320,
+        484
+      ],
+      "bodyHeight": 382,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:char-musashi-asia:ko": {
+      "src": "img/foe-combat-v1/char-musashi-asia/ko.webp",
+      "frameWidth": 576,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        288,
+        484
+      ],
+      "bodyHeight": 382,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "foe:mob-q-gauze:attack": {
+      "src": "img/foe-combat-v1/mob-q-gauze/attack.webp",
+      "frameWidth": 576,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        288,
+        484
+      ],
+      "bodyHeight": 334,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:mob-q-gauze:hurt": {
+      "src": "img/foe-combat-v1/mob-q-gauze/attack.webp",
+      "frameWidth": 576,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        288,
+        484
+      ],
+      "bodyHeight": 334,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:mob-q-gauze:ko": {
+      "src": "img/foe-combat-v1/mob-q-gauze/ko.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 334,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "foe:mob-q-gauze-big:attack": {
+      "src": "img/foe-combat-v1/mob-q-gauze-big/attack.webp",
+      "frameWidth": 640,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        320,
+        484
+      ],
+      "bodyHeight": 455,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:mob-q-gauze-big:hurt": {
+      "src": "img/foe-combat-v1/mob-q-gauze-big/attack.webp",
+      "frameWidth": 640,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        320,
+        484
+      ],
+      "bodyHeight": 455,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:mob-q-gauze-big:ko": {
+      "src": "img/foe-combat-v1/mob-q-gauze-big/ko.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 455,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "foe:mob-skeleton-west:attack": {
+      "src": "img/foe-combat-v1/mob-skeleton-west/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 368,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:mob-skeleton-west:hurt": {
+      "src": "img/foe-combat-v1/mob-skeleton-west/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 368,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:mob-skeleton-west:group": {
+      "src": "img/foe-combat-v1/mob-skeleton-west/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 368,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:mob-skeleton-west:heavy": {
+      "src": "img/foe-combat-v1/mob-skeleton-west/heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 368,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:soul-commander-asia:attack": {
+      "src": "img/foe-combat-v1/soul-commander-asia/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:soul-commander-asia:hurt": {
+      "src": "img/foe-combat-v1/soul-commander-asia/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:soul-commander-asia:group": {
+      "src": "img/foe-combat-v1/soul-commander-asia/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:soul-commander-asia:heavy": {
+      "src": "img/foe-combat-v1/soul-commander-asia/heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:soul-commander-asia:ko": {
+      "src": "img/foe-combat-v1/soul-commander-asia/ko.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "foe:spirit-business-asia:attack": {
+      "src": "img/foe-combat-v1/spirit-business-asia/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-business-asia:hurt": {
+      "src": "img/foe-combat-v1/spirit-business-asia/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:spirit-business-asia:group": {
+      "src": "img/foe-combat-v1/spirit-business-asia/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:spirit-business-asia:heavy": {
+      "src": "img/foe-combat-v1/spirit-business-asia/heavy.webp",
+      "frameWidth": 576,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        288,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-business-asia:ko": {
+      "src": "img/foe-combat-v1/spirit-business-asia/ko.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "foe:spirit-business-west:attack": {
+      "src": "img/foe-combat-v1/spirit-business-west/attack.webp",
+      "frameWidth": 576,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        288,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-business-west:hurt": {
+      "src": "img/foe-combat-v1/spirit-business-west/attack.webp",
+      "frameWidth": 576,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        288,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:spirit-business-west:group": {
+      "src": "img/foe-combat-v1/spirit-business-west/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:spirit-business-west:heavy": {
+      "src": "img/foe-combat-v1/spirit-business-west/heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-business-west:ko": {
+      "src": "img/foe-combat-v1/spirit-business-west/ko.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "foe:spirit-cleric-asia:attack": {
+      "src": "img/foe-combat-v1/spirit-cleric-asia/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-cleric-asia:hurt": {
+      "src": "img/foe-combat-v1/spirit-cleric-asia/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:spirit-cleric-asia:group": {
+      "src": "img/foe-combat-v1/spirit-cleric-asia/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:spirit-cleric-asia:heavy": {
+      "src": "img/foe-combat-v1/spirit-cleric-asia/heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-cleric-asia:ko": {
+      "src": "img/foe-combat-v1/spirit-cleric-asia/ko.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "foe:spirit-clerk-asia:attack": {
+      "src": "img/foe-combat-v1/spirit-clerk-asia/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-clerk-asia:hurt": {
+      "src": "img/foe-combat-v1/spirit-clerk-asia/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:spirit-clerk-asia:group": {
+      "src": "img/foe-combat-v1/spirit-clerk-asia/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:spirit-clerk-asia:heavy": {
+      "src": "img/foe-combat-v1/spirit-clerk-asia/heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-clerk-asia:ko": {
+      "src": "img/foe-combat-v1/spirit-clerk-asia/ko.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "foe:spirit-clerk-west:attack": {
+      "src": "img/foe-combat-v1/spirit-clerk-west/attack.webp",
+      "frameWidth": 576,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        288,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-clerk-west:hurt": {
+      "src": "img/foe-combat-v1/spirit-clerk-west/attack.webp",
+      "frameWidth": 576,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        288,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:spirit-clerk-west:group": {
+      "src": "img/foe-combat-v1/spirit-clerk-west/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:spirit-clerk-west:heavy": {
+      "src": "img/foe-combat-v1/spirit-clerk-west/heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-clerk-west:ko": {
+      "src": "img/foe-combat-v1/spirit-clerk-west/ko.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "foe:spirit-elder-woman-asia:attack": {
+      "src": "img/foe-combat-v1/spirit-elder-woman-asia/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-elder-woman-asia:hurt": {
+      "src": "img/foe-combat-v1/spirit-elder-woman-asia/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:spirit-elder-woman-asia:group": {
+      "src": "img/foe-combat-v1/spirit-elder-woman-asia/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:spirit-elder-woman-asia:heavy": {
+      "src": "img/foe-combat-v1/spirit-elder-woman-asia/heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-elder-woman-asia:ko": {
+      "src": "img/foe-combat-v1/spirit-elder-woman-asia/ko.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "foe:spirit-elder-woman-west:attack": {
+      "src": "img/foe-combat-v1/spirit-elder-woman-west/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-elder-woman-west:hurt": {
+      "src": "img/foe-combat-v1/spirit-elder-woman-west/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:spirit-elder-woman-west:group": {
+      "src": "img/foe-combat-v1/spirit-elder-woman-west/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:spirit-elder-woman-west:heavy": {
+      "src": "img/foe-combat-v1/spirit-elder-woman-west/heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-elder-woman-west:ko": {
+      "src": "img/foe-combat-v1/spirit-elder-woman-west/ko.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "foe:spirit-executive-asia:attack": {
+      "src": "img/foe-combat-v1/spirit-executive-asia/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-executive-asia:hurt": {
+      "src": "img/foe-combat-v1/spirit-executive-asia/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:spirit-executive-asia:group": {
+      "src": "img/foe-combat-v1/spirit-executive-asia/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:spirit-executive-asia:heavy": {
+      "src": "img/foe-combat-v1/spirit-executive-asia/heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-executive-asia:ko": {
+      "src": "img/foe-combat-v1/spirit-executive-asia/ko.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "foe:spirit-executive-west:attack": {
+      "src": "img/foe-combat-v1/spirit-executive-west/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-executive-west:hurt": {
+      "src": "img/foe-combat-v1/spirit-executive-west/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:spirit-executive-west:group": {
+      "src": "img/foe-combat-v1/spirit-executive-west/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:spirit-executive-west:heavy": {
+      "src": "img/foe-combat-v1/spirit-executive-west/heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-executive-west:ko": {
+      "src": "img/foe-combat-v1/spirit-executive-west/ko.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "foe:spirit-girl-asia:attack": {
+      "src": "img/foe-combat-v1/spirit-girl-asia/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-girl-asia:hurt": {
+      "src": "img/foe-combat-v1/spirit-girl-asia/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:spirit-girl-asia:group": {
+      "src": "img/foe-combat-v1/spirit-girl-asia/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:spirit-girl-asia:heavy": {
+      "src": "img/foe-combat-v1/spirit-girl-asia/heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-girl-asia:ko": {
+      "src": "img/foe-combat-v1/spirit-girl-asia/ko.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "foe:spirit-girl-west:attack": {
+      "src": "img/foe-combat-v1/spirit-girl-west/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-girl-west:hurt": {
+      "src": "img/foe-combat-v1/spirit-girl-west/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:spirit-girl-west:group": {
+      "src": "img/foe-combat-v1/spirit-girl-west/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:spirit-girl-west:heavy": {
+      "src": "img/foe-combat-v1/spirit-girl-west/heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-girl-west:ko": {
+      "src": "img/foe-combat-v1/spirit-girl-west/ko.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "foe:spirit-officer-asia:attack": {
+      "src": "img/foe-combat-v1/spirit-officer-asia/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-officer-asia:hurt": {
+      "src": "img/foe-combat-v1/spirit-officer-asia/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:spirit-officer-asia:group": {
+      "src": "img/foe-combat-v1/spirit-officer-asia/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:spirit-officer-asia:heavy": {
+      "src": "img/foe-combat-v1/spirit-officer-asia/heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-officer-asia:ko": {
+      "src": "img/foe-combat-v1/spirit-officer-asia/ko.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "foe:spirit-officer-west:attack": {
+      "src": "img/foe-combat-v1/spirit-officer-west/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-officer-west:hurt": {
+      "src": "img/foe-combat-v1/spirit-officer-west/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:spirit-officer-west:group": {
+      "src": "img/foe-combat-v1/spirit-officer-west/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:spirit-officer-west:heavy": {
+      "src": "img/foe-combat-v1/spirit-officer-west/heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-officer-west:ko": {
+      "src": "img/foe-combat-v1/spirit-officer-west/ko.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "foe:spirit-woman-asia:attack": {
+      "src": "img/foe-combat-v1/spirit-woman-asia/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-woman-asia:hurt": {
+      "src": "img/foe-combat-v1/spirit-woman-asia/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:spirit-woman-asia:group": {
+      "src": "img/foe-combat-v1/spirit-woman-asia/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:spirit-woman-asia:heavy": {
+      "src": "img/foe-combat-v1/spirit-woman-asia/heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-woman-asia:ko": {
+      "src": "img/foe-combat-v1/spirit-woman-asia/ko.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "foe:spirit-woman-west:attack": {
+      "src": "img/foe-combat-v1/spirit-woman-west/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-woman-west:hurt": {
+      "src": "img/foe-combat-v1/spirit-woman-west/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:spirit-woman-west:group": {
+      "src": "img/foe-combat-v1/spirit-woman-west/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:spirit-woman-west:heavy": {
+      "src": "img/foe-combat-v1/spirit-woman-west/heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-woman-west:ko": {
+      "src": "img/foe-combat-v1/spirit-woman-west/ko.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "foe:spirit-worker-asia:attack": {
+      "src": "img/foe-combat-v1/spirit-worker-asia/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-worker-asia:hurt": {
+      "src": "img/foe-combat-v1/spirit-worker-asia/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:spirit-worker-asia:group": {
+      "src": "img/foe-combat-v1/spirit-worker-asia/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:spirit-worker-asia:heavy": {
+      "src": "img/foe-combat-v1/spirit-worker-asia/heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-worker-asia:ko": {
+      "src": "img/foe-combat-v1/spirit-worker-asia/ko.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "foe:spirit-worker-west:attack": {
+      "src": "img/foe-combat-v1/spirit-worker-west/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-worker-west:hurt": {
+      "src": "img/foe-combat-v1/spirit-worker-west/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:spirit-worker-west:group": {
+      "src": "img/foe-combat-v1/spirit-worker-west/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:spirit-worker-west:heavy": {
+      "src": "img/foe-combat-v1/spirit-worker-west/heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-worker-west:ko": {
+      "src": "img/foe-combat-v1/spirit-worker-west/ko.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "boss:asia:boss-frontier:group": {
+      "src": "img/boss-combat-v1/asia/boss-frontier-group.webp",
+      "frameWidth": 640,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        320,
+        484
+      ],
+      "bodyHeight": 330,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "boss:asia:boss-frontier:heavy": {
+      "src": "img/boss-combat-v1/asia/boss-frontier-heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 330,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "boss:asia:boss-frontier:ko": {
+      "src": "img/boss-combat-v1/asia/boss-frontier-ko.webp",
+      "frameWidth": 576,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        288,
+        484
+      ],
+      "bodyHeight": 330,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "boss:asia:boss-tester:group": {
+      "src": "img/boss-combat-v1/asia/boss-tester-group.webp",
+      "frameWidth": 640,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        320,
+        484
+      ],
+      "bodyHeight": 337,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "boss:asia:boss-tester:ko": {
+      "src": "img/boss-combat-v1/asia/boss-tester-ko.webp",
+      "frameWidth": 640,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        320,
+        484
+      ],
+      "bodyHeight": 337,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "boss:asia:hero-boss:group": {
+      "src": "img/boss-combat-v1/asia/hero-boss-group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 333,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "boss:asia:leader-possessed:group": {
+      "src": "img/boss-combat-v1/asia/leader-possessed-group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 324,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "boss:asia:leader-possessed:heavy": {
+      "src": "img/boss-combat-v1/asia/leader-possessed-heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 324,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "boss:asia:leader-possessed:ko": {
+      "src": "img/boss-combat-v1/asia/leader-possessed-ko.webp",
+      "frameWidth": 576,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        288,
+        484
+      ],
+      "bodyHeight": 324,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "boss:asia:zone-boss:group": {
+      "src": "img/boss-combat-v1/asia/zone-boss-group.webp",
+      "frameWidth": 640,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        320,
+        484
+      ],
+      "bodyHeight": 335,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "boss:asia:zone-boss:heavy": {
+      "src": "img/boss-combat-v1/asia/zone-boss-heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 335,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "boss:asia:zone-boss:ko": {
+      "src": "img/boss-combat-v1/asia/zone-boss-ko.webp",
+      "frameWidth": 576,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        288,
+        484
+      ],
+      "bodyHeight": 335,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
         }
       }
     }
