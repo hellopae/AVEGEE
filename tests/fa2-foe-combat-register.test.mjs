@@ -101,7 +101,7 @@ test('FA2 script: no sheets = nothing to do, the manifest is not even rewritten'
 
 test('FA: the real manifest holds the registered pilot / zone-1 sheets on top of the 125 older records, and the foe_wail effect is a complete recipe', () => {
   const real = JSON.parse(readFileSync(join(root, 'img/combat-animation-v1/manifest.json'), 'utf8')).sprites;
-  assert.equal(Object.keys(real).length, 125 + 71 + 84 + 132, '125 older records + 71 new keys (FA1/FA3/FA4: 77 registered, 6 replace an old single-picture KO) + 84 new keys (FA5-FA7: 165 registered in all, 4 more replace an old asia-mob KO under the same key) + 132 new keys (FA8-FA10: 133 registered, 1 more replaces the old skeleton KO under the same key)');
+  assert.equal(Object.keys(real).length, 125 + 71 + 84 + 132 + 30, '125 older records + 71 new keys (FA1/FA3/FA4: 77 registered, 6 replace an old single-picture KO) + 84 new keys (FA5-FA7: 165 registered in all, 4 more replace an old asia-mob KO under the same key) + 132 new keys (FA8-FA10: 133 registered, 1 more replaces the old skeleton KO under the same key) + 30 new keys (FA11a/FA11b: 18 foe:boss-{cerberus-gate,cerberus,loki,jormungandr}-west + 12 boss:west:*)');
   for (const stem of ['mob-pret', 'mob-pret2', 'mob-krahang', 'mob-pop', 'mob-tanee', 'mob-werewolf', 'soul-pol', 'spirit-business-th', 'spirit-clerk-th', 'spirit-elder-woman-th', 'spirit-executive-th', 'spirit-girl-th', 'spirit-officer-th', 'spirit-woman-th', 'spirit-worker-th'])
     for (const mode of ['attack', 'hurt', 'heavy', 'group', 'ko']) assert.ok(real[`foe:${stem}:${mode}`]?.modes?.[mode], `foe:${stem}:${mode}`);
   assert.ok(real['boss:th:zone-boss:group'].modes.group && real['boss:th:zone-boss:ko'].modes.ko);

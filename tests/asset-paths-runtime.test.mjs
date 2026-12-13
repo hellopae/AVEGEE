@@ -242,7 +242,8 @@ test('Pages image revision covers the recompressed facades, atlas sources, soul 
   ])) {
     assert.ok(shipped.has(path), path);
     const url = revisedImageUrl(path);
-    assert.equal(url, `${path}?v=dr1b2`);
+    // FA6a-fix: Hanuman's attack / heavy sheets were redrawn in place (white background removed) - their own revision tag keeps old pictures out of browser caches
+    assert.equal(url, `${path}?v=${/^img\/foe-combat-v1\/boss-hanuman-th\/(?:attack|heavy)\.webp$/.test(path) ? 'fa6afix' : 'dr1b2'}`);
     assert.equal(revisedImageUrl(url), url);
   }
 });
