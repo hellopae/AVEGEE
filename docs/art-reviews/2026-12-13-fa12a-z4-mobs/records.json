@@ -1,0 +1,742 @@
+{
+  "foe:mob-bot-cyberhell:attack": {
+    "src": "img/foe-combat-v1/mob-bot-cyberhell/attack.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 2,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 368,
+    "face": 1,
+    "modes": {
+      "attack": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          90,
+          100,
+          120,
+          100,
+          140
+        ],
+        "contact": 3
+      },
+      "hurt": {
+        "frames": [
+          6,
+          7
+        ],
+        "durations": [
+          160,
+          260
+        ]
+      }
+    }
+  },
+  "foe:mob-bot-cyberhell:heavy": {
+    "src": "img/foe-combat-v1/mob-bot-cyberhell/heavy.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 3,
+    "rows": 2,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 368,
+    "face": 1,
+    "modes": {
+      "heavy": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          140,
+          140,
+          110,
+          130,
+          110,
+          150
+        ],
+        "contact": 3
+      }
+    }
+  },
+  "foe:mob-bot-cyberhell:group": {
+    "src": "img/foe-combat-v1/mob-bot-cyberhell/group.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 2,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 368,
+    "face": 1,
+    "modes": {
+      "group": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "durations": [
+          120,
+          120,
+          110,
+          120,
+          140,
+          120,
+          110,
+          120
+        ],
+        "contact": 4
+      }
+    }
+  },
+  "foe:mob-bot-cyberhell:ko": {
+    "src": "img/foe-combat-v1/mob-bot-cyberhell/ko.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 5,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 368,
+    "face": 1,
+    "modes": {
+      "ko": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "durations": [
+          70,
+          70,
+          80,
+          80,
+          1000
+        ],
+        "loop": false
+      }
+    }
+  },
+  "foe:mob-bug-cyberhell:attack": {
+    "src": "img/foe-combat-v1/mob-bug-cyberhell/attack.webp",
+    "frameWidth": 576,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 2,
+    "anchor": [
+      288,
+      484
+    ],
+    "bodyHeight": 344,
+    "face": 1,
+    "modes": {
+      "attack": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          90,
+          100,
+          120,
+          100,
+          140
+        ],
+        "contact": 3
+      },
+      "hurt": {
+        "frames": [
+          6,
+          7
+        ],
+        "durations": [
+          160,
+          260
+        ]
+      }
+    }
+  },
+  "foe:mob-bug-cyberhell:heavy": {
+    "src": "img/foe-combat-v1/mob-bug-cyberhell/heavy.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 3,
+    "rows": 2,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 344,
+    "face": 1,
+    "modes": {
+      "heavy": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          140,
+          140,
+          110,
+          130,
+          110,
+          150
+        ],
+        "contact": 3
+      }
+    }
+  },
+  "foe:mob-bug-cyberhell:group": {
+    "src": "img/foe-combat-v1/mob-bug-cyberhell/group.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 2,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 344,
+    "face": 1,
+    "modes": {
+      "group": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "durations": [
+          120,
+          120,
+          110,
+          120,
+          140,
+          120,
+          110,
+          120
+        ],
+        "contact": 4
+      }
+    }
+  },
+  "foe:mob-bug-cyberhell:ko": {
+    "src": "img/foe-combat-v1/mob-bug-cyberhell/ko.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 5,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 344,
+    "face": 1,
+    "modes": {
+      "ko": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "durations": [
+          70,
+          70,
+          80,
+          80,
+          1000
+        ],
+        "loop": false
+      }
+    }
+  },
+  "foe:mob-worm-cyberhell:attack": {
+    "src": "img/foe-combat-v1/mob-worm-cyberhell/attack.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 2,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 368,
+    "face": 1,
+    "modes": {
+      "attack": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          90,
+          100,
+          120,
+          100,
+          140
+        ],
+        "contact": 3
+      },
+      "hurt": {
+        "frames": [
+          6,
+          7
+        ],
+        "durations": [
+          160,
+          260
+        ]
+      }
+    }
+  },
+  "foe:mob-worm-cyberhell:heavy": {
+    "src": "img/foe-combat-v1/mob-worm-cyberhell/heavy.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 3,
+    "rows": 2,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 368,
+    "face": 1,
+    "modes": {
+      "heavy": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          140,
+          140,
+          110,
+          130,
+          110,
+          150
+        ],
+        "contact": 3
+      }
+    }
+  },
+  "foe:mob-worm-cyberhell:group": {
+    "src": "img/foe-combat-v1/mob-worm-cyberhell/group.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 2,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 368,
+    "face": 1,
+    "modes": {
+      "group": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "durations": [
+          120,
+          120,
+          110,
+          120,
+          140,
+          120,
+          110,
+          120
+        ],
+        "contact": 4
+      }
+    }
+  },
+  "foe:mob-worm-cyberhell:ko": {
+    "src": "img/foe-combat-v1/mob-worm-cyberhell/ko.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 5,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 368,
+    "face": 1,
+    "modes": {
+      "ko": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "durations": [
+          70,
+          70,
+          80,
+          80,
+          1000
+        ],
+        "loop": false
+      }
+    }
+  },
+  "foe:mob-bot:attack": {
+    "src": "img/foe-combat-v1/mob-bot/attack.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 2,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 360,
+    "face": 1,
+    "modes": {
+      "attack": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          90,
+          100,
+          120,
+          100,
+          140
+        ],
+        "contact": 3
+      },
+      "hurt": {
+        "frames": [
+          6,
+          7
+        ],
+        "durations": [
+          160,
+          260
+        ]
+      }
+    }
+  },
+  "foe:mob-bot:heavy": {
+    "src": "img/foe-combat-v1/mob-bot/heavy.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 3,
+    "rows": 2,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 360,
+    "face": 1,
+    "modes": {
+      "heavy": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          140,
+          140,
+          110,
+          130,
+          110,
+          150
+        ],
+        "contact": 3
+      }
+    }
+  },
+  "foe:mob-bot:group": {
+    "src": "img/foe-combat-v1/mob-bot/group.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 2,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 360,
+    "face": 1,
+    "modes": {
+      "group": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "durations": [
+          120,
+          120,
+          110,
+          120,
+          140,
+          120,
+          110,
+          120
+        ],
+        "contact": 4
+      }
+    }
+  },
+  "foe:mob-bot:ko": {
+    "src": "img/foe-combat-v1/mob-bot/ko.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 5,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 360,
+    "face": 1,
+    "modes": {
+      "ko": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "durations": [
+          70,
+          70,
+          80,
+          80,
+          1000
+        ],
+        "loop": false
+      }
+    }
+  },
+  "foe:mob-bug:attack": {
+    "src": "img/foe-combat-v1/mob-bug/attack.webp",
+    "frameWidth": 576,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 2,
+    "anchor": [
+      288,
+      484
+    ],
+    "bodyHeight": 328,
+    "face": 1,
+    "modes": {
+      "attack": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          90,
+          100,
+          120,
+          100,
+          140
+        ],
+        "contact": 3
+      },
+      "hurt": {
+        "frames": [
+          6,
+          7
+        ],
+        "durations": [
+          160,
+          260
+        ]
+      }
+    }
+  },
+  "foe:mob-bug:heavy": {
+    "src": "img/foe-combat-v1/mob-bug/heavy.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 3,
+    "rows": 2,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 328,
+    "face": 1,
+    "modes": {
+      "heavy": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          140,
+          140,
+          110,
+          130,
+          110,
+          150
+        ],
+        "contact": 3
+      }
+    }
+  },
+  "foe:mob-bug:group": {
+    "src": "img/foe-combat-v1/mob-bug/group.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 2,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 328,
+    "face": 1,
+    "modes": {
+      "group": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "durations": [
+          120,
+          120,
+          110,
+          120,
+          140,
+          120,
+          110,
+          120
+        ],
+        "contact": 4
+      }
+    }
+  },
+  "foe:mob-bug:ko": {
+    "src": "img/foe-combat-v1/mob-bug/ko.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 5,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 328,
+    "face": 1,
+    "modes": {
+      "ko": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "durations": [
+          70,
+          70,
+          80,
+          80,
+          1000
+        ],
+        "loop": false
+      }
+    }
+  }
+}
