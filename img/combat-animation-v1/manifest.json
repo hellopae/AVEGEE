@@ -3778,110 +3778,150 @@
       }
     },
     "foe:mob-bot-cyberhell:ko": {
-      "src": "img/ko-pose-v1/foes/mob-bot-cyberhell.webp",
+      "src": "img/foe-combat-v1/mob-bot-cyberhell/ko.webp",
       "frameWidth": 512,
-      "frameHeight": 274,
-      "cols": 1,
+      "frameHeight": 512,
+      "cols": 5,
       "rows": 1,
       "anchor": [
         256,
-        268
+        484
       ],
-      "bodyHeight": 463,
+      "bodyHeight": 368,
       "modes": {
         "ko": {
           "frames": [
-            0
+            0,
+            1,
+            2,
+            3,
+            4
           ],
           "durations": [
+            70,
+            70,
+            80,
+            80,
             1000
           ]
         }
       }
     },
     "foe:mob-bug-cyberhell:ko": {
-      "src": "img/ko-pose-v1/foes/mob-bug-cyberhell.webp",
+      "src": "img/foe-combat-v1/mob-bug-cyberhell/ko.webp",
       "frameWidth": 512,
-      "frameHeight": 227,
-      "cols": 1,
+      "frameHeight": 512,
+      "cols": 5,
       "rows": 1,
       "anchor": [
         256,
-        221
+        484
       ],
-      "bodyHeight": 464,
+      "bodyHeight": 344,
       "modes": {
         "ko": {
           "frames": [
-            0
+            0,
+            1,
+            2,
+            3,
+            4
           ],
           "durations": [
+            70,
+            70,
+            80,
+            80,
             1000
           ]
         }
       }
     },
     "foe:mob-cyber-brute-cyberhell:ko": {
-      "src": "img/ko-pose-v1/foes/mob-cyber-brute-cyberhell.webp",
+      "src": "img/foe-combat-v1/mob-cyber-brute-cyberhell/ko.webp",
       "frameWidth": 512,
-      "frameHeight": 193,
-      "cols": 1,
+      "frameHeight": 512,
+      "cols": 5,
       "rows": 1,
       "anchor": [
         256,
-        188
+        484
       ],
-      "bodyHeight": 460,
+      "bodyHeight": 344,
       "modes": {
         "ko": {
           "frames": [
-            0
+            0,
+            1,
+            2,
+            3,
+            4
           ],
           "durations": [
+            70,
+            70,
+            80,
+            80,
             1000
           ]
         }
       }
     },
     "foe:mob-cyber-guard-cyberhell:ko": {
-      "src": "img/ko-pose-v1/foes/mob-cyber-guard-cyberhell.webp",
+      "src": "img/foe-combat-v1/mob-cyber-guard-cyberhell/ko.webp",
       "frameWidth": 512,
-      "frameHeight": 173,
-      "cols": 1,
+      "frameHeight": 512,
+      "cols": 5,
       "rows": 1,
       "anchor": [
         256,
-        167
+        484
       ],
-      "bodyHeight": 462,
+      "bodyHeight": 348,
       "modes": {
         "ko": {
           "frames": [
-            0
+            0,
+            1,
+            2,
+            3,
+            4
           ],
           "durations": [
+            70,
+            70,
+            80,
+            80,
             1000
           ]
         }
       }
     },
     "foe:mob-cyber-lancer-cyberhell:ko": {
-      "src": "img/ko-pose-v1/foes/mob-cyber-lancer-cyberhell.webp",
+      "src": "img/foe-combat-v1/mob-cyber-lancer-cyberhell/ko.webp",
       "frameWidth": 512,
-      "frameHeight": 172,
-      "cols": 1,
+      "frameHeight": 512,
+      "cols": 5,
       "rows": 1,
       "anchor": [
-        255,
-        166
+        256,
+        484
       ],
-      "bodyHeight": 461,
+      "bodyHeight": 392,
       "modes": {
         "ko": {
           "frames": [
-            0
+            0,
+            1,
+            2,
+            3,
+            4
           ],
           "durations": [
+            70,
+            70,
+            80,
+            80,
             1000
           ]
         }
@@ -4218,22 +4258,30 @@
       }
     },
     "foe:mob-worm-cyberhell:ko": {
-      "src": "img/ko-pose-v1/foes/mob-worm-cyberhell.webp",
+      "src": "img/foe-combat-v1/mob-worm-cyberhell/ko.webp",
       "frameWidth": 512,
-      "frameHeight": 166,
-      "cols": 1,
+      "frameHeight": 512,
+      "cols": 5,
       "rows": 1,
       "anchor": [
-        257,
-        160
+        256,
+        484
       ],
-      "bodyHeight": 457,
+      "bodyHeight": 368,
       "modes": {
         "ko": {
           "frames": [
-            0
+            0,
+            1,
+            2,
+            3,
+            4
           ],
           "durations": [
+            70,
+            70,
+            80,
+            80,
             1000
           ]
         }
@@ -14190,6 +14238,2338 @@
         484
       ],
       "bodyHeight": 340,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "foe:mob-bot:attack": {
+      "src": "img/foe-combat-v1/mob-bot/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 360,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:mob-bot:hurt": {
+      "src": "img/foe-combat-v1/mob-bot/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 360,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:mob-bot:group": {
+      "src": "img/foe-combat-v1/mob-bot/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 360,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:mob-bot:heavy": {
+      "src": "img/foe-combat-v1/mob-bot/heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 360,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:mob-bot:ko": {
+      "src": "img/foe-combat-v1/mob-bot/ko.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 360,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "foe:mob-bot-cyberhell:attack": {
+      "src": "img/foe-combat-v1/mob-bot-cyberhell/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 368,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:mob-bot-cyberhell:hurt": {
+      "src": "img/foe-combat-v1/mob-bot-cyberhell/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 368,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:mob-bot-cyberhell:group": {
+      "src": "img/foe-combat-v1/mob-bot-cyberhell/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 368,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:mob-bot-cyberhell:heavy": {
+      "src": "img/foe-combat-v1/mob-bot-cyberhell/heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 368,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:mob-bug:attack": {
+      "src": "img/foe-combat-v1/mob-bug/attack.webp",
+      "frameWidth": 576,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        288,
+        484
+      ],
+      "bodyHeight": 328,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:mob-bug:hurt": {
+      "src": "img/foe-combat-v1/mob-bug/attack.webp",
+      "frameWidth": 576,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        288,
+        484
+      ],
+      "bodyHeight": 328,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:mob-bug:group": {
+      "src": "img/foe-combat-v1/mob-bug/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 328,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:mob-bug:heavy": {
+      "src": "img/foe-combat-v1/mob-bug/heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 328,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:mob-bug:ko": {
+      "src": "img/foe-combat-v1/mob-bug/ko.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 328,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "foe:mob-bug-cyberhell:attack": {
+      "src": "img/foe-combat-v1/mob-bug-cyberhell/attack.webp",
+      "frameWidth": 576,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        288,
+        484
+      ],
+      "bodyHeight": 344,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:mob-bug-cyberhell:hurt": {
+      "src": "img/foe-combat-v1/mob-bug-cyberhell/attack.webp",
+      "frameWidth": 576,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        288,
+        484
+      ],
+      "bodyHeight": 344,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:mob-bug-cyberhell:group": {
+      "src": "img/foe-combat-v1/mob-bug-cyberhell/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 344,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:mob-bug-cyberhell:heavy": {
+      "src": "img/foe-combat-v1/mob-bug-cyberhell/heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 344,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:mob-cyber-brute-cyberhell:attack": {
+      "src": "img/foe-combat-v1/mob-cyber-brute-cyberhell/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 344,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:mob-cyber-brute-cyberhell:hurt": {
+      "src": "img/foe-combat-v1/mob-cyber-brute-cyberhell/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 344,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:mob-cyber-brute-cyberhell:group": {
+      "src": "img/foe-combat-v1/mob-cyber-brute-cyberhell/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 344,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:mob-cyber-brute-cyberhell:heavy": {
+      "src": "img/foe-combat-v1/mob-cyber-brute-cyberhell/heavy.webp",
+      "frameWidth": 576,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        288,
+        484
+      ],
+      "bodyHeight": 344,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:mob-cyber-guard-cyberhell:attack": {
+      "src": "img/foe-combat-v1/mob-cyber-guard-cyberhell/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 348,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:mob-cyber-guard-cyberhell:hurt": {
+      "src": "img/foe-combat-v1/mob-cyber-guard-cyberhell/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 348,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:mob-cyber-guard-cyberhell:group": {
+      "src": "img/foe-combat-v1/mob-cyber-guard-cyberhell/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 348,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:mob-cyber-guard-cyberhell:heavy": {
+      "src": "img/foe-combat-v1/mob-cyber-guard-cyberhell/heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 348,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:mob-cyber-lancer-cyberhell:attack": {
+      "src": "img/foe-combat-v1/mob-cyber-lancer-cyberhell/attack.webp",
+      "frameWidth": 640,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        320,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:mob-cyber-lancer-cyberhell:hurt": {
+      "src": "img/foe-combat-v1/mob-cyber-lancer-cyberhell/attack.webp",
+      "frameWidth": 640,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        320,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:mob-cyber-lancer-cyberhell:group": {
+      "src": "img/foe-combat-v1/mob-cyber-lancer-cyberhell/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:mob-cyber-lancer-cyberhell:heavy": {
+      "src": "img/foe-combat-v1/mob-cyber-lancer-cyberhell/heavy.webp",
+      "frameWidth": 640,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        320,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:mob-worm-cyberhell:attack": {
+      "src": "img/foe-combat-v1/mob-worm-cyberhell/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 368,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:mob-worm-cyberhell:hurt": {
+      "src": "img/foe-combat-v1/mob-worm-cyberhell/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 368,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:mob-worm-cyberhell:group": {
+      "src": "img/foe-combat-v1/mob-worm-cyberhell/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 368,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:mob-worm-cyberhell:heavy": {
+      "src": "img/foe-combat-v1/mob-worm-cyberhell/heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 368,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-business-cyberhell:attack": {
+      "src": "img/foe-combat-v1/spirit-business-cyberhell/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-business-cyberhell:hurt": {
+      "src": "img/foe-combat-v1/spirit-business-cyberhell/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:spirit-business-cyberhell:group": {
+      "src": "img/foe-combat-v1/spirit-business-cyberhell/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:spirit-business-cyberhell:heavy": {
+      "src": "img/foe-combat-v1/spirit-business-cyberhell/heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-business-cyberhell:ko": {
+      "src": "img/foe-combat-v1/spirit-business-cyberhell/ko.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "foe:spirit-clerk-cyberhell:attack": {
+      "src": "img/foe-combat-v1/spirit-clerk-cyberhell/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-clerk-cyberhell:hurt": {
+      "src": "img/foe-combat-v1/spirit-clerk-cyberhell/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:spirit-clerk-cyberhell:group": {
+      "src": "img/foe-combat-v1/spirit-clerk-cyberhell/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:spirit-clerk-cyberhell:heavy": {
+      "src": "img/foe-combat-v1/spirit-clerk-cyberhell/heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-clerk-cyberhell:ko": {
+      "src": "img/foe-combat-v1/spirit-clerk-cyberhell/ko.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "foe:spirit-elder-woman-cyberhell:attack": {
+      "src": "img/foe-combat-v1/spirit-elder-woman-cyberhell/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-elder-woman-cyberhell:hurt": {
+      "src": "img/foe-combat-v1/spirit-elder-woman-cyberhell/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:spirit-elder-woman-cyberhell:group": {
+      "src": "img/foe-combat-v1/spirit-elder-woman-cyberhell/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:spirit-elder-woman-cyberhell:heavy": {
+      "src": "img/foe-combat-v1/spirit-elder-woman-cyberhell/heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-elder-woman-cyberhell:ko": {
+      "src": "img/foe-combat-v1/spirit-elder-woman-cyberhell/ko.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "foe:spirit-executive-cyberhell:attack": {
+      "src": "img/foe-combat-v1/spirit-executive-cyberhell/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-executive-cyberhell:hurt": {
+      "src": "img/foe-combat-v1/spirit-executive-cyberhell/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:spirit-executive-cyberhell:group": {
+      "src": "img/foe-combat-v1/spirit-executive-cyberhell/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:spirit-executive-cyberhell:heavy": {
+      "src": "img/foe-combat-v1/spirit-executive-cyberhell/heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-executive-cyberhell:ko": {
+      "src": "img/foe-combat-v1/spirit-executive-cyberhell/ko.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "foe:spirit-girl-cyberhell:attack": {
+      "src": "img/foe-combat-v1/spirit-girl-cyberhell/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-girl-cyberhell:hurt": {
+      "src": "img/foe-combat-v1/spirit-girl-cyberhell/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:spirit-girl-cyberhell:group": {
+      "src": "img/foe-combat-v1/spirit-girl-cyberhell/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:spirit-girl-cyberhell:heavy": {
+      "src": "img/foe-combat-v1/spirit-girl-cyberhell/heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-girl-cyberhell:ko": {
+      "src": "img/foe-combat-v1/spirit-girl-cyberhell/ko.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "foe:spirit-officer-cyberhell:attack": {
+      "src": "img/foe-combat-v1/spirit-officer-cyberhell/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-officer-cyberhell:hurt": {
+      "src": "img/foe-combat-v1/spirit-officer-cyberhell/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:spirit-officer-cyberhell:group": {
+      "src": "img/foe-combat-v1/spirit-officer-cyberhell/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:spirit-officer-cyberhell:heavy": {
+      "src": "img/foe-combat-v1/spirit-officer-cyberhell/heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-officer-cyberhell:ko": {
+      "src": "img/foe-combat-v1/spirit-officer-cyberhell/ko.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "foe:spirit-woman-cyberhell:attack": {
+      "src": "img/foe-combat-v1/spirit-woman-cyberhell/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-woman-cyberhell:hurt": {
+      "src": "img/foe-combat-v1/spirit-woman-cyberhell/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:spirit-woman-cyberhell:group": {
+      "src": "img/foe-combat-v1/spirit-woman-cyberhell/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:spirit-woman-cyberhell:heavy": {
+      "src": "img/foe-combat-v1/spirit-woman-cyberhell/heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-woman-cyberhell:ko": {
+      "src": "img/foe-combat-v1/spirit-woman-cyberhell/ko.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "ko": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "durations": [
+            70,
+            70,
+            80,
+            80,
+            1000
+          ]
+        }
+      }
+    },
+    "foe:spirit-worker-cyberhell:attack": {
+      "src": "img/foe-combat-v1/spirit-worker-cyberhell/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "attack": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-worker-cyberhell:hurt": {
+      "src": "img/foe-combat-v1/spirit-worker-cyberhell/attack.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "hurt": {
+          "frames": [
+            6,
+            7
+          ],
+          "durations": [
+            160,
+            260
+          ]
+        }
+      }
+    },
+    "foe:spirit-worker-cyberhell:group": {
+      "src": "img/foe-combat-v1/spirit-worker-cyberhell/group.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "group": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "durations": [
+            120,
+            120,
+            110,
+            120,
+            140,
+            120,
+            110,
+            120
+          ],
+          "contact": 4
+        }
+      }
+    },
+    "foe:spirit-worker-cyberhell:heavy": {
+      "src": "img/foe-combat-v1/spirit-worker-cyberhell/heavy.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "modes": {
+        "heavy": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            130,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      }
+    },
+    "foe:spirit-worker-cyberhell:ko": {
+      "src": "img/foe-combat-v1/spirit-worker-cyberhell/ko.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 5,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
       "modes": {
         "ko": {
           "frames": [

@@ -7,7 +7,7 @@ import {drawYamaHurt,yamaHurtFrame} from './yama-animation.js?v=20261015-live-v1
 let poseCatalog = null, poseRequest = null, poseFailedAt = -Infinity;
 export function whenPoseCatalogReady() {
   if (!poseRequest && Date.now() - poseFailedAt >= 10000 && typeof fetch === 'function') {
-    poseRequest = fetch('img/combat-animation-v1/manifest.json?v=night-v1-p9-ko-c-fb3t2-c9-b1art-guanyu-thrust-atlas-edges-dec10-ko-fc4c66b935')
+    poseRequest = fetch('img/combat-animation-v1/manifest.json?v=night-v1-p9-ko-c-fb3t2-c9-b1art-guanyu-thrust-atlas-edges-dec10-ko-fc4e86d336')
       .then(r => {
         if (!r.ok) throw new Error(`Pose catalog HTTP ${r.status}`);
         return r.json();
