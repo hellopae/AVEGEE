@@ -1,0 +1,522 @@
+{
+  "foe:boss-cerberus-gate-west:attack": {
+    "src": "img/foe-combat-v1/boss-cerberus-gate-west/attack.webp",
+    "frameWidth": 640,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 2,
+    "anchor": [
+      320,
+      484
+    ],
+    "bodyHeight": 405,
+    "face": 1,
+    "modes": {
+      "attack": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          90,
+          100,
+          120,
+          100,
+          140
+        ],
+        "contact": 3
+      },
+      "hurt": {
+        "frames": [
+          6,
+          7
+        ],
+        "durations": [
+          160,
+          260
+        ]
+      }
+    }
+  },
+  "foe:boss-cerberus-gate-west:heavy": {
+    "src": "img/foe-combat-v1/boss-cerberus-gate-west/heavy.webp",
+    "frameWidth": 640,
+    "frameHeight": 512,
+    "cols": 3,
+    "rows": 2,
+    "anchor": [
+      320,
+      484
+    ],
+    "bodyHeight": 405,
+    "face": 1,
+    "modes": {
+      "heavy": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          140,
+          140,
+          110,
+          130,
+          110,
+          150
+        ],
+        "contact": 3
+      }
+    }
+  },
+  "foe:boss-cerberus-gate-west:group": {
+    "src": "img/foe-combat-v1/boss-cerberus-gate-west/group.webp",
+    "frameWidth": 576,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 2,
+    "anchor": [
+      288,
+      484
+    ],
+    "bodyHeight": 405,
+    "face": 1,
+    "modes": {
+      "group": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "durations": [
+          120,
+          120,
+          110,
+          120,
+          140,
+          120,
+          110,
+          120
+        ],
+        "contact": 4
+      }
+    }
+  },
+  "foe:boss-cerberus-gate-west:ko": {
+    "src": "img/foe-combat-v1/boss-cerberus-gate-west/ko.webp",
+    "frameWidth": 640,
+    "frameHeight": 512,
+    "cols": 5,
+    "rows": 1,
+    "anchor": [
+      320,
+      484
+    ],
+    "bodyHeight": 405,
+    "face": 1,
+    "modes": {
+      "ko": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "durations": [
+          70,
+          70,
+          80,
+          80,
+          1000
+        ],
+        "loop": false
+      }
+    }
+  },
+  "foe:boss-cerberus-west:attack": {
+    "src": "img/foe-combat-v1/boss-cerberus-west/attack.webp",
+    "frameWidth": 576,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 2,
+    "anchor": [
+      288,
+      484
+    ],
+    "bodyHeight": 403,
+    "face": 1,
+    "modes": {
+      "attack": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          90,
+          100,
+          120,
+          100,
+          140
+        ],
+        "contact": 3
+      },
+      "hurt": {
+        "frames": [
+          6,
+          7
+        ],
+        "durations": [
+          160,
+          260
+        ]
+      }
+    }
+  },
+  "foe:boss-cerberus-west:ko": {
+    "src": "img/foe-combat-v1/boss-cerberus-west/ko.webp",
+    "frameWidth": 640,
+    "frameHeight": 512,
+    "cols": 5,
+    "rows": 1,
+    "anchor": [
+      320,
+      484
+    ],
+    "bodyHeight": 403,
+    "face": 1,
+    "modes": {
+      "ko": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "durations": [
+          70,
+          70,
+          80,
+          80,
+          1000
+        ],
+        "loop": false
+      }
+    }
+  },
+  "foe:boss-loki-west:attack": {
+    "src": "img/foe-combat-v1/boss-loki-west/attack.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 2,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 390,
+    "face": 1,
+    "modes": {
+      "attack": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          90,
+          100,
+          120,
+          100,
+          140
+        ],
+        "contact": 3
+      },
+      "hurt": {
+        "frames": [
+          6,
+          7
+        ],
+        "durations": [
+          160,
+          260
+        ]
+      }
+    }
+  },
+  "foe:boss-loki-west:heavy": {
+    "src": "img/foe-combat-v1/boss-loki-west/heavy.webp",
+    "frameWidth": 576,
+    "frameHeight": 512,
+    "cols": 3,
+    "rows": 2,
+    "anchor": [
+      288,
+      484
+    ],
+    "bodyHeight": 390,
+    "face": 1,
+    "modes": {
+      "heavy": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          140,
+          140,
+          110,
+          130,
+          110,
+          150
+        ],
+        "contact": 3
+      }
+    }
+  },
+  "foe:boss-loki-west:group": {
+    "src": "img/foe-combat-v1/boss-loki-west/group.webp",
+    "frameWidth": 576,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 2,
+    "anchor": [
+      288,
+      484
+    ],
+    "bodyHeight": 390,
+    "face": 1,
+    "modes": {
+      "group": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "durations": [
+          120,
+          120,
+          110,
+          120,
+          140,
+          120,
+          110,
+          120
+        ],
+        "contact": 4
+      }
+    }
+  },
+  "foe:boss-loki-west:ko": {
+    "src": "img/foe-combat-v1/boss-loki-west/ko.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 5,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 390,
+    "face": 1,
+    "modes": {
+      "ko": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "durations": [
+          70,
+          70,
+          80,
+          80,
+          1000
+        ],
+        "loop": false
+      }
+    }
+  },
+  "foe:boss-jormungandr-west:attack": {
+    "src": "img/foe-combat-v1/boss-jormungandr-west/attack.webp",
+    "frameWidth": 576,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 2,
+    "anchor": [
+      288,
+      484
+    ],
+    "bodyHeight": 404,
+    "face": 1,
+    "modes": {
+      "attack": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          90,
+          100,
+          120,
+          100,
+          140
+        ],
+        "contact": 3
+      },
+      "hurt": {
+        "frames": [
+          6,
+          7
+        ],
+        "durations": [
+          160,
+          260
+        ]
+      }
+    }
+  },
+  "foe:boss-jormungandr-west:heavy": {
+    "src": "img/foe-combat-v1/boss-jormungandr-west/heavy.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 3,
+    "rows": 2,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 404,
+    "face": 1,
+    "modes": {
+      "heavy": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          140,
+          140,
+          110,
+          130,
+          110,
+          150
+        ],
+        "contact": 3
+      }
+    }
+  },
+  "foe:boss-jormungandr-west:group": {
+    "src": "img/foe-combat-v1/boss-jormungandr-west/group.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 2,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 404,
+    "face": 1,
+    "modes": {
+      "group": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "durations": [
+          120,
+          120,
+          110,
+          120,
+          140,
+          120,
+          110,
+          120
+        ],
+        "contact": 4
+      }
+    }
+  },
+  "foe:boss-jormungandr-west:ko": {
+    "src": "img/foe-combat-v1/boss-jormungandr-west/ko.webp",
+    "frameWidth": 576,
+    "frameHeight": 512,
+    "cols": 5,
+    "rows": 1,
+    "anchor": [
+      288,
+      484
+    ],
+    "bodyHeight": 404,
+    "face": 1,
+    "modes": {
+      "ko": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "durations": [
+          70,
+          70,
+          80,
+          80,
+          1000
+        ],
+        "loop": false
+      }
+    }
+  }
+}
