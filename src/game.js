@@ -3515,7 +3515,7 @@ const API = {
       return Z3_HYPNO_TEAM.map((c, i) => {
         const hp = scaleFoeHp('west', c.k === 'cerberus' ? 85 : 65, 'event');
         return { id:`west-hypnotized-${i}`, who:`${getLang() === 'en' ? c.en : c.th} · ${langPick(Z3_FRONTIER_TEXT.hypnoFoe)}`, sub:langPick(Z3_FRONTIER_TEXT.banners).split('\n')[3], sp:c.sp,
-          crewK:c.k, boss:false, hp, maxHp:hp, atk:scaleFoeAtk('west', c.k === 'cerberus' ? [12,18] : [10,15], 'event'), stun:0, confuse:0 };
+          crewK:c.k, controlled:true, boss:false, hp, maxHp:hp, atk:scaleFoeAtk('west', c.k === 'cerberus' ? [12,18] : [10,15], 'event'), stun:0, confuse:0 };
       });
     }
     const groups = ev.mode === 'waves' ? ev.waves[wave - 1] : ev.foes || [ev.foe];

@@ -2,6 +2,7 @@
 import {revisedImageUrl} from './asset-preload.js';
 import {battleSpriteRect} from './battle-scale.js?v=battle-anchor-20261012-k2-l2';
 import {drawYamaHurt,yamaHurtFrame} from './yama-animation.js?v=20261015-live-v1';
+import {withNiraFoePoses} from './nira-foe-pose.js';
 
 /** Share one pose catalog between contact timing, KO selection and drawing. */
 let poseCatalog = null, poseRequest = null, poseFailedAt = -Infinity;
@@ -12,7 +13,7 @@ export function whenPoseCatalogReady() {
         if (!r.ok) throw new Error(`Pose catalog HTTP ${r.status}`);
         return r.json();
       })
-      .then(j => (poseCatalog = j.sprites))
+      .then(j => (poseCatalog = withNiraFoePoses(j.sprites)))
       .catch(() => {
         poseRequest = null;
         poseFailedAt = Date.now();
@@ -55,7 +56,7 @@ export function bossSpriteKey(src,zone,controlled=false){
  const base=src.split(/[?#]/)[0].split('/').at(-1).replace(/\.(png|webp)$/,'');
  if(controlled){
   if(base==='guard-vanhelsing-west')return 'crew:west:guard';
-  const crew=base.match(/^crew-(guard|taan|plerng|kan|boon|dam)(?:-(th|asia|west))?(?:-v\d+|-f)?$/);
+  const crew=base.match(/^crew-(guard|taan|plerng|kan|boon|dam|nira)(?:-(th|asia|west))?(?:-v\d+|-f)?$/);
   if(crew)return `crew:${crew[2]||zone}:${crew[1]}`;
  }
  const leader=base.match(/^leader-(th|asia|west|cyberhell)-possessed$/);if(leader)return `boss:${leader[1]}:leader-possessed`;

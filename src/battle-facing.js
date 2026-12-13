@@ -84,7 +84,14 @@ export const CREW_IDLE_ATLAS_DRAWN_FACING_LEFT = new Set([
 /** Our crew's pose atlas: face = -1 mirrors. Standing pictures drawn facing left are mirrored; attack / hurt / ko are drawn facing right already. */
 export const teamAtlasFace = (key, mode) => mode === 'idle' && CREW_IDLE_ATLAS_DRAWN_FACING_LEFT.has(String(key)) ? -1 : 1;
 /** Enemy side (a hypnotised crew member): attack / hurt drawn facing right -> mirrored; a standing picture drawn facing left is already facing our team -> as drawn. */
-export const foeAtlasFace = (key, mode) => (String(key).startsWith('crew:') && !(mode === 'idle' && CREW_IDLE_ATLAS_DRAWN_FACING_LEFT.has(String(key)))) || (mode === 'idle' && ATLAS_IDLE_DRAWN_FACING_RIGHT.has(key)) ? -1 : 1;
+/** FA2e: the two gate guards (a figure that stands square to the camera, so a mirror swaps which hand holds the weapon) whose idle atlas does NOT match their standing picture on the enemy side:
+ *  the Eastern guard's idle is drawn facing left but his standing picture, shown as drawn, has the glaive in the other hand -> mirror his idle (-1); Van Helsing's standing picture is mirrored for
+ *  the enemy side while his idle is drawn the way that already matches it -> as drawn (1). Judged from the drawings (Output/Toby/fa2e/facing-all-crew.jpg). Enemy side only; our side is untouched. */
+export const FOE_SIDE_CREW_IDLE_FACE = Object.freeze({ 'crew:asia:guard': -1, 'crew:west:guard': 1 });
+export const foeAtlasFace = (key, mode) => {
+  if (mode === 'idle' && String(key) in FOE_SIDE_CREW_IDLE_FACE) return FOE_SIDE_CREW_IDLE_FACE[String(key)];
+  return (String(key).startsWith('crew:') && !(mode === 'idle' && CREW_IDLE_ATLAS_DRAWN_FACING_LEFT.has(String(key)))) || (mode === 'idle' && ATLAS_IDLE_DRAWN_FACING_RIGHT.has(key)) ? -1 : 1;
+};
 
 /** ชื่อฐานของไฟล์ภาพ: ตัด path, query, นามสกุล และ -v2 */
 export function spriteKey(src) {

@@ -290,6 +290,6 @@ test('FA2: arena() keeps the standing picture on the figure (data-standing-src) 
  const ui=readFileSync(new URL('../src/ui.js',import.meta.url),'utf8');
  assert.match(ui,/data-foe-id="\$\{esc\(hp\.foes\?\.\[0\]\?\.id\)\}" data-standing-src="\$\{esc\(foeBase\)\}"/);
  assert.match(ui,/data-foe-id="\$\{esc\(f\.id\)\}" data-standing-src="\$\{esc\(src\)\}"/);
- assert.match(ui,/beatenSoul && !foeHasDrawnKo\(foeBase, hp\?\.zone \|\| g\.zone, !!hp\?\.foes\?\.\[0\]\?\.hypno\) && soulPoseForScare\(beatenSoul, foeBase\) \|\| foeBase/);
- assert.match(ui,/foeCombatKeys\(foeStandingOf\(root\),b\.zone\|\|g\.zone,root\.classList\.contains\('signal-controlled'\)\)/,'the arena asks for keys with the standing picture, not the <img>');
+ assert.match(ui,/beatenSoul && !foeHasDrawnKo\(foeBase, hp\?\.zone \|\| g\.zone, foeIsControlled\(hp\?\.foes\?\.\[0\]\)\) && soulPoseForScare\(beatenSoul, foeBase\) \|\| foeBase/);
+ assert.match(ui,/foeCombatKeys\(foeStandingOf\(root\),b\.zone\|\|g\.zone,root\.dataset\.controlled==='1'\)/,'the arena asks for keys with the standing picture, not the <img>');
 });
