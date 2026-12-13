@@ -1,0 +1,594 @@
+{
+  "foe:spirit-clerk-west:attack": {
+    "src": "img/foe-combat-v1/spirit-clerk-west/attack.webp",
+    "frameWidth": 576,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 2,
+    "anchor": [
+      288,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "attack": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          90,
+          100,
+          120,
+          100,
+          140
+        ],
+        "contact": 3
+      },
+      "hurt": {
+        "frames": [
+          6,
+          7
+        ],
+        "durations": [
+          160,
+          260
+        ]
+      }
+    }
+  },
+  "foe:spirit-clerk-west:heavy": {
+    "src": "img/foe-combat-v1/spirit-clerk-west/heavy.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 3,
+    "rows": 2,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "heavy": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          140,
+          140,
+          110,
+          130,
+          110,
+          150
+        ],
+        "contact": 3
+      }
+    }
+  },
+  "foe:spirit-clerk-west:group": {
+    "src": "img/foe-combat-v1/spirit-clerk-west/group.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 2,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "group": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "durations": [
+          120,
+          120,
+          110,
+          120,
+          140,
+          120,
+          110,
+          120
+        ],
+        "contact": 4
+      }
+    }
+  },
+  "foe:spirit-clerk-west:ko": {
+    "src": "img/foe-combat-v1/spirit-clerk-west/ko.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 5,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "ko": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "durations": [
+          70,
+          70,
+          80,
+          80,
+          1000
+        ],
+        "loop": false
+      }
+    }
+  },
+  "foe:spirit-girl-west:attack": {
+    "src": "img/foe-combat-v1/spirit-girl-west/attack.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 2,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "attack": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          90,
+          100,
+          120,
+          100,
+          140
+        ],
+        "contact": 3
+      },
+      "hurt": {
+        "frames": [
+          6,
+          7
+        ],
+        "durations": [
+          160,
+          260
+        ]
+      }
+    }
+  },
+  "foe:spirit-girl-west:heavy": {
+    "src": "img/foe-combat-v1/spirit-girl-west/heavy.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 3,
+    "rows": 2,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "heavy": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          140,
+          140,
+          110,
+          130,
+          110,
+          150
+        ],
+        "contact": 3
+      }
+    }
+  },
+  "foe:spirit-girl-west:group": {
+    "src": "img/foe-combat-v1/spirit-girl-west/group.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 2,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "group": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "durations": [
+          120,
+          120,
+          110,
+          120,
+          140,
+          120,
+          110,
+          120
+        ],
+        "contact": 4
+      }
+    }
+  },
+  "foe:spirit-girl-west:ko": {
+    "src": "img/foe-combat-v1/spirit-girl-west/ko.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 5,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "ko": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "durations": [
+          70,
+          70,
+          80,
+          80,
+          1000
+        ],
+        "loop": false
+      }
+    }
+  },
+  "foe:spirit-business-west:attack": {
+    "src": "img/foe-combat-v1/spirit-business-west/attack.webp",
+    "frameWidth": 576,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 2,
+    "anchor": [
+      288,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "attack": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          90,
+          100,
+          120,
+          100,
+          140
+        ],
+        "contact": 3
+      },
+      "hurt": {
+        "frames": [
+          6,
+          7
+        ],
+        "durations": [
+          160,
+          260
+        ]
+      }
+    }
+  },
+  "foe:spirit-business-west:heavy": {
+    "src": "img/foe-combat-v1/spirit-business-west/heavy.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 3,
+    "rows": 2,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "heavy": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          140,
+          140,
+          110,
+          130,
+          110,
+          150
+        ],
+        "contact": 3
+      }
+    }
+  },
+  "foe:spirit-business-west:group": {
+    "src": "img/foe-combat-v1/spirit-business-west/group.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 2,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "group": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "durations": [
+          120,
+          120,
+          110,
+          120,
+          140,
+          120,
+          110,
+          120
+        ],
+        "contact": 4
+      }
+    }
+  },
+  "foe:spirit-business-west:ko": {
+    "src": "img/foe-combat-v1/spirit-business-west/ko.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 5,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "ko": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "durations": [
+          70,
+          70,
+          80,
+          80,
+          1000
+        ],
+        "loop": false
+      }
+    }
+  },
+  "foe:spirit-elder-woman-west:attack": {
+    "src": "img/foe-combat-v1/spirit-elder-woman-west/attack.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 2,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "attack": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          90,
+          100,
+          120,
+          100,
+          140
+        ],
+        "contact": 3
+      },
+      "hurt": {
+        "frames": [
+          6,
+          7
+        ],
+        "durations": [
+          160,
+          260
+        ]
+      }
+    }
+  },
+  "foe:spirit-elder-woman-west:heavy": {
+    "src": "img/foe-combat-v1/spirit-elder-woman-west/heavy.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 3,
+    "rows": 2,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "heavy": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          140,
+          140,
+          110,
+          130,
+          110,
+          150
+        ],
+        "contact": 3
+      }
+    }
+  },
+  "foe:spirit-elder-woman-west:group": {
+    "src": "img/foe-combat-v1/spirit-elder-woman-west/group.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 2,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "group": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "durations": [
+          120,
+          120,
+          110,
+          120,
+          140,
+          120,
+          110,
+          120
+        ],
+        "contact": 4
+      }
+    }
+  },
+  "foe:spirit-elder-woman-west:ko": {
+    "src": "img/foe-combat-v1/spirit-elder-woman-west/ko.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 5,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "ko": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "durations": [
+          70,
+          70,
+          80,
+          80,
+          1000
+        ],
+        "loop": false
+      }
+    }
+  }
+}
