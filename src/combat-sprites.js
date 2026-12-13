@@ -88,6 +88,15 @@ export async function mountCombatSprites(stage,entries){
    const rec=recordFor(a.key,a.mode),anim=rec?.modes?.[a.mode];if(!rec||!anim)continue;
    if(a.mode==='hurt'&&now<(a.startedAt||0))continue;   // O2: a hurt pose held back until a cutscene card clears — the stand-up stays meanwhile
    const elapsed=a.mode==='ko'&&reducedMotion()?1e9:now-(a.startedAt||0);   // reduced motion: the fall is not played, the lying pose is shown at once
+   // FA2c: an ENEMY's drawn move (entry.settle = ms to hold its last frame, set only by the arena for foe attack / heavy / group sheets) ends on the last frame and then the enemy
+   // goes back to its idle: the idle sheet when it has one, else the standing picture. It used to hold the last frame until the turn's timer ran out (1.5 s after a heavy blow).
+   if(a.settled)continue;
+   if(a.settle!=null&&a.mode!=='ko'&&!anim.loop&&elapsed>=anim.durations.reduce((x,y)=>x+y,0)+a.settle){
+    a.settle=null;
+    if(recordFor(a.key,'idle')?.modes?.idle){a.mode='idle';a.startedAt=now;a.lastFrame=-1;}
+    else{a.canvas.style.display='none';a.image.style.opacity=a.opacity;a.root.dataset.poseMode='idle';delete a.root.dataset.poseFrame;a.settled=true;}
+    continue;
+   }
    const isYamaHurt=a.mode==='hurt'&&a.key.startsWith('yama:');
    const atlasFrame=poseFrame(elapsed,anim.frames,anim.durations,!!anim.loop);
    // A held pose keeps its pixels and placement until the pose or geometry changes.

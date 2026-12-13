@@ -39,7 +39,7 @@ import {workerSupplyBlocked,bindWorkersPanel,canteenPanelHtml} from './worker-ui
 import {BUILD_PLAN,hireRank,recommendedHire,buildLockLabel} from './unlocks.js';
 import {mountInterrogationStyles,spiritNameHtml,keeperCurrentJob,keeperBlockLabel,keeperSuitText,keeperCaseGuideHtml,pressReaction,kanOrbHtml,bindKanClue,teamReportsHtml,bindTeamReports,onceFeedbackDismiss} from './interrogation-ui.js';
 mountInterrogationStyles();
-import { koTrackOf, koPhase, koClass, koSince, hasKoPose } from './battle-ko.js';
+import { koTrackOf, koPhase, koClass, koSince, hasKoPose, koRestMs, koResultWaitMs } from './battle-ko.js';
 import { mountCombatSprites, whenPoseCatalogReady, loadPoseCatalog } from './combat-sprites.js?v=night-v1';
 import { foeCombatKeys, foeModeChain, foeSkillOf, resolveFoePose, foePoseFace, foeContactMs, foeStaysPut, foeCardPoseStart, foeCardTurnMs } from './foe-combat.js';
 import { mountYamaTrialIdle } from './yama-trial-idle.js?v=n2';
@@ -4403,6 +4403,7 @@ function openBattle(after) {
   // phase = null (นิ่ง) · 'you' (ตาเรา) · 'foe' (ตาเขา) — ระหว่างเล่นจังหวะ ปุ่มถูกล็อก
   // phaseAt = เวลาที่เริ่มจังหวะ ใช้กู้เมื่อจังหวะค้าง (ดู phaseGuard ท้ายฟังก์ชัน)
   let phase = null, fxNow = null, phaseTimer = 0, phaseAt = 0, storyActive = false;
+  let koWaitTimer = 0;   // FA2c
   let dash = null, skillView = null;
   let moveName = null, moveNameTimer = 0;
   const clearMoveName = () => { clearTimeout(moveNameTimer); moveName = null; dlg.querySelectorAll('.battle-move-name').forEach(el => el.remove()); };
@@ -4475,6 +4476,24 @@ function openBattle(after) {
     if (!b.ultimate || b.ultimate.noCard) return fallback;
     const fp = foeActionPose(id);
     return fp?.mode === 'group' ? foeCardTurnMs(fp.rec, fp.mode, ACTION_CUT_FADE_MS, fallback) : fallback;
+  };
+  /** FA2c: ms the result button of a won fight must still wait for the last enemy's DRAWN KO (its fall frames + a short pause). 0 = show now, 1 = the final blow is still being played (the
+   *  arena still shows the enemy standing, `view`): keep the button hidden, the repaint after the blow computes the real wait. Enemies with no drawn KO never wait. */
+  const foeKoResultWait = (b, view) => {
+    if (b.over !== 'win') return 0;
+    const catalog = loadPoseCatalog(); if (!catalog) return 0;
+    const shown = new Map((view.foes || []).map(f => [f.id, f])), now = Date.now(), track = koTrackOf(b), entries = [];
+    const reduced = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    let blowPending = false;
+    for (const f of b.foes || []) {
+      if (!(f.hp <= 0)) continue;
+      const pick = resolveFoePose(catalog, foeCombatKeys(storyFoeArt(f.sp), b.zone || g.zone, !!f.hypno), ['ko']);
+      if (!pick) continue;
+      if ((shown.get(f.id)?.hp ?? 0) > 0) { blowPending = true; continue; }
+      const seen = track.get('foe:' + f.id);   // read only: the arena's own koPhase() call (further down this paint) is the one that starts the fall
+      entries.push({ since:seen?.ko ? seen.since : now, restMs:koRestMs(pick.rec, reduced) });
+    }
+    return blowPending ? 1 : koResultWaitMs(entries, now);
   };
   const fxRect = async img => {
     const stage = dlg.querySelector('.combat-arena');
@@ -5034,7 +5053,9 @@ function openBattle(after) {
     // Z1-EVENTS fixup: while the story's closing move is still playing (border boss team move, case 15 fire charge) the exit button waits - it used to sit on top of the animation.
     // Only these finales are held, and only until the animation ends (phase/dash/skillView clear, or the 6 s phase guard resets them), so the old "dead end" cannot come back.
     const finaleBusy = b.breachFinale === 'done' && !!(phase || dash || skillView || !fxIdle());
-    const done = b.over && !finaleBusy && !skillView   // FB3-EV14: not while a skill replay is still playing (e8: reward button over a half-played ประสานพิพากษา)
+    const koWait = foeKoResultWait(b, view);   // FA2c: the last enemy's drawn KO is seen before the result button
+    clearTimeout(koWaitTimer); if (koWait > 1) koWaitTimer = setTimeout(() => { if (g.battle === b && dlg.open) paint(); }, koWait + 30);
+    const done = b.over && !finaleBusy && !skillView && !koWait   // FB3-EV14: not while a skill replay is still playing (e8: reward button over a half-played ประสานพิพากษา)
       ? `${challengeLine}<div class="row"><button class="${b.over === 'win' ? 'gold' : ''}" data-fin>${finLabel}</button></div>` : '';
 
     if (summonLayer && (b.over || phase || prepOn)) { summonLayer = false; summonPick = null; }
@@ -5272,7 +5293,7 @@ function openBattle(after) {
         const pick=resolveFoePose(animSprites,keys,modes);
         if(!pick)continue;
         const {key,mode}=pick,wail=mode==='group'&&!!b.ultimate?.noCard;
-        entries.push({root,key,mode,face:foePoseFace(pick,foeAtlasFace),startedAt:mode==='idle'?key.length*331:mode==='hurt'?hurtStart():foeActionStart(pick,wail)});
+        entries.push({root,key,mode,face:foePoseFace(pick,foeAtlasFace),startedAt:mode==='idle'?key.length*331:mode==='hurt'?hurtStart():foeActionStart(pick,wail),...(mode==='idle'||mode==='hurt'?{}:{settle:0})});   // FA2c: a drawn move ends on its last frame, then the foe stands again (combat-sprites.js `settle`)
       }
       // combat-sprites.js (Codex, read-only) measures roots with getBoundingClientRect(); while the camera is zoomed that rect is scaled, so hand it
       // roots whose rect is the un-zoomed one (everything else passes straight through to the real element)
@@ -5770,7 +5791,7 @@ function openBattle(after) {
     camera.detach();
     battleUI = null;
     lastBattleEnd = Date.now();
-    clearTimeout(phaseTimer);
+    clearTimeout(phaseTimer); clearTimeout(koWaitTimer);
     healTimers.forEach(clearTimeout);
     stopBattleFx();
     clearInterval(phaseGuard);
