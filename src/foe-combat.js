@@ -16,12 +16,12 @@ export const foeIsControlled = f => !!f && !!(f.hypno || f.controlled || f.crewK
 
 /** FA2f: body heights (the `bodyHeight` of a pose record = the height the STANDING figure has in that sheet's own pixels) to use for a controlled teammate on the ENEMY side, per mode, where the
  *  manifest's number makes the figure draw smaller / bigger than the standing picture on screen. Measured in the game (Output/Toby/fa2f/*-before-measure.json) and from the sheets' first frames:
- *   - crew:west:guard (Van Helsing): attack / hurt sheet is drawn 326 px tall standing but its record says 428 (a team-side calibration) -> he shrank to 0.76 of his standing height; 326 = 1.00.
- *     His lying picture (456 px long) is registered 451 (BT2 area calibration) = lying only 1.01 x his standing height while every other teammate lies 1.10-1.25 x: 397 = 1.15 x.
+ *   - crew:west:guard (Van Helsing): attack / hurt sheet is drawn 326 px tall standing but its record said 428 -> he shrank to 0.76 of his standing height on BOTH sides; fixed at the source (manifest 428 -> 326, round 8), so no entry here.
+ *     His lying picture (456 px long) is registered 451 (BT2 calibration for OUR side, left alone) = lying only 1.01 x his standing height while every other teammate lies 1.10-1.25 x: on the enemy side 397 = 1.15 x.
  *   - crew:th:plerng: the idle sheet (flame included) is 293 px tall, record 275 -> 1.06 x the standing picture; 293 = 1.00.
  *  Enemy side only: our own side keeps the manifest numbers (a change there would move teammates the owner has already accepted). mountCombatSprites reads it per mode via `entry.bodyHeights`. */
 export const FOE_SIDE_CREW_BODY_HEIGHT = Object.freeze({
-  'crew:west:guard': Object.freeze({ attack:326, hurt:326, ko:397 }),
+  'crew:west:guard': Object.freeze({ ko:397 }),
   'crew:th:plerng': Object.freeze({ idle:293 }),
 });
 
