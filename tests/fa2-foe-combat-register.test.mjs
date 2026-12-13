@@ -101,10 +101,17 @@ test('FA2 script: no sheets = nothing to do, the manifest is not even rewritten'
 
 test('FA: the real manifest holds the registered pilot / zone-1 sheets on top of the 125 older records, and the foe_wail effect is a complete recipe', () => {
   const real = JSON.parse(readFileSync(join(root, 'img/combat-animation-v1/manifest.json'), 'utf8')).sprites;
-  assert.equal(Object.keys(real).length, 125 + 71, '125 older records + 71 new keys (77 registered, 6 of them replace an old single-picture enemy KO under the same key)');
+  assert.equal(Object.keys(real).length, 125 + 71 + 84, '125 older records + 71 new keys (FA1/FA3/FA4: 77 registered, 6 replace an old single-picture KO) + 84 new keys (FA5-FA7: 165 registered in all, 4 more replace an old asia-mob KO under the same key)');
   for (const stem of ['mob-pret', 'mob-pret2', 'mob-krahang', 'mob-pop', 'mob-tanee', 'mob-werewolf', 'soul-pol', 'spirit-business-th', 'spirit-clerk-th', 'spirit-elder-woman-th', 'spirit-executive-th', 'spirit-girl-th', 'spirit-officer-th', 'spirit-woman-th', 'spirit-worker-th'])
     for (const mode of ['attack', 'hurt', 'heavy', 'group', 'ko']) assert.ok(real[`foe:${stem}:${mode}`]?.modes?.[mode], `foe:${stem}:${mode}`);
   assert.ok(real['boss:th:zone-boss:group'].modes.group && real['boss:th:zone-boss:ko'].modes.ko);
+  // FA5-FA7: named souls, spirit7, graduate, Hanuman / Khun Phaen, the zone-2 mobs: all five modes; the quest foes only attack / hurt / ko; the zone-1 bosses' extra sheets
+  for (const stem of ['soul-gen', 'soul-lord', 'soul-nun', 'soul-star', 'spirit7', 'spirit-graduate-west', 'boss-hanuman-th', 'boss-khunphaen-th', 'mob-gaki-asia', 'mob-kasha-asia', 'mob-nukekubi-asia', 'mob-hitodama-asia'])
+    for (const mode of ['attack', 'hurt', 'heavy', 'group', 'ko']) assert.ok(real[`foe:${stem}:${mode}`]?.modes?.[mode], `foe:${stem}:${mode}`);
+  for (const stem of ['mob-q-tale', 'mob-q-tale-big', 'mob-q-debtor', 'mob-q-collector', 'mob-q-ashsmoke', 'mob-q-ashsmoke-big'])
+    for (const mode of ['attack', 'hurt', 'ko']) assert.ok(real[`foe:${stem}:${mode}`]?.modes?.[mode], `foe:${stem}:${mode}`);
+  for (const k of ['zone-boss:heavy', 'boss-frontier:group', 'boss-frontier:heavy', 'boss-frontier:ko', 'boss-tester:group', 'boss-tester:ko', 'hero-boss:group', 'leader-possessed:group', 'leader-possessed:heavy', 'leader-possessed:ko'])
+    assert.ok(real[`boss:th:${k}`]?.modes?.[k.split(':')[1]], `boss:th:${k}`);
   assert.ok(RECIPE_IDS.includes('foe_wail') && IMPLEMENTED_RECIPES.includes('foe_wail') && RECIPE_META.foe_wail.hit > 0);
   assert.deepEqual([...RECIPE_IDS].sort(), [...IMPLEMENTED_RECIPES].sort());
 });

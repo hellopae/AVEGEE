@@ -78,7 +78,7 @@ test('BT3: every wandering or wave mob resolves a KO pose for its regional battl
       assert.ok(hasKoPose(foeKoKey(art), sprites), art);
     }
   }
-  assert.equal(hasKoPose(foeKoKey('img/boss-hanuman-th.webp'), sprites), false);
+  assert.equal(hasKoPose(foeKoKey('img/boss-hanuman-th.webp'), sprites), true, 'FA6a: Hanuman now has a drawn KO (foe:boss-hanuman-th:ko); before it had none');
 });
 
 test('BT3: West frontier wave 4 keeps the two defeated skeletons and a living target', () => {
