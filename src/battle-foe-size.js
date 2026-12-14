@@ -25,6 +25,7 @@ export const KHUNPHAEN_UNITS = 0.965;
 const SPECIAL = Object.freeze({
   'boss-frontier-cyberhell':FOE_TIER.bigBoss * 1.5,
   'boss-khunphaen-th':KHUNPHAEN_UNITS,
+  'boss-tester-west':FOE_TIER.human, // Eirlin uses the same adult unit as her summon.
   'mob-q-ashsmoke':FOE_TIER.ghost*.8,
   'mob-hitodama':FOE_TIER.ghost*.9, 'mob-hitodama-asia':FOE_TIER.ghost*.9,
   'mob-pop':FOE_TIER.minion, 'mob-kasha-asia':FOE_TIER.minion,

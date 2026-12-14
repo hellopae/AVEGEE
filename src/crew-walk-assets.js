@@ -1256,6 +1256,12 @@ const storyWalkSheets = Object.fromEntries(Object.entries(STORY_WALK_PATHS).map(
   key, {src, frameSize:storyFrameSize, frames:storyFrames, rightFacing:true, heightScale:1, footOffset:0},
 ]));
 
+// SD5: both walk strips fill 84% of a cell, with 8% clear below the feet.
+// Match Liang Gang's standing pixels (height 506, bottom 510 in 512).
+const liangangWalk = storyWalkSheets['asia:zone-boss'];
+liangangWalk.heightScale = (506 / 512) / .84;
+liangangWalk.footOffset = 2 / 512 - .08 * liangangWalk.heightScale;
+
 export function storyWalkSheet(key, zone = 'th') {
   return storyWalkSheets[key === 'zone-boss' ? `${zone}:${key}` : key] || null;
 }

@@ -5,6 +5,7 @@ import {readFileSync,existsSync} from 'node:fs';
 import vm from 'node:vm';
 import {createGame} from '../src/game.js';
 import {planDash,dashTiming,createDashSequence} from '../src/battle-dash.js';
+import {spriteKey} from '../src/battle-facing.js';
 import {GUARD} from '../src/data.js';
 import {regionalCrewCutscene} from '../src/zone-introductions.js';
 globalThis.Image??=class {};
@@ -23,7 +24,7 @@ async function harness({reduced=false,mounted=true,action='guard'}={}){
  const deps={g,dlg:{open:true,querySelector:()=>stage},phase:null,phaseAt:0,phaseTimer:0,commandMenuOpen:true,dash:null,fxNow:null,fxHandled:false,
   setMoveName(){},clearMoveName(){},dashRoot:()=>null,allyImg:()=>image,foeImg:()=>image,
   fxRect:async()=>({l:100,r:150,t:100,b:200}),cameraRectOf:()=>({l:100,r:150,t:100,b:200}),
-  planDash,dashTiming,createDashSequence,ACTION_CUT_MS:1300,
+  spriteKey,planDash,dashTiming,createDashSequence,ACTION_CUT_MS:1300,
   battleCutscenes:{wait:async()=>null},cutsceneSource:key=>key,
   keyOfActor:id=>id===g.guard.id?'guard':id,paint(){},applyDashPosition(){positions.push({...deps.dash.position});},
   playActionCutscene:key=>{cuts.push({key,at:now,hp:b.foes[0].hp});return mounted;},

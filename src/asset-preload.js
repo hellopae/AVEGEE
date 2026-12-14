@@ -131,8 +131,12 @@ export function createAssetQueue(load, lanes = 3, ready = new Set()) {
 
 // Keep logical asset paths in resolvers and use the same HTTP URL for preloads and direct image requests.
 const IMAGE_REVISIONS = [
+  [/^img\/(?:Asia\/(?:Boss Zone2-asia|zone-boss-asia(?:-walk-v1)?)|crew-walk-vertical\/asia\/zone-boss|West\/boss-tester-west)\.webp$/, 'sd5'],
+  [/^img\/(?:z1-events\/cut-khunphaen-gift-th|z4-events\/char-(?:worker-)?lupin|summon\/(?:battle-(?:liangang|eirlin|lupin)|kuman-thong(?:-battle)?))\.webp$/, 'sd5'],
+  [/^img\/boss-combat-v1\/(?:asia\/zone-boss|west\/boss-tester)(?:-group|-heavy|-ko)?\.webp$/, 'sd5'],
+  [/^img\/(?:foe-combat-v1\/char-lupin\/(?:attack|heavy|ko)|summon-combat-v1\/kumanthong\/(?:attack|guard))\.webp$/, 'sd5'],
   [/^img\/(?:team|guide|summon)-combat-v1\/.+\.webp$/, 'pgc'],
-  [/^img\/(?:boss-combat-v1\/asia\/zone-boss|crew-combat-v1\/(?:asia\/taan(?:-idle)?|th\/guard|cyberhell\/(?:plerng|dam)))\.webp$/, 'tv5r2'],
+  [/^img\/crew-combat-v1\/(?:asia\/taan(?:-idle)?|th\/guard|cyberhell\/(?:plerng|dam))\.webp$/, 'tv5r2'],
   [/^img\/skills-v1\/(?:asia|west|cyberhell)\/[^/]+-cut-01\.webp$/, 'tv5r2'],
   [/^img\/soul-poses\/(?:soul-[a-z-]+|(?:boy|girl)-[a-z]+)-(?:cry|scared)-v[12]\.webp$/, 'tv5r2'],
   [/^img\/(?:workers\/worker-(?:th-side-walk-v3|west-walk-meal-v4|(?:th|west)-sheet-v2)|worker-rig-v1\/(?:th|west)-walk)\.webp$/, 'tw3efix'],
