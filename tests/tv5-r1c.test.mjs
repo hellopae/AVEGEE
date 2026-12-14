@@ -37,7 +37,7 @@ test('TV5 ultimate catalogue matches the actual move owners, leaving ordinary at
 
 test('TV5 all edited battle modules and entry point use the new release',()=>{
   for(const name of ['ui','battle-ultimate','battle-fx','battle-special','summon-motion']) {
-    assert.match(assertModuleRelease('src/'+name+'.js',undefined,null,{entry:name==='ui'}),/-tv5r1c$/);
+    assert.match(assertModuleRelease('src/'+name+'.js',undefined,null,{entry:name==='ui'}),name==='ui'?/-tv5r1c-tv6p$/ : /-tv5r1c$/);
   }
 });
 

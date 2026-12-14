@@ -64,5 +64,5 @@ test('FA2f: only the ENEMY entries carry the table (our own side draws with the 
   assert.equal((ui.match(/bodyHeights:FOE_SIDE_CREW_BODY_HEIGHT\[/g) || []).length, 2, 'the enemy ko entry and the enemy pose entry');
   const team = ui.split('\n').filter(l => /teamAtlasFace\(/.test(l) && /entries\.push/.test(l));
   assert.ok(team.length >= 1 && team.every(l => !/bodyHeights/.test(l)), 'our crew entries never get it');
-  assert.match(cs, /a\.foot\.h\/\(a\.bodyHeights\?\.\[a\.mode\]\|\|rec\.bodyHeight\)/);
+  assert.match(cs, /a\.foot\.h\/\(a\.frameHeights\?\.\[atlasFrame\]\|\|a\.bodyHeights\?\.\[a\.mode\]\|\|rec\.bodyHeight\)/);
 });

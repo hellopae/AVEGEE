@@ -1,8 +1,35 @@
 // B1: stage-local opaque bounds; no combat arithmetic or random rolls here.
+import { spriteKey } from './battle-facing.js';
+
+// The allied guard borrows Guan Yu's mirrored thrust. Opaque heights (alpha > 40)
+// of its six cells, anchored at y=484. The enemy keeps the sheet's own scale.
+export const GUAN_YU_THRUST_HEIGHTS = Object.freeze([416, 413, 325, 315, 324, 416]);
+
+// Maximum rightward extent from the foot anchor, in fitted body heights.
+// Measured across idle and attack cells after mirroring, rounded up. Keep a
+// single stop for the entire pose so the actor doesn't slide between frames.
+const ALLY_REACH = {
+  th:        { guard:.493, dam:.482, taan:.523, kan:.461, boon:.463, plerng:.437, nira:.464, guide:.540 },
+  asia:      { guard:301/GUAN_YU_THRUST_HEIGHTS[3], dam:.492, taan:.560, kan:.441, boon:.472, plerng:.491, nira:.486 },
+  west:      { guard:.583, dam:.442, taan:.481, kan:.413, boon:.421, plerng:.453, nira:.537 },
+  cyberhell: { guard:.508, dam:.458, taan:.526, kan:.452, boon:.409, plerng:.445, nira:.470 },
+};
+// The leftmost visible pixels of these mirrored bosses extend past their standing <img>.
+const FOE_REACH = { 'zone-boss-west':154/340, 'boss-frontier-cyberhell':172/333 };
+
 const MELEE_ACTIONS = new Set(['atk', 'strike', 'guard', 'flameCharge', 'crew:taan', 'crew:dam', 'helper:attack']);   // FB3-EV5: a standing helper's plain blow runs at the foe like a teammate's
 /** B1-BT1a: 'flameCharge' (พุ่งชนเพลิง) runs INTO the foe like a blow; it used to be a fire effect thrown from where Yama stood. */
 export const isMeleeAction = action => MELEE_ACTIONS.has(action);
-export function planDash(source, target, gap = 8) {
+export function planDash(source, target, gap = 8, ally = null) {
+  if (ally) {
+    // A skill may already be at centre, even to the right of the first foe
+    // in a crowded row. Our side always faces right and stops on the left.
+    const reach = ALLY_REACH[ally.zone]?.[ally.kind] || 0;
+    const near = FOE_REACH[spriteKey(ally.targetSrc)] || 0;
+    const right = Math.max(source.r, (source.l + source.r)/2 + reach * (source.b - source.t));
+    const left = Math.min(target.l, (target.l + target.r)/2 - near * (target.b - target.t));
+    return { x:left - gap - right, y:target.b - source.b, face:1 };
+  }
   const right = (target.l + target.r) >= (source.l + source.r);
   return { x:right ? target.l - gap - source.r : target.r + gap - source.l,
     y:target.b - source.b, face:right ? 1 : -1 };

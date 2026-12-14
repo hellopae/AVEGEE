@@ -21,7 +21,7 @@ test('B1-BT2b: every runner stops at the near visible edge of the foe, whatever 
 
 test('B1-BT2a/b: the distance is measured again after the repaint that gives the runner .turn-forward (the step it was missing made it stop inside the foe, under its picture)', () => {
   assert.match(ui, /const aim = tgtFoeId \? foeImg\(tgtFoeId\)/);
-  assert.match(ui, /delta2 = planDash\(src2, tgt2\)/);
+  assert.match(ui, /delta2 = planDash\(src2, tgt2, gap, ally\)/);
   assert.match(ui, /createDashSequence\(\{ timing, delta:delta2,/);
 });
 
