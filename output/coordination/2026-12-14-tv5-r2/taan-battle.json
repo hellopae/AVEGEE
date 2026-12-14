@@ -1,0 +1,277 @@
+{
+  "log": [
+    {
+      "ms": 50,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "idle",
+          0
+        ],
+        [
+          "boss:asia:zone-boss",
+          "idle",
+          0
+        ]
+      ],
+      "turn": "asia:taan"
+    },
+    {
+      "ms": 100,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "idle",
+          0
+        ],
+        [
+          "boss:asia:zone-boss",
+          "idle",
+          0
+        ]
+      ],
+      "turn": "asia:taan"
+    },
+    {
+      "ms": 150,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "idle",
+          0
+        ],
+        [
+          "boss:asia:zone-boss",
+          "idle",
+          0
+        ]
+      ],
+      "turn": "asia:taan"
+    },
+    {
+      "ms": 200,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "idle",
+          0
+        ],
+        [
+          "boss:asia:zone-boss",
+          "idle",
+          0
+        ]
+      ],
+      "turn": "asia:taan"
+    },
+    {
+      "ms": 250,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "attack",
+          0
+        ],
+        [
+          "boss:asia:zone-boss",
+          "idle",
+          0
+        ]
+      ],
+      "turn": "asia:taan"
+    },
+    {
+      "ms": 300,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "attack",
+          0
+        ],
+        [
+          "boss:asia:zone-boss",
+          "idle",
+          0
+        ]
+      ],
+      "turn": "asia:taan"
+    },
+    {
+      "ms": 350,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "attack",
+          1
+        ],
+        [
+          "boss:asia:zone-boss",
+          "idle",
+          0
+        ]
+      ],
+      "turn": "asia:taan"
+    },
+    {
+      "ms": 400,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "attack",
+          1
+        ],
+        [
+          "boss:asia:zone-boss",
+          "idle",
+          0
+        ]
+      ],
+      "turn": "asia:taan"
+    },
+    {
+      "ms": 450,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "attack",
+          2
+        ],
+        [
+          "boss:asia:zone-boss",
+          "idle",
+          0
+        ]
+      ],
+      "turn": "asia:taan"
+    },
+    {
+      "ms": 500,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "attack",
+          2
+        ],
+        [
+          "boss:asia:zone-boss",
+          "idle",
+          1
+        ]
+      ],
+      "turn": "asia:taan"
+    },
+    {
+      "ms": 550,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "attack",
+          3
+        ],
+        [
+          "boss:asia:zone-boss",
+          "hurt",
+          9
+        ]
+      ],
+      "turn": "asia:taan"
+    },
+    {
+      "ms": 600,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "attack",
+          3
+        ],
+        [
+          "boss:asia:zone-boss",
+          "hurt",
+          9
+        ]
+      ],
+      "turn": "asia:taan"
+    },
+    {
+      "ms": 650,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "attack",
+          3
+        ],
+        [
+          "boss:asia:zone-boss",
+          "hurt",
+          10
+        ]
+      ],
+      "turn": "asia:taan"
+    },
+    {
+      "ms": 700,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "attack",
+          4
+        ],
+        [
+          "boss:asia:zone-boss",
+          "hurt",
+          10
+        ]
+      ],
+      "turn": "asia:taan"
+    },
+    {
+      "ms": 750,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "attack",
+          4
+        ],
+        [
+          "boss:asia:zone-boss",
+          "hurt",
+          10
+        ]
+      ],
+      "turn": "asia:taan"
+    },
+    {
+      "ms": 800,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "attack",
+          5
+        ],
+        [
+          "boss:asia:zone-boss",
+          "hurt",
+          11
+        ]
+      ],
+      "turn": "asia:taan"
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,243 @@
+{
+  "log": [
+    {
+      "ms": 50,
+      "btn": false,
+      "poses": [
+        [
+          "crew:cyberhell:plerng",
+          "idle",
+          2
+        ],
+        [
+          "boss:cyberhell:zone-boss",
+          "idle",
+          0
+        ]
+      ],
+      "turn": "cyberhell:plerng"
+    },
+    {
+      "ms": 100,
+      "btn": false,
+      "poses": [
+        [
+          "crew:cyberhell:plerng",
+          "idle",
+          2
+        ],
+        [
+          "boss:cyberhell:zone-boss",
+          "idle",
+          0
+        ]
+      ],
+      "turn": "cyberhell:plerng"
+    },
+    {
+      "ms": 150,
+      "btn": false,
+      "poses": [
+        [
+          "crew:cyberhell:plerng",
+          "idle",
+          3
+        ],
+        [
+          "boss:cyberhell:zone-boss",
+          "idle",
+          0
+        ]
+      ],
+      "turn": "cyberhell:plerng"
+    },
+    {
+      "ms": 200,
+      "btn": false,
+      "poses": [
+        [
+          "crew:cyberhell:plerng",
+          "idle",
+          3
+        ],
+        [
+          "boss:cyberhell:zone-boss",
+          "idle",
+          0
+        ]
+      ],
+      "turn": "cyberhell:plerng"
+    },
+    {
+      "ms": 250,
+      "btn": false,
+      "poses": [
+        [
+          "crew:cyberhell:plerng",
+          "attack",
+          0
+        ],
+        [
+          "boss:cyberhell:zone-boss",
+          "idle",
+          0
+        ]
+      ],
+      "turn": "cyberhell:plerng"
+    },
+    {
+      "ms": 300,
+      "btn": false,
+      "poses": [
+        [
+          "crew:cyberhell:plerng",
+          "attack",
+          0
+        ],
+        [
+          "boss:cyberhell:zone-boss",
+          "idle",
+          0
+        ]
+      ],
+      "turn": "cyberhell:plerng"
+    },
+    {
+      "ms": 350,
+      "btn": false,
+      "poses": [
+        [
+          "crew:cyberhell:plerng",
+          "attack",
+          0
+        ],
+        [
+          "boss:cyberhell:zone-boss",
+          "idle",
+          0
+        ]
+      ],
+      "turn": "cyberhell:plerng"
+    },
+    {
+      "ms": 400,
+      "btn": false,
+      "poses": [
+        [
+          "crew:cyberhell:plerng",
+          "attack",
+          1
+        ],
+        [
+          "boss:cyberhell:zone-boss",
+          "idle",
+          0
+        ]
+      ],
+      "turn": "cyberhell:plerng"
+    },
+    {
+      "ms": 450,
+      "btn": false,
+      "poses": [
+        [
+          "crew:cyberhell:plerng",
+          "attack",
+          2
+        ],
+        [
+          "boss:cyberhell:zone-boss",
+          "idle",
+          0
+        ]
+      ],
+      "turn": "cyberhell:plerng"
+    },
+    {
+      "ms": 500,
+      "btn": false,
+      "poses": [
+        [
+          "crew:cyberhell:plerng",
+          "attack",
+          2
+        ],
+        [
+          "boss:cyberhell:zone-boss",
+          "idle",
+          0
+        ]
+      ],
+      "turn": "cyberhell:plerng"
+    },
+    {
+      "ms": 550,
+      "btn": false,
+      "poses": [
+        [
+          "crew:cyberhell:plerng",
+          "attack",
+          3
+        ],
+        [
+          "boss:cyberhell:zone-boss",
+          "hurt",
+          9
+        ]
+      ],
+      "turn": "cyberhell:plerng"
+    },
+    {
+      "ms": 600,
+      "btn": false,
+      "poses": [
+        [
+          "crew:cyberhell:plerng",
+          "attack",
+          3
+        ],
+        [
+          "boss:cyberhell:zone-boss",
+          "hurt",
+          9
+        ]
+      ],
+      "turn": "cyberhell:plerng"
+    },
+    {
+      "ms": 650,
+      "btn": false,
+      "poses": [
+        [
+          "crew:cyberhell:plerng",
+          "attack",
+          3
+        ],
+        [
+          "boss:cyberhell:zone-boss",
+          "hurt",
+          10
+        ]
+      ],
+      "turn": "cyberhell:plerng"
+    },
+    {
+      "ms": 700,
+      "btn": false,
+      "poses": [
+        [
+          "crew:cyberhell:plerng",
+          "attack",
+          4
+        ],
+        [
+          "boss:cyberhell:zone-boss",
+          "hurt",
+          10
+        ]
+      ],
+      "turn": "cyberhell:plerng"
+    }
+  ],
+  "errors": []
+}

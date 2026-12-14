@@ -196,7 +196,9 @@ test('C1 encounter scaling is frozen at creation, handles teams 3–7, and does 
 
 test('C1 regional art uses explicit Thai fallbacks and all referenced scenes/icons exist',()=>{
   for(const skill of Object.keys(COMBAT_SKILLS))for(const zone of ['th','asia','west','cyberhell']){
-    assert.deepEqual(skillScenes(skill,zone),skillScenes(skill,'th'));
+    const local = {asia:'laborJudgment',west:'shadowCleaver',cyberhell:'karmaFracture'}[zone] === skill;
+    const expected = skillScenes(skill,'th').map(src=>local ? src.replace('/th/', '/'+zone+'/') : src);
+    assert.deepEqual(skillScenes(skill,zone),expected);
     for(const src of [...skillScenes(skill,zone),SKILL_ICONS[skill]])assert.ok(existsSync(new URL('../'+src,import.meta.url)),src);
   }
 });

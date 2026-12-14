@@ -1,0 +1,357 @@
+{
+  "log": [
+    {
+      "ms": 50,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "idle",
+          0
+        ],
+        [
+          "boss:asia:zone-boss",
+          "idle",
+          0
+        ]
+      ],
+      "turn": "you"
+    },
+    {
+      "ms": 100,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "idle",
+          0
+        ],
+        [
+          "boss:asia:zone-boss",
+          "idle",
+          0
+        ]
+      ],
+      "turn": "you"
+    },
+    {
+      "ms": 150,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "idle",
+          0
+        ],
+        [
+          "boss:asia:zone-boss",
+          "idle",
+          0
+        ]
+      ],
+      "turn": "you"
+    },
+    {
+      "ms": 200,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "idle",
+          0
+        ],
+        [
+          "boss:asia:zone-boss",
+          "idle",
+          0
+        ]
+      ],
+      "turn": "you"
+    },
+    {
+      "ms": 250,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "idle",
+          0
+        ],
+        [
+          "boss:asia:zone-boss",
+          "idle",
+          0
+        ]
+      ],
+      "turn": "you"
+    },
+    {
+      "ms": 300,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "idle",
+          0
+        ],
+        [
+          "boss:asia:zone-boss",
+          "idle",
+          1
+        ]
+      ],
+      "turn": "you"
+    },
+    {
+      "ms": 350,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "idle",
+          0
+        ],
+        [
+          "boss:asia:zone-boss",
+          "idle",
+          1
+        ]
+      ],
+      "turn": "you"
+    },
+    {
+      "ms": 400,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "idle",
+          0
+        ],
+        [
+          "boss:asia:zone-boss",
+          "idle",
+          1
+        ]
+      ],
+      "turn": "you"
+    },
+    {
+      "ms": 450,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "idle",
+          0
+        ],
+        [
+          "boss:asia:zone-boss",
+          "idle",
+          1
+        ]
+      ],
+      "turn": "you"
+    },
+    {
+      "ms": 500,
+      "btn": false,
+      "poses": [
+        [
+          "boss:asia:zone-boss",
+          "attack",
+          3
+        ]
+      ],
+      "turn": "you"
+    },
+    {
+      "ms": 550,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "hurt",
+          6
+        ],
+        [
+          "boss:asia:zone-boss",
+          "attack",
+          3
+        ]
+      ],
+      "turn": "you"
+    },
+    {
+      "ms": 600,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "hurt",
+          6
+        ],
+        [
+          "boss:asia:zone-boss",
+          "attack",
+          3
+        ]
+      ],
+      "turn": "you"
+    },
+    {
+      "ms": 650,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "hurt",
+          6
+        ],
+        [
+          "boss:asia:zone-boss",
+          "attack",
+          4
+        ]
+      ],
+      "turn": "you"
+    },
+    {
+      "ms": 700,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "hurt",
+          7
+        ],
+        [
+          "boss:asia:zone-boss",
+          "attack",
+          4
+        ]
+      ],
+      "turn": "you"
+    },
+    {
+      "ms": 750,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "hurt",
+          7
+        ],
+        [
+          "boss:asia:zone-boss",
+          "attack",
+          5
+        ]
+      ],
+      "turn": "you"
+    },
+    {
+      "ms": 800,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "hurt",
+          7
+        ],
+        [
+          "boss:asia:zone-boss",
+          "attack",
+          5
+        ]
+      ],
+      "turn": "you"
+    },
+    {
+      "ms": 850,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "hurt",
+          7
+        ],
+        [
+          "boss:asia:zone-boss",
+          "attack",
+          6
+        ]
+      ],
+      "turn": "you"
+    },
+    {
+      "ms": 900,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "hurt",
+          7
+        ],
+        [
+          "boss:asia:zone-boss",
+          "attack",
+          6
+        ]
+      ],
+      "turn": "you"
+    },
+    {
+      "ms": 950,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "hurt",
+          7
+        ],
+        [
+          "boss:asia:zone-boss",
+          "attack",
+          7
+        ]
+      ],
+      "turn": "you"
+    },
+    {
+      "ms": 1000,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "hurt",
+          7
+        ],
+        [
+          "boss:asia:zone-boss",
+          "attack",
+          7
+        ]
+      ],
+      "turn": "you"
+    },
+    {
+      "ms": 1050,
+      "btn": false,
+      "poses": [
+        [
+          "crew:asia:taan",
+          "hurt",
+          7
+        ],
+        [
+          "boss:asia:zone-boss",
+          "attack",
+          8
+        ]
+      ],
+      "turn": "you"
+    }
+  ],
+  "errors": []
+}

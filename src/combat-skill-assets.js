@@ -10,9 +10,17 @@ const thai = {
   letterDelivered:['boon-letterDelivered-cut-01','boon-letterDelivered-cut-02'],
   gatekeeperStand:['guard-gatekeeperStand-cut-01','guard-gatekeeperStand-cut-02'],
 };
+const regional = {
+  asia: { laborJudgment: ['taan-laborJudgment-cut-01'] },
+  west: { shadowCleaver: ['dam-shadowCleaver-cut-01'] },
+  cyberhell: { karmaFracture: ['kan-karmaFracture-cut-01'] },
+};
 const allSkills = Object.keys(thai);
 export const SKILL_SCENES = Object.fromEntries(['th','asia','west','cyberhell'].map(zone => [zone,
-  Object.fromEntries(allSkills.map(skill => [skill, thai[skill].map(f => `img/skills-v1/th/${f}.webp`)]))]));
+  Object.fromEntries(allSkills.map(skill => {
+    const local = regional[zone]?.[skill];
+    return [skill, (local || thai[skill]).map(f => `img/skills-v1/${local ? zone : 'th'}/${f}.webp`)];
+  }))]));
 export const SKILL_ICONS = Object.fromEntries(allSkills.map(k => [k, `img/skills-v1/icons/${k}.webp?v=dr1b1-icons`]));
 export const skillScenes = (skill, zone = 'th') => SKILL_SCENES[zone]?.[skill] || SKILL_SCENES.th[skill] || [];
 export const SKILL_FX = {

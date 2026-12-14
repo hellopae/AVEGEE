@@ -9,11 +9,11 @@ const other = ['nurse','devaMonk','scapegoat','A5','A11','A13','A19','campelder'
 // W2 quest cases: denial/fake boast, plea with mitigation, or a truthful/innocent account.
 caught.push('swapdoc','chainhand','hospice','smokeheir');
 // Z2-EVENTS: the old ape tells the plain truth (other); the rest deny or boast about a merit that is not real
-caught.push('wanthong');   // T5'/1: a `deny` and a false boast, like the other twist cases (her sprite has no pose drawing yet -> no pose)
-caught.push('falseorder','youngerbrother','doomclient','carerdaughter','gatesentry','soupcook');   // T7c/6: the relatives' cases (a `deny` and a false boast each; no pose drawing yet -> no pose)
-caught.push('redhood','lokipriest','gingerwitch');   // T7b/3: every one has a `deny` and a false boast (no pose drawing yet -> no pose)
-caught.push('aiscam','kin8','kin9','watkin');   // T8b: the retired teacher has a `deny` and a false boast (no pose drawing yet -> no pose)
-caught.push('guanyinfather');   // T6/2: a `deny` and a false boast, no pose drawing yet
+caught.push('wanthong');
+caught.push('falseorder','youngerbrother','doomclient','carerdaughter','gatesentry','soupcook');
+caught.push('redhood','lokipriest','gingerwitch');
+caught.push('aiscam','kin8','kin9','watkin');
+caught.push('guanyinfather');
 caught.push('satorifather','deserter','chaincmd','fakecup','granarysister');
 other.push('apeelder');
 necessity.push('feudgran','hirefire');
@@ -52,12 +52,12 @@ export function parseSoulBase(baseSrc) {
   return m && ZONE_OF_DIR[m[1]] === m[3] ? { archetype:m[2], zone:m[3] } : null;
 }
 export function genericSoulPose(baseSrc, pose) {
-  if (pose === 'scared') {
-    const named = /^img\/souls-named\/(soul-[a-z]+)-v2\.webp$/.exec(baseSrc || '');
-    if (named) {
-      const path = `img/soul-poses/${named[1]}-scared-v2.webp`;
-      return SOUL_POSE_FILES.has(path) ? path : null;
-    }
+  if (pose !== 'cry' && pose !== 'scared') return null;
+  const event = /^img\/z[1-4]-events\/(soul-[a-z-]+)\.webp$/.exec(baseSrc);
+  const named = /^img\/(?:souls-named\/)?(soul-[a-z]+)-v2\.webp$/.exec(baseSrc);
+  if (event || named) {
+    const path = `img/soul-poses/${(event || named)[1]}-${pose}-v${event ? 1 : 2}.webp`;
+    return SOUL_POSE_FILES.has(path) ? path : null;
   }
   const id = parseSoulBase(baseSrc);
   if (!id) return null;
@@ -82,7 +82,11 @@ export function soulPoseForPress(game, soul, line, baseSrc) {
     return reaction === 'fear' && (line.kind === 'plea' || scaredLine(soul, line)) ? genericSoulPose(baseSrc, 'scared') : null;
   }
   const type = CASE_POSE_TYPES[soul.case];
-  if (type === 'caught_lie' && scaredLine(soul, line)) return SOUL_POSE_ASSETS[baseSrc]?.caught_lie || genericSoulPose(baseSrc, 'scared');
+  if (type === 'caught_lie' && scaredLine(soul, line)) {
+    // A denial can uncover mitigating evidence. Match the room's relief beat.
+    if (baseSrc?.includes('-events/soul-') && pressReaction(game, soul, line) === 'relief') return genericSoulPose(baseSrc, 'cry');
+    return SOUL_POSE_ASSETS[baseSrc]?.caught_lie || genericSoulPose(baseSrc, 'scared');
+  }
   if (type === 'necessity' && cryLine(game, soul, line)) return SOUL_POSE_ASSETS[baseSrc]?.necessity || genericSoulPose(baseSrc, 'cry');
   return null;
 }

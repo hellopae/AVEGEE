@@ -118,12 +118,14 @@ export const foeNeedsMirror = src => {
 /** ท่าตกใจ/ร้องไห้ของวิญญาณ (img/soul-poses/<ชนิด>-<โซน>-<ท่า>-vN) เป็นภาพวาดคนละใบ แต่เป็นตัวเดียวกับภาพยืน → หันทิศเดียวกับ spirit-<ชนิด>-<โซน>
  *  (ไม่งั้นพอแพ้ศึกวิญญาณจะหมุนกลับไปอีกทาง) · ไม่ใช่ไฟล์ท่า → '' */
 export const soulPoseBaseKey = src => {
+  const named = /\/soul-poses\/(soul-[a-z-]+)-(?:scared|cry)-v\d+\.webp(?:\?|$)/.exec(src);
+  if (named) return named[1];
   const m = /\/soul-poses\/([a-z-]+?)-(th|asia|west|cyberhell)-(?:scared|cry|caught-lie|necessity)-v\d+\.[a-z0-9]+$/i.exec(String(src || '').split('?')[0]);
   return m ? `spirit-${m[1]}-${m[2]}` : '';
 };
 
 /** หน้าสอบสวน: วิญญาณต้องพลิกกระจกไหม (หันซ้ายเข้าหายมบาทน้อย) */
-export const trialSoulNeedsMirror = src => TRIAL_SOUL_DRAWN_FACING_RIGHT.has(spriteKey(src)) || foeNeedsMirror(src);
+export const trialSoulNeedsMirror = src => TRIAL_SOUL_DRAWN_FACING_RIGHT.has(soulPoseBaseKey(src) || spriteKey(src)) || foeNeedsMirror(src);
 export const trialSoulFaceClass = src => trialSoulNeedsMirror(src) ? 'face-flip' : '';
 
 /** class ที่ใส่ให้ <img> — CSS: .face-native = ไม่พลิก (ฝั่งเรา) · .face-flip = พลิก (ศัตรู) */
