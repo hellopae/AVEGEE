@@ -1,8 +1,7 @@
 // Visual sizes only. Navigation radii, combat stats and authored feet stay unchanged.
 export const CHARACTER_SCALE = Object.freeze({yama:.80, adult:1, nira:.95, guard:1.25, worker:1});
-/** FB3-EV5: a helper called from the lamp stands in the team at the size tier of T2 (src/battle-foe-size.js: FOE_TIER.human = 1 = the team's adult height). Never above 1: a teammate taller than
- *  1.04 makes fitAllySizes shrink EVERYBODY (as the Guard's 1.25 does), and the helper must not hide Yama - so even the dragon and the serpent (the 'giant' tier as enemies) are one adult tall here.
- *  Kuman Thong is a boy: shorter than the adults, as tall as Yama. Key = the lamp helper's key (the squad member's crew key is `summon-<key>`). */
+// Fit lamp helpers as ordinary teammates first. Kuman Thong keeps the child's
+// proportion. Applying their battle boost here would shrink the entire party.
 export const SUMMON_SCALE = Object.freeze({ kumanthong:.80 });
 export function characterScale(key='adult') {
   const kind=key.replace(/^.*:/,'').replace(/^crew-/,'');
@@ -29,9 +28,13 @@ export const battleTrim = (key='adult') => BATTLE_TRIM[key.replace(/^.*:/,'').re
 /** B1-BT6 (owner 3 Dec, outlines drawn on b1 / b2 / b4: "make Yomathat and Hanuman bigger like the picture"): a battle-only enlargement applied AFTER the team fit below, on top of CHARACTER_SCALE.
  *  It must not go into the fit's `.96 / characterScale` term (a teammate over 1.04 shrinks EVERYBODY, as the Guard's 1.25 does) - so the rest of the team keeps its size and only these two grow.
  *  Measured from the outlines against the picture they surround: Yomathat ~1.3x, Hanuman ~1.78x. Key = the squad member's crew key (`guide`, `summon-<helper>`). */
-/** TV6-V fix 1 (owner 14 Dec: "Ryujin the dragon should be big"): the water dragon is drawn smaller than its role, so it stands twice as tall as the adult it was fitted to. */
-export const BATTLE_BOOST = Object.freeze({ guide:1.3, 'summon-hanuman':1.78, 'summon-ryujin':2 });
-export const battleBoost = (key='adult') => BATTLE_BOOST[key.replace(/^.*:/,'').replace(/^crew-/,'')] ?? 1;
+// PG-S1: the fitted standing body drives the dash and both kinds of cast.
+// Use Hanuman's tier for all lamp helpers except the two giants.
+export const BATTLE_BOOST = Object.freeze({ guide:1.3, 'summon-hanuman':1.78, 'summon-ryujin':2, 'summon-jormungandr':2 });
+export function battleBoost(key='adult') {
+  const kind = key.replace(/^.*:/,'').replace(/^crew-/,'');
+  return BATTLE_BOOST[kind] ?? (kind.startsWith('summon-') ? BATTLE_BOOST['summon-hanuman'] : 1);
+}
 
 /** One uniform fit preserves hierarchy and the existing perspective formation's envelope.
  * The previous largest companion was .96 of the hero reference. Never enlarge that

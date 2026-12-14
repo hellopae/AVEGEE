@@ -8,7 +8,7 @@ import {COL_EVENTS} from '../src/z4b-colosseum.js';
 import {ZONE_EVENTS} from '../src/data.js';
 import {COMBAT_SKILLS} from '../src/combat-skills.js';
 import {SKILL_FX} from '../src/combat-skill-assets.js';
-import {hasSummonMotion, isStationarySummon, summonContacts} from '../src/summon-motion.js';
+import {hasSummonMotion, isStationarySummon, summonFxSource, summonContacts} from '../src/summon-motion.js';
 import * as paths from '../src/battle-special.js';
 import * as art from '../src/battle-ultimate.js';
 import {assertModuleRelease} from './helpers/release-imports.mjs';
@@ -55,7 +55,7 @@ const api=vm.runInNewContext(source+`
   E.camera=camera;
   ({playBattleFx,fxAdvance,stopBattleFx,resetFxStats,fxStats,fxIdle,
     reduce:v=>E.reduce=v,items:()=>E.items})`,{
-  ...art,...paths,SKILL_FX,hasSummonMotion,isStationarySummon,summonContacts,drawSummonPose(){},drawSummon(){},ctx,
+  ...art,...paths,SKILL_FX,hasSummonMotion,isStationarySummon,summonFxSource,summonContacts,drawSummonPose(){},drawSummon(){},ctx,
   TEX_KEYS:[],preloadTex(){},texCell:()=>null,
   camera:Object.fromEntries(['hitStop','punch','shake'].map(k=>[k,v=>cameraCalls.push([k,v])]))
 });
