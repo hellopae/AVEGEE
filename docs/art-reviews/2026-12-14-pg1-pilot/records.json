@@ -1,0 +1,216 @@
+{
+  "guide:home67:ko": {
+    "src": "img/guide-combat-v1/home67/ko.webp",
+    "frameWidth": 640,
+    "frameHeight": 512,
+    "cols": 5,
+    "rows": 1,
+    "anchor": [
+      320,
+      484
+    ],
+    "bodyHeight": 408,
+    "modes": {
+      "ko": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "durations": [
+          70,
+          70,
+          80,
+          80,
+          1000
+        ]
+      }
+    }
+  },
+  "yama:th:ko": {
+    "src": "img/team-combat-v1/th/yama-ko.webp",
+    "frameWidth": 640,
+    "frameHeight": 512,
+    "cols": 5,
+    "rows": 1,
+    "anchor": [
+      320,
+      484
+    ],
+    "bodyHeight": 355,
+    "modes": {
+      "ko": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "durations": [
+          70,
+          70,
+          80,
+          80,
+          1000
+        ]
+      }
+    }
+  },
+  "crew:th:nira:ko": {
+    "src": "img/team-combat-v1/th/nira-ko.webp",
+    "frameWidth": 640,
+    "frameHeight": 512,
+    "cols": 5,
+    "rows": 1,
+    "anchor": [
+      320,
+      484
+    ],
+    "bodyHeight": 314,
+    "modes": {
+      "ko": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "durations": [
+          70,
+          70,
+          80,
+          80,
+          1000
+        ]
+      }
+    }
+  },
+  "summon:kumanthong:attack": {
+    "src": "img/summon-combat-v1/kumanthong/attack.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 3,
+    "rows": 2,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 400,
+    "modes": {
+      "attack": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          90,
+          100,
+          120,
+          100,
+          140
+        ]
+      }
+    }
+  },
+  "summon:kumanthong:guard": {
+    "src": "img/summon-combat-v1/kumanthong/guard.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 2,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 400,
+    "modes": {
+      "guard": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "durations": [
+          100,
+          100,
+          120,
+          100,
+          130,
+          280,
+          110,
+          140
+        ]
+      }
+    }
+  },
+  "guide:home67:attack": {
+    "src": "img/guide-combat-v1/home67/attack.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 2,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 408,
+    "modes": {
+      "attack": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          90,
+          100,
+          120,
+          100,
+          140
+        ]
+      }
+    }
+  },
+  "guide:home67:hurt": {
+    "src": "img/guide-combat-v1/home67/attack.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 2,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 408,
+    "modes": {
+      "hurt": {
+        "frames": [
+          6,
+          7
+        ],
+        "durations": [
+          160,
+          260
+        ]
+      }
+    }
+  }
+}
