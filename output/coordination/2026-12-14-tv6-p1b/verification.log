@@ -1,0 +1,58 @@
+v26.7.0
+node --test --test-concurrency=10 tests/*.test.mjs (selected lines)
+✔ Every cauldron keeps feet behind the rim with at least 80% of the figure above it (9.764077ms)
+✔ TV6-P release covers all aliases and the entry script (55.784651ms)
+✔ TV6-P1b: only front flames change painted rims at both bob and shake extremes (8894.795679ms)
+ℹ tests 3132
+ℹ suites 0
+ℹ pass 3132
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 580852.694525
+
+openStation krata (4b40caa3)
+Chromium 131.0.6778.33
+th before ready []
+['th', 3]
+1180 {'x': 17, 'y': 35.203125, 'width': 1886, 'height': 1009.59375}
+1280 {'x': 17, 'y': 35.203125, 'width': 1886, 'height': 1009.59375}
+Errors []
+asia before ready []
+['asia', 3]
+1180 {'x': 17, 'y': 35.203125, 'width': 1886, 'height': 1009.59375}
+1280 {'x': 17, 'y': 35.203125, 'width': 1886, 'height': 1009.59375}
+Errors []
+west before ready []
+['west', 3]
+1180 {'x': 17, 'y': 35.203125, 'width': 1886, 'height': 1009.59375}
+1280 {'x': 17, 'y': 35.203125, 'width': 1886, 'height': 1009.59375}
+Errors []
+cyberhell before ready []
+['cyberhell', 3]
+1180 {'x': 17, 'y': 35.203125, 'width': 1886, 'height': 1009.59375}
+1280 {'x': 17, 'y': 35.203125, 'width': 1886, 'height': 1009.59375}
+Errors []
+openStation krata (tv6p1b)
+Chromium 131.0.6778.33
+th after ready []
+['th', 3]
+1180 {'x': 17, 'y': 35.203125, 'width': 1886, 'height': 1009.59375}
+1280 {'x': 17, 'y': 35.203125, 'width': 1886, 'height': 1009.59375}
+Errors []
+asia after ready []
+['asia', 3]
+1180 {'x': 17, 'y': 35.203125, 'width': 1886, 'height': 1009.59375}
+1280 {'x': 17, 'y': 35.203125, 'width': 1886, 'height': 1009.59375}
+Errors []
+west after ready []
+['west', 3]
+1180 {'x': 17, 'y': 35.203125, 'width': 1886, 'height': 1009.59375}
+1280 {'x': 17, 'y': 35.203125, 'width': 1886, 'height': 1009.59375}
+Errors []
+cyberhell after ready []
+['cyberhell', 3]
+1180 {'x': 17, 'y': 35.203125, 'width': 1886, 'height': 1009.59375}
+1280 {'x': 17, 'y': 35.203125, 'width': 1886, 'height': 1009.59375}
+Errors []

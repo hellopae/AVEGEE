@@ -15,7 +15,7 @@ test('Every cauldron keeps feet behind the rim with at least 80% of the figure a
   for (const pot of Object.values(POTS)) for (const [i, cx] of pot.cx.entries()) {
     let feet;
     drawPotSoul(ctx,pot,i,env,(x,y)=>{assert.equal(x,env.px(cx)); feet=y;});
-    const depth = feet-env.py(pot.frontY);
+    const depth = feet-env.py(pot.rim.lip / pot.rim.height);
     assert.ok(depth>0 && depth<=env.U*.085*.2);
   }
 });
@@ -75,5 +75,6 @@ test('Only the Cyberhell frontier boss receives the 1.5x battle boost', () => {
 
 test('TV6-P release covers all aliases and the entry script', () => {
   for (const name of ['ui','battle-dash','battle-foe-size','battle-scale','combat-sprites','pot-souls'])
-    assert.match(assertModuleRelease('src/'+name+'.js',undefined,null,{entry:name==='ui'}),/-tv6p$/);
+    assert.match(assertModuleRelease('src/'+name+'.js',undefined,null,{entry:name==='ui'}),
+      ['ui','pot-souls'].includes(name) ? /-tv6p-tv6p1b$/ : /-tv6p$/);
 });

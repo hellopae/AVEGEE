@@ -1,0 +1,13 @@
+zone,slot,frames,samples,before_soul,after_soul,after_without_front_vs_background,after_vs_background
+th,1,4,7916,966,0,0,315
+th,2,4,7920,800,0,0,293
+th,3,4,7880,855,0,0,300
+asia,1,4,6184,1682,0,0,877
+asia,2,4,5820,1593,0,0,810
+asia,3,4,6128,1633,0,0,789
+west,1,4,6136,401,0,0,35
+west,2,4,6032,281,0,0,0
+west,3,4,6100,295,0,0,7
+cyberhell,1,4,5932,0,0,0,0
+cyberhell,2,4,5884,0,0,0,0
+cyberhell,3,4,5908,0,0,0,0
