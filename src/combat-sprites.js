@@ -2,6 +2,7 @@
 import {revisedImageUrl} from './asset-preload.js';
 import {battleSpriteRect} from './battle-scale.js?v=battle-anchor-20261012-k2-l2';
 import {drawYamaHurt,yamaHurtFrame} from './yama-animation.js?v=20261015-live-v1';
+import {foeAtlasFace} from './battle-facing.js';
 import {withNiraFoePoses} from './nira-foe-pose.js';
 
 /** Share one pose catalog between contact timing, KO selection and drawing. */
@@ -111,9 +112,11 @@ export async function mountCombatSprites(stage,entries){
    const frame=yamaHurt?yamaHurtFrame(elapsed):atlasFrame;
    if(!yamaHurt){
     const im=imageFor(rec.src);if(!im)continue;
-    if(a.face===-1){c.save();c.translate(rec.frameWidth,0);c.scale(-1,1);}
+    // Re-evaluate after settling to idle and for sheets with mixed directions.
+    const face=a.root.dataset.foeId && rec.face==null ? foeAtlasFace(a.key,a.mode,frame) : a.face;
+    if(face===-1){c.save();c.translate(rec.frameWidth,0);c.scale(-1,1);}
     c.drawImage(im,frame%rec.cols*rec.frameWidth,Math.floor(frame/rec.cols)*rec.frameHeight,rec.frameWidth,rec.frameHeight,0,0,rec.frameWidth,rec.frameHeight);
-    if(a.face===-1)c.restore();
+    if(face===-1)c.restore();
    }
    Object.assign(a.canvas.style,{left:`${a.foot.x-rec.anchor[0]*s}px`,top:`${a.foot.y-rec.anchor[1]*s}px`,width:`${w}px`,height:`${h}px`});
    a.lastFrame=frame;a.lastFoot=a.foot;

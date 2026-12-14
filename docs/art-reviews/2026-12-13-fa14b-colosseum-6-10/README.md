@@ -13,7 +13,7 @@
 | ด่าน · คู่ต่อสู้ | สกิลและชนิด | โหมดที่วาด · กดดู GIF |
 |---|---|---|
 | 6 · กัปตันโจรสลัดคลื่นเงิน | `colMove6` ปืนใหญ่ไล่คลื่น · groupHit | [attack](col-s6-attack.gif) · [hurt](col-s6-hurt.gif) · [group](col-s6-group.gif) · [ko](col-s6-ko.gif) |
-| 7 · ผู้มาเยือนจากดาวเก่า | `colMove7` ลำแสงสแกนร่าง · groupHit | [attack](col-s7-attack.gif) · [hurt](col-s7-hurt.gif) · [group](col-s7-group.gif) · [ko](col-s7-ko.gif) |
+| 7 · ผู้มาเยือนจากดาวเก่า | `colMove7` ลำแสงพิฆาต · groupHit | [attack](col-s7-attack.gif) · [hurt](col-s7-hurt.gif) · [group](col-s7-group.gif) · [ko](col-s7-ko.gif) |
 | 8 · ยักษ์เหล็กซี-8 | `colMove8` หมัดเหล็กจากฟ้า · heavyHit | [attack](col-s8-attack.gif) · [hurt](col-s8-hurt.gif) · [heavy](col-s8-heavy.gif) · [ko](col-s8-ko.gif) |
 | 9 · ธอร์ | `colMove9` ค้อนฟ้าคำราม · groupHit | [attack](col-s9-attack.gif) · [hurt](col-s9-hurt.gif) · [group](col-s9-group.gif) · [ko](col-s9-ko.gif) |
 | 10 · ลูซิเฟอร์ | `colMove10` ม่านปิดสังเวียน · heavyHit | [attack](col-s10-attack.gif) · [hurt](col-s10-hurt.gif) · [heavy](col-s10-heavy.gif) · [ko](col-s10-ko.gif) |

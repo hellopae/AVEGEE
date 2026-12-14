@@ -144,7 +144,7 @@ _BOUT = ['the masterless samurai (plain old clothes, NOT Musashi)', 'the plain n
          'the Minotaur keeper of the maze (half man half bull, leather armour)', 'Medusa (small snakes for hair, eyes half closed, sorrowful, not evil)', 'Captain Silverwave the pirate', 'the visitor from an old star (translucent person-shape, NOT a xenomorph)',
          'C-8, the Steel Colossus (a big robot, no named anime / film robot)', 'Thor (plain clothes, NOT a red cape, thunder-hammer)', 'Lucifer (silver hair, NO horns, NO wings, NO religious symbol, a straight staff)']
 _CARD = ['One-Draw Flash: the samurai draws one single flash of light', 'Shadow Behind the Curtain: the ninja leaps from behind a curtain of shadow', 'Reverse Elbow: the elbow strike (the wai khru bow in a corner of the picture)', 'Labyrinth Charge: the Minotaur charging',
-         'Gaze of Stone: a silver-blue light from the eyes (never show anyone turning to stone)', 'Broadside: the cannon with white smoke', 'Scanning Beam: a beam sweeping the team', 'Iron Fist From Above: the steel fist coming down']
+         'Gaze of Stone: a silver-blue light from the eyes (never show anyone turning to stone)', 'Broadside: the cannon with white smoke', 'Annihilation Beam: a beam sweeping the team', 'Iron Fist From Above: the steel fist coming down']
 GROUPS['z4b'] = []
 for _i in range(10):
     GROUPS['z4b'] += [(f'z4-events/col-s{_i + 1}.webp', (512, 512), 'sprite', f'PLACEHOLDER col-s{_i + 1} (bout {_i + 1}: {_BOUT[_i]}; standing)'), (f'z4-events/col-s{_i + 1}-profile.webp', (512, 512), 'square', f'PLACEHOLDER col-s{_i + 1}-profile')]

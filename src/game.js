@@ -4997,7 +4997,7 @@ const API = {
       }
       if (victims.some(v => v.actor)) this.save();
       const dealt = B.dmg.enemyHits[0]?.damage ?? d;     // L2: the number after the defend stance, not before
-      say(ultimate ? `${B.who}ใช้${ultimate.name} — บารมีท่านหาย ${dealt}` : heavy ? `${counter.who}ใช้${pickText(heavy.skill.name, getLang())} — บารมีท่านหาย ${dealt}` : `เขาสวนกลับ — บารมีท่านหาย ${dealt}`);
+      say(ultimate ? `${B.who}ใช้${ultimate.name} — บารมีท่านหาย ${dealt}` : heavy ? `${counter.who}ใช้${pickText(heavy.skill.name, getLang())} — บารมีท่านหาย ${dealt}` : `บารมีท่านหาย ${dealt}`);
       if (!B.over) talk('hit');
       if (ultimate) B.talk = `${B.who}ใช้${ultimate.name}!`;
     }
