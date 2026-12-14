@@ -1,18 +1,21 @@
 // Draw helpers in the battle FX layer, in the same coordinate system and on the
 // same clock as their hit rings and numbers. No clone can issue a combat action.
-import { revisedImageUrl } from './asset-preload.js';
 import { setMaster, beam, glow, puff, embers, slashTex, stamp, hash } from './fx-soft.js';
 import { registerGpuLossReset } from './gpu-budget.js';
-import { drawAnimatedSprite, whenPoseCatalogReady, poseRecord } from './combat-sprites.js?v=night-v1';
+import { drawAnimatedSprite, warmAnimatedSprite, loadPoseCatalog, poseRecord, poseFrame } from './combat-sprites.js?v=night-v1';
 
+const stationary = {
+  ryujin:'foe:boss-ryujin-asia', jormungandr:'foe:boss-jormungandr-west',
+  lupin:'foe:char-lupin', thor:'foe:col-s9', lucifer:'foe:col-s10'
+};
 const sheets = {
+  ...stationary,
   hanuman:'foe:boss-hanuman-th', wukong:'foe:boss-wukong-asia', musashi:'foe:char-musashi-asia'
 };
+export const isStationarySummon = key => Object.hasOwn(stationary, key);
 export const hasSummonMotion = key => Object.hasOwn(sheets, key);
-export async function warmSummon(key) {
-  const rec = poseRecord(await whenPoseCatalogReady(), sheets[key], 'attack');
-  if (rec) new Image().src = revisedImageUrl(rec.src);
-}
+const modeOf = key => key === 'ryujin' ? 'group' : 'attack';
+export const warmSummon = key => warmAnimatedSprite(sheets[key],modeOf(key));
 const clamp = x => Math.min(1,Math.max(0,x));
 // fix 1: Wukong's clones are drawn as glowing orange copies. The real sprite is drawn into a scratch canvas, then an orange wash is laid over its own pixels
 // (source-atop), so the drawing keeps its shape and detail; no art file is touched. The scratch canvas is shared and only ever grows.
@@ -35,8 +38,32 @@ function orangeClone(ctx,key,x,y,h,elapsed,face,a) {
   ctx.globalCompositeOperation = 'source-over';
   return true;
 }
-export function summonContacts(key, targets) {
+export function summonContacts(key, targets, contact = 390) {
+  if (isStationarySummon(key)) return targets.map(() => contact);
   return targets.map((_, i) => key === 'hanuman' ? 470 + 195*i : key === 'wukong' ? 590 + 55*i : 690);
+}
+
+// Mouth pixels in the unmirrored group cells, from the upper left of each cell.
+const mouths = [[222,274],[209,317],[237,218],[239,153],[179,364],[180,399],[196,314],[209,278]];
+// Four wind-up cells from -390 to -200 ms, open jaws through the beam's
+// last frame (+330), then the sheet's normal recovery. Boss timing is separate.
+const breathDurations = [40,45,45,60,280,250,110,120];
+export function drawSummonPose(ctx,key,src,age,origin) {
+  const sheet = sheets[key], mode = modeOf(key);
+  const rec = poseRecord(loadPoseCatalog(),sheet,mode), anim = rec?.modes?.[mode];
+  if (!anim) return null;
+  const dragon = key === 'ryujin';
+  const durations = dragon ? breathDurations : anim.durations;
+  const elapsed = age + (dragon ? 390 : 320);
+  if (elapsed < 0 || elapsed >= durations.reduce((sum,d)=>sum+d,0)) return null;
+  const frame = poseFrame(elapsed,anim.frames,durations);
+  // src.h is already fitted and boosted. No target-height cap or travel.
+  const cx = src.x - (origin?.x ?? 0), feet = src.feet - (origin?.y ?? 0);
+  if (!drawAnimatedSprite(ctx,sheet,mode,cx,feet,src.h,elapsed,-1,frame)) return null;
+  if (!dragon) return src;
+  const [x,y] = mouths[frame];
+  const scale = src.h / rec.bodyHeight;
+  return {...src, mouth:{x:cx+(rec.anchor[0]-x)*scale, y:feet+(y-rec.anchor[1])*scale}};
 }
 
 export function drawSummon(ctx, key, src, targets, hits, ms) {

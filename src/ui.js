@@ -1,6 +1,6 @@
 import { ultimateStyles } from './battle-ultimate.js';
 import { arenaMoves, contactMs } from './battle-special.js';
-import { hasSummonMotion, warmSummon } from './summon-motion.js';
+import { hasSummonMotion, isStationarySummon, warmSummon } from './summon-motion.js';
 import { revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
 import {drills,playDrill} from './minigames/station-drills.js';
 import {zoneClaimed,itemRewardText,saveDrillWin,drillRank,drillStatus,allyHp,allyHpMax} from './station-mastery.js';
@@ -35,7 +35,7 @@ import {teamHudHtml,teamManageHtml,personnelDialogHtml,bindPersonnelTabs,hireWor
 import {WORKER_RULES} from './workers.js';
 import {beginMapTravel,advanceMapTravel,finishMapTravel,skipMapTravel,cancelMapTravel,KAN_HANDOFF} from './map-travel.js';
 import { rewardView, startRewardCount, selectedVisibleFoeId, battleStatuses, specialMoveKey } from './battle-result.js';
-import { isMeleeAction, planDash, dashTiming, createDashSequence, GUAN_YU_THRUST_HEIGHTS } from './battle-dash.js';
+import { isMeleeAction, planDash, planCastX, dashTiming, createDashSequence, GUAN_YU_THRUST_HEIGHTS } from './battle-dash.js';
 import {pendingBossGuideGrant,acknowledgeBossGuideGrant,bossPierRetired,bossGuideCombatant} from './boss-guides.js';
 import {bossJusticeCase,bossJusticeActors,bossJusticeActive,bossJusticeStations,bossJusticeCrew,bossJusticeAnswer,interrogateBoss,mirrorBoss,sentenceBoss,releaseBoss} from './boss-justice.js';
 import {workerSupplyBlocked,bindWorkersPanel,canteenPanelHtml} from './worker-ui.js';
@@ -4751,20 +4751,39 @@ function openBattle(after) {
     root.style.setProperty('z-index','41','important');
     root.classList.add('battle-dashing','skill-casting');
   };
-  const walkToCentre = async key => {
+  const walkToCentre = async (key, actor) => {
     const stage = dlg.querySelector('.combat-arena');
     await stage?._battleSpriteFit;
-    const body = await fxRect(allyImg(key));
-    if (!body || !stage?.isConnected || !skillView) return;
+    if (!stage?.isConnected || !skillView) return;
+    // Taking over translate cancels turn-enter. Measure the settled slot for
+    // both endpoints, keeping the unfinished step only as the walk's origin.
+    const image = allyImg(key), previous = fxRectSync(image);
     const cast = skillView.cast = { key, x:0, y:0 };
-    const dx = stage.clientWidth*.5-(body.l+body.r)/2, dy = stage.clientHeight*.64-body.b;
+    placeCaster();
+    // Combat has already resolved. A lethal target is still standing in the replay.
+    const [body, foes] = await Promise.all([
+      fxRect(image),
+      Promise.all(skillView.foes.filter(f => f.hp > 0).map(async f => {
+        const image = foeImg(f.id);
+        const falls = g.battle?.foes.find(o => o.id === f.id)?.hp === 0;
+        return { rect:await fxRect(image), targetSrc:image?.getAttribute('src'), falls };
+      }))
+    ]);
+    if (!body || !stage.isConnected || skillView?.cast !== cast) return;
+    const fromX = previous ? previous.l - body.l : 0;
+    const fromY = previous ? previous.b - body.b : 0;
+    const zone = actor.homeZone === 'global' ? g.zone : actor.homeZone || g.zone;
+    const dx = planCastX(body, stage.clientWidth*.5, foes, { kind:actor.k, zone });
+    const dy = stage.clientHeight*.64-body.b;
+    cast.x = fromX; cast.y = fromY;
+    placeCaster();
     const start = performance.now();
     await new Promise(resolve=>{
       const step = now => {
-        if (!stage.isConnected || !skillView) return resolve();
+        if (!stage.isConnected || skillView?.cast !== cast) return resolve();
         const u = Math.max(0,Math.min(1,(now-start)/480)), p = u*u*(3-2*u);
-        cast.x = dx*p;
-        cast.y = dy*p - Math.abs(Math.sin(4*Math.PI*u))*(body.b-body.t)*.065;
+        cast.x = fromX*(1-p) + dx*p;
+        cast.y = fromY*(1-p) + dy*p - Math.abs(Math.sin(4*Math.PI*u))*(body.b-body.t)*.065;
         placeCaster();
         if (u<1) requestAnimationFrame(step); else resolve();
       };
@@ -4797,7 +4816,18 @@ function openBattle(after) {
       }
       recoilStruck(hits.filter(h=>h.damage>0).map(h=>allyImg(keyOfActor(h.id))), 'boss', contact);
     }
-    return playBattleFx({special,move,contact,src,targets,support,side:enemy?'you':'foe'});
+    const spec = {special,move,contact,src,targets,support,side:enemy?'you':'foe'};
+    if (isStationarySummon(move) && !reduced) {
+      // camera.rectOf removes zoom but keeps the arena's viewport origin.
+      // Only the replacement sprite needs its feet in canvas coordinates.
+      if (hasBattleCamera()) {
+        const r = stage.getBoundingClientRect();
+        spec.poseOrigin = {x:r.left+stage.clientLeft, y:r.top+stage.clientTop};
+      }
+      const visibility = image.style.visibility;
+      spec.onPose = active => { image.style.visibility = active ? 'hidden' : visibility; };
+    }
+    return playBattleFx(spec);
   };
   const dashRoot = () => dash && (dash.side === 'you'
     ? allyImg(dash.key)?.closest('[data-crew-pick]') : foeImg(dash.key)?.closest('.fig.foe'));
@@ -4858,7 +4888,7 @@ function openBattle(after) {
     const reduced = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const actor = side === 'you' ? g.battleActors().find(a => keyOfActor(a.id) === key) : null;
     const ally = side === 'you' ? { kind:actor?.k, zone:actor?.k === 'nira' ? g.zone : actor?.homeZone || g.zone,
-      targetSrc:targetImage?.getAttribute?.('src') } : null;
+      targetSrc:targetImage?.getAttribute?.('src'), falls:displayOnly && b.foes.find(f => f.id === tgtFoeId)?.hp === 0 } : null;
     const delta = source && target && !reduced ? planDash(source, target, 8, ally) : { x:0, y:0 };
     const depths = (await Promise.all([
       ...g.battleActors().map(a => ({ side:'you', key:keyOfActor(a.id), image:allyImg(keyOfActor(a.id)) })),
@@ -5681,7 +5711,7 @@ function openBattle(after) {
       fxHandled = true;
       paint();
       if (!reduced) {
-        if (who.id !== 'you') await walkToCentre(keyOfActor(who.id));
+        if (who.id !== 'you') await walkToCentre(keyOfActor(who.id), who);
         await waitMs(SKILL_CAST_MS[action]);
       }
       if (g.battle !== b || !dlg.open) return;
@@ -5872,7 +5902,7 @@ function openBattle(after) {
         const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (guard) showHeals(vitalsBefore,reduced ? 0 : 390);
         motionMs = await stageStrike(key,image,hits,{allies:guard,support:guard});
-        if (motionMs && hasSummonMotion(key) && key!=='wukong' && !reduced) image.style.visibility='hidden';
+        if (motionMs && hasSummonMotion(key) && !isStationarySummon(key) && key!=='wukong' && !reduced) image.style.visibility='hidden';
       } else {
         startActionCue(cutMs);
         startMoveFx('you', k, cutMs ? cutMs - 120 : 0, cutMs);

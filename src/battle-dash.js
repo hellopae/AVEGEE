@@ -14,8 +14,15 @@ const ALLY_REACH = {
   west:      { guard:.583, dam:.442, taan:.481, kan:.413, boon:.421, plerng:.453, nira:.537 },
   cyberhell: { guard:.508, dam:.458, taan:.526, kan:.452, boon:.409, plerng:.445, nira:.470 },
 };
-// The leftmost visible pixels of these mirrored bosses extend past their standing <img>.
-const FOE_REACH = { 'zone-boss-west':154/340, 'boss-frontier-cyberhell':172/333 };
+// Leftward reach from the foot anchor, including idle and recoil cells.
+// A lethal skill also holds its pose while the wider KO cells play.
+const FOE_REACH = {
+  'zone-boss':179/341, 'zone-boss-asia':136/335, 'zone-boss-west':154/340,
+  'zone-boss-cyberhell':134/336, 'boss-frontier-cyberhell':172/333
+};
+const KO_REACH = {
+  'zone-boss':188/341, 'zone-boss-asia':259/335, 'zone-boss-west':233/340, 'zone-boss-cyberhell':280/336
+};
 
 const MELEE_ACTIONS = new Set(['atk', 'strike', 'guard', 'flameCharge', 'crew:taan', 'crew:dam', 'helper:attack']);   // FB3-EV5: a standing helper's plain blow runs at the foe like a teammate's
 /** B1-BT1a: 'flameCharge' (พุ่งชนเพลิง) runs INTO the foe like a blow; it used to be a fire effect thrown from where Yama stood. */
@@ -25,7 +32,8 @@ export function planDash(source, target, gap = 8, ally = null) {
     // A skill may already be at centre, even to the right of the first foe
     // in a crowded row. Our side always faces right and stops on the left.
     const reach = ALLY_REACH[ally.zone]?.[ally.kind] || 0;
-    const near = FOE_REACH[spriteKey(ally.targetSrc)] || 0;
+    const key = spriteKey(ally.targetSrc);
+    const near = (ally.falls && KO_REACH[key]) || FOE_REACH[key] || 0;
     const right = Math.max(source.r, (source.l + source.r)/2 + reach * (source.b - source.t));
     const left = Math.min(target.l, (target.l + target.r)/2 - near * (target.b - target.t));
     return { x:left - gap - right, y:target.b - source.b, face:1 };
@@ -33,6 +41,16 @@ export function planDash(source, target, gap = 8, ally = null) {
   const right = (target.l + target.r) >= (source.l + source.r);
   return { x:right ? target.l - gap - source.r : target.r + gap - source.l,
     y:target.b - source.b, face:right ? 1 : -1 };
+}
+// Keep the original centre when there is room. Reserve up to one body
+// height for the approach without backing out of a safe formation slot.
+export function planCastX(source, centreX, foes, ally) {
+  const centre = centreX - (source.l + source.r) / 2;
+  let stop = Infinity;
+  for (const { rect, targetSrc, falls } of foes) {
+    if (rect) stop = Math.min(stop, planDash(source, rect, 8, { ...ally, targetSrc, falls }).x);
+  }
+  return Math.min(centre, stop, Math.max(0, stop - (source.b - source.t)));
 }
 export function dashTiming({ contact = 260, pose = 580, reduced = false, leadIn = 0, travel: travelMs = 170 } = {}) {
   const launch = Math.max(0, leadIn) + (reduced ? 0 : 60), travel = reduced ? 0 : travelMs;

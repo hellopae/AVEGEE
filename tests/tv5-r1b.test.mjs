@@ -126,12 +126,12 @@ test('TV5 colosseum timing reaches the real attack poses after the card',()=>{
 
 test('TV5 Musashi draws both blades over the sprite but produces one number',async()=>{
   const {drawSpecial}=await import('../src/battle-special.js');
-  const {hasSummonMotion}=await import('../src/summon-motion.js');
+  const {hasSummonMotion,isStationarySummon}=await import('../src/summon-motion.js');
   const source=readFileSync(new URL('../src/battle-fx.js',import.meta.url),'utf8')
     .replace(/^import .*;$/gm,'').replace(/^export \{.*\};$/gm,'').replace(/\bexport /g,'');
   const ops=[];
   const context={...ultimate,SKILL_FX:{},TEX_KEYS:[],preloadTex(){},performance,requestAnimationFrame:()=>1,
-    hasSummonMotion,summonContacts,drawSpecial,drawSummon:()=>ops.push('actor')};
+    hasSummonMotion,isStationarySummon,summonContacts,drawSpecial,drawSummon:()=>ops.push('actor')};
   const items=vm.runInNewContext(source+`
     E.canvas={}; E.stage={style:{}}; E.w=900; E.h=500;
     playBattleFx({special:'musashi',src:{l:20,t:100,r:120,b:250},targets:[{rect:{l:650,t:100,r:750,b:250},dmg:42}]});

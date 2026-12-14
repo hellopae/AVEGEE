@@ -1,6 +1,6 @@
 import { ultimateStyles, elements, drawUltimate, ultimateWarmTasks } from './battle-ultimate.js';
 import { drawSpecial, contactMs } from './battle-special.js';
-import { drawSummon, hasSummonMotion, summonContacts } from './summon-motion.js';
+import { drawSummon, drawSummonPose, hasSummonMotion, isStationarySummon, summonContacts } from './summon-motion.js';
 import {loadPoseCatalog} from './combat-sprites.js?v=night-v1';
 import { SKILL_FX } from './combat-skill-assets.js';
 // M2: battle effect engine — one canvas over the arena, a pooled particle system and a recipe per move (see battle-fx-map.js).
@@ -619,10 +619,11 @@ const WARM = TEX_KEYS;
 // numbers share its time, including when a helper sweeps across several rows.
 function playSpecial(key, {src, tg, dir}, spec) {
   const summon = hasSummonMotion(key);
+  const stationary = summon && isStationarySummon(key);
   if (key === 'hanuman') tg.sort((a,b)=>a.x-b.x);
   const style = ultimateStyles[spec.move || key];
   const boss = spec.side==='you', reduced=E.reduce;
-  const hits = reduced ? tg.map(()=>0) : summon ? summonContacts(key,tg) : tg.map(()=>spec.contact ?? contactMs[key] ?? 390);
+  const hits = reduced ? tg.map(()=>0) : summon ? summonContacts(key,tg,spec.contact) : tg.map(()=>spec.contact ?? contactMs[key] ?? 390);
   const duration = Math.max(...hits) + 600;
   const [,edge,spark] = style ? elements[style.theme] : ['#ffbd45','#fff9b1','gold'];
   const hue = spark==='orange' ? 'gold' : spark;
@@ -631,9 +632,15 @@ function playSpecial(key, {src, tg, dir}, spec) {
   const combo = reduced && key==='teamJudgment';
   const stacking = combo && E.items.some(o=>o.combo);
   if (style && !stacking) {
+    let posed = false;
     add({kind:'special', ultimate:true, combo, dur:duration, draw:(c,ms)=>{
-      drawUltimate(c,style,src,tg,hits,ms,E.w,E.h,boss,reduced);
+      // Paint the caster behind its charge on the very same frame. Keep the
+      // standing image until the sheet loads and restore it after recovery.
+      const pose = stationary && !reduced ? drawSummonPose(c,key,src,ms-hits[0],spec.poseOrigin) : null;
+      if (!!pose !== posed) { posed = !!pose; spec.onPose?.(posed); }
+      drawUltimate(c,style,pose || src,tg,hits,ms,E.w,E.h,boss,reduced);
     }});
+    if (stationary && !reduced) at(duration,()=>{ if (posed) spec.onPose?.(false); });
     if (!reduced) {
       const windup=Math.min(420,hits[0]), radius=clamp(src.h,60,150);
       for(let i=0;i<24;i++) {
@@ -657,7 +664,7 @@ function playSpecial(key, {src, tg, dir}, spec) {
   }
   if (!reduced) {
     add({ kind:'special', dur:duration, draw:(c,ms)=>{
-      if (summon) drawSummon(c,key,src,tg,hits,ms);
+      if (summon && !stationary) drawSummon(c,key,src,tg,hits,ms);
       drawSpecial(c,key,src,tg,hits,ms,style);
     }});
   }
