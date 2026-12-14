@@ -1,4 +1,4 @@
-import {bolt,beam,glow,wash,flare,ring,slashTex,featherTex,stamp,embers,hash} from './fx-soft.js';
+import {bolt,beam,glow,wash,flare,ring,slashTex,waveTex,featherTex,stamp,embers,hash} from './fx-soft.js';
 // Stage-local paths. The battle FX engine owns the clock, sprites, particles and damage labels.
 export const arenaMoves = {
   colMove4:'charge', colMove7:'beam', colMove8:'punch', colMove9:'thunder', colMove10:'curtain'
@@ -67,15 +67,36 @@ export function drawSpecial(c,key,s,targets,hits,ms,style) {
   } else if (key==='musashi') {
     blade(c,t,h*1.1,1,age+225,'#1e90ff');
     blade(c,t,h*1.1,-1,age+55,'#38dcff');
-  } else if (key==='judgment' && age>=-280 && age<165) {
-    const p=clamp(1+age/280), r=h*(.52+.9*p), al=clamp((165-age)/165);
-    const px=mix(s.r,t.x,p), py=mix(s.y,t.y,p);
-    for(let j=0;j<4;j++) beam(c,px-r*(1.6-j*.3),py+(j-1.5)*r*.45,px,py+(j-1.5)*r*.2,r*.35,'#ffac2b',.5*al,'trail');
-    c.save(); c.translate(px,py); c.rotate(-.22+Math.PI/2);
-    const t1=slashTex('#ffb02e'), t2=slashTex('#ff6a28');
-    if(t1){ c.globalAlpha=al; c.drawImage(t1,-r*1.15,-r*.62,r*2.3,r*1.1); c.globalAlpha=al*.8; c.drawImage(t2,-r*1.0,-r*.5,r*2.0,r*.9); }
-    c.restore();
-    glow(c,px,py,r*1.1,'#ffd97a',al*.8);
+  } else if (key==='judgment' && age>=-300 && age<420) {
+    // fix 1 (owner 14 Dec): Yama's finishing cut is a crescent sword-wave thrown from the blade to the target, not a star. It flies, trails light and sparks,
+    // then bursts into slash marks across the target. Contact time (age 0) is unchanged.
+    const q=clamp(1+age/300), p=Math.pow(q,1.35), sx=s.r-s.h*.05, sy=s.y-s.h*.12;
+    const ang=Math.atan2(t.y-sy,t.x-sx), px=mix(sx,t.x,p), py=mix(sy,t.y,p);
+    const size=h*(1.25+1.55*p), fly=age<0?clamp((age+300)/70):1, out=age<0?1:clamp((160-age)/160);
+    const wt=waveTex('#ff4a1f','#ffb02e');
+    if (age<160) {
+      const al=fly*out;
+      // light trail along the whole path, then fading sparks left behind
+      beam(c,sx,sy,px,py,size*.34,'#ffcf70',.55*al,'trail');
+      beam(c,sx,sy,px,py,size*.13,'#fff6d2',.7*al,'trail');
+      for (let j=0;j<14;j++) {
+        const pq=p-(j+1)*.045; if (pq<0) break;
+        const k=1-j/14, off=(hash(j,5)-.5)*size*.9*(j/14+.25);
+        glow(c,mix(sx,t.x,pq)-Math.sin(ang)*off,mix(sy,t.y,pq)+Math.cos(ang)*off,h*(.07+.05*hash(j,3))*(.4+k),j%3?'#ffd97a':'#ff7a2a',al*k*.9);
+      }
+      glow(c,px,py,size*.6,'#ff9a2e',al*.5);
+      stamp(c,wt,px,py,size,size,ang,al*.95*(1+Math.max(0,age)/400));
+      glow(c,px+Math.cos(ang)*size*.22,py+Math.sin(ang)*size*.22,size*.2,'#ffffff',al*.6);
+    }
+    if (age>=0) {
+      // burst: three near-parallel slash marks rake across the target (parallel on purpose: crossing marks read as a star), widen and fade
+      const e=clamp(age/110), grow=1-Math.pow(1-e,3), f=clamp((420-age)/300);
+      [['#ffb02e',-.52,3.1,.46,0],['#ff5a2a',-.4,2.5,.32,.3],['#fff1b8',-.64,2.1,.24,-.3]].forEach(([col,rot,len,thick,off],j)=>{
+        const tx=slashTex(col), L=h*len*(.4+.6*grow), W=h*thick*(.7+.3*grow);
+        stamp(c,tx,t.x-Math.sin(rot)*h*off+h*.1*(1-grow)*(-1),t.y+Math.cos(rot)*h*off,L,W*(j?1:1.2),rot,f*(1-j*.12));
+      });
+      glow(c,t.x,t.y,h*(.5+grow*.7),'#ffd97a',f*.4); glow(c,t.x,t.y,h*.35*(1-e*.4),'#ffffff',clamp((160-age)/160)*.4);
+    }
   } else if (key==='beam' && age>=-160 && age<420) {
     const x=s.x-s.h*.13, y=s.top+s.h*.23;
     const left=Math.min(...targets.map(b=>b.l))-h*.65;

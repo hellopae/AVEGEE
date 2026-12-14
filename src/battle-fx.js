@@ -678,7 +678,8 @@ function playSpecial(key, {src, tg, dir}, spec) {
         w:h*.59,h:h*.59,rot:k=>j*k*2,dur:d-140,delay:140,a:1 });
       spr('fx-c1-kan-impact-512',{x:t.x,y:t.y,w:h*1.7,h:h*1.7,a:env(.09,.34),delay:d,dur:470});
     }
-    if (key==='judgment') spr('fx-c1-yama-impact-768',{x:t.x,y:t.y,w:h*2,h:h*2,delay:d,dur:410,a:env(.14,.25)});
+    // fix 1: Yama's finishing cut is the soft crescent wave in drawSpecial; the old starburst sprite stays only for reduced motion
+    if (key==='judgment' && reduced) spr('fx-c1-yama-impact-768',{x:t.x,y:t.y,w:h*2,h:h*2,delay:d,dur:410,a:env(.14,.25)});
     // One shared allowance for all targets, independent of party size.
     const count=Math.floor((reduced ? 14 : boss ? 98 : 76)/tg.length);
     at(d,()=>{

@@ -152,6 +152,16 @@ export function slashTex(col) {
     x.fillStyle = g2; path([L[0]+W*.12,L[1]-H*.04],[R[0]-W*.1,R[1]],1.08,.78); x.fill();
   });
 }
+/** sword wave: a crescent bulging toward +x with both tips tapering back; coloured glow edge, lighter body, white-hot core. Square texture, centre = middle. */
+export function waveTex(edge,body) {
+  return build('wave'+edge+body,256,256,(x,W,H) => {
+    const ke = rgb(edge), kb = rgb(body), cy = H/2;
+    const cres = (tipX,tipY,bulge,inner) => { x.beginPath(); x.moveTo(tipX,cy-tipY); x.quadraticCurveTo(tipX+bulge*2,cy,tipX,cy+tipY); x.quadraticCurveTo(tipX+bulge*2*inner,cy,tipX,cy-tipY); x.closePath(); };
+    x.shadowColor = rgba(ke,.95); x.shadowBlur = 34; x.fillStyle = rgba(ke,.8); cres(40,110,150,.42); x.fill(); x.fill();
+    x.shadowColor = rgba(kb,.9); x.shadowBlur = 18; x.fillStyle = rgba(kb,.95); cres(48,98,144,.6); x.fill();
+    x.shadowColor = 'rgba(255,255,255,.95)'; x.shadowBlur = 10; x.fillStyle = '#ffffff'; cres(62,84,134,.8); x.fill();
+  });
+}
 /** small glass shard, faceted but with a lit rim and bloom */
 export function shardTex(col) {
   return build('shard'+col,128,128,(x,w) => {

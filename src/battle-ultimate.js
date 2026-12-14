@@ -1,4 +1,4 @@
-import {warmColorTasks,setMaster,glow,wash,flare,ring,beam,puff,embers,smoke,stamp,stampFrom,hash,hotOf,rgb,slashTex,shardTex,batTex,pageTex,dragonHeadTex,featherTex,beamTex} from './fx-soft.js';
+import {warmColorTasks,setMaster,glow,wash,flare,ring,beam,puff,embers,smoke,stamp,stampFrom,hash,hotOf,rgb,slashTex,waveTex,shardTex,batTex,pageTex,dragonHeadTex,featherTex,beamTex} from './fx-soft.js';
 // Visuals only. Keys are lamp ids, enemy skill ids (including cardless moves), or training ids.
 export const elements = {
   fire:['#ff491b','#ffcd56','orange'], water:['#098efa','#7fffff','blue'],
@@ -92,7 +92,7 @@ export const ultimateStyles = Object.freeze({
   laborJudgment:style('earth','spikes',7),
   shadowCleaver:style('shadow','chains',2),
   karmaFracture:style('cyber','shards',6),
-  teamJudgment:style('light','seal',12),
+  teamJudgment:style('light','wave',12),
 });
 
 // TV6-V: every layer is soft light (outer glow, coloured body, hot core) stamped from the textures in fx-soft.js.
@@ -293,11 +293,14 @@ export function drawUltimate(c,style,s,targets,hits,ms,w,H,boss,reduced) {
     c.fillStyle = '#08051b'; c.globalAlpha = charge*.38; c.fillRect(0,0,w,H);
     c.globalCompositeOperation = 'lighter';
     wash(c,s.x,s.feet,h*1.8,h*.5,base,charge*.7);
+    if (motif==='wave') { glow(c,s.x,s.y,h*.9,base,charge*.4); glow(c,s.x,s.y,h*.4,edge,charge*.6); } else
     glow(c,s.x,s.y,h*(1.55+.15*Math.sin(ms*.02)),base,charge*.6); glow(c,s.x,s.y,h*.8,edge,charge*.85); glow(c,s.x,s.y,h*.34,'#ffffff',charge*.7);
-    ring(c,s.x,s.y,h*(2.2-1.15*u),edge,charge*.8,1,ms*.0015,2);
-    ring(c,s.x,s.feet,h*(2.7-1.4*u),base,charge*.7,.28,0,4);
-    const rt = beamTex(edge,'ray');
-    for (let j=0;j<8;j++) stampFrom(c,rt,s.x,s.y,h*(2.4-1.0*u),h*.5,ms*.0007+j*tau/8,charge*.3);
+    if (motif!=='wave') {   // the sword-wave gathers light at the blade only: no domes, no rings, no star of rays
+      ring(c,s.x,s.y,h*(2.2-1.15*u),edge,charge*.8,1,ms*.0015,2);
+      ring(c,s.x,s.feet,h*(2.7-1.4*u),base,charge*.7,.28,0,4);
+      const rt = beamTex(edge,'ray');
+      for (let j=0;j<8;j++) stampFrom(c,rt,s.x,s.y,h*(2.4-1.0*u),h*.5,ms*.0007+j*tau/8,charge*.3);
+    }
     c.globalCompositeOperation = 'source-over';
   }
   c.globalCompositeOperation = 'lighter';
@@ -323,13 +326,20 @@ export function drawUltimate(c,style,s,targets,hits,ms,w,H,boss,reduced) {
     const f = unit((640-a)/460), fast = unit((240-a)/240), grow = reduced ? .54 : 1-(1-unit(a/385))**3, k = boss?1.25:1;
     if (reduced) {
       setMaster(1);
-      wash(c,b.x,b.feet,h*2,h*.55,base,f*.3); flare(c,b.x,b.y,h*1.1,edge,f*.3);
-      ring(c,b.x,b.y,h*1.1,edge,f*.25,1,0,i+1);
+      wash(c,b.x,b.feet,h*2,h*.55,base,f*.3);
+      if (motif==='wave') glow(c,b.x,b.y,h*1.1,edge,f*.4); else { flare(c,b.x,b.y,h*1.1,edge,f*.3); ring(c,b.x,b.y,h*1.1,edge,f*.25,1,0,i+1); }
       emblem(c,motif==='grid'&&theme==='cyber'?'restore':motif,{x:b.x,y:b.y,h,feet:b.feet,p:.54,a,f,n,i,base,edge,hot,reduced:true});
       return;
     }
     // floor: the element lights the ground under the hit and the glow lingers
     wash(c,b.x,b.feet,h*(2.0+grow*1.1)*k,h*(.58+grow*.28)*k,base,f*.7);
+    if (motif==='wave') {   // the slash marks themselves are drawn by drawSpecial (battle-special.js); here only light on the floor, sparks and a little dust
+      const share = Math.max(1,targets.length);
+      embers(c,{x:b.x,y:b.y,t:a,n:Math.floor(34/share),seed:i*13+1,col:edge,v:[160,700],drag:2.4,g:220,life:[380,760],size:[h*.16,h*.03],streak:.8,a:.85});
+      embers(c,{x:b.x,y:b.y+h*.1,t:a,n:12,seed:i*7+5,col:'#ff5a2a',v:[40,240],drag:1.2,g:-40,life:[520,900],size:[h*.2,h*.05],streak:0,a:.8});
+      c.globalCompositeOperation = 'lighter'; setMaster(1);
+      return;
+    }
         // flash / bloom
     glow(c,b.x,b.y,h*(.7+grow*.5)*k,'#ffffff',fast*.15);
     flare(c,b.x,b.y,h*(.8+grow*.95)*k,edge,fast*.3+f*.04);
@@ -367,7 +377,8 @@ export function ultimateWarmTasks() {
   for (const [,[base,edge]] of Object.entries(elements)) {
     tasks.push(() => slashTex(edge),() => shardTex(edge),() => batTex(edge),() => pageTex(edge),() => dragonHeadTex(base,edge));
   }
-  for (const c of ['#1e90ff','#38dcff','#ae26ff','#9811ff','#ffb02e','#ff6a28']) tasks.push(() => slashTex(c));
+  for (const c of ['#1e90ff','#38dcff','#ae26ff','#9811ff','#ffb02e','#ff6a28','#ff5a2a','#fff1b8']) tasks.push(() => slashTex(c));
+  tasks.push(() => waveTex('#ff4a1f','#ffb02e'));
   for (const [body,rim] of [['#160f27','#ffd361'],['#ffaf29','#ffd361'],['#160f27','#9fffe4'],['#28eda5','#9fffe4']]) tasks.push(() => featherTex(body,rim));
   return tasks;
 }
