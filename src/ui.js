@@ -1,3 +1,4 @@
+import { ultimateStyles } from './battle-ultimate.js';
 import { arenaMoves, contactMs } from './battle-special.js';
 import { hasSummonMotion, warmSummon } from './summon-motion.js';
 import { revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
@@ -89,7 +90,7 @@ import { vitalsOf, vitalGains, healFxHtml } from './heal-fx.js?v=20261015-l2';
 import { camera, strikeTime } from './battle-camera.js?v=20261110-battlefx-fb3';
 import { fitBattleSprites, fitCutsceneImage, battleSpriteRect, spriteRectSync, setBattleRectMapper, warmSpriteBox } from './battle-scale.js?v=battle-anchor-20261012-k2-l2';
 setBattleRectMapper((el, mode) => camera.rectOf(el, mode));
-import { attachBattleFx, playBattleFx, stopBattleFx, fxIdle, hasBattleCamera, cameraRectOf, poseDurations, setBattleCamera } from './battle-fx.js?v=m2';
+import { attachBattleFx, playBattleFx, stopBattleFx, fxIdle, ultimateActive, hasBattleCamera, cameraRectOf, poseDurations, setBattleCamera } from './battle-fx.js?v=m2';
 import { recipeFor, foeTier, cueKindFor, cueImpactAt, poseContactMs, swordContactMs, leadInMs, powerVisual, foeRank, FOE_RANK_FX, RECIPE_META } from './battle-fx-map.js?v=m2';
 import { actionCutsceneLabel } from './action-cutscene-fx.js?v=m5';
 setBattleCamera(camera);   // M2: effects draw in the camera's fx layer and let its cues own shake/dim/flash
@@ -4451,7 +4452,13 @@ function openBattle(after) {
   // L2: เอฟเฟกต์ตอนได้เติมเลือด/พลังเวท (ไอเท็ม พลัง การดูดเลือด ฯลฯ) ทุกตัวที่ได้รับพร้อมกัน — เก็บเวลาไว้วาดซ้ำได้ถ้าฉากถูกวาดใหม่กลางทาง (innerHTML ถูกแทนที่ทุก paint)
   // ---- M2: battle effects (src/battle-fx.js). Rects are measured after the paint that follows, in stage-local px. ----
   let fxHandled = false;       // true while an effect owns damage numbers + the old static .fx image for the current phase
-  const keyOfActor = id => { const c = id === 'you' ? null : g.battleActors().find(a => a.id === id); return id === 'you' ? 'you' : c ? (c.k === 'guard' ? 'guard' : crewBattleKey(c)) : id; };
+  const keyOfActor = id => {
+    if (id === 'you') return id;
+    // A lethal hit removes the recipient from battleActors before impact. The
+    // arena still draws hitActors, including guests outside the roster.
+    const c = g.battleActors().find(a => a.id === id) || g.battle?.dmg?.hitActors?.find(a => a.id === id);
+    return c ? crewBattleKey(c) : id;
+  };
   const allyImg = key => dlg.querySelector(`[data-crew-pick="${key}"]:not(.battle-portrait) img:not(.fx)`);
   const foeImg = id => (id && dlg.querySelector(`.fig.foe[data-foe-id="${id}"] img:not(.fx)`)) || dlg.querySelector('.fig.foe img:not(.fx)');
   /** FA2: the drawn pose foe `id` plays for its blow (attack / heavy / group / its own skill id), from the pose catalog - null = no drawing, the standing picture lunges as before.
@@ -4474,7 +4481,7 @@ function openBattle(after) {
    *  the contact frame and lands RECIPE_META.foe_wail.hit later). A plain attack keeps its old start = the start of the turn. Same value on every repaint of the turn. */
   const foeActionStart = (pick, wail) => {
     const legacy = dash?.poseAt || phaseAt;
-    if (arenaMotion || pick.mode === 'attack' || cueImpactDate == null) return legacy;
+    if (arenaMoves[arenaMotion] || pick.mode === 'attack' || cueImpactDate == null) return legacy;
     return Math.max(legacy, cueImpactDate - (wail ? RECIPE_META.foe_wail.hit : 0) - (foeStrike(pick) ?? 0));
   };
   /** FA2b: when OUR side flinches at a drawn foe move - the moment the blow lands (the camera's impact: the contact frame; a howl: when its wave arrives), not at the start of the turn.
@@ -4766,29 +4773,31 @@ function openBattle(after) {
   };
 
   // Use the fitted, opaque sprite bounds, including the attacker's current step.
-  const stageStrike = async (special, image, hits, enemy=false) => {
+  const stageStrike = async (move, image, hits, {enemy=false, allies=enemy, contact, support=false}={}) => {
+    const special = arenaMoves[move] || (move==='teamJudgment' ? 'judgment' : move);
+    contact ??= contactMs[special] ?? 390;
     const stage = dlg.querySelector('.combat-arena');
     await stage?._battleSpriteFit;
     const src = await fxRect(image);
     const targets = (await Promise.all(hits.map(async h=>({
-      rect:await fxRect(enemy ? allyImg(keyOfActor(h.id)) : foeImg(h.id)), dmg:h.damage
+      rect:await fxRect(allies ? allyImg(keyOfActor(h.id)) : foeImg(h.id)), dmg:h.damage
     })))).filter(t=>t.rect);
     if (!stage?.isConnected || !src || !targets.length) return 0;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (enemy && !reduced) {
+    if (enemy && !support && !reduced) {
       if (special==='charge' || special==='punch') {
         const root = image.closest('.fig.foe'), t = targets[0].rect;
         // The horn / fist is left of the feet in frame 3 of each heavy sheet.
         const x = (t.l+t.r-src.l-src.r)/2 + (src.b-src.t)*(special==='charge' ? .46 : .43);
-        const y = t.b-src.b, contact = contactMs[special], duration = contact+510;
+        const y = t.b-src.b, duration = contact+510;
         const atTarget = x+'px '+y+'px';
         root.animate([{translate:'0 0'}, {translate:'0 0',offset:.1,easing:'ease-in'},
           {translate:atTarget,offset:contact/duration},{translate:atTarget,offset:(contact+160)/duration,easing:'ease-out'},
           {translate:'0 0'}], {duration});
       }
-      recoilStruck(hits.filter(h=>h.damage>0).map(h=>allyImg(keyOfActor(h.id))), 'boss', contactMs[special]);
+      recoilStruck(hits.filter(h=>h.damage>0).map(h=>allyImg(keyOfActor(h.id))), 'boss', contact);
     }
-    return playBattleFx({special,src,targets,side:enemy?'you':'foe'});
+    return playBattleFx({special,move,contact,src,targets,support,side:enemy?'you':'foe'});
   };
   const dashRoot = () => dash && (dash.side === 'you'
     ? allyImg(dash.key)?.closest('[data-crew-pick]') : foeImg(dash.key)?.closest('.fig.foe'));
@@ -4825,7 +4834,7 @@ function openBattle(after) {
     const z = view.depth(dash.source.b + y);
     if (root.style.zIndex !== z) root.style.setProperty('z-index', z, 'important');
   };
-  const runDash = async ({ side = 'you', key, targetImage, contact, pose, travel, onHit, onFinish, action, cardAction = action, crew, displayOnly = false, visualSkill = null, origin = null, closingHit = null }) => {
+  const runDash = async ({ side = 'you', key, targetImage, contact, pose, travel, onHit, onFinish, action, cardAction = action, crew, displayOnly = false, visualSkill = null, origin = null, closingHit = null, skillHit = null }) => {
     const b = g.battle, stage = dlg.querySelector('.combat-arena');
     if (!b || !stage) return;
     phase = side; phaseAt = Date.now(); commandMenuOpen = false;
@@ -4883,6 +4892,11 @@ function openBattle(after) {
       }
     }
     const timing = dashTiming({ contact, pose, reduced, leadIn, travel });
+    // Use the same dash clock for the approach and the already resolved blow.
+    if (skillHit && target && source) {
+      playBattleFx({special:visualSkill, move:visualSkill, contact:timing.hit, src:source,
+        targets:[{rect:target, dmg:skillHit.dealt}], side:'foe'});
+    } else skillHit = null;
     let clockAt = performance.now(), elapsed = 0;
     const advance = createDashSequence({ timing, delta:delta2, origin,
       onPosition:position => { dash.position = position; applyDashPosition(); },
@@ -4891,7 +4905,7 @@ function openBattle(after) {
         if (crew === 'nira') b.helper = { k:'nira', pose:'attack' };
         fxNow = side === 'you' ? { key:'atk', action, side:'foe', crew } : { key:'foe', side:'you' };
         paint();
-        if (closingHit) void stageStrike('judgment',allyImg(key),[{id:closingHit.foeId,damage:closingHit.dealt}]);
+        if (closingHit) void stageStrike('teamJudgment',allyImg(key),[{id:closingHit.foeId,damage:closingHit.dealt}]);
       },
       onHit:() => {
         dash.hit = true; phaseAt = Date.now(); if (!displayOnly) b.commandBusy = false;
@@ -4902,8 +4916,8 @@ function openBattle(after) {
         paint();
         // Use the actual contact instant; the recipe's own delay must not add a second hit delay.
         cueImpactAtMs = performance.now();
-        if (moveName && b.dmg?.foe > 0) camera.flash({alpha:.3});
-        if (!closingHit) {
+        if (!closingHit && !skillHit) {
+          if (moveName && b.dmg?.foe > 0) camera.flash({alpha:.3});
           if (visualSkill && camera.motion) { camera.shake(2); camera.flash({alpha:.19}); }
           startMoveFx(side, visualSkill || action, 0, 0);
         }
@@ -5196,7 +5210,10 @@ function openBattle(after) {
       const seen = (watsonBattleScans.get(b) || watsonBattleScans.set(b, {}).get(b));
       if (!seen.start) { seen.start = true; playWatsonBattleScan(); } else if (b.halfSaid && !seen.half) { seen.half = true; playWatsonBattleScan(); }
     }
-    if (b.sceneBiome !== 'water-cave') mountSceneAtmosphere(stage,{zone:g.zone,context:'battle',paused:()=>userPaused||document.hidden});          // M1: the camera keeps its own state across repaints; re-bind it to the fresh scene before anything measures (camera first, then the fx canvas)
+    // Hold the existing weather layer while the ultimate owns the frame budget.
+    if (b.sceneBiome !== 'water-cave') mountSceneAtmosphere(stage,{zone:g.zone,context:'battle',
+      paused:()=>userPaused || document.hidden || !!arenaMotion || !!ultimateStyles[skillView?.move] || ultimateActive()
+    });
     applyDashPosition(stage);
     if (!phase) clearMoveName(); else renderMoveName();
     attachBattleFx(stage); stage.classList.toggle('fx-handled', fxHandled && !!phase);
@@ -5637,7 +5654,7 @@ function openBattle(after) {
       const before = vitalsOf(g), initialFoes = b.foes.map(f => ({...f}));
       if (!g.confirmBattleCommand(action, recipient)) { paint(); return; }
       commandMenuOpen = false; phase = 'you'; phaseAt = Date.now();
-      skillView = { foes:initialFoes, selectedFoeId:b.selectedFoeId, youHp:before.you?.hp ?? b.youHp, talk:COMBAT_SKILLS[action].name };
+      skillView = { move:action, foes:initialFoes, selectedFoeId:b.selectedFoeId, youHp:before.you?.hp ?? b.youHp, talk:COMBAT_SKILLS[action].name };
       const allDamage = b.dmg, allMid = b.mid;
       b.dmg = {};
       const reduced = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -5689,7 +5706,7 @@ function openBattle(after) {
             contact:closing ? contactMs.judgment : combo ? 300 : 220,
             pose:closing ? 1160 : combo ? 640 : 620, travel:combo ? 340 : 240,
             action:combo ? (closing ? 'atk' : 'strike') : action, crew:closing ? null : hit.kind,
-            displayOnly:true, visualSkill:action, closingHit:closing ? hit : null, onHit:impact, onFinish:resolve
+            displayOnly:true, visualSkill:action, skillHit:['laborJudgment','shadowCleaver'].includes(action) ? hit : null, closingHit:closing ? hit : null, onHit:impact, onFinish:resolve
           }); });
         } else {
           const heal = COMBAT_SKILLS[action].heal, flight = !reduced && contactMs[action];
@@ -5754,7 +5771,7 @@ function openBattle(after) {
       const actor = action.startsWith('crew:') ? g.battleCrew().find(c => crewBattleKey(c) === action.slice(5)) : null;
       const k = actor ? 'crew:' + actor.k : action;
       const vitalsBefore = vitalsOf(g);
-      const helperBefore = k==='helper:move' && hasSummonMotion(g.battle.summoned?.key)
+      const helperBefore = k==='helper:move' && ultimateStyles[g.battle.summoned?.key]
         ? g.battle.foes.map(f=>({...f})) : null;
       if (isMeleeAction(k) && g.battle.turnQueue && !['dad','yama'].includes(g.battle.kind) && !(k === 'flameCharge' && g.battle.breachFinale)) {
         const who = g.battleActors().find(a => a.id === (g.battle.actorId || 'you'));
@@ -5790,7 +5807,7 @@ function openBattle(after) {
       }
       // L2 (ต่อจากชุด 30B ข้อ 9) — ใครได้เติมเลือด/พลังเวทจากคำสั่งนี้ (ไอเท็ม พลังของบุญ ดาบดูดเลือด ...) ขึ้นประกาย+วงแสง+ตัวเลข
       // ท่าที่มีภาพคั่น (ยมทูต/ยักษ์) เริ่มตอนภาพคั่นจางลงพอดี ไม่งั้นอยู่ใต้ภาพที่ทับเต็มกรอบ
-      showHeals(vitalsBefore, (k.startsWith('crew:') || k === 'guard') ? ACTION_CUT_MS + 80 : 120);
+      if (!helperBefore) showHeals(vitalsBefore, (k.startsWith('crew:') || k === 'guard') ? ACTION_CUT_MS + 80 : 120);
       powerSound(k);                            // ท่าไม้ตายทุกท่ามีเสียงของตัวเอง (28C) · ท่าอื่น = 'hit' · F2: ท่าไม้ตายที่มีคัตซีน = เสียงชาร์จ→ระเบิด ~1.3 วิ
       if (k.startsWith('crew:')) refresh();     // กำลังใจของเขาลด แผงข้างล่างต้องอัปเดตด้วย
       const nb = g.battle;
@@ -5810,8 +5827,8 @@ function openBattle(after) {
       const crewNow = g.battle.actorId && g.battle.actorId !== 'you' ? g.battleActors().find(c => c.id === g.battle.actorId)?.k || nb.helper?.k : null;
       fxNow = { key: FX_OF[effect] ? effect : 'atk', action:k, side: (effect === 'health' || effect === 'tea' || effect === 'rage') ? 'you' : 'foe', crew: k.startsWith('summon:') ? null : crewNow, recipient };
       if (helperBefore) {
-        skillView = { foes:helperBefore, dmg:{} };
-        warmSummon(nb.summoned.key);
+        skillView = { foes:helperBefore, dmg:{}, move:nb.summoned.key };
+        if (hasSummonMotion(nb.summoned.key)) warmSummon(nb.summoned.key);
       }
       fxHandled = true;                         // M2: the canvas effect owns the numbers + old static image from this paint on
       paint();
@@ -5831,8 +5848,12 @@ function openBattle(after) {
         if (cutMs) await waitMs(cutMs);
         if (g.battle!==nb || !dlg.open) return;
         const image = allyImg(keyOfActor(helperNow.id));
-        motionMs = await stageStrike(helperNow.summonKey,image,nb.dmg.foeHits);
-        if (motionMs && helperNow.summonKey!=='wukong' && !matchMedia('(prefers-reduced-motion: reduce)').matches) image.style.visibility='hidden';
+        const key = helperNow.summonKey, guard = LAMP.summonerOf(key).move.kind==='guard';
+        const hits = guard ? g.battleActors().filter(a=>!a.summoned).map(a=>({id:a.id})) : nb.dmg.foeHits;
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (guard) showHeals(vitalsBefore,reduced ? 0 : 390);
+        motionMs = await stageStrike(key,image,hits,{allies:guard,support:guard});
+        if (motionMs && hasSummonMotion(key) && key!=='wukong' && !reduced) image.style.visibility='hidden';
       } else {
         startActionCue(cutMs);
         startMoveFx('you', k, cutMs ? cutMs - 120 : 0, cutMs);
@@ -5902,24 +5923,47 @@ function openBattle(after) {
         const foeCard = b.ultimate || (arenaMove && { name:b.skillNotice.name, image:arenaMove.image });
         await battleCutscenes.wait(foeCard?.image);
         if(g.battle!==b||!dlg.open)return;
-        if(b.dmg?.skillOnly){      // BOSS-SKILLS: a charge / clone blast / heal turn - nothing hits anybody, the banner tells what happened
+        const used = b.skillNotice?.phase==='use' && b.skillNotice.foeId===attacker?.id && b.skillNotice.skillId;
+        const move = ultimateStyles[used] && used;
+        if(b.dmg?.skillOnly){
           phaseAt=Date.now();fxNow=null;sfx('hurt');paint();showSkillBanner(b.skillNotice);
+          if (move) {
+            const ids = b.dmg.summoned?.length ? b.dmg.summoned : [attacker.id];
+            await stageStrike(move,foeImg(attacker.id),ids.map(id=>({id})),{enemy:true,allies:false,support:true});
+            if (g.battle!==b || !dlg.open) return;
+          }
           phaseTimer=setTimeout(()=>{phase=null;fxNow=null;g.finishBattleCommand();commandMenuOpen=true;finishWave();paint();},2100);
           return;
         }
-        arenaMotion = b.dmg?.enemyHits?.length && b.skillNotice?.phase==='use' && b.skillNotice.foeId===attacker?.id && arenaMoves[b.skillNotice.skillId];
-        if (arenaMotion && foeCard && playActionCutscene('boss',foeCard)) {
+        arenaMotion = b.dmg?.enemyHits?.length && move;
+        const path = arenaMoves[move];
+        // R1b arena paths start after the whole card. Other drawn moves start behind
+        // the card, revealing frame two at the fade (FA2b).
+        if (path && arenaMotion && foeCard && playActionCutscene('boss',foeCard)) {
           await waitMs(ACTION_CUT_MS);
           if (g.battle!==b || !dlg.open) return;
         }
         phaseAt=Date.now();
-        if (arenaMotion) cueImpactDate = phaseAt + contactMs[arenaMotion];
-        showHeals(vitalsBeforeFoe,400);   // L2: e.g. a spare heart bringing Yama back
+        const reveal = arenaMotion && !path && foeCard?.image ? ACTION_CUT_FADE_MS : 0;
+        let contact;
+        if (arenaMotion) {
+          const pose = foeActionPose(attacker.id);
+          const lead = reveal ? foeDurationsOf(pose)[0] || 0 : 0;
+          contact = contactMs[path] ?? Math.max(250,(foeStrike(pose) ?? 390)-lead);
+          cueImpactDate = phaseAt + reveal + contact;
+        }
+        showHeals(vitalsBeforeFoe,400);
         fxNow=b.dmg?.confuseSelf?{key:'atk',side:'foe'}:{key:'foe',side:'you'};
         fxHandled=true;
         sfx('hurt');paint();
         if (arenaMotion) {
-          const ms = await stageStrike(arenaMotion,foeImg(attacker.id),b.dmg.enemyHits,true);
+          if (!foeCard) showSkillBanner(b.skillNotice);
+          if (reveal) {
+            setMoveName(null,foeCard,ACTION_CUT_MS);
+            if (playActionCutscene('boss',foeCard)) await waitMs(reveal);
+            if (g.battle!==b || !dlg.open) return;
+          }
+          const ms = await stageStrike(arenaMotion,foeImg(attacker.id),b.dmg.enemyHits,{enemy:true,contact});
           if (g.battle!==b || !dlg.open) return;
           phaseTimer=setTimeout(()=>{
             arenaMotion=null; phase=null; fxNow=null; g.finishBattleCommand(); commandMenuOpen=true; finishWave(); paint();

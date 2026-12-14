@@ -1,3 +1,4 @@
+import * as ultimate from '../src/battle-ultimate.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -129,13 +130,13 @@ test('TV5 Musashi draws both blades over the sprite but produces one number',asy
   const source=readFileSync(new URL('../src/battle-fx.js',import.meta.url),'utf8')
     .replace(/^import .*;$/gm,'').replace(/^export \{.*\};$/gm,'').replace(/\bexport /g,'');
   const ops=[];
-  const context={SKILL_FX:{},TEX_KEYS:[],preloadTex(){},performance,requestAnimationFrame:()=>1,
+  const context={...ultimate,SKILL_FX:{},TEX_KEYS:[],preloadTex(){},performance,requestAnimationFrame:()=>1,
     hasSummonMotion,summonContacts,drawSpecial,drawSummon:()=>ops.push('actor')};
   const items=vm.runInNewContext(source+`
     E.canvas={}; E.stage={style:{}}; E.w=900; E.h=500;
     playBattleFx({special:'musashi',src:{l:20,t:100,r:120,b:250},targets:[{rect:{l:650,t:100,r:750,b:250},dmg:42}]});
     E.items;`,context);
-  const pose=items.find(i=>i.kind==='special'), numbers=items.filter(i=>i.kind==='num');
+  const pose=items.find(i=>i.kind==='special' && !i.ultimate), numbers=items.filter(i=>i.kind==='num');
   assert.equal(numbers.length,1);
   pose.draw({save(){},restore(){},translate(){},rotate:a=>ops.push(Math.sign(a)),beginPath(){},lineTo(){},moveTo(){},fill(){}},numbers[0].delay+55);
   assert.deepEqual(ops,['actor',1,-1]);

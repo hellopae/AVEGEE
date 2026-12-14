@@ -43,6 +43,23 @@ export function drawSummon(ctx, key, src, targets, hits, ms) {
       ctx.fillStyle = trail;
       for(let j=0;j<5;j++) ctx.fillRect(x-h*(1.6-j*.11),y-h*(.16+j*.17),h*(1.6-j*.11),h*.026);
     }
+    if ((flight||clones) && ms<hits[n]+200) {
+      // Rolling lobes trail the actual body, including the short hops between foes.
+      ctx.save();
+      for(let j=0;j<5;j++) {
+        const r=h*(.27-j*.032), wave=Math.sin(ms*.016+j);
+        ctx.fillStyle=flight?(j%2?'#ff5921ad':'#ffc530c0'):'#ffebbf80';
+        ctx.strokeStyle=flight?'#ffe89e':'#fff6d5'; ctx.lineWidth=h*.021;
+        const cx=x-h*(.3+j*.25), cy=y-h*(.27+.09*wave);
+        ctx.beginPath();
+        ctx.moveTo(cx+r,cy);
+        ctx.bezierCurveTo(cx-r,cy-r*2,cx-r,cy+r*1.5,cx-4*r,cy-r*wave);
+        ctx.bezierCurveTo(cx-r*2,cy+r*1.4,cx+r,cy+r,cx+r,cy);
+        ctx.fill();ctx.stroke();
+        ctx.beginPath();ctx.arc(cx,cy,r*.5,0,Math.PI*1.55);ctx.stroke();
+      }
+      ctx.restore();
+    }
     drawAnimatedSprite(ctx,sheets[key],'attack',x,y,h,Math.max(0,ms-hits[n]+320),-1);
     ctx.restore();
   }

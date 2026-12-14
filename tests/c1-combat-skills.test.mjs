@@ -1,3 +1,4 @@
+import * as ultimate from '../src/battle-ultimate.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -263,7 +264,7 @@ test('C1 imported release aliases and review entry share the changed modules and
 test('C1 ranged FX fly from hand to target before exploding in either direction; reduced motion keeps only the impact',()=>{
   const source=readFileSync(new URL('../src/battle-fx.js',import.meta.url),'utf8')
     .replace(/^import .*;$/gm,'').replace(/^export \{.*\};$/gm,'').replace(/\bexport /g,'');
-  const context=vm.createContext({...fxMapping,SKILL_FX,hasSummonMotion,contactMs,drawSpecial,TEX_KEYS:[],preloadTex(){},performance,
+  const context=vm.createContext({...ultimate,...fxMapping,SKILL_FX,hasSummonMotion,contactMs,drawSpecial,TEX_KEYS:[],preloadTex(){},performance,
     requestAnimationFrame:()=>1,cancelAnimationFrame(){}});
   vm.runInContext(source+`\nE.canvas={};E.stage={style:{}};E.w=900;E.h=500;
     globalThis.run=(action,reduced,mirror)=>{stopBattleFx();E.reduce=reduced;
@@ -284,6 +285,8 @@ test('C1 ranged FX fly from hand to target before exploding in either direction;
     assert.equal(items.find(i=>i.tex===(fire?'fx-fire-explosion':'fx-c1-kan-impact-512')).delay,contactMs[action]);
     assert.ok(!items.some(i=>i.tex?.includes('slash')));
     const reduced=context.run(action,true,mirror);
-    assert.ok(reduced.length && reduced.every(i=>i.kind==='spr' && !i.delay && typeof i.x==='number'));
+    assert.ok(reduced.some(i=>i.ultimate));
+    assert.ok(reduced.some(i=>i.kind==='spr'));
+    assert.ok(reduced.every(i=>!i.delay && (i.kind!=='spr'||typeof i.x==='number')));
   }
 });

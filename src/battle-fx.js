@@ -1,3 +1,4 @@
+import { ultimateStyles, elements, drawUltimate } from './battle-ultimate.js';
 import { drawSpecial, contactMs } from './battle-special.js';
 import { drawSummon, hasSummonMotion, summonContacts } from './summon-motion.js';
 import {loadPoseCatalog} from './combat-sprites.js?v=night-v1';
@@ -47,6 +48,7 @@ function ensureStyle() {
   const s = document.createElement('style');
   s.textContent = `.arena.fx-handled .fig .fx,.arena.fx-handled .dmg.foe,.arena.fx-handled .dmg.you{display:none!important}
 .fx-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
+.combat-arena .fx-layer{will-change:transform;contain:strict}
 .fx-dim{position:absolute;inset:0;pointer-events:none;background:#07030a;opacity:0;will-change:opacity;contain:strict}`;
   document.head.appendChild(s);
 }
@@ -107,6 +109,7 @@ export function stopBattleFx() {
 export const fxStats = () => ({ ...E.stats, live:pLive, items:E.items.length, avgMs:E.stats.frames ? E.stats.sumMs / E.stats.frames : 0, avgWorkMs:E.stats.frames ? (E.stats.workMs || 0) / E.stats.frames : 0, active:!!E.raf });
 export const resetFxStats = () => { E.stats = { frames:0, sumMs:0, maxMs:0, peakParticles:0, peakItems:0, plays:0, log:[] }; };
 export const fxResolution = () => E.res;
+export const ultimateActive = () => E.items.some(o=>o.ultimate);
 export const fxIdle = () => !E.raf && !E.items.length && !E.sched.length && !pLive;
 
 // ---------------------------------------------------------------- camera adapter
@@ -203,7 +206,7 @@ function drawItem(c, o, k) {
 }
 function drawNum(c, o, k) {
   const pop = E.reduce ? 1 : k < .18 ? ease.back(k / .18) : 1, a = k < .08 ? k / .08 : k > .72 ? 1 - (k - .72) / .28 : 1;
-  const rise = E.reduce ? 0 : ease.out(Math.min(1, k * 1.4)) * o.rise, sc = E.reduce ? 1 : (.35 + .65 * pop) * (k > .72 ? 1 - (k - .72) * .25 : 1) * (1 + .12 * Math.sin(Math.min(1, k * 3) * Math.PI));
+  const rise = E.reduce ? 0 : ease.out(Math.min(1, k * 1.4)) * o.rise, sc = E.reduce ? 1 : (.35 + .65 * pop) * (k > .72 ? 1 - (k - .72) * .25 : 1) * (1 + (o.ultimate ? .27 : .12) * Math.sin(Math.min(1, k * 3) * Math.PI));
   const dpr = E.dpr;
   c.globalCompositeOperation = 'source-over'; c.globalAlpha = clamp(a);
   c.setTransform(dpr * sc, 0, 0, dpr * sc, o.x * dpr, (o.y - rise) * dpr);
@@ -237,8 +240,10 @@ function frame(t) {
   if (E.sched.length) { const due = E.sched.filter(s => s.at <= tn); if (due.length) { E.sched = E.sched.filter(s => s.at > tn); for (const s of due) s.fn(); } }
   const items = E.items;
   for (let i = items.length - 1; i >= 0; i--) { if ((tn - items[i].t0) / items[i].dur >= 1) items.splice(i, 1); }
-  for (const o of items) { const k = (tn - o.t0) / o.dur; if (k >= 0 && k < 1) drawItem(c, o, k); }
+  for (const o of items) { const k = (tn - o.t0) / o.dur; if (o.kind !== 'num' && k >= 0 && k < 1) drawItem(c, o, k); }
   updateParticles(c, dt);
+  // Numbers stay above later targets' bursts and airborne debris.
+  for (const o of items) if (o.kind==='num' && tn>=o.t0) drawNum(c,o,(tn-o.t0)/o.dur);
   c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.setTransform(1, 0, 0, 1, 0, 0);
   // fallback camera: shake (CSS `translate` composes with any transform the real camera sets) and dim (a layer under the figures)
   if (E.shake) {
@@ -266,7 +271,7 @@ const sparks = (tex, x, y, n, o = {}) => {
       s0:rnd(o.s?.[0] ?? 10, o.s?.[1] ?? 20), s1:o.s1 ?? 2, life:rnd(o.life?.[0] ?? 380, o.life?.[1] ?? 700), vr:rnd(-4, 4), a:o.a ?? 1, delay:o.delay || 0 });
   }
 };
-const numberAt = (t, text, o = {}) => add({ kind:'num', text:String(text), x:t.x, y:t.top + t.h * .08, size:o.size || clamp(t.h * .5, 26, 66), rise:o.rise ?? t.h * .45, tilt:rnd(-.12, .06), delay:o.delay || 0, dur:o.dur || 1100,
+const numberAt = (t, text, o = {}) => add({ kind:'num', ultimate:o.ultimate, text:String(text), x:t.x, y:t.top + t.h * .08, size:o.size || clamp(t.h * .5, 26, 66), rise:o.rise ?? t.h * .45, tilt:rnd(-.12, .06), delay:o.delay || 0, dur:o.dur || 1100,
   c0:o.c0 || '#fff6cc', c1:o.c1 || '#ffb43a', edge:o.edge || '#ff7a2e', label:o.label || '', labelColor:o.labelColor || '#ffd6ee' });
 
 // ---------------------------------------------------------------- recipes
@@ -614,23 +619,51 @@ const WARM = TEX_KEYS;
 function playSpecial(key, {src, tg, dir}, spec) {
   const summon = hasSummonMotion(key);
   if (key === 'hanuman') tg.sort((a,b)=>a.x-b.x);
-  const hits = E.reduce ? tg.map(()=>0) : summon ? summonContacts(key,tg) : tg.map(()=>contactMs[key]);
+  const style = ultimateStyles[spec.move || key];
+  const boss = spec.side==='you', reduced=E.reduce;
+  const hits = reduced ? tg.map(()=>0) : summon ? summonContacts(key,tg) : tg.map(()=>spec.contact ?? contactMs[key] ?? 390);
   const duration = Math.max(...hits) + 600;
-  const hue = ({ musashi:'blue', hanuman:'blue', punch:'blue', beam:'green', thunder:'blue', karmaFracture:'violet' })[key] || 'gold';
-  if (!E.reduce) {
+  const [,edge,spark] = style ? elements[style.theme] : ['#ffbd45','#fff9b1','gold'];
+  const hue = spark==='orange' ? 'gold' : spark;
+  // With reduced motion the entire combo resolves on one frame. Stack its
+  // actual amounts over each target, sharing the first hit's soft flash.
+  const combo = reduced && key==='teamJudgment';
+  const stacking = combo && E.items.some(o=>o.combo);
+  if (style && !stacking) {
+    add({kind:'special', ultimate:true, combo, dur:duration, draw:(c,ms)=>{
+      drawUltimate(c,style,src,tg,hits,ms,E.w,E.h,boss,reduced);
+    }});
+    if (!reduced) {
+      const windup=Math.min(420,hits[0]), radius=clamp(src.h,60,150);
+      for(let i=0;i<24;i++) {
+        const a=i*TAU/24, r=radius*(1.1+.4*Math.sin(i*23));
+        const x=Math.cos(a)*r,y=Math.sin(a)*r, life=windup*(.6+(i%5)*.1);
+        emit({tex:`fx-common-sparks-${spark}`,cell:i%4,x:src.x+x,y:src.y+y,vx:-1000*x/life,vy:-1000*y/life,
+          delay:hits[0]-life,life,s0:11,s1:29,env:'pop'});
+      }
+    }
+    at(hits[0],()=>{
+      if(!reduced) {
+        E.camera?.hitStop?.(spec.support?65:boss?108:86);
+        E.camera?.punch?.(spec.support ? .028 : boss ? .072 : .052,210);
+        E.camera?.shake?.(spec.support?1:3,boss&&!spec.support?2:0);
+      }
+      // One short elemental flash per cast, even for simultaneous or staggered group hits.
+      let frames=0;
+      add({kind:'rect',color:edge,blend:'source-over',dur:reduced?85:30,
+        a:k=>reduced ? .16*(1-k) : ++frames>2 ? 0 : (boss ? .43 : .34)*(1-k)});
+    });
+  }
+  if (!reduced) {
     add({ kind:'special', dur:duration, draw:(c,ms)=>{
       if (summon) drawSummon(c,key,src,tg,hits,ms);
-      drawSpecial(c,key,src,tg,hits,ms);
+      drawSpecial(c,key,src,tg,hits,ms,style);
     }});
-    at(hits[0], () => {
-      E.camera?.shake?.(3);
-      cam.flash(hue==='gold' ? '#ffdf93' : '#bcecff', .27, 145);
-    });
   }
   const hand = { ...src, x:src.x+dir*src.w*.4, y:src.y-src.h*.12 };
   tg.forEach((t,i) => {
     const d = hits[i], h = clamp(t.h,40,140);
-    if (E.reduce && SKILL_FX[key]) {
+    if (E.reduce && SKILL_FX[key] && !stacking) {
       const art = SKILL_FX[key];
       spr(art.shared ? art.impact : `fx-c1-${art.impact.toLowerCase()}`,{x:t.x,y:t.y,w:h,h,a:env(.12,.35),dur:330});
     }
@@ -645,18 +678,42 @@ function playSpecial(key, {src, tg, dir}, spec) {
       spr('fx-c1-kan-impact-512',{x:t.x,y:t.y,w:h*1.7,h:h*1.7,a:env(.09,.34),delay:d,dur:470});
     }
     if (key==='judgment') spr('fx-c1-yama-impact-768',{x:t.x,y:t.y,w:h*2,h:h*2,delay:d,dur:410,a:env(.14,.25)});
-    if (!E.reduce) {
-      at(d,()=>{
-        sparks(`fx-common-sparks-${hue}`,t.x,t.y,20,{v:[120,510],g:340,s:[10,26],life:[260,580]});
-        if (key==='charge'||key==='punch'||key==='wukong') rocks(t.x,t.feet,10,h,h*5);
-      });
+    // One shared allowance for all targets, independent of party size.
+    const count=Math.floor((reduced ? 14 : boss ? 98 : 76)/tg.length);
+    at(d,()=>{
+      sparks(`fx-common-sparks-${spark}`,t.x,t.y,count,{v:reduced?[28,84]:[180,760],g:reduced?0:320,s:[12,29],life:[300,590]});
+      if (!reduced && ['earth','impact'].includes(style?.theme)) rocks(t.x,t.feet,Math.floor(16/tg.length),h,h*5);
+    });
+    if (!reduced) {
+      const ground = ['earth','impact'].includes(style?.theme) ? 'fx-club-crack'
+        : ['frost','water'].includes(style?.theme) ? 'fx-ice-frost-ground'
+        : style?.theme==='fire' ? 'fx-fire-ground-glow' : null;
+      if(ground) spr(ground,{x:t.x,y:t.feet,w:h*3.6,h:h*.96,delay:d,dur:590,a:env(.12,.44)});
+      if(style?.motif==='rush') for(let j=0;j<style.count;j++){
+        const k=j/style.count;
+        spr('fx-club-dust',{x:lerp(src.x,t.x,k),y:lerp(src.feet,t.feet,k),w:h,h,delay:d-240*(1-k),
+          dur:440,sx:[.45,1.42,'out'],sy:[.25,1,'out'],a:env(.2,.28)});
+      }
+      if(style?.motif==='mist')spr('fx-common-smoke-dark',{x:t.x,y:t.y,w:h*2,h:h*2,delay:d-140,dur:460,a:env(.2,.24)});
       spr('fx-common-flash-star-white',{x:t.x,y:t.y,w:h*1.65,h:h*1.65,delay:d,dur:185,a:env(.15,.2)});
       spr(`fx-common-ring-${hue}`,{x:t.x,y:t.feet,w:h*3,h:h*.86,delay:d,dur:510,sx:[.1,1.25,'out'],sy:[.1,1.25,'out'],a:env(.08,.23)});
     }
     spr(`fx-common-ring-${hue}`,{x:t.x,y:t.y,w:h*1.65,h:h*1.65,delay:d,dur:390,
       sx:E.reduce?1:[.18,1.24,'out'],sy:E.reduce?1:[.18,1.24,'out'],a:env(.12,.27)});
-    if (spec.numbers!==false && t.dmg>0) numberAt(t,t.dmg,{delay:d, dur:860,
-      ...(spec.side==='you'?{c0:'#fff1d7',c1:'#ff6846',edge:'#b42a11'}:{})});
+    if (spec.numbers!==false && t.dmg>0) {
+      // Fan apart labels over the close ally formation. Never move the hit itself.
+      const size=clamp(t.h*.67,34,76);
+      const near=tg.filter(b=>Math.abs(b.x-t.x)<size*2.3 && Math.abs(b.top-t.top)<size*2);
+      const offset=near.reduce((x,b)=>x+Math.sign(t.x-b.x)*size*.39,0);
+      const x=clamp(t.x+offset,size*1.3,E.w-size*1.3);
+      const label=numberAt({...t,x},t.dmg,{delay:d,dur:860,ultimate:!!style,size,rise:t.h*.64,
+        ...(boss?{c0:'#fff1d7',c1:'#ff6846',edge:'#b42a11'}:{})});
+      if (combo) {
+        const preceding=E.items.filter(o=>o.combo && o.kind==='num' && Math.abs(o.x-x)<size);
+        label.combo=true;
+        label.y-=preceding.length*size*1.18;
+      }
+    }
   });
   return duration;
 }
