@@ -4,6 +4,7 @@ import { setMaster, beam, glow, puff, embers, slashTex, stamp } from './fx-soft.
 import { registerGpuLossReset } from './gpu-budget.js';
 import { drawAnimatedSprite, warmAnimatedSprite, loadPoseCatalog, poseRecord, poseFrame } from './combat-sprites.js?v=night-v1';
 import { poseContactMs } from './battle-fx-map.js?v=m2';
+import { battleBoost } from './character-scale.js';
 
 // Borrowed attacks face left in the atlas. The lamp's own PG1 sheet faces right.
 const borrowed = sheet => ({ sheet, mode:'attack', face:-1 });
@@ -101,16 +102,27 @@ export function drawSummonPose(ctx,key,src,age,origin) {
   return {...src, mouth:{x:cx+(rec.anchor[0]-x)*scale, y:feet+(y-rec.anchor[1])*scale}};
 }
 
-export function drawSummon(ctx, key, src, targets, hits, ms) {
+// V6b staged these casts before Wukong and Musashi received Hanuman's boost.
+// Formation slots pin the left edge and feet. Keep the old charge centre and
+// path dimensions for FX only, independently of the body drawn on that path.
+export function summonFxSource(key, src) {
+  if (key !== 'wukong' && key !== 'musashi') return src;
+  const boost = battleBoost('summon-' + key);
+  const w = src.w / boost, h = src.h / boost;
+  return {...src, w, h, x:src.l+w/2, y:src.feet-h/2, r:src.l+w, top:src.feet-h};
+}
+
+export function drawSummon(ctx, key, src, targets, hits, ms, fx = src) {
   let drawn = false;
   const flight = key === 'hanuman', clones = key === 'wukong';
-  const h = Math.min(src.h * 1.1, targets[0].h * 1.45);
+  // Only the arc, gap and trail follow the original target-relative choreography.
+  const h = Math.min(fx.h * 1.1, targets[0].h * 1.45);
   const count = clones ? targets.length : 1;
   const leg = flight ? Math.min(targets.length-1, hits.filter(t => ms >= t).length) : 0;
   for (let i=count-1; i>=0; i--) {
     const n = clones ? i : leg, t = targets[n];
     const start = leg ? hits[leg-1] : i * 45;
-    const from = leg ? targets[leg-1] : src;
+    const from = leg ? targets[leg-1] : fx;
     const u = clamp((ms-start)/(hits[n]-start-(key==='musashi' ? 180 : 0)));
     const p = u*u*(3-2*u);
     const spread = clones ? (i-(count-1)/2) : 0;
@@ -156,8 +168,8 @@ export function drawSummon(ctx, key, src, targets, hits, ms) {
     }
     setMaster(1); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = fade;
     const {sheet,mode,face} = moves[key], elapsed = Math.max(0,ms-hits[n]+320);
-    if (clones && orangeClone(ctx,key,x,y,h,elapsed,face,fade)) drawn = true;
-    else if (fade > 0 && drawAnimatedSprite(ctx,sheet,mode,x,y,h,elapsed,face)) drawn = true;
+    if (clones && orangeClone(ctx,key,x,y,src.h,elapsed,face,fade)) drawn = true;
+    else if (fade > 0 && drawAnimatedSprite(ctx,sheet,mode,x,y,src.h,elapsed,face)) drawn = true;
     ctx.restore();
   }
   return drawn;

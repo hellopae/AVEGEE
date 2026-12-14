@@ -1,6 +1,6 @@
 import { ultimateStyles, elements, drawUltimate, ultimateWarmTasks } from './battle-ultimate.js';
 import { drawSpecial, contactMs } from './battle-special.js';
-import { drawSummon, drawSummonPose, hasSummonMotion, isStationarySummon, summonContacts } from './summon-motion.js';
+import { drawSummon, drawSummonPose, hasSummonMotion, isStationarySummon, summonContacts, summonFxSource } from './summon-motion.js';
 import {loadPoseCatalog} from './combat-sprites.js?v=night-v1';
 import { SKILL_FX } from './combat-skill-assets.js';
 // M2: battle effect engine — one canvas over the arena, a pooled particle system and a recipe per move (see battle-fx-map.js).
@@ -618,9 +618,10 @@ const WARM = TEX_KEYS;
 
 // One impact per entry in the resolved hit list. The path, flash, particles and
 // numbers share its time, including when a helper sweeps across several rows.
-function playSpecial(key, {src, tg, dir}, spec) {
+function playSpecial(key, {src:caster, tg, dir}, spec) {
   const summon = hasSummonMotion(key);
   const stationary = summon && isStationarySummon(key);
+  const src = summon && !stationary ? summonFxSource(key, caster) : caster;
   if (key === 'hanuman') tg.sort((a,b)=>a.x-b.x);
   const style = ultimateStyles[spec.move || key];
   const boss = spec.side==='you', reduced=E.reduce;
@@ -673,7 +674,7 @@ function playSpecial(key, {src, tg, dir}, spec) {
   if (!reduced) {
     add({ kind:'special', dur:duration, draw:(c,ms)=>{
       if (summon && !stationary) {
-        const drawn = drawSummon(c,key,src,tg,hits,ms);
+        const drawn = drawSummon(c,key,caster,tg,hits,ms,src);
         if (key !== 'wukong') showPose(!!drawn); // the original stays behind his clones
       }
       drawSpecial(c,key,src,tg,hits,ms,style);
