@@ -65,9 +65,9 @@ export const SUMMONERS = Object.freeze({
   yomathat:{ k:'yomathat', no:3, name:YOMATHAT_HELPER.name, glyph:'🔥', event:'z2-yomathat-gift', ready:true,
     art:{ icon:art('icon-yomathat'), battle:art('battle-yomathat'), cut:art('cut-yomathat-flame-guard') },
     move:{ ...YOMATHAT_HELPER.move, kind:'strike', damage:{ base:78, perLevel:3 }, guardTeam:true }, say:YOMATHAT_HELPER.say },
-  // T6/3 (Rae R2 B 3.3): Strand Barrage = ONE foe (the chosen one), 3 quick hits of moderate power (`hits`: the sum is applied at once, like the other helpers' single move)
+  // TV5: clones hit every living foe. Three blows are still settled as one helper act per target.
   wukong:{ k:'wukong', no:4, name:WUKONG_HELPER.name, glyph:'🐵', event:'z2-wukong-flame', ready:true, art:{ icon:WUKONG_ART.icon, battle:WUKONG_ART.battle, cut:WUKONG_ART.cut },
-    move:{ ...WUKONG_HELPER.move, kind:'strike', hits:3, damage:{ base:28, perLevel:1 } }, say:WUKONG_HELPER.say },
+    move:{ ...WUKONG_HELPER.move, kind:'group', hits:3, damage:{ base:28, perLevel:1 } }, say:WUKONG_HELPER.say },
   // T6/4 (Rae R2 B 4.6): Chain Line = a light hit on every foe + their attacks are weaker for one round (`weaken`: x0.6 for that foe's next blow(s) of the round). The chain is a line across the field - it binds no one.
   liangang:{ k:'liangang', no:5, name:LIANGANG_HELPER.name, glyph:'⛓️', event:'boss-guide-asia-welcome', ready:true, art:{ icon:HARBOR_ART.icon, battle:HARBOR_ART.battle, cut:HARBOR_ART.cut },
     move:{ ...LIANGANG_HELPER.move, kind:'group', damage:{ base:22, perLevel:1 }, weaken:{ rounds:1, mult:.6 } }, say:LIANGANG_HELPER.say },

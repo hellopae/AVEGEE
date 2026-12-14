@@ -1,3 +1,5 @@
+import { drawSpecial, contactMs } from './battle-special.js';
+import { drawSummon, hasSummonMotion, summonContacts } from './summon-motion.js';
 import {loadPoseCatalog} from './combat-sprites.js?v=night-v1';
 import { SKILL_FX } from './combat-skill-assets.js';
 // M2: battle effect engine — one canvas over the arena, a pooled particle system and a recipe per move (see battle-fx-map.js).
@@ -57,8 +59,8 @@ export function attachBattleFx(stage) {
     E.canvas = document.createElement('canvas'); E.canvas.className = 'fx-layer'; E.canvas.setAttribute('aria-hidden', 'true');
     E.ctx = E.canvas.getContext('2d');
     E.dimEl = document.createElement('div'); E.dimEl.className = 'fx-dim'; E.dimEl.setAttribute('aria-hidden', 'true');
-    E.reduce = !!(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
+  E.reduce = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   E.stage = stage;
   // With the M1 camera the canvas lives in the camera's world-space fx layer (it zooms/pans with the scene) and the camera owns dim/shake/flash.
   const host = E.camera?.layer ? E.camera.layer('fx') : null;
@@ -175,6 +177,15 @@ function updateParticles(c, dt) {
 
 function drawItem(c, o, k) {
   const dpr = E.dpr;
+  if (o.kind === 'special') {
+    c.save();
+    c.setTransform(dpr,0,0,dpr,0,0);
+    c.globalAlpha = 1;
+    c.globalCompositeOperation = 'source-over';
+    o.draw(c, k*o.dur);
+    c.restore();
+    return;
+  }
   if (o.kind === 'rect') {
     const a = val(o.a, k); if (a <= .004) return;
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.globalAlpha = Math.min(1, a * (E.reduce ? .4 : 1)); c.globalCompositeOperation = o.blend || 'lighter';
@@ -191,8 +202,8 @@ function drawItem(c, o, k) {
   c.drawImage(tx.src, tx.sx, tx.sy, tx.sw, tx.sh, -w * ax, -h * ay, w, h);
 }
 function drawNum(c, o, k) {
-  const pop = k < .18 ? ease.back(k / .18) : 1, a = k < .08 ? k / .08 : k > .72 ? 1 - (k - .72) / .28 : 1;
-  const rise = ease.out(Math.min(1, k * 1.4)) * o.rise, sc = (.35 + .65 * pop) * (k > .72 ? 1 - (k - .72) * .25 : 1) * (1 + .12 * Math.sin(Math.min(1, k * 3) * Math.PI));
+  const pop = E.reduce ? 1 : k < .18 ? ease.back(k / .18) : 1, a = k < .08 ? k / .08 : k > .72 ? 1 - (k - .72) / .28 : 1;
+  const rise = E.reduce ? 0 : ease.out(Math.min(1, k * 1.4)) * o.rise, sc = E.reduce ? 1 : (.35 + .65 * pop) * (k > .72 ? 1 - (k - .72) * .25 : 1) * (1 + .12 * Math.sin(Math.min(1, k * 3) * Math.PI));
   const dpr = E.dpr;
   c.globalCompositeOperation = 'source-over'; c.globalAlpha = clamp(a);
   c.setTransform(dpr * sc, 0, 0, dpr * sc, o.x * dpr, (o.y - rise) * dpr);
@@ -598,13 +609,67 @@ export const IMPLEMENTED_RECIPES = Object.freeze(Object.keys(RUN));
 /** textures each recipe uses, so they can be warmed before the first play */
 const WARM = TEX_KEYS;
 
+// One impact per entry in the resolved hit list. The path, flash, particles and
+// numbers share its time, including when a helper sweeps across several rows.
+function playSpecial(key, {src, tg, dir}, spec) {
+  const summon = hasSummonMotion(key);
+  if (key === 'hanuman') tg.sort((a,b)=>a.x-b.x);
+  const hits = E.reduce ? tg.map(()=>0) : summon ? summonContacts(key,tg) : tg.map(()=>contactMs[key]);
+  const duration = Math.max(...hits) + 600;
+  const hue = ({ musashi:'blue', hanuman:'blue', punch:'blue', beam:'green', thunder:'blue', karmaFracture:'violet' })[key] || 'gold';
+  if (!E.reduce) {
+    add({ kind:'special', dur:duration, draw:(c,ms)=>{
+      if (summon) drawSummon(c,key,src,tg,hits,ms);
+      drawSpecial(c,key,src,tg,hits,ms);
+    }});
+    at(hits[0], () => {
+      E.camera?.shake?.(3);
+      cam.flash(hue==='gold' ? '#ffdf93' : '#bcecff', .27, 145);
+    });
+  }
+  const hand = { ...src, x:src.x+dir*src.w*.4, y:src.y-src.h*.12 };
+  tg.forEach((t,i) => {
+    const d = hits[i], h = clamp(t.h,40,140);
+    if (E.reduce && SKILL_FX[key]) {
+      const art = SKILL_FX[key];
+      spr(art.shared ? art.impact : `fx-c1-${art.impact.toLowerCase()}`,{x:t.x,y:t.y,w:h,h,a:env(.12,.35),dur:330});
+    }
+    if (key==='copperInferno' && !E.reduce) {
+      spr('fx-fire-orb',{ x:hand.x,y:hand.y,w:src.h,h:src.h,sx:[.2,1,'out'],sy:[.2,1,'out'],a:1,dur:170 });
+      fireFlight({src:hand},t,Math.min(1,src.h*1.12/t.h),170,d-170);
+      fireBlast(t,1.65,d,{dur:450,flames:4,sparks:22,embers:12,smoke:1});
+    } else if (key==='karmaFracture' && !E.reduce) {
+      for(const j of [-1,0,1]) spr('fx-c1-kan-mirror-shard-256',{
+        x:k=>lerp(hand.x,t.x,k),y:k=>lerp(hand.y,t.y,k)+j*h*.53*Math.sin(k*Math.PI),
+        w:h*.59,h:h*.59,rot:k=>j*k*2,dur:d-140,delay:140,a:1 });
+      spr('fx-c1-kan-impact-512',{x:t.x,y:t.y,w:h*1.7,h:h*1.7,a:env(.09,.34),delay:d,dur:470});
+    }
+    if (key==='judgment') spr('fx-c1-yama-impact-768',{x:t.x,y:t.y,w:h*2,h:h*2,delay:d,dur:410,a:env(.14,.25)});
+    if (!E.reduce) {
+      at(d,()=>{
+        sparks(`fx-common-sparks-${hue}`,t.x,t.y,20,{v:[120,510],g:340,s:[10,26],life:[260,580]});
+        if (key==='charge'||key==='punch'||key==='wukong') rocks(t.x,t.feet,10,h,h*5);
+      });
+      spr('fx-common-flash-star-white',{x:t.x,y:t.y,w:h*1.65,h:h*1.65,delay:d,dur:185,a:env(.15,.2)});
+      spr(`fx-common-ring-${hue}`,{x:t.x,y:t.feet,w:h*3,h:h*.86,delay:d,dur:510,sx:[.1,1.25,'out'],sy:[.1,1.25,'out'],a:env(.08,.23)});
+    }
+    spr(`fx-common-ring-${hue}`,{x:t.x,y:t.y,w:h*1.65,h:h*1.65,delay:d,dur:390,
+      sx:E.reduce?1:[.18,1.24,'out'],sy:E.reduce?1:[.18,1.24,'out'],a:env(.12,.27)});
+    if (spec.numbers!==false && t.dmg>0) numberAt(t,t.dmg,{delay:d, dur:860,
+      ...(spec.side==='you'?{c0:'#fff1d7',c1:'#ff6846',edge:'#b42a11'}:{})});
+  });
+  return duration;
+}
+
 /** Play one effect.
  *  spec: { recipe | action, src: rect, targets: [{ rect, dmg, label, hit }], opts:{ weapon, crit, mp, replay }, delay }
  *  rect = { l, t, r, b } in stage-local px. Returns estimated duration in ms (0 when nothing played). */
 export function playBattleFx(spec) {
   if (!E.canvas || !E.stage) return 0;
-  const recipe = spec.recipe || recipeFor(spec.action, { dmg:spec.dmg, crit:spec.opts?.crit, replay:spec.opts?.replay });
-  const run = RUN[recipe]; if (!run) return 0;
+  const art = SKILL_FX[spec.opts?.skill];
+  const special = spec.special || (art && (art.projectile || E.reduce) && spec.opts.skill);
+  const recipe = special || spec.recipe || recipeFor(spec.action, { dmg:spec.dmg, crit:spec.opts?.crit, replay:spec.opts?.replay });
+  const run = RUN[recipe]; if (!special && !run) return 0;
   const tg = (spec.targets || []).map(t => ({ ...body(t.rect), dmg:t.dmg || 0, label:t.label || '', side:t.side })), src = body(spec.src || spec.targets?.[0]?.rect || { l:0, t:0, r:1, b:1 });
   if (!tg.length) return 0;
   const dir = (tg.reduce((a, t) => a + t.x, 0) / tg.length - src.x) >= 0 ? 1 : -1;
@@ -621,22 +686,16 @@ export function playBattleFx(spec) {
       X.dir = (tg.reduce((a, t) => a + t.x, 0) / tg.length - src.x) >= 0 ? 1 : -1;
     } catch (e) { /* keep the measured rects */ }
     preloadTex(WARM.filter(k => k.startsWith('fx-common')));
-    const art = SKILL_FX[X.opts.skill];
-    // New ranged moves have one 250 ms flight; don't also emit the old slash/fire recipe.
-    const ranged = !!art?.projectile;
-    const dur = ranged ? 900 : run(X);
+    if (special) return playSpecial(special,X,spec);
+    const dur = run(X);
     if (art) {
-      const impact = ranged ? (E.reduce ? 0 : 250) : (X.hit || 110);
-      const texture = key => art.shared ? key : `fx-c1-${key.toLowerCase()}`;
-      preloadTex([art.impact,art.projectile].filter(Boolean).map(texture));
-      for (const t of tg) {
-        if (art.projectile && !E.reduce) {
-          const hand = { x:src.x+dir*src.w*.4, y:src.y-src.h*.12 };
-          spr(texture(art.projectile), { x:k=>lerp(hand.x,t.x,k), y:k=>lerp(hand.y,t.y,k), w:src.h*.4, h:src.h*.4, dur:250, a:1 });
-        }
-        spr(texture(art.impact), { x:t.x, y:t.y, w:t.h*1.4, h:t.h*1.4, dur:650, delay:impact, a:kf([[0,0],[.15,1],[.8,.8],[1,0]]) });
+      if (X.opts.skill==='shadowCleaver') {
+        add({kind:'special',dur:540,draw:(c,ms)=>drawSpecial(c,'shadowCleaver',src,tg,[160],ms)});
+        at(160,()=>sparks('fx-common-sparks-violet',tg[0].x,tg[0].y,20,{v:[150,450]}));
       }
-      X.hit = impact;
+      const texture = `fx-c1-${art.impact.toLowerCase()}`;
+      preloadTex([texture]);
+      for (const t of tg) spr(texture, { x:t.x, y:t.y, w:t.h*1.4, h:t.h*1.4, dur:550, delay:X.hit || 110, a:env(.15,.56) });
     }
     const numScale = FOE_RANK_FX[X.opts.rank]?.num ?? 1;   // BATTLE-FX: bigger numbers for lords / bosses
     if (spec.numbers !== false) tg.forEach((t, i) => { if (t.dmg > 0) numberAt(t, t.dmg > 900 ? '∞' : t.dmg, spec.side === 'you' ? { size:Math.min(86, clamp(t.h * .5, 26, 66) * numScale), c0:'#ffe0d6', c1:'#ff7a62', edge:'#c42a2a', label:t.label, delay:(spec.numberDelay ?? X.hit ?? 200) + 120 + i * 60 } : { label:t.label, delay:(spec.numberDelay ?? X.hit ?? 170) + i * 60, ...(t.label ? { labelColor:'#ffd6ee' } : {}) }); });

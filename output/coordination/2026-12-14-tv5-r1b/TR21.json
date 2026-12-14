@@ -1,0 +1,419 @@
+{
+  "browser": "131.0.6778.204",
+  "errors": [],
+  "setup": [
+    [
+      "you",
+      "global:nira",
+      "guide:west"
+    ],
+    [
+      [
+        "colS8-1-0-0",
+        "col-s8",
+        644
+      ]
+    ],
+    null,
+    {
+      "id": "colS8-1-0-0",
+      "side": "foe",
+      "name": "ยักษ์เหล็กซี-8",
+      "k": "col-s8",
+      "speed": 9
+    },
+    null
+  ],
+  "after": {
+    "ms": 3260,
+    "cut": null,
+    "over": null,
+    "fin": false,
+    "busy": false,
+    "skill": "colMove8",
+    "hits": [
+      {
+        "id": "global:nira",
+        "damage": 98,
+        "absorbed": 0
+      }
+    ],
+    "fx": [
+      "punch"
+    ],
+    "poses": [
+      [
+        "nira",
+        null,
+        null,
+        null,
+        436,
+        474,
+        ""
+      ],
+      [
+        "guide",
+        null,
+        null,
+        null,
+        485,
+        497,
+        ""
+      ],
+      [
+        "you",
+        null,
+        null,
+        null,
+        630,
+        503,
+        ""
+      ],
+      [
+        "colS8-1-0-0",
+        null,
+        null,
+        null,
+        1229,
+        556,
+        ""
+      ]
+    ]
+  },
+  "frames": [
+    {
+      "ms": 740,
+      "cut": "blob:http://127.0.0.1:8174/18165fbc-3e88-4b3d-bc0d-7172c98feb15",
+      "over": null,
+      "fin": false,
+      "busy": true,
+      "skill": "colMove8",
+      "hits": [
+        {
+          "id": "global:nira",
+          "damage": 98,
+          "absorbed": 0
+        }
+      ],
+      "fx": null,
+      "poses": [
+        [
+          "nira",
+          null,
+          null,
+          null,
+          399,
+          503,
+          ""
+        ],
+        [
+          "guide",
+          null,
+          null,
+          null,
+          444,
+          523,
+          ""
+        ],
+        [
+          "you",
+          null,
+          null,
+          null,
+          485,
+          543,
+          ""
+        ],
+        [
+          "colS8-1-0-0",
+          null,
+          null,
+          null,
+          1120,
+          579,
+          ""
+        ]
+      ]
+    },
+    {
+      "ms": 1680,
+      "cut": null,
+      "over": null,
+      "fin": false,
+      "busy": true,
+      "skill": "colMove8",
+      "hits": [
+        {
+          "id": "global:nira",
+          "damage": 98,
+          "absorbed": 0
+        }
+      ],
+      "fx": [
+        "punch"
+      ],
+      "poses": [
+        [
+          "nira",
+          null,
+          null,
+          null,
+          399,
+          503,
+          ""
+        ],
+        [
+          "guide",
+          null,
+          null,
+          null,
+          444,
+          523,
+          ""
+        ],
+        [
+          "you",
+          null,
+          null,
+          null,
+          485,
+          548,
+          ""
+        ],
+        [
+          "colS8-1-0-0",
+          null,
+          "heavy",
+          "1",
+          1036,
+          569,
+          ""
+        ]
+      ]
+    },
+    {
+      "ms": 1820,
+      "cut": null,
+      "over": null,
+      "fin": false,
+      "busy": true,
+      "skill": "colMove8",
+      "hits": [
+        {
+          "id": "global:nira",
+          "damage": 98,
+          "absorbed": 0
+        }
+      ],
+      "fx": [
+        "punch"
+      ],
+      "poses": [
+        [
+          "nira",
+          null,
+          null,
+          null,
+          399,
+          503,
+          ""
+        ],
+        [
+          "guide",
+          null,
+          null,
+          null,
+          444,
+          523,
+          ""
+        ],
+        [
+          "you",
+          null,
+          null,
+          null,
+          485,
+          547,
+          ""
+        ],
+        [
+          "colS8-1-0-0",
+          null,
+          "heavy",
+          "2",
+          701,
+          528,
+          ""
+        ]
+      ]
+    },
+    {
+      "ms": 1930,
+      "cut": null,
+      "over": null,
+      "fin": false,
+      "busy": true,
+      "skill": "colMove8",
+      "hits": [
+        {
+          "id": "global:nira",
+          "damage": 98,
+          "absorbed": 0
+        }
+      ],
+      "fx": [
+        "punch"
+      ],
+      "poses": [
+        [
+          "nira",
+          null,
+          null,
+          null,
+          378,
+          502,
+          ""
+        ],
+        [
+          "guide",
+          null,
+          null,
+          null,
+          439,
+          525,
+          ""
+        ],
+        [
+          "you",
+          null,
+          null,
+          null,
+          480,
+          549,
+          ""
+        ],
+        [
+          "colS8-1-0-0",
+          null,
+          "heavy",
+          "3",
+          466,
+          501,
+          ""
+        ]
+      ]
+    },
+    {
+      "ms": 2070,
+      "cut": null,
+      "over": null,
+      "fin": false,
+      "busy": true,
+      "skill": "colMove8",
+      "hits": [
+        {
+          "id": "global:nira",
+          "damage": 98,
+          "absorbed": 0
+        }
+      ],
+      "fx": [
+        "punch"
+      ],
+      "poses": [
+        [
+          "nira",
+          null,
+          null,
+          null,
+          397,
+          502,
+          ""
+        ],
+        [
+          "guide",
+          null,
+          null,
+          null,
+          444,
+          523,
+          ""
+        ],
+        [
+          "you",
+          null,
+          null,
+          null,
+          485,
+          545,
+          ""
+        ],
+        [
+          "colS8-1-0-0",
+          null,
+          "heavy",
+          "4",
+          532,
+          507,
+          ""
+        ]
+      ]
+    },
+    {
+      "ms": 2260,
+      "cut": null,
+      "over": null,
+      "fin": false,
+      "busy": true,
+      "skill": "colMove8",
+      "hits": [
+        {
+          "id": "global:nira",
+          "damage": 98,
+          "absorbed": 0
+        }
+      ],
+      "fx": [
+        "punch"
+      ],
+      "poses": [
+        [
+          "nira",
+          null,
+          null,
+          null,
+          399,
+          503,
+          ""
+        ],
+        [
+          "guide",
+          null,
+          null,
+          null,
+          444,
+          523,
+          ""
+        ],
+        [
+          "you",
+          null,
+          null,
+          null,
+          485,
+          544,
+          ""
+        ],
+        [
+          "colS8-1-0-0",
+          null,
+          "heavy",
+          "5",
+          981,
+          562,
+          ""
+        ]
+      ]
+    }
+  ]
+}

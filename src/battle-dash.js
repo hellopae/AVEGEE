@@ -13,22 +13,24 @@ export function dashTiming({ contact = 260, pose = 580, reduced = false, leadIn 
   const returning = arrive + Math.max(pose, contact + 100);
   return { launch, arrive, hit, returning, end:returning + travel, reduced };
 }
-export function dashPosition(elapsed, delta, timing) {
+export function dashPosition(elapsed, delta, timing, origin) {
   if (timing.reduced) return { x:0, y:0 };
   let p = elapsed < timing.launch ? 0 : elapsed < timing.arrive
     ? (elapsed - timing.launch) / (timing.arrive - timing.launch)
     : elapsed < timing.returning ? 1 : elapsed < timing.end
     ? 1 - (elapsed - timing.returning) / (timing.end - timing.returning) : 0;
   p = Math.max(0, Math.min(1, p));
+  // A staged skill starts at centre, but always returns to the formation.
+  if (origin && elapsed < timing.arrive) return { x:origin.x + (delta.x-origin.x)*p, y:origin.y + (delta.y-origin.y)*p };
   return { x:delta.x * p || 0, y:delta.y * p || 0 };
 }
 // A single monotonic clock dispatches each event once, even when a background tab skips frames.
 // finish is deliberately after the position has returned to zero.
-export function createDashSequence({ timing, delta, onPosition, onPose, onHit, onReturn, onFinish }) {
+export function createDashSequence({ timing, delta, origin, onPosition, onPose, onHit, onReturn, onFinish }) {
   const fired = new Set();
   return elapsed => {
     if (fired.has('finish')) return;
-    onPosition(dashPosition(elapsed, delta, timing));
+    onPosition(dashPosition(elapsed, delta, timing, origin));
     for (const [name, at, fn] of [['pose',timing.arrive,onPose],['hit',timing.hit,onHit],
       ['return',timing.returning,onReturn],['finish',timing.end,onFinish]]) {
       if (elapsed >= at && !fired.has(name)) { fired.add(name); if (fn?.() === false) { fired.add('finish'); return; } }

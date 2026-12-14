@@ -41,7 +41,7 @@ test('an old save that already saw the return scene gets the flame scene once', 
   drain(copy); const again = game(); again.restore(JSON.parse(JSON.stringify(copy.snapshot()))); assert.ok(!again.storyQueue.some(s => s.key === 'z2-wukong-flame'));
 });
 
-test('as a helper: 3 quick hits on the CHOSEN foe only (the sum lands at once, as one act of the standing helper), 1 of 3 lamp uses per call', () => {
+test('as a helper: 3 quick hits on EACH living foe (the sum lands at once, as one act of the standing helper), 1 of 3 lamp uses per call', () => {
   const g = game(); g.giveLamp(); L.unlockSummoner(g, 'wukong'); L.ensureMagic(g).lamp.level = 2; g.placeHelper(1, 'wukong');
   g.zoneEvents.th = { prisonBreak:'pending' }; const b = g.startPrisonBreak(); assert.ok(b);
   for (const f of b.foes) { f.atk = [0, 0]; f.hp = f.maxHp = 9999; }
@@ -49,7 +49,9 @@ test('as a helper: 3 quick hits on the CHOSEN foe only (the sum lands at once, a
   assert.equal(dmg, one * 3, 'level 1: base x 3 hits (the old one-hit number the standing helper\'s acts are split from)');
   assert.equal(callHelper(g, 'wukong'), true); assert.deepEqual(b.foes.map(f => f.hp), before);
   assert.equal(helperAct(g, 'helper:move', 'wukong', false), true);
-  assert.equal(target.hp, before[1] - L.helperActDamage(g, 'wukong', 'move')); assert.equal(b.foes[0].hp, before[0]); assert.equal(b.summon.move, 'ขนวิเศษรุมซัด'); assert.equal(b.summon.left, 2);
+  assert.deepEqual(b.foes.map(f=>f.hp), before.map(hp=>hp-L.helperActDamage(g, 'wukong', 'move')));
+  assert.deepEqual(b.dmg.foeHits.map(h=>h.id), b.foes.map(f=>f.id));
+  assert.equal(b.summon.move, 'ขนวิเศษรุมซัด'); assert.equal(b.summon.left, 2);
 });
 
 test('pictures are .webp files that exist (stand-ins copied from his own drawings until Codex draws them)', () => {

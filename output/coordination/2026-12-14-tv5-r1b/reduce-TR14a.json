@@ -1,0 +1,368 @@
+{
+  "browser": "131.0.6778.204",
+  "errors": [],
+  "setup": [
+    [
+      "you",
+      "global:nira",
+      "summon:wukong"
+    ],
+    [
+      [
+        "prison-1",
+        "spirit7",
+        400
+      ],
+      [
+        "prison-2",
+        "spirit7",
+        400
+      ],
+      [
+        "prison-3",
+        "spirit7",
+        400
+      ]
+    ],
+    "summon:wukong",
+    {
+      "id": "summon:wukong",
+      "side": "ally",
+      "name": "หงอคง",
+      "k": "summon",
+      "speed": 12,
+      "summoned": true
+    },
+    null
+  ],
+  "command": [
+    null,
+    null,
+    null,
+    null
+  ],
+  "after": {
+    "ms": 3300,
+    "cut": null,
+    "over": null,
+    "fin": false,
+    "busy": false,
+    "skill": null,
+    "hits": [
+      {
+        "id": "prison-1",
+        "damage": 38
+      },
+      {
+        "id": "prison-2",
+        "damage": 38
+      },
+      {
+        "id": "prison-3",
+        "damage": 38
+      }
+    ],
+    "fx": [
+      "wukong"
+    ],
+    "poses": [
+      [
+        "nira",
+        null,
+        null,
+        null,
+        391,
+        503,
+        ""
+      ],
+      [
+        "summon-wukong",
+        null,
+        null,
+        null,
+        465,
+        522,
+        ""
+      ],
+      [
+        "you",
+        null,
+        null,
+        null,
+        575,
+        529,
+        ""
+      ],
+      [
+        "prison-1",
+        null,
+        null,
+        null,
+        851,
+        479,
+        ""
+      ],
+      [
+        "prison-2",
+        null,
+        null,
+        null,
+        1051,
+        479,
+        ""
+      ],
+      [
+        "prison-3",
+        null,
+        null,
+        null,
+        1252,
+        479,
+        ""
+      ]
+    ]
+  },
+  "frames": [
+    {
+      "ms": 450,
+      "cut": "blob:http://127.0.0.1:8174/695c5932-e134-4939-8358-8c648ad7798d",
+      "over": null,
+      "fin": false,
+      "busy": true,
+      "skill": null,
+      "hits": [
+        {
+          "id": "prison-1",
+          "damage": 38
+        },
+        {
+          "id": "prison-2",
+          "damage": 38
+        },
+        {
+          "id": "prison-3",
+          "damage": 38
+        }
+      ],
+      "fx": null,
+      "poses": [
+        [
+          "nira",
+          null,
+          null,
+          null,
+          391,
+          503,
+          ""
+        ],
+        [
+          "summon-wukong",
+          null,
+          null,
+          null,
+          558,
+          503,
+          ""
+        ],
+        [
+          "you",
+          null,
+          null,
+          null,
+          485,
+          548,
+          ""
+        ],
+        [
+          "prison-1",
+          null,
+          null,
+          null,
+          851,
+          479,
+          ""
+        ],
+        [
+          "prison-2",
+          null,
+          null,
+          null,
+          1051,
+          479,
+          ""
+        ],
+        [
+          "prison-3",
+          null,
+          null,
+          null,
+          1252,
+          479,
+          ""
+        ]
+      ]
+    },
+    {
+      "ms": 1600,
+      "cut": null,
+      "over": null,
+      "fin": false,
+      "busy": true,
+      "skill": null,
+      "hits": [
+        {
+          "id": "prison-1",
+          "damage": 38
+        },
+        {
+          "id": "prison-2",
+          "damage": 38
+        },
+        {
+          "id": "prison-3",
+          "damage": 38
+        }
+      ],
+      "fx": [
+        "wukong"
+      ],
+      "poses": [
+        [
+          "nira",
+          null,
+          null,
+          null,
+          391,
+          503,
+          ""
+        ],
+        [
+          "summon-wukong",
+          null,
+          null,
+          null,
+          558,
+          503,
+          ""
+        ],
+        [
+          "you",
+          null,
+          null,
+          null,
+          485,
+          548,
+          ""
+        ],
+        [
+          "prison-1",
+          null,
+          null,
+          null,
+          851,
+          479,
+          ""
+        ],
+        [
+          "prison-2",
+          null,
+          null,
+          null,
+          1051,
+          479,
+          ""
+        ],
+        [
+          "prison-3",
+          null,
+          null,
+          null,
+          1252,
+          479,
+          ""
+        ]
+      ]
+    },
+    {
+      "ms": 2300,
+      "cut": null,
+      "over": null,
+      "fin": false,
+      "busy": false,
+      "skill": null,
+      "hits": [
+        {
+          "id": "prison-1",
+          "damage": 38
+        },
+        {
+          "id": "prison-2",
+          "damage": 38
+        },
+        {
+          "id": "prison-3",
+          "damage": 38
+        }
+      ],
+      "fx": [
+        "wukong"
+      ],
+      "poses": [
+        [
+          "nira",
+          null,
+          null,
+          null,
+          391,
+          503,
+          ""
+        ],
+        [
+          "summon-wukong",
+          null,
+          null,
+          null,
+          465,
+          522,
+          ""
+        ],
+        [
+          "you",
+          null,
+          null,
+          null,
+          575,
+          529,
+          ""
+        ],
+        [
+          "prison-1",
+          null,
+          null,
+          null,
+          851,
+          479,
+          ""
+        ],
+        [
+          "prison-2",
+          null,
+          null,
+          null,
+          1051,
+          479,
+          ""
+        ],
+        [
+          "prison-3",
+          null,
+          null,
+          null,
+          1252,
+          479,
+          ""
+        ]
+      ]
+    }
+  ]
+}

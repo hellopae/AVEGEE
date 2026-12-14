@@ -9,6 +9,8 @@ import { normalizeTraining } from '../src/progression.js';
 import { COMBAT_SKILLS, recordSkillTraining, skillEffect, grantProtection, attackBuff, absorbShield, teamCombo } from '../src/combat-skills.js';
 import { partyCap, encounterProfile, scaleEncounter } from '../src/party-balance.js';
 import { SKILL_ICONS, skillScenes, SKILL_CAST_MS, SKILL_FX } from '../src/combat-skill-assets.js';
+import { contactMs, drawSpecial } from '../src/battle-special.js';
+import { hasSummonMotion } from '../src/summon-motion.js';
 import * as fxMapping from '../src/battle-fx-map.js';
 import { specialCooldown } from '../src/actor-recovery.js';
 import { assertModuleRelease, assertStylesheetRelease, readReleaseFile } from './helpers/release-imports.mjs';
@@ -208,7 +210,7 @@ for (const reduced of [false,true]) test(`C1 skip/duplicate animation completion
   const start=ui.indexOf('    const playSkill = async'),end=ui.indexOf('    const executeCommand = async',start);   // FB3-EV14: playSkill + the executeSkill wrapper that always drops skillView
   const g=game('cyberhell',['taan','plerng']);g.abilities.teamJudgment=true;battle(g);actorTurn(g,'you');
   let finishes=0,hits=0;const realFinish=g.finishBattleCommand.bind(g);g.finishBattleCommand=()=>{finishes++;realFinish();};
-  const context={g,COMBAT_SKILLS,skillScenes,SKILL_CAST_MS,allyImg:()=>null,dlg:{open:true},vitalsOf:()=>({}),commandMenuOpen:true,phase:null,phaseAt:0,skillView:null,fxNow:null,
+  const context={g,COMBAT_SKILLS,actorScenes:skillScenes,contactMs,waitMs:async()=>{},fxHandled:false,SKILL_CAST_MS,allyImg:()=>null,dlg:{open:true},vitalsOf:()=>({}),commandMenuOpen:true,phase:null,phaseAt:0,skillView:null,fxNow:null,
     matchMedia:()=>({matches:reduced}),paint(){},playSkillScene:async()=>{},keyOfActor:id=>id,foeImg:()=>({}),
     runDash:async options=>{
       hits++;options.onHit();const visible=context.skillView.foes[0].hp;
@@ -258,10 +260,10 @@ test('C1 imported release aliases and review entry share the changed modules and
   }
 });
 
-test('C1 ranged FX fly once for 250 ms in either direction; reduced motion keeps only the impact',()=>{
+test('C1 ranged FX fly from hand to target before exploding in either direction; reduced motion keeps only the impact',()=>{
   const source=readFileSync(new URL('../src/battle-fx.js',import.meta.url),'utf8')
     .replace(/^import .*;$/gm,'').replace(/^export \{.*\};$/gm,'').replace(/\bexport /g,'');
-  const context=vm.createContext({...fxMapping,SKILL_FX,TEX_KEYS:[],preloadTex(){},performance,
+  const context=vm.createContext({...fxMapping,SKILL_FX,hasSummonMotion,contactMs,drawSpecial,TEX_KEYS:[],preloadTex(){},performance,
     requestAnimationFrame:()=>1,cancelAnimationFrame(){}});
   vm.runInContext(source+`\nE.canvas={};E.stage={style:{}};E.w=900;E.h=500;
     globalThis.run=(action,reduced,mirror)=>{stopBattleFx();E.reduce=reduced;
@@ -269,11 +271,19 @@ test('C1 ranged FX fly once for 250 ms in either direction; reduced motion keeps
         src:mirror?{l:650,t:150,r:750,b:350}:{l:50,t:150,r:150,b:350},
         targets:[{rect:mirror?{l:50,t:150,r:150,b:350}:{l:650,t:150,r:750,b:350}}]});return E.items;};`,context);
   for(const action of ['copperInferno','karmaFracture'])for(const mirror of [false,true]){
-    const items=context.run(action,false,mirror),flight=items.find(i=>typeof i.x==='function');
-    assert.equal(items.length,2,'one projectile and one impact, without the legacy recipe');
-    assert.equal(flight.dur,250);assert.equal(flight.x(0)<flight.x(1),!mirror);
-    assert.ok(flight.y(0)>150&&flight.y(0)<250,'origin stays in the upper body of the measured sprite');
-    assert.equal(items.find(i=>i!==flight).delay,250);
-    const reduced=context.run(action,true,mirror);assert.equal(reduced.length,1);assert.equal(reduced[0].delay,0);
+    const items=context.run(action,false,mirror);
+    const fire=action==='copperInferno';
+    const flights=items.filter(i=>i.tex===(fire?'fx-fire-orb':'fx-c1-kan-mirror-shard-256') && typeof i.x==='function');
+    assert.equal(flights.length,fire?1:3);
+    for (const flight of flights) {
+      assert.equal(flight.delay+flight.dur,contactMs[action]);
+      assert.equal(flight.x(0),mirror?660:140);
+      assert.equal(flight.x(1),mirror?100:700);
+      assert.ok(flight.y(0)>150&&flight.y(0)<250,'origin stays in the upper body of the measured sprite');
+    }
+    assert.equal(items.find(i=>i.tex===(fire?'fx-fire-explosion':'fx-c1-kan-impact-512')).delay,contactMs[action]);
+    assert.ok(!items.some(i=>i.tex?.includes('slash')));
+    const reduced=context.run(action,true,mirror);
+    assert.ok(reduced.length && reduced.every(i=>i.kind==='spr' && !i.delay && typeof i.x==='number'));
   }
 });
