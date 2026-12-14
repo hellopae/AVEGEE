@@ -8,7 +8,7 @@ import {COL_EVENTS} from '../src/z4b-colosseum.js';
 import {ZONE_EVENTS} from '../src/data.js';
 import {COMBAT_SKILLS} from '../src/combat-skills.js';
 import {SKILL_FX} from '../src/combat-skill-assets.js';
-import {hasSummonMotion, summonContacts} from '../src/summon-motion.js';
+import {hasSummonMotion, isStationarySummon, summonContacts} from '../src/summon-motion.js';
 import * as paths from '../src/battle-special.js';
 import * as art from '../src/battle-ultimate.js';
 import {assertModuleRelease} from './helpers/release-imports.mjs';
@@ -37,7 +37,7 @@ test('TV5 ultimate catalogue matches the actual move owners, leaving ordinary at
 
 test('TV5 all edited battle modules and entry point use the new release',()=>{
   for(const name of ['ui','battle-ultimate','battle-fx','battle-special','summon-motion']) {
-    assert.match(assertModuleRelease('src/'+name+'.js',undefined,null,{entry:name==='ui'}),name==='ui'?/-tv5r1c-tv6p-tv6p1b-tv6v$/ : /-tv5r1c(?:-tv6v)?$/);
+    assert.match(assertModuleRelease('src/'+name+'.js',undefined,null,{entry:name==='ui'}),name==='ui'?/-tv5r1c-tv6p-tv6p1b-tv6v-tv6w$/ : /-tv5r1c-tv6v(?:-tv6w)?$/);
   }
 });
 
@@ -55,7 +55,7 @@ const api=vm.runInNewContext(source+`
   E.camera=camera;
   ({playBattleFx,fxAdvance,stopBattleFx,resetFxStats,fxStats,fxIdle,
     reduce:v=>E.reduce=v,items:()=>E.items})`,{
-  ...art,...paths,SKILL_FX,hasSummonMotion,summonContacts,drawSummon(){},ctx,
+  ...art,...paths,SKILL_FX,hasSummonMotion,isStationarySummon,summonContacts,drawSummonPose(){},drawSummon(){},ctx,
   TEX_KEYS:[],preloadTex(){},texCell:()=>null,
   camera:Object.fromEntries(['hitStop','punch','shake'].map(k=>[k,v=>cameraCalls.push([k,v])]))
 });

@@ -76,5 +76,5 @@ test('Only the Cyberhell frontier boss receives the 1.5x battle boost', () => {
 test('TV6-P release covers all aliases and the entry script', () => {
   for (const name of ['ui','battle-dash','battle-foe-size','battle-scale','combat-sprites','pot-souls'])
     assert.match(assertModuleRelease('src/'+name+'.js',undefined,null,{entry:name==='ui'}),
-      ['ui','pot-souls'].includes(name) ? /-tv6p-tv6p1b(?:-tv6v)?$/ : /-tv6p$/);
+      ['ui','pot-souls'].includes(name) ? /-tv6p-tv6p1b(?:-tv6v(?:-tv6w)?)?$/ : name==='combat-sprites' ? /-tv6p-tv6w$/ : /-tv6p$/);
 });

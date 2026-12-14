@@ -1,6 +1,6 @@
 import { ultimateStyles } from './battle-ultimate.js';
 import { arenaMoves, contactMs } from './battle-special.js';
-import { hasSummonMotion, warmSummon } from './summon-motion.js';
+import { hasSummonMotion, isStationarySummon, warmSummon } from './summon-motion.js';
 import { revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
 import {drills,playDrill} from './minigames/station-drills.js';
 import {zoneClaimed,itemRewardText,saveDrillWin,drillRank,drillStatus,allyHp,allyHpMax} from './station-mastery.js';
@@ -4797,7 +4797,18 @@ function openBattle(after) {
       }
       recoilStruck(hits.filter(h=>h.damage>0).map(h=>allyImg(keyOfActor(h.id))), 'boss', contact);
     }
-    return playBattleFx({special,move,contact,src,targets,support,side:enemy?'you':'foe'});
+    const spec = {special,move,contact,src,targets,support,side:enemy?'you':'foe'};
+    if (isStationarySummon(move) && !reduced) {
+      // camera.rectOf removes zoom but keeps the arena's viewport origin.
+      // Only the replacement sprite needs its feet in canvas coordinates.
+      if (hasBattleCamera()) {
+        const r = stage.getBoundingClientRect();
+        spec.poseOrigin = {x:r.left+stage.clientLeft, y:r.top+stage.clientTop};
+      }
+      const visibility = image.style.visibility;
+      spec.onPose = active => { image.style.visibility = active ? 'hidden' : visibility; };
+    }
+    return playBattleFx(spec);
   };
   const dashRoot = () => dash && (dash.side === 'you'
     ? allyImg(dash.key)?.closest('[data-crew-pick]') : foeImg(dash.key)?.closest('.fig.foe'));
@@ -5872,7 +5883,7 @@ function openBattle(after) {
         const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (guard) showHeals(vitalsBefore,reduced ? 0 : 390);
         motionMs = await stageStrike(key,image,hits,{allies:guard,support:guard});
-        if (motionMs && hasSummonMotion(key) && key!=='wukong' && !reduced) image.style.visibility='hidden';
+        if (motionMs && hasSummonMotion(key) && !isStationarySummon(key) && key!=='wukong' && !reduced) image.style.visibility='hidden';
       } else {
         startActionCue(cutMs);
         startMoveFx('you', k, cutMs ? cutMs - 120 : 0, cutMs);

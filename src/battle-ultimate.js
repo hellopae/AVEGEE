@@ -126,7 +126,7 @@ function dragon(c,s,t,h,p,n,base,edge,hot) {
 }
 // fix 2 (owner 14 Dec): the lamp Ryujin breathes a beam of water light from its mouth at every enemy instead of throwing a wedge. Same layered recipe as the "beam" special
 // (battle-special.js): wide soft blue edge, sea-green body, white-hot core, motes streaming along it; water tones.
-const mouthOf = s => ({ x:s.r-s.h*.07, y:s.top+s.h*.33 });
+const mouthOf = s => s.mouth ?? { x:s.r-s.h*.07, y:s.top+s.h*.33 };
 function waterBeam(c,s,targets,h,age,ms) {
   const m = mouthOf(s), ext = unit(1+age/200), power = unit((330-age)/170)*unit((age+270)/90), pulse = .92+.08*Math.sin(ms*.06);
   targets.forEach((b,i) => {

@@ -45,10 +45,15 @@ export function poseFrame(elapsed,frames,durations,loop=false){
 /** The record of `key` for `mode`: a sheet of its own (`<key>:<mode>`, e.g. foe:mob-pret:heavy) first, else the shared sheet `<key>`. */
 export function poseRecord(catalog,key,mode){return catalog&&(catalog[key+':'+mode]||catalog[key]);}
 function recordFor(key,mode){return poseRecord(loadPoseCatalog(),key,mode);}
-export function drawAnimatedSprite(ctx,key,mode,x,y,h,elapsed,face=1){
+export async function warmAnimatedSprite(key,mode){
+ const rec=poseRecord(await whenPoseCatalogReady(),key,mode);
+ if(rec)imageFor(rec.src);
+}
+// A caster may have its own timing and need the exact same cell for a moving FX anchor.
+export function drawAnimatedSprite(ctx,key,mode,x,y,h,elapsed,face=1,poseCell){
  const rec=recordFor(key,mode),anim=rec?.modes?.[mode];if(!anim)return false;
  const image=imageFor(rec.src);if(!image)return false;
- const frame=poseFrame(elapsed,anim.frames,anim.durations,!!anim.loop),s=h/rec.bodyHeight;
+ const frame=poseCell??poseFrame(elapsed,anim.frames,anim.durations,!!anim.loop),s=h/rec.bodyHeight;
  ctx.save();ctx.translate(x,y);ctx.scale(face<0?-1:1,1);
  ctx.drawImage(image,(frame%rec.cols)*rec.frameWidth,Math.floor(frame/rec.cols)*rec.frameHeight,rec.frameWidth,rec.frameHeight,
   -rec.anchor[0]*s,-rec.anchor[1]*s,rec.frameWidth*s,rec.frameHeight*s);ctx.restore();return true;
