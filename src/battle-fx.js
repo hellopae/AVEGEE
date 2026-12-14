@@ -695,11 +695,8 @@ function playSpecial(key, {src, tg, dir}, spec) {
           dur:440,sx:[.45,1.42,'out'],sy:[.25,1,'out'],a:env(.2,.28)});
       }
       if(style?.motif==='mist')spr('fx-common-smoke-dark',{x:t.x,y:t.y,w:h*2,h:h*2,delay:d-140,dur:460,a:env(.2,.24)});
-      spr('fx-common-flash-star-white',{x:t.x,y:t.y,w:h*1.65,h:h*1.65,delay:d,dur:185,a:env(.15,.2)});
-      spr(`fx-common-ring-${hue}`,{x:t.x,y:t.feet,w:h*3,h:h*.86,delay:d,dur:510,sx:[.1,1.25,'out'],sy:[.1,1.25,'out'],a:env(.08,.23)});
+      // TV6-V: the old flash star and thin rings are replaced by soft flare / noise rings inside drawUltimate
     }
-    spr(`fx-common-ring-${hue}`,{x:t.x,y:t.y,w:h*1.65,h:h*1.65,delay:d,dur:390,
-      sx:E.reduce?1:[.18,1.24,'out'],sy:E.reduce?1:[.18,1.24,'out'],a:env(.12,.27)});
     if (spec.numbers!==false && t.dmg>0) {
       // Fan apart labels over the close ally formation. Never move the hit itself.
       const size=clamp(t.h*.67,34,76);

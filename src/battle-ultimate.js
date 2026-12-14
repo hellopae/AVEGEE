@@ -1,3 +1,4 @@
+import {setMaster,glow,wash,flare,ring,beam,puff,embers,smoke,stamp,stampFrom,hash,hotOf,rgb,slashTex,shardTex,batTex,pageTex,dragonHeadTex,beamTex} from './fx-soft.js';
 // Visuals only. Keys are lamp ids, enemy skill ids (including cardless moves), or training ids.
 export const elements = {
   fire:['#ff491b','#ffcd56','orange'], water:['#098efa','#7fffff','blue'],
@@ -94,214 +95,258 @@ export const ultimateStyles = Object.freeze({
   teamJudgment:style('light','seal',12),
 });
 
+// TV6-V: every layer is soft light (outer glow, coloured body, hot core) stamped from the textures in fx-soft.js.
+// Coordinates below are pixels in arena space; `h` is the target body height. Nothing here uses ctx.filter or shadowBlur.
 const tau = Math.PI*2;
 const unit = x => Math.min(1,Math.max(0,x));
 const mix = (a,b,t) => a+(b-a)*t;
 const polar = (a,r) => [r*Math.cos(a),r*Math.sin(a)];
-function ring(c,x,y,r,ratio=1,from=0,to=tau) {
-  c.beginPath(); c.ellipse(x,y,r,r*ratio,0,from,to); c.stroke();
-}
-function shape(c,points,ink) {
-  c.beginPath();
-  for (const [x,y] of points) c.lineTo(x,y);
-  c.closePath(); c.fillStyle=ink; c.fill();
-}
-function seal(c,n,r,color) {
-  ring(c,0,0,r); ring(c,0,0,r*.92);
-  c.beginPath();
-  for(let i=0;i<n;i++) c.lineTo(...polar(tau*i/n,r*.92));
-  c.closePath(); c.stroke();
-  for(let i=0;i<n;i++) {
-    c.rotate(tau/n);
-    shape(c,[[r*.84,0],[r,-.045],[r+.15,0],[r,.045]],color);
-  }
-}
+const rg = (col,a) => { const k = rgb(col); return `rgba(${k[0]},${k[1]},${k[2]},${a})`; };
+const dark = (col,k) => { const v = rgb(col); return '#'+v.map(x=>Math.round(x*k).toString(16).padStart(2,'0')).join(''); };
+const smokeTone = { fire:'#6a3a20', earth:'#6a5238', impact:'#64383c', shadow:'#3a2458', blood:'#4a1c34', frost:'#4a6a8a', water:'#3f6a90', wind:'#4a7a68', light:'#a8905a', cyber:'#1d3a52', lightning:'#2c3560', blade:'#2c4468', void:'#3a1f62' };
+const dust = { fire:1, earth:1, impact:1, shadow:1, blood:1 };
 
-// The leading head and the trailing crests share a path in the attacker's direction.
-function dragon(c,s,t,h,p,n,base,edge) {
-  const dir=Math.sign(t.x-s.x)||1;
-  c.save();
-  c.translate(mix(s.x,t.x,p),mix(s.y,t.y,p)-h*Math.sin(p*Math.PI)*.85);
-  c.scale(dir*h,h);
-  c.lineJoin='round';
-  for(let j=n-1;j>=0;j--) {
-    const y=j*.23;
-    c.beginPath(); c.moveTo(-.3,y-.28);
-    c.bezierCurveTo(-1.1,y-1.55,-2.2,y+1.4,-3.9,y-.65);
-    c.bezierCurveTo(-2.1,y+.6,-1.4,y-1.55,-.3,y-.64);
-    c.fillStyle=base; c.fill(); c.strokeStyle=edge; c.lineWidth=.034; c.stroke();
+// ---- pre-hit paths -----------------------------------------------------------------------------
+function dragon(c,s,t,h,p,n,base,edge,hot) {
+  const dir = Math.sign(t.x-s.x)||1;
+  const hx = mix(s.x,t.x,p), hy = mix(s.y,t.y,p)-h*Math.sin(p*Math.PI)*.85;
+  // body: a chain of soft glows trailing the head along the same arc, thinning toward the tail
+  const len = 26+n*8;
+  for (let j=len;j>=0;j--) {
+    const q = Math.max(0,p-j*.011), bx = mix(s.x,t.x,q), by = mix(s.y,t.y,q)-h*Math.sin(q*Math.PI)*.85+Math.sin(j*.55+p*9)*h*.14*(j/len);
+    const k = 1-j/len, r = h*(.16+.34*k);
+    c.globalAlpha = .55*k+.1; glow(c,bx,by,r*1.5,base,c.globalAlpha);
+    if (j%2===0) glow(c,bx,by,r*.62,hot,.6*k);
   }
-  shape(c,[[-1.3,-.87],[-.5,-.54],[-.27,-.75],[.08,-.4],[.55,-.22],[.59,-.04],[.04,-.08],[.43,.18],[.25,.29],[-.5,.08],[-1.08,.38],[-.78,-.14],[-1.24,-.15],[-.73,-.31]],base);
-  c.stroke();
-  shape(c,[[-.53,-.48],[-1.3,-1.06],[-.72,-.81],[-.87,-1.2],[-.28,-.6]],edge);
-  shape(c,[[-.39,-.41],[.04,-.23],[-.18,-.22]],'white');
-  shape(c,[[.17,-.06],[.29,-.06],[.21,.08]],'white');
-  c.beginPath();c.moveTo(.4,-.18);c.bezierCurveTo(.9,-.8,1.3,.1,1.5,-.74);c.stroke();
-  for(let i=0;i<7;i++) ring(c,-.3-i*.42,.12+.28*Math.sin(i),.25+i*.035,1,-3.2,1);
+  glow(c,hx,hy,h*1.2,base,.65); glow(c,hx,hy,h*.55,hot,.7);
+  c.save(); c.translate(hx,hy); c.scale(dir,1);
+  const w = 256*(h/86), hh = 160*(h/86);
+  stamp(c,dragonHeadTex(base,edge),-w*.12,-hh*.05,w,hh,0,1);
   c.restore();
 }
-
+function rush(c,s,last,h,u,n,base,edge,hot,scan,age) {
+  const fx = mix(s.x,last.x,u), fy = mix(s.y,last.y,u);
+  if (scan) {
+    const wid = n===1 ? h*.7 : h*.4;
+    beam(c,s.x,s.y,fx,fy,wid*1.3,base,.5);
+    beam(c,s.x,s.y,fx,fy,wid*.55,edge,.85);
+    glow(c,fx,fy,wid*1.1,hot,.8);
+    for (let j=0;j<3;j++) { const q = unit(u-j*.12-age*.001); glow(c,mix(s.x,fx,q),mix(s.y,fy,q),h*.22,'#ffffff',.55); }
+    return;
+  }
+  // charge: a few broad ribbons that taper and overlap into a bright wedge, with a hot front
+  const k = Math.min(n,5);
+  for (let i=0;i<k;i++) {
+    const y = (i-(k-1)/2)*h*.23, tail = unit(u*1.15-.12-i*.02);
+    beam(c,mix(s.x,fx,tail*.5),mix(s.y,fy,tail*.5)+y,fx,fy+y*.7,h*(.42-Math.abs(i-(k-1)/2)*.07),i%2?edge:base,.34,'trail');
+  }
+  beam(c,s.x,s.y,fx,fy,h*.2,hot,.5,'trail');
+  glow(c,fx,fy,h*.95,edge,.6); glow(c,fx,fy,h*.45,'#ffffff',.65);
+}
 function grid(c,w,h,p,base,edge) {
-  const step=w/18;
-  c.save(); c.lineWidth=1.6; c.strokeStyle=edge;
-  for(let j=0;j<h/step;j++) {
-    c.beginPath();
-    for(let i=0;i<18;i++) {
-      const seed=Math.sin(i*41+j*73);
-      const x=(i+seed*p*2)*step, y=(j+Math.cos(i+j*3)*p*p*4)*step;
-      c.moveTo(x+seed*p*step,y); c.lineTo(x+step,y+p*step*.33); c.lineTo(x+step,y+step);
-      if(seed>.68) {
-        c.fillStyle=base;
-        c.fillRect(x,y+step*.2,step*(1-p*.6),step*.12);
-        c.fillRect(x+step*.3,y+step*.39,step*.35,step*.05);
-      }
-    }
-    c.stroke();
+  const step = w/18; c.save(); c.lineCap = 'round';
+  c.beginPath();
+  for (let j=0;j<h/step;j++) for (let i=0;i<18;i++) {
+    const seed = Math.sin(i*41+j*73), x = (i+seed*p*2)*step, y = (j+Math.cos(i+j*3)*p*p*4)*step;
+    c.moveTo(x+seed*p*step,y); c.lineTo(x+step,y+p*step*.33); c.lineTo(x+step,y+step);
   }
+  const a0 = c.globalAlpha;
+  for (const [m,al,ink] of [[7,.1,base],[3.2,.22,edge],[1.1,.8,'#ffffff']]) { c.globalAlpha = a0*al; c.lineWidth = m; c.strokeStyle = ink; c.stroke(); }
   c.restore();
+  c.globalCompositeOperation = 'lighter';
 }
 
-// Coordinates below are relative to the visible body, in body heights.
-function emblem(c,motif,n,p,base,edge) {
-  c.lineWidth=.024; c.strokeStyle=edge;
-  if(motif==='seal'||motif==='aegis') {
-    c.rotate(-Math.PI/2); seal(c,n,.93,edge);
-    if(motif==='aegis') {
-      c.rotate(Math.PI/2);
-      c.beginPath();c.moveTo(0,-.66);c.lineTo(.54,-.43);c.quadraticCurveTo(.54,.38,0,.68);
-      c.quadraticCurveTo(-.54,.38,-.54,-.43);c.closePath();
-      c.fillStyle=base+'55';c.fill();c.lineWidth=.055;c.stroke();
-      shape(c,[[0,-.5],[.08,-.06],[.34,0],[.08,.06],[0,.46],[-.08,.06],[-.34,0],[-.08,-.06]],'#fffedc');
+// ---- per-motif emblem at one target --------------------------------------------------------------
+function emblem(c,motif,o) {
+  const {x,y,h,p,a,f,n,i,base,edge,hot,feet} = o, al = f*(o.reduced?.55:1);
+  if (motif==='seal'||motif==='aegis') {
+    ring(c,x,y,h*mix(.8,1.12,unit(a/250)),edge,al*.9,1,a*.0012,i+5);
+    ring(c,x,y,h*.7,base,al*.75,1,-a*.0016,i+7);
+    for (let j=0;j<n;j++) { const [px,py] = polar(tau*j/n+a*.0012,h*.92); glow(c,x+px,y+py,h*.13,hot,al*.9); }
+    if (motif==='aegis') {
+      c.save(); c.translate(x,y); c.scale(h,h);
+      const path = () => { c.beginPath(); c.moveTo(0,-.66); c.lineTo(.54,-.43); c.quadraticCurveTo(.54,.38,0,.68); c.quadraticCurveTo(-.54,.38,-.54,-.43); c.closePath(); };
+      const g = c.createRadialGradient(0,-.05,0,0,-.05,.72); g.addColorStop(0,'rgba(255,250,225,.6)'); g.addColorStop(.6,rg(base,.3)); g.addColorStop(1,rg(base,0));
+      c.globalAlpha = al; c.fillStyle = g; path(); c.fill();
+      c.lineJoin = 'round';
+      for (const [w,k,ink] of [[.14,.1,base],[.06,.3,edge],[.018,.95,'#ffffff']]) { c.globalAlpha = al*k; c.lineWidth = w; c.strokeStyle = ink; path(); c.stroke(); }
+      c.restore();
+      flare(c,x,y,h*.8,'#fffedc',al);
     }
-  } else if(motif==='chains') {
-    for(let j=0;j<n;j++) {
-      c.save();c.rotate((j-(n-1)/2)*.55);c.lineWidth=.044;
-      for(let i=-6;i<=6;i++) {
-        const x=i*.245+Math.sign(i)*p*.72;
-        c.strokeStyle=base;ring(c,x,0,.18,i%2?.58:.23);
-        c.strokeStyle=edge;ring(c,x,-.024,.16,i%2?.52:.16,3.1,5.9);
+  } else if (motif==='chains') {
+    for (let j=0;j<n;j++) {
+      const ang = (j-(n-1)/2)*.55, ca = Math.cos(ang), sa = Math.sin(ang);
+      beam(c,x-ca*h*1.7,y-sa*h*1.7,x+ca*h*1.7,y+sa*h*1.7,h*.1,edge,al*.35);
+      for (let k=-6;k<=6;k++) {
+        const d = h*(k*.245+Math.sign(k)*p*.72), px = x+ca*d, py = y+sa*d;
+        ring(c,px,py,h*.19,k%2?edge:base,al*.9,k%2?.62:.3,ang+(k%2?Math.PI/2:0),k+j);
+        glow(c,px,py,h*.12,hot,al*.4);
       }
+    }
+  } else if (motif==='spears'||motif==='pillars') {
+    const spear = motif==='spears';
+    c.save(); c.translate(x,y); if (spear) c.rotate(.42);
+    for (let j=0;j<n;j++) {
+      const px = (j-(n-1)/2)*h*.45, tipY = spear ? h*(.5-(1-p)*.72-Math.abs(px/h)*.23) : feet-y;
+      const w = spear ? h*.2 : h*.7*(1-.35*unit(a/420));
+      c.globalCompositeOperation = 'lighter';
+      beam(c,px,-h*3.2,px,tipY,w*1.9,base,al*.6);
+      beam(c,px,-h*3.2,px,tipY,w*.8,edge,al*.9);
+      beam(c,px,-h*3.2,px,tipY,w*.3,'#ffffff',al);
+      glow(c,px,tipY,w*1.3,hot,al*.9); flare(c,px,tipY,w*1.7,edge,al*.7);
+    }
+    c.restore();
+    if (!spear) embers(c,{x,y:feet,t:a,n:16,seed:i+3,col:hot,arc:[-2.1,-1.05],v:[260,640],g:-120,drag:1.4,life:[420,820],size:[14,3],spread:h*.9,delay:160,a:al});
+  } else if (motif==='coil') {
+    for (let j=0;j<n;j++) {
+      const ang = .13*(j+1), cs = Math.cos(ang), sn = Math.sin(ang), rx = h*(1.27-.48*p), ry = rx*.32, oy = (j-(n-1)/2)*.33*h, th0 = p*4+j;
+      for (let k=0;k<44;k++) {
+        const u = k/44, t = th0+u*5.85, ex = Math.cos(t)*rx, ey = Math.sin(t)*ry+oy;
+        const sz = h*.24*(.25+.75*Math.sin(u*Math.PI)**.7)*(.6+.4*u), px = x+ex*cs-ey*sn, py = y+ex*sn+ey*cs;
+        glow(c,px,py,sz,j%2?edge:base,al*(.25+.7*u));
+        if (k%3===0) glow(c,px,py,sz*.45,hot,al*.55*u);
+      }
+    }
+  } else if (motif==='echo') {
+    for (let j=0;j<n;j++) ring(c,x,y,h*(.25+p*1.55+j*.33),j%2?edge:base,al*(1-j/(n+1))*.85,1,j*.7,j+2);
+  } else if (motif==='mist'||motif==='clouds') {
+    for (let j=0;j<n;j++) {
+      const [px,py] = polar(tau*j/n+(motif==='clouds'?a*.002:0),h*(.28+p*.86));
+      puff(c,x+px,y+py,h*.62,j%2?edge:base,al*.7,j+a*.001,j);
+      glow(c,x+px,y+py,h*.3,hot,al*.4);
+    }
+  } else if (motif==='palm') {
+    c.save(); c.translate(x,y); c.rotate(-.42); c.translate(0,h*(.43-p*.55));
+    for (let j=0;j<5;j++) {
+      const sx = (j-2)*h*.17, tx = (j-2)*h*.34, ty = -h*(1.13-.16*(j-2)**2*.5)-h*.3;
+      beam(c,sx,0,tx,ty,h*.4,base,al*.55,'ray'); beam(c,sx,0,tx,ty,h*.15,'#ffffff',al*.8,'ray');
+    }
+    glow(c,0,h*.17,h*.95,base,al*.8); glow(c,0,h*.17,h*.5,hot,al); c.restore();
+  } else if (motif==='cross'||motif==='cleave') {
+    const t = slashTex(edge);
+    for (let j=0;j<n;j++) for (const sign of motif==='cross'?[-1,1]:[-1]) {
+      const reveal = unit(a/120), ang = sign*(.77+j*.1), oy = (j-(n-1)/2)*.18*h;
+      c.save(); c.translate(x,y+oy); c.rotate(ang); if (sign>0) c.scale(1,-1);
+      if (t) { c.globalAlpha = al*.85; c.drawImage(t,-h*2.2*reveal,-h*.36,h*4.4*reveal+1,h*.72); }
       c.restore();
     }
-  } else if(motif==='spears'||motif==='pillars') {
-    const spear=motif==='spears';
-    if(spear)c.rotate(.42);
-    for(let i=0;i<n;i++) {
-      const x=(i-(n-1)/2)*.45, y=.5-(1-p)*.72-Math.abs(x)*.23;
-      const w=spear ? .053 : .19;
-      c.fillStyle=base;c.fillRect(x-w,-3,w*2,3+y);
-      c.fillStyle='#fff9da';c.fillRect(x-w*.48,-3,w*.96,3+y);
-      if(spear) shape(c,[[x,y+.24],[x-.17,y-.32],[x,y-.21],[x+.17,y-.32]],edge);
-    }
-  } else if(motif==='coil'||motif==='echo'||motif==='mist'||motif==='clouds') {
-    for(let i=0;i<n;i++) {
-      if(motif==='coil') {
-        c.rotate(.13); c.lineWidth=.07;
-        ring(c,0,(i-(n-1)/2)*.33,1.27-.48*p,.32,p*4+i,p*4+i+5.85);
-      } else if(motif==='echo') ring(c,0,0,.25+p*1.55+i*.33);
-      else {
-        const [x,y]=polar(tau*i/n,.28+p*.86);
-        c.fillStyle=base+'66';ring(c,x,y,.44,.87,i,i+5.4);c.fill();ring(c,x,y,.24,.87,i+2,i+6);
-      }
-    }
-  } else if(motif==='palm') {
-    c.rotate(-.42);c.translate(0,.43-p*.55);c.lineCap='round';c.lineWidth=.17;
-    for(let i=0;i<n;i++) {
-      c.beginPath();c.moveTo((i-2)*.17,0);c.lineTo((i-2)*.31,-1.13+.16*(i-2)**2);c.stroke();
-    }
-    c.fillStyle=base;ring(c,0,.17,.48,1.11);c.fill();c.lineWidth=.04;ring(c,0,.17,.32);
-  } else if(motif==='cross'||motif==='cleave') {
-    for(let i=0;i<n;i++) for(const sign of motif==='cross'?[-1,1]:[-1]) {
-      c.save();c.rotate(sign*(.77+i*.1));c.translate(0,(i-(n-1)/2)*.18);
-      shape(c,[[-1.9,0],[.34,-.105],[1.9,0],[-.3,.082]],base);
-      shape(c,[[-1.75,0],[0,-.04],[1.8,0],[0,.025]],'white');c.restore();
-    }
-  } else if(motif==='mask') {
-    for(let i=0;i<(n===3?3:1);i++) {
+    flare(c,x,y,h*1.05,edge,al*.85*unit(1-a/300));
+  } else if (motif==='mask') {
+    for (let j=0;j<(n===3?3:1);j++) {
       c.save();
-      if(n===3){c.translate((i-1)*.95,i===1 ? -.55 : 0);c.scale(.65,.65);}
-      for(const sign of [-1,1]) {
-        c.save();c.scale(sign,1);c.translate(n===2?p*.56:0,0);
-        shape(c,[[0,-.28],[.78,-.59],[.64,.21],[.33,.32],[0,.12]],'#180f39');c.stroke();
-        shape(c,[[.08,.07],[.61,-.22],[.37,.09]],edge);c.restore();
+      c.translate(x+(n===3?(j-1)*.95*h:0),y+(n===3&&j===1?-.55*h:0)); const sc = (n===3?.65:1)*h; c.scale(sc,sc);
+      for (const sign of [-1,1]) {
+        c.save(); c.scale(sign,1); c.translate(n===2?p*.56:0,0);
+        const path = () => { c.beginPath(); c.moveTo(0,-.28); c.lineTo(.78,-.59); c.quadraticCurveTo(.8,-.2,.64,.21); c.quadraticCurveTo(.5,.34,.33,.32); c.lineTo(0,.12); c.closePath(); };
+        c.globalCompositeOperation = 'source-over';
+        const g = c.createLinearGradient(0,-.5,.7,.3); g.addColorStop(0,'#2a1650'); g.addColorStop(1,'#0e0820'); c.globalAlpha = al*.92; c.fillStyle = g; path(); c.fill();
+        c.globalCompositeOperation = 'lighter'; c.lineJoin = 'round';
+        for (const [w,k,ink] of [[.12,.12,edge],[.05,.35,edge],[.016,.95,'#ffffff']]) { c.globalAlpha = al*k; c.lineWidth = w; c.strokeStyle = ink; path(); c.stroke(); }
+        c.restore();
       }
-      c.restore();
+      c.restore(); flare(c,x+(n===3?(j-1)*.95*h:0),y+(n===3&&j===1?-.55*h:0)-h*.05,h*.4*(n===3?.65:1),edge,al*.7);
     }
-  } else if(['shards','orbit','spikes','pages','restore','bats'].includes(motif)) {
-    for(let i=0;i<n;i++) {
-      c.save();
-      const a=tau*i/n+p;
-      if(motif==='spikes') {
-        c.translate(0,.46);c.rotate((i/(n-1)-.5)*2.7-Math.PI/2);c.scale(.6+.4*p,.8);
-      } else if(motif==='restore') c.translate(Math.sin(a)*.83,1-p*2);
-      else {c.translate(...polar(a,.56+p*1.15));if(motif!=='bats')c.rotate(a);}
-      if(motif==='pages') {
-        c.fillStyle=base;c.fillRect(-.22,-.31,.44,.62);c.strokeRect(-.22,-.31,.44,.62);
-        c.fillStyle=edge;for(let j=0;j<4;j++)c.fillRect(-.15,j*.1-.19,.26,.028);
-      } else if(motif==='bats') {
-        shape(c,[[-.48,-.23],[-.08,-.08],[0,-.17],[.08,-.08],[.48,-.23],[.28,.09],[.1,.06],[0,.22],[-.1,.06],[-.28,.09]],'#150927');c.stroke();
-      } else if(motif==='orbit') {
-        ring(c,0,0,.98,.98,.1,2);c.fillStyle=base;ring(c,0,0,.135);c.fill();
-      } else {
-        const size=motif==='spikes'?1.23+.68*Math.sin(i*7)**2:.41;
-        shape(c,[[-.22,0],[.12,-.13],[size,0],[.02,.12]],base);
-        shape(c,[[.02,0],[.12,-.13],[size,0]],edge);
-      }
-      c.restore();
+  } else if (motif==='shards') {
+    const t = shardTex(edge);
+    for (let j=0;j<n;j++) {
+      const ang = tau*j/n+p, [px,py] = polar(ang,h*(.56+p*1.15)), sz = h*(.62+.2*hash(j,1));
+      stamp(c,t,x+px,y+py,sz,sz,ang+1.2,al);
+      flare(c,x+px,y+py,sz*.45,hot,al*.6*(.5+.5*Math.sin(a*.03+j)));
+    }
+  } else if (motif==='orbit') {
+    for (let j=0;j<n;j++) {
+      const ang = tau*j/n+p*1.6, rad = h*(.56+p*1.15);
+      for (let k=9;k>=0;k--) { const [px,py] = polar(ang-k*.075,rad); glow(c,x+px,y+py,h*.16*(1-k/12),k?edge:hot,al*(1-k/10)*.8); }
+      const [hx,hy] = polar(ang,rad); glow(c,x+hx,y+hy,h*.3,base,al); glow(c,x+hx,y+hy,h*.14,'#ffffff',al);
+    }
+  } else if (motif==='spikes') {
+    const t = beamTex(edge,'ray'), t2 = beamTex('#ffffff','ray');
+    for (let j=0;j<n;j++) {
+      const ang = (n>1?j/(n-1)-.5:0)*2.7-Math.PI/2, len = h*(1.23+.68*Math.sin(j*7)**2)*(.6+.4*p)*1.15;
+      stampFrom(c,t,x,y+h*.46,len,h*.34,ang,al*.9); stampFrom(c,t2,x,y+h*.46,len*.8,h*.12,ang,al*.8);
+    }
+    glow(c,x,y+h*.46,h*.7,base,al*.7);
+  } else if (motif==='pages') {
+    for (let j=0;j<n;j++) {
+      const ang = tau*j/n+p, [px,py] = polar(ang,h*(.56+p*1.15));
+      glow(c,x+px,y+py,h*.4,edge,al*.5);
+      c.globalCompositeOperation = 'source-over';
+      stamp(c,pageTex(edge),x+px,y+py,h*.5,h*.69,ang,al); c.globalCompositeOperation = 'lighter';
+    }
+  } else if (motif==='restore') {
+    wash(c,x,y,h*.8,h*1.5,edge,al*.35);
+    embers(c,{x,y:y+h*.45,t:a,n:n*5,seed:i+9,col:edge,arc:[-2.0,-1.1],v:[90,260],g:-90,drag:.8,life:[500,900],size:[22,6],spread:h*.6,delay:220,a:al,streak:.2});
+    ring(c,x,feet,h*(.5+unit(a/300)*1.1),edge,al*.8,.26,0,i+11);
+  } else if (motif==='bats') {
+    for (let j=0;j<n;j++) {
+      const ang = tau*j/n+p, [px,py] = polar(ang,h*(.56+p*1.15)); glow(c,x+px,y+py,h*.4,base,al*.35);
+      c.globalCompositeOperation = 'source-over'; stamp(c,batTex(edge),x+px,y+py,h*.78,h*.39*(.7+.3*Math.sin(a*.04+j*2)),Math.sin(a*.03+j)*.2,al); c.globalCompositeOperation = 'lighter';
     }
   }
 }
 
 export function drawUltimate(c,style,s,targets,hits,ms,w,H,boss,reduced) {
-  const {theme,motif,count:n}=style, [base,edge]=elements[theme];
-  const age=ms-hits[0], t=targets[0], h=Math.min(H*.2,Math.max(H*.102,t.h));
+  const {theme,motif,count:n} = style, [base,edge] = elements[theme], hot = hotOf(edge,.7);
+  const age = ms-hits[0], t = targets[0], h = Math.min(H*.2,Math.max(H*.102,t.h));
   if (!reduced && age>=-440 && age<100) {
-    const charge=unit((age+440)/280)*unit((100-age)/140);
-    c.fillStyle='#08051b';c.globalAlpha=charge*.38;c.fillRect(0,0,w,H);
-    c.save();c.translate(s.x,s.y);c.scale(h,h);c.rotate(ms*.003);
-    const aura=c.createRadialGradient(0,0,.26,0,0,1.21);
-    aura.addColorStop(0,base+'00');aura.addColorStop(.45,base+'96');aura.addColorStop(1,base+'00');
-    c.globalAlpha=charge;c.fillStyle=aura;c.fillRect(-1.21,-1.21,2.42,2.42);
-    c.globalAlpha=charge*.86;c.lineWidth=.023;c.strokeStyle=edge;seal(c,8,1.25-.56*charge,base);c.restore();
+    const charge = unit((age+440)/280)*unit((100-age)/140), u = unit((age+440)/340);
+    c.fillStyle = '#08051b'; c.globalAlpha = charge*.38; c.fillRect(0,0,w,H);
+    c.globalCompositeOperation = 'lighter';
+    wash(c,s.x,s.feet,h*1.8,h*.5,base,charge*.7);
+    glow(c,s.x,s.y,h*(1.55+.15*Math.sin(ms*.02)),base,charge*.6); glow(c,s.x,s.y,h*.8,edge,charge*.85); glow(c,s.x,s.y,h*.34,'#ffffff',charge*.7);
+    ring(c,s.x,s.y,h*(2.2-1.15*u),edge,charge*.8,1,ms*.0015,2);
+    ring(c,s.x,s.feet,h*(2.7-1.4*u),base,charge*.7,.28,0,4);
+    const rt = beamTex(edge,'ray');
+    for (let j=0;j<8;j++) stampFrom(c,rt,s.x,s.y,h*(2.4-1.0*u),h*.2,ms*.0007+j*tau/8,charge*.4);
+    c.globalCompositeOperation = 'source-over';
   }
+  c.globalCompositeOperation = 'lighter';
   if (!reduced && motif==='grid') {
-    c.globalAlpha=unit((age+240)/260)*unit((500-age)/340)*.52;
-    const shatter=unit((age+20)/410);
+    c.globalAlpha = unit((age+240)/260)*unit((500-age)/340)*.6;
+    const shatter = unit((age+20)/410);
     grid(c,w,H,theme==='void'?shatter:1-shatter,base,edge);
   }
   if (!reduced && age>=-270 && age<330 && ['dragon','scan','rush'].includes(motif)) {
-    const u=unit(1+age/270), last=targets.reduce((a,b)=>Math.abs(b.x-s.x)>Math.abs(a.x-s.x)?b:a);
-    c.globalAlpha=unit(u*3)*unit((330-age)/220);
-    if(motif==='dragon') dragon(c,s,last,h,u,n,base,edge);
-    if(motif==='scan'||motif==='rush') {
-      c.lineWidth=n===1?h*.23:h*.032;
-      for(let i=0;i<n;i++) {
-        const y=(i-(n-1)/2)*h*.19;
-        c.strokeStyle=i%2?edge:base;c.beginPath();c.moveTo(s.x,s.y+y);
-        c.lineTo(mix(s.x,last.x,u),mix(s.y,last.y,u)+y);c.stroke();
-      }
-    }
+    const u = unit(1+age/270), last = targets.reduce((a,b)=>Math.abs(b.x-s.x)>Math.abs(a.x-s.x)?b:a);
+    setMaster(unit(u*3)*unit((330-age)/220));
+    if (motif==='dragon') dragon(c,s,last,h,u,n,base,edge,hot);
+    else rush(c,s,last,h,u,n,base,edge,hot,motif==='scan',age);
+    setMaster(1);
   }
+  const tone = dark(base,.3);
   targets.forEach((b,i)=>{
-    const a=ms-hits[i];
-    if(a<0||a>555)return;
-    const f=unit((555-a)/390), grow=reduced ? .54 : 1-(1-unit(a/385))**3;
-    c.save();c.translate(b.x,b.y);c.scale(h,h);
-    // Tapered radial streaks, a white inner lip, then a fading elemental ground print.
-    c.globalAlpha=f*(reduced ? .25 : boss ? .83 : .68);
-    c.save();c.rotate(.013*i+.2*grow);
-    const rays=reduced?6:boss?23:16;
-    for(let j=0;j<rays;j++) {
-      c.rotate(tau/rays);
-      const r=(.56+grow*(boss?1.86:1.36))*(.66+.34*Math.sin(j*41)**2);
-      shape(c,[[r*.31,0],[r*.54,.034],[r,0],[r*.54,-.018]],j%3?edge:base);
+    const a = ms-hits[i];
+    if (a<0||a>640) return;
+    const f = unit((640-a)/460), fast = unit((240-a)/240), grow = reduced ? .54 : 1-(1-unit(a/385))**3, k = boss?1.25:1;
+    if (reduced) {
+      wash(c,b.x,b.feet,h*2,h*.55,base,f*.3); flare(c,b.x,b.y,h*1.1,edge,f*.3);
+      ring(c,b.x,b.y,h*1.1,edge,f*.25,1,0,i+1);
+      emblem(c,motif==='grid'&&theme==='cyber'?'restore':motif,{x:b.x,y:b.y,h,feet:b.feet,p:.54,a,f,n,i,base,edge,hot,reduced:true});
+      return;
     }
-    c.restore();
-    c.lineWidth=.045;c.strokeStyle=base;ring(c,0,0,.4+grow*1.31);
-    c.lineWidth=.016;c.strokeStyle='#fffada';ring(c,0,0,.36+grow*1.31);
-    c.strokeStyle=edge;ring(c,0,(b.feet-b.y)/h,.45+grow*1.26,.24);
-    c.globalAlpha=f*(reduced ? .53 : .96);
-    emblem(c,motif==='grid'&&theme==='cyber'?'restore':motif,n,reduced ? .54 : unit((a+56)/380),base,edge);
-    c.restore();
+    // floor: the element lights the ground under the hit and the glow lingers
+    wash(c,b.x,b.feet,h*(2.0+grow*1.1)*k,h*(.58+grow*.28)*k,base,f*.7);
+    wash(c,b.x,b.feet,h*1.1*k,h*.28*k,hot,f*.4);
+    // flash / bloom
+    glow(c,b.x,b.y,h*(.7+grow*.5)*k,'#ffffff',fast*.3);
+    flare(c,b.x,b.y,h*(1.0+grow*1.3)*k,edge,fast*.45+f*.05);
+    // shock rings: one standing, one on the floor
+    ring(c,b.x,b.y,h*(.35+grow*1.45)*k,base,f*.9,1,.2*i,i+1);
+    ring(c,b.x,b.feet,h*(.5+grow*2.1)*k,edge,f*.8,.26,0,i+3);
+    // radiant shafts (tapered, soft) instead of polygons
+    const rays = boss?20:14, t1 = beamTex(edge,'ray'), t0 = beamTex(base,'ray');
+    for (let j=0;j<rays;j++) {
+      const len = h*(.6+grow*(boss?2.3:1.6))*(.62+.38*Math.sin(j*41)**2), ang = tau*j/rays+.2*grow+.013*i;
+      stampFrom(c,j%3?t1:t0,b.x,b.y,len,h*(.13+.1*hash(j,8))*k,ang,f*(boss?.78:.62));
+    }
+    emblem(c,motif==='grid'&&theme==='cyber'?'restore':motif,{x:b.x,y:b.y,h,feet:b.feet,p:unit((a+56)/380),a,f:unit((600-a)/420),n,i,base,edge,hot,boss});
+    // sparks that live: shrink, cool, streak along their motion
+    const share = Math.max(1,targets.length);
+    embers(c,{x:b.x,y:b.y,t:a,n:Math.floor((boss?40:28)/share*1.4),seed:i*13+1,col:edge,v:[160,640],drag:2.4,g:220,life:[380,760],size:[h*.22,h*.04],streak:.8,a:1});
+    embers(c,{x:b.x,y:b.y+h*.1,t:a,n:Math.floor(10/share+3),seed:i*7+5,col:base,v:[40,220],drag:1.2,g:-40,life:[520,900],size:[h*.2,h*.05],streak:0,a:.8});
+    // rising smoke / dust
+    smoke(c,{x:b.x,y:b.feet,t:a,n:dust[theme]?4:2,col:smokeTone[theme]||tone,r:h*.55,rise:h*.9,a:dust[theme]?.2:.12,spread:h*.7,delay:150,life:[520,900]});
+    c.globalCompositeOperation = 'lighter';
   });
+  c.globalCompositeOperation = 'source-over';
 }

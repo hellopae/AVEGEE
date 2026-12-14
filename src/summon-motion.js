@@ -1,6 +1,7 @@
 // Draw helpers in the battle FX layer, in the same coordinate system and on the
 // same clock as their hit rings and numbers. No clone can issue a combat action.
 import { revisedImageUrl } from './asset-preload.js';
+import { setMaster, beam, glow, puff, embers } from './fx-soft.js';
 import { drawAnimatedSprite, whenPoseCatalogReady, poseRecord } from './combat-sprites.js?v=night-v1';
 
 const sheets = {
@@ -34,32 +35,26 @@ export function drawSummon(ctx, key, src, targets, hits, ms) {
     const y = from.feet+(t.feet-from.feet)*p - h*arc
       + (count>targets.length ? spread*h*.53*p : 0);
     ctx.save();
-    ctx.globalAlpha = clamp((hits[n]+420-ms)/230)*(i ? .87 : 1);
-    ctx.fillStyle = clones?'#ffce62':'#8aefff';
+    const fade = clamp((hits[n]+420-ms)/230)*(i ? .87 : 1);
+    const tint = clones ? '#ffce62' : '#8aefff', hot = clones ? '#fff0b8' : '#e6ffff';
+    // TV6-V: soft ribbons and billowing light instead of hard lines and outlined lobes
+    ctx.globalCompositeOperation = 'lighter'; setMaster(fade);
     if (u>0 && u<1) {
-      const trail = ctx.createLinearGradient(x-h*1.65,0,x,0);
-      trail.addColorStop(0,'transparent');
-      trail.addColorStop(1,ctx.fillStyle);
-      ctx.fillStyle = trail;
-      for(let j=0;j<5;j++) ctx.fillRect(x-h*(1.6-j*.11),y-h*(.16+j*.17),h*(1.6-j*.11),h*.026);
+      beam(ctx,x-h*2.1,y-h*.5,x,y-h*.5,h*.62,tint,.38,'trail');
+      beam(ctx,x-h*1.7,y-h*.35,x,y-h*.35,h*.3,hot,.5,'trail');
+      glow(ctx,x,y-h*.5,h*.62,tint,.5);
+      embers(ctx,{x:x-h*.3,y:y-h*.45,t:Math.max(0,ms-(hits[n]-480)),n:10,seed:n*5+i,col:hot,v:[40,180],arc:[Math.PI*.7,Math.PI*1.3],g:-30,drag:1.6,life:[260,520],size:[h*.16,h*.03],spread:h*.35,a:.8,streak:.3});
     }
     if ((flight||clones) && ms<hits[n]+200) {
-      // Rolling lobes trail the actual body, including the short hops between foes.
-      ctx.save();
+      // Rolling billows trail the actual body, including the short hops between foes.
       for(let j=0;j<5;j++) {
-        const r=h*(.27-j*.032), wave=Math.sin(ms*.016+j);
-        ctx.fillStyle=flight?(j%2?'#ff5921ad':'#ffc530c0'):'#ffebbf80';
-        ctx.strokeStyle=flight?'#ffe89e':'#fff6d5'; ctx.lineWidth=h*.021;
+        const r=h*(.3-j*.03), wave=Math.sin(ms*.016+j);
         const cx=x-h*(.3+j*.25), cy=y-h*(.27+.09*wave);
-        ctx.beginPath();
-        ctx.moveTo(cx+r,cy);
-        ctx.bezierCurveTo(cx-r,cy-r*2,cx-r,cy+r*1.5,cx-4*r,cy-r*wave);
-        ctx.bezierCurveTo(cx-r*2,cy+r*1.4,cx+r,cy+r,cx+r,cy);
-        ctx.fill();ctx.stroke();
-        ctx.beginPath();ctx.arc(cx,cy,r*.5,0,Math.PI*1.55);ctx.stroke();
+        puff(ctx,cx,cy,r*1.9,flight?(j%2?'#ff5921':'#ffc530'):'#ffebbf',.78,ms*.002+j,j);
+        glow(ctx,cx,cy,r*1.1,flight?'#ffe89e':'#fff6d5',.4);
       }
-      ctx.restore();
     }
+    setMaster(1); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = fade;
     drawAnimatedSprite(ctx,sheets[key],'attack',x,y,h,Math.max(0,ms-hits[n]+320),-1);
     ctx.restore();
   }
