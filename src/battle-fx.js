@@ -696,7 +696,7 @@ function playSpecial(key, {src, tg, dir}, spec) {
         spr('fx-club-dust',{x:lerp(src.x,t.x,k),y:lerp(src.feet,t.feet,k),w:h,h,delay:d-240*(1-k),
           dur:440,sx:[.45,1.42,'out'],sy:[.25,1,'out'],a:env(.2,.28)});
       }
-      if(style?.motif==='mist')spr('fx-common-smoke-dark',{x:t.x,y:t.y,w:h*2,h:h*2,delay:d-140,dur:460,a:env(.2,.24)});
+      // fix 1: the dark smoke sprite behind the Wukong clones is gone: their smoke is the orange magic smoke drawn in summon-motion.js / battle-ultimate.js
       // TV6-V: the old flash star and thin rings are replaced by soft flare / noise rings inside drawUltimate
     }
     if (spec.numbers!==false && t.dmg>0) {

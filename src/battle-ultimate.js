@@ -3,7 +3,7 @@ import {warmColorTasks,setMaster,glow,wash,flare,ring,beam,puff,embers,smoke,sta
 export const elements = {
   fire:['#ff491b','#ffcd56','orange'], water:['#098efa','#7fffff','blue'],
   lightning:['#4d63ff','#c5faff','blue'], shadow:['#8224dc','#fa95ff','violet'],
-  light:['#ff9824','#fff597','gold'], wind:['#00ba88','#bcffcf','green'],
+  light:['#ff9824','#fff597','gold'], orange:['#ff8a1f','#ffd27a','orange'], wind:['#00ba88','#bcffcf','green'],
   earth:['#be6131','#ffdf84','gold'], cyber:['#008bd6','#51fff5','green'],
   blade:['#387bfb','#ddffff','blue'], impact:['#ec2736','#ffb659','orange'],
   blood:['#a30944','#ff91ad','violet'], frost:['#2456fb','#7edbff','blue'],
@@ -15,7 +15,7 @@ export const ultimateStyles = Object.freeze({
   hanuman:style('fire','clouds',5),
   kumanthong:style('light','aegis',8),
   yomathat:style('fire','cleave',2),
-  wukong:style('light','mist',3),
+  wukong:style('orange','mist',3),
   liangang:style('earth','chains',2),
   ryujin:style('water','dragon',1),
   musashi:style('blade','cross',2),
@@ -43,7 +43,7 @@ export const ultimateStyles = Object.freeze({
   featherGale:style('wind','wings',9),
   thornStorm:style('earth','spikes',11),
   shackleBreaker:style('impact','chains',1),
-  hairClones:style('light','mist',5),
+  hairClones:style('orange','mist',5),
   staffSweep:style('impact','orbit',10),
   gateSmash:style('earth','pillars',2),
   sealedWeight:style('earth','chains',3),
@@ -103,7 +103,7 @@ const mix = (a,b,t) => a+(b-a)*t;
 const polar = (a,r) => [r*Math.cos(a),r*Math.sin(a)];
 const rg = (col,a) => { const k = rgb(col); return `rgba(${k[0]},${k[1]},${k[2]},${a})`; };
 const dark = (col,k) => { const v = rgb(col); return '#'+v.map(x=>Math.round(x*k).toString(16).padStart(2,'0')).join(''); };
-const smokeTone = { fire:'#6a3a20', earth:'#6a5238', impact:'#64383c', shadow:'#3a2458', blood:'#4a1c34', frost:'#4a6a8a', water:'#3f6a90', wind:'#4a7a68', light:'#a8905a', cyber:'#1d3a52', lightning:'#2c3560', blade:'#2c4468', void:'#3a1f62' };
+const smokeTone = { fire:'#6a3a20', earth:'#6a5238', impact:'#64383c', shadow:'#3a2458', blood:'#4a1c34', frost:'#4a6a8a', water:'#3f6a90', wind:'#4a7a68', light:'#a8905a', orange:'#d9893c', cyber:'#1d3a52', lightning:'#2c3560', blade:'#2c4468', void:'#3a1f62' };
 const dust = { fire:1, earth:1, impact:1, shadow:1, blood:1 };
 
 // ---- pre-hit paths -----------------------------------------------------------------------------
@@ -293,9 +293,17 @@ export function drawUltimate(c,style,s,targets,hits,ms,w,H,boss,reduced) {
     c.fillStyle = '#08051b'; c.globalAlpha = charge*.38; c.fillRect(0,0,w,H);
     c.globalCompositeOperation = 'lighter';
     wash(c,s.x,s.feet,h*1.8,h*.5,base,charge*.7);
+    if (motif==='mist') {   // blowing the fur: warm orange magic smoke curls around the caster and tufts of fur fly toward the enemies; no dome, no rings
+      for (let j=0;j<6;j++) {
+        const an = tau*j/6+ms*.004, r = h*(.2+.6*u*(.6+.4*hash(j,2)));
+        puff(c,s.x+Math.cos(an)*r*1.1,s.y-h*.1+Math.sin(an)*r*.6,h*.5*(.5+u*.5),j%2?'#ff9a3c':'#ffb25a',charge*.5,j+ms*.001,j);
+      }
+      glow(c,s.x,s.y-h*.1,h*.7,'#ff9a3c',charge*.3);
+      embers(c,{x:s.x,y:s.y-h*.1,t:Math.max(0,age+440),n:18,seed:3,col:'#ffd27a',v:[60,300],g:-30,drag:1.5,life:[320,640],size:[h*.12,h*.03],spread:h*.35,a:.85,streak:.2});
+    } else
     if (motif==='wave') { glow(c,s.x,s.y,h*.9,base,charge*.4); glow(c,s.x,s.y,h*.4,edge,charge*.6); } else
     glow(c,s.x,s.y,h*(1.55+.15*Math.sin(ms*.02)),base,charge*.6); glow(c,s.x,s.y,h*.8,edge,charge*.85); glow(c,s.x,s.y,h*.34,'#ffffff',charge*.7);
-    if (motif!=='wave') {   // the sword-wave gathers light at the blade only: no domes, no rings, no star of rays
+    if (motif!=='wave'&&motif!=='mist') {   // the sword-wave gathers light at the blade only: no domes, no rings, no star of rays
       ring(c,s.x,s.y,h*(2.2-1.15*u),edge,charge*.8,1,ms*.0015,2);
       ring(c,s.x,s.feet,h*(2.7-1.4*u),base,charge*.7,.28,0,4);
       const rt = beamTex(edge,'ray');
@@ -317,7 +325,7 @@ export function drawUltimate(c,style,s,targets,hits,ms,w,H,boss,reduced) {
     else rush(c,s,last,h,u,n,base,edge,hot,motif==='scan',age);
     setMaster(1);
   }
-  const tone = dark(base,.3), inten = (({light:.72,fire:.9,earth:.88})[theme]||.95)*((motif==='aegis'||motif==='restore')?.55:1);
+  const tone = dark(base,.3), inten = (({light:.72,orange:.8,fire:.9,earth:.88})[theme]||.95)*((motif==='aegis'||motif==='restore')?.55:1);
   targets.forEach((b,i)=>{
     const a = ms-hits[i];
     if (a<0||a>640) return;
@@ -344,7 +352,7 @@ export function drawUltimate(c,style,s,targets,hits,ms,w,H,boss,reduced) {
     glow(c,b.x,b.y,h*(.7+grow*.5)*k,'#ffffff',fast*.15);
     flare(c,b.x,b.y,h*(.8+grow*.95)*k,edge,fast*.3+f*.04);
     // shock rings: one standing, one on the floor
-    ring(c,b.x,b.y,h*(.35+grow*1.45)*k,base,f*.9,1,.2*i,i+1);
+    if (motif!=='mist') ring(c,b.x,b.y,h*(.35+grow*1.45)*k,base,f*.9,1,.2*i,i+1);   // (the Wukong clones leave slash marks, not a dome of rings)
     ring(c,b.x,b.feet,h*(.5+grow*2.1)*k,edge,f*.8,.26,0,i+3);
     // radiant shafts (tapered, soft) instead of polygons
     const rays = boss?14:10, t1 = beamTex(edge,'ray'), t0 = beamTex(base,'ray');
