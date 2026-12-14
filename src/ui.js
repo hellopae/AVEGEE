@@ -98,7 +98,7 @@ import { planPlacement } from './battle-menu-layout.js?v=20261015-k5';
 import { meritNotCountedShown, meritsOnDossier } from './merit-count.js';
 import { placeWheel, placeFinButton, WHEEL_ART } from './wheel-place.js?v=battle-anchor-20261012';
 import { yamaSkillRemaining, immediateSelfSkill } from './yama-cooldown.js?v=j1';
-import { teamFaceClass, foeFaceClass, trialSoulFaceClass, foeAtlasFace, teamAtlasFace, teamPoseKey, foeCutsceneNeedsMirror, ragePoseSrc, rageArtSrc, figYouAtkClass } from './battle-facing.js?v=i1b-westhit-skillatk-j1';
+import { spriteKey, teamFaceClass, foeFaceClass, trialSoulFaceClass, foeAtlasFace, teamAtlasFace, teamPoseKey, foeCutsceneNeedsMirror, ragePoseSrc, rageArtSrc, figYouAtkClass } from './battle-facing.js?v=i1b-westhit-skillatk-j1';
 // ui.js — แผงควบคุม · โมดัล · ลูปวาด
 import { SINS, STATIONS, CREW, BAL, POWERS, SCENE, SPOTS, QUEUE_LINE,
          GUARD, guardName, guardTitle, LEVELS, MOB, TUTOR, ORDER_TIERS, KARMA_TIERS, ITEMS,
@@ -1973,7 +1973,7 @@ function bindPrepItems(root, context, repaint) {
 /** กล่องบน: หัวข้อทอง ⚠ · คำอธิบาย · (หมายเหตุ) · ภาพศัตรู · แถวปุ่ม (actionsHtml) · extraTop = ปุ่มมุมขวาบน */
 const eventAlertMainHtml = (title, description, art, actionsHtml, { note = '', extraTop = '' } = {}) => `<div class="event-alert-main">
     ${extraTop}<h2>⚠ ${esc(title.replace(/^⚠️?\s*/, ''))}</h2><p>${esc(description)}</p>${note}
-    <img class="event-alert-foe" src="${esc(art)}" alt="${esc(title)}">
+    <img class="event-alert-foe" src="${esc(revisedImageUrl(art))}" alt="${esc(title)}">
     <div class="event-alert-actions">${actionsHtml}</div></div>`;
 
 function openPrisonAlert() {
@@ -2960,12 +2960,12 @@ function arena(title, foe, hp, act, closable, fx, helper, controls = '', squad =
     <div class="ttl">${esc(title)}</div>
     ${hp ? `<div class="cam-world" style="background-image:url('${esc(bg)}')${arenaCrop}">` : ''}
     ${helper && !squad.length ? `<div class="fig helper${act && act.lunge === 'you' && helper.lunge !== false ? ' lunge' : ''}">
-      <img src="${crewArt(helper)}" class="${teamFaceClass(crewArt(helper))}" alt=""
+      <img src="${revisedImageUrl(crewArt(helper))}" class="${teamFaceClass(crewArt(helper))}" alt=""
            onerror="this.onerror=null;this.src='${crewArt(helper, '-profile') || crewArt(helper)}'">
       <span class="plate"><b>${esc(helper.name)}</b><span class="sub">เข้ามาช่วย</span></span>
     </div>` : ''}
     ${squad.length ? `<div class="battle-squad${squad.some(c => c.k === 'guard') ? ' trio' : ''}">${squad.map(c => { const memberCls = ((c.k === 'guard' ? ' guard' : '') + ((hp?.fallen || []).includes(c.id) ? ' is-fallen' : '') + summonMemberClass(c)).trim(); return `<span${memberCls ? ` class="${memberCls}"` : ''} role="button" tabindex="0" data-crew-pick="${esc(crewBattleKey(c))}" aria-label="เลือก / Select ${esc(c.name)}" style="${(hp?.dmg?.enemyHits?.some(h => h.id === c.id) || hp?.dmg?.targetActorId === c.id) ? 'filter:brightness(1.5);outline:3px solid #ff8050' : ''}">
-      <img src="${crewArt(c)}" class="${teamFaceClass(crewArt(c))}" alt="${esc(c.name)}"><b>${esc(c.name)}</b>${shieldAt(c.id)}${battleStatusHtml(c, {defending:hp?.defending?.[c.id],sealed:hp?.sealed?.[c.id]?.by,taunt:hp?.taunt?.id===c.id})}${(hp?.dmg?.enemyHits?.some(h => h.id === c.id) || hp?.dmg?.targetActorId === c.id) ? `<span style="color:#ff8050">▼ −${hp.dmg.crew} HP${hp.dmg.enemyHits?.find(h => h.id === c.id)?.reduced ? ' 🛡️' : ''}</span>` : ''}${
+      <img src="${revisedImageUrl(crewArt(c))}" class="${teamFaceClass(crewArt(c))}" alt="${esc(c.name)}"><b>${esc(c.name)}</b>${shieldAt(c.id)}${battleStatusHtml(c, {defending:hp?.defending?.[c.id],sealed:hp?.sealed?.[c.id]?.by,taunt:hp?.taunt?.id===c.id})}${(hp?.dmg?.enemyHits?.some(h => h.id === c.id) || hp?.dmg?.targetActorId === c.id) ? `<span style="color:#ff8050">▼ −${hp.dmg.crew} HP${hp.dmg.enemyHits?.find(h => h.id === c.id)?.reduced ? ' 🛡️' : ''}</span>` : ''}${
         c.k === 'summon' ? summonActsHtml(c) : c.k === 'guard' ? crewCooldown(c, g.guardCooldown(), specialCooldown(c)) : crewCooldown({ ...c, k:crewBattleKey(c) }, g.crewCooldown(c), specialCooldown(c))
       }</span>`; }).join('')}</div>` : ''}
     <div ${hp ? 'data-crew-pick="you" role="button" tabindex="0"' : ''} class="fig you${cls('you')}${figYouAtkClass({ usingAtk, sword:isYamaSwordAttack(fx), showRage, standing:youImg === heroFace() }) ? ' atk' : ''}${raging ? ' raging' : ''}">
@@ -2985,7 +2985,7 @@ function arena(title, foe, hp, act, closable, fx, helper, controls = '', squad =
         data-foe-id="${esc(f.id)}" data-standing-src="${esc(src)}"${foeIsControlled(f) ? ' data-controlled="1"' : ''} ${f.hp <= 0 ? 'disabled' : ''} aria-current="${selectedId === f.id}" aria-label="${esc(f.who)} ${Math.round(f.hp)}/${f.maxHp}">
         ${hit ? fxAt('foe') + dmgAt('foe', damage ?? hp.dmg?.confuseSelf ?? hp.dmg?.foe ?? 0) : ''}
         ${selectedId === f.id && f.hp > 0 ? `<span class="target-arrow">▼ ${t('event.prisonBreak.target')}</span>` : ''}
-        <img src="${esc(src)}" class="${foeFaceClass(src)}" alt="" onerror="this.onerror=null;this.src='${f.boss ? bossFallback : DEDICATED_SPIRIT_ART.spirit7}'">
+        <img src="${esc(revisedImageUrl(src))}" class="${foeFaceClass(src)}" alt="" onerror="this.onerror=null;this.src='${f.boss ? bossFallback : DEDICATED_SPIRIT_ART.spirit7}'">
         ${battleStatusHtml(f)}<span class="plate"><b>${esc(f.who)}</b><span class="sub">${f.hp <= 0 ? t('event.prisonBreak.down') : esc(f.sub || '')}</span>
           ${bar(f.hp, f.maxHp, 'foe', 'กำลังใจ')}</span>
       </button>`;
@@ -4934,6 +4934,7 @@ function openBattle(after) {
     const reduced = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const actor = side === 'you' ? g.battleActors().find(a => keyOfActor(a.id) === key) : null;
     const ally = side === 'you' ? { kind:actor?.k, summonKey:actor?.summonKey, zone:actor?.k === 'nira' ? g.zone : actor?.homeZone || g.zone,
+      swordStyle:key === 'you' && action === 'atk' ? battleHeroStyle() : null, weapon:g.weapons?.equipped,
       combo:visualSkill === 'teamJudgment', targetSrc:targetImage?.getAttribute?.('src'), falls:displayOnly && b.foes.find(f => f.id === tgtFoeId)?.hp === 0 } : null;
     const delta = source && target && !reduced ? planDash(source, target, 8, ally) : { x:0, y:0 };
     const depths = (await Promise.all([
@@ -4990,6 +4991,10 @@ function openBattle(after) {
         if (!onHit()) { clearMoveName(); dash = null; phase = null; fxNow = null; commandMenuOpen = true; paint(); return false; }
         // Asia's deva interlude removes the battle at contact; close this UI before returning to the story.
         if (g.battle !== b) { b.commandBusy = false; dash = null; phase = null; fxNow = null; finish(); return false; }
+        // A normal blow only learns the outcome at contact. Let the post-hit
+        // fit back the runner clear of the wider SD fall during recovery.
+        if (ally && !displayOnly && ['boss-tester-west','zone-boss-asia','char-lupin'].includes(spriteKey(ally.targetSrc)))
+          ally.falls = b.foes.some(f => String(f.id) === tgtFoeId && f.hp <= 0);
         powerSound(side === 'you' ? action : 'foe');
         paint();
         // Use the actual contact instant; the recipe's own delay must not add a second hit delay.
@@ -6938,7 +6943,7 @@ function lampTabHtml(treasures) {
     const blocked = helper && LAMP.summonUnavailable(g, k);
     const status = helper && lt(blocked ? 'bag.controlled' : LAMP.summonUsesLeft(g, k) ? 'bag.ready' : 'bag.usedUp');
     return `<article class="bag-lamp-slot${lampPickSlot === i ? ' selected' : ''}${blocked ? ' locked' : ''}">
-      <div class="bag-slot-art">${helper ? `<img class="bag-helper-body" src="${esc(helper.art.battle || helper.art.icon)}" alt="" loading="lazy">
+      <div class="bag-slot-art">${helper ? `<img class="bag-helper-body" src="${esc(revisedImageUrl(helper.art.battle || helper.art.icon))}" alt="" loading="lazy">
         <img class="bag-helper-lamp" src="${esc(LAMP.LAMP_ICON_SRC)}" alt="" loading="lazy">${blocked ? bagLock : ''}` : '<span aria-hidden="true">+</span>'}</div>
       <b>${esc(helper ? LAMP.summonerName(k, lang) : name)}</b><small>${esc(status || lt('bag.empty'))}</small>
       <div class="lamp-btns"><button data-lamp-slot="${i}" aria-pressed="${lampPickSlot === i}">${esc(lt(helper ? 'bag.swap' : 'bag.place'))}</button>
@@ -8403,7 +8408,7 @@ function renderStoryComic(root, story, onDone) {
     const playVideo = p.video;
     const media = playVideo
       ? `<video src="${esc(p.video)}" poster="${esc(p.poster || p.image)}" autoplay muted playsinline controls preload="auto" aria-label="${esc(p.title)}"></video>`
-      : `<img src="${p.image}" alt="${esc(p.title)}"${p.imageFallback ? ` onerror="this.onerror=${p.fallback ? `function(){this.onerror=null;this.src='${placeholder(p.fallback)}'}` : 'null'};this.src='${p.imageFallback}'"` : p.fallback ? ` onerror="this.onerror=null;this.src='${placeholder(p.fallback)}'"` : ''}>`;   // p.imageFallback: the first picture may not be drawn yet (FB3 cut-zN-guard-freed) -> the older one, then the placeholder
+      : `<img src="${revisedImageUrl(p.image)}" alt="${esc(p.title)}"${p.imageFallback ? ` onerror="this.onerror=${p.fallback ? `function(){this.onerror=null;this.src='${placeholder(p.fallback)}'}` : 'null'};this.src='${p.imageFallback}'"` : p.fallback ? ` onerror="this.onerror=null;this.src='${placeholder(p.fallback)}'"` : ''}>`;   // p.imageFallback: the first picture may not be drawn yet (FB3 cut-zN-guard-freed) -> the older one, then the placeholder
     root.innerHTML = `<div class="intro-comic" role="region" aria-label="${esc(story.title)} หน้า ${page + 1} จาก ${story.pages.length}">
       <div class="intro-comic-frame">${media}
         <div class="intro-comic-head"><span>${esc(story.title)}</span><span>${page + 1} / ${story.pages.length}</span></div>

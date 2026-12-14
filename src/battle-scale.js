@@ -165,7 +165,7 @@ function reapplyLastLayout(stage, hero, crewImgs, motion) {
 }
 
 /** FB3-BT2: set the box of every enemy picture so its VISIBLE part has the height of its tier (src/battle-foe-size.js). Returns the sizes it set. */
-function applyFoeSizes(stage, adultVis, sr, measured) {
+function applyFoeSizes(stage, adultVis, sr, measured, loneHero) {
   const out = new Map();
   for (const im of stage.querySelectorAll('.fig.foe img:not(.fx)')) {
     const box = measured.get(im), root = im.closest('.fig.foe');
@@ -183,12 +183,21 @@ function applyFoeSizes(stage, adultVis, sr, measured) {
       root.style.right = narrow ? (trojan ? '13%' : '10%') : '';
     }
     const units = foeUnits(src, { boss:root.classList.contains('boss-foe') });
+    const eirlin = key === 'boss-tester-west';
+    // With Yama alone there is no adult slot. Fit the identical summon art
+    // beside him without changing Yama's actual formation or any other foe.
+    let unit = adultVis;
+    if (eirlin && loneHero) {
+      const summon = {key:'summon-eirlin', box, aspect:im.naturalWidth / im.naturalHeight};
+      const slots = planBattleFormation(2, sr.width, sr.height);
+      unit = fitAllySizes(loneHero.reference, [summon, loneHero.actor], slots, sr)[0].h * box.h;
+    }
     // Trojan's almost square idle atlas must fit the right lane even on a portrait stage.
     const plan = planFoeSize({ box, aspect:im.naturalWidth / im.naturalHeight,
       adultVis:trojan ? Math.min(adultVis, sr.width * (narrow ? .42 : .28) / units, sr.height * .42 / units)
-        : largeBout ? Math.min(adultVis, sr.width * .17) : adultVis,
+        : largeBout ? Math.min(adultVis, sr.width * .17) : unit,
       units,
-      roomW:!solo && rr.width > 8 ? rr.width : Infinity });
+      roomW:!solo && !eirlin && rr.width > 8 ? rr.width : Infinity });
     if (!plan) continue;
     const props = { width:`${plan.w}px`, height:`${plan.h}px`, 'max-width':'none', 'max-height':'none', 'object-fit':'fill' };
     putStyle(im, props);
@@ -236,12 +245,13 @@ export function fitBattleSprites(stage, heroRefSrc = null, tries = 0, motion = {
       // Retain the pre-fit reference across repeated fits and proportional viewport resizes.
       hero._sizeReference ??= {height:local.visH, stageHeight:sr.height};
       const reference=hero._sizeReference.height*sr.height/hero._sizeReference.stageHeight;
-      const fitted=fitAllySizes(reference, images.map((image,i)=>({key:image===hero?'yama':image.closest('[data-crew-pick]').dataset.crewPick,box:actorBoxes[i],aspect:image===hero?refImg.naturalWidth/refImg.naturalHeight:image.naturalWidth/image.naturalHeight})),plan,sr);
+      const actors=images.map((image,i)=>({key:image===hero?'yama':image.closest('[data-crew-pick]').dataset.crewPick,box:actorBoxes[i],aspect:image===hero?refImg.naturalWidth/refImg.naturalHeight:image.naturalWidth/image.naturalHeight}));
+      const fitted=fitAllySizes(reference, actors, plan, sr);
       allyUnitHeight=fitted.at(-1).h*actorBoxes.at(-1).h/(characterScale('yama')*plan.at(-1).scale);
       // FB3-BT2: the enemies are sized from the team's adult height (Kan / Dam / Plerng) = what a teammate with CHARACTER_SCALE 1 shows after this fit
       const crewSlots = plan.filter((_,i) => images[i] !== hero).map(sl => sl.scale);
       const adultVis = allyUnitHeight * (crewSlots.length ? Math.min(...crewSlots) : plan.at(-1).scale);
-      applyFoeSizes(stage, adultVis, sr, foeMeasured);
+      applyFoeSizes(stage, adultVis, sr, foeMeasured, crewSlots.length ? null : {reference, actor:actors[0]});
       lastLayout.foeUnit = adultVis;
       // L2: the actor on turn steps out until its visible bounds touch no teammate and no enemy (measured, not a fixed offset)
       const foeBounds = (await Promise.all([...stage.querySelectorAll('.fig.foe img:not(.fx)')].map(im => battleSpriteRect(im)

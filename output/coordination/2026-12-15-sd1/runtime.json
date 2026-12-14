@@ -1,0 +1,355 @@
+{
+  "renderer": "Node + Canvas, DOM stubs, 1366x768, PG-S2 reference adult 83 px, fixed scene composition. No browser.",
+  "runs": [
+    {
+      "role": "summon",
+      "name": "liangang",
+      "reduced": false,
+      "mirrorStanding": true,
+      "face": -1,
+      "bodyPx": 147.74,
+      "hitMs": 310,
+      "dashAtHit": {
+        "x": 567.5159870588236,
+        "y": 27.64799999999991
+      },
+      "contactGapPx": 8,
+      "overlapPixels": 0,
+      "sequence": [
+        "stand",
+        "attack 4",
+        "attack 6",
+        "attack 8",
+        "stand"
+      ],
+      "atlasPixelsMatch": true,
+      "originalContactGapPx": 8,
+      "originalOverlapPixels": 0
+    },
+    {
+      "role": "summon",
+      "name": "liangang",
+      "reduced": true,
+      "mirrorStanding": true,
+      "face": -1,
+      "bodyPx": 147.74,
+      "hitMs": 310,
+      "dashAtHit": {
+        "x": 0,
+        "y": 0
+      },
+      "contactGapPx": null,
+      "overlapPixels": null,
+      "sequence": [
+        "stand",
+        "attack 4",
+        "attack 6",
+        "attack 8",
+        "stand"
+      ],
+      "atlasPixelsMatch": true
+    },
+    {
+      "role": "summon",
+      "name": "eirlin",
+      "reduced": false,
+      "mirrorStanding": true,
+      "face": -1,
+      "bodyPx": 83,
+      "hitMs": 310,
+      "dashAtHit": {
+        "x": 608.3536470588235,
+        "y": 27.64799999999991
+      },
+      "contactGapPx": 8,
+      "overlapPixels": 0,
+      "sequence": [
+        "stand",
+        "attack 4",
+        "attack 6",
+        "attack 8",
+        "stand"
+      ],
+      "atlasPixelsMatch": true,
+      "originalContactGapPx": 11,
+      "originalOverlapPixels": 0
+    },
+    {
+      "role": "summon",
+      "name": "eirlin",
+      "reduced": true,
+      "mirrorStanding": true,
+      "face": -1,
+      "bodyPx": 83,
+      "hitMs": 310,
+      "dashAtHit": {
+        "x": 0,
+        "y": 0
+      },
+      "contactGapPx": null,
+      "overlapPixels": null,
+      "sequence": [
+        "stand",
+        "attack 4",
+        "attack 6",
+        "attack 8",
+        "stand"
+      ],
+      "atlasPixelsMatch": true
+    },
+    {
+      "role": "summon",
+      "name": "lupin",
+      "reduced": false,
+      "mirrorStanding": false,
+      "face": -1,
+      "bodyPx": 83,
+      "hitMs": 290,
+      "dashAtHit": {
+        "x": 601.9626470588236,
+        "y": 27.64799999999991
+      },
+      "contactGapPx": 8,
+      "overlapPixels": 0,
+      "sequence": [
+        "stand",
+        "attack 1",
+        "attack 3",
+        "attack 5",
+        "stand"
+      ],
+      "atlasPixelsMatch": true,
+      "originalContactGapPx": 8,
+      "originalOverlapPixels": 0
+    },
+    {
+      "role": "summon",
+      "name": "lupin",
+      "reduced": true,
+      "mirrorStanding": false,
+      "face": -1,
+      "bodyPx": 83,
+      "hitMs": 290,
+      "dashAtHit": {
+        "x": 0,
+        "y": 0
+      },
+      "contactGapPx": null,
+      "overlapPixels": null,
+      "sequence": [
+        "stand",
+        "attack 1",
+        "attack 3",
+        "attack 5",
+        "stand"
+      ],
+      "atlasPixelsMatch": true
+    },
+    {
+      "role": "summon",
+      "name": "kumanthong",
+      "reduced": false,
+      "mirrorStanding": false,
+      "face": 1,
+      "bodyPx": 70.64,
+      "hitMs": 290,
+      "dashAtHit": {
+        "x": 622.6949874843555,
+        "y": 27.64799999999991
+      },
+      "contactGapPx": 8,
+      "overlapPixels": 0,
+      "sequence": [
+        "stand",
+        "attack 1",
+        "attack 3",
+        "attack 5",
+        "stand"
+      ],
+      "atlasPixelsMatch": true,
+      "originalContactGapPx": 8,
+      "originalOverlapPixels": 0
+    },
+    {
+      "role": "summon",
+      "name": "kumanthong",
+      "reduced": true,
+      "mirrorStanding": false,
+      "face": 1,
+      "bodyPx": 70.64,
+      "hitMs": 290,
+      "dashAtHit": {
+        "x": 0,
+        "y": 0
+      },
+      "contactGapPx": null,
+      "overlapPixels": null,
+      "sequence": [
+        "stand",
+        "attack 1",
+        "attack 3",
+        "attack 5",
+        "stand"
+      ],
+      "atlasPixelsMatch": true
+    },
+    {
+      "role": "foe",
+      "name": "liangang",
+      "reduced": false,
+      "mirrorStanding": false,
+      "face": 1,
+      "bodyPx": 153.55,
+      "hitMs": 310,
+      "dashAtHit": {
+        "x": -554.7293152668046,
+        "y": -1.5359999999999445
+      },
+      "contactGapPx": -26,
+      "overlapPixels": 213,
+      "sequence": [
+        "stand",
+        "attack 4",
+        "attack 6",
+        "attack 8",
+        "idle 0"
+      ],
+      "atlasPixelsMatch": true,
+      "originalContactGapPx": -26,
+      "originalOverlapPixels": 62
+    },
+    {
+      "role": "foe",
+      "name": "liangang",
+      "reduced": true,
+      "mirrorStanding": false,
+      "face": 1,
+      "bodyPx": 153.55,
+      "hitMs": 310,
+      "dashAtHit": {
+        "x": 0,
+        "y": 0
+      },
+      "contactGapPx": null,
+      "overlapPixels": null,
+      "sequence": [
+        "stand",
+        "attack 4",
+        "attack 6",
+        "attack 8",
+        "idle 0"
+      ],
+      "atlasPixelsMatch": true
+    },
+    {
+      "role": "foe",
+      "name": "eirlin",
+      "reduced": false,
+      "mirrorStanding": false,
+      "face": 1,
+      "bodyPx": 153.55,
+      "hitMs": 310,
+      "dashAtHit": {
+        "x": -553.3637520256979,
+        "y": -1.5359999999999445
+      },
+      "contactGapPx": -16,
+      "overlapPixels": 110,
+      "sequence": [
+        "stand",
+        "attack 4",
+        "attack 6",
+        "attack 8",
+        "idle 0"
+      ],
+      "atlasPixelsMatch": true,
+      "originalContactGapPx": -14,
+      "originalOverlapPixels": 0
+    },
+    {
+      "role": "foe",
+      "name": "eirlin",
+      "reduced": true,
+      "mirrorStanding": false,
+      "face": 1,
+      "bodyPx": 153.55,
+      "hitMs": 310,
+      "dashAtHit": {
+        "x": 0,
+        "y": 0
+      },
+      "contactGapPx": null,
+      "overlapPixels": null,
+      "sequence": [
+        "stand",
+        "attack 4",
+        "attack 6",
+        "attack 8",
+        "idle 0"
+      ],
+      "atlasPixelsMatch": true
+    },
+    {
+      "role": "foe",
+      "name": "lupin",
+      "reduced": false,
+      "mirrorStanding": false,
+      "face": 1,
+      "bodyPx": 83,
+      "hitMs": 290,
+      "dashAtHit": {
+        "x": -582.2782306630025,
+        "y": -1.5359999999999445
+      },
+      "contactGapPx": -16,
+      "overlapPixels": 125,
+      "sequence": [
+        "stand",
+        "attack 1",
+        "attack 3",
+        "attack 5",
+        "stand"
+      ],
+      "atlasPixelsMatch": true,
+      "originalContactGapPx": -21,
+      "originalOverlapPixels": 141
+    },
+    {
+      "role": "foe",
+      "name": "lupin",
+      "reduced": true,
+      "mirrorStanding": false,
+      "face": 1,
+      "bodyPx": 83,
+      "hitMs": 290,
+      "dashAtHit": {
+        "x": 0,
+        "y": 0
+      },
+      "contactGapPx": null,
+      "overlapPixels": null,
+      "sequence": [
+        "stand",
+        "attack 1",
+        "attack 3",
+        "attack 5",
+        "stand"
+      ],
+      "atlasPixelsMatch": true
+    }
+  ],
+  "cache": [
+    "img/Asia/zone-boss-asia.webp",
+    "img/Asia/Boss Zone2-asia.webp",
+    "img/summon/battle-liangang.webp",
+    "img/boss-combat-v1/asia/zone-boss.webp?v=tv5r2",
+    "img/West/boss-tester-west.webp",
+    "img/summon/battle-eirlin.webp",
+    "img/boss-combat-v1/west/boss-tester.webp?v=dr1b2",
+    "img/z4-events/char-lupin.webp",
+    "img/summon/battle-lupin.webp",
+    "img/foe-combat-v1/char-lupin/attack.webp?v=dr1b2",
+    "img/summon/kuman-thong-battle.webp",
+    "img/summon-combat-v1/kumanthong/attack.webp?v=pgc"
+  ]
+}

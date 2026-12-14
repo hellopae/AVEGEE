@@ -19,14 +19,20 @@ const SUMMON_REACH = {
   hanuman:.789, wukong:.735, musashi:.697, ryujin:.611, jormungandr:.666, lupin:.580,
   thor:.694, lucifer:.519, yomathat:.540, liangang:.559, eirlin:.503, kumanthong:.388
 };
+// Yama's standing image omits the slash overlay. Maximum right edge at
+// contact for each outfit, including the longer Trojan animation.
+const SLASH_REACH = { th:335/355, asia:327/352, west:293/346, cyberhell:332/320 };
+const TROJAN_REACH = { th:348/355, asia:337/352, west:310/346, cyberhell:337/320 };
 // Leftward reach from the foot anchor, including idle and recoil cells.
 // A lethal skill also holds its pose while the wider KO cells play.
 const FOE_REACH = {
-  'zone-boss':179/341, 'zone-boss-asia':136/335, 'zone-boss-west':154/340,
+  'zone-boss':179/341, 'boss-tester-west':166/344, 'char-lupin':160/400,
+  'zone-boss-asia':135/335, 'zone-boss-west':154/340,
   'zone-boss-cyberhell':134/336, 'boss-frontier-cyberhell':172/333
 };
 const KO_REACH = {
-  'zone-boss':188/341, 'zone-boss-asia':259/335, 'zone-boss-west':233/340, 'zone-boss-cyberhell':280/336
+  'zone-boss':188/341, 'boss-tester-west':238/344, 'char-lupin':302/400,
+  'zone-boss-asia':260/335, 'zone-boss-west':233/340, 'zone-boss-cyberhell':280/336
 };
 
 const MELEE_ACTIONS = new Set(['atk', 'strike', 'guard', 'flameCharge', 'crew:taan', 'crew:dam', 'helper:attack']);   // FB3-EV5: a standing helper's plain blow runs at the foe like a teammate's
@@ -86,8 +92,10 @@ export function planDash(source, target, gap = 8, ally = null) {
   if (ally) {
     // A skill may already be at centre, even to the right of the first foe
     // in a crowded row. Our side always faces right and stops on the left.
-    const reach = ally.combo && ally.kind === 'yama' ? 1 : SUMMON_REACH[ally.summonKey] || ALLY_REACH[ally.zone]?.[ally.kind] || 0;
     const key = spriteKey(ally.targetSrc);
+    const slash = key === 'boss-tester-west' && ally.swordStyle
+      && (ally.weapon === 'trojan' ? TROJAN_REACH : SLASH_REACH)[ally.swordStyle];
+    const reach = ally.combo && ally.kind === 'yama' ? 1 : slash || SUMMON_REACH[ally.summonKey] || ALLY_REACH[ally.zone]?.[ally.kind] || 0;
     // The game resolves all hits up front. During the replay the KO
     // silhouette only applies when its actual frame is drawn.
     const near = (!ally.combo && ally.falls && KO_REACH[key]) || FOE_REACH[key] || 0;

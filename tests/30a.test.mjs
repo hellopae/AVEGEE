@@ -51,7 +51,7 @@ function assertCaptionOrder(markup) {
 test('30A: every story page puts caption and controls after the image; navigation finishes once', () => {
   for (const story of Object.values(STORY)) {
     const root = fakeRoot(); let finished = 0, prepared = 0;
-    renderer('renderStoryComic', { esc, prepareComicImages:() => prepared++ })(root, story, () => finished++);
+    renderer('renderStoryComic', { esc, revisedImageUrl, prepareComicImages:() => prepared++ })(root, story, () => finished++);
     for (const panel of story.pages) {
       assertCaptionOrder(root.innerHTML);
       assert.ok(root.innerHTML.includes(esc(panel.title)) && root.innerHTML.includes(esc(panel.line)));
@@ -63,7 +63,7 @@ test('30A: every story page puts caption and controls after the image; navigatio
 });
 
 test('30A: back navigation retains the separate caption', () => {
-  const root = fakeRoot(); renderer('renderStoryComic', { esc, prepareComicImages() {} })(root, STORY.asia, () => {});
+  const root = fakeRoot(); renderer('renderStoryComic', { esc, revisedImageUrl, prepareComicImages() {} })(root, STORY.asia, () => {});
   const first = root.innerHTML;
   root.querySelector('[data-story-next]').onclick(); root.querySelector('[data-story-back]').onclick();
   assert.equal(root.innerHTML, first); assertCaptionOrder(root.innerHTML);

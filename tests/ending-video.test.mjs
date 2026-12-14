@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, existsSync} from 'node:fs';
+import {revisedImageUrl} from '../src/asset-preload.js';
 import {STORY} from '../src/story.js';
 const source=readFileSync(new URL('../src/ui.js',import.meta.url),'utf8');
 const start=source.indexOf('function renderStoryComic('),end=source.indexOf('\n}\n',start);
-const render=new Function('esc','prepareComicImages',`${source.slice(start,end+2)};return renderStoryComic;`)(String,()=>{});
+const render=new Function('esc','prepareComicImages','revisedImageUrl',`${source.slice(start,end+2)};return renderStoryComic;`)(String,()=>{},revisedImageUrl);
 function root() {
   let nodes=new Map(),markup='';const events=new Map();
   return {get innerHTML(){return markup;},set innerHTML(v){markup=v;nodes=new Map();},

@@ -651,9 +651,10 @@ export function drawHeroWalk(ctx, x, y, h, distance, face = 1, direction = face 
 /** Draw the front or rear row from the distance-driven walk strip. */
 export function drawVerticalWalk(ctx, key, x, y, h, distance, direction, zone = zoneOf()) {
   if (direction !== 'up' && direction !== 'down') return false;
-  if (!crewWalkSheet(key, zone) && !storyWalkSheet(key, zone)) return false;
+  const story = storyWalkSheet(key, zone);
+  if (!story && !crewWalkSheet(key, zone)) return false;
   const vertical = img(`${key}-walk-vertical`, zone);
-  return drawVerticalWalkFrame(ctx, vertical, x, y, h, distance, direction);
+  return drawVerticalWalkFrame(ctx, vertical, x, y, h, distance, direction, story);
 }
 
 export function drawEnemyVerticalWalk(ctx, key, x, y, h, distance, direction) {
@@ -661,14 +662,16 @@ export function drawEnemyVerticalWalk(ctx, key, x, y, h, distance, direction) {
   return drawVerticalWalkFrame(ctx, img(`${key}-walk-vertical`), x, y, h, distance, direction);
 }
 
-function drawVerticalWalkFrame(ctx, vertical, x, y, h, distance, direction) {
+function drawVerticalWalkFrame(ctx, vertical, x, y, h, distance, direction, story) {
   if (!vertical?.naturalWidth || !vertical.naturalHeight) return false;
   const cellW = vertical.naturalWidth / 4, cellH = vertical.naturalHeight / 2;
   const phase = Math.floor(Math.max(0, distance) / HERO_WALK_STRIDE) % 4;
-  const width = h * cellW / cellH;
+  const drawH = h * (story?.heightScale ?? 1);
+  const footY = y - h * (story?.footOffset ?? 0);
+  const width = drawH * cellW / cellH;
   drawContactShadow(ctx, x, y, h);
   ctx.drawImage(vertical, phase * cellW, direction === 'up' ? cellH : 0, cellW, cellH,
-    x - width / 2, y - h, width, h);
+    x - width / 2, footY - drawH, width, drawH);
   return true;
 }
 

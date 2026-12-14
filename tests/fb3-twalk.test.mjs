@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {storyWalkSheet} from '../src/crew-walk-assets.js';
 import {archonArrivalPending, migrateFinalEvent} from '../src/final-event.js';
+import {revisedImageUrl} from '../src/asset-preload.js';
 import {imageMeta} from './helpers/image-meta.mjs';
 
 const actors = [
@@ -19,7 +20,10 @@ test('six story sheets retain four full transparent frames and fixed foot anchor
     assert.deepEqual([width,height,hasAlpha],[2760,700,true]);
     assert.equal(sheet.rightFacing,true);
     assert.deepEqual(sheet.frames.map(f=>[f.x,f.y,f.w,f.h,f.ox,f.oy]),[0,690,1380,2070].map(x=>[x,0,690,700,0,0]));
-    assert.equal(sheet.footOffset,0);
+    if (zone === 'asia') {
+      assert.equal(sheet.heightScale * .84, 506 / 512);
+      assert.equal(sheet.footOffset + sheet.heightScale * .08, 2 / 512);
+    } else assert.equal(sheet.footOffset,0);
   }
   assert.equal(paths.size,6);
 });
@@ -36,10 +40,10 @@ test('story standee draws the standing image if the walk sheet fails and uses th
   const calls = [];
   const ctx = {save(){},restore(){},translate(){},rotate(){},scale(){},drawImage(...args){calls.push(args);}};
   for (const [key, zone] of actors) {
-    const src = storyWalkSheet(key,zone).src;
-    assert.equal(artUrl(key+'-walk','png',zone),src);
+    const src = revisedImageUrl(storyWalkSheet(key,zone).src);
+    assert.equal(revisedImageUrl(artUrl(key+'-walk','png',zone)),src);
     img(key,zone);
-    loads.get(artUrl(key,'png',zone)).onload();
+    loads.get(revisedImageUrl(artUrl(key,'png',zone))).onload();
     drawStandee(ctx,key,12,92,50,125,'👑',-1,true,zone,false);
     loads.get(src).onerror();
     assert.notEqual(calls.at(-1)[0].path,src);
@@ -48,7 +52,7 @@ test('story standee draws the standing image if the walk sheet fails and uses th
     drawStandee(ctx,key,12,92,50,125,'👑',-1,true,zone,false);
     assert.equal(calls.at(-1)[0].path,src);
     assert.deepEqual(calls.at(-1).slice(1,5),[690,0,690,700]);
-    assert.equal(calls.at(-1)[6]+calls.at(-1)[8],0,'feet stay at the origin in the drawing transform');
+    assert.ok(Math.abs(calls.at(-1)[6]+calls.at(-1)[8]) < 1e-9,'feet stay at the origin in the drawing transform');
   }
 });
 
