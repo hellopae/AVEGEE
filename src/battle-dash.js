@@ -10,9 +10,13 @@ export const GUAN_YU_THRUST_HEIGHTS = Object.freeze([416, 413, 325, 315, 324, 41
 // single stop for the entire pose so the actor doesn't slide between frames.
 const ALLY_REACH = {
   th:        { guard:.493, dam:.482, taan:.523, kan:.461, boon:.463, plerng:.437, nira:.464, guide:.540 },
-  asia:      { guard:301/GUAN_YU_THRUST_HEIGHTS[3], dam:.492, taan:.560, kan:.441, boon:.472, plerng:.491, nira:.486 },
-  west:      { guard:.583, dam:.442, taan:.481, kan:.413, boon:.421, plerng:.453, nira:.537 },
+  asia:      { guide:.697, guard:301/GUAN_YU_THRUST_HEIGHTS[3], dam:.492, taan:.560, kan:.441, boon:.472, plerng:.491, nira:.486 },
+  west:      { guide:.405, guard:.583, dam:.442, taan:.481, kan:.413, boon:.421, plerng:.453, nira:.537 },
   cyberhell: { guard:.508, dam:.458, taan:.526, kan:.452, boon:.409, plerng:.445, nira:.470 },
+};
+const SUMMON_REACH = {
+  hanuman:.789, wukong:.735, musashi:.697, ryujin:.611, jormungandr:.666, lupin:.580,
+  thor:.694, lucifer:.519, yomathat:.540, liangang:.559, eirlin:.503, kumanthong:.388
 };
 // Leftward reach from the foot anchor, including idle and recoil cells.
 // A lethal skill also holds its pose while the wider KO cells play.
@@ -31,7 +35,7 @@ export function planDash(source, target, gap = 8, ally = null) {
   if (ally) {
     // A skill may already be at centre, even to the right of the first foe
     // in a crowded row. Our side always faces right and stops on the left.
-    const reach = ALLY_REACH[ally.zone]?.[ally.kind] || 0;
+    const reach = SUMMON_REACH[ally.summonKey] || ALLY_REACH[ally.zone]?.[ally.kind] || 0;
     const key = spriteKey(ally.targetSrc);
     const near = (ally.falls && KO_REACH[key]) || FOE_REACH[key] || 0;
     const right = Math.max(source.r, (source.l + source.r)/2 + reach * (source.b - source.t));

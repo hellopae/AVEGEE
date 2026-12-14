@@ -70,6 +70,10 @@ export const bossPierRetired=(g,zone=g.zone)=>zone==='cyberhell'&&!!g.bossCleare
 /** T8a: HOME-67 walks with the team through Frontier 3-4 AND stays in Zone 4 until he leaves for the harbour - his record is the Zone 3 one */
 export const guideZone=g=>g.zone==='cyberhell'&&g.bossGuides?.zones?.west?.following?'west':g.zone;
 export function bossGuideFollowing(g,zone=guideZone(g)){const s=bossGuideState(g,zone);return !!(s?.won&&s.following&&!s.farewell&&!justiceHolding(g,zone));}
+// The escort is identified by its home, even when visiting the next zone.
+const GUIDE_POSES = { th:'boss:th:zone-boss', asia:'foe:char-musashi-asia', west:'guide:home67' };
+export const bossGuidePoseKey = actor => actor?.guestGuide ? GUIDE_POSES[actor.homeZone] : null;
+
 /** A guest combatant belongs to the journey, never to the hireable office roster. */
 export function bossGuideCombatant(g,force=false) {
   if(!force&&!bossGuideFollowing(g))return null;   // T8b/2: `force` = HOME-67 comes down from the Zone 4 pier for the lower-frontier fight (he is not in the team any more, he is the guest of that fight)
@@ -77,7 +81,7 @@ export function bossGuideCombatant(g,force=false) {
   // B1-BT7 (owner 3 Dec: "Yomathat at 0 HP is gone from every later battle"): when the guide falls, game.js downActor gives him the recovery tea-rest like any teammate (`teaRest`, 2 minutes).
   // The roster loop that ends that rest (updateActorRecovery -> finishRecoveryRest) never sees him (he is a guest, not on the roster), so after the timer he had morale 50 and no deadline but
   // `teaRest` stayed set -> actorStanding() (which needs no teaRest) said "not standing" for ever and he was left out of every fight. The rest ends here instead, with the same result (50 morale).
-  if(actor.recoverUntil&&Date.now()>=actor.recoverUntil){actor.recoverUntil=0;actor.morale=50;actor.teaRest=null;}
+  if(actor.recoverUntil&&Date.now()>=actor.recoverUntil&&!g.battle?.fallen?.includes(actor.id)){actor.recoverUntil=0;actor.morale=50;actor.teaRest=null;}
   else if(!actor.recoverUntil&&actor.teaRest&&actor.morale>0)actor.teaRest=null;   // a save that was already stuck this way gets him back
   return Object.assign(actor,{id:`guide:${gz}`,k:'guide',kind:'guide',guestGuide:true,homeZone:gz,
     name:gz==='asia'?MUSASHI.name:gz==='west'?'HOME-67':ZONES.find(z=>z.k===gz)?.bossName || 'ผู้ตรวจการนำทาง',speed:9,...(gz==='asia'?{artKey:MUSASHI.artKey,profileArt:MUSASHI.profile}:gz==='west'?{artKey:'char-home67',profileArt:'img/z3-events/char-home67-profile.webp'}:{})});   // T6/4: Zone 2's guest is Musashi · T8a: Zone 3's is HOME-67

@@ -86,8 +86,11 @@ export const CREW_IDLE_ATLAS_DRAWN_FACING_LEFT = new Set([
 export const teamPoseKey = (key, mode) =>
   key === 'crew:asia:guard' && mode === 'attack' ? 'foe:boss-guanyu-asia' : key;
 /** Our crew's pose atlas: face = -1 mirrors. Standing pictures drawn facing left are mirrored; attack / hurt / ko are drawn facing right already. */
-export const teamAtlasFace = (key, mode) =>
-  key === 'foe:boss-guanyu-asia' || (mode === 'idle' && CREW_IDLE_ATLAS_DRAWN_FACING_LEFT.has(String(key))) ? -1 : 1;
+export const teamAtlasFace = (key, mode) => {
+  // The escorts borrow enemy art, including Yomathat's right-facing idle.
+  if (key === 'boss:th:zone-boss' || key === 'foe:char-musashi-asia') return -foeAtlasFace(key,mode);
+  return key === 'foe:boss-guanyu-asia' || (mode === 'idle' && CREW_IDLE_ATLAS_DRAWN_FACING_LEFT.has(String(key))) ? -1 : 1;
+};
 /** Enemy side (a hypnotised crew member): attack / hurt drawn facing right -> mirrored; a standing picture drawn facing left is already facing our team -> as drawn. */
 /** FA2e: the two gate guards (a figure that stands square to the camera, so a mirror swaps which hand holds the weapon) whose idle atlas does NOT match their standing picture on the enemy side:
  *  the Eastern guard's idle is drawn facing left but his standing picture, shown as drawn, has the glaive in the other hand -> mirror his idle (-1); Van Helsing's standing picture is mirrored for

@@ -1,0 +1,20 @@
+guide:home67:ko ink heights [409, 388, 321, 253, 127] durations [70, 70, 80, 80, 1000] max GIF channel MAE 2.755
+  separate elements yama 3 [31775, 3217]
+yama legacy scale alpha IoU 1.0
+yama:th:ko ink heights [355, 309, 265, 189, 173] durations [70, 70, 80, 80, 1000] max GIF channel MAE 2.459
+  separate elements nira 4 [30771, 5928]
+nira legacy scale alpha IoU 1.0
+crew:th:nira:ko ink heights [314, 298, 267, 197, 198] durations [70, 70, 80, 80, 1000] max GIF channel MAE 1.838
+summon:kumanthong:attack ink heights [400, 400, 397, 398, 399, 398] durations [100, 90, 100, 120, 100, 140] max GIF channel MAE 2.611
+summon:kumanthong:guard ink heights [400, 401, 400, 401, 400, 400, 400, 400] durations [100, 100, 120, 100, 130, 280, 110, 140] max GIF channel MAE 2.256
+guide:home67:attack ink heights [408, 408, 407, 408, 411, 411] durations [100, 90, 100, 120, 100, 140] max GIF channel MAE 2.479
+guide:home67:hurt ink heights [410, 407] durations [160, 260] max GIF channel MAE 2.467
+unique cells 37 minimum transparent border 27 max abs offset [0.5 0. ] max standing/prep delta % 0.75
+contact sheet (2504, 2010)
+poseRecord / poseFrame boundaries guide:home67:ko 1300 ms koRestMs 300 / reduced motion 0
+poseRecord / poseFrame boundaries yama:th:ko 1300 ms koRestMs 300 / reduced motion 0
+poseRecord / poseFrame boundaries crew:th:nira:ko 1300 ms koRestMs 300 / reduced motion 0
+poseRecord / poseFrame boundaries summon:kumanthong:attack 650 ms 
+poseRecord / poseFrame boundaries summon:kumanthong:guard 1080 ms 
+poseRecord / poseFrame boundaries guide:home67:attack 650 ms 
+poseRecord / poseFrame boundaries guide:home67:hurt 420 ms 

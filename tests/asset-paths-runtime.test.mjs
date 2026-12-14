@@ -245,7 +245,8 @@ test('Pages image revision covers the recompressed facades, atlas sources, soul 
     // FA6a-fix: Hanuman's attack / heavy sheets were redrawn in place (white background removed) - their own revision tag keeps old pictures out of browser caches
     const repaired = ['boss-combat-v1/asia/zone-boss','crew-combat-v1/asia/taan','crew-combat-v1/asia/taan-idle',
       'crew-combat-v1/th/guard','crew-combat-v1/cyberhell/plerng','crew-combat-v1/cyberhell/dam'];
-    assert.equal(url, `${path}?v=${repaired.includes(path.slice(4,-5)) ? 'tv5r2' : /^img\/foe-combat-v1\/boss-hanuman-th\/(?:attack|heavy)\.webp$/.test(path) ? 'fa6afix' : 'dr1b2'}`);
+    const pilot = /^img\/(?:team|guide|summon)-combat-v1\//.test(path);
+    assert.equal(url, `${path}?v=${pilot ? 'pgc' : repaired.includes(path.slice(4,-5)) ? 'tv5r2' : /^img\/foe-combat-v1\/boss-hanuman-th\/(?:attack|heavy)\.webp$/.test(path) ? 'fa6afix' : 'dr1b2'}`);
     assert.equal(revisedImageUrl(url), url);
   }
 });

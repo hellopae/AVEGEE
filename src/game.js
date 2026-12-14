@@ -1000,7 +1000,8 @@ const API = {
   /** KO-CREW (owner 6 Nov): is this teammate on the field of the battle that is open right now? (Then a fall keeps them in the scene, lying down.) */
   battleParticipant(actor) {
     const b = this.battle; if (!b || !actor) return false;
-    if (actor.k === 'guard') return !isFrontierDuoBattle(b) && b.eventKey !== 'westHypnotized';
+    if (actor.guestGuide) return isFrontierDuoBattle(b) && actor === bossGuideCombatant(this, !!b.home67Guest);
+    if (actor.k === 'guard') return (!isFrontierDuoBattle(b) || (!!b.guardGuest && actor === this.guard)) && b.eventKey !== 'westHypnotized';
     if (actor.k === 'nira' && isFrontierDuoBattle(b)) return true;
     const keys = b.team || this.party?.members || [];
     if (this.isFinalBattle(b)) return teamIds(keys, this.roster, this.zone).includes(actor.id);
@@ -1009,7 +1010,12 @@ const API = {
   /** Teammates who fell in the open battle: not in battleActors() (no turn, no target, not hit) but still drawn - lying down - until the battle is over. */
   battleFallen() {
     const b = this.battle; if (!b?.fallen?.length) return [];
-    return b.fallen.map(id => id === this.guard?.id ? this.guard : this.roster[id]).filter(Boolean);
+    const guide = isFrontierDuoBattle(b) && bossGuideCombatant(this, !!b.home67Guest);
+    return b.fallen.map(id => id === guide?.id ? guide : id === this.guard?.id ? this.guard : this.roster[id]).filter(Boolean);
+  },
+  // Expedition guests stay visible but have never been revival targets.
+  revivableFallen() {
+    return this.battleFallen().filter(actor => !actor.guestGuide && !(this.battle.guardGuest && actor.k === 'guard'));
   },
   /** Recovery rest at the tea house (same startRecoveryTeaRest + RECOVERY_MS for everyone). The Guard walks back to his gate post when it is over. */
   startActorRecoveryRest(actor, now) {
@@ -1027,6 +1033,12 @@ const API = {
       if ((this.battle.fallen ||= []).includes(actor.id)) return false;
       actor.morale = 0;
       this.battle.fallen.push(actor.id);
+      // The escort and guest guard already rested from the blow, even before
+      // they were drawn on the field. Keep that deadline across saves.
+      if (actor.guestGuide || (actor.k === 'guard' && this.battle.guardGuest)) {
+        actor.recoverUntil = now + RECOVERY_MS;
+        this.startActorRecoveryRest(actor, now);
+      }
       if (!(this.battle.absentActors ||= []).includes(actor.id)) this.battle.absentActors.push(actor.id);
       this.releaseActorFromWork(actor);
       return true;
@@ -1082,6 +1094,7 @@ const API = {
     syncRoster(this);
     let changed = false;
     for (const actor of Object.values(this.roster)) {
+      if (this.battle?.guardGuest && actor.k === 'guard' && this.battle.fallen?.includes(actor.id)) continue;
       if (actor.recoverUntil && !actor.teaRest) {
         this.startActorRecoveryRest(actor, now);
         changed = true;
@@ -4109,15 +4122,15 @@ const API = {
     if (!b || b.over) return t('item.phoenixFeather.battleOnly');
     if (!(this.inventory.phoenixFeather > 0)) return 'ไม่มีของ / No stock';
     if (id === 'you') return t('item.phoenixFeather.noYama');
-    const down = this.battleFallen().find(c => c.id === id);
-    if (!down) return this.battleFallen().length ? t('item.phoenixFeather.notDown') : t('item.phoenixFeather.noneDown');   // a teammate still on his feet is not a receiver
+    const down = this.revivableFallen().find(c => c.id === id);
+    if (!down) return this.revivableFallen().length ? t('item.phoenixFeather.notDown') : t('item.phoenixFeather.noneDown');   // a teammate still on his feet is not a receiver
     if (b.phoenixUsed?.[id]) return t('item.phoenixFeather.once');
     return '';
   },
   /** the fallen teammates a feather could still wake right now (the battle menu greys the item out when this is empty) */
   phoenixTargets() {
     const b = this.battle;
-    return b && !b.over ? this.battleFallen().filter(c => !b.phoenixUsed?.[c.id]) : [];
+    return b && !b.over ? this.revivableFallen().filter(c => !b.phoenixUsed?.[c.id]) : [];
   },
   confirmBattleCommand(what, recipientId = 'you') {
     const b = this.battle;
@@ -4181,7 +4194,7 @@ const API = {
     const enemyOnly=command?.enemyOnly===true&&B.initiativeAction===true;
     const actor = command && this.battleActors().find(c => c.id === command.actorId);
     const featherCommand = !!command && what === 'phoenixFeather';   // QUEST-DAM-B: the only item whose receiver is a fallen teammate (not in battleActors)
-    const recipient = command && (this.battleActors().find(c => c.id === command.recipientId) || (featherCommand ? this.battleFallen().find(c => c.id === command.recipientId) : undefined));
+    const recipient = command && (this.battleActors().find(c => c.id === command.recipientId) || (featherCommand ? this.revivableFallen().find(c => c.id === command.recipientId) : undefined));
     if (command && !actor && !enemyOnly) return false;
     const newSkill = COMBAT_SKILLS[what];
     const skillActor = actor || (what === 'teamJudgment' ? this.battleActors()[0] : this.battleActors().find(a => a.k === newSkill?.actor));
@@ -4286,7 +4299,7 @@ const API = {
             if (a.id === 'you') B.youHp += gain; else a.morale += moralePoints(this,gain);
             healed += gain; grantProtection(B, a.id, { shield:guardMove.shield, buff:0 });
           }
-          for (const f of this.battleFallen()) {
+          for (const f of this.revivableFallen()) {
             f.morale = Math.max(f.morale, guardMove.raise);
             B.fallen = (B.fallen || []).filter(id => id !== f.id); B.absentActors = (B.absentActors || []).filter(id => id !== f.id);
           }

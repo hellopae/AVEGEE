@@ -1,0 +1,1017 @@
+{
+  "alphaThreshold": 40,
+  "measurements": [
+    {
+      "src": "img/guide-combat-v1/home67/ko.webp",
+      "standingReference": "img/z3-events/char-home67.webp",
+      "referenceHeight": 502,
+      "bodyHeight": 408,
+      "frames": [
+        {
+          "index": 0,
+          "alignment": "feet",
+          "scale": 0.692699,
+          "bbox": [
+            231,
+            75,
+            395,
+            484
+          ],
+          "inkHeight": 409,
+          "padding": [
+            231,
+            75,
+            245,
+            28
+          ],
+          "base": [
+            320.5,
+            484
+          ],
+          "offset": [
+            0.5,
+            0
+          ]
+        },
+        {
+          "index": 1,
+          "alignment": "feet",
+          "scale": 0.692699,
+          "bbox": [
+            233,
+            96,
+            432,
+            484
+          ],
+          "inkHeight": 388,
+          "padding": [
+            233,
+            96,
+            208,
+            28
+          ],
+          "base": [
+            320.5,
+            484
+          ],
+          "offset": [
+            0.5,
+            0
+          ]
+        },
+        {
+          "index": 2,
+          "alignment": "fall",
+          "scale": 0.692699,
+          "bbox": [
+            204,
+            163,
+            436,
+            484
+          ],
+          "inkHeight": 321,
+          "padding": [
+            204,
+            163,
+            204,
+            28
+          ],
+          "base": [
+            320,
+            484
+          ],
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "index": 3,
+          "alignment": "fall",
+          "scale": 0.661,
+          "bbox": [
+            125,
+            231,
+            516,
+            484
+          ],
+          "inkHeight": 253,
+          "padding": [
+            125,
+            231,
+            124,
+            28
+          ],
+          "base": [
+            320.5,
+            484
+          ],
+          "offset": [
+            0.5,
+            0
+          ]
+        },
+        {
+          "index": 4,
+          "alignment": "fall",
+          "scale": 0.63,
+          "bbox": [
+            85,
+            357,
+            555,
+            484
+          ],
+          "inkHeight": 127,
+          "padding": [
+            85,
+            357,
+            84,
+            28
+          ],
+          "base": [
+            320,
+            484
+          ],
+          "offset": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "src": "img/team-combat-v1/th/yama-ko.webp",
+      "standingReference": "img/yama-rig-v1/th-combat.webp",
+      "referenceHeight": 354,
+      "bodyHeight": 355,
+      "frames": [
+        {
+          "index": 0,
+          "alignment": "feet",
+          "scale": 0.741127,
+          "bbox": [
+            185,
+            129,
+            520,
+            484
+          ],
+          "inkHeight": 355,
+          "padding": [
+            185,
+            129,
+            120,
+            28
+          ],
+          "base": [
+            320.5,
+            484
+          ],
+          "offset": [
+            0.5,
+            0
+          ]
+        },
+        {
+          "index": 1,
+          "alignment": "feet",
+          "scale": 0.722,
+          "bbox": [
+            183,
+            175,
+            499,
+            484
+          ],
+          "inkHeight": 309,
+          "padding": [
+            183,
+            175,
+            141,
+            28
+          ],
+          "base": [
+            320,
+            484
+          ],
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "index": 2,
+          "alignment": "fall",
+          "scale": 0.672,
+          "bbox": [
+            178,
+            219,
+            462,
+            484
+          ],
+          "inkHeight": 265,
+          "padding": [
+            177,
+            219,
+            178,
+            28
+          ],
+          "base": [
+            320,
+            484
+          ],
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "index": 3,
+          "alignment": "fall",
+          "scale": 0.612,
+          "bbox": [
+            161,
+            295,
+            480,
+            484
+          ],
+          "inkHeight": 189,
+          "padding": [
+            161,
+            295,
+            160,
+            28
+          ],
+          "base": [
+            320.5,
+            484
+          ],
+          "offset": [
+            0.5,
+            0
+          ]
+        },
+        {
+          "index": 4,
+          "alignment": "fall",
+          "scale": 1.020115,
+          "source": "img/ko-pose-v1/th/yama.webp",
+          "bbox": [
+            161,
+            311,
+            478,
+            484
+          ],
+          "inkHeight": 173,
+          "padding": [
+            160,
+            311,
+            161,
+            27
+          ],
+          "base": [
+            319.5,
+            484
+          ],
+          "offset": [
+            -0.5,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "src": "img/team-combat-v1/th/nira-ko.webp",
+      "standingReference": "img/nira-combat/nira-th-sheet-v2.webp",
+      "referenceHeight": 272,
+      "bodyHeight": 314,
+      "frames": [
+        {
+          "index": 0,
+          "alignment": "feet",
+          "scale": 0.590226,
+          "bbox": [
+            219,
+            170,
+            406,
+            484
+          ],
+          "inkHeight": 314,
+          "padding": [
+            219,
+            170,
+            234,
+            28
+          ],
+          "base": [
+            320,
+            484
+          ],
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "index": 1,
+          "alignment": "feet",
+          "scale": 0.590226,
+          "bbox": [
+            142,
+            186,
+            361,
+            484
+          ],
+          "inkHeight": 298,
+          "padding": [
+            142,
+            186,
+            279,
+            28
+          ],
+          "base": [
+            320.5,
+            484
+          ],
+          "offset": [
+            0.5,
+            0
+          ]
+        },
+        {
+          "index": 2,
+          "alignment": "fall",
+          "scale": 0.590226,
+          "bbox": [
+            199,
+            217,
+            441,
+            484
+          ],
+          "inkHeight": 267,
+          "padding": [
+            199,
+            217,
+            199,
+            28
+          ],
+          "base": [
+            320,
+            484
+          ],
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "index": 3,
+          "alignment": "fall",
+          "scale": 0.590226,
+          "bbox": [
+            149,
+            287,
+            492,
+            484
+          ],
+          "inkHeight": 197,
+          "padding": [
+            149,
+            287,
+            148,
+            28
+          ],
+          "base": [
+            320.5,
+            484
+          ],
+          "offset": [
+            0.5,
+            0
+          ]
+        },
+        {
+          "index": 4,
+          "alignment": "fall",
+          "scale": 1,
+          "source": "img/ko-pose-v1/th/nira.webp",
+          "bbox": [
+            140,
+            286,
+            499,
+            484
+          ],
+          "inkHeight": 198,
+          "padding": [
+            139,
+            286,
+            140,
+            27
+          ],
+          "base": [
+            319.5,
+            484
+          ],
+          "offset": [
+            -0.5,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "src": "img/summon-combat-v1/kumanthong/attack.webp",
+      "standingReference": "img/summon/kuman-thong-battle.webp",
+      "referenceHeight": 498,
+      "bodyHeight": 400,
+      "frames": [
+        {
+          "index": 0,
+          "alignment": "feet",
+          "scale": 0.821355,
+          "bbox": [
+            163,
+            84,
+            350,
+            484
+          ],
+          "inkHeight": 400,
+          "padding": [
+            163,
+            84,
+            162,
+            27
+          ],
+          "base": [
+            256.5,
+            484
+          ],
+          "offset": [
+            0.5,
+            0
+          ]
+        },
+        {
+          "index": 1,
+          "alignment": "feet",
+          "scale": 0.821355,
+          "bbox": [
+            163,
+            84,
+            350,
+            484
+          ],
+          "inkHeight": 400,
+          "padding": [
+            162,
+            84,
+            162,
+            28
+          ],
+          "base": [
+            256.5,
+            484
+          ],
+          "offset": [
+            0.5,
+            0
+          ]
+        },
+        {
+          "index": 2,
+          "alignment": "feet",
+          "scale": 0.821355,
+          "bbox": [
+            163,
+            87,
+            350,
+            484
+          ],
+          "inkHeight": 397,
+          "padding": [
+            162,
+            86,
+            161,
+            28
+          ],
+          "base": [
+            256.5,
+            484
+          ],
+          "offset": [
+            0.5,
+            0
+          ]
+        },
+        {
+          "index": 3,
+          "alignment": "feet",
+          "scale": 0.821355,
+          "bbox": [
+            153,
+            86,
+            411,
+            484
+          ],
+          "inkHeight": 398,
+          "padding": [
+            153,
+            86,
+            96,
+            27
+          ],
+          "base": [
+            256,
+            484
+          ],
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "index": 4,
+          "alignment": "feet",
+          "scale": 0.821355,
+          "bbox": [
+            161,
+            85,
+            365,
+            484
+          ],
+          "inkHeight": 399,
+          "padding": [
+            161,
+            84,
+            143,
+            28
+          ],
+          "base": [
+            256.5,
+            484
+          ],
+          "offset": [
+            0.5,
+            0
+          ]
+        },
+        {
+          "index": 5,
+          "alignment": "feet",
+          "scale": 0.821355,
+          "bbox": [
+            162,
+            86,
+            351,
+            484
+          ],
+          "inkHeight": 398,
+          "padding": [
+            162,
+            86,
+            161,
+            27
+          ],
+          "base": [
+            256.5,
+            484
+          ],
+          "offset": [
+            0.5,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "src": "img/summon-combat-v1/kumanthong/guard.webp",
+      "standingReference": "img/summon/kuman-thong-battle.webp",
+      "referenceHeight": 498,
+      "bodyHeight": 400,
+      "frames": [
+        {
+          "index": 0,
+          "alignment": "feet",
+          "scale": 0.941176,
+          "bbox": [
+            164,
+            84,
+            350,
+            484
+          ],
+          "inkHeight": 400,
+          "padding": [
+            164,
+            83,
+            162,
+            27
+          ],
+          "base": [
+            256.5,
+            484
+          ],
+          "offset": [
+            0.5,
+            0
+          ]
+        },
+        {
+          "index": 1,
+          "alignment": "feet",
+          "scale": 0.941176,
+          "bbox": [
+            163,
+            83,
+            349,
+            484
+          ],
+          "inkHeight": 401,
+          "padding": [
+            163,
+            83,
+            163,
+            28
+          ],
+          "base": [
+            256,
+            484
+          ],
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "index": 2,
+          "alignment": "feet",
+          "scale": 0.941176,
+          "bbox": [
+            164,
+            84,
+            349,
+            484
+          ],
+          "inkHeight": 400,
+          "padding": [
+            164,
+            84,
+            163,
+            27
+          ],
+          "base": [
+            256.5,
+            484
+          ],
+          "offset": [
+            0.5,
+            0
+          ]
+        },
+        {
+          "index": 3,
+          "alignment": "feet",
+          "scale": 0.941176,
+          "bbox": [
+            163,
+            83,
+            356,
+            484
+          ],
+          "inkHeight": 401,
+          "padding": [
+            162,
+            83,
+            154,
+            28
+          ],
+          "base": [
+            256,
+            484
+          ],
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "index": 4,
+          "alignment": "feet",
+          "scale": 0.941176,
+          "bbox": [
+            149,
+            84,
+            387,
+            484
+          ],
+          "inkHeight": 400,
+          "padding": [
+            148,
+            83,
+            124,
+            28
+          ],
+          "base": [
+            256,
+            484
+          ],
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "index": 5,
+          "alignment": "feet",
+          "scale": 0.941176,
+          "bbox": [
+            131,
+            84,
+            396,
+            484
+          ],
+          "inkHeight": 400,
+          "padding": [
+            129,
+            84,
+            114,
+            28
+          ],
+          "base": [
+            256,
+            484
+          ],
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "index": 6,
+          "alignment": "feet",
+          "scale": 0.941176,
+          "bbox": [
+            161,
+            84,
+            381,
+            484
+          ],
+          "inkHeight": 400,
+          "padding": [
+            161,
+            84,
+            130,
+            28
+          ],
+          "base": [
+            256.5,
+            484
+          ],
+          "offset": [
+            0.5,
+            0
+          ]
+        },
+        {
+          "index": 7,
+          "alignment": "feet",
+          "scale": 0.941176,
+          "bbox": [
+            164,
+            84,
+            349,
+            484
+          ],
+          "inkHeight": 400,
+          "padding": [
+            164,
+            84,
+            163,
+            28
+          ],
+          "base": [
+            256.5,
+            484
+          ],
+          "offset": [
+            0.5,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "src": "img/guide-combat-v1/home67/attack.webp",
+      "standingReference": "img/z3-events/char-home67.webp",
+      "referenceHeight": 502,
+      "bodyHeight": 408,
+      "frames": [
+        {
+          "index": 0,
+          "alignment": "feet",
+          "scale": 0.888889,
+          "bbox": [
+            165,
+            76,
+            340,
+            484
+          ],
+          "inkHeight": 408,
+          "padding": [
+            165,
+            76,
+            172,
+            28
+          ],
+          "base": [
+            256.5,
+            484
+          ],
+          "offset": [
+            0.5,
+            0
+          ]
+        },
+        {
+          "index": 1,
+          "alignment": "feet",
+          "scale": 0.888889,
+          "bbox": [
+            165,
+            76,
+            350,
+            484
+          ],
+          "inkHeight": 408,
+          "padding": [
+            165,
+            76,
+            162,
+            27
+          ],
+          "base": [
+            256,
+            484
+          ],
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "index": 2,
+          "alignment": "feet",
+          "scale": 0.888889,
+          "bbox": [
+            160,
+            77,
+            347,
+            484
+          ],
+          "inkHeight": 407,
+          "padding": [
+            159,
+            76,
+            165,
+            27
+          ],
+          "base": [
+            256,
+            484
+          ],
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "index": 3,
+          "alignment": "feet",
+          "scale": 0.888889,
+          "bbox": [
+            147,
+            76,
+            421,
+            484
+          ],
+          "inkHeight": 408,
+          "padding": [
+            147,
+            76,
+            80,
+            27
+          ],
+          "base": [
+            256.5,
+            484
+          ],
+          "offset": [
+            0.5,
+            0
+          ]
+        },
+        {
+          "index": 4,
+          "alignment": "feet",
+          "scale": 0.888889,
+          "bbox": [
+            159,
+            73,
+            348,
+            484
+          ],
+          "inkHeight": 411,
+          "padding": [
+            159,
+            73,
+            164,
+            28
+          ],
+          "base": [
+            256,
+            484
+          ],
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "index": 5,
+          "alignment": "feet",
+          "scale": 0.888889,
+          "bbox": [
+            164,
+            73,
+            339,
+            484
+          ],
+          "inkHeight": 411,
+          "padding": [
+            164,
+            73,
+            173,
+            28
+          ],
+          "base": [
+            256.5,
+            484
+          ],
+          "offset": [
+            0.5,
+            0
+          ]
+        },
+        {
+          "index": 6,
+          "alignment": "feet",
+          "scale": 0.888889,
+          "bbox": [
+            132,
+            74,
+            359,
+            484
+          ],
+          "inkHeight": 410,
+          "padding": [
+            131,
+            74,
+            153,
+            28
+          ],
+          "base": [
+            256,
+            484
+          ],
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "index": 7,
+          "alignment": "feet",
+          "scale": 0.888889,
+          "bbox": [
+            156,
+            77,
+            334,
+            484
+          ],
+          "inkHeight": 407,
+          "padding": [
+            156,
+            77,
+            178,
+            28
+          ],
+          "base": [
+            256.5,
+            484
+          ],
+          "offset": [
+            0.5,
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}
