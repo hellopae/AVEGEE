@@ -35,7 +35,7 @@ import {teamHudHtml,teamManageHtml,personnelDialogHtml,bindPersonnelTabs,hireWor
 import {WORKER_RULES} from './workers.js';
 import {beginMapTravel,advanceMapTravel,finishMapTravel,skipMapTravel,cancelMapTravel,KAN_HANDOFF} from './map-travel.js';
 import { rewardView, startRewardCount, selectedVisibleFoeId, battleStatuses, specialMoveKey } from './battle-result.js';
-import { isMeleeAction, planDash, dashTiming, createDashSequence } from './battle-dash.js';
+import { isMeleeAction, planDash, dashTiming, createDashSequence, GUAN_YU_THRUST_HEIGHTS } from './battle-dash.js';
 import {pendingBossGuideGrant,acknowledgeBossGuideGrant,bossPierRetired,bossGuideCombatant} from './boss-guides.js';
 import {bossJusticeCase,bossJusticeActors,bossJusticeActive,bossJusticeStations,bossJusticeCrew,bossJusticeAnswer,interrogateBoss,mirrorBoss,sentenceBoss,releaseBoss} from './boss-justice.js';
 import {workerSupplyBlocked,bindWorkersPanel,canteenPanelHtml} from './worker-ui.js';
@@ -4856,12 +4856,15 @@ function openBattle(after) {
     const target = await measureDash(targetImage);
     if (g.battle !== b || !dlg.open) { b.commandBusy = false; dash = null; phase = null; return; }
     const reduced = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const delta = source && target && !reduced ? planDash(source, target) : { x:0, y:0 };
+    const actor = side === 'you' ? g.battleActors().find(a => keyOfActor(a.id) === key) : null;
+    const ally = side === 'you' ? { kind:actor?.k, zone:actor?.k === 'nira' ? g.zone : actor?.homeZone || g.zone,
+      targetSrc:targetImage?.getAttribute?.('src') } : null;
+    const delta = source && target && !reduced ? planDash(source, target, 8, ally) : { x:0, y:0 };
     const depths = (await Promise.all([
       ...g.battleActors().map(a => ({ side:'you', key:keyOfActor(a.id), image:allyImg(keyOfActor(a.id)) })),
       ...b.foes.map(f => ({ side:'foe', key:f.id, image:foeImg(f.id) }))
     ].map(async item => { const rect = await measureDash(item.image); return rect ? { ...item, image:undefined, foot:rect.b } : null; }))).filter(Boolean);
-    dash = { side, key, depths, actor:side === 'you' ? g.battleActors().find(a => keyOfActor(a.id) === key) : null, source:source || { b:0 }, position:origin || { x:0, y:0 }, posed:false, hit:false };
+    dash = { side, key, depths, actor, source:source || { b:0 }, position:origin || { x:0, y:0 }, posed:false, hit:false };
     fxNow = null; fxHandled = true; if (!displayOnly) { b.dmg = {}; b.mid = null; b.helper = null; } paint();
     // Guard also takes the melee path: show his own cutscene before launching, then pay/hit only at contact.
     const showMeleeCard = !displayOnly && side === 'you' && (action.startsWith('crew:') || ['guard', 'flameCharge'].includes(action));
@@ -4882,15 +4885,15 @@ function openBattle(after) {
       const src2 = await measureDash(side === 'you' ? allyImg(key) : foeImg(key)), tgt2 = await measureDash(aim);
       if (src2 && tgt2) {
         // Leave room for the sword wave to travel from the blade to the boss.
-        delta2 = planDash(src2, tgt2);
-        if (closingHit) {
-          const gap = Math.min((src2.b-src2.t)*2.2, Math.max(8,(tgt2.l-src2.r)*.48));
-          delta2 = planDash(src2, tgt2, gap);
-        }
-        if (origin) { delta2.x += origin.x; delta2.y += origin.y; }
+        const gap = closingHit ? Math.min((src2.b-src2.t)*2.2, Math.max(8,(tgt2.l-src2.r)*.48)) : 8;
+        delta2 = planDash(src2, tgt2, gap, ally);
         dash.source = src2;
       }
     }
+    // Both measurements include the walk to centre. Return an absolute
+    // formation translation even if the repaint measurement was unavailable.
+    if (origin && !reduced) { delta2.x += origin.x; delta2.y += origin.y; }
+    if (ally && !reduced && tgtFoeId) dash.stop = { ally, tgtFoeId, delta:delta2 };
     const timing = dashTiming({ contact, pose, reduced, leadIn, travel });
     // Use the same dash clock for the approach and the already resolved blow.
     if (skillHit && target && source) {
@@ -5331,7 +5334,22 @@ function openBattle(after) {
       ? crewBattleKey(g.battleActors().find(c=>c.id===b.actorId)||b.helper||{})
       : phase==='you'&&!fxNow?.crew&&fxNow?.side==='foe'&&['atk','flameCharge'].includes(fxNow?.action) ? 'you' : null;
     if (dash || skillView) formationMotion.attackKey = null;
-    const fitTeam = () => stage._battleSpriteFit = fitBattleSprites(stage, heroFace(), 0, formationMotion).then(result => { stage._combatResize?.(); applyDashPosition(stage); return result; });
+    const fitTeam = () => stage._battleSpriteFit = fitBattleSprites(stage, heroFace(), 0, formationMotion).then(result => {
+      if (!stage.isConnected) return result;
+      // A late image (notably Nira's idle cell) can change the formation step
+      // after launch. Correct only an overrun, never chase a recoiling foe.
+      if (result && dash?.stop && dash.posed && !dash.returning) {
+        const { ally, tgtFoeId, delta } = dash.stop;
+        const src = fxRectSync(allyImg(dash.key)), tgt = fxRectSync(foeImg(tgtFoeId));
+        if (src && tgt) {
+          const correction = planDash(src, tgt, 8, ally).x;
+          if (correction < -.5) { delta.x += correction; dash.position.x = delta.x; }
+        }
+      }
+      applyDashPosition(stage);
+      stage._combatResize?.();
+      return result;
+    });
     for (const foe of view.foes || []) {
       const key = 'foe:' + foe.id;
       const state = koPhase(koTrackOf(b), key, foe.hp <= 0, Date.now());
@@ -5382,7 +5400,8 @@ function openBattle(after) {
         const ko=koInfo.get(c.id), koMode=ko?.pose&&(ko.phase==='fall'||ko.phase==='down');
         const mode=koMode?'ko':phase==='foe'&&hits.has(c.id)?'hurt':attacking?'attack':'idle';
         const atlasKey=c.guestGuide?(c.artKey?`boss:${c.homeZone}:musashi`:`boss:${c.homeZone}:zone-boss`):teamPoseKey(`crew:${c.k==='nira'?g.zone:c.homeZone||g.zone}:${c.k}`,mode);
-        entries.push({root,key:atlasKey,face:c.guestGuide?-foeAtlasFace(atlasKey,mode):teamAtlasFace(atlasKey,mode),mode,startedAt:mode==='ko'?koSince(b,c.id):mode==='idle'?key.length*271:mode==='hurt'?flinchStart():(dash?.poseAt||phaseAt)});
+        const frameHeights = atlasKey === 'foe:boss-guanyu-asia' && mode === 'attack' ? GUAN_YU_THRUST_HEIGHTS : null;
+        entries.push({root,key:atlasKey,frameHeights,face:c.guestGuide?-foeAtlasFace(atlasKey,mode):teamAtlasFace(atlasKey,mode),mode,startedAt:mode==='ko'?koSince(b,c.id):mode==='idle'?key.length*271:mode==='hurt'?flinchStart():(dash?.poseAt||phaseAt)});
       }
       if(koInfo.get('you')?.pose&&['fall','down'].includes(koInfo.get('you').phase))entries.push({root:stage.querySelector('.fig.you'),key:koInfo.get('you').key,mode:'ko',startedAt:koSince(b,'you')});
       else if(phase==='foe'&&b.dmg?.you>0)entries.push({root:stage.querySelector('.fig.you'),key:`yama:${g.outfit||g.zone}`,mode:'hurt',startedAt:flinchStart()});

@@ -22,8 +22,8 @@ export function potLayout(bgSrc) {
 
 /** กึ่งกลางปากกระทะใบที่ i (สัดส่วนภาพฉาก) — วิญญาณยืนตรงนี้ ใช้ในเทสต์ด้วย */
 export const potSoulX = (pot, i) => pot.cx[Math.min(i, pot.cx.length - 1)];
-/** เท้าของวิญญาณจมต่ำกว่าขอบหน้าปากกระทะ (soulH = ความสูงตัววิญญาณหน่วยพิกเซล) — ท่อนล่างถูกตัดทิ้งหลังขอบกระทะ เห็นแค่ครึ่งบน */
-export const SINK = 0.3;
+/** ซ่อนเฉพาะช่วงเท้าหลังขอบกระทะ เผื่อจังหวะลอยขึ้นลงของ drawSoul ด้วย */
+export const SINK = 0.14;
 
 const flick = (t, i, k) => 0.5 + 0.5 * Math.sin(t / (170 + k * 37) + i * 2.3 + k * 1.7);
 
@@ -123,11 +123,12 @@ export function drawPotSoul(ctx, pot, i, { px, py, U, t, reduced = false }, draw
   ctx.save();
   ctx.beginPath(); ctx.rect(cx - rxPx * 1.5, mouthY - soulH * 2, rxPx * 3, soulH * 2); ctx.ellipse(cx, mouthY, rxPx, ryPx, 0, 0, Math.PI * 2);
   ctx.clip();
-  const m = ctx.getTransform?.(), k = (m && m.a) || 1, bw = Math.ceil(soulH * 1.4), bh = Math.ceil(soulH * 1.4);
+  // The Thai room draws at .112 U plus up to 5% bob, taller than the .085 U flame reference.
+  const m = ctx.getTransform?.(), k = (m && m.a) || 1, bw = Math.ceil(soulH * 1.4), bh = Math.ceil(soulH * 1.5);
   const buf = bufFor(i, Math.ceil(bw * k), Math.ceil(bh * k)), bctx = buf && buf.getContext('2d');
   const shake = reduced ? 0 : (pulse > 0.2 ? Math.sin(t / 23 + i * 5) * U * 0.0014 : 0);          // สั่นนิดตอนไฟลวก
   if (bctx) {
-    const ox = bw / 2, oy = soulH * 1.38;
+    const ox = bw / 2, oy = soulH * 1.46;
     bctx.setTransform(1, 0, 0, 1, 0, 0); bctx.clearRect(0, 0, buf.width, buf.height); bctx.setTransform(k, 0, 0, k, 0, 0);
     drawSoulAt(ox, oy, bctx);
     bctx.globalCompositeOperation = 'source-atop'; bctx.fillStyle = `rgba(255,32,20,${redA.toFixed(3)})`; bctx.fillRect(0, 0, bw, bh);

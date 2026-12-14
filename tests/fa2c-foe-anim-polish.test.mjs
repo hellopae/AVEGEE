@@ -55,7 +55,7 @@ test('FA2c 2: Khun Phaen is "an ordinary man" by the owner\'s EV12 rule - the sa
   assert.ok(foeUnits('img/z1-events/boss-hanuman-th.webp', { boss:true }) > foeUnits('img/z1-events/boss-khunphaen-th.webp', { boss:true }) * 1.5);
   // the drawn sheets follow the standing picture's size (combat-sprites.js: scale = standing visible height / bodyHeight), so FA did not change his size
   for (const m of ['attack', 'group', 'heavy', 'ko']) assert.ok(manifest[`foe:boss-khunphaen-th:${m}`], `foe:boss-khunphaen-th:${m}`);
-  assert.match(cs, /const s=a\.foot\.h\/\(a\.bodyHeights\?\.\[a\.mode\]\|\|rec\.bodyHeight\)/);
+  assert.match(cs, /const s=a\.foot\.h\/\(a\.frameHeights\?\.\[atlasFrame\]\|\|a\.bodyHeights\?\.\[a\.mode\]\|\|rec\.bodyHeight\)/);
 });
 
 test('FA2c 3: an enemy\'s drawn move settles back to idle; our side and KO / hurt / idle entries never settle', () => {

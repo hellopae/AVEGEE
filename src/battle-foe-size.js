@@ -23,6 +23,7 @@ export const FOE_MAX_ASPECT = 1.5;
 export const KHUNPHAEN_UNITS = 0.965;
 
 const SPECIAL = Object.freeze({
+  'boss-frontier-cyberhell':FOE_TIER.bigBoss * 1.5,
   'boss-khunphaen-th':KHUNPHAEN_UNITS,
   'mob-q-ashsmoke':FOE_TIER.ghost*.8,
   'mob-hitodama':FOE_TIER.ghost*.9, 'mob-hitodama-asia':FOE_TIER.ghost*.9,

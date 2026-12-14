@@ -174,16 +174,21 @@ function applyFoeSizes(stage, adultVis, sr, measured) {
     const src = im.getAttribute('src') || '';
     // Reserve the right half for the enlarged colosseum bosses on tall stages.
     // Cap the common unit, not each picture, so C-8 remains the largest.
-    const largeBout = /^col-s(?:4|8|9|10)$/.test(spriteKey(src)) && !root.closest('.foe-group');
-    if (largeBout) {
-      const narrow = sr.width < sr.height * 1.4;
+    const key = spriteKey(src), solo = !root.closest('.foe-group');
+    const largeBout = solo && /^col-s(?:4|8|9|10)$/.test(key);
+    const trojan = solo && key === 'boss-frontier-cyberhell';
+    const narrow = sr.width < sr.height * 1.4 || (trojan && sr.width <= 700);
+    if (largeBout || trojan) {
       root.style.width = narrow ? '44%' : '';
-      root.style.right = narrow ? '10%' : '';
+      root.style.right = narrow ? (trojan ? '13%' : '10%') : '';
     }
+    const units = foeUnits(src, { boss:root.classList.contains('boss-foe') });
+    // Trojan's almost square idle atlas must fit the right lane even on a portrait stage.
     const plan = planFoeSize({ box, aspect:im.naturalWidth / im.naturalHeight,
-      adultVis:largeBout ? Math.min(adultVis, sr.width * .17) : adultVis,
-      units:foeUnits(src, { boss:root.classList.contains('boss-foe') }),
-      roomW:root.closest('.foe-group') && rr.width > 8 ? rr.width : Infinity });
+      adultVis:trojan ? Math.min(adultVis, sr.width * (narrow ? .42 : .28) / units, sr.height * .42 / units)
+        : largeBout ? Math.min(adultVis, sr.width * .17) : adultVis,
+      units,
+      roomW:!solo && rr.width > 8 ? rr.width : Infinity });
     if (!plan) continue;
     const props = { width:`${plan.w}px`, height:`${plan.h}px`, 'max-width':'none', 'max-height':'none', 'object-fit':'fill' };
     putStyle(im, props);
