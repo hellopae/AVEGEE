@@ -5794,6 +5794,7 @@ function openBattle(after) {
       const key = action.slice(7), waiting = g.battle, lang = getLang();
       if (!waiting || phase || waiting.commandBusy) return;
       phase = 'preparing'; phaseAt = Date.now();
+      if (hasSummonMotion(key)) void warmSummon(key);
       const src = await resolveLampCut(g.zone);
       if (src) await battleCutscenes.warm([src]);
       if (g.battle !== waiting || !dlg.open) { phase = null; return; }
@@ -5838,7 +5839,12 @@ function openBattle(after) {
       }
       const waitingBattle = g.battle;
       phase = 'preparing'; phaseAt = Date.now();
-      await battleCutscenes.wait(waitingBattle.kind === 'dad' ? waitingBattle.ultimate?.image : cutsceneSource(action));
+      // Start the card and contact clocks only after the first cast can draw its body.
+      const motionKey = helperBefore && waitingBattle.summoned.key;
+      const card = battleCutscenes.wait(waitingBattle.kind === 'dad' ? waitingBattle.ultimate?.image : cutsceneSource(action));
+      const motionReady = motionKey && hasSummonMotion(motionKey) && !matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? await warmSummon(motionKey) : false;
+      await card;
       if (g.battle !== waitingBattle || !dlg.open) { phase = null; return; }
       phase = null;
       if (!g.confirmBattleCommand(action, recipient)) { paint(); return; }
@@ -5877,7 +5883,6 @@ function openBattle(after) {
       fxNow = { key: FX_OF[effect] ? effect : 'atk', action:k, side: (effect === 'health' || effect === 'tea' || effect === 'rage') ? 'you' : 'foe', crew: k.startsWith('summon:') ? null : crewNow, recipient };
       if (helperBefore) {
         skillView = { foes:helperBefore, dmg:{}, move:nb.summoned.key };
-        if (hasSummonMotion(nb.summoned.key)) warmSummon(nb.summoned.key);
       }
       fxHandled = true;                         // M2: the canvas effect owns the numbers + old static image from this paint on
       paint();
@@ -5902,7 +5907,7 @@ function openBattle(after) {
         const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (guard) showHeals(vitalsBefore,reduced ? 0 : 390);
         motionMs = await stageStrike(key,image,hits,{allies:guard,support:guard});
-        if (motionMs && hasSummonMotion(key) && !isStationarySummon(key) && key!=='wukong' && !reduced) image.style.visibility='hidden';
+        if (motionMs && motionReady && !isStationarySummon(key) && key!=='wukong' && !reduced) image.style.visibility='hidden';
       } else {
         startActionCue(cutMs);
         startMoveFx('you', k, cutMs ? cutMs - 120 : 0, cutMs);

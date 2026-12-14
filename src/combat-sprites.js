@@ -29,11 +29,19 @@ export function loadPoseCatalog() {
 }
 const reducedMotion=()=>!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const images=new Map();
-function imageFor(src){
+function imageRecord(src){
  let r=images.get(src);if(!r||r.failed&&Date.now()-r.failed>10000){
   const image=new Image();r={image,ready:false};images.set(src,r);
-  image.onload=()=>{r.ready=true;};image.onerror=()=>{r.failed=Date.now();};image.src=revisedImageUrl(src);
+  r.loaded=new Promise(resolve=>{
+   image.onload=()=>{r.ready=true;resolve(true);};
+   image.onerror=()=>{r.failed=Date.now();resolve(false);};
+  });
+  image.src=revisedImageUrl(src);
  }
+ return r;
+}
+function imageFor(src){
+ const r=imageRecord(src);
  return r.ready?r.image:null;
 }
 export function poseFrame(elapsed,frames,durations,loop=false){
@@ -47,7 +55,7 @@ export function poseRecord(catalog,key,mode){return catalog&&(catalog[key+':'+mo
 function recordFor(key,mode){return poseRecord(loadPoseCatalog(),key,mode);}
 export async function warmAnimatedSprite(key,mode){
  const rec=poseRecord(await whenPoseCatalogReady(),key,mode);
- if(rec)imageFor(rec.src);
+ return rec?.modes?.[mode] ? imageRecord(rec.src).loaded : false;
 }
 // A caster may have its own timing and need the exact same cell for a moving FX anchor.
 export function drawAnimatedSprite(ctx,key,mode,x,y,h,elapsed,face=1,poseCell){
