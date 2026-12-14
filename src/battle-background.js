@@ -1,4 +1,6 @@
 import {themeBackground} from './theme-assets.js';
+import {COL_EVENTS} from './z4b-colosseum.js';
+export const COLOSSEUM_BACKGROUND = 'img/z4-events/cut-col-gate.webp';
 export const BATTLE_BIOMES=Object.freeze(['volcano','ice','forest']);
 export function battleBiomeFor(zone,battle,position={}) {
   if(zone!=='th')return null;
@@ -12,6 +14,7 @@ export function battleBiomeFor(zone,battle,position={}) {
 }
 export function battleBackground(zone,battle,position) {
   if ((battle?.kind === 'practice' || battle?.challenge) && battle.worldBackground) return battle.worldBackground;
+  if (battle?.kind === 'zoneEvent' && COL_EVENTS.some(e => e.k === battle.eventKey)) return COLOSSEUM_BACKGROUND;
   if (battle?.sceneBiome === 'water-cave') return 'img/z1-events/bg-cave-asia.webp';
   if(zone==='th' && (battle?.sceneBiome==='cave' || battle?.sceneBiome==='border' || battle?.dungeonToken || battle?.kind?.startsWith('frontier')))
     return `img/frontier-route/battle-${battle?.sceneBiome==='cave'?'cave':'border'}-v1.webp`;

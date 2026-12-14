@@ -83,7 +83,7 @@ function restoreStanding(a){
  a.settled=true;
 }
 /** entries: {root, key, mode, startedAt}. One RAF per arena, stopped as soon as the arena is replaced. */
-export async function mountCombatSprites(stage,entries){
+export async function mountCombatSprites(stage,entries,afterDraw){
  if(!stage?.isConnected||stage.dataset.combatAtlasMounted)return;
  stage.dataset.combatAtlasMounted='true';
  const actors=(await Promise.all(entries.filter(e=>e.key&&e.root).map(async e=>{
@@ -125,10 +125,14 @@ export async function mountCombatSprites(stage,entries){
    const atlasFrame=poseFrame(elapsed,anim.frames,anim.durations,!!anim.loop);
    // A held pose keeps its pixels and placement until the pose or geometry changes.
    if(!isYamaHurt && a.lastFrame===atlasFrame && a.lastFoot===a.foot)continue;
-   const s=a.foot.h/(a.frameHeights?.[atlasFrame]||a.bodyHeights?.[a.mode]||rec.bodyHeight),w=rec.frameWidth*s,h=rec.frameHeight*s;
+   // Sysop's thrust is already cut at x=19 inside cell 3. Restore the rear
+   // cable and boot from the preceding stance, leaving the blade and feet anchored.
+   const pad=a.key==='crew:cyberhell:taan' && a.mode==='attack' && atlasFrame===3 ? 48 : 0;
+   const width=rec.frameWidth+2*pad;
+   const s=a.foot.h/(a.frameHeights?.[atlasFrame]||a.bodyHeights?.[a.mode]||rec.bodyHeight),w=width*s,h=rec.frameHeight*s;
    const c=a.canvas.getContext('2d');
-   if(a.canvas.width!==rec.frameWidth||a.canvas.height!==rec.frameHeight){a.canvas.width=rec.frameWidth;a.canvas.height=rec.frameHeight;}
-   c.clearRect(0,0,rec.frameWidth,rec.frameHeight);
+   if(a.canvas.width!==width||a.canvas.height!==rec.frameHeight){a.canvas.width=width;a.canvas.height=rec.frameHeight;}
+   c.clearRect(0,0,width,rec.frameHeight);
    const yamaHurt=isYamaHurt
      &&drawYamaHurt(c,a.key.slice(5),rec.anchor[0],rec.anchor[1],rec.bodyHeight,elapsed,a.face);
    const frame=yamaHurt?yamaHurtFrame(elapsed):atlasFrame;
@@ -136,14 +140,20 @@ export async function mountCombatSprites(stage,entries){
     const im=imageFor(rec.src);if(!im)continue;
     // Re-evaluate after settling to idle and for sheets with mixed directions.
     const face=a.root.dataset.foeId && rec.face==null ? foeAtlasFace(a.key,a.mode,frame) : a.face;
-    if(face===-1){c.save();c.translate(rec.frameWidth,0);c.scale(-1,1);}
-    c.drawImage(im,frame%rec.cols*rec.frameWidth,Math.floor(frame/rec.cols)*rec.frameHeight,rec.frameWidth,rec.frameHeight,0,0,rec.frameWidth,rec.frameHeight);
+    if(face===-1){c.save();c.translate(width,0);c.scale(-1,1);}
+    if(pad){
+     const prev=2*rec.frameWidth;
+     c.drawImage(im,prev,260,64,58,pad-39,270,64,58);
+     c.drawImage(im,prev,366,74,124,pad-46,363,74,124);
+    }
+    c.drawImage(im,frame%rec.cols*rec.frameWidth,Math.floor(frame/rec.cols)*rec.frameHeight,rec.frameWidth,rec.frameHeight,pad,0,rec.frameWidth,rec.frameHeight);
     if(face===-1)c.restore();
    }
-   Object.assign(a.canvas.style,{left:`${a.foot.x-rec.anchor[0]*s}px`,top:`${a.foot.y-rec.anchor[1]*s}px`,width:`${w}px`,height:`${h}px`});
+   Object.assign(a.canvas.style,{left:`${a.foot.x-(rec.anchor[0]+pad)*s}px`,top:`${a.foot.y-rec.anchor[1]*s}px`,width:`${w}px`,height:`${h}px`});
    a.lastFrame=frame;a.lastFoot=a.foot;
    a.image.style.opacity='0';for(const old of a.root.querySelectorAll('canvas:not(.combat-pose-atlas)'))old.style.opacity='0';a.root.dataset.poseMode=a.mode;a.root.dataset.poseFrame=String(frame);a.root.dataset.poseKey=a.key;
   }
+  afterDraw?.();
   requestAnimationFrame(tick);
  };
  tick();

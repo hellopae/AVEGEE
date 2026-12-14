@@ -121,7 +121,7 @@ export function mountNiraCombatSprite(stage, zone, battle, phase, refit, holdUnt
       const frame = waiting ? niraCombatFrame('idle',reduced ? 0 : now-start) : niraCombatFrame(pose,reduced ? (pose === 'attack' ? 300 : 0) : now-(hold || start));
       const cell = frame.row * 4 + frame.column;
       if (cell !== previous) {
-        previous = cell;
+        previous = cell; canvas.dataset.frame = String(cell);
         const {source,width,height} = frames;
         ctx.clearRect(0,0,width,height);
         ctx.drawImage(source,frame.column*width,frame.row*height,width,height,0,0,width,height);

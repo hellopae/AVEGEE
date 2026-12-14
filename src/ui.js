@@ -35,7 +35,7 @@ import {teamHudHtml,teamManageHtml,personnelDialogHtml,bindPersonnelTabs,hireWor
 import {WORKER_RULES} from './workers.js';
 import {beginMapTravel,advanceMapTravel,finishMapTravel,skipMapTravel,cancelMapTravel,KAN_HANDOFF} from './map-travel.js';
 import { rewardView, startRewardCount, selectedVisibleFoeId, battleStatuses, specialMoveKey } from './battle-result.js';
-import { isMeleeAction, planDash, planCastX, dashTiming, createDashSequence, GUAN_YU_THRUST_HEIGHTS } from './battle-dash.js';
+import { isMeleeAction, planDash, comboEdge, planCastX, dashTiming, createDashSequence, GUAN_YU_THRUST_HEIGHTS } from './battle-dash.js';
 import {pendingBossGuideGrant,acknowledgeBossGuideGrant,bossPierRetired,bossGuideCombatant,bossGuidePoseKey} from './boss-guides.js';
 import {bossJusticeCase,bossJusticeActors,bossJusticeActive,bossJusticeStations,bossJusticeCrew,bossJusticeAnswer,interrogateBoss,mirrorBoss,sentenceBoss,releaseBoss} from './boss-justice.js';
 import {workerSupplyBlocked,bindWorkersPanel,canteenPanelHtml} from './worker-ui.js';
@@ -63,7 +63,7 @@ import { westRescuePending, WEST_RESCUE } from './west-events.js';
 import { wideStationRoom } from './room-art-assets.js?v=minigame-review-20261011-j4-n1';
 import { isYamaSwordAttack, mountBattleSword, mountBattleSwordIdle, swordImage, swordSheet, SWORD_FRAME_MS, SWORD_DURATION_MS } from './yama-sword.js?v=20261009-f2-merge-f3-f4-sala-books-mirror-art-book-art-oriverse-25d-g1-g3b';
 import { themeBackground } from './theme-assets.js';
-import { battleBackground } from './battle-background.js';
+import { battleBackground, COLOSSEUM_BACKGROUND } from './battle-background.js';
 import { sentenceColor, sentenceColorGuide } from './sentence-colors.js';   // FB3-T9: the guide card is the same as MN1 box 5, so the handbook leaves it out (the trial's own help list still has it)
 import { authorityPunishmentCutscene } from './narrative-cutscenes.js';
 import { sentencingChapters, clockGuide, firstTrialLesson, firstInterrogationLesson } from './sentencing-guide.js';
@@ -2947,6 +2947,8 @@ function arena(title, foe, hp, act, closable, fx, helper, controls = '', squad =
   // ยมทูต" (ซึ่งก็คือ "ยืนร่วมกับยมทูตในทีม" ตามที่คุณเป้ขอเป๊ะ ๆ อีกความหมายหนึ่ง) แค่ย่อขนาดทั้งคอลัมน์
   // ลงให้พอ 3 คนไม่ล้น แล้วให้ยักษ์ตัวใหญ่กว่ายมทูตสองคนนั้นนิดหน่อยตามที่ขอ (ดู .battle-squad .guard
   // ใน command-wheel.css)
+  // The right half of the gate scene contains the arena, clear of Lucifer and his balcony.
+  const arenaCrop = bg === COLOSSEUM_BACKGROUND ? ';background-size:210% 210%;background-position:right 51%' : '';
   // M1: in a fight the background + sprites live in .cam-world (the only thing the camera zooms); HUD / menus stay outside it
   return `<div class="arena${hp ? ' combat-arena battle9-arena' : ''}${hp?.sceneBiome === 'water-cave' ? ' water-cave' : ''}${g.isFinalBattle(hp) || squad.length > 3 ? ' final-team' : ''}"${hp ? '' : ` style="background-image:url('${esc(bg)}')"`}>
     <span class="corner-tick tl"></span><span class="corner-tick tr"></span>
@@ -2956,7 +2958,7 @@ function arena(title, foe, hp, act, closable, fx, helper, controls = '', squad =
     <button class="icon-settings-mini" data-arena-settings title="ตั้งค่า"
       style="right:${closable ? '50px' : '8px'}"><img src="img/ui/icon-setting2.webp?v=dr1b1-icons" alt=""></button>
     <div class="ttl">${esc(title)}</div>
-    ${hp ? `<div class="cam-world" style="background-image:url('${esc(bg)}')">` : ''}
+    ${hp ? `<div class="cam-world" style="background-image:url('${esc(bg)}')${arenaCrop}">` : ''}
     ${helper && !squad.length ? `<div class="fig helper${act && act.lunge === 'you' && helper.lunge !== false ? ' lunge' : ''}">
       <img src="${crewArt(helper)}" class="${teamFaceClass(crewArt(helper))}" alt=""
            onerror="this.onerror=null;this.src='${crewArt(helper, '-profile') || crewArt(helper)}'">
@@ -4878,6 +4880,36 @@ function openBattle(after) {
     const z = view.depth(dash.source.b + y);
     if (root.style.zIndex !== z) root.style.setProperty('z-index', z, 'important');
   };
+  // Combat atlases, Nira and the sword all hide their standing image.
+  // Recheck the two painted edges after a cell change in camera-neutral pixels.
+  const alignCombo = (runner, target) => {
+    const edge = (root, aimY) => {
+      const canvas = root.querySelector(':scope > canvas');
+      const frame = root.dataset.poseFrame ?? canvas?.dataset.frame;
+      if (canvas && frame != null) {
+        const visible = comboEdge(canvas, frame, camera.rectOf(canvas), aimY);
+        if (visible) return visible;
+      }
+      const image = root.querySelector('img:not(.fx)'), box = fxRectSync(image);
+      if (!box) return null;
+      return comboEdge(image, image.src, box, aimY) ??
+        {x:aimY == null ? box.r : box.l, y:aimY ?? (box.t + box.b) / 2};
+    };
+    return () => {
+      if (!dash?.posed || dash.returning || !target || !runner) return;
+      const tip = edge(runner), near = tip && edge(target, tip.y);
+      if (!near) return;
+      // After contact only back away from a wider recoil or fall.
+      const contact = dash.hit && Date.now() - phaseAt <= 80;
+      const dx = near.x - 3 - tip.x, dy = contact ? near.y - tip.y : 0;
+      if ((!contact && dx >= 0) || (Math.abs(dx) < .25 && Math.abs(dy) < .25)) return;
+      const {delta} = dash.stop;
+      delta.x += dx;
+      delta.y += dy;
+      dash.position = {x:delta.x, y:delta.y};
+      applyDashPosition();
+    };
+  };
   const runDash = async ({ side = 'you', key, targetImage, contact, pose, travel, onHit, onFinish, action, cardAction = action, crew, displayOnly = false, visualSkill = null, origin = null, closingHit = null, skillHit = null }) => {
     const b = g.battle, stage = dlg.querySelector('.combat-arena');
     if (!b || !stage) return;
@@ -4902,7 +4934,7 @@ function openBattle(after) {
     const reduced = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const actor = side === 'you' ? g.battleActors().find(a => keyOfActor(a.id) === key) : null;
     const ally = side === 'you' ? { kind:actor?.k, summonKey:actor?.summonKey, zone:actor?.k === 'nira' ? g.zone : actor?.homeZone || g.zone,
-      targetSrc:targetImage?.getAttribute?.('src'), falls:displayOnly && b.foes.find(f => f.id === tgtFoeId)?.hp === 0 } : null;
+      combo:visualSkill === 'teamJudgment', targetSrc:targetImage?.getAttribute?.('src'), falls:displayOnly && b.foes.find(f => f.id === tgtFoeId)?.hp === 0 } : null;
     const delta = source && target && !reduced ? planDash(source, target, 8, ally) : { x:0, y:0 };
     const depths = (await Promise.all([
       ...g.battleActors().map(a => ({ side:'you', key:keyOfActor(a.id), image:allyImg(keyOfActor(a.id)) })),
@@ -4928,8 +4960,7 @@ function openBattle(after) {
       const aim = tgtFoeId ? foeImg(tgtFoeId) : tgtAllyKey ? allyImg(tgtAllyKey) : targetImage;
       const src2 = await measureDash(side === 'you' ? allyImg(key) : foeImg(key)), tgt2 = await measureDash(aim);
       if (src2 && tgt2) {
-        // Leave room for the sword wave to travel from the blade to the boss.
-        const gap = closingHit ? Math.min((src2.b-src2.t)*2.2, Math.max(8,(tgt2.l-src2.r)*.48)) : 8;
+        const gap = 8;
         delta2 = planDash(src2, tgt2, gap, ally);
         dash.source = src2;
       }
@@ -5273,7 +5304,10 @@ function openBattle(after) {
         clearTimeout(farewellTimer); farewellTimer = setTimeout(() => { if (g.battle === b && dlg.open && !phase) paint(); }, left + 40);
       } }
     swordImage(battleHeroStyle(), g.weapons?.equipped);
-    if (phase === 'you' && isYamaSwordAttack(fxNow)) mountBattleSword(stage, battleHeroStyle(), dash?.poseAt || phaseAt, g.weapons?.equipped);
+    if (phase === 'you' && isYamaSwordAttack(fxNow)) {
+      const rate = dash?.stop?.ally.combo ? swordContactMs(SWORD_FRAME_MS) / contactMs.judgment : 1;
+      mountBattleSword(stage, battleHeroStyle(), dash?.poseAt || phaseAt, g.weapons?.equipped, rate, dash?.stop?.ally.combo ? camera.rectOf : undefined);
+    }
     else mountBattleSwordIdle(stage, battleHeroStyle());   // FB2-v2: was `!phase && !b.over` — while a teammate acted / the enemy struck / the fight was over, Yama fell back to the small standing-with-book picture
     // ชื่อฉากตัวทองล้วน ตามแบบ — ตัดอีโมจิ/สัญลักษณ์นำหน้าออก (⚠️ ฯลฯ)
     const sceneTitle = stage.querySelector('.ttl');
@@ -5382,7 +5416,7 @@ function openBattle(after) {
       if (!stage.isConnected) return result;
       // A late image (notably Nira's idle cell) can change the formation step
       // after launch. Correct only an overrun, never chase a recoiling foe.
-      if (result && dash?.stop && dash.posed && !dash.returning) {
+      if (result && dash?.stop && !dash.stop.ally.combo && dash.posed && !dash.returning) {
         const { ally, tgtFoeId, delta } = dash.stop;
         const src = fxRectSync(allyImg(dash.key)), tgt = fxRectSync(foeImg(tgtFoeId));
         if (src && tgt) {
@@ -5478,7 +5512,9 @@ function openBattle(after) {
       // combat-sprites.js (Codex, read-only) measures roots with getBoundingClientRect(); while the camera is zoomed that rect is scaled, so hand it
       // roots whose rect is the un-zoomed one (everything else passes straight through to the real element)
       const camRoot=el=>el&&new Proxy(el,{get:(t,k)=>k==='getBoundingClientRect'?()=>camera.rectOf(t):typeof t[k]==='function'?t[k].bind(t):t[k],set:(t,k,v)=>{t[k]=v;return true;}});
-      mountCombatSprites(stage,entries.map(e=>({...e,root:camRoot(e.root)})));
+      const align = dash?.posed && dash.stop?.ally.combo
+        ? alignCombo(dashRoot(), foeImg(dash.stop.tgtFoeId)?.closest('.fig.foe')) : null;
+      mountCombatSprites(stage,entries.map(e=>({...e,root:camRoot(e.root)})),align);
     });
     if (typeof ResizeObserver === 'function') { const ro = new ResizeObserver(() => { if (stage.isConnected) fitTeam(); else ro.disconnect(); }); ro.observe(stage); }
     stage.querySelector('[data-battle-pause]')?.addEventListener('click', () => openPause(true));
@@ -7707,7 +7743,9 @@ function openStation(k, emergency = false, atPractice = false) {
       put(A, specs.map(([label, hint, , disabled, why], i) => {
         const [u, v] = k === 'krajok' ? (i === 0 ? [MIRROR_ROOM_LAYOUT.pivot[0], MIRROR_ROOM_LAYOUT.pivot[1]-.15] : i === 1 ? [MIRROR_ROOM_LAYOUT.target[0], MIRROR_ROOM_LAYOUT.target[1]-.07] : [room.crew[0], room.crew[1]-.30]) : room.actions?.[i] || [0.5, 0.5];
         const [ax, ay] = (k === 'tea' || k === 'krajok' || k === 'sala' || k === 'krata') && R ? R.anchor(u, v) : [u*100,v*100];
-        const x = Math.max(12, Math.min(88, ax))/100, y = Math.max(15, Math.min(80, ay))/100;
+        // Keep the stoke button clear of the middle pot's name and timer.
+        const actionY = k === 'krata' && g.zone === 'th' && R && st.slots.length ? R.anchor(u, .405)[1] : ay;
+        const x = Math.max(12, Math.min(88, ax))/100, y = Math.max(15, Math.min(80, actionY))/100;
         const sub = k === 'tea' ? '' : why || (hint ? t(hint) : '');
         return `<div class="st-action" style="--action-x:${x * 100}%;--action-y:${y * 100}%">
           <button class="btn-gold" data-room-action="${i}" ${disabled ? 'disabled' : ''}>${esc(label.startsWith('lt:') ? lt(label.slice(3)) : t(label))}</button>

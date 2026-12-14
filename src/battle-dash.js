@@ -1,5 +1,6 @@
 // B1: stage-local opaque bounds; no combat arithmetic or random rolls here.
 import { spriteKey } from './battle-facing.js';
+import { LossWeakMap } from './gpu-budget.js';
 
 // The allied guard borrows Guan Yu's mirrored thrust. Opaque heights (alpha > 40)
 // of its six cells, anchored at y=484. The enemy keeps the sheet's own scale.
@@ -31,16 +32,69 @@ const KO_REACH = {
 const MELEE_ACTIONS = new Set(['atk', 'strike', 'guard', 'flameCharge', 'crew:taan', 'crew:dam', 'helper:attack']);   // FB3-EV5: a standing helper's plain blow runs at the foe like a teammate's
 /** B1-BT1a: 'flameCharge' (พุ่งชนเพลิง) runs INTO the foe like a blow; it used to be a fire effect thrown from where Yama stood. */
 export const isMeleeAction = action => MELEE_ACTIONS.has(action);
+
+// Only read the two active cells, once per pose frame. The nearest row of
+// the silhouette matters when a small fighter aims at a tall boss.
+const drawnEdges = new LossWeakMap();
+export function comboEdge(sprite, frame, rect, aimY) {
+  const image = !!sprite.naturalWidth;
+  const width = image ? sprite.naturalWidth : sprite.width;
+  const height = image ? sprite.naturalHeight : sprite.height;
+  let edges = drawnEdges.get(sprite);
+  if (!edges || edges.frame !== frame || edges.width !== width || edges.height !== height) {
+    let data;
+    try {
+      const canvas = image ? document.createElement('canvas') : sprite;
+      if (image) { canvas.width = width; canvas.height = height; }
+      const ctx = canvas.getContext('2d');
+      if (image) {
+        if (getComputedStyle(sprite).transform.startsWith('matrix(-')) { ctx.translate(width,0); ctx.scale(-1,1); }
+        ctx.drawImage(sprite,0,0);
+      }
+      data = ctx.getImageData(0, 0, width, height).data;
+    } catch { return null; }
+    let left = width, right = 0, tip = 0, top = height, bottom = 0;
+    const rows = new Uint16Array(height).fill(width);
+    for (let y = 0; y < height; y++) {
+      for (let x = 0, i = y * width * 4 + 3; x < width; x++, i += 4) {
+        if (data[i] <= 40) continue;
+        if (x < rows[y]) rows[y] = x;
+        if (x >= right) { right = x + 1; tip = y; }
+      }
+      if (rows[y] < width) { top = Math.min(y, top); bottom = y + 1; }
+      left = Math.min(left, rows[y]);
+    }
+    if (!right) return null;
+    edges = {frame, width, height, top, bottom, left, right, tip, rows};
+    drawnEdges.set(sprite, edges);
+  }
+  // Standing image boxes are already trimmed by spriteRectSync.
+  const sx = image ? (rect.r - rect.l) / (edges.right - edges.left) : rect.width / width;
+  const sy = image ? (rect.b - rect.t) / (edges.bottom - edges.top) : rect.height / height;
+  const originY = image ? rect.t - edges.top * sy : rect.top;
+  if (aimY == null) return {x:image ? rect.r : rect.left + edges.right * sx, y:originY + (edges.tip + .5) * sy};
+  let nearest = Infinity;
+  for (let y = 0; y < height; y++) {
+    if (edges.rows[y] === width || (edges.rows[y] - edges.left) * sx > 4) continue;
+    const row = originY + (y + .5) * sy;
+    if (Math.abs(row - aimY) < Math.abs(nearest - aimY)) nearest = row;
+  }
+  return {x:image ? rect.l : rect.left + edges.left * sx, y:nearest};
+}
+
 export function planDash(source, target, gap = 8, ally = null) {
   if (ally) {
     // A skill may already be at centre, even to the right of the first foe
     // in a crowded row. Our side always faces right and stops on the left.
-    const reach = SUMMON_REACH[ally.summonKey] || ALLY_REACH[ally.zone]?.[ally.kind] || 0;
+    const reach = ally.combo && ally.kind === 'yama' ? 1 : SUMMON_REACH[ally.summonKey] || ALLY_REACH[ally.zone]?.[ally.kind] || 0;
     const key = spriteKey(ally.targetSrc);
-    const near = (ally.falls && KO_REACH[key]) || FOE_REACH[key] || 0;
+    // The game resolves all hits up front. During the replay the KO
+    // silhouette only applies when its actual frame is drawn.
+    const near = (!ally.combo && ally.falls && KO_REACH[key]) || FOE_REACH[key] || 0;
     const right = Math.max(source.r, (source.l + source.r)/2 + reach * (source.b - source.t));
     const left = Math.min(target.l, (target.l + target.r)/2 - near * (target.b - target.t));
-    return { x:left - gap - right, y:target.b - source.b, face:1 };
+    const lift = ally.combo ? Math.max(0, (target.b - target.t) - (source.b - source.t)) * .4 : 0;
+    return { x:left - gap - right, y:target.b - source.b - lift, face:1 };
   }
   const right = (target.l + target.r) >= (source.l + source.r);
   return { x:right ? target.l - gap - source.r : target.r + gap - source.l,
