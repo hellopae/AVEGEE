@@ -1,26 +1,40 @@
 // Draw helpers in the battle FX layer, in the same coordinate system and on the
 // same clock as their hit rings and numbers. No clone can issue a combat action.
-import { setMaster, beam, glow, puff, embers, slashTex, stamp, hash } from './fx-soft.js';
+import { setMaster, beam, glow, puff, embers, slashTex, stamp } from './fx-soft.js';
 import { registerGpuLossReset } from './gpu-budget.js';
 import { drawAnimatedSprite, warmAnimatedSprite, loadPoseCatalog, poseRecord, poseFrame } from './combat-sprites.js?v=night-v1';
+import { poseContactMs } from './battle-fx-map.js?v=m2';
 
-const stationary = {
-  ryujin:'foe:boss-ryujin-asia', jormungandr:'foe:boss-jormungandr-west',
-  lupin:'foe:char-lupin', thor:'foe:col-s9', lucifer:'foe:col-s10'
+// Borrowed attacks face left in the atlas. The lamp's own PG1 sheet faces right.
+const borrowed = sheet => ({ sheet, mode:'attack', face:-1 });
+const attacks = {
+  hanuman:borrowed('foe:boss-hanuman-th'), wukong:borrowed('foe:boss-wukong-asia'),
+  musashi:borrowed('foe:char-musashi-asia'), ryujin:borrowed('foe:boss-ryujin-asia'),
+  jormungandr:borrowed('foe:boss-jormungandr-west'), lupin:borrowed('foe:char-lupin'),
+  thor:borrowed('foe:col-s9'), lucifer:borrowed('foe:col-s10'),
+  yomathat:borrowed('boss:th:zone-boss'), liangang:borrowed('boss:asia:zone-boss'),
+  eirlin:borrowed('boss:west:boss-tester'),
+  kumanthong:{ sheet:'summon:kumanthong', mode:'attack', face:1 }
 };
-const sheets = {
-  ...stationary,
-  hanuman:'foe:boss-hanuman-th', wukong:'foe:boss-wukong-asia', musashi:'foe:char-musashi-asia'
+const moves = {
+  ...attacks,
+  hanuman:{...attacks.hanuman, travel:true}, wukong:{...attacks.wukong, travel:true},
+  musashi:{...attacks.musashi, travel:true}, ryujin:{...attacks.ryujin, mode:'group'},
+  yomathat:{...attacks.yomathat, mode:'heavy'}, liangang:{...attacks.liangang, mode:'group'},
+  eirlin:{...attacks.eirlin, mode:'heavy'}, kumanthong:{...attacks.kumanthong, mode:'guard'}
 };
-export const isStationarySummon = key => Object.hasOwn(stationary, key);
-export const hasSummonMotion = key => Object.hasOwn(sheets, key);
-const modeOf = key => key === 'ryujin' ? 'group' : 'attack';
-export async function warmSummon(key) {
+export const hasSummonMotion = key => Object.hasOwn(moves, key);
+export const isStationarySummon = key => hasSummonMotion(key) && !moves[key].travel;
+export const summonAttack = key => Object.hasOwn(attacks,key) ? attacks[key] : null;
+export const SUMMON_LOAD_MS = 10000;
+export async function warmSummon(key, action = 'helper:move') {
+  if (!hasSummonMotion(key)) return false;
+  const {sheet,mode} = action === 'helper:attack' ? attacks[key] : moves[key];
   // Bound the whole request (including the catalog) so a stalled connection cannot lock a turn.
   let timer;
   try {
-    return await Promise.race([warmAnimatedSprite(sheets[key],modeOf(key)),
-      new Promise(resolve => { timer = setTimeout(() => resolve(false),10000); })]);
+    return await Promise.race([warmAnimatedSprite(sheet,mode),
+      new Promise(resolve => { timer = setTimeout(() => resolve(false),SUMMON_LOAD_MS); })]);
   } finally { clearTimeout(timer); }
 }
 const clamp = x => Math.min(1,Math.max(0,x));
@@ -38,7 +52,7 @@ function orangeClone(ctx,key,x,y,h,elapsed,face,a) {
   const g = scratchX;
   g.globalCompositeOperation = 'source-over'; g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,scratch.width,scratch.height);
   g.setTransform(k,0,0,k,0,0);
-  if (!drawAnimatedSprite(g,sheets[key],'attack',S/2,S*.78,h,elapsed,face)) return false;
+  if (!drawAnimatedSprite(g,moves[key].sheet,'attack',S/2,S*.78,h,elapsed,face)) return false;
   g.setTransform(1,0,0,1,0,0); g.globalCompositeOperation = 'source-atop';
   g.fillStyle = 'rgba(255,122,18,.6)'; g.fillRect(0,0,scratch.width,scratch.height);
   g.globalCompositeOperation = 'source-over';
@@ -47,8 +61,20 @@ function orangeClone(ctx,key,x,y,h,elapsed,face,a) {
   ctx.globalCompositeOperation = 'source-over';
   return true;
 }
+// Preserve the original wind-up for the eight V6 casts. New casts reach
+// their marked contact cell exactly at impact (open palms for the shield).
+function windup(key, anim) {
+  if (key === 'ryujin') return 390;
+  if (moves[key].mode === 'attack') return 320;
+  return poseContactMs(anim?.durations, anim?.contact) || 390;
+}
 export function summonContacts(key, targets, contact = 390) {
-  if (isStationarySummon(key)) return targets.map(() => contact);
+  if (isStationarySummon(key)) {
+    const {sheet,mode} = moves[key];
+    const anim = poseRecord(loadPoseCatalog(),sheet,mode)?.modes?.[mode];
+    const hit = Math.max(contact,windup(key,anim));
+    return targets.map(() => hit);
+  }
   return targets.map((_, i) => key === 'hanuman' ? 470 + 195*i : key === 'wukong' ? 590 + 55*i : 690);
 }
 
@@ -58,17 +84,17 @@ const mouths = [[222,274],[209,317],[237,218],[239,153],[179,364],[180,399],[196
 // last frame (+330), then the sheet's normal recovery. Boss timing is separate.
 const breathDurations = [40,45,45,60,280,250,110,120];
 export function drawSummonPose(ctx,key,src,age,origin) {
-  const sheet = sheets[key], mode = modeOf(key);
+  const {sheet,mode,face} = moves[key];
   const rec = poseRecord(loadPoseCatalog(),sheet,mode), anim = rec?.modes?.[mode];
   if (!anim) return null;
   const dragon = key === 'ryujin';
   const durations = dragon ? breathDurations : anim.durations;
-  const elapsed = age + (dragon ? 390 : 320);
+  const elapsed = age + windup(key,anim);
   if (elapsed < 0 || elapsed >= durations.reduce((sum,d)=>sum+d,0)) return null;
   const frame = poseFrame(elapsed,anim.frames,durations);
   // src.h is already fitted and boosted. No target-height cap or travel.
   const cx = src.x - (origin?.x ?? 0), feet = src.feet - (origin?.y ?? 0);
-  if (!drawAnimatedSprite(ctx,sheet,mode,cx,feet,src.h,elapsed,-1,frame)) return null;
+  if (!drawAnimatedSprite(ctx,sheet,mode,cx,feet,src.h,elapsed,face,frame)) return null;
   if (!dragon) return src;
   const [x,y] = mouths[frame];
   const scale = src.h / rec.bodyHeight;
@@ -76,6 +102,7 @@ export function drawSummonPose(ctx,key,src,age,origin) {
 }
 
 export function drawSummon(ctx, key, src, targets, hits, ms) {
+  let drawn = false;
   const flight = key === 'hanuman', clones = key === 'wukong';
   const h = Math.min(src.h * 1.1, targets[0].h * 1.45);
   const count = clones ? targets.length : 1;
@@ -128,7 +155,10 @@ export function drawSummon(ctx, key, src, targets, hits, ms) {
       }
     }
     setMaster(1); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = fade;
-    if (!clones || !orangeClone(ctx,key,x,y,h,Math.max(0,ms-hits[n]+320),-1,fade)) drawAnimatedSprite(ctx,sheets[key],'attack',x,y,h,Math.max(0,ms-hits[n]+320),-1);
+    const {sheet,mode,face} = moves[key], elapsed = Math.max(0,ms-hits[n]+320);
+    if (clones && orangeClone(ctx,key,x,y,h,elapsed,face,fade)) drawn = true;
+    else if (fade > 0 && drawAnimatedSprite(ctx,sheet,mode,x,y,h,elapsed,face)) drawn = true;
     ctx.restore();
   }
+  return drawn;
 }

@@ -1,6 +1,6 @@
 import { ultimateStyles } from './battle-ultimate.js';
 import { arenaMoves, contactMs } from './battle-special.js';
-import { hasSummonMotion, isStationarySummon, warmSummon } from './summon-motion.js';
+import { hasSummonMotion, summonAttack, summonContacts, warmSummon, SUMMON_LOAD_MS } from './summon-motion.js';
 import { revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
 import {drills,playDrill} from './minigames/station-drills.js';
 import {zoneClaimed,itemRewardText,saveDrillWin,drillRank,drillStatus,allyHp,allyHpMax} from './station-mastery.js';
@@ -36,14 +36,14 @@ import {WORKER_RULES} from './workers.js';
 import {beginMapTravel,advanceMapTravel,finishMapTravel,skipMapTravel,cancelMapTravel,KAN_HANDOFF} from './map-travel.js';
 import { rewardView, startRewardCount, selectedVisibleFoeId, battleStatuses, specialMoveKey } from './battle-result.js';
 import { isMeleeAction, planDash, planCastX, dashTiming, createDashSequence, GUAN_YU_THRUST_HEIGHTS } from './battle-dash.js';
-import {pendingBossGuideGrant,acknowledgeBossGuideGrant,bossPierRetired,bossGuideCombatant} from './boss-guides.js';
+import {pendingBossGuideGrant,acknowledgeBossGuideGrant,bossPierRetired,bossGuideCombatant,bossGuidePoseKey} from './boss-guides.js';
 import {bossJusticeCase,bossJusticeActors,bossJusticeActive,bossJusticeStations,bossJusticeCrew,bossJusticeAnswer,interrogateBoss,mirrorBoss,sentenceBoss,releaseBoss} from './boss-justice.js';
 import {workerSupplyBlocked,bindWorkersPanel,canteenPanelHtml} from './worker-ui.js';
 import {BUILD_PLAN,hireRank,recommendedHire,buildLockLabel} from './unlocks.js';
 import {mountInterrogationStyles,spiritNameHtml,keeperCurrentJob,keeperBlockLabel,keeperSuitText,keeperCaseGuideHtml,pressReaction,kanOrbHtml,bindKanClue,teamReportsHtml,bindTeamReports,onceFeedbackDismiss} from './interrogation-ui.js';
 mountInterrogationStyles();
 import { koTrackOf, koPhase, koClass, koSince, hasKoPose, koRestMs, koResultWaitMs, koPauseMsOf } from './battle-ko.js';
-import { mountCombatSprites, whenPoseCatalogReady, loadPoseCatalog } from './combat-sprites.js?v=night-v1';
+import { mountCombatSprites, warmAnimatedSprite, whenPoseCatalogReady, loadPoseCatalog } from './combat-sprites.js?v=night-v1';
 import { foeCombatKeys, foeIsControlled, FOE_SIDE_CREW_BODY_HEIGHT, foeModeChain, foeSkillOf, resolveFoePose, foePoseFace, foeContactMs, foeStaysPut, foeCardPoseStart, foeCardTurnMs } from './foe-combat.js';
 import { mountYamaTrialIdle } from './yama-trial-idle.js?v=n2';
 import { bindCommandPress } from './command-press.js?v=20261015-k2';
@@ -2848,6 +2848,12 @@ function onDlgClose(fn) {
  *  ไม่มีไฟล์ก็ยังใช้ได้ พื้นหลังจะเป็นสีทึบตาม token แทน
  *  hp = null → โหมดสอบสวน (ไม่มีหลอดเลือด) · hp = ออบเจ็กต์ฉากต่อสู้ → โชว์หลอด */
 const crewBattleKey = c => c.k === 'guard' ? 'guard' : c.k === 'summon' ? `summon-${c.summonKey}` : g.isFinalBattle() ? c.id : c.k;   // FB3-EV5: a helper called from the lamp is its own member (key per helper)
+const allyPoseKey = (c, mode) => {
+  if (c.id === 'you') return `yama:${battleHeroStyle()}`;
+  if (c.guestGuide) return bossGuidePoseKey(c);
+  if (c.summoned) return mode === 'attack' ? summonAttack(c.summonKey)?.sheet : null;
+  return teamPoseKey(`crew:${c.k === 'nira' ? g.zone : c.homeZone || g.zone}:${c.k}`, mode);
+};
 /** FB2-15: the time-rewind clock is only described once the player owns it (same test the battle item menu uses) */
 const clockUnlocked = () => !!(g.abilities?.cooldownClock || g.inventory?.cooldownClock);
 const crewArt = (c, pose = '') => c.k==='summon'
@@ -4407,6 +4413,14 @@ function openBattle(after) {
     void battleCutscenes.warm([...sources, ...g.battleActors().flatMap(a => [skillForActor(a), ...questSkillsForActor(a).filter(k => g.skillUnlocked(a, k))].flatMap(k => actorScenes(k, a)))]);
   };
   warmBattleCutscenes();
+  // Load short falls before the first blow, while the actors are still standing.
+  for (const actor of g.battleActors()) {
+    if (actor.guestGuide || actor.k === 'nira' || actor.id === 'you') void warmAnimatedSprite(allyPoseKey(actor,'ko'),'ko');
+    if (actor.guestGuide) {
+      void warmAnimatedSprite(bossGuidePoseKey(actor),'attack');
+      void warmAnimatedSprite(bossGuidePoseKey(actor),'hurt');
+    }
+  }
   pauseForDlg();     // ฉากต่อสู้ก็คือกล่องใบหนึ่ง — คืนค่าพักตอนปิดเหมือนกล่องอื่นทุกใบ
   // เพลง bgm-yama ไม่เคยมีไฟล์จริงเลย (audio/ มีแค่ bgm-title, bgm-zone) — ยิง HEAD 404 สามนามสกุล
   // ทุกครั้งที่สู้บอส/พ่อ ไม่มีประโยชน์ ใช้ bgm-battle ทุกฉากต่อสู้เหมือนกันหมด (คุณเป้สั่ง 17 ก.ย. 2569)
@@ -4605,7 +4619,7 @@ function openBattle(after) {
         // timing from the attacker's own animation: Yama's sword frames, or the Codex pose atlas of the crew member (contact frame)
         const actor = g.battleActors().find(a => a.id === (b.actorId || 'you'));
         const contact = !actor || actor.id === 'you' ? (isYamaSwordAttack({ action:k }) ? swordContactMs(SWORD_FRAME_MS) : 0)
-          : poseContactMs(poseDurations(`crew:${actor.homeZone || g.zone}:${actor.k}`));
+          : poseContactMs(poseDurations(allyPoseKey(actor,'attack')));
         const hitDelay = leadInMs(recipe, contact);
         plays.push({ recipe, src, targets, side:'foe', opts:{ weapon:k === 'atk' ? g.weapons?.equipped : null, crit:d.crit, skill:COMBAT_SKILLS[k] ? k : null }, ...(dash ? {numberDelay:0} : {}), delay:dash || COMBAT_SKILLS[k] ? 0 : extraDelay + hitDelay, impactAt:COMBAT_SKILLS[k] ? null : impactIn(cueKindFor('you', k)) });
       } else {
@@ -4713,7 +4727,7 @@ function openBattle(after) {
       if (fxNow?.key === 'rage') cue('skill', { user:userKey, targets:userKey, action:a, power:1, scope:'single', cutMs });
       else if (fxNow?.key === 'health') cue('heal', { user:userKey, targets:actorKeyById(fxNow.recipient || 'you'), action:a });
       else if (a === 'atk' || a === 'strike') {
-        const who = g.battleActors().find(x => x.id === (b.actorId || 'you')), atlas = who && who.id !== 'you' ? `crew:${who.homeZone || g.zone}:${who.k}` : `yama:${battleHeroStyle()}`;
+        const who = g.battleActors().find(x => x.id === (b.actorId || 'you')), atlas = who && allyPoseKey(who,'attack');
         cue('attack', { user:userKey, targets, action:a, power:hitPower(b), scope, impactAt:impactLead(atlas) });
       }
       else cue('skill', { user:userKey, targets, action:a, power:hitPower(b, 2), scope, cutMs });
@@ -4817,7 +4831,7 @@ function openBattle(after) {
       recoilStruck(hits.filter(h=>h.damage>0).map(h=>allyImg(keyOfActor(h.id))), 'boss', contact);
     }
     const spec = {special,move,contact,src,targets,support,side:enemy?'you':'foe'};
-    if (isStationarySummon(move) && !reduced) {
+    if (hasSummonMotion(move) && move !== 'wukong' && !reduced) {
       // camera.rectOf removes zoom but keeps the arena's viewport origin.
       // Only the replacement sprite needs its feet in canvas coordinates.
       if (hasBattleCamera()) {
@@ -4887,7 +4901,7 @@ function openBattle(after) {
     if (g.battle !== b || !dlg.open) { b.commandBusy = false; dash = null; phase = null; return; }
     const reduced = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const actor = side === 'you' ? g.battleActors().find(a => keyOfActor(a.id) === key) : null;
-    const ally = side === 'you' ? { kind:actor?.k, zone:actor?.k === 'nira' ? g.zone : actor?.homeZone || g.zone,
+    const ally = side === 'you' ? { kind:actor?.k, summonKey:actor?.summonKey, zone:actor?.k === 'nira' ? g.zone : actor?.homeZone || g.zone,
       targetSrc:targetImage?.getAttribute?.('src'), falls:displayOnly && b.foes.find(f => f.id === tgtFoeId)?.hp === 0 } : null;
     const delta = source && target && !reduced ? planDash(source, target, 8, ally) : { x:0, y:0 };
     const depths = (await Promise.all([
@@ -5047,7 +5061,7 @@ function openBattle(after) {
     // KO-CREW: teammates who fell stay in the scene (lying down) in the slot they had - same order all battle long. They are not in battleActors(), so they
     // get no turn, no target and no hit; the squad list and the cards only DRAW them.
     for (const c of g.battleFallen()) if (!squadMembers.some(s => s.id === c.id)) squadMembers.push(c.k === 'guard' ? { ...c, name: guardName(g.zone) } : c);
-    { const standing = g.summonedActor(true); if (standing && !squadMembers.some(s => s.id === standing.id)) squadMembers.push(standing); }   // FB3-EV5: the helper from the lamp stands in the team (drawn + gets turns; the foes never hit it)
+    { const standing = g.summonedActor(true) || skillView?.helper; if (standing && !squadMembers.some(s => s.id === standing.id)) squadMembers.push(standing); }   // FB3-EV5: the helper from the lamp stands in the team (drawn + gets turns; the foes never hit it)
     { const order = (b.squadOrder ||= []); for (const c of squadMembers) if (!order.includes(c.id)) order.push(c.id);
       squadMembers.sort((a, z) => order.indexOf(a.id) - order.indexOf(z.id)); }
     // แก้รอบ 1 ข้อ C ชุด 13 คุณเป้ 26 ก.ย. 2569 — 3 ปุ่มตามใบงานเป๊ะ: พ่อค้านรก/นิรา/กินหีบยา
@@ -5407,7 +5421,7 @@ function openBattle(after) {
       for (const c of [...g.battleActors(), ...g.battleFallen()]) {
         const isKo = c.id === 'you' ? b.youHp <= 0 : (c.morale ?? 100) <= 0 || (b.fallen || []).includes(c.id);
         const phase = koPhase(koTrack, c.id, isKo, koNow);
-        const key = c.id === 'you' ? `yama:${battleHeroStyle()}` : c.guestGuide ? null : `crew:${c.k === 'nira' ? g.zone : c.homeZone || g.zone}:${c.k}`;   // Nira's home zone is 'global': her KO picture is filed under the zone she stands in
+        const key = allyPoseKey(c, 'ko');
         const root = c.id === 'you' ? stage.querySelector('.fig.you') : stage.querySelector(`.battle-squad [data-crew-pick="${crewBattleKey(c)}"], .fig.helper[data-crew-pick="${crewBattleKey(c)}"]`);
         const pose = !!key && hasKoPose(key, animSprites);
         koInfo.set(c.id, { phase, pose, key });
@@ -5421,20 +5435,27 @@ function openBattle(after) {
       const poseActors = [...g.battleActors(), ...g.battleFallen()];
       if (dash?.actor && !poseActors.some(c => c.id === dash.actor.id)) poseActors.push(dash.actor);
       for(const c of poseActors){
-        if(c.id==='you'||c.k==='summon')continue;   // FB3-EV5: a lamp helper has one drawing, no pose atlas
+        if(c.id==='you')continue;
         // Nira's other poses are drawn by mountNiraCombatSprite; only her lying-down picture (F8, `crew:<zone>:nira:ko` in the pose manifest) goes through this list
         if(c.k==='nira'&&!(koInfo.get(c.id)?.pose&&['fall','down'].includes(koInfo.get(c.id)?.phase)))continue;
         const key=crewBattleKey(c),root=stage.querySelector(`.battle-squad [data-crew-pick="${key}"], .fig.helper[data-crew-pick="${key}"]`);
+        if (c.summoned) {
+          // Only the ordinary dash uses a DOM atlas. The special owns its FX canvas.
+          const attack = summonAttack(c.summonKey);
+          if (attack && fxNow?.action === 'helper:attack' && dash?.posed && !dash.returning && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+            entries.push({root,key:attack.sheet,mode:attack.mode,face:attack.face,startedAt:dash.poseAt,returnToStand:true});
+          continue;
+        }
         const actingId = dash?.actor?.id || b.helper?.id || b.actorId;
         const attacking=(!dash||dash.posed)&&phase==='you'&&fxNow?.crew===c.k&&actingId===c.id&&fxNow?.key!=='defend';
         const ko=koInfo.get(c.id), koMode=ko?.pose&&(ko.phase==='fall'||ko.phase==='down');
         const mode=koMode?'ko':phase==='foe'&&hits.has(c.id)?'hurt':attacking?'attack':'idle';
-        const atlasKey=c.guestGuide?(c.artKey?`boss:${c.homeZone}:musashi`:`boss:${c.homeZone}:zone-boss`):teamPoseKey(`crew:${c.k==='nira'?g.zone:c.homeZone||g.zone}:${c.k}`,mode);
+        const atlasKey=allyPoseKey(c,mode);
         const frameHeights = atlasKey === 'foe:boss-guanyu-asia' && mode === 'attack' ? GUAN_YU_THRUST_HEIGHTS : null;
-        entries.push({root,key:atlasKey,frameHeights,face:c.guestGuide?-foeAtlasFace(atlasKey,mode):teamAtlasFace(atlasKey,mode),mode,startedAt:mode==='ko'?koSince(b,c.id):mode==='idle'?key.length*271:mode==='hurt'?flinchStart():(dash?.poseAt||phaseAt)});
+        entries.push({root,key:atlasKey,frameHeights,face:teamAtlasFace(atlasKey,mode),mode,startedAt:mode==='ko'?koSince(b,c.id):mode==='idle'?key.length*271:mode==='hurt'?flinchStart():(dash?.poseAt||phaseAt)});
       }
       if(koInfo.get('you')?.pose&&['fall','down'].includes(koInfo.get('you').phase))entries.push({root:stage.querySelector('.fig.you'),key:koInfo.get('you').key,mode:'ko',startedAt:koSince(b,'you')});
-      else if(phase==='foe'&&b.dmg?.you>0)entries.push({root:stage.querySelector('.fig.you'),key:`yama:${g.outfit||g.zone}`,mode:'hurt',startedAt:flinchStart()});
+      else if(phase==='foe'&&b.dmg?.you>0)entries.push({root:stage.querySelector('.fig.you'),key:`yama:${battleHeroStyle()}`,mode:'hurt',startedAt:flinchStart()});
       const attacker=b.dmg?.counterFoeId||(currentTurn?.side==='foe'?currentTurn.id:null);
       for(const root of stage.querySelectorAll('.fig.foe')){
         const image=root.querySelector('img:not(.fx)');
@@ -5484,7 +5505,7 @@ function openBattle(after) {
         if (phase) return;
         const key = el.dataset.crewPick;
         const chosen = g.battleActors().find(c => c.id === key || (c.k === 'guard' ? 'guard' : crewBattleKey(c)) === key)
-          || (pending === 'phoenixFeather' ? g.battleFallen().find(c => c.id === key || (c.k === 'guard' ? 'guard' : crewBattleKey(c)) === key) : null);   // the feather's receiver is a fallen teammate
+          || (pending === 'phoenixFeather' ? g.phoenixTargets().find(c => c.id === key || (c.k === 'guard' ? 'guard' : crewBattleKey(c)) === key) : null);   // the feather's receiver is a fallen teammate
         if (needsReceiver && chosen) {
           const reason = pending === 'phoenixFeather' ? g.phoenixWhy(chosen.id) : pending === unlockedSkill ? '' : pending === special ? ((chosen.id === 'you' ? b.youHp >= b.youMax : chosen.morale >= 100) ? 'Full' : '') : g.battleRecipientWhy(pending, chosen.id);
           if (!reason) {b.commandRecipient=chosen.id;executeCommand(pending,chosen.id);}
@@ -5493,7 +5514,7 @@ function openBattle(after) {
         if (chosen && g.selectBattleActor(chosen.id)) { commandMenuOpen = true; paint(); }
       };
       // L2: only teammates who can actually receive it light up (same "เลือกเป้าหมาย" tag as the enemy side); the others dim
-      const recipient = needsReceiver && !phase ? ([...g.battleActors(), ...(pending === 'phoenixFeather' ? g.battleFallen() : [])].find(c => c.id === el.dataset.crewPick || (c.k === 'guard' ? 'guard' : crewBattleKey(c)) === el.dataset.crewPick)) : null;
+      const recipient = needsReceiver && !phase ? ([...g.battleActors(), ...(pending === 'phoenixFeather' ? g.phoenixTargets() : [])].find(c => c.id === el.dataset.crewPick || (c.k === 'guard' ? 'guard' : crewBattleKey(c)) === el.dataset.crewPick)) : null;
       const why = recipient ? (pending === 'phoenixFeather' ? g.phoenixWhy(recipient.id) : pending === unlockedSkill ? '' : pending === special ? ((recipient.id === 'you' ? b.youHp >= b.youMax : recipient.morale >= 100) ? 'Full' : '') : g.battleRecipientWhy(pending, recipient.id)) : '';
       el.classList.toggle('choose-recipient', !!recipient && !why);
       el.classList.toggle('recipient-off', !!recipient && !!why);
@@ -5826,7 +5847,14 @@ function openBattle(after) {
       if (isMeleeAction(k) && g.battle.turnQueue && !['dad','yama'].includes(g.battle.kind) && !(k === 'flameCharge' && g.battle.breachFinale)) {
         const who = g.battleActors().find(a => a.id === (g.battle.actorId || 'you'));
         if (!who || g.battle.commandBusy || g.currentBattleTurn()?.side !== 'ally') return;
-        const atlas = `crew:${who.homeZone || g.zone}:${who.k}`;
+        if (who.summoned && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          const waitingBattle = g.battle;
+          phase = 'preparing'; phaseAt = Date.now();
+          await warmSummon(who.summonKey,k);
+          phase = null;
+          if (g.battle !== waitingBattle || !dlg.open || waitingBattle.actorId !== who.id) return;
+        }
+        const atlas = allyPoseKey(who,'attack');
         const charge = k === 'flameCharge';   // B1-BT1a: no sword frames - the body of fire reaches the foe, holds the pose a moment, then runs home
         const contact = charge ? 220 : who.id === 'you' ? swordContactMs(SWORD_FRAME_MS) : poseContactMs(poseDurations(atlas)) || 260;
         const durations = poseDurations(atlas);
@@ -5842,11 +5870,12 @@ function openBattle(after) {
       // Start the card and contact clocks only after the first cast can draw its body.
       const motionKey = helperBefore && waitingBattle.summoned.key;
       const card = battleCutscenes.wait(waitingBattle.kind === 'dad' ? waitingBattle.ultimate?.image : cutsceneSource(action));
-      const motionReady = motionKey && hasSummonMotion(motionKey) && !matchMedia('(prefers-reduced-motion: reduce)').matches
-        ? await warmSummon(motionKey) : false;
+      if (motionKey && hasSummonMotion(motionKey) && !matchMedia('(prefers-reduced-motion: reduce)').matches) await warmSummon(motionKey,k);
       await card;
       if (g.battle !== waitingBattle || !dlg.open) { phase = null; return; }
       phase = null;
+      // A finishing blow removes the helper from battleActors before the cast is painted.
+      const helperNow = motionKey && g.summonedActor();
       if (!g.confirmBattleCommand(action, recipient)) { paint(); return; }
       if (!g.battle && g.devaVisits?.asia?.phase === 'descending') { finish(); return; }
       commandMenuOpen = false;
@@ -5876,13 +5905,12 @@ function openBattle(after) {
 
       // ---- จังหวะที่ 1: ฝั่งเรา ----
       phase = 'you'; phaseAt = Date.now();
-      const helperNow = k === 'helper:move' ? g.battleActors().find(a => a.id === g.battle.actorId) : null;   // FB3-EV5: the standing helper's own move (a 'guard' move helps the team: it is drawn as a heal)
       const effect = ITEMS[k]?.consumable || k === 'phoenixFeather' || (helperNow && LAMP.summonerOf(helperNow.summonKey)?.move?.kind === 'guard') ? 'health' : ({'crew:plerng':'fire','crew:kan':'hypno','crew:boon':'health','crew:nira':'health','holyWater':'health'})[k] || k;
       // crew = คีย์ยมทูต/ยักษ์ที่กำลังลงมือ ใช้กันไม่ให้ยมบาทน้อยสลับเป็นท่าโจมตีของตัวเอง (ดู usingAtk ใน arena())
       const crewNow = g.battle.actorId && g.battle.actorId !== 'you' ? g.battleActors().find(c => c.id === g.battle.actorId)?.k || nb.helper?.k : null;
       fxNow = { key: FX_OF[effect] ? effect : 'atk', action:k, side: (effect === 'health' || effect === 'tea' || effect === 'rage') ? 'you' : 'foe', crew: k.startsWith('summon:') ? null : crewNow, recipient };
       if (helperBefore) {
-        skillView = { foes:helperBefore, dmg:{}, move:nb.summoned.key };
+        skillView = { foes:helperBefore, dmg:{}, move:nb.summoned.key, helper:helperNow };
       }
       fxHandled = true;                         // M2: the canvas effect owns the numbers + old static image from this paint on
       paint();
@@ -5901,13 +5929,12 @@ function openBattle(after) {
       if (helperBefore && helperNow) {
         if (cutMs) await waitMs(cutMs);
         if (g.battle!==nb || !dlg.open) return;
-        const image = allyImg(keyOfActor(helperNow.id));
+        const image = allyImg(crewBattleKey(helperNow));
         const key = helperNow.summonKey, guard = LAMP.summonerOf(key).move.kind==='guard';
         const hits = guard ? g.battleActors().filter(a=>!a.summoned).map(a=>({id:a.id})) : nb.dmg.foeHits;
         const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (guard) showHeals(vitalsBefore,reduced ? 0 : 390);
+        if (guard) showHeals(vitalsBefore,reduced ? 0 : summonContacts(key,hits)[0]);
         motionMs = await stageStrike(key,image,hits,{allies:guard,support:guard});
-        if (motionMs && motionReady && !isStationarySummon(key) && key!=='wukong' && !reduced) image.style.visibility='hidden';
       } else {
         startActionCue(cutMs);
         startMoveFx('you', k, cutMs ? cutMs - 120 : 0, cutMs);
@@ -6092,7 +6119,9 @@ function openBattle(after) {
   // (ยกจาก 4000 → 6000ms ข้อ C 24 ก.ย. 2569 — จังหวะ 'you' ตอนนี้กินเวลาเองถึง 780+COUNTER_WAIT_MS
   //  ก่อนสลับเป็น 'foe' ต้องเผื่อระยะปลอดภัยไม่ให้ guard ตัดตอนกลางจังหวะที่ตั้งใจหน่วงไว้)
   const phaseGuard = setInterval(() => {
-    if (dash || skillView || storyActive || !phase || Date.now() - phaseAt < PHASE_GUARD_MS) return;
+    // A cold atlas has its own bounded wait. Do not release the turn under a pending summon command.
+    const loading = phase === 'preparing' && g.battle?.actorId?.startsWith('summon:');
+    if (dash || skillView || storyActive || !phase || Date.now() - phaseAt < PHASE_GUARD_MS + (loading ? SUMMON_LOAD_MS : 0)) return;
     clearTimeout(phaseTimer);
     phase = null; fxNow = null; g.finishBattleCommand();
     if (g.battle) { if (g.battle.pendingWave) {

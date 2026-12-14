@@ -9,7 +9,7 @@ import {withNiraFoePoses} from './nira-foe-pose.js';
 let poseCatalog = null, poseRequest = null, poseFailedAt = -Infinity;
 export function whenPoseCatalogReady() {
   if (!poseRequest && Date.now() - poseFailedAt >= 10000 && typeof fetch === 'function') {
-    poseRequest = fetch('img/combat-animation-v1/manifest.json?v=night-v1-p9-ko-c-fb3t2-c9-b1art-guanyu-thrust-atlas-edges-dec10-ko-fc9956a95c')
+    poseRequest = fetch('img/combat-animation-v1/manifest.json?v=night-v1-p9-ko-c-fb3t2-c9-b1art-guanyu-thrust-atlas-edges-dec10-ko-pgc-fc7c2270cc')
       .then(r => {
         if (!r.ok) throw new Error(`Pose catalog HTTP ${r.status}`);
         return r.json();
@@ -77,6 +77,11 @@ export function bossSpriteKey(src,zone,controlled=false){
  const m=base.match(/^(hero-boss|zone-boss|boss-frontier|boss-tester)(?:-(th|asia|west|cyberhell))?(?:-v\d+)?$/);
  return m?`boss:${m[2]||zone}:${m[1]}`:null;
 }
+function restoreStanding(a){
+ a.canvas.style.display='none';a.image.style.opacity=a.opacity;
+ a.root.dataset.poseMode='idle';delete a.root.dataset.poseFrame;delete a.root.dataset.poseKey;
+ a.settled=true;
+}
 /** entries: {root, key, mode, startedAt}. One RAF per arena, stopped as soon as the arena is replaced. */
 export async function mountCombatSprites(stage,entries){
  if(!stage?.isConnected||stage.dataset.combatAtlasMounted)return;
@@ -106,10 +111,14 @@ export async function mountCombatSprites(stage,entries){
    // FA2c: an ENEMY's drawn move (entry.settle = ms to hold its last frame, set only by the arena for foe attack / heavy / group sheets) ends on the last frame and then the enemy
    // goes back to its idle: the idle sheet when it has one, else the standing picture. It used to hold the last frame until the turn's timer ran out (1.5 s after a heavy blow).
    if(a.settled)continue;
+   // Borrowed enemy idle poses do not belong to a returning lamp helper.
+   if(a.returnToStand&&elapsed>=anim.durations.reduce((x,y)=>x+y,0)){
+    restoreStanding(a);continue;
+   }
    if(a.settle!=null&&a.mode!=='ko'&&!anim.loop&&elapsed>=anim.durations.reduce((x,y)=>x+y,0)+a.settle){
     a.settle=null;
     if(recordFor(a.key,'idle')?.modes?.idle){a.mode='idle';a.startedAt=now;a.lastFrame=-1;}
-    else{a.canvas.style.display='none';a.image.style.opacity=a.opacity;a.root.dataset.poseMode='idle';delete a.root.dataset.poseFrame;a.settled=true;}
+    else{restoreStanding(a);}
     continue;
    }
    const isYamaHurt=a.mode==='hurt'&&a.key.startsWith('yama:');

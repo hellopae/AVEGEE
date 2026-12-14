@@ -100,6 +100,7 @@ function sizeCanvas(force) {
 
 /** Drop everything (battle ended / dialog closed). */
 export function stopBattleFx() {
+  for (const item of E.items) item.restorePose?.();
   E.items.length = 0; E.sched.length = 0; for (const p of P) p.on = false; pLive = 0;
   if (E.raf) cancelAnimationFrame(E.raf); E.raf = 0;
   if (E.ctx) E.ctx.clearRect(0, 0, E.canvas.width, E.canvas.height);
@@ -624,7 +625,15 @@ function playSpecial(key, {src, tg, dir}, spec) {
   const style = ultimateStyles[spec.move || key];
   const boss = spec.side==='you', reduced=E.reduce;
   const hits = reduced ? tg.map(()=>0) : summon ? summonContacts(key,tg,spec.contact) : tg.map(()=>spec.contact ?? contactMs[key] ?? 390);
-  const duration = Math.max(...hits) + 600;
+  // PG1 guard has 660 ms of hold and recovery after the palms open.
+  const duration = Math.max(...hits) + (key === 'kumanthong' && !reduced ? 660 : 600);
+  let posed = false;
+  const showPose = active => {
+    if (posed === active) return;
+    posed = active;
+    spec.onPose?.(active);
+  };
+  const restorePose = () => showPose(false);
   const [,edge,spark] = style ? elements[style.theme] : ['#ffbd45','#fff9b1','gold'];
   const hue = spark==='orange' ? 'gold' : spark;
   // With reduced motion the entire combo resolves on one frame. Stack its
@@ -632,15 +641,14 @@ function playSpecial(key, {src, tg, dir}, spec) {
   const combo = reduced && key==='teamJudgment';
   const stacking = combo && E.items.some(o=>o.combo);
   if (style && !stacking) {
-    let posed = false;
-    add({kind:'special', ultimate:true, combo, dur:duration, draw:(c,ms)=>{
+    add({kind:'special', ultimate:true, combo, dur:duration, restorePose, draw:(c,ms)=>{
       // Paint the caster behind its charge on the very same frame. Keep the
       // standing image until the sheet loads and restore it after recovery.
       const pose = stationary && !reduced ? drawSummonPose(c,key,src,ms-hits[0],spec.poseOrigin) : null;
-      if (!!pose !== posed) { posed = !!pose; spec.onPose?.(posed); }
+      if (stationary) showPose(!!pose);
       drawUltimate(c,style,pose || src,tg,hits,ms,E.w,E.h,boss,reduced);
     }});
-    if (stationary && !reduced) at(duration,()=>{ if (posed) spec.onPose?.(false); });
+    if (summon && !reduced) at(duration,restorePose);
     if (!reduced) {
       const windup=Math.min(420,hits[0]), radius=clamp(src.h,60,150);
       for(let i=0;i<24;i++) {
@@ -664,7 +672,10 @@ function playSpecial(key, {src, tg, dir}, spec) {
   }
   if (!reduced) {
     add({ kind:'special', dur:duration, draw:(c,ms)=>{
-      if (summon && !stationary) drawSummon(c,key,src,tg,hits,ms);
+      if (summon && !stationary) {
+        const drawn = drawSummon(c,key,src,tg,hits,ms);
+        if (key !== 'wukong') showPose(!!drawn); // the original stays behind his clones
+      }
       drawSpecial(c,key,src,tg,hits,ms,style);
     }});
   }
