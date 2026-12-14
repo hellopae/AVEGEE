@@ -309,7 +309,8 @@ export function drawUltimate(c,style,s,targets,hits,ms,w,H,boss,reduced) {
   if (!reduced && age>=-270 && age<330 && ['dragon','scan','rush'].includes(motif)) {
     const u = unit(1+age/270), last = targets.reduce((a,b)=>Math.abs(b.x-s.x)>Math.abs(a.x-s.x)?b:a);
     setMaster(unit(u*3)*unit((330-age)/220));
-    if (motif==='dragon') dragon(c,s,last,h,u,n,base,edge,hot);
+    // fix 1: the summoned Ryujin stands twice as tall now (character-scale.js BATTLE_BOOST), so the dragon it sends is drawn bigger with it
+    if (motif==='dragon') dragon(c,s,last,style===ultimateStyles.ryujin?Math.min(H*.3,h*1.7):h,u,n,base,edge,hot);
     else rush(c,s,last,h,u,n,base,edge,hot,motif==='scan',age);
     setMaster(1);
   }
