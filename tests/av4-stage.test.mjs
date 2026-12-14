@@ -62,7 +62,7 @@ test('Reaction sheets and summon attack sheets are present',()=>{
     assert.ok(existsSync(new URL('../'+rec.src,import.meta.url)));
   }
 });
-test('Thai krata/lokan rooms with a spirit still draw the time label, progress bar and the training ring',()=>{
+test('Thai krata/lokan rooms with a spirit draw progress under the name, retain the training ring and omit the countdown',()=>{
   const room=readFileSync(new URL('../src/room.js',import.meta.url),'utf8');
   // the staged spirit block must not end the actor early (that dropped the label/bar) and must not hide the ring
   const staged=room.slice(room.indexOf('const staged = '),room.indexOf('chains(x,y);',room.indexOf('const staged = ')));
@@ -72,6 +72,10 @@ test('Thai krata/lokan rooms with a spirit still draw the time label, progress b
   const after=room.slice(room.indexOf('chains(x,y);',room.indexOf('const staged = ')));
   const tail=after.slice(0,after.indexOf('} });'));
   assert.match(tail,/const p = Math\.min\(1, sl\.progress \/ sl\.need\);/);
-  assert.match(tail,/punishmentLevel\(sl\.intensity\)\.name\} · \$\{seconds\} วิ/);
+  assert.doesNotMatch(staged+tail,/punishmentRemaining|punishmentLevel\(sl\.intensity\)\.name| วิ/);
+  assert.match(staged,/barX = mx;/);
+  assert.match(staged,/barY = my \+ U \* \.062/);
+  assert.match(tail,/barY = labelY \+/);
+  assert.match(tail,/rr\(ctx, barX - bw \/ 2, barY, bw \* p,/);
   assert.doesNotMatch(tail,/staged\s*\)?\s*(?:&&|\?)[^\n]*(?:progress|seconds)/,'label/bar must not be gated on staged');
 });

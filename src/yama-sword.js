@@ -110,7 +110,7 @@ function standingBox(im) {
 }
 
 /** Keep the standing <img> as the team's size reference, overlay only during Yama's ordinary slash. */
-export function mountBattleSword(stage, style, startedAt, weapon = null) {
+export function mountBattleSword(stage, style, startedAt, weapon = null, rate = 1, rectOf = el => el.getBoundingClientRect()) {
   const actor = stage.querySelector('.fig.you'), standing = actor?.querySelector('img:not(.fx)');
   if (!standing) return;
   const canvas = document.createElement('canvas'); canvas.className = 'yama-sword-animation';
@@ -121,10 +121,10 @@ export function mountBattleSword(stage, style, startedAt, weapon = null) {
   if (swordImage(style, weapon)?.naturalWidth) standing.style.visibility = 'hidden';   // FB2-v2: no 1-3 frame flash of the book picture before the first slash frame is drawn
   const finish = () => { const live = canvas.isConnected; standing.style.visibility = ''; canvas.remove(); if (live && swordIdleDrawn && actor.isConnected) mountBattleSwordIdle(stage, style); };   // FB2-v2: hand over to the sword idle at once (the next repaint used to leave 1-3 frames of the book picture)
   const render = () => {
-    const elapsed = Date.now() - startedAt;
+    const elapsed = (Date.now() - startedAt) * rate;
     if (!canvas.isConnected || elapsed >= SWORD_DURATION_MS) { finish(); return; }
     if (standing.complete && standing.naturalWidth && swordImage(style, weapon)?.naturalWidth) {
-      const r = standing.getBoundingClientRect(), ar = actor.getBoundingClientRect();
+      const r = rectOf(standing), ar = rectOf(actor);
       const box = standingBox(standing), scale = Math.min(r.width / standing.naturalWidth, r.height / standing.naturalHeight);
       const w = standing.naturalWidth * scale, h = standing.naturalHeight * scale;
       const x0 = r.left - ar.left + (r.width-w)/2, y0 = r.top - ar.top + r.height-h;

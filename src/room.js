@@ -1,6 +1,6 @@
 import { TARANG_LAMPS } from './room-art-assets.js?v=minigame-review-20261011-j4-n1';
 import {advanceWorkerMealMotions,projectWorkerMealMotion} from './worker-meal-motion.js';
-import {punishmentLevel,punishmentRemaining} from './punishment.js';
+import {punishmentLevel} from './punishment.js';
 import {canteenCookPose,cookProgress,canteenPoint,canteenActive} from './canteen.js';
 import {foremanPhase,foremanCrew} from './foreman.js';
 import {residentPresent,keeperPresent} from './crew-presence.js';
@@ -728,9 +728,12 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         drawSchoolProps(ctx,def.k,x,y,U,g.zone);
         const pot = def.k === 'krata' ? potLayout(bgSrc) : null;
         // These offsets are measured on the three Thai vessels and the freezer doors.
-        const staged = g.zone === 'th' && (pot || def.k === 'lokan') && i < 3;   // soul + name plate drawn here; the time label, bar and training ring below still draw
+        const staged = g.zone === 'th' && (pot || def.k === 'lokan') && i < 3;
+        let barX = x, barY;
         if (staged) {
           const mx = px(pot ? pot.cx[i] : [.376, .5, .624][i]), my = py(pot ? pot.frontY : .325);
+          barX = mx;
+          barY = my + U * .062; // just below the vessel nameplate (.013 + .042)
           const reduced = prefersReducedMotion(), time = reduced ? 0 : t + i * 530;
           const spirit = (c, sx, sy, h) => {
             const beat = time % 1250;
@@ -781,17 +784,23 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         } else if (pot) drawPotSoul(ctx, pot, i, { px, py, U, t, reduced:prefersReducedMotion() }, (sx, sy, c = ctx) => drawSoul(c, sx, sy, U * SOUL_H, t + sl.soul.id * 200, punishmentLevel(sl.intensity).color, sl.soul.sp || 7));
         else drawSoul(ctx, x, y, U * SOUL_H, t + sl.soul.id * 200, punishmentLevel(sl.intensity).color, sl.soul.sp || 7);
         chains(x,y);
+        if (def.k === 'tarang') {
+          prisonName(sl.soul.name || sl.soul.who, x, y, i);
+          barY = y + U * .018 + Math.max(10, U * .018) * 1.65;
+        } else if (!staged) {
+          const nm = sl.soul.who.length > 9 ? sl.soul.who.slice(0, 8) + '…' : sl.soul.who;
+          const labelY = y + U * .033 + (i % 2) * U * .024;
+          soulLabel(ctx, nm, x, labelY, U);
+          barY = labelY + Math.max(8, U * .014);
+        }
         const p = Math.min(1, sl.progress / sl.need);
-        const bw = U * 0.09, bh2 = Math.max(4, U * 0.011);
-        ctx.fillStyle = 'rgba(0,0,0,.72)'; rr(ctx, x - bw / 2, y + U * 0.012, bw, bh2, bh2 / 2); ctx.fill();
-        ctx.fillStyle = punishmentLevel(sl.intensity).color;
-        rr(ctx, x - bw / 2, y + U * 0.012, bw * p, bh2, bh2 / 2); ctx.fill();
-        // ชื่อสลับสูง-ต่ำทีละดวง + ตัดให้สั้น ไม่งั้นสามดวงที่ยืนใกล้กันป้ายทับกันจนอ่านไม่ออก
-        const seconds=punishmentRemaining(sl);
-        soulLabel(ctx,`${punishmentLevel(sl.intensity).name} · ${seconds} วิ`,x,y-U*SOUL_H-U*.014,U);
-        const nm = sl.soul.who.length > 9 ? sl.soul.who.slice(0, 8) + '…' : sl.soul.who;
-        if (def.k === 'tarang') prisonName(sl.soul.name || sl.soul.who, x, y, i);
-        else if (!staged) soulLabel(ctx, nm, x, y + U * 0.033 + (i % 2) * U * 0.024, U);   // staged souls already carry their name plate
+        const bw = U * .09, bh = Math.max(4, U * .011);
+        ctx.fillStyle = 'rgba(0,0,0,.72)';
+        rr(ctx, barX - bw / 2, barY, bw, bh, bh / 2); ctx.fill();
+        if (p > 0) {
+          ctx.fillStyle = punishmentLevel(sl.intensity).color;
+          rr(ctx, barX - bw / 2, barY, bw * p, bh, Math.min(bh, bw * p) / 2); ctx.fill();
+        }
       } });
     });
 
