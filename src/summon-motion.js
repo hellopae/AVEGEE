@@ -15,7 +15,14 @@ const sheets = {
 export const isStationarySummon = key => Object.hasOwn(stationary, key);
 export const hasSummonMotion = key => Object.hasOwn(sheets, key);
 const modeOf = key => key === 'ryujin' ? 'group' : 'attack';
-export const warmSummon = key => warmAnimatedSprite(sheets[key],modeOf(key));
+export async function warmSummon(key) {
+  // Bound the whole request (including the catalog) so a stalled connection cannot lock a turn.
+  let timer;
+  try {
+    return await Promise.race([warmAnimatedSprite(sheets[key],modeOf(key)),
+      new Promise(resolve => { timer = setTimeout(() => resolve(false),10000); })]);
+  } finally { clearTimeout(timer); }
+}
 const clamp = x => Math.min(1,Math.max(0,x));
 // fix 1: Wukong's clones are drawn as glowing orange copies. The real sprite is drawn into a scratch canvas, then an orange wash is laid over its own pixels
 // (source-atop), so the drawing keeps its shape and detail; no art file is touched. The scratch canvas is shared and only ever grows.
@@ -25,7 +32,9 @@ function orangeClone(ctx,key,x,y,h,elapsed,face,a) {
   if (typeof document==='undefined' || a<=.01) return false;
   const k = Math.min(2,Math.max(1,ctx.getTransform?.().a||1)), S = Math.ceil(h*3.2), px = Math.ceil(S*k);
   if (!scratch) { scratch = document.createElement('canvas'); scratchX = scratch.getContext('2d'); }
-  if (scratch.width<px) { scratch.width = px; scratch.height = px; }   // (resizing clears it)
+  // A fresh canvas is 300×150. Small battle sprites can fit its width but lose their feet.
+  if (scratch.width<px) scratch.width = px;
+  if (scratch.height<px) scratch.height = px;
   const g = scratchX;
   g.globalCompositeOperation = 'source-over'; g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,scratch.width,scratch.height);
   g.setTransform(k,0,0,k,0,0);
@@ -69,10 +78,10 @@ export function drawSummonPose(ctx,key,src,age,origin) {
 export function drawSummon(ctx, key, src, targets, hits, ms) {
   const flight = key === 'hanuman', clones = key === 'wukong';
   const h = Math.min(src.h * 1.1, targets[0].h * 1.45);
-  const count = clones ? Math.max(3, targets.length) : 1;
+  const count = clones ? targets.length : 1;
   const leg = flight ? Math.min(targets.length-1, hits.filter(t => ms >= t).length) : 0;
   for (let i=count-1; i>=0; i--) {
-    const n = clones ? i % targets.length : leg, t = targets[n];
+    const n = clones ? i : leg, t = targets[n];
     const start = leg ? hits[leg-1] : i * 45;
     const from = leg ? targets[leg-1] : src;
     const u = clamp((ms-start)/(hits[n]-start-(key==='musashi' ? 180 : 0)));
@@ -81,8 +90,7 @@ export function drawSummon(ctx, key, src, targets, hits, ms) {
     const dx = h*(flight ? .28 : .55);
     const x = from.x - (leg ? dx : 0) + (t.x - from.x - (leg ? 0 : dx))*p;
     const arc = Math.sin(u*Math.PI)*(leg ? .28 : flight ? 1.6 : .4+spread*1.1);
-    const y = from.feet+(t.feet-from.feet)*p - h*arc
-      + (count>targets.length ? spread*h*.53*p : 0);
+    const y = from.feet+(t.feet-from.feet)*p - h*arc;
     ctx.save();
     const fade = clamp((hits[n]+420-ms)/230)*(i ? .87 : 1);
     const tint = clones ? '#ff8a1f' : '#8aefff', hot = clones ? '#ffd27a' : '#e6ffff';

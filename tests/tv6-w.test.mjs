@@ -28,7 +28,8 @@ for (const [key,sheet] of Object.entries(sheets)) test('TV6-W standing cast · '
   assert.deepEqual(summonContacts(key,targets,410),[410,410,410]);
   const mode = key==='ryujin'?'group':'attack';
   const rec = manifest.sprites['foe:'+sheet+':'+mode];
-  await warmSummon(key);
+  const ready = warmSummon(key);
+  await new Promise(resolve=>setImmediate(resolve));
   assert.equal(requests.at(-1),rec.src);
   const frames = [];
   const c = context({
@@ -43,6 +44,7 @@ for (const [key,sheet] of Object.entries(sheets)) test('TV6-W standing cast · '
   // Keep the standing image until the very same preloaded sheet is ready.
   assert.equal(drawSummonPose(c,key,src,-250,origin),null);
   loads.shift()();
+  assert.equal(await ready,true);
   assert.equal(loads.length,0);
   for (const age of [-250,0,165]) assert.ok(drawSummonPose(c,key,src,age,origin));
   assert.deepEqual(frames,key==='ryujin'?[3,4,5]:[0,3,4]);
@@ -50,8 +52,10 @@ for (const [key,sheet] of Object.entries(sheets)) test('TV6-W standing cast · '
 });
 
 test('TV6-W charge and every water beam start at the mirrored jaws until fade-out',async()=>{
-  await warmSummon('ryujin');
+  const ready = warmSummon('ryujin');
+  await new Promise(resolve=>setImmediate(resolve));
   loads.shift()?.();
+  assert.equal(await ready,true);
   assert.equal(battleBoost('summon-ryujin'),2);
   for (const [age,x,y] of [[-245,381,169],[-150,441,380],[0,441,380],[150,440,415],[280,440,415]]) {
     const pose = drawSummonPose(context({}),'ryujin',src,age,origin);
@@ -71,5 +75,5 @@ test('TV6-W leaves the other helpers and release aliases intact',()=>{
   for (const k of ['liangang','eirlin','yomathat','kumanthong']) assert.equal(hasSummonMotion(k),false);
   for (const k of ['hanuman','wukong','musashi']) assert.ok(hasSummonMotion(k) && !isStationarySummon(k));
   for (const k of ['ui','battle-fx','battle-ultimate','summon-motion','combat-sprites'])
-    assert.match(assertModuleRelease('src/'+k+'.js',undefined,null,{entry:k==='ui'}),k==='ui' ? /-tv6w-tv6p2$/ : /-tv6w$/);
+    assert.match(assertModuleRelease('src/'+k+'.js',undefined,null,{entry:k==='ui'}),k==='ui' ? /-tv6w-tv6p2-tv6r3$/ : ['combat-sprites','summon-motion'].includes(k) ? /-tv6w-tv6r3$/ : /-tv6w$/);
 });
