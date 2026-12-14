@@ -1,0 +1,555 @@
+{
+  "browser": "131.0.6778.204",
+  "errors": [],
+  "setup": [
+    [
+      "you",
+      "global:nira",
+      "summon:musashi"
+    ],
+    [
+      [
+        "prison-1",
+        "spirit7",
+        400
+      ],
+      [
+        "prison-2",
+        "spirit7",
+        400
+      ],
+      [
+        "prison-3",
+        "spirit7",
+        400
+      ]
+    ],
+    "summon:musashi",
+    {
+      "id": "summon:musashi",
+      "side": "ally",
+      "name": "มูซาชิ",
+      "k": "summon",
+      "speed": 12,
+      "summoned": true
+    },
+    null
+  ],
+  "command": [
+    "helper:move",
+    null,
+    null,
+    null
+  ],
+  "after": {
+    "ms": 3190,
+    "cut": null,
+    "over": null,
+    "fin": false,
+    "busy": false,
+    "skill": null,
+    "hits": [
+      {
+        "id": "prison-1",
+        "damage": 45
+      }
+    ],
+    "fx": [
+      "musashi"
+    ],
+    "poses": [
+      [
+        "nira",
+        null,
+        null,
+        null,
+        396,
+        475,
+        ""
+      ],
+      [
+        "summon-musashi",
+        null,
+        null,
+        null,
+        459,
+        498,
+        ""
+      ],
+      [
+        "you",
+        null,
+        null,
+        null,
+        598,
+        503,
+        ""
+      ],
+      [
+        "prison-1",
+        null,
+        null,
+        null,
+        901,
+        449,
+        ""
+      ],
+      [
+        "prison-2",
+        null,
+        null,
+        null,
+        1122,
+        449,
+        ""
+      ],
+      [
+        "prison-3",
+        null,
+        null,
+        null,
+        1342,
+        449,
+        ""
+      ]
+    ]
+  },
+  "frames": [
+    {
+      "ms": 650,
+      "cut": "blob:http://127.0.0.1:8174/ad3c833e-94ba-4330-a4c0-33a819c4eef3",
+      "over": null,
+      "fin": false,
+      "busy": true,
+      "skill": null,
+      "hits": [
+        {
+          "id": "prison-1",
+          "damage": 45
+        }
+      ],
+      "fx": null,
+      "poses": [
+        [
+          "nira",
+          null,
+          null,
+          null,
+          396,
+          475,
+          ""
+        ],
+        [
+          "summon-musashi",
+          null,
+          null,
+          null,
+          562,
+          477,
+          ""
+        ],
+        [
+          "you",
+          null,
+          null,
+          null,
+          499,
+          521,
+          ""
+        ],
+        [
+          "prison-1",
+          null,
+          null,
+          null,
+          901,
+          449,
+          ""
+        ],
+        [
+          "prison-2",
+          null,
+          null,
+          null,
+          1122,
+          449,
+          ""
+        ],
+        [
+          "prison-3",
+          null,
+          null,
+          null,
+          1342,
+          449,
+          ""
+        ]
+      ]
+    },
+    {
+      "ms": 1640,
+      "cut": null,
+      "over": null,
+      "fin": false,
+      "busy": true,
+      "skill": null,
+      "hits": [
+        {
+          "id": "prison-1",
+          "damage": 45
+        }
+      ],
+      "fx": [
+        "musashi"
+      ],
+      "poses": [
+        [
+          "nira",
+          null,
+          null,
+          null,
+          391,
+          503,
+          ""
+        ],
+        [
+          "summon-musashi",
+          null,
+          null,
+          null,
+          543,
+          505,
+          ""
+        ],
+        [
+          "you",
+          null,
+          null,
+          null,
+          485,
+          544,
+          ""
+        ],
+        [
+          "prison-1",
+          null,
+          null,
+          null,
+          851,
+          479,
+          ""
+        ],
+        [
+          "prison-2",
+          null,
+          null,
+          null,
+          1051,
+          479,
+          ""
+        ],
+        [
+          "prison-3",
+          null,
+          null,
+          null,
+          1252,
+          479,
+          ""
+        ]
+      ]
+    },
+    {
+      "ms": 1880,
+      "cut": null,
+      "over": null,
+      "fin": false,
+      "busy": true,
+      "skill": null,
+      "hits": [
+        {
+          "id": "prison-1",
+          "damage": 45
+        }
+      ],
+      "fx": [
+        "musashi"
+      ],
+      "poses": [
+        [
+          "nira",
+          null,
+          null,
+          null,
+          391,
+          503,
+          ""
+        ],
+        [
+          "summon-musashi",
+          null,
+          null,
+          null,
+          543,
+          505,
+          ""
+        ],
+        [
+          "you",
+          null,
+          null,
+          null,
+          485,
+          546,
+          ""
+        ],
+        [
+          "prison-1",
+          null,
+          null,
+          null,
+          851,
+          479,
+          ""
+        ],
+        [
+          "prison-2",
+          null,
+          null,
+          null,
+          1051,
+          479,
+          ""
+        ],
+        [
+          "prison-3",
+          null,
+          null,
+          null,
+          1252,
+          479,
+          ""
+        ]
+      ]
+    },
+    {
+      "ms": 1980,
+      "cut": null,
+      "over": null,
+      "fin": false,
+      "busy": true,
+      "skill": null,
+      "hits": [
+        {
+          "id": "prison-1",
+          "damage": 45
+        }
+      ],
+      "fx": [
+        "musashi"
+      ],
+      "poses": [
+        [
+          "nira",
+          null,
+          null,
+          null,
+          391,
+          503,
+          ""
+        ],
+        [
+          "summon-musashi",
+          null,
+          null,
+          null,
+          543,
+          505,
+          ""
+        ],
+        [
+          "you",
+          null,
+          null,
+          null,
+          485,
+          546,
+          ""
+        ],
+        [
+          "prison-1",
+          null,
+          null,
+          null,
+          851,
+          479,
+          ""
+        ],
+        [
+          "prison-2",
+          null,
+          null,
+          null,
+          1051,
+          479,
+          ""
+        ],
+        [
+          "prison-3",
+          null,
+          null,
+          null,
+          1252,
+          479,
+          ""
+        ]
+      ]
+    },
+    {
+      "ms": 2080,
+      "cut": null,
+      "over": null,
+      "fin": false,
+      "busy": true,
+      "skill": null,
+      "hits": [
+        {
+          "id": "prison-1",
+          "damage": 45
+        }
+      ],
+      "fx": [
+        "musashi"
+      ],
+      "poses": [
+        [
+          "nira",
+          null,
+          null,
+          null,
+          391,
+          502,
+          ""
+        ],
+        [
+          "summon-musashi",
+          null,
+          null,
+          null,
+          544,
+          504,
+          ""
+        ],
+        [
+          "you",
+          null,
+          null,
+          null,
+          486,
+          547,
+          ""
+        ],
+        [
+          "prison-1",
+          null,
+          null,
+          null,
+          854,
+          478,
+          ""
+        ],
+        [
+          "prison-2",
+          null,
+          null,
+          null,
+          1056,
+          478,
+          ""
+        ],
+        [
+          "prison-3",
+          null,
+          null,
+          null,
+          1257,
+          478,
+          ""
+        ]
+      ]
+    },
+    {
+      "ms": 2190,
+      "cut": null,
+      "over": null,
+      "fin": false,
+      "busy": true,
+      "skill": null,
+      "hits": [
+        {
+          "id": "prison-1",
+          "damage": 45
+        }
+      ],
+      "fx": [
+        "musashi"
+      ],
+      "poses": [
+        [
+          "nira",
+          null,
+          null,
+          null,
+          391,
+          503,
+          ""
+        ],
+        [
+          "summon-musashi",
+          null,
+          null,
+          null,
+          543,
+          505,
+          ""
+        ],
+        [
+          "you",
+          null,
+          null,
+          null,
+          485,
+          547,
+          ""
+        ],
+        [
+          "prison-1",
+          null,
+          null,
+          null,
+          851,
+          479,
+          ""
+        ],
+        [
+          "prison-2",
+          null,
+          null,
+          null,
+          1052,
+          479,
+          ""
+        ],
+        [
+          "prison-3",
+          null,
+          null,
+          null,
+          1253,
+          479,
+          ""
+        ]
+      ]
+    }
+  ]
+}

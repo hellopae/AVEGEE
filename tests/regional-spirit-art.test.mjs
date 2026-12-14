@@ -141,7 +141,7 @@ test('dedicated portraits and legacy aliases use their shipped art with or witho
         assert.equal(artUrl(soulPortrait({ case:'devaMonk' }, zone)), dedicated['soul-deva']);
         for (const [key, path] of Object.entries(dedicated)) {
           assert.equal(artUrl(key + '-profile'), null);
-          assert.deepEqual(soulPoseAssets(path), []);
+          assert.deepEqual(soulPoseAssets(path), key === 'spirit7' ? [] : ['scared','cry'].map(p => `img/soul-poses/${key}-${p}-v2.webp`));
         }
         for (const [key, base] of Object.entries(cases)) {
           const legacy = `soul-${key}`;
@@ -176,7 +176,7 @@ test('named cases keep their identity in interrogation reactions and battle card
     if (!recruit) assert.equal(soulPoseForPress(game, soul, { kind:'boast', merit:'merit' }, base), pressed, key);
     assert.equal(soulPoseForScare(soul, base), scared, key);
     assert.equal(soulCardForScare(soul, base), scared, key);
-    assert.deepEqual(new Set(soulPoseAssets(base)), new Set([scared,pressed]), key);
+    assert.deepEqual(new Set(soulPoseAssets(base)), new Set(recruit ? [scared,pressed] : [scared,`img/soul-poses/soul-${key}-cry-v2.webp`]), key);
     for (const path of [scared,pressed]) assert.ok(available(path.slice(4)), path);
   }
 });

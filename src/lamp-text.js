@@ -46,7 +46,7 @@ export const LAMP_TEXT = Object.freeze({
   'battle.present':{ th:'{name} ยังอยู่ในทีม · รอให้ลงมือครบ 3 ตาก่อน จึงเรียกตัวต่อไปได้', en:'{name} is still in your team. Wait until they have acted 3 times before calling the next helper.' },
   'battle.lampCut':{ th:'ยามาจุดตะเกียงวิเศษ · {name}ก้าวออกมาจากแสงไฟ', en:'Yama lights the Magic Lamp. {name} steps out of the flame.' },
   'helper.attack':{ th:'โจมตี', en:'Attack' },
-  'helper.acts':{ th:'ลงมือได้อีก {n}/{max} ตา', en:'{n}/{max} turns left' },
+  'helper.acts':{ th:'{n}/{max}', en:'{n}/{max}' },
   'helper.farewell':{ th:'{name} กลับเข้าตะเกียง', en:'{name} returns to the Lamp' },
   'battle.allSpent':{ th:'ไฟในตะเกียงริบหรี่ · ไปเติมพลังที่หอส่องกรรม', en:"The Lamp's flame is low · go and recharge at the Mirror Tower" },
   'battle.cannot':{ th:'ศึกนี้อัญเชิญไม่ได้ · ตะเกียงนิ่งสนิท', en:'You cannot summon in this fight · the Lamp stays still' },

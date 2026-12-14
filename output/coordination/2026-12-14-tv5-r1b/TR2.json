@@ -1,0 +1,389 @@
+{
+  "browser": "131.0.6778.204",
+  "errors": [],
+  "setup": [
+    [
+      "you",
+      "th:plerng",
+      "th:taan"
+    ],
+    [
+      [
+        "foe-1",
+        "spirit-worker",
+        2916
+      ]
+    ],
+    "th:plerng",
+    {
+      "id": "th:plerng",
+      "side": "ally",
+      "name": "เพลิง",
+      "k": "plerng",
+      "speed": 8
+    },
+    null
+  ],
+  "command": [
+    null,
+    true,
+    null,
+    null
+  ],
+  "after": {
+    "ms": 3340,
+    "cut": null,
+    "over": null,
+    "fin": false,
+    "busy": false,
+    "skill": null,
+    "hits": [
+      {
+        "id": "foe-1",
+        "damage": 56
+      }
+    ],
+    "fx": [
+      "copperInferno"
+    ],
+    "poses": [
+      [
+        "plerng",
+        null,
+        "idle",
+        "3",
+        424,
+        467,
+        ""
+      ],
+      [
+        "taan",
+        null,
+        "idle",
+        "0",
+        496,
+        496,
+        ""
+      ],
+      [
+        "you",
+        null,
+        null,
+        null,
+        630,
+        503,
+        ""
+      ],
+      [
+        "foe-1",
+        null,
+        null,
+        null,
+        1229,
+        555,
+        ""
+      ]
+    ]
+  },
+  "frames": [
+    {
+      "ms": 130,
+      "cut": null,
+      "over": null,
+      "fin": false,
+      "busy": true,
+      "skill": null,
+      "hits": null,
+      "fx": null,
+      "poses": [
+        [
+          "plerng",
+          null,
+          "idle",
+          "0",
+          611,
+          453,
+          "24.4496px 1.35168px"
+        ],
+        [
+          "taan",
+          null,
+          "idle",
+          "0",
+          496,
+          500,
+          ""
+        ],
+        [
+          "you",
+          null,
+          null,
+          null,
+          531,
+          529,
+          ""
+        ],
+        [
+          "foe-1",
+          null,
+          null,
+          null,
+          1229,
+          558,
+          ""
+        ]
+      ]
+    },
+    {
+      "ms": 610,
+      "cut": null,
+      "over": null,
+      "fin": false,
+      "busy": true,
+      "skill": null,
+      "hits": null,
+      "fx": null,
+      "poses": [
+        [
+          "plerng",
+          null,
+          "idle",
+          "0",
+          756,
+          463,
+          "156.478px 8.65076px"
+        ],
+        [
+          "taan",
+          null,
+          "idle",
+          "3",
+          496,
+          502,
+          ""
+        ],
+        [
+          "you",
+          null,
+          null,
+          null,
+          531,
+          528,
+          ""
+        ],
+        [
+          "foe-1",
+          null,
+          null,
+          null,
+          1229,
+          562,
+          ""
+        ]
+      ]
+    },
+    {
+      "ms": 1130,
+      "cut": "blob:http://127.0.0.1:8174/81aa1580-a226-4066-9eaf-dfad84c697fe",
+      "over": null,
+      "fin": false,
+      "busy": true,
+      "skill": null,
+      "hits": null,
+      "fx": null,
+      "poses": [
+        [
+          "plerng",
+          null,
+          "idle",
+          "3",
+          756,
+          463,
+          "156.478px 8.65076px"
+        ],
+        [
+          "taan",
+          null,
+          "idle",
+          "0",
+          496,
+          502,
+          ""
+        ],
+        [
+          "you",
+          null,
+          null,
+          null,
+          531,
+          525,
+          ""
+        ],
+        [
+          "foe-1",
+          null,
+          null,
+          null,
+          1229,
+          566,
+          ""
+        ]
+      ]
+    },
+    {
+      "ms": 1830,
+      "cut": null,
+      "over": null,
+      "fin": false,
+      "busy": true,
+      "skill": null,
+      "hits": null,
+      "fx": [
+        "copperInferno"
+      ],
+      "poses": [
+        [
+          "plerng",
+          null,
+          "attack",
+          "1",
+          756,
+          463,
+          "156.478px 8.65076px"
+        ],
+        [
+          "taan",
+          null,
+          "idle",
+          "0",
+          496,
+          502,
+          ""
+        ],
+        [
+          "you",
+          null,
+          null,
+          null,
+          531,
+          531,
+          ""
+        ],
+        [
+          "foe-1",
+          null,
+          null,
+          null,
+          1229,
+          560,
+          ""
+        ]
+      ]
+    },
+    {
+      "ms": 2040,
+      "cut": null,
+      "over": null,
+      "fin": false,
+      "busy": true,
+      "skill": null,
+      "hits": null,
+      "fx": [
+        "copperInferno"
+      ],
+      "poses": [
+        [
+          "plerng",
+          null,
+          "attack",
+          "3",
+          756,
+          463,
+          "156.478px 8.65076px"
+        ],
+        [
+          "taan",
+          null,
+          "idle",
+          "0",
+          496,
+          502,
+          ""
+        ],
+        [
+          "you",
+          null,
+          null,
+          null,
+          531,
+          530,
+          ""
+        ],
+        [
+          "foe-1",
+          null,
+          null,
+          null,
+          1229,
+          561,
+          ""
+        ]
+      ]
+    },
+    {
+      "ms": 2340,
+      "cut": null,
+      "over": null,
+      "fin": false,
+      "busy": true,
+      "skill": null,
+      "hits": [
+        {
+          "id": "foe-1",
+          "damage": 56
+        }
+      ],
+      "fx": [
+        "copperInferno"
+      ],
+      "poses": [
+        [
+          "plerng",
+          null,
+          "attack",
+          "5",
+          759,
+          462,
+          "156.478px 8.65076px"
+        ],
+        [
+          "taan",
+          null,
+          "idle",
+          "1",
+          497,
+          502,
+          ""
+        ],
+        [
+          "you",
+          null,
+          null,
+          null,
+          532,
+          530,
+          ""
+        ],
+        [
+          "foe-1",
+          null,
+          "hurt",
+          "7",
+          1235,
+          560,
+          ""
+        ]
+      ]
+    }
+  ]
+}

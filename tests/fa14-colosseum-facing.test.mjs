@@ -5,12 +5,11 @@ import {readFileSync} from 'node:fs';
 import {foeNeedsMirror, foeFaceClass} from '../src/battle-facing.js';
 const man = JSON.parse(readFileSync(new URL('../img/combat-animation-v1/manifest.json', import.meta.url), 'utf8')).sprites;
 
-test('FA14: col-s2 / col-s5 / col-s10 standing pictures are mirrored (drawn facing right) like col-s1/3/6/7/8/9', () => {
-  for (const n of [1, 2, 3, 5, 6, 7, 8, 9, 10]) {
+test('FA14: col-s2 / col-s4 / col-s5 / col-s10 standing pictures are mirrored (drawn facing right) like col-s1/3/6/7/8/9', () => {
+  for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
     assert.equal(foeNeedsMirror(`img/z4-events/col-s${n}.webp`), true, `col-s${n}`);
     assert.equal(foeFaceClass(`img/z4-events/col-s${n}.webp`), 'face-flip', `col-s${n}`);
   }
-  assert.equal(foeNeedsMirror('img/z4-events/col-s4.webp'), false, 'the minotaur stands square on: unchanged');
 });
 
 test('FA14: every colosseum fight pose is registered as drawn facing left (face 1 / unset) - so the mirrored standing picture matches it', () => {

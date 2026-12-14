@@ -39,7 +39,7 @@ export const FOE_DRAWN_FACING_RIGHT = new Set([
   // ตัดสินจากภาพจริงทีละไฟล์ — ตัวที่วาดหันขวา (หน้า/จะงอยปาก/ท่าทางชี้ขวา) ขึ้นทะเบียนที่นี่ · ตัวที่หันตรงหรือหันซ้ายอยู่แล้วไม่ขึ้นทะเบียน
   'boss-hanuman-th', 'boss-khunphaen-th', 'boss-ryujin-asia', 'boss-tester-asia', 'boss-frontier-cyberhell', 'boss-loki-west',
   'mob-kasha-asia', 'mob-worm-cyberhell',
-  'col-s1', 'col-s3', 'col-s6', 'col-s7', 'col-s8', 'col-s9',
+  'col-s1', 'col-s3', 'col-s4', 'col-s6', 'col-s7', 'col-s8', 'col-s9',
   // FA14 (Dale merge6, 13 Dec): the new colosseum fight poses (img/foe-combat-v1/col-s*) are drawn facing LEFT. The standing pictures of col-s2 (ninja), col-s5 (Medusa) and col-s10 (Lucifer) are the
   // mirror image of their pose frame 0 (weapon / free hand on the other side), so unmirrored they snapped round at the start and the end of every move -> mirrored like the other bouts.
   'col-s2', 'col-s5', 'col-s10',
@@ -81,14 +81,21 @@ export const ATLAS_IDLE_DRAWN_FACING_RIGHT = new Set(['boss:th:zone-boss', 'boss
 export const CREW_IDLE_ATLAS_DRAWN_FACING_LEFT = new Set([
   'crew:asia:dam', 'crew:asia:taan', 'crew:asia:plerng', 'crew:asia:boon', 'crew:asia:kan', 'crew:asia:guard',
 ]);
+// The crew thrust is squeezed in cell 3 itself. Reuse Guan Yu's intact six-frame attack
+// at its own 640x512 aspect and anchor. It has the same contact and frame timings.
+export const teamPoseKey = (key, mode) =>
+  key === 'crew:asia:guard' && mode === 'attack' ? 'foe:boss-guanyu-asia' : key;
 /** Our crew's pose atlas: face = -1 mirrors. Standing pictures drawn facing left are mirrored; attack / hurt / ko are drawn facing right already. */
-export const teamAtlasFace = (key, mode) => mode === 'idle' && CREW_IDLE_ATLAS_DRAWN_FACING_LEFT.has(String(key)) ? -1 : 1;
+export const teamAtlasFace = (key, mode) =>
+  key === 'foe:boss-guanyu-asia' || (mode === 'idle' && CREW_IDLE_ATLAS_DRAWN_FACING_LEFT.has(String(key))) ? -1 : 1;
 /** Enemy side (a hypnotised crew member): attack / hurt drawn facing right -> mirrored; a standing picture drawn facing left is already facing our team -> as drawn. */
 /** FA2e: the two gate guards (a figure that stands square to the camera, so a mirror swaps which hand holds the weapon) whose idle atlas does NOT match their standing picture on the enemy side:
  *  the Eastern guard's idle is drawn facing left but his standing picture, shown as drawn, has the glaive in the other hand -> mirror his idle (-1); Van Helsing's standing picture is mirrored for
  *  the enemy side while his idle is drawn the way that already matches it -> as drawn (1). Judged from the drawings (Output/Toby/fa2e/facing-all-crew.jpg). Enemy side only; our side is untouched. */
 export const FOE_SIDE_CREW_IDLE_FACE = Object.freeze({ 'crew:asia:guard': -1, 'crew:west:guard': 1 });
-export const foeAtlasFace = (key, mode) => {
+export const foeAtlasFace = (key, mode, frame) => {
+  // In Severin's mixed sheet only the wind-up and middle flinch turn right.
+  if (key === 'boss:west:zone-boss' && ((mode === 'hurt' && frame === 10) || (mode === 'attack' && frame === 3))) return -1;
   if (mode === 'idle' && String(key) in FOE_SIDE_CREW_IDLE_FACE) return FOE_SIDE_CREW_IDLE_FACE[String(key)];
   return (String(key).startsWith('crew:') && !(mode === 'idle' && CREW_IDLE_ATLAS_DRAWN_FACING_LEFT.has(String(key)))) || (mode === 'idle' && ATLAS_IDLE_DRAWN_FACING_RIGHT.has(key)) ? -1 : 1;
 };
@@ -103,6 +110,7 @@ export const teamNeedsMirror = src => !TEAM_DRAWN_FACING_RIGHT.has(spriteKey(src
 /** ศัตรู: ต้องพลิกกระจกไหม */
 export const foeNeedsMirror = src => {
   const key = soulPoseBaseKey(src) || spriteKey(src);
+  if (key === 'zone-boss-west') return true;
   if (/-v3\.[a-z0-9]+(?:\?|$)/i.test(String(src)) && V3_SOUL_FACING_RIGHT.has(key))
     return V3_SOUL_FACING_RIGHT.get(key);
   return FOE_DRAWN_FACING_RIGHT.has(key);
@@ -110,17 +118,22 @@ export const foeNeedsMirror = src => {
 /** ท่าตกใจ/ร้องไห้ของวิญญาณ (img/soul-poses/<ชนิด>-<โซน>-<ท่า>-vN) เป็นภาพวาดคนละใบ แต่เป็นตัวเดียวกับภาพยืน → หันทิศเดียวกับ spirit-<ชนิด>-<โซน>
  *  (ไม่งั้นพอแพ้ศึกวิญญาณจะหมุนกลับไปอีกทาง) · ไม่ใช่ไฟล์ท่า → '' */
 export const soulPoseBaseKey = src => {
+  const named = /\/soul-poses\/(soul-[a-z-]+)-(?:scared|cry)-v\d+\.webp(?:\?|$)/.exec(src);
+  if (named) return named[1];
   const m = /\/soul-poses\/([a-z-]+?)-(th|asia|west|cyberhell)-(?:scared|cry|caught-lie|necessity)-v\d+\.[a-z0-9]+$/i.exec(String(src || '').split('?')[0]);
   return m ? `spirit-${m[1]}-${m[2]}` : '';
 };
 
 /** หน้าสอบสวน: วิญญาณต้องพลิกกระจกไหม (หันซ้ายเข้าหายมบาทน้อย) */
-export const trialSoulNeedsMirror = src => TRIAL_SOUL_DRAWN_FACING_RIGHT.has(spriteKey(src)) || foeNeedsMirror(src);
+export const trialSoulNeedsMirror = src => TRIAL_SOUL_DRAWN_FACING_RIGHT.has(soulPoseBaseKey(src) || spriteKey(src)) || foeNeedsMirror(src);
 export const trialSoulFaceClass = src => trialSoulNeedsMirror(src) ? 'face-flip' : '';
 
 /** class ที่ใส่ให้ <img> — CSS: .face-native = ไม่พลิก (ฝั่งเรา) · .face-flip = พลิก (ศัตรู) */
 export const teamFaceClass = src => teamNeedsMirror(src) ? '' : 'face-native';
 export const foeFaceClass = src => foeNeedsMirror(src) ? 'face-flip' : '';
+
+// The captain's broadside (bout 6) already fires left. Mirror only the other paintings, never their titles.
+export const foeCutsceneNeedsMirror = src => /^cut-col-s(?:[1-5]|[7-9]|10)$/.test(spriteKey(src));
 
 /** กรอบส่วนมีตัว (เศษส่วน 0-1) หลังพลิกกระจกแนวนอน — ใช้วัดตำแหน่งภาพที่ถูกพลิก */
 export const mirrorBox = box => box ? { ...box, l:1 - (box.l + box.w) } : box;

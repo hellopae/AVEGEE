@@ -1,0 +1,385 @@
+{
+  "browser": "131.0.6778.204",
+  "errors": [],
+  "setup": [
+    [
+      "you",
+      "asia:taan",
+      "asia:plerng"
+    ],
+    [
+      [
+        "foe-1",
+        "spirit-worker",
+        3227
+      ]
+    ],
+    "asia:taan",
+    {
+      "id": "asia:taan",
+      "side": "ally",
+      "name": "โกคุ",
+      "k": "taan",
+      "speed": 7
+    },
+    null
+  ],
+  "command": [
+    null,
+    true,
+    null,
+    null
+  ],
+  "after": {
+    "ms": 3220,
+    "cut": null,
+    "over": null,
+    "fin": false,
+    "busy": false,
+    "skill": null,
+    "hits": [
+      {
+        "id": "foe-1",
+        "damage": 61
+      }
+    ],
+    "fx": [
+      "club_big"
+    ],
+    "poses": [
+      [
+        "taan",
+        null,
+        "idle",
+        "0",
+        444,
+        467,
+        ""
+      ],
+      [
+        "plerng",
+        null,
+        "idle",
+        "3",
+        498,
+        496,
+        ""
+      ],
+      [
+        "you",
+        null,
+        null,
+        null,
+        630,
+        503,
+        ""
+      ],
+      [
+        "foe-1",
+        null,
+        null,
+        null,
+        1229,
+        556,
+        ""
+      ]
+    ]
+  },
+  "frames": [
+    {
+      "ms": 130,
+      "cut": null,
+      "over": null,
+      "fin": false,
+      "busy": true,
+      "skill": null,
+      "hits": null,
+      "fx": null,
+      "poses": [
+        [
+          "taan",
+          null,
+          "idle",
+          "0",
+          628,
+          454,
+          "21.5493px 1.35176px"
+        ],
+        [
+          "plerng",
+          null,
+          "idle",
+          "0",
+          498,
+          502,
+          ""
+        ],
+        [
+          "you",
+          null,
+          null,
+          null,
+          531,
+          530,
+          ""
+        ],
+        [
+          "foe-1",
+          null,
+          null,
+          null,
+          1229,
+          560,
+          ""
+        ]
+      ]
+    },
+    {
+      "ms": 590,
+      "cut": null,
+      "over": null,
+      "fin": false,
+      "busy": true,
+      "skill": null,
+      "hits": null,
+      "fx": null,
+      "poses": [
+        [
+          "taan",
+          null,
+          "idle",
+          "3",
+          756,
+          462,
+          "137.916px 8.65129px"
+        ],
+        [
+          "plerng",
+          null,
+          "idle",
+          "0",
+          498,
+          502,
+          ""
+        ],
+        [
+          "you",
+          null,
+          null,
+          null,
+          531,
+          528,
+          ""
+        ],
+        [
+          "foe-1",
+          null,
+          null,
+          null,
+          1229,
+          562,
+          ""
+        ]
+      ]
+    },
+    {
+      "ms": 1080,
+      "cut": "blob:http://127.0.0.1:8174/f7112497-981a-4e6e-90fe-077722cbfff5",
+      "over": null,
+      "fin": false,
+      "busy": true,
+      "skill": null,
+      "hits": null,
+      "fx": null,
+      "poses": [
+        [
+          "taan",
+          null,
+          "idle",
+          "0",
+          756,
+          462,
+          "137.916px 8.65129px"
+        ],
+        [
+          "plerng",
+          null,
+          "idle",
+          "2",
+          498,
+          502,
+          ""
+        ],
+        [
+          "you",
+          null,
+          null,
+          null,
+          531,
+          525,
+          ""
+        ],
+        [
+          "foe-1",
+          null,
+          null,
+          null,
+          1229,
+          565,
+          ""
+        ]
+      ]
+    },
+    {
+      "ms": 1620,
+      "cut": null,
+      "over": null,
+      "fin": false,
+      "busy": true,
+      "skill": null,
+      "hits": null,
+      "fx": null,
+      "poses": [
+        [
+          "taan",
+          "outbound",
+          "idle",
+          "0",
+          954,
+          511,
+          "317.752px 52.921px"
+        ],
+        [
+          "plerng",
+          null,
+          "idle",
+          "0",
+          498,
+          502,
+          ""
+        ],
+        [
+          "you",
+          null,
+          null,
+          null,
+          531,
+          530,
+          ""
+        ],
+        [
+          "foe-1",
+          null,
+          null,
+          null,
+          1229,
+          560,
+          ""
+        ]
+      ]
+    },
+    {
+      "ms": 1940,
+      "cut": null,
+      "over": null,
+      "fin": false,
+      "busy": true,
+      "skill": null,
+      "hits": null,
+      "fx": null,
+      "poses": [
+        [
+          "taan",
+          "attack",
+          "attack",
+          "2",
+          1152,
+          560,
+          "497.588px 97.1908px"
+        ],
+        [
+          "plerng",
+          null,
+          "idle",
+          "0",
+          498,
+          502,
+          ""
+        ],
+        [
+          "you",
+          null,
+          null,
+          null,
+          531,
+          530,
+          ""
+        ],
+        [
+          "foe-1",
+          null,
+          null,
+          null,
+          1229,
+          560,
+          ""
+        ]
+      ]
+    },
+    {
+      "ms": 2220,
+      "cut": null,
+      "over": null,
+      "fin": false,
+      "busy": true,
+      "skill": null,
+      "hits": [
+        {
+          "id": "foe-1",
+          "damage": 61
+        }
+      ],
+      "fx": [
+        "club_big"
+      ],
+      "poses": [
+        [
+          "taan",
+          "hit",
+          "attack",
+          "4",
+          1152,
+          560,
+          "497.588px 97.1908px"
+        ],
+        [
+          "plerng",
+          null,
+          "idle",
+          "0",
+          498,
+          502,
+          ""
+        ],
+        [
+          "you",
+          null,
+          null,
+          null,
+          531,
+          530,
+          ""
+        ],
+        [
+          "foe-1",
+          null,
+          "hurt",
+          "7",
+          1229,
+          560,
+          ""
+        ]
+      ]
+    }
+  ]
+}

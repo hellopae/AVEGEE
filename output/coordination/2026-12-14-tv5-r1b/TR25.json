@@ -1,0 +1,419 @@
+{
+  "browser": "131.0.6778.204",
+  "errors": [],
+  "setup": [
+    [
+      "you",
+      "global:nira",
+      "guide:west"
+    ],
+    [
+      [
+        "colS10-1-0-0",
+        "col-s10",
+        688
+      ]
+    ],
+    null,
+    {
+      "id": "colS10-1-0-0",
+      "side": "foe",
+      "name": "ลูซิเฟอร์",
+      "k": "col-s10",
+      "speed": 9
+    },
+    null
+  ],
+  "after": {
+    "ms": 3260,
+    "cut": null,
+    "over": null,
+    "fin": false,
+    "busy": false,
+    "skill": "colMove10",
+    "hits": [
+      {
+        "id": "you",
+        "damage": 90,
+        "absorbed": 0
+      }
+    ],
+    "fx": [
+      "curtain"
+    ],
+    "poses": [
+      [
+        "nira",
+        null,
+        null,
+        null,
+        436,
+        474,
+        ""
+      ],
+      [
+        "guide",
+        null,
+        null,
+        null,
+        485,
+        497,
+        ""
+      ],
+      [
+        "you",
+        null,
+        null,
+        null,
+        630,
+        503,
+        ""
+      ],
+      [
+        "colS10-1-0-0",
+        null,
+        null,
+        null,
+        1229,
+        555,
+        ""
+      ]
+    ]
+  },
+  "frames": [
+    {
+      "ms": 750,
+      "cut": "blob:http://127.0.0.1:8174/bdb1e5eb-8161-4d42-b168-6998fbcb44cc",
+      "over": null,
+      "fin": false,
+      "busy": true,
+      "skill": "colMove10",
+      "hits": [
+        {
+          "id": "you",
+          "damage": 90,
+          "absorbed": 0
+        }
+      ],
+      "fx": null,
+      "poses": [
+        [
+          "nira",
+          null,
+          null,
+          null,
+          399,
+          503,
+          ""
+        ],
+        [
+          "guide",
+          null,
+          null,
+          null,
+          444,
+          523,
+          ""
+        ],
+        [
+          "you",
+          null,
+          null,
+          null,
+          485,
+          543,
+          ""
+        ],
+        [
+          "colS10-1-0-0",
+          null,
+          null,
+          null,
+          1120,
+          579,
+          ""
+        ]
+      ]
+    },
+    {
+      "ms": 1680,
+      "cut": null,
+      "over": null,
+      "fin": false,
+      "busy": true,
+      "skill": "colMove10",
+      "hits": [
+        {
+          "id": "you",
+          "damage": 90,
+          "absorbed": 0
+        }
+      ],
+      "fx": [
+        "curtain"
+      ],
+      "poses": [
+        [
+          "nira",
+          null,
+          null,
+          null,
+          399,
+          503,
+          ""
+        ],
+        [
+          "guide",
+          null,
+          null,
+          null,
+          444,
+          523,
+          ""
+        ],
+        [
+          "you",
+          null,
+          null,
+          null,
+          485,
+          548,
+          ""
+        ],
+        [
+          "colS10-1-0-0",
+          null,
+          "heavy",
+          "1",
+          1120,
+          575,
+          ""
+        ]
+      ]
+    },
+    {
+      "ms": 1880,
+      "cut": null,
+      "over": null,
+      "fin": false,
+      "busy": true,
+      "skill": "colMove10",
+      "hits": [
+        {
+          "id": "you",
+          "damage": 90,
+          "absorbed": 0
+        }
+      ],
+      "fx": [
+        "curtain"
+      ],
+      "poses": [
+        [
+          "nira",
+          null,
+          null,
+          null,
+          399,
+          503,
+          ""
+        ],
+        [
+          "guide",
+          null,
+          null,
+          null,
+          444,
+          523,
+          ""
+        ],
+        [
+          "you",
+          null,
+          null,
+          null,
+          485,
+          547,
+          ""
+        ],
+        [
+          "colS10-1-0-0",
+          null,
+          "heavy",
+          "2",
+          1120,
+          575,
+          ""
+        ]
+      ]
+    },
+    {
+      "ms": 1960,
+      "cut": null,
+      "over": null,
+      "fin": false,
+      "busy": true,
+      "skill": "colMove10",
+      "hits": [
+        {
+          "id": "you",
+          "damage": 90,
+          "absorbed": 0
+        }
+      ],
+      "fx": [
+        "curtain"
+      ],
+      "poses": [
+        [
+          "nira",
+          null,
+          null,
+          null,
+          399,
+          503,
+          ""
+        ],
+        [
+          "guide",
+          null,
+          null,
+          null,
+          444,
+          523,
+          ""
+        ],
+        [
+          "you",
+          null,
+          null,
+          null,
+          485,
+          546,
+          ""
+        ],
+        [
+          "colS10-1-0-0",
+          null,
+          "heavy",
+          "3",
+          1120,
+          576,
+          ""
+        ]
+      ]
+    },
+    {
+      "ms": 2100,
+      "cut": null,
+      "over": null,
+      "fin": false,
+      "busy": true,
+      "skill": "colMove10",
+      "hits": [
+        {
+          "id": "you",
+          "damage": 90,
+          "absorbed": 0
+        }
+      ],
+      "fx": [
+        "curtain"
+      ],
+      "poses": [
+        [
+          "nira",
+          null,
+          null,
+          null,
+          399,
+          502,
+          ""
+        ],
+        [
+          "guide",
+          null,
+          null,
+          null,
+          445,
+          522,
+          ""
+        ],
+        [
+          "you",
+          null,
+          "hurt",
+          "0",
+          478,
+          544,
+          ""
+        ],
+        [
+          "colS10-1-0-0",
+          null,
+          "heavy",
+          "4",
+          1125,
+          576,
+          ""
+        ]
+      ]
+    },
+    {
+      "ms": 2260,
+      "cut": null,
+      "over": null,
+      "fin": false,
+      "busy": true,
+      "skill": "colMove10",
+      "hits": [
+        {
+          "id": "you",
+          "damage": 90,
+          "absorbed": 0
+        }
+      ],
+      "fx": [
+        "curtain"
+      ],
+      "poses": [
+        [
+          "nira",
+          null,
+          null,
+          null,
+          399,
+          503,
+          ""
+        ],
+        [
+          "guide",
+          null,
+          null,
+          null,
+          444,
+          523,
+          ""
+        ],
+        [
+          "you",
+          null,
+          "hurt",
+          "1",
+          485,
+          544,
+          ""
+        ],
+        [
+          "colS10-1-0-0",
+          null,
+          "heavy",
+          "5",
+          1120,
+          578,
+          ""
+        ]
+      ]
+    }
+  ]
+}

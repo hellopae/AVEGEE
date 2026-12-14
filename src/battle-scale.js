@@ -4,7 +4,7 @@
 // No sprite pixels are altered. Legacy row/cutscene planners remain exported.
 
 import { characterScale, fitAllySizes } from './character-scale.js';
-import { mirrorBox } from './battle-facing.js';
+import { mirrorBox, spriteKey } from './battle-facing.js';
 import { planBattleFormation } from './battle-formation.js?v=20261015-k2';
 import { planTurnStep } from './battle-turn-step.js?v=20261015-l2';
 import { foeUnits, planFoeSize } from './battle-foe-size.js';
@@ -17,9 +17,12 @@ const boxes = new Map();       // src → { l, t, w, h } เศษส่วน�
 
 function measure(img) {
   const src = img.currentSrc || img.src;
-  if (boxes.has(src)) return Promise.resolve(boxes.get(src));
+  // A repaint creates a new <img> even on a cache hit. Its intrinsic dimensions
+  // must be ready too, or the dash and atlas can both lock onto a zero-width box.
+  if (img.naturalWidth && boxes.has(src)) return Promise.resolve(boxes.get(src));
   return new Promise(resolve => {
     const run = () => {
+      if (boxes.has(src)) return resolve(boxes.get(src));
       let box = null;
       try {
         const c = document.createElement('canvas');
@@ -36,7 +39,7 @@ function measure(img) {
       boxes.set(src, box);
       resolve(box);
     };
-    if (img.complete && img.naturalWidth) run();
+    if (img.complete) img.naturalWidth ? run() : resolve(null);
     else { img.addEventListener('load', run, { once:true }); img.addEventListener('error', () => resolve(null), { once:true }); }
   });
 }
@@ -168,8 +171,18 @@ function applyFoeSizes(stage, adultVis, sr, measured) {
     const box = measured.get(im), root = im.closest('.fig.foe');
     if (!box || !root || !(im.naturalWidth > 0)) continue;
     const rr = rectOfEl(root, 'layout');
-    const plan = planFoeSize({ box, aspect:im.naturalWidth / im.naturalHeight, adultVis,
-      units:foeUnits(im.getAttribute('src') || '', { boss:root.classList.contains('boss-foe') }),
+    const src = im.getAttribute('src') || '';
+    // Reserve the right half for the enlarged colosseum bosses on tall stages.
+    // Cap the common unit, not each picture, so C-8 remains the largest.
+    const largeBout = /^col-s(?:4|8|9|10)$/.test(spriteKey(src)) && !root.closest('.foe-group');
+    if (largeBout) {
+      const narrow = sr.width < sr.height * 1.4;
+      root.style.width = narrow ? '44%' : '';
+      root.style.right = narrow ? '10%' : '';
+    }
+    const plan = planFoeSize({ box, aspect:im.naturalWidth / im.naturalHeight,
+      adultVis:largeBout ? Math.min(adultVis, sr.width * .17) : adultVis,
+      units:foeUnits(src, { boss:root.classList.contains('boss-foe') }),
       roomW:root.closest('.foe-group') && rr.width > 8 ? rr.width : Infinity });
     if (!plan) continue;
     const props = { width:`${plan.w}px`, height:`${plan.h}px`, 'max-width':'none', 'max-height':'none', 'object-fit':'fill' };

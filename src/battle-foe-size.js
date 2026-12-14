@@ -34,7 +34,8 @@ const SPECIAL = Object.freeze({
   'mob-cyber-lancer':FOE_TIER.demon, 'mob-cyber-lancer-cyberhell':FOE_TIER.demon,
   'mob-cyber-brute':FOE_TIER.brute, 'mob-cyber-brute-cyberhell':FOE_TIER.brute,
   'mob-q-ashsmoke-big':FOE_TIER.demon, 'mob-q-gauze-big':FOE_TIER.demon, 'mob-q-tale-big':FOE_TIER.demon,
-  'col-s4':FOE_TIER.demon, 'col-s8':FOE_TIER.brute, 'col-s7':FOE_TIER.human,
+  'col-s4':FOE_TIER.bigBoss, 'col-s7':FOE_TIER.human, 'col-s8':2.25,
+  'col-s9':FOE_TIER.bigBoss, 'col-s10':FOE_TIER.giant,
   'boss-ryujin-asia':FOE_TIER.giant, 'boss-jormungandr-west':FOE_TIER.giant,
   'boss-cerberus-west':FOE_TIER.boss, 'boss-cerberus-gate-west':FOE_TIER.boss, 'guard-cerberus-west':FOE_TIER.boss,   // wide (three heads): boss tier, so it is not bigger than it was
   'boss-wukong-clone-asia':FOE_TIER.demon,

@@ -26,7 +26,7 @@ export const WUKONG_STORIES = Object.freeze({
 export const WUKONG_HELPER = Object.freeze({
   name:{ th:'หงอคง', en:'Wukong' },
   move:{ name:{ th:'ขนวิเศษรุมซัด', en:'Strand Barrage' },
-    desc:{ th:'หงอคงเป่าขนเป็นร่างแยกหลายตน รุมซัดศัตรูตัวเดียวพร้อมกันหลายครั้ง', en:'Wukong blows his hair into several clones that strike a single foe together, again and again.' } },
+    desc:{ th:'หงอคงเป่าขนเป็นร่างแยกหลายตน กระจายกันเข้าซัดศัตรูทุกตัว', en:'Wukong blows his hair into several clones that fan out and strike every foe.' } },
   say:{ call:{ th:'หงอคง: "เจ้าเรียกข้าแล้ว ข้ามาแล้ว ชี้เป้ามา!"', en:'Wukong: "You called. I am here. Point me at them!"' },
     use:{ th:'หงอคง: "ออกมาเถิด พวกเรา รุมมัน!"', en:'Wukong: "Out you come, all of you. Get him!"' },
     end:{ th:'หงอคง: "ขนข้าเหลือเท่านี้ เรียกอีกเมื่อเจ้าต้องการ"', en:'Wukong: "That is all the hair I can spare. Call me again when you need me."' } },

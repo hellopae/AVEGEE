@@ -9,6 +9,7 @@ import { pressReaction } from '../src/interrogation-ui.js';
 import { readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { zoneAssets } from '../src/asset-preload.js';
+import {trialSoulNeedsMirror} from '../src/battle-facing.js';
 import {imageMeta} from './helpers/image-meta.mjs';
 const base = 'img/Thai/spirit-officer-th-v2.webp';
 const pose = 'img/soul-poses/officer-th-caught-lie-v1.webp';
@@ -43,14 +44,16 @@ test('no substitution for a solid line, exhausted press, return, an `other` case
  for(const change of [{presses:0},{back:{}},{case:'nurse'},{case:'sergeant'}])assert.equal(soulPoseForPress(g,{...s,...change},s.lines[0],base),null);
  assert.equal(soulPoseForPress(g,s,s.lines[0],'img/Asia/spirit-officer-asia.webp'),null);
  const recruit=soulFor('recruit');
- assert.equal(soulPoseForPress(g,recruit,recruit.lines[0],'img/CyberHell/spirit-boy-cyberhell-v2.webp'),null,'no drawing for this slot yet; never another zone costume');
+ assert.equal(soulPoseForPress(g,recruit,recruit.lines[0],'img/CyberHell/spirit-boy-cyberhell-v1.webp'),null,'no drawing for this slot yet; never another zone costume');
 });
 const ORIGINAL_DIR={th:'Thai',asia:'Asia',west:'West',cyberhell:'CyberHell'};
 // Version 1 poses were drawn for v2 portraits, except the dedicated recruit and graduate.
 const originalOf=path=>{
- const named=/^img\/soul-poses\/(soul-[a-z]+)-scared-v2\.webp$/.exec(path);
- if(named)return `img/souls-named/${named[1]}-v2.webp`;
- const m=/^img\/soul-poses\/([a-z-]+)-(th|asia|west|cyberhell)-(?:scared|cry|caught-lie|necessity)-v(1|3)\.webp$/.exec(path);
+ const event=/^img\/soul-poses\/(soul-[a-z-]+-(th|asia|west|cyber))-(?:scared|cry)-v1\.webp$/.exec(path);
+ if(event)return 'img/z'+({th:1,asia:2,west:3,cyber:4})[event[2]]+'-events/'+event[1]+'.webp';
+ const named=/^img\/soul-poses\/(soul-[a-z]+)-(?:scared|cry)-v2\.webp$/.exec(path);
+ if(named)return `img/${['soul-nurse','soul-deva'].includes(named[1]) ? '' : 'souls-named/'}${named[1]}-v2.webp`;
+ const m=/^img\/soul-poses\/([a-z-]+)-(th|asia|west|cyberhell)-(?:scared|cry|caught-lie|necessity)-v(1|2|3)\.webp$/.exec(path);
  assert.ok(m,`bad pose file name: ${path}`);
  const [,archetype,zone,version]=m;
  const baseVersion=version==='3'||['graduate','recruit'].includes(archetype)?'3':'2';
@@ -206,13 +209,13 @@ test('random souls: deny / fake boast -> scared, plea that opens mitigation -> c
  const hard=randomSoul('sergeant'), plea=hard.lines.find(l=>l.kind==='plea');
  assert.equal(pressReaction(g,hard,plea),'relief');
  assert.equal(soulPoseForPress(g,hard,plea,th),'img/soul-poses/officer-th-necessity-v1.webp');
- assert.equal(soulPoseForPress(g,hard,plea,'img/CyberHell/spirit-boy-cyberhell-v2.webp'),null,'no Cyberhell boy drawing yet: CSS effect');
+ assert.equal(soulPoseForPress(g,hard,plea,'img/CyberHell/spirit-boy-cyberhell-v2.webp'),'img/soul-poses/boy-cyberhell-cry-v2.webp');
  const gen=randomSoul('gen'), boast=gen.lines.find(l=>l.kind==='boast');
  assert.equal(soulPoseForPress(g,gen,boast,th),'img/soul-poses/officer-th-caught-lie-v1.webp');
  gen.merits[0].exposed=true;assert.equal(soulPoseForPress(g,gen,boast,th),null,'exposed boast');
 });
 test('named case without its own file takes the generic drawing; `other` never does',()=>{
- const g=createGame(), west='img/CyberHell/spirit-boy-cyberhell-v2.webp', file='img/soul-poses/boy-cyberhell-scared-v1.webp', cry='img/soul-poses/boy-cyberhell-cry-v1.webp';
+ const g=createGame(), west='img/CyberHell/spirit-boy-cyberhell-v1.webp', file='img/soul-poses/boy-cyberhell-scared-v1.webp', cry='img/soul-poses/boy-cyberhell-cry-v1.webp';
  const pol=soulFor('pol'), sergeant=soulFor('sergeant'), nurse=soulFor('nurse');
  assert.equal(soulPoseForPress(g,pol,pol.lines.find(l=>l.kind==='deny'),west),null);
  withFiles([file,cry],()=>{
@@ -228,7 +231,7 @@ test('mirror / hypnosis and a beaten soul use the scared drawing; a returned sou
  assert.equal(soulPoseForScare(s,th),'img/soul-poses/officer-th-caught-lie-v1.webp');
  assert.equal(soulPoseForScare(randomSoul('pol'),th),'img/soul-poses/officer-th-caught-lie-v1.webp');
  assert.equal(soulPoseForScare({...s,back:{}},th),null);
- assert.equal(soulPoseForScare(s,'img/CyberHell/spirit-boy-cyberhell-v2.webp'),null);
+ assert.equal(soulPoseForScare(s,'img/CyberHell/spirit-boy-cyberhell-v2.webp'),'img/soul-poses/boy-cyberhell-scared-v2.webp');
  assert.equal(soulPoseForScare(null,th),null);
 });
 test('real random souls from spawnSoul get a pose slot decided by their reaction, with no throw',()=>{
@@ -292,4 +295,32 @@ test('FA2: arena() keeps the standing picture on the figure (data-standing-src) 
  assert.match(ui,/data-foe-id="\$\{esc\(f\.id\)\}" data-standing-src="\$\{esc\(src\)\}"/);
  assert.match(ui,/beatenSoul && !foeHasDrawnKo\(foeBase, hp\?\.zone \|\| g\.zone, foeIsControlled\(hp\?\.foes\?\.\[0\]\)\) && soulPoseForScare\(beatenSoul, foeBase\) \|\| foeBase/);
  assert.match(ui,/foeCombatKeys\(foeStandingOf\(root\),b\.zone\|\|g\.zone,root\.dataset\.controlled==='1'\)/,'the arena asks for keys with the standing picture, not the <img>');
+});
+
+test('TV5 story spirits have both reactions in their own costume and keep their facing through a repaint',()=>{
+ let count=0;
+ for(let n=1;n<=4;n++){
+  const dir='img/z'+n+'-events/';
+  for(const f of readdirSync(dir).filter(f=>f.startsWith('soul-')&&f.endsWith('.webp')&&!f.includes('-profile'))){
+   count++;
+   for(const pose of ['cry','scared']){
+    const path=genericSoulPose(dir+f,pose);
+    assert.equal(path,'img/soul-poses/'+f.slice(0,-5)+'-'+pose+'-v1.webp');
+    assert.equal(trialSoulNeedsMirror(path+'?v=tv5r2'),trialSoulNeedsMirror(dir+f),path);
+   }
+  }
+ }
+ assert.equal(count,23);
+});
+test('TV5 first reveal is relief, fake merit is fear, and a spent line stays silent',()=>{
+ for(const key of ['wanthong','redhood','aiscam']){
+  const c=ALL_CASES.find(c=>c.k===key), s=soulFor(key), g=createGame();
+  const base='img/z'+({wanthong:1,redhood:3,aiscam:4})[key]+'-events/'+c.sp+'.webp';
+  for(const [kind,pose] of [['deny','cry'],['boast','scared']]){
+   const l=s.lines.find(l=>l.kind===kind);
+   assert.equal(soulPoseForPress(g,s,l,base),'img/soul-poses/'+c.sp+'-'+pose+'-v1.webp');
+   assert.ok(g.press(s,l.i).some(x=>x.kind==='truth'||x.kind==='confess'));
+   assert.equal(soulPoseForPress(g,s,l,base),null);
+  }
+ }
 });

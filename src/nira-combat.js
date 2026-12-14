@@ -69,7 +69,7 @@ function loadSheet(zone) {
       // portrait sizing working with the same single-frame <img> contract.
       const canvas = document.createElement('canvas');
       canvas.width = image.naturalWidth / 4; canvas.height = image.naturalHeight / 4;
-      const ctx = canvas.getContext('2d'), frames = [];
+      const ctx = canvas.getContext('2d');
       // O2 I: drop the neighbour-cell leaks (see stripNeighbourLeaks) from an in-memory copy; unreadable canvas = use the sheet as is.
       let source = image;
       if (!niraSheetIsV2(zone)) try {
@@ -78,15 +78,9 @@ function loadSheet(zone) {
         const pixels = wctx.getImageData(0,0,whole.width,whole.height);
         if (!niraSheetIsV2(zone) && stripNeighbourLeaks(pixels.data,whole.width,whole.height)) { wctx.putImageData(pixels,0,0); source = whole; }
       } catch {}
-      for(let row=0;row<4;row++) {
-        frames[row] = [];
-        for(let col=0;col<4;col++) {
-          ctx.clearRect(0,0,canvas.width,canvas.height);
-          ctx.drawImage(source,col*canvas.width,row*canvas.height,canvas.width,canvas.height,0,0,canvas.width,canvas.height);
-          frames[row].push(new Promise(done => canvas.toBlob(blob => done(blob && URL.createObjectURL(blob)))));
-        }
-      }
-      Promise.all(frames.map(row => Promise.all(row))).then(rows => resolve(rows.flat().every(Boolean) ? rows : null));
+      // A stable idle cell supplies the formation's alpha box even during a wide cast.
+      ctx.drawImage(source,0,0,canvas.width,canvas.height,0,0,canvas.width,canvas.height);
+      canvas.toBlob(blob => resolve(blob && { source, reference:URL.createObjectURL(blob), width:canvas.width, height:canvas.height }));
     };
     image.onerror = () => resolve(null); image.src = source;
   }));
@@ -107,6 +101,18 @@ export function mountNiraCombatSprite(stage, zone, battle, phase, refit, holdUnt
     // O2/P9: facing. v2 sheets are drawn facing RIGHT, toward the enemies, in every row, so every pose opts out of the squad's ally mirror
     // (.face-native). A v1 sheet only had attack/heal facing right; its idle and hurt rows look LEFT, so they keep the ally mirror.
     image.classList.toggle('face-native', niraPoseFacesRight(zone,pose)); image.dataset.niraPose = pose;
+    // Like the crew atlases, copy the cell at native resolution. A downsampled
+    // <img> at 60-80 CSS px loses the fine outlines before the camera scales it.
+    const canvas = document.createElement('canvas');
+    canvas.width = frames.width; canvas.height = frames.height;
+    canvas.setAttribute('aria-hidden','true');
+    Object.assign(canvas.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none'});
+    if (!niraPoseFacesRight(zone,pose)) canvas.style.transform = 'scaleX(-1)';
+    image.after(canvas);
+    const ctx = canvas.getContext('2d');
+    image.addEventListener('load',() => refit?.(),{once:true});
+    image.src = frames.reference;
+    image.style.visibility = 'hidden';
     let previous = -1;
     const hold = pose === 'hurt' && typeof holdUntil === 'function' ? Number(holdUntil()) || 0 : 0;
     const tick = () => {
@@ -115,9 +121,10 @@ export function mountNiraCombatSprite(stage, zone, battle, phase, refit, holdUnt
       const frame = waiting ? niraCombatFrame('idle',reduced ? 0 : now-start) : niraCombatFrame(pose,reduced ? (pose === 'attack' ? 300 : 0) : now-(hold || start));
       const cell = frame.row * 4 + frame.column;
       if (cell !== previous) {
-        const first = previous < 0; previous = cell;
-        if(first) image.addEventListener('load',() => refit?.(),{once:true});
-        image.src = frames[frame.row][frame.column];
+        previous = cell;
+        const {source,width,height} = frames;
+        ctx.clearRect(0,0,width,height);
+        ctx.drawImage(source,frame.column*width,frame.row*height,width,height,0,0,width,height);
       }
       if (!reduced || waiting) setTimeout(tick, waiting ? Math.min(150, hold-now) : 150 - (now-(hold || start)) % 150);
     };
