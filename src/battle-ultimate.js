@@ -124,6 +124,25 @@ function dragon(c,s,t,h,p,n,base,edge,hot) {
   stamp(c,dragonHeadTex(base,edge),-w*.12,-hh*.05,w,hh,0,.95);
   c.restore();
 }
+// fix 2 (owner 14 Dec): the lamp Ryujin breathes a beam of water light from its mouth at every enemy instead of throwing a wedge. Same layered recipe as the "beam" special
+// (battle-special.js): wide soft blue edge, sea-green body, white-hot core, motes streaming along it; water tones.
+const mouthOf = s => ({ x:s.r-s.h*.07, y:s.top+s.h*.33 });
+function waterBeam(c,s,targets,h,age,ms) {
+  const m = mouthOf(s), ext = unit(1+age/200), power = unit((330-age)/170)*unit((age+270)/90), pulse = .92+.08*Math.sin(ms*.06);
+  targets.forEach((b,i) => {
+    const ex = mix(m.x,b.x,ext), ey = mix(m.y,b.y,ext), w = h*(1-.12*(targets.length>1?1:0));
+    beam(c,m.x,m.y,ex,ey,w*1.05*pulse,'#0a6dc0',power*.38);
+    beam(c,m.x,m.y,ex,ey,w*.7*pulse,'#12b4ea',power*.55);
+    beam(c,m.x,m.y,ex,ey,w*.38,'#3ff0cf',power*.6);
+    beam(c,m.x,m.y,ex,ey,w*.13,'#ffffff',power*.85);
+    for (let j=0;j<16;j++) {   // spray and sparks riding the beam
+      const q = (ms*.0017+j/16+i*.13)%1, bx = mix(m.x,ex,q), by = mix(m.y,ey,q)+Math.sin(j*3+ms*.01+i)*w*.3;
+      glow(c,bx,by,w*(.08+.07*hash(j,i+4)),j%3?'#e9ffff':'#7ffaf0',power*.75*Math.sin(q*Math.PI));
+    }
+    if (ext>.95) glow(c,ex,ey,h*.9,'#2fd0f0',power*.5);
+  });
+  glow(c,m.x,m.y,h*.75,'#12b4ea',power*.7); glow(c,m.x,m.y,h*.32,'#ffffff',power*.8);
+}
 function rush(c,s,last,h,u,n,base,edge,hot,scan,age) {
   const fx = mix(s.x,last.x,u), fy = mix(s.y,last.y,u);
   if (scan) {
@@ -293,6 +312,7 @@ export function drawUltimate(c,style,s,targets,hits,ms,w,H,boss,reduced) {
     c.fillStyle = '#08051b'; c.globalAlpha = charge*.38; c.fillRect(0,0,w,H);
     c.globalCompositeOperation = 'lighter';
     wash(c,s.x,s.feet,h*1.8,h*.5,base,charge*.7);
+    const cm = style===ultimateStyles.ryujin ? mouthOf(s) : s;   // fix 2: the dragon gathers its charge at the mouth, not on the chest
     if (motif==='mist') {   // blowing the fur: warm orange magic smoke curls around the caster and tufts of fur fly toward the enemies; no dome, no rings
       for (let j=0;j<6;j++) {
         const an = tau*j/6+ms*.004, r = h*(.2+.6*u*(.6+.4*hash(j,2)));
@@ -302,12 +322,12 @@ export function drawUltimate(c,style,s,targets,hits,ms,w,H,boss,reduced) {
       embers(c,{x:s.x,y:s.y-h*.1,t:Math.max(0,age+440),n:18,seed:3,col:'#ffd27a',v:[60,300],g:-30,drag:1.5,life:[320,640],size:[h*.12,h*.03],spread:h*.35,a:.85,streak:.2});
     } else
     if (motif==='wave') { glow(c,s.x,s.y,h*.9,base,charge*.4); glow(c,s.x,s.y,h*.4,edge,charge*.6); } else
-    glow(c,s.x,s.y,h*(1.55+.15*Math.sin(ms*.02)),base,charge*.6); glow(c,s.x,s.y,h*.8,edge,charge*.85); glow(c,s.x,s.y,h*.34,'#ffffff',charge*.7);
+    glow(c,cm.x,cm.y,h*(1.55+.15*Math.sin(ms*.02))*(cm===s?1:.6),base,charge*.6); glow(c,cm.x,cm.y,h*.8*(cm===s?1:.7),edge,charge*.85); glow(c,cm.x,cm.y,h*.34,'#ffffff',charge*.7);
     if (motif!=='wave'&&motif!=='mist') {   // the sword-wave gathers light at the blade only: no domes, no rings, no star of rays
       ring(c,s.x,s.y,h*(2.2-1.15*u),edge,charge*.8,1,ms*.0015,2);
       ring(c,s.x,s.feet,h*(2.7-1.4*u),base,charge*.7,.28,0,4);
       const rt = beamTex(edge,'ray');
-      for (let j=0;j<8;j++) stampFrom(c,rt,s.x,s.y,h*(2.4-1.0*u),h*.5,ms*.0007+j*tau/8,charge*.3);
+      for (let j=0;j<8;j++) stampFrom(c,rt,cm.x,cm.y,h*(2.4-1.0*u)*(cm===s?1:.6),h*.5,ms*.0007+j*tau/8,charge*.3);
     }
     c.globalCompositeOperation = 'source-over';
   }
@@ -320,8 +340,8 @@ export function drawUltimate(c,style,s,targets,hits,ms,w,H,boss,reduced) {
   if (!reduced && age>=-270 && age<330 && ['dragon','scan','rush'].includes(motif)) {
     const u = unit(1+age/270), last = targets.reduce((a,b)=>Math.abs(b.x-s.x)>Math.abs(a.x-s.x)?b:a);
     setMaster(unit(u*3)*unit((330-age)/220));
-    // fix 1: the summoned Ryujin stands twice as tall now (character-scale.js BATTLE_BOOST), so the dragon it sends is drawn bigger with it
-    if (motif==='dragon') dragon(c,s,last,style===ultimateStyles.ryujin?Math.min(H*.3,h*1.7):h,u,n,base,edge,hot);
+    // fix 2: the lamp Ryujin breathes a water beam from its mouth (waterBeam); other dragon moves keep the flying dragon
+    if (motif==='dragon') { if (style===ultimateStyles.ryujin) waterBeam(c,s,targets,h,age,ms); else dragon(c,s,last,h,u,n,base,edge,hot); }
     else rush(c,s,last,h,u,n,base,edge,hot,motif==='scan',age);
     setMaster(1);
   }
