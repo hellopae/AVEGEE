@@ -111,7 +111,7 @@ export function beamTex(col,mode='beam') {
       const t = i/w;
       let env = 1, half = 1;
       if (mode==='beam') env = Math.min(1,t/.1)*Math.min(1,(1-t)/.1);
-      else if (mode==='trail') env = t**1.6;
+      else if (mode==='trail') env = t**1.6*Math.min(1,(1-t)/.14);
       else { env = (1-t)**1.2*Math.min(1,t/.03); half = 1-t*.82; }
       if (env<=.004) continue;
       const g = x.createLinearGradient(0,h/2-h/2*half,0,h/2+h/2*half);
@@ -144,10 +144,10 @@ export function slashTex(col) {
     const L = [W*.04,H*.62], R = [W*.96,H*.4];
     x.shadowColor = rgba(k,.9); x.shadowBlur = 26;
     const g = x.createLinearGradient(0,0,W,0); g.addColorStop(0,rgba(k,0)); g.addColorStop(.25,rgba(k,.6)); g.addColorStop(.7,rgba(k,.95)); g.addColorStop(1,rgba(k,0));
-    x.fillStyle = g; path(L,R,1.02,.66); x.fill(); x.fill();
+    x.fillStyle = g; path(L,R,1.3,.5); x.fill(); x.fill();
     x.shadowBlur = 0;
     const g2 = x.createLinearGradient(0,0,W,0); g2.addColorStop(0,'rgba(255,255,255,0)'); g2.addColorStop(.3,rgba(lift(k,.8),.75)); g2.addColorStop(.65,'rgba(255,255,255,1)'); g2.addColorStop(1,'rgba(255,255,255,0)');
-    x.fillStyle = g2; path([L[0]+W*.1,L[1]-H*.04],[R[0]-W*.06,R[1]],.93,.76); x.fill();
+    x.fillStyle = g2; path([L[0]+W*.12,L[1]-H*.04],[R[0]-W*.1,R[1]],1.08,.78); x.fill();
   });
 }
 /** small glass shard, faceted but with a lit rim and bloom */
@@ -198,18 +198,21 @@ export function pageTex(col) {
     for (let j=0;j<5;j++) x.fillRect(16,18+j*11,w-32-(j%2)*10,2.5);
   });
 }
-/** serpent/dragon head — flat shape, but filled with a gradient and bloomed by shadowBlur once, here */
+/** serpent/dragon head: smooth curved silhouette, rendered small (128x80) then stretched so every edge is soft, with a bloom pass */
 export function dragonHeadTex(base,edge) {
-  return build('dhead'+base+edge,256,160,(x,w,h) => {
+  return build('dhead'+base+edge,128,80,(x,w,h) => {
     const k = rgb(edge), b = rgb(base);
-    x.save(); x.translate(w*.62,h*.55); x.scale(86,86);
-    x.shadowColor = rgba(k,1); x.shadowBlur = 26; x.lineJoin = 'round';
-    const head = [[-1.3,-.87],[-.5,-.54],[-.27,-.75],[.08,-.4],[.55,-.22],[.59,-.04],[.04,-.08],[.43,.18],[.25,.29],[-.5,.08],[-1.08,.38],[-.78,-.14],[-1.24,-.15],[-.73,-.31]];
-    const g = x.createLinearGradient(-1.3,-.9,.6,.4); g.addColorStop(0,rgba(b,.95)); g.addColorStop(.55,rgba(lift(b,.35),.95)); g.addColorStop(1,rgba(lift(k,.6),1));
-    x.beginPath(); head.forEach(([a,c],i)=>i?x.lineTo(a,c):x.moveTo(a,c)); x.closePath(); x.fillStyle = g; x.fill();
-    x.shadowBlur = 0; x.strokeStyle = rgba(lift(k,.85),.95); x.lineWidth = .03; x.stroke();
-    x.beginPath(); [[-.53,-.48],[-1.3,-1.06],[-.72,-.81],[-.87,-1.2],[-.28,-.6]].forEach(([a,c],i)=>i?x.lineTo(a,c):x.moveTo(a,c)); x.closePath(); x.fillStyle = rgba(k,.9); x.fill();
-    x.fillStyle = '#fff'; x.beginPath(); x.moveTo(-.39,-.41); x.lineTo(.04,-.23); x.lineTo(-.18,-.22); x.fill();
+    x.save(); x.translate(w*.62,h*.55); x.scale(43,43); x.lineJoin = 'round'; x.lineCap = 'round';
+    const head = () => { x.beginPath(); x.moveTo(.6,-.05); x.bezierCurveTo(.5,-.3,.1,-.38,-.2,-.5); x.bezierCurveTo(-.5,-.62,-.9,-.8,-1.3,-1.0); x.bezierCurveTo(-1.0,-.5,-.95,-.2,-1.25,.2); x.bezierCurveTo(-.9,.35,-.5,.45,-.1,.32); x.bezierCurveTo(.2,.28,.5,.15,.6,-.05); x.closePath(); };
+    x.shadowColor = rgba(k,1); x.shadowBlur = 22;
+    const g = x.createLinearGradient(-1.3,-.9,.6,.4); g.addColorStop(0,rgba(b,.95)); g.addColorStop(.55,rgba(lift(b,.35),.95)); g.addColorStop(1,rgba(lift(k,.7),1));
+    x.fillStyle = g; head(); x.fill(); x.fill();
+    x.shadowBlur = 0; x.strokeStyle = rgba(lift(k,.8),.55); x.lineWidth = .08; x.stroke();
+    x.strokeStyle = rgba(lift(k,.9),.7); x.lineWidth = .05;
+    x.beginPath(); x.moveTo(.35,-.1); x.bezierCurveTo(.9,-.7,1.3,.1,1.5,-.6); x.stroke();      // whisker
+    x.beginPath(); x.moveTo(.3,.05); x.bezierCurveTo(.8,.5,1.2,.2,1.45,.55); x.stroke();
+    const e = x.createRadialGradient(-.15,-.18,0,-.15,-.18,.3); e.addColorStop(0,'rgba(255,255,255,1)'); e.addColorStop(1,'rgba(255,255,255,0)');
+    x.fillStyle = e; x.fillRect(-.5,-.5,.7,.7);
     x.restore();
   });
 }

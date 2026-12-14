@@ -16,7 +16,7 @@ function blade(c,t,h,sign,age,color) {
   if (age<0 || age>350) return;
   const p=clamp(age/105), a=clamp((350-age)/215);
   c.save(); c.translate(t.x,t.y); c.rotate(sign*.78);
-  const tx=slashTex(color); c.globalAlpha=a*.9; if(tx) c.drawImage(tx,-h*1.45,-h*.3,h*2.9*p+1,h*.6);
+  const tx=slashTex(color); c.globalAlpha=a*.9; if(tx) c.drawImage(tx,-h*1.15,-h*.3,h*2.3*p+1,h*.6);
   c.restore();
   flare(c,t.x,t.y,h*.85,color,a*.7*clamp((age+20)/90));
 }
@@ -34,10 +34,11 @@ function curtain(c,t,h,age,pairs,base,plume) {
     // soft shafts falling away from the edge, then one bright core at the edge
     for (let i=0;i<7;i++) {
       const x=t.x+sign*(edge+i*h*.3);
-      beam(c,x,0,x,Math.max(2,bottom*(.94+.06*Math.sin(i))),h*(.24+.04*(i%2)),base,a*(1-i/8)*(.2+.3*Math.cos(i*.9+age*.004)**2));
+      beam(c,x,0,x,Math.max(2,bottom*(.94+.06*Math.sin(i))),h*(.5+.1*(i%2)),base,a*(1-i/8)*(.2+.3*Math.cos(i*.9+age*.004)**2));
     }
-    beam(c,t.x+sign*edge,0,t.x+sign*edge,Math.max(2,bottom),h*.5,base,a*.65);
-    beam(c,t.x+sign*edge,0,t.x+sign*edge,Math.max(2,bottom),h*.16,'#fff6c8',a);
+    beam(c,t.x+sign*edge,0,t.x+sign*edge,Math.max(2,bottom),h*1.5,base,a*.42);
+    beam(c,t.x+sign*edge,0,t.x+sign*edge,Math.max(2,bottom),h*.8,plume,a*.55);
+    beam(c,t.x+sign*edge,0,t.x+sign*edge,Math.max(2,bottom),h*.2,'#fff6c8',a*.4);
     glow(c,t.x+sign*edge,Math.max(2,bottom),h*.8,plume,a*.7);
   }
   wash(c,t.x,t.feet,h*2.6,h*.7,base,a*.55);

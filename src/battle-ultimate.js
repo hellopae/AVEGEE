@@ -121,7 +121,7 @@ function dragon(c,s,t,h,p,n,base,edge,hot) {
   glow(c,hx,hy,h*1.2,base,.65); glow(c,hx,hy,h*.55,hot,.7);
   c.save(); c.translate(hx,hy); c.scale(dir,1);
   const w = 256*(h/86), hh = 160*(h/86);
-  stamp(c,dragonHeadTex(base,edge),-w*.12,-hh*.05,w,hh,0,1);
+  stamp(c,dragonHeadTex(base,edge),-w*.12,-hh*.05,w,hh,0,.95);
   c.restore();
 }
 function rush(c,s,last,h,u,n,base,edge,hot,scan,age) {
@@ -188,11 +188,11 @@ function emblem(c,motif,o) {
     c.save(); c.translate(x,y); if (spear) c.rotate(.42);
     for (let j=0;j<n;j++) {
       const px = (j-(n-1)/2)*h*.45, tipY = spear ? h*(.5-(1-p)*.72-Math.abs(px/h)*.23) : feet-y;
-      const w = spear ? h*.2 : h*.7*(1-.35*unit(a/420));
+      const w = spear ? h*.34 : h*.7*(1-.35*unit(a/420));
       c.globalCompositeOperation = 'lighter';
       beam(c,px,-h*3.2,px,tipY,w*1.9,base,al*.6);
-      beam(c,px,-h*3.2,px,tipY,w*.8,edge,al*.9);
-      beam(c,px,-h*3.2,px,tipY,w*.3,'#ffffff',al);
+      beam(c,px,-h*3.2,px,tipY,w*.8,edge,al*.8);
+      beam(c,px,-h*3.2,px,tipY,w*.24,'#ffffff',al*.8);
       glow(c,px,tipY,w*1.3,hot,al*.9); flare(c,px,tipY,w*1.7,edge,al*.7);
     }
     c.restore();
@@ -227,7 +227,7 @@ function emblem(c,motif,o) {
     for (let j=0;j<n;j++) for (const sign of motif==='cross'?[-1,1]:[-1]) {
       const reveal = unit(a/120), ang = sign*(.77+j*.1), oy = (j-(n-1)/2)*.18*h;
       c.save(); c.translate(x,y+oy); c.rotate(ang); if (sign>0) c.scale(1,-1);
-      if (t) { c.globalAlpha = al*.85; c.drawImage(t,-h*2.2*reveal,-h*.36,h*4.4*reveal+1,h*.72); }
+      if (t) { c.globalAlpha = al*.85; c.drawImage(t,-h*1.7*reveal,-h*.3,h*3.4*reveal+1,h*.62); }
       c.restore();
     }
     flare(c,x,y,h*1.05,edge,al*.85*unit(1-a/300));
@@ -297,7 +297,7 @@ export function drawUltimate(c,style,s,targets,hits,ms,w,H,boss,reduced) {
     ring(c,s.x,s.y,h*(2.2-1.15*u),edge,charge*.8,1,ms*.0015,2);
     ring(c,s.x,s.feet,h*(2.7-1.4*u),base,charge*.7,.28,0,4);
     const rt = beamTex(edge,'ray');
-    for (let j=0;j<8;j++) stampFrom(c,rt,s.x,s.y,h*(2.4-1.0*u),h*.2,ms*.0007+j*tau/8,charge*.4);
+    for (let j=0;j<8;j++) stampFrom(c,rt,s.x,s.y,h*(2.4-1.0*u),h*.5,ms*.0007+j*tau/8,charge*.3);
     c.globalCompositeOperation = 'source-over';
   }
   c.globalCompositeOperation = 'lighter';
@@ -313,12 +313,15 @@ export function drawUltimate(c,style,s,targets,hits,ms,w,H,boss,reduced) {
     else rush(c,s,last,h,u,n,base,edge,hot,motif==='scan',age);
     setMaster(1);
   }
-  const tone = dark(base,.3);
+  const tone = dark(base,.3), inten = (({light:.72,fire:.9,earth:.88})[theme]||.95)*((motif==='aegis'||motif==='restore')?.55:1);
   targets.forEach((b,i)=>{
     const a = ms-hits[i];
     if (a<0||a>640) return;
+    // targets standing shoulder to shoulder would stack additive light into a white blob, so each one gives up some intensity
+    setMaster(inten/(1+.45*targets.filter(o=>o!==b&&Math.abs(o.x-b.x)<h*1.8&&Math.abs(o.y-b.y)<h*1.2).length));
     const f = unit((640-a)/460), fast = unit((240-a)/240), grow = reduced ? .54 : 1-(1-unit(a/385))**3, k = boss?1.25:1;
     if (reduced) {
+      setMaster(1);
       wash(c,b.x,b.feet,h*2,h*.55,base,f*.3); flare(c,b.x,b.y,h*1.1,edge,f*.3);
       ring(c,b.x,b.y,h*1.1,edge,f*.25,1,0,i+1);
       emblem(c,motif==='grid'&&theme==='cyber'?'restore':motif,{x:b.x,y:b.y,h,feet:b.feet,p:.54,a,f,n,i,base,edge,hot,reduced:true});
@@ -328,8 +331,8 @@ export function drawUltimate(c,style,s,targets,hits,ms,w,H,boss,reduced) {
     wash(c,b.x,b.feet,h*(2.0+grow*1.1)*k,h*(.58+grow*.28)*k,base,f*.7);
     wash(c,b.x,b.feet,h*1.1*k,h*.28*k,hot,f*.4);
     // flash / bloom
-    glow(c,b.x,b.y,h*(.7+grow*.5)*k,'#ffffff',fast*.3);
-    flare(c,b.x,b.y,h*(1.0+grow*1.3)*k,edge,fast*.45+f*.05);
+    glow(c,b.x,b.y,h*(.7+grow*.5)*k,'#ffffff',fast*.15);
+    flare(c,b.x,b.y,h*(1.0+grow*1.3)*k,edge,fast*.3+f*.04);
     // shock rings: one standing, one on the floor
     ring(c,b.x,b.y,h*(.35+grow*1.45)*k,base,f*.9,1,.2*i,i+1);
     ring(c,b.x,b.feet,h*(.5+grow*2.1)*k,edge,f*.8,.26,0,i+3);
@@ -337,16 +340,18 @@ export function drawUltimate(c,style,s,targets,hits,ms,w,H,boss,reduced) {
     const rays = boss?20:14, t1 = beamTex(edge,'ray'), t0 = beamTex(base,'ray');
     for (let j=0;j<rays;j++) {
       const len = h*(.6+grow*(boss?2.3:1.6))*(.62+.38*Math.sin(j*41)**2), ang = tau*j/rays+.2*grow+.013*i;
-      stampFrom(c,j%3?t1:t0,b.x,b.y,len,h*(.13+.1*hash(j,8))*k,ang,f*(boss?.78:.62));
+      stampFrom(c,j%3?t1:t0,b.x,b.y,len,h*(.3+.2*hash(j,8))*k,ang,f*(boss?.6:.5));
     }
     emblem(c,motif==='grid'&&theme==='cyber'?'restore':motif,{x:b.x,y:b.y,h,feet:b.feet,p:unit((a+56)/380),a,f:unit((600-a)/420),n,i,base,edge,hot,boss});
     // sparks that live: shrink, cool, streak along their motion
     const share = Math.max(1,targets.length);
-    embers(c,{x:b.x,y:b.y,t:a,n:Math.floor((boss?40:28)/share*1.4),seed:i*13+1,col:edge,v:[160,640],drag:2.4,g:220,life:[380,760],size:[h*.22,h*.04],streak:.8,a:1});
+    embers(c,{x:b.x,y:b.y,t:a,n:Math.floor((boss?40:28)/share*1.4),seed:i*13+1,col:edge,v:[160,640],drag:2.4,g:220,life:[380,760],size:[h*.16,h*.03],streak:.8,a:.85});
     embers(c,{x:b.x,y:b.y+h*.1,t:a,n:Math.floor(10/share+3),seed:i*7+5,col:base,v:[40,220],drag:1.2,g:-40,life:[520,900],size:[h*.2,h*.05],streak:0,a:.8});
     // rising smoke / dust
     smoke(c,{x:b.x,y:b.feet,t:a,n:dust[theme]?4:2,col:smokeTone[theme]||tone,r:h*.55,rise:h*.9,a:dust[theme]?.2:.12,spread:h*.7,delay:150,life:[520,900]});
     c.globalCompositeOperation = 'lighter';
+    setMaster(1);
   });
+  setMaster(1);
   c.globalCompositeOperation = 'source-over';
 }
