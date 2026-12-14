@@ -1,10 +1,17 @@
 // Visual sizes only. Navigation radii, combat stats and authored feet stay unchanged.
 export const CHARACTER_SCALE = Object.freeze({yama:.80, adult:1, nira:.95, guard:1.25, worker:1});
-// Fit lamp helpers as ordinary teammates first. Kuman Thong keeps the child's
-// proportion. Applying their battle boost here would shrink the entire party.
-export const SUMMON_SCALE = Object.freeze({ kumanthong:.80 });
+// PG-S2: one standing height for the dash, casts and clones, independent of the art.
+export const SUMMON_GROUPS = Object.freeze({
+  adult: Object.freeze(['eirlin', 'musashi', 'lupin']),
+  hanuman: Object.freeze(['hanuman', 'wukong', 'yomathat', 'liangang', 'thor', 'lucifer']),
+  yama: Object.freeze(['kumanthong']),
+  giant: Object.freeze(['ryujin', 'jormungandr']),
+});
+// Fit children and adults first. Enlarging anyone here would shrink the whole party.
+export const SUMMON_SCALE = Object.freeze(Object.fromEntries(SUMMON_GROUPS.yama.map(k=>[k, CHARACTER_SCALE.yama])));
+const actorKind = (key='adult') => key.replace(/^.*:/,'').replace(/^crew-/,'');
 export function characterScale(key='adult') {
-  const kind=key.replace(/^.*:/,'').replace(/^crew-/,'');
+  const kind=actorKind(key);
   if(kind.startsWith('summon-'))return SUMMON_SCALE[kind.slice(7)] ?? CHARACTER_SCALE.adult;
   return CHARACTER_SCALE[kind] ?? CHARACTER_SCALE.adult;
 }
@@ -23,16 +30,21 @@ export const mapWorkerHeight = (adultHeight=82) => mapActorHeight('yama', adultH
 /** FB3-BT7 (owner 26 Nov: "Boon looks a little too big, make him smaller"): a battle-only trim on top of CHARACTER_SCALE, so the map / rooms / cutscenes keep Boon's size.
  *  Boon's drawing is the widest of the team (lotus, robe, horns), so at the same visible height he reads bigger than Plerng / Kan: 7 % shorter on the battle stage. */
 export const BATTLE_TRIM = Object.freeze({ boon:.93, nira:.9 });
-export const battleTrim = (key='adult') => BATTLE_TRIM[key.replace(/^.*:/,'').replace(/^crew-/,'')] ?? 1;
+export const battleTrim = (key='adult') => BATTLE_TRIM[actorKind(key)] ?? 1;
 
 /** B1-BT6 (owner 3 Dec, outlines drawn on b1 / b2 / b4: "make Yomathat and Hanuman bigger like the picture"): a battle-only enlargement applied AFTER the team fit below, on top of CHARACTER_SCALE.
  *  It must not go into the fit's `.96 / characterScale` term (a teammate over 1.04 shrinks EVERYBODY, as the Guard's 1.25 does) - so the rest of the team keeps its size and only these two grow.
  *  Measured from the outlines against the picture they surround: Yomathat ~1.3x, Hanuman ~1.78x. Key = the squad member's crew key (`guide`, `summon-<helper>`). */
-// PG-S1: the fitted standing body drives the dash and both kinds of cast.
-// Use Hanuman's tier for all lamp helpers except the two giants.
-export const BATTLE_BOOST = Object.freeze({ guide:1.3, 'summon-hanuman':1.78, 'summon-ryujin':2, 'summon-jormungandr':2 });
+const groupBoost = (keys, boost) => Object.fromEntries(keys.map(k=>['summon-'+k, boost]));
+export const BATTLE_BOOST = Object.freeze({
+  guide:1.3,
+  ...groupBoost(SUMMON_GROUPS.adult, 1),
+  ...groupBoost(SUMMON_GROUPS.hanuman, 1.78),
+  ...groupBoost(SUMMON_GROUPS.yama, 1),
+  ...groupBoost(SUMMON_GROUPS.giant, 2),
+});
 export function battleBoost(key='adult') {
-  const kind = key.replace(/^.*:/,'').replace(/^crew-/,'');
+  const kind = actorKind(key);
   return BATTLE_BOOST[kind] ?? (kind.startsWith('summon-') ? BATTLE_BOOST['summon-hanuman'] : 1);
 }
 
@@ -55,5 +67,17 @@ export function fitAllySizes(referenceHeight, actors, slots, bounds) {
     fit=Math.min(fit,(slot.y-bounds.height*.08)/(box.h*s.h),(bounds.width-slot.x-4)/(box.w*s.w));
   });
   fit=Math.max(.01,Math.min(1,fit));
-  return sizes.map((s,i)=>{const boost=battleBoost(actors[i].key);return {h:s.h*fit*boost,w:s.w*fit*boost};});
+  // Yama has a different perspective scale. Match his visible body after the
+  // shared fit, keeping each summon in its own slot with its own aspect ratio.
+  const hero=actors.findIndex(a=>a.key==='yama');
+  return sizes.map((s,i)=>{
+    const {key,box,aspect}=actors[i];
+    const kind=actorKind(key);
+    if(hero>=0 && kind.startsWith('summon-') && SUMMON_GROUPS.yama.includes(kind.slice(7))){
+      const h=sizes[hero].h*actors[hero].box.h*fit/box.h;
+      return {h,w:h*aspect};
+    }
+    const boost=battleBoost(kind);
+    return {h:s.h*fit*boost,w:s.w*fit*boost};
+  });
 }
