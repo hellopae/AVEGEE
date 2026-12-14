@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {SUMMONER_KEYS} from '../src/lamp.js';
-import {fitAllySizes} from '../src/character-scale.js';
+import {fitAllySizes, SUMMON_GROUPS} from '../src/character-scale.js';
+import {planBattleFormation} from '../src/battle-formation.js';
 import {mountCombatSprites, poseRecord} from '../src/combat-sprites.js?v=night-v1';
 import {drawSummon, drawSummonPose, isStationarySummon, summonAttack, summonContacts, summonFxSource, warmSummon} from '../src/summon-motion.js';
 import {assertModuleRelease} from './helpers/release-imports.mjs';
@@ -32,12 +33,39 @@ function fit(key) {
   return fitAllySizes(120,actors,slots,{width:1000,height:600}).map(s=>s.h*.8);
 }
 
-for (const key of SUMMONER_KEYS) test('PG-S1 standing, dash and cast share one fitted body · '+key,async()=>{
+const expectedGroups = {
+  adult:['eirlin','musashi','lupin'],
+  hanuman:['hanuman','wukong','yomathat','liangang','thor','lucifer'],
+  yama:['kumanthong'],
+  giant:['ryujin','jormungandr'],
+};
+test('PG-S2 assigns each lamp helper once and leaves the escort at 1.3×',()=>{
+  assert.deepEqual(SUMMON_GROUPS,expectedGroups);
+  assert.deepEqual(Object.values(SUMMON_GROUPS).flat().sort(),[...SUMMONER_KEYS].sort());
+  const [adult,guide]=fit('guide');
+  near(guide,adult*1.3);
+});
+
+test('PG-S2 Kuman Thong follows Yama across slot scales, padding and a guard-limited fit',()=>{
+  for(const [width,height] of [[1366,768],[390,844]]) {
+    const actors=['kan','guard','th:crew-summon-kumanthong','yama'].map((key,i)=>
+      ({key,box:{w:.55,h:.7+i*.07},aspect:.8+i*.09}));
+    const slots=planBattleFormation(actors.length,width,height);
+    const sizes=fitAllySizes(height*.24,actors,slots,{width,height});
+    const visible=sizes.map((s,i)=>s.h*actors[i].box.h);
+    near(visible[2],visible[3]);
+    near(sizes[2].w/sizes[2].h,actors[2].aspect);
+    near(visible[0],height*.24*.94*.96/1.25);
+  }
+});
+
+for (const key of SUMMONER_KEYS) test('PG-S2 standing, dash and cast share one fitted body · '+key,async()=>{
   const [mate,h,hero] = fit('summon-'+key);
   const [adult,,yama] = fit('kan');
   near(mate,adult);
   near(hero,yama);
-  near(h,adult*(['jormungandr','ryujin'].includes(key)?2:1.78)*(key==='kumanthong'?.8:1));
+  const group=Object.keys(expectedGroups).find(g=>expectedGroups[g].includes(key));
+  near(h,({adult,hanuman:adult*1.78,yama,giant:adult*2})[group]);
 
   const {sheet,mode,face} = summonAttack(key);
   const rec = poseRecord(manifest.sprites,sheet,mode);
@@ -68,16 +96,17 @@ for (const key of SUMMONER_KEYS) test('PG-S1 standing, dash and cast share one f
   }
 });
 
-test('PG-S1 V6b keeps the pre-boost FX geometry and hit clocks',()=>{
+test('PG-S2 V6b keeps the pre-boost FX geometry and hit clocks',()=>{
   const src={x:189,y:311,l:100,r:278,top:222,feet:400,w:178,h:178};
-  for (const key of ['wukong','musashi'])
-    assert.deepEqual(summonFxSource(key,src),{x:150,y:350,l:100,r:200,top:300,feet:400,w:100,h:100});
+  const adult={x:150,y:350,l:100,r:200,top:300,feet:400,w:100,h:100};
+  assert.deepEqual(summonFxSource('wukong',src),adult);
+  assert.deepEqual(summonFxSource('musashi',adult),adult);
   for (const key of ['hanuman','ryujin']) assert.equal(summonFxSource(key,src),src);
   for (const [key,hits] of Object.entries({hanuman:[470,665],wukong:[590,645],musashi:[690,690],ryujin:[390,390]}))
     assert.deepEqual(summonContacts(key,[1,2]),hits);
 });
 
-test('PG-S1 cache version covers the three renderer modules',()=>{
+test('PG-S2 cache version covers the three renderer modules',()=>{
   for (const name of ['battle-fx','summon-motion','character-scale'])
-    assert.match(assertModuleRelease('src/'+name+'.js'),/-pgs1\b/);
+    assert.match(assertModuleRelease('src/'+name+'.js'),/-pgs2\b/);
 });
