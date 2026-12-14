@@ -29,7 +29,8 @@ export const battleTrim = (key='adult') => BATTLE_TRIM[key.replace(/^.*:/,'').re
 /** B1-BT6 (owner 3 Dec, outlines drawn on b1 / b2 / b4: "make Yomathat and Hanuman bigger like the picture"): a battle-only enlargement applied AFTER the team fit below, on top of CHARACTER_SCALE.
  *  It must not go into the fit's `.96 / characterScale` term (a teammate over 1.04 shrinks EVERYBODY, as the Guard's 1.25 does) - so the rest of the team keeps its size and only these two grow.
  *  Measured from the outlines against the picture they surround: Yomathat ~1.3x, Hanuman ~1.78x. Key = the squad member's crew key (`guide`, `summon-<helper>`). */
-export const BATTLE_BOOST = Object.freeze({ guide:1.3, 'summon-hanuman':1.78 });
+/** TV6-V fix 1 (owner 14 Dec: "Ryujin the dragon should be big"): the water dragon is drawn smaller than its role, so it stands twice as tall as the adult it was fitted to. */
+export const BATTLE_BOOST = Object.freeze({ guide:1.3, 'summon-hanuman':1.78, 'summon-ryujin':2 });
 export const battleBoost = (key='adult') => BATTLE_BOOST[key.replace(/^.*:/,'').replace(/^crew-/,'')] ?? 1;
 
 /** One uniform fit preserves hierarchy and the existing perspective formation's envelope.

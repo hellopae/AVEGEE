@@ -1,4 +1,4 @@
-import { ultimateStyles, elements, drawUltimate } from './battle-ultimate.js';
+import { ultimateStyles, elements, drawUltimate, ultimateWarmTasks } from './battle-ultimate.js';
 import { drawSpecial, contactMs } from './battle-special.js';
 import { drawSummon, hasSummonMotion, summonContacts } from './summon-motion.js';
 import {loadPoseCatalog} from './combat-sprites.js?v=night-v1';
@@ -80,8 +80,9 @@ export function attachBattleFx(stage) {
 let warmed = false;
 function prewarm() {
   if (warmed) return; warmed = true;
-  const keys = TEX_KEYS.slice(); let i = 0;
-  const slice = () => { const t0 = now(); while (i < keys.length && now() - t0 < 6) texCell(keys[i++], 0); if (i < keys.length) setTimeout(slice, 40); };
+  const keys = TEX_KEYS.slice(); let i = 0, j = 0;
+  const soft = ultimateWarmTasks();   // TV6-V: the soft-light textures are built here too, so no ultimate pays for them on its first frame
+  const slice = () => { const t0 = now(); while (i < keys.length && now() - t0 < 6) texCell(keys[i++], 0); while (i >= keys.length && j < soft.length && now() - t0 < 9) soft[j++](); if (i < keys.length || j < soft.length) setTimeout(slice, 30); };
   setTimeout(slice, 300);
 }
 
@@ -677,7 +678,8 @@ function playSpecial(key, {src, tg, dir}, spec) {
         w:h*.59,h:h*.59,rot:k=>j*k*2,dur:d-140,delay:140,a:1 });
       spr('fx-c1-kan-impact-512',{x:t.x,y:t.y,w:h*1.7,h:h*1.7,a:env(.09,.34),delay:d,dur:470});
     }
-    if (key==='judgment') spr('fx-c1-yama-impact-768',{x:t.x,y:t.y,w:h*2,h:h*2,delay:d,dur:410,a:env(.14,.25)});
+    // fix 1: Yama's finishing cut is the soft crescent wave in drawSpecial; the old starburst sprite stays only for reduced motion
+    if (key==='judgment' && reduced) spr('fx-c1-yama-impact-768',{x:t.x,y:t.y,w:h*2,h:h*2,delay:d,dur:410,a:env(.14,.25)});
     // One shared allowance for all targets, independent of party size.
     const count=Math.floor((reduced ? 14 : boss ? 98 : 76)/tg.length);
     at(d,()=>{
@@ -694,12 +696,9 @@ function playSpecial(key, {src, tg, dir}, spec) {
         spr('fx-club-dust',{x:lerp(src.x,t.x,k),y:lerp(src.feet,t.feet,k),w:h,h,delay:d-240*(1-k),
           dur:440,sx:[.45,1.42,'out'],sy:[.25,1,'out'],a:env(.2,.28)});
       }
-      if(style?.motif==='mist')spr('fx-common-smoke-dark',{x:t.x,y:t.y,w:h*2,h:h*2,delay:d-140,dur:460,a:env(.2,.24)});
-      spr('fx-common-flash-star-white',{x:t.x,y:t.y,w:h*1.65,h:h*1.65,delay:d,dur:185,a:env(.15,.2)});
-      spr(`fx-common-ring-${hue}`,{x:t.x,y:t.feet,w:h*3,h:h*.86,delay:d,dur:510,sx:[.1,1.25,'out'],sy:[.1,1.25,'out'],a:env(.08,.23)});
+      // fix 1: the dark smoke sprite behind the Wukong clones is gone: their smoke is the orange magic smoke drawn in summon-motion.js / battle-ultimate.js
+      // TV6-V: the old flash star and thin rings are replaced by soft flare / noise rings inside drawUltimate
     }
-    spr(`fx-common-ring-${hue}`,{x:t.x,y:t.y,w:h*1.65,h:h*1.65,delay:d,dur:390,
-      sx:E.reduce?1:[.18,1.24,'out'],sy:E.reduce?1:[.18,1.24,'out'],a:env(.12,.27)});
     if (spec.numbers!==false && t.dmg>0) {
       // Fan apart labels over the close ally formation. Never move the hit itself.
       const size=clamp(t.h*.67,34,76);

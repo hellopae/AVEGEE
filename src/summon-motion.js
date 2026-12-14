@@ -1,6 +1,8 @@
 // Draw helpers in the battle FX layer, in the same coordinate system and on the
 // same clock as their hit rings and numbers. No clone can issue a combat action.
 import { revisedImageUrl } from './asset-preload.js';
+import { setMaster, beam, glow, puff, embers, slashTex, stamp, hash } from './fx-soft.js';
+import { registerGpuLossReset } from './gpu-budget.js';
 import { drawAnimatedSprite, whenPoseCatalogReady, poseRecord } from './combat-sprites.js?v=night-v1';
 
 const sheets = {
@@ -12,6 +14,27 @@ export async function warmSummon(key) {
   if (rec) new Image().src = revisedImageUrl(rec.src);
 }
 const clamp = x => Math.min(1,Math.max(0,x));
+// fix 1: Wukong's clones are drawn as glowing orange copies. The real sprite is drawn into a scratch canvas, then an orange wash is laid over its own pixels
+// (source-atop), so the drawing keeps its shape and detail; no art file is touched. The scratch canvas is shared and only ever grows.
+let scratch = null, scratchX = null;
+registerGpuLossReset('summon-motion', () => { scratch = null; scratchX = null; });
+function orangeClone(ctx,key,x,y,h,elapsed,face,a) {
+  if (typeof document==='undefined' || a<=.01) return false;
+  const k = Math.min(2,Math.max(1,ctx.getTransform?.().a||1)), S = Math.ceil(h*3.2), px = Math.ceil(S*k);
+  if (!scratch) { scratch = document.createElement('canvas'); scratchX = scratch.getContext('2d'); }
+  if (scratch.width<px) { scratch.width = px; scratch.height = px; }   // (resizing clears it)
+  const g = scratchX;
+  g.globalCompositeOperation = 'source-over'; g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,scratch.width,scratch.height);
+  g.setTransform(k,0,0,k,0,0);
+  if (!drawAnimatedSprite(g,sheets[key],'attack',S/2,S*.78,h,elapsed,face)) return false;
+  g.setTransform(1,0,0,1,0,0); g.globalCompositeOperation = 'source-atop';
+  g.fillStyle = 'rgba(255,122,18,.6)'; g.fillRect(0,0,scratch.width,scratch.height);
+  g.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = a*.82; ctx.drawImage(scratch,0,0,px,px,x-S/2,y-S*.78,S,S);
+  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a*.5; ctx.drawImage(scratch,0,0,px,px,x-S/2,y-S*.78,S,S);   // the glow
+  ctx.globalCompositeOperation = 'source-over';
+  return true;
+}
 export function summonContacts(key, targets) {
   return targets.map((_, i) => key === 'hanuman' ? 470 + 195*i : key === 'wukong' ? 590 + 55*i : 690);
 }
@@ -34,33 +57,43 @@ export function drawSummon(ctx, key, src, targets, hits, ms) {
     const y = from.feet+(t.feet-from.feet)*p - h*arc
       + (count>targets.length ? spread*h*.53*p : 0);
     ctx.save();
-    ctx.globalAlpha = clamp((hits[n]+420-ms)/230)*(i ? .87 : 1);
-    ctx.fillStyle = clones?'#ffce62':'#8aefff';
+    const fade = clamp((hits[n]+420-ms)/230)*(i ? .87 : 1);
+    const tint = clones ? '#ff8a1f' : '#8aefff', hot = clones ? '#ffd27a' : '#e6ffff';
+    // TV6-V: soft ribbons and billowing light instead of hard lines and outlined lobes
+    ctx.globalCompositeOperation = 'lighter'; setMaster(fade);
     if (u>0 && u<1) {
-      const trail = ctx.createLinearGradient(x-h*1.65,0,x,0);
-      trail.addColorStop(0,'transparent');
-      trail.addColorStop(1,ctx.fillStyle);
-      ctx.fillStyle = trail;
-      for(let j=0;j<5;j++) ctx.fillRect(x-h*(1.6-j*.11),y-h*(.16+j*.17),h*(1.6-j*.11),h*.026);
+      beam(ctx,x-h*2.1,y-h*.5,x,y-h*.5,h*.62,tint,.38,'trail');
+      beam(ctx,x-h*1.7,y-h*.35,x,y-h*.35,h*.3,hot,.5,'trail');
+      glow(ctx,x,y-h*.5,h*.62,tint,.5);
+      embers(ctx,{x:x-h*.3,y:y-h*.45,t:Math.max(0,ms-(hits[n]-480)),n:10,seed:n*5+i,col:hot,v:[40,180],arc:[Math.PI*.7,Math.PI*1.3],g:-30,drag:1.6,life:[260,520],size:[h*.16,h*.03],spread:h*.35,a:.8,streak:.3});
     }
     if ((flight||clones) && ms<hits[n]+200) {
-      // Rolling lobes trail the actual body, including the short hops between foes.
-      ctx.save();
+      // Rolling billows trail the actual body, including the short hops between foes.
       for(let j=0;j<5;j++) {
-        const r=h*(.27-j*.032), wave=Math.sin(ms*.016+j);
-        ctx.fillStyle=flight?(j%2?'#ff5921ad':'#ffc530c0'):'#ffebbf80';
-        ctx.strokeStyle=flight?'#ffe89e':'#fff6d5'; ctx.lineWidth=h*.021;
+        const r=h*(.3-j*.03), wave=Math.sin(ms*.016+j);
         const cx=x-h*(.3+j*.25), cy=y-h*(.27+.09*wave);
-        ctx.beginPath();
-        ctx.moveTo(cx+r,cy);
-        ctx.bezierCurveTo(cx-r,cy-r*2,cx-r,cy+r*1.5,cx-4*r,cy-r*wave);
-        ctx.bezierCurveTo(cx-r*2,cy+r*1.4,cx+r,cy+r,cx+r,cy);
-        ctx.fill();ctx.stroke();
-        ctx.beginPath();ctx.arc(cx,cy,r*.5,0,Math.PI*1.55);ctx.stroke();
+        puff(ctx,cx,cy,r*1.9,flight?(j%2?'#ff5921':'#ffc530'):(j%2?'#ff8a2e':'#ffa84a'),flight?.78:.55,ms*.002+j,j);
+        glow(ctx,cx,cy,r*1.1,flight?'#ffe89e':'#ffb35c',.4);
       }
-      ctx.restore();
     }
-    drawAnimatedSprite(ctx,sheets[key],'attack',x,y,h,Math.max(0,ms-hits[n]+320),-1);
+    if (clones) {
+      // at contact: orange slash marks rake the enemy and sparks fly; afterwards the clone dissolves into orange fur and magic smoke
+      const ag = ms-hits[n];
+      if (ag>-20 && ag<420) {
+        const e = clamp((ag+20)/110), grow = 1-(1-e)**3, f = clamp((420-ag)/300), rot = -.5+((i%3)-1)*.42;
+        stamp(ctx,slashTex('#ff8a1f'),t.x,t.y-t.h*.4,t.h*2.5*(.4+.6*grow),t.h*.5,rot,f*.95);
+        stamp(ctx,slashTex('#ffd27a'),t.x,t.y-t.h*.4,t.h*1.8*(.4+.6*grow),t.h*.28,rot-.14,f*.85);
+        glow(ctx,t.x,t.y-t.h*.4,t.h*(.4+grow*.5),'#ffb347',f*.5);
+        embers(ctx,{x:t.x,y:t.y-t.h*.4,t:Math.max(0,ag),n:14,seed:n*9+i,col:'#ffb347',v:[120,520],drag:2.2,g:200,life:[300,620],size:[t.h*.16,t.h*.03],streak:.7,a:.9});
+      }
+      if (ag>140) {
+        const d = clamp((ag-140)/420);
+        puff(ctx,x-h*.1,y-h*.5,h*(.55+.7*d),'#ff9a3c',.5*(1-d),i+d,i);
+        embers(ctx,{x,y:y-h*.5,t:ag-140,n:12,seed:i*3+n,col:'#ffd27a',v:[30,150],g:-60,drag:1.4,life:[380,760],size:[h*.12,h*.03],spread:h*.4,a:.8,streak:.1});
+      }
+    }
+    setMaster(1); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = fade;
+    if (!clones || !orangeClone(ctx,key,x,y,h,Math.max(0,ms-hits[n]+320),-1,fade)) drawAnimatedSprite(ctx,sheets[key],'attack',x,y,h,Math.max(0,ms-hits[n]+320),-1);
     ctx.restore();
   }
 }
