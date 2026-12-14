@@ -7,8 +7,10 @@
 //   stamp(c,img,x,y,w,h,rot,a)     one textured quad, centred
 //   glow / flare / ring / beam / ray / trail / puff / bolt / embers   the building blocks
 //   tex(name,color,variant)        raw cached offscreen canvas if you need a custom stamp
+import {registerGpuLossReset} from './gpu-budget.js';
 const TAU = Math.PI*2;
 const cache = new Map();
+registerGpuLossReset('fx-soft', () => cache.clear());   // textures are rebuilt lazily after a GPU context loss
 const mk = (w,h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const clamp = (x,a=0,b=1) => x<a?a:x>b?b:x;
 let master = 1;
@@ -85,18 +87,18 @@ export function ringTex(col,seed=1) {
   return build('ring'+col+seed,256,256,(x,w) => {
     const k = rgb(col), c0 = w/2;
     const g = x.createRadialGradient(c0,c0,0,c0,c0,c0);
-    g.addColorStop(0,rgba(k,0)); g.addColorStop(.6,rgba(k,0)); g.addColorStop(.7,rgba(k,.2)); g.addColorStop(.79,rgba(k,.7));
-    g.addColorStop(.83,rgba(lift(k,.8),.95)); g.addColorStop(.88,rgba(k,.55)); g.addColorStop(.95,rgba(k,.12)); g.addColorStop(1,rgba(k,0));
+    g.addColorStop(0,rgba(k,0)); g.addColorStop(.66,rgba(k,0)); g.addColorStop(.77,rgba(k,.2)); g.addColorStop(.86,rgba(k,.7));
+    g.addColorStop(.9,rgba(lift(k,.8),.95)); g.addColorStop(.945,rgba(k,.55)); g.addColorStop(.985,rgba(k,.12)); g.addColorStop(1,rgba(k,0));
     x.fillStyle = g; x.fillRect(0,0,w,w);
     for (let i=0;i<46;i++) {          // bright knots riding the rim
-      const a = hash(i,seed)*TAU, r = c0*(.81+hash(i,seed+9)*.05), s = c0*(.05+hash(i,seed+3)*.08);
+      const a = hash(i,seed)*TAU, r = c0*(.88+hash(i,seed+9)*.04), s = c0*(.04+hash(i,seed+3)*.07);
       const b = x.createRadialGradient(c0+Math.cos(a)*r,c0+Math.sin(a)*r,0,c0+Math.cos(a)*r,c0+Math.sin(a)*r,s);
       b.addColorStop(0,rgba(lift(k,.7),.55*hash(i,seed+5))); b.addColorStop(1,rgba(k,0));
       x.fillStyle = b; x.fillRect(c0-c0,c0-c0,w,w);
     }
     x.globalCompositeOperation = 'destination-out';
     for (let i=0;i<30;i++) {          // soft bites out of the rim so it is never a clean circle
-      const a = hash(i,seed+21)*TAU, r = c0*(.8+hash(i,seed+17)*.06), s = c0*(.05+hash(i,seed+13)*.1);
+      const a = hash(i,seed+21)*TAU, r = c0*(.88+hash(i,seed+17)*.05), s = c0*(.04+hash(i,seed+13)*.08);
       const b = x.createRadialGradient(c0+Math.cos(a)*r,c0+Math.sin(a)*r,0,c0+Math.cos(a)*r,c0+Math.sin(a)*r,s);
       b.addColorStop(0,'rgba(0,0,0,.55)'); b.addColorStop(1,'rgba(0,0,0,0)');
       x.fillStyle = b; x.fillRect(0,0,w,w);
@@ -236,15 +238,15 @@ export const wash = (c,x,y,rx,ry,col,a=1) => stamp(c,washTex(col),x,y,rx*2,ry*2,
 export const flare = (c,x,y,r,col,a=1,rot=0) => stamp(c,flareTex(col),x,y,r*2,r*2,rot,a);
 /** noise ring centred on x,y with radius r (outer rim); ratio<1 squashes it onto the floor */
 export function ring(c,x,y,r,col,a=1,ratio=1,rot=0,seed=1) {
-  a *= master; const t = ringTex(col,seed); if (!t || a<=.005) return;
-  c.globalAlpha = a>1?1:a; c.save(); c.translate(x,y); c.rotate(rot); c.scale(1,ratio); c.drawImage(t,-r*1.2,-r*1.2,r*2.4,r*2.4); c.restore();
+  a *= master; const t = ringTex(col,((seed|0)%3+3)%3); if (!t || a<=.005) return;
+  c.globalAlpha = a>1?1:a; c.save(); c.translate(x,y); c.rotate(rot); c.scale(1,ratio); c.drawImage(t,-r*1.09,-r*1.09,r*2.18,r*2.18); c.restore();
 }
 /** soft light bar from (x0,y0) to (x1,y1); wid in px. mode beam | trail | ray */
 export function beam(c,x0,y0,x1,y1,wid,col,a=1,mode='beam') {
   const dx = x1-x0, dy = y1-y0, len = Math.hypot(dx,dy);
   stampFrom(c,beamTex(col,mode),x0,y0,len,wid*1.9,Math.atan2(dy,dx),a);
 }
-export const puff = (c,x,y,r,col,a=1,rot=0,variant=0) => stamp(c,puffTex(col,variant&3),x,y,r*2,r*2,rot,a);
+export const puff = (c,x,y,r,col,a=1,rot=0,variant=0) => stamp(c,puffTex(col,variant&1),x,y,r*2,r*2,rot,a);
 /** lightning: layered soft bolt with branches (path is sampled from a seed; the caller changes the seed to flicker) */
 export function bolt(c,x0,y0,x1,y1,wid,col,a,seed,branches=3) {
   a *= master;
@@ -306,3 +308,11 @@ export function smoke(c,o) {
 }
 export const clampU = clamp;
 export const TAU_ = TAU;
+
+/** idle-time warm-up: textures a colour needs. kind 'full' = the colours of an element theme; 'lite' = single-use accent colours; 'puff' = smoke/mist tone */
+export function warmColorTasks(col,kind='full') {
+  if (kind==='puff') return [() => puffTex(col,0),() => puffTex(col,1)];
+  if (kind==='lite') return [() => glowTex(col),() => washTex(col),() => flareTex(col),() => beamTex(col,'beam'),() => beamTex(col,'trail')];
+  return [() => glowTex(col),() => washTex(col),() => flareTex(col),() => ringTex(col,0),() => ringTex(col,1),() => ringTex(col,2),
+    () => beamTex(col,'beam'),() => beamTex(col,'trail'),() => beamTex(col,'ray')];
+}

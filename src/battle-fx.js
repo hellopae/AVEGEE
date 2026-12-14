@@ -1,4 +1,4 @@
-import { ultimateStyles, elements, drawUltimate } from './battle-ultimate.js';
+import { ultimateStyles, elements, drawUltimate, ultimateWarmTasks } from './battle-ultimate.js';
 import { drawSpecial, contactMs } from './battle-special.js';
 import { drawSummon, hasSummonMotion, summonContacts } from './summon-motion.js';
 import {loadPoseCatalog} from './combat-sprites.js?v=night-v1';
@@ -80,8 +80,9 @@ export function attachBattleFx(stage) {
 let warmed = false;
 function prewarm() {
   if (warmed) return; warmed = true;
-  const keys = TEX_KEYS.slice(); let i = 0;
-  const slice = () => { const t0 = now(); while (i < keys.length && now() - t0 < 6) texCell(keys[i++], 0); if (i < keys.length) setTimeout(slice, 40); };
+  const keys = TEX_KEYS.slice(); let i = 0, j = 0;
+  const soft = ultimateWarmTasks();   // TV6-V: the soft-light textures are built here too, so no ultimate pays for them on its first frame
+  const slice = () => { const t0 = now(); while (i < keys.length && now() - t0 < 6) texCell(keys[i++], 0); while (i >= keys.length && j < soft.length && now() - t0 < 9) soft[j++](); if (i < keys.length || j < soft.length) setTimeout(slice, 30); };
   setTimeout(slice, 300);
 }
 
