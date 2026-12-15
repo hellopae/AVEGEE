@@ -243,6 +243,7 @@ test('Pages image revision covers the recompressed facades, atlas sources, soul 
     assert.ok(shipped.has(path), path);
     const url = revisedImageUrl(path);
     // FA6a-fix: Hanuman's attack / heavy sheets were redrawn in place (white background removed) - their own revision tag keeps old pictures out of browser caches
+    const f4b = /^img\/(?:boss-combat-v1\/th\/boss-tester|foe-combat-v1\/mob-pret2?\/idle)\.webp$/.test(path);
     const sd5 = exists('art-src/sd1/' + path);
     const repaired = ['crew-combat-v1/asia/taan','crew-combat-v1/asia/taan-idle',
       'crew-combat-v1/th/guard','crew-combat-v1/cyberhell/plerng','crew-combat-v1/cyberhell/dam'];
@@ -263,7 +264,7 @@ test('Pages image revision covers the recompressed facades, atlas sources, soul 
     const pg2 = ['asia/yama','asia/nira','asia/guard','th/guard','th/nira']
       .some(key => path === `img/team-combat-v1/${key}-ko.webp`);
     const pilot = /^img\/(?:team|guide|summon)-combat-v1\//.test(path);
-    assert.equal(url, `${path}?v=${sd5 ? 'sd5' : pg9 ? 'pg9' : pg8 ? 'pg8' : pg7 ? 'pg7' : pg6 ? 'pg6' : pg5 ? 'pg5' : pg4 ? 'pg4' : pg3 ? 'pg3' : pg2 ? 'pg2' : pilot ? 'pgc' : repaired.includes(path.slice(4,-5)) ? 'tv5r2' : /^img\/foe-combat-v1\/boss-hanuman-th\/(?:attack|heavy)\.webp$/.test(path) ? 'fa6afix' : 'dr1b2'}`);
+    assert.equal(url, `${path}?v=${f4b ? 'f4b' : sd5 ? 'sd5' : pg9 ? 'pg9' : pg8 ? 'pg8' : pg7 ? 'pg7' : pg6 ? 'pg6' : pg5 ? 'pg5' : pg4 ? 'pg4' : pg3 ? 'pg3' : pg2 ? 'pg2' : pilot ? 'pgc' : repaired.includes(path.slice(4,-5)) ? 'tv5r2' : /^img\/foe-combat-v1\/boss-hanuman-th\/(?:attack|heavy)\.webp$/.test(path) ? 'fa6afix' : 'dr1b2'}`);
     assert.equal(revisedImageUrl(url), url);
   }
 });

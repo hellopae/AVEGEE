@@ -7,6 +7,7 @@ import { characterScale, fitAllySizes } from './character-scale.js';
 import { mirrorBox, spriteKey } from './battle-facing.js';
 import { planBattleFormation } from './battle-formation.js?v=20261015-k2';
 import { planTurnStep } from './battle-turn-step.js?v=20261015-l2';
+import { isPret } from './enemy-art.js';
 import { foeUnits, planFoeSize } from './battle-foe-size.js';
 
 /** Legacy row planner reference; arena sizes use CHARACTER_SCALE by actor identity. */
@@ -176,13 +177,15 @@ function applyFoeSizes(stage, adultVis, sr, measured, loneHero) {
     // Cap the common unit, not each picture, so C-8 remains the largest.
     const key = spriteKey(src), solo = !root.closest('.foe-group');
     const largeBout = solo && /^col-s(?:4|8|9|10)$/.test(key);
-    const trojan = solo && key === 'boss-frontier-cyberhell';
-    const narrow = sr.width < sr.height * 1.4 || (trojan && sr.width <= 700);
-    if (largeBout || trojan) {
+    const battleKind = stage.dataset.battleKind;
+    const largeSolo = solo && (key === 'boss-frontier-cyberhell' || key === 'boss-frontier-th'
+      || key === 'boss-tester-th' || isPret(key) || battleKind === 'soul');
+    const narrow = sr.width < sr.height * 1.4 || (largeSolo && sr.width <= 700);
+    if (largeBout || largeSolo) {
       root.style.width = narrow ? '44%' : '';
-      root.style.right = narrow ? (trojan ? '13%' : '10%') : '';
+      root.style.right = narrow ? (largeSolo ? '13%' : '10%') : '';
     }
-    const units = foeUnits(src, { boss:root.classList.contains('boss-foe') });
+    const units = foeUnits(src, { battleKind, boss:root.classList.contains('boss-foe') });
     const eirlin = key === 'boss-tester-west';
     // With Yama alone there is no adult slot. Fit the identical summon art
     // beside him without changing Yama's actual formation or any other foe.
@@ -192,9 +195,9 @@ function applyFoeSizes(stage, adultVis, sr, measured, loneHero) {
       const slots = planBattleFormation(2, sr.width, sr.height);
       unit = fitAllySizes(loneHero.reference, [summon, loneHero.actor], slots, sr)[0].h * box.h;
     }
-    // Trojan's almost square idle atlas must fit the right lane even on a portrait stage.
+    // Leave room for the widest poses in the right lane on portrait stages.
     const plan = planFoeSize({ box, aspect:im.naturalWidth / im.naturalHeight,
-      adultVis:trojan ? Math.min(adultVis, sr.width * (narrow ? .42 : .28) / units, sr.height * .42 / units)
+      adultVis:largeSolo ? Math.min(adultVis, sr.width * (narrow ? .42 : .28) / units, sr.height * .42 / units)
         : largeBout ? Math.min(adultVis, sr.width * .17) : unit,
       units,
       roomW:!solo && !eirlin && rr.width > 8 ? rr.width : Infinity });

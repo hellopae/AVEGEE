@@ -3,7 +3,8 @@
 //   1) enemyPointerTargets(g)   → รายการศัตรูทุกตัวที่ผู้เล่นต้อง "เดินไปหา" ตอนนี้ (พิกัดโลก)
 //   2) layoutPointers(...)      → ศัตรูในจอ = ตัวชี้เหนือหัว · ศัตรูนอกจอ = ลูกศรชิดขอบจอ (รวมตัวที่ใกล้กัน · หลบ HUD · ชี้ตรงไปที่ตัว)
 // ศัตรูถูกปราบ/เหตุการณ์จบ = หายไปจากรายการเอง (ไม่มีสถานะเก็บค้าง) · แผนที่ซูมออกสุดจนเห็นทุกตัว = มีแต่ตัวชี้เหนือหัว
-import { MOB, FRONTIER, ZONE_EVENTS } from './data.js';
+import { mapMobVisual } from './enemy-art.js';
+import { FRONTIER, ZONE_EVENTS } from './data.js';
 import { waitingEvents } from './npc-stand.js';
 import { devaMapActors } from './deva-map.js';
 import { finalEventActors } from './final-event.js';
@@ -37,8 +38,9 @@ export function enemyPointerTargets(g) {
   if (!rescue) for (const m of g.mobs || []) {
     const raider = !!m.eventKey;
     if (!raider && guarded) continue;
-    out.push({ id:`mob:${m.id}`, kind:raider ? 'raider' : 'mob', x:m.x, y:m.y, h:MOB.h, priority:raider ? 1 : 4, lift:POINTER.tagLift,
-      icon:{ art:m.eventArt || MOB.kinds[m.kind ?? 0]?.img || MOB.img }, boss:false });
+    const {key, h} = mapMobVisual(m);
+    out.push({ id:`mob:${m.id}`, kind:raider ? 'raider' : 'mob', x:m.x, y:m.y, h, priority:raider ? 1 : 4, lift:POINTER.tagLift,
+      icon:{ art:key }, boss:false });
   }
   // โซน 2–4 + ชายแดนโซน 1: ปีศาจที่บุกรออยู่ที่ประตูชายแดน (ไม่มีตัวเดินบนแผนที่) → ชี้ที่ประตู
   const frontier = (ZONE_EVENTS[g.zone] || []).find(ev => ev.team === 'frontier' &&

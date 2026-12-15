@@ -72,6 +72,7 @@ import { trainingProgress, HERO_TRAINING_ID } from './training.js?v=minigame-rev
 import { TRAINING_GAMES } from './minigames/training/index.js?v=minigame-review-20261011-fire-theme-v2';
 import { runTraining } from './minigames/training/host.js?v=minigame-review-20261011-fire-theme-v2';
 import { devaMapActors, DEVA_DESCENT_MS, DEVA_MAP } from './deva-map.js';
+import { mapMobVisual } from './enemy-art.js';
 import { enemyPointerTargets, layoutPointers, roughDistance, POINTER } from './enemy-pointers.js';   // POINTERS: arrows to every enemy the player has to walk to
 import { residentPresent, keeperPresent } from './crew-presence.js';
 import { foremanDesk, foremanStarving } from './foreman.js';   // FOREMAN: Dam leads the workers - talk to him at the canteen for the kitchen orders
@@ -1592,7 +1593,7 @@ function updateMobFab() {
     };
     ov.appendChild(f);
   }
-  f.dataset.sx = n.m.x; f.dataset.sy = n.m.y - MOB.h * CHAR_SCALE_MAP - 8;
+  f.dataset.sx = n.m.x; f.dataset.sy = n.m.y - mapMobVisual(n.m).h * CHAR_SCALE_MAP - 8;
   place(f);
 }
 
@@ -5301,6 +5302,7 @@ function openBattle(after) {
       </div>${prep}${prepLayer}${summonLayerHtml}`;
 
     const stage = dlg.querySelector('.combat-arena');
+    stage.dataset.battleKind = b.kind;
     camera.attach(stage);
     // E7-4 (a): in the case-10 fight WATSON-03 scans when the AI Scammer Robot speaks its opening line and again at the half-way line; the scan is the same 20 frames as on the map
     if (b.eventKey === Z4S.eventKey && b.guardGuest && !b.over && g.guardActive()) {

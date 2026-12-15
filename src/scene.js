@@ -13,7 +13,8 @@ import {zoneWorkers,drawWorker,workerCarryReady,drawDamCarry,damCarryReady,damSu
 import {foremanPhase} from './foreman.js';
 import {bossGuideDismissed,bossPierRetired,bossGuideWaiting} from './boss-guides.js';
 import { drawAnimatedSprite } from './combat-sprites.js?v=night-v1';
-import { drawLocalLight } from './scene-style.js';
+import { isPret, mapMobVisual } from './enemy-art.js';
+import { drawContactShadow, drawLocalLight } from './scene-style.js';
 import { activeTownZone } from './zone-skin.js';
 import { TOWN_DAIS, TOWN_PROP_SITES } from './town-layout.js?v=k1d';
 import { DAIS_GEOMETRY, daisWorldPoint } from './town-dais-geometry.js';
@@ -43,7 +44,7 @@ import { addZ4PoleLayers } from './z4-poles.js?v=z4-poles';
 // ระบบพิกัดเดียวกับที่เป้วาดฉากมา (SCENE.w x SCENE.h) — โค้ดย่อให้พอดี canvas ตอนวาด
 
 import { SCENE, STATIONS, SPOTS, QUEUE_LINE, ITEMS, MOB, GUARD, BUILD_TIME, REPAIR_TIME, FRONTIER, MERCHANT, ZONE_EVENTS, ZONE_ENTRY } from './data.js';
-import { img, zoneImg, drawFallbackGround, drawStandee, drawHeroWalk, drawCrewWalk, drawVerticalWalk, drawBuilding, drawSoul, drawBoat,
+import { img, zoneImg, drawFallbackGround, drawStandee, drawHeroWalk, drawCrewWalk, drawVerticalWalk, drawEnemyVerticalWalk, drawBuilding, drawSoul, drawBoat,
          drawFire, drawVignette, drawScreenVignette, drawStationShadow, footOf, rr, topOf, depthOf, bodyBoxOf, soulKey } from './art.js';
 import { buildWalk,canWalk } from './walk.js?v=k1d';
 import { walkDirection } from './walk-direction.js';
@@ -307,6 +308,20 @@ export function soulMapPosition(g, soul) {
 
 export function afterlifeWalkPosition(walk) {
   return soulWalkPosition(walk);          // ชุด 29C: หักช่วงที่วิญญาณยืนรอยมทูตมารับ (walk.delay) ออกให้แล้ว
+}
+
+export function drawMapMob(ctx, m, key, h, t, zone, reduced) {
+  if (isPret(key) && !reduced) {
+    const {moving, distance, direction, face} = actorWalkMotion(m, t, zone);
+    if (moving && (drawEnemyVerticalWalk(ctx, key, m.x, m.y, h, distance, direction)
+      || drawCrewWalk(ctx, key, m.x, m.y, h, distance, face))) return;
+    // The idle atlas faces left. Walk strips face right.
+    drawContactShadow(ctx, m.x, m.y, h);
+    if (!drawAnimatedSprite(ctx, 'foe:' + key, 'idle', m.x, m.y, h, t, -face))
+      drawStandee(ctx, key, m.x, m.y, h, t, '👹', face, false, zone, false);
+    return;
+  }
+  drawStandee(ctx, key, m.x, m.y, h, t, '👹');
 }
 
 export function render(ctx, g, t, hover, sel, cameraView = null) {
@@ -689,22 +704,26 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   // ปีศาจบนแผนที่เข้าฉากต่อสู้เสมอ; ลูกไฟใช้ได้เฉพาะในฉากต่อสู้
   // ผีวาดทับอาคารเสมอ (แต่ยังอยู่ใต้ตัวเรา) — เจ้าของเจอ 10 ก.ย. 2569 ว่ามันไปยืนหลังอาคาร
   // แล้วหายไปทั้งตัว ทั้งที่เป็นสิ่งเดียวที่ต้องรีบหาให้เจอ
-  (rescue ? [] : g.mobs).forEach((m, i) => (spot_(m.x, m.y, MOB.h * CHAR_SCALE_MAP), at(1e6 + m.y, () => {
-    if (sel && sel.kind === 'mob' && sel.key === i) ring(ctx, m.x, m.y, t, 28);
-    const d = Math.hypot(m.x - g.player.x, m.y - g.player.y);
-    const near = d <= MOB.fabReach;
-    if (near) {                                       // วงแดงเต้น ๆ บอกว่าเอื้อมถึงแล้ว
-      const q = 0.5 + 0.5 * Math.sin(t / 170);
-      ctx.strokeStyle = `rgba(224,74,47,${0.55 + q * 0.45})`; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.ellipse(m.x, m.y, 34, 12, 0, 0, 7); ctx.stroke();
-    }
-    shade(m.x, m.y, MOB.h * CHAR_SCALE_MAP, c => mapStandee(c, m.eventArt || (MOB.kinds[m.kind ?? 0] || MOB).img, m.x, m.y, MOB.h, t, '👹'));
-    // เข้าระยะปุ่มสู้แล้ว ui.js วางปุ่มจริงไว้ตรงนี้ทับอยู่ — วาดป้ายซ้ำจะได้ข้อความซ้อนกันสองชั้น
-    // จ้างยักษ์ทวารบาลแล้ว ปีศาจเป็นงานของยักษ์ ไม่มีป้ายชวนให้ผู้เล่นเข้าสู้
-    if (d <= MOB.fabReach || actorStanding(g.guard)) return;
-    tag(ctx, m.x, m.y - MOB.h * CHAR_SCALE_MAP - 8, t,
-        [m.eventKey ? '⚔️ กดเพื่อเข้าสู้' : '⚔️ เข้าใกล้เพื่อสู้', '#c8b0a8']);
-  })));
+  (rescue ? [] : g.mobs).forEach((m, i) => {
+    const visual = mapMobVisual(m), h = visual.h * CHAR_SCALE_MAP;
+    spot_(m.x, m.y, h);
+    at(1e6 + m.y, () => {
+      if (sel && sel.kind === 'mob' && sel.key === i) ring(ctx, m.x, m.y, t, 28);
+      const d = Math.hypot(m.x - g.player.x, m.y - g.player.y);
+      const near = d <= MOB.fabReach;
+      if (near) {                                       // วงแดงเต้น ๆ บอกว่าเอื้อมถึงแล้ว
+        const q = 0.5 + 0.5 * Math.sin(t / 170);
+        ctx.strokeStyle = `rgba(224,74,47,${0.55 + q * 0.45})`; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(m.x, m.y, 34, 12, 0, 0, 7); ctx.stroke();
+      }
+      shade(m.x, m.y, h, c => drawMapMob(c, m, visual.key, h, t, g.zone, reduced));
+      // เข้าระยะปุ่มสู้แล้ว ui.js วางปุ่มจริงไว้ตรงนี้ทับอยู่ — วาดป้ายซ้ำจะได้ข้อความซ้อนกันสองชั้น
+      // จ้างยักษ์ทวารบาลแล้ว ปีศาจเป็นงานของยักษ์ ไม่มีป้ายชวนให้ผู้เล่นเข้าสู้
+      if (d <= MOB.fabReach || actorStanding(g.guard)) return;
+      tag(ctx, m.x, m.y - h - 8, t,
+          [m.eventKey ? '⚔️ กดเพื่อเข้าสู้' : '⚔️ เข้าใกล้เพื่อสู้', '#c8b0a8']);
+    });
+  });
 
   // บอสเดินมาท้าสู้; แพ้แล้วเฝ้าสะพาน ชนะแล้วไปยืนที่ท่าเรือให้รีแมตช์/เปลี่ยนโซน
   if (g.bossWalk?.kind !== 'final' && !(g.zone==='th'&&g.bossCleared?.th&&!bossGuideWaiting(g)) && !bossGuideDismissed(g) && !bossPierRetired(g) && !(justice?.art?.startsWith('zone-boss')) && (g.bossWalk || g.bossGuarding?.[g.zone] || g.bossCleared?.[g.zone])) {

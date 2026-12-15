@@ -12,12 +12,12 @@ import {planBattleFormation} from '../src/battle-formation.js';
 const root = new URL('..', import.meta.url).pathname;
 const read = f => readFileSync(join(root, f), 'utf8');
 
-test('BT2: an ordinary soul is never more than 10 % taller than Boon, ghosts the same, demons a little bigger, bosses bigger again, nothing but the giants reaches 2x', () => {
+test('BT2: outside F4B encounters an ordinary soul is never more than 10 % taller than Boon, ghosts the same, demons a little bigger, bosses bigger again, nothing but the giants reaches 2x', () => {
   const boon = BATTLE_TRIM.boon;                       // Boon is the reference (Kan = 1.0)
-  for (const f of ['img/spirit4.webp', 'img/Thai/spirit-clerk-th-v2.webp', 'img/Asia/spirit-worker-asia-v2.webp', 'img/soul-poses/clerk-th-cry-v1.webp', 'img/z4-events/col-s1.webp', 'img/mob-pret.webp', 'img/mob-tanee.webp'])
+  for (const f of ['img/spirit4.webp', 'img/Thai/spirit-clerk-th-v2.webp', 'img/Asia/spirit-worker-asia-v2.webp', 'img/soul-poses/clerk-th-cry-v1.webp', 'img/z4-events/col-s1.webp', 'img/mob-tanee.webp'])
     assert.ok(foeUnits(f) <= boon * 1.10 + 1e-9, `${f} ${foeUnits(f)} must stay within 10 % of Boon`);
-  assert.ok(foeUnits('img/mob-werewolf.webp') > foeUnits('img/mob-pret.webp') && foeUnits('img/mob-werewolf.webp') <= 1.3, 'demons: a little bigger');
-  for (const f of ['img/boss-frontier-th.webp', 'img/Asia/boss-tester-asia.webp', 'img/Boss Zone1.webp', 'img/hero-boss.webp', 'img/leader-th-possessed.webp', 'img/z1-events/boss-hanuman-th.webp'])
+  assert.ok(foeUnits('img/mob-werewolf.webp') > foeUnits('img/mob-tanee.webp') && foeUnits('img/mob-werewolf.webp') <= 1.3, 'demons: a little bigger');
+  for (const f of ['img/Asia/boss-frontier-asia.webp', 'img/Asia/boss-tester-asia.webp', 'img/Boss Zone1.webp', 'img/hero-boss.webp', 'img/leader-th-possessed.webp', 'img/z1-events/boss-hanuman-th.webp'])
     assert.ok(foeUnits(f) >= 1.6 && foeUnits(f) <= 1.9, `${f} ${foeUnits(f)}: a boss, not a wall`);
   for (const f of ['img/z2-events/boss-ryujin-asia.webp', 'img/z3-events/boss-jormungandr-west.webp']) assert.equal(foeUnits(f), FOE_TIER.giant);
   assert.equal(foeUnits('img/z3-events/boss-cerberus-west.webp'), FOE_TIER.boss, 'the three-headed hound is wide: the boss tier is already as wide as it was');

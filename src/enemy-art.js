@@ -1,5 +1,17 @@
 // Enemy standees also supply portraits and turn icons. Resolve them before the
 // async manifest arrives; never request a non-existent enemy profile pose.
+import { MOB } from './data.js';
+
+// Owner image 7, crown of the outline down to the existing foot line.
+export const PRET_SCALE = 2.25;
+export const isPret = key => key === 'mob-pret' || key === 'mob-pret2';
+
+// Drawing, shade and markers share a height. Keep the encounter radius independent.
+export function mapMobVisual(m) {
+  const key = m.eventArt || MOB.kinds[m.kind ?? 0]?.img || MOB.img;
+  return { key, h:MOB.h * (isPret(key) ? PRET_SCALE : 1) };
+}
+
 const MOB_HOME = {
   'mob-gaki': 'Asia/mob-gaki-asia.webp',
   'mob-kasha': 'Asia/mob-kasha-asia.webp',

@@ -1,0 +1,60 @@
+{
+  "foe:mob-pret:idle": {
+    "src": "img/foe-combat-v1/mob-pret/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 400,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:mob-pret2:idle": {
+    "src": "img/foe-combat-v1/mob-pret2/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 400,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  }
+}

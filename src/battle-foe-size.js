@@ -2,6 +2,7 @@
 // Owner 26 Nov: "an ordinary human soul is already much bigger than the team" -> every enemy is sized from the MEASURED visible pixels of its picture
 // (transparent padding never counts), by a tier table, so a ghost is about as tall as Boon / Kan, a demon a little taller, a boss clearly taller but not a wall.
 // No pixel of any picture is touched: only the box the <img> is drawn in changes.
+import { isPret, PRET_SCALE } from './enemy-art.js';
 import { spriteKey } from './battle-facing.js';
 import { BATTLE_TRIM } from './character-scale.js';
 const BOON_TRIM = BATTLE_TRIM.boon;
@@ -9,7 +10,7 @@ const BOON_TRIM = BATTLE_TRIM.boon;
 /** Visible height of a foe in units of the team's adult height. */
 export const FOE_TIER = Object.freeze({
   human:1.00,      // souls of people, spirits, story souls and fighters who are plain humans (EV12: Khun Phaen is one of these)
-  ghost:1.00,      // ordinary ghosts and hungry ghosts: as tall as Boon / Kan
+  ghost:1.00,      // ordinary ghosts
   minion:1.10,     // small odd monsters and machines
   demon:1.25,      // demons and big animals: "a little bigger"
   brute:1.40,      // the heavy ones of a demon family
@@ -23,6 +24,7 @@ export const FOE_MAX_ASPECT = 1.5;
 export const KHUNPHAEN_UNITS = 0.965;
 
 const SPECIAL = Object.freeze({
+  'boss-frontier-th':FOE_TIER.bigBoss * 1.5,
   'boss-frontier-cyberhell':FOE_TIER.bigBoss * 1.5,
   'boss-khunphaen-th':KHUNPHAEN_UNITS,
   'boss-tester-west':FOE_TIER.human, // Eirlin uses the same adult unit as her summon.
@@ -47,8 +49,10 @@ const SPECIAL = Object.freeze({
 });
 
 /** Tier (units of the team's adult height) for one enemy picture. Unknown pictures are treated as ordinary ghosts, never as bosses. */
-export function foeUnits(src, { boss = false } = {}) {
+export function foeUnits(src, { boss = false, battleKind } = {}) {
+  if (battleKind === 'soul') return FOE_TIER.human * 1.5;
   const key = spriteKey(src).replace(/^(.*?)(-profile)$/, '$1');
+  if (isPret(key)) return PRET_SCALE;
   if (key === 'zone-boss-west' || /^boss zone3/i.test(key)) return FOE_TIER.giant;
   if (Object.hasOwn(SPECIAL, key)) return SPECIAL[key];
   if (/^(hero-boss|zone-boss|boss zone\d)/i.test(key)) return FOE_TIER.bigBoss;
