@@ -37,7 +37,7 @@ import {beginMapTravel,advanceMapTravel,finishMapTravel,skipMapTravel,cancelMapT
 import { rewardView, startRewardCount, selectedVisibleFoeId, battleStatuses, specialMoveKey } from './battle-result.js';
 import { isMeleeAction, planDash, comboEdge, planCastX, dashTiming, createDashSequence, GUAN_YU_THRUST_HEIGHTS } from './battle-dash.js';
 import {pendingBossGuideGrant,acknowledgeBossGuideGrant,bossPierRetired,bossGuideCombatant,bossGuidePoseKey} from './boss-guides.js';
-import {bossJusticeCase,bossJusticeActors,bossJusticeActive,bossJusticeStations,bossJusticeCrew,bossJusticeAnswer,interrogateBoss,mirrorBoss,sentenceBoss,releaseBoss} from './boss-justice.js';
+import {boundFrontierKey,bossJusticeCase,bossJusticeActors,bossJusticeActive,bossJusticeStations,bossJusticeCrew,bossJusticeAnswer,interrogateBoss,mirrorBoss,sentenceBoss,releaseBoss} from './boss-justice.js';
 import {workerSupplyBlocked,bindWorkersPanel,canteenPanelHtml} from './worker-ui.js';
 import {BUILD_PLAN,hireRank,recommendedHire,buildLockLabel} from './unlocks.js';
 import {mountInterrogationStyles,spiritNameHtml,keeperCurrentJob,keeperBlockLabel,keeperSuitText,keeperCaseGuideHtml,pressReaction,kanOrbHtml,bindKanClue,teamReportsHtml,bindTeamReports,onceFeedbackDismiss} from './interrogation-ui.js';
@@ -4040,9 +4040,16 @@ function niraAdviceOrbHtml(s) {
 }
 function showSitaVerdict(k) {
   const c = SITA.hearing.choices.find(x => x.k === k);
-  modal(`<div class="sita-hearing"><header><small>${esc(SITA.caseTitle)}</small><h2>${esc(SITA.hearing.name)}</h2></header>
+  const done = () => { dlg.close(); setTimeout(() => g.onChange(), 0); };
+  if (k === 'hold') {
+    pauseForDlg();
+    openDlg('intro-comic-dialog');
+    renderStoryComic(dlg, { title:SITA.caseTitle, pages:[
+      { image:SITA.art.goldenLight, title:SITA.hearing.name, line:c.lines.join('\n') }
+    ] }, done);
+  } else modal(`<div class="sita-hearing"><header><small>${esc(SITA.caseTitle)}</small><h2>${esc(SITA.hearing.name)}</h2></header>
     <div class="sita-said">${c.lines.map(l => `<p>${esc(l)}</p>`).join('')}</div><div class="row"><button class="gold" data-sita-done>ต่อ</button></div></div>`, d => {
-    d.querySelector('[data-sita-done]').onclick = () => { dlg.close(); setTimeout(() => g.onChange(), 0); };
+    d.querySelector('[data-sita-done]').onclick = done;
   }, 'sita-hearing-dialog');
   onDlgClose(() => { bgm('bgm-zone'); refresh(); });
 }
@@ -8573,7 +8580,7 @@ function openBossJustice() {
       <label>ความแรง <select data-justice-pick="intensity"><option value="">เลือกความแรง</option>${[1,2,3,4,5].map(n=>`<option value="${n}" ${selected(n,p.intensity)}>${INTENSITY[n]}</option>`).join('')}</select></label></div>
       ${c.final?'<p>คดีสุดท้ายต้องใช้กระจกวิเศษ แล้วเลือกสถานที่ ผู้คุม และความแรงสูงสุดตามที่กระจกเฉลย</p>':''}
       <button id="justice-sentence" class="gold" ${valid?'':'disabled'}>ออกหมาย · ให้ผู้คุมพาไปลงทัณฑ์</button>`;
-    dlg.innerHTML=`<div class="boss-justice-court" data-justice-phase="${c.phase}"><h2>แท่นตัดสิน · ${esc(c.name)}</h2><div style="position:relative;min-height:240px;background:linear-gradient(transparent,#160d13),url('${image}') center/cover;border:1px solid #a78143;border-radius:12px;display:flex;align-items:flex-end;justify-content:center;gap:65px;padding:24px">${c.final?'':`<img style="height:140px" src="${artUrl('hero-yama')}" alt="ยมบาทน้อย"><div style="position:relative"><img style="height:140px" src="${artUrl(c.art)}" alt="${esc(c.name)} ถูกจับมัด"><span style="position:absolute;left:10%;right:10%;top:55%;border-top:9px double #d1b798;transform:rotate(-15deg)" aria-hidden="true"></span></div><img style="height:140px" src="${artUrl('crew-nira')}" alt="นิรา">`}</div>${choices}</div>`;
+    dlg.innerHTML=`<div class="boss-justice-court" data-justice-phase="${c.phase}"><h2>แท่นตัดสิน · ${esc(c.name)}</h2><div style="position:relative;min-height:240px;background:linear-gradient(transparent,#160d13),url('${image}') center/cover;border:1px solid #a78143;border-radius:12px;display:flex;align-items:flex-end;justify-content:center;gap:65px;padding:24px">${c.final?'':`<img style="height:140px" src="${artUrl('hero-yama')}" alt="ยมบาทน้อย"><div style="position:relative"><img style="height:140px" src="${artUrl(boundFrontierKey(c) || c.art)}" alt="${esc(c.name)} ถูกจับมัด"></div><img style="height:140px" src="${artUrl('crew-nira')}" alt="นิรา">`}</div>${choices}</div>`;
     dlg.querySelector('#justice-enter')?.addEventListener('click',()=>{c.phase='trial';persist();paint();});
     dlg.querySelector('#justice-ask')?.addEventListener('click',()=>{interrogateBoss(g);persist();paint();});
     dlg.querySelector('#justice-mirror')?.addEventListener('click',()=>{mirrorBoss(g);persist();paint();});

@@ -1,6 +1,6 @@
 import {INTENSITY_NAME as INTENSITY} from './data.js';
 import {getLang} from './i18n.js';
-import {bossJusticeCase,bossJusticeStations,bossJusticeCrew,bossJusticeAnswer,bossArenaTrial,interrogateBoss,mirrorBoss,sentenceBoss} from './boss-justice.js';
+import {boundFrontierKey,bossJusticeCase,bossJusticeStations,bossJusticeCrew,bossJusticeAnswer,bossArenaTrial,interrogateBoss,mirrorBoss,sentenceBoss} from './boss-justice.js';
 
 export const FINAL_BOUND_SPRITE='img/boss-justice/final-bound-sprite-v1.webp';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -17,6 +17,8 @@ export function finalCourtModel(g) {
 export function finalCourtMarkup(g,{panel=null,prompt=false,assets}) {
   const m=finalCourtModel(g);if(!m)return '';
   const {c,stations,crew,answer,ready}=m,p=c.pick,shown=c.mirror;
+  const bound = boundFrontierKey(c);
+  const suspect = c.final ? FINAL_BOUND_SPRITE : bound ? `img/${bound}.webp` : assets.foe;
   const station=stations.find(s=>s.def.k===p.station),keeper=crew.find(v=>v.k===p.crew);
   const answerStation=stations.find(s=>s.def.k===answer.station),answerKeeper=crew.find(v=>v.k===answer.crew);
   const choice=({kind,key,label,src,revealed=false,selected=false})=>`<button type="button" class="orb-choice${revealed?' is-revealed':''}" data-justice-choice="${kind}" data-value="${esc(key)}" aria-pressed="${selected}" aria-label="${esc(label+(revealed?' · กระจกเฉลย':''))}">${image(src)}<b>${esc(label)}</b>${revealed?'<span class="reveal-mark" aria-hidden="true">✓</span>':''}</button>`;
@@ -33,7 +35,7 @@ export function finalCourtMarkup(g,{panel=null,prompt=false,assets}) {
   return `<div class="hud trial-hud trial-comment8 final-boss-court" data-justice-phase="${esc(c.phase)}" style="background-image:url('${esc(assets.background)}')">
     <div class="cam-world" style="background-image:url('${esc(assets.background)}')"><div class="hud-stage cam-stage-box">
       <div class="fig you" data-cam="you">${image(assets.hero,'ยามา')}<span class="nm">ยามา</span></div>
-      <div class="fig foe bound-boss" data-cam="suspect">${image(c.final?FINAL_BOUND_SPRITE:assets.foe,trojan?testimony.name:`${c.name} แพ้แล้วและถูกจับมัด`)}<span class="nm">${trojan?esc(testimony.name):`${esc(c.name)} · ถูกพันธนาการ`}</span></div>
+      <div class="fig foe bound-boss" data-cam="suspect">${image(suspect,trojan?testimony.name:`${c.name} แพ้แล้วและถูกจับมัด`)}<span class="nm">${trojan?esc(testimony.name):`${esc(c.name)} · ถูกพันธนาการ`}</span></div>
     </div></div><div class="hud-scrim"></div>
     <span class="corner-tick tl"></span><span class="corner-tick tr"></span><span class="corner-tick bl"></span><span class="corner-tick br"></span>
     <div class="top-left-icons"><button class="trial-pause" data-justice-pause aria-label="หยุด">${image('img/ui/icon-pause.webp?v=dr1b1-icons')}</button><button class="icon-settings-mini" data-arena-settings aria-label="ตั้งค่า">${image('img/ui/icon-setting2.webp?v=dr1b1-icons')}</button></div>

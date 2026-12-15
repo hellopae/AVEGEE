@@ -7,7 +7,7 @@ import { fromRae } from './z3d-cases.js';
 const A = n => `img/z4-events/${n}.webp`;
 export const Z4T = Object.freeze({ eventKey:'cyberBreach', runStory:'z4-troj-run', preStory:'z4-troj-pre', joinStory:'z4-wat-join', guardNotice:'z4-wat-guard' });
 export const Z4T_ART = Object.freeze({ assist:A('cut-wat-assist'), guard:'guard-watson03', guardProfile:A('guard-watson03-profile'),
-  toDais:A('cut-frontier-boss-to-dais-cyberhell'), punished:A('cut-frontier-boss-punished-cyberhell'), released:A('cut-frontier-boss-released-cyberhell'),
+  toDais:A('cut-frontier-boss-to-dais-cyberhell-bound'), punished:A('cut-frontier-boss-punished-cyberhell'), released:A('cut-frontier-boss-released-cyberhell'),
 });
 const L2 = (th, en) => ({ th, en });
 const N = RAW_Z4C_NOTICES;

@@ -771,6 +771,16 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       }
       ctx.restore();
     };
+    if (def.k === 'dab' && room.crew) {
+      const [x, y] = room.crew; // same foot anchor as the sword-training label
+      acts.push({ y, fn: () => {
+        const pedestal = img('asipatta-f4c/training');
+        if (!pedestal) return;
+        const h = U * CREW_H, w = h * pedestal.naturalWidth / pedestal.naturalHeight;
+        drawContactShadow(ctx, px(x), py(y) - h * .04, h * 1.45);
+        ctx.drawImage(pedestal, px(x) - w / 2, py(y) - h, w, h);
+      } });
+    }
     // ---- คนทั้งห้อง เรียงจากหลังมาหน้า ----
     for (const a of room.souls || []) acts.push({y:a[1] + (def.k === 'ngiw' ? 0.001 : 0),fn:()=>drawSchoolProps(ctx,def.k,px(a[0]),py(a[1]),U,g.zone)});
     (st ? st.slots : []).forEach((sl, i) => {
@@ -779,7 +789,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       acts.push({ y: a[1], fn: () => {
         const x = px(a[0]), y = py(a[1]);
         // F2 ข้อ 5: กระทะทองแดง — วิญญาณยืนในกระทะ มีไฟลุกใต้ตัว (src/pot-souls.js) · แท่นเดิมเหลือไว้เป็นจุดวางชื่อ/หลอดความคืบหน้า
-        drawSchoolProps(ctx,def.k,x,y,U,g.zone);
+        if (def.k !== 'dab') drawSchoolProps(ctx,def.k,x,y,U,g.zone);
         const pot = def.k === 'krata' ? potLayout(bgSrc) : null;
         // These offsets are measured on the three Thai vessels and the freezer doors.
         const staged = g.zone === 'th' && (pot || def.k === 'lokan') && i < 3;

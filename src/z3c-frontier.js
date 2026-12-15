@@ -6,7 +6,7 @@ export const Z3_FRONTIER = Object.freeze({ eventKey:'westVampireBreach', hypnosi
   freezeNotice:'z3-frozen', powerNotice:'z3-hypno-gift', guardNotice:'z3-vh-guard-notice', daisNotice:'z3-valdric-to-dais', manorNotice:'z3-valdric-manor' });
 export const Z3_FRONTIER_ART = Object.freeze({
   freeze:A('cut-freeze-west-v2'), frontier:A('cut-vh-frontier-west'), hypnosisV1:'img/frontier-west-hypnosis-v1.webp', hypnosisV2:'img/frontier-west-hypnosis-v2.webp', down:A('cut-valdric-down-west'), guard:A('cut-vh-guard-west'),
-  toDais:A('cut-frontier-boss-to-dais-west'), punished:A('cut-frontier-boss-punished-west'), released:A('cut-frontier-boss-released-west'),
+  toDais:A('cut-frontier-boss-to-dais-west-bound'), punished:A('cut-frontier-boss-punished-west'), released:A('cut-frontier-boss-released-west'),
   vhGuard:'guard-vanhelsing-west', vhProfile:A('guard-vanhelsing-west-profile') });
 
 /** N5-1 (event alert, replaces the old vampire alert) · N5-2' (wave banners) · N5-3 (boss banner) */

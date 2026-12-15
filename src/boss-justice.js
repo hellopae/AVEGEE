@@ -184,13 +184,18 @@ export function completeBossJusticeStory(g,key) {
   if(c?.arena&&c.phase==='capture'&&key===arenaStories(c).toDais)c.phase='dais';
   if(c?.arena&&c.phase==='aftermath'&&key===arenaStories(c).released)releaseBoss(g);
 }
+// A captive uses a separate standee. Keep the encounter art on the saved docket.
+export function boundFrontierKey(c) {
+  return !c.final && (c.arena || c.art === `boss-frontier-${c.zone}`) && Object.hasOwn(ARENA_STORIES, c.zone)
+    ? `boss-justice/frontier-bound-${c.zone}` : null;
+}
 export function bossJusticeActors(g) {
   const c=bossJusticeCase(g);if(!c||c.zone!==g.zone||['capture','aftermath','released'].includes(c.phase))return [];
   let p=c.dais,moving=false;
   if(c.phase==='escort'){p=pointAtDistance(c.path,pathLength(c.path)*Math.min(1,c.elapsed/c.escortDuration));moving=true;}
   if(['punishment','sentenceScene'].includes(c.phase))p=c.path.at(-1);
   if(c.phase==='return'){p=pointAtDistance(c.returnPath,pathLength(c.returnPath)*Math.min(1,c.elapsed/c.returnDuration));moving=true;}
-  const actors=[{id:'justice-boss',x:p[0],y:p[1],art:c.art,sourceZone:c.zone,name:`${c.name} · ถูกพันธนาการ`,bound:true,moving}];
+  const actors=[{id:'justice-boss',x:p[0],y:p[1],art:boundFrontierKey(c) || c.art,sourceZone:c.zone,name:`${c.name} · ถูกพันธนาการ`,bound:true,moving}];
   if(c.pick.crew)actors.push({id:'justice-keeper',x:p[0]+38,y:p[1]-15,art:`crew-${c.pick.crew}`,name:g.crewOf(c.pick.crew)?.name||'ผู้คุม',moving,sourceZone:c.zone});
   if(['dais','trial'].includes(c.phase))actors.push({id:'justice-nira',x:c.dais[0]+75,y:c.dais[1]-20,art:'crew-nira',name:'นิรา · บันทึกคำตัดสิน',sourceZone:c.zone});
   return actors;

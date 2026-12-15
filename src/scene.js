@@ -618,7 +618,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
       const walked = actor.moving && justiceMotion?.moving && !reduced &&
         drawVerticalWalk(cx, actor.art, actor.x, actor.y, h, justiceMotion.distance, justiceMotion.direction, actor.sourceZone);
       if (!walked) drawStandee(cx,actor.art,actor.x,actor.y,h,t,'⚖️',actor.art==='crew-nira'?-1:1,!!actor.moving,actor.sourceZone);
-      if(actor.bound){
+      if(actor.bound && actor.art === justice.art){
         cx.save();cx.strokeStyle='#dfbf78';cx.lineWidth=3.5;cx.setLineDash([5,2]);
         for(const slope of [-1,1]){cx.beginPath();cx.moveTo(actor.x-h*.2,actor.y-h*(slope<0?.48:.62));cx.lineTo(actor.x+h*.2,actor.y-h*(slope<0?.62:.48));cx.stroke();}
         cx.restore();

@@ -111,6 +111,7 @@ export const SITA = Object.freeze({
     portrait:'img/z1-events/soul-sita-th-profile.webp',  // hearing card
     hanumanSprite:'img/z1-events/boss-hanuman-th.webp',
     hanumanPortrait:'img/z1-events/boss-hanuman-th-profile.webp',
+    goldenLight:'img/z1-events/cut-sita-golden-light-th.webp',
     descend:'img/z1-events/cut-hanuman-descends-th.webp',
     yield:'img/z1-events/cut-hanuman-yields-th.webp',
     phantom:'img/z1-events/cut-sita-phantom-ledger-th.webp',
@@ -353,7 +354,7 @@ export const BREACH_ART = Object.freeze({
   // (narrative-cutscenes.js frontierIntroduction). When v19 arrives: save it over frontier-th-intro-v1.webp, or change the name there.
   intro:'img/frontier-th-intro-v1.webp',
   guardJoins:'img/z1-events/cut-guard-joins-th.webp',
-  toDais:'img/z1-events/cut-frontier-boss-to-dais-th.webp',
+  toDais:'img/z1-events/cut-frontier-boss-to-dais-th-bound.webp',
   punished:'img/z1-events/cut-frontier-boss-punished-th.webp',
   released:'img/z1-events/cut-frontier-boss-released-th.webp',
   caveInterior:{ th:'img/z1-events/bg-cave-th.webp', asia:'img/z1-events/bg-cave-asia.webp', west:'img/z1-events/bg-cave-west.webp' },

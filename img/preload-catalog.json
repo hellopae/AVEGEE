@@ -1,5 +1,6 @@
 {
   "shared": [
+    "img/asipatta-f4c/training.webp",
     "img/minigames/thorn-platform-v2.webp",
     "img/minigames/sword-log-v1.webp",
     "img/cover-fx/lava-v4-mask.png",
@@ -194,6 +195,10 @@
   ],
   "zones": {
     "th": [
+      "img/boss-justice/frontier-bound-th.webp",
+      "img/z1-events/cut-frontier-boss-to-dais-th-bound.webp",
+      "img/asipatta-f4c/sword.webp",
+      "img/z1-events/cut-sita-golden-light-th.webp",
       "img/BG-Dab.webp",
       "img/BG-Krajok.webp",
       "img/BG-Krata.webp",
@@ -396,6 +401,8 @@
       "img/boss-guide/th-gift-v1.webp"
     ],
     "asia": [
+      "img/boss-justice/frontier-bound-asia.webp",
+      "img/z2-events/cut-frontier-boss-to-dais-asia-bound.webp",
       "img/krata-minigame/plerng-asia-training-v2.webp",
       "img/Asia/BG-Dab-asia.webp",
       "img/Asia/BG-Frontier-asia.webp",
@@ -579,6 +586,8 @@
       "img/frontier-route/tree-maple-v2.webp"
     ],
     "west": [
+      "img/boss-justice/frontier-bound-west.webp",
+      "img/z3-events/cut-frontier-boss-to-dais-west-bound.webp",
       "img/krata-minigame/plerng-west-training-v2.webp",
       "img/West/BG-Dab-west.webp",
       "img/West/BG-Frontier-west.webp",
@@ -765,7 +774,8 @@
       "img/town-district/house-right-two-west-v1.webp"
     ],
     "cyberhell": [
-      "img/z4-events/cut-frontier-boss-to-dais-cyberhell.webp",
+      "img/boss-justice/frontier-bound-cyberhell.webp",
+      "img/z4-events/cut-frontier-boss-to-dais-cyberhell-bound.webp",
       "img/z4-events/cut-frontier-boss-punished-cyberhell.webp",
       "img/z4-events/cut-frontier-boss-released-cyberhell.webp",
       "img/krata-minigame/plerng-cyberhell-training-v2.webp",

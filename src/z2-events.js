@@ -27,7 +27,7 @@ const LIAN_INTRO = 'img/Asia/Intro-Boss-Zone2-asia.webp';
 /** Where the art lives: every picture is its own file under a stable name - a real drawing saved over a placeholder needs no code change. */
 export const Z2_ART = Object.freeze({
   wukongArrives:A('cut-wukong-arrives-asia'), wukongYields:A('cut-wukong-yields-asia'), apePhantom:A('cut-ape-phantom-ledger-asia'), wukongReturns:A('cut-wukong-returns-asia'),
-  toDais:A('cut-frontier-boss-to-dais-asia'), punished:A('cut-frontier-boss-punished-asia'), released:A('cut-frontier-boss-released-asia'),
+  toDais:A('cut-frontier-boss-to-dais-asia-bound'), punished:A('cut-frontier-boss-punished-asia'), released:A('cut-frontier-boss-released-asia'),
   satoriAsk:A('cut-satori-ask-asia'), satoriFarewell:A('cut-satori-farewell-asia'), guardTest:A('cut-guard-test-asia'),
   wukongSweep:A('cut-wukong-sweep-asia'), wukongClone:'boss-wukong-clone-asia',
   shacklePair:A('prop-shackle-pair-asia'), cupFlame:A('prop-cup-flame-asia'), emptyGranary:A('prop-empty-granary-asia'),
