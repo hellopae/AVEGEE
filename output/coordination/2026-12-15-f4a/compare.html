@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F4A · ภาพตรวจใน Brave</title>
+<style>
+body{margin:auto;max-width:1800px;padding:1.5em;background:#171216;color:#eee;font:16px/1.6 system-ui,sans-serif}
+h1,h2{color:#ffd488}h2{border-top:1px solid #574643;padding-top:1em}
+section{display:grid;gap:1em;grid-template-columns:repeat(2,minmax(0,1fr))}
+figure{margin:0;display:flex;flex-direction:column}a{display:grid;place-items:center;background:#080609;flex:auto}
+img{width:100%;max-height:72vh;object-fit:contain}figcaption{padding:.4em 0}
+@media(max-width:750px){section{grid-template-columns:1fr}}
+</style>
+<h1>F4A · เปรียบเทียบภาพในเกม</h1>
+<p>ภาพก่อนแก้จาก 792ed439 และหลังแก้จาก worktree นี้ คลิกที่ภาพเพื่อเปิดขนาดจริง ภาพทั้งหมดเก็บไว้ในเครื่อง</p>
+<main></main>
+<script>
+const main=document.querySelector('main');
+function group(title,entries){
+  const h=document.createElement('h2'),s=document.createElement('section');
+  h.textContent=title;main.append(h,s);
+  for(const [name,label] of entries){
+    const f=document.createElement('figure'),cap=document.createElement('figcaption'),a=document.createElement('a'),img=new Image();
+    cap.textContent=label;img.alt=label;img.loading='lazy';img.src=a.href=name+'.png';a.append(img);f.append(cap,a);s.append(f);
+  }
+}
+function pair(title,...names){
+  group(title,names.flatMap(([key,note])=>[['before-'+key,'ก่อน · '+note],['after-'+key,'หลัง · '+note]]));
+}
+pair('EV8 · ทัณฑสูรที่ชายแดน',['EV8-entry','เข้าชายแดน'],['EV8-back','กลับชายแดนจากนิรา'],['EV8-start','กลับไปป้องกันชายแดน']);
+pair('UI20 · นิราบนแถบเตรียมตัว',['UI20-alert','หนุมานลงมาแล้ว'],['UI20','กดนิรา'],['UI20-return','ปิดหน้าต่าง']);
+pair('MN15c และ RM15 · ประตูสวรรค์',['MN15c-RM15','กำหนดลมหายใจ']);
+group('MN15c · ผลหลังควบคุมจังหวะวงในชุดทดสอบ',[['after-MN15c-mouse-5','คลิกเมาส์'],['after-MN15c-key-5','Space และ Enter']]);
+pair('EV14 · โหลดเซฟเก่าหลังชนะบอส',['EV14','ไม่มีโรงอาหารบันทึกไว้']);
+group('EV14 · ปลดล็อกและสั่งสร้าง',[['after-EV14-notice','ประกาศปลดล็อก'],['after-EV14-lot','เดินมาที่จุดว่าง'],['after-EV14-build','กด E'],['after-EV14-ordered','ยืนยันสร้าง']]);
+pair('EV6b · เดินถึงเปรต',['EV6b','อยู่ในระยะเริ่มสู้']);
+pair('UI13 · แท่นตัดสินโซนไทย',['UI13-receipt','สรุปรางวัล']);
+pair('UI2 · ป้ายล็อก',['UI2-E-sawan','ประตูสวรรค์และแถบ E'],['UI2-E-lokan','โลกันตนรกและแถบ E'],['UI2-lan','ลานตรากตรำ'],['UI2-krajok','หอส่องกรรม']);
+pair('UI1b และ MP1a · ป่าดาบ',['MP1a-UI1b','ป้ายฝึกวิชาดาบ'],['MP1a-training','เริ่มฝึกจากป้าย']);
+pair('BT23b · ฐานนี้เอาข้อความออกแล้วใน TV5-R1a',['BT23b','อรุณเดช'],['BT23b-action','ระหว่างการโจมตี']);
+pair('TX18 · หนุมาน',['TX18','หน้าที่สอง']);
+const frames=(part,n,dt)=>Array.from({length:n},(_,i)=>[part+'-'+String(i+1).padStart(2,'0'),(part==='sit'?'เดินและนั่ง':'ลุกและก้าวลง')+' · '+(i+1)*dt+' ms']);
+group('RM15a/b · ยามาเดิน นั่ง ลุก และเดินต่อ',[['00','ก่อนเดิน'],...frames('sit',15,200),['seated','นั่งบนเบาะ'],...frames('rise',12,100),['stand','ยืนข้างเบาะ'],['walk','เดินต่อได้']].map(([id,label])=>['after-RM15-'+id,label]));
+</script>
+</html>

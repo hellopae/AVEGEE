@@ -2721,7 +2721,7 @@ const API = {
 
       if (this.huntMob && !this.guardActive() && Math.hypot(m.x - P.x, m.y - P.y) < MOB.fabReach) {
         this.huntMob = false;
-        P.path = null; P.tx = null; // หยุดที่ระยะปุ่มสู้ รอผู้เล่นกดเข้าฉาก
+        P.path = null; P.tx = null; // หยุดเมื่อถึงระยะเข้าสู้
       }
     }
     // ความเสียหายคงอยู่หลังไล่เปรต เพื่อให้เรียกทัณฑ์มาซ่อมได้
@@ -3024,7 +3024,7 @@ const API = {
       if (n.d <= MOB.fabReach) return false;
       if (this.walkTo(n.m.x, n.m.y, true)) {
         this.huntMob = true;
-        this.log('เดินเข้าไปหาเปรต — ถึงระยะแล้วกดเข้าฉากต่อสู้', 'act');
+        this.log('เดินเข้าไปหาเปรต — ถึงระยะแล้วเข้าสู้', 'act');
         return true;
       }
       this.log('เปรตตนนั้นอยู่ฝั่งที่เดินไปไม่ถึง — รอให้มันเดินเข้ามาก่อน', 'bad');
@@ -3945,6 +3945,7 @@ const API = {
       this.guard = actorFromLegacy({ x:GUARD_POST[0], y:GUARD_POST[1], ...(this.guardReserve || {}) }, 'th', 'guard');
       this.guard.breachGuest = true; syncRoster(this);
     }
+    this.eventMapClosed['th:frontierBreach'] = true;
     this.zoneEvents.th.frontierBreach = 'active';
     this.fights++;
     this.battle = prepareBattle({ kind:'frontierBreach', zone:'th', wave:1, pendingWave:null,
@@ -5143,7 +5144,11 @@ const API = {
     }
     if (B.over === 'win' && !this.isFinalBattle(B)) {
       recordBossGuideWin(this,B);
-      if(queueBossJustice(this,B))this.save();
+      if (queueBossJustice(this,B)) {
+        // The reward opens after the hearing. Leave the current town visible behind it.
+        if (B.summary) B.summary.background = null;
+        this.save();
+      }
     }
     // ชุด 28B — ตั้งก่อน onChange ทุกทางออกของฟังก์ชันนี้ ui.js จะเด้งหน้าต่างรางวัลจากค่านี้ (หลังเรื่องราว/พลังใหม่)
     this.pendingReward = B.over === 'win' && B.summary ? B.summary : null;
@@ -6404,10 +6409,7 @@ API.restore = function (d) {
     v.orders=[];
   }
   for(const c of Object.values(this.roster)){c.cook=false;delete c.cookX;delete c.cookY;}
-  // Legacy kitchens were implicit in every visited branch once workers unlocked.
-  if(!d.canteenVersion&&(d.zoneEvents?.th?.frontierBreach==='cleared'||d.bossCleared?.th||this.workerState.workers.length)){
-    for(const list of [d.stations,...Object.values(d.zoneSave||{}).map(z=>z.stations)])if(list&&!list.some(s=>s.k==='canteen'))list.push({k:'canteen',build:0,slots:[]});
-  }
+  // Only saved stations represent construction. Unlocking workers never builds a kitchen.
   const support=d.interrogationSupport||{};
   this.interrogationSupport={version:1,
     insights:Number.isFinite(support.insights)?Math.max(0,Math.min(3,Math.floor(support.insights))):0,

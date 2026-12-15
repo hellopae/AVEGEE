@@ -1198,7 +1198,7 @@ function drawAtk() {
   if (btn.hidden) return;
   const [label, color] = near
     ? [`⚔️ กดเพื่อเข้าสู้ (${g.mobs.length})`, 'var(--destructive)']
-    : [`🏃 เดินไปหาเปรต (${g.mobs.length}) แล้วกดเข้าสู้`, 'var(--muted-foreground)'];
+    : [`🏃 เดินไปหาเปรต (${g.mobs.length})`, 'var(--muted-foreground)'];
   btn.textContent = label;
   btn.style.color = color;
   fab.textContent = near ? '⚔️ กดเพื่อเข้าสู้' : '🏃 ไปหาเปรต';
@@ -1571,6 +1571,13 @@ function updateMobFab() {
   if (g.over || g.battle || dlg.open || g.guardActive() || !g.mobs.length) return gone();
   const n = g.nearestMob();
   if (!n || n.d > MOB.fabReach) return gone();
+  // Scripted raiders still need their story / preparation dialog.
+  if (started && !n.m.eventKey && !n.m.dungeonToken && !g.paused && !g.pendingRecovery &&
+      !g.pendingReward && !g.mapTravel && !storyPlaying && !bossJusticeActive(g) && !westRescuePending(g)) {
+    gone();
+    fightMob(n);
+    return;
+  }
   let f = ov.querySelector('.mobfab');
   if (!f) {
     f = document.createElement('button');
@@ -1822,7 +1829,7 @@ function updateTownHud(now) {
   const hideAction = !action || action.kind==='interaction' && action.target.kind==='harbour';
   if (townActionButton.hidden !== hideAction) townActionButton.hidden = hideAction;
   if (!hideAction) {
-    const label=action.kind==='build' ? (g.buildLocked(action.target.k) ? `🔒 ${action.target.name} · ${buildLockHint(action.target.k)}` : `${g.recommendedBuild()===action.target.k ? '★ ' : ''}${t('town.build')} · ${action.target.name}`)
+    const label=action.kind==='build' ? (g.buildLocked(action.target.k) ? `🔒 ${action.target.name}` : `${g.recommendedBuild()===action.target.k ? '★ ' : ''}${t('town.build')} · ${action.target.name}`)
       : action.kind==='frontier' ? t('town.frontier')
       : [action.target.label,STATIONS.find(s=>s.k===action.target.key)?.name].filter(Boolean).join(' · ');
     if (label !== townActionLabel) {
@@ -1924,7 +1931,7 @@ function openEventAlert(key, title, description, art, action, start, raider = fa
       dlg.addEventListener('close', h);
     };
     d.querySelector('[data-event-prep="merchant"]')?.addEventListener('click', () => visit(openMerchant));
-    d.querySelector('[data-event-prep="nira"]')?.addEventListener('click', () => visit(openNiraOffice));
+    d.querySelector('[data-event-prep="nira"]')?.addEventListener('click', () => visit(openTeamManage));
     bindPrepItems(d, 'bag', reopen);
   }, 'event-alert');
   onDlgClose(() => {
@@ -4242,12 +4249,14 @@ function openFrontier(fromWalk = false, breachArg = null, introSeen = false, app
   };
   paint();
   openDlg('frontier');
+  if (fromWalk) onDlgClose(() => openFrontierWalk()); // Esc / system close
 }
 
 /** แผนที่ชายแดน — เดินสำรวจ + เลือกศัตรูเข้าสู้เอง (ข้อ A ชุด 14)
  *  ทีมที่จัดไว้จาก openFrontier() ใช้ต่อเนื่องทั้งเซสชัน ไม่ต้องกลับไปจัดใหม่ทุกครั้งที่ชนะ/แพ้หนึ่งตัว
  *  ชนะ/แพ้แต่ละครั้ง → กลับมาหน้านี้ต่อ (ไม่ใช่แผนที่โซน) จนกว่าจะกด "กลับแผนที่โซน" เอง */
-function openFrontierWalk(invasionKey = null) {
+// Returning from Nira, a menu or a lost fight must reopen the pending invasion session.
+function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending()?.key) {
   if (g.returnGuardAtGate()) { openReturnGuard(); return; }
   pauseForDlg();
   let myGen = -1;
@@ -5106,7 +5115,7 @@ function openBattle(after) {
       squadMembers.sort((a, z) => order.indexOf(a.id) - order.indexOf(z.id)); }
     // แก้รอบ 1 ข้อ C ชุด 13 คุณเป้ 26 ก.ย. 2569 — 3 ปุ่มตามใบงานเป๊ะ: พ่อค้านรก/นิรา/กินหีบยา
     // กดได้ทุกปุ่ม ลำดับไหนก็ได้ หลายครั้งก็ได้ (ไม่ใช่ครั้งเดียวเหมือนของเดิม) เปิดหน้าต่างเดิมที่มีอยู่แล้ว
-    // (openMerchant/openNiraOffice ใช้ <dialog> ใบเดียวกับฉากต่อสู้ — ปิดแล้วตัวเฝ้า battleUI ที่ท้ายไฟล์
+    // (openMerchant/openTeamManage ใช้ <dialog> ใบเดียวกับฉากต่อสู้ — ปิดแล้วตัวเฝ้า battleUI ที่ท้ายไฟล์
     // เปิดฉากเตรียมศึกกลับให้เองอัตโนมัติภายใน 400ms ไม่ต้องเขียน callback พิเศษ ดูคอมเมนต์ตรง
     // setInterval บนสุดของไฟล์ "ถึงปิดไป ตัวเฝ้าก็เปิดกลับให้อยู่ดีถ้าฉากยังไม่จบ")
     const rest = g.zoneEventRestReady() && !phase;
@@ -5535,7 +5544,7 @@ function openBattle(after) {
     // เพราะ battle ยังไม่จบ (b.over ยังเป็น null) ตัวเฝ้า battleUI ที่ท้ายไฟล์เปิดฉากนี้กลับให้เองอัตโนมัติ
     // ทันทีที่ merchant/nira ปิด (เหมือนที่คอมเมนต์บนสุดของไฟล์อธิบายไว้แล้วสำหรับกรณีทั่วไป)
     dlg.querySelector('[data-event-prep="merchant"]')?.addEventListener('click', () => openMerchant());
-    dlg.querySelector('[data-event-prep="nira"]')?.addEventListener('click', () => openNiraOffice());
+    dlg.querySelector('[data-event-prep="nira"]')?.addEventListener('click', () => openTeamManage());
     bindPrepItems(dlg, 'prep', () => { paint(); refresh(); });
     dlg.querySelector('[data-prep-pause]')?.addEventListener('click', () => openPause(true));
     dlg.querySelector('[data-prep-hide]')?.addEventListener('click', () => { prepHidden = true; paint(); });
@@ -7775,11 +7784,14 @@ function openStation(k, emergency = false, atPractice = false) {
     const N = dlg.querySelector('#st-npc');
     if (N && R) {
       const tags = [];
-      if (['ngiw','dab'].includes(k) && room.crew) {
+      if (k === 'dab' && room.crew) {
+        const [ax,ay] = R.anchor(...room.crew,R.crewHeight+.025);
+        tags.push({id:'sword-training',ax,ay,pos:'above',label:'ฝึกวิชาดาบ',disabled:mgOpen});
+      } else if (k === 'ngiw' && room.crew) {
         const at = st.crewK === 'dam' ? room.guard || [room.crew[0]+.13,room.crew[1]] : room.crew;
         const [ax,ay] = R.anchor(...at,R.crewHeight+.025);
         const damHere = residentPresent(g, k);   // T3/1 (G6): Dam is drawn here only while he is free - the button follows him
-        tags.push({id:'sword-training',ax,ay,pos:'above',label:k==='ngiw'?'ฝึกฟันดาบ':'ฝึกวิชาดาบ',hint:damHere?'คุยกับดำ · เพิ่มพลังดาบ':`${crewName(g.crewOf('dam'),g.zone)}ไม่อยู่ที่นี่ตอนนี้`,keep:true,disabled:mgOpen||!damHere});
+        tags.push({id:'sword-training',ax,ay,pos:'above',label:'ฝึกฟันดาบ',hint:damHere?'คุยกับดำ · เพิ่มพลังดาบ':`${crewName(g.crewOf('dam'),g.zone)}ไม่อยู่ที่นี่ตอนนี้`,keep:true,disabled:mgOpen||!damHere});
       }
       if (room.practice) {
         const [ax,ay] = R.anchor(...room.practice.prop,.035);
@@ -8009,13 +8021,16 @@ function openStation(k, emergency = false, atPractice = false) {
     if(mgOpen||!drills[k]||!stationHere())return;
     const zone=g.zone,station=stationHere(),def=drills[k],ov=dlg.querySelector('#mg-ov'),reason=drillStatus(g,k);
     const prizes={krajok:'ตะเกียงวิเศษ +1 Lv / Lamp level',sawan:'ยามา Max MP +3',lan:'Max HP +5 ทั้งทีม / All allies',lokan:'ประสานพิพากษา +5% / Team Judgment'};
-    if (k === 'sawan') drawerMode = null;
+    const meditate = k === 'sawan';
+    if (meditate) drawerMode = null;
     mgOpen=true; R.lock(true); ov.hidden=false; ov.classList.add('mg-train','station-scene');
-    if (k === 'sawan') panels();
+    if (meditate) {
+      panels();
+      ov.classList.add('approaching');
+      R.meditate(() => { if (alive()) ov.classList.remove('approaching'); });
+    }
     if(k === 'lokan') ov.style.background = 'center / cover no-repeat url("'+stBg(k)+'")';
     ov.style.setProperty('--room-image','url("'+stBg(k)+'")');
-    ov.style.setProperty('--sit-image','url("'+artUrl('hero-yama-sit')+'")');
-    ov.style.setProperty('--guide-image','url("'+artUrl('crew-boon')+'")');
     ov.innerHTML='<div class="mg-head"><b>'+esc(def.name)+'</b><button class="mg-x" type="button">✕ '+esc(t('room.close'))+'</button></div><div class="mg-stage"></div>';
     const stage=ov.querySelector('.mg-stage');
     const rank=k==='krajok'?LAMP.lampSlotCount(g):drillRank(g,k)+(k==='lokan'?1:0);
@@ -8026,10 +8041,21 @@ function openStation(k, emergency = false, atPractice = false) {
     ov.querySelector('.mg-head').prepend(pause);
     pause.onclick=()=>{paused=!paused;pause.textContent=paused?'เล่นต่อ / Resume':'พัก / Pause';};
     const alive=()=>!closed&&mine()&&zone===g.zone&&g.stations.includes(station);
+    let rising=false;
+    const unlock=()=>{
+      rising=false;
+      if(closed && mine()){mgOpen=false;R.lock(false);panels();}
+    };
+    const rise=()=>{
+      rising=true;
+      R.standFromMeditation(unlock);
+    };
     const close=()=>{
       if(closed)return;
-      closed=true;stop?.();ov.hidden=true;if(k==='lokan') ov.style.removeProperty('background');ov.classList.remove('mg-train','station-scene');minigameQuit=null;mgOpen=false;
-      if(mine()){R.lock(false);panels();}
+      closed=true;stop?.();ov.hidden=true;if(k==='lokan') ov.style.removeProperty('background');
+      ov.classList.remove('mg-train','station-scene','approaching');minigameQuit=null;
+      if(meditate && !settled && mine())rise();
+      else if(!rising)unlock();
     };
     minigameQuit=close;ov.querySelector('.mg-x').onclick=close;
     if(reason){const p=document.createElement('p');p.textContent=reason;stage.append(p);return;}
@@ -8040,13 +8066,17 @@ function openStation(k, emergency = false, atPractice = false) {
       stop=playDrill(stage,k,alive,result=>{
         if(settled||!alive())return;
         settled=true;pause.hidden=true;
+        if(meditate)rise();
         const {prize,message}=result.completed?saveDrillWin(g,k):{prize:'',message:''};
         if(prize)sfx('gong');
         stage.replaceChildren();
         if(prize&&k==='krajok'){lightMirrorRoom();stage.style.background='radial-gradient(ellipse,#986527,#392417 65%,#241823)';const lanterns=document.createElement('p');lanterns.style.cssText='text-align:center;font-size:2.5rem';lanterns.textContent='🏮　🏮　🏮';stage.append(lanterns);}
-        const p=document.createElement('p');p.setAttribute('role','status');p.textContent=message||'ยังไม่ผ่าน · ลองอีกครั้งได้ / Try again';stage.append(p);
+        const p=document.createElement('p');
+        p.setAttribute('role','status');
+        p.textContent=(meditate && result.completed ? '5/5 · ' : '')+(message||'ยังไม่ผ่าน · ลองอีกครั้งได้ / Try again');
+        stage.append(p);
         const back=document.createElement('button');back.type='button';back.textContent='กลับห้อง / Return';back.onclick=close;stage.append(back);
-      },close,k==='krajok'?{treasure:mirrorCharge?.placedItem()}:{zone,hero:heroFace(),left:artUrl('crew-kan'),right:artUrl('crew-nira')},()=>paused);
+      },close,k==='krajok'?{treasure:mirrorCharge?.placedItem()}:{zone,breathPose:R.breathPose,hero:heroFace(),left:artUrl('crew-kan'),right:artUrl('crew-nira')},()=>paused);
     };
   }
 
@@ -8148,7 +8178,7 @@ function openStation(k, emergency = false, atPractice = false) {
       <div class="st-drawer" id="st-right" hidden></div>
       <div class="st-alert" id="st-alert"></div>
       <div class="st-controls">
-        ${drills[k] ? '<button type="button" class="btn-gold" id="st-drill">'+esc(drills[k].name)+'</button>' : ''}
+        ${drills[k] ? '<button type="button" class="btn-gold" id="st-drill">'+esc(k==='sawan' ? (getLang()==='en'?'Meditate':'นั่งสมาธิ') : drills[k].name)+'</button>' : ''}
         <button id="st-pause" class="st-icon-btn" aria-label="${esc(t('hud.pause'))}"><img src="img/ui/icon-pause.webp?v=dr1b1-icons" alt=""></button>
       </div>
       <div class="st-bottom-left">

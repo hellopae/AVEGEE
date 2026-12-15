@@ -1,7 +1,6 @@
 // Zone 1 town presentation. Existing world coordinates, collision and save data stay authoritative.
 import { SCENE, STATIONS, SPOTS, FRONTIER } from './data.js';
 import { t } from './i18n.js';
-import { buildLockLabel } from './unlocks.js';
 import { TOWN_HOUSES, TOWN_HOUSE_SITES, TOWN_SIZE } from './town-layout.js?v=k1d';
 import { drawContactAO, visibleBase } from './town-shade.js?v=l1';
 import { isTownZone } from './zone-skin.js';
@@ -62,11 +61,9 @@ export function townNearbyAction(g, interaction, build, reach = 105) {
   return null;
 }
 
-// FB-UI 2 (owner 10 Nov): the "locked site" sign is a Thai-style plaque - gold double frame with a kranok crest, dark-red lacquer
-// panel, a gold padlock and gold lettering with a dark outline (readable on every ground colour). Drawn with canvas paths only (no
-// image to recolour); rendered once into a 4x offscreen canvas per text, then stamped with drawImage so the map loop stays cheap.
-const PLAQUE_FONT='700 13px "IBM Plex Sans Thai","Noto Sans Thai",sans-serif', PLAQUE_K=4, PLAQUE_H=32, PLAQUE_S=.68, plaqueCache=new LossMap();   // PLAQUE_S: FB2-7 shown at 68% of the painted size
-function paintLockPlaque(c,text,w,h) {
+// One cached padlock for every locked site. Detailed conditions live in the build dialog.
+const PLAQUE_K=4, PLAQUE_H=32, PLAQUE_S=.68, plaqueCache=new LossMap();
+function paintLockPlaque(c,w,h) {
   const goldEdge=c.createLinearGradient(0,0,0,h);
   goldEdge.addColorStop(0,'#fbe3a0');goldEdge.addColorStop(.5,'#c8963a');goldEdge.addColorStop(1,'#8f6422');
   const panel=c.createLinearGradient(0,0,0,h);
@@ -81,34 +78,25 @@ function paintLockPlaque(c,text,w,h) {
   body(4.6,top+3.1,w-9.2,h-top-7.7,4.5);c.strokeStyle='rgba(235,190,100,.55)';c.lineWidth=.8;c.stroke();
   // corner studs
   c.fillStyle='#f3d284';for(const [x,y] of [[6,top+5.5],[w-6,top+5.5],[6,h-6],[w-6,h-6]]){c.beginPath();c.moveTo(x,y-1.9);c.lineTo(x+1.9,y);c.lineTo(x,y+1.9);c.lineTo(x-1.9,y);c.closePath();c.fill();}
-  // gold padlock (left)
+  // gold padlock
   const lx=17, ly=top+(h-top)/2+1;
   c.strokeStyle='#e9bf62';c.lineWidth=2.3;c.beginPath();c.arc(lx,ly-3.3,4.1,Math.PI,0);c.lineTo(lx+4.1,ly-1);c.moveTo(lx-4.1,ly-3.3);c.lineTo(lx-4.1,ly-1);c.stroke();
   const lg=c.createLinearGradient(0,ly-2,0,ly+8);lg.addColorStop(0,'#fbe3a0');lg.addColorStop(1,'#b78529');
   body(lx-6.3,ly-1.4,12.6,9.6,2);c.fillStyle=lg;c.fill();c.strokeStyle='#5b3a10';c.lineWidth=.9;c.stroke();
   c.fillStyle='#3a1608';c.beginPath();c.arc(lx,ly+2.5,1.5,0,Math.PI*2);c.fill();c.fillRect(lx-.55,ly+2.5,1.1,3);
-  // lettering
-  c.font=PLAQUE_FONT;c.textAlign='left';c.textBaseline='middle';
-  const tx=30, ty=top+(h-top)/2+.6;
-  c.lineJoin='round';c.lineWidth=3.2;c.strokeStyle='rgba(18,4,4,.92)';c.strokeText(text,tx,ty);
-  c.fillStyle='#ffe9b4';c.fillText(text,tx,ty);
 }
-function drawLockPlaque(ctx,x,bottom,text) {
-  const h=PLAQUE_H, S=PLAQUE_S;
-  let cached=plaqueCache.get(text);
-  if(cached){ctx.drawImage(cached.cv,x-cached.w*S/2,bottom-h*S,cached.w*S,h*S);return;}
-  const make=typeof document!=='undefined'&&document.createElement;
-  const fontsReady=!make||!document.fonts?.check||document.fonts.check(PLAQUE_FONT,text);
-  const probe=make&&make.call(document,'canvas').getContext?.('2d');
-  let w=text.length*8+44;
-  if(probe){probe.font=PLAQUE_FONT;w=Math.ceil(probe.measureText(text).width)+44;}
-  w=Math.max(96,w);
-  if(make&&fontsReady) {
-    const cv=document.createElement('canvas');cv.width=Math.ceil(w*PLAQUE_K);cv.height=Math.ceil(h*PLAQUE_K);
+function drawLockPlaque(ctx,x,bottom) {
+  const w=34,h=PLAQUE_H,S=PLAQUE_S;
+  let cv=plaqueCache.get('lock');
+  if (!cv && typeof document !== 'undefined' && document.createElement) {
+    cv=document.createElement('canvas');cv.width=w*PLAQUE_K;cv.height=h*PLAQUE_K;
     const c=cv.getContext('2d');
-    if(c&&c.scale){c.scale(PLAQUE_K,PLAQUE_K);paintLockPlaque(c,text,w,h);plaqueCache.set(text,cached={cv,w,h});ctx.drawImage(cv,x-w*S/2,bottom-h*S,w*S,h*S);return;}
+    c.scale(PLAQUE_K,PLAQUE_K);paintLockPlaque(c,w,h);plaqueCache.set('lock',cv);
   }
-  ctx.save();ctx.translate(x-w*S/2,bottom-h*S);ctx.scale(S,S);paintLockPlaque(ctx,text,w,h);ctx.restore();   // fonts not ready yet: paint straight, cache on a later frame
+  if (cv) ctx.drawImage(cv,x-w*S/2,bottom-h*S,w*S,h*S);
+  else {
+    ctx.save();ctx.translate(x-w*S/2,bottom-h*S);ctx.scale(S,S);paintLockPlaque(ctx,w,h);ctx.restore();
+  }
 }
 
 /** Construction sites are visible; roads and stairs are supplied by the new town painting.
@@ -132,7 +120,7 @@ export function drawTownGround(ctx,g,now=Date.now()) {
     }
     ctx.setLineDash([6,5]); ctx.beginPath(); ctx.ellipse(d.bx,cy,rx,20,0,0,Math.PI*2);ctx.stroke();
     ctx.setLineDash([]); ctx.shadowBlur=0;
-    if(locked) { drawLockPlaque(ctx,d.x,d.y-4,buildLockLabel(g,d.k)); ctx.restore(); continue; }
+    if(locked) { drawLockPlaque(ctx,d.x,d.y-4); ctx.restore(); continue; }
     ctx.fillStyle='rgba(33,16,23,.9)';
     const label=isRec?'★ +':'+';
     ctx.font=`600 ${isRec?13:12}px sans-serif`;

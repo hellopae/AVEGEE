@@ -76,8 +76,6 @@
 .station-scene .tr-breath-ring{border:3px solid #fff7db;width:min(54vh,50vw)}
 .station-scene .tr-breath-ring .tr-breath-orb{box-sizing:border-box;border:10px solid #ffd774;background:transparent;box-shadow:0 0 12px #f6be56}
 .station-scene .tr-hold{width:auto;min-height:44px}
-[data-room=sawan] .station-scene .mg-stage:has(.tr-breath-ring)::after,[data-room=sawan] .station-scene .mg-stage:has(.tr-breath-ring)::before{content:'';position:absolute;pointer-events:none;right:8%;bottom:26%;width:12%;height:24%;background:var(--sit-image) center bottom/contain no-repeat}
-[data-room=sawan] .station-scene .mg-stage:has(.tr-breath-ring)::before{left:9%;right:auto;bottom:16%;background-image:var(--guide-image)}
 .st-hud.zone1-room .station-scene .mg-stage canvas{background:transparent;position:static;flex:0 1 auto;height:auto}
 .st-hud:has(.station-scene:not([hidden])) :is(.st-controls,.st-npc){visibility:hidden}
 
@@ -98,7 +96,6 @@
 .meditation-wave{border:4px solid white}
 
 .temple-keeper{position:absolute;width:11%;aspect-ratio:144/176;transform:translate(-50%,-50%);z-index:2;pointer-events:none}
-[data-room=sawan] .station-scene .mg-stage:has(.meditation-ring)::after{background-image:url('../../../img/minigames/hero-yama-meditate-sd.webp');width:auto;height:12%;aspect-ratio:192/320;transform:scaleX(-1);background-size:1200% 100%;background-position:var(--meditation-frame,0%) center}
 .g5-closeup .g5-casting{object-fit:cover;object-position:0% center}
 
 .temple-board .temple-keeper>svg{display:block;width:100%;height:100%}
@@ -110,19 +107,14 @@
 .temple-angle::-webkit-slider-thumb{appearance:none;margin-top:-5px;width:13px;height:13px;border:2px solid #ffe0a0;border-radius:50%;background:#a97632;box-shadow:0 1px 3px #382015}
 .temple-angle:focus-visible{outline:1px solid #ffda8c;outline-offset:1px;border-radius:6px}
 
-/* Anchor the seated sprite to the painted cushion after the room's cover crop. */
-.station-scene:has(.meditation-th){container-type:size}
-[data-room=sawan] .station-scene:has(.meditation-th)::after{
-  --room-wide: max(100cqw, 187.13cqh);
-  --room-high: max(53.44cqw, 100cqh);
-  content:'';position:absolute;pointer-events:none;
-  left:clamp(74%, calc(50% + var(--room-wide) * .354), 91%);
-  top:calc(50% + var(--room-high) * .079);
-  height:min(13%, calc(var(--room-high) * .117));aspect-ratio:192/320;
-  transform:translate(-50%,-98%) scaleX(-1);
-  background:url('../../../img/minigames/hero-yama-meditate-sd.webp') var(--meditation-frame,0%) center/1200% 100% no-repeat;
-}
-[data-room=sawan] .station-scene .mg-stage:has(.meditation-th)::after{content:none}
+/* The room canvas owns both the walking and seated poses. */
+[data-room=sawan] #mg-ov.station-scene{background:linear-gradient(#1e101738,transparent 42%,#150c1766)}
+[data-room=sawan] #mg-ov.approaching{visibility:hidden}
+[data-room=sawan] .station-scene .meditation-ring{width:min(48vh,48vw,390px)}
+[data-room=sawan] .station-scene .tr-hold{min-width:140px;min-height:48px;flex:none}
+[data-room=sawan] .station-scene .tr-hold[aria-pressed=true]{background:#247747;color:white}
+[data-room=sawan] .station-scene .tr-hold.ready{box-shadow:0 0 16px #fff2b4;border-color:white}
+[data-room=sawan] .station-scene .tr-hold[aria-disabled=true]{opacity:.65}
 
 .station-scene:has(.lan-carry-canvas) .mg-stage{position:static;justify-content:flex-end;padding-bottom:clamp(14px,9vh,100px)}
 .station-scene:has(.lan-carry-canvas) :is(.mg-head,.mg-stage>p,.training-action){z-index:1}

@@ -9,7 +9,7 @@ import { canteenCookPose, canteenState } from './canteen.js';
 /** where each reaper waits when he has no job (the station whose front yard is his post) - Nira / Taan wait on the plaza in front of the judgement dais (TOWN_CREW) */
 export const CREW_HOME_STATION = Object.freeze({ dam: 'canteen', plerng: 'krata', kan: 'krajok', boon: 'sawan' });
 /** the station room each reaper stands in when you walk in (his "office"); null room = nobody lives there */
-export const ROOM_RESIDENT = Object.freeze({ tarang: 'nira', sawan: 'boon', krajok: 'kan', krata: 'plerng', ngiw: 'dam', dab: 'dam' });
+export const ROOM_RESIDENT = Object.freeze({ tarang: 'nira', sawan: 'boon', krajok: 'kan', krata: 'plerng', ngiw: 'dam' });
 
 /** farther than this from his home point = still on the way back, not "home" yet (world units; the idle stroll is at most ~150) */
 export const HOME_RADIUS = 170;

@@ -49,7 +49,6 @@ import { buildWalk,canWalk } from './walk.js?v=k1d';
 import { walkDirection } from './walk-direction.js';
 import { escortCrewPosition, soulWalkPosition } from './escort.js';
 import { t as tr } from './i18n.js';
-import { buildLockLabel } from './unlocks.js';
 import { cityFireOn, gateControlled, drawCityFire, drawControlledMark } from './city-fire.js';   // FB3-L4 / L5
 import { drawWatsonScan, stopWatsonScan } from './watson-scan.js?v=scan-v1';
 import { waitingEvents } from './npc-stand.js';
@@ -704,7 +703,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     // จ้างยักษ์ทวารบาลแล้ว ปีศาจเป็นงานของยักษ์ ไม่มีป้ายชวนให้ผู้เล่นเข้าสู้
     if (d <= MOB.fabReach || actorStanding(g.guard)) return;
     tag(ctx, m.x, m.y - MOB.h * CHAR_SCALE_MAP - 8, t,
-        ['⚔️ กดเพื่อเข้าสู้', '#c8b0a8']);
+        [m.eventKey ? '⚔️ กดเพื่อเข้าสู้' : '⚔️ เข้าใกล้เพื่อสู้', '#c8b0a8']);
   })));
 
   // บอสเดินมาท้าสู้; แพ้แล้วเฝ้าสะพาน ชนะแล้วไปยืนที่ท่าเรือให้รีแมตช์/เปลี่ยนโซน
@@ -1178,7 +1177,7 @@ export function nearBuild(g, x, y) {
 function promptInfo(g, def, afford) {
   const locked = !!g?.buildLocked?.(def.k), rec = !locked && g?.recommendedBuild?.() === def.k;
   const l1 = `${rec ? '★ ' : ''}${def.glyph} ${def.name}`;
-  const l2 = locked ? `🔒 ${buildLockLabel(g, def.k)}`
+  const l2 = locked ? '🔒'
     : afford ? `⚒ กดตรงนี้เพื่อสร้าง — ${def.cost} เบี้ยกรรม` : `🔒 ต้องมี ${def.cost} เบี้ยกรรม`;
   return { l1, l2, locked, rec, afford };
 }
@@ -1209,7 +1208,7 @@ function buildPrompt(ctx, def, t, g) {
   rr(ctx, x1 + 6, y1 + 6, x2 - x1 - 12, y2 - y1 - 12, 10); ctx.stroke();
   ctx.restore();
 
-  // FB2-7: a locked site shows ONE text (the lock plaque on the ground, town-map.js) - no name/lock box over it
+  // FB2-7: a locked site shows one padlock on the ground (town-map.js) - no name/lock box over it
   if (locked) return;
   const { bx, by, w, h } = buildPromptRect(ctx, def, info);
   ctx.fillStyle = locked ? 'rgba(18,8,13,.8)' : 'rgba(18,8,13,.93)'; rr(ctx, bx, by, w, h, 10); ctx.fill();

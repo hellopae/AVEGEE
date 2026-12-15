@@ -194,7 +194,7 @@ function lampNotices() {
 }
 /** Notice windows of Zone 1's story (game.js queueNotice / ackNotice · ui.js openStoryNotice). `detail` = shown when the button is pressed. */
 /** FB3-MP6 (owner): "you can build X now" - one notice per newly unlocked punishment station. */
-const BUILD_NAME_EN = { dab:'the Sword Forest', sawan:'the Gate of Heaven', ngiw:'the Silk-Cotton Grove', lan:'the Toil Yard', lokan:'Lokantara Hell' };
+const BUILD_NAME_EN = { canteen:'the Canteen', dab:'the Sword Forest', sawan:'the Gate of Heaven', ngiw:'the Silk-Cotton Grove', lan:'the Toil Yard', lokan:'Lokantara Hell' };
 function buildOpenNotices() {
   const out = {};
   for (const { k } of Z1_BUILD_PLAN) {
@@ -246,14 +246,27 @@ const OPEN_BY_CHOICE = Object.freeze({
   hold:{ lead:'บรรยาย: พื้นแท่นตัดสินสั่นสะเทือน แสงสีทองแหวกเมฆดำลงมาขณะนิราพลิกแฟ้ม วานรร่างขาวสง่าลงยืนขวางหน้านางสีดา มือหนึ่งถือจดหมายประทับตราพระราม',
     yama:'ยมบาทน้อย: "ท่านหนุมาน ผมกำลังตรวจแฟ้มของพระนางอยู่พอดีครับ ขอเวลาอีกหน่อย"' },
 });
-const openStory = k => ({ title:'คำบัญชาจากพระราม', pages:[
-  page(SITA.art.descend, 'คำบัญชาจากพระราม',
+const openStory = k => ({ title:'คำบัญชาจากพระราม', en:{title:'Rama’s Command'}, pages:[
+  { ...page(SITA.art.descend, 'คำบัญชาจากพระราม',
     OPEN_BY_CHOICE[k].lead + '\n'
     + 'หนุมาน: "ข้าชื่อหนุมาน ทหารเอกของพระราม ท่านจะตัดสินพระนางอย่างไร ข้าไม่ได้มาฟังคำตัดสิน ข้ามาตามพระบัญชา ให้รับพระนางกลับไปให้พ้นจากที่แห่งนี้ พระรามเจ้าทรงรู้สึกว่ามีสิ่งผิดปกติ"'),
-  page(SITA.art.descend, 'ข้าเชื่อพระบัญชาก่อน',
+    en:{ title:'Rama’s Command', line:[
+      'Narrator: The dais trembles. Golden light breaks through the dark clouds ' + {
+        punish:'before the warrant reaches the guard.', free:'before the gates of Heaven open.', hold:'as Nira turns a page in the file.',
+      }[k] + ' A white monkey warrior lands in front of Sita, holding a letter bearing Rama’s seal.',
+      'Hanuman: "I am Hanuman, Rama’s chief warrior. Whatever your verdict, I have not come to hear it. Rama senses that something is wrong. He has ordered me to take her away from here."',
+    ].join('\n') } },
+  { ...page(SITA.art.descend, 'ข้ามาตามคำบัญชาของพระราม',
     OPEN_BY_CHOICE[k].yama + '\n'
-    + 'หนุมาน: "ข้าไม่ได้สงสัยท่าน แต่ข้าสาบานต่อพระรามไว้แล้วว่าจะไม่ปล่อยให้พระนางอยู่ในที่ที่ข้ายังไม่แน่ใจว่าปลอดภัย ท่านอยากให้ข้าเชื่อ ก็จงแสดงให้ข้าเห็นว่าท่านปกป้องพระนางได้จริง"\n'
-    + 'บรรยาย: หนุมานยกมือตั้งท่า ไม่ใช่เพื่อทำลาย แต่เพื่อทดสอบผู้ที่จะยืนเคียงพระนางแทนเขา'),
+    + 'หนุมาน: "ข้าไม่ได้มาเพื่อฟังคำของท่าน ข้ามาเพื่อปกป้องพระนางเท่านั้น ท่านจงเตรียมรับมือ"\n'
+    + 'บรรยาย: หนุมานยกมือตั้งท่า เพื่อเตรียมต่อสู้เพื่อปกป้องนายของตน'),
+    en:{ title:"I Come at Rama’s Command", line:[
+      { punish:'Little Yama: "Hanuman, I haven’t enforced the warrant yet. May I check the file first?"',
+        free:'Little Yama: "Hanuman, I’ve just ruled that she need not be punished. Please don’t worry."',
+        hold:'Little Yama: "Hanuman, I’m reviewing her file right now. Please give me a little more time."' }[k],
+      'Hanuman: "I did not come to hear what you have to say. I came only to protect her. Prepare yourself!"',
+      'Narrator: Hanuman raises his hands and takes a fighting stance, ready to defend his master.',
+    ].join('\n') } },
 ] });
 /** `sita-return` (R1 A6): Sita's first line (page 1) and Yama's first line (page 2) follow the verdict; the rest is the 13 Nov text. */
 const RETURN_BY_CHOICE = Object.freeze({

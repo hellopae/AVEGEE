@@ -305,6 +305,39 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
   // "เดินต่อได้ตามปกติแต่ไม่รับอินพุตซ้ำ" กันเว้นวรรค/ลูกศรของห้องไปชนกับปุ่มของมินิเกม
   // (คีย์บอร์ดผูกกับ window ทั้งคู่ ปิดจาก CSS อย่างเดียวไม่พอ) ui.js เรียก api.lock(true/false)
   let locked = false;
+  // The cushion lies beyond the walkable floor. Only the scripted last step may cross its edge.
+  const cushion = ({th:[.854,.579],asia:[.83,.58],west:[.82,.61],cyberhell:[.81,.65]})[g.zone] || [.854,.579];
+  const beside = [.78,.72];
+  const meditationArt = 'img/minigames/hero-yama-meditate-sd.webp';
+  let meditation = null;
+  function stepMeditation(dt) {
+    const m = meditation;
+    if (m.phase === 'seated') return;
+    if (m.path.length) {
+      const [x,y] = m.path[0], dx = x-P.x, dy = y-P.y;
+      const distance = Math.hypot(dx*box.w,dy*box.h);
+      const stride = Math.min(distance,walkStridePx(unit()*.15,dt));
+      if (distance) {
+        P.x += dx*stride/distance; P.y += dy*stride/distance;
+        walkDist += stride;
+        direction = walkDirection(dx*box.w,dy*box.h,direction);
+        P.face = dx < 0 ? -1 : 1;
+      }
+      if (stride >= distance) m.path.shift();
+      if (!m.path.length && m.phase === 'rise') {
+        meditation = null;
+        direction = 'down';
+        m.done();
+      }
+      return;
+    }
+    m.elapsed += dt;
+    m.blend = riseEase(m.elapsed,0,680);
+    if (m.phase === 'rise') m.blend = 1-m.blend;
+    if (m.elapsed < 680) return;
+    if (m.phase === 'rise') m.path.push(beside);
+    else { m.phase = 'seated'; m.done(); }
+  }
   let stokeFx = null;
   // แอนิเมชันเดิน — ใช้สไปรท์เดินชุดเดียวกับบนแผนที่ (art.js drawHeroWalk) เฟรมเปลี่ยนตามระยะที่เดินจริง
   let walkDist = 0, simClock = 0, movedSim = -1e9, direction = 'down';
@@ -483,6 +516,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     if (lying) finishSleep();
   }
   function step(dt) {
+    if (meditation) return stepMeditation(dt);
     if (wakeTeam && !lying) {
       departureMs += dt;
       if (!departures().length) wakeTeam = null;
@@ -932,7 +966,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     if (def.k === 'krata' && g.crew?.some(c=>c.k==='plerng') && st?.crewK !== 'plerng' && residentPresent(g, 'krata')) {
       acts.push({y:room.crew[1],fn:()=>drawStandee(ctx,'crew-plerng',px(room.crew[0]),py(room.crew[1]),U*CREW_H,t,'')});
     }
-    if (['tarang','sawan','krajok','ngiw','dab'].includes(def.k)) {
+    if (['tarang','sawan','krajok','ngiw'].includes(def.k)) {
       const key = def.k === 'tarang' ? 'nira' : def.k === 'sawan' ? 'boon' : def.k === 'krajok' ? 'kan' : 'dam';
       const name = def.k === 'tarang' ? 'นิรา' : def.k === 'sawan' ? 'บุญ' : def.k === 'krajok' ? 'กานต์' : 'ดำ';
       if (!(st && st.crewK === key) && residentPresent(g, def.k)) {
@@ -1023,6 +1057,30 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     const onCushion = teaTable && (sitting || sitRise || jump?.then === 'sit');
     const heroSortY = onCushion ? Math.max(heroY, teaTable.y) : heroY;
     acts.push({ y: def.k === 'krajok' ? mirrorHeroSortY(heroX, heroY) : heroSortY, fn: () => {
+      if (def.k === 'sawan' && meditation) {
+        const {blend,pose,path} = meditation;
+        const sheet = poseImg(meditationArt);
+        const x = px(P.x), y = py(P.y), h = U*HERO_H;
+        const walking = path.length > 0;
+        const seated = sheet ? blend : 0;
+        if (seated < 1) {
+          ctx.save();
+          ctx.globalAlpha *= 1-seated;
+          const height = h*(1-.22*blend);
+          if (!drawHeroWalk(ctx,x,y,height,walking ? walkDrawDistance(walkDist,h) : 0,P.face,walking ? direction : 'down',walking,t))
+            drawStandee(ctx,'hero-yama',x,y,height,t,'👑',P.face);
+          ctx.restore();
+        }
+        if (seated > 0) {
+          const cell = sheet.naturalWidth/12, height = U*.117, width = height*cell/sheet.naturalHeight;
+          ctx.save();
+          ctx.globalAlpha *= seated;
+          ctx.translate(x,y);ctx.scale(-1,1);
+          ctx.drawImage(sheet,pose*cell,0,cell,sheet.naturalHeight,-width/2,-height*.98,width,height);
+          ctx.restore();
+        }
+        return;
+      }
       // A6: mirror adjustment uses the outfit's ordinary idle, facing the
       // apparatus. Combat art can contain a painted fireball and is not a room gesture.
       if (def.k === 'krajok' && api.mirrorState?.().adjusting && !(simClock - movedSim < WALK_GRACE_MS)) {
@@ -1236,6 +1294,21 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
   }
 
   const api = {
+    meditate(done) {
+      poseImg(meditationArt);
+      P.tx = P.ty = null;
+      for (const key of Object.keys(KEY)) KEY[key] = false;
+      const path = [];
+      if (P.y > .82) path.push([.5,.77]);
+      if (P.x < .71) path.push([.68,.72]);
+      path.push(beside,cushion);
+      meditation = {phase:'sit',path,elapsed:0,blend:0,pose:0,done};
+    },
+    breathPose(pose) { if (meditation?.phase === 'seated') meditation.pose = pose; },
+    standFromMeditation(done) {
+      if (!meditation || meditation.phase === 'rise') return;
+      Object.assign(meditation,{phase:'rise',elapsed:0,done});
+    },
     krataApproach: room.act,
     walkTo(x,y) { for (const key of Object.keys(KEY)) KEY[key]=false; [P.tx,P.ty]=snap(x,y); },
     stokeEffect(hit) { stokeFx={at:performance.now(),hit}; g.swingUntil=Date.now()+900; },

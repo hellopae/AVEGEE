@@ -12,7 +12,7 @@ export const BUILD_PLAN = Object.freeze([
   { k:'lan',    lv:4, ev:'frontierBreach' },   // ลานตรากตรำ — เบียดเบียน
   { k:'lokan',  lv:5, cases:11 },   // โลกันตนรก — อกตัญญู
   { k:'krajok', lv:5 },   // หอส่องกรรม — เติมกระจกวิเศษ
-  { k:'canteen',lv:1 },   // โรงอาหาร — สั่งข้าวปั้นที่เคาน์เตอร์
+  { k:'canteen',lv:1, ev:'frontierBreach' },   // โรงอาหาร — สั่งข้าวปั้นที่เคาน์เตอร์
 ]);
 
 const PLAN_BY_KEY = Object.fromEntries(BUILD_PLAN.map(p => [p.k, p]));

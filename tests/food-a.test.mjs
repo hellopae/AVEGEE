@@ -15,9 +15,9 @@ test('canteen construction requires zone-1 victory, charges once, and entry wait
  const st=g.stations.find(s=>s.def.k==='canteen');st.build=0;st.buildWait=false;st.workerWork=null;
  assert.equal(canteenActive(g),true);assert.ok(mapInteractions(g,{}).some(t=>t.key==='canteen'&&t.kind==='station'));
 });
-test('legacy implicit kitchens migrate visited branches once; new saves keep unbuilt kitchens absent',()=>{
- const g=game();g.zoneEvents.th={frontierBreach:'cleared'};let d=g.snapshot();delete d.canteenVersion;d.zoneSave={asia:{stations:[{k:'sala',slots:[]}]}};
- const loaded=game();assert.equal(loaded.restore(d),true);assert.equal(canteenActive(loaded),true);assert.equal(loaded.zoneSave.asia.stations.filter(s=>s.k==='canteen').length,1);
+test('legacy saves preserve actual kitchens without adding them to empty sites',()=>{
+ const g=game();g.zoneEvents.th={frontierBreach:'cleared'};let d=g.snapshot();delete d.canteenVersion;d.stations.push({k:'canteen',build:0,slots:[]});d.zoneSave={asia:{stations:[{k:'sala',slots:[]}]}};
+ const loaded=game();assert.equal(loaded.restore(d),true);assert.equal(canteenActive(loaded),true);assert.equal(loaded.zoneSave.asia.stations.filter(s=>s.k==='canteen').length,0);
  const twice=game();twice.restore(loaded.snapshot());assert.equal(twice.stations.filter(s=>s.def.k==='canteen').length,1);
  const fresh=game();fresh.restore(g.snapshot());assert.equal(canteenActive(fresh),false);
 });

@@ -85,18 +85,25 @@ export function meditation() {
   let time = 0, hits = 0, attempted = -1, held = -1;
   const cycle = () => Math.floor(time / period);
   const scale = () => 1 - .8 * ((time % period) / period);
+  const aligned = () => Math.abs(scale() - .45) <= .05 + EPS;
   return {
     step(dt) { if (dt > 0 && hits < 5) time = Math.min(SECONDS, time + dt); },
     input(action) {
       if (action === 'cancel') { held = -1; return; }
       if (time >= SECONDS || hits >= 5 || attempted === cycle()) return;
-      if (action === 'hold') { if (scale() > .50) held = cycle(); return; }
+      if (action === 'hold') {
+        // A click on the overlap counts immediately. An earlier press still needs a timed release.
+        if (held === cycle()) return;
+        if (aligned()) { hits++; attempted = cycle(); }
+        else if (scale() > .50) held = cycle();
+        return;
+      }
       if (action !== 'release' || held !== cycle()) return;
       held = -1;
       attempted = cycle();
-      if (Math.abs(scale() - .45) <= .05) hits++;
+      if (aligned()) hits++;
     },
-    view: () => ({time, seconds:SECONDS, hits, holding:held === cycle(), scale:scale(), attempted:attempted === cycle(), done:hits >= 5 || time >= SECONDS}),
+    view: () => ({time, seconds:SECONDS, hits, aligned:aligned(), holding:held === cycle(), scale:scale(), attempted:attempted === cycle(), done:hits >= 5 || time >= SECONDS}),
     completed: () => hits >= 5, score: () => hits * 20
   };
 }
@@ -104,9 +111,10 @@ export function meditation() {
 export function mountMeditation(host,engine,ctx) {
   const info = el('p',{cls:'tr-info'});
   const wave = el('div',{cls:'meditation-wave'});
-  const ring = el('div',{cls:'tr-breath-ring meditation-ring'+(ctx.art?.zone==='th'?' meditation-th':'')},wave);
+  const ring = el('div',{cls:'tr-breath-ring meditation-ring'},wave);
   const tap = el('button',{type:'button',cls:'tr-hold',text:'พุทโธ'});
-  host.replaceChildren(info,ring,tap);
+  const cue = el('p',{cls:'tr-cue'});
+  host.replaceChildren(info,ring,cue,tap);
   ctx.listen(tap,'pointerdown',e=>{
     if (!e.isPrimary || e.button !== 0) return;
     e.preventDefault();tap.setPointerCapture?.(e.pointerId);ctx.input('hold');
@@ -121,7 +129,12 @@ export function mountMeditation(host,engine,ctx) {
     const inhalePeak = (1 - .45) / .8;
     const breath = progress <= inhalePeak ? progress / inhalePeak : (1 - progress) / (1 - inhalePeak);
     const pose = Math.round(11 * (.5 - .5 * Math.cos(Math.PI * breath)));
-    host.parentElement.style.setProperty('--meditation-frame',pose*100/11+'%');
+    ctx.art?.breathPose?.(pose);
+    tap.classList.toggle('ready',v.aligned && !paused && !v.attempted);
+    const hint = paused ? 'พัก' : v.attempted || v.scale < .4 ? 'รอรอบถัดไป'
+      : v.aligned ? (v.holding ? 'ปล่อยเลย' : 'กดเลย')
+      : v.holding ? 'กดค้างไว้' : 'กดค้าง แล้วปล่อยเมื่อวงทับกัน';
+    if (cue.textContent !== hint) cue.textContent = hint;
     tap.setAttribute('aria-pressed',String(v.holding));
     wave.style.transform = 'scale('+v.scale+')';
     info.textContent = clockText('กำหนดลมหายใจ '+v.hits+'/5',v.seconds,v.time);

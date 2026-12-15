@@ -61,7 +61,7 @@ test('UL1: both languages use event titles and the current Zone 1 verdict count'
       setLang(lang);
       drawn.length = 0;
       drawTownGround(ctx, g, 0);
-      for (const k of keys) assert.ok(drawn.includes(buildLockLabel(g, k)), k);
+      for (const k of keys) assert.ok(!drawn.includes(buildLockLabel(g, k)), k);
       for (const [k, event] of Object.entries(eventGates)) {
         const title = ZONE_EVENTS.th.find(e => e.k === event).title[lang];
         assert.equal(buildLockLabel(g, k), lang === 'th' ? `เปิดหลังเหตุการณ์ "${title}"` : `Opens after "${title}"`);
@@ -118,7 +118,7 @@ function winPrisonBreak(g) {
   assert.equal(g.zoneEvents.th.prisonBreak, 'cleared');
 }
 
-test('UL1: deva and frontier victories queue their stations at the clear, including both frontier stations', () => {
+test('UL1: deva and frontier victories queue their stations at the clear, including the unbuilt canteen', () => {
   const g = game();
   g.zoneCases.th = 9;
   g.zoneEvents.th = { prisonBreak:'cleared', devaTest:'pending' };
@@ -143,7 +143,13 @@ test('UL1: deva and frontier victories queue their stations at the clear, includ
   assert.equal(g.completeBattleInterlude(), true);
   assert.equal(g.breachFinaleStrike(), true);
   assert.equal(g.zoneEvents.th.frontierBreach, 'cleared');
-  assert.deepEqual(buildNotices(g), ['build-open-ngiw', 'build-open-lan']);
+  assert.deepEqual(buildNotices(g), ['build-open-ngiw', 'build-open-lan', 'build-open-canteen']);
+  assert.equal(NOTICES['build-open-canteen'].title, 'สร้างโรงอาหารได้แล้ว');
+  assert.equal(g.has('canteen'), false);
+  assert.equal(g.buildLocked('canteen'), false);
+  g.endBattle();
+  assert.equal(g.pendingReward.background, null);
+  assert.equal(reload(g).has('canteen'), false);
 });
 
 test('UL1: winning the event and reaching its fallback rank in the same fight queues and logs one unlock', () => {

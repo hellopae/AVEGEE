@@ -105,9 +105,9 @@ test('FB2-1: trade button sits closer to the merchant (54 instead of 72 above hi
 });
 
 // ---- item 7: one lock text ----------------------------------------------------------------------------------------------------------------
-test('FB2-7: a locked site shows one text (the ground plaque, smaller); the box with the name above it is gone and cannot be clicked', async () => {
+test('FB2-7: a locked site shows one padlock (the ground plaque, smaller); the box with the name above it is gone and cannot be clicked', async () => {
   const sc = read('src/scene.js');
-  assert.match(sc, /a locked site shows ONE text/);
+  assert.match(sc, /a locked site shows one padlock/);
   assert.match(sc, /if \(g\?\.buildLocked\?\.\(def\.k\)\) return false;/);
   const tm = read('src/town-map.js');
   assert.match(tm, /PLAQUE_S=\.68/);
