@@ -9,6 +9,7 @@ import * as LAMP from '../src/lamp.js';
 import {foeUnits, FOE_TIER} from '../src/battle-foe-size.js';
 import {fitBattleSprites, battleSpriteRect} from '../src/battle-scale.js';
 import {planDash, dashPosition, dashTiming} from '../src/battle-dash.js';
+import {imageMeta} from './helpers/image-meta.mjs';
 import {assertModuleRelease} from './helpers/release-imports.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -22,6 +23,7 @@ test('SD5 sprites and gift plus only the two SD7 Kuman Thong illustrations ship 
     ['summon/cut-kuman-golden-aegis.webp','sd7'],
     ['summon/kuman-thong-icon.webp','sd7'],
   ]);
+  assert.equal(LAMP.summonerOf('kumanthong').art.cut,'img/summon/cut-kuman-golden-aegis.webp');
   for (const dir of ['sd1','sd-illus']) {
     const prefix = 'art-src/'+dir+'/';
     const paths = readdirSync(new URL(prefix+'img/',root),{recursive:true}).filter(p=>p.endsWith('.webp'));
@@ -56,6 +58,8 @@ test('SD7 uses the same Kuman Thong icon in the lamp bag, summon picker and batt
 
 test('SD7 refreshes the unlocked summon guide, image cache and all affected module aliases',()=>{
   const path = 'img/guide/guide-summon.webp';
+  const {format,width,height} = imageMeta(read(path));
+  assert.deepEqual([format,width,height],['webp',424,428]);
   assert.equal(revisedImageUrl(path),path+'?v=sd7');
   assert.ok(guidePageHtml(4,'th',{unlocked:{lamp:true}}).includes('src="'+path+'?v=sd7"'));
   assert.match(read('src/preload.js').toString(),/const CATALOG_VERSION = '[^']+-sd7'/);
