@@ -148,9 +148,13 @@ const teamFalls = {
   'crew:west:nira':['west/nira',377],
   'yama:cyberhell':['cyberhell/yama',414],
   'crew:cyberhell:nira':['cyberhell/nira',381],
+  'crew:th:taan':['th/taan',331],
+  'crew:th:dam':['th/dam',355],
+  'crew:th:plerng':['th/plerng',387],
+  'crew:th:boon':['th/boon',357],
 };
 
-test('PG2 and PG3 team falls replace only their own KO records',()=>{
+test('PG2–PG4 team falls replace only their own KO records',()=>{
   for(const [key,[path,bodyHeight]] of Object.entries(teamFalls)){
     assert.deepEqual(sprites[key+':ko'],{
       src:'img/team-combat-v1/'+path+'-ko.webp',frameWidth:640,frameHeight:512,
@@ -161,7 +165,7 @@ test('PG2 and PG3 team falls replace only their own KO records',()=>{
   }
   const legacy=Object.entries(sprites).filter(([k])=>/^(crew|yama):.*:ko$/.test(k)&&
     !['yama:th','crew:th:nira',...Object.keys(teamFalls)].includes(k.slice(0,-3)));
-  assert.equal(legacy.length,22);
+  assert.equal(legacy.length,18);
   for(const [,rec] of legacy){assert.match(rec.src,/^img\/ko-pose-v1\//);assert.deepEqual(rec.modes.ko.frames,[0]);}
 });
 
@@ -175,11 +179,11 @@ test('PG-C seven pilot records, five-cell KO holds and cache identities',()=>{
     assert.equal(koRestMs(rec,true),0);
   }
   const tag='-fc'+createHash('sha1').update(raw).digest('hex').slice(0,8);
-  assert.ok(read('src/combat-sprites.js').includes('-pgc-pg2-pg3'+tag));
+  assert.ok(read('src/combat-sprites.js').includes('-pgc-pg2-pg3-pg4'+tag));
   for(const name of ['asset-preload','game','ui','battle-fx','battle-facing','summon-motion','boss-guides','battle-dash','combat-sprites']){
     const url=assertModuleRelease('src/'+name+'.js',undefined,null,{entry:name==='ui'});
     assert.ok(url.includes('-pgc'),name);
-    if(['combat-sprites','asset-preload','ui'].includes(name))assert.ok(url.includes('-pg2-pg3'),name);
+    if(['combat-sprites','asset-preload','ui'].includes(name))assert.ok(url.includes('-pg2-pg3-pg4'),name);
     if(name==='combat-sprites')assert.ok(url.includes(tag));
   }
 });

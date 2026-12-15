@@ -55,6 +55,7 @@ test('BT2: the 32 team KO poses keep their baseline or a measured per-pose scale
   const m = JSON.parse(read('img/combat-animation-v1/manifest.json')).sprites;
   const standing = k => k.replace(/:ko$/, '').replace(/^crew:([a-z]+):nira$/, 'nira:$1');
   const adjusted = {
+    'crew:th:taan:ko':331, 'crew:th:dam:ko':355, 'crew:th:plerng:ko':387, 'crew:th:boon:ko':357,
     'yama:cyberhell:ko':414, 'crew:cyberhell:nira:ko':381,
     'yama:asia:ko':420, 'crew:asia:nira:ko':395, 'crew:asia:guard:ko':388, 'crew:th:guard:ko':380,
     'yama:th:ko':355, 'crew:th:nira:ko':314, 'yama:west:ko':420, 'crew:west:boon:ko':314,
