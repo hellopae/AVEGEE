@@ -865,6 +865,14 @@ const API = {
     this.save(); this.onChange();
     return true;
   },
+  // The verdict and lamp are story progress. Only a combat victory earns battle rewards.
+  finishHanuman(lost) {
+    this.zoneEvents.th.sitaHanuman = 'cleared';
+    this.refreshZoneEvents('th');
+    if (lost) this.queueStory('sita-hanuman-lose');
+    for (const key of ['sita-hanuman-win', 'sita-phantom', 'sita-lamp', `sita-return-${this.sitaChoice || 'hold'}`]) this.queueStory(key);
+    this.bossPending = this.bossReady();
+  },
   /** T4: the end of `sita-lamp` - the lamp is in Yama's hands, Hanuman is its first flame (NA-1 says so). Once. */
   giveLamp() {
     if (!receiveLamp(this)) return false;
@@ -3563,7 +3571,12 @@ const API = {
     const foes = this.zoneEventFoes(ev, 1);
     if (!foes.length) return null;
     const state = this.zoneEvents[this.zone];
-    if (!replayColosseum) state[key] = 'active';
+    if (!replayColosseum) {
+      // Starting directly replaces the alert dialog, bypassing its dismiss handler.
+      // waitingEvents needs this acknowledgement on loss or mid-fight reload.
+      this.eventMapClosed[`${this.zone}:${key}`] = true;
+      state[key] = 'active';
+    }
     this.fights++;
     if (key === 'westVampireBreach' && !this.guard) {   // T7/2: Van Helsing steps in as the Guard of this fight; he stays only if it is won (benchLockedGuard)
       this.guard = actorFromLegacy({ x:GUARD_POST[0], y:GUARD_POST[1] }, 'west', 'guard'); this.guard.breachGuest = true; syncRoster(this);
@@ -3897,6 +3910,7 @@ const API = {
     const foe = { id:'deva-test', who:BOSS_NAMES.th.tester, sub:t('event.devaTest.sub'),
       sp:event.foe.sp, boss:true, hp:devaHp, maxHp:devaHp,
       atk:event.foe.atk, stun:0, confuse:0, ...(event.foe.skills ? { skills:structuredClone(event.foe.skills) } : {}) };   // BOSS-SKILLS: Arunadet's mirror flash
+    this.eventMapClosed['th:devaTest'] = true;
     this.zoneEvents.th.devaTest = 'active';
     this.fights++;
     this.battle = prepareBattle({ kind:'devaTest', zone:'th', foes:[foe],
@@ -3964,6 +3978,7 @@ const API = {
       id:`prison-${i + 1}`, who:t('event.prisonBreak.foe'), sub:`${i + 1}/${count}`,
       sp, hp, maxHp:hp, atk, stun:0, confuse:0
     }));
+    this.eventMapClosed['th:prisonBreak'] = true;
     this.zoneEvents.th.prisonBreak = 'active';
     this.fights++;
     this.battle = prepareBattle({ kind:'prisonBreak', foes, selectedFoeId:foes[0].id,
@@ -4660,7 +4675,8 @@ const API = {
         say(t('colosseum.replayWon'));
       } else if (B.kind === 'zoneEvent') {
         const ev = ZONE_EVENTS[B.zone]?.find(e => e.k === B.eventKey);
-        this.zoneEvents[B.zone][B.eventKey] = 'cleared';
+        if (B.eventKey === SITA.eventKey) this.finishHanuman(false);
+        else this.zoneEvents[B.zone][B.eventKey] = 'cleared';
         if (B.eventKey === 'westVampireBreach') this.thawWestSpirits();
         if (ev?.reward?.coin) this.coin += Math.round(ev.reward.coin * (ev.signal && B.signalChoice==='rush' ? 1.25 : 1));
         if(ev?.signal) {
@@ -4682,14 +4698,13 @@ const API = {
           syncRoster(this);
         }
         if (this.abilities.cooldownClock) this.inventory.cooldownClock = 1;
-        this.refreshZoneEvents(B.zone);
+        if (B.eventKey !== SITA.eventKey) this.refreshZoneEvents(B.zone);
         B.reward = { ...(ev?.reward || {}) };
         if (B.eventKey === 'thBorderBoss') this.queueStory('th', 'flameCharge');
         if (B.eventKey === Z3_FRONTIER.eventKey && this.guard) delete this.guard.breachGuest;
         if (B.eventKey === Z4T.eventKey && this.guard) delete this.guard.breachGuest;   // T8b/2: WATSON-03 stays as the Gate Guard of the Network Hell   // T7/2: Van Helsing stays as the Gate Guard of the West
         if (B.eventKey === GATE.eventKey) this.guanyuEarned = true;   // T5'/4: Zone 2 will have its Guard
         if (B.eventKey === WANTHONG.eventKey) this.queueStory(`z1-khunphaen-win-${this.wanthongPath || 'punish'}`);   // T5'/1: the end of that scene hands over Kuman Thong (completeStory)
-        if (B.eventKey === 'sitaHanuman') for (const key of ['sita-hanuman-win', 'sita-phantom', 'sita-lamp', `sita-return-${this.sitaChoice || 'hold'}`]) this.queueStory(key);   // R2 A 3.1: the lamp comes after the PHANTOM-404 scene, before Sita is sent home
         // Z2-EVENTS: the cutscenes / notices a Zone 2 event ends with (data.js winStories / winNotices) and the Guard's proof: winning it hires him
         for (const key of ev?.winStories || []) this.queueStory(key);
         for (const id of ev?.winNotices || []) this.queueNotice(id);
@@ -5048,8 +5063,12 @@ const API = {
       } else if (B.replayColosseum) {
         this.hp = 1;
         say(t('colosseum.replayLost'));
+      } else if (B.kind === 'zoneEvent' && B.eventKey === SITA.eventKey) {
+        this.hp = 1;
+        this.finishHanuman(true);
+        B.talk = 'หนุมานหยุดมือเมื่อนางสีดาเอ่ยห้าม';
+        say(B.talk);
       } else if (B.kind === 'zoneEvent') {
-        if (B.eventKey === 'sitaHanuman') this.queueStory('sita-hanuman-lose');
         const loseEv = ZONE_EVENTS[B.zone]?.find(e => e.k === B.eventKey);
         if (loseEv?.loseStory) this.queueStory(loseEv.loseStory);   // Z2-EVENTS: the foe lets Yama rise (once per scene)
         this.zoneEvents[B.zone][B.eventKey] = 'pending';
@@ -5113,8 +5132,9 @@ const API = {
       this.pendingReward = null;
       this.save(); this.onChange(); return B;
     }
+    const hanumanLoss = B.over === 'lose' && B.kind === 'zoneEvent' && B.eventKey === SITA.eventKey;
     if (B.over === 'lose') {
-      this.pendingRecovery = { zone:this.zone, outfit:this.outfit || this.zone, stage:'return', foe:B.who, bg:B.bg };
+      if (!hanumanLoss) this.pendingRecovery = { zone:this.zone, outfit:this.outfit || this.zone, stage:'return', foe:B.who, bg:B.bg };
       this.hp = Math.max(1, this.hp);
       this.yamaDone = false;
       this.over = null;
@@ -5210,10 +5230,10 @@ const API = {
         if (B.over !== 'win') this.log(`⚔️ ${t('challenge.log.lose')}`, 'bad');
         this.save(); this.onChange(); return B;
       }
-      this.log(B.over === 'win'
+      this.log(hanumanLoss ? B.talk : B.over === 'win'
         ? `⚔️ ชนะ${ev?.title.th || 'อีเวนต์'}${ev?.reward?.ability ? ' — ได้พลังใหม่' : ''}`
         : `⚔️ แพ้${ev?.title.th || 'อีเวนต์'} — ศัตรูรอให้กลับมาท้าอีกครั้ง`,
-        B.over === 'win' ? 'good' : 'bad');
+        hanumanLoss ? 'event' : B.over === 'win' ? 'good' : 'bad');
       if (B.over === 'win' && ev?.reward?.ending) {
         this.gameCompleted = true;
         this.queueStory('ending');
@@ -6760,7 +6780,15 @@ API.restore = function (d) {
   migrateZ1Events(this, d);
   // T4: Magic Lamp state. A save from before it has none; one that already passed Sita's case gets the lamp it would have been given (and the window that says so)
   this.magic = d.magic ? structuredClone(d.magic) : freshMagic(); ensureMagic(this);
-  if (this.zoneEvents.th?.sitaHanuman === 'cleared' && !this.magic.lamp.owned) {
+  // A pending test alone may be an untouched challenge. Only migrate a recorded defeat.
+  const hanumanRest = this.pendingRecovery?.zone === 'th' && this.pendingRecovery.foe === 'หนุมาน';
+  if (this.zoneEvents.th?.sitaHanuman === 'pending' && !this.magic.lamp.owned &&
+      (hanumanRest || this.storySeen['sita-hanuman-lose'] || this.storyQueue.some(p => p.key === 'sita-hanuman-lose'))) {
+    if (hanumanRest) this.pendingRecovery = null;
+    delete this.storySeen['sita-hanuman-lose'];
+    this.finishHanuman(true);
+  }
+  if (this.zoneEvents.th?.sitaHanuman === 'cleared' && !this.magic.lamp.owned && !this.storyQueue.some(p => p.key === 'sita-lamp')) {
     receiveLamp(this); this.storySeen['sita-lamp'] = true; this.queueNotice('lamp-received'); this.storySeen['notice:lamp-tower-open'] = true;   // FB3-T8: one window (the lamp window carries the tower sentence)
   } else if (this.magic.lamp.owned && (this.level || 1) < 5 && !this.stations.some(s => s.def.k === 'krajok')) {
     this.queueNotice('lamp-tower-open');   // FB3-T5: a save that holds the lamp but is below rank 5 - the tower is open for it now (once: queueNotice skips a window already seen)

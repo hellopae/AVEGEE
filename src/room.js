@@ -15,7 +15,7 @@ import { drawYamaTea, warmYamaTea, yamaTeaSleepOffset } from './yama-animation.j
 import { fitSoulName, soulNameplateWidth } from './soul-nameplate.js';
 import { drawAnimatedSprite } from './combat-sprites.js?v=night-v1';
 import { potLayout, drawPotSoul } from './pot-souls.js';
-import { TEA_SLEEP_MS, TEA_WAKE_MS, RECOVERY_LIE_MS, RECOVERY_SLEEP_MS, RECOVERY_TOTAL_MS, teaSleepPhase, teaRecoveredHp, recoveryPhase, niraRunPose, roomImageBox, sleepSpriteWidth } from './tea-recovery.js';
+import { TEA_SLEEP_MS, TEA_WAKE_MS, RECOVERY_LIE_MS, RECOVERY_SLEEP_MS, RECOVERY_TOTAL_MS, teaSleepPhase, teaRecoveredHp, recoveryPhase, niraRunPose, niraBedside, teaDeparturePose, roomImageBox, sleepSpriteWidth } from './tea-recovery.js';
 import { regenMp } from './mp-regen.js';
 // room.js — ฉากภายในของสถานีหนึ่งหลัง (10 ก.ย. 2569)
 //
@@ -292,7 +292,11 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
   if (canSit) warmYamaTea(g.outfit || g.zone);
   let sitting = false, sitRise = null;
   let lying = false, sleepElapsed = 0, recoverySleep = false, sleepStartHp = 0, sleepHoldMs = 0;
-  let wakeTeam = null;       // T5'/0: the fallen teammates sitting in the tea house when the defeat wake-up reaches its last beat - they stand up with Yama (captured once, drawn standing)
+  // Keep the seated cast for drawing after releaseRecoveryTeam returns them to the map.
+  let wakeTeam = null, departureMs = 0;
+  const departures = () => (wakeTeam || []).map(({actor,point}, i) => ({
+    actor, ...teaDeparturePose(point, departureMs, i, actor.k === 'nira'),
+  })).filter(p => p.phase !== 'gone');
   const sleepMs = () => recoverySleep ? RECOVERY_SLEEP_MS : TEA_SLEEP_MS;    // how long Yama stays lying before the wake beat (the defeat wake-up has Nira's run + line in it)
   const restTotalMs = () => sleepMs() + TEA_WAKE_MS;
   const sleepArt = () => recoverySleep ? 'hero-yama-unconscious' : 'hero-yama-sleep';
@@ -460,13 +464,29 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
   function beginSleep(emergency) {
     lying = true; recoverySleep = emergency;
     sleepElapsed = emergency && g.pendingRecovery?.stage === 'wake' ? RECOVERY_LIE_MS : 0;    // a save made while Nira was coming replays her arrival
-    wakeTeam = null;
+    wakeTeam = null; departureMs = 0;
     sleepStartHp = g.hp; sleepHoldMs = 0;
     if (emergency || !warmYamaTea(g.outfit || g.zone)) img(sleepArt());
     P.x = room.bed[0]; P.y = room.bed[1]; P.tx = null; P.ty = null;
   }
 
+  function finishSleep() {
+    lying = false;
+    direction = 'down';
+    [P.x, P.y] = snap(...wakePoint()); P.tx = null; P.ty = null;
+    if (recoverySleep) g.completeTeaRecovery();
+    else { g.hp = g.hpMax; g.save(); g.onChange(); }
+  }
+  function skipRecovery() {
+    if (!recoverySleep || (!lying && !wakeTeam)) return;
+    wakeTeam = null;
+    if (lying) finishSleep();
+  }
   function step(dt) {
+    if (wakeTeam && !lying) {
+      departureMs += dt;
+      if (!departures().length) wakeTeam = null;
+    }
     if(def.k==='canteen'&&g.paused)advanceWorkerMealMotions(zoneWorkers(g),dt);
     if (jump) { if (performance.now() - jump.start >= JUMP_MS) land(); return; }
     if (lying) {
@@ -476,16 +496,16 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       g.hp = teaRecoveredHp(sleepStartHp, g.hpMax, sleepElapsed, sleepMs());
       if (sleepElapsed >= RECOVERY_LIE_MS && recoverySleep && g.pendingRecovery?.stage !== 'wake') g.finishTeaSleep();     // Nira is on her way
       if (recoverySleep && sleepElapsed >= RECOVERY_SLEEP_MS && !wakeTeam) {
-        // everybody stands up at the same moment: the sitting teammates are released (they go back to their posts) and drawn standing for the wake beat
-        wakeTeam = teaRoomStaff(g).filter(r => r.actor.teaRest?.recovery && !r.actor.id.startsWith('worker:'));
-        g.releaseRecoveryTeam?.();
+        const seats = teaRoomStaff(g).filter(r => r.actor.teaRest?.recovery && !r.actor.id.startsWith('worker:'));
+        wakeTeam = seats.filter(r => r.actor.k !== 'nira');
+        const guide = seats.find(r => r.actor.k === 'nira')?.actor || {k:'nira', id:'global:nira'};
+        wakeTeam.push({actor:guide, point:niraBedside(room)});
+        for (const {actor} of wakeTeam) img(`crew-${actor.k}-walk-vertical`);
+        g.releaseRecoveryTeam();
       }
       if (sleepElapsed >= restTotalMs()) {
-        lying = false;
-        direction = 'down';
-        [P.x, P.y] = snap(...wakePoint()); P.tx = null; P.ty = null;
-        if (recoverySleep) g.completeTeaRecovery();
-        else { g.hp = g.hpMax; g.save(); g.onChange(); }
+        departureMs = sleepElapsed - restTotalMs();
+        finishSleep();
       }
       return;
     }
@@ -855,22 +875,33 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         if(progress!=null){const w=U*.075,bh=U*.011,bx=atX-w/2,by=atY-h-U*.02;ctx.save();ctx.fillStyle='rgba(0,0,0,.72)';rr(ctx,bx,by,w,bh,bh/2);ctx.fill();ctx.fillStyle='#e8b45a';rr(ctx,bx,by,w*Math.max(.05,progress),bh,bh/2);ctx.fill();ctx.restore();}
       }});
     }
-    if (def.k === 'tea' && lying && recoverySleep && sleepElapsed >= RECOVERY_LIE_MS) {
-      // T5'/0: Nira runs in from the door, stops at the bedside and stays there until everybody is up
-      const pose = niraRunPose(sleepElapsed - RECOVERY_LIE_MS, room);
-      acts.push({y:pose.point[1],fn:()=>{
-        const h=U*CREW_H*characterScale('nira'),atX=px(pose.point[0]),atY=py(pose.point[1]);
-        ctx.save();drawContactShadow(ctx,atX,atY,h);ctx.restore();
-        if(!(pose.running&&drawCrewWalk(ctx,'crew-nira',atX,atY,h,pose.distance*U*2.4,pose.face)))drawStandee(ctx,'crew-nira',atX,atY,h,t,'',pose.face);
-      }});
-    }
-    if (def.k === 'tea' && wakeTeam && lying) {
-      for (const {actor:c,point:[x,y]} of wakeTeam) acts.push({y,fn:()=>{
-        const h=U*CREW_H*characterScale(c.k||'worker');
-        drawStandee(ctx,'crew-'+c.k,px(x),py(y),h,t,'',x<room.bed[0]?1:-1);
-      }});
-    }
     if (def.k === 'tea') {
+      const drawSeated = (c,x,y,alpha) => {
+        const h=U*.105, sprite=poseImg(teaRestSprite(c,g.zone));
+        ctx.save(); ctx.globalAlpha *= alpha;
+        drawContactShadow(ctx,x,y,h);
+        if (sprite) { const width=h*sprite.naturalWidth/sprite.naturalHeight; ctx.drawImage(sprite,x-width/2,y-h,width,h); }
+        ctx.restore();
+      };
+      const drawDeparture = ({actor:c,point:[x,y],face,distance,rise,phase,alpha}) => acts.push({y,fn:()=>{
+        const h=U*CREW_H*characterScale(c.k), atX=px(x), atY=py(y);
+        if (rise < 1) drawSeated(c,atX,atY,1-rise);
+        if (!rise) return;
+        ctx.save(); ctx.globalAlpha *= rise*alpha;
+        const key='crew-'+c.k;
+        if (phase !== 'walking' || !drawCrewWalk(ctx,key,atX,atY,h,distance*box.h,face,'down'))
+          drawStandee(ctx,key,atX,atY,h*(.78+.22*rise),t,'',phase === 'standing' ? 1 : face);
+        ctx.restore();
+      }});
+      if (lying && recoverySleep && sleepElapsed >= RECOVERY_LIE_MS && !wakeTeam) {
+        const pose = niraRunPose(sleepElapsed - RECOVERY_LIE_MS, room);
+        acts.push({y:pose.point[1],fn:()=>{
+          const h=U*CREW_H*characterScale('nira'),atX=px(pose.point[0]),atY=py(pose.point[1]);
+          if (!(pose.running && drawCrewWalk(ctx,'crew-nira',atX,atY,h,pose.distance*U*2.4,pose.face)))
+            drawStandee(ctx,'crew-nira',atX,atY,h,t,'',pose.face);
+        }});
+      }
+      if (wakeTeam) departures().forEach(drawDeparture);
       for (const {actor:c,point:[x,y],face,distance} of teaRoomArrivals(g)) {
         acts.push({y,fn:()=>{
           const h=U*CREW_H*characterScale(c.k||'worker'),atX=px(x),atY=py(y);
@@ -879,13 +910,13 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         }});
       }
       for (const {actor:c,point:[x,y]} of teaRoomStaff(g)) {
-        acts.push({y,fn:()=>{
-          const h=U*.105,atX=px(x),atY=py(y),sprite=poseImg(teaRestSprite(c,g.zone));
-          // A soft contact shadow keeps the seated sprite grounded without a ring.
-          ctx.save();drawContactShadow(ctx,atX,atY,h);
-          if(sprite){const width=h*sprite.naturalWidth/sprite.naturalHeight;ctx.drawImage(sprite,atX-width/2,atY-h,width,h);}
-          ctx.restore();
-        }});
+        // If Nira herself fell, show her getting up first to fetch Yama, never a second Nira.
+        if (lying && recoverySleep && c.k === 'nira' && c.teaRest.recovery) {
+          if (sleepElapsed < RECOVERY_LIE_MS) {
+            const pose = teaDeparturePose([x,y], sleepElapsed * 1.5 - 250, 0);
+            if (pose.phase !== 'gone') drawDeparture({actor:c,...pose});
+          }
+        } else acts.push({y,fn:()=>drawSeated(c,px(x),py(y),1)});
       }
     }
     // NPC ประจำห้อง — นิรา (ตะราง) / บุญ (ประตูสวรรค์) / กานต์ (หอส่องกรรม ข้อ A-2 คุณเป้ 24 ก.ย. 2569)
@@ -1067,7 +1098,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         } else if (drawYamaTea(ctx, outfit, 'wake', x, y, heroH, time, P.face)) return;
         ctx.save();
         ctx.globalAlpha = Math.min(1,(sleepElapsed-sleepMs())/TEA_WAKE_MS);
-        drawStandee(ctx,'hero-yama',px(wakePoint()[0]),py(wakePoint()[1]),U*HERO_H,t,'👑',P.face);
+        drawStandee(ctx,'hero-yama',x,y,heroH,t,'👑',P.face);
         ctx.restore(); return;
       }
       if (lying) {
@@ -1255,6 +1286,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     jumping: () => !!jump,
     /** tests / save-load: finish a hop at once (the real room lands after JUMP_MS) */
     skipJump: () => { if (jump) land(); },
+    skipRecovery, departures,
     sleeping: () => lying,
     sleepPhase: () => lying ? teaSleepPhase(sleepElapsed, sleepMs()) : null,
     /** T5'/0: which beat of the defeat wake-up is on screen ('lie' | 'run' | 'say' | 'wake') - null when Yama is not in a defeat wake-up */

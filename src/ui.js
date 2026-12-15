@@ -5226,6 +5226,7 @@ function openBattle(after) {
 
     const finLabel = b.kind === 'practice' ? t('practice.return')
       : b.kind === 'questFight' && b.over ? (b.over === 'win' ? 'กลับไปคุยต่อ' : 'กลับไปตั้งหลัก')
+      : b.over === 'lose' && b.eventKey === SITA.eventKey ? 'ฟังนางสีดา'
       : b.over==='win' && b.dungeonToken ? 'เก็บไอเท็มที่ตก' : b.over==='flee'?'กลับไปตั้งหลัก':b.kind === 'zoneEvent' ? (b.over === 'win' ? t('battle.reward') : 'กลับไปพักแล้วท้าใหม่')
       : b.kind === 'devaTest' ? t('event.devaTest.return') : b.kind === 'frontierBreach' ? t('event.frontierBreach.return') : b.kind === 'prisonBreak'
       ? t('event.prisonBreak.return') :
@@ -8234,8 +8235,16 @@ function openStation(k, emergency = false, atPractice = false) {
     });
     onDlgClose(() => diag?.close(true));
   }
-  if (emergency) R.setSleep(true);
-  let wasNear = null, wasTrainingNear = null, wasSitting = false, wasRising = false, wasSleeping = R.sleeping(), wasRecoveryWake = false;
+  let recoveryControls;
+  if (emergency) {
+    R.setSleep(true);
+    recoveryControls = document.createElement('div');
+    recoveryControls.innerHTML = `<button type="button" class="btn-gold" id="st-skip-recovery">${getLang() === 'en' ? 'Skip' : 'ข้ามฉาก'}</button>
+      <button type="button" data-close>${getLang() === 'en' ? 'Exit' : 'ออก'}</button>`;
+    recoveryControls.querySelector('#st-skip-recovery').onclick = () => { R.skipRecovery(); recoveryControls.remove(); };
+    onDlgClose(R.skipRecovery);
+  }
+  let wasNear = null, wasTrainingNear = null, wasSitting = false, wasRising = false, wasSleeping = R.sleeping();
   const exit = roomExit(k, g.zone, room);
   // P5: ไม่มีปุ่ม "ออกไปแผนที่" แล้ว — เดินถึงวงทางออกบนพื้น (บันไดล่างของห้อง) = ออกเลย
   // latch: เข้าห้องแล้วยืนตรงทางออกอยู่ (ห้องส่วนใหญ่เกิดที่ทางออกเอง) ไม่เด้งออก ต้องเดินออกจากวงก่อน
@@ -8275,11 +8284,7 @@ function openStation(k, emergency = false, atPractice = false) {
       if (cv) { const hr = host.getBoundingClientRect(), cr = cv.getBoundingClientRect(); if (cr.bottom - hr.top > 0 && cr.bottom < hr.bottom - 60) { wake.style.top = `${Math.round(cr.bottom - hr.top + 10)}px`; wake.style.bottom = 'auto'; } }
     }
     if (!speaking) dlg.querySelector('.nira-wakeup')?.remove();
-    if (beat) wasRecoveryWake = true;
-    else if (wasRecoveryWake && !g.pendingRecovery && !g.battle) {     // everybody is up: Yama is on his own again - back to the map in front of the tea house
-      wasRecoveryWake = false;
-      setTimeout(() => { if (mine() && dlg.open && !R?.sleeping()) dlg.close(); }, 350);
-    }
+    if (recoveryControls?.isConnected && !beat && !R.departures().length) recoveryControls.remove();
     if (R.sleeping() !== wasSleeping) { wasSleeping = R.sleeping(); panels(); refresh(); }
     if (R.sitting() !== wasSitting || R.rising() !== wasRising) {
       wasSitting = R.sitting(); wasRising = R.rising(); panels();
@@ -8311,14 +8316,21 @@ function openStation(k, emergency = false, atPractice = false) {
   }
   R.start();
   window.__room = R;            // ไว้ส่องตอนดีบักในเบราว์เซอร์ เหมือน window.G
-  const noSleepExit = e => { if (R.sleeping()) e.preventDefault(); };
+  const noSleepExit = e => { if (R.sleeping() && !R.recoveryBeat()) e.preventDefault(); };
   dlg.addEventListener('cancel', noSleepExit);
   const controls = dlg.querySelectorAll('.st-controls button, .st-hud-item');
   for (const b of controls) { const action = b.onclick; b.onclick = e => { if (!R.sleeping()) action?.(e); }; }
+  if (recoveryControls) dlg.querySelector('.st-controls').prepend(recoveryControls);
   panels();
   // ปิดหน้าต่างศาลาแล้วแถบหลักต้องเห็นค่าล่าสุดแน่ ๆ ไม่ว่าจะนั่งพักหรือทำอะไรในนี้มา (ข้อ C)
   // refresh() วาดใหม่จาก g ปัจจุบันเฉย ๆ ไม่แตะ dlg เลย เรียกตอนปิดกี่ครั้ง/กล่องไหนก็ปลอดภัย
-  dlg.addEventListener('close', () => { if (!mine()) dlg.removeEventListener('cancel', noSleepExit); refresh(); }, { once: true });
+  const cleanRoom = () => {
+    if (mine()) return;
+    dlg.removeEventListener('close', cleanRoom);
+    dlg.removeEventListener('cancel', noSleepExit);
+    refresh();
+  };
+  dlg.addEventListener('close', cleanRoom);
 
   // แผงข้อมูลอัปเดตตามวาระที่เดินอยู่ (ทัณฑ์คืบหน้า · ไฟไหม้ · คิว)
   const tm = setInterval(() => {

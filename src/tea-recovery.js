@@ -4,7 +4,7 @@ export const TEA_BLACKOUT_MS = 0;
 export const TEA_WAKE_MS = 600;
 export const TEA_REST_TOTAL_MS = TEA_SLEEP_MS + TEA_BLACKOUT_MS + TEA_WAKE_MS;
 // T5'/0 (owner 19 Nov): after a LOST fight Yama wakes on the tea-house bed like this - lies a moment (RECOVERY_LIE_MS), Nira runs in (RECOVERY_NIRA_RUN_MS) and
-// says one line (RECOVERY_NIRA_SAY_MS), then Yama and the fallen teammates stand up together (TEA_WAKE_MS). The ordinary nap on the bed keeps TEA_SLEEP_MS.
+// says one line (RECOVERY_NIRA_SAY_MS), then Yama stands (TEA_WAKE_MS). The departure animation runs independently afterwards. The ordinary nap on the bed keeps TEA_SLEEP_MS.
 export const RECOVERY_LIE_MS = 1800;
 export const RECOVERY_NIRA_RUN_MS = 1300;
 export const RECOVERY_NIRA_SAY_MS = 2000;
@@ -28,6 +28,20 @@ export function niraRunPose(elapsed, room) {
   return { point, face: room.bed[0] < point[0] ? -1 : 1, running: f < 1,
     distance: Math.hypot(point[0] - NIRA_DOOR[0], point[1] - NIRA_DOOR[1]) };
 }
+// Presentation only. The original HP and morale clocks finish before this walk.
+const RISE_MS = 520, WALK_MS = 1900, STAGGER_MS = 720;
+export function teaDeparturePose(from, elapsed, index, nira = false) {
+  const t = elapsed - index * STAGGER_MS;
+  const rise = nira ? 1 : Math.max(0, Math.min(1, t / RISE_MS));
+  const walk = Math.max(0, Math.min(1, (t - RISE_MS) / WALK_MS));
+  const phase = walk >= 1 ? 'gone' : t >= RISE_MS ? 'walking' : nira ? 'standing' : t > 0 ? 'rising' : 'seated';
+  // Reach the centre of the threshold, then walk straight through it.
+  const x = from[0] + (NIRA_DOOR[0] - from[0]) * Math.min(1, walk / .76);
+  const y = from[1] + (1.08 - from[1]) * walk;
+  return { phase, point:[x,y], rise:rise*rise*(3-2*rise), face:from[0] < NIRA_DOOR[0] ? 1 : -1,
+    distance:Math.hypot(x-from[0],y-from[1]), alpha:Math.min(1, (1-walk)*5) };
+}
+
 /** Nira's one line (owner 19 Nov); wording by Rae, EN corrected by Reese (T9) */
 export const NIRA_WAKE_LINE = Object.freeze({
   th: 'นิรา: ท่านคะ ตื่นได้แล้วค่ะ ดิฉันอยู่ตรงนี้ ทุกคนลุกได้แล้วนะคะ',
