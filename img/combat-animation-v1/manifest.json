@@ -3824,22 +3824,30 @@
       }
     },
     "crew:cyberhell:taan:ko": {
-      "src": "img/ko-pose-v1/cyberhell/taan.webp",
+      "src": "img/team-combat-v1/cyberhell/taan-ko.webp",
       "frameWidth": 640,
-      "frameHeight": 320,
-      "cols": 1,
+      "frameHeight": 512,
+      "cols": 5,
       "rows": 1,
       "anchor": [
         320,
-        269
+        484
       ],
-      "bodyHeight": 274,
+      "bodyHeight": 329,
       "modes": {
         "ko": {
           "frames": [
-            0
+            0,
+            1,
+            2,
+            3,
+            4
           ],
           "durations": [
+            70,
+            70,
+            80,
+            80,
             1000
           ]
         }
@@ -3868,22 +3876,30 @@
       }
     },
     "crew:cyberhell:dam:ko": {
-      "src": "img/ko-pose-v1/cyberhell/dam.webp",
+      "src": "img/team-combat-v1/cyberhell/dam-ko.webp",
       "frameWidth": 640,
-      "frameHeight": 320,
-      "cols": 1,
+      "frameHeight": 512,
+      "cols": 5,
       "rows": 1,
       "anchor": [
         320,
-        271
+        484
       ],
-      "bodyHeight": 324,
+      "bodyHeight": 389,
       "modes": {
         "ko": {
           "frames": [
-            0
+            0,
+            1,
+            2,
+            3,
+            4
           ],
           "durations": [
+            70,
+            70,
+            80,
+            80,
             1000
           ]
         }
@@ -3912,44 +3928,60 @@
       }
     },
     "crew:cyberhell:plerng:ko": {
-      "src": "img/ko-pose-v1/cyberhell/plerng.webp",
+      "src": "img/team-combat-v1/cyberhell/plerng-ko.webp",
       "frameWidth": 640,
-      "frameHeight": 320,
-      "cols": 1,
+      "frameHeight": 512,
+      "cols": 5,
       "rows": 1,
       "anchor": [
         320,
-        271
+        484
       ],
-      "bodyHeight": 351,
+      "bodyHeight": 421,
       "modes": {
         "ko": {
           "frames": [
-            0
+            0,
+            1,
+            2,
+            3,
+            4
           ],
           "durations": [
+            70,
+            70,
+            80,
+            80,
             1000
           ]
         }
       }
     },
     "crew:cyberhell:guard:ko": {
-      "src": "img/ko-pose-v1/cyberhell/guard.webp",
+      "src": "img/team-combat-v1/cyberhell/guard-ko.webp",
       "frameWidth": 640,
-      "frameHeight": 320,
-      "cols": 1,
+      "frameHeight": 512,
+      "cols": 5,
       "rows": 1,
       "anchor": [
         320,
-        300
+        484
       ],
-      "bodyHeight": 452,
+      "bodyHeight": 374,
       "modes": {
         "ko": {
           "frames": [
-            0
+            0,
+            1,
+            2,
+            3,
+            4
           ],
           "durations": [
+            70,
+            70,
+            80,
+            80,
             1000
           ]
         }

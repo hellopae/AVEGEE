@@ -164,9 +164,13 @@ const teamFalls = {
   'crew:west:kan':['west/kan',419],
   'crew:west:boon':['west/boon',411],
   'crew:west:dam':['west/dam',376],
+  'crew:cyberhell:guard':['cyberhell/guard',374],
+  'crew:cyberhell:taan':['cyberhell/taan',329],
+  'crew:cyberhell:dam':['cyberhell/dam',389],
+  'crew:cyberhell:plerng':['cyberhell/plerng',421],
 };
 
-test('PG2–PG7 team falls replace only their own KO records',()=>{
+test('PG2–PG8 team falls replace only their own KO records',()=>{
   for(const [key,[path,bodyHeight]] of Object.entries(teamFalls)){
     assert.deepEqual(sprites[key+':ko'],{
       src:'img/team-combat-v1/'+path+'-ko.webp',frameWidth:640,frameHeight:512,
@@ -177,7 +181,7 @@ test('PG2–PG7 team falls replace only their own KO records',()=>{
   }
   const legacy=Object.entries(sprites).filter(([k])=>/^(crew|yama):.*:ko$/.test(k)&&
     !['yama:th','crew:th:nira',...Object.keys(teamFalls)].includes(k.slice(0,-3)));
-  assert.equal(legacy.length,6);
+  assert.equal(legacy.length,2);
   for(const [,rec] of legacy){assert.match(rec.src,/^img\/ko-pose-v1\//);assert.deepEqual(rec.modes.ko.frames,[0]);}
 });
 
@@ -191,11 +195,11 @@ test('PG-C seven pilot records, five-cell KO holds and cache identities',()=>{
     assert.equal(koRestMs(rec,true),0);
   }
   const tag='-fc'+createHash('sha1').update(raw).digest('hex').slice(0,8);
-  assert.ok(read('src/combat-sprites.js').includes('-pgc-pg2-pg3-pg4-pg5-pg6-pg7'+tag));
+  assert.ok(read('src/combat-sprites.js').includes('-pgc-pg2-pg3-pg4-pg5-pg6-pg7-pg8'+tag));
   for(const name of ['asset-preload','game','ui','battle-fx','battle-facing','summon-motion','boss-guides','battle-dash','combat-sprites']){
     const url=assertModuleRelease('src/'+name+'.js',undefined,null,{entry:name==='ui'});
     assert.ok(url.includes('-pgc'),name);
-    if(['combat-sprites','asset-preload','ui'].includes(name))assert.ok(url.includes('-pg2-pg3-pg4-pg5-pg6-pg7'),name);
+    if(['combat-sprites','asset-preload','ui'].includes(name))assert.ok(url.includes('-pg2-pg3-pg4-pg5-pg6-pg7-pg8'),name);
     if(name==='combat-sprites')assert.ok(url.includes(tag));
   }
 });

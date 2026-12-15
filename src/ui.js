@@ -4418,8 +4418,10 @@ function openBattle(after) {
   warmBattleCutscenes();
   // Load short falls before the first blow, while the actors are still standing.
   for (const actor of g.battleActors()) {
-    const guardFall = actor.k === 'guard' && ['th', 'asia'].includes(actor.homeZone || g.zone);
-    if (actor.guestGuide || actor.k === 'nira' || guardFall || actor.id === 'you') void warmAnimatedSprite(allyPoseKey(actor,'ko'),'ko');
+    const zone = actor.homeZone || g.zone;
+    const guardFall = actor.k === 'guard' && ['th', 'asia'].includes(zone);
+    const cyberFall = zone === 'cyberhell' && ['guard', 'taan', 'dam', 'plerng'].includes(actor.k);
+    if (actor.guestGuide || actor.k === 'nira' || guardFall || cyberFall || actor.id === 'you') void warmAnimatedSprite(allyPoseKey(actor,'ko'),'ko');
     if (actor.guestGuide) {
       void warmAnimatedSprite(bossGuidePoseKey(actor),'attack');
       void warmAnimatedSprite(bossGuidePoseKey(actor),'hurt');

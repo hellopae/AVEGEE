@@ -246,6 +246,8 @@ test('Pages image revision covers the recompressed facades, atlas sources, soul 
     const sd5 = exists('art-src/sd1/' + path);
     const repaired = ['crew-combat-v1/asia/taan','crew-combat-v1/asia/taan-idle',
       'crew-combat-v1/th/guard','crew-combat-v1/cyberhell/plerng','crew-combat-v1/cyberhell/dam'];
+    const pg8 = ['guard','taan','dam','plerng']
+      .some(key => path === `img/team-combat-v1/cyberhell/${key}-ko.webp`);
     const pg7 = ['plerng','kan','boon','dam']
       .some(key => path === `img/team-combat-v1/west/${key}-ko.webp`);
     const pg6 = ['asia/kan','asia/boon','west/guard','west/taan']
@@ -259,7 +261,7 @@ test('Pages image revision covers the recompressed facades, atlas sources, soul 
     const pg2 = ['asia/yama','asia/nira','asia/guard','th/guard','th/nira']
       .some(key => path === `img/team-combat-v1/${key}-ko.webp`);
     const pilot = /^img\/(?:team|guide|summon)-combat-v1\//.test(path);
-    assert.equal(url, `${path}?v=${sd5 ? 'sd5' : pg7 ? 'pg7' : pg6 ? 'pg6' : pg5 ? 'pg5' : pg4 ? 'pg4' : pg3 ? 'pg3' : pg2 ? 'pg2' : pilot ? 'pgc' : repaired.includes(path.slice(4,-5)) ? 'tv5r2' : /^img\/foe-combat-v1\/boss-hanuman-th\/(?:attack|heavy)\.webp$/.test(path) ? 'fa6afix' : 'dr1b2'}`);
+    assert.equal(url, `${path}?v=${sd5 ? 'sd5' : pg8 ? 'pg8' : pg7 ? 'pg7' : pg6 ? 'pg6' : pg5 ? 'pg5' : pg4 ? 'pg4' : pg3 ? 'pg3' : pg2 ? 'pg2' : pilot ? 'pgc' : repaired.includes(path.slice(4,-5)) ? 'tv5r2' : /^img\/foe-combat-v1\/boss-hanuman-th\/(?:attack|heavy)\.webp$/.test(path) ? 'fa6afix' : 'dr1b2'}`);
     assert.equal(revisedImageUrl(url), url);
   }
 });
