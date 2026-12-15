@@ -139,23 +139,43 @@ test('PG-C only an accompanying guard joins the expedition, and an expired rest 
   assert.equal(bossGuideCombatant(g).morale,50);
 });
 
+const pg2 = {
+  'yama:asia':['asia/yama',420],
+  'crew:asia:nira':['asia/nira',395],
+  'crew:asia:guard':['asia/guard',388],
+  'crew:th:guard':['th/guard',380],
+};
+
+test('PG2 four team falls replace only their own KO records',()=>{
+  for(const [key,[path,bodyHeight]] of Object.entries(pg2)){
+    assert.deepEqual(sprites[key+':ko'],{
+      src:'img/team-combat-v1/'+path+'-ko.webp',frameWidth:640,frameHeight:512,
+      cols:5,rows:1,anchor:[320,484],bodyHeight,
+      modes:{ko:{frames:[0,1,2,3,4],durations:[70,70,80,80,1000]}},
+    },key);
+    assert.equal(teamAtlasFace(key,'ko'),1);
+  }
+  const legacy=Object.entries(sprites).filter(([k])=>/^(crew|yama):.*:ko$/.test(k)&&
+    !['yama:th','crew:th:nira',...Object.keys(pg2)].includes(k.slice(0,-3)));
+  assert.equal(legacy.length,26);
+  for(const [,rec] of legacy){assert.match(rec.src,/^img\/ko-pose-v1\//);assert.deepEqual(rec.modes.ko.frames,[0]);}
+});
+
 test('PG-C seven pilot records, five-cell KO holds and cache identities',()=>{
   for(const [key,rec] of Object.entries(JSON.parse(read('docs/art-reviews/2026-12-14-pg1-pilot/records.json'))))
     assert.deepEqual(sprites[key],rec,key);
-  for(const key of ['yama:th','crew:th:nira','guide:home67']){
+  for(const key of ['yama:th','crew:th:nira','guide:home67',...Object.keys(pg2)]){
     const rec=poseRecord(sprites,key,'ko'),a=rec.modes.ko;
     assert.deepEqual([0,70,140,220,299,300,99999].map(t=>poseFrame(t,a.frames,a.durations)),[0,1,2,3,3,4,4]);
     assert.equal(koRestMs(rec),300);
     assert.equal(koRestMs(rec,true),0);
   }
-  const legacy=Object.entries(sprites).filter(([k])=>/^(crew|yama):.*:ko$/.test(k)&&!['yama:th:ko','crew:th:nira:ko'].includes(k));
-  assert.equal(legacy.length,30);
-  for(const [,rec] of legacy){assert.match(rec.src,/^img\/ko-pose-v1\//);assert.deepEqual(rec.modes.ko.frames,[0]);}
   const tag='-fc'+createHash('sha1').update(raw).digest('hex').slice(0,8);
-  assert.ok(read('src/combat-sprites.js').includes('-pgc'+tag));
+  assert.ok(read('src/combat-sprites.js').includes('-pgc-pg2'+tag));
   for(const name of ['asset-preload','game','ui','battle-fx','battle-facing','summon-motion','boss-guides','battle-dash','combat-sprites']){
     const url=assertModuleRelease('src/'+name+'.js',undefined,null,{entry:name==='ui'});
     assert.ok(url.includes('-pgc'),name);
+    if(['combat-sprites','asset-preload','ui'].includes(name))assert.ok(url.includes('-pg2'),name);
     if(name==='combat-sprites')assert.ok(url.includes(tag));
   }
 });

@@ -21,7 +21,8 @@ def box(rec,f):
 out={}
 for k in json.loads(sys.argv[1]):
     a=m[k];i=m[k+':idle'];o=m[k+':ko']
-    b=box(a,a['modes']['attack']['frames'][0]);h=box(a,a['modes']['hurt']['frames'][0]);ib=box(i,i['modes']['idle']['frames'][0]);ob=box(o,0)
+    b=box(a,a['modes']['attack']['frames'][0]);h=box(a,a['modes']['hurt']['frames'][0]);ib=box(i,i['modes']['idle']['frames'][0])
+    ob=box(o,o['modes']['ko']['frames'][-1])  # The held pose follows the fall on multi-frame sheets.
     out[k]={'attack0':b[3]-b[1],'hurt0':h[3]-h[1],'idle0':ib[3]-ib[1],'koW':ob[2]-ob[0]}
 print(json.dumps(out))`;
 const run = spawnSync('python3', ['-I', '-c', probe, JSON.stringify(KEYS)], {cwd: root, encoding: 'utf8'});
