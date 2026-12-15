@@ -4420,7 +4420,7 @@ function openBattle(after) {
   for (const actor of g.battleActors()) {
     const zone = actor.homeZone || g.zone;
     const guardFall = actor.k === 'guard' && ['th', 'asia'].includes(zone);
-    const cyberFall = zone === 'cyberhell' && ['guard', 'taan', 'dam', 'plerng'].includes(actor.k);
+    const cyberFall = zone === 'cyberhell' && ['guard', 'taan', 'dam', 'plerng', 'kan', 'boon'].includes(actor.k);
     if (actor.guestGuide || actor.k === 'nira' || guardFall || cyberFall || actor.id === 'you') void warmAnimatedSprite(allyPoseKey(actor,'ko'),'ko');
     if (actor.guestGuide) {
       void warmAnimatedSprite(bossGuidePoseKey(actor),'attack');

@@ -53,8 +53,8 @@ test('BT7: Boon and Nira are trimmed on the battle stage only; the other teammat
 });
 test('BT2: the 32 team KO poses keep their baseline or a measured per-pose scale', () => {
   const m = JSON.parse(read('img/combat-animation-v1/manifest.json')).sprites;
-  const standing = k => k.replace(/:ko$/, '').replace(/^crew:([a-z]+):nira$/, 'nira:$1');
   const adjusted = {
+    'crew:cyberhell:kan:ko':383, 'crew:cyberhell:boon:ko':389,
     'crew:cyberhell:guard:ko':374, 'crew:cyberhell:taan:ko':329, 'crew:cyberhell:dam:ko':389, 'crew:cyberhell:plerng:ko':421,
     'crew:west:plerng:ko':382, 'crew:west:kan:ko':419, 'crew:west:boon:ko':411, 'crew:west:dam:ko':376,
     'crew:asia:kan:ko':393, 'crew:asia:boon:ko':356, 'crew:west:taan:ko':360,
@@ -68,7 +68,7 @@ test('BT2: the 32 team KO poses keep their baseline or a measured per-pose scale
   let n = 0;
   for (const [k, rec] of Object.entries(m)) {
     if (!/^(?:crew|yama):.*:ko$/.test(k)) continue;
-    n++; assert.equal(rec.bodyHeight, adjusted[k] ?? Math.round(m[standing(k)].bodyHeight / 1.2), k);
+    n++; assert.equal(rec.bodyHeight, adjusted[k], k);
   }
   assert.equal(n, 32);
 });

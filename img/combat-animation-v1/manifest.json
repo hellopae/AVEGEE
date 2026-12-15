@@ -3854,22 +3854,30 @@
       }
     },
     "crew:cyberhell:kan:ko": {
-      "src": "img/ko-pose-v1/cyberhell/kan.webp",
+      "src": "img/team-combat-v1/cyberhell/kan-ko.webp",
       "frameWidth": 640,
-      "frameHeight": 320,
-      "cols": 1,
+      "frameHeight": 512,
+      "cols": 5,
       "rows": 1,
       "anchor": [
-        318,
-        272
+        320,
+        484
       ],
-      "bodyHeight": 319,
+      "bodyHeight": 383,
       "modes": {
         "ko": {
           "frames": [
-            0
+            0,
+            1,
+            2,
+            3,
+            4
           ],
           "durations": [
+            70,
+            70,
+            80,
+            80,
             1000
           ]
         }
@@ -3906,22 +3914,30 @@
       }
     },
     "crew:cyberhell:boon:ko": {
-      "src": "img/ko-pose-v1/cyberhell/boon.webp",
+      "src": "img/team-combat-v1/cyberhell/boon-ko.webp",
       "frameWidth": 640,
-      "frameHeight": 320,
-      "cols": 1,
+      "frameHeight": 512,
+      "cols": 5,
       "rows": 1,
       "anchor": [
         320,
-        271
+        484
       ],
-      "bodyHeight": 324,
+      "bodyHeight": 389,
       "modes": {
         "ko": {
           "frames": [
-            0
+            0,
+            1,
+            2,
+            3,
+            4
           ],
           "durations": [
+            70,
+            70,
+            80,
+            80,
             1000
           ]
         }

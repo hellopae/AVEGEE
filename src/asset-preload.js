@@ -136,6 +136,7 @@ const IMAGE_REVISIONS = [
   [/^img\/(?:z1-events\/cut-khunphaen-gift-th|z4-events\/char-(?:worker-)?lupin|summon\/(?:battle-(?:liangang|eirlin|lupin)|kuman-thong(?:-battle)?))\.webp$/, 'sd5'],
   [/^img\/boss-combat-v1\/(?:asia\/zone-boss|west\/boss-tester)(?:-group|-heavy|-ko)?\.webp$/, 'sd5'],
   [/^img\/(?:foe-combat-v1\/char-lupin\/(?:attack|heavy|ko)|summon-combat-v1\/kumanthong\/(?:attack|guard))\.webp$/, 'sd5'],
+  [/^img\/team-combat-v1\/cyberhell\/(?:kan|boon)-ko\.webp$/, 'pg9'],
   [/^img\/team-combat-v1\/cyberhell\/(?:guard|taan|dam|plerng)-ko\.webp$/, 'pg8'],
   [/^img\/team-combat-v1\/west\/(?:plerng|kan|boon|dam)-ko\.webp$/, 'pg7'],
   [/^img\/team-combat-v1\/(?:asia\/(?:kan|boon)|west\/(?:guard|taan))-ko\.webp$/, 'pg6'],
