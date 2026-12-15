@@ -131,6 +131,7 @@ export function createAssetQueue(load, lanes = 3, ready = new Set()) {
 
 // Keep logical asset paths in resolvers and use the same HTTP URL for preloads and direct image requests.
 const IMAGE_REVISIONS = [
+  [/^img\/(?:summon\/(?:cut-kuman-golden-aegis|kuman-thong-icon)|guide\/guide-summon)\.webp$/, 'sd7'],
   [/^img\/(?:Asia\/(?:Boss Zone2-asia|zone-boss-asia(?:-walk-v1)?)|crew-walk-vertical\/asia\/zone-boss|West\/boss-tester-west)\.webp$/, 'sd5'],
   [/^img\/(?:z1-events\/cut-khunphaen-gift-th|z4-events\/char-(?:worker-)?lupin|summon\/(?:battle-(?:liangang|eirlin|lupin)|kuman-thong(?:-battle)?))\.webp$/, 'sd5'],
   [/^img\/boss-combat-v1\/(?:asia\/zone-boss|west\/boss-tester)(?:-group|-heavy|-ko)?\.webp$/, 'sd5'],

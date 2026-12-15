@@ -2856,8 +2856,9 @@ const allyPoseKey = (c, mode) => {
 };
 /** FB2-15: the time-rewind clock is only described once the player owns it (same test the battle item menu uses) */
 const clockUnlocked = () => !!(g.abilities?.cooldownClock || g.inventory?.cooldownClock);
+const summonIconUrl = helper => revisedImageUrl(helper?.art?.icon || '');
 const crewArt = (c, pose = '') => c.k==='summon'
-  ? (LAMP.summonerOf(c.summonKey)?.art?.[pose === '-profile' ? 'icon' : 'battle'] || LAMP.summonerOf(c.summonKey)?.art?.battle)   // FB3-EV5: the helper's own drawing (img/summon/battle-<key>.webp · icon-<key>.webp) - saved under that name it replaces the placeholder
+  ? ((pose === '-profile' && summonIconUrl(LAMP.summonerOf(c.summonKey))) || LAMP.summonerOf(c.summonKey)?.art?.battle)   // FB3-EV5: the helper's own drawing (img/summon/battle-<key>.webp · icon-<key>.webp) - saved under that name it replaces the placeholder
   : c.k==='guide'
   ? (c.artKey ? artUrl(c.artKey + (pose === '-profile' ? '-profile' : ''), 'png', c.homeZone)
     : c.homeZone === 'th' ? 'img/zone-boss-guide-v2.webp' : artUrl('zone-boss','png',c.homeZone))
@@ -4005,7 +4006,7 @@ function openStoryNotice(id) {
       : '';
     modal(`<div class="event-alert-main z1-notice"><h2>${esc(n.title)}</h2><div class="story-notice-text">
       ${speaker ? `<img src="${esc(speaker)}" alt="" onerror="this.remove()">` : ''}<p>${esc(detail ? n.detail : n.text)}</p></div>
-      ${n.art ? `<img class="event-alert-foe" src="${esc(n.art)}" alt="" onerror="this.remove()">` : ''}
+      ${n.art ? `<img class="event-alert-foe" src="${esc(revisedImageUrl(n.art))}" alt="" onerror="this.remove()">` : ''}
       ${buildingArt ? `<img class="event-alert-foe" data-notice-building="${esc(n.building)}" src="${esc(revisedImageUrl(buildingArt))}" alt="${esc(STATIONS.find(st => st.k === n.building)?.name || '')}" onerror="this.remove()">` : ''}
       <div class="event-alert-actions"><button class="gold" data-notice-ok>${esc(detail || !n.detail ? (detail ? 'ปิด' : n.button) : n.button)}</button></div></div>`, d => {
       d.querySelector('[data-notice-ok]').onclick = () => {
@@ -6903,7 +6904,7 @@ let lampPickSlot = null, lampMsg = '';
 const lampLang = () => getLang();
 const summonIcon = (k, cls = '') => {
   const d = LAMP.summonerOf(k);
-  return `<span class="sum-icon ${cls}"><img src="${esc(d?.art?.icon || '')}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'tre-glyph',textContent:'${d?.glyph || '✦'}'}))"></span>`;
+  return `<span class="sum-icon ${cls}"><img src="${esc(summonIconUrl(d))}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'tre-glyph',textContent:'${d?.glyph || '✦'}'}))"></span>`;
 };
 function bagTreasures() {
   return [
@@ -6961,7 +6962,7 @@ function lampTabHtml(treasures) {
     return `<button class="bag-helper${here >= 0 ? ' selected' : ''}${blocked ? ' locked' : ''}" data-lamp-place="${k}"
       data-lamp-target="${targetSlot}" ${blocked || targetSlot < 0 || here === targetSlot ? 'disabled' : ''}
       title="${esc(blocked ? lt('bag.controlled') : LAMP.summonerMoveName(k, lang))}">
-      <span class="bag-helper-icon"><img src="${esc(d.art.icon)}" alt="" loading="lazy">${blocked ? bagLock : ''}</span><span>${esc(name)}</span>
+      <span class="bag-helper-icon"><img src="${esc(summonIconUrl(d))}" alt="" loading="lazy">${blocked ? bagLock : ''}</span><span>${esc(name)}</span>
       ${blocked ? `<small>${esc(lt('bag.controlled'))}</small>` : ''}</button>`;
   }).join('');
   return `<div class="bag-treasure-tab"><h2>${lang === 'en' ? 'Yama’s Treasures' : 'ของวิเศษของยามา'}</h2>

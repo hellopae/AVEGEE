@@ -3,6 +3,7 @@
 // Pictures: captures of the real game in img/guide/ (guide-*.webp) - a real drawing / a fresh capture saved under the same name replaces one with no code change.
 // Pages 4 and 5 are LOCKED until the player has reached their story (the lamp / a seized city) so a new player is not spoiled.
 import { SENTENCE_COLORS, ZERO_SENTENCE_COLOR } from './sentence-colors.js';
+import { revisedImageUrl } from './asset-preload.js';
 import { STATIONS } from './data.js';
 
 export const GUIDE_PAGE_COUNT = 5;
@@ -126,7 +127,7 @@ export const GUIDE_LAYOUT = Object.freeze({
 
 const callouts = key => !key ? '' : Object.entries(CALLOUTS[key]).map(([n, [x, y]]) => `<i class="gp-callout" style="left:${(x / SHOT.w * 100).toFixed(2)}%;top:${(y / SHOT.h * 100).toFixed(2)}%">${n}</i>`).join('');
 const shotHtml = (id, order) => { const p = SHOTS[id];
-  return `<figure class="gp-shot" data-gp-shot="${id}" style="order:${order}"><div class="gp-shot-frame"><img src="${esc(p.src)}" alt="" loading="lazy" onerror="this.closest('.gp-shot').remove()">${callouts(p.callouts)}</div></figure>`; };
+  return `<figure class="gp-shot" data-gp-shot="${id}" style="order:${order}"><div class="gp-shot-frame"><img src="${esc(revisedImageUrl(p.src))}" alt="" loading="lazy" onerror="this.closest('.gp-shot').remove()">${callouts(p.callouts)}</div></figure>`; };
 
 /** One box as a card. A locked page shows every box as "??? · not yet met". */
 function boxHtml(id, lang, ctx, locked, order) {
