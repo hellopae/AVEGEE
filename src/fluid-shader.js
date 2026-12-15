@@ -13,7 +13,7 @@
 //  so the flow carries on across the seams.
 // No WebGL / shader compile error / lost context / failed file => status 'failed' and the drawn frames play exactly as before.
 import {activeTownZone} from './zone-skin.js';
-import { graphicsProfile, localMac, getGraphicsMode } from './graphics-setting.js';   // same Performance-mode throttle as the drawn layers
+import { graphicsProfile, macGraphics, getGraphicsMode } from './graphics-setting.js';   // same Performance-mode throttle as the drawn layers
 import { drawTownGroundRectAny, requestTownGroundRect } from './town-terrain.js?v=k1d';   // the graded ground, cut once per piece
 import { cloudsMode, codexCloudsApply, codexCloudsState, paintCodexClouds, codexCloudWeight } from './town-clouds-codex.js';   // CLOUDS-MIX: Codex's drawn clouds are the paint of the cloud pieces
 
@@ -29,9 +29,9 @@ export function fluidMode() {
   if (mode) return mode;
   if (configuredFluid === 'none') return 'none';
   if (configuredFluid === 'frames' || configuredFluid === 'off') return 'frames';
-  // The Thai town has animated painted water. Use it on local Mac in Performance mode
+  // The Thai town has animated painted water. Use it on Mac in Performance mode
   // to avoid GPU synchronisation between WebGL and the map's 2D canvas.
-  if (!configuredFluid && localMac && getGraphicsMode() === 'performance' && activeTownZone() === 'th') return 'frames';
+  if (!configuredFluid && macGraphics && getGraphicsMode() === 'performance' && activeTownZone() === 'th') return 'frames';
   return 'shader';
 }
 export function setFluidMode(m) { if (['shader', 'frames', 'none'].includes(m)) mode = m; return fluidMode(); }

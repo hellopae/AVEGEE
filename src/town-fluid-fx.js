@@ -89,6 +89,30 @@ export function fluidDrawPlan(layout) {
   return plan;
 }
 
+// PF4: the ice foam and cloud masks are over 95% transparent. Bounds in mask pixels,
+// from the connected alpha islands expanded by 6 px (nearby boxes merged). Tests
+// check the real WebPs. Keep the original rect for masking, tiling and puff wrapping.
+const maskRegions = {
+  'foam-ice-edge': [
+    [1490,0,38,28], [697,159,403,262], [142,444,391,346], [1632,603,298,229],
+    [82,828,669,412], [767,1071,367,461], [1054,1555,214,142],
+  ],
+  'cloud-sea': [[0,0,124,148], [1114,17,158,184], [133,435,195,129], [579,646,76,84]],
+};
+
+export function fluidRegions(item) {
+  const p = item.piece || item.puffs[0], boxes = maskRegions[p.mask];
+  if (!boxes) return [item];
+  const [x,y,w,h] = item.rect, [,,mw,mh] = p.maskRectPx;
+  return boxes.map(([left,top,width,height], i) => {
+    const bounds = [x + left*w/mw, y + top*h/mh, width*w/mw, height*h/mh];
+    // Each part owns a separate scratch canvas and a cached camera transform.
+    const part = { ...p, id: p.id + ':' + i };
+    return item.piece ? { ...item, bounds, piece: part }
+      : { ...item, bounds, puffs: [part, ...item.puffs.slice(1)] };
+  });
+}
+
 // ------------------------------------------------------------------------------------------------ state
 const stores = new Map();    // dir -> store
 // T1c: the pre-scaled sheets (tile / mip canvases) and the composed layers are blank after a GPU loss; the next frame requests the sheets again (the pictures are cached <img>)
@@ -117,7 +141,7 @@ export const townFluidFxStats = () => { const c = cfgOf(); if (!c) return null; 
 export const townFluidFxClock = () => { const c = cfgOf(); return c ? storeOf(c.dir).clock : 0; };
 /** Test hook: install a layout without fetching. */
 export function setFluidLayoutForTest(dir, layout) {
-  const st = storeOf(dir); st.layout = layout; st.plan = fluidDrawPlan(layout); st.status = 'ready'; return st;
+  const st = storeOf(dir); st.layout = layout; st.plan = fluidDrawPlan(layout).flatMap(fluidRegions); st.status = 'ready'; return st;
 }
 
 function loadImage(url) {
@@ -134,7 +158,7 @@ function ensureLayout(cfg) {
   if (st.status !== 'idle' || typeof fetch !== 'function') return st;
   st.status = 'loading';
   fetch(cfg.dir + 'fx-layout.json').then(r => { if (!r.ok) throw new Error('fx-layout ' + r.status); return r.json(); })
-    .then(layout => { st.layout = layout; st.plan = fluidDrawPlan(layout); st.status = 'ready'; })
+    .then(layout => { st.layout = layout; st.plan = fluidDrawPlan(layout).flatMap(fluidRegions); st.status = 'ready'; })
     .catch(error => { st.status = 'failed'; st.error = String(error); });
   return st;
 }
@@ -355,9 +379,10 @@ export function drawTownFluidFx(ctx, time, { reduced = false, paused = false } =
   for (const item of st.plan) {
     const p = item.piece || item.puffs[0], rect = item.rect;
     if (shaderOwns && fluidShaderReplaces(p)) continue;   // not even fetched while the shader plays it (p = the piece, or the first puff of a puff group)
-    if (!intersect(rect, loadView)) continue;
+    const bounds = item.bounds || rect;
+    if (!intersect(bounds, loadView)) continue;
     const ready = (item.piece ? [p] : item.puffs).every(q => pieceReady(st, q, true));
-    const vis = intersect(rect, view);
+    const vis = intersect(bounds, view);
     if (!ready || !vis) continue;
     // GFX-1110 (Performance graphics): between two re-compositions the last layer is blitted again at the camera's new position
     const again = reuseLayer(st, p.id, m, time, fluidMs);

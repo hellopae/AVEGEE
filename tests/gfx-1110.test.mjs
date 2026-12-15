@@ -80,5 +80,5 @@ test('settings dialog + frame loop wiring, i18n in Thai and English', () => {
   assert.match(i18n, /'settings\.graphics\.high': 'ความละเอียดสูง'/);
   assert.match(i18n, /'settings\.graphics\.performance': 'เน้นประสิทธิภาพ'/);
   const map = JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
-  assert.match(map['./src/graphics-setting.js'], /graphics-setting\.js\?v=20261110-gfx$/);
+  assert.match(map['./src/graphics-setting.js'], /graphics-setting\.js\?v=20261110-gfx-pf4$/);
 });

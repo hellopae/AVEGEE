@@ -48,7 +48,7 @@ import vm from 'node:vm';
 
 test('M1: UI camera keeps DOM anchors and pointers aligned through town follow zoom and overview', () => {
   const ui = readFileSync(new URL('../src/ui.js',import.meta.url),'utf8');
-  const source = ui.slice(ui.indexOf('function updateMapCamera(now)'),ui.indexOf('\n/** ตัววาดฉากต่อสู้ซ้ำ'));
+  const source = ui.slice(ui.indexOf('function updateMapCamera(now, movementMs)'),ui.indexOf('\n/** ตัววาดฉากต่อสู้ซ้ำ'));
   for(const [width,height] of [[1440,820],[720,1100]]) {
     const ratio=Math.min(width/SCENE.w,height/SCENE.h);
     const bw=Math.round(SCENE.w*ratio),bh=Math.round(SCENE.h*ratio);
@@ -63,8 +63,8 @@ test('M1: UI camera keeps DOM anchors and pointers aligned through town follow z
     const sandbox={bossJusticeCase:()=>null,bossJusticeActors:()=>[],SCENE,mapCam,g,cv,cameraZone:'th',isTownZone,townZoomLevels,townDefaultZoom,setMapZoom:level=>mapCam.level=level,MAP_ZOOM_LEVELS:townZoomLevels('th'),mapViewport,setMapViewport,matchMedia:()=>({matches:false}),document:{querySelector:s=>s==='.stage'?stage:box,getElementById:id=>({'ov':overlay,'map-vignette':vignette})[id]}};
     vm.createContext(sandbox);vm.runInContext(source,sandbox);
     let now=0;
-    const check=()=>{
-      sandbox.updateMapCamera(now+=16);
+    const check=(elapsed=16)=>{
+      sandbox.updateMapCamera(now+=elapsed,Math.min(120,elapsed));
       const match=overlay.style.transform.match(/^translate\(([^p]+)px,([^p]+)px\)$/);
       assert.ok(match, 'overlay moves the anchors while its labels keep their CSS size');
       const [,tx,ty]=match.map(Number), z=mapCam.z;
@@ -90,10 +90,15 @@ test('M1: UI camera keeps DOM anchors and pointers aligned through town follow z
     g.player={x:SCENE.w,y:SCENE.h};for(let i=0;i<100;i++)check();
     assert.equal(mapCam.z,1);mapCam.full=false;
     for(const level of [1,0,1]){mapCam.level=level;for(let i=0;i<100;i++)check();assert.ok(Math.abs(mapCam.z-townZoomLevels('th')[level])<.002);}
+    const fromX=mapCam.x;
+    g.player.x=fromX-30;
+    check(250);
+    assert.ok(Math.abs(mapCam.x-(fromX-30*(1-Math.exp(-120/130))))<1e-8,
+      'stalled follow uses the movement interval and keeps click projection aligned');
     mapCam.full=true;for(let i=0;i<100;i++)check();assert.equal(mapCam.z,1);mapCam.full=false;   // F2: whole-map view
     assert.deepEqual(vignetteWrites,[['--vig-h',`${height}px`]]);
     stage.clientHeight+=40;
-    sandbox.updateMapCamera(now+=16);
+    sandbox.updateMapCamera(now+=16,16);
     assert.equal(vignette.style.height,`${height+40}px`);
     assert.deepEqual(vignetteWrites.at(-1),['--vig-h',`${height+40}px`]);
     assert.equal(vignetteWrites.length,2);

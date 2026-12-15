@@ -117,6 +117,7 @@ import { setMapViewport, mapViewport, render as renderMap, toScene, hitStation, 
 import { startWatsonScan, stopWatsonScan } from './watson-scan.js?v=scan-v1';
 import { playWatsonBattleScan, playWatsonTrialScan } from './watson-scan-dom.js';   // E7-4
 import { makeRoom } from './room.js?v=minigame-review-20261011';
+import { walkSlices } from './walk-motion.js';
 import { stepTo, nearestWalk, findPath } from './walk.js?v=k1d';
 import { soulKey, artUrl, img, zoneImg, bindZone, bindHeroStyle, warmZone, drawCrewWalk, drawStandee, drawHeroWalk, drawBoat } from './art.js';
 import { DEDICATED_SPIRIT_ART } from './regional-spirits.js';
@@ -306,7 +307,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mapCam.full&&!dlg.o
     setMapZoom(mapCam.level+(e.deltaY<0?1:-1));
   },{passive:false});
 }
-function updateMapCamera(now) {
+function updateMapCamera(now, movementMs) {
   if (cameraZone !== g.zone) {
     cameraZone = g.zone; MAP_ZOOM_LEVELS = townZoomLevels(g.zone);
     mapCam.init = false; setFullMap(false); setMapZoom(townDefaultZoom(g.zone));
@@ -331,7 +332,11 @@ function updateMapCamera(now) {
   const focus=g.mapTravel?.focus||peek||escortView||brotherView||g.player;
   const follow = target > 1;
   const wantX = follow ? focus.x : SCENE.w / 2, wantY = follow ? focus.y : SCENE.h / 2;
-  mapCam.x += (wantX - mapCam.x) * blend; mapCam.y += (wantY - mapCam.y) * blend;
+  // PF4: on a stalled frame follow the player on the movement clock. Keep zoom,
+  // scripted travel and camera peeks on their own clock.
+  const pan = follow && focus === g.player && !g.paused && dt > movementMs && blend < 1
+    ? 1 - Math.exp(-movementMs / 130) : blend;
+  mapCam.x += (wantX - mapCam.x) * pan; mapCam.y += (wantY - mapCam.y) * pan;
   if (Math.abs(mapCam.z - 1) < 0.002 && target === 1) mapCam.z = 1;
   const cw = stage.clientWidth, ch = stage.clientHeight, bw = box.offsetWidth, bh = box.offsetHeight;
   if (!cw || !ch || !bw || !bh) return;
@@ -522,7 +527,7 @@ function frame(now) {
   // Keep the last town frame around full-screen interiors. Simulation and saving run above.
   const coveredTown = dlg.open && (!!g.battle || dlg.matches('.town-interior,.dungeon-dialog,.frontier-map-dialog'));
   if (!coveredTown || !townViewFrozen) {
-    updateMapCamera(now);
+    updateMapCamera(now, dt);
     render(ctx, g, now, hover, sel, mapCam.view);
     updateTownHud(now);
     followMarks(); drawAtk(); updateTrialBtn(); updateMobFab(); updateBossFab(); updateLupinFab(); updateFrontierFab(); updateRepairFabs(); updateEnemyPointers(now); updateTalk(); drawPauseTag();
@@ -7518,7 +7523,7 @@ addEventListener('blur', () => { for (const key in KEY) KEY[key] = false; });
 
 function keyWalk(dt) {
   if(bossJusticeActive(g))return;
-  const P = g.player, sp = 0.205 * dt;
+  const P = g.player;
   let dx = 0, dy = 0;
   if (KEY.a || KEY.arrowleft) dx -= 1;
   if (KEY.d || KEY.arrowright) dx += 1;
@@ -7527,7 +7532,10 @@ function keyWalk(dt) {
   if (!dx && !dy) return;
   pendingTalk = null;                              // เดินเอง = ยกเลิกการเดินเข้าหาตัวละครที่จะคุย
   const d = Math.hypot(dx, dy);
-  stepTo(P, dx / d * sp, dy / d * sp, true);    // ลาวา/แม่น้ำ/ตัวยมทูตที่ยืนอยู่กันไว้ ชนแล้วไถลไปตามขอบ
+  for (const ms of walkSlices(dt)) {
+    const sp = 0.205 * ms;
+    if (!stepTo(P, dx / d * sp, dy / d * sp, true)) break;
+  }
   P.tx = null; P.path = null; g.huntMob = false; // กดปุ่มแล้วยกเลิกจุดหมายที่คลิกไว้ (รวมคำสั่งไล่เปรต)
   if (dx) P.face = dx < 0 ? -1 : 1;
 }

@@ -69,7 +69,7 @@ test('H2-2: town zoom/follow control retains the smooth frontier formula (130ms)
   assert.deepEqual(townZoomLevels('th'), [3.5, 5]);   // F2: two steps only; the whole map is the minimap click
   for (const zone of ['asia', 'west', 'cyberhell']) assert.deepEqual(townZoomLevels(zone), isTownZone(zone) ? [3.5,5] : [1,2.5]);
   assert.match(ui, /1 - Math\.exp\(-dt \/ 130\)/);
-  assert.match(ui, /updateMapCamera\(now\);\n\s+render\(ctx, g, now, hover, sel, mapCam\.view\);/);
+  assert.match(ui, /updateMapCamera\(now, dt\);\n\s+render\(ctx, g, now, hover, sel, mapCam\.view\);/);
 });
 
 // ข้อ 3 (ต่อ) — ลุกจากเบาะแล้วต้องกลับเข้าพื้นที่เดินได้ (จุดนั่งอยู่เหนือขอบพื้นที่เดินได้)

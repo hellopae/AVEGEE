@@ -13,8 +13,13 @@ export const GRAPHICS_PROFILES = Object.freeze({
 });
 export const GRAPHICS_MODES = Object.freeze(Object.keys(GRAPHICS_PROFILES));
 export const GRAPHICS_KEY = 'avegee.graphics';
-export const localMac = globalThis.location?.protocol === 'avegee:' && /Mac/.test(globalThis.navigator?.platform || '');
-export const DEFAULT_GRAPHICS_MODE = localMac ? 'performance' : 'high';
+// iPadOS can report MacIntel in desktop mode. Only the packaged Mac app has
+// local terrain assets. Web Performance keeps the 1.5 cap for Retina detail.
+const protocol = globalThis.location?.protocol;
+const mac = /Mac/.test(globalThis.navigator?.platform || '') && !(globalThis.navigator?.maxTouchPoints > 1);
+export const localMac = mac && protocol === 'avegee:';
+export const macGraphics = localMac || (mac && (protocol === 'http:' || protocol === 'https:'));
+export const DEFAULT_GRAPHICS_MODE = macGraphics ? 'performance' : 'high';
 
 const store = () => { try { return globalThis.window?.localStorage ?? globalThis.localStorage ?? null; } catch { return null; } };
 let mode = DEFAULT_GRAPHICS_MODE;

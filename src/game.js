@@ -87,6 +87,7 @@ import { SINS, DEEDS, MERITS, WHO, STATIONS, CREW, BAL, EVENTS, SCENE, SPOTS, QU
          MERCHANT, BOON_SHOP, UPGRADES, authorityOf, fmtAuthority, BOSS_NAMES,
          syncSceneZone, ZONE_EVENTS, ZONE_BOSS_AT, scaleFoeHp, scaleFoeAtk, ZONE_ENTRY, isTrialDestination, isFrontierBreachEvent, guardName } from './data.js';
 import { CASES_BY_ZONE, ALL_CASES, isPure, CASE_EVERY } from './cases.js';
+import { WALK_SLICE_MS } from './walk-motion.js';
 import { canWalk, stepTo, nearestWalk, findPath, setBlocks, resetWalk, walkVersion, setNpcDiscs, canWalkAvoid, clearLine } from './walk.js?v=k1d';
 import { DEVA_MAP } from './deva-map.js';
 import { standPoints } from './npc-stand.js';
@@ -2428,7 +2429,7 @@ const API = {
     refreshSignalClose(this);
     this.syncBlocks();                 // อาคารที่สร้างเสร็จ/ถูกเผาพัง กันทางเดินให้ตรงเสมอ
     // เดินได้เฉพาะพื้นที่เหยียบได้ — ลาวากับแม่น้ำวิญญาณกันไว้ที่ src/walk.js
-    const P = this.player, SP = 0.125 * dt;
+    const P = this.player;
     // เซฟเก่า (หรือฉากที่วาดใหม่) อาจทำให้ยืนค้างกลางลาวา — ดันขึ้นฝั่งให้เอง
     if (!canWalk(P.x, P.y)) {
       const p = nearestWalk(P.x, P.y);
@@ -2447,7 +2448,12 @@ const API = {
     // 30D — จุดเท้าของตัวละครที่ยืนนิ่ง: ยมบาทเดินทับไม่ได้ (walk.js วงรอบตัว ใช้กับยมบาทอย่างเดียว)
     setNpcDiscs([...standPoints(this),...workerDiscs(this)]);
     // เดินตามเส้นทางที่ findPath วางไว้ — อ้อมลาวาเองได้ ไม่ไปยืนจ่อกำแพงแล้วค้าง
-    if (P.path && P.path.length) {
+    // Use the same elapsed time and speed, including the remainder after a waypoint.
+    // A blocked step may replan once, never spin against a newly occupied tile.
+    if (!P.path?.length) P.tx = null;
+    const speed = 0.125;
+    let remaining = speed * dt;
+    while (P.path?.length && remaining > 0) {
       const w = P.path[0];
       const dx = w[0] - P.x, dy = w[1] - P.y, d = Math.hypot(dx, dy);
       // M2: cut the corner only when the next leg is clear from where the hero stands. Skipping a waypoint 5px early
@@ -2457,18 +2463,19 @@ const API = {
         P.path.shift();
         if (!P.path.length) { P.path = null; P.tx = null; }
       } else {
-        if (!stepTo(P, dx / d * Math.min(SP, d), dy / d * Math.min(SP, d), true)) {
+        const step = Math.min(remaining, speed * WALK_SLICE_MS, d);
+        P.face = dx < 0 ? -1 : 1;
+        if (!stepTo(P, dx / d * step, dy / d * step, true)) {
           // ติดเพราะมีตัวละครเดินมายืนขวาง (พื้นยังเดินได้) → วางเส้นทางอ้อมใหม่ แล้วค่อยยอมแพ้ถ้ายังไม่มีทาง
           const now = performance.now();
           const retry = P.tx != null && now >= (P.replanAt || 0);
           P.replanAt = now + 250;
           const again = retry ? findPath(P.x, P.y, P.tx, P.ty, true) : null;
           if (again?.length) P.path = again; else { P.path = null; P.tx = null; }
+          break;
         }
-        P.face = dx < 0 ? -1 : 1;
+        remaining -= step;
       }
-    } else if (P.tx != null) {
-      P.tx = null;
     }
     P.x = clamp(P.x, 40, SCENE.w - 40);
     P.y = clamp(P.y, 60, SCENE.h - 40);
