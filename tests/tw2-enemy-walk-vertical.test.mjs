@@ -108,10 +108,10 @@ test('all enemy vertical sheets preload in the background and modules use their 
   for (const [module, importer] of [
     ['enemy-walk-assets', 'art'], ['art', 'dungeon-view'], ['dungeon-view', 'ui'], ['preload', 'ui'],
   ]) {
-    const version = module === 'art' ? /-20261211-tw2-sr2-dr1b1-sd5$/ : /-20261211-tw2(?:-tj2)?(?:-dr1b1(?:-[a-z]+)?)*(?:-dr1b2)?(?:-av4dec14)?(?:-sd5)?$/;
+    const version = module === 'art' ? /-20261211-tw2-sr2-dr1b1-sd5$/ : /-20261211-tw2(?:-tj2)?(?:-dr1b1(?:-[a-z]+)?)*(?:-dr1b2)?(?:-av4dec14)?(?:-sd5(?:-sd7)?)?$/;
     const url = assertModuleRelease(`src/${module}.js`, undefined, `src/${importer}.js`);
     assert.match(url, version);
-    if (module === 'preload') assert.match(url, /-dr1b2-sd5$/);
+    if (module === 'preload') assert.match(url, /-dr1b2-sd5-sd7$/);
   }
-  assert.match(assertModuleRelease('src/ui.js', undefined, null, {entry:true}), /-20261211-tw2(?:-tj2)?(?:-dr1b1(?:-[a-z]+)?)*-dr1b2-tw3c-tw3d-tw3e(?:-fa2b?)?(?:-fa2c)?(?:-fa2d)?(?:-fa2e)?(?:-fa2f)?-av4dec14-tv5r1a-tv5r1b-tv5r1c-tv6p-tv6p1b(?:-tv6v(?:-tv6w(?:-tv6p2-tv6r3-sd5)?)?)?$/);
+  assert.match(assertModuleRelease('src/ui.js', undefined, null, {entry:true}), /-20261211-tw2(?:-tj2)?(?:-dr1b1(?:-[a-z]+)?)*-dr1b2-tw3c-tw3d-tw3e(?:-fa2b?)?(?:-fa2c)?(?:-fa2d)?(?:-fa2e)?(?:-fa2f)?-av4dec14-tv5r1a-tv5r1b-tv5r1c-tv6p-tv6p1b(?:-tv6v(?:-tv6w(?:-tv6p2-tv6r3-sd5-sd7)?)?)?$/);
 });

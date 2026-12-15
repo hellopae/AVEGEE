@@ -75,5 +75,5 @@ test('TV6-W leaves the other helpers and release aliases intact',()=>{
   for (const k of ['liangang','eirlin','yomathat','kumanthong']) assert.ok(hasSummonMotion(k) && isStationarySummon(k));
   for (const k of ['hanuman','wukong','musashi']) assert.ok(hasSummonMotion(k) && !isStationarySummon(k));
   for (const k of ['ui','battle-fx','battle-ultimate','summon-motion','combat-sprites'])
-    assert.match(assertModuleRelease('src/'+k+'.js',undefined,null,{entry:k==='ui'}),k==='ui' ? /-tv6w-tv6p2-tv6r3-sd5$/ : ['combat-sprites','summon-motion'].includes(k) ? /-tv6w-tv6r3$/ : /-tv6w$/);
+    assert.match(assertModuleRelease('src/'+k+'.js',undefined,null,{entry:k==='ui'}),k==='ui' ? /-tv6w-tv6p2-tv6r3-sd5-sd7$/ : ['combat-sprites','summon-motion'].includes(k) ? /-tv6w-tv6r3$/ : /-tv6w$/);
 });

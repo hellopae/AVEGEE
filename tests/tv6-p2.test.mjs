@@ -46,7 +46,7 @@ test('Cast uses visible edges, allows a nearer minion, and preserves open centre
 
 test('TV6-P2 versions the stage and its geometry together', () => {
   for (const name of ['ui','battle-dash'])
-    assert.match(assertModuleRelease('src/'+name+'.js',undefined,null,{entry:name==='ui'}),name==='ui' ? /-tv6p2-tv6r3-sd5$/ : /-tv6p2-sd5$/);
+    assert.match(assertModuleRelease('src/'+name+'.js',undefined,null,{entry:name==='ui'}),name==='ui' ? /-tv6p2-tv6r3-sd5-sd7$/ : /-tv6p2-sd5$/);
 });
 
 test('An immediate cast takes over the unfinished turn step once and respects a lethal replay target', async () => {

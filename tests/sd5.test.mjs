@@ -2,7 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, readdirSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
+import {runInNewContext} from 'node:vm';
 import {revisedImageUrl} from '../src/asset-preload.js';
+import {guidePageHtml} from '../src/guide-pages.js';
+import * as LAMP from '../src/lamp.js';
 import {foeUnits, FOE_TIER} from '../src/battle-foe-size.js';
 import {fitBattleSprites, battleSpriteRect} from '../src/battle-scale.js';
 import {planDash, dashPosition, dashTiming} from '../src/battle-dash.js';
@@ -13,21 +16,51 @@ const read = path => readFileSync(new URL(path,root));
 const targetSrc = 'img/West/boss-tester-west.webp?v=sd5';
 const near = (a,b) => assert.ok(Math.abs(a-b)<1e-6, a+' vs '+b);
 
-test('SD5 ships the 25 selected sprites and just the gift illustration under revised URLs',()=>{
+test('SD5 sprites and gift plus only the two SD7 Kuman Thong illustrations ship under revised URLs',()=>{
+  const illustrations = new Map([
+    ['z1-events/cut-khunphaen-gift-th.webp','sd5'],
+    ['summon/cut-kuman-golden-aegis.webp','sd7'],
+    ['summon/kuman-thong-icon.webp','sd7'],
+  ]);
   for (const dir of ['sd1','sd-illus']) {
     const prefix = 'art-src/'+dir+'/';
     const paths = readdirSync(new URL(prefix+'img/',root),{recursive:true}).filter(p=>p.endsWith('.webp'));
     if (dir === 'sd1') assert.equal(paths.length,25);
-    else assert.ok(paths.includes('z1-events/cut-khunphaen-gift-th.webp'));
+    else for (const p of illustrations.keys()) assert.ok(paths.includes(p),p);
     for (const p of paths) {
       const path = 'img/'+p;
-      const selected = dir === 'sd1' || p === 'z1-events/cut-khunphaen-gift-th.webp';
-      assert.equal(read(path).equals(read(prefix+path)),selected,path);
-      assert.equal(revisedImageUrl(path) === path+'?v=sd5',selected,path);
+      const revision = dir === 'sd1' ? 'sd5' : illustrations.get(p);
+      assert.equal(read(path).equals(read(prefix+path)),!!revision,path);
+      assert.equal(revisedImageUrl(path),revision ? path+'?v='+revision : path,path);
     }
   }
-  for (const name of ['art','crew-walk-assets','asset-preload','battle-foe-size','battle-scale','battle-dash','ui','preload'])
-    assert.match(assertModuleRelease('src/'+name+'.js',undefined,null,{entry:['ui','preload'].includes(name)}),/-sd5$/);
+  for (const name of ['art','crew-walk-assets','battle-foe-size','battle-scale','battle-dash'])
+    assert.match(assertModuleRelease('src/'+name+'.js'),/-sd5$/);
+});
+
+test('SD7 uses the same Kuman Thong icon in the lamp bag, summon picker and battle portraits',()=>{
+  const g = {magic:LAMP.freshMagic()};
+  LAMP.receiveLamp(g);
+  LAMP.unlockSummoner(g,'kumanthong');
+  const ui = read('src/ui.js').toString();
+  const portraits = ui.slice(ui.indexOf('const summonIconUrl ='),ui.indexOf('function battleTurnOrderHtml'));
+  const bag = ui.slice(ui.indexOf('let lampPickSlot ='),ui.indexOf('function openBag()'));
+  const [pool,picker,portrait] = runInNewContext(portraits+bag+`
+    [lampTabHtml([]),summonIcon('kumanthong'),crewArt({k:'summon',summonKey:'kumanthong'},'-profile')]`, {
+    g,LAMP,revisedImageUrl,esc:String,lt:String,getLang:()=>'th',bagLock:'',
+  });
+  const url = 'img/summon/kuman-thong-icon.webp?v=sd7';
+  assert.equal(portrait,url);
+  for (const html of [pool,picker]) assert.ok(html.includes('src="'+url+'"'));
+});
+
+test('SD7 refreshes the unlocked summon guide, image cache and all affected module aliases',()=>{
+  const path = 'img/guide/guide-summon.webp';
+  assert.equal(revisedImageUrl(path),path+'?v=sd7');
+  assert.ok(guidePageHtml(4,'th',{unlocked:{lamp:true}}).includes('src="'+path+'?v=sd7"'));
+  assert.match(read('src/preload.js').toString(),/const CATALOG_VERSION = '[^']+-sd7'/);
+  for (const name of ['asset-preload','guide-pages','ui','preload'])
+    assert.match(assertModuleRelease('src/'+name+'.js',undefined,null,{entry:['ui','preload'].includes(name)}),/-sd7$/);
 });
 
 test('SD5 Eirlin matches the fitted summon with a lone hero, normal crew, a guard and a narrow foe slot',async t=>{
