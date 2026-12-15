@@ -49,13 +49,14 @@ test('FA2f: the idle sheet is as tall as the standing picture (+-5 %) and the ly
   }
 });
 
-test('FA2f: the reason - Van Helsing (crew:west:guard) shrank to 0.76 with bodyHeight 428; the manifest now says 326 (both sides), only his lying picture is corrected on the enemy side', () => {
+test('FA2f: Van Helsing keeps both calibrated KO lengths after the PG6 sheet replaces the single pose', () => {
   const g = 'crew:west:guard';
   assert.equal(manifest[g].bodyHeight, 326, 'round 8: fixed at the source = the first frame of the attack / hurt sheet');
   assert.ok(Math.abs(px[g].attack0 / manifest[g].bodyHeight - 1) <= .05, 'attack pose = standing height with the manifest number alone');
-  assert.equal(manifest[`${g}:ko`].bodyHeight, 451, 'our side lying picture (BT2) is untouched');
-  assert.ok(px[g].koW / manifest[`${g}:ko`].bodyHeight < 1.05, 'manifest 451 = lying only 1.01 x standing (our side keeps it)');
-  assert.deepEqual({...FOE_SIDE_CREW_BODY_HEIGHT[g]}, {ko: 397});
+  assert.equal(manifest[`${g}:ko`].bodyHeight, manifest[g].bodyHeight);
+  assert.ok(Math.abs(px[g].koW / manifest[`${g}:ko`].bodyHeight - 456 / 451) < .005, 'BT2 team length');
+  assert.deepEqual({...FOE_SIDE_CREW_BODY_HEIGHT[g]}, {ko: 287});
+  assert.ok(Math.abs(px[g].koW / body(g, 'ko') - 456 / 397) < .005, 'FA2f controlled length');
   assert.deepEqual(Object.keys(FOE_SIDE_CREW_BODY_HEIGHT).sort(), ['crew:th:plerng', 'crew:west:guard']);
   assert.deepEqual({...FOE_SIDE_CREW_BODY_HEIGHT['crew:th:plerng']}, {idle: 293});
 });

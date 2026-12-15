@@ -3374,22 +3374,30 @@
       }
     },
     "crew:asia:kan:ko": {
-      "src": "img/ko-pose-v1/asia/kan.webp",
+      "src": "img/team-combat-v1/asia/kan-ko.webp",
       "frameWidth": 640,
-      "frameHeight": 320,
-      "cols": 1,
+      "frameHeight": 512,
+      "cols": 5,
       "rows": 1,
       "anchor": [
         320,
-        288
+        484
       ],
-      "bodyHeight": 328,
+      "bodyHeight": 393,
       "modes": {
         "ko": {
           "frames": [
-            0
+            0,
+            1,
+            2,
+            3,
+            4
           ],
           "durations": [
+            70,
+            70,
+            80,
+            80,
             1000
           ]
         }
@@ -3426,22 +3434,30 @@
       }
     },
     "crew:asia:boon:ko": {
-      "src": "img/ko-pose-v1/asia/boon.webp",
+      "src": "img/team-combat-v1/asia/boon-ko.webp",
       "frameWidth": 640,
-      "frameHeight": 320,
-      "cols": 1,
+      "frameHeight": 512,
+      "cols": 5,
       "rows": 1,
       "anchor": [
         320,
-        288
+        484
       ],
-      "bodyHeight": 297,
+      "bodyHeight": 356,
       "modes": {
         "ko": {
           "frames": [
-            0
+            0,
+            1,
+            2,
+            3,
+            4
           ],
           "durations": [
+            70,
+            70,
+            80,
+            80,
             1000
           ]
         }
@@ -3568,22 +3584,30 @@
       }
     },
     "crew:west:taan:ko": {
-      "src": "img/ko-pose-v1/west/taan.webp",
+      "src": "img/team-combat-v1/west/taan-ko.webp",
       "frameWidth": 640,
-      "frameHeight": 320,
-      "cols": 1,
+      "frameHeight": 512,
+      "cols": 5,
       "rows": 1,
       "anchor": [
         320,
-        308
+        484
       ],
-      "bodyHeight": 300,
+      "bodyHeight": 360,
       "modes": {
         "ko": {
           "frames": [
-            0
+            0,
+            1,
+            2,
+            3,
+            4
           ],
           "durations": [
+            70,
+            70,
+            80,
+            80,
             1000
           ]
         }
@@ -3678,22 +3702,30 @@
       }
     },
     "crew:west:guard:ko": {
-      "src": "img/ko-pose-v1/west/guard.webp",
+      "src": "img/team-combat-v1/west/guard-ko.webp",
       "frameWidth": 640,
-      "frameHeight": 320,
-      "cols": 1,
+      "frameHeight": 512,
+      "cols": 5,
       "rows": 1,
       "anchor": [
         320,
-        300
+        484
       ],
-      "bodyHeight": 451,
+      "bodyHeight": 326,
       "modes": {
         "ko": {
           "frames": [
-            0
+            0,
+            1,
+            2,
+            3,
+            4
           ],
           "durations": [
+            70,
+            70,
+            80,
+            80,
             1000
           ]
         }
