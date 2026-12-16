@@ -8122,7 +8122,8 @@ function openStation(k, emergency = false, atPractice = false) {
       R.meditate(() => { if (alive()) ov.classList.remove('approaching'); });
     }
     if(k === 'lokan') ov.style.background = 'center / cover no-repeat url("'+stBg(k)+'")';
-    ov.style.setProperty('--room-image','url("'+stBg(k)+'")');
+    // Relative URLs in var() resolve against training.css, not the game page.
+    ov.style.setProperty('--room-image', `url("${new URL(stBg(k), document.baseURI).href}")`);
     ov.innerHTML='<div class="mg-head"><b>'+esc(def.name)+'</b><button class="mg-x" type="button">✕ '+esc(t('room.close'))+'</button></div><div class="mg-stage"></div>';
     const stage=ov.querySelector('.mg-stage');
     const rank=k==='krajok'?LAMP.lampSlotCount(g):drillRank(g,k)+(k==='lokan'?1:0);
