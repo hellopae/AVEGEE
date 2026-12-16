@@ -4487,6 +4487,7 @@ function openBattle(after) {
   // R2 has dedicated combat art for three regional skills. For the rest use
   // that recruit's own portrait, never another branch's version of the role.
   const actorScenes = (action, actor) => {
+    if (action === 'teamJudgment') return skillScenes(action, g.battle?.zone || g.zone);
     const zone = actor.homeZone === 'global' ? g.zone : actor.homeZone || g.zone;
     const scenes = skillScenes(action, zone);
     if (actor.id === 'you' || zone === 'th' || !scenes.length || COMBAT_SKILLS[action]?.quest || !scenes[0].includes('/th/')) return scenes;
