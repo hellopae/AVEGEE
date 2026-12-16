@@ -5,7 +5,8 @@
 // Rooms with a building silhouette project the same shadow onto their foreground cutouts. Leaves blow in the same gusts as the front trees.
 // Budget: the off-screen canvases are at most ROOM_FX.maxPixels, redrawn at ROOM_FX.frameMs (the blits in between are cheap), the particle caps are the scenes' own (scene-atmosphere.js sceneWeatherCap)
 // limited again per room; reduced motion and the weather switch turn it all off; a lost GPU context rebuilds the canvases (gpuLossEpoch). The room's frame loop stops when the room closes, and so does this.
-import { drawMapWeather, drawBiomeWeather, drawSceneLava, weatherEnabled } from './map-ambient.js';
+import { drawMapWeather, drawBiomeWeather, drawSceneLava, weatherEnabled, stormStrike, MAP_FX } from './map-ambient.js';
+import { drawAsiaSunRays } from './sun-shafts.js';
 import { sceneWeatherCap, atmosphereBudget } from './scene-atmosphere.js';
 import { roomWindAt } from './room-tree-wind.js';
 import { gpuLossEpoch, LossMap } from './gpu-budget.js';
@@ -24,9 +25,9 @@ export const ROOM_FX = Object.freeze({
   glowMin:.018,                // smallest halo radius (a share of the picture width)
   maxParticles:Object.freeze({ west:200, cyberhell:220 }),
   leaves:Object.freeze({ count:14, fall:Object.freeze([14, 26]), size:Object.freeze([3, 5.5]) }),   // Zone 1 leaves (per room, before the area share)
-  // Zone 2's map renderer paints both cloud shadows and sun shafts.
+  // Station clouds use the town renderer in all four zones.
   // E4: every zone's rooms also light their own lamps (room-lights.js reads them from the picture): warm torches and lanterns in 1-2, cold-blue lanterns too in 3, neon orbs and lamps in 4.
-  effects:Object.freeze({ th:Object.freeze(['cloud', 'leaves', 'lava', 'lights']), asia:Object.freeze(['cloud', 'lights']), west:Object.freeze(['snow', 'fog', 'lights']), cyberhell:Object.freeze(['rain', 'lights']) }),
+  effects:Object.freeze({ th:Object.freeze(['cloud', 'leaves', 'lava', 'lights']), asia:Object.freeze(['cloud', 'lights']), west:Object.freeze(['cloud', 'snow', 'fog', 'lights']), cyberhell:Object.freeze(['cloud', 'rain', 'lights']) }),
 });
 // E7 (owner 3 Dec): thin fog lying on the floor of the zone 3 rooms. ONE baked picture of soft banks (tiles sideways), slid across the floor mask - no particles, nothing per frame but two drawImage calls every fogFrameMs.
 const fogTextures = new LossMap();   // T1c: baked again after a GPU loss
@@ -75,6 +76,7 @@ const NOOP = Object.freeze({ draw() {}, drawTop() {}, drawShadow() {}, update() 
 const layerFor = (w, h, edge, blurPx = 7, fillRule = 'nonzero') => {
   const s = Math.min(1, Math.sqrt(ROOM_FX.maxPixels / Math.max(1, w * h)));
   const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(w * s)); cv.height = Math.max(1, Math.round(h * s));
+  if (!edge) return { cv, ctx:cv.getContext('2d'), scale:s, mask:null };
   const mask = document.createElement('canvas'); mask.width = cv.width; mask.height = cv.height;
   const m = mask.getContext('2d');
   m.fillStyle = '#fff'; m.beginPath();
@@ -94,7 +96,13 @@ const maskLayer = L => { const c = L.ctx; c.setTransform(1, 0, 0, 1, 0, 0); c.gl
 
 /** The room's weather. `room.crop` / `mirror` as the room draws its picture; returns { draw(ctx, box, t, { bg }), active, effects, destroy }. */
 export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = () => false, enabled = () => weatherEnabled() }) {
-  const areas = openAreasOf(bgSrc), effects = roomEffectsOf(zone);
+  const areas = openAreasOf(bgSrc);
+  const station = !!areas?.station;
+  const fullSun = station && zone === 'asia';
+  // Keep the tea houses and canteens on their original weather layers.
+  const zoneEffects = roomEffectsOf(zone);
+  const effects = !station && (zone === 'west' || zone === 'cyberhell')
+    ? zoneEffects.filter(e => e !== 'cloud') : zoneEffects;
   if (!areas || !effects.length || typeof globalThis.document?.createElement !== 'function') return NOOP;
   const crop = room.crop || [0, 0, 1, 1];
   // full-picture u,v -> 0..1 of the drawn box (cropped / mirrored)
@@ -126,7 +134,7 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
 
   const leafBoxes = areas.leaves.map(([a, b, c, d]) => { const p = toBox([a, b]), q = toBox([c, d]); return [Math.min(p[0], q[0]), Math.min(p[1], q[1]), Math.max(p[0], q[0]), Math.max(p[1], q[1])]; });
   let sky = null, air = null, lava = null, glow = null, fog = null, composed = null, composeCtx = null, epoch = -1, sizeKey = '', drawnAt = -1e9, clock = 0, last = null;
-  let unmaskedSky = null, movingShadow = null;
+  let unmaskedSky = null, movingShadow = null, quietUntil = 0;
   const cutoutShadows = new Map();
   let nextShadows = 0, nextLava = 0, nextGlow = 0, nextFog = 0, visible = false, still = false, stillDone = false, lamps = null, lampsFor = null;
   const shadowCanvas = () => {
@@ -145,9 +153,9 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
     unmaskedSky = sky && cloud ? shadowCanvas() : null;
     movingShadow = null;
     cutoutShadows.clear();
-    air = hasAir ? layerFor(box.w, box.h, airAreas, 14) : null;
+    air = hasAir ? layerFor(box.w, box.h, station && topAir ? null : airAreas, 14) : null;
     lava = effects.includes('lava') ? layerFor(box.w, box.h, lavaAreas, 8) : null;
-    glow = hasLights ? layerFor(box.w, box.h, [[[0, 0], [1, 0], [1, 1], [0, 1]]], 1) : null;
+    glow = hasLights ? layerFor(box.w, box.h, null) : null;
     fog = hasFog ? layerFor(box.w, box.h, floor, 26) : null;
     // E7 (owner 3 Dec): the snow / rain is its own surface, laid OVER the people and the front trees by the room; everything else stays behind them
     const layers = [sky, topAir ? null : air, lava, fog, glow].filter(Boolean);
@@ -208,7 +216,7 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
     if (repaintSky) {
       nextShadows = clock + ROOM_FX.shadowFrameMs;
       const { ctx: c, cv } = sky; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
-      drawMapWeather(c, { zone, time:clock, W:cv.width, H:cv.height, reduced:false, paused:false, enabled:true, clouds:true, sceneClouds:true, townShadows:zone !== 'th', viewport:{ width:cv.width, height:cv.height, dpr:1 } });
+      drawMapWeather(c, { zone, time:clock, W:cv.width, H:cv.height, reduced:false, paused:false, enabled:true, clouds:true, sceneClouds:true, sunRays:!fullSun, townShadows:zone !== 'th', viewport:{ width:cv.width, height:cv.height, dpr:1 } });
       if (unmaskedSky) {
         const raw = unmaskedSky.getContext('2d');
         raw.clearRect(0, 0, cv.width, cv.height);
@@ -218,9 +226,9 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
     }
     if (air) {
       const { ctx: c, cv, scale } = air; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
-      if (effects.includes('snow') || effects.includes('rain')) {
+      if (topAir) {
         const cap = Math.min(ROOM_FX.maxParticles[zone] || 160, sceneWeatherCap(zone, cv.width, cv.height, 1) ?? atmosphereBudget(cv.width, cv.height, 1));
-        drawBiomeWeather(c, zone, clock, cv.width, cv.height, false, [0, 0, 1, 1], cap, { quiet:true, layer:zone === 'west' ? 'sky' : 'all' });   // quiet: no lightning flash inside a room
+        drawBiomeWeather(c, zone, clock, cv.width, cv.height, false, [0, 0, 1, 1], cap, { quiet:!station || clock < quietUntil, layer:'top' });
       }
       if (effects.includes('leaves')) {
         c.save();
@@ -234,7 +242,7 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
         });
         c.restore();
       }
-      maskLayer(air);
+      if (air.mask) maskLayer(air);
     }
     if (repaintLava) {
       nextLava = clock + ROOM_FX.lavaFrameMs;
@@ -263,22 +271,30 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
       }
       c.globalAlpha = 1;
     }
-    if (composeCtx) {
+    // Rain and snow have a separate top canvas. Their updates need no backdrop blit.
+    if (composeCtx && (repaintSky || repaintLava || repaintFog || repaintGlow || !topAir)) {
       composeCtx.clearRect(0, 0, composed.width, composed.height);
       for (const layer of [sky, topAir ? null : air, lava, fog, glow]) if (layer) composeCtx.drawImage(layer.cv, 0, 0);
+      // Keep shafts out of both the silhouette and the shadow copied to cutouts.
+      if (fullSun) drawAsiaSunRays(composeCtx, { x:0, y:0, w:composed.width, h:composed.height }, clock);
     }
   };
-  const update = (box, t, { bg, paused = false } = {}) => {
-    // E7: reduced motion keeps ONE thing - the floor fog, standing still (painted once); everything else of the room stays off as before
-    const calm = reduced() && hasFog && enabled() && box && box.w > 8 && box.h > 8;
+  const update = (box, t, { bg, paused = false, gamePaused = false } = {}) => {
+    // E7 still fog remains in sheltered rooms. Stations switch off completely.
+    const calm = !station && reduced() && hasFog && enabled() && box && box.w > 8 && box.h > 8;
     if (calm) {
       still = true; visible = true; last = null; rebuild(box);
       if (!stillDone) { stillDone = true; paintFog(0); if (composeCtx) { composeCtx.clearRect(0, 0, composed.width, composed.height); composeCtx.drawImage(fog.cv, 0, 0); } }
       return;
     }
     still = false;
-    if (reduced() || !enabled() || paused || !box || !(box.w > 8 && box.h > 8)) {
-      visible = false; last = null;
+    if (reduced() || !enabled() || paused || (station && gamePaused) || !box || !(box.w > 8 && box.h > 8)) {
+      // Drop both DOM surfaces even between weather ticks. Don't reuse a cached flash.
+      if (visible && station && zone === 'cyberhell') {
+        const strike = stormStrike(clock);
+        if (strike) quietUntil = strike.start + MAP_FX.storm.boltMs;
+      }
+      visible = false; last = null; drawnAt = -1e9;
       return;
     }
     visible = true;

@@ -5,13 +5,15 @@
 //   outside = the view past the terrace: sky and mountains at the top, the cliff / lava below the railing, the sides (lava glints, falling snow / rain / leaves)
 //   lava    = where the glints of the lava may show (default: `outside`). Wide rooms only use the drop beyond the side railings.
 //   leaves  = [x0, y0, x1, y1] boxes along the terrace edge where leaves blow in (Zone 1)
-// Precipitation uses the open-air areas. A picture not found here gets no weather.
+// Roofless stations receive precipitation and shafts across the full picture.
+import { STATION_CLOUDS } from './station-clouds.js';
+
 const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 
 /** The wide terrace rooms (krata, dab, lokan, ngiw, lan, sawan, tarang, sala, krajok): building across the back, open floor in the middle, railing and the drop in front. */
 const WIDE = Object.freeze({
   floor: [[.14, .54], [.86, .54], [.89, .755], [.11, .755]],   // E4: the lower corners sit inside the railing posts / braziers of the front corners (they were on them)
-  // The top and side edges cross different roofs and walls in this series. Weather stays on the terrace.
+  station: true,
   outside: [],
   lava: [rect(0, .93, .19, 1), rect(.81, .93, 1, 1)],
   leaves: [[0, .45, .12, .95], [.88, .45, 1, .95], [.2, .78, .8, .92]],
@@ -152,6 +154,10 @@ const CANTEEN_OTHER = Object.freeze({
 });
 /** Per-picture corrections (file stem -> areas); everything else falls back on its family above. */
 const OVERRIDES = Object.freeze({
+  ...Object.fromEntries(Object.entries(STATION_CLOUDS).map(([stem, rings]) => [stem, {
+    ...WIDE,
+    cloud: rings.map(ring => ring.map(([x, y]) => [x / 500, y / 270])),
+  }])),
   'tea-th-recovery-v2': TH_TEA_V2, 'tea-th-recovery': TEA_TH, 'tea-asia-recovery': TEA_ASIA, 'tea-cyberhell-recovery': TEA_CYBER,
   'th-krata-v2': KRATA_TH,
   'th-lan-v2': {
