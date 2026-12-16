@@ -89,13 +89,40 @@ export function fluidDrawPlan(layout) {
   return plan;
 }
 
-// PF4: the ice foam and cloud masks are over 95% transparent. Bounds in mask pixels,
-// from the connected alpha islands expanded by 6 px (nearby boxes merged). Tests
-// check the real WebPs. Keep the original rect for masking, tiling and puff wrapping.
+// Non-overlapping boxes in mask pixels, including 3px filter support.
+// Keep the original world rect for tile phase and mask alignment. Pixel
+// coverage is checked against the source WebPs in the PF4/PF5 tests.
 const maskRegions = {
+  'ice-upper': [
+    [126,0,75,55], [0,62,39,67], [49,116,19,18], [148,55,53,55], [82,110,153,35],
+    [91,145,70,64], [161,145,60,92], [221,145,89,135], [310,219,85,91], [395,253,40,75],
+    [435,262,98,80], [544,319,42,22],
+  ],
+  'ice-central': [
+    [43,229,100,63], [143,207,17,65], [0,292,124,47], [160,92,40,169], [200,74,25,79],
+    [225,60,50,36], [200,184,68,50], [275,28,40,92], [315,0,41,97],
+  ],
+  'ice-lower': [
+    [49,0,85,13], [134,0,17,55], [18,69,17,22], [0,109,100,36], [100,94,30,51],
+    [130,55,19,90], [10,145,186,25], [43,170,190,15], [140,185,130,20], [147,205,160,55],
+    [307,224,112,36], [222,260,299,10], [263,270,394,45], [348,315,153,25], [516,315,154,37],
+    [670,336,70,42], [740,330,40,64], [780,344,84,69], [786,469,55,40], [796,509,32,61],
+    [841,469,55,39], [896,467,20,73], [916,496,30,86], [856,602,40,38], [896,582,107,90],
+  ],
+  'ice-east': [
+    [0,0,87,70], [127,5,37,125], [87,147,25,34], [112,130,60,96], [172,135,70,106],
+    [242,154,23,102],
+  ],
   'foam-ice-edge': [
-    [1490,0,38,28], [697,159,403,262], [142,444,391,346], [1632,603,298,229],
-    [82,828,669,412], [767,1071,367,461], [1054,1555,214,142],
+    [700,231,40,33], [740,226,55,69], [795,202,50,100], [845,258,75,84], [920,275,55,105],
+    [975,243,30,137], [1022,162,75,55], [1005,217,70,201], [1075,334,19,67], [441,447,89,40],
+    [415,487,90,15], [297,502,206,40], [290,542,186,65], [305,607,122,55], [221,662,192,35],
+    [199,697,158,40], [145,737,133,50], [128,831,132,130], [85,961,181,60], [117,1021,234,51],
+    [277,1072,70,47], [347,1072,40,102], [387,1089,115,117], [502,1123,210,94], [712,1091,36,76],
+    [853,1074,103,55], [864,1129,67,60], [770,1189,191,28], [509,1217,190,20], [772,1217,221,35],
+    [871,1252,95,55], [865,1307,142,105], [891,1412,175,117], [1066,1464,65,60], [1057,1569,40,32],
+    [1097,1558,166,115], [1211,1673,54,21], [1493,0,32,25], [1635,606,54,70], [1664,676,60,76],
+    [1740,708,115,55], [1785,763,145,66],
   ],
   'cloud-sea': [[0,0,124,148], [1114,17,158,184], [133,435,195,129], [579,646,76,84]],
 };
@@ -114,6 +141,8 @@ export function fluidRegions(item) {
 }
 
 // ------------------------------------------------------------------------------------------------ state
+let profileFx = false;
+export function profileFluidFx() { profileFx=true; }
 const stores = new Map();    // dir -> store
 // T1c: the pre-scaled sheets (tile / mip canvases) and the composed layers are blank after a GPU loss; the next frame requests the sheets again (the pictures are cached <img>)
 registerGpuLossReset('town-fluid-fx', () => { for (const st of stores.values()) { st.sheets.clear(); st.layers.clear(); st.last?.clear?.(); } });
@@ -137,6 +166,7 @@ export const townFluidOwnsFlow = () => {
 export const townFluidOwnsClouds = (reduced = false) => { const c = cfgOf(); return !!c && !reduced && weatherEnabled() && storeOf(c.dir).status === 'ready'; };
 export const townFluidFxStats = () => { const c = cfgOf(); if (!c) return null; const st = storeOf(c.dir);
   return { status: st.status, clock: st.clock, frozen: st.frozen, ms: Math.round(st.ms * 100) / 100, drawn: st.drawn, composites: st.composites,
+    pixels:st.pixels, buildMs:st.buildMs, compositeMs:st.compositeMs, calls:st.calls,
     shader: st.shader?.status || null, shaderDrawn: st.shader?.composites || 0, sheetsReady: [...st.sheets.values()].filter(s => s.state === 'ready').length, masksReady: [...st.masks.values()].filter(s => s.state === 'ready').length }; };
 export const townFluidFxClock = () => { const c = cfgOf(); return c ? storeOf(c.dir).clock : 0; };
 /** Test hook: install a layout without fetching. */
@@ -263,9 +293,10 @@ function clipToMask(g, st, p, rect) {
 const rawDraw = typeof CanvasRenderingContext2D !== 'undefined' ? CanvasRenderingContext2D.prototype.drawImage : null;
 
 /** Layer geometry for the visible part `vis` (world rect) of something, in the main canvas device pixels. */
-function layerGeometry(m, vis, cw, ch, maxScale = FLUID_MAX_SCALE) {
-  const dx0 = Math.max(0, Math.floor(m.e + vis[0] * m.a)), dy0 = Math.max(0, Math.floor(m.f + vis[1] * m.d));
-  const dx1 = Math.min(cw, Math.ceil(m.e + (vis[0] + vis[2]) * m.a)), dy1 = Math.min(ch, Math.ceil(m.f + (vis[1] + vis[3]) * m.d));
+function layerGeometry(m, vis, cw, ch, maxScale = FLUID_MAX_SCALE, snap = false) {
+  const start = snap ? Math.round : Math.floor, end = snap ? Math.round : Math.ceil;
+  const dx0 = Math.max(0, start(m.e + vis[0] * m.a)), dy0 = Math.max(0, start(m.f + vis[1] * m.d));
+  const dx1 = Math.min(cw, end(m.e + (vis[0] + vis[2]) * m.a)), dy1 = Math.min(ch, end(m.f + (vis[1] + vis[3]) * m.d));
   if (dx1 <= dx0 || dy1 <= dy0) return null;
   const ratio = Math.min(1, maxScale / Math.max(m.a, m.d));
   const sx = m.a * ratio, sy = m.d * ratio, wx0 = (dx0 - m.e) / m.a, wy0 = (dy0 - m.f) / m.d;
@@ -336,6 +367,7 @@ function reuseLayer(st, id, m, time, intervalMs) {
   return { layer, geo: { ...prev.geo, dx0: prev.geo.dx0 + (m.e - prev.e), dy0: prev.geo.dy0 + (m.f - prev.f) } };
 }
 function composite(ctx, st, layer, geo, blend, opacity) {
+  const start = profileFx && performance.now();
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = opacity; ctx.globalCompositeOperation = blend === 'normal' ? 'source-over' : blend; ctx.imageSmoothingQuality = 'low';
@@ -343,6 +375,7 @@ function composite(ctx, st, layer, geo, blend, opacity) {
   else ctx.drawImage(layer.canvas, 0, 0, geo.lw, geo.lh, geo.dx0, geo.dy0, geo.dw, geo.dh);
   ctx.restore();
   st.composites++;
+  st.calls++; st.pixels+=geo.dw*geo.dh; if(profileFx) st.compositeMs+=performance.now()-start;
 }
 const intersect = (a, b) => {
   const x0 = Math.max(a[0], b[0]), y0 = Math.max(a[1], b[1]), x1 = Math.min(a[0] + a[2], b[0] + b[2]), y1 = Math.min(a[1] + a[3], b[1] + b[3]);
@@ -370,6 +403,7 @@ export function drawTownFluidFx(ctx, time, { reduced = false, paused = false } =
   const loadView = [view[0] - LOAD_PAD, view[1] - LOAD_PAD, view[2] + 2 * LOAD_PAD, view[3] + 2 * LOAD_PAD];
   const sec = st.clock / 1000, t0 = performance.now(), fluidMs = Math.max(graphicsProfile().fluidIntervalMs, SHADER_BASE_MS);   // P2: the painted layers are re-composed 30 times a second at most too (High graphics, every zone)
   st.frameNo++;
+  st.calls=st.pixels=st.buildMs=st.compositeMs=0;
   if (!fluidMs && st.last.size) st.last.clear();
   let drawn = 0;
   // FLUID-SHADER: the default, before the drawn layers (so its copy of the ground is clean).  Any failure leaves st.shader.status 'failed' = drawn frames only.
@@ -387,9 +421,15 @@ export function drawTownFluidFx(ctx, time, { reduced = false, paused = false } =
     // GFX-1110 (Performance graphics): between two re-compositions the last layer is blitted again at the camera's new position
     const again = reuseLayer(st, p.id, m, time, fluidMs);
     if (again) { composite(ctx, st, again.layer, again.geo, p.blend, p.opacity); drawn++; continue; }
-    const geo = layerGeometry(m, vis, cv.width, cv.height);
+    // Snap shared boundaries to the same device pixel so adjacent pieces
+    // never blend twice. Preserve the falls at their native cap.
+    const soft = p.kind === 'tile';
+    const scale = soft ? Math.min(FLUID_MAX_SCALE, Math.max(m.a,m.d)*.5) : FLUID_MAX_SCALE;
+    const geo = layerGeometry(m, vis, cv.width, cv.height, scale, !!item.bounds);
     if (!geo) continue;
+    const buildStart=profileFx && performance.now();
     const layer = !item.piece ? drawPuffs(st, item, geo, vis, sec) : p.kind === 'spots' ? drawSpots(st, p, geo, rect, vis, sec) : drawPiece(st, p, geo, rect, sec);
+    if(profileFx) st.buildMs+=performance.now()-buildStart;
     if (fluidMs) st.last.set(p.id, { geo, at: time, e: m.e, f: m.f, a: m.a, d: m.d });
     composite(ctx, st, layer, geo, p.blend, p.opacity);
     drawn++;

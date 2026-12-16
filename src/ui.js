@@ -60,6 +60,7 @@ import { powerBadgeHtml, powerSheetHtml, powerName } from './crew-power-ui.js';
 import { diagnosisSubjects, subjectKey } from './diagnosis.js';
 import { mountMirrorCharge, MIRROR_ROOM_LAYOUT, nearMirror } from './mirror-charge.js?v=minigame-review-20261011-j4';
 import { westRescuePending, WEST_RESCUE } from './west-events.js';
+import { roomBackground } from './zone-rooms.js';
 import { wideStationRoom } from './room-art-assets.js?v=minigame-review-20261011-j4-n1';
 import { isYamaSwordAttack, mountBattleSword, mountBattleSwordIdle, swordImage, swordSheet, SWORD_FRAME_MS, SWORD_DURATION_MS } from './yama-sword.js?v=20261009-f2-merge-f3-f4-sala-books-mirror-art-book-art-oriverse-25d-g1-g3b';
 import { themeBackground } from './theme-assets.js';
@@ -228,7 +229,12 @@ watchGraphicsLoss(cv, {recover: () => {
 },
 // T1c: first try - drop every baked picture and let the next frames bake it again (no reload); a failure / a screen that still has holes falls back to the save + reload above
 rebuild: () => resetAfterGpuLoss(),
-onLost: () => gpuHold.show(), onRebuilt: () => gpuHold.hideWhen(groundPainted),   // T3/13
+onLost: () => gpuHold.show(), onRebuilt: () => {
+  gpuHold.hideWhen(groundPainted);
+  if (!started || g.assetsLoading || g.mapTravel || !isTownZone(g.zone)) return;
+  g.assetsLoading=true;
+  preloadZone(g.zone,g.outfit||g.zone).finally(()=>{g.assetsLoading=false;});
+},   // T3/13
 // ... and 2.5 s later the map must have painted itself again: a map canvas that is still (mostly) transparent while nothing covers it means a hole the rebuild did not reach -> reload (measured in
 // Chromium: without any recovery the canvas stays 100 % transparent after a GPU crash, with the rebuild it is painted again within ~1 s)
 verifyMs: 2500,
@@ -500,6 +506,7 @@ function dlgHidesMap() {
   return parts.length < 4 || Number(parts[3]) >= 1;     // ทึบเท่านั้น — กล่องโปร่งแสงยังต้องเห็นแผนที่ขยับ
 }
 function mapDrawDue(now) {
+  perfMonitor?.stage('cameraMs');
   if (!dlg.open) { mapOccluded = false; mapOccludeCheckAt = 0; mapDrawnAt = now; return true; }
   if (now >= mapOccludeCheckAt) { mapOccludeCheckAt = now + OCCLUDE_CHECK_MS; mapOccluded = dlgHidesMap(); }
   if (mapOccluded && now - mapDrawnAt < OCCLUDED_DRAW_MS) return false;
@@ -510,14 +517,21 @@ function mapDrawDue(now) {
 /** scene.js render(), but skipped while a full-bleed opaque dialog hides the map (see mapDrawDue) */
 function render(c, game, now, ...rest) { if (mapDrawDue(now)) renderMap(c, game, now, ...rest); }
 
+let perfMonitor;
+if (new URLSearchParams(globalThis.location?.search).get('perf') === '1') {
+  import('./perf-monitor.js').then(({installMonitor}) => { perfMonitor = installMonitor(g, cv, mapCam, dlg); });
+}
 function frame(now) {
+  perfMonitor?.frame(now);
   if (!frameDue(now)) { requestAnimationFrame(frame); return; }   // GFX-1110: Performance graphics draws at most 60 times a second
   const elapsed = Math.max(0, now - last);
   const dt = Math.min(120, elapsed); last = now;
   g.recordPlayTime(elapsed, started && !document.hidden && !userPaused && !g.over);
   if (!g.paused && !g.over) { keyWalk(dt); g.stepWorld(dt); }   // ตัวละครเดินตามเวลาจริง ไม่ผูกกับวาระ
   if (!g.paused && !g.over) g.advanceAfterlife(dt);
+  perfMonitor?.stage('world');
   if (now > saveAt) { saveAt = now + 4000; g.save(); }
+  perfMonitor?.stage('save');
   if (!g.paused && !g.over) {
     acc += dt;
     const step = BAL.tickMs;
@@ -526,11 +540,15 @@ function frame(now) {
   gpuBudgetTick(now, g.zone);   // T1b: after a stay in a zone, the graphics memory of the other zones is given back
   // Keep the last town frame around full-screen interiors. Simulation and saving run above.
   const coveredTown = dlg.open && (!!g.battle || dlg.matches('.town-interior,.dungeon-dialog,.frontier-map-dialog'));
-  if (!coveredTown || !townViewFrozen) {
+  if (!g.assetsLoading && (!g.pendingZone || g.mapTravel?.committed) && (!coveredTown || !townViewFrozen)) {
+    perfMonitor?.stage('simulation');
     updateMapCamera(now, dt);
     render(ctx, g, now, hover, sel, mapCam.view);
+    if (perfMonitor && mapDrawnAt === now) perfMonitor.drawn();
+    perfMonitor?.stage('render');
     updateTownHud(now);
     followMarks(); drawAtk(); updateTrialBtn(); updateMobFab(); updateBossFab(); updateLupinFab(); updateFrontierFab(); updateRepairFabs(); updateEnemyPointers(now); updateTalk(); drawPauseTag();
+    perfMonitor?.stage('hud');
   }
   townViewFrozen = coveredTown;
   requestAnimationFrame(frame);
@@ -6774,6 +6792,14 @@ async function startMapJourney(to,mode='boat') {
   if(!g.mapTravel){close();return;}
   advanceMapTravel(g,now-last);last=now;
   const a=g.mapTravel;if(!a){close();return;}
+  if(a.committed && !a.prepared){
+   g.assetsLoading=true;
+   preloadZone(to,destOutfit).finally(()=>{
+    g.assetsLoading=false;a.prepared=true;last=performance.now();
+    if(!done)frame=requestAnimationFrame(animate);
+   });
+   return;
+  }
   const phase={approach:'เรือกำลังเข้าเทียบท่า · นิรากำลังเดินมา',board:'ยามาและนิรากำลังขึ้นเรือ',depart:mode==='boat'?'ออกเดินทางไปทางขวา':'กำลังข้ามชายแดน',arrive:'ถึงปลายทาง · เรือเข้าจากแม่น้ำทางซ้าย',land:'ยามาและนิราขึ้นท่าเรือ'};
   speech.hidden=a.phase!=='handoff';speech.style.display=speech.hidden?'none':'flex';
   text.hidden=a.phase==='handoff';text.textContent=phase[a.phase]||'';cancel.hidden=a.committed;frame=requestAnimationFrame(animate);
@@ -7544,11 +7570,7 @@ function keyWalk(dt) {
  *  เจ้าของสั่ง: กดสถานีแล้วต้องเห็น "ฉากของหลังนั้น" พร้อมรายละเอียดว่ามันมีไว้ทำอะไร
  *  และมีอะไรให้กดจริง ๆ ตรงนั้น — ไม่ใช่กล่องข้อความสองบรรทัดเหมือนเดิม
  *  ฉากหลังคือ img/BG-<ชื่อคีย์>.jpeg ที่เจ้าของวาดมาเอง ไม่มีไฟล์ก็ถอยไปใช้เวทีกลาง */
-const stBg = k => {
-  if (k === 'canteen') return g.zone === 'th' ? 'img/food-art/interior-th.webp' : 'img/food-art/interior.webp';
-  if (k === 'tea') return teaBackground(g.zone);
-  return wideStationRoom(g.zone, k)?.image || artUrl(`BG-${k[0].toUpperCase()}${k.slice(1)}`, 'webp');
-};
+const stBg = k => roomBackground(g.zone, k) || artUrl(`BG-${k[0].toUpperCase()}${k.slice(1)}`, 'webp');
 
 /** จุดยึดของห้อง — ฉากห้องของโซนที่องค์ประกอบต่างจากโซน 1 มีชุดจุดยึดของตัวเองใน ROOMS[k].zones
  *  ใช้เฉพาะตอนที่ฉากของโซนนั้นมีจริง (ยังไม่มีไฟล์ = ใช้ฉากโซน 1 ก็ต้องใช้จุดยึดโซน 1) */
@@ -9016,7 +9038,7 @@ function enterSaveSlot(id) {
     if(fresh)beginCourtOnboarding(g);
     if (!g.save()) {g.saveSlot=null;return false;}
     if (dlg.open) dlg.close();
-    startPlay(fresh);
+    preloadZone(g.zone, g.outfit || g.zone).then(() => startPlay(fresh));
     return true;
   } catch {g.saveSlot=null;return false;}
 }

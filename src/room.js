@@ -1,3 +1,4 @@
+import {residentRoom} from './zone-rooms.js';
 import { TARANG_LAMPS } from './room-art-assets.js?v=minigame-review-20261011-j4-n1';
 import {advanceWorkerMealMotions,projectWorkerMealMotion} from './worker-meal-motion.js';
 import {punishmentLevel} from './punishment.js';
@@ -196,6 +197,8 @@ function brightOf(bg, src) {
 }
 /** โหลดภาพฉากของสถานี — ไม่มีไฟล์ก็ถอยไปเวทีกลาง */
 function bgOf(src, fallback) {
+  const decoded = residentRoom(src);
+  if (decoded) return decoded;
   if (bgCache.has(src)) { const r = bgCache.get(src); return r.ok ? r.el : (fallback ? bgOf(fallback) : null); }
   const el = new Image();
   const rec = { el, ok: false };

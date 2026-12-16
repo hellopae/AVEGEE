@@ -347,7 +347,7 @@ export function drawBiomeWeather(ctx, zone, time, W, H, reduced = false, area = 
   const viewZone=zone==='west'||zone==='cyberhell',view=viewZone?viewMetrics(ctx,aw,ah):null;
   if(viewZone){
     if(view&&zone==='west'){if(layer!=='over')drawSnowAndFog(ctx,view,time,W,H,maxParticles,{fog:layer==='all',strength,fogLayers});}
-    else if(view&&layer!=='sky')drawRainAndStorm(ctx,view,time,W,H,maxParticles,quiet,strength);
+    else if(view&&layer!=='sky')drawRainAndStorm(ctx,view,time,W,H,maxParticles,quiet,strength,layer==='over');
   }else{
     const count=biomeBudget(ctx,W,H,MAP_FX.legacyBase[zone]??MAP_FX.legacyBase.th);
     for(const p of ambientParticles(zone,time,aw,ah,count)){
@@ -358,14 +358,39 @@ export function drawBiomeWeather(ctx, zone, time, W, H, reduced = false, area = 
   }
   ctx.restore();
 }
+// Distant precipitation is viewport-relative. Keep near flakes, rain,
+// splashes and lightning on the full-density map, in the original order.
+const farLayers = new LossWeakMap();
+function distantWeather(ctx,view,time,kind,paint) {
+  if (typeof document==='undefined' || !ctx.canvas?.width) return false;
+  const m=ctx.getTransform?.();
+  if (!(m?.a>0 && m.d>0) || m.b || m.c) return false;
+  const w=Math.ceil(view.w*m.a*.625), h=Math.ceil(view.h*m.d*.625);
+  let layer=farLayers.get(ctx);
+  if(!layer){
+    const canvas=document.createElement('canvas'), c=canvas.getContext('2d');
+    if(c?.canvas!==canvas)return false;
+    layer={canvas,c};farLayers.set(ctx,layer);
+  }
+  const {canvas,c}=layer;
+  if(layer.kind!==kind || canvas.width!==w || canvas.height!==h || time<layer.at || time-layer.at>=1000/30){
+    if(canvas.width!==w)canvas.width=w;
+    if(canvas.height!==h)canvas.height=h;
+    c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);
+    c.setTransform(w/view.w,0,0,h/view.h,-view.x*w/view.w,-view.y*h/view.h);
+    paint(c);layer.at=time;layer.kind=kind;
+  }
+  ctx.drawImage(canvas,view.x,view.y,view.w,view.h);
+  return true;
+}
 /** Zone 3: drifting low fog banks, then a dense snowfall. Both are sized from the visible area. */
 function drawSnowAndFog(ctx,view,time,W,H,maxParticles=null,{fog:withFog=true,strength=1,fogLayers}={}){
   // Z3-FOG: puffy rolling banks (zone3-fog.js). The zone 3 town skips this call and lays the same banks into its depth-sorted actor list instead (scene.js).
   if(withFog)drawFogField(ctx,view,time,{densityAt:()=>.45,peak:maxParticles!==null?.12*strength:undefined,layers:fogLayers});
   const snow=MAP_FX.snow,list=ambientParticles('west',time,view.w/view.u,view.h/view.u,Math.min(maxParticles??Infinity,biomeBudget(ctx,W,H,snow.max)));
   const lo=snow.alpha[0],span=snow.alpha[1]-lo,BINS=4;
-  ctx.fillStyle=snow.color;
-  for(let b=0;b<BINS;b++){
+  function flakes(ctx,b){
+    ctx.fillStyle=snow.color;
     ctx.globalAlpha=lo+span*(b+.5)/BINS;ctx.beginPath();
     for(const p of list){
       if(Math.min(BINS-1,Math.floor((p.alpha-lo)/span*BINS))!==b)continue;
@@ -375,6 +400,8 @@ function drawSnowAndFog(ctx,view,time,W,H,maxParticles=null,{fog:withFog=true,st
     }
     ctx.fill();
   }
+  const far=!withFog && maxParticles===null && distantWeather(ctx,view,time,'west',c=>flakes(c,0));
+  for(let b=far?1:0;b<BINS;b++)flakes(ctx,b);
   ctx.globalAlpha=1;
 }
 
@@ -405,10 +432,10 @@ export function rainSplashes(time,w,h,count){
   return out;
 }
 /** Zone 4: heavy slanted rain over the visible area, plus lightning: a jagged bolt and a faint whole-screen flash. */
-function drawRainAndStorm(ctx,view,time,W,H,maxParticles=null,quiet=false,strength=1){
+function drawRainAndStorm(ctx,view,time,W,H,maxParticles=null,quiet=false,strength=1,town=false){
   const R=MAP_FX.rain,u=view.u,count=Math.min(maxParticles??Infinity,biomeBudget(ctx,W,H,R.max)),drops=rainDrops(time,view.w/u,view.h/u,count);
   // One stroke per layer: every full-screen stroke costs a fixed raster pass, and the old single-layer rain used four. Drops differ in length, speed and slant instead of opacity.
-  for(let layer=0;layer<3;layer++){
+  function streaks(ctx,layer){
     const l=R.layers[layer];ctx.strokeStyle=l.color;ctx.lineWidth=l.width*u;ctx.globalAlpha=(l.alpha[0]+l.alpha[1])/2;ctx.beginPath();
     for(const d of drops){
       if(d.layer!==layer)continue;
@@ -417,6 +444,8 @@ function drawRainAndStorm(ctx,view,time,W,H,maxParticles=null,quiet=false,streng
     }
     ctx.stroke();
   }
+  const far=town && distantWeather(ctx,view,time,'cyberhell',c=>streaks(c,0));
+  for(let layer=far?1:0;layer<3;layer++)streaks(ctx,layer);
   // splashes on the ground: flat rings that open and fade, plus two flicked droplets (one stroke)
   const S=R.splash,splashes=rainSplashes(time,view.w/u,view.h/u,Math.round(count*S.share));
   if(splashes.length){
@@ -450,7 +479,7 @@ export function weatherBudget({width=1440,height=900,dpr=1,reduced=false}={}) {
   return Math.max(6,Math.min(36,Math.floor(36*Math.min(1,width*height/(1440*900))/Math.max(1,dpr/1.5))));
 }
 let weatherSprites;
-const cloudLayers=new WeakMap();
+const cloudLayers=new LossWeakMap();
 /** FX5 (owner 23:47): in the battle / interrogation scenes the Thai cloud shadows must be plainly visible (the painted backdrops are dark and busy):
  *  stronger peak, bigger patches that cover ~40% of the picture, a faster drift (one pass in ~13 s). The MAP keeps MAP_FX.cloud.th untouched. */
 export const SCENE_CLOUD = Object.freeze({ th: Object.freeze({ peak: .55, fit: 1.3, cell: [.62, .52], oddFill: .7, spread: [.85, 1.3], speed: 1.35 }) });
@@ -570,7 +599,7 @@ function drawPatchField(ctx,view,spec,off,t,bankAt){
 }
 /** Compose all overlapping patches once, then apply the biome opacity exactly once.
  *  Apply each biome cap only once, including the stronger Thai shadow cap. */
-function composedClouds(ctx,view,cloud,off,t,bankAt){
+function composedClouds(ctx,view,cloud,off,t,bankAt,bank,townAlpha){
  let layer=cloudLayers.get(ctx);
  if(!layer){
   const canvas=typeof document!=='undefined'?document.createElement('canvas'):null,c=canvas?.getContext?.('2d');
@@ -578,10 +607,24 @@ function composedClouds(ctx,view,cloud,off,t,bankAt){
   if(!c||c.canvas!==canvas)return null;
   layer={canvas,ctx:c};cloudLayers.set(ctx,layer);
  }
- const cssW=view.w/view.u,cssH=view.h/view.u,k=Math.min(1,900/Math.max(cssW,cssH)),pw=Math.max(1,Math.round(cssW*k)),ph=Math.max(1,Math.round(cssH*k));
+ const cssW=view.w/view.u,cssH=view.h/view.u;
+ const k=Math.min(1,900/Math.max(cssW,cssH));
+ const pw=Math.max(1,Math.round(cssW*k)),ph=Math.max(1,Math.round(cssH*k));
+ // Reuse only an unchanged world footprint and sprite bank. Other scene
+ // types may have different masks and use the normal drawing path.
+ if(bank && layer.bank===bank && layer.townAlpha===townAlpha && t>=layer.at && t-layer.at<.1 &&
+    layer.x===view.x && layer.y===view.y && layer.w===view.w && layer.h===view.h &&
+    layer.canvas.width===pw && layer.canvas.height===ph)return layer.canvas;
+ Object.assign(layer,{bank,townAlpha,at:t,x:view.x,y:view.y,w:view.w,h:view.h});
  if(layer.canvas.width!==pw)layer.canvas.width=pw;if(layer.canvas.height!==ph)layer.canvas.height=ph;
  const c=layer.ctx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,pw,ph);c.setTransform(pw/view.w,0,0,ph/view.h,-view.x*pw/view.w,-view.y*ph/view.h);
- drawPatchField(c,view,{...cloud,peak:1},off,t,bankAt);return layer.canvas;
+ drawPatchField(c,view,{...cloud,peak:1},off,t,bankAt);
+ // Apply the opacity once on the small combined mask, before enlargement.
+ if(townAlpha!=null){
+   c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=townAlpha;
+   c.globalCompositeOperation='destination-in';c.fillStyle='#000';c.fillRect(0,0,pw,ph);c.restore();
+ }
+ return layer.canvas;
 }
 export function weatherViewport(ctx){
   const dpr=globalThis.devicePixelRatio||1;
@@ -628,6 +671,8 @@ export function drawMapWeather(ctx,{zone='th',time=0,W,H,x=0,y=0,reduced=false,
   const real=thaiOnly?townShadowSprites():townZone?zoneShadowSprites(townZone):false;
   const sceneTh=sceneClouds&&real&&thaiOnly?SCENE_CLOUD.th:null;
   const cloud=real?{...base,...(townZone?base.town:base.th),...(sceneTh||{})}:base;
+  const townAlpha=!sceneClouds && !regions && real && W===TOWN_SIZE.w && H===TOWN_SIZE.h
+    ? (townZone?base.town.peak:cloudOpacityForZone(zone)) : null;
   let cloudLayer=null;
   if(view&&real!==null&&clouds){
     // Wind speed keeps the old lattice so the drift is the same for every zone.
@@ -635,7 +680,7 @@ export function drawMapWeather(ctx,{zone='th',time=0,W,H,x=0,y=0,reduced=false,
     // E1: a mixed map (frontier routes) tints each shadow bank by its position hash, so both zones' clouds share the whole picture instead of two halves.
     const bankZone=cx=>mixZones.length?mixZones[Math.floor(seed(Math.round(cx/Math.max(1,W*.06))+7)*mixZones.length)%mixZones.length]:(halves.find(r=>cx>=r.from*W&&cx<r.to*W)||halves[0]).zone;
     const bankAt=cx=>real||blobSprites((WEATHER_ZONES[bankZone(cx)]||{tint:cloud.fallbackTint}).tint);
-    cloudLayer=composedClouds(ctx,view,cloud,off,t,bankAt);
+    cloudLayer=composedClouds(ctx,view,cloud,off,t,bankAt,!sceneClouds&&!regions&&real,townAlpha);
     if(!cloudLayer)drawPatchField(ctx,view,{...cloud,peak:Math.min(...halves.map(r=>cloudOpacityForZone(r.zone)))},off,t,bankAt);
     ctx.globalAlpha=1;
   }
@@ -646,7 +691,14 @@ export function drawMapWeather(ctx,{zone='th',time=0,W,H,x=0,y=0,reduced=false,
     const style=WEATHER_ZONES[region.zone];if(!style)continue;
     const left=region.from*W,rw=(region.to-region.from)*W;
     ctx.save();ctx.beginPath();ctx.rect(region.mix?0:left,0,region.mix?W:rw,H);ctx.clip();
-    if(cloudLayer&&view&&!region.mix){ctx.globalAlpha=sceneTh&&region.zone==='th'?sceneTh.peak:townZone?base.town.peak:cloudOpacityForZone(region.zone);ctx.drawImage(cloudLayer,view.x,view.y,view.w,view.h);ctx.globalAlpha=1;}
+    if(cloudLayer&&view&&!region.mix){
+      ctx.save();
+      // Soft shadows only. Keep the normal filter in interiors and at low DPR.
+      if(townAlpha!=null && ctx.canvas.width>=1.5*ctx.canvas.clientWidth)ctx.imageSmoothingEnabled=false;
+      ctx.globalAlpha=townAlpha!=null?1:sceneTh&&region.zone==='th'?sceneTh.peak:townZone?base.town.peak:cloudOpacityForZone(region.zone);
+      ctx.drawImage(cloudLayer,view.x,view.y,view.w,view.h);
+      ctx.restore();
+    }
     if(region.zone==='asia'){
       ctx.globalAlpha=1;
       // A half keeps one band (the whole strip); a mixed region keeps one band per authored rectangle and shares the particle budget by area.

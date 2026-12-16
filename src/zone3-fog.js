@@ -116,7 +116,9 @@ export function drawFogField(ctx, view, time, opts = {}) {
 /** Zone 3 town: add this frame's fog banks to the depth-sorted layer list `at(y, fn)`. `world` = {w,h} of the map (the density map covers it all). */
 export function addZ3FogLayers(at, ctx, view, time, world = {w: 3840, h: 2560}) {
   if (!view) return 0;
-  const banks = fogBanks(ctx, view, time, {densityAt: (x, y) => z3FogDensity(x / world.w, y / world.h)});
+  // The soft puffs are already 320×160 textures. Sample the slow wind at
+  // 15 Hz, but project and depth-sort each bank at the real camera position.
+  const banks = fogBanks(ctx, view, Math.floor(time*15/1000)*1000/15, {densityAt: (x, y) => z3FogDensity(x / world.w, y / world.h)});
   for (const b of banks) at(b.depth, () => drawFogBank(ctx, b));
   return banks.length;
 }

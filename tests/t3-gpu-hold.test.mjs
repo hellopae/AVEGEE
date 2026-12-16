@@ -36,7 +36,7 @@ test('T3/13: the frame hold is wired: shown on context loss, faded out when the 
   assert.equal(HOLD_EVERY_MS, 2500); assert.equal(HOLD_FADE_MS, 200); assert.ok(HOLD_MAX_AGE_MS >= 15000, 'a whole-canvas copy at most every 15 s or so');
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
   assert.match(ui, /createFrameHold\(cv, \{ canSnap: \(\) => started && groundPainted\(\) \}\)/);
-  assert.match(ui, /onLost: \(\) => gpuHold\.show\(\), onRebuilt: \(\) => gpuHold\.hideWhen\(groundPainted\)/);
+  assert.match(ui, /onLost: \(\) => gpuHold\.show\(\), onRebuilt: \(\) => \{\s*gpuHold\.hideWhen\(groundPainted\)/);
   assert.match(ui, /m === 'detail' \|\| \(m === 'overview' && !!townTerrainImage\(\)\)/);
   const hold = readFileSync(new URL('../src/gpu-hold.js', import.meta.url), 'utf8');
   assert.doesNotMatch(hold, /requestAnimationFrame/, 'no per-frame work');
