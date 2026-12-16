@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { TEAM_JUDGMENT_FINISH, skillScenes, SKILL_CAST_MS } from '../src/combat-skill-assets.js';
-import { COMBAT_SKILLS } from '../src/combat-skills.js';
+import { COMBAT_SKILLS, skillForActor } from '../src/combat-skills.js';
 import { dashTiming, planDash, createDashSequence } from '../src/battle-dash.js';
 import { contactMs } from '../src/battle-special.js';
 import { assertModuleRelease } from './helpers/release-imports.mjs';
@@ -11,6 +11,25 @@ import { assertModuleRelease } from './helpers/release-imports.mjs';
 const ui = readFileSync(new URL('../src/ui.js', import.meta.url),'utf8');
 const block = (start,end) => ui.slice(ui.indexOf(start),ui.indexOf(end,ui.indexOf(start)));
 const zones = ['th','asia','west','cyberhell'];
+test('TJC2 preloads the opening for the battle zone even with reduced motion', () => {
+  for (const zone of zones) {
+    const opening = `img/skills-v1/${zone}/yama-teamJudgment-cut-01.webp`;
+    assert.equal(skillScenes('teamJudgment',zone)[0],opening);
+    const data = readFileSync(new URL('../'+opening,import.meta.url));
+    assert.equal(data.toString('ascii',8,16),'WEBPVP8 ');
+    assert.deepEqual([data.readUInt16LE(26),data.readUInt16LE(28)],[1375,768]);
+    const B = {zone};
+    const g = {battle:B,zone:'th',abilities:{teamJudgment:true},battleActors:()=>[{id:'you',k:'yama'}]};
+    let warmed;
+    vm.runInNewContext(block('  const finishScenes =','  // Load short falls'), {
+      B,g,TEAM_JUDGMENT_FINISH,skillScenes,skillForActor,questSkillsForActor:()=>[],
+      POWERS:[],actionCutsceneSrc:k=>k,matchMedia:()=>({matches:true}),
+      battleCutscenes:{warm:sources=>{warmed=sources;}}
+    });
+    assert.ok(warmed.includes(opening),opening);
+  }
+});
+
 test('TJC regional finish cards are distinct from the opening and available on first use', () => {
   for (const zone of zones) {
     assert.deepEqual(TEAM_JUDGMENT_FINISH[zone], ['rush','front'].map(key =>
@@ -69,7 +88,7 @@ async function replay(zone,{reduced=false,skip='',missing=false}={}) {
       if(skip===key)c.onclick();
     },
     paint(){card?.remove();if(env.dash?.hit) damage.push(b.dmg.foe);},
-    playSkillScene:async(_,sources)=>{assert.deepEqual(sources,skillScenes('teamJudgment').slice(0,1));events.push('opening');},
+    playSkillScene:async(_,sources)=>{assert.deepEqual(sources,skillScenes('teamJudgment',zone).slice(0,1));events.push('opening');},
     setMoveName(){},clearMoveName(){},camera:{},moveName:null,cueImpactAtMs:0,
     stageStrike(){events.push('wave');},powerSound(){events.push(env.dash.key);},
     startMoveFx(){},showHeals(){},finishWave(){},holdFinaleExit(){},refresh(){}

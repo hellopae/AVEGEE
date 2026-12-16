@@ -201,6 +201,7 @@ test('C1 regional art uses explicit Thai fallbacks and all referenced scenes/ico
   for(const skill of Object.keys(COMBAT_SKILLS))for(const zone of ['th','asia','west','cyberhell']){
     const local = {asia:'laborJudgment',west:'shadowCleaver',cyberhell:'karmaFracture'}[zone] === skill;
     const expected = skillScenes(skill,'th').map(src=>local ? src.replace('/th/', '/'+zone+'/') : src);
+    if (skill === 'teamJudgment') expected[0] = `img/skills-v1/${zone}/yama-teamJudgment-cut-01.webp`;
     assert.deepEqual(skillScenes(skill,zone),expected);
     for(const src of [...skillScenes(skill,zone),SKILL_ICONS[skill]])assert.ok(existsSync(new URL('../'+src,import.meta.url)),src);
   }

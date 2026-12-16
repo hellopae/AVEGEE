@@ -19,7 +19,10 @@ const allSkills = Object.keys(thai);
 export const SKILL_SCENES = Object.fromEntries(['th','asia','west','cyberhell'].map(zone => [zone,
   Object.fromEntries(allSkills.map(skill => {
     const local = regional[zone]?.[skill];
-    return [skill, (local || thai[skill]).map(f => `img/skills-v1/${local ? zone : 'th'}/${f}.webp`)];
+    return [skill, (local || thai[skill]).map(f => {
+      const artZone = local || f === 'yama-teamJudgment-cut-01' ? zone : 'th';
+      return `img/skills-v1/${artZone}/${f}.webp`;
+    })];
   }))]));
 // Yama's approach and slash are separate from the team's opening card.
 export const TEAM_JUDGMENT_FINISH = Object.fromEntries(Object.keys(SKILL_SCENES).map(zone => [
