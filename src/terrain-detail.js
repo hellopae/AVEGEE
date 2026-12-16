@@ -8,7 +8,9 @@ import {registerGpuLossReset} from './gpu-budget.js';
 // from the source image instead of allocating, so memory stays bounded and nothing churns.
 const entries=new Map(),ids=new WeakMap();let nextId=0,pixels=0;
 // T1c: the resampled tiles are blank after a GPU loss - drop them all, the next frame resamples the ones it needs
-registerGpuLossReset('terrain-detail',()=>{entries.clear();pixels=0;});
+export function clearTerrainDetail(){entries.clear();pixels=0;}
+registerGpuLossReset('terrain-detail',clearTerrainDetail);
+const counts={direct:0,hits:0,misses:0,createdPixels:0,resampleMs:0};
 const MAX_PIXELS=16_000_000,HARD_PIXELS=72_000_000,HOT_MS=1500,MAX_TILE_PIXELS=3_000_000;
 const clock=()=>(typeof performance!=='undefined'?performance.now():Date.now());
 
@@ -25,15 +27,27 @@ function drawVisibleTerrain(ctx,image,rect,m,sw,sh){
  ctx.drawImage(image,(x0-x)*u,(y0-y)*v,(x1-x0)*u,(y1-y0)*v,x0,y0,x1-x0,y1-y0);
 }
 
-export function drawTerrainDetail(ctx,image,rect){
+export function drawTerrainDetail(ctx,image,rect,resident=false){
  const m=ctx.getTransform?.(),sw=image.width||image.naturalWidth,sh=image.height||image.naturalHeight;
  if(!m||m.b||m.c||rect.length!==4||!sw||!sh||typeof document==='undefined'){ctx.drawImage(image,...rect);return;}
+ // All zoom steps use the lit resident bitmap directly. No main-thread
+ // resampling or full-size copies on camera changes (including glow).
+ if(resident){
+  counts.direct++;
+  ctx.save();ctx.imageSmoothingQuality='low';
+  if(sw===Math.round(rect[2]*m.a)&&sh===Math.round(rect[3]*m.d)){
+   ctx.setTransform(1,0,0,1,0,0);
+   ctx.drawImage(image,Math.round(rect[0]*m.a+m.e),Math.round(rect[1]*m.d+m.f));
+  }else drawVisibleTerrain(ctx,image,rect,m,sw,sh);
+  ctx.restore();return;
+ }
  const w=Math.max(1,Math.round(Math.abs(rect[2]*m.a))),h=Math.max(1,Math.round(Math.abs(rect[3]*m.d)));
  if(w*h>MAX_TILE_PIXELS){drawVisibleTerrain(ctx,image,rect,m,sw,sh);return;}
  if(!ids.has(image))ids.set(image,++nextId);
  const key=`${ids.get(image)}:${w}:${h}`,now=clock();let cv=entries.get(key);
- if(cv){entries.delete(key);entries.set(key,cv);cv.__hot=now;}
+ if(cv){counts.hits++;entries.delete(key);entries.set(key,cv);cv.__hot=now;}
  else{
+  counts.misses++;
   // cold tiles first (oldest first); a tile drawn within HOT_MS is the working set and stays
   for(const [k,old] of entries){
    if(pixels+w*h<=MAX_PIXELS)break;
@@ -43,6 +57,7 @@ export function drawTerrainDetail(ctx,image,rect){
   if(pixels+w*h>HARD_PIXELS){drawVisibleTerrain(ctx,image,rect,m,sw,sh);return;}
   cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d');
   c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(image,0,0,w,h);
+  counts.createdPixels+=w*h;counts.resampleMs+=clock()-now;
   cv.__hot=now;entries.set(key,cv);pixels+=w*h;
  }
  if(m.a>0&&m.d>0&&rect[2]>0&&rect[3]>0&&ctx.setTransform){
@@ -51,4 +66,4 @@ export function drawTerrainDetail(ctx,image,rect){
   ctx.restore();
  }else ctx.drawImage(cv,...rect);
 }
-export const terrainDetailStats=()=>({entries:entries.size,pixels,maxPixels:MAX_PIXELS,hardPixels:HARD_PIXELS});
+export const terrainDetailStats=()=>({...counts,entries:entries.size,pixels,maxPixels:MAX_PIXELS,hardPixels:HARD_PIXELS});

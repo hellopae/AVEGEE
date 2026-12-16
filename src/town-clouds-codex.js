@@ -97,6 +97,16 @@ export function codexCloudBoxRect(r, c, b) {
   return [cx + b[0] * kx, cy + b[1] * ky, b[2] * kx, b[3] * ky];
 }
 let layer = null, last = null;
+// Compose the slow A/B mix and puffs in half-size device coordinates.
+function cloudCanvas(layer,cv) {
+  const w=Math.ceil(cv.width/2), h=Math.ceil(cv.height/2);
+  if (layer.cv.width!==w || layer.cv.height!==h) { layer.cv.width=w; layer.cv.height=h; }
+  return layer.cv.getContext('2d');
+}
+function blitCloud(ctx,canvas,[x,y,x1,y1],dx=0,dy=0) {
+  ctx.imageSmoothingQuality='low';
+  ctx.drawImage(canvas,x/2,y/2,(x1-x)/2,(y1-y)/2,x+dx,y+dy,x1-x,y1-y);
+}
 export const REUSE_MS = 100, REUSE_FRAMES = 5, PUFF_REUSE_FRAMES = 7;   // at most 5 (puffs 7) frames in a row; the two counts differ so the two compositions rarely fall on the same frame (a frozen clock - pause, reduced motion - must not freeze the layer while the camera moves)
 /** Screen box [x0, y0, x1, y1] (device px, clamped to the canvas) of a world rect, or null when it is off screen. */
 function screenBox(m, rect, cw, ch, pad = 2) {
@@ -116,7 +126,7 @@ export function drawCodexClouds(ctx, ms, { reduced = false } = {}) {
     last.reused++;
     const sx = Math.round(m.e - last.e), sy = Math.round(m.f - last.f), bx = last.box;
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-    ctx.drawImage(layer.cv, bx[0], bx[1], bx[2] - bx[0], bx[3] - bx[1], bx[0] + sx, bx[1] + sy, bx[2] - bx[0], bx[3] - bx[1]); ctx.restore();
+    blitCloud(ctx,layer.cv,bx,sx,sy); ctx.restore();
     return;
   }
   last = null;
@@ -136,17 +146,17 @@ export function drawCodexClouds(ctx, ms, { reduced = false } = {}) {
     todo.push([A, B, src, dst]); box = box ? [Math.min(box[0], sb[0]), Math.min(box[1], sb[1]), Math.max(box[2], sb[2]), Math.max(box[3], sb[3])] : sb;
   }
   if (!todo.length) return;
-  if (!layer) layer = { cv: document.createElement('canvas') }; if (layer.cv.width !== cv.width || layer.cv.height !== cv.height) { layer.cv.width = cv.width; layer.cv.height = cv.height; }
-  const L = layer.cv.getContext('2d'), bw = box[2] - box[0], bh = box[3] - box[1];
+  if (!layer) layer = { cv: document.createElement('canvas') };
+  const L = cloudCanvas(layer,cv), bw = box[2] - box[0], bh = box[3] - box[1];
   // bilinear is enough (and cheap): the 'high' (bicubic) setting cost ~20 ms a frame on a retina display; strong zoom-out gets mip-maps against shimmer
-  L.setTransform(1, 0, 0, 1, 0, 0); L.globalCompositeOperation = 'source-over'; L.globalAlpha = 1; L.clearRect(box[0], box[1], bw, bh); L.imageSmoothingEnabled = true; L.imageSmoothingQuality = m.a < .9 ? 'medium' : 'low';
-  L.setTransform(m.a, 0, 0, m.d, m.e, m.f);
+  L.setTransform(.5, 0, 0, .5, 0, 0); L.globalCompositeOperation = 'source-over'; L.globalAlpha = 1; L.clearRect(box[0], box[1], bw, bh); L.imageSmoothingEnabled = true; L.imageSmoothingQuality = m.a < .9 ? 'medium' : 'low';
+  L.setTransform(m.a/2, 0, 0, m.d/2, m.e/2, m.f/2);
   for (const [A, B, s, d] of todo) {
     if (w < .996) { L.globalCompositeOperation = 'source-over'; L.globalAlpha = 1 - w; L.drawImage(A, s[0], s[1], s[2], s[3], d[0], d[1], d[2], d[3]); }
     if (w > .004) { L.globalCompositeOperation = w < .996 ? 'lighter' : 'source-over'; L.globalAlpha = w; L.drawImage(B, s[0], s[1], s[2], s[3], d[0], d[1], d[2], d[3]); }   // premultiplied add = a true mix of the two drawn variants
   }
   L.globalCompositeOperation = 'source-over'; L.globalAlpha = 1;
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(layer.cv, box[0], box[1], bw, bh, box[0], box[1], bw, bh); ctx.restore();
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; blitCloud(ctx,layer.cv,box); ctx.restore();
   last = { at: ms, reused: 0, e: m.e, f: m.f, a: m.a, d: m.d, box, cvW: cv.width, cvH: cv.height };
 }
 
@@ -197,7 +207,7 @@ export function drawCodexPuffs(ctx, ms, { reduced = false } = {}) {
     puffLast.reused++;
     const sx = Math.round(m.e - puffLast.e), sy = Math.round(m.f - puffLast.f), bx = puffLast.box;
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-    ctx.drawImage(puffLayer.cv, bx[0], bx[1], bx[2] - bx[0], bx[3] - bx[1], bx[0] + sx, bx[1] + sy, bx[2] - bx[0], bx[3] - bx[1]); ctx.restore();
+    blitCloud(ctx,puffLayer.cv,bx,sx,sy); ctx.restore();
     return;
   }
   puffLast = null;
@@ -211,11 +221,10 @@ export function drawCodexPuffs(ctx, ms, { reduced = false } = {}) {
   if (!vis.length) return;
   const mk = puffMask(); if (!mk) return;
   if (!puffLayer) puffLayer = { cv: document.createElement('canvas') };
-  if (puffLayer.cv.width !== cv.width || puffLayer.cv.height !== cv.height) { puffLayer.cv.width = cv.width; puffLayer.cv.height = cv.height; }
-  const L = puffLayer.cv.getContext('2d'), bw = box[2] - box[0], bh = box[3] - box[1];
-  L.setTransform(1, 0, 0, 1, 0, 0); L.globalCompositeOperation = 'source-over'; L.globalAlpha = 1; L.clearRect(box[0], box[1], bw, bh);
+  const L = cloudCanvas(puffLayer,cv), bw = box[2] - box[0], bh = box[3] - box[1];
+  L.setTransform(.5, 0, 0, .5, 0, 0); L.globalCompositeOperation = 'source-over'; L.globalAlpha = 1; L.clearRect(box[0], box[1], bw, bh);
   L.save(); L.beginPath(); L.rect(box[0], box[1], bw, bh); L.clip();   // every operation below, the mask's destination-in included, stays inside the box
-  L.imageSmoothingEnabled = true; L.setTransform(m.a, 0, 0, m.d, m.e, m.f);
+  L.imageSmoothingEnabled = true; L.setTransform(m.a/2, 0, 0, m.d/2, m.e/2, m.f/2);
   let any = false;
   for (const [p, r] of vis) { const el = puffImage(p.id); if (!el) continue; L.globalAlpha = PUFF_OPACITY; L.drawImage(el, r[0], r[1], r[2], r[3]); any = true; puffDrawn++; }
   if (any) {
@@ -224,10 +233,10 @@ export function drawCodexPuffs(ctx, ms, { reduced = false } = {}) {
     const wx0 = Math.max(mx, (box[0] - m.e) / m.a), wy0 = Math.max(my, (box[1] - m.f) / m.d), wx1 = Math.min(mx + mw, (box[2] - m.e) / m.a), wy1 = Math.min(my + mh, (box[3] - m.f) / m.d);
     L.globalAlpha = 1; L.globalCompositeOperation = 'destination-in';
     if (wx1 > wx0 && wy1 > wy0) L.drawImage(mk.el, (wx0 - mx) * kx, (wy0 - my) * ky, (wx1 - wx0) * kx, (wy1 - wy0) * ky, wx0, wy0, wx1 - wx0, wy1 - wy0);
-    else { L.setTransform(1, 0, 0, 1, 0, 0); L.clearRect(box[0], box[1], bw, bh); any = false; }   // the box is entirely outside the mask rect: nothing to show
+    else { L.setTransform(.5, 0, 0, .5, 0, 0); L.clearRect(box[0], box[1], bw, bh); any = false; }   // the box is entirely outside the mask rect: nothing to show
   }
   L.restore();
   if (!any) return;
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(puffLayer.cv, box[0], box[1], bw, bh, box[0], box[1], bw, bh); ctx.restore();
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; blitCloud(ctx,puffLayer.cv,box); ctx.restore();
   puffLast = { at: t, reused: 0, e: m.e, f: m.f, a: m.a, d: m.d, box, cvW: cv.width, cvH: cv.height };
 }

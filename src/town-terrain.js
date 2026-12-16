@@ -1,12 +1,15 @@
+import {mapDprCap} from './graphics-setting.js';
+import {clearTerrainDetail} from './terrain-detail.js';
+import {loadImage} from './asset-preload.js';
 import {useLocalAtlas,loadLocalAtlas,drawLocalAtlas} from './town-local-atlas.js';
 import {repairTownTerrain} from './town-terrain-repair.js';
 // Zone 1 ground = the painted map img/map-zone1/v5 (4915x3277 px for the 3840x2560 world, 1.28 px per unit),
 // cut into 20 webp chunks (1024 px; last column 819, last row 205) plus a 1536x1024 preview. (v7: same grid at 2x, see zone-skin.js)
-// Only chunks that touch the camera are fetched and decoded; the preview stands in for chunks that are
+// The loading gate pins the active zone. Streaming remains available for recovery when chunks are
 // not ready yet and serves the overview (<0.38 device px per unit) and the minimap on its own.
 import {TOWN_SIZE,TOWN_ENTRY} from './town-layout.js?v=k1d';
-import {drawHellTerrain,prepareTownLighting,releaseTownLighting,townLightingBakedPixels,townLightingBakeStats} from './town-lighting.js?v=fire-v2';
-import {activeTownSkin,activeTownZone,townSkinOf,ZONE_SKIN} from './zone-skin.js';
+import {bakeResidentTile,retainLitTile,drawHellTerrain,prepareTownLighting,releaseTownLighting,townLightingBakedPixels,townLightingBakeStats} from './town-lighting.js?v=fire-v2';
+import {activeTownSkin,activeTownZone,onActiveTownZone,townSkinOf,ZONE_SKIN} from './zone-skin.js';
 import {registerGpuLossReset} from './gpu-budget.js';
 
 // Zone 1 constants stay exported (preload, tests); every function below reads the ACTIVE zone skin (zone-skin.js)
@@ -54,7 +57,7 @@ registerGpuLossReset('town-terrain', () => {
     for (const c of st.chunks.values()) { c.generation++; c.image = null; c.state = 'idle'; c.failures = 0; c.retryAt = 0; }
     // S3 (P2): the preview is a permanent second layer - it is a decoded <img> (CPU memory, not a GPU canvas), so it survives the loss; only its graded canvas is gone, and drawHellTerrain
     // grades it again on the next draw.  It used to be set to null here: no picture at all for 2-7 s (black ground) until it had been fetched and graded again.
-    st.pre.clear();
+    st.pre.clear(); st.resident=false; st.epoch=(st.epoch||0)+1;
   }
   loading = 0;
   lossLog.resets++;
@@ -175,6 +178,88 @@ export function prefetchTownGround(zone=activeTownZone(), viewport=(typeof inner
   prefetching.set(zone,p);
   return p;
 }
+// Travel may be cancelled before the active skin changes. Only the actual
+// switch releases the current town and invalidates outstanding tile jobs.
+onActiveTownZone(zone=>{
+  for (const [key,st] of stores) if (key!==zone) {
+    for (const c of st.chunks.values()) {
+      if (c.state==='loading') loading--;
+      release(c);
+    }
+    if (st.preview?.ready) releaseTownLighting(st.preview.image);
+    stores.delete(key);
+  }
+  clearTerrainDetail();
+});
+
+export function zoneGround(zone) {
+  if (localAtlasFor(zone)) return [];
+  const g=townTerrainGrid(zone), tiles=[];
+  for(let row=1;row<=g.rows;row++) for(let col=1;col<=g.cols;col++) {
+    const r=townChunkRect(row,col,zone);
+    tiles.push({row,col,url:townChunkUrl(row,col,zone),r,
+      W:Math.min(g.chunk,g.full.w-(col-1)*g.chunk),H:Math.min(g.chunk,g.full.h-(row-1)*g.chunk),
+      distance:Math.hypot(r.x+r.w/2-TOWN_ENTRY.goal[0],r.y+r.h/2-TOWN_ENTRY.goal[1])});
+  }
+  return tiles.sort((a,b)=>a.distance-b.distance);
+}
+export const zoneTerrainReady = zone => !!stores.get(zone)?.resident &&
+  stores.get(zone).atlas===localAtlasFor(zone);
+
+export async function prepareZoneTerrain(zone, progress=()=>{}) {
+  if (zone!==activeTownZone()) return ['inactive'];
+  const st=store(zone), epoch=st.epoch=(st.epoch||0)+1;
+  const valid=()=>activeTownZone()===zone && stores.get(zone)===st && st.epoch===epoch;
+  if (localAtlasFor(zone) && await loadLocalAtlas()) {
+    if (!valid()) return ['stale'];
+    st.atlas=true; st.resident=true;
+    return [];
+  }
+  st.atlas=false;
+  const list=zoneGround(zone), failed=[];
+  // Pre-size the sole ground copy for the normal near camera only if it
+  // preserves all native detail and costs at most 1.15² of the RGBA bytes.
+  const dpr=Math.min(globalThis.devicePixelRatio||1,mapDprCap());
+  const scale=5*dpr*Math.min(globalThis.innerWidth/TOWN_SIZE.w,globalThis.innerHeight/TOWN_SIZE.h);
+  const g=townTerrainGrid(zone), ratio=scale*g.unitX;
+  // Multi-emitter towns spend more of the loading budget on hue grading.
+  // Keep those at source resolution, as on memory-constrained devices.
+  const fit=ratio>=1 && ratio<=1.15 && !(globalThis.navigator?.deviceMemory<=4)
+    && townSkinOf(zone).light.emit.length===1;
+  st.cap=list.length;
+  let next=0,done=0;
+  async function lane(index) {
+    while (valid() && next<list.length) {
+      const {row,col,url,r,W,H}=list[next++], key=row+','+col;
+      const rect=[r.x,r.y,r.w,r.h];
+      if (st.chunks.get(key)?.state!=='ready') {
+        let image;
+        try {
+          const repairs=townSkinOf(zone).terrain.repairs;
+          const size=fit?[Math.round(r.w*scale)+(col<g.cols?1:0),Math.round(r.h*scale)+(row<g.rows?1:0)]:null;
+          if (!repairs) image=await bakeResidentTile(url,W,H,rect,index,size);
+          if (!image && valid()) {
+            const raw=await loadImage(url,CHUNK_TIMEOUT_MS);
+            const source=repairs?await repairTownTerrain(raw,{row,col}):raw;
+            if (!valid()) return;
+            await prepareTownLighting(source,rect);
+            image=retainLitTile(source);
+          }
+          if (!valid()) { if(image) releaseTownLighting(image); return; }
+          const old=st.chunks.get(key);
+          if(old) { if(old.state==='loading')loading--; release(old); }
+          st.chunks.set(key,{state:'ready',image,at:frame,generation:0,failures:0});
+        } catch { failed.push(url); }
+      }
+      progress(++done,list.length);
+    }
+  }
+  await Promise.all([lane(0),lane(1),lane(2)]);
+  if (!valid()) return ['stale'];
+  st.resident=!failed.length;
+  return failed;
+}
+
 /** FLUID-SHADER: draw the part of the graded ground (grade + detail + glow, exactly what the camera shows) inside `rect` (world units) onto `ctx`,
  *  whose transform maps world -> its pixels.  Only chunks that are ALREADY decoded are used (nothing is requested, no camera state is touched);
  *  returns false, drawing nothing, when any chunk the rectangle needs is not ready yet. */
@@ -219,7 +304,7 @@ export function requestTownGroundRect(rect) {
 /** Test / tool hook: how many chunks are decoded or on their way. */
 export const townTerrainViewStats = () => ({...store().view});
 let viewAt = 0;
-const recordView=(ctx,view)=>{if(ctx.canvas.width>=300){store().view=view;viewAt=typeof performance!=='undefined'?performance.now():Date.now();}}; // minimap must not overwrite camera diagnostics
+const recordView=(ctx,view)=>{if(ctx.canvas.width>=300){if(view.mode==='loading-detail')store().loadingFrames=(store().loadingFrames||0)+1;store().view=view;viewAt=typeof performance!=='undefined'?performance.now():Date.now();}}; // minimap must not overwrite camera diagnostics
 /** P2: true while the camera is on screen, showing the blurred preview because the sharp chunks it needs are still on their way.  preload.js pauses its background
  *  downloads while this is true so they do not take the bandwidth of the chunks the player is waiting for (on the title screen it is false: the background load runs). */
 export const townGroundWaiting = () => store().view.mode === 'loading-detail' && (typeof performance!=='undefined'?performance.now():Date.now()) - viewAt < 1500;
@@ -227,7 +312,10 @@ export const townTerrainStats = () => {
   const s = {idle:0, loading:0, ready:0, error:0};
   for (const c of store().chunks.values()) s[c.state]++;
   const st = store();
-  return {...s, bake:townLightingBakeStats(), preview:!!st.preview?.ready, evicted:st.evicted||0, cap:st.cap||0, bakedMB:Math.round([...st.chunks.values()].reduce((n,c)=>n+(c.state==='ready'&&c.image?townLightingBakedPixels(c.image)*4:0),0)/1048576)};
+  const pv=st.preview?.image;
+  const bytes=4*[...st.chunks.values()].reduce((n,c)=>n+(c.image?townLightingBakedPixels(c.image):0),0);
+  const previewBytes=pv?4*(pv.naturalWidth*pv.naturalHeight+townLightingBakedPixels(pv)):0;
+  return {...s, resident:zoneTerrainReady(activeTownZone()),bytes,previewBytes,loadingFrames:st.loadingFrames||0, bake:townLightingBakeStats(), preview:!!st.preview?.ready, evicted:st.evicted||0, cap:st.cap||0, bakedMB:Math.round(bytes/1048576)};
 };
 /** FX3: memory the graded chunks may hold (bytes).  A 2048 px chunk keeps one 16.8 MB canvas (+ a cropped glow layer on lava chunks), so 120 MB = 7 chunks; the 1024 px tiles of v7 (4.2 MB) get 28; v5 never reaches it. */
 export const TERRAIN_MEMORY_BUDGET = 120e6;
@@ -302,6 +390,7 @@ export function drawTownTerrain(ctx,resolve,time=0,reduced=true) {
     c.at = frame;
     drawHellTerrain(ctx,c.image,time,reduced, r.x, r.y, r.w + (col < G.cols ? eps : 0), r.h + (row < G.rows ? eps : 0));
   }
+  if (store().resident) { ctx.restore(); return; }
   // Prefetch ahead of the walk: the ring around the camera is shifted toward where the camera is going (smoothed motion), nearest chunk first, so the
   // next chunk is decoded + graded (in 4 ms slices) before it enters the screen.  Nothing is requested once the memory cap is reached.
   const st = store(), cx = (vx0 + vx1) / 2, cy = (vy0 + vy1) / 2;

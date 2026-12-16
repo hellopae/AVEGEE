@@ -1,8 +1,12 @@
 // Locally packaged, pre-lit Thai terrain. Both layers use the same world coordinates.
 import {getGraphicsMode, localMac} from './graphics-setting.js';
+import {onActiveTownZone} from './zone-skin.js';
 import {TOWN_SIZE} from './town-layout.js?v=k1d';
 
 let layers, loading, failed=false;
+onActiveTownZone(zone=>{
+  if (zone!=='th') layers=loading=null;
+});
 export function useLocalAtlas(zone, terrain) {
   return !failed && localMac && getGraphicsMode()==='performance' && zone==='th' &&
     terrain.dir==='img/map-zone1/v7r/';
@@ -16,8 +20,12 @@ export function loadLocalAtlas() {
       await image.decode();
       return image;
     };
-    loading=Promise.all([read('terrain'),read('terrain-glow')])
-      .then(images=>{layers=images;return true;},()=>{failed=true;return false;});
+    const task=Promise.all([read('terrain'),read('terrain-glow')])
+      .then(images=>{
+        if (loading!==task) return false;
+        layers=images;return true;
+      },()=>{if(loading===task)failed=true;return false;});
+    loading=task;
   }
   return loading;
 }

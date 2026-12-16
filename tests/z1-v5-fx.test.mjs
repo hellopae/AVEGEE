@@ -195,7 +195,7 @@ test('cloud shadows draw through real textures once loaded, never above the .32 
   const old = { document: globalThis.document, Image: globalThis.Image };
   let imgs = [];
   const made = [];
-  globalThis.document = { createElement: () => { const r = recorder(); const cv = { width: 300, height: 150, getContext: () => r.ctx }; r.ctx.canvas = cv; made.push(cv); return cv; } };
+  globalThis.document = { createElement: () => { const r = recorder(); const cv = { width: 300, height: 150, getContext: () => r.ctx }; r.ctx.canvas = cv; made.push({cv, calls:r.calls}); return cv; } };
   globalThis.Image = class { constructor() { imgs.push(this); } set src(v) { this._src = v; this.naturalWidth = 512; this.naturalHeight = 230; queueMicrotask(() => this.onload?.()); } get src() { return this._src; } };
   try {
     // a fresh module instance so the loader state starts idle
@@ -210,7 +210,23 @@ test('cloud shadows draw through real textures once loaded, never above the .32 
     assert.equal(m.townCloudShadowState(), 'ready');
     r = cv(); m.drawMapWeather(r.ctx, { zone: 'th', W: 3840, H: 2560, time: 5000, viewport: view });
     const draws = r.calls.filter(c => c[0] === 'drawImage'); assert.ok(draws.length >= 1);
-    let alpha = 1; for (const c of r.calls) { if (c[0] === 'set' && c[1] === 'globalAlpha') alpha = c[2]; if (c[0] === 'drawImage') assert.ok(alpha <= .32 + 1e-9, 'peak .32'); }
+    // PF5 applies the peak once to the combined low-resolution shadow
+    // mask. Check the actual source of the blit and the final opacity.
+    const mask = made.find(entry=>entry.cv===draws[0][1]);
+    assert.ok(mask);
+    let alpha=1, blend='source-over', caps=[];
+    for (const [op,key,value] of mask.calls) {
+      if (op==='set' && key==='globalAlpha') alpha=value;
+      if (op==='set' && key==='globalCompositeOperation') blend=value;
+      if (op==='fillRect' && blend==='destination-in') caps.push(alpha);
+    }
+    assert.deepEqual(caps,[.32]);
+    assert.ok(mask.calls.some(c=>c[0]==='drawImage'));
+    alpha=1;
+    for (const [op,key,value] of r.calls) {
+      if (op==='set' && key==='globalAlpha') alpha=value;
+      if (op==='drawImage') assert.equal(alpha,1,'shadow peak already applied to the mask');
+    }
     // zone 2 never uses the real-cloud set
     r = cv(); m.drawMapWeather(r.ctx, { zone: 'asia', W: 3840, H: 2560, time: 5000, viewport: view });
     assert.ok(r.calls.some(c => c[0] === 'drawImage'));

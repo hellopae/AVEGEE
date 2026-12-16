@@ -95,15 +95,25 @@ const yieldToFrame=()=>new Promise(resolve=>{
  *  Call it with the same rect drawHellTerrain will use (the world rectangle of a chunk, or the full world for the preview). */
 // FX3: grading runs in a module worker (src/terrain-bake-worker.js) when the browser has Worker + OffscreenCanvas + createImageBitmap, so a tile never costs
 // main-thread frames; otherwise (and if the worker fails) the sliced main-thread bake below runs as before.
-let worker=null,workerFailed=false,nextJob=0;const bakeStats={worker:0,main:0,workerFailed:false};
+const workers=[];let workerFailed=false,nextJob=0;const bakeStats={worker:0,main:0,workerFailed:false};
 export const townLightingBakeStats=()=>({...bakeStats,workerFailed});const waiting=new Map();
-function getWorker(){
- if(worker||workerFailed)return worker;
+function stopWorkers(){
+ workerFailed=true;
+ for(const worker of workers)worker?.terminate();
+ workers.length=0;
+ for(const job of waiting.values())job.reject(new Error('terrain worker failed'));
+ waiting.clear();
+}
+function getWorker(lane=0){
+ if(workerFailed)return null;
+ if(workers[lane])return workers[lane];
+ let worker;
  if(typeof Worker==='undefined'||typeof OffscreenCanvas==='undefined'||typeof createImageBitmap!=='function'||typeof HTMLImageElement==='undefined'){workerFailed=true;return null;}
  try{
-  worker=new Worker(new URL('./terrain-bake-worker.js?v=20261110-perf',import.meta.url),{type:'module'});
+  worker=new Worker(new URL('./terrain-bake-worker.js?v=20261110-perf-pf5',import.meta.url),{type:'module'});
+  workers[lane]=worker;
   worker.onmessage=e=>{const w=waiting.get(e.data.id);if(!w)return;waiting.delete(e.data.id);if(e.data.ok)w.resolve(e.data);else w.reject(new Error(e.data.error));};
-  worker.onerror=()=>{workerFailed=true;const dead=[...waiting.values()];waiting.clear();worker=null;for(const w of dead)w.reject(new Error('terrain worker failed'));};
+  worker.onerror=stopWorkers;
  }catch{workerFailed=true;worker=null;}
  return worker;
 }
@@ -117,9 +127,12 @@ async function bakeInWorker(image,rect){
  if(url&&image.naturalWidth&&image.naturalHeight){
   const r=await bakeJob(w,{url,W:image.naturalWidth,H:image.naturalHeight},rect);
   if(r)return r;
+  // A terminated worker can silently ignore a second postMessage.
+  if(workerFailed)return null;
   workerUrlFailed=true;   // do not retry the by-URL path for every tile when the browser / host refuses it
  }
  let bitmap;try{bitmap=await createImageBitmap(image);}catch{return null;}
+ if(workerFailed){bitmap.close?.();return null;}
  return bakeJob(w,{bitmap,W:bitmap.width,H:bitmap.height},rect,[bitmap]);
 }
 async function bakeJob(w,src,rect,transfer=[]){
@@ -127,7 +140,28 @@ async function bakeJob(w,src,rect,transfer=[]){
  const done=new Promise((resolve,reject)=>waiting.set(id,{resolve,reject}));
  try{w.postMessage({id,...src,rect,field:field.slice(),COLS,ROWS,CELL,world:{w:TOWN_SIZE.w,h:TOWN_SIZE.h},emit,fireOnly:emit.length===1&&emit[0].type==='fire',glowDiv:GLOW_DIV},transfer);}
  catch{waiting.delete(id);src.bitmap?.close?.();return null;}
- try{const r=await done;return {ground:r.ground,fire:r.fire?{canvas:r.fire,x:0,y:0,w:W,h:H}:null,W,H};}catch{return null;}
+ const timeout=setTimeout(stopWorkers,60000);
+ try{const r=await done;return {ground:r.ground,runs:r.runs,fire:r.fire?{canvas:r.fire,x:0,y:0,w:W,h:H}:null,W,H};}catch{return null;}finally{clearTimeout(timeout);}
+}
+// A resident tile owns just the two lit bitmaps. Never retain the decoded
+// source next to them. The worker validates the dimensions before grading.
+export async function bakeResidentTile(url,W,H,rect,lane,size){
+ const worker=getWorker(lane);
+ if(!worker)return null;
+ const art=await bakeJob(worker,{url:new URL(url,document.baseURI).href,W,H,resident:true,size},rect);
+ if(!art)return null;
+ bakeStats.worker++;
+ const handle={};
+ cache.set(handle,{...art,resident:true});
+ return handle;
+}
+export function retainLitTile(image){
+ const art=cache.get(image);
+ if(!art)return image;
+ const handle={};
+ cache.delete(image);
+ cache.set(handle,{...art,resident:true});
+ return handle;
 }
 let bakeTurn=Promise.resolve();   // one tile is graded at a time: three parallel bakes each took their own slice of the frame (3 x 4-10 ms)
 export async function prepareTownLighting(image,rect,budgetMs=4){
@@ -147,11 +181,22 @@ export async function prepareTownLighting(image,rect,budgetMs=4){
  }finally{bitmap?.close?.();done();}
 }
 export function drawHellTerrain(ctx,image,time,reduced,...rect){
- const art=layers(image,rect);drawTerrainDetail(ctx,art.ground,rect);
+ const art=layers(image,rect);drawTerrainDetail(ctx,art.ground,rect,art.resident);
  if(!art.fire)return;   // no glowing pixel in this chunk: the whole screen-blended pass is skipped (it blitted an empty 2048 px canvas every frame)
  const f=art.fire,D=art.W/f.canvas.width,fr=f.w===art.W&&f.h===art.H?(rect.length===8?[rect[0]/D,rect[1]/D,rect[2]/D,rect[3]/D,rect[4],rect[5],rect[6],rect[7]]:rect):[rect[0]+f.x/art.W*rect[2],rect[1]+f.y/art.H*rect[3],f.w/art.W*rect[2],f.h/art.H*rect[3]];
  ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=reduced?.10:.13+.035*Math.sin(time/510)+.015*Math.sin(time/173);
- drawTerrainDetail(ctx,f.canvas,fr);ctx.restore();
+ if(art.runs && fr.length===4 && art.runs.length<100){
+  const [x,y,w,h]=fr, sx=w/f.canvas.width, sy=h/f.canvas.height;
+  const m=ctx.getTransform();
+  const left=-m.e/m.a, top=-m.f/m.d, right=left+ctx.canvas.width/m.a, bottom=top+ctx.canvas.height/m.d;
+  ctx.imageSmoothingQuality='low';
+  for(const [u,v,a,b] of art.runs){
+   const dx=x+u*sx,dy=y+v*sy;
+   if(dx>=right || dy>=bottom || dx+a*sx<=left || dy+b*sy<=top)continue;
+   ctx.drawImage(f.canvas,u,v,a,b,dx,dy,a*sx,b*sy);
+  }
+ }else drawTerrainDetail(ctx,f.canvas,fr,art.resident);
+ ctx.restore();
 }
 /** Free the graded layers of an image the terrain no longer needs (a chunk that left the camera for good). */
 export function releaseTownLighting(image){

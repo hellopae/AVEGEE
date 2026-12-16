@@ -1,6 +1,8 @@
 import { townStartupAssets, withTownStartupAssets, retainStartupImage } from './town-startup.js';
-import {preloadTownTerrainPreview,TOWN_TERRAIN_PREVIEW,prefetchTownGround,townGroundWaiting} from './town-terrain.js?v=k1d';
-import { townSkinOf, isTownZone } from './zone-skin.js';
+import {preloadTownTerrainPreview,zoneGround,prepareZoneTerrain,zoneTerrainReady,prefetchTownGround,townGroundWaiting} from './town-terrain.js?v=k1d';
+import {zoneRooms, prepareRooms, roomStats} from './zone-rooms.js';
+import {readActiveSlot,readSaveSlot} from './save-slots.js';
+import { activeTownZone, townSkinOf, isTownZone } from './zone-skin.js';
 import { createAssetQueue, loadImage, warmImage, zoneTiers, fetchWithTimeout, useImageCacheVersion, moveUnusedStationsToLate } from './asset-preload.js?v=yama-live-20261015';
 import { preloadBgm } from './sfx.js';
 import { getLang } from './i18n.js';
@@ -104,6 +106,12 @@ async function tiersFor(zone, outfit, opts) {
   Object.assign(startup, tiersOut);
   // P2: everything the blocking tier decodes is retained for the renderer (art.js / yama-animation.js ask startupImage(url) before they make their own request)
   for (const url of startup.critical) if (/^img\//.test(url)) startupUrls.add(url);
+  const rooms = new Set(zoneRooms(zone).map(url=>url.split('?')[0]));
+  for (const tier of ['critical','background','late']) {
+    startup[tier] = startup[tier].filter(url=>!rooms.has(url.split('?')[0]));
+  }
+  // The terrain store owns its preview. Do not pin a second copy across visits.
+  if (skin) startupUrls.delete(skin.terrain.preview);
   const background = ['audio:bgm-zone', `img/food-art/canteen-${zone}.webp`, `img/workers/worker-${zone}-rest-v1.webp`, ...startup.background];
   background.splice(Math.min(25, background.length), 0, 'audio:bgm-battle');
   return { critical:[...startup.critical, 'audio:bgm-title'], background:[...new Set(background)].filter(u => !startup.critical.includes(u)), late:startup.late };
@@ -146,19 +154,52 @@ function warmRest(tiers, zone) {
       try { await bgQueue.run([url]); } catch {}
     }
   };
-  const ground = zone && isTownZone(zone) ? prefetchTownGround(zone).catch(() => 0) : Promise.resolve();
+  const ground = zone === activeTownZone() && isTownZone(zone) && !zoneTerrainReady(zone) ? prefetchTownGround(zone).catch(() => 0) : Promise.resolve();
   return ground.then(() => token === bgToken ? Promise.all([lane(), lane()]) : null).catch(() => {});
+}
+
+// Before commit the source town is still live. Warm compressed HTTP
+// responses only. Lighting depends on the layout installed by moveZone.
+let warming;
+function warmGround(zone) {
+  if (warming?.zone===zone) return warming.task;
+  const queue = createAssetQueue(async url=>{
+    const file=await fetchWithTimeout(url,{cache:'force-cache'},30000);
+    try { await file.response.arrayBuffer(); } finally { file.release(); }
+  },3);
+  const task=queue.run(zoneGround(zone).map(tile=>tile.url));
+  warming={zone,task};
+  return task;
+}
+
+let lastLoad;
+export const zoneLoadStats = () => ({...lastLoad, rooms:roomStats()});
+function residentReady(zone) {
+  const rooms=roomStats();
+  return zoneTerrainReady(zone) && rooms.zone===zone && rooms.ready===zoneRooms(zone).length;
 }
 
 async function run(zone, outfit, boot, show = null) {
   const opts = { firstRun: !hasSave(), arrival: !boot };
   const shownAt = Date.now();
   let tiers;
+  const prepare = isTownZone(zone) && activeTownZone()===zone;
+  let degraded=false, terrainMs=0;
   try { tiers = await tiersFor(zone, outfit, opts); } catch {}
   // T3/4 (owner 16 Nov, "ได้ครับ"): after the ferry the loading page shows for a moment EVERY time (show.minMs), even when the pictures are already cached
-  if (!show?.minMs && tiers && !queue.missing(tiers.critical).length) { try { if(isTownZone(zone))await preloadTownTerrainPreview(30000,zone); boot?.remove(); warmRest(tiers, zone); return; } catch {} }
+  if (!show?.minMs && tiers && !queue.missing(tiers.critical).length) {
+    if (!prepare || residentReady(zone)) {
+      boot?.remove();
+      if (prepare) warmRest(tiers,zone);
+      return;
+    }
+  }
   const el = screen(boot);
   const notes = rotateNotes(el, zone);
+  function progress(percent,label='') {
+    el.querySelector('.bar i').style.width = `${percent}%`;
+    el.querySelector('.pct').textContent = `${percent}% ${label}`;
+  }
   const siblings = boot ? [...document.body.children].filter(n => n !== boot && !n.inert) : [];
   siblings.forEach(n => { n.inert = true; });
   try {
@@ -166,20 +207,29 @@ async function run(zone, outfit, boot, show = null) {
       let failed;
       try {
         tiers ||= await tiersFor(zone, outfit, opts);
-        failed = await queue.run(queue.missing(tiers.critical), ({done,total,failed}) => {
-          const percent = total ? Math.round(done / total * 100) : 0;
-          el.querySelector('.bar i').style.width = `${percent}%`;
-          el.querySelector('.pct').textContent = `${percent}% · ${done}/${total}${failed ? ` · ต้องลองใหม่ ${failed}` : ''}`;
+        failed = await queue.run(queue.missing(tiers.critical), ({done,total}) => {
+          progress(Math.round((prepare?25:100)*done/(total||1)),`${done}/${total}`);
         });
-        if(!failed.length&&isTownZone(zone)){try{await preloadTownTerrainPreview(30000,zone);}catch{failed.push(townSkinOf(zone).terrain.preview);}}
-      } catch { failed = ['catalog']; }
-      if (!failed.length) {
-        el.querySelector('.bar i').style.width = '100%'; el.querySelector('.pct').textContent = '100%';
-        // P2: arriving in another zone, the six chunks of its first view are fetched while the loading page is still up (at most 10 s more); at first boot the title page gives them the time
-        if (!boot && isTownZone(zone)) await Promise.race([prefetchTownGround(zone).catch(() => 0), sleep(10000)]);
-        break;
+        if (!failed.length && prepare && activeTownZone()===zone) {
+          const start=performance.now();
+          await preloadTownTerrainPreview(30000,zone);
+          const roomCount=zoneRooms(zone).length;
+          let rooms=0, ground=0, tiles=zoneGround(zone).length;
+          const english=getLang()==='en';
+          const update=()=>progress(25+Math.round(74*(rooms+ground)/(tiles+roomCount)),english?`Terrain ${ground} · Rooms ${rooms}`:`พื้น ${ground} · ห้อง ${rooms}`);
+          const [badRooms,badTiles]=await Promise.all([
+            prepareRooms(zone,()=>{rooms=roomStats().ready;update();}),
+            prepareZoneTerrain(zone,(done,total)=>{ground=done;tiles=total;update();})
+          ]);
+          terrainMs+=performance.now()-start;
+          failed.push(...badRooms,...badTiles);
+        }
+      } catch { failed = ['assets']; }
+      if (prepare && activeTownZone()!==zone) return;
+      if (!failed.length) { progress(100); break; }
+      if (!await choose(el, `ยังโหลดไม่สำเร็จ ${failed.length} รายการ ตรวจการเชื่อมต่อแล้วลองใหม่ได้ครับ`, notes)) {
+        degraded=true;break;
       }
-      if (!await choose(el, `ยังโหลดไม่สำเร็จ ${failed.length} รายการ ตรวจการเชื่อมต่อแล้วลองใหม่ได้ครับ`, notes)) break;
     }
   } finally {
     if (show?.minMs) { const left = show.minMs - (Date.now() - shownAt); if (left > 0) await new Promise(r => setTimeout(r, left)); }
@@ -189,14 +239,18 @@ async function run(zone, outfit, boot, show = null) {
     el.remove();
   }
   // เข้าเกมแล้ว: ที่เหลือของโซนทยอยโหลดตอนว่าง (ไม่รอ)
-  if (tiers) setTimeout(() => warmRest(tiers, zone), 0);
+  if (prepare) {
+    lastLoad={zone,ms:Date.now()-shownAt,terrainMs,degraded};
+    warming=null;
+  }
+  if (tiers && prepare) setTimeout(() => warmRest(tiers, zone), 0);
 }
 /** F14: fetch the blocking tier quietly (no loading page) while the ferry animation plays; the gate afterwards finds it all cached and stays out of the way. */
 async function warmCritical(zone, outfit) {
   try {
     const tiers = await tiersFor(zone, outfit, { firstRun: !hasSave(), arrival: true });
     await queue.run(queue.missing(tiers.critical));
-    if (isTownZone(zone)) await preloadTownTerrainPreview(30000, zone);
+    if (isTownZone(zone) && zone!==activeTownZone()) await warmGround(zone);
   } catch {}
 }
 /** Gate both new branches and returning branches; repeat visits reuse successful URLs. */
@@ -219,10 +273,10 @@ export function prewarmZone(zone, outfit = zone) {
   return (owner?.prewarmZone || warmCritical)(zone, outfit);
 }
 
-const boot = document.getElementById('boot');
+const boot = globalThis.document?.getElementById('boot');
 if (boot && !owner) {
   let saved;
-  try { saved = JSON.parse(localStorage.getItem('avegee.save.v2') || 'null'); } catch {}
+  try { saved = readSaveSlot(readActiveSlot()).data || JSON.parse(localStorage.getItem('avegee.save.v2') || 'null'); } catch {}
   preloadZone(saved?.zone || 'th', saved?.outfit || saved?.zone || 'th', boot).then(() => {
     document.documentElement.dataset.bootReady = 'true';
     dispatchEvent(new Event('avegee:boot-ready'));

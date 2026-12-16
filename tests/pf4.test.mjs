@@ -50,7 +50,7 @@ test('PF4 Mac web defaults to Performance, keeps HTTP terrain and a live High op
 test('PF4 cache versions include legacy aliases', () => {
   const map = JSON.parse(read('index.html').match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
   for (const path of ['graphics-setting', 'town-fluid-fx', 'fluid-shader']) {
-    assert.match(map['./src/'+path+'.js'], /-pf4$/);
+    assert.match(map['./src/'+path+'.js'], /-pf4(?:-pf5)?$/);
   }
   for (const [key, url] of Object.entries(map)) {
     if (/^\.\/src\/(game|ui)\.js(?:\?|$)/.test(key)) assert.match(url, /-pf4-/);
@@ -66,7 +66,7 @@ test('PF4 sparse layers cover every nontransparent pixel once, with a filter mar
   const regions = plan.flatMap(fluidRegions);
   const ids = regions.map(item => item.piece?.id ?? item.puffs[0].id);
   assert.equal(new Set(ids).size, ids.length, 'each layer needs independent reuse and eviction');
-  for (const mask of ['foam-ice-edge', 'cloud-sea']) {
+  for (const mask of ['foam-ice-edge', 'cloud-sea', 'ice-upper', 'ice-central', 'ice-lower', 'ice-east']) {
     const item = plan.find(i => i.piece?.mask === mask);
     const [x,y,w,h] = item.rect;
     const [,,width,height] = item.piece.maskRectPx;
@@ -75,7 +75,7 @@ test('PF4 sparse layers cover every nontransparent pixel once, with a filter mar
       const [a,b,c,d] = region.bounds;
       return [(a-x)*width/w,(b-y)*height/h,c*width/w,d*height/h].map(Math.round);
     });
-    assert.ok(boxes.reduce((s,[,,a,b]) => s+a*b, 0) < width*height/4);
+    assert.ok(boxes.reduce((s,[,,a,b]) => s+a*b, 0) < width*height*(mask.startsWith('ice-')?.41:.25));
     execFileSync('python3', ['-c', `
 from PIL import Image, ImageFilter
 import sys, json
