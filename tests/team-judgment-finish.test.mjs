@@ -1,0 +1,108 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import { TEAM_JUDGMENT_FINISH, skillScenes, SKILL_CAST_MS } from '../src/combat-skill-assets.js';
+import { COMBAT_SKILLS } from '../src/combat-skills.js';
+import { dashTiming, planDash, createDashSequence } from '../src/battle-dash.js';
+import { contactMs } from '../src/battle-special.js';
+import { assertModuleRelease } from './helpers/release-imports.mjs';
+
+const ui = readFileSync(new URL('../src/ui.js', import.meta.url),'utf8');
+const block = (start,end) => ui.slice(ui.indexOf(start),ui.indexOf(end,ui.indexOf(start)));
+const zones = ['th','asia','west','cyberhell'];
+test('TJC regional finish cards are distinct from the opening and available on first use', () => {
+  for (const zone of zones) {
+    assert.deepEqual(TEAM_JUDGMENT_FINISH[zone], ['rush','front'].map(key =>
+      `img/skills-v1/${zone}/yama-teamJudgment-${key}.webp`));
+    for (const path of TEAM_JUDGMENT_FINISH[zone]) {
+      const data = readFileSync(new URL('../'+path,import.meta.url));
+      assert.equal(data.toString('ascii',8,16),'WEBPVP8 ');
+      assert.deepEqual([data.readUInt16LE(26),data.readUInt16LE(28)],[1375,768]);
+      assert.ok(!skillScenes('teamJudgment',zone).includes(path));
+    }
+  }
+  assert.match(ui,/sources\.push\(\.\.\.finishScenes\)/);
+  assert.match(assertModuleRelease('src/ui.js',undefined,null,{entry:true}),/-tjc-/);
+  assert.match(assertModuleRelease('src/combat-skill-assets.js',undefined,'src/ui.js'),/-tjc-/);
+});
+
+// Run both production closures on a virtual clock. A paint detaches the card,
+// just like the arena's innerHTML replacement during pose and impact.
+async function replay(zone,{reduced=false,skip='',missing=false}={}) {
+  const visual = zone==='cyberhell' || zone==='th';
+  const actors = [{id:'you',k:'yama'},{id:'ally',k:'taan'}];
+  const foe = {id:'boss',boss:true,hp:visual?50:170};
+  const b = {zone,actorId:'you',foes:[foe],selectedFoeId:foe.id,
+    ...(zone==='th'?{breachFinale:'ready'}:zone==='cyberhell'?{eventKey:'cyberFinal',encounter:'boss'}:{})};
+  let now=0, card, result, hits;
+  const events=[], damage=[];
+  const g = {battle:b,zone:'th',battleActors:()=>actors,abilities:{teamJudgment:true},
+    confirmBattleCommand() {
+      if (b.breachFinale) b.breachFinale='done';
+      b.comboHits=[{actorId:'ally',kind:'taan',foeId:'boss',dealt:50},
+        {actorId:'you',kind:'yama',foeId:visual?null:'boss',dealt:visual?0:120}];
+      hits=structuredClone(b.comboHits);
+      b.dmg=result={foe:foe.hp}; foe.hp=0; b.over='win'; b.commandBusy=true;
+      return true;
+    },
+    finishBattleCommand(){b.commandBusy=false;events.push('finish');}
+  };
+  const stage={},sprite={};
+  const env = {g,B:b,TEAM_JUDGMENT_FINISH,COMBAT_SKILLS,SKILL_CAST_MS,contactMs,
+    dashTiming,planDash,createDashSequence,skillScenes,
+    skillView:null,phase:null,phaseAt:0,phaseTimer:0,fxNow:null,fxHandled:false,
+    dash:null,commandMenuOpen:true,crewClockAt:0,userPaused:false,pauseDlg:{open:false},
+    dlg:{open:true,querySelector:()=>stage,append(c){card=c;c.isConnected=true;}},
+    document:{createElement:()=>({style:{},querySelector(){},remove(){this.isConnected=false;},prepend(){}})},
+    matchMedia:()=>({matches:reduced}),performance:{now:()=>now},
+    setTimeout(fn,dt){if(dt===16)queueMicrotask(()=>{now+=dt;fn();});},clearTimeout(){},
+    battleCutscenes:{wait:async src=>missing&&src.includes('front')?null:src},
+    waitMs:async()=>{},vitalsOf:()=>({}),keyOfActor:id=>id,
+    foeImg:()=>sprite,allyImg:()=>sprite,battleHeroStyle:()=>zone,dashRoot:()=>null,
+    fxRect:async()=>({l:0,r:60,t:0,b:90}),applyDashPosition(){},
+    fitCutsceneImage(c,src){
+      assert.equal(env.dash.key,'you');
+      assert.equal(env.dash.hit,false);
+      const key=src.includes('rush')?'rush':'front';
+      events.push(key);assert.ok(src.includes('/'+zone+'/'));
+      if(skip===key)c.onclick();
+    },
+    paint(){card?.remove();if(env.dash?.hit) damage.push(b.dmg.foe);},
+    playSkillScene:async(_,sources)=>{assert.deepEqual(sources,skillScenes('teamJudgment').slice(0,1));events.push('opening');},
+    setMoveName(){},clearMoveName(){},camera:{},moveName:null,cueImpactAtMs:0,
+    stageStrike(){events.push('wave');},powerSound(){events.push(env.dash.key);},
+    startMoveFx(){},showHeals(){},finishWave(){},holdFinaleExit(){},refresh(){}
+  };
+  const execute=vm.runInNewContext([
+    block('function skillCut()', 'function openBattle(after)'),
+    block('  const finishScenes =','  const warmBattleCutscenes ='),
+    block('  const runDash = async','  const finishWaveAfterDash ='),
+    block('    const playSkill = async','    const executeCommand = async'),
+    'executeSkill'
+  ].join('\n'),env);
+  await execute('teamJudgment','you');
+  assert.equal(!!card?.isConnected,false);
+  assert.equal(env.skillView,null);
+  assert.equal(b.commandBusy,false);
+  assert.equal(b.dmg,result);
+  assert.deepEqual(b.comboHits,hits);
+  if(!reduced) assert.deepEqual(damage,[50,visual?0:120]);
+  return {events,held:env.crewClockAt};
+}
+for(const zone of zones) test('TJC one A/B pair on Yama only · '+zone,async()=>{
+  const {events,held}=await replay(zone);
+  assert.deepEqual(events,['opening','ally','rush','front','wave','you','finish']);
+  assert.equal(held+contactMs.judgment+1,1500);
+});
+test('TJC reduced motion retains only the original opening',async()=>{
+  assert.deepEqual((await replay('cyberhell',{reduced:true})).events,['opening','finish']);
+});
+test('TJC clicking either card or a missing decode never strands the wave',async()=>{
+  for(const options of [{skip:'rush'},{skip:'front'},{missing:true}]){
+    const {events,held}=await replay('asia',options);
+    const cards=options.missing?[]:options.skip==='rush'?['rush']:['rush','front'];
+    assert.deepEqual(events,['opening','ally',...cards,'wave','you','finish']);
+    assert.ok(held<750);
+  }
+});
