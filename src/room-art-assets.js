@@ -218,8 +218,8 @@ export const WIDE_ROOM_ART = {
         0.72
       ],
       "trainingApproach": [
-        0.75,
-        0.82
+        0.716,
+        0.764
       ],
       "displaySlots": [
         [
@@ -1452,6 +1452,42 @@ const TARANG_WALK = [{
   holes:TARANG_LAMPS.map(([x,back,front,r]) =>
     [[x-r*.75,back],[x+r*.75,back],[x+r,front],[x-r,front]]),
 }];
+// SL5 tracing grid, full Thai yard. Each group shares a depth plane, but
+// individual feet leave gaps between the lights and between the stones.
+const lanUV = ([x,y]) => [x/858,y/459];
+const lanBase = (x,y,w,h) => [[x-w,y-h],[x+w,y-h],[x+w,y],[x-w,y]];
+const lanProps = [
+  ['lights-back', ...[321,372,401,453,481,532].map(x=>lanBase(x,217,5,5))],
+  ['lights-near', ...[315,370,399,455,484,538].map(x=>lanBase(x,239,5,6))],
+  ['scaffold', [[74,260],[94,256],[112,278],[138,301],[137,309],[115,327],[68,308]]],
+  ['crates', [[119,340],[147,320],[167,334],[167,345],[148,355],[119,347]]],
+  ['rack', [[599,272],[748,249],[769,267],[767,275],[751,267],[719,267],[600,281]]],
+  ['post', lanBase(589,287,8,11)],
+  ['lamp', lanBase(640,367,10,13)],
+  ['stone-a', [[625,283],[657,275],[662,290],[632,294],[625,292]]],
+  ['stone-b', lanBase(739,283,15,13)],
+  ['stone-c', lanBase(649,315,12,10)],
+  ['stone-d', lanBase(704,309,12,11)],
+  ['stone-e', [[656,324],[691,320],[697,335],[668,343],[656,334]]],
+  ['stone-f', lanBase(726,343,15,10)],
+  ['stone-g', [[741,321],[786,314],[799,325],[758,335]]],
+];
+export const LAN_LAYERS = lanProps.map(([name,base])=>({
+  src:`img/rooms-wide/th-lan-${name}-v1.webp`,
+  y:Math.max(...base.map(([,y])=>y))/459,
+}));
+const LAN_WALK = [{
+  poly:[[90,222],[151,222],[173,228],[180,217],[150,184],[103,157],[131,145],
+    [202,190],[233,203],[319,205],[359,202],[382,161],[419,161],[404,202],
+    [545,206],[685,210],[721,231],[754,245],[809,282],[848,310],[845,330],
+    [807,349],[645,378],[621,400],[491,402],[466,415],[491,430],[513,435],
+    [521,459],[337,459],[344,435],[391,416],[368,401],[242,399],[186,379],
+    [115,355],[59,321],[58,264],[79,242],[98,233]].map(lanUV),
+  // The animated cliff tree is already a foreground sprite.
+  holes:[...lanProps.flatMap(([, ...bases])=>bases),
+    [[804,332],[833,312],[842,327],[805,347],[720,362],[715,351]]].map(ring=>ring.map(lanUV)),
+}];
+
 export function wideStationRoom(zone, key) {
   const art = WIDE_ROOM_ART[zone]?.[key];
   if (!art) return null;
@@ -1463,7 +1499,7 @@ export function wideStationRoom(zone, key) {
     // N1 (คุณเป้ 16 ต.ค. ภาพ 10): หอส่องกรรมไม่มี "จุดฝึก" บนพื้นแล้ว (ถอดทั้งวง+ป้าย+ทางเข้า) — กันกลับด้วย tests/n1-harbour-krajok.test.mjs
     training:!['krata','ngiw','dab','sawan','krajok'].includes(key) && art.trainingApproach && [art.trainingApproach[0], Math.min(.78,art.trainingApproach[1])],
     actions:key === 'sala' ? [[.50,.19],[.74,.51]] : [[.50,.30],[.64,.30]], exit:{x:.5,y:.96,reach:.05},
-    walk:key === 'tarang' && zone === 'th' ? TARANG_WALK : key === 'krata' && zone === 'th' ? KRATA_WALK : key === 'sala' ? SALA_WALK.map(a=>({poly:a.poly.map(p=>[...p])})) : [{poly:[[.17,.51],[.71,.51],[.71,.69],[.80,.69],[.80,.81],[.68,.81],
+    walk:key === 'lan' && zone === 'th' ? LAN_WALK : key === 'tarang' && zone === 'th' ? TARANG_WALK : key === 'krata' && zone === 'th' ? KRATA_WALK : key === 'sala' ? SALA_WALK.map(a=>({poly:a.poly.map(p=>[...p])})) : [{poly:[[.17,.51],[.71,.51],[.71,.69],[.80,.69],[.80,.81],[.68,.81],
       [.68,.83],[.59,.83],[.59,1],[.41,1],[.41,.83],[.23,.83],[.17,.72]]}],
   };
 }
