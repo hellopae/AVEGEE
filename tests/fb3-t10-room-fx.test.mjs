@@ -14,7 +14,7 @@ const { roomWindAt } = await import('../src/room-tree-wind.js');
 const src = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const ZONES = ['th', 'asia', 'west', 'cyberhell'];
 const KEYS = ['krata', 'dab', 'lokan', 'ngiw', 'lan', 'sawan', 'tarang', 'sala', 'krajok'];
-const pictures = zone => [...KEYS.map(k => ({ k, src:`img/rooms-wide/${zone}-${k}${zone === 'th' && ['krata', 'lan', 'tarang'].includes(k) ? '-v2' : ''}.webp` })),
+const pictures = zone => [...KEYS.map(k => ({ k, src:`img/rooms-wide/${zone}-${k}${zone === 'th' && ['krata', 'lan', 'tarang'].includes(k) ? '-v2' : k === 'lokan' ? '-ice-v2' : ''}.webp` })),
   { k:'tea', src:zone === 'th' ? 'img/tea-th-recovery-v2.webp' : `img/tea-${zone}-recovery.webp` }, { k:'canteen', src:zone === 'th' ? 'img/food-art/interior-th.webp' : 'img/food-art/interior.webp' }];
 
 test('every room picture of every zone has open areas (data), well formed, and the roofs / building stay out of them', () => {
@@ -25,7 +25,7 @@ test('every room picture of every zone has open areas (data), well formed, and t
     if (k !== 'tea' && k !== 'canteen') assert.ok(a.floor.every(([, v]) => v >= .45), `${zone}/${k}: the floor starts below the building at the back`);
   }
   assert.equal(openAreasOf('img/nowhere/unknown.webp'), null, 'a picture that is not in the table gets no weather');
-  assert.equal(roomPictureStem('img/rooms-wide/th-krajok.webp?v=20261018-n1b'), 'th-krajok'); assert.equal(openAreasOf('img/rooms-wide/th-krajok.webp?v=20261018-n1b'), ROOM_AREA_FAMILIES.WIDE);
+  assert.equal(roomPictureStem('img/rooms-wide/th-krajok.webp?v=20261018-n1b'), 'th-krajok'); assert.equal(openAreasOf('img/rooms-wide/th-krajok.webp?v=20261018-n1b'), openAreasOf('th-krajok.webp'));
 });
 
 test('SL2 tea cloud mask includes the pavilion and excludes the sky, mountain and view through the curtains', () => {
@@ -65,9 +65,32 @@ test('SL2 tea cloud mask includes the pavilion and excludes the sky, mountain an
   } finally { document.createElement = createElement; }
 });
 
+test('RS1 Asia shafts are composited across the whole station after masking the shadows', () => {
+  const original = document.createElement;
+  const draws = [];
+  document.createElement = () => {
+    const cv = fakeCanvas(), c = cv.getContext();
+    cv.getContext = () => c;
+    c.createImageData = (w,h) => ({data:new Uint8ClampedArray(w*h*4)});
+    c.drawImage = (image,...args) => draws.push({target:cv, image, args});
+    return cv;
+  };
+  try {
+    const fx = makeRoomFx({zone:'asia', bgSrc:'asia-dab.webp', enabled:() => true});
+    fx.update({ox:0,oy:0,w:800,h:450}, 0);
+    const rays = draws.filter(({image}) => image.width === 384 && image.height === 512);
+    assert.equal(rays.length, 2);
+    assert.ok(rays.every(({target}) => target === fx.surface()));
+    assert.deepEqual(rays[0].args, [0,0,fx.surface().width,fx.surface().height]);
+    const maskAt = draws.findIndex(d => d.image === fx.layers().sky.mask);
+    assert.ok(maskAt >= 0 && maskAt < draws.indexOf(rays[0]));
+    fx.destroy();
+  } finally { document.createElement = original; }
+});
+
 test('the effect of each zone: 1 cloud shadows + leaves + lava + 2 light and shade + 3 snow + 4 rain', () => {
-  assert.deepEqual(roomEffectsOf('th'), ['cloud', 'leaves', 'lava', 'lights']); assert.deepEqual(roomEffectsOf('asia'), ['cloud', 'lights']); assert.deepEqual(roomEffectsOf('west'), ['snow', 'fog', 'lights']);   // E4 added 'lights', E7 the floor fog
-  assert.deepEqual(roomEffectsOf('cyberhell'), ['rain', 'lights']);
+  assert.deepEqual(roomEffectsOf('th'), ['cloud', 'leaves', 'lava', 'lights']); assert.deepEqual(roomEffectsOf('asia'), ['cloud', 'lights']); assert.deepEqual(roomEffectsOf('west'), ['cloud', 'snow', 'fog', 'lights']);   // E4 added 'lights', E7 the floor fog
+  assert.deepEqual(roomEffectsOf('cyberhell'), ['cloud', 'rain', 'lights']);
   assert.deepEqual(roomEffectsOf('nowhere'), []);
   assert.ok(ROOM_FX.maxPixels <= 300000 && ROOM_FX.frameMs >= 40, 'a small canvas, ~30 fps');
   assert.ok(ROOM_FX.maxParticles.west <= 220 && ROOM_FX.maxParticles.cyberhell <= 240, 'room particle caps');
@@ -103,23 +126,23 @@ test('makeRoomFx: nothing when reduced motion or the weather switch is off, noth
 test('wiring: room.js lays the weather over the picture, before the characters; stops with the room; survives a GPU loss', () => {
   const room = src('src/room.js'), fx = src('src/room-fx.js');
   assert.match(room, /import \{ makeRoomFx \} from '\.\/room-fx\.js'/); assert.match(room, /const roomFx = makeRoomFx\(\{ zone:g\.zone, bgSrc, room, mirror:!!room\.mirror, reduced:prefersReducedMotion \}\)/);
-  const at = room.indexOf('roomFx.draw(ctx, box, t, { bg, paused:locked })'); assert.ok(at > room.indexOf('const drawRoomLayer') && at < room.indexOf('const U = unit();'), 'right after the picture, before anything stands on it');
+  const at = room.indexOf('roomFx.draw(ctx, box, t, { bg, paused:locked, gamePaused:g.paused })'); assert.ok(at > room.indexOf('const drawRoomLayer') && at < room.indexOf('const U = unit();'), 'right after the picture, before anything stands on it');
   assert.match(room, /dead = true;\s*roomFx\.destroy\(\);/);
   assert.match(fx, /gpuLossEpoch\(\)/); assert.match(fx, /reduced\(\) \|\| !enabled\(\)/);
-  assert.match(fx, /quiet:true/, 'no lightning flash inside a room');
   const html = src('index.html'); assert.ok(html.includes('"./src/room-fx.js": "./src/room-fx.js?v=') && html.includes('"./src/room-open-areas.js": "./src/room-open-areas.js?v='));
   assert.doesNotMatch(fx, /\.filter\s*=\s*`?(brightness|hue|saturate|sepia)/, 'the pictures are never recoloured');
 });
 
-test('Zone 3: snow in the open air only - the closed tea hall has no floor to snow on, every other room snows on floor + view, never on a roof', () => {
+test('Zone 3: snow in the open air only - the closed tea hall has no floor to snow on, roofless stations get full snow', () => {
   const tea = openAreasOf('img/tea-west-recovery.webp'); assert.equal(tea.floor, null); assert.ok(tea.outside.length >= 1, 'only the window looks out');
   const cx = new Proxy({ canvas:{ width:1000, height:600 }, getTransform:() => ({ a:1, d:1, b:0, c:0 }) }, { get:(t, k) => k in t ? t[k] : () => {}, set:() => true }), box = { ox:0, oy:0, w:800, h:450 };
   const fx = makeRoomFx({ zone:'west', bgSrc:'img/tea-west-recovery.webp', reduced:() => false, enabled:() => true }); fx.draw(cx, box, 1000, {}); assert.deepEqual(fx.effects, ['snow', 'fog', 'lights']); assert.ok(fx.layers().air && !fx.layers().sky && !fx.layers().fog, 'the closed hall has no floor: no floor fog');
+  assert.ok(fx.layers().air.mask && tea.outside.every(ring => ring.every(([,v]) => v <= .21)), 'snow is clipped to the window above the floor');
   const krata = makeRoomFx({ zone:'west', bgSrc:'img/rooms-wide/west-krata.webp', reduced:() => false, enabled:() => true }); krata.draw(cx, box, 1000, {}); assert.ok(krata.layers().air);
   assert.ok(ROOM_FX.maxParticles.west <= 220);
 });
 
-test('Zone 3 and 4 reuse the precipitation layer even without a cloud layer', () => {
+test('Zone 3 and 4 reuse the precipitation layer separately from cloud shadows', () => {
   const ctx = ctx2d({width:800, height:450});
   const box = { ox:0, oy:0, w:800, h:450 };
   for (const zone of ['west', 'cyberhell']) {
@@ -127,7 +150,8 @@ test('Zone 3 and 4 reuse the precipitation layer even without a cloud layer', ()
     fx.draw(ctx, box, 1000);
     const { air, sky } = fx.layers();
     assert.ok(air);
-    assert.equal(sky, null);
+    assert.ok(sky?.mask);
+    assert.equal(air.mask, null);
     fx.draw(ctx, box, 1016);
     assert.equal(fx.layers().air, air, zone);
     fx.draw(ctx, {...box, w:390}, 1100);
@@ -136,5 +160,73 @@ test('Zone 3 and 4 reuse the precipitation layer even without a cloud layer', ()
     resetAfterGpuLoss();
     fx.draw(ctx, {...box, w:390}, 1116);
     assert.notEqual(fx.layers().air, resized, zone);
+  }
+});
+
+test('RS1 station silhouettes follow the actual room asset stems and have independent rings', async t => {
+  const { WIDE_ROOM_ART } = await import('../src/room-art-assets.js');
+  const shapes = new Set();
+  for (const [zone, rooms] of Object.entries(WIDE_ROOM_ART)) {
+    assert.equal(Object.keys(rooms).length, 9);
+    for (const {image} of Object.values(rooms)) {
+      const areas = openAreasOf(image);
+      assert.equal(areas.station, true, image);
+      assert.ok(roomEffectsOf(zone).includes('cloud'), zone);
+      // SL5 owns this single painting. Validate its rings too once SL5 is present.
+      if (roomPictureStem(image) === 'th-lan-v2' && !areas.cloud) {
+        t.diagnostic('th-lan-v2 still awaits the separate SL5 silhouette');
+        continue;
+      }
+      assert.notEqual(areas, ROOM_AREA_FAMILIES.WIDE, image);
+      const [outline] = areas.cloud;
+      assert.ok(outline.length > 12 && outline.some(([,v]) => v < .4), image);
+      for (const ring of areas.cloud) {
+        assert.ok(ring.length >= 3 && ring.every(([u,v]) => u >= 0 && u <= 1 && v >= 0 && v <= 1), image);
+      }
+      const shape = JSON.stringify(areas.cloud);
+      assert.ok(!shapes.has(shape), image);
+      shapes.add(shape);
+      const inside = point => areas.cloud.filter(r => polygonContains(r, point)).length % 2 === 1;
+      assert.ok(inside([.5,.65]), image);
+      assert.ok(!inside([.04,.98]), image);
+    }
+  }
+  for (const [stem, point] of Object.entries({
+    'th-sawan':[.50,.25], 'asia-krajok':[.50,.17], 'west-dab':[.47,.12], 'cyberhell-sawan':[.53,.27],
+  })) {
+    assert.equal(openAreasOf(stem).cloud.filter(r => polygonContains(r, point)).length % 2, 0, stem);
+  }
+});
+
+test('RS1 lightning lights the full top surface, drops on pause or lock and never reaches covered rooms', () => {
+  const box = {ox:0, oy:0, w:800, h:450};
+  for (const bgSrc of ['cyberhell-krata.webp', 'tea-cyberhell-recovery.webp', 'interior.webp']) {
+    const station = bgSrc.startsWith('cyberhell-');
+    const fx = makeRoomFx({zone:'cyberhell', bgSrc, enabled:() => true});
+    fx.update(box, 0);
+    const {air, sky} = fx.layers();
+    assert.equal(!!sky, station);
+    assert.equal(!!air.mask, !station);
+    const flashes = [];
+    air.ctx.fillRect = (...rect) => {
+      if (air.ctx.fillStyle === '#d7eaff') flashes.push(rect);
+    };
+    let time = 0;
+    while (!flashes.length && time < 4200) fx.update(box, time += 60);
+    assert.equal(!!flashes.length, station, bgSrc);
+    if (station) {
+      assert.deepEqual(flashes[0], [0, 0, air.cv.width, air.cv.height]);
+      for (const pause of [{gamePaused:true}, {paused:true}]) {
+        fx.update(box, ++time, pause);
+        assert.equal(fx.topSurface(), null);
+        assert.equal(fx.surface(), null);
+        fx.update(box, ++time);
+        assert.equal(fx.topSurface(), air.cv);
+        assert.equal(flashes.length, 1, 'interrupted strike is not replayed');
+      }
+      for (let end = time + 5500; time < end; time += 60) fx.update(box, time);
+      assert.ok(flashes.length > 1, 'future strikes still fire');
+    }
+    fx.destroy();
   }
 });

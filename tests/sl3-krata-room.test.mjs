@@ -4,7 +4,7 @@ import { createGame } from '../src/game.js';
 import { STATIONS } from '../src/data.js';
 import { wideStationRoom } from '../src/room-art-assets.js';
 import { makeRoom, walkSegmentInside } from '../src/room.js';
-import { openAreasOf, ROOM_AREA_FAMILIES } from '../src/room-open-areas.js';
+import { openAreasOf } from '../src/room-open-areas.js';
 import { roomExit, nearRoomExit } from '../src/proximity.js';
 import { exitStep } from '../src/exit-marker.js';
 import { onRoomFloor, polygonContains } from './helpers/room-floor.mjs';
@@ -166,5 +166,5 @@ test('SL3 cloud mask covers the buildings, stone and front rail while leaving th
     [784,530],[435,561],[599,620]]) assert.ok(shaded(...target), String(target));
   for (const target of [[809,30],[936,99],[981,167],[1100,181],[147,102],[154,193],
     [1064,320],[1157,339],[266,581],[907,592],[102,565],[74,450]]) assert.equal(shaded(...target),false,String(target));
-  assert.equal(openAreasOf(wideStationRoom('asia','krata').image), ROOM_AREA_FAMILIES.WIDE);
+  assert.notDeepEqual(openAreasOf(wideStationRoom('asia','krata').image).cloud, openAreasOf(config.image).cloud);
 });

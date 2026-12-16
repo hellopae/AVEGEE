@@ -675,7 +675,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
           backdropImage = bg;
           backdropEpoch = epoch;
         }
-        roomFx.update(box, t, { bg, paused:locked });
+        roomFx.update(box, t, { bg, paused:locked, gamePaused:g.paused });
         const weather = roomFx.surface();
         const layerChanged = weather !== weatherLayer;
         if (layerChanged) {
@@ -708,7 +708,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         if (topLayer && (topChanged || layoutChanged)) place(topLayer);
       } else {
         paintBackdrop(ctx);
-        roomFx.draw(ctx, box, t, { bg, paused:locked });
+        roomFx.draw(ctx, box, t, { bg, paused:locked, gamePaused:g.paused });
       }
       const roomOccluder = src => {
         if (!src) return;

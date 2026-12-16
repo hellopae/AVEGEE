@@ -605,7 +605,7 @@ export function weatherLabelBounds(rects){
   }return out;
 }
 export function drawMapWeather(ctx,{zone='th',time=0,W,H,x=0,y=0,reduced=false,
-  viewport=weatherViewport(ctx),sources=[],regions=null,labels=[],paused=false,enabled=weatherEnabled(),clouds=true,sceneClouds=false,townShadows=false}={}) {
+  viewport=weatherViewport(ctx),sources=[],regions=null,labels=[],paused=false,enabled=weatherEnabled(),clouds=true,sceneClouds=false,townShadows=false,sunRays=true}={}) {
   if(!enabled||!(W>0&&H>0))return;
   const art=weatherArt();if(!art)return;
   let clock=weatherClocks.get(ctx);
@@ -657,7 +657,7 @@ export function drawMapWeather(ctx,{zone='th',time=0,W,H,x=0,y=0,reduced=false,
         const nLeaf=bands.length===1?Math.min(36,Math.ceil(budget*share)):Math.min(36,Math.max(1,Math.ceil(budget*share))),nDust=Math.floor(budget*share);
         ctx.save();ctx.beginPath();ctx.rect(band.left,band.top,band.rw,band.rh);ctx.clip();
         // Soft textured shafts follow visible scene coordinates and remain clipped to this biome.
-        if(view){const rayX=Math.max(band.left,view.x),rayRight=Math.min(band.left+band.rw,view.x+view.w),rayY=Math.max(band.top,view.y),rayBottom=Math.min(band.top+band.rh,view.y+view.h);
+        if(sunRays&&view){const rayX=Math.max(band.left,view.x),rayRight=Math.min(band.left+band.rw,view.x+view.w),rayY=Math.max(band.top,view.y),rayBottom=Math.min(band.top+band.rh,view.y+view.h);
           if(rayRight>rayX&&rayBottom>rayY)drawAsiaSunRays(ctx,{x:rayX,y:rayY,w:rayRight-rayX,h:rayBottom-rayY},clock.elapsed,{reduced,strength:region.weight??1});}
         // Zone2 has slender jade/gold leaves, distinct from Thai embers and fire-pillar light.
         const px0=region.weight!=null&&view?view.x:band.left,py0=region.weight!=null&&view?view.y:band.top;

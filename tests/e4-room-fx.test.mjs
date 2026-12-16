@@ -14,7 +14,7 @@ const { INTERIOR_FX, interiorFxOf, interiorKey, dropAt, glowLevel, mountInterior
 const src = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const ZONES = ['th', 'asia', 'west', 'cyberhell'];
 const KEYS = ['krata', 'dab', 'lokan', 'ngiw', 'lan', 'sawan', 'tarang', 'sala', 'krajok'];
-const pictures = zone => [...KEYS.map(k => ({ k, src:`img/rooms-wide/${zone}-${k}${zone === 'th' && ['krata', 'lan', 'tarang'].includes(k) ? '-v2' : ''}.webp` })),
+const pictures = zone => [...KEYS.map(k => ({ k, src:`img/rooms-wide/${zone}-${k}${zone === 'th' && ['krata', 'lan', 'tarang'].includes(k) ? '-v2' : k === 'lokan' ? '-ice-v2' : ''}.webp` })),
   { k:'tea', src:zone === 'th' ? 'img/tea-th-recovery-v2.webp' : `img/tea-${zone}-recovery.webp` }, { k:'canteen', src:zone === 'th' ? 'img/food-art/interior-th.webp' : 'img/food-art/interior.webp' }];
 
 test('every room of every zone has effect data: open areas for the weather AND a zone effect list that lights its lamps', () => {
@@ -24,7 +24,7 @@ test('every room of every zone has effect data: open areas for the weather AND a
     for (const { k, src: s } of pictures(zone)) assert.ok(openAreasOf(s), `${zone}/${k} has open areas (${s})`);
   }
   assert.deepEqual(roomEffectsOf('th'), ['cloud', 'leaves', 'lava', 'lights']); assert.deepEqual(roomEffectsOf('asia'), ['cloud', 'lights']);
-  assert.deepEqual(roomEffectsOf('west'), ['snow', 'fog', 'lights']); assert.deepEqual(roomEffectsOf('cyberhell'), ['rain', 'lights']);
+  assert.deepEqual(roomEffectsOf('west'), ['cloud', 'snow', 'fog', 'lights']); assert.deepEqual(roomEffectsOf('cyberhell'), ['cloud', 'rain', 'lights']);
 });
 
 test('tea houses and canteens: the floor polygon follows the painted floor (inside 0..1, well formed, starts below the back wall, leaves the left rail out)', () => {
@@ -128,7 +128,7 @@ test('E7 (owner 3 Dec): the snow / rain of a zone 3 / 4 room is its own surface 
   assert.match(src('src/border-interior-fx.js'), /scene\.append\(airCv\)/, 'pavilion / cave: the air layer is appended over the figures');
 });
 
-test('E7 (owner 3 Dec): zone 3 rooms get a thin floor fog - one baked picture slid across the floor mask; reduced motion = the same fog standing still; the weather switch = none; no floor = no fog', () => {
+test('E7 (owner 3 Dec): zone 3 rooms get a thin floor fog - one baked picture slid across the floor mask; reduced motion keeps only sheltered still fog; the weather switch = none; no floor = no fog', () => {
   const box = { ox:0, oy:0, w:800, h:450 }, calls = [];
   const ctx = new Proxy({ canvas:{ width:1000, height:600 }, getTransform:() => ({ a:1, d:1, b:0, c:0 }) }, { get:(t, k) => k in t ? t[k] : (...a) => { calls.push(k); }, set:() => true });
   const west = pictures('west'), withFloor = west.filter(({ src: s }) => openAreasOf(s)?.floor), noFloor = west.filter(({ src: s }) => !openAreasOf(s)?.floor);
@@ -136,7 +136,7 @@ test('E7 (owner 3 Dec): zone 3 rooms get a thin floor fog - one baked picture sl
   for (const { k, src: s } of withFloor) {
     const fx = makeRoomFx({ zone:'west', bgSrc:s, reduced:() => false, enabled:() => true }); fx.update(box, 1000, { bg:{ naturalWidth:100, naturalHeight:60 } }); assert.ok(fx.layers().fog, `west/${k} fog layer`);
     fx.destroy(); assert.equal(fx.layers().fog, null);
-    const calm = makeRoomFx({ zone:'west', bgSrc:s, reduced:() => true, enabled:() => true }); calm.update(box, 1000, {}); assert.ok(calm.surface(), `west/${k} reduced: the fog stands`); assert.equal(calm.topSurface(), null, 'reduced: no snow');
+    const calm = makeRoomFx({ zone:'west', bgSrc:s, reduced:() => true, enabled:() => true }); calm.update(box, 1000, {}); assert.equal(!!calm.surface(), k === 'canteen', `west/${k} reduced: still fog only at the canteen`); assert.equal(calm.topSurface(), null, 'reduced: no snow');
     const off = makeRoomFx({ zone:'west', bgSrc:s, reduced:() => false, enabled:() => false }); off.update(box, 1000, {}); assert.equal(off.surface(), null, 'weather switch off: no fog');
   }
   for (const { k, src: s } of noFloor) { const fx = makeRoomFx({ zone:'west', bgSrc:s, reduced:() => false, enabled:() => true }); fx.update(box, 1000, {}); assert.equal(fx.layers().fog, null, `west/${k}: no floor, no fog`); }
