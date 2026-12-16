@@ -1,4 +1,4 @@
-import { TARANG_LAMPS } from './room-art-assets.js?v=minigame-review-20261011-j4-n1';
+import { LAN_LAYERS, TARANG_LAMPS } from './room-art-assets.js?v=minigame-review-20261011-j4-n1';
 import {advanceWorkerMealMotions,projectWorkerMealMotion} from './worker-meal-motion.js';
 import {punishmentLevel} from './punishment.js';
 import {canteenCookPose,cookProgress,canteenPoint,canteenActive} from './canteen.js';
@@ -209,10 +209,12 @@ function bgOf(src, fallback) {
 // Transparent near-side rails and posts, registered to the exact room painting.
 const TH_TEA_BG = 'img/tea-th-recovery-v2.webp';
 const TH_TEA_TABLE = { src:'img/rooms-wide/th-tea-table-v2.webp', y:.512 };
+const TH_LAN_BG = 'img/rooms-wide/th-lan-v2.webp';
 const TH_TARANG_BG = 'img/rooms-wide/th-tarang-v2.webp';
 const TH_KRATA_BG = 'img/rooms-wide/th-krata-v2.webp';
 // Sort by the near edge of each footprint, not the top of the painted object.
 const ROOM_DEPTH_LAYERS = {
+  [TH_LAN_BG]: LAN_LAYERS,
   [TH_TEA_BG]: [TH_TEA_TABLE],
   [TH_TARANG_BG]: TARANG_LAMPS.map(([, , y], i) => ({
     src:`img/rooms-wide/th-tarang-lamp-${i+1}-v1.webp`, y,
@@ -227,11 +229,11 @@ const ROOM_FOREGROUNDS = {
   [TH_TEA_BG]: 'img/rooms-wide/th-tea-front-v2.webp',
   'img/food-art/interior-th.webp': 'img/rooms-wide/th-canteen-front-v1.webp',
   [TH_KRATA_BG]: 'img/rooms-wide/th-krata-front-v2.webp',
-  'img/rooms-wide/th-lan-v2.webp': 'img/rooms-wide/th-lan-front-v1.webp',
+  [TH_LAN_BG]: 'img/rooms-wide/th-lan-front-v2.webp',
   [TH_TARANG_BG]: 'img/rooms-wide/th-tarang-front-v2.webp',
 };
 
-const FRONT_CACHE = { default:'?v=sl1-20261210', [TH_KRATA_BG]:'?v=sl3-20261210', [TH_TARANG_BG]:'?v=sl4-20261212' };
+const FRONT_CACHE = { default:'?v=sl1-20261210', [TH_LAN_BG]:'?v=sl5-20261216', [TH_KRATA_BG]:'?v=sl3-20261210', [TH_TARANG_BG]:'?v=sl4-20261212' };
 const RED_TREE = 'img/theme-v4/town-tree-red-th-v1.webp';
 const CLIFF_TREE = 'img/map-zone1/v7r/sprites/pilot-red-tree-00.webp';
 
@@ -243,7 +245,7 @@ const ROOM_FRONT_TREES = {
   ],
   [TH_TEA_BG]: [{src:CLIFF_TREE, wind:'cliff', x:.125, y:1.14, height:.49}],
   [TH_KRATA_BG]: [{src:RED_TREE, wind:'banyan', x:.105, y:1.13, height:.50}],
-  'img/rooms-wide/th-lan-v2.webp': [{src:CLIFF_TREE, wind:'cliff', x:.94, y:1.14, height:.53}],
+  [TH_LAN_BG]: [{src:CLIFF_TREE, wind:'cliff', x:.94, y:1.14, height:.53, canopyY:352/459}],
   [TH_TARANG_BG]: [{src:RED_TREE, wind:'banyan', x:.105, y:1.14, height:.49}],
 };
 
@@ -254,10 +256,10 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
   const teaTable = bgSrc === TH_TEA_BG ? TH_TEA_TABLE : null;
   const depthLayers = ROOM_DEPTH_LAYERS[bgSrc] || [];
   const frontCache = FRONT_CACHE[bgSrc] || FRONT_CACHE.default;
-  const opaqueFrontTrees = teaTable || bgSrc === TH_KRATA_BG || bgSrc === TH_TARANG_BG;
+  const opaqueFrontTrees = bgSrc === TH_LAN_BG || teaTable || bgSrc === TH_KRATA_BG || bgSrc === TH_TARANG_BG;
   // FB3-T9 (owner 22 Nov): left of the map = red, middle = green, right = white (the banyan of that colour, same place and height as before); (these room pictures are Zone 1's)
   const frontTrees = (ROOM_FRONT_TREES[bgSrc] || []).map(tree => {
-    if (bgSrc === TH_TARANG_BG) return {...tree, opacity:1};
+    if (bgSrc === TH_LAN_BG || bgSrc === TH_TARANG_BG) return {...tree, opacity:1};
     const art = frontTreeArt(def.k); return art ? {...tree, src:art, wind:'banyan', opacity:1} : {...tree, opacity:1};
   });
   let treeFrameAt, windStartedAt;
@@ -749,8 +751,12 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       const [x,y] = room.training, ready = inTrainingReach();
       ctx.strokeStyle = ready ? '#ffe29a' : 'rgba(255,226,154,.65)';
       ctx.beginPath(); ctx.ellipse(px(x),py(y),U*.065,U*.022,0,0,Math.PI*2); ctx.stroke();
-      ctx.font = `${Math.max(12,U*.023)}px sans-serif`; ctx.textAlign = 'center';
-      ctx.fillStyle = '#ffe29a'; ctx.fillText('จุดฝึก',px(x),py(y)+U*.045);
+      const trainingLabel = () => {
+        ctx.font = `${Math.max(12,U*.023)}px sans-serif`; ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffe29a'; ctx.fillText('จุดฝึก',px(x),py(y)+U*.045);
+      };
+      if (bgSrc === TH_LAN_BG) nameplates.push(trainingLabel);
+      else trainingLabel();
     }
     // P5 — จุดออกบนพื้น: ไม่มีปุ่มแล้ว เดินถึงวงนี้ = ออกจากห้อง (ui.js ตั้ง api.exitSpot = {x,y,reach,label})
     if (api.exitSpot && !lying) {
@@ -854,7 +860,9 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         } else if (!staged) {
           const nm = sl.soul.who.length > 9 ? sl.soul.who.slice(0, 8) + '…' : sl.soul.who;
           const labelY = y + U * .033 + (i % 2) * U * .024;
-          soulLabel(ctx, nm, x, labelY, U);
+          const paint = () => soulLabel(ctx, nm, x, labelY, U);
+          if (bgSrc === TH_LAN_BG) nameplates.push(paint);
+          else paint();
           barY = labelY + Math.max(8, U * .014);
         }
         const p = Math.min(1, sl.progress / sl.need);
@@ -1241,8 +1249,12 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         drawGateEffect(ctx,x,y,h,fx.kind,pose,fx.cut,{seed:fx.soul.id,to:[px(GATE_DOOR[0]),py(GATE_DOOR[1])]});
       }});
     }
-    acts.sort((a, b) => a.y - b.y).forEach(o => o.fn());
-    drawForeground?.();
+    const paintActors = () => {
+      acts.sort((a, b) => a.y - b.y).forEach(o => o.fn());
+      drawForeground?.();
+    };
+    if (bgSrc !== TH_LAN_BG) paintActors();
+    let cliffBase;
     if (bg?.naturalWidth && frontTrees.length) {
       const transition = Math.min(1, Math.max(0, t - (treeFrameAt ?? t)) / 145);
       treeFrameAt = t;
@@ -1267,11 +1279,27 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
           art = tree.windFrame(t - windStartedAt, tree.x);
         }
         const drawTree = target => target.drawImage(art, trunkX - width / 2, baseY - height, width, height);
-        drawTree(ctx);
-        roomFx.drawShadow(ctx, box, drawTree);
+        if (tree.canopyY) {
+          // One wind frame, two disjoint clips. Only the crown reaches onto the carpet.
+          const split = Math.round(py(tree.canopyY));
+          const paintPart = (top, bottom) => {
+            ctx.save();
+            ctx.beginPath(); ctx.rect(0, top, W, bottom - top); ctx.clip();
+            ctx.imageSmoothingEnabled = true;
+            drawTree(ctx);
+            roomFx.drawShadow(ctx, box, drawTree);
+            ctx.restore();
+          };
+          acts.push({y:tree.canopyY, fn:()=>paintPart(0, split)});
+          cliffBase = () => paintPart(split, H);
+        } else {
+          drawTree(ctx);
+          roomFx.drawShadow(ctx, box, drawTree);
+        }
         ctx.restore();
       }
     }
+    if (bgSrc === TH_LAN_BG) { paintActors(); cliffBase?.(); }
     for (const paint of nameplates) paint();
     const pots = def.k === 'krata' ? potLayout(bgSrc) : null;
     if (stokeFx && pots) {
