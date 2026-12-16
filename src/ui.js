@@ -26,7 +26,7 @@ import { SIGNAL_KEYS, RETURN_GUARD_EVENTS, signalStory } from './signal-arc.js';
 import { lib } from './liberation-text.js';   // FB3-L2
 import { Z4G_KEYS } from './seized-keys.js';
 import { COMBAT_SKILLS, skillForActor, questSkillsForActor } from './combat-skills.js';
-import { SKILL_ICONS, skillScenes, SKILL_CAST_MS } from './combat-skill-assets.js';
+import { SKILL_ICONS, skillScenes, SKILL_CAST_MS, TEAM_JUDGMENT_FINISH } from './combat-skill-assets.js';
 import {weatherEnabled,setWeatherEnabled} from './map-ambient.js?v=mapfx-k1d';
 import { soulPoseForPress, soulPoseForScare, soulPoseAssets, soulCardForScare } from './soul-poses.js';
 import {teaStaff,STAFF_TEA_REST_MS} from './tea-staff-rest.js';
@@ -4415,10 +4415,57 @@ function afterBreachBattle(_, done) {
 // ---------- ฉากต่อสู้ ----------
 // ใช้ทั้งกับวิญญาณที่ขัดขืน และกับพญายมตอนบารมีหมด (ฉากหลังไม่มีทางชนะ ตั้งใจให้แพ้)
 const watsonBattleScans = new WeakMap();   // E7-4: which scans each battle has already played
+function skillCut() {
+  const cut = document.createElement('div');
+  cut.className = 'action-cutscene right-facing crew-cut';
+  return cut;
+}
+function showSkillFrame(cut, img) {
+  cut.querySelector('img')?.remove();
+  if (img) { cut.prepend(img); fitCutsceneImage(cut,img); }
+}
+
+// Keep the dash clock just short of onPose. Resume under the second card so
+// the original sword windup and wave meet the target as the card fades.
+function judgmentFinish(dlg, timing, images) {
+  const rush = 700, end = rush + 800;
+  const stop = timing.arrive - 1;
+  const hold = end - (timing.hit - stop);
+  const cut = skillCut();
+  cut.style.animation = 'none';
+  let frame = -1, held = 0, done = false;
+  const remove = () => { done = true; cut.remove(); };
+  cut.onclick = remove;
+  return {
+    remove,
+    tick(elapsed, advance) {
+      const age = elapsed - stop, previous = held;
+      if (!done && age >= 0) {
+        held = Math.min(age, hold);
+        if (age >= end) remove();
+      }
+      // paint() rebuilds the arena at pose. Mount the card after that paint.
+      advance(elapsed - held);
+      if (!done && age >= 0) {
+        const next = age < rush ? 0 : 1;
+        if (!cut.isConnected) dlg.append(cut);
+        if (next !== frame) {
+          frame = next;
+          showSkillFrame(cut, images[frame]);
+        }
+        // Let the wave show through during its 300 ms flight.
+        cut.style.opacity = Math.min(1, (end - age) / 430) ** 2;
+      }
+      return held - previous;
+    }
+  };
+}
+
 function openBattle(after) {
   const B = g.battle;
   if (!B) return;
   battleCutscenes = createCutsceneReadiness();
+  const finishScenes = TEAM_JUDGMENT_FINISH[B.zone || g.zone] || [];
   // R2 has dedicated combat art for three regional skills. For the rest use
   // that recruit's own portrait, never another branch's version of the role.
   const actorScenes = (action, actor) => {
@@ -4433,6 +4480,7 @@ function openBattle(after) {
       : [actor.k === 'nira' ? niraHealingCutscene(g.zone)
         : actor.k === 'summon' ? LAMP.summonerOf(actor.summonKey)?.art?.cut
         : crewCutsceneSrc(crewBattleKey(actor))?.src]);
+    if (g.abilities?.teamJudgment && !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) sources.push(...finishScenes);
     if (g.battle?.eventKey === 'thBorderBoss') sources.push('img/zone-boss-cutscene.webp', ...BREACH_ART.flameCharge);   // case 15: his last move + Yama's closing move
     sources.push(...(g.battle?.foes || []).flatMap(f => (f.skills || []).map(s => s.image).filter(Boolean)));   // BOSS-SKILLS: the full-screen cards of the foes' moves are decoded before the first one is used
     void battleCutscenes.warm([...sources, ...g.battleActors().flatMap(a => [skillForActor(a), ...questSkillsForActor(a).filter(k => g.skillUnlocked(a, k))].flatMap(k => actorScenes(k, a)))]);
@@ -5002,6 +5050,11 @@ function openBattle(after) {
       playBattleFx({special:visualSkill, move:visualSkill, contact:timing.hit, src:source,
         targets:[{rect:target, dmg:skillHit.dealt}], side:'foe'});
     } else skillHit = null;
+    const frames = closingHit && !reduced && finishScenes.length
+      ? await Promise.all(finishScenes.map(src => battleCutscenes.wait(src))) : null;
+    if (frames && (!dash || g.battle !== b || !dlg.open)) return;
+    const finishCut = frames?.every(Boolean) ? judgmentFinish(dlg, timing, frames) : null;
+    if (finishCut) dash.finishCut = finishCut;
     let clockAt = performance.now(), elapsed = 0;
     const advance = createDashSequence({ timing, delta:delta2, origin,
       onPosition:position => { dash.position = position; applyDashPosition(); },
@@ -5041,11 +5094,14 @@ function openBattle(after) {
       }
     });
     const tick = () => {
-      if (!dash || g.battle !== b || !dlg.open) return;
+      if (!dash || g.battle !== b || !dlg.open) { finishCut?.remove(); return; }
       const now = performance.now();
       // A suspended tab must not dispatch pose, impact and the result together.
       if (!userPaused && !pauseDlg.open) elapsed += closingHit ? Math.min(80,now-clockAt) : now-clockAt;
-      clockAt = now; advance(elapsed);
+      clockAt = now;
+      // Exclude only the extra hold from the real-time cooldown clock.
+      if (finishCut) crewClockAt += finishCut.tick(elapsed, advance);
+      else advance(elapsed);
       if (dash) phaseTimer = setTimeout(tick, 16);
     };
     clearTimeout(phaseTimer); tick();
@@ -5773,15 +5829,11 @@ function openBattle(after) {
       await Promise.all(sources.map(src => battleCutscenes.wait(src)));
       if (!dlg.open || !g.battle) return;
       await new Promise(resolve => {
-        const cut = document.createElement('div'); cut.className = 'action-cutscene right-facing crew-cut';
+        const cut = skillCut();
         cut.style.animationDuration = `${duration}ms`;
         const label = document.createElement('strong'); label.textContent = COMBAT_SKILLS[skill].name; cut.append(label);
         let frame = 0, done = false, timer;
-        const show = () => {
-          cut.querySelector('img')?.remove();
-          const img = battleCutscenes.image(sources[frame]);
-          if (img) { cut.prepend(img); fitCutsceneImage(cut,img); }
-        };
+        const show = () => showSkillFrame(cut, battleCutscenes.image(sources[frame]));
         const finishScene = () => { if (done) return; done = true; clearInterval(timer); cut.remove(); resolve(); };
         cut.onclick = finishScene; dlg.append(cut); show();
         timer = setInterval(() => { frame++; if (frame >= sources.length) finishScene(); else show(); }, duration / sources.length);
@@ -5816,10 +5868,10 @@ function openBattle(after) {
       }
       // A lethal crew hit can leave Yama with no target. Hold the on-screen
       // fall for his closing wave, without moving or adding any actual damage.
-      const archon = action==='teamJudgment' && b.eventKey==='cyberFinal' && b.encounter==='boss'
+      const closingBoss = action==='teamJudgment' && ((b.eventKey==='cyberFinal' && b.encounter==='boss') || (!reduced && b.breachFinale==='done'))
         && initialFoes.find(f=>f.boss && f.hp>0 && b.foes.find(o=>o.id===f.id)?.hp===0);
-      if (archon && !hits.some(h=>h.actorId==='you' && h.foeId)) {
-        hits.push({actorId:'you',kind:'yama',foeId:archon.id,dealt:0,visualOnly:true});
+      if (closingBoss && !hits.some(h=>h.actorId==='you' && h.foeId)) {
+        hits.push({actorId:'you',kind:'yama',foeId:closingBoss.id,dealt:0,visualOnly:true});
       }
       for (const hit of hits) {
         if (g.battle !== b || !dlg.open) return;
@@ -5831,7 +5883,7 @@ function openBattle(after) {
           const visible = skillView.foes.find(f => f.id === hit.foeId);
           if (visible) {
             visible.hp = Math.max(0,visible.hp - hit.dealt);
-            if (archon && visible.id===archon.id && hits.at(-1).foeId===archon.id) visible.hp = hit.actorId==='you' ? 0 : Math.max(1,visible.hp);
+            if (closingBoss && visible.id===closingBoss.id && hits.at(-1).foeId===closingBoss.id) visible.hp = hit.actorId==='you' ? 0 : Math.max(1,visible.hp);
           }
           skillView.youHp = b.youHp;
           b.dmg = action==='teamJudgment' ? { foe:hit.dealt, foeId:hit.foeId, foeHits:hit.foeId ? [{id:hit.foeId,damage:hit.dealt}] : [] } : allDamage;
@@ -6139,6 +6191,7 @@ function openBattle(after) {
   function finish() {
     if (finished) return;
     finished = true;
+    dash?.finishCut?.remove();
     clearMoveName();
     camera.detach();
     battleUI = null;
