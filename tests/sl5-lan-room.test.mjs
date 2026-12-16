@@ -115,5 +115,6 @@ test('SL5 actual renderer sorts both sides of props and paints labels after the 
   walk(618,320); walk(618,373); walk(675,354);
   assert.ok(index('th-lan-stone-e')<index('👑'));
   assert.ok(index('👑')<index('th-lan-front-v2'));
-  for (const label of ['จุดฝึก','สาย']) assert.ok(index('th-lan-front-v2')<index(label));
+  assert.ok(index('th-lan-front-v2')<index('สาย'));
+  assert.ok(!draws.includes('จุดฝึก'));
 });

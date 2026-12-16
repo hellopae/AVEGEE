@@ -101,6 +101,33 @@ const REACH  = 0.17;      // ระยะเอื้อมถึงจุดล
 /** ตรวจตลอดทางในหนึ่งเฟรม ไม่ให้ก้าวข้ามช่องที่ห้ามเดินซึ่งแคบกว่าระยะก้าว */
 /** FB3-MN5: where Dam (first) and the idle workers stand in the canteen room (normalised room coordinates: the empty floor left of the door - owner m4 arrow) */
 const ROOM_CANTEEN_SPOTS=[[.36,.56],[.44,.66],[.30,.68],[.38,.78],[.52,.72],[.26,.80]];
+// CT1 coordinates traced at half the native 1664 × 936 resolution.
+const terrace = points => points.map(([x,y])=>[x/832,y/468]);
+export const TH_CANTEEN_ROOM = {
+  me:[.58,.81], act:[.5,.7], exit:{x:.865,y:.95,reach:.04},
+  spots:terrace([[285,253],[370,265],[213,246],[237,295],[465,322],[565,295]]),
+  walk:[{
+    poly:terrace([[47,243],[111,222],[129,219],[241,183],[248,186],[267,190],[285,182],
+      [309,184],[320,188],[644,241],[704,251],[714,264],[709,280],[723,291],
+      [704,301],[702,336],[715,352],[791,467],[687,467],[609,363],[590,359],
+      [575,391],[452,451],[435,446],[419,453],[296,387],[293,378],[271,366],
+      [266,368],[153,297],[148,285],[129,274],[125,280]]),
+    // The rear edges overlap the kitchen boundary so there is no path behind the counter.
+    holes:[
+      terrace([[317,168],[644,228],[645,263],[617,277],[578,267],[569,270],
+        [547,264],[547,259],[370,213],[359,214],[335,208],[335,201],[317,197]]),
+      terrace([[623,218],[717,235],[716,266],[699,265],[641,247]])
+    ]
+  }]
+};
+// Project the town delivery trip onto the aisle and then down the stairs.
+export function canteenServerPoint(distance) {
+  const progress = Math.min(1,distance/110);
+  const bend = [.757,.739], exit = TH_CANTEEN_ROOM.exit;
+  const [a,b,t] = progress < .6 ? [[.56,.6],bend,progress/.6]
+    : [bend,[exit.x,exit.y],(progress-.6)/.4];
+  return a.map((v,i)=>v+(b[i]-v)*t);
+}
 export function walkSegmentInside(x1, y1, x2, y2, inArea) {
   const steps = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 0.002));
   for (let i = 1; i <= steps; i++) {
@@ -212,11 +239,19 @@ function bgOf(src, fallback) {
 // Transparent near-side rails and posts, registered to the exact room painting.
 const TH_TEA_BG = 'img/tea-th-recovery-v2.webp';
 const TH_TEA_TABLE = { src:'img/rooms-wide/th-tea-table-v2.webp', y:.512 };
+const TH_CANTEEN_BG = 'img/food-art/interior-th.webp';
 const TH_LAN_BG = 'img/rooms-wide/th-lan-v2.webp';
 const TH_TARANG_BG = 'img/rooms-wide/th-tarang-v2.webp';
 const TH_KRATA_BG = 'img/rooms-wide/th-krata-v2.webp';
 // Sort by the near edge of each footprint, not the top of the painted object.
 const ROOM_DEPTH_LAYERS = {
+  [TH_CANTEEN_BG]: [
+    {src:'img/rooms-wide/th-canteen-kitchen-v1.webp', y:180/468},
+    {src:'img/rooms-wide/th-canteen-shelf-v1.webp', y:246/468},
+    ...[195,210,226,241,261].map((bottom,i)=>({
+      src:`img/rooms-wide/th-canteen-counter-${i+1}-v1.webp`, y:bottom/468,
+    })),
+  ],
   [TH_LAN_BG]: LAN_LAYERS,
   [TH_TEA_BG]: [TH_TEA_TABLE],
   [TH_TARANG_BG]: TARANG_LAMPS.map(([, , y], i) => ({
@@ -230,21 +265,21 @@ const ROOM_DEPTH_LAYERS = {
 };
 const ROOM_FOREGROUNDS = {
   [TH_TEA_BG]: 'img/rooms-wide/th-tea-front-v2.webp',
-  'img/food-art/interior-th.webp': 'img/rooms-wide/th-canteen-front-v1.webp',
+  [TH_CANTEEN_BG]: 'img/rooms-wide/th-canteen-front-v2.webp',
   [TH_KRATA_BG]: 'img/rooms-wide/th-krata-front-v2.webp',
   [TH_LAN_BG]: 'img/rooms-wide/th-lan-front-v2.webp',
   [TH_TARANG_BG]: 'img/rooms-wide/th-tarang-front-v2.webp',
 };
 
-const FRONT_CACHE = { default:'?v=sl1-20261210', [TH_LAN_BG]:'?v=sl5-20261216', [TH_KRATA_BG]:'?v=sl3-20261210', [TH_TARANG_BG]:'?v=sl4-20261212' };
+const FRONT_CACHE = { default:'?v=sl1-20261210', [TH_CANTEEN_BG]:'?v=ct1-20261217', [TH_LAN_BG]:'?v=sl5-20261216', [TH_KRATA_BG]:'?v=sl3-20261210', [TH_TARANG_BG]:'?v=sl4-20261212' };
 const RED_TREE = 'img/theme-v4/town-tree-red-th-v1.webp';
 const CLIFF_TREE = 'img/map-zone1/v7r/sprites/pilot-red-tree-00.webp';
 
 // Roots sit outside each terrace. Height is a fraction of the room image height.
 const ROOM_FRONT_TREES = {
-  'img/food-art/interior-th.webp': [
-    {src:RED_TREE, wind:'banyan', x:.405, y:1.18, height:.62},
-    {src:CLIFF_TREE, wind:'cliff', x:1.002, y:1.04, height:.66},
+  [TH_CANTEEN_BG]: [
+    {src:CLIFF_TREE, wind:'cliff', x:1.008, y:.8, height:.49},
+    {src:RED_TREE, wind:'banyan', x:.405, y:1.18, height:.62, afterRail:true},
   ],
   [TH_TEA_BG]: [{src:CLIFF_TREE, wind:'cliff', x:.125, y:1.14, height:.49}],
   [TH_KRATA_BG]: [{src:RED_TREE, wind:'banyan', x:.105, y:1.13, height:.50}],
@@ -259,10 +294,10 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
   const teaTable = bgSrc === TH_TEA_BG ? TH_TEA_TABLE : null;
   const depthLayers = ROOM_DEPTH_LAYERS[bgSrc] || [];
   const frontCache = FRONT_CACHE[bgSrc] || FRONT_CACHE.default;
-  const opaqueFrontTrees = bgSrc === TH_LAN_BG || teaTable || bgSrc === TH_KRATA_BG || bgSrc === TH_TARANG_BG;
+  const opaqueFrontTrees = bgSrc === TH_CANTEEN_BG || bgSrc === TH_LAN_BG || teaTable || bgSrc === TH_KRATA_BG || bgSrc === TH_TARANG_BG;
   // FB3-T9 (owner 22 Nov): left of the map = red, middle = green, right = white (the banyan of that colour, same place and height as before); (these room pictures are Zone 1's)
   const frontTrees = (ROOM_FRONT_TREES[bgSrc] || []).map(tree => {
-    if (bgSrc === TH_LAN_BG || bgSrc === TH_TARANG_BG) return {...tree, opacity:1};
+    if (bgSrc === TH_LAN_BG || bgSrc === TH_TARANG_BG || (bgSrc === TH_CANTEEN_BG && tree.src === CLIFF_TREE)) return {...tree, opacity:1};
     const art = frontTreeArt(def.k); return art ? {...tree, src:art, wind:'banyan', opacity:1} : {...tree, opacity:1};
   });
   let treeFrameAt, windStartedAt;
@@ -754,12 +789,6 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       const [x,y] = room.training, ready = inTrainingReach();
       ctx.strokeStyle = ready ? '#ffe29a' : 'rgba(255,226,154,.65)';
       ctx.beginPath(); ctx.ellipse(px(x),py(y),U*.065,U*.022,0,0,Math.PI*2); ctx.stroke();
-      const trainingLabel = () => {
-        ctx.font = `${Math.max(12,U*.023)}px sans-serif`; ctx.textAlign = 'center';
-        ctx.fillStyle = '#ffe29a'; ctx.fillText('จุดฝึก',px(x),py(y)+U*.045);
-      };
-      if (bgSrc === TH_LAN_BG) nameplates.push(trainingLabel);
-      else trainingLabel();
     }
     // P5 — จุดออกบนพื้น: ไม่มีปุ่มแล้ว เดินถึงวงนี้ = ออกจากห้อง (ui.js ตั้ง api.exitSpot = {x,y,reach,label})
     if (api.exitSpot && !lying) {
@@ -920,13 +949,18 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       // Dam and idle workers use the clear floor by the door.
       if(canteenActive(g)){
         const at=canteenPoint(g),near=w=>Math.hypot(w.x-at[0],w.y-at[1])<110&&!w.teaRest&&!w.eatOrder&&!w.cargo&&!positions.has(w.id);
-        const spots=ROOM_CANTEEN_SPOTS.slice();
+        const spots=(room.spots ?? ROOM_CANTEEN_SPOTS).slice();
+        if(bgSrc===TH_CANTEEN_BG) for(const worker of workers){
+          if(worker.job?.kind!=='food'||!near(worker))continue;
+          const distance=Math.hypot(worker.x-at[0],worker.y-at[1]);
+          addWorker(worker,canteenServerPoint(distance),worker.meal?1:-1);
+        }
         if(foremanPhase(g)==='canteen'){const d=foremanCrew(g),a=spots.shift();acts.push({y:a[1],fn:()=>drawStandee(ctx,'crew-dam',px(a[0]),py(a[1]),U*CREW_H*characterScale('dam'),t,'',1)});}
         for(const worker of workers)if(spots.length&&near(worker))addWorker(worker,spots.shift(),1);
       }
       for(const {worker,face,progress,y} of visible)acts.push({y,fn:()=>{
         const h=U*CREW_H*characterScale('worker'),[atX,atY]=positions.get(worker.id);
-        drawWorker(ctx,{...worker,x:atX,y:atY,moving:false,sitting:false,face,mealMotion:projectWorkerMealMotion(worker,positions)},t,h);
+        drawWorker(ctx,{...worker,x:atX,y:atY,moving:bgSrc===TH_CANTEEN_BG && worker.job?.kind==='food' && !!worker.moving,sitting:false,face,mealMotion:projectWorkerMealMotion(worker,positions)},t,h);
         if(progress!=null){const w=U*.075,bh=U*.011,bx=atX-w/2,by=atY-h-U*.02;ctx.save();ctx.fillStyle='rgba(0,0,0,.72)';rr(ctx,bx,by,w,bh,bh/2);ctx.fill();ctx.fillStyle='#e8b45a';rr(ctx,bx,by,w*Math.max(.05,progress),bh,bh/2);ctx.fill();ctx.restore();}
       }});
     }
@@ -1254,7 +1288,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     }
     const paintActors = () => {
       acts.sort((a, b) => a.y - b.y).forEach(o => o.fn());
-      drawForeground?.();
+      if (bgSrc !== TH_CANTEEN_BG) drawForeground?.();
     };
     if (bgSrc !== TH_LAN_BG) paintActors();
     let cliffBase;
@@ -1262,6 +1296,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       const transition = Math.min(1, Math.max(0, t - (treeFrameAt ?? t)) / 145);
       treeFrameAt = t;
       for (const tree of frontTrees) {
+        if (tree.afterRail) drawForeground?.();
         const sprite = bgOf(tree.src);
         if (!sprite?.naturalWidth) continue;
         const height = tree.height * box.h;
@@ -1275,6 +1310,12 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         ctx.save();
         ctx.imageSmoothingEnabled = true;
         ctx.globalAlpha = tree.opacity;
+        if (bgSrc === TH_CANTEEN_BG && tree.src === CLIFF_TREE) {
+          // Let the crown overhang the landing, keep roots beyond the outer stair rail.
+          ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(W,0); ctx.lineTo(W,H);
+          for (const [x,y] of [[855,468],[731,294],[700,265],[0,265]]) ctx.lineTo(px(x/832),py(y/468));
+          ctx.closePath(); ctx.clip();
+        }
         let art = sprite;
         if (tree.wind && !prefersReducedMotion() && typeof Path2D === 'function') {
           windStartedAt ??= t;

@@ -41,7 +41,7 @@ test('SL2 tea cloud mask includes the pavilion and excludes the sky, mountain an
     aboveRightRoof:[.87,.035],
   })) assert.equal(inMask(point), false, name);
   assert.equal(openAreasOf('img/tea-th-recovery.webp').cloud, undefined);
-  assert.equal(openAreasOf('img/food-art/interior-th.webp').cloud, undefined);
+  assert.equal(openAreasOf('img/food-art/interior.webp').cloud, undefined);
 
   const paths = [], fills = [], createElement = document.createElement;
   document.createElement = () => {

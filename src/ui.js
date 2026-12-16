@@ -117,7 +117,7 @@ import { GRAPHICS_MODES, getGraphicsMode, setGraphicsMode, frameDue } from './gr
 import { setMapViewport, mapViewport, render as renderMap, toScene, hitStation, hitActor, afterlifeWalkPosition, nearBuild, hitFrontier, hitBuildPrompt, CHAR_SCALE_MAP, mapCharK, bossWalkPosition, soulMapPosition } from './scene.js?v=mapfx-m1-l1';
 import { startWatsonScan, stopWatsonScan } from './watson-scan.js?v=scan-v1';
 import { playWatsonBattleScan, playWatsonTrialScan } from './watson-scan-dom.js';   // E7-4
-import { makeRoom } from './room.js?v=minigame-review-20261011';
+import { makeRoom, TH_CANTEEN_ROOM } from './room.js?v=minigame-review-20261011';
 import { walkSlices } from './walk-motion.js';
 import { stepTo, nearestWalk, findPath } from './walk.js?v=k1d';
 import { soulKey, artUrl, img, zoneImg, bindZone, bindHeroStyle, warmZone, drawCrewWalk, drawStandee, drawHeroWalk, drawBoat } from './art.js';
@@ -7631,11 +7631,7 @@ function roomFor(k) {
   if (k === 'canteen') {
     const base = {...ROOM_DEFAULT, souls:[], crew:null, me:[.5,.9], walk:[.2,.65,.8,.94], act:[.5,.7]};
     if (g.zone !== 'th') return base;
-    // Keep feet on the painted stone terrace, inside its railings and service counter.
-    return {...base, me:[.54,.86], exit:{x:.84,y:.87,reach:.045}, walk:[{poly:[
-      [.12,.50],[.29,.41],[.37,.38],[.44,.46],[.77,.61],[.84,.64],
-      [.84,.71],[.91,.86],[.83,.93],[.74,.80],[.53,.92],[.37,.78],[.20,.61],
-    ]}]};
+    return {...base, ...TH_CANTEEN_ROOM};
   }
   if (k === 'tea') return teaRoom(g.zone);
   const wide = wideStationRoom(g.zone, k);
