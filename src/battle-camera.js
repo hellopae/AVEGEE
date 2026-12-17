@@ -483,7 +483,8 @@ export function createBattleCamera() {
   }
 
   // ---- public --------------------------------------------------------------------------------------
-  Object.assign(api, {
+  // RM1: defineProperties + getOwnPropertyDescriptors, NOT Object.assign - assign calls every getter once and stores the VALUE, so `enabled` / `reduced` / `motion` were frozen at build time and never followed the setting
+  Object.defineProperties(api, Object.getOwnPropertyDescriptors({
     attach, detach, focus, reset, shake:doShake, hitStop, dim, flash, punch, cue, play, layer, screenLayer,
     pointOf, rectOf, size:() => ({ ...(size.w ? size : measure()) }),
     on(name, fn) { const a = listeners.get(name) || []; a.push(fn); listeners.set(name, a); return () => api.off(name, fn); },
@@ -502,7 +503,7 @@ export function createBattleCamera() {
     /** test/debug: the transform actually written to the world right now */
     applied: () => ({ ...applied }),
     stageEl: () => stage,
-  });
+  }));
   return api;
 }
 
