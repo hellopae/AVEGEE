@@ -1,0 +1,206 @@
+{
+  "yama:th:cast-fire": {
+    "key": "yama:th",
+    "stem": "hero-yama-th",
+    "path": "img/yama-sword-v3/hero-yama-th-cast-fire.webp",
+    "src": "img/yama-sword-v3/hero-yama-th-cast-fire.webp",
+    "grid": [
+      6,
+      1
+    ],
+    "face": 1,
+    "frames": 6,
+    "cell": [
+      640,
+      640
+    ],
+    "anchor": [
+      240,
+      570
+    ],
+    "durations": [
+      90,
+      110,
+      100,
+      90,
+      120,
+      200
+    ],
+    "contact": 3,
+    "palm": {
+      "2": [
+        329,
+        409
+      ],
+      "3": [
+        376,
+        401
+      ]
+    },
+    "bodyHeight": 355,
+    "frameHeights": [
+      355,
+      338,
+      350,
+      349,
+      350,
+      351
+    ],
+    "minPadding": 69,
+    "standing": "img/hero-yama.webp",
+    "castReference": "img/yama-sword-v3/hero-yama-th-cast.webp"
+  },
+  "yama:asia:cast-fire": {
+    "key": "yama:asia",
+    "stem": "hero-yama-asia",
+    "path": "img/yama-sword-v3/hero-yama-asia-cast-fire.webp",
+    "src": "img/yama-sword-v3/hero-yama-asia-cast-fire.webp",
+    "grid": [
+      6,
+      1
+    ],
+    "face": 1,
+    "frames": 6,
+    "cell": [
+      640,
+      640
+    ],
+    "anchor": [
+      240,
+      570
+    ],
+    "durations": [
+      90,
+      110,
+      100,
+      90,
+      120,
+      200
+    ],
+    "contact": 3,
+    "palm": {
+      "2": [
+        329,
+        411
+      ],
+      "3": [
+        394,
+        405
+      ]
+    },
+    "bodyHeight": 352,
+    "frameHeights": [
+      352,
+      330,
+      347,
+      340,
+      342,
+      352
+    ],
+    "minPadding": 69,
+    "standing": "img/Asia/hero-yama-asia.webp",
+    "castReference": "img/yama-sword-v4/hero-yama-asia-cast.webp"
+  },
+  "yama:west:cast-fire": {
+    "key": "yama:west",
+    "stem": "hero-yama-west",
+    "path": "img/yama-sword-v3/hero-yama-west-cast-fire.webp",
+    "src": "img/yama-sword-v3/hero-yama-west-cast-fire.webp",
+    "grid": [
+      6,
+      1
+    ],
+    "face": 1,
+    "frames": 6,
+    "cell": [
+      640,
+      640
+    ],
+    "anchor": [
+      240,
+      570
+    ],
+    "durations": [
+      90,
+      110,
+      100,
+      90,
+      120,
+      200
+    ],
+    "contact": 3,
+    "palm": {
+      "2": [
+        322,
+        416
+      ],
+      "3": [
+        398,
+        407
+      ]
+    },
+    "bodyHeight": 346,
+    "frameHeights": [
+      346,
+      322,
+      338,
+      333,
+      337,
+      346
+    ],
+    "minPadding": 69,
+    "standing": "img/West/hero-yama-west.webp",
+    "castReference": "img/yama-sword-v4/hero-yama-west-cast.webp"
+  },
+  "yama:cyberhell:cast-fire": {
+    "key": "yama:cyberhell",
+    "stem": "hero-yama-cyberhell",
+    "path": "img/yama-sword-v3/hero-yama-cyberhell-cast-fire.webp",
+    "src": "img/yama-sword-v3/hero-yama-cyberhell-cast-fire.webp",
+    "grid": [
+      6,
+      1
+    ],
+    "face": 1,
+    "frames": 6,
+    "cell": [
+      640,
+      640
+    ],
+    "anchor": [
+      240,
+      570
+    ],
+    "durations": [
+      90,
+      110,
+      100,
+      90,
+      120,
+      200
+    ],
+    "contact": 3,
+    "palm": {
+      "2": [
+        340,
+        416
+      ],
+      "3": [
+        380,
+        408
+      ]
+    },
+    "bodyHeight": 320,
+    "frameHeights": [
+      320,
+      299,
+      314,
+      309,
+      311,
+      320
+    ],
+    "minPadding": 69,
+    "standing": "img/CyberHell/hero-yama-cyberhell.webp",
+    "castReference": "img/yama-sword-v4/hero-yama-cyberhell-cast.webp"
+  }
+}
