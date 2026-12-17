@@ -1,0 +1,123 @@
+{
+  "key": "crew:west:dam",
+  "mode": "cast",
+  "trace": [
+    {
+      "ms": 1687,
+      "frame": 0,
+      "canvas": [
+        "-0.803088px",
+        "-21.6841px",
+        "77.0991px",
+        "102.799px"
+      ],
+      "hp": 23429,
+      "foe": "idle"
+    },
+    {
+      "ms": 1831,
+      "frame": 1,
+      "canvas": [
+        "-0.803088px",
+        "-21.6841px",
+        "77.0991px",
+        "102.799px"
+      ],
+      "hp": 23429,
+      "foe": "idle"
+    },
+    {
+      "ms": 1975,
+      "frame": 2,
+      "canvas": [
+        "-0.803088px",
+        "-21.6841px",
+        "77.0991px",
+        "102.799px"
+      ],
+      "hp": 23429,
+      "foe": "idle"
+    },
+    {
+      "ms": 2087,
+      "frame": 3,
+      "canvas": [
+        "-0.803107px",
+        "-21.6839px",
+        "77.0983px",
+        "102.798px"
+      ],
+      "hp": 23429,
+      "foe": null
+    },
+    {
+      "ms": 2231,
+      "frame": 4,
+      "canvas": [
+        "-0.803107px",
+        "-21.6839px",
+        "77.0983px",
+        "102.798px"
+      ],
+      "hp": 23429,
+      "foe": "hurt"
+    },
+    {
+      "ms": 2343,
+      "frame": 5,
+      "canvas": [
+        "-0.803107px",
+        "-21.6839px",
+        "77.0983px",
+        "102.798px"
+      ],
+      "hp": 23429,
+      "foe": "hurt"
+    }
+  ],
+  "done": true,
+  "maxGap": 16,
+  "returnMode": "idle",
+  "src": "img/West/mob-skeleton-west.webp",
+  "after": 23429,
+  "clockStepMs": 64,
+  "browser": "131.0.6778.204",
+  "initial": {
+    "zone": "west",
+    "sp": "mob-skeleton",
+    "actorId": "west:dam",
+    "skill": "shadowCleaver",
+    "active": "west:dam",
+    "actors": [
+      "you",
+      "west:dam"
+    ],
+    "options": [
+      [
+        "shadowCleaver",
+        false
+      ],
+      [
+        "crew:dam",
+        false
+      ],
+      [
+        "tea",
+        true
+      ],
+      [
+        "health",
+        true
+      ],
+      [
+        "holyWater",
+        true
+      ],
+      [
+        "food",
+        true
+      ]
+    ]
+  },
+  "errors": []
+}

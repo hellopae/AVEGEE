@@ -1,0 +1,123 @@
+{
+  "key": "crew:asia:taan",
+  "mode": "cast",
+  "trace": [
+    {
+      "ms": 1721,
+      "frame": 0,
+      "canvas": [
+        "-5.5994px",
+        "-34.0405px",
+        "87.1437px",
+        "116.192px"
+      ],
+      "hp": 20839,
+      "foe": "idle"
+    },
+    {
+      "ms": 1833,
+      "frame": 1,
+      "canvas": [
+        "-5.5994px",
+        "-34.0405px",
+        "87.1437px",
+        "116.192px"
+      ],
+      "hp": 20839,
+      "foe": "idle"
+    },
+    {
+      "ms": 1913,
+      "frame": 2,
+      "canvas": [
+        "-5.5994px",
+        "-34.0405px",
+        "87.1437px",
+        "116.192px"
+      ],
+      "hp": 20839,
+      "foe": "idle"
+    },
+    {
+      "ms": 2025,
+      "frame": 3,
+      "canvas": [
+        "-5.59934px",
+        "-34.0402px",
+        "87.1428px",
+        "116.19px"
+      ],
+      "hp": 20839,
+      "foe": "hurt"
+    },
+    {
+      "ms": 2137,
+      "frame": 4,
+      "canvas": [
+        "-5.59934px",
+        "-34.0402px",
+        "87.1428px",
+        "116.19px"
+      ],
+      "hp": 20839,
+      "foe": "hurt"
+    },
+    {
+      "ms": 2233,
+      "frame": 5,
+      "canvas": [
+        "-5.59934px",
+        "-34.0402px",
+        "87.1428px",
+        "116.19px"
+      ],
+      "hp": 20839,
+      "foe": "hurt"
+    }
+  ],
+  "done": true,
+  "maxGap": 16,
+  "returnMode": "idle",
+  "src": "img/Asia/mob-kasha-asia.webp",
+  "after": 20839,
+  "clockStepMs": 64,
+  "browser": "131.0.6778.204",
+  "initial": {
+    "zone": "asia",
+    "sp": "mob-kasha",
+    "actorId": "asia:taan",
+    "skill": "laborJudgment",
+    "active": "asia:taan",
+    "actors": [
+      "you",
+      "asia:taan"
+    ],
+    "options": [
+      [
+        "laborJudgment",
+        false
+      ],
+      [
+        "crew:taan",
+        false
+      ],
+      [
+        "tea",
+        true
+      ],
+      [
+        "health",
+        true
+      ],
+      [
+        "holyWater",
+        true
+      ],
+      [
+        "food",
+        true
+      ]
+    ]
+  },
+  "errors": []
+}

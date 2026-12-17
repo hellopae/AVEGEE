@@ -1,0 +1,123 @@
+[
+  {
+    "test": "normal-strike",
+    "observed": [
+      [
+        "crew:asia:guard",
+        "idle",
+        "3"
+      ],
+      [
+        "foe:boss-guanyu-asia",
+        "attack",
+        "0"
+      ],
+      [
+        "foe:boss-guanyu-asia",
+        "attack",
+        "1"
+      ],
+      [
+        "foe:boss-guanyu-asia",
+        "attack",
+        "2"
+      ],
+      [
+        "foe:boss-guanyu-asia",
+        "attack",
+        "3"
+      ],
+      [
+        "foe:boss-guanyu-asia",
+        "attack",
+        "4"
+      ],
+      [
+        "foe:boss-guanyu-asia",
+        "attack",
+        "5"
+      ],
+      [
+        "crew:asia:guard",
+        "idle",
+        "0"
+      ]
+    ],
+    "blocked": [],
+    "errors": []
+  },
+  {
+    "test": "missing-cast",
+    "observed": [
+      [
+        "crew:west:dam",
+        "idle",
+        "1"
+      ],
+      [
+        "crew:west:dam",
+        "idle",
+        "2"
+      ],
+      [
+        "crew:west:dam",
+        "idle",
+        "3"
+      ],
+      [
+        "crew:west:dam",
+        "idle",
+        "0"
+      ],
+      [
+        "crew:west:dam",
+        "attack",
+        "0"
+      ],
+      [
+        "crew:west:dam",
+        "attack",
+        "1"
+      ],
+      [
+        "crew:west:dam",
+        "attack",
+        "2"
+      ],
+      [
+        "crew:west:dam",
+        "attack",
+        "3"
+      ],
+      [
+        "crew:west:dam",
+        "attack",
+        "4"
+      ],
+      [
+        "crew:west:dam",
+        "attack",
+        "5"
+      ],
+      [
+        "crew:west:dam",
+        "idle",
+        "3"
+      ]
+    ],
+    "blocked": [
+      "http://127.0.0.1:8764/img/crew-combat-v1/west/dam-cast.webp?v=dr1b2"
+    ],
+    "errors": []
+  },
+  {
+    "test": "missing-idle",
+    "state": {
+      "src": "img/mob-q-ashsmoke.webp",
+      "pose": null,
+      "width": 512,
+      "opacity": "1"
+    },
+    "errors": []
+  }
+]

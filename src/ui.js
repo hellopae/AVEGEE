@@ -5033,6 +5033,17 @@ function openBattle(after) {
     if (g.battle !== b || !dlg.open) { b.commandBusy = false; dash = null; phase = null; return; }
     const reduced = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const actor = side === 'you' ? g.battleActors().find(a => keyOfActor(a.id) === key) : null;
+    // A trained melee move keeps the dash. Only its matching sheet can replace
+    // the attack and its timing, including when a guard borrows his normal attack.
+    const castKey = actor && visualSkill && visualSkill !== 'teamJudgment' && allyPoseKey(actor,'cast');
+    const cast = castKey && castRecord(await whenPoseCatalogReady(),castKey,visualSkill);
+    const castReady = cast && await bounded(warmAnimatedSprite(castKey,'cast'), () => false);
+    if (g.battle !== b || !dlg.open) return;
+    if (castReady) {
+      const anim = cast.modes.cast;
+      contact = poseContactMs(anim.durations,anim.contact);
+      pose = anim.durations.reduce((sum,ms)=>sum+ms,0);
+    }
     const ally = side === 'you' ? { kind:actor?.k, summonKey:actor?.summonKey, zone:actor?.k === 'nira' ? g.zone : actor?.homeZone || g.zone,
       swordStyle:key === 'you' && action === 'atk' ? battleHeroStyle() : null, weapon:g.weapons?.equipped,
       combo:visualSkill === 'teamJudgment', targetSrc:targetImage?.getAttribute?.('src'), falls:displayOnly && b.foes.find(f => f.id === tgtFoeId)?.hp === 0 } : null;
@@ -5088,6 +5099,7 @@ function openBattle(after) {
         dash.posed = true; phaseAt = Date.now(); dash.poseAt = phaseAt;
         if (crew === 'nira') b.helper = { k:'nira', pose:'attack' };
         fxNow = side === 'you' ? { key:'atk', action, side:'foe', crew } : { key:'foe', side:'you' };
+        if (castReady) fxNow.cast = {key:castKey,startedAt:dash.poseAt,impactAt:dash.poseAt+contact};
         paint();
         if (closingHit) void stageStrike('teamJudgment',allyImg(key),[{id:closingHit.foeId,damage:closingHit.dealt}]);
       },

@@ -1,0 +1,123 @@
+{
+  "key": "crew:cyberhell:dam",
+  "mode": "cast",
+  "trace": [
+    {
+      "ms": 1681,
+      "frame": 0,
+      "canvas": [
+        "0.634216px",
+        "-18.3266px",
+        "74.6765px",
+        "99.5687px"
+      ],
+      "hp": 77919,
+      "foe": "idle"
+    },
+    {
+      "ms": 1825,
+      "frame": 1,
+      "canvas": [
+        "0.634216px",
+        "-18.3266px",
+        "74.6765px",
+        "99.5687px"
+      ],
+      "hp": 77919,
+      "foe": "idle"
+    },
+    {
+      "ms": 1969,
+      "frame": 2,
+      "canvas": [
+        "0.634216px",
+        "-18.3266px",
+        "74.6765px",
+        "99.5687px"
+      ],
+      "hp": 77919,
+      "foe": "idle"
+    },
+    {
+      "ms": 2081,
+      "frame": 3,
+      "canvas": [
+        "0.634209px",
+        "-18.3264px",
+        "74.6757px",
+        "99.5676px"
+      ],
+      "hp": 77919,
+      "foe": null
+    },
+    {
+      "ms": 2225,
+      "frame": 4,
+      "canvas": [
+        "0.634209px",
+        "-18.3264px",
+        "74.6757px",
+        "99.5676px"
+      ],
+      "hp": 77919,
+      "foe": "hurt"
+    },
+    {
+      "ms": 2337,
+      "frame": 5,
+      "canvas": [
+        "0.634209px",
+        "-18.3264px",
+        "74.6757px",
+        "99.5676px"
+      ],
+      "hp": 77919,
+      "foe": "hurt"
+    }
+  ],
+  "done": true,
+  "maxGap": 16,
+  "returnMode": "idle",
+  "src": "img/CyberHell/mob-bug-cyberhell.webp",
+  "after": 77919,
+  "clockStepMs": 64,
+  "browser": "131.0.6778.204",
+  "initial": {
+    "zone": "cyberhell",
+    "sp": "mob-bug",
+    "actorId": "cyberhell:dam",
+    "skill": "shadowCleaver",
+    "active": "cyberhell:dam",
+    "actors": [
+      "you",
+      "cyberhell:dam"
+    ],
+    "options": [
+      [
+        "shadowCleaver",
+        false
+      ],
+      [
+        "crew:dam",
+        false
+      ],
+      [
+        "tea",
+        true
+      ],
+      [
+        "health",
+        true
+      ],
+      [
+        "holyWater",
+        true
+      ],
+      [
+        "food",
+        true
+      ]
+    ]
+  },
+  "errors": []
+}

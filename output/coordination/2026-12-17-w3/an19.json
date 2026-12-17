@@ -1,0 +1,104 @@
+{
+  "key": "foe:spirit-clerk-west",
+  "mode": "idle",
+  "trace": [
+    {
+      "ms": 9,
+      "frame": 0,
+      "canvas": [
+        "44.4939px",
+        "-27.9111px",
+        "163.926px",
+        "163.926px"
+      ],
+      "hp": 23500,
+      "foe": "idle"
+    },
+    {
+      "ms": 360,
+      "frame": 1,
+      "canvas": [
+        "44.4939px",
+        "-27.9111px",
+        "163.926px",
+        "163.926px"
+      ],
+      "hp": 23500,
+      "foe": "idle"
+    },
+    {
+      "ms": 718,
+      "frame": 2,
+      "canvas": [
+        "44.4939px",
+        "-27.9111px",
+        "163.926px",
+        "163.926px"
+      ],
+      "hp": 23500,
+      "foe": "idle"
+    },
+    {
+      "ms": 1017,
+      "frame": 3,
+      "canvas": [
+        "44.4939px",
+        "-27.9111px",
+        "163.926px",
+        "163.926px"
+      ],
+      "hp": 23500,
+      "foe": "idle"
+    },
+    {
+      "ms": 1297,
+      "frame": 0,
+      "canvas": [
+        "44.4939px",
+        "-27.9111px",
+        "163.926px",
+        "163.926px"
+      ],
+      "hp": 23500,
+      "foe": "idle"
+    }
+  ],
+  "done": true,
+  "maxGap": 155,
+  "src": "img/West/spirit-clerk-west-v3.webp",
+  "after": 23500,
+  "browser": "131.0.6778.204",
+  "initial": {
+    "zone": "west",
+    "sp": "spirit-clerk",
+    "actorId": "you",
+    "skill": null,
+    "active": "you",
+    "actors": [
+      "you"
+    ],
+    "options": [
+      [
+        "fire",
+        false
+      ],
+      [
+        "tea",
+        true
+      ],
+      [
+        "health",
+        true
+      ],
+      [
+        "holyWater",
+        true
+      ],
+      [
+        "food",
+        true
+      ]
+    ]
+  },
+  "errors": []
+}

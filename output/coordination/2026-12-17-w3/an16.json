@@ -1,0 +1,104 @@
+{
+  "key": "foe:sword-practice-dummy",
+  "mode": "idle",
+  "trace": [
+    {
+      "ms": 613,
+      "frame": 0,
+      "canvas": [
+        "52.1276px",
+        "-15.5835px",
+        "153.294px",
+        "153.294px"
+      ],
+      "hp": 8400,
+      "foe": "idle"
+    },
+    {
+      "ms": 809,
+      "frame": 1,
+      "canvas": [
+        "52.1276px",
+        "-15.5835px",
+        "153.294px",
+        "153.294px"
+      ],
+      "hp": 8400,
+      "foe": "idle"
+    },
+    {
+      "ms": 1215,
+      "frame": 2,
+      "canvas": [
+        "52.1276px",
+        "-15.5835px",
+        "153.294px",
+        "153.294px"
+      ],
+      "hp": 8400,
+      "foe": "idle"
+    },
+    {
+      "ms": 1370,
+      "frame": 3,
+      "canvas": [
+        "52.1276px",
+        "-15.5835px",
+        "153.294px",
+        "153.294px"
+      ],
+      "hp": 8400,
+      "foe": "idle"
+    },
+    {
+      "ms": 1645,
+      "frame": 0,
+      "canvas": [
+        "52.1276px",
+        "-15.5835px",
+        "153.294px",
+        "153.294px"
+      ],
+      "hp": 8400,
+      "foe": "idle"
+    }
+  ],
+  "done": true,
+  "maxGap": 194,
+  "src": "img/minigames/sword-practice-dummy.webp",
+  "after": 8400,
+  "browser": "131.0.6778.204",
+  "initial": {
+    "zone": "th",
+    "sp": "sword-practice-dummy",
+    "actorId": "you",
+    "skill": null,
+    "active": "you",
+    "actors": [
+      "you"
+    ],
+    "options": [
+      [
+        "fire",
+        false
+      ],
+      [
+        "tea",
+        true
+      ],
+      [
+        "health",
+        true
+      ],
+      [
+        "holyWater",
+        true
+      ],
+      [
+        "food",
+        true
+      ]
+    ]
+  },
+  "errors": []
+}

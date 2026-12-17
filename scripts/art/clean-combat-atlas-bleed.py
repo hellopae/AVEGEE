@@ -52,6 +52,18 @@ CAST_EFFECTS = {
     'img/yama-sword-v3/hero-yama-th-cast.webp': ICE_CRYSTALS,
     'img/yama-sword-v4/hero-yama-asia-cast.webp': FIRE_SPARKS,
 }
+# AN23–24: isolated ground chips and hammer sparks near the right edge.
+# Match frame, bounds and solid area only (see W3 impact-details.png).
+CAST_IMPACTS = {
+    'img/crew-combat-v1/th/taan-cast.webp': {(3, 353, 464, 367, 477, 164)},
+    'img/crew-combat-v1/asia/taan-cast.webp': {(3, 350, 445, 367, 461, 227)},
+    'img/crew-combat-v1/west/taan-cast.webp': {
+        (4, 343, 446, 363, 470, 380), (4, 352, 474, 363, 482, 86),
+    },
+    'img/crew-combat-v1/cyberhell/dam-cast.webp': {
+        (3, 358, 462, 366, 468, 51), (4, 339, 334, 365, 361, 284),
+    },
+}
 
 
 def plan(root):
@@ -96,8 +108,8 @@ def plan(root):
                     elif ys.max() < my0: kind = 'STRAY-TOP'
                 elif len(xs) <= SPECK: kind = 'SPECK'
                 if not kind: continue
-                if (kind == 'SPECK' and src in CAST_EFFECTS
-                        and (f, xs.min(), ys.min(), xs.max(), ys.max(), len(xs)) in CAST_EFFECTS[src]):
+                effects = CAST_EFFECTS if kind == 'SPECK' else CAST_IMPACTS if kind == 'EDGE-R' else {}
+                if (f, xs.min(), ys.min(), xs.max(), ys.max(), len(xs)) in effects.get(src, ()):
                     continue
                 # clear the piece plus its antialias fringe (alpha 1..TH), never reaching the character (>=8px away)
                 mm = ndi.binary_dilation(m, STRUCT, iterations=2)

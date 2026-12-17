@@ -1,0 +1,15 @@
+[
+  {
+    "key": "foe:sword-practice-dummy:idle",
+    "stem": "sword-practice-dummy",
+    "path": "img/foe-combat-v1/sword-practice-dummy/idle.webp",
+    "grid": [4, 1],
+    "cell": [512, 512],
+    "anchor": [256, 484],
+    "bodyHeight": 420,
+    "face": 1,
+    "frames": [0, 1, 2, 3],
+    "durations": [240, 300, 240, 300],
+    "loop": true
+  }
+]

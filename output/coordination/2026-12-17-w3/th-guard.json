@@ -1,0 +1,123 @@
+{
+  "key": "crew:th:guard",
+  "mode": "cast",
+  "trace": [
+    {
+      "ms": 1856,
+      "frame": 0,
+      "canvas": [
+        "-0.702653px",
+        "-20.2154px",
+        "76.4404px",
+        "101.921px"
+      ],
+      "hp": 18422,
+      "foe": "idle"
+    },
+    {
+      "ms": 1968,
+      "frame": 1,
+      "canvas": [
+        "-0.702653px",
+        "-20.2154px",
+        "76.4404px",
+        "101.921px"
+      ],
+      "hp": 18422,
+      "foe": "idle"
+    },
+    {
+      "ms": 2048,
+      "frame": 2,
+      "canvas": [
+        "-0.702653px",
+        "-20.2154px",
+        "76.4404px",
+        "101.921px"
+      ],
+      "hp": 18422,
+      "foe": "idle"
+    },
+    {
+      "ms": 2160,
+      "frame": 3,
+      "canvas": [
+        "-0.702678px",
+        "-20.2161px",
+        "76.4431px",
+        "101.924px"
+      ],
+      "hp": 18422,
+      "foe": "hurt"
+    },
+    {
+      "ms": 2272,
+      "frame": 4,
+      "canvas": [
+        "-0.702678px",
+        "-20.2161px",
+        "76.4431px",
+        "101.924px"
+      ],
+      "hp": 18422,
+      "foe": "hurt"
+    },
+    {
+      "ms": 2368,
+      "frame": 5,
+      "canvas": [
+        "-0.702678px",
+        "-20.2161px",
+        "76.4431px",
+        "101.924px"
+      ],
+      "hp": 18422,
+      "foe": "hurt"
+    }
+  ],
+  "done": true,
+  "maxGap": 16,
+  "returnMode": "idle",
+  "src": "img/mob-pret.webp",
+  "after": 18422,
+  "clockStepMs": 64,
+  "browser": "131.0.6778.204",
+  "initial": {
+    "zone": "th",
+    "sp": "mob-pret",
+    "actorId": "th:guard",
+    "skill": "abyssGatebreaker",
+    "active": "th:guard",
+    "actors": [
+      "you",
+      "th:guard"
+    ],
+    "options": [
+      [
+        "abyssGatebreaker",
+        false
+      ],
+      [
+        "guard",
+        false
+      ],
+      [
+        "tea",
+        true
+      ],
+      [
+        "health",
+        true
+      ],
+      [
+        "holyWater",
+        true
+      ],
+      [
+        "food",
+        true
+      ]
+    ]
+  },
+  "errors": []
+}

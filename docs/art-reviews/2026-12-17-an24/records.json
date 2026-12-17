@@ -1,0 +1,224 @@
+{
+  "crew:west:taan:cast": {
+    "src": "img/crew-combat-v1/west/taan-cast.webp",
+    "frameWidth": 384,
+    "frameHeight": 512,
+    "cols": 3,
+    "rows": 2,
+    "anchor": [
+      192,
+      484
+    ],
+    "bodyHeight": 360,
+    "face": 1,
+    "modes": {
+      "cast": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          140,
+          140,
+          110,
+          150,
+          110,
+          150
+        ],
+        "contact": 3
+      }
+    },
+    "standing": "img/West/crew-taan-west.webp",
+    "attack": "img/crew-combat-v1/west/taan.webp",
+    "preview": "west-taan-cast.gif"
+  },
+  "crew:west:dam:cast": {
+    "src": "img/crew-combat-v1/west/dam-cast.webp",
+    "frameWidth": 384,
+    "frameHeight": 512,
+    "cols": 3,
+    "rows": 2,
+    "anchor": [
+      192,
+      484
+    ],
+    "bodyHeight": 376,
+    "face": 1,
+    "modes": {
+      "cast": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          140,
+          140,
+          110,
+          150,
+          110,
+          150
+        ],
+        "contact": 3
+      }
+    },
+    "standing": "img/West/crew-dam-west.webp",
+    "attack": "img/crew-combat-v1/west/dam.webp",
+    "preview": "west-dam-cast.gif"
+  },
+  "crew:west:guard:cast": {
+    "src": "img/crew-combat-v1/west/guard-cast.webp",
+    "frameWidth": 384,
+    "frameHeight": 512,
+    "cols": 3,
+    "rows": 2,
+    "anchor": [
+      192,
+      484
+    ],
+    "bodyHeight": 326,
+    "face": 1,
+    "modes": {
+      "cast": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          140,
+          140,
+          110,
+          150,
+          110,
+          150
+        ],
+        "contact": 3
+      }
+    },
+    "standing": "img/z3-events/guard-vanhelsing-west.webp",
+    "attack": "img/crew-combat-v1/west/guard.webp",
+    "preview": "west-guard-cast.gif"
+  },
+  "crew:cyberhell:taan:cast": {
+    "src": "img/crew-combat-v1/cyberhell/taan-cast.webp",
+    "frameWidth": 384,
+    "frameHeight": 512,
+    "cols": 3,
+    "rows": 2,
+    "anchor": [
+      192,
+      484
+    ],
+    "bodyHeight": 329,
+    "face": 1,
+    "modes": {
+      "cast": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          140,
+          140,
+          110,
+          150,
+          110,
+          150
+        ],
+        "contact": 3
+      }
+    },
+    "standing": "img/CyberHell/crew-taan-cyberhell.webp",
+    "attack": "img/crew-combat-v1/cyberhell/taan.webp",
+    "preview": "cyberhell-taan-cast.gif"
+  },
+  "crew:cyberhell:dam:cast": {
+    "src": "img/crew-combat-v1/cyberhell/dam-cast.webp",
+    "frameWidth": 384,
+    "frameHeight": 512,
+    "cols": 3,
+    "rows": 2,
+    "anchor": [
+      192,
+      484
+    ],
+    "bodyHeight": 389,
+    "face": 1,
+    "modes": {
+      "cast": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          140,
+          140,
+          110,
+          150,
+          110,
+          150
+        ],
+        "contact": 3
+      }
+    },
+    "standing": "img/CyberHell/crew-dam-cyberhell.webp",
+    "attack": "img/crew-combat-v1/cyberhell/dam.webp",
+    "preview": "cyberhell-dam-cast.gif"
+  },
+  "crew:cyberhell:guard:cast": {
+    "src": "img/crew-combat-v1/cyberhell/guard-cast.webp",
+    "frameWidth": 448,
+    "frameHeight": 512,
+    "cols": 3,
+    "rows": 2,
+    "anchor": [
+      224,
+      484
+    ],
+    "bodyHeight": 374,
+    "face": 1,
+    "modes": {
+      "cast": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          140,
+          140,
+          110,
+          150,
+          110,
+          150
+        ],
+        "contact": 3
+      }
+    },
+    "standing": "img/z4-events/guard-watson03.webp",
+    "attack": "img/crew-combat-v1/cyberhell/guard-attack-edge-v2.webp",
+    "preview": "cyberhell-guard-cast.gif"
+  }
+}

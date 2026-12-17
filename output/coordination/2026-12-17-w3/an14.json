@@ -1,0 +1,104 @@
+{
+  "key": "foe:mob-bot",
+  "mode": "idle",
+  "trace": [
+    {
+      "ms": 642,
+      "frame": 0,
+      "canvas": [
+        "40.1255px",
+        "-41.2721px",
+        "178.839px",
+        "178.839px"
+      ],
+      "hp": 8400,
+      "foe": "idle"
+    },
+    {
+      "ms": 970,
+      "frame": 1,
+      "canvas": [
+        "40.1255px",
+        "-41.2721px",
+        "178.839px",
+        "178.839px"
+      ],
+      "hp": 8400,
+      "foe": "idle"
+    },
+    {
+      "ms": 1227,
+      "frame": 2,
+      "canvas": [
+        "40.1255px",
+        "-41.2721px",
+        "178.839px",
+        "178.839px"
+      ],
+      "hp": 8400,
+      "foe": "idle"
+    },
+    {
+      "ms": 1482,
+      "frame": 3,
+      "canvas": [
+        "40.1255px",
+        "-41.2721px",
+        "178.839px",
+        "178.839px"
+      ],
+      "hp": 8400,
+      "foe": "idle"
+    },
+    {
+      "ms": 1781,
+      "frame": 0,
+      "canvas": [
+        "40.1255px",
+        "-41.2721px",
+        "178.839px",
+        "178.839px"
+      ],
+      "hp": 8400,
+      "foe": "idle"
+    }
+  ],
+  "done": true,
+  "maxGap": 185,
+  "src": "img/mob-bot.webp",
+  "after": 8400,
+  "browser": "131.0.6778.204",
+  "initial": {
+    "zone": "th",
+    "sp": "mob-bot",
+    "actorId": "you",
+    "skill": null,
+    "active": "you",
+    "actors": [
+      "you"
+    ],
+    "options": [
+      [
+        "fire",
+        false
+      ],
+      [
+        "tea",
+        true
+      ],
+      [
+        "health",
+        true
+      ],
+      [
+        "holyWater",
+        true
+      ],
+      [
+        "food",
+        true
+      ]
+    ]
+  },
+  "errors": []
+}

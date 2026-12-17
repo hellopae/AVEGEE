@@ -1,0 +1,2468 @@
+{
+  "foe:mob-bot:idle": {
+    "sha256": "4e0fcd09026cbd8ab61823f23859e9b7e2508ff298911f4ca5fd65e93916e898",
+    "bounds": [
+      [
+        -175,
+        -356,
+        175,
+        0
+      ],
+      [
+        -179,
+        -361,
+        180,
+        0
+      ],
+      [
+        -178,
+        -373,
+        180,
+        0
+      ],
+      [
+        -179,
+        -360,
+        180,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/mob-bot/attack.webp",
+    "attackBounds": [
+      -175,
+      -356,
+      175,
+      0
+    ],
+    "delta": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:mob-bug:idle": {
+    "sha256": "38b30fd0fd6c73cd75b900eaaf485247a46efa925b49674b6a6cebe448f812e0",
+    "bounds": [
+      [
+        -177,
+        -328,
+        177,
+        0
+      ],
+      [
+        -177,
+        -331,
+        176,
+        0
+      ],
+      [
+        -177,
+        -335,
+        177,
+        0
+      ],
+      [
+        -177,
+        -331,
+        177,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/mob-bug/attack.webp",
+    "attackBounds": [
+      -177,
+      -328,
+      177,
+      0
+    ],
+    "delta": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:mob-q-tale-big:idle": {
+    "sha256": "7bf8e25a2369f2d65f7f14ff2c0f29d7b38eba3a92d500bc76b0e4dc8b9c6208",
+    "bounds": [
+      [
+        -167,
+        -468,
+        166,
+        0
+      ],
+      [
+        -169,
+        -463,
+        167,
+        0
+      ],
+      [
+        -170,
+        -456,
+        167,
+        0
+      ],
+      [
+        -168,
+        -462,
+        166,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/mob-q-tale-big/attack.webp",
+    "attackBounds": [
+      -167,
+      -468,
+      166,
+      0
+    ],
+    "delta": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:mob-q-tale:idle": {
+    "sha256": "30aeaf8f81120c75ea3b8cf0040b5208521fc264b82f554ffe5dab6bbdeea0b2",
+    "bounds": [
+      [
+        -145,
+        -459,
+        219,
+        0
+      ],
+      [
+        -145,
+        -451,
+        222,
+        0
+      ],
+      [
+        -145,
+        -449,
+        225,
+        0
+      ],
+      [
+        -145,
+        -453,
+        221,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/mob-q-tale/attack.webp",
+    "attackBounds": [
+      -145,
+      -459,
+      220,
+      0
+    ],
+    "delta": [
+      0,
+      0,
+      -1,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:mob-q-debtor:idle": {
+    "sha256": "e5c4b6fcdfe59946a1449badc9b5ca2259418f3ad757e35d27108f0185200bf2",
+    "bounds": [
+      [
+        -151,
+        -468,
+        156,
+        0
+      ],
+      [
+        -151,
+        -464,
+        157,
+        0
+      ],
+      [
+        -151,
+        -459,
+        159,
+        0
+      ],
+      [
+        -153,
+        -463,
+        156,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/mob-q-debtor/attack.webp",
+    "attackBounds": [
+      -151,
+      -467,
+      157,
+      0
+    ],
+    "delta": [
+      0,
+      -1,
+      -1,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:mob-q-collector:idle": {
+    "sha256": "ae0205951f64780c686c95dbf76d03980c5e459de894d3d53a289cc9960cb704",
+    "bounds": [
+      [
+        -234,
+        -384,
+        163,
+        0
+      ],
+      [
+        -234,
+        -377,
+        168,
+        0
+      ],
+      [
+        -234,
+        -370,
+        171,
+        0
+      ],
+      [
+        -234,
+        -378,
+        166,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/mob-q-collector/attack.webp",
+    "attackBounds": [
+      -234,
+      -384,
+      163,
+      0
+    ],
+    "delta": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:mob-q-ashsmoke-big:idle": {
+    "sha256": "aafe71c8328e03682eecee5e23bb01b86416ef95ef1a63d2e070dbea2bb3aa76",
+    "bounds": [
+      [
+        -122,
+        -468,
+        133,
+        0
+      ],
+      [
+        -121,
+        -461,
+        136,
+        0
+      ],
+      [
+        -125,
+        -455,
+        133,
+        0
+      ],
+      [
+        -121,
+        -461,
+        135,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/mob-q-ashsmoke-big/attack.webp",
+    "attackBounds": [
+      -122,
+      -468,
+      133,
+      0
+    ],
+    "delta": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:sword-practice-dummy:idle": {
+    "sha256": "251537bee064c61c462a03d4299e3075180a56e6c673f2b683fdf1f5feb1f112",
+    "bounds": [
+      [
+        -136,
+        -419,
+        147,
+        0
+      ],
+      [
+        -136,
+        -419,
+        147,
+        0
+      ],
+      [
+        -136,
+        -418,
+        147,
+        0
+      ],
+      [
+        -136,
+        -418,
+        147,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/sword-practice-dummy/attack.webp",
+    "attackBounds": [
+      -136,
+      -419,
+      147,
+      0
+    ],
+    "delta": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "alphaIdentical": true
+  },
+  "foe:spirit-worker-asia:idle": {
+    "sha256": "1223ec6f4e125c080bfdc1abc8939fd4ba825dacab16425052833596a017fd43",
+    "bounds": [
+      [
+        -97,
+        -392,
+        121,
+        0
+      ],
+      [
+        -97,
+        -396,
+        126,
+        0
+      ],
+      [
+        -97,
+        -400,
+        127,
+        0
+      ],
+      [
+        -97,
+        -395,
+        121,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/spirit-worker-asia/attack.webp",
+    "attackBounds": [
+      -97,
+      -392,
+      121,
+      0
+    ],
+    "delta": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:spirit-worker-west:idle": {
+    "sha256": "d6b35672f0894f2e27258c348c542377ee5c9c996ea3844368bdf012a741c51e",
+    "bounds": [
+      [
+        -103,
+        -392,
+        139,
+        0
+      ],
+      [
+        -104,
+        -396,
+        136,
+        0
+      ],
+      [
+        -104,
+        -400,
+        135,
+        0
+      ],
+      [
+        -103,
+        -395,
+        139,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/spirit-worker-west/attack.webp",
+    "attackBounds": [
+      -103,
+      -392,
+      139,
+      0
+    ],
+    "delta": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:spirit-worker-cyberhell:idle": {
+    "sha256": "bcde052d253521f2718e11c70d72ec3f47079246334acab9272eeeeadecd98a1",
+    "bounds": [
+      [
+        -110,
+        -392,
+        141,
+        0
+      ],
+      [
+        -110,
+        -396,
+        140,
+        0
+      ],
+      [
+        -109,
+        -400,
+        140,
+        0
+      ],
+      [
+        -110,
+        -395,
+        141,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/spirit-worker-cyberhell/attack.webp",
+    "attackBounds": [
+      -110,
+      -392,
+      141,
+      0
+    ],
+    "delta": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:spirit-executive-asia:idle": {
+    "sha256": "82d9d97e796a19fdcc5b4c6a638f2c723aaba00d1c6832fddd741a3e403b8f5e",
+    "bounds": [
+      [
+        -155,
+        -392,
+        86,
+        0
+      ],
+      [
+        -156,
+        -396,
+        85,
+        0
+      ],
+      [
+        -157,
+        -400,
+        83,
+        0
+      ],
+      [
+        -156,
+        -395,
+        85,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/spirit-executive-asia/attack.webp",
+    "attackBounds": [
+      -155,
+      -392,
+      86,
+      0
+    ],
+    "delta": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:spirit-executive-west:idle": {
+    "sha256": "7ddde7a28dd723cb9d3c4371250149ab8955dea1746445156f7ab8372d51eb71",
+    "bounds": [
+      [
+        -162,
+        -392,
+        75,
+        0
+      ],
+      [
+        -162,
+        -396,
+        73,
+        0
+      ],
+      [
+        -162,
+        -400,
+        74,
+        0
+      ],
+      [
+        -162,
+        -395,
+        74,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/spirit-executive-west/attack.webp",
+    "attackBounds": [
+      -162,
+      -392,
+      75,
+      0
+    ],
+    "delta": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:spirit-executive-cyberhell:idle": {
+    "sha256": "0e0d225da16358add6a6be5bf903faeba6a0773a5e38ca3a5683b455d361cab2",
+    "bounds": [
+      [
+        -160,
+        -392,
+        85,
+        0
+      ],
+      [
+        -160,
+        -396,
+        84,
+        0
+      ],
+      [
+        -159,
+        -400,
+        86,
+        0
+      ],
+      [
+        -159,
+        -395,
+        86,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/spirit-executive-cyberhell/attack.webp",
+    "attackBounds": [
+      -160,
+      -392,
+      85,
+      0
+    ],
+    "delta": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:spirit-officer-asia:idle": {
+    "sha256": "f7d7d6f48cf218e2ac4fe9ba55e6c207eef2b2264349a7376923df82a7db7d13",
+    "bounds": [
+      [
+        -113,
+        -392,
+        80,
+        0
+      ],
+      [
+        -114,
+        -395,
+        88,
+        0
+      ],
+      [
+        -115,
+        -398,
+        81,
+        0
+      ],
+      [
+        -114,
+        -396,
+        81,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/spirit-officer-asia/attack.webp",
+    "attackBounds": [
+      -113,
+      -392,
+      80,
+      0
+    ],
+    "delta": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:spirit-officer-west:idle": {
+    "sha256": "0940d6b1eb4b934a89362b4e836ef88e920da8f915b6b47074ec4ff5865ffd43",
+    "bounds": [
+      [
+        -89,
+        -392,
+        105,
+        0
+      ],
+      [
+        -91,
+        -396,
+        106,
+        0
+      ],
+      [
+        -94,
+        -400,
+        106,
+        0
+      ],
+      [
+        -89,
+        -396,
+        105,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/spirit-officer-west/attack.webp",
+    "attackBounds": [
+      -88,
+      -392,
+      106,
+      0
+    ],
+    "delta": [
+      -1,
+      0,
+      -1,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:spirit-officer-cyberhell:idle": {
+    "sha256": "2d0981bb40b26b871fde566b0f8d0bf65a62eab8e2711c93d30d7382b23be5d8",
+    "bounds": [
+      [
+        -125,
+        -392,
+        93,
+        0
+      ],
+      [
+        -125,
+        -395,
+        93,
+        0
+      ],
+      [
+        -126,
+        -399,
+        94,
+        0
+      ],
+      [
+        -126,
+        -396,
+        94,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/spirit-officer-cyberhell/attack.webp",
+    "attackBounds": [
+      -124,
+      -392,
+      94,
+      0
+    ],
+    "delta": [
+      -1,
+      0,
+      -1,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:spirit-business-th:idle": {
+    "sha256": "d0745e5e78fd6f9c8a233ed2c17b80e2e2d15c09561c9ef23df6d19022cfb16f",
+    "bounds": [
+      [
+        -111,
+        -392,
+        173,
+        0
+      ],
+      [
+        -114,
+        -395,
+        175,
+        0
+      ],
+      [
+        -116,
+        -398,
+        177,
+        0
+      ],
+      [
+        -111,
+        -397,
+        175,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/spirit-business-th/attack.webp",
+    "attackBounds": [
+      -107,
+      -392,
+      177,
+      0
+    ],
+    "delta": [
+      -4,
+      0,
+      -4,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:spirit-business-asia:idle": {
+    "sha256": "1876e7d15c261601fb8cb8a9ff2cb5b7003ec84fcc4db78b487c93f876df2ecb",
+    "bounds": [
+      [
+        -140,
+        -392,
+        146,
+        0
+      ],
+      [
+        -141,
+        -394,
+        151,
+        0
+      ],
+      [
+        -143,
+        -397,
+        151,
+        0
+      ],
+      [
+        -141,
+        -398,
+        147,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/spirit-business-asia/attack.webp",
+    "attackBounds": [
+      -142,
+      -392,
+      144,
+      0
+    ],
+    "delta": [
+      2,
+      0,
+      2,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:spirit-business-west:idle": {
+    "sha256": "56c463ecf2cae628944e6292dd2ed74f9c1fa7541a0d68ccd1701497fc6a78a1",
+    "bounds": [
+      [
+        -129,
+        -392,
+        131,
+        0
+      ],
+      [
+        -130,
+        -394,
+        131,
+        0
+      ],
+      [
+        -131,
+        -398,
+        131,
+        0
+      ],
+      [
+        -130,
+        -398,
+        134,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/spirit-business-west/attack.webp",
+    "attackBounds": [
+      -126,
+      -391,
+      134,
+      1
+    ],
+    "delta": [
+      -3,
+      -1,
+      -3,
+      -1
+    ],
+    "alphaIdentical": false
+  },
+  "foe:spirit-business-cyberhell:idle": {
+    "sha256": "8fda9e12c7deccdff32ecee38056783ad414b4343bf8dff7739d04f82ca39dee",
+    "bounds": [
+      [
+        -118,
+        -392,
+        201,
+        0
+      ],
+      [
+        -117,
+        -396,
+        200,
+        0
+      ],
+      [
+        -116,
+        -400,
+        202,
+        0
+      ],
+      [
+        -117,
+        -396,
+        200,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/spirit-business-cyberhell/attack.webp",
+    "attackBounds": [
+      -118,
+      -392,
+      201,
+      0
+    ],
+    "delta": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:spirit-clerk-th:idle": {
+    "sha256": "2bbc143ade8b1606ed49a288d30f22ab42ce6d5eb9004d69420dfb03b2fc4c86",
+    "bounds": [
+      [
+        -75,
+        -392,
+        124,
+        0
+      ],
+      [
+        -74,
+        -396,
+        124,
+        0
+      ],
+      [
+        -75,
+        -400,
+        124,
+        0
+      ],
+      [
+        -75,
+        -396,
+        125,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/spirit-clerk-th/attack.webp",
+    "attackBounds": [
+      -75,
+      -392,
+      124,
+      0
+    ],
+    "delta": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:spirit-clerk-asia:idle": {
+    "sha256": "7b61e51bde7dd883337063a9007ed445b89909b19c5597a9a9327e2462d7264b",
+    "bounds": [
+      [
+        -93,
+        -392,
+        106,
+        0
+      ],
+      [
+        -94,
+        -396,
+        106,
+        0
+      ],
+      [
+        -96,
+        -400,
+        114,
+        0
+      ],
+      [
+        -95,
+        -396,
+        106,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/spirit-clerk-asia/attack.webp",
+    "attackBounds": [
+      -93,
+      -392,
+      106,
+      0
+    ],
+    "delta": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:spirit-clerk-west:idle": {
+    "sha256": "d5772f68e217e2656aa6a91766a233cf7b01ccacbeca5f01bf03852cf235e24c",
+    "bounds": [
+      [
+        -80,
+        -392,
+        107,
+        0
+      ],
+      [
+        -83,
+        -396,
+        105,
+        0
+      ],
+      [
+        -85,
+        -400,
+        104,
+        0
+      ],
+      [
+        -82,
+        -396,
+        106,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/spirit-clerk-west/attack.webp",
+    "attackBounds": [
+      -78,
+      -391,
+      109,
+      1
+    ],
+    "delta": [
+      -2,
+      -1,
+      -2,
+      -1
+    ],
+    "alphaIdentical": false
+  },
+  "foe:spirit-clerk-cyberhell:idle": {
+    "sha256": "e781629336954df9d1fae19f8180b8dbec66f7f188a620204ee9d171eef6a9e3",
+    "bounds": [
+      [
+        -105,
+        -392,
+        77,
+        0
+      ],
+      [
+        -106,
+        -396,
+        76,
+        0
+      ],
+      [
+        -106,
+        -400,
+        75,
+        0
+      ],
+      [
+        -106,
+        -396,
+        76,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/spirit-clerk-cyberhell/attack.webp",
+    "attackBounds": [
+      -104,
+      -392,
+      78,
+      0
+    ],
+    "delta": [
+      -1,
+      0,
+      -1,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:spirit-woman-th:idle": {
+    "sha256": "b0fe83fe54fc262e2d6c9668381f30fee5008de3786dafd0e51b739a41576309",
+    "bounds": [
+      [
+        -91,
+        -392,
+        121,
+        0
+      ],
+      [
+        -91,
+        -396,
+        121,
+        0
+      ],
+      [
+        -90,
+        -400,
+        122,
+        0
+      ],
+      [
+        -92,
+        -396,
+        122,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/spirit-woman-th/attack.webp",
+    "attackBounds": [
+      -89,
+      -392,
+      122,
+      0
+    ],
+    "delta": [
+      -2,
+      0,
+      -1,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:spirit-woman-asia:idle": {
+    "sha256": "274421f6094a1527fe1dcb4b2d3c7b38afc41b269d539518e7b375f0bc171323",
+    "bounds": [
+      [
+        -69,
+        -393,
+        128,
+        0
+      ],
+      [
+        -68,
+        -396,
+        128,
+        -1
+      ],
+      [
+        -69,
+        -398,
+        128,
+        -2
+      ],
+      [
+        -68,
+        -395,
+        129,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/spirit-woman-asia/attack.webp",
+    "attackBounds": [
+      -69,
+      -392,
+      127,
+      0
+    ],
+    "delta": [
+      0,
+      -1,
+      1,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:spirit-woman-west:idle": {
+    "sha256": "2d4d767d3606184eef4492adff59a58a3cc73956f7c444804a9c5b829eedd812",
+    "bounds": [
+      [
+        -91,
+        -392,
+        129,
+        0
+      ],
+      [
+        -91,
+        -395,
+        129,
+        -1
+      ],
+      [
+        -92,
+        -397,
+        129,
+        -2
+      ],
+      [
+        -91,
+        -394,
+        129,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/spirit-woman-west/attack.webp",
+    "attackBounds": [
+      -92,
+      -392,
+      128,
+      0
+    ],
+    "delta": [
+      1,
+      0,
+      1,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:spirit-woman-cyberhell:idle": {
+    "sha256": "ca845b5a392f9f20be347fd3370665ee4f7ab3212838e372ffadafd8a68bb8eb",
+    "bounds": [
+      [
+        -110,
+        -392,
+        84,
+        0
+      ],
+      [
+        -110,
+        -395,
+        85,
+        -1
+      ],
+      [
+        -110,
+        -397,
+        84,
+        -2
+      ],
+      [
+        -110,
+        -394,
+        84,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/spirit-woman-cyberhell/attack.webp",
+    "attackBounds": [
+      -108,
+      -392,
+      84,
+      0
+    ],
+    "delta": [
+      -2,
+      0,
+      0,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:spirit-elder-woman-th:idle": {
+    "sha256": "26dffa98b22b58792c8fae36b7902c4c601300a1f25360eb49c6d45ef95db0d8",
+    "bounds": [
+      [
+        -107,
+        -392,
+        93,
+        0
+      ],
+      [
+        -106,
+        -395,
+        94,
+        -1
+      ],
+      [
+        -107,
+        -397,
+        93,
+        -2
+      ],
+      [
+        -107,
+        -394,
+        93,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/spirit-elder-woman-th/attack.webp",
+    "attackBounds": [
+      -105,
+      -392,
+      92,
+      0
+    ],
+    "delta": [
+      -2,
+      0,
+      1,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:spirit-elder-woman-asia:idle": {
+    "sha256": "bfd9708853894fadf5838a4698781fa3976396a3bb836663c97298a852ee3ef4",
+    "bounds": [
+      [
+        -115,
+        -392,
+        99,
+        0
+      ],
+      [
+        -115,
+        -394,
+        99,
+        -1
+      ],
+      [
+        -115,
+        -396,
+        99,
+        -2
+      ],
+      [
+        -115,
+        -394,
+        99,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/spirit-elder-woman-asia/attack.webp",
+    "attackBounds": [
+      -113,
+      -392,
+      101,
+      0
+    ],
+    "delta": [
+      -2,
+      0,
+      -2,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:spirit-elder-woman-west:idle": {
+    "sha256": "d2c6f2ccd3a907e89888cc3e5d28ad946f48e5afe43519e8dbdae82d6ef49b68",
+    "bounds": [
+      [
+        -98,
+        -391,
+        96,
+        1
+      ],
+      [
+        -98,
+        -394,
+        97,
+        0
+      ],
+      [
+        -97,
+        -396,
+        96,
+        -1
+      ],
+      [
+        -97,
+        -393,
+        96,
+        1
+      ]
+    ],
+    "attack": "img/foe-combat-v1/spirit-elder-woman-west/attack.webp",
+    "attackBounds": [
+      -96,
+      -391,
+      97,
+      1
+    ],
+    "delta": [
+      -2,
+      0,
+      -1,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:spirit-elder-woman-cyberhell:idle": {
+    "sha256": "d67904710b812b18a6d825c6f46db6134e5d416d34f1c2c2471c0f5ae462e888",
+    "bounds": [
+      [
+        -102,
+        -392,
+        66,
+        0
+      ],
+      [
+        -100,
+        -392,
+        67,
+        1
+      ],
+      [
+        -101,
+        -397,
+        67,
+        -3
+      ],
+      [
+        -101,
+        -395,
+        67,
+        -4
+      ]
+    ],
+    "attack": "img/foe-combat-v1/spirit-elder-woman-cyberhell/attack.webp",
+    "attackBounds": [
+      -103,
+      -392,
+      68,
+      0
+    ],
+    "delta": [
+      1,
+      0,
+      -2,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:spirit-girl-th:idle": {
+    "sha256": "75cee65708bd835094b0c50ccda30b95d6d2dbf3d88cc3cc427a8f9ed349532e",
+    "bounds": [
+      [
+        -123,
+        -392,
+        90,
+        0
+      ],
+      [
+        -125,
+        -393,
+        97,
+        0
+      ],
+      [
+        -123,
+        -395,
+        107,
+        -4
+      ],
+      [
+        -123,
+        -395,
+        91,
+        -4
+      ]
+    ],
+    "attack": "img/foe-combat-v1/spirit-girl-th/attack.webp",
+    "attackBounds": [
+      -124,
+      -392,
+      87,
+      0
+    ],
+    "delta": [
+      1,
+      0,
+      3,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:spirit-girl-asia:idle": {
+    "sha256": "1b465bfac199ec7deb4bd046acf7c832d3c29095d5cf5f84a8f78a4b150ef026",
+    "bounds": [
+      [
+        -101,
+        -392,
+        97,
+        0
+      ],
+      [
+        -111,
+        -394,
+        97,
+        1
+      ],
+      [
+        -110,
+        -398,
+        97,
+        -3
+      ],
+      [
+        -102,
+        -395,
+        96,
+        -3
+      ]
+    ],
+    "attack": "img/foe-combat-v1/spirit-girl-asia/attack.webp",
+    "attackBounds": [
+      -99,
+      -392,
+      97,
+      0
+    ],
+    "delta": [
+      -2,
+      0,
+      0,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:spirit-girl-west:idle": {
+    "sha256": "55dff5299c76ea6946a11f635130b18138e06f3b6f3539beb8afd538c9d54a02",
+    "bounds": [
+      [
+        -72,
+        -391,
+        129,
+        1
+      ],
+      [
+        -71,
+        -396,
+        143,
+        4
+      ],
+      [
+        -70,
+        -402,
+        141,
+        1
+      ],
+      [
+        -69,
+        -398,
+        132,
+        -3
+      ]
+    ],
+    "attack": "img/foe-combat-v1/spirit-girl-west/attack.webp",
+    "attackBounds": [
+      -69,
+      -391,
+      129,
+      1
+    ],
+    "delta": [
+      -3,
+      0,
+      0,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:spirit-girl-cyberhell:idle": {
+    "sha256": "0132f709275a5f59e9a0e3c33680eabfd32b8c83cb09de72deebc58a81eb9bd0",
+    "bounds": [
+      [
+        -74,
+        -392,
+        145,
+        0
+      ],
+      [
+        -79,
+        -394,
+        145,
+        0
+      ],
+      [
+        -83,
+        -400,
+        149,
+        0
+      ],
+      [
+        -77,
+        -397,
+        147,
+        -4
+      ]
+    ],
+    "attack": "img/foe-combat-v1/spirit-girl-cyberhell/attack.webp",
+    "attackBounds": [
+      -76,
+      -392,
+      142,
+      0
+    ],
+    "delta": [
+      2,
+      0,
+      3,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:spirit-cleric-asia:idle": {
+    "sha256": "b3529e8ee831d4891604d36d2decdda5406e5e6d4a9a00f51af4e313a2f1e414",
+    "bounds": [
+      [
+        -86,
+        -392,
+        106,
+        0
+      ],
+      [
+        -87,
+        -395,
+        117,
+        3
+      ],
+      [
+        -87,
+        -399,
+        119,
+        0
+      ],
+      [
+        -86,
+        -396,
+        112,
+        -2
+      ]
+    ],
+    "attack": "img/foe-combat-v1/spirit-cleric-asia/attack.webp",
+    "attackBounds": [
+      -90,
+      -392,
+      105,
+      0
+    ],
+    "delta": [
+      4,
+      0,
+      1,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:spirit-graduate-west:idle": {
+    "sha256": "ad658ba3b03cd7953b34a0a5a5660dfc00a312422c9adb68a8316b9298b4f37a",
+    "bounds": [
+      [
+        -141,
+        -392,
+        82,
+        0
+      ],
+      [
+        -140,
+        -395,
+        80,
+        0
+      ],
+      [
+        -141,
+        -400,
+        75,
+        0
+      ],
+      [
+        -138,
+        -395,
+        81,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/spirit-graduate-west/attack.webp",
+    "attackBounds": [
+      -138,
+      -392,
+      87,
+      0
+    ],
+    "delta": [
+      -3,
+      0,
+      -5,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:soul-nun:idle": {
+    "sha256": "65fd2b7285f02d61bc8f27da37fc43b53513fa4fd8cca6ebde6d10b57a45f625",
+    "bounds": [
+      [
+        -88,
+        -392,
+        98,
+        0
+      ],
+      [
+        -98,
+        -394,
+        106,
+        0
+      ],
+      [
+        -103,
+        -397,
+        109,
+        0
+      ],
+      [
+        -91,
+        -396,
+        105,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/soul-nun/attack.webp",
+    "attackBounds": [
+      -87,
+      -392,
+      100,
+      0
+    ],
+    "delta": [
+      -1,
+      0,
+      -2,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:soul-star:idle": {
+    "sha256": "ac0988609605c646280cbd15973a490b99d60aa00dbb384f19a9f04995fea494",
+    "bounds": [
+      [
+        -149,
+        -392,
+        101,
+        0
+      ],
+      [
+        -148,
+        -394,
+        100,
+        0
+      ],
+      [
+        -149,
+        -398,
+        99,
+        0
+      ],
+      [
+        -149,
+        -395,
+        99,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/soul-star/attack.webp",
+    "attackBounds": [
+      -151,
+      -392,
+      101,
+      0
+    ],
+    "delta": [
+      2,
+      0,
+      0,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "foe:soul-commander-asia:idle": {
+    "sha256": "852a4384895282ed43245433724128e99822a5869ec161c8c5f77f5d9ba1e3d0",
+    "bounds": [
+      [
+        -117,
+        -392,
+        115,
+        0
+      ],
+      [
+        -123,
+        -394,
+        117,
+        0
+      ],
+      [
+        -123,
+        -397,
+        115,
+        0
+      ],
+      [
+        -119,
+        -395,
+        116,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/soul-commander-asia/attack.webp",
+    "attackBounds": [
+      -116,
+      -392,
+      116,
+      0
+    ],
+    "delta": [
+      -1,
+      0,
+      -1,
+      0
+    ],
+    "alphaIdentical": false
+  },
+  "crew:th:taan:cast": {
+    "sha256": "cc1c16783257185c5a3dbe95fdfb463ada580c6c8182c23301657de820fe0749",
+    "bounds": [
+      [
+        -131,
+        -331,
+        151,
+        0
+      ],
+      [
+        -176,
+        -306,
+        164,
+        1
+      ],
+      [
+        -152,
+        -400,
+        174,
+        0
+      ],
+      [
+        -174,
+        -280,
+        176,
+        11
+      ],
+      [
+        -175,
+        -301,
+        172,
+        0
+      ],
+      [
+        -146,
+        -348,
+        144,
+        0
+      ]
+    ],
+    "attack": "img/crew-combat-v1/th/taan.webp",
+    "attackBounds": [
+      -131,
+      -331,
+      151,
+      0
+    ],
+    "delta": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "alphaIdentical": true
+  },
+  "crew:th:dam:cast": {
+    "sha256": "8863eaf9aa49dd02ef03b150e54356d1e6088c87bffc750db983c6b5734228fd",
+    "bounds": [
+      [
+        -150,
+        -355,
+        152,
+        0
+      ],
+      [
+        -137,
+        -333,
+        176,
+        0
+      ],
+      [
+        -158,
+        -313,
+        168,
+        1
+      ],
+      [
+        -172,
+        -328,
+        175,
+        0
+      ],
+      [
+        -149,
+        -354,
+        164,
+        2
+      ],
+      [
+        -149,
+        -342,
+        147,
+        0
+      ]
+    ],
+    "attack": "img/crew-combat-v1/th/dam.webp",
+    "attackBounds": [
+      -150,
+      -355,
+      152,
+      0
+    ],
+    "delta": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "alphaIdentical": true
+  },
+  "crew:th:guard:cast": {
+    "sha256": "a7baca07fd635217c681dfa97d715e82cfe29d9dba7b3a1f88c66a36ae0c8b5f",
+    "bounds": [
+      [
+        -166,
+        -381,
+        167,
+        0
+      ],
+      [
+        -151,
+        -377,
+        149,
+        1
+      ],
+      [
+        -176,
+        -399,
+        141,
+        2
+      ],
+      [
+        -146,
+        -365,
+        125,
+        8
+      ],
+      [
+        -126,
+        -374,
+        106,
+        2
+      ],
+      [
+        -158,
+        -390,
+        164,
+        0
+      ]
+    ],
+    "attack": "img/crew-combat-v1/th/guard.webp",
+    "attackBounds": [
+      -166,
+      -381,
+      167,
+      0
+    ],
+    "delta": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "alphaIdentical": true
+  },
+  "crew:asia:taan:cast": {
+    "sha256": "962232c7b4b3a5bd3887e905920124713f3e8a748b7f1f7c48095a112259dfce",
+    "bounds": [
+      [
+        -165,
+        -335,
+        146,
+        0
+      ],
+      [
+        -126,
+        -320,
+        176,
+        1
+      ],
+      [
+        -116,
+        -360,
+        107,
+        1
+      ],
+      [
+        -129,
+        -304,
+        176,
+        1
+      ],
+      [
+        -149,
+        -334,
+        167,
+        1
+      ],
+      [
+        -138,
+        -331,
+        173,
+        0
+      ]
+    ],
+    "attack": "img/crew-combat-v1/asia/taan.webp",
+    "attackBounds": [
+      -165,
+      -335,
+      146,
+      0
+    ],
+    "delta": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "alphaIdentical": true
+  },
+  "crew:asia:dam:cast": {
+    "sha256": "bbd35a3ffe5206517846eaeb80ff9ee5ca1496e72ba3672942795879706da8ee",
+    "bounds": [
+      [
+        -145,
+        -352,
+        165,
+        0
+      ],
+      [
+        -128,
+        -315,
+        128,
+        1
+      ],
+      [
+        -140,
+        -361,
+        140,
+        -1
+      ],
+      [
+        -99,
+        -351,
+        140,
+        0
+      ],
+      [
+        -141,
+        -347,
+        146,
+        2
+      ],
+      [
+        -110,
+        -360,
+        173,
+        0
+      ]
+    ],
+    "attack": "img/crew-combat-v1/asia/dam.webp",
+    "attackBounds": [
+      -145,
+      -352,
+      165,
+      0
+    ],
+    "delta": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "alphaIdentical": true
+  },
+  "crew:asia:guard:cast": {
+    "sha256": "140c20006e88f71c57b28d6faa58e5b1bf66d3622a5cb949a8e387c6fb2cb403",
+    "bounds": [
+      [
+        -146,
+        -416,
+        141,
+        0
+      ],
+      [
+        -212,
+        -376,
+        214,
+        2
+      ],
+      [
+        -247,
+        -434,
+        171,
+        1
+      ],
+      [
+        -202,
+        -332,
+        285,
+        12
+      ],
+      [
+        -204,
+        -338,
+        240,
+        3
+      ],
+      [
+        -150,
+        -416,
+        145,
+        0
+      ]
+    ],
+    "attack": "img/foe-combat-v1/boss-guanyu-asia/attack.webp",
+    "attackBounds": [
+      -146,
+      -416,
+      141,
+      0
+    ],
+    "delta": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "alphaIdentical": true
+  },
+  "crew:west:taan:cast": {
+    "sha256": "a2c095331cdc33929ee9e05b15029142682254fe75db967ac649becfe03d1d8a",
+    "bounds": [
+      [
+        -125,
+        -359,
+        139,
+        0
+      ],
+      [
+        -121,
+        -351,
+        156,
+        0
+      ],
+      [
+        -125,
+        -343,
+        124,
+        1
+      ],
+      [
+        -133,
+        -323,
+        140,
+        4
+      ],
+      [
+        -109,
+        -357,
+        172,
+        1
+      ],
+      [
+        -119,
+        -374,
+        153,
+        0
+      ]
+    ],
+    "attack": "img/crew-combat-v1/west/taan.webp",
+    "attackBounds": [
+      -125,
+      -359,
+      139,
+      0
+    ],
+    "delta": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "alphaIdentical": true
+  },
+  "crew:west:dam:cast": {
+    "sha256": "0c8ca738893c0a29d32e66de6d033921f27ad5961d8da14d8af1ec08ca9acea9",
+    "bounds": [
+      [
+        -152,
+        -376,
+        157,
+        1
+      ],
+      [
+        -162,
+        -352,
+        135,
+        1
+      ],
+      [
+        -162,
+        -289,
+        155,
+        2
+      ],
+      [
+        -167,
+        -354,
+        170,
+        0
+      ],
+      [
+        -172,
+        -371,
+        157,
+        0
+      ],
+      [
+        -161,
+        -376,
+        146,
+        0
+      ]
+    ],
+    "attack": "img/crew-combat-v1/west/dam.webp",
+    "attackBounds": [
+      -152,
+      -376,
+      157,
+      1
+    ],
+    "delta": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "alphaIdentical": true
+  },
+  "crew:west:guard:cast": {
+    "sha256": "dc57d4ca866fe79628181ec738b9b5b168bae37eebeefcd895d9ef5164248a5f",
+    "bounds": [
+      [
+        -156,
+        -327,
+        127,
+        -1
+      ],
+      [
+        -153,
+        -323,
+        101,
+        1
+      ],
+      [
+        -145,
+        -318,
+        155,
+        0
+      ],
+      [
+        -171,
+        -285,
+        171,
+        1
+      ],
+      [
+        -166,
+        -326,
+        152,
+        0
+      ],
+      [
+        -149,
+        -326,
+        140,
+        0
+      ]
+    ],
+    "attack": "img/crew-combat-v1/west/guard.webp",
+    "attackBounds": [
+      -156,
+      -327,
+      127,
+      -1
+    ],
+    "delta": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "alphaIdentical": true
+  },
+  "crew:cyberhell:taan:cast": {
+    "sha256": "f69f8f0dbb6a33fa2aa7099ecb296cc2c4ddb39046202c48602f8c68947f12ad",
+    "bounds": [
+      [
+        -123,
+        -329,
+        151,
+        0
+      ],
+      [
+        -117,
+        -309,
+        121,
+        0
+      ],
+      [
+        -123,
+        -315,
+        130,
+        1
+      ],
+      [
+        -142,
+        -317,
+        173,
+        1
+      ],
+      [
+        -128,
+        -314,
+        154,
+        1
+      ],
+      [
+        -125,
+        -329,
+        135,
+        1
+      ]
+    ],
+    "attack": "img/crew-combat-v1/cyberhell/taan.webp",
+    "attackBounds": [
+      -123,
+      -329,
+      151,
+      0
+    ],
+    "delta": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "alphaIdentical": true
+  },
+  "crew:cyberhell:dam:cast": {
+    "sha256": "08c24ea447fe6032ad804b99f4831df7b46ec20fe75aad12338165af837b30ed",
+    "bounds": [
+      [
+        -165,
+        -389,
+        159,
+        0
+      ],
+      [
+        -170,
+        -374,
+        117,
+        1
+      ],
+      [
+        -173,
+        -377,
+        163,
+        2
+      ],
+      [
+        -166,
+        -322,
+        174,
+        10
+      ],
+      [
+        -166,
+        -369,
+        174,
+        1
+      ],
+      [
+        -151,
+        -389,
+        159,
+        1
+      ]
+    ],
+    "attack": "img/crew-combat-v1/cyberhell/dam.webp",
+    "attackBounds": [
+      -165,
+      -389,
+      159,
+      0
+    ],
+    "delta": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "alphaIdentical": true
+  },
+  "crew:cyberhell:guard:cast": {
+    "sha256": "f45520ae229d64fc52e834ce18584398b938e62b852886727a103992350d60cb",
+    "bounds": [
+      [
+        -172,
+        -374,
+        126,
+        0
+      ],
+      [
+        -159,
+        -376,
+        117,
+        0
+      ],
+      [
+        -180,
+        -340,
+        111,
+        1
+      ],
+      [
+        -193,
+        -360,
+        201,
+        0
+      ],
+      [
+        -182,
+        -374,
+        145,
+        0
+      ],
+      [
+        -171,
+        -373,
+        134,
+        0
+      ]
+    ],
+    "attack": "img/crew-combat-v1/cyberhell/guard-attack-edge-v2.webp",
+    "attackBounds": [
+      -172,
+      -374,
+      126,
+      0
+    ],
+    "delta": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "alphaIdentical": true
+  }
+}

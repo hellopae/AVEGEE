@@ -1,0 +1,39 @@
+ℹ tests 3398
+ℹ suites 0
+ℹ pass 3393
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 565571.541453
+
+✖ failing tests:
+
+test at tests/team-judgment-finish.test.mjs:112:26
+✖ TJC one A/B pair on Yama only · th (12.036984ms)
+  ReferenceError: allyPoseKey is not defined
+      at runDash (evalmachine.<anonymous>:84:30)
+
+test at tests/team-judgment-finish.test.mjs:112:26
+✖ TJC one A/B pair on Yama only · asia (6.588591ms)
+  ReferenceError: allyPoseKey is not defined
+      at runDash (evalmachine.<anonymous>:84:30)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+test at tests/team-judgment-finish.test.mjs:112:26
+✖ TJC one A/B pair on Yama only · west (3.928695ms)
+  ReferenceError: allyPoseKey is not defined
+      at runDash (evalmachine.<anonymous>:84:30)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+test at tests/team-judgment-finish.test.mjs:112:26
+✖ TJC one A/B pair on Yama only · cyberhell (3.72596ms)
+  ReferenceError: allyPoseKey is not defined
+      at runDash (evalmachine.<anonymous>:84:30)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+test at tests/team-judgment-finish.test.mjs:120:1
+✖ TJC clicking either card or a missing decode never strands the wave (3.87296ms)
+  ReferenceError: allyPoseKey is not defined
+      at runDash (evalmachine.<anonymous>:84:30)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)

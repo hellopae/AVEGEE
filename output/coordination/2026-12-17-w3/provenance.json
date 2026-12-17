@@ -1,0 +1,151 @@
+{
+  "original": 671,
+  "current": 725,
+  "unchanged": 671,
+  "manifestTag": "fc32689943",
+  "identicalSourceFiles": 141,
+  "byWorktree": [
+    {
+      "an": 14,
+      "source": "20261217T090112Z-008c9ea4",
+      "sheets": 2,
+      "docs": 5,
+      "keys": [
+        "foe:mob-bot:idle",
+        "foe:mob-bug:idle"
+      ]
+    },
+    {
+      "an": 15,
+      "source": "20261217T090859Z-83026f52",
+      "sheets": 5,
+      "docs": 8,
+      "keys": [
+        "foe:mob-q-tale-big:idle",
+        "foe:mob-q-tale:idle",
+        "foe:mob-q-debtor:idle",
+        "foe:mob-q-collector:idle",
+        "foe:mob-q-ashsmoke-big:idle"
+      ]
+    },
+    {
+      "an": 16,
+      "source": "20261217T091858Z-1cef8c20",
+      "sheets": 1,
+      "docs": 4,
+      "keys": [
+        "foe:sword-practice-dummy:idle"
+      ]
+    },
+    {
+      "an": 17,
+      "source": "20261217T092424Z-c63a4b79",
+      "sheets": 6,
+      "docs": 9,
+      "keys": [
+        "foe:spirit-worker-asia:idle",
+        "foe:spirit-worker-west:idle",
+        "foe:spirit-worker-cyberhell:idle",
+        "foe:spirit-executive-asia:idle",
+        "foe:spirit-executive-west:idle",
+        "foe:spirit-executive-cyberhell:idle"
+      ]
+    },
+    {
+      "an": 18,
+      "source": "20261217T093524Z-72b5495e",
+      "sheets": 6,
+      "docs": 9,
+      "keys": [
+        "foe:spirit-officer-asia:idle",
+        "foe:spirit-officer-west:idle",
+        "foe:spirit-officer-cyberhell:idle",
+        "foe:spirit-business-th:idle",
+        "foe:spirit-business-asia:idle",
+        "foe:spirit-business-west:idle"
+      ]
+    },
+    {
+      "an": 19,
+      "source": "20261217T094620Z-4900599a",
+      "sheets": 6,
+      "docs": 9,
+      "keys": [
+        "foe:spirit-business-cyberhell:idle",
+        "foe:spirit-clerk-th:idle",
+        "foe:spirit-clerk-asia:idle",
+        "foe:spirit-clerk-west:idle",
+        "foe:spirit-clerk-cyberhell:idle",
+        "foe:spirit-woman-th:idle"
+      ]
+    },
+    {
+      "an": 20,
+      "source": "20261217T095633Z-f70aff88",
+      "sheets": 6,
+      "docs": 9,
+      "keys": [
+        "foe:spirit-woman-asia:idle",
+        "foe:spirit-woman-west:idle",
+        "foe:spirit-woman-cyberhell:idle",
+        "foe:spirit-elder-woman-th:idle",
+        "foe:spirit-elder-woman-asia:idle",
+        "foe:spirit-elder-woman-west:idle"
+      ]
+    },
+    {
+      "an": 21,
+      "source": "20261217T100737Z-10173a7d",
+      "sheets": 6,
+      "docs": 9,
+      "keys": [
+        "foe:spirit-elder-woman-cyberhell:idle",
+        "foe:spirit-girl-th:idle",
+        "foe:spirit-girl-asia:idle",
+        "foe:spirit-girl-west:idle",
+        "foe:spirit-girl-cyberhell:idle",
+        "foe:spirit-cleric-asia:idle"
+      ]
+    },
+    {
+      "an": 22,
+      "source": "20261217T101909Z-24c39124",
+      "sheets": 4,
+      "docs": 7,
+      "keys": [
+        "foe:spirit-graduate-west:idle",
+        "foe:soul-nun:idle",
+        "foe:soul-star:idle",
+        "foe:soul-commander-asia:idle"
+      ]
+    },
+    {
+      "an": 23,
+      "source": "20261217T102723Z-25e7ed19",
+      "sheets": 6,
+      "docs": 9,
+      "keys": [
+        "crew:th:taan:cast",
+        "crew:th:dam:cast",
+        "crew:th:guard:cast",
+        "crew:asia:taan:cast",
+        "crew:asia:dam:cast",
+        "crew:asia:guard:cast"
+      ]
+    },
+    {
+      "an": 24,
+      "source": "20261217T104459Z-e10bc759",
+      "sheets": 6,
+      "docs": 9,
+      "keys": [
+        "crew:west:taan:cast",
+        "crew:west:dam:cast",
+        "crew:west:guard:cast",
+        "crew:cyberhell:taan:cast",
+        "crew:cyberhell:dam:cast",
+        "crew:cyberhell:guard:cast"
+      ]
+    }
+  ]
+}

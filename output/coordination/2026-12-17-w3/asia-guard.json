@@ -1,0 +1,123 @@
+{
+  "key": "crew:asia:guard",
+  "mode": "cast",
+  "trace": [
+    {
+      "ms": 1843,
+      "frame": 0,
+      "canvas": [
+        "-14.4526px",
+        "-4.29499px",
+        "116.609px",
+        "93.2873px"
+      ],
+      "hp": 20806,
+      "foe": "idle"
+    },
+    {
+      "ms": 1971,
+      "frame": 1,
+      "canvas": [
+        "-14.4526px",
+        "-4.29499px",
+        "116.609px",
+        "93.2873px"
+      ],
+      "hp": 20806,
+      "foe": "idle"
+    },
+    {
+      "ms": 2051,
+      "frame": 2,
+      "canvas": [
+        "-14.4526px",
+        "-4.29499px",
+        "116.609px",
+        "93.2873px"
+      ],
+      "hp": 20806,
+      "foe": "idle"
+    },
+    {
+      "ms": 2147,
+      "frame": 3,
+      "canvas": [
+        "-14.4531px",
+        "-4.29514px",
+        "116.613px",
+        "93.2905px"
+      ],
+      "hp": 20806,
+      "foe": "hurt"
+    },
+    {
+      "ms": 2275,
+      "frame": 4,
+      "canvas": [
+        "-14.4531px",
+        "-4.29514px",
+        "116.613px",
+        "93.2905px"
+      ],
+      "hp": 20806,
+      "foe": "hurt"
+    },
+    {
+      "ms": 2371,
+      "frame": 5,
+      "canvas": [
+        "-14.4531px",
+        "-4.29514px",
+        "116.613px",
+        "93.2905px"
+      ],
+      "hp": 20806,
+      "foe": "hurt"
+    }
+  ],
+  "done": true,
+  "maxGap": 16,
+  "returnMode": "idle",
+  "src": "img/Asia/mob-kasha-asia.webp",
+  "after": 20806,
+  "clockStepMs": 64,
+  "browser": "131.0.6778.204",
+  "initial": {
+    "zone": "asia",
+    "sp": "mob-kasha",
+    "actorId": "asia:guard",
+    "skill": "abyssGatebreaker",
+    "active": "asia:guard",
+    "actors": [
+      "you",
+      "asia:guard"
+    ],
+    "options": [
+      [
+        "abyssGatebreaker",
+        false
+      ],
+      [
+        "guard",
+        false
+      ],
+      [
+        "tea",
+        true
+      ],
+      [
+        "health",
+        true
+      ],
+      [
+        "holyWater",
+        true
+      ],
+      [
+        "food",
+        true
+      ]
+    ]
+  },
+  "errors": []
+}

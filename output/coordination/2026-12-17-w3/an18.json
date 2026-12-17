@@ -1,0 +1,104 @@
+{
+  "key": "foe:spirit-officer-asia",
+  "mode": "idle",
+  "trace": [
+    {
+      "ms": 381,
+      "frame": 0,
+      "canvas": [
+        "45.74px",
+        "-28.7535px",
+        "164.555px",
+        "164.555px"
+      ],
+      "hp": 20900,
+      "foe": "idle"
+    },
+    {
+      "ms": 718,
+      "frame": 1,
+      "canvas": [
+        "45.74px",
+        "-28.7535px",
+        "164.555px",
+        "164.555px"
+      ],
+      "hp": 20900,
+      "foe": "idle"
+    },
+    {
+      "ms": 1080,
+      "frame": 2,
+      "canvas": [
+        "45.74px",
+        "-28.7535px",
+        "164.555px",
+        "164.555px"
+      ],
+      "hp": 20900,
+      "foe": "idle"
+    },
+    {
+      "ms": 1306,
+      "frame": 3,
+      "canvas": [
+        "45.74px",
+        "-28.7535px",
+        "164.555px",
+        "164.555px"
+      ],
+      "hp": 20900,
+      "foe": "idle"
+    },
+    {
+      "ms": 1663,
+      "frame": 0,
+      "canvas": [
+        "45.74px",
+        "-28.7535px",
+        "164.555px",
+        "164.555px"
+      ],
+      "hp": 20900,
+      "foe": "idle"
+    }
+  ],
+  "done": true,
+  "maxGap": 152,
+  "src": "img/Asia/spirit-officer-asia-v3.webp",
+  "after": 20900,
+  "browser": "131.0.6778.204",
+  "initial": {
+    "zone": "asia",
+    "sp": "spirit-officer",
+    "actorId": "you",
+    "skill": null,
+    "active": "you",
+    "actors": [
+      "you"
+    ],
+    "options": [
+      [
+        "fire",
+        false
+      ],
+      [
+        "tea",
+        true
+      ],
+      [
+        "health",
+        true
+      ],
+      [
+        "holyWater",
+        true
+      ],
+      [
+        "food",
+        true
+      ]
+    ]
+  },
+  "errors": []
+}

@@ -1,0 +1,104 @@
+{
+  "key": "foe:mob-q-tale-big",
+  "mode": "idle",
+  "trace": [
+    {
+      "ms": 41,
+      "frame": 0,
+      "canvas": [
+        "60.6509px",
+        "1.04063px",
+        "137.579px",
+        "137.579px"
+      ],
+      "hp": 8400,
+      "foe": "idle"
+    },
+    {
+      "ms": 363,
+      "frame": 1,
+      "canvas": [
+        "60.6509px",
+        "1.04063px",
+        "137.579px",
+        "137.579px"
+      ],
+      "hp": 8400,
+      "foe": "idle"
+    },
+    {
+      "ms": 669,
+      "frame": 2,
+      "canvas": [
+        "60.6509px",
+        "1.04063px",
+        "137.579px",
+        "137.579px"
+      ],
+      "hp": 8400,
+      "foe": "idle"
+    },
+    {
+      "ms": 970,
+      "frame": 3,
+      "canvas": [
+        "60.6509px",
+        "1.04063px",
+        "137.579px",
+        "137.579px"
+      ],
+      "hp": 8400,
+      "foe": "idle"
+    },
+    {
+      "ms": 1303,
+      "frame": 0,
+      "canvas": [
+        "60.6509px",
+        "1.04063px",
+        "137.579px",
+        "137.579px"
+      ],
+      "hp": 8400,
+      "foe": "idle"
+    }
+  ],
+  "done": true,
+  "maxGap": 179,
+  "src": "img/mob-q-tale-big.webp",
+  "after": 8400,
+  "browser": "131.0.6778.204",
+  "initial": {
+    "zone": "th",
+    "sp": "mob-q-tale-big",
+    "actorId": "you",
+    "skill": null,
+    "active": "you",
+    "actors": [
+      "you"
+    ],
+    "options": [
+      [
+        "fire",
+        false
+      ],
+      [
+        "tea",
+        true
+      ],
+      [
+        "health",
+        true
+      ],
+      [
+        "holyWater",
+        true
+      ],
+      [
+        "food",
+        true
+      ]
+    ]
+  },
+  "errors": []
+}

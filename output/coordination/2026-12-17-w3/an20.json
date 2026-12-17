@@ -1,0 +1,104 @@
+{
+  "key": "foe:spirit-woman-asia",
+  "mode": "idle",
+  "trace": [
+    {
+      "ms": 747,
+      "frame": 0,
+      "canvas": [
+        "52.0144px",
+        "-29.5668px",
+        "164.546px",
+        "164.546px"
+      ],
+      "hp": 20900,
+      "foe": "idle"
+    },
+    {
+      "ms": 1404,
+      "frame": 1,
+      "canvas": [
+        "52.0144px",
+        "-29.5668px",
+        "164.546px",
+        "164.546px"
+      ],
+      "hp": 20900,
+      "foe": "idle"
+    },
+    {
+      "ms": 1751,
+      "frame": 2,
+      "canvas": [
+        "52.0144px",
+        "-29.5668px",
+        "164.546px",
+        "164.546px"
+      ],
+      "hp": 20900,
+      "foe": "idle"
+    },
+    {
+      "ms": 1868,
+      "frame": 3,
+      "canvas": [
+        "52.0144px",
+        "-29.5668px",
+        "164.546px",
+        "164.546px"
+      ],
+      "hp": 20900,
+      "foe": "idle"
+    },
+    {
+      "ms": 2184,
+      "frame": 0,
+      "canvas": [
+        "52.0144px",
+        "-29.5668px",
+        "164.546px",
+        "164.546px"
+      ],
+      "hp": 20900,
+      "foe": "idle"
+    }
+  ],
+  "done": true,
+  "maxGap": 161,
+  "src": "img/Asia/spirit-woman-asia-v2.webp",
+  "after": 20900,
+  "browser": "131.0.6778.204",
+  "initial": {
+    "zone": "asia",
+    "sp": "spirit-woman",
+    "actorId": "you",
+    "skill": null,
+    "active": "you",
+    "actors": [
+      "you"
+    ],
+    "options": [
+      [
+        "fire",
+        false
+      ],
+      [
+        "tea",
+        true
+      ],
+      [
+        "health",
+        true
+      ],
+      [
+        "holyWater",
+        true
+      ],
+      [
+        "food",
+        true
+      ]
+    ]
+  },
+  "errors": []
+}

@@ -1,0 +1,104 @@
+{
+  "key": "foe:spirit-worker-asia",
+  "mode": "idle",
+  "trace": [
+    {
+      "ms": 208,
+      "frame": 0,
+      "canvas": [
+        "46.5369px",
+        "-28.4516px",
+        "164.575px",
+        "164.575px"
+      ],
+      "hp": 20900,
+      "foe": "idle"
+    },
+    {
+      "ms": 797,
+      "frame": 1,
+      "canvas": [
+        "46.5369px",
+        "-28.4516px",
+        "164.575px",
+        "164.575px"
+      ],
+      "hp": 20900,
+      "foe": "idle"
+    },
+    {
+      "ms": 1032,
+      "frame": 2,
+      "canvas": [
+        "46.5369px",
+        "-28.4516px",
+        "164.575px",
+        "164.575px"
+      ],
+      "hp": 20900,
+      "foe": "idle"
+    },
+    {
+      "ms": 1340,
+      "frame": 3,
+      "canvas": [
+        "46.5369px",
+        "-28.4516px",
+        "164.575px",
+        "164.575px"
+      ],
+      "hp": 20900,
+      "foe": "idle"
+    },
+    {
+      "ms": 1595,
+      "frame": 0,
+      "canvas": [
+        "46.5369px",
+        "-28.4516px",
+        "164.575px",
+        "164.575px"
+      ],
+      "hp": 20900,
+      "foe": "idle"
+    }
+  ],
+  "done": true,
+  "maxGap": 308,
+  "src": "img/Asia/spirit-worker-asia-v3.webp",
+  "after": 20900,
+  "browser": "131.0.6778.204",
+  "initial": {
+    "zone": "asia",
+    "sp": "spirit-worker",
+    "actorId": "you",
+    "skill": null,
+    "active": "you",
+    "actors": [
+      "you"
+    ],
+    "options": [
+      [
+        "fire",
+        false
+      ],
+      [
+        "tea",
+        true
+      ],
+      [
+        "health",
+        true
+      ],
+      [
+        "holyWater",
+        true
+      ],
+      [
+        "food",
+        true
+      ]
+    ]
+  },
+  "errors": []
+}

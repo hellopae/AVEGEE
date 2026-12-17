@@ -21684,6 +21684,1686 @@
           "loop": true
         }
       }
+    },
+    "foe:mob-bot:idle": {
+      "src": "img/foe-combat-v1/mob-bot/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 360,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            420,
+            260,
+            180,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:mob-bug:idle": {
+      "src": "img/foe-combat-v1/mob-bug/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 328,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:mob-q-tale-big:idle": {
+      "src": "img/foe-combat-v1/mob-q-tale-big/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 468,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:mob-q-tale:idle": {
+      "src": "img/foe-combat-v1/mob-q-tale/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 459,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:mob-q-debtor:idle": {
+      "src": "img/foe-combat-v1/mob-q-debtor/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 468,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:mob-q-collector:idle": {
+      "src": "img/foe-combat-v1/mob-q-collector/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 384,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:mob-q-ashsmoke-big:idle": {
+      "src": "img/foe-combat-v1/mob-q-ashsmoke-big/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 468,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:sword-practice-dummy:idle": {
+      "src": "img/foe-combat-v1/sword-practice-dummy/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 420,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            240,
+            300,
+            240,
+            300
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:spirit-worker-asia:idle": {
+      "src": "img/foe-combat-v1/spirit-worker-asia/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            580,
+            240,
+            140,
+            260
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:spirit-worker-west:idle": {
+      "src": "img/foe-combat-v1/spirit-worker-west/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            580,
+            240,
+            140,
+            260
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:spirit-worker-cyberhell:idle": {
+      "src": "img/foe-combat-v1/spirit-worker-cyberhell/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            580,
+            240,
+            140,
+            260
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:spirit-executive-asia:idle": {
+      "src": "img/foe-combat-v1/spirit-executive-asia/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            390,
+            310,
+            320,
+            300
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:spirit-executive-west:idle": {
+      "src": "img/foe-combat-v1/spirit-executive-west/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            390,
+            310,
+            320,
+            300
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:spirit-executive-cyberhell:idle": {
+      "src": "img/foe-combat-v1/spirit-executive-cyberhell/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            390,
+            310,
+            320,
+            300
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:spirit-officer-asia:idle": {
+      "src": "img/foe-combat-v1/spirit-officer-asia/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:spirit-officer-west:idle": {
+      "src": "img/foe-combat-v1/spirit-officer-west/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:spirit-officer-cyberhell:idle": {
+      "src": "img/foe-combat-v1/spirit-officer-cyberhell/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:spirit-business-th:idle": {
+      "src": "img/foe-combat-v1/spirit-business-th/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:spirit-business-asia:idle": {
+      "src": "img/foe-combat-v1/spirit-business-asia/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:spirit-business-west:idle": {
+      "src": "img/foe-combat-v1/spirit-business-west/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:spirit-business-cyberhell:idle": {
+      "src": "img/foe-combat-v1/spirit-business-cyberhell/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            640,
+            270,
+            140,
+            270
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:spirit-clerk-th:idle": {
+      "src": "img/foe-combat-v1/spirit-clerk-th/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            640,
+            270,
+            140,
+            270
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:spirit-clerk-asia:idle": {
+      "src": "img/foe-combat-v1/spirit-clerk-asia/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            640,
+            270,
+            140,
+            270
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:spirit-clerk-west:idle": {
+      "src": "img/foe-combat-v1/spirit-clerk-west/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            390,
+            290,
+            330,
+            290
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:spirit-clerk-cyberhell:idle": {
+      "src": "img/foe-combat-v1/spirit-clerk-cyberhell/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            390,
+            290,
+            330,
+            290
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:spirit-woman-th:idle": {
+      "src": "img/foe-combat-v1/spirit-woman-th/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            640,
+            270,
+            140,
+            270
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:spirit-woman-asia:idle": {
+      "src": "img/foe-combat-v1/spirit-woman-asia/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            680,
+            280,
+            140,
+            300
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:spirit-woman-west:idle": {
+      "src": "img/foe-combat-v1/spirit-woman-west/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            680,
+            280,
+            140,
+            300
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:spirit-woman-cyberhell:idle": {
+      "src": "img/foe-combat-v1/spirit-woman-cyberhell/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            680,
+            280,
+            140,
+            300
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:spirit-elder-woman-th:idle": {
+      "src": "img/foe-combat-v1/spirit-elder-woman-th/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            680,
+            280,
+            140,
+            300
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:spirit-elder-woman-asia:idle": {
+      "src": "img/foe-combat-v1/spirit-elder-woman-asia/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            680,
+            280,
+            140,
+            300
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:spirit-elder-woman-west:idle": {
+      "src": "img/foe-combat-v1/spirit-elder-woman-west/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            680,
+            280,
+            140,
+            300
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:spirit-elder-woman-cyberhell:idle": {
+      "src": "img/foe-combat-v1/spirit-elder-woman-cyberhell/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            690,
+            340,
+            200,
+            360
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:spirit-girl-th:idle": {
+      "src": "img/foe-combat-v1/spirit-girl-th/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            640,
+            300,
+            150,
+            320
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:spirit-girl-asia:idle": {
+      "src": "img/foe-combat-v1/spirit-girl-asia/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            710,
+            320,
+            180,
+            330
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:spirit-girl-west:idle": {
+      "src": "img/foe-combat-v1/spirit-girl-west/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            720,
+            360,
+            210,
+            380
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:spirit-girl-cyberhell:idle": {
+      "src": "img/foe-combat-v1/spirit-girl-cyberhell/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            610,
+            290,
+            150,
+            310
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:spirit-cleric-asia:idle": {
+      "src": "img/foe-combat-v1/spirit-cleric-asia/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            760,
+            390,
+            230,
+            400
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:spirit-graduate-west:idle": {
+      "src": "img/foe-combat-v1/spirit-graduate-west/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            560,
+            260,
+            150,
+            260
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:soul-nun:idle": {
+      "src": "img/foe-combat-v1/soul-nun/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            520,
+            260,
+            210,
+            310
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:soul-star:idle": {
+      "src": "img/foe-combat-v1/soul-star/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            620,
+            250,
+            140,
+            260
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:soul-commander-asia:idle": {
+      "src": "img/foe-combat-v1/soul-commander-asia/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            400,
+            310,
+            370,
+            320
+          ],
+          "loop": true
+        }
+      }
+    },
+    "crew:th:taan:cast": {
+      "src": "img/crew-combat-v1/th/taan-cast.webp",
+      "frameWidth": 384,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        192,
+        484
+      ],
+      "bodyHeight": 331,
+      "face": 1,
+      "modes": {
+        "cast": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      },
+      "skill": "laborJudgment"
+    },
+    "crew:th:dam:cast": {
+      "src": "img/crew-combat-v1/th/dam-cast.webp",
+      "frameWidth": 384,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        192,
+        484
+      ],
+      "bodyHeight": 355,
+      "face": 1,
+      "modes": {
+        "cast": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      },
+      "skill": "shadowCleaver"
+    },
+    "crew:th:guard:cast": {
+      "src": "img/crew-combat-v1/th/guard-cast.webp",
+      "frameWidth": 384,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        192,
+        484
+      ],
+      "bodyHeight": 380,
+      "face": 1,
+      "modes": {
+        "cast": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      },
+      "skill": "abyssGatebreaker"
+    },
+    "crew:asia:taan:cast": {
+      "src": "img/crew-combat-v1/asia/taan-cast.webp",
+      "frameWidth": 384,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        192,
+        484
+      ],
+      "bodyHeight": 334,
+      "face": 1,
+      "modes": {
+        "cast": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      },
+      "skill": "laborJudgment"
+    },
+    "crew:asia:dam:cast": {
+      "src": "img/crew-combat-v1/asia/dam-cast.webp",
+      "frameWidth": 384,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        192,
+        484
+      ],
+      "bodyHeight": 352,
+      "face": 1,
+      "modes": {
+        "cast": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      },
+      "skill": "shadowCleaver"
+    },
+    "crew:asia:guard:cast": {
+      "src": "img/crew-combat-v1/asia/guard-cast.webp",
+      "frameWidth": 640,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        320,
+        484
+      ],
+      "bodyHeight": 416,
+      "face": 1,
+      "modes": {
+        "cast": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      },
+      "skill": "abyssGatebreaker"
+    },
+    "crew:west:taan:cast": {
+      "src": "img/crew-combat-v1/west/taan-cast.webp",
+      "frameWidth": 384,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        192,
+        484
+      ],
+      "bodyHeight": 360,
+      "face": 1,
+      "modes": {
+        "cast": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            150,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      },
+      "skill": "laborJudgment"
+    },
+    "crew:west:dam:cast": {
+      "src": "img/crew-combat-v1/west/dam-cast.webp",
+      "frameWidth": 384,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        192,
+        484
+      ],
+      "bodyHeight": 376,
+      "face": 1,
+      "modes": {
+        "cast": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            150,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      },
+      "skill": "shadowCleaver"
+    },
+    "crew:west:guard:cast": {
+      "src": "img/crew-combat-v1/west/guard-cast.webp",
+      "frameWidth": 384,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        192,
+        484
+      ],
+      "bodyHeight": 326,
+      "face": 1,
+      "modes": {
+        "cast": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            150,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      },
+      "skill": "abyssGatebreaker"
+    },
+    "crew:cyberhell:taan:cast": {
+      "src": "img/crew-combat-v1/cyberhell/taan-cast.webp",
+      "frameWidth": 384,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        192,
+        484
+      ],
+      "bodyHeight": 329,
+      "face": 1,
+      "modes": {
+        "cast": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            150,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      },
+      "skill": "laborJudgment"
+    },
+    "crew:cyberhell:dam:cast": {
+      "src": "img/crew-combat-v1/cyberhell/dam-cast.webp",
+      "frameWidth": 384,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        192,
+        484
+      ],
+      "bodyHeight": 389,
+      "face": 1,
+      "modes": {
+        "cast": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            150,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      },
+      "skill": "shadowCleaver"
+    },
+    "crew:cyberhell:guard:cast": {
+      "src": "img/crew-combat-v1/cyberhell/guard-cast.webp",
+      "frameWidth": 448,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        224,
+        484
+      ],
+      "bodyHeight": 374,
+      "face": 1,
+      "modes": {
+        "cast": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            140,
+            140,
+            110,
+            150,
+            110,
+            150
+          ],
+          "contact": 3
+        }
+      },
+      "skill": "abyssGatebreaker"
     }
   }
 }

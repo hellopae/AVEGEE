@@ -1,0 +1,302 @@
+{
+  "foe:spirit-woman-asia:idle": {
+    "key": "foe:spirit-woman-asia:idle",
+    "stem": "spirit-woman-asia",
+    "path": "img/foe-combat-v1/spirit-woman-asia/idle.webp",
+    "src": "img/foe-combat-v1/spirit-woman-asia/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "cols": 4,
+    "rows": 1,
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          680,
+          280,
+          140,
+          300
+        ],
+        "loop": true
+      }
+    },
+    "standing": "img/Asia/spirit-woman-asia-v2.webp",
+    "attack": "img/foe-combat-v1/spirit-woman-asia/attack.webp",
+    "frame0Bottom": 484
+  },
+  "foe:spirit-woman-west:idle": {
+    "key": "foe:spirit-woman-west:idle",
+    "stem": "spirit-woman-west",
+    "path": "img/foe-combat-v1/spirit-woman-west/idle.webp",
+    "src": "img/foe-combat-v1/spirit-woman-west/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "cols": 4,
+    "rows": 1,
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          680,
+          280,
+          140,
+          300
+        ],
+        "loop": true
+      }
+    },
+    "standing": "img/West/spirit-woman-west-v2.webp",
+    "attack": "img/foe-combat-v1/spirit-woman-west/attack.webp",
+    "frame0Bottom": 484
+  },
+  "foe:spirit-woman-cyberhell:idle": {
+    "key": "foe:spirit-woman-cyberhell:idle",
+    "stem": "spirit-woman-cyberhell",
+    "path": "img/foe-combat-v1/spirit-woman-cyberhell/idle.webp",
+    "src": "img/foe-combat-v1/spirit-woman-cyberhell/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "cols": 4,
+    "rows": 1,
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          680,
+          280,
+          140,
+          300
+        ],
+        "loop": true
+      }
+    },
+    "standing": "img/CyberHell/spirit-woman-cyberhell-v2.webp",
+    "attack": "img/foe-combat-v1/spirit-woman-cyberhell/attack.webp",
+    "frame0Bottom": 484
+  },
+  "foe:spirit-elder-woman-th:idle": {
+    "key": "foe:spirit-elder-woman-th:idle",
+    "stem": "spirit-elder-woman-th",
+    "path": "img/foe-combat-v1/spirit-elder-woman-th/idle.webp",
+    "src": "img/foe-combat-v1/spirit-elder-woman-th/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "cols": 4,
+    "rows": 1,
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          680,
+          280,
+          140,
+          300
+        ],
+        "loop": true
+      }
+    },
+    "standing": "img/Thai/spirit-elder-woman-th-v2.webp",
+    "attack": "img/foe-combat-v1/spirit-elder-woman-th/attack.webp",
+    "frame0Bottom": 484
+  },
+  "foe:spirit-elder-woman-asia:idle": {
+    "key": "foe:spirit-elder-woman-asia:idle",
+    "stem": "spirit-elder-woman-asia",
+    "path": "img/foe-combat-v1/spirit-elder-woman-asia/idle.webp",
+    "src": "img/foe-combat-v1/spirit-elder-woman-asia/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "cols": 4,
+    "rows": 1,
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          680,
+          280,
+          140,
+          300
+        ],
+        "loop": true
+      }
+    },
+    "standing": "img/Asia/spirit-elder-woman-asia-v2.webp",
+    "attack": "img/foe-combat-v1/spirit-elder-woman-asia/attack.webp",
+    "frame0Bottom": 484
+  },
+  "foe:spirit-elder-woman-west:idle": {
+    "key": "foe:spirit-elder-woman-west:idle",
+    "stem": "spirit-elder-woman-west",
+    "path": "img/foe-combat-v1/spirit-elder-woman-west/idle.webp",
+    "src": "img/foe-combat-v1/spirit-elder-woman-west/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "cols": 4,
+    "rows": 1,
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          680,
+          280,
+          140,
+          300
+        ],
+        "loop": true
+      }
+    },
+    "standing": "img/West/spirit-elder-woman-west-v2.webp",
+    "attack": "img/foe-combat-v1/spirit-elder-woman-west/attack.webp",
+    "frame0Bottom": 485
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "key": "foe:spirit-graduate-west",
+  "mode": "idle",
+  "trace": [
+    {
+      "ms": 289,
+      "frame": 0,
+      "canvas": [
+        "51.604px",
+        "-28.3349px",
+        "163.916px",
+        "163.916px"
+      ],
+      "hp": 23500,
+      "foe": "idle"
+    },
+    {
+      "ms": 744,
+      "frame": 1,
+      "canvas": [
+        "51.604px",
+        "-28.3349px",
+        "163.916px",
+        "163.916px"
+      ],
+      "hp": 23500,
+      "foe": "idle"
+    },
+    {
+      "ms": 1011,
+      "frame": 2,
+      "canvas": [
+        "51.604px",
+        "-28.3349px",
+        "163.916px",
+        "163.916px"
+      ],
+      "hp": 23500,
+      "foe": "idle"
+    },
+    {
+      "ms": 1151,
+      "frame": 3,
+      "canvas": [
+        "51.604px",
+        "-28.3349px",
+        "163.916px",
+        "163.916px"
+      ],
+      "hp": 23500,
+      "foe": "idle"
+    },
+    {
+      "ms": 1421,
+      "frame": 0,
+      "canvas": [
+        "51.604px",
+        "-28.3349px",
+        "163.916px",
+        "163.916px"
+      ],
+      "hp": 23500,
+      "foe": "idle"
+    }
+  ],
+  "done": true,
+  "maxGap": 197,
+  "src": "img/West/spirit-graduate-west-v3.webp",
+  "after": 23500,
+  "browser": "131.0.6778.204",
+  "initial": {
+    "zone": "west",
+    "sp": "spirit-graduate",
+    "actorId": "you",
+    "skill": null,
+    "active": "you",
+    "actors": [
+      "you"
+    ],
+    "options": [
+      [
+        "fire",
+        false
+      ],
+      [
+        "tea",
+        true
+      ],
+      [
+        "health",
+        true
+      ],
+      [
+        "holyWater",
+        true
+      ],
+      [
+        "food",
+        true
+      ]
+    ]
+  },
+  "errors": []
+}

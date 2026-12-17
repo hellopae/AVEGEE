@@ -1,0 +1,350 @@
+{
+  "crew:th:taan:cast": {
+    "key": "crew:th:taan",
+    "stem": "taan",
+    "path": "img/crew-combat-v1/th/taan-cast.webp",
+    "src": "img/crew-combat-v1/th/taan-cast.webp",
+    "grid": [
+      3,
+      2
+    ],
+    "cell": [
+      384,
+      512
+    ],
+    "cols": 3,
+    "rows": 2,
+    "frameWidth": 384,
+    "frameHeight": 512,
+    "anchor": [
+      192,
+      484
+    ],
+    "bodyHeight": 331,
+    "face": 1,
+    "facing": "right",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "contact": 3,
+    "modes": {
+      "cast": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          90,
+          100,
+          120,
+          100,
+          140
+        ],
+        "contact": 3
+      }
+    },
+    "standing": "img/crew-taan.webp",
+    "attackReference": "img/crew-combat-v1/th/taan.webp",
+    "attackMirrored": false
+  },
+  "crew:th:dam:cast": {
+    "key": "crew:th:dam",
+    "stem": "dam",
+    "path": "img/crew-combat-v1/th/dam-cast.webp",
+    "src": "img/crew-combat-v1/th/dam-cast.webp",
+    "grid": [
+      3,
+      2
+    ],
+    "cell": [
+      384,
+      512
+    ],
+    "cols": 3,
+    "rows": 2,
+    "frameWidth": 384,
+    "frameHeight": 512,
+    "anchor": [
+      192,
+      484
+    ],
+    "bodyHeight": 355,
+    "face": 1,
+    "facing": "right",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "contact": 3,
+    "modes": {
+      "cast": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          90,
+          100,
+          120,
+          100,
+          140
+        ],
+        "contact": 3
+      }
+    },
+    "standing": "img/crew-dam.webp",
+    "attackReference": "img/crew-combat-v1/th/dam.webp",
+    "attackMirrored": false
+  },
+  "crew:th:guard:cast": {
+    "key": "crew:th:guard",
+    "stem": "guard",
+    "path": "img/crew-combat-v1/th/guard-cast.webp",
+    "src": "img/crew-combat-v1/th/guard-cast.webp",
+    "grid": [
+      3,
+      2
+    ],
+    "cell": [
+      384,
+      512
+    ],
+    "cols": 3,
+    "rows": 2,
+    "frameWidth": 384,
+    "frameHeight": 512,
+    "anchor": [
+      192,
+      484
+    ],
+    "bodyHeight": 380,
+    "face": 1,
+    "facing": "right",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "contact": 3,
+    "modes": {
+      "cast": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          90,
+          100,
+          120,
+          100,
+          140
+        ],
+        "contact": 3
+      }
+    },
+    "standing": "img/crew-guard-v2.webp",
+    "attackReference": "img/crew-combat-v1/th/guard.webp",
+    "attackMirrored": false
+  },
+  "crew:asia:taan:cast": {
+    "key": "crew:asia:taan",
+    "stem": "taan",
+    "path": "img/crew-combat-v1/asia/taan-cast.webp",
+    "src": "img/crew-combat-v1/asia/taan-cast.webp",
+    "grid": [
+      3,
+      2
+    ],
+    "cell": [
+      384,
+      512
+    ],
+    "cols": 3,
+    "rows": 2,
+    "frameWidth": 384,
+    "frameHeight": 512,
+    "anchor": [
+      192,
+      484
+    ],
+    "bodyHeight": 334,
+    "face": 1,
+    "facing": "right",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "contact": 3,
+    "modes": {
+      "cast": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          90,
+          100,
+          120,
+          100,
+          140
+        ],
+        "contact": 3
+      }
+    },
+    "standing": "img/Asia/crew-taan-asia.webp",
+    "attackReference": "img/crew-combat-v1/asia/taan.webp",
+    "attackMirrored": false
+  },
+  "crew:asia:dam:cast": {
+    "key": "crew:asia:dam",
+    "stem": "dam",
+    "path": "img/crew-combat-v1/asia/dam-cast.webp",
+    "src": "img/crew-combat-v1/asia/dam-cast.webp",
+    "grid": [
+      3,
+      2
+    ],
+    "cell": [
+      384,
+      512
+    ],
+    "cols": 3,
+    "rows": 2,
+    "frameWidth": 384,
+    "frameHeight": 512,
+    "anchor": [
+      192,
+      484
+    ],
+    "bodyHeight": 352,
+    "face": 1,
+    "facing": "right",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "contact": 3,
+    "modes": {
+      "cast": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          90,
+          100,
+          120,
+          100,
+          140
+        ],
+        "contact": 3
+      }
+    },
+    "standing": "img/Asia/crew-dam-asia.webp",
+    "attackReference": "img/crew-combat-v1/asia/dam.webp",
+    "attackMirrored": false
+  },
+  "crew:asia:guard:cast": {
+    "key": "crew:asia:guard",
+    "stem": "guard",
+    "path": "img/crew-combat-v1/asia/guard-cast.webp",
+    "src": "img/crew-combat-v1/asia/guard-cast.webp",
+    "grid": [
+      3,
+      2
+    ],
+    "cell": [
+      640,
+      512
+    ],
+    "cols": 3,
+    "rows": 2,
+    "frameWidth": 640,
+    "frameHeight": 512,
+    "anchor": [
+      320,
+      484
+    ],
+    "bodyHeight": 416,
+    "face": 1,
+    "facing": "right",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "contact": 3,
+    "modes": {
+      "cast": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          90,
+          100,
+          120,
+          100,
+          140
+        ],
+        "contact": 3
+      }
+    },
+    "standing": "img/Asia/crew-guard-asia-v2.webp",
+    "attackReference": "img/foe-combat-v1/boss-guanyu-asia/attack.webp",
+    "attackMirrored": true
+  }
+}

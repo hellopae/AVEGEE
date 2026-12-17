@@ -1,0 +1,104 @@
+{
+  "key": "foe:spirit-elder-woman-cyberhell",
+  "mode": "idle",
+  "trace": [
+    {
+      "ms": 756,
+      "frame": 0,
+      "canvas": [
+        "44.4427px",
+        "-24.7933px",
+        "164.241px",
+        "164.241px"
+      ],
+      "hp": 78000,
+      "foe": "idle"
+    },
+    {
+      "ms": 1513,
+      "frame": 1,
+      "canvas": [
+        "44.4427px",
+        "-24.7933px",
+        "164.241px",
+        "164.241px"
+      ],
+      "hp": 78000,
+      "foe": "idle"
+    },
+    {
+      "ms": 1729,
+      "frame": 2,
+      "canvas": [
+        "44.4427px",
+        "-24.7933px",
+        "164.241px",
+        "164.241px"
+      ],
+      "hp": 78000,
+      "foe": "idle"
+    },
+    {
+      "ms": 1924,
+      "frame": 3,
+      "canvas": [
+        "44.4427px",
+        "-24.7933px",
+        "164.241px",
+        "164.241px"
+      ],
+      "hp": 78000,
+      "foe": "idle"
+    },
+    {
+      "ms": 2275,
+      "frame": 0,
+      "canvas": [
+        "44.4427px",
+        "-24.7933px",
+        "164.241px",
+        "164.241px"
+      ],
+      "hp": 78000,
+      "foe": "idle"
+    }
+  ],
+  "done": true,
+  "maxGap": 185,
+  "src": "img/CyberHell/spirit-elder-woman-cyberhell-v2.webp",
+  "after": 78000,
+  "browser": "131.0.6778.204",
+  "initial": {
+    "zone": "cyberhell",
+    "sp": "spirit-elder-woman",
+    "actorId": "you",
+    "skill": null,
+    "active": "you",
+    "actors": [
+      "you"
+    ],
+    "options": [
+      [
+        "fire",
+        false
+      ],
+      [
+        "tea",
+        true
+      ],
+      [
+        "health",
+        true
+      ],
+      [
+        "holyWater",
+        true
+      ],
+      [
+        "food",
+        true
+      ]
+    ]
+  },
+  "errors": []
+}
