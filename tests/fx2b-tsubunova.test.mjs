@@ -17,6 +17,7 @@ const B_MOVES = {
   ryujin:'fx-tn-tide', jormungandr:'fx-tn-tide', tailTide:'fx-tn-tide', wrathTide:'fx-tn-tide',
   lupin:'fx-tn-night', threeShadows:'fx-tn-night', batStorm:'fx-tn-night', lanternNight:'fx-tn-night',
   lucifer:'fx-tn-holy', eirlin:'fx-tn-holy',
+  palmFromThrone:'fx-tn-holy',   // PT1: added later, owner OK 18 Dec
 };
 const HELPERS = ['ryujin', 'jormungandr', 'lupin', 'lucifer', 'eirlin'];   // lamp helpers (summoner keys): their move id is the helper key
 
@@ -52,7 +53,7 @@ test('FX2b: MOVE_FLIP binds every group move to its sheet, and each is a move th
     assert.ok(!['fire', 'blade', 'impact', 'earth', 'wind', 'blood'].includes(ultimateStyles[move].theme), `${move} theme ${ultimateStyles[move].theme}`);
   }
   // the moves looked at in the battle and NOT given a flipbook (reasons in the FX2b report)
-  for (const skipped of ['karmaFracture', 'palmFromThrone']) assert.ok(!(skipped in MOVE_FLIP), skipped);
+  for (const skipped of ['karmaFracture']) assert.ok(!(skipped in MOVE_FLIP), skipped);   // PT1: palmFromThrone left this list (owner OK 18 Dec 2569) - it has the holy halo now
   // FX2a bindings are untouched
   assert.equal(MOVE_FLIP.lockOn, 'fx-tn-sealcircle'); assert.equal(MOVE_FLIP.sealPress, 'fx-tn-sealgold'); assert.equal(MOVE_FLIP.thor, 'fx-tn-stormorb'); assert.equal(MOVE_FLIP.overdueSeal, 'fx-tn-icecrystal');
   // the violet sheet is only for the violet lightning, the teal one for the restore
@@ -66,6 +67,8 @@ test('FX2b: prepareFlipbooks fetches only the sheets of the named moves, once ea
   assert.deepEqual(prepareFlipbooks(['restoreBackup']), ['fx-tn-grid'], 'revokeBolt would be the violet one, restoreBackup the teal one');
   assert.deepEqual(prepareFlipbooks(['ryujin', 'wrathTide', 'tailTide', 'jormungandr']), ['fx-tn-tide']);
   assert.deepEqual(prepareFlipbooks(['lupin', 'lucifer']).sort(), ['fx-tn-holy', 'fx-tn-night']);
+  assert.deepEqual(prepareFlipbooks(['palmFromThrone']), [], 'the holy sheet is already asked for (lucifer), one request for all its moves');
+  assert.equal(MOVE_FLIP.palmFromThrone, 'fx-tn-holy');
 });
 
 test('FX2b: the group sheets sit on the same engine as FX2a (flipbook() via moveFlip, one FLIP_PLACE entry per sheet) - no second loader', () => {

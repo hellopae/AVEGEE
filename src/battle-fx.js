@@ -99,6 +99,7 @@ export const MOVE_FLIP = Object.freeze({
   ryujin:'fx-tn-tide', jormungandr:'fx-tn-tide', tailTide:'fx-tn-tide', wrathTide:'fx-tn-tide',
   lupin:'fx-tn-night', threeShadows:'fx-tn-night', batStorm:'fx-tn-night', lanternNight:'fx-tn-night',
   lucifer:'fx-tn-holy', eirlin:'fx-tn-holy',
+  palmFromThrone:'fx-tn-holy',   // PT1 (18 Dec 2569, owner OK): Lord Yama's one palm from the throne - the golden halo of the holy sheet on the one it falls on (same placement as lucifer / eirlin)
 });
 const flipAsked = new Set();
 export function prepareFlipbooks(moveIds) {
