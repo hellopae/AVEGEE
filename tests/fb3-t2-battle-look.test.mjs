@@ -37,10 +37,11 @@ test('BT2: planFoeSize gives the VISIBLE part the tier height, caps wide picture
   for (const bad of [{box:null}, {box:{w:0, h:.5}}, {box:{w:.5, h:.5}, aspect:0}, {box:{w:.5, h:.5}, aspect:1, adultVis:0}])
     assert.equal(planFoeSize({adultVis:100, units:1, aspect:1, ...bad}), null);
 });
-test('EV12: Khun Phaen is as tall as Boon or Kan within 5 %', () => {
+test('EV12 / T3 BT1: Khun Phaen is as tall as the adult team (Kan = 1.0) within 5 %, never shorter than Boon', () => {
   const boon = BATTLE_TRIM.boon, kan = 1;
   assert.equal(foeUnits('img/z1-events/boss-khunphaen-th.webp', {boss:true}), KHUNPHAEN_UNITS);
-  for (const ref of [boon, kan]) assert.ok(Math.abs(KHUNPHAEN_UNITS / ref - 1) <= .05, `${KHUNPHAEN_UNITS} vs ${ref}`);
+  assert.ok(Math.abs(KHUNPHAEN_UNITS / kan - 1) <= .05, `${KHUNPHAEN_UNITS} vs Kan ${kan}`);
+  assert.ok(KHUNPHAEN_UNITS >= boon, 'the owner (17 Dec) saw him smaller than the team: never below the smallest adult');
 });
 test('BT7: Boon and Nira are trimmed on the battle stage only; the other teammates and the map keep their sizes', () => {
   assert.equal(battleTrim('boon'), .93); assert.equal(battleTrim('crew-boon'), .93); assert.equal(battleTrim('th:boon'), .93);

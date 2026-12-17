@@ -20,8 +20,10 @@ export const FOE_TIER = Object.freeze({
 });
 /** Wide pictures (crouching, floating hair, snakes): never wider than this many times the tier height. */
 export const FOE_MAX_ASPECT = 1.5;
-/** Khun Phaen is "an ordinary man" (EV12): the same height as Boon (0.93) and Kan (1.00) within 5 % of both. */
-export const KHUNPHAEN_UNITS = 0.965;
+/** Khun Phaen is "an ordinary man" (EV12). At .965 he stood a head below the team on the stage (owner 17 Dec, BT1: "a little small - as big as the Yomathat team").
+ *  1.04 = a touch above the adult unit of the team (Kan / Dam / Plerng / Taan = 1.0): measured on the Thai court with the 5-member team his visible height is 0.120 of the stage height
+ *  against 0.115 for Kan / Plerng / Taan, 0.107 Boon, 0.098 Yama - the tallest figure of the team, still within 5 % of Kan, and far below the boss tier (Hanuman 1.65). */
+export const KHUNPHAEN_UNITS = 1.04;
 
 const SPECIAL = Object.freeze({
   'boss-frontier-th':FOE_TIER.bigBoss * 1.5,

@@ -50,7 +50,7 @@ test('FA2c 1: the arena hides the result button until the wait is over, repaints
 });
 
 test('FA2c 2: Khun Phaen is "an ordinary man" by the owner\'s EV12 rule - the same tier as before FA, smaller than the boss-tier Hanuman by design', () => {
-  assert.equal(KHUNPHAEN_UNITS, 0.965);
+  assert.equal(KHUNPHAEN_UNITS, 1.04);   // T3 BT1 (owner 17 Dec: too small next to the team): was 0.965
   assert.equal(foeUnits('img/z1-events/boss-khunphaen-th.webp', { boss:true }), KHUNPHAEN_UNITS);
   assert.ok(foeUnits('img/z1-events/boss-hanuman-th.webp', { boss:true }) > foeUnits('img/z1-events/boss-khunphaen-th.webp', { boss:true }) * 1.5);
   // the drawn sheets follow the standing picture's size (combat-sprites.js: scale = standing visible height / bodyHeight), so FA did not change his size
