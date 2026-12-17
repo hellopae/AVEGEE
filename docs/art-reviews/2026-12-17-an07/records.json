@@ -1,0 +1,157 @@
+{
+  "foe:boss-wukong-asia:idle": {
+    "stem": "boss-wukong-asia",
+    "src": "img/foe-combat-v1/boss-wukong-asia/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 366,
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:boss-ryujin-asia:idle": {
+    "stem": "boss-ryujin-asia",
+    "src": "img/foe-combat-v1/boss-ryujin-asia/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 370,
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:boss-jormungandr-west:idle": {
+    "stem": "boss-jormungandr-west",
+    "src": "img/foe-combat-v1/boss-jormungandr-west/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 404,
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:char-lupin:idle": {
+    "stem": "char-lupin",
+    "src": "img/foe-combat-v1/char-lupin/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 400,
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  },
+  "guide:home67:idle": {
+    "stem": "home67",
+    "src": "img/guide-combat-v1/home67/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 408,
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          460,
+          260,
+          140,
+          300
+        ],
+        "loop": true
+      }
+    }
+  }
+}
