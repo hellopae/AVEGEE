@@ -1,0 +1,296 @@
+{
+  "foe:spirit-worker-asia:idle": {
+    "key": "foe:spirit-worker-asia:idle",
+    "stem": "spirit-worker-asia",
+    "src": "img/foe-combat-v1/spirit-worker-asia/idle.webp",
+    "path": "img/foe-combat-v1/spirit-worker-asia/idle.webp",
+    "standing": "img/Asia/spirit-worker-asia-v3.webp",
+    "attack": "img/foe-combat-v1/spirit-worker-asia/attack.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          580,
+          240,
+          140,
+          260
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:spirit-worker-west:idle": {
+    "key": "foe:spirit-worker-west:idle",
+    "stem": "spirit-worker-west",
+    "src": "img/foe-combat-v1/spirit-worker-west/idle.webp",
+    "path": "img/foe-combat-v1/spirit-worker-west/idle.webp",
+    "standing": "img/West/spirit-worker-west-v3.webp",
+    "attack": "img/foe-combat-v1/spirit-worker-west/attack.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          580,
+          240,
+          140,
+          260
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:spirit-worker-cyberhell:idle": {
+    "key": "foe:spirit-worker-cyberhell:idle",
+    "stem": "spirit-worker-cyberhell",
+    "src": "img/foe-combat-v1/spirit-worker-cyberhell/idle.webp",
+    "path": "img/foe-combat-v1/spirit-worker-cyberhell/idle.webp",
+    "standing": "img/CyberHell/spirit-worker-cyberhell-v3.webp",
+    "attack": "img/foe-combat-v1/spirit-worker-cyberhell/attack.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          580,
+          240,
+          140,
+          260
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:spirit-executive-asia:idle": {
+    "key": "foe:spirit-executive-asia:idle",
+    "stem": "spirit-executive-asia",
+    "src": "img/foe-combat-v1/spirit-executive-asia/idle.webp",
+    "path": "img/foe-combat-v1/spirit-executive-asia/idle.webp",
+    "standing": "img/Asia/spirit-executive-asia-v2.webp",
+    "attack": "img/foe-combat-v1/spirit-executive-asia/attack.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          390,
+          310,
+          320,
+          300
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:spirit-executive-west:idle": {
+    "key": "foe:spirit-executive-west:idle",
+    "stem": "spirit-executive-west",
+    "src": "img/foe-combat-v1/spirit-executive-west/idle.webp",
+    "path": "img/foe-combat-v1/spirit-executive-west/idle.webp",
+    "standing": "img/West/spirit-executive-west-v2.webp",
+    "attack": "img/foe-combat-v1/spirit-executive-west/attack.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          390,
+          310,
+          320,
+          300
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:spirit-executive-cyberhell:idle": {
+    "key": "foe:spirit-executive-cyberhell:idle",
+    "stem": "spirit-executive-cyberhell",
+    "src": "img/foe-combat-v1/spirit-executive-cyberhell/idle.webp",
+    "path": "img/foe-combat-v1/spirit-executive-cyberhell/idle.webp",
+    "standing": "img/CyberHell/spirit-executive-cyberhell-v2.webp",
+    "attack": "img/foe-combat-v1/spirit-executive-cyberhell/attack.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          390,
+          310,
+          320,
+          300
+        ],
+        "loop": true
+      }
+    }
+  }
+}
