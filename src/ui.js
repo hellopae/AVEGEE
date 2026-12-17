@@ -185,7 +185,7 @@ const heroAtk = () => artUrl('hero-yama-atk') || heroFace();
  *  ตรวจว่ามีไฟล์จริงด้วยการโหลดลองครั้งเดียว (ไม่ยิง 404 ซ้ำทุกครั้งที่วาดฉาก) */
 const BOSS_PROFILE_ART = { west:'img/West/hero-boss-west-profile.webp' };
 const bossProfileOk = {};
-for (const [z, src] of Object.entries(BOSS_PROFILE_ART)) { const im = new Image(); im.onload = () => { bossProfileOk[z] = true; }; im.src = src; }
+if (!isDemo) for (const [z, src] of Object.entries(BOSS_PROFILE_ART)) { const im = new Image(); im.onload = () => { bossProfileOk[z] = true; }; im.src = src; }
 const bossProfileOverride = (sp, zone) => sp === 'hero-boss' && bossProfileOk[zone] ? BOSS_PROFILE_ART[zone] : null;
 const heroCry = () => artUrl('hero-yama-cry') || heroFace();
 { const u = artUrl('hero-yama-atk'); if (u) new Image().src = u; }
@@ -7054,9 +7054,9 @@ const bagOutfitIcons = {
   west:'img/item-outfit-west-l4b.webp',
   cyberhell:'img/item-outfit-cyberhell-v3.webp'
 };
-function outfitCards() {
+function outfitCards(zones = ZONES) {
   const en = getLang() === 'en';
-  return ZONES.map(z => {
+  return zones.map(z => {
     const why = g.outfitWhy(z.k), lock = !!why, here = (g.outfit || 'th') === z.k;
     const icon = bagOutfitIcons[z.k];
     const name = en ? z.k === 'th' ? 'Suvarnabhumi' : z.k === 'asia' ? 'East' : z.k === 'west' ? 'West' : 'Network Hell' : 'ชุด' + z.name.replace(/^โซน/, '');
@@ -7074,7 +7074,7 @@ function outfitCards() {
 const weaponImg = (id, attrs = '') =>
   `<img src="${weaponIconSrc(id)}" alt="${esc(t(`weapon.${id}.name`))}" ${attrs} onerror="this.onerror=null;this.src='${placeholderSrc('🗡️')}'">`;
 /** การ์ดอาวุธในกระเป๋า — หน้าตาเดียวกับการ์ดชุด: ล็อก/เก็บอยู่/กำลังถือ + ปุ่มสวม·ถอด */
-function weaponCards() {
+function weaponCards(ids) {
   const eq = g.weapons?.equipped || null;
   const comparison = id => {
     if (id === eq) return '';
@@ -7086,7 +7086,7 @@ function weaponCards() {
     <div class="bag-equip-art"><img src="${baseSwordIconSrc}" alt="" loading="lazy"></div>
     <div class="bag-equip-actions">${comparison(null)}
     ${eq ? `<button class="sm" data-bag-weapon="">${esc(t('weapon.unequip'))}</button>` : `<span class="bag-equipped">${esc(t('weapon.on'))}</span>`}</div></article>`;
-  const cards = Object.keys(WEAPONS).map(id => {
+  const cards = ids.map(id => {
     const owned = !!g.weapons?.owned?.[id], on = eq === id, zone = ZONES.find(z => z.k === WEAPONS[id].zone);
     return `<article class="bag-equipment${on ? ' selected' : ''}${owned ? '' : ' locked'}">
       <b>${esc(t(`weapon.${id}.name`))}</b>
@@ -7222,9 +7222,9 @@ function openBag() {
       <div class="bag-inventory-grid">${itemCards}</div>
     </section>
     <section id="bag-panel-outfits" class="menu-panel" role="tabpanel" aria-labelledby="bag-tab-outfits" ${bagSection === 'outfits' ? '' : 'hidden'}>
-      <div class="bag-dressing">${bagEquipmentPreview()}<div class="bag-outfits">${outfitCards()}</div></div></section>
+      <div class="bag-dressing">${bagEquipmentPreview()}<div class="bag-outfits">${outfitCards(isDemo ? ZONES.filter(z => z.k === 'th') : ZONES)}</div></div></section>
     <section id="bag-panel-weapons" class="menu-panel" role="tabpanel" aria-labelledby="bag-tab-weapons" ${bagSection === 'weapons' ? '' : 'hidden'}>
-      <div class="bag-dressing">${bagEquipmentPreview(true)}<div class="bag-weapons">${weaponCards()}</div></div></section>
+      <div class="bag-dressing">${bagEquipmentPreview(true)}<div class="bag-weapons">${weaponCards(isDemo ? [] : Object.keys(WEAPONS))}</div></div></section>
     ${isDemo ? '' : `<section id="bag-panel-lamp" class="menu-panel" role="tabpanel" aria-labelledby="bag-tab-lamp" ${bagSection === 'lamp' ? '' : 'hidden'}>${lampTabHtml(treasures)}</section>`}
     </div>`, d => {
       const content = d.querySelector('.bag-content');
