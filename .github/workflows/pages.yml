@@ -3,9 +3,11 @@
 #  Before 12 Nov 2569 Pages served the whole branch: 1,145 MB, over the 1 GB limit.)
 name: Deploy Pages
 
+# หยุด deploy อัตโนมัติเมื่อ push main ตั้งแต่ 17 ธ.ค. 2569 เพราะ Pages เกิน 1 GB
+# ตรวจงานที่เซิร์ฟเวอร์ 8942 + แจกผ่าน Steam แทน · เว็บที่ขึ้นอยู่แล้วเก็บไว้ (ห้าม Unpublish / ลบ environment)
+# ยังกดรันเองได้ที่ Actions > Deploy Pages > Run workflow
+# อ้างอิง: Output/Claudy/briefs/2026-12-17-avegee-demo-hosting-astra-plan.md หัวข้อ B4 (repo AGAPAE Agent)
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
