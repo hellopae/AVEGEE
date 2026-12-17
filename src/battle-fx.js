@@ -727,7 +727,7 @@ const WARM = TEX_KEYS;
 /** FX2a: one flipbook on one target of a move in MOVE_FLIP. `d` = that target's contact time, `duration` = the whole move. Skips quietly while the sheet is not loaded. */
 function moveFlip(tex, mv, t, d, duration) {
   const ch = t.h;
-  if (tex === 'fx-tn-icecrystal') flipbook(tex, { x:t.x, y:t.feet + ch * .12, w:ch * 2.4, h:ch * 2.4, ay:.76, dur:1100, delay:Math.max(0, d - 240), still:.55, a:kf([[0, 0], [.1, .8], [.85, .8], [1, 0]]) });   // grows from the feet, as Yama's ice seal does
+  if (tex === 'fx-tn-icecrystal') flipbook(tex, { x:t.x, y:t.feet + ch * .12, w:ch * 2.4, h:ch * 2.4, ay:.76, dur:1100, delay:Math.max(0, d - 240), still:.55, a:kf([[0, 0], [.1, .9], [.85, .9], [1, 0]]) });   // grows from the feet, as Yama's ice seal does
   else if (tex === 'fx-tn-sealcircle' || tex === 'fx-tn-sealgold') flipbook(tex, { x:t.x, y:t.feet, w:ch * 2.2, h:ch * 2.2, ay:.8, dur:1100, delay:Math.max(0, d - 300), still:.35, a:kf([[0, 0], [.12, .55], [.8, .55], [1, 0]]) });   // a glyph circle on the floor; .55 so the figure and the number stay readable through the ultimate's own rings
   else if (tex === 'fx-tn-stormorb') flipbook(tex, { x:t.x, y:t.y, w:ch * 2.2, h:ch * 2.2, ay:.5, dur:1000, delay:Math.max(0, d - 300), still:.4, a:kf([[0, 0], [.12, .65], [.8, .65], [1, 0]]) });   // the charge gathers on the target a beat before the bolt
 }
