@@ -1,0 +1,182 @@
+{
+  "foe:spirit-business-cyberhell:idle": {
+    "src": "img/foe-combat-v1/spirit-business-cyberhell/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          640,
+          270,
+          140,
+          270
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:spirit-clerk-th:idle": {
+    "src": "img/foe-combat-v1/spirit-clerk-th/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          640,
+          270,
+          140,
+          270
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:spirit-clerk-asia:idle": {
+    "src": "img/foe-combat-v1/spirit-clerk-asia/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          640,
+          270,
+          140,
+          270
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:spirit-clerk-west:idle": {
+    "src": "img/foe-combat-v1/spirit-clerk-west/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          390,
+          290,
+          330,
+          290
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:spirit-clerk-cyberhell:idle": {
+    "src": "img/foe-combat-v1/spirit-clerk-cyberhell/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          390,
+          290,
+          330,
+          290
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:spirit-woman-th:idle": {
+    "src": "img/foe-combat-v1/spirit-woman-th/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          640,
+          270,
+          140,
+          270
+        ],
+        "loop": true
+      }
+    }
+  }
+}
