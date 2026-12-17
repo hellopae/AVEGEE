@@ -1,0 +1,27 @@
+(node:73920) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Arrival matrix: 176 walked, 0 recovered at timeout
+✔ all stations in all four zones: both builders arrive for build and repair among other buildings (142651.203876ms)
+✔ blocked definition point plus mob: build and repair reach a walkable visible work point (1121.953509ms)
+✔ disconnected route recovers after 30 active seconds, preserving elapsed time on reload and pause (36561.368432ms)
+✔ escort suspends arrival, then releases the worker; battle help keeps the job owner (753.751601ms)
+✔ two builds approach concurrently and retain each owner and build-work render state (8397.256154ms)
+✔ Thai city quarry is reachable from the civic square before bounded recovery (656.955765ms)
+(node:73921) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ enabled towns use large city geometry and legacy zones retain their geometry when traveling (2358.474998ms)
+✔ พื้นเมืองและภาพจริงของโซนเดิมกันธารและให้เดินข้ามสะพานถึงจุดงาน (8281.898805ms)
+✔ ยักษ์เดินกลับจุดเฝ้าจากท่าเรือและขอบล่างในทุกโซน แล้วหยุดนิ่ง (143613.564808ms)
+✔ spawnMob เลือกเฉพาะจุดขอบล่างที่ findPath เชื่อมถึงจุดเฝ้า ทุกโซน (51507.708378ms)
+✔ ยักษ์ปราบปีศาจจากท่าเรือขวาแล้วกลับจุดเฝ้าในโซนไทยและบูรพา (14408.597553ms)
+✔ ยักษ์ snap จุดแวะขณะไล่ปีศาจที่เฟรม 16ms แล้วเดินถึงเป้าหมาย (2803.834177ms)
+✔ เซฟผังเก่าโซน 2–4 ย้ายผู้เล่น ของตก ยมทูต และยักษ์ครั้งเดียว (33.343406ms)
+✔ เซฟที่ยักษ์ยืนจุดเฝ้าเก่าย้ายมาจุดใหม่ทุกโซน (5.497608ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 224226.667976

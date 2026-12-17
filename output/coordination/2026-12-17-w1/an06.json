@@ -1,0 +1,146 @@
+{
+  "name": "an06",
+  "stem": "boss-frontier-west",
+  "action": "sipOfNight",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.6778.204 Safari/537.36",
+  "info": [
+    "foe-1",
+    "foe-1",
+    "you",
+    true,
+    []
+  ],
+  "frames": [
+    {
+      "ms": 140,
+      "id": "idle2",
+      "key": "boss:west:boss-frontier",
+      "card": 0,
+      "w": 127,
+      "h": 170
+    },
+    {
+      "ms": 280,
+      "id": "idle0",
+      "key": "boss:west:boss-frontier",
+      "card": 0,
+      "w": 127,
+      "h": 170
+    },
+    {
+      "ms": 630,
+      "id": "cast0",
+      "key": "boss:west:boss-frontier",
+      "card": 0,
+      "w": 127,
+      "h": 170
+    },
+    {
+      "ms": 770,
+      "id": "cast1",
+      "key": "boss:west:boss-frontier",
+      "card": 0,
+      "w": 127,
+      "h": 170
+    },
+    {
+      "ms": 910,
+      "id": "cast2",
+      "key": "boss:west:boss-frontier",
+      "card": 0,
+      "w": 127,
+      "h": 170
+    },
+    {
+      "ms": 1050,
+      "id": "cast3",
+      "key": "boss:west:boss-frontier",
+      "card": 0,
+      "w": 127,
+      "h": 170
+    },
+    {
+      "ms": 1260,
+      "id": "cast4",
+      "key": "boss:west:boss-frontier",
+      "card": 0,
+      "w": 128,
+      "h": 170
+    },
+    {
+      "ms": 1400,
+      "id": "cast5",
+      "key": "boss:west:boss-frontier",
+      "card": 0,
+      "w": 127,
+      "h": 170
+    },
+    {
+      "ms": 1610,
+      "id": "idle0",
+      "key": "boss:west:boss-frontier",
+      "card": 0,
+      "w": 127,
+      "h": 170
+    },
+    {
+      "ms": 2590,
+      "id": "idle1",
+      "key": "boss:west:boss-frontier",
+      "card": 0,
+      "w": 127,
+      "h": 170
+    }
+  ],
+  "skill": {
+    "phase": "use",
+    "foeId": "foe-1",
+    "skillId": "sipOfNight",
+    "name": "จิบไวน์ราตรี",
+    "text": "วาลดริก: \"ขออภัย ขอข้าจิบสักนิด\""
+  },
+  "bounds": {
+    "cast0": {
+      "x": -65,
+      "right": 134,
+      "base": 0,
+      "height": 342,
+      "hash": -1106174985
+    },
+    "cast1": {
+      "x": -72,
+      "right": 135,
+      "base": 0,
+      "height": 343,
+      "hash": 407063642
+    },
+    "cast2": {
+      "x": -58,
+      "right": 135,
+      "base": 0,
+      "height": 343,
+      "hash": -1212327298
+    },
+    "cast3": {
+      "x": -58,
+      "right": 134,
+      "base": 0,
+      "height": 344,
+      "hash": -1009526094
+    },
+    "cast4": {
+      "x": -58,
+      "right": 134,
+      "base": 0,
+      "height": 343,
+      "hash": 1282420032
+    },
+    "cast5": {
+      "x": -73,
+      "right": 136,
+      "base": 0,
+      "height": 342,
+      "hash": -2100089788
+    }
+  }
+}

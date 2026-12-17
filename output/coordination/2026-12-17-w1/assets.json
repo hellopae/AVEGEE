@@ -1,0 +1,1378 @@
+{
+  "foe:boss-hanuman-th:idle": {
+    "an": 1,
+    "src": "img/foe-combat-v1/boss-hanuman-th/idle.webp",
+    "sha256": "ad6cbb0c3f76f02214ac1785ecf0df7b725a84cabe74020c247f881933775c62",
+    "boundsRelativeToAnchorAlphaOver40": [
+      [
+        -147,
+        -359,
+        148,
+        0
+      ],
+      [
+        -147,
+        -362,
+        148,
+        1
+      ],
+      [
+        -147,
+        -363,
+        148,
+        0
+      ],
+      [
+        -147,
+        -363,
+        148,
+        1
+      ]
+    ],
+    "attack0": [
+      -147,
+      -359,
+      148,
+      1
+    ],
+    "deltaIdle0MinusAttack0": [
+      0,
+      0,
+      0,
+      -1
+    ]
+  },
+  "summon:kumanthong:idle": {
+    "an": 1,
+    "src": "img/summon-combat-v1/kumanthong/idle.webp",
+    "sha256": "15db6e4a5e89d29759970f92fe539a437cf96f5b84fb5d301b80c88aa23b0fa2",
+    "boundsRelativeToAnchorAlphaOver40": [
+      [
+        -140,
+        -400,
+        89,
+        -1
+      ],
+      [
+        -149,
+        -404,
+        88,
+        -1
+      ],
+      [
+        -158,
+        -406,
+        90,
+        0
+      ],
+      [
+        -144,
+        -406,
+        88,
+        0
+      ]
+    ],
+    "attack0": [
+      -142,
+      -400,
+      90,
+      0
+    ],
+    "deltaIdle0MinusAttack0": [
+      2,
+      0,
+      -1,
+      -1
+    ]
+  },
+  "foe:boss-khunphaen-th:idle": {
+    "an": 1,
+    "src": "img/foe-combat-v1/boss-khunphaen-th/idle.webp",
+    "sha256": "e1de526e307c15f9d17b0fe6aaba4cec123518814a658244d848cdc3a5722cee",
+    "boundsRelativeToAnchorAlphaOver40": [
+      [
+        -91,
+        -379,
+        137,
+        1
+      ],
+      [
+        -90,
+        -380,
+        141,
+        1
+      ],
+      [
+        -90,
+        -383,
+        143,
+        1
+      ],
+      [
+        -90,
+        -382,
+        138,
+        0
+      ]
+    ],
+    "attack0": [
+      -90,
+      -379,
+      134,
+      1
+    ],
+    "deltaIdle0MinusAttack0": [
+      -1,
+      0,
+      3,
+      0
+    ]
+  },
+  "foe:boss-guanyu-asia:idle": {
+    "an": 1,
+    "src": "img/foe-combat-v1/boss-guanyu-asia/idle.webp",
+    "sha256": "14cc3d0005fb86886f642d44f93d7e3590730368adbec9765c9c759b1aa165ab",
+    "boundsRelativeToAnchorAlphaOver40": [
+      [
+        -142,
+        -416,
+        151,
+        0
+      ],
+      [
+        -142,
+        -416,
+        150,
+        0
+      ],
+      [
+        -142,
+        -415,
+        153,
+        0
+      ],
+      [
+        -142,
+        -416,
+        156,
+        0
+      ]
+    ],
+    "attack0": [
+      -141,
+      -416,
+      146,
+      0
+    ],
+    "deltaIdle0MinusAttack0": [
+      -1,
+      0,
+      5,
+      0
+    ]
+  },
+  "foe:char-musashi-asia:idle": {
+    "an": 1,
+    "src": "img/foe-combat-v1/char-musashi-asia/idle.webp",
+    "sha256": "83219634601c79cb2ee0dc1e331a92604cddf974532de92536c377284e589ef5",
+    "boundsRelativeToAnchorAlphaOver40": [
+      [
+        -209,
+        -382,
+        109,
+        0
+      ],
+      [
+        -209,
+        -386,
+        110,
+        0
+      ],
+      [
+        -209,
+        -388,
+        119,
+        0
+      ],
+      [
+        -209,
+        -388,
+        112,
+        0
+      ]
+    ],
+    "attack0": [
+      -211,
+      -382,
+      109,
+      0
+    ],
+    "deltaIdle0MinusAttack0": [
+      2,
+      0,
+      0,
+      0
+    ]
+  },
+  "foe:mob-werewolf:idle": {
+    "an": 2,
+    "src": "img/foe-combat-v1/mob-werewolf/idle.webp",
+    "sha256": "9ee7380bd5daefab5096bb404d6b67bc63774f5f1cdc5e66ce5827f483e3c9d9",
+    "boundsRelativeToAnchorAlphaOver40": [
+      [
+        -156,
+        -366,
+        203,
+        0
+      ],
+      [
+        -156,
+        -370,
+        205,
+        0
+      ],
+      [
+        -156,
+        -372,
+        203,
+        0
+      ],
+      [
+        -156,
+        -372,
+        205,
+        0
+      ]
+    ],
+    "attack0": [
+      -156,
+      -366,
+      203,
+      0
+    ],
+    "deltaIdle0MinusAttack0": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "foe:mob-krahang:idle": {
+    "an": 2,
+    "src": "img/foe-combat-v1/mob-krahang/idle.webp",
+    "sha256": "9789bf0aa8cd21aa5f4c87b0b6ab5de792c022cb0af685675debf50b78de621f",
+    "boundsRelativeToAnchorAlphaOver40": [
+      [
+        -186,
+        -342,
+        180,
+        0
+      ],
+      [
+        -186,
+        -347,
+        178,
+        0
+      ],
+      [
+        -186,
+        -351,
+        178,
+        0
+      ],
+      [
+        -186,
+        -347,
+        179,
+        0
+      ]
+    ],
+    "attack0": [
+      -186,
+      -342,
+      180,
+      0
+    ],
+    "deltaIdle0MinusAttack0": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "foe:mob-pop:idle": {
+    "an": 2,
+    "src": "img/foe-combat-v1/mob-pop/idle.webp",
+    "sha256": "4a6bb3e797b6fdcb152e4e8c90a598decafea67d038d5ce08235edf2db784ce2",
+    "boundsRelativeToAnchorAlphaOver40": [
+      [
+        -182,
+        -348,
+        149,
+        0
+      ],
+      [
+        -182,
+        -354,
+        149,
+        0
+      ],
+      [
+        -182,
+        -355,
+        149,
+        0
+      ],
+      [
+        -182,
+        -353,
+        149,
+        0
+      ]
+    ],
+    "attack0": [
+      -182,
+      -348,
+      149,
+      0
+    ],
+    "deltaIdle0MinusAttack0": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "foe:mob-tanee:idle": {
+    "an": 2,
+    "src": "img/foe-combat-v1/mob-tanee/idle.webp",
+    "sha256": "6ee293b8949a4827fc0b77752aede32fa48f8b18fd012b72a1e948d45967d327",
+    "boundsRelativeToAnchorAlphaOver40": [
+      [
+        -75,
+        -392,
+        112,
+        0
+      ],
+      [
+        -75,
+        -399,
+        122,
+        -2
+      ],
+      [
+        -76,
+        -403,
+        126,
+        -4
+      ],
+      [
+        -75,
+        -399,
+        125,
+        -2
+      ]
+    ],
+    "attack0": [
+      -75,
+      -392,
+      112,
+      0
+    ],
+    "deltaIdle0MinusAttack0": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "foe:mob-gaki-asia:idle": {
+    "an": 2,
+    "src": "img/foe-combat-v1/mob-gaki-asia/idle.webp",
+    "sha256": "a8d5680f2a65d697495893ef5ade8dd5ceb8b322de7b919ca51ea6964b661b79",
+    "boundsRelativeToAnchorAlphaOver40": [
+      [
+        -213,
+        -369,
+        213,
+        0
+      ],
+      [
+        -213,
+        -375,
+        213,
+        0
+      ],
+      [
+        -213,
+        -379,
+        213,
+        0
+      ],
+      [
+        -213,
+        -375,
+        213,
+        0
+      ]
+    ],
+    "attack0": [
+      -213,
+      -369,
+      213,
+      0
+    ],
+    "deltaIdle0MinusAttack0": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "foe:spirit7:idle": {
+    "an": 2,
+    "src": "img/foe-combat-v1/spirit7/idle.webp",
+    "sha256": "f09715d2a23052ebf0aee76f1e0bb79ee3551f91b7f378b72ec086e4756179ef",
+    "boundsRelativeToAnchorAlphaOver40": [
+      [
+        -85,
+        -392,
+        81,
+        0
+      ],
+      [
+        -84,
+        -394,
+        80,
+        -3
+      ],
+      [
+        -83,
+        -398,
+        80,
+        -6
+      ],
+      [
+        -84,
+        -395,
+        80,
+        -3
+      ]
+    ],
+    "attack0": [
+      -85,
+      -392,
+      81,
+      0
+    ],
+    "deltaIdle0MinusAttack0": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "yama:th:cast": {
+    "an": 3,
+    "src": "img/yama-sword-v3/hero-yama-th-cast.webp",
+    "sha256": "13af165b11659ab2ca408b6f9bd22a6eb734cfc067bf3b20d52edea52733f724",
+    "boundsRelativeToAnchorAlphaOver40": [
+      [
+        -112,
+        -356,
+        163,
+        0
+      ],
+      [
+        -116,
+        -349,
+        117,
+        0
+      ],
+      [
+        -113,
+        -354,
+        134,
+        0
+      ],
+      [
+        -121,
+        -351,
+        215,
+        0
+      ],
+      [
+        -122,
+        -354,
+        181,
+        0
+      ],
+      [
+        -115,
+        -351,
+        160,
+        1
+      ]
+    ]
+  },
+  "crew:th:plerng:cast": {
+    "an": 3,
+    "src": "img/crew-combat-v1/th/plerng-cast.webp",
+    "sha256": "d2c76b315cd352310c4da625e40ace7da6eebd6372b5b89a974120ed3dd426e9",
+    "boundsRelativeToAnchorAlphaOver40": [
+      [
+        -109,
+        -397,
+        108,
+        1
+      ],
+      [
+        -109,
+        -396,
+        108,
+        1
+      ],
+      [
+        -108,
+        -396,
+        108,
+        1
+      ],
+      [
+        -109,
+        -396,
+        112,
+        0
+      ],
+      [
+        -109,
+        -397,
+        108,
+        0
+      ],
+      [
+        -108,
+        -397,
+        108,
+        0
+      ]
+    ]
+  },
+  "crew:th:kan:cast": {
+    "an": 3,
+    "src": "img/crew-combat-v1/th/kan-cast.webp",
+    "sha256": "45abfe27cc7d262fcce03e54aa2aa5346b2f2e3f3a0aa2d9e72c8464bcaeece6",
+    "boundsRelativeToAnchorAlphaOver40": [
+      [
+        -133,
+        -376,
+        130,
+        0
+      ],
+      [
+        -127,
+        -376,
+        116,
+        0
+      ],
+      [
+        -137,
+        -376,
+        116,
+        0
+      ],
+      [
+        -141,
+        -375,
+        132,
+        0
+      ],
+      [
+        -147,
+        -375,
+        116,
+        0
+      ],
+      [
+        -131,
+        -375,
+        131,
+        0
+      ]
+    ]
+  },
+  "crew:th:boon:cast": {
+    "an": 3,
+    "src": "img/crew-combat-v1/th/boon-cast.webp",
+    "sha256": "93a1757bc06a2eea536891fbe783570e57c9d4202d10ee35b37fc8c53c33a4de",
+    "boundsRelativeToAnchorAlphaOver40": [
+      [
+        -126,
+        -357,
+        126,
+        0
+      ],
+      [
+        -125,
+        -328,
+        126,
+        0
+      ],
+      [
+        -125,
+        -357,
+        133,
+        0
+      ],
+      [
+        -126,
+        -358,
+        175,
+        0
+      ],
+      [
+        -126,
+        -357,
+        126,
+        0
+      ],
+      [
+        -128,
+        -357,
+        127,
+        0
+      ]
+    ]
+  },
+  "foe:col-s4:idle": {
+    "an": 4,
+    "src": "img/foe-combat-v1/col-s4/idle.webp",
+    "sha256": "5c3cbfb0de7e880346d13878d6902e7dd8c426b9cbce9906929ff789e7edec1e",
+    "boundsRelativeToAnchorAlphaOver40": [
+      [
+        -142,
+        -396,
+        140,
+        -1
+      ],
+      [
+        -140,
+        -398,
+        154,
+        0
+      ],
+      [
+        -143,
+        -400,
+        160,
+        0
+      ],
+      [
+        -144,
+        -398,
+        150,
+        0
+      ]
+    ],
+    "attack0": [
+      -142,
+      -396,
+      140,
+      -1
+    ],
+    "deltaIdle0MinusAttack0": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "foe:col-s5:idle": {
+    "an": 4,
+    "src": "img/foe-combat-v1/col-s5/idle.webp",
+    "sha256": "fe9083628b91519aadfd750aba5214eb4004893c4dcb11181078a9ec05d8d225",
+    "boundsRelativeToAnchorAlphaOver40": [
+      [
+        -136,
+        -407,
+        135,
+        -1
+      ],
+      [
+        -136,
+        -410,
+        141,
+        0
+      ],
+      [
+        -135,
+        -412,
+        148,
+        0
+      ],
+      [
+        -135,
+        -409,
+        135,
+        0
+      ]
+    ],
+    "attack0": [
+      -136,
+      -407,
+      135,
+      -1
+    ],
+    "deltaIdle0MinusAttack0": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "foe:col-s7:idle": {
+    "an": 4,
+    "src": "img/foe-combat-v1/col-s7/idle.webp",
+    "sha256": "82a6575a9580c8fa450339102c8505cdc24b7719757117cd042b229029bec5f7",
+    "boundsRelativeToAnchorAlphaOver40": [
+      [
+        -76,
+        -430,
+        109,
+        0
+      ],
+      [
+        -78,
+        -433,
+        113,
+        0
+      ],
+      [
+        -85,
+        -435,
+        115,
+        0
+      ],
+      [
+        -79,
+        -432,
+        114,
+        0
+      ]
+    ],
+    "attack0": [
+      -76,
+      -430,
+      109,
+      0
+    ],
+    "deltaIdle0MinusAttack0": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "foe:col-s8:idle": {
+    "an": 4,
+    "src": "img/foe-combat-v1/col-s8/idle.webp",
+    "sha256": "42cc3796e48caf86b3f2fef5efbb8a0d702079f4dc6200cfeb5aca047cf4091f",
+    "boundsRelativeToAnchorAlphaOver40": [
+      [
+        -164,
+        -398,
+        168,
+        0
+      ],
+      [
+        -170,
+        -401,
+        162,
+        0
+      ],
+      [
+        -165,
+        -403,
+        167,
+        0
+      ],
+      [
+        -166,
+        -401,
+        167,
+        0
+      ]
+    ],
+    "attack0": [
+      -164,
+      -398,
+      168,
+      0
+    ],
+    "deltaIdle0MinusAttack0": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "foe:col-s9:idle": {
+    "an": 4,
+    "src": "img/foe-combat-v1/col-s9/idle.webp",
+    "sha256": "520bfaf3422a69dffe56d99155e68006fe1207a2aa5a43e60b1970c96e6122c6",
+    "boundsRelativeToAnchorAlphaOver40": [
+      [
+        -172,
+        -401,
+        141,
+        0
+      ],
+      [
+        -171,
+        -405,
+        158,
+        0
+      ],
+      [
+        -171,
+        -407,
+        162,
+        0
+      ],
+      [
+        -173,
+        -403,
+        145,
+        0
+      ]
+    ],
+    "attack0": [
+      -172,
+      -401,
+      141,
+      0
+    ],
+    "deltaIdle0MinusAttack0": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "foe:col-s10:idle": {
+    "an": 4,
+    "src": "img/foe-combat-v1/col-s10/idle.webp",
+    "sha256": "d9f102b379ac883eb2dbd24b0c583917894d16629312348ae52a84e4b9614230",
+    "boundsRelativeToAnchorAlphaOver40": [
+      [
+        -160,
+        -368,
+        155,
+        0
+      ],
+      [
+        -172,
+        -369,
+        160,
+        0
+      ],
+      [
+        -185,
+        -370,
+        173,
+        0
+      ],
+      [
+        -164,
+        -369,
+        154,
+        0
+      ]
+    ],
+    "attack0": [
+      -160,
+      -368,
+      155,
+      0
+    ],
+    "deltaIdle0MinusAttack0": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "foe:soul-pol:idle": {
+    "an": 5,
+    "src": "img/foe-combat-v1/soul-pol/idle.webp",
+    "sha256": "81063d3279cbf9e9a48b3fe35174ce0f09b807960e6d4edb4df2e03955f2e1fa",
+    "boundsRelativeToAnchorAlphaOver40": [
+      [
+        -104,
+        -392,
+        86,
+        0
+      ],
+      [
+        -104,
+        -395,
+        87,
+        -3
+      ],
+      [
+        -103,
+        -397,
+        86,
+        -6
+      ],
+      [
+        -104,
+        -394,
+        84,
+        0
+      ]
+    ],
+    "attack0": [
+      -104,
+      -392,
+      85,
+      0
+    ],
+    "deltaIdle0MinusAttack0": [
+      0,
+      0,
+      1,
+      0
+    ]
+  },
+  "foe:soul-gen:idle": {
+    "an": 5,
+    "src": "img/foe-combat-v1/soul-gen/idle.webp",
+    "sha256": "6ebd7b308156ba03ee4acadeae5842d7894811f15bc59cc46a59aa4cc7de8ad1",
+    "boundsRelativeToAnchorAlphaOver40": [
+      [
+        -122,
+        -392,
+        107,
+        0
+      ],
+      [
+        -122,
+        -396,
+        107,
+        0
+      ],
+      [
+        -123,
+        -398,
+        106,
+        -6
+      ],
+      [
+        -123,
+        -394,
+        108,
+        0
+      ]
+    ],
+    "attack0": [
+      -123,
+      -392,
+      107,
+      0
+    ],
+    "deltaIdle0MinusAttack0": [
+      1,
+      0,
+      0,
+      0
+    ]
+  },
+  "foe:soul-lord:idle": {
+    "an": 5,
+    "src": "img/foe-combat-v1/soul-lord/idle.webp",
+    "sha256": "4f5d41e217abd042091f068546582e9bc5c092cb9e6d23a89b2d939feeab2423",
+    "boundsRelativeToAnchorAlphaOver40": [
+      [
+        -126,
+        -392,
+        91,
+        0
+      ],
+      [
+        -125,
+        -395,
+        94,
+        0
+      ],
+      [
+        -126,
+        -397,
+        87,
+        0
+      ],
+      [
+        -125,
+        -394,
+        88,
+        0
+      ]
+    ],
+    "attack0": [
+      -126,
+      -392,
+      93,
+      0
+    ],
+    "deltaIdle0MinusAttack0": [
+      0,
+      0,
+      -2,
+      0
+    ]
+  },
+  "foe:spirit-worker-th:idle": {
+    "an": 5,
+    "src": "img/foe-combat-v1/spirit-worker-th/idle.webp",
+    "sha256": "19b527389434544aa04bc8899b15cb221aedc0b93196ba3b78ed72b000d9c83f",
+    "boundsRelativeToAnchorAlphaOver40": [
+      [
+        -107,
+        -392,
+        117,
+        0
+      ],
+      [
+        -109,
+        -395,
+        122,
+        0
+      ],
+      [
+        -108,
+        -397,
+        127,
+        -2
+      ],
+      [
+        -106,
+        -394,
+        112,
+        0
+      ]
+    ],
+    "attack0": [
+      -107,
+      -392,
+      117,
+      0
+    ],
+    "deltaIdle0MinusAttack0": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "foe:spirit-executive-th:idle": {
+    "an": 5,
+    "src": "img/foe-combat-v1/spirit-executive-th/idle.webp",
+    "sha256": "9e6c3796f36af1da03883a283ceda4c9ae184612bdc99959b91258b4111a94f1",
+    "boundsRelativeToAnchorAlphaOver40": [
+      [
+        -134,
+        -392,
+        92,
+        0
+      ],
+      [
+        -134,
+        -395,
+        98,
+        0
+      ],
+      [
+        -134,
+        -397,
+        98,
+        0
+      ],
+      [
+        -134,
+        -394,
+        88,
+        0
+      ]
+    ],
+    "attack0": [
+      -135,
+      -392,
+      93,
+      0
+    ],
+    "deltaIdle0MinusAttack0": [
+      1,
+      0,
+      -1,
+      0
+    ]
+  },
+  "foe:spirit-officer-th:idle": {
+    "an": 5,
+    "src": "img/foe-combat-v1/spirit-officer-th/idle.webp",
+    "sha256": "49b526e11115181eeddd274e7fc2678aee221cb41d05f6a90079077360281bc0",
+    "boundsRelativeToAnchorAlphaOver40": [
+      [
+        -73,
+        -392,
+        107,
+        0
+      ],
+      [
+        -77,
+        -395,
+        106,
+        0
+      ],
+      [
+        -80,
+        -397,
+        105,
+        0
+      ],
+      [
+        -73,
+        -394,
+        107,
+        0
+      ]
+    ],
+    "attack0": [
+      -69,
+      -392,
+      107,
+      0
+    ],
+    "deltaIdle0MinusAttack0": [
+      -4,
+      0,
+      0,
+      0
+    ]
+  },
+  "boss:cyberhell:zone-boss:cast": {
+    "an": 6,
+    "src": "img/boss-combat-v1/cyberhell/zone-boss-cast.webp",
+    "sha256": "baeebf3931baf88c8f4cb06885025d1bd53303e52bf6b3d6ccc34f56642091a8",
+    "boundsRelativeToAnchorAlphaOver40": [
+      [
+        -120,
+        -337,
+        161,
+        0
+      ],
+      [
+        -73,
+        -327,
+        113,
+        0
+      ],
+      [
+        -80,
+        -312,
+        119,
+        0
+      ],
+      [
+        -119,
+        -369,
+        175,
+        0
+      ],
+      [
+        -98,
+        -339,
+        153,
+        0
+      ],
+      [
+        -120,
+        -336,
+        164,
+        0
+      ]
+    ]
+  },
+  "boss:cyberhell:boss-frontier:cast": {
+    "an": 6,
+    "src": "img/boss-combat-v1/cyberhell/boss-frontier-cast.webp",
+    "sha256": "9985ba9fb6c5b4e10409008fb92f71b3bd250b601b44897b949781e6dc77fff8",
+    "boundsRelativeToAnchorAlphaOver40": [
+      [
+        -167,
+        -333,
+        157,
+        0
+      ],
+      [
+        -166,
+        -334,
+        157,
+        0
+      ],
+      [
+        -166,
+        -298,
+        156,
+        0
+      ],
+      [
+        -167,
+        -349,
+        166,
+        0
+      ],
+      [
+        -168,
+        -330,
+        156,
+        0
+      ],
+      [
+        -158,
+        -332,
+        172,
+        0
+      ]
+    ]
+  },
+  "foe:boss-wukong-asia:cast": {
+    "an": 6,
+    "src": "img/foe-combat-v1/boss-wukong-asia/cast.webp",
+    "sha256": "5d31e61a4faf8eccdec7402a509a40d467d5feb550e97fa8df653d68fb2a4a42",
+    "boundsRelativeToAnchorAlphaOver40": [
+      [
+        -152,
+        -366,
+        158,
+        -1
+      ],
+      [
+        -151,
+        -366,
+        154,
+        0
+      ],
+      [
+        -153,
+        -366,
+        154,
+        0
+      ],
+      [
+        -195,
+        -367,
+        157,
+        0
+      ],
+      [
+        -153,
+        -367,
+        157,
+        0
+      ],
+      [
+        -152,
+        -366,
+        166,
+        0
+      ]
+    ]
+  },
+  "boss:west:boss-frontier:cast": {
+    "an": 6,
+    "src": "img/boss-combat-v1/west/boss-frontier-cast.webp",
+    "sha256": "9096de990554d0f041f3e78742ca7d5ccebfc3d62fa4092daa804e76f19b694c",
+    "boundsRelativeToAnchorAlphaOver40": [
+      [
+        -65,
+        -342,
+        134,
+        0
+      ],
+      [
+        -72,
+        -343,
+        135,
+        0
+      ],
+      [
+        -58,
+        -343,
+        135,
+        0
+      ],
+      [
+        -58,
+        -344,
+        134,
+        0
+      ],
+      [
+        -58,
+        -343,
+        134,
+        0
+      ],
+      [
+        -73,
+        -342,
+        136,
+        0
+      ]
+    ]
+  },
+  "foe:boss-frontier-west-signal-idle:cast": {
+    "an": 6,
+    "src": "img/foe-combat-v1/boss-frontier-west-signal-idle/cast.webp",
+    "sha256": "0bc4d1ad56dae95ca66c6e0731455bc55fe528ea8e4f43c086a4a9d2dd799d59",
+    "boundsRelativeToAnchorAlphaOver40": [
+      [
+        -110,
+        -357,
+        110,
+        1
+      ],
+      [
+        -127,
+        -358,
+        109,
+        0
+      ],
+      [
+        -97,
+        -358,
+        110,
+        0
+      ],
+      [
+        -105,
+        -361,
+        109,
+        0
+      ],
+      [
+        -97,
+        -356,
+        110,
+        0
+      ],
+      [
+        -115,
+        -358,
+        110,
+        0
+      ]
+    ]
+  }
+}

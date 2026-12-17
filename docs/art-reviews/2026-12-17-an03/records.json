@@ -1,0 +1,194 @@
+{
+  "yama:th:cast": {
+    "key": "yama:th",
+    "stem": "hero-yama-th",
+    "src": "img/yama-sword-v3/hero-yama-th-cast.webp",
+    "path": "img/yama-sword-v3/hero-yama-th-cast.webp",
+    "grid": [
+      6,
+      1
+    ],
+    "cell": [
+      640,
+      640
+    ],
+    "frameWidth": 640,
+    "frameHeight": 640,
+    "cols": 6,
+    "rows": 1,
+    "anchor": [
+      240,
+      570
+    ],
+    "bodyHeight": 355,
+    "face": 1,
+    "frames": 6,
+    "contact": 3,
+    "modes": {
+      "cast": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          120,
+          140,
+          160,
+          100,
+          140
+        ],
+        "contact": 3,
+        "loop": false
+      }
+    }
+  },
+  "crew:th:plerng:cast": {
+    "key": "crew:th:plerng",
+    "stem": "plerng",
+    "src": "img/crew-combat-v1/th/plerng-cast.webp",
+    "path": "img/crew-combat-v1/th/plerng-cast.webp",
+    "grid": [
+      6,
+      1
+    ],
+    "cell": [
+      384,
+      512
+    ],
+    "frameWidth": 384,
+    "frameHeight": 512,
+    "cols": 6,
+    "rows": 1,
+    "anchor": [
+      192,
+      484
+    ],
+    "bodyHeight": 387,
+    "face": 1,
+    "frames": 6,
+    "contact": 3,
+    "modes": {
+      "cast": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          120,
+          140,
+          160,
+          100,
+          140
+        ],
+        "contact": 3,
+        "loop": false
+      }
+    }
+  },
+  "crew:th:kan:cast": {
+    "key": "crew:th:kan",
+    "stem": "kan",
+    "src": "img/crew-combat-v1/th/kan-cast.webp",
+    "path": "img/crew-combat-v1/th/kan-cast.webp",
+    "grid": [
+      6,
+      1
+    ],
+    "cell": [
+      384,
+      512
+    ],
+    "frameWidth": 384,
+    "frameHeight": 512,
+    "cols": 6,
+    "rows": 1,
+    "anchor": [
+      192,
+      484
+    ],
+    "bodyHeight": 376,
+    "face": 1,
+    "frames": 6,
+    "contact": 3,
+    "modes": {
+      "cast": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          120,
+          140,
+          160,
+          100,
+          140
+        ],
+        "contact": 3,
+        "loop": false
+      }
+    }
+  },
+  "crew:th:boon:cast": {
+    "key": "crew:th:boon",
+    "stem": "boon",
+    "src": "img/crew-combat-v1/th/boon-cast.webp",
+    "path": "img/crew-combat-v1/th/boon-cast.webp",
+    "grid": [
+      6,
+      1
+    ],
+    "cell": [
+      384,
+      512
+    ],
+    "frameWidth": 384,
+    "frameHeight": 512,
+    "cols": 6,
+    "rows": 1,
+    "anchor": [
+      192,
+      484
+    ],
+    "bodyHeight": 357,
+    "face": 1,
+    "frames": 6,
+    "contact": 3,
+    "modes": {
+      "cast": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          120,
+          140,
+          160,
+          100,
+          140
+        ],
+        "contact": 3,
+        "loop": false
+      }
+    }
+  }
+}

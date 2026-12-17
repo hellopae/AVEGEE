@@ -1,0 +1,182 @@
+{
+  "foe:col-s4:idle": {
+    "src": "img/foe-combat-v1/col-s4/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 396,
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:col-s5:idle": {
+    "src": "img/foe-combat-v1/col-s5/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 408,
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:col-s7:idle": {
+    "src": "img/foe-combat-v1/col-s7/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 430,
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:col-s8:idle": {
+    "src": "img/foe-combat-v1/col-s8/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 400,
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:col-s9:idle": {
+    "src": "img/foe-combat-v1/col-s9/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 402,
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:col-s10:idle": {
+    "src": "img/foe-combat-v1/col-s10/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 368,
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  }
+}

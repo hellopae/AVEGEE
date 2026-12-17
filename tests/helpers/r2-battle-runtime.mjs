@@ -1,4 +1,6 @@
 import vm from 'node:vm';
+import {castRecord} from '../../src/combat-sprites.js';
+import {poseContactMs} from '../../src/battle-fx-map.js';
 import {readFileSync} from 'node:fs';
 import {createGame} from '../../src/game.js';
 import {FX_OF,ITEMS,CREW_POWER,CREW} from '../../src/data.js';
@@ -6,6 +8,7 @@ import {createCutsceneReadiness} from '../../src/cutscene-presentation.js';
 import {revisedImageUrl} from '../../src/asset-preload.js';
 import {isMeleeAction} from '../../src/battle-dash.js';
 import {COMBAT_SKILLS} from '../../src/combat-skills.js';
+const catalog=JSON.parse(readFileSync(new URL('../../img/combat-animation-v1/manifest.json',import.meta.url))).sprites;
 const ui=readFileSync(new URL('../../src/ui.js',import.meta.url),'utf8');
 const command=ui.slice(ui.indexOf('    const executeCommand = async '),ui.indexOf("    dlg.querySelectorAll('[data-execute]')"));
 const cutStart=ui.indexOf('function playActionCutscene(');
@@ -21,6 +24,8 @@ export function commandHarness(loader) {
   const cache=createCutsceneReadiness(loader);
   const dlg={open:true,querySelector:()=>null,appendChild:node=>{node.isConnected=true;mounted.push(node);}};
   const ctx=vm.createContext({g,dlg,battleCutscenes:cache,Date,ITEMS,FX_OF,CREW_POWER,CREW,isMeleeAction,COMBAT_SKILLS,
+    castRecord,poseContactMs,battleHeroStyle:()=>g.outfit||g.zone,
+    whenPoseCatalogReady:async()=>catalog,warmAnimatedSprite:async()=>true,ACTION_CUT_FADE_MS:1144,
     ACTION_CUT_MS:1300,COUNTER_WAIT_MS:2000,DEFEND_STANCE_MS:700,ACTION_CUTSCENE_PRESENTATION:{},
     esc:String,revisedImageUrl,crewCutsceneSrc:()=>null,actionCutsceneSrc:k=>`img/${k}.webp`,cutsceneSource:k=>`img/${k}.webp`,
     actionCutsceneLabel:k=>k,fitCutsceneImage(){},vitalsOf:()=>({}),showHeals(){},powerSound(){},refresh(){},paint(){},

@@ -1,0 +1,163 @@
+{
+  "name": "an04",
+  "stem": "col-s4",
+  "action": "",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.6778.204 Safari/537.36",
+  "info": [
+    "you",
+    "foe-1",
+    "you",
+    false,
+    [
+      "fire",
+      "ice",
+      "tea",
+      "health",
+      "holyWater",
+      "food"
+    ]
+  ],
+  "frames": [
+    {
+      "ms": 210,
+      "id": "idle3",
+      "key": "foe:col-s4",
+      "card": 0,
+      "w": 156,
+      "h": 156
+    },
+    {
+      "ms": 490,
+      "id": "idle0",
+      "key": "foe:col-s4",
+      "card": 0,
+      "w": 161,
+      "h": 161
+    },
+    {
+      "ms": 840,
+      "id": "idle1",
+      "key": "foe:col-s4",
+      "card": 0,
+      "w": 161,
+      "h": 161
+    },
+    {
+      "ms": 1050,
+      "id": "idle2",
+      "key": "foe:col-s4",
+      "card": 0,
+      "w": 161,
+      "h": 161
+    },
+    {
+      "ms": 1400,
+      "id": "idle3",
+      "key": "foe:col-s4",
+      "card": 0,
+      "w": 161,
+      "h": 161
+    },
+    {
+      "ms": 1680,
+      "id": "idle0",
+      "key": "foe:col-s4",
+      "card": 0,
+      "w": 161,
+      "h": 161
+    },
+    {
+      "ms": 2030,
+      "id": "idle1",
+      "key": "foe:col-s4",
+      "card": 0,
+      "w": 161,
+      "h": 161
+    },
+    {
+      "ms": 2310,
+      "id": "idle2",
+      "key": "foe:col-s4",
+      "card": 0,
+      "w": 161,
+      "h": 161
+    },
+    {
+      "ms": 2660,
+      "id": "idle3",
+      "key": "foe:col-s4",
+      "card": 0,
+      "w": 161,
+      "h": 161
+    },
+    {
+      "ms": 2940,
+      "id": "idle0",
+      "key": "foe:col-s4",
+      "card": 0,
+      "w": 161,
+      "h": 161
+    },
+    {
+      "ms": 3290,
+      "id": "idle1",
+      "key": "foe:col-s4",
+      "card": 0,
+      "w": 161,
+      "h": 161
+    },
+    {
+      "ms": 3570,
+      "id": "idle2",
+      "key": "foe:col-s4",
+      "card": 0,
+      "w": 161,
+      "h": 161
+    },
+    {
+      "ms": 3850,
+      "id": "idle3",
+      "key": "foe:col-s4",
+      "card": 0,
+      "w": 161,
+      "h": 161
+    }
+  ],
+  "bounds": {
+    "attack0": {
+      "x": -142,
+      "right": 140,
+      "base": -1,
+      "height": 395,
+      "hash": 2082388086
+    },
+    "idle0": {
+      "x": -142,
+      "right": 140,
+      "base": -1,
+      "height": 395,
+      "hash": 2082388086
+    },
+    "idle1": {
+      "x": -140,
+      "right": 154,
+      "base": 0,
+      "height": 398,
+      "hash": 1062012281
+    },
+    "idle2": {
+      "x": -143,
+      "right": 160,
+      "base": 0,
+      "height": 400,
+      "hash": -132100016
+    },
+    "idle3": {
+      "x": -144,
+      "right": 150,
+      "base": 0,
+      "height": 398,
+      "hash": -1102034459
+    }
+  }
+}

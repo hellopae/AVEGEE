@@ -1,0 +1,138 @@
+{
+  "name": "archon",
+  "stem": "zone-boss-cyberhell",
+  "action": "restoreBackup",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.6778.204 Safari/537.36",
+  "info": [
+    "foe-1",
+    "foe-1",
+    "you",
+    true,
+    []
+  ],
+  "frames": [
+    {
+      "ms": 210,
+      "id": "idle0",
+      "key": "boss:cyberhell:zone-boss",
+      "card": 0,
+      "w": 130,
+      "h": 173
+    },
+    {
+      "ms": 630,
+      "id": "cast0",
+      "key": "boss:cyberhell:zone-boss",
+      "card": 0,
+      "w": 130,
+      "h": 173
+    },
+    {
+      "ms": 770,
+      "id": "cast1",
+      "key": "boss:cyberhell:zone-boss",
+      "card": 0,
+      "w": 130,
+      "h": 173
+    },
+    {
+      "ms": 910,
+      "id": "cast2",
+      "key": "boss:cyberhell:zone-boss",
+      "card": 0,
+      "w": 130,
+      "h": 173
+    },
+    {
+      "ms": 1050,
+      "id": "cast3",
+      "key": "boss:cyberhell:zone-boss",
+      "card": 0,
+      "w": 130,
+      "h": 173
+    },
+    {
+      "ms": 1260,
+      "id": "cast4",
+      "key": "boss:cyberhell:zone-boss",
+      "card": 0,
+      "w": 130,
+      "h": 173
+    },
+    {
+      "ms": 1400,
+      "id": "cast5",
+      "key": "boss:cyberhell:zone-boss",
+      "card": 0,
+      "w": 130,
+      "h": 173
+    },
+    {
+      "ms": 1610,
+      "id": "idle0",
+      "key": "boss:cyberhell:zone-boss",
+      "card": 0,
+      "w": 130,
+      "h": 173
+    },
+    {
+      "ms": 2590,
+      "id": "idle1",
+      "key": "boss:cyberhell:zone-boss",
+      "card": 0,
+      "w": 130,
+      "h": 173
+    }
+  ],
+  "skill": {
+    "phase": "use",
+    "foeId": "foe-1",
+    "skillId": "restoreBackup",
+    "name": "กู้คืนจากสำรอง",
+    "text": "อาร์คอน-ศูนย์: \"โหลดสถานะก่อนหน้า\""
+  },
+  "bounds": {
+    "cast0": {
+      "x": -120,
+      "right": 161,
+      "base": 0,
+      "height": 337,
+      "hash": 1101513483
+    },
+    "cast1": {
+      "x": -73,
+      "right": 113,
+      "base": 0,
+      "height": 327,
+      "hash": 563905902
+    },
+    "cast2": {
+      "x": -80,
+      "right": 119,
+      "base": 0,
+      "height": 312,
+      "hash": -394935563
+    },
+    "cast3": {
+      "x": -119,
+      "right": 175,
+      "base": 0,
+      "height": 369,
+      "hash": 1994530366
+    },
+    "cast4": {
+      "x": -98,
+      "right": 153,
+      "base": 0,
+      "height": 339,
+      "hash": -96208925
+    },
+    "cast5": {
+      "x": -120,
+      "right": 164,
+      "base": 0,
+      "height": 336,
+      "hash": 1859077780
+    }
+  }
+}

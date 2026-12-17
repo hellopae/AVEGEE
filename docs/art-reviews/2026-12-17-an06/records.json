@@ -1,0 +1,182 @@
+{
+  "boss:cyberhell:zone-boss:cast": {
+    "stem": "zone-boss-cyberhell",
+    "src": "img/boss-combat-v1/cyberhell/zone-boss-cast.webp",
+    "skill": "restoreBackup",
+    "frameWidth": 384,
+    "frameHeight": 512,
+    "cols": 3,
+    "rows": 2,
+    "anchor": [
+      192,
+      484
+    ],
+    "bodyHeight": 336,
+    "face": 1,
+    "modes": {
+      "cast": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          140,
+          170,
+          180,
+          140,
+          150
+        ],
+        "contact": 3
+      }
+    }
+  },
+  "boss:cyberhell:boss-frontier:cast": {
+    "stem": "boss-frontier-cyberhell",
+    "src": "img/boss-combat-v1/cyberhell/boss-frontier-cast.webp",
+    "skill": "bellyHatch",
+    "frameWidth": 384,
+    "frameHeight": 512,
+    "cols": 3,
+    "rows": 2,
+    "anchor": [
+      192,
+      484
+    ],
+    "bodyHeight": 333,
+    "face": 1,
+    "modes": {
+      "cast": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          130,
+          150,
+          190,
+          130,
+          150
+        ],
+        "contact": 3
+      }
+    }
+  },
+  "foe:boss-wukong-asia:cast": {
+    "stem": "boss-wukong-asia",
+    "src": "img/foe-combat-v1/boss-wukong-asia/cast.webp",
+    "skill": "hairClones",
+    "frameWidth": 576,
+    "frameHeight": 512,
+    "cols": 3,
+    "rows": 2,
+    "anchor": [
+      288,
+      484
+    ],
+    "bodyHeight": 366,
+    "face": 1,
+    "modes": {
+      "cast": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          110,
+          140,
+          150,
+          130,
+          150
+        ],
+        "contact": 3
+      }
+    }
+  },
+  "boss:west:boss-frontier:cast": {
+    "stem": "boss-frontier-west",
+    "src": "img/boss-combat-v1/west/boss-frontier-cast.webp",
+    "skill": "sipOfNight",
+    "frameWidth": 384,
+    "frameHeight": 512,
+    "cols": 3,
+    "rows": 2,
+    "anchor": [
+      192,
+      484
+    ],
+    "bodyHeight": 342,
+    "face": 1,
+    "modes": {
+      "cast": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          130,
+          140,
+          210,
+          150,
+          150
+        ],
+        "contact": 3
+      }
+    }
+  },
+  "foe:boss-frontier-west-signal-idle:cast": {
+    "stem": "boss-frontier-west-signal-idle",
+    "src": "img/foe-combat-v1/boss-frontier-west-signal-idle/cast.webp",
+    "skill": "sipOfNight",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 3,
+    "rows": 2,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 358,
+    "face": 1,
+    "modes": {
+      "cast": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          130,
+          140,
+          210,
+          150,
+          150
+        ],
+        "contact": 3
+      }
+    }
+  }
+}

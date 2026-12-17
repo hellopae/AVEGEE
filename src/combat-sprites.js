@@ -9,7 +9,7 @@ import {withNiraFoePoses} from './nira-foe-pose.js';
 let poseCatalog = null, poseRequest = null, poseFailedAt = -Infinity;
 export function whenPoseCatalogReady() {
   if (!poseRequest && Date.now() - poseFailedAt >= 10000 && typeof fetch === 'function') {
-    poseRequest = fetch('img/combat-animation-v1/manifest.json?v=night-v1-p9-f4b-ko-c-fb3t2-c9-b1art-guanyu-thrust-atlas-edges-dec10-ko-pgc-pg2-pg3-pg4-pg5-pg6-pg7-pg8-pg9-fc66a209ee')
+    poseRequest = fetch('img/combat-animation-v1/manifest.json?v=night-v1-p9-f4b-ko-c-fb3t2-c9-b1art-guanyu-thrust-atlas-edges-dec10-ko-pgc-pg2-pg3-pg4-pg5-pg6-pg7-pg8-pg9-fc757fda7c')
       .then(r => {
         if (!r.ok) throw new Error(`Pose catalog HTTP ${r.status}`);
         return r.json();
@@ -52,6 +52,11 @@ export function poseFrame(elapsed,frames,durations,loop=false){
 }
 /** The record of `key` for `mode`: a sheet of its own (`<key>:<mode>`, e.g. foe:mob-pret:heavy) first, else the shared sheet `<key>`. */
 export function poseRecord(catalog,key,mode){return catalog&&(catalog[key+':'+mode]||catalog[key]);}
+// A cast sheet depicts one specific spell, even when its owner knows several.
+export function castRecord(catalog,key,action){
+ const rec=catalog?.[key+':cast'];
+ return action && rec?.skill===action && rec.modes?.cast ? rec : null;
+}
 function recordFor(key,mode){return poseRecord(loadPoseCatalog(),key,mode);}
 export async function warmAnimatedSprite(key,mode){
  const rec=poseRecord(await whenPoseCatalogReady(),key,mode);

@@ -1,0 +1,163 @@
+{
+  "name": "an02",
+  "stem": "mob-werewolf",
+  "action": "",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.6778.204 Safari/537.36",
+  "info": [
+    "you",
+    "foe-1",
+    "you",
+    false,
+    [
+      "fire",
+      "ice",
+      "tea",
+      "health",
+      "holyWater",
+      "food"
+    ]
+  ],
+  "frames": [
+    {
+      "ms": 140,
+      "id": "idle0",
+      "key": "foe:mob-werewolf",
+      "card": 0,
+      "w": 159,
+      "h": 159
+    },
+    {
+      "ms": 280,
+      "id": "idle1",
+      "key": "foe:mob-werewolf",
+      "card": 0,
+      "w": 173,
+      "h": 173
+    },
+    {
+      "ms": 490,
+      "id": "idle2",
+      "key": "foe:mob-werewolf",
+      "card": 0,
+      "w": 175,
+      "h": 175
+    },
+    {
+      "ms": 840,
+      "id": "idle3",
+      "key": "foe:mob-werewolf",
+      "card": 0,
+      "w": 175,
+      "h": 175
+    },
+    {
+      "ms": 1120,
+      "id": "idle0",
+      "key": "foe:mob-werewolf",
+      "card": 0,
+      "w": 175,
+      "h": 175
+    },
+    {
+      "ms": 1540,
+      "id": "idle1",
+      "key": "foe:mob-werewolf",
+      "card": 0,
+      "w": 175,
+      "h": 175
+    },
+    {
+      "ms": 1820,
+      "id": "idle2",
+      "key": "foe:mob-werewolf",
+      "card": 0,
+      "w": 175,
+      "h": 175
+    },
+    {
+      "ms": 2100,
+      "id": "idle3",
+      "key": "foe:mob-werewolf",
+      "card": 0,
+      "w": 175,
+      "h": 175
+    },
+    {
+      "ms": 2380,
+      "id": "idle0",
+      "key": "foe:mob-werewolf",
+      "card": 0,
+      "w": 175,
+      "h": 175
+    },
+    {
+      "ms": 2800,
+      "id": "idle1",
+      "key": "foe:mob-werewolf",
+      "card": 0,
+      "w": 175,
+      "h": 175
+    },
+    {
+      "ms": 3080,
+      "id": "idle2",
+      "key": "foe:mob-werewolf",
+      "card": 0,
+      "w": 175,
+      "h": 175
+    },
+    {
+      "ms": 3430,
+      "id": "idle3",
+      "key": "foe:mob-werewolf",
+      "card": 0,
+      "w": 175,
+      "h": 175
+    },
+    {
+      "ms": 3640,
+      "id": "idle0",
+      "key": "foe:mob-werewolf",
+      "card": 0,
+      "w": 175,
+      "h": 175
+    }
+  ],
+  "bounds": {
+    "attack0": {
+      "x": -156,
+      "right": 203,
+      "base": 0,
+      "height": 366,
+      "hash": -25084992
+    },
+    "idle0": {
+      "x": -156,
+      "right": 203,
+      "base": 0,
+      "height": 366,
+      "hash": 662126970
+    },
+    "idle1": {
+      "x": -156,
+      "right": 205,
+      "base": 0,
+      "height": 370,
+      "hash": -1886221496
+    },
+    "idle2": {
+      "x": -156,
+      "right": 203,
+      "base": 0,
+      "height": 372,
+      "hash": -140792499
+    },
+    "idle3": {
+      "x": -156,
+      "right": 205,
+      "base": 0,
+      "height": 372,
+      "hash": 761705990
+    }
+  }
+}

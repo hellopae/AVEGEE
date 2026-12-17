@@ -1,0 +1,163 @@
+{
+  "name": "an01",
+  "stem": "boss-hanuman-th",
+  "action": "",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.6778.204 Safari/537.36",
+  "info": [
+    "you",
+    "foe-1",
+    "you",
+    false,
+    [
+      "fire",
+      "ice",
+      "tea",
+      "health",
+      "holyWater",
+      "food"
+    ]
+  ],
+  "frames": [
+    {
+      "ms": 210,
+      "id": "idle0",
+      "key": "foe:boss-hanuman-th",
+      "card": 0,
+      "w": 172,
+      "h": 172
+    },
+    {
+      "ms": 490,
+      "id": "idle1",
+      "key": "foe:boss-hanuman-th",
+      "card": 0,
+      "w": 178,
+      "h": 178
+    },
+    {
+      "ms": 700,
+      "id": "idle2",
+      "key": "foe:boss-hanuman-th",
+      "card": 0,
+      "w": 178,
+      "h": 178
+    },
+    {
+      "ms": 1050,
+      "id": "idle3",
+      "key": "foe:boss-hanuman-th",
+      "card": 0,
+      "w": 178,
+      "h": 178
+    },
+    {
+      "ms": 1330,
+      "id": "idle0",
+      "key": "foe:boss-hanuman-th",
+      "card": 0,
+      "w": 178,
+      "h": 178
+    },
+    {
+      "ms": 1680,
+      "id": "idle1",
+      "key": "foe:boss-hanuman-th",
+      "card": 0,
+      "w": 178,
+      "h": 178
+    },
+    {
+      "ms": 1960,
+      "id": "idle2",
+      "key": "foe:boss-hanuman-th",
+      "card": 0,
+      "w": 178,
+      "h": 178
+    },
+    {
+      "ms": 2310,
+      "id": "idle3",
+      "key": "foe:boss-hanuman-th",
+      "card": 0,
+      "w": 178,
+      "h": 178
+    },
+    {
+      "ms": 2590,
+      "id": "idle0",
+      "key": "foe:boss-hanuman-th",
+      "card": 0,
+      "w": 178,
+      "h": 178
+    },
+    {
+      "ms": 2940,
+      "id": "idle1",
+      "key": "foe:boss-hanuman-th",
+      "card": 0,
+      "w": 178,
+      "h": 178
+    },
+    {
+      "ms": 3150,
+      "id": "idle2",
+      "key": "foe:boss-hanuman-th",
+      "card": 0,
+      "w": 178,
+      "h": 178
+    },
+    {
+      "ms": 3500,
+      "id": "idle3",
+      "key": "foe:boss-hanuman-th",
+      "card": 0,
+      "w": 178,
+      "h": 178
+    },
+    {
+      "ms": 3780,
+      "id": "idle0",
+      "key": "foe:boss-hanuman-th",
+      "card": 0,
+      "w": 178,
+      "h": 178
+    }
+  ],
+  "bounds": {
+    "attack0": {
+      "x": -147,
+      "right": 148,
+      "base": 1,
+      "height": 360,
+      "hash": -330608886
+    },
+    "idle0": {
+      "x": -147,
+      "right": 148,
+      "base": 0,
+      "height": 359,
+      "hash": -1765331742
+    },
+    "idle1": {
+      "x": -147,
+      "right": 148,
+      "base": 1,
+      "height": 363,
+      "hash": 922621747
+    },
+    "idle2": {
+      "x": -147,
+      "right": 148,
+      "base": 0,
+      "height": 363,
+      "hash": -1727632142
+    },
+    "idle3": {
+      "x": -147,
+      "right": 148,
+      "base": 1,
+      "height": 364,
+      "hash": -1473403327
+    }
+  }
+}

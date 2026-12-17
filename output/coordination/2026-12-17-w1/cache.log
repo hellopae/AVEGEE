@@ -1,0 +1,25 @@
+(node:74505) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ FN1: changed modules and the UI entry use the current cache keys (7.013221ms)
+(node:74506) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ edited production modules share canonical release versions (42.312657ms)
+✔ real command handler: ten cold readiness cycles finish once and preserve MP, damage and turn order (776.075382ms)
+✔ leaving the battle during decode cannot confirm a stale command (3.822155ms)
+✔ SD7 refreshes the unlocked summon guide, image cache and all affected module aliases (34.594443ms)
+✔ TV5 all edited battle modules and entry point use the new release (31.739408ms)
+✔ TV6-P release covers all aliases and the entry script (31.748119ms)
+✔ TV6-P2 versions the stage and its geometry together (17.420777ms)
+✔ TV6 cache id is shared by the edited modules (5.90904ms)
+✔ TV6-W leaves the other helpers and release aliases intact (28.372448ms)
+(node:74537) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ all enemy vertical sheets preload in the background and modules use their release URLs (42.302803ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1801.263891

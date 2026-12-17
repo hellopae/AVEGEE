@@ -1,0 +1,182 @@
+{
+  "foe:soul-pol:idle": {
+    "src": "img/foe-combat-v1/soul-pol/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          610,
+          270,
+          140,
+          300
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:soul-gen:idle": {
+    "src": "img/foe-combat-v1/soul-gen/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          740,
+          300,
+          130,
+          320
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:soul-lord:idle": {
+    "src": "img/foe-combat-v1/soul-lord/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          830,
+          320,
+          150,
+          340
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:spirit-worker-th:idle": {
+    "src": "img/foe-combat-v1/spirit-worker-th/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          510,
+          250,
+          130,
+          260
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:spirit-executive-th:idle": {
+    "src": "img/foe-combat-v1/spirit-executive-th/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          790,
+          300,
+          160,
+          350
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:spirit-officer-th:idle": {
+    "src": "img/foe-combat-v1/spirit-officer-th/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          680,
+          280,
+          130,
+          310
+        ],
+        "loop": true
+      }
+    }
+  }
+}

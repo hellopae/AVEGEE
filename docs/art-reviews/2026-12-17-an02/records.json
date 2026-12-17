@@ -1,0 +1,278 @@
+{
+  "foe:mob-werewolf:idle": {
+    "stem": "mob-werewolf",
+    "path": "img/foe-combat-v1/mob-werewolf/idle.webp",
+    "src": "img/foe-combat-v1/mob-werewolf/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 366,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          420,
+          260,
+          340,
+          260
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:mob-krahang:idle": {
+    "stem": "mob-krahang",
+    "path": "img/foe-combat-v1/mob-krahang/idle.webp",
+    "src": "img/foe-combat-v1/mob-krahang/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 342,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          360,
+          250,
+          320,
+          260
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:mob-pop:idle": {
+    "stem": "mob-pop",
+    "path": "img/foe-combat-v1/mob-pop/idle.webp",
+    "src": "img/foe-combat-v1/mob-pop/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 348,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          460,
+          280,
+          350,
+          270
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:mob-tanee:idle": {
+    "stem": "mob-tanee",
+    "path": "img/foe-combat-v1/mob-tanee/idle.webp",
+    "src": "img/foe-combat-v1/mob-tanee/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          480,
+          300,
+          420,
+          300
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:mob-gaki-asia:idle": {
+    "stem": "mob-gaki-asia",
+    "path": "img/foe-combat-v1/mob-gaki-asia/idle.webp",
+    "src": "img/foe-combat-v1/mob-gaki-asia/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 369,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          490,
+          310,
+          410,
+          310
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:spirit7:idle": {
+    "stem": "spirit7",
+    "path": "img/foe-combat-v1/spirit7/idle.webp",
+    "src": "img/foe-combat-v1/spirit7/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          830,
+          320,
+          150,
+          320
+        ],
+        "loop": true
+      }
+    }
+  }
+}

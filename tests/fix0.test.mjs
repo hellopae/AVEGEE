@@ -30,7 +30,10 @@ test('FIX-01 hiring duel uses Guan Yu without a control spell, including Gate Sm
   const pick = state => resolveFoePose(catalog,keys,foeModeChain(state));
   const crew = 'crew:asia:guard', boss = 'foe:boss-guanyu-asia';
   const idle = pick({});
-  assert.equal(idle.key,crew);
+  assert.equal(idle.key,boss);
+  const fallback = {...catalog};
+  delete fallback[boss+':idle'];
+  assert.equal(resolveFoePose(fallback,keys,['idle']).key,crew);
   assert.equal(foeAtlasFace(idle.key,idle.mode),1);
   assert.ok(idle.rec.modes.idle.loop);
   for (const [state,mode] of [[{attacking:true},'attack'],[{struck:true},'hurt'],[{down:true,struck:true},'ko']]) {
@@ -68,7 +71,7 @@ test('FIX-03 only matching boss idles are mirrored for the lamp side', () => {
     assert.equal(pose.face,face);
     assert.ok(catalog[pose.sheet].modes[pose.mode].loop);
   }
-  assert.equal(summonIdle('thor'),null);
+  assert.equal(summonIdle('ryujin'),null);
 });
 
 test('FIX-05 the two story panels and three lamp cards match their SD6 slots and dimensions', () => {

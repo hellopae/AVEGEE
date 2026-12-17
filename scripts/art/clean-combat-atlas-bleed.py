@@ -31,6 +31,16 @@ EXEMPT = {
 }
 
 
+# AN03: the ice crystal and its three shards detach from Yama's palm.
+# Match only those components at TH=8. Other specks in the same cells still count.
+ICE_CRYSTALS = {
+    (3, 371, 326, 402, 361, 585),
+    (4, 370, 371, 400, 391, 369),
+    (4, 395, 384, 420, 410, 523),
+    (4, 371, 409, 393, 430, 398),
+}
+
+
 def plan(root):
     man = json.load(open(f'{root}/img/combat-animation-v1/manifest.json'))['sprites']
     atlases = {}
@@ -73,6 +83,9 @@ def plan(root):
                     elif ys.max() < my0: kind = 'STRAY-TOP'
                 elif len(xs) <= SPECK: kind = 'SPECK'
                 if not kind: continue
+                if (src == 'img/yama-sword-v3/hero-yama-th-cast.webp' and kind == 'SPECK'
+                        and (f, xs.min(), ys.min(), xs.max(), ys.max(), len(xs)) in ICE_CRYSTALS):
+                    continue
                 # clear the piece plus its antialias fringe (alpha 1..TH), never reaching the character (>=8px away)
                 mm = ndi.binary_dilation(m, STRUCT, iterations=2)
                 y0, x0 = (f // cols) * fh, (f % cols) * fw

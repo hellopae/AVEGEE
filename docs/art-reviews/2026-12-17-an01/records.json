@@ -1,0 +1,255 @@
+{
+  "foe:boss-hanuman-th:idle": {
+    "key": "foe:boss-hanuman-th",
+    "stem": "boss-hanuman-th",
+    "path": "img/foe-combat-v1/boss-hanuman-th/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 360,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "face": 1,
+    "direction": "left",
+    "summonFace": -1,
+    "standing": "img/z1-events/boss-hanuman-th.webp",
+    "attack": "img/foe-combat-v1/boss-hanuman-th/attack.webp",
+    "src": "img/foe-combat-v1/boss-hanuman-th/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  },
+  "summon:kumanthong:idle": {
+    "key": "summon:kumanthong",
+    "stem": "kumanthong",
+    "path": "img/summon-combat-v1/kumanthong/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 400,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "face": 1,
+    "direction": "right",
+    "summonFace": 1,
+    "standing": "img/summon/kuman-thong-battle.webp",
+    "attack": "img/summon-combat-v1/kumanthong/attack.webp",
+    "src": "img/summon-combat-v1/kumanthong/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:boss-khunphaen-th:idle": {
+    "key": "foe:boss-khunphaen-th",
+    "stem": "boss-khunphaen-th",
+    "path": "img/foe-combat-v1/boss-khunphaen-th/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 380,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "face": 1,
+    "direction": "left",
+    "standing": "img/z1-events/boss-khunphaen-th.webp",
+    "attack": "img/foe-combat-v1/boss-khunphaen-th/attack.webp",
+    "src": "img/foe-combat-v1/boss-khunphaen-th/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:boss-guanyu-asia:idle": {
+    "key": "foe:boss-guanyu-asia",
+    "stem": "boss-guanyu-asia",
+    "path": "img/foe-combat-v1/boss-guanyu-asia/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 416,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "face": 1,
+    "direction": "left",
+    "standing": "img/z2-events/boss-guanyu-asia.webp",
+    "attack": "img/foe-combat-v1/boss-guanyu-asia/attack.webp",
+    "src": "img/foe-combat-v1/boss-guanyu-asia/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:char-musashi-asia:idle": {
+    "key": "foe:char-musashi-asia",
+    "stem": "char-musashi-asia",
+    "path": "img/foe-combat-v1/char-musashi-asia/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 382,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "face": 1,
+    "direction": "left",
+    "summonFace": -1,
+    "standing": "img/z2-events/char-musashi-asia.webp",
+    "attack": "img/foe-combat-v1/char-musashi-asia/attack.webp",
+    "src": "img/foe-combat-v1/char-musashi-asia/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  }
+}

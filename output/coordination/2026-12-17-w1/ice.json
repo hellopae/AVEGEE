@@ -1,0 +1,115 @@
+{
+  "name": "ice",
+  "stem": "mob-pret",
+  "action": "ice",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.6778.204 Safari/537.36",
+  "info": [
+    "you",
+    "foe-1",
+    "you",
+    false,
+    [
+      "fire",
+      "ice",
+      "tea",
+      "health",
+      "holyWater",
+      "food"
+    ]
+  ],
+  "frames": [
+    {
+      "ms": 980,
+      "id": "cast0",
+      "key": "yama:th",
+      "card": 1,
+      "w": 128,
+      "h": 128
+    },
+    {
+      "ms": 2170,
+      "id": "cast1",
+      "key": "yama:th",
+      "card": 0,
+      "w": 142,
+      "h": 142
+    },
+    {
+      "ms": 2310,
+      "id": "cast2",
+      "key": "yama:th",
+      "card": 0,
+      "w": 140,
+      "h": 140
+    },
+    {
+      "ms": 2450,
+      "id": "cast3",
+      "key": "yama:th",
+      "card": 0,
+      "w": 118,
+      "h": 118
+    },
+    {
+      "ms": 2590,
+      "id": "cast4",
+      "key": "yama:th",
+      "card": 0,
+      "w": 116,
+      "h": 116
+    },
+    {
+      "ms": 2730,
+      "id": "cast5",
+      "key": "yama:th",
+      "card": 0,
+      "w": 116,
+      "h": 116
+    }
+  ],
+  "skill": null,
+  "bounds": {
+    "cast0": {
+      "x": -112,
+      "right": 163,
+      "base": 0,
+      "height": 356,
+      "hash": -2114175429
+    },
+    "cast1": {
+      "x": -116,
+      "right": 117,
+      "base": 0,
+      "height": 349,
+      "hash": -2063118548
+    },
+    "cast2": {
+      "x": -113,
+      "right": 134,
+      "base": 0,
+      "height": 354,
+      "hash": -1129136661
+    },
+    "cast3": {
+      "x": -121,
+      "right": 215,
+      "base": 0,
+      "height": 351,
+      "hash": -2103190305
+    },
+    "cast4": {
+      "x": -122,
+      "right": 181,
+      "base": 0,
+      "height": 354,
+      "hash": 269503657
+    },
+    "cast5": {
+      "x": -115,
+      "right": 160,
+      "base": 1,
+      "height": 352,
+      "hash": -1502870690
+    }
+  }
+}

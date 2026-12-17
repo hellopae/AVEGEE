@@ -1,0 +1,114 @@
+{
+  "name": "signal",
+  "stem": "boss-frontier-west-signal-idle",
+  "action": "sipOfNight",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.6778.204 Safari/537.36",
+  "info": [
+    "foe-1",
+    "foe-1",
+    "you",
+    true,
+    []
+  ],
+  "frames": [
+    {
+      "ms": 630,
+      "id": "cast0",
+      "key": "foe:boss-frontier-west-signal-idle",
+      "card": 0,
+      "w": 162,
+      "h": 162
+    },
+    {
+      "ms": 770,
+      "id": "cast1",
+      "key": "foe:boss-frontier-west-signal-idle",
+      "card": 0,
+      "w": 162,
+      "h": 162
+    },
+    {
+      "ms": 910,
+      "id": "cast2",
+      "key": "foe:boss-frontier-west-signal-idle",
+      "card": 0,
+      "w": 162,
+      "h": 162
+    },
+    {
+      "ms": 1050,
+      "id": "cast3",
+      "key": "foe:boss-frontier-west-signal-idle",
+      "card": 0,
+      "w": 162,
+      "h": 162
+    },
+    {
+      "ms": 1260,
+      "id": "cast4",
+      "key": "foe:boss-frontier-west-signal-idle",
+      "card": 0,
+      "w": 162,
+      "h": 162
+    },
+    {
+      "ms": 1400,
+      "id": "cast5",
+      "key": "foe:boss-frontier-west-signal-idle",
+      "card": 0,
+      "w": 162,
+      "h": 162
+    }
+  ],
+  "skill": {
+    "phase": "use",
+    "foeId": "foe-1",
+    "skillId": "sipOfNight",
+    "name": "จิบไวน์ราตรี",
+    "text": "วาลดริก: \"ขออภัย ขอข้าจิบสักนิด\""
+  },
+  "bounds": {
+    "cast0": {
+      "x": -110,
+      "right": 110,
+      "base": 1,
+      "height": 358,
+      "hash": -243731574
+    },
+    "cast1": {
+      "x": -127,
+      "right": 109,
+      "base": 0,
+      "height": 358,
+      "hash": 1131187887
+    },
+    "cast2": {
+      "x": -97,
+      "right": 110,
+      "base": 0,
+      "height": 358,
+      "hash": 1794783127
+    },
+    "cast3": {
+      "x": -105,
+      "right": 109,
+      "base": 0,
+      "height": 361,
+      "hash": 1500865793
+    },
+    "cast4": {
+      "x": -97,
+      "right": 110,
+      "base": 0,
+      "height": 356,
+      "hash": 1858959161
+    },
+    "cast5": {
+      "x": -115,
+      "right": 110,
+      "base": 0,
+      "height": 358,
+      "hash": -1227235792
+    }
+  }
+}

@@ -1,0 +1,49 @@
+(node:72905) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ FN1 th:asia: post caps reject a tap and diagonal push, while the floor accepts both (316.680596ms)
+✔ FN1 asia:west: post caps reject a tap and diagonal push, while the floor accepts both (553.3502ms)
+✔ FN1 west:cyberhell: post caps reject a tap and diagonal push, while the floor accepts both (339.208749ms)
+✔ FN1 th: post caps reject a tap and diagonal push, while the floor accepts both (124.508663ms)
+✔ FN1 asia: post caps reject a tap and diagonal push, while the floor accepts both (41.676243ms)
+✔ FN1 west: post caps reject a tap and diagonal push, while the floor accepts both (53.228237ms)
+✔ FN1 cyberhell: post caps reject a tap and diagonal push, while the floor accepts both (61.632269ms)
+✔ FN1 th:asia: rail strips draw over both characters at and behind the base (1.611803ms)
+✔ FN1 asia:west: rail strips draw over both characters at and behind the base (0.66613ms)
+✔ FN1 west:cyberhell: rail strips draw over both characters at and behind the base (0.740984ms)
+✔ FN1 th: rail strips draw over both characters at and behind the base (0.509581ms)
+✔ FN1 asia: rail strips draw over both characters at and behind the base (0.402985ms)
+✔ FN1 west: rail strips draw over both characters at and behind the base (0.24034ms)
+✔ FN1 cyberhell: rail strips draw over both characters at and behind the base (0.286736ms)
+✔ GT: ordinary return commits through its own journey and keeps the destination harbour and T8c events untouched (1609.928589ms)
+✔ GT asia: actual courtyard input arms each exit separately and cannot leave during battle or recovery (244.891942ms)
+✔ GT asia: destination visit, boss lock and both sides of the seized arc (4.370807ms)
+✔ GT asia: pointer walking respects each lock before, during and after seizure (779.580293ms)
+✔ GT west: actual courtyard input arms each exit separately and cannot leave during battle or recovery (204.043237ms)
+✔ GT west: destination visit, boss lock and both sides of the seized arc (2.736769ms)
+✔ GT west: pointer walking respects each lock before, during and after seizure (855.57415ms)
+✔ FN1: a remounted courtyard relocates an old foot position near the same rail (4.765217ms)
+✔ FN1: changed modules and the UI entry use the current cache keys (7.13046ms)
+✔ N2: every drawn combat frame is free of neighbour bleed (edge pieces, stray tops, specks) (109464.86996ms)
+✔ N2: the only bleed exceptions are three named FA13b frames (file + frame, deliberate effect bits - Claudy 13 Dec 2026), never a whole file / folder (1.868635ms)
+✔ N2: the atlases still match the manifest geometry (cleaning never resizes a sheet) (2612.769195ms)
+✔ N2: interrogation Yama no longer bobs; the suspect still floats (166.484253ms)
+✔ N2: trial render mounts the map idle pose with the same timing as yama-animation.js (4.812354ms)
+(node:73000) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ all elemental powers have shipped textures and only fire powers select fire art (4.481846ms)
+✔ cutscene readiness waits for decode, deduplicates and mounts the retained element (246.963087ms)
+✔ timeout never cancels late decode; replay becomes ready without another fetch (21.395655ms)
+✔ missing, rejected decode and hung images resolve safely; ceiling is capped at 300 ms (301.81923ms)
+✔ warming one team does not warm bench members or leak readiness to a new battle (2.843017ms)
+✔ edited production modules share canonical release versions (54.527508ms)
+✔ real command handler: ten cold readiness cycles finish once and preserve MP, damage and turn order (804.933535ms)
+✔ leaving the battle during decode cannot confirm a stale command (4.864975ms)
+✔ production ice and hypno recipes emit moving elemental projectiles from the caster (17.700336ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 113127.777433

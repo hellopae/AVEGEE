@@ -1,0 +1,146 @@
+{
+  "name": "boon",
+  "stem": "mob-pret",
+  "action": "crew:boon",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.6778.204 Safari/537.36",
+  "info": [
+    "th:boon",
+    "foe-1",
+    "th:boon",
+    false,
+    [
+      "crew:boon",
+      "tea",
+      "health",
+      "holyWater",
+      "food"
+    ]
+  ],
+  "frames": [
+    {
+      "ms": 140,
+      "id": "idle3",
+      "key": "crew:th:boon",
+      "card": 0,
+      "w": 71,
+      "h": 107
+    },
+    {
+      "ms": 350,
+      "id": "idle0",
+      "key": "crew:th:boon",
+      "card": 0,
+      "w": 79,
+      "h": 118
+    },
+    {
+      "ms": 980,
+      "id": "cast0",
+      "key": "crew:th:boon",
+      "card": 1,
+      "w": 83,
+      "h": 111
+    },
+    {
+      "ms": 2170,
+      "id": "cast1",
+      "key": "crew:th:boon",
+      "card": 0,
+      "w": 76,
+      "h": 101
+    },
+    {
+      "ms": 2310,
+      "id": "cast2",
+      "key": "crew:th:boon",
+      "card": 0,
+      "w": 76,
+      "h": 101
+    },
+    {
+      "ms": 2450,
+      "id": "cast3",
+      "key": "crew:th:boon",
+      "card": 0,
+      "w": 76,
+      "h": 101
+    },
+    {
+      "ms": 2590,
+      "id": "cast4",
+      "key": "crew:th:boon",
+      "card": 0,
+      "w": 76,
+      "h": 101
+    },
+    {
+      "ms": 2730,
+      "id": "cast5",
+      "key": "crew:th:boon",
+      "card": 0,
+      "w": 76,
+      "h": 101
+    },
+    {
+      "ms": 2940,
+      "id": "idle0",
+      "key": "crew:th:boon",
+      "card": 0,
+      "w": 71,
+      "h": 107
+    },
+    {
+      "ms": 3290,
+      "id": "idle1",
+      "key": "crew:th:boon",
+      "card": 0,
+      "w": 79,
+      "h": 118
+    }
+  ],
+  "skill": null,
+  "bounds": {
+    "cast0": {
+      "x": -126,
+      "right": 126,
+      "base": 0,
+      "height": 357,
+      "hash": 444188998
+    },
+    "cast1": {
+      "x": -125,
+      "right": 126,
+      "base": 0,
+      "height": 328,
+      "hash": -75136971
+    },
+    "cast2": {
+      "x": -125,
+      "right": 133,
+      "base": 0,
+      "height": 357,
+      "hash": 340878804
+    },
+    "cast3": {
+      "x": -126,
+      "right": 175,
+      "base": 0,
+      "height": 358,
+      "hash": 574458931
+    },
+    "cast4": {
+      "x": -126,
+      "right": 126,
+      "base": 0,
+      "height": 357,
+      "hash": -1257502880
+    },
+    "cast5": {
+      "x": -128,
+      "right": 127,
+      "base": 0,
+      "height": 357,
+      "hash": 689243664
+    }
+  }
+}

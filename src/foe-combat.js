@@ -6,7 +6,7 @@
 // a beaten soul swaps to its "scared" drawing, and `foe:soul-pol-scared` would not exist.
 // A record is found per mode: `<key>:<mode>` first (one sheet per mode: `foe:mob-pret:heavy`), else `<key>` (one sheet with several modes: `boss:th:zone-boss`).
 // KO: `<key>:ko` - the old `foe:<stem>:ko` pictures (img/ko-pose-v1/foes) are exactly this shape, so they keep working.
-import { bossSpriteKey, poseRecord } from './combat-sprites.js';
+import { bossSpriteKey, castRecord, poseRecord } from './combat-sprites.js';
 import { spriteKey, teamPoseKey } from './battle-facing.js';
 
 /** FA2e: is enemy `f` one of OUR team fighting for the enemy? Then it plays its own crew atlas (`crew:<zone>:<id>`), as the old `hypno` foes already did.
@@ -29,7 +29,7 @@ export const FOE_SIDE_CREW_BODY_HEIGHT = Object.freeze({
 export function foeCombatKeys(standingSrc, zone, controlled = false) {
   const keys = [], boss = bossSpriteKey(String(standingSrc || ''), zone, controlled), stem = spriteKey(standingSrc);
   // The Asia hiring duel uses the guard portrait without a control spell.
-  // Guan Yu's boss sheets cover every action except the crew idle.
+  // Prefer Guan Yu's own sheets, keeping the crew idle as a fallback.
   if (!controlled && zone === 'asia' && stem === 'crew-guard-asia')
     keys.push('foe:boss-guanyu-asia', 'crew:asia:guard');
   if (boss) keys.push(boss);
@@ -70,6 +70,8 @@ export function resolveFoePose(catalog, keys, modes) {
     const key = teamPoseKey(candidate, mode);
     const rec = poseRecord(catalog, key, mode);
     if (rec?.modes?.[mode]) return { key, mode, rec };
+    const cast = castRecord(catalog, key, mode);
+    if (cast) return { key, mode:'cast', rec:cast };
   }
   return null;
 }

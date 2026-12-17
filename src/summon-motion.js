@@ -30,11 +30,11 @@ const moves = {
 export const hasSummonMotion = key => Object.hasOwn(moves, key);
 export const isStationarySummon = key => hasSummonMotion(key) && !moves[key].travel;
 export const summonAttack = key => Object.hasOwn(attacks,key) ? attacks[key] : null;
-// These three boss idles match the lamp standees. Yomathat already faces right.
+// Borrow the same body as the attack. Kuman Thong already faces right.
 export function summonIdle(key) {
-  if (!['yomathat','liangang','eirlin'].includes(key)) return null;
+  if (!['yomathat','liangang','eirlin','hanuman','musashi','thor','lucifer','kumanthong'].includes(key)) return null;
   const {sheet} = attacks[key];
-  return {sheet, mode:'idle', face:-foeAtlasFace(sheet,'idle')};
+  return {sheet, mode:'idle', face:key==='kumanthong' ? 1 : -foeAtlasFace(sheet,'idle')};
 }
 export const SUMMON_LOAD_MS = 10000;
 export async function warmSummon(key, action = 'helper:move') {

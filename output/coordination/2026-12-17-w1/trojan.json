@@ -1,0 +1,146 @@
+{
+  "name": "trojan",
+  "stem": "boss-frontier-cyberhell",
+  "action": "bellyHatch",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.6778.204 Safari/537.36",
+  "info": [
+    "foe-1",
+    "foe-1",
+    "you",
+    true,
+    []
+  ],
+  "frames": [
+    {
+      "ms": 210,
+      "id": "idle0",
+      "key": "boss:cyberhell:boss-frontier",
+      "card": 0,
+      "w": 131,
+      "h": 174
+    },
+    {
+      "ms": 350,
+      "id": "idle1",
+      "key": "boss:cyberhell:boss-frontier",
+      "card": 0,
+      "w": 131,
+      "h": 174
+    },
+    {
+      "ms": 630,
+      "id": "cast0",
+      "key": "boss:cyberhell:boss-frontier",
+      "card": 0,
+      "w": 131,
+      "h": 174
+    },
+    {
+      "ms": 770,
+      "id": "cast1",
+      "key": "boss:cyberhell:boss-frontier",
+      "card": 0,
+      "w": 131,
+      "h": 174
+    },
+    {
+      "ms": 910,
+      "id": "cast2",
+      "key": "boss:cyberhell:boss-frontier",
+      "card": 0,
+      "w": 131,
+      "h": 174
+    },
+    {
+      "ms": 1050,
+      "id": "cast3",
+      "key": "boss:cyberhell:boss-frontier",
+      "card": 0,
+      "w": 131,
+      "h": 174
+    },
+    {
+      "ms": 1260,
+      "id": "cast4",
+      "key": "boss:cyberhell:boss-frontier",
+      "card": 0,
+      "w": 131,
+      "h": 175
+    },
+    {
+      "ms": 1330,
+      "id": "cast5",
+      "key": "boss:cyberhell:boss-frontier",
+      "card": 0,
+      "w": 131,
+      "h": 174
+    },
+    {
+      "ms": 1610,
+      "id": "idle0",
+      "key": "boss:cyberhell:boss-frontier",
+      "card": 0,
+      "w": 131,
+      "h": 174
+    },
+    {
+      "ms": 2590,
+      "id": "idle1",
+      "key": "boss:cyberhell:boss-frontier",
+      "card": 0,
+      "w": 131,
+      "h": 174
+    }
+  ],
+  "skill": {
+    "phase": "use",
+    "foeId": "foe-1",
+    "skillId": "bellyHatch",
+    "name": "เปิดท้องม้า",
+    "text": "โทรจัน-9: \"[ส่งของขวัญ] ... ระวัง ... กับดัก ...\""
+  },
+  "bounds": {
+    "cast0": {
+      "x": -167,
+      "right": 157,
+      "base": 0,
+      "height": 333,
+      "hash": 1117081744
+    },
+    "cast1": {
+      "x": -166,
+      "right": 157,
+      "base": 0,
+      "height": 334,
+      "hash": 221084223
+    },
+    "cast2": {
+      "x": -166,
+      "right": 156,
+      "base": 0,
+      "height": 298,
+      "hash": 2062730834
+    },
+    "cast3": {
+      "x": -167,
+      "right": 166,
+      "base": 0,
+      "height": 349,
+      "hash": -1537367132
+    },
+    "cast4": {
+      "x": -168,
+      "right": 156,
+      "base": 0,
+      "height": 330,
+      "hash": -1060736340
+    },
+    "cast5": {
+      "x": -158,
+      "right": 172,
+      "base": 0,
+      "height": 332,
+      "hash": 1507380210
+    }
+  }
+}

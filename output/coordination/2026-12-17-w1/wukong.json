@@ -1,0 +1,114 @@
+{
+  "name": "wukong",
+  "stem": "boss-wukong-asia",
+  "action": "hairClones",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.6778.204 Safari/537.36",
+  "info": [
+    "foe-1",
+    "foe-1",
+    "you",
+    true,
+    []
+  ],
+  "frames": [
+    {
+      "ms": 630,
+      "id": "cast0",
+      "key": "foe:boss-wukong-asia",
+      "card": 0,
+      "w": 179,
+      "h": 159
+    },
+    {
+      "ms": 770,
+      "id": "cast1",
+      "key": "foe:boss-wukong-asia",
+      "card": 0,
+      "w": 179,
+      "h": 159
+    },
+    {
+      "ms": 840,
+      "id": "cast2",
+      "key": "foe:boss-wukong-asia",
+      "card": 0,
+      "w": 179,
+      "h": 159
+    },
+    {
+      "ms": 980,
+      "id": "cast3",
+      "key": "foe:boss-wukong-asia",
+      "card": 0,
+      "w": 179,
+      "h": 159
+    },
+    {
+      "ms": 1190,
+      "id": "cast4",
+      "key": "foe:boss-wukong-asia",
+      "card": 0,
+      "w": 179,
+      "h": 159
+    },
+    {
+      "ms": 1260,
+      "id": "cast5",
+      "key": "foe:boss-wukong-asia",
+      "card": 0,
+      "w": 179,
+      "h": 159
+    }
+  ],
+  "skill": {
+    "phase": "use",
+    "foeId": "foe-1",
+    "skillId": "hairClones",
+    "name": "เป่าขนแยกร่าง",
+    "text": "หงอคง: \"ออกมาเถิด พวกเรา!\""
+  },
+  "bounds": {
+    "cast0": {
+      "x": -152,
+      "right": 158,
+      "base": -1,
+      "height": 365,
+      "hash": -2061395283
+    },
+    "cast1": {
+      "x": -151,
+      "right": 154,
+      "base": 0,
+      "height": 366,
+      "hash": -1992991848
+    },
+    "cast2": {
+      "x": -153,
+      "right": 154,
+      "base": 0,
+      "height": 366,
+      "hash": 1309624213
+    },
+    "cast3": {
+      "x": -195,
+      "right": 157,
+      "base": 0,
+      "height": 367,
+      "hash": 335858252
+    },
+    "cast4": {
+      "x": -153,
+      "right": 157,
+      "base": 0,
+      "height": 367,
+      "hash": -1967109341
+    },
+    "cast5": {
+      "x": -152,
+      "right": 166,
+      "base": 0,
+      "height": 366,
+      "hash": 923851518
+    }
+  }
+}

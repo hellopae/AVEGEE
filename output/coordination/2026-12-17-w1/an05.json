@@ -1,0 +1,163 @@
+{
+  "name": "an05",
+  "stem": "soul-pol",
+  "action": "",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.6778.204 Safari/537.36",
+  "info": [
+    "you",
+    "foe-1",
+    "you",
+    false,
+    [
+      "fire",
+      "ice",
+      "tea",
+      "health",
+      "holyWater",
+      "food"
+    ]
+  ],
+  "frames": [
+    {
+      "ms": 210,
+      "id": "idle0",
+      "key": "foe:soul-pol",
+      "card": 0,
+      "w": 158,
+      "h": 158
+    },
+    {
+      "ms": 630,
+      "id": "idle1",
+      "key": "foe:soul-pol",
+      "card": 0,
+      "w": 163,
+      "h": 163
+    },
+    {
+      "ms": 910,
+      "id": "idle2",
+      "key": "foe:soul-pol",
+      "card": 0,
+      "w": 163,
+      "h": 163
+    },
+    {
+      "ms": 1050,
+      "id": "idle3",
+      "key": "foe:soul-pol",
+      "card": 0,
+      "w": 163,
+      "h": 163
+    },
+    {
+      "ms": 1330,
+      "id": "idle0",
+      "key": "foe:soul-pol",
+      "card": 0,
+      "w": 163,
+      "h": 163
+    },
+    {
+      "ms": 1960,
+      "id": "idle1",
+      "key": "foe:soul-pol",
+      "card": 0,
+      "w": 163,
+      "h": 163
+    },
+    {
+      "ms": 2240,
+      "id": "idle2",
+      "key": "foe:soul-pol",
+      "card": 0,
+      "w": 163,
+      "h": 163
+    },
+    {
+      "ms": 2380,
+      "id": "idle3",
+      "key": "foe:soul-pol",
+      "card": 0,
+      "w": 163,
+      "h": 163
+    },
+    {
+      "ms": 2660,
+      "id": "idle0",
+      "key": "foe:soul-pol",
+      "card": 0,
+      "w": 163,
+      "h": 163
+    },
+    {
+      "ms": 3290,
+      "id": "idle1",
+      "key": "foe:soul-pol",
+      "card": 0,
+      "w": 163,
+      "h": 163
+    },
+    {
+      "ms": 3570,
+      "id": "idle2",
+      "key": "foe:soul-pol",
+      "card": 0,
+      "w": 163,
+      "h": 163
+    },
+    {
+      "ms": 3710,
+      "id": "idle3",
+      "key": "foe:soul-pol",
+      "card": 0,
+      "w": 163,
+      "h": 163
+    },
+    {
+      "ms": 3990,
+      "id": "idle0",
+      "key": "foe:soul-pol",
+      "card": 0,
+      "w": 163,
+      "h": 163
+    }
+  ],
+  "bounds": {
+    "attack0": {
+      "x": -104,
+      "right": 85,
+      "base": 0,
+      "height": 392,
+      "hash": -629191467
+    },
+    "idle0": {
+      "x": -104,
+      "right": 86,
+      "base": 0,
+      "height": 392,
+      "hash": -1083550231
+    },
+    "idle1": {
+      "x": -104,
+      "right": 87,
+      "base": -3,
+      "height": 392,
+      "hash": 1663456022
+    },
+    "idle2": {
+      "x": -103,
+      "right": 86,
+      "base": -6,
+      "height": 391,
+      "hash": -1607276666
+    },
+    "idle3": {
+      "x": -104,
+      "right": 84,
+      "base": 0,
+      "height": 394,
+      "hash": 1322242083
+    }
+  }
+}
