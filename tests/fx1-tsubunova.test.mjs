@@ -23,7 +23,7 @@ function webpSize(file) {
 }
 
 test('FX1: every flipbook sheet exists, has an alpha channel, 256 px cells, and fits the 1.2 MB budget', () => {
-  assert.deepEqual([...FLIP_KEYS].sort(), ['fx-tn-hexshield', 'fx-tn-icecrystal', 'fx-tn-lotus']);
+  assert.deepEqual([...FLIP_KEYS].filter(k => FLIPBOOK_KEYS.includes(k)).sort(), ['fx-tn-hexshield', 'fx-tn-icecrystal', 'fx-tn-lotus']);   // FX2a adds on-demand sheets next to these (fx2a-tsubunova.test.mjs)
   for (const k of FLIP_KEYS) {
     const d = FLIP[k], file = d.path;
     assert.ok(existsSync(url(file)), file);
@@ -38,7 +38,7 @@ test('FX1: every flipbook sheet exists, has an alpha channel, 256 px cells, and 
 
 test('FX1: flipbooks are not in TEX_KEYS (no idle prewarm / warmAllFx of ~3 MB atlases) and are loaded by one explicit preload', () => {
   for (const k of FLIP_KEYS) assert.ok(!TEX_KEYS.includes(k), k);
-  assert.deepEqual([...FLIPBOOK_KEYS].sort(), [...FLIP_KEYS].sort());
+  assert.deepEqual([...FLIPBOOK_KEYS].sort(), ['fx-tn-hexshield', 'fx-tn-icecrystal', 'fx-tn-lotus']);   // the always-fetched set stays the FX1 three; later sheets load on demand (FX2a)
   const fx = text('src/battle-fx.js');
   assert.match(fx, /preloadTex\(FLIPBOOK_KEYS\)/);
 });

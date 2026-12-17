@@ -93,7 +93,7 @@ import { vitalsOf, vitalGains, healFxHtml } from './heal-fx.js?v=20261015-l2';
 import { camera, strikeTime } from './battle-camera.js?v=20261110-battlefx-fb3';
 import { fitBattleSprites, fitCutsceneImage, battleSpriteRect, spriteRectSync, setBattleRectMapper, warmSpriteBox } from './battle-scale.js?v=battle-anchor-20261012-k2-l2';
 setBattleRectMapper((el, mode) => camera.rectOf(el, mode));
-import { attachBattleFx, playBattleFx, stopBattleFx, fxIdle, ultimateActive, hasBattleCamera, cameraRectOf, poseDurations, setBattleCamera } from './battle-fx.js?v=m2';
+import { attachBattleFx, prepareFlipbooks, playBattleFx, stopBattleFx, fxIdle, ultimateActive, hasBattleCamera, cameraRectOf, poseDurations, setBattleCamera } from './battle-fx.js?v=m2';
 import { recipeFor, foeTier, cueKindFor, cueImpactAt, poseContactMs, swordContactMs, leadInMs, powerVisual, foeRank, FOE_RANK_FX, RECIPE_META, fireLeadExtra, FIRE_CHARGE_MS, foeLungeContactMs, foeLungeDelayMs, FOE_LUNGE_ARRIVE_MS } from './battle-fx-map.js?v=m2';
 import { actionCutsceneLabel } from './action-cutscene-fx.js?v=m5';
 setBattleCamera(camera);   // M2: effects draw in the camera's fx layer and let its cues own shake/dim/flash
@@ -5445,6 +5445,8 @@ function openBattle(after) {
     applyDashPosition(stage);
     if (!phase) clearMoveName(); else renderMoveName();
     attachBattleFx(stage); stage.classList.toggle('fx-handled', fxHandled && !!phase);
+    // FX2a: fetch the TsubuNova sheets only for the moves this battle can actually use (the foes' skills, the lamp helpers in the slots) - nothing for a battle that has none
+    try { prepareFlipbooks([...(b.foes || []).flatMap(f => (f.skills || []).map(sk => sk.id)), ...LAMP.slottedSummoners(g)]); } catch (e) { /* the move just plays without the extra layer */ }
     stage.insertAdjacentHTML('beforeend', acts);
     // FB3-EV5: the helper's last act is done - it goes back into the lamp (the squad member plays .is-leaving) and says its closing line; a repaint when the effect is over drops it from the team
     { const gone = b.summoned?.leaving && !b.over ? b.summoned : null, left = gone ? LAMP.SUMMON_LEAVE_MS - (Date.now() - gone.leaving) : 0;

@@ -88,6 +88,20 @@ function prewarm() {
 
 /** FX1: the three TsubuNova flipbook atlases (~2.4 MB together, see battle-fx-tex.js FLIP) are fetched once, a moment after the arena opens, never at page load. A recipe that finds one not loaded yet skips it. */
 export const FLIPBOOK_KEYS = Object.freeze(['fx-tn-lotus', 'fx-tn-hexshield', 'fx-tn-icecrystal']);
+/** FX2a: the flipbooks of the moves that are not in every battle. prepareFlipbooks(moveIds) fetches only the sheets that the moves named (the foes' skills, the lamp helpers in the team's slots) use; it is idempotent, so the
+ *  caller may repeat it on every repaint. Nothing here is fetched at page load or for a battle without such a move. Not yet loaded when the move is cast = the move plays without it (the old look), as in FX1. */
+export const MOVE_FLIP = Object.freeze({
+  overdueSeal:'fx-tn-icecrystal',
+  sealPress:'fx-tn-sealgold', lockOn:'fx-tn-sealcircle', systemRuling:'fx-tn-sealcircle',
+  thor:'fx-tn-stormorb', colMove9:'fx-tn-stormorb',
+});
+const flipAsked = new Set();
+export function prepareFlipbooks(moveIds) {
+  const want = [];
+  for (const id of moveIds || []) { const k = MOVE_FLIP[id]; if (k && !flipAsked.has(k)) { flipAsked.add(k); want.push(k); } }
+  if (want.length) preloadTex(want);
+  return want;
+}
 let flipbooksLoading = false;
 function preloadFlipbooks() { if (flipbooksLoading) return; flipbooksLoading = true; setTimeout(() => preloadTex(FLIPBOOK_KEYS), 1200); }
 
@@ -710,6 +724,14 @@ export const IMPLEMENTED_RECIPES = Object.freeze(Object.keys(RUN));
 /** textures each recipe uses, so they can be warmed before the first play */
 const WARM = TEX_KEYS;
 
+/** FX2a: one flipbook on one target of a move in MOVE_FLIP. `d` = that target's contact time, `duration` = the whole move. Skips quietly while the sheet is not loaded. */
+function moveFlip(tex, mv, t, d, duration) {
+  const ch = t.h;
+  if (tex === 'fx-tn-icecrystal') flipbook(tex, { x:t.x, y:t.feet + ch * .12, w:ch * 2.4, h:ch * 2.4, ay:.76, dur:1100, delay:Math.max(0, d - 240), still:.55, a:kf([[0, 0], [.1, .8], [.85, .8], [1, 0]]) });   // grows from the feet, as Yama's ice seal does
+  else if (tex === 'fx-tn-sealcircle' || tex === 'fx-tn-sealgold') flipbook(tex, { x:t.x, y:t.feet, w:ch * 2.2, h:ch * 2.2, ay:.8, dur:1100, delay:Math.max(0, d - 300), still:.35, a:kf([[0, 0], [.12, .55], [.8, .55], [1, 0]]) });   // a glyph circle on the floor; .55 so the figure and the number stay readable through the ultimate's own rings
+  else if (tex === 'fx-tn-stormorb') flipbook(tex, { x:t.x, y:t.y, w:ch * 2.2, h:ch * 2.2, ay:.5, dur:1000, delay:Math.max(0, d - 300), still:.4, a:kf([[0, 0], [.12, .65], [.8, .65], [1, 0]]) });   // the charge gathers on the target a beat before the bolt
+}
+
 // One impact per entry in the resolved hit list. The path, flash, particles and
 // numbers share its time, including when a helper sweeps across several rows.
 function playSpecial(key, {src:caster, tg, dir}, spec) {
@@ -793,6 +815,8 @@ function playSpecial(key, {src:caster, tg, dir}, spec) {
     }
     // FX1: Kuman Thong's Golden Aegis - a hexagon-cell bubble (TsubuNova) closes round every teammate the shield is given to, a beat before the palms open
     if (key==='kumanthong') flipbook('fx-tn-hexshield',{x:t.x,y:t.y,w:t.h*2,h:t.h*2,ay:.52,dur:Math.max(500,duration-Math.max(0,d-110)),delay:Math.max(0,d-110),still:.3,a:kf([[0,0],[.12,.85],[.8,.85],[1,0]])});
+    // FX2a: TsubuNova flipbooks on the moves of MOVE_FLIP (ice seal, floor seals, Thor's lightning)
+    { const mv = spec.move || key, ft = MOVE_FLIP[mv]; if (ft) moveFlip(ft, mv, t, d, duration); }
     // fix 1: Yama's finishing cut is the soft crescent wave in drawSpecial; the old starburst sprite stays only for reduced motion
     if (key==='judgment' && reduced) spr('fx-c1-yama-impact-768',{x:t.x,y:t.y,w:h*2,h:h*2,delay:d,dur:410,a:env(.14,.25)});
     // One shared allowance for all targets, independent of party size.

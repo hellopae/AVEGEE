@@ -103,6 +103,10 @@ export const FLIP = {
   'fx-tn-lotus':     { w:256, h:256, flip:{ cols:8, frames:32, cell:256, pad:2 }, path:`${FX_DIR}tsubunova/lotus.webp`,       blend:'lighter' },   // TsubuNova #1 moon-garden: a pink lotus over a violet ring (a loop: the recipe fades it in and out)
   'fx-tn-hexshield': { w:256, h:256, flip:{ cols:8, frames:32, cell:256, pad:2 }, path:`${FX_DIR}tsubunova/hexshield.webp`,   blend:'lighter' },   // TsubuNova #3 aether-dome: a hexagon-cell bubble shield
   'fx-tn-icecrystal':{ w:256, h:256, flip:{ cols:8, frames:32, cell:256, pad:2 }, path:`${FX_DIR}tsubunova/icecrystal.webp`,  blend:'source-over' },   // TsubuNova #10 frost-prison: a crystal cluster that grows and shatters
+  // FX2a (17 Dec 2569): loaded on demand - only for a battle that has a move using them (battle-fx.js prepareFlipbooks), never at page load
+  'fx-tn-stormorb':  { w:256, h:256, flip:{ cols:8, frames:32, cell:256, pad:2 }, path:`${FX_DIR}tsubunova/stormorb.webp`,    blend:'lighter' },   // TsubuNova #9 storm-engine: a lightning sphere in orbiting rings
+  'fx-tn-sealcircle':{ w:256, h:256, flip:{ cols:8, frames:32, cell:256, pad:2 }, path:`${FX_DIR}tsubunova/sealcircle.webp`,  blend:'lighter' },   // TsubuNova #11 tidal-burst: a glyph circle on the floor with a fountain of light
+  'fx-tn-sealgold':  { w:256, h:256, flip:{ cols:8, frames:32, cell:256, pad:2 }, path:`${FX_DIR}tsubunova/sealgold.webp`,    blend:'lighter' },   // the same sheet recoloured to gold at conversion time (scripts/tsubunova-convert.py set:40) for the throne seal
 };
 export const FLIP_KEYS = Object.freeze(Object.keys(FLIP));
 const defOf = key => TEX[key] || FLIP[key];
