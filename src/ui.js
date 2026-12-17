@@ -4659,9 +4659,6 @@ function openBattle(after) {
   /** F6 (owner 15 Nov, atk missed): an enemy's effect used to stay aimed at the rect read when the move was scheduled - the ally's hurt-pose picture before
    *  the team was fitted (Yama's was 100+ px to the right of him).  This is the synchronous twin of fxRect: battle-fx.js calls it when the effect starts, from the
    *  DOM as it is then (null = not measurable now, keep the earlier rect). */
-  /** T2b: fxRect / fxRectSync rects carry the stage's own left/top (the camera's rectOf adds its origin back), while the fx canvas is drawn in the world's own coordinates: a point taken from a rect
-   *  has to give that offset back (the stage sits ~27 / 23 px inside the window at 1280x720). Only the palm uses this; the other effects keep their old, slightly offset, positions. */
-  const camStageOrigin = () => { const st = camera.stageEl(); if (!st) return { x:0, y:0 }; const r = st.getBoundingClientRect(); return { x:r.left + st.clientLeft, y:r.top + st.clientTop }; };
   const fxRectSync = img => {
     const stage = dlg.querySelector('.combat-arena'); if (!stage || !img || !img.isConnected) return null;
     const r = spriteRectSync(img); if (!r) return null;
@@ -4748,7 +4745,7 @@ function openBattle(after) {
         const src = await fxRect(allyImg(dash?.side === 'you' ? dash.key : keyOfActor(b.actorId || 'you')));
         const self = ['rage', 'clock', 'mirror'].includes(recipe);
         const hits = self ? [] : (d.foeHits?.length ? d.foeHits : [{ id:d.foeId, damage:d.foe }]);
-        const targets = self ? [{ rect:src, dmg:0 }] : (await Promise.all(hits.map(async h => ({ rect:await fxRect(foeImg(h.id)), dmg:h.damage || 0, label:d.crit && recipe.startsWith('slash') ? t('battle.fx.crit') : '' })))).filter(x => x.rect);
+        const targets = self ? [{ rect:src, dmg:0 }] : (await Promise.all(hits.map(async h => ({ rect:await fxRect(foeImg(h.id)), dmg:h.damage || 0, label:d.crit && recipe.startsWith('slash') ? t('battle.fx.crit') : '', ...(recipe.startsWith('fire_') ? { live:() => fxRectSync(foeImg(h.id)) } : {}) })))).filter(x => x.rect);   // FXO1: the fireball's target is re-read when the charge starts (the foe had moved a few px / ~60 px at 390 wide since the click)
         if (!src || !targets.length) { stopFxHandled(); return; }
         // timing from the attacker's own animation: Yama's sword frames, or the Codex pose atlas of the crew member (contact frame)
         const actor = g.battleActors().find(a => a.id === (b.actorId || 'you'));
@@ -4758,7 +4755,7 @@ function openBattle(after) {
         const impactAt = COMBAT_SKILLS[k] ? null : impactIn(cueKindFor('you', k), fireExtra);
         // T2b: Yama's own fireball - the open-palm cast sheet is on screen (castFireReady): the charge sits on the palm of frame 2, the ball leaves the palm of frame 3
         const yamaId = b.actorId || 'you', cast = isYamaCastFire(fxNow) && !dash && yamaId === 'you' && castFireReady(battleHeroStyle()) ? castFirePalmOf(battleHeroStyle()) : null;
-        plays.push({ recipe, src, targets, side:'foe', opts:{ weapon:k === 'atk' ? g.weapons?.equipped : null, crit:d.crit, skill:COMBAT_SKILLS[k] ? k : null, ...(cast ? { palm:{ ...cast, origin:camStageOrigin() } } : {}) }, ...(cast ? { srcLive:() => fxRectSync(allyImg('you')) } : {}), ...(dash ? {numberDelay:0} : {}), delay:dash || COMBAT_SKILLS[k] ? 0 : extraDelay + hitDelay, impactAt });
+        plays.push({ recipe, src, targets, side:'foe', opts:{ weapon:k === 'atk' ? g.weapons?.equipped : null, crit:d.crit, skill:COMBAT_SKILLS[k] ? k : null, ...(cast ? { palm:cast } : {}) }, ...(cast ? { srcLive:() => fxRectSync(allyImg('you')) } : {}), ...(dash ? {numberDelay:0} : {}), delay:dash || COMBAT_SKILLS[k] ? 0 : extraDelay + hitDelay, impactAt });
         const castIn = camera.stageEl() && impactAt != null ? Math.max(0, impactAt / (camera.timeScale || 1) - RECIPE_META[recipe].hit) : extraDelay + hitDelay;   // ms from now to the start of the charge
         if (cast) castFireStart(Date.now() + castIn);   // the sheet starts with the charge: frames 0-2 = FIRE_CHARGE_MS, frame 3 = the release
         // T2: Yama leans into the cast while the hand charges (the picture itself is never touched - only where the whole figure stands, for a moment) - not when the drawn cast pose is used: its own step forward is in the frames
@@ -4977,12 +4974,7 @@ function openBattle(after) {
     }
     const spec = {special,move,contact,src,targets,support,side:enemy?'you':'foe'};
     if (hasSummonMotion(move) && move !== 'wukong' && !reduced) {
-      // camera.rectOf removes zoom but keeps the arena's viewport origin.
-      // Only the replacement sprite needs its feet in canvas coordinates.
-      if (hasBattleCamera()) {
-        const r = stage.getBoundingClientRect();
-        spec.poseOrigin = {x:r.left+stage.clientLeft, y:r.top+stage.clientTop};
-      }
+      // camera.rectOf removes zoom but keeps the arena's viewport origin: battle-fx.js gives it back for every effect (FXO1), the replacement sprite included.
       const visibility = image.style.visibility;
       spec.onPose = active => { image.style.visibility = active ? 'hidden' : visibility; };
     }

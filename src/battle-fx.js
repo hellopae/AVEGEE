@@ -287,8 +287,17 @@ function frame(t) {
 }
 
 // ---------------------------------------------------------------- geometry helpers
-/** rect {l,t,r,b} (stage-local px) -> body info */
-const body = r => ({ x:(r.l + r.r) / 2, y:(r.t + r.b) / 2, w:r.r - r.l, h:r.b - r.t, feet:r.b, top:r.t, l:r.l, r:r.r });
+/** FXO1: where the canvas' own (0,0) sits in the frame the rects come from.  With the M1 camera the callers' rects are the camera's rest-frame screen rects (battleSpriteRect / cameraRectOf / fxRectSync: they carry
+ *  the stage's own left/top, ~27 / 23 px at 1280x720), while the canvas lives in the camera's world layer and draws in the world's own px (0,0 = the stage's padding box corner).  Every point taken from
+ *  a rect has to give that origin back, or the effect lands that far right/down of its target - so it is done once, here, for every effect.  No camera = the callers' rects are already stage-local (0,0). */
+const stageOrigin = () => {
+  const st = E.camera?.stageEl?.(); if (!st?.getBoundingClientRect) return { x:0, y:0 };
+  const r = st.getBoundingClientRect(); return { x:r.left + (st.clientLeft || 0), y:r.top + (st.clientTop || 0) };
+};
+/** rect {l,t,r,b} as the callers measured it -> the same rect in canvas (world) px */
+const worldRect = r => { const o = stageOrigin(); return { l:r.l - o.x, t:r.t - o.y, r:r.r - o.x, b:r.b - o.y }; };
+/** rect {l,t,r,b} (the callers' frame, see stageOrigin) -> body info in canvas px */
+const body = rect => { const r = worldRect(rect); return { x:(r.l + r.r) / 2, y:(r.t + r.b) / 2, w:r.r - r.l, h:r.b - r.t, feet:r.b, top:r.t, l:r.l, r:r.r }; };
 const spr = (tex, o) => add({ kind:'spr', tex, ...o });
 const sparks = (tex, x, y, n, o = {}) => {
   for (let i = 0; i < n; i++) {
@@ -387,7 +396,7 @@ const fireFlight = (X, t, size, d, travel) => {
 const ballOf = (X, t, tier, d) => {
   const key = `fire_${tier}`, CH = FIRE_CHARGE_MS, FL = FIRE_FLIGHT_MS[key], IMP = CH + FL, M = tier === 'l' ? 1.7 : tier === 'm' ? 1.45 : 1.25;
   // T2b: with Yama's drawn cast (X.opts.palm, from the sheet's json: palm of frame 2 / frame 3 in body heights from the feet) the charge sits on the open palm and the ball leaves the pushed-out palm; without it the old estimate in front of the body
-  const s = X.src, pc = X.opts.palm, og = pc?.origin || { x:0, y:0 }, at2 = p => ({ x:s.x + p.dx * s.h - og.x, y:s.feet + p.dy * s.h - og.y });
+  const s = X.src, pc = X.opts.palm, at2 = p => ({ x:s.x + p.dx * s.h, y:s.feet + p.dy * s.h });   // s is already in canvas px (FXO1: body() gives the stage origin back for every effect)
   const rel = pc ? at2(pc.release) : null, chg = pc ? at2(pc.charge) : null;
   const hx = rel ? rel.x : s.x + X.dir * s.w * .4, hy = rel ? rel.y : s.y - s.h * .12, cx = chg ? chg.x : hx, cy = chg ? chg.y : hy, u = Math.max(t.h, s.h * .9) * M, q = u * .4 / 100;   // q: one "sample pixel" - the ball head is 250 q wide = u
   const lite = E.reduce ? .4 : E.res < .85 ? .6 : 1, N = n => Math.max(1, Math.round(n * lite));
@@ -614,7 +623,7 @@ R.shield = X => {
     // the guarding figure steps back into line while the stance plays: the bubble follows where it stands each frame (opts.follow = () => rect | null), size and place read in `w` first
     const cur = { x:t.x, y:t.y, h:t.h };
     let lastRead = -1e9;
-    const read = () => { const tn = now(); if (tn - lastRead < 48) return; lastRead = tn; const r = X.opts.follow?.(); if (r && r.r > r.l && r.b > r.t) { cur.x = (r.l + r.r) / 2; cur.y = (r.t + r.b) / 2; cur.h = r.b - r.t; } };
+    const read = () => { const tn = now(); if (tn - lastRead < 48) return; lastRead = tn; const f = X.opts.follow?.(), r = f && worldRect(f); if (r && r.r > r.l && r.b > r.t) { cur.x = (r.l + r.r) / 2; cur.y = (r.t + r.b) / 2; cur.h = r.b - r.t; } };
     flipbook('fx-tn-hexshield', { x:() => cur.x, y:() => cur.y, w:() => { read(); return cur.h * 1.9; }, h:() => cur.h * 1.9, ay:.52, dur:700, delay:i * 60, still:.3, a:kf([[0, 0], [.14, .85], [.75, .85], [1, 0]]) });
   });
   return 760;
@@ -778,7 +787,7 @@ function playSpecial(key, {src:caster, tg, dir}, spec) {
     add({kind:'special', ultimate:true, combo, dur:duration, restorePose, draw:(c,ms)=>{
       // Paint the caster behind its charge on the very same frame. Keep the
       // standing image until the sheet loads and restore it after recovery.
-      const pose = stationary && !reduced ? drawSummonPose(c,key,src,ms-hits[0],spec.poseOrigin) : null;
+      const pose = stationary && !reduced ? drawSummonPose(c,key,src,ms-hits[0]) : null;
       if (stationary) showPose(!!pose);
       drawUltimate(c,style,pose || src,tg,hits,ms,E.w,E.h,boss,reduced);
     }});

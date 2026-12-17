@@ -79,22 +79,22 @@ test('T2b: palm points come from the json - charge = palm of frame 2, release = 
   assert.equal(cf.castFirePalm('th', null), null);
 });
 
-test('T2b: the battle effect puts the charge on the charge palm and the ball start on the release palm (origin given back), and keeps the old estimate when there is no palm', () => {
+test('T2b: the battle effect puts the charge on the charge palm and the ball start on the release palm (the stage origin is given back once for every effect, FXO1), and keeps the old estimate when there is no palm', () => {
   const source = text('src/battle-fx.js').replace(/^import .*;$/gm, '').replace(/^export \{.*\};$/gm, '').replace(/\bexport /g, '');
   const context = vm.createContext({ ...ultimate, ...fxMapping, SKILL_FX, hasSummonMotion, contactMs, drawSpecial, TEX_KEYS:[], preloadTex() {}, performance, requestAnimationFrame:() => 1, cancelAnimationFrame() {} });
   vm.runInContext(source + `\nE.canvas={};E.stage={style:{}};E.w=900;E.h=500;
     globalThis.go=(opts)=>{stopBattleFx();playBattleFx({recipe:'fire_m',numbers:false,opts,src:{l:50,t:150,r:150,b:350},targets:[{rect:{l:650,t:150,r:750,b:350},dmg:40}]});return {items:E.items.slice(),sched:E.sched.slice()};};`, context);
-  const palm = { charge:{ dx:.25, dy:-.45 }, release:{ dx:.38, dy:-.48 }, origin:{ x:20, y:10 } };
+  const palm = { charge:{ dx:.25, dy:-.45 }, release:{ dx:.38, dy:-.48 } };
   const { items } = context.go({ palm });
-  // src: centre x 100, feet 350, height 200 -> charge (100 + .25*200 - 20, 350 - .45*200 - 10) = (130, 250); release (156, 244)
+  // src: centre x 100, feet 350, height 200 (no camera here: origin 0) -> charge (100 + .25*200, 350 - .45*200) = (150, 260); release (176, 254)
   const ring = items.find(i => i.tex === 'fx-fire2-ring-gold' && i.delay === 0), glow = items.find(i => i.tex === 'fx-fire2-glow-orange' && i.dur === FIRE_CHARGE_MS);
-  assert.ok(Math.abs(ring.x - 130) < 1e-6 && Math.abs(ring.y - 250) < 1e-6, `charge ring ${ring.x},${ring.y}`);
-  assert.ok(Math.abs(glow.x - 130) < 1e-6 && Math.abs(glow.y - 250) < 1e-6, 'charge glow');
+  assert.ok(Math.abs(ring.x - 150) < 1e-6 && Math.abs(ring.y - 260) < 1e-6, `charge ring ${ring.x},${ring.y}`);
+  assert.ok(Math.abs(glow.x - 150) < 1e-6 && Math.abs(glow.y - 260) < 1e-6, 'charge glow');
   const head = items.find(i => i.tex === 'fx-fire2-puff-hot' && typeof i.x === 'function');
-  assert.ok(Math.abs(head.x(0) - 156) < 1e-6 && Math.abs(head.y(0) - 244) < 1e-6, `the ball leaves the release palm (${head.x(0)},${head.y(0)})`);
+  assert.ok(Math.abs(head.x(0) - 176) < 1e-6 && Math.abs(head.y(0) - 254) < 1e-6, `the ball leaves the release palm (${head.x(0)},${head.y(0)})`);
   assert.equal(head.delay, FIRE_CHARGE_MS);
   const flash = items.find(i => i.tex === 'fx-fire2-glow-white' && i.dur === 150);
-  assert.ok(Math.abs(flash.x - 156) < 1e-6 && flash.delay === FIRE_CHARGE_MS - 6, 'release flash on the release palm, on the charge time');
+  assert.ok(Math.abs(flash.x - 176) < 1e-6 && flash.delay === FIRE_CHARGE_MS - 6, 'release flash on the release palm, on the charge time');
   // no palm = the old estimate in front of the body (the ball starts 40 % of the width in front of the centre, 12 % of the height above it)
   const old = context.go({}).items.find(i => i.tex === 'fx-fire2-puff-hot' && typeof i.x === 'function');
   assert.ok(old.x(0) > 100 && old.x(0) < 180);
@@ -142,7 +142,7 @@ test('T2b: wiring - standing picture stays the reference, no .atk pose swap, the
   assert.match(ui, /phase = 'you'; phaseAt = Date\.now\(\); castFireReset\(\);/, 'a new move forgets the clock of the last cast');
   assert.match(ui, /if \(cast\) castFireStart\(Date\.now\(\) \+ castIn\);/);
   assert.match(ui, /else if \(fireExtra && !dash\) castLean\(/, 'the lean is only for the fallback');
-  assert.match(ui, /opts:\{[^}]*\.\.\.\(cast \? \{ palm:\{ \.\.\.cast, origin:camStageOrigin\(\) \} \} : \{\}\) \}/);
+  assert.match(ui, /opts:\{[^}]*\.\.\.\(cast \? \{ palm:cast \} : \{\}\) \}/, 'the palm carries no origin of its own any more: battle-fx.js body() gives it back once (FXO1)');
   assert.match(ui, /srcLive:\(\) => fxRectSync\(allyImg\('you'\)\)/);
   assert.match(ui, /CAST_FIRE_TAIL_MS : 0/);
   assert.equal(cf.CAST_FIRE_TAIL_MS <= 50, true, 'the turn is lengthened by at most 50 ms');
