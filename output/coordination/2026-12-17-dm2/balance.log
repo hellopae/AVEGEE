@@ -1,0 +1,24 @@
+1 55 100 you undefined
+1 41 100 breach-1-0-0 undefined
+1 41 100 global:nira undefined
+1 23 100 breach-1-0-0 undefined
+1 23 100 th:taan undefined
+1 2 100 breach-1-0-0 undefined
+1 2 100 th:guard undefined
+2 264 100 you undefined
+2 247 100 breach-2-0-0 undefined
+2 247 100 global:nira undefined
+2 229 100 breach-2-0-0 undefined
+2 229 95 th:taan undefined
+2 208 95 breach-2-0-0 undefined
+2 208 95 th:guard undefined
+2 172 95 breach-2-0-0 undefined
+2 172 95 you undefined
+2 154 95 breach-2-0-0 undefined
+2 154 95 global:nira undefined
+2 136 95 breach-2-0-0 undefined
+2 136 95 th:taan undefined
+2 115 95 breach-2-0-0 undefined
+2 115 90 th:guard undefined
+2 79 90 breach-2-0-0 ready
+{ wins: 100, n: 100, min: 73, avg: 89.13 }

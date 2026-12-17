@@ -1,0 +1,22 @@
+{
+  "BUILD_TARGET": "full",
+  "demoStep": null,
+  "slot": "avegee.save.slot.1.v1",
+  "waves": [
+    [
+      "demon"
+    ],
+    [
+      "demon",
+      "demon"
+    ],
+    [
+      "demon",
+      "demon"
+    ],
+    [
+      "boss"
+    ]
+  ],
+  "returnsToFrontier": true
+}

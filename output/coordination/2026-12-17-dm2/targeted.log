@@ -1,0 +1,73 @@
+(node:97709) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ roar points to an unexamined evidence claim in every authored case, without RNG (11.405478ms)
+✔ discovery queue covers pickups, shops, levels, abilities and survives save; legacy saves seed owned items (24.751302ms)
+✔ discovery modal waits for reward and existing dialogs, shows one entry, and acknowledges only on close (5.952799ms)
+✔ all item icons have files or usable error fallback; blade scrap shares the helper and lotus name has no duplicated emoji (4.232137ms)
+✔ outfit cards use the same ownership rule as equipping, show a visible lock reason and enable owned outfits (3.531078ms)
+✔ ordinary close dispatch preserves reward and level priority before explanations (4.589185ms)
+✔ roar handles generated cases and exhausted interrogation attempts without inventing evidence (49.768901ms)
+(node:97710) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ full defaults and debug harness survive, demo is opt-in on the web (6.178105ms)
+✔ demo refuses all crossings even with unlocked bosses, gates, ports or an active save (23.461573ms)
+✔ demo uses only the first arrival and cauldron, with tea for recovery only (14.382793ms)
+✔ demo migration, active slot, legacy fallback and replay cannot touch full saves (4.385884ms)
+✔ winning frontierBreach waits for both comics and opens only Demo End, losing never does (7.892246ms)
+✔ a real demo victory never creates a boss hearing that would block the ending (16.044877ms)
+(node:97711) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ demo court to end, evidence found (1272.338701ms)
+✔ demo court to end, evidence missed (1076.559808ms)
+(node:97712) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ FN1 th:asia: post caps reject a tap and diagonal push, while the floor accepts both (154.577886ms)
+✔ FN1 asia:west: post caps reject a tap and diagonal push, while the floor accepts both (206.151654ms)
+✔ FN1 west:cyberhell: post caps reject a tap and diagonal push, while the floor accepts both (124.291423ms)
+✔ FN1 th: post caps reject a tap and diagonal push, while the floor accepts both (50.123427ms)
+✔ FN1 asia: post caps reject a tap and diagonal push, while the floor accepts both (14.831451ms)
+✔ FN1 west: post caps reject a tap and diagonal push, while the floor accepts both (15.391976ms)
+✔ FN1 cyberhell: post caps reject a tap and diagonal push, while the floor accepts both (22.48257ms)
+✔ FN1 th:asia: rail strips draw over both characters at and behind the base (0.741024ms)
+✔ FN1 asia:west: rail strips draw over both characters at and behind the base (0.26496ms)
+✔ FN1 west:cyberhell: rail strips draw over both characters at and behind the base (0.320412ms)
+✔ FN1 th: rail strips draw over both characters at and behind the base (0.195946ms)
+✔ FN1 asia: rail strips draw over both characters at and behind the base (0.189283ms)
+✔ FN1 west: rail strips draw over both characters at and behind the base (0.129869ms)
+✔ FN1 cyberhell: rail strips draw over both characters at and behind the base (0.13532ms)
+✔ GT: ordinary return commits through its own journey and keeps the destination harbour and T8c events untouched (609.810834ms)
+✔ GT asia: actual courtyard input arms each exit separately and cannot leave during battle or recovery (106.433498ms)
+✔ GT asia: destination visit, boss lock and both sides of the seized arc (1.8773ms)
+✔ GT asia: pointer walking respects each lock before, during and after seizure (284.425534ms)
+✔ GT west: actual courtyard input arms each exit separately and cannot leave during battle or recovery (86.576385ms)
+✔ GT west: destination visit, boss lock and both sides of the seized arc (1.159396ms)
+✔ GT west: pointer walking respects each lock before, during and after seizure (290.865191ms)
+✔ FN1: a remounted courtyard relocates an old foot position near the same rail (2.016689ms)
+✔ FN1: changed modules and the UI entry use the current cache keys (3.318816ms)
+(node:97713) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ why the guard exists: a fresh game queues the starter power the moment syncDiscoveries runs (10.170833ms)
+✔ g.onChange does nothing before START (Home), before it syncs discoveries or opens any dialog (0.752958ms)
+✔ openDiscovery refuses on Home too (second line of defence) (0.559188ms)
+✔ the guard is not a one-way trap: startPlay flips started and still calls onChange for pending rewards (0.386019ms)
+✔ entering a slot closes the slot menu BEFORE started flips, and the async close handler then runs with started = true (0.382062ms)
+✔ behaviour: the real g.onChange body on Home never syncs or opens anything; the same call during play does (9.816848ms)
+(node:97714) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ M1: camera edges and pointer round trips at both zoom levels, with letterboxing (2.438777ms)
+✔ M1: backing follows viewport and capped DPR; redraw does not resize; smoothing stays high (0.835638ms)
+✔ M1: UI camera keeps DOM anchors and pointers aligned through town follow zoom and overview (41.239069ms)
+✔ M1: downscaled sprites are resampled once per device size, then blitted from the cache (1.204668ms)
+✔ SD5 sprites and gift plus only the two SD7 Kuman Thong illustrations ship under revised URLs (94.862045ms)
+✔ SD7 uses the same Kuman Thong icon in the lamp bag, summon picker and battle portraits (6.689962ms)
+✔ SD7 refreshes the unlocked summon guide, image cache and all affected module aliases (15.510367ms)
+✔ SD5 Eirlin matches the fitted summon with a lone hero, normal crew, a guard and a narrow foe slot (16.053121ms)
+✔ SD5 dash leaves the intended gap against measured recoil and fall edges, including the sword overlay (413.660216ms)
+ℹ tests 53
+ℹ suites 0
+ℹ pass 53
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2926.278095

@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+
+globalThis.Image = class {};
+globalThis.location = {search:''};
+const {BUILD_TARGET} = await import('../../../src/build-target.js');
+const {createGame} = await import('../../../src/game.js');
+const {demoStep, breachWaves} = await import('../../../src/demo-route.js');
+const {ZONE_EVENTS, returnsToFrontier} = await import('../../../src/data.js');
+const {slotKey} = await import('../../../src/save-slots.js');
+const g = createGame();
+const waves = [1,2,3,4].map(i=>g.frontierBreachFoes(i).map(f=>f.boss?'boss':'demon'));
+const back = returnsToFrontier({kind:'frontierBreach',over:'win'});
+assert.equal(BUILD_TARGET,'full');
+assert.equal(demoStep(g),null);
+assert.equal(slotKey(1),'avegee.save.slot.1.v1');
+assert.equal(breachWaves,ZONE_EVENTS.th[1].waves);
+assert.deepEqual(waves,[['demon'],['demon','demon'],['demon','demon'],['boss']]);
+assert.equal(back,true);
+assert.ok(!('demoTransits' in g.snapshot()));
+console.log(JSON.stringify({BUILD_TARGET,demoStep:demoStep(g),slot:slotKey(1),waves,returnsToFrontier:back},null,2));

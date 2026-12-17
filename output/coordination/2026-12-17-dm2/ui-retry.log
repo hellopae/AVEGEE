@@ -1,0 +1,12 @@
+(node:97501) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ demo court to end, evidence found (2422.190564ms)
+✔ demo court to end, evidence missed (2326.634961ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5428.282827

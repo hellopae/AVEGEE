@@ -1,3 +1,4 @@
+import { demoStep, visitDemoStation, startDemoBattle, breachWaves, delayDemoEscort } from './demo-route.js';
 import { isDemo, stationAllowed, roomAllowed, frontierAllowed } from './build-target.js';
 import { ultimateStyles } from './battle-ultimate.js';
 import { arenaMoves, contactMs } from './battle-special.js';
@@ -216,7 +217,10 @@ if (isDemo) {
   const badge = document.createElement('span');
   badge.id = 'demo-badge';
   badge.textContent = 'DEMO';
-  document.body.append(badge);
+  const guide = document.createElement('button');
+  guide.id = 'demo-route';
+  guide.hidden = true;
+  document.body.append(badge, guide);
   $('#tab-crew').hidden = true;
 }
 
@@ -322,6 +326,22 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mapCam.full&&!dlg.o
     setMapZoom(mapCam.level+(e.deltaY<0?1:-1));
   },{passive:false});
 }
+function demoCameraFocus() {
+  const ferry = g.courtArrivals.find(a => a.phase === 'ferry');
+  if (ferry && !g.courtClosed) {
+    const {from, to} = SPOTS.ferry;
+    const p = ferry.elapsed / ferry.duration;
+    return {x:to[0] + (from[0] - to[0]) * p*p*(3-2*p), y:from[1]+120};
+  }
+  const trip = g.transits[0];
+  if (!trip) return null;
+  const pickup = trip.pickup && Date.now() < trip.departAt;
+  const started = pickup ? trip.pickupAt : trip.departAt ?? trip.started;
+  const duration = (pickup ? trip.departAt - 650 : trip.arriveAt) - started;
+  const [x,y] = bossWalkPosition({path:pickup ? trip.pickup : trip.outbound || trip.path, started, duration});
+  return {x,y};
+}
+
 function updateMapCamera(now, movementMs) {
   if (cameraZone !== g.zone) {
     cameraZone = g.zone; MAP_ZOOM_LEVELS = townZoomLevels(g.zone);
@@ -344,7 +364,7 @@ function updateMapCamera(now, movementMs) {
   const brotherView = g.bossWalk?.arrival ? (([x, y]) => ({ x, y }))(bossWalkPosition(g.bossWalk, Date.now())) : null;
   // POINTERS: pressing an arrow glances at that enemy for POINTER.peekMs, then the camera glides back to Yama (same exponential follow as every other focus)
   const peek = mapCam.peek && now < mapCam.peek.until ? mapCam.peek : (mapCam.peek = null);
-  const focus=g.mapTravel?.focus||peek||escortView||brotherView||g.player;
+  const focus=g.mapTravel?.focus||peek||escortView||brotherView||mapCam.demoFocus||g.player;
   const follow = target > 1;
   const wantX = follow ? focus.x : SCENE.w / 2, wantY = follow ? focus.y : SCENE.h / 2;
   // PF4: on a stalled frame follow the player on the movement clock. Keep zoom,
@@ -424,6 +444,7 @@ setInterval(() => {
   }
   releaseDlgPause();       // กล่องปิดไปแล้วแต่ยังไม่ได้คืนค่าพัก — ดูหมายเหตุที่ pauseForDlg()
   showAutoPause();
+  if (isDemo && started) updateDemoRoute();
   if (battleUI && g.battle && !g.battle.over && !dlg.open) battleUI();
   updateTrialBtn();        // ปุ่มสอบสวนต้องตามการเดินให้ทันแม้ลูปเฟรมจะหยุด (แท็บอยู่หลังจอ)
   updateMobFab();          // ปุ่มสู้เหนือหัวผีก็ต้องเก็บกวาดตัวเองได้แม้ลูปเฟรมจะหยุด
@@ -536,6 +557,7 @@ function frame(now) {
   const elapsed = Math.max(0, now - last);
   const dt = Math.min(120, elapsed); last = now;
   g.recordPlayTime(elapsed, started && !document.hidden && !userPaused && !g.over);
+  if (isDemo && g.paused) delayDemoEscort(g, elapsed);
   if (!g.paused && !g.over) { keyWalk(dt); g.stepWorld(dt); }   // ตัวละครเดินตามเวลาจริง ไม่ผูกกับวาระ
   if (!g.paused && !g.over) g.advanceAfterlife(dt);
   perfMonitor?.stage('world');
@@ -551,6 +573,7 @@ function frame(now) {
   const coveredTown = dlg.open && (!!g.battle || dlg.matches('.town-interior,.dungeon-dialog,.frontier-map-dialog'));
   if (!g.assetsLoading && (!g.pendingZone || g.mapTravel?.committed) && (!coveredTown || !townViewFrozen)) {
     perfMonitor?.stage('simulation');
+    if (isDemo) mapCam.demoFocus = demoCameraFocus();
     updateMapCamera(now, dt);
     render(ctx, g, now, hover, sel, mapCam.view);
     if (perfMonitor && mapDrawnAt === now) perfMonitor.drawn();
@@ -3402,7 +3425,7 @@ function openTrial(initialError = '') {
              เอาออกทุกจอ ไม่ใช่แค่จอแคบ — ดูสะอาดกว่าและไม่เสียข้อมูลอะไรไป การ์ดยมบาทน้อยฝั่งซ้ายคงไว้ -->
       </div>
     </div>
-    ${!g.taught.includes('trial-calculation') ? `<div class="trial-first-lesson" role="dialog" aria-modal="true" aria-label="วิธีออกหมายครั้งแรก">${firstTrialLesson}<button class="gold" data-lesson-done>เข้าใจแล้ว เริ่มสอบสวน</button></div>`
+    ${!g.taught.includes('trial-calculation') ? `<div class="trial-first-lesson" role="dialog" aria-modal="true" aria-label="วิธีออกหมายครั้งแรก">${firstTrialLesson}${isDemo ? `<p>${esc(t('demo.lesson'))}</p>` : ''}<button class="gold" data-lesson-done>เข้าใจแล้ว เริ่มสอบสวน</button></div>`
         : !g.taught.includes('interrogation-traits') ? traitLessonHtml(traitLessonPage) : ''}`;
     const lesson = dlg.querySelector('.trial-first-lesson');
     dlg.querySelector('.trial-hud').inert = !!lesson;
@@ -4440,6 +4463,42 @@ function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending(
   }, 500);
 }
 
+function launchDemoBattle() {
+  if (startDemoBattle(g)) openBattle(afterBreachBattle);
+}
+
+function updateDemoRoute() {
+  if (dlg.open || pauseDlg.open || userPaused || g.assetsLoading || g.battle || storyPlaying || g.over) return;
+  const step = demoStep(g);
+  const guide = $('#demo-route');
+  const site = nearBuild(g, g.player.x, g.player.y);
+  const action = step === 'build' && site ? 'construct' : step;
+  const labels = {court:'hud.openCourt', ferry:'trial.soulArriving', build:'demo.walk', construct:'demo.build',
+    construction:'demo.building', trial:'hud.trialBegins', escort:'demo.escort'};
+  guide.hidden = !labels[action];
+  if (!guide.hidden) {
+    guide.textContent = t(labels[action]);
+    guide.disabled = ['construction','escort','ferry'].includes(action);
+    guide.onclick = () => {
+      if (dlg.open || step !== demoStep(g)) return;
+      if (step === 'court') toggleCourt();
+      if (step === 'trial') openTrial();
+      if (step === 'build') {
+        const def = STATIONS.find(d => d.k === 'krata');
+        if (nearBuild(g,g.player.x,g.player.y)) openBuild(def);
+        else g.walkTo(def.x,def.y);
+      }
+    };
+  }
+  if (step === 'station') openStation('krata');
+  if (step === 'bridge' || step === 'retry') {
+    modal(`<h2>${esc(t('demo.bridge'))}</h2>
+      <p>${esc(t('demo.preview'))}</p><p>${esc(t('demo.wave'))}</p>
+      <button class="gold" data-demo-fight>${esc(t(step === 'retry' ? 'demo.retry' : 'event.frontierBreach.start'))}</button>`,
+      d => { d.querySelector('[data-demo-fight]').onclick = launchDemoBattle; }, 'demo-end demo-bridge');
+  }
+}
+
 /** 28A — ชนะศึกปีศาจฝ่าชายแดน (frontierBreach / zoneEvent ทีมชายแดน): ยมบาทอยู่ที่ "แผนที่ชายแดน" ต่อ
  *  ไม่กลับลานศาล · รอให้กล่องเนื้อเรื่อง/รางวัล/เลื่อนขั้นที่เด้งหลังศึกปิดก่อน แล้วค่อยเปิดแผนที่ชายแดน
  *  (เปิดทับทันทีจะดันกล่องพวกนั้นไปค้างจนกว่าจะออกจากชายแดน) · แพ้ → ไม่ทำอะไร กลับแผนที่โซนตามเดิม */
@@ -4459,6 +4518,8 @@ function showDemoEnd() {
   if (!isDemo) return;
   // TODO DM5: connect Wishlist to Steam when the full game's AppID is available.
   modal(`<h2>AVEGEE</h2><p>${esc(t('demo.end'))}</p>
+    <p><strong>${esc(t('demo.nira'))}</strong><br>${esc(t('demo.file'))}<br>${esc(t('demo.teaser'))}</p>
+    <strong>${esc(t('demo.tagline'))}</strong>
     <button class="gold" disabled data-demo-wishlist>${esc(t('demo.wishlist'))}</button>
     <button data-demo-replay>${esc(t('demo.replay'))}</button>
     <button data-demo-home>${esc(t('demo.home'))}</button>`, d => {
@@ -5359,7 +5420,8 @@ function openBattle(after) {
         <div class="battle9-confirm" ${selection?'':'hidden'}>${selection}</div>
       </section>`;
 
-    const finLabel = b.kind === 'practice' ? t('practice.return')
+    const finLabel = isDemo && b.kind === 'frontierBreach' ? t(b.over === 'lose' ? 'demo.retry' : 'demo.next')
+      : b.kind === 'practice' ? t('practice.return')
       : b.kind === 'questFight' && b.over ? (b.over === 'win' ? 'กลับไปคุยต่อ' : 'กลับไปตั้งหลัก')
       : b.over === 'lose' && b.eventKey === SITA.eventKey ? 'ฟังนางสีดา'
       : b.over==='win' && b.dungeonToken ? 'เก็บไอเท็มที่ตก' : b.over==='flee'?'กลับไปตั้งหลัก':b.kind === 'zoneEvent' ? (b.over === 'win' ? t('battle.reward') : 'กลับไปพักแล้วท้าใหม่')
@@ -5410,7 +5472,7 @@ function openBattle(after) {
           : b.kind === 'zoneBoss' ? `บอส${g.zoneDef().name}`
           : b.kind === 'frontier' ? `ชายแดนนรก — ระลอกที่ ${b.wave}`
           // จำนวนระลอกอ่านจากข้อมูล event จริง ไม่ฮาร์ดโค้ด (frontierBreach โซน 1 มี 2 ระลอก)
-          : b.kind === 'frontierBreach' ? `${t('event.frontierBreach.title')} · ${b.foes.some(f => f.boss) ? t('event.frontierBreach.bossSub') : `Wave ${b.wave}/${ZONE_EVENTS.th.find(x => x.k === 'frontierBreach').waves.length - 1}`}`
+          : b.kind === 'frontierBreach' ? `${t('event.frontierBreach.title')} · ${b.foes.some(f => f.boss) ? t('event.frontierBreach.bossSub') : `Wave ${b.wave}/${breachWaves.length - 1}`}`
           : b.kind === 'zoneEvent' ? (() => { const ev = ZONE_EVENTS[b.zone]?.find(x => x.k === b.eventKey); return g.isFinalBattle(b) ? finalBannerLabel(b.encounter, b.wave, getLang()) : `${zoneEventText(ev?.title)}${ev?.waves ? ` · Wave ${b.wave}/${ev.waves.length}` : ''}`; })()
           : b.kind === 'devaTest' ? t('event.devaTest.title')
           : b.kind === 'prisonBreak' ? t('event.prisonBreak.title')
@@ -6270,6 +6332,10 @@ function openBattle(after) {
     updatePlay();
     refresh();
     // ชุด 28B — ถ้ามีหน้าต่างรางวัลรออยู่ ให้ฟังก์ชันต่อท้าย (เช่นกลับแผนที่ชายแดน) รอจนปิดหน้าต่างรางวัลก่อน
+    if (isDemo && done?.kind === 'frontierBreach' && done.over === 'lose') {
+      launchDemoBattle();
+      return;
+    }
     if (done?.over === 'lose' && done.kind !== 'questFight' && done.kind !== 'practice') return;
     if (after) afterReward(() => after(done ? done.over : null, done));
   }
@@ -7252,6 +7318,7 @@ function drawCoach() {
     g.taught.push('court-first-steps');g.save();coachEl.hidden=true;
     bossModal('รับสำนวนแรก',COURT_FIRST_STEPS,'รับทราบ');return;
   }
+  if (isDemo) { coachEl.hidden = true; return; }
   if (!coachStep) coachStep = TUTOR.find(t => !g.taught.includes(t.k) && t.when(g)) || null;
   const available = TUTOR.filter(st => g.taught.includes(st.k) || (!st.boss && st.when(g)));
 
@@ -7689,6 +7756,7 @@ function roomFor(k) {
 
 function openStation(k, emergency = false, atPractice = false) {
   if (!roomAllowed(k, emergency)) return;
+  if (isDemo && k === 'krata' && demoStep(g) !== 'station') return;
   const def = STATIONS.find(d => d.k === k);
   if(k==='canteen'&&!g.stations.some(st=>st.def.k===k&&!st.build&&!st.repair&&!st.fire))return;
   // T4 (R2 A 2.5): the first time Yama walks into the Mirror Tower with the lamp, Kan explains it (one page) - then the room opens as usual
@@ -8315,6 +8383,7 @@ function openStation(k, emergency = false, atPractice = false) {
       <div class="st-drawer" id="st-right" hidden></div>
       <div class="st-alert" id="st-alert"></div>
       <div class="st-controls">
+        ${isDemo && k === 'krata' ? `<button class="btn-gold" data-demo-continue>${esc(t('demo.next'))}</button>` : ''}
         ${!isDemo && drills[k] ? '<button type="button" class="btn-gold" id="st-drill">'+esc(k==='sawan' ? (getLang()==='en'?'Meditate':'นั่งสมาธิ') : drills[k].name)+'</button>' : ''}
         <button id="st-pause" class="st-icon-btn" aria-label="${esc(t('hud.pause'))}"><img src="img/ui/icon-pause.webp?v=dr1b1-icons" alt=""></button>
       </div>
@@ -8328,6 +8397,10 @@ function openStation(k, emergency = false, atPractice = false) {
   openDlg('hudwrap town-interior');           // กรอบเดียวกับห้องสอบสวน — .hud ต้องการกรอบใสเต็มความกว้าง
   myGen = dlgGen;
   document.activeElement?.blur?.();     // กล่องโฟกัสปุ่มแรกให้เอง — ไม่ให้เห็นกรอบโฟกัสบนปุ่มพักตั้งแต่เปิด
+  if (isDemo && k === 'krata') {
+    dlg.querySelector('[data-demo-continue]').onclick = () => dlg.close();
+    onDlgClose(() => visitDemoStation(g));
+  }
   const drillButton=dlg.querySelector('#st-drill');
   if(drillButton)drillButton.onclick=openStationDrill;
   lightMirrorRoom();
@@ -8514,6 +8587,10 @@ function openStation(k, emergency = false, atPractice = false) {
 function buildLockHint(k){return k==='canteen'&&g.buildLocked(k)?t('unlock.canteenBoss'):buildLockLabel(g,k);}
 function openBuild(def) {
   if (!stationAllowed(def.k)) return;
+  if (isDemo && demoStep(g) !== 'build') {
+    modal(`<p>${esc(t('demo.court'))}</p><button data-close>${esc(t('room.close'))}</button>`);
+    return;
+  }
   const worker = g.availableBuilder();
   const zoneBlock = g.zone === 'west' && g.zoneEventStatus('westHypnotized') !== 'cleared' ? t('build.westBlocked')
                   : !g.zoneCaptivesFree() ? t('build.captivesBlocked') : '';
@@ -9058,15 +9135,16 @@ function startPlay(fresh) {
   splashEl.hidden = true;
   titleEl.classList.add('gone');
   resume();                                  // ต้องมาก่อนกล่องฉากเปิด — ดูหมายเหตุที่ resume()
-  g.courtClosed = true;                     // เมื่อเข้าแผนที่ครั้งแรก ให้ผู้เล่นกดเปิดศาลเอง
+  if (!isDemo || fresh) g.courtClosed = true;                     // เมื่อเข้าแผนที่ครั้งแรก ให้ผู้เล่นกดเปิดศาลเอง
   if(fresh)beginCourtOnboarding(g);
-  if(fresh&&g.queue[0])g.startCourtArrival(g.queue[0]); // เรือรออยู่นอกฉากจนกดเปิดศาล
+  if((fresh || isDemo) && g.queue[0]) g.startCourtArrival(g.queue[0]); // เรือรออยู่นอกฉากจนกดเปิดศาล
   updatePlay();
-  if (fresh) {
+  if (fresh || (isDemo && !g.storySeen['demo-intro'] && !g.casesDone)) {
     // เพลงชื่อเรื่องเริ่มตั้งแต่ splash และเล่นต่อคลุมฉากเปิดของพญายม
     // แล้วค่อยสลับเป็นเพลงโซนตอนท่านพูดจบ
     bgm('bgm-title');
     openIntro();
+    if (isDemo) onDlgClose(() => { g.storySeen['demo-intro'] = true; g.save(); });
     onDlgClose(() => bgm('bgm-zone'));
   } else {
     bgm('bgm-zone');

@@ -1,0 +1,16 @@
+✖ ordinary close dispatch preserves reward and level priority before explanations (12.514297ms)
+✖ FN1: changed modules and the UI entry use the current cache keys (15.952024ms)
+✖ behaviour: the real g.onChange body on Home never syncs or opens anything; the same call during play does (30.224387ms)
+✖ SD7 refreshes the unlocked summon guide, image cache and all affected module aliases (53.920913ms)
+✖ TV5 all edited battle modules and entry point use the new release (30.487863ms)
+✖ TV6-P release covers all aliases and the entry script (15.589593ms)
+✖ TV6-P2 versions the stage and its geometry together (20.933938ms)
+✖ TV6 cache id is shared by the edited modules (11.377558ms)
+✖ TV6-W leaves the other helpers and release aliases intact (19.020893ms)
+✖ all enemy vertical sheets preload in the background and modules use their release URLs (73.596407ms)
+ℹ tests 3330
+ℹ pass 3320
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ duration_ms 740480.127223

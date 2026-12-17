@@ -1,3 +1,4 @@
+import { DEMO_CASE, breachWaves, restoreDemoCourt, delayDemoEscort, saveDemoVictory, demoSave } from './demo-route.js';
 import { isDemo, zoneAllowed, stationAllowed } from './build-target.js';
 import {loadZoneRewards,drillRank,allyHp,allyHpMax,moralePoints} from './station-mastery.js';
 import {storyPowerLocked,grantStoryBattleAbilities,restoreStoryAbilities} from './story-progression.js';
@@ -540,7 +541,7 @@ const API = {
     if (this.queue.length >= 14) return;
     this.spawns = (this.spawns || 0) + 1;
     const tags = this.activeTags();
-    const s = this.nextNamedCase(tags)
+    const s = isDemo ? mkCaseSoul(CASES_BY_ZONE.th.find(c => c.k === DEMO_CASE)) : this.nextNamedCase(tags)
       || ((this.casesDone >= 2 && Math.random() < 0.22)
             ? mkHardSoul(tags, this)
             : mkSoul(tags, this.orderTier().hidden, this));
@@ -578,6 +579,7 @@ const API = {
   /** Cases remain off the judgment stairs until their ferry has reached the harbour. */
   caseReady(soul=this.queue[0]) {
     if(!soul)return false;
+    if (isDemo && !soul.courtDisembarked) return false;
     return !this.courtArrivals.some(a=>a.soulId===soul.id&&['queued','ferry'].includes(a.phase));
   },
 
@@ -1302,6 +1304,7 @@ const API = {
     return this.roarTarget(soul) ? '' : 'ไม่มีข้อไหนนำไปสู่บาปหลักแล้ว';
   },
   discover(kind, k) {
+    if (isDemo) return;
     const id = `${kind}:${k}`;
     if (this.discoverySeen[id] || this.discoveryQueue.includes(id)) return;
     this.discoveryQueue.push(id);
@@ -1638,6 +1641,12 @@ const API = {
       return { tham, ked, rab, score, karma, coin, short: 0, over: 0, heaven: true, right,
         destinationCorrect:right,reason:right?'ส่งผู้บริสุทธิ์ไปประตูสวรรค์โดยไม่ลงทัณฑ์':'เลือกปลายทางผิด · ผู้บริสุทธิ์ต้องไม่รับทัณฑ์ และผู้มีกรรมยังส่งสวรรค์ไม่ได้' };
     }
+    // The only open destination matches the case. The warrant still needs
+    // evidence of the fraud, which can also be uncovered using a power.
+    if (isDemo && soul.case === DEMO_CASE && !soul.deeds.some(d => d.known && d.s === 'kong' && d.w === 5)) {
+      return { tham:0, ked:100, rab:rabOf(), score:40, karma:4, coin:0, bonus:0,
+        short:0, over:0, right:false, destinationCorrect:true, reason:t('demo.missed') };
+    }
     const positive = soul.deeds.filter(d => d.w > 0);
     const totalW = positive.reduce((s, d) => s + d.w, 0);
     const hitW = positive.filter(d => tags.includes(d.s)).reduce((s, d) => s + d.w, 0);
@@ -1666,7 +1675,7 @@ const API = {
                             * this.orderTier().coin);
     const bonus = baseCoin > 0 && tags.includes(primarySinOf(soul))
       ? Math.round(baseCoin * BAL.matchBonus) : 0;
-    const reason=[!destinationCorrect?'สถานที่ไม่ตรงกรรมหลัก':null,
+    const reason=isDemo && soul.case === DEMO_CASE ? t('demo.proven') : [!destinationCorrect?'สถานที่ไม่ตรงกรรมหลัก':null,
       destinationCorrect?'เลือกสถานที่ตรงกรรม · ความแรงกำหนดเวลาและสีเท่านั้น':null,
       soul.merits?.some(m=>m.fake&&m.exposed)?'เปิดโปงคำอ้างบุญปลอมแล้ว':null].filter(Boolean).join(' · ');
     return { tham, ked, rab, score, karma, coin: baseCoin + bonus, bonus, short, over,destinationCorrect,reason };
@@ -2304,7 +2313,7 @@ const API = {
     }
 
     // เหตุการณ์
-    if (!this.courtClosed && --this.nextEvent <= 0) {
+    if (!isDemo && !this.courtClosed && --this.nextEvent <= 0) {
       const ev = pick(EVENTS);
       this.log(`【${ev.title}】${ev.text}`, 'event');
       ev.apply(this);
@@ -2314,7 +2323,7 @@ const API = {
     }
 
     // พ่อตรวจ
-    if (!this.courtClosed && --this.nextKpi <= 0) { this.kpi(); this.nextKpi = BAL.kpiEvery; }
+    if (!isDemo && !this.courtClosed && --this.nextKpi <= 0) { this.kpi(); this.nextKpi = BAL.kpiEvery; }
 
     this.checkEnd();
     this.onChange();
@@ -3933,7 +3942,7 @@ const API = {
     return this.battle;
   },
   frontierBreachFoes(wave) {
-    const waves = ZONE_EVENTS.th[1].waves, demonWaves = waves.length - 1;   // the last row is the border boss, after the 3 waves
+    const waves = breachWaves, demonWaves = waves.length - 1;   // Last row is the boss.
     return waves[wave - 1].flatMap((entry, group) =>
       Array.from({ length:entry.count }, (_, i) => {
         const kind = MOB.kinds[entry.kind ?? 0];
@@ -3948,7 +3957,7 @@ const API = {
   startFrontierBreach() {
     if (bossJusticeActive(this)) return null;
     if (this.zone !== 'th' || this.battle || this.over || this.frontierBreachStatus() !== 'pending' ||
-        this.devaTestStatus() !== 'cleared') return null;
+        (!isDemo && this.devaTestStatus() !== 'cleared')) return null;
     const team = this.frontierOf().team.filter(k => this.crewHelpers().some(c => c.k === k));
     if (!team.length) return null;
     const foes = this.frontierBreachFoes(1);
@@ -3964,7 +3973,7 @@ const API = {
       team:[...team], bg:artUrl('BG-Frontier', 'webp', this.zone), foes, selectedFoeId:foes[0].id,
       who:foes[0].who, sp:foes[0].sp, sub:foes[0].sub,
       youHp:Math.max(28, Math.round(this.hp)), youMax:this.hpMax,
-      turn:1, over:null, log:[], dmg:null, talk:t('event.frontierBreach.alert') });
+      turn:1, over:null, log:[], dmg:null, talk:t(isDemo ? 'demo.wave' : 'event.frontierBreach.alert') });
     this.prepareEncounter(); this.save(); this.onChange();
     return this.battle;
   },
@@ -4666,6 +4675,12 @@ const API = {
         delete this.guard.breachGuest; this.guardReserve = null;
         this.queueStory('c1-guard-arrival');
         this.queueStory('z1-guard-name');      // R2 A 1.2: he says his name (Zone 1 only: this is the case 9 event)
+        if (isDemo && this.demoCheckpoint) {
+          B.talk = t('demo.win');
+          saveDemoVictory(this);
+          this.onChange();
+          return true;
+        }
         const item = pick(FRONTIER.drops);
         this.coin += event.reward.coin;
         this.inventory[item] = (this.inventory[item] || 0) + event.reward.drop;
@@ -4853,7 +4868,7 @@ const API = {
     };
     if (awaitDeva()) return true;
     if (B.foes.every(f => f.hp <= 0)) {
-      if (B.kind === 'frontierBreach' && B.wave < ZONE_EVENTS.th[1].waves.length) {
+      if (B.kind === 'frontierBreach' && B.wave < breachWaves.length) {
         B.pendingWave = B.wave + 1;
         this.onChange();
         return true;
@@ -4879,7 +4894,7 @@ const API = {
           if(awaitDeva())return true;
           if(B.foes.every(f=>f.hp<=0)){
             const ev=B.kind==='zoneEvent'?ZONE_EVENTS[B.zone]?.find(e=>e.k===B.eventKey):null;
-            if(B.kind==='frontierBreach'&&B.wave<ZONE_EVENTS.th[1].waves.length||!this.isFinalBattle(B)&&ev?.waves&&B.wave<ev.waves.length){B.pendingWave=B.wave+1;if(B.challenge)this.challengeWaveCleared(B);this.onChange();return true;}
+            if(B.kind==='frontierBreach'&&B.wave<breachWaves.length||!this.isFinalBattle(B)&&ev?.waves&&B.wave<ev.waves.length){B.pendingWave=B.wave+1;if(B.challenge)this.challengeWaveCleared(B);this.onChange();return true;}
             return declareWin();
           }
           if(!B.foes.some(f=>f.id===B.selectedFoeId&&f.hp>0))B.selectedFoeId=B.foes.find(f=>f.hp>0).id;
@@ -4926,7 +4941,7 @@ const API = {
       if (B.foes.some(f => f.hp <= 0)) {
         if (awaitDeva()) return true;
         if (B.foes.every(f => f.hp <= 0)) {
-          if (B.kind === 'frontierBreach' && B.wave < ZONE_EVENTS.th[1].waves.length) {
+          if (B.kind === 'frontierBreach' && B.wave < breachWaves.length) {
             B.pendingWave = B.wave + 1;
             this.onChange();
             return true;
@@ -5064,7 +5079,7 @@ const API = {
         this.zoneEvents.th.frontierBreach = 'pending';
         this.hp = 1;
         this.benchLockedGuard();
-        B.talk = t('event.frontierBreach.lose');
+        B.talk = t(isDemo ? 'demo.loss' : 'event.frontierBreach.lose');
         say(B.talk);
       } else if (B.kind === 'devaTest') {
         this.zoneEvents.th.devaTest = 'pending';
@@ -5120,6 +5135,10 @@ const API = {
     const B = this.battle;
     if (!B || (this.isFinalBattle(B) && !B.over)) return null;
     this.battle = null;
+    if (isDemo && this.demoCheckpoint) {
+      restoreDemoCourt(this);
+      this.save(); this.onChange(); return B;
+    }
     if (B.kind === 'practice') {
       Object.assign(this,B.practice);
       this.onChange();
@@ -6167,6 +6186,7 @@ const API = {
     if (this.zone === 'west' && this.zoneEventStatus('westHypnotized') !== 'cleared') return false;
     if (!this.zoneCaptivesFree()) return false;
     const def = STATIONS.find(s => s.k === k);
+    if (isDemo && !this.queue[0]?.courtDisembarked && (this.courtClosed || this.courtArrivals.length)) return false;
     if (!def || this.coin < def.cost) return false;
     if (this.stations.some(s => s.def.k === k)) return false;
     if (this.buildLocked(k)) return false;            // สถานียังไม่ปลดล็อก
@@ -6268,6 +6288,7 @@ const API = {
 const SAVE_KEY = LEGACY_SAVE_KEY;
 
 API.snapshot = function (withEntry = true) {
+  if (isDemo && this.demoCheckpoint) return demoSave(this);
   this.syncDiscoveries();
   syncRoster(this);
   syncHistory(this);
@@ -6313,6 +6334,7 @@ API.snapshot = function (withEntry = true) {
     talk: { seen: this.talk?.seen || {} },
     historyV: HISTORY_VERSION, historySeen: { ...this.historySeen },
     queue: this.queue, held: this.held, sentences:this.sentences,
+    ...(isDemo ? {demoTransits:this.transits} : {}),
     afterlifeWalks:this.afterlifeWalks, courtArrivals:this.courtArrivals, reborn:this.reborn, ascended:this.ascended,
     items: this.items, inventory: this.inventory, mobs: this.mobs,
     mobRosterV18: true,
@@ -6560,7 +6582,12 @@ API.restore = function (d) {
   // เซฟใหม่มี marker กันการเลื่อน index ซ้ำตอนโหลดครั้งถัดไป
   this.mobs = (d.mobs || []).filter(m => d.mobRosterV18 || m.kind !== 3)
     .map(m => d.mobRosterV18 || m.kind == null || m.kind < 4 ? m : { ...m, kind:m.kind - 1 });
-  this.transits = [];
+  this.transits = isDemo ? (d.demoTransits || []).filter(v => v.arriveAt > d.at) : [];
+  if (isDemo) delayDemoEscort(this, Date.now() - d.at);
+  for (const v of this.transits) {
+    const keeper = this.crewOf(v.crew);
+    if (keeper) keeper.escort = v.id;
+  }
   this.guard = d.guard ? this.roster[rosterId(d.zone || 'th', 'guard')] : null;
   if (d.player) this.player = d.player;
   this.logs = d.logs || [];
