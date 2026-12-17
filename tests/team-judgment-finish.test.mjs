@@ -69,7 +69,7 @@ async function replay(zone,{reduced=false,skip='',missing=false}={}) {
   };
   const stage={},sprite={};
   const env = {g,B:b,TEAM_JUDGMENT_FINISH,COMBAT_SKILLS,SKILL_CAST_MS,contactMs,
-    dashTiming,planDash,createDashSequence,skillScenes,
+    dashTiming,planDash,createDashSequence,skillScenes,battleFloorY:()=>null,   // T3 BT2: no floor line in this stub stage
     skillView:null,phase:null,phaseAt:0,phaseTimer:0,fxNow:null,fxHandled:false,
     dash:null,commandMenuOpen:true,crewClockAt:0,userPaused:false,pauseDlg:{open:false},
     dlg:{open:true,querySelector:()=>stage,append(c){card=c;c.isConnected=true;}},
@@ -112,7 +112,8 @@ async function replay(zone,{reduced=false,skip='',missing=false}={}) {
 for(const zone of zones) test('TJC one A/B pair on Yama only · '+zone,async()=>{
   const {events,held}=await replay(zone);
   assert.deepEqual(events,['opening','ally','rush','front','wave','you','finish']);
-  assert.equal(held+contactMs.judgment+1,1500);
+  // T3 BT3: the clock is held for the whole cut except its last 120 ms (JUDGMENT_CARD_TAIL_MS in ui.js), so Yama's wind-up is in the open; it used to be held for 1500 - (contact + 1) ms
+  assert.equal(held+120,1500);
 });
 test('TJC reduced motion retains only the original opening',async()=>{
   assert.deepEqual((await replay('cyberhell',{reduced:true})).events,['opening','finish']);
