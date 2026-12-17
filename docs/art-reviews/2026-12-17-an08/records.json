@@ -1,0 +1,278 @@
+{
+  "foe:mob-kasha-asia:idle": {
+    "stem": "mob-kasha-asia",
+    "src": "img/foe-combat-v1/mob-kasha-asia/idle.webp",
+    "path": "img/foe-combat-v1/mob-kasha-asia/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 357,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:mob-nukekubi-asia:idle": {
+    "stem": "mob-nukekubi-asia",
+    "src": "img/foe-combat-v1/mob-nukekubi-asia/idle.webp",
+    "path": "img/foe-combat-v1/mob-nukekubi-asia/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 325,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:mob-hitodama-asia:idle": {
+    "stem": "mob-hitodama-asia",
+    "src": "img/foe-combat-v1/mob-hitodama-asia/idle.webp",
+    "path": "img/foe-combat-v1/mob-hitodama-asia/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 344,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:mob-skeleton-west:idle": {
+    "stem": "mob-skeleton-west",
+    "src": "img/foe-combat-v1/mob-skeleton-west/idle.webp",
+    "path": "img/foe-combat-v1/mob-skeleton-west/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 368,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:boss-cerberus-gate-west:idle": {
+    "stem": "boss-cerberus-gate-west",
+    "src": "img/foe-combat-v1/boss-cerberus-gate-west/idle.webp",
+    "path": "img/foe-combat-v1/boss-cerberus-gate-west/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 405,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:boss-cerberus-west:idle": {
+    "stem": "boss-cerberus-west",
+    "src": "img/foe-combat-v1/boss-cerberus-west/idle.webp",
+    "path": "img/foe-combat-v1/boss-cerberus-west/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 403,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  }
+}
