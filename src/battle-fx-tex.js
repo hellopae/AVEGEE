@@ -37,6 +37,19 @@ export const TEX = {
   'fx-fire-explosion': { w:768, h:768, blend:'lighter' },
   'fx-fire-ground-glow': { w:512, h:160, blend:'lighter' },
   'fx-fire-embers': { w:256, h:64, cells:4, blend:'lighter' },
+  // T2 (17 Dec 2569): the anime fireball (owner pick "style 2") - soft procedural sprites only, no art file exists for them (procOnly): a drawn file with the same key may replace them later.
+  'fx-fire2-glow-white': { w:128, h:128, procOnly:true, blend:'lighter' },
+  'fx-fire2-glow-gold': { w:128, h:128, procOnly:true, blend:'lighter' },
+  'fx-fire2-glow-orange': { w:128, h:128, procOnly:true, blend:'lighter' },
+  'fx-fire2-glow-red': { w:128, h:128, procOnly:true, blend:'lighter' },
+  'fx-fire2-ring-gold': { w:256, h:256, procOnly:true, blend:'lighter' },
+  'fx-fire2-ring-orange': { w:256, h:256, procOnly:true, blend:'lighter' },
+  'fx-fire2-puff-hot': { w:320, h:160, cells:2, procOnly:true, blend:'lighter' },
+  'fx-fire2-puff-warm': { w:320, h:160, cells:2, procOnly:true, blend:'lighter' },
+  'fx-fire2-puff-cool': { w:320, h:160, cells:2, procOnly:true, blend:'lighter' },
+  'fx-fire2-streak-a': { w:384, h:120, procOnly:true, blend:'lighter' },
+  'fx-fire2-streak-b': { w:384, h:120, procOnly:true, blend:'lighter' },
+  'fx-fire2-streak-c': { w:384, h:120, procOnly:true, blend:'lighter' },
   'fx-ice-crystal-a': { w:192, h:384, blend:'source-over' },
   'fx-ice-crystal-b': { w:192, h:384, blend:'source-over' },
   'fx-ice-crystal-c': { w:192, h:384, blend:'source-over' },
@@ -406,6 +419,66 @@ GEN['fx-mirror-glint'] = (c, W, H) => {
   c.save(); c.translate(W / 2, H / 2); c.rotate(-.12); c.scale(1, .22); c.fillStyle = radial(c, 0, 0, 0, W / 2, [[0, 'rgba(255,255,255,.95)'], [.5, 'rgba(200,230,255,.5)'], [1, 'rgba(180,220,255,0)']]); c.fillRect(-W / 2, -W / 2, W, W); c.restore();
   glow(c, W * .82, H * .4, H * .5, soft([255, 255, 255], .9));
 };
+
+// T2: anime fireball sprites (ported from the approved sample): radial blobs, a ring, noise-driven fire clouds (hot / warm / cool = one cloud cooling down) and comet streaks.
+const FIRE2_PAL = [[255, 252, 232], [255, 230, 130], [255, 178, 54], [255, 112, 26], [222, 56, 18], [128, 24, 14], [56, 12, 10]];
+const f2clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
+const f2mix = (a, b, k) => a + (b - a) * k;
+const f2step = (e0, e1, x) => { const t = f2clamp((x - e0) / (e1 - e0)); return t * t * (3 - 2 * t); };
+function f2noise(seed) {
+  const R = rng(seed), N = 64, g = new Float32Array(N * N); for (let i = 0; i < g.length; i++) g[i] = R();
+  const sm = t => t * t * (3 - 2 * t);
+  const v = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), fx = sm(x - xi), fy = sm(y - yi);
+    const a = g[(yi & 63) * N + (xi & 63)], b = g[(yi & 63) * N + ((xi + 1) & 63)], c = g[((yi + 1) & 63) * N + (xi & 63)], d = g[((yi + 1) & 63) * N + ((xi + 1) & 63)];
+    return f2mix(f2mix(a, b, fx), f2mix(c, d, fx), fy); };
+  return (x, y) => { let s = 0, a = .5, f = 1; for (let o = 0; o < 4; o++) { s += a * v(x * f + o * 17.3, y * f + o * 9.1); a *= .5; f *= 2.03; } return s / .9375; };
+}
+function f2heat(h) {   // 1 = hottest ... 0 = coolest
+  const P = FIRE2_PAL, f = (1 - f2clamp(h)) * (P.length - 1), a = Math.floor(f), b = Math.min(P.length - 1, a + 1), k = f - a;
+  return [f2mix(P[a][0], P[b][0], k), f2mix(P[a][1], P[b][1], k), f2mix(P[a][2], P[b][2], k)];
+}
+const f2blob = rgb => (c, W, H) => {
+  const h = W / 2, core = 1, mid = .55, col = a => rgba(rgb, a), g = c.createRadialGradient(h, h, 0, h, h, h);
+  g.addColorStop(0, col(core)); g.addColorStop(.18, col(core * .8 + mid * .2)); g.addColorStop(.42, col(mid)); g.addColorStop(.72, col(mid * .18)); g.addColorStop(1, col(0));
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+};
+const f2ring = rgb => (c, W, H) => {
+  const h = W / 2, col = a => rgba(rgb, a), g = c.createRadialGradient(h, h, 0, h, h, h);
+  g.addColorStop(0, col(0)); g.addColorStop(.58, col(0)); g.addColorStop(.78, col(.55)); g.addColorStop(.86, col(1)); g.addColorStop(.94, col(.3)); g.addColorStop(1, col(0));
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+};
+const f2puff = (level, seeds) => (c, W, H) => seeds.forEach((seed, ci) => {
+  const size = H, img = c.createImageData(size, size), n = f2noise(seed), d = img.data;
+  for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
+    const nx = (i / size - .5) * 2, ny = (j / size - .5) * 2, r = Math.hypot(nx, ny), mask = f2step(1, .12, r), q = n(i / size * 3.4, j / size * 3.4), w = n(i / size * 6.5 + 5, j / size * 6.5 + 3);
+    const hr = f2clamp(mask * (.5 + 1.0 * q + .25 * (w - .5)) + f2step(.5, 0, r) * .5 - .18), col = f2heat(hr * level), o = (j * size + i) * 4;
+    d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = f2step(.04, .5, hr) * 255;
+  }
+  c.putImageData(img, ci * size, 0);
+});
+const f2streak = seed => (c, W, H) => {   // comet flame: head at the right edge, a ragged tail licking to the left
+  const img = c.createImageData(W, H), n = f2noise(seed), d = img.data;
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const u = i / W, ny = (j / H - .5) * 2;
+    const half = Math.pow(f2step(0, 1, u), .75) * (.38 + .6 * f2step(.55, 1, u)) * (.6 + .75 * n(u * 11 + 40, ny * .7 + 9)), edge = Math.abs(ny) / Math.max(.05, half);
+    const mask = f2step(1.05, .15, edge) * f2step(0, .12, u), q = n(u * 9, ny * 1.6 + 2), core = f2step(.9, 1, u) * .5 + Math.pow(u, 2) * .55;
+    let hh = mask * (.28 + 1.05 * q + core * .8) - .22; hh = f2clamp(hh) * (.35 + .65 * Math.pow(u, .6)) * .86 * f2step(1, .9, u);
+    const col = f2heat(hh), o = (j * W + i) * 4; d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = f2step(.03, .45, hh) * 255;
+  }
+  c.putImageData(img, 0, 0);
+};
+GEN['fx-fire2-glow-white'] = f2blob([255, 250, 238]);
+GEN['fx-fire2-glow-gold'] = f2blob([255, 214, 110]);
+GEN['fx-fire2-glow-orange'] = f2blob([255, 138, 40]);
+GEN['fx-fire2-glow-red'] = f2blob([214, 40, 24]);
+GEN['fx-fire2-ring-gold'] = f2ring([255, 226, 140]);
+GEN['fx-fire2-ring-orange'] = f2ring([255, 140, 46]);
+GEN['fx-fire2-puff-hot'] = f2puff(1, [31, 47]);
+GEN['fx-fire2-puff-warm'] = f2puff(.72, [31, 47]);
+GEN['fx-fire2-puff-cool'] = f2puff(.46, [31, 47]);
+GEN['fx-fire2-streak-a'] = f2streak(5);
+GEN['fx-fire2-streak-b'] = f2streak(9);
+GEN['fx-fire2-streak-c'] = f2streak(13);
 
 // ---------------------------------------------------------------- loading + lookup
 const records = new Map();

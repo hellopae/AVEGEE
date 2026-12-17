@@ -94,7 +94,7 @@ import { camera, strikeTime } from './battle-camera.js?v=20261110-battlefx-fb3';
 import { fitBattleSprites, fitCutsceneImage, battleSpriteRect, spriteRectSync, setBattleRectMapper, warmSpriteBox } from './battle-scale.js?v=battle-anchor-20261012-k2-l2';
 setBattleRectMapper((el, mode) => camera.rectOf(el, mode));
 import { attachBattleFx, playBattleFx, stopBattleFx, fxIdle, ultimateActive, hasBattleCamera, cameraRectOf, poseDurations, setBattleCamera } from './battle-fx.js?v=m2';
-import { recipeFor, foeTier, cueKindFor, cueImpactAt, poseContactMs, swordContactMs, leadInMs, powerVisual, foeRank, FOE_RANK_FX, RECIPE_META } from './battle-fx-map.js?v=m2';
+import { recipeFor, foeTier, cueKindFor, cueImpactAt, poseContactMs, swordContactMs, leadInMs, powerVisual, foeRank, FOE_RANK_FX, RECIPE_META, fireLeadExtra, FIRE_CHARGE_MS } from './battle-fx-map.js?v=m2';
 import { actionCutsceneLabel } from './action-cutscene-fx.js?v=m5';
 setBattleCamera(camera);   // M2: effects draw in the camera's fx layer and let its cues own shake/dim/flash
 import { planPlacement } from './battle-menu-layout.js?v=20261015-k5';
@@ -3095,6 +3095,7 @@ function cutsceneSource(k, ultimate = null) {
   if (crewKey === 'nira') return niraHealingCutscene(g.zone);
   return ultimate?.image || (crewKey ? crewCutsceneSrc(crewKey)?.src : actionCutsceneSrc(k));
 }
+let castCueHoldUntil = 0;   // T2: a fireball's camera cue runs on after the card is gone - the card's own 'park the camera' must not cut it short (performance.now() until which it waits)
 function playActionCutscene(k, ultimate = null, imageOverride = null, nameOverride = '', actorOverride = '', lineOverride = '') {   // M1: returns true when a full-screen cutscene was mounted (undefined/false otherwise)
   // ข้อ A ชุด 13 — 'crew:<k>' และ 'guard' ขึ้นคัตซีนของยมทูต/ยักษ์เอง ไม่ใช่ของยมบาทน้อย
   const crewKey = k.startsWith('crew:') ? k.slice(5) : k === 'guard' ? 'guard' : null;
@@ -3128,7 +3129,7 @@ function playActionCutscene(k, ultimate = null, imageOverride = null, nameOverri
   if (img) { if (!img.src) img.src = revisedImageUrl(src); img.onerror = () => img.remove(); img.alt = 'ภาพคั่นท่าพิเศษ — แตะเพื่อข้าม'; cut.prepend(img); }
   else { cut.dataset.imageState = 'unavailable'; void battleCutscenes.warm([src]); }
   let done = false;
-  const finish = () => { if (done) return; done = true; const mounted = cut.isConnected; cut.remove(); if (mounted) camera.cue('idle'); };
+  const finish = () => { if (done) return; done = true; const mounted = cut.isConnected; cut.remove(); if (mounted && performance.now() >= castCueHoldUntil) camera.cue('idle'); };
   cut.onclick = finish;              // กดข้ามได้ทันที (ข้อ E)
   dlg.appendChild(cut);
   if (img) {
@@ -4692,10 +4693,21 @@ function openBattle(after) {
         { duration:240 + px * 10, delay:Math.max(0, afterMs), easing:'cubic-bezier(.2,.9,.3,1)', composite:'add' }); } catch (e) { /* cosmetic only */ }
     }
   };
+  /** T2: how many ms longer a fireball turn is than the old one (battle-fx-map FIRE_*): the camera cue, the effect and the turn timer all use this one number. 0 for every other move and when no card plays. */
+  const fireTurnExtra = (k, recipe, cardMs) => (!COMBAT_SKILLS[k] && cardMs > 0) ? fireLeadExtra(recipe) : 0;
+  const fireTurnExtraFor = (k, b, cardMs) => fireTurnExtra(k, recipeFor(k, { dmg:b?.dmg?.foe }), cardMs);
+  /** T2: the caster eases back while the hand charges, steps forward as the ball leaves, then settles (WAAPI 'add': composes with the formation's own translate; skipped with reduced motion) */
+  const castLean = (img, startIn) => {
+    if (!camera.motion) return;
+    const root = img?.closest('[data-crew-pick]'); if (!root?.animate) return;
+    const ch = FIRE_CHARGE_MS, total = ch + 150 + 260;
+    try { root.animate([{ translate:'0 0' }, { translate:'-5px 2px', offset:ch * .85 / total }, { translate:'9px 0', offset:(ch + 70) / total }, { translate:'9px 0', offset:(ch + 150) / total }, { translate:'0 0' }],
+      { duration:total, delay:Math.max(0, startIn), easing:'ease-in-out', composite:'add' }); } catch (e) { /* cosmetic only */ }
+  };
   /** one move's effect. phase 'you' = our action (k = command key), 'foe' = their turn. Never throws: on any trouble the old numbers come back. */
   const startMoveFx = async (phaseKind, k, extraDelay = 0, cutMs = 0) => {
     const camHit = cueImpactAtMs;   // read before any await: the cue just started by startActionCue (null = no cue / camera parked)
-    const impactIn = (fallbackKind) => camHit != null ? Math.max(0, (camHit - performance.now()) * (camera.timeScale || 1)) : cueImpactAt(fallbackKind, cutMs);
+    const impactIn = (fallbackKind, extra = 0) => camHit != null ? Math.max(0, (camHit - performance.now()) * (camera.timeScale || 1)) : cueImpactAt(fallbackKind, cutMs > 0 ? cutMs + extra : cutMs);   // extra: T2 fireball (see fireTurnExtra)
     try {
       const b = g.battle; if (!b || !dlg.querySelector('.combat-arena')) { stopFxHandled(); return; }
       const d = b.dmg || {}, plays = [];
@@ -4719,8 +4731,11 @@ function openBattle(after) {
         const actor = g.battleActors().find(a => a.id === (b.actorId || 'you'));
         const contact = !actor || actor.id === 'you' ? (isYamaSwordAttack({ action:k }) ? swordContactMs(SWORD_FRAME_MS) : 0)
           : poseContactMs(poseDurations(allyPoseKey(actor,'attack')));
-        const hitDelay = leadInMs(recipe, contact);
-        plays.push({ recipe, src, targets, side:'foe', opts:{ weapon:k === 'atk' ? g.weapons?.equipped : null, crit:d.crit, skill:COMBAT_SKILLS[k] ? k : null }, ...(dash ? {numberDelay:0} : {}), delay:dash || COMBAT_SKILLS[k] ? 0 : extraDelay + hitDelay, impactAt:COMBAT_SKILLS[k] ? null : impactIn(cueKindFor('you', k)) });
+        const hitDelay = leadInMs(recipe, contact), fireExtra = fireTurnExtra(k, recipe, cutMs);
+        const impactAt = COMBAT_SKILLS[k] ? null : impactIn(cueKindFor('you', k), fireExtra);
+        plays.push({ recipe, src, targets, side:'foe', opts:{ weapon:k === 'atk' ? g.weapons?.equipped : null, crit:d.crit, skill:COMBAT_SKILLS[k] ? k : null }, ...(dash ? {numberDelay:0} : {}), delay:dash || COMBAT_SKILLS[k] ? 0 : extraDelay + hitDelay, impactAt });
+        // T2: Yama leans into the cast while the hand charges (the picture itself is never touched - only where the whole figure stands, for a moment)
+        if (fireExtra && !dash) castLean(allyImg(keyOfActor(b.actorId || 'you')), camera.stageEl() && impactAt != null ? Math.max(0, impactAt / (camera.timeScale || 1) - RECIPE_META[recipe].hit) : extraDelay + hitDelay);
       } else {
         const delay = extraDelay;
         if (d.confuseSelf > 0 || (d.burnSelf > 0 && !(d.you > 0 || d.crew > 0))) {
@@ -4829,7 +4844,11 @@ function openBattle(after) {
         const who = g.battleActors().find(x => x.id === (b.actorId || 'you')), atlas = who && allyPoseKey(who,'attack');
         cue('attack', { user:userKey, targets, action:a, power:hitPower(b), scope, impactAt:impactLead(atlas) });
       }
-      else cue('skill', { user:userKey, targets, action:a, power:hitPower(b, 2), scope, cutMs });
+      else {
+        const fireExtra = fireTurnExtraFor(a, b, cutMs);   // T2: a fireball's cue lands later (see fireLeadExtra); the card must not park the camera before it is done
+        cue('skill', { user:userKey, targets, action:a, power:hitPower(b, 2), scope, cutMs:cutMs + fireExtra });
+        if (fireExtra) castCueHoldUntil = performance.now() + (cutMs + fireExtra + 700) / (camera.timeScale || 1);
+      }
     } else if (phase === 'foe') {
       if (b.dmg?.confuseSelf > 0) return;
       const attacker = b.dmg?.counterFoeId || g.currentBattleTurn()?.id || livingFoeIds()[0];
@@ -6112,7 +6131,7 @@ function openBattle(after) {
             if (g.battle) { finishWave(); paint(); if (g.battle.over) sfx(g.battle.over === 'win' ? 'win' : 'lose'); }
           }, nb.ultimate && !nb.ultimate.noCard ? foeTurnMs(nb, nb.dmg?.counterFoeId, ACTION_CUT_MS + 120) : 780);
         }, COUNTER_WAIT_MS);
-      }, (motionMs || Math.max(ACTION_CUT_MS,cutMs)) + 120);
+      }, (motionMs || Math.max(ACTION_CUT_MS,cutMs)) + 120 + (helperBefore ? 0 : fireTurnExtraFor(k, nb, cutMs)));
     };
     dlg.querySelectorAll('[data-execute]').forEach(el => el.onclick = () => executeCommand(el.dataset.execute, el.dataset.recipient || 'you'));
     const fin = dlg.querySelector('[data-fin]');

@@ -20,14 +20,14 @@ export function commandHarness(loader) {
   const g=battleGame(),timers=new Map(),mounted=[];let id=0;
   const cache=createCutsceneReadiness(loader);
   const dlg={open:true,querySelector:()=>null,appendChild:node=>{node.isConnected=true;mounted.push(node);}};
-  const ctx=vm.createContext({g,dlg,battleCutscenes:cache,Date,ITEMS,FX_OF,CREW_POWER,CREW,isMeleeAction,COMBAT_SKILLS,
+  const ctx=vm.createContext({performance,g,dlg,battleCutscenes:cache,Date,ITEMS,FX_OF,CREW_POWER,CREW,isMeleeAction,COMBAT_SKILLS,
     ACTION_CUT_MS:1300,COUNTER_WAIT_MS:2000,DEFEND_STANCE_MS:700,ACTION_CUTSCENE_PRESENTATION:{},
     esc:String,revisedImageUrl,crewCutsceneSrc:()=>null,actionCutsceneSrc:k=>`img/${k}.webp`,cutsceneSource:k=>`img/${k}.webp`,
     actionCutsceneLabel:k=>k,fitCutsceneImage(){},vitalsOf:()=>({}),showHeals(){},powerSound(){},refresh(){},paint(){},
-    startActionCue(){},startMoveFx(){},finishWave(){},holdFinaleExit(){},sfx(){},camera:{cue(){}},
+    startActionCue(){},startMoveFx(){},fireTurnExtraFor(){return 0},finishWave(){},holdFinaleExit(){},sfx(){},camera:{cue(){}},
     document:{createElement:()=>({dataset:{},classList:{add(){}},prepend(image){this.image=image;},remove(){this.isConnected=false;}})},
     setTimeout(fn,ms){const key=++id;timers.set(key,{fn,ms});return key;},clearTimeout(key){timers.delete(key);}});
-  vm.runInContext(`let phase=null,phaseAt=0,phaseTimer=0,fxNow=null,fxHandled=false,commandMenuOpen=true;\n${cut}\n${command}\nglobalThis.execute=executeCommand;globalThis.phaseNow=()=>phase;`,ctx);
+  vm.runInContext(`let phase=null,phaseAt=0,phaseTimer=0,fxNow=null,fxHandled=false,commandMenuOpen=true,castCueHoldUntil=0;\n${cut}\n${command}\nglobalThis.execute=executeCommand;globalThis.phaseNow=()=>phase;`,ctx);
   return {g,cache,ctx,mounted,execute:action=>ctx.execute(action),phase:()=>ctx.phaseNow(),
     finish(){for(const [key,timer] of [...timers].sort((a,b)=>a[1].ms-b[1].ms)){timers.delete(key);timer.fn();}}};
 }

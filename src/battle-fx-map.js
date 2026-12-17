@@ -97,6 +97,15 @@ export const ALL_ACTIONS = Object.freeze([
   'tea', 'health', 'holyWater', 'healthLarge', 'holyWaterLarge', 'food', 'foe',
 ]);
 
+/** T2 (17 Dec 2569): the anime fireball.  The hand charges FIRE_CHARGE_MS (the player can see it: >= 250 ms), then the ball flies FIRE_FLIGHT_MS[recipe] and hits.
+ *  The effect starts a little before the cutscene card is gone (the same card -> arena hand-over every move uses), so the whole turn is longer than the old fireball by
+ *  fireLeadExtra(recipe) ms (<= ~400): the camera cue and the turn timer are told the same number (ui.js). Damage / MP / balance are untouched. */
+export const FIRE_CHARGE_MS = 300;
+export const FIRE_FLIGHT_MS = Object.freeze({ fire_s:170, fire_m:180, fire_l:190 });
+export const FIRE_HIT_MS = Object.freeze({ fire_s:FIRE_CHARGE_MS + FIRE_FLIGHT_MS.fire_s, fire_m:FIRE_CHARGE_MS + FIRE_FLIGHT_MS.fire_m, fire_l:FIRE_CHARGE_MS + FIRE_FLIGHT_MS.fire_l });
+/** extra ms a fireball turn takes compared with the old one (old: impact 60 ms before the card ends; new: starts 130 ms before the card ends) */
+export const fireLeadExtra = recipe => FIRE_HIT_MS[recipe] ? FIRE_HIT_MS[recipe] - 70 : 0;
+
 /** Per-recipe metadata. `hit` = ms from the recipe's own start to the moment damage lands (damage numbers + shake line up with it).
  *  `camera` = what the M1 battle camera should do for this move (docs/battle-camera-api.md §5.1): hit weight, single/all targets, dim the background, flash. */
 export const RECIPE_META = Object.freeze({
@@ -105,9 +114,9 @@ export const RECIPE_META = Object.freeze({
   slash_multi: { hit:415, camera:{ power:2, scope:'single', dim:false, flash:false } },
   club:        { hit:110, camera:{ power:2, scope:'single', dim:false, flash:false } },
   club_big:    { hit:110, camera:{ power:3, scope:'single', dim:true,  flash:true } },
-  fire_s:      { hit:200, camera:{ power:1, scope:'single', dim:true,  flash:false } },
-  fire_m:      { hit:370, camera:{ power:2, scope:'single', dim:true,  flash:false } },
-  fire_l:      { hit:570, camera:{ power:3, scope:'single', dim:true,  flash:true } },
+  fire_s:      { hit:FIRE_HIT_MS.fire_s, camera:{ power:1, scope:'single', dim:true,  flash:false } },
+  fire_m:      { hit:FIRE_HIT_MS.fire_m, camera:{ power:2, scope:'single', dim:true,  flash:false } },
+  fire_l:      { hit:FIRE_HIT_MS.fire_l, camera:{ power:3, scope:'single', dim:true,  flash:true } },
   fire_charge: { hit:520, camera:{ power:3, scope:'single', dim:true,  flash:true } },
   ice:         { hit:250, camera:{ power:2, scope:'all',    dim:true,  flash:true } },
   wind:        { hit:300, camera:{ power:2, scope:'all',    dim:true,  flash:false } },

@@ -7,7 +7,7 @@ import { SKILL_FX } from './combat-skill-assets.js';
 // Performance rules: single canvas, no ctx.filter / shadowBlur, <= MAX_PARTICLES live particles, requestAnimationFrame only while
 // something is playing. Camera: shake/dim/focus go through the adapter below (M1 camera plugs in with setBattleCamera()).
 import { texCell, preloadTex, setTexSuffix, TEX_KEYS } from './battle-fx-tex.js?v=m2';
-import { recipeFor, slashColorOf, RECIPE_IDS, RECIPE_META, powerVisual, FOE_RANK_FX, ZONE_HIT_HUE } from './battle-fx-map.js?v=m2';
+import { recipeFor, slashColorOf, RECIPE_IDS, RECIPE_META, powerVisual, FOE_RANK_FX, ZONE_HIT_HUE, FIRE_CHARGE_MS, FIRE_FLIGHT_MS } from './battle-fx-map.js?v=m2';
 
 export const MAX_PARTICLES = 300;
 /** quality knobs (tests / low-end tuning): canvas pixel-ratio cap, built-in shake and dim fallbacks */
@@ -345,29 +345,90 @@ const fireFlight = (X, t, size, d, travel) => {
   spr('fx-fire-comet-trail', { x:(k => lerp(s.x, t.x, k) - Math.cos(ang) * tl * .5), y:(k => lerp(s.y, t.y, k) - Math.sin(ang) * tl * .5), w:tl, h:tl / 4 * (orb / (t.h * .8)), rot:ang, dur:travel, delay:d, a:kf([[0, 0], [.1, .95], [1, .95]]) });
   for (let i = 0; i < Math.round(travel / 45); i++) at(d + i * 45, () => { const k = i * 45 / travel; sparks('fx-fire-embers', lerp(s.x, t.x, k), lerp(s.y, t.y, k), 1, { v:[20, 90], s:[10, 18], g:60, spread:orb * .2, life:[300, 500] }); });
 };
-R.fire = (X, tier) => {
-  elementalCast(X, 'fire');
-  const size = tier === 'l' ? 1.15 : tier === 'm' ? .85 : .6, blast = tier === 'l' ? 2.2 : tier === 'm' ? 1.5 : 1.05, travel = tier === 'l' ? 340 : tier === 'm' ? 280 : 230;
-  const charge = tier === 'l' ? 260 : tier === 'm' ? 120 : 0;
-  if (charge) {
-    const s = X.src; spr('fx-fire-orb', { x:s.x + X.dir * s.w * .5, y:s.y - s.h * .1, w:s.h * 1.1, h:s.h * 1.1, dur:charge, a:kf([[0, 0], [.5, 1], [1, .9]]), sx:[.2, 1, 'out'], sy:[.2, 1, 'out'] });
-    spr('fx-common-ring-gold', { x:s.x, y:s.y, w:s.h * 1.8, h:s.h * 1.8, dur:charge, a:kf([[0, 0], [.5, .8], [1, 0]]), sx:[1.2, .3, 'in'], sy:[1.2, .3, 'in'] });
-  }
-  X.tg.forEach((t, i) => {
-    fireFlight(X, t, size, charge + i * 40, travel);
-    fireBlast(t, blast, charge + i * 40 + travel - 30, tier === 'l' ? { dur:760, flames:6, sparks:24, embers:16, smoke:4 } : tier === 'm' ? { dur:620, flames:4, sparks:16, embers:10, smoke:3 } : {});
-    if (tier === 'l') {
-      const d = charge + travel - 30;
-      spr('fx-common-ray-burst-gold', { x:t.x, y:t.y, w:X.U * 1.5, h:X.U * 1.5, dur:700, delay:d, a:kf([[0, 0], [.1, 1], [1, 0]]), sx:[.3, 1, 'out'], sy:[.3, 1, 'out'], rot:rnd(0, 1) });
-      spr('fx-common-ring-gold', { x:t.x, y:t.y, w:X.U * 1.3, h:X.U * 1.3, dur:560, delay:d, a:kf([[0, 0], [.1, 1], [1, 0]]), sx:[.2, 1.2, 'out'], sy:[.2, 1.2, 'out'] });
-      spr('fx-common-ring-gold', { x:t.x, y:t.y, w:X.U * 1.3, h:X.U * 1.3, dur:700, delay:d + 110, a:kf([[0, 0], [.1, .8], [1, 0]]), sx:[.1, 1.6, 'out'], sy:[.1, 1.6, 'out'] });
+/** T2 (17 Dec 2569): the anime fireball (owner pick "style 2"): charge in the hand -> release flash -> fast comet with a flame tail -> impact frame (dark + flash) -> fire clouds that cool
+ *  from yellow to red + sparks -> a little thin smoke.  Every shape is a soft sprite (fx-fire2-*), nothing thin or hard-edged is drawn at run time.
+ *  Size is relative to the bodies on stage: the ball is about one target-height wide (old one: .6), the blast about two.  Same timeline for every tier; only size and weight change.
+ *  fireFlight / fireBlast above are left as they were: the copperInferno ultimate and the Plerng flame charge still use them. */
+const ballOf = (X, t, tier, d) => {
+  const key = `fire_${tier}`, CH = FIRE_CHARGE_MS, FL = FIRE_FLIGHT_MS[key], IMP = CH + FL, M = tier === 'l' ? 1.7 : tier === 'm' ? 1.45 : 1.25;
+  const s = X.src, hx = s.x + X.dir * s.w * .4, hy = s.y - s.h * .12, u = Math.max(t.h, s.h * .9) * M, q = u * .4 / 100;   // q: one "sample pixel" - the ball head is 250 q wide = u
+  const lite = E.reduce ? .4 : E.res < .85 ? .6 : 1, N = n => Math.max(1, Math.round(n * lite));
+  const ang = Math.atan2(t.y - hy, t.x - hx), arc = u * .1 / M * 1.2;
+  const pos = k => { const e = clamp(k) ** 1.55; return { x:lerp(hx, t.x, e), y:lerp(hy, t.y, e) - Math.sin(Math.PI * clamp(k)) * arc }; };
+  const dirx = X.dir, T = d + CH, hold = E.reduce ? 0 : 1;
+  // ---- charge: three rings shrink onto the hand, a growing glow, sparks sucked in
+  for (let i = 0; i < 3; i++) spr(i ? 'fx-fire2-ring-orange' : 'fx-fire2-ring-gold', { x:hx, y:hy, w:300 * q, h:300 * q, dur:CH * .72, delay:d + i * CH * .21, sx:[1, 56 / 300, 'in'], sy:[1, 56 / 300, 'in'], a:kf([[0, 0], [.5, .95], [1, 0]]) });
+  for (const [tex, mul, a0, a1] of [['fx-fire2-glow-orange', 2.1, .1, .5], ['fx-fire2-glow-gold', 1.2, .1, .8], ['fx-fire2-glow-white', .5, 0, .75]])
+    spr(tex, { x:hx, y:hy, w:112 * mul * q, h:112 * mul * q, dur:CH, delay:d, sx:k => (28 + 84 * ease.out(k)) / 112 * (1 + .08 * Math.sin(k * CH * .05)), sy:k => (28 + 84 * ease.out(k)) / 112 * (1 + .08 * Math.sin(k * CH * .05)), a:k => lerp(a0, a1, k) });
+  at(d, () => {
+    for (let i = 0; i < N(18); i++) {
+      const a = rnd(0, TAU), r0 = rnd(110, 300) * q, life = rnd(110, 200);
+      emit({ tex:'fx-common-sparks-gold', cell:i % 4, x:hx + Math.cos(a) * r0, y:hy + Math.sin(a) * r0, vx:-Math.cos(a) * r0 * 1000 / life, vy:-Math.sin(a) * r0 * 1000 / life, s0:9, s1:22, life, delay:rnd(0, CH - 110), env:'pop', rot:a, a:1 });
     }
   });
-  if (tier === 'l') cam.flash('rgb(255,215,140)', .45, 380, charge + travel - 40);
-  const hitAt = charge + travel - 30; X.hit = hitAt;
+  // ---- release: a flash and a ring leave the hand
+  spr('fx-fire2-glow-white', { x:hx, y:hy, w:370 * .55 * q, h:370 * .55 * q, dur:150, delay:T - 6, sx:[130 / 370, 1, 'out'], sy:[130 / 370, 1, 'out'], a:k => .8 * (1 - k) });
+  spr('fx-fire2-glow-orange', { x:hx, y:hy, w:370 * 1.3 * q, h:370 * 1.3 * q, dur:150, delay:T - 6, sx:[130 / 370, 1, 'out'], sy:[130 / 370, 1, 'out'], a:k => .55 * (1 - k) });
+  spr('fx-fire2-ring-gold', { x:hx, y:hy, w:370 * q, h:370 * q, dur:220, delay:T - 6, sx:[90 / 370, 1, 'out'], sy:[90 / 370, 1, 'out'], a:k => .9 * (1 - k) });
+  // ---- flight: flame tail (3 frames swapped every 38 ms), ball head, a few cooling puffs
+  const SL = 38, nS = Math.ceil(FL / SL), tr = ['fx-fire2-streak-a', 'fx-fire2-streak-b', 'fx-fire2-streak-c'];
+  const tailLen = g => { const p = pos(g), trav = Math.hypot(p.x - hx, p.y - hy); return Math.min(620 * q * clamp(g * FL / 60), trav * 1.05 + 30 * q); };
+  for (let f = 0; f < nS; f++) for (const [layer, a, wk, hk, ax] of [[0, .95, 1.04, 170, .96], [1, .5, .84, 129, .952]]) {
+    const gk = k => (f * SL + k * SL) / FL, at0 = d + CH + f * SL;
+    spr(tr[(f + layer) % 3], { x:k => pos(gk(k)).x + Math.cos(ang) * 30 * q, y:k => pos(gk(k)).y + Math.sin(ang) * 30 * q, w:k => Math.max(2, tailLen(gk(k)) * wk), h:hk * q, ax, ay:.5, rot:ang, dur:Math.min(SL, FL - f * SL) + 6, delay:at0, a });
+  }
+  const head = (tex, mul, a, extra = {}) => spr(tex, { x:k => pos(k).x, y:k => pos(k).y, w:100 * mul * q, h:100 * mul * q, dur:FL + 6, delay:d + CH, a, ...extra });
+  head('fx-fire2-glow-red', 2.6, .55);
+  const pulse = k => 1 + .07 * Math.sin(k * FL * .09);
+  head('fx-fire2-puff-hot', 2.5, .95, { cell:0, rot:k => k * FL * .012, sx:pulse, sy:pulse });
+  head('fx-fire2-puff-hot', 1.7, .8, { cell:1, rot:k => -k * FL * .016, sx:pulse, sy:pulse });
+  head('fx-fire2-glow-gold', .95, .6); head('fx-fire2-glow-white', .4, .75);
+  at(d, () => {
+    for (let i = 0, n = N(Math.round(FL / 14)); i < n; i++) {
+      const g = i / n, p0 = pos(g), life = rnd(230, 350), sz = (84 * .8 + 30) * q * rnd(.7, 1.3);
+      emit({ tex:'fx-fire2-puff-warm', cell:i % 2, x:p0.x, y:p0.y, vx:-dirx * 46 * q * 1000 / life, vy:-rnd(46, 82) * q * 1000 / life, s0:sz, s1:sz * .35, life, delay:CH + g * FL, a:.32, rot:rnd(0, TAU), vr:rnd(-2, 2) });
+    }
+  });
+  // ---- impact
+  const X0 = t.x, Y0 = t.y, TI = d + IMP;
+  spr('fx-fire2-glow-white', { x:X0, y:Y0, w:540 * q, h:540 * q, dur:200, delay:TI, sx:[160 / 540, 1, 'out'], sy:[160 / 540, 1, 'out'], a:k => .75 * (1 - k) ** 1.4 });
+  spr('fx-fire2-ring-gold', { x:X0, y:Y0, w:630 * q, h:630 * q, dur:380, delay:TI, sx:[110 / 630, 1, 'out'], sy:[110 / 630, 1, 'out'], a:k => .65 * (1 - k) ** 1.2 });
+  spr('fx-fire2-ring-orange', { x:X0, y:Y0, w:790 * q, h:790 * q, dur:440, delay:TI + 30, sx:[90 / 790, 1, 'out'], sy:[90 / 790, 1, 'out'], a:k => .6 * (1 - k) ** 1.1 });
+  const burst = (x0, y0, sz, t0, life, rot0, rv, cell, dx, dy) => {
+    const frame = (tex, a) => spr(tex, { x:k => x0 + dx * ease.out(k), y:k => y0 + dy * ease.out(k) - 40 * q * k, w:k => sz * (.35 + .8 * ease.out(k)), h:k => sz * (.35 + .8 * ease.out(k)), rot:k => rot0 + rv * k, cell, dur:life, delay:t0, a });
+    frame('fx-fire2-puff-cool', k => clamp((k - .35) * 1.7) * (1 - clamp((k - .7) / .3)) * .9);
+    frame('fx-fire2-puff-warm', k => clamp(1 - Math.abs(k - .42) * 2.6) * .95);
+    frame('fx-fire2-puff-hot', k => clamp(1 - k * 2.3));
+  };
+  burst(X0, Y0, 560 * q, TI, 480, rnd(0, TAU), .5, 0, 0, 0);
+  for (let i = 0, n = N(7); i < n; i++) { const a = rnd(0, TAU), r = rnd(90, 250) * q; burst(X0, Y0, rnd(260, 410) * q, TI + rnd(10, 60), rnd(340, 510), rnd(0, TAU), rnd(-.8, .8), (i + 1) % 2, Math.cos(a) * r, Math.sin(a) * r * .75); }
+  // the big fireball (bigFire / high damage) keeps the light rays the old one had, so its blast is never smaller than before
+  if (tier === 'l') spr('fx-common-ray-burst-gold', { x:X0, y:Y0, w:X.U * 1.3, h:X.U * 1.3, dur:520, delay:TI, rot:rnd(0, 1), sx:[.3, 1, 'out'], sy:[.3, 1, 'out'], a:kf([[0, 0], [.1, .7], [1, 0]]) });
+  spr('fx-fire2-glow-orange', { x:t.x, y:t.feet, w:600 * q, h:170 * q, dur:740, delay:TI, a:k => .8 * (1 - k) ** 1.2 });
+  spr('fx-fire2-glow-gold', { x:t.x, y:t.feet, w:340 * q, h:90 * q, dur:740, delay:TI, a:k => .7 * (1 - k) ** 1.6 });
+  at(d + IMP, () => {
+    sparks('fx-common-sparks-gold', X0, Y0, N(30), { v:[420 * q * 1.3, 1320 * q * 1.3], s:[10, 22], g:420 * q * 2, drag:3.2, life:[300, 640] });
+    sparks('fx-fire-embers', X0, Y0, N(8), { v:[60, 220], s:[12, 24], g:-60, life:[500, 900] });
+  });
+  // thin smoke: few, pale and high, so the body of the target is never hidden behind it
+  for (let i = 0, n = N(3); i < n; i++) { const sz = rnd(200, 330) * q, sw = k => sz * (.55 + .7 * ease.out(k)); spr('fx-common-smoke-dark', { x:X0 + rnd(-1, 1) * 90 * q, y:k => Y0 - u * .25 - ease.out(k) * 190 * q, w:sw, h:sw, dur:rnd(380, 490), delay:TI + 90 + i * 40, rot:rnd(-1, 1), a:kf([[0, 0], [.35, .2], [1, 0]]) }); }
+  // impact frame: the world darkens for ~4 frames while the hit flashes; a faint flash as the ball leaves the hand
+  if (hold) {
+    add({ kind:'rect', color:'#0c0610', blend:'source-over', dur:96, delay:TI, a:k => .36 * (1 - k * k) });
+    add({ kind:'rect', color:'#fff1d4', dur:120, delay:TI, a:k => .2 * (1 - k) ** 1.5 });
+    add({ kind:'rect', color:'#fff3d6', dur:78, delay:T - 8, a:k => .12 * (1 - k) });
+  }
+  return { IMP, end:IMP + 760 };
+};
+R.fire = (X, tier) => {
+  const key = `fire_${tier}`, hitAt = FIRE_CHARGE_MS + FIRE_FLIGHT_MS[key];
+  let end = hitAt;
+  X.tg.forEach((t, i) => { end = Math.max(end, ballOf(X, t, tier, i * 40).end + i * 40); });
+  if (tier === 'l') cam.flash('rgb(255,215,140)', .45, 380, hitAt - 10);
+  X.hit = hitAt;
   at(hitAt, () => cam.shake(tier === 'l' ? 12 : tier === 'm' ? 7 : 3.5, tier === 'l' ? 560 : tier === 'm' ? 380 : 220));
   if (tier !== 's') cam.dim(tier === 'l' ? .55 : .3, hitAt + 700);
-  return hitAt + (tier === 'l' ? 1000 : tier === 'm' ? 800 : 600);
+  return end;
 };
 
 R.fire_charge = X => {
