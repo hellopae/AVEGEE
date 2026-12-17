@@ -1,0 +1,122 @@
+{
+  "foe:spirit-graduate-west:idle": {
+    "src": "img/foe-combat-v1/spirit-graduate-west/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          560,
+          260,
+          150,
+          260
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:soul-nun:idle": {
+    "src": "img/foe-combat-v1/soul-nun/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          520,
+          260,
+          210,
+          310
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:soul-star:idle": {
+    "src": "img/foe-combat-v1/soul-star/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          620,
+          250,
+          140,
+          260
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:soul-commander-asia:idle": {
+    "src": "img/foe-combat-v1/soul-commander-asia/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          400,
+          310,
+          370,
+          320
+        ],
+        "loop": true
+      }
+    }
+  }
+}
