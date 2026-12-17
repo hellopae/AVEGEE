@@ -143,7 +143,7 @@ test('T2b: wiring - standing picture stays the reference, no .atk pose swap, the
   assert.match(ui, /if \(cast\) castFireStart\(Date\.now\(\) \+ castIn\);/);
   assert.match(ui, /else if \(fireExtra && !dash\) castLean\(/, 'the lean is only for the fallback');
   assert.match(ui, /opts:\{[^}]*\.\.\.\(cast \? \{ palm:cast \} : \{\}\) \}/, 'the palm carries no origin of its own any more: battle-fx.js body() gives it back once (FXO1)');
-  assert.match(ui, /srcLive:\(\) => fxRectSync\(allyImg\('you'\)\)/);
+  assert.match(ui, /srcLive:liveAlly\(cast \? 'you' : srcKey\)/);
   assert.match(ui, /CAST_FIRE_TAIL_MS : 0/);
   assert.equal(cf.CAST_FIRE_TAIL_MS <= 50, true, 'the turn is lengthened by at most 50 ms');
   const mod = text('src/yama-cast-fire.js');

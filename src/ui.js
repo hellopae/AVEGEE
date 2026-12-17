@@ -172,7 +172,7 @@ let storyPlaying = false, storyScheduled = false;
 
 /** รูปยมบาทบนเวที */
 const heroFace = () => artUrl('hero-yama');
-/** T2b: reduced motion read from the media query itself (camera.motion is copied once when the camera is built, so it never follows the setting) */
+/** T2b: reduced motion read from the media query itself (RM1 later made camera.motion follow the setting too; this one stays - it is the cast pose's own check, same answer) */
 const castReduced = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** ท่าลงทัณฑ์บนเวทีต่อสู้ (ข้อ 5 ของเจ้าของ 11 ก.ย. 2569)
@@ -4582,6 +4582,17 @@ function openBattle(after) {
   };
   const allyImg = key => dlg.querySelector(`[data-crew-pick="${key}"]:not(.battle-portrait) img:not(.fx)`);
   const foeImg = id => (id && dlg.querySelector(`.fig.foe[data-foe-id="${id}"] img:not(.fx)`)) || dlg.querySelector('.fig.foe img:not(.fx)');
+  /** LT1: the rect of a figure as it stands when the effect STARTS (battle-fx.js `live` / `srcLive`).  A rect taken when the button was pressed is old by then: the arena repaints and refits
+   *  after the click (a foe moved ~5 px at 1280, ~60 px at 390).  Looked up by id every time, because every repaint builds new elements. */
+  const liveFoe = id => () => fxRectSync(foeImg(id));
+  const liveAlly = key => () => fxRectSync(allyImg(key));
+  /** a picture handed in as an element (stageStrike): the same one if it is still on the page, else the one now standing in its place (by its figure's id) */
+  const liveImg = img => () => {
+    if (!img) return null;
+    if (img.isConnected) return fxRectSync(img);
+    const foeId = img.closest?.('.fig.foe')?.dataset?.foeId, key = img.closest?.('[data-crew-pick]')?.dataset?.crewPick;
+    return fxRectSync(foeId ? foeImg(foeId) : key ? allyImg(key) : null);
+  };
   /** FA2: the drawn pose foe `id` plays for its blow (attack / heavy / group / its own skill id), from the pose catalog - null = no drawing, the standing picture lunges as before.
    *  `plain` = before the foe has acted (the solo dash): the move and ultimate on the battle are still the last turn's. The pose is found with the same key / mode rules the arena
    *  uses (foe-combat.js), so the picture, the camera and the effect share one answer. */
@@ -4737,15 +4748,15 @@ function openBattle(after) {
         if (!recipe) { stopFxHandled(); return; }
         if (recipe === 'heal') {
           if (COMBAT_SKILLS[k]) {
-            const rect = await fxRect(allyImg(keyOfActor(fxNow?.recipient || 'you')));
-            if (rect) playBattleFx({ recipe:'heal', src:rect, targets:[{rect,dmg:0}], opts:{skill:k, lotus:k === 'lotusSanctuary'}, numbers:false });   // FX1: Boon's lotus skill = the TsubuNova lotus
+            const healKey = keyOfActor(fxNow?.recipient || 'you'), rect = await fxRect(allyImg(healKey));
+            if (rect) playBattleFx({ recipe:'heal', src:rect, targets:[{rect,dmg:0,live:liveAlly(healKey)}], opts:{skill:k, lotus:k === 'lotusSanctuary'}, numbers:false });   // FX1: Boon's lotus skill = the TsubuNova lotus
           }
           return;
         }      // heals are drawn from showHeals (knows who gained what); fxHandled stays on so the old static heal image stays hidden
-        const src = await fxRect(allyImg(dash?.side === 'you' ? dash.key : keyOfActor(b.actorId || 'you')));
+        const srcKey = dash?.side === 'you' ? dash.key : keyOfActor(b.actorId || 'you'), src = await fxRect(allyImg(srcKey));
         const self = ['rage', 'clock', 'mirror'].includes(recipe);
         const hits = self ? [] : (d.foeHits?.length ? d.foeHits : [{ id:d.foeId, damage:d.foe }]);
-        const targets = self ? [{ rect:src, dmg:0 }] : (await Promise.all(hits.map(async h => ({ rect:await fxRect(foeImg(h.id)), dmg:h.damage || 0, label:d.crit && recipe.startsWith('slash') ? t('battle.fx.crit') : '', ...(recipe.startsWith('fire_') ? { live:() => fxRectSync(foeImg(h.id)) } : {}) })))).filter(x => x.rect);   // FXO1: the fireball's target is re-read when the charge starts (the foe had moved a few px / ~60 px at 390 wide since the click)
+        const targets = self ? [{ rect:src, dmg:0, live:liveAlly(srcKey) }] : (await Promise.all(hits.map(async h => ({ rect:await fxRect(foeImg(h.id)), dmg:h.damage || 0, label:d.crit && recipe.startsWith('slash') ? t('battle.fx.crit') : '', live:liveFoe(h.id) })))).filter(x => x.rect);   // FXO1 / LT1: every target is re-read where it stands when the effect starts (the foe had moved a few px / ~60 px at 390 wide since the click)
         if (!src || !targets.length) { stopFxHandled(); return; }
         // timing from the attacker's own animation: Yama's sword frames, or the Codex pose atlas of the crew member (contact frame)
         const actor = g.battleActors().find(a => a.id === (b.actorId || 'you'));
@@ -4755,7 +4766,7 @@ function openBattle(after) {
         const impactAt = COMBAT_SKILLS[k] ? null : impactIn(cueKindFor('you', k), fireExtra);
         // T2b: Yama's own fireball - the open-palm cast sheet is on screen (castFireReady): the charge sits on the palm of frame 2, the ball leaves the palm of frame 3
         const yamaId = b.actorId || 'you', cast = isYamaCastFire(fxNow) && !dash && yamaId === 'you' && castFireReady(battleHeroStyle()) ? castFirePalmOf(battleHeroStyle()) : null;
-        plays.push({ recipe, src, targets, side:'foe', opts:{ weapon:k === 'atk' ? g.weapons?.equipped : null, crit:d.crit, skill:COMBAT_SKILLS[k] ? k : null, ...(cast ? { palm:cast } : {}) }, ...(cast ? { srcLive:() => fxRectSync(allyImg('you')) } : {}), ...(dash ? {numberDelay:0} : {}), delay:dash || COMBAT_SKILLS[k] ? 0 : extraDelay + hitDelay, impactAt });
+        plays.push({ recipe, src, targets, side:'foe', opts:{ weapon:k === 'atk' ? g.weapons?.equipped : null, crit:d.crit, skill:COMBAT_SKILLS[k] ? k : null, ...(cast ? { palm:cast } : {}) }, srcLive:liveAlly(cast ? 'you' : srcKey), ...(dash ? {numberDelay:0} : {}), delay:dash || COMBAT_SKILLS[k] ? 0 : extraDelay + hitDelay, impactAt });
         const castIn = camera.stageEl() && impactAt != null ? Math.max(0, impactAt / (camera.timeScale || 1) - RECIPE_META[recipe].hit) : extraDelay + hitDelay;   // ms from now to the start of the charge
         if (cast) castFireStart(Date.now() + castIn);   // the sheet starts with the charge: frames 0-2 = FIRE_CHARGE_MS, frame 3 = the release
         // T2: Yama leans into the cast while the hand charges (the picture itself is never touched - only where the whole figure stands, for a moment) - not when the drawn cast pose is used: its own step forward is in the frames
@@ -4766,7 +4777,7 @@ function openBattle(after) {
           const list = d.confuseHits?.length ? d.confuseHits : [{ attackerId:d.counterFoeId, id:d.counterFoeId, damage:d.confuseSelf || d.burnSelf }];
           for (const h of list) {
             const src = await fxRect(foeImg(h.attackerId || h.id)), tg = await fxRect(foeImg(h.id));
-            if (src && tg) plays.push({ recipe:d.confuseSelf > 0 ? 'slash' : 'burn', src, targets:[{ rect:tg, dmg:h.damage || 0 }], side:'foe', delay:delay + 110 });
+            if (src && tg) plays.push({ recipe:d.confuseSelf > 0 ? 'slash' : 'burn', src, targets:[{ rect:tg, dmg:h.damage || 0, live:liveFoe(h.id) }], srcLive:liveFoe(h.attackerId || h.id), side:'foe', delay:delay + 110 });
           }
         } else {
           const hits = d.enemyHits?.length ? d.enemyHits : [{ id:'you', damage:d.you || d.crew || 0 }];
@@ -4955,7 +4966,8 @@ function openBattle(after) {
     await stage?._battleSpriteFit;
     const src = await fxRect(image);
     const targets = (await Promise.all(hits.map(async h=>({
-      rect:await fxRect(allies ? allyImg(keyOfActor(h.id)) : foeImg(h.id)), dmg:h.damage
+      rect:await fxRect(allies ? allyImg(keyOfActor(h.id)) : foeImg(h.id)), dmg:h.damage,
+      live:allies ? liveAlly(keyOfActor(h.id)) : liveFoe(h.id)   // LT1
     })))).filter(t=>t.rect);
     if (!stage?.isConnected || !src || !targets.length) return 0;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -4972,7 +4984,7 @@ function openBattle(after) {
       }
       recoilStruck(hits.filter(h=>h.damage>0).map(h=>allyImg(keyOfActor(h.id))), 'boss', contact);
     }
-    const spec = {special,move,contact,src,targets,support,side:enemy?'you':'foe'};
+    const spec = {special,move,contact,src,srcLive:liveImg(image),targets,support,side:enemy?'you':'foe'};   // LT1: srcLive = where the attacker stands when the effect starts
     if (hasSummonMotion(move) && move !== 'wukong' && !reduced) {
       // camera.rectOf removes zoom but keeps the arena's viewport origin: battle-fx.js gives it back for every effect (FXO1), the replacement sprite included.
       const visibility = image.style.visibility;
@@ -5112,7 +5124,7 @@ function openBattle(after) {
     // Use the same dash clock for the approach and the already resolved blow.
     if (skillHit && target && source) {
       playBattleFx({special:visualSkill, move:visualSkill, contact:timing.hit, src:source,
-        targets:[{rect:target, dmg:skillHit.dealt}], side:'foe'});
+        targets:[{rect:target, dmg:skillHit.dealt, ...(tgtFoeId ? { live:liveFoe(tgtFoeId) } : {})}], side:'foe'});   // LT1
     } else skillHit = null;
     const frames = closingHit && !reduced && finishScenes.length
       ? await Promise.all(finishScenes.map(src => battleCutscenes.wait(src))) : null;

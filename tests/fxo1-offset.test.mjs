@@ -76,6 +76,6 @@ test('FXO1: no second compensation anywhere (palm origin, summon pose origin and
   assert.ok(!/poseOrigin/.test(ui) && !/poseOrigin/.test(fxSource), 'the summon pose origin is gone');
   assert.ok(!/palm\??\.origin|pc\??\.origin/.test(fxSource), 'the palm has no origin of its own');
   assert.match(fxSource, /const body = rect => \{ const r = worldRect\(rect\);/, 'body() takes the origin off every rect');
-  assert.match(ui, /recipe\.startsWith\('fire_'\) \? \{ live:\(\) => fxRectSync\(foeImg\(h\.id\)\) \}/, 'the fireball target is re-read when the charge starts');
+  assert.match(ui, /live:liveFoe\(h\.id\) \}\)\)\)\)\.filter\(x => x\.rect\)/, 'every move\'s foe target (the fireball included) is re-read when the effect starts (LT1)');
   assert.match(fxSource, /X\.opts\.follow\?\.\(\), r = f && worldRect\(f\)/, 'the follow rect of the guard bubble is brought to canvas px too');
 });
