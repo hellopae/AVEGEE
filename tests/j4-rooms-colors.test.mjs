@@ -11,7 +11,7 @@ import { mirrorObstacle, mirrorClearPosition, nearMirror, MIRROR_FOOT, mirrorHer
 import {meritNotCountedShown} from '../src/merit-count.js';
 const ui=readFileSync(new URL('../src/ui.js',import.meta.url),'utf8');
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-const context=vm.createContext({sentenceColor,esc:escape,SINS:{kong:{name:'ฉ้อโกง',color:'#ff0000'}},meritNotCountedShown,t:k=>k});   // FB3-EV9: publicMeritLine marks a found-out made-up merit
+const context=vm.createContext({sentenceColor,esc:escape,SINS:{kong:{name:'ฉ้อโกง',color:'#ff0000'}},meritNotCountedShown,lotusIcon:()=>"<img>",t:k=>k});   // FB3-EV9: publicMeritLine marks a found-out made-up merit
 vm.runInContext(ui.slice(ui.indexOf('function deedLine('),ui.indexOf('function publicDossier(')),context);
 test('W4 public merits use green; karma and relief keep numeric colours, including blood donation',()=>{
  const blood=MERITS.find(m=>m.t==='บริจาคเลือดครบ 40 ครั้ง');

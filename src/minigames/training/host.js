@@ -64,7 +64,7 @@ export function runTraining(host, { station, session, paused, alive, onResult, o
     action.disabled = cool.disabled = pause;
     gauge.value = v.kind === 'fire' ? v.heat : v.kind === 'stone' ? v.lift : v.green ? 100 : 0;
     text.textContent = pause ? 'หยุดพัก / Paused' : `${Math.ceil(30 - v.time)}s · ${v.kind === 'fire' ? `🔥 ${Math.round(v.heat)} / 40–60` : `${v.round}/${v.rounds} · ✓ ${v.successes}${v.kind === 'stone' ? ` · ${Math.round(v.lift)} / 55–75` : ''}`}`;
-    action.textContent = v.kind === 'fire' ? '+ พัดไฟ / Fan' : v.kind === 'stone' ? '🪨 กดค้าง / Hold' : v.decoy ? '× เป้าหลอก / Decoy' : '⚔️ แตะเพื่อฟัน / Strike';
+    action.textContent = v.kind === 'fire' ? '+ พัดไฟ / Fan' : v.kind === 'stone' ? '🗿 กดค้าง / Hold' : v.decoy ? '× เป้าหลอก / Decoy' : '⚔️ แตะเพื่อฟัน / Strike';
     action.style.background = v.green && !v.decoy ? '#247747' : '#674b38';
     if (v.done) {
       const score = engine.score();

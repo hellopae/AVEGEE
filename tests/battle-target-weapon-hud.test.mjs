@@ -21,7 +21,7 @@ test('remembered enemy stays unmarked at rest; attacks and AOE ask for confirmat
  assert.match(ui, /\{\.\.\.view,choosingTarget\}/);assert.match(ui,/const available = !!\(choosingTarget && foe/);
 });
 test('weapon HUD collapses to sword + effect icon; actual cooldown and notes remain available on request',()=>{
- for(const [id,glyph] of [['fang','🔥'],['chain','✦'],['cane','🩸'],['trojan','↻']]){
+ for(const [id,glyph] of [['fang','🔥'],['chain','✦'],['cane','❤️'],['trojan','↻']]){
   const b={weaponCd:3,weaponNote:{k:'drain',n:4}},before=JSON.stringify(b),html=battleWeaponHudHtml(b,id);
   assert.match(html,/<details class="battle-weapon-hud cooling" data-weapon-cd="3">/);assert.match(html,new RegExp(`weapon-icon-${id}\\.webp`));assert.ok(html.includes(glyph));
   assert.match(html,/<summary title=/);assert.match(html,/weapon-hud-details/);assert.doesNotMatch(html,/battle-buff|<details[^>]* open/);assert.equal(JSON.stringify(b),before);

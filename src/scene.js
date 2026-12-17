@@ -882,7 +882,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
       const buildingHere = c.buildK && g.stations.some(st => st.def.k === c.buildK &&
         (st.build && !st.buildWait || st.repair && !st.repairWait));
       const working = c.at || c.cook || c.fmWork || (buildingHere && Math.floor(t / 500) % 2 === 0);   // FOREMAN: c.fmWork = Dam cutting thorns / digging shards / selling
-      // QUEST-DAM-B: Dam's own drawn carry walks (TH) replace the 🪵💎🍙 marker; he stands with folded arms at the kitchen. Other zones keep the marker and the old poses.
+      // QUEST-DAM-B: Dam's own drawn carry walks (TH) replace the 🔥💎🍙 marker; he stands with folded arms at the kitchen. Other zones keep the marker and the old poses.
       const damCarry = c.k === 'dam' && c.fmCarry ? (c.fmCarry === 'rice' ? 'rice' : 'walk') : null;   // FB3-O1: every zone (the strips of Zones 2-4 are bound by name; missing = the old marker)
       const damDrawn = !!damCarry && damCarryReady(g.zone, damCarry);
       const damDesk = c.k === 'dam' && !motion.moving && !damCarry && foremanPhase(g) === 'canteen' && img(damSuperviseKey(g.zone));
@@ -902,8 +902,8 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
           c.x, c.y, crewHeight, t, c.glyph, motion.face, motion.moving && !buildingHere);
       });
       if(c.cook && (g.zone!=='th'||motion.moving))label(ctx,'🍙',c.x,c.y-crewHeight-8,14);
-      if(c.fmCarry&&!damDrawn)label(ctx,{rice:'🍙',wood:'🪵',shards:'💎'}[c.fmCarry]||'📦',c.x,c.y-crewHeight-8,14);   // FOREMAN: what Dam is carrying (the drawn carry walk shows it itself)
-      mapName(ctx, c.k === 'nira' && g.niraRest ? `${c.name} · 🩹 พักฟื้น ${g.niraRest.remaining}` : c.name, c.x, c.y + 10, 'rgba(255,225,195,.72)');
+      if(c.fmCarry&&!damDrawn)label(ctx,{rice:'🍙',wood:'🔥',shards:'💎'}[c.fmCarry]||'📦',c.x,c.y-crewHeight-8,14);   // FOREMAN: what Dam is carrying (the drawn carry walk shows it itself)
+      mapName(ctx, c.k === 'nira' && g.niraRest ? `${c.name} · 💊 พักฟื้น ${g.niraRest.remaining}` : c.name, c.x, c.y + 10, 'rgba(255,225,195,.72)');
       if (meal && !hasMealPose) mealMark(ctx, c.x, c.y - crewHeight, meal, t);
       if (c.morale < 35) label(ctx, '💤', c.x + crewHeight * 0.32, c.y - crewHeight + 6, 16);
       if (!c.self && (c.hunger ?? 100) <= 0) hungerMark(ctx, c.x, c.y - crewHeight - 6);   // FB2-6: small hunger icon over the head (no banner)
@@ -935,7 +935,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     });
   }
   for (const a of devaMapActors(g)) at(a.y, () => {
-    shade(a.x, a.y, 100 * CHAR_SCALE_MAP, c => drawStandee(c, a.art, a.x, a.y, 100 * CHAR_SCALE_MAP, t, '🪽', 1, !!a.moving, a.sourceZone));
+    shade(a.x, a.y, 100 * CHAR_SCALE_MAP, c => drawStandee(c, a.art, a.x, a.y, 100 * CHAR_SCALE_MAP, t, '🕊️', 1, !!a.moving, a.sourceZone));
     if (a.enabled) label(ctx, a.label, a.x, a.y + 18, 12, '#f7c371');
   });
   // ---- ตัวเรา — เดินไปไหนก็ได้ ----

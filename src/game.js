@@ -1,3 +1,4 @@
+import {LOTUS_CHAR} from './emoji-safe.js';
 import {loadZoneRewards,drillRank,allyHp,allyHpMax,moralePoints} from './station-mastery.js';
 import {storyPowerLocked,grantStoryBattleAbilities,restoreStoryAbilities} from './story-progression.js';
 import {LEGACY_SAVE_KEY,validSlot,writeSaveSlot,readSaveSlot,clearSaveSlot,recordPlayTime} from './save-slots.js';
@@ -887,7 +888,7 @@ const API = {
   /** T4: the Mirror Tower refills the treasures - 'mirror' | 'lamp' | 'clock' | 'all'. Returns the ones that were really refilled (free, owner/Rae open question 3). */
   rechargeMagic(item = 'all') {
     const done = rechargeTreasures(this, item);
-    if (done.length) { this.log(`🪞 เติมพลัง ${done.join(' · ')}`, 'good'); this.save(); this.onChange(); }
+    if (done.length) { this.log(`🔮 เติมพลัง ${done.join(' · ')}`, 'good'); this.save(); this.onChange(); }
     return done;
   },
   canChargeTowerTreasure(item) {
@@ -1372,8 +1373,8 @@ const API = {
       out.push({ kind:'hint', text: line ? `💢 ข้อ ${line.i + 1} นำไปสู่บาปหลัก — กดสอบสวนข้อที่มี 💢` : this.roarWhy(soul) });
       const station = this.trialAnswer(soul).station;
       out.push({ kind: 'truth', text: station
-        ? `🪞 กระจกเผยสถานี ความแรง และผู้คุม${this.stations.some(st => st.def.k === station.k && !st.build) ? '' : ' — ต้องสร้างสถานีก่อน'}`
-        : '🪞 ยังไม่มีสถานีที่ตรงกรรมของดวงนี้' });
+        ? `🔮 กระจกเผยสถานี ความแรง และผู้คุม${this.stations.some(st => st.def.k === station.k && !st.build) ? '' : ' — ต้องสร้างสถานีก่อน'}`
+        : '🔮 ยังไม่มีสถานีที่ตรงกรรมของดวงนี้' });
 
     } else if (k === 'roar') {
       const line = this.roarTarget(soul);
@@ -2286,7 +2287,7 @@ const API = {
     if (this.has('krajok') && this.tick % KRAJOK.every === 0) {
       if (this.mp < this.mpMax) {
         this.mp = Math.min(this.mpMax, this.mp + 5);
-        this.log(`🪞 หอส่องกรรมเติม${t('battle.mp')}ให้ 5`, 'good');
+        this.log(`🔮 หอส่องกรรมเติม${t('battle.mp')}ให้ 5`, 'good');
       }
     }
 
@@ -4584,7 +4585,7 @@ const API = {
     if (hit?.burn && target.hp > 0) B.weaponNote = { k:'ignite', n:hit.burn.dmg, turns:hit.burn.turns };
     if (hit?.heal) {
       B.youHp += hit.heal; B.weaponNote = { k:'drain', n:hit.heal };
-      say(`🩸 ดาบดูดเลือด — ฟื้นบารมี ${hit.heal}`);
+      say(`❤️ ดาบดูดเลือด — ฟื้นบารมี ${hit.heal}`);
     }
     B.weaponCd = what === 'teamJudgment' ? weaponCdStart : weaponProc ? WEAPON_EFFECT_COOLDOWN : Math.max(0, weaponCdStart - 1);
     B.dmg.area=areaAttack;
@@ -5939,7 +5940,7 @@ const API = {
       this.coin -= KARMA_RELIEF.lotusCost;
       const cut = Math.min(this.karma, KARMA_RELIEF.lotusCut);
       this.karma = Math.round((this.karma - cut) * 10) / 10;
-      this.log(`🪷 บูชาดอกบัวที่ศาลาน้ำชา — กรรมท่าน −${cut} (เหลือ ${this.karma.toFixed(1)})`, 'good');
+      this.log(`${LOTUS_CHAR} บูชาดอกบัวที่ศาลาน้ำชา — กรรมท่าน −${cut} (เหลือ ${this.karma.toFixed(1)})`, 'good');
       return true;
     }
     return false;
@@ -5997,7 +5998,7 @@ const API = {
     if (--this.inventory.lotus <= 0) delete this.inventory.lotus;
     const cut = Math.min(this.karma, LOTUS_BOON_CUT);
     this.karma = Math.round((this.karma - cut) * 10) / 10;
-    this.log(`🪷 บุญรับดอกบัวไว้ — กรรมของท่าน −${cut} (เหลือ ${this.karma.toFixed(1)})`, 'good');
+    this.log(`${LOTUS_CHAR} บุญรับดอกบัวไว้ — กรรมของท่าน −${cut} (เหลือ ${this.karma.toFixed(1)})`, 'good');
     this.save(); this.onChange(); return true;
   },
 
@@ -6010,7 +6011,7 @@ const API = {
     p.ammo = Math.min(p.max, p.ammo + 1);
     st.kanCd = this.tick + KRAJOK.kanCool;
     this.discover('item','mirror');
-    this.log('🪞 แสงสะท้อนถึงกระจกวิเศษ — เติมพลัง +1','good');
+    this.log('🔮 แสงสะท้อนถึงกระจกวิเศษ — เติมพลัง +1','good');
     this.save(); this.onChange(); return true;
   },
   /** ข้อ A-3 คุณเป้ 24 ก.ย. 2569 — ซื้อของจากบุญในห้องประตูสวรรค์ (ตอนนี้มีแต่วงสะกดจิต)

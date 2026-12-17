@@ -54,7 +54,7 @@ test('crew names and Nira recovery use dialogue size in all four map zones',()=>
     for(const c of g.crew) Object.assign(c,{x:400,y:450,escort:null});
     const calls=draw(g);
     for(const c of g.crew) {
-      const text=c.k==='nira'?`${c.name} · 🩹 พักฟื้น 7`:c.name;
+      const text=c.k==='nira'?`${c.name} · 💊 พักฟื้น 7`:c.name;
       const call=calls.find(c=>c.text===text); nameStyle(call); assert.equal(call.y,460);
     }
   }

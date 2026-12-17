@@ -50,7 +50,7 @@ export function mount(host, engine, ctx) {
   ring.append(orb);
   const dots = Array.from({ length: ROUNDS }, () => el('span', { cls: 'tr-dot', text: '○' }));
   const row = el('div', { cls: 'tr-dots', attrs: { 'aria-hidden': 'true' } }, ...dots);
-  const hold = el('button', { type: 'button', cls: 'tr-hold', text: '🫁 กดค้าง / Hold' });
+  const hold = el('button', { type: 'button', cls: 'tr-hold', text: '💨 กดค้าง / Hold' });
   hold.style.touchAction = 'none';
   host.replaceChildren(info, cue, ring, row, hold);
   ctx.listen(hold, 'pointerdown', e => { e.preventDefault(); hold.setPointerCapture?.(e.pointerId); ctx.input('hold'); });

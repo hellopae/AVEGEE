@@ -1,4 +1,4 @@
-// N3b (16 ต.ค. 2569) — ข้อความบุญ 🪷 ตามผลตรวจ Rae + บุญสุ่มที่ผูกเพศต้องไม่ตกกับวิญญาณอีกเพศ
+// N3b (16 ต.ค. 2569) — ข้อความบุญ (ดอกบัว) ตามผลตรวจ Rae + บุญสุ่มที่ผูกเพศต้องไม่ตกกับวิญญาณอีกเพศ
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

@@ -2,6 +2,7 @@
 // ใบเป็นชั้นทับบนฉากห้องเดียวกัน (แนวเดียวกับหอทะเบียน #st-arch) ไม่ใช่กล่องโมดัลใหม่
 //   → ห้องไม่ถูกสร้างใหม่ ปิดใบแล้วกลับมายืนที่เดิม
 import { t } from './i18n.js';
+import { lotusIcon } from './emoji-safe.js';
 import { DEDICATED_SPIRIT_ART } from './regional-spirits.js';
 import { voice } from './data.js';
 import { TALK_LINES } from './talk-lines.js';
@@ -32,7 +33,7 @@ function deedsHtml(m) {
 }
 function meritsHtml(m) {
   if (!m.merits.length) return `<p class="diag-empty">${esc(t('diag.noMerits'))}</p>`;
-  return m.merits.map(x => `<div class="diag-merit ${x.fake ? 'fake' : ''}"><span aria-hidden="true">🪷</span><span class="diag-merit-t">${esc(x.t)}${x.fake ? `<small>${esc(t('diag.merit.fake'))}</small>` : ''}${x.notCounted ? `<small class="merit-count-mark">${esc(t('merit.notCounted'))}</small>` : ''}</span><b>${x.fake ? '' : '−' + esc(x.v)}</b></div>`).join('');
+  return m.merits.map(x => `<div class="diag-merit ${x.fake ? 'fake' : ''}"><span aria-hidden="true">${lotusIcon()}</span><span class="diag-merit-t">${esc(x.t)}${x.fake ? `<small>${esc(t('diag.merit.fake'))}</small>` : ''}${x.notCounted ? `<small class="merit-count-mark">${esc(t('merit.notCounted'))}</small>` : ''}</span><b>${x.fake ? '' : '−' + esc(x.v)}</b></div>`).join('');
 }
 function orderHtml(m) {
   const o = m.order;

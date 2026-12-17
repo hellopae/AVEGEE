@@ -103,6 +103,6 @@ export function battleWeaponHudHtml(battle,id){
   const note=battle.weaponNote?weaponNoteText(battle.weaponNote):'';
   const text=[status,...weaponEffectLines(id),note].filter(Boolean).join(' · ');
   const icon=weapon?weaponIconSrc(id):baseSwordIconSrc;
-  const glyph={burn:'🔥',crit:'✦',drain:'🩸',replay:'↻'}[weapon?.effect.type];
+  const glyph={burn:'🔥',crit:'✦',drain:'❤️',replay:'↻'}[weapon?.effect.type];
   return `<details class="battle-weapon-hud${state?.cd?' cooling':''}"${state?` data-weapon-cd="${state.cd}"`:''}><summary title="${escapeHud(text)}" aria-label="${escapeHud(text)}"><img src="${icon}" alt="">${glyph?`<span class="weapon-effect-icon" aria-hidden="true">${glyph}</span>`:''}${state?.cd?`<em aria-hidden="true">${state.cd}</em>`:''}</summary><div class="weapon-hud-details"><b>${escapeHud(name)}</b><p>${escapeHud(status)}</p>${weaponEffectLines(id).map(line=>`<p>${escapeHud(line)}</p>`).join('')}${note?`<p role="status">${escapeHud(note)}</p>`:''}${!weapon?`<p>${en?'No special weapon effect':'ไม่มีผลพิเศษของอาวุธ'}</p>`:''}</div></details>`;
 }

@@ -1,4 +1,5 @@
 import { ultimateStyles } from './battle-ultimate.js';
+import { lotusIcon, iconize } from './emoji-safe.js';
 import { arenaMoves, contactMs } from './battle-special.js';
 import { hasSummonMotion, summonAttack, summonContacts, warmSummon, SUMMON_LOAD_MS } from './summon-motion.js';
 import { revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
@@ -702,7 +703,7 @@ function explainBar(k) {
     return;
   }
 
-  return modal(`<h2>🪙 เบี้ยกรรม — ${Math.round(g.coin)}</h2>
+  return modal(`<h2>💰 เบี้ยกรรม — ${Math.round(g.coin)}</h2>
     <p style="font-size:var(--text-sm);line-height:var(--leading-body)">
       เงินของโซน ใช้สร้างสถานี จ้างยมทูต ซื้อเสบียง และบูชาดอกบัว</p>
     <div class="tline"><b>ได้จาก</b><div>ปิดคดี (คูณด้วยระเบียบของโซน) · สี่ดาว +25 · ห้าดาว +60 ·
@@ -725,7 +726,7 @@ function deedLine(d) {
  *  ไม่ติดป้ายว่าบุญไหนจริง/ปลอม เพราะนั่นคือคำตอบของคดี */
 function publicMeritLine(m, cls = 'deed') {
   const notCounted = meritNotCountedShown(m);   // FB3-EV9/MN2: a merit found to be made up keeps its line and gets "(ไม่นับ)" - never before it is found out
-  return `<div class="${cls}${notCounted ? ' merit-not-counted' : ''}" style="color:${notCounted ? 'var(--muted-foreground)' : 'var(--success)'}">🪷 ${esc(m.t)}`
+  return `<div class="${cls}${notCounted ? ' merit-not-counted' : ''}" style="color:${notCounted ? 'var(--muted-foreground)' : 'var(--success)'}">${lotusIcon()} ${esc(m.t)}`
     + (m.note ? ` <i style="color:var(--warning)">— ${esc(m.note)}</i>` : '')
     + (notCounted ? ` <b class="merit-count-mark">${esc(t('merit.notCounted'))}</b>` : '') + '</div>';
 }
@@ -829,7 +830,7 @@ function drawTab() {
     b.innerHTML = `
       <p>ซื้อเสบียงได้ที่พ่อค้า · หลังสร้างโรงอาหาร พ่อครัวและคนเสิร์ฟดูแลอาหารอัตโนมัติ</p>`
       + (g.stations.some(x => x.def.k === 'tea') ? `
-      <div class="shop"><span class="g">🪷</span>
+      <div class="shop"><span class="g">${lotusIcon()}</span>
         <span class="n"><b>ดอกบัวบูชา</b><div>วางที่ศาลาน้ำชา — ลดกรรมของท่านเอง ${KARMA_RELIEF.lotusCut}
           (ตอนนี้กรรมท่าน ${g.karma.toFixed(1)})</div></span>
         <button class="sm" id="buylotus" ${g.karma <= 0 || g.coin < KARMA_RELIEF.lotusCost ? 'disabled' : ''}>บูชา ${KARMA_RELIEF.lotusCost}</button>
@@ -918,7 +919,7 @@ function verdictCard(soul, r, stK, crewK, intensity, closed) {
     || '<div class="row-truth">สำนวนว่างเปล่า</div>';
   const shownMerits = closed ? soul.merits : soul.merits.filter(m => !m.fake || m.exposed);
   const merit = shownMerits.map(m =>
-    `<div class="row-truth ${m.fake ? 'fake' : ''}" style="color:var(--success)">🪷 ${esc(m.t)}${m.fake ? ' ← บุญปลอม เขากุขึ้นเอง' : ` (ลด ${m.v} วาระ)`}${meritNotCountedShown(m, closed) ? ` <b class="merit-count-mark">${esc(t('merit.notCounted'))}</b>` : ''}</div>`).join('')
+    `<div class="row-truth ${m.fake ? 'fake' : ''}" style="color:var(--success)">${lotusIcon()} ${esc(m.t)}${m.fake ? ' ← บุญปลอม เขากุขึ้นเอง' : ` (ลด ${m.v} วาระ)`}${meritNotCountedShown(m, closed) ? ` <b class="merit-count-mark">${esc(t('merit.notCounted'))}</b>` : ''}</div>`).join('')
     || '<div class="row-truth">ไม่มีบุญถ่วงเลย</div>';
 
 
@@ -940,7 +941,7 @@ function drawSide() {
   if (side === 'log') {
     box.className = 'log';
     box.innerHTML = teamReportsHtml(g)+g.logs.map(l =>
-      `<div class="${l.kind}"><span style="opacity:.45">[${String(l.t).padStart(3, '0')}]</span> ${esc(l.text)}</div>`).join('');
+      `<div class="${l.kind}"><span style="opacity:.45">[${String(l.t).padStart(3, '0')}]</span> ${iconize(esc(l.text))}</div>`).join('');
     bindTeamReports(box,g,refresh);
     return;
   }
@@ -1001,7 +1002,7 @@ function sideBody() {
       + kv([`❤️ บารมี ${Math.round(g.hp)}/${g.hpMax}`, `☠️ กรรม ${g.karma.toFixed(1)}`,
             `⚔️ พลังโจมตี ${BATTLE.atk[0]}-${BATTLE.atk[1]}`,
             `⭐ ห้าดาว ${g.star5}`, `📁 เฉลี่ย ${g.casesDone ? Math.round(g.scoreSum / g.casesDone) : 0}`,
-            `🪙 ${Math.round(g.coin)}`, `🍙 เสบียง ${Math.round(g.food)}`, `🔹 ${t('battle.mp')} ${Math.round(g.mp)}/${g.mpMax}`, `✨ EXP ${g.exp}/${LEVELS[g.level]?.exp || 'MAX'}`])
+            `💰 ${Math.round(g.coin)}`, `🍙 เสบียง ${Math.round(g.food)}`, `🔹 ${t('battle.mp')} ${Math.round(g.mp)}/${g.mpMax}`, `✨ EXP ${g.exp}/${LEVELS[g.level]?.exp || 'MAX'}`])
       + `<div class="sec">หน้าที่</div>
          <div class="row-truth">พิพากษาให้ <b>ตรงกรรม</b> — ตรงชนิดบาป และหนักพอดี ไม่ใช่หนักที่สุด</div>
          <div class="sec">ความสามารถ</div>${pw}
@@ -1329,7 +1330,7 @@ function modal(html, onOpen, cls = '') {
 }
 
 const SAID_STYLE = { deny:'', claim:'', truth:'truth', confess:'confess', false:'false', hint:'' };
-const SAID_ICON  = { deny:'🗣️', claim:'🪷', truth:'', confess:'', false:'', hint:'↳' };
+const SAID_ICON  = { deny:'🗣️', claim:lotusIcon(), truth:'', confess:'', false:'', hint:'↳' };
 
 // ---------- ชั้นซ้อนบนฉาก + แถบบัญชาการ ----------
 const ov = $('#ov'), deckBar = $('#deck');
@@ -3207,7 +3208,7 @@ function openTrial(initialError = '') {
     // ---- แถบสถานะบนสุด ----
     const ot = g.orderTier(), kt = g.karmaTier();
     const top = `
-      <span class="chip">🪙 <b>${Math.round(g.coin)}</b></span>
+      <span class="chip">💰 <b>${Math.round(g.coin)}</b></span>
       <span class="chip">🍙 <b>${Math.round(g.food)}</b></span>
       <span class="chip">❤️ บารมี ${bar(100 * g.hp / g.hpMax, 'hp')} <b>${Math.round(g.hp)}</b></span>
       <span class="chip">🔹 ${t('battle.mp')} <b>${Math.round(g.mp)}/${g.mpMax}</b></span>

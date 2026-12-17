@@ -168,7 +168,7 @@ export function mount(host, engine, ctx) {
   const label = el('p', { cls: 'tr-label' });
   const left = el('button', { type: 'button', cls: 'tr-btn', text: '↺ −15°' });
   const right = el('button', { type: 'button', cls: 'tr-btn', text: '↻ +15°' });
-  const selectors = mirrors.map((x, i) => el('button', { type: 'button', cls: 'tr-btn tr-pick', text: `🪞${i + 1}` }));
+  const selectors = mirrors.map((x, i) => el('button', { type: 'button', cls: 'tr-btn tr-pick', text: `🔮${i + 1}` }));
   const row = el('div', { cls: 'tr-row' }, left, ...selectors, right);
   host.replaceChildren(info, board, bar, label, row);
   let view = engine.view();

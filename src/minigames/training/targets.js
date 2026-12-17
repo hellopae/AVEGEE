@@ -55,7 +55,7 @@ export function create(seed = 1) {
 export function mount(host, engine, ctx) {
   const info = el('p', { cls: 'tr-info' });
   const trunk = el('div', { cls: 'tr-trunk' });
-  const legend = el('p', { cls: 'tr-label', text: '🪓 ฟัน / Chop · 🌵 หนาม — อย่าแตะ / Do not touch' });
+  const legend = el('p', { cls: 'tr-label', text: '🔪 ฟัน / Chop · 🌵 หนาม — อย่าแตะ / Do not touch' });
   host.replaceChildren(info, trunk, legend);
   let shown = '', buttons = [];
   const tap = (spot, e) => { e?.preventDefault?.(); ctx.input({ type: 'tap', slot: spot.slot, kind: spot.kind }); };
@@ -65,7 +65,7 @@ export function mount(host, engine, ctx) {
       if (key !== shown) {
         shown = key;
         buttons = v.spots.map(s => {
-          const b = el('button', { type: 'button', cls: `tr-spot ${s.kind}`, text: s.kind === 'cut' ? '🪓' : '🌵',
+          const b = el('button', { type: 'button', cls: `tr-spot ${s.kind}`, text: s.kind === 'cut' ? '🔪' : '🌵',
             attrs: { 'aria-label': s.kind === 'cut' ? 'จุดฟัน / Chop mark' : 'หนาม อย่าแตะ / Thorn, do not touch' } });
           b.style.left = `${(s.col + .5) / 3 * 100}%`; b.style.top = `${(s.row + .5) / 4 * 100}%`;
           ctx.listen(b, 'pointerdown', e => tap(s, e));
@@ -77,7 +77,7 @@ export function mount(host, engine, ctx) {
       v.spots.forEach((s, i) => { buttons[i].style.opacity = String(.45 + .55 * s.life); buttons[i].disabled = pause; });
       trunk.setAttribute('class', `tr-trunk${v.hurt ? ' hurt' : ''}`);
       info.textContent = pause ? 'หยุดพัก / Paused'
-        : clockText(`🪓 ${v.cuts}/${NEED} · 🌵 ${v.thorns} · ${Math.min(v.slots, v.slot)}/${v.slots}`, v.seconds, v.time);
+        : clockText(`🔪 ${v.cuts}/${NEED} · 🌵 ${v.thorns} · ${Math.min(v.slots, v.slot)}/${v.slots}`, v.seconds, v.time);
     },
   };
 }

@@ -10,7 +10,7 @@ import { el, lerpByLevel, rafLoop } from './util.js';
 
 export default {
   name: 'ไอเย็นแห่งความเนรคุณ',
-  icon: '🧊',
+  icon: '❄️',
   tip: 'หมอกเย็นบังหน้าเขาไว้อยู่ — แตะรัว ๆ ที่ปุ่มเพื่อไล่หมอกให้เห็นหน้าก่อนหมดเวลา',
   run(host, { level, alive, onWin, onLose }) {
     const total = lerpByLevel(level, 16000, 15000);

@@ -250,6 +250,7 @@ button.mute-icon img{height:24px;width:24px;object-fit:contain;display:block}
 
 .crew{display:flex;gap:8px;align-items:center;background:var(--muted);border:1px solid var(--border);
   border-radius:var(--radius-sm);padding:8px 10px;margin-bottom:8px}
+.emoji-lotus{display:inline-block;height:1.15em;width:1.15em;object-fit:contain;vertical-align:-.22em;pointer-events:none}   /* T4: the lotus glyph drawn from img/item-lotus.webp - Windows 10 has no U+1FAB7 */
 .crew .g{font-size:1.4rem;width:46px;height:46px;flex:none;display:grid;place-items:center}
 .crew .g img{width:46px;height:46px;object-fit:cover;object-position:center top;
   border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--muted)}
@@ -2499,6 +2500,7 @@ dialog.help-modal[open] .guide-card-grid>.guide-card.guide-crew{display:grid}
 <script type="importmap">
 {
   "imports": {
+    "./src/emoji-safe.js": "./src/emoji-safe.js?v=20261217-t4-win10-emoji",
     "./src/perf-monitor.js": "./src/perf-monitor.js?v=20261216-pf5",
     "./src/zone-rooms.js": "./src/zone-rooms.js?v=20261216-pf5",
     "./src/minigames/sala.js?v=20261009-book-art-h4": "./src/minigames/sala.js?v=20261009-book-art-h4-w1112-dr1b1-sala",

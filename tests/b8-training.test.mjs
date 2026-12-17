@@ -122,7 +122,7 @@ test('B8 krajok: host reports one result when solved (planted answer, real UI pa
   const level = mirror.makeLevel(5);
   runTraining(host, { station:'krajok', session:{ id:'m2', seed:5 }, paused:() => false, alive:() => true,
     onResult:r => results.push(r), onAbandon:() => assert.fail('abandon'), raf:f.raf, caf:f.caf });
-  const pickers = host.find(n => n.tag === 'button' && n.textContent.startsWith('🪞')), right = host.find(n => n.tag === 'button' && n.textContent.includes('+15'))[0];
+  const pickers = host.find(n => n.tag === 'button' && n.textContent.startsWith('🔮')), right = host.find(n => n.tag === 'button' && n.textContent.includes('+15'))[0];
   f.step(0);
   level.solution.forEach((target, i) => {
     pickers[i].dispatchEvent(new Event('click'));

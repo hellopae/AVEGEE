@@ -36,7 +36,7 @@ export default {
     track.append(zone, marker);
     const totalBar = el('div', 'mg-bar'); const totalFill = el('div', 'mg-bar-fill'); totalBar.appendChild(totalFill);
     const hint = el('div', 'mg-krata-hint', `ติดต่อกัน 0/${NEED}`);
-    const hit = el('button', 'gold mg-krata-hit', '🪭 พัดไฟ');
+    const hit = el('button', 'gold mg-krata-hit', '🍃 พัดไฟ');
     wrap.append(track, totalBar, hint, hit);
     host.appendChild(wrap);
 

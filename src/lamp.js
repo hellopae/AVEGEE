@@ -31,7 +31,7 @@ export const HELPER_PLAIN_BASE = Object.freeze({ base:30, perLevel:1 });
 /** Which lamp level the Mirror Tower of each zone gives (owner: minigame Zone 1 -> 1 helper ... Zone 4 -> 4). */
 export const TOWER_LAMP_LEVEL = Object.freeze({ th:1, asia:2, west:3, cyberhell:4 });
 
-/** The lamp's own icon (Rae R2 A, table A1: `img/ui/item-magic-lamp.webp`, plus `-lit` for the lit one). Not drawn yet -> null = the UI shows the 🪔 glyph and asks for no file.
+/** The lamp's own icon (Rae R2 A, table A1: `img/ui/item-magic-lamp.webp`, plus `-lit` for the lit one). Not drawn yet -> null = the UI shows the 🏮 glyph and asks for no file.
  *  When Kittanate's drawing is saved at that path, set this to the path (one line). */
 export const LAMP_ICON_SRC = 'img/ui/item-magic-lamp-lit.webp';   // Codex E2 (20 Nov)
 import { KUMAN_THONG } from './z1-wanthong.js';

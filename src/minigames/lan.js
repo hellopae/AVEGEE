@@ -24,7 +24,7 @@ export default {
     const lifter = el('div', 'mg-lan-lifter');
     lifter.setAttribute('aria-hidden', 'true');
     const track = el('div', 'mg-lan-track');
-    const rock = el('div', 'mg-lan-rock', '🪨');
+    const rock = el('div', 'mg-lan-rock', '🗿');
     const flag = el('div', 'mg-lan-flag', '🚩');
     track.append(rock, flag);
     const timeBar = el('div', 'mg-bar'); const timeFill = el('div', 'mg-bar-fill'); timeBar.appendChild(timeFill);
