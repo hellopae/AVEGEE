@@ -40,7 +40,8 @@ test('FX2a: the new sheets are NOT loaded at battle start or page load - not in 
 
 test('FX2a: MOVE_FLIP names only moves that exist, and each one is lightning / seal / frost - never a physical blow or a fire move', () => {
   const skillIds = new Set(Object.values(BOSS_SKILLS).flat().map(s => s.id));
-  for (const [move, tex] of Object.entries(MOVE_FLIP)) {
+  const A_TEX = new Set(['fx-tn-icecrystal', 'fx-tn-sealcircle', 'fx-tn-sealgold', 'fx-tn-stormorb']);   // FX2b adds its own moves to MOVE_FLIP (fx2b-tsubunova.test.mjs)
+  for (const [move, tex] of Object.entries(MOVE_FLIP).filter(([, t]) => A_TEX.has(t))) {
     assert.ok(FLIP[tex], tex);
     assert.ok(ultimateStyles[move], `${move} is a known move`);
     assert.ok(skillIds.has(move) || move === 'thor' || move === 'colMove9', `${move} is a boss skill, Thor's helper move, or the Colosseum bout-9 (Thor) move`);

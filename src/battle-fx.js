@@ -94,6 +94,11 @@ export const MOVE_FLIP = Object.freeze({
   overdueSeal:'fx-tn-icecrystal',
   sealPress:'fx-tn-sealgold', lockOn:'fx-tn-sealcircle', systemRuling:'fx-tn-sealcircle',
   thor:'fx-tn-stormorb', colMove9:'fx-tn-stormorb',
+  scanBeam:'fx-tn-scan', deleteRow:'fx-tn-scan',
+  revokeBolt:'fx-tn-gridviolet', restoreBackup:'fx-tn-grid',
+  ryujin:'fx-tn-tide', jormungandr:'fx-tn-tide', tailTide:'fx-tn-tide', wrathTide:'fx-tn-tide',
+  lupin:'fx-tn-night', threeShadows:'fx-tn-night', batStorm:'fx-tn-night', lanternNight:'fx-tn-night',
+  lucifer:'fx-tn-holy', eirlin:'fx-tn-holy',
 });
 const flipAsked = new Set();
 export function prepareFlipbooks(moveIds) {
@@ -724,11 +729,20 @@ export const IMPLEMENTED_RECIPES = Object.freeze(Object.keys(RUN));
 /** textures each recipe uses, so they can be warmed before the first play */
 const WARM = TEX_KEYS;
 
+const FLIP_PLACE = {   // FX2b: where each sheet sits on a target (size = x the target's height; ay = the point of the sheet that is on the anchor; a = strength; lead = ms before the contact)
+  'fx-tn-scan':       { size:2.2, ay:.5, a:.6, dur:1000, lead:300, still:.3 },
+  'fx-tn-grid':       { size:2.0, ay:.5, a:.45, dur:1000, lead:300, still:.3 },
+  'fx-tn-gridviolet': { size:2.0, ay:.5, a:.45, dur:1000, lead:300, still:.3 },
+  'fx-tn-tide':       { size:2.2, ay:.5, a:.65, dur:1000, lead:300, still:.3 },
+  'fx-tn-night':      { size:2.2, ay:.5, a:.8, dur:1000, lead:300, still:.3 },
+  'fx-tn-holy':       { size:2.2, ay:.5, a:.6, dur:1000, lead:300, still:.3 },
+};
 /** FX2a: one flipbook on one target of a move in MOVE_FLIP. `d` = that target's contact time, `duration` = the whole move. Skips quietly while the sheet is not loaded. */
 function moveFlip(tex, mv, t, d, duration) {
   const ch = t.h;
   if (tex === 'fx-tn-icecrystal') flipbook(tex, { x:t.x, y:t.feet + ch * .12, w:ch * 2.4, h:ch * 2.4, ay:.76, dur:1100, delay:Math.max(0, d - 240), still:.55, a:kf([[0, 0], [.1, .9], [.85, .9], [1, 0]]) });   // grows from the feet, as Yama's ice seal does
   else if (tex === 'fx-tn-sealcircle' || tex === 'fx-tn-sealgold') flipbook(tex, { x:t.x, y:t.feet, w:ch * 2.2, h:ch * 2.2, ay:.8, dur:1100, delay:Math.max(0, d - 300), still:.35, a:kf([[0, 0], [.12, .55], [.8, .55], [1, 0]]) });   // a glyph circle on the floor; .55 so the figure and the number stay readable through the ultimate's own rings
+  else if (FLIP_PLACE[tex]) { const P = FLIP_PLACE[tex]; flipbook(tex, { x:t.x, y:t.y, w:ch * P.size, h:ch * P.size, ay:P.ay, dur:P.dur, delay:Math.max(0, d - P.lead), still:P.still, a:kf([[0, 0], [.12, P.a], [.8, P.a], [1, 0]]) }); }   // FX2b: a sphere / halo on the target a beat before the contact; it sits under the number and the ultimate's own flash
   else if (tex === 'fx-tn-stormorb') flipbook(tex, { x:t.x, y:t.y, w:ch * 2.2, h:ch * 2.2, ay:.5, dur:1000, delay:Math.max(0, d - 300), still:.4, a:kf([[0, 0], [.12, .65], [.8, .65], [1, 0]]) });   // the charge gathers on the target a beat before the bolt
 }
 

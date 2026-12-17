@@ -107,6 +107,13 @@ export const FLIP = {
   'fx-tn-stormorb':  { w:256, h:256, flip:{ cols:8, frames:32, cell:256, pad:2 }, path:`${FX_DIR}tsubunova/stormorb.webp`,    blend:'lighter' },   // TsubuNova #9 storm-engine: a lightning sphere in orbiting rings
   'fx-tn-sealcircle':{ w:256, h:256, flip:{ cols:8, frames:32, cell:256, pad:2 }, path:`${FX_DIR}tsubunova/sealcircle.webp`,  blend:'lighter' },   // TsubuNova #11 tidal-burst: a glyph circle on the floor with a fountain of light
   'fx-tn-sealgold':  { w:256, h:256, flip:{ cols:8, frames:32, cell:256, pad:2 }, path:`${FX_DIR}tsubunova/sealgold.webp`,    blend:'lighter' },   // the same sheet recoloured to gold at conversion time (scripts/tsubunova-convert.py set:40) for the throne seal
+  // FX2b (17 Dec 2569): also on demand (prepareFlipbooks), one sheet per group of moves
+  'fx-tn-scan':      { w:256, h:256, flip:{ cols:8, frames:32, cell:256, pad:2 }, path:`${FX_DIR}tsubunova/scan.webp`,       blend:'lighter' },   // TsubuNova #44 hologram: scan rings and light grid around the target (cyber scans)
+  'fx-tn-grid':      { w:256, h:256, flip:{ cols:8, frames:32, cell:256, pad:2 }, path:`${FX_DIR}tsubunova/grid.webp`,       blend:'lighter' },   // TsubuNova #67 sound-check: a lattice sphere (restore from backup)
+  'fx-tn-gridviolet':{ w:256, h:256, flip:{ cols:8, frames:32, cell:256, pad:2 }, path:`${FX_DIR}tsubunova/gridviolet.webp`, blend:'lighter' },   // the same sheet set to violet at conversion time (set:275) for the void-lightning
+  'fx-tn-tide':      { w:256, h:256, flip:{ cols:8, frames:32, cell:256, pad:2 }, path:`${FX_DIR}tsubunova/tide.webp`,       blend:'lighter' },   // TsubuNova #38 aqua-dash: a water sphere with arcs of spray
+  'fx-tn-night':     { w:256, h:256, flip:{ cols:8, frames:32, cell:256, pad:2 }, path:`${FX_DIR}tsubunova/night.webp`,      blend:'lighter' },   // TsubuNova #32 sweet-dreams: violet crescent moons in a drum of light
+  'fx-tn-holy':      { w:256, h:256, flip:{ cols:8, frames:32, cell:256, pad:2 }, path:`${FX_DIR}tsubunova/holy.webp`,       blend:'lighter' },   // TsubuNova #4 sun-crown: a golden halo sphere of thin lines
 };
 export const FLIP_KEYS = Object.freeze(Object.keys(FLIP));
 const defOf = key => TEX[key] || FLIP[key];
