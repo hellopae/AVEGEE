@@ -1,0 +1,10 @@
+TsubuNova 2.6.0 Flipbooks (MIT) - https://github.com/HarukiExplorer/tsubunova
+Copyright (c) 2026 TsubuNova contributors. Licence text: LICENSE-TsubuNova (same folder).
+
+lotus.webp        <- moon-garden/Atlas.png   (effect no. 1 in the 72-effect sheet)
+hexshield.webp    <- aether-dome/Atlas.png   (effect no. 3)
+icecrystal.webp   <- frost-prison/Atlas.png  (effect no. 10)
+
+Changes made for AVEGEE: each 8x8 atlas of 64 frames (256 px cells) was reduced to 32 frames (8x4 grid, 256 px cells,
+32 evenly spaced frames across the visible part of the animation (about every second frame)) and saved as lossy WebP with alpha. Colours are untouched.
+Converted with scripts/tsubunova-convert.py.
