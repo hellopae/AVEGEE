@@ -1,3 +1,4 @@
+import { stationAllowed, frontierAllowed } from './build-target.js';
 import {awaitingWorkerHandoff} from './worker-meal-motion.js';
 import {drawSnowGround,TH_ATMOS_LAMPS,TH_LAMP_ART} from './scene-atmosphere.js';
 import {registerGpuCache,LossWeakMap,registerGpuLossReset} from './gpu-budget.js';
@@ -1180,7 +1181,7 @@ export const BUILD_REACH = 150;
 export function nearBuild(g, x, y) {
   let best = null, bd = BUILD_REACH;
   for (const d of STATIONS) {
-    if (g.stations.some(s => s.def.k === d.k)) continue;
+    if (!stationAllowed(d.k) || g.stations.some(s => s.def.k === d.k)) continue;
     const dist = Math.hypot(d.x - x, d.y - y);
     if (dist < bd) { bd = dist; best = d; }
   }
@@ -1308,6 +1309,7 @@ export function hitStation(sx, sy) {
   return [...STATIONS]
     .sort((a, b) => area(stationHitBox(a)) - area(stationHitBox(b)))
     .find(d => {
+      if (!stationAllowed(d.k)) return false;
       const h = stationHitBox(d);
       return sx >= h[0] && sx <= h[2] && sy >= h[1] && sy <= h[3];
     }) || null;
@@ -1315,6 +1317,7 @@ export function hitStation(sx, sy) {
 
 /** คลิกโดนซุ้มประตูชายแดนหรือไม่ */
 export function hitFrontier(g, sx, sy) {
+  if (!frontierAllowed(g)) return false;
   const h = FRONTIER.hit;
   return sx >= h[0] && sx <= h[2] && sy >= h[1] && sy <= h[3];
 }

@@ -25,6 +25,10 @@ export function onLangChange(fn) { listeners.add(fn); return () => listeners.del
 // ---------- พจนานุกรม UI ----------
 // รูปแบบ key: 'จอ.ส่วน.ชื่อ' — ให้ Rae ตรวจสำนวนอังกฤษได้จากลิสต์เดียว (ดู C3)
 const TH = {
+  'demo.end':'จบเดโมแล้ว ขอบคุณที่ร่วมพิพากษาคดีแรก',
+  'demo.wishlist':'เพิ่ม AVEGEE ใน Wishlist',
+  'demo.replay':'เล่นเดโมอีกครั้ง',
+  'demo.home':'กลับหน้าหลัก',
   'town.overview':'ทั้งแผนที่', 'town.follow':'ตาม Yama', 'town.title':'เมืองอเวจี · โซน 1', 'town.hint':'WASD / ลูกศร เดิน · E สร้างหรือเข้า · คลิกพื้นเพื่อเดิน', 'town.build':'สร้าง', 'town.frontier':'เข้าด่านชายแดน',
   'menu.items':'ของใช้', 'menu.outfits':'ชุด', 'menu.weapons':'อาวุธ',
   'menu.bagTitle':'กระเป๋าของยมบาทน้อย',
@@ -571,6 +575,10 @@ const TH = {
 };
 
 const EN = {
+  'demo.end':'Thank you for playing the demo and judging your first case.',
+  'demo.wishlist':'Add AVEGEE to your Wishlist',
+  'demo.replay':'Play the demo again',
+  'demo.home':'Back to title',
   'town.overview':'Full map', 'town.follow':'Follow Yama', 'town.title':'Avegee Town · Zone 1', 'town.hint':'WASD / arrows: walk · E: build or enter · Click ground to walk', 'town.build':'Build', 'town.frontier':'Enter frontier',
   'menu.items':'Items', 'menu.outfits':'Outfits', 'menu.weapons':'Weapons',
   'menu.bagTitle':'Young Yama’s bag',

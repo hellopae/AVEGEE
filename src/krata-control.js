@@ -1,3 +1,4 @@
+import { isDemo } from './build-target.js';
 import {zoneClaimed,recordZoneWin,giveReplayItem} from './station-mastery.js';
 import { finishPersonalSkillTraining } from './training.js';
 // G5: real-time cooldowns; game ticks are work periods, not calendar days.
@@ -59,7 +60,7 @@ export const krataMethods = {
     return (this.fireControl?.stokeReadyAt || 0) > now ? 'g5.cooldown' : '';
   },
   beginStoke(st, now = Date.now()) {
-    if (this.stokeWhy(st,now) || this._krataSession) return null;
+    if (isDemo || this.stokeWhy(st,now) || this._krataSession) return null;
     this.fireControl = normalizeFireControl(this.fireControl);
     this.fireControl.stokeReadyAt = now + STOKE_COOLDOWN;
     const session = {kind:'stoke',st,zone:this.zone}; this._krataSession = session;
@@ -80,7 +81,7 @@ export const krataMethods = {
     return state.readyAt > now ? 'g5.trainWait' : '';
   },
   beginFireTraining(actor, now = Date.now()) {
-    if (this.fireTrainingWhy(actor,now) || this._krataSession) return null;
+    if (isDemo || this.fireTrainingWhy(actor,now) || this._krataSession) return null;
     const session = {kind:'training',actor,id:this.fireActorId(actor),zone:this.zone,hits:0,misses:0,done:false};
     this._krataSession = session; return session;
   },

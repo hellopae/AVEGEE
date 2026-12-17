@@ -1,3 +1,4 @@
+import { isDemo, stationAllowed, roomAllowed, frontierAllowed } from './build-target.js';
 import { ultimateStyles } from './battle-ultimate.js';
 import { arenaMoves, contactMs } from './battle-special.js';
 import { hasSummonMotion, summonAttack, summonContacts, warmSummon, SUMMON_LOAD_MS } from './summon-motion.js';
@@ -210,6 +211,14 @@ const INTENSITY = INTENSITY_NAME;
 const COUNTER_WAIT_MS = 800;
 const HEAL_GLOW_MS = 1000;   // L2: เอฟเฟกต์ได้เติมเลือด/พลังเวท ~1 วินาที (ทุกตัวที่ได้รับ — ดู src/heal-fx.js; ค่าเดียวกับ HEAL_FX_MS)
 const PHASE_GUARD_MS = 3000; // ต้องมากกว่า 780(อนิเมชันเรา) + COUNTER_WAIT_MS(800) + 780(อนิเมชันเขา) ≈2360 พอมีระยะปลอดภัย
+
+if (isDemo) {
+  const badge = document.createElement('span');
+  badge.id = 'demo-badge';
+  badge.textContent = 'DEMO';
+  document.body.append(badge);
+  $('#tab-crew').hidden = true;
+}
 
 const g = createGame();
 g.saveSlot = null; // Home/settings must never save a fresh game over an unselected slot.
@@ -518,7 +527,7 @@ function mapDrawDue(now) {
 function render(c, game, now, ...rest) { if (mapDrawDue(now)) renderMap(c, game, now, ...rest); }
 
 let perfMonitor;
-if (new URLSearchParams(globalThis.location?.search).get('perf') === '1') {
+if (!isDemo && new URLSearchParams(globalThis.location?.search).get('perf') === '1') {
   import('./perf-monitor.js').then(({installMonitor}) => { perfMonitor = installMonitor(g, cv, mapCam, dlg); });
 }
 function frame(now) {
@@ -823,8 +832,8 @@ function drawTab() {
     if (hg2) hg2.onclick = () => { g.hireGuard(); refresh(); };
 
   } else {
-    b.innerHTML = `
-      <p>ซื้อเสบียงได้ที่พ่อค้า · หลังสร้างโรงอาหาร พ่อครัวและคนเสิร์ฟดูแลอาหารอัตโนมัติ</p>`
+    b.innerHTML = (isDemo ? '' : `
+      <p>ซื้อเสบียงได้ที่พ่อค้า · หลังสร้างโรงอาหาร พ่อครัวและคนเสิร์ฟดูแลอาหารอัตโนมัติ</p>`)
       + (g.stations.some(x => x.def.k === 'tea') ? `
       <div class="shop"><span class="g">🪷</span>
         <span class="n"><b>ดอกบัวบูชา</b><div>วางที่ศาลาน้ำชา — ลดกรรมของท่านเอง ${KARMA_RELIEF.lotusCut}
@@ -834,7 +843,7 @@ function drawTab() {
       + `<div style="font-size:var(--text-xs);color:var(--muted-foreground);margin:12px 0 6px">
            สถานีทัณฑ์ — <b>สร้างแนวไหน สำนวนแนวนั้นถึงจะถูกส่งเข้าคิว</b><br>
            ตอนนี้โซนนี้รับได้: ${g.activeTags().map(t => `<span class="tag" style="background:${SINS[t].color}22;color:${SINS[t].color}">${SINS[t].name}</span>`).join(' ') || 'ยังไม่มีเลย'}</div>`
-      + [...STATIONS.filter(s => s.cost > 0)].sort((a, b) => BUILD_PLAN.findIndex(p => p.k === a.k) - BUILD_PLAN.findIndex(p => p.k === b.k)).map(s => {
+      + [...STATIONS.filter(s => s.cost > 0 && stationAllowed(s.k))].sort((a, b) => BUILD_PLAN.findIndex(p => p.k === a.k) - BUILD_PLAN.findIndex(p => p.k === b.k)).map(s => {
         const built = g.stations.some(x => x.def.k === s.k);
         const bt = g.availableBuilder(), builderBusy = !bt&&!g.workers().length;
         const lockedS = !built && g.buildLocked(s.k), recS = !built && g.recommendedBuild() === s.k;
@@ -1288,7 +1297,7 @@ dlg.addEventListener('close', () => { setTimeout(() => { if (!dlg.open) g.onChan
 // กล่องทั่วไปถูกสร้างจากหลายจุด; วางปุ่มปิดทองไว้ขวาบนทุกครั้งที่วาดใหม่
 new MutationObserver(() => {
   if (!dlg.open || dlg.classList.contains('defeat-recovery') || dlg.classList.contains('pause-modal') ||
-      dlg.classList.contains('final-team-hint') ||
+      dlg.classList.contains('demo-end') || dlg.classList.contains('final-team-hint') ||
       dlg.querySelector('.st-hud') || dlg.classList.contains('event-alert') || dlg.classList.contains('frontier-map-dialog') || dlg.querySelector(':scope > .modal-corner-close') ||
       dlg.querySelector('.settings-close,.trial-close,.bag-close,.personnel-close') ||
       (dlg.classList.contains('rpg') && dlg.querySelector('.combat-wheel'))) return;
@@ -1674,7 +1683,7 @@ function updateFrontierFab() {
   const gone = () => { const e = ov.querySelector('.frontierfab'); if (e) e.remove(); };
   const near = Math.hypot(g.player.x - FRONTIER.x, g.player.y - FRONTIER.y) <= FRONTIER.reach;
   gone();
-  if(!near){borderGateLatched=false;return;}
+  if(!near || !frontierAllowed(g)){borderGateLatched=false;return;}
   if(!started||g.over||g.battle||dlg.open||borderGateLatched)return;
   borderGateLatched=true;
   openBorder();
@@ -1778,6 +1787,11 @@ function updateEnemyPointers(now) {
  *  P4: ปุ่มคุยตัวละคร (kind 'talk') มีสิทธิ์ต่ำสุด — โผล่เมื่อไม่มี interaction อื่นในระยะ และไม่ได้ยืนที่จุดสร้าง/ประตูชายแดน */
 function baseMapInteraction() {
   if (g.over || g.battle || dlg.open) return null;
+  if (isDemo) {
+    const targets = mapInteractions(g, MERCHANT).filter(a => a.kind === 'nira' ||
+      (['repair','station'].includes(a.kind) && stationAllowed(a.key)));
+    return nearestInteraction(g.player, targets);
+  }
   const point=g.harbourPoint();
   const bell=g.harbourBellAvailable() ? HARBOUR_BELLS[g.zone] : null;
   return nearestInteraction(g.player,[...mapInteractions(g, MERCHANT),
@@ -1832,6 +1846,7 @@ function activateTownAction() {
 townActionButton.onclick = activateTownAction;
 let trackedQuestId='',questTrackerSignature='',questTrackerAt=-Infinity;
 function updateQuestTracker(now=performance.now(),force=false){
+ if(isDemo)return;
  if(!force&&now-questTrackerAt<150)return;questTrackerAt=now;
  const tracker=$('#quest-tracker');if(!tracker)return;
  const html=questTrackerHtml(g,trackedQuestId),show=started&&!g.over&&!g.battle&&!g.mapTravel&&!!html;
@@ -1886,7 +1901,7 @@ function updateTownHud(now) {
 function updateRepairFabs() {
   const active=started&&!g.over&&!g.battle&&!dlg.open;
   const near=active?currentMapInteraction():null;
-  const targets=active?mapInteractions(g,MERCHANT).filter(t=>t.kind==='nira'||t.kind==='merchant'||t.kind==='foreman'):[];
+  const targets=active?mapInteractions(g,MERCHANT).filter(t=>t.kind==='nira'||(!isDemo && (t.kind==='merchant'||t.kind==='foreman'))):[];
   if(near&&!targets.some(t=>t.id===near.id))targets.push(near);
   for(const f of ov.querySelectorAll('.repairfab'))if(!targets.some(t=>t.id===f.dataset.target))f.remove();
   for(const target of targets){
@@ -2771,7 +2786,7 @@ function openHelp(initialTab = 'guide', fromTrial = false, caseGuide = '') {
       const reader = d.querySelector('.help-reader');
       const guideHtml = `${intro}<div data-gp-root></div><div class="guide-card-grid">${items.map(({html, number}) =>
         guideCards(`<h3>${number}. ${html.includes('<h3>') ? html.match(/<h3>(.*?)<\/h3>/s)[1].replace(/^\d+\.\s*/, '') : (html.match(/<b>(.*?)<\/b>/s)?.[1] || 'วิธีเล่น')}</h3>${html.replace(/<h3>.*?<\/h3>/s, '')}`)).join('')}</div>${caseGuide}${historyHtml()}`;
-      reader.innerHTML = `<div class="quest-help-tabs" role="tablist" aria-label="หนังสือคู่มือ"><button type="button" id="help-guide-tab" role="tab" aria-controls="help-guide-panel" data-help-tab="guide">วิธีเล่น</button><button type="button" id="help-quests-tab" role="tab" aria-controls="help-quests-panel" data-help-tab="quests">ภารกิจ</button></div><section id="help-guide-panel" class="quest-help-panel" role="tabpanel" aria-labelledby="help-guide-tab">${guideHtml}</section><section id="help-quests-panel" class="quest-help-panel" role="tabpanel" aria-labelledby="help-quests-tab">${questJournalHtml(g,trackedQuestId)}</section>`;
+      reader.innerHTML = isDemo ? guideHtml : `<div class="quest-help-tabs" role="tablist" aria-label="หนังสือคู่มือ"><button type="button" id="help-guide-tab" role="tab" aria-controls="help-guide-panel" data-help-tab="guide">วิธีเล่น</button><button type="button" id="help-quests-tab" role="tab" aria-controls="help-quests-panel" data-help-tab="quests">ภารกิจ</button></div><section id="help-guide-panel" class="quest-help-panel" role="tabpanel" aria-labelledby="help-guide-tab">${guideHtml}</section><section id="help-quests-panel" class="quest-help-panel" role="tabpanel" aria-labelledby="help-quests-tab">${questJournalHtml(g,trackedQuestId)}</section>`;
       // FB3-MN1: the five handbook pages; pages 4 (lamp) and 5 (a seized city) stay shut until the story has got there
       mountGuidePages(reader.querySelector('[data-gp-root]'), { lang:getLang(), t, art:k => artUrl(k) || '', stationImg:k => wideStationRoom(g.zone, k)?.image || wideStationRoom('th', k)?.image || artUrl(`BG-${k[0].toUpperCase()}${k.slice(1)}`, 'webp') || '',
         unlocked:{ lamp:LAMP.lampOwned(g), seized:seizedActive(g) || g.zoneEvents?.cyberhell?.signalClose === 'cleared' } });
@@ -3217,8 +3232,8 @@ function openTrial(initialError = '') {
     const topActions =
       `<button data-cmd="ask">${esc(t('trial.interrogateLeft'))}<br>${s.presses} ${esc(t('trial.times'))}</button>
        <button id="t-guide"><img class="tab-ico" src="img/ui/icon-book.webp?v=dr1b1-icons" alt="">${esc(t('trial.guideBook'))}</button>
-       <button id="t-jail" ${!s.storyHearing && g.has('tarang') && g.jailFree() > 0 ? '' : 'disabled'} title="${s.storyHearing ? STORY_HEARING_LOCKED_NOTE : g.has('tarang') ? 'ต้องมีที่ว่างในตะราง' : 'สร้างตะรางรอวาระก่อน'}"><img class="tab-ico" src="img/icon-lock.webp" alt="">${esc(t('trial.lockCase'))}</button>
-       <button id="t-skip" ${s.storyHearing || g.queue.length > 1 ? '' : 'disabled'}><img class="tab-ico" src="img/icon-skip.webp" alt="">${esc(t('trial.skipCase'))}${s.storyHearing && s.niraAdvised ? ` <span class="tag nira-tag">${esc(getLang() === 'en' ? SITA.hearing.nira.tagEn : SITA.hearing.nira.tag)}</span>` : ''}</button>`;
+       ${isDemo ? '' : `<button id="t-jail" ${!s.storyHearing && g.has('tarang') && g.jailFree() > 0 ? '' : 'disabled'} title="${s.storyHearing ? STORY_HEARING_LOCKED_NOTE : g.has('tarang') ? 'ต้องมีที่ว่างในตะราง' : 'สร้างตะรางรอวาระก่อน'}"><img class="tab-ico" src="img/icon-lock.webp" alt="">${esc(t('trial.lockCase'))}</button>
+       <button id="t-skip" ${s.storyHearing || g.queue.length > 1 ? '' : 'disabled'}><img class="tab-ico" src="img/icon-skip.webp" alt="">${esc(t('trial.skipCase'))}${s.storyHearing && s.niraAdvised ? ` <span class="tag nira-tag">${esc(getLang() === 'en' ? SITA.hearing.nira.tagEn : SITA.hearing.nira.tag)}</span>` : ''}</button>`}`;
     const orbImg = (src, alt = '') => `<img src="${src}" alt="${esc(alt)}">`;
     const powerDefs = POWERS.filter(p => ['roar', 'mirror', 'hypno'].includes(p.k));
     const powerImg = { roar:'img/icon-fang.webp', mirror:'img/item-mirror.webp', hypno:'img/fx-hypno.webp' };
@@ -3654,6 +3669,7 @@ function openOwnerQuests(npc){
   modal(`<h2>ภารกิจของ${esc(person.name)}</h2>${quests.map(q=>`<article class="quest-journal-card"><h3>${esc(q.title)}</h3><button type="button" data-owner-quest="${esc(q.id)}">${questState(g,q.id).step===0?'คุยเพื่อรับเรื่อง':'คุยเรื่องที่รับไว้'}</button></article>`).join('')}<button data-close>ปิด</button>`,d=>d.querySelectorAll('[data-owner-quest]').forEach(button=>button.onclick=()=>openQuests(button.dataset.ownerQuest,{owner:npc})),'quest-journal');
 }
 function openQuests(id = null,{owner=null,notice='',celebrate=false}={}){
+  if (isDemo) return;
   const q=QUESTS.find(q=>q.id===id),s=q&&questState(g,id),p=q&&questTarget(g,q),blocked=(!q||!q.kin)&&questsPaused(g);
   const zoneName=z=>ZONES.find(x=>x.k===z)?.name||z;
   if(!q){openHelp('quests');return;}
@@ -3775,6 +3791,7 @@ function openReturnGuard() {
 /** FOREMAN (owner 14 Nov): talk to Dam at the canteen - the kitchen orders live here: hire a cook / a server, and choose who a server brings the rice to
  *  (default = the hungriest first). The same panel as the canteen window used to carry (canteenPanelHtml), so there is one set of controls and one state. */
 function openForeman() {
+  if (isDemo) return;
   const c = g.crewOf('dam');
   if (!c || !foremanDesk(g)) return;
   let shown = '';
@@ -3795,6 +3812,7 @@ function openForeman() {
 }
 
 function openNiraOffice() {
+  if (isDemo) return openTeamManage();
   if (g.niraRest) {
     const site = STATIONS.find(d => d.k === (g.stations.some(st => st.def.k === 'tea' && !st.build) ? 'tea' : 'sala'));
     const near = Math.hypot(g.player.x - site.x, g.player.y - site.y) <= 150;
@@ -3917,6 +3935,7 @@ function bindFoodSupply(root,after,allowed=()=>true){
 }
 
 function openMerchant() {
+  if (isDemo) return;
   if (!g.zoneCaptivesFree() || !g.merchantAvailable()) return;
   g.markHistory('merchant');   // Q2: เปิดร้านพ่อค้า = เปิดการ์ดคู่มือ
   pauseForDlg();
@@ -3961,6 +3980,7 @@ function runBossGuideStory(beat,onDone) {
 }
 
 function openChallenge(onReturn) {
+  if (isDemo) return;
   const back = () => {
     if (dlg.open) return;
     dlg.removeEventListener('close', back);
@@ -4158,6 +4178,7 @@ function openBossPier() {
 function openFrontier(fromWalk = false, breachArg = null, introSeen = false, approachReached = false) {
   // ชุด 29C ข้อ 9 — มี event ปีศาจบุกรออยู่ (รับทราบแล้ว) → หน้าต่างนี้คือหน้าเตรียมทีมของ event นั้น · ไม่มี = หน้าเตรียมทีมชายแดนปกติ
   const breachKey = fromWalk ? null : (typeof breachArg === 'string' ? breachArg : g.breachMarch()?.key || null);
+  if (isDemo && breachKey !== 'frontierBreach') return;
   const bev = breachKey ? (ZONE_EVENTS[g.zone] || []).find(e => e.k === breachKey) : null;
   const breach = !!bev, thBreach = breachKey === 'frontierBreach';
   // FB3-L2 / FB3-L3: the lord's fight of a seized zone (Zones 1-3 walking back) has a FIXED team - Yama + Nira + the Guard Nira has just freed; the controlled reapers cannot join
@@ -4288,6 +4309,7 @@ function openFrontier(fromWalk = false, breachArg = null, introSeen = false, app
  *  ชนะ/แพ้แต่ละครั้ง → กลับมาหน้านี้ต่อ (ไม่ใช่แผนที่โซน) จนกว่าจะกด "กลับแผนที่โซน" เอง */
 // Returning from Nira, a menu or a lost fight must reopen the pending invasion session.
 function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending()?.key) {
+  if (isDemo && invasionKey !== 'frontierBreach') return;
   if (g.returnGuardAtGate()) { openReturnGuard(); return; }
   pauseForDlg();
   let myGen = -1;
@@ -4331,6 +4353,7 @@ function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending(
   let FW = null;
   const leaveToZone = () => { FW.destroy(); dlg.close(); };
   const leaveToRoute = to => {
+    if (isDemo) return;
     if(g.bossGuideWaiting?.()){if(HARBOR_ZONES.includes(g.zone)){FW.destroy();openStoryNotice(g.zone==='asia'?HARBOR.remindNotice:YOMATHAT.remindNotice);const back=()=>{if(dlg.open)return;dlg.removeEventListener('close',back);openFrontierWalk();};dlg.addEventListener('close',back);return;}askGuide();return;}   // T5'/2 (Rae 5.6): in Zone 1 he is at the harbor - speak to him first
     if(!to){
       FW.destroy();
@@ -4341,13 +4364,14 @@ function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending(
     FW.destroy();startBorderExpedition(to);
   };
   const leaveBack = async (to,mode) => {
+    if (isDemo) return;
     FW.destroy();
     if (mode === 'walk') { startWalkBack(to); return; }
     const zone = g.zone;
     borderGateLatched = true;
     if (!await startMapJourney(to,mode) && mine() && g.zone === zone) openFrontierWalk();
   };
-  FW = makeFrontierWalk(cv2, g, { bg: frontierBg, kinds, wave, alive: mine, fab, nira, challenge, guide, invasionKey,
+  FW = makeFrontierWalk(cv2, g, { bg: frontierBg, kinds, wave, alive: mine, fab, nira:isDemo ? null : nira, challenge:isDemo ? null : challenge, guide:isDemo ? null : guide, invasionKey,
     exits:{gate:leaveToZone, forward:leaveToRoute, back:leaveBack} });
   FW.start();
   const menu = fn => {
@@ -4425,9 +4449,23 @@ function afterBreachBattle(_, done) {
   const go = () => {
     if (g.over || g.battle || g.zone !== zone) return;
     if (dlg.open || storyPlaying || g.storyQueue.length || g.pendingLevel || g.pendingZone || g.bossJustice?.active) { setTimeout(go, 400); return; }
+    if (isDemo && done.kind === 'frontierBreach') return showDemoEnd();
     openFrontierWalk();
   };
   setTimeout(go, 0);
+}
+
+function showDemoEnd() {
+  if (!isDemo) return;
+  // TODO DM5: connect Wishlist to Steam when the full game's AppID is available.
+  modal(`<h2>AVEGEE</h2><p>${esc(t('demo.end'))}</p>
+    <button class="gold" disabled data-demo-wishlist>${esc(t('demo.wishlist'))}</button>
+    <button data-demo-replay>${esc(t('demo.replay'))}</button>
+    <button data-demo-home>${esc(t('demo.home'))}</button>`, d => {
+    d.addEventListener('cancel', e => { if (d.classList.contains('demo-end')) e.preventDefault(); });
+    d.querySelector('[data-demo-replay]').onclick = restart;
+    d.querySelector('[data-demo-home]').onclick = goMenu;
+  }, 'demo-end');
 }
 
 // ---------- ฉากต่อสู้ ----------
@@ -6320,6 +6358,7 @@ function openBattle(after) {
 
 // ---------- ย้ายโซน: แผนที่ด้านนอกและทางเดินข้ามสะพาน ----------
 function openZone() {
+  if (isDemo) return;
   const routes=openDungeonRoutes(g),ports=harbourDestinations(g);
   modal(`<h2>แผนที่อเวจี</h2><img src="img/zone-world-map.webp" alt="สี่ดินแดนอเวจี" style="width:100%;border-radius:12px">
     <p>ชนะบอส → เดินออกชายแดน → ผ่านดันเจี้ยน → ถึงเมืองใหม่ → เปิดท่าเรือ</p>
@@ -6331,6 +6370,7 @@ function openZone() {
     },'zonepick');
 }
 function openBorder() {
+  if (!frontierAllowed(g)) return;
   if(Math.hypot(g.player.x-FRONTIER.x,g.player.y-FRONTIER.y)>FRONTIER.reach)return;
   borderGateLatched=true;
   // f1 (owner 13 Nov): the border boss is there the first time Yama walks down - not only after leaving and coming back
@@ -6612,6 +6652,7 @@ function openBorderBoatman() {
 }
 
 function openDungeon() {
+  if (isDemo) return;
   if(!dungeonStatus(g)||g.battle||g.pendingRecovery)return;
   let destroy=null;
   modal('<div id="dungeon-root"></div>',d=>{
@@ -6695,6 +6736,7 @@ function openDungeon() {
   },'dungeon-dialog');
 }
 function openHarbour() {
+  if (isDemo) return;
   if (!g.atHarbour() || g.battle) return;
   if (!g.zoneTravel.ports[g.zone]) g.activatePort();
   if (g.harbourBellAvailable()) {
@@ -7085,7 +7127,7 @@ function openBag() {
   pauseForDlg();
   const scroll = dlg.open ? dlg.querySelector('.bag-content')?.scrollTop || 0 : 0;
   const allCarried = carriedItems(g.inventory, ITEMS);
-  const carried = carriedItems(g.inventory, ITEMS, bagFilter), treasures = bagTreasures();
+  const carried = carriedItems(g.inventory, ITEMS, bagFilter), treasures = isDemo ? [] : bagTreasures();
   const en = getLang() === 'en';
   const itemCards = carried.length ? carried.map(([k, n]) => {
     const d = ITEMS[k], recovery = !!d.hpRatio || !!d.mpRatio, why = bagUseWhy(k);
@@ -7098,7 +7140,8 @@ function openBag() {
   }).join('') : `<div class="bag-empty">${esc(allCarried.length ? t('menu.emptyFilter') : t('profile.emptyBag'))}</div>`;
   const counts = { items:allCarried.reduce((sum, [, n]) => sum + n, 0), outfits:g.outfitsOpen().length,
     weapons:1 + Object.values(g.weapons?.owned || {}).filter(Boolean).length, lamp:treasures.filter(card => !card.locked).length };
-  const sections = [...BAG_SECTIONS, 'lamp'];
+  const sections = isDemo ? BAG_SECTIONS : [...BAG_SECTIONS, 'lamp'];
+  if (isDemo && bagSection === 'lamp') bagSection = 'items';
   const stat = (name, value, max, cls) => `<progress class="${cls}" aria-label="${esc(name)}" value="${Math.max(0, value)}" max="${max || 1}"></progress>`;
 
   modal(`<div class="bag-header">
@@ -7116,7 +7159,7 @@ function openBag() {
       <div class="bag-dressing">${bagEquipmentPreview()}<div class="bag-outfits">${outfitCards()}</div></div></section>
     <section id="bag-panel-weapons" class="menu-panel" role="tabpanel" aria-labelledby="bag-tab-weapons" ${bagSection === 'weapons' ? '' : 'hidden'}>
       <div class="bag-dressing">${bagEquipmentPreview(true)}<div class="bag-weapons">${weaponCards()}</div></div></section>
-    <section id="bag-panel-lamp" class="menu-panel" role="tabpanel" aria-labelledby="bag-tab-lamp" ${bagSection === 'lamp' ? '' : 'hidden'}>${lampTabHtml(treasures)}</section>
+    ${isDemo ? '' : `<section id="bag-panel-lamp" class="menu-panel" role="tabpanel" aria-labelledby="bag-tab-lamp" ${bagSection === 'lamp' ? '' : 'hidden'}>${lampTabHtml(treasures)}</section>`}
     </div>`, d => {
       const content = d.querySelector('.bag-content');
       content.scrollTop = scroll;
@@ -7645,6 +7688,7 @@ function roomFor(k) {
 }
 
 function openStation(k, emergency = false, atPractice = false) {
+  if (!roomAllowed(k, emergency)) return;
   const def = STATIONS.find(d => d.k === k);
   if(k==='canteen'&&!g.stations.some(st=>st.def.k===k&&!st.build&&!st.repair&&!st.fire))return;
   // T4 (R2 A 2.5): the first time Yama walks into the Mirror Tower with the lamp, Kan explains it (one page) - then the room opens as usual
@@ -7821,7 +7865,7 @@ function openStation(k, emergency = false, atPractice = false) {
     if (A) {
       const toggle = mode => () => { drawerMode = drawerMode === mode ? null : mode; panels(); };
 
-      const specs = ['ngiw','dab'].includes(k) ? [] : k === 'tarang' ? [      // 29C: ปุ่มจัดการรายชื่อย้ายไปลอยบนหัวนิรา (npcTags) — กลางฉากไม่มีปุ่มแล้ว
+      const specs = (isDemo && k === 'krata') || ['ngiw','dab'].includes(k) ? [] : k === 'tarang' ? [      // 29C: ปุ่มจัดการรายชื่อย้ายไปลอยบนหัวนิรา (npcTags) — กลางฉากไม่มีปุ่มแล้ว
       ] : k === 'sala' ? [
         ['room.sala.action', null, () => { showArchive(true); sfx('stamp'); }, !inside, !inside ? t('room.nearArch') : ''],
         ['room.sala.action2', null, () => openMinigame(k), !mgReady, mgWhy],
@@ -7887,7 +7931,7 @@ function openStation(k, emergency = false, atPractice = false) {
         tags.push({id:'sword-practice',ax,ay,pos:'above',label:t('practice.title'),
           disabled:mgOpen||!!(st.build||st.fire||st.repair)});
       }
-      if (k === 'krata' && g.crew.some(c => c.k === 'plerng')) {
+      if (!isDemo && k === 'krata' && g.crew.some(c => c.k === 'plerng')) {
         const [ax,ay] = R.anchor(...room.crew,R.crewHeight+.025);
         const plerngHere = residentPresent(g, 'krata') || st.crewK === 'plerng' && keeperPresent(g, st);
         tags.push({id:'fire-training',ax,ay,pos:'above',label:t('g5.train'),hint:plerngHere?t('g5.trainHint'):`${crewName(g.crewOf('plerng'),g.zone)}ไม่อยู่ที่นี่ตอนนี้`,keep:true,disabled:mgOpen||!plerngHere});
@@ -8003,6 +8047,7 @@ function openStation(k, emergency = false, atPractice = false) {
   }
 
   function openTraining(sk, fromDam = false) {
+    if (isDemo) return;
     const ov = dlg.querySelector('#mg-ov'), game = TRAINING_GAMES[sk];
     if (!ov || !game || mgOpen || (!R?.inTrainingReach() && !(fromDam && ['dab','ngiw'].includes(sk)))) return;
     mgOpen = true;
@@ -8171,6 +8216,7 @@ function openStation(k, emergency = false, atPractice = false) {
   }
 
   function openKrata(training) {
+    if (isDemo) return;
     const st=stationHere(), ov=dlg.querySelector('#mg-ov');
     if (mgOpen || !st || !ov || (training ? !g.crew.some(c=>c.k==='plerng') : !!g.stokeWhy(st))) return;
     mgOpen=true; R.lock(true); ov.hidden=false;
@@ -8183,6 +8229,7 @@ function openStation(k, emergency = false, atPractice = false) {
   }
 
   function openMinigame(sk) {
+    if (isDemo) return;
     if (['dab','ngiw'].includes(sk)) { openTraining(sk,true); return; }
     if (sk === 'krata') { openKrata(false); return; }
     const stx = g.stations.find(x => x.def.k === sk);
@@ -8268,7 +8315,7 @@ function openStation(k, emergency = false, atPractice = false) {
       <div class="st-drawer" id="st-right" hidden></div>
       <div class="st-alert" id="st-alert"></div>
       <div class="st-controls">
-        ${drills[k] ? '<button type="button" class="btn-gold" id="st-drill">'+esc(k==='sawan' ? (getLang()==='en'?'Meditate':'นั่งสมาธิ') : drills[k].name)+'</button>' : ''}
+        ${!isDemo && drills[k] ? '<button type="button" class="btn-gold" id="st-drill">'+esc(k==='sawan' ? (getLang()==='en'?'Meditate':'นั่งสมาธิ') : drills[k].name)+'</button>' : ''}
         <button id="st-pause" class="st-icon-btn" aria-label="${esc(t('hud.pause'))}"><img src="img/ui/icon-pause.webp?v=dr1b1-icons" alt=""></button>
       </div>
       <div class="st-bottom-left">
@@ -8435,7 +8482,7 @@ function openStation(k, emergency = false, atPractice = false) {
     onDlgClose(() => mirrorCharge.destroy());
   }
   R.start();
-  window.__room = R;            // ไว้ส่องตอนดีบักในเบราว์เซอร์ เหมือน window.G
+  if (!isDemo) window.__room = R;            // ไว้ส่องตอนดีบักในเบราว์เซอร์ เหมือน window.G
   const noSleepExit = e => { if (R.sleeping() && !R.recoveryBeat()) e.preventDefault(); };
   dlg.addEventListener('cancel', noSleepExit);
   const controls = dlg.querySelectorAll('.st-controls button, .st-hud-item');
@@ -8466,6 +8513,7 @@ function openStation(k, emergency = false, atPractice = false) {
 
 function buildLockHint(k){return k==='canteen'&&g.buildLocked(k)?t('unlock.canteenBoss'):buildLockLabel(g,k);}
 function openBuild(def) {
+  if (!stationAllowed(def.k)) return;
   const worker = g.availableBuilder();
   const zoneBlock = g.zone === 'west' && g.zoneEventStatus('westHypnotized') !== 'cleared' ? t('build.westBlocked')
                   : !g.zoneCaptivesFree() ? t('build.captivesBlocked') : '';
@@ -9026,6 +9074,11 @@ function startPlay(fresh) {
   refresh();
   // B2b: เซฟที่ค้างหน้าต่างรางวัล/ศึกสุดท้ายต้องเด้งกลับมาทันทีหลังกดเล่นต่อ (บนแผนที่ศึกสุดท้ายไม่มีวาระให้ onChange ทำงานเอง)
   if (g.pendingReward?.encounter || g.isFinalBattle()) g.onChange();
+  // The reward callback is transient. Resume the same ending if the player reloaded during the comics.
+  if (isDemo && g.frontierBreachStatus() === 'cleared') {
+    g.onChange();
+    afterBreachBattle('win', {kind:'frontierBreach', over:'win'});
+  }
   last = performance.now();
   requestAnimationFrame(frame);
 }
@@ -9341,15 +9394,17 @@ function openIntro(fromTitle = false) {
 }
 
 
-window.G = g;
-window.__gateScene = playGateScene; window.__ryujinScene = playRyujinScene; window.__cerberusScene = playCerberusScene; window.__bossPier = openBossPier;   // T5'/4: Playwright handle - the end of the border walk without walking it (like window.__camera)
-window.__caveScene = playCaveScene;
-window.__sceneToClient = (x, y) => {   // Playwright: จุดบนฉาก → พิกัดหน้าจอ (ตรงข้ามกับ toScene)
-  const v = mapCam.viewport, r = cv.getBoundingClientRect();
-  return v?.sx ? [r.left + (x * v.sx + v.tx) / v.width * r.width, r.top + (y * v.sy + v.ty) / v.height * r.height]
-    : [r.left + x / SCENE.w * r.width, r.top + y / SCENE.h * r.height];
-};
-window.__camera = camera;     // M1: debug / Playwright handle (like window.G)
+if (!isDemo) {
+  window.G = g;
+  window.__gateScene = playGateScene; window.__ryujinScene = playRyujinScene; window.__cerberusScene = playCerberusScene; window.__bossPier = openBossPier;   // T5'/4: Playwright handle - the end of the border walk without walking it (like window.__camera)
+  window.__caveScene = playCaveScene;
+  window.__sceneToClient = (x, y) => {   // Playwright: จุดบนฉาก → พิกัดหน้าจอ (ตรงข้ามกับ toScene)
+    const v = mapCam.viewport, r = cv.getBoundingClientRect();
+    return v?.sx ? [r.left + (x * v.sx + v.tx) / v.width * r.width, r.top + (y * v.sy + v.ty) / v.height * r.height]
+      : [r.left + x / SCENE.w * r.width, r.top + y / SCENE.h * r.height];
+  };
+  window.__camera = camera;     // M1: debug / Playwright handle (like window.G)
+}
 
 // Review pages use the same production dialogs with isolated in-memory saves.
 export {openHelp,openQuests,openOwnerQuests,talkTo,openBattle,openDungeon,openHarbour,openBorder,openTrial,openNiraOffice,startPlay,openMerchant,openStation};

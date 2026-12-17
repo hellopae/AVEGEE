@@ -1,3 +1,4 @@
+import { isDemo } from './build-target.js';
 import { revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
 import {canteenBuilt,canteenState,canFeedActor,canOrderCanteenMeal} from './canteen.js';
 import {CREW_POWER,guardName} from './data.js';
@@ -35,7 +36,8 @@ export function teamHudHtml(g,art){
  return `<div class="team-hud-tools"><button type="button" data-team-food aria-label="เสบียงกลาง ${Math.round(g.food)} ห่อ"><img src="img/item-food.webp" alt=""><b>${Math.round(g.food)}</b></button><button type="button" data-team-manage>จัดทีม</button></div><div class="team-hud-roster" role="group" aria-label="ทีมประจำโซน" style="--cols:${cols};--cols-sm:${Math.min(cols,6)}">${rows.map(row=>row.length?`<div class="team-hud-row">${row.map(member).join('')}</div>`:'').join('')}</div>`;
 }
 export function personnelDialogHtml(active, firstLabel, secondLabel, combat, workers, label) {
- const tabs=[['combat',firstLabel,combat],['workers',secondLabel,workers]];
+ const tabs=[['combat',firstLabel,combat]];
+ if(!isDemo)tabs.push(['workers',secondLabel,workers]);
  return `<div class="personnel-dialog">
  <header class="personnel-header"><div class="personnel-tabs" role="tablist" aria-label="${esc(label)}">
  ${tabs.map(([key,name])=>`<button type="button" role="tab" id="personnel-tab-${key}" aria-controls="personnel-panel-${key}" aria-selected="${key===active}" tabindex="${key===active?0:-1}" data-personnel-tab="${key}">${esc(name)}</button>`).join('')}
@@ -108,8 +110,8 @@ export function teamManageHtml(g,art,selected='',active='combat',{stand=art,abil
    <div class="personnel-care">
     ${worker||!needsMedkit(a)?'':`<button data-team-medkit="${esc(a.id)}" aria-label="ใช้กล่องยา ${esc(a.name)}" title="${medkitCount(g)>0?`กล่องยา (เหลือ ${medkitCount(g)}) · เติมเลือดเต็ม`:'ไม่มีกล่องยาในกระเป๋า'}" ${canUseMedkit(g,a.id)?'':'disabled'}>${icon('img/item-health.webp')}</button>`}
     ${isGuide?'':`<button data-team-feed="${esc(a.id)}" aria-label="ให้ข้าวปั้น ${esc(a.name)}" title="ให้ข้าวปั้น" ${canFeedActor(g,a.id)?'':'disabled'}>${icon('img/item-food.webp')}</button>
-    <button data-team-rest="${esc(a.id)}" aria-label="พักศาลาน้ำชา ${esc(a.name)}" title="พักศาลาน้ำชา" ${canRest?'':'disabled'}>${icon('img/st-tea.webp')}</button>
-    <button class="personnel-secondary" data-team-eat="${esc(a.id)}" ${canOrderCanteenMeal(g,a.id)?'':'disabled hidden'}>ไปกินที่โรงอาหาร</button>`}
+    ${isDemo?'':`<button data-team-rest="${esc(a.id)}" aria-label="พักศาลาน้ำชา ${esc(a.name)}" title="พักศาลาน้ำชา" ${canRest?'':'disabled'}>${icon('img/st-tea.webp')}</button>
+    <button class="personnel-secondary" data-team-eat="${esc(a.id)}" ${canOrderCanteenMeal(g,a.id)?'':'disabled hidden'}>ไปกินที่โรงอาหาร</button>`}`}
    </div>
    ${worker?`<button class="personnel-secondary" data-team-dismiss="${esc(a.id)}">เลิกจ้าง</button>`:isGuide?`<b class="personnel-guard-status">ผู้นำทาง · เดินไปกับทีม</b>`:isGuard?`<b class="personnel-guard-status">${g.guardActive?.()?'พร้อมช่วยรบ':'เฝ้าประตู'}</b>`:
    `<button class="personnel-pill${picked?'':' gold'}" data-team-party="${esc(memberKey(a))}" aria-pressed="${picked}" ${!picked&&(party.length>=max||why)?'disabled':''} title="${esc(why)}">${picked?'ออกจากทีมต่อสู้':'เข้าทีมต่อสู้'}</button>`}

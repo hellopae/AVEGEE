@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import os
 import platform
 import shutil
 import subprocess
@@ -55,6 +56,19 @@ def download_runtime(staging, architecture):
     return staging / 'Electron.app', expected
 
 
+def stamp_build_target(game, target):
+    if target == 'full':
+        return
+    if target != 'demo':
+        raise ValueError('BUILD_TARGET must be demo or full')
+    path = game / 'src/build-target.js'
+    source = path.read_text()
+    marker = "const PACKAGED_TARGET = 'full';"
+    if source.count(marker) != 1:
+        raise ValueError('Missing or ambiguous build target in staged game')
+    path.write_text(source.replace(marker, "const PACKAGED_TARGET = 'demo';"))
+
+
 def build(args):
     if platform.system() != 'Darwin':
         raise SystemExit('This script requires macOS.')
@@ -84,6 +98,7 @@ def build(args):
         game.mkdir(parents=True)
         packaging.archive_git(repo, commit, game)
         packaging.desktop_html(game, commit)
+        stamp_build_target(game, os.environ.get('BUILD_TARGET', 'full'))
         shutil.copytree(fonts, game / 'fonts')
         for filename in ('main.cjs', 'package.json'):
             shutil.copy2(build_tools / filename, desktop)

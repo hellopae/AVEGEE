@@ -1,3 +1,4 @@
+import { isDemo } from './build-target.js';
 // T4 · Magic Lamp / summon system (owner 18-19 Nov 2026: G14-G18, D2, D4, "แก้ G15/G17 - หอกระจก", H2).
 // Text: Rae R2 part A sections 2-3 (src/lamp-text.js). Pure state logic - no DOM - so tests and the UI share one set of rules.
 //
@@ -121,7 +122,7 @@ export function ensureMagic(g) {
   return m;
 }
 
-export const lampOwned = g => !!ensureMagic(g).lamp.owned;
+export const lampOwned = g => !isDemo && !!ensureMagic(g).lamp.owned;
 /** How many slots the lamp has right now (0 before the lamp, or before the first minigame when LAMP_FIRST_SLOT_ON is 'minigame'). */
 export const lampSlotCount = g => { const l = ensureMagic(g).lamp; return l.owned ? l.level : 0; };
 export const summonerUnlocked = (g, k) => !!(SUMMONERS[k] && ensureMagic(g).unlocked[k]);

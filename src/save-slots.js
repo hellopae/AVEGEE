@@ -1,13 +1,15 @@
+import { isDemo, zoneAllowed } from './build-target.js';
 // HOME-SLOTS: independent snapshots; the legacy key is retained as a copy-only migration backup.
+const prefix = isDemo ? 'avegee.demo' : 'avegee';
 export const SAVE_SLOT_COUNT = 3;
-export const LEGACY_SAVE_KEY = 'avegee.save.v2';
-export const ACTIVE_SLOT_KEY = 'avegee.save.active-slot.v1';
-export const SLOT_MIGRATION_KEY = 'avegee.save.slots-migrated.v1';
+export const LEGACY_SAVE_KEY = `${prefix}.save.v2`;
+export const ACTIVE_SLOT_KEY = `${prefix}.save.active-slot.v1`;
+export const SLOT_MIGRATION_KEY = `${prefix}.save.slots-migrated.v1`;
 export const validSlot = id => Number.isInteger(id) && id >= 1 && id <= SAVE_SLOT_COUNT;
-export const slotKey = id => validSlot(id) ? `avegee.save.slot.${id}.v1` : null;
+export const slotKey = id => validSlot(id) ? `${prefix}.save.slot.${id}.v1` : null;
 const storageOf = supplied => { try { return supplied === undefined ? globalThis.localStorage : supplied; } catch { return null; } };
 export function supportedSave(data) {
-  return !!data && typeof data === 'object' && [2,3,4].includes(data.v) &&
+  return !!data && typeof data === 'object' && zoneAllowed(data.zone ?? 'th') && [2,3,4].includes(data.v) &&
     Array.isArray(data.stations) && Array.isArray(data.crew) && Array.isArray(data.queue) &&
     ['tick','coin','order','karma'].every(k => typeof data[k] === 'number' && Number.isFinite(data[k]));
 }

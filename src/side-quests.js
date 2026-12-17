@@ -1,3 +1,4 @@
+import { isDemo } from './build-target.js';
 import {actorStanding} from './actor-recovery.js';
 import { SIDE_CONTENT, KIN_CONTENT, CROSS_ZONE_LINES } from './e1-content.js';
 import { CREW, MERCHANT, GUARD_POST, STATIONS, ZONE_ENTRY, ZONES, crewName, guardName } from './data.js';
@@ -123,7 +124,7 @@ export function questHandoffNeed(g,q){
   return {name,zone,zoneName,text:`ต้องจ้าง${name}ที่${zoneName}ก่อนจึงฝากของได้`};
 }
 export function questUnlocked(g,q){
-  if(!q)return false;
+  if(isDemo || !q)return false;
   if(!questCharacterHired(g,q))return false;
   if(q.kin)return (g.gameCompleted||g.zoneEvents?.cyberhell?.cyberBreach==='cleared')&&[q.from,q.to].every(z=>g.zoneTravel?.visited?.[z]&&g.zoneTravel?.ports?.[z]);
   if(q.feather)return !!g.sideQuests?.sqMerchant?.done;   // owner 15 Nov: opens after the merchant's first quest is finished

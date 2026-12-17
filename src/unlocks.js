@@ -1,3 +1,4 @@
+import { stationAllowed, isDemo } from './build-target.js';
 import { ZONE_EVENTS } from './data.js';
 import { getLang, t } from './i18n.js';
 
@@ -26,6 +27,7 @@ export const buildUnlockLv = k => PLAN_BY_KEY[k]?.lv ?? 1;
 
 /** ล็อกเฉพาะการสั่งสร้าง อาคารที่มีอยู่แล้วใช้ได้เสมอ */
 export function buildLocked(g, k) {
+  if (!stationAllowed(k)) return true;
   if (g.stations.some(s => s.def.k === k)) return false;
   if(k==='canteen'&&!(g.zoneEvents?.th?.frontierBreach==='cleared'||g.bossCleared?.th))return true;
   if (EVENT_UNLOCKS[k]) return !EVENT_UNLOCKS[k](g);
@@ -95,5 +97,6 @@ export function hireDone(g, plan) {
 
 /** ตัวถัดไปที่แนะนำให้จ้าง (id) หรือ null เมื่อจ้างครบลำดับแล้ว */
 export function recommendedHire(g) {
+  if (isDemo) return null;
   return HIRE_PLAN.find(p => !hireDone(g, p) && (p.id!=='worker'||g.zoneEvents?.th?.frontierBreach==='cleared'||g.bossCleared?.th))?.id ?? null;
 }

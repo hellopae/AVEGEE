@@ -1,3 +1,4 @@
+import { isDemo } from './build-target.js';
 // version-check.js — "มีเวอร์ชันใหม่" notice (12 Nov 2569)
 //
 // Why: a tab left open across a deploy keeps running the OLD code, which asks for file names the new deploy no longer has
@@ -77,7 +78,7 @@ export function reloadNow({ win = globalThis.window, started } = {}) {
 export function mountVersionCheck(win = globalThis.window) {
   const doc = win.document;
   const current = readBuildId(doc);
-  const preview = isUpdatePreview(win.location?.search);
+  const preview = !isDemo && isUpdatePreview(win.location?.search);
   if (!current && !preview) return null;                       // unstamped (dev/tests): nothing to compare, stay out of the way (preview still draws the strip)
 
   const title = doc.getElementById('title');
@@ -145,4 +146,7 @@ export function mountVersionCheck(win = globalThis.window) {
   return { watch, banner, chip, timer, render };
 }
 
-if (typeof document !== 'undefined' && typeof window !== 'undefined') window.__versionCheck = mountVersionCheck(window);
+if (typeof document !== 'undefined' && typeof window !== 'undefined') {
+  const check = mountVersionCheck(window);
+  if (!isDemo) window.__versionCheck = check;
+}

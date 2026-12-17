@@ -1,7 +1,8 @@
+import { isDemo } from './build-target.js';
 import { townStartupAssets, withTownStartupAssets, retainStartupImage } from './town-startup.js';
 import {preloadTownTerrainPreview,zoneGround,prepareZoneTerrain,zoneTerrainReady,prefetchTownGround,townGroundWaiting} from './town-terrain.js?v=k1d';
 import {zoneRooms, prepareRooms, roomStats} from './zone-rooms.js';
-import {readActiveSlot,readSaveSlot} from './save-slots.js';
+import {LEGACY_SAVE_KEY,readActiveSlot,readSaveSlot} from './save-slots.js';
 import { activeTownZone, townSkinOf, isTownZone } from './zone-skin.js';
 import { createAssetQueue, loadImage, warmImage, zoneTiers, fetchWithTimeout, useImageCacheVersion, moveUnusedStationsToLate } from './asset-preload.js?v=yama-live-20261015';
 import { preloadBgm } from './sfx.js';
@@ -85,7 +86,7 @@ function choose(el, text, notes) {
   });
 }
 function hasSave() {
-  try { return !!localStorage.getItem('avegee.save.v2'); } catch { return false; }
+  try { return !!localStorage.getItem(LEGACY_SAVE_KEY); } catch { return false; }
 }
 /** ชั้น critical (กั้นหน้าโหลด) + เพลงหน้าปก · ชั้นที่เหลือ (เพลงโซน/ศึกเป็นอันดับแรกของเบื้องหลัง) */
 async function tiersFor(zone, outfit, opts) {
@@ -276,7 +277,7 @@ export function prewarmZone(zone, outfit = zone) {
 const boot = globalThis.document?.getElementById('boot');
 if (boot && !owner) {
   let saved;
-  try { saved = readSaveSlot(readActiveSlot()).data || JSON.parse(localStorage.getItem('avegee.save.v2') || 'null'); } catch {}
+  if (!isDemo) try { saved = readSaveSlot(readActiveSlot()).data || JSON.parse(localStorage.getItem(LEGACY_SAVE_KEY) || 'null'); } catch {}
   preloadZone(saved?.zone || 'th', saved?.outfit || saved?.zone || 'th', boot).then(() => {
     document.documentElement.dataset.bootReady = 'true';
     dispatchEvent(new Event('avegee:boot-ready'));

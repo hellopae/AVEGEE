@@ -1,3 +1,4 @@
+import { isDemo, zoneAllowed, stationAllowed } from './build-target.js';
 import {loadZoneRewards,drillRank,allyHp,allyHpMax,moralePoints} from './station-mastery.js';
 import {storyPowerLocked,grantStoryBattleAbilities,restoreStoryAbilities} from './story-progression.js';
 import {LEGACY_SAVE_KEY,validSlot,writeSaveSlot,readSaveSlot,clearSaveSlot,recordPlayTime} from './save-slots.js';
@@ -535,6 +536,7 @@ const API = {
   },
 
   spawnSoul() {
+    if (isDemo && (this.spawns || this.queue.length || this.casesDone)) return;
     if (this.queue.length >= 14) return;
     this.spawns = (this.spawns || 0) + 1;
     const tags = this.activeTags();
@@ -612,7 +614,7 @@ const API = {
    *  เดิมเช็คแค่ zoneCases.th === 4 แล้วบังคับเข้าคิวแม้ไม่มีประตูสวรรค์ (ขั้น 3) → ผู้เล่นใหม่เจอคดีที่ตัดสินถูกไม่ได้ */
   devaCaseOwed() { return this.storyCaseOwed() === 'devaMonk'; },
   /** Z1-EVENTS: the Zone 1 story case that is due now ('nurse' = 5th case, 'devaMonk' = 6th, 'sitaledger' = 12th) or null. See src/z1-events.js. */
-  storyCaseOwed() { return owedStoryCase(this); },
+  storyCaseOwed() { return isDemo ? null : owedStoryCase(this); },
   /** Is this queued soul the story case that must be heard first? (It cannot be jailed, deferred or skipped.) */
   storyCaseReserved(soul) {
     const owed = this.storyCaseOwed();
@@ -1226,6 +1228,7 @@ const API = {
   /** ขังไว้ก่อน — ทางออกตอน "สถานีที่ตรงกรรมไม่ว่าง แต่คิวกำลังล้น"
    *  ไม่นับเป็นคำตัดสิน ไม่ได้คะแนน ไม่เสียคะแนน แค่ซื้อเวลา แลกกับค่าข้าวทุกวาระ */
   jail(soulId) {
+    if (isDemo) return false;
     if (this.storyCaseReserved(this.queue.find(s => s.id === soulId))) return false;
     if (this.jailFree() <= 0) return false;
     const i = this.queue.findIndex(x => x.id === soulId);
@@ -1508,7 +1511,7 @@ const API = {
   },
 
   /** สถานีที่เลือกเป็น "สถานที่" ในห้องสอบสวนได้ (เฉพาะที่รับวิญญาณไปลงทัณฑ์/ส่งสวรรค์จริง — ดู isTrialDestination) */
-  trialDestinations() { return this.stations.filter(x => isTrialDestination(x.def)); },
+  trialDestinations() { return this.stations.filter(x => stationAllowed(x.def.k) && isTrialDestination(x.def)); },
 
   /** เฉลยเฉพาะคดีที่ใช้พลังแล้ว; แนะนำบทบาทผู้คุมแยกจากความถูกต้องของคำตัดสิน
    *  เลือกคะแนนสูงสุดในกลุ่มที่รับหมายได้ตอนนี้ก่อน ถ้าไม่มีให้แสดงคนคะแนนสูงสุดพร้อมเหตุผล */
@@ -1539,7 +1542,7 @@ const API = {
     if (reservedCase && selectedSoul && selectedSoul !== reservedSoul) return { key:'devaCaseFirst', text:`โปรดตัดสินคดี${reservedSoul.name}ก่อน` };
     if (selectedSoul?.storyHearing && !forStoryHearing) return { key:'storyHearing' };   // Sita is never sentenced or escorted: her case closes in its own hearing (resolveSitaCase)
     const st = this.stations.find(s => s.def.k === stKey);
-    if (!st || !isTrialDestination(st.def)) return { key: 'stationMissing' };
+    if (!st || !stationAllowed(stKey) || !isTrialDestination(st.def)) return { key: 'stationMissing' };
     if (!this.queue.some(s => s.id === soulId)) return { key: 'soulMissing' };
     if (this.stFree(st) <= 0) return { key: 'stationFull' };
     const c = this.crewOf(st.slots.length && actorStanding(this.crewOf(st.crewK)) ? st.crewK : crewK);
@@ -3188,6 +3191,7 @@ const API = {
   },
 
   startSwordPractice() {
+    if (isDemo) return null;
     const station = this.stations.find(st => st.def.k === 'dab' && !st.build && !st.repair && !st.fire);
     if (!station || this.battle || this.mapTravel || this.over || this.pendingRecovery ||
         this.pendingReward || bossJusticeActive(this) || zoneSeized(this)) return null;
@@ -3496,6 +3500,7 @@ const API = {
     return this.zoneEvents[zone]?.[key] || 'locked';
   },
   refreshZoneEvents(zone = this.zone) {
+    if (isDemo) return; // The demo encounter is staged separately from campaign milestones.
     const states = this.zoneEvents[zone] ||= {};
     if(zone==='cyberhell' && states.cyberFinal==='pending' && !signalReady(this)) {
       delete states.cyberFinal;
@@ -5151,7 +5156,9 @@ const API = {
     }
     if (B.over === 'win' && !this.isFinalBattle(B)) {
       recordBossGuideWin(this,B);
-      if (queueBossJustice(this,B)) {
+      // The demo closes after the Guard introduces himself. A docket would append a
+      // third comic and keep the UI waiting for the campaign's separate boss trial.
+      if (!(isDemo && B.kind === 'frontierBreach') && queueBossJustice(this,B)) {
         // The reward opens after the hearing. Leave the current town visible behind it.
         if (B.summary) B.summary.background = null;
         this.save();
@@ -5537,6 +5544,7 @@ const API = {
   zoneCaptivesFree() { return this.zone !== 'cyberhell' || this.zoneEventStatus('cyberRescue') === 'cleared'; },
 
   canMoveZone(k) {
+    if (!zoneAllowed(k)) return false;
     const i = ZONES.findIndex(z => z.k === k), z = ZONES[i];
     return !!z && (i === 0 || !!this.bossCleared[ZONES[i - 1].k]);
   },
@@ -6077,6 +6085,7 @@ const API = {
   trainingTargets(station) { syncRoster(this); return trainingTargets(this, station); },
   trainingWhy(station, actorId) { syncRoster(this); return trainingWhy(this, station, actorId); },
   startTraining(station, actorId) {
+    if (isDemo) return null;
     syncRoster(this);
     const before = structuredClone(this.training);
     const session = beginTraining(this, station, actorId);
@@ -6128,6 +6137,7 @@ const API = {
   },
   mgCooldownFor(st) { return UPGRADES.mgCooldown + UPGRADES.mgCooldownStep * (st.speedLv || 0); },
   mgReady(st) {
+    if (isDemo) return false;
     if (!st || st.build || st.def.pow <= 0) return false;
     const lv = st.speedLv || 0;
     if (lv >= UPGRADES.max) return false;
@@ -6137,6 +6147,7 @@ const API = {
   /** ผลมินิเกม — ชนะ = speedLv +1 (เพดานเดิม) · แพ้ = ไม่ได้อะไร (แค่เสียเวลา)
    *  ทั้งชนะและแพ้ต้องรอ cooldown ก่อนเล่นซ้ำที่สถานีเดียวกัน (กันเล่นรัว ข้อ 2 ของใบงาน) */
   finishMinigame(k, won) {
+    if (isDemo) return false;
     const st = this.stations.find(x => x.def.k === k);
     if (!st || st.build || st.def.pow <= 0) return false;
     const lv = st.speedLv || 0;
@@ -6382,7 +6393,7 @@ export function migrateTownSkinZone(g, k) {
   g.blockSig = null;
 }
 API.restore = function (d) {
-  if (!d || (d.v !== 2 && d.v !== 3 && d.v !== 4)) return false;
+  if (!d || !zoneAllowed(d.zone ?? 'th') || (d.v !== 2 && d.v !== 3 && d.v !== 4)) return false;
   if (d.rosterVersion !== ROSTER_VERSION) {
     // Back up before any legacy restore code mutates the payload. If storage is
     // available but the backup fails, stop rather than overwrite the only save.
@@ -6661,7 +6672,7 @@ API.restore = function (d) {
   // เซฟเก่าโซนบูรพาอาจยังมีเปรตไทยจาก pool รุ่นก่อน — เก็บไว้เฉพาะชนิดของโซนปัจจุบัน
   const allowedMobs = new Set(this.zoneDef().mobs || []);
   this.mobs = this.mobs.filter(m => allowedMobs.has(m.kind ?? 0));
-  this.zoneSave = d.zoneSave || {};
+  this.zoneSave = isDemo ? {} : d.zoneSave || {};
   syncRoster(this);
   this.sweepMapItems();                // ชุด 27D — ของที่ค้างบนแผนที่ในเซฟเก่า เก็บเข้ากระเป๋าให้ (ระบบของตกถูกยกเลิก)
   // เซฟที่ยักษ์ยืนตรงจุดเฝ้าเก่าจะยังบังประตูอยู่ทันทีหลังโหลด;
@@ -6896,7 +6907,10 @@ API.restore = function (d) {
 export function loadSave(slot) {
   if (validSlot(slot)) return readSaveSlot(slot).data;
   if (slot !== undefined) return null;
-  try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch { return null; }
+  try {
+    const data = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+    return zoneAllowed(data?.zone ?? 'th') ? data : null;
+  } catch { return null; }
 }
 export function clearSave(slot) {
   if (validSlot(slot)) return clearSaveSlot(slot);

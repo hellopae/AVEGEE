@@ -1,11 +1,12 @@
 import { specialCooldown, migrateActorRecovery } from './actor-recovery.js';
+import { LEGACY_SAVE_KEY } from './save-slots.js';
 import { migrateStatTraining } from './progression.js';
 // Owned actors only: hiring a kind in another branch creates a different person.
 import { CREW, crewName } from './data.js';
 
 export const ROSTER_VERSION = 1;
 export const TEAM_LIMITS = Object.freeze({ normalTeamMax: 6, finalTeamMax: 6 });
-export const ROSTER_BACKUP_KEY = 'avegee.save.v2.before-roster-v1';
+export const ROSTER_BACKUP_KEY = `${LEGACY_SAVE_KEY}.before-roster-v1`;
 export const rosterId = (zone, kind) => kind === 'nira' ? 'global:nira' : `${zone}:${kind}`;
 export const findActor = (roster, id) => roster?.[id];
 export const actorsInZone = (roster, zone) => Object.values(roster || {}).filter(a => a.homeZone === zone);

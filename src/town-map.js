@@ -1,3 +1,4 @@
+import { stationAllowed, frontierAllowed } from './build-target.js';
 // Zone 1 town presentation. Existing world coordinates, collision and save data stay authoritative.
 import { SCENE, STATIONS, SPOTS, FRONTIER } from './data.js';
 import { t } from './i18n.js';
@@ -55,8 +56,8 @@ export function townNearbyAction(g, interaction, build, reach = 105) {
   if (!isTownZone(g.zone) || g.over || g.battle) return null;
   // Existing NPC / event / repair selection has priority over ordinary construction.
   if (interaction) return { kind:'interaction', target:interaction };
-  if (build) return { kind:'build', target:build };
-  if (Math.hypot(g.player.x-FRONTIER.x,g.player.y-FRONTIER.y) <= reach)
+  if (build && stationAllowed(build.k)) return { kind:'build', target:build };
+  if (frontierAllowed(g) && Math.hypot(g.player.x-FRONTIER.x,g.player.y-FRONTIER.y) <= reach)
     return { kind:'frontier', target:FRONTIER };
   return null;
 }
@@ -107,7 +108,7 @@ export function drawTownGround(ctx,g,now=Date.now()) {
   // Vacant construction pads help the player discover destinations before approaching.
   const rec = g.recommendedBuild?.();
   for(const site of townSites(g)) {
-    if(site.state!=='plot' || site.def.cost<=0) continue;
+    if(!stationAllowed(site.key) || site.state!=='plot' || site.def.cost<=0) continue;
     const d=site.def, locked=!!g.buildLocked?.(d.k), isRec=!locked && rec===d.k;
     const rx=Math.min(62,d.bw*.32), cy=d.by-14, q=.5+.5*Math.sin(now/420);
     ctx.save();

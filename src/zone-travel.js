@@ -1,3 +1,4 @@
+import { isDemo, zoneAllowed } from './build-target.js';
 /** Persisted travel rules; rendering and combat remain owned by the game. */
 import { ROUTE_GEOMETRY, routeRow, isWildernessRoute, routeBossCave, routeCaptainCave, routeChallengeCamp } from './route-geometry.js';
 import { harbourOpen, walkBackTarget, walkBackCavePending, fatherCavePending, seizedActive } from './seized.js';   // T8c: the seized world (harbours locked, the way back on foot)
@@ -32,10 +33,11 @@ const routePlacement = (routeId, active) => {
   const [x,y]=row.corridor[vertex];
   return {geometryVersion:row.geometryVersion,position:{x,y},guidePosition:null};
 };
-const known = k => TRAVEL_ZONES.includes(k);
+const known = k => zoneAllowed(k) && TRAVEL_ZONES.includes(k);
 const definition = id => DUNGEON_ROUTES.find(r => r.id === id);
 // Approved cave routes open after the invasion; destination entry still requires the ruler victory.
 const routeAvailable = (g,r) => {
+  if (isDemo) return false;
   const cave=routeBossCave(r.id),captain=routeCaptainCave(r.id);
   const breach=routeChallengeCamp(r.id)?.breachKey||captain?.breachKey;
   return !!g.bossCleared?.[r.from] || !!breach&&g.zoneEvents?.[r.from]?.[breach]==='cleared' ||
@@ -51,7 +53,7 @@ export function initializeZoneTravel(g, saved = g.zoneTravel) {
   if (legacy) {
     for (const k of [g.zone, ...Object.keys(g.zoneSave || {})]) if (known(k)) visited[k] = true;
   } else {
-    for (const k of TRAVEL_ZONES) if (saved.visited?.[k] === true) visited[k] = true;
+    for (const k of TRAVEL_ZONES) if (known(k) && saved.visited?.[k] === true) visited[k] = true;
     // A loaded current city is arrival evidence even if a partial save lost its map.
     if (known(g.zone)) visited[g.zone] = true;
   }
@@ -156,19 +158,20 @@ export function activateHarbour(g) {
 }
 export function harbourDestinations(g) {
   const s = state(g);
-  if (!s.ports[g.zone] || busy(g) || s.active) return [];
+  if (isDemo || !s.ports[g.zone] || busy(g) || s.active) return [];
   if (!harbourOpen(g, g.zone)) return [];   // T8c (D6): while Zones 1-3 are seized every harbour is locked from outside; NR-1 opens them one by one
   return TRAVEL_ZONES.filter(k => k !== g.zone && s.visited[k] && s.ports[k] && harbourOpen(g, k));
 }
 // Ordinary return crossings are offered only by the left paths in Asia and West.
 const RETURN_FROM = Object.freeze({asia:'th', west:'asia'});
 export function frontierReturnTarget(g, from = g.zone) {
+  if (isDemo) return null;
   const to = RETURN_FROM[from];
   return to && !seizedActive(g) && g.zoneTravel?.visited[to] === true && !g.zoneTravel.active ? to : null;
 }
 /** Put this guard in moveZone itself, not only its menu. */
 export function canTravelZone(g, to, mode) {
-  if (!known(to) || to === g.zone || busy(g)) return false;
+  if (isDemo || !known(to) || to === g.zone || busy(g)) return false;
   if (mode === 'frontier-return') return frontierReturnTarget(g) === to && g.nearFrontierGate();
   const status = dungeonStatus(g);
   if (status) return status.ready && status.route.to === to && !status.pending;
