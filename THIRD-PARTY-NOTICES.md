@@ -6,7 +6,7 @@ The same text ships inside every build as `img/fx/tsubunova/LICENSE-TsubuNova` a
 ## TsubuNova flipbook effects (battle effects: Boon's lotus, the guard / Golden Aegis bubble, the ice seals, the floor seal circles, Thor's lightning orb)
 
 - Source: TsubuNova 2.6.0 Flipbooks - https://github.com/HarukiExplorer/tsubunova
-- Files: `img/fx/tsubunova/lotus.webp` (moon-garden), `hexshield.webp` (aether-dome), `icecrystal.webp` (frost-prison), `sealcircle.webp` and `sealgold.webp` (tidal-burst; the gold one is the same sheet recoloured), `stormorb.webp` (storm-engine) - reduced from 64 to 32 frames, converted to WebP (see `img/fx/tsubunova/SOURCE-TsubuNova`)
+- Files: `img/fx/tsubunova/lotus.webp` (moon-garden), `hexshield.webp` (aether-dome), `icecrystal.webp` (frost-prison), `sealcircle.webp` and `sealgold.webp` (tidal-burst; the gold one is the same sheet recoloured), `stormorb.webp` (storm-engine), `scan.webp` (hologram), `grid.webp` and `gridviolet.webp` (sound-check; the violet one is the same sheet recoloured), `tide.webp` (aqua-dash), `night.webp` (sweet-dreams), `holy.webp` (sun-crown) - reduced from 64 to 32 frames, converted to WebP (see `img/fx/tsubunova/SOURCE-TsubuNova`)
 - Licence: MIT
 
 ```

@@ -7,7 +7,13 @@ icecrystal.webp   <- frost-prison/Atlas.png  (effect no. 10)
 sealcircle.webp   <- tidal-burst/Atlas.png   (effect no. 11)
 sealgold.webp     <- tidal-burst/Atlas.png   (effect no. 11, recoloured: every pixel moved to hue 40 deg = gold, saturation / brightness / alpha untouched)
 stormorb.webp     <- storm-engine/Atlas.png  (effect no. 9)
+scan.webp         <- hologram/Atlas.png      (effect no. 44)
+grid.webp         <- sound-check/Atlas.png   (effect no. 67)
+gridviolet.webp   <- sound-check/Atlas.png   (effect no. 67, recoloured: every pixel moved to hue 275 deg = violet, saturation / brightness / alpha untouched)
+tide.webp         <- aqua-dash/Atlas.png     (effect no. 38)
+night.webp        <- sweet-dreams/Atlas.png  (effect no. 32)
+holy.webp         <- sun-crown/Atlas.png     (effect no. 4)
 
 Changes made for AVEGEE: each 8x8 atlas of 64 frames (256 px cells) was reduced to 32 frames (8x4 grid, 256 px cells,
-32 evenly spaced frames across the visible part of the animation (about every second frame)) and saved as lossy WebP with alpha. Colours are untouched except sealgold.webp (see above).
+32 evenly spaced frames across the visible part of the animation (about every second frame)) and saved as lossy WebP with alpha. Colours are untouched except sealgold.webp and gridviolet.webp (see above).
 Converted with scripts/tsubunova-convert.py.
