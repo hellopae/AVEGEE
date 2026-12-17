@@ -361,7 +361,7 @@ test('สรุปรางวัล: ศึกหลายระลอกสร
   for (let w = 1; w <= 5; w++) {
     assert.equal(g.battle.summary, undefined, `ระลอก ${w} ยังไม่สรุป`);
     g.battle.foes.forEach(f => { f.hp = 1; });
-    while (g.battle.foes.some(f => f.hp > 0)) { g.battle.selectedFoeId = g.battle.foes.find(f => f.hp > 0).id; g.battleAct('atk'); }
+    for (let n = 0; n < 500 && g.battle.foes.some(f => f.hp > 0); n++) { g.battle.selectedFoeId = g.battle.foes.find(f => f.hp > 0).id; g.battleAct('atk'); }
     if (w < 5) assert.equal(g.advanceZoneEventWave(), true);
   }
   assert.equal(g.battle.over, 'win');
