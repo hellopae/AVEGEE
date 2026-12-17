@@ -1,0 +1,121 @@
+{
+  "name": "cyberhell-plerng",
+  "browser": "131.0.6778.204",
+  "zone": "cyberhell",
+  "foe": "mob-bot-cyberhell",
+  "command": "crew:plerng",
+  "initial": [
+    "cyberhell:plerng",
+    [
+      "cyberhell:plerng",
+      "you",
+      "foe-1",
+      "foe-1"
+    ],
+    [
+      [
+        "crew:plerng",
+        false
+      ],
+      [
+        "tea",
+        true
+      ],
+      [
+        "health",
+        true
+      ],
+      [
+        "holyWater",
+        true
+      ],
+      [
+        "food",
+        true
+      ]
+    ]
+  ],
+  "stepMs": 55,
+  "frames": [
+    {
+      "time": 55,
+      "key": "crew:cyberhell:plerng",
+      "mode": "cast",
+      "frame": 0,
+      "box": [
+        3.39827,
+        -11.3204,
+        69.0004,
+        92.0005
+      ]
+    },
+    {
+      "time": 1265,
+      "key": "crew:cyberhell:plerng",
+      "mode": "cast",
+      "frame": 1,
+      "box": [
+        3.39827,
+        -11.3204,
+        69.0004,
+        92.0005
+      ]
+    },
+    {
+      "time": 1375,
+      "key": "crew:cyberhell:plerng",
+      "mode": "cast",
+      "frame": 2,
+      "box": [
+        3.39827,
+        -11.3204,
+        69.0004,
+        92.0005
+      ]
+    },
+    {
+      "time": 1485,
+      "key": "crew:cyberhell:plerng",
+      "mode": "cast",
+      "frame": 3,
+      "box": [
+        3.39827,
+        -11.3204,
+        69.0004,
+        92.0005
+      ]
+    },
+    {
+      "time": 1595,
+      "key": "crew:cyberhell:plerng",
+      "mode": "cast",
+      "frame": 4,
+      "box": [
+        3.39827,
+        -11.3204,
+        69.0004,
+        92.0005
+      ]
+    },
+    {
+      "time": 1705,
+      "key": "crew:cyberhell:plerng",
+      "mode": "cast",
+      "frame": 5,
+      "box": [
+        3.39827,
+        -11.3204,
+        69.0004,
+        92.0005
+      ]
+    }
+  ],
+  "after": [
+    "idle",
+    "crew:cyberhell:plerng",
+    [
+      "combat-pose-atlas"
+    ],
+    50
+  ]
+}

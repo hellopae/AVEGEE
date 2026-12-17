@@ -1,0 +1,332 @@
+{
+  "crew:west:plerng:cast": {
+    "key": "crew:west:plerng:cast",
+    "stem": "plerng",
+    "name": "อ็อกเนียน",
+    "path": "img/crew-combat-v1/west/plerng-cast.webp",
+    "src": "img/crew-combat-v1/west/plerng-cast.webp",
+    "grid": [
+      3,
+      2
+    ],
+    "cell": [
+      384,
+      512
+    ],
+    "cols": 3,
+    "rows": 2,
+    "frameWidth": 384,
+    "frameHeight": 512,
+    "anchor": [
+      192,
+      484
+    ],
+    "bodyHeight": 382,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "contact": 3,
+    "modes": {
+      "cast": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          90,
+          100,
+          120,
+          100,
+          140
+        ],
+        "contact": 3
+      }
+    }
+  },
+  "crew:west:kan:cast": {
+    "key": "crew:west:kan:cast",
+    "stem": "kan",
+    "name": "ซิบิล",
+    "path": "img/crew-combat-v1/west/kan-cast.webp",
+    "src": "img/crew-combat-v1/west/kan-cast.webp",
+    "grid": [
+      3,
+      2
+    ],
+    "cell": [
+      384,
+      512
+    ],
+    "cols": 3,
+    "rows": 2,
+    "frameWidth": 384,
+    "frameHeight": 512,
+    "anchor": [
+      192,
+      484
+    ],
+    "bodyHeight": 419,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "contact": 3,
+    "modes": {
+      "cast": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          90,
+          100,
+          120,
+          100,
+          140
+        ],
+        "contact": 3
+      }
+    }
+  },
+  "crew:west:boon:cast": {
+    "key": "crew:west:boon:cast",
+    "stem": "boon",
+    "name": "เกรซ",
+    "path": "img/crew-combat-v1/west/boon-cast.webp",
+    "src": "img/crew-combat-v1/west/boon-cast.webp",
+    "grid": [
+      3,
+      2
+    ],
+    "cell": [
+      384,
+      512
+    ],
+    "cols": 3,
+    "rows": 2,
+    "frameWidth": 384,
+    "frameHeight": 512,
+    "anchor": [
+      192,
+      484
+    ],
+    "bodyHeight": 411,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "contact": 3,
+    "modes": {
+      "cast": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          90,
+          100,
+          120,
+          100,
+          140
+        ],
+        "contact": 3
+      }
+    }
+  },
+  "crew:cyberhell:plerng:cast": {
+    "key": "crew:cyberhell:plerng:cast",
+    "stem": "plerng",
+    "name": "เทอร์โบ",
+    "path": "img/crew-combat-v1/cyberhell/plerng-cast.webp",
+    "src": "img/crew-combat-v1/cyberhell/plerng-cast.webp",
+    "grid": [
+      3,
+      2
+    ],
+    "cell": [
+      384,
+      512
+    ],
+    "cols": 3,
+    "rows": 2,
+    "frameWidth": 384,
+    "frameHeight": 512,
+    "anchor": [
+      192,
+      484
+    ],
+    "bodyHeight": 421,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "contact": 3,
+    "modes": {
+      "cast": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          90,
+          100,
+          120,
+          100,
+          140
+        ],
+        "contact": 3
+      }
+    }
+  },
+  "crew:cyberhell:kan:cast": {
+    "key": "crew:cyberhell:kan:cast",
+    "stem": "kan",
+    "name": "ไซเฟอร์",
+    "path": "img/crew-combat-v1/cyberhell/kan-cast.webp",
+    "src": "img/crew-combat-v1/cyberhell/kan-cast.webp",
+    "grid": [
+      3,
+      2
+    ],
+    "cell": [
+      384,
+      512
+    ],
+    "cols": 3,
+    "rows": 2,
+    "frameWidth": 384,
+    "frameHeight": 512,
+    "anchor": [
+      192,
+      484
+    ],
+    "bodyHeight": 383,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "contact": 3,
+    "modes": {
+      "cast": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          90,
+          100,
+          120,
+          100,
+          140
+        ],
+        "contact": 3
+      }
+    }
+  },
+  "crew:cyberhell:boon:cast": {
+    "key": "crew:cyberhell:boon:cast",
+    "stem": "boon",
+    "name": "บัฟเฟอร์",
+    "path": "img/crew-combat-v1/cyberhell/boon-cast.webp",
+    "src": "img/crew-combat-v1/cyberhell/boon-cast.webp",
+    "grid": [
+      3,
+      2
+    ],
+    "cell": [
+      384,
+      512
+    ],
+    "cols": 3,
+    "rows": 2,
+    "frameWidth": 384,
+    "frameHeight": 512,
+    "anchor": [
+      192,
+      484
+    ],
+    "bodyHeight": 389,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "contact": 3,
+    "modes": {
+      "cast": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          90,
+          100,
+          120,
+          100,
+          140
+        ],
+        "contact": 3
+      }
+    }
+  }
+}

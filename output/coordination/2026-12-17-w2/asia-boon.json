@@ -1,0 +1,121 @@
+{
+  "name": "asia-boon",
+  "browser": "131.0.6778.204",
+  "zone": "asia",
+  "foe": "mob-kasha-asia",
+  "command": "crew:boon",
+  "initial": [
+    "asia:boon",
+    [
+      "asia:boon",
+      "you",
+      "foe-1",
+      "foe-1"
+    ],
+    [
+      [
+        "crew:boon",
+        false
+      ],
+      [
+        "tea",
+        true
+      ],
+      [
+        "health",
+        true
+      ],
+      [
+        "holyWater",
+        true
+      ],
+      [
+        "food",
+        true
+      ]
+    ]
+  ],
+  "stepMs": 55,
+  "frames": [
+    {
+      "time": 55,
+      "key": "crew:asia:boon",
+      "mode": "cast",
+      "frame": 0,
+      "box": [
+        -2.70301,
+        -25.3427,
+        76.0281,
+        101.371
+      ]
+    },
+    {
+      "time": 1265,
+      "key": "crew:asia:boon",
+      "mode": "cast",
+      "frame": 1,
+      "box": [
+        -2.70301,
+        -25.3427,
+        76.0281,
+        101.371
+      ]
+    },
+    {
+      "time": 1375,
+      "key": "crew:asia:boon",
+      "mode": "cast",
+      "frame": 2,
+      "box": [
+        -2.70301,
+        -25.3427,
+        76.0281,
+        101.371
+      ]
+    },
+    {
+      "time": 1485,
+      "key": "crew:asia:boon",
+      "mode": "cast",
+      "frame": 3,
+      "box": [
+        -2.70301,
+        -25.3427,
+        76.0281,
+        101.371
+      ]
+    },
+    {
+      "time": 1650,
+      "key": "crew:asia:boon",
+      "mode": "cast",
+      "frame": 4,
+      "box": [
+        -2.70301,
+        -25.3427,
+        76.0281,
+        101.371
+      ]
+    },
+    {
+      "time": 1705,
+      "key": "crew:asia:boon",
+      "mode": "cast",
+      "frame": 5,
+      "box": [
+        -2.70301,
+        -25.3427,
+        76.0281,
+        101.371
+      ]
+    }
+  ],
+  "after": [
+    "idle",
+    "crew:asia:boon",
+    [
+      "combat-pose-atlas"
+    ],
+    100
+  ]
+}

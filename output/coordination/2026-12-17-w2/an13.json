@@ -1,0 +1,104 @@
+{
+  "name": "an13",
+  "browser": "131.0.6778.204",
+  "zone": "cyberhell",
+  "foe": "mob-cyber-lancer-cyberhell",
+  "command": null,
+  "initial": [
+    "you",
+    [
+      "you",
+      "foe-1"
+    ],
+    [
+      [
+        "fire",
+        false
+      ],
+      [
+        "ice",
+        false
+      ],
+      [
+        "tea",
+        true
+      ],
+      [
+        "health",
+        true
+      ],
+      [
+        "holyWater",
+        true
+      ],
+      [
+        "food",
+        true
+      ]
+    ]
+  ],
+  "stepMs": 100,
+  "frames": [
+    {
+      "time": 100,
+      "key": "foe:mob-cyber-lancer-cyberhell",
+      "mode": "idle",
+      "frame": 0,
+      "box": [
+        46.536,
+        -29.5128,
+        164.245,
+        164.245
+      ]
+    },
+    {
+      "time": 400,
+      "key": "foe:mob-cyber-lancer-cyberhell",
+      "mode": "idle",
+      "frame": 1,
+      "box": [
+        46.536,
+        -29.5128,
+        164.245,
+        164.245
+      ]
+    },
+    {
+      "time": 600,
+      "key": "foe:mob-cyber-lancer-cyberhell",
+      "mode": "idle",
+      "frame": 2,
+      "box": [
+        46.536,
+        -29.5128,
+        164.245,
+        164.245
+      ]
+    },
+    {
+      "time": 1000,
+      "key": "foe:mob-cyber-lancer-cyberhell",
+      "mode": "idle",
+      "frame": 3,
+      "box": [
+        46.536,
+        -29.5128,
+        164.245,
+        164.245
+      ]
+    },
+    {
+      "time": 1300,
+      "key": "foe:mob-cyber-lancer-cyberhell",
+      "mode": "idle",
+      "frame": 0,
+      "box": [
+        46.536,
+        -29.5128,
+        164.245,
+        164.245
+      ]
+    }
+  ],
+  "after": null
+}

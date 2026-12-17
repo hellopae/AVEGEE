@@ -42,7 +42,7 @@ test('W1 Thai spells require the matching caster, outfit and command', () => {
     assert.equal(castRecord(catalog,key,action),catalog[key+':cast']);
     for (const other of ['atk','strike','fire','hypno','defend','crew:dam'])
       assert.equal(castRecord(catalog,key,other),null);
-    assert.equal(castRecord(catalog,key.replace(':th',':asia'),action),null);
+    assert.notEqual(castRecord(catalog,key.replace(':th',':asia'),action),catalog[key+':cast']);
   }
 });
 
@@ -55,7 +55,7 @@ test('W1 boss heal and summon casts only play on use, including Signal', () => {
     assert.equal(pick('warn').mode,'attack');
     assert.equal(pick('use','other').mode,'attack');
   }
-  assert.equal(resolveFoePose(catalog,['foe:boss-wukong-asia'],foeModeChain()),null);
+  assert.equal(resolveFoePose(catalog,['foe:sword-practice-dummy'],foeModeChain()),null);
 });
 
 test('W1 lamp helpers face the same way as their attack and keep the standee without idle art', () => {
@@ -64,5 +64,5 @@ test('W1 lamp helpers face the same way as their attack and keep the standee wit
     assert.deepEqual(pose,{...attack,mode:'idle'});
     assert.ok(poseRecord(catalog,pose.sheet,'idle').modes.idle.loop);
   }
-  assert.equal(summonIdle('wukong'),null);
+  assert.equal(summonIdle('unknown'),null);
 });

@@ -1,0 +1,123 @@
+{
+  "name": "west",
+  "browser": "131.0.6778.204",
+  "zone": "west",
+  "foe": "mob-skeleton-west",
+  "command": "ice",
+  "initial": [
+    "you",
+    [
+      "you",
+      "foe-1"
+    ],
+    [
+      [
+        "fire",
+        false
+      ],
+      [
+        "ice",
+        false
+      ],
+      [
+        "tea",
+        true
+      ],
+      [
+        "health",
+        true
+      ],
+      [
+        "holyWater",
+        true
+      ],
+      [
+        "food",
+        true
+      ]
+    ]
+  ],
+  "stepMs": 55,
+  "frames": [
+    {
+      "time": 55,
+      "key": "yama:west",
+      "mode": "cast",
+      "frame": 0,
+      "box": [
+        -12.8939,
+        -43.1959,
+        123.792,
+        123.792
+      ]
+    },
+    {
+      "time": 1265,
+      "key": "yama:west",
+      "mode": "cast",
+      "frame": 1,
+      "box": [
+        -12.8939,
+        -43.1959,
+        123.792,
+        123.792
+      ]
+    },
+    {
+      "time": 1375,
+      "key": "yama:west",
+      "mode": "cast",
+      "frame": 2,
+      "box": [
+        -12.8939,
+        -43.1959,
+        123.792,
+        123.792
+      ]
+    },
+    {
+      "time": 1485,
+      "key": "yama:west",
+      "mode": "cast",
+      "frame": 3,
+      "box": [
+        -12.8939,
+        -43.1959,
+        123.792,
+        123.792
+      ]
+    },
+    {
+      "time": 1650,
+      "key": "yama:west",
+      "mode": "cast",
+      "frame": 4,
+      "box": [
+        -12.8939,
+        -43.1959,
+        123.792,
+        123.792
+      ]
+    },
+    {
+      "time": 1705,
+      "key": "yama:west",
+      "mode": "cast",
+      "frame": 5,
+      "box": [
+        -12.8939,
+        -43.1959,
+        123.792,
+        123.792
+      ]
+    }
+  ],
+  "after": [
+    null,
+    null,
+    [
+      "yama-sword-idle"
+    ],
+    50
+  ]
+}

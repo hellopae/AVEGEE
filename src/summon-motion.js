@@ -32,8 +32,9 @@ export const isStationarySummon = key => hasSummonMotion(key) && !moves[key].tra
 export const summonAttack = key => Object.hasOwn(attacks,key) ? attacks[key] : null;
 // Borrow the same body as the attack. Kuman Thong already faces right.
 export function summonIdle(key) {
-  if (!['yomathat','liangang','eirlin','hanuman','musashi','thor','lucifer','kumanthong'].includes(key)) return null;
-  const {sheet} = attacks[key];
+  const attack = summonAttack(key);
+  if (!attack) return null;
+  const {sheet} = attack;
   return {sheet, mode:'idle', face:key==='kumanthong' ? 1 : -foeAtlasFace(sheet,'idle')};
 }
 export const SUMMON_LOAD_MS = 10000;

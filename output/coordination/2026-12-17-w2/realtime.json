@@ -1,0 +1,2809 @@
+[
+  {
+    "elapsed": 3175,
+    "ticks": 33,
+    "maxTickGap": 146,
+    "actors": [
+      {
+        "role": "summon-wukong",
+        "standing": null,
+        "changes": [
+          {
+            "t": 39,
+            "frame": 3,
+            "left": -24.4508,
+            "top": -38.5805,
+            "height": 188.73
+          },
+          {
+            "t": 301,
+            "frame": 0,
+            "left": -24.4508,
+            "top": -38.5805,
+            "height": 188.73
+          },
+          {
+            "t": 713,
+            "frame": 1,
+            "left": -24.4508,
+            "top": -38.5805,
+            "height": 188.73
+          },
+          {
+            "t": 936,
+            "frame": 2,
+            "left": -24.4508,
+            "top": -38.5805,
+            "height": 188.73
+          },
+          {
+            "t": 1251,
+            "frame": 3,
+            "left": -24.4508,
+            "top": -38.5805,
+            "height": 188.73
+          },
+          {
+            "t": 1572,
+            "frame": 0,
+            "left": -24.4508,
+            "top": -38.5805,
+            "height": 188.73
+          },
+          {
+            "t": 1873,
+            "frame": 1,
+            "left": -24.4508,
+            "top": -38.5805,
+            "height": 188.73
+          },
+          {
+            "t": 2179,
+            "frame": 2,
+            "left": -24.4508,
+            "top": -38.5805,
+            "height": 188.73
+          },
+          {
+            "t": 2516,
+            "frame": 3,
+            "left": -24.4508,
+            "top": -38.5805,
+            "height": 188.73
+          },
+          {
+            "t": 2796,
+            "frame": 0,
+            "left": -24.4508,
+            "top": -38.5805,
+            "height": 188.73
+          },
+          {
+            "t": 3175,
+            "frame": 1,
+            "left": -24.4508,
+            "top": -38.5805,
+            "height": 188.73
+          }
+        ],
+        "key": "foe:boss-wukong-asia",
+        "mode": "idle"
+      },
+      {
+        "role": "foe-1",
+        "standing": "img/z2-events/boss-wukong-asia.webp",
+        "changes": [
+          {
+            "t": 39,
+            "frame": 1,
+            "left": -17.3258,
+            "top": -70.1526,
+            "height": 130.839
+          },
+          {
+            "t": 301,
+            "frame": 2,
+            "left": -17.3258,
+            "top": -70.1526,
+            "height": 130.839
+          },
+          {
+            "t": 713,
+            "frame": 3,
+            "left": -17.3258,
+            "top": -70.1526,
+            "height": 130.839
+          },
+          {
+            "t": 936,
+            "frame": 0,
+            "left": -17.3258,
+            "top": -70.1526,
+            "height": 130.839
+          },
+          {
+            "t": 1355,
+            "frame": 1,
+            "left": -17.3258,
+            "top": -70.1526,
+            "height": 130.839
+          },
+          {
+            "t": 1572,
+            "frame": 2,
+            "left": -17.3258,
+            "top": -70.1526,
+            "height": 130.839
+          },
+          {
+            "t": 1873,
+            "frame": 3,
+            "left": -17.3258,
+            "top": -70.1526,
+            "height": 130.839
+          },
+          {
+            "t": 2179,
+            "frame": 0,
+            "left": -17.3258,
+            "top": -70.1526,
+            "height": 130.839
+          },
+          {
+            "t": 2516,
+            "frame": 1,
+            "left": -17.3258,
+            "top": -70.1526,
+            "height": 130.839
+          },
+          {
+            "t": 2796,
+            "frame": 2,
+            "left": -17.3258,
+            "top": -70.1526,
+            "height": 130.839
+          },
+          {
+            "t": 3175,
+            "frame": 3,
+            "left": -17.3258,
+            "top": -70.1526,
+            "height": 130.839
+          }
+        ],
+        "key": "foe:boss-wukong-asia",
+        "mode": "idle"
+      },
+      {
+        "role": "foe-2",
+        "standing": "img/z2-events/boss-ryujin-asia.webp",
+        "changes": [
+          {
+            "t": 39,
+            "frame": 1,
+            "left": -19.8373,
+            "top": -79.6978,
+            "height": 137.295
+          },
+          {
+            "t": 301,
+            "frame": 2,
+            "left": -19.8373,
+            "top": -79.6978,
+            "height": 137.295
+          },
+          {
+            "t": 713,
+            "frame": 3,
+            "left": -19.8373,
+            "top": -79.6978,
+            "height": 137.295
+          },
+          {
+            "t": 936,
+            "frame": 0,
+            "left": -19.8373,
+            "top": -79.6978,
+            "height": 137.295
+          },
+          {
+            "t": 1355,
+            "frame": 1,
+            "left": -19.8373,
+            "top": -79.6978,
+            "height": 137.295
+          },
+          {
+            "t": 1572,
+            "frame": 2,
+            "left": -19.8373,
+            "top": -79.6978,
+            "height": 137.295
+          },
+          {
+            "t": 1873,
+            "frame": 3,
+            "left": -19.8373,
+            "top": -79.6978,
+            "height": 137.295
+          },
+          {
+            "t": 2179,
+            "frame": 0,
+            "left": -19.8373,
+            "top": -79.6978,
+            "height": 137.295
+          },
+          {
+            "t": 2516,
+            "frame": 1,
+            "left": -19.8373,
+            "top": -79.6978,
+            "height": 137.295
+          },
+          {
+            "t": 2796,
+            "frame": 2,
+            "left": -19.8373,
+            "top": -79.6978,
+            "height": 137.295
+          },
+          {
+            "t": 3175,
+            "frame": 3,
+            "left": -19.8373,
+            "top": -79.6978,
+            "height": 137.295
+          }
+        ],
+        "key": "foe:boss-ryujin-asia",
+        "mode": "idle"
+      },
+      {
+        "role": "foe-3",
+        "standing": "img/z3-events/boss-jormungandr-west.webp",
+        "changes": [
+          {
+            "t": 39,
+            "frame": 3,
+            "left": -11.6913,
+            "top": -79.9818,
+            "height": 119.586
+          },
+          {
+            "t": 169,
+            "frame": 0,
+            "left": -11.6913,
+            "top": -79.9818,
+            "height": 119.586
+          },
+          {
+            "t": 580,
+            "frame": 1,
+            "left": -11.6913,
+            "top": -79.9818,
+            "height": 119.586
+          },
+          {
+            "t": 713,
+            "frame": 2,
+            "left": -11.6913,
+            "top": -79.9818,
+            "height": 119.586
+          },
+          {
+            "t": 1124,
+            "frame": 3,
+            "left": -11.6913,
+            "top": -79.9818,
+            "height": 119.586
+          },
+          {
+            "t": 1355,
+            "frame": 0,
+            "left": -11.6913,
+            "top": -79.9818,
+            "height": 119.586
+          },
+          {
+            "t": 1692,
+            "frame": 1,
+            "left": -11.6913,
+            "top": -79.9818,
+            "height": 119.586
+          },
+          {
+            "t": 2007,
+            "frame": 2,
+            "left": -11.6913,
+            "top": -79.9818,
+            "height": 119.586
+          },
+          {
+            "t": 2306,
+            "frame": 3,
+            "left": -11.6913,
+            "top": -79.9818,
+            "height": 119.586
+          },
+          {
+            "t": 2651,
+            "frame": 0,
+            "left": -11.6913,
+            "top": -79.9818,
+            "height": 119.586
+          },
+          {
+            "t": 2995,
+            "frame": 1,
+            "left": -11.6913,
+            "top": -79.9818,
+            "height": 119.586
+          },
+          {
+            "t": 3175,
+            "frame": 2,
+            "left": -11.6913,
+            "top": -79.9818,
+            "height": 119.586
+          }
+        ],
+        "key": "foe:boss-jormungandr-west",
+        "mode": "idle"
+      },
+      {
+        "role": "foe-4",
+        "standing": "img/z4-events/char-lupin.webp",
+        "changes": [
+          {
+            "t": 39,
+            "frame": 3,
+            "left": -28.3934,
+            "top": -67.2568,
+            "height": 145.53
+          },
+          {
+            "t": 169,
+            "frame": 0,
+            "left": -28.3934,
+            "top": -67.2568,
+            "height": 145.53
+          },
+          {
+            "t": 580,
+            "frame": 1,
+            "left": -28.3934,
+            "top": -67.2568,
+            "height": 145.53
+          },
+          {
+            "t": 775,
+            "frame": 2,
+            "left": -28.3934,
+            "top": -67.2568,
+            "height": 145.53
+          },
+          {
+            "t": 1124,
+            "frame": 3,
+            "left": -28.3934,
+            "top": -67.2568,
+            "height": 145.53
+          },
+          {
+            "t": 1443,
+            "frame": 0,
+            "left": -28.3934,
+            "top": -67.2568,
+            "height": 145.53
+          },
+          {
+            "t": 1768,
+            "frame": 1,
+            "left": -28.3934,
+            "top": -67.2568,
+            "height": 145.53
+          },
+          {
+            "t": 2007,
+            "frame": 2,
+            "left": -28.3934,
+            "top": -67.2568,
+            "height": 145.53
+          },
+          {
+            "t": 2357,
+            "frame": 3,
+            "left": -28.3934,
+            "top": -67.2568,
+            "height": 145.53
+          },
+          {
+            "t": 2651,
+            "frame": 0,
+            "left": -28.3934,
+            "top": -67.2568,
+            "height": 145.53
+          },
+          {
+            "t": 2995,
+            "frame": 1,
+            "left": -28.3934,
+            "top": -67.2568,
+            "height": 145.53
+          }
+        ],
+        "key": "foe:char-lupin",
+        "mode": "idle"
+      }
+    ],
+    "zone": "asia",
+    "helper": "wukong",
+    "errors": [],
+    "expected": [
+      "boss-wukong-asia",
+      "boss-ryujin-asia",
+      "boss-jormungandr-west",
+      "char-lupin"
+    ],
+    "browser": "131.0.6778.204"
+  },
+  {
+    "elapsed": 3136,
+    "ticks": 32,
+    "maxTickGap": 183,
+    "actors": [
+      {
+        "role": "summon-ryujin",
+        "standing": null,
+        "changes": [
+          {
+            "t": 10,
+            "frame": 2,
+            "left": -25.4948,
+            "top": -43.8937,
+            "height": 209.771
+          },
+          {
+            "t": 225,
+            "frame": 3,
+            "left": -25.4948,
+            "top": -43.8937,
+            "height": 209.771
+          },
+          {
+            "t": 489,
+            "frame": 0,
+            "left": -25.4948,
+            "top": -43.8937,
+            "height": 209.771
+          },
+          {
+            "t": 891,
+            "frame": 1,
+            "left": -25.4948,
+            "top": -43.8937,
+            "height": 209.771
+          },
+          {
+            "t": 1163,
+            "frame": 2,
+            "left": -25.4948,
+            "top": -43.8937,
+            "height": 209.771
+          },
+          {
+            "t": 1426,
+            "frame": 3,
+            "left": -25.4948,
+            "top": -43.8937,
+            "height": 209.771
+          },
+          {
+            "t": 1695,
+            "frame": 0,
+            "left": -25.4948,
+            "top": -43.8937,
+            "height": 209.771
+          },
+          {
+            "t": 2086,
+            "frame": 1,
+            "left": -25.4948,
+            "top": -43.8937,
+            "height": 209.771
+          },
+          {
+            "t": 2390,
+            "frame": 2,
+            "left": -25.4948,
+            "top": -43.8937,
+            "height": 209.771
+          },
+          {
+            "t": 2685,
+            "frame": 3,
+            "left": -25.4948,
+            "top": -43.8937,
+            "height": 209.771
+          },
+          {
+            "t": 2915,
+            "frame": 0,
+            "left": -25.4948,
+            "top": -43.8937,
+            "height": 209.771
+          }
+        ],
+        "key": "foe:boss-ryujin-asia",
+        "mode": "idle"
+      },
+      {
+        "role": "foe-1",
+        "standing": "img/Asia/mob-kasha-asia.webp",
+        "changes": [
+          {
+            "t": 10,
+            "frame": 2,
+            "left": -13.5207,
+            "top": -56.3814,
+            "height": 163.065
+          },
+          {
+            "t": 225,
+            "frame": 3,
+            "left": -13.5207,
+            "top": -56.3814,
+            "height": 163.065
+          },
+          {
+            "t": 489,
+            "frame": 0,
+            "left": -13.5207,
+            "top": -56.3814,
+            "height": 163.065
+          },
+          {
+            "t": 891,
+            "frame": 1,
+            "left": -13.5207,
+            "top": -56.3814,
+            "height": 163.065
+          },
+          {
+            "t": 1163,
+            "frame": 2,
+            "left": -13.5207,
+            "top": -56.3814,
+            "height": 163.065
+          },
+          {
+            "t": 1387,
+            "frame": 3,
+            "left": -13.5207,
+            "top": -56.3814,
+            "height": 163.065
+          },
+          {
+            "t": 1656,
+            "frame": 0,
+            "left": -13.5207,
+            "top": -56.3814,
+            "height": 163.065
+          },
+          {
+            "t": 2086,
+            "frame": 1,
+            "left": -13.5207,
+            "top": -56.3814,
+            "height": 163.065
+          },
+          {
+            "t": 2390,
+            "frame": 2,
+            "left": -13.5207,
+            "top": -56.3814,
+            "height": 163.065
+          },
+          {
+            "t": 2685,
+            "frame": 3,
+            "left": -13.5207,
+            "top": -56.3814,
+            "height": 163.065
+          },
+          {
+            "t": 2915,
+            "frame": 0,
+            "left": -13.5207,
+            "top": -56.3814,
+            "height": 163.065
+          }
+        ],
+        "key": "foe:mob-kasha-asia",
+        "mode": "idle"
+      },
+      {
+        "role": "foe-2",
+        "standing": "img/Asia/mob-nukekubi-asia.webp",
+        "changes": [
+          {
+            "t": 10,
+            "frame": 3,
+            "left": -12.8295,
+            "top": -54.9198,
+            "height": 161.237
+          },
+          {
+            "t": 225,
+            "frame": 0,
+            "left": -12.8295,
+            "top": -54.9198,
+            "height": 161.237
+          },
+          {
+            "t": 660,
+            "frame": 1,
+            "left": -12.8295,
+            "top": -54.9198,
+            "height": 161.237
+          },
+          {
+            "t": 891,
+            "frame": 2,
+            "left": -12.8295,
+            "top": -54.9198,
+            "height": 161.237
+          },
+          {
+            "t": 1163,
+            "frame": 3,
+            "left": -12.8295,
+            "top": -54.9198,
+            "height": 161.237
+          },
+          {
+            "t": 1426,
+            "frame": 0,
+            "left": -12.8295,
+            "top": -54.9198,
+            "height": 161.237
+          },
+          {
+            "t": 1860,
+            "frame": 1,
+            "left": -12.8295,
+            "top": -54.9198,
+            "height": 161.237
+          },
+          {
+            "t": 2086,
+            "frame": 2,
+            "left": -12.8295,
+            "top": -54.9198,
+            "height": 161.237
+          },
+          {
+            "t": 2390,
+            "frame": 3,
+            "left": -12.8295,
+            "top": -54.9198,
+            "height": 161.237
+          },
+          {
+            "t": 2685,
+            "frame": 0,
+            "left": -12.8295,
+            "top": -54.9198,
+            "height": 161.237
+          },
+          {
+            "t": 3078,
+            "frame": 1,
+            "left": -12.8295,
+            "top": -54.9198,
+            "height": 161.237
+          }
+        ],
+        "key": "foe:mob-nukekubi-asia",
+        "mode": "idle"
+      },
+      {
+        "role": "foe-3",
+        "standing": "img/Asia/mob-hitodama-asia.webp",
+        "changes": [
+          {
+            "t": 10,
+            "frame": 3,
+            "left": -16.8249,
+            "top": -62.4336,
+            "height": 169.228
+          },
+          {
+            "t": 225,
+            "frame": 0,
+            "left": -16.8249,
+            "top": -62.4336,
+            "height": 169.228
+          },
+          {
+            "t": 660,
+            "frame": 1,
+            "left": -16.8249,
+            "top": -62.4336,
+            "height": 169.228
+          },
+          {
+            "t": 891,
+            "frame": 2,
+            "left": -16.8249,
+            "top": -62.4336,
+            "height": 169.228
+          },
+          {
+            "t": 1163,
+            "frame": 3,
+            "left": -16.8249,
+            "top": -62.4336,
+            "height": 169.228
+          },
+          {
+            "t": 1426,
+            "frame": 0,
+            "left": -16.8249,
+            "top": -62.4336,
+            "height": 169.228
+          },
+          {
+            "t": 1860,
+            "frame": 1,
+            "left": -16.8249,
+            "top": -62.4336,
+            "height": 169.228
+          },
+          {
+            "t": 2086,
+            "frame": 2,
+            "left": -16.8249,
+            "top": -62.4336,
+            "height": 169.228
+          },
+          {
+            "t": 2390,
+            "frame": 3,
+            "left": -16.8249,
+            "top": -62.4336,
+            "height": 169.228
+          },
+          {
+            "t": 2685,
+            "frame": 0,
+            "left": -16.8249,
+            "top": -62.4336,
+            "height": 169.228
+          },
+          {
+            "t": 3078,
+            "frame": 1,
+            "left": -16.8249,
+            "top": -62.4336,
+            "height": 169.228
+          }
+        ],
+        "key": "foe:mob-hitodama-asia",
+        "mode": "idle"
+      }
+    ],
+    "zone": "asia",
+    "helper": "ryujin",
+    "errors": [],
+    "expected": [
+      "mob-kasha-asia",
+      "mob-nukekubi-asia",
+      "mob-hitodama-asia"
+    ],
+    "browser": "131.0.6778.204"
+  },
+  {
+    "elapsed": 3139,
+    "ticks": 32,
+    "maxTickGap": 191,
+    "actors": [
+      {
+        "role": "summon-jormungandr",
+        "standing": null,
+        "changes": [
+          {
+            "t": 39,
+            "frame": 2,
+            "left": -12.9077,
+            "top": -20.5237,
+            "height": 191.362
+          },
+          {
+            "t": 86,
+            "frame": 3,
+            "left": -12.9077,
+            "top": -20.5237,
+            "height": 191.362
+          },
+          {
+            "t": 364,
+            "frame": 0,
+            "left": -12.9077,
+            "top": -20.5237,
+            "height": 191.362
+          },
+          {
+            "t": 741,
+            "frame": 1,
+            "left": -12.9077,
+            "top": -20.5237,
+            "height": 191.362
+          },
+          {
+            "t": 1032,
+            "frame": 2,
+            "left": -12.9077,
+            "top": -20.5237,
+            "height": 191.362
+          },
+          {
+            "t": 1328,
+            "frame": 3,
+            "left": -12.9077,
+            "top": -20.5237,
+            "height": 191.362
+          },
+          {
+            "t": 1616,
+            "frame": 0,
+            "left": -12.9077,
+            "top": -20.5237,
+            "height": 191.362
+          },
+          {
+            "t": 1943,
+            "frame": 1,
+            "left": -12.9077,
+            "top": -20.5237,
+            "height": 191.362
+          },
+          {
+            "t": 2302,
+            "frame": 2,
+            "left": -12.9077,
+            "top": -20.5237,
+            "height": 191.362
+          },
+          {
+            "t": 2693,
+            "frame": 3,
+            "left": -12.9077,
+            "top": -20.5237,
+            "height": 191.362
+          },
+          {
+            "t": 2974,
+            "frame": 0,
+            "left": -12.9077,
+            "top": -20.5237,
+            "height": 191.362
+          }
+        ],
+        "key": "foe:boss-jormungandr-west",
+        "mode": "idle"
+      },
+      {
+        "role": "foe-1",
+        "standing": "img/West/mob-skeleton-west.webp",
+        "changes": [
+          {
+            "t": 39,
+            "frame": 0,
+            "left": -11.112,
+            "top": -51.1828,
+            "height": 157.565
+          },
+          {
+            "t": 364,
+            "frame": 1,
+            "left": -11.112,
+            "top": -51.1828,
+            "height": 157.565
+          },
+          {
+            "t": 741,
+            "frame": 2,
+            "left": -11.112,
+            "top": -51.1828,
+            "height": 157.565
+          },
+          {
+            "t": 1032,
+            "frame": 3,
+            "left": -11.112,
+            "top": -51.1828,
+            "height": 157.565
+          },
+          {
+            "t": 1328,
+            "frame": 0,
+            "left": -11.112,
+            "top": -51.1828,
+            "height": 157.565
+          },
+          {
+            "t": 1616,
+            "frame": 1,
+            "left": -11.112,
+            "top": -51.1828,
+            "height": 157.565
+          },
+          {
+            "t": 1853,
+            "frame": 2,
+            "left": -11.112,
+            "top": -51.1828,
+            "height": 157.565
+          },
+          {
+            "t": 2302,
+            "frame": 3,
+            "left": -11.112,
+            "top": -51.1828,
+            "height": 157.565
+          },
+          {
+            "t": 2475,
+            "frame": 0,
+            "left": -11.112,
+            "top": -51.1828,
+            "height": 157.565
+          },
+          {
+            "t": 2798,
+            "frame": 1,
+            "left": -11.112,
+            "top": -51.1828,
+            "height": 157.565
+          },
+          {
+            "t": 3139,
+            "frame": 2,
+            "left": -11.112,
+            "top": -51.1828,
+            "height": 157.565
+          }
+        ],
+        "key": "foe:mob-skeleton-west",
+        "mode": "idle"
+      },
+      {
+        "role": "foe-2",
+        "standing": "img/z3-events/boss-cerberus-gate-west.webp",
+        "changes": [
+          {
+            "t": 39,
+            "frame": 1,
+            "left": -3.51724,
+            "top": -59.5647,
+            "height": 143.172
+          },
+          {
+            "t": 211,
+            "frame": 2,
+            "left": -3.51724,
+            "top": -59.5647,
+            "height": 143.172
+          },
+          {
+            "t": 496,
+            "frame": 3,
+            "left": -3.51724,
+            "top": -59.5647,
+            "height": 143.172
+          },
+          {
+            "t": 741,
+            "frame": 0,
+            "left": -3.51724,
+            "top": -59.5647,
+            "height": 143.172
+          },
+          {
+            "t": 1114,
+            "frame": 1,
+            "left": -3.51724,
+            "top": -59.5647,
+            "height": 143.172
+          },
+          {
+            "t": 1395,
+            "frame": 2,
+            "left": -3.51724,
+            "top": -59.5647,
+            "height": 143.172
+          },
+          {
+            "t": 1726,
+            "frame": 3,
+            "left": -3.51724,
+            "top": -59.5647,
+            "height": 143.172
+          },
+          {
+            "t": 2132,
+            "frame": 0,
+            "left": -3.51724,
+            "top": -59.5647,
+            "height": 143.172
+          },
+          {
+            "t": 2375,
+            "frame": 1,
+            "left": -3.51724,
+            "top": -59.5647,
+            "height": 143.172
+          },
+          {
+            "t": 2693,
+            "frame": 2,
+            "left": -3.51724,
+            "top": -59.5647,
+            "height": 143.172
+          },
+          {
+            "t": 2974,
+            "frame": 3,
+            "left": -3.51724,
+            "top": -59.5647,
+            "height": 143.172
+          }
+        ],
+        "key": "foe:boss-cerberus-gate-west",
+        "mode": "idle"
+      },
+      {
+        "role": "foe-3",
+        "standing": "img/z3-events/boss-cerberus-west.webp",
+        "changes": [
+          {
+            "t": 39,
+            "frame": 3,
+            "left": -3.87518,
+            "top": -43.3146,
+            "height": 143.891
+          },
+          {
+            "t": 364,
+            "frame": 0,
+            "left": -3.87518,
+            "top": -43.3146,
+            "height": 143.891
+          },
+          {
+            "t": 741,
+            "frame": 1,
+            "left": -3.87518,
+            "top": -43.3146,
+            "height": 143.891
+          },
+          {
+            "t": 1032,
+            "frame": 2,
+            "left": -3.87518,
+            "top": -43.3146,
+            "height": 143.891
+          },
+          {
+            "t": 1328,
+            "frame": 3,
+            "left": -3.87518,
+            "top": -43.3146,
+            "height": 143.891
+          },
+          {
+            "t": 1616,
+            "frame": 0,
+            "left": -3.87518,
+            "top": -43.3146,
+            "height": 143.891
+          },
+          {
+            "t": 1906,
+            "frame": 1,
+            "left": -3.87518,
+            "top": -43.3146,
+            "height": 143.891
+          },
+          {
+            "t": 2302,
+            "frame": 2,
+            "left": -3.87518,
+            "top": -43.3146,
+            "height": 143.891
+          },
+          {
+            "t": 2513,
+            "frame": 3,
+            "left": -3.87518,
+            "top": -43.3146,
+            "height": 143.891
+          },
+          {
+            "t": 2798,
+            "frame": 0,
+            "left": -3.87518,
+            "top": -43.3146,
+            "height": 143.891
+          },
+          {
+            "t": 3139,
+            "frame": 1,
+            "left": -3.87518,
+            "top": -43.3146,
+            "height": 143.891
+          }
+        ],
+        "key": "foe:boss-cerberus-west",
+        "mode": "idle"
+      }
+    ],
+    "zone": "west",
+    "helper": "jormungandr",
+    "errors": [],
+    "expected": [
+      "mob-skeleton-west",
+      "boss-cerberus-gate-west",
+      "boss-cerberus-west"
+    ],
+    "browser": "131.0.6778.204"
+  },
+  {
+    "elapsed": 3106,
+    "ticks": 31,
+    "maxTickGap": 193,
+    "actors": [
+      {
+        "role": "summon-lupin",
+        "standing": null,
+        "changes": [
+          {
+            "t": 5,
+            "frame": 2,
+            "left": -9.89363,
+            "top": -14.953,
+            "height": 96.631
+          },
+          {
+            "t": 462,
+            "frame": 3,
+            "left": -9.89363,
+            "top": -14.953,
+            "height": 96.631
+          },
+          {
+            "t": 714,
+            "frame": 0,
+            "left": -9.89363,
+            "top": -14.953,
+            "height": 96.631
+          },
+          {
+            "t": 1065,
+            "frame": 1,
+            "left": -9.89363,
+            "top": -14.953,
+            "height": 96.631
+          },
+          {
+            "t": 1220,
+            "frame": 2,
+            "left": -9.89363,
+            "top": -14.953,
+            "height": 96.631
+          },
+          {
+            "t": 1590,
+            "frame": 3,
+            "left": -9.89363,
+            "top": -14.953,
+            "height": 96.631
+          },
+          {
+            "t": 1865,
+            "frame": 0,
+            "left": -9.89363,
+            "top": -14.953,
+            "height": 96.631
+          },
+          {
+            "t": 2211,
+            "frame": 1,
+            "left": -9.89363,
+            "top": -14.953,
+            "height": 96.631
+          },
+          {
+            "t": 2460,
+            "frame": 2,
+            "left": -9.89363,
+            "top": -14.953,
+            "height": 96.631
+          },
+          {
+            "t": 2816,
+            "frame": 3,
+            "left": -9.89363,
+            "top": -14.953,
+            "height": 96.631
+          },
+          {
+            "t": 3045,
+            "frame": 0,
+            "left": -9.89363,
+            "top": -14.953,
+            "height": 96.631
+          }
+        ],
+        "key": "foe:char-lupin",
+        "mode": "idle"
+      },
+      {
+        "role": "foe-1",
+        "standing": "img/z3-events/boss-loki-west.webp",
+        "changes": [
+          {
+            "t": 5,
+            "frame": 1,
+            "left": -6.20895,
+            "top": -43.456,
+            "height": 148.674
+          },
+          {
+            "t": 237,
+            "frame": 2,
+            "left": -6.20895,
+            "top": -43.456,
+            "height": 148.674
+          },
+          {
+            "t": 555,
+            "frame": 3,
+            "left": -6.20895,
+            "top": -43.456,
+            "height": 148.674
+          },
+          {
+            "t": 858,
+            "frame": 0,
+            "left": -6.20895,
+            "top": -43.456,
+            "height": 148.674
+          },
+          {
+            "t": 1220,
+            "frame": 1,
+            "left": -6.20895,
+            "top": -43.456,
+            "height": 148.674
+          },
+          {
+            "t": 1590,
+            "frame": 2,
+            "left": -6.20895,
+            "top": -43.456,
+            "height": 148.674
+          },
+          {
+            "t": 1865,
+            "frame": 3,
+            "left": -6.20895,
+            "top": -43.456,
+            "height": 148.674
+          },
+          {
+            "t": 2211,
+            "frame": 0,
+            "left": -6.20895,
+            "top": -43.456,
+            "height": 148.674
+          },
+          {
+            "t": 2460,
+            "frame": 1,
+            "left": -6.20895,
+            "top": -43.456,
+            "height": 148.674
+          },
+          {
+            "t": 2816,
+            "frame": 2,
+            "left": -6.20895,
+            "top": -43.456,
+            "height": 148.674
+          },
+          {
+            "t": 3045,
+            "frame": 3,
+            "left": -6.20895,
+            "top": -43.456,
+            "height": 148.674
+          }
+        ],
+        "key": "foe:boss-loki-west",
+        "mode": "idle"
+      },
+      {
+        "role": "foe-2",
+        "standing": "img/z4-events/boss-phantom404-cyberhell.webp",
+        "changes": [
+          {
+            "t": 5,
+            "frame": 1,
+            "left": -8.74974,
+            "top": -67.517,
+            "height": 152.586
+          },
+          {
+            "t": 165,
+            "frame": 2,
+            "left": -8.74974,
+            "top": -67.517,
+            "height": 152.586
+          },
+          {
+            "t": 524,
+            "frame": 3,
+            "left": -8.74974,
+            "top": -67.517,
+            "height": 152.586
+          },
+          {
+            "t": 858,
+            "frame": 0,
+            "left": -8.74974,
+            "top": -67.517,
+            "height": 152.586
+          },
+          {
+            "t": 1220,
+            "frame": 1,
+            "left": -8.74974,
+            "top": -67.517,
+            "height": 152.586
+          },
+          {
+            "t": 1427,
+            "frame": 2,
+            "left": -8.74974,
+            "top": -67.517,
+            "height": 152.586
+          },
+          {
+            "t": 1865,
+            "frame": 3,
+            "left": -8.74974,
+            "top": -67.517,
+            "height": 152.586
+          },
+          {
+            "t": 2018,
+            "frame": 0,
+            "left": -8.74974,
+            "top": -67.517,
+            "height": 152.586
+          },
+          {
+            "t": 2395,
+            "frame": 1,
+            "left": -8.74974,
+            "top": -67.517,
+            "height": 152.586
+          },
+          {
+            "t": 2641,
+            "frame": 2,
+            "left": -8.74974,
+            "top": -67.517,
+            "height": 152.586
+          },
+          {
+            "t": 3045,
+            "frame": 3,
+            "left": -8.74974,
+            "top": -67.517,
+            "height": 152.586
+          }
+        ],
+        "key": "foe:boss-phantom404-cyberhell",
+        "mode": "idle"
+      },
+      {
+        "role": "foe-3",
+        "standing": "img/z2-events/boss-wukong-clone-asia.webp",
+        "changes": [
+          {
+            "t": 5,
+            "frame": 0,
+            "left": -13.5811,
+            "top": -86.031,
+            "height": 161.074
+          },
+          {
+            "t": 165,
+            "frame": 1,
+            "left": -13.5811,
+            "top": -86.031,
+            "height": 161.074
+          },
+          {
+            "t": 462,
+            "frame": 2,
+            "left": -13.5811,
+            "top": -86.031,
+            "height": 161.074
+          },
+          {
+            "t": 858,
+            "frame": 3,
+            "left": -13.5811,
+            "top": -86.031,
+            "height": 161.074
+          },
+          {
+            "t": 1065,
+            "frame": 0,
+            "left": -13.5811,
+            "top": -86.031,
+            "height": 161.074
+          },
+          {
+            "t": 1427,
+            "frame": 1,
+            "left": -13.5811,
+            "top": -86.031,
+            "height": 161.074
+          },
+          {
+            "t": 1652,
+            "frame": 2,
+            "left": -13.5811,
+            "top": -86.031,
+            "height": 161.074
+          },
+          {
+            "t": 1968,
+            "frame": 3,
+            "left": -13.5811,
+            "top": -86.031,
+            "height": 161.074
+          },
+          {
+            "t": 2395,
+            "frame": 0,
+            "left": -13.5811,
+            "top": -86.031,
+            "height": 161.074
+          },
+          {
+            "t": 2641,
+            "frame": 1,
+            "left": -13.5811,
+            "top": -86.031,
+            "height": 161.074
+          },
+          {
+            "t": 2913,
+            "frame": 2,
+            "left": -13.5811,
+            "top": -86.031,
+            "height": 161.074
+          }
+        ],
+        "key": "foe:boss-wukong-clone-asia",
+        "mode": "idle"
+      }
+    ],
+    "zone": "west",
+    "helper": "lupin",
+    "errors": [],
+    "expected": [
+      "boss-loki-west",
+      "boss-phantom404-cyberhell",
+      "boss-wukong-clone-asia"
+    ],
+    "browser": "131.0.6778.204"
+  },
+  {
+    "elapsed": 3201,
+    "ticks": 31,
+    "maxTickGap": 233,
+    "actors": [
+      {
+        "role": "foe-1",
+        "standing": "img/story-sig/boss-frontier-th-signal-idle.webp",
+        "changes": [
+          {
+            "t": 51,
+            "frame": 1,
+            "left": -21.8194,
+            "top": -91.2333,
+            "height": 179.479
+          },
+          {
+            "t": 270,
+            "frame": 2,
+            "left": -21.8194,
+            "top": -91.2333,
+            "height": 179.479
+          },
+          {
+            "t": 583,
+            "frame": 3,
+            "left": -21.8194,
+            "top": -91.2333,
+            "height": 179.479
+          },
+          {
+            "t": 833,
+            "frame": 0,
+            "left": -21.8194,
+            "top": -91.2333,
+            "height": 179.479
+          },
+          {
+            "t": 1215,
+            "frame": 1,
+            "left": -21.8194,
+            "top": -91.2333,
+            "height": 179.479
+          },
+          {
+            "t": 1446,
+            "frame": 2,
+            "left": -21.8194,
+            "top": -91.2333,
+            "height": 179.479
+          },
+          {
+            "t": 1735,
+            "frame": 3,
+            "left": -21.8194,
+            "top": -91.2333,
+            "height": 179.479
+          },
+          {
+            "t": 2073,
+            "frame": 0,
+            "left": -21.8194,
+            "top": -91.2333,
+            "height": 179.479
+          },
+          {
+            "t": 2477,
+            "frame": 1,
+            "left": -21.8194,
+            "top": -91.2333,
+            "height": 179.479
+          },
+          {
+            "t": 2713,
+            "frame": 2,
+            "left": -21.8194,
+            "top": -91.2333,
+            "height": 179.479
+          },
+          {
+            "t": 2953,
+            "frame": 3,
+            "left": -21.8194,
+            "top": -91.2333,
+            "height": 179.479
+          }
+        ],
+        "key": "foe:boss-frontier-th-signal-idle",
+        "mode": "idle"
+      },
+      {
+        "role": "foe-2",
+        "standing": "img/story-sig/boss-frontier-asia-signal-idle.webp",
+        "changes": [
+          {
+            "t": 51,
+            "frame": 3,
+            "left": -27.9588,
+            "top": -102.352,
+            "height": 191.25
+          },
+          {
+            "t": 270,
+            "frame": 0,
+            "left": -27.9588,
+            "top": -102.352,
+            "height": 191.25
+          },
+          {
+            "t": 583,
+            "frame": 1,
+            "left": -27.9588,
+            "top": -102.352,
+            "height": 191.25
+          },
+          {
+            "t": 833,
+            "frame": 2,
+            "left": -27.9588,
+            "top": -102.352,
+            "height": 191.25
+          },
+          {
+            "t": 1215,
+            "frame": 3,
+            "left": -27.9588,
+            "top": -102.352,
+            "height": 191.25
+          },
+          {
+            "t": 1446,
+            "frame": 0,
+            "left": -27.9588,
+            "top": -102.352,
+            "height": 191.25
+          },
+          {
+            "t": 1793,
+            "frame": 1,
+            "left": -27.9588,
+            "top": -102.352,
+            "height": 191.25
+          },
+          {
+            "t": 2073,
+            "frame": 2,
+            "left": -27.9588,
+            "top": -102.352,
+            "height": 191.25
+          },
+          {
+            "t": 2477,
+            "frame": 3,
+            "left": -27.9588,
+            "top": -102.352,
+            "height": 191.25
+          },
+          {
+            "t": 2713,
+            "frame": 0,
+            "left": -27.9588,
+            "top": -102.352,
+            "height": 191.25
+          },
+          {
+            "t": 3019,
+            "frame": 1,
+            "left": -27.9588,
+            "top": -102.352,
+            "height": 191.25
+          }
+        ],
+        "key": "foe:boss-frontier-asia-signal-idle",
+        "mode": "idle"
+      },
+      {
+        "role": "foe-3",
+        "standing": "img/story-sig/boss-frontier-west-signal-idle.webp",
+        "changes": [
+          {
+            "t": 51,
+            "frame": 3,
+            "left": -21.8187,
+            "top": -91.237,
+            "height": 179.479
+          },
+          {
+            "t": 270,
+            "frame": 0,
+            "left": -21.8187,
+            "top": -91.237,
+            "height": 179.479
+          },
+          {
+            "t": 583,
+            "frame": 1,
+            "left": -21.8187,
+            "top": -91.237,
+            "height": 179.479
+          },
+          {
+            "t": 833,
+            "frame": 2,
+            "left": -21.8187,
+            "top": -91.237,
+            "height": 179.479
+          },
+          {
+            "t": 1215,
+            "frame": 3,
+            "left": -21.8187,
+            "top": -91.237,
+            "height": 179.479
+          },
+          {
+            "t": 1446,
+            "frame": 0,
+            "left": -21.8187,
+            "top": -91.237,
+            "height": 179.479
+          },
+          {
+            "t": 1793,
+            "frame": 1,
+            "left": -21.8187,
+            "top": -91.237,
+            "height": 179.479
+          },
+          {
+            "t": 2073,
+            "frame": 2,
+            "left": -21.8187,
+            "top": -91.237,
+            "height": 179.479
+          },
+          {
+            "t": 2477,
+            "frame": 3,
+            "left": -21.8187,
+            "top": -91.237,
+            "height": 179.479
+          },
+          {
+            "t": 2713,
+            "frame": 0,
+            "left": -21.8187,
+            "top": -91.237,
+            "height": 179.479
+          },
+          {
+            "t": 3019,
+            "frame": 1,
+            "left": -21.8187,
+            "top": -91.237,
+            "height": 179.479
+          }
+        ],
+        "key": "foe:boss-frontier-west-signal-idle",
+        "mode": "idle"
+      }
+    ],
+    "zone": "west",
+    "helper": null,
+    "errors": [],
+    "expected": [
+      "boss-frontier-th-signal-idle",
+      "boss-frontier-asia-signal-idle",
+      "boss-frontier-west-signal-idle"
+    ],
+    "browser": "131.0.6778.204"
+  },
+  {
+    "elapsed": 3121,
+    "ticks": 35,
+    "maxTickGap": 173,
+    "actors": [
+      {
+        "role": "foe-1",
+        "standing": "img/z4-events/col-s1.webp",
+        "changes": [
+          {
+            "t": 21,
+            "frame": 0,
+            "left": -29.5194,
+            "top": -81.8956,
+            "height": 160.965
+          },
+          {
+            "t": 40,
+            "frame": 1,
+            "left": -29.5194,
+            "top": -81.8956,
+            "height": 160.965
+          },
+          {
+            "t": 427,
+            "frame": 2,
+            "left": -29.5194,
+            "top": -81.8956,
+            "height": 160.965
+          },
+          {
+            "t": 641,
+            "frame": 3,
+            "left": -29.5194,
+            "top": -81.8956,
+            "height": 160.965
+          },
+          {
+            "t": 1072,
+            "frame": 0,
+            "left": -29.5194,
+            "top": -81.8956,
+            "height": 160.965
+          },
+          {
+            "t": 1310,
+            "frame": 1,
+            "left": -29.5194,
+            "top": -81.8956,
+            "height": 160.965
+          },
+          {
+            "t": 1542,
+            "frame": 2,
+            "left": -29.5194,
+            "top": -81.8956,
+            "height": 160.965
+          },
+          {
+            "t": 2001,
+            "frame": 3,
+            "left": -29.5194,
+            "top": -81.8956,
+            "height": 160.965
+          },
+          {
+            "t": 2201,
+            "frame": 0,
+            "left": -29.5194,
+            "top": -81.8956,
+            "height": 160.965
+          },
+          {
+            "t": 2550,
+            "frame": 1,
+            "left": -29.5194,
+            "top": -81.8956,
+            "height": 160.965
+          },
+          {
+            "t": 2868,
+            "frame": 2,
+            "left": -29.5194,
+            "top": -81.8956,
+            "height": 160.965
+          },
+          {
+            "t": 3121,
+            "frame": 3,
+            "left": -29.5194,
+            "top": -81.8956,
+            "height": 160.965
+          }
+        ],
+        "key": "foe:col-s1",
+        "mode": "idle"
+      },
+      {
+        "role": "foe-2",
+        "standing": "img/z4-events/col-s2.webp",
+        "changes": [
+          {
+            "t": 21,
+            "frame": 0,
+            "left": -18.9725,
+            "top": -62.8718,
+            "height": 139.764
+          },
+          {
+            "t": 40,
+            "frame": 1,
+            "left": -18.9725,
+            "top": -62.8718,
+            "height": 139.764
+          },
+          {
+            "t": 427,
+            "frame": 2,
+            "left": -18.9725,
+            "top": -62.8718,
+            "height": 139.764
+          },
+          {
+            "t": 641,
+            "frame": 3,
+            "left": -18.9725,
+            "top": -62.8718,
+            "height": 139.764
+          },
+          {
+            "t": 1072,
+            "frame": 0,
+            "left": -18.9725,
+            "top": -62.8718,
+            "height": 139.764
+          },
+          {
+            "t": 1310,
+            "frame": 1,
+            "left": -18.9725,
+            "top": -62.8718,
+            "height": 139.764
+          },
+          {
+            "t": 1542,
+            "frame": 2,
+            "left": -18.9725,
+            "top": -62.8718,
+            "height": 139.764
+          },
+          {
+            "t": 2001,
+            "frame": 3,
+            "left": -18.9725,
+            "top": -62.8718,
+            "height": 139.764
+          },
+          {
+            "t": 2201,
+            "frame": 0,
+            "left": -18.9725,
+            "top": -62.8718,
+            "height": 139.764
+          },
+          {
+            "t": 2550,
+            "frame": 1,
+            "left": -18.9725,
+            "top": -62.8718,
+            "height": 139.764
+          },
+          {
+            "t": 2868,
+            "frame": 2,
+            "left": -18.9725,
+            "top": -62.8718,
+            "height": 139.764
+          },
+          {
+            "t": 3121,
+            "frame": 3,
+            "left": -18.9725,
+            "top": -62.8718,
+            "height": 139.764
+          }
+        ],
+        "key": "foe:col-s2",
+        "mode": "idle"
+      },
+      {
+        "role": "foe-3",
+        "standing": "img/z4-events/col-s3.webp",
+        "changes": [
+          {
+            "t": 21,
+            "frame": 0,
+            "left": -30.8735,
+            "top": -82.8847,
+            "height": 160.946
+          },
+          {
+            "t": 40,
+            "frame": 1,
+            "left": -30.8735,
+            "top": -82.8847,
+            "height": 160.946
+          },
+          {
+            "t": 427,
+            "frame": 2,
+            "left": -30.8735,
+            "top": -82.8847,
+            "height": 160.946
+          },
+          {
+            "t": 641,
+            "frame": 3,
+            "left": -30.8735,
+            "top": -82.8847,
+            "height": 160.946
+          },
+          {
+            "t": 1072,
+            "frame": 0,
+            "left": -30.8735,
+            "top": -82.8847,
+            "height": 160.946
+          },
+          {
+            "t": 1310,
+            "frame": 1,
+            "left": -30.8735,
+            "top": -82.8847,
+            "height": 160.946
+          },
+          {
+            "t": 1542,
+            "frame": 2,
+            "left": -30.8735,
+            "top": -82.8847,
+            "height": 160.946
+          },
+          {
+            "t": 2001,
+            "frame": 3,
+            "left": -30.8735,
+            "top": -82.8847,
+            "height": 160.946
+          },
+          {
+            "t": 2201,
+            "frame": 0,
+            "left": -30.8735,
+            "top": -82.8847,
+            "height": 160.946
+          },
+          {
+            "t": 2550,
+            "frame": 1,
+            "left": -30.8735,
+            "top": -82.8847,
+            "height": 160.946
+          },
+          {
+            "t": 2868,
+            "frame": 2,
+            "left": -30.8735,
+            "top": -82.8847,
+            "height": 160.946
+          },
+          {
+            "t": 3121,
+            "frame": 3,
+            "left": -30.8735,
+            "top": -82.8847,
+            "height": 160.946
+          }
+        ],
+        "key": "foe:col-s3",
+        "mode": "idle"
+      },
+      {
+        "role": "foe-4",
+        "standing": "img/z4-events/col-s6.webp",
+        "changes": [
+          {
+            "t": 21,
+            "frame": 0,
+            "left": -29.445,
+            "top": -76.1839,
+            "height": 153.292
+          },
+          {
+            "t": 40,
+            "frame": 1,
+            "left": -29.445,
+            "top": -76.1839,
+            "height": 153.292
+          },
+          {
+            "t": 427,
+            "frame": 2,
+            "left": -29.445,
+            "top": -76.1839,
+            "height": 153.292
+          },
+          {
+            "t": 641,
+            "frame": 3,
+            "left": -29.445,
+            "top": -76.1839,
+            "height": 153.292
+          },
+          {
+            "t": 1072,
+            "frame": 0,
+            "left": -29.445,
+            "top": -76.1839,
+            "height": 153.292
+          },
+          {
+            "t": 1310,
+            "frame": 1,
+            "left": -29.445,
+            "top": -76.1839,
+            "height": 153.292
+          },
+          {
+            "t": 1542,
+            "frame": 2,
+            "left": -29.445,
+            "top": -76.1839,
+            "height": 153.292
+          },
+          {
+            "t": 2001,
+            "frame": 3,
+            "left": -29.445,
+            "top": -76.1839,
+            "height": 153.292
+          },
+          {
+            "t": 2201,
+            "frame": 0,
+            "left": -29.445,
+            "top": -76.1839,
+            "height": 153.292
+          },
+          {
+            "t": 2550,
+            "frame": 1,
+            "left": -29.445,
+            "top": -76.1839,
+            "height": 153.292
+          },
+          {
+            "t": 2868,
+            "frame": 2,
+            "left": -29.445,
+            "top": -76.1839,
+            "height": 153.292
+          },
+          {
+            "t": 3121,
+            "frame": 3,
+            "left": -29.445,
+            "top": -76.1839,
+            "height": 153.292
+          }
+        ],
+        "key": "foe:col-s6",
+        "mode": "idle"
+      }
+    ],
+    "zone": "cyberhell",
+    "helper": null,
+    "errors": [],
+    "expected": [
+      "col-s1",
+      "col-s2",
+      "col-s3",
+      "col-s6"
+    ],
+    "browser": "131.0.6778.204"
+  },
+  {
+    "elapsed": 3186,
+    "ticks": 37,
+    "maxTickGap": 167,
+    "actors": [
+      {
+        "role": "guide",
+        "standing": null,
+        "changes": [
+          {
+            "t": 167,
+            "frame": 1,
+            "left": -11.162,
+            "top": -17.3384,
+            "height": 123.404
+          },
+          {
+            "t": 402,
+            "frame": 2,
+            "left": -11.162,
+            "top": -17.3384,
+            "height": 123.404
+          },
+          {
+            "t": 499,
+            "frame": 3,
+            "left": -11.162,
+            "top": -17.3384,
+            "height": 123.404
+          },
+          {
+            "t": 928,
+            "frame": 0,
+            "left": -11.162,
+            "top": -17.3384,
+            "height": 123.404
+          },
+          {
+            "t": 1266,
+            "frame": 1,
+            "left": -11.162,
+            "top": -17.3384,
+            "height": 123.404
+          },
+          {
+            "t": 1639,
+            "frame": 2,
+            "left": -11.162,
+            "top": -17.3384,
+            "height": 123.404
+          },
+          {
+            "t": 1761,
+            "frame": 3,
+            "left": -11.162,
+            "top": -17.3384,
+            "height": 123.404
+          },
+          {
+            "t": 1975,
+            "frame": 0,
+            "left": -11.162,
+            "top": -17.3384,
+            "height": 123.404
+          },
+          {
+            "t": 2430,
+            "frame": 1,
+            "left": -11.162,
+            "top": -17.3384,
+            "height": 123.404
+          },
+          {
+            "t": 2754,
+            "frame": 2,
+            "left": -11.162,
+            "top": -17.3384,
+            "height": 123.404
+          },
+          {
+            "t": 2903,
+            "frame": 3,
+            "left": -11.162,
+            "top": -17.3384,
+            "height": 123.404
+          },
+          {
+            "t": 3186,
+            "frame": 0,
+            "left": -11.162,
+            "top": -17.3384,
+            "height": 123.404
+          }
+        ],
+        "key": "guide:home67",
+        "mode": "idle"
+      },
+      {
+        "role": "foe-1",
+        "standing": "img/CyberHell/mob-bot-cyberhell.webp",
+        "changes": [
+          {
+            "t": 167,
+            "frame": 0,
+            "left": -11.1512,
+            "top": -51.6882,
+            "height": 157.865
+          },
+          {
+            "t": 209,
+            "frame": 1,
+            "left": -11.1512,
+            "top": -51.6882,
+            "height": 157.865
+          },
+          {
+            "t": 499,
+            "frame": 2,
+            "left": -11.1512,
+            "top": -51.6882,
+            "height": 157.865
+          },
+          {
+            "t": 928,
+            "frame": 3,
+            "left": -11.1512,
+            "top": -51.6882,
+            "height": 157.865
+          },
+          {
+            "t": 1139,
+            "frame": 0,
+            "left": -11.1512,
+            "top": -51.6882,
+            "height": 157.865
+          },
+          {
+            "t": 1466,
+            "frame": 1,
+            "left": -11.1512,
+            "top": -51.6882,
+            "height": 157.865
+          },
+          {
+            "t": 1761,
+            "frame": 2,
+            "left": -11.1512,
+            "top": -51.6882,
+            "height": 157.865
+          },
+          {
+            "t": 2130,
+            "frame": 3,
+            "left": -11.1512,
+            "top": -51.6882,
+            "height": 157.865
+          },
+          {
+            "t": 2430,
+            "frame": 0,
+            "left": -11.1512,
+            "top": -51.6882,
+            "height": 157.865
+          },
+          {
+            "t": 2670,
+            "frame": 1,
+            "left": -11.1512,
+            "top": -51.6882,
+            "height": 157.865
+          },
+          {
+            "t": 3034,
+            "frame": 2,
+            "left": -11.1512,
+            "top": -51.6882,
+            "height": 157.865
+          }
+        ],
+        "key": "foe:mob-bot-cyberhell",
+        "mode": "idle"
+      },
+      {
+        "role": "foe-2",
+        "standing": "img/CyberHell/mob-bug-cyberhell.webp",
+        "changes": [
+          {
+            "t": 167,
+            "frame": 0,
+            "left": -16.6581,
+            "top": -61.8776,
+            "height": 168.879
+          },
+          {
+            "t": 209,
+            "frame": 1,
+            "left": -16.6581,
+            "top": -61.8776,
+            "height": 168.879
+          },
+          {
+            "t": 499,
+            "frame": 2,
+            "left": -16.6581,
+            "top": -61.8776,
+            "height": 168.879
+          },
+          {
+            "t": 928,
+            "frame": 3,
+            "left": -16.6581,
+            "top": -61.8776,
+            "height": 168.879
+          },
+          {
+            "t": 1139,
+            "frame": 0,
+            "left": -16.6581,
+            "top": -61.8776,
+            "height": 168.879
+          },
+          {
+            "t": 1466,
+            "frame": 1,
+            "left": -16.6581,
+            "top": -61.8776,
+            "height": 168.879
+          },
+          {
+            "t": 1761,
+            "frame": 2,
+            "left": -16.6581,
+            "top": -61.8776,
+            "height": 168.879
+          },
+          {
+            "t": 2130,
+            "frame": 3,
+            "left": -16.6581,
+            "top": -61.8776,
+            "height": 168.879
+          },
+          {
+            "t": 2430,
+            "frame": 0,
+            "left": -16.6581,
+            "top": -61.8776,
+            "height": 168.879
+          },
+          {
+            "t": 2670,
+            "frame": 1,
+            "left": -16.6581,
+            "top": -61.8776,
+            "height": 168.879
+          },
+          {
+            "t": 3034,
+            "frame": 2,
+            "left": -16.6581,
+            "top": -61.8776,
+            "height": 168.879
+          }
+        ],
+        "key": "foe:mob-bug-cyberhell",
+        "mode": "idle"
+      },
+      {
+        "role": "foe-3",
+        "standing": "img/CyberHell/mob-worm-cyberhell.webp",
+        "changes": [
+          {
+            "t": 167,
+            "frame": 3,
+            "left": -11.1512,
+            "top": -68.9225,
+            "height": 157.865
+          },
+          {
+            "t": 209,
+            "frame": 0,
+            "left": -11.1512,
+            "top": -68.9225,
+            "height": 157.865
+          },
+          {
+            "t": 576,
+            "frame": 1,
+            "left": -11.1512,
+            "top": -68.9225,
+            "height": 157.865
+          },
+          {
+            "t": 928,
+            "frame": 2,
+            "left": -11.1512,
+            "top": -68.9225,
+            "height": 157.865
+          },
+          {
+            "t": 1139,
+            "frame": 3,
+            "left": -11.1512,
+            "top": -68.9225,
+            "height": 157.865
+          },
+          {
+            "t": 1466,
+            "frame": 0,
+            "left": -11.1512,
+            "top": -68.9225,
+            "height": 157.865
+          },
+          {
+            "t": 1761,
+            "frame": 1,
+            "left": -11.1512,
+            "top": -68.9225,
+            "height": 157.865
+          },
+          {
+            "t": 2130,
+            "frame": 2,
+            "left": -11.1512,
+            "top": -68.9225,
+            "height": 157.865
+          },
+          {
+            "t": 2430,
+            "frame": 3,
+            "left": -11.1512,
+            "top": -68.9225,
+            "height": 157.865
+          },
+          {
+            "t": 2670,
+            "frame": 0,
+            "left": -11.1512,
+            "top": -68.9225,
+            "height": 157.865
+          },
+          {
+            "t": 3034,
+            "frame": 1,
+            "left": -11.1512,
+            "top": -68.9225,
+            "height": 157.865
+          }
+        ],
+        "key": "foe:mob-worm-cyberhell",
+        "mode": "idle"
+      }
+    ],
+    "zone": "cyberhell",
+    "helper": null,
+    "errors": [],
+    "expected": [
+      "mob-bot-cyberhell",
+      "mob-bug-cyberhell",
+      "mob-worm-cyberhell"
+    ],
+    "browser": "131.0.6778.204"
+  },
+  {
+    "elapsed": 3134,
+    "ticks": 39,
+    "maxTickGap": 156,
+    "actors": [
+      {
+        "role": "foe-1",
+        "standing": "img/CyberHell/mob-cyber-guard-cyberhell.webp",
+        "changes": [
+          {
+            "t": 17,
+            "frame": 1,
+            "left": -11.883,
+            "top": -70.1007,
+            "height": 159.35
+          },
+          {
+            "t": 320,
+            "frame": 2,
+            "left": -11.883,
+            "top": -70.1007,
+            "height": 159.35
+          },
+          {
+            "t": 691,
+            "frame": 3,
+            "left": -11.883,
+            "top": -70.1007,
+            "height": 159.35
+          },
+          {
+            "t": 921,
+            "frame": 0,
+            "left": -11.883,
+            "top": -70.1007,
+            "height": 159.35
+          },
+          {
+            "t": 1232,
+            "frame": 1,
+            "left": -11.883,
+            "top": -70.1007,
+            "height": 159.35
+          },
+          {
+            "t": 1546,
+            "frame": 2,
+            "left": -11.883,
+            "top": -70.1007,
+            "height": 159.35
+          },
+          {
+            "t": 1854,
+            "frame": 3,
+            "left": -11.883,
+            "top": -70.1007,
+            "height": 159.35
+          },
+          {
+            "t": 2152,
+            "frame": 0,
+            "left": -11.883,
+            "top": -70.1007,
+            "height": 159.35
+          },
+          {
+            "t": 2459,
+            "frame": 1,
+            "left": -11.883,
+            "top": -70.1007,
+            "height": 159.35
+          },
+          {
+            "t": 2845,
+            "frame": 2,
+            "left": -11.883,
+            "top": -70.1007,
+            "height": 159.35
+          },
+          {
+            "t": 3134,
+            "frame": 3,
+            "left": -11.883,
+            "top": -70.1007,
+            "height": 159.35
+          }
+        ],
+        "key": "foe:mob-cyber-guard-cyberhell",
+        "mode": "idle"
+      },
+      {
+        "role": "foe-2",
+        "standing": "img/CyberHell/mob-cyber-lancer-cyberhell.webp",
+        "changes": [
+          {
+            "t": 17,
+            "frame": 0,
+            "left": -14.4489,
+            "top": -74.7345,
+            "height": 164.252
+          },
+          {
+            "t": 320,
+            "frame": 1,
+            "left": -14.4489,
+            "top": -74.7345,
+            "height": 164.252
+          },
+          {
+            "t": 691,
+            "frame": 2,
+            "left": -14.4489,
+            "top": -74.7345,
+            "height": 164.252
+          },
+          {
+            "t": 921,
+            "frame": 3,
+            "left": -14.4489,
+            "top": -74.7345,
+            "height": 164.252
+          },
+          {
+            "t": 1209,
+            "frame": 0,
+            "left": -14.4489,
+            "top": -74.7345,
+            "height": 164.252
+          },
+          {
+            "t": 1678,
+            "frame": 1,
+            "left": -14.4489,
+            "top": -74.7345,
+            "height": 164.252
+          },
+          {
+            "t": 1854,
+            "frame": 2,
+            "left": -14.4489,
+            "top": -74.7345,
+            "height": 164.252
+          },
+          {
+            "t": 2152,
+            "frame": 3,
+            "left": -14.4489,
+            "top": -74.7345,
+            "height": 164.252
+          },
+          {
+            "t": 2459,
+            "frame": 0,
+            "left": -14.4489,
+            "top": -74.7345,
+            "height": 164.252
+          },
+          {
+            "t": 2845,
+            "frame": 1,
+            "left": -14.4489,
+            "top": -74.7345,
+            "height": 164.252
+          },
+          {
+            "t": 3134,
+            "frame": 2,
+            "left": -14.4489,
+            "top": -74.7345,
+            "height": 164.252
+          }
+        ],
+        "key": "foe:mob-cyber-lancer-cyberhell",
+        "mode": "idle"
+      },
+      {
+        "role": "foe-3",
+        "standing": "img/CyberHell/mob-cyber-brute-cyberhell.webp",
+        "changes": [
+          {
+            "t": 17,
+            "frame": 1,
+            "left": -19.5099,
+            "top": -84.5202,
+            "height": 174.603
+          },
+          {
+            "t": 320,
+            "frame": 2,
+            "left": -19.5099,
+            "top": -84.5202,
+            "height": 174.603
+          },
+          {
+            "t": 691,
+            "frame": 3,
+            "left": -19.5099,
+            "top": -84.5202,
+            "height": 174.603
+          },
+          {
+            "t": 921,
+            "frame": 0,
+            "left": -19.5099,
+            "top": -84.5202,
+            "height": 174.603
+          },
+          {
+            "t": 1232,
+            "frame": 1,
+            "left": -19.5099,
+            "top": -84.5202,
+            "height": 174.603
+          },
+          {
+            "t": 1546,
+            "frame": 2,
+            "left": -19.5099,
+            "top": -84.5202,
+            "height": 174.603
+          },
+          {
+            "t": 1854,
+            "frame": 3,
+            "left": -19.5099,
+            "top": -84.5202,
+            "height": 174.603
+          },
+          {
+            "t": 2152,
+            "frame": 0,
+            "left": -19.5099,
+            "top": -84.5202,
+            "height": 174.603
+          },
+          {
+            "t": 2459,
+            "frame": 1,
+            "left": -19.5099,
+            "top": -84.5202,
+            "height": 174.603
+          },
+          {
+            "t": 2845,
+            "frame": 2,
+            "left": -19.5099,
+            "top": -84.5202,
+            "height": 174.603
+          },
+          {
+            "t": 3134,
+            "frame": 3,
+            "left": -19.5099,
+            "top": -84.5202,
+            "height": 174.603
+          }
+        ],
+        "key": "foe:mob-cyber-brute-cyberhell",
+        "mode": "idle"
+      }
+    ],
+    "zone": "cyberhell",
+    "helper": null,
+    "errors": [],
+    "expected": [
+      "mob-cyber-guard-cyberhell",
+      "mob-cyber-lancer-cyberhell",
+      "mob-cyber-brute-cyberhell"
+    ],
+    "browser": "131.0.6778.204"
+  }
+]

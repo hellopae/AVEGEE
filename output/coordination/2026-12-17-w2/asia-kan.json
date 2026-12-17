@@ -1,0 +1,121 @@
+{
+  "name": "asia-kan",
+  "browser": "131.0.6778.204",
+  "zone": "asia",
+  "foe": "mob-kasha-asia",
+  "command": "crew:kan",
+  "initial": [
+    "asia:kan",
+    [
+      "asia:kan",
+      "you",
+      "foe-1",
+      "foe-1"
+    ],
+    [
+      [
+        "crew:kan",
+        false
+      ],
+      [
+        "tea",
+        true
+      ],
+      [
+        "health",
+        true
+      ],
+      [
+        "holyWater",
+        true
+      ],
+      [
+        "food",
+        true
+      ]
+    ]
+  ],
+  "stepMs": 55,
+  "frames": [
+    {
+      "time": 55,
+      "key": "crew:asia:kan",
+      "mode": "cast",
+      "frame": 0,
+      "box": [
+        1.01614,
+        -17.4008,
+        74.0536,
+        98.7381
+      ]
+    },
+    {
+      "time": 1265,
+      "key": "crew:asia:kan",
+      "mode": "cast",
+      "frame": 1,
+      "box": [
+        1.01614,
+        -17.4008,
+        74.0536,
+        98.7381
+      ]
+    },
+    {
+      "time": 1375,
+      "key": "crew:asia:kan",
+      "mode": "cast",
+      "frame": 2,
+      "box": [
+        1.01614,
+        -17.4008,
+        74.0536,
+        98.7381
+      ]
+    },
+    {
+      "time": 1485,
+      "key": "crew:asia:kan",
+      "mode": "cast",
+      "frame": 3,
+      "box": [
+        1.01614,
+        -17.4008,
+        74.0536,
+        98.7381
+      ]
+    },
+    {
+      "time": 1650,
+      "key": "crew:asia:kan",
+      "mode": "cast",
+      "frame": 4,
+      "box": [
+        1.01614,
+        -17.4008,
+        74.0536,
+        98.7381
+      ]
+    },
+    {
+      "time": 1705,
+      "key": "crew:asia:kan",
+      "mode": "cast",
+      "frame": 5,
+      "box": [
+        1.01614,
+        -17.4008,
+        74.0536,
+        98.7381
+      ]
+    }
+  ],
+  "after": [
+    "idle",
+    "crew:asia:kan",
+    [
+      "combat-pose-atlas"
+    ],
+    50
+  ]
+}

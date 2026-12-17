@@ -1,0 +1,121 @@
+{
+  "name": "west-plerng",
+  "browser": "131.0.6778.204",
+  "zone": "west",
+  "foe": "mob-skeleton-west",
+  "command": "crew:plerng",
+  "initial": [
+    "west:plerng",
+    [
+      "west:plerng",
+      "you",
+      "foe-1",
+      "foe-1"
+    ],
+    [
+      [
+        "crew:plerng",
+        false
+      ],
+      [
+        "tea",
+        true
+      ],
+      [
+        "health",
+        true
+      ],
+      [
+        "holyWater",
+        true
+      ],
+      [
+        "food",
+        true
+      ]
+    ]
+  ],
+  "stepMs": 55,
+  "frames": [
+    {
+      "time": 55,
+      "key": "crew:west:plerng",
+      "mode": "cast",
+      "frame": 0,
+      "box": [
+        -0.271479,
+        -20.1578,
+        75.8881,
+        101.184
+      ]
+    },
+    {
+      "time": 1265,
+      "key": "crew:west:plerng",
+      "mode": "cast",
+      "frame": 1,
+      "box": [
+        -0.271479,
+        -20.1578,
+        75.8881,
+        101.184
+      ]
+    },
+    {
+      "time": 1375,
+      "key": "crew:west:plerng",
+      "mode": "cast",
+      "frame": 2,
+      "box": [
+        -0.271479,
+        -20.1578,
+        75.8881,
+        101.184
+      ]
+    },
+    {
+      "time": 1485,
+      "key": "crew:west:plerng",
+      "mode": "cast",
+      "frame": 3,
+      "box": [
+        -0.271479,
+        -20.1578,
+        75.8881,
+        101.184
+      ]
+    },
+    {
+      "time": 1595,
+      "key": "crew:west:plerng",
+      "mode": "cast",
+      "frame": 4,
+      "box": [
+        -0.271479,
+        -20.1578,
+        75.8881,
+        101.184
+      ]
+    },
+    {
+      "time": 1705,
+      "key": "crew:west:plerng",
+      "mode": "cast",
+      "frame": 5,
+      "box": [
+        -0.271479,
+        -20.1578,
+        75.8881,
+        101.184
+      ]
+    }
+  ],
+  "after": [
+    "idle",
+    "crew:west:plerng",
+    [
+      "combat-pose-atlas"
+    ],
+    50
+  ]
+}

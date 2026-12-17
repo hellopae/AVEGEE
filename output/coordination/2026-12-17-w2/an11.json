@@ -1,0 +1,121 @@
+{
+  "name": "an11",
+  "browser": "131.0.6778.204",
+  "zone": "west",
+  "foe": "mob-skeleton-west",
+  "command": "crew:boon",
+  "initial": [
+    "west:boon",
+    [
+      "west:boon",
+      "you",
+      "foe-1",
+      "foe-1"
+    ],
+    [
+      [
+        "crew:boon",
+        false
+      ],
+      [
+        "tea",
+        true
+      ],
+      [
+        "health",
+        true
+      ],
+      [
+        "holyWater",
+        true
+      ],
+      [
+        "food",
+        true
+      ]
+    ]
+  ],
+  "stepMs": 55,
+  "frames": [
+    {
+      "time": 55,
+      "key": "crew:west:boon",
+      "mode": "cast",
+      "frame": 0,
+      "box": [
+        3.5502,
+        -11.918,
+        65.6002,
+        87.467
+      ]
+    },
+    {
+      "time": 1265,
+      "key": "crew:west:boon",
+      "mode": "cast",
+      "frame": 1,
+      "box": [
+        3.5502,
+        -11.918,
+        65.6002,
+        87.467
+      ]
+    },
+    {
+      "time": 1375,
+      "key": "crew:west:boon",
+      "mode": "cast",
+      "frame": 2,
+      "box": [
+        3.5502,
+        -11.918,
+        65.6002,
+        87.467
+      ]
+    },
+    {
+      "time": 1485,
+      "key": "crew:west:boon",
+      "mode": "cast",
+      "frame": 3,
+      "box": [
+        3.5502,
+        -11.918,
+        65.6002,
+        87.467
+      ]
+    },
+    {
+      "time": 1595,
+      "key": "crew:west:boon",
+      "mode": "cast",
+      "frame": 4,
+      "box": [
+        3.5502,
+        -11.918,
+        65.6002,
+        87.467
+      ]
+    },
+    {
+      "time": 1705,
+      "key": "crew:west:boon",
+      "mode": "cast",
+      "frame": 5,
+      "box": [
+        3.5502,
+        -11.918,
+        65.6002,
+        87.467
+      ]
+    }
+  ],
+  "after": [
+    "idle",
+    "crew:west:boon",
+    [
+      "combat-pose-atlas"
+    ],
+    100
+  ]
+}

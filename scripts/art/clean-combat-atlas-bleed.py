@@ -40,6 +40,19 @@ ICE_CRYSTALS = {
     (4, 371, 409, 393, 430, 398),
 }
 
+# AN10: the flame breaks into an arc and sparks above the sword in recovery.
+FIRE_SPARKS = {
+    (4, 400, 274, 419, 295, 334),
+    (4, 420, 295, 448, 321, 288),
+    (4, 373, 304, 381, 311, 41),
+    (4, 452, 306, 470, 326, 297),
+    (4, 437, 331, 445, 337, 40),
+}
+CAST_EFFECTS = {
+    'img/yama-sword-v3/hero-yama-th-cast.webp': ICE_CRYSTALS,
+    'img/yama-sword-v4/hero-yama-asia-cast.webp': FIRE_SPARKS,
+}
+
 
 def plan(root):
     man = json.load(open(f'{root}/img/combat-animation-v1/manifest.json'))['sprites']
@@ -83,8 +96,8 @@ def plan(root):
                     elif ys.max() < my0: kind = 'STRAY-TOP'
                 elif len(xs) <= SPECK: kind = 'SPECK'
                 if not kind: continue
-                if (src == 'img/yama-sword-v3/hero-yama-th-cast.webp' and kind == 'SPECK'
-                        and (f, xs.min(), ys.min(), xs.max(), ys.max(), len(xs)) in ICE_CRYSTALS):
+                if (kind == 'SPECK' and src in CAST_EFFECTS
+                        and (f, xs.min(), ys.min(), xs.max(), ys.max(), len(xs)) in CAST_EFFECTS[src]):
                     continue
                 # clear the piece plus its antialias fringe (alpha 1..TH), never reaching the character (>=8px away)
                 mm = ndi.binary_dilation(m, STRUCT, iterations=2)

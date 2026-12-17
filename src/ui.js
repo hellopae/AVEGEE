@@ -6023,7 +6023,8 @@ function openBattle(after) {
       // Start the card and contact clocks only after the first cast can draw its body.
       const motionKey = helperBefore && waitingBattle.summoned.key;
       const card = battleCutscenes.wait(waitingBattle.kind === 'dad' ? waitingBattle.ultimate?.image : cutsceneSource(action));
-      const castKey = actor ? allyPoseKey(actor,'cast') : k === 'ice' && waitingBattle.actorId === 'you' ? `yama:${battleHeroStyle()}` : null;
+      const yamaSpell = waitingBattle.actorId === 'you' && (k === 'ice' || k === 'fire');
+      const castKey = actor ? allyPoseKey(actor,'cast') : yamaSpell ? `yama:${battleHeroStyle()}` : null;
       const cast = castKey && castRecord(await whenPoseCatalogReady(),castKey,k);
       if (cast) void warmAnimatedSprite(castKey,'cast');
       if (motionKey && hasSummonMotion(motionKey) && !matchMedia('(prefers-reduced-motion: reduce)').matches) await warmSummon(motionKey,k);

@@ -20454,6 +20454,1236 @@
         }
       },
       "skill": "sipOfNight"
+    },
+    "foe:boss-wukong-asia:idle": {
+      "src": "img/foe-combat-v1/boss-wukong-asia/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 366,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:boss-ryujin-asia:idle": {
+      "src": "img/foe-combat-v1/boss-ryujin-asia/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 370,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:boss-jormungandr-west:idle": {
+      "src": "img/foe-combat-v1/boss-jormungandr-west/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 404,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:char-lupin:idle": {
+      "src": "img/foe-combat-v1/char-lupin/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 400,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "guide:home67:idle": {
+      "src": "img/guide-combat-v1/home67/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 408,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            460,
+            260,
+            140,
+            300
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:mob-kasha-asia:idle": {
+      "src": "img/foe-combat-v1/mob-kasha-asia/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 357,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:mob-nukekubi-asia:idle": {
+      "src": "img/foe-combat-v1/mob-nukekubi-asia/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 325,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:mob-hitodama-asia:idle": {
+      "src": "img/foe-combat-v1/mob-hitodama-asia/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 344,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:mob-skeleton-west:idle": {
+      "src": "img/foe-combat-v1/mob-skeleton-west/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 368,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:boss-cerberus-gate-west:idle": {
+      "src": "img/foe-combat-v1/boss-cerberus-gate-west/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 405,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:boss-cerberus-west:idle": {
+      "src": "img/foe-combat-v1/boss-cerberus-west/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 403,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:boss-loki-west:idle": {
+      "src": "img/foe-combat-v1/boss-loki-west/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 390,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:boss-phantom404-cyberhell:idle": {
+      "src": "img/foe-combat-v1/boss-phantom404-cyberhell/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 380,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:boss-wukong-clone-asia:idle": {
+      "src": "img/foe-combat-v1/boss-wukong-clone-asia/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 360,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:boss-frontier-th-signal-idle:idle": {
+      "src": "img/foe-combat-v1/boss-frontier-th-signal-idle/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 358,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:boss-frontier-asia-signal-idle:idle": {
+      "src": "img/foe-combat-v1/boss-frontier-asia-signal-idle/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 336,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:boss-frontier-west-signal-idle:idle": {
+      "src": "img/foe-combat-v1/boss-frontier-west-signal-idle/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 358,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "yama:asia:cast": {
+      "src": "img/yama-sword-v4/hero-yama-asia-cast.webp",
+      "frameWidth": 640,
+      "frameHeight": 640,
+      "cols": 6,
+      "rows": 1,
+      "anchor": [
+        240,
+        570
+      ],
+      "bodyHeight": 352,
+      "face": 1,
+      "modes": {
+        "cast": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            100,
+            140,
+            120,
+            90,
+            130
+          ],
+          "contact": 3
+        }
+      },
+      "skill": "fire"
+    },
+    "yama:west:cast": {
+      "src": "img/yama-sword-v4/hero-yama-west-cast.webp",
+      "frameWidth": 640,
+      "frameHeight": 640,
+      "cols": 6,
+      "rows": 1,
+      "anchor": [
+        240,
+        570
+      ],
+      "bodyHeight": 346,
+      "face": 1,
+      "modes": {
+        "cast": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            100,
+            140,
+            120,
+            90,
+            130
+          ],
+          "contact": 3
+        }
+      },
+      "skill": "ice"
+    },
+    "yama:cyberhell:cast": {
+      "src": "img/yama-sword-v4/hero-yama-cyberhell-cast.webp",
+      "frameWidth": 640,
+      "frameHeight": 640,
+      "cols": 6,
+      "rows": 1,
+      "anchor": [
+        240,
+        570
+      ],
+      "bodyHeight": 320,
+      "face": 1,
+      "modes": {
+        "cast": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            100,
+            140,
+            120,
+            90,
+            130
+          ],
+          "contact": 3
+        }
+      },
+      "skill": "ice"
+    },
+    "crew:asia:plerng:cast": {
+      "src": "img/crew-combat-v1/asia/plerng-cast.webp",
+      "frameWidth": 384,
+      "frameHeight": 512,
+      "cols": 6,
+      "rows": 1,
+      "anchor": [
+        192,
+        484
+      ],
+      "bodyHeight": 353,
+      "face": 1,
+      "modes": {
+        "cast": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            100,
+            140,
+            120,
+            90,
+            130
+          ],
+          "contact": 3
+        }
+      },
+      "skill": "crew:plerng"
+    },
+    "crew:asia:kan:cast": {
+      "src": "img/crew-combat-v1/asia/kan-cast.webp",
+      "frameWidth": 384,
+      "frameHeight": 512,
+      "cols": 6,
+      "rows": 1,
+      "anchor": [
+        192,
+        484
+      ],
+      "bodyHeight": 393,
+      "face": 1,
+      "modes": {
+        "cast": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            100,
+            140,
+            120,
+            90,
+            130
+          ],
+          "contact": 3
+        }
+      },
+      "skill": "crew:kan"
+    },
+    "crew:asia:boon:cast": {
+      "src": "img/crew-combat-v1/asia/boon-cast.webp",
+      "frameWidth": 384,
+      "frameHeight": 512,
+      "cols": 6,
+      "rows": 1,
+      "anchor": [
+        192,
+        484
+      ],
+      "bodyHeight": 356,
+      "face": 1,
+      "modes": {
+        "cast": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            100,
+            140,
+            120,
+            90,
+            130
+          ],
+          "contact": 3
+        }
+      },
+      "skill": "crew:boon"
+    },
+    "crew:west:plerng:cast": {
+      "src": "img/crew-combat-v1/west/plerng-cast.webp",
+      "frameWidth": 384,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        192,
+        484
+      ],
+      "bodyHeight": 382,
+      "face": 1,
+      "modes": {
+        "cast": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      },
+      "skill": "crew:plerng"
+    },
+    "crew:west:kan:cast": {
+      "src": "img/crew-combat-v1/west/kan-cast.webp",
+      "frameWidth": 384,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        192,
+        484
+      ],
+      "bodyHeight": 419,
+      "face": 1,
+      "modes": {
+        "cast": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      },
+      "skill": "crew:kan"
+    },
+    "crew:west:boon:cast": {
+      "src": "img/crew-combat-v1/west/boon-cast.webp",
+      "frameWidth": 384,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        192,
+        484
+      ],
+      "bodyHeight": 411,
+      "face": 1,
+      "modes": {
+        "cast": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      },
+      "skill": "crew:boon"
+    },
+    "crew:cyberhell:plerng:cast": {
+      "src": "img/crew-combat-v1/cyberhell/plerng-cast.webp",
+      "frameWidth": 384,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        192,
+        484
+      ],
+      "bodyHeight": 421,
+      "face": 1,
+      "modes": {
+        "cast": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      },
+      "skill": "crew:plerng"
+    },
+    "crew:cyberhell:kan:cast": {
+      "src": "img/crew-combat-v1/cyberhell/kan-cast.webp",
+      "frameWidth": 384,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        192,
+        484
+      ],
+      "bodyHeight": 383,
+      "face": 1,
+      "modes": {
+        "cast": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      },
+      "skill": "crew:kan"
+    },
+    "crew:cyberhell:boon:cast": {
+      "src": "img/crew-combat-v1/cyberhell/boon-cast.webp",
+      "frameWidth": 384,
+      "frameHeight": 512,
+      "cols": 3,
+      "rows": 2,
+      "anchor": [
+        192,
+        484
+      ],
+      "bodyHeight": 389,
+      "face": 1,
+      "modes": {
+        "cast": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "durations": [
+            100,
+            90,
+            100,
+            120,
+            100,
+            140
+          ],
+          "contact": 3
+        }
+      },
+      "skill": "crew:boon"
+    },
+    "foe:col-s1:idle": {
+      "src": "img/foe-combat-v1/col-s1/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 400,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:col-s2:idle": {
+      "src": "img/foe-combat-v1/col-s2/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:col-s3:idle": {
+      "src": "img/foe-combat-v1/col-s3/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 400,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:col-s6:idle": {
+      "src": "img/foe-combat-v1/col-s6/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 420,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:mob-bot-cyberhell:idle": {
+      "src": "img/foe-combat-v1/mob-bot-cyberhell/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 368,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:mob-bug-cyberhell:idle": {
+      "src": "img/foe-combat-v1/mob-bug-cyberhell/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 344,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:mob-worm-cyberhell:idle": {
+      "src": "img/foe-combat-v1/mob-worm-cyberhell/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 368,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:mob-cyber-guard-cyberhell:idle": {
+      "src": "img/foe-combat-v1/mob-cyber-guard-cyberhell/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 348,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:mob-cyber-lancer-cyberhell:idle": {
+      "src": "img/foe-combat-v1/mob-cyber-lancer-cyberhell/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 392,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
+    },
+    "foe:mob-cyber-brute-cyberhell:idle": {
+      "src": "img/foe-combat-v1/mob-cyber-brute-cyberhell/idle.webp",
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "cols": 4,
+      "rows": 1,
+      "anchor": [
+        256,
+        484
+      ],
+      "bodyHeight": 344,
+      "face": 1,
+      "modes": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "durations": [
+            350,
+            260,
+            340,
+            280
+          ],
+          "loop": true
+        }
+      }
     }
   }
 }

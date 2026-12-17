@@ -1,0 +1,121 @@
+{
+  "name": "west-kan",
+  "browser": "131.0.6778.204",
+  "zone": "west",
+  "foe": "mob-skeleton-west",
+  "command": "crew:kan",
+  "initial": [
+    "west:kan",
+    [
+      "west:kan",
+      "you",
+      "foe-1",
+      "foe-1"
+    ],
+    [
+      [
+        "crew:kan",
+        false
+      ],
+      [
+        "tea",
+        true
+      ],
+      [
+        "health",
+        true
+      ],
+      [
+        "holyWater",
+        true
+      ],
+      [
+        "food",
+        true
+      ]
+    ]
+  ],
+  "stepMs": 55,
+  "frames": [
+    {
+      "time": 55,
+      "key": "crew:west:kan",
+      "mode": "cast",
+      "frame": 0,
+      "box": [
+        3.30141,
+        -11.5645,
+        69.194,
+        92.2587
+      ]
+    },
+    {
+      "time": 1265,
+      "key": "crew:west:kan",
+      "mode": "cast",
+      "frame": 1,
+      "box": [
+        3.30141,
+        -11.5645,
+        69.194,
+        92.2587
+      ]
+    },
+    {
+      "time": 1375,
+      "key": "crew:west:kan",
+      "mode": "cast",
+      "frame": 2,
+      "box": [
+        3.30141,
+        -11.5645,
+        69.194,
+        92.2587
+      ]
+    },
+    {
+      "time": 1485,
+      "key": "crew:west:kan",
+      "mode": "cast",
+      "frame": 3,
+      "box": [
+        3.30141,
+        -11.5645,
+        69.194,
+        92.2587
+      ]
+    },
+    {
+      "time": 1595,
+      "key": "crew:west:kan",
+      "mode": "cast",
+      "frame": 4,
+      "box": [
+        3.30141,
+        -11.5645,
+        69.194,
+        92.2587
+      ]
+    },
+    {
+      "time": 1705,
+      "key": "crew:west:kan",
+      "mode": "cast",
+      "frame": 5,
+      "box": [
+        3.30141,
+        -11.5645,
+        69.194,
+        92.2587
+      ]
+    }
+  ],
+  "after": [
+    "idle",
+    "crew:west:kan",
+    [
+      "combat-pose-atlas"
+    ],
+    50
+  ]
+}

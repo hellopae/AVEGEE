@@ -1,0 +1,121 @@
+{
+  "name": "cyberhell-boon",
+  "browser": "131.0.6778.204",
+  "zone": "cyberhell",
+  "foe": "mob-bot-cyberhell",
+  "command": "crew:boon",
+  "initial": [
+    "cyberhell:boon",
+    [
+      "cyberhell:boon",
+      "you",
+      "foe-1",
+      "foe-1"
+    ],
+    [
+      [
+        "crew:boon",
+        false
+      ],
+      [
+        "tea",
+        true
+      ],
+      [
+        "health",
+        true
+      ],
+      [
+        "holyWater",
+        true
+      ],
+      [
+        "food",
+        true
+      ]
+    ]
+  ],
+  "stepMs": 55,
+  "frames": [
+    {
+      "time": 55,
+      "key": "crew:cyberhell:boon",
+      "mode": "cast",
+      "frame": 0,
+      "box": [
+        0.520946,
+        -17.0421,
+        69.4425,
+        92.59
+      ]
+    },
+    {
+      "time": 1265,
+      "key": "crew:cyberhell:boon",
+      "mode": "cast",
+      "frame": 1,
+      "box": [
+        0.520946,
+        -17.0421,
+        69.4425,
+        92.59
+      ]
+    },
+    {
+      "time": 1375,
+      "key": "crew:cyberhell:boon",
+      "mode": "cast",
+      "frame": 2,
+      "box": [
+        0.520946,
+        -17.0421,
+        69.4425,
+        92.59
+      ]
+    },
+    {
+      "time": 1485,
+      "key": "crew:cyberhell:boon",
+      "mode": "cast",
+      "frame": 3,
+      "box": [
+        0.520946,
+        -17.0421,
+        69.4425,
+        92.59
+      ]
+    },
+    {
+      "time": 1595,
+      "key": "crew:cyberhell:boon",
+      "mode": "cast",
+      "frame": 4,
+      "box": [
+        0.520946,
+        -17.0421,
+        69.4425,
+        92.59
+      ]
+    },
+    {
+      "time": 1705,
+      "key": "crew:cyberhell:boon",
+      "mode": "cast",
+      "frame": 5,
+      "box": [
+        0.520946,
+        -17.0421,
+        69.4425,
+        92.59
+      ]
+    }
+  ],
+  "after": [
+    "idle",
+    "crew:cyberhell:boon",
+    [
+      "combat-pose-atlas"
+    ],
+    100
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "name": "asia",
+  "browser": "131.0.6778.204",
+  "zone": "asia",
+  "foe": "mob-kasha-asia",
+  "command": "crew:plerng",
+  "initial": [
+    "asia:plerng",
+    [
+      "asia:plerng",
+      "you",
+      "foe-1",
+      "foe-1"
+    ],
+    [
+      [
+        "crew:plerng",
+        false
+      ],
+      [
+        "tea",
+        true
+      ],
+      [
+        "health",
+        true
+      ],
+      [
+        "holyWater",
+        true
+      ],
+      [
+        "food",
+        true
+      ]
+    ]
+  ],
+  "stepMs": 55,
+  "frames": [
+    {
+      "time": 55,
+      "key": "crew:asia:plerng",
+      "mode": "cast",
+      "frame": 0,
+      "box": [
+        -3.32819,
+        -28.1286,
+        82.4533,
+        109.938
+      ]
+    },
+    {
+      "time": 1265,
+      "key": "crew:asia:plerng",
+      "mode": "cast",
+      "frame": 1,
+      "box": [
+        -3.32819,
+        -28.1286,
+        82.4533,
+        109.938
+      ]
+    },
+    {
+      "time": 1375,
+      "key": "crew:asia:plerng",
+      "mode": "cast",
+      "frame": 2,
+      "box": [
+        -3.32819,
+        -28.1286,
+        82.4533,
+        109.938
+      ]
+    },
+    {
+      "time": 1485,
+      "key": "crew:asia:plerng",
+      "mode": "cast",
+      "frame": 3,
+      "box": [
+        -3.32819,
+        -28.1286,
+        82.4533,
+        109.938
+      ]
+    },
+    {
+      "time": 1650,
+      "key": "crew:asia:plerng",
+      "mode": "cast",
+      "frame": 4,
+      "box": [
+        -3.32819,
+        -28.1286,
+        82.4533,
+        109.938
+      ]
+    },
+    {
+      "time": 1705,
+      "key": "crew:asia:plerng",
+      "mode": "cast",
+      "frame": 5,
+      "box": [
+        -3.32819,
+        -28.1286,
+        82.4533,
+        109.938
+      ]
+    }
+  ],
+  "after": [
+    "idle",
+    "crew:asia:plerng",
+    [
+      "combat-pose-atlas"
+    ],
+    50
+  ]
+}

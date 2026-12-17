@@ -1,0 +1,284 @@
+{
+  "foe:boss-loki-west:idle": {
+    "key": "foe:boss-loki-west:idle",
+    "stem": "boss-loki-west",
+    "path": "img/foe-combat-v1/boss-loki-west/idle.webp",
+    "src": "img/foe-combat-v1/boss-loki-west/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "cols": 4,
+    "rows": 1,
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 390,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:boss-phantom404-cyberhell:idle": {
+    "key": "foe:boss-phantom404-cyberhell:idle",
+    "stem": "boss-phantom404-cyberhell",
+    "path": "img/foe-combat-v1/boss-phantom404-cyberhell/idle.webp",
+    "src": "img/foe-combat-v1/boss-phantom404-cyberhell/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "cols": 4,
+    "rows": 1,
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 380,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:boss-wukong-clone-asia:idle": {
+    "key": "foe:boss-wukong-clone-asia:idle",
+    "stem": "boss-wukong-clone-asia",
+    "path": "img/foe-combat-v1/boss-wukong-clone-asia/idle.webp",
+    "src": "img/foe-combat-v1/boss-wukong-clone-asia/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "cols": 4,
+    "rows": 1,
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 360,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:boss-frontier-th-signal-idle:idle": {
+    "key": "foe:boss-frontier-th-signal-idle:idle",
+    "stem": "boss-frontier-th-signal-idle",
+    "path": "img/foe-combat-v1/boss-frontier-th-signal-idle/idle.webp",
+    "src": "img/foe-combat-v1/boss-frontier-th-signal-idle/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "cols": 4,
+    "rows": 1,
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 358,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:boss-frontier-asia-signal-idle:idle": {
+    "key": "foe:boss-frontier-asia-signal-idle:idle",
+    "stem": "boss-frontier-asia-signal-idle",
+    "path": "img/foe-combat-v1/boss-frontier-asia-signal-idle/idle.webp",
+    "src": "img/foe-combat-v1/boss-frontier-asia-signal-idle/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "cols": 4,
+    "rows": 1,
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 336,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:boss-frontier-west-signal-idle:idle": {
+    "key": "foe:boss-frontier-west-signal-idle:idle",
+    "stem": "boss-frontier-west-signal-idle",
+    "path": "img/foe-combat-v1/boss-frontier-west-signal-idle/idle.webp",
+    "src": "img/foe-combat-v1/boss-frontier-west-signal-idle/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "cols": 4,
+    "rows": 1,
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 358,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  }
+}

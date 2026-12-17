@@ -1,0 +1,123 @@
+{
+  "name": "cyberhell",
+  "browser": "131.0.6778.204",
+  "zone": "cyberhell",
+  "foe": "mob-bot-cyberhell",
+  "command": "ice",
+  "initial": [
+    "you",
+    [
+      "you",
+      "foe-1"
+    ],
+    [
+      [
+        "fire",
+        false
+      ],
+      [
+        "ice",
+        false
+      ],
+      [
+        "tea",
+        true
+      ],
+      [
+        "health",
+        true
+      ],
+      [
+        "holyWater",
+        true
+      ],
+      [
+        "food",
+        true
+      ]
+    ]
+  ],
+  "stepMs": 55,
+  "frames": [
+    {
+      "time": 55,
+      "key": "yama:cyberhell",
+      "mode": "cast",
+      "frame": 0,
+      "box": [
+        -16.5672,
+        -52.2565,
+        134.113,
+        134.113
+      ]
+    },
+    {
+      "time": 1265,
+      "key": "yama:cyberhell",
+      "mode": "cast",
+      "frame": 1,
+      "box": [
+        -16.5672,
+        -52.2565,
+        134.113,
+        134.113
+      ]
+    },
+    {
+      "time": 1375,
+      "key": "yama:cyberhell",
+      "mode": "cast",
+      "frame": 2,
+      "box": [
+        -16.5672,
+        -52.2565,
+        134.113,
+        134.113
+      ]
+    },
+    {
+      "time": 1485,
+      "key": "yama:cyberhell",
+      "mode": "cast",
+      "frame": 3,
+      "box": [
+        -16.5672,
+        -52.2565,
+        134.113,
+        134.113
+      ]
+    },
+    {
+      "time": 1650,
+      "key": "yama:cyberhell",
+      "mode": "cast",
+      "frame": 4,
+      "box": [
+        -16.5672,
+        -52.2565,
+        134.113,
+        134.113
+      ]
+    },
+    {
+      "time": 1705,
+      "key": "yama:cyberhell",
+      "mode": "cast",
+      "frame": 5,
+      "box": [
+        -16.5672,
+        -52.2565,
+        134.113,
+        134.113
+      ]
+    }
+  ],
+  "after": [
+    null,
+    null,
+    [
+      "yama-sword-idle"
+    ],
+    50
+  ]
+}

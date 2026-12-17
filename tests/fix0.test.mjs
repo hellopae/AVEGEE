@@ -71,7 +71,7 @@ test('FIX-03 only matching boss idles are mirrored for the lamp side', () => {
     assert.equal(pose.face,face);
     assert.ok(catalog[pose.sheet].modes[pose.mode].loop);
   }
-  assert.equal(summonIdle('ryujin'),null);
+  assert.equal(summonIdle('ryujin').face,-1);
 });
 
 test('FIX-05 the two story panels and three lamp cards match their SD6 slots and dimensions', () => {
