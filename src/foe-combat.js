@@ -7,7 +7,7 @@
 // A record is found per mode: `<key>:<mode>` first (one sheet per mode: `foe:mob-pret:heavy`), else `<key>` (one sheet with several modes: `boss:th:zone-boss`).
 // KO: `<key>:ko` - the old `foe:<stem>:ko` pictures (img/ko-pose-v1/foes) are exactly this shape, so they keep working.
 import { bossSpriteKey, poseRecord } from './combat-sprites.js';
-import { spriteKey } from './battle-facing.js';
+import { spriteKey, teamPoseKey } from './battle-facing.js';
 
 /** FA2e: is enemy `f` one of OUR team fighting for the enemy? Then it plays its own crew atlas (`crew:<zone>:<id>`), as the old `hypno` foes already did.
  *  `hypno` = the Signal events (it ALSO draws the green scan lines - index.html `.signal-controlled` - so it is only set where that look is wanted);
@@ -28,6 +28,10 @@ export const FOE_SIDE_CREW_BODY_HEIGHT = Object.freeze({
 /** Candidate sprite keys of one enemy (see above). `zone` = the zone the fight is in, `controlled` = a hypnotised teammate fighting for the enemy. */
 export function foeCombatKeys(standingSrc, zone, controlled = false) {
   const keys = [], boss = bossSpriteKey(String(standingSrc || ''), zone, controlled), stem = spriteKey(standingSrc);
+  // The Asia hiring duel uses the guard portrait without a control spell.
+  // Guan Yu's boss sheets cover every action except the crew idle.
+  if (!controlled && zone === 'asia' && stem === 'crew-guard-asia')
+    keys.push('foe:boss-guanyu-asia', 'crew:asia:guard');
   if (boss) keys.push(boss);
   if (stem) keys.push(`foe:${stem}`);
   return keys;
@@ -61,7 +65,9 @@ export function foeModeChain({ down = false, struck = false, attacking = false, 
 /** First (mode, key) of the chain that has a drawing: { key, mode, rec } or null (= draw nothing, the standing picture stays). */
 export function resolveFoePose(catalog, keys, modes) {
   if (!catalog) return null;
-  for (const mode of modes) for (const key of keys) {
+  for (const mode of modes) for (const candidate of keys) {
+    // A controlled guard needs the same intact thrust as his allied version.
+    const key = teamPoseKey(candidate, mode);
     const rec = poseRecord(catalog, key, mode);
     if (rec?.modes?.[mode]) return { key, mode, rec };
   }

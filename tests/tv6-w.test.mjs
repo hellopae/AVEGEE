@@ -24,9 +24,7 @@ const sheets = {ryujin:'boss-ryujin-asia',jormungandr:'boss-jormungandr-west',lu
 
 for (const [key,sheet] of Object.entries(sheets)) test('TV6-W standing cast · '+key,async()=>{
   assert.ok(hasSummonMotion(key) && isStationarySummon(key));
-  assert.deepEqual(summonContacts(key,targets),[390,390,390]);
-  assert.deepEqual(summonContacts(key,targets,410),[410,410,410]);
-  const mode = key==='ryujin'?'group':'attack';
+  const mode = ['ryujin','thor','jormungandr'].includes(key) ? 'group' : key==='lucifer' ? 'heavy' : 'attack';
   const rec = manifest.sprites['foe:'+sheet+':'+mode];
   const ready = warmSummon(key);
   await new Promise(resolve=>setImmediate(resolve));
@@ -46,8 +44,12 @@ for (const [key,sheet] of Object.entries(sheets)) test('TV6-W standing cast · '
   loads.shift()();
   assert.equal(await ready,true);
   assert.equal(loads.length,0);
+  const hit = mode==='group' && key!=='ryujin' ? 470 : 390;
+  assert.deepEqual(summonContacts(key,targets),targets.map(()=>hit));
+  assert.deepEqual(summonContacts(key,targets,410),targets.map(()=>Math.max(hit,410)));
   for (const age of [-250,0,165]) assert.ok(drawSummonPose(c,key,src,age,origin));
-  assert.deepEqual(frames,key==='ryujin'?[3,4,5]:[0,3,4]);
+  const expected = {group:[1,4,5], heavy:[1,3,4], attack:[0,3,4]};
+  assert.deepEqual(frames,key==='ryujin' ? [3,4,5] : expected[mode]);
   assert.equal(drawSummonPose(c,key,src,570,origin),null);
 });
 

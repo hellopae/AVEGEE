@@ -1,6 +1,6 @@
 import { ultimateStyles } from './battle-ultimate.js';
 import { arenaMoves, contactMs } from './battle-special.js';
-import { hasSummonMotion, summonAttack, summonContacts, warmSummon, SUMMON_LOAD_MS } from './summon-motion.js';
+import { hasSummonMotion, summonAttack, summonIdle, summonContacts, warmSummon, SUMMON_LOAD_MS } from './summon-motion.js';
 import { revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
 import {drills,playDrill} from './minigames/station-drills.js';
 import {zoneClaimed,itemRewardText,saveDrillWin,drillRank,drillStatus,allyHp,allyHpMax} from './station-mastery.js';
@@ -5582,10 +5582,12 @@ function openBattle(after) {
         if(c.k==='nira'&&!(koInfo.get(c.id)?.pose&&['fall','down'].includes(koInfo.get(c.id)?.phase)))continue;
         const key=crewBattleKey(c),root=stage.querySelector(`.battle-squad [data-crew-pick="${key}"], .fig.helper[data-crew-pick="${key}"]`);
         if (c.summoned) {
-          // Only the ordinary dash uses a DOM atlas. The special owns its FX canvas.
-          const attack = summonAttack(c.summonKey);
-          if (attack && fxNow?.action === 'helper:attack' && dash?.posed && !dash.returning && !matchMedia('(prefers-reduced-motion: reduce)').matches)
-            entries.push({root,key:attack.sheet,mode:attack.mode,face:attack.face,startedAt:dash.poseAt,returnToStand:true});
+          // The special owns its FX canvas. Never leave a second body behind it.
+          if (skillView?.helper?.id === c.id || matchMedia('(prefers-reduced-motion: reduce)').matches) continue;
+          const attacking = fxNow?.action === 'helper:attack' && dash?.posed && !dash.returning;
+          const pose = attacking ? summonAttack(c.summonKey) : summonIdle(c.summonKey);
+          if (pose) entries.push({root,key:pose.sheet,mode:pose.mode,face:pose.face,
+            startedAt:attacking ? dash.poseAt : key.length*271,returnToStand:!!attacking});
           continue;
         }
         const actingId = dash?.actor?.id || b.helper?.id || b.actorId;
@@ -5615,7 +5617,9 @@ function openBattle(after) {
         const pick=resolveFoePose(animSprites,keys,modes);
         if(!pick)continue;
         const {key,mode}=pick,wail=mode==='group'&&!!b.ultimate?.noCard;
-        entries.push({root,key,mode,face:foePoseFace(pick,foeAtlasFace),bodyHeights:FOE_SIDE_CREW_BODY_HEIGHT[key],startedAt:mode==='idle'?key.length*331:mode==='hurt'?hurtStart():foeActionStart(pick,wail),...(mode==='idle'||mode==='hurt'?{}:{settle:0})});   // FA2c: a drawn move ends on its last frame, then the foe stands again (combat-sprites.js `settle`)
+        const idleKey = mode !== 'idle' && mode !== 'hurt' ? resolveFoePose(animSprites,keys,['idle'])?.key : null;
+        const frameHeights = key === 'foe:boss-guanyu-asia' && mode === 'attack' ? GUAN_YU_THRUST_HEIGHTS : null;
+        entries.push({root,key,mode,idleKey,frameHeights,face:foePoseFace(pick,foeAtlasFace),bodyHeights:FOE_SIDE_CREW_BODY_HEIGHT[key],startedAt:mode==='idle'?key.length*331:mode==='hurt'?hurtStart():foeActionStart(pick,wail),...(mode==='idle'||mode==='hurt'?{}:{settle:0})});   // FA2c: a drawn move ends on its last frame, then the foe stands again (combat-sprites.js `settle`)
       }
       // combat-sprites.js (Codex, read-only) measures roots with getBoundingClientRect(); while the camera is zoomed that rect is scaled, so hand it
       // roots whose rect is the un-zoomed one (everything else passes straight through to the real element)

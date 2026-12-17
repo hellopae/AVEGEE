@@ -46,7 +46,7 @@ for (const [key,sheet] of Object.entries(sheets)) test('TV6-R3 first helper comm
   assert.equal(confirmed,0);
   assert.equal(phase(),'preparing');
   assert.equal(pending.length,1);
-  const image=pending.shift(), mode=key==='ryujin'?'group':'attack';
+  const image=pending.shift(), mode=['ryujin','thor','jormungandr'].includes(key)?'group':key==='lucifer'?'heavy':'attack';
   assert.equal(image.path,manifest.sprites['foe:'+sheet+':'+mode].src);
   image.onload();
   await command;

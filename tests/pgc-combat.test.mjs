@@ -49,7 +49,7 @@ test('PG-C all lamp dashes load the actual attack, never a cast sheet',async()=>
   }
 });
 
-for(const [key,mode,hit,cell] of [['yomathat','heavy',390,3],['liangang','group',470,4],['eirlin','heavy',390,3],['kumanthong','guard',420,4]]){
+for(const [key,mode,hit,cell] of [['yomathat','heavy',390,3],['liangang','group',470,4],['eirlin','heavy',390,3],['kumanthong','guard',420,4],['thor','group',470,4],['jormungandr','group',470,4],['lucifer','heavy',390,3]]){
   test('PG-C cast contact and recovery '+key,async()=>{
     const {sheet,face}=summonAttack(key), rec=poseRecord(sprites,sheet,mode);
     const ready=warmSummon(key,'helper:move');

@@ -4,6 +4,7 @@ import { setMaster, beam, glow, puff, embers, slashTex, stamp } from './fx-soft.
 import { registerGpuLossReset } from './gpu-budget.js';
 import { drawAnimatedSprite, warmAnimatedSprite, loadPoseCatalog, poseRecord, poseFrame } from './combat-sprites.js?v=night-v1';
 import { poseContactMs } from './battle-fx-map.js?v=m2';
+import { foeAtlasFace } from './battle-facing.js';
 import { battleBoost } from './character-scale.js';
 
 // Borrowed attacks face left in the atlas. The lamp's own PG1 sheet faces right.
@@ -21,12 +22,20 @@ const moves = {
   ...attacks,
   hanuman:{...attacks.hanuman, travel:true}, wukong:{...attacks.wukong, travel:true},
   musashi:{...attacks.musashi, travel:true}, ryujin:{...attacks.ryujin, mode:'group'},
+  thor:{...attacks.thor, mode:'group'}, lucifer:{...attacks.lucifer, mode:'heavy'},
+  jormungandr:{...attacks.jormungandr, mode:'group'},
   yomathat:{...attacks.yomathat, mode:'heavy'}, liangang:{...attacks.liangang, mode:'group'},
   eirlin:{...attacks.eirlin, mode:'heavy'}, kumanthong:{...attacks.kumanthong, mode:'guard'}
 };
 export const hasSummonMotion = key => Object.hasOwn(moves, key);
 export const isStationarySummon = key => hasSummonMotion(key) && !moves[key].travel;
 export const summonAttack = key => Object.hasOwn(attacks,key) ? attacks[key] : null;
+// These three boss idles match the lamp standees. Yomathat already faces right.
+export function summonIdle(key) {
+  if (!['yomathat','liangang','eirlin'].includes(key)) return null;
+  const {sheet} = attacks[key];
+  return {sheet, mode:'idle', face:-foeAtlasFace(sheet,'idle')};
+}
 export const SUMMON_LOAD_MS = 10000;
 export async function warmSummon(key, action = 'helper:move') {
   if (!hasSummonMotion(key)) return false;
@@ -62,7 +71,7 @@ function orangeClone(ctx,key,x,y,h,elapsed,face,a) {
   ctx.globalCompositeOperation = 'source-over';
   return true;
 }
-// Preserve the original wind-up for the eight V6 casts. New casts reach
+// Preserve the original wind-up for attacks and the dragon. Other casts reach
 // their marked contact cell exactly at impact (open palms for the shield).
 function windup(key, anim) {
   if (key === 'ryujin') return 390;

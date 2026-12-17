@@ -30,13 +30,14 @@ test('FA2e: foeIsControlled - hypno (Signal), controlled (no green look) and cre
   assert.equal(foeIsControlled(null), false);
 });
 
-test('FA2e: every controlled teammate of every zone finds crew:<zone>:<id> for attack / hurt / ko, with a real file behind each record', () => {
+test('FA2e: controlled teammates use their own poses except for the intact Guan Yu thrust, with a real file behind each record', () => {
   for (const [zone, list] of Object.entries(STANDING)) for (const [id, stem] of Object.entries(list)) {
     const src = `img/${stem}.webp`, keys = foeCombatKeys(src, zone, true);
     assert.equal(keys[0], `crew:${zone}:${id}`, `${zone}/${id} -> ${keys}`);
     for (const mode of ['attack', 'hurt', 'ko']) {
       const pick = resolveFoePose(sprites, keys, [mode]);
-      assert.equal(pick?.key, keys[0], `${zone}/${id} ${mode}`);
+      const thrust = keys[0] === 'crew:asia:guard' && mode === 'attack';
+      assert.equal(pick?.key, thrust ? 'foe:boss-guanyu-asia' : keys[0], `${zone}/${id} ${mode}`);
       assert.ok(existsSync(join(root, pick.rec.src.split('?')[0])), `${zone}/${id} ${mode}: ${pick.rec.src}`);
     }
     assert.notEqual(foeCombatKeys(src, zone, false)[0], keys[0], `${zone}/${id}: an ordinary (not controlled) foe is untouched`);
@@ -52,19 +53,19 @@ test('FA2e: the ko record is the `crew:<zone>:<id>:ko` one (not the old foe:crew
   }
 });
 
-test('FA2e: facing - every crew pose is drawn facing right, so on the enemy side it is mirrored; one face for the whole sheet', () => {
+test('FA2e: facing - crew actions face left on the enemy side, including the borrowed thrust', () => {
   for (const [zone, list] of Object.entries(STANDING)) for (const id of Object.keys(list)) {
     const keys = foeCombatKeys(`img/${list[id]}.webp`, zone, true);
     for (const mode of ['attack', 'hurt', 'ko']) {
       const pick = resolveFoePose(sprites, keys, [mode]);
-      assert.equal(foePoseFace(pick, foeAtlasFace), -1, `${zone}/${id} ${mode}`);
+      assert.equal(foePoseFace(pick, foeAtlasFace), pick.key === 'foe:boss-guanyu-asia' ? 1 : -1, `${zone}/${id} ${mode}`);
     }
   }
   assert.equal(foeAtlasFace('crew:asia:taan', 'idle'), 1, 'the Eastern idle pictures are drawn facing left = toward our team');
   assert.equal(foeAtlasFace('crew:west:taan', 'idle'), -1);
 });
 
-test('FA2e: Nira - an attack and a hurt record come from her own v2 combat sheet, added in memory (the manifest is not changed), idle stays her standing picture', () => {
+test('FA2e: Nira - an attack and a hurt record come from her own v2 combat sheet, added in memory (the manifest is not changed), idle loops the first row', () => {
   const raw = JSON.parse(readFileSync(join(root, 'img/combat-animation-v1/manifest.json'), 'utf8')).sprites;
   assert.equal(raw['crew:west:nira'], undefined, 'the manifest itself has no Nira attack');
   for (const zone of ['th', 'asia', 'west', 'cyberhell']) {
@@ -74,13 +75,14 @@ test('FA2e: Nira - an attack and a hurt record come from her own v2 combat sheet
     assert.deepEqual([rec.frameWidth, rec.frameHeight, rec.cols, rec.rows], [320, 320, 4, 4]);
     assert.deepEqual(rec.modes.attack.frames, [4, 5, 6, 7]);
     assert.deepEqual(rec.modes.hurt.frames, [8, 9, 10, 11]);
-    assert.equal(rec.modes.idle, undefined);
+    assert.deepEqual(rec.modes.idle, { frames:[0,1,2,3], durations:[150,150,150,150], loop:true });
+    assert.equal(foeAtlasFace(`crew:${zone}:nira`, 'idle'), -1);
     assert.ok(sprites[`crew:${zone}:nira:ko`]?.modes?.ko, 'her drawn KO is already there');
   }
   const keys = foeCombatKeys('img/West/crew-nira-west.webp', 'west', true);
   assert.equal(resolveFoePose(sprites, keys, foeModeChain({attacking:true})).mode, 'attack');
   assert.equal(resolveFoePose(sprites, keys, foeModeChain({struck:true})).mode, 'hurt');
-  assert.equal(resolveFoePose(sprites, keys, foeModeChain({})), null, 'no idle sheet: the standing picture stays');
+  assert.equal(resolveFoePose(sprites, keys, foeModeChain({})).mode, 'idle');
   const copy = {'crew:west:nira': {mine: true}};
   assert.equal(withNiraFoePoses(copy)['crew:west:nira'].mine, true, 'a record the manifest has is never replaced');
   assert.equal(withNiraFoePoses(null), null);
@@ -146,8 +148,8 @@ test('FA2e: ui.js asks "controlled?" from foeIsControlled / data-controlled and 
 });
 
 test('FA2e: facing - the two gate guards whose idle atlas did not match their standing picture on the enemy side; our side and every other crew idle are unchanged', () => {
-  assert.deepEqual({...FOE_SIDE_CREW_IDLE_FACE}, {'crew:asia:guard': -1, 'crew:west:guard': 1});
-  assert.equal(foeAtlasFace('crew:asia:guard', 'idle'), -1);
+  assert.deepEqual({...FOE_SIDE_CREW_IDLE_FACE}, {'crew:west:guard': 1});
+  assert.equal(foeAtlasFace('crew:asia:guard', 'idle'), 1);
   assert.equal(foeAtlasFace('crew:west:guard', 'idle'), 1);
   assert.equal(foeAtlasFace('crew:th:guard', 'idle'), -1, 'unchanged');
   for (const k of ['crew:asia:guard', 'crew:west:guard']) assert.equal(foeAtlasFace(k, 'attack'), -1, 'attack / hurt / ko stay mirrored');

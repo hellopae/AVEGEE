@@ -117,6 +117,9 @@ export async function mountCombatSprites(stage,entries,afterDraw){
    }
    if(a.settle!=null&&a.mode!=='ko'&&!anim.loop&&elapsed>=anim.durations.reduce((x,y)=>x+y,0)+a.settle){
     a.settle=null;
+    // A foe can borrow its attack and idle from different sheets (Asia guard).
+    a.key=a.idleKey || a.key;
+    a.frameHeights=null;
     if(recordFor(a.key,'idle')?.modes?.idle){a.mode='idle';a.startedAt=now;a.lastFrame=-1;}
     else{restoreStanding(a);}
     continue;
