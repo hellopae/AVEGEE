@@ -245,7 +245,7 @@ button:is(
   outline:none!important;
   text-shadow:0 0 4px #ffe6a3,0 0 9px #edb744;
 
-  & > :is(img,svg,.team-face), &.hud-avatar .hud-ava-row > img {
+  & > :is(img,svg,.team-face,.hp-ring), &.hud-avatar .hud-ava-row > :is(img,.hp-ring) {
     filter:var(--icon-glow)!important;
   }
   &.kan-orb-btn { overflow:visible; }

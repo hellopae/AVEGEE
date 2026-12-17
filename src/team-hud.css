@@ -278,3 +278,10 @@ dialog.team-manage[open],dialog.nira-office[open] {
 .merchant .merchant-amounts,.merchant .merchant-amounts span { display:inline-flex; align-items:center; gap:5px; }
 .merchant .merchant-amounts { gap:18px; margin-top:5px; font-weight:700; color:#ffdf9b; }
 .merchant .merchant-amounts img { width:24px; height:24px; object-fit:contain; background:none; border:0; border-radius:0; }
+
+/* T1 (17 ธ.ค. 2569): HP = วงแหวนเขียวรอบรูป (.hp-ring ใน index.html) · ใต้รูปเหลือแถบความอิ่มทองเส้นเดียว
+   วงกว้างเท่าช่อง (ไม่ล้นช่องข้างเคียง) · ที่จอ 701-1000px ช่องเคยจำกัดรูปสูง 44px จึงจำกัดวงไว้ที่ 48px กึ่งกลางช่อง */
+.team-hud .hp-ring>.team-face{max-height:none}
+@media(min-width:701px) and (max-width:1000px){.team-hud .hp-ring{max-width:48px;margin-inline:auto}}
+/* the HP bar that used to sit above it is gone (5 px + border + gap = 8 px): keep that height as air round the hunger bar so the rest of the HUD (food, manage button, rows) stays exactly where it was */
+.team-hud .team-member .team-meter.hunger{margin:4px 0}

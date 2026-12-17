@@ -630,7 +630,10 @@ function drawHudAvatar() {
     const lv = Math.min(3, Math.max(0, g.level || 1));
     stars.querySelectorAll('.rk-star').forEach(el => el.classList.toggle('on', Number(el.dataset.lv) <= lv));
   }
-  const fill = $('#hud-hp-fill'); if (fill) fill.style.width = `${Math.max(0, Math.min(100, 100 * g.hp / g.hpMax))}%`;
+  // T1: HP = วงแหวนเขียวรอบรูป (--hp) · MP = แถบใต้รูป · ตัวเลขดูได้ที่ title ของการ์ด (ชี้เมาส์)
+  const hpPct = Math.max(0, Math.min(100, 100 * g.hp / g.hpMax));
+  const ring = $('#hud-hp-ring'); if (ring) ring.style.setProperty('--hp', hpPct);
+  const card = $('#hud-avatar'); if (card) card.title = `HP ${Math.round(g.hp)} / ${g.hpMax} · MP ${Math.round(g.mp)} / ${g.mpMax}`;
   const mpFill = $('#hud-mp-fill'); if (mpFill) mpFill.style.width = `${Math.max(0, Math.min(100, 100 * g.mp / g.mpMax))}%`;
   const name = $('#hud-ava-name'); if (name) name.textContent = HERO_NAME;
   const img = $('#hud-ava-img');

@@ -1831,6 +1831,23 @@ dialog.intro-comic-dialog.verdict-dialog{width:min(96vw,1000px,max(420px,calc((9
   overflow:hidden;margin-top:3px;border:1px solid rgba(0,0,0,.4)}
 .hud-hpbar i{display:block;height:100%;background:linear-gradient(90deg,#5fd987,#2f9d5c)}
 .hud-hpbar.mp i{background:linear-gradient(90deg,#82c8ff,#3865c8)}
+/* T1 (17 ธ.ค. 2569) — วงแหวน HP เขียวรอบรูป ใช้ร่วม: การ์ดยามา (#hud-avatar) + ช่องผู้ช่วยในแถบทีม (.team-member)
+   --hp = % เลือด (0-100) ให้ JS ใส่ · --thr = ความหนาวงเป็น % ของรัศมี (15 = ~7px ที่วง 96px) · --gap = เส้นทองระหว่างวงกับรูป
+   ส่วนที่หายเป็นสีมืดโปร่ง · เขียว = #5fd987 เดียวกับต้นแถบ .hud-hpbar เดิม */
+@property --hp{syntax:'<number>';inherits:true;initial-value:100}
+.hp-ring{--hp:100;--thr:15;--gap:2px;position:relative;display:block;width:100%;aspect-ratio:1;flex:none;border-radius:50%;
+  background:rgba(20,10,14,.55);box-shadow:0 3px 10px rgba(0,0,0,.6);transition:--hp .35s}
+.hp-ring::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 0deg,#5fd987 calc(var(--hp)*1%),rgba(0,0,0,.6) 0);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--thr)*1%),#000 calc(100% - var(--thr)*1% + 1px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - var(--thr)*1%),#000 calc(100% - var(--thr)*1% + 1px))}
+.hp-ring > :is(img,.team-face){position:absolute;top:calc(var(--thr)*.5%);left:calc(var(--thr)*.5%);
+  width:calc(100% - var(--thr)*1%);height:calc(100% - var(--thr)*1%);max-height:none;aspect-ratio:auto;box-sizing:border-box;
+  border-radius:50%;border:var(--gap) solid var(--gold);object-fit:cover;object-position:top;box-shadow:none}
+/* การ์ดยามา: วงรวม = ความกว้างการ์ด − 10px (96px ที่จอ ≥1000px เดิมรูป 84px = +14%) · การ์ดไม่กว้างขึ้น ปุ่มสมุด/กระเป๋าอยู่ที่เดิม ดาวยื่นเข้าช่องว่าง 10px เดิม */
+#hud-avatar .hud-ava-row{overflow:visible}
+#hud-avatar .hp-ring{width:calc(clamp(76px,9.4vw,106px) - 10px)}
+#hud-avatar .hud-hpbar.mp{width:calc(clamp(76px,9.4vw,106px) - 10px)}
 .hud-avatar small{display:block;color:#f2e6d6;font-size:clamp(9px,1.15vw,11px);margin-top:2px;
   text-shadow:0 1px 3px rgba(0,0,0,.9);white-space:nowrap}
 
@@ -1872,6 +1889,7 @@ dialog.intro-comic-dialog.verdict-dialog{width:min(96vw,1000px,max(420px,calc((9
   .hud-icon-btn--lg{width:40px;height:40px}
   .hud-avatar{width:66px}
   .hud-avatar img{width:52px}
+  #hud-avatar .hp-ring,#hud-avatar .hud-hpbar.mp{width:56px}
   .hud-rank-stars .rk-star{font-size:10px}
   .map-controls{bottom:calc(env(safe-area-inset-bottom) + 12%)}
   .hud-mini-goal{display:none}
@@ -2271,8 +2289,8 @@ dialog.help-modal[open] .guide-card-grid>.guide-card.guide-crew{display:grid}
 <link rel="stylesheet" href="src/guide-pages.css?v=20261127-t8">
 <link rel="stylesheet" href="src/recovery-scene.css?v=20261119-t5b">
 <link rel="stylesheet" href="src/compact-ui.css?v=20261009-f2-merge-f3-f4-sala-books-mirror-art-book-art-g5-h4-sword-schools-i1a-minigame-review-20261011-fire-theme-v2-layered-battle9-20261015-r1-p6-m1-treasure">
-<link rel="stylesheet" href="src/menu-ui.css?v=owner-bag-v2-yama-outfit-row-dec10-ko-hover"><link rel="stylesheet" href="src/diagnosis.css?v=20261023-p4"><link rel="stylesheet" href="src/crew-power.css?v=20261023-p4">
-<link rel="stylesheet" href="src/team-hud.css?v=20261031-q3-fb3t6-personnel-v1"><link rel="stylesheet" href="src/dungeon-view.css?v=20261030-b12-fx-t1b-border-b12-detail-v9-b23-v5-b34-v3-pf3-r2"><link rel="stylesheet" href="src/battle-turns.css?v=20261106-kocrew-home-slots-w1112-label1-questdamb-t1b-summonicon-fb3-dec09-map-battle-dec09-ko-hover-dr1b1-icons-fa2"><link rel="stylesheet" href="src/battle-result.css?v=20261114-boss-skills-b1-s1-gate-reward"><link rel="stylesheet" href="src/battle-camera.css?v=20261016-m1-tv5r1c"><link rel="stylesheet" href="src/enemy-pointers.css?v=20261115-pointers"><link rel="stylesheet" href="src/trial-comment8.css?v=20261021-interrogation-roles"><link rel="stylesheet" href="src/town-map.css?v=20261015-town-layered-r1-n1-p3-t2map-dec09-map-battle">
+<link rel="stylesheet" href="src/menu-ui.css?v=owner-bag-v2-yama-outfit-row-dec10-ko-hover-t1-hud-ring"><link rel="stylesheet" href="src/diagnosis.css?v=20261023-p4"><link rel="stylesheet" href="src/crew-power.css?v=20261023-p4">
+<link rel="stylesheet" href="src/team-hud.css?v=20261031-q3-fb3t6-personnel-v1-t1-hud-ring"><link rel="stylesheet" href="src/dungeon-view.css?v=20261030-b12-fx-t1b-border-b12-detail-v9-b23-v5-b34-v3-pf3-r2"><link rel="stylesheet" href="src/battle-turns.css?v=20261106-kocrew-home-slots-w1112-label1-questdamb-t1b-summonicon-fb3-dec09-map-battle-dec09-ko-hover-dr1b1-icons-fa2"><link rel="stylesheet" href="src/battle-result.css?v=20261114-boss-skills-b1-s1-gate-reward"><link rel="stylesheet" href="src/battle-camera.css?v=20261016-m1-tv5r1c"><link rel="stylesheet" href="src/enemy-pointers.css?v=20261115-pointers"><link rel="stylesheet" href="src/trial-comment8.css?v=20261021-interrogation-roles"><link rel="stylesheet" href="src/town-map.css?v=20261015-town-layered-r1-n1-p3-t2map-dec09-map-battle">
 </head>
 <body>
 <!-- กั้นจอไว้จนภาพชุดแรกมาครบ — ดู src/preload.js -->
@@ -2372,8 +2390,11 @@ dialog.help-modal[open] .guide-card-grid>.guide-card.guide-crew{display:grid}
     <div class="hud-bottom-left">
       <button id="hud-avatar" class="hud-avatar" aria-label="สถานะยมบาทน้อย">
         <span class="hud-ava-row">
-          <img id="hud-ava-img" src="img/hero-yama-profile.webp" alt=""
-               onerror="this.onerror=function(){this.remove()};this.src='img/hero-yama.webp'">
+          <!-- T1 (17 ธ.ค. 2569): เลือดเป็นวงแหวนเขียวรอบรูป (--hp = % ที่ drawHudAvatar ใส่ให้) · MP เป็นแถบใต้รูป · ชี้เมาส์ดูตัวเลขที่ title ของปุ่ม -->
+          <span class="hp-ring" id="hud-hp-ring">
+            <img id="hud-ava-img" src="img/hero-yama-profile.webp" alt=""
+                 onerror="this.onerror=function(){this.remove()};this.src='img/hero-yama.webp'">
+          </span>
           <!-- ข้อ 2 ชุด 15b — ดาวยศ (level 1-3) แทน star5 เดิม ตามม็อกอัป UI2-th.jpg
                (คุณเป้ 28 ก.ย. 2569: "ดาว คือระดับ level ของ yama ... เวลาพ่อเลื่อนขั้นให้ ก็จะ 1 ดาว")
                star5 (จำนวนคำตัดสิน 5 ดาวสะสม) ยังนับต่อในแท็บข้อมูลตามเดิม ไม่ได้ลบทิ้ง -->
@@ -2381,8 +2402,7 @@ dialog.help-modal[open] .guide-card-grid>.guide-card.guide-crew{display:grid}
             <i class="rk-star" data-lv="1">★</i><i class="rk-star" data-lv="2">★</i><i class="rk-star" data-lv="3">★</i>
           </span>
         </span>
-        <span class="hud-hpbar"><i id="hud-hp-fill"></i></span>
-        <span class="hud-hpbar mp" title="พลังเวท"><i id="hud-mp-fill"></i></span>
+        <span class="hud-hpbar mp"><i id="hud-mp-fill"></i></span>
         <small id="hud-ava-name">ยมบาทน้อย</small>
       </button>
       <button id="hud-book" class="hud-icon-btn hud-icon-btn--lg" data-t-aria="hud.book">
