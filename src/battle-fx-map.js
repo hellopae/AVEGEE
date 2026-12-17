@@ -6,7 +6,7 @@ export const RECIPE_IDS = Object.freeze([
   'slash', 'slash_cross', 'slash_multi', 'club', 'club_big',
   'fire_s', 'fire_m', 'fire_l', 'fire_charge',
   'ice', 'wind', 'hypno', 'spear',
-  'heal', 'rage', 'clock', 'mirror',
+  'heal', 'shield', 'rage', 'clock', 'mirror',
   'foe_claw_s', 'foe_claw_m', 'foe_claw_l', 'foe_ult', 'foe_wail', 'burn',
 ]);
 
@@ -123,6 +123,7 @@ export const RECIPE_META = Object.freeze({
   hypno:       { hit:500, camera:{ power:1, scope:'all',    dim:true,  flash:false } },
   spear:       { hit:400, camera:{ power:3, scope:'single', dim:true,  flash:true } },
   heal:        { hit:300, camera:{ power:1, scope:'all',    dim:false, flash:false } },
+  shield:      { hit:0,   camera:{ power:1, scope:'single', dim:false, flash:false } },
   rage:        { hit:0,   camera:{ power:1, scope:'single', dim:true,  flash:false } },
   clock:       { hit:0,   camera:{ power:1, scope:'single', dim:true,  flash:false } },
   mirror:      { hit:0,   camera:{ power:1, scope:'single', dim:false, flash:false } },

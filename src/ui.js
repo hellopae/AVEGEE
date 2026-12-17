@@ -4734,7 +4734,7 @@ function openBattle(after) {
         if (recipe === 'heal') {
           if (COMBAT_SKILLS[k]) {
             const rect = await fxRect(allyImg(keyOfActor(fxNow?.recipient || 'you')));
-            if (rect) playBattleFx({ recipe:'heal', src:rect, targets:[{rect,dmg:0}], opts:{skill:k}, numbers:false });
+            if (rect) playBattleFx({ recipe:'heal', src:rect, targets:[{rect,dmg:0}], opts:{skill:k, lotus:k === 'lotusSanctuary'}, numbers:false });   // FX1: Boon's lotus skill = the TsubuNova lotus
           }
           return;
         }      // heals are drawn from showHeals (knows who gained what); fxHandled stays on so the old static heal image stays hidden
@@ -4776,13 +4776,13 @@ function openBattle(after) {
     } catch (e) { stopFxHandled(); }
   };
   /** healing: one soft ring around the team + flowers/petals per healed actor (the L2 CSS glow stays) */
-  const playHealBattleFx = async (gains, delayMs) => {
+  const playHealBattleFx = async (gains, delayMs, lotus = false) => {
     try {
-      const targets = (await Promise.all(gains.map(async gn => ({ rect:await fxRect(allyImg(keyOfActor(gn.id))), dmg:0 })))).filter(x => x.rect);
+      const targets = (await Promise.all(gains.map(async gn => ({ rect:await fxRect(allyImg(keyOfActor(gn.id))), dmg:0, live:() => fxRectSync(allyImg(keyOfActor(gn.id))) })))).filter(x => x.rect);   // live: FX1 - re-read where they stand when the effect starts (a lotus must sit on the healed one)
       if (!targets.length) return;
       const mpOnly = gains.every(gn => !(gn.hp > 0));
       const src = targets[0].rect;
-      playBattleFx({ recipe:'heal', src, targets, side:'you', numbers:false, opts:{ mp:mpOnly }, delay:delayMs });
+      playBattleFx({ recipe:'heal', src, targets, side:'you', numbers:false, opts:{ mp:mpOnly, lotus }, delay:delayMs });
     } catch (e) { /* the L2 glow already shows */ }
   };
   let healFx = [], healTimers = [];
@@ -4809,7 +4809,7 @@ function openBattle(after) {
     }
   };
   /** after a command / enemy turn changed our side's vitals: show the effect on everyone who gained HP or MP */
-  const showHeals = (before, delayMs = 120) => {
+  const showHeals = (before, delayMs = 120, lotus = false) => {   // lotus (FX1): the heal is Boon's own power (crew:boon) - the lotus blooms on whoever gained HP
     const keyOf = keyOfActor;
     const gains = vitalGains(before, vitalsOf(g));
     const healed=g.battle?.dmg;
@@ -4818,7 +4818,7 @@ function openBattle(after) {
     const start = Date.now() + delayMs;
     for (const gn of gains) healFx.push({ ...gn, key: keyOf(gn.id), start, ms: HEAL_GLOW_MS });
     scheduleHealFx();
-    playHealBattleFx(gains, delayMs);   // M2: ring of light + sparkles on top of the L2 glow
+    playHealBattleFx(gains, delayMs, lotus);   // M2: ring of light + sparkles on top of the L2 glow
   };
   // ---- M1: camera hooks (see src/battle-camera.js · docs/battle-camera-api.md) ----
   // The camera never changes game rules or timers: it only reacts to the same phase changes the fight already has.
@@ -6064,6 +6064,9 @@ function openBattle(after) {
       // L2: defend is not an attack — no lunge, no slash effect, no counter-attack cutscene
       if (action === 'defend') {
         sfx('item'); phase = 'you'; phaseAt = Date.now(); fxNow = { key:'defend', action:'defend', side:'you' }; paint();
+        // FX1: the TsubuNova hexagon bubble closes round whoever guards (plays after paint, on the canvas; reduced motion = one soft still)
+        const guardKey = keyOfActor(g.battle.actorId || 'you');
+        fxRect(allyImg(guardKey)).then(rect => { if (rect && g.battle) playBattleFx({ recipe:'shield', src:rect, targets:[{ rect, dmg:0, live:() => fxRectSync(allyImg(guardKey)) }], side:'you', numbers:false, opts:{ follow:() => fxRectSync(allyImg(guardKey)) } }); }).catch(() => {});
         clearTimeout(phaseTimer);
         phaseTimer = setTimeout(() => {
           if (!g.battle) return;
@@ -6073,7 +6076,7 @@ function openBattle(after) {
       }
       // L2 (ต่อจากชุด 30B ข้อ 9) — ใครได้เติมเลือด/พลังเวทจากคำสั่งนี้ (ไอเท็ม พลังของบุญ ดาบดูดเลือด ...) ขึ้นประกาย+วงแสง+ตัวเลข
       // ท่าที่มีภาพคั่น (ยมทูต/ยักษ์) เริ่มตอนภาพคั่นจางลงพอดี ไม่งั้นอยู่ใต้ภาพที่ทับเต็มกรอบ
-      if (!helperBefore) showHeals(vitalsBefore, (k.startsWith('crew:') || k === 'guard') ? ACTION_CUT_MS + 80 : 120);
+      if (!helperBefore) showHeals(vitalsBefore, (k.startsWith('crew:') || k === 'guard') ? ACTION_CUT_MS + 80 : 120, k === 'crew:boon');
       powerSound(k);                            // ท่าไม้ตายทุกท่ามีเสียงของตัวเอง (28C) · ท่าอื่น = 'hit' · F2: ท่าไม้ตายที่มีคัตซีน = เสียงชาร์จ→ระเบิด ~1.3 วิ
       if (k.startsWith('crew:')) refresh();     // กำลังใจของเขาลด แผงข้างล่างต้องอัปเดตด้วย
       const nb = g.battle;

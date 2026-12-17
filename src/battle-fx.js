@@ -72,7 +72,7 @@ export function attachBattleFx(stage) {
     if (E.canvas.parentNode !== stage) stage.appendChild(E.canvas);
   }
   sizeCanvas(!E.sized); E.sized = true;   // resizing clears the bitmap — only when the size really changed or the canvas is new
-  prewarm();
+  prewarm(); preloadFlipbooks();
   if (E.items.length || E.sched.length || pLive || E.shake || E.dim) wake();
 }
 
@@ -85,6 +85,11 @@ function prewarm() {
   const slice = () => { const t0 = now(); while (i < keys.length && now() - t0 < 6) texCell(keys[i++], 0); while (i >= keys.length && j < soft.length && now() - t0 < 9) soft[j++](); if (i < keys.length || j < soft.length) setTimeout(slice, 30); };
   setTimeout(slice, 300);
 }
+
+/** FX1: the three TsubuNova flipbook atlases (~2.4 MB together, see battle-fx-tex.js FLIP) are fetched once, a moment after the arena opens, never at page load. A recipe that finds one not loaded yet skips it. */
+export const FLIPBOOK_KEYS = Object.freeze(['fx-tn-lotus', 'fx-tn-hexshield', 'fx-tn-icecrystal']);
+let flipbooksLoading = false;
+function preloadFlipbooks() { if (flipbooksLoading) return; flipbooksLoading = true; setTimeout(() => preloadTex(FLIPBOOK_KEYS), 1200); }
 
 function sizeCanvas(force) {
   const st = E.stage; if (!st || !E.canvas) return;
@@ -197,7 +202,7 @@ function drawItem(c, o, k) {
     c.fillStyle = o.color; c.fillRect(0, 0, E.w, E.h); return;
   }
   if (o.kind === 'num') { drawNum(c, o, k); return; }
-  const tx = texCell(o.tex, o.cell | 0); if (!tx) return;
+  const tx = texCell(o.tex, typeof o.cell === 'function' ? o.cell(k) : o.cell | 0); if (!tx) return;   // FX1: `cell` may be k => frame index (TsubuNova flipbooks)
   const a = val(o.a, k); if (a <= .004) return;
   const w = val(o.w, k), h = val(o.h, k), x = val(o.x, k), y = val(o.y, k), rot = val(o.rot || 0, k), sx = o.sx === undefined ? 1 : val(o.sx, k), sy = o.sy === undefined ? 1 : val(o.sy, k);
   const cos = Math.cos(rot), sin = Math.sin(rot), ax = o.ax ?? .5, ay = o.ay ?? .5, fl = o.flip ? -1 : 1;
@@ -275,6 +280,17 @@ const sparks = (tex, x, y, n, o = {}) => {
 };
 const numberAt = (t, text, o = {}) => add({ kind:'num', ultimate:o.ultimate, text:String(text), x:t.x, y:t.top + t.h * .08, size:o.size || clamp(t.h * .5, 26, 66), rise:o.rise ?? t.h * .45, tilt:rnd(-.12, .06), delay:o.delay || 0, dur:o.dur || 1100,
   c0:o.c0 || '#fff6cc', c1:o.c1 || '#ffb43a', edge:o.edge || '#ff7a2e', label:o.label || '', labelColor:o.labelColor || '#ffd6ee' });
+
+/** FX1: play a TsubuNova flipbook (32 frames, straight over `dur` ms) as one additive sprite. Returns false when the atlas is not loaded (the move then simply plays without it).
+ *  Reduced motion: no animation - one still frame (`still` 0..1 through the sheet) fades in and out over the same time, at lower strength (.7). o = the usual spr() props (x, y, w, h, ax, ay, delay, a, sx, sy ...). */
+const FLIP_FRAMES = 32;
+const flipbook = (tex, o) => {
+  if (!texCell(tex, 0)) return false;
+  const { still = .4, ...rest } = o;
+  if (E.reduce) { spr(tex, { ...rest, cell:Math.round(still * (FLIP_FRAMES - 1)), a:kf([[0, 0], [.12, .7], [.8, .7], [1, 0]]), sx:1, sy:1 }); return true; }   // same timing as the moving version (the hit card may still be on screen at the start)
+  spr(tex, { ...rest, cell:k => Math.min(FLIP_FRAMES - 1, Math.floor(k * FLIP_FRAMES)) });
+  return true;
+};
 
 // ---------------------------------------------------------------- recipes
 // ctx: { src (attacker body), tg:[target body + dmg], dir (+1 attacker is left of targets), U (stage unit), opts }
@@ -466,18 +482,20 @@ R.ice = X => {
   elementalCast(X, 'ice');
   X.tg.forEach((t, i) => {
     const d = 220 + i * 80, ch = t.h;
+    // FX1: the TsubuNova crystal cluster grows from the foe's feet and shatters; it is the cluster (the procedural one stays only while the sheet is not loaded)
+    const iceFlip = flipbook('fx-tn-icecrystal', { x:t.x, y:t.feet + ch * .12, w:ch * 2.4, h:ch * 2.4, ay:.76, dur:1100, delay:Math.max(0, d - 220), still:.55, a:kf([[0, 0], [.1, .9], [.85, .9], [1, 0]]) });
+    if (!iceFlip) spr('fx-ice-crystal-cluster', { x:t.x, y:t.feet + ch * .05, w:ch * 2.0, h:ch * 2.0 * 0.7, ax:.5, ay:1, dur:860, delay:d + 40, sy:kf([[0, .05], [.22, 1.06], [.3, 1], [1, 1]]), a:kf([[0, 0], [.04, 1], [.78, 1], [1, 0]]) });
     spr('fx-ice-frost-ground', { x:t.x, y:t.feet, w:ch * 3.2, h:ch * 1, dur:900, delay:d, a:kf([[0, 0], [.12, 1], [.75, .8], [1, 0]]), sx:[.3, 1, 'out'], sy:[.3, 1, 'out'] });
-    spr('fx-ice-glow-core', { x:t.x, y:t.y, w:ch * 2.4, h:ch * 2.4, dur:880, delay:d + 60, a:kf([[0, 0], [.2, .9], [.7, .7], [1, 0]]), sx:[.4, 1, 'out'], sy:[.4, 1, 'out'] });
-    spr('fx-ice-crystal-cluster', { x:t.x, y:t.feet + ch * .05, w:ch * 2.0, h:ch * 2.0 * 0.7, ax:.5, ay:1, dur:860, delay:d + 40, sy:kf([[0, .05], [.22, 1.06], [.3, 1], [1, 1]]), a:kf([[0, 0], [.04, 1], [.78, 1], [1, 0]]) });
+    spr('fx-ice-glow-core', { x:t.x, y:t.y, w:ch * 2.4, h:ch * 2.4, dur:880, delay:d + 60, a:kf([[0, 0], [.2, iceFlip ? .3 : .9], [.7, iceFlip ? .25 : .7], [1, 0]]), sx:[.4, 1, 'out'], sy:[.4, 1, 'out'] });
     const kinds = ['a', 'b', 'c'];
-    for (let n = 0; n < 5; n++) {
+    for (let n = 0; n < (iceFlip ? 0 : 5); n++) {   // the five tall procedural crystals only fill in while the TsubuNova cluster is not loaded
       const ox = (n - 2) * t.w * .38 + rnd(-1, 1) * t.w * .08, hh = ch * rnd(1.0, 1.7), ww = hh * .5;
       spr(`fx-ice-crystal-${kinds[n % 3]}`, { x:t.x + ox, y:t.feet + ch * .03 * (n % 2), w:ww, h:hh, ax:.5, ay:1, dur:820, delay:d + n * 35, sy:kf([[0, .05], [.2, 1.08], [.3, 1], [1, 1]]), sx:kf([[0, .6], [.3, 1], [1, 1]]), a:kf([[0, 0], [.05, 1], [.78, 1], [1, 0]]) });
     }
     at(d + 690, () => { for (let n = 0; n < 12; n++) emit({ tex:'fx-ice-shards', cell:n % 4, x:t.x + rnd(-1, 1) * t.w * .8, y:t.feet - rnd(.1, 1) * ch, vx:rnd(-1, 1) * ch * 2, vy:-rnd(.3, 1.3) * ch * 2, ay:1700, s0:rnd(.18, .36) * ch, s1:rnd(.1, .2) * ch, life:rnd(500, 800), vr:rnd(-8, 8) });
       sparks('fx-common-sparks-blue', t.x, t.y, 12, { v:[140, 380], s:[10, 24], g:120 }); });
     spr('fx-common-ring-blue', { x:t.x, y:t.feet, w:ch * 3.6, h:ch * 1.1, dur:520, delay:d + 40, a:kf([[0, 0], [.12, 1], [1, 0]]), sx:[.2, 1, 'out'], sy:[.2, 1, 'out'] });
-    spr('fx-common-flash-star-white', { x:t.x, y:t.y, w:ch * 1.8, h:ch * 1.8, dur:280, delay:d + 120, a:kf([[0, 0], [.2, .9], [1, 0]]) });
+    spr('fx-common-flash-star-white', { x:t.x, y:t.y, w:ch * 1.8, h:ch * 1.8, dur:280, delay:d + 120, a:kf([[0, 0], [.2, iceFlip ? .45 : .9], [1, 0]]) });
     at(d, () => { for (let n = 0; n < 8; n++) emit({ tex:'fx-common-sparks-blue', cell:1, x:t.x + rnd(-1.4, 1.4) * ch, y:t.y - ch * rnd(.8, 1.6), vx:rnd(-20, 20), vy:rnd(40, 110), s0:rnd(8, 16), s1:6, life:rnd(700, 1100), a:.9, env:'pop', delay:rnd(0, 400) }); });
   });
   cam.flash('rgb(170,215,255)', .45, 340, 30);
@@ -547,10 +565,12 @@ R.heal = X => {
   const all = X.tg;
   all.forEach((t, i) => {
     const d = i * 70, ch = t.h;
-    spr(aura, { x:t.x, y:t.y, w:ch * 3, h:ch * 3, dur:1000, delay:d, a:kf([[0, 0], [.25, .95], [.7, .6], [1, 0]]), sx:[.5, 1.15, 'out'], sy:[.5, 1.15, 'out'] });
+    // FX1: Boon's lotus (crew:boon / lotusSanctuary) blooms around the one who is healed - the TsubuNova lotus replaces the small flat flower; any other heal (tea, food ...) keeps it
+    const lotus = X.opts.lotus && !mp && flipbook('fx-tn-lotus', { x:t.x, y:t.feet, w:ch * 3, h:ch * 3, ay:.7, dur:1250, delay:d, still:.4, a:kf([[0, 0], [.15, 1], [.75, 1], [1, 0]]) });
+    if (!lotus) spr('fx-heal-flower', { x:t.x, y:t.top - ch * .15, w:ch * 1.1, h:ch * 1.1, rot:k => k * 2, dur:900, delay:d + 120, a:kf([[0, 0], [.2, 1], [.7, .9], [1, 0]]), sx:[.4, 1, 'out'], sy:[.4, 1, 'out'] });
+    if (!lotus) spr(aura, { x:t.x, y:t.y, w:ch * 3, h:ch * 3, dur:1000, delay:d, a:kf([[0, 0], [.25, .95], [.7, .6], [1, 0]]), sx:[.5, 1.15, 'out'], sy:[.5, 1.15, 'out'] });
     spr(floor, { x:t.x, y:t.feet, w:ch * 3.8, h:ch * 1.2, dur:800, delay:d, a:kf([[0, 0], [.15, 1], [.8, .7], [1, 0]]), sx:[.3, 1.1, 'out'], sy:[.3, 1.1, 'out'] });
     spr(floor, { x:t.x, y:t.feet, w:ch * 3.8, h:ch * 1.2, dur:700, delay:d + 200, a:kf([[0, 0], [.15, .8], [1, 0]]), sx:[.2, 1.4, 'out'], sy:[.2, 1.4, 'out'] });
-    spr('fx-heal-flower', { x:t.x, y:t.top - ch * .15, w:ch * 1.1, h:ch * 1.1, rot:k => k * 2, dur:900, delay:d + 120, a:kf([[0, 0], [.2, 1], [.7, .9], [1, 0]]), sx:[.4, 1, 'out'], sy:[.4, 1, 'out'] });
     at(d + 80, () => {
       for (let n = 0; n < 16; n++) emit({ tex:n % 3 ? sp : 'fx-heal-petals', cell:n % 4, x:t.x + rnd(-1, 1) * t.w * .8, y:t.feet - rnd(0, .4) * ch, vx:rnd(-15, 15), vy:-rnd(70, 200), s0:rnd(14, 28), s1:6, life:rnd(700, 1200), a:1, env:'pop', sway:rnd(5, 14), delay:rnd(0, 500) });
     });
@@ -563,6 +583,19 @@ R.heal = X => {
   }
   cam.dim(.18, 1000);
   return 1300;
+};
+
+/** FX1: the general guard stance ('defend'): the same hexagon bubble closes round the one who guards. Nothing here changes what defend does. */
+R.shield = X => {
+  X.hit = 0;
+  X.tg.forEach((t, i) => {
+    // the guarding figure steps back into line while the stance plays: the bubble follows where it stands each frame (opts.follow = () => rect | null), size and place read in `w` first
+    const cur = { x:t.x, y:t.y, h:t.h };
+    let lastRead = -1e9;
+    const read = () => { const tn = now(); if (tn - lastRead < 48) return; lastRead = tn; const r = X.opts.follow?.(); if (r && r.r > r.l && r.b > r.t) { cur.x = (r.l + r.r) / 2; cur.y = (r.t + r.b) / 2; cur.h = r.b - r.t; } };
+    flipbook('fx-tn-hexshield', { x:() => cur.x, y:() => cur.y, w:() => { read(); return cur.h * 1.9; }, h:() => cur.h * 1.9, ay:.52, dur:700, delay:i * 60, still:.3, a:kf([[0, 0], [.14, .85], [.75, .85], [1, 0]]) });
+  });
+  return 760;
 };
 
 R.rage = X => {
@@ -670,7 +703,7 @@ const RUN = {
   club:X => R.club(X, false), club_big:X => R.club(X, true),
   fire_s:X => R.fire(X, 's'), fire_m:X => R.fire(X, 'm'), fire_l:X => R.fire(X, 'l'), fire_charge:X => R.fire_charge(X),
   ice:X => R.ice(X), wind:X => R.wind(X), hypno:X => R.hypno(X), spear:X => R.spear(X),
-  heal:X => R.heal(X), rage:X => R.rage(X), clock:X => R.clock(X), mirror:X => R.mirror(X),
+  heal:X => R.heal(X), shield:X => R.shield(X), rage:X => R.rage(X), clock:X => R.clock(X), mirror:X => R.mirror(X),
   foe_claw_s:X => R.foe_claw(X, 's'), foe_claw_m:X => R.foe_claw(X, 'm'), foe_claw_l:X => R.foe_claw(X, 'l'), foe_ult:X => R.foe_ult(X), foe_wail:X => R.foe_wail(X), burn:X => R.burn(X),
 };
 export const IMPLEMENTED_RECIPES = Object.freeze(Object.keys(RUN));
@@ -758,6 +791,8 @@ function playSpecial(key, {src:caster, tg, dir}, spec) {
         w:h*.59,h:h*.59,rot:k=>j*k*2,dur:d-140,delay:140,a:1 });
       spr('fx-c1-kan-impact-512',{x:t.x,y:t.y,w:h*1.7,h:h*1.7,a:env(.09,.34),delay:d,dur:470});
     }
+    // FX1: Kuman Thong's Golden Aegis - a hexagon-cell bubble (TsubuNova) closes round every teammate the shield is given to, a beat before the palms open
+    if (key==='kumanthong') flipbook('fx-tn-hexshield',{x:t.x,y:t.y,w:t.h*2,h:t.h*2,ay:.52,dur:Math.max(500,duration-Math.max(0,d-110)),delay:Math.max(0,d-110),still:.3,a:kf([[0,0],[.12,.85],[.8,.85],[1,0]])});
     // fix 1: Yama's finishing cut is the soft crescent wave in drawSpecial; the old starburst sprite stays only for reduced motion
     if (key==='judgment' && reduced) spr('fx-c1-yama-impact-768',{x:t.x,y:t.y,w:h*2,h:h*2,delay:d,dur:410,a:env(.14,.25)});
     // One shared allowance for all targets, independent of party size.

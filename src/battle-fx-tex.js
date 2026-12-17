@@ -95,7 +95,18 @@ for (const effect of Object.values(SKILL_FX)) {
     TEX[`fx-c1-${part.toLowerCase()}`] = { w:size, h:size, blend:'source-over', path:`img/skills-v1/fx/${part}.webp` };
 }
 export const TEX_KEYS = Object.freeze(Object.keys(TEX));
-export const blendOf = key => TEX[key]?.blend || 'lighter';
+
+/** FX1 (17 Dec 2569): flipbook sheets from TsubuNova (MIT - see THIRD-PARTY-NOTICES.md / src/third-party-notices.js).  Each file is a grid of `frames` cells (cell px square, `cols` per row, read left->right, top->bottom,
+ *  straight alpha, the glow is already baked in) that one sprite plays through: pass `cell:k => frameIndex` to spr().  They are NOT in TEX/TEX_KEYS on purpose: the idle prewarm and warmAllFx() must not pull ~3 MB of
+ *  atlases (3 x 8 MB decoded) for a battle that never casts them; battle-fx.js calls preloadTex(FLIP_KEYS) once, after the arena has settled.  No stand-in: until a sheet is loaded texCell() is null and the recipe skips it. */
+export const FLIP = {
+  'fx-tn-lotus':     { w:256, h:256, flip:{ cols:8, frames:32, cell:256, pad:2 }, path:`${FX_DIR}tsubunova/lotus.webp`,       blend:'lighter' },   // TsubuNova #1 moon-garden: a pink lotus over a violet ring (a loop: the recipe fades it in and out)
+  'fx-tn-hexshield': { w:256, h:256, flip:{ cols:8, frames:32, cell:256, pad:2 }, path:`${FX_DIR}tsubunova/hexshield.webp`,   blend:'lighter' },   // TsubuNova #3 aether-dome: a hexagon-cell bubble shield
+  'fx-tn-icecrystal':{ w:256, h:256, flip:{ cols:8, frames:32, cell:256, pad:2 }, path:`${FX_DIR}tsubunova/icecrystal.webp`,  blend:'source-over' },   // TsubuNova #10 frost-prison: a crystal cluster that grows and shatters
+};
+export const FLIP_KEYS = Object.freeze(Object.keys(FLIP));
+const defOf = key => TEX[key] || FLIP[key];
+export const blendOf = key => defOf(key)?.blend || 'lighter';
 export const cellsOf = key => TEX[key]?.cells || 1;
 
 // ---------------------------------------------------------------- tiny drawing helpers (init-time only, never per frame)
@@ -505,6 +516,8 @@ function transparentLightTexture(image,key){
     x.putImageData(frame,0,0);return c;
   }catch{return image;}
 }
+/** FX1: decode (and, on a GPU canvas, upload) a 2048-px flipbook atlas right after it loads, so its first frame in a battle does not pay for it. */
+function warmFlip(im) { try { mk(1, 1).getContext('2d').drawImage(im, 0, 0, 1, 1, 0, 0, 1, 1); } catch { /* the first real draw decodes it */ } }
 function record(key) {
   let r = records.get(key);
   if (r) return r;
@@ -512,15 +525,20 @@ function record(key) {
   records.set(key, r);
   if (typeof Image === 'function' && !TEX[key]?.procOnly) {
     r.im = new Image();
-    r.im.onload = () => { if (r.im.naturalWidth > 0) {r.realCanvas=transparentLightTexture(r.im,key);r.ok = true;} };
+    r.im.onload = () => { if (r.im.naturalWidth > 0) {r.realCanvas=FLIP[key]?null:transparentLightTexture(r.im,key);r.ok = true; if (FLIP[key]) warmFlip(r.im);} };   // flipbooks already carry a real alpha channel: no black-matte conversion (and no 8 MB getImageData)
     r.im.onerror = () => { r.failed = true; };
-    r.im.src = `${TEX[key]?.path || `${FX_DIR}${key}.webp`}${suffix}`;
+    r.im.src = `${defOf(key)?.path || `${FX_DIR}${key}.webp`}${suffix}`;
   }
   return r;
 }
 /** Resolve a texture: the real file when loaded, otherwise the gradient stand-in. Returns { src, sx, sy, sw, sh, real, blend } for the given cell. */
 export function texCell(key, cell = 0) {
-  const d = TEX[key], r = record(key);
+  const d = defOf(key), r = record(key);
+  if (d?.flip) {   // FX1: a flipbook frame (grid cell `cell`, clamped) - never a stand-in
+    if (!r.ok) return null;
+    const f = d.flip, i = Math.max(0, Math.min(f.frames - 1, cell | 0)), pad = f.pad || 0;
+    return { src:r.im, sx:(i % f.cols) * f.cell + pad, sy:Math.floor(i / f.cols) * f.cell + pad, sw:f.cell - pad * 2, sh:f.cell - pad * 2, real:true, blend:d.blend || 'lighter' };
+  }
   let src = r.ok ? (r.realCanvas||r.im) : (r.procCanvas ||= proc(key));
   if (!src) return null;
   const W = src.naturalWidth || src.width, H = src.naturalHeight || src.height, n = d?.cells || 1, cw = W / n;
