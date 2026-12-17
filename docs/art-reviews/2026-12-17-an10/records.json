@@ -1,0 +1,338 @@
+{
+  "yama:asia:cast": {
+    "key": "yama:asia",
+    "stem": "hero-yama-asia",
+    "src": "img/yama-sword-v4/hero-yama-asia-cast.webp",
+    "path": "img/yama-sword-v4/hero-yama-asia-cast.webp",
+    "grid": [
+      6,
+      1
+    ],
+    "cell": [
+      640,
+      640
+    ],
+    "cols": 6,
+    "rows": 1,
+    "frameWidth": 640,
+    "frameHeight": 640,
+    "anchor": [
+      240,
+      570
+    ],
+    "bodyHeight": 352,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "contact": 3,
+    "modes": {
+      "cast": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          100,
+          140,
+          120,
+          90,
+          130
+        ],
+        "contact": 3
+      }
+    },
+    "standing": "img/Asia/hero-yama-asia.webp",
+    "attack": "img/yama-sword-v4/hero-yama-asia-sword.webp"
+  },
+  "yama:west:cast": {
+    "key": "yama:west",
+    "stem": "hero-yama-west",
+    "src": "img/yama-sword-v4/hero-yama-west-cast.webp",
+    "path": "img/yama-sword-v4/hero-yama-west-cast.webp",
+    "grid": [
+      6,
+      1
+    ],
+    "cell": [
+      640,
+      640
+    ],
+    "cols": 6,
+    "rows": 1,
+    "frameWidth": 640,
+    "frameHeight": 640,
+    "anchor": [
+      240,
+      570
+    ],
+    "bodyHeight": 346,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "contact": 3,
+    "modes": {
+      "cast": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          100,
+          140,
+          120,
+          90,
+          130
+        ],
+        "contact": 3
+      }
+    },
+    "standing": "img/West/hero-yama-west.webp",
+    "attack": "img/yama-sword-v4/hero-yama-west-sword.webp"
+  },
+  "yama:cyberhell:cast": {
+    "key": "yama:cyberhell",
+    "stem": "hero-yama-cyberhell",
+    "src": "img/yama-sword-v4/hero-yama-cyberhell-cast.webp",
+    "path": "img/yama-sword-v4/hero-yama-cyberhell-cast.webp",
+    "grid": [
+      6,
+      1
+    ],
+    "cell": [
+      640,
+      640
+    ],
+    "cols": 6,
+    "rows": 1,
+    "frameWidth": 640,
+    "frameHeight": 640,
+    "anchor": [
+      240,
+      570
+    ],
+    "bodyHeight": 320,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "contact": 3,
+    "modes": {
+      "cast": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          100,
+          140,
+          120,
+          90,
+          130
+        ],
+        "contact": 3
+      }
+    },
+    "standing": "img/CyberHell/hero-yama-cyberhell.webp",
+    "attack": "img/yama-sword-v4/hero-yama-cyberhell-sword.webp"
+  },
+  "crew:asia:plerng:cast": {
+    "key": "crew:asia:plerng",
+    "stem": "plerng",
+    "src": "img/crew-combat-v1/asia/plerng-cast.webp",
+    "path": "img/crew-combat-v1/asia/plerng-cast.webp",
+    "grid": [
+      6,
+      1
+    ],
+    "cell": [
+      384,
+      512
+    ],
+    "cols": 6,
+    "rows": 1,
+    "frameWidth": 384,
+    "frameHeight": 512,
+    "anchor": [
+      192,
+      484
+    ],
+    "bodyHeight": 353,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "contact": 3,
+    "modes": {
+      "cast": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          100,
+          140,
+          120,
+          90,
+          130
+        ],
+        "contact": 3
+      }
+    },
+    "standing": "img/Asia/crew-plerng-asia.webp",
+    "attack": "img/crew-combat-v1/asia/plerng.webp"
+  },
+  "crew:asia:kan:cast": {
+    "key": "crew:asia:kan",
+    "stem": "kan",
+    "src": "img/crew-combat-v1/asia/kan-cast.webp",
+    "path": "img/crew-combat-v1/asia/kan-cast.webp",
+    "grid": [
+      6,
+      1
+    ],
+    "cell": [
+      384,
+      512
+    ],
+    "cols": 6,
+    "rows": 1,
+    "frameWidth": 384,
+    "frameHeight": 512,
+    "anchor": [
+      192,
+      484
+    ],
+    "bodyHeight": 393,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "contact": 3,
+    "modes": {
+      "cast": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          100,
+          140,
+          120,
+          90,
+          130
+        ],
+        "contact": 3
+      }
+    },
+    "standing": "img/Asia/crew-kan-asia.webp",
+    "attack": "img/crew-combat-v1/asia/kan.webp"
+  },
+  "crew:asia:boon:cast": {
+    "key": "crew:asia:boon",
+    "stem": "boon",
+    "src": "img/crew-combat-v1/asia/boon-cast.webp",
+    "path": "img/crew-combat-v1/asia/boon-cast.webp",
+    "grid": [
+      6,
+      1
+    ],
+    "cell": [
+      384,
+      512
+    ],
+    "cols": 6,
+    "rows": 1,
+    "frameWidth": 384,
+    "frameHeight": 512,
+    "anchor": [
+      192,
+      484
+    ],
+    "bodyHeight": 356,
+    "face": 1,
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "contact": 3,
+    "modes": {
+      "cast": {
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "durations": [
+          100,
+          100,
+          140,
+          120,
+          90,
+          130
+        ],
+        "contact": 3
+      }
+    },
+    "standing": "img/Asia/crew-boon-asia.webp",
+    "attack": "img/crew-combat-v1/asia/boon.webp"
+  }
+}
