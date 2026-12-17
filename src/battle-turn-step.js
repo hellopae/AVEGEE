@@ -8,10 +8,13 @@ const shift = (r, dx, dy) => ({ l:r.l + dx, r:r.r + dx, t:r.t + dy, b:r.b + dy }
 
 /** active: bounds of the stepping sprite at its slot · others: teammate bounds · foes: enemy bounds
  *  base: {x,y} the old fixed step (minimum, y is negative = up) · bounds: {l,t,r,b} the step must stay inside
+ *  floorY (T3 / BT2): stage y of the back edge of the floor - the FEET (active.b + dy) never go above it, so the step cannot climb onto the fence (`bounds.t` only limits the head)
  *  Returns { x, y, clear } — clear=false when no clear spot exists (least overlap is returned). */
-export function planTurnStep({ active, others = [], foes = [], base, bounds, gap = 6, stepPx = 4 }) {
+export function planTurnStep({ active, others = [], foes = [], base, bounds, gap = 6, stepPx = 4, floorY = null }) {
   const obstacles = [...others, ...foes];
-  const rows = [0, 1, 2, 3].map(i => base.y * (1 + i * 0.9));
+  const lowest = Number.isFinite(floorY) ? floorY - active.b : -Infinity;   // dy can never be smaller than this
+  base = { x:base.x, y:Math.max(base.y, lowest) };
+  const rows = [...new Set([0, 1, 2, 3].map(i => Math.max(base.y * (1 + i * 0.9), lowest)))];
   let best = null, fallback = null;
   for (const dy of rows) {
     for (let dx = base.x; ; dx += stepPx) {

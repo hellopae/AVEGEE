@@ -4659,6 +4659,13 @@ function openBattle(after) {
     const sr = stage.getBoundingClientRect(), k = sr.width / (stage.offsetWidth || sr.width) || 1;
     return { l:(r.l - sr.left) / k, t:(r.t - sr.top) / k, r:(r.r - sr.left) / k, b:(r.b - sr.top) / k };
   };
+  /** T3 / BT2: the back edge of this picture's floor in the frame fxRect / fxRectSync use (battle-scale.js sets it on the stage from the picture's row in battle-floor.js); null = unknown.
+   *  Every run of a character (turn step, dash, enemy rush) keeps its feet at or below this line, so nobody climbs onto the fence behind the floor. */
+  const battleFloorY = () => {
+    const stage = dlg.querySelector('.combat-arena'), y = Number(stage?.dataset.floorY);
+    if (!stage || stage.dataset.floorY == null || !Number.isFinite(y)) return null;
+    return hasBattleCamera() ? stage.getBoundingClientRect().top + y : y;
+  };
   /** FB3-BT8a: an enemy's attack must carry it all the way to whoever it hits. The old CSS lunge moved the attacker a fixed 62% of its own width (~260 px at 1792,
    *  far short of the team); now the distance is measured from the real sprites (the same planDash the allies use) and handed to the keyframes. The state of the
    *  turn is already settled when this runs, so the target is simply whoever the blow landed on (nearest one for a group hit). */
@@ -4671,7 +4678,7 @@ function openBattle(after) {
     if (!src || !rects.length) return false;
     const mid = r => (r.l + r.r) / 2, from = mid(src);
     const target = rects.reduce((best, r) => Math.abs(mid(r) - from) < Math.abs(mid(best) - from) ? r : best);
-    const delta = planDash(src, target, 6);
+    const delta = planDash(src, target, 6, null, battleFloorY());
     fig.style.setProperty('--foe-lunge-x', `${Math.round(delta.x)}px`);
     fig.style.setProperty('--foe-lunge-y', `${Math.round(delta.y)}px`);
     return true;
@@ -5021,7 +5028,7 @@ function openBattle(after) {
       if ((!contact && dx >= 0) || (Math.abs(dx) < .25 && Math.abs(dy) < .25)) return;
       const {delta} = dash.stop;
       delta.x += dx;
-      delta.y += dy;
+      delta.y = Math.max(delta.y + dy, dash.stop.minY ?? -Infinity);   // T3: feet never above the floor line
       dash.position = {x:delta.x, y:delta.y};
       applyDashPosition();
     };
@@ -5052,7 +5059,7 @@ function openBattle(after) {
     const ally = side === 'you' ? { kind:actor?.k, summonKey:actor?.summonKey, zone:actor?.k === 'nira' ? g.zone : actor?.homeZone || g.zone,
       swordStyle:key === 'you' && action === 'atk' ? battleHeroStyle() : null, weapon:g.weapons?.equipped,
       combo:visualSkill === 'teamJudgment', targetSrc:targetImage?.getAttribute?.('src'), falls:displayOnly && b.foes.find(f => f.id === tgtFoeId)?.hp === 0 } : null;
-    const delta = source && target && !reduced ? planDash(source, target, 8, ally) : { x:0, y:0 };
+    const delta = source && target && !reduced ? planDash(source, target, 8, ally, battleFloorY()) : { x:0, y:0 };
     const depths = (await Promise.all([
       ...g.battleActors().map(a => ({ side:'you', key:keyOfActor(a.id), image:allyImg(keyOfActor(a.id)) })),
       ...b.foes.map(f => ({ side:'foe', key:f.id, image:foeImg(f.id) }))
@@ -5078,14 +5085,17 @@ function openBattle(after) {
       const src2 = await measureDash(side === 'you' ? allyImg(key) : foeImg(key)), tgt2 = await measureDash(aim);
       if (src2 && tgt2) {
         const gap = 8;
-        delta2 = planDash(src2, tgt2, gap, ally);
+        delta2 = planDash(src2, tgt2, gap, ally, battleFloorY());
         dash.source = src2;
       }
     }
     // Both measurements include the walk to centre. Return an absolute
     // formation translation even if the repaint measurement was unavailable.
     if (origin && !reduced) { delta2.x += origin.x; delta2.y += origin.y; }
-    if (ally && !reduced && tgtFoeId) dash.stop = { ally, tgtFoeId, delta:delta2 };
+    // T3: the lowest the translation may go (feet on the floor line) - alignCombo moves delta.y later and must respect it too
+    const floorNow = battleFloorY();
+    const minY = floorNow == null || !dash.source?.b ? -Infinity : floorNow - dash.source.b + (origin?.y || 0);
+    if (ally && !reduced && tgtFoeId) dash.stop = { ally, tgtFoeId, delta:delta2, minY };
     const timing = dashTiming({ contact, pose, reduced, leadIn, travel });
     // Use the same dash clock for the approach and the already resolved blow.
     if (skillHit && target && source) {
@@ -5437,9 +5447,9 @@ function openBattle(after) {
     swordImage(battleHeroStyle(), g.weapons?.equipped);
     if (phase === 'you' && isYamaSwordAttack(fxNow)) {
       const rate = dash?.stop?.ally.combo ? swordContactMs(SWORD_FRAME_MS) / contactMs.judgment : 1;
-      mountBattleSword(stage, battleHeroStyle(), dash?.poseAt || phaseAt, g.weapons?.equipped, rate, dash?.stop?.ally.combo ? camera.rectOf : undefined);
+      mountBattleSword(stage, battleHeroStyle(), dash?.poseAt || phaseAt, g.weapons?.equipped, rate, camera.rectOf);   // BT5: always the camera-at-rest rect (was: combo only) so the slash is not zoom x bigger than the standing picture
     }
-    else mountBattleSwordIdle(stage, battleHeroStyle());   // FB2-v2: was `!phase && !b.over` — while a teammate acted / the enemy struck / the fight was over, Yama fell back to the small standing-with-book picture
+    else mountBattleSwordIdle(stage, battleHeroStyle(), camera.rectOf);   // FB2-v2: was `!phase && !b.over` — while a teammate acted / the enemy struck / the fight was over, Yama fell back to the small standing-with-book picture
     // ชื่อฉากตัวทองล้วน ตามแบบ — ตัดอีโมจิ/สัญลักษณ์นำหน้าออก (⚠️ ฯลฯ)
     const sceneTitle = stage.querySelector('.ttl');
     if (sceneTitle) sceneTitle.textContent = sceneTitle.textContent.replace(/^[^\p{L}\p{N}]+/u, '');

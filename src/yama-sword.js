@@ -119,7 +119,7 @@ export function mountBattleSword(stage, style, startedAt, weapon = null, rate = 
   actor.append(canvas);
   const ctx = canvas.getContext('2d');
   if (swordImage(style, weapon)?.naturalWidth) standing.style.visibility = 'hidden';   // FB2-v2: no 1-3 frame flash of the book picture before the first slash frame is drawn
-  const finish = () => { const live = canvas.isConnected; standing.style.visibility = ''; canvas.remove(); if (live && swordIdleDrawn && actor.isConnected) mountBattleSwordIdle(stage, style); };   // FB2-v2: hand over to the sword idle at once (the next repaint used to leave 1-3 frames of the book picture)
+  const finish = () => { const live = canvas.isConnected; standing.style.visibility = ''; canvas.remove(); if (live && swordIdleDrawn && actor.isConnected) mountBattleSwordIdle(stage, style, rectOf); };   // FB2-v2: hand over to the sword idle at once (the next repaint used to leave 1-3 frames of the book picture)
   const render = () => {
     const elapsed = (Date.now() - startedAt) * rate;
     if (!canvas.isConnected || elapsed >= SWORD_DURATION_MS) { finish(); return; }
@@ -147,7 +147,7 @@ export function mountBattleSword(stage, style, startedAt, weapon = null, rate = 
 
 let swordIdleDrawn=false;
 /** Resting battle pose uses the same standing image only as a size/feet reference. */
-export function mountBattleSwordIdle(stage, style) {
+export function mountBattleSwordIdle(stage, style, rectOf = el => el.getBoundingClientRect()) {
   const actor=stage?.querySelector('.fig.you'),standing=actor?.querySelector('img:not(.fx)');
   if(!standing || actor.classList.contains('atk') || actor.classList.contains('raging'))return;
   const canvas=document.createElement('canvas');canvas.className='yama-sword-idle';canvas.setAttribute('aria-hidden','true');
@@ -160,7 +160,8 @@ export function mountBattleSwordIdle(stage, style) {
   const render=()=>{
     if(!canvas.isConnected)return;
     if(standing.complete && standing.naturalWidth){
-      const r=standing.getBoundingClientRect(),ar=actor.getBoundingClientRect(),box=standingBox(standing);
+      // BT5: the camera-at-rest rect (rectOf = camera.rectOf). A raw getBoundingClientRect includes the camera zoom, and the canvas is then zoomed AGAIN by the camera: standing-with-sword drew zoom x bigger than every other pose.
+      const r=rectOf(standing),ar=rectOf(actor),box=standingBox(standing);
       const scale=Math.min(r.width/standing.naturalWidth,r.height/standing.naturalHeight);
       const w=standing.naturalWidth*scale,h=standing.naturalHeight*scale;
       const x0=r.left-ar.left+(r.width-w)/2,y0=r.top-ar.top+r.height-h;

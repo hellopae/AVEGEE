@@ -88,7 +88,14 @@ export function comboEdge(sprite, frame, rect, aimY) {
   return {x:image ? rect.l : rect.left + edges.left * sx, y:nearest};
 }
 
-export function planDash(source, target, gap = 8, ally = null) {
+/** floorY (T3 / BT2): stage y of the back edge of the floor, in the same frame as source / target. The runner's FEET never end above it - a tall target or a combo lift
+ *  used to carry the runner up onto the fence behind the floor. null = no limit. */
+export function planDash(source, target, gap = 8, ally = null, floorY = null) {
+  const out = planDashRaw(source, target, gap, ally);
+  if (Number.isFinite(floorY)) out.y = Math.max(out.y, floorY - source.b);
+  return out;
+}
+function planDashRaw(source, target, gap = 8, ally = null) {
   if (ally) {
     // A skill may already be at centre, even to the right of the first foe
     // in a crowded row. Our side always faces right and stops on the left.

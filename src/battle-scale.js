@@ -9,6 +9,7 @@ import { planBattleFormation } from './battle-formation.js?v=20261015-k2';
 import { planTurnStep } from './battle-turn-step.js?v=20261015-l2';
 import { isPret } from './enemy-art.js';
 import { foeUnits, planFoeSize } from './battle-foe-size.js';
+import { floorLine, stageBackground } from './battle-floor.js';
 
 /** Legacy row planner reference; arena sizes use CHARACTER_SCALE by actor identity. */
 export const CREW_SCALE_TARGET = characterScale('adult')/characterScale('yama');
@@ -129,7 +130,7 @@ export function planSquad(hero, crew, { stageLeft = 0, pad = 4, gap = 18 } = {})
 // <img> elements had no size at all (the squad showed at the raw CSS size, ~3-4x too big, the hero at the raw size of whatever pose was swapped in), so a
 // hit - which always repaints - made the allies "pop" bigger for a moment. The last fitted layout is remembered and re-applied to the fresh elements
 // the instant the new stage exists (same task, before the browser paints); the async fit then confirms or corrects it.
-const lastLayout = { sw:0, sh:0, squad:null, items:new Map(), ref:null, foes:new Map(), foeUnit:0 };
+const lastLayout = { sw:0, sh:0, heroBySrc:new Map(), floorY:null, squad:null, items:new Map(), ref:null, foes:new Map(), foeUnit:0 };
 const putStyle = (el, props) => { for (const [k, v] of Object.entries(props)) el.style.setProperty(k, v, 'important'); };
 function applyMember(image, root, key, e, motion) {
   const active = key === motion.activeKey;
@@ -154,9 +155,14 @@ function reapplyLastLayout(stage, hero, crewImgs, motion) {
   const keys = members.map(m => m.root.dataset.crewPick);
   if (keys.length !== lastLayout.items.size || !keys.every(k => lastLayout.items.has(k))) return false;     // another team: same
   const squad = stage.querySelector('.battle-squad'); if (squad && lastLayout.squad) putStyle(squad, lastLayout.squad);
+  if (lastLayout.floorY != null) stage.dataset.floorY = String(lastLayout.floorY);   // T3: the floor line is known from the first frame of the new stage (dash / rush read it)
   // the size reference is the hero's UNFITTED size (measured once); a pre-fitted element must not be mistaken for it
   if (lastLayout.ref) hero._sizeReference = lastLayout.ref;
-  members.forEach((m, i) => applyMember(m.image, m.root, keys[i], lastLayout.items.get(keys[i]), motion));
+  members.forEach((m, i) => {
+    // BT5: a pose picture of the hero has its own transparent padding, so it was fitted with its own box: re-apply what was fitted for THIS picture (the standing layout until it has been measured once)
+    const entry = keys[i] === 'you' ? (lastLayout.heroBySrc.get(m.image.getAttribute('src') || '') || lastLayout.items.get('you')) : lastLayout.items.get(keys[i]);
+    applyMember(m.image, m.root, keys[i], entry, motion);
+  });
   // the enemies are fresh elements too (FB3-BT2): same size as just before, until the measured fit confirms it
   for (const im of stage.querySelectorAll('.fig.foe img:not(.fx)')) {
     const id = im.closest('.fig.foe')?.dataset.foeId, was = id && lastLayout.foes?.get(id);
@@ -222,7 +228,12 @@ export function fitBattleSprites(stage, heroRefSrc = null, tries = 0, motion = {
   // ไม่งั้นยมทูตจะขยับขนาดตามท่าทุกครั้งที่วาดฉากใหม่
   const refImg = heroRefSrc && heroRefSrc !== (hero.getAttribute('src') || '') ? refImage(heroRefSrc) : hero;
   const foeImgs = [...stage.querySelectorAll('.fig.foe img:not(.fx)')];
+  // T3 / BT5 (owner 17 Dec: "when Yama casts, his body is a different size from the standing pose"): the hero picture is swapped for a pose picture (cast / hurt / rage ...).
+  // Each pose has its own transparent padding (the Asia cast picture starts 12 % down), so the box that is right for the standing picture drew that pose smaller. The box of the picture
+  // that is on screen NOW is measured too and used for the size, the feet and the left edge: every pose shows the same visible height on the same feet (the standing picture stays the reference).
+  const heroCurP = refImg !== hero ? measure(hero) : null;
   return Promise.all([measure(refImg), ...crewImgs.map(measure), helperImg ? measure(helperImg) : null, Promise.all(foeImgs.map(im => measure(im)))]).then(async ([hb, ...rest]) => {
+    const heroCur = heroCurP ? await heroCurP : null;
     const foeMeasured = new Map(foeImgs.map((im, i) => [im, rest.at(-1)[i]]));
     if (!stage.isConnected || !hb || stage._fitSeq !== seq) return false;
     // ภาพที่ถูกพลิกกระจก (ทุกใบที่ไม่ใช่ .face-native — ดู battle-facing.js) ขอบซ้าย/ขวาของส่วนมีตัวสลับข้างกัน
@@ -234,22 +245,34 @@ export function fitBattleSprites(stage, heroRefSrc = null, tries = 0, motion = {
       if (tries < 25) setTimeout(() => { if (stage.isConnected && stage._fitSeq === seq) fitBattleSprites(stage, heroRefSrc, tries + 1, motion); }, 80);
       return false;
     }
-    const heroVis = { visH:hd.h * hb.h, oLeft:hd.left + hb.l * hd.w, base:hd.top + (hb.t + hb.h) * hd.h };
+    const hbNow = heroCur || hb;   // the box of the picture that is drawn (a pose picture, BT5); the standing picture's own box when it is the standing one
+    const heroVis = { visH:hd.h * hb.h, oLeft:hd.left + hb.l * hd.w, base:hd.top + (hb.t + hb.h) * hd.h };   // the size REFERENCE keeps using the standing box (unchanged)
     const local = { visH:heroVis.visH, oLeft:heroVis.oLeft - sr.left, base:heroVis.base - sr.top };
     let allyUnitHeight=local.visH/characterScale('yama');
     if (stage.classList.contains('combat-arena') && crewBoxes.every(Boolean)) {
       const put = (el, props) => { for (const [k,v] of Object.entries(props)) el.style.setProperty(k,v,'important'); };
-      const heroBox = hero.classList.contains('face-native') ? hb : mirrorBox(hb);
+      const heroBox = hero.classList.contains('face-native') ? hbNow : mirrorBox(hbNow);
       const images = [...crewImgs,hero], actorBoxes = [...crewBoxes,heroBox];
       const plan = planBattleFormation(images.length, sr.width, sr.height);
+      // T3 / BT2: the back edge of this picture's floor (stage px). Nobody's feet may be above it: the slots, the turn step, the dash and the enemy rush all use this one line.
+      const floorY = floorLine(stageBackground(stage), sr.width, sr.height);
+      lastLayout.floorY = floorY == null ? null : Math.round(floorY * 10) / 10;
+      if (floorY != null) { stage.dataset.floorY = String(lastLayout.floorY); for (const sl of plan) sl.y = Math.max(sl.y, floorY); } else delete stage.dataset.floorY;
       const squadProps = {position:'absolute',left:'0',top:'0',bottom:'auto',width:'100%',height:'100%',
         'max-width':'none',transform:'none',display:'block',overflow:'visible','z-index':'auto','pointer-events':'none'};
       if(squad) put(squad,squadProps);
       // Retain the pre-fit reference across repeated fits and proportional viewport resizes.
       hero._sizeReference ??= {height:local.visH, stageHeight:sr.height};
       const reference=hero._sizeReference.height*sr.height/hero._sizeReference.stageHeight;
-      const actors=images.map((image,i)=>({key:image===hero?'yama':image.closest('[data-crew-pick]').dataset.crewPick,box:actorBoxes[i],aspect:image===hero?refImg.naturalWidth/refImg.naturalHeight:image.naturalWidth/image.naturalHeight}));
+      const actors=images.map((image,i)=>({key:image===hero?'yama':image.closest('[data-crew-pick]').dataset.crewPick,box:actorBoxes[i],aspect:image===hero?(heroCur?hero:refImg).naturalWidth/(heroCur?hero:refImg).naturalHeight:image.naturalWidth/image.naturalHeight}));
       const fitted=fitAllySizes(reference, actors, plan, sr);
+      // BT5: the pose picture stands on the same feet AND the same body centre as the standing picture (its own padding / reach would slide the body sideways)
+      let heroDx = 0;
+      if (heroCur) {
+        const standBox = hero.classList.contains('face-native') ? hb : mirrorBox(hb);
+        const st = fitAllySizes(reference, actors.map((a, i) => i === images.length - 1 ? { ...a, box:standBox, aspect:refImg.naturalWidth / refImg.naturalHeight } : a), plan, sr).at(-1);
+        heroDx = standBox.w * st.w / 2 - actorBoxes.at(-1).w * fitted.at(-1).w / 2;
+      }
       allyUnitHeight=fitted.at(-1).h*actorBoxes.at(-1).h/(characterScale('yama')*plan.at(-1).scale);
       // FB3-BT2: the enemies are sized from the team's adult height (Kan / Dam / Plerng) = what a teammate with CHARACTER_SCALE 1 shows after this fit
       const crewSlots = plan.filter((_,i) => images[i] !== hero).map(sl => sl.scale);
@@ -268,7 +291,7 @@ export function fitBattleSprites(stage, heroRefSrc = null, tries = 0, motion = {
       });
       const stepRight = foeBounds.length ? Math.min(...foeBounds.map(r => r.l)) - 8 : sr.width * .7;
       const steps = sizes.map((sz,i) => planTurnStep({ active:sz.bounds, others:sizes.filter((_,j) => j!==i).map(o => o.bounds), foes:foeBounds,
-        base:{ x:plan[i].stepX, y:plan[i].stepY }, gap:14, bounds:{ l:0, t:sr.height * .3, r:stepRight, b:sr.height } }));
+        base:{ x:plan[i].stepX, y:plan[i].stepY }, gap:14, bounds:{ l:0, t:sr.height * .3, r:stepRight, b:sr.height }, floorY }));
       const layout = new Map();
       images.forEach((image,i)=>{
         const box=actorBoxes[i], slot=plan[i];
@@ -277,7 +300,7 @@ export function fitBattleSprites(stage, heroRefSrc = null, tries = 0, motion = {
         const key=root.dataset.crewPick;
         const entry={ slot:i, depth:slot.depth,
           img:{width:`${w}px`,height:`${h}px`,'max-width':'none','max-height':'none','object-fit':'fill'},
-          root:{position:'absolute',left:`${slot.x-box.l*w}px`,top:`${slot.y-(box.t+box.h)*h}px`,bottom:'auto',
+          root:{position:'absolute',left:`${slot.x-box.l*w+(image===hero?heroDx:0)}px`,top:`${slot.y-(box.t+box.h)*h}px`,bottom:'auto',
             width:`${w}px`,height:`${h}px`,margin:'0',flex:'none',display:'block','clip-path':'none','pointer-events':'auto',
             '--turn-step-x':`${steps[i].x}px`,'--turn-step-y':`${steps[i].y}px`,
             '--formation-foot':`${(box.t+box.h)*h}px`,'--formation-head':`${box.t*h}px`,'--formation-mid':`${(box.l+box.w/2)*w}px`,
@@ -286,6 +309,8 @@ export function fitBattleSprites(stage, heroRefSrc = null, tries = 0, motion = {
         applyMember(image,root,key,entry,motion);
       });
       lastLayout.ref=hero._sizeReference;
+      if (lastLayout.sw !== sr.width || lastLayout.sh !== sr.height) lastLayout.heroBySrc.clear();
+      lastLayout.heroBySrc.set(hero.getAttribute('src') || '', layout.get('you'));
       lastLayout.sw=sr.width; lastLayout.sh=sr.height; lastLayout.squad=squad?squadProps:null; lastLayout.items=layout;
       stage.dataset.formation='perspective';
     }
