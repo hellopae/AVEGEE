@@ -1,0 +1,182 @@
+{
+  "foe:spirit-elder-woman-cyberhell:idle": {
+    "src": "img/foe-combat-v1/spirit-elder-woman-cyberhell/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          690,
+          340,
+          200,
+          360
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:spirit-girl-th:idle": {
+    "src": "img/foe-combat-v1/spirit-girl-th/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          640,
+          300,
+          150,
+          320
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:spirit-girl-asia:idle": {
+    "src": "img/foe-combat-v1/spirit-girl-asia/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          710,
+          320,
+          180,
+          330
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:spirit-girl-west:idle": {
+    "src": "img/foe-combat-v1/spirit-girl-west/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          720,
+          360,
+          210,
+          380
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:spirit-girl-cyberhell:idle": {
+    "src": "img/foe-combat-v1/spirit-girl-cyberhell/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          610,
+          290,
+          150,
+          310
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:spirit-cleric-asia:idle": {
+    "src": "img/foe-combat-v1/spirit-cleric-asia/idle.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "cols": 4,
+    "rows": 1,
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "face": 1,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          760,
+          390,
+          230,
+          400
+        ],
+        "loop": true
+      }
+    }
+  }
+}
