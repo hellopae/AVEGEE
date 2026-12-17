@@ -12,8 +12,8 @@ export const castFireStyle = style => CAST_FIRE_STYLES.includes(style) ? style :
 export const castFireSrc = style => `img/yama-sword-v3/hero-yama-${castFireStyle(style)}-cast-fire.webp`;
 /** sheet pixels that equal the visible height of the standing reference picture, per outfit (records.json `bodyHeight` of frame 0 = the same figure as the sword idle) */
 export const CAST_FIRE_UNIT = Object.freeze({ th:355, asia:352, west:346, cyberhell:320 });
-/** the old fireball turn ended 710 - 654 = 56 ms before the drawn cast does (measured, 1280x720); the turn timer is lengthened by this much so the last (return to guard) frame is not cut */
-export const CAST_FIRE_TAIL_MS = 50;
+/** the old fireball turn ended 710 - 654 = 56 ms before the drawn cast does (measured, 1280x720); the turn timer is lengthened by this much (a little under the 50 ms the brief allows, so timer jitter stays inside it) and the last (return to guard) frame is shown for all but ~16 ms */
+export const CAST_FIRE_TAIL_MS = 40;
 export const castFireUnit = style => CAST_FIRE_UNIT[castFireStyle(style)];
 
 /** is this battle effect Yama's own fireball ('fire' command; a teammate's fire carries `crew`) */

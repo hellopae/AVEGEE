@@ -172,6 +172,8 @@ let storyPlaying = false, storyScheduled = false;
 
 /** รูปยมบาทบนเวที */
 const heroFace = () => artUrl('hero-yama');
+/** T2b: reduced motion read from the media query itself (camera.motion is copied once when the camera is built, so it never follows the setting) */
+const castReduced = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** ท่าลงทัณฑ์บนเวทีต่อสู้ (ข้อ 5 ของเจ้าของ 11 ก.ย. 2569)
  *  จังหวะที่ท่านลงมือใส่คู่กรณี ให้เปลี่ยนเป็น hero-yama-atk · จังหวะอื่นกลับไปท่ายืนเดิม
@@ -5467,7 +5469,7 @@ function openBattle(after) {
     swordImage(battleHeroStyle(), g.weapons?.equipped);
     prepareCastFire(battleHeroStyle());   // T2b: only the outfit Yama wears now (the other three sheets are never fetched)
     if (phase === 'you' && isYamaCastFire(fxNow) && castFireLive(battleHeroStyle())) {
-      mountBattleCastFire(stage, battleHeroStyle(), { rectOf:camera.rectOf, reduced:!camera.motion, onDone:() => mountBattleSwordIdle(stage, battleHeroStyle(), camera.rectOf) });
+      mountBattleCastFire(stage, battleHeroStyle(), { rectOf:camera.rectOf, reduced:castReduced(), onDone:() => mountBattleSwordIdle(stage, battleHeroStyle(), camera.rectOf) });
     }
     else if (phase === 'you' && isYamaSwordAttack(fxNow)) {
       const rate = dash?.stop?.ally.combo ? swordContactMs(SWORD_FRAME_MS) / contactMs.judgment : 1;
@@ -6168,7 +6170,7 @@ function openBattle(after) {
             if (g.battle) { finishWave(); paint(); if (g.battle.over) sfx(g.battle.over === 'win' ? 'win' : 'lose'); }
           }, nb.ultimate && !nb.ultimate.noCard ? foeTurnMs(nb, nb.dmg?.counterFoeId, ACTION_CUT_MS + 120) : 780);
         }, COUNTER_WAIT_MS);
-      }, (motionMs || Math.max(ACTION_CUT_MS,cutMs)) + 120 + (helperBefore ? 0 : fireTurnExtraFor(k, nb, cutMs) + (fireTurnExtraFor(k, nb, cutMs) && isYamaCastFire(fxNow) && camera.motion && castFireReady(battleHeroStyle()) ? CAST_FIRE_TAIL_MS : 0)));   // T2b: the drawn cast ends 710 ms after the charge starts, 56 ms after the old turn did: the turn waits those last frames (<= 50 ms)
+      }, (motionMs || Math.max(ACTION_CUT_MS,cutMs)) + 120 + (helperBefore ? 0 : fireTurnExtraFor(k, nb, cutMs) + (fireTurnExtraFor(k, nb, cutMs) && isYamaCastFire(fxNow) && !castReduced() && castFireReady(battleHeroStyle()) ? CAST_FIRE_TAIL_MS : 0)));   // T2b: the drawn cast ends 710 ms after the charge starts, 56 ms after the old turn did: the turn waits those last frames (<= 50 ms)
     };
     dlg.querySelectorAll('[data-execute]').forEach(el => el.onclick = () => executeCommand(el.dataset.execute, el.dataset.recipient || 'you'));
     const fin = dlg.querySelector('[data-fin]');

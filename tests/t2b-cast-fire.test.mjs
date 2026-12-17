@@ -138,7 +138,7 @@ test('T2b: wiring - standing picture stays the reference, no .atk pose swap, the
   assert.match(ui, /const castFireOn = usingAtk && isYamaCastFire\(fx\) && castFireReady\(battleHeroStyle\(\)\)/);
   assert.match(ui, /isYamaSwordAttack\(fx\) \|\| neutralCast \|\| castFireOn \? heroFace\(\) : heroAtk\(\)/, 'ready = the standing picture (size reference); not ready = the old atk pose');
   assert.match(ui, /prepareCastFire\(battleHeroStyle\(\)\)/);
-  assert.match(ui, /isYamaCastFire\(fxNow\) && castFireLive\(battleHeroStyle\(\)\)\) \{\s*mountBattleCastFire\(stage, battleHeroStyle\(\), \{ rectOf:camera\.rectOf, reduced:!camera\.motion, onDone:\(\) => mountBattleSwordIdle\(stage, battleHeroStyle\(\), camera\.rectOf\) \}\)/);
+  assert.match(ui, /isYamaCastFire\(fxNow\) && castFireLive\(battleHeroStyle\(\)\)\) \{\s*mountBattleCastFire\(stage, battleHeroStyle\(\), \{ rectOf:camera\.rectOf, reduced:castReduced\(\), onDone:\(\) => mountBattleSwordIdle\(stage, battleHeroStyle\(\), camera\.rectOf\) \}\)/);
   assert.match(ui, /phase = 'you'; phaseAt = Date\.now\(\); castFireReset\(\);/, 'a new move forgets the clock of the last cast');
   assert.match(ui, /if \(cast\) castFireStart\(Date\.now\(\) \+ castIn\);/);
   assert.match(ui, /else if \(fireExtra && !dash\) castLean\(/, 'the lean is only for the fallback');
