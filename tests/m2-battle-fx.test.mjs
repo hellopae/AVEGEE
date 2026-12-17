@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { RECIPE_IDS, recipeFor, ALL_ACTIONS, fireTier, foeTier, FIRE_TIER_MEDIUM, FIRE_TIER_LARGE, slashColorOf, WEAPON_SLASH, RECIPE_META, cueKindFor, cueImpactAt, DEFAULT_CUE_TIMING, poseContactMs, swordContactMs, leadInMs, MELEE_RECIPES } from '../src/battle-fx-map.js';
-import { TEX, TEX_KEYS, blendOf, cellsOf } from '../src/battle-fx-tex.js';
+import { TEX, TEX_KEYS, FLIP, blendOf, cellsOf } from '../src/battle-fx-tex.js';
 import { IMPLEMENTED_RECIPES, MAX_PARTICLES } from '../src/battle-fx.js';
 import { CREW_POWER, BATTLE, ITEMS, WEAPONS } from '../src/data.js';
 
@@ -59,7 +59,7 @@ test('particle pool is capped at 300 and uses a pre-allocated array', () => {
 test('every texture key used by a recipe is declared, with a valid blend and atlas cell count', () => {
   const used = new Set([...fxSrc.matchAll(/'(fx-[a-z0-9-]+)'/g)].map(m => m[1]).filter(k => k.split('-').length >= 3 && k !== 'fx-layer'));
   for (const c of ['white', 'ember', 'crimson', 'cyan']) used.add(`fx-slash-arc-${c}`);
-  for (const k of used) assert.ok(TEX[k], `${k} is in the texture table`);
+  for (const k of used) assert.ok(TEX[k] || FLIP[k], `${k} is in the texture table (or is a FX1 flipbook sheet)`);
   assert.equal(TEX_KEYS.length, new Set(TEX_KEYS).size);
   for (const k of TEX_KEYS) {
     assert.match(k, /^fx-[a-z0-9]+(-[a-z0-9]+)+$/); assert.ok(['lighter', 'source-over'].includes(blendOf(k)));
@@ -79,7 +79,7 @@ test('every texture has a stand-in generator so the game looks right before real
 test('ui.js attaches the canvas, starts the move effect at all three phase starts, stops on finish, and shares the release module identity', () => {
   assertModuleRelease('src/battle-fx.js',read('index.html'),'src/ui.js');
   assert.equal((ui.match(/startMoveFx\('(you|foe)'/g) || []).length, 4);
-  assert.match(ui, /attachBattleFx\(stage\)/); assert.match(ui, /stopBattleFx\(\)/); assert.match(ui, /playHealBattleFx\(gains, delayMs\)/);
+  assert.match(ui, /attachBattleFx\(stage\)/); assert.match(ui, /stopBattleFx\(\)/); assert.match(ui, /playHealBattleFx\(gains, delayMs(, lotus)?\)/);   // FX1: + lotus flag
   for (const f of ['index.html', 'output/game-review/index.html']) assertModuleRelease('src/ui.js',read(f),null,{entry:true});
 });
 

@@ -92,8 +92,8 @@ test('production ice and hypno recipes emit moving elemental projectiles from th
   const source=readFileSync('src/battle-fx.js','utf8')
     .replace(/^import .*;$/gm,'').replace(/^export \{.*\};$/gm,'').replace(/\bexport /g,'');
   const {SKILL_FX}=await import('../src/combat-skill-assets.js');
-  const context=vm.createContext({...mapping,SKILL_FX,TEX_KEYS:[],preloadTex(){},performance,
-    requestAnimationFrame:()=>1,cancelAnimationFrame(){}});
+  const context=vm.createContext({...mapping,SKILL_FX,TEX_KEYS:[],preloadTex(){},texCell:()=>null,performance,
+    requestAnimationFrame:()=>1,cancelAnimationFrame(){}});   // FX1: the recipes ask texCell whether a flipbook sheet is loaded
   vm.runInContext(source+`\nE.canvas={};E.stage={style:{}};E.w=900;E.h=500;
     globalThis.run=action=>{stopBattleFx();playBattleFx({action,numbers:false,
       src:{l:50,t:150,r:150,b:350},targets:[{rect:{l:650,t:150,r:750,b:350}}]});return E.items;};`,context);
