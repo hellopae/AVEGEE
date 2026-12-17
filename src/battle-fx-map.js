@@ -137,6 +137,16 @@ export const RECIPE_META = Object.freeze({
 /** Which M1 camera cue a move plays, and when that cue's impact lands (ms at speed x1). Mirrors docs/battle-camera-api.md §4 so M2 can start
  *  a recipe early enough for its own hit moment to coincide. Pass the real CAMERA_TIMING from battle-camera.js to override these defaults. */
 export const DEFAULT_CUE_TIMING = Object.freeze({ attack:360, skill:520, 'foe-attack':340, heal:300, skillCutExtra:60 });
+/** T3 BT4: the enemy's rush (battle-turns.css `foeLungeAim`, .8 s) reaches its target at 36 % of its length and holds there until 56 %. The hit effect, the number, the camera impact and the
+ *  recoil all land at the rush's real contact: the contact frame of the foe's drawn move, but never before the foe has arrived. */
+export const FOE_LUNGE_MS = 800, FOE_LUNGE_ARRIVE = .36;
+export const FOE_LUNGE_ARRIVE_MS = Math.round(FOE_LUNGE_MS * FOE_LUNGE_ARRIVE);
+export const foeLungeContactMs = poseContact => Math.max(FOE_LUNGE_ARRIVE_MS, Number(poseContact) > 0 ? Math.round(poseContact) : 0);
+/** T3 BT4: a repainted element must carry the rush on from where it was: `epoch` = { key, at } is kept between repaints; returns the (negative) animation-delay to give the fresh element. */
+export function foeLungeDelayMs(epoch, key, now) {
+  if (epoch.key !== key) { epoch.key = key; epoch.at = now; }
+  return Math.min(0, -Math.round(now - epoch.at)) || 0;
+}
 export function cueKindFor(phaseKind, action) {
   if (phaseKind === 'foe') return 'foe-attack';
   if (action === 'atk' || action === 'strike') return 'attack';

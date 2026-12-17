@@ -94,7 +94,7 @@ import { camera, strikeTime } from './battle-camera.js?v=20261110-battlefx-fb3';
 import { fitBattleSprites, fitCutsceneImage, battleSpriteRect, spriteRectSync, setBattleRectMapper, warmSpriteBox } from './battle-scale.js?v=battle-anchor-20261012-k2-l2';
 setBattleRectMapper((el, mode) => camera.rectOf(el, mode));
 import { attachBattleFx, playBattleFx, stopBattleFx, fxIdle, ultimateActive, hasBattleCamera, cameraRectOf, poseDurations, setBattleCamera } from './battle-fx.js?v=m2';
-import { recipeFor, foeTier, cueKindFor, cueImpactAt, poseContactMs, swordContactMs, leadInMs, powerVisual, foeRank, FOE_RANK_FX, RECIPE_META, fireLeadExtra, FIRE_CHARGE_MS } from './battle-fx-map.js?v=m2';
+import { recipeFor, foeTier, cueKindFor, cueImpactAt, poseContactMs, swordContactMs, leadInMs, powerVisual, foeRank, FOE_RANK_FX, RECIPE_META, fireLeadExtra, FIRE_CHARGE_MS, foeLungeContactMs, foeLungeDelayMs, FOE_LUNGE_ARRIVE_MS } from './battle-fx-map.js?v=m2';
 import { actionCutsceneLabel } from './action-cutscene-fx.js?v=m5';
 setBattleCamera(camera);   // M2: effects draw in the camera's fx layer and let its cues own shake/dim/flash
 import { planPlacement } from './battle-menu-layout.js?v=20261015-k5';
@@ -4448,12 +4448,15 @@ function showSkillFrame(cut, img) {
   if (img) { cut.prepend(img); fitCutsceneImage(cut,img); }
 }
 
-// Keep the dash clock just short of onPose. Resume under the second card so
-// the original sword windup and wave meet the target as the card fades.
+// Keep the dash clock just short of onPose and hold it for the whole cut.
+// T3 BT3 (owner 17 Dec: "Yama's final slash does not show"): the clock used to resume `timing.hit - stop` (~520 ms) before the cut ended, so Yama's wind-up (sword frames 0-3,
+// ~430 ms) played under a card that was still 78-100 % opaque and only the follow-through showed. The clock now resumes JUDGMENT_CARD_TAIL_MS before the card is gone
+// (card at ~12 % and falling): the wind-up and the cut are both in the open, the wave still shows through its flight.
+const JUDGMENT_CARD_TAIL_MS = 120;
 function judgmentFinish(dlg, timing, images) {
   const rush = 700, end = rush + 800;
   const stop = timing.arrive - 1;
-  const hold = end - (timing.hit - stop);
+  const hold = end - JUDGMENT_CARD_TAIL_MS;
   const cut = skillCut();
   cut.style.animation = 'none';
   let frame = -1, held = 0, done = false;
@@ -4684,8 +4687,14 @@ function openBattle(after) {
     return true;
   };
   /** The new keyframes start at once (they fall back to the old 62% until the numbers arrive); the measurement is retried for a few frames when a picture (the hurt pose) is not decoded yet. */
+  // T3 BT4: every repaint (a hit number, a decoded hurt picture, an HP change) builds a NEW element, and a new element restarts the CSS rush from its first frame = the enemy snaps back
+  // to its place and starts again ("stutter"). The turn's start is remembered, and each fresh element gets a negative animation-delay of the time already played, so it carries on.
+  const foeLungeEpoch = { key:null, at:0 };   // { key, at } see foeLungeDelayMs
   const aimFoeLunge = (tries = 0) => {
-    dlg.querySelector('.fig.foe.lunge')?.classList.add('foe-aim');
+    const fig = dlg.querySelector('.fig.foe.lunge');
+    if (!fig) { foeLungeEpoch.key = null; return; }
+    fig.style.setProperty('--foe-lunge-delay', `${foeLungeDelayMs(foeLungeEpoch, `${phaseAt}:${fig.dataset.foeId}`, Date.now())}ms`);
+    fig.classList.add('foe-aim');
     if (!aimFoeLungeOnce() && tries < 12) requestAnimationFrame(() => aimFoeLunge(tries + 1));
   };
   const stopFxHandled = () => { fxHandled = false; dlg.querySelector('.combat-arena')?.classList.remove('fx-handled'); };
@@ -4758,8 +4767,8 @@ function openBattle(after) {
           const fp = foeActionPose(d.counterFoeId), fc = foeFxContact(fp);   // the foe's own drawn pose (attack / heavy / group): its contact frame, if it has one
           const wail = fp?.mode === 'group' && !!b.ultimate?.noCard && !cutMs;   // FA2: the small foes' howl - a wave leaves the foe at the contact frame
           const rank = foeRank(b, d.counterFoeId, !!b.ultimate);   // BATTLE-FX: normal / lord / boss decides how heavy the hit looks
-          if (src && targets.length) plays.push({ recipe:b.ultimate ? (wail ? 'foe_wail' : 'foe_ult') : foeTier(Math.max(...hits.map(h => h.damage || 0))), src, targets, srcLive:() => fxRectSync(foeImg(d.counterFoeId)), side:'you', opts:{ rank, zone:b.zone || g.zone }, ...(dash ? {numberDelay:-120} : {}), delay:dash ? 0 : delay + (b.ultimate ? (wail ? fc : 0) : fc > 0 ? Math.max(0, fc - 170) : 60), impactAt:impactIn('foe-attack') });
-          if (src && targets.length) recoilStruck(hits.filter(h => h.damage > 0).map(h => allyImg(keyOfActor(h.id))), rank, (b.ultimate ? 0 : delay + (fc > 0 ? Math.max(0, fc - 170) : 60)) + (impactIn('foe-attack') || 170));
+          if (src && targets.length) plays.push({ recipe:b.ultimate ? (wail ? 'foe_wail' : 'foe_ult') : foeTier(Math.max(...hits.map(h => h.damage || 0))), src, targets, srcLive:() => fxRectSync(foeImg(d.counterFoeId)), side:'you', opts:{ rank, zone:b.zone || g.zone }, ...(dash ? {numberDelay:-120} : {}), delay:dash ? 0 : delay + (b.ultimate ? (wail ? fc : 0) : Math.max(0, foeLungeContactMs(fc) - 170)), impactAt:impactIn('foe-attack') });   // BT4: never before the rush has arrived (was 60 ms when the foe has no drawn contact)
+          if (src && targets.length) recoilStruck(hits.filter(h => h.damage > 0).map(h => allyImg(keyOfActor(h.id))), rank, (b.ultimate ? 0 : delay + Math.max(0, foeLungeContactMs(fc) - 170)) + (impactIn('foe-attack') || 170));
         }
       }
       if (!plays.length) { stopFxHandled(); return; }
@@ -4867,7 +4876,7 @@ function openBattle(after) {
       // contact frame AFTER the card; the player sees wind-up -> blow -> recover on the open arena (the old rule landed it 200 ms before the card was gone)
       cueCardMs = ['group','heavy'].includes(fp?.mode) && cutMs > 0 ? cutMs : 0;
       const atkImpact = strike == null ? undefined : cueCardMs > 0 ? Math.max(150, foeCardPoseStart(fp.rec, fp.mode, ACTION_CUT_FADE_MS) + strike - (Date.now() - phaseAt))
-        : Math.max(150, strike + (wail ? RECIPE_META.foe_wail.hit : 0) - (Date.now() - phaseAt));
+        : Math.max(wail ? 150 : FOE_LUNGE_ARRIVE_MS, strike + (wail ? RECIPE_META.foe_wail.hit : 0) - (Date.now() - phaseAt));   // BT4: the impact is never earlier than the rush's arrival
       cue('foe-attack', { impactAt:atkImpact, impactMax:cueCardMs > 0 ? 2000 : undefined, user:`foe:${attacker}`, targets, action:'foe', hitStop:FOE_RANK_FX[foeRank(b, attacker, !!b.ultimate)].hitStop, shakeBoost:FOE_RANK_FX[foeRank(b, attacker, !!b.ultimate)].shake * 2, power:b.ultimate ? 3 : (b.dmg?.you || b.dmg?.crew || 0) >= (b.youMax || 100) * .2 ? 2 : 1, scope:targets.length > 1 ? 'all' : 'single', cutMs });
     }
   };
