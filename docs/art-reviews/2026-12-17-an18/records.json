@@ -1,0 +1,284 @@
+{
+  "foe:spirit-officer-asia:idle": {
+    "stem": "spirit-officer-asia",
+    "path": "img/foe-combat-v1/spirit-officer-asia/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "face": 1,
+    "standing": "img/Asia/spirit-officer-asia-v3.webp",
+    "src": "img/foe-combat-v1/spirit-officer-asia/idle.webp",
+    "cols": 4,
+    "rows": 1,
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:spirit-officer-west:idle": {
+    "stem": "spirit-officer-west",
+    "path": "img/foe-combat-v1/spirit-officer-west/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "face": 1,
+    "standing": "img/West/spirit-officer-west-v3.webp",
+    "src": "img/foe-combat-v1/spirit-officer-west/idle.webp",
+    "cols": 4,
+    "rows": 1,
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:spirit-officer-cyberhell:idle": {
+    "stem": "spirit-officer-cyberhell",
+    "path": "img/foe-combat-v1/spirit-officer-cyberhell/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "face": 1,
+    "standing": "img/CyberHell/spirit-officer-cyberhell-v3.webp",
+    "src": "img/foe-combat-v1/spirit-officer-cyberhell/idle.webp",
+    "cols": 4,
+    "rows": 1,
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:spirit-business-th:idle": {
+    "stem": "spirit-business-th",
+    "path": "img/foe-combat-v1/spirit-business-th/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "face": 1,
+    "standing": "img/Thai/spirit-business-th-v2.webp",
+    "src": "img/foe-combat-v1/spirit-business-th/idle.webp",
+    "cols": 4,
+    "rows": 1,
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:spirit-business-asia:idle": {
+    "stem": "spirit-business-asia",
+    "path": "img/foe-combat-v1/spirit-business-asia/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "face": 1,
+    "standing": "img/Asia/spirit-business-asia-v2.webp",
+    "src": "img/foe-combat-v1/spirit-business-asia/idle.webp",
+    "cols": 4,
+    "rows": 1,
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  },
+  "foe:spirit-business-west:idle": {
+    "stem": "spirit-business-west",
+    "path": "img/foe-combat-v1/spirit-business-west/idle.webp",
+    "grid": [
+      4,
+      1
+    ],
+    "cell": [
+      512,
+      512
+    ],
+    "anchor": [
+      256,
+      484
+    ],
+    "bodyHeight": 392,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "face": 1,
+    "standing": "img/West/spirit-business-west-v2.webp",
+    "src": "img/foe-combat-v1/spirit-business-west/idle.webp",
+    "cols": 4,
+    "rows": 1,
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "modes": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations": [
+          350,
+          260,
+          340,
+          280
+        ],
+        "loop": true
+      }
+    }
+  }
+}
