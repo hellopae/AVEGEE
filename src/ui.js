@@ -91,6 +91,7 @@ import { exitStep } from './exit-marker.js';
 import { commandWheel, bindCommandWheel, crewAbility as describeCrewAbility, crewCooldown, cooldownText } from './command-wheel.js';
 import { vitalsOf, vitalGains, healFxHtml } from './heal-fx.js?v=20261015-l2';
 import { camera, strikeTime } from './battle-camera.js?v=20261110-battlefx-fb3';
+import { CAST_FIRE_TAIL_MS, isYamaCastFire, prepareCastFire, castFireReady, castFireLive, castFireReset, castFireStart, castFirePalmOf, mountBattleCastFire } from './yama-cast-fire.js';
 import { fitBattleSprites, fitCutsceneImage, battleSpriteRect, spriteRectSync, setBattleRectMapper, warmSpriteBox } from './battle-scale.js?v=battle-anchor-20261012-k2-l2';
 setBattleRectMapper((el, mode) => camera.rectOf(el, mode));
 import { attachBattleFx, prepareFlipbooks, playBattleFx, stopBattleFx, fxIdle, ultimateActive, hasBattleCamera, cameraRectOf, poseDurations, setBattleCamera } from './battle-fx.js?v=m2';
@@ -2963,8 +2964,9 @@ function arena(title, foe, hp, act, closable, fx, helper, controls = '', squad =
   // I1-B ข้อ 3 — ต้นเหตุ "ยมฯ หันซ้ายหลังโจมตีธรรมดา": class .atk ตัดการพลิก scaleX(-1) ของท่ายืน (index.html: .fig.you.atk img{transform:scaleX(1)})
   // ซึ่งตั้งไว้สำหรับรูปท่าฟาด hero-yama-atk ที่วาดหันขวา — แต่ตอนฟันดาบธรรมดา youImg คือ "ท่ายืน" (แอนิเมชันดาบวาดบน canvas ทับ 580ms)
   // พอ canvas หายท่ายืนโผล่กลับมาโดยไม่ถูกพลิกค้างจนจบเทิร์น (~2 วิ) = หันซ้าย · ฟันดาบธรรมดาจึงห้ามใส่ .atk (ดู tests/i1b-yama-facing.test.mjs)
+  const castFireOn = usingAtk && isYamaCastFire(fx) && castFireReady(battleHeroStyle());   // T2b: Yama's own fireball uses the open-palm cast sheet (drawn on a canvas over the standing picture, like the sword idle); not loaded = the old pose
   const neutralCast = usingAtk && powerVisual(fx?.action || fx?.key)?.cast === 'neutral';
-  const youImg = hurtNow ? heroCry() : usingAtk ? (isYamaSwordAttack(fx) || neutralCast ? heroFace() : heroAtk())
+  const youImg = hurtNow ? heroCry() : usingAtk ? (isYamaSwordAttack(fx) || neutralCast || castFireOn ? heroFace() : heroAtk())
     : showRage ? (rageArtSrc(battleHeroStyle()) || ragePoseSrc(battleHeroStyle()) || heroAtk()) : heroFace();
   // a soul that has just lost its fight: the "scared" drawing when one exists for this original (else the standing picture)
   const foeBase = storyFoeArt(foe.sp), beatenSoul = g.battle?.kind === 'soul' && g.battle.over === 'win' && !(hp?.foes?.length > 1) ? g.queue.find(x => x.id === g.battle.soulId) : null;
@@ -4655,6 +4657,9 @@ function openBattle(after) {
   /** F6 (owner 15 Nov, atk missed): an enemy's effect used to stay aimed at the rect read when the move was scheduled - the ally's hurt-pose picture before
    *  the team was fitted (Yama's was 100+ px to the right of him).  This is the synchronous twin of fxRect: battle-fx.js calls it when the effect starts, from the
    *  DOM as it is then (null = not measurable now, keep the earlier rect). */
+  /** T2b: fxRect / fxRectSync rects carry the stage's own left/top (the camera's rectOf adds its origin back), while the fx canvas is drawn in the world's own coordinates: a point taken from a rect
+   *  has to give that offset back (the stage sits ~27 / 23 px inside the window at 1280x720). Only the palm uses this; the other effects keep their old, slightly offset, positions. */
+  const camStageOrigin = () => { const st = camera.stageEl(); if (!st) return { x:0, y:0 }; const r = st.getBoundingClientRect(); return { x:r.left + st.clientLeft, y:r.top + st.clientTop }; };
   const fxRectSync = img => {
     const stage = dlg.querySelector('.combat-arena'); if (!stage || !img || !img.isConnected) return null;
     const r = spriteRectSync(img); if (!r) return null;
@@ -4749,9 +4754,13 @@ function openBattle(after) {
           : poseContactMs(poseDurations(allyPoseKey(actor,'attack')));
         const hitDelay = leadInMs(recipe, contact), fireExtra = fireTurnExtra(k, recipe, cutMs);
         const impactAt = COMBAT_SKILLS[k] ? null : impactIn(cueKindFor('you', k), fireExtra);
-        plays.push({ recipe, src, targets, side:'foe', opts:{ weapon:k === 'atk' ? g.weapons?.equipped : null, crit:d.crit, skill:COMBAT_SKILLS[k] ? k : null }, ...(dash ? {numberDelay:0} : {}), delay:dash || COMBAT_SKILLS[k] ? 0 : extraDelay + hitDelay, impactAt });
-        // T2: Yama leans into the cast while the hand charges (the picture itself is never touched - only where the whole figure stands, for a moment)
-        if (fireExtra && !dash) castLean(allyImg(keyOfActor(b.actorId || 'you')), camera.stageEl() && impactAt != null ? Math.max(0, impactAt / (camera.timeScale || 1) - RECIPE_META[recipe].hit) : extraDelay + hitDelay);
+        // T2b: Yama's own fireball - the open-palm cast sheet is on screen (castFireReady): the charge sits on the palm of frame 2, the ball leaves the palm of frame 3
+        const yamaId = b.actorId || 'you', cast = isYamaCastFire(fxNow) && !dash && yamaId === 'you' && castFireReady(battleHeroStyle()) ? castFirePalmOf(battleHeroStyle()) : null;
+        plays.push({ recipe, src, targets, side:'foe', opts:{ weapon:k === 'atk' ? g.weapons?.equipped : null, crit:d.crit, skill:COMBAT_SKILLS[k] ? k : null, ...(cast ? { palm:{ ...cast, origin:camStageOrigin() } } : {}) }, ...(cast ? { srcLive:() => fxRectSync(allyImg('you')) } : {}), ...(dash ? {numberDelay:0} : {}), delay:dash || COMBAT_SKILLS[k] ? 0 : extraDelay + hitDelay, impactAt });
+        const castIn = camera.stageEl() && impactAt != null ? Math.max(0, impactAt / (camera.timeScale || 1) - RECIPE_META[recipe].hit) : extraDelay + hitDelay;   // ms from now to the start of the charge
+        if (cast) castFireStart(Date.now() + castIn);   // the sheet starts with the charge: frames 0-2 = FIRE_CHARGE_MS, frame 3 = the release
+        // T2: Yama leans into the cast while the hand charges (the picture itself is never touched - only where the whole figure stands, for a moment) - not when the drawn cast pose is used: its own step forward is in the frames
+        else if (fireExtra && !dash) castLean(allyImg(keyOfActor(b.actorId || 'you')), castIn);
       } else {
         const delay = extraDelay;
         if (d.confuseSelf > 0 || (d.burnSelf > 0 && !(d.you > 0 || d.crew > 0))) {
@@ -5456,7 +5465,11 @@ function openBattle(after) {
         clearTimeout(farewellTimer); farewellTimer = setTimeout(() => { if (g.battle === b && dlg.open && !phase) paint(); }, left + 40);
       } }
     swordImage(battleHeroStyle(), g.weapons?.equipped);
-    if (phase === 'you' && isYamaSwordAttack(fxNow)) {
+    prepareCastFire(battleHeroStyle());   // T2b: only the outfit Yama wears now (the other three sheets are never fetched)
+    if (phase === 'you' && isYamaCastFire(fxNow) && castFireLive(battleHeroStyle())) {
+      mountBattleCastFire(stage, battleHeroStyle(), { rectOf:camera.rectOf, reduced:!camera.motion, onDone:() => mountBattleSwordIdle(stage, battleHeroStyle(), camera.rectOf) });
+    }
+    else if (phase === 'you' && isYamaSwordAttack(fxNow)) {
       const rate = dash?.stop?.ally.combo ? swordContactMs(SWORD_FRAME_MS) / contactMs.judgment : 1;
       mountBattleSword(stage, battleHeroStyle(), dash?.poseAt || phaseAt, g.weapons?.equipped, rate, camera.rectOf);   // BT5: always the camera-at-rest rect (was: combo only) so the slash is not zoom x bigger than the standing picture
     }
@@ -6091,7 +6104,7 @@ function openBattle(after) {
       }
 
       // ---- จังหวะที่ 1: ฝั่งเรา ----
-      phase = 'you'; phaseAt = Date.now();
+      phase = 'you'; phaseAt = Date.now(); castFireReset();
       const effect = ITEMS[k]?.consumable || k === 'phoenixFeather' || (helperNow && LAMP.summonerOf(helperNow.summonKey)?.move?.kind === 'guard') ? 'health' : ({'crew:plerng':'fire','crew:kan':'hypno','crew:boon':'health','crew:nira':'health','holyWater':'health'})[k] || k;
       // crew = คีย์ยมทูต/ยักษ์ที่กำลังลงมือ ใช้กันไม่ให้ยมบาทน้อยสลับเป็นท่าโจมตีของตัวเอง (ดู usingAtk ใน arena())
       const crewNow = g.battle.actorId && g.battle.actorId !== 'you' ? g.battleActors().find(c => c.id === g.battle.actorId)?.k || nb.helper?.k : null;
@@ -6155,7 +6168,7 @@ function openBattle(after) {
             if (g.battle) { finishWave(); paint(); if (g.battle.over) sfx(g.battle.over === 'win' ? 'win' : 'lose'); }
           }, nb.ultimate && !nb.ultimate.noCard ? foeTurnMs(nb, nb.dmg?.counterFoeId, ACTION_CUT_MS + 120) : 780);
         }, COUNTER_WAIT_MS);
-      }, (motionMs || Math.max(ACTION_CUT_MS,cutMs)) + 120 + (helperBefore ? 0 : fireTurnExtraFor(k, nb, cutMs)));
+      }, (motionMs || Math.max(ACTION_CUT_MS,cutMs)) + 120 + (helperBefore ? 0 : fireTurnExtraFor(k, nb, cutMs) + (fireTurnExtraFor(k, nb, cutMs) && isYamaCastFire(fxNow) && camera.motion && castFireReady(battleHeroStyle()) ? CAST_FIRE_TAIL_MS : 0)));   // T2b: the drawn cast ends 710 ms after the charge starts, 56 ms after the old turn did: the turn waits those last frames (<= 50 ms)
     };
     dlg.querySelectorAll('[data-execute]').forEach(el => el.onclick = () => executeCommand(el.dataset.execute, el.dataset.recipient || 'you'));
     const fin = dlg.querySelector('[data-fin]');

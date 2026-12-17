@@ -386,19 +386,22 @@ const fireFlight = (X, t, size, d, travel) => {
  *  fireFlight / fireBlast above are left as they were: the copperInferno ultimate and the Plerng flame charge still use them. */
 const ballOf = (X, t, tier, d) => {
   const key = `fire_${tier}`, CH = FIRE_CHARGE_MS, FL = FIRE_FLIGHT_MS[key], IMP = CH + FL, M = tier === 'l' ? 1.7 : tier === 'm' ? 1.45 : 1.25;
-  const s = X.src, hx = s.x + X.dir * s.w * .4, hy = s.y - s.h * .12, u = Math.max(t.h, s.h * .9) * M, q = u * .4 / 100;   // q: one "sample pixel" - the ball head is 250 q wide = u
+  // T2b: with Yama's drawn cast (X.opts.palm, from the sheet's json: palm of frame 2 / frame 3 in body heights from the feet) the charge sits on the open palm and the ball leaves the pushed-out palm; without it the old estimate in front of the body
+  const s = X.src, pc = X.opts.palm, og = pc?.origin || { x:0, y:0 }, at2 = p => ({ x:s.x + p.dx * s.h - og.x, y:s.feet + p.dy * s.h - og.y });
+  const rel = pc ? at2(pc.release) : null, chg = pc ? at2(pc.charge) : null;
+  const hx = rel ? rel.x : s.x + X.dir * s.w * .4, hy = rel ? rel.y : s.y - s.h * .12, cx = chg ? chg.x : hx, cy = chg ? chg.y : hy, u = Math.max(t.h, s.h * .9) * M, q = u * .4 / 100;   // q: one "sample pixel" - the ball head is 250 q wide = u
   const lite = E.reduce ? .4 : E.res < .85 ? .6 : 1, N = n => Math.max(1, Math.round(n * lite));
   const ang = Math.atan2(t.y - hy, t.x - hx), arc = u * .1 / M * 1.2;
   const pos = k => { const e = clamp(k) ** 1.55; return { x:lerp(hx, t.x, e), y:lerp(hy, t.y, e) - Math.sin(Math.PI * clamp(k)) * arc }; };
   const dirx = X.dir, T = d + CH, hold = E.reduce ? 0 : 1;
   // ---- charge: three rings shrink onto the hand, a growing glow, sparks sucked in
-  for (let i = 0; i < 3; i++) spr(i ? 'fx-fire2-ring-orange' : 'fx-fire2-ring-gold', { x:hx, y:hy, w:300 * q, h:300 * q, dur:CH * .72, delay:d + i * CH * .21, sx:[1, 56 / 300, 'in'], sy:[1, 56 / 300, 'in'], a:kf([[0, 0], [.5, .95], [1, 0]]) });
+  for (let i = 0; i < 3; i++) spr(i ? 'fx-fire2-ring-orange' : 'fx-fire2-ring-gold', { x:cx, y:cy, w:300 * q, h:300 * q, dur:CH * .72, delay:d + i * CH * .21, sx:[1, 56 / 300, 'in'], sy:[1, 56 / 300, 'in'], a:kf([[0, 0], [.5, .95], [1, 0]]) });
   for (const [tex, mul, a0, a1] of [['fx-fire2-glow-orange', 2.1, .1, .5], ['fx-fire2-glow-gold', 1.2, .1, .8], ['fx-fire2-glow-white', .5, 0, .75]])
-    spr(tex, { x:hx, y:hy, w:112 * mul * q, h:112 * mul * q, dur:CH, delay:d, sx:k => (28 + 84 * ease.out(k)) / 112 * (1 + .08 * Math.sin(k * CH * .05)), sy:k => (28 + 84 * ease.out(k)) / 112 * (1 + .08 * Math.sin(k * CH * .05)), a:k => lerp(a0, a1, k) });
+    spr(tex, { x:cx, y:cy, w:112 * mul * q, h:112 * mul * q, dur:CH, delay:d, sx:k => (28 + 84 * ease.out(k)) / 112 * (1 + .08 * Math.sin(k * CH * .05)), sy:k => (28 + 84 * ease.out(k)) / 112 * (1 + .08 * Math.sin(k * CH * .05)), a:k => lerp(a0, a1, k) });
   at(d, () => {
     for (let i = 0; i < N(18); i++) {
       const a = rnd(0, TAU), r0 = rnd(110, 300) * q, life = rnd(110, 200);
-      emit({ tex:'fx-common-sparks-gold', cell:i % 4, x:hx + Math.cos(a) * r0, y:hy + Math.sin(a) * r0, vx:-Math.cos(a) * r0 * 1000 / life, vy:-Math.sin(a) * r0 * 1000 / life, s0:9, s1:22, life, delay:rnd(0, CH - 110), env:'pop', rot:a, a:1 });
+      emit({ tex:'fx-common-sparks-gold', cell:i % 4, x:cx + Math.cos(a) * r0, y:cy + Math.sin(a) * r0, vx:-Math.cos(a) * r0 * 1000 / life, vy:-Math.sin(a) * r0 * 1000 / life, s0:9, s1:22, life, delay:rnd(0, CH - 110), env:'pop', rot:a, a:1 });
     }
   });
   // ---- release: a flash and a ring leave the hand

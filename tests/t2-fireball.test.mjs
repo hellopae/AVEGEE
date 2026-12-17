@@ -71,8 +71,8 @@ test('T2: ui.js tells the camera cue, the effect start and the turn timer the sa
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
   assert.match(ui, /const fireExtra = fireTurnExtraFor\(a, b, cutMs\);[^\n]*\n\s*cue\('skill', \{[^\n]*cutMs:cutMs \+ fireExtra \}\)/, 'camera cue');
   assert.match(ui, /impactIn\(cueKindFor\('you', k\), fireExtra\)/, 'effect start');
-  assert.match(ui, /\+ 120 \+ \(helperBefore \? 0 : fireTurnExtraFor\(k, nb, cutMs\)\)/, 'turn timer');
-  assert.match(ui, /if \(fireExtra && !dash\) castLean\(/, 'cast lean');
+  assert.match(ui, /\+ 120 \+ \(helperBefore \? 0 : fireTurnExtraFor\(k, nb, cutMs\)/, 'turn timer (T2b adds at most 50 ms after it when the drawn cast plays)');
+  assert.match(ui, /else if \(fireExtra && !dash\) castLean\(/, 'cast lean (T2b: only when the drawn cast pose is not used)');
   assert.match(ui, /performance\.now\(\) >= castCueHoldUntil\) camera\.cue\('idle'\)/, 'the card does not park the camera while a fireball cue is still running');
   assert.match(ui, /if \(fireExtra\) castCueHoldUntil = /, 'the hold is set when the fireball cue starts');
   assert.match(ui, /if \(!camera\.motion\) return;\s*\n\s*const root = img\?\.closest/, 'cast lean respects reduced motion');

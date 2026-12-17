@@ -23,6 +23,7 @@ const REVIEWED={
  'terrain-bake-worker.js':'worker-side canvases of one bake job; the results live in town-lighting.js (wired)',
  'town-flow.js':'CPU read-back canvases (willReadFrequently) that decode the flow field',
  'walk.js':'CPU read-back mask (willReadFrequently): gameplay data, not a picture',
+ 'yama-cast-fire.js':'T2b: one live overlay canvas (repainted from the sheet whenever the frame changes, like yama-sword.js) and a CPU measuring canvas (willReadFrequently) for the alpha box; the sheet itself is an <img>',
  'yama-sword.js':'live overlay canvases (repainted every frame) and a CPU measuring canvas',
  'yama-trial-idle.js':'frames are object URLs / data (CPU); the canvases are scratch',
  'gpu-hold.js':'T3/13: the last-picture copy is a CPU canvas (willReadFrequently) published as a JPEG blob behind a <div> - it must NOT be lost with the GPU, that is its whole purpose',

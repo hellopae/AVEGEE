@@ -95,7 +95,7 @@ test('skill atk: real artUrl and heroAtk select the outfit pose and face right d
     for (const action of ['fire','flameCharge','ice','hypno','windFan','valkyrieSpear','cooldownClock','mirror']) {
       const selected = runInNewContext(selector+'\nyouImg;', {
         powerVisual, fx:{action,key:'atk'}, usingAtk:true, hurtNow:false,
-        isYamaSwordAttack:()=>false, heroFace:()=> 'standing', heroAtk:()=> 'fire-pose',
+        isYamaSwordAttack:()=>false, castFireOn:false, heroFace:()=> 'standing', heroAtk:()=> 'fire-pose',
       });
       assert.equal(selected, ['fire','flameCharge'].includes(action) ? 'fire-pose' : 'standing',action);
     }
