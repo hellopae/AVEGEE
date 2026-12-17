@@ -3,7 +3,7 @@
 AVEGEE includes the following third-party material. Its licence requires the copyright and licence text below to travel with copies of it.
 The same text ships inside every build as `img/fx/tsubunova/LICENSE-TsubuNova` and `src/third-party-notices.js` (the repo root is not part of the web / Pages copy).
 
-## TsubuNova flipbook effects (battle effects: Boon's lotus, the guard / Golden Aegis bubble, the ice seals, the floor seal circles, Thor's lightning orb)
+## TsubuNova flipbook effects (battle effects: Boon's lotus, the guard / Golden Aegis bubble, the ice seals, the floor seal circles, Thor's lightning orb, the cyber scan rings, the grid spheres, the water sphere, the night moons, the holy halo)
 
 - Source: TsubuNova 2.6.0 Flipbooks - https://github.com/HarukiExplorer/tsubunova
 - Files: `img/fx/tsubunova/lotus.webp` (moon-garden), `hexshield.webp` (aether-dome), `icecrystal.webp` (frost-prison), `sealcircle.webp` and `sealgold.webp` (tidal-burst; the gold one is the same sheet recoloured), `stormorb.webp` (storm-engine), `scan.webp` (hologram), `grid.webp` and `gridviolet.webp` (sound-check; the violet one is the same sheet recoloured), `tide.webp` (aqua-dash), `night.webp` (sweet-dreams), `holy.webp` (sun-crown) - reduced from 64 to 32 frames, converted to WebP (see `img/fx/tsubunova/SOURCE-TsubuNova`)
