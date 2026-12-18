@@ -107,6 +107,8 @@ export const FLIP = {
   'fx-tn-stormorb':  { w:256, h:256, flip:{ cols:8, frames:32, cell:256, pad:2 }, path:`${FX_DIR}tsubunova/stormorb.webp`,    blend:'lighter' },   // TsubuNova #9 storm-engine: a lightning sphere in orbiting rings
   'fx-tn-sealcircle':{ w:256, h:256, flip:{ cols:8, frames:32, cell:256, pad:2 }, path:`${FX_DIR}tsubunova/sealcircle.webp`,  blend:'lighter' },   // TsubuNova #11 tidal-burst: a glyph circle on the floor with a fountain of light
   'fx-tn-sealgold':  { w:256, h:256, flip:{ cols:8, frames:32, cell:256, pad:2 }, path:`${FX_DIR}tsubunova/sealgold.webp`,    blend:'lighter' },   // the same sheet recoloured to gold at conversion time (scripts/tsubunova-convert.py set:40) for the throne seal
+  // HY1 (18 Dec 2569): on demand too (prepareFlipbooks(['hypno'])), for the hypnosis recipe
+  'fx-tn-hypno':     { w:256, h:256, flip:{ cols:8, frames:32, cell:256, pad:2 }, path:`${FX_DIR}tsubunova/hypnorings.webp`, blend:'lighter' },   // TsubuNova #68 bass-drop: pink-violet rings turning round a glowing centre (colours untouched)
   // FX2b (17 Dec 2569): also on demand (prepareFlipbooks), one sheet per group of moves
   'fx-tn-scan':      { w:256, h:256, flip:{ cols:8, frames:32, cell:256, pad:2 }, path:`${FX_DIR}tsubunova/scan.webp`,       blend:'lighter' },   // TsubuNova #44 hologram: scan rings and light grid around the target (cyber scans)
   'fx-tn-grid':      { w:256, h:256, flip:{ cols:8, frames:32, cell:256, pad:2 }, path:`${FX_DIR}tsubunova/grid.webp`,       blend:'lighter' },   // TsubuNova #67 sound-check: a lattice sphere (restore from backup)

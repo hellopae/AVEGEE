@@ -101,10 +101,12 @@ export const MOVE_FLIP = Object.freeze({
   lucifer:'fx-tn-holy', eirlin:'fx-tn-holy',
   palmFromThrone:'fx-tn-holy',   // PT1 (18 Dec 2569, owner OK): Lord Yama's one palm from the throne - the golden halo of the holy sheet on the one it falls on (same placement as lucifer / eirlin)
 });
+/** HY1 (18 Dec 2569): a whole recipe (not one move) that carries a sheet - `hypno` is shared by Kan's hypnosis, Yama's hypnosis power and the interrogation. prepareFlipbooks(['hypno']) fetches it. */
+export const RECIPE_FLIP = Object.freeze({ hypno:'fx-tn-hypno' });
 const flipAsked = new Set();
 export function prepareFlipbooks(moveIds) {
   const want = [];
-  for (const id of moveIds || []) { const k = MOVE_FLIP[id]; if (k && !flipAsked.has(k)) { flipAsked.add(k); want.push(k); } }
+  for (const id of moveIds || []) { const k = MOVE_FLIP[id] || RECIPE_FLIP[id]; if (k && !flipAsked.has(k)) { flipAsked.add(k); want.push(k); } }
   if (want.length) preloadTex(want);
   return want;
 }
@@ -561,10 +563,16 @@ R.hypno = X => {
   elementalCast(X, 'hypno');
   X.tg.forEach((t, i) => {
     const d = i * 90, ch = t.h;
-    spr('fx-hypno-circle', { x:t.x, y:t.feet - ch * .02, w:ch * 3, h:ch * 3, rot:k => k * 5, dur:1250, delay:d, a:kf([[0, 0], [.14, 1], [.8, .9], [1, 0]]), sx:kf([[0, .3], [.25, 1], [1, 1.05]]), sy:kf([[0, .3], [.25, 1], [1, 1.05]]), sq:kf([[0, .2], [.25, .34], [1, .36]]) });
-    spr('fx-common-ring-violet', { x:t.x, y:t.feet, w:ch * 3.4, h:ch * 3.4, dur:620, delay:d + 100, a:kf([[0, 0], [.12, 1], [1, 0]]), sx:[.2, 1, 'out'], sy:kf([[0, .06], [1, .32]]) });
-    spr('fx-hypno-ribbons', { x:t.x, y:t.feet, w:ch * 1.5, h:ch * 3, ax:.5, ay:1, dur:1050, delay:d + 160, sy:[.1, 1, 'out'], a:kf([[0, 0], [.2, 1], [.75, .85], [1, 0]]) });
-    spr('fx-hypno-spiral', { x:t.x, y:t.y, w:ch * 1.7, h:ch * 1.7, rot:k => -k * 9, dur:1000, delay:d + 220, a:kf([[0, 0], [.2, .85], [.75, .7], [1, 0]]), sx:[.4, 1, 'out'], sy:[.4, 1, 'out'] });
+    // HY1: TsubuNova #68 (pink-violet rings that turn round a glowing centre): one turning disc on the floor under the target + one ring ball hovering ABOVE the head. They replace the old floor circle, the tall ribbon column and the
+    // spiral over the body (those washed the figure out for ~800 ms; the ring ball sits above the head, not on it). Sheet not loaded yet = the old look, as every flipbook does.
+    const rings = flipbook('fx-tn-hypno', { x:t.x, y:t.feet - ch * .05, w:ch * 3.2, h:ch * 3.2, ay:.5, sq:.36, rot:k => k * 3, dur:1400, delay:d, still:.4, a:kf([[0, 0], [.12, .8], [.8, .8], [1, 0]]) });
+    if (rings) flipbook('fx-tn-hypno', { x:t.x, y:t.top - ch * .32, w:ch * 1.4, h:ch * 1.4, ay:.5, dur:1400, delay:d, still:.4, a:kf([[0, 0], [.12, .95], [.8, .95], [1, 0]]) });
+    if (!rings) {
+      spr('fx-hypno-circle', { x:t.x, y:t.feet - ch * .02, w:ch * 3, h:ch * 3, rot:k => k * 5, dur:1250, delay:d, a:kf([[0, 0], [.14, 1], [.8, .9], [1, 0]]), sx:kf([[0, .3], [.25, 1], [1, 1.05]]), sy:kf([[0, .3], [.25, 1], [1, 1.05]]), sq:kf([[0, .2], [.25, .34], [1, .36]]) });
+      spr('fx-common-ring-violet', { x:t.x, y:t.feet, w:ch * 3.4, h:ch * 3.4, dur:620, delay:d + 100, a:kf([[0, 0], [.12, 1], [1, 0]]), sx:[.2, 1, 'out'], sy:kf([[0, .06], [1, .32]]) });
+      spr('fx-hypno-ribbons', { x:t.x, y:t.feet, w:ch * 1.5, h:ch * 3, ax:.5, ay:1, dur:1050, delay:d + 160, sy:[.1, 1, 'out'], a:kf([[0, 0], [.2, 1], [.75, .85], [1, 0]]) });
+      spr('fx-hypno-spiral', { x:t.x, y:t.y, w:ch * 1.7, h:ch * 1.7, rot:k => -k * 9, dur:1000, delay:d + 220, a:kf([[0, 0], [.2, .85], [.75, .7], [1, 0]]), sx:[.4, 1, 'out'], sy:[.4, 1, 'out'] });
+    }
     spr('fx-hypno-eye', { x:t.x, y:t.top - ch * .1, w:ch * 1.1, h:ch * 1.1, dur:520, delay:d + 330, a:kf([[0, 0], [.2, 1], [1, 0]]), sx:[.5, 1.1, 'out'], sy:[.5, 1.1, 'out'] });
     at(d + 200, () => { for (let n = 0; n < 16; n++) emit({ tex:'fx-common-sparks-violet', cell:n % 4, x:t.x + rnd(-1, 1) * ch * 1.1, y:t.feet - rnd(0, .3) * ch, vx:rnd(-30, 30), vy:-rnd(60, 200), s0:rnd(10, 22), s1:4, life:rnd(700, 1200), a:1, env:'pop', sway:rnd(6, 16), delay:rnd(0, 500) }); });
   });

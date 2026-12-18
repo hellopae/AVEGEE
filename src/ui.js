@@ -3230,6 +3230,7 @@ function openTrial(initialError = '') {
        <button id="t-skip" ${s.storyHearing || g.queue.length > 1 ? '' : 'disabled'}><img class="tab-ico" src="img/icon-skip.webp" alt="">${esc(t('trial.skipCase'))}${s.storyHearing && s.niraAdvised ? ` <span class="tag nira-tag">${esc(getLang() === 'en' ? SITA.hearing.nira.tagEn : SITA.hearing.nira.tag)}</span>` : ''}</button>`;
     const orbImg = (src, alt = '') => `<img src="${src}" alt="${esc(alt)}">`;
     const powerDefs = POWERS.filter(p => ['roar', 'mirror', 'hypno'].includes(p.k));
+    try { if (g.abilities?.hypno) prepareFlipbooks(['hypno']); } catch (e) { /* the old look plays */ }   // HY1: the interrogation hypnosis sheet, fetched once the power is owned
     const powerImg = { roar:'img/icon-fang.webp', mirror:'img/item-mirror.webp', hypno:'img/fx-hypno.webp' };
     // ข้อ A คุณเป้ 24 ก.ย. 2569 — ตวาดข่มขู่เปลี่ยนเป็นคูลดาวน์เวลาจริง (p.realtime) ไม่ใช้ ammo/item อีกแล้ว
     // แยกป้ายกำกับปุ่มเป็นสองแบบ: roar โชว์เวลานับถอยหลัง mm:ss · มิเรอร์/สะกดจิตยังโชว์จำนวนที่เหลือแบบเดิม
@@ -5462,6 +5463,8 @@ function openBattle(after) {
     attachBattleFx(stage); stage.classList.toggle('fx-handled', fxHandled && !!phase);
     // FX2a: fetch the TsubuNova sheets only for the moves this battle can actually use (the foes' skills, the lamp helpers in the slots) - nothing for a battle that has none
     try { prepareFlipbooks([...(b.foes || []).flatMap(f => (f.skills || []).map(sk => sk.id)), ...LAMP.slottedSummoners(g)]); } catch (e) { /* the move just plays without the extra layer */ }
+    // HY1: the hypnosis recipe (Yama's power, or Kan in the team) has its own sheet - fetched only when this battle can cast it
+    try { if (g.abilities?.hypno || g.battleCrew().some(c => c.k === 'kan')) prepareFlipbooks(['hypno']); } catch (e) { /* the old look plays */ }
     stage.insertAdjacentHTML('beforeend', acts);
     // FB3-EV5: the helper's last act is done - it goes back into the lamp (the squad member plays .is-leaving) and says its closing line; a repaint when the effect is over drops it from the team
     { const gone = b.summoned?.leaving && !b.over ? b.summoned : null, left = gone ? LAMP.SUMMON_LEAVE_MS - (Date.now() - gone.leaving) : 0;
