@@ -13,6 +13,7 @@ gridviolet.webp   <- sound-check/Atlas.png   (effect no. 67, recoloured: every p
 tide.webp         <- aqua-dash/Atlas.png     (effect no. 38)
 night.webp        <- sweet-dreams/Atlas.png  (effect no. 32)
 holy.webp         <- sun-crown/Atlas.png     (effect no. 4)
+hypnorings.webp   <- bass-drop/Atlas.png     (effect no. 68; used for the hypnosis recipe)
 
 Changes made for AVEGEE: each 8x8 atlas of 64 frames (256 px cells) was reduced to 32 frames (8x4 grid, 256 px cells,
 32 evenly spaced frames across the visible part of the animation (about every second frame)) and saved as lossy WebP with alpha. Colours are untouched except sealgold.webp and gridviolet.webp (see above).
