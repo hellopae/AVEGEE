@@ -353,13 +353,17 @@ test('สรุปรางวัล: แพ้ไม่มี · วิญญ�
   assert.equal(boss.storySeen.th, true, 'เรื่องราวโซน 1 เล่นกลางศึกแล้ว'); assert.ok(!boss.storyQueue.some(p => p.key === 'th'), 'ไม่เข้าคิวซ้ำหลังชนะ');
 });
 
-test('สรุปรางวัล: ศึกหลายระลอกสรุปครั้งเดียวตอนจบศึก · ของจากรางวัลอีเวนต์ (หัวใจสำรอง) อยู่ในสรุป', () => {
+// FL1: this case only checks the reward summary, not survival.  Yama alone (100 HP) against two 20-31 ATK foes per wave lost ~3 % of unseeded runs
+// (measured 96/3000 in-file; the loss comes from the damage rolls, Date.now makes no difference), which failed `advanceZoneEventWave()`.  Fixed twice over:
+// a fixed seed (same rolls every run) and Yama is topped up at the start of each wave (survival is not what is under test).  The win-rate benchmarks above are untouched.
+test('สรุปรางวัล: ศึกหลายระลอกสรุปครั้งเดียวตอนจบศึก · ของจากรางวัลอีเวนต์ (หัวใจสำรอง) อยู่ในสรุป', () => withSeed(28, () => {
   const g = createGame(); g.party.members = [];   // C1: keep the 4-wave drill deterministic (Yama alone, as before)
   g.zone = 'cyberhell'; g.zoneCases.cyberhell = 7;   // T8b/2: case 7, four waves of demons + the boss row (5 rows)
   g.zoneEvents.cyberhell = { cyberRescue:'cleared', cyberBreach:'pending' };
   g.startZoneEvent('cyberBreach');
   for (let w = 1; w <= 5; w++) {
     assert.equal(g.battle.summary, undefined, `ระลอก ${w} ยังไม่สรุป`);
+    g.battle.youHp = g.battle.youMax;
     g.battle.foes.forEach(f => { f.hp = 1; });
     for (let n = 0; n < 500 && g.battle.foes.some(f => f.hp > 0); n++) { g.battle.selectedFoeId = g.battle.foes.find(f => f.hp > 0).id; g.battleAct('atk'); }
     if (w < 5) assert.equal(g.advanceZoneEventWave(), true);
@@ -368,7 +372,7 @@ test('สรุปรางวัล: ศึกหลายระลอกสร
   const items = Object.fromEntries(g.battle.summary.items.map(i => [i.k, i.n]));
   assert.equal(items.spareHeart, 1);
   assert.equal(g.battle.summary.coin, 200);
-});
+}));
 
 // ---------------------------------------------------------------- 5. ข้อความใหม่ผ่าน i18n มีไทย+อังกฤษคู่
 globalThis.document ??= { documentElement:{} };
