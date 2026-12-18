@@ -53,5 +53,5 @@ test('TV6 fx-soft helpers are deterministic and bounded',()=>{
 
 test('TV6 cache id is shared by the edited modules',()=>{
   const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-  for (const m of ['fx-soft','battle-ultimate','battle-special','summon-motion','battle-fx','ui']) assert.match(html,new RegExp(`"\\./src/${m}\\.js": "\\./src/${m}\\.js\\?v=[^"]*tv6v(?:-tv6w)?${m==='ui'?'-tv6p2-tv6r3-sd5-sd7':m==='summon-motion'?'-tv6r3':''}"`));
+  for (const m of ['fx-soft','battle-ultimate','battle-special','summon-motion','battle-fx','ui']) assert.match(html,new RegExp(`"\\./src/${m}\\.js": "\\./src/${m}\\.js\\?v=[^"]*tv6v(?:-tv6w)?${m==='ui'?'-tv6p2-tv6r3-sd5-sd7':m==='summon-motion'?'-tv6r3':''}(?:-cb1)?"`));
 });
