@@ -1,5 +1,5 @@
 import {residentRoom} from './zone-rooms.js';
-import { LAN_LAYERS, TARANG_LAMPS } from './room-art-assets.js?v=minigame-review-20261011-j4-n1';
+import { LAN_LAYERS, TARANG_LAMPS, TH_TERRACES } from './room-art-assets.js?v=minigame-review-20261011-j4-n1';
 import {advanceWorkerMealMotions,projectWorkerMealMotion} from './worker-meal-motion.js';
 import {punishmentLevel} from './punishment.js';
 import {canteenCookPose,cookProgress,canteenPoint,canteenActive} from './canteen.js';
@@ -271,7 +271,9 @@ const ROOM_FOREGROUNDS = {
   [TH_TARANG_BG]: 'img/rooms-wide/th-tarang-front-v2.webp',
 };
 
-const FRONT_CACHE = { default:'?v=sl1-20261210', [TH_CANTEEN_BG]:'?v=ct1-20261217', [TH_LAN_BG]:'?v=sl5-20261216', [TH_KRATA_BG]:'?v=sl3-20261210', [TH_TARANG_BG]:'?v=sl4-20261212' };
+const FRONT_CACHE = { default:'?v=sl1-20261210', [TH_CANTEEN_BG]:'?v=ct1-20261217', [TH_LAN_BG]:'?v=sl5-20261216', [TH_KRATA_BG]:'?v=sl3-20261210', [TH_TARANG_BG]:'?v=sl4-20261212',
+  ...Object.fromEntries(Object.keys(TH_TERRACES).map(src=>[src,'?v=cr2-20261218'])),
+};
 const RED_TREE = 'img/theme-v4/town-tree-red-th-v1.webp';
 const CLIFF_TREE = 'img/map-zone1/v7r/sprites/pilot-red-tree-00.webp';
 
@@ -290,9 +292,10 @@ const ROOM_FRONT_TREES = {
 /** ฉากภายในหนึ่งห้อง — เรียก destroy() ทุกครั้งที่ปิดหน้า ไม่งั้นลูปเฟรมค้างอยู่ตลอดเกม */
 export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true) {
   const P = { x: room.me[0], y: room.me[1], tx: null, ty: null, face: 1 };
-  const foregroundSrc = ROOM_FOREGROUNDS[bgSrc];
+  const terrace = TH_TERRACES[bgSrc];
+  const foregroundSrc = terrace?.front || ROOM_FOREGROUNDS[bgSrc];
   const teaTable = bgSrc === TH_TEA_BG ? TH_TEA_TABLE : null;
-  const depthLayers = ROOM_DEPTH_LAYERS[bgSrc] || [];
+  const depthLayers = terrace?.layers || ROOM_DEPTH_LAYERS[bgSrc] || [];
   const frontCache = FRONT_CACHE[bgSrc] || FRONT_CACHE.default;
   const opaqueFrontTrees = bgSrc === TH_CANTEEN_BG || bgSrc === TH_LAN_BG || teaTable || bgSrc === TH_KRATA_BG || bgSrc === TH_TARANG_BG;
   // FB3-T9 (owner 22 Nov): left of the map = red, middle = green, right = white (the banyan of that colour, same place and height as before); (these room pictures are Zone 1's)
@@ -868,21 +871,25 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
             ctx.fillRect(-U*.041,-U*.16,U*.002,U*.2);
             ctx.restore();
           }
-          ctx.save();
-          ctx.font='bold '+Math.round(U*.023)+'px sans-serif';
-          ctx.textAlign='center';
-          ctx.textBaseline='middle';
-          const name=sl.soul.name || sl.soul.who;
-          const w=Math.min(U*.183,ctx.measureText(name).width+U*.023);
-          ctx.fillStyle='#170d18ef';
-          ctx.strokeStyle=pot?'#e6b365':'#b4ecff';
-          ctx.lineWidth=1.2;
-          rr(ctx,mx-w/2,my+U*.013,w,U*.042,U*.012);
-          ctx.fill();
-          ctx.stroke();
-          ctx.fillStyle=pot?'#fff0ca':'#e3f8ff';
-          ctx.fillText(name,mx,my+U*.035,w-U*.015);
-          ctx.restore();
+          const paint = () => {
+            ctx.save();
+            ctx.font='bold '+Math.round(U*.023)+'px sans-serif';
+            ctx.textAlign='center';
+            ctx.textBaseline='middle';
+            const name=sl.soul.name || sl.soul.who;
+            const w=Math.min(U*.183,ctx.measureText(name).width+U*.023);
+            ctx.fillStyle='#170d18ef';
+            ctx.strokeStyle=pot?'#e6b365':'#b4ecff';
+            ctx.lineWidth=1.2;
+            rr(ctx,mx-w/2,my+U*.013,w,U*.042,U*.012);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle=pot?'#fff0ca':'#e3f8ff';
+            ctx.fillText(name,mx,my+U*.035,w-U*.015);
+            ctx.restore();
+          };
+          if (terrace) nameplates.push(paint);
+          else paint();
         } else if (pot) drawPotSoul(ctx, pot, i, { px, py, U, t, reduced:prefersReducedMotion() }, (sx, sy, c = ctx) => drawSoul(c, sx, sy, U * SOUL_H, t + sl.soul.id * 200, punishmentLevel(sl.intensity).color, sl.soul.sp || 7));
         else drawSoul(ctx, x, y, U * SOUL_H, t + sl.soul.id * 200, punishmentLevel(sl.intensity).color, sl.soul.sp || 7);
         chains(x,y);
@@ -893,7 +900,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
           const nm = sl.soul.who.length > 9 ? sl.soul.who.slice(0, 8) + '…' : sl.soul.who;
           const labelY = y + U * .033 + (i % 2) * U * .024;
           const paint = () => soulLabel(ctx, nm, x, labelY, U);
-          if (bgSrc === TH_LAN_BG) nameplates.push(paint);
+          if (terrace || bgSrc === TH_LAN_BG) nameplates.push(paint);
           else paint();
           barY = labelY + Math.max(8, U * .014);
         }
@@ -930,7 +937,9 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
           chains(x,y);
           if (def.k === 'tarang') prisonName(entry.soul.name || entry.soul.who, x, y, i + occupied);
           else {
-            soulLabel(ctx, entry.soul.name || entry.soul.who, x, y + U * 0.036, U);
+            const paint = () => soulLabel(ctx, entry.soul.name || entry.soul.who, x, y + U * 0.036, U);
+            if (terrace) nameplates.push(paint);
+            else paint();
           }
         } });
       });

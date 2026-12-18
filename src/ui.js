@@ -7724,8 +7724,8 @@ function openStation(k, emergency = false, atPractice = false) {
   }
   const room = roomFor(k);
   if (atPractice && room.practice) room.me = room.practice.approach;
-  // Only krajok gains access to the new stand; other rooms keep their paths.
-  if(k === 'krajok')room.walk=[{poly:[[.17,.51],[.81,.51],[.81,.81],[.68,.81],[.68,.83],[.59,.83],[.59,1],[.41,1],[.41,.83],[.23,.83],[.17,.72]]}];
+  // The Thai tower has its own traced floor and stand footprint.
+  if(k === 'krajok' && g.zone !== 'th')room.walk=[{poly:[[.17,.51],[.81,.51],[.81,.81],[.68,.81],[.68,.83],[.59,.83],[.59,1],[.41,1],[.41,.83],[.23,.83],[.17,.72]]}];
   const emergencyStation = emergency ? { def, slots:[], fire:0, build:0 } : null;
   const stationHere = () => g.stations.find(x => x.def.k === k) || emergencyStation;
   let myGen = -1;                       // รุ่นของกล่องที่หน้านี้เป็นเจ้าของ (ตั้งค่าหลัง openDlg)

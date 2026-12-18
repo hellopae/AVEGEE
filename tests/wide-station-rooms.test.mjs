@@ -8,7 +8,7 @@ import { onRoomFloor } from './helpers/room-floor.mjs';
 const manifest = JSON.parse(readFileSync(new URL('../img/manifest.json', import.meta.url)));
 globalThis.fetch = async () => ({ok:true, json:async () => manifest});
 const keys = ['sala','krata','dab','ngiw','lan','sawan','krajok','tarang','lokan'];
-const { wideStationRoom } = await import('../src/room-art-assets.js');
+const { wideStationRoom, WIDE_ROOM_ART } = await import('../src/room-art-assets.js');
 function dimensions(src) {
   const b = readFileSync(new URL('../' + src, import.meta.url));
   assert.equal(b.toString('ascii', 0, 4), 'RIFF');
@@ -53,10 +53,11 @@ art.bindZone(() => 'asia');
 
 async function fixture(key, zone) {
   const config = wideStationRoom(zone,key);
-  const calls = [], handlers = {};
+  const calls = [], paints = [], handlers = {};
   const context = new Proxy({
     createLinearGradient: () => ({addColorStop(){}}),
-    drawImage(...args) { calls.push(args); },
+    drawImage(...args) { calls.push(args); paints.push(args[0].src); },
+    fillText(text) { paints.push(text); },
     measureText: () => ({width:20}),
   }, {get:(o,k) => k in o ? o[k] : () => {}});
   // Actual desktop CSS frame at 1280x800: dialog width 1280-32;
@@ -68,7 +69,7 @@ async function fixture(key, zone) {
   const room = makeRoom(canvas, {zone,items:[],held:[],sentences:[]},
     STATIONS.find(s => s.k===key), config, src, null);
   room.start(); await new Promise(resolve => setImmediate(resolve)); room.tick(0);
-  return {config,canvas,calls,room,handlers,src};
+  return {config,canvas,calls,paints,room,handlers,src};
 }
 
 test('all 36 regional rooms draw their new background and allow service, training and exit travel', async () => {
@@ -106,5 +107,24 @@ test('all 36 regional rooms draw their new background and allow service, trainin
       await walkTo([exit.x,exit.y]); assert.ok(nearRoomExit(f.room.pos(),exit));
       assert.equal(walkSegmentInside(.5,.94,.1,.94,allowed),false);
     } finally { f.room.destroy(); }
+  }
+});
+
+test('CR2 Thai rooms snap prop clicks onto the floor and paint soul names above the front rail', async () => {
+  for (const key of ['dab','krajok','sawan','lokan','sala']) {
+    const {config,room,paints} = await fixture(key,'th');
+    try {
+      await new Promise(resolve=>setImmediate(resolve));
+      const art = WIDE_ROOM_ART.th[key];
+      room.walkTo(...art.trainingProp);
+      const target = room.pos().slice(2);
+      assert.ok(onRoomFloor(config.walk,target),key);
+      assert.ok(Math.hypot(target[0]-art.trainingProp[0],target[1]-art.trainingProp[1]) < .1,key);
+      room.st = {slots:[{soul:{id:1,who:'สาย',sp:7},intensity:1,progress:0,need:10}]};
+      paints.length = 0;
+      room.tick(0);
+      const front = paints.findIndex(path=>path?.includes(`th-${key}-front-v1.webp?v=cr2-`));
+      assert.ok(front>0 && paints.indexOf('สาย')>front,key);
+    } finally { room.destroy(); }
   }
 });
