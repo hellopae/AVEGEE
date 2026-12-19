@@ -3,6 +3,10 @@
 // ไฟล์นี้: (1) ตรรกะล้วนของ "เซสชันคุย" ที่เทสต์ได้ไม่ต้องมีเบราว์เซอร์ (2) ตัวสร้าง DOM ของกล่อง — ui.js เป็นคนถือสถานะเกม
 import { revisedImageUrl } from './asset-preload.js';
 
+/** TK3b: รูปครึ่งตัวต้องกลับด้านไหม — hero (ซ้าย) ต้องหัน 'R' · npc (ขวา) ต้องหัน 'L' · ไม่รู้ทิศ/รูปโปรไฟล์ = ไม่กลับ */
+export const FACE_WANTED = Object.freeze({ hero: 'R', npc: 'L' });
+export const portraitNeedsFlip = (portrait, which) =>
+  portrait?.kind === 'half' && (portrait.face === 'L' || portrait.face === 'R') && portrait.face !== FACE_WANTED[which];
 export const TALK_BOX_MS = 30000;   // กล่องใหม่ผู้เล่นอ่านเอง: ไม่ปิดใน 6 วิแบบบับเบิลเดิม · ปิดเองเมื่อไม่แตะ 30 วิ (ใบงานให้ ≥ 20 วิ) · นับใหม่ทุกบท
 /** TK2: HUD ที่อยู่ใต้รูป/กล่องคุย — inert + หรี่ระหว่างคุย (ไม่รวมแถบบน เงิน/เวลา · พัก/ตั้งค่าขวาบน · มินิแมพ) */
 export const TALK_UNDER_HUD = '#team-hud, .hud-bottom-left, .map-controls, #town-action, .fabs';
@@ -50,6 +54,10 @@ export function createTypewriter(shown, rest, { ms = TYPE_MS, reduced = false, t
 }
 
 // ---------------------------------------------------------------- DOM
+/** TK3b: มีกล่องคุยเปิดอยู่กี่ใบ — แผนที่ (scene.js) ซ่อนบทพูดบนหัวตัวละครตอนเปิด · createTalkBox +1 · destroy -1 (ทุกทางปิดผ่าน destroy ตัวเดียว) */
+let openBoxes = 0;
+export const isTalkBoxOpen = () => openBoxes > 0;
+
 const prefersReduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
@@ -72,7 +80,7 @@ export function createTalkBox({ doc = globalThis.document, host = doc?.body, onT
         <button type="button" class="tk-next"></button>
       </div>
     </div>`;
-  host.appendChild(root);
+  host.appendChild(root); openBoxes++;
   // TK2: the HUD under the portraits (team ring + "จัดทีม", Yama card / book / bag, court buttons, town action, fab) stays visible but is inert while
   // talking — no click/Tab reaches it (it would open dialogs through the stage) — and talk-box.css dims it. Released again in destroy().
   const underHud = [...(doc.querySelectorAll?.(TALK_UNDER_HUD) || [])];
@@ -88,6 +96,8 @@ export function createTalkBox({ doc = globalThis.document, host = doc?.body, onT
     const fig = figs[which], img = fig.querySelector('img');
     if (!portrait?.url) { fig.hidden = true; img.removeAttribute('src'); delete fig.dataset.src; return; }
     fig.hidden = false; fig.classList.toggle('profile', portrait.kind === 'profile');
+    // TK3b: ยามา (ซ้ายจอ) ต้องหันขวา · คู่สนทนา (ขวาจอ) ต้องหันซ้าย — รูปที่หันผิดฝั่งกลับด้วย CSS scaleX(-1) ที่ <img> · รูปโปรไฟล์ไม่กลับ
+    fig.classList.toggle('flip', portraitNeedsFlip(portrait, which));
     if (fig.dataset.src !== portrait.url) {                 // รูปเดิมไม่โหลดซ้ำ/ไม่เด้งเข้าใหม่ระหว่างบท
       fig.dataset.src = portrait.url; fig.classList.remove('ready');
       img.onload = () => { if (fig.dataset.src === portrait.url) fig.classList.add('ready'); };
@@ -126,7 +136,7 @@ export function createTalkBox({ doc = globalThis.document, host = doc?.body, onT
     /** แสดงข้อความครบ (ถ้ากำลังพิมพ์) */
     finish() { return typer ? typer.finish() : false; },
     destroy() {
-      if (destroyed) return; destroyed = true;
+      if (destroyed) return; destroyed = true; openBoxes = Math.max(0, openBoxes - 1);
       typer?.destroy(); clearTimeout(enterTimer); root.remove();
       underHud.forEach(e => e.removeAttribute('inert'));
     },

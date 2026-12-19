@@ -8,6 +8,8 @@
 .tk-fig img{display:block;width:100%;height:100%;object-fit:contain;object-position:bottom;
   transition:filter .28s ease;filter:none;user-select:none;-webkit-user-drag:none}
 .tk-hero{left:0}.tk-npc{right:0}
+/* TK3b: กลับด้านรูปที่หันผิดฝั่ง (talk-box.js ใส่ .flip) — ที่ <img> ไม่ใช่ .tk-fig เพราะ .tk-fig มีแอนิเมชันเลื่อนเข้า (transform) · filter หรี่ไม่กระทบ */
+.tk-fig.flip img{transform:scaleX(-1)}
 /* คนฟังหรี่ชัด · คนพูดสว่างเต็ม */
 .tk-stage[data-speaker="npc"] .tk-hero img,.tk-stage[data-speaker="hero"] .tk-npc img{filter:brightness(.45) saturate(.6)}
 /* ไม่มีรูปครึ่งตัว → รูปโปรไฟล์เดิมในกรอบมุมมนขอบทอง ขนาดเล็ก (ไม่ยืด) วางข้างกล่อง */
