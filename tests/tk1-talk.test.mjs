@@ -24,7 +24,7 @@ test('TK1 files: every registered portrait exists as 640x960 RGBA webp, and ever
     const meta = imageMeta(new URL(talkPortraitPath(name), root).pathname);
     assert.deepEqual([meta.format, meta.width, meta.height, meta.hasAlpha], ['webp', 640, 960, true], name);
   }
-  for (const k of ['yama-th-normal', 'yama-th-surprised', 'nira-th-normal', 'nira-th-worried']) assert.ok(TALK_PORTRAIT_FILES.has(k), k);
+  for (const k of ['yama-th-normal', 'yama-th-surprised', 'nira-th-normal', 'nira-th-worried', 'taan-th-normal', 'boon-th-normal', 'plerng-th-normal', 'kan-th-normal', 'dam-th-normal', 'guard-th-normal']) assert.ok(TALK_PORTRAIT_FILES.has(k), k);
 });
 
 test('TK1 registry: fallback order is requested mood -> normal -> zone th -> old profile -> nothing (every step)', () => {
@@ -48,9 +48,11 @@ test('TK1 registry: fallback order is requested mood -> normal -> zone th -> old
   assert.equal(pick('yama', 'mars', 'angry').name, 'yama-th-normal');
   assert.deepEqual(talkPortraitChain('yama', 'asia', 'surprised'), ['yama-asia-surprised', 'yama-asia-normal', 'yama-th-surprised', 'yama-th-normal']);
   assert.deepEqual(talkPortraitChain('yama', 'th', 'normal'), ['yama-th-normal']);
-  // the real registry: th files only for now -> a zone-2 Nira shows the Thai picture, Taan the profile
+  // the real registry (PT2): th files only -> a zone-2 Nira / Taan show the Thai half-body; a worker has no key -> no picture
   assert.equal(talkPortrait('nira', 'asia', 'worried', {profile}).name, 'nira-th-worried');
-  assert.equal(talkPortrait('taan', 'west', 'normal', {profile}).kind, 'profile');
+  assert.equal(talkPortrait('taan', 'west', 'normal', {profile}).name, 'taan-th-normal');
+  for (const k of ['taan', 'boon', 'plerng', 'kan', 'dam', 'guard']) assert.equal(talkPortrait(k, 'th', 'normal', {profile}).kind, 'half', k);
+  assert.equal(talkPortrait('unknown', 'th', 'normal', {profile}).kind, 'profile', 'a key with no half-body still falls back to the profile');
 });
 
 test('TK1 registry: which targets have a picture key (crew / guard / Nira) and which do not (worker, soul, merchant)', () => {
@@ -155,7 +157,7 @@ test('TK1 release: new modules and stylesheet are in the import map / page, the 
   }
   assert.match(assertStylesheetRelease('src/talk-box.css'), /tk1$/);
   assert.match(assertStylesheetRelease('src/crew-power.css'), /tk1$/, 'the stylesheet that lost the old bubble rules got a new id');
-  for (const name of TALK_PORTRAIT_FILES) assert.match(revisedImageUrl(talkPortraitPath(name)), /\.webp\?v=tk1$/, name);
+  for (const name of TALK_PORTRAIT_FILES) assert.match(revisedImageUrl(talkPortraitPath(name)), /\.webp\?v=pt2$/, name);
   assert.equal(revisedImageUrl('img/hero-yama-profile.webp'), 'img/hero-yama-profile.webp', 'other pictures keep their ids');
   const catalog = JSON.parse(read('img/preload-catalog.json'));
   const all = [...catalog.shared, ...Object.values(catalog.zones).flat()];

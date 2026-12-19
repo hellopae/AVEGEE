@@ -12,6 +12,8 @@ export const TALK_PORTRAIT_FOLDER = 'img/talk/';
 export const TALK_PORTRAIT_FILES = Object.freeze(new Set([
   'yama-th-normal', 'yama-th-surprised',
   'nira-th-normal', 'nira-th-worried',
+  // PT2 (19 ธ.ค.): ทีมโซน 1 + ยักษ์ทวารบาล
+  'taan-th-normal', 'boon-th-normal', 'plerng-th-normal', 'kan-th-normal', 'dam-th-normal', 'guard-th-normal',
 ]));
 
 export const talkPortraitFile = (key, zone, mood) => `${key}-${zone}-${mood}`;
