@@ -71,6 +71,10 @@ export function createTalkBox({ doc = globalThis.document, host = doc?.body, onT
       </div>
     </div>`;
   host.appendChild(root);
+  // TK2: the team ring (#team-hud, with its "จัดทีม" button) stays visible under the portraits but is inert while talking — no click/Tab
+  // reaches it (it would open the team dialog through the stage), and talk-box.css dims it. Released again in destroy().
+  const underHud = doc.getElementById?.('team-hud') || null;
+  underHud?.setAttribute('inert', '');
   const q = s => root.querySelector(s);
   const figs = { hero: q('.tk-hero'), npc: q('.tk-npc') };
   const nameEl = q('.tk-name span'), line = q('.tk-text'), actions = q('.tk-actions'), nextBtn = q('.tk-next');
@@ -122,6 +126,7 @@ export function createTalkBox({ doc = globalThis.document, host = doc?.body, onT
     destroy() {
       if (destroyed) return; destroyed = true;
       typer?.destroy(); clearTimeout(enterTimer); root.remove();
+      underHud?.removeAttribute('inert');
     },
   };
   return api;
