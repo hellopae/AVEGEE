@@ -1,0 +1,128 @@
+// talk-box.js — TK1: กล่องคุยแบบรูปตัวละครครึ่งตัว (แทนบับเบิลเหนือหัวตอนกดคุยตัวละครบนแผนที่)
+// เลย์เอาต์ตามภาพจำลองที่คุณเป้อนุมัติ (Output/Review/talk-portrait/mock-*-v2.jpg): ยามาซ้าย · คู่สนทนาขวา · กล่องข้อความล่างกลาง
+// ไฟล์นี้: (1) ตรรกะล้วนของ "เซสชันคุย" ที่เทสต์ได้ไม่ต้องมีเบราว์เซอร์ (2) ตัวสร้าง DOM ของกล่อง — ui.js เป็นคนถือสถานะเกม
+import { revisedImageUrl } from './asset-preload.js';
+
+export const TALK_BOX_MS = 30000;   // กล่องใหม่ผู้เล่นอ่านเอง: ไม่ปิดใน 6 วิแบบบับเบิลเดิม · ปิดเองเมื่อไม่แตะ 30 วิ (ใบงานให้ ≥ 20 วิ) · นับใหม่ทุกบท
+export const TYPE_MS = 24;          // พิมพ์ทีละตัวอักษร (กลุ่มอักษรไทย) ตัวละ 24 ms ≈ 40 ตัวต่อวินาที
+
+// ---------------------------------------------------------------- ตรรกะเซสชัน (ไม่แตะ DOM)
+/** เซสชันคุย: id เป้าหมาย · n = บทที่แสดงแล้ว · until = เวลาหมดอายุ */
+export const newTalkSession = (id, now = Date.now()) => ({ id, n: 0, until: now + TALK_BOX_MS });
+/** เริ่มบทถัดไป — คืนค่า { n, more } (more = ยังกด "ถัดไป" ได้อีก) · ไม่เกิน maxLines */
+export function advanceSession(sess, maxLines, now = Date.now()) {
+  sess.n++; sess.until = now + TALK_BOX_MS;
+  return { n: sess.n, more: sess.n < maxLines };
+}
+/** กติกาปิดกล่อง — พฤติกรรมเดิมของบับเบิล ยกเว้นไม่นับ 6 วิ: เป้าหมายหาย · หมดเวลา · เดินห่างเกิน dismiss · เปิด dialog · จบเกม · เข้าศึก */
+export function talkShouldClose({ found, now, until, distance, dismiss, dlgOpen = false, over = false, battle = false }) {
+  return !found || now > until || distance > dismiss || !!dlgOpen || !!over || !!battle;
+}
+/** แตะ/E/Space: กำลังพิมพ์ → แสดงครบก่อน · ไม่งั้นไปบทถัดไป (หรือปิดถ้าเป็นบทสุดท้าย) */
+export const tapAction = ({ typing, more }) => typing ? 'finish' : more ? 'next' : 'close';
+
+// ---------------------------------------------------------------- ตัวพิมพ์ทีละตัว
+/** ตัดข้อความเป็นกลุ่มอักษร (สระ/วรรณยุกต์ไทยต้องไม่ลอยก่อนพยัญชนะ) */
+export function textUnits(text) {
+  try { return Array.from(new Intl.Segmenter('th', { granularity: 'grapheme' }).segment(String(text)), s => s.segment); }
+  catch { return Array.from(String(text)); }
+}
+/** พิมพ์ข้อความลง `shown` (ส่วนที่พิมพ์แล้ว) และ `rest` (ส่วนที่เหลือ ซ่อนไว้ให้ตัดบรรทัดไม่กระโดด) · reduced = แสดงครบทันที */
+export function createTypewriter(shown, rest, { ms = TYPE_MS, reduced = false, timers = globalThis, onDone = () => {} } = {}) {
+  let units = [], i = 0, id = null;
+  const paint = () => { shown.textContent = units.slice(0, i).join(''); rest.textContent = units.slice(i).join(''); };
+  const stop = () => { if (id != null) { timers.clearInterval(id); id = null; } };
+  const api = {
+    start(text) {
+      stop(); units = textUnits(text); i = 0;
+      if (reduced || !units.length) { i = units.length; paint(); onDone(); return api; }
+      paint();
+      id = timers.setInterval(() => { i = Math.min(units.length, i + 1); paint(); if (i >= units.length) { stop(); onDone(); } }, ms);
+      return api;
+    },
+    finish() { if (!api.typing) return false; stop(); i = units.length; paint(); onDone(); return true; },
+    get typing() { return id != null; },
+    destroy: stop,
+  };
+  return api;
+}
+
+// ---------------------------------------------------------------- DOM
+const prefersReduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/**
+ * กล่องคุย 1 ใบ (สร้างตอนเปิดคุย · ทิ้งตอนปิด)
+ * view = { who, text, speaker:'npc'|'hero', hero:{url,kind}|null, npc:{url,kind}|null, nextLabel, actionsHtml }
+ * handlers = { onTap() } — แตะกล่อง/ปุ่มถัดไป · ปุ่มเควสต์ (data-quest-owner) ไม่นับเป็นการแตะ ui.js ผูกเอง
+ */
+export function createTalkBox({ doc = globalThis.document, host = doc?.body, onTap = () => {} } = {}) {
+  const root = doc.createElement('div');
+  root.className = 'tk-stage entering'; root.id = 'talk-stage'; root.dataset.speaker = 'npc';
+  root.innerHTML = `
+    <div class="tk-fig tk-hero" hidden><img alt="" draggable="false"></div>
+    <div class="tk-fig tk-npc" hidden><img alt="" draggable="false"></div>
+    <div class="tk-box" role="dialog" aria-live="polite">
+      <div class="tk-name"><span></span></div>
+      <div class="tk-line"><p class="tk-text"><span class="tk-shown"></span><span class="tk-rest" aria-hidden="true"></span></p></div>
+      <div class="tk-foot">
+        <div class="tk-actions"></div>
+        <span class="tk-arrow" aria-hidden="true"></span>
+        <button type="button" class="tk-next"></button>
+      </div>
+    </div>`;
+  host.appendChild(root);
+  const q = s => root.querySelector(s);
+  const figs = { hero: q('.tk-hero'), npc: q('.tk-npc') };
+  const nameEl = q('.tk-name span'), line = q('.tk-text'), actions = q('.tk-actions'), nextBtn = q('.tk-next');
+  let typer = null, destroyed = false, enterTimer = 0;
+  root.addEventListener('animationend', e => { if (e.target === root) root.classList.remove('entering'); });
+  enterTimer = setTimeout(() => root.classList.remove('entering'), 400);
+
+  const setFig = (which, portrait) => {
+    const fig = figs[which], img = fig.querySelector('img');
+    if (!portrait?.url) { fig.hidden = true; img.removeAttribute('src'); delete fig.dataset.src; return; }
+    fig.hidden = false; fig.classList.toggle('profile', portrait.kind === 'profile');
+    if (fig.dataset.src !== portrait.url) {                 // รูปเดิมไม่โหลดซ้ำ/ไม่เด้งเข้าใหม่ระหว่างบท
+      fig.dataset.src = portrait.url; fig.classList.remove('ready');
+      img.onload = () => { if (fig.dataset.src === portrait.url) fig.classList.add('ready'); };
+      img.onerror = () => { if (fig.dataset.src === portrait.url) { fig.hidden = true; } };   // ไฟล์หาย = ไม่แสดงรูป (ชื่อ+ข้อความยังอยู่)
+      img.src = revisedImageUrl(portrait.url);
+      if (img.complete && img.naturalWidth) fig.classList.add('ready');
+    }
+  };
+
+  const handleTap = ev => {
+    if (ev.target.closest?.('[data-quest-owner]')) return;   // ปุ่มเควสต์มีตัวจัดการของมันเอง
+    ev.stopPropagation(); onTap();
+  };
+  q('.tk-box').addEventListener('click', handleTap);
+
+  const api = {
+    el: root,
+    get typing() { return !!typer?.typing; },
+    get actionsEl() { return actions; },
+    show(view) {
+      if (destroyed) return api;
+      root.dataset.speaker = view.speaker === 'hero' ? 'hero' : 'npc';
+      setFig('hero', view.hero); setFig('npc', view.npc);
+      nameEl.textContent = view.who || '';
+      q('.tk-name').hidden = !view.who;
+      nextBtn.textContent = view.nextLabel || '';
+      nextBtn.setAttribute('aria-label', view.nextLabel || '');
+      actions.innerHTML = view.actionsHtml || '';
+      actions.hidden = !view.actionsHtml;
+      root.classList.remove('done');
+      line.setAttribute('aria-label', view.text);
+      typer?.destroy();
+      typer = createTypewriter(q('.tk-shown'), q('.tk-rest'), { reduced: prefersReduced(), onDone: () => root.classList.add('done') }).start(view.text);
+      return api;
+    },
+    /** แสดงข้อความครบ (ถ้ากำลังพิมพ์) */
+    finish() { return typer ? typer.finish() : false; },
+    destroy() {
+      if (destroyed) return; destroyed = true;
+      typer?.destroy(); clearTimeout(enterTimer); root.remove();
+    },
+  };
+  return api;
+}

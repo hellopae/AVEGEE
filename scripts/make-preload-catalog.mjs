@@ -25,6 +25,8 @@ for (const path of files) {
   if (!shipped.has(path)) continue;
   // Cover authoring master is retained for edits; the game loads the compressed WebP.
   if (path === 'img/cover-v4-full.png') continue;
+  // TK1: half-body talk portraits load when a talk opens (src/talk-portraits.js), never at startup.
+  if (path.startsWith('img/talk/')) continue;
   // SR1/SR1b keep the original portraits and cutscenes on disk for comparison.
   if (/^img\/(?:soul-(?:boy|deva|gen|girl|lord|monk|nun|nurse|pol|recruit|star)|spirit(?:10|[1-9]))\.webp$/.test(path) ||
       previousPortraits.has(path) ||
