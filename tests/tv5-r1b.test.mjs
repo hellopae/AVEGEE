@@ -40,7 +40,7 @@ function harness(zone,k,reduced=false) {
     playSkillScene:async (action,scenes)=>events.push(['cut',action,...scenes]),
     stageStrike:async (action,key)=>events.push(['cast',key,action]),
     runDash:opt=>{events.push(['dash',opt.key,opt.visualSkill,opt.origin?.key,opt.closingHit?.dealt]);opt.onHit();opt.onFinish();},
-    startMoveFx:(_,action)=>events.push(['impact',action]),showHeals(){},finishWave(){},holdFinaleExit(){},refresh(){},setTimeout};
+    startMoveFx:(_,action)=>events.push(['impact',action]),showHeals(){},finishWave(){},holdFinaleExit(){},refresh(){},yamaVoice(){},setTimeout};
   const api=vm.runInNewContext(resolveScenes+replay+'\n({executeSkill,actorScenes})',context);
   return {g,b,a,events,skill,...api};
 }

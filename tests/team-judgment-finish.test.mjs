@@ -90,7 +90,7 @@ async function replay(zone,{reduced=false,skip='',missing=false}={}) {
     paint(){card?.remove();if(env.dash?.hit) damage.push(b.dmg.foe);},
     playSkillScene:async(_,sources)=>{assert.deepEqual(sources,skillScenes('teamJudgment',zone).slice(0,1));events.push('opening');},
     setMoveName(){},clearMoveName(){},camera:{},moveName:null,cueImpactAtMs:0,
-    stageStrike(){events.push('wave');},powerSound(){events.push(env.dash.key);},
+    stageStrike(){events.push('wave');},powerSound(){events.push(env.dash.key);},yamaVoice(){},yamaHurtVoice(){},
     startMoveFx(){},showHeals(){},finishWave(){},holdFinaleExit(){},refresh(){}
   };
   const execute=vm.runInNewContext([
