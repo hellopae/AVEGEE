@@ -1,6 +1,6 @@
 // talk-portraits.js — TK1: ทะเบียนรูปครึ่งตัวสำหรับกล่องคุย · ตรรกะล้วน ไม่แตะ DOM / ไม่ยิง request
 //
-// ไฟล์: img/talk/<key>-<zone>-<mood>.webp (640x960 RGBA) · key = yama · nira · taan · boon · plerng · kan · dam · guard
+// ไฟล์: img/talk/<key>-<zone>-<mood>.webp (640x960 RGBA) · key = yama · nira · taan · boon · plerng · kan · dam · guard · worker
 //       zone = th | asia | west | cyberhell · mood = normal (ทุกตัว) + surprised (ยามา) + worried (นิรา)
 // เพิ่มรูปใหม่ = วางไฟล์ในโฟลเดอร์ + เติมชื่อ (ไม่มีนามสกุล) ใน TALK_PORTRAIT_FILES ข้างล่าง · ห้ามประกาศไฟล์ที่ยังไม่มี
 // (tests/tk1-talk.test.mjs เทียบรายการนี้กับไฟล์จริงทั้งสองทาง)
@@ -10,10 +10,16 @@ export const TALK_PORTRAIT_FOLDER = 'img/talk/';
 
 /** รูปที่มีอยู่จริงในโฟลเดอร์ img/talk/ (ชื่อไฟล์ไม่รวม .webp) */
 export const TALK_PORTRAIT_FILES = Object.freeze(new Set([
+  // PT2 (19 ธ.ค.): ยามา/นิรา + ทีมโซน 1 + ยักษ์ทวารบาล ชุดโซน th
   'yama-th-normal', 'yama-th-surprised',
   'nira-th-normal', 'nira-th-worried',
-  // PT2 (19 ธ.ค.): ทีมโซน 1 + ยักษ์ทวารบาล
   'taan-th-normal', 'boon-th-normal', 'plerng-th-normal', 'kan-th-normal', 'dam-th-normal', 'guard-th-normal',
+  // PT3-5 (19 ธ.ค.): ครบทุกตัว × โซน asia / west / cyberhell + คนงาน (key 'worker' ทุกโซน) — ยามา มี surprised · นิรา มี worried
+  ...['asia', 'west', 'cyberhell'].flatMap(z => [
+    `yama-${z}-normal`, `yama-${z}-surprised`, `nira-${z}-normal`, `nira-${z}-worried`,
+    ...['taan', 'boon', 'plerng', 'kan', 'dam', 'guard'].map(k => `${k}-${z}-normal`),
+  ]),
+  ...TALK_ZONES.map(z => `worker-${z}-normal`),
 ]));
 
 export const talkPortraitFile = (key, zone, mood) => `${key}-${zone}-${mood}`;
@@ -39,11 +45,12 @@ export function talkPortrait(key, zone = 'th', mood = 'normal', { files = TALK_P
   return url ? { kind: 'profile', url } : null;
 }
 
-/** คีย์รูปของเป้าหมายคุย: crew → รหัสยมทูต · guard → 'guard' · worker / soul → null (ไม่มีรูปครึ่งตัว/โปรไฟล์ประจำตัว) */
+/** คีย์รูปของเป้าหมายคุย: crew → รหัสยมทูต · guard → 'guard' · worker → 'worker' (รูปคนงานร่วมกันทุกคน แยกตามโซน) · soul / อื่นๆ → null */
 export function talkPortraitKey(target) {
   if (!target) return null;
   if (target.kind === 'crew') return target.key || null;
   if (target.kind === 'guard') return 'guard';
   if (target.kind === 'nira') return 'nira';
+  if (target.kind === 'worker') return 'worker';
   return null;
 }
