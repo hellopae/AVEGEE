@@ -4,6 +4,8 @@
 import { revisedImageUrl } from './asset-preload.js';
 
 export const TALK_BOX_MS = 30000;   // กล่องใหม่ผู้เล่นอ่านเอง: ไม่ปิดใน 6 วิแบบบับเบิลเดิม · ปิดเองเมื่อไม่แตะ 30 วิ (ใบงานให้ ≥ 20 วิ) · นับใหม่ทุกบท
+/** TK2: HUD ที่อยู่ใต้รูป/กล่องคุย — inert + หรี่ระหว่างคุย (ไม่รวมแถบบน เงิน/เวลา · พัก/ตั้งค่าขวาบน · มินิแมพ) */
+export const TALK_UNDER_HUD = '#team-hud, .hud-bottom-left, .map-controls, #town-action, .fabs';
 export const TYPE_MS = 24;          // พิมพ์ทีละตัวอักษร (กลุ่มอักษรไทย) ตัวละ 24 ms ≈ 40 ตัวต่อวินาที
 
 // ---------------------------------------------------------------- ตรรกะเซสชัน (ไม่แตะ DOM)
@@ -71,6 +73,10 @@ export function createTalkBox({ doc = globalThis.document, host = doc?.body, onT
       </div>
     </div>`;
   host.appendChild(root);
+  // TK2: the HUD under the portraits (team ring + "จัดทีม", Yama card / book / bag, court buttons, town action, fab) stays visible but is inert while
+  // talking — no click/Tab reaches it (it would open dialogs through the stage) — and talk-box.css dims it. Released again in destroy().
+  const underHud = [...(doc.querySelectorAll?.(TALK_UNDER_HUD) || [])];
+  underHud.forEach(e => e.setAttribute('inert', ''));
   const q = s => root.querySelector(s);
   const figs = { hero: q('.tk-hero'), npc: q('.tk-npc') };
   const nameEl = q('.tk-name span'), line = q('.tk-text'), actions = q('.tk-actions'), nextBtn = q('.tk-next');
@@ -122,6 +128,7 @@ export function createTalkBox({ doc = globalThis.document, host = doc?.body, onT
     destroy() {
       if (destroyed) return; destroyed = true;
       typer?.destroy(); clearTimeout(enterTimer); root.remove();
+      underHud.forEach(e => e.removeAttribute('inert'));
     },
   };
   return api;

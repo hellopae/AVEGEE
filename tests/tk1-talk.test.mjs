@@ -164,10 +164,10 @@ test('TK1 wiring: ui.js talk path uses the new box, keeps every old behaviour, a
 test('TK1 release: new modules and stylesheet are in the import map / page, the picture folder has its own cache id and stays out of the startup catalog', () => {
   const html = readReleaseFile('index.html'), map = importMap(html);
   for (const name of ['talk-box', 'talk-portraits']) {
-    assert.match(map[`./src/${name}.js`], new RegExp(`^\\./src/${name}\\.js\\?v=[^"?]*tk1$`), name);
+    assert.match(map[`./src/${name}.js`], new RegExp(`^\\./src/${name}\\.js\\?v=[^"?]*tk${name === 'talk-box' ? 2 : 1}$`), name);
     assertModuleRelease(`src/${name}.js`);
   }
-  assert.match(assertStylesheetRelease('src/talk-box.css'), /tk1$/);
+  assert.match(assertStylesheetRelease('src/talk-box.css'), /tk2$/);
   assert.match(assertStylesheetRelease('src/crew-power.css'), /tk1$/, 'the stylesheet that lost the old bubble rules got a new id');
   for (const name of TALK_PORTRAIT_FILES) assert.match(revisedImageUrl(talkPortraitPath(name)), /\.webp\?v=pt345$/, name);
   assert.equal(revisedImageUrl('img/hero-yama-profile.webp'), 'img/hero-yama-profile.webp', 'other pictures keep their ids');
