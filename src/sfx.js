@@ -171,6 +171,114 @@ function playVoice(k) {
   if (!url || !sfxEnabled() || AUDIO.sfx <= 0 || typeof Audio === 'undefined') return;
   try { const a = new Audio(url); a.volume = clamp01(AUDIO.sfx); a.play()?.catch?.(() => {}); } catch {}
 }
+
+// ---------- เสียงพากย์ยามา VO1 (ศึก + หน้าสอบสวน) ----------
+// ไฟล์: audio/voice/yama-<ภาษา>-<เทค>.mp3 · event หนึ่งมีหลายเทค (A/B) สุ่มไม่ซ้ำติดกัน
+// เพิ่มชุดอังกฤษภายหลัง = เติม YAMA_VOICE.en ({ event: [เทค...] }) + วางไฟล์ yama-en-*.mp3 · event ที่ภาษานั้นยังไม่มี = ถอยไปใช้เสียงไทย
+// ไม่มีรายการ/ปิดเสียง = ไม่สร้าง Audio ไม่ยิง request · ไม่ preload ตอนเริ่มเกม (warmYamaVoice เรียกตอนเข้าศึก/เปิดหน้าสอบสวนครั้งแรก)
+export const VOICE_DIR = 'audio/voice/';
+const TH_TAKES = Object.freeze({
+  fire:Object.freeze(['fire-A', 'fire-B']),             // อัคคีพิพากษา (ลูกไฟ)
+  ice:Object.freeze(['ice-A', 'ice-B']),                // ผนึกน้ำแข็ง
+  'team-start':Object.freeze(['team-start-A', 'team-start-B']),     // ประสานพิพากษา เริ่มท่า
+  'team-finish':Object.freeze(['team-finish-A', 'team-finish-B']),  // ประสานพิพากษา ยามาฟันปิดท้าย
+  attack:Object.freeze(['attack-A', 'attack-B']),       // ฟันดาบธรรมดา
+  hurt:Object.freeze(['hurt-A', 'hurt-B']),             // ยามาโดนโจมตี
+  win:Object.freeze(['win-A', 'win-B']),
+  lose:Object.freeze(['lose-A', 'lose-B']),
+  'verdict-punish':Object.freeze(['verdict-punish']),   // หน้าสอบสวน: ออกหมายลงทัณฑ์
+  'verdict-sawan':Object.freeze(['verdict-sawan']),     // ประตูสวรรค์
+  'verdict-skip':Object.freeze(['verdict-skip']),       // พักคดี
+  'verdict-hold':Object.freeze(['verdict-hold']),       // ขังไว้ก่อน / ตะราง
+});
+export const YAMA_VOICE = { th:TH_TAKES };
+/** prio 2 = ตัดเสียงพากย์ที่กำลังเล่นอยู่ได้ · prio 1 (attack/hurt) = เล่นเฉพาะตอนไม่มีเสียงพากย์อื่นอยู่ + สุ่มความน่าจะเป็น + cooldown
+ *  delay = หน่วงหลังจังหวะที่เรียก (ms) — fire 0 ให้คำพูด ~1.2 วิ จบในกรอบคัตซีน 1.3 วิ · verdict หลังเสียง stamp นิดเดียว */
+export const VOICE_RULES = Object.freeze({
+  fire:{ delay:0, prio:2 }, ice:{ delay:250, prio:2 },
+  'team-start':{ delay:0, prio:2 }, 'team-finish':{ delay:0, prio:2 },
+  attack:{ delay:150, prio:1, chance:1 / 3, cooldown:4000 }, hurt:{ delay:0, prio:1, chance:1 / 3, cooldown:4000 },
+  win:{ delay:350, prio:2 }, lose:{ delay:500, prio:2 },
+  'verdict-punish':{ delay:120, prio:2 }, 'verdict-sawan':{ delay:120, prio:2 }, 'verdict-skip':{ delay:120, prio:2 }, 'verdict-hold':{ delay:120, prio:2 },
+});
+export const VOICE_GROUPS = Object.freeze({
+  battle:Object.freeze(['fire', 'ice', 'team-start', 'team-finish', 'attack', 'hurt', 'win', 'lose']),
+  verdict:Object.freeze(['verdict-punish', 'verdict-sawan', 'verdict-skip', 'verdict-hold']),
+});
+/** เลือกเทคแบบสุ่มไม่ซ้ำเทคที่เล่นล่าสุด (เทคเดียว = เทคนั้น) */
+export function pickTake(takes, last = null, rand = Math.random) {
+  if (!takes?.length) return null;
+  const pool = takes.length > 1 ? takes.filter(t => t !== last) : takes;
+  return pool[Math.min(pool.length - 1, Math.floor(rand() * pool.length))];
+}
+/** ภาษาที่ event นี้มีเสียงจริง (ถอยไปไทยถ้าภาษาที่ขอยังไม่มีชุด) + รายการเทค — ไม่มี = null */
+export function resolveVoice(event, lang = 'th') {
+  const use = YAMA_VOICE[lang]?.[event] ? lang : 'th';
+  const takes = YAMA_VOICE[use]?.[event];
+  return takes ? { lang:use, takes } : null;
+}
+export const voiceUrl = (lang, take) => `${VOICE_DIR}yama-${lang}-${take}.mp3`;
+const voiceEls = new Map();      // url → <audio> (สร้างเมื่อต้องใช้/warm ครั้งแรก แล้วใช้ซ้ำ)
+const voiceLast = {}, voiceAt = {}, voiceTry = {};
+const VOICE_ROLL_GAP_MS = 1200;
+let voiceCur = null, voiceTimer = 0, voicePending = 0;
+const voiceBusy = () => !!voicePending || !!(voiceCur && !voiceCur.paused && !voiceCur.ended);
+function voiceEl(url) {
+  let el = voiceEls.get(url);
+  if (!el) { el = new Audio(url); try { el.preload = 'auto'; } catch {} voiceEls.set(url, el); }
+  return el;
+}
+const voiceOn = () => sfxEnabled() && AUDIO.sfx > 0 && typeof Audio !== 'undefined';
+/** โหลดเสียงพากย์กลุ่มหนึ่งล่วงหน้า ('battle' | 'verdict') — เรียกตอนเข้าศึก/เปิดหน้าสอบสวนครั้งแรก ไม่ใช่ตอนเริ่มเกม */
+export function warmYamaVoice(group, lang = 'th') {
+  if (!voiceOn()) return 0;
+  let n = 0;
+  for (const ev of VOICE_GROUPS[group] || []) {
+    const v = resolveVoice(ev, lang); if (!v) continue;
+    for (const take of v.takes) { try { voiceEl(voiceUrl(v.lang, take)); n++; } catch {} }
+  }
+  return n;
+}
+/** เล่นเสียงพากย์ยามาของ event หนึ่ง · คืน true ถ้ากำหนดเล่นแล้ว (ยังไม่รับประกันว่าเบราว์เซอร์ยอมเล่น) */
+export function playYamaVoice(event, lang = 'th', { rand = Math.random, now = () => Date.now() } = {}) {
+  const rule = VOICE_RULES[event], v = resolveVoice(event, lang);
+  if (!rule || !v || !voiceOn()) return false;
+  if (rule.prio < 2 && voiceBusy()) return false;                    // attack/hurt ไม่ซ้อนเสียงพากย์อื่น
+  if (rule.cooldown && now() - (voiceAt[event] ?? -Infinity) < rule.cooldown) return false;
+  if (rule.chance != null) {
+    // one roll per beat: two hooks firing for the same blow (or a quick double swing) must not get two chances
+    if (now() - (voiceTry[event] ?? -Infinity) < VOICE_ROLL_GAP_MS) return false;
+    voiceTry[event] = now();
+    if (rand() >= rule.chance) return false;
+  }
+  voiceAt[event] = now();
+  const take = pickTake(v.takes, voiceLast[event], rand);
+  voiceLast[event] = take;
+  const start = () => {
+    voicePending = 0;
+    if (!voiceOn()) return;
+    if (rule.prio < 2 && voiceBusy()) return;
+    try {
+      if (voiceCur && !voiceCur.paused) voiceCur.pause();              // เสียงสำคัญตัดเสียงที่ค้างอยู่ ไม่ให้ซ้อนกัน
+      const el = voiceEl(voiceUrl(v.lang, take));
+      try { el.currentTime = 0; } catch {}
+      el.volume = clamp01(AUDIO.sfx);
+      voiceCur = el;
+      el.play()?.catch?.(() => {});
+    } catch {}
+  };
+  clearTimeout(voiceTimer);
+  if (rule.delay > 0) { voicePending = 1; voiceTimer = setTimeout(start, rule.delay); } else start();
+  return true;
+}
+/** ล้างสถานะ (ใช้ในเทสต์) */
+export function resetYamaVoice() {
+  clearTimeout(voiceTimer); voicePending = 0; voiceCur = null; voiceEls.clear();
+  for (const k of Object.keys(voiceLast)) delete voiceLast[k];
+  for (const k of Object.keys(voiceAt)) delete voiceAt[k];
+  for (const k of Object.keys(voiceTry)) delete voiceTry[k];
+}
+
 export function playUltimate(k) {
   if (!isUltimatePower(k)) return;
   if (AC && sfxEnabled() && AUDIO.sfx > 0) {
