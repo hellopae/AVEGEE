@@ -15,7 +15,7 @@ from playwright.sync_api import sync_playwright
 os.environ.setdefault('CH', 'chromium')
 spec = importlib.util.spec_from_file_location('ev', str(Path(__file__).with_name('scene-fx-evidence.py'))); ev = importlib.util.module_from_spec(spec); spec.loader.exec_module(ev)
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else 'vo1-shots'); OUT.mkdir(parents=True, exist_ok=True)
-INIT = """(()=>{window.__au=[];const p=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){try{if(/audio\\/voice\\//.test(this.src))window.__au.push({t:Math.round(performance.now()),src:this.src.split('/').pop(),vol:+this.volume.toFixed(2)})}catch(e){}return p.apply(this,arguments)}})()"""
+INIT = """(()=>{window.__au=[];const p=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){try{if(/audio\\/voice\\//.test(this.src))window.__au.push({t:Math.round(performance.now()),src:this.src.split('/').pop().split('?')[0],vol:+this.volume.toFixed(2)})}catch(e){}return p.apply(this,arguments)}})()"""
 fails = []
 def check(name, ok, detail=''):
     print(('PASS ' if ok else 'FAIL ') + name + (f'  [{detail}]' if detail else ''), flush=True)
@@ -53,7 +53,7 @@ def boot(p):
     ctx.add_init_script(INIT)
     pg = ctx.new_page(); errs = []; reqs = []
     pg.on('pageerror', lambda e: errs.append('pageerror: ' + str(e) + ' @ ' + (getattr(e, 'stack', '') or '')[:300].replace(chr(10), ' | ')))
-    pg.on('request', lambda r: reqs.append(r.url.split('/audio/voice/')[-1]) if '/audio/voice/' in r.url else None)
+    pg.on('request', lambda r: reqs.append(r.url.split('/audio/voice/')[-1].split('?')[0]) if '/audio/voice/' in r.url else None)
     pg.goto(ev.BASE); pg.wait_for_timeout(3000)
     try: pg.click('#enter-gate button', timeout=1500)
     except Exception: pass

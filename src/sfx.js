@@ -218,6 +218,9 @@ export function resolveVoice(event, lang = 'th') {
   return takes ? { lang:use, takes } : null;
 }
 export const voiceUrl = (lang, take) => `${VOICE_DIR}yama-${lang}-${take}.mp3`;
+/** cache id of the voice files — bump when any audio/voice/*.mp3 is re-cut (VO1b 20 Dec: team-start-B, hurt-A, hurt-B) so browsers do not reuse the old take */
+export const VOICE_VER = 'vo1b';
+export const voiceSrc = (url) => `${url}?v=${VOICE_VER}`;
 const voiceEls = new Map();      // url → <audio> (สร้างเมื่อต้องใช้/warm ครั้งแรก แล้วใช้ซ้ำ)
 const voiceLast = {}, voiceAt = {}, voiceTry = {};
 const VOICE_ROLL_GAP_MS = 1200;
@@ -225,7 +228,7 @@ let voiceCur = null, voiceTimer = 0, voicePending = 0;
 const voiceBusy = () => !!voicePending || !!(voiceCur && !voiceCur.paused && !voiceCur.ended);
 function voiceEl(url) {
   let el = voiceEls.get(url);
-  if (!el) { el = new Audio(url); try { el.preload = 'auto'; } catch {} voiceEls.set(url, el); }
+  if (!el) { el = new Audio(voiceSrc(url)); try { el.preload = 'auto'; } catch {} voiceEls.set(url, el); }
   return el;
 }
 const voiceOn = () => sfxEnabled() && AUDIO.sfx > 0 && typeof Audio !== 'undefined';
