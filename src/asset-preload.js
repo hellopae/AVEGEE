@@ -160,6 +160,7 @@ const IMAGE_REVISIONS = [
   [/^img\/foe-combat-v1\/boss-hanuman-th\/(?:attack|heavy)\.webp$/, 'fa6afix'],
   [/^img\/(?:boss-combat-v1|foe-combat-v1|crew-combat-v1|ko-pose-v1|nira-idle-v1|soul-poses|soul-card-scared)\/.+\.webp$/, 'dr1b2'],
   [/^img\/yama-animation-v1\/[^/]+\/sword-hurt\.webp$/, 'dr1b2'],
+  [/^img\/talk\/[^/]+\.webp$/, 'tk1'],   // TK1: half-body talk portraits - a drawing that overwrites a placeholder changes this id (not in the preload catalog; loaded when a talk opens)
   [/^img\/(?:Asia|West|CyberHell)\/(?:crew-guard-[^/]+|boss-(?:frontier|tester)-[^/]+)-cutscene(?:-[^/]+)?\.webp$/, 'dr1b2'],
   [/^img\/(?:CyberHell\/hero-yama-cyberhell-[^/]+-cutscene|hero-yama-cyberhell-[^/]+-cutscene-v[234])\.webp$/, 'dr1b2'],
   [/^img\/(?:z3-events\/cut-(?:cerberus-howl|jormungandr-tide)-west|z4-events\/cut-(?:phantom404-delete|scammer-phishing)-cyberhell)\.webp$/, 'dr1b2'],

@@ -86,7 +86,9 @@ import { mountInteriorFx } from './border-interior-fx.js';   // E4: lamps, leave
 import { DEFEAT_SCENE_MS, NIRA_WAKE_LINE, teaBackground, teaRoom, yamaDownImage, TEA_SLEEP_MS, teaRecoveredHp } from './tea-recovery.js';
 import { INTERACTION_REACH, ROOM_EXIT_REACH, nearestInteraction, mapInteractions, roomExit, nearRoomExit, talkInteractions } from './proximity.js';
 import { daisFoeSpot } from './npc-stand.js';
-import { talkTargets, findTalkTarget, talkDistance, pickTalk, TALK_REACH, TALK_DISMISS, TALK_MS, TALK_MAX_LINES } from './talk.js';
+import { talkTargets, findTalkTarget, talkDistance, pickTalk, TALK_REACH, TALK_DISMISS, TALK_MAX_LINES } from './talk.js';
+import { createTalkBox, newTalkSession, advanceSession, talkShouldClose, TALK_BOX_MS } from './talk-box.js';   // TK1
+import { talkPortrait, talkPortraitKey } from './talk-portraits.js';
 import { exitStep } from './exit-marker.js';
 import { commandWheel, bindCommandWheel, crewAbility as describeCrewAbility, crewCooldown, cooldownText } from './command-wheel.js';
 import { vitalsOf, vitalGains, healFxHtml } from './heal-fx.js?v=20261015-l2';
@@ -1395,56 +1397,41 @@ function clampInView(d) {
 
 // ---------- P4 §4 · กดคุยตัวละครบนแผนที่ (บรรยากาศล้วน — ไม่ให้ทรัพยากร/เบาะแส ไม่หยุดเกม) ----------
 const talkHelpers = { walkPosition: afterlifeWalkPosition, soulPosition: soulMapPosition };
-let talkSess = null;        // { id, n, until } บับเบิลที่เปิดอยู่
+let talkSess = null;        // { id, n, until } คุยค้างอยู่
+let talkBox = null;         // TK1: กล่องคุยแบบรูปครึ่งตัว (src/talk-box.js) — แทนบับเบิลเหนือหัวเดิม
 let pendingTalk = null;     // { id, at } แตะตัวละครไกล → เดินเข้าหา แล้วเปิดเองเมื่อถึง (D9) · ผู้เล่นเดินเอง/แตะที่อื่น = ยกเลิก
 function closeTalk() {
   if (talkSess?.id === 'guard:0') stopWatsonScan(g.guard);
-  ov.querySelectorAll('.mark.talk').forEach(e => e.remove()); talkSess = null;
+  talkBox?.destroy(); talkBox = null; talkSess = null;
 }
 function bindOwnerQuestButtons(root){root.querySelectorAll('[data-quest-owner]').forEach(button=>button.onclick=event=>{event.stopPropagation();closeTalk();openOwnerQuests(button.dataset.questOwner);});}
+/** TK1: ไม่มีรูปครึ่งตัว → ถอยไปรูปโปรไฟล์เดิม (ยามา = hero-yama-profile ตามชุด · ทีม/ยักษ์ = crew-<k>-profile) */
+const talkProfile = key => key === 'yama' ? artUrl('hero-yama-profile') : artUrl(`crew-${key}-profile`);
 function showTalkLine() {
   const tg = talkSess && findTalkTarget(g, talkSess.id, talkHelpers);
   const line = tg && pickTalk(g, tg, { heroName: HERO_NAME, heroTitle: HERO_TITLE });
   if (!line) return closeTalk();
-  talkSess.n++; talkSess.until = Date.now() + TALK_MS;
-  if (talkSess.n === 1 && tg.kind === 'guard' && g.zone === 'cyberhell') startWatsonScan(g.guard);
-  const more = talkSess.n < TALK_MAX_LINES;
+  const { n, more } = advanceSession(talkSess, TALK_MAX_LINES);
+  if (n === 1 && tg.kind === 'guard' && g.zone === 'cyberhell') startWatsonScan(g.guard);
   const owner=tg.kind==='crew'?tg.key:tg.kind==='guard'?'guard':null;
   const questAction=owner?questOwnerButtonHtml(g,owner):'';
-  ov.querySelectorAll('.mark.talk').forEach(e => e.remove());
-  const pin = line.first ? 'pin-talk-new' : more ? 'pin-talk-more' : 'pin-talk';
-  const el = mark('talk', tg.x, tg.y - charH() * tg.top, `<img class="talk-pin" src="img/ui/${pin}.webp?v=dr1b1-icons" alt="" width="32" height="32">`,
-    `<span class="who">${esc(line.who)}</span><span class="talk-text" role="status">${esc(line.text)}</span><button type="button" class="talk-next">${esc(t(more ? 'talk.next' : 'talk.close'))}</button>${questAction}`, true);
-  bindOwnerQuestButtons(el);
-  el.dataset.talkId = tg.id;
-  clampTalk(el);
-  const next = ev => { ev.stopPropagation(); if (more) showTalkLine(); else closeTalk(); };
-  el.querySelector('.talk-next').onclick = next;
-  el.querySelector('.bub').onclick = next;       // แตะบับเบิลเองก็ไปบทถัดไป
+  const opts = { profile: talkProfile }, npcKey = talkPortraitKey(tg);
+  if (!talkBox) talkBox = createTalkBox({ onTap: advanceTalk });
+  talkBox.show({
+    who: line.who || (tg.kind === 'guard' ? guardName(g.zone, getLang()) : ''), text: line.text, speaker: line.speaker === 'hero' ? 'hero' : 'npc',
+    hero: talkPortrait('yama', battleHeroStyle(), line.heroMood || 'normal', opts),
+    npc: talkPortrait(npcKey, g.zone, line.mood || 'normal', opts),
+    nextLabel: t(more ? 'talk.next' : 'talk.close'), actionsHtml: questAction,
+  });
+  bindOwnerQuestButtons(talkBox.actionsEl);
 }
-/** บับเบิลคุยต้องอยู่ในจอเสมอ: เลื่อนซ้ายขวาด้วย --bshift · ชนแถบทรัพยากรด้านบน (84px) → พลิกลงใต้หัว */
-function clampTalk(d) {
-  const bub = d.querySelector('.bub'); if (!bub) return;
-  const m = 8, shift = parseFloat(d.style.getPropertyValue('--bshift')) || 0, r = bub.getBoundingClientRect();
-  if (!r.width) return;
-  const left = r.left - shift, right = r.right - shift;
-  const next = left < m ? m - left : right > innerWidth - m ? innerWidth - m - right : 0;
-  if (Math.abs(next - shift) > .5) d.style.setProperty('--bshift', `${next}px`);
-  // Long owner actions must remain reachable on short landscape screens too.
-  bub.style.translate='none';
-  const scale=r.height/bub.offsetHeight||1,limit=Math.max(80,innerHeight-100);
-  bub.style.maxHeight=(limit/scale)+'px';bub.style.overflowY='auto';
-  const pin=d.getBoundingClientRect(),height=bub.getBoundingClientRect().height;
-  const above=pin.top-84,below=innerHeight-pin.bottom-8;
-  d.classList.toggle('below',above<height+40&&below>above);
-  const placed=bub.getBoundingClientRect(),dy=placed.top<84?84-placed.top:placed.bottom>innerHeight-8?innerHeight-8-placed.bottom:0;
-  if(Math.abs(dy)>.5)bub.style.translate=`0 ${dy/scale}px`;
-}
+/** แตะ / E / Enter / Space: กำลังพิมพ์ → แสดงครบก่อน · แตะอีกที → บทถัดไป (บทสุดท้าย → ปิด) */
 function advanceTalk() {
   if (!talkSess) return;
+  if (talkBox?.typing) { talkBox.finish(); talkSess.until = Date.now() + TALK_BOX_MS; return; }
   if (talkSess.n < TALK_MAX_LINES) showTalkLine(); else closeTalk();
 }
-function openTalk(id) { pendingTalk = null; talkSess = { id, n: 0, until: 0 }; showTalkLine(); }
+function openTalk(id) { pendingTalk = null; closeTalk(); talkSess = newTalkSession(id); showTalkLine(); }
 /** แตะ/กดคุย: ใกล้ (≤ INTERACTION_REACH) เปิดทันที · ไกล เดินเข้าหาแล้วเปิดเองเมื่อถึง
  *  @param {boolean} fromButton ปุ่ม 💬/E อยู่ในระยะคุยแล้วเสมอ */
 function talkTo(id, fromButton = false) {
@@ -1467,7 +1454,7 @@ function updateTalk() {
   }
   if (!talkSess) return;
   const tg = findTalkTarget(g, talkSess.id, talkHelpers);
-  if (!tg || now > talkSess.until || talkDistance(g, tg) > TALK_DISMISS || dlg.open || g.over || g.battle) closeTalk();
+  if (talkShouldClose({ found: !!tg, now, until: talkSess.until, distance: tg ? talkDistance(g, tg) : Infinity, dismiss: TALK_DISMISS, dlgOpen: dlg.open, over: g.over, battle: g.battle })) closeTalk();
 }
 /** บรรทัดทักบนหัวโต๊ะนิรา / ร้านพ่อค้า (ชุดบทของ Rae) — เลือกครั้งเดียวตอนเปิดกล่อง ไม่เปลี่ยนตามการวาดซ้ำ */
 function greetLine(target, extra) {
@@ -1478,12 +1465,6 @@ function greetLine(target, extra) {
 /** หมุดที่ผูกกับตัวละครที่เดินได้ — อัปเดตพิกัดทุกเฟรม ไม่ต้องรอ refresh */
 function followMarks() {
   for (const d of ov.children) {
-    if (d.dataset.talkId) {                      // P4: บับเบิลคุยตามตัวที่คุยด้วย (ยมทูต/คนงาน/วิญญาณเดินได้)
-      const tg = findTalkTarget(g, d.dataset.talkId, talkHelpers);
-      if (tg) { d.dataset.sx = tg.x; d.dataset.sy = tg.y - charH() * tg.top; place(d); clampTalk(d); }
-      else d.style.visibility = 'hidden';
-      continue;
-    }
     if (d.dataset.followSoul) {                   // FB3-MP2: the speech pin of the soul in front follows that soul (pier -> stairs -> queue place)
       const sp = soulMapPosition(g, g.queue.find(q => String(q.id) === d.dataset.followSoul));
       if (sp) { d.dataset.sx = sp[0]; d.dataset.sy = sp[1] - charH() * .63; place(d); }
@@ -1511,7 +1492,6 @@ function drawOverlay() {
   const keepBreachFab = ov.querySelector('.breachfab');
   const keepDevaFab = ov.querySelector('.devafab');
   const keepZoneEventFabs = [...ov.querySelectorAll('.zone-eventfab')];
-  const keepTalk = ov.querySelector('.mark.talk');   // P4: บับเบิลคุยตัวละครต้องรอดการล้างชั้นซ้อน (เหมือนปุ่มสู้)
   ov.innerHTML = '';
   if (keepFab) ov.appendChild(keepFab);
   if (keepBossFab) ov.appendChild(keepBossFab);
@@ -1521,7 +1501,6 @@ function drawOverlay() {
   if (keepBreachFab) ov.appendChild(keepBreachFab);
   if (keepDevaFab) ov.appendChild(keepDevaFab);
   for (const f of keepZoneEventFabs) ov.appendChild(f);
-  if (keepTalk) ov.appendChild(keepTalk);
   if (g.over) return;
   const questPins=new Map();
   for(const p of questMarkers(g)){const group=questPins.get(p.npc)||[];group.push(p);questPins.set(p.npc,group);}
@@ -1794,7 +1773,7 @@ function baseMapInteraction() {
     ...(bell ? [{id:'harbour-bell',kind:'harbour',x:bell.x,y:bell.y,bx:bell.x,by:bell.y+26,label:t('harbour.ring')}] : [])]);
 }
 function talkInteraction() {
-  if (g.over || g.battle || dlg.open || !started || talkSess) return null;   // บับเบิลเปิดอยู่ → ซ่อนปุ่ม 💬 (E/Enter = บทถัดไป · Esc = ปิด)
+  if (g.over || g.battle || dlg.open || !started || talkSess) return null;   // กล่องคุยเปิดอยู่ → ซ่อนปุ่ม 💬 (E/Enter/Space = บทถัดไป · Esc = ปิด)
   if (nearBuild(g, g.player.x, g.player.y) || Math.hypot(g.player.x-FRONTIER.x,g.player.y-FRONTIER.y) <= 105) return null;
   return nearestInteraction(g.player, talkInteractions(talkTargets(g, talkHelpers), charH()), TALK_REACH);
 }
@@ -7655,9 +7634,9 @@ const KEY = {};
 addEventListener('keydown', e => {
   if(g.mapTravel)return;
   if (dlg.open || !heroProfile.hidden || /input|textarea|select/i.test(e.target.tagName)) return;
-  if (talkSess && !e.repeat) {                       // P4: บับเบิลคุยเปิดอยู่ — Esc ปิด · Enter/E บทถัดไป
+  if (talkSess && !e.repeat) {                       // P4/TK1: กล่องคุยเปิดอยู่ — Esc ปิด · Enter/E/Space = แสดงครบ → บทถัดไป
     if (e.key === 'Escape') { closeTalk(); e.preventDefault(); return; }
-    if (e.key === 'Enter' || e.key.toLowerCase() === 'e') { advanceTalk(); e.preventDefault(); return; }
+    if (e.key === 'Enter' || e.key === ' ' || e.key.toLowerCase() === 'e') { advanceTalk(); e.preventDefault(); return; }
   }
   if (e.key.toLowerCase() === 'e' && isTownZone(g.zone)) {
     if (!e.repeat) activateTownAction();
