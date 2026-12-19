@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {createTalkBox} from '../src/talk-box.js';
+import {createTalkBox, TALK_UNDER_HUD} from '../src/talk-box.js';
 
 const root = new URL('../', import.meta.url);
 const read = path => readFileSync(new URL(path, root), 'utf8');
@@ -35,26 +35,41 @@ const el = (extra = {}) => {
   return node;
 };
 
-test('TK2 inert: opening the box makes #team-hud inert, closing it (destroy) releases it again', () => {
-  const hud = el();
-  const doc = {createElement: () => el(), getElementById: id => id === 'team-hud' ? hud : null};
+test('TK2 inert: opening the box makes every under-portrait HUD inert (ring, Yama card/book/bag, court buttons, town action, fab); closing releases them', () => {
+  const sels = TALK_UNDER_HUD.split(',').map(x => x.trim());
+  assert.deepEqual(sels, ['#team-hud', '.hud-bottom-left', '.map-controls', '#town-action', '.fabs']);
+  const huds = sels.map(() => el());
+  const top = [el(), el()];   // money/time bar + pause/settings stay live (not matched by the selector)
+  const doc = {createElement: () => el(), querySelectorAll: sel => (assert.equal(sel, TALK_UNDER_HUD), huds)};
   const box = createTalkBox({doc, host: {appendChild() {}}});
-  assert.ok(hud.hasAttribute('inert'), 'ring is inert while the talk box is open (no click / Tab reaches จัดทีม)');
+  assert.ok(huds.every(h => h.hasAttribute('inert')), 'all inert while talking (no click / Tab goes through)');
+  assert.ok(top.every(h => !h.hasAttribute('inert')));
   box.destroy();
-  assert.ok(!hud.hasAttribute('inert'), 'ring works again after the talk closes');
+  assert.ok(huds.every(h => !h.hasAttribute('inert')), 'all work again after the talk closes');
   box.destroy();
-  assert.ok(!hud.hasAttribute('inert'), 'second destroy is harmless');
+  assert.ok(huds.every(h => !h.hasAttribute('inert')), 'second destroy is harmless');
 });
 
-test('TK2 inert: pages without #team-hud still open a talk box', () => {
-  const doc = {createElement: () => el(), getElementById: () => null};
+test('TK2 inert: the selector leaves out the top bar, pause/settings and the minimap, and every element in it exists in the page', () => {
+  const html = read('index.html');
+  for (const sel of TALK_UNDER_HUD.split(',').map(x => x.trim())) {
+    const m = sel.startsWith('#') ? `id="${sel.slice(1)}"` : `class="${sel.slice(1)}`;
+    assert.ok(html.includes(m), `${sel} exists in index.html`);
+  }
+  assert.doesNotMatch(TALK_UNDER_HUD, /hud-res|hud-top-right|town-map-panel|minimap|bell/);
+});
+
+test('TK2 inert: pages without those HUD elements still open a talk box', () => {
+  const doc = {createElement: () => el(), querySelectorAll: () => []};
   const box = createTalkBox({doc, host: {appendChild() {}}});
   assert.doesNotThrow(() => box.destroy());
+  const bare = {createElement: () => el()};   // no querySelectorAll at all
+  assert.doesNotThrow(() => createTalkBox({doc: bare, host: {appendChild() {}}}).destroy());
 });
 
-test('TK2 css: the ring is dimmed (not hidden, not moved) while inert, with the same dim as the silent speaker', () => {
+test('TK2 css: the HUD is dimmed (not hidden, not moved) while inert, with the same dim as the silent speaker', () => {
   const css = read('src/talk-box.css');
-  const rule = css.match(/#team-hud\[inert\]\{([^}]*)\}/)?.[1];
+  const rule = css.match(/#team-hud\[inert\],\.hud-bottom-left\[inert\],\.map-controls\[inert\],#town-action\[inert\],\.fabs\[inert\]\{([^}]*)\}/)?.[1];
   assert.ok(rule, 'rule exists');
   assert.match(rule, /filter:brightness\(\.45\) saturate\(\.6\)/);
   assert.doesNotMatch(rule, /display|visibility|opacity|transform|position|width|height/, 'never hidden or resized');

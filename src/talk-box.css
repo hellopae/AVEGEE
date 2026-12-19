@@ -16,8 +16,8 @@
   background:rgb(12,6,9);box-shadow:0 4px 16px rgba(0,0,0,.55)}
 .tk-hero.profile{left:calc((var(--tk-side) - clamp(92px,20vh,200px))/2)}
 .tk-npc.profile{right:calc((var(--tk-side) - clamp(92px,20vh,200px))/2)}
-/* TK2: วงทีมยมทูต + ปุ่ม จัดทีม ไม่ซ่อน แต่ถอยหลังรูป — หรี่แบบเดียวกับคนฟัง (talk-box.js ใส่ inert ให้ระหว่างคุย = กดไม่ติด) */
-#team-hud[inert]{filter:brightness(.45) saturate(.6);transition:filter .28s ease}
+/* TK2: วงทีมยมทูต + ปุ่ม จัดทีม + HUD ล่างซ้าย/ปุ่มศาล/ปุ่มกระทำ ไม่ซ่อน แต่ถอยหลังรูป — หรี่แบบเดียวกับคนฟัง (talk-box.js ใส่ inert ให้ระหว่างคุย = กดไม่ติด) */
+#team-hud[inert],.hud-bottom-left[inert],.map-controls[inert],#town-action[inert],.fabs[inert]{filter:brightness(.45) saturate(.6);transition:filter .28s ease}
 /* เลื่อนเข้าเบาๆ (≤ 200 ms) */
 .tk-stage.entering .tk-hero{animation:tkInL .18s ease-out both}
 .tk-stage.entering .tk-npc{animation:tkInR .18s ease-out both}

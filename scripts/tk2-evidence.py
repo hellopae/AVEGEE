@@ -113,6 +113,20 @@ def ring_state(pg):
         zStage:getComputedStyle(document.getElementById('talk-stage')||document.body).zIndex}}""")
 
 
+UNDER = ['#team-hud', '.hud-bottom-left', '.map-controls', '#town-action', '.fabs']
+KEEP = ['.hud-res', '.hud-top-right', '#town-map-panel']   # stay live while talking
+
+
+def hud_state(pg):
+    """Every under-portrait HUD: inert flag, filter, and whether any button/member inside is still hit-testable. KEEP = top bar / pause+settings / minimap."""
+    return pg.evaluate("""([under,keep])=>{
+      const st=sel=>[...document.querySelectorAll(sel)].map(e=>({sel,inert:e.hasAttribute('inert'),filter:getComputedStyle(e).filter,shown:getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0}));
+      const hit=[];for(const sel of under)for(const b of document.querySelectorAll(sel+' button, '+sel+' .team-member, '+sel+'.fab')){
+        const r=b.getBoundingClientRect();if(!r.width||!r.height||getComputedStyle(b).visibility==='hidden')continue;
+        const e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);if(e&&e.closest(sel)&&!e.closest('#talk-stage'))hit.push(sel+' '+(b.id||b.className||b.textContent).toString().trim().slice(0,14))}
+      return {under:under.flatMap(st),keep:keep.flatMap(st),hit}}""", [UNDER, KEEP])
+
+
 def manage_button_centre(pg):
     return pg.evaluate("()=>{const b=document.querySelector('#team-hud [data-team-manage]');const r=b.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}")
 
@@ -133,18 +147,39 @@ def check_talk(pg, tid, shot, label):
     check(f'{label}: ring is inert while talking', r['inert'])
     bad = [h for h in r['hits'] if h['top'] == 'RING']
     check(f'{label}: nothing in the ring is hit-testable (no click goes through)', not bad, str(bad))
+    h = hud_state(pg)
+    check(f'{label}: all under-portrait HUD (ring, Yama card/book/bag, court buttons, town action, fab) inert', h['under'] and all(x['inert'] for x in h['under']), str([x['sel'] for x in h['under'] if not x['inert']]))
+    check(f'{label}: and dimmed (those that are on screen)', all('brightness(0.45)' in x['filter'] for x in h['under'] if x['shown']), str([(x['sel'], x['filter']) for x in h['under'] if x['shown']]))
+    check(f'{label}: no button of them is hit-testable', not h['hit'], str(h['hit']))
+    check(f'{label}: top bar / pause+settings / minimap NOT inert and not dimmed', h['keep'] and all(not x['inert'] and x['filter'] == 'none' for x in h['keep']), str(h['keep']))
+    bag = pg.evaluate("()=>{const r=document.getElementById('hud-bag').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}")
     check(f'{label}: portrait size unchanged (npc 540 px high on the bottom edge)', (s['npc']['hidden'] or (s['npc']['rect'][3] == 540 and s['npc']['rect'][1] + 540 == 1080)), str(s['npc']['rect']))
     pg.screenshot(path=f'{OUT}/{shot}')   # before the click below: that click walks Yama away and the talk closes by distance
     # real click on the "จัดทีม" spot must not open the team dialog
     x, y = manage_button_centre(pg)
     pg.mouse.click(x, y); pg.wait_for_timeout(600)
     check(f'{label}: clicking the จัดทีม spot opens no dialog', dlg_open(pg) == 0, str(dlg_open(pg)))
+    # the box can close by itself (the character walks off), so the page records whether the box existed AT the moment of the real click
+    pg.evaluate("()=>{window.__tk2=null;document.addEventListener('mousedown',()=>{window.__tk2=!!document.getElementById('talk-stage')},{capture:true,once:true})}")
+    pg.mouse.click(bag[0], bag[1]); pg.wait_for_timeout(600)
+    was_open = pg.evaluate("()=>window.__tk2")
+    d = pg.evaluate("()=>[...document.querySelectorAll('dialog[open]')].map(d=>d.id+'|'+d.className).join(';')")
+    if was_open:
+        check(f'{label}: clicking the bag spot (bottom left) while talking opens no bag dialog', '|bag' not in d, d)
+    else:
+        print(f'  skip bag click ({label}): the talk had already closed by itself at click time', flush=True)
+    dismiss(pg)
     # close (Escape) -> ring live again
     if stage(pg):
         pg.keyboard.press('Escape'); pg.wait_for_timeout(400)
     check(f'{label}: talk closed', stage(pg) is None)
     r2 = ring_state(pg)
     check(f'{label}: after closing the ring is not inert and not dimmed', not r2['inert'] and r2['filter'] == 'none', f"{r2['inert']} {r2['filter']}")
+    h2 = hud_state(pg)
+    check(f'{label}: after closing no HUD is inert or dimmed', not any(x['inert'] or x['filter'] != 'none' for x in h2['under']), str([x for x in h2['under'] if x['inert'] or x['filter'] != 'none']))
+    pg.mouse.click(bag[0], bag[1]); pg.wait_for_timeout(700)
+    check(f'{label}: after closing the bag opens again', dlg_open(pg) >= 1, str(dlg_open(pg)))
+    dismiss(pg); pg.evaluate("()=>{G.paused=false}")
     x, y = manage_button_centre(pg)
     pg.mouse.click(x, y); pg.wait_for_timeout(900)
     check(f'{label}: after closing, จัดทีม opens the team dialog', dlg_open(pg) >= 1, str(dlg_open(pg)))
