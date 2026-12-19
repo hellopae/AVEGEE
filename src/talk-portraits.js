@@ -22,6 +22,21 @@ export const TALK_PORTRAIT_FILES = Object.freeze(new Set([
   ...TALK_ZONES.map(z => `worker-${z}-normal`),
 ]));
 
+/**
+ * TK3b: ทิศที่หน้าหันในรูปต้นฉบับ (มุมมองผู้ชม) ต่อไฟล์ — 'R' = หันขวา · 'L' = หันซ้าย
+ * ยามาอยู่ซ้ายจอต้องหันขวา · คู่สนทนาอยู่ขวาจอต้องหันซ้าย (เข้าหากลางจอ) → ถ้าทิศไม่ตรงฝั่ง talk-box.js กลับด้านด้วย scaleX(-1)
+ * ไฟล์ใหม่ต้องมีค่านี้ (tests/tk1-talk.test.mjs บังคับ) · ไม่ระบุ = ไม่กลับ · ค่าตามการดูรูปทุกไฟล์ของ Claudy 20 ธ.ค.
+ */
+const FACE_RIGHT = ['yama-*', 'nira-*', 'kan-th', 'kan-asia', 'kan-cyberhell', 'plerng-th', 'plerng-asia', 'plerng-cyberhell',
+  'dam-th', 'dam-cyberhell', 'dam-west', 'boon-west', 'worker-th', 'worker-asia', 'worker-cyberhell'];
+const FACE_LEFT = ['taan-*', 'guard-*', 'boon-th', 'boon-asia', 'boon-cyberhell', 'dam-asia', 'kan-west', 'plerng-west', 'worker-west'];
+const faceOf = name => {
+  const [key, zone] = name.split('-');
+  const hit = list => list.includes(`${key}-${zone}`) || list.includes(`${key}-*`);
+  return hit(FACE_RIGHT) ? 'R' : hit(FACE_LEFT) ? 'L' : undefined;
+};
+export const TALK_PORTRAIT_FACE = Object.freeze(Object.fromEntries([...TALK_PORTRAIT_FILES].map(n => [n, faceOf(n)])));
+
 export const talkPortraitFile = (key, zone, mood) => `${key}-${zone}-${mood}`;
 export const talkPortraitPath = name => `${TALK_PORTRAIT_FOLDER}${name}.webp`;
 
@@ -35,12 +50,12 @@ export function talkPortraitChain(key, zone = 'th', mood = 'normal') {
 /**
  * รูปที่ใช้กับตัวละครนี้ ตามลำดับสำรองของใบงาน TK1:
  *   รูปครึ่งตัวที่มีจริง → รูปโปรไฟล์เดิม (profile(key, zone) คืน URL หรือ null — ui.js ส่ง artUrl มา) → null (ไม่แสดงรูป)
- * @returns {{kind:'half'|'profile', url:string, name?:string}|null}
+ * @returns {{kind:'half'|'profile', url:string, name?:string, face?:'L'|'R'}|null}
  */
 export function talkPortrait(key, zone = 'th', mood = 'normal', { files = TALK_PORTRAIT_FILES, profile = null } = {}) {
   if (!key) return null;
   for (const name of talkPortraitChain(key, zone, mood))
-    if (files.has(name)) return { kind: 'half', url: talkPortraitPath(name), name };
+    if (files.has(name)) return { kind: 'half', url: talkPortraitPath(name), name, face: TALK_PORTRAIT_FACE[name] };
   const url = typeof profile === 'function' ? profile(key, zone) : null;
   return url ? { kind: 'profile', url } : null;
 }

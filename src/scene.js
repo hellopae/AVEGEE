@@ -1,4 +1,5 @@
 import {awaitingWorkerHandoff} from './worker-meal-motion.js';
+import {isTalkBoxOpen} from './talk-box.js';   // TK3b: no speech bubbles over the crew while the talk box is open
 import {drawSnowGround,TH_ATMOS_LAMPS,TH_LAMP_ART} from './scene-atmosphere.js';
 import {registerGpuCache,LossWeakMap,registerGpuLossReset} from './gpu-budget.js';
 import {updateSnowTracks,drawSnowTracks} from './snow-footprints.js';
@@ -1014,8 +1015,12 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   // บทพูดวาดทีหลังทั้งหมด จะได้ไม่โดนตัวละครตัวอื่นทับ
   // ยกสูงกว่าหัวพอสมควร เพราะช่วง y-CH-8 เป็นที่ของหมุด 📜 (ชั้น HTML ใน ui.js)
   const placedBubbles = [];
-  for (const c of (rescue ? [] : g.crew))
+  // TK3b: กล่องคุยเปิด = ไม่วางบทพูดบนหัว · bark ที่ค้างอยู่ถูกล้างทิ้ง (ปิดกล่องแล้วไม่โผล่ย้อนหลัง)
+  const talking = isTalkBoxOpen();
+  for (const c of (rescue ? [] : g.crew)) {
+    if (talking) { if (c.say) { c.say = null; c.sayUntil = 0; } continue; }
     if (c.x != null && c.say && now0 < c.sayUntil) bubble(ctx, `${c.name}: ${c.say}`, c.x, c.y - CREW_H * characterScale(c.k) - 18, BUBBLE_SCALE, placedBubbles);
+  }
 
 
   // ---- ลูกไฟที่เพิ่งฟาด ----

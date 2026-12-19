@@ -8,6 +8,8 @@
 .tk-fig img{display:block;width:100%;height:100%;object-fit:contain;object-position:bottom;
   transition:filter .28s ease;filter:none;user-select:none;-webkit-user-drag:none}
 .tk-hero{left:0}.tk-npc{right:0}
+/* TK3b: กลับด้านรูปที่หันผิดฝั่ง (talk-box.js ใส่ .flip) — ที่ <img> ไม่ใช่ .tk-fig เพราะ .tk-fig มีแอนิเมชันเลื่อนเข้า (transform) · filter หรี่ไม่กระทบ */
+.tk-fig.flip img{transform:scaleX(-1)}
 /* คนฟังหรี่ชัด · คนพูดสว่างเต็ม */
 .tk-stage[data-speaker="npc"] .tk-hero img,.tk-stage[data-speaker="hero"] .tk-npc img{filter:brightness(.45) saturate(.6)}
 /* ไม่มีรูปครึ่งตัว → รูปโปรไฟล์เดิมในกรอบมุมมนขอบทอง ขนาดเล็ก (ไม่ยืด) วางข้างกล่อง */
@@ -24,18 +26,28 @@
 @keyframes tkInL{from{transform:translateX(-26px)}to{transform:none}}
 @keyframes tkInR{from{transform:translateX(26px)}to{transform:none}}
 
+/* TK3 — กรอบแบบ B "ประจำยาม" (img/ui/talk-frame-b / talk-name-b / talk-next-b · ค่า slice+ระยะวางจาก docs/art-reviews/2026-12-20-tk3/README.md)
+   ทุกขนาดของกรอบคิดเป็น "px ในภาพจำลอง" (กล่องอ้างอิง 924x174 ในภาพ 1400x788) คูณ --tk-u = 1 px ภาพจำลองบนจอจริง:
+   min(100vw/1400, 100vh/788) → 1920x1080 = 1.37px · 1280x720 = .91px · 2560x1440 = 1.83px (clamp .5–2.2px กันบาง/หนาเกิน)
+   จอแคบ/แนวตั้งใช้ 100vw/700 (390px = .56px) · ลายตัวกรอบ (border-image) ไม่แตะสี/ไม่ใส่ filter — ภาพวาดของ Kittanate ใช้ตามเดิม */
+.tk-stage{--tk-u:clamp(.5px,min(calc(100vw / 1400),calc(100vh / 788)),2.2px)}
 .tk-box{position:absolute;left:var(--tk-side);right:var(--tk-side);bottom:var(--tk-bottom);z-index:2;pointer-events:auto;cursor:pointer;
   box-sizing:border-box;min-height:var(--tk-box-min);max-height:36vh;display:flex;flex-direction:column;
-  padding:calc(1.6vh + .7em) clamp(14px,3vw,56px) 1.2vh;
-  background:rgb(12,6,9);border:2px solid var(--gold);border-radius:var(--radius-sm);
-  box-shadow:inset 0 0 0 5px rgb(12,6,9),inset 0 0 0 6px rgba(212,163,85,.4),0 8px 28px rgba(0,0,0,.65);
-  color:#f2e6dd}
-.tk-name{position:absolute;left:50%;top:0;transform:translate(-50%,-52%);z-index:1;max-width:78%;
-  padding:.28em 2.2em;background:#3a2230;border:2px solid var(--gold);border-radius:6px;
-  color:#ffe1a1;font-weight:600;font-size:clamp(15px,2.7vh,30px);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tk-name::before,.tk-name::after{content:'';position:absolute;top:50%;width:.45em;height:.45em;background:var(--gold);
-  transform:translateY(-50%) rotate(45deg)}
-.tk-name::before{left:1em}.tk-name::after{right:1em}
+  padding:calc(34 * var(--tk-u)) calc(62 * var(--tk-u)) calc(6 * var(--tk-u));
+  background:none;border:0;color:#f2e6dd}
+/* ชั้นกรอบ: อยู่หลังข้อความ (z-index -1 ในบริบทของ .tk-box) · นอกกรอบโปร่งใส พื้นในทึบ (fill) · คลิกทะลุไปที่กล่องเอง */
+.tk-box::before{content:'';position:absolute;z-index:-1;pointer-events:none;
+  inset:calc(-46 * var(--tk-u)) calc(-4 * var(--tk-u)) calc(-12 * var(--tk-u));
+  border-style:solid;border-width:0;
+  border-image:url(../img/ui/talk-frame-b.webp?v=tk3b) 168 108 108 108 fill / calc(84 * var(--tk-u)) calc(54 * var(--tk-u)) calc(54 * var(--tk-u)) calc(54 * var(--tk-u)) stretch}
+/* ป้ายชื่อ: 3-slice ยืดตามความยาวชื่อ (หัวท้าย 59 คงที่) · ขอบบนป้ายสูงกว่ากล่อง 43 · อักษรอยู่ราว 42 จากขอบบนป้าย */
+.tk-name{position:absolute;left:50%;top:calc(-43 * var(--tk-u));transform:translateX(-50%);z-index:1;box-sizing:border-box;
+  min-width:calc(190 * var(--tk-u));height:calc(68 * var(--tk-u));max-width:90%;
+  padding:calc(21 * var(--tk-u)) calc(72 * var(--tk-u)) calc(7 * var(--tk-u));text-align:center;
+  border-style:solid;border-width:0;
+  border-image:url(../img/ui/talk-name-b.webp?v=tk3b) 0 118 fill / 0 calc(59 * var(--tk-u)) stretch;
+  color:#ffe1a1;font-weight:600;font-size:max(13px,calc(21 * var(--tk-u)));line-height:calc(40 * var(--tk-u));
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tk-name[hidden]{display:none}
 .tk-line{flex:1 1 auto;min-height:0;display:flex;overflow-y:auto}
 .tk-text{margin:auto;max-width:100%;text-align:center;font-size:clamp(16px,3vh,34px);line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
@@ -51,9 +63,11 @@
   border-right:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(45deg);animation:tkBob 1s ease-in-out infinite}
 .tk-stage.done .tk-arrow{opacity:1}
 @keyframes tkBob{50%{transform:translateY(4px) rotate(45deg)}}
-.tk-next{grid-column:3;justify-self:end;min-height:44px;min-width:84px;padding:2px 16px;border-radius:10px;border:1px solid #b98e50;
-  background:#3a2230;color:#ffe1a1;font:inherit;font-size:clamp(13px,2.2vh,20px);cursor:pointer}
-.tk-next:hover,.tk-next:focus-visible{border-color:var(--gold);color:var(--gold)}
+.tk-next{grid-column:3;justify-self:end;box-sizing:border-box;min-height:44px;min-width:84px;width:calc(88 * var(--tk-u));height:calc(47 * var(--tk-u));
+  padding:0 0 .12em;border:0;border-radius:0;background:url(../img/ui/talk-next-b.webp?v=tk3b) center/100% 100% no-repeat;
+  color:#ffe1a1;font:inherit;font-weight:600;font-size:max(13px,calc(16 * var(--tk-u)));cursor:pointer}
+.tk-next:hover,.tk-next:focus-visible{color:var(--gold)}
+.tk-next:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
 @media(prefers-reduced-motion:reduce){
   .tk-stage.entering .tk-hero,.tk-stage.entering .tk-npc{animation:none}
@@ -61,11 +75,10 @@
 
 /* จอแคบ / แนวตั้ง: รูปย่อตามความกว้าง ยกเหนือกล่อง (กล่องเต็มความกว้าง ไม่ถูกบัง) */
 @media(max-width:820px),(max-aspect-ratio:4/3){
-  .tk-stage{--tk-side:2.5vw;--tk-box-min:20vh;--tk-bottom:max(1.2vh,env(safe-area-inset-bottom))}
-  .tk-box{max-height:40vh;padding:calc(1vh + .7em) 12px 1vh}
+  .tk-stage{--tk-side:2.5vw;--tk-box-min:20vh;--tk-bottom:max(1.2vh,env(safe-area-inset-bottom));--tk-u:clamp(.5px,calc(100vw / 700),1px)}
+  .tk-box{max-height:40vh;padding:calc(36 * var(--tk-u)) calc(46 * var(--tk-u)) calc(8 * var(--tk-u))}
   .tk-fig{height:min(34vh,64vw);bottom:calc(var(--tk-bottom) + var(--tk-box-min) + 1.4vh)}
   .tk-text{font-size:clamp(14px,2.4vh,20px)}
-  .tk-name{font-size:clamp(13px,2.2vh,18px)}
   .tk-fig.profile{height:clamp(64px,13vh,110px);bottom:calc(var(--tk-bottom) + var(--tk-box-min) + 1.4vh)}
   .tk-hero.profile{left:3vw}.tk-npc.profile{right:3vw}
   .tk-hero{left:-4vw}.tk-npc{right:-4vw}

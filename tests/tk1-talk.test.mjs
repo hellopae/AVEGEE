@@ -32,7 +32,7 @@ test('TK1 registry: fallback order is requested mood -> normal -> zone th -> old
   const files = new Set(['yama-th-normal', 'yama-th-surprised', 'yama-asia-normal', 'nira-th-normal']);
   const pick = (key, zone, mood, withProfile = true) => talkPortrait(key, zone, mood, {files, profile: withProfile ? profile : null});
   // 1 exact
-  assert.deepEqual(pick('yama', 'th', 'surprised'), {kind: 'half', url: 'img/talk/yama-th-surprised.webp', name: 'yama-th-surprised'});
+  assert.deepEqual(pick('yama', 'th', 'surprised'), {kind: 'half', url: 'img/talk/yama-th-surprised.webp', name: 'yama-th-surprised', face: 'R'});
   // 2 mood missing in that zone -> normal of the same zone
   assert.equal(pick('yama', 'asia', 'surprised').name, 'yama-asia-normal');
   // 3 zone missing -> th (with the requested mood first)
@@ -164,10 +164,10 @@ test('TK1 wiring: ui.js talk path uses the new box, keeps every old behaviour, a
 test('TK1 release: new modules and stylesheet are in the import map / page, the picture folder has its own cache id and stays out of the startup catalog', () => {
   const html = readReleaseFile('index.html'), map = importMap(html);
   for (const name of ['talk-box', 'talk-portraits']) {
-    assert.match(map[`./src/${name}.js`], new RegExp(`^\\./src/${name}\\.js\\?v=[^"?]*tk${name === 'talk-box' ? 2 : 1}$`), name);
+    assert.match(map[`./src/${name}.js`], new RegExp(`^\\./src/${name}\\.js\\?v=[^"?]*tk3b$`), name);
     assertModuleRelease(`src/${name}.js`);
   }
-  assert.match(assertStylesheetRelease('src/talk-box.css'), /tk2$/);
+  assert.match(assertStylesheetRelease('src/talk-box.css'), /tk3b$/);
   assert.match(assertStylesheetRelease('src/crew-power.css'), /tk1$/, 'the stylesheet that lost the old bubble rules got a new id');
   for (const name of TALK_PORTRAIT_FILES) assert.match(revisedImageUrl(talkPortraitPath(name)), /\.webp\?v=pt345$/, name);
   assert.equal(revisedImageUrl('img/hero-yama-profile.webp'), 'img/hero-yama-profile.webp', 'other pictures keep their ids');
