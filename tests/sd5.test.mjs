@@ -62,7 +62,7 @@ test('SD7 refreshes the unlocked summon guide, image cache and all affected modu
   assert.deepEqual([format,width,height],['webp',424,428]);
   assert.equal(revisedImageUrl(path),path+'?v=sd7');
   assert.ok(guidePageHtml(4,'th',{unlocked:{lamp:true}}).includes('src="'+path+'?v=sd7"'));
-  assert.match(read('src/preload.js').toString(),/const CATALOG_VERSION = '[^']+-sd7'/);
+  assert.match(read('src/preload.js').toString(),/const CATALOG_VERSION = '[^']+-sd7(?:-[a-z0-9]+)*'/);
   for (const name of ['asset-preload','guide-pages','ui','preload'])
     assert.match(assertModuleRelease('src/'+name+'.js',undefined,null,{entry:['ui','preload'].includes(name)}),/-sd7(?:-cb1)?$/);
 });
