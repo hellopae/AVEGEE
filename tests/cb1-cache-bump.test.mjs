@@ -10,7 +10,7 @@ import {assertModuleRelease,assertStylesheetRelease,importMap,readReleaseFile} f
 
 const TAG='-cb1';
 const MODULES=['battle-camera','battle-fx-map','battle-fx-tex','battle-fx','battle-turn-step','cases','data','diagnosis-ui','i18n','lamp',
-  'minigames/lan','minigames/lokan','minigames/training/host','minigames/training/mirror','minigames/training/targets','quest-cases','team-hud','weapons','yama-sword','ui'];
+  'minigames/lan','minigames/lokan','minigames/training/host','minigames/training/mirror','minigames/training/targets','quest-cases','sfx','team-hud','weapons','yama-sword','ui'];
 const STYLES=['battle-turns'];
 
 test('CB1: every module changed since the live deploy carries the bump tag on all of its aliases',()=>{

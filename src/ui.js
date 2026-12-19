@@ -114,7 +114,7 @@ import { SINS, STATIONS, CREW, BAL, POWERS, SCENE, SPOTS, QUEUE_LINE,
 import { weaponEffectLines, battleWeaponHudHtml, weaponIconSrc, weaponCooldownState, baseSwordIconSrc, baseSwordAttack, weaponSpriteSrc } from './weapons.js?v=i1b';
 import { showBagUseAnimation } from './bag-use-animation.js?v=large-items';
 import { BAG_SECTIONS, PROFILE_SECTIONS, carriedItems, weaponBonusComparison, bindMenuTabs } from './menu-ui.js';
-import { AUDIO, saveAudio, unlock, sfx, powerSfx, isUltimatePower, playUltimate, bgm, syncBgm, primeAudio } from './sfx.js';
+import { AUDIO, saveAudio, unlock, sfx, powerSfx, isUltimatePower, playUltimate, bgm, syncBgm, primeAudio, playYamaVoice, warmYamaVoice } from './sfx.js';
 import { preloadZone, prewarmZone } from './preload.js?v=h1-g5-h4-h5b-cane-trojan-zoom-intro-v3-sword-schools-skillatk-minigame-review-20261011-m2-layered-battle9-20261015-r1-k3m';
 import { createGame, loadSave, clearSave, sameLabel } from './game.js?v=minigame-review-20261011-j-k1d-l3-l1-l2-l5';
 import { GRAPHICS_MODES, getGraphicsMode, setGraphicsMode, frameDue } from './graphics-setting.js';   // GFX-1110
@@ -3064,6 +3064,11 @@ function crewCutsceneSrc(k) {
 const ACTION_CUT_MS = 1300;
 const ACTION_CUT_FADE_MS = Math.round(ACTION_CUT_MS * .88);   // the card is fully opaque until here (index.html @keyframes actionCut: 88%), then fades out
 const DEFEND_STANCE_MS = 700;     // L2: how long the shield pop-in plays before the turn passes
+/** VO1: เสียงพากย์ยามา (ศึก + หน้าสอบสวน) — เล่นเสียงไทยเสมอจนกว่าจะมีชุด EN (sfx.js เลือกตามภาษา/ถอยไปไทยเอง) · ปิดเสียง = เงียบ */
+const yamaVoice = event => playYamaVoice(event, getLang());
+const battleEndVoiced = new WeakSet();
+const yamaHurtVoice = () => { if (g.battle?.dmg?.you > 0) yamaVoice('hurt'); };   // เฉพาะตอนยามาโดนจริง (ไม่ใช่ยมทูต/ยักษ์ในทีม)
+const yamaVerdictVoice = stK => { const e = stK === 'sawan' ? 'verdict-sawan' : stK === 'tarang' ? 'verdict-hold' : stK === 'krajok' ? null : 'verdict-punish'; if (e) yamaVoice(e); };
 /** เสียงตอนลงมือ — ท่าไม้ตายที่ขึ้นคัตซีนใช้เสียงชาร์จ→ระเบิดยาวเท่าคัตซีน (F2 ข้อ 6) · ท่าอื่นใช้เสียงสั้นเดิม */
 function powerSound(k) {
   if (isUltimatePower(k) && actionCutsceneSrc(k)) playUltimate(k);
@@ -3141,6 +3146,7 @@ function openTrial(initialError = '') {
   if (g.over || g.battle) return;
   const s = g.queue[0];
   if (!s || !g.caseReady(s)) return;
+  warmYamaVoice('verdict', getLang());   // VO1
   if(needsFirstDestination(g)){
     const cauldron=STATIONS.find(d=>d.k==='krata'),building=g.stations.find(st=>st.def.k==='krata');
     modal(`<h2>เตรียมกระทะทองแดงก่อนสอบสวน</h2><p>เดินขึ้นไปที่จุดสร้างกระทะทองแดงด้านบน แล้วกดสร้าง เพื่อให้มีสถานที่ลงทัณฑ์รองรับคำตัดสินแรก${building?.build?' · ช่างกำลังก่อสร้าง รอจนเสร็จก่อนพิจารณาคดี':''}</p><button class="gold" data-walk-cauldron>เดินไปจุดสร้างกระทะทองแดง</button><button data-close>กลับแผนที่</button>`,d=>{
@@ -3505,11 +3511,11 @@ function openTrial(initialError = '') {
 
     const sk = dlg.querySelector('#t-skip');
     if (sk) sk.onclick = () => {
-      if (s.storyHearing) { if (g.resolveSitaCase('hold')) { sfx('stamp'); showSitaVerdict('hold'); } return; }   // FB3-EV1: "พักคดีนี้" is her third verdict (hold the case for checking)
-      if (g.defer()) { sfx('deny'); dlg.close(); }
+      if (s.storyHearing) { if (g.resolveSitaCase('hold')) { sfx('stamp'); yamaVoice('verdict-skip'); showSitaVerdict('hold'); } return; }   // FB3-EV1: "พักคดีนี้" is her third verdict (hold the case for checking)
+      if (g.defer()) { sfx('deny'); yamaVoice('verdict-skip'); dlg.close(); }
     };
     const jl = dlg.querySelector('#t-jail');
-    if (jl) jl.onclick = () => { if (g.jail(s.id)) { sfx('stamp'); dlg.close(); } };
+    if (jl) jl.onclick = () => { if (g.jail(s.id)) { sfx('stamp'); yamaVoice('verdict-hold'); dlg.close(); } };
 
     const go = dlg.querySelector('#t-go');
     if (go) go.onclick = () => {
@@ -3519,7 +3525,7 @@ function openTrial(initialError = '') {
       if (s.storyHearing) {   // FB3-EV1: the writ is "pressed" in the ordinary room but never carried out - Sita's case closes (sentence = any station, free = the gate of heaven) and Hanuman comes down
         const heavenGate = !!STATIONS.find(d => d.k === st)?.heaven, k = heavenGate ? 'free' : 'punish';
         if (!g.resolveSitaCase(k, { station:STATIONS.find(d => d.k === st)?.name || st, crew:cr, level:inten })) { trialError = t('trial.failed'); paint(); return; }
-        sfx(heavenGate ? 'heaven' : 'stamp'); pick = { st:null, cr:null, inten:null }; showSitaVerdict(k); return;
+        sfx(heavenGate ? 'heaven' : 'stamp'); yamaVoice(heavenGate ? 'verdict-sawan' : 'verdict-punish'); pick = { st:null, cr:null, inten:null }; showSitaVerdict(k); return;
       }
       if (g.needBattle(s)) {                     // เปิดฉากใหม่ทับกล่องเดิมผ่าน openDlg รุ่นเดียว ลด race จาก close event
         if (!g.startBattle(s)) { trialError = t('trial.failed'); paint(); return; }
@@ -3587,6 +3593,7 @@ function doVerdict(soul, stK, crK, inten) {
   const heaven = !!STATIONS.find(d => d.k === stK)?.heaven;
   if (!g.assign(soul.id, stK, crK, heaven ? 1 : inten)) return false;
   sfx(heaven ? 'heaven' : 'stamp');
+  yamaVerdictVoice(heaven ? 'sawan' : stK);   // VO1: sawan / tarang / any punishment room (krajok = no voice)
   pick = { st: null, cr: null, inten: null };
   if (g.pendingVerdict) showVerdict(g.pendingVerdict);
   refresh();
@@ -4474,6 +4481,7 @@ function judgmentFinish(dlg, timing, images) {
 function openBattle(after) {
   const B = g.battle;
   if (!B) return;
+  warmYamaVoice('battle', getLang());   // VO1: Yama's battle voice is fetched on the first battle, not at game start
   battleCutscenes = createCutsceneReadiness();
   const finishScenes = TEAM_JUDGMENT_FINISH[B.zone || g.zone] || [];
   // R2 has dedicated combat art for three regional skills. For the rest use
@@ -5131,6 +5139,7 @@ function openBattle(after) {
         if (ally && !displayOnly && ['boss-tester-west','zone-boss-asia','char-lupin'].includes(spriteKey(ally.targetSrc)))
           ally.falls = b.foes.some(f => String(f.id) === tgtFoeId && f.hp <= 0);
         powerSound(side === 'you' ? action : 'foe');
+        if (side === 'foe') yamaHurtVoice();   // VO1
         paint();
         // Use the actual contact instant; the recipe's own delay must not add a second hit delay.
         cueImpactAtMs = performance.now();
@@ -5385,6 +5394,7 @@ function openBattle(after) {
     clearTimeout(koWaitTimer); if (koWait > 1) koWaitTimer = setTimeout(() => { if (g.battle === b && dlg.open) { paint(); holdFinaleExit(b); } }, koWait + 30);   // FA2d: a story-finale move whose effect still runs when the wait ends keeps polling (it used to hide the button for good: no later repaint)
     const done = b.over && !finaleBusy && !skillView && !koWait   // FB3-EV14: not while a skill replay is still playing (e8: reward button over a half-played ประสานพิพากษา)
       ? `${challengeLine}<div class="row"><button class="${b.over === 'win' ? 'gold' : ''}" data-fin>${finLabel}</button></div>` : '';
+    if (done && (b.over === 'win' || b.over === 'lose') && !battleEndVoiced.has(b)) { battleEndVoiced.add(b); yamaVoice(b.over); }   // VO1: once per battle, when the result row is first shown (covers the combo-finish path that has no win/lose sfx)
 
     if (summonLayer && (b.over || phase || prepOn)) { summonLayer = false; summonPick = null; }
     const summonLayerHtml = !summonLayer ? '' : (() => {
@@ -5910,6 +5920,7 @@ function openBattle(after) {
       if (!g.confirmBattleCommand(action, recipient)) { paint(); return; }
       commandMenuOpen = false; phase = 'you'; phaseAt = Date.now();
       skillView = { move:action, foes:initialFoes, selectedFoeId:b.selectedFoeId, youHp:before.you?.hp ?? b.youHp, talk:COMBAT_SKILLS[action].name };
+      if (action === 'teamJudgment') yamaVoice('team-start');   // VO1
       const allDamage = b.dmg, allMid = b.mid;
       b.dmg = {};
       const reduced = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -5940,6 +5951,7 @@ function openBattle(after) {
       for (const hit of hits) {
         if (g.battle !== b || !dlg.open) return;
         if (action === 'teamJudgment' && !hit.foeId) continue;
+        if (action === 'teamJudgment' && hit.actorId === 'you') yamaVoice('team-finish');   // VO1: Yama's closing blow
         let impacted = false;
         const impact = () => {
           if (impacted) return true;
@@ -6041,6 +6053,7 @@ function openBattle(after) {
         }
         const atlas = allyPoseKey(who,'attack');
         const charge = k === 'flameCharge';   // B1-BT1a: no sword frames - the body of fire reaches the foe, holds the pose a moment, then runs home
+        if (who.id === 'you' && k === 'atk') yamaVoice('attack');   // VO1: ~1 in 3, never over another voice (sfx.js VOICE_RULES)
         const contact = charge ? 220 : who.id === 'you' ? swordContactMs(SWORD_FRAME_MS) : poseContactMs(poseDurations(atlas)) || 260;
         const durations = poseDurations(atlas);
         runDash({ key:keyOfActor(who.id), targetImage:foeImg(g.battle.selectedFoeId), action:k, cardAction:action,
@@ -6080,6 +6093,7 @@ function openBattle(after) {
       // L2 (ต่อจากชุด 30B ข้อ 9) — ใครได้เติมเลือด/พลังเวทจากคำสั่งนี้ (ไอเท็ม พลังของบุญ ดาบดูดเลือด ...) ขึ้นประกาย+วงแสง+ตัวเลข
       // ท่าที่มีภาพคั่น (ยมทูต/ยักษ์) เริ่มตอนภาพคั่นจางลงพอดี ไม่งั้นอยู่ใต้ภาพที่ทับเต็มกรอบ
       if (!helperBefore) showHeals(vitalsBefore, (k.startsWith('crew:') || k === 'guard') ? ACTION_CUT_MS + 80 : 120, k === 'crew:boon');
+      if (k === 'fire' || k === 'ice') yamaVoice(k);   // VO1: Yama shouts the move name (the crew's moves are 'crew:*', never these two)
       powerSound(k);                            // ท่าไม้ตายทุกท่ามีเสียงของตัวเอง (28C) · ท่าอื่น = 'hit' · F2: ท่าไม้ตายที่มีคัตซีน = เสียงชาร์จ→ระเบิด ~1.3 วิ
       if (k.startsWith('crew:')) refresh();     // กำลังใจของเขาลด แผงข้างล่างต้องอัปเดตด้วย
       const nb = g.battle;
@@ -6147,7 +6161,7 @@ function openBattle(after) {
           // ---- จังหวะที่ 2: ศัตรูสวนกลับ (หรือถูกสะกดจิตแล้วฟาดใส่ตัวเอง) ----
           phase = 'foe'; phaseAt = Date.now();
           fxNow = nb.dmg && nb.dmg.confuseSelf > 0 ? { key: 'atk', side: 'foe' } : { key: 'foe', side: 'you' };
-          sfx('hurt');
+          sfx('hurt'); yamaHurtVoice();   // VO1
           fxHandled = true;
           paint();
           { const cutMs = nb.ultimate && playActionCutscene('boss', nb.ultimate) ? ACTION_CUT_MS : 0; startActionCue(cutMs); startMoveFx('foe', null, cutMs ? ACTION_CUT_MS - 120 : 0, cutMs); }
@@ -6224,7 +6238,7 @@ function openBattle(after) {
         showHeals(vitalsBeforeFoe,400);
         fxNow=b.dmg?.confuseSelf?{key:'atk',side:'foe'}:{key:'foe',side:'you'};
         fxHandled=true;
-        sfx('hurt');paint();
+        sfx('hurt');yamaHurtVoice();paint();   // VO1
         if (arenaMotion) {
           if (!foeCard) showSkillBanner(b.skillNotice);
           if (reveal) {
