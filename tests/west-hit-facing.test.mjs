@@ -53,7 +53,7 @@ test('west-hit: arena() — ท่าโดนตีไม่เคยได้ 
   assert.match(ui, /figYouAtkClass\(\{ usingAtk, sword:isYamaSwordAttack\(fx\), showRage, standing:youImg === heroFace\(\) \}\)/);
   // hurtNow ชนะ usingAtk/showRage เสมอ: showRage = charged && !hurtNow && !usingAtk · และ usingAtk มีเฉพาะจังหวะ lunge:'you' (struck:'you' มีเฉพาะ lunge:'foe')
   assert.match(ui, /const showRage = charged && !hurtNow && !usingAtk;/);
-  assert.match(ui, /phase === 'foe' \? \(confuseHit \? \{ struck: 'foe' \} : \{ lunge: 'foe', struck: 'you' \}\)/);
+  assert.match(ui, /phase === 'foe' \? \(confuseHit \? \{ struck: 'foe' \} : \{ lunge: 'foe', struck: (?:foeHurtLate\(\) \? null : )?'you' \}\)/);
   assert.match(html, /\.arena \.fig\.you img,\.hud \.fig\.you img\{transform:scaleX\(-1\)\}/);
   assert.match(html, /\.arena \.fig\.you\.atk img,\.hud \.fig\.you\.atk img\{transform:scaleX\(1\)\}/);
   assert.match(html, /\.arena \.fig\.you img\.face-native[^{]*\{transform:none\}/);

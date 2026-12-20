@@ -481,8 +481,43 @@ R.fire = (X, tier) => {
   return end;
 };
 
+/** FB5-BV3: the body of fire Yama runs in while he rams the foe (พุ่งชนเพลิง). X.opts.follow() = a fresh stage rect of the runner (read every frame, so the flames travel with him),
+ *  X.opts.ms = how long the wrap burns. Only existing fire textures; flames flicker around the body, a glow behind it, embers are left on the path. Reduced motion: no moving wrap. */
+R.fire_wrap = X => {
+  const ms = X.opts.ms || 1000, fol = X.opts.follow, dir = X.dir || 1;
+  const P = () => { try { const r = fol && fol(); return r && r.r > r.l && r.b > r.t ? body(r) : X.src; } catch (e) { return X.src; } };
+  const lite = E.reduce ? .5 : 1;
+  const env = kf([[0, 0], [.1, 1], [.86, .95], [1, 0]]);
+  const wob = (k, i, f) => Math.sin(k * ms * f + i * 1.9);
+  // the body stays readable inside the fire: a soft glow behind, flames mostly at the edges, a few thin ones across the middle
+  spr('fx-fire2-glow-orange', { x:k => P().x, y:k => P().y, w:k => P().h * 3.2, h:k => P().h * 2.6, dur:ms, a:k => .42 * env(k) * (.9 + .1 * Math.sin(k * ms * .04)) });
+  for (let i = 0; i < 7; i++) {
+    const edge = Math.abs(i - 3) >= 2, ox = (i - 3) * .27, f = i % 3;
+    spr(`fx-fire-flame-${'abc'[f]}`, { x:k => P().x + ox * P().h * 1.1 - dir * P().w * .12 * (i % 2), y:k => P().feet + P().h * .05, w:k => P().h * (edge ? .85 : .6) * (1 + .12 * wob(k, i, .031)), h:k => P().h * (edge ? 1.9 : 1.5) * (1 + .1 * wob(k, i, .027)),
+      ax:.5, ay:1, dur:ms, delay:i * 16, a:k => (edge ? .95 : .5) * env(k) });
+  }
+  for (let i = 0; i < 2; i++) spr('fx-fire2-puff-hot', { x:k => P().x - dir * P().h * (.55 + i * .5), y:k => P().y + P().h * .05, w:k => P().h * (1.3 - i * .35), h:k => P().h * (1.3 - i * .35), cell:i % 2, dur:ms, a:k => .5 * env(k) * (1 - i * .25), rot:k => (i % 2 ? -1 : 1) * k * ms * .006 });
+  const n = Math.round(ms / 55 * lite);
+  for (let i = 0; i < n; i++) at(i * (ms / n), () => { const p = P(); emit({ tex:'fx-fire2-puff-warm', cell:i % 2, x:p.x - dir * p.w * .35, y:p.y + rnd(-.2, .3) * p.h, vx:-dir * rnd(40, 120), vy:-rnd(30, 90), s0:p.h * .5, s1:p.h * .15, life:rnd(260, 420), a:.4, rot:rnd(0, TAU), vr:rnd(-2, 2) }); });
+  at(0, () => cam.flash('rgb(255,170,90)', .16, 220));
+  return ms + 200;
+};
+
 R.fire_charge = X => {
   const s = X.src;
+  // FB5-BV3: the ram has already reached the foe (the wrap burned all the way there): no ball thrown from a hand, the fire he carries goes off ON the foe
+  if (X.opts.rush) {
+    X.tg.forEach((t, i) => {
+      const d = 30 + i * 40;
+      fireBlast(t, 2.2, d, { dur:760, flames:5, sparks:26, embers:14, smoke:3 });
+      spr('fx-fire2-glow-white', { x:t.x, y:t.y, w:t.h * 2.6, h:t.h * 2.6, dur:220, delay:d, sx:[.3, 1, 'out'], sy:[.3, 1, 'out'], a:k => .85 * (1 - k) ** 1.3 });
+      spr('fx-common-ring-gold', { x:t.x, y:t.feet, w:t.h * 3.4, h:t.h * 1.2, dur:460, delay:d, a:kf([[0, 0], [.15, 1], [1, 0]]), sx:[.3, 1, 'out'], sy:[.3, 1, 'out'] });
+      spr('fx-common-ray-burst-gold', { x:t.x, y:t.y, w:X.U * 1.3, h:X.U * 1.3, dur:620, delay:d, a:kf([[0, 0], [.1, 1], [1, 0]]), sx:[.3, 1, 'out'], sy:[.3, 1, 'out'], rot:rnd(0, 1) });
+    });
+    cam.flash('rgb(255,200,120)', .5, 360, 20);
+    X.hit = 40; at(40, () => cam.shake(10, 480)); cam.dim(.4, 1200);
+    return 1000;
+  }
   for (let i = 0; i < 6; i++) spr(`fx-fire-flame-${'abc'[i % 3]}`, { x:s.x + (i - 2.5) * s.w * .28, y:s.feet, w:s.h * .6, h:s.h * 1.3, ax:.5, ay:1, dur:520, delay:i * 30, sy:[.2, 1, 'out'], a:kf([[0, 0], [.2, 1], [.75, .9], [1, 0]]) });
   spr('fx-common-ring-gold', { x:s.x, y:s.feet, w:s.h * 3, h:s.h * 1.1, dur:420, a:kf([[0, 0], [.2, 1], [1, 0]]), sx:[.3, 1, 'out'], sy:[.3, 1, 'out'] });
   X.tg.forEach((t, i) => {
@@ -741,7 +776,7 @@ R.burn = X => {
 const RUN = {
   slash:X => R.slash(X, false), slash_cross:X => R.slash(X, true), slash_multi:X => R.slash_multi(X),
   club:X => R.club(X, false), club_big:X => R.club(X, true),
-  fire_s:X => R.fire(X, 's'), fire_m:X => R.fire(X, 'm'), fire_l:X => R.fire(X, 'l'), fire_charge:X => R.fire_charge(X),
+  fire_s:X => R.fire(X, 's'), fire_m:X => R.fire(X, 'm'), fire_l:X => R.fire(X, 'l'), fire_charge:X => R.fire_charge(X), fire_wrap:X => R.fire_wrap(X),
   ice:X => R.ice(X), wind:X => R.wind(X), hypno:X => R.hypno(X), spear:X => R.spear(X),
   heal:X => R.heal(X), shield:X => R.shield(X), rage:X => R.rage(X), clock:X => R.clock(X), mirror:X => R.mirror(X),
   foe_claw_s:X => R.foe_claw(X, 's'), foe_claw_m:X => R.foe_claw(X, 'm'), foe_claw_l:X => R.foe_claw(X, 'l'), foe_ult:X => R.foe_ult(X), foe_wail:X => R.foe_wail(X), burn:X => R.burn(X),

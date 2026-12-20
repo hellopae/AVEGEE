@@ -2946,7 +2946,8 @@ function arena(title, foe, hp, act, closable, fx, helper, controls = '', squad =
   const usingAtk = act?.lunge === 'you' && fx?.side === 'foe' && !fx.crew;
   // ชุด 30B ข้อ 4 — พลังบ้าคลั่ง: ยมบาทน้อยเปลี่ยนเป็นท่าชาร์จที่ตัวเอง + ไฟรอบตัว (fx ลงฝั่งเรา ไม่ขึ้นที่ศัตรู)
   // ท่าชาร์จค้างไว้ตลอดช่วงที่บัฟยังอยู่ (hp.rageTurns > 0) ให้เห็นว่าพลังทำงาน · โดนตี/ฟาดอยู่ใช้ท่าของมันก่อน
-  const hurtNow = !!(hp && act?.struck === 'you' && hp.dmg?.you > 0);
+  const hurtLate = hp?.hurtAt > Date.now();   // FB5-BV4: the enemy's blow has not landed yet (view.hurtAt) - nobody on our side shows a hit
+  const hurtNow = !!(hp && act?.struck === 'you' && hp.dmg?.you > 0 && !hurtLate);
   const charged = (fx?.key === 'rage' && fx.side === 'you') || hp?.rageTurns > 0;
   const showRage = charged && !hurtNow && !usingAtk;
   const raging = charged && !hurtNow;
@@ -2991,12 +2992,12 @@ function arena(title, foe, hp, act, closable, fx, helper, controls = '', squad =
            onerror="this.onerror=null;this.src='${crewArt(helper, '-profile') || crewArt(helper)}'">
       <span class="plate"><b>${esc(helper.name)}</b><span class="sub">เข้ามาช่วย</span></span>
     </div>` : ''}
-    ${squad.length ? `<div class="battle-squad${squad.some(c => c.k === 'guard') ? ' trio' : ''}">${squad.map(c => { const memberCls = ((c.k === 'guard' ? ' guard' : '') + ((hp?.fallen || []).includes(c.id) ? ' is-fallen' : '') + summonMemberClass(c)).trim(); return `<span${memberCls ? ` class="${memberCls}"` : ''} role="button" tabindex="0" data-crew-pick="${esc(crewBattleKey(c))}" aria-label="เลือก / Select ${esc(c.name)}" style="${(hp?.dmg?.enemyHits?.some(h => h.id === c.id) || hp?.dmg?.targetActorId === c.id) ? 'filter:brightness(1.5);outline:3px solid #ff8050' : ''}">
-      <img src="${revisedImageUrl(crewArt(c))}" class="${teamFaceClass(crewArt(c))}" alt="${esc(c.name)}"><b>${esc(c.name)}</b>${shieldAt(c.id)}${battleStatusHtml(c, {defending:hp?.defending?.[c.id],sealed:hp?.sealed?.[c.id]?.by,taunt:hp?.taunt?.id===c.id})}${(hp?.dmg?.enemyHits?.some(h => h.id === c.id) || hp?.dmg?.targetActorId === c.id) ? `<span style="color:#ff8050">▼ −${hp.dmg.crew} HP${hp.dmg.enemyHits?.find(h => h.id === c.id)?.reduced ? ' 🛡️' : ''}</span>` : ''}${
+    ${squad.length ? `<div class="battle-squad${squad.some(c => c.k === 'guard') ? ' trio' : ''}">${squad.map(c => { const memberCls = ((c.k === 'guard' ? ' guard' : '') + ((hp?.fallen || []).includes(c.id) ? ' is-fallen' : '') + summonMemberClass(c)).trim(); return `<span${memberCls ? ` class="${memberCls}"` : ''} role="button" tabindex="0" data-crew-pick="${esc(crewBattleKey(c))}" aria-label="เลือก / Select ${esc(c.name)}" style="${!hurtLate && (hp?.dmg?.enemyHits?.some(h => h.id === c.id) || hp?.dmg?.targetActorId === c.id) ? 'filter:brightness(1.5);outline:3px solid #ff8050' : ''}">
+      <img src="${revisedImageUrl(crewArt(c))}" class="${teamFaceClass(crewArt(c))}" alt="${esc(c.name)}"><b>${esc(c.name)}</b>${shieldAt(c.id)}${battleStatusHtml(c, {defending:hp?.defending?.[c.id],sealed:hp?.sealed?.[c.id]?.by,taunt:hp?.taunt?.id===c.id})}${!hurtLate && (hp?.dmg?.enemyHits?.some(h => h.id === c.id) || hp?.dmg?.targetActorId === c.id) ? `<span style="color:#ff8050">▼ −${hp.dmg.crew} HP${hp.dmg.enemyHits?.find(h => h.id === c.id)?.reduced ? ' 🛡️' : ''}</span>` : ''}${
         c.k === 'summon' ? summonActsHtml(c) : c.k === 'guard' ? crewCooldown(c, g.guardCooldown(), specialCooldown(c)) : crewCooldown({ ...c, k:crewBattleKey(c) }, g.crewCooldown(c), specialCooldown(c))
       }</span>`; }).join('')}</div>` : ''}
     <div ${hp ? 'data-crew-pick="you" role="button" tabindex="0"' : ''} class="fig you${cls('you')}${figYouAtkClass({ usingAtk, sword:isYamaSwordAttack(fx), showRage, standing:youImg === heroFace() }) ? ' atk' : ''}${raging ? ' raging' : ''}">
-      ${fxAt('you')}${dmgAt('you', hp && hp.dmg ? hp.dmg.you : 0)}${shieldAt('you')}${hp ? battleStatusHtml({hp:hp.youHp}, {defending:hp.defending?.you,rage:hp.rageTurns}) : ''}
+      ${fxAt('you')}${dmgAt('you', hp && hp.dmg && !hurtLate ? hp.dmg.you : 0)}${shieldAt('you')}${hp ? battleStatusHtml({hp:hp.youHp}, {defending:hp.defending?.you,rage:hp.rageTurns}) : ''}
       <img src="${youImg}" class="${teamFaceClass(youImg)}" alt="" onerror="this.onerror=null;this.src='${showRage ? (ragePoseSrc(battleHeroStyle()) || heroAtk()) : (artUrl('hero-yama-profile') || artUrl('hero-yama'))}'">
       <span class="plate"><b>${esc(HERO_NAME)}</b><span class="sub">${esc(HERO_TITLE)} · ประจำ${esc(g.zoneDef().name)}</span>
         ${bar(hp ? hp.youHp : 0, hp ? hp.youMax : 1, '', 'บารมี')}</span>
@@ -4609,6 +4610,7 @@ function openBattle(after) {
   /** FA2b: when OUR side flinches at a drawn foe move - the moment the blow lands (the camera's impact: the contact frame; a howl: when its wave arrives), not at the start of the turn.
    *  null = no drawn heavy / group move this turn (the old start of the flinch applies). */
   const foeFlinchAt = () => {
+    if (phase === 'foe' && foeHurt.phaseAt === phaseAt && foeHurt.at) return foeHurt.at;   // FB5-BV4: every flinch (Yama, the team) starts at the blow's impact
     const id = phase === 'foe' ? g.battle?.dmg?.counterFoeId : null, fp = id ? foeActionPose(id) : null;
     return fp && fp.mode !== 'attack' && cueImpactDate != null ? Math.max(phaseAt, cueImpactDate) : null;
   };
@@ -4756,7 +4758,8 @@ function openBattle(after) {
         const impactAt = COMBAT_SKILLS[k] ? null : impactIn(cueKindFor('you', k), fireExtra);
         // T2b: Yama's own fireball - the open-palm cast sheet is on screen (castFireReady): the charge sits on the palm of frame 2, the ball leaves the palm of frame 3
         const yamaId = b.actorId || 'you', cast = isYamaCastFire(fxNow) && !dash && yamaId === 'you' && castFireReady(battleHeroStyle()) ? castFirePalmOf(battleHeroStyle()) : null;
-        plays.push({ recipe, src, targets, side:'foe', opts:{ weapon:k === 'atk' ? g.weapons?.equipped : null, crit:d.crit, skill:COMBAT_SKILLS[k] ? k : null, ...(cast ? { palm:cast } : {}) }, srcLive:liveAlly(cast ? 'you' : srcKey), ...(dash ? {numberDelay:0} : {}), delay:dash || COMBAT_SKILLS[k] ? 0 : extraDelay + hitDelay, impactAt });
+        const rushOpt = recipe === 'fire_charge' && dash?.side === 'you' && dash.key === 'you' ? { rush:true } : {};   // FB5-BV3: Yama's flame charge arrives as a ram: the burst goes off on the foe, no ball is thrown
+        plays.push({ recipe, src, targets, side:'foe', opts:{ weapon:k === 'atk' ? g.weapons?.equipped : null, crit:d.crit, skill:COMBAT_SKILLS[k] ? k : null, ...rushOpt, ...(cast ? { palm:cast } : {}) }, srcLive:liveAlly(cast ? 'you' : srcKey), ...(dash ? {numberDelay:0} : {}), delay:dash || COMBAT_SKILLS[k] ? 0 : extraDelay + hitDelay, impactAt });
         const castIn = camera.stageEl() && impactAt != null ? Math.max(0, impactAt / (camera.timeScale || 1) - RECIPE_META[recipe].hit) : extraDelay + hitDelay;   // ms from now to the start of the charge
         if (cast) castFireStart(Date.now() + castIn);   // the sheet starts with the charge: frames 0-2 = FIRE_CHARGE_MS, frame 3 = the release
         // T2: Yama leans into the cast while the hand charges (the picture itself is never touched - only where the whole figure stands, for a moment) - not when the drawn cast pose is used: its own step forward is in the frames
@@ -4845,6 +4848,28 @@ function openBattle(after) {
     return Math.max(floor, share >= .3 ? 3 : share >= .15 ? 2 : 1);
   };
   /** start the action choreography for the phase that was just entered (called right after paint(), once per phase) */
+  // FB5-BV2: a crew member's drawn cast (attack atlas) under a cutscene card used to play behind the card and was over before it faded (the owner saw the caster stand still while the
+  // ball flew). It now starts as the card fades = the moment the effect's charge starts. { phaseAt, at } of the turn it belongs to.
+  const crewCast = { phaseAt:0, at:0 };
+  // FB5-BV4: Yama's / the team's hurt (pose, struck shake, hit-point bar, hurt sound + voice) used to start with the enemy's turn; the blow lands ~0.3 s later (rush arrival / drawn contact frame / card fade).
+  // holdFoeHurt() keeps all of it back at the first paint of an enemy turn, releaseFoeHurt() lets it go at the blow's own impact time (the camera's impact = the same moment the number lands).
+  const foeHurt = { phaseAt:0, at:0, youBefore:null, before:null, timer:0 };
+  const FOE_HURT_HOLD_MS = 60000;
+  const foeHurtLate = () => foeHurt.phaseAt === phaseAt && foeHurt.at > Date.now();
+  const holdFoeHurt = (youBefore, before = null) => { clearTimeout(foeHurt.timer); foeHurt.phaseAt = phaseAt; foeHurt.at = Date.now() + FOE_HURT_HOLD_MS; foeHurt.youBefore = Number.isFinite(youBefore) ? youBefore : null; foeHurt.before = before; };
+  const releaseFoeHurt = (fallbackMs = 0) => {
+    const b = g.battle, turn = phaseAt;
+    if (!b || foeHurt.phaseAt !== turn) return;
+    const at = cueImpactDate != null ? cueImpactDate : Date.now() + fallbackMs;
+    foeHurt.at = Math.max(Date.now(), at);
+    clearTimeout(foeHurt.timer);
+    foeHurt.timer = setTimeout(() => {
+      if (g.battle !== b || !dlg.open || phaseAt !== turn) return;
+      foeHurt.at = 0;
+      sfx('hurt'); yamaHurtVoice();   // VO1: the sound + voice belong to the blow, not to the enemy raising its arm
+      paint();
+    }, Math.max(0, foeHurt.at - Date.now()));
+  };
   let cueImpactAtMs = null, cueImpactDate = null, cueCardMs = 0;   // M-merge: wall-clock time (performance.now) the running action cue's impact lands — M2's canvas effect starts so its own hit moment meets it · cueImpactDate = the same moment as Date.now() (FA2: drawn foe moves start from it)
   const cue = (kind, ctx) => {
     const d = g.battle?.dmg;
@@ -5171,6 +5196,12 @@ function openBattle(after) {
       else advance(elapsed);
       if (dash) phaseTimer = setTimeout(tick, 16);
     };
+    // FB5-BV3: Yama's flame charge (พุ่งชนเพลิง) - a body of fire around him from the moment he leaves until he has hit; the blast goes off on the foe at contact (startMoveFx: opts.rush)
+    if (side === 'you' && key === 'you' && action === 'flameCharge' && !reduced && !displayOnly) {
+      const wrapMs = timing.hit - timing.launch + 420;
+      playBattleFx({ recipe:'fire_wrap', src:source || target, targets:[{ rect:target || source, dmg:0 }], side:'foe', numbers:false,
+        opts:{ ms:wrapMs, follow:() => fxRectSync(allyImg('you')) }, delay:Math.max(1, timing.launch - 70) });
+    }
     clearTimeout(phaseTimer); tick();
   };
   const finishWaveAfterDash = () => {
@@ -5245,14 +5276,16 @@ function openBattle(after) {
       : phase === 'foe'
         // foeId/counterFoeId/confuseSelf ต้องส่งต่อให้ arena() ใช้เลือกว่าศัตรูตัวไหนโดนตี/พุ่งเข้าใส่ (ฉากหลายศัตรู)
         ? { ...b, dmg: confuseHit ? { foe: b.dmg.confuseSelf || b.dmg.burnSelf, you: 0, confuseSelf: b.dmg.confuseSelf, counterFoeId: b.dmg.counterFoeId, confuseHits:b.dmg.confuseHits }
-                                  : { ...b.dmg, foe:0 } }
+                                  : { ...b.dmg, foe:0 },
+            // FB5-BV4: before the blow lands our side shows no hurt: the old hit points, no number, no flinch (foeHurt: see holdFoeHurt)
+            ...(!confuseHit && foeHurtLate() ? { hurtAt:foeHurt.at, ...(foeHurt.youBefore != null ? { youHp:foeHurt.youBefore } : {}) } : {}) }
         : { ...b, dmg: { foe: 0, you: 0 } };
     // พลังบ้าคลั่งไม่ใช่การโจมตี — ยมบาทน้อยไม่พุ่ง ศัตรูไม่สะดุ้ง (ดู arena(): raging)
     const act = (dash && !dash.hit) || (skillView && (!fxNow || skillView.dmg || !b.dmg?.foeHits)) ? null : phase === 'you' && fxNow?.key === 'rage' ? null
               : phase === 'you' && fxNow?.key === 'defend' ? null      // L2: defending is not an attack — nobody lunges or flinches
               : phase === 'you' && fxNow?.key === 'summonCall' ? null      // FB3-EV5: calling a helper from the lamp is not an attack either
               : phase === 'you' ? { lunge: 'you', struck: 'foe' }
-              : phase === 'foe' ? (confuseHit ? { struck: 'foe' } : { lunge: 'foe', struck: 'you' }) : null;
+              : phase === 'foe' ? (confuseHit ? { struck: 'foe' } : { lunge: 'foe', struck: foeHurtLate() ? null : 'you' }) : null;   // FB5-BV4: no flinch until the blow lands
     const mp = g.mp;
     const battleHelpers = g.battleCrew();
     // ข้อ C คุณเป้ 25 ก.ย. 2569 — ยักษ์ทวารบาลเข้าร่วมทุกฉากต่อสู้ให้เองถ้าจ้างไว้แล้ว ไม่กินโควตา
@@ -5510,9 +5543,10 @@ function openBattle(after) {
           const remaining = c.k === 'guard' ? g.guardCooldown() : g.crewCooldown(c);
           const duration = specialCooldown(c);
           const fallen = (b.fallen || []).includes(c.id);
+          const shownMorale = view.hurtAt && foeHurt.before?.[c.id]?.hp != null ? foeHurt.before[c.id].hp : c.morale;   // FB5-BV4: a teammate's bar drops with the blow, not with the enemy's first step
           return `<button class="battle-portrait${view.defending?.[c.id] ? ' is-defending' : ''}${fallen ? ' is-fallen' : ''}" data-crew-pick="${esc(crewBattleKey(c))}" aria-label="${esc(c.name)}"${fallen ? ' aria-disabled="true" tabindex="-1"' : ''}>
             ${b.protection?.[c.id] ? `<small class="battle-protection">โล่ ${b.protection[c.id].shield} · +${Math.round(b.protection[c.id].buff * 100)}%</small>` : ''}${view.defending?.[c.id] ? defendShieldHtml() : ''}<img src="${esc(crewArt(c, '-profile'))}" alt=""><b>${esc(c.name)}</b>
-            <div class="battle-numbered-meter">${meter(c.morale, 100, 'health', t('battle.hp'))}<small>${Math.round(allyHp(g,c))}/${allyHpMax(g)}</small></div><span data-crew-ready="${esc(crewBattleKey(c))}">${meter(duration - remaining, duration, 'ready', c.name)}</span>${g.isFinalBattle() && c.k !== 'guard' ? `<small>กำลังใจ ${Math.round(c.morale)} · ฝึก ${c.upLv || 0}</small>` : ''}
+            <div class="battle-numbered-meter">${meter(shownMorale, 100, 'health', t('battle.hp'))}<small>${Math.round(allyHp(g,{ ...c, morale:shownMorale }))}/${allyHpMax(g)}</small></div><span data-crew-ready="${esc(crewBattleKey(c))}">${meter(duration - remaining, duration, 'ready', c.name)}</span>${g.isFinalBattle() && c.k !== 'guard' ? `<small>กำลังใจ ${Math.round(c.morale)} · ฝึก ${c.upLv || 0}</small>` : ''}
           </button>`;
         }).join('')}
         </div>
@@ -5672,7 +5706,7 @@ function openBattle(after) {
         const mode=koMode?'ko':phase==='foe'&&hits.has(c.id)?'hurt':attacking?'attack':'idle';
         const atlasKey=allyPoseKey(c,mode);
         const frameHeights = atlasKey === 'foe:boss-guanyu-asia' && mode === 'attack' ? GUAN_YU_THRUST_HEIGHTS : null;
-        entries.push({root,key:atlasKey,frameHeights,face:teamAtlasFace(atlasKey,mode),mode,startedAt:mode==='ko'?koSince(b,c.id):mode==='idle'?key.length*271:mode==='hurt'?flinchStart():(dash?.poseAt||phaseAt)});
+        entries.push({root,key:atlasKey,frameHeights,face:teamAtlasFace(atlasKey,mode),mode,startedAt:mode==='ko'?koSince(b,c.id):mode==='idle'?key.length*271:mode==='hurt'?flinchStart():(dash?.poseAt||(crewCast.phaseAt===phaseAt?crewCast.at:phaseAt))});
       }
       if(koInfo.get('you')?.pose&&['fall','down'].includes(koInfo.get('you').phase))entries.push({root:stage.querySelector('.fig.you'),key:koInfo.get('you').key,mode:'ko',startedAt:koSince(b,'you')});
       else if(phase==='foe'&&b.dmg?.you>0)entries.push({root:stage.querySelector('.fig.you'),key:`yama:${battleHeroStyle()}`,mode:'hurt',startedAt:flinchStart()});
@@ -5943,7 +5977,7 @@ function openBattle(after) {
       if (!g.confirmBattleCommand(action, recipient)) { paint(); return; }
       commandMenuOpen = false; phase = 'you'; phaseAt = Date.now();
       skillView = { move:action, foes:initialFoes, selectedFoeId:b.selectedFoeId, youHp:before.you?.hp ?? b.youHp, talk:COMBAT_SKILLS[action].name };
-      if (action === 'teamJudgment') yamaVoice('team-start');   // VO1
+      if (action === 'teamJudgment') { yamaVoice('team-name'); yamaVoice('team-start'); }   // VO1 · FB5-BV1b: the move's name first (no recording yet = silent), "พร้อมกันนะ" follows it
       const allDamage = b.dmg, allMid = b.mid;
       b.dmg = {};
       const reduced = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -6077,10 +6111,10 @@ function openBattle(after) {
         const atlas = allyPoseKey(who,'attack');
         const charge = k === 'flameCharge';   // B1-BT1a: no sword frames - the body of fire reaches the foe, holds the pose a moment, then runs home
         if (who.id === 'you' && k === 'atk') yamaVoice('attack');   // VO1: ~1 in 3, never over another voice (sfx.js VOICE_RULES)
-        const contact = charge ? 220 : who.id === 'you' ? swordContactMs(SWORD_FRAME_MS) : poseContactMs(poseDurations(atlas)) || 260;
+        const contact = charge ? 60 : who.id === 'you' ? swordContactMs(SWORD_FRAME_MS) : poseContactMs(poseDurations(atlas)) || 260;
         const durations = poseDurations(atlas);
         runDash({ key:keyOfActor(who.id), targetImage:foeImg(g.battle.selectedFoeId), action:k, cardAction:action,
-          crew:who.id === 'you' ? null : who.k, contact,
+          crew:who.id === 'you' ? null : who.k, contact, ...(charge ? { travel:340 } : {}),   // FB5-BV3: a ram, not a hop - the run takes 340 ms (the plain blow's 170) with fire around him
           pose:charge ? 900 : who.id === 'you' ? SWORD_DURATION_MS : durations?.reduce((a,b)=>a+b,0) || 580,
           onHit:() => g.confirmBattleCommand(action, recipient),
           onFinish:() => showHeals(vitalsBefore, 0) });
@@ -6117,6 +6151,7 @@ function openBattle(after) {
       // ท่าที่มีภาพคั่น (ยมทูต/ยักษ์) เริ่มตอนภาพคั่นจางลงพอดี ไม่งั้นอยู่ใต้ภาพที่ทับเต็มกรอบ
       if (!helperBefore) showHeals(vitalsBefore, (k.startsWith('crew:') || k === 'guard') ? ACTION_CUT_MS + 80 : 120, k === 'crew:boon');
       if (k === 'fire' || k === 'ice') yamaVoice(k);   // VO1: Yama shouts the move name (the crew's moves are 'crew:*', never these two)
+      else if (k === 'atk' && (g.battle.actorId || 'you') === 'you') yamaVoice('attack');   // FB5-BV1a: a plain swing outside the melee path (fights without a turn queue) used to be silent
       powerSound(k);                            // ท่าไม้ตายทุกท่ามีเสียงของตัวเอง (28C) · ท่าอื่น = 'hit' · F2: ท่าไม้ตายที่มีคัตซีน = เสียงชาร์จ→ระเบิด ~1.3 วิ
       if (k.startsWith('crew:')) refresh();     // กำลังใจของเขาลด แผงข้างล่างต้องอัปเดตด้วย
       const nb = g.battle;
@@ -6146,6 +6181,7 @@ function openBattle(after) {
         cutMs = sd && playActionCutscene(action, null, sd.art.cut, LAMP.summonerMoveName(sk, lang), LAMP.summonerName(sk, lang), (nb.summon?.use || sd.say.use)[lang === 'en' ? 'en' : 'th']) ? ACTION_CUT_MS : 0;
       }
       else cutMs = playActionCutscene(action) ? ACTION_CUT_MS : 0;
+      crewCast.phaseAt = phaseAt; crewCast.at = Date.now() + (cutMs ? Math.max(0, cutMs - 130) : 0);   // FB5-BV2: the drawn cast starts with the effect's charge, i.e. as the card fades
       let motionMs = 0;
       if (helperBefore && helperNow) {
         if (cutMs) await waitMs(cutMs);
@@ -6187,10 +6223,12 @@ function openBattle(after) {
           // ---- จังหวะที่ 2: ศัตรูสวนกลับ (หรือถูกสะกดจิตแล้วฟาดใส่ตัวเอง) ----
           phase = 'foe'; phaseAt = Date.now();
           fxNow = nb.dmg && nb.dmg.confuseSelf > 0 ? { key: 'atk', side: 'foe' } : { key: 'foe', side: 'you' };
-          sfx('hurt'); yamaHurtVoice();   // VO1
+          const selfHit = nb.dmg?.confuseSelf > 0;
+          if (selfHit) { sfx('hurt'); yamaHurtVoice(); } else holdFoeHurt(nb.mid?.youHp);   // FB5-BV4: the hurt waits for the blow (releaseFoeHurt below)
           fxHandled = true;
           paint();
-          { const cutMs = nb.ultimate && playActionCutscene('boss', nb.ultimate) ? ACTION_CUT_MS : 0; startActionCue(cutMs); startMoveFx('foe', null, cutMs ? ACTION_CUT_MS - 120 : 0, cutMs); }
+          { const cutMs = nb.ultimate && playActionCutscene('boss', nb.ultimate) ? ACTION_CUT_MS : 0; startActionCue(cutMs); startMoveFx('foe', null, cutMs ? ACTION_CUT_MS - 120 : 0, cutMs);
+            if (!selfHit) releaseFoeHurt(cutMs ? cutMs + 60 : foeLungeContactMs(foeFxContact(foeActionPose(nb.dmg?.counterFoeId)))); }
           phaseTimer = setTimeout(() => {
             phase = null; fxNow = null; g.finishBattleCommand();
             if (g.battle) { finishWave(); paint(); if (g.battle.over) sfx(g.battle.over === 'win' ? 'win' : 'lose'); }
@@ -6264,7 +6302,10 @@ function openBattle(after) {
         showHeals(vitalsBeforeFoe,400);
         fxNow=b.dmg?.confuseSelf?{key:'atk',side:'foe'}:{key:'foe',side:'you'};
         fxHandled=true;
-        sfx('hurt');yamaHurtVoice();paint();   // VO1
+        const selfHitB = b.dmg?.confuseSelf > 0;
+        if (selfHitB) { sfx('hurt'); yamaHurtVoice(); } else holdFoeHurt(vitalsBeforeFoe.you?.hp, vitalsBeforeFoe);   // FB5-BV4: hurt pose / sound / voice / hit points wait for the blow (releaseFoeHurt)
+        paint();
+        if (arenaMotion && !selfHitB) releaseFoeHurt(contact);   // the drawn move's contact moment (cueImpactDate was set from it above)
         if (arenaMotion) {
           if (!foeCard) showSkillBanner(b.skillNotice);
           if (reveal) {
@@ -6279,7 +6320,8 @@ function openBattle(after) {
           },ms+120);
           return;
         }
-        {const cutMs=foeCard&&playActionCutscene('boss',foeCard)?ACTION_CUT_MS:0;startActionCue(cutMs);startMoveFx('foe',null,cutMs?ACTION_CUT_MS-120:0,cutMs);}
+        {const cutMs=foeCard&&playActionCutscene('boss',foeCard)?ACTION_CUT_MS:0;startActionCue(cutMs);startMoveFx('foe',null,cutMs?ACTION_CUT_MS-120:0,cutMs);
+          if(!selfHitB)releaseFoeHurt(cutMs?cutMs+60:foeLungeContactMs(foeFxContact(foeActionPose(b.dmg?.counterFoeId))));}
         if(b.skillNotice&&(!foeCard||foeCard.noCard))showSkillBanner(b.skillNotice);      // BOSS-SKILLS: warning of a move / a heavy blow (T1b: also the small foes' card-less group move)
         phaseTimer=setTimeout(()=>{phase=null;fxNow=null;g.finishBattleCommand();commandMenuOpen=true;finishWave();paint();},foeCard&&!foeCard.noCard?foeTurnMs(b,b.dmg?.counterFoeId,ACTION_CUT_MS+120,foeCard):b.skillNotice?2200:900);
       },600);

@@ -4,7 +4,7 @@
 /** Every recipe the engine knows. `heal` etc. are also drawn by the interrogation scene where relevant. */
 export const RECIPE_IDS = Object.freeze([
   'slash', 'slash_cross', 'slash_multi', 'club', 'club_big',
-  'fire_s', 'fire_m', 'fire_l', 'fire_charge',
+  'fire_s', 'fire_m', 'fire_l', 'fire_charge', 'fire_wrap',
   'ice', 'wind', 'hypno', 'spear',
   'heal', 'shield', 'rage', 'clock', 'mirror',
   'foe_claw_s', 'foe_claw_m', 'foe_claw_l', 'foe_ult', 'foe_wail', 'burn',
@@ -118,6 +118,7 @@ export const RECIPE_META = Object.freeze({
   fire_m:      { hit:FIRE_HIT_MS.fire_m, camera:{ power:2, scope:'single', dim:true,  flash:false } },
   fire_l:      { hit:FIRE_HIT_MS.fire_l, camera:{ power:3, scope:'single', dim:true,  flash:true } },
   fire_charge: { hit:520, camera:{ power:3, scope:'single', dim:true,  flash:true } },
+  fire_wrap:   { hit:0,   camera:{ power:1, scope:'single', dim:false, flash:false } },   // FB5-BV3: the body of fire carried by the flame-charge ram (no hit of its own)
   ice:         { hit:250, camera:{ power:2, scope:'all',    dim:true,  flash:true } },
   wind:        { hit:300, camera:{ power:2, scope:'all',    dim:true,  flash:false } },
   hypno:       { hit:500, camera:{ power:1, scope:'all',    dim:true,  flash:false } },
