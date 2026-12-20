@@ -5,7 +5,7 @@
   BASE=http://127.0.0.1:8967/index.html python3 scripts/vo1-evidence.py <outdir>
 
 Logs every /audio/voice/ request and every play() of a voice file (name + ms), so each beat can be checked by name:
-  nothing before the first battle -> 16 battle clips on battle open -> attack / fire / ice / team start+finish / hurt / win / lose
+  nothing before the first battle -> 17 battle clips on battle open -> attack / fire / ice / team start+finish / hurt / win / lose
   -> verdict (4 clips fetched when the interrogation opens; punish / sawan / skip / hold on the buttons)
   -> English game language still plays the Thai files -> sound off plays nothing.
 Prints PASS/FAIL per check; the save is a fresh in-memory slot."""
@@ -69,7 +69,7 @@ with sync_playwright() as p:
     b, pg, errs, reqs = boot(p)
     check('no voice file is requested before the first battle', reqs == [], str(reqs))
     ev.open_battle(pg, 600, 900)
-    check('first battle fetches the 16 battle clips (not the 4 verdict clips)', len(set(reqs)) == 16 and not any('verdict' in r for r in reqs), f'{len(set(reqs))} files')
+    check('first battle fetches the 17 battle clips (not the 4 verdict clips)', len(set(reqs)) == 17 and not any('verdict' in r for r in reqs), f'{len(set(reqs))} files')
     pg.evaluate("()=>{G.abilities.teamJudgment=true;G.abilities.ice=true;G.powerOf('ice').ammo=2}"); fresh(pg, 'x')
     print('menu:', labels(pg))
     pg.screenshot(path=str(OUT / '01-battle-menu-390.png'))
@@ -114,8 +114,9 @@ with sync_playwright() as p:
         mid = plays(pg)
         pg.wait_for_timeout(9000)
         al = plays(pg)
-        check('team move: team-start first, team-finish at Yama\'s closing blow', ok and any('team-start' in s for s in al) and any('team-finish' in s for s in al) and
-              [s for s in al if 'team' in s][0].startswith('yama-th-team-start'), f'{al}')
+        tl = [s for s in al if 'team' in s]
+        check('team move: team-name (the move\'s name) first, then team-start, then team-finish at Yama\'s closing blow', ok and len(tl) == 3 and
+              tl[0] == 'yama-th-team-name-A.mp3' and tl[1].startswith('yama-th-team-start') and tl[2].startswith('yama-th-team-finish'), f'{al}')
         pg.screenshot(path=str(OUT / '03-team-judgment-390.png'))
         fresh(pg, 'x')
     # ---- lose then win happen once each per battle: force foe KO for a win

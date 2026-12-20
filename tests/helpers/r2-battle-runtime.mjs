@@ -27,7 +27,7 @@ export function commandHarness(loader) {
     startActionCue(){},startMoveFx(){},fireTurnExtraFor(){return 0},castFireReset(){},castReduced:()=>false,isYamaCastFire:()=>false,castFireReady:()=>false,CAST_FIRE_TAIL_MS:40,battleHeroStyle:()=>'th',finishWave(){},holdFinaleExit(){},sfx(){},camera:{cue(){}},
     document:{createElement:()=>({dataset:{},classList:{add(){}},prepend(image){this.image=image;},remove(){this.isConnected=false;}})},
     setTimeout(fn,ms){const key=++id;timers.set(key,{fn,ms});return key;},clearTimeout(key){timers.delete(key);}});
-  vm.runInContext(`let phase=null,phaseAt=0,phaseTimer=0,fxNow=null,fxHandled=false,commandMenuOpen=true,castCueHoldUntil=0;\n${cut}\n${command}\nglobalThis.execute=executeCommand;globalThis.phaseNow=()=>phase;`,ctx);
+  vm.runInContext(`let phase=null,phaseAt=0,phaseTimer=0,fxNow=null,fxHandled=false,commandMenuOpen=true,castCueHoldUntil=0,crewCast={phaseAt:0,at:0};   // crewCast: FB5-BV2\n${cut}\n${command}\nglobalThis.execute=executeCommand;globalThis.phaseNow=()=>phase;`,ctx);
   return {g,cache,ctx,mounted,execute:action=>ctx.execute(action),phase:()=>ctx.phaseNow(),
     finish(){for(const [key,timer] of [...timers].sort((a,b)=>a[1].ms-b[1].ms)){timers.delete(key);timer.fn();}}};
 }

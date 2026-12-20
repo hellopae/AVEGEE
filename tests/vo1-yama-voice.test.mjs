@@ -52,14 +52,14 @@ test('VO1: language fallback - English asks for the Thai files until a yama-en s
   } finally { delete YAMA_VOICE.en; }
 });
 
-test('VO1: every take in the table is a real, small mp3 in audio/voice/ (and 20 clips = 16 battle + 4 verdict)', () => {
+test('VO1: every take in the table is a real, small mp3 in audio/voice/ (and 21 clips = 17 battle + 4 verdict)', () => {
   let n = 0;
   for (const [ev, takes] of Object.entries(YAMA_VOICE.th)) {
     assert.ok(VOICE_RULES[ev], `${ev} has a rule`);
     for (const t of takes) { const f = voiceUrl('th', t); n++; assert.ok(existsSync(f), f); const kb = statSync(f).size / 1024; assert.ok(kb > 2 && kb < 40, `${f} ${kb.toFixed(1)} KB`); }
   }
-  assert.equal(n, 20);
-  assert.equal(VOICE_GROUPS.battle.length * 2, 16);
+  assert.equal(n, 21);   // FB5-B1: + yama-th-team-name-A ("ประสานพิพากษา")
+  assert.equal(VOICE_GROUPS.battle.reduce((a, ev) => a + (YAMA_VOICE.th[ev]?.length || 0), 0), 17);   // 8 events x 2 takes + the one-take move name
   assert.equal(VOICE_GROUPS.verdict.length, 4);
 });
 
@@ -67,7 +67,7 @@ test('VO1: a played event asks for the Thai file, at the effects volume, never t
   reset();
   const seen = [];
   for (let i = 0; i < 12; i++) { assert.equal(playYamaVoice('fire', i % 2 ? 'en' : 'th', { now }), true); flush(); seen.push(played.at(-1).url); }
-  assert.ok(seen.every(u => /^audio\/voice\/yama-th-fire-[AB]\.mp3\?v=vo1b$/.test(u)), seen.join());
+  assert.ok(seen.every(u => /^audio\/voice\/yama-th-fire-[AB]\.mp3\?v=vo1c$/.test(u)), seen.join());
   for (let i = 1; i < seen.length; i++) assert.notEqual(seen[i], seen[i - 1]);
   assert.equal(played.at(-1).volume, 0.55);
   assert.equal(created.length, 2, 'two takes -> two reused <audio> elements');
@@ -96,9 +96,9 @@ test('VO1: muting while a delayed line is waiting cancels it', () => {
 
 test('VO1: warm only touches the requested group, once per file', () => {
   reset();
-  assert.equal(warmYamaVoice('battle', 'th'), 16); assert.equal(created.length, 16);
-  assert.equal(warmYamaVoice('battle', 'en'), 16); assert.equal(created.length, 16, 'the same files are reused');
-  assert.equal(warmYamaVoice('verdict', 'th'), 4); assert.equal(created.length, 20);
+  assert.equal(warmYamaVoice('battle', 'th'), 17); assert.equal(created.length, 17);
+  assert.equal(warmYamaVoice('battle', 'en'), 17); assert.equal(created.length, 17, 'the same files are reused');
+  assert.equal(warmYamaVoice('verdict', 'th'), 4); assert.equal(created.length, 21);
   assert.equal(warmYamaVoice('nonsense'), 0);
   assert.ok(created.every(a => a.playCalls === 0), 'warming never plays');
 });
@@ -118,16 +118,16 @@ test('VO1: attack/hurt are chance-gated, on cooldown, and never talk over anothe
   // a move shout cuts a grunt instead of queuing behind it
   const grunt = played.at(-1);
   assert.equal(playYamaVoice('ice', 'th', { now }), true); flush();
-  assert.equal(grunt.pauseCalls, 1); assert.match(played.at(-1).url, /yama-th-ice-[AB]\.mp3\?v=vo1b$/);
+  assert.equal(grunt.pauseCalls, 1); assert.match(played.at(-1).url, /yama-th-ice-[AB]\.mp3\?v=vo1c$/);
   clock += 5000;
-  // over ~600 rolls about a third of attack calls play (cooldown disabled by moving the clock)
+  // over ~600 rolls about 70 % of attack calls play (FB5-BV1a: was a third; cooldown disabled by moving the clock)
   let rolls = 0; for (let i = 0; i < 600; i++) { clock += 5000; created.forEach(a => { a.paused = true; }); if (playYamaVoice('attack', 'th', { now })) { rolls++; flush(); } }
-  assert.ok(rolls > 140 && rolls < 260, `played ${rolls}/600`);
+  assert.ok(rolls > 340 && rolls < 500, `played ${rolls}/600`);
 });
 
 test('VO1: verdict lines come after the stamp sound (small delay), all four cases exist', () => {
   reset();
-  for (const ev of VOICE_GROUPS.verdict) { playYamaVoice(ev, 'th', { now }); assert.equal(timers.at(-1).ms, 120); flush(); assert.match(played.at(-1).url, new RegExp(`yama-th-${ev}\\.mp3\\?v=vo1b$`)); }
+  for (const ev of VOICE_GROUPS.verdict) { playYamaVoice(ev, 'th', { now }); assert.equal(timers.at(-1).ms, 120); flush(); assert.match(played.at(-1).url, new RegExp(`yama-th-${ev}\\.mp3\\?v=vo1c$`)); }
 });
 
 test('VO1: ui.js wiring - one hook per beat, no hook for the Mirror House, the import-map id moved', () => {
