@@ -31,7 +31,22 @@
 .summon-pick .n em{font-style:normal;color:var(--gold)}
 .summon-note{margin:0;color:var(--warning);text-align:center}
 .summon-card .flee-actions{margin-top:4px}
-.action-cutscene .cutscene-line{position:absolute;z-index:4;left:clamp(14px,5vw,72px);right:12px;top:clamp(14px,6%,48px);padding:6px 12px;border-radius:10px;background:#0b060acc;color:#fff1d2;font:600 clamp(13px,1.6vw,18px)/1.4 var(--font-sans)}
+.action-cutscene .cutscene-line{position:absolute;z-index:4;left:clamp(14px,5vw,72px);right:12px;top:clamp(14px,6%,48px);padding:6px 12px;background:none;color:#fff1d2;text-shadow:-1px -1px 1px #170805,1px -1px 1px #170805,-1px 1px 1px #170805,1px 1px 1px #170805,0 2px 5px #000;font:600 clamp(13px,1.6vw,18px)/1.4 var(--font-sans)}
+
+/* EV12b: the dome follows the fitted body even when its sprite has transparent margins. */
+.combat-arena .golden-bell{
+  --body:calc(var(--formation-foot,100%) - var(--formation-head,0px));
+  position:absolute;z-index:39;pointer-events:none;left:var(--formation-mid,50%);translate:-50% 0;
+  top:calc(var(--formation-head,0px) - var(--body)*.17);height:calc(var(--body)*1.23);aspect-ratio:.94;
+  border:2px solid #fff4ab;border-radius:50% 50% 28% 28% / 62% 62% 11% 11%;
+  background:radial-gradient(ellipse at center,transparent 41%,#ffbe2444 69%,#fff3a5a6);
+  box-shadow:0 0 8px #ffae00,inset 0 0 9px #ffca29;
+}
+.combat-arena .golden-bell::after{content:"";position:absolute;inset:auto -6% -3% -6%;height:15%;border-radius:50%;border:2px solid #fff7bb;box-shadow:0 0 5px #ffb523}
+@media(prefers-reduced-motion:no-preference){
+  .combat-arena .golden-bell{animation:bellRise .32s ease-out both;transform-origin:bottom}
+  @keyframes bellRise{from{opacity:0;scale:.55 .25}to{opacity:1;scale:1}}
+}
 
 /* ---- FB3-EV5 (26 Nov): a called helper STANDS IN THE TEAM. Layout / motion only: colours are tokens, pictures are never recoloured (the glow is drawn AROUND the picture) ---- */
 /* the flame(s) in the summon window - one per call a helper has (no "x/3" words) */

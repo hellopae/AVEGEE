@@ -2921,7 +2921,15 @@ function arena(title, foe, hp, act, closable, fx, helper, controls = '', squad =
     return `<img class="fx" src="img/${d.img}.webp" alt=""
       onerror="this.onerror=null;this.outerHTML='<span class=&quot;fx glyph&quot;>${d.glyph}</span>'">`;
   };
-  const shieldAt = id => hp?.defending?.[id] ? defendShieldHtml() : '';
+  const shieldAt = id => {
+    const protection = hp?.protection?.[id];
+    const bell = protection?.goldenBell && protection.shield > 0 && !hp.fallen?.includes(id);
+    if (bell) {
+      const label = esc(LAMP.summonerMoveName('kumanthong', getLang()));
+      return `<span class="defend-shield" role="img" aria-label="${label}" title="${label}"></span>`;
+    }
+    return hp?.defending?.[id] ? defendShieldHtml() : '';
+  };
   const dmgAt = (side, v) => v > 0
     ? `<span class="dmg ${side}">−${v > 900 ? '∞' : v}</span>` : '';
   const bar = (v, max, cls, label) => hp === null ? '' : `
@@ -4494,7 +4502,7 @@ function openBattle(after) {
         : actor.k === 'summon' ? LAMP.summonerOf(actor.summonKey)?.art?.cut
         : crewCutsceneSrc(crewBattleKey(actor))?.src]);
     if (g.abilities?.teamJudgment && !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) sources.push(...finishScenes);
-    if (g.battle?.eventKey === 'thBorderBoss') sources.push('img/zone-boss-cutscene.webp', ...BREACH_ART.flameCharge);   // case 15: his last move + Yama's closing move
+    if (g.battle?.eventKey === 'thBorderBoss') sources.push('img/zone-boss-cutscene.webp');
     sources.push(...(g.battle?.foes || []).flatMap(f => (f.skills || []).map(s => s.image).filter(Boolean)));   // BOSS-SKILLS: the full-screen cards of the foes' moves are decoded before the first one is used
     void battleCutscenes.warm([...sources, ...g.battleActors().flatMap(a => [skillForActor(a), ...questSkillsForActor(a).filter(k => g.skillUnlocked(a, k))].flatMap(k => actorScenes(k, a)))]);
   };
@@ -4548,7 +4556,7 @@ function openBattle(after) {
   };
 
   let commandPanel = null, commandPanelActor = null;
-  let commandMenuOpen = true, authorityAttackScheduled = false, enemyScheduled = false, finaleScheduled = false, finaleCutTimer = 0;
+  let commandMenuOpen = true, authorityAttackScheduled = false, enemyScheduled = false, finaleScheduled = false, storyCharge = false;
   let farewellTimer = 0;   // FB3-EV5: repaint when a leaving helper's farewell effect is over
   let summonLayer = false, summonPick = null;   // T4: the "อัญเชิญ" window (shows once the lamp is owned) is showing / which helper is picked in it
   const formationMotion = {activeKey:null,previousKey:null,changedAt:0};
@@ -5183,7 +5191,7 @@ function openBattle(after) {
     const b = g.battle;
     if (!b || storyActive) return;
     warmBattleCutscenes();
-    if (b.storyInterlude === 'th' && (phase || dash)) return;   // case 15: let Yama's last swing finish first; paint() runs again when it ends
+    if (!storyCharge && b.storyInterlude === 'th' && (phase || dash)) return;   // case 15: let Yama's last swing finish first; paint() runs again when it ends
     if (b.storyInterlude === 'th' && b.thUltimate && !b.thUltimateShown) {
       // case 15: his last move (zone-boss-cutscene) wounds Yama, THEN story-th-01..05 plays inside the fight
       b.thUltimateShown = true; storyActive = true;
@@ -5195,15 +5203,35 @@ function openBattle(after) {
       });
       return;
     }
-    if (b.storyInterlude) {
+    if (b.storyInterlude && !storyCharge) {
       const key = b.storyInterlude;
       storyActive = true;
       const overlay = document.createElement('div');
       overlay.className = 'story-battle-overlay'; dlg.replaceChildren(overlay);
+      // EV15: keep the same five-page comic and hold enemy turns while the arena takes over.
+      const charge = key === 'th' && b.finaleMove === 'flameCharge';
+      const intermission = charge && !b.flameHit ? { after:3, play(resume) {
+        storyActive = false; storyCharge = true;
+        phase = 'you'; phaseAt = Date.now(); b.mid = null; b.dmg = {}; b.helper = null;
+        paint();
+        const returnToComic = () => {
+          if (g.battle !== b || !storyCharge) return;
+          storyCharge = false; storyActive = true; b.commandBusy = false;
+          phase = null; dash = null; fxNow = null;
+          dlg.replaceChildren(overlay);
+          resume();
+        };
+        void runDash({ key:'you', targetImage:foeImg(b.selectedFoeId), action:'flameCharge',
+          displayOnly:true, contact:220, pose:1650, travel:320,
+          onHit:() => g.hitYomathatWithFlame(), onFinish:returnToComic });
+      } } : null;
       renderStoryComic(overlay, storyOf(key), () => {
         if (key === 'west-hypnosis' || key === 'th-team-judgment-unlock' || key === 'th' || key === 'asia-big-fire-unlock' || key === RYUJIN.strikeStory) g.completeBattleInterlude(); else { b.storyInterlude = null; g.save(); }
+        // Both skip and the final page settle once, without replaying the dash.
+        if (charge && g.breachFinaleStrike()) { g.finishBattleCommand(); sfx('win'); }
         overlay.remove(); storyActive = false; phase = null; fxNow = null; paint();
-      });
+        if (charge) holdFinaleExit(b);
+      }, intermission);
       return;
     }
     // ข้อ B ชุด 13 คุณเป้ 26 ก.ย. 2569 — สะกดจิต (กานต์): ตา "เขา" ที่ถูกสะกด ฟาดเข้าตัวเอง
@@ -5431,6 +5459,7 @@ function openBattle(after) {
 
     const stage = dlg.querySelector('.combat-arena');
     stage.dataset.battleKind = b.kind;
+    if (storyCharge) stage.querySelector('.fig.you')?.insertAdjacentHTML('beforeend', '<i class="story-flame" aria-hidden="true"></i>');
     camera.attach(stage);
     // E7-4 (a): in the case-10 fight WATSON-03 scans when the AI Scammer Robot speaks its opening line and again at the half-way line; the scan is the same 20 frames as on the map
     if (b.eventKey === Z4S.eventKey && b.guardGuest && !b.over && g.guardActive()) {
@@ -6112,10 +6141,6 @@ function openBattle(after) {
       paint();
       let cutMs = 0;
       if (k === 'crew:nira') { playNiraHealingCutscene(dlg,g.zone,artUrl('crew-nira','png',g.zone),ACTION_CUT_MS,()=>camera.cue('idle'),battleCutscenes.image(niraHealingCutscene(g.zone))); cutMs = ACTION_CUT_MS; }
-      else if (k === 'flameCharge' && nb.finaleMove === 'flameCharge') {   // case 15 closing move: the two drawings, one after the other
-        cutMs = playActionCutscene(action, null, BREACH_ART.flameCharge[0], 'พุ่งชนเพลิง') ? ACTION_CUT_MS * 2 : 0;
-        if (cutMs) { clearTimeout(finaleCutTimer); finaleCutTimer = setTimeout(() => { if (g.battle === nb && dlg.open) playActionCutscene(action, null, BREACH_ART.flameCharge[1], 'พุ่งชนเพลิง'); }, ACTION_CUT_MS); }
-      }
       else if (k.startsWith('summon:') || k === 'helper:move') {   // T4: the helper's picture (Codex slot - the old Hanuman sweep picture stands in), its name + move + the line it says · FB3-EV5: now played for the standing helper's own move
         const sk = k.startsWith('summon:') ? k.slice(7) : helperNow?.summonKey, sd = LAMP.summonerOf(sk), lang = getLang();
         cutMs = sd && playActionCutscene(action, null, sd.art.cut, LAMP.summonerMoveName(sk, lang), LAMP.summonerName(sk, lang), (nb.summon?.use || sd.say.use)[lang === 'en' ? 'en' : 'th']) ? ACTION_CUT_MS : 0;
@@ -6127,10 +6152,17 @@ function openBattle(after) {
         if (g.battle!==nb || !dlg.open) return;
         const image = allyImg(crewBattleKey(helperNow));
         const key = helperNow.summonKey, guard = LAMP.summonerOf(key).move.kind==='guard';
-        const hits = guard ? g.battleActors().filter(a=>!a.summoned).map(a=>({id:a.id})) : nb.dmg.foeHits;
+        const hits = guard ? nb.dmg.shieldIds.map(id=>({id})) : nb.dmg.foeHits;
         const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (guard) showHeals(vitalsBefore,reduced ? 0 : summonContacts(key,hits)[0]);
+        if (guard) {
+          showHeals(vitalsBefore,reduced ? 0 : summonContacts(key,hits)[0]);
+          // The next battle paint removes the cast domes. The shield icons follow actual protection.
+          for (const {id} of hits) allyImg(keyOfActor(id))?.closest('[data-crew-pick]')
+            ?.insertAdjacentHTML('beforeend', '<i class="golden-bell" aria-hidden="true"></i>');
+        }
         motionMs = await stageStrike(key,image,hits,{allies:guard,support:guard});
+        // Leave the domes readable after the overlapping heal and hex-shield flashes.
+        if (guard) motionMs = Math.max(motionMs, reduced ? 1000 : 2000);
       } else {
         startActionCue(cutMs);
         startMoveFx('you', k, cutMs ? cutMs - 120 : 0, cutMs);
@@ -8587,7 +8619,7 @@ function openLevelUp(lv) {
 }
 
 /** Reuses the intro's page layout for both battle interludes and victory scenes. */
-function renderStoryComic(root, story, onDone) {
+function renderStoryComic(root, story, onDone, intermission = null) {
   let page = 0, done = false;
   // ภาพแทนคัตซีน 16:9 ที่ยังไม่มีไฟล์จริง (p.fallback = glyph) — สีเท่า token --muted/--gold · มีแค่ glyph ไม่มีตัวอักษร
   const placeholder = glyph => ('data:image/svg+xml,' + encodeURIComponent(
@@ -8623,7 +8655,15 @@ function renderStoryComic(root, story, onDone) {
     }
     root.querySelector('[data-story-skip]').onclick = finish;
     root.querySelector('[data-story-back]').onclick = () => { if (page) { page--; paint(); } };
-    root.querySelector('[data-story-next]').onclick = () => { if (++page === story.pages.length) finish(); else paint(); };
+    root.querySelector('[data-story-next]').onclick = () => {
+      if (++page === story.pages.length) return finish();
+      if (page === intermission?.after) {
+        const { play } = intermission;
+        intermission = null;   // going back to page 3 must not deal damage again
+        return play(paint);
+      }
+      paint();
+    };
   };
   paint();
 }
