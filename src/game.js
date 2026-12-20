@@ -3914,6 +3914,19 @@ const API = {
     }
     this.onChange(); return true;
   },
+  // EV15: the on-screen hit is nonlethal. Only the existing finale strike settles rewards.
+  hitYomathatWithFlame() {
+    const b = this.battle;
+    if (b?.storyInterlude !== 'th' || b.finaleMove !== 'flameCharge' || b.breachFinale !== 'ready' || b.flameHit || b.over) return false;
+    const boss = b.foes.find(f => f.boss && f.hp > 0);
+    if (!boss) return false;
+    const remaining = Math.max(1, Math.floor(Math.min(boss.maxHp * .08, boss.hp / 2)));
+    const damage = boss.hp - remaining;
+    boss.hp = remaining;
+    b.flameHit = true;
+    b.dmg = { foe:damage, foeId:boss.id, foeHits:[{ id:boss.id, damage }], you:0 };
+    return true;
+  },
   completeBattleInterlude() {
     const b=this.battle;
     if (!['west-hypnosis','th-team-judgment-unlock','th','asia-big-fire-unlock',RYUJIN.strikeStory].includes(b?.storyInterlude)) return false;
@@ -4328,11 +4341,13 @@ const API = {
         if (guardMove) {
           // T5'/1 'guard' move (Golden Aegis): a shield for every teammate standing + a small heal, and the fallen are helped back to their feet. No damage.
           let healed = 0;
+          B.dmg.shieldIds = [];   // EV12b: capture recipients before raising the fallen
           for (const a of this.battleActors()) {
             if (a.summoned) continue;
             const room = a.id === 'you' ? B.youMax - B.youHp : allyHpMax(this) - allyHp(this,a), gain = Math.max(0, Math.min(guardMove.heal, room));
             if (a.id === 'you') B.youHp += gain; else a.morale += moralePoints(this,gain);
-            healed += gain; grantProtection(B, a.id, { shield:guardMove.shield, buff:0 });
+            healed += gain; grantProtection(B, a.id, { shield:guardMove.shield, buff:0, goldenBell:true });
+            B.dmg.shieldIds.push(a.id);
           }
           for (const f of this.revivableFallen()) {
             f.morale = Math.max(f.morale, guardMove.raise);
@@ -4812,12 +4827,10 @@ const API = {
     const storyBoss = storyZone && (B.foes.find(f => f.boss) || (B.kind === 'zoneBoss' ? B.foes[0] : null));
     if (storyZone && !this.bossCleared[storyZone] && !B.storyFinale && !B.breachFinale && storyBoss && storyBoss.hp <= storyBoss.maxHp * 0.25) {
       if (storyZone === 'th' && B.kind === 'zoneEvent') {
-        // Z1-EVENTS fixup (case 15): his last move wounds Yama (boss cutscene) -> story-th-01..05 inside the fight -> Yama's new move
-        // "พุ่งชนเพลิง" (skill-yama-fire-charge-cut-01/02) ends the fight for real -> reward summary -> the "new power" window.
-        // The fight is held (foes wait) exactly like the border boss finale; B.breachFinale === 'ready' + B.finaleMove say what closes it.
+        // EV15: hold the fight through pages 1–3, the nonlethal dash and pages 4–5.
         const hurt = Math.min(Math.max(0, B.youHp - 1), 34);
         B.youHp -= hurt; B.dmg.you = hurt;
-        storyBoss.hp = Math.max(1, storyBoss.hp);
+        storyBoss.hp = Math.max(2, storyBoss.hp);   // reserve one point for the dash even on a lethal trigger
         B.breachFinale = 'ready'; B.finaleMove = 'flameCharge'; B.actorId = 'you'; B.selectedFoeId = storyBoss.id;
         B.thUltimate = { name:BOSS_ULTIMATE.th?.name || 'ดาบเพลิง', image:BOSS_ULTIMATE.th?.image || 'img/zone-boss-cutscene.webp', by:storyBoss.who, damage:hurt };
         B.storyInterlude = 'th';

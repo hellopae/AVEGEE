@@ -76,6 +76,8 @@ export function skillEffect(game, actor, skill) {
 export function grantProtection(battle, id, effect) {
   const state = (battle.protection ||= {})[id] ||= {};
   state.shield = Math.max(state.shield || 0, effect.shield);
+  if (effect.goldenBell) state.goldenBell = true;
+  else delete state.goldenBell;
   state.buff = Math.min(.2, Math.max(state.buff || 0, effect.buff));
   state.attacks = 2;
   // Recipient end-turn serial avoids expiring a self-cast on the casting turn.
