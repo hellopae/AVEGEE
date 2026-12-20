@@ -131,7 +131,7 @@ import { makeFrontierWalk, maxOnScreen, removeSessionEnemy } from './frontier.js
 import { t, getLang, setLang, onLangChange, applyI18n } from './i18n.js';
 import { pickText } from './boss-skills.js';   // BOSS-SKILLS   // ข้อ C ชุด 15 — ชั้นแปล TH/ENG
 import { ZONE_MAP, zoneMapRoute } from './zone-map.js';
-import { STORY, ABILITY_REWARDS, storyOf } from './story.js';
+import { STORY, ABILITY_REWARDS, storyOf, storyTalkLines } from './story.js';
 import { SITA, NOTICES, BREACH_ART } from './z1-events.js';
 import { YOMATHAT, PIER_TALK } from './z1-yomathat.js';
 import { HARBOR, PIER_TALK as LIAN_TALK } from './z2b-harbor.js';   // T6/4
@@ -1297,7 +1297,7 @@ dlg.addEventListener('close', () => { setTimeout(() => { if (!dlg.open) g.onChan
 // กล่องทั่วไปถูกสร้างจากหลายจุด; วางปุ่มปิดทองไว้ขวาบนทุกครั้งที่วาดใหม่
 new MutationObserver(() => {
   if (!dlg.open || dlg.classList.contains('defeat-recovery') || dlg.classList.contains('pause-modal') ||
-      dlg.classList.contains('final-team-hint') ||
+      dlg.classList.contains('final-team-hint') || dlg.classList.contains('story-talk') ||
       dlg.querySelector('.st-hud') || dlg.classList.contains('event-alert') || dlg.classList.contains('frontier-map-dialog') || dlg.querySelector(':scope > .modal-corner-close') ||
       dlg.querySelector('.settings-close,.trial-close,.bag-close,.personnel-close') ||
       (dlg.classList.contains('rpg') && dlg.querySelector('.combat-wheel'))) return;
@@ -8740,6 +8740,39 @@ function showBossJusticeMapStatus() {
   return true;
 }
 
+// Use the same modal lifecycle as a comic. Map conversations can expire or close on movement, stories cannot.
+function renderStoryTalk(root, lines) {
+  closeTalk();
+  const en = getLang() === 'en';
+  root.innerHTML = `<div class="story-talk-controls">
+    <button type="button" data-story-skip>${en ? 'Skip scene' : 'ข้ามฉาก'}</button>
+    <button type="button" data-story-back>${en ? 'Back' : 'ย้อนกลับ'}</button>
+  </div>`;
+  const back = root.querySelector('[data-story-back]');
+  let index = 0;
+  const box = createTalkBox({ host:root, onTap() {
+    if (box.finish()) return;
+    if (++index === lines.length) root.close();
+    else paint();
+  } });
+  const paint = () => {
+    const line = lines[index];
+    back.disabled = index === 0;
+    box.show({
+      ...line,
+      hero:talkPortrait('yama', battleHeroStyle(), 'normal', { profile:talkProfile }),
+      npc:talkPortrait(line.npc, g.zone, 'normal', { profile:key => line.profile || talkProfile(key) }),
+      nextLabel:t(index + 1 < lines.length ? 'talk.next' : 'talk.close'),
+    });
+    box.el.querySelector('.tk-line').scrollTop = 0;
+  };
+  back.onclick = () => { if (index) { index--; paint(); } };
+  root.querySelector('[data-story-skip]').onclick = () => root.close();
+  root.addEventListener('close', () => box.destroy(), { once:true });
+  paint();
+  box.el.querySelector('.tk-next').focus();
+}
+
 function showPendingStory() {
   const pending = g.storyQueue[0];
   if (!pending || storyPlaying || dlg.open || g.battle) return;
@@ -8757,12 +8790,14 @@ function showPendingStory() {
   };
   const comic = pending.stage === 'comic' ? storyOf(pending.key) : null;
   if (comic) {
+    const lines = storyTalkLines(comic);
     const classes = ['intro-comic-dialog'];
     if (comic.compact) classes.push('compact-story-portrait');
     if (comic.borderGate) classes.push('border-gate-backdrop');
-    pauseForDlg(); openDlg(classes.join(' '));
+    pauseForDlg(); openDlg(lines ? 'story-talk' : classes.join(' '));
     if (Object.values(Z4G_KEYS.restored).includes(pending.key)) sfx('restore');
-    renderStoryComic(dlg, comic, () => dlg.close());
+    if (lines) renderStoryTalk(dlg, lines);
+    else renderStoryComic(dlg, comic, () => dlg.close());
     closed(() => {
       g.completeStory();
     });

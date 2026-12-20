@@ -1,3 +1,4 @@
+import { ART as BOAT_ART } from './boatman.js';
 import { SIGNAL_STORIES, MERCHANT_STORIES } from './e1-content.js';
 import {bossGuideStory} from './boss-guides.js';
 import { t, getLang } from './i18n.js';
@@ -26,12 +27,17 @@ export const STORY = {
   'deva-west':devaPanel('west', 'deva.west.arrival'),
   'deva-cyberhell':devaPanel('cyberhell', 'deva.cyberhell.arrival'),
   'deva-asia':devaPanel('asia', 'deva.asia.arrival'),
-  th: { title:'โซน 1 · เพลิงที่ตื่นขึ้น', reward:'flameCharge', pages:[
-    panel('th-01','ดาบเพลิงของพี่ใหญ่','เมื่อใกล้พ่ายแพ้ พี่ใหญ่รวบรวมแรงเฮือกสุดท้าย ฟาดดาบเพลิงใส่ยมบาทน้อย'),
-    panel('th-02','ยังล้มไม่ได้','ยมบาทน้อยบาดเจ็บ ทรุดลงกับพื้น แต่ยังไม่ยอมปล่อยให้การต่อสู้จบลง'),
-    panel('th-03','ไฟจากข้างใน','เปลวไฟลุกขึ้นห่อหุ้มทั่วร่าง ความเจ็บปวดเปลี่ยนเป็นแรงฮึดสู้'),
-    panel('th-04','พุ่งชนเพลิง','ยมบาทน้อยรวบพลังไฟรอบตัว แล้วพุ่งเข้าชนพี่ใหญ่เต็มแรง'),
-    panel('th-05','พี่ใหญ่ยอมรับ','พี่ใหญ่ยอมรับความแข็งแกร่งของน้อง ยมบาทน้อยชนะและควบคุมพลังพุ่งชนเพลิงได้แล้ว'),
+  th: { title:'โซน 1 · เพลิงที่ตื่นขึ้น', en:{ title:'Zone 1 · The Awakening Flame' }, reward:'flameCharge', pages:[
+    { ...panel('th-01','ดาบเพลิงของพี่ใหญ่','พี่ใหญ่รวบรวมพลังเพื่อทดสอบน้องชาย ฟาดดาบเพลิงใส่ยมบาทน้อย'),
+      en:{ title:'The Elder Brother’s Flaming Sword', line:'To test his younger brother, Yomathat gathers his power and swings his flaming sword at Yama.' } },
+    { ...panel('th-02','ยังล้มไม่ได้','ยมบาทน้อยบาดเจ็บ ทรุดลงกับพื้น แต่ยังไม่ยอมปล่อยให้การต่อสู้จบลง'),
+      en:{ title:'Still Standing', line:'Wounded, Yama sinks to the ground, but he refuses to let the fight end here.' } },
+    { ...panel('th-03','ไฟจากข้างใน','เปลวไฟลุกขึ้นห่อหุ้มทั่วร่าง ความเจ็บปวดเปลี่ยนเป็นแรงฮึดสู้'),
+      en:{ title:'The Fire Within', line:'Flames rise around him. His pain turns into the will to fight on.' } },
+    { ...panel('th-04','พุ่งชนเพลิง','ยมบาทน้อยรวบพลังไฟรอบตัว แล้วพุ่งเข้าชนพี่ใหญ่เต็มแรง'),
+      en:{ title:'Flame Charge', line:'Yama gathers the flames around him and charges straight into his elder brother with all his might.' } },
+    { ...panel('th-05','พี่ใหญ่ยอมรับ','พี่ใหญ่ยอมรับความแข็งแกร่งของน้อง ยมบาทน้อยที่สามารถควบคุมพลังพุ่งชนเพลิงได้แล้ว'),
+      en:{ title:'The Elder Brother’s Approval', line:'Yomathat acknowledges the strength of his younger brother Yama, who can now control Flame Charge.' } },
   ]},
   asia: { title:'โซน 2 · เพื่อคนที่ปกป้องเรา', reward:'rage', pages:[
     panel('asia-01','โจมตีทีเผลอ','บอสบูรพาใกล้หมดแรง แต่แอบปล่อยท่าไม้ตายใส่ยมบาทน้อยในจังหวะที่ไม่ทันระวัง\nเหลียนกัง: "ข้าเตือนแล้วว่ายังมีอีกหนึ่งท่า สนามรบไม่เคยมีเวลาให้ใครตั้งตัว"'),
@@ -79,6 +85,28 @@ const localizeStory = story => (story && getLang() === 'en' && (story.en || stor
   ? { ...story, title:story.en?.title || story.title, pages:story.pages.map(p => (p.en ? { ...p, ...p.en } : p)) } : story;
 export const storyOf = key => localizeStory(storyOfThai(key));
 const storyOfThai = key => STORY[key] || Z1_STORIES[key] || (key === TEAM_MOVE_UNLOCK ? teamMoveUnlockStory() : key === 'asia-big-fire-unlock' ? bigFireUnlockStory() : null) || SIGNAL_STORIES[key] || (key.startsWith('mrun-') && MERCHANT_STORIES[key.slice(5)] ? {compact:true,title:'พ่อค้าควันทองตามมาถึงแล้ว',pages:[{image:'img/merchant.webp',title:'พ่อค้าควันทอง',line:MERCHANT_STORIES[key.slice(5)]}]} : null) || WEAPON_STORY[key] || bossGuideStory(key);
+// MN1a: only single-character pages. A crew cutscene or a painted scene stays in the comic.
+const portraitActors = new Map([
+  ['img/crew-kan-profile.webp', 'kan'],
+  [BOAT_ART.portrait, 'boatman'],
+  ['img/merchant.webp', 'merchant'],
+]);
+export function storyTalkLines(story) {
+  if (story.pages.length !== 1) return null;
+  const { image, line } = story.pages[0];
+  const actor = portraitActors.get(image);
+  if (!actor) return null;
+  return line.split('\n').filter(Boolean).map(row => {
+    const [prefix, ...rest] = row.split(':');
+    const name = rest.length ? prefix.trim() : '';
+    const who = /^(บรรยาย|Narrator)$/.test(name) ? '' : name;
+    const speaker = /^(ยามา|ยมบาทน้อย|Yama)$/.test(who) ? 'hero' : 'npc';
+    const npc = /^(นิรา|Nira)$/.test(who) ? 'nira' : actor;
+    const text = rest.length ? rest.join(':').trim().replace(/^"(.*)"$/, '$1') : row;
+    return { who, text, speaker, npc, profile:npc === actor ? image : null };
+  });
+}
+
 // Z1-EVENTS: the window shown in the middle of the border boss fight (owner: "หน้าต่างแจ้งเตือน ยามาได้ท่าไม้ตายใหม่"). Name and text are the ability's own.
 const teamMoveUnlockStory = () => ({ title:'ยามาได้ท่าไม้ตายใหม่', pages:[{ image:'img/z1-events/cut-guard-joins-th.webp', fallback:'⚔️',
   title:ABILITY_REWARDS.teamJudgment.name, line:`${ABILITY_REWARDS.teamJudgment.text}\nใช้ท่านี้ปิดฉากบอสชายแดน` }] });

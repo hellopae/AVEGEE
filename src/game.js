@@ -385,6 +385,13 @@ function migrateZ1Events(g, d) {
   if (active) g.refreshZoneEvents('th');
 }
 
+// EV4: page 3 already reveals the code. Preserve both flags and consume any old pending popup without saving mid-restore.
+function recordSitaClue(g) {
+  g.notices = g.notices.filter(id => id !== 'sita-phantom');
+  g.storySeen['notice:sita-phantom'] = true;
+  if (!(g.journalNotes ||= []).includes(SITA.journal)) g.journalNotes.push(SITA.journal);
+}
+
 function mkCaseSoul(c) {
   const soul = {
     id: SEQ++, case: c.k, kind: c.kind, who: c.who, name: c.name, sex: c.sex,
@@ -831,11 +838,11 @@ const API = {
     this.queueBuildOpenNotices(previouslyLocked);
   },
 
-  /** Z1-EVENTS notice windows (case 5 nurse ledger, case 12 Sita arrival / Hanuman / PHANTOM-404). Persisted, shown once each by ui.js. */
+  /** Z1-EVENTS notice windows (case 5 nurse ledger, case 12 Sita arrival / Hanuman). Persisted, shown once each by ui.js. */
   queueNotice(id) { if (!this.notices.includes(id) && !this.storySeen[`notice:${id}`]) this.notices.push(id); },
   ackNotice(id) {
     this.notices = this.notices.filter(n => n !== id); this.storySeen[`notice:${id}`] = true;
-    if (id === 'sita-phantom' && !(this.journalNotes ||= []).includes(SITA.journal)) this.journalNotes.push(SITA.journal);
+    if (id === 'sita-phantom') recordSitaClue(this);
     if (id === 'z2-ape-phantom' && !(this.journalNotes ||= []).includes(Z2_JOURNAL.phantom2)) this.journalNotes.push(Z2_JOURNAL.phantom2);
     if (id === GATE.arriveNotice) this.queueStory('z2-guanyu-open');   // T5'/4 (NG-1): the button leads into the scene, then the fight
     if (id === Z4A_ZONE4.giftNotice) this.setOutfit(Z4A_ZONE4.outfit);   // T8a/3: "the robes change over automatically when you press Understood"
@@ -5482,7 +5489,7 @@ const API = {
       }
     }
     if (next?.key === 'deva-asia') this.completeDevaArrival();
-    if (next?.key === 'sita-phantom') this.queueNotice('sita-phantom');
+    if (next?.key === 'sita-phantom') recordSitaClue(this);
     if (next?.key === 'boss-guide-th-praise') this.queueNotice(YOMATHAT.waitNotice);   // T5'/2 (NY-1): he waits at the harbor
     if (next?.key === 'boss-guide-th-welcome') this.queueNotice(YOMATHAT.joinNotice);
     if (next?.key === GATE.giftStory) { this.queueNotice(GATE.flameNotice); unlockSummoner(this, 'yomathat'); this.save(); }   // NY-4 says it, so no second "new helper" window   // T5'/5 (NY-4, D4; NY-3 is the grant receipt of boss-guides.js): he leaves the team and leaves a flame (the grant + outfit come from boss-guides.js)   // T5'/2 (NY-2): he is in the team
@@ -6787,6 +6794,7 @@ API.restore = function (d) {
   this.storyCaseDone = { ...(d.storyCaseDone || {}) }; this.notices = [...(d.notices || [])];
   this.kinSeen = { ...(d.kinSeen || {}) }; this.kinDone = structuredClone(d.kinDone || {}); this.apeVerdict = d.apeVerdict || null;
   this.journalNotes = [...(d.journalNotes || [])]; this.sitaChoice = SITA_OLD_CHOICE[d.sitaChoice] || d.sitaChoice || null; this.wanthongPath = d.wanthongPath || null; this.guanyuEarned = !!d.guanyuEarned; this.home67 = d.home67 || null; this.lupin = d.lupin ? { ...d.lupin } : null; this.home67Joined = !!d.home67Joined; this.boatman = d.boatman || null; ensureBoatman(this); this.guardReserve = d.guardReserve || null;
+  if (this.notices.includes('sita-phantom')) recordSitaClue(this);
   migrateZ1Events(this, d);
   // T4: Magic Lamp state. A save from before it has none; one that already passed Sita's case gets the lamp it would have been given (and the window that says so)
   this.magic = d.magic ? structuredClone(d.magic) : freshMagic(); ensureMagic(this);

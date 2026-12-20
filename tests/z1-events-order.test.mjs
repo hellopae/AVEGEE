@@ -181,9 +181,11 @@ test('full run: case 0 -> 15 in the owner\'s order, nothing early, nothing twice
   assert.deepEqual(g.storyQueue.map(p => p.key).filter(k => k.startsWith('sita-')), ['sita-hanuman-win', 'sita-phantom', 'sita-lamp', 'sita-return-hold'], 'T4: the lamp comes after the PHANTOM-404 scene and before Sita goes home');
   assert.equal(g.magic.lamp.owned, false, 'no lamp before its scene');
   assert.deepEqual(drainStories(g).filter(k => k.startsWith('sita-')), ['sita-hanuman-win', 'sita-phantom', 'sita-lamp', 'sita-return-hold']);
-  assert.deepEqual(nt(g), ['sita-phantom', 'lamp-received']);   assert.match(NOTICES['sita-phantom'].text, /\[PHANTOM-404\]/);   // FB3-T5: the Mirror Tower opens with the lamp - its own window follows
+  assert.deepEqual(nt(g), ['lamp-received']);
+  assert.equal(NOTICES['sita-phantom'], undefined);
+  assert.ok(g.storySeen['sita-phantom'] && g.storySeen['notice:sita-phantom']);
   assert.equal(g.magic.lamp.owned, true); assert.deepEqual(g.magic.lamp.slots.slice(0, 1), ['hanuman']);
-  g.ackNotice('sita-phantom'); assert.deepEqual(g.journalNotes, [SITA.journal]);
+  assert.deepEqual(g.journalNotes, [SITA.journal]);
   // ---- case 13 = Lady Wanthong (T5'/1) -> Khun Phaen (the fight) -> Kuman Thong
   g.ensureStoryCase(); assert.equal(g.storyCaseOwed(), 'wanthong'); assert.equal(g.queue[0].case, 'wanthong'); assert.equal(g.queue[0].sp, 'soul-wanthong-th');
   assert.ok(g.notices.includes('z1-wanthong-arrive')); g.ackNotice('z1-wanthong-arrive');

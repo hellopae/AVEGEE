@@ -42,7 +42,7 @@ test('EV10: Khun Phaen climbs onto the open-air dais - the owner\'s speech (one 
     for (const st of [open, win]) for (const pg of st.pages) for (const bad of ['ประตู', 'ถีบ', 'โถง', 'บานกระแทก', 'พระนาง'])
       assert.ok(!pg.line.replace('ประตูสวรรค์', '').includes(bad), `"${bad}" is gone from ${path}: ${pg.line.slice(0, 60)}`);
   }
-  assert.ok(storyOf('z1-khunphaen-win-free').pages[1].line.includes('ผมบันทึกตามที่นางขอครับ') && storyOf('z1-khunphaen-open-punish').pages[1].line.includes('เพราะเกลียดนางวันทอง'), 'D2 (Reese): she is "นาง", never "พระนาง"');
+  assert.ok(storyOf('z1-khunphaen-win-free').pages[1].line.includes('ผมบันทึกตามที่นางขอครับ') && storyOf('z1-khunphaen-open-punish').pages[1].line.includes('เพราะเหตุผลส่วนตัว'), 'D2 (Reese): she is "นาง", never "พระนาง"');
   assert.ok(!read('src/z1-wanthong.js').includes('khunTail'), 'D1: no path-specific tail on the speech');
 });
 

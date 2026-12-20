@@ -45,7 +45,7 @@ test('the lamp rule in words: once per helper, 3 turns in the team, recharge at 
   assert.match(LAMP_TEXT['bag.note'].th, /เรียกได้ตนละ 1 ครั้ง/); assert.match(LAMP_TEXT['notice.received.text'].th, /เรียกได้ตนละ 1 ครั้ง อยู่ในทีม 3 ตา/);
   assert.equal(LAMP_TEXT['bag.movesLeft'], undefined);
   assert.doesNotMatch(Object.values(LAMP_TEXT).map(r => r.th + r.en).join(' '), /เรียก\S* ?(ได้ )?(ตนละ )?3 ครั้ง|called 3 times|called all 3|Calls left|n\/3/);
-  assert.ok(!/เรียกเขามาสามครั้ง/.test(src('src/z1-events.js')) && src('src/z1-events.js').includes('เรียกเขามาครั้งเดียวมันก็ริบ'));
+  assert.doesNotMatch(src('src/z1-events.js'), /เรียกเขามาสามครั้ง|เรียกเขามาครั้งเดียวมันก็ริบ/); // MN1b cuts Kan’s first line.
 });
 
 test('Rae R2 wording, checked item by item (ก ข ค ช ซ ฌ ญ ฎ ฏ ฉ)', () => {
