@@ -112,7 +112,7 @@ test('all 36 regional rooms draw their new background and allow service, trainin
 });
 
 test('CR2 Thai rooms snap prop clicks onto the floor and paint soul names above the front rail', async () => {
-  for (const key of ['dab','krajok','sawan','lokan','sala']) {
+  for (const key of ['dab','krajok','sawan','lokan','sala','ngiw']) {
     const {config,room,paints} = await fixture(key,'th');
     try {
       await new Promise(resolve=>setImmediate(resolve));
@@ -124,8 +124,44 @@ test('CR2 Thai rooms snap prop clicks onto the floor and paint soul names above 
       room.st = {slots:[{soul:{id:1,who:'สาย',sp:7},intensity:1,progress:0,need:10}]};
       paints.length = 0;
       room.tick(0);
-      const front = paints.findIndex(path=>path?.includes(`th-${key}-front-v1.webp?v=cr2-`));
+      const revision = key === 'ngiw' ? 'fb5c7' : 'cr2';
+      const front = paints.findIndex(path=>path?.includes(`th-${key}-front-v1.webp?v=${revision}-`));
       assert.ok(front>0 && paints.indexOf('สาย')>front,key);
     } finally { room.destroy(); }
   }
+});
+
+test('NG1 Yama stops at the thorn stump, can walk around it and changes depth across its base', async () => {
+  const {room,paints} = await fixture('ngiw','th');
+  try {
+    await new Promise(resolve=>setImmediate(resolve));
+    function move(x,y) {
+      room.walkTo(x,y);
+      for (let i=0;i<100 && room.pos()[2]!=null;i++) room.tick(50);
+    }
+    function checkDepth(behind) {
+      paints.length=0;
+      room.tick(0);
+      // The fixture loads room art only. Yama draws the crown fallback.
+      const hero=paints.indexOf('👑');
+      const trunk=paints.findIndex(src=>src?.includes('th-ngiw-thorns-'));
+      const front=paints.findIndex(src=>src?.includes('th-ngiw-front-'));
+      assert.ok(hero>=0 && trunk>=0 && front>Math.max(hero,trunk),JSON.stringify(paints));
+      assert.equal(hero<trunk,behind);
+    }
+    move(.5,.68);
+    move(.68,.53);
+    move(.79,.53);
+    move(.79,.66);
+    const [x,y]=room.pos();
+    assert.ok(Math.abs(x-.79)<.008 && y>.56 && y<.58,String(room.pos()));
+    checkDepth(true);
+    move(.79,.53);
+    move(.69,.53);
+    move(.69,.68);
+    move(.79,.68);
+    move(.79,.63);
+    assert.ok(Math.hypot(room.pos()[0]-.79,room.pos()[1]-.63)<.009);
+    checkDepth(false);
+  } finally { room.destroy(); }
 });

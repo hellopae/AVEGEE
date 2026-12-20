@@ -274,6 +274,7 @@ const ROOM_FOREGROUNDS = {
 
 const FRONT_CACHE = { default:'?v=sl1-20261210', [TH_CANTEEN_BG]:'?v=ct1-20261217', [TH_LAN_BG]:'?v=sl5-20261216', [TH_KRATA_BG]:'?v=sl3-20261210', [TH_TARANG_BG]:'?v=sl4-20261212',
   ...Object.fromEntries(Object.keys(TH_TERRACES).map(src=>[src,'?v=cr2-20261218'])),
+  'img/rooms-wide/th-ngiw.webp':'?v=fb5c7-20261220',
 };
 const RED_TREE = 'img/theme-v4/town-tree-red-th-v1.webp';
 const CLIFF_TREE = 'img/map-zone1/v7r/sprites/pilot-red-tree-00.webp';
