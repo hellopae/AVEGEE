@@ -131,6 +131,7 @@ export function createAssetQueue(load, lanes = 3, ready = new Set()) {
 
 // Keep logical asset paths in resolvers and use the same HTTP URL for preloads and direct image requests.
 const IMAGE_REVISIONS = [
+  [/^img\/(?:z1-events\/cut-sita-phantom-ledger-th|story-th-04)\.webp$/, 'fb5c6'],
   [/^img\/(?:ko-pose-v1\/foes\/)?mob-(?:tanee|krahang|pop)\.webp$/, 'fb5c5'],
   [/^img\/foe-combat-v1\/mob-(?:tanee|krahang|pop)\/(?:attack|group|heavy|ko)\.webp$/, 'fb5c5'],
   [/^img\/enemy-walk-vertical\/mob-(?:tanee|krahang)\.webp$/, 'fb5c5'],
