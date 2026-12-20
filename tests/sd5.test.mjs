@@ -19,7 +19,7 @@ const near = (a,b) => assert.ok(Math.abs(a-b)<1e-6, a+' vs '+b);
 
 test('SD5 sprites and gift plus only the two SD7 Kuman Thong illustrations ship under revised URLs',()=>{
   const illustrations = new Map([
-    ['z1-events/cut-khunphaen-gift-th.webp','sd5'],
+    ['z1-events/cut-khunphaen-gift-th.webp','fb5-ev9c'],
     ['summon/cut-kuman-golden-aegis.webp','sd7'],
     ['summon/kuman-thong-icon.webp','sd7'],
   ]);
@@ -32,7 +32,9 @@ test('SD5 sprites and gift plus only the two SD7 Kuman Thong illustrations ship 
     for (const p of paths) {
       const path = 'img/'+p;
       const revision = dir === 'sd1' ? 'sd5' : illustrations.get(p);
-      assert.equal(read(path).equals(read(prefix+path)),!!revision,path);
+      const source = revision === 'fb5-ev9c' ? 'art-src/fb5-w1/cut-khunphaen-gift-th.webp' : prefix+path;
+      assert.equal(read(path).equals(read(source)),!!revision,path);
+      if (revision === 'fb5-ev9c') assert.ok(!read(path).equals(read(prefix+path)));
       assert.equal(revisedImageUrl(path),revision ? path+'?v='+revision : path,path);
     }
   }

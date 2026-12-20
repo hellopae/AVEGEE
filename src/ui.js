@@ -2953,7 +2953,7 @@ function arena(title, foe, hp, act, closable, fx, helper, controls = '', squad =
   // I1-B ข้อ 3 — ต้นเหตุ "ยมฯ หันซ้ายหลังโจมตีธรรมดา": class .atk ตัดการพลิก scaleX(-1) ของท่ายืน (index.html: .fig.you.atk img{transform:scaleX(1)})
   // ซึ่งตั้งไว้สำหรับรูปท่าฟาด hero-yama-atk ที่วาดหันขวา — แต่ตอนฟันดาบธรรมดา youImg คือ "ท่ายืน" (แอนิเมชันดาบวาดบน canvas ทับ 580ms)
   // พอ canvas หายท่ายืนโผล่กลับมาโดยไม่ถูกพลิกค้างจนจบเทิร์น (~2 วิ) = หันซ้าย · ฟันดาบธรรมดาจึงห้ามใส่ .atk (ดู tests/i1b-yama-facing.test.mjs)
-  const castFireOn = usingAtk && isYamaCastFire(fx) && castFireReady(battleHeroStyle());   // T2b: Yama's own fireball uses the open-palm cast sheet (drawn on a canvas over the standing picture, like the sword idle); not loaded = the old pose
+  const castFireOn = usingAtk && isYamaCastFire(fx) && castFireReady(battleHeroStyle(), g.weapons?.equipped);   // T2b: Yama's own fireball uses the open-palm cast sheet (drawn on a canvas over the standing picture, like the sword idle); not loaded = the old pose
   const neutralCast = usingAtk && powerVisual(fx?.action || fx?.key)?.cast === 'neutral';
   const youImg = hurtNow ? heroCry() : usingAtk ? (isYamaSwordAttack(fx) || neutralCast || castFireOn ? heroFace() : heroAtk())
     : showRage ? (rageArtSrc(battleHeroStyle()) || ragePoseSrc(battleHeroStyle()) || heroAtk()) : heroFace();
@@ -4033,18 +4033,30 @@ function openStoryNotice(id) {
   pauseForDlg();
   let detail = false;
   if (n.en && getLang() === 'en') n = { ...n, ...n.en };   // T4: notices that carry an English block (R1 A / R2 A) show it
+  if (id === 'lamp-helper-kumanthong' && g.notices[1] === 'weapon-fafuen-received')
+    n = { ...n, openLamp:false, button:getLang() === 'en' ? 'Next' : 'ถัดไป' };
   const buildingArt = n.building && artUrl(`st-${n.building}`, 'webp');
   const relative = g.zone === 'asia' && id.startsWith('kin-') ? Z2_KIN_BY_KEY[id.slice(4)] : null;
   const paint = () => {
     const speaker = detail && relative
       ? relative.crew === 'guard' ? GUAN_YU_ART.portrait : artUrl(`crew-${relative.crew}-profile`, 'webp', 'asia')
       : '';
-    modal(`<div class="event-alert-main z1-notice"><h2>${esc(n.title)}</h2><div class="story-notice-text">
+    modal(`<div class="event-alert-main z1-notice">
+      ${n.openWeapons ? `<button class="modal-corner-close" data-close aria-label="${esc(t('common.close'))}">${CLOSE_IMG}</button>` : ''}
+      <h2${n.openWeapons ? ' style="padding-inline:40px"' : ''}>${esc(n.title)}</h2><div class="story-notice-text">
       ${speaker ? `<img src="${esc(speaker)}" alt="" onerror="this.remove()">` : ''}<p>${esc(detail ? n.detail : n.text)}</p></div>
       ${n.art ? `<img class="event-alert-foe" src="${esc(revisedImageUrl(n.art))}" alt="" onerror="this.remove()">` : ''}
       ${buildingArt ? `<img class="event-alert-foe" data-notice-building="${esc(n.building)}" src="${esc(revisedImageUrl(buildingArt))}" alt="${esc(STATIONS.find(st => st.k === n.building)?.name || '')}" onerror="this.remove()">` : ''}
-      <div class="event-alert-actions"><button class="gold" data-notice-ok>${esc(detail || !n.detail ? (detail ? 'ปิด' : n.button) : n.button)}</button></div></div>`, d => {
+      <div class="event-alert-actions">${n.openWeapons ? `<button data-close>${esc(t('common.close'))}</button>` : ''}<button class="gold" data-notice-ok>${esc(detail || !n.detail ? (detail ? 'ปิด' : n.button) : n.button)}</button></div></div>`, d => {
+      const generation = dlgGen;
       d.querySelector('[data-notice-ok]').onclick = () => {
+        if (!dlg.open || generation !== dlgGen) return;
+        if (n.openWeapons) {
+          g.ackNotice(id);
+          onDlgClose(() => { bagSection = 'weapons'; openBag(); });
+          dlg.close();
+          return;
+        }
         if (n.detail && !detail) { detail = true; paint(); return; }
         g.ackNotice(id); dlg.close(); setTimeout(() => g.onChange(), 0);
         if (n.openLamp) setTimeout(() => { bagSection = 'lamp'; lampPickSlot = null; openBag(); }, 80);   // T4: "ดูตะเกียง" opens the bag's lamp tab
@@ -4755,7 +4767,7 @@ function openBattle(after) {
         const hitDelay = leadInMs(recipe, contact), fireExtra = fireTurnExtra(k, recipe, cutMs);
         const impactAt = COMBAT_SKILLS[k] ? null : impactIn(cueKindFor('you', k), fireExtra);
         // T2b: Yama's own fireball - the open-palm cast sheet is on screen (castFireReady): the charge sits on the palm of frame 2, the ball leaves the palm of frame 3
-        const yamaId = b.actorId || 'you', cast = isYamaCastFire(fxNow) && !dash && yamaId === 'you' && castFireReady(battleHeroStyle()) ? castFirePalmOf(battleHeroStyle()) : null;
+        const yamaId = b.actorId || 'you', cast = isYamaCastFire(fxNow) && !dash && yamaId === 'you' && castFireReady(battleHeroStyle(), g.weapons?.equipped) ? castFirePalmOf(battleHeroStyle()) : null;
         plays.push({ recipe, src, targets, side:'foe', opts:{ weapon:k === 'atk' ? g.weapons?.equipped : null, crit:d.crit, skill:COMBAT_SKILLS[k] ? k : null, ...(cast ? { palm:cast } : {}) }, srcLive:liveAlly(cast ? 'you' : srcKey), ...(dash ? {numberDelay:0} : {}), delay:dash || COMBAT_SKILLS[k] ? 0 : extraDelay + hitDelay, impactAt });
         const castIn = camera.stageEl() && impactAt != null ? Math.max(0, impactAt / (camera.timeScale || 1) - RECIPE_META[recipe].hit) : extraDelay + hitDelay;   // ms from now to the start of the charge
         if (cast) castFireStart(Date.now() + castIn);   // the sheet starts with the charge: frames 0-2 = FIRE_CHARGE_MS, frame 3 = the release
@@ -5486,15 +5498,15 @@ function openBattle(after) {
         clearTimeout(farewellTimer); farewellTimer = setTimeout(() => { if (g.battle === b && dlg.open && !phase) paint(); }, left + 40);
       } }
     swordImage(battleHeroStyle(), g.weapons?.equipped);
-    prepareCastFire(battleHeroStyle());   // T2b: only the outfit Yama wears now (the other three sheets are never fetched)
-    if (phase === 'you' && isYamaCastFire(fxNow) && castFireLive(battleHeroStyle())) {
-      mountBattleCastFire(stage, battleHeroStyle(), { rectOf:camera.rectOf, reduced:castReduced(), onDone:() => mountBattleSwordIdle(stage, battleHeroStyle(), camera.rectOf) });
+    prepareCastFire(battleHeroStyle(), g.weapons?.equipped);   // T2b: only the outfit Yama wears now (the other three sheets are never fetched)
+    if (phase === 'you' && isYamaCastFire(fxNow) && castFireLive(battleHeroStyle(), Date.now(), g.weapons?.equipped)) {
+      mountBattleCastFire(stage, battleHeroStyle(), { weapon:g.weapons?.equipped, rectOf:camera.rectOf, reduced:castReduced(), onDone:() => mountBattleSwordIdle(stage, battleHeroStyle(), camera.rectOf, g.weapons?.equipped) });
     }
     else if (phase === 'you' && isYamaSwordAttack(fxNow)) {
       const rate = dash?.stop?.ally.combo ? swordContactMs(SWORD_FRAME_MS) / contactMs.judgment : 1;
       mountBattleSword(stage, battleHeroStyle(), dash?.poseAt || phaseAt, g.weapons?.equipped, rate, camera.rectOf);   // BT5: always the camera-at-rest rect (was: combo only) so the slash is not zoom x bigger than the standing picture
     }
-    else mountBattleSwordIdle(stage, battleHeroStyle(), camera.rectOf);   // FB2-v2: was `!phase && !b.over` — while a teammate acted / the enemy struck / the fight was over, Yama fell back to the small standing-with-book picture
+    else mountBattleSwordIdle(stage, battleHeroStyle(), camera.rectOf, g.weapons?.equipped);   // FB2-v2: was `!phase && !b.over` — while a teammate acted / the enemy struck / the fight was over, Yama fell back to the small standing-with-book picture
     // ชื่อฉากตัวทองล้วน ตามแบบ — ตัดอีโมจิ/สัญลักษณ์นำหน้าออก (⚠️ ฯลฯ)
     const sceneTitle = stage.querySelector('.ttl');
     if (sceneTitle) sceneTitle.textContent = sceneTitle.textContent.replace(/^[^\p{L}\p{N}]+/u, '');
@@ -5675,7 +5687,7 @@ function openBattle(after) {
         entries.push({root,key:atlasKey,frameHeights,face:teamAtlasFace(atlasKey,mode),mode,startedAt:mode==='ko'?koSince(b,c.id):mode==='idle'?key.length*271:mode==='hurt'?flinchStart():(dash?.poseAt||phaseAt)});
       }
       if(koInfo.get('you')?.pose&&['fall','down'].includes(koInfo.get('you').phase))entries.push({root:stage.querySelector('.fig.you'),key:koInfo.get('you').key,mode:'ko',startedAt:koSince(b,'you')});
-      else if(phase==='foe'&&b.dmg?.you>0)entries.push({root:stage.querySelector('.fig.you'),key:`yama:${battleHeroStyle()}`,mode:'hurt',startedAt:flinchStart()});
+      else if(phase==='foe'&&b.dmg?.you>0)entries.push({root:stage.querySelector('.fig.you'),key:`yama:${battleHeroStyle()}`,weapon:g.weapons?.equipped,mode:'hurt',startedAt:flinchStart()});
       const attacker=b.dmg?.counterFoeId||(currentTurn?.side==='foe'?currentTurn.id:null);
       for(const root of stage.querySelectorAll('.fig.foe')){
         const image=root.querySelector('img:not(.fx)');
@@ -6196,7 +6208,7 @@ function openBattle(after) {
             if (g.battle) { finishWave(); paint(); if (g.battle.over) sfx(g.battle.over === 'win' ? 'win' : 'lose'); }
           }, nb.ultimate && !nb.ultimate.noCard ? foeTurnMs(nb, nb.dmg?.counterFoeId, ACTION_CUT_MS + 120) : 780);
         }, COUNTER_WAIT_MS);
-      }, (motionMs || Math.max(ACTION_CUT_MS,cutMs)) + 120 + (helperBefore ? 0 : fireTurnExtraFor(k, nb, cutMs) + (fireTurnExtraFor(k, nb, cutMs) && isYamaCastFire(fxNow) && !castReduced() && castFireReady(battleHeroStyle()) ? CAST_FIRE_TAIL_MS : 0)));   // T2b: the drawn cast ends 710 ms after the charge starts, 56 ms after the old turn did: the turn waits those last frames (<= 50 ms)
+      }, (motionMs || Math.max(ACTION_CUT_MS,cutMs)) + 120 + (helperBefore ? 0 : fireTurnExtraFor(k, nb, cutMs) + (fireTurnExtraFor(k, nb, cutMs) && isYamaCastFire(fxNow) && !castReduced() && castFireReady(battleHeroStyle(), g.weapons?.equipped) ? CAST_FIRE_TAIL_MS : 0)));   // T2b: the drawn cast ends 710 ms after the charge starts, 56 ms after the old turn did: the turn waits those last frames (<= 50 ms)
     };
     dlg.querySelectorAll('[data-execute]').forEach(el => el.onclick = () => executeCommand(el.dataset.execute, el.dataset.recipient || 'you'));
     const fin = dlg.querySelector('[data-fin]');
@@ -7072,7 +7084,7 @@ function weaponCards() {
       <b>${esc(t(`weapon.${id}.name`))}</b>
       <div class="bag-weapon-effects">${weaponEffectLines(id).map(line => `<small>${esc(line)}</small>`).join('')}</div>
       <div class="bag-equip-art">${weaponImg(id, 'loading="lazy"')}${owned ? '' : bagLock}</div>
-      <div class="bag-equip-actions">${owned ? comparison(id) : `<small>${esc(t('weapon.locked', { zone:zone.name.replace(/^โซน/, '') }))}</small>`}
+      <div class="bag-equip-actions">${owned ? comparison(id) : `<small>${esc(WEAPONS[id].source === 'event' ? t(`weapon.${id}.locked`) : t('weapon.locked', { zone:zone.name.replace(/^โซน/, '') }))}</small>`}
       ${on ? `<span class="bag-equipped">${esc(t('weapon.on'))}</span>` : owned ? `<button class="sm" data-bag-weapon="${id}">${esc(t('weapon.equip'))}</button>` : ''}</div>
     </article>`;
   }).join('');
@@ -8138,7 +8150,7 @@ function openStation(k, emergency = false, atPractice = false) {
     if (['dab','ngiw'].includes(sk)) {
       const intro=ov.querySelector('.mg-intro');intro.classList.add('sword-intro');
       const targets=g.trainingTargets(sk);
-      intro.innerHTML=`<div class="training-guide"><article><h3>1 · เลือกดาบ</h3><p>ใช้ดาบที่มีในกระเป๋า · ได้ดาบใหม่จากการประลองชายแดน</p><div class="training-weapons"></div></article><article><h3>2 · เลือกผู้ฝึก</h3><p>ชนะครั้งแรกในโซนเพิ่มพลังโจมตีปกติ 1 ขั้น · ชนะซ้ำได้ห่อเสบียง</p><div class="training-actors"></div></article><article><h3>3 · วิธีเล่น</h3><p>${sk==='ngiw'?'กดเมาส์ค้างแล้วลากผ่านท่อนไม้ที่ลอยขึ้นมา':'คลิกปุ่มสีหรือช่องบนลาน เมื่อโน้ตเข้าแถบทอง'}</p><div class="training-rule"><b>⚔ โดน 10 ครั้ง</b><span>ก่อนพลาด 10 ครั้ง</span></div><p>ฝึกได้ 2 ครั้งใน 100 วาระ · พัก 30 วาระหลังฝึก<br>เริ่มแล้วปิดเกมจะใช้สิทธิ์ 1 ครั้ง</p></article></div>`;
+      intro.innerHTML=`<div class="training-guide"><article><h3>1 · เลือกดาบ</h3><p>${esc(t('weapon.training'))}</p><div class="training-weapons"></div></article><article><h3>2 · เลือกผู้ฝึก</h3><p>ชนะครั้งแรกในโซนเพิ่มพลังโจมตีปกติ 1 ขั้น · ชนะซ้ำได้ห่อเสบียง</p><div class="training-actors"></div></article><article><h3>3 · วิธีเล่น</h3><p>${sk==='ngiw'?'กดเมาส์ค้างแล้วลากผ่านท่อนไม้ที่ลอยขึ้นมา':'คลิกปุ่มสีหรือช่องบนลาน เมื่อโน้ตเข้าแถบทอง'}</p><div class="training-rule"><b>⚔ โดน 10 ครั้ง</b><span>ก่อนพลาด 10 ครั้ง</span></div><p>ฝึกได้ 2 ครั้งใน 100 วาระ · พัก 30 วาระหลังฝึก<br>เริ่มแล้วปิดเกมจะใช้สิทธิ์ 1 ครั้ง</p></article></div>`;
       const weaponGrid=intro.querySelector('.training-weapons');
       for(const id of [null,...Object.keys(g.weapons?.owned || {}).filter(id=>g.weapons.owned[id])]){
         const b=document.createElement('button');b.type='button';b.className='training-choice';b.dataset.weapon=id || '';

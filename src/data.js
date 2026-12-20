@@ -1931,15 +1931,17 @@ export const CHALLENGE_REST_WAVE = 5;
  *  ตัวเลขตั้งต้นจาก Minnie (ช่วงต่ำ) แล้ว Toby จำลองสมดุล (output/Toby/2026-10-09-avegee-g3b.md)
  *  ชื่อ/คำอธิบาย/บทพูดอยู่ใน i18n (weapon.<id>.*, challenge.<zone>.*) */
 export const WEAPONS = {
-  fang:   { zone:'th',        atk:.20, effect:{ type:'burn',   chance:.15, pct:.05, turns:2, cap:8 } },
-  chain:  { zone:'asia',      atk:.25, effect:{ type:'crit',   bonus:.07 } },
-  cane:   { zone:'west',      atk:.20, effect:{ type:'drain',  pct:.08, cap:4 } },
-  trojan: { zone:'cyberhell', atk:.30, effect:{ type:'replay', chance:.10, ratio:.5 } },
+  fafuen: { source:'event', zone:'th', eventKey:'khunPhaen', atk:.10, effect:{ type:'crit', bonus:.03 } },
+  fang:   { source:'challenge', zone:'th',        atk:.20, effect:{ type:'burn',   chance:.15, pct:.05, turns:2, cap:8 } },
+  chain:  { source:'challenge', zone:'asia',      atk:.25, effect:{ type:'crit',   bonus:.07 } },
+  cane:   { source:'challenge', zone:'west',      atk:.20, effect:{ type:'drain',  pct:.08, cap:4 } },
+  trojan: { source:'challenge', zone:'cyberhell', atk:.30, effect:{ type:'replay', chance:.10, ratio:.5 } },
 };
 /** G4: ผลพิเศษของอาวุธ (ติดไฟ/คริเพิ่ม/ดูดเลือด/ฟันซ้ำ) เกิดแล้วต้องรอกี่เทิร์นถึงจะเกิดได้อีก · โบนัสฟาด +% ติดตัวตลอด
  *  นับต่อการต่อสู้ (battle.weaponCd) ไม่เซฟ · "เทิร์น" = ทุกคำสั่งที่ผู้เล่น/ทีมสั่งในศึก (จังหวะเดียวกับไฟลวก) */
 export const WEAPON_EFFECT_COOLDOWN = 3;
-export const WEAPON_OF_ZONE = Object.fromEntries(Object.entries(WEAPONS).map(([id, w]) => [w.zone, id]));
+export const CHALLENGE_WEAPON_IDS = Object.keys(WEAPONS).filter(id => WEAPONS[id].source === 'challenge');
+export const WEAPON_OF_ZONE = Object.fromEntries(CHALLENGE_WEAPON_IDS.map(id => [WEAPONS[id].zone, id]));
 /** เพดานรวมของฟาดปกติเมื่อถืออาวุธ: ต้องไม่เกิน 130% ของฟาดที่แรงที่สุดที่ไม่ถืออาวุธทำได้ในสภาพเดียวกัน (คริ ×1.7 · rage ×1.5) */
 export const WEAPON_STACK_CAP = 1.3;
 /** ประลองซ้ำหลังได้อาวุธแล้ว: เบี้ยกรรมครึ่งหนึ่งของรอบแรก · วัตถุดิบชายแดนกี่ชิ้น · ไม่ได้ EXP */

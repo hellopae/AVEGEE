@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createGame } from '../src/game.js';
 import { BATTLE, BOSS_NAMES, CHALLENGE_REPLAY, CHALLENGE_REST_WAVE, CHALLENGE_STAND, CHALLENGE_STORY_KEY, FRONTIER,
-  ITEMS, WEAPONS, WEAPON_STACK_CAP, ZONES, ZONE_EVENTS, challengeKeyOf } from '../src/data.js';
+  ITEMS, WEAPONS, CHALLENGE_WEAPON_IDS, WEAPON_STACK_CAP, ZONES, ZONE_EVENTS, challengeKeyOf } from '../src/data.js';
 import { WEAPON_ART_FILES, WEAPON_IDS, meleeSwing, weaponCutsceneSrc, weaponIconSrc, weaponOnHit, weaponSpriteSrc } from '../src/weapons.js';
 import { STORY, WEAPON_STORY, storyOf } from '../src/story.js';
 import { englishKeys, setLang, t } from '../src/i18n.js';
@@ -106,7 +106,7 @@ test('refreshZoneEvents ไม่เปิดการประลองเป�
 test('ชื่ออาวุธ 4 ชื่อไม่ชนชื่อเดิมในเกม และไม่ใช้คำต้องห้าม (Dracula)', () => {
   const src = fs.readdirSync('src').filter(f => f.endsWith('.js')).map(f => [f, fs.readFileSync(`src/${f}`, 'utf8')]);
   try {
-    for (const id of WEAPON_IDS) for (const lang of ['th', 'en']) {
+    for (const id of CHALLENGE_WEAPON_IDS) for (const lang of ['th', 'en']) {
       setLang(lang);
       const name = t(`weapon.${id}.name`);
       assert.notEqual(name, `weapon.${id}.name`, 'มีชื่อทั้งสองภาษา');
@@ -132,12 +132,12 @@ test('บทพูดบอส 4 สถานการณ์ × 4 โซน ม�
   } finally { setLang('th'); }
 });
 
-test('รายชื่อไฟล์ภาพที่ต้องวาด: 16 สไปรท์ฟัน (4 อาวุธ × 4 ชุด) + 4 ไอคอน + 4 คัตซีน ชื่อไม่ซ้ำ', () => {
-  assert.equal(WEAPON_ART_FILES.sprites.length, 16);
-  assert.equal(WEAPON_ART_FILES.icons.length, 4);
+test('รายชื่อไฟล์ภาพที่ต้องวาด: 20 สไปรท์ฟัน (5 อาวุธ × 4 ชุด) + 5 ไอคอน + 4 คัตซีน ชื่อไม่ซ้ำ', () => {
+  assert.equal(WEAPON_ART_FILES.sprites.length, 20);
+  assert.equal(WEAPON_ART_FILES.icons.length, 5);
   assert.equal(WEAPON_ART_FILES.cutscenes.length, 4);
   const all = [...WEAPON_ART_FILES.sprites, ...WEAPON_ART_FILES.icons, ...WEAPON_ART_FILES.cutscenes];
-  assert.equal(new Set(all).size, 24);
+  assert.equal(new Set(all).size, 29);
   assert.equal(weaponSpriteSrc('cane', 'west'), 'img/yama-sword-weapons/hero-yama-west-sword-cane.webp');
   assert.equal(weaponIconSrc('fang'), 'img/weapons/weapon-icon-fang.webp');
   assert.equal(weaponCutsceneSrc('trojan'), 'img/weapons/weapon-cutscene-trojan.webp');
@@ -436,7 +436,9 @@ test('คัตซีน/ไอคอน/สไปรท์: ไม่มีไ�
     assert.equal(weaponSheetFor('asia', null).src, swordSheet('asia').src);
   } finally { globalThis.Image = real; }
   // คัตซีนที่ไม่มีไฟล์: ยังมี fallback ใน story (renderStoryComic ใส่ภาพแทนเอง)
-  for (const id of WEAPON_IDS) assert.ok(WEAPON_STORY[`weapon-${id}`].pages[0].fallback);
+  assert.deepEqual(CHALLENGE_WEAPON_IDS, ['fang','chain','cane','trojan']);
+  assert.equal(WEAPON_STORY['weapon-fafuen'], undefined);
+  for (const id of CHALLENGE_WEAPON_IDS) assert.ok(WEAPON_STORY[`weapon-${id}`].pages[0].fallback);
 });
 
 // ---------------------------------------------------------------- เซฟ

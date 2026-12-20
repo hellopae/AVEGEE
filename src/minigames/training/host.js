@@ -58,8 +58,8 @@ export function runTraining(host, { station, session, paused, alive, onResult, o
     if (swordCanvas) {
       const ctx = swordCanvas.getContext('2d'); ctx.clearRect(0, 0, swordCanvas.width, swordCanvas.height);
       const elapsed = (v.time - swordAt) * 1000;
-      if(elapsed>=0 && elapsed<SWORD_DURATION_MS)drawYamaSword(ctx,heroStyle,145,230,175,elapsed);
-      else if(!drawYamaSwordIdle(ctx,heroStyle,145,230,175,v.time*1000))drawYamaSword(ctx,heroStyle,145,230,175,0);
+      if(elapsed>=0 && elapsed<SWORD_DURATION_MS)drawYamaSword(ctx,heroStyle,145,230,175,elapsed,1,weapon());
+      else if(!drawYamaSwordIdle(ctx,heroStyle,145,230,175,v.time*1000,1,weapon()))drawYamaSword(ctx,heroStyle,145,230,175,0,1,weapon());
     }
     action.disabled = cool.disabled = pause;
     gauge.value = v.kind === 'fire' ? v.heat : v.kind === 'stone' ? v.lift : v.green ? 100 : 0;

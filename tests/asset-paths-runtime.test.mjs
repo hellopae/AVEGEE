@@ -117,6 +117,7 @@ const { zoneAssets, revisedImageUrl } = await import('../src/asset-preload.js');
 const { townStartupAssets } = await import('../src/town-startup.js');
 const { useLocalAtlas } = await import('../src/town-local-atlas.js');
 const { weaponSpriteSrc, WEAPON_IDS } = await import('../src/weapons.js');
+const { castFireSrc } = await import('../src/yama-cast-fire.js');
 const { yamaAnimationSrc, yamaPoseSrc } = await import('../src/yama-animation.js');
 const { swordSheet } = await import('../src/yama-sword.js');
 const { SKILL_ICONS } = await import('../src/combat-skill-assets.js');
@@ -195,6 +196,8 @@ for (const zone of ZONES) {
     requirePath(yamaAnimationSrc(zone, mode), 'Yama frame fallback');
   }
   for (const pose of ['book', 'combat', 'tea']) requirePath(yamaPoseSrc(zone, pose), 'Yama pose atlas');
+  requirePath(yamaPoseSrc(zone, 'combat', 'fafuen'), 'Fa Fuen idle and hurt');
+  requirePath(castFireSrc(zone, 'fafuen'), 'Fa Fuen cast');
   for (const weapon of WEAPON_IDS) requirePath(weaponSpriteSrc(weapon, zone), 'weapon sheet');
   requirePath(swordSheet(zone).src, 'base sword fallback');
 }

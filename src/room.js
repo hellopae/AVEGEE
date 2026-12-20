@@ -1261,7 +1261,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       const moving = !sitting && !swinging && simClock - movedSim < WALK_GRACE_MS;
       const heroH = U * HERO_H;
       if (swinging && ['dab','ngiw'].includes(def.k) && drawYamaSword(ctx, g.outfit || g.zone, px(P.x), py(P.y), heroH,
-          SWORD_DURATION_MS - (g.swingUntil - Date.now()), P.face)) return;
+          SWORD_DURATION_MS - (g.swingUntil - Date.now()), P.face, g.weapons?.equipped)) return;
       if (!(!sitting && !swinging && drawHeroWalk(ctx, px(P.x), py(P.y), heroH, moving ? walkDrawDistance(walkDist, heroH) : 0, P.face, direction, moving))) {
         const gait = Math.floor(t / 180) % 4;
         const hop = moving && gait % 2 ? U * 0.010 : 0;

@@ -87,7 +87,7 @@ export function recipeFor(action, opts = {}) {
 }
 
 /** Weapon id (fang/chain/cane/trojan) -> slash colour set. Texture key suffix of fx-slash-arc-*. */
-export const WEAPON_SLASH = Object.freeze({ fang:'ember', chain:'white', cane:'crimson', trojan:'cyan' });
+export const WEAPON_SLASH = Object.freeze({ fafuen:'white', fang:'ember', chain:'white', cane:'crimson', trojan:'cyan' });
 export const slashColorOf = weapon => WEAPON_SLASH[weapon] || 'white';
 
 /** Every action key the battle can issue, for the "all moves covered" test. */

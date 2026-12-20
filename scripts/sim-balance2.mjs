@@ -7,7 +7,7 @@ import { createGame } from '../src/game.js';
 import { BATTLE, LEVELS, ZONE_EVENTS, TRAINING_RULES } from '../src/data.js';
 import { actorFromLegacy, syncRoster } from '../src/roster.js';
 import { yamaSkillRemaining } from '../src/yama-cooldown.js';
-import { receiveLamp, summonWhy } from '../src/lamp.js';
+import { receiveLamp, summonWhy, unlockSummoner } from '../src/lamp.js';
 import { COMBAT_SKILLS, recordSkillTraining, skillForActor } from '../src/combat-skills.js';
 export const zones = ['th','asia','west','cyberhell'];
 export const teamOrder = ['taan','nira','guard','dam','plerng','boon'];
@@ -25,7 +25,7 @@ export function scenarios() {
   }
   return cases;
 }
-export function setup({zone,size,kind,encounter,eventKey,moves,fullBreach=false,team,level,teamJudgment,signalChoice='rush'}) {
+export function setup({zone,size,kind,weapon,afterWanthong,encounter,eventKey,moves,fullBreach=false,team,level,teamJudgment,signalChoice='rush'}) {
   const g=createGame();g.save=()=>true;g.onChange=()=>{};g.zone=zone;
   const index=zones.indexOf(zone),kinds=team || teamOrder.slice(0,size-1);
   g.bossCleared=Object.fromEntries(zones.slice(0,index).map(z=>[z,true]));
@@ -51,7 +51,16 @@ export function setup({zone,size,kind,encounter,eventKey,moves,fullBreach=false,
       record.exp += TRAINING_RULES.rewards.find(reward=>reward.score===score).exp;
     }
   }
-  if(kind==='frontier')g.startFrontierBattle({kindIdx:0,level:1,id:'balance2'});
+  if(weapon) { g.weapons.owned[weapon]=true; g.weapons.equipped=weapon; }
+  if(afterWanthong) {
+    g.zoneCases.th=kind==='boss'?15:13;
+    Object.assign(g.zoneEvents.th,{frontierBreach:'cleared',sitaHanuman:'cleared',khunPhaen:'cleared'});
+    receiveLamp(g); unlockSummoner(g,'kumanthong');
+    g.abilities.bigFire=true;
+    if(zone==='asia')g.abilities.flameCharge=true;
+  }
+  if(kind==='challenge')g.startChallenge();
+  else if(kind==='frontier')g.startFrontierBattle({kindIdx:0,level:1,id:'balance2'});
   // T1b: the ordinary single foes - a wandering ghost of the zone's own pool (`mob`) and a resisting spirit at the court (`soul`, 'deserved' 3-6 = HP 54-108 before the zone factor)
   else if(kind==='mob'){const pool=g.zoneDef().mobs;g.mobs.push({id:'sim-mob',x:0,y:0,hp:3,kind:pool[Math.floor(Math.random()*pool.length)]});const ga=g.guardActive;g.guardActive=()=>false;try{g.startMobBattle(g.mobs.length-1);}finally{g.guardActive=ga;}}   // the gate keeper's watch only blocks mobs on the map, not the fight itself
   else if(kind==='soul')g.startBattle({id:900,who:'simulation',name:'simulation',deserved:3+Math.floor(Math.random()*4),resist:true,sp:1});
@@ -94,7 +103,7 @@ export function setup({zone,size,kind,encounter,eventKey,moves,fullBreach=false,
   if (actual !== expected) throw Error(`team size ${actual}, expected ${expected}`);
   return g;
 }
-function choose(g,{moves,teamJudgment=moves,useJudgment=teamJudgment,useStoryPowers=false,useLamp=false,summonWave=2}) {
+function choose(g,{moves,attackStyle,teamJudgment=moves,useJudgment=teamJudgment,useStoryPowers=false,useLamp=false,summonWave=2}) {
   const b=g.battle,actor=g.battleActors().find(a=>a.id===b.actorId),hero=actor.id==='you';
   if(actor.k==='summon') return ['helper:move','you'];
   const missing=a=>a.id==='you'?b.youMax-b.youHp:100-a.morale;
@@ -107,10 +116,12 @@ function choose(g,{moves,teamJudgment=moves,useJudgment=teamJudgment,useStoryPow
     if(!g.crewHelpWhy(actor))return ['crew:'+(g.isFinalBattle()?actor.id:actor.k),receiver.id];
   }
   if(hero) {
+    if(attackStyle==='mixed') b.heroChoices=(b.heroChoices||0)+1;
+    if(attackStyle==='melee'||(attackStyle==='mixed'&&b.heroChoices%2))return ['atk','you'];
     if(useJudgment&&!g.skillWhy('teamJudgment',actor))return ['teamJudgment','you'];
     const canCast = (power, cost) => !yamaSkillRemaining(b,power) && g.mp >= cost;
     if(useStoryPowers&&g.abilities.windFan&&b.foes.filter(foe=>foe.hp>0).length>1&&canCast('windFan',BATTLE.mpCost.wind))return ['windFan','you'];
-    if((useStoryPowers || !b.simFireUsed) && canCast('fire',BATTLE.mpCost.fire)){
+    if((attackStyle || useStoryPowers || !b.simFireUsed) && canCast('fire',BATTLE.mpCost.fire)){
       b.simFireUsed=true;return ['fire','you'];
     }
     if(useStoryPowers&&g.abilities.flameCharge&&canCast('flameCharge',BATTLE.mpCost.charge))return ['flameCharge','you'];
@@ -132,7 +143,7 @@ export function simulate(options) {
     if(options.useLamp) receiveLamp(g);
     if(options.useStoryPowers) Object.assign(g.abilities,{flameCharge:true,windFan:true});
     const initial=b.foes.map(({hp,atk,boss})=>({hp,atk,boss:!!boss}));
-    let actions=0,round=1,completedRounds=0,healing=0,absorbed=0,ultimates=0,summoned=0,lastUlt=b.ultimateLastTurn;
+    let swings=0,extraCrit=0,commands=0,actions=0,round=1,completedRounds=0,healing=0,absorbed=0,ultimates=0,summoned=0,lastUlt=b.ultimateLastTurn;
     while(!b.over&&actions<1000) {
       // Z1-EVENTS: the story holds the fight at the border boss's last quarter; the closing move (breach: team move, case 15: fire charge) ends it, whoever's turn it was
       if(b.breachFinale==='ready'){if(b.storyInterlude==='th')g.completeBattleInterlude();if(!g.breachFinaleStrike())throw Error('finale rejected');actions++;g.finishBattleCommand();continue;}
@@ -150,6 +161,11 @@ export function simulate(options) {
         const target = first || b.foes.find(foe=>foe.hp>0);
         if(target)g.selectFoe(target.id);
         if(!g.confirmBattleCommand(action,recipient))throw Error(`rejected ${turn.id}/${action}`);
+        commands++;
+        if(action==='atk') {
+          swings++;
+          if(options.weapon==='fafuen' && b.weaponCd===3)extraCrit++;
+        }
         if(action.startsWith('summon:')) summoned++;
         healing+=b.dmg?.healAmount||0;
       }
@@ -163,7 +179,7 @@ export function simulate(options) {
         if(b.storyInterlude==='west-hypnosis')g.completeBattleInterlude();
       }
     }
-    return {...options,result:b.over||'timeout',rounds:completedRounds+round,bossRounds:round,actions,healing,absorbed,heroHp:b.youHp,ultimates,firstUltAct:b.ultimateActs?.[0]||0,bossActs:Math.max(0,...b.foes.filter(f=>f.boss).map(f=>f.attacks||0)),
+    return {...options,...(options.attackStyle ? {swings,extraCrit,commands} : {}),result:b.over||'timeout',rounds:completedRounds+round,bossRounds:round,actions,healing,absorbed,heroHp:b.youHp,ultimates,firstUltAct:b.ultimateActs?.[0]||0,bossActs:Math.max(0,...b.foes.filter(f=>f.boss).map(f=>f.attacks||0)),
       fallen:(b.absentActors||[]).length,initial,summoned,wave:b.wave,
       clones:b.foes.filter(f=>f.summoned).length,skillUses:b.foes.reduce((n,f)=>n+Object.values(f.sk?.used||{}).reduce((a,v)=>a+v,0),0)};   // BOSS-SKILLS: summoned foes in the fight / moves the foes played
   } finally {Math.random=random;Date.now=now;}

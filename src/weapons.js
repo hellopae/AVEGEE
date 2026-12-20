@@ -1,7 +1,7 @@
 // weapons.js — อาวุธประจำโซน (G3b · 9 ต.ค. 2569)
 // ส่วนนี้เป็นฟังก์ชันล้วน ไม่แตะสถานะเกม: ตารางชื่อไฟล์ภาพ · สูตรฟาดปกติเมื่อถืออาวุธ · ผลพิเศษหลังฟาด
 // game.js เรียกใช้ตอน battleAct('atk') เท่านั้น — ลูกไฟ/ผนึกน้ำแข็ง/พุ่งชนเพลิง/ท่ายมทูตไม่ผ่านที่นี่
-import { WEAPONS, WEAPON_STACK_CAP, WEAPON_EFFECT_COOLDOWN, BATTLE } from './data.js';
+import { WEAPONS, CHALLENGE_WEAPON_IDS, WEAPON_STACK_CAP, WEAPON_EFFECT_COOLDOWN, BATTLE } from './data.js';
 import { t, getLang } from './i18n.js';
 
 export const WEAPON_IDS = Object.keys(WEAPONS);
@@ -24,11 +24,11 @@ export function baseSwordAttack(normalAttackFn) {
 /** P5b — คัตซีนที่วาดใหม่ลงชื่อไฟล์ -vN (ไฟล์เก่ายังอยู่ ไม่ทับ) · cane v2 = เคานต์ยื่นดาบทั้งฝัก ไม่ชักดาบ */
 export const WEAPON_CUTSCENE_VERSION = { cane: 'v2' };
 export const weaponCutsceneSrc = weapon => `img/weapons/weapon-cutscene-${weapon}${WEAPON_CUTSCENE_VERSION[weapon] ? '-' + WEAPON_CUTSCENE_VERSION[weapon] : ''}.webp`;
-/** รายชื่อไฟล์ทั้งหมดที่ต้องวาด (16 สไปรท์ + 4 ไอคอน + 4 คัตซีน) */
+/** รายชื่อไฟล์ทั้งหมดที่ต้องวาด (20 สไปรท์ + 5 ไอคอน + 4 คัตซีน) */
 export const WEAPON_ART_FILES = {
   sprites: WEAPON_IDS.flatMap(w => OUTFIT_IDS.map(o => weaponSpriteSrc(w, o))),
   icons: WEAPON_IDS.map(weaponIconSrc),
-  cutscenes: WEAPON_IDS.map(weaponCutsceneSrc),
+  cutscenes: CHALLENGE_WEAPON_IDS.map(weaponCutsceneSrc),
 };
 
 // ---------- สูตรฟาดปกติ ----------

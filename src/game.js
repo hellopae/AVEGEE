@@ -12,7 +12,7 @@ import { partyCap, selectablePartyMax, scaleEncounter } from './party-balance.js
 import { rollFrontierFoeCount, FRONTIER_REWARD_SCALE } from './encounter-balance.js';
 import {useMedkit} from './medkit.js';
 import {startTeaRest,advanceTeaRest,startRecoveryTeaRest,finishRecoveryRest} from './tea-staff-rest.js';
-import { WANTHONG } from './z1-wanthong.js';   // T5'/1
+import { WANTHONG, KHUN_PHAEN_WINS } from './z1-wanthong.js';   // T5'/1
 import { YOMATHAT } from './z1-yomathat.js';   // T5'/2-3
 import { GATE, GATE_GRANT, GATE_VICTORY } from './z2-gate.js';   // T5'/4-5
 import { GUANYIN, PETAL_NOTE } from './z2b-guanyin.js';   // T6/2
@@ -3727,6 +3727,12 @@ const API = {
     this.hp = Math.max(1, this.hp - (ev?.lose?.hp || 8));
     say(t(`challenge.${B.zone}.lose`));         // บทพูดแพ้แสดงที่หน้าจบศึก (ui.js challengeLine) ไม่ซ้ำในกล่องพูดกลางจอ
   },
+  grantFaFuen() {
+    if (this.weapons.owned.fafuen) return false;
+    this.weapons.owned.fafuen = true;
+    this.queueNotice('weapon-fafuen-received');
+    return true;
+  },
   equipWeapon(id) {
     if (id !== null && !this.weapons.owned[id]) return false;
     this.weapons.equipped = id;
@@ -5516,7 +5522,11 @@ const API = {
     if (next?.key === HARBOR.giftStory) { this.queueNotice(HARBOR.joinNotice); this.unlockHelper('liangang'); }   // T6/4: NL-2 is the grant receipt, NL-3 Musashi joins, NL-4 (lamp-helper-liangang) the flame (D4)
     if (next?.key === WUKONG_FLAME.story) this.unlockHelper('wukong');   // T6/3 (D4): his own event is passed - NA-2 (the generic helper window) follows
     if (next?.key === 'sita-lamp') this.giveLamp();
-    if (next?.key?.startsWith('z1-khunphaen-win-')) this.unlockHelper('kumanthong');   // T5'/1 (D4): his own event is passed - Kuman Thong is the second flame of the lamp
+    if (KHUN_PHAEN_WINS.includes(next?.key)) {
+      // completeStory saves both grants and their notices together.
+      if (unlockSummoner(this, 'kumanthong')) this.queueNotice('lamp-helper-kumanthong');
+      this.grantFaFuen();
+    }
     if (next?.key?.startsWith(GUANYIN.thanksStory)) { this.queueNotice(GUANYIN.petalNotice); if (!(this.journalNotes ||= []).includes(PETAL_NOTE)) this.journalNotes.push(PETAL_NOTE); }   // T6/2 (NGY-3): a keepsake, no stat
     if (next?.key === Z3_ARRIVE.clearStory && !(this.journalNotes ||= []).includes(Z3_PHANTOM_NOTE.th)) this.journalNotes.push(Z3_PHANTOM_NOTE.th);   // T7/1: PHANTOM-404 on Poena's roster
     if (next?.key === 'z2-ape-phantom') this.queueNotice('z2-ape-phantom');
@@ -6870,6 +6880,9 @@ API.restore = function (d) {
   } else if (this.magic.lamp.owned && (this.level || 1) < 5 && !this.stations.some(s => s.def.k === 'krajok')) {
     this.queueNotice('lamp-tower-open');   // FB3-T5: a save that holds the lamp but is below rank 5 - the tower is open for it now (once: queueNotice skips a window already seen)
   }
+  // Older saves require direct proof of victory. A queued scene still owns its rewards.
+  if ((this.zoneEvents.th?.khunPhaen === 'cleared' || KHUN_PHAEN_WINS.some(key => this.storySeen[key])) &&
+      !this.storyQueue.some(p => KHUN_PHAEN_WINS.includes(p.key))) this.grantFaFuen();
   // T6/3: a save that already heard Wukong's return scene (before the flame existed) gets the flame scene once
   if (this.storySeen['z2-wukong-return'] && !this.storySeen[WUKONG_FLAME.story] && !this.magic.unlocked.wukong) this.queueStory(WUKONG_FLAME.story);
   // Z2-EVENTS: a save from before the new order may hold the border breach as "pending" from case 6 - it now waits for Wukong (case 7) and case 11

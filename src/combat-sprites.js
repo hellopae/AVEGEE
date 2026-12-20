@@ -134,7 +134,7 @@ export async function mountCombatSprites(stage,entries,afterDraw){
    if(a.canvas.width!==width||a.canvas.height!==rec.frameHeight){a.canvas.width=width;a.canvas.height=rec.frameHeight;}
    c.clearRect(0,0,width,rec.frameHeight);
    const yamaHurt=isYamaHurt
-     &&drawYamaHurt(c,a.key.slice(5),rec.anchor[0],rec.anchor[1],rec.bodyHeight,elapsed,a.face);
+     &&drawYamaHurt(c,a.key.slice(5),rec.anchor[0],rec.anchor[1],rec.bodyHeight,elapsed,a.face,a.weapon);
    const frame=yamaHurt?yamaHurtFrame(elapsed):atlasFrame;
    if(!yamaHurt){
     const im=imageFor(rec.src);if(!im)continue;
