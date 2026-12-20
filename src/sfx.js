@@ -180,7 +180,9 @@ export const VOICE_DIR = 'audio/voice/';
 const TH_TAKES = Object.freeze({
   fire:Object.freeze(['fire-A', 'fire-B']),             // อัคคีพิพากษา (ลูกไฟ)
   ice:Object.freeze(['ice-A', 'ice-B']),                // ผนึกน้ำแข็ง
-  'team-start':Object.freeze(['team-start-A', 'team-start-B']),     // ประสานพิพากษา เริ่มท่า
+  // FB5-BV1b: 'team-name' = Yama says the move's name "ประสานพิพากษา" (owner's recording, played before 'team-start'; team-start waits for it to end - VOICE_RULES.after)
+  'team-name':Object.freeze(['team-name-A']),
+  'team-start':Object.freeze(['team-start-A', 'team-start-B']),     // ประสานพิพากษา เริ่มท่า ("พร้อมกันนะ")
   'team-finish':Object.freeze(['team-finish-A', 'team-finish-B']),  // ประสานพิพากษา ยามาฟันปิดท้าย
   attack:Object.freeze(['attack-A', 'attack-B']),       // ฟันดาบธรรมดา
   hurt:Object.freeze(['hurt-A', 'hurt-B']),             // ยามาโดนโจมตี
@@ -193,16 +195,18 @@ const TH_TAKES = Object.freeze({
 });
 export const YAMA_VOICE = { th:TH_TAKES };
 /** prio 2 = ตัดเสียงพากย์ที่กำลังเล่นอยู่ได้ · prio 1 (attack/hurt) = เล่นเฉพาะตอนไม่มีเสียงพากย์อื่นอยู่ + สุ่มความน่าจะเป็น + cooldown
+ *  after = ถ้าเสียงของ event นั้นกำลังเล่นอยู่ รอให้จบก่อนค่อยเล่น (team-start รอ team-name ไม่ตัดกลางคำ) · ถ้า event นั้นไม่มีเสียง = เล่นทันที
  *  delay = หน่วงหลังจังหวะที่เรียก (ms) — fire 0 ให้คำพูด ~1.2 วิ จบในกรอบคัตซีน 1.3 วิ · verdict หลังเสียง stamp นิดเดียว */
 export const VOICE_RULES = Object.freeze({
   fire:{ delay:0, prio:2 }, ice:{ delay:250, prio:2 },
-  'team-start':{ delay:0, prio:2 }, 'team-finish':{ delay:0, prio:2 },
-  attack:{ delay:150, prio:1, chance:1 / 3, cooldown:4000 }, hurt:{ delay:0, prio:1, chance:1 / 3, cooldown:4000 },
+  'team-name':{ delay:0, prio:2 }, 'team-start':{ delay:0, prio:2, after:'team-name' }, 'team-finish':{ delay:0, prio:2 },
+  // FB5-BV1a (owner 20 Dec: "attack / hit voices are hardly heard"): was chance 1/3 + cooldown 4 s = about one shout per 3 rounds. Now most swings / blows shout, at most one per 1.8 s
+  attack:{ delay:150, prio:1, chance:.7, cooldown:1800 }, hurt:{ delay:0, prio:1, chance:.7, cooldown:1800 },
   win:{ delay:350, prio:2 }, lose:{ delay:500, prio:2 },
   'verdict-punish':{ delay:120, prio:2 }, 'verdict-sawan':{ delay:120, prio:2 }, 'verdict-skip':{ delay:120, prio:2 }, 'verdict-hold':{ delay:120, prio:2 },
 });
 export const VOICE_GROUPS = Object.freeze({
-  battle:Object.freeze(['fire', 'ice', 'team-start', 'team-finish', 'attack', 'hurt', 'win', 'lose']),
+  battle:Object.freeze(['fire', 'ice', 'team-name', 'team-start', 'team-finish', 'attack', 'hurt', 'win', 'lose']),
   verdict:Object.freeze(['verdict-punish', 'verdict-sawan', 'verdict-skip', 'verdict-hold']),
 });
 /** เลือกเทคแบบสุ่มไม่ซ้ำเทคที่เล่นล่าสุด (เทคเดียว = เทคนั้น) */
@@ -218,14 +222,15 @@ export function resolveVoice(event, lang = 'th') {
   return takes ? { lang:use, takes } : null;
 }
 export const voiceUrl = (lang, take) => `${VOICE_DIR}yama-${lang}-${take}.mp3`;
-/** cache id of the voice files — bump when any audio/voice/*.mp3 is re-cut (VO1b 20 Dec: team-start-B, hurt-A, hurt-B) so browsers do not reuse the old take */
-export const VOICE_VER = 'vo1b';
+/** cache id of the voice files — bump when any audio/voice/*.mp3 is re-cut (VO1b 20 Dec: team-start-B, hurt-A, hurt-B · FB5-B1 21 Dec: team-name-A added) so browsers do not reuse the old take */
+export const VOICE_VER = 'vo1c';
 export const voiceSrc = (url) => `${url}?v=${VOICE_VER}`;
 const voiceEls = new Map();      // url → <audio> (สร้างเมื่อต้องใช้/warm ครั้งแรก แล้วใช้ซ้ำ)
 const voiceLast = {}, voiceAt = {}, voiceTry = {};
-const VOICE_ROLL_GAP_MS = 1200;
-let voiceCur = null, voiceTimer = 0, voicePending = 0;
-const voiceBusy = () => !!voicePending || !!(voiceCur && !voiceCur.paused && !voiceCur.ended);
+const VOICE_ROLL_GAP_MS = 1200, VOICE_AFTER_MAX_MS = 2500;
+let voiceCur = null, voiceCurEvent = null, voiceTimer = 0, voicePending = 0, voiceWaitOff = null;
+const voicePlaying = el => !!(el && !el.paused && !el.ended);
+const voiceBusy = () => !!voicePending || voicePlaying(voiceCur);
 function voiceEl(url) {
   let el = voiceEls.get(url);
   if (!el) { el = new Audio(voiceSrc(url)); try { el.preload = 'auto'; } catch {} voiceEls.set(url, el); }
@@ -257,7 +262,7 @@ export function playYamaVoice(event, lang = 'th', { rand = Math.random, now = ()
   voiceAt[event] = now();
   const take = pickTake(v.takes, voiceLast[event], rand);
   voiceLast[event] = take;
-  const start = () => {
+  const go = () => {
     voicePending = 0;
     if (!voiceOn()) return;
     if (rule.prio < 2 && voiceBusy()) return;
@@ -266,17 +271,29 @@ export function playYamaVoice(event, lang = 'th', { rand = Math.random, now = ()
       const el = voiceEl(voiceUrl(v.lang, take));
       try { el.currentTime = 0; } catch {}
       el.volume = clamp01(AUDIO.sfx);
-      voiceCur = el;
+      voiceCur = el; voiceCurEvent = event;
       el.play()?.catch?.(() => {});
     } catch {}
   };
-  clearTimeout(voiceTimer);
+  const start = () => {
+    // FB5-BV1b: the move's name is still being said -> this line follows it (ended event; the timer is only a safety net if the browser never fires it)
+    if (rule.after && voiceCurEvent === rule.after && voicePlaying(voiceCur)) {
+      const prev = voiceCur; let fired = false, safety = 0;
+      const resume = () => { if (fired) return; fired = true; clearTimeout(safety); voiceWaitOff = null; try { prev.removeEventListener('ended', resume); } catch {} go(); };
+      voicePending = 1; voiceWaitOff = () => { fired = true; clearTimeout(safety); try { prev.removeEventListener('ended', resume); } catch {} };
+      try { prev.addEventListener('ended', resume); } catch {}
+      safety = setTimeout(resume, VOICE_AFTER_MAX_MS);
+      return;
+    }
+    go();
+  };
+  clearTimeout(voiceTimer); if (voiceWaitOff) { voiceWaitOff(); voiceWaitOff = null; voicePending = 0; }
   if (rule.delay > 0) { voicePending = 1; voiceTimer = setTimeout(start, rule.delay); } else start();
   return true;
 }
 /** ล้างสถานะ (ใช้ในเทสต์) */
 export function resetYamaVoice() {
-  clearTimeout(voiceTimer); voicePending = 0; voiceCur = null; voiceEls.clear();
+  clearTimeout(voiceTimer); if (voiceWaitOff) voiceWaitOff(); voiceWaitOff = null; voicePending = 0; voiceCur = null; voiceCurEvent = null; voiceEls.clear();
   for (const k of Object.keys(voiceLast)) delete voiceLast[k];
   for (const k of Object.keys(voiceAt)) delete voiceAt[k];
   for (const k of Object.keys(voiceTry)) delete voiceTry[k];
