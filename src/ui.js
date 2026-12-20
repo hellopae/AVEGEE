@@ -1,3 +1,4 @@
+import { OROCHI_TEXT } from './z2b-orochi.js';
 import { keepsakeNotice, keepsakeTab, keepsakeDetail, bindKeepsakeShop } from './keepsake-ui.js';
 import { ultimateStyles } from './battle-ultimate.js';
 import { lotusIcon, iconize } from './emoji-safe.js';
@@ -2083,7 +2084,7 @@ function storyFoeArt(sp) {
   return artUrl(sp) || `img/${sp}.webp`;
 }
 function pendingZoneEvents() {
-  return (ZONE_EVENTS[g.zone] || []).filter(ev => ev.mode !== 'story' && !ev.gate && !ev.noAlert && !LEGACY_ZONE_EVENTS.has(ev.k) &&
+  return (ZONE_EVENTS[g.zone] || []).filter(ev => (ev.k !== 'asiaOrochi' || (g.orochiRevealed() && g.orochi.route === 'main')) && ev.mode !== 'story' && !ev.gate && !ev.noAlert && !LEGACY_ZONE_EVENTS.has(ev.k) &&
     !(ev.signal && returnGuardPending(g)) && g.zoneEventStatus?.(ev.k) === 'pending' && ev.k !== DEVA_MAP[g.zone]?.key).sort((a, b) => a.atCases - b.atCases);
 }
 function zoneEventText(value) { return value?.[getLang()] || value?.th || ''; }
@@ -3150,10 +3151,10 @@ let trialCmd = 'ask';        // แผงขวาเป็นการไต่
 /** FB3-T5 (owner): Sita's hearing keeps the Power command and "hold in jail" in view but greyed out. Placeholder tooltip - Rae writes the real line (round R2). */
 const STORY_HEARING_LOCKED_NOTE = 'ใช้ไม่ได้ในคดีนี้';
 
-function openTrial(initialError = '') {
+function openTrial(initialError = '', archivedFile = null) {
   if(g.bossJustice?.active && bossJusticeActive(g)){openBossJustice();return;}
   if (g.over || g.battle) return;
-  const s = g.queue[0];
+  const s = archivedFile || g.queue[0];
   if (!s || !g.caseReady(s)) return;
   warmYamaVoice('verdict', getLang());   // VO1
   if(needsFirstDestination(g)){
@@ -3220,8 +3221,8 @@ function openTrial(initialError = '') {
     const topActions =
       `<button data-cmd="ask">${esc(t('trial.interrogateLeft'))}<br>${s.presses} ${esc(t('trial.times'))}</button>
        <button id="t-guide"><img class="tab-ico" src="img/ui/icon-book.webp?v=dr1b1-icons" alt="">${esc(t('trial.guideBook'))}</button>
-       <button id="t-jail" ${!s.storyHearing && g.has('tarang') && g.jailFree() > 0 ? '' : 'disabled'} title="${s.storyHearing ? STORY_HEARING_LOCKED_NOTE : g.has('tarang') ? 'ต้องมีที่ว่างในตะราง' : 'สร้างตะรางรอวาระก่อน'}"><img class="tab-ico" src="img/icon-lock.webp" alt="">${esc(t('trial.lockCase'))}</button>
-       <button id="t-skip" ${s.storyHearing || g.queue.length > 1 ? '' : 'disabled'}><img class="tab-ico" src="img/icon-skip.webp" alt="">${esc(t('trial.skipCase'))}${s.storyHearing && s.niraAdvised ? ` <span class="tag nira-tag">${esc(getLang() === 'en' ? SITA.hearing.nira.tagEn : SITA.hearing.nira.tag)}</span>` : ''}</button>`;
+       <button id="t-jail" ${!archivedFile && !s.storyHearing && g.has('tarang') && g.jailFree() > 0 ? '' : 'disabled'} title="${s.storyHearing ? STORY_HEARING_LOCKED_NOTE : g.has('tarang') ? 'ต้องมีที่ว่างในตะราง' : 'สร้างตะรางรอวาระก่อน'}"><img class="tab-ico" src="img/icon-lock.webp" alt="">${esc(t('trial.lockCase'))}</button>
+       <button id="t-skip" ${archivedFile || s.storyHearing || g.queue.length > 1 ? '' : 'disabled'}><img class="tab-ico" src="img/icon-skip.webp" alt="">${esc(t('trial.skipCase'))}${s.storyHearing && s.niraAdvised ? ` <span class="tag nira-tag">${esc(getLang() === 'en' ? SITA.hearing.nira.tagEn : SITA.hearing.nira.tag)}</span>` : ''}</button>`;
     const orbImg = (src, alt = '') => `<img src="${src}" alt="${esc(alt)}">`;
     const powerDefs = POWERS.filter(p => ['roar', 'mirror', 'hypno'].includes(p.k));
     try { if (g.abilities?.hypno) prepareFlipbooks(['hypno']); } catch (e) { /* the old look plays */ }   // HY1: the interrogation hypnosis sheet, fetched once the power is owned
@@ -3521,6 +3522,7 @@ function openTrial(initialError = '') {
     const sk = dlg.querySelector('#t-skip');
     if (sk) sk.onclick = () => {
       if (s.storyHearing) { if (g.resolveSitaCase('hold')) { sfx('stamp'); yamaVoice('verdict-skip'); showSitaVerdict('hold'); } return; }   // FB3-EV1: "พักคดีนี้" is her third verdict (hold the case for checking)
+      if (archivedFile) { g.save(); dlg.close(); return; }
       if (g.defer()) { sfx('deny'); yamaVoice('verdict-skip'); dlg.close(); }
     };
     const jl = dlg.querySelector('#t-jail');
@@ -3799,6 +3801,27 @@ function openForeman() {
   const timer = setInterval(() => { if (!dlg.open || dlgGen !== generation) { clearInterval(timer); return; } paint(); }, 900);
 }
 
+function openOrochiArchive() {
+  const en = getLang() === 'en';
+  const retry = g.zoneEventStatus('asiaOrochi','asia') === 'pending';
+  const intro = NOTICES['z2-orochi-arrive'];
+  const file = en ? intro.en : intro;
+  const prompt = retry ? zoneEventText(OROCHI_TEXT.title) : zoneEventText(OROCHI_TEXT.text);
+  modal(`<h2>${esc(zoneEventText(OROCHI_TEXT.name))}</h2><p>${esc(prompt)}</p>
+    ${retry ? '' : `<p>${g.zone === 'asia' ? '' : esc(zoneEventText(OROCHI_TEXT.travel))}</p><p>${esc(file.text)}</p>`}
+    <div class="row"><button class="gold" data-file>${esc(retry ? zoneEventText(OROCHI_TEXT.retry) : file.button)}</button>
+    <button data-close>${en ? 'Not yet' : 'ไว้ก่อน'}</button></div>`, d => {
+    d.querySelector('[data-file]').onclick = () => {
+      if (retry) {
+        if (g.startZoneEvent('asiaOrochi')) openBattle(afterBreachBattle);
+      } else {
+        const soul = g.openOrochiFile();
+        if (soul) openTrial('', soul);
+      }
+    };
+  });
+}
+
 function openNiraOffice() {
   if (g.niraRest) {
     const site = STATIONS.find(d => d.k === (g.stations.some(st => st.def.k === 'tea' && !st.build) ? 'tea' : 'sala'));
@@ -3865,6 +3888,7 @@ function openNiraOffice() {
     const reaperCount = CREW.filter(def => g.crew.some(c => c.k === def.k)).length;
     const combat = `<div class="personnel-intro personnel-intro-action">
       <p>สมุดบันทึกของนิรา สำหรับจ้างงานยมทูตให้มาช่วยงาน${final ? ` · ทีมต่อสู้ ${party.length}/${max}` : ''}</p>
+      ${g.orochiArchiveAvailable() ? `<button class="gold" data-orochi>${esc(zoneEventText(OROCHI_TEXT.name))}</button>` : ''}
       ${questOwnerButtonHtml(g,'nira')}</div>
       <div class="personnel-grid">${cards}</div>
       <footer class="personnel-footer"><button class="personnel-confirm gold" data-close>เสร็จแล้ว</button></footer>`;
@@ -3872,6 +3896,7 @@ function openNiraOffice() {
       `จ้างคนงาน ${g.workers().length}/${WORKER_RULES.capacity}`, combat, hireWorkerCardsHtml(g), 'โต๊ะนิรา');
     dlg.scrollTop = scroll;
     bindPersonnelTabs(dlg, tab => { active = tab; });
+    dlg.querySelector('[data-orochi]')?.addEventListener('click', openOrochiArchive);
     bindOwnerQuestButtons(dlg);
     bindWorkersPanel(dlg,g,() => { paint();refresh(); });
     dlg.querySelectorAll('[data-hire]').forEach(b => b.onclick = () => { if (g.hire(b.dataset.hire)) { sfx('coin'); paint(); refresh(); } });
@@ -4039,6 +4064,10 @@ function openStoryNotice(id) {
   pauseForDlg();
   let detail = false;
   if (n.en && getLang() === 'en') n = { ...n, ...n.en };   // T4: notices that carry an English block (R1 A / R2 A) show it
+  if (id === 'weapon-kusanagi-received') {
+    const w = WEAPONS.kusanagi;
+    n = {...n, text:n.text.replace('{atk}', Math.round(w.atk * 100)).replace('{crit}', Math.round(w.effect.bonus * 100))};
+  }
   if ((id === 'lamp-helper-kumanthong' && g.notices[1] === 'weapon-fafuen-received') ||
       (n.openLamp && g.notices[1]?.startsWith('keepsake-')))
     n = { ...n, openLamp:false, button:getLang() === 'en' ? 'Next' : 'ถัดไป' };
@@ -4073,6 +4102,8 @@ function openStoryNotice(id) {
           return;
         }
         if (n.detail && !detail) { detail = true; paint(); return; }
+        if (id === 'z2-orochi-arrive' && g.queue[0]?.case === 'orochiman')
+          onDlgClose(() => openTrial());
         g.ackNotice(id); dlg.close(); setTimeout(() => g.onChange(), 0);
         if (n.openLamp) setTimeout(() => { bagSection = 'lamp'; lampPickSlot = null; openBag(); }, 80);   // T4: "ดูตะเกียง" opens the bag's lamp tab
       };
@@ -7093,11 +7124,11 @@ function weaponCards() {
     <div class="bag-equip-art"><img src="${baseSwordIconSrc}" alt="" loading="lazy"></div>
     <div class="bag-equip-actions">${comparison(null)}
     ${eq ? `<button class="sm" data-bag-weapon="">${esc(t('weapon.unequip'))}</button>` : `<span class="bag-equipped">${esc(t('weapon.on'))}</span>`}</div></article>`;
-  const cards = Object.keys(WEAPONS).map(id => {
+  const cards = Object.keys(WEAPONS).filter(id => id !== 'kusanagi' || g.weapons?.owned?.[id] || g.orochiRevealed()).map(id => {
     const owned = !!g.weapons?.owned?.[id], on = eq === id, zone = ZONES.find(z => z.k === WEAPONS[id].zone);
     return `<article class="bag-equipment${on ? ' selected' : ''}${owned ? '' : ' locked'}">
       <b>${esc(t(`weapon.${id}.name`))}</b>
-      <div class="bag-weapon-effects">${weaponEffectLines(id).map(line => `<small>${esc(line)}</small>`).join('')}</div>
+      <div class="bag-weapon-effects">${owned && id === 'kusanagi' ? `<small>${esc(t('weapon.kusanagi.how'))}</small>` : ''}${weaponEffectLines(id).map(line => `<small>${esc(line)}</small>`).join('')}</div>
       <div class="bag-equip-art">${weaponImg(id, 'loading="lazy"')}${owned ? '' : bagLock}</div>
       <div class="bag-equip-actions">${owned ? comparison(id) : `<small>${esc(WEAPONS[id].source === 'event' ? t(`weapon.${id}.locked`) : t('weapon.locked', { zone:zone.name.replace(/^โซน/, '') }))}</small>`}
       ${on ? `<span class="bag-equipped">${esc(t('weapon.on'))}</span>` : owned ? `<button class="sm" data-bag-weapon="${id}">${esc(t('weapon.equip'))}</button>` : ''}</div>
@@ -8678,7 +8709,7 @@ function renderStoryComic(root, story, onDone, intermission = null) {
     root.innerHTML = `<div class="intro-comic" role="region" aria-label="${esc(story.title)} หน้า ${page + 1} จาก ${story.pages.length}">
       <div class="intro-comic-frame">${media}
         <div class="intro-comic-head"><span>${esc(story.title)}</span><span>${page + 1} / ${story.pages.length}</span></div>
-      </div><div class="intro-comic-caption"><h2>${esc(p.title)}</h2><p style="white-space:pre-line">${esc(p.line)}</p></div>
+      </div><div class="intro-comic-caption"><h2>${esc(p.title)}</h2><p style="white-space:pre-line">${p.speakerPortrait ? `<img src="${esc(revisedImageUrl(p.speakerPortrait))}" alt="" style="float:right;width:min(24%,144px);margin:0 0 8px 12px">` : ''}${esc(p.line)}</p></div>
       <div class="intro-comic-controls"><button data-story-skip>ข้ามฉาก</button>
         <button data-story-back ${page ? '' : 'disabled'}>← ย้อนกลับ</button>
         <button class="gold" data-story-next>${page + 1 === story.pages.length ? 'ดำเนินเรื่องต่อ' : 'หน้าถัดไป →'}</button></div></div>`;
@@ -8876,6 +8907,11 @@ function showPendingStory() {
     else renderStoryComic(dlg, comic, () => dlg.close());
     closed(() => {
       g.completeStory();
+      if (pending.key.startsWith('z2-orochi-reveal') && g.startZoneEvent('asiaOrochi')) {
+        zoneEventTried.add('asia:asiaOrochi');
+        zoneEventAlertSeen.add('asia:asiaOrochi');
+        openBattle(afterBreachBattle);
+      }
     });
     return;
   }

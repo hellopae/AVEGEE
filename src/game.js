@@ -1,3 +1,4 @@
+import { OROCHI_CASE, OROCHI_CASE_EN } from './z2b-orochi.js';
 import { KEEPSAKES, keepsakeIds, buybackPrice, restoreKeepsakes } from './keepsakes.js';
 import {LOTUS_CHAR} from './emoji-safe.js';
 import {loadZoneRewards,drillRank,allyHp,allyHpMax,moralePoints} from './station-mastery.js';
@@ -106,7 +107,7 @@ import { freshMagic, ensureMagic, receiveLamp, unlockSummoner, summonerOf, recha
 import { applySoulPortrait, reconcileSoulPortraits, reconcileSoulTraits } from './soul-portraits.js';
 import { escortCrewPosition, pathLength, ESCORT_PICKUP_SPEED } from './escort.js';
 const EVENT_WEAPON_STORIES = {
-  fafuen:KHUN_PHAEN_WINS, lokishade:[LOKI.winStory], lumen:[Z4A.lumenWin],
+  fafuen:KHUN_PHAEN_WINS, kusanagi:['z2-orochi-gift'], lokishade:[LOKI.winStory], lumen:[Z4A.lumenWin],
 };
 const ZONE_BOSS_SKILL_KEY = { th:'yomathat', asia:'lianGang', west:'severin', cyberhell:'archonZero' };   // BOSS-SKILLS: data-driven boss moves
 /** L2: share of damage that still gets through while the target is in the defend stance (was an inline .5) */
@@ -210,7 +211,7 @@ export function createGame() {
     zoneCases: {}, zoneEvents: {}, eventMapClosed: {}, legacyBossGate:false, bossCleared: {}, bossRetryAt: {}, bossPending: false,
     zoneRewards:{},stationDrills:{},
     magic: freshMagic(),               // T4: Magic Lamp / summon state (src/lamp.js) - one for the whole game, saved at the top level of a save
-    storyCaseDone: {}, home67: null, lupin: null, notices: [], kinSeen: {}, kinDone: {}, apeVerdict: null, z1EventsVersion: 1,   // Z1-EVENTS: judged story cases · queued notice windows (ui.js openStoryNotice)
+    orochi:{version:1, route:'main'}, storyCaseDone: {}, home67: null, lupin: null, notices: [], kinSeen: {}, kinDone: {}, apeVerdict: null, z1EventsVersion: 1,   // Z1-EVENTS: judged story cases · queued notice windows (ui.js openStoryNotice)
     gameCompleted: false, teaBeds: {}, pendingRecovery:null,
     miniGoals: {}, offlineGrant: 0,
     bossGuides:{version:1,zones:{}}, bossGuarding: {}, bossWalk: null, zoneEntry: null,
@@ -397,6 +398,7 @@ function recordSitaClue(g) {
 }
 
 function mkCaseSoul(c) {
+  if (c.k === 'orochiman' && getLang() === 'en') c = OROCHI_CASE_EN;
   const soul = {
     id: SEQ++, case: c.k, kind: c.kind, who: c.who, name: c.name, sex: c.sex,
     sp: safeSp(c.sp, c.sex),   // 17 ก.ย. 2569: A4 sp:4 อ่านเป็นหญิงทั้งที่ sex:'m' — กันซ้ำที่ต้นเหตุ ไม่ใช่แก้เคสเดียว
@@ -743,7 +745,7 @@ const API = {
   kinAssistWhy(soul) {
     if (!soul?.assist || soul.assist.used) return soul?.assist ? 'ใช้ไปแล้วในคดีนี้' : 'ไม่มีให้ในคดีนี้';
     if (this.over || this.battle) return 'รอให้จบการต่อสู้ก่อน';
-    if (!this.queue.includes(soul) || !this.caseReady(soul)) return 'ต้องมีวิญญาณมาถึงแท่นสอบสวนก่อน';
+    if ((!this.queue.includes(soul) && this.orochi.file !== soul) || !this.caseReady(soul)) return 'ต้องมีวิญญาณมาถึงแท่นสอบสวนก่อน';
     if (!hiddenIssues(soul).length) return 'ไม่มีข้อเท็จจริงที่ยังไม่เปิดเผยเหลือแล้ว';
     return '';
   },
@@ -948,9 +950,9 @@ const API = {
     let left = pool.filter(c => c.k !== 'devaMonk' && !c.story && !reserved(c.k) && !c.quest && !this.usedCases.includes(c.k));
     // บูรพาไม่ถอยกลับไปสุ่มสำนวนไทยเมื่อ A1-A20 ครบชุด — ล้างรอบแล้วคละใหม่
     if (!left.length && this.zone === 'asia' && pool.length) {
-      const keys = new Set(pool.filter(c=>!c.quest).map(c => c.k));
+      const keys = new Set(pool.filter(c=>!c.quest && !c.story).map(c => c.k));
       this.usedCases = this.usedCases.filter(k => !keys.has(k));
-      left = pool.filter(c=>!c.quest);
+      left = pool.filter(c=>!c.quest && !c.story);
     }
     if (!left.length) return null;
     const ok = left.filter(c => {
@@ -1450,6 +1452,9 @@ const API = {
         out.push({ kind:'hint', text:accepting ? 'นิราบันทึกคำยืนยันไว้แล้ว' : 'เขายังยืนยันคำให้การเดิม' });
       }
 
+    } else if (soul.case === 'orochiman' && L.truth) {
+      // The free crossings are real. Do not discredit the merit as a fabricated boast.
+      out.push({kind:'truth', text:L.reveal});
     } else if (L.kind === 'boast') {
       const m = soul.merits.find(x => x.t === L.merit);
       if (m) m.exposed = true;
@@ -1485,7 +1490,7 @@ const API = {
   kanClueWhy(soul) {
     if(soul?.noKanSupport)return Z2_TEXT.satori.blocked;   // Z2-EVENTS case 13: Satori promised not to feed the answer about his own father
     if(this.over||this.battle)return 'รอให้จบการต่อสู้ก่อน';
-    if(!soul||!this.queue.includes(soul)||!this.caseReady(soul))return 'ต้องมีวิญญาณมาถึงแท่นสอบสวนก่อน';
+    if(!soul||(!this.queue.includes(soul)&&this.orochi.file!==soul)||!this.caseReady(soul))return 'ต้องมีวิญญาณมาถึงแท่นสอบสวนก่อน';
     const c=this.crewOf('kan');
     if(!actorStanding(c))return 'กานต์ยังไม่พร้อม · ต้องจ้างและให้พักฟื้นก่อน';
     if(c.at||c.buildK||c.escort)return 'กานต์กำลังทำงาน · ต้องว่างจากงานคุม สร้าง ซ่อม หรือนำส่งก่อน';
@@ -1548,13 +1553,17 @@ const API = {
   /** `forStoryHearing` = the caller is Sita's own hearing (ui.js openTrial): the checks of an ordinary writ apply (station, keeper) but the soul is still never assigned - resolveSitaCase closes the case */
   assignBlock(soulId, stKey, crewK, forStoryHearing = false) {
     const reservedSoul = this.queue.find(s => this.storyCaseReserved(s)), reservedCase = !!reservedSoul;
-    const selectedSoul = this.queue.find(s => s.id === soulId);
+    const archive = this.orochi.file?.id === soulId && this.orochi.file;
+    const selectedSoul = archive || this.queue.find(s => s.id === soulId);
+    if (!archive && this.zone === 'asia' && this.zoneCases.asia === 8 && this.orochi.route === 'main' &&
+        !this.storyCaseDone.orochiman && this.zoneEventStatus('asiaWukong') !== 'cleared')
+      return {key:'devaCaseFirst', text:getLang() === 'en' ? 'Face Wukong first.' : 'รับมือหงอคงก่อน'};
     if(selectedSoul&&!this.caseReady(selectedSoul))return {key:'soulArriving'};
-    if (reservedCase && selectedSoul && selectedSoul !== reservedSoul) return { key:'devaCaseFirst', text:`โปรดตัดสินคดี${reservedSoul.name}ก่อน` };
+    if (!archive && reservedCase && selectedSoul && selectedSoul !== reservedSoul) return { key:'devaCaseFirst', text:`โปรดตัดสินคดี${reservedSoul.name}ก่อน` };
     if (selectedSoul?.storyHearing && !forStoryHearing) return { key:'storyHearing' };   // Sita is never sentenced or escorted: her case closes in its own hearing (resolveSitaCase)
     const st = this.stations.find(s => s.def.k === stKey);
     if (!st || !isTrialDestination(st.def)) return { key: 'stationMissing' };
-    if (!this.queue.some(s => s.id === soulId)) return { key: 'soulMissing' };
+    if (!selectedSoul) return { key: 'soulMissing' };
     if (this.stFree(st) <= 0) return { key: 'stationFull' };
     const c = this.crewOf(st.slots.length && actorStanding(this.crewOf(st.crewK)) ? st.crewK : crewK);
     if (!actorStanding(c) || c.self || c.reader) return { key: 'crewMissing' };
@@ -1564,15 +1573,42 @@ const API = {
     if(c.k==='plerng'&&this.food<2)return {key:'keeperCost',text:'เพลิงต้องใช้เสบียงเพิ่ม 2 หน่วยก่อนรับหมาย'};
     return null;
   },
+  orochiArchiveAvailable() {
+    return this.orochi.route === 'archive' && this.zoneEventStatus('asiaOrochi','asia') !== 'cleared';
+  },
+  openOrochiFile() {
+    if (!this.orochiArchiveAvailable() || this.storyCaseDone.orochiman || this.battle || this.over || bossJusticeActive(this)) return null;
+    return this.orochi.file ||= applySoulPortrait(mkCaseSoul(OROCHI_CASE), 'asia');
+  },
+  revealOrochi(r, soul) {
+    this.storyCaseDone.orochiman = r.destinationCorrect ? 'ok' : 'off';
+    if (soul === this.orochi.file) {
+      delete this.orochi.file;
+      (this.zoneEvents.asia ||= {}).asiaOrochi = 'pending';
+    } else this.coin += r.coin;
+    this.log(soul.reward, 'event');
+    this.queueStory(r.destinationCorrect ? 'z2-orochi-reveal' : 'z2-orochi-reveal-b');
+  },
+  orochiRevealed() {
+    return !!(this.storySeen['z2-orochi-reveal'] || this.storySeen['z2-orochi-reveal-b']);
+  },
   assign(soulId, stKey, crewK, intensity) {
     if (this.assignBlock(soulId, stKey, crewK)) return false;
-    this.cancelCourtArrival(soulId);
+    if (this.orochi.file?.id !== soulId) this.cancelCourtArrival(soulId);
     const st = this.stations.find(s => s.def.k === stKey);
     const si = this.queue.findIndex(s => s.id === soulId);
     // สถานีที่มีผู้คุมประจำอยู่แล้ว ดวงถัดไปเข้าเวรของคนเดิม (หนึ่งหลังหนึ่งผู้คุม)
     const useK = st.slots.length && actorStanding(this.crewOf(st.crewK)) ? st.crewK : crewK;
     const c = this.crewOf(useK);
-    const soul = this.queue.splice(si, 1)[0];
+    const soul = si < 0 ? this.orochi.file : this.queue.splice(si, 1)[0];
+    // The disguise vanishes at sentencing. Never dispatch an escort or create a punishment slot.
+    if (soul.case === 'orochiman') {
+      const r = this.judge({...st, crewK:useK}, {soul, intensity});
+      if (soul === this.orochi.file) this.revealOrochi(r, soul);
+      else this.applyVerdict(r, soul, st.def.name);
+      this.save();
+      return true;
+    }
     c.cook=false;
     const work={...keeperWorkPlan(soul,useK),keeperId:c.id||c.k,keeperName:c.name,assistedTicks:0};
     this.food-=work.foodCost;
@@ -1685,6 +1721,10 @@ const API = {
 
   /** ผลของคำตัดสิน — คะแนน กรรม บารมี และเสียงจากพ่อ (เกิดทันทีที่ออกหมาย) */
   applyVerdict(r, soul, stationName = '') {
+    if (soul.case === 'orochiman') {
+      if (this.storyCaseDone.orochiman) return;
+      this.revealOrochi(r, soul);
+    }
     recordQuestVerdict(this,soul,r);
     if (Number.isFinite(r.karma)) this.karma = clamp(this.karma + r.karma, 0, 100);
     if (Number.isFinite(r.score)) this.order = clamp(this.order + (r.score - 55) / 12, 0, 100);
@@ -3296,7 +3336,7 @@ const API = {
   zoneEventGateReady() {
     if (this.zone === 'th' && this.legacyBossGate) return true;
     return (ZONE_EVENTS[this.zone] || []).every(ev =>
-      ev.signal || ev.returnGuard || ev.atCases >= (ZONE_BOSS_AT[this.zone] || 10) || this.zoneEventStatus(ev.k) === 'cleared');
+      (ev.k === 'asiaOrochi' && (this.orochi.route === 'archive' || (!this.storyCaseDone.orochiman && this.zoneEventStatus('asiaRageBreach') === 'cleared'))) || ev.signal || ev.returnGuard || ev.atCases >= (ZONE_BOSS_AT[this.zone] || 10) || this.zoneEventStatus(ev.k) === 'cleared');
   },
 
   bossCanChallenge() {
@@ -3531,7 +3571,7 @@ const API = {
       // T5'/1: Khun Phaen comes down only once Lady Wanthong has been ruled (wanthongAfterVerdict)
       if (zone === 'th' && ev.k === 'khunPhaen' && !this.storyCaseDone[EVENT_AFTER_CASE.khunPhaen]) continue;
       // Z2-EVENTS: Wukong comes down only once the old ape's case is judged (z2AfterVerdict)
-      if (zone === 'asia' && ev.k === 'asiaWukong' && !this.storyCaseDone[EVENT_AFTER_CASE.asiaWukong]) continue;
+      if (zone === 'asia' && ['asiaWukong','asiaOrochi'].includes(ev.k) && !this.storyCaseDone[EVENT_AFTER_CASE[ev.k]]) continue;
       if (zone === 'west' && ev.k === LOKI.eventKey && !this.storyCaseDone[LOKI.caseKey]) continue;   // T7b/3: Loki shows himself only once the priest has been ruled
       if (signalRequirements(this,ev,zone)) {
         states[ev.k] = 'pending';
@@ -3584,10 +3624,12 @@ const API = {
   },
   startZoneEvent(key, signalChoice = null, replayColosseum = false) {
     if (bossJusticeActive(this) || this.zoneEventMissingItem(key)) return null;
-    const ev = (ZONE_EVENTS[this.zone] || []).find(e => e.k === key);
+    const zone = key === 'asiaOrochi' && this.orochi.route === 'archive' ? 'asia' : this.zone;
+    if (key === 'asiaOrochi' && (this.pendingRecovery || !this.orochiRevealed())) return null;
+    const ev = (ZONE_EVENTS[zone] || []).find(e => e.k === key);
     if (key === 'cyberFinal') return this.startFinalEncounter();
     if (!ev || this.battle || this.over) return null;
-    if (replayColosseum ? !ev.colBout || !this.colosseumReplayDue() : this.zoneEventStatus(key) !== 'pending') return null;
+    if (replayColosseum ? !ev.colBout || !this.colosseumReplayDue() : this.zoneEventStatus(key, zone) !== 'pending') return null;
     if (ev.returnCave && (!this.walkBackReady('asia') || !walkBackCavePending(this) || !this.storySeen[Z4G_KEYS.caveOpen])) return null;
     if (ev.returnGuard && (!this.returnGuardAtGate() || !this.storySeen[Z4G_KEYS.guardStory[this.zone]])) return null;
     if (ev.signal && returnGuardPending(this)) return null;
@@ -3595,11 +3637,11 @@ const API = {
     if(ev.signal)this.signalChoices[key]=signalChoice || this.signalChoices[key];
     const foes = this.zoneEventFoes(ev, 1);
     if (!foes.length) return null;
-    const state = this.zoneEvents[this.zone];
+    const state = this.zoneEvents[zone];
     if (!replayColosseum) {
       // Starting directly replaces the alert dialog, bypassing its dismiss handler.
       // waitingEvents needs this acknowledgement on loss or mid-fight reload.
-      this.eventMapClosed[`${this.zone}:${key}`] = true;
+      this.eventMapClosed[`${zone}:${key}`] = true;
       state[key] = 'active';
     }
     this.fights++;
@@ -3613,7 +3655,7 @@ const API = {
       this.guard = actorFromLegacy({ x:GUARD_POST[0], y:GUARD_POST[1] }, 'cyberhell', 'guard'); this.guard.breachGuest = true; syncRoster(this);
     }
     if (key === 'westVampireBreach' && !frontierTeam.length) frontierTeam.push(...this.crewHelpers().slice(0,2).map(c => c.k));
-    this.battle = prepareBattle({ kind:'zoneEvent', eventKey:key, zone:this.zone, replayColosseum,
+    this.battle = prepareBattle({ kind:'zoneEvent', eventKey:key, zone, replayColosseum,
       ...(key === 'westHypnotized' ? { team:['taan'] } : key === 'cyberFinal' ? { team:this.finalPartyCrew().filter(c => !this.finalTeamWhy(c)).map(c => c.id).slice(0, this.teamLimits.finalTeamMax) }
         : frontierTeam.length ? { team:[...frontierTeam] } : {}),
       wave:1, pendingWave:null, foes, selectedFoeId:foes[0].id,
@@ -4762,7 +4804,7 @@ const API = {
           syncRoster(this);
         }
         if (this.abilities.cooldownClock) this.inventory.cooldownClock = 1;
-        if (B.eventKey !== SITA.eventKey) this.refreshZoneEvents(B.zone);
+        if (B.eventKey !== SITA.eventKey && !(B.eventKey === 'asiaOrochi' && this.orochi.route === 'archive')) this.refreshZoneEvents(B.zone);
         B.reward = { ...(ev?.reward || {}) };
         if (B.eventKey === 'thBorderBoss') this.queueStory('th', 'flameCharge');
         if (B.eventKey === Z3_FRONTIER.eventKey && this.guard) delete this.guard.breachGuest;
@@ -4777,7 +4819,8 @@ const API = {
           if (gift) this.grantKeepsake(gift);
         }
         if (ev?.guardTest && !this.guard && this.coin >= GUARD.hire) this.hireGuard();
-        if (B.zone === 'asia' || B.zone === 'west') this.ensureKinCases();   // the relatives wait for the end of the zone opening (the deva's test) · T7c/6: Zone 3's wait for Eirlin's
+        if (B.eventKey === 'asiaWukong' && this.zone === 'asia') this.ensureStoryCase();
+        if (B.zone === this.zone && (B.zone === 'asia' || B.zone === 'west')) this.ensureKinCases();   // the relatives wait for the end of the zone opening (the deva's test) · T7c/6: Zone 3's wait for Eirlin's
         // ศึกชายแดนของโซน 2–4 (team:'frontier') ได้ของสุ่มเพิ่มต่อชัยชนะทั้งศึกครั้งเดียว · บอส/เทวดา/แหกคุก ไม่ได้
         B.loot = ev?.team === 'frontier' ? this.winLoot() : '';
         const winText = ev?.colBout && getLang() === 'en' ? ev.win.en.text : ev?.win?.text;
@@ -6435,7 +6478,7 @@ API.snapshot = function (withEntry = true) {
     orderWarns: this.orderWarns || 0, orderWarnAt: this.orderWarnAt || 0,
     zone: this.zone, outfit: this.outfit || this.zone, zoneSave: this.zoneSave || {},
     zoneCases: this.zoneCases, zoneEvents: this.zoneEvents, eventMapClosed:this.eventMapClosed, legacyBossGate:this.legacyBossGate,
-    storyCaseDone:{...this.storyCaseDone}, notices:[...this.notices], kinSeen:{...this.kinSeen}, kinDone:structuredClone(this.kinDone), apeVerdict:this.apeVerdict||null, z1EventsVersion:1, journalNotes:[...(this.journalNotes||[])],
+    orochi:structuredClone(this.orochi), storyCaseDone:{...this.storyCaseDone}, notices:[...this.notices], kinSeen:{...this.kinSeen}, kinDone:structuredClone(this.kinDone), apeVerdict:this.apeVerdict||null, z1EventsVersion:1, journalNotes:[...(this.journalNotes||[])],
     sitaChoice:this.sitaChoice||null, wanthongPath:this.wanthongPath||null, guanyuEarned:!!this.guanyuEarned, lupin:this.lupin ? { ...this.lupin } : null, home67:this.home67 ? { ...this.home67 } : null, home67Joined:!!this.home67Joined, boatman:structuredClone(ensureBoatman(this)), guardReserve:this.guardReserve||null, zoneRewards:structuredClone(this.zoneRewards),stationDrills:{...this.stationDrills}, magic:structuredClone(ensureMagic(this)),
     gameCompleted: !!this.gameCompleted,
     e1Version:1, sideQuests:structuredClone(this.sideQuests),
@@ -6928,6 +6971,11 @@ API.restore = function (d) {
   } else if (this.magic.lamp.owned && (this.level || 1) < 5 && !this.stations.some(s => s.def.k === 'krajok')) {
     this.queueNotice('lamp-tower-open');   // FB3-T5: a save that holds the lamp but is below rank 5 - the tower is open for it now (once: queueNotice skips a window already seen)
   }
+  // Pre-RW2 saves already past the ninth slot can hear the file independently of the live queue.
+  const pastNinth = this.zoneCases.asia >= 9 || this.bossCleared.asia || this.zoneEvents.asia?.asiaRageBreach === 'cleared' ||
+    ['west','cyberhell'].includes(this.zone) || this.gameCompleted;
+  this.orochi = d.orochi ? structuredClone(d.orochi) :
+    {version:1, route:pastNinth && !this.storyCaseDone.orochiman && !this.queue.some(s => s.case === 'orochiman') ? 'archive' : 'main'};
   restoreKeepsakes(this, d.keepsakes);
   // Older saves require direct proof of victory. A queued scene still owns its rewards.
   for (const [id, scenes] of Object.entries(EVENT_WEAPON_STORIES)) {

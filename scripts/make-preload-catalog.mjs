@@ -35,7 +35,7 @@ for (const path of files) {
   // Only preload the corrected animation; authoring sources stay outside the catalog.
   if (path.startsWith('img/yama-sword-v1/') || path === 'img/yama-sword-v2/hero-yama-th-sword.webp') continue;
   // Fa Fuen's slash, combat and cast sheets load on demand for the equipped outfit.
-  if (path.startsWith('img/yama-') && /-(fafuen|lokishade|lumen)\.webp$/.test(path)) continue;
+  if (path.startsWith('img/yama-') && /-(fafuen|kusanagi|lokishade|lumen)\.webp$/.test(path)) continue;
   // The Canvas rig supplies normal and Fang slashes. Frame sheets remain available on demand for previews and fallbacks.
   if (/^img\/yama-sword-v[34]\/hero-yama-[a-z]+-sword\.webp$/.test(path) ||
       /^img\/yama-sword-weapons\/hero-yama-[a-z]+-sword-fang\.webp$/.test(path)) continue;

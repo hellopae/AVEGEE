@@ -19,6 +19,7 @@ globalThis.Image = class { set src(value) {} };
 const drain = g => { const seen = []; for (let i = 0; i < 14 && g.storyQueue.length; i++) { seen.push(g.storyQueue[0].key); g.completeStory(); } return seen; };
 function onTheWalk() {
   const g = createGame(); g.save = () => true; g.onChange = () => {}; g.zone = 'asia'; g.giveLamp(); g.bossCleared.asia = true; g.coin = 5000;
+  g.orochi.route = 'archive'; // An unplayed legacy file cannot hold up the walk to Cerberus.
   recordBossGuideWin(g, { over:'win', zone:'asia', kind:'zoneBoss' }); g.inviteBossGuide(); drain(g); g.notices = []; g.pendingReward = null;
   g.player.x = FRONTIER.x; g.player.y = FRONTIER.y; assert.equal(g.beginBorderDungeon('west'), true); return g;
 }

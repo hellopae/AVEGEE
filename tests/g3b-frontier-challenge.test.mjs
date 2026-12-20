@@ -85,7 +85,7 @@ test('ตารางประลอง: ทุกโซนมี 10 wave · wav
 test('ตัวเลขสมดุลของอีเวนต์เนื้อเรื่องเดิมไม่ถูกแตะ (เพิ่มแค่รายการท้ายสุดของแต่ละโซน)', () => {
   const keys = z => ZONE_EVENTS[z].filter(e => !e.challenge && !e.signal && !e.returnGuard && !e.returnCave).map(e => e.k);
   assert.deepEqual(keys('th'), ['prisonBreak', 'frontierBreach', 'devaTest', 'sitaHanuman', 'khunPhaen', 'thBorderBoss', 'z2Gate']);   // Z1-EVENTS: + Sita / Hanuman (case 12) · T5'/1: + Khun Phaen (case 13)
-  assert.deepEqual(keys('asia'), ['asiaPrisonFire', 'asiaDevaTest', 'asiaWukong', 'asiaRageBreach', 'asiaGuardTest', 'z2Ryujin', 'z3Cerberus']);   // T6/5: + the water cave dragon (fought on the walk to Border 2-3)   // Z2-EVENTS: + Wukong (case 7) and the Guard's proving fight (opened by the hire button)
+  assert.deepEqual(keys('asia'), ['asiaPrisonFire', 'asiaDevaTest', 'asiaWukong', 'asiaOrochi', 'asiaRageBreach', 'asiaGuardTest', 'z2Ryujin', 'z3Cerberus']);   // T6/5: + the water cave dragon (fought on the walk to Border 2-3)   // Z2-EVENTS: + Wukong (case 7) and the Guard's proving fight (opened by the hire button)
   assert.deepEqual(keys('west'), ['westHypnotized', 'westVampireBreach', 'westDevaTest', 'westLoki', 'westJorm', ...Array.from({ length:10 }, (_, i) => `colS${i + 1}`)]);   // T8a/2: + the ten colosseum bouts   // T7b/3: + Loki (case 7) · T7b-2/5: + the serpent (case 15)
   assert.deepEqual(keys('cyberhell'), ['cyberRescue', 'cyberBreach', 'cyberFinal', 'cyberSala', 'z4Lupin']);   // T8b/5 + 6: + the record hall (case 10) + Lupin (HOME-67's quest)
   for (const z of ZONE_IDS) assert.equal(ZONE_EVENTS[z].filter(e=>!e.signal && !e.returnGuard && !e.returnCave).at(-1).challenge, true);
@@ -133,11 +133,11 @@ test('บทพูดบอส 4 สถานการณ์ × 4 โซน ม�
 });
 
 test('รายชื่อไฟล์ภาพที่ต้องวาด: 28 สไปรท์ฟัน (7 อาวุธ × 4 ชุด) + 7 ไอคอน + 4 คัตซีน ชื่อไม่ซ้ำ', () => {
-  assert.equal(WEAPON_ART_FILES.sprites.length, 28);
-  assert.equal(WEAPON_ART_FILES.icons.length, 7);
+  assert.equal(WEAPON_ART_FILES.sprites.length, 32);
+  assert.equal(WEAPON_ART_FILES.icons.length, 8);
   assert.equal(WEAPON_ART_FILES.cutscenes.length, 4);
   const all = [...WEAPON_ART_FILES.sprites, ...WEAPON_ART_FILES.icons, ...WEAPON_ART_FILES.cutscenes];
-  assert.equal(new Set(all).size, 39);
+  assert.equal(new Set(all).size, 44);
   assert.equal(weaponSpriteSrc('cane', 'west'), 'img/yama-sword-weapons/hero-yama-west-sword-cane.webp');
   assert.equal(weaponIconSrc('fang'), 'img/weapons/weapon-icon-fang.webp');
   assert.equal(weaponCutsceneSrc('trojan'), 'img/weapons/weapon-cutscene-trojan.webp');

@@ -13,7 +13,7 @@ caught.push('wanthong');
 caught.push('falseorder','youngerbrother','doomclient','carerdaughter','gatesentry','soupcook');
 caught.push('redhood','lokipriest','gingerwitch');
 caught.push('aiscam','kin8','kin9','watkin');
-caught.push('guanyinfather');
+caught.push('guanyinfather','orochiman');
 caught.push('satorifather','deserter','chaincmd','fakecup','granarysister');
 other.push('apeelder');
 necessity.push('feudgran','hirefire');

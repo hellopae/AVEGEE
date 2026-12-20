@@ -201,7 +201,8 @@
     "img/enemy-walk-vertical/mob-skeleton.webp",
     "img/enemy-walk-vertical/mob-tanee.webp",
     "img/enemy-walk-vertical/mob-werewolf.webp",
-    "img/enemy-walk-vertical/mob-worm.webp"
+    "img/enemy-walk-vertical/mob-worm.webp",
+    "img/weapons/weapon-icon-kusanagi.webp"
   ],
   "zones": {
     "th": [
@@ -594,7 +595,17 @@
       "img/theme-v4/town-tree-willow-asia-v1.webp",
       "img/theme-v4/town-tree-c-west-v1.webp",
       "img/frontier-route/tree-pine-v2.webp",
-      "img/frontier-route/tree-maple-v2.webp"
+      "img/frontier-route/tree-maple-v2.webp",
+      "img/z2-events/cut-kusanagi-gift-asia.webp",
+      "img/z2-events/char-susanoo-asia.webp",
+      "img/z2-events/cut-susanoo-descends-asia.webp",
+      "img/z2-events/char-susanoo-asia-profile.webp",
+      "img/z2-events/boss-orochi-asia-profile.webp",
+      "img/z2-events/cut-orochi-deluge-asia.webp",
+      "img/z2-events/boss-orochi-asia.webp",
+      "img/z2-events/cut-orochi-reveal-asia.webp",
+      "img/z2-events/soul-orochi-man-asia.webp",
+      "img/z2-events/soul-orochi-man-asia-profile.webp"
     ],
     "west": [
       "img/boss-justice/frontier-bound-west.webp",

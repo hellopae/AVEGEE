@@ -25,7 +25,7 @@ function noSword(g) {
 
 test('F01 story source is distinct from the four frontier rewards', () => {
   noSword(createGame());
-  assert.equal(Object.keys(WEAPONS).length, 7);
+  assert.equal(Object.keys(WEAPONS).length, 8);
   assert.deepEqual(WEAPON_OF_ZONE, {th:'fang',asia:'chain',west:'cane',cyberhell:'trojan'});
   assert.deepEqual(WEAPONS.fafuen, {source:'event',zone:'th',eventKey:'khunPhaen',atk:.10,effect:{type:'crit',bonus:.03}});
   assert.equal(WEAPON_STACK_CAP, 1.3);

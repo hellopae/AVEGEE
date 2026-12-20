@@ -52,7 +52,7 @@ export const storyCaseRows = zone => STORY_CASE_ROWS[zone] || [];
 export const storyCaseRow = (zone, k) => storyCaseRows(zone).find(c => c.k === k) || null;
 export const isStoryCaseKey = (zone, k) => storyCaseRows(zone).some(c => c.k === k);
 /** The Zone 1 event that follows a story case (opens only once that case is judged). */
-export const EVENT_AFTER_CASE = Object.freeze({ devaTest:'devaMonk', sitaHanuman:'sitaledger', khunPhaen:'wanthong', asiaWukong:'apeelder' });
+export const EVENT_AFTER_CASE = Object.freeze({ devaTest:'devaMonk', sitaHanuman:'sitaledger', khunPhaen:'wanthong', asiaWukong:'apeelder', asiaOrochi:'orochiman' });
 
 /** Has this story case been judged (or is the story already past it)? */
 export function storyCaseDone(g, k, zone = g.zone) {
@@ -60,6 +60,7 @@ export function storyCaseDone(g, k, zone = g.zone) {
   const ev = g.zoneEvents?.[zone] || {};
   // Later beats prove earlier ones: an old save must not get a beat again once the story moved on.
   if (zone === 'asia') {
+    if (k === 'orochiman') return g.orochi?.route === 'archive' || !!ev.asiaOrochi || ev.asiaRageBreach === 'cleared' || !!g.bossCleared?.asia;
     if (k === 'apeelder') return ev.asiaWukong === 'cleared' || !!g.bossCleared?.asia;
     if (k === 'guanyinfather') return !!g.bossCleared?.asia || !!g.storyCaseDone?.satorifather;   // T6/2: a save already past case 12 never gets her late
     if (k === 'satorifather') return !!g.bossCleared?.asia;

@@ -111,7 +111,7 @@ test('EV17: swayPose - back and forth along x, a different place at a different 
 test('F1: on Sita\'s hearing the Power command and "hold in jail" stay in the room, greyed out and not pressable', () => {
   const ui = src('src/ui.js');
   const jail = ui.match(/<button id="t-jail"[^\n]*\n/)[0];
-  assert.match(jail, /\$\{!s\.storyHearing && g\.has\('tarang'\) && g\.jailFree\(\) > 0 \? '' : 'disabled'\}/);
+  assert.match(jail, /\$\{!archivedFile && !s\.storyHearing && g\.has\('tarang'\) && g\.jailFree\(\) > 0 \? '' : 'disabled'\}/);
   assert.match(jail, /title="\$\{s\.storyHearing \? STORY_HEARING_LOCKED_NOTE/);
   assert.match(ui, /\{id:'power',label:'พลัง \/ Power',choices:powerChoices,disabled:!!s\.storyHearing,note:/);
   assert.match(ui, /\$\{v\.disabled\?'disabled':''\}\$\{v\.note\?` title="\$\{esc\(v\.note\)\}"`:''\}/);

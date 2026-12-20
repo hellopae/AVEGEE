@@ -11,6 +11,7 @@ const IMG = Object.freeze({
   khunphaen:A('z1-events/cut-khunphaen-arrives-th'), guanyu:A('z2-events/cut-guanyu-sweep-asia'), ryujin:A('z2-events/cut-ryujin-tide-asia'),
   yomathat:'img/zone-boss-cutscene.webp', yamaLedger:A('z4-events/cut-yama-ledger-tide-th'),
   kuroha:A('z2-events/cut-kuroha-gale-asia'), akura:A('z2-events/cut-akura-thornstorm-asia'), wukong:A('z2-events/cut-wukong-sweep-asia'),
+  orochi:A('z2-events/cut-orochi-deluge-asia'),
   wukongClones:A('z2-events/cut-wukong-clones-asia'),
   lianGang:'img/Asia/Boss Zone2-asia-cutscene.webp', zhaoWen:A('z4-events/cut-zhaowen-seal-asia'),
   eirlin:A('z3-events/cut-eirlin-spearrain-west'), valdric:A('z3-events/cut-valdric-batstorm-west'), cerberus:A('z3-events/cut-cerberus-howl-west'),
@@ -119,6 +120,87 @@ export const BOSS_SKILLS = Object.freeze({
       warnText:T('อากุระยกกระบองสุดแขน กัดฟันแน่น — รอบหน้าจะทุบลงหนักใส่คนเดียว!', 'Akura heaves his club overhead, teeth clenched — a crushing blow at one target next turn!'),
       useText:T('อากุระ: "ข้าจะไม่ถูกล่ามอีก!"', 'Akura: "I will never be chained again!"'),
       when:{ hpBelow:.55, everyActs:3 } },
+  ]),
+  orochi:Object.freeze([
+    {
+      id: "serpentDeluge",
+      kind: "groupHit",
+      power: 0.9,
+      warn: 1,
+      when: {
+        hpBelow: 0.4,
+        once: true
+      },
+      name: {
+        th: "มหาวารีอสรพิษ",
+        en: "Great Serpent Deluge"
+      },
+      warnText: {
+        th: "สายน้ำดำกำลังรวมตัวอยู่ในปากทั้งแปด!",
+        en: "Black water gathers in all eight mouths!"
+      },
+      useText: {
+        th: "ยามาตะโนะโอโรจิ: \"จงจมลงในแม่น้ำที่เคยรับพวกนางไป!\"",
+        en: "Yamata no Orochi: \"Sink beneath the river that took them!\""
+      },
+      desc: {
+        th: "กระแสน้ำดำจากปากทั้งแปดซัดทั่วสนาม โจมตีทุกคนในทีม",
+        en: "Black water pours from all eight mouths across the field and strikes everyone on your team."
+      },
+      image: IMG.orochi
+    },
+    {
+      id: "eightFang",
+      kind: "heavyHit",
+      power: 1.55,
+      warn: 1,
+      when: {
+        firstAct: 2,
+        everyActs: 4
+      },
+      name: {
+        th: "แปดเศียรขย้ำ",
+        en: "Eight-Headed Maul"
+      },
+      warnText: {
+        th: "ทั้งแปดเศียรกำลังเพ่งมองเป้าหมายเดียว!",
+        en: "All eight heads are fixing on one target!"
+      },
+      useText: {
+        th: "ยามาตะโนะโอโรจิ: \"ทุกเศียรของข้า เลือกเจ้าแล้ว!\"",
+        en: "Yamata no Orochi: \"Every head of mine has chosen you!\""
+      },
+      desc: {
+        th: "ทั้งแปดเศียรพุ่งขย้ำเป้าหมายเดียวอย่างหนัก",
+        en: "All eight heads lunge at a single target and strike hard."
+      }
+    },
+    {
+      id: "eightTailSweep", image: IMG.orochi,
+      kind: "groupHit",
+      power: 0.7,
+      warn: 1,
+      when: {
+        firstAct: 3,
+        everyActs: 3
+      },
+      name: {
+        th: "แปดหางกวาดพิภพ",
+        en: "Eight-Tail Earthsweep"
+      },
+      warnText: {
+        th: "หางทั้งแปดยกสูง เตรียมกวาดทั้งทีม!",
+        en: "Eight tails rise to sweep through the whole team!"
+      },
+      useText: {
+        th: "ยามาตะโนะโอโรจิ: \"ลมจากหางข้ากวาดภูเขาได้ทั้งลูก!\"",
+        en: "Yamata no Orochi: \"The wind off my tails can sweep a mountain clean!\""
+      },
+      desc: {
+        th: "แปดหางกวาดไปทั่วสนาม โจมตีทุกคนในทีม",
+        en: "Eight tails sweep across the field and strike everyone on your team."
+      }
+    }
   ]),
   wukong:Object.freeze([
     { id:'hairClones', kind:'summon', warn:1, name:T('เป่าขนแยกร่าง', 'Hair Clones'),

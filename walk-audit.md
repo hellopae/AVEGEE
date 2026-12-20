@@ -90,6 +90,7 @@
 | `soul-deva` | ขอทานในวัด | 4 | `img/soul-deva-v2.webp` |
 | `soul-wanthong-th` | นางวันทอง | 4 | `img/z1-events/soul-wanthong-th.webp` |
 | `soul-ape-elder-asia` | ลิงเฒ่าแห่งเขาฮวยก๊วย | 4 | `img/z2-events/soul-ape-elder-asia.webp` |
+| `soul-orochi-man-asia` | ผู้เฝ้าท่าข้าม | 4 | `img/z2-events/soul-orochi-man-asia.webp` |
 | `soul-guanyin-father-asia` | กษัตริย์ผู้เป็นพระบิดา | 4 | `img/z2-events/soul-guanyin-father-asia.webp` |
 | `soul-satori-father-asia` | ขุนคลังเฒ่าแห่งราชสำนักบูรพา | 4 | `img/z2-events/soul-satori-father-asia.webp` |
 | `soul-deserter-asia` | ทหารผู้หนีทัพ | 4 | `img/z2-events/soul-deserter-asia.webp` |

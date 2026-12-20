@@ -13,9 +13,9 @@ globalThis.Image ??= class { set src(v) {} };
 const ev = (zone, k) => ZONE_EVENTS[zone].find(e => e.k === k);
 const final = i => ev('cyberhell', 'cyberFinal').waves[i][0];
 
-test('Rae table: 24 bosses (PHANTOM-404 = the AI Scammer Robot, one boss) each have the moves of the table', () => {
+test('Rae table: bosses (PHANTOM-404 = the AI Scammer Robot, one boss) each have the moves of the table', () => {
   const want = { arunadet:['groupHit'], tanthasura:['groupHit', 'heavyHit'], hanuman:['groupHit', 'heavyHit'], khunphaen:['groupHit', 'heavyHit'], guanyu:['groupHit', 'heavyHit'], ryujin:['groupHit', 'heavyHit'], yomathat:['groupHit', 'heavyHit'], yamaPossessed:['groupHit', 'heavyHit'],
-    kuroha:['groupHit'], akura:['groupHit', 'heavyHit'], wukong:['summon', 'groupHit'], gateGuardTest:['heavyHit'], lianGang:['groupHit', 'heavyHit'], zhaoWenPossessed:['groupHit', 'heavyHit'],
+    orochi:['groupHit','heavyHit','groupHit'], kuroha:['groupHit'], akura:['groupHit', 'heavyHit'], wukong:['summon', 'groupHit'], gateGuardTest:['heavyHit'], lianGang:['groupHit', 'heavyHit'], zhaoWenPossessed:['groupHit', 'heavyHit'],
     eirlin:['groupHit', 'heavyHit'], loki:['groupHit', 'heavyHit'], valdric:['groupHit', 'heal'], cerberus:['groupHit', 'heavyHit'], jormungandr:['groupHit', 'heavyHit'], severin:['groupHit', 'heavyHit'], halvarPossessed:['groupHit', 'heavyHit'],
     lumen01:['groupHit'], lumen02:['heavyHit'], trojan9:['groupHit', 'summon'], phantom404:['groupHit', 'groupHit'], archonZero:['groupHit', 'heal'], nexarPossessed:['groupHit', 'heavyHit'] };
   assert.deepEqual(Object.keys(BOSS_SKILLS).sort(), Object.keys(want).sort());
@@ -56,7 +56,7 @@ test('BOSS_ULTIMATE names are Rae\'s (zone 2 = the chain-weight, zone 3 = the bl
 });
 test('the data reaches the foes: every fight of the set carries its moves (events, breach bosses, hypnotised lords, the Lumen, the four possessed rulers, the zone bosses)', () => {
   const foes = { devaTh:ev('th', 'devaTest').foe, tanthasura:ev('th', 'frontierBreach').waves[3][0], hanuman:ev('th', 'sitaHanuman').foe, yomathat:ev('th', 'thBorderBoss').foes[0],
-    kuroha:ev('asia', 'asiaDevaTest').foe, akura:ev('asia', 'asiaRageBreach').waves[3][0], wukong:ev('asia', 'asiaWukong').foe, guard:ev('asia', 'asiaGuardTest').foe,
+    orochi:ev('asia','asiaOrochi').foe, kuroha:ev('asia', 'asiaDevaTest').foe, akura:ev('asia', 'asiaRageBreach').waves[3][0], wukong:ev('asia', 'asiaWukong').foe, guard:ev('asia', 'asiaGuardTest').foe,
     eirlin:ev('west', 'westDevaTest').foe, valdric:ev('west', 'westVampireBreach').waves[4][0], trojan:ev('cyberhell', 'cyberBreach').waves[4][0],
     yama:final(3), zhao:final(4), halvar:final(5), nexar:final(6), archon:final(7),   // T8d: three minion waves -> rulers waves[3..6], boss waves[7]
     sigTh:ev('th', 'signalTh').waves[1][0], sigAsia:ev('asia', 'signalAsia').waves[1][0], sigWest:ev('west', 'signalWest').waves[1][0], sigCyber:ev('cyberhell', 'cyberSignal').waves[1][0] };

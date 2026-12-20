@@ -1,3 +1,4 @@
+import { OROCHI_TEXT } from './z2b-orochi.js';
 import { Z4G_KEYS } from './seized-keys.js';
 import { SIGNAL_EVENTS, SIGNAL_CLOSE, RETURN_GUARD_EVENTS } from './signal-arc.js';
 import { Z2_TEXT, LIAN_ARRIVE_LINES, LIAN_ARRIVE_LINES_EN } from './z2-events.js';
@@ -1932,6 +1933,7 @@ export const CHALLENGE_REST_WAVE = 5;
  *  ชื่อ/คำอธิบาย/บทพูดอยู่ใน i18n (weapon.<id>.*, challenge.<zone>.*) */
 export const WEAPONS = {
   fafuen: { source:'event', zone:'th', eventKey:'khunPhaen', atk:.10, effect:{ type:'crit', bonus:.03 } },
+  kusanagi: { source:'event', zone:'asia', eventKey:'asiaOrochi', atk:.11, effect:{ type:'crit', bonus:.03 } },
   lokishade: { source:'event', zone:'west', eventKey:'westLoki', atk:.05, effect:{ type:'replay', chance:.12, ratio:.15 } },
   lumen: { source:'event', zone:'cyberhell', eventKey:'cyberRescue', atk:.06, effect:{ type:'drain', pct:.05, cap:2 } },
   fang:   { source:'challenge', zone:'th',        atk:.20, effect:{ type:'burn',   chance:.15, pct:.05, turns:2, cap:8 } },
@@ -2038,6 +2040,12 @@ export const ZONE_EVENTS = {
       foe:{ name:'หงอคง', sp:'boss-wukong-asia', hp:360, atk:[13,20], boss:true, skills:BOSS_SKILLS.wukong, partyScale:{ hp:[1,2.1,2.7], atk:[1,1.1,1.25] } },   // BOSS-SKILLS 14 Nov (owner: harder): was 140 / 12-19 (won 100 % in 2.4 rounds); now 3-member first try ~70 % (scripts/sim-z2-boss-tune.mjs)   // F3 (15 Nov): atk x0.7-0.9 - the enemy side now acts as often as the team (battle-turns.js), fitted back to the same first-try win %
       winStories:['z2-wukong-win', 'z2-ape-phantom', 'z2-wukong-return', 'z2-wukong-flame', 'z2-wukong-leave'], loseStory:'z2-wukong-lose', win:Z2_TEXT.wukong.win, loseText:Z2_TEXT.wukong.lose,
       reward:{ coin:140 }, lose:{ hp:9 } },
+    { k:'asiaOrochi', atCases:9, requires:['asiaWukong'], mode:'single',
+      title:OROCHI_TEXT.title, banner:OROCHI_TEXT.title, alert:{ th:OROCHI_TEXT.lines.start, en:OROCHI_TEXT.linesEn.start }, retry:OROCHI_TEXT.retry, go:OROCHI_TEXT.retry,
+      lines:OROCHI_TEXT.lines, linesEn:OROCHI_TEXT.linesEn,
+      foe:{ name:'ยามาตะโนะโอโรจิ', nameEn:'Yamata no Orochi', sp:'boss-orochi-asia', hp:380, atk:[14,21], boss:true,
+        skills:BOSS_SKILLS.orochi, partyScale:{ hp:[1,1.9,2.5], atk:[1,1.1,1.25] } },
+      winStories:['z2-orochi-win','z2-orochi-gift'], loseStory:'z2-orochi-lose', reward:{} },
     // The last row is Akura (the border boss), counted apart from the 3 numbered waves (ui.js / game.js zoneEventFoes read bossApart).
     { k:'asiaRageBreach', atCases:11, requires:['asiaWukong'], mode:'waves', team:'frontier', bossApart:true,
       title:Z2_TEXT.breach.title, alert:Z2_TEXT.breach.alert, banner:Z2_TEXT.breach.banner, lines:{ half:Z2_TEXT.breach.lines.half }, winStories:['z2-akura-down'],

@@ -77,7 +77,7 @@ export function weaponEffectLines(id) {
   const e = w.effect, pct = x => Math.round(x * 100);
   const lines = [t('weapon.effect.atk', { pct:pct(w.atk) })];
   if (e.type === 'burn') lines.push(t('weapon.effect.burn', { chance:pct(e.chance), hp:pct(e.pct), turns:e.turns, cap:e.cap }));
-  if (e.type === 'crit') lines.push(t('weapon.effect.crit', { pts:pct(e.bonus) }));
+  if (e.type === 'crit') lines.push(t(id === 'kusanagi' ? 'weapon.effect.kusanagi' : 'weapon.effect.crit', { pts:pct(e.bonus) }));
   if (e.type === 'drain') lines.push(t(id === 'lumen' ? 'weapon.effect.lumen' : 'weapon.effect.drain', { pct:pct(e.pct), cap:e.cap }));
   if (e.type === 'replay') lines.push(t(id === 'lokishade' ? 'weapon.effect.lokishade' : 'weapon.effect.replay', { chance:pct(e.chance), ratio:pct(e.ratio) }));
   lines.push(t('weapon.effect.cooldown', { n:WEAPON_EFFECT_COOLDOWN }));

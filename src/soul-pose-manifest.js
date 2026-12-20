@@ -110,6 +110,8 @@ export const SOUL_POSE_FILES = new Set([
   'img/soul-poses/soul-nun-scared-v2.webp',
   'img/soul-poses/soul-nurse-cry-v2.webp',
   'img/soul-poses/soul-nurse-scared-v2.webp',
+  'img/soul-poses/soul-orochi-man-asia-cry-v1.webp',
+  'img/soul-poses/soul-orochi-man-asia-scared-v1.webp',
   'img/soul-poses/soul-pol-cry-v2.webp',
   'img/soul-poses/soul-pol-scared-v2.webp',
   'img/soul-poses/soul-prophecy-client-west-cry-v1.webp',

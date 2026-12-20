@@ -42,7 +42,7 @@ export function setup({zone,size,kind,weapon,afterWanthong,encounter,eventKey,mo
   g.zoneEvents[zone]=Object.fromEntries(ZONE_EVENTS[zone].map(ev=>[ev.k,'cleared']));
   if(zone==='th'&&kind!=='boss'&&!((kind==='mob'||kind==='soul')&&size>=4))g.zoneEvents.th.frontierBreach='pending';   // T1b: a team of 4 in zone 1 is the one after the breach (the gate keeper has joined)
   else g.zoneEvents.th={...g.zoneEvents.th,frontierBreach:'cleared'};
-  g.abilities.bigFire=zone!=='th'||kind==='boss';
+  g.abilities.bigFire=eventKey!=='asiaOrochi' && (zone!=='th'||kind==='boss');
   g.abilities.teamJudgment=teamJudgment ?? (!!moves&&(zone!=='th'||kind==='boss'));
   if(moves) for(const actor of [...g.crew,g.guard].filter(Boolean)) {
     const skill=skillForActor(actor),records=actor.k==='nira'?g.training.shared:(g.training.zones[zone]||={});
@@ -77,6 +77,7 @@ export function setup({zone,size,kind,weapon,afterWanthong,encounter,eventKey,mo
       g.home67Joined=true; g.home67={phase:'joined'};
       Object.assign(bossGuideState(g,'west'),{won:true,following:true,farewell:false});
     }
+    if(eventKey==='asiaOrochi') g.storySeen['z2-orochi-reveal']=true;
     if(eventKey==='cyberSala') g.inventory.luciferEye=1;
     if(sig?.signal){if(zone!=='cyberhell'){g.zoneEvents.cyberhell={...g.zoneEvents.cyberhell,cyberSignal:'cleared'};for(const [z,k] of [['west','signalWest'],['asia','signalAsia']])if(z!==zone)(g.zoneEvents[z] ||= {})[k]='cleared';}   /* T8c: the order 3 -> 2 -> 1: the zones above must be freed first */g.storySeen[eventKey==='cyberSignal'?'cyber-signal-open':`signal-${zone}-open`]=true;g.signalChoices[eventKey]=signalChoice;}
     g.zoneEvents[zone][eventKey]='pending';g.startZoneEvent(eventKey);
@@ -190,7 +191,7 @@ export function simulate(options) {
     }
     return {...options,...(options.attackStyle ? {swings,extraCrit,commands,procs,weaponHeal,healthUsed} : {}),result:b.over||'timeout',rounds:completedRounds+round,bossRounds:round,actions,healing,absorbed,heroHp:b.youHp,ultimates,firstUltAct:b.ultimateActs?.[0]||0,bossActs:Math.max(0,...b.foes.filter(f=>f.boss).map(f=>f.attacks||0)),
       fallen:(b.absentActors||[]).length,initial,summoned,wave:b.wave,
-      clones:b.foes.filter(f=>f.summoned).length,skillUses:b.foes.reduce((n,f)=>n+Object.values(f.sk?.used||{}).reduce((a,v)=>a+v,0),0)};   // BOSS-SKILLS: summoned foes in the fight / moves the foes played
+      clones:b.foes.filter(f=>f.summoned).length,...(options.eventKey==='asiaOrochi' ? {used:b.foes[0].sk?.used||{}} : {}),skillUses:b.foes.reduce((n,f)=>n+Object.values(f.sk?.used||{}).reduce((a,v)=>a+v,0),0)};   // BOSS-SKILLS: summoned foes in the fight / moves the foes played
   } finally {Math.random=random;Date.now=now;}
 }
 export function run(label='after',count=200) {
