@@ -1,3 +1,4 @@
+import { walkDirection } from './walk-direction.js';
 // escort.js — ยมทูตพาวิญญาณที่รับทัณฑ์ครบแล้วเดินไปส่งที่ตะราง (ชุด 29C ข้อ 2)
 //
 // ฟังก์ชันล้วน ไม่แตะ DOM/เกม — game.js ใช้ขยับตำแหน่งจริงของยมทูต, scene.js ใช้วาด, เทสต์เรียกตรง ๆ
@@ -31,6 +32,18 @@ export function pointAtDistance(path, dist) {
     left -= len;
   }
   return path[path.length - 1];
+}
+
+/** Facing, foot position and walk cycle share one distance on a scripted route. */
+export function pathWalkPose(path, progress) {
+  const total = pathLength(path);
+  const distance = total * Math.max(0, Math.min(1, progress));
+  const [x, y] = pointAtDistance(path, distance);
+  const [bx, by] = pointAtDistance(path, distance - 4);
+  const [ax, ay] = pointAtDistance(path, distance + 4);
+  const face = ax < bx ? -1 : 1;
+  const direction = walkDirection(ax - bx, ay - by, face < 0 ? 'left' : 'right');
+  return { x, y, distance, face, direction, moving:progress >= 0 && progress < 1 && total > 0 };
 }
 
 /** ความคืบหน้า 0-1 ของวิญญาณบนเส้นทาง (หักช่วงรอยมทูตมารับออกแล้ว) */

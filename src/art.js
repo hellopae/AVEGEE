@@ -13,7 +13,8 @@ import { yamaDownImage } from './tea-recovery.js';
 import { themeArt } from './theme-assets.js';
 import { reviewStationBox } from './map-art-v5.js';
 import { enemyArt } from './enemy-art.js';
-import { enemyVerticalReady } from './enemy-walk-assets.js';
+import { foeNeedsMirror } from './battle-facing.js';
+import { enemyWalkReady, enemyVerticalReady } from './enemy-walk-assets.js';
 // art.js — ชั้นวาดภาพทั้งหมด
 // กฎ: ทุกชิ้นต้องมี placeholder ที่โค้ดวาดเองได้ ถ้ามีไฟล์ img/<key>.png ให้ใช้ไฟล์แทนอัตโนมัติ
 // => ดรอปรูปจริงลง img/ แล้วเกมเปลี่ยนหน้าตาทันที โดยไม่ต้องแตะโค้ดสักบรรทัด
@@ -663,6 +664,29 @@ export function drawEnemyVerticalWalk(ctx, key, x, y, h, distance, direction) {
   return drawVerticalWalkFrame(ctx, img(`${key}-walk-vertical`), x, y, h, distance, direction);
 }
 
+// EV11a: both Thai rows lead with the same boot in all four cells. Reverse
+// only the shins on the second step, keeping the sword and ledger in place.
+// The first cell has the clearest full extension, the other two are passing poses.
+function drawYomathatStep(ctx, image, phase, up, x, y, height) {
+  const row = up ? 200 : 0, col = phase * 224;
+  const axis = up ? 114 : 111, left = axis - 28, right = axis + 28;
+  const knee = 160;
+  ctx.save();
+  ctx.translate(x, y);
+  // Measured opaque baseline of the selected boots in the 224 x 200 cell.
+  const foot = phase % 2 === 0 ? 196 : up ? 195 : phase === 1 ? 193 : 194;
+  ctx.scale(height / 189, height / 189);
+  ctx.translate(-112, -foot);
+  ctx.drawImage(image, col, row, 224, knee, 0, 0, 224, knee);
+  // The tip of the scabbard extends below the knees.
+  const edge = up ? 0 : right, width = up ? left : 224 - right;
+  ctx.drawImage(image, col + edge, row + knee, width, 40, edge, knee, width, 40);
+  if (phase >= 2) { ctx.translate(2 * axis, 0); ctx.scale(-1, 1); }
+  const stride = phase % 2 ? col : 0;
+  ctx.drawImage(image, stride + left, row + knee, 56, 40, left, knee, 56, 40);
+  ctx.restore();
+}
+
 function drawVerticalWalkFrame(ctx, vertical, x, y, h, distance, direction, story) {
   if (!vertical?.naturalWidth || !vertical.naturalHeight) return false;
   const cellW = vertical.naturalWidth / 4, cellH = vertical.naturalHeight / 2;
@@ -671,6 +695,10 @@ function drawVerticalWalkFrame(ctx, vertical, x, y, h, distance, direction, stor
   const footY = y - h * (story?.footOffset ?? 0);
   const width = drawH * cellW / cellH;
   drawContactShadow(ctx, x, y, h);
+  if (story === storyWalkSheet('zone-boss', 'th') && cellW === 224 && cellH === 200) {
+    drawYomathatStep(ctx, vertical, phase, direction === 'up', x, footY, drawH);
+    return true;
+  }
   ctx.drawImage(vertical, phase * cellW, direction === 'up' ? cellH : 0, cellW, cellH,
     x - width / 2, footY - drawH, width, drawH);
   return true;
@@ -686,6 +714,31 @@ export function drawCrewWalk(ctx, key, x, y, h, distance, face = 1, direction) {
   const frame = Math.floor(Math.max(0, distance) / HERO_WALK_STRIDE) % 4;
   drawWalkFrame(ctx, im, sheet, frame, x, y, h, face);
   return true;
+}
+
+// The walk strips face right. Many of the corresponding standees face left.
+export function mobStandFace(key, face, zone = zoneOf()) {
+  return enemyWalkReady(key) && !foeNeedsMirror(artUrl(key, 'png', zone)) ? -face : face;
+}
+
+// Only registered enemies may request a walk strip. Event standees can also
+// be crew (the controlled border patrols) or story actors.
+export function drawActorWalk(ctx, key, x, y, h, distance, face, direction, zone = zoneOf()) {
+  const story = storyWalkSheet(key, zone);
+  if (story) {
+    if (drawVerticalWalk(ctx, key, x, y, h, distance, direction, zone)) return true;
+    const sheet = img(key + '-walk', zone);
+    if (!sheet?.naturalWidth || !sheet.naturalHeight) return false;
+    const phase = Math.floor(distance / HERO_WALK_STRIDE) % story.frames.length;
+    drawWalkFrame(ctx, sheet, story, phase, x, y, h, face);
+    return true;
+  }
+  if (enemyWalkReady(key)) {
+    return drawEnemyVerticalWalk(ctx, key, x, y, h, distance, direction)
+      || drawCrewWalk(ctx, key, x, y, h, distance, face);
+  }
+  if (!crewWalkSheet(key, zone)) return false;
+  return drawCrewWalk(ctx, key, x, y, h, distance, face, direction);
 }
 
 function drawWalkFrame(ctx, im, sheet, frame, x, y, h, face, shadow = true) {

@@ -7,7 +7,7 @@ import {canteenCookPose,cookProgress,canteenPoint,canteenActive} from './canteen
 import {foremanPhase,foremanCrew} from './foreman.js';
 import {residentPresent,keeperPresent} from './crew-presence.js';
 import {characterScale} from './character-scale.js';
-import {teaRoomStaff,teaRoomArrivals,teaRestSprite} from './tea-staff-rest.js';
+import {TEA_ENTRY,teaRoomStaff,teaRoomArrivals,teaRestSprite} from './tea-staff-rest.js';
 import { drawSchoolProps } from './sword-school-props.js?v=minigame-review-20261011-j2-l4a';
 import { mirrorObstacle, mirrorClearPosition, MIRROR_FOOT, MIRROR_SORT_Y, mirrorHeroSortY, LENS_HOLE, LENS_FOOT, drawTowerLens, MIRROR_FOCUS_Y, MIRROR_ROOM_LAYOUT } from './mirror-charge.js?v=minigame-review-20261011';
 import { gateArrivals, gateKarma, GATE_EFFECT_MS, gateEffectPose, drawGateEffect } from './h4-location-ui.js';
@@ -17,7 +17,7 @@ import { drawYamaTea, warmYamaTea, yamaTeaSleepOffset } from './yama-animation.j
 import { fitSoulName, soulNameplateWidth } from './soul-nameplate.js';
 import { drawAnimatedSprite } from './combat-sprites.js?v=night-v1';
 import { potLayout, drawPotSoul } from './pot-souls.js';
-import { TEA_SLEEP_MS, TEA_WAKE_MS, RECOVERY_LIE_MS, RECOVERY_SLEEP_MS, RECOVERY_TOTAL_MS, teaSleepPhase, teaRecoveredHp, recoveryPhase, niraRunPose, niraBedside, teaDeparturePose, roomImageBox, sleepSpriteWidth } from './tea-recovery.js';
+import { TEA_SLEEP_MS, TEA_WAKE_MS, RECOVERY_LIE_MS, RECOVERY_SLEEP_MS, RECOVERY_TOTAL_MS, teaSleepPhase, teaRecoveredHp, recoveryPhase, NIRA_DOOR, niraRunPose, niraBedside, teaDeparturePose, roomImageBox, sleepSpriteWidth } from './tea-recovery.js';
 import { regenMp } from './mp-regen.js';
 // room.js — ฉากภายในของสถานีหนึ่งหลัง (10 ก.ย. 2569)
 //
@@ -1000,7 +1000,8 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         const pose = niraRunPose(sleepElapsed - RECOVERY_LIE_MS, room);
         acts.push({y:pose.point[1],fn:()=>{
           const h=U*CREW_H*characterScale('nira'),atX=px(pose.point[0]),atY=py(pose.point[1]);
-          if (!(pose.running && drawCrewWalk(ctx,'crew-nira',atX,atY,h,pose.distance*U*2.4,pose.face)))
+          const dx = atX - px(NIRA_DOOR[0]), dy = atY - py(NIRA_DOOR[1]);
+          if (!(pose.running && drawCrewWalk(ctx,'crew-nira',atX,atY,h,pose.distance*U*2.4,dx < 0 ? -1 : 1,walkDirection(dx,dy,'up'))))
             drawStandee(ctx,'crew-nira',atX,atY,h,t,'',pose.face);
         }});
       }
@@ -1008,8 +1009,9 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       for (const {actor:c,point:[x,y],face,distance} of teaRoomArrivals(g)) {
         acts.push({y,fn:()=>{
           const h=U*CREW_H*characterScale(c.k||'worker'),atX=px(x),atY=py(y);
-          if(c.id.startsWith('worker:'))drawWorker(ctx,{...c,x:atX,y:atY,sitting:false,moving:true,face,walkDistance:distance*box.w},distance*8000,h);
-          else if(!drawCrewWalk(ctx,'crew-'+c.k,atX,atY,h,distance*U,face))drawStandee(ctx,'crew-'+c.k,atX,atY,h,t,'',face);
+          const heading = y < TEA_ENTRY[1] ? 'up' : 'side';
+          if(c.id.startsWith('worker:'))drawWorker(ctx,{...c,x:atX,y:atY,sitting:false,moving:true,face,heading,walkDistance:distance*box.w},distance*8000,h);
+          else if(!drawCrewWalk(ctx,'crew-'+c.k,atX,atY,h,distance*U,face,heading))drawStandee(ctx,'crew-'+c.k,atX,atY,h,t,'',face);
         }});
       }
       for (const {actor:c,point:[x,y]} of teaRoomStaff(g)) {
@@ -1281,9 +1283,10 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       if(progress>=1){prisonEscorts.delete(id);if(fx.walk)releaseWorkerEscort(g,fx.walk);fx.done();continue;}
       const x=fx.at[0]+(.5-fx.at[0])*progress, y=fx.at[1]+(.96-fx.at[1])*progress;
       acts.push({y,fn:()=>{
+        const heading = walkDirection(px(.5)-px(fx.at[0]), py(.96)-py(fx.at[1]));
         if(fx.worker?.job?.roomEscort && fx.worker.job.soulId===id)
-          drawWorker(ctx,{...fx.worker,x:px(x),y:py(y),sitting:false,moving:true,heading:'down',face:x>=fx.at[0]?1:-1},progress*240,U*CREW_H);
-        else if(!fx.walk && !drawCrewWalk(ctx,'crew-dam',px(x),py(y),U*CREW_H,progress*240,x>=fx.at[0]?1:-1))
+          drawWorker(ctx,{...fx.worker,x:px(x),y:py(y),sitting:false,moving:true,heading,walkDistance:progress*240,face:x>=fx.at[0]?1:-1},progress*240,U*CREW_H);
+        else if(!fx.walk && !drawCrewWalk(ctx,'crew-dam',px(x),py(y),U*CREW_H,progress*240,x>=fx.at[0]?1:-1,heading))
           drawStandee(ctx,'crew-dam',px(x),py(y),U*CREW_H,t,'🦇');
         // Keep both sets of feet in the gap between the Thai cell lamps.
         const spacing = bgSrc === TH_TARANG_BG ? .016 : .035;

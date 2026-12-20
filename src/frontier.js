@@ -27,7 +27,7 @@ import { seizedActive, walkBackTarget } from './seized.js';
 
 import { MOB, CHALLENGE_STAND, BOSS_NAMES } from './data.js';
 import { t as tr } from './i18n.js';
-import { drawStandee, drawHeroWalk } from './art.js';
+import { drawStandee, drawHeroWalk, drawActorWalk, mobStandFace } from './art.js';
 import { walkDirection } from './walk-direction.js';
 import { walkStridePx, walkSlices, walkDrawDistance, WALK_GRACE_MS } from './walk-motion.js';
 import { frontierWalkable, frontierPath, frontierSegmentClear, frontierSnap, liveBlockers } from './frontier-navigation.js';
@@ -163,6 +163,7 @@ export function makeFrontierWalk(cv, g, opts) {
   }
   let route = P.tx == null ? [] : frontierPath(g.zone,[P.x,P.y],[P.tx,P.ty]);
   const routes = new Map();
+  const enemySteps = new WeakMap();
   const KEY = {};
   let raf = 0, last = performance.now(), dead = false, nextSpawn = 500;
   let box = { ox: 0, oy: 0, w: 1, h: 1 };
@@ -285,8 +286,16 @@ export function makeFrontierWalk(cv, g, opts) {
       if(!target) { en.arrived=true; continue; }
       const ex = target[0] - en.x, ey = target[1] - en.y, ed = Math.hypot(ex, ey);
       if (ed < 0.006) { path.shift(); if(!path.length) en.arrived=true; continue; }
-      en.x += ex / ed * Math.min(ed,MOVE_SPEED * dt);
-      en.y += ey / ed * Math.min(ed,MOVE_SPEED * dt);
+      const step = Math.min(ed, MOVE_SPEED * dt);
+      en.x += ex / ed * step;
+      en.y += ey / ed * step;
+      const dx = ex * box.w, dy = ey * box.h;
+      const last = enemySteps.get(en);
+      enemySteps.set(en, {
+        face: dx < 0 ? -1 : dx > 0 ? 1 : last?.face,
+        direction: walkDirection(dx, dy, last?.direction),
+        distance: (last?.distance || 0) + walkDrawDistance(Math.hypot(dx, dy) * step / ed, unit() * MOB_H),
+      });
     }
     // ศัตรูใกล้ที่สุดในระยะเอื้อม — ปุ่ม "เริ่มต่อสู้" โผล่เหนือหัวตัวนั้นตัวเดียว
     let bestId = null, bestD = Infinity;
@@ -419,7 +428,13 @@ export function makeFrontierWalk(cv, g, opts) {
         const x = px(pose.x), y = py(pose.y);
         const inReach = en.id === nearId;
         const kd = MOB.kinds[en.kindIdx] || MOB;
-        drawStandee(ctx, en.art || kd.img, x, y, h, t, '👹', pose.face ?? (en.x < P.x ? 1 : -1), pose.face ? pose.moving : !en.arrived);
+        const key = en.art || kd.img, stride = enemySteps.get(en);
+        const face = pose.face ?? stride?.face ?? (en.x < P.x ? 1 : -1);
+        const moving = !reduced && (pose.face ? pose.moving : !en.arrived);
+        // The pacing crowd has no navigation route. Its beat pauses at each turn.
+        const distance = pose.face ? t * .05 : stride?.distance || 0;
+        if (!(moving && drawActorWalk(ctx, key, x, y, h, distance, face, stride?.direction)))
+          drawStandee(ctx, key, x, y, h, t, '👹', mobStandFace(key, face, g.zone), moving);
         if(en.hypno){
           ctx.save();ctx.strokeStyle='#a1ffe1';ctx.globalAlpha=.7;ctx.lineWidth=2;
           {const hh=U*(en.boss?BOSS_H:MOB_H);for(let k=0;k<7;k++){const sy=y-hh+(k/7+(t%700)/4900)*hh;ctx.beginPath();ctx.moveTo(x-U*(en.boss?.035:.024),sy);ctx.lineTo(x+U*(en.boss?.035:.024),sy);ctx.stroke();}}   // FB3-L4: the controlled reapers of a signal event get the lines at their own height
