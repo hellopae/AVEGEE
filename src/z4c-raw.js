@@ -90,6 +90,9 @@ export const RAW_Z4C_SCENES = Object.assign({}, ({
   + 'HOME-67: "The frontier bosses of each zone have been brought under control. Zones 1, 2 and 3 are all seized alike. No ship can sail. I am sorry to say it. You must walk back, zone by zone, through every frontier."\n'
   + 'Yama: "I will go. Nira will come with me."\n'
   + 'HOME-67: "I must stay at this harbour. If I go with you, the other end of the line will know I have left Zone 4. I will hold the harbour. The rest is yours."' } },
+  { title:{ th:"แผ่นบันทึกที่ลบไม่ได้", en:"The Immutable Record" }, line:{
+    th:"บรรยาย: WATSON-03 ยื่นแผ่นโปร่งแสงบาง ๆ ให้ยมบาทน้อย ตัวอักษรเรืองสีฟ้าบนแผ่นเรียงเป็นคำให้การทีละบรรทัด มีตราผนึกประทับอยู่มุมล่าง\nWATSON-03: \"กระผมทำสำเนาไว้ให้ท่านหนึ่งชุดครับ คราวนี้จะไม่มีใครลบคำให้การของพวกเขาได้อีก ส่วนต้นฉบับกระผมเก็บไว้ในหอทะเบียนเรียบร้อยแล้วครับ\"\nยมบาทน้อย: \"ขอบคุณครับ ผมจะรักษาไว้ให้ดีครับ\"",
+    en:"Narration: WATSON-03 offers Yama a thin translucent plate. Blue glowing letters run across it, line by line, in the form of testimony, with a seal pressed in the lower corner.\nWATSON-03: \"I have made one copy for you, sir. This time no one will be able to erase their testimony again. The original I have already filed safely in the registry.\"\nYama: \"Thank you. I will keep it well.\"" } },
 ]},
 }), ({
 'z4-lupin-catch': { title:{ th:'คนงานที่เดินเงียบเกินไป', en:'A Worker Who Walks Too Quietly' }, pages:[

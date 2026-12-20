@@ -1,5 +1,5 @@
 // T8b/5 - case 10 of Zone 4 (Rae R2 part D section 6): N10-1 at the 10th judged case (after the Trojan-9 fight) -> go -> z4-reveal (3 pages, HOME-67 speaks the name) -> the AI Scammer Robot (Yama + Nira + WATSON-03; HOME-67 does not fight)
-// -> z4-sala-win (2 pages) + NS-10; a lost fight can be tried again. The win opens WATSON-03's quest (t8b-watkin). TH + EN. No dice: foes are set to 1 hp with 0 attack, the lost fight fixes the roll for that one action.
+// -> z4-sala-win (3 pages) + NS-10; a lost fight can be tried again. The win opens WATSON-03's quest (t8b-watkin). TH + EN. No dice: foes are set to 1 hp with 0 attack, the lost fight fixes the roll for that one action.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ZONE_EVENTS } from '../src/data.js';
@@ -20,7 +20,7 @@ test('the event: the 10th case, Rae\'s windows / lines / scenes in TH + EN, the 
   assert.equal(e.foe.sp, 'boss-phantom404-cyberhell'); assert.deepEqual(e.foe.skills.map(m => m.id), ['phishingFlood', 'deleteRow', 'voiceLikeLove']); assert.equal(e.foe.skills.slice(0, 2).every((m, i) => m === BOSS_SKILLS.phantom404[i]), true);
   const v = e.foe.skills[2]; assert.equal(v.name.th, 'เสียงที่เหมือนคนรัก'); assert.equal(v.name.en, 'Voice Like One You Love'); assert.match(v.warnText.th, /รอบหน้าผู้ถูกเล็งจะชะงัก/); assert.match(v.warnText.en, /next turn its target will falter/);
   assert.match(artUrl('boss-phantom404-cyberhell'), /^img\/z4-events\/boss-phantom404-cyberhell\.webp$/);
-  for (const lang of ['th', 'en']) { setLang(lang); for (const [k, n] of [['z4-reveal', 3], ['z4-sala-win', 2]]) { const s = storyOf(k); assert.equal(s.pages.length, n, k); for (const p of s.pages) { assert.ok(p.line && p.title); if (lang === 'en') assert.ok(!/[฀-๿]/.test(p.line + p.title), `${k} English page has no Thai`); } } }
+  for (const lang of ['th', 'en']) { setLang(lang); for (const [k, n] of [['z4-reveal', 3], ['z4-sala-win', 3]]) { const s = storyOf(k); assert.equal(s.pages.length, n, k); for (const p of s.pages) { assert.ok(p.line && p.title); if (lang === 'en') assert.ok(!/[฀-๿]/.test(p.line + p.title), `${k} English page has no Thai`); } } }
   setLang('en'); assert.match(storyOf('z4-reveal').pages[1].line, /At the Zone 3 harbour I told you \[PHANTOM-404\] was only a fingerprint/); assert.match(storyOf('z4-reveal').pages[2].line, /raises Lucifer’s Eye/); setLang('th'); assert.match(storyOf('z4-reveal').pages[1].line, /ที่ท่าเรือโซน 3 ผมบอกคุณว่า \[PHANTOM-404\] เป็นแค่ลายนิ้วมือ/);
   const n = NOTICES['z4-seized']; assert.equal(n.en.title, 'Zones 1, 2 and 3 Have Been Seized'); assert.match(n.text, /ท่าเรือทุกแห่งปิด เรือใช้ไม่ได้/);
 });

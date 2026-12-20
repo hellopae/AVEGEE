@@ -17,7 +17,7 @@ dialog.bag[open]{
   padding:0;overflow:hidden;background:#291621;border:1px solid #dfb466;border-radius:16px;color:#fff6f1;
 }
 .bag .bag-header{display:flex;align-items:center;gap:clamp(6px,2vw,28px);padding:12px clamp(10px,3vw,40px) 0;border-bottom:1px solid #d2a050}
-.bag .bag-header .menu-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));flex:1;min-width:0;gap:clamp(4px,1vw,16px);margin:0 0 -1px}
+.bag .bag-header .menu-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));flex:1;min-width:0;gap:clamp(4px,1vw,16px);margin:0 0 -1px}
 .bag .menu-tabs [role=tab]{min-width:0;min-height:54px;padding:8px 5px;border-radius:12px 12px 0 0;background:#291621;border-color:#d2a050;color:#fff8f4;line-height:1.25;font-size:clamp(12px,1.55vw,23px);font-weight:750;overflow-wrap:anywhere}
 .bag .menu-tabs [aria-selected=true]{border-bottom-color:#291621;box-shadow:none}
 .bag .menu-tabs small{font-size:inherit;margin-left:.3em}
@@ -251,3 +251,35 @@ button:is(
   &.kan-orb-btn { overflow:visible; }
   &.kan-orb-btn > img { border-radius:50%; }
 }
+
+/* RW3 · Yama's collection */
+.keepsake-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(5px,1vw,15px)}
+.keepsake-grid button{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:10px 5px;border:1px solid #9c7544;border-radius:12px;background:radial-gradient(ellipse at top,#583645,#21121d);color:#ffe9cd;font:600 clamp(13px,1.12vw,17px)/1.4 var(--font-sans);overflow-wrap:anywhere}
+.keepsake-grid button[aria-pressed=true],.keepsake-shop button[aria-pressed=true]{border-color:#ffdb89;box-shadow:inset 0 0 0 2px #dfa954;background-color:#6a313d}
+.keepsake-grid img{width:88%;max-width:140px;aspect-ratio:1;object-fit:contain}
+.keepsake-grid .locked img{filter:brightness(0)}
+.keepsake-grid .sold img{filter:grayscale(1);opacity:.32}
+.keepsake-grid small,.keepsake-detail b,.keepsake-shop [role=status]{color:#ffd291}
+.keepsake-detail{display:grid;grid-template-columns:minmax(160px,30%) 1fr;align-items:center;gap:3%;margin-top:18px;padding:clamp(15px,2vw,32px);border-block:1px solid #9c7544;background:radial-gradient(circle at 16% 50%,#573142,transparent 34%),#20111c;font:400 clamp(15px,1.3vw,20px)/1.6 var(--font-sans)}
+.keepsake-detail img{width:100%;max-width:310px;justify-self:center}
+.keepsake-detail p,.keepsake-detail h3{margin:4px 0}
+.keepsake-detail h3{margin-top:12px;color:#f3c264;font-size:1em}
+.keepsake-shop{margin-block:16px;padding:14px;border:1px solid var(--menu-line);border-radius:12px;background:#291621}
+.keepsake-shop h3,.keepsake-shop p{margin:6px 0}
+.keepsake-shop .shop-card>img{width:54px;height:54px}
+.keepsake-review{text-align:center;white-space:pre-line}
+.keepsake-review img{width:92px}
+.keepsake-notice .story-notice-text p{white-space:pre-line}
+.z1-notice.keepsake-notice .event-alert-foe{max-height:min(23vh,210px)}
+@media(max-width:900px){
+ .keepsake-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .keepsake-grid img{max-width:80px}
+}
+@media(max-width:600px){
+ .bag .bag-header .menu-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .keepsake-detail{display:block}
+ .keepsake-detail img{display:block;width:44%;margin:auto}
+}
+.keepsake-notice p.keepsake-victory{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--menu-line);color:#ffe1a1}
+.keepsake-shop .shop-card>img{border:0;border-radius:0;object-fit:contain}
+.keepsake-shop .shop-card small,.keepsake-shop .shop-card button{font-size:14px}

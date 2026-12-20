@@ -94,15 +94,14 @@ export const RYUJIN_STORIES = Object.freeze({
     page(ART.yields, 'น้ำจะมาเมื่อถูกเรียก',
       'ริวจิน: "ข้าไม่ได้ให้ของแก่ผู้ใดมาหลายร้อยปี ข้ามอบไฟหนึ่งดวงจากไข่มุกของข้า จุดตะเกียงแล้วเรียกชื่อข้า น้ำจะมาเมื่อถูกเรียก"\n'
       + 'บรรยาย: ประกายสีน้ำเงินใสหยดหนึ่งหลุดจากไข่มุกใต้คางของมังกร ลอยข้ามผิวน้ำเข้าไปในตะเกียงวิเศษที่ห้อยข้างเอวยามา ไส้ตะเกียงอีกดวงสว่างด้วยเปลวสีน้ำเงินอ่อนที่สั่นไหวเหมือนผิวน้ำ\n'
-      + 'ยมบาทน้อย: "ผมขอบพระคุณครับ ผมจะใช้อย่างเคารพ"\n'
-      + 'ริวจิน: "ไปเถิด ทางข้างหน้ามีผู้พิทักษ์ที่ไม่ฟังเสียงน้ำ ข้าเตือนไว้เท่านี้"\n'
-      + 'บรรยาย: มังกรจมลงสู่ผืนน้ำจนเหลือเพียงวงคลื่นกลมที่ขยายออกไปถึงริมฝั่ง',
+      + 'ยมบาทน้อย: "ผมขอบพระคุณครับ ผมจะใช้อย่างเคารพ"',
       { title:'The Water Will Come When Called', line:
         'Ryujin: "I have not given anything to anyone for hundreds of years. I give you one flame from my pearl. Light your lamp and call my name. The water will come when it is called."\n'
       + 'Narration: A single clear drop of blue light slips free of the pearl beneath the dragon\'s jaw, drifts across the water and enters the Magic Lamp at Yama\'s side. Another wick glows with a pale blue flame that trembles like the surface of water.\n'
-      + 'Yama: "I thank you. I will use it with respect."\n'
-      + 'Ryujin: "Go. Ahead of you is a guardian who does not listen to the voice of water. That is all the warning I give."\n'
-      + 'Narration: The dragon sinks into the lake until only a round ripple remains, spreading out to the shore.' }),
+      + 'Yama: "I thank you. I will use it with respect."' }),
+    page(ART.yields, "หยดน้ำจากไข่มุกมังกร",
+      "บรรยาย: ริวจินเอียงหัวลงใกล้ผิวน้ำ ไข่มุกใต้คางเปล่งแสงนวลวาบหนึ่ง หยดน้ำใสหยดเดียวลอยขึ้นมาหยุดอยู่บนฝ่ามือยมบาทน้อย ไม่ไหลลงและไม่แห้ง\nริวจิน: \"หยดน้ำนี้จากไข่มุกของข้า เก็บไว้ระลึกถึงวันที่เจ้าหยุดคลื่นโดยไม่ต้องทำร้ายทะเล\"\nยมบาทน้อย: \"ผมจะเก็บรักษาไว้ครับ ขอบคุณที่ให้ผมผ่านมา ครั้งหน้าผมจะขออนุญาตก่อนเข้ามาเสมอครับ\"\nริวจิน: \"ไปเถิด ทางข้างหน้ามีผู้พิทักษ์ที่ไม่ฟังเสียงน้ำ ข้าเตือนไว้เท่านี้\"\nบรรยาย: มังกรจมลงสู่ผืนน้ำจนเหลือเพียงวงคลื่นกลมที่ขยายออกไปถึงริมฝั่ง",
+      { title:"Dew from the Dragon Pearl", line:"Narration: Ryujin lowers his head close to the water. The pearl beneath his chin gives a single soft flash, and one clear drop of water rises to rest in Yama's palm. It does not fall and it does not dry.\nRyujin: \"This drop is from my pearl. Keep it to remember the day you stilled the waves without hurting the sea.\"\nYama: \"I will keep it safe. Thank you for letting me pass. Next time I will always ask permission before I come in.\"\nRyujin: \"Go. Ahead of you is a guardian who does not listen to the voice of water. That is all the warning I give.\"\nNarration: The dragon sinks into the lake until only a round ripple remains, spreading out to the shore." }),
   ] },
   'z2-ryujin-lose':{ title:'ริวจินรอท่านอยู่', en:{ title:'Ryujin Waits' }, pages:[
     page(ART.yields, 'น้ำไม่ซ้ำเติม',

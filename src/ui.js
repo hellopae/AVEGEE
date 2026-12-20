@@ -1,3 +1,4 @@
+import { keepsakeNotice, keepsakeTab, keepsakeDetail, bindKeepsakeShop } from './keepsake-ui.js';
 import { ultimateStyles } from './battle-ultimate.js';
 import { lotusIcon, iconize } from './emoji-safe.js';
 import { arenaMoves, contactMs } from './battle-special.js';
@@ -3927,7 +3928,7 @@ function openMerchant() {
   const offers = () => merchantStock(g.zone).filter(s => !s.needs || g.sideQuests?.[s.needs]?.done);   // QUEST-DAM-B: an offer with `needs` appears once that quest is done
   const stock0 = offers();
   const merchantGreet = greetLine({ kind: 'merchant', name: MERCHANT.name }, { merchant: { poor: g.coin < Math.min(...stock0.map(x => x.cost)), anyLocked: stock0.some(x => g.level < x.lv) } });
-  const paint = () => {
+  const paint = (stock, message) => {
     const mats = Object.entries(g.inventory || {}).filter(([k,n]) => n > 0 && ITEMS[k]?.material);
     dlg.innerHTML = `<div class="merchant-heading"><img src="img/merchant-profile.webp" alt="พ่อค้าควันทอง"><div><h2>🧳 ${esc(MERCHANT.name)}</h2><p class="hint">${esc(MERCHANT.line)} · มี ${Math.round(g.coin)} เบี้ยกรรม</p></div></div>
       ${merchantGreet}${questOwnerButtonHtml(g,'merchant')}
@@ -3936,6 +3937,7 @@ function openMerchant() {
         const d = ITEMS[k]; return `<article class="shop-card">${itemImg(k, 'class="shop-item-img"')}<span><b>${esc(itemName(k))} ×${n}</b><small>${d.sell} เบี้ยกรรมต่อชิ้น</small></span>
           <button data-sell="${k}">ขาย 1</button><button data-sell-all="${k}" class="gold">ขายทั้งหมด</button></article>`;
       }).join('') : '<div class="hint">ยังไม่มีของสนามรบในกระเป๋า</div>'}</div>
+      <section class="keepsake-shop"></section>
       <h3>สินค้า</h3><div class="market-grid">${offers().map(s => {
         const d = ITEMS[s.k], lock = g.level < s.lv, full = !!s.cap && (g.inventory[s.k] || 0) + (s.qty || 1) > s.cap;
         return `<article class="shop-card merchant-offer">${itemImg(s.k, 'class="shop-item-img"')}<span><b>${esc(itemName(s.k))}${s.qty ? ` ×${s.qty}` : ''}</b><small>${lock ? `ปลดล็อกที่ขั้น ${LEVELS[s.lv - 1].name}` : ''}${d.consumable ? ` · ${esc(itemText(s.k, 'desc'))}` : ''}${s.k === 'phoenixFeather' ? ` · ${esc(itemText(s.k, 'desc'))} · “${esc(t('item.phoenixFeather.tag'))}” · ${full ? esc(t('item.phoenixFeather.full', { n:s.cap })) : `${g.inventory[s.k] || 0}/${s.cap}`}` : ''}</small>${merchantAmounts(s.cost, merchantOwned(s.k))}</span>
@@ -3945,6 +3947,10 @@ function openMerchant() {
     dlg.querySelectorAll('[data-sell]').forEach(b => b.onclick = () => { if (g.sellMaterial(b.dataset.sell)) { sfx('coin'); paint(); refresh(); } });
     dlg.querySelectorAll('[data-sell-all]').forEach(b => b.onclick = () => { if (g.sellMaterial(b.dataset.sellAll, true)) { sfx('coin'); paint(); refresh(); } });
     dlg.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { if (g.buyMerchant(b.dataset.buy)) { sfx('coin'); paint(); refresh(); } });
+    bindKeepsakeShop(dlg.querySelector('.keepsake-shop'), g, (tab, result) => {
+      sfx('coin'); paint(tab, result); refresh();
+      dlg.querySelector('.keepsake-shop [role=status]').scrollIntoView({ block:'nearest' });
+    }, stock, message);
     bindOwnerQuestButtons(dlg);
     bindFoodSupply(dlg,paint);
   };
@@ -4021,7 +4027,7 @@ function kinAssistHtml(s) {
 }
 function openStoryNotice(id) {
   if (id.startsWith('kin-after-')) { openKinAfter(id.slice('kin-after-'.length)); return; }
-  let n = NOTICES[id];
+  let n = NOTICES[id] || keepsakeNotice(id);
   if (!n) { g.ackNotice(id); return; }
   if (id === BOATMAN.heardNotice) {      // T5'/7 NB-2: the verse number and the count are filled in
     const k = VERSE_OF_ZONE[g.zone] ?? '', m = heardCount(g);
@@ -4033,27 +4039,36 @@ function openStoryNotice(id) {
   pauseForDlg();
   let detail = false;
   if (n.en && getLang() === 'en') n = { ...n, ...n.en };   // T4: notices that carry an English block (R1 A / R2 A) show it
-  if (id === 'lamp-helper-kumanthong' && g.notices[1] === 'weapon-fafuen-received')
+  if ((id === 'lamp-helper-kumanthong' && g.notices[1] === 'weapon-fafuen-received') ||
+      (n.openLamp && g.notices[1]?.startsWith('keepsake-')))
     n = { ...n, openLamp:false, button:getLang() === 'en' ? 'Next' : 'ถัดไป' };
+  // A plain bout has no win cutscene. Show its closing lines with the first receipt.
+  const bout = n.openKeepsakes && COL_EVENTS.find(row => row.k === n.event);
+  const victory = bout && (getLang() === 'en' ? bout.win.en : bout.win);
   const buildingArt = n.building && artUrl(`st-${n.building}`, 'webp');
   const relative = g.zone === 'asia' && id.startsWith('kin-') ? Z2_KIN_BY_KEY[id.slice(4)] : null;
   const paint = () => {
     const speaker = detail && relative
       ? relative.crew === 'guard' ? GUAN_YU_ART.portrait : artUrl(`crew-${relative.crew}-profile`, 'webp', 'asia')
       : '';
-    modal(`<div class="event-alert-main z1-notice">
+    modal(`<div class="event-alert-main z1-notice${n.openKeepsakes ? ' keepsake-notice' : ''}">
       ${n.openWeapons ? `<button class="modal-corner-close" data-close aria-label="${esc(t('common.close'))}">${CLOSE_IMG}</button>` : ''}
       <h2${n.openWeapons ? ' style="padding-inline:40px"' : ''}>${esc(n.title)}</h2><div class="story-notice-text">
+      ${victory ? `<p class="keepsake-victory">${esc(victory.text)}</p>` : ''}
       ${speaker ? `<img src="${esc(speaker)}" alt="" onerror="this.remove()">` : ''}<p>${esc(detail ? n.detail : n.text)}</p></div>
       ${n.art ? `<img class="event-alert-foe" src="${esc(revisedImageUrl(n.art))}" alt="" onerror="this.remove()">` : ''}
       ${buildingArt ? `<img class="event-alert-foe" data-notice-building="${esc(n.building)}" src="${esc(revisedImageUrl(buildingArt))}" alt="${esc(STATIONS.find(st => st.k === n.building)?.name || '')}" onerror="this.remove()">` : ''}
-      <div class="event-alert-actions">${n.openWeapons ? `<button data-close>${esc(t('common.close'))}</button>` : ''}<button class="gold" data-notice-ok>${esc(detail || !n.detail ? (detail ? 'ปิด' : n.button) : n.button)}</button></div></div>`, d => {
+      <div class="event-alert-actions">${n.openKeepsakes ? `<button data-close>${esc(t('keepsake.ok'))}</button>` : ''}${n.openWeapons ? `<button data-close>${esc(t('common.close'))}</button>` : ''}<button class="gold" data-notice-ok>${esc(detail || !n.detail ? (detail ? 'ปิด' : n.button) : n.button)}</button></div></div>`, d => {
       const generation = dlgGen;
       d.querySelector('[data-notice-ok]').onclick = () => {
         if (!dlg.open || generation !== dlgGen) return;
-        if (n.openWeapons) {
+        if (n.openWeapons || n.openKeepsakes) {
           g.ackNotice(id);
-          onDlgClose(() => { bagSection = 'weapons'; openBag(); });
+          onDlgClose(() => {
+            bagSection = n.openKeepsakes ? 'keepsakes' : 'weapons';
+            if (n.openKeepsakes) renderBag(n.selected);
+            else openBag();
+          });
           dlg.close();
           return;
         }
@@ -7181,7 +7196,8 @@ function lampTabHtml(treasures) {
     ${lampMsg ? `<div class="lamp-msg" role="status">${esc(lampMsg)}</div>` : ''}
     <div class="bag-helper-pool" role="group" aria-label="${esc(lt('bag.pool'))}">${pool}</div></div>`;
 }
-function openBag() {
+function openBag() { renderBag(); }
+function renderBag(selected) {
   pauseForDlg();
   const scroll = dlg.open ? dlg.querySelector('.bag-content')?.scrollTop || 0 : 0;
   const allCarried = carriedItems(g.inventory, ITEMS);
@@ -7198,11 +7214,12 @@ function openBag() {
   }).join('') : `<div class="bag-empty">${esc(allCarried.length ? t('menu.emptyFilter') : t('profile.emptyBag'))}</div>`;
   const counts = { items:allCarried.reduce((sum, [, n]) => sum + n, 0), outfits:g.outfitsOpen().length,
     weapons:1 + Object.values(g.weapons?.owned || {}).filter(Boolean).length, lamp:treasures.filter(card => !card.locked).length };
-  const sections = [...BAG_SECTIONS, 'lamp'];
+  counts.keepsakes = Object.keys(g.keepsakes).length;
+  const sections = [...BAG_SECTIONS, 'lamp', 'keepsakes'];
   const stat = (name, value, max, cls) => `<progress class="${cls}" aria-label="${esc(name)}" value="${Math.max(0, value)}" max="${max || 1}"></progress>`;
 
   modal(`<div class="bag-header">
-    <nav class="menu-tabs" role="tablist" aria-label="${esc(t('menu.bagTitle'))}">${sections.map(key => `<button id="bag-tab-${key}" role="tab" data-menu-tab="${key}" aria-controls="bag-panel-${key}" aria-selected="${key === bagSection}" tabindex="${key === bagSection ? 0 : -1}">${esc(key === 'lamp' ? (en ? 'Treasures' : 'ของวิเศษ') : t('menu.' + key))}<small>${counts[key]}</small></button>`).join('')}</nav>
+    <nav class="menu-tabs" role="tablist" aria-label="${esc(t('menu.bagTitle'))}">${sections.map(key => `<button id="bag-tab-${key}" role="tab" data-menu-tab="${key}" aria-controls="bag-panel-${key}" aria-selected="${key === bagSection}" tabindex="${key === bagSection ? 0 : -1}">${esc(key === 'keepsakes' ? t('keepsake.tab') : key === 'lamp' ? (en ? 'Treasures' : 'ของวิเศษ') : t('menu.' + key))}<small>${counts[key]}</small></button>`).join('')}</nav>
     <button class="gold bag-close" data-close aria-label="${esc(t('menu.closeBag'))}" title="${esc(t('menu.closeBag'))}">${CLOSE_IMG}</button>
     </div><div class="bag-content">
     <section id="bag-panel-items" class="menu-panel" role="tabpanel" aria-labelledby="bag-tab-items" ${bagSection === 'items' ? '' : 'hidden'}>
@@ -7217,6 +7234,9 @@ function openBag() {
     <section id="bag-panel-weapons" class="menu-panel" role="tabpanel" aria-labelledby="bag-tab-weapons" ${bagSection === 'weapons' ? '' : 'hidden'}>
       <div class="bag-dressing">${bagEquipmentPreview(true)}<div class="bag-weapons">${weaponCards()}</div></div></section>
     <section id="bag-panel-lamp" class="menu-panel" role="tabpanel" aria-labelledby="bag-tab-lamp" ${bagSection === 'lamp' ? '' : 'hidden'}>${lampTabHtml(treasures)}</section>
+    <section id="bag-panel-keepsakes" class="menu-panel" role="tabpanel" aria-labelledby="bag-tab-keepsakes" ${bagSection === 'keepsakes' ? '' : 'hidden'}>
+      ${keepsakeTab(g.keepsakes, selected)}
+    </section>
     </div>`, d => {
       const content = d.querySelector('.bag-content');
       content.scrollTop = scroll;
@@ -7230,6 +7250,13 @@ function openBag() {
         });
         sections.forEach(section => { d.querySelector('#bag-panel-' + section).hidden = section !== key; });
       };
+      const slots = d.querySelectorAll('[data-keepsake]');
+      slots.forEach(button => button.onclick = () => {
+        slots.forEach(slot => slot.setAttribute('aria-pressed', String(slot === button)));
+        const detail = d.querySelector('[data-keepsake-detail]');
+        detail.innerHTML = keepsakeDetail(g.keepsakes, button.dataset.keepsake);
+        detail.scrollIntoView({ block:'nearest' });
+      });
       bindMenuTabs(d, '[data-menu-tab]', selectSection);
       d.querySelectorAll('[data-bag-filter]').forEach(button => button.onclick = () => {
         bagFilter = button.dataset.bagFilter; openBag();

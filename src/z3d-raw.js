@@ -226,6 +226,9 @@ export const RAW_SEV_COLLATERAL = (
   + 'Nira: "Sir, I note for the record that he chose it himself."\n'
   + 'Severin: "Record it correctly. I am still auditing your accounts, Yama, but I audit without error. And keep that ice seal well. It is cold, but it is not cold-hearted."\n'
   + 'Narration: Severin tucks the ledger under his arm and walks back to the single merchant ship with no flag and no crew. The ship slides quietly away from the pier.' } },
+  { title:{ th:"ตราขดอสรพิษโลก", en:"World Serpent's Coil" }, line:{
+    th:"บรรยาย: เมื่อเรือสินค้าไร้ธงลับออกจากท่า นิราเปิดสมุดแล้ววาดภาพขดอสรพิษขดเป็นวงกลมรอบวง ปลายหางอยู่ในปากตัวเอง ลงบนแผ่นหนังเล็ก ๆ ด้วยหมึกสีเทาน้ำเงินเท่าสีของเกล็ดเม็ดนั้น\nนิรา: \"ท่านคะ ดิฉันขอวาดขดของเขาไว้ในบันทึกนะคะ อย่างน้อยเราจะจำได้ว่าเขาเลือกมาเอง\"\nยมบาทน้อย: \"ขอบคุณครับ ภาพสวยมากครับ\"",
+    en:"Narration: When the flagless merchant ship has slipped from the pier, Nira opens her book and draws the serpent coiled into a ring, its tail in its own mouth, on a small plate of leather, in ink the blue-grey of that single scale.\nNira: \"Sir, I would like to draw his coil in the record. At least we will remember that he chose it himself.\"\nYama: \"Thank you. It is a beautiful drawing.\"" } },
 ]},
 }
 );

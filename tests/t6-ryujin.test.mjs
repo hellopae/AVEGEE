@@ -50,7 +50,7 @@ test('the fight: Yama + Nira + Musashi; at ~25 % HP it stops for the strike scen
 
 test('the win scene hands over Ryujin: NR-3 (the helper window) + the 6th flame; a reload keeps it; "Dragon Beneath the Cave" is a strong group hit', () => {
   const g = onTheWalk(); const b = g.startRyujinFight(); const boss = b.foes.find(f => f.boss); strikeAt(g, boss); g.battleAct('atk'); g.endBattle(); g.notices = [];
-  assert.equal(storyOf('z2-ryujin-win').pages.length, 2); assert.match(storyOf('z2-ryujin-win').pages[1].line, /น้ำจะมาเมื่อถูกเรียก/);
+  assert.equal(storyOf('z2-ryujin-win').pages.length, 3); assert.match(storyOf('z2-ryujin-win').pages[1].line, /น้ำจะมาเมื่อถูกเรียก/);
   drain(g); assert.equal(L.ensureMagic(g).unlocked.ryujin, true); assert.ok(g.notices.includes('lamp-helper-ryujin'));
   assert.equal(NOTICES['lamp-helper-ryujin'].en.title, 'Ryujin Accepts You'); assert.equal(NOTICES['lamp-helper-ryujin'].openLamp, true);
   const d = L.SUMMONERS.ryujin; assert.equal(d.ready, true); assert.equal(d.move.kind, 'group'); assert.equal(d.move.name.en, 'Dragon Beneath the Cave'); assert.equal(d.name.en, 'Ryujin (the Dragon)');

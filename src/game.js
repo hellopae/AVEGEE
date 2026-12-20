@@ -1,3 +1,4 @@
+import { KEEPSAKES, keepsakeIds, buybackPrice, restoreKeepsakes } from './keepsakes.js';
 import {LOTUS_CHAR} from './emoji-safe.js';
 import {loadZoneRewards,drillRank,allyHp,allyHpMax,moralePoints} from './station-mastery.js';
 import {storyPowerLocked,grantStoryBattleAbilities,restoreStoryAbilities} from './story-progression.js';
@@ -226,7 +227,7 @@ export function createGame() {
     outfit: 'th',                     // ชุด Yama ที่เลือก — ปลดตามโซน แต่ไม่บังคับให้ตรงโซนปัจจุบัน
     outfitsOwned: ['th'],
     // G3b — ประลองปีศาจชายแดน + อาวุธประจำโซน: challenge[zone] = { checkpoint, paidWave, wins } · weapons = { owned:{id:true}, equipped:id|null }
-    challenge: {}, weapons: { owned: {}, equipped: null },
+    challenge: {}, keepsakes: {}, weapons: { owned: {}, equipped: null },
     usedCases: [],                    // สำนวนที่มีชื่อซึ่งผ่านมาแล้ว — ไม่ส่งซ้ำจนกว่าจะหมดชุด
     fights: 0,                        // ฉากต่อสู้ที่เกิดขึ้นแล้ว (ใช้เป็นเงื่อนไขบทเรียน)
     spawns: 0,                        // วิญญาณที่ส่งมาแล้วทั้งหมด — ใช้จับจังหวะสำนวนที่เขียนมือ
@@ -891,9 +892,11 @@ const API = {
     this.queueNotice('lamp-received'); this.storySeen['notice:lamp-tower-open'] = true; this.save(); this.onChange(); return true;   // FB3-T5: the Mirror Tower opens with the lamp (unlocks.js EVENT_UNLOCKS) · FB3-T8: the lamp window says so itself (one window), so the separate tower window is marked seen
   },
   /** T4 (D4): a helper's own event has been passed - he is unlocked and the window "a new helper in the lamp" shows once. The lamp itself can come later. */
-  unlockHelper(k) {
+  unlockHelper(k, deferSave = false) {
     if (!unlockSummoner(this, k)) return false;
-    this.queueNotice(`lamp-helper-${k}`); this.save(); this.onChange(); return true;
+    this.queueNotice(`lamp-helper-${k}`);
+    if (!deferSave) { this.save(); this.onChange(); }
+    return true;
   },
   /** T4: the Mirror Tower refills the treasures - 'mirror' | 'lamp' | 'clock' | 'all'. Returns the ones that were really refilled (free, owner/Rae open question 3). */
   rechargeMagic(item = 'all') {
@@ -3731,10 +3734,22 @@ const API = {
     say(t(`challenge.${B.zone}.lose`));         // บทพูดแพ้แสดงที่หน้าจบศึก (ui.js challengeLine) ไม่ซ้ำในกล่องพูดกลางจอ
   },
   grantFaFuen() { return this.grantEventWeapon('fafuen'); },
+  // The caller saves the reward, notice and completed scene in one snapshot.
+  grantEventReward(collection, id, value, notice) {
+    if (collection[id]) return false;
+    collection[id] = value;
+    if (notice) this.queueNotice(notice);
+    return true;
+  },
   grantEventWeapon(id) {
-    if (WEAPONS[id]?.source !== 'event' || this.weapons.owned[id]) return false;
-    this.weapons.owned[id] = true;
-    this.queueNotice(`weapon-${id}-received`);
+    return WEAPONS[id]?.source === 'event' &&
+      this.grantEventReward(this.weapons.owned, id, true, `weapon-${id}-received`);
+  },
+  grantKeepsake(id, retroactive = false) {
+    if (!keepsakeIds.includes(id) || !this.grantEventReward(this.keepsakes, id, 'bag',
+      retroactive ? null : `keepsake-${id}-received`)) return false;
+    const note = `keepsake.${id}.journal`;
+    if (!(this.journalNotes ||= []).includes(note)) this.journalNotes.push(note);
     return true;
   },
   equipWeapon(id) {
@@ -4757,11 +4772,16 @@ const API = {
         // Z2-EVENTS: the cutscenes / notices a Zone 2 event ends with (data.js winStories / winNotices) and the Guard's proof: winning it hires him
         for (const key of ev?.winStories || []) this.queueStory(key);
         for (const id of ev?.winNotices || []) this.queueNotice(id);
+        if (ev?.colBout) {
+          const gift = keepsakeIds.find(id => KEEPSAKES[id].event === B.eventKey && KEEPSAKES[id].zone === B.zone);
+          if (gift) this.grantKeepsake(gift);
+        }
         if (ev?.guardTest && !this.guard && this.coin >= GUARD.hire) this.hireGuard();
         if (B.zone === 'asia' || B.zone === 'west') this.ensureKinCases();   // the relatives wait for the end of the zone opening (the deva's test) · T7c/6: Zone 3's wait for Eirlin's
         // ศึกชายแดนของโซน 2–4 (team:'frontier') ได้ของสุ่มเพิ่มต่อชัยชนะทั้งศึกครั้งเดียว · บอส/เทวดา/แหกคุก ไม่ได้
         B.loot = ev?.team === 'frontier' ? this.winLoot() : '';
-        B.talk = ev?.win?.text ? `${ev.win.text}${ev.reward?.ability ? ' — ได้พลังใหม่' : ''}${B.loot}` : `${ev?.title.th || 'อีเวนต์'}สำเร็จ${ev?.reward?.ability ? ' — ได้พลังใหม่' : ''}${B.loot}`;
+        const winText = ev?.colBout && getLang() === 'en' ? ev.win.en.text : ev?.win?.text;
+        B.talk = winText ? `${winText}${ev.reward?.ability ? ' — ได้พลังใหม่' : ''}${B.loot}` : `${ev?.title.th || 'อีเวนต์'}สำเร็จ${ev?.reward?.ability ? ' — ได้พลังใหม่' : ''}${B.loot}`;
         say(B.talk);
         this.bossPending = this.bossReady();
       } else if (B.kind === 'questFight') {
@@ -5506,8 +5526,8 @@ const API = {
       Object.assign(this.devaVisits.west, { phase:'descending', arrived:true, elapsed:0 });
     if (next?.key === 'deva-west') this.queueNotice(EIRLIN.waitNotice);   // T7b/4 (N10-1): she waits for the test
     if (next?.key === SEV.winStory && !(this.journalNotes ||= []).includes(SEV_JOURNAL.th)) this.journalNotes.push(SEV_JOURNAL.th);   // T7b-2/5: the clue on his last page
-    if (next?.key === SEV.collateralStory) { this.unlockHelper(SEV.helper); this.home67 ||= { phase:'waiting' }; this.queueNotice(SEV.home67Notice); }   // T7b-2/5 (D4: NS-1 = lamp-helper-jormungandr; NS-2 is CUT) - Severin's ship has left, HOME-67 stands on the pier (NH-1)
-    if (next?.key === Z4L.winStory && this.lupin?.phase === 'taken') { this.lupin = { phase:'done' }; this.unlockHelper(Z4L.helper); }   // T8b/6: the quest ends (NQ-2 came with the win) and helper no. 12 is in the lamp (NU-1 = lamp-helper-lupin)
+    if (next?.key === SEV.collateralStory) { this.unlockHelper(SEV.helper, true); this.home67 ||= { phase:'waiting' }; this.queueNotice(SEV.home67Notice); }   // T7b-2/5 (D4: NS-1 = lamp-helper-jormungandr; NS-2 is CUT) - Severin's ship has left, HOME-67 stands on the pier (NH-1)
+    if (next?.key === Z4L.winStory && this.lupin?.phase === 'taken') { this.lupin = { phase:'done' }; this.unlockHelper(Z4L.helper, true); }   // T8b/6: the quest ends (NQ-2 came with the win) and helper no. 12 is in the lamp (NU-1 = lamp-helper-lupin)
     if (next?.key === Z4T.joinStory && !(this.journalNotes ||= []).includes(Z4T_JOURNAL.th)) this.journalNotes.push(Z4T_JOURNAL.th);   // T8b/2: WATSON-03 in the journal
     if (next?.key === EIRLIN.winStory) { this.queueNotice(EIRLIN.crateNotice); this.unlockHelper(EIRLIN.helper); }   // T7b/4 (N10-4' the crate = the valkyrieSpear reward; D4: her own event is passed -> helper no. 8, NE-1)
     if (next?.key === 'deva-cyberhell') {
@@ -5526,7 +5546,7 @@ const API = {
     if (next?.key === GATE.giftStory) { this.queueNotice(GATE.flameNotice); unlockSummoner(this, 'yomathat'); this.save(); }   // NY-4 says it, so no second "new helper" window   // T5'/5 (NY-4, D4; NY-3 is the grant receipt of boss-guides.js): he leaves the team and leaves a flame (the grant + outfit come from boss-guides.js)   // T5'/2 (NY-2): he is in the team
     if (next?.key === CERBERUS.winStory) this.queueNotice(CERBERUS.winNotice);   // T6/6 (NC-3)
     if (next?.key === CERBERUS.farewellStory) this.unlockHelper(CERBERUS.helper);   // T6/7 (D4): Musashi leaves the team and a flame in the lamp (NM-1 = lamp-helper-musashi)
-    if (next?.key === RYUJIN.winStory) this.unlockHelper(RYUJIN.helper);   // T6/5 (D4): NR-3 = lamp-helper-ryujin
+    if (next?.key === RYUJIN.winStory) this.unlockHelper(RYUJIN.helper, true);   // T6/5 (D4): NR-3 = lamp-helper-ryujin
     if (next?.key === HARBOR.giftStory) { this.queueNotice(HARBOR.joinNotice); this.unlockHelper('liangang'); }   // T6/4: NL-2 is the grant receipt, NL-3 Musashi joins, NL-4 (lamp-helper-liangang) the flame (D4)
     if (next?.key === WUKONG_FLAME.story) this.unlockHelper('wukong');   // T6/3 (D4): his own event is passed - NA-2 (the generic helper window) follows
     if (next?.key === 'sita-lamp') this.giveLamp();
@@ -5536,6 +5556,10 @@ const API = {
     }
     for (const [id, scenes] of Object.entries(EVENT_WEAPON_STORIES)) {
       if (scenes.includes(next?.key)) this.grantEventWeapon(id);
+    }
+    if (next?.key) {
+      const gift = keepsakeIds.find(id => KEEPSAKES[id].scene === next.key);
+      if (gift) this.grantKeepsake(gift);
     }
     if (next?.key?.startsWith(GUANYIN.thanksStory)) { this.queueNotice(GUANYIN.petalNotice); if (!(this.journalNotes ||= []).includes(PETAL_NOTE)) this.journalNotes.push(PETAL_NOTE); }   // T6/2 (NGY-3): a keepsake, no stat
     if (next?.key === Z3_ARRIVE.clearStory && !(this.journalNotes ||= []).includes(Z3_PHANTOM_NOTE.th)) this.journalNotes.push(Z3_PHANTOM_NOTE.th);   // T7/1: PHANTOM-404 on Poena's roster
@@ -5991,6 +6015,20 @@ const API = {
   },
 
   /** ซื้อขายกับพ่อค้า — ของทุกชิ้นเข้ากระเป๋า ไม่ใช้ทันที */
+  sellKeepsake(id) {
+    if (!keepsakeIds.includes(id) || this.keepsakes[id] !== 'bag' ||
+        !this.zoneCaptivesFree() || !this.merchantAvailable()) return false;
+    this.keepsakes[id] = 'sold';
+    this.coin += KEEPSAKES[id].sell;
+    this.save(); this.onChange(); return true;
+  },
+  buyBackKeepsake(id) {
+    if (!keepsakeIds.includes(id) || this.keepsakes[id] !== 'sold' ||
+        !this.zoneCaptivesFree() || !this.merchantAvailable() || this.coin < buybackPrice(id)) return false;
+    this.keepsakes[id] = 'bag';
+    this.coin -= buybackPrice(id);
+    this.save(); this.onChange(); return true;
+  },
   sellMaterial(k, all = false) {
     const def = ITEMS[k], have = this.inventory[k] || 0;
     if (!this.zoneCaptivesFree() || !merchantAvailable(this) || !def?.material || have < 1) return false;
@@ -6375,7 +6413,7 @@ API.snapshot = function (withEntry = true) {
     discoverySeen: { ...this.discoverySeen }, discoveryQueue: [...this.discoveryQueue],
     westFreezeAt:this.westFreezeAt, devaVisits:this.devaVisits, bossGuides:structuredClone(this.bossGuides), storyQueue:this.storyQueue, storySeen:this.storySeen, niraRest:this.niraRest,
     outfitsOwned: this.outfitsOwned,
-    challenge: this.challenge, weapons: this.weapons,
+    challenge: this.challenge, keepsakes: { ...this.keepsakes }, weapons: this.weapons,
     crew: this.crew.map(c => ({ id:c.id, kind:c.kind, homeZone:c.homeZone, recoverUntil:c.recoverUntil || 0, k: c.k, morale: c.morale, hunger: c.hunger ?? 100, at: c.at, x: c.x, y: c.y, helpReadyAt: c.helpReadyAt || 0,
       buildK:c.buildK || null, upLv:c.upLv || 0, statTraining:{ ...c.statTraining }, raeng:c.raeng, rabiab:c.rabiab, panya:c.panya, metta:c.metta })),
     stations: this.stations.map(st => ({
@@ -6890,6 +6928,7 @@ API.restore = function (d) {
   } else if (this.magic.lamp.owned && (this.level || 1) < 5 && !this.stations.some(s => s.def.k === 'krajok')) {
     this.queueNotice('lamp-tower-open');   // FB3-T5: a save that holds the lamp but is below rank 5 - the tower is open for it now (once: queueNotice skips a window already seen)
   }
+  restoreKeepsakes(this, d.keepsakes);
   // Older saves require direct proof of victory. A queued scene still owns its rewards.
   for (const [id, scenes] of Object.entries(EVENT_WEAPON_STORIES)) {
     const { zone, eventKey } = WEAPONS[id];

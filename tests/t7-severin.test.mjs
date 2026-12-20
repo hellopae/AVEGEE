@@ -44,7 +44,7 @@ test('lost fights: the serpent waits (and is fought again), Severin closes his l
   const j = g.startZoneBoss('alert'); j.team = []; j.absentActors = []; j.youHp = 1; g.battleAct('atk'); assert.equal(j.over, 'lose'); g.endBattle(); assert.equal(g.zoneEventStatus('westJorm'), 'pending'); assert.ok(g.storyQueue.some(s => s.key === 'z3-jorm-lose'));
   const g2 = west(); g2.zoneCases.west = 15; g2.zoneEvents.west.westJorm = 'cleared'; g2.bossPending = g2.bossReady(); const b = g2.startZoneBoss('alert'); assert.equal(b.kind, 'zoneBoss'); b.team = []; b.youHp = 1; g2.battleAct('atk');
   assert.equal(b.over, 'lose'); g2.endBattle(); assert.ok(g2.storyQueue.some(s => s.key === 'z3-sev-lose')); assert.equal(g2.zoneEventStatus('westJorm'), 'cleared', 'no second serpent fight');
-  for (const lang of ['th', 'en']) { setLang(lang); for (const [k, n] of [['z3-sev-open', 4], ['z3-jorm-yields', 2], ['z3-jorm-lose', 1], ['z3-sev-lose', 1], ['z3-sev-win', 3], ['z3-sev-collateral', 2], ['z3-home67-intro', 2], ['z3-home67-join', 1]]) {
+  for (const lang of ['th', 'en']) { setLang(lang); for (const [k, n] of [['z3-sev-open', 4], ['z3-jorm-yields', 2], ['z3-jorm-lose', 1], ['z3-sev-lose', 1], ['z3-sev-win', 3], ['z3-sev-collateral', 3], ['z3-home67-intro', 2], ['z3-home67-join', 1]]) {
     const s = storyOf(k); assert.equal(s.pages.length, n, k); for (const p of s.pages) { assert.ok(p.line && p.title); if (lang === 'en') assert.ok(!/[฀-๿]/.test(p.line + p.title), `${k} English page has no Thai`); } } }
   setLang('th');
 });

@@ -73,6 +73,9 @@ export const CERBERUS_STORIES = Object.freeze({
       { title:'Standing Guard Still', line:
         'Narration: Cerberus steps aside and uses his middle head to push the stone gate open just wide enough for a person to pass. A cold wind blows in with fine snow. Then all three heads turn together toward the outside of the gate, like a sentry ordered to keep his watch.\n'
       + 'Nira: "Sir, I note for the record that the guardian of the western gate is now under your care."' }),
+    page(ART.yields, "ตราผ่านประตูสามเศียร",
+      "บรรยาย: เศียรซ้ายและเศียรขวาก้มต่ำลง เศียรกลางคาบแผ่นโลหะเล็ก ๆ วางลงบนฝ่ามือยมบาทน้อยอย่างระมัดระวัง บนแผ่นนั้นมีรอยเขี้ยวสามรอยประทับอยู่เรียงกัน\nนิรา: \"ท่านคะ ทั้งสามเศียรประทับตราให้ครบแล้วค่ะ ดิฉันว่าท่านผ่านอย่างเป็นเอกฉันท์\"\nยมบาทน้อย: \"ขอบคุณครับ ผมจะไม่ทำให้ตรานี้เสียชื่อครับ\"",
+      { title:"Three-Headed Gate Seal", line:"Narration: The left and right heads bow low. The middle head holds a small metal plate in its jaws and sets it carefully in Yama's palm. Three fang-marks are stamped in a row on its face.\nNira: \"Sir, all three heads have stamped it. I would say you passed unanimously.\"\nYama: \"Thank you. I will not bring this seal into disrepute.\"" }),
   ] },
   [CERBERUS.loseStory]:{ title:'ผู้พิทักษ์รอท่านอยู่', en:{ title:'The Guardian Waits' }, pages:[
     page(ART.gate, 'ไม่ซ้ำเติม',
