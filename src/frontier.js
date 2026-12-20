@@ -1,5 +1,4 @@
 import {syncFrontierLayers,frontierSpriteBounds} from './frontier-layers.js';
-import {bindMapZoom} from './map-zoom-controls.js?v=20261030-b12-fx';
 import {characterScale} from './character-scale.js';
 import {captainCaveForZone, challengeCampForZone} from './route-geometry.js';
 import {bossGuideWaiting,HARBOR_ZONES} from './boss-guides.js';
@@ -175,14 +174,6 @@ export function makeFrontierWalk(cv, g, opts) {
 
   const courtyard = FRONTIER_COURTYARD_ART[g.zone];
   let layers=null;
-  let zoom,zoomControls;
-  if(courtyard&&cv.parentElement){
-    const controls=zoomControls=document.createElement('div');
-    controls.className='frw-zoom town-camera-controls';
-    controls.innerHTML='<button type="button" data-frontier-zoom="less" aria-label="ซูมออก / Zoom out">−</button><button type="button" data-frontier-zoom="more" aria-label="ซูมเข้า / Zoom in">+</button>';
-    cv.parentElement.append(controls);
-    zoom=bindMapZoom({less:controls.firstElementChild,more:controls.lastElementChild,surface:cv,levels:COURTYARD_ZOOM});
-  }
   const bgRec = loadImg(courtyard?.background || bg);
   // Keep the authored image and cache its visible sections at backing resolution.
   const courtyardTerrain=courtyard&&Array.from({length:6},(_,i)=>{
@@ -354,7 +345,7 @@ export function makeFrontierWalk(cv, g, opts) {
       const im = bgRec.el, sw = im.naturalWidth, sh = im.naturalHeight;
       // Fill the viewport without stretching the map. Narrow screens follow Yama;
       // pointer coordinates still map back to the same navigation polygons.
-      const s = Math.max(W / sw, H / sh) * (zoom ? COURTYARD_ZOOM[zoom.level] : 1), w = sw * s, h = sh * s;
+      const s = Math.max(W / sw, H / sh) * (courtyard && cv.parentElement ? COURTYARD_ZOOM[0] : 1), w = sw * s, h = sh * s;
       camera = followCamera(camera,{w:W,h:H},{w,h},P,t-cameraTime,!!reducedMotion?.matches);
       box = camera;
       if(ctx){ctx.fillStyle='#0d0710';ctx.fillRect(0,0,W,H);}
@@ -530,8 +521,6 @@ export function makeFrontierWalk(cv, g, opts) {
       dead = true;
       cancelAnimationFrame(raf);
       layers?.destroy();
-      zoom?.destroy();
-      zoomControls?.remove();
       removeEventListener('keydown', onKey);
       removeEventListener('keyup', onKey);
       cv.removeEventListener('pointerdown', onDown);

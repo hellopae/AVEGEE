@@ -9,6 +9,8 @@ const setup = () => {
   const g = createGame();g.bossCleared.th=true;
   g.coin = 10000; g.level = 5;   // P1: สถานีปลดล็อกตามขั้น — ชุดนี้ทดสอบกลไกช่าง ไม่ใช่การล็อก
   assert.equal(g.hire('dam'), true);
+  // Tie distances so the existing owner/repair cases keep Taan as first builder.
+  for (const c of g.builders()) { c.x = 1662; c.y = 1052; }
   return g;
 };
 const unbuilt = g => STATIONS.filter(s => s.cost > 0 && !g.stations.some(st => st.def.k === s.k));
@@ -22,8 +24,10 @@ test('dam builds while taan is on duty, escorting, or building; busy crew cannot
     assert.equal(g.build(a.k), true);
     assert.equal(g.crewOf('dam').buildK, a.k);
     const coin = g.coin;
-    assert.equal(g.build(b.k), false);
-    assert.equal(g.coin, coin);
+    assert.equal(g.build(b.k), true);
+    assert.equal(g.coin, coin - b.cost);
+    assert.equal(g.stations.at(-1).buildWait, true);
+    assert.ok(!g.crew.some(c => c.buildK === b.k));
   }
 });
 

@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createGame } from '../src/game.js';
-import { QUEUE_LINE, STATIONS, MERCHANT } from '../src/data.js';
+import { QUEUE_LINE, STATIONS, MERCHANT, BUILD_TIME } from '../src/data.js';
 import { resetWalk } from '../src/walk.js?v=k1d';
 import { mapInteractions } from '../src/proximity.js';
 import { workerStandbyPoint } from '../src/workers.js';
@@ -123,6 +123,8 @@ test('an order to build takes Dam off any field job (nothing lost, nothing stuck
   assert.equal(d.fm?.kind, 'gather');
   g.crewOf('taan').buildK = 'sala';                          // Taan is busy, so the next builder is Dam
   assert.equal(g.availableBuilder()?.k, 'dam');
+  const site = g.stations.find(st => st.def.k === 'krata');
+  site.build = Date.now() + BUILD_TIME; site.buildWait = true;
   d.buildK = 'krata';
   run(g, 2);
   assert.equal(d.fm ?? null, null, 'job dropped while he builds');

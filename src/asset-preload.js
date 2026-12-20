@@ -131,6 +131,7 @@ export function createAssetQueue(load, lanes = 3, ready = new Set()) {
 
 // Keep logical asset paths in resolvers and use the same HTTP URL for preloads and direct image requests.
 const IMAGE_REVISIONS = [
+  [/^img\/krajok-magic-mirror\.webp$/, 'fb5c2'],
   [/^img\/(?:boss-combat-v1\/th\/boss-tester|foe-combat-v1\/mob-pret2?\/idle)\.webp$/, 'f4b'],
   [/^img\/(?:summon\/(?:cut-kuman-golden-aegis|kuman-thong-icon)|guide\/guide-summon)\.webp$/, 'sd7'],
   [/^img\/(?:Asia\/(?:Boss Zone2-asia|zone-boss-asia(?:-walk-v1)?)|crew-walk-vertical\/asia\/zone-boss|West\/boss-tester-west)\.webp$/, 'sd5'],
@@ -169,6 +170,7 @@ export function revisedImageUrl(path) {
   const revision = IMAGE_REVISIONS.find(([pattern]) => pattern.test(path));
   return revision ? `${path}?v=${revision[1]}` : path;
 }
+export const MAGIC_MIRROR_URL = revisedImageUrl('img/krajok-magic-mirror.webp');
 
 // Cache name follows the catalog version, so a bumped version never serves overwritten files from an old cache.
 const IMAGE_CACHE_PREFIX = 'avegee-images-';

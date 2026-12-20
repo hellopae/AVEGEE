@@ -1,3 +1,4 @@
+import { MAGIC_MIRROR_URL } from '../../asset-preload.js';
 // B8 krajok → กานต์ — Mirror training. Rotate mirrors in 15° steps so the light reaches the exit and stays on it 2 s.
 // Field is 0..100 in both axes. Every level is built FROM a solution (so it is always solvable) and then scrambled;
 // tests/b8-training.test.mjs re-solves every seed by brute force.
@@ -157,7 +158,7 @@ export function mount(host, engine, ctx) {
     const line = svg('line', { cls: 'tr-mirror', attrs: { x1: m.x - MIRROR_HALF, y1: m.y, x2: m.x + MIRROR_HALF, y2: m.y } });
     const hit = svg('circle', { cls: 'tr-hit', attrs: { cx: m.x, cy: m.y, r: 10 } });
     const num = svg('text', { cls: 'tr-num', text: String(i + 1), attrs: { x: m.x, y: m.y - 11.5, 'text-anchor': 'middle' } });
-    const g = svg('g', { cls: 'tr-mirror-g', attrs: { 'data-mirror': i } }, ...(level.temple?[svg('image',{attrs:{href:'img/krajok-magic-mirror.webp',x:m.x-8,y:m.y-8,width:16,height:16}})]:[]), line, hit, num);
+    const g = svg('g', { cls: 'tr-mirror-g', attrs: { 'data-mirror': i } }, ...(level.temple?[svg('image',{attrs:{href:MAGIC_MIRROR_URL,x:m.x-8,y:m.y-8,width:16,height:16}})]:[]), line, hit, num);
     return { g, line, hit, num, m };
   });
   const board = svg('svg', { cls: 'tr-board', attrs: { viewBox: '0 0 100 100', role: 'img', 'aria-label': 'กระจกและลำแสง / Mirrors and light beam' } },
@@ -263,7 +264,7 @@ function mountTemple(host,engine,ctx){
   board.append(overlay);
   function position(node,x,y){node.style.left=x+'%';node.style.top=y+'%';board.append(node);}
   const treasures={
-    mirror:{name:'กระจกวิเศษ',src:'img/krajok-magic-mirror.webp',focusY:50},
+    mirror:{name:'กระจกวิเศษ',src:MAGIC_MIRROR_URL,focusY:50},
     lamp:{name:'ตะเกียงวิเศษ',src:'img/ui/item-magic-lamp-lit.webp',focusY:58},
     luciferEye:{name:'สร้อยคอวิเศษ',src:'img/item-lucifer-eye.webp',focusY:67},
     clock:{name:'นาฬิกาวิเศษ',src:'img/item-magic-clock.webp',focusY:56}

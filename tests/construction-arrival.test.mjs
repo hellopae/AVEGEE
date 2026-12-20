@@ -69,7 +69,7 @@ function allBuildings(g) {
     assert.equal(g.build(def.k), true, def.k);
     const st = g.stations.at(-1);
     st.build = 0; st.buildWait = false;
-    g.crewOf('taan').buildK = null;
+    for (const c of g.builders()) c.buildK = null;
   }
   g.syncBlocks(true);
 }
