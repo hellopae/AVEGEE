@@ -10,6 +10,11 @@ import { onRoomFloor, polygonContains } from './helpers/room-floor.mjs';
 const uv = ([x,y]) => [x/1000,y/535];
 // Independent samples on the painted bases, roof and exterior of each room.
 const cases = {
+  ngiw:{
+    bases:[[368,250],[638,250],[76,301],[855,280],[936,300],[793,319],
+      [736,331],[905,310],[845,361]],
+    roof:[77,94], outside:[500,140], crossing:[[793,295],[793,340]],
+  },
   dab:{
     bases:[[442,265],[556,265],[820,315],[365,264],[465,264],[535,264],[635,264]],
     roof:[202,88], outside:[500,100], crossing:[[820,296],[820,335]],
@@ -42,7 +47,8 @@ for (const [key,{bases,roof,outside,crossing}] of Object.entries(cases)) {
     assert.ok(!nearRoomExit(room.me,exit));
     const points = [room.me,room.act,room.crew,art.crew,art.trainingApproach,...room.souls,...art.displaySlots];
     if (key === 'lokan') points.push([.432,.54]);
-    if (key === 'dab' || key === 'sawan') points.push([room.crew[0]+.13,room.crew[1]]);
+    if (key === 'ngiw') points.push(art.trainingProp, ...[400,500,600].map(x=>uv([x,230])));
+    if (key === 'dab' || key === 'sawan' || key === 'ngiw') points.push([room.crew[0]+.13,room.crew[1]]);
     for (const p of points) assert.ok(walkSegmentInside(.5,.67,...p,floor),String(p));
     assert.ok(walkSegmentInside(...room.me,exit.x,exit.y,floor));
     assert.ok(nearRoomExit([.5,.95],exit));
@@ -77,3 +83,14 @@ for (const [key,{bases,roof,outside,crossing}] of Object.entries(cases)) {
     for (const p of [outside,[116,514],[912,515]]) assert.ok(!shaded(p),String(p));
   });
 }
+
+test('NG1 the two pavilion roofs receive shadows while the window gaps, cliff and lava stay clear',()=>{
+  const {image,walk} = wideStationRoom('th','ngiw');
+  const {cloud} = openAreasOf(image);
+  const shaded = p=>cloud.filter(ring=>polygonContains(ring,p)).length%2===1;
+  for (const p of [[.05,.18],[.96,.16],[.08,.6],[.93,.67],[.5,.97]]) assert.ok(shaded(p),String(p));
+  for (const p of [[.06,.32],[.92,.32],[.22,.15],[.5,.2],[.2,.94],[.92,.94]]) {
+    assert.ok(!shaded(p),String(p));
+    assert.ok(!onRoomFloor(walk,p),String(p));
+  }
+});

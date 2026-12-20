@@ -86,6 +86,10 @@ test('EV9/MN2: every hand-written case with a made-up merit - the owner\'s two (
     const boast = soul.lines.find(l => l.kind === 'boast'); if (!boast) continue;
     g.press(soul, boast.i);
     const hit = soul.merits.find(m => m.t === boast.merit);
+    if (boast.truth) {
+      assert.ok(hit && !hit.fake && !meritNotCountedShown(hit), c.k+' retains the verified merit');
+      continue;
+    }
     assert.ok(hit && meritNotCountedShown(hit), `${c.k}: "${boast.merit}" is marked after the boast is pressed`);
     assert.ok(meritsOnDossier(soul).includes(hit), `${c.k}: and still on the list (it used to vanish)`);
     for (const m of soul.merits) if (!m.fake) assert.equal(meritNotCountedShown(m), false, `${c.k}: a real merit is never marked`);

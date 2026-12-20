@@ -1,3 +1,4 @@
+import {MAGIC_MIRROR_URL} from './asset-preload.js';
 import {INTENSITY_NAME as INTENSITY} from './data.js';
 import {getLang} from './i18n.js';
 import {boundFrontierKey,bossJusticeCase,bossJusticeStations,bossJusticeCrew,bossJusticeAnswer,bossArenaTrial,interrogateBoss,mirrorBoss,sentenceBoss} from './boss-justice.js';
@@ -23,7 +24,7 @@ export function finalCourtMarkup(g,{panel=null,prompt=false,assets}) {
   const answerStation=stations.find(s=>s.def.k===answer.station),answerKeeper=crew.find(v=>v.k===answer.crew);
   const choice=({kind,key,label,src,revealed=false,selected=false})=>`<button type="button" class="orb-choice${revealed?' is-revealed':''}" data-justice-choice="${kind}" data-value="${esc(key)}" aria-pressed="${selected}" aria-label="${esc(label+(revealed?' · กระจกเฉลย':''))}">${image(src)}<b>${esc(label)}</b>${revealed?'<span class="reveal-mark" aria-hidden="true">✓</span>':''}</button>`;
   const groups=[
-    {id:'power',label:'พลัง',picked:shown?'กระจกวิเศษ ✓':'',choices:`<button type="button" class="orb-choice${shown?' is-revealed':''}" data-justice-mirror ${shown?'disabled':''}>${image('img/item-mirror.webp')}<b>กระจกวิเศษ</b><i>${shown?'ใช้แล้ว':'จำเป็น'}</i></button>`},
+    {id:'power',label:'พลัง',picked:shown?'กระจกวิเศษ ✓':'',choices:`<button type="button" class="orb-choice${shown?' is-revealed':''}" data-justice-mirror ${shown?'disabled':''}>${image(MAGIC_MIRROR_URL)}<b>กระจกวิเศษ</b><i>${shown?'ใช้แล้ว':'จำเป็น'}</i></button>`},
     {id:'where',label:'ที่ไหน',picked:station?.def.name,choices:stations.map(s=>choice({kind:'station',key:s.def.k,label:s.def.name,src:assets.station(s.def.k),revealed:shown&&s.def.k===answer.station,selected:p.station===s.def.k})).join('')},
     {id:'keeper',label:'ใครคุม',picked:keeper?.name,choices:crew.map(v=>choice({kind:'crew',key:v.k,label:v.name,src:assets.crew(v.k),revealed:shown&&v.k===answer.crew,selected:p.crew===v.k})).join('')},
     {id:'force',label:'ความแรง',picked:INTENSITY[p.intensity],choices:[1,2,3,4,5].map(n=>choice({kind:'intensity',key:n,label:INTENSITY[n],src:`img/icon-force-${n}.webp`,revealed:shown&&n===answer.intensity,selected:p.intensity===n})).join('')},

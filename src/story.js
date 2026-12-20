@@ -2,7 +2,7 @@ import { ART as BOAT_ART } from './boatman.js';
 import { SIGNAL_STORIES, MERCHANT_STORIES } from './e1-content.js';
 import {bossGuideStory} from './boss-guides.js';
 import { t, getLang } from './i18n.js';
-import { BATTLE, WEAPONS } from './data.js';
+import { BATTLE, WEAPONS, CHALLENGE_WEAPON_IDS } from './data.js';
 import { weaponCutsceneSrc } from './weapons.js';
 import { Z1_STORIES, TEAM_MOVE_UNLOCK } from './z1-events.js';
 import { Z3_FRONTIER_STORIES } from './z3c-frontier.js';
@@ -19,7 +19,7 @@ const weaponStory = id => ({ get title() { return t('weapon.cutscene.title'); },
   image:weaponCutsceneSrc(id), fallback:'🗡️', get title() { return t(`weapon.${id}.name`); },
   get line() { return `${t(`challenge.${WEAPONS[id].zone}.win`)}\n\n${t('weapon.reward.hint')}`; },
 }] });
-export const WEAPON_STORY = Object.fromEntries(Object.keys(WEAPONS).map(id => [`weapon-${id}`, weaponStory(id)]));
+export const WEAPON_STORY = Object.fromEntries(CHALLENGE_WEAPON_IDS.map(id => [`weapon-${id}`, weaponStory(id)]));
 export const STORY = {
   'c1-guard-arrival': { title:'ยักษ์ทวารบาลเข้าร่วมทีม', pages:[{ image:'img/crew-guard-cutscene.webp', title:'ทีม 4 คน', line:'ยักษ์ทวารบาลเข้าช่วยทีมแล้ว ปลดล็อกบัญชาการประสานยมทูตพิพากษา' }] },
   'deva-th-praise':devaPanel('th', 'deva.th.praise'),

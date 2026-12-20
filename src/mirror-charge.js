@@ -16,8 +16,8 @@ export function mirrorBeam(angle, aspect = 16/9, layout = MIRROR_LAYOUT) {
   if(dx < -1e-8) length=Math.min(length,-px*aspect/dx);
   if(dy > 1e-8) length=Math.min(length,(1-py)/dy);
   if(dy < -1e-8) length=Math.min(length,-py/dy);
-  if(hit) length=Math.min(length,along);
-  return {hit, end:[px+dx*length/aspect,py+dy*length], incoming, outgoing};
+  // Snap a successful aim to the glass centre, including rounded slider angles.
+  return {hit, end:hit ? [tx,ty] : [px+dx*length/aspect,py+dy*length], incoming, outgoing};
 }
 export function mirrorSolution(aspect = 16/9, layout = MIRROR_LAYOUT) {
   const [sx,sy]=layout.source,[px,py]=layout.pivot,[tx,ty]=layout.target;
@@ -33,8 +33,69 @@ export function mirrorChargeAngle(angle, aspect) {
   const mapped=Math.asin(Math.max(-1,Math.min(1,Math.sin(2*rad(delta))*distanceRatio)))*90/Math.PI;
   return ((mirrorSolution()+mapped)%180+180)%180;
 }
-// H4 anchors are measured on the real wide room, not the F3 painted board.
-export const MIRROR_ROOM_LAYOUT = { source:[.86,.55], pivot:[.735,.56], target:[.50,.24] };
+// The lens centre is the source of the focused ray. Its foot alone blocks walking.
+export const MIRROR_ROOM_LAYOUT = { door:[.842,.205], source:[.795,.398], pivot:[.735,.56], target:[.50,.219] };
+export const MIRROR_FOCUS_Y = .55; // glass centre inside the transparent 512px artwork
+export const LENS_FOOT = [MIRROR_ROOM_LAYOUT.source[0],.56];
+export const LENS_HOLE = Array.from({length:24},(_,i)=>{
+  const a=i*Math.PI/12;
+  return [LENS_FOOT[0]+.019*Math.cos(a),LENS_FOOT[1]+.014*Math.sin(a)];
+});
+
+// Shared by the depth-sorted room and the stationary mini-game backdrop.
+// Scale uniformly in lens radii so the rim stays round even on a narrower board.
+export function drawTowerLens(ctx, door, centre, footY, radius, lit) {
+  ctx.save();
+  ctx.translate(...centre);
+  ctx.scale(radius,radius);
+  const h=(footY-centre[1])/radius;
+  const oval=(x,y,rx,ry,fill)=>{
+    ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,2*Math.PI);ctx.fillStyle=fill;ctx.fill();
+  };
+  if(lit){
+    ctx.save();
+    const dx=(door[0]-centre[0])/radius,dy=(door[1]-centre[1])/radius;
+    const length=Math.hypot(dx,dy);
+    ctx.rotate(Math.atan2(dy,dx)+Math.PI/2);
+    const wash=ctx.createLinearGradient(0,-length,0,0);
+    wash.addColorStop(0,'#fff8c500');wash.addColorStop(.22,'#fff4b2a0');wash.addColorStop(1,'#ffcf5780');
+    ctx.fillStyle=wash;
+    ctx.globalAlpha=.105;
+    for(let i=0;i<12;i++){
+      const w=.76+i*.064;
+      ctx.beginPath();ctx.moveTo(-w,-length);ctx.lineTo(w,-length);
+      ctx.lineTo(w*.56,0);ctx.lineTo(-w*.56,0);ctx.fill();
+    }
+    ctx.restore();
+  }
+  const gold=ctx.createLinearGradient(-1,0,1,0);
+  ['#7e3914','#ffce56','#ad5415','#fff4a3','#bc6417','#ffdb68','#71300f'].forEach((c,i)=>gold.addColorStop(i/6,c));
+  oval(0,h+.06,1,.28,'#200c0a88');
+  ctx.fillStyle='#612309';ctx.fillRect(-.16,.9,.32,h-.9);
+  ctx.fillStyle=gold;ctx.fillRect(-.11,.9,.22,h-.9);
+  for(const y of [1.27,h-.58]){
+    oval(0,y,.21,.15,'#702c0d');oval(0,y-.04,.21,.12,gold);
+  }
+  oval(0,h,.83,.23,'#632609');oval(0,h-.07,.82,.21,gold);
+  oval(0,h-.22,.56,.17,gold);oval(0,h-.38,.31,.15,gold);
+  oval(0,1,.32,.24,gold);
+  ctx.beginPath();ctx.arc(0,0,.975,0,2*Math.PI);
+  ctx.strokeStyle='#662809';ctx.lineWidth=.23;ctx.stroke();
+  ctx.strokeStyle=gold;ctx.lineWidth=.15;ctx.stroke();
+  const glass=ctx.createRadialGradient(-.1,-.1,0,0,0,.9);
+  glass.addColorStop(0,lit?'#fffde9':'#dffaff99');
+  glass.addColorStop(.55,'#84cced66');glass.addColorStop(.88,'#75c1e7b0');glass.addColorStop(1,'#fff7c9');
+  oval(0,0,.88,.88,glass);
+  ctx.strokeStyle='#ffffef';ctx.lineWidth=.07;ctx.lineCap='round';
+  ctx.beginPath();ctx.arc(0,0,.72,3.5,4.42);ctx.stroke();
+  for(const x of [-1,1]){
+    oval(x,0,.15,.2,'#76320f');oval(x,0,.12,.16,gold);
+    oval(x,0,.055,.075,'#a83812');
+  }
+  oval(0,-1.06,.14,.19,gold);
+  oval(0,-1.06,.062,.09,'#a83812');
+  ctx.restore();
+}
 export const MIRROR_FOOT = [.735,.615];
 // I1-A: เส้นพื้นของฐานกระจก = ก้นรีของพื้นที่กันเดิน (รัศมี y .032) — ยมบาทที่เท้าอยู่ต่ำกว่านี้ยืน "หน้า" แท่น วาดทับฐาน; สูงกว่านี้ยืน "หลัง" แท่น ถูกฐานบัง
 export const MIRROR_SORT_Y = MIRROR_FOOT[1] + .032;
@@ -52,10 +113,10 @@ export function mirrorClearPosition(x,y) {
 export const nearMirror = ([x,y]) => Math.hypot(x-MIRROR_FOOT[0],(y-MIRROR_FOOT[1])*.7) <= .105;
 export function mountMirrorCharge(roomEl, { anchor, canPlace, canCharge, canAdjust = () => true, onCharge, onState = () => {}, alive, paused = () => false }) {
   const layer=document.createElement('div');layer.className='mirror-room-layer';roomEl.append(layer);
-  layer.innerHTML=`<svg class="mirror-light" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path data-ray-glow fill="none" stroke="#eeb743" stroke-width=".8" opacity=".45"/><path data-ray fill="none" stroke="#fff1b6" stroke-width=".22"/><circle data-source r=".9" fill="#ffe9a7"/><circle data-target r="3.1" fill="none" stroke="#dca452" stroke-width=".18"/></svg><img class="mirror-charge-treasure" alt="" hidden><img class="mirror-charge-base" src="img/mirror-charge-base.webp" alt=""><img class="mirror-charge-pane" src="img/mirror-charge-pane.webp" alt="${t('mirror.reflector')}" draggable="false">`;
+  layer.innerHTML=`<svg class="mirror-light" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path data-ray-glow fill="none" stroke="#eeb743" stroke-width=".8" opacity=".45"/><path data-ray fill="none" stroke="#fff1b6" stroke-width=".22"/><circle data-target r=".48" fill="#fff6cc"/></svg><img class="mirror-charge-treasure" alt="" hidden><img class="mirror-charge-base" src="img/mirror-charge-base.webp" alt=""><img class="mirror-charge-pane" src="img/mirror-charge-pane.webp" alt="${t('mirror.reflector')}" draggable="false">`;
   const panel=document.createElement('section');panel.className='mirror-room-controls';panel.setAttribute('aria-label',t('room.krajok.adjust'));roomEl.append(panel);
   panel.innerHTML=`<div class="mirror-puzzle-footer"><label>${t('mirror.angle')} <output>0°</output><input aria-label="${t('room.krajok.adjust')}" type="range" min="0" max="179" step="1" value="0"></label><div class="mirror-charge-stepper"><button type="button" data-turn="-1">↶ −1°</button><button type="button" data-turn="1">↷ +1°</button><button type="button" data-remove>${t('mirror.remove')}</button><button type="button" data-mirror-close>${t('room.close')}</button></div><progress max="1800" value="0" aria-label="${t('mirror.progress')}"></progress><small class="mirror-status" role="status"></small></div>`;
-  const ray=layer.querySelector('[data-ray]'),glow=layer.querySelector('[data-ray-glow]'),source=layer.querySelector('[data-source]'),target=layer.querySelector('[data-target]');
+  const ray=layer.querySelector('[data-ray]'),glow=layer.querySelector('[data-ray-glow]'),target=layer.querySelector('[data-target]');
   const base=layer.querySelector('.mirror-charge-base'),pane=layer.querySelector('.mirror-charge-pane'),range=panel.querySelector('input'),output=panel.querySelector('output'),progress=panel.querySelector('progress'),status=panel.querySelector('.mirror-status');
   const treasure=layer.querySelector('.mirror-charge-treasure');
   let item=null,placed=false,angle=0,held=0,charged=false,frame=0,last=performance.now(),stopped=false,drag=null;
@@ -94,8 +155,8 @@ export function mountMirrorCharge(roomEl, { anchor, canPlace, canCharge, canAdju
       const width=Math.abs(xaxis[0]-origin[0])*.075; base.style.width=pane.style.width=`${width}%`;
       pane.style.transform=`translate(-50%,-50%) rotate(${angle}deg)`;
       ray.setAttribute('d',`M${xy(sp)} L${xy(pp)} L${xy(end)}`);glow.setAttribute('d',ray.getAttribute('d'));
-      for(const [el,p] of [[source,sp],[target,tp]]){el.setAttribute('cx',p[0]);el.setAttribute('cy',p[1]);}
-      target.setAttribute('stroke',beam.hit?'#fff1b6':'#dca452');layer.classList.toggle('mirror-hit',beam.hit);
+      target.setAttribute('cx',tp[0]);target.setAttribute('cy',tp[1]);
+      target.setAttribute('opacity',beam.hit?'1':'0');layer.classList.toggle('mirror-hit',beam.hit);
       progress.value=held;range.disabled=charged || paused() || !canAdjust();
       panel.querySelectorAll('[data-turn]').forEach(b=>b.disabled=range.disabled);
       status.textContent=charged?t('mirror.success'):paused()?t('mirror.paused'):!canAdjust()?t('h4.mirrorNear'):!canCharge(item)?t('mirror.wait'):beam.hit?t('mirror.hold'):t('mirror.aim');
@@ -107,7 +168,7 @@ export function mountMirrorCharge(roomEl, { anchor, canPlace, canCharge, canAdju
   return {placedItem:()=>item?.id,angle:()=>angle,panelOpen:()=>placed && !panel.hidden,place(selected = null){
     if(stopped || !canPlace(selected))return false;
     item=selected; placed=true; held=0; charged=false; last=performance.now(); layer.hidden=false;
-    treasure.hidden=!item;
+    treasure.hidden=!item || item.id==='mirror';
     if (item) { treasure.src=item.src; treasure.alt=item.name; }
     onState(); return true;
   },adjust(){if(stopped || !placed || !canAdjust())return false;panel.hidden=false;charged=false;held=0;last=performance.now();onState();return true;},placed:()=>placed,playing:()=>false,destroy};

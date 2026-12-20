@@ -131,11 +131,19 @@ export function createAssetQueue(load, lanes = 3, ready = new Set()) {
 
 // Keep logical asset paths in resolvers and use the same HTTP URL for preloads and direct image requests.
 const IMAGE_REVISIONS = [
+  [/(?:orochi|susanoo|kusanagi).*\.webp$/, 'fb5k1'],
+  [/^img\/z[234]-events\/icon-(?:ryujin-dew|cerberus-seal|jorm-coil|col-prajiad|col-medusa-mirror|immutable-record|patch-spare-key)\.webp$/, 'fb5s1'],
+  [/^img\/(?:z1-events\/cut-sita-phantom-ledger-th|story-th-04)\.webp$/, 'fb5c6'],
+  [/^img\/(?:ko-pose-v1\/foes\/)?mob-(?:tanee|krahang|pop)\.webp$/, 'fb5c5'],
+  [/^img\/foe-combat-v1\/mob-(?:tanee|krahang|pop)\/(?:attack|group|heavy|ko)\.webp$/, 'fb5c5'],
+  [/^img\/enemy-walk-vertical\/mob-(?:tanee|krahang)\.webp$/, 'fb5c5'],
+  [/^img\/CyberHell\/(?:zone-boss|Boss Zone4)-cyberhell\.webp$/, 'fb5c5'],
   [/^img\/krajok-magic-mirror\.webp$/, 'fb5c2'],
   [/^img\/(?:boss-combat-v1\/th\/boss-tester|foe-combat-v1\/mob-pret2?\/idle)\.webp$/, 'f4b'],
   [/^img\/(?:summon\/(?:cut-kuman-golden-aegis|kuman-thong-icon)|guide\/guide-summon)\.webp$/, 'sd7'],
   [/^img\/(?:Asia\/(?:Boss Zone2-asia|zone-boss-asia(?:-walk-v1)?)|crew-walk-vertical\/asia\/zone-boss|West\/boss-tester-west)\.webp$/, 'sd5'],
-  [/^img\/(?:z1-events\/cut-khunphaen-gift-th|z4-events\/char-(?:worker-)?lupin|summon\/(?:battle-(?:liangang|eirlin|lupin)|kuman-thong(?:-battle)?))\.webp$/, 'sd5'],
+  [/^img\/z1-events\/cut-khunphaen-gift-th\.webp$/, 'fb5-ev9c'],
+  [/^img\/(?:z4-events\/char-(?:worker-)?lupin|summon\/(?:battle-(?:liangang|eirlin|lupin)|kuman-thong(?:-battle)?))\.webp$/, 'sd5'],
   [/^img\/boss-combat-v1\/(?:asia\/zone-boss|west\/boss-tester)(?:-group|-heavy|-ko)?\.webp$/, 'sd5'],
   [/^img\/(?:foe-combat-v1\/char-lupin\/(?:attack|heavy|ko)|summon-combat-v1\/kumanthong\/(?:attack|guard))\.webp$/, 'sd5'],
   [/^img\/team-combat-v1\/cyberhell\/(?:kan|boon)-ko\.webp$/, 'pg9'],

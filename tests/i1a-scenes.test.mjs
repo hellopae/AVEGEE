@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { MIRROR_FOOT, MIRROR_SORT_Y, mirrorHeroSortY, mirrorObstacle } from '../src/mirror-charge.js';
+import { LENS_FOOT, LENS_HOLE, MIRROR_FOOT, MIRROR_SORT_Y, mirrorHeroSortY, mirrorObstacle } from '../src/mirror-charge.js';
 import { teaRoom, sleepSpriteWidth } from '../src/tea-recovery.js';
 import { onRoomFloor } from './helpers/room-floor.mjs';
 import { ragePoseSrc } from '../src/battle-facing.js';
@@ -21,13 +21,18 @@ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 // ---------- ข้อ 1: หอส่องกรรม — ลำดับความลึกของฐานกระจก + ท่า atk ----------
 async function krajok(heroAt,state){
   const draws=[];
-  const ctx=new Proxy({measureText:()=>({width:20})},{get:(o,k)=>k in o?o[k]:k==='drawImage'?(im,...a)=>draws.push(im.url):()=>{},set:()=>true});
+  const grad=()=>({addColorStop(){}});
+  const ctx=new Proxy({createLinearGradient:grad,createRadialGradient:grad,measureText:()=>({width:20}),
+    arc(x,y){if(x===0&&y===0)draws.push('lens-rim');}},{get:(o,k)=>k in o?o[k]:k==='drawImage'?(im,...a)=>draws.push(im.url):()=>{},set:()=>true});
   const canvas={width:844,height:450,getContext:()=>ctx,getBoundingClientRect:()=>({left:0,top:0,width:844,height:450}),addEventListener(){},removeEventListener(){}};
   const config=wideStationRoom('th','krajok');config.me=heroAt;
   const room=makeRoom(canvas,{zone:'th',items:[],sentences:[],teaBeds:{}},STATIONS.find(s=>s.k==='krajok'),config,config.image,null);
   room.mirrorPlaced=()=>state.placed;room.mirrorState=()=>state;
   room.start();await new Promise(r=>setImmediate(r));room.tick(0);await new Promise(r=>setImmediate(r));
-  draws.length=0;room.tick(0);room.destroy();
+  draws.length=0;room.tick(0);
+  room.walkTo(...LENS_FOOT);
+  assert.notDeepEqual(room.pos().slice(2),LENS_FOOT);
+  room.destroy();
   return draws;
 }
 const HERO_DRAW= /hero-yama|yama-animation-v1\/[^/]+\/book-(?:idle|walk)\.webp/;
@@ -42,6 +47,18 @@ test('I1-A mirror stand is drawn in the room canvas, depth-sorted against Yama b
  assert.ok(idx(front,HERO_DRAW)>lastIdx(front,/mirror-charge-pane/),'Yama in front of the stand is drawn on top of base and pane — never covered');
  const none=await krajok([MIRROR_FOOT[0],MIRROR_FOOT[1]+.09],{placed:false,angle:0,adjusting:false});
  assert.ok(idx(none,/mirror-charge-base/)>=0&&idx(none,/mirror-charge-pane/)>=0,'N1: the adjustable stand stands in the room before "วางกระจก" too');
+});
+test('MP4b lens foot blocks walking and its rim occludes only actors behind it',async()=>{
+ const [x,y]=LENS_FOOT,walk=wideStationRoom('th','krajok').walk.map(a=>({...a,holes:[...a.holes,LENS_HOLE]}));
+ assert.equal(onRoomFloor(walk,[x,y]),false);
+ for(const dy of [-.038,.042]){
+   assert.ok(onRoomFloor(walk,[x,y+dy]));
+   const draws=await krajok([x,y+dy],{placed:true,item:'mirror',angle:171});
+   const hero=idx(draws,HERO_DRAW),lens=draws.indexOf('lens-rim');
+   assert.ok(hero>=0&&lens>=0);
+   assert.equal(hero<lens,dy<0);
+   assert.equal(draws.filter(url=>/krajok-magic-mirror/.test(url)).length,1);
+ }
 });
 test('I1-A depth key: every spot in front of the stand foot is drawn over it, every spot behind is drawn under it',()=>{
  let front=0,behind=0;

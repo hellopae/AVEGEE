@@ -1,3 +1,4 @@
+import {pathLength,pathWalkPose} from './escort.js';
 import {characterScale} from './character-scale.js';
 import {ferryBerth,withFerryOcclusion} from './ferry-geometry.js';
 import {harbourDestinations,dungeonStatus,canTravelZone} from './zone-travel.js';
@@ -9,8 +10,6 @@ const lerp=(a,b,p)=>a+(b-a)*p;
 const duration={approach:1800,handoff:3600,board:1000,depart:2400,arrive:2400,land:1000};
 const clampProgress=p=>Math.max(0,Math.min(1,p));
 function pathTo(c,p){const start=nearestWalk(c?.x??c?.hx??p.x,c?.y??c?.hy??p.y)||[p.x,p.y],end=nearestWalk(p.x,p.y)||[p.x,p.y];return [start,...(findPath(...start,...end)||[end])];}
-function length(path){return path.slice(1).reduce((v,p,i)=>v+Math.hypot(p[0]-path[i][0],p[1]-path[i][1]),0);}
-function along(path,p){let d=length(path)*p;for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i],n=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<=n)return {x:lerp(a[0],b[0],n?d/n:0),y:lerp(a[1],b[1],n?d/n:0)};d-=n;}const q=path.at(-1);return {x:q[0],y:q[1]};}
 export function beginMapTravel(g,to,{mode='boat',reduced=false,load=null}={}){
  if(g.mapTravel||g.battle||g.over)return false;
  const canDepart = {
@@ -25,7 +24,7 @@ export function beginMapTravel(g,to,{mode='boat',reduced=false,load=null}={}){
  if(!Object.hasOwn(canDepart,mode) || !canDepart[mode]())return false;
  const pier=mode==='boat'?g.harbourPoint():{x:g.player.x,y:g.player.y};
  const nira=mode==='boat'?pathTo(g.crewOf('nira'),pier):[];
- g.mapTravel={from:g.zone,to,mode,reduced,phase:mode==='boat'?'approach':'depart',elapsed:0,pier,waterY:ferryBerth(g.zone,pier).y,niraPath:nira,boardingHop:ferryBerth(g.zone,pier).hop,approachMs:Math.max(1800,Math.ceil(length(nira)/TRAVEL_WALK_SPEED)),committed:false,focus:{...pier},load,loaded:!load,loadPromise:null,loadError:null};
+ g.mapTravel={from:g.zone,to,mode,reduced,phase:mode==='boat'?'approach':'depart',elapsed:0,pier,waterY:ferryBerth(g.zone,pier).y,niraPath:nira,boardingHop:ferryBerth(g.zone,pier).hop,approachMs:Math.max(1800,Math.ceil(pathLength(nira)/TRAVEL_WALK_SPEED)),committed:false,focus:{...pier},load,loaded:!load,loadPromise:null,loadError:null};
  return true;
 }
 export function cancelMapTravel(g){const a=g.mapTravel;if(!a||a.committed)return false;g.mapTravel=null;return true;}
@@ -80,7 +79,7 @@ export function mapTravelPose(a,t=0){
  if(a.phase==='depart')boatX=lerp(at.x,at.x+900,p);
  if(a.phase==='arrive')boatX=lerp(at.x-900,at.x,p);
  const bob=a.reduced?0:Math.sin(t/620)*5;
- const nira=moving||a.phase==='board'?along(a.niraPath,a.phase==='approach'?p:1):{x:at.x+22,y:at.y};
+ const nira=moving||a.phase==='board'?pathWalkPose(a.niraPath,a.phase==='approach'?p:1):{x:at.x+22,y:at.y};
  let hero={x:at.x-14,y:at.y},reader=nira;
  let heroState=onboard?'sit':'stand',readerState=heroState;
  // Feet follow the painted deck, below the square texture midpoint. The
@@ -126,7 +125,9 @@ export function drawMapTravel(ctx,g,t,height=48){
    drawStandee(ctx,poseKey,x,y,poseHeight,0,glyph,1,false,sourceZone);
    return;
   }
-  if(!(name==='nira'&&walking&&drawCrewWalk(ctx,base,x,y,h,t*.1,1)))drawStandee(ctx,base,x,y,h,t,glyph,1);
+  const approaching = name === 'nira' && walking && reader.moving && !a.reduced;
+  if (approaching && drawCrewWalk(ctx,base,x,y,h,reader.distance,reader.face,reader.direction)) return;
+  drawStandee(ctx,base,x,y,h,t,glyph,approaching ? reader.face : 1);
  };
  withFerryOcclusion(ctx,g.zone,()=>{
   drawBoat(ctx,boat.x,boat.y,a.reduced?0:t,0,true,!a.reduced&&(onboard||a.phase==='approach'),a.reduced?-1:travelWake(a));   // E2: wake while the boat sails; it settles when the boat stops at the quay

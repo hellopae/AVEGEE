@@ -15,6 +15,22 @@ globalThis.Image = class { set src(value) {} };
 const drain = g => { const seen = []; for (let i = 0; i < 20 && g.storyQueue.length; i++) { seen.push(g.storyQueue[0].key); g.completeStory(); } return seen; };
 const game = () => { const g = createGame(); g.save = () => true; g.onChange = () => {}; return g; };
 
+test('a delayed Wukong win after the eighth verdict puts the ferryman first', () => {
+  const g = game();
+  g.zone = 'asia';
+  g.zoneCases.asia = 8;
+  g.storyCaseDone.apeelder = true;
+  g.zoneEvents.asia = {asiaWukong:'pending', asiaDevaTest:'cleared', asiaPrisonFire:'cleared'};
+  const battle = g.startZoneEvent('asiaWukong');
+  battle.foes[0].hp = 1;
+  g.battleAct('atk');
+  assert.equal(battle.over, 'win');
+  g.endBattle();
+  assert.equal(g.queue[0].case, 'orochiman');
+  assert.equal(g.zoneCases.asia, 8);
+  assert.ok(!g.weapons.owned.kusanagi);
+});
+
 test('the return scene is cut at his promise, the flame scene follows, then the golden cloud (Rae 3.1); Wukong wins queue them in that order', () => {
   const ev = ZONE_EVENTS.asia.find(e => e.k === 'asiaWukong');
   assert.deepEqual(ev.winStories, ['z2-wukong-win', 'z2-ape-phantom', 'z2-wukong-return', 'z2-wukong-flame', 'z2-wukong-leave']);

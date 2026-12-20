@@ -19,6 +19,7 @@ globalThis.Image = class { set src(value) {} };
 const drain = g => { const seen = []; for (let i = 0; i < 14 && g.storyQueue.length; i++) { seen.push(g.storyQueue[0].key); g.completeStory(); } return seen; };
 function onTheWalk() {
   const g = createGame(); g.save = () => true; g.onChange = () => {}; g.zone = 'asia'; g.giveLamp(); g.bossCleared.asia = true; g.coin = 5000;
+  g.orochi.route = 'archive'; // An unplayed legacy file cannot hold up the walk to Cerberus.
   recordBossGuideWin(g, { over:'win', zone:'asia', kind:'zoneBoss' }); g.inviteBossGuide(); drain(g); g.notices = []; g.pendingReward = null;
   g.player.x = FRONTIER.x; g.player.y = FRONTIER.y; assert.equal(g.beginBorderDungeon('west'), true); return g;
 }
@@ -41,10 +42,10 @@ test('the gate fight is due at the end of the walk to Border 2-3 only with Musas
   assert.ok(!JSON.stringify(BOSS_SKILLS.cerberus).includes('สะดุ้งตื่น'));
 });
 
-test('the fight (Yama + Nira + Musashi): a win opens the gate, queues his bow (2 pages) + NC-3; he keeps the gate; he is no Guard and no helper; a reload keeps it', () => {
+test('the fight (Yama + Nira + Musashi): a win opens the gate, queues his bow and seal (3 pages) + NC-3; he keeps the gate; he is no Guard and no helper; a reload keeps it', () => {
   const g = onTheWalk(); const b = g.startCerberusFight(); assert.equal(b.expeditionParty, true); assert.ok(g.battleActors().some(a => a.guestGuide && a.name === 'มูซาชิ'));
   g.endBattle?.(); const h = onTheWalk(); winCerberus(h);
-  assert.equal(h.cerberusGuarding(), true); assert.ok(h.storyQueue.some(s => s.key === CERBERUS.winStory)); assert.equal(storyOf(CERBERUS.winStory).pages.length, 2);
+  assert.equal(h.cerberusGuarding(), true); assert.ok(h.storyQueue.some(s => s.key === CERBERUS.winStory)); assert.equal(storyOf(CERBERUS.winStory).pages.length, 3);
   drain(h); assert.ok(h.notices.includes(CERBERUS.winNotice)); assert.equal(NOTICES[CERBERUS.winNotice].en.title, 'Cerberus Accepts You'); assert.equal(h.cerberusFightDue(), false, 'once');
   assert.ok(!Object.keys(L.SUMMONERS).some(k => /cerberus/i.test(k)), 'not a helper'); assert.ok(!h.guard || h.guard.k === 'guard');
   const copy = createGame(); copy.restore(JSON.parse(JSON.stringify(h.snapshot()))); assert.equal(copy.cerberusGuarding(), true);

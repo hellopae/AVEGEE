@@ -19,6 +19,11 @@ export const LOKI = Object.freeze({ eventKey:'westLoki', caseKey:'lokipriest', r
 
 // ---- notices: NRH-1 / NLK-1 / NWB-1 (the case comes to the queue) · NLK-2 = the event window of the fight (below) · NLK-3 banner · NLK-4 win · NLK-5 lose
 export const Z3_CASE_NOTICES = Object.freeze({
+  'weapon-lokishade-received':{
+    title:'ได้รับดาบเงาลวง', text:'โลกิมอบดาบเงาลวงให้ยามา เลือกสวมได้ที่กระเป๋า → อาวุธ',
+    art:'img/weapons/weapon-icon-lokishade.webp', button:'ดูอาวุธ', openWeapons:true,
+    en:{ title:"Trickster's Shade Acquired", text:"Loki has given Yama Trickster's Shade. Equip it in Bag → Weapons.", button:'View Weapons' },
+  },
   'z3-redhood-arrive':{ title:'หญิงชราผู้ถูกเรียกว่าหนูน้อย', text:'วิญญาณหญิงสูงวัยจากหมู่บ้านริมป่ามาถึงคิว ทั้งหมู่บ้านยังเรียกเธอด้วยชื่อที่ได้ตอนอายุเก้าขวบ ตามแฟ้มเธอนำชาวบ้านล่าหมาป่าเกือบสามสิบปี โปรดไต่สวนด้วยความเที่ยงตรง', button:'เริ่มไต่สวน', art:A('soul-redhood-west-profile'),
     en:{ title:'The Old Woman They Still Call Little Red', text:'The spirit of an elderly woman from a village at the forest\'s edge has reached the queue. The whole village still calls her by a name she earned at the age of nine. The file says she led the villagers in hunting wolves for nearly thirty years. Please hear her with a steady hand.', button:'Begin the hearing' } },
   'z3-loki-arrive':{ title:'บาทหลวงผู้ใจบุญ', text:'วิญญาณบาทหลวงผู้ดูแลโรงทานท่าเรือมาถึงคิว แฟ้มของเขาสะอาดผิดปกติ มีเพียงรายการเงินเล็ก ๆ สามรายการที่ยังคลุมเครือ โปรดอ่านทุกบรรทัดให้จบ', button:'เริ่มไต่สวน', art:A('soul-loki-priest-west-profile'),

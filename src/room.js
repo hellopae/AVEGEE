@@ -7,9 +7,9 @@ import {canteenCookPose,cookProgress,canteenPoint,canteenActive} from './canteen
 import {foremanPhase,foremanCrew} from './foreman.js';
 import {residentPresent,keeperPresent} from './crew-presence.js';
 import {characterScale} from './character-scale.js';
-import {teaRoomStaff,teaRoomArrivals,teaRestSprite} from './tea-staff-rest.js';
+import {TEA_ENTRY,teaRoomStaff,teaRoomArrivals,teaRestSprite} from './tea-staff-rest.js';
 import { drawSchoolProps } from './sword-school-props.js?v=minigame-review-20261011-j2-l4a';
-import { mirrorObstacle, mirrorClearPosition, MIRROR_FOOT, MIRROR_SORT_Y, mirrorHeroSortY, MIRROR_ROOM_LAYOUT } from './mirror-charge.js?v=minigame-review-20261011';
+import { mirrorObstacle, mirrorClearPosition, MIRROR_FOOT, MIRROR_SORT_Y, mirrorHeroSortY, LENS_HOLE, LENS_FOOT, drawTowerLens, MIRROR_FOCUS_Y, MIRROR_ROOM_LAYOUT } from './mirror-charge.js?v=minigame-review-20261011';
 import { gateArrivals, gateKarma, GATE_EFFECT_MS, gateEffectPose, drawGateEffect } from './h4-location-ui.js';
 import { actorStanding } from './actor-recovery.js';
 import { drawYamaSword, SWORD_DURATION_MS } from './yama-sword.js?v=20261009-f2-merge-f3-f4-sala-books-mirror-art-book-art-oriverse-25d-g1-g3b';
@@ -17,7 +17,7 @@ import { drawYamaTea, warmYamaTea, yamaTeaSleepOffset } from './yama-animation.j
 import { fitSoulName, soulNameplateWidth } from './soul-nameplate.js';
 import { drawAnimatedSprite } from './combat-sprites.js?v=night-v1';
 import { potLayout, drawPotSoul } from './pot-souls.js';
-import { TEA_SLEEP_MS, TEA_WAKE_MS, RECOVERY_LIE_MS, RECOVERY_SLEEP_MS, RECOVERY_TOTAL_MS, teaSleepPhase, teaRecoveredHp, recoveryPhase, niraRunPose, niraBedside, teaDeparturePose, roomImageBox, sleepSpriteWidth } from './tea-recovery.js';
+import { TEA_SLEEP_MS, TEA_WAKE_MS, RECOVERY_LIE_MS, RECOVERY_SLEEP_MS, RECOVERY_TOTAL_MS, teaSleepPhase, teaRecoveredHp, recoveryPhase, NIRA_DOOR, niraRunPose, niraBedside, teaDeparturePose, roomImageBox, sleepSpriteWidth } from './tea-recovery.js';
 import { regenMp } from './mp-regen.js';
 // room.js — ฉากภายในของสถานีหนึ่งหลัง (10 ก.ย. 2569)
 //
@@ -58,7 +58,7 @@ const riseEase = (elapsed, start, end) => {
   return p * p * (3 - 2 * p);
 };
 const SOUL_H = 0.085;     // วิญญาณเล็กกว่าคนเป็น — ต้องพอดีปากกระทะ ไม่ใช่ล้นออกมา
-const MAGIC_MIRROR_W = 0.07;   // N1/N1b: กระจกวิเศษภาพจริงบนฐานดอกบัว (แยกจากฉากหลัง เพื่อให้ปรากฏหลังผู้เล่นวางกระจกเท่านั้น)
+const MAGIC_MIRROR_W = 0.064;   // N1/N1b: กระจกวิเศษภาพจริงบนฐานดอกบัว (แยกจากฉากหลัง เพื่อให้ปรากฏหลังผู้เล่นวางกระจกเท่านั้น)
 let magicMirror = null;
 function magicMirrorImg() {
   if (!magicMirror) { magicMirror = { el:new Image(), ok:false }; magicMirror.el.onload = () => { magicMirror.ok = true; }; magicMirror.el.src = MAGIC_MIRROR_URL; }
@@ -274,6 +274,7 @@ const ROOM_FOREGROUNDS = {
 
 const FRONT_CACHE = { default:'?v=sl1-20261210', [TH_CANTEEN_BG]:'?v=ct1-20261217', [TH_LAN_BG]:'?v=sl5-20261216', [TH_KRATA_BG]:'?v=sl3-20261210', [TH_TARANG_BG]:'?v=sl4-20261212',
   ...Object.fromEntries(Object.keys(TH_TERRACES).map(src=>[src,'?v=cr2-20261218'])),
+  'img/rooms-wide/th-ngiw.webp':'?v=fb5c7-20261220',
 };
 const RED_TREE = 'img/theme-v4/town-tree-red-th-v1.webp';
 const CLIFF_TREE = 'img/map-zone1/v7r/sprites/pilot-red-tree-00.webp';
@@ -393,8 +394,11 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
   const unit = () => Math.min(box.w, box.h);     // ใช้คิดความสูงตัวละครให้คงที่ทุกอัตราส่วน
 
   // A walk area can be a rectangle or a polygon with optional obstacle holes.
-  const areas = Array.isArray(room.walk) && (Array.isArray(room.walk[0]) || room.walk[0]?.poly)
+  const walkAreas = Array.isArray(room.walk) && (Array.isArray(room.walk[0]) || room.walk[0]?.poly)
     ? room.walk : [room.walk];
+  // The terrace polygons are shared between visits.
+  const areas = def.k === 'krajok' ? walkAreas.map(a => a.poly
+    ? {...a, holes:[...(a.holes || []), LENS_HOLE]} : a) : walkAreas;
   const insidePoly = (x, y, p) => {
     let hit = false;
     for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
@@ -996,7 +1000,8 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         const pose = niraRunPose(sleepElapsed - RECOVERY_LIE_MS, room);
         acts.push({y:pose.point[1],fn:()=>{
           const h=U*CREW_H*characterScale('nira'),atX=px(pose.point[0]),atY=py(pose.point[1]);
-          if (!(pose.running && drawCrewWalk(ctx,'crew-nira',atX,atY,h,pose.distance*U*2.4,pose.face)))
+          const dx = atX - px(NIRA_DOOR[0]), dy = atY - py(NIRA_DOOR[1]);
+          if (!(pose.running && drawCrewWalk(ctx,'crew-nira',atX,atY,h,pose.distance*U*2.4,dx < 0 ? -1 : 1,walkDirection(dx,dy,'up'))))
             drawStandee(ctx,'crew-nira',atX,atY,h,t,'',pose.face);
         }});
       }
@@ -1004,8 +1009,9 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       for (const {actor:c,point:[x,y],face,distance} of teaRoomArrivals(g)) {
         acts.push({y,fn:()=>{
           const h=U*CREW_H*characterScale(c.k||'worker'),atX=px(x),atY=py(y);
-          if(c.id.startsWith('worker:'))drawWorker(ctx,{...c,x:atX,y:atY,sitting:false,moving:true,face,walkDistance:distance*box.w},distance*8000,h);
-          else if(!drawCrewWalk(ctx,'crew-'+c.k,atX,atY,h,distance*U,face))drawStandee(ctx,'crew-'+c.k,atX,atY,h,t,'',face);
+          const heading = y < TEA_ENTRY[1] ? 'up' : 'side';
+          if(c.id.startsWith('worker:'))drawWorker(ctx,{...c,x:atX,y:atY,sitting:false,moving:true,face,heading,walkDistance:distance*box.w},distance*8000,h);
+          else if(!drawCrewWalk(ctx,'crew-'+c.k,atX,atY,h,distance*U,face,heading))drawStandee(ctx,'crew-'+c.k,atX,atY,h,t,'',face);
         }});
       }
       for (const {actor:c,point:[x,y]} of teaRoomStaff(g)) {
@@ -1100,15 +1106,20 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         }
         ctx.restore();
       } });
+      acts.push({ y:LENS_FOOT[1], fn:() => {
+        const {door,source}=MIRROR_ROOM_LAYOUT;
+        drawTowerLens(ctx,[px(door[0]),py(door[1])],[px(source[0]),py(source[1])],
+          py(LENS_FOOT[1]),box.w*.022,api.mirrorState?.().placed);
+      } });
     }
 
     if (def.k === 'krajok' && api.mirrorState?.().placed) {
       acts.push({ y: MIRROR_ROOM_LAYOUT.target[1], fn: () => {
+        if (api.mirrorState().item !== 'mirror') return;
         const m = magicMirrorImg(); if (!m) return;
         const w = MAGIC_MIRROR_W * box.w, h = w * m.naturalHeight / m.naturalWidth, x = px(MIRROR_ROOM_LAYOUT.target[0]), y = py(MIRROR_ROOM_LAYOUT.target[1]);
-        const bob = Math.sin(t / 700) * h * 0.01;
         ctx.save(); ctx.imageSmoothingEnabled = true;
-        ctx.shadowColor = '#ffd16d'; ctx.shadowBlur = 14; ctx.drawImage(m, x - w / 2, y - h * 0.62 + bob, w, h);
+        ctx.shadowColor = '#ffd16d'; ctx.shadowBlur = 14; ctx.drawImage(m, x - w / 2, y - h * MIRROR_FOCUS_Y, w, h);
         ctx.restore();
       } });
     }
@@ -1250,7 +1261,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       const moving = !sitting && !swinging && simClock - movedSim < WALK_GRACE_MS;
       const heroH = U * HERO_H;
       if (swinging && ['dab','ngiw'].includes(def.k) && drawYamaSword(ctx, g.outfit || g.zone, px(P.x), py(P.y), heroH,
-          SWORD_DURATION_MS - (g.swingUntil - Date.now()), P.face)) return;
+          SWORD_DURATION_MS - (g.swingUntil - Date.now()), P.face, g.weapons?.equipped)) return;
       if (!(!sitting && !swinging && drawHeroWalk(ctx, px(P.x), py(P.y), heroH, moving ? walkDrawDistance(walkDist, heroH) : 0, P.face, direction, moving))) {
         const gait = Math.floor(t / 180) % 4;
         const hop = moving && gait % 2 ? U * 0.010 : 0;
@@ -1272,9 +1283,10 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       if(progress>=1){prisonEscorts.delete(id);if(fx.walk)releaseWorkerEscort(g,fx.walk);fx.done();continue;}
       const x=fx.at[0]+(.5-fx.at[0])*progress, y=fx.at[1]+(.96-fx.at[1])*progress;
       acts.push({y,fn:()=>{
+        const heading = walkDirection(px(.5)-px(fx.at[0]), py(.96)-py(fx.at[1]));
         if(fx.worker?.job?.roomEscort && fx.worker.job.soulId===id)
-          drawWorker(ctx,{...fx.worker,x:px(x),y:py(y),sitting:false,moving:true,heading:'down',face:x>=fx.at[0]?1:-1},progress*240,U*CREW_H);
-        else if(!fx.walk && !drawCrewWalk(ctx,'crew-dam',px(x),py(y),U*CREW_H,progress*240,x>=fx.at[0]?1:-1))
+          drawWorker(ctx,{...fx.worker,x:px(x),y:py(y),sitting:false,moving:true,heading,walkDistance:progress*240,face:x>=fx.at[0]?1:-1},progress*240,U*CREW_H);
+        else if(!fx.walk && !drawCrewWalk(ctx,'crew-dam',px(x),py(y),U*CREW_H,progress*240,x>=fx.at[0]?1:-1,heading))
           drawStandee(ctx,'crew-dam',px(x),py(y),U*CREW_H,t,'🦇');
         // Keep both sets of feet in the gap between the Thai cell lamps.
         const spacing = bgSrc === TH_TARANG_BG ? .016 : .035;

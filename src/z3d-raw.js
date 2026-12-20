@@ -146,10 +146,12 @@ export const RAW_LOKI_STORIES = (
   { title:{ th:'ข้ายอม', en:'I Yield' }, line:{ th:
     'โลกิ: "ข้ายอม ท่านไม่ได้เล่นตามกติกาของข้า ท่านจึงชนะ ข้าไม่ใช่วิญญาณ ท่านลงโทษข้าไม่ได้ ท่านทำได้อย่างเดียวคือจำข้าไว้ว่าเล่นสนุกกับท่านวันนี้"\n'
   + 'โลกิ: "ฝากอย่างหนึ่งนะ ถ้าท่านเจออสรพิษที่นอนอยู่ใต้ท่าเรือ บอกเขาว่าพ่อแค่แวะมาหัวเราะ อย่ากัดหางตัวเองแรงนัก"\n'
+  + 'โลกิ: "ข้าแพ้แล้ว เอาดาบเล่มนี้ไปสิ ส่วนเล่มไหนเป็นของจริงนั้น… ท่านลองฟันดูเองเถอะ"\n'
   + 'บรรยาย: โลกิโค้งหนึ่งครั้ง เงาสามสายบนพื้นรวมกลับเป็นสายเดียว เขาก้าวเข้าไปในเงานั้นแล้วหายไปพร้อมเสียงหัวเราะเบา ๆ',
     en:
     'Loki: "I yield. You would not play by my rules, so you win. I am not a spirit, so you cannot sentence me. All you can do is remember that I played with you today."\n'
   + 'Loki: "One thing. If you meet the serpent that sleeps under the harbour, tell him his father only stopped by to laugh. Tell him not to bite his own tail so hard."\n'
+  + 'Loki: "I lost. Take this sword. As for which one is real… try swinging it and see."\n'
   + 'Narration: Loki bows once. The three shadows on the floor merge back into one. He steps into it and is gone with a soft laugh.' } },
 ]},
 'z3-loki-lose': { title:{ th:'โลกิยังไม่เบื่อ', en:'Loki Is Not Bored Yet' }, pages:[
@@ -224,6 +226,9 @@ export const RAW_SEV_COLLATERAL = (
   + 'Nira: "Sir, I note for the record that he chose it himself."\n'
   + 'Severin: "Record it correctly. I am still auditing your accounts, Yama, but I audit without error. And keep that ice seal well. It is cold, but it is not cold-hearted."\n'
   + 'Narration: Severin tucks the ledger under his arm and walks back to the single merchant ship with no flag and no crew. The ship slides quietly away from the pier.' } },
+  { title:{ th:"ตราขดอสรพิษโลก", en:"World Serpent's Coil" }, line:{
+    th:"บรรยาย: เมื่อเรือสินค้าไร้ธงลับออกจากท่า นิราเปิดสมุดแล้ววาดภาพขดอสรพิษขดเป็นวงกลมรอบวง ปลายหางอยู่ในปากตัวเอง ลงบนแผ่นหนังเล็ก ๆ ด้วยหมึกสีเทาน้ำเงินเท่าสีของเกล็ดเม็ดนั้น\nนิรา: \"ท่านคะ ดิฉันขอวาดขดของเขาไว้ในบันทึกนะคะ อย่างน้อยเราจะจำได้ว่าเขาเลือกมาเอง\"\nยมบาทน้อย: \"ขอบคุณครับ ภาพสวยมากครับ\"",
+    en:"Narration: When the flagless merchant ship has slipped from the pier, Nira opens her book and draws the serpent coiled into a ring, its tail in its own mouth, on a small plate of leather, in ink the blue-grey of that single scale.\nNira: \"Sir, I would like to draw his coil in the record. At least we will remember that he chose it himself.\"\nYama: \"Thank you. It is a beautiful drawing.\"" } },
 ]},
 }
 );

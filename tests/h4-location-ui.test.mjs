@@ -69,7 +69,8 @@ for(const [viewportW,viewportH] of [[844,390],[390,844]])test(`real-room mirror 
 });
 
 test('mirror stand blocks real pointer movement (before and after placing) and can be approached',async()=>{
- const context=new Proxy({measureText:()=>({width:20})},{get:(o,k)=>k in o?o[k]:()=>{}}),handlers={};
+ const grad=()=>({addColorStop(){}});
+ const context=new Proxy({createLinearGradient:grad,createRadialGradient:grad,measureText:()=>({width:20})},{get:(o,k)=>k in o?o[k]:()=>{}}),handlers={};
  const canvas={width:844,height:450,getContext:()=>context,getBoundingClientRect:()=>({left:0,top:0,width:844,height:450}),addEventListener:(k,f)=>handlers[k]=f,removeEventListener:()=>{}};
  const config=wideStationRoom('th','krajok');config.walk=[[.17,.51,.81,1]];config.me=[.64,MIRROR_FOOT[1]];
  const room=makeRoom(canvas,{zone:'th',items:[],sentences:[]},STATIONS.find(s=>s.k==='krajok'),config,config.image,null);

@@ -15,14 +15,14 @@ globalThis.Image = class { set src(value) {} };
 const station = k => ({ def:STATIONS.find(d => d.k === k), crewK:null, intensity:3, fire:0, build:0, slots:[] });
 function atCase12() {
   const g = createGame(); g.zone = 'asia'; g.save = () => true; g.onChange = () => {}; g.coin = 9000; g.stations.push(station('sawan'), station('krata'), station('lan'));
-  g.zoneEvents.asia = { asiaPrisonFire:'cleared', asiaDevaTest:'cleared', asiaWukong:'cleared', asiaRageBreach:'cleared' }; g.zoneCases.asia = 11; g.storyCaseDone.apeelder = true;
+  g.zoneEvents.asia = { asiaPrisonFire:'cleared', asiaDevaTest:'cleared', asiaWukong:'cleared', asiaOrochi:'cleared', asiaRageBreach:'cleared' }; g.zoneCases.asia = 11; g.storyCaseDone.apeelder = true;
   g.ensureStoryCase(); return g;
 }
 const judge = (g, { heaven = false } = {}) => { const at = g.queue.findIndex(s => s.case === 'guanyinfather'), soul = g.queue[at]; g.queue.splice(at, 1);
   g.applyVerdict(g.judge({ def:STATIONS.find(d => d.k === (heaven ? 'sawan' : 'krata')), crewK:'taan' }, { soul, intensity:1 }), soul); return soul; };
 
 test('case 12 is the father of Guanyin, between case 11 (Akura) and case 13 (Satori\'s father); the notice NGY-1 leads into the hearing', () => {
-  assert.deepEqual(Z2_STORY_CASES.map(c => c.k), ['apeelder', 'guanyinfather', 'satorifather']);
+  assert.deepEqual(Z2_STORY_CASES.map(c => c.k), ['apeelder', 'orochiman', 'guanyinfather', 'satorifather']);
   const g = atCase12(); assert.equal(g.storyCaseOwed(), 'guanyinfather');
   const soul = g.queue.find(s => s.case === 'guanyinfather'); assert.ok(soul); assert.equal(soul.sp, 'soul-guanyin-father-asia'); assert.equal(soul.sex, 'm');
   assert.ok(g.notices.includes(GUANYIN.arriveNotice));

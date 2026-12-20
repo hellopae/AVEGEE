@@ -345,10 +345,11 @@ R.slash = (X, cross) => {
 };
 
 R.slash_multi = X => {
+  const shadow = X.opts.weapon === 'lokishade';
   const arc = `fx-slash-arc-${slashColorOf(X.opts.weapon)}`;
   X.tg.forEach(t => {
-    for (let i = 0; i < 4; i++) {
-      const d = 60 + i * 95, rot = (X.dir > 0 ? 1 : -1) * [.5, -.45, .15, -.7][i] + (X.dir > 0 ? 0 : Math.PI), sw = t.h * rnd(1.4, 1.9), ox = rnd(-.2, .2) * t.w, oy = rnd(-.15, .15) * t.h;
+    for (let i = 0; i < (shadow ? 2 : 4); i++) {
+      const d = 60 + i * 95, rot = (X.dir > 0 ? 1 : -1) * (shadow ? .5 : [.5, -.45, .15, -.7][i]) + (X.dir > 0 ? 0 : Math.PI), sw = t.h * rnd(1.4, 1.9), ox = rnd(-.2, .2) * t.w, oy = rnd(-.15, .15) * t.h;
       spr(arc, { x:t.x + ox - Math.cos(rot) * sw * .5, y:t.y + oy - Math.sin(rot) * sw * .5, w:sw, h:sw / 4, rot, ax:0, dur:210, delay:d, sx:[.25, 1.05, 'out'], a:kf([[0, 0], [.15, 1], [.6, .9], [1, 0]]) });
       spr('fx-slash-impact-white', { x:t.x + ox, y:t.y + oy, w:t.h * .85, h:t.h * .85, rot:rnd(-.6, .6), dur:220, delay:d + 70, sx:[.5, 1.1, 'out'], sy:[.5, 1.1, 'out'], a:kf([[0, 0], [.2, 1], [1, 0]]) });
       at(d + 70, () => { sparks('fx-common-sparks-gold', t.x + ox, t.y + oy, 5, { v:[120, 300] }); cam.shake(2, 110); });

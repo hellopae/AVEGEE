@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createGame } from '../src/game.js';
 import { BATTLE, BOSS_NAMES, CHALLENGE_REPLAY, CHALLENGE_REST_WAVE, CHALLENGE_STAND, CHALLENGE_STORY_KEY, FRONTIER,
-  ITEMS, WEAPONS, WEAPON_STACK_CAP, ZONES, ZONE_EVENTS, challengeKeyOf } from '../src/data.js';
+  ITEMS, WEAPONS, CHALLENGE_WEAPON_IDS, WEAPON_STACK_CAP, ZONES, ZONE_EVENTS, challengeKeyOf } from '../src/data.js';
 import { WEAPON_ART_FILES, WEAPON_IDS, meleeSwing, weaponCutsceneSrc, weaponIconSrc, weaponOnHit, weaponSpriteSrc } from '../src/weapons.js';
 import { STORY, WEAPON_STORY, storyOf } from '../src/story.js';
 import { englishKeys, setLang, t } from '../src/i18n.js';
@@ -85,7 +85,7 @@ test('ตารางประลอง: ทุกโซนมี 10 wave · wav
 test('ตัวเลขสมดุลของอีเวนต์เนื้อเรื่องเดิมไม่ถูกแตะ (เพิ่มแค่รายการท้ายสุดของแต่ละโซน)', () => {
   const keys = z => ZONE_EVENTS[z].filter(e => !e.challenge && !e.signal && !e.returnGuard && !e.returnCave).map(e => e.k);
   assert.deepEqual(keys('th'), ['prisonBreak', 'frontierBreach', 'devaTest', 'sitaHanuman', 'khunPhaen', 'thBorderBoss', 'z2Gate']);   // Z1-EVENTS: + Sita / Hanuman (case 12) · T5'/1: + Khun Phaen (case 13)
-  assert.deepEqual(keys('asia'), ['asiaPrisonFire', 'asiaDevaTest', 'asiaWukong', 'asiaRageBreach', 'asiaGuardTest', 'z2Ryujin', 'z3Cerberus']);   // T6/5: + the water cave dragon (fought on the walk to Border 2-3)   // Z2-EVENTS: + Wukong (case 7) and the Guard's proving fight (opened by the hire button)
+  assert.deepEqual(keys('asia'), ['asiaPrisonFire', 'asiaDevaTest', 'asiaWukong', 'asiaOrochi', 'asiaRageBreach', 'asiaGuardTest', 'z2Ryujin', 'z3Cerberus']);   // T6/5: + the water cave dragon (fought on the walk to Border 2-3)   // Z2-EVENTS: + Wukong (case 7) and the Guard's proving fight (opened by the hire button)
   assert.deepEqual(keys('west'), ['westHypnotized', 'westVampireBreach', 'westDevaTest', 'westLoki', 'westJorm', ...Array.from({ length:10 }, (_, i) => `colS${i + 1}`)]);   // T8a/2: + the ten colosseum bouts   // T7b/3: + Loki (case 7) · T7b-2/5: + the serpent (case 15)
   assert.deepEqual(keys('cyberhell'), ['cyberRescue', 'cyberBreach', 'cyberFinal', 'cyberSala', 'z4Lupin']);   // T8b/5 + 6: + the record hall (case 10) + Lupin (HOME-67's quest)
   for (const z of ZONE_IDS) assert.equal(ZONE_EVENTS[z].filter(e=>!e.signal && !e.returnGuard && !e.returnCave).at(-1).challenge, true);
@@ -106,7 +106,7 @@ test('refreshZoneEvents ไม่เปิดการประลองเป�
 test('ชื่ออาวุธ 4 ชื่อไม่ชนชื่อเดิมในเกม และไม่ใช้คำต้องห้าม (Dracula)', () => {
   const src = fs.readdirSync('src').filter(f => f.endsWith('.js')).map(f => [f, fs.readFileSync(`src/${f}`, 'utf8')]);
   try {
-    for (const id of WEAPON_IDS) for (const lang of ['th', 'en']) {
+    for (const id of CHALLENGE_WEAPON_IDS) for (const lang of ['th', 'en']) {
       setLang(lang);
       const name = t(`weapon.${id}.name`);
       assert.notEqual(name, `weapon.${id}.name`, 'มีชื่อทั้งสองภาษา');
@@ -132,12 +132,12 @@ test('บทพูดบอส 4 สถานการณ์ × 4 โซน ม�
   } finally { setLang('th'); }
 });
 
-test('รายชื่อไฟล์ภาพที่ต้องวาด: 16 สไปรท์ฟัน (4 อาวุธ × 4 ชุด) + 4 ไอคอน + 4 คัตซีน ชื่อไม่ซ้ำ', () => {
-  assert.equal(WEAPON_ART_FILES.sprites.length, 16);
-  assert.equal(WEAPON_ART_FILES.icons.length, 4);
+test('รายชื่อไฟล์ภาพที่ต้องวาด: 28 สไปรท์ฟัน (7 อาวุธ × 4 ชุด) + 7 ไอคอน + 4 คัตซีน ชื่อไม่ซ้ำ', () => {
+  assert.equal(WEAPON_ART_FILES.sprites.length, 32);
+  assert.equal(WEAPON_ART_FILES.icons.length, 8);
   assert.equal(WEAPON_ART_FILES.cutscenes.length, 4);
   const all = [...WEAPON_ART_FILES.sprites, ...WEAPON_ART_FILES.icons, ...WEAPON_ART_FILES.cutscenes];
-  assert.equal(new Set(all).size, 24);
+  assert.equal(new Set(all).size, 44);
   assert.equal(weaponSpriteSrc('cane', 'west'), 'img/yama-sword-weapons/hero-yama-west-sword-cane.webp');
   assert.equal(weaponIconSrc('fang'), 'img/weapons/weapon-icon-fang.webp');
   assert.equal(weaponCutsceneSrc('trojan'), 'img/weapons/weapon-cutscene-trojan.webp');
@@ -436,7 +436,9 @@ test('คัตซีน/ไอคอน/สไปรท์: ไม่มีไ�
     assert.equal(weaponSheetFor('asia', null).src, swordSheet('asia').src);
   } finally { globalThis.Image = real; }
   // คัตซีนที่ไม่มีไฟล์: ยังมี fallback ใน story (renderStoryComic ใส่ภาพแทนเอง)
-  for (const id of WEAPON_IDS) assert.ok(WEAPON_STORY[`weapon-${id}`].pages[0].fallback);
+  assert.deepEqual(CHALLENGE_WEAPON_IDS, ['fang','chain','cane','trojan']);
+  assert.equal(WEAPON_STORY['weapon-fafuen'], undefined);
+  for (const id of CHALLENGE_WEAPON_IDS) assert.ok(WEAPON_STORY[`weapon-${id}`].pages[0].fallback);
 });
 
 // ---------------------------------------------------------------- เซฟ

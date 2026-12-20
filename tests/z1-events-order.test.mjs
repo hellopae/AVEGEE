@@ -199,7 +199,10 @@ test('full run: case 0 -> 15 in the owner\'s order, nothing early, nothing twice
   assert.deepEqual(g.storyQueue.map(p => p.key).filter(k => k.startsWith('z1-khunphaen')), ['z1-khunphaen-win-punish']);
   assert.equal(g.magic.unlocked.kumanthong, undefined, 'Kuman Thong comes with the scene, not with the fight');
   drainStories(g); assert.ok(g.magic.unlocked.kumanthong, 'D4: his own event is passed'); assert.ok(g.notices.includes('lamp-helper-kumanthong'));
+  assert.ok(g.weapons.owned.fafuen);
+  assert.deepEqual(g.notices.slice(-2), ['lamp-helper-kumanthong', 'weapon-fafuen-received']);
   g.ackNotice('lamp-helper-kumanthong');
+  g.ackNotice('weapon-fafuen-received');
   // ---- cases 14-15 -> elder brother Yommathat (case 15), at the pier
   for (let n = 14; n <= 15; n++) { assert.equal(status(g, 'thBorderBoss'), 'locked', `the elder brother must wait for case 15 (at ${n - 1})`); judgeNext(g); }
   assert.equal(g.zoneCases.th, 15); assert.equal(status(g, 'thBorderBoss'), 'pending');

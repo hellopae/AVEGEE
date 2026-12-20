@@ -31,8 +31,8 @@ test('Zone 4 cases 4 -> 7 -> 8 -> 9 -> 10 -> 12 and HOME-67\'s quest: every scen
   assert.equal(g.takeLupinQuest(), true); g.queueStory('z4-lupin-catch'); drain(g); win(g.startLupinFight());
   assert.deepEqual(played.filter(k => k !== undefined), ['z4-troj-run', 'z4-troj-pre', 'z4-wat-join', court.toDais, court.punished, court.released,
     'z4-reveal', 'z4-sala-win', 'z4-lupin-catch', 'z4-lupin-win']);
-  assert.deepEqual(notices, ['z4-aiscam-arrive', 'z4-wat-guard', 'z4-kin8-arrive', 'z4-kin9-arrive', 'z4-seized', 'kin-watkin', 'kin-after-watkin', 'z4-lupin-take', 'z4-lupin-done', 'lamp-helper-lupin']);
-  assert.deepEqual(g.journalNotes.map(x => x.split(' ')[0]), ['PHANTOM-404:', 'WATSON-03:', 'PHANTOM-404:', 'PHANTOM-404:']); assert.match(g.journalNotes[0], /ครูเกษียณ/); assert.match(g.journalNotes[1], /ผู้เฝ้าด่านนรกเครือข่าย/); assert.match(g.journalNotes[2], /นักร้อง/); assert.match(g.journalNotes[3], /หอจดหมายเหตุ/);
+  assert.deepEqual(notices, ['z4-aiscam-arrive', 'z4-wat-guard', 'z4-kin8-arrive', 'z4-kin9-arrive', 'z4-seized', 'keepsake-immutableRecord-received', 'kin-watkin', 'kin-after-watkin', 'z4-lupin-take', 'z4-lupin-done', 'lamp-helper-lupin', 'keepsake-patchKey-received']);
+  assert.deepEqual(g.journalNotes.map(x => x.split(' ')[0]), ['PHANTOM-404:', 'WATSON-03:', 'PHANTOM-404:', 'PHANTOM-404:', 'keepsake.immutableRecord.journal', 'keepsake.patchKey.journal']); assert.match(g.journalNotes[0], /ครูเกษียณ/); assert.match(g.journalNotes[1], /ผู้เฝ้าด่านนรกเครือข่าย/); assert.match(g.journalNotes[2], /นักร้อง/); assert.match(g.journalNotes[3], /หอจดหมายเหตุ/);
   assert.ok(L.unlockedSummoners(g).includes('lupin')); assert.equal(g.lupin.phase, 'done');
   function judge2(game) { game.notices = game.notices; const soul = game.queue.find(s => s.case === 'watkin'); game.queue.splice(game.queue.indexOf(soul), 1); game.kinSpeaks(soul);
     game.applyVerdict(game.judge({ def:{ k:'krata', name:'ทัณฑ์', pow:1, tags:[] }, crewK:'taan' }, { soul, intensity:1 }), soul); game.hp = game.hpMax; game.reds = 0; game.over = null; game.pendingWarn = null; game.pendingVerdictScene = null; }

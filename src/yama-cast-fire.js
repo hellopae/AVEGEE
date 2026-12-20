@@ -4,12 +4,13 @@
 //   ms:     90        110           100                    90                          120                 200     (img/yama-sword-v3/hero-yama-cast-fire.json)
 // Frames 0-2 last 300 ms = FIRE_CHARGE_MS, so the ball leaves the hand when frame 3 starts.
 // The picture is never recoloured / filtered: it is only placed (scale + feet) the same way the sword idle is, from the visible box of the standing reference <img>.
+import { eventWeaponSuffix } from './data.js';
 import { revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
 
 export const CAST_FIRE_STYLES = Object.freeze(['th', 'asia', 'west', 'cyberhell']);
 export const CAST_FIRE_JSON = 'img/yama-sword-v3/hero-yama-cast-fire.json';
 export const castFireStyle = style => CAST_FIRE_STYLES.includes(style) ? style : 'th';
-export const castFireSrc = style => `img/yama-sword-v3/hero-yama-${castFireStyle(style)}-cast-fire.webp`;
+export const castFireSrc = (style, weapon = null) => `img/yama-sword-v3/hero-yama-${castFireStyle(style)}-cast-fire${eventWeaponSuffix(weapon)}.webp`;
 /** sheet pixels that equal the visible height of the standing reference picture, per outfit (records.json `bodyHeight` of frame 0 = the same figure as the sword idle) */
 export const CAST_FIRE_UNIT = Object.freeze({ th:355, asia:352, west:346, cyberhell:320 });
 /** the old fireball turn ended 710 - 654 = 56 ms before the drawn cast does (measured, 1280x720); the turn timer is lengthened by this much (a little under the 50 ms the brief allows, so timer jitter stays inside it) and the last (return to guard) frame is shown for all but ~16 ms */
@@ -40,8 +41,8 @@ export function castFirePalm(style, meta) {
 // ---- loading: only the outfit Yama wears in this battle, and only when the battle starts (nothing for the other three) ----
 const sheets = new Map();           // src -> { im, ok }
 let meta = null, metaState = 0;     // 0 none · 1 loading · 2 ready · -1 failed
-function loadSheet(style) {
-  const src = castFireSrc(style);
+function loadSheet(style, weapon) {
+  const src = castFireSrc(style, weapon);
   if (!sheets.has(src)) {
     const rec = { im:null, ok:false, failed:false };
     sheets.set(src, rec);
@@ -53,18 +54,18 @@ function loadSheet(style) {
   }
   return sheets.get(src);
 }
-export function prepareCastFire(style) {
+export function prepareCastFire(style, weapon = null) {
   style = castFireStyle(style);
-  loadSheet(style);
+  loadSheet(style, weapon);
   if (!metaState && typeof fetch === 'function') {
     metaState = 1;
     fetch(CAST_FIRE_JSON).then(r => r.ok ? r.json() : Promise.reject(new Error(String(r.status)))).then(j => { meta = j; metaState = 2; }, () => { metaState = -1; });
   }
 }
 /** loaded, decoded and described: the new pose may be used (otherwise the old pose stays) */
-export function castFireReady(style) {
+export function castFireReady(style, weapon = null) {
   style = castFireStyle(style);
-  const rec = sheets.get(castFireSrc(style));
+  const rec = sheets.get(castFireSrc(style, weapon));
   return !!(rec?.ok && !rec.failed && rec.im?.naturalWidth && meta?.[style]?.frames === 6);
 }
 export const castFireMeta = style => meta?.[castFireStyle(style)] || null;
@@ -77,7 +78,7 @@ export const castFireReset = () => { startAt = null; };
 export const castFireStart = ms => { startAt = ms; };
 export const castFireStartedAt = () => startAt;
 /** true while Yama should be drawn with the cast sheet: before it starts (the card is still up: guard frame) until the last frame has ended */
-export const castFireLive = (style, now = Date.now()) => castFireReady(style) && (startAt == null || now < startAt + castFireTotal(castFireMeta(style)));
+export const castFireLive = (style, now = Date.now(), weapon = null) => castFireReady(style, weapon) && (startAt == null || now < startAt + castFireTotal(castFireMeta(style)));
 
 const boxes = new Map();
 function visibleBox(im) {
@@ -95,9 +96,9 @@ const rasterScale = (h, dpr) => Math.max(dpr, Math.min(5, Math.ceil(320 / h)));
 
 /** Draw the cast over the standing reference picture (same canvas size / place / feet / centre as mountBattleSwordIdle, so the two never differ in size).
  *  `onDone` runs when the last frame has ended (the caller hands over to the sword idle). */
-export function mountBattleCastFire(stage, style, { rectOf = el => el.getBoundingClientRect(), reduced = false, onDone = () => {} } = {}) {
+export function mountBattleCastFire(stage, style, { weapon = null, rectOf = el => el.getBoundingClientRect(), reduced = false, onDone = () => {} } = {}) {
   style = castFireStyle(style);
-  const actor = stage?.querySelector('.fig.you'), standing = actor?.querySelector('img:not(.fx)'), m = castFireMeta(style), rec = sheets.get(castFireSrc(style));
+  const actor = stage?.querySelector('.fig.you'), standing = actor?.querySelector('img:not(.fx)'), m = castFireMeta(style), rec = sheets.get(castFireSrc(style, weapon));
   if (!standing || !m || !rec?.ok) return false;
   const canvas = document.createElement('canvas'); canvas.className = 'yama-cast-fire'; canvas.setAttribute('aria-hidden', 'true');
   Object.assign(canvas.style, { position:'absolute', pointerEvents:'none', maxWidth:'none', zIndex:'1' });

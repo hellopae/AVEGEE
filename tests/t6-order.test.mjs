@@ -20,7 +20,7 @@ test('Zone 2: case 12 -> 13 -> boss -> harbor -> water cave -> western gate -> M
   const judge = k => { g.ensureStoryCase(); const at = g.queue.findIndex(s => s.case === k); assert.ok(at >= 0, `${k} is in the queue`); const soul = g.queue[at]; g.queue.splice(at, 1);
     g.applyVerdict(g.judge({ def:STATIONS.find(d => d.k === 'krata'), crewK:'taan' }, { soul, intensity:1 }), soul); g.hp = g.hpMax; g.reds = 0; g.over = null; g.pendingWarn = null; g.pendingVerdictScene = null; };
   // the first 11 cases and the events before them are tested in z2-events-order; here Zone 2 stands after Akura
-  g.zoneEvents.asia = { asiaPrisonFire:'cleared', asiaDevaTest:'cleared', asiaWukong:'cleared', asiaRageBreach:'cleared', asiaGuardTest:'cleared' }; g.zoneCases.asia = 11; g.storyCaseDone.apeelder = true;
+  g.zoneEvents.asia = { asiaPrisonFire:'cleared', asiaDevaTest:'cleared', asiaWukong:'cleared', asiaOrochi:'cleared', asiaRageBreach:'cleared', asiaGuardTest:'cleared' }; g.zoneCases.asia = 11; g.storyCaseDone.apeelder = true;
   // case 12
   assert.equal(g.storyCaseOwed(), 'guanyinfather'); judge('guanyinfather'); ack(['z2-guanyin-after']); drain(); ack(['z2-guanyin-petal']);
   // case 13

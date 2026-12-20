@@ -1,7 +1,7 @@
 // weapons.js — อาวุธประจำโซน (G3b · 9 ต.ค. 2569)
 // ส่วนนี้เป็นฟังก์ชันล้วน ไม่แตะสถานะเกม: ตารางชื่อไฟล์ภาพ · สูตรฟาดปกติเมื่อถืออาวุธ · ผลพิเศษหลังฟาด
 // game.js เรียกใช้ตอน battleAct('atk') เท่านั้น — ลูกไฟ/ผนึกน้ำแข็ง/พุ่งชนเพลิง/ท่ายมทูตไม่ผ่านที่นี่
-import { WEAPONS, WEAPON_STACK_CAP, WEAPON_EFFECT_COOLDOWN, BATTLE } from './data.js';
+import { WEAPONS, CHALLENGE_WEAPON_IDS, WEAPON_STACK_CAP, WEAPON_EFFECT_COOLDOWN, BATTLE } from './data.js';
 import { t, getLang } from './i18n.js';
 
 export const WEAPON_IDS = Object.keys(WEAPONS);
@@ -24,11 +24,11 @@ export function baseSwordAttack(normalAttackFn) {
 /** P5b — คัตซีนที่วาดใหม่ลงชื่อไฟล์ -vN (ไฟล์เก่ายังอยู่ ไม่ทับ) · cane v2 = เคานต์ยื่นดาบทั้งฝัก ไม่ชักดาบ */
 export const WEAPON_CUTSCENE_VERSION = { cane: 'v2' };
 export const weaponCutsceneSrc = weapon => `img/weapons/weapon-cutscene-${weapon}${WEAPON_CUTSCENE_VERSION[weapon] ? '-' + WEAPON_CUTSCENE_VERSION[weapon] : ''}.webp`;
-/** รายชื่อไฟล์ทั้งหมดที่ต้องวาด (16 สไปรท์ + 4 ไอคอน + 4 คัตซีน) */
+/** รายชื่อไฟล์ทั้งหมดที่ต้องวาด (สไปรท์ฟัน + ไอคอน + คัตซีนประลอง) */
 export const WEAPON_ART_FILES = {
   sprites: WEAPON_IDS.flatMap(w => OUTFIT_IDS.map(o => weaponSpriteSrc(w, o))),
   icons: WEAPON_IDS.map(weaponIconSrc),
-  cutscenes: WEAPON_IDS.map(weaponCutsceneSrc),
+  cutscenes: CHALLENGE_WEAPON_IDS.map(weaponCutsceneSrc),
 };
 
 // ---------- สูตรฟาดปกติ ----------
@@ -77,15 +77,17 @@ export function weaponEffectLines(id) {
   const e = w.effect, pct = x => Math.round(x * 100);
   const lines = [t('weapon.effect.atk', { pct:pct(w.atk) })];
   if (e.type === 'burn') lines.push(t('weapon.effect.burn', { chance:pct(e.chance), hp:pct(e.pct), turns:e.turns, cap:e.cap }));
-  if (e.type === 'crit') lines.push(t('weapon.effect.crit', { pts:pct(e.bonus) }));
-  if (e.type === 'drain') lines.push(t('weapon.effect.drain', { pct:pct(e.pct), cap:e.cap }));
-  if (e.type === 'replay') lines.push(t('weapon.effect.replay', { chance:pct(e.chance), ratio:pct(e.ratio) }));
+  if (e.type === 'crit') lines.push(t(id === 'kusanagi' ? 'weapon.effect.kusanagi' : 'weapon.effect.crit', { pts:pct(e.bonus) }));
+  if (e.type === 'drain') lines.push(t(id === 'lumen' ? 'weapon.effect.lumen' : 'weapon.effect.drain', { pct:pct(e.pct), cap:e.cap }));
+  if (e.type === 'replay') lines.push(t(id === 'lokishade' ? 'weapon.effect.lokishade' : 'weapon.effect.replay', { chance:pct(e.chance), ratio:pct(e.ratio) }));
   lines.push(t('weapon.effect.cooldown', { n:WEAPON_EFFECT_COOLDOWN }));
   return lines;
 }
 /** ข้อความสั้นหลังฟาด (B.weaponNote จาก game.js) */
-export function weaponNoteText(note) {
+export function weaponNoteText(note, id) {
   if (!note) return '';
+  if ((id === 'lumen' && note.k === 'drain') || (id === 'lokishade' && note.k === 'replay'))
+    return t(`battle.weapon.${id}`, { n:note.n });
   return t({ ignite:'battle.weapon.ignite', burn:'battle.weapon.burn', drain:'battle.weapon.drain', replay:'battle.weapon.replay' }[note.k], { n:note.n });
 }
 
@@ -100,7 +102,7 @@ export function battleWeaponHudHtml(battle,id){
   const weapon=WEAPONS[id],state=weaponCooldownState(battle,id),en=getLang()==='en';
   const name=weapon?t(`weapon.${id}.name`):t('weapon.base');
   const status=state?t(state.cd?'battle.weapon.cooling':'battle.weapon.ready',{name,n:state.cd}):name;
-  const note=battle.weaponNote?weaponNoteText(battle.weaponNote):'';
+  const note=battle.weaponNote?weaponNoteText(battle.weaponNote,id):'';
   const text=[status,...weaponEffectLines(id),note].filter(Boolean).join(' · ');
   const icon=weapon?weaponIconSrc(id):baseSwordIconSrc;
   const glyph={burn:'🔥',crit:'✦',drain:'❤️',replay:'↻'}[weapon?.effect.type];

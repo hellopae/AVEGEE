@@ -42,7 +42,7 @@ const SPECIAL = Object.freeze({
   'mob-q-ashsmoke-big':FOE_TIER.demon, 'mob-q-gauze-big':FOE_TIER.demon, 'mob-q-tale-big':FOE_TIER.demon,
   'col-s4':FOE_TIER.bigBoss, 'col-s7':FOE_TIER.human, 'col-s8':2.25,
   'col-s9':FOE_TIER.bigBoss, 'col-s10':FOE_TIER.giant,
-  'boss-ryujin-asia':FOE_TIER.giant, 'boss-jormungandr-west':FOE_TIER.giant,
+  'boss-orochi-asia':FOE_TIER.giant, 'boss-ryujin-asia':FOE_TIER.giant, 'boss-jormungandr-west':FOE_TIER.giant,
   'boss-cerberus-west':FOE_TIER.boss, 'boss-cerberus-gate-west':FOE_TIER.boss, 'guard-cerberus-west':FOE_TIER.boss,   // wide (three heads): boss tier, so it is not bigger than it was
   'boss-wukong-clone-asia':FOE_TIER.demon,
   'boss-hanuman-th':FOE_TIER.boss, 'boss-wukong-asia':FOE_TIER.boss, 'boss-guanyu-asia':FOE_TIER.boss, 'boss-guanyu-asia-guard':FOE_TIER.boss,

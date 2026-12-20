@@ -1,3 +1,5 @@
+import { OROCHI_CASE, OROCHI_CASE_EN } from './z2b-orochi.js';
+import { KEEPSAKES, keepsakeIds, buybackPrice, restoreKeepsakes } from './keepsakes.js';
 import {LOTUS_CHAR} from './emoji-safe.js';
 import {loadZoneRewards,drillRank,allyHp,allyHpMax,moralePoints} from './station-mastery.js';
 import {storyPowerLocked,grantStoryBattleAbilities,restoreStoryAbilities} from './story-progression.js';
@@ -12,7 +14,7 @@ import { partyCap, selectablePartyMax, scaleEncounter } from './party-balance.js
 import { rollFrontierFoeCount, FRONTIER_REWARD_SCALE } from './encounter-balance.js';
 import {useMedkit} from './medkit.js';
 import {startTeaRest,advanceTeaRest,startRecoveryTeaRest,finishRecoveryRest} from './tea-staff-rest.js';
-import { WANTHONG } from './z1-wanthong.js';   // T5'/1
+import { WANTHONG, KHUN_PHAEN_WINS } from './z1-wanthong.js';   // T5'/1
 import { YOMATHAT } from './z1-yomathat.js';   // T5'/2-3
 import { GATE, GATE_GRANT, GATE_VICTORY } from './z2-gate.js';   // T5'/4-5
 import { GUANYIN, PETAL_NOTE } from './z2b-guanyin.js';   // T6/2
@@ -104,6 +106,9 @@ import { LAMP_TEXT } from './lamp-text.js';
 import { freshMagic, ensureMagic, receiveLamp, unlockSummoner, summonerOf, rechargeTreasures, treasureState, devUpgradeLamp, setSlot, summonWhy, summonDamage, summonGuard, spendSummon, lampAllSpent, lampOwned, SUMMON_USES, HELPER_ACTS, SUMMON_LEAVE_MS, helperActor, helperActDamage, helperGuardAct } from './lamp.js';   // T4: Magic Lamp / summon state (global, not per zone)
 import { applySoulPortrait, reconcileSoulPortraits, reconcileSoulTraits } from './soul-portraits.js';
 import { escortCrewPosition, pathLength, ESCORT_PICKUP_SPEED } from './escort.js';
+const EVENT_WEAPON_STORIES = {
+  fafuen:KHUN_PHAEN_WINS, kusanagi:['z2-orochi-gift'], lokishade:[LOKI.winStory], lumen:[Z4A.lumenWin],
+};
 const ZONE_BOSS_SKILL_KEY = { th:'yomathat', asia:'lianGang', west:'severin', cyberhell:'archonZero' };   // BOSS-SKILLS: data-driven boss moves
 /** L2: share of damage that still gets through while the target is in the defend stance (was an inline .5) */
 export const DEFEND_DAMAGE_RATIO = 0.5;
@@ -206,7 +211,7 @@ export function createGame() {
     zoneCases: {}, zoneEvents: {}, eventMapClosed: {}, legacyBossGate:false, bossCleared: {}, bossRetryAt: {}, bossPending: false,
     zoneRewards:{},stationDrills:{},
     magic: freshMagic(),               // T4: Magic Lamp / summon state (src/lamp.js) - one for the whole game, saved at the top level of a save
-    storyCaseDone: {}, home67: null, lupin: null, notices: [], kinSeen: {}, kinDone: {}, apeVerdict: null, z1EventsVersion: 1,   // Z1-EVENTS: judged story cases · queued notice windows (ui.js openStoryNotice)
+    orochi:{version:1, route:'main'}, storyCaseDone: {}, home67: null, lupin: null, notices: [], kinSeen: {}, kinDone: {}, apeVerdict: null, z1EventsVersion: 1,   // Z1-EVENTS: judged story cases · queued notice windows (ui.js openStoryNotice)
     gameCompleted: false, teaBeds: {}, pendingRecovery:null,
     miniGoals: {}, offlineGrant: 0,
     bossGuides:{version:1,zones:{}}, bossGuarding: {}, bossWalk: null, zoneEntry: null,
@@ -223,7 +228,7 @@ export function createGame() {
     outfit: 'th',                     // ชุด Yama ที่เลือก — ปลดตามโซน แต่ไม่บังคับให้ตรงโซนปัจจุบัน
     outfitsOwned: ['th'],
     // G3b — ประลองปีศาจชายแดน + อาวุธประจำโซน: challenge[zone] = { checkpoint, paidWave, wins } · weapons = { owned:{id:true}, equipped:id|null }
-    challenge: {}, weapons: { owned: {}, equipped: null },
+    challenge: {}, keepsakes: {}, weapons: { owned: {}, equipped: null },
     usedCases: [],                    // สำนวนที่มีชื่อซึ่งผ่านมาแล้ว — ไม่ส่งซ้ำจนกว่าจะหมดชุด
     fights: 0,                        // ฉากต่อสู้ที่เกิดขึ้นแล้ว (ใช้เป็นเงื่อนไขบทเรียน)
     spawns: 0,                        // วิญญาณที่ส่งมาแล้วทั้งหมด — ใช้จับจังหวะสำนวนที่เขียนมือ
@@ -393,6 +398,7 @@ function recordSitaClue(g) {
 }
 
 function mkCaseSoul(c) {
+  if (c.k === 'orochiman' && getLang() === 'en') c = OROCHI_CASE_EN;
   const soul = {
     id: SEQ++, case: c.k, kind: c.kind, who: c.who, name: c.name, sex: c.sex,
     sp: safeSp(c.sp, c.sex),   // 17 ก.ย. 2569: A4 sp:4 อ่านเป็นหญิงทั้งที่ sex:'m' — กันซ้ำที่ต้นเหตุ ไม่ใช่แก้เคสเดียว
@@ -739,7 +745,7 @@ const API = {
   kinAssistWhy(soul) {
     if (!soul?.assist || soul.assist.used) return soul?.assist ? 'ใช้ไปแล้วในคดีนี้' : 'ไม่มีให้ในคดีนี้';
     if (this.over || this.battle) return 'รอให้จบการต่อสู้ก่อน';
-    if (!this.queue.includes(soul) || !this.caseReady(soul)) return 'ต้องมีวิญญาณมาถึงแท่นสอบสวนก่อน';
+    if ((!this.queue.includes(soul) && this.orochi.file !== soul) || !this.caseReady(soul)) return 'ต้องมีวิญญาณมาถึงแท่นสอบสวนก่อน';
     if (!hiddenIssues(soul).length) return 'ไม่มีข้อเท็จจริงที่ยังไม่เปิดเผยเหลือแล้ว';
     return '';
   },
@@ -888,9 +894,11 @@ const API = {
     this.queueNotice('lamp-received'); this.storySeen['notice:lamp-tower-open'] = true; this.save(); this.onChange(); return true;   // FB3-T5: the Mirror Tower opens with the lamp (unlocks.js EVENT_UNLOCKS) · FB3-T8: the lamp window says so itself (one window), so the separate tower window is marked seen
   },
   /** T4 (D4): a helper's own event has been passed - he is unlocked and the window "a new helper in the lamp" shows once. The lamp itself can come later. */
-  unlockHelper(k) {
+  unlockHelper(k, deferSave = false) {
     if (!unlockSummoner(this, k)) return false;
-    this.queueNotice(`lamp-helper-${k}`); this.save(); this.onChange(); return true;
+    this.queueNotice(`lamp-helper-${k}`);
+    if (!deferSave) { this.save(); this.onChange(); }
+    return true;
   },
   /** T4: the Mirror Tower refills the treasures - 'mirror' | 'lamp' | 'clock' | 'all'. Returns the ones that were really refilled (free, owner/Rae open question 3). */
   rechargeMagic(item = 'all') {
@@ -942,9 +950,9 @@ const API = {
     let left = pool.filter(c => c.k !== 'devaMonk' && !c.story && !reserved(c.k) && !c.quest && !this.usedCases.includes(c.k));
     // บูรพาไม่ถอยกลับไปสุ่มสำนวนไทยเมื่อ A1-A20 ครบชุด — ล้างรอบแล้วคละใหม่
     if (!left.length && this.zone === 'asia' && pool.length) {
-      const keys = new Set(pool.filter(c=>!c.quest).map(c => c.k));
+      const keys = new Set(pool.filter(c=>!c.quest && !c.story).map(c => c.k));
       this.usedCases = this.usedCases.filter(k => !keys.has(k));
-      left = pool.filter(c=>!c.quest);
+      left = pool.filter(c=>!c.quest && !c.story);
     }
     if (!left.length) return null;
     const ok = left.filter(c => {
@@ -1444,6 +1452,9 @@ const API = {
         out.push({ kind:'hint', text:accepting ? 'นิราบันทึกคำยืนยันไว้แล้ว' : 'เขายังยืนยันคำให้การเดิม' });
       }
 
+    } else if (soul.case === 'orochiman' && L.truth) {
+      // The free crossings are real. Do not discredit the merit as a fabricated boast.
+      out.push({kind:'truth', text:L.reveal});
     } else if (L.kind === 'boast') {
       const m = soul.merits.find(x => x.t === L.merit);
       if (m) m.exposed = true;
@@ -1479,7 +1490,7 @@ const API = {
   kanClueWhy(soul) {
     if(soul?.noKanSupport)return Z2_TEXT.satori.blocked;   // Z2-EVENTS case 13: Satori promised not to feed the answer about his own father
     if(this.over||this.battle)return 'รอให้จบการต่อสู้ก่อน';
-    if(!soul||!this.queue.includes(soul)||!this.caseReady(soul))return 'ต้องมีวิญญาณมาถึงแท่นสอบสวนก่อน';
+    if(!soul||(!this.queue.includes(soul)&&this.orochi.file!==soul)||!this.caseReady(soul))return 'ต้องมีวิญญาณมาถึงแท่นสอบสวนก่อน';
     const c=this.crewOf('kan');
     if(!actorStanding(c))return 'กานต์ยังไม่พร้อม · ต้องจ้างและให้พักฟื้นก่อน';
     if(c.at||c.buildK||c.escort)return 'กานต์กำลังทำงาน · ต้องว่างจากงานคุม สร้าง ซ่อม หรือนำส่งก่อน';
@@ -1542,13 +1553,17 @@ const API = {
   /** `forStoryHearing` = the caller is Sita's own hearing (ui.js openTrial): the checks of an ordinary writ apply (station, keeper) but the soul is still never assigned - resolveSitaCase closes the case */
   assignBlock(soulId, stKey, crewK, forStoryHearing = false) {
     const reservedSoul = this.queue.find(s => this.storyCaseReserved(s)), reservedCase = !!reservedSoul;
-    const selectedSoul = this.queue.find(s => s.id === soulId);
+    const archive = this.orochi.file?.id === soulId && this.orochi.file;
+    const selectedSoul = archive || this.queue.find(s => s.id === soulId);
+    if (!archive && this.zone === 'asia' && this.zoneCases.asia === 8 && this.orochi.route === 'main' &&
+        !this.storyCaseDone.orochiman && this.zoneEventStatus('asiaWukong') !== 'cleared')
+      return {key:'devaCaseFirst', text:getLang() === 'en' ? 'Face Wukong first.' : 'รับมือหงอคงก่อน'};
     if(selectedSoul&&!this.caseReady(selectedSoul))return {key:'soulArriving'};
-    if (reservedCase && selectedSoul && selectedSoul !== reservedSoul) return { key:'devaCaseFirst', text:`โปรดตัดสินคดี${reservedSoul.name}ก่อน` };
+    if (!archive && reservedCase && selectedSoul && selectedSoul !== reservedSoul) return { key:'devaCaseFirst', text:`โปรดตัดสินคดี${reservedSoul.name}ก่อน` };
     if (selectedSoul?.storyHearing && !forStoryHearing) return { key:'storyHearing' };   // Sita is never sentenced or escorted: her case closes in its own hearing (resolveSitaCase)
     const st = this.stations.find(s => s.def.k === stKey);
     if (!st || !isTrialDestination(st.def)) return { key: 'stationMissing' };
-    if (!this.queue.some(s => s.id === soulId)) return { key: 'soulMissing' };
+    if (!selectedSoul) return { key: 'soulMissing' };
     if (this.stFree(st) <= 0) return { key: 'stationFull' };
     const c = this.crewOf(st.slots.length && actorStanding(this.crewOf(st.crewK)) ? st.crewK : crewK);
     if (!actorStanding(c) || c.self || c.reader) return { key: 'crewMissing' };
@@ -1558,15 +1573,42 @@ const API = {
     if(c.k==='plerng'&&this.food<2)return {key:'keeperCost',text:'เพลิงต้องใช้เสบียงเพิ่ม 2 หน่วยก่อนรับหมาย'};
     return null;
   },
+  orochiArchiveAvailable() {
+    return this.orochi.route === 'archive' && this.zoneEventStatus('asiaOrochi','asia') !== 'cleared';
+  },
+  openOrochiFile() {
+    if (!this.orochiArchiveAvailable() || this.storyCaseDone.orochiman || this.battle || this.over || bossJusticeActive(this)) return null;
+    return this.orochi.file ||= applySoulPortrait(mkCaseSoul(OROCHI_CASE), 'asia');
+  },
+  revealOrochi(r, soul) {
+    this.storyCaseDone.orochiman = r.destinationCorrect ? 'ok' : 'off';
+    if (soul === this.orochi.file) {
+      delete this.orochi.file;
+      (this.zoneEvents.asia ||= {}).asiaOrochi = 'pending';
+    } else this.coin += r.coin;
+    this.log(soul.reward, 'event');
+    this.queueStory(r.destinationCorrect ? 'z2-orochi-reveal' : 'z2-orochi-reveal-b');
+  },
+  orochiRevealed() {
+    return !!(this.storySeen['z2-orochi-reveal'] || this.storySeen['z2-orochi-reveal-b']);
+  },
   assign(soulId, stKey, crewK, intensity) {
     if (this.assignBlock(soulId, stKey, crewK)) return false;
-    this.cancelCourtArrival(soulId);
+    if (this.orochi.file?.id !== soulId) this.cancelCourtArrival(soulId);
     const st = this.stations.find(s => s.def.k === stKey);
     const si = this.queue.findIndex(s => s.id === soulId);
     // สถานีที่มีผู้คุมประจำอยู่แล้ว ดวงถัดไปเข้าเวรของคนเดิม (หนึ่งหลังหนึ่งผู้คุม)
     const useK = st.slots.length && actorStanding(this.crewOf(st.crewK)) ? st.crewK : crewK;
     const c = this.crewOf(useK);
-    const soul = this.queue.splice(si, 1)[0];
+    const soul = si < 0 ? this.orochi.file : this.queue.splice(si, 1)[0];
+    // The disguise vanishes at sentencing. Never dispatch an escort or create a punishment slot.
+    if (soul.case === 'orochiman') {
+      const r = this.judge({...st, crewK:useK}, {soul, intensity});
+      if (soul === this.orochi.file) this.revealOrochi(r, soul);
+      else this.applyVerdict(r, soul, st.def.name);
+      this.save();
+      return true;
+    }
     c.cook=false;
     const work={...keeperWorkPlan(soul,useK),keeperId:c.id||c.k,keeperName:c.name,assistedTicks:0};
     this.food-=work.foodCost;
@@ -1679,6 +1721,10 @@ const API = {
 
   /** ผลของคำตัดสิน — คะแนน กรรม บารมี และเสียงจากพ่อ (เกิดทันทีที่ออกหมาย) */
   applyVerdict(r, soul, stationName = '') {
+    if (soul.case === 'orochiman') {
+      if (this.storyCaseDone.orochiman) return;
+      this.revealOrochi(r, soul);
+    }
     recordQuestVerdict(this,soul,r);
     if (Number.isFinite(r.karma)) this.karma = clamp(this.karma + r.karma, 0, 100);
     if (Number.isFinite(r.score)) this.order = clamp(this.order + (r.score - 55) / 12, 0, 100);
@@ -3290,7 +3336,7 @@ const API = {
   zoneEventGateReady() {
     if (this.zone === 'th' && this.legacyBossGate) return true;
     return (ZONE_EVENTS[this.zone] || []).every(ev =>
-      ev.signal || ev.returnGuard || ev.atCases >= (ZONE_BOSS_AT[this.zone] || 10) || this.zoneEventStatus(ev.k) === 'cleared');
+      (ev.k === 'asiaOrochi' && (this.orochi.route === 'archive' || (!this.storyCaseDone.orochiman && this.zoneEventStatus('asiaRageBreach') === 'cleared'))) || ev.signal || ev.returnGuard || ev.atCases >= (ZONE_BOSS_AT[this.zone] || 10) || this.zoneEventStatus(ev.k) === 'cleared');
   },
 
   bossCanChallenge() {
@@ -3525,7 +3571,7 @@ const API = {
       // T5'/1: Khun Phaen comes down only once Lady Wanthong has been ruled (wanthongAfterVerdict)
       if (zone === 'th' && ev.k === 'khunPhaen' && !this.storyCaseDone[EVENT_AFTER_CASE.khunPhaen]) continue;
       // Z2-EVENTS: Wukong comes down only once the old ape's case is judged (z2AfterVerdict)
-      if (zone === 'asia' && ev.k === 'asiaWukong' && !this.storyCaseDone[EVENT_AFTER_CASE.asiaWukong]) continue;
+      if (zone === 'asia' && ['asiaWukong','asiaOrochi'].includes(ev.k) && !this.storyCaseDone[EVENT_AFTER_CASE[ev.k]]) continue;
       if (zone === 'west' && ev.k === LOKI.eventKey && !this.storyCaseDone[LOKI.caseKey]) continue;   // T7b/3: Loki shows himself only once the priest has been ruled
       if (signalRequirements(this,ev,zone)) {
         states[ev.k] = 'pending';
@@ -3578,10 +3624,12 @@ const API = {
   },
   startZoneEvent(key, signalChoice = null, replayColosseum = false) {
     if (bossJusticeActive(this) || this.zoneEventMissingItem(key)) return null;
-    const ev = (ZONE_EVENTS[this.zone] || []).find(e => e.k === key);
+    const zone = key === 'asiaOrochi' && this.orochi.route === 'archive' ? 'asia' : this.zone;
+    if (key === 'asiaOrochi' && (this.pendingRecovery || !this.orochiRevealed())) return null;
+    const ev = (ZONE_EVENTS[zone] || []).find(e => e.k === key);
     if (key === 'cyberFinal') return this.startFinalEncounter();
     if (!ev || this.battle || this.over) return null;
-    if (replayColosseum ? !ev.colBout || !this.colosseumReplayDue() : this.zoneEventStatus(key) !== 'pending') return null;
+    if (replayColosseum ? !ev.colBout || !this.colosseumReplayDue() : this.zoneEventStatus(key, zone) !== 'pending') return null;
     if (ev.returnCave && (!this.walkBackReady('asia') || !walkBackCavePending(this) || !this.storySeen[Z4G_KEYS.caveOpen])) return null;
     if (ev.returnGuard && (!this.returnGuardAtGate() || !this.storySeen[Z4G_KEYS.guardStory[this.zone]])) return null;
     if (ev.signal && returnGuardPending(this)) return null;
@@ -3589,11 +3637,11 @@ const API = {
     if(ev.signal)this.signalChoices[key]=signalChoice || this.signalChoices[key];
     const foes = this.zoneEventFoes(ev, 1);
     if (!foes.length) return null;
-    const state = this.zoneEvents[this.zone];
+    const state = this.zoneEvents[zone];
     if (!replayColosseum) {
       // Starting directly replaces the alert dialog, bypassing its dismiss handler.
       // waitingEvents needs this acknowledgement on loss or mid-fight reload.
-      this.eventMapClosed[`${this.zone}:${key}`] = true;
+      this.eventMapClosed[`${zone}:${key}`] = true;
       state[key] = 'active';
     }
     this.fights++;
@@ -3607,7 +3655,7 @@ const API = {
       this.guard = actorFromLegacy({ x:GUARD_POST[0], y:GUARD_POST[1] }, 'cyberhell', 'guard'); this.guard.breachGuest = true; syncRoster(this);
     }
     if (key === 'westVampireBreach' && !frontierTeam.length) frontierTeam.push(...this.crewHelpers().slice(0,2).map(c => c.k));
-    this.battle = prepareBattle({ kind:'zoneEvent', eventKey:key, zone:this.zone, replayColosseum,
+    this.battle = prepareBattle({ kind:'zoneEvent', eventKey:key, zone, replayColosseum,
       ...(key === 'westHypnotized' ? { team:['taan'] } : key === 'cyberFinal' ? { team:this.finalPartyCrew().filter(c => !this.finalTeamWhy(c)).map(c => c.id).slice(0, this.teamLimits.finalTeamMax) }
         : frontierTeam.length ? { team:[...frontierTeam] } : {}),
       wave:1, pendingWave:null, foes, selectedFoeId:foes[0].id,
@@ -3726,6 +3774,25 @@ const API = {
     const ev = this.challengeEvent(B.zone);
     this.hp = Math.max(1, this.hp - (ev?.lose?.hp || 8));
     say(t(`challenge.${B.zone}.lose`));         // บทพูดแพ้แสดงที่หน้าจบศึก (ui.js challengeLine) ไม่ซ้ำในกล่องพูดกลางจอ
+  },
+  grantFaFuen() { return this.grantEventWeapon('fafuen'); },
+  // The caller saves the reward, notice and completed scene in one snapshot.
+  grantEventReward(collection, id, value, notice) {
+    if (collection[id]) return false;
+    collection[id] = value;
+    if (notice) this.queueNotice(notice);
+    return true;
+  },
+  grantEventWeapon(id) {
+    return WEAPONS[id]?.source === 'event' &&
+      this.grantEventReward(this.weapons.owned, id, true, `weapon-${id}-received`);
+  },
+  grantKeepsake(id, retroactive = false) {
+    if (!keepsakeIds.includes(id) || !this.grantEventReward(this.keepsakes, id, 'bag',
+      retroactive ? null : `keepsake-${id}-received`)) return false;
+    const note = `keepsake.${id}.journal`;
+    if (!(this.journalNotes ||= []).includes(note)) this.journalNotes.push(note);
+    return true;
   },
   equipWeapon(id) {
     if (id !== null && !this.weapons.owned[id]) return false;
@@ -4587,7 +4654,11 @@ const API = {
       dmg = Math.min(dmg, capWithRage(swing.cap, rageMult));
       hit = weaponOnHit(this.weapons.equipped, { dealt:Math.min(dmg, target.hp), targetMax:target.maxHp, youHp:B.youHp, youMax:B.youMax }, Math.random, weaponReady);
       if (hit.burn || hit.heal > 0 || hit.replay) weaponProc = true;
-      if (hit.replay) { dmg += hit.replay; B.weaponNote = { k:'replay', n:hit.replay }; say(`🔁 ย้อนแพ็กเก็ต — ฟันซ้ำอีก ${hit.replay} หน่วย`); }
+      if (hit.replay) {
+        dmg += hit.replay;
+        B.weaponNote = { k:'replay', n:hit.replay };
+        say(this.weapons.equipped === 'lokishade' ? t('battle.weapon.lokishade', { n:hit.replay }) : `🔁 ย้อนแพ็กเก็ต — ฟันซ้ำอีก ${hit.replay} หน่วย`);
+      }
     }
     const areaAttack = ['ice', 'windFan', 'hypno', 'valkyrieSpear'].includes(what) || !!newSkill?.area || (isHelperAct && what === 'helper:move' && summonerOf(actor.summonKey)?.move?.kind === 'group');
     const singleTurnHypnosis = what === 'hypno' || kanHypnosis;
@@ -4611,7 +4682,7 @@ const API = {
     if (hit?.burn && target.hp > 0) B.weaponNote = { k:'ignite', n:hit.burn.dmg, turns:hit.burn.turns };
     if (hit?.heal) {
       B.youHp += hit.heal; B.weaponNote = { k:'drain', n:hit.heal };
-      say(`❤️ ดาบดูดเลือด — ฟื้นบารมี ${hit.heal}`);
+      say(this.weapons.equipped === 'lumen' ? t('battle.weapon.lumen', { n:hit.heal }) : `❤️ ดาบดูดเลือด — ฟื้นบารมี ${hit.heal}`);
     }
     B.weaponCd = what === 'teamJudgment' ? weaponCdStart : weaponProc ? WEAPON_EFFECT_COOLDOWN : Math.max(0, weaponCdStart - 1);
     B.dmg.area=areaAttack;
@@ -4733,7 +4804,7 @@ const API = {
           syncRoster(this);
         }
         if (this.abilities.cooldownClock) this.inventory.cooldownClock = 1;
-        if (B.eventKey !== SITA.eventKey) this.refreshZoneEvents(B.zone);
+        if (B.eventKey !== SITA.eventKey && !(B.eventKey === 'asiaOrochi' && this.orochi.route === 'archive')) this.refreshZoneEvents(B.zone);
         B.reward = { ...(ev?.reward || {}) };
         if (B.eventKey === 'thBorderBoss') this.queueStory('th', 'flameCharge');
         if (B.eventKey === Z3_FRONTIER.eventKey && this.guard) delete this.guard.breachGuest;
@@ -4743,11 +4814,17 @@ const API = {
         // Z2-EVENTS: the cutscenes / notices a Zone 2 event ends with (data.js winStories / winNotices) and the Guard's proof: winning it hires him
         for (const key of ev?.winStories || []) this.queueStory(key);
         for (const id of ev?.winNotices || []) this.queueNotice(id);
+        if (ev?.colBout) {
+          const gift = keepsakeIds.find(id => KEEPSAKES[id].event === B.eventKey && KEEPSAKES[id].zone === B.zone);
+          if (gift) this.grantKeepsake(gift);
+        }
         if (ev?.guardTest && !this.guard && this.coin >= GUARD.hire) this.hireGuard();
-        if (B.zone === 'asia' || B.zone === 'west') this.ensureKinCases();   // the relatives wait for the end of the zone opening (the deva's test) · T7c/6: Zone 3's wait for Eirlin's
+        if (B.eventKey === 'asiaWukong' && this.zone === 'asia') this.ensureStoryCase();
+        if (B.zone === this.zone && (B.zone === 'asia' || B.zone === 'west')) this.ensureKinCases();   // the relatives wait for the end of the zone opening (the deva's test) · T7c/6: Zone 3's wait for Eirlin's
         // ศึกชายแดนของโซน 2–4 (team:'frontier') ได้ของสุ่มเพิ่มต่อชัยชนะทั้งศึกครั้งเดียว · บอส/เทวดา/แหกคุก ไม่ได้
         B.loot = ev?.team === 'frontier' ? this.winLoot() : '';
-        B.talk = ev?.win?.text ? `${ev.win.text}${ev.reward?.ability ? ' — ได้พลังใหม่' : ''}${B.loot}` : `${ev?.title.th || 'อีเวนต์'}สำเร็จ${ev?.reward?.ability ? ' — ได้พลังใหม่' : ''}${B.loot}`;
+        const winText = ev?.colBout && getLang() === 'en' ? ev.win.en.text : ev?.win?.text;
+        B.talk = winText ? `${winText}${ev.reward?.ability ? ' — ได้พลังใหม่' : ''}${B.loot}` : `${ev?.title.th || 'อีเวนต์'}สำเร็จ${ev?.reward?.ability ? ' — ได้พลังใหม่' : ''}${B.loot}`;
         say(B.talk);
         this.bossPending = this.bossReady();
       } else if (B.kind === 'questFight') {
@@ -5492,8 +5569,8 @@ const API = {
       Object.assign(this.devaVisits.west, { phase:'descending', arrived:true, elapsed:0 });
     if (next?.key === 'deva-west') this.queueNotice(EIRLIN.waitNotice);   // T7b/4 (N10-1): she waits for the test
     if (next?.key === SEV.winStory && !(this.journalNotes ||= []).includes(SEV_JOURNAL.th)) this.journalNotes.push(SEV_JOURNAL.th);   // T7b-2/5: the clue on his last page
-    if (next?.key === SEV.collateralStory) { this.unlockHelper(SEV.helper); this.home67 ||= { phase:'waiting' }; this.queueNotice(SEV.home67Notice); }   // T7b-2/5 (D4: NS-1 = lamp-helper-jormungandr; NS-2 is CUT) - Severin's ship has left, HOME-67 stands on the pier (NH-1)
-    if (next?.key === Z4L.winStory && this.lupin?.phase === 'taken') { this.lupin = { phase:'done' }; this.unlockHelper(Z4L.helper); }   // T8b/6: the quest ends (NQ-2 came with the win) and helper no. 12 is in the lamp (NU-1 = lamp-helper-lupin)
+    if (next?.key === SEV.collateralStory) { this.unlockHelper(SEV.helper, true); this.home67 ||= { phase:'waiting' }; this.queueNotice(SEV.home67Notice); }   // T7b-2/5 (D4: NS-1 = lamp-helper-jormungandr; NS-2 is CUT) - Severin's ship has left, HOME-67 stands on the pier (NH-1)
+    if (next?.key === Z4L.winStory && this.lupin?.phase === 'taken') { this.lupin = { phase:'done' }; this.unlockHelper(Z4L.helper, true); }   // T8b/6: the quest ends (NQ-2 came with the win) and helper no. 12 is in the lamp (NU-1 = lamp-helper-lupin)
     if (next?.key === Z4T.joinStory && !(this.journalNotes ||= []).includes(Z4T_JOURNAL.th)) this.journalNotes.push(Z4T_JOURNAL.th);   // T8b/2: WATSON-03 in the journal
     if (next?.key === EIRLIN.winStory) { this.queueNotice(EIRLIN.crateNotice); this.unlockHelper(EIRLIN.helper); }   // T7b/4 (N10-4' the crate = the valkyrieSpear reward; D4: her own event is passed -> helper no. 8, NE-1)
     if (next?.key === 'deva-cyberhell') {
@@ -5512,11 +5589,21 @@ const API = {
     if (next?.key === GATE.giftStory) { this.queueNotice(GATE.flameNotice); unlockSummoner(this, 'yomathat'); this.save(); }   // NY-4 says it, so no second "new helper" window   // T5'/5 (NY-4, D4; NY-3 is the grant receipt of boss-guides.js): he leaves the team and leaves a flame (the grant + outfit come from boss-guides.js)   // T5'/2 (NY-2): he is in the team
     if (next?.key === CERBERUS.winStory) this.queueNotice(CERBERUS.winNotice);   // T6/6 (NC-3)
     if (next?.key === CERBERUS.farewellStory) this.unlockHelper(CERBERUS.helper);   // T6/7 (D4): Musashi leaves the team and a flame in the lamp (NM-1 = lamp-helper-musashi)
-    if (next?.key === RYUJIN.winStory) this.unlockHelper(RYUJIN.helper);   // T6/5 (D4): NR-3 = lamp-helper-ryujin
+    if (next?.key === RYUJIN.winStory) this.unlockHelper(RYUJIN.helper, true);   // T6/5 (D4): NR-3 = lamp-helper-ryujin
     if (next?.key === HARBOR.giftStory) { this.queueNotice(HARBOR.joinNotice); this.unlockHelper('liangang'); }   // T6/4: NL-2 is the grant receipt, NL-3 Musashi joins, NL-4 (lamp-helper-liangang) the flame (D4)
     if (next?.key === WUKONG_FLAME.story) this.unlockHelper('wukong');   // T6/3 (D4): his own event is passed - NA-2 (the generic helper window) follows
     if (next?.key === 'sita-lamp') this.giveLamp();
-    if (next?.key?.startsWith('z1-khunphaen-win-')) this.unlockHelper('kumanthong');   // T5'/1 (D4): his own event is passed - Kuman Thong is the second flame of the lamp
+    if (KHUN_PHAEN_WINS.includes(next?.key)) {
+      // completeStory saves both grants and their notices together.
+      if (unlockSummoner(this, 'kumanthong')) this.queueNotice('lamp-helper-kumanthong');
+    }
+    for (const [id, scenes] of Object.entries(EVENT_WEAPON_STORIES)) {
+      if (scenes.includes(next?.key)) this.grantEventWeapon(id);
+    }
+    if (next?.key) {
+      const gift = keepsakeIds.find(id => KEEPSAKES[id].scene === next.key);
+      if (gift) this.grantKeepsake(gift);
+    }
     if (next?.key?.startsWith(GUANYIN.thanksStory)) { this.queueNotice(GUANYIN.petalNotice); if (!(this.journalNotes ||= []).includes(PETAL_NOTE)) this.journalNotes.push(PETAL_NOTE); }   // T6/2 (NGY-3): a keepsake, no stat
     if (next?.key === Z3_ARRIVE.clearStory && !(this.journalNotes ||= []).includes(Z3_PHANTOM_NOTE.th)) this.journalNotes.push(Z3_PHANTOM_NOTE.th);   // T7/1: PHANTOM-404 on Poena's roster
     if (next?.key === 'z2-ape-phantom') this.queueNotice('z2-ape-phantom');
@@ -5971,6 +6058,20 @@ const API = {
   },
 
   /** ซื้อขายกับพ่อค้า — ของทุกชิ้นเข้ากระเป๋า ไม่ใช้ทันที */
+  sellKeepsake(id) {
+    if (!keepsakeIds.includes(id) || this.keepsakes[id] !== 'bag' ||
+        !this.zoneCaptivesFree() || !this.merchantAvailable()) return false;
+    this.keepsakes[id] = 'sold';
+    this.coin += KEEPSAKES[id].sell;
+    this.save(); this.onChange(); return true;
+  },
+  buyBackKeepsake(id) {
+    if (!keepsakeIds.includes(id) || this.keepsakes[id] !== 'sold' ||
+        !this.zoneCaptivesFree() || !this.merchantAvailable() || this.coin < buybackPrice(id)) return false;
+    this.keepsakes[id] = 'bag';
+    this.coin -= buybackPrice(id);
+    this.save(); this.onChange(); return true;
+  },
   sellMaterial(k, all = false) {
     const def = ITEMS[k], have = this.inventory[k] || 0;
     if (!this.zoneCaptivesFree() || !merchantAvailable(this) || !def?.material || have < 1) return false;
@@ -6355,7 +6456,7 @@ API.snapshot = function (withEntry = true) {
     discoverySeen: { ...this.discoverySeen }, discoveryQueue: [...this.discoveryQueue],
     westFreezeAt:this.westFreezeAt, devaVisits:this.devaVisits, bossGuides:structuredClone(this.bossGuides), storyQueue:this.storyQueue, storySeen:this.storySeen, niraRest:this.niraRest,
     outfitsOwned: this.outfitsOwned,
-    challenge: this.challenge, weapons: this.weapons,
+    challenge: this.challenge, keepsakes: { ...this.keepsakes }, weapons: this.weapons,
     crew: this.crew.map(c => ({ id:c.id, kind:c.kind, homeZone:c.homeZone, recoverUntil:c.recoverUntil || 0, k: c.k, morale: c.morale, hunger: c.hunger ?? 100, at: c.at, x: c.x, y: c.y, helpReadyAt: c.helpReadyAt || 0,
       buildK:c.buildK || null, upLv:c.upLv || 0, statTraining:{ ...c.statTraining }, raeng:c.raeng, rabiab:c.rabiab, panya:c.panya, metta:c.metta })),
     stations: this.stations.map(st => ({
@@ -6377,7 +6478,7 @@ API.snapshot = function (withEntry = true) {
     orderWarns: this.orderWarns || 0, orderWarnAt: this.orderWarnAt || 0,
     zone: this.zone, outfit: this.outfit || this.zone, zoneSave: this.zoneSave || {},
     zoneCases: this.zoneCases, zoneEvents: this.zoneEvents, eventMapClosed:this.eventMapClosed, legacyBossGate:this.legacyBossGate,
-    storyCaseDone:{...this.storyCaseDone}, notices:[...this.notices], kinSeen:{...this.kinSeen}, kinDone:structuredClone(this.kinDone), apeVerdict:this.apeVerdict||null, z1EventsVersion:1, journalNotes:[...(this.journalNotes||[])],
+    orochi:structuredClone(this.orochi), storyCaseDone:{...this.storyCaseDone}, notices:[...this.notices], kinSeen:{...this.kinSeen}, kinDone:structuredClone(this.kinDone), apeVerdict:this.apeVerdict||null, z1EventsVersion:1, journalNotes:[...(this.journalNotes||[])],
     sitaChoice:this.sitaChoice||null, wanthongPath:this.wanthongPath||null, guanyuEarned:!!this.guanyuEarned, lupin:this.lupin ? { ...this.lupin } : null, home67:this.home67 ? { ...this.home67 } : null, home67Joined:!!this.home67Joined, boatman:structuredClone(ensureBoatman(this)), guardReserve:this.guardReserve||null, zoneRewards:structuredClone(this.zoneRewards),stationDrills:{...this.stationDrills}, magic:structuredClone(ensureMagic(this)),
     gameCompleted: !!this.gameCompleted,
     e1Version:1, sideQuests:structuredClone(this.sideQuests),
@@ -6869,6 +6970,18 @@ API.restore = function (d) {
     receiveLamp(this); this.storySeen['sita-lamp'] = true; this.queueNotice('lamp-received'); this.storySeen['notice:lamp-tower-open'] = true;   // FB3-T8: one window (the lamp window carries the tower sentence)
   } else if (this.magic.lamp.owned && (this.level || 1) < 5 && !this.stations.some(s => s.def.k === 'krajok')) {
     this.queueNotice('lamp-tower-open');   // FB3-T5: a save that holds the lamp but is below rank 5 - the tower is open for it now (once: queueNotice skips a window already seen)
+  }
+  // Pre-RW2 saves already past the ninth slot can hear the file independently of the live queue.
+  const pastNinth = this.zoneCases.asia >= 9 || this.bossCleared.asia || this.zoneEvents.asia?.asiaRageBreach === 'cleared' ||
+    ['west','cyberhell'].includes(this.zone) || this.gameCompleted;
+  this.orochi = d.orochi ? structuredClone(d.orochi) :
+    {version:1, route:pastNinth && !this.storyCaseDone.orochiman && !this.queue.some(s => s.case === 'orochiman') ? 'archive' : 'main'};
+  restoreKeepsakes(this, d.keepsakes);
+  // Older saves require direct proof of victory. A queued scene still owns its rewards.
+  for (const [id, scenes] of Object.entries(EVENT_WEAPON_STORIES)) {
+    const { zone, eventKey } = WEAPONS[id];
+    const won = this.zoneEvents[zone]?.[eventKey] === 'cleared' || scenes.some(key => this.storySeen[key]);
+    if (won && !this.storyQueue.some(p => scenes.includes(p.key))) this.grantEventWeapon(id);
   }
   // T6/3: a save that already heard Wukong's return scene (before the flame existed) gets the flame scene once
   if (this.storySeen['z2-wukong-return'] && !this.storySeen[WUKONG_FLAME.story] && !this.magic.unlocked.wukong) this.queueStory(WUKONG_FLAME.story);

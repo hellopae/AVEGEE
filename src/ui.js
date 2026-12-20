@@ -1,3 +1,5 @@
+import { OROCHI_TEXT } from './z2b-orochi.js';
+import { keepsakeNotice, keepsakeTab, keepsakeDetail, bindKeepsakeShop } from './keepsake-ui.js';
 import { ultimateStyles } from './battle-ultimate.js';
 import { lotusIcon, iconize } from './emoji-safe.js';
 import { arenaMoves, contactMs } from './battle-special.js';
@@ -2082,7 +2084,7 @@ function storyFoeArt(sp) {
   return artUrl(sp) || `img/${sp}.webp`;
 }
 function pendingZoneEvents() {
-  return (ZONE_EVENTS[g.zone] || []).filter(ev => ev.mode !== 'story' && !ev.gate && !ev.noAlert && !LEGACY_ZONE_EVENTS.has(ev.k) &&
+  return (ZONE_EVENTS[g.zone] || []).filter(ev => (ev.k !== 'asiaOrochi' || (g.orochiRevealed() && g.orochi.route === 'main')) && ev.mode !== 'story' && !ev.gate && !ev.noAlert && !LEGACY_ZONE_EVENTS.has(ev.k) &&
     !(ev.signal && returnGuardPending(g)) && g.zoneEventStatus?.(ev.k) === 'pending' && ev.k !== DEVA_MAP[g.zone]?.key).sort((a, b) => a.atCases - b.atCases);
 }
 function zoneEventText(value) { return value?.[getLang()] || value?.th || ''; }
@@ -2953,7 +2955,7 @@ function arena(title, foe, hp, act, closable, fx, helper, controls = '', squad =
   // I1-B ข้อ 3 — ต้นเหตุ "ยมฯ หันซ้ายหลังโจมตีธรรมดา": class .atk ตัดการพลิก scaleX(-1) ของท่ายืน (index.html: .fig.you.atk img{transform:scaleX(1)})
   // ซึ่งตั้งไว้สำหรับรูปท่าฟาด hero-yama-atk ที่วาดหันขวา — แต่ตอนฟันดาบธรรมดา youImg คือ "ท่ายืน" (แอนิเมชันดาบวาดบน canvas ทับ 580ms)
   // พอ canvas หายท่ายืนโผล่กลับมาโดยไม่ถูกพลิกค้างจนจบเทิร์น (~2 วิ) = หันซ้าย · ฟันดาบธรรมดาจึงห้ามใส่ .atk (ดู tests/i1b-yama-facing.test.mjs)
-  const castFireOn = usingAtk && isYamaCastFire(fx) && castFireReady(battleHeroStyle());   // T2b: Yama's own fireball uses the open-palm cast sheet (drawn on a canvas over the standing picture, like the sword idle); not loaded = the old pose
+  const castFireOn = usingAtk && isYamaCastFire(fx) && castFireReady(battleHeroStyle(), g.weapons?.equipped);   // T2b: Yama's own fireball uses the open-palm cast sheet (drawn on a canvas over the standing picture, like the sword idle); not loaded = the old pose
   const neutralCast = usingAtk && powerVisual(fx?.action || fx?.key)?.cast === 'neutral';
   const youImg = hurtNow ? heroCry() : usingAtk ? (isYamaSwordAttack(fx) || neutralCast || castFireOn ? heroFace() : heroAtk())
     : showRage ? (rageArtSrc(battleHeroStyle()) || ragePoseSrc(battleHeroStyle()) || heroAtk()) : heroFace();
@@ -3149,10 +3151,10 @@ let trialCmd = 'ask';        // แผงขวาเป็นการไต่
 /** FB3-T5 (owner): Sita's hearing keeps the Power command and "hold in jail" in view but greyed out. Placeholder tooltip - Rae writes the real line (round R2). */
 const STORY_HEARING_LOCKED_NOTE = 'ใช้ไม่ได้ในคดีนี้';
 
-function openTrial(initialError = '') {
+function openTrial(initialError = '', archivedFile = null) {
   if(g.bossJustice?.active && bossJusticeActive(g)){openBossJustice();return;}
   if (g.over || g.battle) return;
-  const s = g.queue[0];
+  const s = archivedFile || g.queue[0];
   if (!s || !g.caseReady(s)) return;
   warmYamaVoice('verdict', getLang());   // VO1
   if(needsFirstDestination(g)){
@@ -3219,12 +3221,12 @@ function openTrial(initialError = '') {
     const topActions =
       `<button data-cmd="ask">${esc(t('trial.interrogateLeft'))}<br>${s.presses} ${esc(t('trial.times'))}</button>
        <button id="t-guide"><img class="tab-ico" src="img/ui/icon-book.webp?v=dr1b1-icons" alt="">${esc(t('trial.guideBook'))}</button>
-       <button id="t-jail" ${!s.storyHearing && g.has('tarang') && g.jailFree() > 0 ? '' : 'disabled'} title="${s.storyHearing ? STORY_HEARING_LOCKED_NOTE : g.has('tarang') ? 'ต้องมีที่ว่างในตะราง' : 'สร้างตะรางรอวาระก่อน'}"><img class="tab-ico" src="img/icon-lock.webp" alt="">${esc(t('trial.lockCase'))}</button>
-       <button id="t-skip" ${s.storyHearing || g.queue.length > 1 ? '' : 'disabled'}><img class="tab-ico" src="img/icon-skip.webp" alt="">${esc(t('trial.skipCase'))}${s.storyHearing && s.niraAdvised ? ` <span class="tag nira-tag">${esc(getLang() === 'en' ? SITA.hearing.nira.tagEn : SITA.hearing.nira.tag)}</span>` : ''}</button>`;
+       <button id="t-jail" ${!archivedFile && !s.storyHearing && g.has('tarang') && g.jailFree() > 0 ? '' : 'disabled'} title="${s.storyHearing ? STORY_HEARING_LOCKED_NOTE : g.has('tarang') ? 'ต้องมีที่ว่างในตะราง' : 'สร้างตะรางรอวาระก่อน'}"><img class="tab-ico" src="img/icon-lock.webp" alt="">${esc(t('trial.lockCase'))}</button>
+       <button id="t-skip" ${archivedFile || s.storyHearing || g.queue.length > 1 ? '' : 'disabled'}><img class="tab-ico" src="img/icon-skip.webp" alt="">${esc(t('trial.skipCase'))}${s.storyHearing && s.niraAdvised ? ` <span class="tag nira-tag">${esc(getLang() === 'en' ? SITA.hearing.nira.tagEn : SITA.hearing.nira.tag)}</span>` : ''}</button>`;
     const orbImg = (src, alt = '') => `<img src="${src}" alt="${esc(alt)}">`;
     const powerDefs = POWERS.filter(p => ['roar', 'mirror', 'hypno'].includes(p.k));
     try { if (g.abilities?.hypno) prepareFlipbooks(['hypno']); } catch (e) { /* the old look plays */ }   // HY1: the interrogation hypnosis sheet, fetched once the power is owned
-    const powerImg = { roar:'img/icon-fang.webp', mirror:'img/item-mirror.webp', hypno:'img/fx-hypno.webp' };
+    const powerImg = { roar:'img/icon-fang.webp', mirror:MAGIC_MIRROR_URL, hypno:'img/fx-hypno.webp' };
     // ข้อ A คุณเป้ 24 ก.ย. 2569 — ตวาดข่มขู่เปลี่ยนเป็นคูลดาวน์เวลาจริง (p.realtime) ไม่ใช้ ammo/item อีกแล้ว
     // แยกป้ายกำกับปุ่มเป็นสองแบบ: roar โชว์เวลานับถอยหลัง mm:ss · มิเรอร์/สะกดจิตยังโชว์จำนวนที่เหลือแบบเดิม
     // FB2-10: a power that is still locked is not shown at all (it used to sit there greyed out with ×0) — it appears once it is unlocked
@@ -3520,6 +3522,7 @@ function openTrial(initialError = '') {
     const sk = dlg.querySelector('#t-skip');
     if (sk) sk.onclick = () => {
       if (s.storyHearing) { if (g.resolveSitaCase('hold')) { sfx('stamp'); yamaVoice('verdict-skip'); showSitaVerdict('hold'); } return; }   // FB3-EV1: "พักคดีนี้" is her third verdict (hold the case for checking)
+      if (archivedFile) { g.save(); dlg.close(); return; }
       if (g.defer()) { sfx('deny'); yamaVoice('verdict-skip'); dlg.close(); }
     };
     const jl = dlg.querySelector('#t-jail');
@@ -3798,6 +3801,27 @@ function openForeman() {
   const timer = setInterval(() => { if (!dlg.open || dlgGen !== generation) { clearInterval(timer); return; } paint(); }, 900);
 }
 
+function openOrochiArchive() {
+  const en = getLang() === 'en';
+  const retry = g.zoneEventStatus('asiaOrochi','asia') === 'pending';
+  const intro = NOTICES['z2-orochi-arrive'];
+  const file = en ? intro.en : intro;
+  const prompt = retry ? zoneEventText(OROCHI_TEXT.title) : zoneEventText(OROCHI_TEXT.text);
+  modal(`<h2>${esc(zoneEventText(OROCHI_TEXT.name))}</h2><p>${esc(prompt)}</p>
+    ${retry ? '' : `<p>${g.zone === 'asia' ? '' : esc(zoneEventText(OROCHI_TEXT.travel))}</p><p>${esc(file.text)}</p>`}
+    <div class="row"><button class="gold" data-file>${esc(retry ? zoneEventText(OROCHI_TEXT.retry) : file.button)}</button>
+    <button data-close>${en ? 'Not yet' : 'ไว้ก่อน'}</button></div>`, d => {
+    d.querySelector('[data-file]').onclick = () => {
+      if (retry) {
+        if (g.startZoneEvent('asiaOrochi')) openBattle(afterBreachBattle);
+      } else {
+        const soul = g.openOrochiFile();
+        if (soul) openTrial('', soul);
+      }
+    };
+  });
+}
+
 function openNiraOffice() {
   if (g.niraRest) {
     const site = STATIONS.find(d => d.k === (g.stations.some(st => st.def.k === 'tea' && !st.build) ? 'tea' : 'sala'));
@@ -3864,6 +3888,7 @@ function openNiraOffice() {
     const reaperCount = CREW.filter(def => g.crew.some(c => c.k === def.k)).length;
     const combat = `<div class="personnel-intro personnel-intro-action">
       <p>สมุดบันทึกของนิรา สำหรับจ้างงานยมทูตให้มาช่วยงาน${final ? ` · ทีมต่อสู้ ${party.length}/${max}` : ''}</p>
+      ${g.orochiArchiveAvailable() ? `<button class="gold" data-orochi>${esc(zoneEventText(OROCHI_TEXT.name))}</button>` : ''}
       ${questOwnerButtonHtml(g,'nira')}</div>
       <div class="personnel-grid">${cards}</div>
       <footer class="personnel-footer"><button class="personnel-confirm gold" data-close>เสร็จแล้ว</button></footer>`;
@@ -3871,6 +3896,7 @@ function openNiraOffice() {
       `จ้างคนงาน ${g.workers().length}/${WORKER_RULES.capacity}`, combat, hireWorkerCardsHtml(g), 'โต๊ะนิรา');
     dlg.scrollTop = scroll;
     bindPersonnelTabs(dlg, tab => { active = tab; });
+    dlg.querySelector('[data-orochi]')?.addEventListener('click', openOrochiArchive);
     bindOwnerQuestButtons(dlg);
     bindWorkersPanel(dlg,g,() => { paint();refresh(); });
     dlg.querySelectorAll('[data-hire]').forEach(b => b.onclick = () => { if (g.hire(b.dataset.hire)) { sfx('coin'); paint(); refresh(); } });
@@ -3927,7 +3953,7 @@ function openMerchant() {
   const offers = () => merchantStock(g.zone).filter(s => !s.needs || g.sideQuests?.[s.needs]?.done);   // QUEST-DAM-B: an offer with `needs` appears once that quest is done
   const stock0 = offers();
   const merchantGreet = greetLine({ kind: 'merchant', name: MERCHANT.name }, { merchant: { poor: g.coin < Math.min(...stock0.map(x => x.cost)), anyLocked: stock0.some(x => g.level < x.lv) } });
-  const paint = () => {
+  const paint = (stock, message) => {
     const mats = Object.entries(g.inventory || {}).filter(([k,n]) => n > 0 && ITEMS[k]?.material);
     dlg.innerHTML = `<div class="merchant-heading"><img src="img/merchant-profile.webp" alt="พ่อค้าควันทอง"><div><h2>🧳 ${esc(MERCHANT.name)}</h2><p class="hint">${esc(MERCHANT.line)} · มี ${Math.round(g.coin)} เบี้ยกรรม</p></div></div>
       ${merchantGreet}${questOwnerButtonHtml(g,'merchant')}
@@ -3936,6 +3962,7 @@ function openMerchant() {
         const d = ITEMS[k]; return `<article class="shop-card">${itemImg(k, 'class="shop-item-img"')}<span><b>${esc(itemName(k))} ×${n}</b><small>${d.sell} เบี้ยกรรมต่อชิ้น</small></span>
           <button data-sell="${k}">ขาย 1</button><button data-sell-all="${k}" class="gold">ขายทั้งหมด</button></article>`;
       }).join('') : '<div class="hint">ยังไม่มีของสนามรบในกระเป๋า</div>'}</div>
+      <section class="keepsake-shop"></section>
       <h3>สินค้า</h3><div class="market-grid">${offers().map(s => {
         const d = ITEMS[s.k], lock = g.level < s.lv, full = !!s.cap && (g.inventory[s.k] || 0) + (s.qty || 1) > s.cap;
         return `<article class="shop-card merchant-offer">${itemImg(s.k, 'class="shop-item-img"')}<span><b>${esc(itemName(s.k))}${s.qty ? ` ×${s.qty}` : ''}</b><small>${lock ? `ปลดล็อกที่ขั้น ${LEVELS[s.lv - 1].name}` : ''}${d.consumable ? ` · ${esc(itemText(s.k, 'desc'))}` : ''}${s.k === 'phoenixFeather' ? ` · ${esc(itemText(s.k, 'desc'))} · “${esc(t('item.phoenixFeather.tag'))}” · ${full ? esc(t('item.phoenixFeather.full', { n:s.cap })) : `${g.inventory[s.k] || 0}/${s.cap}`}` : ''}</small>${merchantAmounts(s.cost, merchantOwned(s.k))}</span>
@@ -3945,6 +3972,10 @@ function openMerchant() {
     dlg.querySelectorAll('[data-sell]').forEach(b => b.onclick = () => { if (g.sellMaterial(b.dataset.sell)) { sfx('coin'); paint(); refresh(); } });
     dlg.querySelectorAll('[data-sell-all]').forEach(b => b.onclick = () => { if (g.sellMaterial(b.dataset.sellAll, true)) { sfx('coin'); paint(); refresh(); } });
     dlg.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { if (g.buyMerchant(b.dataset.buy)) { sfx('coin'); paint(); refresh(); } });
+    bindKeepsakeShop(dlg.querySelector('.keepsake-shop'), g, (tab, result) => {
+      sfx('coin'); paint(tab, result); refresh();
+      dlg.querySelector('.keepsake-shop [role=status]').scrollIntoView({ block:'nearest' });
+    }, stock, message);
     bindOwnerQuestButtons(dlg);
     bindFoodSupply(dlg,paint);
   };
@@ -4021,7 +4052,7 @@ function kinAssistHtml(s) {
 }
 function openStoryNotice(id) {
   if (id.startsWith('kin-after-')) { openKinAfter(id.slice('kin-after-'.length)); return; }
-  let n = NOTICES[id];
+  let n = NOTICES[id] || keepsakeNotice(id);
   if (!n) { g.ackNotice(id); return; }
   if (id === BOATMAN.heardNotice) {      // T5'/7 NB-2: the verse number and the count are filled in
     const k = VERSE_OF_ZONE[g.zone] ?? '', m = heardCount(g);
@@ -4033,19 +4064,46 @@ function openStoryNotice(id) {
   pauseForDlg();
   let detail = false;
   if (n.en && getLang() === 'en') n = { ...n, ...n.en };   // T4: notices that carry an English block (R1 A / R2 A) show it
+  if (id === 'weapon-kusanagi-received') {
+    const w = WEAPONS.kusanagi;
+    n = {...n, text:n.text.replace('{atk}', Math.round(w.atk * 100)).replace('{crit}', Math.round(w.effect.bonus * 100))};
+  }
+  if ((id === 'lamp-helper-kumanthong' && g.notices[1] === 'weapon-fafuen-received') ||
+      (n.openLamp && g.notices[1]?.startsWith('keepsake-')))
+    n = { ...n, openLamp:false, button:getLang() === 'en' ? 'Next' : 'ถัดไป' };
+  // A plain bout has no win cutscene. Show its closing lines with the first receipt.
+  const bout = n.openKeepsakes && COL_EVENTS.find(row => row.k === n.event);
+  const victory = bout && (getLang() === 'en' ? bout.win.en : bout.win);
   const buildingArt = n.building && artUrl(`st-${n.building}`, 'webp');
   const relative = g.zone === 'asia' && id.startsWith('kin-') ? Z2_KIN_BY_KEY[id.slice(4)] : null;
   const paint = () => {
     const speaker = detail && relative
       ? relative.crew === 'guard' ? GUAN_YU_ART.portrait : artUrl(`crew-${relative.crew}-profile`, 'webp', 'asia')
       : '';
-    modal(`<div class="event-alert-main z1-notice"><h2>${esc(n.title)}</h2><div class="story-notice-text">
+    modal(`<div class="event-alert-main z1-notice${n.openKeepsakes ? ' keepsake-notice' : ''}">
+      ${n.openWeapons ? `<button class="modal-corner-close" data-close aria-label="${esc(t('common.close'))}">${CLOSE_IMG}</button>` : ''}
+      <h2${n.openWeapons ? ' style="padding-inline:40px"' : ''}>${esc(n.title)}</h2><div class="story-notice-text">
+      ${victory ? `<p class="keepsake-victory">${esc(victory.text)}</p>` : ''}
       ${speaker ? `<img src="${esc(speaker)}" alt="" onerror="this.remove()">` : ''}<p>${esc(detail ? n.detail : n.text)}</p></div>
       ${n.art ? `<img class="event-alert-foe" src="${esc(revisedImageUrl(n.art))}" alt="" onerror="this.remove()">` : ''}
       ${buildingArt ? `<img class="event-alert-foe" data-notice-building="${esc(n.building)}" src="${esc(revisedImageUrl(buildingArt))}" alt="${esc(STATIONS.find(st => st.k === n.building)?.name || '')}" onerror="this.remove()">` : ''}
-      <div class="event-alert-actions"><button class="gold" data-notice-ok>${esc(detail || !n.detail ? (detail ? 'ปิด' : n.button) : n.button)}</button></div></div>`, d => {
+      <div class="event-alert-actions">${n.openKeepsakes ? `<button data-close>${esc(t('keepsake.ok'))}</button>` : ''}${n.openWeapons ? `<button data-close>${esc(t('common.close'))}</button>` : ''}<button class="gold" data-notice-ok>${esc(detail || !n.detail ? (detail ? 'ปิด' : n.button) : n.button)}</button></div></div>`, d => {
+      const generation = dlgGen;
       d.querySelector('[data-notice-ok]').onclick = () => {
+        if (!dlg.open || generation !== dlgGen) return;
+        if (n.openWeapons || n.openKeepsakes) {
+          g.ackNotice(id);
+          onDlgClose(() => {
+            bagSection = n.openKeepsakes ? 'keepsakes' : 'weapons';
+            if (n.openKeepsakes) renderBag(n.selected);
+            else openBag();
+          });
+          dlg.close();
+          return;
+        }
         if (n.detail && !detail) { detail = true; paint(); return; }
+        if (id === 'z2-orochi-arrive' && g.queue[0]?.case === 'orochiman')
+          onDlgClose(() => openTrial());
         g.ackNotice(id); dlg.close(); setTimeout(() => g.onChange(), 0);
         if (n.openLamp) setTimeout(() => { bagSection = 'lamp'; lampPickSlot = null; openBag(); }, 80);   // T4: "ดูตะเกียง" opens the bag's lamp tab
       };
@@ -4755,7 +4813,7 @@ function openBattle(after) {
         const hitDelay = leadInMs(recipe, contact), fireExtra = fireTurnExtra(k, recipe, cutMs);
         const impactAt = COMBAT_SKILLS[k] ? null : impactIn(cueKindFor('you', k), fireExtra);
         // T2b: Yama's own fireball - the open-palm cast sheet is on screen (castFireReady): the charge sits on the palm of frame 2, the ball leaves the palm of frame 3
-        const yamaId = b.actorId || 'you', cast = isYamaCastFire(fxNow) && !dash && yamaId === 'you' && castFireReady(battleHeroStyle()) ? castFirePalmOf(battleHeroStyle()) : null;
+        const yamaId = b.actorId || 'you', cast = isYamaCastFire(fxNow) && !dash && yamaId === 'you' && castFireReady(battleHeroStyle(), g.weapons?.equipped) ? castFirePalmOf(battleHeroStyle()) : null;
         plays.push({ recipe, src, targets, side:'foe', opts:{ weapon:k === 'atk' ? g.weapons?.equipped : null, crit:d.crit, skill:COMBAT_SKILLS[k] ? k : null, ...(cast ? { palm:cast } : {}) }, srcLive:liveAlly(cast ? 'you' : srcKey), ...(dash ? {numberDelay:0} : {}), delay:dash || COMBAT_SKILLS[k] ? 0 : extraDelay + hitDelay, impactAt });
         const castIn = camera.stageEl() && impactAt != null ? Math.max(0, impactAt / (camera.timeScale || 1) - RECIPE_META[recipe].hit) : extraDelay + hitDelay;   // ms from now to the start of the charge
         if (cast) castFireStart(Date.now() + castIn);   // the sheet starts with the charge: frames 0-2 = FIRE_CHARGE_MS, frame 3 = the release
@@ -5486,15 +5544,15 @@ function openBattle(after) {
         clearTimeout(farewellTimer); farewellTimer = setTimeout(() => { if (g.battle === b && dlg.open && !phase) paint(); }, left + 40);
       } }
     swordImage(battleHeroStyle(), g.weapons?.equipped);
-    prepareCastFire(battleHeroStyle());   // T2b: only the outfit Yama wears now (the other three sheets are never fetched)
-    if (phase === 'you' && isYamaCastFire(fxNow) && castFireLive(battleHeroStyle())) {
-      mountBattleCastFire(stage, battleHeroStyle(), { rectOf:camera.rectOf, reduced:castReduced(), onDone:() => mountBattleSwordIdle(stage, battleHeroStyle(), camera.rectOf) });
+    prepareCastFire(battleHeroStyle(), g.weapons?.equipped);   // T2b: only the outfit Yama wears now (the other three sheets are never fetched)
+    if (phase === 'you' && isYamaCastFire(fxNow) && castFireLive(battleHeroStyle(), Date.now(), g.weapons?.equipped)) {
+      mountBattleCastFire(stage, battleHeroStyle(), { weapon:g.weapons?.equipped, rectOf:camera.rectOf, reduced:castReduced(), onDone:() => mountBattleSwordIdle(stage, battleHeroStyle(), camera.rectOf, g.weapons?.equipped) });
     }
     else if (phase === 'you' && isYamaSwordAttack(fxNow)) {
       const rate = dash?.stop?.ally.combo ? swordContactMs(SWORD_FRAME_MS) / contactMs.judgment : 1;
       mountBattleSword(stage, battleHeroStyle(), dash?.poseAt || phaseAt, g.weapons?.equipped, rate, camera.rectOf);   // BT5: always the camera-at-rest rect (was: combo only) so the slash is not zoom x bigger than the standing picture
     }
-    else mountBattleSwordIdle(stage, battleHeroStyle(), camera.rectOf);   // FB2-v2: was `!phase && !b.over` — while a teammate acted / the enemy struck / the fight was over, Yama fell back to the small standing-with-book picture
+    else mountBattleSwordIdle(stage, battleHeroStyle(), camera.rectOf, g.weapons?.equipped);   // FB2-v2: was `!phase && !b.over` — while a teammate acted / the enemy struck / the fight was over, Yama fell back to the small standing-with-book picture
     // ชื่อฉากตัวทองล้วน ตามแบบ — ตัดอีโมจิ/สัญลักษณ์นำหน้าออก (⚠️ ฯลฯ)
     const sceneTitle = stage.querySelector('.ttl');
     if (sceneTitle) sceneTitle.textContent = sceneTitle.textContent.replace(/^[^\p{L}\p{N}]+/u, '');
@@ -5675,7 +5733,7 @@ function openBattle(after) {
         entries.push({root,key:atlasKey,frameHeights,face:teamAtlasFace(atlasKey,mode),mode,startedAt:mode==='ko'?koSince(b,c.id):mode==='idle'?key.length*271:mode==='hurt'?flinchStart():(dash?.poseAt||phaseAt)});
       }
       if(koInfo.get('you')?.pose&&['fall','down'].includes(koInfo.get('you').phase))entries.push({root:stage.querySelector('.fig.you'),key:koInfo.get('you').key,mode:'ko',startedAt:koSince(b,'you')});
-      else if(phase==='foe'&&b.dmg?.you>0)entries.push({root:stage.querySelector('.fig.you'),key:`yama:${battleHeroStyle()}`,mode:'hurt',startedAt:flinchStart()});
+      else if(phase==='foe'&&b.dmg?.you>0)entries.push({root:stage.querySelector('.fig.you'),key:`yama:${battleHeroStyle()}`,weapon:g.weapons?.equipped,mode:'hurt',startedAt:flinchStart()});
       const attacker=b.dmg?.counterFoeId||(currentTurn?.side==='foe'?currentTurn.id:null);
       for(const root of stage.querySelectorAll('.fig.foe')){
         const image=root.querySelector('img:not(.fx)');
@@ -6196,7 +6254,7 @@ function openBattle(after) {
             if (g.battle) { finishWave(); paint(); if (g.battle.over) sfx(g.battle.over === 'win' ? 'win' : 'lose'); }
           }, nb.ultimate && !nb.ultimate.noCard ? foeTurnMs(nb, nb.dmg?.counterFoeId, ACTION_CUT_MS + 120) : 780);
         }, COUNTER_WAIT_MS);
-      }, (motionMs || Math.max(ACTION_CUT_MS,cutMs)) + 120 + (helperBefore ? 0 : fireTurnExtraFor(k, nb, cutMs) + (fireTurnExtraFor(k, nb, cutMs) && isYamaCastFire(fxNow) && !castReduced() && castFireReady(battleHeroStyle()) ? CAST_FIRE_TAIL_MS : 0)));   // T2b: the drawn cast ends 710 ms after the charge starts, 56 ms after the old turn did: the turn waits those last frames (<= 50 ms)
+      }, (motionMs || Math.max(ACTION_CUT_MS,cutMs)) + 120 + (helperBefore ? 0 : fireTurnExtraFor(k, nb, cutMs) + (fireTurnExtraFor(k, nb, cutMs) && isYamaCastFire(fxNow) && !castReduced() && castFireReady(battleHeroStyle(), g.weapons?.equipped) ? CAST_FIRE_TAIL_MS : 0)));   // T2b: the drawn cast ends 710 ms after the charge starts, 56 ms after the old turn did: the turn waits those last frames (<= 50 ms)
     };
     dlg.querySelectorAll('[data-execute]').forEach(el => el.onclick = () => executeCommand(el.dataset.execute, el.dataset.recipient || 'you'));
     const fin = dlg.querySelector('[data-fin]');
@@ -6996,7 +7054,7 @@ const placeholderSrc = text => {
 /** <img> ของไอเท็ม — ไฟล์หายใช้ fallback ที่แสดงได้แทนรูปแตก */
 function itemImg(k, attrs = '') {
   const d = ITEMS[k]; if (!d) return '';
-  const src = artUrl(d.img) || `img/${d.img}.webp`;
+  const src = k === 'mirror' ? MAGIC_MIRROR_URL : artUrl(d.img) || `img/${d.img}.webp`;
   const ph = ` onerror="this.onerror=null;this.src='${placeholderSrc(d.placeholder || d.glyph || d.fallback)}'"`;
   return `<img src="${src}" alt="${esc(itemName(k))}" ${attrs}${ph}>`;
 }
@@ -7066,13 +7124,13 @@ function weaponCards() {
     <div class="bag-equip-art"><img src="${baseSwordIconSrc}" alt="" loading="lazy"></div>
     <div class="bag-equip-actions">${comparison(null)}
     ${eq ? `<button class="sm" data-bag-weapon="">${esc(t('weapon.unequip'))}</button>` : `<span class="bag-equipped">${esc(t('weapon.on'))}</span>`}</div></article>`;
-  const cards = Object.keys(WEAPONS).map(id => {
+  const cards = Object.keys(WEAPONS).filter(id => id !== 'kusanagi' || g.weapons?.owned?.[id] || g.orochiRevealed()).map(id => {
     const owned = !!g.weapons?.owned?.[id], on = eq === id, zone = ZONES.find(z => z.k === WEAPONS[id].zone);
     return `<article class="bag-equipment${on ? ' selected' : ''}${owned ? '' : ' locked'}">
       <b>${esc(t(`weapon.${id}.name`))}</b>
-      <div class="bag-weapon-effects">${weaponEffectLines(id).map(line => `<small>${esc(line)}</small>`).join('')}</div>
+      <div class="bag-weapon-effects">${owned && id === 'kusanagi' ? `<small>${esc(t('weapon.kusanagi.how'))}</small>` : ''}${weaponEffectLines(id).map(line => `<small>${esc(line)}</small>`).join('')}</div>
       <div class="bag-equip-art">${weaponImg(id, 'loading="lazy"')}${owned ? '' : bagLock}</div>
-      <div class="bag-equip-actions">${owned ? comparison(id) : `<small>${esc(t('weapon.locked', { zone:zone.name.replace(/^โซน/, '') }))}</small>`}
+      <div class="bag-equip-actions">${owned ? comparison(id) : `<small>${esc(WEAPONS[id].source === 'event' ? t(`weapon.${id}.locked`) : t('weapon.locked', { zone:zone.name.replace(/^โซน/, '') }))}</small>`}
       ${on ? `<span class="bag-equipped">${esc(t('weapon.on'))}</span>` : owned ? `<button class="sm" data-bag-weapon="${id}">${esc(t('weapon.equip'))}</button>` : ''}</div>
     </article>`;
   }).join('');
@@ -7169,7 +7227,8 @@ function lampTabHtml(treasures) {
     ${lampMsg ? `<div class="lamp-msg" role="status">${esc(lampMsg)}</div>` : ''}
     <div class="bag-helper-pool" role="group" aria-label="${esc(lt('bag.pool'))}">${pool}</div></div>`;
 }
-function openBag() {
+function openBag() { renderBag(); }
+function renderBag(selected) {
   pauseForDlg();
   const scroll = dlg.open ? dlg.querySelector('.bag-content')?.scrollTop || 0 : 0;
   const allCarried = carriedItems(g.inventory, ITEMS);
@@ -7181,16 +7240,17 @@ function openBag() {
     return `<article class="bag-tile">
       <div class="bag-tile-head"><b>${esc(itemName(k))} × ${n}</b>
         ${(d.consumable || k === 'hypno') && !d.battleOnly ? `<button class="gold" data-use-item="${k}" title="${esc(line)}" ${why ? 'disabled' : ''}>${esc(t('g1.use'))}</button>` : ''}</div>
-      ${k === 'mirror' ? `<img src="${MAGIC_MIRROR_URL}" alt="" loading="lazy">` : itemImg(k, 'loading="lazy"')}<small>${esc(line)}</small>
+      ${itemImg(k, 'loading="lazy"')}<small>${esc(line)}</small>
     </article>`;
   }).join('') : `<div class="bag-empty">${esc(allCarried.length ? t('menu.emptyFilter') : t('profile.emptyBag'))}</div>`;
   const counts = { items:allCarried.reduce((sum, [, n]) => sum + n, 0), outfits:g.outfitsOpen().length,
     weapons:1 + Object.values(g.weapons?.owned || {}).filter(Boolean).length, lamp:treasures.filter(card => !card.locked).length };
-  const sections = [...BAG_SECTIONS, 'lamp'];
+  counts.keepsakes = Object.keys(g.keepsakes).length;
+  const sections = [...BAG_SECTIONS, 'lamp', 'keepsakes'];
   const stat = (name, value, max, cls) => `<progress class="${cls}" aria-label="${esc(name)}" value="${Math.max(0, value)}" max="${max || 1}"></progress>`;
 
   modal(`<div class="bag-header">
-    <nav class="menu-tabs" role="tablist" aria-label="${esc(t('menu.bagTitle'))}">${sections.map(key => `<button id="bag-tab-${key}" role="tab" data-menu-tab="${key}" aria-controls="bag-panel-${key}" aria-selected="${key === bagSection}" tabindex="${key === bagSection ? 0 : -1}">${esc(key === 'lamp' ? (en ? 'Treasures' : 'ของวิเศษ') : t('menu.' + key))}<small>${counts[key]}</small></button>`).join('')}</nav>
+    <nav class="menu-tabs" role="tablist" aria-label="${esc(t('menu.bagTitle'))}">${sections.map(key => `<button id="bag-tab-${key}" role="tab" data-menu-tab="${key}" aria-controls="bag-panel-${key}" aria-selected="${key === bagSection}" tabindex="${key === bagSection ? 0 : -1}">${esc(key === 'keepsakes' ? t('keepsake.tab') : key === 'lamp' ? (en ? 'Treasures' : 'ของวิเศษ') : t('menu.' + key))}<small>${counts[key]}</small></button>`).join('')}</nav>
     <button class="gold bag-close" data-close aria-label="${esc(t('menu.closeBag'))}" title="${esc(t('menu.closeBag'))}">${CLOSE_IMG}</button>
     </div><div class="bag-content">
     <section id="bag-panel-items" class="menu-panel" role="tabpanel" aria-labelledby="bag-tab-items" ${bagSection === 'items' ? '' : 'hidden'}>
@@ -7205,6 +7265,9 @@ function openBag() {
     <section id="bag-panel-weapons" class="menu-panel" role="tabpanel" aria-labelledby="bag-tab-weapons" ${bagSection === 'weapons' ? '' : 'hidden'}>
       <div class="bag-dressing">${bagEquipmentPreview(true)}<div class="bag-weapons">${weaponCards()}</div></div></section>
     <section id="bag-panel-lamp" class="menu-panel" role="tabpanel" aria-labelledby="bag-tab-lamp" ${bagSection === 'lamp' ? '' : 'hidden'}>${lampTabHtml(treasures)}</section>
+    <section id="bag-panel-keepsakes" class="menu-panel" role="tabpanel" aria-labelledby="bag-tab-keepsakes" ${bagSection === 'keepsakes' ? '' : 'hidden'}>
+      ${keepsakeTab(g.keepsakes, selected)}
+    </section>
     </div>`, d => {
       const content = d.querySelector('.bag-content');
       content.scrollTop = scroll;
@@ -7218,6 +7281,13 @@ function openBag() {
         });
         sections.forEach(section => { d.querySelector('#bag-panel-' + section).hidden = section !== key; });
       };
+      const slots = d.querySelectorAll('[data-keepsake]');
+      slots.forEach(button => button.onclick = () => {
+        slots.forEach(slot => slot.setAttribute('aria-pressed', String(slot === button)));
+        const detail = d.querySelector('[data-keepsake-detail]');
+        detail.innerHTML = keepsakeDetail(g.keepsakes, button.dataset.keepsake);
+        detail.scrollIntoView({ block:'nearest' });
+      });
       bindMenuTabs(d, '[data-menu-tab]', selectSection);
       d.querySelectorAll('[data-bag-filter]').forEach(button => button.onclick = () => {
         bagFilter = button.dataset.bagFilter; openBag();
@@ -7778,7 +7848,7 @@ function openStation(k, emergency = false, atPractice = false) {
   let diag = null;                      // P4: ใบวินิจฉัยวิญญาณ (เฉพาะตะราง/ประตูสวรรค์) — mountDiagnosis() ตอนสร้างห้องเสร็จ
   let mgOpen = false;                   // มินิเกม "เร่งการทำงาน" กำลังเปิดอยู่ไหม (ชุดที่ 9)
   let treasureMsg = '';                 // T4: the last line the Mirror Tower panel said (refilled / upgraded / refused)
-  const treasureIcons = { mirror:'img/item-mirror.webp', clock:'img/fx-clock-reset.webp', lamp:LAMP.LAMP_ICON_SRC };
+  const treasureIcons = { mirror:MAGIC_MIRROR_URL, clock:'img/fx-clock-reset.webp', lamp:LAMP.LAMP_ICON_SRC };
   /** Select a treasure for the altar. The upgrade action is independent of charging. */
   const treasurePaneHtml = () => {
     const cards = LAMP.TREASURES.map(it => {
@@ -7943,11 +8013,11 @@ function openStation(k, emergency = false, atPractice = false) {
           asleep ? 'HP ค่อย ๆ ฟื้นระหว่างนอน' : g.hp >= g.hpMax ? 'บารมีเต็มแล้ว' : R?.nearBed() ? 'HP ค่อย ๆ ฟื้นระหว่างนอน 5 วินาที' : 'เดินไปที่นอนก่อน']);
       }
       put(A, specs.map(([label, hint, , disabled, why], i) => {
-        const [u, v] = k === 'krajok' ? (i === 0 ? [MIRROR_ROOM_LAYOUT.pivot[0], MIRROR_ROOM_LAYOUT.pivot[1]-.15] : i === 1 ? [MIRROR_ROOM_LAYOUT.target[0], MIRROR_ROOM_LAYOUT.target[1]-.07] : [room.crew[0], room.crew[1]-.30]) : room.actions?.[i] || [0.5, 0.5];
+        const [u, v] = k === 'krajok' ? (i === 0 ? [MIRROR_ROOM_LAYOUT.pivot[0], MIRROR_ROOM_LAYOUT.pivot[1]-.15] : i === 1 ? [MIRROR_ROOM_LAYOUT.target[0], MIRROR_ROOM_LAYOUT.target[1]-.11] : [room.crew[0], room.crew[1]-.30]) : room.actions?.[i] || [0.5, 0.5];
         const [ax, ay] = (k === 'tea' || k === 'krajok' || k === 'sala' || k === 'krata') && R ? R.anchor(u, v) : [u*100,v*100];
         // Keep the stoke button clear of the middle pot's name and timer.
         const actionY = k === 'krata' && g.zone === 'th' && R && st.slots.length ? R.anchor(u, .405)[1] : ay;
-        const x = Math.max(12, Math.min(88, ax))/100, y = Math.max(15, Math.min(80, actionY))/100;
+        const x = Math.max(12, Math.min(88, ax))/100, y = Math.max(k === 'krajok' ? 10 : 15, Math.min(80, actionY))/100;
         const sub = k === 'tea' ? '' : why || (hint ? t(hint) : '');
         return `<div class="st-action" style="--action-x:${x * 100}%;--action-y:${y * 100}%">
           <button class="btn-gold" data-room-action="${i}" ${disabled ? 'disabled' : ''}>${esc(label.startsWith('lt:') ? lt(label.slice(3)) : t(label))}</button>
@@ -8138,7 +8208,7 @@ function openStation(k, emergency = false, atPractice = false) {
     if (['dab','ngiw'].includes(sk)) {
       const intro=ov.querySelector('.mg-intro');intro.classList.add('sword-intro');
       const targets=g.trainingTargets(sk);
-      intro.innerHTML=`<div class="training-guide"><article><h3>1 · เลือกดาบ</h3><p>ใช้ดาบที่มีในกระเป๋า · ได้ดาบใหม่จากการประลองชายแดน</p><div class="training-weapons"></div></article><article><h3>2 · เลือกผู้ฝึก</h3><p>ชนะครั้งแรกในโซนเพิ่มพลังโจมตีปกติ 1 ขั้น · ชนะซ้ำได้ห่อเสบียง</p><div class="training-actors"></div></article><article><h3>3 · วิธีเล่น</h3><p>${sk==='ngiw'?'กดเมาส์ค้างแล้วลากผ่านท่อนไม้ที่ลอยขึ้นมา':'คลิกปุ่มสีหรือช่องบนลาน เมื่อโน้ตเข้าแถบทอง'}</p><div class="training-rule"><b>⚔ โดน 10 ครั้ง</b><span>ก่อนพลาด 10 ครั้ง</span></div><p>ฝึกได้ 2 ครั้งใน 100 วาระ · พัก 30 วาระหลังฝึก<br>เริ่มแล้วปิดเกมจะใช้สิทธิ์ 1 ครั้ง</p></article></div>`;
+      intro.innerHTML=`<div class="training-guide"><article><h3>1 · เลือกดาบ</h3><p>${esc(t('weapon.training'))}</p><div class="training-weapons"></div></article><article><h3>2 · เลือกผู้ฝึก</h3><p>ชนะครั้งแรกในโซนเพิ่มพลังโจมตีปกติ 1 ขั้น · ชนะซ้ำได้ห่อเสบียง</p><div class="training-actors"></div></article><article><h3>3 · วิธีเล่น</h3><p>${sk==='ngiw'?'กดเมาส์ค้างแล้วลากผ่านท่อนไม้ที่ลอยขึ้นมา':'คลิกปุ่มสีหรือช่องบนลาน เมื่อโน้ตเข้าแถบทอง'}</p><div class="training-rule"><b>⚔ โดน 10 ครั้ง</b><span>ก่อนพลาด 10 ครั้ง</span></div><p>ฝึกได้ 2 ครั้งใน 100 วาระ · พัก 30 วาระหลังฝึก<br>เริ่มแล้วปิดเกมจะใช้สิทธิ์ 1 ครั้ง</p></article></div>`;
       const weaponGrid=intro.querySelector('.training-weapons');
       for(const id of [null,...Object.keys(g.weapons?.owned || {}).filter(id=>g.weapons.owned[id])]){
         const b=document.createElement('button');b.type='button';b.className='training-choice';b.dataset.weapon=id || '';
@@ -8525,7 +8595,7 @@ function openStation(k, emergency = false, atPractice = false) {
       },
     });
     R.mirrorPlaced=()=>!!mirrorCharge?.placed();
-    R.mirrorState=()=>({placed:!!mirrorCharge?.placed(), angle:mirrorCharge?.angle() || 0, adjusting:!!mirrorCharge?.panelOpen()});
+    R.mirrorState=()=>({placed:!!mirrorCharge?.placed(), item:mirrorCharge?.placedItem(), angle:mirrorCharge?.angle() || 0, adjusting:!!mirrorCharge?.panelOpen()});
     onDlgClose(() => mirrorCharge.destroy());
   }
   R.start();
@@ -8639,7 +8709,7 @@ function renderStoryComic(root, story, onDone, intermission = null) {
     root.innerHTML = `<div class="intro-comic" role="region" aria-label="${esc(story.title)} หน้า ${page + 1} จาก ${story.pages.length}">
       <div class="intro-comic-frame">${media}
         <div class="intro-comic-head"><span>${esc(story.title)}</span><span>${page + 1} / ${story.pages.length}</span></div>
-      </div><div class="intro-comic-caption"><h2>${esc(p.title)}</h2><p style="white-space:pre-line">${esc(p.line)}</p></div>
+      </div><div class="intro-comic-caption"><h2>${esc(p.title)}</h2><p style="white-space:pre-line">${p.speakerPortrait ? `<img src="${esc(revisedImageUrl(p.speakerPortrait))}" alt="" style="float:right;width:min(24%,144px);margin:0 0 8px 12px">` : ''}${esc(p.line)}</p></div>
       <div class="intro-comic-controls"><button data-story-skip>ข้ามฉาก</button>
         <button data-story-back ${page ? '' : 'disabled'}>← ย้อนกลับ</button>
         <button class="gold" data-story-next>${page + 1 === story.pages.length ? 'ดำเนินเรื่องต่อ' : 'หน้าถัดไป →'}</button></div></div>`;
@@ -8837,6 +8907,11 @@ function showPendingStory() {
     else renderStoryComic(dlg, comic, () => dlg.close());
     closed(() => {
       g.completeStory();
+      if (pending.key.startsWith('z2-orochi-reveal') && g.startZoneEvent('asiaOrochi')) {
+        zoneEventTried.add('asia:asiaOrochi');
+        zoneEventAlertSeen.add('asia:asiaOrochi');
+        openBattle(afterBreachBattle);
+      }
     });
     return;
   }
@@ -8854,7 +8929,7 @@ function openDiscovery() {
   pauseForDlg();
   sfx('item');
   const icon = kind === 'item' ? itemImg(k, 'style="width:96px;height:96px;object-fit:contain"')
-    : `<img src="${def.image || (def.glyph.startsWith('img/') ? def.glyph : k === 'mirror' ? 'img/item-mirror.webp' : `img/fx-${k}.webp`)}" alt="" style="width:96px;height:96px;object-fit:contain" onerror="this.onerror=null;this.src='${placeholderSrc('พลัง')}'">`;
+    : `<img src="${def.image || (def.glyph.startsWith('img/') ? def.glyph : k === 'mirror' ? MAGIC_MIRROR_URL : `img/fx-${k}.webp`)}" alt="" style="width:96px;height:96px;object-fit:contain" onerror="this.onerror=null;this.src='${placeholderSrc('พลัง')}'">`;
   modal(`<h2>✨ ได้${kind === 'item' ? 'ไอเท็ม' : 'พลัง'}ใหม่ · ${esc(kind === 'item' ? itemName(k) : def.name)}</h2>
     ${icon}<p><b>ใช้ทำอะไร:</b> ${esc(kind === 'item' ? itemText(k, 'desc') : def.desc || def.text || def.say)}</p>
     <p><b>วิธีใช้:</b> ${esc(kind === 'item' ? itemText(k, 'howTo') : def.howTo)}</p>

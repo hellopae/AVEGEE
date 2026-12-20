@@ -52,7 +52,7 @@ const ackAll = g => { const seen = []; for (let i = 0; i < 30 && plain(g).length
 test('the table itself: case 3 / 7 / 11 / 13 / 15', () => {
   const at = k => ZONE_EVENTS.asia.find(e => e.k === k).atCases;
   assert.deepEqual([at('asiaPrisonFire'), at('asiaDevaTest'), at('asiaWukong'), at('asiaRageBreach')], [3, 3, 7, 11]);
-  assert.deepEqual(Z2_STORY_CASES.map(c => [c.k, c.after + 1]), [['apeelder', 7], ['guanyinfather', 12], ['satorifather', 13]]);   // T6/2: case 12 = the father of Guanyin
+  assert.deepEqual(Z2_STORY_CASES.map(c => [c.k, c.after + 1]), [['apeelder', 7], ['orochiman', 9], ['guanyinfather', 12], ['satorifather', 13]]);   // T6/2: case 12 = the father of Guanyin
   assert.equal(ZONE_BOSS_AT.asia, 15);
   assert.equal(ZONE_EVENTS.asia.find(e => e.k === 'asiaPrisonFire').afterKills, 1, 'the deva comes down after ONE spirit fell');
   const breach = ZONE_EVENTS.asia.find(e => e.k === 'asiaRageBreach');
@@ -155,7 +155,14 @@ function passCase7(g, heaven = true) {
 
 test('case 11: 3 waves -> Akura -> the closing fireball -> court with the locked answer -> punished -> back to the cave', () => {
   let g = fresh(); passCase7(g);
-  for (let n = 8; n <= 11; n++) { assert.equal(status(g, 'asiaRageBreach'), 'locked', `breach must wait for case 11 (at ${n - 1})`); judgeNext(g); }
+  for (let n = 8; n <= 11; n++) { assert.equal(status(g, 'asiaRageBreach'), 'locked', `breach must wait for case 11 (at ${n - 1})`);
+    const soul = judgeNext(g);
+    if (n === 9) {
+      assert.equal(soul.case, 'orochiman');
+      ackAll(g); drainStories(g);
+      assert.ok(g.startZoneEvent('asiaOrochi')); winFight(g); drainStories(g); ackAll(g);
+    }
+  }
   assert.equal(status(g, 'asiaRageBreach'), 'pending'); assert.equal(g.zoneCases.asia, 11);
   assert.equal(ZONE_EVENTS.asia.find(e => e.k === 'asiaRageBreach').alert.th, 'ปีศาจกำลังฝ่าชายแดนบูรพา ให้เดินลงไปตรวจที่ชายแดนด้านล่าง');
   assert.equal(g.breachPending().key, 'asiaRageBreach');
@@ -200,7 +207,11 @@ test('case 11: 3 waves -> Akura -> the closing fireball -> court with the locked
 
 function passCase11(g) {
   passCase7(g);
-  for (let n = 8; n <= 11; n++) judgeNext(g);
+  judgeNext(g);
+  assert.equal(judgeNext(g).case,'orochiman');
+  ackAll(g); drainStories(g);
+  assert.ok(g.startZoneEvent('asiaOrochi')); winFight(g); drainStories(g); ackAll(g);
+  judgeNext(g); judgeNext(g);
   g.startZoneEvent('asiaRageBreach'); winFight(g); drainStories(g);
   const ans = bossJusticeAnswer(g); interrogateBoss(g); mirrorBoss(g); sentenceBoss(g, { station:'lan', crew:ans.crew, intensity:3 }); drainStories(g); ackAll(g);
   assert.equal(bossJusticeCase(g), null);

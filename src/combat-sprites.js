@@ -9,7 +9,7 @@ import {withNiraFoePoses} from './nira-foe-pose.js';
 let poseCatalog = null, poseRequest = null, poseFailedAt = -Infinity;
 export function whenPoseCatalogReady() {
   if (!poseRequest && Date.now() - poseFailedAt >= 10000 && typeof fetch === 'function') {
-    poseRequest = fetch('img/combat-animation-v1/manifest.json?v=night-v1-p9-f4b-ko-c-fb3t2-c9-b1art-guanyu-thrust-atlas-edges-dec10-ko-pgc-pg2-pg3-pg4-pg5-pg6-pg7-pg8-pg9-fc66a209ee')
+    poseRequest = fetch('img/combat-animation-v1/manifest.json?v=night-v1-p9-f4b-ko-c-fb3t2-c9-b1art-guanyu-thrust-atlas-edges-dec10-ko-pgc-pg2-pg3-pg4-pg5-pg6-pg7-pg8-pg9-fcce193921')
       .then(r => {
         if (!r.ok) throw new Error(`Pose catalog HTTP ${r.status}`);
         return r.json();
@@ -134,7 +134,7 @@ export async function mountCombatSprites(stage,entries,afterDraw){
    if(a.canvas.width!==width||a.canvas.height!==rec.frameHeight){a.canvas.width=width;a.canvas.height=rec.frameHeight;}
    c.clearRect(0,0,width,rec.frameHeight);
    const yamaHurt=isYamaHurt
-     &&drawYamaHurt(c,a.key.slice(5),rec.anchor[0],rec.anchor[1],rec.bodyHeight,elapsed,a.face);
+     &&drawYamaHurt(c,a.key.slice(5),rec.anchor[0],rec.anchor[1],rec.bodyHeight,elapsed,a.face,a.weapon);
    const frame=yamaHurt?yamaHurtFrame(elapsed):atlasFrame;
    if(!yamaHurt){
     const im=imageFor(rec.src);if(!im)continue;

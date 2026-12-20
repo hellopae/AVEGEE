@@ -40,6 +40,7 @@ test('saved escort and sentence choices resume without receiving another battle 
 });
 test('lost battles and ordinary mobs never start a boss docket',()=>{
  const g=game();assert.equal(queueBossJustice(g,{kind:'zoneBoss',over:'lose'}),false);
+ assert.equal(queueBossJustice(g,{zone:'asia',eventKey:'asiaOrochi',kind:'zoneEvent',over:'win'}),false);
  assert.equal(queueBossJustice(g,{kind:'mob',over:'win'}),false);assert.equal(g.bossJustice,undefined);
 });
 test('all four frontier bosses receive one persistent docket and rematches do not repeat sentencing',()=>{

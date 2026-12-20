@@ -157,7 +157,13 @@ export const WANTHONG_STORIES = Object.freeze({
 });
 export const WANTHONG_STORY_KEYS = Object.freeze(Object.keys(WANTHONG_STORIES));
 
+export const KHUN_PHAEN_WINS = WANTHONG_PATHS.map(path => `z1-khunphaen-win-${path}`);
 export const WANTHONG_NOTICES = Object.freeze({
+  'weapon-fafuen-received':{
+    title:'ได้รับดาบฟ้าฟื้น', text:'ขุนแผนมอบดาบฟ้าฟื้นให้ยามา เลือกสวมได้ที่กระเป๋า → อาวุธ',
+    art:'img/weapons/weapon-icon-fafuen.webp', button:'ดูอาวุธ', openWeapons:true,
+    en:{ title:'Fa Fuen Blade Acquired', text:'Khun Phaen has given Yama the Fa Fuen Blade. Equip it in Bag → Weapons.', button:'View Weapons' },
+  },
   [WANTHONG.arriveNotice]:{ ...WANTHONG_TEXT.arrive, art:ART.portrait },
 });
 

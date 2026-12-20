@@ -310,7 +310,7 @@ test('TV5 story spirits have both reactions in their own costume and keep their 
    }
   }
  }
- assert.equal(count,23);
+ assert.equal(count,24);
 });
 test('TV5 first reveal is relief, fake merit is fear, and a spent line stays silent',()=>{
  for(const key of ['wanthong','redhood','aiscam']){

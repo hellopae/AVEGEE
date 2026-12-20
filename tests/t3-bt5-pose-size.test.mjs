@@ -14,8 +14,8 @@ test('T3 BT5: the sword idle and the slash read the camera-at-rest rect, so they
   assert.match(sword, /export function mountBattleSwordIdle\(stage, style, rectOf = /);
   assert.match(sword, /const r=rectOf\(standing\),ar=rectOf\(actor\)/, 'the idle canvas must not use the raw rect');
   assert.doesNotMatch(sword.slice(sword.indexOf('export function mountBattleSwordIdle')), /standing\.getBoundingClientRect\(\)/);
-  assert.match(sword, /mountBattleSwordIdle\(stage, style, rectOf\)/, 'the hand-over after a slash keeps the same rect function');
-  assert.match(ui, /mountBattleSwordIdle\(stage, battleHeroStyle\(\), camera\.rectOf\)/);
+  assert.match(sword, /mountBattleSwordIdle\(stage, style, rectOf, weapon\)/, 'the hand-over after a slash keeps the same rect function');
+  assert.match(ui, /mountBattleSwordIdle\(stage, battleHeroStyle\(\), camera\.rectOf, g\.weapons\?\.equipped\)/);
   assert.match(ui, /mountBattleSword\(stage, battleHeroStyle\(\), dash\?\.poseAt \|\| phaseAt, g\.weapons\?\.equipped, rate, camera\.rectOf\)/, 'the slash uses it for every attack, not only combos');
 });
 

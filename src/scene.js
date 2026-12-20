@@ -45,11 +45,11 @@ import { addZ4PoleLayers } from './z4-poles.js?v=z4-poles';
 // ระบบพิกัดเดียวกับที่เป้วาดฉากมา (SCENE.w x SCENE.h) — โค้ดย่อให้พอดี canvas ตอนวาด
 
 import { SCENE, STATIONS, SPOTS, QUEUE_LINE, ITEMS, MOB, GUARD, BUILD_TIME, REPAIR_TIME, FRONTIER, MERCHANT, ZONE_EVENTS, ZONE_ENTRY } from './data.js';
-import { img, zoneImg, drawFallbackGround, drawStandee, drawHeroWalk, drawCrewWalk, drawVerticalWalk, drawEnemyVerticalWalk, drawBuilding, drawSoul, drawBoat,
+import { img, zoneImg, drawFallbackGround, drawStandee, drawHeroWalk, drawCrewWalk, drawActorWalk, mobStandFace, drawBuilding, drawSoul, drawBoat,
          drawFire, drawVignette, drawScreenVignette, drawStationShadow, footOf, rr, topOf, depthOf, bodyBoxOf, soulKey } from './art.js';
 import { buildWalk,canWalk } from './walk.js?v=k1d';
 import { walkDirection } from './walk-direction.js';
-import { escortCrewPosition, soulWalkPosition } from './escort.js';
+import { escortCrewPosition, soulWalkPosition, pathWalkPose } from './escort.js';
 import { t as tr } from './i18n.js';
 import { cityFireOn, gateControlled, drawCityFire, drawControlledMark } from './city-fire.js';   // FB3-L4 / L5
 import { drawWatsonScan, stopWatsonScan } from './watson-scan.js?v=scan-v1';
@@ -272,15 +272,22 @@ function pointOnPath(path, progress) {
 /** Where the elder brother is on the town map while g.bossWalk plays (case 15: along the real path from the lower border gate; older walks: straight line).
  *  Shared by the painter and the map camera so the camera can follow him. */
 export function bossWalkPosition(walk, now = Date.now()) {
-  const progress = Math.min(1, Math.max(0, (now - walk.started) / walk.duration));
-  if (walk.path) return pointOnPath(walk.path, progress);
-  return [walk.from[0] + (walk.to[0] - walk.from[0]) * progress, walk.from[1] + (walk.to[1] - walk.from[1]) * progress];
+  const {x, y} = bossWalkMotion(walk, now);
+  return [x, y];
 }
 
-function bossWalkFacing(walk, now) {
-  const [before] = bossWalkPosition(walk, now - 40);
-  const [after] = bossWalkPosition(walk, now + 40);
-  return (after - before || walk.to[0] - walk.from[0]) < 0 ? -1 : 1;
+// An arrival continues during the dialog pause. Sample the scripted path
+// directly so a slow camera frame cannot reset the stride as a teleport.
+export function bossWalkMotion(walk, now) {
+  const path = walk.path || [walk.from, walk.to];
+  const progress = (now - walk.started) / walk.duration;
+  return pathWalkPose(path, progress);
+}
+
+export function drawBossArrival(ctx, x, y, h, t, zone, motion, reduced) {
+  if (motion?.moving && !reduced &&
+      drawActorWalk(ctx, 'zone-boss', x, y, h, motion.distance, motion.face, motion.direction, zone)) return;
+  drawStandee(ctx, 'zone-boss', x, y, h, t, '👑', motion?.face ?? 1, false, zone);
 }
 
 /** FB3-MP10: the small "making rice balls" bar over a cook's head (progress 0..1 of the batch) - same look as the construction bar, smaller */
@@ -312,10 +319,10 @@ export function afterlifeWalkPosition(walk) {
 }
 
 export function drawMapMob(ctx, m, key, h, t, zone, reduced) {
-  if (isPret(key) && !reduced) {
+  if (!reduced) {
     const {moving, distance, direction, face} = actorWalkMotion(m, t, zone);
-    if (moving && (drawEnemyVerticalWalk(ctx, key, m.x, m.y, h, distance, direction)
-      || drawCrewWalk(ctx, key, m.x, m.y, h, distance, face))) return;
+    if (moving && drawActorWalk(ctx, key, m.x, m.y, h, distance, face, direction)) return;
+    if (!isPret(key)) return drawStandee(ctx, key, m.x, m.y, h, t, '👹', distance ? mobStandFace(key, face, zone) : 1);
     // The idle atlas faces left. Walk strips face right.
     drawContactShadow(ctx, m.x, m.y, h);
     if (!drawAnimatedSprite(ctx, 'foe:' + key, 'idle', m.x, m.y, h, t, -face))
@@ -616,9 +623,10 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     const h=actor.id==='justice-boss'?CREW_H*1.2:CREW_H;
     spot_(actor.x,actor.y,h);
     at(actor.y+2,()=>shade(actor.x,actor.y,h,cx=>{
+      const key = actor.art === 'zone-boss-' + actor.sourceZone ? 'zone-boss' : actor.art;
       const walked = actor.moving && justiceMotion?.moving && !reduced &&
-        drawVerticalWalk(cx, actor.art, actor.x, actor.y, h, justiceMotion.distance, justiceMotion.direction, actor.sourceZone);
-      if (!walked) drawStandee(cx,actor.art,actor.x,actor.y,h,t,'⚖️',actor.art==='crew-nira'?-1:1,!!actor.moving,actor.sourceZone);
+        drawActorWalk(cx, key, actor.x, actor.y, h, justiceMotion.distance, justiceMotion.face, justiceMotion.direction);
+      if (!walked) drawStandee(cx,actor.art,actor.x,actor.y,h,t,'⚖️',actor.art==='crew-nira'?-1:justiceMotion?.face ?? 1,!!actor.moving && !reduced,actor.sourceZone);
       if(actor.bound && actor.art === justice.art){
         cx.save();cx.strokeStyle='#dfbf78';cx.lineWidth=3.5;cx.setLineDash([5,2]);
         for(const slope of [-1,1]){cx.beginPath();cx.moveTo(actor.x-h*.2,actor.y-h*(slope<0?.48:.62));cx.lineTo(actor.x+h*.2,actor.y-h*(slope<0?.62:.48));cx.stroke();}
@@ -729,20 +737,14 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   // บอสเดินมาท้าสู้; แพ้แล้วเฝ้าสะพาน ชนะแล้วไปยืนที่ท่าเรือให้รีแมตช์/เปลี่ยนโซน
   if (g.bossWalk?.kind !== 'final' && !(g.zone==='th'&&g.bossCleared?.th&&!bossGuideWaiting(g)) && !bossGuideDismissed(g) && !bossPierRetired(g) && !(justice?.art?.startsWith('zone-boss')) && (g.bossWalk || g.bossGuarding?.[g.zone] || g.bossCleared?.[g.zone])) {
     const walk = g.bossWalk;
-    const now = Date.now();
-    const walking = !!walk && now - walk.started < walk.duration;
+    const motion = walk && bossWalkMotion(walk, Date.now());
     const cleared = !walk && g.bossCleared?.[g.zone];
-    const [x, y] = walk ? bossWalkPosition(walk, now) : [SPOTS.bossPier.x, SPOTS.bossPier.y];
-    const face = walk ? bossWalkFacing(walk, now) : 1;
-    const motion = walking && actorWalkMotion(walk, t, g.zone, [x, y]);
+    const {x, y} = motion || SPOTS.bossPier;
     spot_(x, y, 92 * CHAR_SCALE_MAP * 1.12);
     at(1e5 + y, () => {
       ring(ctx, x, y, t, 32);
       const h = 92 * CHAR_SCALE_MAP * 1.12;
-      shade(x, y, h, c => {
-        if (motion?.moving && !reduced && drawVerticalWalk(c, 'zone-boss', x, y, h, motion.distance, motion.direction, g.zone)) return;
-        drawStandee(c, 'zone-boss', x, y, h, t, '👑', face, walking);
-      });
+      shade(x, y, h, c => drawBossArrival(c, x, y, h, t, g.zone, motion, reduced));
       // N1 (คุณเป้ 16 ต.ค.): ชนะแล้ว = ไม่มีป้ายดำ "คุยกับ…" บนหัว — ปุ่มเหลือง 💬 (ui.js updateBossFab) วางบนหัวแทนตอนเดินเข้าใกล้
       if (!cleared) tag(ctx, x, y - 92 * CHAR_SCALE_MAP * 1.12 - 15, t,
           [walk ? `${g.zoneDef().bossName}เดินมาท้าสู้` : `${g.zoneDef().bossName}เฝ้าสะพาน`, '#f7c371']);
@@ -919,17 +921,18 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   // ตัดสินจากตำแหน่ง x (คงที่แม้ตัวก่อนหน้าถูกปราบไปแล้ว) · ตัดคำว่า "รอ" ออก (ป้ายสีเทา = ยังไม่ถึงคิว)
   for (const a of finalEventActors(g)) {
     const walk = a.id === 'boss' && g.bossWalk?.kind === 'final' ? g.bossWalk : null;
-    const now = Date.now();
-    const [x, y] = walk ? bossWalkPosition(walk, now) : [a.x, a.y];
-    const walking = !!walk && now - walk.started < walk.duration;
-    const face = walk ? bossWalkFacing(walk, now) : 1;
+    const motion = walk && bossWalkMotion(walk, Date.now());
+    const {x, y} = motion || a;
     at(y, () => {
       const arrival = g.finalEventState();
       if (arrival.presentation === 'warp') {
         ctx.save(); drawArrivalWarp(ctx, a, arrival.warpElapsed || 0);
         ctx.globalAlpha = Math.min(1, (arrival.warpElapsed || 0) / 900);
       }
-      shade(x, y, 78 * CHAR_SCALE_MAP, c => drawStandee(c, a.art, x, y, 78 * CHAR_SCALE_MAP, t, a.reinforcement ? '🛡️' : '⚔️', face, walking, a.sourceZone));
+      const h = 78 * CHAR_SCALE_MAP;
+      shade(x, y, h, c => motion
+        ? drawBossArrival(c, x, y, h, t, g.zone, motion, reduced)
+        : drawStandee(c, a.art, x, y, h, t, a.reinforcement ? '🛡️' : '⚔️', 1, false, a.sourceZone));
       const above = !a.reinforcement && Math.round((x - 1110) / 80) % 2 === 1;
       mapName(ctx, `${a.name}${a.reinforcement || !a.enabled ? '' : ' · พร้อมสู้'}`, x, above ? y - 78 * CHAR_SCALE_MAP - 6 : y + 10, a.enabled ? '#f7c371' : '#ddd');
       if (arrival.presentation === 'warp') ctx.restore();

@@ -54,6 +54,11 @@ test('canvas crops the selected frame and keeps the feet fixed when facing eithe
   calls.length = 0;
   assert.equal(drawYamaSword(ctx,'west',100,200,swordSheet('west').bodyHeight,260,-1,'cane'),true);
   assert.deepEqual(calls[2],['draw',2560,0,640,640,-240,-570,640,640]);
+  for (const style of ['th','asia','west','cyberhell']) {
+    calls.length = 0;
+    assert.ok(drawYamaSword(ctx,style,100,200,swordSheet(style).bodyHeight,260,1,'kusanagi'));
+    assert.deepEqual(calls[2],['draw',2560,0,640,640,-240,-570,640,640]);
+  }
 });
 test('sword training accepts each note once and exposes the next note', () => {
   const e=createTrainingGame('dab',1),notes=e.view().notes;

@@ -11,7 +11,12 @@ export const Z4_ART_KEY = /^col-s(10|[1-9])(-profile)?$/;   // sprites / profile
 
 /** the ten bouts: name / pre / win / move are Rae's {th,en}; `kind` of the move decides group or single (Rae's proposals where she gave one: Gaze of Stone, Broadside, Annihilation Beam, Roaring Hammer = group; the rest single) */
 const EXTRA = {
-  3:{ winAdd:L2('นิรา: "ท่านคะ ดิฉันขอบันทึกว่านายขนมต้มไหว้ผู้ชนะก่อนลงจากเวทีค่ะ"', 'Nira: "I note for the record that Nai Khanom Tom paid his respects to the victor before leaving the stage, sir."') },
+  3:{ winAdd:L2(
+    "นิรา: \"ท่านคะ ดิฉันขอบันทึกว่านายขนมต้มไหว้ผู้ชนะก่อนลงจากเวทีค่ะ\"\nบรรยาย: นายขนมต้มปลดผ้าประเจียดสีแดงทองที่พันต้นแขน ยื่นให้ยมบาทน้อยด้วยสองมือ\nนายขนมต้ม: \"รับผ้าผืนนี้ไว้เถิดท่าน ฝีมือฝึกกันได้ แต่ใจที่เคารพคู่ต่อสู้นั้นหายาก\"\nยมบาทน้อย: \"ผมรับไว้ด้วยความเคารพครับ\"",
+    "Nira: \"I note for the record that Nai Khanom Tom paid his respects to the victor before leaving the stage, sir.\"\nNarration: Nai Khanom Tom unties the red-and-gold prajiad from his upper arm and holds it out to Yama with both hands.\nNai Khanom Tom: \"Take this cloth, sir. Skill can be trained, but a heart that respects its opponent is hard to find.\"\nYama: \"I accept it with respect.\"") },
+  5:{ winAdd:L2(
+    "บรรยาย: เมดูซาหยิบกระจกกรอบทองลายงูบานเล็กออกจากชายเสื้อ ยื่นให้ยมบาทน้อย ประกายเงินน้ำเงินในดวงตาของเธอจางลงเหลือเพียงแสงอ่อน\nเมดูซา: \"ข้าให้ท่านเก็บกระจกบานนี้ไว้ ข้าอยากจำวันนี้ วันที่มีคนมองข้าแล้วไม่หันหนี\"\nยมบาทน้อย: \"ผมจะเก็บไว้อย่างดีครับ\"",
+    "Narration: Medusa draws a small gold-framed mirror with a serpent pattern from the fold of her robe and holds it out to Yama. The silver-blue glow in her eyes dims to a soft light.\nMedusa: \"I give you this mirror to keep. I want to remember this day, the day someone looked at me and did not turn away.\"\nYama: \"I will keep it well.\"") },
   7:{ winAdd:L2('HOME-67: "ผมเดาว่าเขาไม่ใช่เหยื่อและไม่ใช่ผู้ร้ายครับ เขาเป็นแขกที่ผ่านมาแล้วไม่มีใครส่งกลับบ้าน"', 'HOME-67: "I guess he is neither victim nor villain. He is a guest who passed through and was never sent home."') },
 };
 const GROUP = new Set([5, 6, 7, 9]);

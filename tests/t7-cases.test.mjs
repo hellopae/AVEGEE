@@ -21,6 +21,7 @@ const opened = g => { g.zoneEvents.west = { westHypnotized:'cleared', westVampir
 
 test('positions: case 3 / 7 / 12, no other story case in the way; the cases are in the Zone 3 pool and carry Rae\'s English', () => {
   assert.deepEqual(Z3_STORY_CASES.map(r => [r.k, r.after + 1]), [['redhood', 3], ['lokipriest', 7], ['gingerwitch', 12]]);
+  assert.ok(!CASES_BY_ZONE.west.some(c => c.k === 'orochiman'), 'the archived ferryman stays out of the western pool');
   const pool = CASES_BY_ZONE.west; for (const k of ['redhood', 'lokipriest', 'gingerwitch']) { const c = pool.find(x => x.k === k); assert.ok(c, k); assert.ok(c.story && c.zone === 'west' && !c.quest); for (const f of ['en_name', 'en_who', 'en_face', 'en_line', 'en_reward', 'en_fail', 'en_secret']) assert.ok(c[f], `${k}.${f}`);
     for (const list of ['seen', 'hidden', 'merits']) for (const x of c[list]) assert.ok(x.en, `${k}.${list} has English`); for (const cl of c.claims) assert.ok(cl.en, `${k} claim has English`); }
 });

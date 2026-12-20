@@ -113,18 +113,18 @@ export const STORY_SCEN = {
   // [ชื่อ, โซน, สถานะผู้เล่น, เริ่มศึก]
   'th borderBoss':      ['th', STATE.th, g => { set(g, 'th', { prisonBreak:'cleared', devaTest:'cleared', frontierBreach:'cleared', thBorderBoss:'pending' }); return g.startZoneEvent('thBorderBoss'); }],
   'asia rageBreach':    ['asia', STATE.asia, g => { set(g, 'asia', { asiaPrisonFire:'cleared', asiaDevaTest:'cleared', asiaRageBreach:'pending' }, 6); return g.startZoneEvent('asiaRageBreach'); }],
-  'asia zoneBoss':      ['asia', { ...STATE.asia, abilities:[...STATE.asia.abilities, 'rage'] }, g => { set(g, 'asia', { asiaPrisonFire:'cleared', asiaDevaTest:'cleared', asiaRageBreach:'cleared' }); const b = g.startZoneBoss(); g.startBossFight(); return b; }],
+  'asia zoneBoss':      ['asia', { ...STATE.asia, abilities:[...STATE.asia.abilities, 'rage'] }, g => { set(g, 'asia', Object.fromEntries(ZONE_EVENTS.asia.map(ev => [ev.k,'cleared']))); g.bossGuarding.asia = true; const b = g.startZoneBoss('alert'); g.startBossFight(); return b; }],
   'west vampireBreach': ['west', STATE.west, g => { set(g, 'west', { westHypnotized:'cleared', westVampireBreach:'pending' }, 3); return g.startZoneEvent('westVampireBreach'); }],
   'west devaTest':      ['west', STATE.west, g => { set(g, 'west', { westHypnotized:'cleared', westVampireBreach:'cleared', westDevaTest:'pending' }, 7); return g.startZoneEvent('westDevaTest'); }],
-  'west zoneBoss':      ['west', STATE.west, g => { set(g, 'west', { westHypnotized:'cleared', westVampireBreach:'cleared', westDevaTest:'cleared' }); const b = g.startZoneBoss(); g.startBossFight(); return b; }],
+  'west zoneBoss':      ['west', STATE.west, g => { set(g, 'west', Object.fromEntries(ZONE_EVENTS.west.map(ev => [ev.k,'cleared']))); g.bossGuarding.west = true; const b = g.startZoneBoss('alert'); g.startBossFight(); return b; }],
   'cyber rescue':       ['cyberhell', STATE.cyberhell, g => { set(g, 'cyberhell', { cyberRescue:'pending' }, 0); return g.startZoneEvent('cyberRescue'); }],
   'cyber breach':       ['cyberhell', STATE.cyberhell, g => { set(g, 'cyberhell', { cyberRescue:'cleared', cyberBreach:'pending' }, 5); return g.startZoneEvent('cyberBreach'); }],
   'cyber final minion:1': ['cyberhell', STATE.cyberhell, g => finalStart(g, 'minion:1')],
   'cyber final boss':   ['cyberhell', STATE.cyberhell, g => finalStart(g, 'boss')],
 };
 function finalStart(g, id) {
-  set(g, 'cyberhell', { cyberRescue:'cleared', cyberBreach:'cleared' }); g.refreshZoneEvents();
-  g.finalEvent = { version:1, migrationVersion:1, phase:'staging', minionsCleared:id.startsWith('minion:') ? +id.split(':')[1] - 1 : 4,
+  set(g, 'cyberhell', { cyberRescue:'cleared', cyberBreach:'cleared', cyberSignal:'cleared', signalClose:'cleared' }); g.refreshZoneEvents();
+  g.finalEvent = { version:1, migrationVersion:3, openSeen:true, warpDone:true, approachSeen:true, advanceSeen:true, controlSeen:true, duelSeen:true, phase:id==='boss'?'bossReady':'staging', minionsCleared:id.startsWith('minion:') ? +id.split(':')[1] - 1 : 3,
     rulersCleared:id === 'boss' ? ['th', 'asia', 'west', 'cyberhell'] : [], rewardLedger:{}, pendingReward:null, activeEncounter:null, reinforcementsSeen:true };
   return g.startFinalEncounter(id);
 }
@@ -141,6 +141,7 @@ export function runStory(name, runs, weapon, seed = 7700) {
 }
 /** ผู้เล่นได้อาวุธ w แล้วเจอศึกที่ตามมา — เทียบอัตราชนะก่อน/หลัง */
 export const WEAPON_NEXT = {
+  fafuen: ['th borderBoss', 'asia rageBreach', 'asia zoneBoss'],
   fang:   ['th borderBoss', 'asia rageBreach', 'asia zoneBoss'],
   chain:  ['asia zoneBoss', 'west vampireBreach', 'west devaTest', 'west zoneBoss'],
   cane:   ['west zoneBoss', 'cyber rescue', 'cyber breach'],

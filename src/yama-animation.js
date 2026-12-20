@@ -1,3 +1,4 @@
+import { eventWeaponSuffix } from './data.js';
 import { revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
 import {YAMA_POSES} from './yama-pose-assets.js';
 import {yamaFit} from './yama-fit.js';
@@ -29,7 +30,14 @@ function imageRecord(src) {
 const ready = rec => rec?.im.complete && rec.im.naturalWidth ? rec.im : null;
 const loaded = src => ready(imageRecord(src));
 const poses = style => YAMA_POSES[yamaAnimationStyle(style)];
-export const yamaPoseSrc = (style, kind) => poses(style)[kind].src;
+export function yamaPoseSrc(style, kind, weapon = null) {
+  const src = poses(style)[kind].src;
+  return kind === 'combat' ? src.replace('.webp', eventWeaponSuffix(weapon) + '.webp') : src;
+}
+function combatRecord(style, weapon) {
+  const record = imageRecord(yamaPoseSrc(style, 'combat', weapon));
+  return record?.failed && eventWeaponSuffix(weapon) ? imageRecord(poses(style).combat.src) : record;
+}
 
 function drawPart(ctx, im, part) {
   const [sx,sy,sw,sh,x,y,w,h,dx=0,dy=0,deg=0] = part;
@@ -122,10 +130,10 @@ export function drawYamaBook(ctx,style,x,y,h,distance,direction,moving,now=perfo
 }
 /** Frames are redrawn poses; keep one scale and foot anchor, with no breathing deformation. */
 export const swordIdleFrame = elapsed => animationFrame(elapsed,durations.sword);
-export function drawYamaSwordIdle(ctx,style,x,y,h,elapsed=performance.now(),face=1) {
+export function drawYamaSwordIdle(ctx,style,x,y,h,elapsed=performance.now(),face=1,weapon=null) {
   style=yamaAnimationStyle(style);
   const frame=swordIdleFrame(elapsed);
-  const combat=poses(style).combat, record=imageRecord(combat.src), image=ready(record);
+  const combat=poses(style).combat, record=combatRecord(style,weapon), image=ready(record);
   if (image) {
     drawPose(ctx,image,[combat.clips.idle[frame]],x,y,h,face);
     return true;
@@ -140,8 +148,8 @@ export function drawYamaSwordIdle(ctx,style,x,y,h,elapsed=performance.now(),face
 export function yamaHurtFrame(elapsed) {
   return animationFrame(Math.min(elapsed,549),durations.hurt);
 }
-export function drawYamaHurt(ctx,style,x,y,h,elapsed,face=1) {
-  const combat=poses(style).combat, im=loaded(combat.src);
+export function drawYamaHurt(ctx,style,x,y,h,elapsed,face=1,weapon=null) {
+  const combat=poses(style).combat, im=ready(combatRecord(style,weapon));
   if (!im) return false;
   drawPose(ctx,im,[combat.clips.hurt[yamaHurtFrame(elapsed)]],x,y,h,face);
   return true;
