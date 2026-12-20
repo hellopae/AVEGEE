@@ -46,7 +46,7 @@ import {canteenState,prepareCooks,stepCanteen,orderRice,cancelRice,feedActor,ord
 import {HISTORY_VERSION,syncHistory,noteBattleHistory,headId} from './history-unlock.js';
 import {initializeBossJustice,queueBossJustice,bossJusticeCase,bossJusticeActive,bossJusticePending,completeBossJusticeStory,advanceBossJustice,reconcileArenaDocket} from './boss-justice.js';
 import {PLERNG_WARRANT_FOOD,spiritTrait,lockSoulTrait,keeperRole,hiddenIssues,revealOneIssue,justiceCorrect,keeperWorkPlan,KAN_SUPPORT} from './interrogation.js';
-import {normalizeWorkers,feedWorker,restWorkerAtTea,zoneWorkers,workerHireWhy,hireWorker,setWorkerMode,setWorkerServeTarget,dismissWorker,stepWorkers,advanceWorkers,workerSupervisionMultiplier,assignWorkerEscort,advanceWorkerEscort,releaseWorkerEscort,workerDiscs} from './workers.js';
+import {freeConstructionWorker,clearFinishedBuildJobs,normalizeWorkers,feedWorker,restWorkerAtTea,zoneWorkers,workerHireWhy,hireWorker,setWorkerMode,setWorkerServeTarget,dismissWorker,stepWorkers,advanceWorkers,workerSupervisionMultiplier,assignWorkerEscort,advanceWorkerEscort,releaseWorkerEscort,workerDiscs} from './workers.js';
 import {initializeBossGuides,bossGuideState,bossGuideWaiting,bossGuideFollowing,bossGuideDismissed,bossGuideCombatant,recordBossGuideWin,queueBossGuideStory,completeBossGuideStory} from './boss-guides.js';
 import {dungeonBackground} from './dungeon-art.js';
 import {themeBackground} from './theme-assets.js';
@@ -383,6 +383,13 @@ function migrateZ1Events(g, d) {
   }
   if (active && g.devaVisits?.th) g.revealDevaSoul(null);
   if (active) g.refreshZoneEvents('th');
+}
+
+// EV4: page 3 already reveals the code. Preserve both flags and consume any old pending popup without saving mid-restore.
+function recordSitaClue(g) {
+  g.notices = g.notices.filter(id => id !== 'sita-phantom');
+  g.storySeen['notice:sita-phantom'] = true;
+  if (!(g.journalNotes ||= []).includes(SITA.journal)) g.journalNotes.push(SITA.journal);
 }
 
 function mkCaseSoul(c) {
@@ -831,11 +838,11 @@ const API = {
     this.queueBuildOpenNotices(previouslyLocked);
   },
 
-  /** Z1-EVENTS notice windows (case 5 nurse ledger, case 12 Sita arrival / Hanuman / PHANTOM-404). Persisted, shown once each by ui.js. */
+  /** Z1-EVENTS notice windows (case 5 nurse ledger, case 12 Sita arrival / Hanuman). Persisted, shown once each by ui.js. */
   queueNotice(id) { if (!this.notices.includes(id) && !this.storySeen[`notice:${id}`]) this.notices.push(id); },
   ackNotice(id) {
     this.notices = this.notices.filter(n => n !== id); this.storySeen[`notice:${id}`] = true;
-    if (id === 'sita-phantom' && !(this.journalNotes ||= []).includes(SITA.journal)) this.journalNotes.push(SITA.journal);
+    if (id === 'sita-phantom') recordSitaClue(this);
     if (id === 'z2-ape-phantom' && !(this.journalNotes ||= []).includes(Z2_JOURNAL.phantom2)) this.journalNotes.push(Z2_JOURNAL.phantom2);
     if (id === GATE.arriveNotice) this.queueStory('z2-guanyu-open');   // T5'/4 (NG-1): the button leads into the scene, then the fight
     if (id === Z4A_ZONE4.giftNotice) this.setOutfit(Z4A_ZONE4.outfit);   // T8a/3: "the robes change over automatically when you press Understood"
@@ -2549,15 +2556,16 @@ const API = {
         }
       }
 
-      // ทัณฑ์ต้องเดินมาถึงพื้นที่ก่อน เวลา BUILD_TIME จึงเริ่มนับจริง
+      // ช่างต้องเดินมาถึงพื้นที่ก่อน เวลา BUILD_TIME จึงเริ่มนับจริง
       if (building && Math.hypot(hx - c.x, hy - c.y) < 42) {
         const st = this.stations.find(x => x.def.k === building.k);
-        if(st?.workerWork){
+        if(st?.workerWork?.kind === 'repair'){
           if(!st.workerWork.ready&&!zoneWorkers(this).length)st.workerWork.remaining=Math.max(0,st.workerWork.remaining-Math.min(dt,120));
           if(st.workerWork.remaining<=0)st.workerWork.ready=true;
           if(st.workerWork.ready&&c.k==='taan'){st.workerWork.inspected=true;st[st.workerWork.kind+'Wait']=false;st[st.workerWork.kind]=Date.now()-1;this.log(`${c.name}ตรวจรับ${building.name}แล้ว`, 'good');}
         } else if (st?.buildWait) {
-          st.buildWait = false; st.build = Date.now() + BUILD_TIME;
+          st.buildWait = false; st.build = Date.now() + (st.workerWork?.remaining ?? BUILD_TIME);
+          st.workerWork = null;
           c.wait = 900;
           // ข้อ G คุณเป้เจอ 25 ก.ย. 2569 — "ทัณฑ์" ตรงนี้คือชื่อตัวละคร ไม่ใช่คำว่า "การลงทัณฑ์"
           // ต้องใช้ c.name (ผ่าน crewName() ให้ชื่อตามโซนอยู่แล้ว) ไม่ใช่พิมพ์ "ทัณฑ์" ตรง ๆ
@@ -2655,10 +2663,13 @@ const API = {
 
     // ---- นั่งร้านถอดออกเมื่อครบเวลา ----
     for (const st of this.stations) {
-      if (!st.build || st.buildWait || Date.now() < st.build) continue;
-      st.build = 0;st.workerWork=null;
+      if (!st.build) continue;
+      if (!st.workerWork?.ready && (st.buildWait || Date.now() < st.build)) continue;
+      st.buildWait = false;
+      st.build = 0; st.workerWork = null;
+      clearFinishedBuildJobs(this);
       const builder = this.crew.find(c => c.buildK === st.def.k);
-      if (builder) { builder.buildK = null; builder.wait = 0; builder.path = null; }
+      if (builder) { builder.buildK = null; builder.wait = 0; builder.path = builder.workTarget = null; }
       const extra = st.buildExtra ?? (this.buildExtra && this.buildExtra.k === st.def.k ? this.buildExtra.text : '');
       this.log(`🏗️ สร้าง${st.def.name}เสร็จแล้ว${extra}`, 'good');
       this.syncBlocks(true);          // นั่งร้านหายแล้ว ตัวอาคารกันทางเดินทันทีในเฟรมเดียวกัน
@@ -2669,7 +2680,7 @@ const API = {
       if (!st.repair || st.repairWait || Date.now() < st.repair) continue;
       st.repair = 0; st.fire = 0;st.workerWork=null;
       const builder = this.crew.find(c => c.buildK === st.def.k);
-      if (builder) { builder.buildK = null; builder.wait = 0; builder.path = null; }
+      if (builder) { builder.buildK = null; builder.wait = 0; builder.path = builder.workTarget = null; }
       this.log(`🔧 ซ่อม${st.def.name}เสร็จแล้ว`, 'good');
       this.onChange();
     }
@@ -5482,7 +5493,7 @@ const API = {
       }
     }
     if (next?.key === 'deva-asia') this.completeDevaArrival();
-    if (next?.key === 'sita-phantom') this.queueNotice('sita-phantom');
+    if (next?.key === 'sita-phantom') recordSitaClue(this);
     if (next?.key === 'boss-guide-th-praise') this.queueNotice(YOMATHAT.waitNotice);   // T5'/2 (NY-1): he waits at the harbor
     if (next?.key === 'boss-guide-th-welcome') this.queueNotice(YOMATHAT.joinNotice);
     if (next?.key === GATE.giftStory) { this.queueNotice(GATE.flameNotice); unlockSummoner(this, 'yomathat'); this.save(); }   // NY-4 says it, so no second "new helper" window   // T5'/5 (NY-4, D4; NY-3 is the grant receipt of boss-guides.js): he leaves the team and leaves a flame (the grant + outfit come from boss-guides.js)   // T5'/2 (NY-2): he is in the team
@@ -6161,22 +6172,18 @@ const API = {
     if (this.stations.some(s => s.def.k === k)) return false;
     if (this.buildLocked(k)) return false;            // สถานียังไม่ปลดล็อก
     const before = this.activeTags();
-    const helpers=zoneWorkers(this).length>0;
-    const worker = helpers?null:this.availableBuilder();
-    if (!helpers&&!worker) return false;
     this.coin -= def.cost;
     const st = mkStation(k, Date.now() + BUILD_TIME);
     st.buildWait = true;
     this.stations.push(st);
-    if(helpers)st.workerWork={kind:'build',remaining:BUILD_TIME,ready:false,inspected:false};
-    else {worker.at = null; worker.buildK = k; worker.path = null; worker.workTarget = null;}
+    const worker = this.assignConstruction(st);
     const opened = def.tags.filter(t => !before.includes(t)).map(t => SINS[t].name);
     const extra = k === 'tarang' ? ` — คิวรับได้ถึง ${this.queueCap()} ดวงแล้วระเบียบถึงจะเริ่มตก`
                 : k === 'krajok' ? ` — จะเติมพลังให้เองทุก ${KRAJOK.every} วาระ`
                 : opened.length  ? ` — ต่อจากนี้จะมีสำนวน "${opened.join(' · ')}" ส่งเข้าคิวด้วย` : '';
     st.buildExtra = extra;                    // แต่ละไซต์เก็บข้อความของตัวเองเมื่อสร้างพร้อมกัน
     // ใช้ชื่อช่างที่รับงานจริง ซึ่งเปลี่ยนตามโซน
-    this.log(`🏗️ สั่งสร้าง${def.name} — ${helpers?'คนงานเริ่มก่อสร้าง แล้วรอทัณฑ์ตรวจรับ':worker.name+'กำลังเดินไปเริ่มงาน'}`, 'act');
+    this.log(`🏗️ สั่งสร้าง${def.name} — ${worker ? worker.name + 'กำลังเดินไปเริ่มงาน' : 'เข้าคิวรอช่างว่าง'}`, 'act');
     return true;
   },
 
@@ -6194,19 +6201,65 @@ const API = {
   restWorkerAtTea(id) {const ok=restWorkerAtTea(this,id);if(ok){this.save();this.onChange();}return ok;},
   dismissWorker(id) { const ok=dismissWorker(this,id);if(ok){this.save();this.onChange();}return ok; },
 
-  builders() {
-    const foreman = foremanPhase(this) === 'canteen';   // FOREMAN: once the zone has workers they build and repair; Dam stays with the kitchen
-    return this.crew.filter(c => actorStanding(c) && (c.k === 'taan' || c.k === 'dam' && !foreman && !foremanStarving(this)) && !c.eatOrder && !canteenState(this).orders.some(o=>o.cook===c.k));
+  builders(forConstruction = false) {
+    // Dam can leave the kitchen desk for construction. Repair keeps its own rules.
+    const atDesk = !forConstruction && foremanPhase(this) === 'canteen';
+    return this.crew.filter(c => actorStanding(c) && (c.k === 'taan' || c.k === 'dam' && !atDesk && !foremanStarving(this)) &&
+      !c.eatOrder && !canteenState(this).orders.some(o=>o.cook===c.k));
   },
 
-  availableBuilder() {
-    return this.builders().find(c => !c.buildK && !c.at && !c.escort) || null;
+  availableBuilder(def) {
+    const free = this.builders(!!def).filter(c => !c.buildK && !c.at && !c.escort && !c.cook && !c.mealSeq && (!def || !c.fm));
+    if (def) {
+      const distance = c => Math.hypot((c.x ?? c.hx) - def.x, (c.y ?? c.hy) - def.y);
+      free.sort((a,b) => distance(a) - distance(b));
+    }
+    return free[0] || null;
   },
 
-  // Older saves did not keep a worker at the site. Preserve saved owners first.
+  constructionBuilder(def) {
+    return freeConstructionWorker(this) || this.availableBuilder(def);
+  },
+
+  assignConstruction(st) {
+    const worker = this.constructionBuilder(st.def);
+    if (!worker) return null; // buildWait keeps the paid order in station order, including across reloads
+    st.arrivalElapsed = 0;
+    worker.path = null;
+    if (worker.k) {
+      worker.buildK = st.def.k;
+      worker.workTarget = null;
+    } else {
+      st.workerWork ??= {kind:'build',remaining:BUILD_TIME,ready:false};
+      worker.job = {kind:'build',station:st.def.k};
+      worker.arrived = false;
+      worker.pathRetry = 0;
+    }
+    return worker;
+  },
+
   restoreBuilders() {
-    for (const st of this.stations.filter(s => s.build || s.repair)) {
-      if (this.crew.some(c => c.buildK === st.def.k)) continue;
+    // A removed/cancelled site or an old inspection save must not keep a crew member busy.
+    for (const c of this.crew) {
+      if (!c.buildK) continue;
+      const st = this.stations.find(s => s.def.k === c.buildK);
+      if (st?.repair || st?.build && !st.workerWork?.ready) continue;
+      c.buildK = c.path = c.workTarget = null;
+      c.wait = 0;
+    }
+    clearFinishedBuildJobs(this);
+    for (const st of this.stations) {
+      if (!st.build && !st.repair || this.crew.some(c => c.buildK === st.def.k)) continue;
+      if (st.build) {
+        if (st.workerWork?.ready || zoneWorkers(this).some(w => w.job?.kind === 'build' && w.job.station === st.def.k)) continue;
+        if (st.buildWait) this.assignConstruction(st);
+        else {
+          // Legacy saves could lose the owner after arrival. Preserve the running deadline.
+          const c = this.availableBuilder(st.def);
+          if (c) c.buildK = st.def.k;
+        }
+        continue;
+      }
       if(st.workerWork&&!st.workerWork.ready&&zoneWorkers(this).length)continue;
       const worker = st.workerWork?this.builders().find(c=>c.k==='taan'&&!c.buildK&&!c.at&&!c.escort):this.availableBuilder();
       if (worker) worker.buildK = st.def.k;
@@ -6787,6 +6840,7 @@ API.restore = function (d) {
   this.storyCaseDone = { ...(d.storyCaseDone || {}) }; this.notices = [...(d.notices || [])];
   this.kinSeen = { ...(d.kinSeen || {}) }; this.kinDone = structuredClone(d.kinDone || {}); this.apeVerdict = d.apeVerdict || null;
   this.journalNotes = [...(d.journalNotes || [])]; this.sitaChoice = SITA_OLD_CHOICE[d.sitaChoice] || d.sitaChoice || null; this.wanthongPath = d.wanthongPath || null; this.guanyuEarned = !!d.guanyuEarned; this.home67 = d.home67 || null; this.lupin = d.lupin ? { ...d.lupin } : null; this.home67Joined = !!d.home67Joined; this.boatman = d.boatman || null; ensureBoatman(this); this.guardReserve = d.guardReserve || null;
+  if (this.notices.includes('sita-phantom')) recordSitaClue(this);
   migrateZ1Events(this, d);
   // T4: Magic Lamp state. A save from before it has none; one that already passed Sita's case gets the lamp it would have been given (and the window that says so)
   this.magic = d.magic ? structuredClone(d.magic) : freshMagic(); ensureMagic(this);

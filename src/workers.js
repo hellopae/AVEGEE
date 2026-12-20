@@ -99,7 +99,28 @@ export function dismissWorker(g,id) {
 const stationOf=(g,w)=>g.stations.find(st=>st.def.k===w.job?.station);
 const keeper=(g,st)=>g.crewOf(st?.crewK);
 function repairReady(g,st) {return !!st?.repair&&(st.workerWork?!st.workerWork.ready:g.crew.some(c=>actorStanding(c)&&['taan','dam'].includes(c.k)&&c.buildK===st.def.k));}
-function buildReady(g,st) { return !!st?.build&&(st.workerWork?!st.workerWork.ready:g.crew.some(c=>actorStanding(c)&&['taan','dam'].includes(c.k)&&c.buildK===st.def.k)); }
+function buildReady(g,st) {
+  if (!st?.build) return false;
+  const owner = g.crew.find(c => c.buildK === st.def.k);
+  // Existing assistance bonus for a crew member already working on site.
+  if (!st.workerWork) return !st.buildWait && actorStanding(owner);
+  return !owner && !st.workerWork.ready;
+}
+
+// A new auto gathering trip is interruptible until collection starts. Never drop a load.
+export function freeConstructionWorker(g) {
+  return zoneWorkers(g).find(w => w.mode==='auto' && !w.cargo && !w.teaRest && !w.eatOrder && !w.mealSeq &&
+    !w.recovering && !w.supplyRest && w.stamina>0 && (w.morale??100)>0 && g.food>=WORKER_RULES.food &&
+    (w.workTicks<WORKER_RULES.wageEvery || g.coin>=WORKER_RULES.wage) &&
+    (!w.job || w.job.kind==='gather' && w.job.phase==='collect' && !w.job.worked));
+}
+
+export function clearFinishedBuildJobs(g) {
+  for (const w of zoneWorkers(g)) {
+    if (w.job?.kind==='build' && !buildReady(g,stationOf(g,w))) cancelJob(g,w);
+  }
+}
+
 function superviseReady(g,st) {
   const c=keeper(g,st);
   return !!st&&!st.build&&!st.repair&&st.fire<MOB.burnMax&&st.slots.some(slot=>!slot.pendingUntil||Date.now()>=slot.pendingUntil)&&actorStanding(c)&&!c.self&&!c.escort;
@@ -116,7 +137,7 @@ function availableStationJob(g,kind) {
   if(!['build','repair','supervise'].includes(kind))return null;
   for(const st of g.stations.slice().sort((a,b)=>a.def.k.localeCompare(b.def.k))) {
     const occupied=zoneWorkers(g).filter(x=>x.job?.kind===kind&&x.job.station===st.def.k).length;
-    if(occupied>=WORKER_RULES.perStation||!(kind==='repair'?repairReady(g,st):kind==='build'?buildReady(g,st):superviseReady(g,st)))continue;
+    if(occupied>=(kind==='build' && st.workerWork ? 1 : WORKER_RULES.perStation)||!(kind==='repair'?repairReady(g,st):kind==='build'?buildReady(g,st):superviseReady(g,st)))continue;
     return {kind,station:st.def.k};
   }
   return null;

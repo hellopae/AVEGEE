@@ -126,7 +126,6 @@ export const SITA = Object.freeze({
     hanuman:{ title:'หนุมานลงมาแล้ว', text:'ทหารเอกของพระรามลงมารับพระนางกลับ ไม่ว่าท่านจะตัดสินอย่างไร เขาไม่ใช่ศัตรู แต่ต้องการเห็นว่าท่านปกป้องพระนางได้จริง', button:'รับมือ',
       en:{ title:'Hanuman Has Descended', text:'Rama\'s chief warrior has come to take her home, whatever you ruled. He is no enemy, but he wants to see that you can truly protect her.', button:'Face him' } },
     win:{ title:'หนุมานยอมรับ', text:'ท่านผ่านการทดสอบของหนุมาน พระนางยังปลอดภัย', button:'ต่อ' },
-    phantom:{ title:'พบรหัสผู้แก้ที่ไม่มีในทะเบียน', text:'นิราพบว่าแฟ้มของนางสีดาถูกแก้จากด้านนอก รหัสผู้แก้คือ [PHANTOM-404] เพิ่มบันทึกลงสมุดแล้ว', button:'ดูบันทึก' },
   }),
   journal:'PHANTOM-404: แฟ้มนางสีดาถูกแก้โดยผู้ไม่อยู่ในทะเบียนสาขาใด วิญญาณยังไม่ถึงกำหนดแต่ถูกเรียกลงมา นิราจะตรวจแฟ้มเก่าย้อนหลังต่อ',
   banner:'ศึกปกป้องพระนาง · ท่านหนุมาน',
@@ -211,7 +210,6 @@ export const NOTICES = Object.freeze({
   // Case 5 — the owner's own sentence (spec 13 Nov 2026)
   'nurse-ledger':{ title:'คดีพยาบาลห้องฉุกเฉิน', text:'ลายมือในแฟ้มต้นทางที่สลับเลขเป็นของเพื่อนร่วมโต๊ะเดิมของนิรา', button:'รับทราบ', art:DEDICATED_SPIRIT_ART['soul-nurse'] },
   'sita-arrive':{ ...SITA.notices.arrive, art:SITA.art.portrait },
-  'sita-phantom':{ ...SITA.notices.phantom, detail:SITA.journal, art:SITA.art.phantom },
   ...lampNotices(),
   ...WANTHONG_NOTICES,
   ...YOMATHAT_NOTICES,
@@ -236,7 +234,7 @@ export const NOTICES = Object.freeze({
   'lamp-helper-liangang':HARBOR_FLAME_NOTICE,   // T6/4 (NL-4): Lian Gang's own window instead of the generic one
 });
 
-const page = (image, title, line) => ({ image, title, line, fallback:'📜' });
+const page = (image, title, line, en) => ({ image, title, line, fallback:'📜', ...(en && { en }) });
 /** Story pages of the beat. Pictures are Codex slots (16:9); until they exist the comic shows its normal "no picture" fallback. */
 /** A5: the Hanuman-descends scene exists in three versions, one per verdict - the first narration line and Yama's first line change, the rest is shared. */
 const OPEN_BY_CHOICE = Object.freeze({
@@ -286,37 +284,57 @@ const returnStory = k => ({ title:'ส่งพระนางกลับ', pag
 export const SITA_STORIES = {
   ...Object.fromEntries(SITA_CHOICE_KEYS.map(k => [`sita-hanuman-open-${k}`, openStory(k)])),
   // A6 · e2: Sita tells Hanuman to stop, he accepts and bows (the picture is a Codex slot: cut-hanuman-yields-th stands in)
-  'sita-hanuman-win':{ title:'หนุมานยอมรับ', pages:[
+  'sita-hanuman-win':{ title:'หนุมานยอมรับ', en:{ title:'Hanuman Yields' }, pages:[
     page(SITA.art.yield, 'พอเถิดหนุมาน',
       'บรรยาย: หนุมานตั้งท่าจะพุ่งเข้าใส่อีกครั้ง นางสีดาก้าวออกมายืนคั่นกลาง ยกมือขึ้นเบา ๆ\n'
       + 'นางสีดา: "พอเถิดหนุมาน ท่านทำเพื่อหม่อมฉันมาตลอด หม่อมฉันขอบใจเจ้าค่ะ แต่ผู้ที่ยืนอยู่ตรงหน้าท่านไม่ใช่ศัตรูของหม่อมฉัน โปรดหยุดมือเถิด"\n'
-      + 'หนุมาน: "ข้าน้อมรับคำของพระนาง ข้าผิดเองที่ใจร้อน"'),
+      + 'หนุมาน: "ข้าน้อมรับคำของพระนาง ข้าผิดเองที่ใจร้อน"',
+      { title:'Enough, Hanuman', line:
+        'Hanuman braces to charge again. Sita steps between them and gently raises a hand.\n'
+        + 'Sita: "Enough, Hanuman. You have always stood by me, and I am grateful. But the man before you is no enemy of mine. Please stay your hand."\n'
+        + 'Hanuman: "As you command, my lady. I was wrong to act in haste."' }),
     page(SITA.art.yield, 'ขออภัย',
       'บรรยาย: หนุมานลดมือลง ถอยหนึ่งก้าว แล้วก้มศีรษะต่ำ ประนมมือขอโทษยมบาทน้อยและทุกคนบนแท่นตัดสิน\n'
-      + 'หนุมาน: "ขออภัยท่านยมบาทน้อย ข้ายกมือใส่ผู้ที่ปกป้องพระนาง ข้าไม่ควรเลย ข้าขอโทษ"'),
+      + 'หนุมาน: "ขออภัยท่านยมบาทน้อย ที่ข้าล่วงเกินท่าน ข้าขอโทษ"',
+      { title:'My Apologies', line:'Hanuman lowers his hands, steps back and bows deeply, pressing his palms together before Yama and everyone on the dais.\nHanuman: "Forgive me, Lord Yama, for wronging you. I am sorry."' }),
   ]},
   // R2 A 3.3 (G14): Sita gives the lamp. Page 1 may be cut by the owner if it repeats the thanks of `sita-return` (Rae 3.1). Picture = Codex slot (cut-hanuman-yields-th stands in).
-  'sita-lamp':{ title:'ประทีปของพระนาง', pages:[
+  'sita-lamp':{ title:'ประทีปของพระนาง', en:{ title:'Sita’s Lamp' }, pages:[
     page(SITA.art.lamp, 'สิ่งเดียวที่หม่อมฉันมี',
       'บรรยาย: แสงสุดท้ายของเหตุการณ์เหนือแท่นตัดสินจางลง นางสีดาเดินมาหยุดตรงหน้าแท่น ในมือถือตะเกียงทองดวงเล็กที่ฐานเป็นกลีบบัว ไส้ตะเกียงยังไม่มีเปลว\n'
-      + 'นางสีดา: "ท่านยมบาทน้อย หม่อมฉันไม่ได้นำสิ่งใดมาด้วยนอกจากประทีปดวงนี้ ท่านไม่ตัดสินจากบัญชีเพียงอย่างเดียว และยอมให้หม่อมฉันรอจนเห็นความจริง หม่อมฉันไม่มีสิ่งใดตอบแทนได้เท่าไร ขอท่านรับสิ่งนี้ไว้เจ้าค่ะ"'),
+      + 'นางสีดา: "ท่านยมบาทน้อย หม่อมฉันไม่ได้นำสิ่งใดมาด้วยนอกจากประทีปดวงนี้ ท่านไม่ตัดสินจากบัญชีเพียงอย่างเดียว และยอมให้หม่อมฉันรอจนเห็นความจริง หม่อมฉันไม่มีสิ่งใดตอบแทนได้เท่าไร ขอท่านรับสิ่งนี้ไว้เจ้าค่ะ"',
+      { title:'All I Have', line:
+        'The last glow above the dais fades. Sita approaches with a small golden lamp cradled in her hands. Its base is shaped like lotus petals. The wick is unlit.\n'
+        + 'Sita: "Lord Yama, I brought nothing with me but this lamp. You looked beyond the ledger and let me wait until the truth came to light. I have little to offer in return. Please accept this."' }),
     page(SITA.art.lamp, 'ไฟของผู้ที่ยอมรับ',
       'นางสีดา: "ประทีปดวงนี้หม่อมฉันจุดทุกค่ำตลอดวันที่หม่อมฉันรอคอย ไฟของมันไม่จุดด้วยไม้ขีดหรือน้ำมัน มันจุดติดเมื่อมีผู้ที่ยอมรับผู้ถือ ฝากไฟของเขาไว้ ท่านหนุมานเป็นผู้แรกที่ยอมรับท่านต่อหน้าหม่อมฉัน"\n'
       + 'หนุมาน: "พระนาง ข้ายินดี"\n'
-      + 'บรรยาย: หนุมานคุกเข่าลงข้างหนึ่ง ประนมมือเหนือไส้ตะเกียง เปลวสีทองไหลจากระหว่างฝ่ามือลงมาจุดไส้ตะเกียงที่ว่างอยู่ เปลวสั่นครั้งเดียวแล้วนิ่ง'),
+      + 'บรรยาย: หนุมานคุกเข่าลงข้างหนึ่ง ประนมมือเหนือไส้ตะเกียง เปลวสีทองไหลจากระหว่างฝ่ามือลงมาจุดไส้ตะเกียงที่ว่างอยู่ เปลวสั่นครั้งเดียวแล้วนิ่ง',
+      { title:'A Flame of Trust', line:
+        'Sita: "I lit this lamp every evening as I waited. It needs neither a match nor oil. It burns when those who believe in its bearer entrust their flames to it. Hanuman was the first to acknowledge you before me."\n'
+        + 'Hanuman: "My lady, I would be honored."\n'
+        + 'Hanuman kneels on one knee and presses his palms together above the wick. A golden flame flows from between his hands and lights it. The flame flickers once, then steadies.' }),
     page(SITA.art.lamp, 'เรียกข้าเมื่อต้องการ',
-      'หนุมาน: "ท่านยมบาทน้อย ข้ายกมือใส่ท่านเมื่อครู่ ข้าไม่ลืม แต่ท่านไม่ถือโทษ เมื่อใดที่ท่านจุดตะเกียงนี้แล้วเรียกชื่อข้า ข้าจะมาช่วยท่านปกป้องผู้ที่ท่านต้องปกป้อง แต่ไฟของข้ามีจำกัด จงใช้ให้คุ้ม"\n'
+      'หนุมาน: "ท่านยมบาทน้อย ที่ข้าล่วงเกินเมื่อครู่ แต่ท่านไม่ถือโทษ เมื่อใดที่ท่านจุดตะเกียงนี้แล้วเรียกชื่อข้า ข้าจะมาช่วยท่านปกป้องผู้ที่ท่านต้องปกป้อง แต่ไฟของข้ามีจำกัด จงใช้ให้คุ้ม"\n'
       + 'นางสีดา: "ไฟของใครที่ฝากไว้ จะดับเมื่อผู้ถือทิ้งสิ่งที่เขายอมรับ หม่อมฉันเชื่อว่าท่านไม่ทิ้งเจ้าค่ะ"\n'
       + 'ยมบาทน้อย: "ผมรับไว้ด้วยความเคารพครับ และจะใช้อย่างระวัง"\n'
-      + 'บรรยาย: ยามารับตะเกียงจากสองมือของนางสีดา ไส้ตะเกียงอุ่นขึ้นเล็กน้อยในมือเขา เหมือนมีใครหายใจอยู่ข้างใน'),
+      + 'บรรยาย: ยามารับตะเกียงจากสองมือของนางสีดา ไส้ตะเกียงอุ่นขึ้นเล็กน้อยในมือเขา เหมือนมีใครหายใจอยู่ข้างใน',
+      { title:'Call Me When You Need Me', line:
+        'Hanuman: "Lord Yama, I wronged you just now, yet you bear me no grudge. Whenever you light this lamp and call my name, I will help you protect those in your care. My flame is limited. Use it wisely."\n'
+        + 'Sita: "Each flame entrusted to you will go out if you abandon what its giver saw in you. I trust you never will."\n'
+        + 'Yama: "I accept it with respect. I will use it with care."\n'
+        + 'Yama takes the lamp from Sita’s hands. The wick grows a little warmer, as if someone were breathing inside.' }),
   ]},
-  // R2 A 2.5: Kan explains the lamp the first time Yama comes to the Mirror Tower after receiving it (ui.js openStation). Nira's last line may be cut without touching the plot.
-  'z1-kan-lamp':{ title:'แสงที่เติมได้', pages:[
+  // R2 A 2.5: Kan explains the lamp the first time Yama comes to the Mirror Tower after receiving it (ui.js openStation).
+  'z1-kan-lamp':{ title:'แสงที่เติมได้', en:{ title:'A Light Restored' }, pages:[
     page('img/crew-kan-profile.webp', 'แสงจากกระจก',
-      'บรรยาย: กานต์มองตะเกียงในมือยามาอยู่ครู่หนึ่ง ก่อนยื่นมือไปหมุนกระจกบานเล็กบนแท่นให้รับแสงเข้าหาเปลวไฟ\n'
-      + 'กานต์: "ผมไม่ค่อยพูดครับ แต่เรื่องนี้ต้องพูด ตะเกียงนั้นจุดด้วยไฟของคนที่ยอมรับท่าน ไฟแบบนั้นมีจำกัด เรียกเขามาครั้งเดียวมันก็ริบ"\n'
-      + 'กานต์: "หอส่องกรรมรับแสงมาเติมให้ได้ครับ ไม่ใช่แค่กระจกวิเศษ ตะเกียงก็เติมได้ นาฬิกาก็เติมได้ถ้าท่านมี ถ้าไฟริบเมื่อไหร่ กลับมาที่นี่"\n'
-      + 'นิรา: "ดิฉันจดไว้แล้วค่ะ ท่านคะ ไฟดับกลางศึกไม่ใช่ความผิดของใคร แต่ตะเกียงที่ไม่ได้เติมเป็นความผิดของคนถือ"'),
+      'บรรยาย: กานต์มองของวิเศษในมือยามาอยู่ครู่หนึ่ง\n'
+      + 'กานต์: "หอส่องกรรมรับแสงมาจากสวรรค์มาเติมพลังให้ได้ครับ ไม่ใช่แค่กระจกวิเศษ ตะเกียงก็เติมได้ นาฬิกาก็เติมได้ถ้าท่านมี ถ้าไฟริบเมื่อไหร่ กลับมาที่นี่"\n'
+      + 'นิรา: "ดิฉันจดไว้แล้วค่ะ ท่านคะ ไฟดับกลางศึกไม่ใช่ความผิดของใคร แต่ของวิเศษที่ไม่ได้เติมเป็นความผิดของคนถือ"',
+      { title:'Light from the Mirror', line:
+        'Narrator: Kan studies the magical items in Yama’s hands for a moment.\n'
+        + 'Kan: "The Mirror Tower draws light from heaven to restore their power. It can recharge more than the Magic Mirror. It can recharge the lamp and even the clock if you have one. Come back here whenever the light dims."\n'
+        + 'Nira: "I’ve made a note of it, my lord. If the light goes out in battle, no one is to blame. But failing to recharge a magical item is its owner’s fault."' }),
   ]},
   // R2 A 1.2 (G10): the green giant tells his name - once, right after he joins (case 9). Before this scene he is still "ยักษ์ทวารบาล" / "ยักษ์เขียว" in the case 9 scenes.
   'z1-guard-name':{ title:'ชื่อของผู้เฝ้าด่าน', pages:[

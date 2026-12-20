@@ -16,13 +16,24 @@ test('new hiring is gated by the invading demon victory, existing workers surviv
  const raw={version:2,workers:[{id:'worker:7',homeZone:'th',mode:'supervise',stamina:55}]};const migrated=normalizeWorkers(raw);assert.equal(migrated.workers[0].mode,'auto');assert.equal(migrated.workers[0].stamina,55);assert.equal(migrated.nextId,8);
  assert.deepEqual(Object.keys(WORKER_MODES),['auto','gather','cook','serve','rest']);
 });
-for(const kind of ['build','repair'])test(`workers ${kind} without Taan and cannot open the building before physical inspection`,()=>{
+for(const kind of ['build','repair'])test(`workers ${kind} without Taan, only repair waits for inspection`,()=>{
  const g=game(),w=g.hireWorker(),taan=g.crewOf('taan');taan.at='krata';
  const key=kind==='build'?STATIONS.find(d=>d.cost>0&&!g.stations.some(st=>st.def.k===d.k)).k:g.stations[0].def.k;
  if(kind==='build')assert.equal(g.build(key),true);else{g.stations[0].fire=100;assert.equal(g.repairStation(key),true);}
  const st=g.stations.find(st=>st.def.k===key);assert.ok(st.workerWork);assert.equal(taan.buildK??null,null);stepWorkers(g);assert.equal(w.job.kind,kind);
  place(w,nearestWalk(st.def.x-34,st.def.y+36));for(let i=0;i<2000&&!st.workerWork.ready;i++)advanceWorkers(g,120);
- assert.equal(st.workerWork.ready,true);g.stepWorld(16);assert.ok(st[kind]);if(kind==='repair')assert.equal(st.fire,100);
+ assert.equal(st.workerWork.ready,true);
+ if(kind==='build'){
+   const saved=g.snapshot();const loaded=game();assert.equal(loaded.restore(saved),true);
+   for(const world of [g,loaded]){
+     world.stepWorld(16);
+     const site=world.stations.find(s=>s.def.k===key);
+     assert.equal(site.build,0);assert.equal(site.workerWork,null);
+     assert.equal(world.crewOf('taan').buildK??null,null);
+   }
+   return;
+ }
+ g.stepWorld(16);assert.ok(st[kind]);if(kind==='repair')assert.equal(st.fire,100);
  const saved=g.snapshot();const loaded=game();assert.equal(loaded.restore(saved),true);const resumed=loaded.stations.find(s=>s.def.k===key);assert.equal(resumed.workerWork.ready,true);assert.ok(resumed[kind]);
  taan.at=null;const at=nearestWalk(st.def.x,st.def.y);place(taan,at);g.stepWorld(16);assert.equal(st[kind],0);if(kind==='repair')assert.equal(st.fire,0);
 });

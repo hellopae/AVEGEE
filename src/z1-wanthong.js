@@ -68,20 +68,33 @@ export const WANTHONG_TEXT = Object.freeze({
 const OPEN = Object.freeze({
   punish:{
     lead:'บรรยาย: ตราหมายกดลงบนกระดาษ ผู้คุมยังไม่ทันก้าวเข้ามา เสียงฝีเท้าหนัก ๆ ก็ก้องขึ้นมาจากบันไดหน้าแท่นตัดสิน',
-    yamaLine:'ยมบาทน้อย: "ท่านขุนแผน ผมออกหมายตามระดับที่บัญชีและคำให้การรองรับครับ ผมไม่ได้ตัดสินเพราะเกลียดนางวันทอง"' },
+    yamaLine:'ยมบาทน้อย: "ท่านขุนแผน ผมออกหมายตามระดับที่บัญชีและคำให้การรองรับครับ ผมไม่ได้ตัดสินเพราะเหตุผลส่วนตัว"' },
   free:{
     lead:'บรรยาย: ยมบาทน้อยเพิ่งวางปากกา เสียงฝีเท้าหนัก ๆ ก็ก้องขึ้นมาจากบันไดหน้าแท่นตัดสิน',
     yamaLine:'ยมบาทน้อย: "ท่านขุนแผน ผมไม่ได้ลงโทษนางครับ ท่านไม่ต้องห่วง"' },
 });
-const openStory = path => ({ title:'นักรบผู้มาขวาง', pages:[
-  { image:ART.arrives, fallback:'📜', title:'ข้าชื่อขุนแผน', line:
+const openStory = path => ({ title:'นักรบผู้มาขวาง', en:{ title:'The Warrior Who Stood in the Way' }, pages:[
+  { image:ART.arrives, fallback:'📜', title:'ข้าชื่อขุนแผน',
+    en:{ title:'My Name Is Khun Phaen', line:
+      (path === 'punish'
+        ? 'The seal presses down on the writ. Before the guard can step forward, heavy footsteps echo up the stairs to the dais.\n'
+        : 'Yama has just set down his pen when heavy footsteps echo up the stairs to the dais.\n')
+      + 'A sturdy man in an old headcloth inscribed with sacred symbols steps through the mist onto the dais. He wears dark wrapped trousers and a faded yellow armband. The weathered Fa Fuen sword hangs at his waist. A grey horse stands still in the mist at the foot of the stairs.\n'
+      + 'Khun Phaen: "My name is Khun Phaen. I lost her once. I will never lose her again. Anyone who would take her away must go through me first."' },
+    line:
     OPEN[path].lead + '\n'
     + 'บรรยาย: ชายร่างกำยำในผ้าโพกศีรษะลายยันต์เก่า ผ้านุ่งโจงสีเข้ม ผ้าประเจียดสีเหลืองซีดพันต้นแขน ก้าวขึ้นมายืนบนแท่นตัดสินท่ามกลางหมอก ดาบฟ้าฟื้นเก่าคร่ำประดับอยู่ข้างเอว ที่ตีนบันได ม้าสีหมอกตัวหนึ่งยืนนิ่งอยู่ในหมอกบาง ๆ\n'
     + 'ขุนแผน: "ข้าชื่อ ขุนแผน ข้าเคยเสียนางไปครั้งนึงแล้ว ข้าจะไม่ยอมเสียนางไปอีกแน่นอน ใครจะพานางไปต้องผ่านข้าไปก่อน"' },
-  { image:ART.arrives, fallback:'📜', title:'ข้าไม่ได้มาเพื่อฆ่า', line:
+  { image:ART.arrives, fallback:'📜', title:'ข้ามาเพื่อปกป้องคนรักของข้า',
+    en:{ title:'I Came to Protect the Woman I Love', line:
+      (path === 'punish'
+        ? 'Yama: "Lord Khun Phaen, I issued the sentence warranted by the ledger and the testimony. Personal feelings had no part in my judgment."\n'
+        : 'Yama: "Lord Khun Phaen, I did not punish her. You need not worry."\n')
+      + 'Khun Phaen: "I know you are doing your duty. But I, too, have come to protect the woman I love."\n'
+      + 'Khun Phaen draws his sword halfway. A glint of steel catches Wanthong’s eye. She stands motionless beside the dais.' },
+    line:
     OPEN[path].yamaLine + '\n'
-    + 'ขุนแผน: "ข้ารู้ว่าท่านไม่ได้เกลียด ข้าเคยตัดสินคนด้วยดาบมามากพอที่จะดูออก แต่นางไม่ได้ผิดคนเดียว ข้ามีส่วน ข้าไม่ยอมให้นางรับคนเดียว"\n'
-    + 'ขุนแผน: "ข้าไม่ได้มาเพื่อฆ่าท่าน ข้าแค่อยากรู้ว่าท่านปกป้องความถูกต้องได้ถึงที่สุดหรือไม่ จงตั้งหลัก!"\n'
+    + 'ขุนแผน: "ข้ารู้ว่าท่านทำตามหน้าที่ แต่ข้าก็มาเพื่อปกป้องคนรักของข้า"\n'
     + 'บรรยาย: ขุนแผนชักดาบออกจากฝักครึ่งเล่ม ประกายเหล็กสะท้อนเข้าตาวิญญาณนางวันทองที่ยืนอยู่ข้างแท่น นางไม่ขยับ' },
 ] });
 
@@ -92,22 +105,44 @@ const FAREWELL = Object.freeze({
     + 'ยมบาทน้อย: "ผมบันทึกตามที่นางขอครับ"\n'
     + 'บรรยาย: นางวันทองก้มศีรษะให้ขุนแผน แล้วเดินไปรอที่ประตูสวรรค์ ขุนแผนมองตามจนลับตา',
 });
-const winStory = path => ({ title:'ใจของผู้ที่ต้องรับ', pages:[
-  { image:ART.yields, fallback:'📜', title:'พอเถิดเจ้าค่ะ', line:
+const winStory = path => ({ title:'ใจของผู้ที่ต้องรับ', en:{ title:'Facing the Verdict' }, pages:[
+  { image:ART.yields, fallback:'📜', title:'พอเถิดเจ้าค่ะ',
+    en:{ title:'Please Stop', line:
+      'Khun Phaen drops to one knee, the tip of the Fa Fuen sword buried in the ground. As he struggles to rise, Wanthong steps between him and Yama and stretches out her arms.\n'
+      + 'Khun Phaen: "I can still stand. I haven’t lost yet."\n'
+      + 'Wanthong: "Please stop, my love. Let me face Lord Yama’s judgment myself. My heart was torn in two. I cannot let you fight for me again. I will answer for my own sins."' },
+    line:
     'บรรยาย: ขุนแผนเข่าข้างหนึ่งทรุดลง ปลายดาบฟ้าฟื้นปักพื้น เขาพยายามพยุงตัวขึ้นอีกครั้ง นางวันทองก้าวออกมายืนคั่นกลางระหว่างเขากับยมบาทน้อย ยกมือขึ้นเสมออก\n'
     + 'ขุนแผน: "ข้ายังยืนได้ ข้ายังไม่แพ้"\n'
     + 'นางวันทอง: "พอเถิดเจ้าค่ะ พี่ขุนแผน หม่อมฉันขอรับคำตัดสินของท่านด้วยตัวเอง ใจหม่อมฉันเอนไปสองทางจริง จะให้พี่ต้องรบแทนหม่อมฉันอีกไม่ได้ บาปที่หม่อมฉันทำไว้ หม่อมฉันขอรับเอง"' },
-  { image:ART.yields, fallback:'📜', title:'ไว้พบกันชาติหน้า', line:
+  { image:ART.yields, fallback:'📜', title:'ไว้พบกันชาติหน้า',
+    en:{ title:'Until the Next Life', line:
+      'Khun Phaen stands still for a long time. Slowly, one finger at a time, he releases his white-knuckled grip on the hilt.\n'
+      + 'Khun Phaen: "I understand now. But losing the one you love is so hard to accept."\n'
+      + 'Khun Phaen: "Farewell, Wanthong. We will meet again in the next life. I will love you just as I do now."\n'
+      + 'Wanthong: "Yes. May we meet again in the next life, free of the obstacles we faced in this one. Farewell, my love."\n'
+      + (path === 'punish'
+        ? 'The guard approaches quietly. Wanthong bows to Khun Phaen once more and follows the guard to the station Yama assigned. Khun Phaen watches until she is out of sight.'
+        : 'Wanthong: "Lord Yama, you were kind enough to set me free. But I have sinned. Please record the lightest sentence in my file."\nYama: "I will record it as you ask."\nWanthong bows to Khun Phaen and goes to wait at Heaven’s Gate. He watches until she is out of sight.') },
+    line:
     'บรรยาย: ขุนแผนนิ่งอยู่นาน แล้วค่อย ๆ ปล่อยด้ามดาบ นิ้วที่เคยกำจนซีดคลายออกทีละนิ้ว\n'
-    + 'ขุนแผน: "ข้าเข้าใจแล้ว ครั้งก่อนข้าพานางหนีด้วยมือข้าเอง ครั้งนี้นางไม่ได้ขอให้ข้าพา นางขอให้ข้ายืนดู นั่นยากกว่ารบเสียอีก"\n'
-    + 'ขุนแผน: "ลาก่อนวันทอง ไว้เราพบกันใหม่ชาติหน้า ชาตินั้นข้าจะถามนางก่อนที่จะชักดาบ"\n'
-    + 'นางวันทอง: "เจ้าค่ะ ขอให้ชาติหน้า เราไม่ต้องรบกันเพราะหม่อมฉันอีก"\n'
+    + 'ขุนแผน: "ข้าเข้าใจแล้ว แต่การสูญเสียคนรักนั้น ช่างทำใจรับยากจริงๆ"\n'
+    + 'ขุนแผน: "ลาก่อนวันทอง ไว้เราพบกันใหม่ชาติหน้า ข้าจะรักเจ้าเหมือนเดิม"\n'
+    + 'นางวันทอง: "เจ้าค่ะ ขอให้ชาติหน้าเราได้พบกันใหม่ และไม่มีอุปสรรคเหมือนชาตินี้ ลาก่อนท่านพี่"\n'
     + FAREWELL[path] },
-  { image:ART.gift, fallback:'📜', title:'คำขอโทษของนักรบ', line:
+  { image:ART.gift, fallback:'📜', title:'คำขอโทษของนักรบ',
+    en:{ title:'A Warrior’s Apology', line:
+      'Khun Phaen turns to Yama, places his right hand over his heart and bows.\n'
+      + 'Khun Phaen: "Lord Yama, I raised my sword against someone who was doing his duty. I was wrong. Forgive me. Words alone are not enough. I give you the Fa Fuen sword and Kuman Thong, who has long been at my side."\n'
+      + 'A wisp of golden light drifts from the hem of his garment. It skims the ground and takes the shape of a boy of seven or eight with a topknot. He glows faintly gold and holds the Fa Fuen sword.\n'
+      + 'Kuman Thong: "Yama, I am Kuman Thong. I’ve been watching you. You’re a good man. From now on, I’ll protect you myself."\n'
+      + 'Yama: "Thank you, Kuman Thong. We’ll look after each other."\n'
+      + 'A tiny golden spark floats into the Magic Lamp at Yama’s waist. Another wick lights up.' },
+    line:
     'บรรยาย: ขุนแผนหันมาหายามา วางมือขวาทาบอก ก้มศีรษะให้ยามา\n'
-    + 'ขุนแผน: "ท่านยมบาทน้อย ข้ายกดาบใส่ผู้ที่ทำหน้าที่ถูกต้อง ข้าผิดเอง ข้าขออภัย คำพูดอย่างเดียวไม่พอ กุมารทองอยู่ข้างกายข้ามานาน เขาอยากมาช่วยท่าน ข้าจึงขอแนะนำให้ท่านรู้จักเขา"\n'
-    + 'บรรยาย: ละอองแสงสีทองสายหนึ่งลอยออกมาจากชายผ้าของขุนแผน เล็ก ๆ ลอยเรี่ยพื้น แล้วรวมกันเป็นเด็กชายผมจุกวัยราวเจ็ดแปดขวบ กายเรืองแสงทองจาง ๆ ยืนเงยหน้ามองยามา\n'
-    + 'กุมารทอง: "ยามา ข้าชื่อกุมารทอง ข้าอยากไปช่วยเจ้าเอง ข้าจะคอยกางแสงทองปกป้องพวกเจ้า"\n'
+    + 'ขุนแผน: "ท่านยมบาทน้อย ข้ายกดาบใส่ผู้ที่ทำหน้าที่ถูกต้อง ข้าผิดเอง ข้าขออภัย คำพูดอย่างเดียวไม่พอ ข้าขอมอบดาบฟ้าฟื้น และกุมารทองที่อยู่ข้างกายข้ามานานให้ท่าน"\n'
+    + 'บรรยาย: ละอองแสงสีทองสายหนึ่งลอยออกมาจากชายผ้าของขุนแผน เล็ก ๆ ลอยเรี่ยพื้น แล้วรวมกันเป็นเด็กชายผมจุกวัยราวเจ็ดแปดขวบ กายเรืองแสงทองจาง ๆ ถือดาบฟ้าฟื้นอยู่\n'
+    + 'กุมารทอง: "ยามา ข้าชื่อกุมารทอง ข้าดูท่านดู ท่านเป็นคนที่ใช้ได้เลย ต่อไปข้าจะปกป้องท่านเอง"\n'
     + 'ยมบาทน้อย: "ขอบคุณครับ กุมารทอง เราจะคอยดูแลกันนะ"\n'
     + 'บรรยาย: ประกายทองดวงเล็กลอยเข้าไปในตะเกียงวิเศษที่ห้อยข้างเอวยามา ไส้ตะเกียงสว่างขึ้นอีกดวง' },
 ] });
@@ -137,6 +172,6 @@ export const KUMAN_THONG = Object.freeze({
   /** two lines the helper may say when tapped in the bag (4.8, offered by Rae - optional) */
   chat:[
     { th:'ท่านขุนแผนบอกให้ข้าเตือนว่าท่านต้องกินข้าวตรงเวลา', en:'Lord Khun Phaen told me to remind you to eat on time.' },
-    { th:'ข้าไม่ได้เศร้านะ ท่านขุนแผนบอกว่าชาติหน้าเขาจะถามก่อน', en:'I am not sad. Lord Khun Phaen said that next life he will ask first.' },
+    { th:'ข้าไม่ได้เศร้านะ ท่านขุนแผนบอกว่าชาติหน้าเขาจะรักนางวันทองเหมือนเดิม', en:'I am not sad. Lord Khun Phaen said that he will love Wanthong just as much in the next life.' },
   ],
 });

@@ -44,9 +44,13 @@ test('the legacy dev upgrade respects its flag and the tower uses earned upgrade
   assert.match(ui, /k==='krajok'\?LAMP\.lampSlotCount\(g\):drillRank\(g,k\)/);
 });
 
-test('z1-kan-lamp: Kan\'s lecture is Rae\'s 2.5 text, one page, and plays once', () => {
+test('z1-kan-lamp: Kan\'s lecture is the revised three lines, one page, and plays once', () => {
   const s = storyOf('z1-kan-lamp'); assert.equal(s.pages.length, 1);
-  assert.match(s.pages[0].line, /ผมไม่ค่อยพูดครับ แต่เรื่องนี้ต้องพูด/); assert.match(s.pages[0].line, /เรียกเขามาครั้งเดียวมันก็ริบ/); assert.match(s.pages[0].line, /นาฬิกาก็เติมได้ถ้าท่านมี/);
+  assert.deepEqual(s.pages[0].line.split('\n'), [
+    'บรรยาย: กานต์มองของวิเศษในมือยามาอยู่ครู่หนึ่ง',
+    'กานต์: "หอส่องกรรมรับแสงมาจากสวรรค์มาเติมพลังให้ได้ครับ ไม่ใช่แค่กระจกวิเศษ ตะเกียงก็เติมได้ นาฬิกาก็เติมได้ถ้าท่านมี ถ้าไฟริบเมื่อไหร่ กลับมาที่นี่"',
+    'นิรา: "ดิฉันจดไว้แล้วค่ะ ท่านคะ ไฟดับกลางศึกไม่ใช่ความผิดของใคร แต่ของวิเศษที่ไม่ได้เติมเป็นความผิดของคนถือ"',
+  ]);
   const g = createGame(); g.queueStory('z1-kan-lamp'); g.completeStory(); g.queueStory('z1-kan-lamp');
   assert.deepEqual(g.storyQueue, [], 'seen once, never queued again');
 });

@@ -50,12 +50,12 @@ export const foremanCourier = g => foremanPhase(g) === 'field' && foremanFree(g)
 export function foremanDesk(g) {
   if (foremanPhase(g) !== 'canteen' || !canteenBuilt(g)) return null;
   const c = foremanCrew(g);
-  return c.x == null ? null : { crew:c, x:c.x, y:c.y };
+  return c.buildK || c.x == null ? null : { crew:c, x:c.x, y:c.y };
 }
 /** the job he is doing right now, for the talk window ('' = nothing) */
 export const foremanDuty = g => {
   const c = foremanCrew(g), phase = foremanPhase(g);
-  if (phase === 'canteen') return canteenBuilt(g) ? 'canteen' : 'idle';
+  if (phase === 'canteen') return c.buildK ? 'build' : canteenBuilt(g) ? 'canteen' : 'idle';
   if (phase === 'field') return c.escort ? 'escort' : c.buildK ? 'build' : c.fm?.kind || 'idle';
   return '';
 };

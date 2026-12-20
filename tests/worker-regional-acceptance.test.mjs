@@ -83,14 +83,14 @@ for(const zone of zones){
     }finally{f.restore();}
   });
 
-  test(`${zone}: workers build and repair before Taan inspection; jobs remain exclusive`,()=>{
+  test(`${zone}: workers finish construction independently, Taan inspects repairs; jobs remain exclusive`,()=>{
     const f=fixture(zone),{g}=f;try{
       const worker=g.hireWorker(),taan=g.crewOf('taan');taan.at='krata';assert.equal(g.build('lan'),true);
       const site=g.stations.find(st=>st.def.k==='lan');stepWorkers(g);
-      f.until(()=>site.workerWork.ready,'workers finish construction while Taan is busy',{management:false});
-      assert.ok(site.build);assert.equal(site.buildWait,true);assert.ok(g.workerState.ledger.buildMs>0);
-      taan.at=null;f.until(()=>!site.build,'Taan reaches and inspects the completed site',{management:false});
-      assert.equal(taan.buildK,null);site.fire=100;taan.at='krata';assert.equal(g.repairStation('lan'),true);stepWorkers(g);
+      f.until(()=>!site.build,'workers finish construction while Taan is busy',{management:false});
+      assert.equal(site.buildWait,false);assert.ok(g.workerState.ledger.buildMs>0);
+      assert.equal(taan.buildK??null,null);assert.equal(taan.at,'krata');assert.equal(worker.job,null);
+      site.fire=100;taan.at='krata';assert.equal(g.repairStation('lan'),true);stepWorkers(g);
       f.until(()=>site.workerWork.ready,'workers finish repair before inspection',{management:false});assert.equal(site.fire,100);
       taan.at=null;f.until(()=>!site.repair,'Taan inspects repair',{management:false});assert.equal(site.fire,0);
       assert.equal(workerSupervisionMultiplier(g,site),1);

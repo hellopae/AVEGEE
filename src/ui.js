@@ -2,7 +2,7 @@ import { ultimateStyles } from './battle-ultimate.js';
 import { lotusIcon, iconize } from './emoji-safe.js';
 import { arenaMoves, contactMs } from './battle-special.js';
 import { hasSummonMotion, summonAttack, summonContacts, warmSummon, SUMMON_LOAD_MS } from './summon-motion.js';
-import { revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
+import { MAGIC_MIRROR_URL, revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
 import {drills,playDrill} from './minigames/station-drills.js';
 import {zoneClaimed,itemRewardText,saveDrillWin,drillRank,drillStatus,allyHp,allyHpMax} from './station-mastery.js';
 import {foodAvailable,canFeedActor} from './canteen.js';
@@ -127,11 +127,11 @@ import { stepTo, nearestWalk, findPath } from './walk.js?v=k1d';
 import { soulKey, artUrl, img, zoneImg, bindZone, bindHeroStyle, warmZone, drawCrewWalk, drawStandee, drawHeroWalk, drawBoat } from './art.js';
 import { DEDICATED_SPIRIT_ART } from './regional-spirits.js';
 import { MINIGAMES } from './minigames/index.js?v=20261009-book-art-g5-h4';   // มินิเกม "เร่งการทำงาน" — ชุดที่ 9 คุณเป้ 24 ก.ย. 2569
-import { makeFrontierWalk, maxOnScreen, removeSessionEnemy } from './frontier.js';   // แผนที่ชายแดน — ข้อ A ชุด 14
+import { makeFrontierWalk, removeSessionEnemy } from './frontier.js';   // แผนที่ชายแดน — ข้อ A ชุด 14
 import { t, getLang, setLang, onLangChange, applyI18n } from './i18n.js';
 import { pickText } from './boss-skills.js';   // BOSS-SKILLS   // ข้อ C ชุด 15 — ชั้นแปล TH/ENG
 import { ZONE_MAP, zoneMapRoute } from './zone-map.js';
-import { STORY, ABILITY_REWARDS, storyOf } from './story.js';
+import { STORY, ABILITY_REWARDS, storyOf, storyTalkLines } from './story.js';
 import { SITA, NOTICES, BREACH_ART } from './z1-events.js';
 import { YOMATHAT, PIER_TALK } from './z1-yomathat.js';
 import { HARBOR, PIER_TALK as LIAN_TALK } from './z2b-harbor.js';   // T6/4
@@ -845,7 +845,7 @@ function drawTab() {
            ตอนนี้โซนนี้รับได้: ${g.activeTags().map(t => `<span class="tag" style="background:${SINS[t].color}22;color:${SINS[t].color}">${SINS[t].name}</span>`).join(' ') || 'ยังไม่มีเลย'}</div>`
       + [...STATIONS.filter(s => s.cost > 0)].sort((a, b) => BUILD_PLAN.findIndex(p => p.k === a.k) - BUILD_PLAN.findIndex(p => p.k === b.k)).map(s => {
         const built = g.stations.some(x => x.def.k === s.k);
-        const bt = g.availableBuilder(), builderBusy = !bt&&!g.workers().length;
+        const builderBusy = !g.constructionBuilder(s);
         const lockedS = !built && g.buildLocked(s.k), recS = !built && g.recommendedBuild() === s.k;
         const open = s.tags.filter(t => !g.activeTags().includes(t)).map(t => SINS[t].name);
         return `<div class="shop${lockedS ? ' build-locked' : ''}${recS ? ' build-recommended' : ''}" ${lockedS ? 'style="opacity:.62"' : ''}><span class="g">${s.glyph}</span>
@@ -853,8 +853,8 @@ function drawTab() {
             ${s.use ? `<div style="color:var(--gold)">${esc(s.use)}</div>` : ''}
             <div>${s.tags.length ? 'ตรงกรรม: ' + s.tags.map(t => SINS[t].name).join(' · ') : 'ไม่ใช้ลงทัณฑ์'}</div>
             ${!built && open.length ? `<div style="color:var(--gold)">สร้างแล้วจะเริ่มมีสำนวน "${open.join(' · ')}" ส่งเข้าคิว</div>` : ''}</span>
-          <button class="sm" data-build="${s.k}" ${built || lockedS || g.coin < s.cost || builderBusy ? 'disabled' : ''}
-            ${!built && !lockedS && builderBusy ? `title="${esc(g.builders().length ? 'ช่างทุกคนติดงานอื่นอยู่' : 'ต้องจ้างช่างก่อน')}"` : ''}>${built ? 'สร้างแล้ว' : lockedS ? '🔒 ' + esc(buildLockHint(s.k)) : builderBusy ? 'ช่างไม่ว่าง' : 'สร้าง ' + s.cost}</button>
+          <button class="sm" data-build="${s.k}" ${built || lockedS || g.coin < s.cost ? 'disabled' : ''}
+            >${built ? 'สร้างแล้ว' : lockedS ? '🔒 ' + esc(buildLockHint(s.k)) : (builderBusy ? 'เข้าคิวสร้าง ' : 'สร้าง ') + s.cost}</button>
         </div>`;
       }).join('');
     const bl = $('#buylotus'); if (bl) bl.onclick = () => { g.buy('lotus'); refresh(); };
@@ -1297,7 +1297,7 @@ dlg.addEventListener('close', () => { setTimeout(() => { if (!dlg.open) g.onChan
 // กล่องทั่วไปถูกสร้างจากหลายจุด; วางปุ่มปิดทองไว้ขวาบนทุกครั้งที่วาดใหม่
 new MutationObserver(() => {
   if (!dlg.open || dlg.classList.contains('defeat-recovery') || dlg.classList.contains('pause-modal') ||
-      dlg.classList.contains('final-team-hint') ||
+      dlg.classList.contains('final-team-hint') || dlg.classList.contains('story-talk') ||
       dlg.querySelector('.st-hud') || dlg.classList.contains('event-alert') || dlg.classList.contains('frontier-map-dialog') || dlg.querySelector(':scope > .modal-corner-close') ||
       dlg.querySelector('.settings-close,.trial-close,.bag-close,.personnel-close') ||
       (dlg.classList.contains('rpg') && dlg.querySelector('.combat-wheel'))) return;
@@ -4314,7 +4314,6 @@ function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending(
         <button id="frw-book" class="st-hud-item" aria-label="${esc(t('room.hud.book'))}"><img src="img/ui/icon-book.webp?v=dr1b1-icons" alt=""><span>${esc(t('room.hud.book'))}</span></button>
         <button id="frw-bag" class="st-hud-item" aria-label="${esc(t('hud.bag'))}"><img src="img/ui/icon-bag.webp?v=dr1b1-icons" alt=""><span>${esc(t('hud.bag'))}</span></button>
       </div>
-      <small class="frw-status">ระลอก ${wave} · ศัตรู <b id="frw-count">0</b>/${maxOnScreen(wave)}</small>
     </div>`;
   openDlg('frontier-map-dialog');
   myGen = dlgGen;
@@ -4405,11 +4404,6 @@ function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending(
     openFrontier(true);
   };
 
-  const cm = setInterval(() => {
-    if (!mine()) { clearInterval(cm); return; }
-    const el = dlg.querySelector('#frw-count');
-    if (el) el.textContent = String(FW.enemyCount());
-  }, 500);
 }
 
 /** 28A — ชนะศึกปีศาจฝ่าชายแดน (frontierBreach / zoneEvent ทีมชายแดน): ยมบาทอยู่ที่ "แผนที่ชายแดน" ต่อ
@@ -7085,7 +7079,7 @@ function bagTreasures() {
     const state = pendant
       ? {state:g.inventory.luciferEye ? 'charged' : 'none'}
       : LAMP.treasureState(g, key);
-    const src = { mirror:'img/krajok-magic-mirror.webp', lamp:LAMP.LAMP_ICON_SRC, clock:'img/fx-clock-reset.webp',
+    const src = { mirror:MAGIC_MIRROR_URL, lamp:LAMP.LAMP_ICON_SRC, clock:'img/fx-clock-reset.webp',
       luciferEye:'img/item-lucifer-eye.webp' }[key];
     const name = pendant ? itemName(key) : lt(`item.${key}.name`);
     const desc = pendant ? itemText(key, 'desc') : lt(`item.${key}.desc`);
@@ -7155,7 +7149,7 @@ function openBag() {
     return `<article class="bag-tile">
       <div class="bag-tile-head"><b>${esc(itemName(k))} × ${n}</b>
         ${(d.consumable || k === 'hypno') && !d.battleOnly ? `<button class="gold" data-use-item="${k}" title="${esc(line)}" ${why ? 'disabled' : ''}>${esc(t('g1.use'))}</button>` : ''}</div>
-      ${k === 'mirror' ? '<img src="img/krajok-magic-mirror.webp" alt="" loading="lazy">' : itemImg(k, 'loading="lazy"')}<small>${esc(line)}</small>
+      ${k === 'mirror' ? `<img src="${MAGIC_MIRROR_URL}" alt="" loading="lazy">` : itemImg(k, 'loading="lazy"')}<small>${esc(line)}</small>
     </article>`;
   }).join('') : `<div class="bag-empty">${esc(allCarried.length ? t('menu.emptyFilter') : t('profile.emptyBag'))}</div>`;
   const counts = { items:allCarried.reduce((sum, [, n]) => sum + n, 0), outfits:g.outfitsOpen().length,
@@ -7407,6 +7401,7 @@ let profileSection = 'status';
 function selectProfileSection(key) {
   if (!PROFILE_SECTIONS.includes(key)) return;
   profileSection = key;
+  $('#hero-profile-bag').hidden = key === 'powers';
   heroProfile.querySelectorAll('[data-menu-tab]').forEach(button => {
     const active = button.dataset.menuTab === key;
     button.setAttribute('aria-selected', String(active)); button.tabIndex = active ? 0 : -1;
@@ -7435,20 +7430,25 @@ function drawHeroProfile() {
     + row('img/ui/icon-justice.webp?v=dr1b1-icons', Math.round(g.order), t('profile.order'))
     + row('img/ui/icon-skull.webp?v=dr1b1-icons', g.karma.toFixed(1), t('profile.karma'))
     + row('img/ui/icon-book.webp?v=dr1b1-icons', g.casesDone, t('profile.cases'));
-  const attack = `${BATTLE.atk[0] + (g.level - 1) * 2}–${BATTLE.atk[1] + (g.level - 1) * 2}`;
   const lvBonus = (g.level - 1) * 2;
   const fireDmg = g.controlledFireDamage(BATTLE.fireDmg + (g.abilities.bigFire ? 20 : 0) + lvBonus);
-  const powerIcon = { roar:'img/icon-fang.webp', mirror:'img/item-mirror.webp', ice:'img/fx-ice.webp', hypno:'img/fx-hypno.webp' };
+  const powerIcon = { roar:'img/icon-fang.webp', mirror:MAGIC_MIRROR_URL, ice:'img/fx-ice.webp', hypno:'img/fx-hypno.webp' };
+  const mpCost = key => `${BATTLE.mpCost[key]} ${t('battle.mp')}`;
   const abilityRows = [
-    ['flameCharge', 'img/fx-flame-charge.webp', `${65 + (g.level - 1) * 3}`, 'charge'],
-    ['windFan', 'img/fx-fan-wind.webp', t('battle.mp') + ' ' + BATTLE.mpCost.wind, 'wind'],
-    ['rage', 'img/fx-rage.webp', t('battle.mp') + ' ' + BATTLE.mpCost.rage, 'rage'],
-    ['valkyrieSpear', 'img/fx-valkyrie-spear.webp', t('battle.mp') + ' ' + BATTLE.mpCost.spear, 'spear'],
-  ].filter(([k]) => g.abilities[k]).map(([, img, v, key]) => row(img, v, t('profile.ab.' + key)));
-  const powers = row('img/icon-sword.webp', `${g.normalAttack(BATTLE.atk[0])}–${g.normalAttack(BATTLE.atk[1])}`, t('profile.attack'))
-    + row('img/fx-fireball.webp', fireDmg, `${t('profile.fire')} ×${g.fireAmmo} · ${t('g5.level')} ${g.fireControlState().level}/4`)
+    ['flameCharge', 'img/fx-flame-charge.webp', 'charge'],
+    ['windFan', 'img/fx-fan-wind.webp', 'wind'],
+    ['rage', 'img/fx-rage.webp', 'rage'],
+    ['valkyrieSpear', 'img/fx-valkyrie-spear.webp', 'spear'],
+  ].filter(([k]) => g.abilities[k]).map(([, img, key]) => row(img, t('profile.ab.' + key),
+    key === 'charge' ? `${65 + (g.level - 1) * 3} · ${mpCost(key)}` : mpCost(key)));
+  const powers = row('img/icon-sword.webp', t('profile.attack'), `${g.normalAttack(BATTLE.atk[0])}–${g.normalAttack(BATTLE.atk[1])} · ${t('profile.strike')}`)
+    + row('img/fx-fireball-t2.webp', t('profile.fire'), `${fireDmg} · ${t('profile.fire')} ×${g.fireAmmo} · ${t('g5.level')} ${g.fireControlState().level}/4`)
     + abilityRows.join('')
-    + POWERS.filter(p => !g.powerLocked(p)).map(p => row(powerIcon[p.k], p.name, t('profile.power.' + p.k))).join('');
+    + POWERS.filter(p => !g.powerLocked(p)).map(p => {
+      const value = p.realtime ? `${p.cdMs / 60000} ${t('profile.cooldownMinutes')}`
+        : p.k === 'mirror' ? `${g.powerOf('mirror').ammo}/${g.powerOf('mirror').max}` : mpCost(p.k);
+      return row(powerIcon[p.k], t('power.' + p.k), `${value} · ${t('profile.power.' + p.k)}`);
+    }).join('');
   const carried = Object.entries(g.inventory || {}).filter(([k, n]) => n > 0 && ITEMS[k]);
   const bag = carried.length ? carried.map(([k, n]) => row(itemImg(k), `×${n}`, itemName(k))).join('') : `<small>${esc(t('profile.emptyBag'))}</small>`;
   const crew = g.crew.map(c => `<div class="hero-profile-row crew"><span class="pw-av"><img src="${artUrl(`crew-${c.k}-profile`) || artUrl(`crew-${c.k}`)}" alt="">${powerBadgeHtml(c.k, { zone: g.zone, actor: c })}</span><span class="profile-row-text"><b>${esc(crewName(c, g.zone))}</b><small>${esc(crewAbility(c))}</small>${c.k === 'plerng' ? `<small>${esc(t('g5.level'))} ${g.fireControlState(c).level}/4</small>` : ''}<small>${esc(t('profile.wage'))} ${c.pay} · ${esc(t('profile.order'))} ${c.reader ? g.allyStats(c).order : c.rabiab} · ${esc(t('profile.training'))} ${g.allyStats(c).level}</small></span></div>`).join('');
@@ -7476,7 +7476,7 @@ $('#hero-profile-bag').onclick = () => { closeHeroProfile(); openBag(); };
 heroProfile.addEventListener('keydown', event => {
   if (event.key === 'Escape') { event.preventDefault(); closeHeroProfile(); }
   if (event.key !== 'Tab') return;
-  const buttons = [...heroProfile.querySelectorAll('button:not([disabled])')].filter(button => button.tabIndex >= 0);
+  const buttons = [...heroProfile.querySelectorAll('button:not([disabled]):not([hidden])')].filter(button => button.tabIndex >= 0);
   const first = buttons[0], last = buttons[buttons.length - 1];
   if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
   else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
@@ -8528,15 +8528,12 @@ function openStation(k, emergency = false, atPractice = false) {
 
 function buildLockHint(k){return k==='canteen'&&g.buildLocked(k)?t('unlock.canteenBoss'):buildLockLabel(g,k);}
 function openBuild(def) {
-  const worker = g.availableBuilder();
+  const worker = g.constructionBuilder(def);
   const zoneBlock = g.zone === 'west' && g.zoneEventStatus('westHypnotized') !== 'cleared' ? t('build.westBlocked')
                   : !g.zoneCaptivesFree() ? t('build.captivesBlocked') : '';
   const locked = g.buildLocked(def.k), recommended = g.recommendedBuild() === def.k;
-  const afford = g.coin >= def.cost && !!worker && !zoneBlock && !locked;
-  const builderNames = ['taan', 'dam'].map(k => crewName(CREW.find(c => c.k === k), g.zone)).join(' / ');
-  const builderHint = worker ? `${worker.name}จะเดินมาสร้างให้`
-    : g.builders().length ? 'ช่างทุกคนติดงานอื่นอยู่ — รอคนใดคนหนึ่งว่างก่อน'
-    : `ต้องจ้าง${builderNames}ที่โต๊ะนิราก่อน`;
+  const afford = g.coin >= def.cost && !zoneBlock && !locked;
+  const builderHint = worker ? `${worker.name}จะเดินมาสร้างให้` : 'เข้าคิวสร้างเมื่อมีช่างว่าง';
   modal(`<h2>${def.glyph} ${esc(def.name)}</h2>
     <p style="font-size:var(--text-sm);line-height:var(--leading-body)">${esc(def.desc)}</p>
     <div class="hint">${def.tags.length ? 'ตรงกรรม: ' + def.tags.map(t => SINS[t].name).join(' · ') : 'ไม่ใช้ลงทัณฑ์'}
@@ -8740,6 +8737,39 @@ function showBossJusticeMapStatus() {
   return true;
 }
 
+// Use the same modal lifecycle as a comic. Map conversations can expire or close on movement, stories cannot.
+function renderStoryTalk(root, lines) {
+  closeTalk();
+  const en = getLang() === 'en';
+  root.innerHTML = `<div class="story-talk-controls">
+    <button type="button" data-story-skip>${en ? 'Skip scene' : 'ข้ามฉาก'}</button>
+    <button type="button" data-story-back>${en ? 'Back' : 'ย้อนกลับ'}</button>
+  </div>`;
+  const back = root.querySelector('[data-story-back]');
+  let index = 0;
+  const box = createTalkBox({ host:root, onTap() {
+    if (box.finish()) return;
+    if (++index === lines.length) root.close();
+    else paint();
+  } });
+  const paint = () => {
+    const line = lines[index];
+    back.disabled = index === 0;
+    box.show({
+      ...line,
+      hero:talkPortrait('yama', battleHeroStyle(), 'normal', { profile:talkProfile }),
+      npc:talkPortrait(line.npc, g.zone, 'normal', { profile:key => line.profile || talkProfile(key) }),
+      nextLabel:t(index + 1 < lines.length ? 'talk.next' : 'talk.close'),
+    });
+    box.el.querySelector('.tk-line').scrollTop = 0;
+  };
+  back.onclick = () => { if (index) { index--; paint(); } };
+  root.querySelector('[data-story-skip]').onclick = () => root.close();
+  root.addEventListener('close', () => box.destroy(), { once:true });
+  paint();
+  box.el.querySelector('.tk-next').focus();
+}
+
 function showPendingStory() {
   const pending = g.storyQueue[0];
   if (!pending || storyPlaying || dlg.open || g.battle) return;
@@ -8757,12 +8787,14 @@ function showPendingStory() {
   };
   const comic = pending.stage === 'comic' ? storyOf(pending.key) : null;
   if (comic) {
+    const lines = storyTalkLines(comic);
     const classes = ['intro-comic-dialog'];
     if (comic.compact) classes.push('compact-story-portrait');
     if (comic.borderGate) classes.push('border-gate-backdrop');
-    pauseForDlg(); openDlg(classes.join(' '));
+    pauseForDlg(); openDlg(lines ? 'story-talk' : classes.join(' '));
     if (Object.values(Z4G_KEYS.restored).includes(pending.key)) sfx('restore');
-    renderStoryComic(dlg, comic, () => dlg.close());
+    if (lines) renderStoryTalk(dlg, lines);
+    else renderStoryComic(dlg, comic, () => dlg.close());
     closed(() => {
       g.completeStory();
     });

@@ -1094,7 +1094,7 @@ function drawStation(ctx, g, st, t, reduced) {
     ctx.fillStyle = 'rgba(0,0,0,.74)'; rr(ctx, bx, by, W, BH, BH / 2); ctx.fill();
     ctx.fillStyle = '#d4a355';        rr(ctx, bx, by, W * Math.max(0.02, p), BH, BH / 2); ctx.fill();
     // FB-UI 2 (owner 10 Nov): small sign, and while nobody has reached the site yet it just says "กำลังก่อสร้าง" (no waiting-for-name text)
-    label(ctx, st.workerWork?(st.workerWork.ready?'✅ สร้างเสร็จ · รอทัณฑ์ตรวจรับ':`🏗️ กำลังก่อสร้าง ${Math.round(p*100)}%`):st.buildWait ? '🏗️ กำลังก่อสร้าง' : `🏗️ กำลังก่อสร้าง ${Math.round(Math.max(0, p) * 100)}%`, d.bx, by - 8, BUILD_LABEL_SIZE, '#ffe7c4', 3);
+    label(ctx, st.workerWork ? `🏗️ กำลังก่อสร้าง ${Math.round(p*100)}%` : st.buildWait ? '🏗️ กำลังก่อสร้าง' : `🏗️ กำลังก่อสร้าง ${Math.round(Math.max(0, p) * 100)}%`, d.bx, by - 8, BUILD_LABEL_SIZE, '#ffe7c4', 3);
     return;
   }
   drawBuilding(ctx, d, t, UI_SCALE_MAP, isTownZone(g.zone));
@@ -1220,16 +1220,17 @@ function buildPromptRect(ctx, def, info) {
 
 /** ป้าย "กดเพื่อสร้าง" ที่โผล่เฉพาะตอนยมบาทยืนอยู่ในเขตนั้น */
 function buildPrompt(ctx, def, t, g) {
-  const [x1, y1, x2, y2] = def.hit;
+  // MP2: outline only the ground band. def.hit still governs proximity and clicks.
+  const [x1, y1, x2, y2] = footOf(def) || [def.bx - def.bw * .32, def.by - def.bw * .16, def.bx + def.bw * .32, def.by];
   const q = 0.5 + 0.5 * Math.sin(t / 420);
   const info = promptInfo(g, def, g.coin >= def.cost);
   const { locked, rec, afford } = info;
 
   // เส้นประวิ่งรอบเขต บอกว่าอาคารจะลงตรงไหน — ล็อกอยู่ = หรี่ลง ไม่วิ่ง · แนะนำ = สว่างกว่าปกติ
   ctx.save();
-  ctx.strokeStyle = locked ? 'rgba(150,130,120,.32)' : `rgba(255,205,120,${(rec ? 0.45 : 0.28) + q * (rec ? 0.45 : 0.30)})`;
+  ctx.strokeStyle = locked || !afford ? 'rgba(255,105,88,.86)' : `rgba(255,205,120,${(rec ? 0.45 : 0.28) + q * (rec ? 0.45 : 0.30)})`;
   ctx.lineWidth = rec ? 3.5 : 2.5; ctx.setLineDash([11, 9]); ctx.lineDashOffset = locked ? 0 : -t / 55;
-  rr(ctx, x1 + 6, y1 + 6, x2 - x1 - 12, y2 - y1 - 12, 10); ctx.stroke();
+  rr(ctx, x1, y1, x2 - x1, y2 - y1, Math.min(10, (y2 - y1) / 2)); ctx.stroke();
   ctx.restore();
 
   // FB2-7: a locked site shows one padlock on the ground (town-map.js) - no name/lock box over it

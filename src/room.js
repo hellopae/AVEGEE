@@ -1,3 +1,4 @@
+import { MAGIC_MIRROR_URL } from './asset-preload.js';
 import {residentRoom} from './zone-rooms.js';
 import { LAN_LAYERS, TARANG_LAMPS, TH_TERRACES } from './room-art-assets.js?v=minigame-review-20261011-j4-n1';
 import {advanceWorkerMealMotions,projectWorkerMealMotion} from './worker-meal-motion.js';
@@ -60,7 +61,7 @@ const SOUL_H = 0.085;     // วิญญาณเล็กกว่าคนเ
 const MAGIC_MIRROR_W = 0.07;   // N1/N1b: กระจกวิเศษภาพจริงบนฐานดอกบัว (แยกจากฉากหลัง เพื่อให้ปรากฏหลังผู้เล่นวางกระจกเท่านั้น)
 let magicMirror = null;
 function magicMirrorImg() {
-  if (!magicMirror) { magicMirror = { el:new Image(), ok:false }; magicMirror.el.onload = () => { magicMirror.ok = true; }; magicMirror.el.src = 'img/krajok-magic-mirror.webp?v=20261018-n1b'; }
+  if (!magicMirror) { magicMirror = { el:new Image(), ok:false }; magicMirror.el.onload = () => { magicMirror.ok = true; }; magicMirror.el.src = MAGIC_MIRROR_URL; }
   return magicMirror.ok ? magicMirror.el : null;
 }
 const MIRROR_W = 0.075;   // ความกว้างฐาน/แผ่นกระจกเทียบความกว้างภาพฉาก (เดิมกำหนดใน mirror-charge.js ผ่าน CSS)
