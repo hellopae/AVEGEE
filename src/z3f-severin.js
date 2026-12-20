@@ -1,5 +1,5 @@
 // T7b-2/5 (Rae R2 part C, section 5): case 15 - Severin brings Jormungandr as "collateral": the serpent is fought FIRST (it yields, never dies), then Severin; winning gives the ice power (the existing STORY.west panel),
-// the collateral scene, helper no. 9 "Coil Around the World" (NS-1) and then HOME-67 waits on the pier and asks for help (he joins; the walk to Frontier 3-4 is part D / T8).
+// the collateral scene, helper no. 9 "The Giant Snake" (NS-1) and then HOME-67 waits on the pier and asks for help (he joins; the walk to Frontier 3-4 is part D / T8).
 // Scenes: Rae's first script verbatim (z3d-raw-old.js: sev-open / jorm-yields / jorm-lose / sev-lose / sev-win) and her part C (z3d-raw.js: collateral, HOME-67). NS-2 (money + the Zone 4 robes at this pier) is CUT: HOME-67 gives them in part D.
 // Keys: `westJorm` (the serpent fight, data.js) · `z3-sev-open` (= ZONES.west.bossArrive) · `z3-jorm-yields` / `z3-jorm-lose` / `z3-sev-lose` / `z3-sev-win` / `z3-sev-collateral` · `z3-home67-intro` / `-join` · N15-1 N15-4 N15-5 N15-6 NS-1 NH-1 NH-3 NH-4.
 import { RAW_OLD_Z3_SEV_OPEN, RAW_OLD_Z3_JORM_YIELDS, RAW_OLD_Z3_SEV_WIN } from './z3d-raw-old.js';
@@ -62,7 +62,7 @@ export const SEV_NOTICES = Object.freeze({
 /** helper no. 9 (Rae 5.4): narration only, he never speaks. "slows every foe for one round" is not in the engine - a moderate group hit (see the T7 report). */
 export const JORM_HELPER = Object.freeze({
   name:{ th:'ยอร์มุนกันดร์', en:'Jörmungandr' },
-  move:{ name:{ th:'ขดล้อมโลก', en:'Coil Around the World' }, desc:{ th:'ยอร์มุนกันดร์ยกขดสีเทาน้ำเงินขึ้นจากน้ำล้อมศัตรูทั้งหมดไว้ในวงเดียว บีบจนศัตรูชะงักและช้าลง 1 รอบ', en:'Jörmungandr raises blue-grey coils from the water and rings every foe in a single loop, squeezing them until they falter and slow for one round.' } },
+  move:{ name:{ th:'งูยักษ์พิฆาต', en:'The Giant Snake' }, desc:{ th:'ยอร์มุนกันดร์ยกขดสีเทาน้ำเงินขึ้นจากน้ำล้อมศัตรูทั้งหมดไว้ในวงเดียว บีบจนศัตรูชะงักและช้าลง 1 รอบ', en:'Jörmungandr raises blue-grey coils from the water and rings every foe in a single loop, squeezing them until they falter and slow for one round.' } },
   say:{ call:{ th:'บรรยาย: ผืนน้ำใต้เท้าทีมเอนตัวขึ้น ดวงตาสีเหลืองซีดเปิดออกช้า ๆ ตรงขอบสนาม', en:'Narration: The ground beneath the team swells like water. A pale yellow eye opens slowly at the edge of the field.' },
     use:{ th:'บรรยาย: ขดสีเทาน้ำเงินยกขึ้นทีละวงจนล้อมศัตรูครบรอบ', en:'Narration: Blue-grey coils rise one loop at a time until they ring the foe completely.' },
     end:{ th:'บรรยาย: ขดคลายออกช้า ๆ จมลงโดยไม่มีคลื่น ปลายหางโผล่พ้นน้ำครู่เดียวแล้วหายไป', en:'Narration: The coils loosen slowly and sink without a ripple, the tip of the tail breaking the surface for a moment before it is gone.' } },

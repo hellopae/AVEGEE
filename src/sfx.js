@@ -174,10 +174,10 @@ function playVoice(k) {
 
 // ---------- เสียงพากย์ยามา VO1 (ศึก + หน้าสอบสวน) ----------
 // ไฟล์: audio/voice/yama-<ภาษา>-<เทค>.mp3 · event หนึ่งมีหลายเทค (A/B) สุ่มไม่ซ้ำติดกัน
-// เพิ่มชุดอังกฤษภายหลัง = เติม YAMA_VOICE.en ({ event: [เทค...] }) + วางไฟล์ yama-en-*.mp3 · event ที่ภาษานั้นยังไม่มี = ถอยไปใช้เสียงไทย
+// event ที่ภาษานั้นยังไม่มี = ถอยไปใช้เสียงไทย
 // ไม่มีรายการ/ปิดเสียง = ไม่สร้าง Audio ไม่ยิง request · ไม่ preload ตอนเริ่มเกม (warmYamaVoice เรียกตอนเข้าศึก/เปิดหน้าสอบสวนครั้งแรก)
 export const VOICE_DIR = 'audio/voice/';
-const TH_TAKES = Object.freeze({
+const BATTLE_TAKES = Object.freeze({
   fire:Object.freeze(['fire-A', 'fire-B']),             // อัคคีพิพากษา (ลูกไฟ)
   ice:Object.freeze(['ice-A', 'ice-B']),                // ผนึกน้ำแข็ง
   // FB5-BV1b: 'team-name' = Yama says the move's name "ประสานพิพากษา" (owner's recording, played before 'team-start'; team-start waits for it to end - VOICE_RULES.after)
@@ -188,16 +188,34 @@ const TH_TAKES = Object.freeze({
   hurt:Object.freeze(['hurt-A', 'hurt-B']),             // ยามาโดนโจมตี
   win:Object.freeze(['win-A', 'win-B']),
   lose:Object.freeze(['lose-A', 'lose-B']),
+});
+const TH_TAKES = Object.freeze({
+  ...BATTLE_TAKES,
   'verdict-punish':Object.freeze(['verdict-punish']),   // หน้าสอบสวน: ออกหมายลงทัณฑ์
   'verdict-sawan':Object.freeze(['verdict-sawan']),     // ประตูสวรรค์
   'verdict-skip':Object.freeze(['verdict-skip']),       // พักคดี
   'verdict-hold':Object.freeze(['verdict-hold']),       // ขังไว้ก่อน / ตะราง
 });
-export const YAMA_VOICE = { th:TH_TAKES };
+// Both recordings use the same take IDs for battle. Verdicts still resolve to Thai.
+export const YAMA_VOICE = { th:TH_TAKES, en:BATTLE_TAKES };
+
+// Only recorded skills may request audio. Add a language to an entry when its file exists.
+const bilingual = ['th', 'en'];
+const SKILL_VOICE = new Map([
+  'laborJudgment', 'copperInferno', 'karmaFracture', 'lotusSanctuary', 'shadowCleaver', 'abyssGatebreaker',
+  'hanuman', 'kumanthong', 'yomathat', 'wukong', 'liangang', 'ryujin', 'musashi', 'jormungandr', 'thor', 'lucifer', 'lupin',
+].map(id => [id, bilingual]));
+function skillVoiceUrl(id, lang) {
+  const langs = SKILL_VOICE.get(id);
+  if (!langs) return null;
+  const use = langs.includes(lang) ? lang : 'th';
+  return langs.includes(use) ? `${VOICE_DIR}skill-${use}-${id}.mp3` : null;
+}
 /** prio 2 = ตัดเสียงพากย์ที่กำลังเล่นอยู่ได้ · prio 1 (attack/hurt) = เล่นเฉพาะตอนไม่มีเสียงพากย์อื่นอยู่ + สุ่มความน่าจะเป็น + cooldown
  *  after = ถ้าเสียงของ event นั้นกำลังเล่นอยู่ รอให้จบก่อนค่อยเล่น (team-start รอ team-name ไม่ตัดกลางคำ) · ถ้า event นั้นไม่มีเสียง = เล่นทันที
  *  delay = หน่วงหลังจังหวะที่เรียก (ms) — fire 0 ให้คำพูด ~1.2 วิ จบในกรอบคัตซีน 1.3 วิ · verdict หลังเสียง stamp นิดเดียว */
 export const VOICE_RULES = Object.freeze({
+  skill:{ delay:0, prio:2 },
   fire:{ delay:0, prio:2 }, ice:{ delay:250, prio:2 },
   'team-name':{ delay:0, prio:2 }, 'team-start':{ delay:0, prio:2, after:'team-name' }, 'team-finish':{ delay:0, prio:2 },
   // FB5-BV1a (owner 20 Dec: "attack / hit voices are hardly heard"): was chance 1/3 + cooldown 4 s = about one shout per 3 rounds. Now most swings / blows shout, at most one per 1.8 s
@@ -223,7 +241,7 @@ export function resolveVoice(event, lang = 'th') {
 }
 export const voiceUrl = (lang, take) => `${VOICE_DIR}yama-${lang}-${take}.mp3`;
 /** cache id of the voice files — bump when any audio/voice/*.mp3 is re-cut (VO1b 20 Dec: team-start-B, hurt-A, hurt-B · FB5-B1 21 Dec: team-name-A added) so browsers do not reuse the old take */
-export const VOICE_VER = 'vo1c';
+export const VOICE_VER = 'vo2';
 export const voiceSrc = (url) => `${url}?v=${VOICE_VER}`;
 const voiceEls = new Map();      // url → <audio> (สร้างเมื่อต้องใช้/warm ครั้งแรก แล้วใช้ซ้ำ)
 const voiceLast = {}, voiceAt = {}, voiceTry = {};
@@ -247,6 +265,22 @@ export function warmYamaVoice(group, lang = 'th') {
   }
   return n;
 }
+export function warmSkillVoice(id, lang = 'th') {
+  const url = skillVoiceUrl(id, lang);
+  if (!url || !voiceOn()) return false;
+  try { voiceEl(url); return true; } catch { return false; }
+}
+
+// Same channel as Yama. A cast can replace a grunt, but never a playing or
+// scheduled priority-2 line. Skip a busy cue so it cannot trail its cutscene.
+export function playSkillVoice(id, lang = 'th') {
+  const url = skillVoiceUrl(id, lang);
+  const skillRule = VOICE_RULES.skill;
+  if (!url || !voiceOn() || voicePending >= skillRule.prio) return false;
+  if (voicePlaying(voiceCur) && VOICE_RULES[voiceCurEvent].prio >= skillRule.prio) return false;
+  return scheduleVoice('skill', skillRule, url);
+}
+
 /** เล่นเสียงพากย์ยามาของ event หนึ่ง · คืน true ถ้ากำหนดเล่นแล้ว (ยังไม่รับประกันว่าเบราว์เซอร์ยอมเล่น) */
 export function playYamaVoice(event, lang = 'th', { rand = Math.random, now = () => Date.now() } = {}) {
   const rule = VOICE_RULES[event], v = resolveVoice(event, lang);
@@ -262,13 +296,17 @@ export function playYamaVoice(event, lang = 'th', { rand = Math.random, now = ()
   voiceAt[event] = now();
   const take = pickTake(v.takes, voiceLast[event], rand);
   voiceLast[event] = take;
+  return scheduleVoice(event, rule, voiceUrl(v.lang, take));
+}
+
+function scheduleVoice(event, rule, url) {
   const go = () => {
     voicePending = 0;
     if (!voiceOn()) return;
     if (rule.prio < 2 && voiceBusy()) return;
     try {
       if (voiceCur && !voiceCur.paused) voiceCur.pause();              // เสียงสำคัญตัดเสียงที่ค้างอยู่ ไม่ให้ซ้อนกัน
-      const el = voiceEl(voiceUrl(v.lang, take));
+      const el = voiceEl(url);
       try { el.currentTime = 0; } catch {}
       el.volume = clamp01(AUDIO.sfx);
       voiceCur = el; voiceCurEvent = event;
@@ -280,7 +318,7 @@ export function playYamaVoice(event, lang = 'th', { rand = Math.random, now = ()
     if (rule.after && voiceCurEvent === rule.after && voicePlaying(voiceCur)) {
       const prev = voiceCur; let fired = false, safety = 0;
       const resume = () => { if (fired) return; fired = true; clearTimeout(safety); voiceWaitOff = null; try { prev.removeEventListener('ended', resume); } catch {} go(); };
-      voicePending = 1; voiceWaitOff = () => { fired = true; clearTimeout(safety); try { prev.removeEventListener('ended', resume); } catch {} };
+      voicePending = rule.prio; voiceWaitOff = () => { fired = true; clearTimeout(safety); try { prev.removeEventListener('ended', resume); } catch {} };
       try { prev.addEventListener('ended', resume); } catch {}
       safety = setTimeout(resume, VOICE_AFTER_MAX_MS);
       return;
@@ -288,7 +326,7 @@ export function playYamaVoice(event, lang = 'th', { rand = Math.random, now = ()
     go();
   };
   clearTimeout(voiceTimer); if (voiceWaitOff) { voiceWaitOff(); voiceWaitOff = null; voicePending = 0; }
-  if (rule.delay > 0) { voicePending = 1; voiceTimer = setTimeout(start, rule.delay); } else start();
+  if (rule.delay > 0) { voicePending = rule.prio; voiceTimer = setTimeout(start, rule.delay); } else start();
   return true;
 }
 /** ล้างสถานะ (ใช้ในเทสต์) */

@@ -94,7 +94,7 @@ export const GATE_ALL_STORIES = Object.freeze({ ...GATE_STORIES, [GATE.giftStory
 /** 8.4 helper no. 3 - Yomathat. A heavy single hit, then he stands before the team: every teammate takes less damage until their next turn (the existing "defend" rule). */
 export const YOMATHAT_HELPER = Object.freeze({
   name:{ th:'ยมทัต', en:'Yomathat' },
-  move:{ name:{ th:'ดาบเพลิงคุ้มน้อง', en:"Flame Blade, Brother's Guard" },
+  move:{ name:{ th:'ดาบเพลิงพิฆาต', en:"Flame Blade" },
     desc:{ th:'ยมทัตชักดาบเพลิงฟันเดี่ยวหนักใส่ศัตรูตัวหนึ่ง แล้วยืนบังหน้าทีม ลดความเสียหายที่ทีมได้รับ 1 รอบ', en:'Yomathat cuts one foe with a heavy flame-blade strike, then stands before the team, reducing the damage they take for one round.' } },
   say:{ call:{ th:'ยมทัต: "น้อง พี่มาแล้ว หลบหลังพี่"', en:'Yomathat: "Brother, I am here. Get behind me."' },
     use:{ th:'ยมทัต: "พี่ไม่ออมมืออีกแล้ว!"', en:'Yomathat: "I will not hold back any more!"' },

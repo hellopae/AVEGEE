@@ -117,7 +117,7 @@ export const RYUJIN_STORIES = Object.freeze({
 /** 5.8 helper no. 6 (a strong group hit, the wave with the dragon's shadow in it) */
 export const RYUJIN_HELPER = Object.freeze({
   name:{ th:'ริวจิน (มังกร)', en:'Ryujin (the Dragon)' },
-  move:{ name:{ th:'มังกรสะท้านถ้ำ', en:'Dragon Beneath the Cave' },
+  move:{ name:{ th:'ลำแสงมังกร', en:'Dragon Beam' },
     desc:{ th:'ริวจินยกคลื่นสีน้ำเงินจากพื้นสนามขึ้นซัดศัตรูทั้งหมดพร้อมกัน', en:'Ryujin raises a blue wave from the ground of the battlefield and crashes it over every foe at once.' } },
   say:{ call:{ th:'ริวจิน: "น้ำถูกเรียกแล้ว ชี้ทางมา"', en:'Ryujin: "The water is called. Show it the way."' },
     use:{ th:'ริวจิน: "จงเห็นกำลังของสายน้ำ!"', en:'Ryujin: "See the strength of the water!"' },

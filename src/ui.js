@@ -114,7 +114,7 @@ import { SINS, STATIONS, CREW, BAL, POWERS, SCENE, SPOTS, QUEUE_LINE,
 import { weaponEffectLines, battleWeaponHudHtml, weaponIconSrc, weaponCooldownState, baseSwordIconSrc, baseSwordAttack, weaponSpriteSrc } from './weapons.js?v=i1b';
 import { showBagUseAnimation } from './bag-use-animation.js?v=large-items';
 import { BAG_SECTIONS, PROFILE_SECTIONS, carriedItems, weaponBonusComparison, bindMenuTabs } from './menu-ui.js';
-import { AUDIO, saveAudio, unlock, sfx, powerSfx, isUltimatePower, playUltimate, bgm, syncBgm, primeAudio, playYamaVoice, warmYamaVoice } from './sfx.js';
+import { AUDIO, saveAudio, unlock, sfx, powerSfx, isUltimatePower, playUltimate, bgm, syncBgm, primeAudio, playYamaVoice, warmYamaVoice, playSkillVoice, warmSkillVoice } from './sfx.js';
 import { preloadZone, prewarmZone } from './preload.js?v=h1-g5-h4-h5b-cane-trojan-zoom-intro-v3-sword-schools-skillatk-minigame-review-20261011-m2-layered-battle9-20261015-r1-k3m';
 import { createGame, loadSave, clearSave, sameLabel } from './game.js?v=minigame-review-20261011-j-k1d-l3-l1-l2-l5';
 import { GRAPHICS_MODES, getGraphicsMode, setGraphicsMode, frameDue } from './graphics-setting.js';   // GFX-1110
@@ -4481,10 +4481,14 @@ function judgmentFinish(dlg, timing, images) {
   };
 }
 
+// Regional recruits share training skill IDs. Only the recorded Thai roster speaks.
+const battleVoiceId = actor => actor.summonKey || (actor.homeZone === 'th' ? skillForActor(actor) : null);
+
 function openBattle(after) {
   const B = g.battle;
   if (!B) return;
   warmYamaVoice('battle', getLang());   // VO1: Yama's battle voice is fetched on the first battle, not at game start
+  for (const actor of g.battleActors()) warmSkillVoice(battleVoiceId(actor), getLang());
   battleCutscenes = createCutsceneReadiness();
   const finishScenes = TEAM_JUDGMENT_FINISH[B.zone || g.zone] || [];
   // R2 has dedicated combat art for three regional skills. For the rest use
@@ -5955,7 +5959,7 @@ function openBattle(after) {
       if (g.battle.kind === 'zoneEvent') g.advanceZoneEventWave();
       else g.advanceFrontierBreachWave();
     };
-    const playSkillScene = async (skill, sources, duration) => {
+    const playSkillScene = async (skill, sources, duration, actor) => {
       if (!sources.length || !dlg.open) return;
       await Promise.all(sources.map(src => battleCutscenes.wait(src)));
       if (!dlg.open || !g.battle) return;
@@ -5967,6 +5971,7 @@ function openBattle(after) {
         const show = () => showSkillFrame(cut, battleCutscenes.image(sources[frame]));
         const finishScene = () => { if (done) return; done = true; clearInterval(timer); cut.remove(); resolve(); };
         cut.onclick = finishScene; dlg.append(cut); show();
+        if (skill === battleVoiceId(actor)) playSkillVoice(skill, getLang());
         timer = setInterval(() => { frame++; if (frame >= sources.length) finishScene(); else show(); }, duration / sources.length);
       });
     };
@@ -5989,7 +5994,7 @@ function openBattle(after) {
         await waitMs(SKILL_CAST_MS[action]);
       }
       if (g.battle !== b || !dlg.open) return;
-      await playSkillScene(action, action === 'teamJudgment' ? scenes.slice(0,1) : scenes, action === 'copperInferno' ? 900 : ['laborJudgment','shadowCleaver'].includes(action) ? 700 : 800);
+      await playSkillScene(action, action === 'teamJudgment' ? scenes.slice(0,1) : scenes, action === 'copperInferno' ? 900 : ['laborJudgment','shadowCleaver'].includes(action) ? 700 : 800, who);
       if (g.battle !== b || !dlg.open) return;
       const hits = action === 'teamJudgment' ? [...b.comboHits] : [{ actorId:who.id, kind:who.k, foeId:allDamage.foeId, dealt:allDamage.foe }];
       // B1-BT2c (owner 3 Dec: "Yomathat does not rush in with the others"): the escort guide runs in with the team. Since round 2 teamCombo gives him a real hit; this only adds a number-less
@@ -6076,6 +6081,7 @@ function openBattle(after) {
       phase = null;
       if (!g.confirmBattleCommand(action, 'you')) { paint(); return; }
       const nb = g.battle, sd = LAMP.summonerOf(key), name = LAMP.summonerName(key, lang);
+      warmSkillVoice(key, lang);   // A lamp helper joins mid-battle. Its voice waits for its own move.
       commandMenuOpen = false; sfx('gong');
       phase = 'you'; phaseAt = Date.now(); fxNow = { key:'summonCall', action, side:'you' }; fxHandled = false;
       if (nb.summoned) nb.summoned.at = Date.now() + (src ? ACTION_CUT_MS : 0);   // the helper steps out of the light when the card fades (CSS .summon-wait -> .summon-arrive)
@@ -6178,6 +6184,7 @@ function openBattle(after) {
       if (k === 'crew:nira') { playNiraHealingCutscene(dlg,g.zone,artUrl('crew-nira','png',g.zone),ACTION_CUT_MS,()=>camera.cue('idle'),battleCutscenes.image(niraHealingCutscene(g.zone))); cutMs = ACTION_CUT_MS; }
       else if (k.startsWith('summon:') || k === 'helper:move') {   // T4: the helper's picture (Codex slot - the old Hanuman sweep picture stands in), its name + move + the line it says · FB3-EV5: now played for the standing helper's own move
         const sk = k.startsWith('summon:') ? k.slice(7) : helperNow?.summonKey, sd = LAMP.summonerOf(sk), lang = getLang();
+        playSkillVoice(sk, lang);
         cutMs = sd && playActionCutscene(action, null, sd.art.cut, LAMP.summonerMoveName(sk, lang), LAMP.summonerName(sk, lang), (nb.summon?.use || sd.say.use)[lang === 'en' ? 'en' : 'th']) ? ACTION_CUT_MS : 0;
       }
       else cutMs = playActionCutscene(action) ? ACTION_CUT_MS : 0;
