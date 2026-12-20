@@ -104,6 +104,9 @@ import { LAMP_TEXT } from './lamp-text.js';
 import { freshMagic, ensureMagic, receiveLamp, unlockSummoner, summonerOf, rechargeTreasures, treasureState, devUpgradeLamp, setSlot, summonWhy, summonDamage, summonGuard, spendSummon, lampAllSpent, lampOwned, SUMMON_USES, HELPER_ACTS, SUMMON_LEAVE_MS, helperActor, helperActDamage, helperGuardAct } from './lamp.js';   // T4: Magic Lamp / summon state (global, not per zone)
 import { applySoulPortrait, reconcileSoulPortraits, reconcileSoulTraits } from './soul-portraits.js';
 import { escortCrewPosition, pathLength, ESCORT_PICKUP_SPEED } from './escort.js';
+const EVENT_WEAPON_STORIES = {
+  fafuen:KHUN_PHAEN_WINS, lokishade:[LOKI.winStory], lumen:[Z4A.lumenWin],
+};
 const ZONE_BOSS_SKILL_KEY = { th:'yomathat', asia:'lianGang', west:'severin', cyberhell:'archonZero' };   // BOSS-SKILLS: data-driven boss moves
 /** L2: share of damage that still gets through while the target is in the defend stance (was an inline .5) */
 export const DEFEND_DAMAGE_RATIO = 0.5;
@@ -3727,10 +3730,11 @@ const API = {
     this.hp = Math.max(1, this.hp - (ev?.lose?.hp || 8));
     say(t(`challenge.${B.zone}.lose`));         // บทพูดแพ้แสดงที่หน้าจบศึก (ui.js challengeLine) ไม่ซ้ำในกล่องพูดกลางจอ
   },
-  grantFaFuen() {
-    if (this.weapons.owned.fafuen) return false;
-    this.weapons.owned.fafuen = true;
-    this.queueNotice('weapon-fafuen-received');
+  grantFaFuen() { return this.grantEventWeapon('fafuen'); },
+  grantEventWeapon(id) {
+    if (WEAPONS[id]?.source !== 'event' || this.weapons.owned[id]) return false;
+    this.weapons.owned[id] = true;
+    this.queueNotice(`weapon-${id}-received`);
     return true;
   },
   equipWeapon(id) {
@@ -4593,7 +4597,11 @@ const API = {
       dmg = Math.min(dmg, capWithRage(swing.cap, rageMult));
       hit = weaponOnHit(this.weapons.equipped, { dealt:Math.min(dmg, target.hp), targetMax:target.maxHp, youHp:B.youHp, youMax:B.youMax }, Math.random, weaponReady);
       if (hit.burn || hit.heal > 0 || hit.replay) weaponProc = true;
-      if (hit.replay) { dmg += hit.replay; B.weaponNote = { k:'replay', n:hit.replay }; say(`🔁 ย้อนแพ็กเก็ต — ฟันซ้ำอีก ${hit.replay} หน่วย`); }
+      if (hit.replay) {
+        dmg += hit.replay;
+        B.weaponNote = { k:'replay', n:hit.replay };
+        say(this.weapons.equipped === 'lokishade' ? t('battle.weapon.lokishade', { n:hit.replay }) : `🔁 ย้อนแพ็กเก็ต — ฟันซ้ำอีก ${hit.replay} หน่วย`);
+      }
     }
     const areaAttack = ['ice', 'windFan', 'hypno', 'valkyrieSpear'].includes(what) || !!newSkill?.area || (isHelperAct && what === 'helper:move' && summonerOf(actor.summonKey)?.move?.kind === 'group');
     const singleTurnHypnosis = what === 'hypno' || kanHypnosis;
@@ -4617,7 +4625,7 @@ const API = {
     if (hit?.burn && target.hp > 0) B.weaponNote = { k:'ignite', n:hit.burn.dmg, turns:hit.burn.turns };
     if (hit?.heal) {
       B.youHp += hit.heal; B.weaponNote = { k:'drain', n:hit.heal };
-      say(`❤️ ดาบดูดเลือด — ฟื้นบารมี ${hit.heal}`);
+      say(this.weapons.equipped === 'lumen' ? t('battle.weapon.lumen', { n:hit.heal }) : `❤️ ดาบดูดเลือด — ฟื้นบารมี ${hit.heal}`);
     }
     B.weaponCd = what === 'teamJudgment' ? weaponCdStart : weaponProc ? WEAPON_EFFECT_COOLDOWN : Math.max(0, weaponCdStart - 1);
     B.dmg.area=areaAttack;
@@ -5525,7 +5533,9 @@ const API = {
     if (KHUN_PHAEN_WINS.includes(next?.key)) {
       // completeStory saves both grants and their notices together.
       if (unlockSummoner(this, 'kumanthong')) this.queueNotice('lamp-helper-kumanthong');
-      this.grantFaFuen();
+    }
+    for (const [id, scenes] of Object.entries(EVENT_WEAPON_STORIES)) {
+      if (scenes.includes(next?.key)) this.grantEventWeapon(id);
     }
     if (next?.key?.startsWith(GUANYIN.thanksStory)) { this.queueNotice(GUANYIN.petalNotice); if (!(this.journalNotes ||= []).includes(PETAL_NOTE)) this.journalNotes.push(PETAL_NOTE); }   // T6/2 (NGY-3): a keepsake, no stat
     if (next?.key === Z3_ARRIVE.clearStory && !(this.journalNotes ||= []).includes(Z3_PHANTOM_NOTE.th)) this.journalNotes.push(Z3_PHANTOM_NOTE.th);   // T7/1: PHANTOM-404 on Poena's roster
@@ -6881,8 +6891,11 @@ API.restore = function (d) {
     this.queueNotice('lamp-tower-open');   // FB3-T5: a save that holds the lamp but is below rank 5 - the tower is open for it now (once: queueNotice skips a window already seen)
   }
   // Older saves require direct proof of victory. A queued scene still owns its rewards.
-  if ((this.zoneEvents.th?.khunPhaen === 'cleared' || KHUN_PHAEN_WINS.some(key => this.storySeen[key])) &&
-      !this.storyQueue.some(p => KHUN_PHAEN_WINS.includes(p.key))) this.grantFaFuen();
+  for (const [id, scenes] of Object.entries(EVENT_WEAPON_STORIES)) {
+    const { zone, eventKey } = WEAPONS[id];
+    const won = this.zoneEvents[zone]?.[eventKey] === 'cleared' || scenes.some(key => this.storySeen[key]);
+    if (won && !this.storyQueue.some(p => scenes.includes(p.key))) this.grantEventWeapon(id);
+  }
   // T6/3: a save that already heard Wukong's return scene (before the flame existed) gets the flame scene once
   if (this.storySeen['z2-wukong-return'] && !this.storySeen[WUKONG_FLAME.story] && !this.magic.unlocked.wukong) this.queueStory(WUKONG_FLAME.story);
   // Z2-EVENTS: a save from before the new order may hold the border breach as "pending" from case 6 - it now waits for Wukong (case 7) and case 11

@@ -39,6 +39,11 @@ export const Z4A_LUMEN = Object.freeze({
   banner:{ th:'ลานเทวดาโซน 4 · ลูเมน-01', en:'Zone 4 · The Deva Court · Lumen-01' },   // NZ-1
 });
 export const Z4A_NOTICES = Object.freeze({
+  'weapon-lumen-received':{
+    title:'ได้รับดาบแสงพิทักษ์', text:'ลูเมน-01มอบดาบแสงพิทักษ์ให้ยามา เลือกสวมได้ที่กระเป๋า → อาวุธ',
+    art:'img/weapons/weapon-icon-lumen.webp', button:'ดูอาวุธ', openWeapons:true,
+    en:{ title:"Lumen Ward Acquired", text:"Lumen-01 has given Yama Lumen Ward. Equip it in Bag → Weapons.", button:'View Weapons' },
+  },
   [Z4A_ZONE4.clockNotice]:{ title:'นาฬิกาย้อนเวลา', text:'ท่านได้นาฬิกาวิเศษ ใช้คืนคูลดาวน์ให้ทีมกลางศึก เมื่อพลังหมดให้ไปเติมที่หอส่องกรรม', button:'ต่อ', art:Z4A_ART.lumen,
     en:{ title:'The Clock That Turns Back Time', text:'You have received the Magic Clock. It returns the team\'s cooldowns mid-battle. When its power is spent, recharge it at the Mirror Tower.', button:'Continue' } },
   [Z4A_ZONE4.releasedNotice]:{ title:'ปล่อยผู้ถูกกัก', text:'ซิสอ็อปและพ่อค้านรกออกจากคุกเทวดาแล้ว ท่านสร้างสถานที่ได้ตั้งแต่บัดนี้', button:'ต่อ', art:Z4A_ART.lumen,

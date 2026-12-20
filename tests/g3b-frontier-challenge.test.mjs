@@ -132,12 +132,12 @@ test('บทพูดบอส 4 สถานการณ์ × 4 โซน ม�
   } finally { setLang('th'); }
 });
 
-test('รายชื่อไฟล์ภาพที่ต้องวาด: 20 สไปรท์ฟัน (5 อาวุธ × 4 ชุด) + 5 ไอคอน + 4 คัตซีน ชื่อไม่ซ้ำ', () => {
-  assert.equal(WEAPON_ART_FILES.sprites.length, 20);
-  assert.equal(WEAPON_ART_FILES.icons.length, 5);
+test('รายชื่อไฟล์ภาพที่ต้องวาด: 28 สไปรท์ฟัน (7 อาวุธ × 4 ชุด) + 7 ไอคอน + 4 คัตซีน ชื่อไม่ซ้ำ', () => {
+  assert.equal(WEAPON_ART_FILES.sprites.length, 28);
+  assert.equal(WEAPON_ART_FILES.icons.length, 7);
   assert.equal(WEAPON_ART_FILES.cutscenes.length, 4);
   const all = [...WEAPON_ART_FILES.sprites, ...WEAPON_ART_FILES.icons, ...WEAPON_ART_FILES.cutscenes];
-  assert.equal(new Set(all).size, 29);
+  assert.equal(new Set(all).size, 39);
   assert.equal(weaponSpriteSrc('cane', 'west'), 'img/yama-sword-weapons/hero-yama-west-sword-cane.webp');
   assert.equal(weaponIconSrc('fang'), 'img/weapons/weapon-icon-fang.webp');
   assert.equal(weaponCutsceneSrc('trojan'), 'img/weapons/weapon-cutscene-trojan.webp');

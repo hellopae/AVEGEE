@@ -1932,6 +1932,8 @@ export const CHALLENGE_REST_WAVE = 5;
  *  ชื่อ/คำอธิบาย/บทพูดอยู่ใน i18n (weapon.<id>.*, challenge.<zone>.*) */
 export const WEAPONS = {
   fafuen: { source:'event', zone:'th', eventKey:'khunPhaen', atk:.10, effect:{ type:'crit', bonus:.03 } },
+  lokishade: { source:'event', zone:'west', eventKey:'westLoki', atk:.05, effect:{ type:'replay', chance:.12, ratio:.15 } },
+  lumen: { source:'event', zone:'cyberhell', eventKey:'cyberRescue', atk:.06, effect:{ type:'drain', pct:.05, cap:2 } },
   fang:   { source:'challenge', zone:'th',        atk:.20, effect:{ type:'burn',   chance:.15, pct:.05, turns:2, cap:8 } },
   chain:  { source:'challenge', zone:'asia',      atk:.25, effect:{ type:'crit',   bonus:.07 } },
   cane:   { source:'challenge', zone:'west',      atk:.20, effect:{ type:'drain',  pct:.08, cap:4 } },
@@ -1940,6 +1942,7 @@ export const WEAPONS = {
 /** G4: ผลพิเศษของอาวุธ (ติดไฟ/คริเพิ่ม/ดูดเลือด/ฟันซ้ำ) เกิดแล้วต้องรอกี่เทิร์นถึงจะเกิดได้อีก · โบนัสฟาด +% ติดตัวตลอด
  *  นับต่อการต่อสู้ (battle.weaponCd) ไม่เซฟ · "เทิร์น" = ทุกคำสั่งที่ผู้เล่น/ทีมสั่งในศึก (จังหวะเดียวกับไฟลวก) */
 export const WEAPON_EFFECT_COOLDOWN = 3;
+export const eventWeaponSuffix = id => WEAPONS[id]?.source === 'event' ? `-${id}` : '';
 export const CHALLENGE_WEAPON_IDS = Object.keys(WEAPONS).filter(id => WEAPONS[id].source === 'challenge');
 export const WEAPON_OF_ZONE = Object.fromEntries(CHALLENGE_WEAPON_IDS.map(id => [WEAPONS[id].zone, id]));
 /** เพดานรวมของฟาดปกติเมื่อถืออาวุธ: ต้องไม่เกิน 130% ของฟาดที่แรงที่สุดที่ไม่ถืออาวุธทำได้ในสภาพเดียวกัน (คริ ×1.7 · rage ×1.5) */

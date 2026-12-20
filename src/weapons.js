@@ -24,7 +24,7 @@ export function baseSwordAttack(normalAttackFn) {
 /** P5b — คัตซีนที่วาดใหม่ลงชื่อไฟล์ -vN (ไฟล์เก่ายังอยู่ ไม่ทับ) · cane v2 = เคานต์ยื่นดาบทั้งฝัก ไม่ชักดาบ */
 export const WEAPON_CUTSCENE_VERSION = { cane: 'v2' };
 export const weaponCutsceneSrc = weapon => `img/weapons/weapon-cutscene-${weapon}${WEAPON_CUTSCENE_VERSION[weapon] ? '-' + WEAPON_CUTSCENE_VERSION[weapon] : ''}.webp`;
-/** รายชื่อไฟล์ทั้งหมดที่ต้องวาด (20 สไปรท์ + 5 ไอคอน + 4 คัตซีน) */
+/** รายชื่อไฟล์ทั้งหมดที่ต้องวาด (สไปรท์ฟัน + ไอคอน + คัตซีนประลอง) */
 export const WEAPON_ART_FILES = {
   sprites: WEAPON_IDS.flatMap(w => OUTFIT_IDS.map(o => weaponSpriteSrc(w, o))),
   icons: WEAPON_IDS.map(weaponIconSrc),
@@ -78,14 +78,16 @@ export function weaponEffectLines(id) {
   const lines = [t('weapon.effect.atk', { pct:pct(w.atk) })];
   if (e.type === 'burn') lines.push(t('weapon.effect.burn', { chance:pct(e.chance), hp:pct(e.pct), turns:e.turns, cap:e.cap }));
   if (e.type === 'crit') lines.push(t('weapon.effect.crit', { pts:pct(e.bonus) }));
-  if (e.type === 'drain') lines.push(t('weapon.effect.drain', { pct:pct(e.pct), cap:e.cap }));
-  if (e.type === 'replay') lines.push(t('weapon.effect.replay', { chance:pct(e.chance), ratio:pct(e.ratio) }));
+  if (e.type === 'drain') lines.push(t(id === 'lumen' ? 'weapon.effect.lumen' : 'weapon.effect.drain', { pct:pct(e.pct), cap:e.cap }));
+  if (e.type === 'replay') lines.push(t(id === 'lokishade' ? 'weapon.effect.lokishade' : 'weapon.effect.replay', { chance:pct(e.chance), ratio:pct(e.ratio) }));
   lines.push(t('weapon.effect.cooldown', { n:WEAPON_EFFECT_COOLDOWN }));
   return lines;
 }
 /** ข้อความสั้นหลังฟาด (B.weaponNote จาก game.js) */
-export function weaponNoteText(note) {
+export function weaponNoteText(note, id) {
   if (!note) return '';
+  if ((id === 'lumen' && note.k === 'drain') || (id === 'lokishade' && note.k === 'replay'))
+    return t(`battle.weapon.${id}`, { n:note.n });
   return t({ ignite:'battle.weapon.ignite', burn:'battle.weapon.burn', drain:'battle.weapon.drain', replay:'battle.weapon.replay' }[note.k], { n:note.n });
 }
 
@@ -100,7 +102,7 @@ export function battleWeaponHudHtml(battle,id){
   const weapon=WEAPONS[id],state=weaponCooldownState(battle,id),en=getLang()==='en';
   const name=weapon?t(`weapon.${id}.name`):t('weapon.base');
   const status=state?t(state.cd?'battle.weapon.cooling':'battle.weapon.ready',{name,n:state.cd}):name;
-  const note=battle.weaponNote?weaponNoteText(battle.weaponNote):'';
+  const note=battle.weaponNote?weaponNoteText(battle.weaponNote,id):'';
   const text=[status,...weaponEffectLines(id),note].filter(Boolean).join(' · ');
   const icon=weapon?weaponIconSrc(id):baseSwordIconSrc;
   const glyph={burn:'🔥',crit:'✦',drain:'❤️',replay:'↻'}[weapon?.effect.type];

@@ -1,3 +1,4 @@
+import { eventWeaponSuffix } from './data.js';
 import { revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
 import {YAMA_POSES} from './yama-pose-assets.js';
 import {yamaFit} from './yama-fit.js';
@@ -31,11 +32,11 @@ const loaded = src => ready(imageRecord(src));
 const poses = style => YAMA_POSES[yamaAnimationStyle(style)];
 export function yamaPoseSrc(style, kind, weapon = null) {
   const src = poses(style)[kind].src;
-  return kind === 'combat' && weapon === 'fafuen' ? src.replace('.webp', '-fafuen.webp') : src;
+  return kind === 'combat' ? src.replace('.webp', eventWeaponSuffix(weapon) + '.webp') : src;
 }
 function combatRecord(style, weapon) {
   const record = imageRecord(yamaPoseSrc(style, 'combat', weapon));
-  return record?.failed && weapon === 'fafuen' ? imageRecord(poses(style).combat.src) : record;
+  return record?.failed && eventWeaponSuffix(weapon) ? imageRecord(poses(style).combat.src) : record;
 }
 
 function drawPart(ctx, im, part) {

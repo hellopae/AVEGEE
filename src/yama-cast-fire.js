@@ -4,12 +4,13 @@
 //   ms:     90        110           100                    90                          120                 200     (img/yama-sword-v3/hero-yama-cast-fire.json)
 // Frames 0-2 last 300 ms = FIRE_CHARGE_MS, so the ball leaves the hand when frame 3 starts.
 // The picture is never recoloured / filtered: it is only placed (scale + feet) the same way the sword idle is, from the visible box of the standing reference <img>.
+import { eventWeaponSuffix } from './data.js';
 import { revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
 
 export const CAST_FIRE_STYLES = Object.freeze(['th', 'asia', 'west', 'cyberhell']);
 export const CAST_FIRE_JSON = 'img/yama-sword-v3/hero-yama-cast-fire.json';
 export const castFireStyle = style => CAST_FIRE_STYLES.includes(style) ? style : 'th';
-export const castFireSrc = (style, weapon = null) => `img/yama-sword-v3/hero-yama-${castFireStyle(style)}-cast-fire${weapon === 'fafuen' ? '-fafuen' : ''}.webp`;
+export const castFireSrc = (style, weapon = null) => `img/yama-sword-v3/hero-yama-${castFireStyle(style)}-cast-fire${eventWeaponSuffix(weapon)}.webp`;
 /** sheet pixels that equal the visible height of the standing reference picture, per outfit (records.json `bodyHeight` of frame 0 = the same figure as the sword idle) */
 export const CAST_FIRE_UNIT = Object.freeze({ th:355, asia:352, west:346, cyberhell:320 });
 /** the old fireball turn ended 710 - 654 = 56 ms before the drawn cast does (measured, 1280x720); the turn timer is lengthened by this much (a little under the 50 ms the brief allows, so timer jitter stays inside it) and the last (return to guard) frame is shown for all but ~16 ms */

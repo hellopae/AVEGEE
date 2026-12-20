@@ -3,8 +3,9 @@ import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { ENCOUNTER_BALANCE } from '../src/encounter-balance.js';
+import { bossGuideState } from '../src/boss-guides.js';
 import { createGame } from '../src/game.js';
-import { BATTLE, LEVELS, ZONE_EVENTS, TRAINING_RULES } from '../src/data.js';
+import { BATTLE, LEVELS, ZONE_EVENTS, TRAINING_RULES, WEAPON_EFFECT_COOLDOWN } from '../src/data.js';
 import { actorFromLegacy, syncRoster } from '../src/roster.js';
 import { yamaSkillRemaining } from '../src/yama-cooldown.js';
 import { receiveLamp, summonWhy, unlockSummoner } from '../src/lamp.js';
@@ -72,6 +73,11 @@ export function setup({zone,size,kind,weapon,afterWanthong,encounter,eventKey,mo
   else if(kind==='event') {   // Z2-FIXUP: a single story fight of the zone (ZONE_EVENTS[zone][eventKey]) on its own, the way the player first meets it
     // BOSS-SKILLS: the signal-arc fights (SIGNAL_EVENTS: the border lords met again, hypnotised) need their opening story seen and a choice made; 'rush' = no free stun on the boss (the harder way)
     const sig=ZONE_EVENTS[zone].find(e=>e.k===eventKey);
+    if(sig?.colBout) {
+      g.home67Joined=true; g.home67={phase:'joined'};
+      Object.assign(bossGuideState(g,'west'),{won:true,following:true,farewell:false});
+    }
+    if(eventKey==='cyberSala') g.inventory.luciferEye=1;
     if(sig?.signal){if(zone!=='cyberhell'){g.zoneEvents.cyberhell={...g.zoneEvents.cyberhell,cyberSignal:'cleared'};for(const [z,k] of [['west','signalWest'],['asia','signalAsia']])if(z!==zone)(g.zoneEvents[z] ||= {})[k]='cleared';}   /* T8c: the order 3 -> 2 -> 1: the zones above must be freed first */g.storySeen[eventKey==='cyberSignal'?'cyber-signal-open':`signal-${zone}-open`]=true;g.signalChoices[eventKey]=signalChoice;}
     g.zoneEvents[zone][eventKey]='pending';g.startZoneEvent(eventKey);
   }
@@ -143,7 +149,7 @@ export function simulate(options) {
     if(options.useLamp) receiveLamp(g);
     if(options.useStoryPowers) Object.assign(g.abilities,{flameCharge:true,windFan:true});
     const initial=b.foes.map(({hp,atk,boss})=>({hp,atk,boss:!!boss}));
-    let swings=0,extraCrit=0,commands=0,actions=0,round=1,completedRounds=0,healing=0,absorbed=0,ultimates=0,summoned=0,lastUlt=b.ultimateLastTurn;
+    let procs=0,weaponHeal=0,healthUsed=0,swings=0,extraCrit=0,commands=0,actions=0,round=1,completedRounds=0,healing=0,absorbed=0,ultimates=0,summoned=0,lastUlt=b.ultimateLastTurn;
     while(!b.over&&actions<1000) {
       // Z1-EVENTS: the story holds the fight at the border boss's last quarter; the closing move (breach: team move, case 15: fire charge) ends it, whoever's turn it was
       if(b.breachFinale==='ready'){if(b.storyInterlude==='th')g.completeBattleInterlude();if(!g.breachFinaleStrike())throw Error('finale rejected');actions++;g.finishBattleCommand();continue;}
@@ -162,9 +168,12 @@ export function simulate(options) {
         if(target)g.selectFoe(target.id);
         if(!g.confirmBattleCommand(action,recipient))throw Error(`rejected ${turn.id}/${action}`);
         commands++;
+        if(action==='health')healthUsed++;
         if(action==='atk') {
           swings++;
-          if(options.weapon==='fafuen' && b.weaponCd===3)extraCrit++;
+          if(b.weaponCd===WEAPON_EFFECT_COOLDOWN)procs++;
+          if(b.weaponNote?.k==='drain')weaponHeal+=b.weaponNote.n;
+          if(options.weapon==='fafuen' && b.weaponCd===WEAPON_EFFECT_COOLDOWN)extraCrit++;
         }
         if(action.startsWith('summon:')) summoned++;
         healing+=b.dmg?.healAmount||0;
@@ -179,7 +188,7 @@ export function simulate(options) {
         if(b.storyInterlude==='west-hypnosis')g.completeBattleInterlude();
       }
     }
-    return {...options,...(options.attackStyle ? {swings,extraCrit,commands} : {}),result:b.over||'timeout',rounds:completedRounds+round,bossRounds:round,actions,healing,absorbed,heroHp:b.youHp,ultimates,firstUltAct:b.ultimateActs?.[0]||0,bossActs:Math.max(0,...b.foes.filter(f=>f.boss).map(f=>f.attacks||0)),
+    return {...options,...(options.attackStyle ? {swings,extraCrit,commands,procs,weaponHeal,healthUsed} : {}),result:b.over||'timeout',rounds:completedRounds+round,bossRounds:round,actions,healing,absorbed,heroHp:b.youHp,ultimates,firstUltAct:b.ultimateActs?.[0]||0,bossActs:Math.max(0,...b.foes.filter(f=>f.boss).map(f=>f.attacks||0)),
       fallen:(b.absentActors||[]).length,initial,summoned,wave:b.wave,
       clones:b.foes.filter(f=>f.summoned).length,skillUses:b.foes.reduce((n,f)=>n+Object.values(f.sk?.used||{}).reduce((a,v)=>a+v,0),0)};   // BOSS-SKILLS: summoned foes in the fight / moves the foes played
   } finally {Math.random=random;Date.now=now;}
