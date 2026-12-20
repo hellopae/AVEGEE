@@ -151,7 +151,7 @@ function exercisePanel(host,engine,ctx){
   }};
 }
 export const drills={
- krajok:{name:'หมุนกระจก / Temple mirrors',tip:'เลือกกระจกแล้วเลื่อนองศา ยามาจะเดินไปหมุนให้แสงตกบนของวิเศษ ค้าง 2 วินาที / Reflect the beam through every mirror onto the treasure for 2 s.',seconds:45,create:seed=>mirror.create(seed,true),ui:mirror.mount},
+ krajok:{name:'หมุนกระจก / Temple mirrors',tip:'เลื่อนองศาให้แสงสะท้อนผ่านกระจกทุกบานไปตกบนของวิเศษ ค้าง 2 วินาที / Reflect the beam through every mirror onto the treasure for 2 s.',seconds:45,create:seed=>mirror.create(seed,true),ui:mirror.mount},
  sawan:{name:'กำหนดลมหายใจ',tip:'กดพุทโธค้างขณะหายใจเข้า แล้วปล่อยเมื่อวงสีขาวทับวงสีทอง ให้ได้ 5 รอบ',seconds:32,create:breath.meditation,ui:breath.mountMeditation},
  lan:{name:'ฝึกพละกำลัง',tip:'หยิบหิน กดก้าวครั้งละหนึ่งก้าว แล้ววางที่พื้นลานฝั่งซ้ายให้ครบ 3 ก้อนใน 30 วินาที',seconds:30,create:stoneYard,ui:stonePanel},
  lokan:{name:'ฝึกความสามัคคี / Team rope jump',tip:'กดกระโดดหรือ Space ตอนเชือกถึงเท้า พร้อมกัน 7 จาก 10 จังหวะ / Jump together when the rope reaches your feet, 7 of 10 beats.',seconds:14,create:()=>createExercise('lokan'),ui:exercisePanel}

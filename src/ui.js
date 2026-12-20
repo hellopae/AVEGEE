@@ -3224,7 +3224,7 @@ function openTrial(initialError = '') {
     const orbImg = (src, alt = '') => `<img src="${src}" alt="${esc(alt)}">`;
     const powerDefs = POWERS.filter(p => ['roar', 'mirror', 'hypno'].includes(p.k));
     try { if (g.abilities?.hypno) prepareFlipbooks(['hypno']); } catch (e) { /* the old look plays */ }   // HY1: the interrogation hypnosis sheet, fetched once the power is owned
-    const powerImg = { roar:'img/icon-fang.webp', mirror:'img/item-mirror.webp', hypno:'img/fx-hypno.webp' };
+    const powerImg = { roar:'img/icon-fang.webp', mirror:MAGIC_MIRROR_URL, hypno:'img/fx-hypno.webp' };
     // ข้อ A คุณเป้ 24 ก.ย. 2569 — ตวาดข่มขู่เปลี่ยนเป็นคูลดาวน์เวลาจริง (p.realtime) ไม่ใช้ ammo/item อีกแล้ว
     // แยกป้ายกำกับปุ่มเป็นสองแบบ: roar โชว์เวลานับถอยหลัง mm:ss · มิเรอร์/สะกดจิตยังโชว์จำนวนที่เหลือแบบเดิม
     // FB2-10: a power that is still locked is not shown at all (it used to sit there greyed out with ×0) — it appears once it is unlocked
@@ -6996,7 +6996,7 @@ const placeholderSrc = text => {
 /** <img> ของไอเท็ม — ไฟล์หายใช้ fallback ที่แสดงได้แทนรูปแตก */
 function itemImg(k, attrs = '') {
   const d = ITEMS[k]; if (!d) return '';
-  const src = artUrl(d.img) || `img/${d.img}.webp`;
+  const src = k === 'mirror' ? MAGIC_MIRROR_URL : artUrl(d.img) || `img/${d.img}.webp`;
   const ph = ` onerror="this.onerror=null;this.src='${placeholderSrc(d.placeholder || d.glyph || d.fallback)}'"`;
   return `<img src="${src}" alt="${esc(itemName(k))}" ${attrs}${ph}>`;
 }
@@ -7181,7 +7181,7 @@ function openBag() {
     return `<article class="bag-tile">
       <div class="bag-tile-head"><b>${esc(itemName(k))} × ${n}</b>
         ${(d.consumable || k === 'hypno') && !d.battleOnly ? `<button class="gold" data-use-item="${k}" title="${esc(line)}" ${why ? 'disabled' : ''}>${esc(t('g1.use'))}</button>` : ''}</div>
-      ${k === 'mirror' ? `<img src="${MAGIC_MIRROR_URL}" alt="" loading="lazy">` : itemImg(k, 'loading="lazy"')}<small>${esc(line)}</small>
+      ${itemImg(k, 'loading="lazy"')}<small>${esc(line)}</small>
     </article>`;
   }).join('') : `<div class="bag-empty">${esc(allCarried.length ? t('menu.emptyFilter') : t('profile.emptyBag'))}</div>`;
   const counts = { items:allCarried.reduce((sum, [, n]) => sum + n, 0), outfits:g.outfitsOpen().length,
@@ -7778,7 +7778,7 @@ function openStation(k, emergency = false, atPractice = false) {
   let diag = null;                      // P4: ใบวินิจฉัยวิญญาณ (เฉพาะตะราง/ประตูสวรรค์) — mountDiagnosis() ตอนสร้างห้องเสร็จ
   let mgOpen = false;                   // มินิเกม "เร่งการทำงาน" กำลังเปิดอยู่ไหม (ชุดที่ 9)
   let treasureMsg = '';                 // T4: the last line the Mirror Tower panel said (refilled / upgraded / refused)
-  const treasureIcons = { mirror:'img/item-mirror.webp', clock:'img/fx-clock-reset.webp', lamp:LAMP.LAMP_ICON_SRC };
+  const treasureIcons = { mirror:MAGIC_MIRROR_URL, clock:'img/fx-clock-reset.webp', lamp:LAMP.LAMP_ICON_SRC };
   /** Select a treasure for the altar. The upgrade action is independent of charging. */
   const treasurePaneHtml = () => {
     const cards = LAMP.TREASURES.map(it => {
@@ -7943,11 +7943,11 @@ function openStation(k, emergency = false, atPractice = false) {
           asleep ? 'HP ค่อย ๆ ฟื้นระหว่างนอน' : g.hp >= g.hpMax ? 'บารมีเต็มแล้ว' : R?.nearBed() ? 'HP ค่อย ๆ ฟื้นระหว่างนอน 5 วินาที' : 'เดินไปที่นอนก่อน']);
       }
       put(A, specs.map(([label, hint, , disabled, why], i) => {
-        const [u, v] = k === 'krajok' ? (i === 0 ? [MIRROR_ROOM_LAYOUT.pivot[0], MIRROR_ROOM_LAYOUT.pivot[1]-.15] : i === 1 ? [MIRROR_ROOM_LAYOUT.target[0], MIRROR_ROOM_LAYOUT.target[1]-.07] : [room.crew[0], room.crew[1]-.30]) : room.actions?.[i] || [0.5, 0.5];
+        const [u, v] = k === 'krajok' ? (i === 0 ? [MIRROR_ROOM_LAYOUT.pivot[0], MIRROR_ROOM_LAYOUT.pivot[1]-.15] : i === 1 ? [MIRROR_ROOM_LAYOUT.target[0], MIRROR_ROOM_LAYOUT.target[1]-.11] : [room.crew[0], room.crew[1]-.30]) : room.actions?.[i] || [0.5, 0.5];
         const [ax, ay] = (k === 'tea' || k === 'krajok' || k === 'sala' || k === 'krata') && R ? R.anchor(u, v) : [u*100,v*100];
         // Keep the stoke button clear of the middle pot's name and timer.
         const actionY = k === 'krata' && g.zone === 'th' && R && st.slots.length ? R.anchor(u, .405)[1] : ay;
-        const x = Math.max(12, Math.min(88, ax))/100, y = Math.max(15, Math.min(80, actionY))/100;
+        const x = Math.max(12, Math.min(88, ax))/100, y = Math.max(k === 'krajok' ? 10 : 15, Math.min(80, actionY))/100;
         const sub = k === 'tea' ? '' : why || (hint ? t(hint) : '');
         return `<div class="st-action" style="--action-x:${x * 100}%;--action-y:${y * 100}%">
           <button class="btn-gold" data-room-action="${i}" ${disabled ? 'disabled' : ''}>${esc(label.startsWith('lt:') ? lt(label.slice(3)) : t(label))}</button>
@@ -8525,7 +8525,7 @@ function openStation(k, emergency = false, atPractice = false) {
       },
     });
     R.mirrorPlaced=()=>!!mirrorCharge?.placed();
-    R.mirrorState=()=>({placed:!!mirrorCharge?.placed(), angle:mirrorCharge?.angle() || 0, adjusting:!!mirrorCharge?.panelOpen()});
+    R.mirrorState=()=>({placed:!!mirrorCharge?.placed(), item:mirrorCharge?.placedItem(), angle:mirrorCharge?.angle() || 0, adjusting:!!mirrorCharge?.panelOpen()});
     onDlgClose(() => mirrorCharge.destroy());
   }
   R.start();
@@ -8854,7 +8854,7 @@ function openDiscovery() {
   pauseForDlg();
   sfx('item');
   const icon = kind === 'item' ? itemImg(k, 'style="width:96px;height:96px;object-fit:contain"')
-    : `<img src="${def.image || (def.glyph.startsWith('img/') ? def.glyph : k === 'mirror' ? 'img/item-mirror.webp' : `img/fx-${k}.webp`)}" alt="" style="width:96px;height:96px;object-fit:contain" onerror="this.onerror=null;this.src='${placeholderSrc('พลัง')}'">`;
+    : `<img src="${def.image || (def.glyph.startsWith('img/') ? def.glyph : k === 'mirror' ? MAGIC_MIRROR_URL : `img/fx-${k}.webp`)}" alt="" style="width:96px;height:96px;object-fit:contain" onerror="this.onerror=null;this.src='${placeholderSrc('พลัง')}'">`;
   modal(`<h2>✨ ได้${kind === 'item' ? 'ไอเท็ม' : 'พลัง'}ใหม่ · ${esc(kind === 'item' ? itemName(k) : def.name)}</h2>
     ${icon}<p><b>ใช้ทำอะไร:</b> ${esc(kind === 'item' ? itemText(k, 'desc') : def.desc || def.text || def.say)}</p>
     <p><b>วิธีใช้:</b> ${esc(kind === 'item' ? itemText(k, 'howTo') : def.howTo)}</p>

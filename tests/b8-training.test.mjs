@@ -92,6 +92,46 @@ test('B8 krajok: rotate snaps to 15°, wraps, ignores bad input, cancel/strings 
   e.step(NaN); e.step(-1); assert.equal(e.view().time, 0);
 });
 
+test('MP5 temple sliders set angles directly, freeze on pause and finish without the walking actor', () => withDom(doc => {
+  const host = new FakeEl('div'), f = frames(), results = [];
+  const engine = mirror.create(52, true);
+  let paused = false;
+  const previous = globalThis.window;
+  globalThis.window = new EventTarget();
+  try {
+    runPanel(host, { seconds:45, ui:mirror.mount }, engine, {
+      session:{id:'temple'}, paused:()=>paused, alive:()=>true, onResult:r=>results.push(r),
+      raf:f.raf, caf:f.caf,
+    });
+    f.step(0);
+    const byClass = name => host.find(n => n.attrs.class === name);
+    assert.equal(byClass('temple-keeper').length, 0);
+    assert.equal(byClass('temple-lens').length, 1);
+    assert.match(byClass('temple-goal')[0].src, /krajok-magic-mirror\.webp/);
+    const sliders = byClass('temple-angle');
+    assert.equal(sliders.length, 4);
+    paused = true;
+    f.step(100);
+    assert.ok(sliders.every(s=>s.disabled));
+    paused = false;
+    f.step(200);
+    sliders.forEach((s,i)=>{
+      assert.equal(s.disabled,false);
+      s.value = engine.level.solution[i];
+      s.dispatchEvent(new Event('input'));
+    });
+    assert.ok(engine.view().beam.hit);
+    assert.deepEqual(engine.view().angles,engine.level.solution);
+    for(let i=3;i<=24;i++)f.step(i*100);
+    assert.equal(results.length,1);
+    assert.ok(results[0].completed);
+    assert.equal(f.pending,false);
+  } finally {
+    if(previous===undefined)delete globalThis.window;
+    else globalThis.window=previous;
+  }
+}));
+
 test('B8 krajok: host runs the real mirror UI, freezes on pause/hidden, abandons and cleans up', () => withDom(doc => {
   const f = frames(), host = new FakeEl('div'), session = { id:'m1', seed:5 };
   let paused = false, alive = true, abandoned = 0; const results = [];

@@ -6,6 +6,7 @@ import { createGame, primarySinOf } from '../src/game.js';
 import { ALL_CASES } from '../src/cases.js';
 import { ITEMS, POWERS, ZONES, LEVELS } from '../src/data.js';
 import { pendingBossGuideGrant } from '../src/boss-guides.js';
+import { MAGIC_MIRROR_URL } from '../src/asset-preload.js';
 import { ABILITY_REWARDS } from '../src/story.js';
 const ui = fs.readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
 const extract = (name, next) => ui.slice(ui.indexOf(`function ${name}(`), ui.indexOf(next, ui.indexOf(`function ${name}(`)));
@@ -102,10 +103,11 @@ test('discovery modal waits for reward and existing dialogs, shows one entry, an
 });
 
 test('all item icons have files or usable error fallback; blade scrap shares the helper and lotus name has no duplicated emoji', () => {
-  const ctx={ITEMS,artUrl:()=>null,esc:String,itemName:k=>ITEMS[k].name};vm.createContext(ctx);
+  const ctx={ITEMS,MAGIC_MIRROR_URL,artUrl:()=>null,esc:String,itemName:k=>ITEMS[k].name};vm.createContext(ctx);
   vm.runInContext(ui.slice(ui.indexOf('const placeholderSrc ='),ui.indexOf('function bagUseWhy')),ctx);
   for(const [k,d] of Object.entries(ITEMS)) {
     const html=ctx.itemImg(k);
+    if(k==='mirror')assert.ok(html.includes(MAGIC_MIRROR_URL));
     assert.ok(fs.existsSync(new URL(`../img/${d.img}.webp`,import.meta.url)) || d.fallback || d.glyph || d.placeholder,k);
     assert.match(html,/onerror=/,k);
     assert.ok(d.howTo,k);

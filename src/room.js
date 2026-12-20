@@ -9,7 +9,7 @@ import {residentPresent,keeperPresent} from './crew-presence.js';
 import {characterScale} from './character-scale.js';
 import {teaRoomStaff,teaRoomArrivals,teaRestSprite} from './tea-staff-rest.js';
 import { drawSchoolProps } from './sword-school-props.js?v=minigame-review-20261011-j2-l4a';
-import { mirrorObstacle, mirrorClearPosition, MIRROR_FOOT, MIRROR_SORT_Y, mirrorHeroSortY, MIRROR_ROOM_LAYOUT } from './mirror-charge.js?v=minigame-review-20261011';
+import { mirrorObstacle, mirrorClearPosition, MIRROR_FOOT, MIRROR_SORT_Y, mirrorHeroSortY, LENS_HOLE, LENS_FOOT, drawTowerLens, MIRROR_FOCUS_Y, MIRROR_ROOM_LAYOUT } from './mirror-charge.js?v=minigame-review-20261011';
 import { gateArrivals, gateKarma, GATE_EFFECT_MS, gateEffectPose, drawGateEffect } from './h4-location-ui.js';
 import { actorStanding } from './actor-recovery.js';
 import { drawYamaSword, SWORD_DURATION_MS } from './yama-sword.js?v=20261009-f2-merge-f3-f4-sala-books-mirror-art-book-art-oriverse-25d-g1-g3b';
@@ -58,7 +58,7 @@ const riseEase = (elapsed, start, end) => {
   return p * p * (3 - 2 * p);
 };
 const SOUL_H = 0.085;     // วิญญาณเล็กกว่าคนเป็น — ต้องพอดีปากกระทะ ไม่ใช่ล้นออกมา
-const MAGIC_MIRROR_W = 0.07;   // N1/N1b: กระจกวิเศษภาพจริงบนฐานดอกบัว (แยกจากฉากหลัง เพื่อให้ปรากฏหลังผู้เล่นวางกระจกเท่านั้น)
+const MAGIC_MIRROR_W = 0.064;   // N1/N1b: กระจกวิเศษภาพจริงบนฐานดอกบัว (แยกจากฉากหลัง เพื่อให้ปรากฏหลังผู้เล่นวางกระจกเท่านั้น)
 let magicMirror = null;
 function magicMirrorImg() {
   if (!magicMirror) { magicMirror = { el:new Image(), ok:false }; magicMirror.el.onload = () => { magicMirror.ok = true; }; magicMirror.el.src = MAGIC_MIRROR_URL; }
@@ -393,8 +393,11 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
   const unit = () => Math.min(box.w, box.h);     // ใช้คิดความสูงตัวละครให้คงที่ทุกอัตราส่วน
 
   // A walk area can be a rectangle or a polygon with optional obstacle holes.
-  const areas = Array.isArray(room.walk) && (Array.isArray(room.walk[0]) || room.walk[0]?.poly)
+  const walkAreas = Array.isArray(room.walk) && (Array.isArray(room.walk[0]) || room.walk[0]?.poly)
     ? room.walk : [room.walk];
+  // The terrace polygons are shared between visits.
+  const areas = def.k === 'krajok' ? walkAreas.map(a => a.poly
+    ? {...a, holes:[...(a.holes || []), LENS_HOLE]} : a) : walkAreas;
   const insidePoly = (x, y, p) => {
     let hit = false;
     for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
@@ -1100,15 +1103,20 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         }
         ctx.restore();
       } });
+      acts.push({ y:LENS_FOOT[1], fn:() => {
+        const {door,source}=MIRROR_ROOM_LAYOUT;
+        drawTowerLens(ctx,[px(door[0]),py(door[1])],[px(source[0]),py(source[1])],
+          py(LENS_FOOT[1]),box.w*.022,api.mirrorState?.().placed);
+      } });
     }
 
     if (def.k === 'krajok' && api.mirrorState?.().placed) {
       acts.push({ y: MIRROR_ROOM_LAYOUT.target[1], fn: () => {
+        if (api.mirrorState().item !== 'mirror') return;
         const m = magicMirrorImg(); if (!m) return;
         const w = MAGIC_MIRROR_W * box.w, h = w * m.naturalHeight / m.naturalWidth, x = px(MIRROR_ROOM_LAYOUT.target[0]), y = py(MIRROR_ROOM_LAYOUT.target[1]);
-        const bob = Math.sin(t / 700) * h * 0.01;
         ctx.save(); ctx.imageSmoothingEnabled = true;
-        ctx.shadowColor = '#ffd16d'; ctx.shadowBlur = 14; ctx.drawImage(m, x - w / 2, y - h * 0.62 + bob, w, h);
+        ctx.shadowColor = '#ffd16d'; ctx.shadowBlur = 14; ctx.drawImage(m, x - w / 2, y - h * MIRROR_FOCUS_Y, w, h);
         ctx.restore();
       } });
     }

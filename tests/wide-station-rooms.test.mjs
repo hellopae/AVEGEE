@@ -56,6 +56,7 @@ async function fixture(key, zone) {
   const calls = [], paints = [], handlers = {};
   const context = new Proxy({
     createLinearGradient: () => ({addColorStop(){}}),
+    createRadialGradient: () => ({addColorStop(){}}),
     drawImage(...args) { calls.push(args); paints.push(args[0].src); },
     fillText(text) { paints.push(text); },
     measureText: () => ({width:20}),

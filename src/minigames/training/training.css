@@ -79,15 +79,30 @@
 .st-hud.zone1-room .station-scene .mg-stage canvas{background:transparent;position:static;flex:0 1 auto;height:auto}
 .st-hud:has(.station-scene:not([hidden])) :is(.st-controls,.st-npc){visibility:hidden}
 
-.temple-board{position:relative;width:min(100%,110vh);aspect-ratio:16/9;flex:none;box-sizing:border-box;border:2px solid var(--gold);border-radius:12px;background:center/cover url('../../../img/minigames/mirror-room-v1.webp');overflow:hidden}
-.temple-board>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-.temple-plate,.temple-goal,.temple-source,.temple-angle{position:absolute;transform:translate(-50%,-50%)}
-.temple-plate{width:17%;height:auto;pointer-events:none}
-.temple-goal{width:5.6%;height:auto;pointer-events:none}
-.temple-treasure-choice{display:flex;align-items:center;gap:.6em;background:#23151bee;color:#ffe9c6;border-radius:6px;padding:2px 8px}
+/* The optical field and the room art share a single crop. Leave the sides
+   outside the viewport on 4:3 screens, keeping the outer sliders in reach. */
+dialog.hudwrap[open]:has([data-room=krajok] #mg-ov.station-scene:not([hidden])){width:100%;height:100dvh;max-width:none;max-height:none;margin:0}
+.st-hud[data-room=krajok]:has(#mg-ov.station-scene:not([hidden])){container-type:normal;border:0;padding:0;height:100%;border-radius:0;overflow:hidden}
+[data-room=krajok] #mg-ov.station-scene{position:fixed;inset:0;z-index:120;padding:0;gap:0;border:0;border-radius:0}
+[data-room=krajok] #mg-ov .mg-head{position:absolute;inset:10px 12px auto;z-index:5;pointer-events:none}
+[data-room=krajok] #mg-ov .mg-head button{pointer-events:auto}
+[data-room=krajok] #mg-ov .mg-stage{overflow:hidden}
+.temple-board{position:absolute;inset:0;overflow:hidden}
+.temple-field{position:absolute;left:50%;transform:translateX(-50%);height:100%;width:clamp(100%,187.45dvh,116%);background:var(--room-image) center/100% 100% no-repeat}
+.temple-field>svg,#mg-ov.station-scene .mg-stage canvas.temple-lens{position:absolute;inset:0;width:100%!important;height:100%;max-width:none!important;max-height:none!important;background:transparent;pointer-events:none;z-index:2}
+#mg-ov.station-scene .mg-stage canvas.temple-lens{z-index:0}
+.temple-plate,.temple-goal,.temple-angle{position:absolute;transform:translate(-50%,-50%)}
+.temple-plate{width:16%;height:auto;cursor:pointer}
+.temple-goal{width:auto;height:12%;pointer-events:none;filter:drop-shadow(0 0 5px #ffd16d)}
+.temple-treasure-choice{position:absolute;top:10px;left:12px;z-index:5;display:flex;align-items:center;gap:.6em;background:#23151bee;color:#ffe9c6;border-radius:6px;padding:2px 8px}
 .temple-treasure-choice select{min-height:32px;font:inherit;color:inherit;background:#39252c;border:1px solid #bc955b;border-radius:5px}
-.temple-source{width:1.2%;aspect-ratio:1;border-radius:50%;background:#fff9d2;box-shadow:0 0 9px 3px #ffc062}
-.temple-angle{width:15%;height:24px;margin:0;accent-color:#e2ac53;z-index:3;cursor:pointer}
+#mg-ov .temple-board~.tr-info{position:absolute;top:56px;left:12px;width:auto;max-width:40%;pointer-events:none}
+.temple-angle{width:15%;height:32px;margin:0;accent-color:#e2ac53;z-index:3;cursor:pointer}
+@media(max-width:840px){
+  .temple-treasure-choice{top:56px;font-size:12px}
+  [data-room=krajok] #mg-ov .mg-head b{display:none}
+  #mg-ov .temple-board~.tr-info{top:96px;font-size:11px;max-width:40%}
+}
 
 .st-hud[data-room=lan]:has(.station-scene:not([hidden])) #st-cv{visibility:hidden}
 .station-scene .meditation-ring{border:0}
@@ -95,13 +110,8 @@
 .meditation-ring::before{inset:25%;border:solid #ffcf64b3;border-width:min(2.7vh,2.5vw)}
 .meditation-wave{border:4px solid white}
 
-.temple-keeper{position:absolute;width:11%;aspect-ratio:144/176;transform:translate(-50%,-50%);z-index:2;pointer-events:none}
 .g5-closeup .g5-casting{object-fit:cover;object-position:0% center}
 
-.temple-board .temple-keeper>svg{display:block;width:100%;height:100%}
-.temple-board .temple-plate{pointer-events:auto;cursor:pointer}
-
-.temple-keeper{z-index:4}
 .temple-angle{appearance:none;background:transparent}
 .temple-angle::-webkit-slider-runnable-track{height:5px;border-radius:6px;background:#442c26;border:1px solid #e5af5d}
 .temple-angle::-webkit-slider-thumb{appearance:none;margin-top:-5px;width:13px;height:13px;border:2px solid #ffe0a0;border-radius:50%;background:#a97632;box-shadow:0 1px 3px #382015}
