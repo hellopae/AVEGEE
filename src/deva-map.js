@@ -25,13 +25,15 @@ export function devaMapActors(g, now = Date.now()) {
   if (g.zone === 'west') {
     const visit = g.devaVisits?.west;
     if (!visit || !['descending','intro','waiting'].includes(phase)) return [];
-    return [{ ...def, ...westDevaPosition(visit), id:'deva:west', art:'boss-tester', sourceZone:'west',
-      moving:descending, enabled:waiting && g.zoneEventStatus(def.key) === 'pending', label:t('deva.map.test') }];
+    const pose = westDevaPosition(visit);
+    return [{ ...def, ...pose, id:'deva:west', art:'boss-tester', sourceZone:'west',
+      moving:descending && pose.moving, enabled:waiting && g.zoneEventStatus(def.key) === 'pending', label:t('deva.map.test') }];
   }
   if (!descending && !waiting) return [];
   const progress = descending ? Math.min(1, Math.max(0, (now - (g.devaDescentStartedAt || now)) / DEVA_DESCENT_MS)) : 1;
   return [{ ...def, id:`deva:${g.zone}`, art:g.zone === 'th' ? 'boss-tester-th' : 'boss-tester', sourceZone:g.zone,
     y:descending ? -100 + (def.y + 100) * progress : def.y,
+    moving:descending && progress < 1, direction:'down', face:1, distance:(def.y + 100) * progress,
     enabled:waiting && g.zoneEventStatus(def.key) === 'pending', label:t('deva.map.test') }];
 }
 export function prisonEventBurning(g) {

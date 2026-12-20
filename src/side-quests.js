@@ -1,3 +1,4 @@
+import { pathWalkPose } from './escort.js';
 import {actorStanding} from './actor-recovery.js';
 import { SIDE_CONTENT, KIN_CONTENT, CROSS_ZONE_LINES } from './e1-content.js';
 import { CREW, MERCHANT, GUARD_POST, STATIONS, ZONE_ENTRY, ZONES, crewName, guardName } from './data.js';
@@ -268,6 +269,10 @@ export function merchantAvailable(g){
   return g.zone==='west'?g.zoneEvents?.west?.westHypnotized==='cleared':g.zone==='cyberhell'?g.zoneEvents?.cyberhell?.cyberRescue==='cleared':true;
 }
 export function merchantRun(g){
+  const pose = merchantRunMotion(g);
+  return pose && {x:pose.x, y:pose.y};
+}
+export function merchantRunMotion(g){
   const s=g.merchantJourney?.[g.zone];if(!s?.running)return null;
   const cyberTown=g.zone==='cyberhell'&&isTownZone(g.zone);
   // An interrupted arrival may have serialized a route on the retired map.
@@ -275,13 +280,7 @@ export function merchantRun(g){
   const start=ZONE_ENTRY.gate;   // T3/3: every zone's merchant arrives from its border gate (west used [230,500] and th [1038,350] - no walkable route from there to the stall)
   const from=nearestWalk(...start)||start,to=nearestWalk(MERCHANT.x,MERCHANT.y)||[MERCHANT.x,MERCHANT.y];
   const path=s.path ||= [from,...(findPath(...from,...to)||[]),to];
-  const lengths=path.slice(1).map((v,i)=>Math.hypot(v[0]-path[i][0],v[1]-path[i][1]));
-  let left=lengths.reduce((sum,n)=>sum+n,0)*Math.min(1,s.runMs/6000);
-  for(let i=0;i<lengths.length;i++){
-    if(left<=lengths[i]&&lengths[i]>0){const t=left/lengths[i];if(t>=1-1e-9)return {x:path[i+1][0],y:path[i+1][1]};return {x:path[i][0]+(path[i+1][0]-path[i][0])*t,y:path[i][1]+(path[i+1][1]-path[i][1])*t};}
-    left-=lengths[i];
-  }
-  return {x:to[0],y:to[1]};
+  return pathWalkPose(path, s.runMs / 6000);
 }
 export function advanceMerchant(g,dt){
   if(g.paused||g.over||g.battle||g.pendingZone||g.storyQueue?.length||!(dt>0))return;

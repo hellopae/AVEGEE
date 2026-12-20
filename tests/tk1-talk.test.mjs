@@ -20,7 +20,7 @@ test('TK1 files: every registered portrait exists as 640x960 RGBA webp, and ever
   const onDisk = readdirSync(new URL('img/talk/', root)).filter(f => !f.startsWith('.')).sort();
   assert.deepEqual(onDisk, [...TALK_PORTRAIT_FILES].map(n => n + '.webp').sort(), 'manifest and folder list the same files');
   for (const name of TALK_PORTRAIT_FILES) {
-    assert.match(name, new RegExp(`^(?:yama|nira|taan|boon|plerng|kan|dam|guard|worker|susanoo)-(?:${TALK_ZONES.join('|')})-(?:normal|surprised|worried)$`), name);
+    assert.match(name, new RegExp(`^(?:yama|nira|taan|boon|plerng|kan|dam|guard|worker|susanoo|merchant|boatman)-(?:${TALK_ZONES.join('|')})-(?:normal|surprised|worried)$`), name);
     const meta = imageMeta(new URL(talkPortraitPath(name), root).pathname);
     assert.deepEqual([meta.format, meta.width, meta.height, meta.hasAlpha], ['webp', 640, 960, true], name);
     assert.ok(statSync(new URL(talkPortraitPath(name), root)).size <= 150 * 1024, `${name} stays <= 150 KB (PT3-5: west files were 445 KB before re-compress)`);
@@ -61,17 +61,18 @@ test('TK1 registry: fallback order is requested mood -> normal -> zone th -> old
     assert.equal(talkPortrait('yama', z, 'surprised', {profile}).name, `yama-${z}-surprised`);
     assert.equal(talkPortrait('nira', z, 'worried', {profile}).name, `nira-${z}-worried`);
   }
-  assert.equal(TALK_PORTRAIT_FILES.size, 4 + 6 + 3 * 10 + 4 + 1, 'th 10 + 3 zones x (4 + 6) + 4 workers + Susanoo');
+  assert.equal(TALK_PORTRAIT_FILES.size, 4 + 6 + 3 * 10 + 4 + 3, 'th 10 + 3 zones x (4 + 6) + 4 workers + Susanoo + merchant + boatman');
   for (const k of ['taan', 'boon', 'plerng', 'kan', 'dam', 'guard']) assert.equal(talkPortrait(k, 'th', 'normal', {profile}).kind, 'half', k);
   assert.equal(talkPortrait('unknown', 'th', 'normal', {profile}).kind, 'profile', 'a key with no half-body still falls back to the profile');
 });
 
-test('TK1 registry: which targets have a picture key (crew / guard / Nira) and which do not (soul, merchant); worker -> shared worker key (PT3)', () => {
+test('TK1 registry: which targets have a picture key (crew / guard / Nira) and which do not (soul); worker -> shared worker key (PT3)', () => {
   assert.equal(talkPortraitKey({kind: 'crew', key: 'taan'}), 'taan');
   assert.equal(talkPortraitKey({kind: 'guard', key: 0}), 'guard');
   assert.equal(talkPortraitKey({kind: 'nira'}), 'nira');
   assert.equal(talkPortraitKey({kind: 'worker', key: 'w1'}), 'worker', 'every worker shares the worker-<zone> picture, whatever the id');
-  for (const kind of ['soul', 'merchant']) assert.equal(talkPortraitKey({kind, key: 1}), null, kind);
+  for (const kind of ['merchant','boatman']) assert.equal(talkPortraitKey({kind}), kind);
+  assert.equal(talkPortraitKey({kind:'soul',key:1}), null);
   assert.equal(talkPortraitKey(null), null);
 });
 
@@ -169,7 +170,7 @@ test('TK1 release: new modules and stylesheet are in the import map / page, the 
   }
   assert.match(assertStylesheetRelease('src/talk-box.css'), /tk3b$/);
   assert.match(assertStylesheetRelease('src/crew-power.css'), /tk1$/, 'the stylesheet that lost the old bubble rules got a new id');
-  for (const name of TALK_PORTRAIT_FILES) assert.match(revisedImageUrl(talkPortraitPath(name)), name === 'susanoo-asia-normal' ? /\.webp\?v=fb5k1$/ : /\.webp\?v=pt345$/, name);
+  for (const name of TALK_PORTRAIT_FILES) assert.match(revisedImageUrl(talkPortraitPath(name)), /^(merchant|boatman)-/.test(name) ? /\.webp\?v=fb5a4$/ : name === 'susanoo-asia-normal' ? /\.webp\?v=fb5k1$/ : /\.webp\?v=pt345$/, name);
   assert.equal(revisedImageUrl('img/hero-yama-profile.webp'), 'img/hero-yama-profile.webp', 'other pictures keep their ids');
   const catalog = JSON.parse(read('img/preload-catalog.json'));
   const all = [...catalog.shared, ...Object.values(catalog.zones).flat()];

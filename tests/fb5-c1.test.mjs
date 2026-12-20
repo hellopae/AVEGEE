@@ -123,3 +123,23 @@ test('FB5-C1: the eight revised pages have English copy and the same talk roles'
     assert.match(storyOf('th').pages[4].line,/can now control Flame Charge/);
   } finally { setLang('th'); delete globalThis.document; }
 });
+
+test('MN1 A4: both travelers have half portraits in every story and the Thai lamp pair face inwards',async()=>{
+  const {portraitNeedsFlip}=await import('../src/talk-box.js');
+  for(const [key,zone,npc] of [['boatman-first','th','boatman'],['boatman-ask','asia','boatman'],
+    ['mrun-asia','asia','merchant'],['mrun-west','west','merchant'],['mrun-cyber','cyberhell','merchant']]){
+    const lines=storyTalkLines(storyOf(key));
+    assert.ok(lines.some(line=>line.npc===npc));
+    for(const line of lines){
+      if(line.who==='นิรา'){assert.equal(line.npc,'nira');continue;}
+      assert.equal(line.npc,npc);
+      const pic=talkPortrait(line.npc,zone,'normal',{profile:()=>assert.fail(key+' requested a profile')});
+      assert.equal(pic.kind,'half');
+      assert.equal(pic.url,'img/talk/'+npc+'-th-normal.webp');
+      assert.ok(portraitNeedsFlip(pic,'npc'));
+    }
+  }
+  assert.ok(portraitNeedsFlip(talkPortrait('yama','th'),'hero'));
+  for(const line of storyTalkLines(storyOf('z1-kan-lamp')))
+    assert.equal(portraitNeedsFlip(talkPortrait(line.npc,'th'),'npc'),false);
+});

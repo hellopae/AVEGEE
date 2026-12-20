@@ -1239,7 +1239,17 @@ export function crewWalkSheet(key, zone = "th") {
 }
 
 
+const EVENT_WALK = {
+  merchant:'merchant',
+  'west:boss-tester':'eirlin',
+  'asia:boss-tester':'kuroha',
+  ...Object.fromEntries(['th','asia','west','cyberhell'].map(zone =>
+    [`boss-justice/frontier-bound-${zone}`, zone])),
+};
 const STORY_WALK_PATHS = {
+  ...Object.fromEntries(Object.entries(EVENT_WALK)
+    .filter(([,id]) => id !== 'kuroha')
+    .map(([key,id]) => [key, `img/event-walk/${id}-side.webp`])),
   'th:zone-boss': 'img/zone-boss-walk-v1.webp',
   'asia:zone-boss': 'img/Asia/zone-boss-asia-walk-v1.webp',
   'west:zone-boss': 'img/West/zone-boss-west-walk-v1.webp',
@@ -1262,6 +1272,13 @@ const liangangWalk = storyWalkSheets['asia:zone-boss'];
 liangangWalk.heightScale = (506 / 512) / .84;
 liangangWalk.footOffset = 2 / 512 - .08 * liangangWalk.heightScale;
 
+const storyKey = (key, zone) => key === 'zone-boss' || key === 'boss-tester' ? `${zone}:${key}` : key;
+
 export function storyWalkSheet(key, zone = 'th') {
-  return storyWalkSheets[key === 'zone-boss' ? `${zone}:${key}` : key] || null;
+  return storyWalkSheets[storyKey(key, zone)] || null;
+}
+
+export function eventVerticalWalk(key, zone) {
+  const id = EVENT_WALK[storyKey(key, zone)];
+  return id ? `img/event-walk/${id}-vertical.webp` : null;
 }

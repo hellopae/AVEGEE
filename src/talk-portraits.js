@@ -11,6 +11,7 @@ export const TALK_PORTRAIT_FOLDER = 'img/talk/';
 /** รูปที่มีอยู่จริงในโฟลเดอร์ img/talk/ (ชื่อไฟล์ไม่รวม .webp) */
 export const TALK_PORTRAIT_FILES = Object.freeze(new Set([
   // PT2 (19 ธ.ค.): ยามา/นิรา + ทีมโซน 1 + ยักษ์ทวารบาล ชุดโซน th
+  'merchant-th-normal', 'boatman-th-normal',
   'susanoo-asia-normal', 'yama-th-normal', 'yama-th-surprised',
   'nira-th-normal', 'nira-th-worried',
   'taan-th-normal', 'boon-th-normal', 'plerng-th-normal', 'kan-th-normal', 'dam-th-normal', 'guard-th-normal',
@@ -27,10 +28,12 @@ export const TALK_PORTRAIT_FILES = Object.freeze(new Set([
  * ยามาอยู่ซ้ายจอต้องหันขวา · คู่สนทนาอยู่ขวาจอต้องหันซ้าย (เข้าหากลางจอ) → ถ้าทิศไม่ตรงฝั่ง talk-box.js กลับด้านด้วย scaleX(-1)
  * ไฟล์ใหม่ต้องมีค่านี้ (tests/tk1-talk.test.mjs บังคับ) · ไม่ระบุ = ไม่กลับ · ค่าตามการดูรูปทุกไฟล์ของ Claudy 20 ธ.ค.
  */
-const FACE_RIGHT = ['susanoo-asia', 'yama-*', 'nira-*', 'kan-th', 'kan-asia', 'kan-cyberhell', 'plerng-th', 'plerng-asia', 'plerng-cyberhell',
+const FACE_RIGHT = ['susanoo-asia', 'merchant-th', 'boatman-th', 'yama-*', 'nira-*', 'kan-asia', 'kan-cyberhell', 'plerng-th', 'plerng-asia', 'plerng-cyberhell',
   'dam-th', 'dam-cyberhell', 'dam-west', 'boon-west', 'worker-th', 'worker-asia', 'worker-cyberhell'];
-const FACE_LEFT = ['taan-*', 'guard-*', 'boon-th', 'boon-asia', 'boon-cyberhell', 'dam-asia', 'kan-west', 'plerng-west', 'worker-west'];
+const FACE_LEFT = ['kan-th', 'taan-*', 'guard-*', 'boon-th', 'boon-asia', 'boon-cyberhell', 'dam-asia', 'kan-west', 'plerng-west', 'worker-west'];
 const faceOf = name => {
+  // The Thai lamp scene uses the left-facing book and ledger drawings.
+  if (name === 'yama-th-normal' || name === 'nira-th-normal') return 'L';
   const [key, zone] = name.split('-');
   const hit = list => list.includes(`${key}-${zone}`) || list.includes(`${key}-*`);
   return hit(FACE_RIGHT) ? 'R' : hit(FACE_LEFT) ? 'L' : undefined;
@@ -65,7 +68,7 @@ export function talkPortraitKey(target) {
   if (!target) return null;
   if (target.kind === 'crew') return target.key || null;
   if (target.kind === 'guard') return 'guard';
-  if (target.kind === 'nira') return 'nira';
+  if (['nira', 'merchant', 'boatman'].includes(target.kind)) return target.kind;
   if (target.kind === 'worker') return 'worker';
   return null;
 }

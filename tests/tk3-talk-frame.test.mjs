@@ -28,11 +28,11 @@ test('TK3b faces: every portrait file in the manifest has face L or R, with the 
   for (const name of TALK_PORTRAIT_FILES) assert.match(TALK_PORTRAIT_FACE[name] || '', /^[LR]$/, name);
   const R = ['yama', 'nira'], L = ['taan', 'guard'];
   for (const z of ['th', 'asia', 'west', 'cyberhell']) {
-    for (const k of R) for (const n of TALK_PORTRAIT_FILES) if (n.startsWith(`${k}-${z}-`)) assert.equal(TALK_PORTRAIT_FACE[n], 'R', n);
+    for (const k of R) for (const n of TALK_PORTRAIT_FILES) if (n.startsWith(`${k}-${z}-`)) assert.equal(TALK_PORTRAIT_FACE[n], z === 'th' && n.endsWith('-normal') ? 'L' : 'R', n);
     for (const k of L) assert.equal(TALK_PORTRAIT_FACE[`${k}-${z}-normal`], 'L', k + z);
   }
-  const want = {R: ['kan-th', 'kan-asia', 'kan-cyberhell', 'plerng-th', 'plerng-asia', 'plerng-cyberhell', 'dam-th', 'dam-cyberhell', 'dam-west', 'boon-west', 'worker-th', 'worker-asia', 'worker-cyberhell'],
-    L: ['boon-th', 'boon-asia', 'boon-cyberhell', 'dam-asia', 'kan-west', 'plerng-west', 'worker-west']};
+  const want = {R: ['merchant-th', 'boatman-th', 'kan-asia', 'kan-cyberhell', 'plerng-th', 'plerng-asia', 'plerng-cyberhell', 'dam-th', 'dam-cyberhell', 'dam-west', 'boon-west', 'worker-th', 'worker-asia', 'worker-cyberhell'],
+    L: ['kan-th', 'boon-th', 'boon-asia', 'boon-cyberhell', 'dam-asia', 'kan-west', 'plerng-west', 'worker-west']};
   for (const [face, list] of Object.entries(want)) for (const k of list) assert.equal(TALK_PORTRAIT_FACE[`${k}-normal`], face, k);
   assert.equal(talkPortrait('plerng', 'th', 'normal').face, 'R', 'talkPortrait() carries face');
 });

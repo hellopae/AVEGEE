@@ -5,7 +5,7 @@ import {registerGpuCache,LossWeakMap,registerGpuLossReset} from './gpu-budget.js
 import {updateSnowTracks,drawSnowTracks} from './snow-footprints.js';
 import {cookProgress,canteenCookPose,MEAL_SEQ} from './canteen.js';
 import {mapBodyDrawn} from './crew-presence.js';
-import { questMarkers, merchantRun, merchantAvailable } from './side-quests.js';
+import { questMarkers, merchantRunMotion, merchantAvailable } from './side-quests.js';
 import {mapActorHeight,mapWorkerHeight,characterScale} from './character-scale.js';
 import {drawCyberhellTerrain} from './cyberhell-terrain.js';
 import {drawMapTravel} from './map-travel.js';
@@ -282,6 +282,12 @@ export function bossWalkMotion(walk, now) {
   const path = walk.path || [walk.from, walk.to];
   const progress = (now - walk.started) / walk.duration;
   return pathWalkPose(path, progress);
+}
+
+export function drawEventTraveler(ctx, key, pose, h, t, zone, reduced, glyph) {
+  const { x, y, moving, distance, face = 1, direction } = pose;
+  if (moving && !reduced && drawActorWalk(ctx, key, x, y, h, distance, face, direction, zone)) return;
+  drawStandee(ctx, key, x, y, h, t, glyph, face, false, zone);
 }
 
 export function drawBossArrival(ctx, x, y, h, t, zone, motion, reduced) {
@@ -615,18 +621,15 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   }
 
   // Hired assistants share actor depth and ground collision, but never enter combat parties.
-  let justiceMotion;
   for(const actor of bossJusticeActors(g)) {
-    if (actor.id === 'justice-boss' && actor.moving && justice) {
-      justiceMotion = actorWalkMotion(justice, t, g.zone, [actor.x, actor.y]);
-    }
+    const justiceMotion = actor.motion;
     const h=actor.id==='justice-boss'?CREW_H*1.2:CREW_H;
     spot_(actor.x,actor.y,h);
     at(actor.y+2,()=>shade(actor.x,actor.y,h,cx=>{
       const key = actor.art === 'zone-boss-' + actor.sourceZone ? 'zone-boss' : actor.art;
-      const walked = actor.moving && justiceMotion?.moving && !reduced &&
-        drawActorWalk(cx, key, actor.x, actor.y, h, justiceMotion.distance, justiceMotion.face, justiceMotion.direction);
-      if (!walked) drawStandee(cx,actor.art,actor.x,actor.y,h,t,'⚖️',actor.art==='crew-nira'?-1:justiceMotion?.face ?? 1,!!actor.moving && !reduced,actor.sourceZone);
+      const walked = justiceMotion?.moving && !reduced &&
+        drawActorWalk(cx, key, actor.x, actor.y, h, justiceMotion.distance, justiceMotion.face, justiceMotion.direction, actor.sourceZone);
+      if (!walked) drawStandee(cx,actor.art,actor.x,actor.y,h,t,'⚖️',actor.art==='crew-nira'?-1:justiceMotion?.face ?? 1,false,actor.sourceZone);
       if(actor.bound && actor.art === justice.art){
         cx.save();cx.strokeStyle='#dfbf78';cx.lineWidth=3.5;cx.setLineDash([5,2]);
         for(const slope of [-1,1]){cx.beginPath();cx.moveTo(actor.x-h*.2,actor.y-h*(slope<0?.48:.62));cx.lineTo(actor.x+h*.2,actor.y-h*(slope<0?.62:.48));cx.stroke();}
@@ -798,6 +801,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   });
 
   // ในโซน 4 ทัณฑ์กับพ่อค้ารออยู่หน้าตะรางจนกว่าจะชนะเทวดาผู้คุม
+  const runningMerchant = merchantRunMotion(g);
   if (!g.zoneCaptivesFree()) {
     at(350, () => {
       mapStandee(ctx, 'crew-taan', 966, 350, 72, t, '🔒');
@@ -805,20 +809,20 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
       drawCaptiveLightning(ctx, t);
       tag(ctx, 1002, 256, t, ['🔒 ช่วยทัณฑ์และพ่อค้า', '#f7c371']);
     });
-  } else if (!rescue && merchantAvailable(g) && !merchantRun(g)) {
+  } else if (!rescue && merchantAvailable(g) && !runningMerchant) {
     spot_(MERCHANT.x, MERCHANT.y, MERCHANT.h * CHAR_SCALE_MAP);
     at(1e5 + MERCHANT.y, () => {
       shade(MERCHANT.x, MERCHANT.y, MERCHANT.h * CHAR_SCALE_MAP, c => mapStandee(c, MERCHANT.img, MERCHANT.x, MERCHANT.y, MERCHANT.h, t, MERCHANT.glyph));
     });
   }
 
-  const runningMerchant=merchantRun(g);
   // N3-MP8: the purple trapezoid that used to stand here ("closed stall" placeholder, drawn by code - no picture) is gone: the owner saw a purple box where the merchant will stand.
   // Only the small tag stays, so the spot is still explained until the merchant arrives; once he has arrived the standee above takes its place (merchantAvailable).
   if(g.zone==='asia'&&!merchantAvailable(g))at(MERCHANT.y,()=>{
     tag(ctx,MERCHANT.x,MERCHANT.y-65,t,['แผงปิด · รอพ่อค้าควันทอง','#d8c9b8']);
   });
-  if(runningMerchant)at(runningMerchant.y,()=>mapStandee(ctx,'merchant',runningMerchant.x,runningMerchant.y,MERCHANT.h,t,'🧳',1,true));
+  if (runningMerchant) at(runningMerchant.y, () =>
+    drawEventTraveler(ctx, MERCHANT.img, runningMerchant, MERCHANT.h * CHAR_SCALE_MAP, t, g.zone, reduced, MERCHANT.glyph));
   const questNpcs=new Map(questMarkers(g).map(p=>[p.npc,p]));
   for(const p of questNpcs.values())if(p.npc==='pit')at(p.y,()=>{
     // QUEST-DAM-B: the ash pit by the frontier (the feather quest's step 3). A plain dark hollow with a ring of ash - drawn with canvas paths only (no picture exists for it yet).
@@ -939,7 +943,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     });
   }
   for (const a of devaMapActors(g)) at(a.y, () => {
-    shade(a.x, a.y, 100 * CHAR_SCALE_MAP, c => drawStandee(c, a.art, a.x, a.y, 100 * CHAR_SCALE_MAP, t, '🕊️', 1, !!a.moving, a.sourceZone));
+    shade(a.x, a.y, 100 * CHAR_SCALE_MAP, c => drawEventTraveler(c, a.art, a, 100 * CHAR_SCALE_MAP, t, a.sourceZone, reduced, '🕊️'));
     if (a.enabled) label(ctx, a.label, a.x, a.y + 18, 12, '#f7c371');
   });
   // ---- ตัวเรา — เดินไปไหนก็ได้ ----
