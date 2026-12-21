@@ -148,6 +148,6 @@ test('FB5-B1: cache ids carry the bump (-fb5b1 before -cb1) on every touched mod
   const html = readFileSync('index.html', 'utf8');
   for (const m of ['ui', 'sfx', 'battle-fx', 'battle-fx-map']) {
     const lines = html.split('\n').filter(l => l.includes(`src/${m}.js?v=`) && l.includes('-cb1"'));
-    assert.ok(lines.length >= 1 && lines.every(l => l.includes('-fb5b1-cb1"')), `${m}.js`);
+    assert.ok(lines.length >= 1 && lines.every(l => /-fb5b1(?:-sf1)?-cb1"/.test(l)), `${m}.js`);
   }
 });

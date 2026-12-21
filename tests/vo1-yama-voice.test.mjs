@@ -122,9 +122,9 @@ test('VO1: attack/hurt are chance-gated, on cooldown, and never talk over anothe
   assert.equal(playYamaVoice('ice', 'th', { now }), true); flush();
   assert.equal(grunt.pauseCalls, 1); assert.match(played.at(-1).url, /yama-th-ice-[AB]\.mp3\?v=vo2$/);
   clock += 5000;
-  // over ~600 rolls about 70 % of attack calls play (FB5-BV1a: was a third; cooldown disabled by moving the clock)
+  // over ~600 rolls about 90 % of attack calls play (FB5-BV1a: was a third, then 70 %; FB5-SF1: 90 %; cooldown disabled by moving the clock)
   let rolls = 0; for (let i = 0; i < 600; i++) { clock += 5000; created.forEach(a => { a.paused = true; }); if (playYamaVoice('attack', 'th', { now })) { rolls++; flush(); } }
-  assert.ok(rolls > 340 && rolls < 500, `played ${rolls}/600`);
+  assert.ok(rolls > 490 && rolls < 590, `played ${rolls}/600`);
 });
 
 test('VO1: verdict lines come after the stamp sound (small delay), all four cases exist', () => {

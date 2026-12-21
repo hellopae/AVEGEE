@@ -116,7 +116,7 @@ import { SINS, STATIONS, CREW, BAL, POWERS, SCENE, SPOTS, QUEUE_LINE,
 import { weaponEffectLines, battleWeaponHudHtml, weaponIconSrc, weaponCooldownState, baseSwordIconSrc, baseSwordAttack, weaponSpriteSrc } from './weapons.js?v=i1b';
 import { showBagUseAnimation } from './bag-use-animation.js?v=large-items';
 import { BAG_SECTIONS, PROFILE_SECTIONS, carriedItems, weaponBonusComparison, bindMenuTabs } from './menu-ui.js';
-import { AUDIO, saveAudio, unlock, sfx, powerSfx, isUltimatePower, playUltimate, bgm, syncBgm, primeAudio, playYamaVoice, warmYamaVoice, playSkillVoice, warmSkillVoice } from './sfx.js';
+import { AUDIO, saveAudio, unlock, sfx, powerSfx, isUltimatePower, playUltimate, bgm, syncBgm, primeAudio, playYamaVoice, warmYamaVoice, playSkillVoice, warmSkillVoice, playFoeSfx, warmFoeSfx, foeSoundGroup } from './sfx.js';
 import { preloadZone, prewarmZone } from './preload.js?v=h1-g5-h4-h5b-cane-trojan-zoom-intro-v3-sword-schools-skillatk-minigame-review-20261011-m2-layered-battle9-20261015-r1-k3m';
 import { createGame, loadSave, clearSave, sameLabel } from './game.js?v=minigame-review-20261011-j-k1d-l3-l1-l2-l5';
 import { GRAPHICS_MODES, getGraphicsMode, setGraphicsMode, frameDue } from './graphics-setting.js';   // GFX-1110
@@ -3078,6 +3078,9 @@ const DEFEND_STANCE_MS = 700;     // L2: how long the shield pop-in plays before
 /** VO1: เสียงพากย์ยามา (ศึก + หน้าสอบสวน) — เล่นเสียงไทยเสมอจนกว่าจะมีชุด EN (sfx.js เลือกตามภาษา/ถอยไปไทยเอง) · ปิดเสียง = เงียบ */
 const yamaVoice = event => playYamaVoice(event, getLang());
 const battleEndVoiced = new WeakSet();
+/** FB5-SF2: a monster's own sound - 'attack' as it starts to strike, 'hurt' as a blow lands on it. The family comes from its sprite (sfx.js foeSoundGroup); several at once = one sound */
+const foeOf = id => { const f = g.battle?.foes; return f?.find(x => x.id === id) || f?.find(x => x.id === g.battle.selectedFoeId) || f?.[0]; };
+const foeSfx = (kind, id) => { if (g.battle) playFoeSfx(kind, foeSoundGroup(foeOf(id))); };
 const yamaHurtVoice = () => { if (g.battle?.dmg?.you > 0) yamaVoice('hurt'); };   // เฉพาะตอนยามาโดนจริง (ไม่ใช่ยมทูต/ยักษ์ในทีม)
 const yamaVerdictVoice = stK => { const e = stK === 'sawan' ? 'verdict-sawan' : stK === 'tarang' ? 'verdict-hold' : stK === 'krajok' ? null : 'verdict-punish'; if (e) yamaVoice(e); };
 /** เสียงตอนลงมือ — ท่าไม้ตายที่ขึ้นคัตซีนใช้เสียงชาร์จ→ระเบิดยาวเท่าคัตซีน (F2 ข้อ 6) · ท่าอื่นใช้เสียงสั้นเดิม */
@@ -4546,6 +4549,7 @@ function openBattle(after) {
   const B = g.battle;
   if (!B) return;
   warmYamaVoice('battle', getLang());   // VO1: Yama's battle voice is fetched on the first battle, not at game start
+  warmFoeSfx(B.foes?.map(foeSoundGroup));   // SF2: the monster sounds of the groups in this fight
   for (const actor of g.battleActors()) warmSkillVoice(battleVoiceId(actor), getLang());
   battleCutscenes = createCutsceneReadiness();
   const finishScenes = TEAM_JUDGMENT_FINISH[B.zone || g.zone] || [];
@@ -5213,6 +5217,7 @@ function openBattle(after) {
       onPosition:position => { dash.position = position; applyDashPosition(); },
       onPose:() => {
         dash.posed = true; phaseAt = Date.now(); dash.poseAt = phaseAt;
+        if (side === 'foe' && !displayOnly) foeSfx('attack', key);   // SF2: the monster starts its strike
         if (crew === 'nira') b.helper = { k:'nira', pose:'attack' };
         fxNow = side === 'you' ? { key:'atk', action, side:'foe', crew } : { key:'foe', side:'you' };
         paint();
@@ -5229,6 +5234,7 @@ function openBattle(after) {
           ally.falls = b.foes.some(f => String(f.id) === tgtFoeId && f.hp <= 0);
         powerSound(side === 'you' ? action : 'foe');
         if (side === 'foe') yamaHurtVoice();   // VO1
+        else if (!displayOnly && b.dmg?.foe > 0) foeSfx('hurt', b.dmg.foeId ?? b.dmg.foeHits?.[0]?.id ?? tgtFoeId);   // SF2: the blow lands on the monster (same instant as the number)
         paint();
         // Use the actual contact instant; the recipe's own delay must not add a second hit delay.
         cueImpactAtMs = performance.now();
@@ -6216,6 +6222,7 @@ function openBattle(after) {
       if (!helperBefore) showHeals(vitalsBefore, (k.startsWith('crew:') || k === 'guard') ? ACTION_CUT_MS + 80 : 120, k === 'crew:boon');
       if (k === 'fire' || k === 'ice') yamaVoice(k);   // VO1: Yama shouts the move name (the crew's moves are 'crew:*', never these two)
       else if (k === 'atk' && (g.battle.actorId || 'you') === 'you') yamaVoice('attack');   // FB5-BV1a: a plain swing outside the melee path (fights without a turn queue) used to be silent
+      if (g.battle?.dmg?.foe > 0) { const hit = g.battle.dmg; setTimeout(() => foeSfx('hurt', hit.foeId ?? hit.foeHits?.[0]?.id), 380); }   // SF2: a cast / item / team move that hurts the monster - the sound follows the hit (the dash path above does its own)
       powerSound(k);                            // ท่าไม้ตายทุกท่ามีเสียงของตัวเอง (28C) · ท่าอื่น = 'hit' · F2: ท่าไม้ตายที่มีคัตซีน = เสียงชาร์จ→ระเบิด ~1.3 วิ
       if (k.startsWith('crew:')) refresh();     // กำลังใจของเขาลด แผงข้างล่างต้องอัปเดตด้วย
       const nb = g.battle;
@@ -6347,6 +6354,7 @@ function openBattle(after) {
           phaseTimer=setTimeout(()=>{phase=null;fxNow=null;g.finishBattleCommand();commandMenuOpen=true;finishWave();paint();},2100);
           return;
         }
+        foeSfx('attack', attacker?.id);   // SF2: the monster's strike starts (the plain single-fighter strike above does it at its own pose frame)
         arenaMotion = b.dmg?.enemyHits?.length && move;
         const path = arenaMoves[move];
         // R1b arena paths start after the whole card. Other drawn moves start behind
@@ -9601,7 +9609,7 @@ function openIntro(fromTitle = false) {
 
 window.G = g;
 window.__gateScene = playGateScene; window.__ryujinScene = playRyujinScene; window.__cerberusScene = playCerberusScene; window.__bossPier = openBossPier;   // T5'/4: Playwright handle - the end of the border walk without walking it (like window.__camera)
-window.__caveScene = playCaveScene;
+window.__caveScene = playCaveScene; window.__frontierWalk = openFrontierWalk;   // SF1: Playwright handle - opens the real frontier walk screen (the gate itself is far from the spawn); everything after (walk, fight button, battle) is the player's own path
 window.__sceneToClient = (x, y) => {   // Playwright: จุดบนฉาก → พิกัดหน้าจอ (ตรงข้ามกับ toScene)
   const v = mapCam.viewport, r = cv.getBoundingClientRect();
   return v?.sx ? [r.left + (x * v.sx + v.tx) / v.width * r.width, r.top + (y * v.sy + v.ty) / v.height * r.height]

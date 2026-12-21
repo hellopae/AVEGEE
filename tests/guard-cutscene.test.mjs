@@ -28,7 +28,7 @@ async function harness({reduced=false,mounted=true,action='guard'}={}){
   battleCutscenes:{wait:async()=>null},cutsceneSource:key=>key,
   keyOfActor:id=>id===g.guard.id?'guard':id,paint(){},applyDashPosition(){positions.push({...deps.dash.position});},
   playActionCutscene:key=>{cuts.push({key,at:now,hp:b.foes[0].hp});return mounted;},
-  camera:{flash(){}},moveName:null,powerSound(){},startMoveFx(){},finish(){},finishWaveAfterDash(){},sfx(){},
+  camera:{flash(){}},moveName:null,powerSound(){},foeSfx(){},startMoveFx(){},finish(){},finishWaveAfterDash(){},sfx(){},
   performance:{now:()=>now},matchMedia:()=>({matches:reduced}),userPaused:false,pauseDlg:{open:false},
   setTimeout:(fn,delay)=>{const key=++id;timers.set(key,{fn,at:now+delay});return key;},clearTimeout:key=>timers.delete(key)};
  const run=vm.runInNewContext(dashSource+'\nrunDash;',deps);
