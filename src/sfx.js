@@ -219,7 +219,8 @@ export const VOICE_RULES = Object.freeze({
   fire:{ delay:0, prio:2 }, ice:{ delay:250, prio:2 },
   'team-name':{ delay:0, prio:2 }, 'team-start':{ delay:0, prio:2, after:'team-name' }, 'team-finish':{ delay:0, prio:2 },
   // FB5-BV1a (owner 20 Dec: "attack / hit voices are hardly heard"): was chance 1/3 + cooldown 4 s = about one shout per 3 rounds. Now most swings / blows shout, at most one per 1.8 s
-  attack:{ delay:150, prio:1, chance:.7, cooldown:1800 }, hurt:{ delay:0, prio:1, chance:.7, cooldown:1800 },
+  // FB5-SF1 (owner 21 Dec, "almost every time"): .7 -> .9. Real frontier fights at .7 gave about 55 % of Yama's blows a hurt shout (rolls failed, plus a shout still playing) - the voice was there but too easy to miss
+  attack:{ delay:150, prio:1, chance:.9, cooldown:1800 }, hurt:{ delay:0, prio:1, chance:.9, cooldown:1800 },
   win:{ delay:350, prio:2 }, lose:{ delay:500, prio:2 },
   'verdict-punish':{ delay:120, prio:2 }, 'verdict-sawan':{ delay:120, prio:2 }, 'verdict-skip':{ delay:120, prio:2 }, 'verdict-hold':{ delay:120, prio:2 },
 });
@@ -247,11 +248,29 @@ const voiceEls = new Map();      // url → <audio> (สร้างเมื่
 const voiceLast = {}, voiceAt = {}, voiceTry = {};
 const VOICE_ROLL_GAP_MS = 1200, VOICE_AFTER_MAX_MS = 2500;
 let voiceCur = null, voiceCurEvent = null, voiceTimer = 0, voicePending = 0, voiceWaitOff = null;
-const voicePlaying = el => !!(el && !el.paused && !el.ended);
+// FB5-SF1: a file that fails to load (404, network, decode) leaves its <audio> at paused:false / ended:false for ever (measured in Chromium + Chrome),
+// so the old test "!paused && !ended" kept the voice channel busy and every attack / hurt shout (prio 1) was dropped until another prio-2 line replaced it.
+// A line now counts as playing only while it has no error, and never longer than its own length + 1.5 s (3 s when the length is not known yet).
+const VOICE_STALE_MS = 1500, VOICE_STALE_UNKNOWN_MS = 3000;
+export const VOICE_FAILS = [];   // { url, why } of every voice file that failed to load / play - also one console.warn each, so a silent session leaves a trace in DevTools
+function voiceFail(url, why) {
+  if (VOICE_FAILS.some(f => f.url === url && f.why === why)) return;
+  VOICE_FAILS.push({ url, why });
+  try { console.warn('[voice] ' + url + ' - ' + why); } catch {}
+}
+const voicePlaying = el => {
+  if (!el || el.paused || el.ended || el.error) return false;
+  const limit = Number.isFinite(el.duration) && el.duration > 0 ? el.duration * 1000 + VOICE_STALE_MS : VOICE_STALE_UNKNOWN_MS;
+  return !(el.__voiceAt && Date.now() - el.__voiceAt > limit);
+};
 const voiceBusy = () => !!voicePending || voicePlaying(voiceCur);
 function voiceEl(url) {
   let el = voiceEls.get(url);
-  if (!el) { el = new Audio(voiceSrc(url)); try { el.preload = 'auto'; } catch {} voiceEls.set(url, el); }
+  if (!el) {
+    el = new Audio(voiceSrc(url)); try { el.preload = 'auto'; } catch {}
+    try { el.addEventListener('error', () => { voiceFail(url, 'load error ' + (el.error?.code ?? '?')); if (voiceCur === el) { voiceCur = null; voiceCurEvent = null; } }); } catch {}
+    voiceEls.set(url, el);
+  }
   return el;
 }
 const voiceOn = () => sfxEnabled() && AUDIO.sfx > 0 && typeof Audio !== 'undefined';
@@ -309,8 +328,8 @@ function scheduleVoice(event, rule, url) {
       const el = voiceEl(url);
       try { el.currentTime = 0; } catch {}
       el.volume = clamp01(AUDIO.sfx);
-      voiceCur = el; voiceCurEvent = event;
-      el.play()?.catch?.(() => {});
+      voiceCur = el; voiceCurEvent = event; el.__voiceAt = Date.now();
+      el.play()?.catch?.(e => { voiceFail(url, 'play() rejected: ' + (e?.name || e)); if (voiceCur === el) { voiceCur = null; voiceCurEvent = null; } });
     } catch {}
   };
   const start = () => {
@@ -335,6 +354,74 @@ export function resetYamaVoice() {
   for (const k of Object.keys(voiceLast)) delete voiceLast[k];
   for (const k of Object.keys(voiceAt)) delete voiceAt[k];
   for (const k of Object.keys(voiceTry)) delete voiceTry[k];
+}
+
+// ---------- FB5-SF2: monster attack / hurt sounds (owner 21 Dec: "the border demons make no sound") ----------
+// Files: audio/sfx/foe-<group>-<attack|hurt>-<A|B>.mp3 - CC0 recordings, sources + licences in audio/sfx/CREDITS.md. Two takes per kind, never the same one twice in a row.
+// Quieter than Yama's voice (-24 dBFS RMS against about -20) and it never talks over him: a priority-2 line of his playing or waiting silences the monsters for that moment.
+// Several monsters striking together = one sound (FOE_SFX_GAP_MS per kind). Muted / sfx 0 = no request.
+export const FOE_SFX_DIR = 'audio/sfx/';
+export const FOE_SFX_GROUPS = Object.freeze(['ghost', 'demon', 'beast', 'cyber', 'boss']);
+export const FOE_SFX_KINDS = Object.freeze(['attack', 'hurt']);
+export const FOE_SFX_TAKES = Object.freeze(['A', 'B']);
+/** cache id of audio/sfx/*.mp3 - bump when a file is re-cut */
+export const FOE_SFX_VER = 'sf2';
+export const foeSfxUrl = (group, kind, take) => `${FOE_SFX_DIR}foe-${group}-${kind}-${take}.mp3`;
+/** which sound family a battle foe belongs to, from its sprite key (src/data.js MOB.kinds img, boss / soul / quest keys) - anything unknown = demon */
+export function foeSoundGroup(foe) {
+  const sp = String(foe?.sp || '');
+  if (foe?.boss || /^(boss-|zone-boss|hero-boss)/.test(sp)) return 'boss';
+  if (/^mob-(werewolf|wolf|dog|hound)/.test(sp) || /cerberus/.test(sp)) return 'beast';
+  if (/^mob-(bot|bug|worm)$/.test(sp)) return 'cyber';
+  if (/^mob-cyber-/.test(sp)) return 'demon';
+  if (/^(soul-|spirit|leader-|mob-q-)/.test(sp) || /^mob-(pret|pret2|gaki|kasha|nukekubi|hitodama|pop|tanee|krahang|skeleton)$/.test(sp)) return 'ghost';
+  return 'demon';
+}
+const FOE_SFX_GAP_MS = 450;
+const foeSfxEls = new Map(), foeSfxLast = {}, foeSfxAt = {};
+let foeSfxCur = null;
+function foeSfxEl(url) {
+  let el = foeSfxEls.get(url);
+  if (!el) {
+    el = new Audio(`${url}?v=${FOE_SFX_VER}`); try { el.preload = 'auto'; } catch {}
+    try { el.addEventListener('error', () => voiceFail(url, 'load error ' + (el.error?.code ?? '?'))); } catch {}
+    foeSfxEls.set(url, el);
+  }
+  return el;
+}
+/** fetch the monster sounds of the given groups before the first blow (called when a battle opens with the groups of its foes) */
+export function warmFoeSfx(groups) {
+  if (!voiceOn()) return 0;
+  let n = 0;
+  for (const group of new Set(groups || [])) {
+    if (!FOE_SFX_GROUPS.includes(group)) continue;
+    for (const kind of FOE_SFX_KINDS) for (const take of FOE_SFX_TAKES) { try { foeSfxEl(foeSfxUrl(group, kind, take)); n++; } catch {} }
+  }
+  return n;
+}
+/** play one monster sound ('attack' when it starts to strike, 'hurt' when a blow lands on it) · true = scheduled */
+export function playFoeSfx(kind, group, { rand = Math.random, now = () => Date.now() } = {}) {
+  if (!FOE_SFX_KINDS.includes(kind) || !FOE_SFX_GROUPS.includes(group) || !voiceOn()) return false;
+  if (voicePending >= 2 || (voicePlaying(voiceCur) && (VOICE_RULES[voiceCurEvent]?.prio ?? 2) >= 2)) return false;   // never over Yama's own priority line
+  if (now() - (foeSfxAt[kind] ?? -Infinity) < FOE_SFX_GAP_MS) return false;
+  if (voicePlaying(foeSfxCur)) return false;
+  foeSfxAt[kind] = now();
+  const key = group + '-' + kind, take = pickTake(FOE_SFX_TAKES, foeSfxLast[key], rand);
+  foeSfxLast[key] = take;
+  const url = foeSfxUrl(group, kind, take);
+  try {
+    const el = foeSfxEl(url);
+    try { el.currentTime = 0; } catch {}
+    el.volume = clamp01(AUDIO.sfx);
+    foeSfxCur = el; el.__voiceAt = Date.now();
+    el.play()?.catch?.(e => { voiceFail(url, 'play() rejected: ' + (e?.name || e)); if (foeSfxCur === el) foeSfxCur = null; });
+    return true;
+  } catch { return false; }
+}
+export function resetFoeSfx() {
+  foeSfxEls.clear(); foeSfxCur = null;
+  for (const k of Object.keys(foeSfxLast)) delete foeSfxLast[k];
+  for (const k of Object.keys(foeSfxAt)) delete foeSfxAt[k];
 }
 
 export function playUltimate(k) {

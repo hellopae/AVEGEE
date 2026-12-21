@@ -37,7 +37,7 @@ test('TV5 ultimate catalogue matches the actual move owners, leaving ordinary at
 
 test('TV5 all edited battle modules and entry point use the new release',()=>{
   for(const name of ['ui','battle-ultimate','battle-fx','battle-special','summon-motion']) {
-    assert.match(assertModuleRelease('src/'+name+'.js',undefined,null,{entry:name==='ui'}),name==='ui'?/-tv5r1c-tv6p-tv6p1b-tv6v-tv6w-tv6p2-tv6r3-sd5-sd7(?:-fb5b1)?(?:-cb1)?$/ : name==='summon-motion'?/-tv5r1c-tv6v-tv6w-tv6r3$/ : /-tv5r1c-tv6v(?:-tv6w)?(?:-fb5b1)?(?:-cb1)?$/);
+    assert.match(assertModuleRelease('src/'+name+'.js',undefined,null,{entry:name==='ui'}),name==='ui'?/-tv5r1c-tv6p-tv6p1b-tv6v-tv6w-tv6p2-tv6r3-sd5-sd7(?:-fb5b1)?(?:-sf1)?(?:-cb1)?$/ : name==='summon-motion'?/-tv5r1c-tv6v-tv6w-tv6r3$/ : /-tv5r1c-tv6v(?:-tv6w)?(?:-fb5b1)?(?:-sf1)?(?:-cb1)?$/);
   }
 });
 
