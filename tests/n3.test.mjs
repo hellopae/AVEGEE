@@ -59,7 +59,7 @@ test('MP8: no purple box at the closed merchant stall; the tag stays until he ar
   const src = readFileSync(new URL('../src/scene.js', import.meta.url), 'utf8');
   assert.equal(src.includes('#675c72'), false, 'the placeholder polygon colour is gone');
   assert.ok(/!merchantAvailable\(g\)\)at\(MERCHANT\.y,\(\)=>\{\s*tag\(ctx,MERCHANT\.x,MERCHANT\.y-65,t,\['แผงปิด · รอพ่อค้าควันทอง'/.test(src), 'only the tag is drawn before the merchant arrives');
-  assert.ok(/merchantAvailable\(g\) && !merchantRun\(g\)\) \{\s*spot_\(MERCHANT\.x/.test(src), 'the standee branch for an arrived merchant is untouched');
+  assert.ok(/merchantAvailable\(g\) && !runningMerchant\) \{\s*spot_\(MERCHANT\.x/.test(src), 'the standee branch for an arrived merchant is untouched');
 });
 
 test('MP11: the zone 2 tester deva stands on open floor, clear of every tree crown, and can be reached', () => {

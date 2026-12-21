@@ -20,7 +20,7 @@ import { enemyWalkReady, enemyVerticalReady } from './enemy-walk-assets.js';
 // => ดรอปรูปจริงลง img/ แล้วเกมเปลี่ยนหน้าตาทันที โดยไม่ต้องแตะโค้ดสักบรรทัด
 
 import { DEDICATED_SPIRIT_ART, regionalSpiritAliases } from './regional-spirits.js';
-import { crewWalkSheet, storyWalkSheet } from './crew-walk-assets.js';
+import { crewWalkSheet, storyWalkSheet, eventVerticalWalk } from './crew-walk-assets.js';
 import { heroWalkSheet } from './hero-walk-assets.js';
 import { drawYamaBook } from './yama-animation.js?v=20261015-live-v1';
 import {LossMap,LossWeakMap,registerGpuCache,registerGpuLossReset} from './gpu-budget.js';
@@ -126,6 +126,10 @@ export function artUrl(key, ext = 'png', sourceZone = null) {
   // Z2-EVENTS: the same for the zone 2 story souls and Wukong (img/z2-events)
   if (Z2_ART_KEY.test(key)) return `img/z2-events/${key}.webp`;
   const z = sourceZone || (key.startsWith('hero-yama') ? (heroStyleOf() || zoneOf()) : zoneOf());
+  if (key.endsWith('-walk-vertical')) {
+    const event = eventVerticalWalk(key.slice(0, -14), z);
+    if (event) return event;
+  }
   if (/^(crew-(nira|taan|plerng|dam|kan|boon|guard)|zone-boss|char-musashi-asia|char-home67)-walk-vertical$/.test(key)) {
     const actor = key.slice(0, -14);
     const name = actor.replace(/^crew-/, '');
@@ -654,7 +658,7 @@ export function drawHeroWalk(ctx, x, y, h, distance, face = 1, direction = face 
 export function drawVerticalWalk(ctx, key, x, y, h, distance, direction, zone = zoneOf()) {
   if (direction !== 'up' && direction !== 'down') return false;
   const story = storyWalkSheet(key, zone);
-  if (!story && !crewWalkSheet(key, zone)) return false;
+  if (!story && !crewWalkSheet(key, zone) && !eventVerticalWalk(key, zone)) return false;
   const vertical = img(`${key}-walk-vertical`, zone);
   return drawVerticalWalkFrame(ctx, vertical, x, y, h, distance, direction, story);
 }
@@ -725,6 +729,8 @@ export function mobStandFace(key, face, zone = zoneOf()) {
 // be crew (the controlled border patrols) or story actors.
 export function drawActorWalk(ctx, key, x, y, h, distance, face, direction, zone = zoneOf()) {
   const story = storyWalkSheet(key, zone);
+  if ((direction === 'down' || direction === 'up') && eventVerticalWalk(key, zone))
+    return drawVerticalWalk(ctx, key, x, y, h, distance, direction, zone);
   if (story) {
     if (drawVerticalWalk(ctx, key, x, y, h, distance, direction, zone)) return true;
     const sheet = img(key + '-walk', zone);

@@ -1,3 +1,4 @@
+import { pathWalkPose } from './escort.js';
 import { MERCHANT } from './data.js';
 import { Z3_ARRIVE } from './z3c-arrival.js';
 export const WEST_RESCUE = { x:380, y:460 };
@@ -21,6 +22,5 @@ export const WEST_DEVA_RUN_MS = 2600;
 export const WEST_DEVA_EXIT_MS = 1800;
 export function westDevaPosition(visit) {
   const p = Math.min(1, (visit.elapsed || 0) / (visit.arrived ? WEST_DEVA_EXIT_MS : WEST_DEVA_RUN_MS));
-  return visit.arrived ? { x:870 + (1160-870)*p, y:480 + (400-480)*p }
-    : { x:870, y:850 + (480-850)*p };
+  return pathWalkPose(visit.arrived ? [[870,480],[1160,400]] : [[870,850],[870,480]], p);
 }

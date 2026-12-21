@@ -37,16 +37,18 @@ test('EV11b every mobile cast member has real walk frames or an individually nam
     exceptions.add(key);
     for (const [,src] of row.matchAll(/`(img\/[^`]+)`/g)) assert.ok(meta(src).width>0,src);
   }
-  const missing=new Set([MERCHANT.img,...Object.keys(DEDICATED_SPIRIT_ART),'spirit-graduate',
+  const missing=new Set([...Object.keys(DEDICATED_SPIRIT_ART),'spirit-graduate',
     ...SPIRIT_ARCHETYPES.map(k=>'spirit-'+k),
     ...Array.from({length:SPIRIT_KINDS},(_,i)=>soulKey(i+1)),
     ...[...ALL_CASES,...QUEST_CASES,SITA_CASE].map(c=>soulKey(c.sp)),
     ...[Z2_SOUL_SPRITE,Z3_SOUL_SPRITE,Z3_KIN_SPRITE,Z4C_SOUL_SPRITE].flatMap(Object.values)]);
   for(const zone of zones){
     const deva=devaMapActors({zone,zoneEventStatus:()=>'pending',devaVisits:{[zone]:{phase:'descending'}}});
-    for(const a of deva)if(a.moving || a.y<0)missing.add(zone+':'+a.art);
+    for (const a of deva) if (a.moving) {
+      const v=meta(artUrl(a.art+'-walk-vertical','png',zone));
+      assert.deepEqual([v.width,v.height,v.hasAlpha],[896,400,true]);
+    }
     const bound=boundFrontierKey({zone,art:'boss-frontier-'+zone});
-    if(bound)missing.add(bound);
     for(const [rig,dirs] of [[YAMA_POSES[zone].book,directions],[NIRA_RIG_WALK[zone],['left','right']]]){
       assert.ok(meta(rig.src).hasAlpha);
       for(const dir of dirs)assert.equal(rig.clips['walk-'+dir].length,8);
@@ -56,7 +58,9 @@ test('EV11b every mobile cast member has real walk frames or an individually nam
     assert.equal((zone==='th'?TH_WALK_PARTS:side.walk).length,8);
     for(const row of [4,5])assert.equal(worker.rows[row].length,4);
 
-    const cast=new Set([...CREW.map(c=>'crew-'+c.k),GUARD.img,'zone-boss',...MOB.kinds.map(m=>m.img)]);
+    const cast=new Set([MERCHANT.img,...CREW.map(c=>'crew-'+c.k),GUARD.img,'zone-boss',...MOB.kinds.map(m=>m.img)]);
+    if(bound)cast.add(bound);
+    if(zone==='west')cast.add('boss-tester');
     if(zone==='asia')cast.add('char-musashi-asia');
     if(zone==='west')cast.add('char-home67');
     for(const event of ZONE_EVENTS[zone]){
@@ -180,5 +184,59 @@ test('EV11b real courtyard loop draws the pacing army and the controlled crew wi
       for(let i=0;i<5;i++)step(start+140*i);
       assert.ok(new Set(images.filter(([src])=>strip.test(src)).map(([,sx])=>sx)).size>1,invasionKey);
     }finally{view.destroy();}
+  }
+});
+
+test('FB5 A4: merchant, deva and bound event routes drive four anchored frames and stop at the endpoint', async t=>{
+  const {merchantRunMotion}=await import('../src/side-quests.js');
+  const {drawEventTraveler}=await import('../src/scene.js');
+  const {bossJusticeActors}=await import('../src/boss-justice.js');
+  const {DEVA_DESCENT_MS}=await import('../src/deva-map.js');
+  const {revisedImageUrl}=await import('../src/asset-preload.js');
+  const {ctx,images,scales}=recorder(t);
+  function check(key,zone,pose,dir,phase) {
+    assert.equal(pose.direction,dir);
+    assert.equal(pose.moving,true);
+    const vertical=dir==='up'||dir==='down';
+    const path=artUrl(key+(vertical?'-walk-vertical':'-walk'),'png',zone);
+    assert.equal(revisedImageUrl(path),path+'?v=fb5a4');
+    assert.deepEqual(meta(path),{format:'webp',width:vertical?896:2760,height:vertical?400:700,hasAlpha:true});
+    drawEventTraveler(ctx,key,pose,80,0,zone,false);
+    const [file,x,y,w,h,,top,,height]=images.at(-1);
+    assert.equal(file,path);
+    assert.deepEqual([x,y,w,h],vertical?[224*phase,dir==='up'?200:0,224,200]:[690*phase,0,690,700]);
+    assert.equal(top+height,vertical?pose.y:0);
+    if(!vertical)assert.equal(scales.at(-1)[0],dir==='left'?-1:1);
+  }
+  const path=[[200,200],[200,144],[200,200],[144,200],[200,200]];
+  for(const zone of zones){
+    const journey={running:true,path,runMs:0,z4TownVersion:3};
+    const c={zone,art:'boss-frontier-'+zone,pick:{},path,returnPath:path.toReversed(),escortDuration:224,returnDuration:224};
+    const g={zone,merchantJourney:{[zone]:journey},bossJustice:{active:'case',ledger:{case:c}}};
+    for(const [i,dir] of directions.entries())for(let phase=0;phase<4;phase++){
+      c.elapsed=i*56+phase*14+7;
+      journey.runMs=c.elapsed/224*6000;
+      check('merchant',zone,merchantRunMotion(g),dir,phase);
+      for(c.phase of ['escort','return']){
+        const [a]=bossJusticeActors(g);
+        assert.equal(a.art,'boss-justice/frontier-bound-'+zone);
+        check(a.art,zone,a.motion,c.phase==='escort'?dir:['left','right','up','down'][i],phase);
+      }
+    }
+    journey.runMs=6000;
+    const stopped=merchantRunMotion(g);
+    assert.equal(stopped.moving,false);
+    for(const reduced of [true,false]){
+      drawEventTraveler(ctx,'merchant',{...stopped,moving:reduced},80,0,zone,reduced);
+      assert.equal(images.at(-1)[0],'img/merchant.webp');
+    }
+  }
+  for(const [zone,arrived,dir] of [['west',false,'up'],['west',true,'right'],['asia',false,'down']]){
+    const visit={phase:'descending',arrived,elapsed:300};
+    const g={zone,zoneEventStatus:()=>'pending',devaVisits:{[zone]:visit},devaDescentStartedAt:100};
+    const [a]=devaMapActors(g,100+DEVA_DESCENT_MS/2);
+    check(a.art,zone,a,dir,Math.floor(a.distance/14)%4);
+    visit.phase='waiting';
+    assert.equal(devaMapActors(g)[0].moving,false);
   }
 });

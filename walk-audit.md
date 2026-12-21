@@ -34,13 +34,15 @@
 | กากิ คาชะ นุเคะคุบิ ดวงไฟวิญญาณ | เมืองและชายแดน | gaki, kasha, nukekubi, hitodama 4 ทิศ | แก้เมืองและลานชายแดน |
 | โครงกระดูก | เมืองและชายแดน | skeleton 4 ทิศ | แก้เมืองและลานชายแดน |
 | บอต บั๊ก หนอน อสูรโล่ หอก ค้อน | เมืองและชายแดนตามจุดเกิด | bot, bug, worm, cyber-guard, cyber-lancer, cyber-brute 4 ทิศ | แก้เมืองและลานชายแดน ทุกชนิดมีตัววาดในทางข้ามโซนอยู่แล้ว |
-| พ่อค้าควันทอง | วิ่งจากชายแดนมาร้าน | 0 | โยกภาพยืน |
-| เอียร์ลิน / คุโรฮะ | วิ่งเข้าและออกในโซน 3 / ลงจากฟ้าโซน 2 | 0 | เลื่อนภาพเดิมตาม westDevaPosition / devaMapActors |
+| พ่อค้าควันทอง | วิ่งจากชายแดนมาร้าน | 4 | A4 ใช้ระยะจากประตูถึงร้านตามเส้นทางจริง |
+| เอียร์ลิน / คุโรฮะ | วิ่งเข้าและออกในโซน 3 / ลงจากฟ้าโซน 2 | ขึ้น ขวา / ลง | A4 เลือกเฟรมตามระยะของแต่ละช่วง |
 | วิญญาณทั่วไป รายคดี ญาติ รวมสีดาและวันทอง | ท่าเรือ คิวศาล สถานี ตะราง ประตูสวรรค์ | 0 ดูรายการคีย์ด้านล่าง | drawSoul ใช้ภาพเดี่ยวลอยขึ้นลง ท่าปฏิกิริยาและท่าลงทัณฑ์ใช้แทนการเดินไม่ได้ |
-| ทัณฑสูร อากุระ วาลดริก โทรจัน-9 | คดีชายแดน | 0 ท่าถูกมัด | คดีสนามใช้ภาพเหตุการณ์ คดีเดิมที่เข้า escort/return เลื่อนภาพถูกมัด |
+| ทัณฑสูร อากุระ วาลดริก โทรจัน-9 | คดีชายแดน | 4 ท่าถูกมัด | A4 คดีเดิมที่เข้า escort/return ใช้เฟรมก้าวหรือหมุนล้อ คดีสนามใช้ภาพเหตุการณ์เดิม |
 | หนุมาน ขุนแผน | รอที่แท่นใน waitingEvents | 0 `z1-events/boss-{hanuman,khunphaen}-th.webp` | ยืนประจำจุด ไม่มีเส้นทางเดินเข้า |
 | ลูแปง | ปลอมเป็นคนงานที่ท่าเรือและต่อสู้ | 0 `z4-events/char-{worker-lupin,lupin}.webp` | จุดยืนคงที่ ไม่ใช่คนงานที่รับงานเดิน |
 | อรุณเดช ลูเมน-01 หงอคง ริวจิน เซอร์เบอรัส โลกิ ยอร์มุงกันดร์ นักสู้ col-s1 ถึง col-s10 แฟนทอม-404 และเจ้าเมืองที่ถูกควบคุม | จุดรอ ประตู เหตุการณ์ ภาพเล่าเรื่องหรือสนามต่อสู้ | 0 ชุดเดินเฉพาะ | ไม่มีเส้นทางเดินบนพื้นในฉากที่ตรวจ การวาร์ปและภาพรอไม่ใช้เฟรมเดิน |
+
+ชุด A4 อยู่ใน `img/event-walk/` ใช้ชื่อ merchant, eirlin, kuroha และ th, asia, west, cyberhell ตามลำดับบอสถูกมัด ต่อท้ายด้วย `-side.webp` (4 × 690×700 กลับซ้ายขวา) หรือ `-vertical.webp` (4×2 ช่อง 224×200 ลงแถวแรก ขึ้นแถวสอง) คุโรฮะใช้เฉพาะแนวตั้ง โทรจัน-9 ยืนบนรถจึงใช้การหมุนล้อ
 
 ## รายการสั่งวาดและข้อยกเว้นรายชื่อ
 
@@ -48,13 +50,6 @@
 
 | คีย์ | ตัวละคร | ทิศที่ต้องใช้ | ไฟล์อ้างอิง |
 |---|---|---|---|
-| `merchant` | พ่อค้าควันทอง | 4 | `img/merchant.webp` |
-| `west:boss-tester` | เอียร์ลิน | ขึ้น ขวา | `img/West/boss-tester-west.webp` |
-| `asia:boss-tester` | คุโรฮะ | ลง เฉพาะหากเปลี่ยนจากลอยลงเป็นก้าวเดิน | `img/Asia/boss-tester-asia.webp` |
-| `boss-justice/frontier-bound-th` | ทัณฑสูร ถูกมัด | 4 | `img/boss-justice/frontier-bound-th.webp` |
-| `boss-justice/frontier-bound-asia` | อากุระ ถูกมัด | 4 | `img/boss-justice/frontier-bound-asia.webp` |
-| `boss-justice/frontier-bound-west` | วาลดริก ถูกมัด | 4 | `img/boss-justice/frontier-bound-west.webp` |
-| `boss-justice/frontier-bound-cyberhell` | โทรจัน-9 ถูกมัด | 4 | `img/boss-justice/frontier-bound-cyberhell.webp` |
 | `spirit-worker` | คนงาน ทุกโซน | 4 | `img/Thai/spirit-worker-th-v3.webp` · `img/Asia/spirit-worker-asia-v3.webp` · `img/West/spirit-worker-west-v3.webp` · `img/CyberHell/spirit-worker-cyberhell-v3.webp` |
 | `spirit-executive` | ผู้บริหาร ทุกโซน | 4 | `img/Thai/spirit-executive-th-v2.webp` · `img/Asia/spirit-executive-asia-v2.webp` · `img/West/spirit-executive-west-v2.webp` · `img/CyberHell/spirit-executive-cyberhell-v2.webp` |
 | `spirit-officer` | เจ้าหน้าที่ ทุกโซน | 4 | `img/Thai/spirit-officer-th-v3.webp` · `img/Asia/spirit-officer-asia-v3.webp` · `img/West/spirit-officer-west-v3.webp` · `img/CyberHell/spirit-officer-cyberhell-v3.webp` |

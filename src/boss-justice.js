@@ -2,7 +2,7 @@ import {storyEncounterRole} from './story-progression.js';
 /** Captured bosses have a separate docket: ordinary spirit queues and rewards are untouched. */
 import { STATIONS, SPOTS, FRONTIER, CREW, ZONE_EVENTS, isFrontierBreachEvent } from './data.js';
 import { findPath, nearestWalk } from './walk.js?v=k1d';
-import { pointAtDistance, pathLength } from './escort.js';
+import { pathWalkPose, pathLength } from './escort.js';
 import { AKURA_TRIAL } from './z2-events.js';
 import { WEST_TRIAL } from './z3c-frontier.js';   // T7/2: Zone 3's border boss Valdric is tried the same way
 import { CYBER_TRIAL } from './z4d-trojan.js';
@@ -191,12 +191,12 @@ export function boundFrontierKey(c) {
 }
 export function bossJusticeActors(g) {
   const c=bossJusticeCase(g);if(!c||c.zone!==g.zone||['capture','aftermath','released'].includes(c.phase))return [];
-  let p=c.dais,moving=false;
-  if(c.phase==='escort'){p=pointAtDistance(c.path,pathLength(c.path)*Math.min(1,c.elapsed/c.escortDuration));moving=true;}
-  if(['punishment','sentenceScene'].includes(c.phase))p=c.path.at(-1);
-  if(c.phase==='return'){p=pointAtDistance(c.returnPath,pathLength(c.returnPath)*Math.min(1,c.elapsed/c.returnDuration));moving=true;}
-  const actors=[{id:'justice-boss',x:p[0],y:p[1],art:boundFrontierKey(c) || c.art,sourceZone:c.zone,name:`${c.name} · ถูกพันธนาการ`,bound:true,moving}];
-  if(c.pick.crew)actors.push({id:'justice-keeper',x:p[0]+38,y:p[1]-15,art:`crew-${c.pick.crew}`,name:g.crewOf(c.pick.crew)?.name||'ผู้คุม',moving,sourceZone:c.zone});
+  const motion = c.phase === 'escort' ? pathWalkPose(c.path, c.elapsed / c.escortDuration)
+    : c.phase === 'return' ? pathWalkPose(c.returnPath, c.elapsed / c.returnDuration) : null;
+  const moving = !!motion?.moving;
+  const p = motion ? [motion.x, motion.y] : ['punishment','sentenceScene'].includes(c.phase) ? c.path.at(-1) : c.dais;
+  const actors=[{id:'justice-boss',x:p[0],y:p[1],art:boundFrontierKey(c) || c.art,sourceZone:c.zone,name:`${c.name} · ถูกพันธนาการ`,bound:true,moving,motion}];
+  if(c.pick.crew)actors.push({id:'justice-keeper',x:p[0]+38,y:p[1]-15,art:`crew-${c.pick.crew}`,name:g.crewOf(c.pick.crew)?.name||'ผู้คุม',moving,motion,sourceZone:c.zone});
   if(['dais','trial'].includes(c.phase))actors.push({id:'justice-nira',x:c.dais[0]+75,y:c.dais[1]-20,art:'crew-nira',name:'นิรา · บันทึกคำตัดสิน',sourceZone:c.zone});
   return actors;
 }
