@@ -39,7 +39,7 @@ test('event stats, challenge reward and bilingual account of the gift', () => {
   assert.match(weaponEffectLines('kusanagi').join(' '),/11.*3/);
   const [seven, descent] = OROCHI_STORIES['z2-orochi-win'].pages;
   assert.match(seven.en.line,/Haru, Natsu, Aki, Fuyu, Hana, Midori, Shizuka/);
-  assert.match(descent.en.line,/another village/);
+  assert.match(descent.en.line,/bring the souls of all seven young women home/);
   const gift = OROCHI_STORIES['z2-orochi-gift'].pages[0].en.line;
-  assert.match(gift,/middle tail.*ten-hand-breadth sword \(Totsuka-no-tsurugi\)/s);
+  assert.match(gift,/middle tail.*I give you this Kusanagi/s);
 });

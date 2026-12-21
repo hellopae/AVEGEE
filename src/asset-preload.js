@@ -132,6 +132,7 @@ export function createAssetQueue(load, lanes = 3, ready = new Set()) {
 // Keep logical asset paths in resolvers and use the same HTTP URL for preloads and direct image requests.
 const IMAGE_REVISIONS = [
   [/^img\/(?:event-walk\/[^/]+|talk\/(?:merchant|boatman)-th-normal)\.webp$/, 'fb5a4'],
+  [/cut-(?:orochi-(?:maul|reveal)|susanoo-descends|kusanagi-gift)-asia\.webp$/, 'fb6d4'],
   [/(?:orochi|susanoo|kusanagi).*\.webp$/, 'fb5k1'],
   [/^img\/z[234]-events\/icon-(?:ryujin-dew|cerberus-seal|jorm-coil|col-prajiad|col-medusa-mirror|immutable-record|patch-spare-key)\.webp$/, 'fb5s1'],
   [/^img\/(?:z1-events\/cut-sita-phantom-ledger-th|story-th-04)\.webp$/, 'fb5c6'],

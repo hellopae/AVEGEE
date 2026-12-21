@@ -8,7 +8,7 @@ import { mirrorBox, spriteKey } from './battle-facing.js';
 import { planBattleFormation } from './battle-formation.js?v=20261015-k2';
 import { planTurnStep } from './battle-turn-step.js?v=20261015-l2';
 import { isPret } from './enemy-art.js';
-import { foeUnits, planFoeSize } from './battle-foe-size.js';
+import { foeUnits, orochiLayout, planFoeSize } from './battle-foe-size.js';
 import { floorLine, stageBackground } from './battle-floor.js';
 
 /** Legacy row planner reference; arena sizes use CHARACTER_SCALE by actor identity. */
@@ -193,9 +193,18 @@ function applyFoeSizes(stage, adultVis, sr, measured, loneHero) {
     }
     const units = foeUnits(src, { battleKind, boss:root.classList.contains('boss-foe') });
     const eirlin = key === 'boss-tester-west';
+    let unit = adultVis;
+    if (solo && key === 'boss-orochi-asia') {
+      const hud = stage.querySelector('.battle-boss-hud')?.getBoundingClientRect();
+      const queue = stage.querySelector('.timeline-next')?.getBoundingClientRect();
+      const layout = orochiLayout(sr.width, sr.height, hud ? hud.top - sr.top : sr.height,
+        queue ? queue.bottom - sr.top : 0);
+      root.style.right = `${sr.width - layout.center - rr.width / 2}px`;
+      root.style.bottom = `${sr.height - layout.feet}px`;
+      if (layout.maxHeight > 0) unit = Math.min(adultVis, layout.maxHeight / units);
+    }
     // With Yama alone there is no adult slot. Fit the identical summon art
     // beside him without changing Yama's actual formation or any other foe.
-    let unit = adultVis;
     if (eirlin && loneHero) {
       const summon = {key:'summon-eirlin', box, aspect:im.naturalWidth / im.naturalHeight};
       const slots = planBattleFormation(2, sr.width, sr.height);

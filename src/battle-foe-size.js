@@ -42,7 +42,8 @@ const SPECIAL = Object.freeze({
   'mob-q-ashsmoke-big':FOE_TIER.demon, 'mob-q-gauze-big':FOE_TIER.demon, 'mob-q-tale-big':FOE_TIER.demon,
   'col-s4':FOE_TIER.bigBoss, 'col-s7':FOE_TIER.human, 'col-s8':2.25,
   'col-s9':FOE_TIER.bigBoss, 'col-s10':FOE_TIER.giant,
-  'boss-orochi-asia':FOE_TIER.giant, 'boss-ryujin-asia':FOE_TIER.giant, 'boss-jormungandr-west':FOE_TIER.giant,
+  'boss-orochi-asia':FOE_TIER.giant * 1.8,
+  'boss-ryujin-asia':FOE_TIER.giant, 'boss-jormungandr-west':FOE_TIER.giant,
   'boss-cerberus-west':FOE_TIER.boss, 'boss-cerberus-gate-west':FOE_TIER.boss, 'guard-cerberus-west':FOE_TIER.boss,   // wide (three heads): boss tier, so it is not bigger than it was
   'boss-wukong-clone-asia':FOE_TIER.demon,
   'boss-hanuman-th':FOE_TIER.boss, 'boss-wukong-asia':FOE_TIER.boss, 'boss-guanyu-asia':FOE_TIER.boss, 'boss-guanyu-asia-guard':FOE_TIER.boss,
@@ -82,4 +83,15 @@ export function planFoeSize({ box, aspect, adultVis, units, roomW = Infinity }) 
   if (visW(visH) > maxW) visH = maxW * box.h / (box.w * aspect);
   const h = visH / box.h;
   return { h, w:h * aspect, visH };
+}
+
+// Orochi's widest frame reaches 297 px right of the anchor and the tallest
+// reaches 419 px above it, for a standing height of 401 px. Fit once for all poses.
+export function orochiLayout(width, height, hudTop = height, queueBottom = 0) {
+  const narrow = width < height * 1.4;
+  const center = width * (narrow ? .68 : .785);
+  const feet = Math.min(height * .72, hudTop - 8);
+  const maxHeight = Math.min(height * .42, (width - center - 8) * 401 / 297,
+    (feet - queueBottom - 8) * 401 / 419);
+  return { center, feet, maxHeight };
 }
