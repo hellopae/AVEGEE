@@ -131,15 +131,15 @@ export const RAW_Z4A_SCENES = Object.assign({}, ({
   + 'Lumen-01: "A correct answer. I test with combat. It is the only method I have."' } },
 ]},
 'z4-lumen-win': { title:{ th:'นาฬิกาที่หมุนกลับ', en:'The Clock Turned Back' }, pages:[
-  { title:{ th:'อ่านออกก่อนข้า', en:'You Read It Before I Did' }, line:{ th:
-    'ลูเมน-01: "ท่านอ่านรอยแก้ที่ข้าเฉลียวไม่ทัน ป้ายของทั้งสองไม่ได้ถูกเขียนด้วยมือยมทูต ข้าขออภัย ข้ากักผู้บริสุทธิ์ไว้หลายชั่วโมง"\n'
+  { title:{ th:'ข้าขออภัย', en:'I Apologise' }, line:{ th:
+    'ลูเมน-01: "ข้าเพิ่งตรวจพบว่าป้ายของทั้งสองไม่ได้ถูกเขียนด้วยมือยมทูต ข้าขออภัย ข้ากักผู้บริสุทธิ์ไว้หลายชั่วโมง"\n'
   + 'บรรยาย: เทวดายื่นนาฬิกาพกทรงกลมที่หน้าปัดเป็นวงแสงฟ้าขาวให้ยามา เข็มสีทองบางหมุนย้อนหนึ่งรอบแล้วหยุด คุกแสงสองใบสลายเป็นเกล็ดแสงบาง ๆ\n'
   + 'ลูเมน-01: "นาฬิกานี้ย้อนเวลาของพลังที่ถูกใช้ไปแล้ว เมื่อพลังหมดต้องไปเติมที่หอส่องกรรม ข้าไม่ให้ใครง่าย ๆ"\n'
   + 'ยมบาทน้อย: "ผมขอบคุณครับ และผมจะไม่ใช้อย่างสิ้นเปลือง"\n'
   + 'บรรยาย: ลูเมน-01 รวบเกล็ดแสงจากคุกทั้งสองขึ้นเป็นดาบแล้วยื่นให้ยามา\n'
   + 'ลูเมน-01: "แสงนี้เคยกักผู้บริสุทธิ์เพราะข้าอ่านผิดไปหนึ่งบรรทัด ข้าขอฝากมันไว้กับท่าน เพื่อคุ้มครองพวกเขา"',
     en:
-    'Lumen-01: "You read the alteration I did not think to question. The tags on those two were not written by a reaper\'s hand. I apologise. I held the innocent for hours."\n'
+    'Lumen-01: "I have just discovered that the tags on those two were not written by a reaper\'s hand. I apologise. I held the innocent for hours."\n'
   + 'Narration: The deva holds out a round pocket clock whose dial is a ring of blue-white light. A thin golden hand turns once backward and stops. The two cages of light dissolve into thin flakes.\n'
   + 'Lumen-01: "This clock turns back the time of power already spent. When it runs dry it must be recharged at the Mirror Tower. I do not give it easily."\n'
   + 'Yama: "I thank you, and I will not use it wastefully."\n'

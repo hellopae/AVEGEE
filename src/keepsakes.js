@@ -1,15 +1,14 @@
-// A missing entry means never received. Sold entries still count towards the collection.
+// A missing entry means never received. Legacy sales return to the bag without a transaction.
 export const KEEPSAKES = Object.freeze({
-  ryujinDew: { zone:'asia', event:'z2Ryujin', scene:'z2-ryujin-win', sell:20, icon:'img/z2-events/icon-ryujin-dew.webp' },
-  cerberusSeal: { zone:'asia', event:'z3Cerberus', scene:'z3gate-cerberus-win', sell:25, icon:'img/z3-events/icon-cerberus-seal.webp' },
-  jormCoil: { scene:'z3-sev-collateral', sell:30, icon:'img/z3-events/icon-jorm-coil.webp' },
-  colPrajiad: { zone:'west', event:'colS3', sell:30, icon:'img/z4-events/icon-col-prajiad.webp' },
-  medusaMirror: { zone:'west', event:'colS5', sell:35, icon:'img/z4-events/icon-col-medusa-mirror.webp' },
-  immutableRecord: { zone:'cyberhell', event:'cyberSala', scene:'z4-sala-win', sell:40, evidence:true, icon:'img/z4-events/icon-immutable-record.webp' },
-  patchKey: { scene:'z4-lupin-win', sell:45, evidence:true, icon:'img/z4-events/icon-patch-spare-key.webp' },
+  ryujinDew: { zone:'asia', event:'z2Ryujin', scene:'z2-ryujin-win', icon:'img/z2-events/icon-ryujin-dew.webp' },
+  cerberusSeal: { zone:'asia', event:'z3Cerberus', scene:'z3gate-cerberus-win', icon:'img/z3-events/icon-cerberus-seal.webp' },
+  jormCoil: { scene:'z3-sev-collateral', icon:'img/z3-events/icon-jorm-coil.webp' },
+  colPrajiad: { zone:'west', event:'colS3', icon:'img/z4-events/icon-col-prajiad.webp' },
+  medusaMirror: { zone:'west', event:'colS5', icon:'img/z4-events/icon-col-medusa-mirror.webp' },
+  immutableRecord: { zone:'cyberhell', event:'cyberSala', scene:'z4-sala-win', evidence:true, icon:'img/z4-events/icon-immutable-record.webp' },
+  patchKey: { scene:'z4-lupin-win', evidence:true, icon:'img/z4-events/icon-patch-spare-key.webp' },
 });
 export const keepsakeIds = Object.keys(KEEPSAKES);
-export const buybackPrice = id => KEEPSAKES[id].sell + 10;
 
 export function restoreKeepsakes(g, saved) {
   g.keepsakes = {};
@@ -17,7 +16,7 @@ export function restoreKeepsakes(g, saved) {
   for (const id of keepsakeIds) {
     const { zone, event, scene } = KEEPSAKES[id];
     if (saved?.[id] === 'bag' || saved?.[id] === 'sold') {
-      g.keepsakes[id] = saved[id];
+      g.keepsakes[id] = 'bag';
       continue;
     }
     if (scene && g.storyQueue.some(p => p.key === scene)) continue;

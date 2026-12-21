@@ -10,7 +10,7 @@ export const OROCHI_CASE = Object.freeze({
   story: true,
   name: "ผู้เฝ้าท่าข้ามแห่งหมู่บ้านเชิงเขา",
   who: "คนพายเรือประจำท่าน้ำ ชื่อ \"ยาโซคิจิ\" ตามแฟ้ม",
-  face: "ชายวัยกลางคนในเสื้อคลุมสีครามเก่าที่ชื้นอยู่เสมอ ผมเปียกหยดน้ำทั้งที่ในโถงไม่มีฝน ปกเสื้อซ้อนเป็นชั้นคล้ายเกล็ด ดวงตาแดงจาง ๆ เหมือนแสงไฟสะท้อนผิวน้ำ มือขวากำไม้พายที่ไม่มีอยู่จริงไว้ไม่ยอมปล่อย",
+  face: "ชายวัยกลางคนในเสื้อคลุมสีครามเก่าที่ชื้นอยู่เสมอ ผมเปียกหยดน้ำทั้งที่ฝนไม่ได้ตก ปกเสื้อซ้อนเป็นชั้นคล้ายเกล็ด ดวงตาแดงจาง ๆ เหมือนแสงไฟสะท้อนผิวน้ำ มือขวากำไม้พายที่ไม่มีอยู่จริงไว้ไม่ยอมปล่อย",
   seen: [
     {
       t: "ตามแฟ้ม พบเขายืนอยู่ที่ท่าน้ำในคืนที่หญิงสาวหายตัวครบทั้งเจ็ดคืน และเป็นคนสุดท้ายที่เห็นพวกนางมีชีวิต",
@@ -74,12 +74,12 @@ export const OROCHI_CASE = Object.freeze({
       kind: "solid",
       truth: true,
       t: "ข้ากลัวกลิ่นสาเก ได้กลิ่นทีไรก็ไม่สบายทุกที อย่าถามเลยว่าทำไม",
-      reveal: "นิราจุดธูปกลิ่นข้าวหมักที่ใช้ดับกลิ่นชื้นในโถงขึ้นหนึ่งดอก เขาเบือนหน้าหนีทันทีและกลั้นหายใจ ยมบาทน้อยสังเกตว่านี่เป็นข้อเดียวที่เขาพูดโดยไม่หลบสายตา"
+      reveal: "นิราจุดธูปกลิ่นข้าวหมักที่ใช้ดับกลิ่นชื้นที่แท่นตัดสินขึ้นหนึ่งดอก เขาเบือนหน้าหนีทันทีและกลั้นหายใจ ยมบาทน้อยสังเกตว่านี่เป็นข้อเดียวที่เขาพูดโดยไม่หลบสายตา"
     }
   ],
   secret: "ส่องกระจกแล้ว ไม่พบเงาของชายพายเรือ พบเพียงผืนน้ำดำนิ่ง ใต้ผิวน้ำมีบางอย่างขดอยู่ใหญ่เกินกว่าจะเป็นคน และมีเสียงหญิงสาวหลายคนสะอื้นเบา ๆ อยู่ข้างใน",
-  reward: "ชายผู้เฝ้าท่ารับคำตัดสินโดยไม่เถียงสักคำ ยิ้มบาง ๆ แล้วก้มมองเงาของตัวเองบนพื้นโถง เงานั้นยาวเกินกว่าที่ควรจะเป็น",
-  fail: "ชายผู้เฝ้าท่ารับคำตัดสินโดยไม่เถียงสักคำ ยิ้มบาง ๆ แล้วก้มมองเงาของตัวเองบนพื้นโถง เงานั้นยาวเกินกว่าที่ควรจะเป็น"
+  reward: "ชายผู้เฝ้าท่ารับคำตัดสินโดยไม่เถียงสักคำ ยิ้มบาง ๆ แล้วก้มมองเงาของตัวเองบนพื้นแท่นตัดสิน เงานั้นยาวเกินกว่าที่ควรจะเป็น",
+  fail: "ชายผู้เฝ้าท่ารับคำตัดสินโดยไม่เถียงสักคำ ยิ้มบาง ๆ แล้วก้มมองเงาของตัวเองบนพื้นแท่นตัดสิน เงานั้นยาวเกินกว่าที่ควรจะเป็น"
 });
 
 export const OROCHI_CASE_EN = Object.freeze({
@@ -93,7 +93,7 @@ export const OROCHI_CASE_EN = Object.freeze({
   story: true,
   name: "The Ferryman of the Foothill Village",
   who: "The ferryman of the village crossing, named \"Yasokichi\" in the file",
-  face: "A middle-aged man in an old indigo robe that is always damp. Water drips from his hair though there is no rain in the hall. His collar lies in overlapping layers like scales. His eyes are faintly red, like lamplight on water. His right hand grips an oar that is not there and will not let go.",
+  face: "A middle-aged man in an old indigo robe that is always damp. Water drips from his hair though it is not raining. His collar lies in overlapping layers like scales. His eyes are faintly red, like lamplight on water. His right hand grips an oar that is not there and will not let go.",
   seen: [
     {
       t: "By the file, he was found standing at the crossing on all seven nights a young woman vanished, and was the last to see each of them alive.",
@@ -157,12 +157,12 @@ export const OROCHI_CASE_EN = Object.freeze({
       kind: "solid",
       truth: true,
       t: "The smell of sake makes me ill every time. Please do not ask me why.",
-      reveal: "Nira lights a stick of rice-wine incense, the kind used to mask the damp in the hall. He turns his face away at once and holds his breath. Yama notes that this is the only claim he made without looking away."
+      reveal: "Nira lights a stick of rice-wine incense, the kind used to mask the damp at the judgment dais. He turns his face away at once and holds his breath. Yama notes that this is the only claim he made without looking away."
     }
   ],
   secret: "In the mirror there is no ferryman's reflection. There is only still black water. Something coils beneath its surface, far too large to be a man, and many young women can be heard weeping softly inside it.",
-  reward: "The ferryman accepts the verdict without a word of argument. He smiles faintly and looks down at his own shadow on the hall floor. It is longer than it should be.",
-  fail: "The ferryman accepts the verdict without a word of argument. He smiles faintly and looks down at his own shadow on the hall floor. It is longer than it should be."
+  reward: "The ferryman accepts the verdict without a word of argument. He smiles faintly and looks down at his own shadow on the stone floor of the dais. It is longer than it should be.",
+  fail: "The ferryman accepts the verdict without a word of argument. He smiles faintly and looks down at his own shadow on the stone floor of the dais. It is longer than it should be."
 });
 
 export const OROCHI_TEXT = Object.freeze({
@@ -210,13 +210,13 @@ export const OROCHI_NOTICES = Object.freeze({
   },
   "weapon-kusanagi-received": {
     title: "ได้รับดาบคุซานางิ",
-    text: "ซูซาโนโอะมอบดาบคุซานางิแห่งปรโลกให้ยมบาทน้อย เป็นเงาวิญญาณของดาบที่ฝังอยู่ในหางงูใหญ่ ฟาดแรงขึ้น {atk}% และ \"คมวายุ\" เพิ่มโอกาสฟาดคริติคอล {crit} จุดเปอร์เซ็นต์ สวมได้ที่เมนูอาวุธ",
+    text: "ซูซาโนโอะมอบดาบคุซานางิแห่งปรโลกให้ยมบาทน้อย เป็นเงาวิญญาณของดาบที่ฝังอยู่ในหางงูใหญ่ Atk +{atk}% และ \"คมวายุ\" Cri +{crit}% สวมได้ที่เมนูอาวุธ",
     button: "ดูอาวุธ",
     openWeapons: true,
     art: "img/weapons/weapon-icon-kusanagi.webp",
     en: {
       title: "Kusanagi Received",
-      text: "Susanoo has given Yama the Kusanagi of the underworld, the spirit-shadow of the blade buried in the great serpent's tail. Normal strikes hit {atk}% harder, and \"Wind's Edge\" adds {crit} percentage points to critical chance. Equip it from the weapons menu.",
+      text: "Susanoo has given Yama the Kusanagi of the underworld, the spirit-shadow of the blade buried in the great serpent's tail. Atk +{atk}% and \"Wind's Edge\" Cri +{crit}%. Equip it from the weapons menu.",
       button: "View Weapon"
     }
   }
@@ -224,12 +224,12 @@ export const OROCHI_NOTICES = Object.freeze({
 
 const shadow = {
   title: "เงาที่มีแปดเศียร",
-  line: "บรรยาย: เสื้อคลุมสีครามหลุดเป็นผืนผ้าเปียกร่วงลงบนแท่น ร่างชายพายเรือแตกร้าวเหมือนเปลือกไข่ แล้วเงาแปดสายก็พุ่งขึ้นเป็นงูแปดเศียร ดวงตาแดงก่ำราวผลโฮซูกิสุก หางแปดเส้นฟาดกวาดพื้นโถงจนกระเบื้องแตกกระจาย ตะไคร่และกิ่งไม้เล็ก ๆ เกาะอยู่ทั่วแผ่นหลังกว้างจนเต็มโถง และในวงขนดของมันมีแสงริบหรี่เจ็ดดวงถูกรัดไว้แน่น\nนิรา: \"ท่านคะ ดิฉันพบชื่อของพวกนางแล้วค่ะ ทั้งเจ็ดดวงอยู่ในตัวมัน! มันกักพวกนางไว้ ไม่ให้ไปถึงทะเบียนของเรา!\"\nยามาตะโนะโอโรจิ: \"ผู้ถือบัญชีเอ๋ย เจ้าตัดสินเปลือกที่ข้ายืมมา ตัวข้าอยู่ตรงนี้ ข้าหิวมานานนัก แปดเศียรของข้ายังไม่เคยอิ่ม!\"\nยมบาทน้อย: \"คำตัดสินออกไปแล้วครับ ต่อให้ท่านมีอีกกี่เศียร ผมก็จะนำตัวท่านมารับโทษ และพาพวกนางกลับออกมาให้ได้ครับ\"",
+  line: "บรรยาย: เสื้อคลุมสีครามหลุดเป็นผืนผ้าเปียกร่วงลงบนแท่น ร่างชายพายเรือแตกร้าวเหมือนเปลือกไข่ แล้วเงาแปดสายก็พุ่งขึ้นเป็นงูแปดเศียร ดวงตาแดงก่ำราวผลโฮซูกิสุก หางแปดเส้นฟาดกวาดพื้นแท่นตัดสินจนกระเบื้องแตกกระจาย ตะไคร่และกิ่งไม้เล็ก ๆ เกาะอยู่ทั่วแผ่นหลังกว้างจนเต็มลาน และในวงขนดของมันมีแสงริบหรี่เจ็ดดวงถูกรัดไว้แน่น\nนิรา: \"ท่านคะ ดิฉันพบชื่อของพวกนางแล้วค่ะ ทั้งเจ็ดดวงอยู่ในตัวมัน! มันกักพวกนางไว้ ไม่ให้ไปถึงทะเบียนของเรา!\"\nยามาตะโนะโอโรจิ: \"ผู้ถือบัญชีเอ๋ย เจ้าตัดสินเปลือกที่ข้ายืมมา ตัวข้าอยู่ตรงนี้ ข้าหิวมานานนัก แปดเศียรของข้ายังไม่เคยอิ่ม!\"\nยมบาทน้อย: \"คำตัดสินออกไปแล้วครับ ต่อให้ท่านมีอีกกี่เศียร ผมก็จะนำตัวท่านมารับโทษ และพาพวกนางกลับออกมาให้ได้ครับ\"",
   image: "img/z2-events/cut-orochi-reveal-asia.webp",
   fallback: "📜",
   en: {
     title: "The Eight-Headed Shadow",
-    line: "Narration: The indigo robe falls from him as a sodden cloth onto the dais. The ferryman's body cracks like an eggshell, and the eight shadows surge up as eight serpent heads, their eyes red as ripe winter-cherry fruit. Eight tails lash the hall floor until the tiles shatter. Moss and small branches cling across a back so broad it fills the hall, and within the coils of its body seven faint lights are bound tight.\nNira: \"Sir, I have found their names! All seven are inside it! It has been holding them back from our register!\"\nYamata no Orochi: \"Keeper of the ledger, you judged only the husk I borrowed. I am right here. I have been hungry for a very long time. My eight heads have never once been full!\"\nYama: \"The verdict has been given. However many heads you have, I will bring you to account, and I will bring them back out, please be sure of that.\""
+    line: "Narration: The indigo robe falls from him as a sodden cloth onto the dais. The ferryman's body cracks like an eggshell, and the eight shadows surge up as eight serpent heads, their eyes red as ripe winter-cherry fruit. Eight tails lash the stone floor of the dais until the tiles shatter. Moss and small branches cling across a back so broad it fills the courtyard, and within the coils of its body seven faint lights are bound tight.\nNira: \"Sir, I have found their names! All seven are inside it! It has been holding them back from our register!\"\nYamata no Orochi: \"Keeper of the ledger, you judged only the husk I borrowed. I am right here. I have been hungry for a very long time. My eight heads have never once been full!\"\nYama: \"The verdict has been given. However many heads you have, I will bring you to account, and I will bring them back out, please be sure of that.\""
   }
 };
 export const OROCHI_STORIES = Object.freeze({
@@ -297,23 +297,23 @@ export const OROCHI_STORIES = Object.freeze({
     pages: [
       {
         title: "ครบเจ็ดชื่อ",
-        line: "ยามาตะโนะโอโรจิ: \"ไม่... เป็นไปไม่ได้... ข้าหนีมาไกลถึงขนาดนี้...\"\nบรรยาย: แปดเศียรทรุดลงทีละเศียร ขนดที่รัดอยู่คลายออกช้า ๆ แสงริบหรี่เจ็ดดวงลอยออกมา สว่างขึ้นทีละดวงจนเต็มโถง เสียงสะอื้นหายไปจนไม่เหลือแม้แต่เสียงเดียว\nนิรา: \"ฮารุ นัตสึ อากิ ฟุยุ ฮานะ มิโดริ ชิซูกะ ครบเจ็ดชื่อแล้วค่ะท่าน ดิฉันขอลงทะเบียนพวกนางทีละคน คราวนี้ไม่มีใครต้องรออยู่ในความมืดอีกแล้วค่ะ\"\nบรรยาย: ดวงแสงเจ็ดดวงหมุนวนรอบยมบาทน้อยหนึ่งรอบอย่างแผ่วเบา แล้วลอยขึ้นไปทางสถานีรับวิญญาณทีละดวง\nยมบาทน้อย: \"ขอให้พวกคุณหลับสบายนะครับ\"",
+        line: "ยามาตะโนะโอโรจิ: \"ไม่... เป็นไปไม่ได้... ข้าหนีมาไกลถึงขนาดนี้...\"\nบรรยาย: แปดเศียรทรุดลงทีละเศียร ขนดที่รัดอยู่คลายออกช้า ๆ แสงริบหรี่เจ็ดดวงลอยออกมา สว่างขึ้นทีละดวงจนเต็มลาน เสียงสะอื้นหายไปจนไม่เหลือแม้แต่เสียงเดียว\nนิรา: \"ฮารุ นัตสึ อากิ ฟุยุ ฮานะ มิโดริ ชิซูกะ ครบเจ็ดชื่อแล้วค่ะท่าน ดิฉันขอลงทะเบียนพวกนางทีละคน คราวนี้ไม่มีใครต้องรออยู่ในความมืดอีกแล้วค่ะ\"\nบรรยาย: ดวงแสงเจ็ดดวงหมุนวนรอบยมบาทน้อยหนึ่งรอบอย่างแผ่วเบา แล้วลอยขึ้นไปทางสถานีรับวิญญาณทีละดวง\nยมบาทน้อย: \"ขอให้พวกคุณหลับสบายนะครับ\"",
         image: "img/z2-events/cut-susanoo-descends-asia.webp",
         fallback: "📜",
         en: {
           title: "Seven Names",
-          line: "Yamata no Orochi: \"No... it cannot be... I fled so far...\"\nNarration: The eight heads sink down one by one. The coils that bound the lights loosen slowly. Seven faint lights drift out and brighten one after another until they fill the hall. The weeping fades until not a single sound is left.\nNira: \"Haru, Natsu, Aki, Fuyu, Hana, Midori, Shizuka. Seven names, sir. I will register each of them in turn. This time no one has to wait in the dark any longer.\"\nNarration: The seven lights circle Yama once, gently, and then drift up toward the soul station one by one.\nYama: \"Please rest well.\""
+          line: "Yamata no Orochi: \"No... it cannot be... I fled so far...\"\nNarration: The eight heads sink down one by one. The coils that bound the lights loosen slowly. Seven faint lights drift out and brighten one after another until they fill the courtyard. The weeping fades until not a single sound is left.\nNira: \"Haru, Natsu, Aki, Fuyu, Hana, Midori, Shizuka. Seven names, sir. I will register each of them in turn. This time no one has to wait in the dark any longer.\"\nNarration: The seven lights circle Yama once, gently, and then drift up toward the soul station one by one.\nYama: \"Please rest well.\""
         }
       },
       {
         title: "ลมจากชั้นฟ้า",
         speakerPortrait: "img/talk/susanoo-asia-normal.webp",
-        line: "บรรยาย: ลมพายุพัดเข้าโถงจนม่านกระดาษปลิวและธงตามเสาสะบัด เมฆบนเพดานแยกออกเป็นสองซีก ชายร่างสูงผมยาวในชุดขาว คราม และทอง ลงมายืนบนยอดเสาเบื้องหน้า ผ้าคลุมพลิ้วตามลม มือข้างหนึ่งจับด้ามดาบที่ปลายบิ่นเล็กน้อย\nซูซาโนโอะ: \"ในที่สุดก็พบเจ้าเสียที โอโรจิ\"\nซูซาโนโอะ: \"ข้าซูซาโนโอะ ครั้งหนึ่งข้าเคยตั้งสาเกแปดไหไว้หน้าประตูแปดบาน ล่อให้เจ้าสอดหัวทั้งแปดลงดื่มจนเมา แล้วฟันร่างของเจ้าจนสิ้นฤทธิ์ แต่ดวงวิญญาณของเจ้าหลบหนีไปได้ ข้าตามรอยมาจนสุดทางของคนเป็น ส่วนทะเบียนปรโลกนั้นข้าอ่านไม่ได้ ต้องรอผู้ถือบัญชีเป็นผู้เปิด\"\nนิรา: \"ท่านคือเทพซูซาโนโอะที่ตำนานเล่าว่าปราบอสรพิษแปดเศียรหรือคะ\"\nซูซาโนโอะ: \"ตำนานเล่าเกินบ้างขาดบ้าง แต่ส่วนที่ข้าตามมันมานานนั้นเป็นความจริง ครั้งก่อนข้าไปถึงทันช่วยได้เพียงคุชินาดะฮิเมะ ลูกสาวคนที่แปดของบ้านหนึ่ง ครั้งนี้ท่านมาถึงทัน พาเจ็ดนางจากอีกหมู่บ้านกลับมาได้ครบ\"\nซูซาโนโอะ: \"ข้าตามจับมันมานานนัก วันนี้ท่านช่วยข้ายุติการหลบหนีของมัน และนำดวงวิญญาณทั้งเจ็ดกลับคืนมาได้ ข้าขอบใจท่าน ยมบาทน้อย\"\nยมบาทน้อย: \"ผมเพียงทำหน้าที่ครับ แต่ผมดีใจที่พวกนางได้กลับไปครับ\"",
+        line: "บรรยาย: ลมพายุพัด เมฆบนฟ้าแยกออกเป็นสองซีก ชายร่างสูงผมยาวในชุดขาว คราม และทอง ลงมายืนเบื้องหน้า ผ้าคลุมพลิ้วตามลม มือข้างหนึ่งจับด้ามดาบที่ปลายบิ่นเล็กน้อย\nซูซาโนโอะ: \"ในที่สุดก็พบเจ้าเสียที โอโรจิ\"\nซูซาโนโอะ: \"ข้าซูซาโนโอะ ครั้งหนึ่งข้าเคยตั้งสาเกแปดไหไว้หน้าประตูแปดบาน ล่อให้เจ้าสอดหัวทั้งแปดลงดื่มจนเมา แล้วฟันร่างของเจ้าจนสิ้นฤทธิ์ แต่ดวงวิญญาณของเจ้าหลบหนีไปได้ ข้าตามรอยมาจนสุดทางของคนเป็น ส่วนทะเบียนปรโลกนั้นข้าอ่านไม่ได้ ต้องรอผู้ถือบัญชีเป็นผู้เปิด\"\nนิรา: \"ท่านคือเทพซูซาโนโอะที่ตำนานเล่าว่าปราบอสรพิษแปดเศียรหรือคะ\"\nซูซาโนโอะ: \"ตำนานเล่าเกินบ้างขาดบ้าง แต่ส่วนที่ข้าตามมันมานานนั้นเป็นความจริง ครั้งก่อนข้าไปถึงทันช่วยได้เพียงคุชินาดะฮิเมะ ลูกสาวคนที่แปดของบ้านหนึ่ง ครั้งนี้ข้ามาพาวิญญาณของหญิงสาวทั้งเจ็ดกลับบ้าน ให้ครบทุกคน\"\nซูซาโนโอะ: \"ข้าตามจับมันมานานนัก วันนี้ท่านช่วยข้ายุติการหลบหนีของมัน และนำดวงวิญญาณทั้งเจ็ดกลับคืนมาได้ ข้าขอบใจท่าน ยมบาทน้อย\"\nยมบาทน้อย: \"ผมเพียงทำหน้าที่ครับ แต่ผมดีใจที่พวกนางได้กลับไปครับ\"",
         image: "img/z2-events/cut-susanoo-descends-asia.webp",
         fallback: "📜",
         en: {
           title: "Wind from the Heavens",
-          line: "Narration: A storm wind sweeps through the hall, blowing the paper screens loose and snapping the banners on the pillars. The clouds on the ceiling part in two. A tall man with long hair, in white, indigo and gold, lands on the top of the pillar ahead. His cloak streams in the wind and one hand rests on the hilt of a sword whose tip is slightly chipped.\nSusanoo: \"At last I find you, Orochi.\"\nSusanoo: \"I am Susanoo. Once I set eight jars of sake before eight gates and lured you to put all eight heads into them and drink yourself drunk, and I cut your body down until its strength was gone. But your spirit slipped away. I followed its trail to the very end of the road of the living. The registers of the underworld I cannot read. They open only to the Keeper of the Ledger.\"\nNira: \"Are you Susanoo, the god whom legend says slew the eight-headed serpent?\"\nSusanoo: \"The legends tell too much in places and too little in others. But the part about my hunting it all this time is true. Last time I arrived in time to save only Kushinada-hime, the eighth daughter of one household. This time you arrived in time and brought all seven from another village back.\"\nSusanoo: \"I have hunted it for a very long time. Today you ended its flight and brought the seven souls home. I thank you, Yama.\"\nYama: \"I only did my duty. But I am glad they can go home.\""
+          line: "Narration: A storm wind rises. The clouds in the sky part in two. A tall man with long hair, in white, indigo and gold, lands before them. His cloak streams in the wind and one hand rests on the hilt of a sword whose tip is slightly chipped.\nSusanoo: \"At last I find you, Orochi.\"\nSusanoo: \"I am Susanoo. Once I set eight jars of sake before eight gates and lured you to put all eight heads into them and drink yourself drunk, and I cut your body down until its strength was gone. But your spirit slipped away. I followed its trail to the very end of the road of the living. The registers of the underworld I cannot read. They open only to the Keeper of the Ledger.\"\nNira: \"Are you Susanoo, the god whom legend says slew the eight-headed serpent?\"\nSusanoo: \"The legends tell too much in places and too little in others. But the part about my hunting it all this time is true. Last time I arrived in time to save only Kushinada-hime, the eighth daughter of one household. This time I have come to bring the souls of all seven young women home.\"\nSusanoo: \"I have hunted it for a very long time. Today you ended its flight and brought the seven souls home. I thank you, Yama.\"\nYama: \"I only did my duty. But I am glad they can go home.\""
         }
       }
     ]
@@ -326,12 +326,12 @@ export const OROCHI_STORIES = Object.freeze({
     pages: [
       {
         title: "คมดาบใต้เกล็ดอสรพิษ",
-        line: "บรรยาย: ซูซาโนโอะเดินไปที่หางกลางของงูยักษ์ เกล็ดตรงนั้นมีรอยร้าวเก่าลึกอยู่ เขาแหวกเกล็ดออกด้วยมือเดียว แล้วค่อย ๆ ดึงดาบเรืองแสงสีเงินอมเขียวออกจากเนื้อวิญญาณ ลมรอบตัวเขาสงบลงทันที\nซูซาโนโอะ: \"ดาบที่ข้าพบในหางของมันครั้งนั้น คมของมันทำให้ดาบสิบฝ่ามือของข้าบิ่น ข้าได้ถวายเล่มนั้นแด่เทพีอามาเทราสึไปแล้ว แต่รอยของคมดาบนั้นยังฝังอยู่ในวิญญาณของงู เล่มที่ท่านเห็นนี้คือเงาวิญญาณของมัน ไม่ใช่ตัวจริงของเทพี แต่คมของมันคมจริงทุกส่วน\"\nซูซาโนโอะ: \"ชื่อแรกของมันคืออาเมะโนะมุราคุโมะ ดาบกลุ่มเมฆ คนรุ่นหลังจะเรียกมันว่าคุซานางิ ดาบตัดหญ้า ในปรโลกนี้ข้าขอเรียกด้วยชื่อหลัง\"\nซูซาโนโอะ: \"ข้าขอมอบดาบคุซานางิแห่งปรโลกเล่มนี้ให้ท่าน ยมบาทน้อย จงใช้มันตัดพันธนาการของผู้ที่ไม่มีแรงจะปลดปล่อยตนเอง\"\nยมบาทน้อย: \"ผมรับไว้ด้วยความเคารพครับ ผมจะจำชื่อทั้งเจ็ดไว้ ทุกครั้งที่ผมชักดาบเล่มนี้ครับ\"\nบรรยาย: ซูซาโนโอะยิ้มบาง ๆ ลมพายุม้วนตัวพาเขาขึ้นไปบนเมฆ ทิ้งไว้เพียงโถงที่เงียบและกลิ่นฝนจาง ๆ\nนิรา: \"ท่านคะ ดิฉันขอบันทึกว่านี่เป็นครั้งแรกที่ดิฉันเห็นเทพมอบของขวัญโดยไม่มีเงื่อนไขเลยค่ะ\"",
+        line: "บรรยาย: ซูซาโนโอะเดินไปที่หางกลางของงูยักษ์ เกล็ดตรงนั้นมีรอยร้าวเก่าลึกอยู่ เขาแหวกเกล็ดออกด้วยมือเดียว แล้วค่อย ๆ ดึงดาบเรืองแสงสีเงินอมเขียวออกจากเนื้อวิญญาณ ลมรอบตัวเขาสงบลงทันที\nซูซาโนโอะ: \"ข้าขอมอบดาบคุซานางิแห่งปรโลกเล่มนี้ให้ท่าน ยมบาทน้อย จงใช้มันตัดพันธนาการของผู้ที่ไม่มีแรงจะปลดปล่อยตนเอง\"\nยมบาทน้อย: \"ผมรับไว้ด้วยความเคารพครับ\"\nบรรยาย: ซูซาโนโอะยิ้มบาง ๆ ลมพายุม้วนตัวพาเขาขึ้นไปบนเมฆ ทิ้งไว้เพียงลานที่เงียบและกลิ่นฝนจาง ๆ\nนิรา: \"ท่านคะ ดิฉันขอบันทึกว่านี่เป็นครั้งแรกที่ดิฉันเห็นเทพมอบของขวัญโดยไม่มีเงื่อนไขเลยค่ะ\"",
         image: "img/z2-events/cut-kusanagi-gift-asia.webp",
         fallback: "📜",
         en: {
           title: "The Blade Beneath the Scales",
-          line: "Narration: Susanoo walks to the middle tail of the great serpent. The scales there hold an old, deep crack. He parts them with one hand and slowly draws out a sword of silver-green light from the flesh of the spirit. The wind around him falls still at once.\nSusanoo: \"The blade I found in its tail that day was so keen it chipped my own ten-hand-breadth sword (Totsuka-no-tsurugi). I presented that one to the goddess Amaterasu long ago. But the mark of its edge still lay buried in the serpent's spirit. What you see here is its spirit-shadow, not the goddess's true blade. But its edge is keen in every part.\"\nSusanoo: \"Its first name was Ame-no-Murakumo, the Gathering Clouds Sword. In later ages men will call it Kusanagi, the Grass-Cutter. In this underworld, I ask that it be called by the later name.\"\nSusanoo: \"I give you this Kusanagi of the underworld, Yama. Use it to cut the bonds of those who have no strength to free themselves.\"\nYama: \"I accept it with respect. I will remember the seven names every time I draw this sword.\"\nNarration: Susanoo smiles faintly. A storm wind curls around him and bears him up into the clouds, leaving only a quiet hall and a faint smell of rain.\nNira: \"Sir, I note for the record that this is the first time I have seen a god give a gift with no conditions at all.\""
+          line: "Narration: Susanoo walks to the middle tail of the great serpent. The scales there hold an old, deep crack. He parts them with one hand and slowly draws out a sword of silver-green light from the flesh of the spirit. The wind around him falls still at once.\nSusanoo: \"I give you this Kusanagi of the underworld, Yama. Use it to cut the bonds of those who have no strength to free themselves.\"\nYama: \"I accept it with respect.\"\nNarration: Susanoo smiles faintly. A storm wind curls around him and bears him up into the clouds, leaving only a quiet courtyard and a faint smell of rain.\nNira: \"Sir, I note for the record that this is the first time I have seen a god give a gift with no conditions at all.\""
         }
       }
     ]

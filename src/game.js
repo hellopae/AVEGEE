@@ -1,5 +1,5 @@
 import { OROCHI_CASE, OROCHI_CASE_EN } from './z2b-orochi.js';
-import { KEEPSAKES, keepsakeIds, buybackPrice, restoreKeepsakes } from './keepsakes.js';
+import { KEEPSAKES, keepsakeIds, restoreKeepsakes } from './keepsakes.js';
 import {LOTUS_CHAR} from './emoji-safe.js';
 import {loadZoneRewards,drillRank,allyHp,allyHpMax,moralePoints} from './station-mastery.js';
 import {storyPowerLocked,grantStoryBattleAbilities,restoreStoryAbilities} from './story-progression.js';
@@ -6058,20 +6058,6 @@ const API = {
   },
 
   /** ซื้อขายกับพ่อค้า — ของทุกชิ้นเข้ากระเป๋า ไม่ใช้ทันที */
-  sellKeepsake(id) {
-    if (!keepsakeIds.includes(id) || this.keepsakes[id] !== 'bag' ||
-        !this.zoneCaptivesFree() || !this.merchantAvailable()) return false;
-    this.keepsakes[id] = 'sold';
-    this.coin += KEEPSAKES[id].sell;
-    this.save(); this.onChange(); return true;
-  },
-  buyBackKeepsake(id) {
-    if (!keepsakeIds.includes(id) || this.keepsakes[id] !== 'sold' ||
-        !this.zoneCaptivesFree() || !this.merchantAvailable() || this.coin < buybackPrice(id)) return false;
-    this.keepsakes[id] = 'bag';
-    this.coin -= buybackPrice(id);
-    this.save(); this.onChange(); return true;
-  },
   sellMaterial(k, all = false) {
     const def = ITEMS[k], have = this.inventory[k] || 0;
     if (!this.zoneCaptivesFree() || !merchantAvailable(this) || !def?.material || have < 1) return false;
@@ -6254,6 +6240,7 @@ const API = {
   },
   mgCooldownFor(st) { return UPGRADES.mgCooldown + UPGRADES.mgCooldownStep * (st.speedLv || 0); },
   mgReady(st) {
+    if (st?.def.k === 'lokan' && !this.activePunishmentSlots(st).length) return false;
     if (!st || st.build || st.def.pow <= 0) return false;
     const lv = st.speedLv || 0;
     if (lv >= UPGRADES.max) return false;

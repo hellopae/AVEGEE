@@ -16,10 +16,10 @@ test('I1-B-1: ชื่อ/ข้อความการ์ดดาบเด�
   globalThis.document ??= { documentElement:{} };   // setLang แตะ document.documentElement.lang
   setLang('th');
   assert.equal(t('weapon.base'), 'ดาบของยมทูตน้อย');
-  assert.equal(t('weapon.baseNote', { n:'11–19' }), 'พลังโจมตี 11–19');
+  assert.equal(t('weapon.baseNote', { n:'11–19' }), 'Atk 11–19');
   assert.doesNotMatch(t('weapon.base') + t('weapon.baseNote', { n:1 }), /ไม่ถืออาวุธใหม่|ดาบเดิมของชุด/);
   setLang('en');
-  assert.match(t('weapon.baseNote', { n:5 }), /Attack 5/);
+  assert.match(t('weapon.baseNote', { n:5 }), /Atk 5/);
   setLang('th');
 });
 test('I1-B-1: ไอคอนเป็นไฟล์ดาบจริง 512×512 และการ์ดใช้ไอคอนนั้น (ไม่ใช่รูปยมฯ)', () => {
@@ -31,7 +31,7 @@ test('I1-B-1: ไอคอนเป็นไฟล์ดาบจริง 512×
   assert.match(ui, /<img src="\$\{baseSwordIconSrc\}"/);
   assert.match(ui, /t\('weapon\.baseNote', \{ n:baseSwordAttack\(b => g\.normalAttack\(b\)\) \}\)/);
 });
-test('I1-B-1: "พลังโจมตี N" คำนวณสดจาก stat จริง — เปลี่ยนตามเลเวล/ชุดโซน/การฝึก ไม่ hardcode', () => {
+test('I1-B-1: "Atk N" คำนวณสดจาก stat จริง — เปลี่ยนตามเลเวล/ชุดโซน/การฝึก ไม่ hardcode', () => {
   const g = createGame();
   const text = () => baseSwordAttack(b => g.normalAttack(b));
   const expect = () => `${g.normalAttack(BATTLE.atk[0])}–${g.normalAttack(BATTLE.atk[1])}`;

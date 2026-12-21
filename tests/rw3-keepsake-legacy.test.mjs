@@ -8,7 +8,7 @@ function load(d) {
   assert.ok(h.restore(JSON.parse(JSON.stringify(d))));
   return h;
 }
-test('legacy evidence combines seven receipts, persists amount, never regrants sold or acknowledged gifts',()=>{
+test('legacy evidence combines seven receipts, persists amount, returns old sales without duplicating receipts',()=>{
   const d=createGame().snapshot();
   delete d.keepsakes;
   d.zoneEvents.asia={z2Ryujin:'cleared',z3Cerberus:'cleared'};
@@ -21,9 +21,10 @@ test('legacy evidence combines seven receipts, persists amount, never regrants s
   h=load(h.snapshot());
   assert.deepEqual(h.notices,['keepsake-legacy-7']);
   h.ackNotice(h.notices[0]);
-  assert.ok(h.sellKeepsake('patchKey'));
-  h=load(h.snapshot());
-  assert.equal(h.keepsakes.patchKey,'sold');
+  const old=h.snapshot();
+  old.keepsakes.patchKey='sold';
+  h=load(old);
+  assert.equal(h.keepsakes.patchKey,'bag');
   assert.equal(h.journalNotes.length,7);
   assert.deepEqual(h.notices,[]);
 });

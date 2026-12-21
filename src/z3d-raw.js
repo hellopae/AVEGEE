@@ -146,12 +146,12 @@ export const RAW_LOKI_STORIES = (
   { title:{ th:'ข้ายอม', en:'I Yield' }, line:{ th:
     'โลกิ: "ข้ายอม ท่านไม่ได้เล่นตามกติกาของข้า ท่านจึงชนะ ข้าไม่ใช่วิญญาณ ท่านลงโทษข้าไม่ได้ ท่านทำได้อย่างเดียวคือจำข้าไว้ว่าเล่นสนุกกับท่านวันนี้"\n'
   + 'โลกิ: "ฝากอย่างหนึ่งนะ ถ้าท่านเจออสรพิษที่นอนอยู่ใต้ท่าเรือ บอกเขาว่าพ่อแค่แวะมาหัวเราะ อย่ากัดหางตัวเองแรงนัก"\n'
-  + 'โลกิ: "ข้าแพ้แล้ว เอาดาบเล่มนี้ไปสิ ส่วนเล่มไหนเป็นของจริงนั้น… ท่านลองฟันดูเองเถอะ"\n'
+  + 'โลกิ: "เพื่อเป็นรางวัลที่ทำให้ข้าสนุกได้ขนาดนี้ เอาดาบเล่มนี้ไปสิ ส่วนเล่มไหนเป็นของจริงนั้น… ท่านลองฟันดูเองเถอะ"\n'
   + 'บรรยาย: โลกิโค้งหนึ่งครั้ง เงาสามสายบนพื้นรวมกลับเป็นสายเดียว เขาก้าวเข้าไปในเงานั้นแล้วหายไปพร้อมเสียงหัวเราะเบา ๆ',
     en:
     'Loki: "I yield. You would not play by my rules, so you win. I am not a spirit, so you cannot sentence me. All you can do is remember that I played with you today."\n'
   + 'Loki: "One thing. If you meet the serpent that sleeps under the harbour, tell him his father only stopped by to laugh. Tell him not to bite his own tail so hard."\n'
-  + 'Loki: "I lost. Take this sword. As for which one is real… try swinging it and see."\n'
+  + 'Loki: "Take this sword as a reward for keeping me so well entertained. As for which one is real… try swinging it and see."\n'
   + 'Narration: Loki bows once. The three shadows on the floor merge back into one. He steps into it and is gone with a soft laugh.' } },
 ]},
 'z3-loki-lose': { title:{ th:'โลกิยังไม่เบื่อ', en:'Loki Is Not Bored Yet' }, pages:[

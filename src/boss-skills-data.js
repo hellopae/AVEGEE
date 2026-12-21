@@ -11,7 +11,7 @@ const IMG = Object.freeze({
   khunphaen:A('z1-events/cut-khunphaen-arrives-th'), guanyu:A('z2-events/cut-guanyu-sweep-asia'), ryujin:A('z2-events/cut-ryujin-tide-asia'),
   yomathat:'img/zone-boss-cutscene.webp', yamaLedger:A('z4-events/cut-yama-ledger-tide-th'),
   kuroha:A('z2-events/cut-kuroha-gale-asia'), akura:A('z2-events/cut-akura-thornstorm-asia'), wukong:A('z2-events/cut-wukong-sweep-asia'),
-  orochi:A('z2-events/cut-orochi-deluge-asia'),
+  orochi:A('z2-events/cut-orochi-deluge-asia'), eightFang:A('z2-events/cut-orochi-maul-asia'),
   wukongClones:A('z2-events/cut-wukong-clones-asia'),
   lianGang:'img/Asia/Boss Zone2-asia-cutscene.webp', zhaoWen:A('z4-events/cut-zhaowen-seal-asia'),
   eirlin:A('z3-events/cut-eirlin-spearrain-west'), valdric:A('z3-events/cut-valdric-batstorm-west'), cerberus:A('z3-events/cut-cerberus-howl-west'),
@@ -150,7 +150,7 @@ export const BOSS_SKILLS = Object.freeze({
       image: IMG.orochi
     },
     {
-      id: "eightFang",
+      id: "eightFang", image: IMG.eightFang,
       kind: "heavyHit",
       power: 1.55,
       warn: 1,

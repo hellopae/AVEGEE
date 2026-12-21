@@ -112,21 +112,25 @@ test('MP2 both allowed and blocked frames use the measured base and leave hit un
   }
 });
 
-test('MN2 power rows render localized titles and numbers, with the bag shortcut on other tabs',()=>{
+test('MN2 power rows render localized titles and numbers, without a bag shortcut on any tab',()=>{
   const g=game(); Object.assign(g.abilities,{flameCharge:true,windFan:true,rage:true,valkyrieSpear:true,ice:true,hypno:true});
-  const bag={},heroProfile={querySelectorAll:()=>[]};
+  const panels=PROFILE_SECTIONS.map(profileSection=>({dataset:{profileSection}}));
+  const heroProfile={querySelectorAll:selector=>selector==='[data-profile-section]'?panels:[]};
   const src=ui.slice(ui.indexOf('let profileSection ='),ui.indexOf('function drawHeroProfile()'))
     +ui.slice(ui.indexOf('  const lvBonus',ui.indexOf('function drawHeroProfile()')),ui.indexOf('  const carried =',ui.indexOf('function drawHeroProfile()')));
   for(const lang of ['en','th']){
     setLang(lang);
-    const ctx={g,POWERS,BATTLE,t,MAGIC_MIRROR_URL,PROFILE_SECTIONS,heroProfile,$:()=>bag,row:(...args)=>JSON.stringify(args)+'\n'};
+    const ctx={g,POWERS,BATTLE,t,MAGIC_MIRROR_URL,PROFILE_SECTIONS,heroProfile,row:(...args)=>JSON.stringify(args)+'\n'};
     const rows=vm.runInNewContext(src+'\npowers',ctx).trim().split('\n').map(line=>JSON.parse(line));
     assert.equal(rows.length,10);
     assert.deepEqual(rows.slice(0,3).map(r=>r[1]),lang==='th'?['พลังโจมตี','ลูกไฟ','พุ่งชนเพลิง']:['Attack','Fireball','Flame charge']);
     for(const [,title,line] of rows){assert.doesNotMatch(title,/^\d|^power\./);assert.match(line,/^\d/);}
     assert.equal(rows[1][0],'img/fx-fireball-t2.webp');
     assert.equal(rows.find(r=>r[0]===MAGIC_MIRROR_URL)[1],lang==='th'?'กระจกวิเศษ':'Magic mirror');
-    for(const key of ['powers','bag','status','crew']){ctx.selectProfileSection(key);assert.equal(bag.hidden,key==='powers');}
+    for(const key of PROFILE_SECTIONS){
+      ctx.selectProfileSection(key);
+      assert.deepEqual(panels.filter(p=>!p.hidden).map(p=>p.dataset.profileSection),[key]);
+    }
   }
   assert.equal(MAGIC_MIRROR_URL,'img/krajok-magic-mirror.webp?v=fb5c2');
   for(const file of ['room','minigames/training/mirror','ui'])assert.match(read('src/'+file+'.js'),/MAGIC_MIRROR_URL/);

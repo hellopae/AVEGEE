@@ -301,7 +301,7 @@ export function playSkillVoice(id, lang = 'th') {
 }
 
 /** เล่นเสียงพากย์ยามาของ event หนึ่ง · คืน true ถ้ากำหนดเล่นแล้ว (ยังไม่รับประกันว่าเบราว์เซอร์ยอมเล่น) */
-export function playYamaVoice(event, lang = 'th', { rand = Math.random, now = () => Date.now() } = {}) {
+export function playYamaVoice(event, lang = 'th', { rand = Math.random, now = () => Date.now(), scene = null } = {}) {
   const rule = VOICE_RULES[event], v = resolveVoice(event, lang);
   if (!rule || !v || !voiceOn()) return false;
   if (rule.prio < 2 && voiceBusy()) return false;                    // attack/hurt ไม่ซ้อนเสียงพากย์อื่น
@@ -315,10 +315,11 @@ export function playYamaVoice(event, lang = 'th', { rand = Math.random, now = ()
   voiceAt[event] = now();
   const take = pickTake(v.takes, voiceLast[event], rand);
   voiceLast[event] = take;
-  return scheduleVoice(event, rule, voiceUrl(v.lang, take));
+  // A mounted scene supplies its own timing and owns playback until dismissed.
+  return scheduleVoice(event, scene ? { ...rule, delay:0 } : rule, voiceUrl(v.lang, take), scene);
 }
 
-function scheduleVoice(event, rule, url) {
+function scheduleVoice(event, rule, url, scene = null) {
   const go = () => {
     voicePending = 0;
     if (!voiceOn()) return;
@@ -329,8 +330,20 @@ function scheduleVoice(event, rule, url) {
       try { el.currentTime = 0; } catch {}
       el.volume = clamp01(AUDIO.sfx);
       voiceCur = el; voiceCurEvent = event; el.__voiceAt = Date.now();
-      el.play()?.catch?.(e => { voiceFail(url, 'play() rejected: ' + (e?.name || e)); if (voiceCur === el) { voiceCur = null; voiceCurEvent = null; } });
-    } catch {}
+      if (scene) {
+        const { signal, onEnd } = scene;
+        el.addEventListener('ended', onEnd, { signal });
+        el.addEventListener('error', onEnd, { signal });
+        signal.addEventListener('abort', () => {
+          if (voiceCur === el && !el.paused) el.pause();
+        }, { once:true });
+      }
+      el.play()?.catch?.(e => {
+        voiceFail(url, 'play() rejected: ' + (e?.name || e));
+        if (voiceCur === el) { voiceCur = null; voiceCurEvent = null; }
+        scene?.onEnd();
+      });
+    } catch { scene?.onEnd(); }
   };
   const start = () => {
     // FB5-BV1b: the move's name is still being said -> this line follows it (ended event; the timer is only a safety net if the browser never fires it)

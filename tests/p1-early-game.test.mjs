@@ -130,5 +130,6 @@ test('profile page has no management shortcut; the pause menu still reaches the 
   assert.equal(html.includes('hero-profile-management'), false);
   assert.equal(ui.includes('hero-profile-management'), false);
   assert.ok(ui.includes("#pause-more').onclick = () => { finishPause(); openLegacyDrawer(); }"), 'drawer is still reachable from the pause menu');
-  assert.ok(html.includes('id="hero-profile-bag"'), 'the bag shortcut stays');
+  assert.ok(html.includes('id="hud-bag"'), 'the HUD bag stays');
+  assert.doesNotMatch(html + ui, /hero-profile-bag/);
 });

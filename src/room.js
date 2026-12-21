@@ -30,6 +30,7 @@ import { regenMp } from './mp-regen.js';
 // **จุดยึดอยู่ที่ ROOMS ใน data.js ที่เดียว** — วาดฉากใหม่/เปลี่ยนภาพ แก้ตัวเลขชุดเดียวจบ
 // ไม่มีพิกัดพิกเซลฝังอยู่ในไฟล์นี้เลย
 
+import { pathWalkPose } from './escort.js';
 import { walkDirection } from './walk-direction.js';
 import { walkStridePx, walkSlices, walkDrawDistance, WALK_GRACE_MS, WALK_MAX_CATCHUP_MS } from './walk-motion.js';
 import { ITEMS, BAL } from './data.js';
@@ -122,11 +123,14 @@ export const TH_CANTEEN_ROOM = {
   }]
 };
 // Project the town delivery trip onto the aisle and then down the stairs.
-export function canteenServerPoint(distance) {
+function canteenServerLeg(distance) {
   const progress = Math.min(1,distance/110);
   const bend = [.757,.739], exit = TH_CANTEEN_ROOM.exit;
-  const [a,b,t] = progress < .6 ? [[.56,.6],bend,progress/.6]
+  return progress < .6 ? [[.56,.6],bend,progress/.6]
     : [bend,[exit.x,exit.y],(progress-.6)/.4];
+}
+export function canteenServerPoint(distance) {
+  const [a,b,t]=canteenServerLeg(distance);
   return a.map((v,i)=>v+(b[i]-v)*t);
 }
 export function walkSegmentInside(x1, y1, x2, y2, inArea) {
@@ -325,7 +329,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
   }
   const mirrorRoom = !!room.mirror;       // 29M: ภาพศาลาไทยใหม่ไม่ต้องกลับซ้ายขวาแล้ว (บันไดอยู่ล่างขวาในไฟล์)
   const KEY = {};
-  const gateEffects = new Map(), visibleGateSlots = new Map(), prisonEscorts = new Map(), waitSlots = new Map();   // waitSlots: id วิญญาณที่ยืนรอในตะราง/ประตู → ช่องที่วาด (ให้ปุ่มใบวินิจฉัยลอยเหนือหัว)
+  const prisonScans = new Map(), gateEffects = new Map(), visibleGateSlots = new Map(), prisonEscorts = new Map(), waitSlots = new Map();   // waitSlots: id วิญญาณที่ยืนรอในตะราง/ประตู → ช่องที่วาด (ให้ปุ่มใบวินิจฉัยลอยเหนือหัว)
   let raf = 0, last = performance.now(), dead = false;
   let box = { ox: 0, oy: 0, w: 1, h: 1 };     // กรอบที่ภาพฉากถูกวางจริงบน canvas
 
@@ -351,7 +355,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
   // (คีย์บอร์ดผูกกับ window ทั้งคู่ ปิดจาก CSS อย่างเดียวไม่พอ) ui.js เรียก api.lock(true/false)
   let locked = false;
   // The cushion lies beyond the walkable floor. Only the scripted last step may cross its edge.
-  const cushion = ({th:[.854,.579],asia:[.83,.58],west:[.82,.61],cyberhell:[.81,.65]})[g.zone] || [.854,.579];
+  const cushion = ({th:[.854,.579],asia:[.841,.503],west:[.865,.5],cyberhell:[.855,.576]})[g.zone] || [.854,.579];
   const beside = [.78,.72];
   const meditationArt = 'img/minigames/hero-yama-meditate-sd.webp';
   let meditation = null;
@@ -921,6 +925,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     });
 
     if (def.k === 'tarang' || def.k === 'sawan') {
+      for (const [id,start] of prisonScans) if (t-start >= GATE_EFFECT_MS.scan) prisonScans.delete(id);
       const stage = def.k === 'tarang' ? 'prison' : 'gate';
       const occupied = st?.slots.length || 0;
       const freeSlots=room.souls.slice(occupied).filter(at=>![...gateEffects.values()].some(fx=>(fx.kind==='reborn'||fx.kind==='sky') && !gateEffectPose(fx.kind,t-fx.start,fx.reduced).done && fx.at[0]===at[0] && fx.at[1]===at[1]));
@@ -937,8 +942,20 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         waitSlots.set(entry.soul.id,a);
         acts.push({ y:a[1], fn:() => {
           const x = px(a[0]), y = py(a[1]);
+          // Resolve by id each frame so a departing neighbour cannot leave a scan on an empty slot.
+          const start = prisonScans.get(entry.soul.id);
+          const scan = start == null ? null : gateEffectPose('scan',t-start);
+          if (scan) {
+            ctx.save();
+            ctx.shadowColor = '#ffcf58';
+            ctx.shadowBlur = U * SOUL_H * (.12 + .16 * Math.sin(scan.p * Math.PI));
+          }
           drawSoul(ctx, x, y, U * SOUL_H, t + entry.soul.id * 200,
                    entry.inspected || entry.checked ? '#d4f9cf' : '#ffd9c0', entry.soul.sp || 7);
+          if (scan) {
+            ctx.restore();
+            drawGateEffect(ctx,x,y,U * SOUL_H,'scan',scan);
+          }
           chains(x,y);
           if (def.k === 'tarang') prisonName(entry.soul.name || entry.soul.who, x, y, i + occupied);
           else {
@@ -967,7 +984,12 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         if(bgSrc===TH_CANTEEN_BG) for(const worker of workers){
           if(worker.job?.kind!=='food'||!near(worker))continue;
           const distance=Math.hypot(worker.x-at[0],worker.y-at[1]);
-          addWorker(worker,canteenServerPoint(distance),worker.meal?1:-1);
+          // The aisle and stairs turn independently of the town delivery path.
+          const [a,b,p]=canteenServerLeg(distance), face=worker.meal?1:-1;
+          const segment=[a,b].map(([x,y])=>[px(x),py(y)]);
+          const pose=pathWalkPose(face>0?segment:segment.reverse(),face>0?p:1-p);
+          addWorker({...worker,mealMotion:worker.mealMotion,heading:pose.direction,walkDistance:pose.distance},
+            canteenServerPoint(distance),face);
         }
         if(foremanPhase(g)==='canteen'){const d=foremanCrew(g),a=spots.shift();acts.push({y:a[1],fn:()=>drawStandee(ctx,'crew-dam',px(a[0]),py(a[1]),U*CREW_H*characterScale('dam'),t,'',1)});}
         for(const worker of workers)if(spots.length&&near(worker))addWorker(worker,spots.shift(),1);
@@ -1006,12 +1028,13 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         }});
       }
       if (wakeTeam) departures().forEach(drawDeparture);
-      for (const {actor:c,point:[x,y],face,distance} of teaRoomArrivals(g)) {
+      for (const {actor:c,point:[x,y],face} of teaRoomArrivals(g)) {
         acts.push({y,fn:()=>{
           const h=U*CREW_H*characterScale(c.k||'worker'),atX=px(x),atY=py(y);
+          const travelled = Math.abs(px(x)-px(TEA_ENTRY[0])) + Math.abs(py(y)-py(TEA_ENTRY[1]));
           const heading = y < TEA_ENTRY[1] ? 'up' : 'side';
-          if(c.id.startsWith('worker:'))drawWorker(ctx,{...c,x:atX,y:atY,sitting:false,moving:true,face,heading,walkDistance:distance*box.w},distance*8000,h);
-          else if(!drawCrewWalk(ctx,'crew-'+c.k,atX,atY,h,distance*U,face,heading))drawStandee(ctx,'crew-'+c.k,atX,atY,h,t,'',face);
+          if(c.id.startsWith('worker:'))drawWorker(ctx,{...c,x:atX,y:atY,sitting:false,moving:true,face,heading,walkDistance:travelled},t,h);
+          else if(!drawCrewWalk(ctx,'crew-'+c.k,atX,atY,h,walkDrawDistance(travelled,h),face,heading))drawStandee(ctx,'crew-'+c.k,atX,atY,h,t,'',face);
         }});
       }
       for (const {actor:c,point:[x,y]} of teaRoomStaff(g)) {
@@ -1131,7 +1154,9 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     const heroY = sitRise ? sitRise.from[1] + (P.y - sitRise.from[1]) * riseTravel : P.y;
     // The tea pose sits on the cushion, so its hop, seat and rise draw over it.
     const onCushion = teaTable && (sitting || sitRise || jump?.then === 'sit');
-    const heroSortY = onCushion ? Math.max(heroY, teaTable.y) : heroY;
+    // The pavilion cutout includes the cushion. Keep the final step, sit and rise above it.
+    const heroSortY = def.k === 'sawan' && meditation && heroX >= beside[0] ? Math.max(heroY,...depthLayers.map(layer=>layer.y))
+      : onCushion ? Math.max(heroY, teaTable.y) : heroY;
     acts.push({ y: def.k === 'krajok' ? mirrorHeroSortY(heroX, heroY) : heroSortY, fn: () => {
       if (def.k === 'sawan' && meditation) {
         const {blend,pose,path} = meditation;
@@ -1281,16 +1306,16 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     for(const [id,fx] of prisonEscorts) {
       const progress=Math.min(1,(t-fx.start)/2400);
       if(progress>=1){prisonEscorts.delete(id);if(fx.walk)releaseWorkerEscort(g,fx.walk);fx.done();continue;}
-      const x=fx.at[0]+(.5-fx.at[0])*progress, y=fx.at[1]+(.96-fx.at[1])*progress;
-      acts.push({y,fn:()=>{
-        const heading = walkDirection(px(.5)-px(fx.at[0]), py(.96)-py(fx.at[1]));
+      const pose=pathWalkPose([[px(fx.at[0]),py(fx.at[1])],[px(.5),py(.96)]],progress);
+      const {x,y,face,direction,distance}=pose, h=U*CREW_H;
+      acts.push({y:(y-box.oy)/box.h,fn:()=>{
         if(fx.worker?.job?.roomEscort && fx.worker.job.soulId===id)
-          drawWorker(ctx,{...fx.worker,x:px(x),y:py(y),sitting:false,moving:true,heading,walkDistance:progress*240,face:x>=fx.at[0]?1:-1},progress*240,U*CREW_H);
-        else if(!fx.walk && !drawCrewWalk(ctx,'crew-dam',px(x),py(y),U*CREW_H,progress*240,x>=fx.at[0]?1:-1,heading))
-          drawStandee(ctx,'crew-dam',px(x),py(y),U*CREW_H,t,'🦇');
+          drawWorker(ctx,{...fx.worker,x,y,sitting:false,moving:true,heading:direction,walkDistance:distance,face},t,h);
+        else if(!fx.walk && !drawCrewWalk(ctx,'crew-dam',x,y,h,walkDrawDistance(distance,h),face,direction))
+          drawStandee(ctx,'crew-dam',x,y,h,t,'🦇',face);
         // Keep both sets of feet in the gap between the Thai cell lamps.
         const spacing = bgSrc === TH_TARANG_BG ? .016 : .035;
-        drawSoul(ctx,px(x-spacing),py(y-.025),U*SOUL_H,t,'#ffd9c0',fx.soul.sp||7);
+        drawSoul(ctx,x-spacing*box.w,y-.025*box.h,U*SOUL_H,t,'#ffd9c0',fx.soul.sp||7);
       }});
     }
 
@@ -1441,6 +1466,10 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       prisonEscorts.set(id,{soul:entry.soul,worker,walk,at:[...at],start:performance.now(),done});return true;
     },
     gateEffect(id,kind,cut=0) {
+      if (def.k === 'tarang' && kind === 'scan' && waitSlots.has(id) && !prisonEscorts.has(id)) {
+        prisonScans.set(id,performance.now());
+        return true;
+      }
       if(def.k !== 'sawan' || !GATE_EFFECT_MS[kind])return false;
       const entries=gateArrivals(g),index=entries.findIndex(x=>x.soul.id===id),entry=entries[index];
       if(!entry)return false;

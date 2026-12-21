@@ -50,9 +50,12 @@ export const krataMethods = {
   fireActorId(actor = 'yama') { return actor === 'yama' ? 'yama' : actor && typeof actor === 'object' && actor.k === 'plerng' ? actor.id || `${actor.homeZone || this.zone}:plerng` : null; },
   fireControlState(actor = 'yama') { return this.fireControl?.actors?.[this.fireActorId(actor)] || {level:0,readyAt:0}; },
   controlledFireDamage(base, actor = 'yama') { return Math.round(base * (1 + FIRE_BONUS_PER_LEVEL * this.fireControlState(actor).level)); },
-  krataSlots(st, now = Date.now()) {
-    if (!st || !this.stations.includes(st) || st.def.k !== 'krata' || st.build || st.repair || st.fire >= 100) return [];
+  activePunishmentSlots(st, now = Date.now()) {
+    if (!st || !this.stations.includes(st) || !['krata','lokan'].includes(st.def.k) || st.build || st.repair || st.fire >= 100) return [];
     return st.slots.filter(s => (!s.pendingUntil || s.pendingUntil <= now) && s.progress < s.need);
+  },
+  krataSlots(st, now = Date.now()) {
+    return st?.def.k === 'krata' ? this.activePunishmentSlots(st, now) : [];
   },
   stokeWhy(st, now = Date.now()) {
     if (!this.krataSlots(st,now).length) return 'g5.noSouls';
