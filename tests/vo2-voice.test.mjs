@@ -1,6 +1,8 @@
 import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
+import vm from 'node:vm';
+import { getLang, setLang, t } from '../src/i18n.js';
 import { COMBAT_SKILLS } from '../src/combat-skills.js';
 import { SUMMONERS, summonerMoveName } from '../src/lamp.js';
 
@@ -12,7 +14,7 @@ globalThis.Audio = class extends EventTarget {
   finish() { this.pause(); this.dispatchEvent(new Event('ended')); }
 };
 globalThis.localStorage = { getItem:() => null };
-globalThis.document = { addEventListener() {} };
+globalThis.document = { documentElement:{}, addEventListener() {} };
 globalThis.addEventListener = () => {};
 const { AUDIO, VOICE_GROUPS, resolveVoice, voiceUrl, playYamaVoice, warmYamaVoice,
   resetYamaVoice, playSkillVoice, warmSkillVoice } = await import('../src/sfx.js');
@@ -102,20 +104,51 @@ test('VO2: a skill replaces a grunt, blocks other skills and grunts, yields to Y
   assert.equal(played.length, 3);
 });
 
-test('VO2: six approved bilingual display changes, no stale display strings', () => {
+test('VO2: seven approved bilingual lamp display changes, no stale display strings', () => {
   const names = {
     yomathat:['ดาบเพลิงพิฆาต','Flame Blade'], wukong:['กองทัพวานร','Monkey Army'],
     ryujin:['ลำแสงมังกร','Dragon Beam'], jormungandr:['งูยักษ์พิฆาต','The Giant Snake'],
+    lupin:['หน้ากากพิฆาต','Killer Mask'],
     thor:['ค้อนสายฟ้าฟาด','Thunderbolt Hammer'], lucifer:['ลำแสงประกาศิต','The Beam of Decree'],
   };
   for (const [key, pair] of Object.entries(names)) {
     assert.deepEqual(['th','en'].map(lang => summonerMoveName(key,lang)), pair);
     assert.deepEqual(SUMMONERS[key].move.name, {th:pair[0],en:pair[1]});
   }
-  const old = /ดาบเพลิงคุ้มน้อง|Flame Blade, Brother's Guard|ขนวิเศษรุมซัด|Strand Barrage|มังกรสะท้านถ้ำ|Dragon Beneath the Cave|ขดล้อมโลก|Coil Around the World|ค้อนฟ้าสั่งสนาม|The Hammer Commands the Field|ประกาศิตผู้ก่อตั้ง|The Founder's Decree/;
-  for (const name of readdirSync('src').filter(n => n.endsWith('.js'))) {
-    const code = readFileSync('src/'+name,'utf8').replace(/\/\/[^\n]*/g,'');
+  const old = /หน้ากากพลิกจังหวะ|The Mask Turns the Beat|ดาบเพลิงคุ้มน้อง|Flame Blade, Brother's Guard|ขนวิเศษรุมซัด|Strand Barrage|มังกรสะท้านถ้ำ|Dragon Beneath the Cave|ขดล้อมโลก|Coil Around the World|ค้อนฟ้าสั่งสนาม|The Hammer Commands the Field|ประกาศิตผู้ก่อตั้ง|The Founder's Decree/;
+  for (const name of ['index.html', ...readdirSync('src', {recursive:true}).filter(n => n.endsWith('.js')).map(n => 'src/'+n)]) {
+    const code = readFileSync(name,'utf8').replace(/\/\/[^\n]*/g,'');
     assert.ok(!old.test(code), name);
+  }
+});
+
+test('VO2N: crew names, button text and accessible labels follow the current language', ctx => {
+  const names = {
+    laborJudgment:['กระบองพิพากษาหินผา','Judgement Club'],
+    copperInferno:['เพลิงอาญาทองแดง','Copper Inferno'],
+    karmaFracture:['กระจกกรรมสะท้อนคม','Karma Mirror'],
+    lotusSanctuary:['บัวบุญคุ้มชีพ','Lotus Sanctuary'],
+    shadowCleaver:['คมเงาทลายตรวน','Shadow Cleaver'],
+    abyssGatebreaker:['ทวารบาลทลายโลกันต์','Lokantara Breaker'],
+  };
+  const ui = readFileSync('src/ui.js','utf8');
+  const scene = ui.slice(ui.indexOf('    const playSkillScene = '), ui.indexOf('    const playSkill = '));
+  assert.match(scene, /label\.className = 'cutscene-title'/, 'the name must sit above the crew artwork');
+  assert.match(scene, /label\.textContent = COMBAT_SKILLS\[skill\]\.name/);
+  const choice = vm.runInNewContext(ui.slice(ui.indexOf('    const battleChoice = '), ui.indexOf('    const battleItem = ')) + '\nbattleChoice;',
+    { COMBAT_SKILLS, b:{}, yamaSkillRemaining:()=>0, esc:String });
+  const previous = getLang();
+  ctx.after(() => setLang(previous));
+  for (const lang of ['th','en','th']) {
+    setLang(lang);
+    for (const id of crew) {
+      const expected = names[id][lang === 'en' ? 1 : 0];
+      assert.equal(COMBAT_SKILLS[id].name, expected);
+      const html = choice(id, 'icon.webp', COMBAT_SKILLS[id].name, true);
+      assert.equal(html.match(/<b>(.*?)<\/b>/)[1].replace(/<[^>]+>/g,''), expected);
+      assert.ok(html.includes(`aria-label="${expected}"`));
+    }
+    assert.ok(t('g5.infernoUnlocked').endsWith(COMBAT_SKILLS.copperInferno.name));
   }
 });
 
@@ -124,6 +157,9 @@ test('VO2: every changed browser module has a fresh cache key and the UI entry m
   const { imports } = JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]);
   for (const name of ['sfx','ui','z2-gate','z2b-wukong','z2b-ryujin','z3f-severin','z4a-raw']) {
     assert.match(imports[`./src/${name}.js`], /-vo2(?:-|$)/);
+  }
+  for (const name of ['combat-skills','game','ui','lamp','z4c-raw','z4f-lupin']) {
+    assert.match(imports[`./src/${name}.js`], /-vo2n(?:-|$)/);
   }
   assert.ok(html.includes(`src="${imports['./src/ui.js'].slice(2)}"`));
 });

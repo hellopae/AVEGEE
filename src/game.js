@@ -102,7 +102,7 @@ import { STORY, ABILITY_REWARDS, storyOf } from './story.js';
 import { TH_STORY_CASES, TH_STORY_CASE_KEYS, EVENT_AFTER_CASE, storyCaseDone, owedStoryCase, storyCaseRow, isStoryCaseKey, guardUnlocked, BREACH_FINALE_AT, SITA, SITA_CASE, SITA_CHOICE_KEYS } from './z1-events.js';
 import { KIN_BY_KEY as Z2_KIN_BY_KEY, Z3_KIN, Z3_KIN_AWAY } from './z3g-kin.js';   // T7c/6: one lookup for the relatives of Zone 2 and Zone 3
 import { Z2_KIN, Z2_TEXT, Z2_JOURNAL, WUKONG_CAMEO, Z2_KIN_REPEAT_LINE } from './z2-events.js';
-import { LAMP_TEXT } from './lamp-text.js';
+import { lt } from './lamp-text.js';
 import { freshMagic, ensureMagic, receiveLamp, unlockSummoner, summonerOf, rechargeTreasures, treasureState, devUpgradeLamp, setSlot, summonWhy, summonDamage, summonGuard, spendSummon, lampAllSpent, lampOwned, SUMMON_USES, HELPER_ACTS, SUMMON_LEAVE_MS, helperActor, helperActDamage, helperGuardAct } from './lamp.js';   // T4: Magic Lamp / summon state (global, not per zone)
 import { applySoulPortrait, reconcileSoulPortraits, reconcileSoulTraits } from './soul-portraits.js';
 import { escortCrewPosition, pathLength, ESCORT_PICKUP_SPEED } from './escort.js';
@@ -4387,10 +4387,10 @@ const API = {
       B.summoned = { key:summonKey, left:HELPER_ACTS, at:Date.now(), leaving:0 }; delete B.summonFarewell;
       const q = B.turnQueue;
       if (q) { const id = `summon:${summonKey}`; q.remaining = q.remaining.filter(t => t.id !== id); q.remaining.splice(Math.min(1, q.remaining.length), 0, { id, side:'ally' }); }
-      B.summon = { phase:'call', key:summonKey, name:d.name.th, move:d.move.name.th, used:r.used, left:r.left, out:r.out, at:Date.now(), call:d.say.call, use:d.say.use, end:d.say.end };   // the lines ride on B.summon: the foe's own reply (B.talk) comes after and overwrites the speech bubble
+      B.summon = { phase:'call', key:summonKey, name:langPick(d.name), move:langPick(d.move.name), used:r.used, left:r.left, out:r.out, at:Date.now(), call:d.say.call, use:d.say.use, end:d.say.end };   // the lines ride on B.summon: the foe's own reply (B.talk) comes after and overwrites the speech bubble
       B.helper = null;
-      say(LAMP_TEXT['battle.logCall'].th.replace('{name}', d.name.th).replace('{move}', d.move.name.th));
-      if (r.out) say(LAMP_TEXT['battle.logOut'].th.replace('{name}', d.name.th));
+      say(lt('battle.logCall', B.summon));
+      if (r.out) say(lt('battle.logOut', B.summon));
       this.save();
     } else if (isHelperAct) {
       // FB3-EV5: one act of the standing helper, picked by the player: its own move (group moves hit every foe, strikes the chosen foe, a 'guard' move helps the team) or a plain attack on the chosen foe.
@@ -4423,8 +4423,8 @@ const API = {
           B.dmg.healActorId = 'you'; B.dmg.healAmount = healed;
         }
       }
-      B.summon = { phase:act, key:sk, name:d.name.th, move:d.move.name.th, left:st.left, acts:HELPER_ACTS, at:Date.now(), call:d.say.call, use:d.say.use, end:d.say.end };
-      say(`${d.name.th} ${act === 'move' ? d.move.name.th : 'โจมตี'} — ${HELPER_ACTS - st.left}/${HELPER_ACTS}`);
+      B.summon = { phase:act, key:sk, name:langPick(d.name), move:langPick(d.move.name), left:st.left, acts:HELPER_ACTS, at:Date.now(), call:d.say.call, use:d.say.use, end:d.say.end };
+      say(`${B.summon.name} ${act === 'move' ? B.summon.move : lt('helper.attack')} — ${HELPER_ACTS - st.left}/${HELPER_ACTS}`);
       this.save();
     } else if (newSkill) {
       const c = skillActor, effect = skillEffect(this, c, what);
