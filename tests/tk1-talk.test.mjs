@@ -32,7 +32,7 @@ test('TK1 registry: fallback order is requested mood -> normal -> zone th -> old
   const files = new Set(['yama-th-normal', 'yama-th-surprised', 'yama-asia-normal', 'nira-th-normal']);
   const pick = (key, zone, mood, withProfile = true) => talkPortrait(key, zone, mood, {files, profile: withProfile ? profile : null});
   // 1 exact
-  assert.deepEqual(pick('yama', 'th', 'surprised'), {kind: 'half', url: 'img/talk/yama-th-surprised.webp', name: 'yama-th-surprised', face: 'R'});
+  assert.deepEqual(pick('yama', 'th', 'surprised'), {kind: 'half', url: 'img/talk/yama-th-surprised.webp', name: 'yama-th-surprised', face: 'L'});
   // 2 mood missing in that zone -> normal of the same zone
   assert.equal(pick('yama', 'asia', 'surprised').name, 'yama-asia-normal');
   // 3 zone missing -> th (with the requested mood first)

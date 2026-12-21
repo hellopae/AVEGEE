@@ -6254,6 +6254,7 @@ const API = {
   },
   mgCooldownFor(st) { return UPGRADES.mgCooldown + UPGRADES.mgCooldownStep * (st.speedLv || 0); },
   mgReady(st) {
+    if (st?.def.k === 'lokan' && !this.activePunishmentSlots(st).length) return false;
     if (!st || st.build || st.def.pow <= 0) return false;
     const lv = st.speedLv || 0;
     if (lv >= UPGRADES.max) return false;

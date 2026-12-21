@@ -24,17 +24,13 @@ test('TK3 frame B: the three art files exist, the css points at them (slice valu
   for (const f of ['talk-frame-b', 'talk-name-b', 'talk-next-b']) assert.ok(statSync(new URL(`img/ui/${f}.webp`, root)).size < 60 * 1024, f + ' stays small');
 });
 
-test('TK3b faces: every portrait file in the manifest has face L or R, with the owner/Claudy table', () => {
+test('TK3b faces: every portrait file in the manifest has face L or R, with the FB6 original drawings', () => {
   for (const name of TALK_PORTRAIT_FILES) assert.match(TALK_PORTRAIT_FACE[name] || '', /^[LR]$/, name);
-  const R = ['yama', 'nira'], L = ['taan', 'guard'];
-  for (const z of ['th', 'asia', 'west', 'cyberhell']) {
-    for (const k of R) for (const n of TALK_PORTRAIT_FILES) if (n.startsWith(`${k}-${z}-`)) assert.equal(TALK_PORTRAIT_FACE[n], z === 'th' && n.endsWith('-normal') ? 'L' : 'R', n);
-    for (const k of L) assert.equal(TALK_PORTRAIT_FACE[`${k}-${z}-normal`], 'L', k + z);
+  for (const name of TALK_PORTRAIT_FILES) {
+    const right = /^(merchant-|boatman-|susanoo-|yama-(asia|west|cyberhell)-)/.test(name);
+    assert.equal(TALK_PORTRAIT_FACE[name], right ? 'R' : 'L', name);
   }
-  const want = {R: ['merchant-th', 'boatman-th', 'kan-asia', 'kan-cyberhell', 'plerng-th', 'plerng-asia', 'plerng-cyberhell', 'dam-th', 'dam-cyberhell', 'dam-west', 'boon-west', 'worker-th', 'worker-asia', 'worker-cyberhell'],
-    L: ['kan-th', 'boon-th', 'boon-asia', 'boon-cyberhell', 'dam-asia', 'kan-west', 'plerng-west', 'worker-west']};
-  for (const [face, list] of Object.entries(want)) for (const k of list) assert.equal(TALK_PORTRAIT_FACE[`${k}-normal`], face, k);
-  assert.equal(talkPortrait('plerng', 'th', 'normal').face, 'R', 'talkPortrait() carries face');
+  assert.equal(talkPortrait('plerng', 'th', 'normal').face, 'L', 'talkPortrait() carries face');
 });
 
 test('TK3b flip: left side needs R, right side needs L; unknown face and profile pictures never flip', () => {
@@ -42,7 +38,7 @@ test('TK3b flip: left side needs R, right side needs L; unknown face and profile
   const half = face => ({kind: 'half', url: 'x', face});
   assert.equal(portraitNeedsFlip(half('R'), 'hero'), false, 'Yama faces right on the left: keep');
   assert.equal(portraitNeedsFlip(half('L'), 'hero'), true);
-  assert.equal(portraitNeedsFlip(half('R'), 'npc'), true, 'a right-side NPC that faces right is flipped (plerng)');
+  assert.equal(portraitNeedsFlip(half('R'), 'npc'), true, 'a right-side NPC that faces right is flipped (merchant)');
   assert.equal(portraitNeedsFlip(half('L'), 'npc'), false, 'taan faces left on the right: keep');
   assert.equal(portraitNeedsFlip(half(undefined), 'npc'), false);
   assert.equal(portraitNeedsFlip({kind: 'profile', url: 'x', face: 'R'}, 'npc'), false);

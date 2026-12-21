@@ -50,7 +50,7 @@
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tk-name[hidden]{display:none}
 .tk-line{flex:1 1 auto;min-height:0;display:flex;overflow-y:auto}
-.tk-text{margin:auto;max-width:100%;text-align:center;font-size:clamp(16px,3vh,34px);line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
+.tk-text{margin:auto;max-width:100%;text-align:center;font-size:clamp(16px,2.2vh,24px);line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
 .tk-rest{visibility:hidden}
 .tk-foot{flex:0 0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;min-height:44px;margin-top:.4vh}
 .tk-actions{justify-self:start;display:flex;gap:8px;flex-wrap:wrap}
@@ -66,7 +66,21 @@
 .tk-next{grid-column:3;justify-self:end;box-sizing:border-box;min-height:44px;min-width:84px;width:calc(88 * var(--tk-u));height:calc(47 * var(--tk-u));
   padding:0 0 .12em;border:0;border-radius:0;background:url(../img/ui/talk-next-b.webp?v=tk3b) center/100% 100% no-repeat;
   color:#ffe1a1;font:inherit;font-weight:600;font-size:max(13px,calc(16 * var(--tk-u)));cursor:pointer}
-.tk-next:hover,.tk-next:focus-visible{color:var(--gold)}
+/* Keep the frame above the global button:hover background rule. */
+.tk-stage button.tk-next:is(:hover,:focus-visible):not(:disabled){
+  background:url(../img/ui/talk-next-b.webp?v=tk3b) center/100% 100% no-repeat}
+.tk-stage :is(.tk-next,.tk-actions button):is(:hover,:focus-visible):not(:disabled){
+  filter:brightness(1.25) drop-shadow(0 0 7px rgba(255,186,67,.73));text-shadow:0 0 6px #e8b65e;color:#fff4c7}
+.tk-stage .tk-actions button:is(:hover,:focus-visible):not(:disabled){
+  background:linear-gradient(rgb(121,61,24),rgb(77,33,14));border-color:#ffe1a1}
+.tk-foot:has([data-yomathat-go]){display:flex;justify-content:center}
+.tk-foot:has([data-yomathat-go]) :is(.tk-arrow,.tk-next){display:none}
+.tk-actions:has([data-yomathat-go]){justify-content:center}
+.tk-actions :is([data-yomathat-go],[data-yomathat-wait]){
+  min-height:44px;padding:4px 12px;font-size:clamp(14px,1.8vh,18px);color:#ffe1a1;
+  border:1px solid #bd934c;background:linear-gradient(rgb(87,41,17),rgb(48,20,20))}
+@media(prefers-reduced-motion:no-preference){
+  .tk-stage :is(.tk-next,.tk-actions button){transition:filter .16s,color .16s,text-shadow .16s}}
 .tk-next:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
 @media(prefers-reduced-motion:reduce){
@@ -78,7 +92,7 @@
   .tk-stage{--tk-side:2.5vw;--tk-box-min:20vh;--tk-bottom:max(1.2vh,env(safe-area-inset-bottom));--tk-u:clamp(.5px,calc(100vw / 700),1px)}
   .tk-box{max-height:40vh;padding:calc(36 * var(--tk-u)) calc(46 * var(--tk-u)) calc(8 * var(--tk-u))}
   .tk-fig{height:min(34vh,64vw);bottom:calc(var(--tk-bottom) + var(--tk-box-min) + 1.4vh)}
-  .tk-text{font-size:clamp(14px,2.4vh,20px)}
+  .tk-text{font-size:clamp(14px,2vh,17px)}
   .tk-fig.profile{height:clamp(64px,13vh,110px);bottom:calc(var(--tk-bottom) + var(--tk-box-min) + 1.4vh)}
   .tk-hero.profile{left:3vw}.tk-npc.profile{right:3vw}
   .tk-hero{left:-4vw}.tk-npc{right:-4vw}

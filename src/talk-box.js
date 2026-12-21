@@ -108,7 +108,8 @@ export function createTalkBox({ doc = globalThis.document, host = doc?.body, onT
   };
 
   const handleTap = ev => {
-    if (ev.target.closest?.('[data-quest-owner]')) return;   // ปุ่มเควสต์มีตัวจัดการของมันเอง
+    // A choice can replace its own button before the click bubbles here.
+    if (ev.composedPath().includes(actions)) return;
     ev.stopPropagation(); onTap();
   };
   q('.tk-box').addEventListener('click', handleTap);

@@ -26,19 +26,40 @@ export const TALK_PORTRAIT_FILES = Object.freeze(new Set([
 /**
  * TK3b: ทิศที่หน้าหันในรูปต้นฉบับ (มุมมองผู้ชม) ต่อไฟล์ — 'R' = หันขวา · 'L' = หันซ้าย
  * ยามาอยู่ซ้ายจอต้องหันขวา · คู่สนทนาอยู่ขวาจอต้องหันซ้าย (เข้าหากลางจอ) → ถ้าทิศไม่ตรงฝั่ง talk-box.js กลับด้านด้วย scaleX(-1)
- * ไฟล์ใหม่ต้องมีค่านี้ (tests/tk1-talk.test.mjs บังคับ) · ไม่ระบุ = ไม่กลับ · ค่าตามการดูรูปทุกไฟล์ของ Claudy 20 ธ.ค.
+ * FB6 ตรวจทั้งสองสีหน้าของยามาไทยแล้ว หันซ้ายทั้งคู่ ต่างจากชุดอื่น
  */
-const FACE_RIGHT = ['susanoo-asia', 'merchant-th', 'boatman-th', 'yama-*', 'nira-*', 'kan-asia', 'kan-cyberhell', 'plerng-th', 'plerng-asia', 'plerng-cyberhell',
-  'dam-th', 'dam-cyberhell', 'dam-west', 'boon-west', 'worker-th', 'worker-asia', 'worker-cyberhell'];
-const FACE_LEFT = ['kan-th', 'taan-*', 'guard-*', 'boon-th', 'boon-asia', 'boon-cyberhell', 'dam-asia', 'kan-west', 'plerng-west', 'worker-west'];
-const faceOf = name => {
-  // The Thai lamp scene uses the left-facing book and ledger drawings.
-  if (name === 'yama-th-normal' || name === 'nira-th-normal') return 'L';
-  const [key, zone] = name.split('-');
-  const hit = list => list.includes(`${key}-${zone}`) || list.includes(`${key}-*`);
-  return hit(FACE_RIGHT) ? 'R' : hit(FACE_LEFT) ? 'L' : undefined;
-};
-export const TALK_PORTRAIT_FACE = Object.freeze(Object.fromEntries([...TALK_PORTRAIT_FILES].map(n => [n, faceOf(n)])));
+const FACE_RIGHT = new Set([
+  'boatman-th-normal', 'merchant-th-normal', 'susanoo-asia-normal',
+  'yama-asia-normal', 'yama-asia-surprised', 'yama-west-normal', 'yama-west-surprised',
+  'yama-cyberhell-normal', 'yama-cyberhell-surprised',
+]);
+export const TALK_PORTRAIT_FACE = Object.freeze(Object.fromEntries(
+  [...TALK_PORTRAIT_FILES].map(name => [name, FACE_RIGHT.has(name) ? 'R' : 'L'])
+));
+
+// The same case key can point to different drawings per zone. Match the resolved trial file.
+const SOUL_FACE_RIGHT = new Set([
+  'spirit7-v2', 'spirit-worker-th-v3', 'spirit-officer-th-v3',
+  'spirit-cleric-th-v2', 'spirit-woman-th-v2', 'spirit-clerk-th-v3',
+  'spirit-boy-th-v2', 'spirit-business-th-v2', 'spirit-elder-woman-th-v2',
+  'spirit-worker-asia-v3', 'spirit-officer-asia-v3', 'spirit-cleric-asia-v3',
+  'spirit-woman-asia-v2', 'spirit-clerk-asia-v3', 'spirit-boy-asia-v2',
+  'spirit-business-asia-v2', 'spirit-elder-woman-asia-v2', 'spirit-worker-west-v3',
+  'spirit-officer-west-v3', 'spirit-cleric-west-v3', 'spirit-woman-west-v2',
+  'spirit-clerk-west-v3', 'spirit-boy-west-v2', 'spirit-girl-west-v2',
+  'spirit-business-west-v2', 'spirit-elder-woman-west-v2', 'spirit-worker-cyberhell-v3',
+  'spirit-officer-cyberhell-v3', 'spirit-boy-cyberhell-v2', 'spirit-girl-cyberhell-v2',
+  'spirit-business-cyberhell-v2', 'spirit-elder-woman-cyberhell-v2', 'soul-sita-th',
+  'soul-bandit-chief-asia', 'soul-cupdealer-asia', 'soul-deserter-asia',
+  'soul-guanyin-father-asia', 'soul-orochi-man-asia', 'soul-carer-daughter-west',
+  'soul-false-judge-west', 'soul-gate-sentry-west', 'soul-loki-priest-west',
+  'soul-prophecy-client-west', 'soul-redhood-west', 'soul-soup-cook-west',
+  'soul-witch-bread-west', 'soul-younger-brother-west', 'soul-aiscam-cyber',
+]);
+export function soulTalkPortrait(url) {
+  const name = url.split('/').pop().split('.')[0];
+  return { kind:'half', url, face:SOUL_FACE_RIGHT.has(name) ? 'R' : 'L' };
+}
 
 export const talkPortraitFile = (key, zone, mood) => `${key}-${zone}-${mood}`;
 export const talkPortraitPath = name => `${TALK_PORTRAIT_FOLDER}${name}.webp`;

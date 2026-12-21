@@ -526,32 +526,9 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   // ความลึกของอาคารใช้ depthOf (ขอบหลังของแถบฐานที่วัดจากพิกเซลจริง) ไม่ใช่ def.by
   // เหตุผลเต็มอยู่ที่ depthOf ใน art.js — โดยย่อ: by คือขอบหน้าสุดของสไปรท์
   // ใช้เรียงแล้วคนที่ยืนบนลานหน้าอาคารจะถูกวาดก่อนอาคารเสมอ = หายไปทั้งตัว
-  for (const st of g.stations) at(depthOf(st.def), () => drawStation(ctx, g, st, t, reduced));
-  // ทุกสาขามีด่านชายแดนของตัวเอง ใช้ประตูผังเดียวกันแต่เก็บระลอกแยกโซน
-  at(depthOf(FRONTIER), () => drawBuilding(ctx, FRONTIER, t, UI_SCALE_MAP));
-
-  // ---- ไฮไลต์สถานีที่เมาส์ชี้ ----
-  if (hover) {
-    const def = hover === FRONTIER.k ? FRONTIER : STATIONS.find(d => d.k === hover);
-    const shown = def && (def.k === FRONTIER.k
-      ? true
-      : (g.stations.some(x => x.def.k === def.k) || spot?.k === def.k));
-    if (shown) {
-      const [x1, y1, x2, y2] = stationHitBox(def);
-      const x = (x1 + x2) / 2, y = y2 - 6;
-      const rx = Math.max(24, (x2 - x1) * .55);
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(rx, Math.max(9, (y2 - y1) * .20));
-      const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-      glow.addColorStop(0, '#ffd57877');
-      glow.addColorStop(.65, '#ffc34c45');
-      glow.addColorStop(1, '#ffc34c00');
-      ctx.fillStyle = glow;
-      ctx.fillRect(-1, -1, 2, 2);
-      ctx.restore();
-    }
-  }
+  for (const st of g.stations) at(depthOf(st.def), () =>
+    drawStation(ctx, g, st, t, reduced, hover === st.def.k));
+  at(depthOf(FRONTIER), () => drawMapBuilding(ctx, FRONTIER, t, false, hover === FRONTIER.k));
 
   // ---- คิววิญญาณ ยืนเรียงขึ้นสะพานมาที่แท่นพิพากษา ----
   const arriving=new Set([
@@ -1079,7 +1056,17 @@ export function daisDepthY(zone) {
 /** อาคารหนึ่งหลังบนแผนที่ — รวมนั่งร้านตอนกำลังสร้าง และไฟไหม้ตอนผีมาเผา */
 /** N3b: a station drawn mirrored in the zone 2 city carries its scaffold and its flames to the mirrored side (other zones keep theirs as they were). */
 const mirrored = (g, d) => !!d.flip && g.zone === 'asia';
-function drawStation(ctx, g, st, t, reduced) {
+// Apply the light only to the building sprite, at its normal depth (including cached rasters).
+function drawMapBuilding(ctx, def, t, cacheRaster, hovered) {
+  if (!hovered) return drawBuilding(ctx, def, t, UI_SCALE_MAP, cacheRaster);
+  ctx.save();
+  ctx.filter = 'brightness(1.24) saturate(1.12) drop-shadow(0 0 4px #ffe492)';
+  ctx.shadowColor = '#ffb52c';
+  ctx.shadowBlur = 16;
+  drawBuilding(ctx, def, t, UI_SCALE_MAP, cacheRaster);
+  ctx.restore();
+}
+function drawStation(ctx, g, st, t, reduced, hovered) {
   const d = st.def;
   if (st.build) {                                   // กำลังก่อสร้าง — นั่งร้าน + แถบเวลา
     const left = st.workerWork?st.workerWork.remaining:Math.max(0, st.build - Date.now());
@@ -1104,7 +1091,7 @@ function drawStation(ctx, g, st, t, reduced) {
     label(ctx, st.workerWork ? `🏗️ กำลังก่อสร้าง ${Math.round(p*100)}%` : st.buildWait ? '🏗️ กำลังก่อสร้าง' : `🏗️ กำลังก่อสร้าง ${Math.round(Math.max(0, p) * 100)}%`, d.bx, by - 8, BUILD_LABEL_SIZE, '#ffe7c4', 3);
     return;
   }
-  drawBuilding(ctx, d, t, UI_SCALE_MAP, isTownZone(g.zone));
+  drawMapBuilding(ctx, d, t, isTownZone(g.zone), hovered);
   // FX5 (owner 23:40): the canteen carries no map label (the painted building says what it is); its button / interaction are unchanged
   const prisonFire = d.k === 'tarang' && prisonEventBurning(g);
   const fireTime = reduced || g.paused ? 0 : t;

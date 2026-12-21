@@ -81,8 +81,8 @@ export const YOMATHAT_NOTICES = Object.freeze({
 
 /** 5.4 the talk at the harbor (not a cutscene): what he says the first time, the two answers, and what he says when tapped again after "not yet". */
 export const PIER_TALK = Object.freeze({
-  first:[ 'ยมทัต: "น้อง พี่ไม่ถนัดพูดยาว พี่จะพูดสั้น ๆ พี่ขอไปกับน้องถึงประตูบูรพา ไม่ใช่เพราะพี่ห่วงฝีมือ พี่ห่วงที่ผู้เฝ้าประตูตรงนั้นไม่ฟังคำใครนอกจากคำสัตย์ของตัวเอง"', 'ยมทัต: "ว่าไง จะไปด้วยกันไหม"' ],
-  firstEn:[ 'Yomathat: "Little brother, I am no good at long speeches, so I will be brief. I am asking to go with you as far as the gate of the east. Not because I doubt your skill. Because the one who keeps that gate listens to no one but his own sworn word."', 'Yomathat: "So. Shall we go together?"' ],
+  first:[ 'ยมทัต: "ว่าไงน้องชาย พร้อมที่จะออกผจญภัยไปดินแดนกับพี่แล้วหรือยัง\nจะว่าพี่จะเป็นห่วงเกินเหตุก็เถอะ แต่ข้างนอกนั้นยังมีภัยอันตรายมากกว่านี้อีกเยอะ"', 'ยมทัต: "พร้อมจะออกเดินทางหรือยัง?"' ],
+  firstEn:[ 'Yomathat: "Well, little brother, are you ready to explore new lands with me?\nMaybe I worry too much, but there are far greater dangers out there."', 'Yomathat: "Ready to set off?"' ],
   go:{ th:'ไปด้วยกันครับ', en:'Let\'s go together' }, wait:{ th:'ขอเตรียมตัวก่อน', en:'Let me prepare first' },
   notYet:[ 'ยามา: "ขอผมเตรียมตัวก่อนครับ พี่"', 'ยมทัต: "พี่รออยู่ ไม่มีใครรีบพี่"' ],
   notYetEn:[ 'Yama: "Give me a moment to prepare, brother."', 'Yomathat: "I will be here. No one is rushing me."' ],

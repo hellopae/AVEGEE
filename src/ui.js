@@ -90,7 +90,7 @@ import { INTERACTION_REACH, ROOM_EXIT_REACH, nearestInteraction, mapInteractions
 import { daisFoeSpot } from './npc-stand.js';
 import { talkTargets, findTalkTarget, talkDistance, pickTalk, TALK_REACH, TALK_DISMISS, TALK_MAX_LINES } from './talk.js';
 import { createTalkBox, newTalkSession, advanceSession, talkShouldClose, TALK_BOX_MS } from './talk-box.js';   // TK1
-import { talkPortrait, talkPortraitKey } from './talk-portraits.js';
+import { talkPortrait, talkPortraitKey, soulTalkPortrait } from './talk-portraits.js';
 import { exitStep } from './exit-marker.js';
 import { commandWheel, bindCommandWheel, crewAbility as describeCrewAbility, crewCooldown, cooldownText } from './command-wheel.js';
 import { vitalsOf, vitalGains, healFxHtml } from './heal-fx.js?v=20261015-l2';
@@ -1409,6 +1409,7 @@ function closeTalk() {
 function bindOwnerQuestButtons(root){root.querySelectorAll('[data-quest-owner]').forEach(button=>button.onclick=event=>{event.stopPropagation();closeTalk();openOwnerQuests(button.dataset.questOwner);});}
 /** TK1: ไม่มีรูปครึ่งตัว → ถอยไปรูปโปรไฟล์เดิม (ยามา = hero-yama-profile ตามชุด · ทีม/ยักษ์ = crew-<k>-profile) */
 const talkProfile = key => key === 'yama' ? artUrl('hero-yama-profile') : artUrl(`crew-${key}-profile`);
+const trialSoulImage = soul => artUrl(soulKey(soul.sp || 7)) || DEDICATED_SPIRIT_ART.spirit7;
 function showTalkLine() {
   const tg = talkSess && findTalkTarget(g, talkSess.id, talkHelpers);
   const line = tg && pickTalk(g, tg, { heroName: HERO_NAME, heroTitle: HERO_TITLE });
@@ -1418,11 +1419,12 @@ function showTalkLine() {
   const owner=tg.kind==='crew'?tg.key:tg.kind==='guard'?'guard':null;
   const questAction=owner?questOwnerButtonHtml(g,owner):'';
   const opts = { profile: talkProfile }, npcKey = talkPortraitKey(tg);
+  const soul = tg.kind === 'soul' && (tg.walk?.soul || g.queue.find(s => s.id === tg.key));
   if (!talkBox) talkBox = createTalkBox({ onTap: advanceTalk });
   talkBox.show({
     who: line.who || (tg.kind === 'guard' ? guardName(g.zone, getLang()) : ''), text: line.text, speaker: line.speaker === 'hero' ? 'hero' : 'npc',
     hero: talkPortrait('yama', battleHeroStyle(), line.heroMood || 'normal', opts),
-    npc: talkPortrait(npcKey, g.zone, line.mood || 'normal', opts),
+    npc: soul ? soulTalkPortrait(trialSoulImage(soul)) : talkPortrait(npcKey, g.zone, line.mood || 'normal', opts),
     nextLabel: t(more ? 'talk.next' : 'talk.close'), actionsHtml: questAction,
   });
   bindOwnerQuestButtons(talkBox.actionsEl);
@@ -3170,7 +3172,7 @@ function openTrial(initialError = '', archivedFile = null) {
   let trialError = initialError, courtPanel = null, kanClueResult = '', traitLessonPage = 0, fearUntil = 0, fearBusy = false, reaction = 'fear', trialClosed = false;
   const reactionTimers=[];
   let activeSoulPose = null, powerPose = null, powerPoseUntil = 0, powerPoseTimer = 0;   // powerPose: the "scared" drawing held while mirror / hypnosis plays
-  const baseSoulSrc = artUrl(soulKey(s.sp || 7)) || DEDICATED_SPIRIT_ART.spirit7;
+  const baseSoulSrc = trialSoulImage(s);
   soulPoseAssets(baseSoulSrc).forEach(src => { const im = new Image(); im.src = revisedImageUrl(src); });
   // P2: the three-page "read the name colour" lesson, once per save (after the first-warrant lesson)
   const traitLessonHtml = page => {
@@ -4166,6 +4168,7 @@ function openYomathatPier() {
   const en = getLang() === 'en', first = !g.storySeen[SEEN];
   pauseForDlg();
   const line = first ? (en ? TALK.firstEn : TALK.first) : [(TALK.again[Math.floor(Math.random() * TALK.again.length)])[en ? 'en' : 'th']];
+  if (!asia) return showPierTalk(line, en);
   modal(`<h2>👑 ${esc(g.zoneDef().bossName)}</h2><div class="pier-talk">${line.map(l => `<p>${esc(l)}</p>`).join('')}</div>
     <div class="row"><button class="gold" data-yomathat-go>${esc(TALK.go[en ? 'en' : 'th'])}</button><button data-yomathat-wait>${esc(TALK.wait[en ? 'en' : 'th'])}</button></div>`, d => {
     d.querySelector('[data-yomathat-go]').onclick = () => { g.storySeen[SEEN] = true; if (g.inviteBossGuide()) dlg.close(); };
@@ -4176,6 +4179,51 @@ function openYomathatPier() {
     };
   });
 }
+function showPierTalk(lines, en) {
+  closeTalk();
+  dlg.replaceChildren();
+  openDlg('story-talk');
+  const lang = en ? 'en' : 'th';
+  let index = 0, waiting = false;
+  const box = createTalkBox({ host:dlg, onTap() {
+    if (box.finish()) return;
+    if (index + 1 < lines.length) { index++; paint(); }
+    else if (waiting) dlg.close();
+  } });
+  const paint = () => {
+    const [who, quote] = lines[index].split(': ');
+    const choose = !waiting && index === lines.length - 1;
+    box.show({
+      who, text:quote.slice(1,-1), speaker:who === (en ? 'Yama' : 'ยามา') ? 'hero' : 'npc',
+      hero:talkPortrait('yama', battleHeroStyle()),
+      npc:{ kind:'half', url:'img/zone-boss-guide-v2.webp', face:'R' },
+      nextLabel:waiting && index === lines.length - 1 ? PIER_TALK.later[lang] : t('talk.next'),
+      actionsHtml:choose ? `<button type="button" data-yomathat-go>${esc(PIER_TALK.go[lang])}</button>
+        <button type="button" data-yomathat-wait>${esc(PIER_TALK.wait[lang])}</button>` : '',
+    });
+    box.el.querySelector('.tk-line').scrollTop = 0;
+    const next = box.el.querySelector('.tk-next');
+    next.hidden = choose;
+    if (!choose) return next.focus();
+    const go = box.actionsEl.querySelector('[data-yomathat-go]');
+    go.focus();
+    go.onclick = () => {
+      g.storySeen[YOMATHAT.pierSeen] = true;
+      if (g.inviteBossGuide()) dlg.close();
+    };
+    box.actionsEl.querySelector('[data-yomathat-wait]').onclick = () => {
+      g.storySeen[YOMATHAT.pierSeen] = true;
+      g.save();
+      waiting = true;
+      lines = en ? PIER_TALK.notYetEn : PIER_TALK.notYet;
+      index = 0;
+      paint();
+    };
+  };
+  onDlgClose(() => box.destroy());
+  paint();
+}
+
 /** T7b-2/5 (Rae 5.5): HOME-67 on the pier of Zone 3 after Severin has left - the first talk is the 2-page scene, then the question: "I am ready" = the join scene + NH-3 (g.joinHome67), "let me prepare first" = his answer, and every later tap gives one of two lines. */
 function openHome67Pier() {
   const en = getLang() === 'en', T = HOME67_TALK, L = o => (en ? o.en : o.th), first = !g.storySeen[SEV.pierSeen], waited = !!g.storySeen[`${SEV.pierSeen}:wait`];
@@ -7964,6 +8012,7 @@ function openStation(k, emergency = false, atPractice = false) {
     const mgOn = !!(cap && MINIGAMES[k]);
     const mgWhy = k === 'krata' ? mgOpen ? t('room.mgBusy') : t(g.stokeWhy(st) || 'g5.stokeHint') : k === 'sala' ? mgOpen ? t('room.mgBusy') : (st.documentCd || 0)>g.tick ? `พักอีก ${st.documentCd-g.tick} วาระ` : '' : !mgOn ? ''
       : mgOpen ? t('room.mgBusy')
+      : k === 'lokan' && !g.activePunishmentSlots(st).length ? t('room.noPunishment')
       : (st.speedLv || 0) >= UPGRADES.max ? t('room.mgMaxed')
       : g.level < g.mgLevelNeed(st.speedLv || 0) ? t('room.mgLevel').replace('{n}', g.mgLevelNeed(st.speedLv || 0))
       : (st.mgCd || 0) > g.tick ? t('room.mgWait').replace('{n}', st.mgCd - g.tick) : '';
@@ -8172,7 +8221,7 @@ function openStation(k, emergency = false, atPractice = false) {
     dlg.querySelectorAll('[data-mg]').forEach(b => b.onclick = () => openMinigame(b.dataset.mg));
     // แถบบารมี/ดาวยศใน HUD ล่างซ้าย
     const hpf = dlg.querySelector('#st-hud-hp');
-    if (hpf) hpf.style.width = `${Math.max(0, Math.min(100, 100 * g.hp / g.hpMax))}%`;
+    if (hpf) hpf.style.setProperty('--hp', Math.max(0, Math.min(100, 100 * g.hp / g.hpMax)));
     const mpf = dlg.querySelector('#st-hud-mp');
     if (mpf) mpf.style.width = `${Math.max(0, Math.min(100, 100 * g.mp / (g.mpMax || 1)))}%`;
     const lv = Math.min(3, Math.max(0, g.level || 1));
@@ -8481,12 +8530,12 @@ function openStation(k, emergency = false, atPractice = false) {
       <div class="st-drawer" id="st-right" hidden></div>
       <div class="st-alert" id="st-alert"></div>
       <div class="st-controls">
-        ${drills[k] ? '<button type="button" class="btn-gold" id="st-drill">'+esc(k==='sawan' ? (getLang()==='en'?'Meditate':'นั่งสมาธิ') : drills[k].name)+'</button>' : ''}
+        ${drills[k] ? '<button type="button" class="btn-gold" id="st-drill">'+esc(k==='sawan' ? (getLang()==='en'?'Meditate':'นั่งสมาธิ') : k==='lokan' ? drills[k].name.replace(' / ', '\n') : drills[k].name)+'</button>' : ''}
         <button id="st-pause" class="st-icon-btn" aria-label="${esc(t('hud.pause'))}"><img src="img/ui/icon-pause.webp?v=dr1b1-icons" alt=""></button>
       </div>
       <div class="st-bottom-left">
-        <div class="st-avatar"><span class="st-ava-row"><img src="img/hero-yama-profile.webp" alt=""><span class="hud-rank-stars" id="st-stars"><i class="rk-star" data-lv="1">★</i><i class="rk-star" data-lv="2">★</i><i class="rk-star" data-lv="3">★</i></span></span>
-          <span class="hud-hpbar" title="HP"><i id="st-hud-hp"></i></span><span class="hud-hpbar mp" title="${esc(t('battle.mp'))}"><i id="st-hud-mp"></i></span><small>${esc(HERO_NAME)}</small></div>
+        <div class="st-avatar"><span class="st-ava-row"><span class="hp-ring" id="st-hud-hp"><img src="${esc(artUrl('hero-yama-profile') || artUrl('hero-yama'))}" alt=""></span><span class="hud-rank-stars" id="st-stars"><i class="rk-star" data-lv="1">★</i><i class="rk-star" data-lv="2">★</i><i class="rk-star" data-lv="3">★</i></span></span>
+          <span class="hud-hpbar mp" title="${esc(t('battle.mp'))}"><i id="st-hud-mp"></i></span><small>${esc(HERO_NAME)}</small></div>
         <button id="st-book" class="st-hud-item" aria-label="${esc(t('room.hud.book'))}"><img src="img/ui/icon-book.webp?v=dr1b1-icons" alt=""><span>${esc(t('room.hud.book'))}</span></button>
         <button id="st-bag" class="st-hud-item" aria-label="${esc(t('hud.bag'))}"><img src="img/ui/icon-bag.webp?v=dr1b1-icons" alt=""><span>${esc(t('hud.bag'))}</span></button>
       </div>
@@ -8602,7 +8651,7 @@ function openStation(k, emergency = false, atPractice = false) {
       const pct = Math.max(0, Math.min(100, 100 * g.hp / g.hpMax));
       const fill = dlg.querySelector('#st-hp-fill'); if (fill) fill.style.width = `${pct}%`;
       const val = dlg.querySelector('#st-hp-value'); if (val) val.textContent = `${num}/${g.hpMax}`;
-      const hud = dlg.querySelector('#st-hud-hp'); if (hud) hud.style.width = `${pct}%`;
+      const hud = dlg.querySelector('#st-hud-hp'); if (hud) hud.style.setProperty('--hp', pct);
       const outer = document.querySelector('#res-hp-chip');
       if (outer) outer.innerHTML = `❤️ บารมี ${barHtml} <b>${num}</b>`;
     }
