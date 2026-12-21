@@ -1,5 +1,5 @@
 // T8b/6 (Rae R2 part D, section 9, owner G29): HOME-67's side quest - catch Patch, the data-line repairer, who stands idle in Zone 4 disguised as a worker. NQ-1 (take the job, from HOME-67 on the pier) -> a strange worker stands near the canteen -> talk (two choices)
-// -> "You are not a worker here" -> z4-lupin-catch (2 pages) -> the fight (Yama + Nira + HOME-67) -> z4-lupin-win (2 pages) + NQ-2 + NU-1 = helper no. 12 "The Mask Turns the Beat" in the lamp.
+// -> "You are not a worker here" -> z4-lupin-catch (2 pages) -> the fight (Yama + Nira + HOME-67) -> z4-lupin-win (2 pages) + NQ-2 + NU-1 = helper no. 12 "Killer Mask" in the lamp.
 // The quest does not close when the ending begins and can be played after the ending (Claudy 19 Nov); its state `g.lupin` is saved. The extractor adapts Rae's Section 9 text for Patch while retaining the saved quest keys.
 // Keys: `z4Lupin` (the fight, data.js) · `z4-lupin-catch` · `z4-lupin-win` · NQ-1 `z4-lupin-take` · NQ-2 `z4-lupin-done` · NU-1 `lamp-helper-lupin` · NQ-3 = the banner.
 import { RAW_Z4C_SCENES, RAW_Z4C_NOTICES, RAW_Z4C_LUPIN_LINES, RAW_Z4C_LUPIN_TALK, RAW_Z4C_LUPIN_HELPER } from './z4c-raw.js';

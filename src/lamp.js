@@ -89,7 +89,7 @@ export const SUMMONERS = Object.freeze({
   // T8a/2 (Rae R2 D 1.7-a): The Founder's Decree = ONE foe, a heavy blow + that foe's next blow(s) of the round are lighter (`weaken` on the target only)
   lucifer:{ k:'lucifer', no:11, name:LUCIFER_HELPER.name, glyph:'🌟', event:'col-lucifer-win', ready:true, art:{ icon:COL_ART.luciferIcon, battle:COL_ART.luciferBattle, cut:COL_ART.luciferCut },
     move:{ ...LUCIFER_HELPER.move, kind:'strike', hits:1, damage:{ base:78, perLevel:3 }, weaken:{ rounds:1, mult:.6, target:true } }, say:LUCIFER_HELPER.say },
-  // T8b/6 (Rae R2 D 9.4): The Mask Turns the Beat = ONE foe, a light-medium blow + that foe loses its next act (`stun`, target only). Under Thor (66 on every foe) and Lucifer (78 on one foe).
+  // T8b/6 (Rae R2 D 9.4): Killer Mask = ONE foe, a light-medium blow + that foe loses its next act (`stun`, target only). Under Thor (66 on every foe) and Lucifer (78 on one foe).
   lupin:{ k:'lupin', no:12, name:LUPIN_HELPER.name, glyph:'🎩', event:'z4-lupin-win', ready:true, art:{ icon:Z4L_ART.icon, battle:Z4L_ART.battle, cut:Z4L_ART.moveCut },
     move:{ ...LUPIN_HELPER.move, kind:'strike', hits:1, damage:{ base:58, perLevel:2 }, stun:{ rounds:1, chance:1, target:true } }, say:LUPIN_HELPER.say },
 });

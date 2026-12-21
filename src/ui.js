@@ -5399,7 +5399,7 @@ function openBattle(after) {
       const skill = COMBAT_SKILLS[k];
       const fullLabel = skill?.name || label;
       label = skill?.shortName || label;
-      const chipLabel = skill?.chipParts ? skill.chipParts.map(part => `<span>${esc(part)}</span>`).join('<wbr>') : esc(label);
+      const chipLabel = skill?.chipParts?.length > 1 ? skill.chipParts.map(part => `<span>${esc(part)}</span>`).join('<wbr>') : esc(label);
       const remaining = yamaSkillRemaining(b, k);
       const baseReady = ok;
       ok = ok && !remaining;
@@ -6024,7 +6024,10 @@ function openBattle(after) {
       await new Promise(resolve => {
         const cut = skillCut();
         cut.style.animationDuration = `${duration}ms`;
-        const label = document.createElement('strong'); label.textContent = COMBAT_SKILLS[skill].name; cut.append(label);
+        const label = document.createElement('strong');
+        label.className = 'cutscene-title';
+        label.textContent = COMBAT_SKILLS[skill].name;
+        cut.append(label);
         let frame = 0, done = false, timer;
         const show = () => showSkillFrame(cut, battleCutscenes.image(sources[frame]));
         const finishScene = () => { if (done) return; done = true; clearInterval(timer); cut.remove(); resolve(); };

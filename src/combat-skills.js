@@ -1,16 +1,27 @@
+import { getLang } from './i18n.js';
 import {drillRank} from './station-mastery.js';
 import { ALLY_ZONE_SCALE, TRAINING_RULES } from './data.js';
 import { actorTraining, effectiveAllyStats } from './progression.js';
 
+// VO2N: keep .name a string for battle, rewards and training, even after a language switch.
+// Thai buttons need explicit word breaks. English wraps at spaces.
+function voicedSkill(thParts, en, stats) {
+  const parts = { th:thParts, en:[en] };
+  return { ...stats,
+    get name() { return this.chipParts.join(''); },
+    get chipParts() { return parts[getLang()]; },
+  };
+}
+
 // C1: identity is the roster ID, never a localized name or a kind shared by branches.
 export const COMBAT_SKILLS = Object.freeze({
-  copperInferno:{ chipParts:['เพลิงอาญา','ทองแดง'], actor:'plerng', station:'krata', name:'เพลิงอาญาทองแดง', damage:1.4, morale:6 },
+  copperInferno:voicedSkill(['เพลิงอาญา','ทองแดง'], 'Copper Inferno', { actor:'plerng', station:'krata', damage:1.4, morale:6 }),
   mercySeal:{ chipParts:['ตราเมตตา','พิทักษ์'], actor:'nira', station:'sawan', name:'ตราเมตตาพิทักษ์', heal:1.5, shield:18, cap:36, buff:.15, morale:6 },
-  lotusSanctuary:{ chipParts:['บัวบุญ','คุ้มชีพ'], actor:'boon', station:'sawan', name:'บัวบุญคุ้มชีพ', heal:1.3, shield:24, cap:48, buff:.2, morale:6 },
-  laborJudgment:{ chipParts:['กระบอง','พิพากษา','หินผา'], actor:'taan', station:'lan', name:'กระบองพิพากษาหินผา', damage:1.45, morale:6 },
-  shadowCleaver:{ chipParts:['คมเงา','ทลายตรวน'], actor:'dam', station:'lan', name:'คมเงาทลายตรวน', damage:1.45, morale:6 },
-  abyssGatebreaker:{ chipParts:['ทวารบาล','ทลาย','โลกันต์'], actor:'guard', station:'lokan', name:'ทวารบาลทลายโลกันต์', damage:1.3, morale:8 },
-  karmaFracture:{ chipParts:['กระจกกรรม','สะท้อนคม'], actor:'kan', station:'krajok', name:'กระจกกรรมสะท้อนคม', base:28, morale:6 },
+  lotusSanctuary:voicedSkill(['บัวบุญ','คุ้มชีพ'], 'Lotus Sanctuary', { actor:'boon', station:'sawan', heal:1.3, shield:24, cap:48, buff:.2, morale:6 }),
+  laborJudgment:voicedSkill(['กระบอง','พิพากษา','หินผา'], 'Judgement Club', { actor:'taan', station:'lan', damage:1.45, morale:6 }),
+  shadowCleaver:voicedSkill(['คมเงา','ทลายตรวน'], 'Shadow Cleaver', { actor:'dam', station:'lan', damage:1.45, morale:6 }),
+  abyssGatebreaker:voicedSkill(['ทวารบาล','ทลาย','โลกันต์'], 'Lokantara Breaker', { actor:'guard', station:'lokan', damage:1.3, morale:8 }),
+  karmaFracture:voicedSkill(['กระจกกรรม','สะท้อนคม'], 'Karma Mirror', { actor:'kan', station:'krajok', base:28, morale:6 }),
   teamJudgment:{ chipParts:['ประสาน','พิพากษา'], actor:'yama', name:'บัญชาการประสานยมทูตพิพากษา', shortName:'ประสานพิพากษา', mp:24, turns:5 },
   // QUEST-REWARDS (10 พ.ย. 2569) — ท่าไม้ตายจากฉากต่อสู้ท้ายภารกิจ (Rae: Output/Rae/2026-11-10-avegee-quest-battle-script.md)
   // ผูกกับ roster ID (rosterId) ไม่ผูกกับชนิดตัวละคร: ซาโตริ@บูรพาได้ท่านี้ ซาโตริ/ซิบิลที่โซนอื่นไม่ได้ · ปลดล็อกจากภารกิจ ไม่ผ่านการฝึก (quest = id ภารกิจ)
