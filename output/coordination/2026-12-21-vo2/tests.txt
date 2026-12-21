@@ -1,0 +1,28 @@
+node --test --test-concurrency=3 tests/*.test.mjs
+✖ cache-busting: the changed modules moved to a new release string (3.418224ms)
+✖ FN1: changed modules and the UI entry use the current cache keys (4.54592ms)
+ℹ tests 3476
+ℹ pass 3474
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 877998.097448
+
+node --test --test-concurrency=4 $(rg -l 'index\.html|/sfx\.js' tests/*.test.mjs | sort)
+✔ cache-busting: the changed modules moved to a new release string (14.249289ms)
+✔ FN1: changed modules and the UI entry use the current cache keys (6.665807ms)
+✔ VO2: 17 English battle takes, Thai verdicts, separate warm cache per language (10.262724ms)
+✔ VO2: all recorded crew and lamp skills have files and play at SFX volume (4.481616ms)
+✔ VO2: missing skills, Nira, Eirlin and mute do not request files. Warm only the team (1.199863ms)
+✔ VO2: Yama owns priority 2 during team name and call, including delayed lines (2.12432ms)
+✔ VO2: a skill replaces a grunt, blocks other skills and grunts, yields to Yama (1.070343ms)
+✔ VO2: six approved bilingual display changes, no stale display strings (107.111867ms)
+✔ VO2: every changed browser module has a fresh cache key and the UI entry matches (2.927938ms)
+ℹ tests 855
+ℹ pass 855
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 110179.651579

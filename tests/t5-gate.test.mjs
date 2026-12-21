@@ -74,7 +74,7 @@ test('Yomathat as a helper: a heavy hit on the chosen foe, the whole team takes 
   const move = L.helperActDamage(g, 'yomathat', 'move'); assert.ok(move > L.helperActDamage(g, 'hanuman', 'move'));
   assert.equal(helperAct(g, 'helper:move', 'yomathat', false), true);
   assert.equal(target.hp, before[1] - move); assert.equal(b.foes[0].hp, before[0], 'single target'); assert.ok(Object.values(b.defending).some(Boolean), 'the team stands behind him (the "defend" flag; Yama\'s own is cleared when his next turn begins)');
-  assert.equal(b.summon.move, 'ดาบเพลิงคุ้มน้อง'); assert.equal(b.summon.left, 2, 'acts left of 3');
+  assert.equal(b.summon.move, 'ดาบเพลิงพิฆาต'); assert.equal(b.summon.left, 2, 'acts left of 3');
 });
 
 test('Zone 2 gets Guan Yu as its Guard on the first arrival (no hire, no proving fight, NG-4); without the gate he is not given', () => {

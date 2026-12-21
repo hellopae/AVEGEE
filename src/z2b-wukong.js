@@ -1,4 +1,4 @@
-// T6/3 · Wukong leaves a flame in the lamp (Rae R2 part B, section 3) - helper no. 4, "Strand Barrage".
+// T6/3 · Wukong leaves a flame in the lamp (Rae R2 part B, section 3) - helper no. 4, "Monkey Army".
 // Inserted into the old scene z2-wukong-return (Rae 0.2 / 3.1): page 1 + page 2 up to "ผมสัญญาครับ" stay in `z2-wukong-return`, then `z2-wukong-flame` (1 page), then the last narration line
 // (the golden cloud) as `z2-wukong-leave`. The flame scene hands over the helper (D4); the "new helper in the lamp" window NA-2 follows (the generic `lamp-helper-wukong`).
 // Pictures: W1 icon + battle = copies of Wukong's boss drawings (img/summon/icon-wukong.webp, battle-wukong.webp), W2 = the clones cut as a stand-in, W3 = his "returns" cut as a stand-in (all replaceable by name).
@@ -25,7 +25,7 @@ export const WUKONG_STORIES = Object.freeze({
 /** 3.3 the helper's text rows for lamp.js (Thai + English) */
 export const WUKONG_HELPER = Object.freeze({
   name:{ th:'หงอคง', en:'Wukong' },
-  move:{ name:{ th:'ขนวิเศษรุมซัด', en:'Strand Barrage' },
+  move:{ name:{ th:'กองทัพวานร', en:'Monkey Army' },
     desc:{ th:'หงอคงเป่าขนเป็นร่างแยกหลายตน กระจายกันเข้าซัดศัตรูทุกตัว', en:'Wukong blows his hair into several clones that fan out and strike every foe.' } },
   say:{ call:{ th:'หงอคง: "เจ้าเรียกข้าแล้ว ข้ามาแล้ว ชี้เป้ามา!"', en:'Wukong: "You called. I am here. Point me at them!"' },
     use:{ th:'หงอคง: "ออกมาเถิด พวกเรา รุมมัน!"', en:'Wukong: "Out you come, all of you. Get him!"' },

@@ -1,4 +1,4 @@
-// T6/3 - Wukong leaves a flame in the lamp: scene z2-wukong-flame inside his return scene (Rae R2 part B section 3), helper no. 4 "Strand Barrage".
+// T6/3 - Wukong leaves a flame in the lamp: scene z2-wukong-flame inside his return scene (Rae R2 part B section 3), helper no. 4 "Monkey Army".
 import { callHelper, helperAct } from './summon-helper.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -40,12 +40,12 @@ test('the return scene is cut at his promise, the flame scene follows, then the 
   const f = storyOf(WUKONG_FLAME.story); assert.equal(f.pages.length, 1); assert.match(f.pages[0].line, /ขนเส้นนี้ข้าเคยเป่าเป็นร่างแยกนับพันครั้ง/); assert.match(f.pages[0].line, /รักษาคำที่เจ้าสัญญาไว้เรื่องมือที่แก้บัญชี/);
 });
 
-test('the flame scene hands over Wukong: unlocked, the generic NA-2 window, helper "Strand Barrage" with Rae\'s lines; a reload keeps it', () => {
+test('the flame scene hands over Wukong: unlocked, the generic NA-2 window, helper "Monkey Army" with Rae\'s lines; a reload keeps it', () => {
   const g = game(); g.giveLamp(); g.notices = [];
   assert.equal(L.ensureMagic(g).unlocked.wukong, undefined);
   g.queueStory('z2-wukong-flame'); drain(g);
   assert.equal(L.ensureMagic(g).unlocked.wukong, true); assert.ok(g.notices.includes('lamp-helper-wukong'));
-  const d = L.SUMMONERS.wukong; assert.equal(d.ready, true); assert.equal(d.move.name.th, 'ขนวิเศษรุมซัด'); assert.equal(d.move.name.en, 'Strand Barrage');
+  const d = L.SUMMONERS.wukong; assert.equal(d.ready, true); assert.equal(d.move.name.th, 'กองทัพวานร'); assert.equal(d.move.name.en, 'Monkey Army');
   assert.equal(d.say.call.th, 'หงอคง: "เจ้าเรียกข้าแล้ว ข้ามาแล้ว ชี้เป้ามา!"'); assert.equal(d.say.end.en, 'Wukong: "That is all the hair I can spare. Call me again when you need me."');
   assert.equal(NOTICES['lamp-helper-wukong'].art, ART.icon);
   const copy = game(); copy.restore(JSON.parse(JSON.stringify(g.snapshot()))); assert.equal(L.ensureMagic(copy).unlocked.wukong, true);
@@ -67,7 +67,7 @@ test('as a helper: 3 quick hits on EACH living foe (the sum lands at once, as on
   assert.equal(helperAct(g, 'helper:move', 'wukong', false), true);
   assert.deepEqual(b.foes.map(f=>f.hp), before.map(hp=>hp-L.helperActDamage(g, 'wukong', 'move')));
   assert.deepEqual(b.dmg.foeHits.map(h=>h.id), b.foes.map(f=>f.id));
-  assert.equal(b.summon.move, 'ขนวิเศษรุมซัด'); assert.equal(b.summon.left, 2);
+  assert.equal(b.summon.move, 'กองทัพวานร'); assert.equal(b.summon.left, 2);
 });
 
 test('pictures are .webp files that exist (stand-ins copied from his own drawings until Codex draws them)', () => {

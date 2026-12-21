@@ -1,0 +1,88 @@
+{
+  "chromium": "153.0.8010.12",
+  "output": "muted",
+  "requests": [
+    "yama-en-fire-A.mp3?v=vo2",
+    "yama-en-fire-B.mp3?v=vo2",
+    "yama-en-ice-A.mp3?v=vo2",
+    "yama-en-ice-B.mp3?v=vo2",
+    "yama-en-team-name-A.mp3?v=vo2",
+    "yama-en-team-start-A.mp3?v=vo2",
+    "yama-en-team-start-B.mp3?v=vo2",
+    "yama-en-team-finish-A.mp3?v=vo2",
+    "yama-en-team-finish-B.mp3?v=vo2",
+    "yama-en-attack-A.mp3?v=vo2",
+    "yama-en-attack-B.mp3?v=vo2",
+    "yama-en-hurt-A.mp3?v=vo2",
+    "yama-en-hurt-B.mp3?v=vo2",
+    "yama-en-win-A.mp3?v=vo2",
+    "yama-en-win-B.mp3?v=vo2",
+    "yama-en-lose-A.mp3?v=vo2",
+    "yama-en-lose-B.mp3?v=vo2",
+    "skill-en-laborJudgment.mp3?v=vo2",
+    "skill-en-wukong.mp3?v=vo2",
+    "yama-th-verdict-hold.mp3?v=vo2"
+  ],
+  "events": [
+    {
+      "t": 193,
+      "name": "playing",
+      "line": "yama-en-team-name-A.mp3?v=vo2"
+    },
+    {
+      "t": 1636,
+      "name": "ended",
+      "line": "yama-en-team-name-A.mp3?v=vo2"
+    },
+    {
+      "t": 1637,
+      "name": "playing",
+      "line": "yama-en-team-start-A.mp3?v=vo2"
+    },
+    {
+      "t": 3302,
+      "name": "ended",
+      "line": "yama-en-team-start-A.mp3?v=vo2"
+    },
+    {
+      "t": 3319,
+      "name": "playing",
+      "line": "yama-en-team-finish-B.mp3?v=vo2"
+    },
+    {
+      "t": 4364,
+      "name": "ended",
+      "line": "yama-en-team-finish-B.mp3?v=vo2"
+    },
+    {
+      "t": 4369,
+      "name": "playing",
+      "line": "skill-en-laborJudgment.mp3?v=vo2"
+    },
+    {
+      "t": 5913,
+      "name": "ended",
+      "line": "skill-en-laborJudgment.mp3?v=vo2"
+    },
+    {
+      "t": 5940,
+      "name": "playing",
+      "line": "skill-en-wukong.mp3?v=vo2"
+    },
+    {
+      "t": 7208,
+      "name": "ended",
+      "line": "skill-en-wukong.mp3?v=vo2"
+    },
+    {
+      "t": 7369,
+      "name": "playing",
+      "line": "yama-th-verdict-hold.mp3?v=vo2"
+    },
+    {
+      "t": 8493,
+      "name": "ended",
+      "line": "yama-th-verdict-hold.mp3?v=vo2"
+    }
+  ]
+}
