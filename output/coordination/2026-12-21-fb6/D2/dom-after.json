@@ -1,0 +1,221 @@
+{
+  "status": [
+    "สถานะ :",
+    [
+      [
+        "",
+        "100/100",
+        "บารมี"
+      ],
+      [
+        "",
+        "40/40",
+        "พลังเวท"
+      ],
+      [
+        "img/ui/icon-coin.webp?v=dr1b1-icons",
+        "344",
+        "เบี้ยกรรม"
+      ],
+      [
+        "img/item-food.webp",
+        "80",
+        "เสบียง"
+      ],
+      [
+        "img/ui/icon-justice.webp?v=dr1b1-icons",
+        "72",
+        "ระเบียบ"
+      ],
+      [
+        "img/ui/icon-skull.webp?v=dr1b1-icons",
+        "0.0",
+        "กรรม"
+      ],
+      [
+        "img/ui/icon-book.webp?v=dr1b1-icons",
+        "0",
+        "คดีที่ปิดได้"
+      ]
+    ],
+    ""
+  ],
+  "powers": [
+    "พลัง :",
+    [
+      [
+        "img/icon-sword.webp",
+        "พลังโจมตี",
+        "17–25 · ฟาดปกติ"
+      ],
+      [
+        "img/fx-fireball-t2.webp",
+        "ลูกไฟ",
+        "46 · ลูกไฟ ×3 · ระดับควบคุมไฟ 0/4"
+      ],
+      [
+        "img/icon-fang.webp",
+        "ตวาดข่มขู่",
+        "2 นาทีต่อครั้ง · ชี้ข้อที่นำไปสู่บาปหลัก ถ้าไม่มีจะบอกตรง ๆ"
+      ],
+      [
+        "img/krajok-magic-mirror.webp?v=fb5c2",
+        "กระจกวิเศษ",
+        "0/2 · เฉลยที่ไหน ความแรง ยมทูต และข้อที่นำไปสู่บาปหลัก"
+      ]
+    ],
+    ""
+  ],
+  "bag": [
+    "กระเป๋า :",
+    [
+      [
+        "img/krajok-magic-mirror.webp?v=fb5c2",
+        "×1",
+        "กระจกวิเศษ"
+      ],
+      [
+        "img/item-blade-shard.webp",
+        "×2",
+        "เศษดาบ"
+      ]
+    ],
+    ""
+  ],
+  "crew": [
+    "ทีมยมทูต :",
+    [
+      [
+        "img/crew-taan-profile.webp",
+        "ทัณฑ์",
+        "ฟาดกระบอง 35"
+      ],
+      [
+        "img/crew-nira-profile.webp",
+        "นิรา",
+        "ระเบียบ 9 · ฟื้นระเบียบ ×1.00"
+      ],
+      [
+        "img/crew-guard-profile.webp",
+        "กุมภัณฑ์",
+        "ยามประจำโซน อยู่ในทีมเสมอ"
+      ]
+    ],
+    ""
+  ],
+  "weapons": [
+    {
+      "name": "ดาบของยมทูตน้อย",
+      "src": "img/weapons/weapon-icon-base.webp",
+      "locked": false,
+      "filter": "none",
+      "effects": [
+        "Atk 17–25"
+      ],
+      "action": "เปลี่ยนอาวุธ",
+      "compare": "Atk 10% → 0%",
+      "clr": "rgb(255, 137, 137)"
+    },
+    {
+      "name": "ดาบฟ้าฟื้น",
+      "src": "img/weapons/weapon-icon-fafuen.webp",
+      "locked": false,
+      "filter": "none",
+      "effects": [
+        "Atk +10%",
+        "Cri +3%",
+        "ผลพิเศษเกิดแล้วต้องพัก 3 เทิร์นก่อนเกิดได้อีก (โบนัสฟาดติดตัวตลอด)"
+      ],
+      "action": "✓ กำลังถือ",
+      "clr": null
+    },
+    {
+      "src": "img/weapons/weapon-icon-kusanagi.webp",
+      "locked": false,
+      "filter": "brightness(0)",
+      "effects": [],
+      "clr": null
+    },
+    {
+      "src": "img/weapons/weapon-icon-lokishade.webp",
+      "locked": false,
+      "filter": "brightness(0)",
+      "effects": [],
+      "clr": null
+    },
+    {
+      "src": "img/weapons/weapon-icon-lumen.webp",
+      "locked": false,
+      "filter": "brightness(0)",
+      "effects": [],
+      "clr": null
+    },
+    {
+      "name": "ดาบเขี้ยวทัณฑสูร",
+      "src": "img/weapons/weapon-icon-fang.webp",
+      "locked": false,
+      "filter": "none",
+      "effects": [
+        "Atk +20%",
+        "ติดไฟ 15% (เสีย 5% ของ HP สูงสุดต่อรอบของศัตรู นาน 2 รอบ · สูงสุด 8/รอบ)",
+        "ผลพิเศษเกิดแล้วต้องพัก 3 เทิร์นก่อนเกิดได้อีก (โบนัสฟาดติดตัวตลอด)"
+      ],
+      "action": "สวม",
+      "compare": "Atk 10% → 20%",
+      "clr": "rgb(135, 230, 163)"
+    },
+    {
+      "src": "img/weapons/weapon-icon-chain.webp",
+      "locked": false,
+      "filter": "brightness(0)",
+      "effects": [],
+      "clr": null
+    },
+    {
+      "src": "img/weapons/weapon-icon-cane.webp",
+      "locked": false,
+      "filter": "brightness(0)",
+      "effects": [],
+      "clr": null
+    },
+    {
+      "src": "img/weapons/weapon-icon-trojan.webp",
+      "locked": false,
+      "filter": "brightness(0)",
+      "effects": [],
+      "clr": null
+    }
+  ],
+  "shop": [
+    [
+      "H3",
+      "เสบียงสำหรับยมทูต"
+    ],
+    [
+      "H3",
+      "ขายของจากชายแดน"
+    ],
+    [
+      "BUTTON",
+      "ขาย 1"
+    ],
+    [
+      "BUTTON",
+      "ขายทั้งหมด"
+    ],
+    [
+      "H3",
+      "สินค้า"
+    ]
+  ],
+  "save": [
+    344,
+    "bag",
+    "img/z4-events/icon-patch-spare-key.webp?v=fb5s1",
+    "กุญแจสำรองของจอมโจร",
+    "ผู้มอบ · แพตช์",
+    "เก็บไว้กับตัว",
+    "กุญแจสำรองที่แพตช์ตามหามาเพื่อเปิดบัญชีที่ถูกแก้ ปลายเรืองสีเขียวมิ้นต์ เขาเลือกส่งให้ผู้ที่อ่านบัญชีจนจบ แล้วแอบสอดไว้ในกระเป๋าของยามาระหว่างต่อสู้",
+    "กุญแจสำรองของจอมโจร · แพตช์สอดกุญแจนี้ไว้ในกระเป๋ายามาระหว่างศึก เพื่อให้ผู้อ่านบัญชีจนจบเปิดบัญชีที่ถูกแก้"
+  ]
+}

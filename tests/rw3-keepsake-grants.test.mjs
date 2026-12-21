@@ -63,11 +63,10 @@ for (const [round,id] of [[3,'colPrajiad'],[5,'medusaMirror']]) test(id+' first 
   for(let n=round;n<=10;n++) states['colS'+n]='cleared';
   g.pendingReward=null;
   states.westHypnotized='cleared';
-  assert.ok(g.sellKeepsake(id));
   const before=g.coin;
   win(g,g.startColosseumReplay(round));
   assert.equal(g.coin,before);
-  assert.equal(g.keepsakes[id],'sold');
+  assert.equal(g.keepsakes[id],'bag');
   assert.equal(g.journalNotes.filter(note=>note==='keepsake.'+id+'.journal').length,1);
   const loser=createGame();
   loser.zone='west'; loser.zoneEvents.west={['colS'+round]:'pending'};

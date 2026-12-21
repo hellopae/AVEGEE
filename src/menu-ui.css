@@ -74,7 +74,8 @@ dialog.bag[open]{
 .bag-equip-art,.bag-slot-art,.bag-helper-icon{display:grid;place-items:center;position:relative;isolation:isolate;background:#1c1117;border:1px solid #d2a050}
 .bag-equip-art{aspect-ratio:1}
 .bag-equip-art>img:not(.bag-lock){width:85%;height:85%;position:absolute;object-fit:contain}
-.bag-mystery{font-size:clamp(28px,5vw,68px);font-weight:700}
+.bag-weapons .locked .bag-equip-art{grid-row:3;background:#442b36}
+.bag .bag-weapons .locked .bag-equip-art>img:not(.bag-lock){filter:brightness(0);opacity:1}
 .bag .bag-lock{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:40%;max-width:68px;height:auto;z-index:2}
 .bag .locked :is(.bag-equip-art,.bag-treasure-art,.bag-slot-art,.bag-helper-icon)>img:not(.bag-lock){opacity:.3}
 .bag .selected :is(.bag-equip-art,.bag-slot-art,.bag-helper-icon){outline:3px solid #f5ca6c;outline-offset:-3px}
@@ -100,8 +101,9 @@ dialog.bag[open]{
 .bag button.bag-helper:disabled{opacity:1}
 .bag-helper-icon{aspect-ratio:1;min-height:44px}
 .bag-helper-icon>img:not(.bag-lock){width:100%;height:100%;object-fit:contain}
-.weapon-compare{display:block!important;margin-top:7px;padding:7px 10px;border-left:2px solid var(--gold);background:#ffffff06;color:var(--menu-ink)!important;font-variant-numeric:tabular-nums}
-.weapon-compare.gain{border-color:#91d4a4}.weapon-compare.loss{border-color:#ef9b88}
+.weapon-compare{display:block!important;margin-top:7px;padding:7px 10px;border-left:2px solid var(--gold);background:#ffffff06;color:var(--menu-ink);font-variant-numeric:tabular-nums}
+.bag-weapons small.gain{color:#87e6a3;border-color:currentColor}
+.bag-weapons small.loss{color:#ff8989;border-color:currentColor}
 .menu-footer{margin-top:20px;padding-top:14px;border-top:1px solid #795538;display:flex;justify-content:flex-end;gap:8px}
 .menu-footer button{min-height:44px}
 .hero-profile{background:#100911ed;padding:20px;overflow:auto}
@@ -122,8 +124,6 @@ dialog.bag[open]{
 .hero-profile-row>img,.profile-emoji{width:44px;height:44px;flex:none}
 .hero-profile-hp{height:8px;margin-top:8px;max-width:220px}
 .hero-profile-row .profile-help{flex:none;margin-left:auto;width:36px;height:36px;min-width:36px;min-height:36px;padding:0;border-radius:50%;font-weight:700;font-size:16px;line-height:1;color:#ffe1a1;background:#3a2230;border:1px solid #8f6840;cursor:pointer}
-.hero-profile-shortcuts{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}
-.hero-profile-shortcuts button{min-height:44px;font-size:14px}
 .hero-profile-actions{top:20px;right:20px}
 .hero-profile-actions .hud-icon-btn{width:44px;height:44px}
 dialog.settings-modal[open]{width:min(500px,calc(100vw - 24px));max-width:500px;max-height:calc(100dvh - 24px);overflow:auto;border-color:var(--menu-line)}
@@ -255,20 +255,14 @@ button:is(
 /* RW3 · Yama's collection */
 .keepsake-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(5px,1vw,15px)}
 .keepsake-grid button{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:10px 5px;border:1px solid #9c7544;border-radius:12px;background:radial-gradient(ellipse at top,#583645,#21121d);color:#ffe9cd;font:600 clamp(13px,1.12vw,17px)/1.4 var(--font-sans);overflow-wrap:anywhere}
-.keepsake-grid button[aria-pressed=true],.keepsake-shop button[aria-pressed=true]{border-color:#ffdb89;box-shadow:inset 0 0 0 2px #dfa954;background-color:#6a313d}
+.keepsake-grid button[aria-pressed=true]{border-color:#ffdb89;box-shadow:inset 0 0 0 2px #dfa954;background-color:#6a313d}
 .keepsake-grid img{width:88%;max-width:140px;aspect-ratio:1;object-fit:contain}
 .keepsake-grid .locked img{filter:brightness(0)}
-.keepsake-grid .sold img{filter:grayscale(1);opacity:.32}
-.keepsake-grid small,.keepsake-detail b,.keepsake-shop [role=status]{color:#ffd291}
+.keepsake-detail b{color:#ffd291}
 .keepsake-detail{display:grid;grid-template-columns:minmax(160px,30%) 1fr;align-items:center;gap:3%;margin-top:18px;padding:clamp(15px,2vw,32px);border-block:1px solid #9c7544;background:radial-gradient(circle at 16% 50%,#573142,transparent 34%),#20111c;font:400 clamp(15px,1.3vw,20px)/1.6 var(--font-sans)}
 .keepsake-detail img{width:100%;max-width:310px;justify-self:center}
 .keepsake-detail p,.keepsake-detail h3{margin:4px 0}
 .keepsake-detail h3{margin-top:12px;color:#f3c264;font-size:1em}
-.keepsake-shop{margin-block:16px;padding:14px;border:1px solid var(--menu-line);border-radius:12px;background:#291621}
-.keepsake-shop h3,.keepsake-shop p{margin:6px 0}
-.keepsake-shop .shop-card>img{width:54px;height:54px}
-.keepsake-review{text-align:center;white-space:pre-line}
-.keepsake-review img{width:92px}
 .keepsake-notice .story-notice-text p{white-space:pre-line}
 .z1-notice.keepsake-notice .event-alert-foe{max-height:min(23vh,210px)}
 @media(max-width:900px){
@@ -281,5 +275,3 @@ button:is(
  .keepsake-detail img{display:block;width:44%;margin:auto}
 }
 .keepsake-notice p.keepsake-victory{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--menu-line);color:#ffe1a1}
-.keepsake-shop .shop-card>img{border:0;border-radius:0;object-fit:contain}
-.keepsake-shop .shop-card small,.keepsake-shop .shop-card button{font-size:14px}

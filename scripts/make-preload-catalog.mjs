@@ -23,6 +23,7 @@ const files = execFileSync('git', ['ls-files', '-z', 'img'], { encoding:'utf8' }
 for (const path of files) {
   // A local archive can move tracked files before the deletion is staged.
   if (!shipped.has(path)) continue;
+  if (path === 'img/item-mirror.webp' || path === 'img/fx-mirror.webp') continue;
   // Cover authoring master is retained for edits; the game loads the compressed WebP.
   if (path === 'img/cover-v4-full.png') continue;
   // TK1: half-body talk portraits load when a talk opens (src/talk-portraits.js), never at startup.

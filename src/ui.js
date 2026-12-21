@@ -1,5 +1,5 @@
 import { OROCHI_TEXT } from './z2b-orochi.js';
-import { keepsakeNotice, keepsakeTab, keepsakeDetail, bindKeepsakeShop } from './keepsake-ui.js';
+import { keepsakeNotice, keepsakeTab, keepsakeDetail } from './keepsake-ui.js';
 import { ultimateStyles } from './battle-ultimate.js';
 import { lotusIcon, iconize } from './emoji-safe.js';
 import { arenaMoves, contactMs } from './battle-special.js';
@@ -979,13 +979,15 @@ function drawSide() {
 function sideBody() {
   // ---- ตัวเรา ----
   if (sel.kind === 'me') {
+    const powerGlyph = p => p.k === 'mirror' ? MAGIC_MIRROR_URL : p.glyph;
     const pw = POWERS.map(p => {
+      const glyph = powerGlyph(p);
       const q = g.powerOf(p.k), ready = g.powerReady(p.k);
       const ammo = q.ammo + (p.k === 'mirror' ? g.inventory.mirror || 0 : 0);
       const state = g.powerLocked(p) ? (storyPowerHint(p) ? `ล็อก (${storyPowerHint(p)})` : `ล็อก (ขั้น ${p.lv})`)
                   : p.realtime ? (ready ? 'พร้อม — ไม่ต้องใช้ item' : `รออีก ${fmtCountdown(q.readyAt)}`)
                   : ammo <= 0 ? 'หมด' : q.cd > 0 ? `รอ ${q.cd} คดี` : `พร้อม ×${ammo}`;
-      return `<div class="row-truth">${p.glyph.startsWith('img/') ? `<img class="power-glyph" src="${p.glyph}" alt="">` : esc(p.glyph)} <b>${esc(p.name)}</b> — ${esc(p.desc)} <span style="color:var(--gold)">[${state}]</span></div>`;
+      return `<div class="row-truth">${glyph.startsWith('img/') ? `<img class="power-glyph" src="${glyph}" alt="">` : esc(glyph)} <b>${esc(p.name)}</b> — ${esc(p.desc)} <span style="color:var(--gold)">[${state}]</span></div>`;
     }).join('');
     // ข้อ L คุณเป้เจอ 25 ก.ย. 2569 (รูป 17) — แผงข้อมูลเดิมไม่บอกเลขขั้นตรง ๆ (มีแต่ชื่อขั้น) และไม่บอก
     // พลังโจมตีเลย ต่อให้เดาไม่ได้ว่าตัวเองแรงแค่ไหน — ดึงจาก BATTLE.atk ตรง ๆ (ค่าจริงที่ใช้ตอนฟาด
@@ -994,7 +996,7 @@ function sideBody() {
     // (ZONES.level) — ดึงจากข้อมูลจริงทั้งหมด ไม่พิมพ์เลขซ้ำด้วยมือ ที่ยังไม่ถึงขั้นแสดงล็อกพร้อมบอก
     // ขั้นที่ต้องใช้ตามที่คุณเป้ขอ
     const unlockRows = [
-      ...POWERS.map(p => ({ lv: p.lv, glyph: p.glyph, name: p.name, place: 'พลังไต่สวน/ต่อสู้' })),
+      ...POWERS.map(p => ({ lv: p.lv, glyph: powerGlyph(p), name: p.name, place: 'พลังไต่สวน/ต่อสู้' })),
       { lv: CREW_HELP_LV, glyph: '🤝', name: 'เรียกยมทูตช่วยในฉากต่อสู้', place: 'ฉากต่อสู้ทุกโซน' },
       ...ZONES.filter(z => z.k !== 'th').map(z => ({ lv: z.level, glyph: '🗺️', name: `ย้ายไป${z.name}`, place: z.sub })),
     ].sort((a, b) => a.lv - b.lv);
@@ -2920,7 +2922,7 @@ function arena(title, foe, hp, act, closable, fx, helper, controls = '', squad =
     if (!fx || fx.side !== side || fx.key === 'defend') return '';
     if(side==='you'&&fx.key==='health'&&fx.recipient&&fx.recipient!=='you')return '';    // L2: defending is a stance, not an attack — no slash/claw effect
     const d = FX_OF[fx.key] || FX_OF.atk;
-    return `<img class="fx" src="img/${d.img}.webp" alt=""
+    return `<img class="fx" src="${revisedImageUrl(`img/${d.img}.webp`)}" alt=""
       onerror="this.onerror=null;this.outerHTML='<span class=&quot;fx glyph&quot;>${d.glyph}</span>'">`;
   };
   const shieldAt = id => {
@@ -3957,7 +3959,7 @@ function openMerchant() {
   const offers = () => merchantStock(g.zone).filter(s => !s.needs || g.sideQuests?.[s.needs]?.done);   // QUEST-DAM-B: an offer with `needs` appears once that quest is done
   const stock0 = offers();
   const merchantGreet = greetLine({ kind: 'merchant', name: MERCHANT.name }, { merchant: { poor: g.coin < Math.min(...stock0.map(x => x.cost)), anyLocked: stock0.some(x => g.level < x.lv) } });
-  const paint = (stock, message) => {
+  const paint = () => {
     const mats = Object.entries(g.inventory || {}).filter(([k,n]) => n > 0 && ITEMS[k]?.material);
     dlg.innerHTML = `<div class="merchant-heading"><img src="img/merchant-profile.webp" alt="พ่อค้าควันทอง"><div><h2>🧳 ${esc(MERCHANT.name)}</h2><p class="hint">${esc(MERCHANT.line)} · มี ${Math.round(g.coin)} เบี้ยกรรม</p></div></div>
       ${merchantGreet}${questOwnerButtonHtml(g,'merchant')}
@@ -3966,7 +3968,6 @@ function openMerchant() {
         const d = ITEMS[k]; return `<article class="shop-card">${itemImg(k, 'class="shop-item-img"')}<span><b>${esc(itemName(k))} ×${n}</b><small>${d.sell} เบี้ยกรรมต่อชิ้น</small></span>
           <button data-sell="${k}">ขาย 1</button><button data-sell-all="${k}" class="gold">ขายทั้งหมด</button></article>`;
       }).join('') : '<div class="hint">ยังไม่มีของสนามรบในกระเป๋า</div>'}</div>
-      <section class="keepsake-shop"></section>
       <h3>สินค้า</h3><div class="market-grid">${offers().map(s => {
         const d = ITEMS[s.k], lock = g.level < s.lv, full = !!s.cap && (g.inventory[s.k] || 0) + (s.qty || 1) > s.cap;
         return `<article class="shop-card merchant-offer">${itemImg(s.k, 'class="shop-item-img"')}<span><b>${esc(itemName(s.k))}${s.qty ? ` ×${s.qty}` : ''}</b><small>${lock ? `ปลดล็อกที่ขั้น ${LEVELS[s.lv - 1].name}` : ''}${d.consumable ? ` · ${esc(itemText(s.k, 'desc'))}` : ''}${s.k === 'phoenixFeather' ? ` · ${esc(itemText(s.k, 'desc'))} · “${esc(t('item.phoenixFeather.tag'))}” · ${full ? esc(t('item.phoenixFeather.full', { n:s.cap })) : `${g.inventory[s.k] || 0}/${s.cap}`}` : ''}</small>${merchantAmounts(s.cost, merchantOwned(s.k))}</span>
@@ -3976,10 +3977,6 @@ function openMerchant() {
     dlg.querySelectorAll('[data-sell]').forEach(b => b.onclick = () => { if (g.sellMaterial(b.dataset.sell)) { sfx('coin'); paint(); refresh(); } });
     dlg.querySelectorAll('[data-sell-all]').forEach(b => b.onclick = () => { if (g.sellMaterial(b.dataset.sellAll, true)) { sfx('coin'); paint(); refresh(); } });
     dlg.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { if (g.buyMerchant(b.dataset.buy)) { sfx('coin'); paint(); refresh(); } });
-    bindKeepsakeShop(dlg.querySelector('.keepsake-shop'), g, (tab, result) => {
-      sfx('coin'); paint(tab, result); refresh();
-      dlg.querySelector('.keepsake-shop [role=status]').scrollIntoView({ block:'nearest' });
-    }, stock, message);
     bindOwnerQuestButtons(dlg);
     bindFoodSupply(dlg,paint);
   };
@@ -7171,31 +7168,27 @@ function outfitCards() {
 /** ไอคอนอาวุธ — ไฟล์ยังไม่มี = ภาพแทน (กรอบประ + glyph) · วางไฟล์ img/weapons/weapon-icon-<id>.png จริงแล้วขึ้นเอง */
 const weaponImg = (id, attrs = '') =>
   `<img src="${weaponIconSrc(id)}" alt="${esc(t(`weapon.${id}.name`))}" ${attrs} onerror="this.onerror=null;this.src='${placeholderSrc('🗡️')}'">`;
-/** การ์ดอาวุธในกระเป๋า — หน้าตาเดียวกับการ์ดชุด: ล็อก/เก็บอยู่/กำลังถือ + ปุ่มสวม·ถอด */
 function weaponCards() {
   const eq = g.weapons?.equipped || null;
-  const comparison = id => {
-    if (id === eq) return '';
+  return [null, ...Object.keys(WEAPONS)].map(id => {
+    if (id && !g.weapons?.owned?.[id]) {
+      return `<article class="bag-equipment locked" aria-hidden="true">
+        <div class="bag-equip-art"><img src="${weaponIconSrc(id)}" alt="" loading="lazy"></div>
+      </article>`;
+    }
+    const on = eq === id;
     const { current, next, delta } = weaponBonusComparison(WEAPONS, eq, id);
-    return `<small class="weapon-compare ${delta > 0 ? 'gain' : delta < 0 ? 'loss' : ''}">${esc(t('menu.bonusCompare', { current, next }))}<br>${esc(t('menu.bonusChange', { delta:delta > 0 ? `+${delta}` : delta }))}</small>`;
-  };
-  const base = `<article class="bag-equipment${eq ? '' : ' selected'}">
-    <b>${esc(t('weapon.base'))}</b><div class="bag-weapon-effects"><small>${esc(t('weapon.baseNote', { n:baseSwordAttack(b => g.normalAttack(b)) }))}</small></div>
-    <div class="bag-equip-art"><img src="${baseSwordIconSrc}" alt="" loading="lazy"></div>
-    <div class="bag-equip-actions">${comparison(null)}
-    ${eq ? `<button class="sm" data-bag-weapon="">${esc(t('weapon.unequip'))}</button>` : `<span class="bag-equipped">${esc(t('weapon.on'))}</span>`}</div></article>`;
-  const cards = Object.keys(WEAPONS).filter(id => id !== 'kusanagi' || g.weapons?.owned?.[id] || g.orochiRevealed()).map(id => {
-    const owned = !!g.weapons?.owned?.[id], on = eq === id, zone = ZONES.find(z => z.k === WEAPONS[id].zone);
-    return `<article class="bag-equipment${on ? ' selected' : ''}${owned ? '' : ' locked'}">
-      <b>${esc(t(`weapon.${id}.name`))}</b>
-      <div class="bag-weapon-effects">${owned && id === 'kusanagi' ? `<small>${esc(t('weapon.kusanagi.how'))}</small>` : ''}${weaponEffectLines(id).map(line => `<small>${esc(line)}</small>`).join('')}</div>
-      <div class="bag-equip-art">${weaponImg(id, 'loading="lazy"')}${owned ? '' : bagLock}</div>
-      <div class="bag-equip-actions">${owned ? comparison(id) : `<small>${esc(WEAPONS[id].source === 'event' ? t(`weapon.${id}.locked`) : t('weapon.locked', { zone:zone.name.replace(/^โซน/, '') }))}</small>`}
-      ${on ? `<span class="bag-equipped">${esc(t('weapon.on'))}</span>` : owned ? `<button class="sm" data-bag-weapon="${id}">${esc(t('weapon.equip'))}</button>` : ''}</div>
+    const change = delta > 0 ? 'gain' : delta < 0 ? 'loss' : '';
+    const effects = id ? weaponEffectLines(id) : [t('weapon.baseNote', { n:baseSwordAttack(b => g.normalAttack(b)) })];
+    return `<article class="bag-equipment${on ? ' selected' : ''}">
+      <b>${esc(t(id ? `weapon.${id}.name` : 'weapon.base'))}</b>
+      <div class="bag-weapon-effects">${id === 'kusanagi' ? `<small>${esc(t('weapon.kusanagi.how'))}</small>` : ''}${effects.map((line,i) => `<small class="${i === 0 ? change : ''}">${esc(line)}</small>`).join('')}</div>
+      <div class="bag-equip-art">${id ? weaponImg(id, 'loading="lazy"') : `<img src="${baseSwordIconSrc}" alt="" loading="lazy">`}</div>
+      <div class="bag-equip-actions">${on ? `<span class="bag-equipped">${esc(t('weapon.on'))}</span>` : `
+        <small class="weapon-compare ${change}">${esc(t('menu.bonusCompare', { current, next }))}</small>
+        <button class="sm" data-bag-weapon="${id || ''}">${esc(t(id ? 'weapon.equip' : 'weapon.unequip'))}</button>`}</div>
     </article>`;
   }).join('');
-  return base + cards + `<article class="bag-equipment locked"><b>${getLang() === 'en' ? 'Special weapon' : 'ดาบพิเศษ'}</b>
-    <div class="bag-weapon-effects"></div><div class="bag-equip-art bag-mystery" aria-hidden="true">?</div><div></div></article>`;
 }
 
 function bagEquipmentPreview(weapon = false) {
@@ -7563,7 +7556,6 @@ let profileSection = 'status';
 function selectProfileSection(key) {
   if (!PROFILE_SECTIONS.includes(key)) return;
   profileSection = key;
-  $('#hero-profile-bag').hidden = key === 'powers';
   heroProfile.querySelectorAll('[data-menu-tab]').forEach(button => {
     const active = button.dataset.menuTab === key;
     button.setAttribute('aria-selected', String(active)); button.tabIndex = active ? 0 : -1;
@@ -7634,7 +7626,6 @@ function closeHeroProfile() { heroProfile.hidden = true; $('#hud-avatar').focus(
 $('#hud-avatar').onclick = openHeroProfile;
 $('#hero-profile-close').onclick = closeHeroProfile;
 $('#hero-profile-pause').onclick = () => { closeHeroProfile(); openPause(); };
-$('#hero-profile-bag').onclick = () => { closeHeroProfile(); openBag(); };
 heroProfile.addEventListener('keydown', event => {
   if (event.key === 'Escape') { event.preventDefault(); closeHeroProfile(); }
   if (event.key !== 'Tab') return;

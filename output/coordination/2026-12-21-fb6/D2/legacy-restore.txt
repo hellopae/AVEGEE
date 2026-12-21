@@ -1,0 +1,4 @@
+Sale method and prices from 5ba92941
+After sale     {"coin":344,"keepsakes":{"patchKey":"sold","ryujinDew":"bag"},"journalNotes":["keepsake.patchKey.journal","keepsake.ryujinDew.journal"],"notices":[]}
+After restore  {"coin":344,"keepsakes":{"ryujinDew":"bag","patchKey":"bag"},"journalNotes":["keepsake.patchKey.journal","keepsake.ryujinDew.journal"],"notices":[]}
+Second restore {"coin":344,"keepsakes":{"ryujinDew":"bag","patchKey":"bag"},"journalNotes":["keepsake.patchKey.journal","keepsake.ryujinDew.journal"],"notices":[]}
