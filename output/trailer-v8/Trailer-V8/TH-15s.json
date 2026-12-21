@@ -1,0 +1,191 @@
+{
+  "file": "AVEGEE-V8-TH-15s.mp4",
+  "sha256": "68baaa1b516f5e4401e2353ff37e3d203405c5712812c2d7c6315c42552d9c07",
+  "ffprobe": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 1280,
+        "height": 720,
+        "pix_fmt": "yuv420p",
+        "r_frame_rate": "24/1",
+        "start_time": "0.000000",
+        "duration": "15.000000",
+        "nb_frames": "360"
+      },
+      {
+        "codec_name": "aac",
+        "sample_rate": "48000",
+        "channels": 2,
+        "r_frame_rate": "0/0",
+        "start_time": "0.000000",
+        "duration": "15.000000",
+        "nb_frames": "705"
+      }
+    ],
+    "format": {
+      "duration": "15.000000",
+      "size": "16330354"
+    }
+  },
+  "decodedFrames": 360,
+  "decodedMonoSamples": 720000,
+  "framesByType": {
+    "C": 105,
+    "G": 195,
+    "L": 60
+  },
+  "voices": [
+    {
+      "shot": "blade",
+      "file": "yama-th-attack-A.mp3",
+      "start": 6.166666666666667,
+      "end": 6.536666666666667,
+      "voiceOverBedDb": 12.45,
+      "decodedCorrelation": 0.9781
+    },
+    {
+      "shot": "movewukong",
+      "file": "skill-th-wukong.mp3",
+      "start": 8.291666666666666,
+      "end": 9.676166666666667,
+      "voiceOverBedDb": 14.75,
+      "decodedCorrelation": 0.9873
+    }
+  ],
+  "hits": {
+    "blade": [
+      156
+    ],
+    "spear": [
+      182,
+      185,
+      187
+    ],
+    "movewukong": [
+      236
+    ],
+    "col9": [
+      266
+    ],
+    "follow": [
+      287
+    ]
+  },
+  "cuts": [
+    {
+      "key": "1",
+      "start": 0,
+      "n": 60,
+      "a": 0,
+      "b": 59,
+      "label": null,
+      "v7": 0,
+      "keep": true,
+      "source": "source/Trailer-V7/AVEGEE-V7-TH-15s.mp4",
+      "cutsceneFrames": 60
+    },
+    {
+      "key": "finalkrata",
+      "start": 60,
+      "n": 25,
+      "a": 1,
+      "b": 31,
+      "label": null,
+      "v7": 1,
+      "source": "takes/th/finalkrata",
+      "cutsceneFrames": 0
+    },
+    {
+      "key": "hiketh",
+      "start": 85,
+      "n": 22,
+      "a": 17,
+      "b": 27,
+      "label": null,
+      "v7": 2,
+      "source": "takes/th/hiketh",
+      "cutsceneFrames": 0
+    },
+    {
+      "key": "weapon",
+      "start": 107,
+      "n": 36,
+      "a": 0,
+      "b": 1,
+      "label": null,
+      "v7": null,
+      "source": "takes/th/weapon",
+      "cutsceneFrames": 0
+    },
+    {
+      "key": "blade",
+      "start": 143,
+      "n": 24,
+      "a": 1,
+      "b": 18,
+      "label": null,
+      "v7": null,
+      "source": "takes/th/blade",
+      "cutsceneFrames": 0
+    },
+    {
+      "key": "spear",
+      "start": 167,
+      "n": 31,
+      "a": 18,
+      "b": 54,
+      "label": null,
+      "v7": 3,
+      "source": "takes/th/spear",
+      "cutsceneFrames": 15
+    },
+    {
+      "key": "movewukong",
+      "start": 198,
+      "n": 49,
+      "a": 7,
+      "b": 61,
+      "label": null,
+      "v7": 4,
+      "source": "takes/th/movewukong",
+      "cutsceneFrames": 25
+    },
+    {
+      "key": "col9",
+      "start": 247,
+      "n": 30,
+      "a": 30,
+      "b": 61,
+      "label": null,
+      "v7": 5,
+      "source": "takes/th/col9",
+      "cutsceneFrames": 5
+    },
+    {
+      "key": "follow",
+      "start": 277,
+      "n": 23,
+      "a": 93,
+      "b": 115,
+      "label": null,
+      "v7": 6,
+      "source": "takes/th/follow",
+      "cutsceneFrames": 0
+    },
+    {
+      "key": "end",
+      "start": 300,
+      "n": 60,
+      "a": 300,
+      "b": 359,
+      "label": null,
+      "v7": 7,
+      "keep": true,
+      "source": "source/Trailer-V7/AVEGEE-V7-TH-15s.mp4",
+      "cutsceneFrames": 0
+    }
+  ]
+}

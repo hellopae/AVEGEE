@@ -1,0 +1,6 @@
+source/
+takes/
+work/
+*.mp4
+*.log
+__pycache__/

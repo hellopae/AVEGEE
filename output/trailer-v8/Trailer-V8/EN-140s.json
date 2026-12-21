@@ -1,0 +1,888 @@
+{
+  "file": "AVEGEE-V8-EN-140s.mp4",
+  "sha256": "6a53d47304ebdf3a13bf884265971603d440f0c05b8db6a7498ad75bf6b83261",
+  "ffprobe": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 1280,
+        "height": 720,
+        "pix_fmt": "yuv420p",
+        "r_frame_rate": "24/1",
+        "start_time": "0.000000",
+        "duration": "140.000000",
+        "nb_frames": "3360"
+      },
+      {
+        "codec_name": "aac",
+        "sample_rate": "48000",
+        "channels": 2,
+        "r_frame_rate": "0/0",
+        "start_time": "0.000000",
+        "duration": "140.000000",
+        "nb_frames": "6564"
+      }
+    ],
+    "format": {
+      "duration": "140.000000",
+      "size": "145168422"
+    }
+  },
+  "decodedFrames": 3360,
+  "decodedMonoSamples": 6720000,
+  "framesByType": {
+    "C": 1269,
+    "G": 1971,
+    "L": 120
+  },
+  "voices": [
+    {
+      "shot": "punish",
+      "file": "yama-en-team-finish-B.mp3",
+      "start": 30.166666666666668,
+      "end": 31.159333333333333,
+      "voiceOverBedDb": 14.81,
+      "decodedCorrelation": 0.9872
+    },
+    {
+      "shot": "punish",
+      "file": "yama-en-team-finish-A.mp3",
+      "start": 31.291666666666668,
+      "end": 32.4933125,
+      "voiceOverBedDb": 14.42,
+      "decodedCorrelation": 0.9856
+    },
+    {
+      "shot": "blade",
+      "file": "yama-en-attack-A.mp3",
+      "start": 69.625,
+      "end": 70.22583333333333,
+      "voiceOverBedDb": 9.01,
+      "decodedCorrelation": 0.9508
+    },
+    {
+      "shot": "fire",
+      "file": "yama-en-fire-A.mp3",
+      "start": 70.83333333333333,
+      "end": 72.4790625,
+      "voiceOverBedDb": 14.05,
+      "decodedCorrelation": 0.9854
+    },
+    {
+      "shot": "teamth",
+      "file": "skill-en-copperInferno.mp3",
+      "start": 77.20833333333333,
+      "end": 78.8018125,
+      "voiceOverBedDb": 14.76,
+      "decodedCorrelation": 0.9886
+    },
+    {
+      "shot": "movehanuman",
+      "file": "skill-en-hanuman.mp3",
+      "start": 101.29166666666667,
+      "end": 102.85902083333333,
+      "voiceOverBedDb": 14.1,
+      "decodedCorrelation": 0.9858
+    },
+    {
+      "shot": "movewukong",
+      "file": "skill-en-wukong.mp3",
+      "start": 103.79166666666667,
+      "end": 104.9933125,
+      "voiceOverBedDb": 14.26,
+      "decodedCorrelation": 0.9862
+    },
+    {
+      "shot": "movemusashi",
+      "file": "skill-en-musashi.mp3",
+      "start": 106.45833333333333,
+      "end": 108.28691666666667,
+      "voiceOverBedDb": 14.31,
+      "decodedCorrelation": 0.9856
+    },
+    {
+      "shot": "combo",
+      "file": "yama-en-team-name-A.mp3",
+      "start": 124.16666666666667,
+      "end": 125.55116666666666,
+      "voiceOverBedDb": 13.75,
+      "decodedCorrelation": 0.984
+    },
+    {
+      "shot": "combo",
+      "file": "yama-en-team-start-A.mp3",
+      "start": 125.95833333333333,
+      "end": 127.5779375,
+      "voiceOverBedDb": 14.58,
+      "decodedCorrelation": 0.986
+    },
+    {
+      "shot": "follow",
+      "file": "yama-en-team-finish-B.mp3",
+      "start": 132.29166666666666,
+      "end": 133.28433333333334,
+      "voiceOverBedDb": 15.73,
+      "decodedCorrelation": 0.9911
+    }
+  ],
+  "hits": {
+    "blade": [
+      1681
+    ],
+    "fire": [
+      1738
+    ],
+    "flameCharge": [
+      1832
+    ],
+    "teamth": [
+      1891
+    ],
+    "teamasia": [
+      1940
+    ],
+    "teamwest": [
+      1994
+    ],
+    "teamcyberhell": [
+      2050
+    ],
+    "spear": [
+      2099,
+      2102,
+      2105
+    ],
+    "guardth": [
+      2160
+    ],
+    "guardasia": [
+      2217
+    ],
+    "guardwest": [
+      2269
+    ],
+    "guardcyberhell": [
+      2321
+    ],
+    "movehanuman": [
+      2475
+    ],
+    "movewukong": [
+      2537
+    ],
+    "movemusashi": [
+      2602
+    ],
+    "col4": [
+      2708
+    ],
+    "col5": [
+      2755
+    ],
+    "col7": [
+      2813
+    ],
+    "col8": [
+      2861
+    ],
+    "col9": [
+      2916
+    ],
+    "col10": [
+      2965
+    ],
+    "combo": [
+      3012,
+      3040,
+      3068,
+      3096,
+      3124,
+      3152
+    ],
+    "follow": [
+      3220
+    ]
+  },
+  "cuts": [
+    {
+      "key": "1",
+      "start": 0,
+      "n": 120,
+      "a": 0,
+      "b": 119,
+      "label": null,
+      "v7": 0,
+      "keep": true,
+      "source": "source/Trailer-V7/AVEGEE-V7-EN-140s.mp4",
+      "cutsceneFrames": 120
+    },
+    {
+      "key": "2",
+      "start": 120,
+      "n": 144,
+      "a": 120,
+      "b": 263,
+      "label": null,
+      "v7": 1,
+      "keep": true,
+      "source": "source/Trailer-V7/AVEGEE-V7-EN-140s.mp4",
+      "cutsceneFrames": 144
+    },
+    {
+      "key": "3",
+      "start": 264,
+      "n": 96,
+      "a": 264,
+      "b": 359,
+      "label": null,
+      "v7": 2,
+      "keep": true,
+      "source": "source/Trailer-V7/AVEGEE-V7-EN-140s.mp4",
+      "cutsceneFrames": 96
+    },
+    {
+      "key": "intro-panel-03-v2",
+      "start": 360,
+      "n": 90,
+      "a": 360,
+      "b": 449,
+      "label": null,
+      "v7": 3,
+      "keep": true,
+      "source": "source/Trailer-V7/AVEGEE-V7-EN-140s.mp4",
+      "cutsceneFrames": 90
+    },
+    {
+      "key": "hearing",
+      "start": 450,
+      "n": 40,
+      "a": 0,
+      "b": 17,
+      "label": 6,
+      "v7": 4,
+      "source": "takes/en/hearing",
+      "cutsceneFrames": 0
+    },
+    {
+      "key": "hearing",
+      "start": 490,
+      "n": 40,
+      "a": 18,
+      "b": 35,
+      "label": 7,
+      "v7": 5,
+      "source": "takes/en/hearing",
+      "cutsceneFrames": 0
+    },
+    {
+      "key": "caseth",
+      "start": 530,
+      "n": 36,
+      "a": 0,
+      "b": 16,
+      "label": 101,
+      "v7": 6,
+      "source": "takes/en/caseth",
+      "cutsceneFrames": 0
+    },
+    {
+      "key": "caseasia",
+      "start": 566,
+      "n": 36,
+      "a": 0,
+      "b": 16,
+      "label": 102,
+      "v7": 7,
+      "source": "takes/en/caseasia",
+      "cutsceneFrames": 0
+    },
+    {
+      "key": "casewest",
+      "start": 602,
+      "n": 36,
+      "a": 0,
+      "b": 16,
+      "label": 103,
+      "v7": 8,
+      "source": "takes/en/casewest",
+      "cutsceneFrames": 0
+    },
+    {
+      "key": "casecyberhell",
+      "start": 638,
+      "n": 36,
+      "a": 0,
+      "b": 16,
+      "label": 104,
+      "v7": 9,
+      "source": "takes/en/casecyberhell",
+      "cutsceneFrames": 0
+    },
+    {
+      "key": "select",
+      "start": 674,
+      "n": 36,
+      "a": 2,
+      "b": 17,
+      "label": 8,
+      "v7": 10,
+      "source": "takes/en/select",
+      "cutsceneFrames": 0
+    },
+    {
+      "key": "select",
+      "start": 710,
+      "n": 36,
+      "a": 19,
+      "b": 35,
+      "label": 9,
+      "v7": 11,
+      "source": "takes/en/select",
+      "cutsceneFrames": 0
+    },
+    {
+      "key": "punish",
+      "start": 746,
+      "n": 60,
+      "a": 0,
+      "b": 0,
+      "label": null,
+      "v7": null,
+      "source": "takes/en/punish",
+      "cutsceneFrames": 60
+    },
+    {
+      "key": "finalkrata",
+      "start": 806,
+      "n": 44,
+      "a": 0,
+      "b": 34,
+      "label": 107,
+      "v7": 12,
+      "source": "takes/th/finalkrata",
+      "cutsceneFrames": 0
+    },
+    {
+      "key": "finallokan",
+      "start": 850,
+      "n": 44,
+      "a": 0,
+      "b": 34,
+      "label": 108,
+      "v7": 13,
+      "source": "takes/th/finallokan",
+      "cutsceneFrames": 0
+    },
+    {
+      "key": "finalngiw",
+      "start": 894,
+      "n": 44,
+      "a": 0,
+      "b": 34,
+      "label": null,
+      "v7": null,
+      "source": "takes/th/finalngiw",
+      "cutsceneFrames": 0
+    },
+    {
+      "key": "beam",
+      "start": 938,
+      "n": 44,
+      "a": 0,
+      "b": 39,
+      "label": null,
+      "v7": null,
+      "source": "takes/th/beam",
+      "cutsceneFrames": 0
+    },
+    {
+      "key": "townth",
+      "start": 982,
+      "n": 36,
+      "a": 8,
+      "b": 24,
+      "label": 10,
+      "v7": 14,
+      "source": "takes/th/townth",
+      "cutsceneFrames": 0
+    },
+    {
+      "key": "townasia",
+      "start": 1018,
+      "n": 36,
+      "a": 8,
+      "b": 24,
+      "label": 11,
+      "v7": 15,
+      "source": "takes/th/townasia",
+      "cutsceneFrames": 0
+    },
+    {
+      "key": "townwest",
+      "start": 1054,
+      "n": 36,
+      "a": 8,
+      "b": 24,
+      "label": 12,
+      "v7": 16,
+      "source": "takes/th/townwest",
+      "cutsceneFrames": 0
+    },
+    {
+      "key": "towncyberhell",
+      "start": 1090,
+      "n": 36,
+      "a": 8,
+      "b": 24,
+      "label": 13,
+      "v7": 17,
+      "source": "takes/th/towncyberhell",
+      "cutsceneFrames": 0
+    },
+    {
+      "key": "talkdam",
+      "start": 1126,
+      "n": 48,
+      "a": 0,
+      "b": 13,
+      "label": null,
+      "v7": null,
+      "source": "takes/en/talkdam",
+      "cutsceneFrames": 0
+    },
+    {
+      "key": "questdam",
+      "start": 1174,
+      "n": 48,
+      "a": 0,
+      "b": 1,
+      "label": null,
+      "v7": null,
+      "source": "takes/en/questdam",
+      "cutsceneFrames": 0
+    },
+    {
+      "key": "questnira",
+      "start": 1222,
+      "n": 48,
+      "a": 0,
+      "b": 1,
+      "label": null,
+      "v7": null,
+      "source": "takes/en/questnira",
+      "cutsceneFrames": 0
+    },
+    {
+      "key": "minilan",
+      "start": 1270,
+      "n": 44,
+      "a": 0,
+      "b": 31,
+      "label": null,
+      "v7": null,
+      "source": "takes/th/minilan",
+      "cutsceneFrames": 0
+    },
+    {
+      "key": "minifire",
+      "start": 1314,
+      "n": 48,
+      "a": 0,
+      "b": 35,
+      "label": null,
+      "v7": null,
+      "source": "takes/th/minifire",
+      "cutsceneFrames": 0
+    },
+    {
+      "key": "profile",
+      "start": 1362,
+      "n": 30,
+      "a": 0,
+      "b": 0,
+      "label": null,
+      "v7": null,
+      "source": "takes/en/profile",
+      "cutsceneFrames": 0
+    },
+    {
+      "key": "outfit",
+      "start": 1392,
+      "n": 60,
+      "a": 0,
+      "b": 1,
+      "label": null,
+      "v7": null,
+      "source": "takes/en/outfit",
+      "cutsceneFrames": 0
+    },
+    {
+      "key": "dressed",
+      "start": 1452,
+      "n": 40,
+      "a": 2,
+      "b": 23,
+      "label": null,
+      "v7": null,
+      "source": "takes/en/dressed",
+      "cutsceneFrames": 0
+    },
+    {
+      "key": "hiketh",
+      "start": 1492,
+      "n": 36,
+      "a": 17,
+      "b": 27,
+      "label": 14,
+      "v7": 18,
+      "source": "takes/th/hiketh",
+      "cutsceneFrames": 0
+    },
+    {
+      "key": "hikeasia",
+      "start": 1528,
+      "n": 36,
+      "a": 9,
+      "b": 27,
+      "label": 15,
+      "v7": 19,
+      "source": "takes/th/hikeasia",
+      "cutsceneFrames": 0
+    },
+    {
+      "key": "hikewest",
+      "start": 1564,
+      "n": 36,
+      "a": 9,
+      "b": 27,
+      "label": 16,
+      "v7": 20,
+      "source": "takes/th/hikewest",
+      "cutsceneFrames": 0
+    },
+    {
+      "key": "weapon",
+      "start": 1600,
+      "n": 60,
+      "a": 0,
+      "b": 1,
+      "label": null,
+      "v7": null,
+      "source": "takes/en/weapon",
+      "cutsceneFrames": 0
+    },
+    {
+      "key": "blade",
+      "start": 1660,
+      "n": 40,
+      "a": 0,
+      "b": 20,
+      "label": null,
+      "v7": null,
+      "source": "takes/th/blade",
+      "cutsceneFrames": 0
+    },
+    {
+      "key": "fire",
+      "start": 1700,
+      "n": 54,
+      "a": 1,
+      "b": 56,
+      "label": null,
+      "v7": null,
+      "source": "takes/th/fire",
+      "cutsceneFrames": 29
+    },
+    {
+      "key": "EV16",
+      "start": 1754,
+      "n": 36,
+      "a": 0,
+      "b": 0,
+      "label": null,
+      "v7": null,
+      "source": "../../img/story-th-04.webp",
+      "cutsceneFrames": 36
+    },
+    {
+      "key": "flameCharge",
+      "start": 1790,
+      "n": 58,
+      "a": 4,
+      "b": 64,
+      "label": null,
+      "v7": null,
+      "source": "takes/th/flameCharge",
+      "cutsceneFrames": 29
+    },
+    {
+      "key": "teamth",
+      "start": 1848,
+      "n": 54,
+      "a": 4,
+      "b": 63,
+      "label": 109,
+      "v7": 21,
+      "source": "takes/en/teamth",
+      "cutsceneFrames": 19
+    },
+    {
+      "key": "teamasia",
+      "start": 1902,
+      "n": 54,
+      "a": 4,
+      "b": 63,
+      "label": null,
+      "v7": 22,
+      "source": "takes/en/teamasia",
+      "cutsceneFrames": 15
+    },
+    {
+      "key": "teamwest",
+      "start": 1956,
+      "n": 54,
+      "a": 4,
+      "b": 63,
+      "label": null,
+      "v7": 23,
+      "source": "takes/en/teamwest",
+      "cutsceneFrames": 15
+    },
+    {
+      "key": "teamcyberhell",
+      "start": 2010,
+      "n": 54,
+      "a": 4,
+      "b": 63,
+      "label": null,
+      "v7": 24,
+      "source": "takes/en/teamcyberhell",
+      "cutsceneFrames": 18
+    },
+    {
+      "key": "spear",
+      "start": 2064,
+      "n": 60,
+      "a": 2,
+      "b": 59,
+      "label": 105,
+      "v7": 25,
+      "source": "takes/th/spear",
+      "cutsceneFrames": 32
+    },
+    {
+      "key": "guardth",
+      "start": 2124,
+      "n": 52,
+      "a": 4,
+      "b": 59,
+      "label": 18,
+      "v7": 26,
+      "source": "takes/th/guardth",
+      "cutsceneFrames": 25
+    },
+    {
+      "key": "guardasia",
+      "start": 2176,
+      "n": 52,
+      "a": 4,
+      "b": 59,
+      "label": 19,
+      "v7": 27,
+      "source": "takes/th/guardasia",
+      "cutsceneFrames": 29
+    },
+    {
+      "key": "guardwest",
+      "start": 2228,
+      "n": 52,
+      "a": 4,
+      "b": 59,
+      "label": 20,
+      "v7": 28,
+      "source": "takes/th/guardwest",
+      "cutsceneFrames": 29
+    },
+    {
+      "key": "guardcyberhell",
+      "start": 2280,
+      "n": 52,
+      "a": 4,
+      "b": 59,
+      "label": 21,
+      "v7": 29,
+      "source": "takes/th/guardcyberhell",
+      "cutsceneFrames": 29
+    },
+    {
+      "key": "lampV2",
+      "start": 2332,
+      "n": 60,
+      "a": 2160,
+      "b": 2219,
+      "label": null,
+      "v7": 30,
+      "keep": true,
+      "source": "source/Trailer-V7/AVEGEE-V7-EN-140s.mp4",
+      "cutsceneFrames": 60
+    },
+    {
+      "key": "EV2",
+      "start": 2392,
+      "n": 36,
+      "a": 0,
+      "b": 0,
+      "label": null,
+      "v7": null,
+      "source": "../../img/z1-events/cut-sita-phantom-ledger-th.webp",
+      "cutsceneFrames": 36
+    },
+    {
+      "key": "movehanuman",
+      "start": 2428,
+      "n": 62,
+      "a": 4,
+      "b": 64,
+      "label": 23,
+      "v7": 31,
+      "source": "takes/en/movehanuman",
+      "cutsceneFrames": 32
+    },
+    {
+      "key": "movewukong",
+      "start": 2490,
+      "n": 62,
+      "a": 4,
+      "b": 64,
+      "label": 25,
+      "v7": 32,
+      "source": "takes/en/movewukong",
+      "cutsceneFrames": 32
+    },
+    {
+      "key": "movemusashi",
+      "start": 2552,
+      "n": 62,
+      "a": 4,
+      "b": 64,
+      "label": 27,
+      "v7": 33,
+      "source": "takes/en/movemusashi",
+      "cutsceneFrames": 32
+    },
+    {
+      "key": "z4-events/cut-col-gate",
+      "start": 2614,
+      "n": 60,
+      "a": 2490,
+      "b": 2549,
+      "label": null,
+      "v7": 34,
+      "keep": true,
+      "source": "source/Trailer-V7/AVEGEE-V7-EN-140s.mp4",
+      "cutsceneFrames": 60
+    },
+    {
+      "key": "col4",
+      "start": 2674,
+      "n": 51,
+      "a": 6,
+      "b": 64,
+      "label": 30,
+      "v7": 35,
+      "source": "takes/th/col4",
+      "cutsceneFrames": 25
+    },
+    {
+      "key": "col5",
+      "start": 2725,
+      "n": 51,
+      "a": 6,
+      "b": 64,
+      "label": 31,
+      "v7": 36,
+      "source": "takes/th/col5",
+      "cutsceneFrames": 25
+    },
+    {
+      "key": "col7",
+      "start": 2776,
+      "n": 51,
+      "a": 6,
+      "b": 64,
+      "label": 32,
+      "v7": 37,
+      "source": "takes/th/col7",
+      "cutsceneFrames": 25
+    },
+    {
+      "key": "col8",
+      "start": 2827,
+      "n": 51,
+      "a": 6,
+      "b": 64,
+      "label": 33,
+      "v7": 38,
+      "source": "takes/th/col8",
+      "cutsceneFrames": 25
+    },
+    {
+      "key": "col9",
+      "start": 2878,
+      "n": 51,
+      "a": 6,
+      "b": 64,
+      "label": 34,
+      "v7": 39,
+      "source": "takes/th/col9",
+      "cutsceneFrames": 25
+    },
+    {
+      "key": "col10",
+      "start": 2929,
+      "n": 51,
+      "a": 6,
+      "b": 64,
+      "label": 35,
+      "v7": 40,
+      "source": "takes/th/col10",
+      "cutsceneFrames": 25
+    },
+    {
+      "key": "combo",
+      "start": 2980,
+      "n": 194,
+      "a": 3,
+      "b": 238,
+      "label": null,
+      "v7": 41,
+      "source": "takes/en/combo",
+      "cutsceneFrames": 16
+    },
+    {
+      "key": "follow",
+      "start": 3174,
+      "n": 66,
+      "a": 57,
+      "b": 122,
+      "label": null,
+      "v7": 41,
+      "source": "takes/th/follow",
+      "cutsceneFrames": 36
+    },
+    {
+      "key": "end",
+      "start": 3240,
+      "n": 120,
+      "a": 3240,
+      "b": 3359,
+      "label": null,
+      "v7": 42,
+      "keep": true,
+      "source": "source/Trailer-V7/AVEGEE-V7-EN-140s.mp4",
+      "cutsceneFrames": 0
+    }
+  ]
+}

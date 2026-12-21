@@ -1,0 +1,10 @@
+window.filmSetup=(g,z)=>{
+ g.zone=z;syncFrontierPos(z);g.outfit=z;g.outfitsOwned=[z];g.coin=11889;g.hp=g.hpMax=180
+ g.stations=['sala','krata','tarang','ngiw','dab','lan','lokan','krajok','sawan','tea'].map(k=>mkStation(k)).filter(s=>s.def)
+ g.crew=['nira','taan','plerng','boon','dam','kan'].map(k=>mkCrew(CREW.find(d=>d.k===k),z))
+ g.guard=actorFromLegacy({x:GUARD_POST[0],y:GUARD_POST[1]},z,'guard');syncRoster(g)
+ g.party.members=g.crew.slice(0,3).map(c=>c.id)
+ g.player.x=SPOTS.bench.x;g.player.y=SPOTS.bench.y
+ g.zoneCases[z]=30;g.zoneEvents[z]={};g.courtArrivals=[];g.courtClosed=true;g.save=()=>true
+}
+window.clearUnlocks=()=>{G.syncDiscoveries();while(G.discoveryQueue.length)G.acknowledgeDiscovery(G.discoveryQueue[0])}
