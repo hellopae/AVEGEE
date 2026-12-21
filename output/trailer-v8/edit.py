@@ -2,14 +2,21 @@
 from paths import *
 import json
 zones=['th','asia','west','cyberhell']
-old={d:json.loads((HERE/f'source/Trailer-V7/cut-list-{d}s.json').read_text()) for d in (15,140)}
+old={d:json.loads((HERE/f'source/Trailer-V7/cut-list-{d}s.json').read_text()) for d in (15,140) if (HERE/f"source/Trailer-V7/cut-list-{d}s.json").exists()}
 def edit(d):
  seq=[]
  def add(key,n,a=0,b=None,k=None,ref=None):
   t=sum(x['n'] for x in seq)
   seq.append(dict(key=key,start=t,n=n,a=a,b=a if b is None else b,label=k,v7=ref))
  def keep(i):
-  r=old[d][i]
+  if d not in old:
+   # V7 inserts referenced by the TV8 edit reports at 48f5b62f.
+   key,start,n=({0:('1',0,60),7:('end',300,60)} if d==15 else {
+    0:('1',0,120),1:('2',120,144),2:('3',264,96),3:('intro-panel-03-v2',360,90),
+    30:('lampV2',2160,60),34:('z4-events/cut-col-gate',2490,60),42:('end',3240,120)
+   })[i]
+   r=dict(name=key,startFrame=start,frames=n)
+  else:r=old[d][i]
   add(r['name'],r['frames'],r['startFrame'],r['startFrame']+r['frames']-1,ref=i)
   seq[-1]['keep']=True
  if d==15:

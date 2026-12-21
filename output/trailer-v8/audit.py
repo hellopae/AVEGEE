@@ -23,8 +23,16 @@ for lang in ('TH','EN'):
   assert info['framesByType']['G']>pos/2
   assert not any(x in str(info).lower() for x in ('orochi','susano','kusanagi','verdict-hold','verdict-skip'))
   assert all(v['decodedCorrelation']>.88 and f'-{lang.lower()}-' in v['file'] for v in info['voices'])
-  with Image.open(OUT/f'compare-{lang}-{d}s.jpg') as pic:pic.verify()
-  print(name,'digest, timing, voices and contact sheet verified')
+  v=info['ffprobe']['streams'][0]
+  assert (v['width'],v['height'],v['r_frame_rate'])==(1920,1080,'24/1')
+  assert all(r['source']==f"takes/{lang.lower()}/{r['key']}" for r in seq if not r.get('keep') and r['key'] not in ('EV2','EV16'))
+  assert info['framesByType']['G']==(195 if d==15 else 1971 if lang=='EN' else 1976)
+  if lang=='EN':
+   assert all(r['checkedTextFrames']>0 for r in seq if r['source'].startswith('takes/'))
+   with Image.open(OUT/f'contact-EN-{d}s.jpg') as pic:
+    assert pic.size==(3200,390*(d//5))
+    pic.verify()
+  print(name,'digest, timing, voices and take paths verified')
   if d==15:continue
   shots={r['key']:r for r in seq}
   assert set('profile outfit dressed weapon blade talkdam questdam questnira minilan minifire fire flameCharge beam finalngiw EV2 EV16 punish combo follow'.split())<=shots.keys()

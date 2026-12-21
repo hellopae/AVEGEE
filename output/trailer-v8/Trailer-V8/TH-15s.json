@@ -1,14 +1,23 @@
 {
   "file": "AVEGEE-V8-TH-15s.mp4",
-  "sha256": "68baaa1b516f5e4401e2353ff37e3d203405c5712812c2d7c6315c42552d9c07",
+  "capture": {
+    "viewport": [
+      1920,
+      1080
+    ],
+    "deviceScaleFactor": 1,
+    "language": "th"
+  },
+  "scoreSource": "game music with reconstructed opening and ending",
+  "sha256": "2904d1088a2189d16eb319b24bbcaef53a67536b9ae261d1efd9350c1b6c4e8d",
   "ffprobe": {
     "programs": [],
     "stream_groups": [],
     "streams": [
       {
         "codec_name": "h264",
-        "width": 1280,
-        "height": 720,
+        "width": 1920,
+        "height": 1080,
         "pix_fmt": "yuv420p",
         "r_frame_rate": "24/1",
         "start_time": "0.000000",
@@ -27,7 +36,7 @@
     ],
     "format": {
       "duration": "15.000000",
-      "size": "16330354"
+      "size": "26145397"
     }
   },
   "decodedFrames": 360,
@@ -84,8 +93,9 @@
       "label": null,
       "v7": 0,
       "keep": true,
-      "source": "source/Trailer-V7/AVEGEE-V7-TH-15s.mp4",
-      "cutsceneFrames": 60
+      "source": "../../img/cover-v4.webp",
+      "cutsceneFrames": 60,
+      "rebuilt": true
     },
     {
       "key": "finalkrata",
@@ -129,6 +139,23 @@
       "label": null,
       "v7": null,
       "source": "takes/th/blade",
+      "anchors": [
+        [
+          0,
+          1
+        ],
+        [
+          13,
+          11
+        ],
+        [
+          23,
+          18
+        ]
+      ],
+      "impacts": [
+        13
+      ],
       "cutsceneFrames": 0
     },
     {
@@ -140,6 +167,37 @@
       "label": null,
       "v7": 3,
       "source": "takes/th/spear",
+      "anchors": [
+        [
+          0,
+          18
+        ],
+        [
+          14,
+          32
+        ],
+        [
+          15,
+          33
+        ],
+        [
+          18,
+          39
+        ],
+        [
+          20,
+          42
+        ],
+        [
+          30,
+          54
+        ]
+      ],
+      "impacts": [
+        15,
+        18,
+        20
+      ],
       "cutsceneFrames": 15
     },
     {
@@ -151,6 +209,31 @@
       "label": null,
       "v7": 4,
       "source": "takes/th/movewukong",
+      "anchors": [
+        [
+          0,
+          7
+        ],
+        [
+          24,
+          32
+        ],
+        [
+          25,
+          33
+        ],
+        [
+          38,
+          48
+        ],
+        [
+          48,
+          61
+        ]
+      ],
+      "impacts": [
+        38
+      ],
       "cutsceneFrames": 25
     },
     {
@@ -162,17 +245,59 @@
       "label": null,
       "v7": 5,
       "source": "takes/th/col9",
+      "anchors": [
+        [
+          0,
+          30
+        ],
+        [
+          4,
+          34
+        ],
+        [
+          5,
+          35
+        ],
+        [
+          19,
+          50
+        ],
+        [
+          29,
+          61
+        ]
+      ],
+      "impacts": [
+        19
+      ],
       "cutsceneFrames": 5
     },
     {
       "key": "follow",
       "start": 277,
       "n": 23,
-      "a": 93,
-      "b": 115,
+      "a": 83,
+      "b": 105,
       "label": null,
       "v7": 6,
       "source": "takes/th/follow",
+      "anchors": [
+        [
+          0,
+          83
+        ],
+        [
+          10,
+          93
+        ],
+        [
+          22,
+          105
+        ]
+      ],
+      "impacts": [
+        10
+      ],
       "cutsceneFrames": 0
     },
     {
@@ -184,8 +309,9 @@
       "label": null,
       "v7": 7,
       "keep": true,
-      "source": "source/Trailer-V7/AVEGEE-V7-TH-15s.mp4",
-      "cutsceneFrames": 0
+      "source": "../../img/ui/logo-th.webp",
+      "cutsceneFrames": 0,
+      "rebuilt": true
     }
   ]
 }

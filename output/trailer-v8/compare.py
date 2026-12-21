@@ -59,6 +59,29 @@ def create(lang,d):
    draw.text((x+W/2,y+H/2),'NEW IN V8',font=font(19,True),anchor='mm',fill=teal)
   bg.paste(b[j],(x+W+7,y))
  bg.save(OUT/f'compare-{lang}-{d}s.jpg',quality=91)
+def contact(d):
+ # Sample at exact whole seconds in the decoded EN release, including inserts.
+ movie=OUT/f'AVEGEE-V8-EN-{d}s.mp4'
+ w,h,cols=640,360,5
+ cmd=['ffmpeg','-v','error','-xerror','-threads','4','-i',movie,
+      '-filter_threads','2','-vf',f'select=not(mod(n\\,24)),scale={w}:{h}:flags=lanczos',
+      '-fps_mode','passthrough','-pix_fmt','rgb24','-f','rawvideo','-']
+ sheet=Image.new('RGB',(cols*w,(h+30)*math.ceil(d/cols)),'#14121b')
+ draw=ImageDraw.Draw(sheet)
+ face=font(17,True)
+ with sp.Popen(cmd,stdout=sp.PIPE) as dec:
+  for t in range(d):
+   tile=Image.frombytes('RGB',(w,h),dec.stdout.read(w*h*3))
+   x,y=t%cols*w,t//cols*(h+30)
+   draw.text((x+10,y+5),f'EN   {d}s      {t//60:02}:{t%60:02}      frame {24*t}',font=face,fill='#ffce86')
+   sheet.paste(tile,(x,y+30))
+  assert not dec.stdout.read(1) and not dec.wait()
+ sheet.save(OUT/f'contact-EN-{d}s.jpg',quality=93,subsampling=0)
+ print(movie.name,d,'samples',flush=True)
+
 if __name__=='__main__':
+ from edit import old
  for d in (15,140):
-  for lang in ['TH','EN']:create(lang,d)
+  contact(d)
+  if d in old:
+   for lang in ['TH','EN']:create(lang,d)

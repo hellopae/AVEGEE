@@ -16,8 +16,8 @@ print(ROOT)
 sv=h.ThreadingHTTPServer(('127.0.0.1',0),Handler)
 threading.Thread(target=sv.serve_forever,daemon=True).start()
 pw=sync_playwright().start()
-b=pw.chromium.launch(executable_path=str(HERE/'source/tmp/browser/chrome-headless-shell'),args=['--single-process','--no-zygote','--disable-gpu','--disable-background-timer-throttling','--disable-dev-shm-usage'])
-p=b.new_page(viewport={'width':1280,'height':720})
+b=pw.chromium.launch(executable_path=BROWSER,args=['--single-process','--no-zygote','--disable-gpu','--disable-background-timer-throttling','--disable-dev-shm-usage'])
+p=b.new_page(viewport={'width':1920,'height':1080},device_scale_factor=1)
 p.on('pageerror',lambda e:print(str(e)[:130]))
 zone=sys.argv[1] if len(sys.argv)>1 else "th"
 def game(url):
@@ -32,6 +32,9 @@ def game(url):
 lang=os.getenv('LANGUAGE8','th')
 assert lang in ('en','th')
 p.add_init_script("localStorage.setItem('avegee.lang','"+lang+"')")
+if lang=='en':p.add_init_script(path='english.js')
+if sys.argv[0].endswith('cases.py'):
+ p.add_init_script("let seed8=41; Math.random=()=>((seed8=Math.imul(1664525,seed8)+1013904223>>>0)/4294967296)")
 p.goto('http://127.0.0.1:%d/index.html'%sv.server_port,wait_until='domcontentloaded')
 ev=p.evaluate
 p.wait_for_function('!!window.G')
@@ -45,6 +48,10 @@ cdp=p.context.new_cdp_session(p)
 def snap(name,i):
  name="takes/"+lang+"/"+name
  Path(name).mkdir(parents=True,exist_ok=True)
+ assert ev('[innerWidth,innerHeight,devicePixelRatio,document.documentElement.lang]')==[1920,1080,1,lang]
+ if lang=='en':
+  words=ev('localizeFrame()')
+  with open('work/'+Path(name).name+'.jsonl','a' if i else 'w') as out: print(json.dumps(words,ensure_ascii=False),file=out)
  data=cdp.send("Page.captureScreenshot",{"format":"jpeg","quality":93,"optimizeForSpeed":True})
  Path(f'{name}/{i:03}.jpg').write_bytes(base64.b64decode(data['data']))
 ev(Path('bounds.js').read_text())
@@ -54,6 +61,8 @@ step(50)
 def rec(name,n,events={},fps=24):
  stats=[]
  ev("""()=>{window.contacts=[];const c=window.__camera; if(c && typeof c.hitStop==='function'){const original=c.hitStop;c.hitStop=function(...args){contacts.push([performance.now(),...args]);return original.apply(this,args)}}}""")
+ # Do not capture the hold after each attack or the unused mirror setup.
+ last={'blade':20,'spear':59,'fire':56,'flameCharge':64,'combo':265,'finalkrajok':-1,'follow':145}
  for i in range(n):
   if i in events:ev(events[i]);p.wait_for_timeout(220)
   step(round((i+1)*1000/fps)-round(i*1000/fps))
@@ -64,6 +73,6 @@ def rec(name,n,events={},fps=24):
   if name in ('teamwest','guardasia','guardfixed','teamcyberhell','guardcyberhell'):
    sel='guard' if name.startswith('guard') else 'dam' if name=='teamwest' else 'kan'
    stats[-1]['actors']=ev('''k=>[bounds('.combat-arena [data-crew-pick="'+k+'"]'),bounds('.combat-arena .fig.foe'),G.battle.selectedFoeId,G.battle.dmg?.foeId]''',sel)
-  snap(name,i)
+  if i<=last.get(name,64 if name.startswith(('guard','team','col','move')) else n):snap(name,i)
   if i%12==0:print(name,i,stats[-1],flush=True)
  (Path('takes')/lang/name/'log.json').write_text(json.dumps(stats,ensure_ascii=False,indent=1))

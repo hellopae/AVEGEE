@@ -7,9 +7,21 @@ def pcm(path,channels=1,extra=(),fx=()):
  return np.frombuffer(sp.check_output(['ffmpeg','-v','error',*extra,'-i',path,*fx,'-ar','48000','-ac',str(channels),'-f','f32le','-']),np.float32).reshape(-1,channels)
 def music(d):
  # Preserve the approved opening, including the frame 450 music change, and the logo sting.
- rate,orig=read('source/work/score7.wav' if d==140 else 'source/quick.wav')
- assert rate==R and len(orig)==d*R
- y=orig.astype(np.float32)/32768
+ score=Path('source/work/score7.wav' if d==140 else 'source/quick.wav')
+ if score.exists():
+  rate,orig=read(score)
+  assert rate==R and len(orig)==d*R
+  y=orig.astype(np.float32)/32768
+ else:
+  # No V7 score in a clean worktree. Fill just the bookends with game music.
+  title=pcm(ROOT/'audio/bgm-title.mp3',2)
+  y=np.zeros((d*R,2),np.float32)
+  intro=int((20.25 if d==140 else 2.55)*R)
+  end=int((5.25 if d==140 else 2.55)*R)
+  title=title*(.094/title.std())
+  y[:intro]=title[:intro]
+  y[-end:]=title[-end:]
+  y[-R:]*=np.linspace(1,0,R)[:,None]
  offset=20 if d==140 else 2.5
  end=135 if d==140 else 12.5
  raw=pcm(ROOT/'audio/bgm-battle.mp3',2,['-ss','9.75'],['-af','atempo=1.0588235294117647','-t','116'])
@@ -57,18 +69,11 @@ def accents(y,seq):
   if k=='lampV2':
    for i,f in enumerate([440,659,880,1318]):bell(t+i*.085,f,.06)
   if k.startswith(('guard','team','col','move')) or k in ('spear','combo','follow','blade','fire','flameCharge'):
-   log=json.loads((Path(r['source'])/'log.json').read_text())
-   cues=[i for i,f in enumerate(log) if f['contacts']]
-   if k.startswith('guard') or k in ('combo','blade','flameCharge'):
-    cues=[i for i,f in enumerate(log) if f['dmg'] and (not i or log[i-1]['dmg']!=f['dmg'])]
-   if k=='spear':cues=[36,39,42]
-   if k=='fire':cues=[40]
    if k!='follow':wind(t-.24,.27,.038,1950);hit(t,.15)
-   for i in cues:
-    if r['a']<=i<=r['b']:
-     frame=r['start']+next(j for j,num in enumerate(nums(r)) if num>=i)
-     hits.setdefault(k,[]).append(frame)
-     impact(frame/24,.47 if k=='follow' else .28 if i==cues[0] else .17)
+   for j,offset in enumerate(r['impacts']):
+    frame=r['start']+offset
+    hits.setdefault(k,[]).append(frame)
+    impact(frame/24,.47 if k=='follow' else .28 if j==0 else .17)
  return hits
 
 def mix(d,lang,base):

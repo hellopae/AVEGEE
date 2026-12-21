@@ -1,14 +1,23 @@
 {
   "file": "AVEGEE-V8-TH-140s.mp4",
-  "sha256": "1233abd8eaeae0c95a6f00b05318adfbeed629c75b59cd2fbc6d0fe07f130ce9",
+  "capture": {
+    "viewport": [
+      1920,
+      1080
+    ],
+    "deviceScaleFactor": 1,
+    "language": "th"
+  },
+  "scoreSource": "game music with reconstructed opening and ending",
+  "sha256": "a405dcfb7ffd88aacf3bb39923773c297d05c6dbea8b55a8bd40dd7ffa98aba8",
   "ffprobe": {
     "programs": [],
     "stream_groups": [],
     "streams": [
       {
         "codec_name": "h264",
-        "width": 1280,
-        "height": 720,
+        "width": 1920,
+        "height": 1080,
         "pix_fmt": "yuv420p",
         "r_frame_rate": "24/1",
         "start_time": "0.000000",
@@ -27,7 +36,7 @@
     ],
     "format": {
       "duration": "140.000000",
-      "size": "139512197"
+      "size": "236604746"
     }
   },
   "decodedFrames": 3360,
@@ -84,7 +93,7 @@
       "start": 103.79166666666667,
       "end": 105.17616666666666,
       "voiceOverBedDb": 14.67,
-      "decodedCorrelation": 0.9877
+      "decodedCorrelation": 0.9876
     },
     {
       "shot": "movemusashi",
@@ -116,7 +125,7 @@
       "start": 132.29166666666666,
       "end": 133.09166666666667,
       "voiceOverBedDb": 15.96,
-      "decodedCorrelation": 0.9912
+      "decodedCorrelation": 0.9913
     }
   ],
   "hits": {
@@ -207,8 +216,9 @@
       "label": null,
       "v7": 0,
       "keep": true,
-      "source": "source/Trailer-V7/AVEGEE-V7-TH-140s.mp4",
-      "cutsceneFrames": 120
+      "source": "../../img/cover-v4.webp",
+      "cutsceneFrames": 120,
+      "rebuilt": true
     },
     {
       "key": "2",
@@ -219,8 +229,9 @@
       "label": null,
       "v7": 1,
       "keep": true,
-      "source": "source/Trailer-V7/AVEGEE-V7-TH-140s.mp4",
-      "cutsceneFrames": 144
+      "source": "../../img/intro-panel-02-v2.webp",
+      "cutsceneFrames": 144,
+      "rebuilt": true
     },
     {
       "key": "3",
@@ -231,8 +242,9 @@
       "label": null,
       "v7": 2,
       "keep": true,
-      "source": "source/Trailer-V7/AVEGEE-V7-TH-140s.mp4",
-      "cutsceneFrames": 96
+      "source": "../../img/intro-panel-05-v2.webp",
+      "cutsceneFrames": 96,
+      "rebuilt": true
     },
     {
       "key": "intro-panel-03-v2",
@@ -243,8 +255,9 @@
       "label": null,
       "v7": 3,
       "keep": true,
-      "source": "source/Trailer-V7/AVEGEE-V7-TH-140s.mp4",
-      "cutsceneFrames": 90
+      "source": "../../img/intro-panel-03-v2.webp",
+      "cutsceneFrames": 90,
+      "rebuilt": true
     },
     {
       "key": "hearing",
@@ -574,6 +587,23 @@
       "label": null,
       "v7": null,
       "source": "takes/th/blade",
+      "anchors": [
+        [
+          0,
+          0
+        ],
+        [
+          21,
+          11
+        ],
+        [
+          39,
+          20
+        ]
+      ],
+      "impacts": [
+        21
+      ],
       "cutsceneFrames": 0
     },
     {
@@ -585,6 +615,35 @@
       "label": null,
       "v7": null,
       "source": "takes/th/fire",
+      "anchors": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          29,
+          32
+        ],
+        [
+          30,
+          33
+        ],
+        [
+          38,
+          40
+        ],
+        [
+          53,
+          56
+        ]
+      ],
+      "impacts": [
+        38
+      ],
       "cutsceneFrames": 29
     },
     {
@@ -607,6 +666,31 @@
       "label": null,
       "v7": null,
       "source": "takes/th/flameCharge",
+      "anchors": [
+        [
+          0,
+          4
+        ],
+        [
+          28,
+          32
+        ],
+        [
+          29,
+          33
+        ],
+        [
+          42,
+          44
+        ],
+        [
+          57,
+          64
+        ]
+      ],
+      "impacts": [
+        42
+      ],
       "cutsceneFrames": 29
     },
     {
@@ -618,6 +702,39 @@
       "label": 109,
       "v7": 21,
       "source": "takes/th/teamth",
+      "anchors": [
+        [
+          0,
+          4
+        ],
+        [
+          11,
+          16
+        ],
+        [
+          12,
+          17
+        ],
+        [
+          30,
+          38
+        ],
+        [
+          31,
+          39
+        ],
+        [
+          43,
+          52
+        ],
+        [
+          53,
+          63
+        ]
+      ],
+      "impacts": [
+        43
+      ],
       "cutsceneFrames": 19
     },
     {
@@ -629,6 +746,39 @@
       "label": null,
       "v7": 22,
       "source": "takes/th/teamasia",
+      "anchors": [
+        [
+          0,
+          4
+        ],
+        [
+          10,
+          15
+        ],
+        [
+          11,
+          16
+        ],
+        [
+          25,
+          32
+        ],
+        [
+          26,
+          33
+        ],
+        [
+          38,
+          46
+        ],
+        [
+          53,
+          63
+        ]
+      ],
+      "impacts": [
+        38
+      ],
       "cutsceneFrames": 15
     },
     {
@@ -640,6 +790,39 @@
       "label": null,
       "v7": 23,
       "source": "takes/th/teamwest",
+      "anchors": [
+        [
+          0,
+          4
+        ],
+        [
+          10,
+          15
+        ],
+        [
+          11,
+          16
+        ],
+        [
+          25,
+          32
+        ],
+        [
+          26,
+          33
+        ],
+        [
+          38,
+          46
+        ],
+        [
+          53,
+          63
+        ]
+      ],
+      "impacts": [
+        38
+      ],
       "cutsceneFrames": 15
     },
     {
@@ -651,6 +834,39 @@
       "label": null,
       "v7": 24,
       "source": "takes/th/teamcyberhell",
+      "anchors": [
+        [
+          0,
+          4
+        ],
+        [
+          11,
+          16
+        ],
+        [
+          12,
+          17
+        ],
+        [
+          29,
+          36
+        ],
+        [
+          30,
+          37
+        ],
+        [
+          40,
+          49
+        ],
+        [
+          53,
+          63
+        ]
+      ],
+      "impacts": [
+        40
+      ],
       "cutsceneFrames": 18
     },
     {
@@ -662,6 +878,41 @@
       "label": 105,
       "v7": 25,
       "source": "takes/th/spear",
+      "anchors": [
+        [
+          0,
+          2
+        ],
+        [
+          31,
+          32
+        ],
+        [
+          32,
+          33
+        ],
+        [
+          35,
+          36
+        ],
+        [
+          38,
+          39
+        ],
+        [
+          41,
+          42
+        ],
+        [
+          59,
+          59
+        ]
+      ],
+      "impacts": [
+        35,
+        38,
+        41
+      ],
       "cutsceneFrames": 32
     },
     {
@@ -673,6 +924,31 @@
       "label": 18,
       "v7": 26,
       "source": "takes/th/guardth",
+      "anchors": [
+        [
+          0,
+          4
+        ],
+        [
+          24,
+          31
+        ],
+        [
+          25,
+          32
+        ],
+        [
+          36,
+          44
+        ],
+        [
+          51,
+          59
+        ]
+      ],
+      "impacts": [
+        36
+      ],
       "cutsceneFrames": 25
     },
     {
@@ -684,6 +960,31 @@
       "label": 19,
       "v7": 27,
       "source": "takes/th/guardasia",
+      "anchors": [
+        [
+          0,
+          4
+        ],
+        [
+          28,
+          32
+        ],
+        [
+          29,
+          33
+        ],
+        [
+          41,
+          45
+        ],
+        [
+          51,
+          59
+        ]
+      ],
+      "impacts": [
+        41
+      ],
       "cutsceneFrames": 29
     },
     {
@@ -695,6 +996,31 @@
       "label": 20,
       "v7": 28,
       "source": "takes/th/guardwest",
+      "anchors": [
+        [
+          0,
+          4
+        ],
+        [
+          28,
+          32
+        ],
+        [
+          29,
+          33
+        ],
+        [
+          41,
+          45
+        ],
+        [
+          51,
+          59
+        ]
+      ],
+      "impacts": [
+        41
+      ],
       "cutsceneFrames": 29
     },
     {
@@ -706,6 +1032,31 @@
       "label": 21,
       "v7": 29,
       "source": "takes/th/guardcyberhell",
+      "anchors": [
+        [
+          0,
+          4
+        ],
+        [
+          28,
+          31
+        ],
+        [
+          29,
+          32
+        ],
+        [
+          41,
+          44
+        ],
+        [
+          51,
+          59
+        ]
+      ],
+      "impacts": [
+        41
+      ],
       "cutsceneFrames": 29
     },
     {
@@ -717,8 +1068,9 @@
       "label": null,
       "v7": 30,
       "keep": true,
-      "source": "source/Trailer-V7/AVEGEE-V7-TH-140s.mp4",
-      "cutsceneFrames": 60
+      "source": "../../img/summon/cut-lamp-summon-th.webp",
+      "cutsceneFrames": 60,
+      "rebuilt": true
     },
     {
       "key": "EV2",
@@ -740,6 +1092,31 @@
       "label": 23,
       "v7": 31,
       "source": "takes/th/movehanuman",
+      "anchors": [
+        [
+          0,
+          4
+        ],
+        [
+          26,
+          34
+        ],
+        [
+          27,
+          35
+        ],
+        [
+          39,
+          47
+        ],
+        [
+          61,
+          64
+        ]
+      ],
+      "impacts": [
+        39
+      ],
       "cutsceneFrames": 27
     },
     {
@@ -751,6 +1128,31 @@
       "label": 25,
       "v7": 32,
       "source": "takes/th/movewukong",
+      "anchors": [
+        [
+          0,
+          4
+        ],
+        [
+          31,
+          32
+        ],
+        [
+          32,
+          33
+        ],
+        [
+          47,
+          48
+        ],
+        [
+          61,
+          64
+        ]
+      ],
+      "impacts": [
+        47
+      ],
       "cutsceneFrames": 32
     },
     {
@@ -762,6 +1164,31 @@
       "label": 27,
       "v7": 33,
       "source": "takes/th/movemusashi",
+      "anchors": [
+        [
+          0,
+          4
+        ],
+        [
+          31,
+          32
+        ],
+        [
+          32,
+          33
+        ],
+        [
+          51,
+          50
+        ],
+        [
+          61,
+          64
+        ]
+      ],
+      "impacts": [
+        51
+      ],
       "cutsceneFrames": 32
     },
     {
@@ -773,8 +1200,9 @@
       "label": null,
       "v7": 34,
       "keep": true,
-      "source": "source/Trailer-V7/AVEGEE-V7-TH-140s.mp4",
-      "cutsceneFrames": 60
+      "source": "../../img/z4-events/cut-col-gate.webp",
+      "cutsceneFrames": 60,
+      "rebuilt": true
     },
     {
       "key": "col4",
@@ -785,6 +1213,31 @@
       "label": 30,
       "v7": 35,
       "source": "takes/th/col4",
+      "anchors": [
+        [
+          0,
+          6
+        ],
+        [
+          24,
+          34
+        ],
+        [
+          25,
+          35
+        ],
+        [
+          34,
+          45
+        ],
+        [
+          50,
+          64
+        ]
+      ],
+      "impacts": [
+        34
+      ],
       "cutsceneFrames": 25
     },
     {
@@ -796,6 +1249,31 @@
       "label": 31,
       "v7": 36,
       "source": "takes/th/col5",
+      "anchors": [
+        [
+          0,
+          6
+        ],
+        [
+          24,
+          34
+        ],
+        [
+          25,
+          35
+        ],
+        [
+          30,
+          41
+        ],
+        [
+          50,
+          64
+        ]
+      ],
+      "impacts": [
+        30
+      ],
       "cutsceneFrames": 25
     },
     {
@@ -807,6 +1285,31 @@
       "label": 32,
       "v7": 37,
       "source": "takes/th/col7",
+      "anchors": [
+        [
+          0,
+          6
+        ],
+        [
+          24,
+          34
+        ],
+        [
+          25,
+          35
+        ],
+        [
+          37,
+          49
+        ],
+        [
+          50,
+          64
+        ]
+      ],
+      "impacts": [
+        37
+      ],
       "cutsceneFrames": 25
     },
     {
@@ -818,6 +1321,31 @@
       "label": 33,
       "v7": 38,
       "source": "takes/th/col8",
+      "anchors": [
+        [
+          0,
+          6
+        ],
+        [
+          24,
+          34
+        ],
+        [
+          25,
+          35
+        ],
+        [
+          34,
+          45
+        ],
+        [
+          50,
+          64
+        ]
+      ],
+      "impacts": [
+        34
+      ],
       "cutsceneFrames": 25
     },
     {
@@ -829,6 +1357,31 @@
       "label": 34,
       "v7": 39,
       "source": "takes/th/col9",
+      "anchors": [
+        [
+          0,
+          6
+        ],
+        [
+          24,
+          34
+        ],
+        [
+          25,
+          35
+        ],
+        [
+          38,
+          50
+        ],
+        [
+          50,
+          64
+        ]
+      ],
+      "impacts": [
+        38
+      ],
       "cutsceneFrames": 25
     },
     {
@@ -840,6 +1393,31 @@
       "label": 35,
       "v7": 40,
       "source": "takes/th/col10",
+      "anchors": [
+        [
+          0,
+          6
+        ],
+        [
+          24,
+          34
+        ],
+        [
+          25,
+          35
+        ],
+        [
+          36,
+          48
+        ],
+        [
+          50,
+          64
+        ]
+      ],
+      "impacts": [
+        36
+      ],
       "cutsceneFrames": 25
     },
     {
@@ -847,21 +1425,104 @@
       "start": 2980,
       "n": 194,
       "a": 3,
-      "b": 235,
+      "b": 238,
       "label": null,
       "v7": 41,
       "source": "takes/th/combo",
+      "anchors": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          17,
+          24
+        ],
+        [
+          18,
+          25
+        ],
+        [
+          33,
+          42
+        ],
+        [
+          60,
+          76
+        ],
+        [
+          88,
+          110
+        ],
+        [
+          116,
+          144
+        ],
+        [
+          144,
+          178
+        ],
+        [
+          171,
+          212
+        ],
+        [
+          193,
+          238
+        ]
+      ],
+      "impacts": [
+        33,
+        60,
+        88,
+        116,
+        144,
+        171
+      ],
       "cutsceneFrames": 16
     },
     {
       "key": "follow",
       "start": 3174,
       "n": 66,
-      "a": 57,
-      "b": 122,
+      "a": 47,
+      "b": 112,
       "label": null,
       "v7": 41,
       "source": "takes/th/follow",
+      "anchors": [
+        [
+          0,
+          47
+        ],
+        [
+          35,
+          82
+        ],
+        [
+          36,
+          83
+        ],
+        [
+          46,
+          93
+        ],
+        [
+          65,
+          112
+        ]
+      ],
+      "impacts": [
+        46
+      ],
       "cutsceneFrames": 36
     },
     {
@@ -873,8 +1534,9 @@
       "label": null,
       "v7": 42,
       "keep": true,
-      "source": "source/Trailer-V7/AVEGEE-V7-TH-140s.mp4",
-      "cutsceneFrames": 0
+      "source": "../../img/ui/logo-th.webp",
+      "cutsceneFrames": 0,
+      "rebuilt": true
     }
   ]
 }

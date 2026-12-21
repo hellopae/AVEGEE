@@ -2,7 +2,7 @@ from edit import *
 import numpy as np,cv2 as c,sys,subprocess as sp
 from functools import lru_cache
 c.setNumThreads(2)
-W,H=1280,720
+
 def over(bg,fg,x,y,fade=1):
  h,w=fg.shape[:2];roi=bg[y:y+h,x:x+w]
  alpha=c.cvtColor(c.convertScaleAbs(fg[:,:,3],alpha=fade),c.COLOR_GRAY2BGR)
@@ -12,7 +12,9 @@ def crop(im,z=1,x=.5,y=.5):
  return c.warpAffine(im,np.array([[s,0,(W-w*s)*x],[0,s,(H-h*s)*y]]),(W,H),borderMode=c.BORDER_REPLICATE)
 @lru_cache(36)
 def label(k,l,width):
- raw=c.imread(f'source/labels/{l}-{k}.png',-1)
+ path=Path(f'source/labels/{l}-{k}.png')
+ if not path.exists():return c.imread(f'work/{k}-{l}.png',-1)[:,188:-188]
+ raw=c.imread(str(path),-1)
  if k in (14,15,16):
   # Drop the upper text, rules and shadows. Keep both original main titles.
   raw[:(163 if l==0 else 203)] = 0
@@ -32,13 +34,48 @@ def label(k,l,width):
 
 art={'EV2':'z1-events/cut-sita-phantom-ledger-th','EV16':'story-th-04'}
 def source(k,lang):
- localized=k.startswith(('team','move','case','quest')) or k in ('combo','profile','hearing','select','punish','talkdam','outfit','dressed','weapon')
- return Path('takes')/(lang if localized else 'th')/k
+ return Path('takes')/lang/k
+
+# Match the original TV8 cutscene lengths and impact frames even when
+# Chromium finishes loading the attack artwork a few ticks earlier/later.
+timing=json.loads((HERE/'timing.json').read_text())
+def retime(r,d,lang,log):
+ k=r['key']; target=timing[str(d)][k]
+ target=target.get(lang,target)
+ a,b,n=r['a'],r['b'],r['n']
+ anchors={0:a,n-1:b}
+ cards=[i for i in range(a,b+1) if log[i]['card']]
+ if target['cards']:
+  assert cards and len(cards)==cards[-1]-cards[0]+1,k
+  start=round((cards[0]-a)*(n-1)/(b-a))
+  end=start+target['cards']
+  if start:anchors[start-1]=cards[0]-1
+  anchors[start]=cards[0]
+  anchors[end-1]=cards[-1]
+  anchors[end]=cards[-1]+1
+ cues=[i for i,f in enumerate(log) if f['contacts']]
+ if k.startswith('guard') or k in ('combo','blade','flameCharge'):
+  cues=[i for i,f in enumerate(log) if f['dmg'] and (not i or log[i-1]['dmg']!=f['dmg'])]
+ if k=='spear':cues=[36,39,42]
+ if k=='fire':cues=[40]
+ cues=[i for i in cues if a<=i<=b]
+ if len(cues)==len(target['hits']):
+  for j,i in zip(target['hits'],cues):
+   if j not in anchors and (not cards or (j>=end and i>cards[-1])):anchors[j]=i
+ points=sorted(anchors.items())
+ assert all(x[1]<=y[1] for x,y in zip(points,points[1:])),(k,points)
+ r['anchors']=points
+ r['impacts']=target['hits']
+ assert classify(r).count('C')==target['cards'],k
 
 def setup(d,lang,r):
  k=r['key']
  if r.get('keep'):
-  r['source']=f'source/Trailer-V7/AVEGEE-V7-{lang.upper()}-{d}s.mp4'
+  original=f'source/Trailer-V7/AVEGEE-V7-{lang.upper()}-{d}s.mp4'
+  if Path(original).exists():r['source']=original
+  else:
+   from inserts import artwork
+   r['source']=artwork(k,lang)
  elif k in art:r['source']='../../img/'+art[k]+'.webp'
  else:
   path=source(k,lang)
@@ -52,16 +89,24 @@ def setup(d,lang,r):
    assert len(cards)==36 and len(set(log[i]['card'] for i in cards))==2
    r['a']=cards[0] if d==140 else cards[-1]+1
    r['b']=r['a']+r['n']-1
+  if k in timing[str(d)]:retime(r,d,lang,json.loads((path/'log.json').read_text()))
   for i in (r['a'],r['b']):assert (path/f'{i:03}.jpg').exists(),path
  return r
 def nums(r):
  n=r['n']
+ if 'anchors' in r:
+  at,src=zip(*r['anchors'])
+  return np.rint(np.interp(np.arange(n),at,src)).astype(int).tolist()
  if r['key'] in ('weapon','outfit','questdam','questnira'):return [int(j>=round(.41*n)) for j in range(n)]
  return np.rint(np.linspace(r['a'],r['b'],n)).astype(int).tolist()
 
 def frames(r):
  if r.get('keep'):
-  cmd=['ffmpeg','-v','error','-xerror','-threads','3','-ss',str(r['a']/24),'-i',r['source'],'-frames:v',str(r['n']),'-filter_threads','2','-vf','scale=1280:720:flags=lanczos','-pix_fmt','bgr24','-f','rawvideo','-']
+  if not r['source'].endswith('.mp4'):
+   from inserts import animate
+   yield from animate(r,crop,over)
+   return
+  cmd=['ffmpeg','-v','error','-xerror','-threads','3','-ss',str(r['a']/24),'-i',r['source'],'-frames:v',str(r['n']),'-filter_threads','2','-pix_fmt','bgr24','-f','rawvideo','-']
   with sp.Popen(cmd,stdout=sp.PIPE) as dec:
    for _ in range(r['n']):yield np.frombuffer(dec.stdout.read(W*H*3),dtype=np.uint8).reshape(H,W,3)
    assert not dec.wait()
@@ -71,13 +116,18 @@ def frames(r):
  for j,i in enumerate(nums(r)):
   if i!=prev:
    im=c.imread(r['source'] if k in art else r['source']+f'/{i:03}.jpg')
-   assert im is not None,(k,i)
+   assert im is not None and (k in art or im.shape[:2]==(H,W)),(k,i)
    prev=i
   u=j/(r['n']-1)
   if k in art:f=crop(im,1.015+.09*u,.51,.37)
   elif k=='weapon':
    # Only the starting sword and Fa Fuen fit the shot. Exclude locked silhouettes.
-   f=crop(im,1.435+.012*u,.268,.567)
+   # Frame the top row between the tab bar and the next row at 1080p.
+   row=im[142:678,310:1434]
+   f=np.zeros_like(im)
+   h=round(W*row.shape[0]/row.shape[1])
+   top=(H-h)//2
+   f[top:top+h]=c.resize(row,(W,h),interpolation=c.INTER_CUBIC)
   elif k in ('profile','outfit','punish'):f=crop(im,1+.035*u,.5,.43)
   elif k.startswith('quest'):f=crop(im,1.12+.06*u,.5,.28)
   elif k=='dressed':f=crop(im,2.68-.48*u,.50,.448)
@@ -91,7 +141,6 @@ def frames(r):
   elif k=='minifire':f=crop(im,1.23+.08*u,.5,.5)
   elif k=='minilan':f=crop(im,1.22,.5,.50)
   elif k.startswith('town'):f=crop(im,1.06+.08*u,.5,.48)
-  elif im.shape[:2]!=(H,W):f=c.resize(im,(W,H),interpolation=c.INTER_AREA)
   else:f=im.copy()
   yield f
 
@@ -109,13 +158,13 @@ def decorate(f,r,j,l):
   if a in (18,19,20,21,23,25,27,105) or 30<=a<=35:
    x,y,w=.76,.2,915;fade*=min(1,max(0,(n*.54-j)/5))
   if fade:
-   pic=label(a,l,w);hh,ww=pic.shape[:2]
+   pic=label(a,l,round(w*1.5));hh,ww=pic.shape[:2]
    over(f,pic,max(0,min(W-ww,round(x*W-ww/2))),max(0,min(H-hh,round(y*H-hh/2))),fade)
  if k in ('combo','finalngiw','beam','talkdam','minilan','dressed','blade'):
   if k=='combo':fade*=min(1,max(0,(46-j)/6))
   if fade:
    pic=caption('mirror' if k=='beam' else k,l)
-   over(f,pic,210,550 if k in ('finalngiw','beam','dressed') else 12,fade)
+   over(f,pic,315,825 if k in ('finalngiw','beam','dressed') else 18,fade)
 
 def classify(r):
  k=r['key']
@@ -128,7 +177,7 @@ def classify(r):
 def run(d,lang,start=0,stop=None):
  seq=edit(d)[start:stop];l=int(lang=='en')
  stem=f'{lang}-{d}-{start}'
- enc=sp.Popen(f'ffmpeg -v error -xerror -y -f rawvideo -pix_fmt bgr24 -s 1280x720 -r 24 -i - -filter_threads 2 -vf scale=out_color_matrix=bt709 -c:v libx264 -threads 5 -preset veryfast -crf 15 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -pix_fmt yuv420p -an -g 48 work/{stem}.mp4'.split(),stdin=sp.PIPE)
+ enc=sp.Popen(f'ffmpeg -v error -xerror -y -f rawvideo -pix_fmt bgr24 -s {W}x{H} -r 24 -i - -filter_threads 2 -vf scale=out_color_matrix=bt709 -c:v libx264 -threads 5 -preset veryfast -crf 15 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -pix_fmt yuv420p -an -g 48 work/{stem}.mp4'.split(),stdin=sp.PIPE)
  try:
   for r in seq:
    setup(d,lang,r)

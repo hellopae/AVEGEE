@@ -1,0 +1,34 @@
+{
+  "140": {
+    "blade": {"cards": 0, "hits": [21]},
+    "fire": {"cards": 29, "hits": [38]},
+    "flameCharge": {"cards": 29, "hits": [42]},
+    "teamth": {"cards": 19, "hits": [43]},
+    "teamasia": {"cards": 15, "hits": [38]},
+    "teamwest": {"cards": 15, "hits": [38]},
+    "teamcyberhell": {"cards": 18, "hits": [40]},
+    "spear": {"cards": 32, "hits": [35, 38, 41]},
+    "guardth": {"cards": 25, "hits": [36]},
+    "guardasia": {"cards": 29, "hits": [41]},
+    "guardwest": {"cards": 29, "hits": [41]},
+    "guardcyberhell": {"cards": 29, "hits": [41]},
+    "movehanuman": {"th": {"cards": 27, "hits": [39]}, "en": {"cards": 32, "hits": [47]}},
+    "movewukong": {"cards": 32, "hits": [47]},
+    "movemusashi": {"th": {"cards": 32, "hits": [51]}, "en": {"cards": 32, "hits": [50]}},
+    "col4": {"cards": 25, "hits": [34]},
+    "col5": {"cards": 25, "hits": [30]},
+    "col7": {"cards": 25, "hits": [37]},
+    "col8": {"cards": 25, "hits": [34]},
+    "col9": {"cards": 25, "hits": [38]},
+    "col10": {"cards": 25, "hits": [36]},
+    "combo": {"th": {"cards": 16, "hits": [33, 60, 88, 116, 144, 171]}, "en": {"cards": 16, "hits": [32, 60, 88, 116, 144, 172]}},
+    "follow": {"cards": 36, "hits": [46]}
+  },
+  "15": {
+    "blade": {"cards": 0, "hits": [13]},
+    "spear": {"cards": 15, "hits": [15, 18, 20]},
+    "movewukong": {"cards": 25, "hits": [38]},
+    "col9": {"cards": 5, "hits": [19]},
+    "follow": {"cards": 0, "hits": [10]}
+  }
+}
