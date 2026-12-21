@@ -148,7 +148,7 @@ import * as LAMP from './lamp.js';   // T4: Magic Lamp
 import { mountGuidePages } from './guide-pages.js';   // FB3-MN1: the five handbook pages (boxes + pictures)
 import { Z2_TEXT, Z2_ART_KEY } from './z2-events.js';
 import { KIN_BY_KEY as Z2_KIN_BY_KEY } from './z3g-kin.js';   // T7c/6: the relatives of Zone 2 and Zone 3
-import { Z3_ART_KEY } from './z3d-cases.js';   // T7b/3
+import { Z3_ART_KEY, LOKI } from './z3d-cases.js';   // T7b/3
 import { SEV, HOME67_TALK } from './z3f-severin.js';   // T7b-2/5
 import { Z4A, HOME67_HARBOR_LINES } from './z4a-border.js';   // T8a
 import { COL, COL_EVENTS, Z4_ART_KEY } from './z4b-colosseum.js';   // T8a/2
@@ -163,6 +163,7 @@ import { mountNiraCombatSprite, playNiraHealingCutscene, niraHealingCutscene } f
 import { mountFinalBossCourt } from './boss-court-view.js';
 import { prepareComicImages, bossArrivalScene, ACTION_CUTSCENE_PRESENTATION, createCutsceneReadiness } from './cutscene-presentation.js';
 import { frontierIntroduction } from './narrative-cutscenes.js';
+import { prepareVerdictArt, runVerdictCut } from './verdict-cutscene.js';
 import { verdictSceneImage } from './verdict-scene.js';
 
 const $ = s => document.querySelector(s);
@@ -1298,7 +1299,7 @@ pauseDlg.addEventListener('cancel', e => { e.preventDefault(); finishPause(); })
 dlg.addEventListener('close', () => { setTimeout(() => { if (!dlg.open) g.onChange(); }, 0); });
 // กล่องทั่วไปถูกสร้างจากหลายจุด; วางปุ่มปิดทองไว้ขวาบนทุกครั้งที่วาดใหม่
 new MutationObserver(() => {
-  if (!dlg.open || dlg.classList.contains('defeat-recovery') || dlg.classList.contains('pause-modal') ||
+  if (!dlg.open || dlg.classList.contains('yama-verdict') || dlg.classList.contains('defeat-recovery') || dlg.classList.contains('pause-modal') ||
       dlg.classList.contains('final-team-hint') || dlg.classList.contains('story-talk') ||
       dlg.querySelector('.st-hud') || dlg.classList.contains('event-alert') || dlg.classList.contains('frontier-map-dialog') || dlg.querySelector(':scope > .modal-corner-close') ||
       dlg.querySelector('.settings-close,.trial-close,.bag-close,.personnel-close') ||
@@ -2807,8 +2808,9 @@ function openHelp(initialTab = 'guide', fromTrial = false, caseGuide = '') {
  *  <dialog>.showModal() บนกล่องที่เปิดอยู่แล้วจะโยน InvalidStateError แล้วเงียบไปเลย
  *  ผลคือหน้าต่างมินิเกมเปิดไม่ติดและปุ่มข้างในไม่ผูก handler — ตัวที่ชนบ่อยที่สุดคือ
  *  โมดัลบทเรียนของพญายม ซึ่งเด้งพอดีตอน g.fights ขยับจาก 0 เป็น 1 (เจอ 8 ก.ย. 2569) */
-let dlgGen = 0;
+let dlgGen = 0, storyVerdictAudio = null;
 function openDlg(cls = '') {
+  storyVerdictAudio?.abort();
   // event 'close' ของ <dialog> ยิงแบบ async — ปิดกล่องเก่าแล้วเปิดกล่องใหม่ทันที
   // ตัว handler ของกล่องเก่าจะมาทำงาน "หลัง" กล่องใหม่เปิดไปแล้ว แล้วไปลบ class
   // และคืนค่า paused ของกล่องใหม่ทิ้ง (เจอ 8 ก.ย. 2569: ห้องสอบสวนเปิดมาแต่หน้าตาเป็นกล่องธรรมดา)
@@ -3079,7 +3081,53 @@ const DEFEND_STANCE_MS = 700;     // L2: how long the shield pop-in plays before
 const yamaVoice = event => playYamaVoice(event, getLang());
 const battleEndVoiced = new WeakSet();
 const yamaHurtVoice = () => { if (g.battle?.dmg?.you > 0) yamaVoice('hurt'); };   // เฉพาะตอนยามาโดนจริง (ไม่ใช่ยมทูต/ยักษ์ในทีม)
-const yamaVerdictVoice = stK => { const e = stK === 'sawan' ? 'verdict-sawan' : stK === 'tarang' ? 'verdict-hold' : stK === 'krajok' ? null : 'verdict-punish'; if (e) yamaVoice(e); };
+const verdictKind = stK => stK === 'sawan' ? 'sawan' : stK === 'tarang' ? 'hold' : stK === 'krajok' ? null : 'punish';
+
+function speakVerdict(kind, scene) {
+  const yamaVoice = event => playYamaVoice(event, getLang(), { scene });
+  if (kind === 'skip') return yamaVoice('verdict-skip');
+  if (kind === 'hold') return yamaVoice('verdict-hold');
+  return yamaVoice(kind === 'sawan' ? 'verdict-sawan' : 'verdict-punish');
+}
+
+// Story pages keep their own navigation. The voice lives only on the page that introduced it.
+function speakStoryVerdict(kind) {
+  if (!kind) return;
+  const controller = storyVerdictAudio = new AbortController();
+  const stop = () => controller.abort();
+  const { signal } = controller;
+  dlg.addEventListener('click', e => {
+    if (e.target.closest('[data-story-skip],[data-story-next],[data-sita-done],.modal-corner-close')) stop();
+  }, { capture:true, signal });
+  dlg.addEventListener('cancel', stop, { signal });
+  onDlgClose(stop);
+  if (!speakVerdict(kind, { signal, onEnd:stop })) stop();
+}
+
+function showVerdictCut(kind, images, after) {
+  runVerdictCut({
+    kind, images, lang:getLang(), speak:speakVerdict,
+    mount(img, caption, skip, signal) {
+      // Keep the same modal open so the close handler cannot advance to the head between frames.
+      pauseForDlg();
+      dlg.innerHTML = `<button type="button"><strong>${esc(caption)}</strong><small>${getLang() === 'en' ? 'Skip' : 'ข้าม'} ›</small></button>`;
+      const button = dlg.querySelector('button');
+      img.alt = '';
+      button.prepend(img);
+      if (dlg.open) dlg.className = 'yama-verdict';
+      else openDlg('yama-verdict'); // the battle dialog has already closed
+      button.addEventListener('click', skip, { signal });
+      dlg.addEventListener('cancel', e => { e.preventDefault(); skip(); }, { signal });
+      onDlgClose(skip);
+      button.focus({ preventScroll:true });
+    },
+    done() {
+      after?.();
+      dlg.close();
+    },
+  });
+}
+
 /** เสียงตอนลงมือ — ท่าไม้ตายที่ขึ้นคัตซีนใช้เสียงชาร์จ→ระเบิดยาวเท่าคัตซีน (F2 ข้อ 6) · ท่าอื่นใช้เสียงสั้นเดิม */
 function powerSound(k) {
   if (isUltimatePower(k) && actionCutsceneSrc(k)) playUltimate(k);
@@ -3166,6 +3214,7 @@ function openTrial(initialError = '', archivedFile = null) {
   }
   pauseForDlg();
   bgm('bgm-trial');
+  const verdictArt = prepareVerdictArt(g.zone);
   trialCmd = 'ask';
   let trialError = initialError, courtPanel = null, kanClueResult = '', traitLessonPage = 0, fearUntil = 0, fearBusy = false, reaction = 'fear', trialClosed = false;
   const reactionTimers=[];
@@ -3522,12 +3571,12 @@ function openTrial(initialError = '', archivedFile = null) {
 
     const sk = dlg.querySelector('#t-skip');
     if (sk) sk.onclick = () => {
-      if (s.storyHearing) { if (g.resolveSitaCase('hold')) { sfx('stamp'); yamaVoice('verdict-skip'); showSitaVerdict('hold'); } return; }   // FB3-EV1: "พักคดีนี้" is her third verdict (hold the case for checking)
+      if (s.storyHearing) { if (g.resolveSitaCase('hold')) { sfx('stamp'); showSitaVerdict('hold'); speakStoryVerdict('skip'); } return; }   // FB3-EV1: "พักคดีนี้" is her third verdict (hold the case for checking)
       if (archivedFile) { g.save(); dlg.close(); return; }
-      if (g.defer()) { sfx('deny'); yamaVoice('verdict-skip'); dlg.close(); }
+      if (g.defer()) { sfx('deny'); showVerdictCut('skip', verdictArt); }
     };
     const jl = dlg.querySelector('#t-jail');
-    if (jl) jl.onclick = () => { if (g.jail(s.id)) { sfx('stamp'); yamaVoice('verdict-hold'); dlg.close(); } };
+    if (jl) jl.onclick = () => { if (g.jail(s.id)) { sfx('stamp'); showVerdictCut('hold', verdictArt); } };
 
     const go = dlg.querySelector('#t-go');
     if (go) go.onclick = () => {
@@ -3537,15 +3586,14 @@ function openTrial(initialError = '', archivedFile = null) {
       if (s.storyHearing) {   // FB3-EV1: the writ is "pressed" in the ordinary room but never carried out - Sita's case closes (sentence = any station, free = the gate of heaven) and Hanuman comes down
         const heavenGate = !!STATIONS.find(d => d.k === st)?.heaven, k = heavenGate ? 'free' : 'punish';
         if (!g.resolveSitaCase(k, { station:STATIONS.find(d => d.k === st)?.name || st, crew:cr, level:inten })) { trialError = t('trial.failed'); paint(); return; }
-        sfx(heavenGate ? 'heaven' : 'stamp'); yamaVoice(heavenGate ? 'verdict-sawan' : 'verdict-punish'); pick = { st:null, cr:null, inten:null }; showSitaVerdict(k); return;
+        sfx(heavenGate ? 'heaven' : 'stamp'); pick = { st:null, cr:null, inten:null }; showSitaVerdict(k); speakStoryVerdict(verdictKind(st)); return;
       }
       if (g.needBattle(s)) {                     // เปิดฉากใหม่ทับกล่องเดิมผ่าน openDlg รุ่นเดียว ลด race จาก close event
         if (!g.startBattle(s)) { trialError = t('trial.failed'); paint(); return; }
-        openBattle(res => { if (res === 'win' && !doVerdict(s, st, cr, inten)) openTrial(blockText(g.assignBlock(s.id, st, cr)) || t('trial.failed')); else refresh(); });
+        openBattle(res => { if (res === 'win' && !doVerdict(s, st, cr, inten, verdictArt)) openTrial(blockText(g.assignBlock(s.id, st, cr)) || t('trial.failed')); else refresh(); });
         return;
       }
-      if (doVerdict(s, st, cr, inten)) dlg.close();
-      else { trialError = blockText(g.assignBlock(s.id, st, cr)) || t('trial.failed'); paint(); }
+      if (!doVerdict(s, st, cr, inten, verdictArt)) { trialError = blockText(g.assignBlock(s.id, st, cr)) || t('trial.failed'); paint(); }
     };
   };
 
@@ -3601,14 +3649,31 @@ function trialCameraAttach() {
 }
 
 /** ออกหมายจริง — ใช้ร่วมกันระหว่างแถบบัญชาการกับห้องสอบสวน */
-function doVerdict(soul, stK, crK, inten) {
+function doVerdict(soul, stK, crK, inten, images) {
+  const firstNewStory = g.storyQueue.length;
   const heaven = !!STATIONS.find(d => d.k === stK)?.heaven;
   if (!g.assign(soul.id, stK, crK, heaven ? 1 : inten)) return false;
   sfx(heaven ? 'heaven' : 'stamp');
-  yamaVerdictVoice(heaven ? 'sawan' : stK);   // VO1: sawan / tarang / any punishment room (krajok = no voice)
   pick = { st: null, cr: null, inten: null };
-  if (g.pendingVerdict) showVerdict(g.pendingVerdict);
-  refresh();
+  const kind = verdictKind(heaven ? 'sawan' : stK);
+  const review = () => {
+    if (g.pendingVerdict) showVerdict(g.pendingVerdict);
+    refresh();
+  };
+  // Play the existing reveal here. completeStory marks Loki seen, so his
+  // later event prompt still starts the fight but won't repeat the comic.
+  if (soul.case === LOKI.caseKey) g.queueStory(LOKI.revealStory);
+  const story = g.storyQueue.slice(firstNewStory).find(p => p.stage === 'comic' &&
+    (p.key === LOKI.revealStory || /^(z2-orochi-reveal|z1-khunphaen-open|z2-wukong-open|z2-satori-farewell|deva-th-)/.test(p.key)));
+  if (!kind) {
+    review();
+    dlg.close();
+  } else if (story) {
+    story.verdictVoice = kind;
+    g.storyQueue.splice(g.storyQueue.indexOf(story), 1);
+    g.storyQueue.unshift(story);
+    showPendingStory(true);
+  } else showVerdictCut(kind, images, review);
   return true;
 }
 
@@ -7411,7 +7476,7 @@ function drawCoach() {
   // แล้ว showModal ของฉากต่อสู้จะพังเงียบ ๆ (ปุ่มข้างในไม่ผูก handler)
   if (g.battle) { coachEl.hidden = true; return; }
   if (g.over) { coachEl.hidden = true; return; }
-  if (dlg.open) return;              // มีโมดัลค้างอยู่ — รอปิดก่อน (dlg.showModal ซ้อนกันไม่ได้)
+  if (dlg.open || g.pendingVerdictScene) return; // มีโมดัลค้างอยู่ — รอปิดก่อน (dlg.showModal ซ้อนกันไม่ได้)
   if(firstCourtJob(g)&&!g.taught.includes('court-first-steps')){
     g.taught.push('court-first-steps');g.save();coachEl.hidden=true;
     bossModal('รับสำนวนแรก',COURT_FIRST_STEPS,'รับทราบ');return;
@@ -8929,9 +8994,9 @@ function renderStoryTalk(root, lines) {
   box.el.querySelector('.tk-next').focus();
 }
 
-function showPendingStory() {
+function showPendingStory(fromTrial = false) {
   const pending = g.storyQueue[0];
-  if (!pending || storyPlaying || dlg.open || g.battle) return;
+  if (!pending || storyPlaying || (dlg.open && !fromTrial) || g.battle) return;
   storyPlaying = true;
   const closed = next => {
     const gen = dlgGen;
@@ -8950,16 +9015,28 @@ function showPendingStory() {
     const classes = ['intro-comic-dialog'];
     if (comic.compact) classes.push('compact-story-portrait');
     if (comic.borderGate) classes.push('border-gate-backdrop');
-    pauseForDlg(); openDlg(lines ? 'story-talk' : classes.join(' '));
+    pauseForDlg();
+    const cls = lines ? 'story-talk' : classes.join(' ');
+    if (fromTrial && dlg.open) dlg.className = cls;
+    else openDlg(cls);
     if (Object.values(Z4G_KEYS.restored).includes(pending.key)) sfx('restore');
     if (lines) renderStoryTalk(dlg, lines);
     else renderStoryComic(dlg, comic, () => dlg.close());
+    speakStoryVerdict(pending.verdictVoice);
     closed(() => {
       g.completeStory();
-      if (pending.key.startsWith('z2-orochi-reveal') && g.startZoneEvent('asiaOrochi')) {
-        zoneEventTried.add('asia:asiaOrochi');
-        zoneEventAlertSeen.add('asia:asiaOrochi');
-        openBattle(afterBreachBattle);
+      if (pending.verdictVoice && g.pendingVerdict) showVerdict(g.pendingVerdict);
+      if (pending.verdictVoice && g.pendingVerdictScene) openVerdictScene();
+      if (pending.key.startsWith('z2-orochi-reveal')) {
+        const fight = () => {
+          if (!g.startZoneEvent('asiaOrochi')) return;
+          zoneEventTried.add('asia:asiaOrochi');
+          zoneEventAlertSeen.add('asia:asiaOrochi');
+          openBattle(afterBreachBattle);
+        };
+        // Archived files have no head review. Otherwise wait for its dismissal.
+        if (dlg.open) { storyPlaying = true; closed(fight); }
+        else fight();
       }
     });
     return;
@@ -9046,6 +9123,7 @@ g.onChange = () => {
     if (!dlg.open) openDefeatRecovery();
     return;
   }
+  if (g.storyQueue[0]?.verdictVoice && !g.battle && !dlg.open) { showPendingStory(); return; }
   if (g.pendingVerdictScene && !g.battle && !dlg.open) { openVerdictScene(); return; }
   if (g.pendingWarn && !g.battle && !dlg.open) { openAuthorityWarning(); return; }
   // ฉากพญายมลงมาเอง (บารมีหมด/ตัดสินแดงครบสาม) เปิดอัตโนมัติ
