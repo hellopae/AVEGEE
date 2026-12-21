@@ -1,3 +1,4 @@
+import {walkPhase} from './walk-motion.js';
 import {revisedImageUrl} from './asset-preload.js';
 import {advanceWorkerMealMotions,workerMealBusy} from './worker-meal-motion.js';
 import {drawWorkerIdle,drawWorkerWalk,drawWorkerMeal,thaiSideWalkFrame,warmWorkerPoses} from './worker-meal-rig.js';
@@ -226,11 +227,17 @@ function idleSpot(g,w){
   if(canteenActive(g)){const p=kitchenSpot(g,i+1);if(p)return p;}   // FB3-MN5: every idle worker waits INSIDE the stall (spot 0 is the foreman's)
   return workerStandbyPoint(i);
 }
+function setStride(w,distance){
+  if(w.walkDistance==null)Object.defineProperty(w,'walkDistance',{value:0,writable:true,configurable:true});
+  w.walkDistance=distance;
+}
 function rememberStride(w,x,y){
   if(!w.moving)return;
-  if(Math.hypot(w.x-x,w.y-y)>24)return;
-  if(w.walkDistance==null)Object.defineProperty(w,'walkDistance',{value:0,writable:true,configurable:true});
-  w.walkDistance+=Math.abs(w.x-x);
+  const dx=w.x-x,dy=w.y-y,distance=Math.hypot(dx,dy);
+  if(!distance){w.moving=false;return;}
+  w.heading=workerHeading(dx,dy);
+  if(dx)w.face=dx<0?-1:1;
+  setStride(w,(w.walkDistance||0)+distance);
 }
 export function advanceWorkers(g,dt,now=Date.now()) {
   if(g.paused||g.over||g.battle||g.finalEventOnMap?.()||!Number.isFinite(dt)||dt<=0)return;
@@ -250,7 +257,7 @@ export function advanceWorkers(g,dt,now=Date.now()) {
       if(!w.arrived) {
         if((!w.path?.length||w.target?.[0]!==spot[0]||w.target?.[1]!==spot[1])&&!w.pathRetry&&paths>0){paths--;w.path=findPath(w.x,w.y,...spot);w.target=spot;w.pathRetry=600;}
         if(w.path?.length){const next=w.path[0],dx=next[0]-w.x,dy=next[1]-w.y,d=Math.hypot(dx,dy);
-          if(d<2)w.path.shift();else {const speed=Math.min(d,Math.min(dt,120)*.11);w.moving=stepTo(w,dx/d*speed,dy/d*speed);w.face=dx<0?-1:1;w.heading=workerHeading(dx,dy);if(!w.moving)w.path=null;}}
+          if(d<2)w.path.shift();else {const speed=Math.min(d,Math.min(dt,120)*.11);w.moving=stepTo(w,dx/d*speed,dy/d*speed);if(!w.moving)w.path=null;}}
       }
     };
     if(!w.job&&!w.cargo&&!w.resting&&w.mode!=='rest') {          // idle: walk to the standby plaza (no wage, no food, no job)
@@ -267,7 +274,7 @@ export function advanceWorkers(g,dt,now=Date.now()) {
       if((!w.path?.length||!w.target||Math.hypot(w.target[0]-goal[0],w.target[1]-goal[1])>24)&&!w.pathRetry&&paths>0){paths--;w.path=findPath(w.x,w.y,...goal);w.target=goal;w.pathRetry=600;}
       if(w.path?.length) {
         const next=w.path[0],dx=next[0]-w.x,dy=next[1]-w.y,d=Math.hypot(dx,dy);
-        if(d<2)w.path.shift();else {const speed=Math.min(d,Math.min(dt,120)*.11);w.moving=stepTo(w,dx/d*speed,dy/d*speed);w.face=dx<0?-1:1;w.heading=workerHeading(dx,dy);if(!w.moving)w.path=null;}
+        if(d<2)w.path.shift();else {const speed=Math.min(d,Math.min(dt,120)*.11);w.moving=stepTo(w,dx/d*speed,dy/d*speed);if(!w.moving)w.path=null;}
       }
     } else if(w.resting||w.mode==='rest'){w.sitting=true;} else if(w.job.kind==='food'){
       if(w.job.phase==='pickup'){const kitchen=canteenState(g);if(kitchen.meals>0){kitchen.meals--;w.meal=true;w.job.phase='deliver';w.path=null;w.pathRetry=0;w.arrived=false;}else cancelJob(g,w);}
@@ -312,9 +319,9 @@ export function advanceWorkerEscort(g,walk) {
   if(pos){
     const x=w.x,y=w.y,dx=pos.x-x,dy=pos.y-y;
     w.moving=Math.hypot(dx,dy)>.01;
-    if(w.moving)w.heading=workerHeading(dx,dy);
+    if(w.moving)w.heading=['up','down'].includes(pos.direction)?pos.direction:'side';
     w.x=pos.x;w.y=pos.y;w.face=pos.face;
-    rememberStride(w,x,y);
+    setStride(w,pos.distance);
   } else w.moving=false;
 }
 export function releaseWorkerEscort(g,walk) {
@@ -521,7 +528,7 @@ function drawWorkerPose(ctx,im,parts,scale,dx) {
 }
 export function drawWorker(ctx,w,time,height=48) {
   warmWorkerPoses(w.homeZone);
-  if(!w.teaRest&&drawWorkerMeal(ctx,w,height))return;
+  if(!w.moving&&!w.teaRest&&drawWorkerMeal(ctx,w,height))return;
   if(w.job?.kind==='cook'&&w.arrived&&!w.moving){const art=cookArt(w.homeZone);if(readyImage(art?.im)){drawStrip(ctx,art,cookRow(w),time,w,height);return;}}
   if(!w.sitting&&(w.meal||w.cargo)){
     const art=w.meal?carryArt(w.homeZone):stripArt(`cargo:${w.homeZone}:${w.cargo}`,workerCargoAssets(w.homeZone,w.cargo));
@@ -557,7 +564,9 @@ export function drawWorker(ctx,w,time,height=48) {
     const fit=workerFit(v2,row);
     ctx.translate(w.x,w.y);if(w.face===-1)ctx.scale(-1,1);
     if(usingRig){
-      drawWorkerPose(ctx,rec.image,page.rows[row][sideFrame],height*fit.scale/320,fit.dx);
+      const vertical=row===WORKER_ROW_V2.up||row===WORKER_ROW_V2.down;
+      const frame=vertical&&Number.isFinite(w.walkDistance)?walkPhase(w.walkDistance,height):sideFrame;
+      drawWorkerPose(ctx,rec.image,page.rows[row][frame],height*fit.scale/320,fit.dx);
     }else if(readyImage(idle)){
       drawWorkerPose(ctx,idle,rig.walk.rows[0][col],height/320,0);
     }else{

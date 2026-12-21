@@ -7868,6 +7868,55 @@ function roomFor(k) {
     : g.zone === 'th' && base.ui4 ? { ...base, ...base.ui4 } : base;
 }
 
+// The drill has already settled. Only a saved prize may produce a reward row.
+function drillResultHtml(k, {prize, message}, completed) {
+  const en = getLang() === 'en';
+  const title = prize ? (en ? 'Training complete' : 'ฝึกสำเร็จ')
+    : message ? (en ? 'Save failed' : 'บันทึกไม่สำเร็จ') : (en ? 'Try again' : 'ยังไม่ผ่าน');
+  let row = '';
+  if (prize) {
+    const icon = src => `<img src="${esc(src)}" alt="">`;
+    let art, label, detail, amount;
+    if (prize === itemRewardText) {
+      art = itemImg('food');
+      label = en ? 'Supply pack' : 'ห่อเสบียง';
+      detail = en ? 'Added to inventory' : 'เก็บเข้ากระเป๋าแล้ว';
+      amount = '×1';
+    } else if (k === 'sawan') {
+      art = icon('img/ui/power-heal-lotus.webp');
+      label = en ? 'Yama · Max MP' : 'ยามา · Max MP';
+      detail = (en ? 'New maximum ' : 'ค่าสูงสุดใหม่ ') + g.mpMax + ' MP';
+      amount = '+3';
+    } else if (k === 'lan') {
+      art = icon('img/ui/icon-defend-shield.webp');
+      label = en ? 'Party · Max HP' : 'ทั้งทีม · Max HP';
+      detail = (en ? 'Yama ' : 'ยามา ') + g.hpMax + (en ? ' · Allies ' : ' · พวกพ้อง ') + allyHpMax(g);
+      amount = '+5';
+    } else if (k === 'lokan') {
+      art = icon('img/ui/icon-justice.webp');
+      label = en ? 'Team Judgment' : 'ประสานพิพากษา';
+      detail = 'Lv ' + (drillRank(g,k)+1) + (en ? ' · Total power +' : ' · ความแรงรวม +') + drillRank(g,k)*5 + '%';
+      amount = '+5%';
+    } else if (k === 'krajok') {
+      art = icon(LAMP.LAMP_ICON_SRC);
+      label = en ? 'Magic lamp' : 'ตะเกียงวิเศษ';
+      detail = en ? 'Temple lit' : 'วิหารสว่างครบแล้ว';
+      amount = 'Lv ' + LAMP.lampSlotCount(g);
+    }
+    if (art) row = `<div class="reward-row">${art}<span><b>${esc(label)}</b><small>${esc(detail)}</small></span><span class="amt">${amount}</span></div>`;
+  }
+  const caption = (completed && k === 'sawan' ? '5/5 · ' : '') + (prize && row
+    ? (en ? 'Rewards earned' : 'รางวัลที่ได้รับ') : message || (en ? 'You can try again' : 'ลองอีกครั้งได้'));
+  return `<section class="drill-result reward-world-panel">
+    <div role="status"><header class="reward-heading">
+      <img class="reward-glow" src="img/ui/result-glow-v1.webp?v=dr1b1-icons" alt="">
+      <div class="reward-title"><img class="reward-banner" src="img/ui/result-banner-v1.webp?v=dr1b1-icons" alt=""><h2>${title}</h2></div>
+      <p class="reward-who">${esc(caption)}</p>
+    </header>${row}</div>
+    <div class="reward-actions"><button type="button">กลับห้อง / Return</button></div>
+  </section>`;
+}
+
 function openStation(k, emergency = false, atPractice = false) {
   const def = STATIONS.find(d => d.k === k);
   if(k==='canteen'&&!g.stations.some(st=>st.def.k===k&&!st.build&&!st.repair&&!st.fire))return;
@@ -7885,6 +7934,14 @@ function openStation(k, emergency = false, atPractice = false) {
   const stationHere = () => g.stations.find(x => x.def.k === k) || emergencyStation;
   let myGen = -1;                       // รุ่นของกล่องที่หน้านี้เป็นเจ้าของ (ตั้งค่าหลัง openDlg)
   let R = null;                         // ตัวคุมฉากในห้อง (src/room.js)
+  function inspectPrison(id) {
+    if (!g.inspectPrison(id)) return false;
+    R.gateEffect(id,'scan');
+    sfx('gateScan');
+    if (mine()) panels();
+    refresh();
+    return true;
+  }
   let practiceRequested = false;
   const nearPractice = () => {
     if (!R || !room.practice) return false;
@@ -8169,7 +8226,7 @@ function openStation(k, emergency = false, atPractice = false) {
       if (g.release(+b.dataset.rel)) { sfx('stamp'); panels(); refresh(); }
     });
     const afterCheck = ok => { if (ok) { sfx('stamp'); if(mine()) panels(); refresh(); } };
-    dlg.querySelectorAll('[data-prison-check]').forEach(b => b.onclick = () => afterCheck(g.inspectPrison(+b.dataset.prisonCheck)));
+    dlg.querySelectorAll('[data-prison-check]').forEach(b => b.onclick = () => inspectPrison(+b.dataset.prisonCheck));
     dlg.querySelectorAll('[data-prison-send]').forEach(b => b.onclick = () => { const id=+b.dataset.prisonSend; if(R.prisonEscort(id, () => afterCheck(g.moveFromPrison(id)))) panels(); });
     dlg.querySelectorAll('[data-gate-check]').forEach(b => b.onclick = () => {
       const id=+b.dataset.gateCheck;if(g.inspectGate(id)){R.gateEffect(id,'scan');sfx('gateScan');panels();refresh();}
@@ -8381,15 +8438,13 @@ function openStation(k, emergency = false, atPractice = false) {
         if(settled||!alive())return;
         settled=true;pause.hidden=true;
         if(meditate)rise();
-        const {prize,message}=result.completed?saveDrillWin(g,k):{prize:'',message:''};
-        if(prize)sfx('gong');
-        stage.replaceChildren();
-        if(prize&&k==='krajok'){lightMirrorRoom();stage.style.background='radial-gradient(ellipse,#986527,#392417 65%,#241823)';const lanterns=document.createElement('p');lanterns.style.cssText='text-align:center;font-size:2.5rem';lanterns.textContent='🏮　🏮　🏮';stage.append(lanterns);}
-        const p=document.createElement('p');
-        p.setAttribute('role','status');
-        p.textContent=(meditate && result.completed ? '5/5 · ' : '')+(message||'ยังไม่ผ่าน · ลองอีกครั้งได้ / Try again');
-        stage.append(p);
-        const back=document.createElement('button');back.type='button';back.textContent='กลับห้อง / Return';back.onclick=close;stage.append(back);
+        const receipt=result.completed?saveDrillWin(g,k):{prize:'',message:''};
+        if(receipt.prize)sfx('gong');
+        if(receipt.prize && k==='krajok')lightMirrorRoom();
+        stage.innerHTML=drillResultHtml(k,receipt,result.completed);
+        const back=stage.querySelector('.reward-actions button');
+        back.onclick=close;
+        back.focus({preventScroll:true});
       },close,k==='krajok'?{treasure:mirrorCharge?.placedItem()}:{zone,breathPose:R.breathPose,hero:heroFace(),left:artUrl('crew-kan'),right:artUrl('crew-nira')},()=>paused);
     };
   }
@@ -8559,7 +8614,7 @@ function openStation(k, emergency = false, atPractice = false) {
         const id = m.id;
         switch (m.action.kind) {
           case 'release': return g.release(id) ? (after(true), { result: 'close', next: 'now' }) : null;
-          case 'inspectPrison': return after(g.inspectPrison(id)) ? { result: 'stay' } : null;
+          case 'inspectPrison': return inspectPrison(id) ? { result: 'stay' } : null;
           case 'moveFromPrison':
             return R.prisonEscort(id, () => { after(g.moveFromPrison(id)); api.openNext(); }) ? (panels(), { result: 'close', next: 'manual' }) : null;
           case 'inspectGate':

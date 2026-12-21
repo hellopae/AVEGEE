@@ -161,3 +161,22 @@ button.lan-power-button.gold{position:relative;isolation:isolate;min-width:clamp
 .lan-power-button.gold:active{filter:brightness(1.12);transform:translateY(1px)}
 .lan-power-button.gold[aria-disabled=true]{opacity:.78}
 .station-scene:has(.lan-carry-canvas) .mg-stage{padding-bottom:clamp(9px,4vh,52px)}
+
+/* Station drills share the battle receipt art within the existing room overlay. */
+#mg-ov.station-scene .mg-stage:has(>.drill-result){overflow:auto;background:radial-gradient(ellipse,#21102022,#14091094)}
+.drill-result.reward-world-panel{width:min(440px,96%);max-height:100%;box-sizing:border-box;flex:none;isolation:isolate;padding:14px 20px;border:1px solid #ca9b53;background:linear-gradient(160deg,#402332,#1d121d 70%);box-shadow:inset 0 0 0 4px #27131e,inset 0 0 0 5px #81603c,0 10px 36px #10051099}
+.drill-result .reward-title{min-height:76px;max-width:340px}
+.drill-result .reward-title h2{font-size:clamp(18px,2vw,24px);padding:14px 12%}
+.drill-result .reward-who{margin:4px auto 12px;color:#ffdfaa}
+.drill-result .reward-row{text-align:left;margin:0;padding:12px;background:#130c16ad;border-color:#825530;border-left-color:#f3be65}
+.drill-result .reward-row img{image-rendering:auto}
+.drill-result .reward-row small{color:#dfcbb6;font-size:13px}
+.drill-result .reward-row .amt{font-size:clamp(21px,3vw,30px);color:#ffdb85;font-variant-numeric:tabular-nums}
+.drill-result .reward-actions{justify-content:center;margin-top:14px}
+@media(max-height:480px),(max-width:420px){
+  .drill-result.reward-world-panel{padding:10px 12px}
+  .drill-result .reward-title{min-height:56px}
+  .drill-result .reward-who{margin:2px auto 6px}
+  .drill-result .reward-row{padding:6px;gap:6px}
+  .drill-result .reward-actions{margin-top:6px;padding-top:6px}
+}

@@ -251,24 +251,6 @@ function ring(ctx, x, y, t, w = 30) {
   ctx.beginPath(); ctx.ellipse(x, y, w, w * 0.34, 0, 0, 7); ctx.stroke();
 }
 
-/** เดินตามระยะจริงของเส้น ไม่ใช่หารเวลาเท่ากันทุก waypoint (ช่วงสั้น/ยาวจึงไม่กระตุก) */
-function pointOnPath(path, progress) {
-  if (!path?.length) return [0, 0];
-  if (path.length === 1) return path[0];
-  const lengths = path.slice(1).map((p, i) => Math.hypot(p[0] - path[i][0], p[1] - path[i][1]));
-  const total = lengths.reduce((a, b) => a + b, 0) || 1;
-  let left = Math.max(0, Math.min(1, progress)) * total;
-  for (let i = 0; i < lengths.length; i++) {
-    if (left <= lengths[i] || i === lengths.length - 1) {
-      const q = lengths[i] ? left / lengths[i] : 0;
-      return [path[i][0] + (path[i + 1][0] - path[i][0]) * q,
-              path[i][1] + (path[i + 1][1] - path[i][1]) * q];
-    }
-    left -= lengths[i];
-  }
-  return path[path.length - 1];
-}
-
 /** Where the elder brother is on the town map while g.bossWalk plays (case 15: along the real path from the lower border gate; older walks: straight line).
  *  Shared by the painter and the map camera so the camera can follow him. */
 export function bossWalkPosition(walk, now = Date.now()) {
@@ -592,10 +574,9 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     const crewProgress = escorted ? (clock - v.pickupAt) / (v.departAt - v.pickupAt - 650) : 1;
     const travelProgress = escorted ? (clock - v.departAt) / (v.arriveAt - v.departAt)
                                     : (clock - v.started) / v.duration;
-    const soulAt = waiting ? QUEUE_LINE[0] : pointOnPath(v.outbound || v.path, travelProgress);
-    const crewAt = escorted ? (waiting ? pointOnPath(v.pickup, crewProgress)
-                                       : pointOnPath(v.outbound, travelProgress)) : null;
-    const x = soulAt[0], y = soulAt[1];
+    const motion = waiting ? pathWalkPose(v.pickup, crewProgress)
+                           : pathWalkPose(v.outbound || v.path, travelProgress);
+    const [x,y] = waiting ? QUEUE_LINE[0] : [motion.x,motion.y];
     spot_(x, y, SOUL_H * .82);
     at(y, () => {
       shade(x, y, SOUL_H * .82, c => drawSoul(c, x, y, SOUL_H * .82, soulTime + v.id * 300, '#d9eaff', v.sp || 7));
@@ -604,12 +585,10 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
         [clock < v.departAt - 650 ? `รอ ${v.crewName} มารับ` : `${v.crewName}มารับแล้ว`, '#f7c371'], true);
       else if (travelProgress < .25) tag(ctx, x, y - SOUL_H - 12, t, [`→ ${v.name}`, '#f7c371'], true);
     });
-    if (crewAt && actorStanding(g.crewOf(v.crew))) {
-      const escortFace = waiting ? (QUEUE_LINE[0][0] < crewAt[0] ? -1 : 1) : (x < crewAt[0] ? -1 : 1);
-      const position = [crewAt[0] - (waiting ? 0 : 24 * escortFace), crewAt[1]];
-      const motion = actorWalkMotion(v, t, g.zone, position);
+    if (escorted && actorStanding(g.crewOf(v.crew))) {
+      const position = [motion.x - (waiting ? 0 : 24), motion.y];
       spot_(position[0], position[1], CREW_H);
-      at(crewAt[1] + 1, () => {
+      at(motion.y + 1, () => {
         const key = `crew-${v.crew}`;
         shade(position[0], position[1], CREW_H, c => {
           if (motion.moving && drawCrewWalk(c, key, position[0], position[1], CREW_H*characterScale(key), motion.distance, motion.face, motion.direction)) return;
@@ -648,7 +627,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     spot_(worker.x,worker.y,h);
     at(worker.y+1,()=>{
       shade(worker.x,worker.y,h,c=>{
-        if(worker.meal&&worker.homeZone==='th'&&!workerCarryReady('th')&&img('worker-rice'))
+        if(!worker.moving&&worker.meal&&worker.homeZone==='th'&&!workerCarryReady('th')&&img('worker-rice'))
           drawStandee(c,'worker-rice',worker.x,worker.y,h,t,'🍙',worker.face||1,true);
         else drawWorker(c,worker,t,h);
       });
@@ -689,14 +668,13 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
       const pos = escortCrewPosition(walk.courier ? {...walk, escort:{k:walk.courier}} : walk);
       const crew = walk.courier ? {k:walk.courier,glyph:'🦇'} : g.crewOf(walk.escort.k);
       if (pos && crew) {
-        const motion = actorWalkMotion(walk, t, g.zone, [pos.x, pos.y]);
         spot_(pos.x, pos.y, (CREW_H*characterScale(crew.k)));
         at(pos.y + 1, () => {
           const key = `crew-${crew.k}`;
           shade(pos.x, pos.y, (CREW_H*characterScale(crew.k)), c => {
-            if (motion.moving && drawCrewWalk(c, key, pos.x, pos.y, (CREW_H*characterScale(crew.k)), motion.distance, motion.face, motion.direction)) return;
-            drawStandee(c, motion.moving ? key : poseOr(`${key}-work`, key), pos.x, pos.y, (CREW_H*characterScale(crew.k)), t,
-              crew.glyph || '👹', motion.moving ? motion.face : pos.face, motion.moving);
+            if (pos.moving && drawCrewWalk(c, key, pos.x, pos.y, (CREW_H*characterScale(crew.k)), pos.distance, pos.face, pos.direction)) return;
+            drawStandee(c, pos.moving ? key : poseOr(`${key}-work`, key), pos.x, pos.y, (CREW_H*characterScale(crew.k)), t,
+              crew.glyph || '👹', pos.face, pos.moving);
           });
         });
       }

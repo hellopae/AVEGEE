@@ -60,19 +60,16 @@ export function escortCrewPosition(walk) {
   if (!e) return null;
   const delay = walk.delay || 0;
   if (walk.elapsed < delay && e.pickup?.length) {
-    const total = pathLength(e.pickup);
-    const at = pointAtDistance(e.pickup, total * (walk.elapsed / delay));
-    const ahead = pointAtDistance(e.pickup, total * Math.min(1, walk.elapsed / delay) + 6);
-    return { x:at[0], y:at[1], phase:'pickup', face:ahead[0] < at[0] ? -1 : 1 };
+    return { ...pathWalkPose(e.pickup, walk.elapsed / delay), phase:'pickup' };
   }
-  const workerPath=e.workerId&&e.workerPath?.length?e.workerPath:null;
-  const path=workerPath||walk.path,total=pathLength(path);
-  const d=workerPath?e.leadAt+(total-e.leadAt)*soulProgress(walk):Math.min(total,soulProgress(walk)*total+ESCORT_LEAD);
-  const at = pointAtDistance(path,d);
-  const ahead = pointAtDistance(path,Math.min(total,d+6));
-  const prev = pointAtDistance(path,Math.max(0,d-6));
-  const dx = ahead[0] - prev[0];
-  return { x:at[0], y:at[1], phase:'lead', face:Math.abs(dx) < 0.01 ? (e.face || 1) : dx < 0 ? -1 : 1 };
+  const workerPath = e.workerId && e.workerPath?.length ? e.workerPath : null;
+  const path = workerPath || walk.path, total = pathLength(path);
+  const lead = workerPath ? e.leadAt : Math.min(total, ESCORT_LEAD);
+  const d = lead + soulProgress(walk) * (workerPath ? total - lead : total);
+  const pose = pathWalkPose(path, total ? d / total : 1);
+  // Keep the stride continuous across pickup, without counting the formation offset.
+  pose.distance = pathLength(e.pickup) + pose.distance - lead;
+  return { ...pose, phase:'lead' };
 }
 
 /** วิญญาณ (หรือใคร) อยู่ตรงตำแหน่งเดียวกับตอนที่ไม่มียมทูต: ใช้ความคืบหน้าที่หักช่วงรอแล้ว */

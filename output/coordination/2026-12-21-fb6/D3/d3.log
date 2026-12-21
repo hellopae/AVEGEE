@@ -1,0 +1,26 @@
+(node:72179) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ RV1a both controls scan the selected prison soul, follow the slot and expire (38.506945ms)
+✔ RV1b th prison worker cycles all four down frames before the handoff (28.19087ms)
+✔ RV1b th map escort keeps distance through pickup and turns even with skipped frames (7.535403ms)
+✔ RV2a th seated and breathing Yama is painted over the cushion, then stands (11.776131ms)
+✔ RV1b asia prison worker cycles all four down frames before the handoff (16.880843ms)
+✔ RV1b asia map escort keeps distance through pickup and turns even with skipped frames (2.839481ms)
+✔ RV2a asia seated and breathing Yama is painted over the cushion, then stands (4.915056ms)
+✔ RV1b west prison worker cycles all four down frames before the handoff (11.704203ms)
+✔ RV1b west map escort keeps distance through pickup and turns even with skipped frames (1.978996ms)
+✔ RV2a west seated and breathing Yama is painted over the cushion, then stands (4.361674ms)
+✔ RV1b cyberhell prison worker cycles all four down frames before the handoff (8.737502ms)
+✔ RV1b cyberhell map escort keeps distance through pickup and turns even with skipped frames (1.676835ms)
+✔ RV2a cyberhell seated and breathing Yama is painted over the cushion, then stands (5.102508ms)
+✔ RV2b saved drill rewards use the battle banner, icon, totals and return button, errors have no prize row (4.422846ms)
+✔ RV1b courier and keeper do not reset to idle on long frames and stop at the drop-off (0.466236ms)
+✔ RV2b station host pays once, ignores duplicate results and returns to the room (7.513447ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 690.446762
