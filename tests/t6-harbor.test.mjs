@@ -36,7 +36,7 @@ test('"I am ready": the 3-page gift scene, 800 coins + the Zone 3 robes at once 
   assert.match(s.pages[2].line, /ไส้อีกดวงสว่างขึ้นด้วยเปลวสีเทาเงินนิ่ง/);
   drain(g);
   assert.equal(g.coin, coin + 800); assert.ok(g.outfitsOwned.includes('west')); assert.equal(g.pendingReward?.guideZone, 'asia'); assert.equal(g.pendingReward.title, 'ของฝากจากแม่ทัพ'); assert.equal(g.pendingReward.coin, 800);
-  assert.ok(g.notices.includes(HARBOR.joinNotice)); assert.match(NOTICES[HARBOR.joinNotice].text, /ยามา นิรา และมูซาชิ/); assert.equal(NOTICES[HARBOR.joinNotice].en.text.endsWith('heading for Frontier 2-3.'), true);
+  assert.ok(g.notices.includes(HARBOR.joinNotice)); assert.match(NOTICES[HARBOR.joinNotice].text, /ยามา นิรา และมูซาชิ/); assert.equal(NOTICES[HARBOR.joinNotice].en.text.endsWith('heading for the border.'), true);   // FB6-T1 EV2 (owner 23 Dec): no border numbers
   assert.ok(g.notices.includes('lamp-helper-liangang')); assert.equal(NOTICES['lamp-helper-liangang'].en.title, 'Lian Gang Leaves a Flame in the Lamp'); assert.equal(NOTICES['lamp-helper-liangang'].openLamp, true);
   assert.equal(L.ensureMagic(g).unlocked.liangang, true);
   assert.equal(bossGuideFollowing(g), true); const c = bossGuideCombatant(g); assert.equal(c.name, 'มูซาชิ'); assert.equal(c.artKey, MUSASHI.artKey); assert.equal(bossGuideDismissed(g), false, 'Lian Gang stays at the harbor');
