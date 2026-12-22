@@ -1722,6 +1722,8 @@ Object.assign(EN, {
 // The guide's last sentence and foreman.hungry.note are Toby's own wording for the new hunger rule - Rae to polish.
 Object.assign(TH, {
   'canteen.help': 'พ่อครัวปั้นข้าวเข้าคลังเสบียงเองทุก {sec} วินาที ได้ครั้งละ {batch} ห่อ ค่าวัตถุดิบ {price} เบี้ยกรรม (คลังเต็ม {cap} ห่อจะหยุดรอ) · ข้าวในคลังจะขึ้นชั้นพร้อมเสิร์ฟทุก 3 วินาที · คนเสิร์ฟเดินไปส่งถึงตัวคน ยิ่งมีคนเสิร์ฟมากยิ่งส่งทัน · อยากเร่งก็ซื้อเพิ่มจากพ่อค้าได้',
+  'canteen.manage': 'จัดการโรงอาหาร',
+  'canteen.manageClose': 'ปิดหน้าจัดการ',
   'canteen.ready': 'พร้อมเสิร์ฟ',
   'canteen.pantry': 'เสบียงกลาง {n} ห่อ',
   'canteen.hire': 'จ้าง{role} {cost} เบี้ยกรรม',
@@ -1741,6 +1743,8 @@ Object.assign(TH, {
 });
 Object.assign(EN, {
   'canteen.help': 'Cooks make rice balls for the shared pantry on their own: {batch} every {sec} seconds, for {price} karma coins of ingredients (they pause when the pantry holds {cap}). Rice from the pantry goes onto the serving shelf every 3 seconds. Servers walk each rice ball to the person who needs it, so more servers means faster service. You can still buy from the merchant to speed things up.',
+  'canteen.manage': 'Manage canteen',
+  'canteen.manageClose': 'Close',
   'canteen.ready': 'Ready to serve',
   'canteen.pantry': 'Shared rations · {n} packs',
   'canteen.hire': 'Hire {role} · {cost} coins',

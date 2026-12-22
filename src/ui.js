@@ -8058,6 +8058,7 @@ function openStation(k, emergency = false, atPractice = false) {
   const stationHere = () => g.stations.find(x => x.def.k === k) || emergencyStation;
   let myGen = -1;                       // รุ่นของกล่องที่หน้านี้เป็นเจ้าของ (ตั้งค่าหลัง openDlg)
   let R = null;                         // ตัวคุมฉากในห้อง (src/room.js)
+  let canteenOpen = false;              // the canteen's orders panel
   function inspectPrison(id) {
     if (!g.inspectPrison(id)) return false;
     R.gateEffect(id,'scan');
@@ -8139,8 +8140,10 @@ function openStation(k, emergency = false, atPractice = false) {
     if(k==='canteen'){
       // FOREMAN: while Dam stands at the kitchen the orders (hire cook / server, who gets the rice) are given to him in ONE window - this one shows the same numbers read-only
       // FB3-MN5 (owner m4): no "go and talk to Dam" button any more - Dam and the workers stand INSIDE the canteen, and the player is inside too, so the orders are given right here
-      put(L,`<h2>🍙 โรงอาหาร</h2>${canteenPanelHtml(g,inside)}`);
-      bindWorkersPanel(L,g,()=>{panels();refresh();});
+      // owner 22 Dec: the orders open and close with a button, so the room itself stays in view
+      put(L,`<button type="button" class="btn-gold canteen-toggle" aria-expanded="${canteenOpen}">🍙 ${esc(t(canteenOpen?'canteen.manageClose':'canteen.manage'))}</button>${canteenOpen?canteenPanelHtml(g,inside):''}`);
+      L.querySelector('.canteen-toggle').onclick=()=>{canteenOpen=!canteenOpen;panels();L.querySelector('.canteen-toggle').focus();};
+      if(canteenOpen)bindWorkersPanel(L,g,()=>{panels();refresh();});
       put(A,'');if(Rg)Rg.hidden=true;return;
     }
 

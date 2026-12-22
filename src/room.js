@@ -6,7 +6,6 @@ import { LAN_LAYERS, TARANG_LAMPS, TH_TERRACES } from './room-art-assets.js?v=mi
 import {advanceWorkerMealMotions,projectWorkerMealMotion} from './worker-meal-motion.js';
 import {punishmentLevel} from './punishment.js';
 import {canteenCookPose,cookProgress,canteenPoint,canteenActive} from './canteen.js';
-import {foremanPhase} from './foreman.js';
 import {residentPresent,keeperPresent} from './crew-presence.js';
 import {characterScale} from './character-scale.js';
 import {TEA_ENTRY,teaRoomStaff,teaRoomArrivals,teaRestSprite} from './tea-staff-rest.js';
@@ -103,12 +102,14 @@ function lyingWidth(down, stand) {
 const REACH  = 0.17;      // ระยะเอื้อมถึงจุดลงมือ — ยืนใกล้ ๆ ก็พอ ไม่ต้องเดินจ่อ
 
 /** ตรวจตลอดทางในหนึ่งเฟรม ไม่ให้ก้าวข้ามช่องที่ห้ามเดินซึ่งแคบกว่าระยะก้าว */
-/** FB3-MN5: where Dam (first) and the idle workers stand in the canteen room (normalised room coordinates: the empty floor left of the door - owner m4 arrow) */
+/** FB3-MN5: where the idle workers stand in the canteen room (normalised room coordinates: the empty floor left of the door - owner m4 arrow) */
 const ROOM_CANTEEN_SPOTS=[[.36,.56],[.44,.66],[.30,.68],[.38,.78],[.52,.72],[.26,.80]];
 // CT1 coordinates traced at half the native 1664 × 936 resolution.
 const terrace = points => points.map(([x,y])=>[x/832,y/468]);
 export const TH_CANTEEN_ROOM = {
-  me:[.58,.81], act:[.5,.7], exit:{x:.865,y:.95,reach:.04},
+  cover:true, me:[.58,.81], act:[.5,.7], exit:{x:.865,y:.95,reach:.04},   // the 16:9 painting fills the wider room frame (owner 22 Dec: no black sides)
+  // Behind the counter: left of the stove, at the steamer, by the big pot (owner 22 Dec).
+  cooks:[[.537,.418,1],[.633,.44,-1],[.478,.4,-1]],
   spots:terrace([[285,253],[370,265],[213,246],[237,295],[465,322],[565,295]]),
   walk:[{
     poly:terrace([[47,243],[111,222],[129,219],[241,183],[248,186],[267,190],[285,182],
@@ -288,8 +289,8 @@ const CLIFF_TREE = 'img/map-zone1/v7r/sprites/pilot-red-tree-00.webp';
 // Roots sit outside each terrace. Height is a fraction of the room image height.
 const ROOM_FRONT_TREES = {
   [TH_CANTEEN_BG]: [
-    {src:CLIFF_TREE, wind:'cliff', x:1.008, y:.8, height:.49},
     {src:RED_TREE, wind:'banyan', x:.405, y:1.18, height:.62, afterRail:true},
+    {src:CLIFF_TREE, wind:'cliff', x:1.03, y:1.2, height:.52},   // rooted below the frame: only the crown shows
   ],
   [TH_TEA_BG]: [{src:CLIFF_TREE, wind:'cliff', x:.125, y:1.14, height:.49}],
   [TH_KRATA_BG]: [{src:RED_TREE, wind:'banyan', x:.105, y:1.13, height:.50}],
@@ -312,7 +313,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
   const opaqueFrontTrees = bgSrc === TH_CANTEEN_BG || bgSrc === TH_LAN_BG || teaTable || bgSrc === TH_KRATA_BG || bgSrc === TH_TARANG_BG;
   // FB3-T9 (owner 22 Nov): left of the map = red, middle = green, right = white (the banyan of that colour, same place and height as before); (these room pictures are Zone 1's)
   const frontTrees = (ROOM_FRONT_TREES[bgSrc] || []).map(tree => {
-    if (bgSrc === TH_LAN_BG || bgSrc === TH_TARANG_BG || (bgSrc === TH_CANTEEN_BG && tree.src === CLIFF_TREE)) return {...tree, opacity:1};
+    if (bgSrc === TH_LAN_BG || bgSrc === TH_TARANG_BG || bgSrc === TH_CANTEEN_BG) return {...tree, opacity:1};
     const art = frontTreeArt(def.k); return art ? {...tree, src:art, wind:'banyan', opacity:1} : {...tree, opacity:1};
   });
   let treeFrameAt, windStartedAt;
@@ -1028,11 +1029,14 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         positions.set(worker.id,[px(x),py(y)]);
         visible.push({worker,face,progress,y});
       };
+      let cooks=0;
       for(const worker of workers){
         const pose=canteenCookPose(g,worker);
-        if(pose)addWorker(worker,pose.point,pose.face,cookProgress(g,worker));
+        if(!pose)continue;
+        const [x,y,face]=room.cooks?.[cooks++%room.cooks.length] || [...pose.point,pose.face];
+        addWorker(worker,[x,y],face,cookProgress(g,worker));
       }
-      // Dam and idle workers use the clear floor by the door.
+      // Idle workers use the clear floor by the door. Dam waits outside (owner 22 Dec).
       if(canteenActive(g)){
         const at=canteenPoint(g),near=w=>Math.hypot(w.x-at[0],w.y-at[1])<110&&!w.teaRest&&!w.eatOrder&&!w.cargo&&!positions.has(w.id);
         const spots=(room.spots ?? ROOM_CANTEEN_SPOTS).slice();
@@ -1045,11 +1049,6 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
           const pose=pathWalkPose(face>0?segment:segment.reverse(),face>0?p:1-p);
           addWorker({...worker,mealMotion:worker.mealMotion,heading:pose.direction,walkDistance:pose.distance},
             canteenServerPoint(distance),face);
-        }
-        if(foremanPhase(g)==='canteen'){
-          const a=spots.shift();
-          lighting?.shadow(ctx,box,...a,CREW_H*characterScale('dam'));
-          acts.push({y:a[1],fn:()=>drawStandee(ctx,'crew-dam',px(a[0]),py(a[1]),U*CREW_H*characterScale('dam'),t,'',1)});
         }
         for(const worker of workers)if(spots.length&&near(worker))addWorker(worker,spots.shift(),1);
       }
@@ -1423,12 +1422,6 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         ctx.save();
         ctx.imageSmoothingEnabled = true;
         ctx.globalAlpha = tree.opacity;
-        if (bgSrc === TH_CANTEEN_BG && tree.src === CLIFF_TREE) {
-          // Let the crown overhang the landing, keep roots beyond the outer stair rail.
-          ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(W,0); ctx.lineTo(W,H);
-          for (const [x,y] of [[855,468],[731,294],[700,265],[0,265]]) ctx.lineTo(px(x/832),py(y/468));
-          ctx.closePath(); ctx.clip();
-        }
         let art = sprite;
         if (tree.wind && !prefersReducedMotion() && typeof Path2D === 'function') {
           windStartedAt ??= t;
