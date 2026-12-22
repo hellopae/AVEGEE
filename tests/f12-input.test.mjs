@@ -193,11 +193,11 @@ test('BP2b: mount repairs the old bridge save and Yama can immediately walk off 
   g.zoneTravel.active.position={x:1190/1672,y:414/941};
   const destroy=bp.mountDungeonView({append(){}},g);
   try{
-    assert.deepEqual(pos(g),pixel([1192.5,409.5]));
+    assert.deepEqual(pos(g),pixel([1190.5,410.5]));
     await settle();tick();
     root.main.handlers.keydown({key:'w',preventDefault(){}});
     for(let i=0;i<5;i++)tick();
-    assert.ok(pos(g)[1]<409.5/941);
+    assert.ok(pos(g)[1]<410.5/941);
     assert.ok(bp.dungeonWalkable(pos(g)));
   }finally{windowHandlers.keyup({key:'w'});destroy();}
 });

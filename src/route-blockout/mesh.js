@@ -16,15 +16,13 @@ export function mesh({floors,rails,posts}) {
     id,faces:[polygon.map(([x,y])=>[x,y,height])]
   }));
   const solids=[];
-  for(const {id,line,thickness,height,skirt=[],frontOverhang=0} of rails){
+  for(const {id,line,thickness,height,skirt=[]} of rails){
     const faces=[],bases=[];
     for(let i=1;i<line.length;i++){
       const span=line.slice(i-1,i+1);
       const base=[...span.map(([x,y])=>[x,y-thickness/2,0]),
         ...span.reverse().map(([x,y])=>[x,y+thickness/2,0])];
-      // A coping can overhang the deck. Keep its whole projection and
-      // strip depths, but stop the foot at the masonry underneath.
-      bases.push(frontOverhang?base.map(([x,y,z],j)=>[x,j<2?y:y-frontOverhang,z]):base);
+      bases.push(base);
       // A stair rail may change height along the run. Both sides share
       // the same pair of endpoints, in opposite order around the base.
       const indices=[i-1,i,i,i-1];

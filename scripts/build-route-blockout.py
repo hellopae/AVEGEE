@@ -18,11 +18,7 @@ def read_scene(courtyard=False, route="th:asia"):
             import {asiaWest} from './src/route-blockout/asia-west.js';
             import {mesh} from './src/route-blockout/mesh.js';
             import {BORDER23_LAYOUT} from './src/frontier-layout-asia-west.js';
-            import {routeRow} from './src/route-geometry.js';
-            import {frontierActorHeight} from './src/frontier-view-metrics.js';
             const {bounds,foot,backdrop}=asiaWest;
-            const {corridor}=routeRow('asia:west');
-            const posts=asiaWest.posts.filter(p=>p.railPost).map(p=>p.id);
             const {tiles,layers}=BORDER23_LAYOUT.scenery;
             // Existing tree and stone alpha also counts towards the silhouette.
             const retained=layers.filter(p=>
@@ -31,7 +27,7 @@ def read_scene(courtyard=False, route="th:asia"):
                 w:Math.round(p.w/3),h:Math.round(p.h/3),depth:p.depth/3,
                 stripDepth:p.stripDepth&&{unit:p.stripDepth.unit/3,depths:p.stripDepth.depths.map(d=>d/3)}
             }));
-            console.log(JSON.stringify({route:'asia:west',foot,tiles,posts,corridor,hero:frontierActorHeight('yama',1,'asia:west'),
+            console.log(JSON.stringify({route:'asia:west',foot,tiles,
                 patches:[{name:'asia-west',bounds,backdrop,retained,...mesh(asiaWest)}]}));
         """]))
 
@@ -50,24 +46,16 @@ def read_scene(courtyard=False, route="th:asia"):
         """, "asia" if courtyard == "asia" else "th"]))
 
     return json.loads(subprocess.check_output(["node", "--input-type=module", "-e", """
-        import {routeRow} from './src/route-geometry.js';
         import {regions} from './src/route-blockout/regions.js';
         import {mesh} from './src/route-blockout/mesh.js';
         import {BORDER12_REDRAW} from './src/frontier-layout-th-asia.js';
-        import {frontierActorHeight} from './src/frontier-view-metrics.js';
-        const {corridor}=routeRow('th:asia');
-        // The low rail includes its stone caps and lotus finials. Flames
-        // are handled separately. Towers and buildings are full cover.
-        const posts=Object.values(regions).flatMap(r=>r.posts)
-            .filter(p=>!p.flame&&!p.structureOnly&&p.rings?.length&&p.rings.at(-1)[0]<=42)
-            .map(p=>p.id);
         const patches=Object.entries(regions).map(([name,region])=>{
             const {bounds,clip,replace,buildings}=region;
             const retained=buildings?.map(id=>BORDER12_REDRAW.scenery.layers.find(
                 layer=>layer.src.endsWith('/'+id+'.webp')));
             return {name,bounds,clip,replace,retained,...mesh(region)};
         });
-        console.log(JSON.stringify({patches,posts,corridor,hero:frontierActorHeight('yama'),foot:regions.bp1.foot,tiles:BORDER12_REDRAW.scenery.tiles}));
+        console.log(JSON.stringify({patches,foot:regions.bp1.foot,tiles:BORDER12_REDRAW.scenery.tiles}));
     """]))
 
 
@@ -172,83 +160,6 @@ def cover_rows(patches, walk, body, atlas):
     return rows
 
 
-def border_walk(scene, walk, atlas, flames):
-    """Limit leg overlap on both routes in world pixels, before RLE encoding."""
-    height = scene["hero"]
-    rows, radius = math.ceil(height), round(.14*height)
-    face = [i for i in range(rows) if .42 < (rows-i-.5)/height < .75]
-    posts = set(scene["posts"])
-    corridor = [(int(u*walk.width), int(v*walk.height)) for u, v in scene["corridor"]]
-    masks = []
-    for patch in scene["patches"]:
-        for layer in patch["layers"]:
-            x, y, w, h = (layer[k] for k in ("x", "y", "w", "h"))
-            strips = layer.get("stripDepth")
-            if layer["id"] in flames:
-                # Fill the pocket behind a brazier only on broad paving. Keep
-                # two heights open behind it and half a height on each side
-                # so a stair or branch can still pass the post.
-                pad = math.ceil(height/2)
-                top = y + int(.36*height)
-                # A wide landing can still be a turn on the patrol path.
-                # Reserve a full actor height plus foot clearance at each vertex.
-                if any(math.hypot(max(x-u, u-x-w, 0), max(top-v, v-layer["depth"], 0))
-                       < height + scene["foot"][0] for u, v in corridor):
-                    continue
-                edge = int(layer["depth"] - .75*height)
-                if walk.crop((x-pad, top-2*rows, x+w+pad, edge)).getextrema()[0] != 255:
-                    continue
-            elif not strips and layer["id"] not in posts:
-                continue
-            if atlas:
-                u, v = layer["source"]
-                alpha = atlas.crop((u, v, u+w, v+h))
-            else:
-                with Image.open(layer["src"]) as image:
-                    alpha = image.getchannel("A")
-            # Sample the odd pixels of a 2x render. Allow a little margin
-            # for bilinear filtering along a sloping or translucent edge.
-            alpha = alpha.transform((2*w, 2*h), Image.Transform.EXTENT, (0, 0, *alpha.size),
-                                    Image.Resampling.BILINEAR).resize((w, h), Image.Resampling.NEAREST)
-            alpha = alpha.point(lambda a: 255 if a > 125 else 0)
-            if not strips:
-                masks.append((x, y, layer["depth"], alpha))
-                continue
-            unit = strips["unit"]
-            for i, depth in enumerate(strips["depths"]):
-                a, b = int(i*unit), min(w, int((i+1)*unit))
-                if b > a:
-                    masks.append((x+a, y, depth, alpha.crop((a, 0, b, h))))
-
-    def blocked(band, fraction):
-        mean = band.resize((walk.width, 1), Image.Resampling.BOX).filter(ImageFilter.BoxBlur((radius, 0)))
-        return mean.point(lambda a: 255 if a >= math.ceil(fraction*255) else 0)
-
-    # Combine adjacent pieces before counting. The 2x probe starts at
-    # round(-.14 * 2 * height), i.e. x-9 through x+7 in backing pixels.
-    # Also check the face one column to the right for fractional positions.
-    cut = Image.new("L", walk.size)
-    for v in range(walk.height):
-        band = Image.new("L", (walk.width, rows))
-        for x, y, depth, alpha in masks:
-            if depth < v+.5 or y >= v or y+alpha.height <= v-rows:
-                continue
-            box = (x, 0, x+alpha.width, rows)
-            sample = alpha.crop((0, v-rows-y, alpha.width, v-y))
-            band.paste(ImageChops.lighter(band.crop(box), sample), box)
-        head = band.crop((0, face[0], walk.width, face[-1]+1))
-        face_cut = blocked(head, .10)
-        line = ImageChops.lighter(blocked(band, .36), face_cut)
-        cut.paste(ImageChops.lighter(face_cut, line.crop((-1, 0, walk.width-1, 1))), (0, v))
-    floor = ImageChops.subtract(walk, cut).point(lambda a: 255 if a == 255 else 0)
-    # A post can leave an isolated sliver on the water side of the new edge.
-    start = corridor[0]
-    if not floor.getpixel(start):
-        raise ValueError("Blocked route entrance")
-    ImageDraw.floodfill(floor, start, 128)
-    return floor.point(lambda a: 255 if a == 128 else 0)
-
-
 def bake(scene):
     scale = scene.get("scale", 3)
     courtyard = scene["patches"][0]["name"] == "courtyard"
@@ -258,7 +169,6 @@ def bake(scene):
     if border23:
         module = MODULE.with_name("asia-west-baked.js")
     patches = scene["patches"]
-    flames = {obj["id"] for p in patches for obj in p["solids"] if obj.get("flameTop")}
     ids = [obj["id"] for p in patches for obj in p["solids"]]
     if len(ids) != len(set(ids)):
         raise ValueError("Solid IDs must be unique across all regions")
@@ -379,7 +289,7 @@ def bake(scene):
 
     for patch in patches:
         bounds = patch["bounds"]
-        patch["spans"] = []  # Filled after all neighbouring projections are available.
+        patch["spans"] = walk_spans(walk.crop(bounds), bounds[0])
         name = patch["name"]
         dest = DEST / ("bp1" if name == "bp1" else
                        "bp2a" if name in ("gate", "west", "pool", "north") else "bp2b")
@@ -404,13 +314,7 @@ def bake(scene):
         command += " asia"
     if border23:
         command += " --route asia:west"
-    # Keep the original silhouette transitions independent of walk clearance.
     coverage = cover_rows(patches, walk, body, atlas)
-    if not courtyard:
-        walk = border_walk(scene, walk, atlas, flames)
-    for patch in patches:
-        bounds = patch["bounds"]
-        patch["spans"] = walk_spans(walk.crop(bounds), bounds[0])
     if border23:
         patch.pop("retained")
     module.write_text(f"// Generated by {command}\nexport const patches = " +
