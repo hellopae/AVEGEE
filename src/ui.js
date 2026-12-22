@@ -6794,6 +6794,8 @@ function playColosseumScene(onDone) {
   if (!g.storySeen[Z4A.gateStory]) playStoryScene(Z4A.gateStory, start); else if (g.storySeen['notice:' + COL.noticeMouth]) bout(); else start();
 }
 function playStoryScene(key, onDone) {
+  // FB6-T1: a story page waits for the windows to close. Called from the border trail, the emptied trail window must go first, or it stays on a dark page for good (3 -> 4: cave, colosseum, silent gate).
+  if (dlg.open && dlg.querySelector('#dungeon-root')) dlg.close();
   g.queueStory(key); g.save(); g.onChange();
   const w = () => {
     if (g.over || g.battle) return;

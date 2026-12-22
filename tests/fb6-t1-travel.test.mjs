@@ -66,3 +66,7 @@ test('EV2: no join-the-team notice numbers the border', async () => {
   for (const key of [YOMATHAT.joinNotice, HARBOR.joinNotice, SEV.home67JoinNotice])
     for (const text of [NOTICES[key].text, NOTICES[key].en.text]) assert.doesNotMatch(text, /[1-4]\s?[-–]\s?[1-4]/, key);
 });
+
+test('a story page started from the border trail closes the emptied trail window first (3 -> 4: cave, colosseum, silent gate)', () => {
+  assert.match(between('function playStoryScene(', '\n}'), /if \(dlg\.open && dlg\.querySelector\('#dungeon-root'\)\) dlg\.close\(\);\s*g\.queueStory\(key\)/);
+});
