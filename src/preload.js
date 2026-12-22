@@ -183,7 +183,11 @@ async function run(zone, outfit, boot, show = null) {
   const opts = { firstRun: !hasSave(), arrival: !boot };
   const shownAt = Date.now();
   let tiers;
-  const prepare = isTownZone(zone) && activeTownZone()===zone;
+  let prepare = isTownZone(zone) && activeTownZone()===zone;
+  // FB6-T1 (EV31/EV33): a journey changes zone UNDER this page - `show.commit()` runs once the pictures of the destination are in, then the same page goes on with its ground and rooms
+  let commit = show?.commit || null;
+  const willPrepare = !!commit && isTownZone(zone);
+  const enter = () => { if (!commit) return true; const go = commit; commit = null; const ok = go() !== false; prepare = ok && isTownZone(zone) && activeTownZone()===zone; return ok; };
   let degraded=false, terrainMs=0;
   try { tiers = await tiersFor(zone, outfit, opts); } catch {}
   // T3/4 (owner 16 Nov, "ได้ครับ"): after the ferry the loading page shows for a moment EVERY time (show.minMs), even when the pictures are already cached
@@ -208,8 +212,9 @@ async function run(zone, outfit, boot, show = null) {
       try {
         tiers ||= await tiersFor(zone, outfit, opts);
         failed = await queue.run(queue.missing(tiers.critical), ({done,total}) => {
-          progress(Math.round((prepare?25:100)*done/(total||1)),`${done}/${total}`);
+          progress(Math.round((prepare||willPrepare?25:100)*done/(total||1)),`${done}/${total}`);
         });
+        if (!failed.length && !enter()) return;
         if (!failed.length && prepare && activeTownZone()===zone) {
           const start=performance.now();
           await preloadTownTerrainPreview(30000,zone);
@@ -231,6 +236,7 @@ async function run(zone, outfit, boot, show = null) {
         degraded=true;break;
       }
     }
+    enter();   // "enter with what has loaded" still makes the journey
   } finally {
     if (show?.minMs) { const left = show.minMs - (Date.now() - shownAt); if (left > 0) await new Promise(r => setTimeout(r, left)); }
     notes.stop();

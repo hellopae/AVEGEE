@@ -55,7 +55,7 @@ import { drawTownTerrain } from './town-terrain.js?v=k1d';
 import {openDungeonRoutes,dungeonStatus,harbourDestinations,frontierReturnTarget} from './zone-travel.js';
 import {seizedActive,walkBackTarget,walkBackCavePending,returnGuardPending} from './seized.js';   // T8c
 import {routeBossCave,routeChallengeCamp} from './route-geometry.js';
-import {mountDungeonView} from './dungeon-view.js';
+import {mountDungeonView,dungeonAtExit} from './dungeon-view.js';
 import { isTownZone, townZoomLevels, townDefaultZoom, townTitle, townSites, townNearbyAction } from './town-map.js?v=l1';
 import { runKrataQte } from './minigames/krata-qte.js?v=minigame-review-20261011-fire-theme-v2';
 import { gateKarma, archiveRecord, archiveCard, GATE_EFFECT_MS, GATE_EFFECT_REDUCED_MS } from './h4-location-ui.js';
@@ -4070,7 +4070,7 @@ function runBossGuideStory(beat,onDone) {
   if(dlg.open)dlg.close();g.save();g.onChange();
   const resume=()=>{
     if(g.over||g.battle)return;
-    if(dlg.open||storyPlaying||g.storyQueue.length||g.pendingReward||rewardOpen){setTimeout(resume,200);return;}
+    if(dlg.open||storyPlaying||g.storyQueue.length||g.notices.length||g.pendingReward||rewardOpen){setTimeout(resume,200);return;}
     onDone?.();
   };
   setTimeout(resume,200);
@@ -6948,6 +6948,23 @@ function openBorderBoatman() {
   onDlgClose(()=>{if(g.storyQueue.length||g.notices.length)whenIdle(openDungeon);else openDungeon();});
 }
 
+/** Yama stands at the far gate of a finished border route: the gate's own scenes (keeper, gift, farewell) come first, then the crossing. */
+function arriveAtGate(to) {
+  const arrive=()=>startMapJourney(to,'dungeon');
+  const proceed=()=>{
+    if(g.bossGuideFollowing?.()&&!g.home67Guest?.())runBossGuideStory('farewell',arrive);   // T8a: HOME-67 never says farewell at the gate
+    else if(g.bossGuideWaiting?.()){
+      const place=routeBossCave(dungeonStatus(g)?.route.id)?'ถ้ำ':'ทางเข้าเส้นทางชายแดน';
+      modal(`<h2>ผู้ตรวจการรอที่${place}</h2><p>ย้อนกลับไปคุยกับผู้ตรวจการที่${place} เพื่อให้เขาพาเดินทางไปยังดินแดนใหม่</p><button data-return-guide>กลับไปตามหา</button>`,d=>{d.querySelector('[data-return-guide]').onclick=()=>openDungeon();});
+    }
+    else arrive();
+  };
+  if(g.silentGateDue?.()){playStoryScene(Z4A.silentStory,proceed);return;}   // T8a (1.8): the gate nobody keeps, then Zone 4 - HOME-67 goes in with the team (no farewell)
+  if(g.cerberusFightDue?.()){playCerberusScene(proceed);return;}   // T6/6: the western gate - NC-1, the scene, the fight, his bow (NC-3) - and only then Musashi's farewell
+  if(g.gateFightDue?.()){playGateScene(proceed);return;}   // T5'/4: Guan Yu keeps the gate - NG-1, the scene, the fight, his win scene - and only then Yomathat's gift (the farewell)
+  proceed();
+}
+
 function openDungeon() {
   if(!dungeonStatus(g)||g.battle||g.pendingRecovery)return;
   let destroy=null;
@@ -6985,22 +7002,7 @@ function openDungeon() {
         if(g.startDungeonEncounter(opts?.chased?opts:location?.patrol?{patrol:location.patrol}:location?.checkpoint))openBattle(()=>{if(!g.pendingRecovery)openDungeon();});
         else{g.dungeonChaseCooldown=true;openDungeon();}
       },
-      onArrival:to=>{
-        destroy?.();destroy=null;
-        const arrive=()=>startMapJourney(to,'dungeon');
-        const proceed=()=>{
-          if(g.bossGuideFollowing?.()&&!g.home67Guest?.())runBossGuideStory('farewell',arrive);   // T8a: HOME-67 never says farewell at the gate
-          else if(g.bossGuideWaiting?.()){
-            const place=routeBossCave(dungeonStatus(g)?.route.id)?'ถ้ำ':'ทางเข้าเส้นทางชายแดน';
-            modal(`<h2>ผู้ตรวจการรอที่${place}</h2><p>ย้อนกลับไปคุยกับผู้ตรวจการที่${place} เพื่อให้เขาพาเดินทางไปยังดินแดนใหม่</p><button data-return-guide>กลับไปตามหา</button>`,d=>{d.querySelector('[data-return-guide]').onclick=()=>openDungeon();});
-          }
-          else arrive();
-        };
-        if(g.silentGateDue?.()){playStoryScene(Z4A.silentStory,proceed);return;}   // T8a (1.8): the gate nobody keeps, then Zone 4 - HOME-67 goes in with the team (no farewell)
-        if(g.cerberusFightDue?.()){playCerberusScene(proceed);return;}   // T6/6: the western gate - NC-1, the scene, the fight, his bow (NC-3) - and only then Musashi's farewell
-        if(g.gateFightDue?.()){playGateScene(proceed);return;}   // T5'/4: Guan Yu keeps the gate - NG-1, the scene, the fight, his win scene - and only then Yomathat's gift (the farewell)
-        proceed();
-      },
+      onArrival:to=>{destroy?.();destroy=null;arriveAtGate(to);},
       onLeave:()=>{destroy?.();destroy=null;if(g.leaveBorderDungeon())openFrontierWalk();},
       isPaused:()=>pauseDlg.open||userPaused||autoPausePending,
       onHud:function borderHud(action){
@@ -7115,6 +7117,8 @@ function kanTravelPortrait() {
  return `<img src="${esc(crewArt(g.crewOf('kan')||{k:'kan'},'-profile'))}" alt="กาญ" style="width:72px;height:88px;object-fit:contain;flex:none"><div style="min-width:0;overflow-wrap:anywhere;font-size:15px;line-height:1.65"><b>กาญ</b><p style="margin:4px 0 0">${esc(KAN_HANDOFF)}</p></div>`;
 }
 function startBorderExpedition(to) {
+ // FB6-T1 (EV32, and saves left behind by EV31): the route is walked and Yama already stands at its far gate - going forward again crosses, it does not put him back on the trail.
+ if(dungeonStatus(g)?.ready&&dungeonAtExit(g)){arriveAtGate(to);return;}
  // The caretaker speaks at the source gate, before a route is created.
  // A separate top-layer dialog preserves the painted frontier beneath it.
  const prompt=document.createElement('dialog');prompt.setAttribute('aria-label','กาญดูแลโซนระหว่างเดินทาง');
@@ -7145,33 +7149,27 @@ function startWalkBack(to) {
 }
 async function startMapJourney(to,mode='boat') {
  if(g.mapTravel||g.travelLoading)return;
+ const destOutfit=g.outfit||to,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(mode!=='boat'){return crossBorder(to,mode,destOutfit,reduced);}
  // F14 (owner 15 Nov): by boat the order is pick the destination -> the ferry comes -> it floats off to the far right -> loading page -> the
  // destination map. So nothing is loaded up front: the pictures are fetched quietly during the ferry scene (prewarmZone) and the game's own
- // loading page (preloadZone) only appears when the boat is gone, if anything is still missing. The border route keeps loading first.
- const destOutfit=g.outfit||to;
- if(mode!=='boat'){
-  const travelGeneration=dlgGen;g.travelLoading=true;try{await preloadZone(to,destOutfit);}catch{g.log('โหลดภาพปลายทางไม่สำเร็จ กรุณาลองใหม่','bad');return;}finally{g.travelLoading=false;}
-  if((mode==='dungeon'||mode==='frontier-return')&&(!dlg.open||travelGeneration!==dlgGen))return;
- }
- if(!beginMapTravel(g,to,{mode,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,load:mode==='boat'?()=>preloadZone(to,destOutfit,null,{minMs:900}):null}))return;
+ // loading page (preloadZone) only appears when the boat is gone, if anything is still missing.
+ if(!beginMapTravel(g,to,{mode,reduced,load:mode==='boat'?()=>preloadZone(to,destOutfit,null,{minMs:900}):null}))return;
  if(mode==='boat')prewarmZone(to,destOutfit);
- const fromZone=g.zone,keepBorder=mode==='dungeon';   // T8c: the walk back ('walk') starts from the frontier screen that startWalkBack already closed - it shows like the boat (panel on the page)
- // Keep the border backdrop in its top-layer dialog until the zone commits.
- if(!keepBorder)dlg.close();g.paused=false;
-  if(!keepBorder){setFullMap(false);if(mode!=='boat')setMapZoom(0);}
+ dlg.close();g.paused=false;setFullMap(false);
  const panel=document.createElement('section');panel.id='map-travel-panel';panel.setAttribute('role','status');
  panel.style='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:10010;width:min(560px,92vw);box-sizing:border-box;background:var(--panel,#281d22);color:var(--text,#ffe7c4);border:1px solid var(--gold,#d4a355);border-radius:12px;padding:12px;text-align:center;line-height:1.65';
- const blocker=document.createElement('div');blocker.style='position:fixed;inset:0;z-index:10000';blocker.setAttribute('aria-label','กำลังเดินทาง');const host=keepBorder?dlg:document.body;host.append(blocker);
+ const blocker=document.createElement('div');blocker.style='position:fixed;inset:0;z-index:10000';blocker.setAttribute('aria-label','กำลังเดินทาง');document.body.append(blocker);
  const speech=document.createElement('div');speech.hidden=true;
  speech.style='display:flex;align-items:center;gap:12px;text-align:left;margin-bottom:8px';
  speech.innerHTML=kanTravelPortrait();
  panel.append(speech);
  const text=document.createElement('p');text.style.margin='0 0 8px';panel.append(text);
  const skip=document.createElement('button');skip.textContent='ข้ามฉากเดินทาง';panel.append(skip);
- const cancel=document.createElement('button');cancel.textContent='ยกเลิก';panel.append(cancel);host.append(panel);
+ const cancel=document.createElement('button');cancel.textContent='ยกเลิก';panel.append(cancel);document.body.append(panel);
  let last=performance.now(),frame=0,done=false;
  const keyguard=e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(!g.mapTravel?.committed&&cancelMapTravel(g))close();}else if(e.key!=='Tab'&&!panel.contains(document.activeElement)){e.preventDefault();e.stopImmediatePropagation();}};document.addEventListener('keydown',keyguard,true);skip.focus();
- const close=()=>{if(done)return;done=true;cancelAnimationFrame(frame);panel.remove();blocker.remove();document.removeEventListener('keydown',keyguard,true);if(keepBorder){if(g.zone!==fromZone){if(dlg.open)dlg.close();}else openDungeon();}else if(mode==='frontier-return'&&g.zone===fromZone)openFrontierWalk();g.paused=dlg.open;refresh();g.onChange();};
+ const close=()=>{if(done)return;done=true;cancelAnimationFrame(frame);panel.remove();blocker.remove();document.removeEventListener('keydown',keyguard,true);g.paused=dlg.open;refresh();g.onChange();};
  skip.onclick=()=>{
   const fail=()=>{close();g.log('เดินทางไม่ได้ กรุณาลองใหม่','bad');};
   if(g.mapTravel?.loaded){if(finishMapTravel(g))close();else fail();return;}
@@ -7191,13 +7189,37 @@ async function startMapJourney(to,mode='boat') {
    });
    return;
   }
-  const phase={approach:'เรือกำลังเข้าเทียบท่า · นิรากำลังเดินมา',board:'ยามาและนิรากำลังขึ้นเรือ',depart:mode==='boat'?'ออกเดินทางไปทางขวา':'กำลังข้ามชายแดน',arrive:'ถึงปลายทาง · เรือเข้าจากแม่น้ำทางซ้าย',land:'ยามาและนิราขึ้นท่าเรือ'};
+  const phase={approach:'เรือกำลังเข้าเทียบท่า · นิรากำลังเดินมา',board:'ยามาและนิรากำลังขึ้นเรือ',depart:'ออกเดินทางไปทางขวา',arrive:'ถึงปลายทาง · เรือเข้าจากแม่น้ำทางซ้าย',land:'ยามาและนิราขึ้นท่าเรือ'};
   speech.hidden=a.phase!=='handoff';speech.style.display=speech.hidden?'none':'flex';
   text.hidden=a.phase==='handoff';text.textContent=phase[a.phase]||'';cancel.hidden=a.committed;frame=requestAnimationFrame(animate);
  };frame=requestAnimationFrame(animate);
  return true;
 }
 
+/** FB6-T1 (EV31/EV32/EV33): through a gate on foot (dungeon / frontier-return / walk back). One crossing = one zone change: the game's own loading page covers the screen, the zone
+ *  changes under it and the same page goes on until the new ground is ready. No panel over an empty screen, and nothing that can be silently dropped half way. */
+async function crossBorder(to,mode,destOutfit,reduced){
+ const from=g.zone;let started=false,entered=false;
+ const commit=()=>{
+  started=true;g.paused=false;
+  if(!beginMapTravel(g,to,{mode,reduced}))return false;
+  if(dlg.open)dlg.close();
+  setFullMap(false);setMapZoom(0);
+  entered=!!finishMapTravel(g);
+  return entered;
+ };
+ g.travelLoading=true;g.assetsLoading=true;g.paused=true;   // assetsLoading: the arrival scene waits for this page to leave
+ try{await preloadZone(to,destOutfit,null,{minMs:900,commit});}
+ catch{if(!started)commit();}
+ finally{g.travelLoading=false;g.assetsLoading=false;g.paused=dlg.open;}
+ if(!entered){
+  g.log('เดินทางไม่ได้ กรุณาลองใหม่','bad');
+  if(g.zone===from){if(mode==='dungeon')openDungeon();else openFrontierWalk();}
+  return false;
+ }
+ refresh();g.onChange();
+ return true;
+}
 function openOutfit() {
   pauseForDlg();
   modal(`<h2>👘 ห้องเครื่อง Yama</h2>
@@ -9813,7 +9835,7 @@ function openIntro(fromTitle = false) {
 
 window.G = g;
 window.__gateScene = playGateScene; window.__ryujinScene = playRyujinScene; window.__cerberusScene = playCerberusScene; window.__bossPier = openBossPier;   // T5'/4: Playwright handle - the end of the border walk without walking it (like window.__camera)
-window.__caveScene = playCaveScene; window.__frontierWalk = openFrontierWalk;   // SF1: Playwright handle - opens the real frontier walk screen (the gate itself is far from the spawn); everything after (walk, fight button, battle) is the player's own path
+window.__caveScene = playCaveScene; window.__frontierWalk = openFrontierWalk; window.__borderWalk = openDungeon;   // SF1: Playwright handle - opens the real frontier walk screen (the gate itself is far from the spawn); everything after (walk, fight button, battle) is the player's own path
 window.__sceneToClient = (x, y) => {   // Playwright: จุดบนฉาก → พิกัดหน้าจอ (ตรงข้ามกับ toScene)
   const v = mapCam.viewport, r = cv.getBoundingClientRect();
   return v?.sx ? [r.left + (x * v.sx + v.tx) / v.width * r.width, r.top + (y * v.sy + v.ty) / v.height * r.height]
