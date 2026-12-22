@@ -150,8 +150,9 @@ export function makeFrontierWalk(cv, g, opts) {
   const { bg, kinds, wave, alive, fab, nira, challenge, guide } = opts;
   const blockout=g.zone==='th'&&courtyardBlockout;
   const view=blockout?courtyardView(loadImg(blockout.atlas)):null;
-  const lighting=blockout&&new URLSearchParams(globalThis.location?.search).get('light')==='1'
-    ?courtyardLight(blockout):null;
+  // ?light=1 is the quiet version, ?light=2 the clear one (owner picks, 22 Dec).
+  const lightLevel=blockout&&new URLSearchParams(globalThis.location?.search).get('light');
+  const lighting=lightLevel==='1'||lightLevel==='2'?courtyardLight(blockout,lightLevel==='2'):null;
   const invasion = breachApproachActors(g.zone, opts.invasionKey);
   const sess = frontierSession(invasion.length ? `${g.zone}:${opts.invasionKey}` : g.zone);
   if (invasion.length) sess.enemies = invasion;
@@ -196,6 +197,18 @@ export function makeFrontierWalk(cv, g, opts) {
     };
     return piece.stripDepth ? stripPiece(whole,piece.stripDepth,piece.w,artHeight) : whole;
   });
+
+  let litGround=false;
+  const paintCutouts=(c,map)=>{
+    c.save();
+    c.imageSmoothingEnabled=false;
+    for(const {image,x,y,w,crop} of [...foreground].sort((a,b)=>a.depth-b.depth)){
+      const im=image.el,sx=map.w/artWidth,sy=map.h/artHeight;
+      const from=crop?crop.a*im.naturalWidth:0,span=crop?(crop.b-crop.a)*im.naturalWidth:im.naturalWidth;
+      c.drawImage(im,from,0,span,im.naturalHeight,map.x+x*map.w,map.y+y*map.h,crop?w*map.w:span*sx,im.naturalHeight*sy);
+    }
+    c.restore();
+  };
 
   const px = u => box.ox + u * box.w, py = v => box.oy + v * box.h;
   const unit = () => Math.min(box.w, box.h);
@@ -374,9 +387,13 @@ export function makeFrontierWalk(cv, g, opts) {
       const terrain={x:box.ox,y:box.oy,w,h};
       const bw2=Math.max(1,Math.round(w)),bh2=Math.max(1,Math.round(h));
       if(layers){
-        layers.ground(terrain,im,(c,bounds,size,density)=>{
+        // Under the light the separate cutouts belong to the floor: bake them in, so dusk,
+        // glow and mist cover every painted object alike. The key changes once they have loaded.
+        litGround=!!lighting&&foreground.every(p=>p.image.ok);
+        layers.ground(terrain,litGround?foreground[0].image.el:im,(c,bounds,size,density)=>{
           c.fillStyle='#0d0710';c.fillRect(0,0,size.width,size.height);
           drawRouteTerrain(c,courtyardTerrain,bounds,size,density,true);
+          if(litGround)paintCutouts(c,bounds);
         });
       }else if(courtyardTerrain){
         ctx.imageSmoothingEnabled=true;
@@ -435,7 +452,7 @@ export function makeFrontierWalk(cv, g, opts) {
       const scaleX = box.w / artWidth, scaleY = box.h / artHeight;
       for (const piece of foreground) {
         const {x,y,w,depth,image,crop}=piece;
-        if (!image.ok) continue;
+        if (litGround || !image.ok) continue;
         const im = image.el;
         const dw=crop?w*box.w:im.naturalWidth*scaleX,dh=im.naturalHeight*scaleY;
         // Keep the legacy paint in its original order behind all actors.

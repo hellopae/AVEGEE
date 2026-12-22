@@ -95,11 +95,63 @@ function fireSprite(cache,f){
   return cache.get(lift);
 }
 
-export function courtyardLight(blockout){
+// ?light=2: hold the surroundings back with a violet dusk and let every lamp and
+// the arch open it again, so the painted colours survive inside the light.
+const DUSK='rgba(20,10,44,.50)', DUSK_SCALE=4;
+const duskRear={...rearMist,peak:.20},duskNear={...nearMist,peak:.36};
+function duskLayer(cols,rows,centre){
+  let tile=null,hole=null;
+  const w=Math.ceil(cols/DUSK_SCALE),h=Math.ceil(rows/DUSK_SCALE);
+  return (fires,time,reduced)=>{
+    if(!tile){
+      tile=document.createElement('canvas');tile.width=w;tile.height=h;
+      hole=document.createElement('canvas');hole.width=hole.height=128;
+      const c=hole.getContext('2d'),g=c.createRadialGradient(64,64,0,64,64,64);
+      g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.35,'rgba(0,0,0,.82)');
+      g.addColorStop(.7,'rgba(0,0,0,.30)');g.addColorStop(1,'rgba(0,0,0,0)');
+      c.fillStyle=g;c.fillRect(0,0,128,128);
+    }
+    const c=tile.getContext('2d');
+    c.setTransform(1,0,0,1,0,0);
+    c.globalCompositeOperation='source-over';c.globalAlpha=1;
+    c.clearRect(0,0,w,h);c.fillStyle=DUSK;c.fillRect(0,0,w,h);
+    c.scale(1/DUSK_SCALE,1/DUSK_SCALE);
+    c.globalCompositeOperation='destination-out';
+    for(const f of fires){
+      const p=firePower(f,time,reduced),r=f.radius*(1.45+.12*p);
+      c.globalAlpha=Math.min(1,p*1.15);
+      c.drawImage(hole,f.x-r,f.y-r*.78,2*r,1.4*r);
+    }
+    c.globalAlpha=.85;
+    c.drawImage(hole,centre-190,-40,380,520);
+    return tile;
+  };
+}
+
+// A warm fan falling from the arch, wide and soft at the far end.
+function drawArchLight(ctx,centre,time,reduced){
+  const sway=reduced?0:Math.sin(time/2600)*6;
+  ctx.save();
+  for(const [spread,length,alpha] of [[150,410,.15],[95,340,.15],[48,270,.14]]){
+    const g=ctx.createLinearGradient(0,70,0,70+length);
+    g.addColorStop(0,`rgba(255,214,140,${alpha})`);
+    g.addColorStop(.5,`rgba(255,196,116,${alpha*.55})`);
+    g.addColorStop(1,'rgba(255,186,100,0)');
+    ctx.fillStyle=g;
+    ctx.beginPath();
+    ctx.moveTo(centre-44,70);ctx.lineTo(centre+44,70);
+    ctx.lineTo(centre+44+spread+sway,70+length);ctx.lineTo(centre-44-spread+sway,70+length);
+    ctx.closePath();ctx.fill();
+  }
+  ctx.restore();
+}
+
+export function courtyardLight(blockout,strong=false){
   const [,,cols,rows]=blockout.bounds;
   const fires=courtyardFires(blockout),cache=new LossMap();
   const arch=blockout.layers.find(p=>p.id==='arch');
   const centre=arch.x+arch.w/2;
+  const dusk=strong?duskLayer(cols,rows,centre):null;
   function draw(ctx,box,time,reduced,front=false){
     const t=reduced?0:time/1000;
     ctx.save();
@@ -107,10 +159,12 @@ export function courtyardLight(blockout){
     ctx.translate(box.ox,box.oy);
     ctx.scale(box.w/cols,box.h/rows);
     if(front){
-      mist(ctx,near,nearMist,t,true);
+      mist(ctx,near,strong?duskNear:nearMist,t,true);
     }else{
-      mist(ctx,rear,rearMist,t,false);
-      drawAsiaSunRays(ctx,{x:centre-96,y:arch.y+46,w:171,h:357},time,{strength:SHAFT,reduced});
+      if(dusk)ctx.drawImage(dusk(fires,time,reduced),0,0,cols,rows);
+      mist(ctx,rear,strong?duskRear:rearMist,t,false);
+      if(strong)drawArchLight(ctx,centre,time,reduced);
+      else drawAsiaSunRays(ctx,{x:centre-96,y:arch.y+46,w:171,h:357},time,{strength:SHAFT,reduced});
       for(const f of fires){
         const r=f.radius;
         ctx.globalAlpha=firePower(f,time,reduced);

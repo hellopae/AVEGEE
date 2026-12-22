@@ -95,6 +95,30 @@ test('LT1 both fog passes and fire glows freeze on reduced motion',t=>{
   }
 });
 
+test('LT1 the clear level opens one hole in the dusk per lamp plus the arch, and freezes on reduced motion',t=>{
+  const old=globalThis.document;
+  t.after(()=>{if(old===undefined)delete globalThis.document;else globalThis.document=old;});
+  const made=[];
+  globalThis.document={createElement:()=>{
+    const ctx={...context(),setTransform(){},clearRect(){}};
+    const canvas={width:0,height:0,getContext:()=>ctx,ctx};made.push(canvas);return canvas;
+  }};
+  const target=()=>Object.assign(context(),{createLinearGradient:()=>({addColorStop(){}}),beginPath(){},moveTo(){},lineTo(){},closePath(){},fill(){}});
+  const frame=(strong,time,reduced)=>{
+    made.length=0;
+    const c=target();
+    courtyardLight(baked,strong).draw(c,box,time,reduced);
+    const dusk=made.find(m=>m.width===418);
+    return {dusk,holes:dusk?dusk.ctx.calls.filter(([w])=>w===128):[],calls:c.calls};
+  };
+  assert.equal(frame(false,0,true).dusk,undefined);
+  const still=frame(true,0,true);
+  assert.equal(still.holes.length,fires.length+1);
+  assert.equal(still.calls[0][0],418,'dusk goes under mist and glow');
+  assert.deepEqual(still.holes,frame(true,8350,true).holes);
+  assert.notDeepEqual(frame(true,0,false).holes,frame(true,8350,false).holes);
+});
+
 test('LT1 the release import map covers the changed modules',()=>{
   for(const file of ['frontier-layers','route-blockout/courtyard-light','route-blockout/courtyard-view']){
     assertModuleRelease('src/'+file+'.js',undefined,'src/frontier.js');
