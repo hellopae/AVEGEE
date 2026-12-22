@@ -460,8 +460,8 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   const projection=layout?townView(ctx,g.zone):null;
   const depth=(x,y,legacy=y)=>projection?projection.depth(x,y,legacy):legacy;
   const layer = [];
-  const at = (y, fn) => layer.push({ y, fn });
   const lateTags = [];   // F19: labels that must stay readable above everything in the actor layer (drawn right after it)
+  const at = (y, fn, afterLight=false) => afterLight ? lateTags.push(fn) : layer.push({ y, fn });
   // FB-UI 5 (owner 10 Nov): the judgement dais is sorted by its BACK edge (top of the back rail) - anyone walking on the ring road
   // behind the platform is drawn first and is covered by the dais; anyone on the platform, the stairs or in front is drawn after it.
   if(drawDais)at(daisDepthY(g.zone),drawDais);
@@ -498,7 +498,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   const justice=bossJusticeCase(g);
   const actorSpots = [];
   const view = town && viewMetrics(ctx, SCENE.w, SCENE.h);
-  const light = projection && g.zone==='th' && townLightEnabled && view
+  const light = projection && (g.zone==='th'||g.zone==='asia') && townLightEnabled && view
     ? townLighting(ctx,view,g,t,reduced,townPropArt({kind:'torch'}),img('town-prop-lamp-gold'),mapViews.get(ctx.canvas)) : null;
   const overlay = light ? fn => lateTags.push(fn) : fn => fn();
   const inView = (left, top, right, bottom) => !view ||
@@ -813,7 +813,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   // Only the small tag stays, so the spot is still explained until the merchant arrives; once he has arrived the standee above takes its place (merchantAvailable).
   if(g.zone==='asia'&&!merchantAvailable(g))at(MERCHANT.y,()=>{
     tag(ctx,MERCHANT.x,MERCHANT.y-65,t,['แผงปิด · รอพ่อค้าควันทอง','#d8c9b8']);
-  });
+  },!!light);
   if (runningMerchant) at(depth(runningMerchant.x,runningMerchant.y), () =>
     clipActor(runningMerchant.x,runningMerchant.y,MERCHANT.h*CHAR_SCALE_MAP,c=>
       drawEventTraveler(c, MERCHANT.img, runningMerchant, MERCHANT.h * CHAR_SCALE_MAP, t, g.zone, reduced, MERCHANT.glyph)));
@@ -970,6 +970,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   // (บันไดกับพญานาคของหอทะเบียนกินพื้นที่ลงมาเยอะ ยืนตรงนั้นแล้วหายไปทั้งตัว)
   // ตัวละครอื่นกับอาคารยังเรียงตามพิกัด y กันเองเหมือนเดิม
   const paintHero=(c,shadow=true)=>{
+    if(shadow)light?.underHero?.(c,P.x,P.y,HERO_H);
     const swinging = g.swingUntil && Date.now() < g.swingUntil;
     const walking = t < heroMovingUntil;
     if (!swinging && drawHeroWalk(c, P.x, P.y, HERO_H, walking ? heroWalkDistance : 0, P.face, heroDirection,undefined,undefined,shadow)) return;
