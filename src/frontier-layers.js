@@ -90,6 +90,18 @@ function createFrontierLayers(input) {
       }
       place(ground,[x-groundX-padX,y-groundY-padY,w+2*padX,h+2*padY],dpr,0);
     },
+    // The veil already has its own low-resolution backing. Let the browser
+    // scale it between ground and markers, without a viewport-sized copy.
+    veil(canvas,{ox,oy,w,h}){
+      if(canvas.parentElement!==host){
+        canvas.dataset.frontierLayer='veil';
+        canvas.style.zIndex=1;
+        host.append(canvas);
+      }
+      canvas.style.width=w/units+'px';
+      canvas.style.height=h/units+'px';
+      canvas.style.transform='translate('+ox/units+'px,'+oy/units+'px)';
+    },
     base:()=>fx(base,2),
     weather:()=>fx(weather,10000),
     caption(name,text,x,y,size,z,paint) {

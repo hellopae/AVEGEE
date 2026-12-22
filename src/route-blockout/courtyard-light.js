@@ -11,6 +11,8 @@ const near=[[1180,650,610,136],[436,761,785,134],[1088,767,758,152],
   [356,891,900,178],[1324,898,865,195]];
 
 export function courtyardFires(blockout) {
+  if(blockout.fires)return blockout.fires.map(([id,x,y,flame,radius],i)=>
+    ({id,x,y,flame,radius,phase:i*2.4}));
   return blockout.layers.filter(p=>/^(inner|outer)-|-(lamp|fire|altar)$/.test(p.id))
     .map(({id,x,y,w,depth},i)=>({
       id,x:x+(w-1)/2,y:depth,flame:y+9+w*.16,radius:92+w*1.45,phase:i*2.4
@@ -78,13 +80,17 @@ export function lightActor(ctx,x,y,h,{dx,dy,distance,direction,weight,fire},time
 
 // Bake the flame halo and two concentric pools with the shared th glow.
 // Opposite posts of each size share a texture. Only opacity changes per frame.
-function fireSprite(cache,f){
+// The hanging lamps sit over one radius above their anchors. Leave
+// transparent texels beyond the entire 42px glow and the 80px pool.
+const hanging={x:82,y:132,w:164,h:180};
+const standard={x:80,y:96,w:160,h:144};
+function fireSprite(cache,f,size){
   const lift=(f.y-f.flame)/f.radius;
   if(!cache.has(lift)){
     const tile=document.createElement('canvas');
-    tile.width=160;tile.height=144;
+    tile.width=size.w;tile.height=size.h;
     const c=tile.getContext('2d');
-    c.translate(80,96);
+    c.translate(size.x,size.y);
     drawLocalLight(c,'th',0,-80*lift,42,0,true);
     c.scale(1,.56);
     drawLocalLight(c,'th',0,0,80,0,true);
@@ -97,14 +103,15 @@ function fireSprite(cache,f){
 // Hold the surroundings back with a violet dusk and let every lamp and
 // the arch open it again, so the painted colours survive inside the light.
 const DUSK='rgba(20,10,44,.50)', DUSK_SCALE=4;
-function duskLayer(cols,rows,centre){
+function duskLayer(cols,rows,centre,lighting){
   let tile=null,hole=null;
   const w=Math.ceil(cols/DUSK_SCALE),h=Math.ceil(rows/DUSK_SCALE);
   return (fires,time,reduced)=>{
     if(!tile){
       tile=document.createElement('canvas');tile.width=w;tile.height=h;
       hole=document.createElement('canvas');hole.width=hole.height=128;
-      const c=hole.getContext('2d'),g=c.createRadialGradient(64,64,0,64,64,64);
+      // Leave two clear pixels for bilinear sampling in the scaled veil.
+      const c=hole.getContext('2d'),g=c.createRadialGradient(64,64,0,64,64,lighting?62:64);
       g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.35,'rgba(0,0,0,.82)');
       g.addColorStop(.7,'rgba(0,0,0,.30)');g.addColorStop(1,'rgba(0,0,0,0)');
       c.fillStyle=g;c.fillRect(0,0,128,128);
@@ -112,7 +119,7 @@ function duskLayer(cols,rows,centre){
     const c=tile.getContext('2d');
     c.setTransform(1,0,0,1,0,0);
     c.globalCompositeOperation='source-over';c.globalAlpha=1;
-    c.clearRect(0,0,w,h);c.fillStyle=DUSK;c.fillRect(0,0,w,h);
+    c.clearRect(0,0,w,h);c.fillStyle=lighting?.dusk??DUSK;c.fillRect(0,0,w,h);
     c.scale(1/DUSK_SCALE,1/DUSK_SCALE);
     c.globalCompositeOperation='destination-out';
     for(const f of fires){
@@ -120,7 +127,11 @@ function duskLayer(cols,rows,centre){
       c.globalAlpha=Math.min(1,p*1.15);
       c.drawImage(hole,f.x-r,f.y-r*.78,2*r,1.4*r);
     }
-    c.globalAlpha=.85;
+    if(lighting?.falls){
+      c.globalAlpha=.70;
+      for(const [x,y,rx,ry] of lighting.falls)c.drawImage(hole,x-rx,y-ry,2*rx,2*ry);
+    }
+    c.globalAlpha=lighting?.opening??.85;
     c.drawImage(hole,centre-190,-40,380,520);
     return tile;
   };
@@ -151,9 +162,9 @@ function archFan(cache){
   }
   return cache.get('fan');
 }
-function drawArchLight(ctx,cache,centre,time,reduced){
+function drawArchLight(ctx,cache,centre,time,reduced,alpha=1){
   const sway=reduced?0:Math.sin(time/2600)*4;
-  ctx.globalAlpha=1;
+  ctx.globalAlpha=alpha;
   ctx.drawImage(archFan(cache),centre-FAN.w/2+sway,FAN.top,FAN.w,FAN.h);
 }
 
@@ -162,24 +173,42 @@ export function courtyardLight(blockout){
   const fires=courtyardFires(blockout),cache=new LossMap();
   const arch=blockout.layers.find(p=>p.id==='arch');
   const centre=arch.x+arch.w/2;
-  const dusk=duskLayer(cols,rows,centre);
-  function draw(ctx,box,time,reduced,front=false){
+  const {lighting}=blockout;
+  const size=lighting?hanging:standard;
+  const dusk=duskLayer(cols,rows,centre,lighting);
+  function pools(ctx,time,reduced){
+    mist(ctx,lighting?.spray??rear,rearMist,reduced?0:time/1000,false);
+    if(lighting)ctx.globalCompositeOperation='screen';
+    drawArchLight(ctx,cache,centre,time,reduced,lighting?.fan);
+    for(const f of fires){
+      const r=f.radius;
+      ctx.globalAlpha=firePower(f,time,reduced)*(lighting?.glow??1);
+      const tile=fireSprite(cache,f,size);
+      if(lighting)ctx.drawImage(tile,f.x-size.x*r/80,f.y-size.y*r/80,size.w*r/80,size.h*r/80);
+      else ctx.drawImage(tile,f.x-r,f.y-1.2*r,2*r,1.8*r);
+    }
+  }
+  function draw(ctx,box,time,reduced,front=false,placeVeil){
     const t=reduced?0:time/1000;
     ctx.save();
     ctx.imageSmoothingEnabled=true;
     ctx.translate(box.ox,box.oy);
     ctx.scale(box.w/cols,box.h/rows);
     if(front){
-      mist(ctx,near,nearMist,t,true);
+      mist(ctx,lighting?.drift??near,lighting?rearMist:nearMist,t,true);
     }else{
-      ctx.drawImage(dusk(fires,time,reduced),0,0,cols,rows);
-      mist(ctx,rear,rearMist,t,false);
-      drawArchLight(ctx,cache,centre,time,reduced);
-      for(const f of fires){
-        const r=f.radius;
-        ctx.globalAlpha=firePower(f,time,reduced);
-        ctx.drawImage(fireSprite(cache,f),f.x-r,f.y-1.2*r,2*r,1.8*r);
+      const tile=dusk(fires,time,reduced);
+      if(lighting){
+        // Blend the soft lamps into the quarter-size veil before scaling.
+        const c=tile.getContext('2d');
+        c.save();
+        c.globalCompositeOperation='source-over';
+        pools(c,time,reduced);
+        c.restore();
       }
+      if(lighting&&placeVeil)placeVeil(tile,box);
+      else ctx.drawImage(tile,0,0,cols,rows);
+      if(!lighting)pools(ctx,time,reduced);
     }
     ctx.restore();
   }
