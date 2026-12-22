@@ -37,7 +37,7 @@ import {teaStaff,STAFF_TEA_REST_MS} from './tea-staff-rest.js';
 import {traitForKeeper,soulTestimonyLine,soulTestimonyLog} from './interrogation.js';
 import {teamHudHtml,teamManageHtml,personnelDialogHtml,bindPersonnelTabs,hireWorkerCardsHtml} from './team-hud.js';
 import {WORKER_RULES} from './workers.js';
-import {beginMapTravel,advanceMapTravel,finishMapTravel,skipMapTravel,cancelMapTravel,KAN_HANDOFF} from './map-travel.js';
+import {beginMapTravel,advanceMapTravel,finishMapTravel,skipMapTravel,cancelMapTravel} from './map-travel.js';
 import { rewardView, startRewardCount, selectedVisibleFoeId, battleStatuses, specialMoveKey } from './battle-result.js';
 import { isMeleeAction, planDash, comboEdge, planCastX, dashTiming, createDashSequence, GUAN_YU_THRUST_HEIGHTS } from './battle-dash.js';
 import {pendingBossGuideGrant,acknowledgeBossGuideGrant,bossPierRetired,bossGuideCombatant,bossGuidePoseKey} from './boss-guides.js';
@@ -4257,6 +4257,29 @@ function openYomathatPier() {
     };
   });
 }
+/** FB6-T1 (EV0/EV1): a window that is really a conversation is the big talk scene over the map - Yama left, the other one right, a name plate, the choices inside the box.
+ *  Returns `say({ text, choices:[{label, act, gold, disabled, attr}], extraHtml })`, which paints (or repaints) the same scene. */
+function openTalkScene({ who, npc, cls = '' }) {
+  closeTalk(); pauseForDlg();
+  dlg.replaceChildren(); openDlg(`story-talk ${cls}`.trim());
+  const box = createTalkBox({ host:dlg, onTap() { box.finish(); } });
+  const gen = dlgGen, gone = () => {
+    if (dlg.open && gen === dlgGen) return;   // queued close of the window this scene replaced
+    dlg.removeEventListener('close', gone); box.destroy();
+  };
+  dlg.addEventListener('close', gone);
+  return ({ text, choices, extraHtml = '' }) => {
+    box.show({
+      who, text, speaker:'npc', hero:talkPortrait('yama', battleHeroStyle(), 'normal', { profile:talkProfile }), npc, extraHtml,
+      actionsHtml:choices.map((c, i) => `<button type="button" data-talk-choice="${i}"${c.gold ? ' class="gold"' : ''}${c.disabled ? ' disabled' : ''} ${c.attr || ''}>${esc(c.label)}</button>`).join(''),
+    });
+    box.el.querySelector('.tk-next').hidden = true;
+    box.el.querySelector('.tk-line').scrollTop = 0;
+    box.actionsEl.querySelectorAll('[data-talk-choice]').forEach(b => b.onclick = () => choices[Number(b.dataset.talkChoice)].act());
+    box.actionsEl.querySelector('button:not(:disabled)')?.focus();
+    return box;
+  };
+}
 function showPierTalk(lines, en) {
   closeTalk();
   dlg.replaceChildren();
@@ -6934,19 +6957,16 @@ function openBorderTeam() {
   modal(paint(),bind);
 }
 
+/** FB6-T1 (EV1): ลุงแจว always speaks in the talk scene - at the harbour and at his house on the border. */
+const ferrymanScene = cls => openTalkScene({ who:BOATMAN.name[getLang()==='en'?'en':'th'], npc:talkPortrait('boatman', g.zone, 'normal', { profile:() => BOAT_ART.portrait }), cls });
 function openBorderBoatman() {
   const en=getLang()==='en', label=o=>o[en?'en':'th'];
-  modal(`<h2>${en?"The boatman's house":'บ้านลุงพายเรือ'}</h2>
-    <div class="boatman-quest"><img src="${esc(BOAT_ART.portrait)}" alt="">
-      <p>${en?'Come in, traveler. I keep my oars here, above the falls.':'เข้ามาสิพ่อหนุ่ม ลุงเก็บไม้พายไว้ที่นี่ เหนือน้ำตก'}</p></div>
-    <div class="row">${canListen(g)?`<button class="gold" data-boat-song="listen">${esc(label(BOATMAN_TEXT.listen))}</button>`:''}
-      ${canSing(g)?`<button class="gold" data-boat-song="sing">${esc(label(BOATMAN_TEXT.talk))}</button>`:''}
-      <button data-close>${en?'Return to the trail':'กลับเส้นทางชายแดน'}</button></div>`,d=>{
-    d.querySelectorAll('[data-boat-song]').forEach(b=>b.onclick=()=>{
-      const ok=b.dataset.boatSong==='listen'?g.boatListen():g.boatSing();
-      if(ok)d.close();
-    });
-  });
+  const say=ferrymanScene('harbour-talk');
+  say({ text:en?'Come in, traveler. I keep my oars here, above the falls.':'เข้ามาสิพ่อหนุ่ม ลุงเก็บไม้พายไว้ที่นี่ เหนือน้ำตก', choices:[
+    ...(canListen(g)?[{label:label(BOATMAN_TEXT.listen),gold:true,attr:'data-boat-song="listen"',act:()=>{if(g.boatListen())dlg.close();}}]:[]),
+    ...(canSing(g)?[{label:label(BOATMAN_TEXT.talk),gold:true,attr:'data-boat-song="sing"',act:()=>{if(g.boatSing())dlg.close();}}]:[]),
+    {label:en?'Return to the trail':'กลับเส้นทางชายแดน',act:()=>dlg.close()},
+  ] });
   onDlgClose(()=>{if(g.storyQueue.length||g.notices.length)whenIdle(openDungeon);else openDungeon();});
 }
 
@@ -7053,60 +7073,51 @@ function openHarbour() {
 }
 function showHarbourMenu(mode = 'bell') {
   const destinations = harbourDestinations(g), open = g.harbourBellAvailable();
-  const row = label => `<button type="button" data-close>${esc(t(label))}</button>`;
+  const say = ferrymanScene('harbour-talk'), close = { label:t('room.close'), act:() => dlg.close() };
   if (mode === 'sail' || !open) {
-    modal(`<h2>${esc(t('harbour.sail'))}</h2><div class="row">
-      ${destinations.map(k=>`<button class="gold" data-sail="${k}">${esc(ZONES.find(z=>z.k===k).name)}</button>`).join('') ||
-        `<p>${esc(t(seizedActive(g) ? 'harbour.locked' : 'harbour.noDestination'))}</p>`}
-      ${open ? `<button data-harbour-back>${esc(t('harbour.back'))}</button>` : row('room.close')}</div>`, d => {
-        d.querySelectorAll('[data-sail]').forEach(btn => btn.onclick = () => sailTo(btn.dataset.sail));
-        d.querySelector('[data-harbour-back]')?.addEventListener('click', () => showHarbourMenu());
-      });
+    say({ text:destinations.length ? t('harbour.sail') : t(seizedActive(g) ? 'harbour.locked' : 'harbour.noDestination'), choices:[
+      ...destinations.map(k => ({ label:ZONES.find(z => z.k === k).name, gold:true, attr:`data-sail="${k}"`, act:() => sailTo(k) })),
+      open ? { label:t('harbour.back'), attr:'data-harbour-back', act:() => showHarbourMenu() } : close,
+    ] });
     return;
   }
-  modal(`<h2>${esc(t('harbour.title'))}</h2>
-    <div class="boatman-quest"><img src="${esc(BOAT_ART.portrait)}" alt=""><p>${esc(t('harbour.greeting'))}</p></div>
-    <div class="row"><button class="gold" data-harbour-talk>${esc(t('harbour.talk'))}</button>
-      <button data-harbour-sail>${esc(t('harbour.sail'))}</button>${row('room.close')}</div>`, d => {
-      d.querySelector('[data-harbour-talk]').onclick = openBoatPoem;
-      d.querySelector('[data-harbour-sail]').onclick = () => showHarbourMenu('sail');
-    });
+  say({ text:t('harbour.greeting'), choices:[
+    { label:t('harbour.talk'), gold:true, attr:'data-harbour-talk', act:openBoatPoem },
+    { label:t('harbour.sail'), attr:'data-harbour-sail', act:() => showHarbourMenu('sail') },
+    close,
+  ] });
 }
 function openBoatPoem() {
   const zone = g.zone, b = ensureBoatman(g), scheme = BOAT_POEMS[zone], lang = getLang() === 'en' ? 'en' : 'th';
   if (!scheme || !g.atHarbour() || !g.harbourBellAvailable()) return;
   const saved = boatPoem(zone, b.poems[zone]) ? [...b.poems[zone]] : [null, null];
-  let recorded = false;
-  const paint = () => {
-    const count = Object.keys(BOAT_POEMS).filter(k => boatPoem(k,b.poems[k])).length;
-    const selectLine = (slot, options) => {
-      const label = esc(t('harbour.line', { n:slot * 2 + 2 }));
-      return `<label class="boat-poem-choice">
-        <select data-poem-slot="${slot}" aria-label="${label}">
-          <option value="" disabled${saved[slot] == null ? ' selected' : ''}>${esc(t('harbour.chooseLine', { n:slot * 2 + 2 }))}</option>
-          ${options.map((line,i) => `<option value="${i}"${i === saved[slot] ? ' selected' : ''}>${esc(line[lang])}</option>`).join('')}
-        </select></label>`;
-    };
-    modal(`<h2>${esc(t('harbour.poem'))}</h2><div class="boatman-quest"><img src="${esc(BOAT_ART.portrait)}" alt=""><p>${esc(t('harbour.poemAsk'))}</p></div>
-      <div class="boat-poem-preview">
-        <div>${esc(scheme[0][lang])}</div>
-        ${selectLine(0, scheme[1])}
-        <div>${esc(scheme[2][lang])}</div>
-        ${selectLine(1, scheme[3])}
-      </div>
-      <p role="status">${esc(recorded ? t('harbour.saved', {n:count}) : t('harbour.progress', {n:count}))}</p>
-      <div class="row"><button class="gold" data-poem-record ${saved.includes(null) ? 'disabled' : ''}>${esc(t('harbour.record'))}</button><button data-harbour-back>${esc(t('harbour.back'))}</button></div>`, d => {
-        d.querySelectorAll('[data-poem-slot]').forEach(slot => slot.onchange = () => {
-          saved[Number(slot.dataset.poemSlot)] = Number(slot.value);
-          d.querySelector('[data-poem-record]').disabled = saved.includes(null);
-        });
-        d.querySelector('[data-poem-record]').onclick = () => {
-          if (g.boatCompose(saved)) { recorded = true; sfx('item'); paint(); }
-        };
-        d.querySelector('[data-harbour-back]').onclick = () => showHarbourMenu();
-      },'boat-poem-dialog');
+  const count = () => Object.keys(BOAT_POEMS).filter(k => boatPoem(k,b.poems[k])).length;
+  const selectLine = (slot, options) => {
+    const label = esc(t('harbour.line', { n:slot * 2 + 2 }));
+    return `<label class="boat-poem-choice">
+      <select data-poem-slot="${slot}" aria-label="${label}">
+        <option value="" disabled${saved[slot] == null ? ' selected' : ''}>${esc(t('harbour.chooseLine', { n:slot * 2 + 2 }))}</option>
+        ${options.map((line,i) => `<option value="${i}"${i === saved[slot] ? ' selected' : ''}>${esc(line[lang])}</option>`).join('')}
+      </select></label>`;
   };
-  paint();
+  const say = ferrymanScene('harbour-talk boat-poem-talk');
+  const box = say({ text:t('harbour.poemAsk'), extraHtml:`<div class="boat-poem-preview">
+      <div>${esc(scheme[0][lang])}</div>
+      ${selectLine(0, scheme[1])}
+      <div>${esc(scheme[2][lang])}</div>
+      ${selectLine(1, scheme[3])}
+    </div>
+    <p role="status">${esc(t('harbour.progress', {n:count()}))}</p>`, choices:[
+      { label:t('harbour.record'), gold:true, disabled:saved.includes(null), attr:'data-poem-record', act:() => {
+        if (!g.boatCompose(saved)) return;
+        sfx('item'); box.el.querySelector('[role=status]').textContent = t('harbour.saved', {n:count()});
+      } },
+      { label:t('harbour.back'), attr:'data-harbour-back', act:() => showHarbourMenu() },
+    ] });
+  box.el.querySelectorAll('[data-poem-slot]').forEach(slot => slot.onchange = () => {
+    saved[Number(slot.dataset.poemSlot)] = Number(slot.value);
+    box.el.querySelector('[data-poem-record]').disabled = saved.includes(null);
+  });
 }
 /** wait until nothing is open / playing, then run `cb` (the scenes of this package chain this way) */
 function whenIdle(cb) {
@@ -7123,24 +7134,19 @@ function sailTo(to) {
   if (g.boatFirstRide()) { if (dlg.open) dlg.close(); g.onChange(); whenIdle(go); return; }
   go();
 }
-function kanTravelPortrait() {
- return `<img src="${esc(crewArt(g.crewOf('kan')||{k:'kan'},'-profile'))}" alt="กาญ" style="width:72px;height:88px;object-fit:contain;flex:none"><div style="min-width:0;overflow-wrap:anywhere;font-size:15px;line-height:1.65"><b>กาญ</b><p style="margin:4px 0 0">${esc(KAN_HANDOFF)}</p></div>`;
-}
+/** FB6-T1 (EV0): the caretaker of the zone being left (กานต์ / ซาโตริ / ซิบิล / ไซเฟอร์ - the same worker, renamed per branch) in the talk scene. */
+const kanScene = () => ({ who:crewName(CREW.find(c => c.k === 'kan'), g.zone), npc:talkPortrait('kan', g.zone, 'normal', { profile:talkProfile }) });
 function startBorderExpedition(to) {
  // FB6-T1 (EV32, and saves left behind by EV31): the route is walked and Yama already stands at its far gate - going forward again crosses, it does not put him back on the trail.
  if(dungeonStatus(g)?.ready&&dungeonAtExit(g)){arriveAtGate(to);return;}
- // The caretaker speaks at the source gate, before a route is created.
- // A separate top-layer dialog preserves the painted frontier beneath it.
- const prompt=document.createElement('dialog');prompt.setAttribute('aria-label','กาญดูแลโซนระหว่างเดินทาง');
- prompt.style='width:min(560px,92vw);max-width:560px;box-sizing:border-box;line-height:1.65';
- prompt.innerHTML=`<div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">${kanTravelPortrait()}</div><div class="row"><button class="gold" data-border-go>ออกเดินทาง</button><button data-border-stay>ไว้ก่อน</button></div>`;
- let settled=false;
- const finish=go=>{if(settled)return;settled=true;prompt.close();prompt.remove();
-   if(go&&(dungeonStatus(g)||g.beginBorderDungeon(to)))openDungeon();else openFrontierWalk();};
- prompt.querySelector('[data-border-go]').onclick=()=>finish(true);
- prompt.querySelector('[data-border-stay]').onclick=()=>finish(false);
- prompt.addEventListener('cancel',e=>{e.preventDefault();finish(false);});
- document.body.append(prompt);prompt.showModal();
+ // The caretaker speaks at the source gate, before a route is created - over the map of the zone being left.
+ const say=openTalkScene(kanScene());
+ let go=false;
+ onDlgClose(()=>{if(go&&(dungeonStatus(g)||g.beginBorderDungeon(to)))openDungeon();else openFrontierWalk();});
+ say({text:t('travel.handoff'),choices:[
+   {label:t('travel.setOut'),gold:true,attr:'data-border-go',act:()=>{go=true;dlg.close();}},
+   {label:t('travel.notYet'),attr:'data-border-stay',act:()=>dlg.close()},
+ ]});
 }
 /** Play the frontier scene and any encounter before starting the return journey. */
 function startWalkBack(to) {
@@ -7170,16 +7176,25 @@ async function startMapJourney(to,mode='boat') {
  const panel=document.createElement('section');panel.id='map-travel-panel';panel.setAttribute('role','status');
  panel.style='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:10010;width:min(560px,92vw);box-sizing:border-box;background:var(--panel,#281d22);color:var(--text,#ffe7c4);border:1px solid var(--gold,#d4a355);border-radius:12px;padding:12px;text-align:center;line-height:1.65';
  const blocker=document.createElement('div');blocker.style='position:fixed;inset:0;z-index:10000';blocker.setAttribute('aria-label','กำลังเดินทาง');document.body.append(blocker);
- const speech=document.createElement('div');speech.hidden=true;
- speech.style='display:flex;align-items:center;gap:12px;text-align:left;margin-bottom:8px';
- speech.innerHTML=kanTravelPortrait();
- panel.append(speech);
  const text=document.createElement('p');text.style.margin='0 0 8px';panel.append(text);
  const skip=document.createElement('button');skip.textContent='ข้ามฉากเดินทาง';panel.append(skip);
  const cancel=document.createElement('button');cancel.textContent='ยกเลิก';panel.append(cancel);document.body.append(panel);
  let last=performance.now(),frame=0,done=false;
- const keyguard=e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(!g.mapTravel?.committed&&cancelMapTravel(g))close();}else if(e.key!=='Tab'&&!panel.contains(document.activeElement)){e.preventDefault();e.stopImmediatePropagation();}};document.addEventListener('keydown',keyguard,true);skip.focus();
- const close=()=>{if(done)return;done=true;cancelAnimationFrame(frame);panel.remove();blocker.remove();document.removeEventListener('keydown',keyguard,true);g.paused=dlg.open;refresh();g.onChange();};
+ const keyguard=e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(!g.mapTravel?.committed&&cancelMapTravel(g))close();}else if(e.key!=='Tab'&&!panel.contains(document.activeElement)&&!blocker.contains(document.activeElement)){e.preventDefault();e.stopImmediatePropagation();}};document.addEventListener('keydown',keyguard,true);skip.focus();
+ let handoff=null,handedOver=false;
+ const endHandoff=()=>{handoff?.destroy();handoff=null;panel.hidden=false;panel.style.display='';};
+ // FB6-T1 (EV0): the caretaker's hand-over is the same talk scene here; the boat waits for the answer.
+ const askHandoff=()=>{
+  const scene=kanScene();panel.hidden=true;panel.style.display='none';
+  handoff=createTalkBox({host:blocker,onTap(){handoff?.finish();}});
+  handoff.show({who:scene.who,npc:scene.npc,hero:talkPortrait('yama',battleHeroStyle(),'normal',{profile:talkProfile}),speaker:'npc',text:t('travel.handoff'),
+   actionsHtml:`<button type="button" class="gold" data-talk-choice data-border-go>${esc(t('travel.setOut'))}</button><button type="button" data-talk-choice data-border-stay>${esc(t('travel.notYet'))}</button>`});
+  handoff.el.querySelector('.tk-next').hidden=true;
+  const go=handoff.actionsEl.querySelector('[data-border-go]');go.focus();
+  go.onclick=()=>{handedOver=true;if(g.mapTravel)g.mapTravel.elapsed=Number.MAX_SAFE_INTEGER;endHandoff();last=performance.now();};
+  handoff.actionsEl.querySelector('[data-border-stay]').onclick=()=>{if(cancelMapTravel(g))close();};
+ };
+ const close=()=>{if(done)return;done=true;cancelAnimationFrame(frame);endHandoff();panel.remove();blocker.remove();document.removeEventListener('keydown',keyguard,true);g.paused=dlg.open;refresh();g.onChange();};
  skip.onclick=()=>{
   const fail=()=>{close();g.log('เดินทางไม่ได้ กรุณาลองใหม่','bad');};
   if(g.mapTravel?.loaded){if(finishMapTravel(g))close();else fail();return;}
@@ -7189,6 +7204,7 @@ async function startMapJourney(to,mode='boat') {
  const animate=now=>{
   if(done)return;
   if(!g.mapTravel){close();return;}
+  if(g.mapTravel.phase==='handoff'&&!handedOver){if(!handoff)askHandoff();last=now;frame=requestAnimationFrame(animate);return;}
   advanceMapTravel(g,now-last);last=now;
   const a=g.mapTravel;if(!a){close();return;}
   if(a.committed && !a.prepared){
@@ -7200,8 +7216,7 @@ async function startMapJourney(to,mode='boat') {
    return;
   }
   const phase={approach:'เรือกำลังเข้าเทียบท่า · นิรากำลังเดินมา',board:'ยามาและนิรากำลังขึ้นเรือ',depart:'ออกเดินทางไปทางขวา',arrive:'ถึงปลายทาง · เรือเข้าจากแม่น้ำทางซ้าย',land:'ยามาและนิราขึ้นท่าเรือ'};
-  speech.hidden=a.phase!=='handoff';speech.style.display=speech.hidden?'none':'flex';
-  text.hidden=a.phase==='handoff';text.textContent=phase[a.phase]||'';cancel.hidden=a.committed;frame=requestAnimationFrame(animate);
+  text.textContent=phase[a.phase]||'';cancel.hidden=a.committed;frame=requestAnimationFrame(animate);
  };frame=requestAnimationFrame(animate);
  return true;
 }
@@ -9845,7 +9860,7 @@ function openIntro(fromTitle = false) {
 
 window.G = g;
 window.__gateScene = playGateScene; window.__ryujinScene = playRyujinScene; window.__cerberusScene = playCerberusScene; window.__bossPier = openBossPier;   // T5'/4: Playwright handle - the end of the border walk without walking it (like window.__camera)
-window.__caveScene = playCaveScene; window.__frontierWalk = openFrontierWalk; window.__borderWalk = openDungeon;   // SF1: Playwright handle - opens the real frontier walk screen (the gate itself is far from the spawn); everything after (walk, fight button, battle) is the player's own path
+window.__caveScene = playCaveScene; window.__frontierWalk = openFrontierWalk; window.__borderWalk = openDungeon; window.__borderExpedition = startBorderExpedition; window.__harbour = openHarbour;   // SF1: Playwright handle - opens the real frontier walk screen (the gate itself is far from the spawn); everything after (walk, fight button, battle) is the player's own path
 window.__sceneToClient = (x, y) => {   // Playwright: จุดบนฉาก → พิกัดหน้าจอ (ตรงข้ามกับ toScene)
   const v = mapCam.viewport, r = cv.getBoundingClientRect();
   return v?.sx ? [r.left + (x * v.sx + v.tx) / v.width * r.width, r.top + (y * v.sy + v.ty) / v.height * r.height]

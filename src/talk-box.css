@@ -98,3 +98,17 @@
   .tk-hero{left:-4vw}.tk-npc{right:-4vw}
   .tk-arrow{width:24vw}
 }
+
+/* FB6-T1 (EV0/EV1): a conversation whose choices sit inside the box (กานต์ hand-over, ลุงแจว) - same buttons as the Yomathat pier */
+.tk-foot:has([data-talk-choice]){display:flex;justify-content:center}
+.tk-foot:has([data-talk-choice]) :is(.tk-arrow,.tk-next){display:none}
+.tk-actions:has([data-talk-choice]){justify-content:center}
+.tk-actions [data-talk-choice]{min-height:44px;padding:4px 12px;font-size:clamp(14px,1.8vh,18px);color:#ffe1a1;
+  border:1px solid #bd934c;background:linear-gradient(rgb(87,41,17),rgb(48,20,20))}
+.tk-actions [data-talk-choice]:disabled{opacity:.45;cursor:default}
+.tk-line:has(.tk-extra:not([hidden])){flex-direction:column}
+.tk-line:has(.tk-extra:not([hidden])) .tk-text{margin:0 auto}
+.tk-extra{width:100%;max-width:540px;margin:8px auto 0;cursor:auto;font-size:clamp(14px,1.9vh,17px)}
+.tk-extra[hidden]{display:none}
+.tk-extra .boat-poem-preview{padding:8px 12px}
+.harbour-talk.boat-poem-talk .tk-box{max-height:66dvh}

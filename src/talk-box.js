@@ -62,7 +62,7 @@ const prefersReduced = () => typeof matchMedia === 'function' && matchMedia('(pr
 
 /**
  * กล่องคุย 1 ใบ (สร้างตอนเปิดคุย · ทิ้งตอนปิด)
- * view = { who, text, speaker:'npc'|'hero', hero:{url,kind}|null, npc:{url,kind}|null, nextLabel, actionsHtml }
+ * view = { who, text, speaker:'npc'|'hero', hero:{url,kind}|null, npc:{url,kind}|null, nextLabel, actionsHtml, extraHtml? }
  * handlers = { onTap() } — แตะกล่อง/ปุ่มถัดไป · ปุ่มเควสต์ (data-quest-owner) ไม่นับเป็นการแตะ ui.js ผูกเอง
  */
 export function createTalkBox({ doc = globalThis.document, host = doc?.body, onTap = () => {} } = {}) {
@@ -73,7 +73,7 @@ export function createTalkBox({ doc = globalThis.document, host = doc?.body, onT
     <div class="tk-fig tk-npc" hidden><img alt="" draggable="false"></div>
     <div class="tk-box" role="dialog" aria-live="polite">
       <div class="tk-name"><span></span></div>
-      <div class="tk-line"><p class="tk-text"><span class="tk-shown"></span><span class="tk-rest" aria-hidden="true"></span></p></div>
+      <div class="tk-line"><p class="tk-text"><span class="tk-shown"></span><span class="tk-rest" aria-hidden="true"></span></p><div class="tk-extra" hidden></div></div>
       <div class="tk-foot">
         <div class="tk-actions"></div>
         <span class="tk-arrow" aria-hidden="true"></span>
@@ -87,7 +87,7 @@ export function createTalkBox({ doc = globalThis.document, host = doc?.body, onT
   underHud.forEach(e => e.setAttribute('inert', ''));
   const q = s => root.querySelector(s);
   const figs = { hero: q('.tk-hero'), npc: q('.tk-npc') };
-  const nameEl = q('.tk-name span'), line = q('.tk-text'), actions = q('.tk-actions'), nextBtn = q('.tk-next');
+  const nameEl = q('.tk-name span'), line = q('.tk-text'), extra = q('.tk-extra'), actions = q('.tk-actions'), nextBtn = q('.tk-next');
   let typer = null, destroyed = false, enterTimer = 0;
   root.addEventListener('animationend', e => { if (e.target === root) root.classList.remove('entering'); });
   enterTimer = setTimeout(() => root.classList.remove('entering'), 400);
@@ -108,8 +108,9 @@ export function createTalkBox({ doc = globalThis.document, host = doc?.body, onT
   };
 
   const handleTap = ev => {
-    // A choice can replace its own button before the click bubbles here.
-    if (ev.composedPath().includes(actions)) return;
+    // A choice can replace its own button before the click bubbles here.  A form under the line (extraHtml) is not a tap either.
+    const path = ev.composedPath();
+    if (path.includes(actions) || path.includes(extra)) return;
     ev.stopPropagation(); onTap();
   };
   q('.tk-box').addEventListener('click', handleTap);
@@ -128,6 +129,8 @@ export function createTalkBox({ doc = globalThis.document, host = doc?.body, onT
       nextBtn.setAttribute('aria-label', view.nextLabel || '');
       actions.innerHTML = view.actionsHtml || '';
       actions.hidden = !view.actionsHtml;
+      extra.innerHTML = view.extraHtml || '';
+      extra.hidden = !view.extraHtml;
       root.classList.remove('done');
       line.setAttribute('aria-label', view.text);
       typer?.destroy();
