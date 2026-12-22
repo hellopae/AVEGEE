@@ -4,24 +4,11 @@ import {createFrontierNavigation} from '../dungeon-navigation.js';
 import {frontierSpriteBounds} from '../frontier-layers.js';
 import {stripPiece,railRuns} from '../route-scenery.js';
 
-// Keep the v5 colour layers. Two old plinths have opaque paving around
-// their flames. Move their paint under the actors on the west only. Clip
-// the crossing one without shifting or resampling either half of its art.
-function sceneryFor({size,layers,...rest},cols){
-  const [width,height]=size,edge=baked.bounds[2]*width/cols;
-  const pieces=layers.flatMap(p=>{
-    if(!baked.backdrop.some(id=>p.src.endsWith('/'+id+'.webp')))return [p];
-    if(p.x+p.w<=edge)return [{...p,depth:0}];
-    return [{...p,depth:0,exclude:[edge,0,width,height]},{...p,exclude:[0,0,edge,height]}];
-  });
-  return {size,layers:pieces,...rest};
-}
-
 export async function prepareWest(row,original){
   const atlas=new Image();
   atlas.src=baked.atlas;
   await atlas.decode();
-  const walkMask=patchMask(row.walkMask,patches);
+  const walkMask=patchMask({...row.walkMask,runs:[]},patches);
   const nav=createFrontierNavigation(walkMask,row.corridor,6,patches.map(p=>p.bounds));
   // Snow is painted on the original floor. Road-distance progress also
   // drives weather, so retain just the changed values, not two pathfinders.
@@ -30,7 +17,10 @@ export async function prepareWest(row,original){
   for(let i=0;i<cells.length;i++){
     if(cells[i]&&nav.cells[i]&&nav.cellProgress[i]!==cellProgress[i])weather.set(i,cellProgress[i]);
   }
-  const layout={...row,walkMask,scenery:sceneryFor(row.scenery,nav.cols),
+  // Keep the original colours and crop boundaries, but sort the static
+  // masonry behind every actor. Only the projected masks clip the actors.
+  const backdrop=new Set(row.scenery.layers.filter(p=>baked.backdrop.some(id=>p.src.endsWith('/'+id+'.webp'))));
+  const layout={...row,walkMask,scenery:{...row.scenery,backdrop},
     snowFloor:(x,y)=>!!cells[nav.index([x/nav.cols,y/nav.rows])],
     weatherProgress:p=>weather.get(nav.index(p))??nav.progress(p),
     actorMasks:()=>actorMasks(atlas,walkMask)};
@@ -47,9 +37,11 @@ function actorMasks(atlas,walkMask){
     return {...whole,strips,minDepth:Math.min(...strips.map(s=>s.depth)),runs:new Map()};
   });
   const buffers=[];
-  function clip([x,y],height,paint,map,isolated,slot){
+  function clip([x,y],height,paint,map,isolated,slot,viewport){
     const sx=map.w/cols,sy=map.h/rows;
     const [l,t,r,b]=frontierSpriteBounds(map.x+x*map.w,map.y+y*map.h,height);
+    // Offscreen patrols need no private surface or rail runs.
+    if(viewport&&(r<=0||b<=0||l>=viewport.width||t>=viewport.height))return null;
     const near=masks.filter(p=>y<=p.depth&&map.x+p.x*sx<r&&map.x+(p.x+p.w)*sx>l&&
       map.y+p.y*sy<b&&map.y+(p.y+p.h)*sy>t);
     if(!near.length)return null;

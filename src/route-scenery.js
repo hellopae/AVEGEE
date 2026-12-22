@@ -130,7 +130,15 @@ export function sceneryOpacity(piece,hero){
 export function loadRouteScenery(scenery){
   if(loadedScenery.has(scenery))return loadedScenery.get(scenery);
   const {size:[width,height],tiles,layers,detail=[],treeUnit=1}=scenery;
-  const load=piece=>loadPiece(piece,width,height,treeUnit);
+  const load=piece=>{
+    const result=loadPiece(piece,width,height,treeUnit);
+    if(!scenery.backdrop?.has(piece))return result;
+    // Preserve the relative paint order of overlapping colour strips.
+    return result.then(loaded=>{
+      for(const part of Array.isArray(loaded)?loaded:[loaded])part.depth-=1;
+      return loaded;
+    });
+  };
   const pending=Promise.all([Promise.all(tiles.map(load)),Promise.all(layers.map(load)),Promise.all(detail.map(load))])
     .then(([terrain,foreground,detail])=>prepareScenery({terrain:terrain.flat(),foreground:foreground.flat(),detail:detail.flat()},width,height))
     .catch(error=>{loadedScenery.delete(scenery);throw error;});
