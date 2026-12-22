@@ -299,24 +299,32 @@ const ROOM_FRONT_TREES = {
   [TH_TARANG_BG]: [{src:RED_TREE, wind:'banyan', x:.105, y:1.14, height:.49}],
 };
 
+export function roomFrontTrees(bgSrc,def,plan) {
+  return (ROOM_FRONT_TREES[bgSrc] || []).map(tree => {
+    // The old banyan has stray, detached 1/255 alpha specks above
+    // the crown. Only the preview uses its cleaned silhouette.
+    if (plan && tree.src===RED_TREE) return {...tree,src:'img/rooms-wide/th-canopy-v3.webp',opacity:1};
+    if (bgSrc === TH_LAN_BG || bgSrc === TH_TARANG_BG || bgSrc === TH_CANTEEN_BG) return {...tree, opacity:1};
+    const art = frontTreeArt(def.k); return art ? {...tree, src:art, wind:'banyan', opacity:1} : {...tree, opacity:1};
+  });
+}
+
 /** ฉากภายในหนึ่งห้อง — เรียก destroy() ทุกครั้งที่ปิดหน้า ไม่งั้นลูปเฟรมค้างอยู่ตลอดเกม */
 export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true) {
   const plan = roomBlockout(g.zone, def.k, bgSrc);
   const lighting = plan?.lit ? roomLighting(plan) : null;
   if (plan) room = {...room, suppressLampGlow:true};
   const P = { x: room.me[0], y: room.me[1], tx: null, ty: null, face: 1, heroDepth:plan?.heroDepth };
+  if (plan) [P.x,P.y] = plan.snap(P.x,P.y);
   const terrace = TH_TERRACES[bgSrc];
-  const foregroundSrc = terrace?.front || ROOM_FOREGROUNDS[bgSrc];
+  const foregroundSrc = plan?.front || terrace?.front || ROOM_FOREGROUNDS[bgSrc];
   const layers = terrace?.layers || ROOM_DEPTH_LAYERS[bgSrc] || [];
-  const depthLayers = plan ? layers.map(layer=>({...layer,y:plan.layerDepth(layer)})) : layers;
+  const depthLayers = plan?.layers ?? layers;
   const teaTable = bgSrc === TH_TEA_BG ? depthLayers[0] : null;
   const frontCache = FRONT_CACHE[bgSrc] || FRONT_CACHE.default;
   const opaqueFrontTrees = bgSrc === TH_CANTEEN_BG || bgSrc === TH_LAN_BG || teaTable || bgSrc === TH_KRATA_BG || bgSrc === TH_TARANG_BG;
   // FB3-T9 (owner 22 Nov): left of the map = red, middle = green, right = white (the banyan of that colour, same place and height as before); (these room pictures are Zone 1's)
-  const frontTrees = (ROOM_FRONT_TREES[bgSrc] || []).map(tree => {
-    if (bgSrc === TH_LAN_BG || bgSrc === TH_TARANG_BG || bgSrc === TH_CANTEEN_BG) return {...tree, opacity:1};
-    const art = frontTreeArt(def.k); return art ? {...tree, src:art, wind:'banyan', opacity:1} : {...tree, opacity:1};
-  });
+  const frontTrees = roomFrontTrees(bgSrc,def,plan);
   let treeFrameAt, windStartedAt;
   const roomFx = makeRoomFx({ zone:g.zone, bgSrc, room, mirror:!!room.mirror, reduced:prefersReducedMotion });   // FB3-T10 (O3): only the open air of this picture (src/room-open-areas.js)
   // Keep the static room art and the small weather canvas behind the actor canvas.
@@ -480,17 +488,11 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
   addEventListener('keydown', onKey);
   addEventListener('keyup', onKey);
 
-  // A tap across the foot of a stair post can strand the actor against
-  // its side. Use the clear landing only if both legs are walkable.
-  let landing=null;
+  const clear = plan?.clear ?? walkSegmentInside;
+  let bends=[];
   function targetFloor(x,y){
     [P.tx,P.ty]=snap(x,y);
-    landing=null;
-    const at=plan?.landing;
-    if (!at || Math.max(P.y,P.ty)<.82) return;
-    if (!walkSegmentInside(P.x,P.y,P.tx,P.ty,inArea)
-        && walkSegmentInside(P.x,P.y,...at,inArea)
-        && walkSegmentInside(...at,P.tx,P.ty,inArea)) landing=at;
+    if(plan)bends=plan.route([P.x,P.y],[P.tx,P.ty]);
   }
 
   // ---- แตะ/คลิกบนฉาก = เดินไปตรงนั้น ----
@@ -643,12 +645,16 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     if (KEY.w || KEY.arrowup) dy -= 1;
     if (KEY.s || KEY.arrowdown) dy += 1;
     if (!dx && !dy && P.tx != null) {            // เดินไปจุดที่แตะไว้
-      if (landing && Math.hypot(P.x-landing[0],P.y-landing[1])<.008) landing=null;
+      const landing = bends[0];
       dx = (landing?.[0] ?? P.tx) - P.x; dy = (landing?.[1] ?? P.ty) - P.y;
-      if (Math.hypot(dx, dy) < 0.008) {
+      if (landing && Math.hypot(dx,dy)<1e-7) {
+        bends.shift();
+        return;
+      }
+      if (!landing && Math.hypot(dx, dy) < 0.008) {
         // Finish the last few pixels on the sampled floor. Otherwise a
         // second tap along a narrow aisle may start one cell too far left.
-        if (plan?.landing && walkSegmentInside(P.x,P.y,P.tx,P.ty,inArea)) {
+        if (plan && clear(P.x,P.y,P.tx,P.ty,inArea)) {
           P.x=P.tx; P.y=P.ty;
         }
         P.tx = null; dx = dy = 0;
@@ -661,9 +667,9 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       const nx = P.x + dx / d * stride, ny = P.y + dy / d * stride;
       // ชนขอบแล้วไถลไปตามแกนที่ยังไปได้ — เหมือน stepTo บนแผนที่ ไม่ติดหนึบที่มุม
       const bx = P.x, by = P.y;
-      if (walkSegmentInside(bx, by, nx, ny, inArea)) { P.x = nx; P.y = ny; }
-      else if (walkSegmentInside(bx, by, nx, by, inArea)) P.x = nx;
-      else if (walkSegmentInside(bx, by, bx, ny, inArea)) P.y = ny;
+      if (clear(bx, by, nx, ny, inArea)) { P.x = nx; P.y = ny; }
+      else if (clear(bx, by, nx, by, inArea)) P.x = nx;
+      else if (clear(bx, by, bx, ny, inArea)) P.y = ny;
       else P.tx = null;
       const stepPx = Math.hypot((P.x - bx) * box.w, (P.y - by) * box.h);
       if (stepPx > 0.05) { walkDist += stepPx; direction = walkDirection((P.x - bx) * box.w * (mirrorRoom ? -1 : 1), (P.y - by) * box.h, direction); movedSim = simClock; }
@@ -817,16 +823,6 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       if (drawForeground && plan?.frontDepth != null) {
         acts.push({ y:plan.frontDepth, fn:drawForeground });
         drawForeground = null;
-      } else if (drawForeground && plan?.frontClip) {
-        const paintRail = drawForeground;
-        drawForeground = () => {
-          ctx.save();
-          ctx.beginPath();
-          for (const [u,v] of plan.frontClip) ctx.lineTo(px(u),py(v));
-          ctx.closePath(); ctx.clip();
-          paintRail();
-          ctx.restore();
-        };
       }
       for (const {src, y} of depthLayers) {
         const fn = roomOccluder(src);
@@ -863,7 +859,8 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     };
     if (['dab','ngiw'].includes(def.k) && room.crew) {
       const [x, y] = room.crew; // same foot anchor as the sword-training label
-      acts.push({ y, fn: () => {
+      // The first open scanline at the pedestal's base is already in front.
+      acts.push({ y:plan ? Math.floor(y*plan.height)/plan.height : y, fn: () => {
         const pedestal = img('asipatta-f4c/training');
         if (!pedestal) return;
         const h = U * CREW_H, w = h * pedestal.naturalWidth / pedestal.naturalHeight;
@@ -1021,7 +1018,9 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         const pose=canteenCookPose(g,worker);
         if(!pose)continue;
         const [x,y,face]=room.cooks?.[cooks++%room.cooks.length] || [...pose.point,pose.face];
-        addWorker(worker,[x,y],face,cookProgress(g,worker));
+        // Cooks stand on the kitchen side of the counter, outside the
+        // public floor. Keep their feet behind its rim, above the tall pots.
+        addWorker(worker,[x,plan && room.cooks ? Math.min(y,x>.6 ? 204/468 : 182/468) : y],face,cookProgress(g,worker));
       }
       // Idle workers use the clear floor by the door. Dam waits outside (owner 22 Dec).
       if(canteenActive(g)){
@@ -1086,7 +1085,8 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
           else if(!drawCrewWalk(ctx,'crew-'+c.k,atX,atY,h,walkDrawDistance(travelled,h),face,heading))drawStandee(ctx,'crew-'+c.k,atX,atY,h,t,'',face);
         }});
       }
-      for (const {actor:c,point:[x,y]} of teaRoomStaff(g)) {
+      for (const {actor:c,point} of teaRoomStaff(g)) {
+        const [x,y] = plan ? plan.snap(...point) : point;
         // If Nira herself fell, show her getting up first to fetch Yama, never a second Nira.
         if (lying && recoverySleep && c.k === 'nira' && c.teaRest.recovery) {
           if (sleepElapsed < RECOVERY_LIE_MS) {
@@ -1124,9 +1124,10 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
 
     if (st && st.crewK && room.crew) {
       const c = g.crewOf(st.crewK);
-      const guard = g.zone === 'th' && def.k === 'krata' && c?.k === 'plerng' ? [.43,.49]
+      const anchor = g.zone === 'th' && def.k === 'krata' && c?.k === 'plerng' ? [.43,.49]
         : g.zone === 'th' && def.k === 'lokan' && c?.k === 'taan' ? [.432,.54]
         : def.k === 'krata' && c?.k !== 'plerng' ? [.42,.74] : room.guard || [room.crew[0] + (['sawan','tarang','ngiw','dab'].includes(def.k) ? 0.13 : 0), room.crew[1]];
+      const guard = plan ? plan.snap(...anchor) : anchor;
       if (actorStanding(c) && !c.self && keeperPresent(g, st)) acts.push({ y: guard[1], fn: () => {
         lighting?.shadow(ctx,box,...guard,CREW_H*characterScale(c.k));
         const x = px(guard[0]), y = py(guard[1]);
@@ -1366,7 +1367,12 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
           drawStandee(ctx,'crew-dam',x,y,h,t,'🦇',face);
         // Keep both sets of feet in the gap between the Thai cell lamps.
         const spacing = bgSrc === TH_TARANG_BG ? .016 : .035;
-        drawSoul(ctx,x-spacing*box.w,y-.025*box.h,U*SOUL_H,t,'#ffd9c0',fx.soul.sp||7);
+        let sx=x-spacing*box.w,sy=y-.025*box.h;
+        if (plan) {
+          const [u,v]=plan.snap((sx-box.ox)/box.w,(sy-box.oy)/box.h);
+          sx=px(u); sy=py(v);
+        }
+        drawSoul(ctx,sx,sy,U*SOUL_H,t,'#ffd9c0',fx.soul.sp||7);
       }});
     }
 
@@ -1477,8 +1483,11 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       P.tx = P.ty = null;
       for (const key of Object.keys(KEY)) KEY[key] = false;
       const path = [];
-      if (P.y > .82) path.push([.5,.77]);
-      if (P.x < .71) path.push([.68,.72]);
+      if (plan) path.push(...plan.route([P.x,P.y],beside));
+      else {
+        if (P.y > .82) path.push([.5,.77]);
+        if (P.x < .71) path.push([.68,.72]);
+      }
       path.push(beside,cushion);
       meditation = {phase:'sit',path,elapsed:0,blend:0,pose:0,done};
     },

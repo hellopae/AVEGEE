@@ -6,7 +6,7 @@ function loadedThorns(zone) {
   let thornImage=thornImages[zone];
   if(!thornImage){
     thornImage=thornImages[zone]=new Image();
-    thornImage.src=new URL(zone==='th'?'../img/minigames/thorn-platform-v3.webp?v=rm0':'../img/minigames/thorn-platform-v2.webp?v=j2',import.meta.url).href;
+    thornImage.src=new URL(zone==='th'?'../img/minigames/thorn-platform-v3.webp?v=rm0b':'../img/minigames/thorn-platform-v2.webp?v=j2',import.meta.url).href;
   }
   return thornImage.complete && thornImage.naturalWidth>0 ? thornImage : null;
 }
@@ -18,7 +18,7 @@ export function drawSchoolProps(ctx,kind,x,y,u,zone='th') {
   if(thorns){ctx.drawImage(thorns,x-u*.09,y-u*.15,u*.18,u*.12);return;}
   ctx.save();ctx.translate(x,kind==='ngiw' ? y-u*.035 : y);ctx.scale(1.25,1.25);ctx.lineJoin='round';
   if(kind==='ngiw') {
-    const [dark,vine,light,shadow,low,tip]=zone==='th'?['#24160d','#6b4425','#b98a55','#3a2414','#5a381e','#a87443']:['#211629','#6f3b92','#bd75e0','#30203f','#593078','#a85cd3'];
+    const [dark,vine,light,shadow,low,tip]=zone==='th'?['#2c140c','#9c5432','#eeba86','#562a1a','#7a4027','#d08654']:['#211629','#6f3b92','#bd75e0','#30203f','#593078','#a85cd3'];
     ctx.fillStyle='#17101fe0';ctx.beginPath();ctx.ellipse(0,u*.002,u*.062,u*.016,0,0,Math.PI*2);ctx.fill();
     for(const side of [-1,1]){
       ctx.save();ctx.scale(side,1);

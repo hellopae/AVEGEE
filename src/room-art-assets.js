@@ -171,7 +171,7 @@ export const WIDE_ROOM_ART = {
       ],
       "crew": [
         0.28,
-        0.74
+        0.7
       ],
       "trainingProp": [
         0.81,
