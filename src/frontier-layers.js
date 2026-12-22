@@ -162,6 +162,8 @@ function createFrontierLayers(input) {
         const density=item.soft?Math.min(1.5,dpr):dpr;
         const [left,top,right,bottom]=item.bounds;
         const area=(right-left)*(bottom-top);
+        // A masked actor erases pixels from its own surface. Keep its neighbours separate.
+        if(item.isolated||sprites[0]?.isolated)flushSprites();
         if(sprites.length){
           const [l,t,r,b]=spriteBounds;
           const merged=[Math.min(l,left),Math.min(t,top),Math.max(r,right),Math.max(b,bottom)];

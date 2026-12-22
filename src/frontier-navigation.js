@@ -1,6 +1,16 @@
 import { FRONTIER_NAV_SOURCE } from './frontier-navigation-source.js';
 import { FRONTIER_COURTYARD_NAV } from './frontier-courtyard-nav.js';
 import { FRONTIER_COURTYARD_SIZE } from './frontier-courtyard-art.js';
+import {baked} from './route-blockout/courtyard-baked.js';
+
+export const courtyardBlockout = new URLSearchParams(globalThis.location?.search).get('blockout')==='1' ? baked : null;
+const preview = zone => zone==='th' && courtyardBlockout;
+const [cols,rows]=FRONTIER_COURTYARD_SIZE;
+function onFloor(x,right,y){
+ const spans=baked.spans[y];
+ if(spans)for(let i=0;i<spans.length;i+=2)if(x>=spans[i]&&right<spans[i+1])return true;
+ return false;
+}
 
 export const FRONTIER_NAV = {...FRONTIER_NAV_SOURCE, ...FRONTIER_COURTYARD_NAV};
 
@@ -19,6 +29,7 @@ export const liveBlockers=(blk,from)=>(blk||[]).filter(b=>!inBlocker(from[0],fro
 export function frontierWalkable(zone,x,y,blk) {
  const nav=FRONTIER_NAV[zone] || FRONTIER_NAV.th;
  if(blk?.length && blk.some(b=>inBlocker(x,y,b))) return false;
+ if(preview(zone))return onFloor(x*cols,x*cols,Math.floor(y*rows));
  return inPolygon(x,y,nav.outer) && !nav.holes.some(p=>inPolygon(x,y,p));
 }
 const SIZE=100;
@@ -28,11 +39,11 @@ function grid(zone,blk) {
  if(!caches.has(zone)) caches.set(zone,Array.from({length:SIZE*SIZE},(_,i)=>frontierWalkable(zone,(i%SIZE+.5)/SIZE,(Math.floor(i/SIZE)+.5)/SIZE)));
  return caches.get(zone);
 }
-function nearest(x,y,cells) {
+function nearest(x,y,cells,visible) {
  let best=-1,d=Infinity;
  for(let i=0;i<cells.length;i++) if(cells[i]) {
   const dd=((i%SIZE+.5)/SIZE-x)**2+((Math.floor(i/SIZE)+.5)/SIZE-y)**2;
-  if(dd<d){best=i;d=dd;}
+  if(dd<d&&(!visible||visible(i))){best=i;d=dd;}
  }
  return best;
 }
@@ -58,17 +69,38 @@ function snapFromCell(zone,[x,y],blk,cell) {
  return best;
 }
 export function frontierSegmentClear(zone,a,b,blk) {
+ if(preview(zone)){
+  // Check the full x interval crossed in each scanline, including the
+  // endpoints. A subpixel step past a steep corner can touch two rows.
+  const [lo,hi]=a[1]<=b[1]?[a,b]:[b,a];
+  const top=lo[1]*rows,bottom=hi[1]*rows;
+  let x=lo[0]*cols;
+  for(let row=Math.floor(top);row<=Math.floor(bottom);row++){
+   const end=row+1>=bottom?hi[0]*cols:cols*(lo[0]+(hi[0]-lo[0])*(row+1-top)/(bottom-top));
+   if(!onFloor(Math.min(x,end),Math.max(x,end),row))return false;
+   x=end;
+  }
+  if(!blk?.length)return true;
+ }
  const n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])*SIZE*3));
  for(let i=0;i<=n;i++) if(!frontierWalkable(zone,a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n,blk)) return false;
  return true;
 }
 export function frontierPath(zone,from,to,blockers) {
  const blk=liveBlockers(blockers,from);
- const cells=grid(zone,blk),start=nearest(...from,cells),end=nearest(...to,cells);
+ const cells=grid(zone,blk);
  const xy=i=>[(i%SIZE+.5)/SIZE,(Math.floor(i/SIZE)+.5)/SIZE];
+ let start=nearest(...from,cells),end=nearest(...to,cells);
  if(start<0 || end<0) return [];
  const target=frontierWalkable(zone,...to,blk)?to:snapFromCell(zone,to,blk,end);
  if(frontierSegmentClear(zone,from,target,blk)) return [target];
+ if(preview(zone)){
+  // A nearest grid centre may be on the opposite side of a thin fence.
+  const visible=p=>i=>frontierSegmentClear(zone,p,xy(i),blk);
+  if(!visible(from)(start))start=nearest(...from,cells,visible(from));
+  if(!visible(target)(end))end=nearest(...target,cells,visible(target));
+  if(start<0||end<0)return [];
+ }
  const costs=new Float64Array(cells.length).fill(Infinity),prev=new Int32Array(cells.length).fill(-1),open=new Set([start]);
  costs[start]=0;
  const heuristic=i=>Math.hypot(i%SIZE-end%SIZE,Math.floor(i/SIZE)-Math.floor(end/SIZE));
@@ -81,7 +113,10 @@ export function frontierPath(zone,from,to,blockers) {
   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]) {
    const nx=x+dx,ny=y+dy,next=ny*SIZE+nx;
    if(nx<0 || nx>=SIZE || ny<0 || ny>=SIZE || !cells[next]) continue;
-   if(dx&&dy&&(!cells[y*SIZE+nx]||!cells[ny*SIZE+x])) continue;
+   // The baked floor checks the actual diagonal, including its full foot clearance.
+   if(dx&&dy&&(!cells[y*SIZE+nx]||!cells[ny*SIZE+x])){
+    if(!preview(zone)||blk.some(b=>inBlocker(...xy(y*SIZE+nx),b)||inBlocker(...xy(ny*SIZE+x),b)))continue;
+   }
    if(!frontierSegmentClear(zone,xy(current),xy(next),blk)) continue;
    const cost=costs[current]+Math.hypot(dx,dy);
    if(cost<costs[next]){costs[next]=cost;prev[next]=current;open.add(next);}
@@ -90,6 +125,7 @@ export function frontierPath(zone,from,to,blockers) {
  if(start!==end&&prev[end]<0) return [];
  const points=[];
  for(let i=end;i!==start;i=prev[i]) points.unshift(xy(i));
+ if(preview(zone))points.unshift(xy(start));
  points.push(target);
  const smooth=[];let at=from,i=0;
  while(i<points.length){let j=i;while(j+1<points.length&&frontierSegmentClear(zone,at,points[j+1],blk))j++;smooth.push(points[j]);at=points[j];i=j+1;}

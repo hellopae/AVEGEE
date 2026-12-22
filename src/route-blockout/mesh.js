@@ -32,7 +32,7 @@ export function mesh({floors,rails,posts}) {
     }
     solids.push({id,line,faces,bases});
   }
-  for(const {id,at:[x,y],rings,flame,goldFrom,eaves=[],structureOnly} of posts){
+  for(const {id,at:[x,y],rings,flame,goldFrom,eaves=[],footprint,structureOnly} of posts){
     const sections=rings.map(([h,w,d,dx=0])=>[
       [x+dx-w,y,h],[x+dx,y-d,h],[x+dx+w,y,h],[x+dx,y+d,h]
     ]);
@@ -49,6 +49,8 @@ export function mesh({floors,rails,posts}) {
     }
     const faces=base?loft(sections):[];
     for(const ridge of eaves)faces.push(ridge.map(([dx,h])=>[x+dx,y,h]));
+    // Irregular plinths and open panels can have a different plan from the shaft.
+    if(footprint)base=footprint.map(([x,y])=>[x,y,0]);
     solids.push({id,faces,bases:base?[base]:[],structureOnly,depth:y,flameTop:flame?y-flame:null,goldTop:goldFrom?y-goldFrom:null});
   }
   return {ground,solids};
