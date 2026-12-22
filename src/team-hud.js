@@ -61,7 +61,7 @@ export function travelHeroHtml(g,src){
  const hp=pct(100*g.hp/g.hpMax),mp=pct(100*g.mp/g.mpMax);
  return `<span class="hud-ava-row">${ring({hp},icon(src))}
   <span class="hud-rank-stars" aria-hidden="true">${[1,2,3].map(level=>`<i class="rk-star${g.level>=level?' on':''}">★</i>`).join('')}</span></span>
-  <span class="hud-hpbar mp" title="MP"><i style="width:${mp}%"></i></span><small>${esc(t('hud.heroName'))}</small>`;
+  <span class="hud-hpbar mp" title="${esc(t('battle.mp'))}"><i style="width:${mp}%"></i></span><small>${esc(t('hud.heroName'))}</small>`;
 }
 
 export function pavilionVitalHtml(kind,name,src){
