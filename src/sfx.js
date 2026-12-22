@@ -27,10 +27,14 @@ export function unlock() {
   if (pendingBgm) bgm(pendingBgm);
 }
 
+// FB6 BA2: a whole sound can be booked ahead of time on the audio clock (sfx(name, lead) / playUltimate(k, lead)). The audio thread keeps that time even
+// while the page is busy drawing, so a blow sound is no longer as late as the frame that would have asked for it.
+let lead = 0;
+const leadOf = s => Number.isFinite(s) && s > 0 ? s : 0;
 /** เสียงพื้นฐานหนึ่งชั้น — ใช้ประกอบกันเป็นเสียงจริงข้างล่าง */
 function tone({ f = 220, f2, t = 0.18, type = 'sine', vol = 0.5, delay = 0, attack = 0.008 }) {
   if (!AC || !sfxEnabled() || AUDIO.sfx <= 0) return;
-  const t0 = AC.currentTime + delay;
+  const t0 = AC.currentTime + lead + delay;
   const o = AC.createOscillator(), g = AC.createGain();
   o.type = type;
   o.frequency.setValueAtTime(f, t0);
@@ -45,7 +49,7 @@ function tone({ f = 220, f2, t = 0.18, type = 'sine', vol = 0.5, delay = 0, atta
 /** เสียงซ่า — ใช้ทำเสียงฟาด เสียงตรา เสียงกระจกร้าว */
 function noise({ t = 0.12, vol = 0.4, hp = 800, delay = 0 }) {
   if (!AC || !sfxEnabled() || AUDIO.sfx <= 0) return;
-  const t0 = AC.currentTime + delay;
+  const t0 = AC.currentTime + lead + delay;
   const n = Math.floor(AC.sampleRate * t);
   const buf = AC.createBuffer(1, n, AC.sampleRate);
   const d = buf.getChannelData(0);
@@ -499,10 +503,13 @@ export function resetFoeSfx() {
   for (const k of Object.keys(foeSfxAt)) delete foeSfxAt[k];
 }
 
-export function playUltimate(k) {
+/** when the boom of an ultimate lands, seconds after the call (the charge before it rises for this long) */
+export const ULTIMATE_BOOM_S = 0.55;
+export function playUltimate(k, inSeconds = 0) {
   if (!isUltimatePower(k)) return;
   if (AC && sfxEnabled() && AUDIO.sfx > 0) {
     const p = ULTIMATE_POWERS[k];
+    lead = leadOf(inSeconds);
     // 0.00–0.55 ชาร์จ: เสียงไต่ขึ้น + ลมซ่าไต่ขึ้น + ก้นหนักบวมขึ้น
     tone({ f:70*p,  f2:430*p, t:0.55, type:'sawtooth', vol:0.20, attack:0.35 });
     tone({ f:46,    f2:60,    t:0.58, type:'sine',     vol:0.22, attack:0.40 });
@@ -513,14 +520,17 @@ export function playUltimate(k) {
     tone({ f:210*p, f2:60, t:0.30, type:'square', vol:0.18, delay:0.55 });
     // 0.7–1.3 ก้องหาย
     noise({ t:0.60, vol:0.10, hp:Math.round(900*p), delay:0.70 });
+    lead = 0;
   }
-  setTimeout(() => playVoice(k), 560);        // เสียงพากย์ (ถ้ามี) ตามหลังจังหวะกระแทกนิดเดียว
+  setTimeout(() => playVoice(k), 560 + leadOf(inSeconds) * 1000);        // เสียงพากย์ (ถ้ามี) ตามหลังจังหวะกระแทกนิดเดียว
 }
 
-export function sfx(name) {
+export function sfx(name, inSeconds = 0) {
   if (!sfxEnabled() || !AC) return;
   const fn = BANK[name];
-  if (fn) try { fn(); } catch {}
+  if (!fn) return;
+  lead = leadOf(inSeconds);
+  try { fn(); } catch {} finally { lead = 0; }
 }
 
 // ---------- เพลง ----------

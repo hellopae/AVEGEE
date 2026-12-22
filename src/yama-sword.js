@@ -2,6 +2,7 @@ import { revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
 import { SWORD_SHEETS } from './yama-sword-v2-assets.js?v=20261009-f2-merge-f3-f4-sala-books';
 import { SWORD_RIGS } from './yama-sword-rig-assets.js';
 import { weaponSpriteSrc } from './weapons.js';
+import { heldPicture } from './battle-bitmaps.js';
 import { drawYamaSwordIdle, swordIdleFrame } from './yama-animation.js?v=20261015-live-v1';
 export { drawYamaSwordIdle } from './yama-animation.js?v=20261015-live-v1';
 
@@ -79,10 +80,10 @@ export function drawYamaSword(ctx, style, x, feet, bodyHeight, elapsed = 0, face
   ctx.save(); ctx.translate(x, feet); ctx.scale(face < 0 ? -1 : 1, 1);
   if (rig) {
     for (const [sx, sy, w, h, dx, dy] of [rig.body[frame], rig[weapon === 'fang' ? 'fang' : 'default'][frame]]) {
-      ctx.drawImage(im, sx, sy, w, h, dx * scale, dy * scale, w * scale, h * scale);
+      ctx.drawImage(heldPicture(im), sx, sy, w, h, dx * scale, dy * scale, w * scale, h * scale);
     }
   } else {
-    ctx.drawImage(im, frame * sheet.size, 0, sheet.size, sheet.size,
+    ctx.drawImage(heldPicture(im), frame * sheet.size, 0, sheet.size, sheet.size,
       -sheet.anchor.x * scale, -sheet.anchor.y * scale, sheet.size * scale, sheet.size * scale);
   }
   ctx.restore();

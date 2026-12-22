@@ -132,7 +132,9 @@ test('BV4: hurt pose / hit points / numbers / sound / voice wait for the blow in
     assert.ok(h < p && p < r, 'paint comes between hold and release');
     assert.ok(c > 0 && rLast > c, 'a release follows the camera cue (cueImpactDate = the cue\'s impact moment = the number\'s moment)');
   }
-  assert.ok(/sfx\('hurt'\); yamaHurtVoice\(\);   \/\/ VO1: the sound \+ voice belong to the blow/.test(ui), 'sound + voice are released with the impact');
+  // FB6 BA2 (owner 23 Dec, "hit sounds come late"): the hurt sound is booked on the audio clock for the impact itself; the voice still starts with the blow
+  assert.ok(ui.includes("sfx('hurt', (foeHurt.at - Date.now()) / 1000);"), 'the hurt sound is booked for the impact');
+  assert.ok(/yamaHurtVoice\(\);   \/\/ VO1: the voice belongs to the blow/.test(ui), 'the voice is released with the impact');
   assert.ok(/struck: foeHurtLate\(\) \? null : 'you'/.test(ui), 'no struck shake before the blow');
   assert.ok(ui.includes('const hurtLate = hp?.hurtAt > Date.now()') && ui.includes('&& !hurtLate);'), 'the static hurt picture waits too');
   assert.ok(ui.includes('if (phase === \'foe\' && foeHurt.phaseAt === phaseAt && foeHurt.at) return foeHurt.at;'), 'every flinch of the team starts at the impact');

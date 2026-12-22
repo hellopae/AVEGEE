@@ -40,6 +40,8 @@ import {WORKER_RULES} from './workers.js';
 import {beginMapTravel,advanceMapTravel,finishMapTravel,skipMapTravel,cancelMapTravel} from './map-travel.js';
 import { rewardView, startRewardCount, selectedVisibleFoeId, battleStatuses, specialMoveKey } from './battle-result.js';
 import { isMeleeAction, isFlameCharge, chargeTiming, planDash, comboEdge, planCastX, dashTiming, createDashSequence, GUAN_YU_THRUST_HEIGHTS } from './battle-dash.js';
+import { arenaPending, STAGE_CEILING_MS } from './battle-reveal.js';
+import { releaseHeldPictures } from './battle-bitmaps.js';
 import {pendingBossGuideGrant,acknowledgeBossGuideGrant,bossPierRetired,bossGuideCombatant,bossGuidePoseKey} from './boss-guides.js';
 import {boundFrontierKey,bossJusticeCase,bossJusticeActors,bossJusticeActive,bossJusticeStations,bossJusticeCrew,bossJusticeAnswer,interrogateBoss,mirrorBoss,sentenceBoss,releaseBoss} from './boss-justice.js';
 import {workerSupplyBlocked,bindWorkersPanel,canteenPanelHtml} from './worker-ui.js';
@@ -118,7 +120,7 @@ import { SINS, STATIONS, CREW, BAL, POWERS, SCENE, SPOTS, QUEUE_LINE,
 import { weaponEffectLines, battleWeaponHudHtml, weaponIconSrc, weaponCooldownState, baseSwordIconSrc, baseSwordAttack, weaponSpriteSrc } from './weapons.js?v=i1b';
 import { showBagUseAnimation } from './bag-use-animation.js?v=large-items';
 import { BAG_SECTIONS, PROFILE_SECTIONS, carriedItems, weaponBonusComparison, bindMenuTabs } from './menu-ui.js';
-import { AUDIO, saveAudio, unlock, sfx, powerSfx, isUltimatePower, playUltimate, bgm, syncBgm, primeAudio, playYamaVoice, warmYamaVoice, playSkillVoice, warmSkillVoice, playCrewVoice, warmCrewVoice, crewVoiceGroup, foeVoiceGroup, playFoeSfx, warmFoeSfx, foeSoundGroup } from './sfx.js';
+import { AUDIO, saveAudio, unlock, sfx, powerSfx, isUltimatePower, playUltimate, ULTIMATE_BOOM_S, bgm, syncBgm, primeAudio, playYamaVoice, warmYamaVoice, playSkillVoice, warmSkillVoice, playCrewVoice, warmCrewVoice, crewVoiceGroup, foeVoiceGroup, playFoeSfx, warmFoeSfx, foeSoundGroup } from './sfx.js';
 import { preloadZone, prewarmZone, coverScene } from './preload.js?v=h1-g5-h4-h5b-cane-trojan-zoom-intro-v3-sword-schools-skillatk-minigame-review-20261011-m2-layered-battle9-20261015-r1-k3m';
 import { createGame, loadSave, clearSave, sameLabel } from './game.js?v=minigame-review-20261011-j-k1d-l3-l1-l2-l5';
 import { GRAPHICS_MODES, getGraphicsMode, setGraphicsMode, frameDue } from './graphics-setting.js';   // GFX-1110
@@ -3159,6 +3161,14 @@ function powerSound(k) {
   if (isUltimatePower(k) && actionCutsceneSrc(k)) playUltimate(k);
   else sfx(powerSfx(k, g.abilities));
 }
+/** FB6 BA2: the same sound, booked on the audio clock `ms` before the blow it belongs to (an ultimate starts its charge early enough for the boom to meet the
+ *  blow). A frame that runs late can no longer make the sound late. */
+const BLOW_BOOK_MS = 250;
+const blowLeadMs = k => isUltimatePower(k) && actionCutsceneSrc(k) ? ULTIMATE_BOOM_S * 1000 : BLOW_BOOK_MS;
+function bookBlowSound(k, ms) {
+  if (isUltimatePower(k) && actionCutsceneSrc(k)) playUltimate(k, ms / 1000 - ULTIMATE_BOOM_S);
+  else sfx(powerSfx(k, g.abilities), ms / 1000);
+}
 let battleCutscenes = createCutsceneReadiness();
 function cutsceneSource(k, ultimate = null) {
   if (k === 'musashiStrike') return null;   // T6/5: the strike was shown by the scene itself (z2-ryujin-musashi-strike)
@@ -4721,6 +4731,14 @@ function openBattle(after) {
   warmCrewVoice([...g.battleActors().map(crewVoiceGroup), ...(B.foes || []).map(f => foeVoiceGroup(f, g.zone))].filter(Boolean), getLang());
   for (const foe of B.foes || []) for (const move of foe.skills || []) warmSkillVoice('boss-' + move.id, getLang());
   battleCutscenes = createCutsceneReadiness();
+  const boxedCards = new Set();
+  const warmCardBoxes = sources => {
+    const next = sources.find(src => src && !boxedCards.has(src) && battleCutscenes.image(src));
+    if (!next) return;
+    boxedCards.add(next);
+    const later = globalThis.requestIdleCallback || (fn => setTimeout(fn, 60));
+    later(() => void warmSpriteBox(battleCutscenes.image(next))?.then(() => warmCardBoxes(sources)));
+  };
   const finishScenes = TEAM_JUDGMENT_FINISH[B.zone || g.zone] || [];
   // R2 has dedicated combat art for three regional skills. For the rest use
   // that recruit's own portrait, never another branch's version of the role.
@@ -4740,7 +4758,9 @@ function openBattle(after) {
     if (g.abilities?.teamJudgment && !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) sources.push(...finishScenes);
     if (g.battle?.eventKey === 'thBorderBoss') sources.push('img/zone-boss-cutscene.webp');
     sources.push(...(g.battle?.foes || []).flatMap(f => (f.skills || []).map(s => s.image).filter(Boolean)));   // BOSS-SKILLS: the full-screen cards of the foes' moves are decoded before the first one is used
-    void battleCutscenes.warm([...sources, ...g.battleActors().flatMap(a => [skillForActor(a), ...questSkillsForActor(a).filter(k => g.skillUnlocked(a, k))].flatMap(k => actorScenes(k, a)))]);
+    const all = [...sources, ...g.battleActors().flatMap(a => [skillForActor(a), ...questSkillsForActor(a).filter(k => g.skillUnlocked(a, k))].flatMap(k => actorScenes(k, a)))];
+    // FB6 BA2: each card's visible box is read while the fight is idle, not at the moment the card is put up
+    void battleCutscenes.warm(all)?.then?.(() => warmCardBoxes(all));
   };
   warmBattleCutscenes();
   // Load short falls before the first blow, while the actors are still standing.
@@ -4754,6 +4774,14 @@ function openBattle(after) {
       void warmAnimatedSprite(bossGuidePoseKey(actor),'hurt');
     }
   }
+  // FB6 BA2: the sheets of the first blows are fetched and decoded while the fight is still being built, not in the middle of a swing
+  for (const actor of g.battleActors()) void warmAnimatedSprite(allyPoseKey(actor,'attack'),'attack');
+  void whenPoseCatalogReady().then(catalog => {
+    for (const foe of B.foes || []) {
+      const pick = resolveFoePose(catalog, foeCombatKeys(storyFoeArt(foe.sp), B.zone || g.zone, foeIsControlled(foe)), ['attack']);
+      if (pick) void warmAnimatedSprite(pick.key, pick.mode);
+    }
+  }).catch(() => {});
   pauseForDlg();     // ฉากต่อสู้ก็คือกล่องใบหนึ่ง — คืนค่าพักตอนปิดเหมือนกล่องอื่นทุกใบ
   // เพลง bgm-yama ไม่เคยมีไฟล์จริงเลย (audio/ มีแค่ bgm-title, bgm-zone) — ยิง HEAD 404 สามนามสกุล
   // ทุกครั้งที่สู้บอส/พ่อ ไม่มีประโยชน์ ใช้ bgm-battle ทุกฉากต่อสู้เหมือนกันหมด (คุณเป้สั่ง 17 ก.ย. 2569)
@@ -4764,6 +4792,24 @@ function openBattle(after) {
   // phaseAt = เวลาที่เริ่มจังหวะ ใช้กู้เมื่อจังหวะค้าง (ดู phaseGuard ท้ายฟังก์ชัน)
   let phase = null, fxNow = null, phaseTimer = 0, phaseAt = 0, storyActive = false;
   let koWaitTimer = 0, koFinishTimer = 0;   // FA2c / FA2d
+  // FB6 BA2: the box stays unseen until its picture is decoded and its people are placed (src/battle-reveal.js). No enemy turn starts while it is unseen.
+  let staging = false, stagingRun = 0;
+  const showWhenReady = () => {
+    const run = ++stagingRun, b = g.battle, until = performance.now() + STAGE_CEILING_MS;
+    staging = true; dlg.classList.add('battle-staging');
+    const reveal = () => {
+      if (run !== stagingRun) return;
+      staging = false; dlg.classList.remove('battle-staging');
+      if (g.battle === b && dlg.open && !phase && g.currentBattleTurn()?.side === 'foe') paint();
+    };
+    const poll = () => {
+      if (run !== stagingRun) return;
+      if (g.battle !== b || !dlg.open) { staging = false; return; }
+      if (performance.now() < until && arenaPending(dlg.querySelector('.combat-arena'))) { setTimeout(poll, 30); return; }
+      requestAnimationFrame(() => requestAnimationFrame(reveal));   // one painted frame behind the cover, then show it
+    };
+    poll();
+  };
   let dash = null, skillView = null, arenaMotion = null;
   const waitMs = ms => new Promise(resolve=>setTimeout(resolve,ms));
   let moveName = null, moveNameTimer = 0;
@@ -5096,11 +5142,12 @@ function openBattle(after) {
     if (!b || foeHurt.phaseAt !== turn) return;
     const at = cueImpactDate != null ? cueImpactDate : Date.now() + fallbackMs;
     foeHurt.at = Math.max(Date.now(), at);
+    sfx('hurt', (foeHurt.at - Date.now()) / 1000);   // FB6 BA2: booked on the audio clock for the blow's own moment - a late frame cannot delay it
     clearTimeout(foeHurt.timer);
     foeHurt.timer = setTimeout(() => {
       if (g.battle !== b || !dlg.open || phaseAt !== turn) return;
       foeHurt.at = 0;
-      sfx('hurt'); yamaHurtVoice();   // VO1: the sound + voice belong to the blow, not to the enemy raising its arm
+      yamaHurtVoice();   // VO1: the voice belongs to the blow, not to the enemy raising its arm
       paint();
     }, Math.max(0, foeHurt.at - Date.now()));
   };
@@ -5385,6 +5432,9 @@ function openBattle(after) {
     const finishCut = frames?.every(Boolean) ? judgmentFinish(dlg, timing, frames) : null;
     if (finishCut) dash.finishCut = finishCut;
     let clockAt = performance.now(), elapsed = 0;
+    // FB6 BA2: the blow's sound is booked a little before contact (a fight with the story's finale card keeps the old way: that card holds the clock)
+    let blowBooked = false;
+    const blowKey = side === 'you' ? action : 'foe', blowLead = finishCut || typeof bookBlowSound !== 'function' ? 0 : blowLeadMs(blowKey);
     const advance = createDashSequence({ timing, delta:delta2, origin,
       onPosition:position => { dash.position = position; applyDashPosition(); },
       onPose:() => {
@@ -5404,7 +5454,7 @@ function openBattle(after) {
         // fit back the runner clear of the wider SD fall during recovery.
         if (ally && !displayOnly && ['boss-tester-west','zone-boss-asia','char-lupin'].includes(spriteKey(ally.targetSrc)))
           ally.falls = b.foes.some(f => String(f.id) === tgtFoeId && f.hp <= 0);
-        powerSound(side === 'you' ? action : 'foe');
+        if (!blowBooked) powerSound(side === 'you' ? action : 'foe');
         if (side === 'foe') yamaHurtVoice();   // VO1
         else if (!displayOnly && b.dmg?.foe > 0) foeSfx('hurt', b.dmg.foeId ?? b.dmg.foeHits?.[0]?.id ?? tgtFoeId);   // SF2: the blow lands on the monster (same instant as the number)
         paint();
@@ -5432,6 +5482,7 @@ function openBattle(after) {
       if (!userPaused && !pauseDlg.open) elapsed += closingHit || charge ? Math.min(80,now-clockAt) : now-clockAt;
       if (dash.chargeKey) dash.chargeMs = Math.max(0, elapsed - leadIn);
       clockAt = now;
+      if (!blowBooked && blowLead && !userPaused && !pauseDlg.open && timing.hit - elapsed <= blowLead) { blowBooked = true; bookBlowSound(blowKey, Math.max(0, timing.hit - elapsed)); }
       // Exclude only the extra hold from the real-time cooldown clock.
       if (finishCut) crewClockAt += finishCut.tick(elapsed, advance);
       else advance(elapsed);
@@ -6497,7 +6548,7 @@ function openBattle(after) {
       finaleScheduled=true;
       setTimeout(()=>{finaleScheduled=false;if(g.battle===b&&dlg.open&&!phase&&!b.over&&b.breachFinale==='ready'){if(b.finaleMove==='flameCharge'||b.finaleMove==='fire'||b.finaleMove==='musashiStrike'){b.actorId='you';b.selectedFoeId=b.foes.find(f=>f.boss&&f.hp>0)?.id||b.selectedFoeId;executeCommand(b.finaleMove);}else executeSkill('teamJudgment','you');}},650);
     }
-    if(currentTurn?.side==='foe'&&b.breachFinale!=='ready'&&!phase&&!b.over&&!b.commandBusy&&!enemyScheduled&&!userPaused&&!pauseDlg.open){
+    if(currentTurn?.side==='foe'&&b.breachFinale!=='ready'&&!phase&&!b.over&&!b.commandBusy&&!enemyScheduled&&!staging&&!userPaused&&!pauseDlg.open){
       enemyScheduled=true;
       phaseTimer=setTimeout(async ()=>{
         enemyScheduled=false;
@@ -6596,6 +6647,7 @@ function openBattle(after) {
     dash?.finishCut?.remove();
     clearMoveName();
     camera.detach();
+    releaseHeldPictures();   // FB6 BA2: the fight's decoded sheets go back (src/battle-bitmaps.js)
     battleUI = null;
     lastBattleEnd = Date.now();
     clearTimeout(phaseTimer); clearTimeout(koWaitTimer); clearTimeout(koFinishTimer); koFinishTimer = 0;
@@ -6695,7 +6747,7 @@ function openBattle(after) {
         const note=button.querySelector('i');if(note)note.textContent=g.guardHelpWhy() ? `${g.guardHelpWhy()} / Cooldown or low morale` : 'ท่าพิเศษ / Special';}
     }
   },1000);
-  battleUI = () => { paint(); openDlg('rpg'); };
+  battleUI = () => { staging = true; paint(); openDlg('rpg'); showWhenReady(); };
   battleUI();
   dlg.addEventListener('cancel', noEsc);
   dlg.addEventListener('close', onClose);

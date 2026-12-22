@@ -5,6 +5,7 @@ import {drawYamaHurt,yamaHurtFrame} from './yama-animation.js?v=20261015-live-v1
 import {CHARGE_ANIMATION} from './battle-dash.js';
 import {foeAtlasFace} from './battle-facing.js';
 import {withNiraFoePoses} from './nira-foe-pose.js';
+import {heldPicture} from './battle-bitmaps.js';
 
 /** Share one pose catalog between contact timing, KO selection and drawing. */
 let poseCatalog = null, poseRequest = null, poseFailedAt = -Infinity;
@@ -64,7 +65,10 @@ export function poseRecord(catalog,key,mode){
 function recordFor(key,mode){return poseRecord(loadPoseCatalog(),key,mode);}
 export async function warmAnimatedSprite(key,mode){
  const rec=poseRecord(await whenPoseCatalogReady(),key,mode);
- return rec?.modes?.[mode] ? imageRecord(rec.src).loaded : false;
+ if(!rec?.modes?.[mode])return false;
+ const r=imageRecord(rec.src),ok=await r.loaded;
+ if(ok)heldPicture(r.image);   // FB6 BA2: decoded before the blow, not at it
+ return ok;
 }
 // A caster may have its own timing and need the exact same cell for a moving FX anchor.
 export function drawAnimatedSprite(ctx,key,mode,x,y,h,elapsed,face=1,poseCell){
@@ -72,7 +76,7 @@ export function drawAnimatedSprite(ctx,key,mode,x,y,h,elapsed,face=1,poseCell){
  const image=imageFor(rec.src);if(!image)return false;
  const frame=poseCell??poseFrame(elapsed,anim.frames,anim.durations,!!anim.loop),s=h/rec.bodyHeight;
  ctx.save();ctx.translate(x,y);ctx.scale(face<0?-1:1,1);
- ctx.drawImage(image,(frame%rec.cols)*rec.frameWidth,Math.floor(frame/rec.cols)*rec.frameHeight,rec.frameWidth,rec.frameHeight,
+ ctx.drawImage(heldPicture(image),(frame%rec.cols)*rec.frameWidth,Math.floor(frame/rec.cols)*rec.frameHeight,rec.frameWidth,rec.frameHeight,
   -rec.anchor[0]*s,-rec.anchor[1]*s,rec.frameWidth*s,rec.frameHeight*s);ctx.restore();return true;
 }
 export function bossSpriteKey(src,zone,controlled=false){
@@ -146,7 +150,8 @@ export async function mountCombatSprites(stage,entries,afterDraw){
      &&drawYamaHurt(c,a.key.slice(5),rec.anchor[0],rec.anchor[1],rec.bodyHeight,elapsed,a.face,a.weapon);
    const frame=yamaHurt?yamaHurtFrame(elapsed):atlasFrame;
    if(!yamaHurt){
-    const im=imageFor(rec.src);if(!im)continue;
+    const loadedSheet=imageFor(rec.src);if(!loadedSheet)continue;
+    const im=heldPicture(loadedSheet);
     // Re-evaluate after settling to idle and for sheets with mixed directions.
     const face=a.root.dataset.foeId && rec.face==null ? foeAtlasFace(a.key,a.mode,frame) : a.face;
     if(face===-1){c.save();c.translate(width,0);c.scale(-1,1);}

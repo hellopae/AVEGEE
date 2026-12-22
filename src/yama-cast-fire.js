@@ -6,6 +6,7 @@
 // The picture is never recoloured / filtered: it is only placed (scale + feet) the same way the sword idle is, from the visible box of the standing reference <img>.
 import { eventWeaponSuffix } from './data.js';
 import { revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
+import { heldPicture } from './battle-bitmaps.js';
 
 export const CAST_FIRE_STYLES = Object.freeze(['th', 'asia', 'west', 'cyberhell']);
 export const CAST_FIRE_JSON = 'img/yama-sword-v3/hero-yama-cast-fire.json';
@@ -125,7 +126,7 @@ export function mountBattleCastFire(stage, style, { weapon = null, rectOf = el =
         if (canvas.height !== height) canvas.height = height;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.clearRect(0, 0, width / dpr, height / dpr);
         const s = h * (box.bottom - box.top) / unit;   // the visible height of the standing reference = `unit` sheet pixels
-        ctx.drawImage(rec.im, frame * cw, 0, cw, ch, w * (1 + center) - ax * s, h * (1 + box.bottom) - ay * s, cw * s, ch * s);
+        ctx.drawImage(heldPicture(rec.im), frame * cw, 0, cw, ch, w * (1 + center) - ax * s, h * (1 + box.bottom) - ay * s, cw * s, ch * s);
         last = key; canvas.dataset.frame = String(frame);
       }
     }
