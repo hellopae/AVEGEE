@@ -25,27 +25,40 @@ test('boat approach gives Nira ordinary walk speed instead of a rush to the dock
  assert(beginMapTravel(g,'asia'));assert.equal(g.mapTravel.phase,'approach');const a=g.mapTravel;
  assert.equal(TRAVEL_WALK_SPEED,.11);assert(pathLength(a.niraPath)/a.approachMs<=TRAVEL_WALK_SPEED);assert.equal('kanPath' in a,false);
 });
-const ui=readFileSync('src/ui.js','utf8');const source=ui.slice(ui.indexOf('function kanTravelPortrait('),ui.indexOf('\nfunction openOutfit()',ui.indexOf('function kanTravelPortrait(')));
+const ui=readFileSync('src/ui.js','utf8');const source=ui.slice(ui.indexOf('const kanScene = '),ui.indexOf('\nfunction openOutfit()',ui.indexOf('const kanScene = ')));
 function uiFixture(){
  class Node{constructor(tag){this.tag=tag;this.children=[];this._style={};}set style(v){this._style={cssText:v};}get style(){return this._style;}append(...nodes){for(const n of nodes){n.parent=this;this.children.push(n);}}remove(){if(this.parent)this.parent.children=this.parent.children.filter(c=>c!==this);}setAttribute(){}focus(){}showModal(){this.open=true;}querySelector(k){return (this.controls||={})[k]||=((new Node('button')));}addEventListener(k,fn){(this.listeners||={})[k]=fn;}close(){this.open=false;this.closed=(this.closed||0)+1;}}
  const dlg=new Node('dialog');dlg.open=true;const body=new Node('body');const g={zone:'th',paused:true,crewOf:()=>({k:'kan'}),outfit:'th',log(){},onChange(){}};let reopened=0,moves=0,stayed=0,routes=0;g.beginBorderDungeon=()=>{routes++;return true;};const frames=[];
- const ctx={g,dlg,dlgGen:1,document:{body,createElement:tag=>new Node(tag),addEventListener(){},removeEventListener(){}},preloadZone:async()=>{},matchMedia:()=>({matches:false}),beginMapTravel:(game,to,opts)=>{g.mapTravel={phase:opts.mode==='boat'?'handoff':'depart',committed:false,loaded:!opts.load};return true;},cancelMapTravel:()=>{g.mapTravel=null;return true;},finishMapTravel:()=>{g.zone='asia';g.mapTravel=null;moves++;return true;},advanceMapTravel(){},performance:{now:()=>0},requestAnimationFrame:fn=>{frames.push(fn);return frames.length;},cancelAnimationFrame(){},crewArt:()=>'/kan.webp',esc:String,KAN_HANDOFF:'ข้าจะดูแลโซนนี้ให้ ไม่ต้องห่วง',refresh(){},openDungeon:()=>{reopened++;dlg.open=true;},openFrontierWalk:()=>{stayed++;},dungeonStatus:()=>null,setMapZoom(){},setFullMap(){},prewarmZone(){},skipMapTravel:async()=>true,MAP_ZOOM_LEVELS:[0,1]};
+ const ctx={g,dlg,dlgGen:1,document:{body,createElement:tag=>new Node(tag),addEventListener(){},removeEventListener(){}},preloadZone:async()=>{},matchMedia:()=>({matches:false}),beginMapTravel:(game,to,opts)=>{g.mapTravel={phase:opts.mode==='boat'?'handoff':'depart',committed:false,loaded:!opts.load};return true;},cancelMapTravel:()=>{g.mapTravel=null;return true;},finishMapTravel:()=>{g.zone='asia';g.mapTravel=null;moves++;return true;},advanceMapTravel(){},performance:{now:()=>0},requestAnimationFrame:fn=>{frames.push(fn);return frames.length;},cancelAnimationFrame(){},CREW:[{k:'kan'}],crewName:()=>'กานต์',talkPortrait:key=>({kind:'half',url:key}),talkProfile:()=>null,t:key=>key,dungeonAtExit:()=>false,refresh(){},openDungeon:()=>{reopened++;dlg.open=true;},openFrontierWalk:()=>{stayed++;},dungeonStatus:()=>null,setMapZoom(){},setFullMap(){},prewarmZone(){},skipMapTravel:async()=>true,MAP_ZOOM_LEVELS:[0,1]};
  vm.createContext(ctx);vm.runInContext(source,ctx);return {ctx,dlg,body,g,frames,get reopened(){return reopened;},get moves(){return moves;},get routes(){return routes;},get stayed(){return stayed;}};
 }
-test('border transition keeps its backdrop without replaying the portrait; cancel reconstructs its view',async()=>{
- const f=uiFixture();await f.ctx.startMapJourney('asia','dungeon');assert(f.dlg.open);assert.equal(f.dlg.closed,undefined);assert.equal(f.body.children.length,0);
- const panel=f.dlg.children.find(n=>n.id==='map-travel-panel');assert(panel);f.frames[0](120);assert.equal(panel.children[0].hidden,true,'caretaker already spoke at source gate');assert.equal(panel.children[1].hidden,false);
- panel.children.find(n=>n.textContent==='ยกเลิก').onclick();assert.equal(f.g.zone,'th');assert.equal(f.reopened,1);assert.equal(f.g.paused,true);assert.equal(f.dlg.children.length,0);
+// FB6-T1 (EV31/EV32/EV33, owner 23 Dec): a crossing on foot shows the game's loading page - never a panel over an empty screen - and happens once, even when the dungeon dialog is already closed.
+function loadingPage(f){const calls=[];f.ctx.preloadZone=async(to,outfit,boot,show)=>{calls.push({to,show,open:f.dlg.open,zone:f.g.zone});show?.commit?.();calls.push({after:f.g.zone});};return calls;}
+for(const open of [true,false])test(`gate crossing changes zone under the loading page (dungeon dialog ${open?'open':'already closed, as after the farewell scene'})`,async()=>{
+ const f=uiFixture(),calls=loadingPage(f);f.dlg.open=open;
+ assert.equal(await f.ctx.startMapJourney('asia','dungeon'),true);
+ assert.equal(f.g.zone,'asia');assert.equal(f.moves,1);assert.equal(calls.length,2,'one loading page for the whole crossing');
+ assert.equal(calls[0].zone,'th','zone changes only after the page is up');assert.ok(calls[0].show.minMs>=900);
+ assert.equal(f.body.children.length,0);assert.equal(f.dlg.children.length,0,'no travel panel');assert.equal(f.dlg.open,false);assert.equal(f.reopened,0);
+ assert.equal(f.g.assetsLoading,false);assert.equal(f.g.travelLoading,false);
 });
-test('border skip closes the old backdrop only after successful commit',async()=>{
- const f=uiFixture();await f.ctx.startMapJourney('asia','dungeon');const panel=f.dlg.children.find(n=>n.id==='map-travel-panel');
- panel.children.find(n=>n.textContent==='ข้ามฉากเดินทาง').onclick();assert.equal(f.g.zone,'asia');assert.equal(f.moves,1);assert.equal(f.dlg.closed,1);assert.equal(f.reopened,0);assert.equal(f.dlg.children.length,0);
+test('a crossing the game refuses reopens the trail and reports it',async()=>{
+ const f=uiFixture();loadingPage(f);f.ctx.finishMapTravel=()=>false;
+ assert.equal(await f.ctx.startMapJourney('asia','dungeon'),false);assert.equal(f.g.zone,'th');assert.equal(f.reopened,1);assert.equal(f.g.assetsLoading,false);
 });
 
-test('source-gate portrait starts the route only on confirmation, once',()=>{
- const f=uiFixture();f.ctx.startBorderExpedition('asia');const prompt=f.body.children[0];assert(prompt.open);assert.equal(f.routes,0);
- prompt.querySelector('[data-border-go]').onclick();prompt.querySelector('[data-border-go]').onclick();assert.equal(f.routes,1);assert.equal(f.reopened,1);assert.equal(f.body.children.length,0);
+// FB6-T1 (EV0): the hand-over at the gate is the big talk scene; the two choices are unchanged.
+function talkGate(){
+ const f=uiFixture(),seen={};let closed;
+ f.ctx.openTalkScene=scene=>{seen.scene=scene;return view=>{seen.view=view;};};
+ f.ctx.onDlgClose=fn=>{closed=fn;};f.dlg.close=()=>{f.dlg.open=false;const fn=closed;closed=null;fn?.();};
+ f.ctx.startBorderExpedition('asia');return {f,seen};
+}
+test('the caretaker hand-over starts the route only on confirmation, once',()=>{
+ const {f,seen}=talkGate();assert.equal(seen.scene.who,'กานต์');assert.equal(seen.scene.npc.url,'kan');assert.equal(seen.view.text,'travel.handoff');
+ assert.deepEqual([...seen.view.choices].map(c=>c.label),['travel.setOut','travel.notYet']);assert.equal(f.routes,0);
+ seen.view.choices[0].act();seen.view.choices[0].act();assert.equal(f.routes,1);assert.equal(f.reopened,1);assert.equal(f.body.children.length,0);
 });
-test('cancelling source-gate portrait leaves no route and returns to frontier',()=>{
- const f=uiFixture();f.ctx.startBorderExpedition('asia');const prompt=f.body.children[0];prompt.listeners.cancel({preventDefault(){}});assert.equal(f.routes,0);assert.equal(f.stayed,1);assert.equal(f.body.children.length,0);
+test('"not now" (or Escape, which closes the same window) leaves no route and returns to the frontier',()=>{
+ const {f,seen}=talkGate();seen.view.choices[1].act();assert.equal(f.routes,0);assert.equal(f.stayed,1);
 });

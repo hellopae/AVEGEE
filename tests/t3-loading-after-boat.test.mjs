@@ -9,6 +9,6 @@ test('T3/4: the ferry load asks the loading page for a minimum time; the cached 
   assert.match(pre, /if \(!show\?\.minMs && tiers && !queue\.missing\(tiers\.critical\)\.length\)/);
   assert.match(pre, /show\.minMs - \(Date\.now\(\) - shownAt\)/);
   assert.match(pre, /export function preloadZone\(zone, outfit = zone, boot = null, show = null\)/);
-  // the border walk (mode !== boat) still loads first with no forced page, and the first boot is unchanged
-  assert.match(ui, /await preloadZone\(to,destOutfit\);/);
+  // FB6-T1 (owner 23 Dec, EV33): the border walk (mode !== boat) keeps the loading page up while the zone changes under it; the first boot is unchanged
+  assert.match(ui, /await preloadZone\(to,destOutfit,null,\{minMs:900,commit\}\);/);
 });

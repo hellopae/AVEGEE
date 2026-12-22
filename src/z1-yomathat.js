@@ -69,8 +69,8 @@ export const YOMATHAT_NOTICES = Object.freeze({
   [YOMATHAT.waitNotice]:{ title:'พี่ชายรอท่านที่ท่าเรือ', text:'ยมทัตผู้เป็นพี่ชายยอมรับฝีมือท่านแล้ว เขารออยู่แถวท่าเรือ เตรียมทีมให้พร้อม แล้วเดินไปคุยกับเขา', button:'รับทราบ', art:ART.portrait,
     en:{ title:'Your Brother Waits at the Harbor', text:'Your elder brother Yomathat has acknowledged your skill. He is waiting near the harbor. Ready your team, then go and speak with him.', button:'Understood' } },
   // NY-2 · "together"
-  [YOMATHAT.joinNotice]:{ title:'ยมทัตร่วมทีม', text:'ยมทัตเข้าร่วมทีมเดินทางไปดินแดนใหม่ ทีมของท่านคือ ยามา นิรา และยมทัต มุ่งหน้าสู่ชายแดน 1-2', button:'ออกเดินทาง', art:ART.portrait,
-    en:{ title:'Yomathat Joins the Team', text:'Yomathat joins the journey to the new land. Your team is Yama, Nira, and Yomathat, heading for the Border 1-2.', button:'Set out' } },
+  [YOMATHAT.joinNotice]:{ title:'ยมทัตร่วมทีม', text:'ยมทัตเข้าร่วมทีมเดินทางไปดินแดนใหม่ ทีมของท่านคือ ยามา นิรา และยมทัต มุ่งหน้าสู่ชายแดน', button:'ออกเดินทาง', art:ART.portrait,
+    en:{ title:'Yomathat Joins the Team', text:'Yomathat joins the journey to the new land. Your team is Yama, Nira, and Yomathat, heading for the border.', button:'Set out' } },
   // NF-1 · deep in the cave
   [YOMATHAT.caveNotice]:{ title:'เสียงโลหะกระทบกันในถ้ำ', text:'จากลึกเข้าไปในถ้ำมีเสียงเหล็กกระทบกันและเสียงคนพูดต่ำ ๆ ท่านและยมทัตรู้สึกว่าเป็นเสียงที่คุ้นเคย เดินเข้าไปดู', button:'เดินเข้าไป',
     en:{ title:'Metal Clangs Within the Cave', text:'Deep in the cave, metal rings on metal and a low voice speaks. You and Yomathat feel the sound is familiar. Go in and see.', button:'Go in' } },

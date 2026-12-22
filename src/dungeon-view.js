@@ -8,7 +8,7 @@ import {bindMapZoom} from './map-zoom-controls.js?v=20261030-b12-fx';
 import {createRouteFlow} from './route-flow.js?v=20261030-b12-fx';
 import {mapActorHeight,routeCharacterScale} from './character-scale.js';
 import {ROUTE_FOREGROUND,drawRouteForeground} from './route-occlusion.js';
-import {loadRouteScenery,drawRouteTerrain,drawSceneryPiece,compareSceneryDepth,visibleScenery,sceneryOpacity} from './route-scenery.js';
+import {loadRouteScenery,drawRouteTerrain,drawSceneryPiece,compareSceneryDepth,visibleScenery,sceneryOpacity,routeSceneryProgress} from './route-scenery.js';
 import {routeLightProfile,routeLighting} from './route-blockout/route-light.js';
 import {junctionLayout,heroSilhouette} from './route-blockout/layout.js';
 import {createFrontierNavigation} from './dungeon-navigation.js';
@@ -50,6 +50,20 @@ export function prepareDungeonRoute(id){
     pending23=null;
     console.warn('Unable to load asia:west preview',error);
   });
+}
+/** FB6-T1 (EV3a): what the border screen needs before it may be shown - `null` when it is all decoded already, else a loader for the loading page. */
+export function dungeonSceneLoad(g){
+  const id=dungeonStatus(g)?.route.id;
+  if(!id||!isWildernessRoute(id))return null;
+  const pendingView=id==='asia:west'&&preview23&&!border23;
+  const known=viewLayout(id).scenery;
+  if(!pendingView&&(!known||routeSceneryProgress(known).ready))return null;
+  return async progress=>{
+    await prepareDungeonRoute(id);
+    const scenery=viewLayout(id).scenery;if(!scenery)return;
+    const timer=setInterval(()=>{const p=routeSceneryProgress(scenery);progress(p.done,p.total);},100);
+    try{await loadRouteScenery(scenery);}finally{clearInterval(timer);}
+  };
 }
 export const DUNGEON_CORRIDOR=routeRow('th:asia').corridor;
 
