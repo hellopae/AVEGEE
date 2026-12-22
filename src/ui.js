@@ -7184,10 +7184,10 @@ async function startMapJourney(to,mode='boat') {
  let last=performance.now(),frame=0,done=false;
  const keyguard=e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(!g.mapTravel?.committed&&cancelMapTravel(g))close();}else if(e.key!=='Tab'&&!panel.contains(document.activeElement)&&!blocker.contains(document.activeElement)){e.preventDefault();e.stopImmediatePropagation();}};document.addEventListener('keydown',keyguard,true);skip.focus();
  let handoff=null,handedOver=false;
- const endHandoff=()=>{handoff?.destroy();handoff=null;panel.hidden=false;panel.style.display='';};
+ const endHandoff=()=>{handoff?.destroy();handoff=null;blocker.classList.remove('story-talk');panel.hidden=false;panel.style.display='';};
  // FB6-T1 (EV0): the caretaker's hand-over is the same talk scene here; the boat waits for the answer.
  const askHandoff=()=>{
-  const scene=kanScene();panel.hidden=true;panel.style.display='none';
+  const scene=kanScene();panel.hidden=true;panel.style.display='none';blocker.classList.add('story-talk');   // same box height as in the windows
   handoff=createTalkBox({host:blocker,onTap(){handoff?.finish();}});
   handoff.show({who:scene.who,npc:scene.npc,hero:talkPortrait('yama',battleHeroStyle(),'normal',{profile:talkProfile}),speaker:'npc',text:t('travel.handoff'),
    actionsHtml:`<button type="button" class="gold" data-talk-choice data-border-go>${esc(t('travel.setOut'))}</button><button type="button" data-talk-choice data-border-stay>${esc(t('travel.notYet'))}</button>`});
@@ -9862,7 +9862,7 @@ function openIntro(fromTitle = false) {
 
 window.G = g;
 window.__gateScene = playGateScene; window.__ryujinScene = playRyujinScene; window.__cerberusScene = playCerberusScene; window.__bossPier = openBossPier;   // T5'/4: Playwright handle - the end of the border walk without walking it (like window.__camera)
-window.__caveScene = playCaveScene; window.__frontierWalk = openFrontierWalk; window.__borderWalk = openDungeon; window.__borderExpedition = startBorderExpedition; window.__harbour = openHarbour;   // SF1: Playwright handle - opens the real frontier walk screen (the gate itself is far from the spawn); everything after (walk, fight button, battle) is the player's own path
+window.__caveScene = playCaveScene; window.__frontierWalk = openFrontierWalk; window.__borderWalk = openDungeon;   // SF1: Playwright handle - opens the real frontier walk screen (the gate itself is far from the spawn); everything after (walk, fight button, battle) is the player's own path
 window.__sceneToClient = (x, y) => {   // Playwright: จุดบนฉาก → พิกัดหน้าจอ (ตรงข้ามกับ toScene)
   const v = mapCam.viewport, r = cv.getBoundingClientRect();
   return v?.sx ? [r.left + (x * v.sx + v.tx) / v.width * r.width, r.top + (y * v.sy + v.ty) / v.height * r.height]
