@@ -3088,7 +3088,7 @@ const battleEndVoiced = new WeakSet();
 const foeOf = id => { const f = g.battle?.foes; return f?.find(x => x.id === id) || f?.find(x => x.id === g.battle.selectedFoeId) || f?.[0]; };
 const foeSfx = (kind, id) => {
   if (!g.battle) return;
-  const foe = foeOf(id), voice = foeVoiceGroup(foe);
+  const foe = foeOf(id), voice = foeVoiceGroup(foe, g.zone);
   if (voice) playCrewVoice(kind, voice, getLang()); else playFoeSfx(kind, foeSoundGroup(foe));   // VO4: Eirlin and Medusa shout, they do not growl
 };
 /** the one who was really hit cries out: Yama first, else the first hurt team member with a recorded voice (VO4) */
@@ -4674,7 +4674,7 @@ function openBattle(after) {
   warmYamaVoice('battle', getLang());   // VO1: Yama's battle voice is fetched on the first battle, not at game start
   warmFoeSfx(B.foes?.map(foeSoundGroup));   // SF2: the monster sounds of the groups in this fight
   for (const actor of g.battleActors()) for (const skill of [skillForActor(actor), ...questSkillsForActor(actor)]) warmSkillVoice(battleVoiceId(actor, skill), getLang());
-  warmCrewVoice([...g.battleActors().map(crewVoiceGroup), ...(B.foes || []).map(foeVoiceGroup)].filter(Boolean), getLang());
+  warmCrewVoice([...g.battleActors().map(crewVoiceGroup), ...(B.foes || []).map(f => foeVoiceGroup(f, g.zone))].filter(Boolean), getLang());
   for (const foe of B.foes || []) for (const move of foe.skills || []) warmSkillVoice('boss-' + move.id, getLang());
   battleCutscenes = createCutsceneReadiness();
   const finishScenes = TEAM_JUDGMENT_FINISH[B.zone || g.zone] || [];

@@ -102,5 +102,5 @@ test('VO4: the hurt cry belongs to whoever was hit, a boss names only the move i
   const nira = { k:'nira' }, plerng = { k:'plerng', homeZone:'th' };
   for (const dmg of [{ you:5, hitActors:[nira] }, { you:0, hitActors:[plerng, nira] }, { you:0, hitActor:nira }, { you:0, hitActors:[plerng] }, undefined]) { env.g.battle.dmg = dmg; api.yamaHurtVoice(); }
   api.bossMoveVoice({ phase:'warn', skillId:'spearRain' }); api.bossMoveVoice({ phase:'use', skillId:'spearRain' }); api.bossMoveVoice(null);
-  assert.deepEqual(calls, ['yama-hurt','female-hurt','female-hurt','boss-spearRain']);
+  assert.deepEqual(calls, ['yama-hurt','young-hurt','female-hurt','young-hurt','boss-spearRain']);
 });

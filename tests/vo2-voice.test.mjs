@@ -50,7 +50,7 @@ test('VO2: all recorded crew and lamp skills have files and play at SFX volume',
     assert.ok(statSync(path).size > 2000);
     assert.equal(playSkillVoice(id, lang), true);
     const el = played.at(-1);
-    assert.equal(el.url, path+'?v=vo2');
+    assert.equal(el.url, path+'?v=vo6');
     assert.equal(el.volume, .38);
     el.finish();
   }
@@ -70,7 +70,7 @@ test('VO2: missing skills and mute do not request files. Warm only the team', ()
   assert.equal(created.length, 0);
   AUDIO.sfx = .5;
   for (const id of ['laborJudgment','hanuman','laborJudgment']) warmSkillVoice(id,'en');
-  assert.deepEqual(created.map(a => a.url), ['audio/voice/skill-en-laborJudgment.mp3?v=vo2','audio/voice/skill-en-hanuman.mp3?v=vo2']);
+  assert.deepEqual(created.map(a => a.url), ['audio/voice/skill-en-laborJudgment.mp3?v=vo6','audio/voice/skill-en-hanuman.mp3?v=vo6']);
   assert.equal(played.length, 0);
   assert.equal(playSkillVoice('hanuman','unknown'), true);
   assert.match(played[0].url, /skill-th-hanuman/);

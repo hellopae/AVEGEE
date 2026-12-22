@@ -250,7 +250,7 @@ export function resolveVoice(event, lang = 'th') {
 }
 export const voiceUrl = (lang, take) => `${VOICE_DIR}yama-${lang}-${take}.mp3`;
 /** cache id of the voice files — bump when any audio/voice/*.mp3 is re-cut (VO1b 20 Dec: team-start-B, hurt-A, hurt-B · FB5-B1 21 Dec: team-name-A added) so browsers do not reuse the old take */
-export const VOICE_VER = 'vo2';
+export const VOICE_VER = 'vo6';
 export const voiceSrc = (url) => `${url}?v=${VOICE_VER}`;
 const voiceEls = new Map();      // url → <audio> (สร้างเมื่อต้องใช้/warm ครั้งแรก แล้วใช้ซ้ำ)
 const voiceLast = {}, voiceAt = {}, voiceTry = {};
@@ -300,10 +300,11 @@ export function warmSkillVoice(id, lang = 'th') {
 
 // ---------- VO4: attack / hurt shouts of the team and of speaking bosses ----------
 // Files: audio/voice/crew-<group>-<lang>-<attack|hurt>-<A..D>.mp3. A group without recordings is absent here = silent, no request.
-// VO6 (22 Dec): 'male' = grown men, 'giant' = the same recordings pitched down for the big ones. Yama's young colleagues have no shouts of their own yet.
+// VO6 (22 Dec): 'male' = grown men, 'giant' = the same recordings pitched down for the big ones. 
+// VO7 (owner, 22 Dec): 'young' = Plerng, Kan, Boon and Kuman Thong shout with Yama's own takes, in the language of the game - no files of their own.
 export const CREW_VOICE = Object.freeze({ female:Object.freeze({ th:4, en:4 }), male:Object.freeze({ th:4, en:4 }), giant:Object.freeze({ th:4, en:4 }) });
 const HELPER_VOICE = Object.freeze({ eirlin:'female', yomathat:'male', wukong:'male', liangang:'male', musashi:'male', lucifer:'male', lupin:'male',
-  hanuman:'giant', thor:'giant', ryujin:'giant' });
+  hanuman:'giant', thor:'giant', ryujin:'giant', kumanthong:'young' });
 /** which recorded group a team member shouts with: by roster (Grace is the west branch's "boon"), never by kind alone */
 export function crewVoiceGroup(actor) {
   if (!actor) return null;
@@ -312,21 +313,24 @@ export function crewVoiceGroup(actor) {
   if (kind === 'nira' || (kind === 'boon' && actor.homeZone === 'west')) return 'female';
   if (kind === 'taan' || kind === 'guard') return 'giant';
   // Dam in every branch, Sybil (the west's Kan) and the guests: Yomathat, Musashi, HOME-67
-  return kind === 'dam' || kind === 'guide' || (kind === 'kan' && actor.homeZone === 'west') ? 'male' : null;
+  if (kind === 'dam' || kind === 'guide' || (kind === 'kan' && actor.homeZone === 'west')) return 'male';
+  return ['plerng', 'kan', 'boon'].includes(kind) ? 'young' : null;
 }
 /** bosses who speak: by picture; the three who share the 'zone-boss' picture name (Yomathat, Lian Gang, Severin) by the move only they have. Beasts, robots and small demons keep their growls. */
 const FOE_VOICE = Object.freeze([
   ['female', /(^|\/)(boss-tester-west|col-s5)(\.|$)/],                                                        // Eirlin's test, Medusa (arena bout 5)
-  ['male', /(^|\/)(char-musashi-asia|boss-wukong-asia|boss-khunphaen-th|boss-frontier-west(-signal)?|crew-dam(-\w+)?|crew-kan-west)(\.|$)/],   // ... Valdric
-  ['giant', /(^|\/)(boss-frontier-(th|asia)(-signal)?|boss-akura-asia|boss-hanuman-th|boss-guanyu-asia|boss-ryujin-asia|crew-(taan|guard)(-\w+)?)(\.|$)/],   // Tanthasura, Akura ...
+  ['male', /(^|\/)(char-musashi-asia|boss-wukong-asia|boss-khunphaen-th|boss-frontier-west(-signal)?)(\.|$)/],   // ... Valdric
+  ['giant', /(^|\/)(boss-frontier-(th|asia)(-signal)?|boss-akura-asia|boss-hanuman-th|boss-guanyu-asia|boss-ryujin-asia)(\.|$)/],   // Tanthasura, Akura ...
 ]);
 const SPEAKING_MOVES = new Set(['blazeBlade', 'sealedWeight', 'blueFlameClose']);
-export function foeVoiceGroup(foe) {
-  const sp = String(foe?.sp || '');
+export function foeVoiceGroup(foe, zone) {
+  const sp = String(foe?.sp || ''), colleague = sp.match(/^crew-(nira|taan|plerng|kan|boon|dam|guard)(?:-(asia|west|cyberhell))?$/);
+  if (colleague) return crewVoiceGroup({ k:colleague[1], homeZone:colleague[2] || zone });      // under the spell or as a gate test: the voice he has in the team
   if (sp === 'zone-boss' && foe.skills?.some(m => SPEAKING_MOVES.has(m.id))) return 'male';
   return FOE_VOICE.find(([, match]) => match.test(sp))?.[0] || null;
 }
 const crewVoiceTakes = (kind, group, lang) => {
+  if (group === 'young') { const own = resolveVoice(kind, lang); return own.takes.map(take => voiceUrl(own.lang, take)); }
   const set = CREW_VOICE[group], use = set?.[lang] ? lang : 'th', n = set?.[use] || 0;
   return ['A', 'B', 'C', 'D'].slice(0, n).map(take => `${VOICE_DIR}crew-${group}-${use}-${kind}-${take}.mp3`);
 };
