@@ -109,3 +109,8 @@ test('BA1: the victory and defeat lines wait for the line being said, and are dr
   } finally { Object.assign(globalThis, real); }
   assert.ok(ui.includes("if (!g.pendingReward && !rewardOpen && typeof dropWaitingVoice === 'function') dropWaitingVoice();"));
 });
+
+test('BA4: a ground canvas made during a frame draws at the same scale as the others (the red smear was the lava fall drawn ~2x)', () => {
+  const src = read('src/scene-atmosphere.js'), make = src.slice(src.indexOf('const groupCtx=blend=>{'), src.indexOf('const ctx=canvas.getContext'));
+  assert.ok(make.indexOf('sizeGroup(g);') > 0 && make.indexOf('g.ctx?.setTransform(fluidDpr,0,0,fluidDpr,0,0);') > make.indexOf('sizeGroup(g);'), 'scale set after the bitmap is sized');
+});
