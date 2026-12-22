@@ -42,9 +42,19 @@ export const LENS_HOLE = Array.from({length:24},(_,i)=>{
   return [LENS_FOOT[0]+.019*Math.cos(a),LENS_FOOT[1]+.014*Math.sin(a)];
 });
 
+let thaiLens;
+export function towerLensImage(zone) {
+  if (zone !== 'th') return null;
+  if (!thaiLens) {
+    thaiLens = new Image();
+    thaiLens.src = 'img/rooms-wide/th-krajok-lens-v1.webp';
+  }
+  return thaiLens;
+}
+
 // Shared by the depth-sorted room and the stationary mini-game backdrop.
 // Scale uniformly in lens radii so the rim stays round even on a narrower board.
-export function drawTowerLens(ctx, door, centre, footY, radius, lit) {
+export function drawTowerLens(ctx, door, centre, footY, radius, lit, art) {
   ctx.save();
   ctx.translate(...centre);
   ctx.scale(radius,radius);
@@ -68,9 +78,25 @@ export function drawTowerLens(ctx, door, centre, footY, radius, lit) {
     }
     ctx.restore();
   }
+  oval(0,h+.06,1,.28,'#200c0a88');
+  if (art?.naturalWidth) {
+    // 120 px per radius. Lens (144,156), foot (144,636). Overlap on the
+    // straight shaft so fractional scales leave no gap on the shorter drill board.
+    ctx.imageSmoothingEnabled = true;
+    const postY = Math.min(1.5, h - 1);
+    ctx.drawImage(art, 0,336,288,336, -1.2,postY,2.4,(h-postY)*336/300);
+    ctx.drawImage(art, 0,0,288,348, -1.2,-1.3,2.4,2.9);
+    if (lit) {
+      const focus = ctx.createRadialGradient(0,0,0,0,0,.78);
+      focus.addColorStop(0,'#fffde9');
+      focus.addColorStop(1,'#fff3ac00');
+      oval(0,0,.78,.78,focus);
+    }
+    ctx.restore();
+    return;
+  }
   const gold=ctx.createLinearGradient(-1,0,1,0);
   ['#7e3914','#ffce56','#ad5415','#fff4a3','#bc6417','#ffdb68','#71300f'].forEach((c,i)=>gold.addColorStop(i/6,c));
-  oval(0,h+.06,1,.28,'#200c0a88');
   ctx.fillStyle='#612309';ctx.fillRect(-.16,.9,.32,h-.9);
   ctx.fillStyle=gold;ctx.fillRect(-.11,.9,.22,h-.9);
   for(const y of [1.27,h-.58]){

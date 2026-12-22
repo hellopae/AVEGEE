@@ -23,7 +23,7 @@ async function krajok(heroAt,state){
   const draws=[];
   const grad=()=>({addColorStop(){}});
   const ctx=new Proxy({createLinearGradient:grad,createRadialGradient:grad,measureText:()=>({width:20}),
-    arc(x,y){if(x===0&&y===0)draws.push('lens-rim');}},{get:(o,k)=>k in o?o[k]:k==='drawImage'?(im,...a)=>draws.push(im.url):()=>{},set:()=>true});
+    drawImage(im){draws.push(im.url);}},{get:(o,k)=>k in o?o[k]:()=>{},set:()=>true});
   const canvas={width:844,height:450,getContext:()=>ctx,getBoundingClientRect:()=>({left:0,top:0,width:844,height:450}),addEventListener(){},removeEventListener(){}};
   const config=wideStationRoom('th','krajok');config.me=heroAt;
   const room=makeRoom(canvas,{zone:'th',items:[],sentences:[],teaBeds:{}},STATIONS.find(s=>s.k==='krajok'),config,config.image,null);
@@ -54,9 +54,10 @@ test('MP4b lens foot blocks walking and its rim occludes only actors behind it',
  for(const dy of [-.038,.042]){
    assert.ok(onRoomFloor(walk,[x,y+dy]));
    const draws=await krajok([x,y+dy],{placed:true,item:'mirror',angle:171});
-   const hero=idx(draws,HERO_DRAW),lens=draws.indexOf('lens-rim');
-   assert.ok(hero>=0&&lens>=0);
-   assert.equal(hero<lens,dy<0);
+   const hero=idx(draws,HERO_DRAW),lens=/th-krajok-lens-v\d+\.webp/;
+   assert.ok(hero>=0);
+   assert.equal(draws.filter(url=>lens.test(url)).length,2,'post and rim');
+   assert.ok(dy<0 ? hero<idx(draws,lens) : hero>lastIdx(draws,lens));
    assert.equal(draws.filter(url=>/krajok-magic-mirror/.test(url)).length,1);
  }
 });
