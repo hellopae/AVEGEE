@@ -8,7 +8,8 @@ import {bindMapZoom} from './map-zoom-controls.js?v=20261030-b12-fx';
 import {createRouteFlow} from './route-flow.js?v=20261030-b12-fx';
 import {mapActorHeight,routeCharacterScale} from './character-scale.js';
 import {ROUTE_FOREGROUND,drawRouteForeground} from './route-occlusion.js';
-import {loadRouteScenery,drawRouteTerrain,drawSceneryPiece,compareSceneryDepth} from './route-scenery.js';
+import {loadRouteScenery,drawRouteTerrain,drawSceneryPiece,compareSceneryDepth,visibleScenery,sceneryOpacity} from './route-scenery.js';
+import {junctionLayout,heroSilhouette} from './route-blockout/layout.js';
 import {createFrontierNavigation} from './dungeon-navigation.js';
 import {drawFrontierAmbient,drawFrontierTree,drawFrontierWeather} from './frontier-ambient.js';
 import {FRONTIER_WORLD,frontierActorHeight,frontierCameraTarget,FRONTIER_CINEMATIC} from './frontier-view-metrics.js';
@@ -28,6 +29,8 @@ import {gpuLossEpoch} from './gpu-budget.js';
 
 // M2 R1: trails, checkpoint vertices, pads and boss caves are rows of ROUTE_GEOMETRY (route-geometry.js); a route whose row is
 // not enabled keeps the original vertical corridor.
+const border12=junctionLayout(routeRow('th:asia'),globalThis.location?.search);
+const viewLayout=id=>id==='th:asia'?border12:routeRow(id);
 export const DUNGEON_CORRIDOR=routeRow('th:asia').corridor;
 
 export function drawDungeonEnemyWalk(ctx,key,x,y,h,animationTime,dx,dy,reducedMotion) {
@@ -40,7 +43,10 @@ export function drawDungeonEnemyWalk(ctx,key,x,y,h,animationTime,dx,dy,reducedMo
 const navigationCache=new Map();
 export function dungeonNavigation(routeId='th:asia'){
   if(!isWildernessRoute(routeId))return null;
-  if(!navigationCache.has(routeId)){const row=routeRow(routeId);navigationCache.set(routeId,createFrontierNavigation(row.walkMask,row.corridor,6));}
+  if(!navigationCache.has(routeId)){
+    const row=viewLayout(routeId);
+    navigationCache.set(routeId,createFrontierNavigation(row.walkMask,row.corridor,6,row.keyClearanceBounds));
+  }
   return navigationCache.get(routeId);
 }
 export const dungeonCellProgress=(p,routeId='th:asia')=>dungeonNavigation(routeId)?.progress(p)??dungeonProjection(p,1,routeId).progress;
@@ -284,7 +290,7 @@ function drawStartMarker(ctx,routeId,screen,reach,w,cam,t,reduced){
 export const BORDER_ZOOM=Object.freeze([2.2,2.52].map(scale=>scale/FRONTIER_CINEMATIC.scale));
 function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},onLeave=()=>{},onMenu=()=>{},onChallenge=()=>{},onRest=null,onBoatman=()=>{},onColosseum=()=>{},onMerchant=()=>{},onGuide=()=>{},onHud=()=>{},isPaused=()=>false}={}) {
   if(!dungeonStatus(g)) throw new Error('An unlocked active dungeon route is required');
-  const routeId=dungeonStatus(g).route.id,points=dungeonCheckpointProgress(routeId),routeLayout=routeRow(routeId);
+  const routeId=dungeonStatus(g).route.id,points=dungeonCheckpointProgress(routeId),routeLayout=viewLayout(routeId);
   const point=v=>dungeonPoint(v,routeId);
   const root=document.createElement('section'); root.className='dungeon-view';
   root.innerHTML=dungeonShell('คุยกับผู้ตรวจการ · ออกเดินทาง');
@@ -330,6 +336,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
   let joystick=null,pointerStart=null,pinching=false;
   const flow=routeLayout.ambient.flowUrl?createRouteFlow(routeLayout.ambient.flowUrl):null;
   let scenery=null,sceneryFailed=false;
+  const silhouette=routeLayout.heroCover?heroSilhouette(routeLayout):null;
   const miniGround=document.createElement('canvas');miniGround.width=180;miniGround.height=110;
   let miniSource=null,miniEpoch=-1;
   const keys=new Set(),handlers=[];
@@ -573,9 +580,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     // the playfield clear of geographic captions and use the footer/minimap for progress.
     const hero=position,nira=follower;
     const actors=[{p:hero,kind:'yama'},{p:nira,kind:'nira'},...routeRow(routeId).ambient.trees.map(tree=>({p:[tree.x,tree.y],kind:'tree',tree}))];
-    if(scenery){
-      for(const piece of scenery.foreground)actors.push({p:[0,piece.depth],kind:'scenery',piece,isForeground:true});
-    }else if(!routeLayout.scenery){
+    if(!scenery&&!routeLayout.scenery){
       for(const foreground of ROUTE_FOREGROUND[routeId]||[])actors.push({p:[0,foreground.depth],kind:'foreground',foreground,isForeground:true});
     }
     const nextEnemies=new Map(dungeonEnemyPositions(g,enemyTime+100).map(e=>[e.id,e]));
@@ -584,6 +589,11 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     if(challengeStandeeShown()&&(camp||!BREACH_ART.caveInterior[g.zone])){actors.push({p:camp?.position||captainCave?.position||dungeonGuideAnchor(g),kind:'challenge'});}
     if(merchantShown())actors.push({p:merchantSpot,kind:'merchant'});
     if(bossGuideFollowing(g))actors.push({p:guidePosition,kind:'guide',following:true});
+    if(scenery){
+      for(const piece of visibleScenery(scenery,actors,mapRect,viewport)){
+        actors.push({p:[0,piece.depth],kind:'scenery',piece,isForeground:true});
+      }
+    }
     // Tree rasters are keyed by pixel size. While the camera interpolates
     // between zoom levels, draw the art directly and reuse the settled cache
     // as soon as the destination scale is reached.
@@ -599,7 +609,9 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
         return;
       }
       const h=frontierActorHeight(a.kind,cam.scale,routeId);
-      ctx.fillStyle='rgba(10,8,14,.28)';ctx.beginPath();ctx.ellipse(p[0],p[1]-h*.025,h*.22,h*.065,0,0,Math.PI*2);ctx.fill();
+      if(!a.overlay){
+        ctx.fillStyle='rgba(10,8,14,.28)';ctx.beginPath();ctx.ellipse(p[0],p[1]-h*.025,h*.22,h*.065,0,0,Math.PI*2);ctx.fill();
+      }
       if(a.kind==='guide'){
         const key=a.following&&g.zone==='asia'?'char-musashi-asia':a.following&&g.zone==='west'?'char-home67':'zone-boss';
         const walking=!!a.following&&guideMotion.moving;
@@ -623,19 +635,31 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
         ctx.drawImage(sit,p[0]-sitW/2,p[1]-sitH,sitW,sitH);return;
       }
       if(a.kind==='nira') {if(niraMotion.moving&&!reduced.matches&&drawCrewWalk(ctx,'crew-nira',p[0],p[1],h,niraMotion.distance,niraMotion.face,niraMotion.direction))return;drawStandee(ctx,'crew-nira',p[0],p[1],h,animationTime,'📋',niraMotion.face,false,g.zone);return;}
-      if(!reduced.matches&&drawHeroWalk(ctx,p[0],p[1],h,moving?walkDistance:0,face,direction,moving,enhanced?t:undefined))return;
-      drawStandee(ctx,'hero-yama',p[0],p[1],h,animationTime,'👑',face,false,g.zone);
+      if(!reduced.matches&&drawHeroWalk(ctx,p[0],p[1],h,moving?walkDistance:0,face,direction,moving,enhanced?t:undefined,!a.overlay))return;
+      drawStandee(ctx,'hero-yama',p[0],p[1],h,animationTime,'👑',face,false,g.zone,!a.overlay);
+    };
+    const paintDepthItem=(ctx,a)=>{
+      if(!a.overlay)return paintActor(ctx,a);
+      ctx.save();
+      ctx.globalAlpha=a.overlay;
+      // A narrow dark rim keeps the dark robe legible over carved stone.
+      ctx.shadowColor='#121125';
+      ctx.shadowBlur=2*dpr;
+      paintActor(ctx,a);
+      ctx.restore();
     };
     actors.sort((a,b)=>compareSceneryDepth(a.p[1],b.p[1],a.isForeground,b.isForeground));
+    const overlay=scenery&&silhouette?.(hero,t);
+    if(overlay)actors.push({p:hero,kind:'yama',overlay});
     if(layers){
       const screenBounds=(x0,y0,x1,y1,pad=2)=>[
         cam.x+x0*mapRect.w-pad,cam.y+y0*mapRect.h-pad,cam.x+x1*mapRect.w+pad,cam.y+y1*mapRect.h+pad,
       ];
       const items=actors.map(a=>{
         if(a.kind==='scenery'){
-          const {x,y,w:pw,h:ph,tree,rootX,depth}=a.piece;
+          const {x,y,w:pw,h:ph,tree}=a.piece;
           const sways=tree&&!sceneryFx.reduced;
-          const variant=Number.isFinite(rootX)&&Math.abs(hero[0]-rootX)<pw*.45&&hero[1]<depth&&hero[1]>y;
+          const variant=sceneryOpacity(a.piece,hero);
           return {bounds:screenBounds(x,y,x+pw,y+ph,sways?Math.max(pw*mapRect.w,ph*mapRect.h)*.25:2),
             still:sways?null:a.piece,soft:true,variant,paint:ctx=>paintActor(ctx,a)};
         }
@@ -654,12 +678,12 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
             paint:ctx=>paintActor(ctx,a)};
         }
         const maxHeight=h*(a.enemy?.boss?1.75:a.kind==='yama'||a.kind==='nira'?1:1.15);
-        return {bounds:frontierSpriteBounds(...p,maxHeight),paint:ctx=>paintActor(ctx,a)};
+        return {bounds:frontierSpriteBounds(...p,maxHeight),paint:ctx=>paintDepthItem(ctx,a)};
       });
       layers.depth(items,mapRect);
     }else{
       ctx.imageSmoothingQuality='high';
-      for(const actor of actors)paintActor(ctx,actor);
+      for(const actor of actors)paintDepthItem(ctx,actor);
       ctx.imageSmoothingQuality='low';
     }
     const weather=layers?layers.weather():ctx;

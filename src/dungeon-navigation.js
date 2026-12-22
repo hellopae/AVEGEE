@@ -1,5 +1,5 @@
 // Pixel mask navigation. No DOM or game state; positions remain normalized {x,y} in saves.
-export function createFrontierNavigation({cols,rows,runs},corridor,footprint=0) {
+export function createFrontierNavigation({cols,rows,runs},corridor,footprint=0,keyClearanceBounds=null) {
   const cells=new Uint8Array(cols*rows);let offset=0,on=0;
   for(const run of runs){if(on)cells.fill(1,offset,offset+run);offset+=run;on^=1;}
   if(offset!==cells.length)throw new Error('Invalid frontier mask dimensions');
@@ -111,6 +111,19 @@ export function createFrontierNavigation({cols,rows,runs},corridor,footprint=0) 
     }
     return p;
   }
+  // When steering to a waypoint with two keys, the shorter axis can
+  // finish first. Check that diagonal and the remaining straight run too.
+  function shortcut(a,b,limit,margin){
+    if(!clear(a,b,limit,margin))return false;
+    if(!keyClearanceBounds)return true;
+    const x0=Math.min(a[0],b[0])*cols,x1=Math.max(a[0],b[0])*cols;
+    const y0=Math.min(a[1],b[1])*rows,y1=Math.max(a[1],b[1])*rows;
+    if(!keyClearanceBounds.some(([l,t,r,bottom])=>x0<r&&x1>=l&&y0<bottom&&y1>=t))return true;
+    const dx=(b[0]-a[0])*cols,dy=(b[1]-a[1])*rows;
+    const length=Math.min(Math.abs(dx),Math.abs(dy));
+    const turn=[a[0]+Math.sign(dx)*length/cols,a[1]+Math.sign(dy)*length/rows];
+    return clear(a,turn,limit)&&clear(turn,b,limit);
+  }
   function path(from,to,limit=1){
     // Prefer full foot clearance. Some hand-painted bridges have a single
     // narrow span. A blocked inset must never make an exit unreachable.
@@ -122,14 +135,14 @@ export function createFrontierNavigation({cols,rows,runs},corridor,footprint=0) 
   }
   function route(from,to,limit,margin){
     if(!walkable(from,limit)||!walkable(to,limit))return [];
-    if(clear(from,to,limit,margin))return [to];
+    if(shortcut(from,to,limit,margin))return [to];
     const start=index(from),end=index(to),parent=new Int32Array(cells.length);parent.fill(-1);
     let h=0,t=0;queue[t++]=start;parent[start]=start;
     while(h<t&&parent[end]<0){const i=queue[h++];neighbors(i,j=>{if(parent[j]<0&&allowed(j,limit)&&(!margin||margin[j])){parent[j]=i;queue[t++]=j;}});}
     if(parent[end]<0)return [];
     const raw=[to];for(let i=end;i!==start;){i=parent[i];raw.push(point(i));}raw.reverse();
     const result=[];let at=from,k=0;
-    while(k<raw.length){let last=k;for(let j=k+1;j<raw.length;j++){if(!clear(at,raw[j],limit,margin))break;last=j;}result.push(raw[last]);at=raw[last];k=last+1;}
+    while(k<raw.length){let last=k;for(let j=k+1;j<raw.length;j++){if(!shortcut(at,raw[j],limit,margin))break;last=j;}result.push(raw[last]);at=raw[last];k=last+1;}
     return result;
   }
   return {cols,rows,cells,cellProgress,index,point,walkable,progress,snap,clear,move,path};

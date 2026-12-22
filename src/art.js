@@ -619,8 +619,8 @@ export function drawStandee(ctx, key, x, y, h, t, glyph = '❓', face = 1, walki
 }
 
 /** Eight drawn walk poses or animated book idle; retain legacy art while a sheet loads. */
-export function drawHeroWalk(ctx, x, y, h, distance, face = 1, direction = face < 0 ? 'left' : 'right', moving = distance > 0, now = undefined) {
-  if (drawYamaBook(ctx, heroStyleOf() || zoneOf(), x, y, h, distance, direction, moving, now)) {
+export function drawHeroWalk(ctx, x, y, h, distance, face = 1, direction = face < 0 ? 'left' : 'right', moving = distance > 0, now = undefined, shadow = true) {
+  if (drawYamaBook(ctx, heroStyleOf() || zoneOf(), x, y, h, distance, direction, moving, now, shadow)) {
     return true;
   }
   const sheet = heroWalkSheet(heroStyleOf() || zoneOf());
@@ -630,7 +630,7 @@ export function drawHeroWalk(ctx, x, y, h, distance, face = 1, direction = face 
     const box = (sheet.directions[direction] || sheet.directions.down)[phase];
     const height = h * sheet.heightScale, scale = height / sheet.frameSize.h;
     const width = sheet.frameSize.w * scale;
-    drawContactShadow(ctx, x, y, h);
+    if (shadow) drawContactShadow(ctx, x, y, h);
     // Every direction is drawn explicitly, including the book and asymmetric clothing.
     ctx.drawImage(four, box.x, box.y, box.w, box.h,
       x - width / 2 + box.ox * scale, y - h * sheet.footOffset - height + box.oy * scale,
@@ -643,7 +643,7 @@ export function drawHeroWalk(ctx, x, y, h, distance, face = 1, direction = face 
   const frame = Math.floor(distance / HERO_WALK_STRIDE) % 4;
   const fit=yamaFit(heroStyleOf() || zoneOf()).legacyWalk,scale=h/fit.height,drawH=im.naturalHeight*scale;
   const drawW = frameW*scale;
-  drawContactShadow(ctx, x, y, h);
+  if (shadow) drawContactShadow(ctx, x, y, h);
   ctx.save();
   ctx.translate(x, y);
   // สไปรท์เดินทั้ง 4 ชุดวาดหันซ้าย (ต่างจากท่ายืนที่หันขวา) จึงกลับเครื่องหมาย: face>0 = ไปขวา ต้องพลิก
