@@ -323,76 +323,24 @@ def bake(scene):
                       json.dumps(coverage, separators=(",", ":")) + ";\n")
 
 
-def room_walk(scene, walk, depths):
-    """Reserve the upper body *behind* each layer, using its actual alpha.
-    Work in picture coordinates, independently of the view's device scale.
-    """
+def room_walk(scene, walk):
+    """Keep the whole foot-safe component, including floor behind tall props."""
     width, height = walk.size
-    # All four outfits, including lateral reach during a stride. Leave the
-    # lower 30% for the rail, with margin for pixel rounding and raised feet.
-    half_width = math.ceil(.040 * height)
-    overlap = int(.032 * height)
-    blocked = Image.new("L", walk.size)
-    draw = ImageDraw.Draw(blocked)
-
-    def block(alpha, depth, pad=0):
-        alpha = alpha.resize(walk.size, Image.Resampling.BOX)
-        for x in range(width):
-            column = alpha.crop((x, 0, x+1, height)).getbbox()
-            if not column:
-                continue
-            start = column[1] + overlap - pad
-            if start <= depth:
-                draw.line((x, start, x, depth), 255)
-
-    for name, src in scene["cuts"].items():
-        with Image.open(src) as image:
-            # Equal depths draw the actor last (stable sort).
-            block(image.getchannel("A"), depths[name]-1)
-    for tree in scene["trees"]:
-        alpha = Image.new("L", walk.size)
-        with Image.open(tree["src"]) as image:
-            h = round(tree["height"] * height)
-            w = round(h * image.width / image.height)
-            alpha.paste(image.getchannel("A").point(lambda a: 255 if a else 0).resize((w, h)),
-                        (round(tree["x"]*width-w/2), round(tree["y"]*height-h)))
-        block(alpha, height, 4)  # allow for wind
-    walk = ImageChops.subtract(walk, expand(blocked, half_width))
-
-    # Round corners and close slivers between neighbouring props. Opening
-    # (erode, then dilate) cannot introduce any newly walkable pixels.
-    # Preserve the six-unit centre aisle to the crane stairs.
-    radius = 3 if "lights-near" in depths else 6
-
-    def grow(im):
-        out = Image.new("L", im.size)
-        cache = {}
-        for dy in range(-radius, radius+1):
-            rx = int(math.sqrt(radius**2-dy*dy))
-            if rx not in cache:
-                cache[rx] = expand(im, rx)
-            strip = cache[rx]
-            shifted = Image.new("L", im.size)
-            shifted.paste(strip, (0, dy))
-            out = ImageChops.lighter(out, shifted)
-        return out
-
-    opened = grow(ImageChops.invert(grow(ImageChops.invert(walk))))
-    entry = (520, 320) if "kitchen" in depths else (width//2, round(height*.85))
-    if not opened.getpixel(entry):
+    entry = (520, 320) if "kitchen" in scene["cuts"] else (width//2, round(height*.85))
+    if not walk.getpixel(entry):
         raise ValueError("Blocked room entrance: " + scene["image"])
-    ImageDraw.floodfill(opened, entry, 128)
-    return opened.point(lambda p: 255 if p == 128 else 0)
+    ImageDraw.floodfill(walk, entry, 128)
+    return walk.point(lambda p: 255 if p == 128 else 0)
 
 
-def floor_bands(scene, depths=None):
+def floor_bands(scene, room=False):
     left, top, right, bottom = scene["bounds"]
     rx, ry = scene["foot"]
     floors = [face for obj in scene["ground"] for face in obj["faces"]]
     bases = [face for obj in scene["solids"] for face in obj["bases"]
              if len({tuple(p) for p in face}) >= 3]
     bands = []
-    step = bottom if depths else 256
+    step = bottom if room else 256
     for start in range(top, bottom, step):
         stop = min(start+step, bottom)
         # Pad with neighbouring geometry *before* eroding. Erode the union
@@ -406,8 +354,8 @@ def floor_bands(scene, depths=None):
         transpose = Image.Transpose.TRANSPOSE
         expanded = expand(expand(obstacle, rx).transpose(transpose), ry).transpose(transpose)
         walk = ImageChops.invert(expanded.crop((rx, ry, size[0]-rx, size[1]-ry)))
-        if depths:
-            walk = room_walk(scene, walk, depths)
+        if room:
+            walk = room_walk(scene, walk)
         rows = []
         for i, row in enumerate(walk_spans(walk, left)):
             if not rows or rows[-1][1] != row:
@@ -421,21 +369,19 @@ def bake_rooms():
     # The existing room layers are keyed by the same IDs as their solids.
     # Their front edge determines when an actor is in front of the cutout.
     rooms = json.loads(subprocess.check_output(["node", "--input-type=module", "-e", """
-        import {roomFrontTrees} from './src/room.js';
         import {allRooms as rooms,in2Rooms,roomCuts} from './src/route-blockout/rooms.js';
         import {mesh} from './src/route-blockout/mesh.js';
         console.log(JSON.stringify(Object.fromEntries(Object.entries(rooms).map(([key,room])=>
             [key,{image:room.image,bounds:room.bounds,foot:room.foot,cuts:roomCuts(key),
                   sloped:room.sloped,trimLayers:key in in2Rooms,
-                  trees:roomFrontTrees(room.image,{k:key},true),frontAt:room.frontAt,...mesh(room)}]))));
+                  frontAt:room.frontAt,...mesh(room)}]))));
     """]))
     output = {}
     for key, scene in rooms.items():
         _, _, width, height = scene["bounds"]
         depth = {o["id"]: max(y for base in o["bases"] for _, y, _ in base)
                  for o in scene["solids"] if "line" not in o}
-        depth["front"] = depth[scene["frontAt"]] if "frontAt" in scene else height
-        step, bands = floor_bands(scene, depth)
+        step, bands = floor_bands(scene, room=True)
         layers = {}
         layer_rows = {}
         for name, path in scene["cuts"].items():

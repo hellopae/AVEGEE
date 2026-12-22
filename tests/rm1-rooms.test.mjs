@@ -7,7 +7,7 @@ import {roomFrontTrees} from '../src/room.js';
 import {characterScale} from '../src/character-scale.js';
 import {YAMA_POSES} from '../src/yama-pose-assets.js';
 
-test('RM1 every walk cell clears the head and upper body in every outfit and book frame',t=>{
+test('RR1 survey all walk cells and book frames for upper body occlusion behind props',t=>{
   const rooms={};
   for(const [key,floor] of Object.entries(roomFloors)){
     const {image,width,height,depth,front,frontDepth}=floor;
@@ -24,27 +24,32 @@ test('RM1 every walk cell clears the head and upper body in every outfit and boo
   assert.equal(entries.length,11);
   for(const [key,metrics] of entries)t.diagnostic(JSON.stringify([key,metrics]));
   for(const [key,{count,head,aboveLegPixels,worst}] of entries){
-    assert.ok(count>0&&worst[0][2]>0&&worst[0][2]<=35,key);
-    assert.equal(head,0,key);
-    assert.equal(aboveLegPixels,0,key);
+    assert.ok(count>100000&&worst[0][2]>35,key);
+    assert.ok(aboveLegPixels>0&&head>0,key);
   }
 });
 
-test('RM1 raised props drawn separately from the dojo painting exclude the upper body',()=>{
+test('RR1 stand behind the dojo swords and training pedestal up to their bases',()=>{
   const {inside}=roomBlockout('th','dab',roomFloors.dab.image,'?blockout=1');
   const blocked=(x0,y0,x1,y1)=>{
     for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)
       assert.ok(!inside((x+.5)/1000,(y+.5)/535),String([x,y]));
   };
-  blocked(310,175,690,262); // the three fans of swords, including the outer blades
-  blocked(235,343,325,395); // training pedestal
+  for(const x of [400,500,600]){
+    blocked(x-35,246,x+36,260);
+    assert.ok(inside(x/1000,243.5/535));
+  }
+  blocked(251,378,310,395);
+  assert.ok(inside(.28,377.5/535));
   assert.ok(inside(.28,.74));
   for(const x of [.4,.5,.6])assert.ok(inside(x,.49));
 });
 
-test('RM0 the sword grove keeps the space behind its training stand clear',()=>{
+test('RR1 the sword grove keeps the stand solid and the space beside and behind it open',()=>{
   const {inside}=roomBlockout('th','ngiw',roomFloors.ngiw.image,'?blockout=1');
-  for(let y=322;y<373;y++)for(let x=235;x<325;x++)assert.ok(!inside((x+.5)/1000,(y+.5)/535),String([x,y]));
+  assert.ok(inside(.28,355.5/535));
+  for(const x of [250,310])assert.ok(inside((x+.5)/1000,365/535));
+  for(let y=356;y<373;y++)for(let x=251;x<310;x++)assert.ok(!inside((x+.5)/1000,(y+.5)/535),String([x,y]));
   assert.ok(inside(.28,.7));   // there is room to stand in front of it
 });
 

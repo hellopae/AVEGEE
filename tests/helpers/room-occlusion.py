@@ -12,14 +12,36 @@ X, Y = 24*S, 60*S
 # railing would fool a test that only placed an upper bound on coverage.
 # Each pair contains solid object pixels followed by transparent gaps.
 PROBES = {
-    'th-dab-front-v3': ([(364,441), (635,441)], []),
+    'th-dab-front-v4': ([(364,441), (635,441)], []),
     'th-canteen-landing-v3': ([(719,281)], []),
-    'th-sawan-front-v3': ([(951,395)], []),
+    'th-sawan-front-v4': ([(951,395)], []),
     'th-lan-ascent-v3': ([(187,217)], []),
     'th-lan-rack-v3': ([(754,282)], [(740,289), (754,288)]),
     'th-lan-scaffold-v3': ([], [(104,267), (83,272)]),
-    'th-lokan-front-v3': ([(792,428)], [(830,421), (898,409)]),
-    'th-ngiw-front-v3': ([(834,395)], [(820,395)]),
+    'th-lokan-front-v4': ([(792,428)], [(830,421), (898,409)]),
+    'th-ngiw-front-v4': ([(834,395)], [(820,395)]),
+}
+
+
+# Native artwork pixels. Test both sides of the seams, including the holes
+# in the tridents and balusters, without resampling onto the walk grid.
+EDGES = {
+    'th-canteen-front-v4': ([(278,481),(1185,684),(362,590)], [(279,472),(1185,675),(362,576)]),
+    'th-tarang-front-v4': ([(362,752),(577,707),(663,726)], [(352,749),(562,699),(410,809)]),
+    'th-krata-front-v4': ([(667,631),(1050,633),(513,739),(467,746),(505,747),(544,747),(1400,741)], [(660,628),(1043,628),(514,730),(453,746),(477,747),(517,748),(1407,741),(1211,729)]),
+    'th-krata-forge-v4': ([(1293,483),(1331,439),(1431,452),(1357,481)], [(1286,480),(1324,441),(1438,449),(1358,470)]),
+    'th-krata-shed-v4': ([(1469,390),(1535,305)], [(1457,390),(1527,303)]),
+    'th-dab-front-v4': ([(707,665),(1002,665),(971,703),(991,686)], [(699,664),(1012,664),(978,699),(996,672)]),
+    'th-ngiw-front-v4': ([(1427,641),(1427,650),(1445,666),(1508,581),(1482,640),(1222,675),(616,644),(1101,644),(1531,664)], [(1422,644),(1431,646),(1445,660),(1499,580),(1525,636),(1450,683),(1191,688),(1536,678),(1542,635)]),
+    'th-sala-desk-v4': ([(1133,484),(1154,485),(1172,478),(1234,485),(1270,478),(1364,482)], [(1125,489),(1133,480),(1154,482),(1172,474),(1234,482),(1270,472),(1364,476)]),
+    'th-sala-front-v4': ([(213,725),(193,733),(168,723),(325,738)], [(213,719),(193,723),(168,718),(325,729)]),
+    'th-krajok-front-v4': ([(705,642),(1012,644),(756,694),(960,696),(689,690),(1028,690)], [(700,641),(1018,644),(749,694),(968,696),(698,691),(1021,691)]),
+    'th-lokan-front-v4': ([(758,611),(958,613),(671,678),(1044,677)], [(747,610),(968,611),(665,678),(1053,677),(902,693),(649,681),(643,704),(631,732)]),
+    'th-lokan-ice-small-v4': ([(1232,495),(1268,483)], [(1232,478),(1268,467)]),
+    'th-lokan-ice-large-v4': ([(1346,450),(1440,423),(1560,385)], [(1346,441),(1440,413),(1560,375)]),
+    'th-lan-front-v4': ([(660,633),(751,647)], [(649,633),(744,647)]),
+    'th-sawan-front-v4': ([(645,657),(1074,657)], [(636,657),(1080,657),(1548,682)]),
+    'th-tea-front-v4': ([(280,509),(477,623)], [(280,495),(477,610)]),
 }
 
 
@@ -57,12 +79,16 @@ def layers(room):
         assert im.size == bg.size
         alpha = im.getchannel('A')
         assert alpha.getbbox(), src
-        if src.endswith('-v3.webp'):
+        if src.endswith(('-v3.webp','-v4.webp')):
             with open(src,'rb') as file:
                 assert b'VP8L' in file.read(64), src
         composite = Image.composite(im.convert('RGB'),bg,alpha)
         assert not ImageChops.difference(composite,bg).getbbox(), src
-        solid, empty = PROBES.get(src.split('/')[-1].removesuffix('.webp'), ([], []))
+        name = src.split('/')[-1].removesuffix('.webp')
+        for expected, points in zip((255, 0), EDGES.get(name, ())):
+            for xy in points:
+                assert alpha.getpixel(xy) == expected, (src, xy, expected)
+        solid, empty = PROBES.get(name, ([], []))
         for x,y in solid + empty:
             pixel = alpha.getpixel((round(x*S*im.width/w),round(y*S*im.height/h)))
             assert pixel == (255 if (x,y) in solid else 0), (src,x,y,pixel)
@@ -115,6 +141,9 @@ def scan(room, weights):
 
 data = json.load(sys.stdin)
 cache = {}
+used = {src.split('/')[-1].removesuffix('.webp')
+        for room in data['rooms'].values() for src in room['layers']}
+assert EDGES.keys() <= used and PROBES.keys() <= used, (EDGES.keys() | PROBES.keys()) - used
 for name,room in data['rooms'].items():
     height = room['height']
     if height not in cache:

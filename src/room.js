@@ -1,6 +1,6 @@
 import {canteenRoomFrame,WAIT_SPOTS} from './canteen-room-motion.js';
 export {canteenServerPoint} from './canteen-room-motion.js';
-import {roomBlockout} from './route-blockout/room-floor.js';
+import {roomBlockout,roomFades} from './route-blockout/room-floor.js';
 import {roomLighting} from './route-blockout/room-light.js';
 import { MAGIC_MIRROR_URL } from './asset-preload.js';
 import {residentRoom} from './zone-rooms.js';
@@ -304,6 +304,7 @@ export function roomFrontTrees(bgSrc,def,plan) {
 export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true) {
   if(g.zone==='th'&&bgSrc===TH_CANTEEN_BG)workerCarryReady('th'); // decode the tray before the first serving
   const plan = roomBlockout(g.zone, def.k, bgSrc);
+  const beginFades = plan && roomFades(plan);
   const lighting = plan?.lit ? roomLighting(plan) : null;
   if (plan) room = {...room, suppressLampGlow:true};
   const P = { x: room.me[0], y: room.me[1], tx: null, ty: null, face: 1, heroDepth:plan?.heroDepth };
@@ -696,7 +697,11 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     // room.crop = [sx,sy,sw,sh] สัดส่วน 0-1 ของภาพต้นฉบับ — ถ้ามี ตัดเฉพาะส่วนนั้นมาขยายเต็มกรอบ
     // แทนที่จะยัดภาพทั้งใบ (ใช้ซูมเข้าไปในอาคารโดยไม่ต้องวาดภาพใหม่ — ข้อ D คุณเป้ 24 ก.ย. 2569)
     // จุดยึด (me/walk/act/item) ของห้องที่มี crop ต้องวัดใหม่เทียบกับกรอบที่ครอปแล้ว ไม่ใช่ภาพเต็มอีกต่อไป
-    let drawForeground;
+    let drawForeground, fades;
+    const actorDepth = (x,y) => {
+      if (!plan) return y;
+      return def.k === 'krajok' ? mirrorHeroSortY(x,y) : plan.heroDepth(x,y);
+    };
     const acts = [];
     const nameplates = [];
     const prisonName = (name, x, y, index) => {
@@ -805,9 +810,27 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
             ctx.clip();
           }
           if (Math.abs(bf - 1) > 0.02 && canFilter()) ctx.filter = `brightness(${bf.toFixed(2)})`;
-          drawRoomLayer(layer);
+          const paint = target => drawRoomLayer(layer, target);
+          const faded = fades?.parts(src,paint);
+          // Split a shared cut only while a particular statue is fading.
+          // Pixel-aligned, disjoint clips keep adjacent rails fully opaque.
+          if (faded?.length) {
+            ctx.save();
+            ctx.beginPath(); ctx.rect(0,0,W,H);
+            for (const part of faded) ctx.rect(...part.rect);
+            ctx.clip('evenodd');
+            paint(ctx);
+            ctx.restore();
+            for (const part of faded) {
+              ctx.save();
+              ctx.beginPath(); ctx.rect(...part.rect); ctx.clip();
+              ctx.globalAlpha *= part.opacity;
+              paint(ctx);
+              ctx.restore();
+            }
+          } else paint(ctx);
           ctx.restore();
-          roomFx.drawShadow(ctx, box, target => drawRoomLayer(layer, target), layer);
+          roomFx.drawShadow(ctx, box, paint, layer);
         };
       };
       drawForeground = roomOccluder(foregroundSrc);
@@ -865,7 +888,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     (st ? st.slots : []).forEach((sl, i) => {
       const a = room.souls[i] || room.souls[room.souls.length - 1];
       if (!a) return;
-      acts.push({ y: a[1], fn: () => {
+      acts.push({ y: actorDepth(...a), fn: () => {
         const x = px(a[0]), y = py(a[1]);
         // F2 ข้อ 5: กระทะทองแดง — วิญญาณยืนในกระทะ มีไฟลุกใต้ตัว (src/pot-souls.js) · แท่นเดิมเหลือไว้เป็นจุดวางชื่อ/หลอดความคืบหน้า
         if (def.k !== 'dab') drawSchoolProps(ctx,def.k,x,y,U,g.zone);
@@ -971,7 +994,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         const a = freeSlots[i];
         if(def.k === 'sawan')visibleGateSlots.set(entry.soul.id,a);
         waitSlots.set(entry.soul.id,a);
-        acts.push({ y:a[1], fn:() => {
+        acts.push({ y:actorDepth(...a), fn:() => {
           const x = px(a[0]), y = py(a[1]);
           // Resolve by id each frame so a departing neighbour cannot leave a scan on an empty slot.
           const start = prisonScans.get(entry.soul.id);
@@ -1006,7 +1029,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         // lantern-projected ellipse detached from the feet of waiting staff.
         if(!thai||worker.job?.kind==='cook')lighting?.shadow(ctx,box,x,y,WORKER_H);
         positions.set(worker.id,[px(x),py(y)]);
-        visible.push({worker,face,progress,y});
+        visible.push({worker,face,progress,y:actorDepth(x,y)});
       };
       let cooks=0;
       for(const worker of workers){
@@ -1056,7 +1079,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         if (sprite) { const width=h*sprite.naturalWidth/sprite.naturalHeight; ctx.drawImage(sprite,x-width/2,y-h,width,h); }
         ctx.restore();
       };
-      const drawDeparture = ({actor:c,point:[x,y],face,distance,rise,phase,alpha}) => acts.push({y,fn:()=>{
+      const drawDeparture = ({actor:c,point:[x,y],face,distance,rise,phase,alpha}) => acts.push({y:actorDepth(x,y),fn:()=>{
         const h=U*CREW_H*characterScale(c.k), atX=px(x), atY=py(y);
         if (rise < 1) drawSeated(c,atX,atY,1-rise);
         if (!rise) return;
@@ -1068,7 +1091,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       }});
       if (lying && recoverySleep && sleepElapsed >= RECOVERY_LIE_MS && !wakeTeam) {
         const pose = niraRunPose(sleepElapsed - RECOVERY_LIE_MS, room);
-        acts.push({y:pose.point[1],fn:()=>{
+        acts.push({y:actorDepth(...pose.point),fn:()=>{
           const h=U*CREW_H*characterScale('nira'),atX=px(pose.point[0]),atY=py(pose.point[1]);
           const dx = atX - px(NIRA_DOOR[0]), dy = atY - py(NIRA_DOOR[1]);
           if (!(pose.running && drawCrewWalk(ctx,'crew-nira',atX,atY,h,pose.distance*U*2.4,dx < 0 ? -1 : 1,walkDirection(dx,dy,'up'))))
@@ -1077,7 +1100,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       }
       if (wakeTeam) departures().forEach(drawDeparture);
       for (const {actor:c,point:[x,y],face} of teaRoomArrivals(g)) {
-        acts.push({y,fn:()=>{
+        acts.push({y:actorDepth(x,y),fn:()=>{
           const h=U*(c.k?CREW_H*characterScale(c.k):WORKER_H),atX=px(x),atY=py(y);
           const travelled = Math.abs(px(x)-px(TEA_ENTRY[0])) + Math.abs(py(y)-py(TEA_ENTRY[1]));
           const heading = y < TEA_ENTRY[1] ? 'up' : 'side';
@@ -1093,7 +1116,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
             const pose = teaDeparturePose([x,y], sleepElapsed * 1.5 - 250, 0);
             if (pose.phase !== 'gone') drawDeparture({actor:c,...pose});
           }
-        } else acts.push({y,fn:()=>drawSeated(c,px(x),py(y),1)});
+        } else acts.push({y:actorDepth(x,y),fn:()=>drawSeated(c,px(x),py(y),1)});
       }
     }
     // NPC ประจำห้อง — นิรา (ตะราง) / บุญ (ประตูสวรรค์) / กานต์ (หอส่องกรรม ข้อ A-2 คุณเป้ 24 ก.ย. 2569)
@@ -1108,14 +1131,14 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     // T3/1 (G6): the resident stands in his room only while he is free and home - never a second copy of a reaper who is away (see crew-presence.js)
     if (def.k === 'krata' && g.crew?.some(c=>c.k==='plerng') && st?.crewK !== 'plerng' && residentPresent(g, 'krata')) {
       lighting?.shadow(ctx,box,...room.crew,CREW_H);
-      acts.push({y:room.crew[1],fn:()=>drawStandee(ctx,'crew-plerng',px(room.crew[0]),py(room.crew[1]),U*CREW_H,t,'')});
+      acts.push({y:actorDepth(...room.crew),fn:()=>drawStandee(ctx,'crew-plerng',px(room.crew[0]),py(room.crew[1]),U*CREW_H,t,'')});
     }
     if (['tarang','sawan','krajok'].includes(def.k)) {
       const key = def.k === 'tarang' ? 'nira' : def.k === 'sawan' ? 'boon' : 'kan';
       const name = def.k === 'tarang' ? 'นิรา' : def.k === 'sawan' ? 'บุญ' : 'กานต์';
       if (!(st && st.crewK === key) && residentPresent(g, def.k)) {
         const a = room.crew || [0.30,0.80];
-        acts.push({ y:a[1], fn:() => {
+        acts.push({ y:actorDepth(...a), fn:() => {
           const x = px(a[0]), y = py(a[1]);
           drawStandee(ctx, 'crew-' + key, x, y, U * CREW_H * characterScale(key), t, name);
         } });
@@ -1128,7 +1151,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         : g.zone === 'th' && def.k === 'lokan' && c?.k === 'taan' ? [.432,.54]
         : def.k === 'krata' && c?.k !== 'plerng' ? [.42,.74] : room.guard || [room.crew[0] + (['sawan','tarang','ngiw','dab'].includes(def.k) ? 0.13 : 0), room.crew[1]];
       const guard = plan ? plan.snap(...anchor) : anchor;
-      if (actorStanding(c) && !c.self && keeperPresent(g, st)) acts.push({ y: guard[1], fn: () => {
+      if (actorStanding(c) && !c.self && keeperPresent(g, st)) acts.push({ y: actorDepth(...guard), fn: () => {
         lighting?.shadow(ctx,box,...guard,CREW_H*characterScale(c.k));
         const x = px(guard[0]), y = py(guard[1]);
         drawStandee(ctx, 'crew-' + c.k, x, y, U * CREW_H * characterScale(c.k), t, c.glyph, room.crew[0] < room.act[0] ? 1 : -1);
@@ -1209,7 +1232,8 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     // The pavilion cutout includes the cushion. Keep the final step, sit and rise above it.
     const heroSortY = def.k === 'sawan' && meditation && heroX >= beside[0] ? Math.max(heroY,...depthLayers.map(layer=>layer.y))
       : onCushion ? Math.max(heroY, teaTable.y) : P.heroDepth?.(heroX,heroY) ?? heroY;
-    acts.push({ y: def.k === 'krajok' ? mirrorHeroSortY(heroX, heroY) : heroSortY, fn: () => {
+    const heroDepth = def.k === 'krajok' ? mirrorHeroSortY(heroX, heroY) : heroSortY;
+    const paintHero = (ctx,shadow=true) => {
       if (def.k === 'sawan' && meditation) {
         const {blend,pose,path} = meditation;
         const sheet = poseImg(meditationArt);
@@ -1339,7 +1363,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       const heroH = U * HERO_H;
       if (swinging && ['dab','ngiw'].includes(def.k) && drawYamaSword(ctx, g.outfit || g.zone, px(P.x), py(P.y), heroH,
           SWORD_DURATION_MS - (g.swingUntil - Date.now()), P.face, g.weapons?.equipped)) return;
-      if (!(!sitting && !swinging && drawHeroWalk(ctx, px(P.x), py(P.y), heroH, moving ? walkDrawDistance(walkDist, heroH) : 0, P.face, direction, moving))) {
+      if (!(!sitting && !swinging && drawHeroWalk(ctx, px(P.x), py(P.y), heroH, moving ? walkDrawDistance(walkDist, heroH) : 0, P.face, direction, moving, P.heroDepth ? t : undefined, shadow))) {
         const gait = Math.floor(t / 180) % 4;
         const hop = moving && gait % 2 ? U * 0.010 : 0;
         const breath = sitting && haveSitArt && !prefersReducedMotion() ? (1 - Math.cos(t * Math.PI / 1400)) * .009 : 0;
@@ -1353,33 +1377,36 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText('💤', zx, zy);
       }
-    } });
+    };
+    acts.push({y:heroDepth,fn:()=>paintHero(ctx)});
 
     for(const [id,fx] of prisonEscorts) {
       const progress=Math.min(1,(t-fx.start)/2400);
       if(progress>=1){prisonEscorts.delete(id);if(fx.walk)releaseWorkerEscort(g,fx.walk);fx.done();continue;}
       const pose=pathWalkPose([[px(fx.at[0]),py(fx.at[1])],[px(.5),py(.96)]],progress);
       const {x,y,face,direction,distance}=pose, h=U*CREW_H;
-      acts.push({y:(y-box.oy)/box.h,fn:()=>{
+      const escortDepth=actorDepth((x-box.ox)/box.w,(y-box.oy)/box.h);
+      acts.push({y:escortDepth,fn:()=>{
         if(fx.worker?.job?.roomEscort && fx.worker.job.soulId===id)
           drawWorker(ctx,{...fx.worker,x,y,sitting:false,moving:true,heading:direction,walkDistance:distance,face},t,h);
         else if(!fx.walk && !drawCrewWalk(ctx,'crew-dam',x,y,h,walkDrawDistance(distance,h),face,direction))
           drawStandee(ctx,'crew-dam',x,y,h,t,'🦇',face);
-        // Keep both sets of feet in the gap between the Thai cell lamps.
-        const spacing = bgSrc === TH_TARANG_BG ? .016 : .035;
-        let sx=x-spacing*box.w,sy=y-.025*box.h;
-        if (plan) {
-          const [u,v]=plan.snap((sx-box.ox)/box.w,(sy-box.oy)/box.h);
-          sx=px(u); sy=py(v);
-        }
-        drawSoul(ctx,sx,sy,U*SOUL_H,t,'#ffd9c0',fx.soul.sp||7);
       }});
+      // The offset soul can pass a lamp before its escort does. Outside
+      // the preview, preserve the original adjacent, stable draw order.
+      const spacing = bgSrc === TH_TARANG_BG ? .016 : .035;
+      let sx=x-spacing*box.w, sy=y-.025*box.h, soulDepth=escortDepth;
+      if (plan) {
+        const [u,v]=plan.snap((sx-box.ox)/box.w,(sy-box.oy)/box.h);
+        sx=px(u); sy=py(v); soulDepth=actorDepth(u,v);
+      }
+      acts.push({y:soulDepth,fn:()=>drawSoul(ctx,sx,sy,U*SOUL_H,t,'#ffd9c0',fx.soul.sp||7)});
     }
 
     for(const [id,fx] of gateEffects) {
       const pose=gateEffectPose(fx.kind,t-fx.start,fx.reduced);
       if(pose.done){gateEffects.delete(id);continue;}
-      acts.push({y:fx.at[1],fn:()=>{
+      acts.push({y:actorDepth(...fx.at),fn:()=>{
         const x=px(fx.at[0]),y=py(fx.at[1]),h=U*SOUL_H;
         if(fx.kind==='reborn'||fx.kind==='sky'){
           // I1-A: ตัววิญญาณจางหายขึ้นด้านบน (ไปสวรรค์) หรือหดเข้าหาศูนย์กลางตัวเป็นดวงไฟ (ไปเกิดใหม่)
@@ -1390,6 +1417,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         drawGateEffect(ctx,x,y,h,fx.kind,pose,fx.cut,{seed:fx.soul.id,to:[px(GATE_DOOR[0]),py(GATE_DOOR[1])]});
       }});
     }
+    fades = beginFades?.(t,box,px(heroX),py(heroY),U*HERO_H,heroDepth,paintHero);
     if (lighting && bg?.naturalWidth) lighting.shadow(ctx,box,P.x,P.y,HERO_H);
     const paintActors = () => {
       acts.sort((a, b) => a.y - b.y).forEach(o => o.fn());
@@ -1407,14 +1435,8 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         const height = tree.height * box.h;
         const width = height * sprite.naturalWidth / sprite.naturalHeight;
         const trunkX = px(tree.x), baseY = py(tree.y);
-        const feetX = px(P.x), feetY = py(P.y);
-        const heroOverlaps = Math.abs(feetX - trunkX) < width * .46
-          && feetY < baseY && feetY > baseY - height;
-        const target = heroOverlaps && !opaqueFrontTrees ? .4 : 1;
-        tree.opacity += Math.sign(target - tree.opacity) * Math.min(Math.abs(target - tree.opacity), transition);
         ctx.save();
         ctx.imageSmoothingEnabled = true;
-        ctx.globalAlpha = tree.opacity;
         let art = sprite;
         if (tree.wind && !prefersReducedMotion() && typeof Path2D === 'function') {
           windStartedAt ??= t;
@@ -1422,6 +1444,16 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
           art = tree.windFrame(t - windStartedAt, tree.x);
         }
         const drawTree = target => target.drawImage(art, trunkX - width / 2, baseY - height, width, height);
+        if (fades) {
+          fades.tree(tree,[trunkX-width/2,baseY-height,width,height],drawTree);
+        } else {
+          const feetX = px(P.x), feetY = py(P.y);
+          const heroOverlaps = Math.abs(feetX - trunkX) < width * .46
+            && feetY < baseY && feetY > baseY - height;
+          const target = heroOverlaps && !opaqueFrontTrees ? .4 : 1;
+          tree.opacity += Math.sign(target - tree.opacity) * Math.min(Math.abs(target - tree.opacity), transition);
+        }
+        ctx.globalAlpha = tree.opacity;
         if (tree.canopyY) {
           // One wind frame, two disjoint clips. Only the crown reaches onto the carpet.
           const split = Math.round(py(tree.canopyY));
@@ -1429,6 +1461,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
             ctx.save();
             ctx.beginPath(); ctx.rect(0, top, W, bottom - top); ctx.clip();
             ctx.imageSmoothingEnabled = true;
+            if (fades) ctx.globalAlpha = tree.opacity;
             drawTree(ctx);
             roomFx.drawShadow(ctx, box, drawTree);
             ctx.restore();
