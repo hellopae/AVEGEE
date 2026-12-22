@@ -275,12 +275,42 @@ export function dungeonFollowerRest(position,routeId='th:asia',limit=1){
   }
   return dungeonSnap([position[0]-DUNGEON_FOLLOW_GAP,position[1]+.01],routeId,limit);
 }
+// Wait for the leader to walk the requested gap. The initial side lane
+// is not part of the trail, especially while the camera is stationary.
+export function dungeonFollowStep(from,trail,hero,gap,stride,id,limit=1){
+  if(!dungeonWalkable(from,id,limit))return dungeonSnap(from,id,limit);
+  if(!trail.length)return from;
+  const target=bossGuideFollowPoint(trail,hero,gap);
+  if(target===trail[0])return from;
+  // A chord between two valid footsteps can cut the inside of a corner.
+  const wanted=dungeonWalkable(target,id,limit)?target:hero;
+  const waypoint=dungeonSegmentClear(from,wanted,id,limit)?wanted:dungeonPath(from,wanted,id,limit)[0];
+  if(!waypoint)return from;
+  const dx=waypoint[0]-from[0],dy=waypoint[1]-from[1],d=Math.hypot(dx*1.79,dy);
+  const step=Math.min(d,stride);
+  return d>1e-7?dungeonMove(from,[from[0]+dx/d*step,from[1]+dy/d*step],id,limit):from;
+}
+
+// A restored guide can have an obsolete rail position. Prefer a clear
+// approach on the same landing and keep the two arrival poses distinct.
+export function dungeonGuideRest(hero,nira,saved,id,limit=1){
+  const apart=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1])>=.018;
+  if(dungeonWalkable(saved,id,limit)&&apart(saved,nira)&&apart(saved,hero))return saved;
+  for(const [dx,dy] of [[.022,.024],[-.022,.024],[0,.029],[.025,0],[-.025,0],[0,-.026]]){
+    const q=[hero[0]+dx,hero[1]+dy];
+    if(apart(q,nira)&&dungeonSegmentClear(hero,q,id,limit))return q;
+  }
+  return dungeonSnap(saved,id,limit);
+}
 // Give Nira a lateral lane even at the entry, where follow progress is clamped to zero.
 export function dungeonCompanionPoint(progress,routeId='th:asia') {
   const p=dungeonPoint(Math.max(0,progress-.055),routeId);
   const lane=[p[0]-.038,Math.min(.96,p[1]+.007)],hero=dungeonPoint(progress,routeId);
   // A switchback can bring the trailing lane back onto the leader.
-  return Math.hypot(hero[0]-lane[0],hero[1]-lane[1])>.03?lane:[hero[0]-.038,Math.min(.96,hero[1]+.007)];
+  for(const q of [lane,p,[hero[0]-.038,hero[1]+.007],[hero[0]+.038,hero[1]+.007]]){
+    if(dungeonWalkable(q,routeId)&&Math.hypot(hero[0]-q[0],hero[1]-q[1])>.03)return q;
+  }
+  return dungeonFollowerRest(hero,routeId);
 }
 
 export function dungeonChaseReach(g) {
@@ -385,10 +415,10 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
   const weatherProgress=routeLayout.weatherProgress??nav.progress;
   let trailProgress=weatherProgress(position);
   // Q4-1: remount (after a battle, a menu, a reload) must not stack Nira on Yama; she stands at her normal walking gap.
-  follower=dungeonFollowerRest(position,routeId,limit());trail=[[...follower]];
+  follower=dungeonFollowerRest(position,routeId,limit());trail=[];
   guidePosition=g.zoneTravel.active.guidePosition?[g.zoneTravel.active.guidePosition.x,g.zoneTravel.active.guidePosition.y]:[position[0]+.04,position[1]+.014];
   if(Math.hypot(guidePosition[0]-position[0],guidePosition[1]-position[1])>.12)guidePosition=[position[0]-.025,position[1]+.012];
-  if(!dungeonWalkable(guidePosition,routeId,limit()))guidePosition=dungeonSnap(guidePosition,routeId,limit());
+  guidePosition=dungeonGuideRest(position,follower,guidePosition,routeId,limit());
   const remember=()=>{
     if(!g.zoneTravel.active)return;
     g.zoneTravel.active.position={x:position[0],y:position[1]};g.zoneTravel.active.roamTime=enemyTime;
@@ -524,13 +554,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
       let length=0,at=position;
       for(let i=trail.length-1;i>=0;i--){length+=Math.hypot(at[0]-trail[i][0],at[1]-trail[i][1]);at=trail[i];if(length>.12){trail.splice(0,i);break;}}
     }
-    const follow=(from,distance,speed)=>{
-      const wanted=bossGuideFollowPoint(trail,position,distance);
-      const waypoint=dungeonSegmentClear(from,wanted,routeId,limit())?wanted:dungeonPath(from,wanted,routeId,limit())[0];
-      if(!waypoint)return from;
-      const dx=waypoint[0]-from[0],dy=waypoint[1]-from[1],d=Math.hypot(dx*1.79,dy),step=Math.min(d,dt*speed);
-      return d>1e-7?dungeonMove(from,[from[0]+dx/d*step,from[1]+dy/d*step],routeId,limit()):from;
-    };
+    const follow=(from,distance,speed)=>dungeonFollowStep(from,trail,position,distance,dt*speed,routeId,limit());
     if(resting&&(heading||!canRest()))resting=false;
     if(goingToRest&&(keys.size||joystick||g.battle||g.pendingRecovery||status.pending)){
       goingToRest=false;target=null;
@@ -803,7 +827,8 @@ export function dungeonGuideAnchor(g){
   const s=dungeonStatus(g);if(!s)return null;
   const cave=routeBossCave(s.route.id);
   const p=dungeonPoint(cave?dungeonCheckpointProgress(s.route.id)[cave.checkpoint]:0,s.route.id);
-  return cave?[p[0]+cave.guide[0],p[1]+cave.guide[1]]:[p[0]+.045,p[1]-.006];
+  const anchor=cave?[p[0]+cave.guide[0],p[1]+cave.guide[1]]:[p[0]+.045,p[1]-.006];
+  return dungeonSnap(anchor,s.route.id);
 }
 export function dungeonCanTalkGuide(g,position=null){
   const anchor=dungeonGuideAnchor(g),p=position||activePosition(g);
@@ -819,7 +844,6 @@ function mountLegacyDungeonView(container,g,{onEncounter=()=>{},onArrival=()=>{}
   const dungeonProjection=(p,max=1)=>globalDungeonProjection(p,max,routeId);
   const DUNGEON_CHECKPOINTS=DUNGEON_PROGRESS.map(v=>dungeonPoint(v));
   const DUNGEON_EXIT=dungeonPoint(1);
-  const dungeonCompanionPoint=progress=>{const p=dungeonPoint(Math.max(0,progress-.055));return [p[0]-.038,Math.min(.96,p[1]+.007)];};
   if(!dungeonStatus(g)) throw new Error('An unlocked active dungeon route is required');
   const root=document.createElement('section'); root.className='dungeon-view';
   root.innerHTML=dungeonShell('คุยกับผู้ตรวจการ · กด E');
@@ -929,7 +953,7 @@ function mountLegacyDungeonView(container,g,{onEncounter=()=>{},onArrival=()=>{}
       const p=screenPoint(dungeonPoint(value));ctx.fillStyle=i<status.checkpoint?'#aeeab8':'#ffe2a0';
       ctx.fillText(`${i<status.checkpoint?'✓ ':''}${status.route.checkpoints[i].name}`,p[0],p[1]+23);
     });
-    const hero=dungeonPoint(progress),nira=dungeonCompanionPoint(progress);
+    const hero=dungeonPoint(progress),nira=dungeonCompanionPoint(progress,routeId);
     const actors=[{p:hero,kind:'yama'},{p:nira,kind:'nira'}];
     if(bossGuideWaiting(g))actors.push({p:dungeonGuideAnchor(g),kind:'guide',following:false});
     if(bossGuideFollowing(g))actors.push({p:dungeonPoint(Math.max(0,progress-.09)),kind:'guide',following:true});

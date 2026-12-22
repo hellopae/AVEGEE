@@ -1,3 +1,4 @@
+import {revisedImageUrl} from './asset-preload.js';
 import {syncFrontierLayers,frontierSpriteBounds} from './frontier-layers.js';
 import {characterScale} from './character-scale.js';
 import {captainCaveForZone, challengeCampForZone} from './route-geometry.js';
@@ -193,7 +194,7 @@ export function makeFrontierWalk(cv, g, opts) {
   // kinds = ดัชนีของ MOB.kinds ที่ใช้ได้ในโซนนี้ (g.zoneDef().mobs — ui.js กรองมาให้แล้ว)
   const { bg, kinds, wave, alive, fab, nira, challenge, guide } = opts;
   const court=courtyardFor(g.zone),blockout=court?.baked;
-  const view=blockout?courtyardView(loadImg(blockout.atlas),court):null;
+  const view=blockout?courtyardView(loadImg(revisedImageUrl(blockout.atlas)),court):null;
   const lighting=blockout&&new URLSearchParams(globalThis.location?.search).get('light')!=='0'?courtyardLight(blockout):null;   // ?light=0 = plain daylight
   const invasion = breachApproachActors(g.zone, opts.invasionKey);
   const sess = frontierSession(invasion.length ? `${g.zone}:${opts.invasionKey}` : g.zone);

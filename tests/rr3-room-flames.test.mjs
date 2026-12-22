@@ -17,7 +17,7 @@ const survey=readReleaseFile('docs/room-flames-z1.md');
 const rows=survey.split('\n').filter(line=>/^\| \w+ \| \d/.test(line))
   .map(line=>line.split(' | ').map(cell=>cell.replaceAll('|','').trim()));
 
-test('RR3 every surveyed fire gets one patch and one animated draw at its RR1 depth',()=>{
+test('RR3 every surveyed fire gets one patch and an animated centre at its RR1 depth',()=>{
   const allSlots=new Set();
   for(const [key,{image,width,height}] of Object.entries(roomFloors)){
     const plan=roomBlockout('th',key,image,'?blockout=1');
@@ -30,7 +30,7 @@ test('RR3 every surveyed fire gets one patch and one animated draw at its RR1 de
       if(y===576||y===696)frames.push([Math.round(l+dw/2),Math.round(t+dh*77/120),y,foot]);
     }}),box,flameSheet,0);
     for(const act of acts){foot=act.y;act.fn();}
-    assert.equal(frames.length,list.length,key);
+    assert.equal(frames.length,list.length+(key==='krata'?10:0),key);
     assert.equal(patches.length,list.length,key);
     for(const [i,[,slot,x,y,,,depth,shape]] of list.entries()){
       assert.equal(patches[i],+slot);

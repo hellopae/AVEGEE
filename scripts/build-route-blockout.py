@@ -96,6 +96,21 @@ def walk_spans(walk, left):
 
 
 def trim_silhouette(obj, alpha, art, top, scale):
+    if obj.get("profile"):
+        # A traced cap can be paler or darker than the tile behind it.
+        # Do not apply the generic colour key to this edge. Cut the two
+        # tiers of openings independently before downsampling the atlas.
+        draw = ImageDraw.Draw(alpha)
+        if "line" not in obj:
+            # A post that overlaps the handrail must not fill the sky
+            # above it or close up an opening cut in the adjoining face.
+            profile = obj["profile"]
+            edge = list(zip(profile[::2], profile[1::2]))
+            draw.polygon([(edge[0][0], 0), *((x, y-1) for x, y in edge),
+                          (edge[-1][0], 0)], fill=0)
+        for polygon in obj.get("openings", []):
+            draw.polygon(polygon, fill=0)
+        return
     # At the silhouette only, discard the low-chroma paving and blue water
     # around the pale coping, leaving interior shadows and relief intact.
     x0, y0, x1, y1 = alpha.getbbox()
@@ -104,11 +119,13 @@ def trim_silhouette(obj, alpha, art, top, scale):
         if not column:
             continue
         first, last = y0+column[1], y0+column[3]
-        for y in range(first, min(first+5, last)):
-            r, g, b = art.getpixel((x, y))
-            if (r >= 180 and r >= b) or r-b >= 65:
-                break
-            alpha.putpixel((x, y), 0)
+        # The measured stone shoulder often has the same hue as the paving.
+        if not obj.get("surveyed"):
+            for y in range(first, min(first+5, last)):
+                r, g, b = art.getpixel((x, y))
+                if (r >= 180 and r >= b) or r-b >= 65:
+                    break
+                alpha.putpixel((x, y), 0)
         if obj.get("flameTop") or obj.get("goldTop"):
             edge = obj["flameTop"] or obj["goldTop"]
             for y in range(first, min(last, round((edge-top)*scale))):
@@ -158,6 +175,41 @@ def cover_rows(patches, walk, body, atlas):
         rows.append([walk_spans(mean.point(lambda a: 255 if a >= threshold else 0), 0)[0]
                      for threshold in (150, 128)])
     return rows
+
+
+# EF2 survey of the gate court, in native pixels. Each run gives the local
+# half-open x interval and the depth of surplus paving above the painted rim.
+COURT_TRIM = {
+    'nw-steps': [[4,28,4],[28,47,3]],
+    'ne-steps': [[54,87,5],[125,148,2]],
+    'A-low-wall': [[15,42,4]],
+    'A-road-front': [[0,23,12],[23,26,6],[33,35,6],[35,79,12],[79,84,6],[92,96,6],[96,171,12]],
+    'C-low': [[44,59,6]],
+    'D-low': [[21,35,2],[62,75,2]],
+    'C-south': [[201,218,2],[235,261,2],[345,355,2],[448,466,2],[481,502,2]],
+    'D-south': [[134,158,3],[171,183,3],[280,300,3],[358,386,3],[416,460,3]],
+}
+
+
+def trim_court(name, mask):
+    if name == "B-curve":
+        # Follow the cap itself through the steps, including each finial.
+        edge = [(0,135),(9,132),(11,127),(15,123),(20,128),(21,131),
+                (45,124),(49,122),(51,116),(57,109),(62,115),(63,120),
+                (88,114),(91,110),(96,101),(101,108),(104,108),(112,102),
+                (118,94),(119,83),(123,79),(129,77),(130,58),(138,55),
+                (140,49),(145,44),(151,50),(153,54),(165,43),(166,30),
+                (170,27),(171,6),(179,0),(186,0)]
+        for x in range(mask.width):
+            mask.paste(0, (x, 0, x+1, round(depth_at(edge, x))))
+        return
+    for left, right, rows in COURT_TRIM.get(name, []):
+        for x in range(left, right):
+            column = mask.crop((x, 0, x+1, mask.height)).getbbox()
+            if column:
+                # Keep the crossbar above the holes in the west road fence.
+                y = column[1] + (4 if name == "A-road-front" else 0)
+                mask.paste(0, (x, y, x+1, y+rows))
 
 
 def bake(scene):
@@ -239,12 +291,16 @@ def bake(scene):
             x0, y0, x1, _ = alpha.getbbox()
             box = (x0, y0, x1, edge)
             red, green, blue = art.crop(box).split()
-            warm = ImageChops.subtract(red, blue).point(lambda d: 255 if d > 90 else 0)
-            core = green.point(lambda g: 255 if g > 210 else 0)
+            # Pale sandstone behind the central braziers is warm too.
+            warm = ImageChops.subtract(red, blue).point(lambda d: 255 if d > 165 else 0)
+            core = green.point(lambda g: 255 if g > 230 else 0)
+            # The white core sits at the bowl. Keep snow and white paving
+            # above the orange tip out of the actor mask.
+            core.paste(0, (0, 0, core.width, max(0, core.height-10*scale)))
             flame = ImageChops.darker(red.point(lambda r: 255 if r >= 225 else 0),
                                       ImageChops.lighter(warm, core))
             alpha.paste(ImageChops.darker(alpha.crop(box), flame), box)
-        elif not courtyard and not border23:
+        elif not courtyard and (not border23 or obj.get("profile")):
             trim_silhouette(obj, alpha, art, top, scale)
         # Integral world bounds keep crop and strip coordinates on the same grid.
         x0, y0, x1, y1 = alpha.getbbox()
@@ -263,6 +319,8 @@ def bake(scene):
             mask = alpha.crop(box)
             if border23:
                 mask = mask.resize((w, h), Image.Resampling.BOX)
+            if courtyard and asia:
+                trim_court(obj["id"], mask)
             atlas.paste(mask, (u, v))
             layer["source"] = [u, v]
             u += w+1
@@ -270,6 +328,9 @@ def bake(scene):
         else:
             piece = Image.new("RGBA", (w*scale, h*scale))
             piece.paste(art.crop(box), mask=alpha.crop(box))
+            if obj.get("profile") or obj.get("surveyed"):
+                dest = DEST / "ef2" / dest.name
+                dest.mkdir(parents=True, exist_ok=True)
             path = dest / (obj["id"]+".webp")
             piece.save(path, lossless=True, exact=True, method=6)
             layer["src"] = path.as_posix()
@@ -303,7 +364,7 @@ def bake(scene):
                            for obj in patch.pop("solids") if not obj.get("structureOnly")]
 
     if atlas:
-        path = dest / ("mask.webp" if border23 else "zg2.webp" if asia else "bp3.webp")
+        path = dest / ("mask-ef2.webp" if border23 else "zg2.webp" if asia else "bp3.webp")
         patch["atlas"] = path.as_posix()
         image = Image.new("RGBA", (atlas.width, v+shelf))
         image.putalpha(atlas.crop((0, 0, *image.size)))
@@ -329,6 +390,29 @@ def room_walk(scene, walk):
     entry = (520, 320) if "kitchen" in scene["cuts"] else (width//2, round(height*.85))
     if not walk.getpixel(entry):
         raise ValueError("Blocked room entrance: " + scene["image"])
+    # Survey grid: at 0.13 * .80 * 535 the core is 22 pixels wide.
+    # Wall fixtures have no free floor behind the pedestal. For detached
+    # cups with their own cutout keep the rear approach and the actual base.
+    draw = ImageDraw.Draw(walk)
+    half = 11
+    for slot, x, y, w, h, layer, *_ in scene["fires"]:
+        if isinstance(layer, int) or layer == "front":
+            # The west sword-hall fire stands on a broad stone pier
+            # (x 21..78), twice as wide as the visible flame.
+            radius = (30 if slot == 10 else max(9, (w+1)//2 + 3)) + half
+            bottom = layer if isinstance(layer, int) else y+46
+            # The forge has a passage behind the right torch. Its tip
+            # projects over the passage and already sorts above the feet.
+            start = 395 if slot == 6 else y-h-2
+            draw.rectangle((x-radius, start, x+radius, bottom), 0)
+    # Do this before connectivity so snap and pathfinding can never select
+    # a sliver or a disconnected remnant beyond a newly closed neck.
+    for y, row in enumerate(walk_spans(walk, 0)):
+        for a, b in zip(row[::2], row[1::2]):
+            # Ten pixels of foot clearance are already gone. The upright
+            # torso spans 20 pixels (22 including the arms at the rim).
+            if b-a + 2*scene["foot"][0] < 20:
+                draw.line((a,y,b-1,y), 0)
     ImageDraw.floodfill(walk, entry, 128)
     return walk.point(lambda p: 255 if p == 128 else 0)
 
@@ -369,10 +453,11 @@ def bake_rooms():
     # The existing room layers are keyed by the same IDs as their solids.
     # Their front edge determines when an actor is in front of the cutout.
     rooms = json.loads(subprocess.check_output(["node", "--input-type=module", "-e", """
+        import {survey} from './src/route-blockout/room-flames.js';
         import {allRooms as rooms,in2Rooms,roomCuts} from './src/route-blockout/rooms.js';
         import {mesh} from './src/route-blockout/mesh.js';
         console.log(JSON.stringify(Object.fromEntries(Object.entries(rooms).map(([key,room])=>
-            [key,{image:room.image,bounds:room.bounds,foot:room.foot,cuts:roomCuts(key),
+            [key,{fires:survey[key]??[],image:room.image,bounds:room.bounds,foot:room.foot,cuts:roomCuts(key),
                   sloped:room.sloped,trimLayers:key in in2Rooms,
                   frontAt:room.frontAt,...mesh(room)}]))));
     """]))
@@ -413,13 +498,47 @@ def bake_rooms():
         json.dumps(output, indent=2) + ";\n")
 
 
+# Projected top edges of the other town rails, independent of their
+# collision lines. The red bridges also use these knots in railBandSlices.
+TOWN_CAPS = {
+    ('th', 'east-span-far'): [[2408,980],[2437,983],[2442,985],[2453,985],[2476,988],[2520,990],[2521,991],[2536,990],[2537,991],[2565,992]],
+    ('th', 'lava-high-near'): [[748,595],[801,616],[820,619],[823,621],[825,620],[835,622],[836,624],[840,623],[845,624],[846,629],[847,626],[848,625],[850,625],[851,630],[852,627],[853,626],[866,628],[867,633],[868,629],[869,628],[893,632],[895,633],[896,637],[897,633],[918,636],[921,637],[922,642],[923,638],[926,638],[930,640],[937,641],[938,645],[939,645],[940,642],[941,642],[942,645],[944,646],[945,643],[946,649],[947,647],[957,648],[961,649],[962,652],[970,651],[981,654],[982,655],[983,658],[986,656],[989,656],[1007,661],[1009,662],[1010,664],[1014,663],[1018,664],[1021,665],[1022,667],[1027,667],[1035,670],[1036,673],[1040,672],[1048,675],[1050,677],[1054,677],[1061,682]],
+    ('asia', 'heaven-road-inner'): [[2376,764],[2446,701],[2462,689],[2466,691],[2475,685],[2477,683],[2478,677],[2479,677],[2480,681],[2483,680],[2486,676],[2493,671],[2494,665],[2495,664],[2496,669],[2497,668],[2498,663],[2499,668],[2500,668],[2501,664],[2502,656],[2546,610]],
+    ('asia', 'west-stair-near'): [[1226,1108],[1234,1105],[1237,1106],[1238,1101],[1239,1104],[1245,1102],[1247,1101],[1248,1098],[1259,1095],[1267,1091],[1269,1089],[1326,1059],[1328,1059],[1329,1061],[1331,1059],[1339,1057],[1340,1054],[1345,1052],[1351,1050],[1352,1052],[1353,1052],[1357,1049],[1365,1047],[1367,1044],[1387,1037],[1404,1028],[1407,1028],[1413,1025],[1414,1023],[1426,1017],[1428,1018],[1430,1016],[1431,1017],[1435,1015],[1437,1012],[1452,1005]],
+    ('asia', 'lava-high-road-near'): [[1030,678],[1040,681],[1042,687],[1075,696],[1092,699],[1163,726],[1224,699]],
+    ('asia', 'lava-low-road-near'): [[997,996],[1006,1000],[1007,1005],[1022,1011],[1039,1020],[1063,1031],[1090,1040],[1115,1050],[1131,1052]],
+}
+
+
+def rail_quads(a, b, points, profile):
+    if not profile:
+        yield [[a, b], points]
+        return
+    # Split at the cap knots without moving the toe or changing its depth.
+    x0, x1 = a[0], b[0]
+    xs = [x0] + [x for x, _ in profile if x0 < x < x1] + [x1]
+    for l, r in zip(xs, xs[1:]):
+        def section(x):
+            ratio = (x-x0)/(x1-x0)
+            toe = a[1]+ratio*(b[1]-a[1])
+            base = points[3][1]+ratio*(points[2][1]-points[3][1])
+            top = min(base, depth_at(profile, x))
+            return [x, toe], [x, top], [x, base]
+        d, u, z = section(l)
+        e, v, w = section(r)
+        yield [[d, e], [u, v, w, z]]
+
+
 def bake_town(zone):
     suffix = "-asia" if zone == "asia" else ""
     # No colour atlas. Keep projected faces for clipping the actors against
     # the already composited (lit, moving) ground. Work in bounded row bands.
     scene = json.loads(subprocess.check_output(["node", "--input-type=module", "-e", """
         import {town,townMesh} from './src/route-blockout/town""" + suffix + """.js';
-        console.log(JSON.stringify({...townMesh(),bounds:town.bounds,foot:town.foot}));
+        import {BRIDGE_RAILS} from './src/town-bridge-rails.js';
+        const [,high,low,,cove]=BRIDGE_RAILS.asia;
+        console.log(JSON.stringify({...townMesh(),bounds:town.bounds,foot:town.foot,
+            caps:{'lava-high-near':high.cap,'lava-low-near':low.cap,'cove-near':cove.cap}}));
     """]))
     step, bands = floor_bands(scene)
     cuts = []
@@ -433,7 +552,10 @@ def bake_town(zone):
             for i, (a, b) in enumerate(zip(line, line[1:])):
                 base, cap = obj["faces"][i*6:i*6+2]
                 points = [cap[0], cap[1], base[2], base[3]]
-                cuts.append([[a, b], [[x,y-h] for x,y,h in points]])
+                profile = TOWN_CAPS.get((zone, obj["id"]))
+                if suffix:
+                    profile = scene["caps"].get(obj["id"], profile)
+                cuts.extend(rail_quads(a, b, [[x,y-h] for x,y,h in points], profile))
         else:
             rings = [obj["faces"][0]] + obj["faces"][1::6]
             points = [r[0] for r in rings] + [r[2] for r in reversed(rings)] + [rings[0][3]]

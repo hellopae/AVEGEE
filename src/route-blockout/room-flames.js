@@ -3,7 +3,7 @@ import {gpuLossEpoch} from '../gpu-budget.js';
 // RR3. Patch slot, centre of rim, width, height, RR1 layer or bare background
 // depth (survey pixels), optional wide flame. Slots are stable across rooms.
 export const flameSheet='img/rooms-wide/th-flames-v1.webp';
-const survey={
+export const survey={
   krata:[
     [0,364,193,58,16,233,1], [1,500,212,27,11,233,1], [2,636,193,58,16,233,1],
     [3,782,347,21,21,'forge',1], [4,161,379,19,29,'front'],
@@ -69,13 +69,13 @@ export function roomFlames(plan){
   // Native nonempty bounds (right and bottom exclusive). Restrict the
   // cache to the painted part, particularly for the small freestanding cups.
   const bounds={
-    'img/rooms-wide/th-krata-front-v4.webp':[0,478,1716,916],
+    'img/rooms-wide/th-krata-front-v5.webp':[0,478,1716,916],
     'img/rooms-wide/th-krata-forge-v4.webp':[1239,436,1457,655],
     'img/rooms-wide/th-sala-front-v4.webp':[0,618,1716,878],
-    'img/rooms-wide/th-canteen-kitchen-v1.webp':[427,0,1664,582],
+    'img/rooms-wide/th-canteen-kitchen-v5.webp':[427,0,1664,582],
     'img/rooms-wide/th-dab-braziers-v1.webp':[739,389,975,467],
-    'img/rooms-wide/th-dab-front-v4.webp':[0,591,1716,917],
-    'img/rooms-wide/th-lokan-front-v4.webp':[31,494,1691,831],
+    'img/rooms-wide/th-dab-front-v5.webp':[0,591,1716,917],
+    'img/rooms-wide/th-lokan-front-v5.webp':[31,494,1691,831],
     'img/rooms-wide/th-lokan-fire-back-v3.webp':[1135,422,1172,489],
     'img/rooms-wide/th-lokan-fire-near-v3.webp':[1156,494,1203,585],
     'img/rooms-wide/th-ngiw-fires-v1.webp':[622,352,1105,436],
@@ -84,7 +84,7 @@ export function roomFlames(plan){
     'img/rooms-wide/th-krajok-lamp-ne-v1.webp':[1298,352,1327,406],
     'img/rooms-wide/th-krajok-lamp-sw-v1.webp':[190,549,219,603],
     'img/rooms-wide/th-krajok-lamp-se-v1.webp':[1500,489,1530,543],
-    'img/rooms-wide/th-krajok-front-v4.webp':[0,562,1717,859],
+    'img/rooms-wide/th-krajok-front-v5.webp':[0,562,1717,859],
   };
   return {
     backdrop(ctx,box,sheet){
@@ -148,13 +148,28 @@ export function roomFlames(plan){
         ctx.save();
         ctx.imageSmoothingEnabled=true;
         ctx.fillStyle='#ffcf64';
-        for(const {cx,cy,w,h,wide,tick,pulse} of group){
+        for(const {slot,cx,cy,w,h,wide,tick,pulse} of group){
           // Halo and flame share a padded cell, registered at row 77.
-          const fw=w*sx*(wide?2.12:3.08);
-          const fh=h*sy*(wide?2.63:2.25)*(1+.033*pulse);
-          const frame=Math.floor(tick*8)%8;
-          ctx.drawImage(sheet,frame*120,576+wide*120,120,120,cx-fw/2,cy-fh*77/120,fw,fh);
-          if(h>=15){
+          // Both strips use square cells. Fill a hearth with independent
+          // tongues, preserving the rim anchor and the arch of the opening.
+          const hearth=slot<=2;
+          const count=hearth?(w>30?5:3):1;
+          if(hearth){
+            ctx.save();
+            ctx.beginPath();
+            ctx.ellipse(cx,cy,w*sx/2,h*sy,0,Math.PI,2*Math.PI);
+            ctx.clip();
+          }
+          for(let i=0;i<count;i++){
+            const offset=i-(count-1)/2;
+            const phase=tick+offset*.37;
+            const size=h*sy*(wide?2.63:2.25)*(1+.033*Math.sin(phase*2*Math.PI));
+            const frame=Math.floor(phase*8)&7;
+            const x=cx+offset*w*sx/count;
+            ctx.drawImage(sheet,frame*120,576+wide*120,120,120,x-size/2,cy-size*77/120,size,size);
+          }
+          if(hearth)ctx.restore();
+          else if(h>=15){
             const rise=tick%1;
             ctx.globalAlpha=.84*Math.sin(Math.PI*rise);
             ctx.fillRect(cx+w*sx*.29*pulse,cy-h*sy*(.5+rise*.72),sx*.94,sy*1.6);

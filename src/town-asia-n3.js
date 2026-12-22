@@ -17,6 +17,7 @@ export const ASIA_N3_STATIONS = Object.freeze({
 });
 // TOWN_HOUSE_SITES index -> new foot centre (x,y) and drawn width w.  Index 3 is the canteen slot (m3 + IMG_0657: lower and ~1.5x).
 export const ASIA_N3_HOUSES = Object.freeze({
+  0:Object.freeze({x:1945,y:687,w:130}), // full-width two-storey sprite on the upper landing
   3:Object.freeze({x:1548.4,y:695.0,w:178.4}),   // canteen: the owner's frame centre was x 1572.4; moved 24 left so the lip in front of the door stays connected (see town-layout doorDx)
   1:Object.freeze({x:2115.7,y:771.0,w:192.0}),   // front-one was 2118,766 w129
   2:Object.freeze({x:1541.6,y:1083.0,w:203.0}),   // front-one was 1546,1073 w129

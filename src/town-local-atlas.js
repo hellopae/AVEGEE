@@ -16,7 +16,7 @@ export function loadLocalAtlas() {
     const read=async name=>{
       const image=new Image();
       image.decoding='async';
-      image.src='img/map-zone1/v7r/local-atlas-v1/'+name+'.webp';
+      image.src='img/map-zone1/v7r/local-atlas-v1/'+name+'.webp'+(name==='terrain'?'?v=fb6c1':'');
       await image.decode();
       return image;
     };

@@ -1,6 +1,8 @@
 // BP1. World units, half-open tile bounds. Ground (gx, gy, h) projects
 // to (gx, gy - h). The deck is the local zero, below it h is negative.
+import {thaiTips,thaiRims,thaiCaps,thaiProfiles} from './rail-profiles.js';
 export const junction = {
+  tips:thaiTips,rims:thaiRims,caps:thaiCaps,profiles:thaiProfiles,
   bounds: [780, 230, 1150, 470],
   clip:['pool-road-rail-front','west-bridge-pier','bridge-near-rail'],
   foot: [6, 3],
