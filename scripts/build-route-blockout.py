@@ -135,7 +135,7 @@ def trim_silhouette(obj, alpha, art, top, scale):
                     alpha.putpixel((x, y), 0)
 
 
-def cover_rows(patches, walk, body, atlas):
+def cover_rows(patches, walk, body, atlas, thresholds=(150, 128)):
     # Project the union in front of each possible foot row. A pair of
     # overlapping roofs must only count once. Ignore trees (their own FX).
     masks = []
@@ -173,7 +173,7 @@ def cover_rows(patches, walk, body, atlas):
         mean = ImageChops.darker(mean, valid)
         # Separate enter and leave thresholds for hysteresis at the edges.
         rows.append([walk_spans(mean.point(lambda a: 255 if a >= threshold else 0), 0)[0]
-                     for threshold in (150, 128)])
+                     for threshold in thresholds])
     return rows
 
 
@@ -468,15 +468,18 @@ def bake_rooms():
     # Their front edge determines when an actor is in front of the cutout.
     rooms = json.loads(subprocess.check_output(["node", "--input-type=module", "-e", """
         import {survey} from './src/route-blockout/room-flames.js';
-        import {allRooms as rooms,in2Rooms,roomCuts} from './src/route-blockout/rooms.js';
+        import {allRooms,in2Rooms,asiaRooms,roomCuts} from './src/route-blockout/rooms.js';
         import {mesh} from './src/route-blockout/mesh.js';
-        console.log(JSON.stringify(Object.fromEntries(Object.entries(rooms).map(([key,room])=>
-            [key,{fires:survey[key]??[],image:room.image,bounds:room.bounds,foot:room.foot,cuts:roomCuts(key),
-                  sloped:room.sloped,trimLayers:key in in2Rooms,
-                  frontAt:room.frontAt,...mesh(room)}]))));
+        console.log(JSON.stringify(Object.entries({th:allRooms,asia:asiaRooms}).flatMap(([zone,rooms])=>
+          Object.entries(rooms).map(([key,room])=>({
+            zone,key,fires:zone==='th'?survey[key]??[]:[],image:room.image,bounds:room.bounds,
+            foot:room.foot,cuts:roomCuts(key,zone),fades:room.fades,sloped:room.sloped,
+            trimLayers:zone==='asia'||key in in2Rooms,frontAt:room.frontAt,...mesh(room)
+          })))));
     """]))
-    output = {}
-    for key, scene in rooms.items():
+    zones = {"th": {}, "asia": {}}
+    for scene in rooms:
+        output, key = zones[scene["zone"]], scene["key"]
         _, _, width, height = scene["bounds"]
         depth = {o["id"]: max(y for base in o["bases"] for _, y, _ in base)
                  for o in scene["solids"] if "line" not in o}
@@ -486,9 +489,13 @@ def bake_rooms():
         for name, path in scene["cuts"].items():
             if not Path(path).is_file():
                 raise FileNotFoundError(path)
+            if scene["zone"] == "asia":
+                with Image.open(path) as image:
+                    left, top, right, bottom = image.getchannel("A").getbbox()
+                    layer_rows[path] = [top, bottom, left, right]
             if name != "front":
                 layers[path] = depth[name]
-                if scene["trimLayers"]:
+                if scene["trimLayers"] and scene["zone"] == "th":
                     # Room cutouts are full-frame, even a single lantern.
                     # Find the first and last painted rows once, offline.
                     with Image.open(path) as image:
@@ -498,6 +505,26 @@ def bake_rooms():
                            depth=layers, front=scene["cuts"]["front"],
                            frontDepth=depth[scene["frontAt"]] if "frontAt" in scene else None,
                            step=step, bands=bands)
+        if scene.get("fades"):
+            # Reuse the courtyard coverage scan. A 21 x 49 core at 535 px
+            # approximates the mean alpha of Yama's four idle directions.
+            # This keeps fades stable through changes in gait and DPR.
+            walk = Image.new("L", (width, height))
+            draw = ImageDraw.Draw(walk)
+            runs = json.loads(bands[0])
+            for (y, row), (end, _) in zip(runs, runs[1:] + [[height, []]]):
+                for a, b in zip(row[::2], row[1::2]):
+                    draw.rectangle((a, y, b-1, end-1), 255)
+            fades = {}
+            for name, kind in scene["fades"].items():
+                path = scene["cuts"][name]
+                layer = dict(src=path, depth=layers[path], x=0, y=0, w=width, h=height)
+                thresholds = (128, 108) if kind == "tree" else (179, 159)
+                rows = cover_rows([{"layers": [layer]}], walk, (10, 51, 2), None, thresholds)
+                spans = {y: pair for y, pair in enumerate(rows) if any(pair)}
+                if spans:
+                    fades[path] = dict(tree=kind == "tree", rows=json.dumps(spans, separators=(",", ":")))
+            output[key]["fades"] = fades
         if layer_rows:
             output[key]["layerRows"] = layer_rows
         if scene.get("sloped"):
@@ -509,7 +536,8 @@ def bake_rooms():
             ]
     MODULE.with_name("rooms-baked.js").write_text(
         "// Generated by scripts/build-route-blockout.py --rooms\nexport const roomFloors = " +
-        json.dumps(output, indent=2) + ";\n")
+        json.dumps(zones["th"], indent=2) + ";\nexport const asiaRoomFloors = " +
+        json.dumps(zones["asia"], indent=2) + ";\n")
 
 
 # Projected top edges of the other town rails, independent of their

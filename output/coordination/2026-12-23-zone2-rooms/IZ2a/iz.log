@@ -1,0 +1,64 @@
+(node:53703) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ IZ2a lokan matches only the preview and its own painting (3.42483ms)
+✔ IZ2a lokan one connected surface, every foot clears the projected solids (542.486053ms)
+ℹ 112390 legacy, 176310 connected
+✔ IZ2a lokan reach work, crew, spirits, last pixel behind solids and exit (13.657112ms)
+✔ IZ2a lokan cuts preserve original pixels and exclude sampled paving (851.127506ms)
+✔ IZ2a ngiw matches only the preview and its own painting (0.600578ms)
+✔ IZ2a ngiw one connected surface, every foot clears the projected solids (1651.579737ms)
+ℹ 112390 legacy, 134671 connected
+✔ IZ2a ngiw reach work, crew, spirits, last pixel behind solids and exit (5.648022ms)
+✔ IZ2a ngiw cuts preserve original pixels and exclude sampled paving (880.358694ms)
+✔ IZ2a tarang matches only the preview and its own painting (0.995561ms)
+✔ IZ2a tarang one connected surface, every foot clears the projected solids (1582.146312ms)
+ℹ 112390 legacy, 166205 connected
+✔ IZ2a tarang reach work, crew, spirits, last pixel behind solids and exit (4.156333ms)
+✔ IZ2a tarang cuts preserve original pixels and exclude sampled paving (692.04686ms)
+✔ IZ2a krata matches only the preview and its own painting (0.510043ms)
+✔ IZ2a krata one connected surface, every foot clears the projected solids (1344.014376ms)
+ℹ 112390 legacy, 209270 connected
+✔ IZ2a krata reach work, crew, spirits, last pixel behind solids and exit (3.453265ms)
+✔ IZ2a krata cuts preserve original pixels and exclude sampled paving (753.075752ms)
+✔ IZ2a sala matches only the preview and its own painting (0.417827ms)
+✔ IZ2a sala one connected surface, every foot clears the projected solids (3167.439301ms)
+ℹ 149186 legacy, 183410 connected
+✔ IZ2a sala reach work, crew, spirits, last pixel behind solids and exit (3.182412ms)
+✔ IZ2a sala cuts preserve original pixels and exclude sampled paving (671.619257ms)
+✔ IZ2a copper grates cover animated flames, forge follows its cut in depth (4.702141ms)
+✔ IZ2a the furnace fades behind its upper edge, returns in front and leaves rails solid (3.078393ms)
+✔ IZ2a prison escort and adjacent spirit can walk straight from every slot (0.510229ms)
+✔ IZ2a gate lights use the cold strip, moving only when time advances (1.364001ms)
+✔ IZ2a red leaves fade and recover independently of the gate, rail and other actors (1.491115ms)
+✔ IZ2a the ice samples each have their own solid and depth (1.423354ms)
+✔ IZ2a preview leaves the other Asian stations on their original floor (0.634431ms)
+✔ IZ2a right corner footings close the gap and the registry sorts at its angled end (0.899199ms)
+✔ IZ2a a tall post or red potted tree can fade without opening the railing or desk (0.956008ms)
+✔ IZ2a occupied copper pots use the original additive art without pixel reads (6.895823ms)
+(node:53704) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ A6 th: mirror idle faces the apparatus with no combat pose, including unloaded idle art (20.001928ms)
+✔ A6 asia: mirror idle faces the apparatus with no combat pose, including unloaded idle art (8.769129ms)
+✔ A6 west: mirror idle faces the apparatus with no combat pose, including unloaded idle art (7.752569ms)
+✔ A6 cyberhell: mirror idle faces the apparatus with no combat pose, including unloaded idle art (8.335225ms)
+✔ A6 walking while panel is open keeps movement direction; closed panel ignores a residual swing (4.985297ms)
+✔ A6 ordinary combat poses and sword strokes outside the mirror room are unchanged (6.001356ms)
+(node:53705) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ P6 cauldron: painted flames behind AND in front of the soul, sweat drawn, red tint via source-atop (never ctx.filter) (8.324026ms)
+✔ P6 cauldron: red flash pulses over time; reduced-motion = constant tint, static flames/sweat/embers (4.474483ms)
+✔ P6 cauldron: wired into the room, no per-frame ctx.filter, assets present, cache-bust suffixes (14.942318ms)
+✔ P6 minigame: every input counts a hit inside the green window (mouse, touch, portrait tap, tap anywhere, Space/Enter without focus) (50.884434ms)
+✔ P6 minigame: a press never vanishes — wait period gives feedback without a miss, the button is never disabled (3.806574ms)
+✔ P6 minigame: Space keydown + the keyup click it spawns count once; Close button keys are ignored; non-primary mouse buttons ignored (3.751315ms)
+✔ P6 minigame: judged at the moment of the press (event time), not the last painted frame; early/late is reported (6.203342ms)
+✔ P6 minigame: reward numbers unchanged (5 hits / 3 misses, 650 ms retry); FB3-MN3 widened the hit band to .74-1.14 (0.942056ms)
+✔ P6 minigame: cleanup — stop() removes every listener and pending flash timer (6.704466ms)
+ℹ tests 45
+ℹ suites 0
+ℹ pass 45
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12773.786551

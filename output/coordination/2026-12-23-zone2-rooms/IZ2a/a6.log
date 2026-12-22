@@ -1,0 +1,16 @@
+(node:48921) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ A6 th: mirror idle faces the apparatus with no combat pose, including unloaded idle art (14.955976ms)
+✔ A6 asia: mirror idle faces the apparatus with no combat pose, including unloaded idle art (6.02533ms)
+✔ A6 west: mirror idle faces the apparatus with no combat pose, including unloaded idle art (5.154333ms)
+✔ A6 cyberhell: mirror idle faces the apparatus with no combat pose, including unloaded idle art (4.895608ms)
+✔ A6 walking while panel is open keeps movement direction; closed panel ignores a residual swing (3.836018ms)
+✔ A6 ordinary combat poses and sword strokes outside the mirror room are unchanged (7.715245ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 359.077482

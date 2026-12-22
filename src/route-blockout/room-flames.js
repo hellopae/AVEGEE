@@ -42,18 +42,50 @@ export const survey={
   ],
 };
 
+// The copper grates straddle the flames. Each patch pairs its cleared
+// hearth with the original ironwork in the row below. Reuse both RR3 loops.
+const prisonFires=[
+  [597,65],[763,65],[959,65],[1126,65],
+  [597,202],[763,202],[959,202],[1126,202],
+  [593,352],[762,352],[960,352],[1129,352],
+  [692,411],[861,411],[1029,411],
+  [1424,310],[1550,344],[1519,337],
+];
+const candles=[[630,264],[1134,285]];
+const asiaSurvey={
+  ngiw:candles.map(([x,y],i)=>[i,x*1000/1716,y*535/917,5,6,177]),
+  tarang:prisonFires.map(([x,y],i)=>{
+    const cold=i<15;
+    const h=cold?14:[11,9,6][i-15];
+    return [i,x*1000/1715,y*535/917,h*.7,h,i<12?244:cold?265:220,0,cold];
+  }),
+  krata:[[0,369.5,151,72,26,175,1],[1,500,151,78,26,175,1],[2,630.5,151,72,26,175,1],
+    [3,787,329,27,25,'forge',1]],
+};
+const hearths={
+  ngiw:{src:'img/rooms-wide/asia-ngiw-candles-v1.webp',w:1716,h:917,
+    tile:[32,32,20],centres:candles},
+  tarang:{src:'img/rooms-wide/asia-tarang-wisps-v1.webp',w:1715,h:917,
+    tile:[48,64,46],centres:prisonFires},
+  krata:{src:'img/rooms-wide/asia-krata-hearths-v1.webp',w:1716,h:917,
+    tile:[160,80,44],centres:[[634,253],[858,253],[1082,253],[1350,553]]},
+};
+
 export function roomFlames(plan){
   const {width,height,key}=plan;
-  if(!survey[key])return null;
+  const asia=plan.zone==='asia';
+  const list=(asia?asiaSurvey:survey)[key];
+  if(!list)return null;
+  const atlas=asia&&hearths[key];
   const layers=[...plan.layers,{src:plan.front,y:plan.frontDepth}];
   const cuts=new Map();
-  const fires=survey[key].map(([slot,x,y,w,h,base,wide=0])=>{
-    const layer=typeof base==='string' && layers.find(o=>o.src.includes('/th-'+key+'-'+base+'-v'));
+  const fires=list.map(([slot,x,y,w,h,base,wide=0,cold=false])=>{
+    const layer=typeof base==='string' && layers.find(o=>o.src.includes('/'+(plan.zone??'th')+'-'+key+'-'+base+'-v'));
     const depth=layer ? layer.y : base/height;
     const r=Math.max(15,w*.72,h*.95);
-    const fire={slot,x,y,w,h,depth,wide,phase:(slot*.618034)%1,
+    const fire={slot,x,y,w,h,depth,wide,cold,phase:(slot*.618034)%1,
       patch:[slot%10*96,Math.floor(slot/10)*96,96,96,x-r,y-h*.43-r,2*r,2*r]};
-    if(layer){
+    if(layer&&!asia){
       if(!cuts.has(layer.src))cuts.set(layer.src,[]);
       cuts.get(layer.src).push(fire);
     }
@@ -87,7 +119,9 @@ export function roomFlames(plan){
     'img/rooms-wide/th-krajok-front-v5.webp':[0,562,1717,859],
   };
   return {
+    patchSrc:atlas?.src,
     backdrop(ctx,box,sheet){
+      if(asia)return;
       ctx.save();
       ctx.setTransform(box.w/width,0,0,box.h/height,box.ox,box.oy);
       ctx.imageSmoothingEnabled=true;
@@ -127,8 +161,14 @@ export function roomFlames(plan){
       cache.set(src,cut);
       return cut;
     },
-    queue(acts,ctx,box,sheet,time){
+    queue(acts,ctx,box,sheet,time,patches){
+      if(atlas&&!patches)return;
       const sx=box.w/width,sy=box.h/height;
+      function patch(slot,row){
+        const [x,y]=atlas.centres[slot],[w,h,anchor]=atlas.tile;
+        const dx=box.w/atlas.w,dy=box.h/atlas.h;
+        ctx.drawImage(patches,slot*w,row*h,w,h,box.ox+(x-w/2)*dx,box.oy+(y-anchor)*dy,w*dx,h*dy);
+      }
       ctx.save();
       ctx.imageSmoothingEnabled=true;
       // Floor pools go under actors. Their illumination and flame height
@@ -139,6 +179,7 @@ export function roomFlames(plan){
         fire.pulse=Math.sin(fire.tick*2*Math.PI);
         fire.cx=box.ox+x*sx;
         fire.cy=box.oy+y*sy;
+        if(fire.cold)continue; // the cool pool is on the ice light map
         const size=Math.max(w,h)*sx;
         ctx.globalAlpha=.12+.025*fire.pulse;
         ctx.drawImage(sheet,120,816,120,120,fire.cx-size*1.55,box.oy+depth*box.h-size*.53,size*3.1,size*1.06);
@@ -148,13 +189,14 @@ export function roomFlames(plan){
         ctx.save();
         ctx.imageSmoothingEnabled=true;
         ctx.fillStyle='#ffcf64';
-        for(const {slot,cx,cy,w,h,wide,tick,pulse} of group){
+        for(const {slot,cx,cy,w,h,wide,cold,tick,pulse} of group){
           // Halo and flame share a padded cell, registered at row 77.
           // Both strips use square cells. Fill a hearth with independent
           // tongues, preserving the rim anchor and the arch of the opening.
-          const hearth=slot<=2;
+          if(patches)patch(slot,0);
+          const hearth=key==='krata'&&slot<=2;
           const count=hearth?(w>30?5:3):1;
-          if(hearth){
+          if(hearth&&!asia){
             ctx.save();
             ctx.beginPath();
             ctx.ellipse(cx,cy,w*sx/2,h*sy,0,Math.PI,2*Math.PI);
@@ -166,9 +208,14 @@ export function roomFlames(plan){
             const size=h*sy*(wide?2.63:2.25)*(1+.033*Math.sin(phase*2*Math.PI));
             const frame=Math.floor(phase*8)&7;
             const x=cx+offset*w*sx/count;
-            ctx.drawImage(sheet,frame*120,576+wide*120,120,120,x-size/2,cy-size*77/120,size,size);
+            const width=cold?size*.72:size;
+            ctx.drawImage(cold?patches:sheet,frame*120,cold?64:576+wide*120,120,120,
+              x-width/2,cy-size*77/120,width,size);
           }
-          if(hearth)ctx.restore();
+          if(hearth){
+            if(!asia)ctx.restore();
+            if(patches)patch(slot,1);
+          }
           else if(h>=15){
             const rise=tick%1;
             ctx.globalAlpha=.84*Math.sin(Math.PI*rise);

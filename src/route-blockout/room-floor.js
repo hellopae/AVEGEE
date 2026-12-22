@@ -1,4 +1,4 @@
-import {roomFloors} from './rooms-baked.js';
+import {roomFloors,asiaRoomFloors} from './rooms-baked.js';
 
 export function roomWalkGrid({width,height,step,bands}) {
   const rows=new Array(step*bands.length);
@@ -105,8 +105,8 @@ export function roomWalkGrid({width,height,step,bands}) {
 }
 
 export function roomBlockout(zone,key,image,search=globalThis.location?.search) {
-  const floor=roomFloors[key];
-  if(zone!=='th'||!floor||image!==floor.image)return null;
+  const floor=zone==='th'?roomFloors[key]:zone==='asia'?asiaRoomFloors[key]:null;
+  if(!floor||image!==floor.image)return null;
   const params=new URLSearchParams(search);
   if(params.get('blockout')!=='1')return null;
   const {width,height,depth}=floor;
@@ -114,13 +114,23 @@ export function roomBlockout(zone,key,image,search=globalThis.location?.search) 
   const layerDepth=({src,y})=>depth[src]===undefined?y:depth[src]/height;
   // Preserve the order of overlapping scenery. Lift only the passing
   // actor in the sort, using the nearest (largest y) edge under its feet.
-  const slopes=floor.sloped?.map(base=>({base,depth:Math.max(...base.map(p=>p[1]))}));
+  const slopes=floor.sloped?.map(base=>{
+    const xs=base.map(p=>p[0]);
+    return {base,left:Math.min(...xs),right:Math.max(...xs),depth:Math.max(...base.map(p=>p[1]))};
+  });
   function heroDepth(u,v){
     if(!slopes)return v;
-    const x=u*width,y=v*height;
+    const centre=u*width,y=v*height;
     let sort=v;
-    for(const {base,depth} of slopes){
+    for(const {base,depth,left,right} of slopes){
       if(y>=depth)continue;
+      // At a narrow gap between ice blocks the feet can clear a corner
+      // while the body still overlaps it. Sort at the nearest edge.
+      let x=centre;
+      if(zone==='asia'){
+        if(x<left-11||x>right+11)continue;
+        x=Math.max(left,Math.min(x,right-.001));
+      }
       let edge=-Infinity;
       for(let i=0,j=base.length-1;i<base.length;j=i++){
         const [a,b]=base[j],[c,d]=base[i];
@@ -132,7 +142,7 @@ export function roomBlockout(zone,key,image,search=globalThis.location?.search) 
   }
   const frontDepth=floor.frontDepth==null?null:floor.frontDepth/height;
   const layers=Object.keys(depth).map(src=>({src,y:layerDepth({src})}));
-  return {key,width,height,rows,inside,snap,layerDepth,heroDepth,frontDepth,front:floor.front,layers,
+  return {zone,key,width,height,fades:floor.fades,rows,inside,snap,layerDepth,heroDepth,frontDepth,front:floor.front,layers,
     route,clear,layerRows:floor.layerRows,lit:params.get('light')!=='0'};
 }
 
@@ -184,6 +194,11 @@ export function fadeOpacity(state,fraction,ms,tree=false){
 export function roomFades(plan){
   const groups=new Map();
   for(const {src,y} of [...plan.layers,{src:plan.front,y:plan.frontDepth??1}]){
+    if(plan.zone==='asia'){
+      const fade=plan.fades?.[src];
+      if(fade)groups.set(src,[{y,tree:fade.tree,rows:JSON.parse(fade.rows)}]);
+      continue;
+    }
     const name=src.split('th-'+plan.key+'-')[1]?.split('-v')[0];
     const parts=name==='front'?tallFront[plan.key]:tallLayers[name];
     if(parts)groups.set(src,parts.map(bounds=>({bounds,y})));
@@ -220,6 +235,18 @@ export function roomFades(plan){
     function parts(src,draw){
       const faded=[];
       for(const part of groups.get(src)||[]){
+        if(part.rows){
+          // Separate painted cuts can fade as a whole. The two bands
+          // encode the same enter/leave thresholds as fadeOpacity.
+          const row=part.rows[Math.floor((y-box.oy)*plan.height/box.h)];
+          const spans=row?.[part.faded?1:0]??[];
+          const u=(x-box.ox)*plan.width/box.w;
+          let covered=false;
+          for(let i=0;i<spans.length;i+=2)if(u>=spans[i]&&u<spans[i+1])covered=true;
+          const opacity=fadeOpacity(part,depth<part.y&&covered?1:0,dt,part.tree);
+          if(opacity<1)faded.push({opacity});
+          continue;
+        }
         const [l,t,r,b]=part.bounds;
         const px=u=>Math.round(box.ox+u*box.w/plan.width);
         const py=v=>Math.round(box.oy+v*box.h/plan.height);
