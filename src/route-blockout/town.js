@@ -1,6 +1,7 @@
 // Zone 1 terraces. Coordinates are the projection at 1 world unit/px.
 // Heights are relative to the river. A joint between terraces is a stair,
 // never the union of two expanded landings.
+import {BRIDGE_RAILS} from '../town-bridge-rails.js';
 import {rail} from './parts.js';
 import {townParts,projectTown} from './town-model.js';
 
@@ -136,8 +137,7 @@ cliff('gate-lip',[[1531,2168,2202],[1553,2208,2240],[1606,2245,2285],[1744,2303,
 rails.push(rail('gate-left',[[1844,2560],[1854,2316]],9),rail('gate-right',[[1976,2317],[1990,2560]],8));
 
 // Each station is [x, far curb, near curb]. Keep both toes as solid strips.
-// The original ice arch has a raised balustrade. The other spans have low
-// stone or timber edging. Nothing is copied from the terrain into the actor.
+// Low curbs on the stone crossings. The snow deck has open edges.
 function span(id,z,profile,front=3){
   const back=profile.map(([x,y])=>[x,y]),near=profile.map(([x,,y])=>[x,y]);
   terrace(id,z,[...back,...near.slice().reverse()]);
@@ -212,20 +212,12 @@ rails.push(rail('heaven-head-w',[[2477,254],[2479,294]],7),rail('heaven-head-e',
 cliff('heaven-west',[[2399,498,561],[2427,530,612],[2471,559,580]]);
 cliff('heaven-east',[[2550,565,607],[2573,545,603],[2650,530,582],[2749,499,578],[2811,467,516]]);
 rails.push(rail('sawan-left',[[2442,640],[2481,560]],7),rail('sawan-right',[[2502,645],[2539,570]],7));
-terrace('ice-west',230,[[2780,454],[2840,431],[2888,405],[2916,405],[2914,429],[2861,448],[2800,466]]);
-span('ice',230,[[2906,411,433],[2931,406,428],[2966,402,424],[3000,400,422],
- [3034,401,423],[3069,405,427],[3093,410,432]],1);
-// The balustrade is open: a thin top bar on posts. A solid panel hid the
-// actor behind bare planks. The bar floats 5-9 above the curb (skirt < 0).
-{
-  const line=[[2911,434],[2928,430],[2948,426.5],[2970,424],[3000,422],[3032,423],[3060,428],[3088,434.5]];
-  rails.push({id:'ice-bar',line,thickness:1,height:4,skirt:line.map(()=>-5.5)});
-  for(const [x,y,w,h] of [[2904.5,437,6.5,18],[2945,428,2.5,11],[2970,424,3,13],[3000,422,2.5,13],[3030,423,3.4,14],
-    [3060,428,2.5,11],[3093.5,436,6.5,19]])
-    posts.push({id:'ice-post-'+Math.round(x),at:[x,y],rings:[[0,w,1],[h-2,w,1],[h,w*.7,.5]]});
-}
-terrace('ice-east',230,[[3080,407],[3120,417],[3177,441],[3216,464],[3257,483],[3314,472],
- [3318,490],[3283,503],[3241,505],[3212,494],[3168,475],[3120,453],[3083,433]]);
+terrace('ice-west',230,[[2780,454],[2840,431],[2888,405],[2907,414],[2907,432],[2861,448],[2800,466]]);
+// Painted plank centre, with ten units to either side before foot erosion.
+const ice=BRIDGE_RAILS.th[0].path;
+terrace('ice',230,[...ice.map(([x,y])=>[x,y-10]),...ice.toReversed().map(([x,y])=>[x,y+10])]);
+terrace('ice-east',230,[[3090,410],[3120,417],[3177,441],[3216,464],[3257,483],[3314,472],
+ [3318,490],[3283,503],[3241,505],[3212,494],[3168,475],[3120,453],[3090,436]]);
 terrace('lokan',230,[[3295,473],[3330,450],[3352,431],[3396,417],[3435,408],[3508,397],
  [3579,403],[3649,423],[3660,444],[3690,456],[3698,497],[3680,536],[3753,567],[3718,596],
  [3666,608],[3605,607],[3563,601],[3486,599],[3465,580],[3403,572],[3323,552],[3304,542],[3300,512]]);

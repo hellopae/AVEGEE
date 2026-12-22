@@ -1,6 +1,6 @@
 import {mapDprCap} from './graphics-setting.js';
 import {clearTerrainDetail} from './terrain-detail.js';
-import {loadImage} from './asset-preload.js';
+import {loadImage,revisedImageUrl} from './asset-preload.js';
 import {useLocalAtlas,loadLocalAtlas,drawLocalAtlas} from './town-local-atlas.js';
 import {repairTownTerrain} from './town-terrain-repair.js';
 // Zone 1 ground = the painted map img/map-zone1/v5 (4915x3277 px for the 3840x2560 world, 1.28 px per unit),
@@ -80,7 +80,7 @@ export function preloadTownTerrainPreview(timeoutMs=30000,zone=activeTownZone())
       const image=new Image();active=image;st.preview={image,ready:false};image.decoding='async';
       image.onload=async()=>{try{if(image.decode)await image.decode();const ready=repairs?await repairTownTerrain(image):image;await prepareTownLighting(ready,[0,0,TOWN_SIZE.w,TOWN_SIZE.h]);finish(null,ready);}catch(error){if(!fresh)attempt(true);else finish(error);}};
       image.onerror=()=>{if(!fresh)attempt(true);else finish(new Error('town preview unavailable'));};
-      image.src=url+(fresh?'?recover='+Date.now():'');
+      image.src=fresh?url+'?recover='+Date.now():revisedImageUrl(url);
     }
     attempt(false);
   }).finally(()=>{st.previewWait=null;});
@@ -126,7 +126,10 @@ function request(row,col) {
   image.onload = process;
   image.onerror = () => done(false);
   if (adopted) process();
-  else image.src = townChunkUrl(row,col,zone)+(c.failures?`?recover=${Date.now()}`:'');
+  else {
+    const url=townChunkUrl(row,col,zone);
+    image.src=c.failures?url+'?recover='+Date.now():revisedImageUrl(url);
+  }
   return c;
 }
 // P2: which chunks does the first view of a town show?  The camera opens on the judgement dais (TOWN_ENTRY.goal); `half` is half the visible world rectangle
@@ -169,7 +172,7 @@ export function prefetchTownGround(zone=activeTownZone(), viewport=(typeof inner
             } catch (e) { reject(e); }
           };
           image.onerror = () => { clearTimeout(timer); reject(new Error('unavailable')); };
-          image.src = url;
+          image.src = revisedImageUrl(url);
         });
       } catch { /* the camera's own loader will ask again */ }
     }

@@ -22,7 +22,7 @@ import {townLighting,townLightEnabled} from './route-blockout/town-light.js';
 import {housePlan,stationPlan,siteBox} from './route-blockout/town-bases.js';
 import { activeTownZone } from './zone-skin.js';
 import { TOWN_DAIS, TOWN_PROP_SITES } from './town-layout.js?v=k1d';
-import { DAIS_GEOMETRY, daisWorldPoint } from './town-dais-geometry.js';
+import { DAIS_GEOMETRY, daisWorldPoint, daisFloorAt } from './town-dais-geometry.js';
 import { drawTownTerrain, townTerrainImage } from './town-terrain.js?v=k1d';
 import { drawTownFlow } from './town-flow.js?v=n4';
 import { drawTownFluidFx, townFluidFxClock } from './town-fluid-fx.js?v=v5fx';
@@ -899,9 +899,11 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
         if (cookingPose) { drawStandee(cx, base+'-cook', c.x, c.y, crewHeight, t, c.glyph, motion.face); return; }
         const animated = !buildingHere && motion.moving &&
           drawCrewWalk(cx, base, c.x, c.y, crewHeight, motion.distance, motion.face, motion.direction);
-        const idleNira=c.k==='nira'&&!working&&!motion.moving&&drawAnimatedSprite(cx,'nira:'+g.zone,'idle',c.x,c.y,crewHeight,t,-motion.face);   // E8: the idle pictures face left natively (face > 0 = looks right, like her walk)
+        const idle=c.k==='nira'&&!working&&!motion.moving;
+        if(idle)drawContactShadow(cx,c.x,c.y,crewHeight);
+        const idleNira=idle&&drawAnimatedSprite(cx,'nira:'+g.zone,'idle',c.x,c.y,crewHeight,t,-motion.face);   // E8: the idle pictures face left natively (face > 0 = looks right, like her walk)
         if (!animated&&!idleNira) drawStandee(cx, working && !motion.moving ? poseOr(base + (buildingHere ? '-build-work' : '-work'), base) : base,
-          c.x, c.y, crewHeight, t, c.glyph, motion.face, motion.moving && !buildingHere);
+          c.x, c.y, crewHeight, t, c.glyph, motion.face, motion.moving && !buildingHere,null,!idle);
       });
       overlay(() => {
         if(c.cook && (g.zone!=='th'||motion.moving))label(ctx,'🍙',c.x,c.y-crewHeight-8,14);
@@ -986,9 +988,12 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
 
   if(g.mapTravel)at(g.mapTravel.waterY+20,()=>drawMapTravel(ctx,g,t,CREW_H));
   // วาดทั้งชั้นเรียงจากหลังมาหน้า — ฐานอยู่สูงกว่า (y น้อยกว่า) คืออยู่ไกลกว่า วาดก่อน
+  const cast=(x,y,h)=>light?light.shadow(x,y,h,drawActorShadow):drawActorShadow(ctx,x,y,h);
   for (const [ax, ay, ah] of actorSpots) {
-    if (light) light.shadow(ax,ay,ah,drawActorShadow);
-    else drawActorShadow(ctx, ax, ay, ah);
+    if(drawDais && daisFloorAt(ax,ay,g.zone,TOWN_DAIS)){
+      // Equal sort keys keep this after the floor and before its occupants.
+      at(daisDepthY(g.zone),()=>cast(ax,ay,ah));
+    }else cast(ax,ay,ah);
   }
   // Stable sort: the last world pass follows all scenery and actors, just
   // before the occlusion hint and the late UI.

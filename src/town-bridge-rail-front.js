@@ -1,7 +1,5 @@
-// T3/5 (owner 15-18 Nov, F13 follow-up "ตัดรั้วออกมาดีกว่าครับ"): the rail on the NEAR side of each of the 13 bridges is painted into the ground picture, so it never hid the legs of
-// somebody standing on the deck behind it.  The rail is cut out in CODE: at depth of the bridge's near edge the very pixels of the graded ground that make up the rail band are drawn again,
-// clipped to that band (town-terrain drawTownGroundRectIfReady - the same graded chunks the camera shows, so lighting / fog / grade match to the pixel).  Nothing is drawn, recoloured
-// or filtered; the picture is untouched.  Characters whose feet are above the near edge (on the deck) are drawn first and the rail band lands over their lowest few pixels.
+// Draw only the painted near rail at its own depth, using the same lit
+// terrain as the ground pass. The open ice deck needs no foreground pass.
 import { BRIDGE_RAILS } from './town-bridge-rails.js';
 import { drawTownGroundRectIfReady } from './town-terrain.js?v=k1d';
 
@@ -22,6 +20,7 @@ export function deckY(b, x) {
 export const railSpan = (b, band = RAIL_BAND) => b.rail ? [b.rail[0], b.rail[1]] : [b.hw * band.topK, b.hw + band.below];
 /** the slices of the rail band of bridge `b`: [{ poly:[[x,y]...], depth, rect:[x,y,w,h] }] (world units) */
 export function railBandSlices(b, band = RAIL_BAND) {
+  if(b.open)return [];
   const [x0, , x1] = b.rect, out = [], n = band.slices, step = (x1 - x0) / n, N = 6, [rt, rb] = railSpan(b, band);
   for (let s = 0; s < n; s++) {
     const a = x0 + s * step, e = a + step, top = [], bottom = [];
@@ -30,6 +29,11 @@ export function railBandSlices(b, band = RAIL_BAND) {
       const x = a + (e - a) * i / N, yc = deckY(b, x);
       top.push([x, yc + rt]); bottom.push([x, yc + rb]);
       depth = Math.max(depth, yc + b.hw);
+    }
+    if(b.cap){
+      const cap={path:b.cap};
+      top.length=0;
+      top.push([a,deckY(cap,a)],...b.cap.filter(([x])=>x>a&&x<e),[e,deckY(cap,e)]);
     }
     const poly = [...top, ...bottom.reverse()];
     const ys = poly.map(p => p[1]);
