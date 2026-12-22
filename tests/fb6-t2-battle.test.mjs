@@ -122,3 +122,16 @@ test('BA7: after a border / gate fight the live border (not the old painting) st
   assert.ok(index.includes('.battle-place{position:fixed;inset:0;'));
   assert.ok(read('src/frontier.js').includes('const empty=!sess.enemies.length&&!opts.still;'));
 });
+
+test('EV20: every frontier sword rests with its own art in every outfit, never the plain golden blade', async () => {
+  const sword = await import('../src/yama-sword.js'), { WEAPONS } = await import('../src/data.js'), { weaponSpriteSrc } = await import('../src/weapons.js');
+  for (const [id, w] of Object.entries(WEAPONS)) {
+    assert.equal(sword.restsOnSlashArt(id), w.source === 'challenge', id);
+    for (const style of ['th', 'asia', 'west', 'cyberhell']) {
+      if (w.source === 'challenge') assert.ok(existsSync(new URL('../' + weaponSpriteSrc(id, style), import.meta.url)), `${style} ${id} slash art`);
+      else assert.ok(existsSync(new URL(`../img/yama-rig-v1/${style}-combat-${id}.webp`, import.meta.url)), `${style} ${id} resting art`);
+    }
+  }
+  assert.equal(sword.restsOnSlashArt(null), false);
+  assert.ok(read('src/yama-sword.js').includes('if(drawBattleSwordRest(ctx,style,'));
+});

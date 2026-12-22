@@ -3,6 +3,7 @@ import { SWORD_SHEETS } from './yama-sword-v2-assets.js?v=20261009-f2-merge-f3-f
 import { SWORD_RIGS } from './yama-sword-rig-assets.js';
 import { weaponSpriteSrc } from './weapons.js';
 import { heldPicture } from './battle-bitmaps.js';
+import { eventWeaponSuffix } from './data.js';
 import { drawYamaSwordIdle, swordIdleFrame } from './yama-animation.js?v=20261015-live-v1';
 export { drawYamaSwordIdle } from './yama-animation.js?v=20261015-live-v1';
 
@@ -147,6 +148,15 @@ export function mountBattleSword(stage, style, startedAt, weapon = null, rate = 
 }
 
 let swordIdleDrawn=false;
+/** FB6 EV20: the four event swords have their own resting atlas; the frontier swords (fang chain cane trojan) do not, so they rest on
+ *  the first frame of their own slash art - the sword in his hands is then always the equipped one, before, during and after a swing. */
+export const restsOnSlashArt = weapon => !!weapon && !eventWeaponSuffix(weapon);
+export function drawBattleSwordRest(ctx, style, x, feet, bodyHeight, now, weapon = null) {
+  if (!restsOnSlashArt(weapon)) return drawYamaSwordIdle(ctx, style, x, feet, bodyHeight, now, 1, weapon);
+  const own = weaponRecord(weaponSpriteSrc(weapon, SWORD_SHEETS[style] ? style : 'th'));
+  if (!swordRig(style, weapon) && !own.failed && !(own.im?.complete && own.im.naturalWidth)) return false;   // still loading: never the plain sword meanwhile
+  return drawYamaSword(ctx, style, x, feet, bodyHeight, 0, 1, weapon);
+}
 /** Resting battle pose uses the same standing image only as a size/feet reference. */
 export function mountBattleSwordIdle(stage, style, rectOf = el => el.getBoundingClientRect(), weapon = null) {
   const actor=stage?.querySelector('.fig.you'),standing=actor?.querySelector('img:not(.fx)');
@@ -176,10 +186,10 @@ export function mountBattleSwordIdle(stage, style, rectOf = el => el.getBounding
         if(canvas.height!==height)canvas.height=height;
         ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
         ctx.clearRect(0,0,width/dpr,height/dpr);
-        if(drawYamaSwordIdle(ctx,style,w*(1+(flipped?1-box.center:box.center)),h*(1+box.bottom),h*(box.bottom-box.top),now,1,weapon)){
+        if(drawBattleSwordRest(ctx,style,w*(1+(flipped?1-box.center:box.center)),h*(1+box.bottom),h*(box.bottom-box.top),now,weapon)){
           lastFrame=frame;lastWidth=w;lastHeight=h;lastFlip=flipped;lastDpr=dpr;
           standing.style.visibility='hidden';canvas.dataset.animated='true';swordIdleDrawn=true;
-        }
+        } else if(restsOnSlashArt(weapon)) standing.style.visibility='';   // that sword's art is not here yet
       }
     }
     requestAnimationFrame(render);
