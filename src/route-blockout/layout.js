@@ -53,12 +53,17 @@ export function junctionLayout(row,search,regions=patches){
 // layers in front of the feet, so this costs just a lookup per frame.
 export function heroSilhouette({heroCover,walkMask:{cols,rows}}){
   let active=false,alpha=0,last;
-  return (hero,time)=>{
-    const y=Math.floor(hero[1]*rows),x=hero[0]*cols;
-    const spans=heroCover[y]?.[active?1:0]??[];
-    active=false;
-    for(let i=0;i<spans.length;i+=2){
-      if(x>=spans[i]&&x<spans[i+1]){active=true;break;}
+  return (hero,time,projectedAlpha)=>{
+    if(projectedAlpha!=null){
+      // Same thresholds as cover_rows in the baker for a moving mask.
+      active=projectedAlpha>=(active?128:150);
+    }else{
+      const y=Math.floor(hero[1]*rows),x=hero[0]*cols;
+      const spans=heroCover[y]?.[active?1:0]??[];
+      active=false;
+      for(let i=0;i<spans.length;i+=2){
+        if(x>=spans[i]&&x<spans[i+1]){active=true;break;}
+      }
     }
     const step=Math.min(50,Math.max(0,time-(last??time)))/260;
     last=time;

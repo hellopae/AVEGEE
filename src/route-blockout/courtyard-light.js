@@ -152,7 +152,7 @@ export function courtyardLight(blockout,strong=false){
   const arch=blockout.layers.find(p=>p.id==='arch');
   const centre=arch.x+arch.w/2;
   const dusk=strong?duskLayer(cols,rows,centre):null;
-  function draw(ctx,box,time,reduced,front=false){
+  function draw(ctx,box,time,reduced,front=false,projection=null){
     const t=reduced?0:time/1000;
     ctx.save();
     ctx.imageSmoothingEnabled=true;
@@ -163,12 +163,26 @@ export function courtyardLight(blockout,strong=false){
     }else{
       if(dusk)ctx.drawImage(dusk(fires,time,reduced),0,0,cols,rows);
       mist(ctx,rear,strong?duskRear:rearMist,t,false);
+      if(projection){
+        const height=arch.depth-(strong?70:arch.y+46);
+        ctx.save();
+        ctx.translate(projection.dx*height,projection.dy*height);
+      }
       if(strong)drawArchLight(ctx,centre,time,reduced);
       else drawAsiaSunRays(ctx,{x:centre-96,y:arch.y+46,w:171,h:357},time,{strength:SHAFT,reduced});
+      if(projection)ctx.restore();
       for(const f of fires){
         const r=f.radius;
         ctx.globalAlpha=firePower(f,time,reduced);
+        if(projection){
+          // Hold the pool at the base and move its halo with the brazier.
+          const lift=(projection.feet.get(f.id)-f.flame)/(f.y-f.flame);
+          const dx=projection.dx*lift,dy=projection.dy*lift;
+          ctx.save();
+          ctx.transform(1,0,-dx,1-dy,dx*f.y,dy*f.y);
+        }
         ctx.drawImage(fireSprite(cache,f),f.x-r,f.y-1.2*r,2*r,1.8*r);
+        if(projection)ctx.restore();
       }
     }
     ctx.restore();

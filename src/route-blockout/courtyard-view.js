@@ -28,10 +28,10 @@ export function placeSentries(crowd){
 }
 
 export function courtyardView(atlas){
-  const silhouette=heroSilhouette({heroCover:cover,walkMask:{cols,rows}});
+  const fade=heroSilhouette({heroCover:cover,walkMask:{cols,rows}});
   const masks=baked.layers.map(p=>{
     const [u,v]=p.source;
-    const whole={x:p.x,y:p.y,w:p.w,h:p.h,depth:p.depth/rows,u,v};
+    const whole={id:p.id,x:p.x,y:p.y,w:p.w,h:p.h,depth:p.depth/rows,u,v};
     if(!p.stripDepth)return whole;
     const strips=stripPiece(whole,p.stripDepth,p.w,rows);
     return {...whole,strips,minDepth:Math.min(...strips.map(s=>s.depth)),runs:new Map()};
@@ -40,22 +40,31 @@ export function courtyardView(atlas){
   // erase directly on an isolated sprite layer. The single-canvas path
   // uses a private buffer so it never erases the ground or other actors.
   const buffers=new Map();
-  function clip(x,y,h,paint,box,isolated=false,lit=false){
+  function clip(x,y,h,paint,box,isolated=false,lit=false,projection=null){
     const [l,t,r,b]=frontierSpriteBounds(box.ox+x*box.w,box.oy+y*box.h,h);
     const sx=box.w/cols,sy=box.h/rows;
+    const pad=projection?16:0;
     const cuts=!atlas.ok?[]:masks.filter(p=>compareSceneryDepth(y,p.depth,false,true)<0&&
-      box.ox+p.x*sx<r&&box.ox+(p.x+p.w)*sx>l&&box.oy+p.y*sy<b&&box.oy+(p.y+p.h)*sy>t);
+      box.ox+(p.x-pad)*sx<r&&box.ox+(p.x+p.w+pad)*sx>l&&box.oy+(p.y-pad)*sy<b&&box.oy+(p.y+p.h+pad)*sy>t);
     if(!cuts.length&&!lit)return paint;
     const draw=c=>{
       paint(c);
       if(!cuts.length)return;
       c.globalCompositeOperation='destination-out';
       for(const mask of cuts){
+        const foot=projection?.feet.get(mask.id);
+        if(foot!=null){
+          // Same shear as the textured face, in backing-store coordinates.
+          const base=box.oy+foot*sy,dx=projection.dx*sx/sy,dy=projection.dy;
+          c.save();
+          c.transform(1,0,-dx,1-dy,base*dx,base*dy);
+        }
         const runs=mask.strips?railRuns(mask,[y]):[mask];
         for(const p of runs)if(compareSceneryDepth(y,p.depth,false,true)<0){
           c.drawImage(atlas.el,mask.u+p.x-mask.x,p.v,p.w,p.h,
             box.ox+p.x*sx,box.oy+p.y*sy,p.w*sx,p.h*sy);
         }
+        if(foot!=null)c.restore();
       }
     };
     if(isolated)return draw;
@@ -75,6 +84,36 @@ export function courtyardView(atlas){
       c.restore();
       ctx.drawImage(buffer,0,0,w,height,left,top,w,height);
     };
+  }
+  // BP3's central body, 11 units either side and 55..4 above the feet.
+  // Only sample this small CPU surface when the hero moves near a mask.
+  // Never read the game, sprite or WebGL canvases back.
+  let probe,lastX,lastY,coverage;
+  function silhouette(hero,time,projection){
+    if(!projection||!atlas.ok)return fade(hero,time);
+    const [x,y]=hero;
+    if(x!==lastX||y!==lastY){
+      lastX=x;lastY=y;
+      const box={ox:11-Math.floor(x*cols),oy:55-Math.floor(y*rows),w:cols,h:rows};
+      const body=c=>c.fillRect(0,0,23,51);
+      const draw=clip(x,y,64,body,box,true,false,projection);
+      coverage=0;
+      if(draw!==body){
+        if(!probe){
+          const canvas=document.createElement('canvas');
+          canvas.width=23;canvas.height=51;
+          probe=canvas.getContext('2d',{willReadFrequently:true});
+          probe.imageSmoothingEnabled=false;
+        }
+        probe.save();
+        draw(probe);
+        probe.restore();
+        const data=probe.getImageData(0,0,23,51).data;
+        for(let i=3;i<data.length;i+=4)coverage+=255-data[i];
+        coverage/=23*51;
+      }
+    }
+    return fade(hero,time,coverage);
   }
   return {clip,silhouette};
 }

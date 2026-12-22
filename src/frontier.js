@@ -31,6 +31,7 @@ import { drawStandee, drawHeroWalk, drawActorWalk, mobStandFace } from './art.js
 import { walkDirection } from './walk-direction.js';
 import { walkStridePx, walkSlices, walkDrawDistance, WALK_GRACE_MS } from './walk-motion.js';
 import { courtyardLight, lightActor } from './route-blockout/courtyard-light.js';
+import { courtyardDepth } from './route-blockout/courtyard-depth.js';
 import { courtyardView, clearStand, placeSentries } from './route-blockout/courtyard-view.js';
 import { courtyardBlockout, frontierWalkable, frontierPath, frontierSegmentClear, frontierSnap, liveBlockers } from './frontier-navigation.js';
 import { FRONTIER_COURTYARD_ART, FRONTIER_COURTYARD_SIZE } from './frontier-courtyard-art.js';
@@ -153,6 +154,8 @@ export function makeFrontierWalk(cv, g, opts) {
   // ?light=1 is the quiet version, ?light=2 the clear one (owner picks, 22 Dec).
   const lightLevel=blockout&&new URLSearchParams(globalThis.location?.search).get('light');
   const lighting=lightLevel==='1'||lightLevel==='2'?courtyardLight(blockout,lightLevel==='2'):null;
+  const depth=blockout&&new URLSearchParams(globalThis.location?.search).get('depth')==='1'
+    ?courtyardDepth(blockout,loadImg):null;
   const invasion = breachApproachActors(g.zone, opts.invasionKey);
   const sess = frontierSession(invasion.length ? `${g.zone}:${opts.invasionKey}` : g.zone);
   if (invasion.length) sess.enemies = invasion;
@@ -356,7 +359,10 @@ export function makeFrontierWalk(cv, g, opts) {
     const bw = Math.max(64, Math.round((rect.width || cv.clientWidth || 640) * dpr));
     const bh = Math.max(64, Math.round((rect.height || cv.clientHeight || 420) * dpr));
     inputWidth=bw;inputHeight=bh;
-    if(courtyard&&cv.parentElement)layers=syncFrontierLayers(cv,dpr,layers,!!lighting);
+    const loaded=bgRec.ok&&bgRec.el.naturalWidth;
+    const projection=depth&&loaded&&cv.parentElement&&foreground.every(p=>p.image.ok)
+      ?depth.project(P,bgRec.el,paintCutouts):null;
+    if(courtyard&&cv.parentElement)layers=syncFrontierLayers(cv,dpr,layers,!!lighting||!!projection);
     if(layers){
       if(cv.width!==1)cv.width=1;
       if(cv.height!==1)cv.height=1;
@@ -373,7 +379,6 @@ export function makeFrontierWalk(cv, g, opts) {
       ctx.imageSmoothingEnabled=false;
     }
     const loadingText='กำลังโหลดฉากชายแดน…',loadingColor='rgba(240,225,215,.6)';
-    const loaded=bgRec.ok&&bgRec.el.naturalWidth;
     layers?.caption('loading',loaded?null:loadingText,W/2,H/2,16,1,c=>label(c,loadingText,W/2,H/2,16,loadingColor));
 
     if (loaded) {
@@ -386,7 +391,9 @@ export function makeFrontierWalk(cv, g, opts) {
       if(ctx){ctx.fillStyle='#0d0710';ctx.fillRect(0,0,W,H);}
       const terrain={x:box.ox,y:box.oy,w,h};
       const bw2=Math.max(1,Math.round(w)),bh2=Math.max(1,Math.round(h));
-      if(layers){
+      if(projection){
+        layers.project(terrain,projection.canvas);
+      }else if(layers){
         // Under the light the separate cutouts belong to the floor: bake them in, so dusk,
         // glow and mist cover every painted object alike. The key changes once they have loaded.
         litGround=!!lighting&&foreground.every(p=>p.image.ok);
@@ -429,7 +436,7 @@ export function makeFrontierWalk(cv, g, opts) {
     const U = unit();
     const reduced = !!reducedMotion?.matches, r = FRONTIER_EXIT_TRIGGER;
     const light=loaded&&lighting;
-    if(light)light.draw(base,box,t,reduced);
+    if(light)light.draw(base,box,t,reduced,false,projection);
     const markerScale=layers?Math.min(1,dpr)/dpr:1;
     base.setTransform(1,0,0,1,0,0);
     for (const {point:[x,y], dir, status} of exits) {
@@ -444,7 +451,7 @@ export function makeFrontierWalk(cv, g, opts) {
         if(fire)lightActor(c,px(x),py(y),h,fire,t,reduced);
         if(details)details(c);
       }:paint;
-      const draw=view&&!overlay?view.clip(x,y,h,sprite,box,!!layers,!!fire):sprite;
+      const draw=view&&!overlay?view.clip(x,y,h,sprite,box,!!layers,!!fire,projection):sprite;
       acts.push({y,bounds:layers?frontierSpriteBounds(px(x),py(y),h):null,
         smoothing:false,isolated:draw!==sprite,paint:draw});
     };
@@ -452,7 +459,7 @@ export function makeFrontierWalk(cv, g, opts) {
       const scaleX = box.w / artWidth, scaleY = box.h / artHeight;
       for (const piece of foreground) {
         const {x,y,w,depth,image,crop}=piece;
-        if (litGround || !image.ok) continue;
+        if (projection || litGround || !image.ok) continue;
         const im = image.el;
         const dw=crop?w*box.w:im.naturalWidth*scaleX,dh=im.naturalHeight*scaleY;
         // Keep the legacy paint in its original order behind all actors.
@@ -508,7 +515,7 @@ export function makeFrontierWalk(cv, g, opts) {
     if(actorStanding(g.guard))actor(...GUARD,U*ADULT_H*characterScale('guard'),ctx=>drawStandee(ctx,'crew-guard',px(GUARD[0]),py(GUARD[1]),U*ADULT_H*characterScale('guard'),t,'🛡️'));
     actor(...NIRA,U*ADULT_H*characterScale('nira'),ctx=>drawStandee(ctx,'crew-nira',px(NIRA[0]),py(NIRA[1]),U*ADULT_H*characterScale('nira'), t, '📋', -1)); // E8: standing Nira faces left
     acts.sort((a,b)=>compareSceneryDepth(a.y,b.y,a.isForeground,b.isForeground));
-    const alpha=view?.silhouette([P.x,P.y],t);
+    const alpha=view?.silhouette([P.x,P.y],t,projection);
     if(alpha)actor(P.x,P.y,U*HERO_H,ctx=>{
       ctx.save();
       ctx.globalAlpha=alpha;
@@ -590,6 +597,7 @@ export function makeFrontierWalk(cv, g, opts) {
       dead = true;
       cancelAnimationFrame(raf);
       layers?.destroy();
+      depth?.destroy();
       removeEventListener('keydown', onKey);
       removeEventListener('keyup', onKey);
       cv.removeEventListener('pointerdown', onDown);

@@ -32,7 +32,7 @@ function createFrontierLayers(input) {
 
   const ground=surface('ground'),base=surface('base-fx'),weather=surface('weather');
   const moving=[],still=[],captions=new Map();
-  let width,height,dpr,units,epoch,groundKey,groundX,groundY;
+  let width,height,dpr,units,epoch,groundKey,groundX,groundY,projected;
 
   function place(layer,rect,density,z) {
     const {canvas}=layer,[x,y,w,h]=rect;
@@ -70,7 +70,23 @@ function createFrontierLayers(input) {
     begin(w,h,density,coordinateDpr=1) {
       width=w;height=h;dpr=density;units=coordinateDpr;epoch=gpuLossEpoch();
     },
+    // Composite the native-resolution WebGL surface directly. Copying it
+    // into the terrain cache would force a GPU readback on every tilt.
+    project(map,canvas) {
+      if(projected!==canvas){
+        projected?.remove();
+        projected=canvas;
+        host.append(canvas);
+        ground.canvas.hidden=true;
+        ground.canvas.width=ground.canvas.height=1;
+        groundKey=null;
+      }
+      canvas.style.width=map.w/units+'px';
+      canvas.style.height=map.h/units+'px';
+      canvas.style.transform='translate('+map.x/units+'px,'+map.y/units+'px)';
+    },
     ground(map,source,paint) {
+      if(projected){projected.remove();projected=null;}
       const scale=dpr/units;
       const w=Math.round(width*scale),h=Math.round(height*scale);
       // Keep a border around the ground raster so a pan can usually translate
