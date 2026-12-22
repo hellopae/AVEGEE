@@ -101,10 +101,10 @@ test('BV2: a crew member\'s drawn cast starts as the card fades (the effect\'s c
   assert.ok(set > 0 && paintAfter > set, 'set before the effect starts');
 });
 
-test('BV3: flame charge = a ram: it runs 340 ms, hits 60 ms after arriving, and stops against the foe (8 px gap)', async () => {
-  const { planDash, dashTiming, createDashSequence } = await import('../src/battle-dash.js');
-  const t = dashTiming({ contact: 60, pose: 900, leadIn: 1300, travel: 340 });
-  assert.equal(t.arrive - t.launch, 340); assert.equal(t.hit - t.arrive, 60); assert.ok(t.returning > t.hit && t.end > t.returning);
+test('BV3: flame charge = a ram: it runs 340 ms, hits on arrival, and stops against the foe (8 px gap)', async () => {
+  const { planDash, chargeTiming, createDashSequence } = await import('../src/battle-dash.js');
+  const t = chargeTiming(1300, false);
+  assert.equal(t.arrive - t.launch, 340); assert.equal(t.hit, t.arrive); assert.ok(t.returning > t.hit && t.end > t.returning);
   const delta = planDash({ l:100, r:140, t:300, b:340 }, { l:200, r:260, t:290, b:350 }, 8, null, null);
   assert.equal(100 + 40 + delta.x + 8, 200, 'his front edge ends 8 px from the foe\'s edge = touching');
   const seen = []; let pos = null;
@@ -113,19 +113,14 @@ test('BV3: flame charge = a ram: it runs 340 ms, hits 60 ms after arriving, and 
   assert.deepEqual(seen.map(s => s[0]), ['pose', 'hit', 'return', 'finish']);
   assert.equal(seen[1][1], delta.x, 'the hit lands when he is AT the foe');
   assert.equal(seen[3][1], 0, 'and he is home again at the end');
-  assert.ok(ui.includes("charge ? { travel:340 } : {}") && ui.includes('charge ? 60 :'));
+  assert.ok(ui.includes('chargeTiming(leadIn') && ui.includes('isFlameCharge(k)'));
 });
 
-test('BV3: the fire rides on the runner and bursts on the foe (no ball thrown from a hand)', async () => {
-  const fx = readFileSync('src/battle-fx.js', 'utf8'), map = await import('../src/battle-fx-map.js'), mod = await import('../src/battle-fx.js').catch(() => null);
-  assert.ok(map.RECIPE_IDS.includes('fire_wrap') && map.RECIPE_META.fire_wrap.hit === 0);
-  if (mod) assert.deepEqual([...map.RECIPE_IDS].sort(), [...mod.IMPLEMENTED_RECIPES].sort());
-  const wrap = fx.slice(fx.indexOf('R.fire_wrap = X'), fx.indexOf('R.fire_charge = X'));
-  assert.ok(wrap.includes('const P = () =>') && /x:k => P\(\)\.x/.test(wrap), 'positions are read from the runner every frame');
-  const rush = fx.slice(fx.indexOf('if (X.opts.rush) {'), fx.indexOf('for (let i = 0; i < 6; i++)', fx.indexOf('if (X.opts.rush) {')));
-  assert.ok(rush.includes('fireBlast(t') && !rush.includes('fireFlight'), 'the rush branch bursts on the target only');
-  assert.ok(ui.includes("recipe === 'fire_charge' && dash?.side === 'you' && dash.key === 'you' ? { rush:true } : {}") && ui.includes('...rushOpt,'));
-  assert.ok(/action === 'flameCharge' && !reduced && !displayOnly/.test(ui) && ui.includes("recipe:'fire_wrap'"), 'the wrap starts with the run');
+test('BV3 / BA6: the run is drawn without the old covering fire', async () => {
+  const map = await import('../src/battle-fx-map.js'), mod = await import('../src/battle-fx.js');
+  assert.deepEqual([...map.RECIPE_IDS].sort(), [...mod.IMPLEMENTED_RECIPES].sort());
+  assert.ok(!map.RECIPE_IDS.includes('fire_wrap') && !ui.includes("recipe:'fire_wrap'"));
+  assert.ok(ui.includes("mode:'charge'") && ui.includes("warmAnimatedSprite(chargeKey,'charge')"));
 });
 
 test('BV4: hurt pose / hit points / numbers / sound / voice wait for the blow in BOTH enemy-turn paths (hold -> paint -> release after the cue)', () => {

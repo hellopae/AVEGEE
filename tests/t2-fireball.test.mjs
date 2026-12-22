@@ -19,7 +19,7 @@ test('T2: the hand charges long enough to see, and the fireball turn grows by ~4
     assert.ok(fireLeadExtra(r) > 0 && fireLeadExtra(r) <= 430, `${r} extra ${fireLeadExtra(r)}`);
   }
   for (const r of ['slash', 'ice', 'fire_charge', 'heal', 'foe_claw_s']) assert.equal(fireLeadExtra(r), 0, `${r} keeps its timing`);
-  assert.equal(RECIPE_META.fire_charge.hit, 520, 'the Plerng flame charge is untouched');
+  assert.equal(RECIPE_META.fire_charge.hit, 0, 'BA6 triggers the burst at contact');
 });
 
 test('T2: every sprite the new fireball uses is a procedural stand-in that a drawn file may replace later', () => {
@@ -59,11 +59,18 @@ test('T2: new fireball timeline - charge at the hand, flight with a tail, impact
   assert.ok(sizes.s >= 200, 'the small ball is already at least one target-height (200 px here) wide - the old orb was .6 of it');
 });
 
-test('T2: copperInferno and the Plerng flame charge still use the old shared flight and blast', () => {
+test('T2: only copperInferno retains the shared flight and blast', () => {
   const source = readFileSync(new URL('../src/battle-fx.js', import.meta.url), 'utf8');
   assert.match(source, /const fireBlast = /);
   assert.match(source, /const fireFlight = /);
-  assert.match(source, /R\.fire_charge = X => \{[\s\S]*?fireFlight\(X, t, 1, 330[\s\S]*?fireBlast\(t, 2, 520/);
+  const {items} = run('charge');
+  const sprites = items.filter(i => i.tex);
+  assert.ok(sprites.some(i => i.tex === 'fx-fire-flame-a'));
+  for (const sprite of sprites) {
+    assert.ok(sprite.x > 750, 'past the far edge of the target');
+    assert.equal(sprite.delay ?? 0, 0);
+    assert.ok(sprite.dur <= 150);
+  }
   assert.match(source, /key==='copperInferno'[\s\S]*?fireFlight\(\{src:hand\},t/);
 });
 
