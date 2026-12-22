@@ -120,7 +120,7 @@ export function roomLighting({key,width,height}) {
         drawContactShadow(c,x+size*.21,y,size));
       ctx.restore();
     },
-    finish(ctx,box,hero,h,time,act,exit,training){
+    finish(ctx,box,hero,h,time,exit){
       const now=Math.floor(time/60)*60;
       if(epoch!==gpuLossEpoch()){
         epoch=gpuLossEpoch();lastTime=null;
@@ -130,8 +130,6 @@ export function roomLighting({key,width,height}) {
       if(refresh){
         paintLightMaps(staticShade,staticSpill,{a:1,d:1,e:0,f:0},width,height,lights,null,0,now,veil,gain);
         for(const c of [staticShade,staticSpill]){
-          if(act)clearMarker(c,act[0]*width,act[1]*height,.075*height,.028*height);
-          if(training)clearMarker(c,training[0]*width,training[1]*height,.065*height,.022*height);
           if(exit)clearMarker(c,exit.x*width,exit.y*height,(exit.reach??.1)*width,(exit.reach??.1)*height);
         }
         lastExit=exit;lastTime=now;

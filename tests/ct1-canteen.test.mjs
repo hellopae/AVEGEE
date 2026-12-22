@@ -31,8 +31,9 @@ test('CT1 cloud stays on the roof, terrace and steps',()=>{
   for(const p of [[490,36],[322,128],[481,305],[721,447]])assert.ok(polygonContains(ring,uv(...p)));
   for(const p of [[144,80],[153,372],[796,353]])assert.ok(!polygonContains(ring,uv(...p)));
 });
-test('training ring keeps reach detection without the painted caption',()=>{
+test('training spot keeps reach detection without a ring or caption',()=>{
   const code=readFileSync(new URL('../src/room.js',import.meta.url),'utf8');
   assert.doesNotMatch(code,/fillText\s*\(\s*['"`]จุดฝึก/);
-  assert.match(code,/room\.training, ready = inTrainingReach\(\);[\s\S]*?ctx\.ellipse\(px\(x\),py\(y\)/);
+  assert.match(code,/inReach, inTrainingReach,/);
+  assert.doesNotMatch(code,/ready = inTrainingReach\(\)/);
 });

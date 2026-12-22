@@ -50,7 +50,7 @@ test('N1-4 krajok room: the floor "จุดฝึก" ring/label is gone and ca
   }
   // the drawing/trigger code only runs when room.training exists, and krajok never has one (other rooms keep theirs)
   assert.match(read('src/room-art-assets.js'), /training:!\['krata','ngiw','dab','sawan','krajok'\]\.includes\(key\)/);
-  assert.match(read('src/room.js'), /if \(room\.training && !\['sala','ngiw','dab','sawan'\]\.includes\(def\.k\)\)/);
+  assert.doesNotMatch(read('src/room.js'), /ellipse\(px\(x\),py\(y\),U\*\.065/);   // owner 22 Dec: no floor rings in any room
   assert.doesNotMatch(read('src/ui.js'), /ฝึกตัวละคร \/ Train character/);
 });
 

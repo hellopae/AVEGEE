@@ -8286,10 +8286,8 @@ function openStation(k, emergency = false, atPractice = false) {
         const [ax,ay] = R.anchor(...room.crew,R.crewHeight+.025);
         tags.push({id:'sword-training',ax,ay,pos:'above',label:'ฝึกวิชาดาบ',disabled:mgOpen});
       } else if (k === 'ngiw' && room.crew) {
-        const at = st.crewK === 'dam' ? room.guard || [room.crew[0]+.13,room.crew[1]] : room.crew;
-        const [ax,ay] = R.anchor(...at,R.crewHeight+.025);
-        const damHere = residentPresent(g, k);   // T3/1 (G6): Dam is drawn here only while he is free - the button follows him
-        tags.push({id:'sword-training',ax,ay,pos:'above',label:'ฝึกฟันดาบ',hint:damHere?'คุยกับดำ · เพิ่มพลังดาบ':`${crewName(g.crewOf('dam'),g.zone)}ไม่อยู่ที่นี่ตอนนี้`,keep:true,disabled:mgOpen||!damHere});
+        const [ax,ay] = R.anchor(...room.crew,R.crewHeight+.025);
+        tags.push({id:'sword-training',ax,ay,pos:'above',label:'ฝึกฟันดาบ',hint:'เพิ่มพลังดาบ',keep:true,disabled:mgOpen});
       }
       if (room.practice) {
         const [ax,ay] = R.anchor(...room.practice.prop,.035);

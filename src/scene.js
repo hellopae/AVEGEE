@@ -978,7 +978,6 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
                 P.x, P.y, HERO_H, t, '👑', P.face, walking && !swinging,null,shadow);
   };
   if(!g.mapTravel)at(isTownZone(g.zone) ? depth(P.x,P.y) : Infinity, () => {
-    if (sel && sel.kind === 'me') overlay(() => ring(ctx, P.x, P.y, t, 32));
     if (light && actorInView(P.x,P.y,HERO_H)) clipActor(P.x,P.y,HERO_H,paintHero);
     else shade(P.x, P.y, HERO_H, paintHero);
   });

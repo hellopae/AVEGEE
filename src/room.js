@@ -7,7 +7,7 @@ import {advanceWorkerMealMotions,projectWorkerMealMotion} from './worker-meal-mo
 import {punishmentLevel} from './punishment.js';
 import {canteenCookPose,cookProgress,canteenPoint,canteenActive} from './canteen.js';
 import {residentPresent,keeperPresent} from './crew-presence.js';
-import {characterScale} from './character-scale.js';
+import {characterScale,mapWorkerHeight} from './character-scale.js';
 import {TEA_ENTRY,teaRoomStaff,teaRoomArrivals,teaRestSprite} from './tea-staff-rest.js';
 import { drawSchoolProps } from './sword-school-props.js?v=minigame-review-20261011-j2-l4a';
 import { mirrorObstacle, mirrorClearPosition, MIRROR_FOOT, MIRROR_SORT_Y, mirrorHeroSortY, LENS_HOLE, LENS_FOOT, drawTowerLens, MIRROR_FOCUS_Y, MIRROR_ROOM_LAYOUT } from './mirror-charge.js?v=minigame-review-20261011';
@@ -47,6 +47,7 @@ import { frontTreeArt } from './front-tree-colour.js';   // FB3-T9: the colour o
 
 const HERO_H = 0.13 * characterScale('yama');      // ความสูงตัวละครเทียบกับด้านสั้นของกรอบภาพ
 const CREW_H = 0.13;
+const WORKER_H = mapWorkerHeight(CREW_H);   // beside Yama a worker is as tall as on the town map
 const SIT_RISE_STAND_MS = 620;
 // Match the face in the tea sprite to the newly seated frame before the body moves off the cushion.
 const SIT_RISE_SEAT_OFFSET = {
@@ -839,21 +840,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     const U = unit();
     if (def.k === 'krajok' && mirrorObstacle(P.x,P.y)) { [P.x,P.y]=snap(P.x,P.y); P.tx=P.ty=null; }
 
-    // ---- วงแหวนบอกจุดลงมือ ----
-    const ax = px(room.act[0]), ay = py(room.act[1]);
-    const q = 0.5 + 0.5 * Math.sin(t / 300);
-    const near = inReach();
-    ctx.strokeStyle = near ? `rgba(255,205,120,${0.55 + q * 0.45})` : 'rgba(255,205,120,.30)';
-    ctx.lineWidth = 2.5;
-    if (!sitting && !lying && !['ngiw','dab'].includes(def.k)) {
-      ctx.beginPath(); ctx.ellipse(ax, ay, U * 0.075, U * 0.028, 0, 0, 7); ctx.stroke();
-    }
-
-    if (room.training && !['sala','ngiw','dab','sawan'].includes(def.k)) {
-      const [x,y] = room.training, ready = inTrainingReach();
-      ctx.strokeStyle = ready ? '#ffe29a' : 'rgba(255,226,154,.65)';
-      ctx.beginPath(); ctx.ellipse(px(x),py(y),U*.065,U*.022,0,0,Math.PI*2); ctx.stroke();
-    }
+    // Owner 22 Dec: no yellow rings on the floor. The buttons already mark each spot.
     // P5 — จุดออกบนพื้น: ไม่มีปุ่มแล้ว เดินถึงวงนี้ = ออกจากห้อง (ui.js ตั้ง api.exitSpot = {x,y,reach,label})
     if (api.exitSpot && !lying) {
       const e = api.exitSpot, r = e.reach ?? 0.10;
@@ -874,7 +861,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       }
       ctx.restore();
     };
-    if (def.k === 'dab' && room.crew) {
+    if (['dab','ngiw'].includes(def.k) && room.crew) {
       const [x, y] = room.crew; // same foot anchor as the sword-training label
       acts.push({ y, fn: () => {
         const pedestal = img('asipatta-f4c/training');
@@ -1025,7 +1012,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     if (def.k === 'canteen') {
       const workers=zoneWorkers(g), positions=new Map(), visible=[];
       const addWorker=(worker,[x,y],face,progress=null)=>{
-        lighting?.shadow(ctx,box,x,y,CREW_H*characterScale('worker'));
+        lighting?.shadow(ctx,box,x,y,WORKER_H);
         positions.set(worker.id,[px(x),py(y)]);
         visible.push({worker,face,progress,y});
       };
@@ -1053,7 +1040,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         for(const worker of workers)if(spots.length&&near(worker))addWorker(worker,spots.shift(),1);
       }
       for(const {worker,face,progress,y} of visible)acts.push({y,fn:()=>{
-        const h=U*CREW_H*characterScale('worker'),[atX,atY]=positions.get(worker.id);
+        const h=U*WORKER_H,[atX,atY]=positions.get(worker.id);
         drawWorker(ctx,{...worker,x:atX,y:atY,moving:bgSrc===TH_CANTEEN_BG && worker.job?.kind==='food' && !!worker.moving,sitting:false,face,mealMotion:projectWorkerMealMotion(worker,positions)},t,h);
         if(progress!=null)overlay(()=>{
           const w=U*.075,bh=U*.011,bx=atX-w/2,by=atY-h-U*.02;
@@ -1092,7 +1079,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       if (wakeTeam) departures().forEach(drawDeparture);
       for (const {actor:c,point:[x,y],face} of teaRoomArrivals(g)) {
         acts.push({y,fn:()=>{
-          const h=U*CREW_H*characterScale(c.k||'worker'),atX=px(x),atY=py(y);
+          const h=U*(c.k?CREW_H*characterScale(c.k):WORKER_H),atX=px(x),atY=py(y);
           const travelled = Math.abs(px(x)-px(TEA_ENTRY[0])) + Math.abs(py(y)-py(TEA_ENTRY[1]));
           const heading = y < TEA_ENTRY[1] ? 'up' : 'side';
           if(c.id.startsWith('worker:'))drawWorker(ctx,{...c,x:atX,y:atY,sitting:false,moving:true,face,heading,walkDistance:travelled},t,h);
@@ -1123,9 +1110,9 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       lighting?.shadow(ctx,box,...room.crew,CREW_H);
       acts.push({y:room.crew[1],fn:()=>drawStandee(ctx,'crew-plerng',px(room.crew[0]),py(room.crew[1]),U*CREW_H,t,'')});
     }
-    if (['tarang','sawan','krajok','ngiw'].includes(def.k)) {
-      const key = def.k === 'tarang' ? 'nira' : def.k === 'sawan' ? 'boon' : def.k === 'krajok' ? 'kan' : 'dam';
-      const name = def.k === 'tarang' ? 'นิรา' : def.k === 'sawan' ? 'บุญ' : def.k === 'krajok' ? 'กานต์' : 'ดำ';
+    if (['tarang','sawan','krajok'].includes(def.k)) {
+      const key = def.k === 'tarang' ? 'nira' : def.k === 'sawan' ? 'boon' : 'kan';
+      const name = def.k === 'tarang' ? 'นิรา' : def.k === 'sawan' ? 'บุญ' : 'กานต์';
       if (!(st && st.crewK === key) && residentPresent(g, def.k)) {
         const a = room.crew || [0.30,0.80];
         acts.push({ y:a[1], fn:() => {
@@ -1451,8 +1438,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     }
     if (bgSrc === TH_LAN_BG) { paintActors(); cliffBase?.(); }
     if (lighting && bg?.naturalWidth) {
-      lighting.finish(ctx,box,P,HERO_H,prefersReducedMotion() ? 0 : t,
-        ['dab','ngiw'].includes(def.k) ? null : room.act,api.exitSpot,def.k === 'sala' ? null : room.training);
+      lighting.finish(ctx,box,P,HERO_H,prefersReducedMotion() ? 0 : t,api.exitSpot);
     }
     for (const paint of nameplates) paint();
     const pots = def.k === 'krata' ? potLayout(bgSrc) : null;
