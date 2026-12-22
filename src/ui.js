@@ -55,7 +55,7 @@ import { drawTownTerrain } from './town-terrain.js?v=k1d';
 import {openDungeonRoutes,dungeonStatus,harbourDestinations,frontierReturnTarget} from './zone-travel.js';
 import {seizedActive,walkBackTarget,walkBackCavePending,returnGuardPending} from './seized.js';   // T8c
 import {routeBossCave,routeChallengeCamp} from './route-geometry.js';
-import {mountDungeonView,dungeonAtExit} from './dungeon-view.js';
+import {mountDungeonView,dungeonAtExit,dungeonSceneLoad} from './dungeon-view.js';
 import { isTownZone, townZoomLevels, townDefaultZoom, townTitle, townSites, townNearbyAction } from './town-map.js?v=l1';
 import { runKrataQte } from './minigames/krata-qte.js?v=minigame-review-20261011-fire-theme-v2';
 import { gateKarma, archiveRecord, archiveCard, GATE_EFFECT_MS, GATE_EFFECT_REDUCED_MS } from './h4-location-ui.js';
@@ -118,7 +118,7 @@ import { weaponEffectLines, battleWeaponHudHtml, weaponIconSrc, weaponCooldownSt
 import { showBagUseAnimation } from './bag-use-animation.js?v=large-items';
 import { BAG_SECTIONS, PROFILE_SECTIONS, carriedItems, weaponBonusComparison, bindMenuTabs } from './menu-ui.js';
 import { AUDIO, saveAudio, unlock, sfx, powerSfx, isUltimatePower, playUltimate, bgm, syncBgm, primeAudio, playYamaVoice, warmYamaVoice, playSkillVoice, warmSkillVoice, playCrewVoice, warmCrewVoice, crewVoiceGroup, foeVoiceGroup, playFoeSfx, warmFoeSfx, foeSoundGroup } from './sfx.js';
-import { preloadZone, prewarmZone } from './preload.js?v=h1-g5-h4-h5b-cane-trojan-zoom-intro-v3-sword-schools-skillatk-minigame-review-20261011-m2-layered-battle9-20261015-r1-k3m';
+import { preloadZone, prewarmZone, coverScene } from './preload.js?v=h1-g5-h4-h5b-cane-trojan-zoom-intro-v3-sword-schools-skillatk-minigame-review-20261011-m2-layered-battle9-20261015-r1-k3m';
 import { createGame, loadSave, clearSave, sameLabel } from './game.js?v=minigame-review-20261011-j-k1d-l3-l1-l2-l5';
 import { GRAPHICS_MODES, getGraphicsMode, setGraphicsMode, frameDue } from './graphics-setting.js';   // GFX-1110
 import { setMapViewport, mapViewport, render as renderMap, toScene, hitStation, hitActor, afterlifeWalkPosition, nearBuild, hitFrontier, hitBuildPrompt, CHAR_SCALE_MAP, mapCharK, bossWalkPosition, soulMapPosition } from './scene.js?v=mapfx-m1-l1';
@@ -130,7 +130,7 @@ import { stepTo, nearestWalk, findPath } from './walk.js?v=k1d';
 import { soulKey, artUrl, img, zoneImg, bindZone, bindHeroStyle, warmZone, drawCrewWalk, drawStandee, drawHeroWalk, drawBoat } from './art.js';
 import { DEDICATED_SPIRIT_ART } from './regional-spirits.js';
 import { MINIGAMES } from './minigames/index.js?v=20261009-book-art-g5-h4';   // มินิเกม "เร่งการทำงาน" — ชุดที่ 9 คุณเป้ 24 ก.ย. 2569
-import { makeFrontierWalk, removeSessionEnemy } from './frontier.js';   // แผนที่ชายแดน — ข้อ A ชุด 14
+import { makeFrontierWalk, removeSessionEnemy, frontierSceneLoad } from './frontier.js';   // แผนที่ชายแดน — ข้อ A ชุด 14
 import { t, getLang, setLang, onLangChange, applyI18n } from './i18n.js';
 import { pickText } from './boss-skills.js';   // BOSS-SKILLS   // ข้อ C ชุด 15 — ชั้นแปล TH/ENG
 import { ZONE_MAP, zoneMapRoute } from './zone-map.js';
@@ -4535,9 +4535,11 @@ function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending(
     borderGateLatched = true;
     if (!await startMapJourney(to,mode) && mine() && g.zone === zone) openFrontierWalk();
   };
+  const sceneLoad = frontierSceneLoad(g.zone, frontierBg);
   FW = makeFrontierWalk(cv2, g, { bg: frontierBg, kinds, wave, alive: mine, fab, nira, challenge, guide, invasionKey,
     exits:{gate:leaveToZone, forward:leaveToRoute, back:leaveBack} });
   FW.start();
+  holdScene(sceneLoad);
   const menu = fn => {
     const zone=g.zone;
     FW.destroy();
@@ -6965,9 +6967,16 @@ function arriveAtGate(to) {
   proceed();
 }
 
+/** FB6-T1 (EV3a): a border screen is shown only when its ground and occluders are decoded - until then the normal loading page stands in front of it. */
+function holdScene(load) {
+  if(!load)return;
+  g.sceneLoading=(g.sceneLoading||0)+1;
+  coverScene(g.zone,load).finally(()=>{g.sceneLoading--;if(!g.sceneLoading)g.onChange();});
+}
 function openDungeon() {
   if(!dungeonStatus(g)||g.battle||g.pendingRecovery)return;
   let destroy=null;
+  const sceneLoad=dungeonSceneLoad(g);
   modal('<div id="dungeon-root"></div>',d=>{
     destroy=mountDungeonView(d.querySelector('#dungeon-root'),g,{
       onGuide:()=>{destroy?.();destroy=null;runBossGuideStory('welcome',()=>openDungeon());},
@@ -7004,7 +7013,7 @@ function openDungeon() {
       },
       onArrival:to=>{destroy?.();destroy=null;arriveAtGate(to);},
       onLeave:()=>{destroy?.();destroy=null;if(g.leaveBorderDungeon())openFrontierWalk();},
-      isPaused:()=>pauseDlg.open||userPaused||autoPausePending,
+      isPaused:()=>pauseDlg.open||userPaused||autoPausePending||!!g.sceneLoading,
       onHud:function borderHud(action){
         if(action==='pause'){
           openPause(true);
@@ -7032,6 +7041,7 @@ function openDungeon() {
     const generation=dlgGen;
     const close=()=>{if(d.open&&generation===dlgGen)return;destroy?.();destroy=null;d.removeEventListener('close',close);};d.addEventListener('close',close);
   },'dungeon-dialog');
+  holdScene(sceneLoad);
 }
 function openHarbour() {
   if (!g.atHarbour() || g.battle) return;
@@ -9254,7 +9264,7 @@ g.onChange = () => {
   // "ได้พลังใหม่ · ตวาดข่มขู่" box pops up over the settings / cover (found 12 Nov 2569).  Notifications wait until startPlay().
   if (!started) return;
   if(g.mapTravel)return;
-  if (g.assetsLoading) return;
+  if (g.assetsLoading || g.sceneLoading) return;
   // Hold the world before story/boss handlers can show any art from the new branch.
   if (g.pendingZone) {
     const z = g.pendingZone;

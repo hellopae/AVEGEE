@@ -127,11 +127,15 @@ export function sceneryOpacity(piece,hero){
   return sceneryFaded(piece,hero) ? .4 : 1;
 }
 
+const sceneryDone=new WeakSet(),sceneryCount=new WeakMap();
+/** FB6-T1: pictures of a route decoded so far (for the loading page's bar); `ready` once the whole scene can be drawn. */
+export const routeSceneryProgress=scenery=>({ready:sceneryDone.has(scenery),done:sceneryCount.get(scenery)||0,total:scenery.tiles.length+scenery.layers.length+(scenery.detail?.length||0)});
 export function loadRouteScenery(scenery){
   if(loadedScenery.has(scenery))return loadedScenery.get(scenery);
+  sceneryCount.set(scenery,0);
   const {size:[width,height],tiles,layers,detail=[],treeUnit=1}=scenery;
   const load=piece=>{
-    const result=loadPiece(piece,width,height,treeUnit);
+    const result=loadPiece(piece,width,height,treeUnit).then(loaded=>{sceneryCount.set(scenery,sceneryCount.get(scenery)+1);return loaded;});
     if(!scenery.backdrop?.has(piece))return result;
     // Preserve the relative paint order of overlapping colour strips.
     return result.then(loaded=>{
@@ -141,6 +145,7 @@ export function loadRouteScenery(scenery){
   };
   const pending=Promise.all([Promise.all(tiles.map(load)),Promise.all(layers.map(load)),Promise.all(detail.map(load))])
     .then(([terrain,foreground,detail])=>prepareScenery({terrain:terrain.flat(),foreground:foreground.flat(),detail:detail.flat()},width,height))
+    .then(ready=>{sceneryDone.add(scenery);return ready;})
     .catch(error=>{loadedScenery.delete(scenery);throw error;});
   loadedScenery.set(scenery,pending);
   return pending;

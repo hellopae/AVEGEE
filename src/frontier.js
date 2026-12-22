@@ -110,13 +110,38 @@ function insidePoint() {
   return [rand(0.20, 0.80), rand(0.47, 0.70)];
 }
 
+// FB6-T1 (EV3a): one record per picture of the gate on show, so the loading page and the walk that follows share the same decoded images
+const pictures = new Map();
 function loadImg(src) {
+  const kept = pictures.get(src);
+  if (kept) return kept;
   const el = new Image();
-  const rec = { el, ok: false };
-  el.onload = () => { rec.ok = true; };
-  el.onerror = () => { rec.ok = false; };
+  const rec = { el, ok: false, done: null };
+  rec.done = new Promise((resolve, reject) => {
+    el.onload = () => { rec.ok = true; (el.decode?.() ?? Promise.resolve()).catch(() => {}).then(resolve); };
+    el.onerror = () => { rec.ok = false; pictures.delete(src); reject(new Error('image unavailable')); };
+  });
+  rec.done.catch(() => {});
+  pictures.set(src, rec);
   el.src = src;
   return rec;
+}
+/** What the zone gate needs before it may be shown: its ground and every occluder. `null` when all of it is decoded already, else a loader for the loading page. */
+export function frontierSceneLoad(zone, bg) {
+  const art = FRONTIER_COURTYARD_ART[zone];
+  const sources = () => {
+    const atlas = courtyardFor(zone)?.baked?.atlas;
+    return [art?.background || bg, ...(art?.foreground || []).map(piece => piece.src), ...(atlas ? [atlas] : [])];
+  };
+  for (const src of pictures.keys()) if (!sources().includes(src)) pictures.delete(src);   // only the gate on show is kept
+  const pending = prepareCourtyard(zone);
+  if (!pending && sources().every(src => pictures.get(src)?.ok)) return null;
+  return async progress => {
+    await prepareCourtyard(zone);
+    const list = sources();
+    let done = 0;
+    await Promise.all(list.map(src => loadImg(src).done.then(() => progress(++done, list.length))));
+  };
 }
 
 function label(ctx, text, x, y, size, color) {

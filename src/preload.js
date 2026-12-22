@@ -271,6 +271,26 @@ function gateZone(zone, outfit = zone, boot = null, show = null) {
 // (เดิมหน้าโหลดทำงานซ้อนสองชุด) · ตัวแรกเป็นเจ้าของ ตัวที่สองส่งต่อไปที่ตัวแรก
 const owner = globalThis.__avegeePreload;
 if (!owner) globalThis.__avegeePreload = { preloadZone: gateZone, prewarmZone: warmCritical };
+/** FB6-T1 (EV3a): a screen that is already mounted stays behind the loading page until `load(progress)` has its ground and occluders decoded, so everything appears together.
+ *  `progress(done, total)` fills the bar; a failed load offers the usual retry / enter-anyway choice. */
+export async function coverScene(zone, load) {
+  const el = screen(null), notes = rotateNotes(el, zone);
+  const progress = (done, total) => {
+    const percent = Math.round(100 * done / (total || 1));
+    el.querySelector('.bar i').style.width = `${percent}%`;
+    el.querySelector('.pct').textContent = `${percent}%`;
+  };
+  progress(0, 1);
+  try {
+    while (true) {
+      try { await load(progress); progress(1, 1); break; }
+      catch { if (!await choose(el, 'ยังโหลดฉากไม่สำเร็จ ตรวจการเชื่อมต่อแล้วลองใหม่ได้ครับ', notes)) break; }
+    }
+  } finally {
+    notes.stop();
+    el.close(); el.remove();
+  }
+}
 /** `show = { minMs }` keeps the loading page up for at least that long even when everything is cached (the ferry arrival) */
 export function preloadZone(zone, outfit = zone, boot = null, show = null) {
   return (owner?.preloadZone || gateZone)(zone, outfit, boot, show);
