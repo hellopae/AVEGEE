@@ -7,29 +7,30 @@ const [,,cols,rows]=baked.bounds;
 
 // Keep a stationary mob's central body out of the foreground. A moving mob
 // can pass behind it, but the player needs a visible target at the end.
-export function clearStand(x,y){
+export function clearStand(x,y,court=baked){
   const u=x*cols,v=y*rows;
-  return !baked.layers.some(p=>p.depth>=v&&p.y<v&&p.y+p.h>v-83&&p.x<u+18&&p.x+p.w>u-18);
+  return !court.layers.some(p=>p.depth>=v&&p.y<v&&p.y+p.h>v-83&&p.x<u+18&&p.x+p.w>u-18);
 }
 
-// Two sentries pace across the ends of the central fences. Keep the west
-// station and move the east one into the gap beside the red bush. The
-// whole beat, including vertical sway, must fit between the posts.
-export function placeSentries(crowd){
+// Original BP3 stations. Match before applying any overrides so spare
+// spawn points and guards in other rows keep their authored beats.
+const defaultSentries=[
+  {x:.21,y:.43,beat:12},{x:.80,y:.43,standX:1331,standY:419,beat:1}
+];
+export function placeSentries(crowd,court=baked){
+  const stations=court.sentries??defaultSentries;
   for(const en of crowd){
-    if(en.y!==.43)continue;
-    if(en.x===.21)en.sway.ax=12/cols;
-    if(en.x===.80){
-      en.x=1331/cols;
-      en.y=419/rows;
-      en.sway.ax=1/cols;
-    }
+    const station=stations.find(p=>p.x===en.x&&p.y===en.y);
+    if(!station)continue;
+    if(station.standX!=null)en.x=station.standX/cols;
+    if(station.standY!=null)en.y=station.standY/rows;
+    en.sway.ax=station.beat/cols;
   }
 }
 
-export function courtyardView(atlas){
-  const silhouette=heroSilhouette({heroCover:cover,walkMask:{cols,rows}});
-  const masks=baked.layers.map(p=>{
+export function courtyardView(atlas,court={baked,cover}){
+  const silhouette=heroSilhouette({heroCover:court.cover,walkMask:{cols,rows}});
+  const masks=court.baked.layers.map(p=>{
     const [u,v]=p.source;
     const whole={x:p.x,y:p.y,w:p.w,h:p.h,depth:p.depth/rows,u,v};
     if(!p.stripDepth)return whole;

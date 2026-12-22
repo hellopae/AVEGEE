@@ -32,7 +32,7 @@ import { walkDirection } from './walk-direction.js';
 import { walkStridePx, walkSlices, walkDrawDistance, WALK_GRACE_MS } from './walk-motion.js';
 import { courtyardLight, lightActor } from './route-blockout/courtyard-light.js';
 import { courtyardView, clearStand, placeSentries } from './route-blockout/courtyard-view.js';
-import { courtyardBlockout, frontierWalkable, frontierPath, frontierSegmentClear, frontierSnap, liveBlockers } from './frontier-navigation.js';
+import { prepareCourtyard, courtyardFor, frontierWalkable, frontierPath, frontierSegmentClear, frontierSnap, liveBlockers } from './frontier-navigation.js';
 import { FRONTIER_COURTYARD_ART, FRONTIER_COURTYARD_SIZE } from './frontier-courtyard-art.js';
 import { compareSceneryDepth, stripPiece, drawRouteTerrain } from './route-scenery.js';
 import {gpuLossEpoch} from './gpu-budget.js';
@@ -145,19 +145,37 @@ export function releasedFrontierBoss(g, { guide = false, invasion = false } = {}
 export const COURTYARD_ZOOM=Object.freeze([1.25,1.55]);
 
 export function makeFrontierWalk(cv, g, opts) {
+  const pending=prepareCourtyard(g.zone);
+  if(pending){
+    // Preserve the synchronous UI handle while loading. Closing a dialog
+    // during import must never attach a late animation loop or listeners.
+    const zone=g.zone;
+    let closed=false;
+    const handle={
+      nearId:()=>null,canTalkGuide:()=>false,canTalkChallenge:()=>false,
+      releasedBoss:()=>null,enemyCount:()=>0,getEnemy:()=>undefined,removeEnemy(){},
+      destroy(){closed=true;},
+      async start(){
+        await pending;
+        if(closed||g.zone!==zone||!opts.alive())return;
+        Object.assign(handle,makeFrontierWalk(cv,g,opts));
+        handle.start();
+      }
+    };
+    return handle;
+  }
   const {NIRA,GUARD} = frontierAnchors(g.zone);
   // kinds = ดัชนีของ MOB.kinds ที่ใช้ได้ในโซนนี้ (g.zoneDef().mobs — ui.js กรองมาให้แล้ว)
   const { bg, kinds, wave, alive, fab, nira, challenge, guide } = opts;
-  const blockout=g.zone==='th'&&courtyardBlockout;
-  const view=blockout?courtyardView(loadImg(blockout.atlas)):null;
-  // ?light=1 is the quiet version, ?light=2 the clear one (owner picks, 22 Dec).
+  const court=courtyardFor(g.zone),blockout=court?.baked;
+  const view=blockout?courtyardView(loadImg(blockout.atlas),court):null;
   const lighting=blockout&&new URLSearchParams(globalThis.location?.search).get('light')!=='0'?courtyardLight(blockout):null;   // ?light=0 = plain daylight
   const invasion = breachApproachActors(g.zone, opts.invasionKey);
   const sess = frontierSession(invasion.length ? `${g.zone}:${opts.invasionKey}` : g.zone);
   if (invasion.length) sess.enemies = invasion;
   // FB3-T5 (owner EV17): the rest of the army - drawn and in the way like the others, but not a fight target and not in the enemy count
   const crowd = invasion.length ? breachCrowdActors(g.zone, opts.invasionKey, (x, y) => frontierWalkable(g.zone, x, y)) : [];
-  if(view)placeSentries(crowd);
+  if(view)placeSentries(crowd,blockout);
   // Replay boss is an NPC: keep spawned enemy counts, drops and waves unchanged.
   const guideBoss=!invasion.length&&!HARBOR_ZONES.includes(g.zone)&&bossGuideWaiting(g)?CHALLENGE_STAND[g.zone]:null;   // T5'/2: in Zone 1 he waits at the harbor, not at the frontier gate
   // Zone 1's captain stays at the cave after the invasion, including after the guide farewell.
@@ -233,7 +251,7 @@ export function makeFrontierWalk(cv, g, opts) {
     const [ex, ey] = edgePoint();
     let [tx, ty] = insidePoint();
     // keep spawned enemies from stopping on top of the replay boss NPC
-    const free = (x,y) => frontierWalkable(g.zone,x,y) && (!view||clearStand(x,y)) && (!challengeBoss || Math.hypot((x-challengeBoss.x)/.09,(y-challengeBoss.y)/.07) > 1);
+    const free = (x,y) => frontierWalkable(g.zone,x,y) && (!view||clearStand(x,y,blockout)) && (!challengeBoss || Math.hypot((x-challengeBoss.x)/.09,(y-challengeBoss.y)/.07) > 1);
     for (let tries=0; tries<50 && !free(tx,ty); tries++) [tx,ty]=insidePoint();
     if (!free(tx,ty)) return;
     sess.enemies.push({ id: sess.nextId++, kindIdx, x: ex, y: ey, tx, ty, arrived: false, level: wave });
@@ -428,7 +446,7 @@ export function makeFrontierWalk(cv, g, opts) {
     const U = unit();
     const reduced = !!reducedMotion?.matches, r = FRONTIER_EXIT_TRIGGER;
     const light=loaded&&lighting;
-    if(light)light.draw(base,box,t,reduced);
+    if(light)light.draw(base,box,t,reduced,false,layers?.veil);
     const markerScale=layers?Math.min(1,dpr)/dpr:1;
     base.setTransform(1,0,0,1,0,0);
     for (const {point:[x,y], dir, status} of exits) {

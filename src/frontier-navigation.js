@@ -1,12 +1,30 @@
 import { FRONTIER_NAV_SOURCE } from './frontier-navigation-source.js';
 import { FRONTIER_COURTYARD_NAV } from './frontier-courtyard-nav.js';
 import { FRONTIER_COURTYARD_SIZE } from './frontier-courtyard-art.js';
-import {baked} from './route-blockout/courtyard-baked.js';
+import {baked,cover} from './route-blockout/courtyard-baked.js';
 
-export const courtyardBlockout = new URLSearchParams(globalThis.location?.search).get('blockout')==='0' ? null : baked;   // on by default (owner OK 22 Dec) · ?blockout=0 = the old courtyard
-const preview = zone => zone==='th' && courtyardBlockout;
+const mode=new URLSearchParams(globalThis.location?.search).get('blockout');
+export const courtyardBlockout=mode==='0'?null:baked;
+const courts=new Map();
+if(courtyardBlockout) courts.set('th',{baked,cover});
+export const courtyardFor=zone=>courts.get(zone);
+const preview=zone=>courts.get(zone)?.baked;
+
+// Keep the synchronous navigation calls on a single floor for the entire
+// session. Only entering the preview court requests its scanlines and masks.
+export function prepareCourtyard(zone){
+ if(zone!=='asia'||mode!=='1'||courts.has(zone))return null;
+ return import('./route-blockout/courtyard-asia-baked.js').then(data=>{
+  courts.set(zone,data);
+  caches.delete(zone);
+ },error=>{
+  // A stale preview URL must not prevent travel through the legacy gate.
+  console.warn('Courtyard preview unavailable',zone,error);
+  courts.set(zone,null);
+ });
+}
 const [cols,rows]=FRONTIER_COURTYARD_SIZE;
-function onFloor(x,right,y){
+function onFloor(baked,x,right,y){
  const spans=baked.spans[y];
  if(spans)for(let i=0;i<spans.length;i+=2)if(x>=spans[i]&&right<spans[i+1])return true;
  return false;
@@ -29,7 +47,8 @@ export const liveBlockers=(blk,from)=>(blk||[]).filter(b=>!inBlocker(from[0],fro
 export function frontierWalkable(zone,x,y,blk) {
  const nav=FRONTIER_NAV[zone] || FRONTIER_NAV.th;
  if(blk?.length && blk.some(b=>inBlocker(x,y,b))) return false;
- if(preview(zone))return onFloor(x*cols,x*cols,Math.floor(y*rows));
+ const court=preview(zone);
+ if(court)return onFloor(court,x*cols,x*cols,Math.floor(y*rows));
  return inPolygon(x,y,nav.outer) && !nav.holes.some(p=>inPolygon(x,y,p));
 }
 const SIZE=100;
@@ -69,7 +88,8 @@ function snapFromCell(zone,[x,y],blk,cell) {
  return best;
 }
 export function frontierSegmentClear(zone,a,b,blk) {
- if(preview(zone)){
+ const court=preview(zone);
+ if(court){
   // Check the full x interval crossed in each scanline, including the
   // endpoints. A subpixel step past a steep corner can touch two rows.
   const [lo,hi]=a[1]<=b[1]?[a,b]:[b,a];
@@ -77,7 +97,7 @@ export function frontierSegmentClear(zone,a,b,blk) {
   let x=lo[0]*cols;
   for(let row=Math.floor(top);row<=Math.floor(bottom);row++){
    const end=row+1>=bottom?hi[0]*cols:cols*(lo[0]+(hi[0]-lo[0])*(row+1-top)/(bottom-top));
-   if(!onFloor(Math.min(x,end),Math.max(x,end),row))return false;
+   if(!onFloor(court,Math.min(x,end),Math.max(x,end),row))return false;
    x=end;
   }
   if(!blk?.length)return true;
