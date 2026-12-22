@@ -1,4 +1,4 @@
-"""Bake th:asia (default) or --courtyard [asia] or --town [asia] or --rooms with Python 3, Pillow and Node. Run from the repo root."""
+"""Bake --route th:asia (default) or --route asia:west or --courtyard [asia] or --town [asia] or --rooms with Python 3, Pillow and Node. Run from the repo root."""
 import argparse
 import json
 import math
@@ -12,7 +12,25 @@ DEST = Path("img/frontier-route")
 MODULE = Path("src/route-blockout/baked.js")
 
 
-def read_scene(courtyard=False):
+def read_scene(courtyard=False, route="th:asia"):
+    if route == "asia:west":
+        return json.loads(subprocess.check_output(["node", "--input-type=module", "-e", """
+            import {asiaWest} from './src/route-blockout/asia-west.js';
+            import {mesh} from './src/route-blockout/mesh.js';
+            import {BORDER23_LAYOUT} from './src/frontier-layout-asia-west.js';
+            const {bounds,foot,backdrop}=asiaWest;
+            const {tiles,layers}=BORDER23_LAYOUT.scenery;
+            // Existing tree and stone alpha also counts towards the silhouette.
+            const retained=layers.filter(p=>p.x<bounds[2]*3&&
+                !backdrop.some(id=>p.src.endsWith('/'+id+'.webp'))).map(p=>({
+                src:p.src,x:Math.round(p.x/3),y:Math.round(p.y/3),
+                w:Math.round(p.w/3),h:Math.round(p.h/3),depth:p.depth/3,
+                stripDepth:p.stripDepth&&{unit:p.stripDepth.unit/3,depths:p.stripDepth.depths.map(d=>d/3)}
+            }));
+            console.log(JSON.stringify({route:'asia:west',foot,tiles,
+                patches:[{name:'west',bounds,backdrop,retained,...mesh(asiaWest)}]}));
+        """]))
+
     if courtyard:
         return json.loads(subprocess.check_output(["node", "--input-type=module", "-e", """
             const zone=process.argv[1];
@@ -107,7 +125,7 @@ def cover_rows(patches, walk, body, atlas):
     for patch in patches:
         for layer in patch["layers"] + patch.get("retained", []):
             x, y, w, h = (layer[k] for k in ("x", "y", "w", "h"))
-            if atlas:
+            if atlas and "source" in layer:
                 u, v = layer["source"]
                 alpha = atlas.crop((u, v, u+w, v+h))
             else:
@@ -147,6 +165,9 @@ def bake(scene):
     courtyard = scene["patches"][0]["name"] == "courtyard"
     asia = scene.get("zone") == "asia"
     module = MODULE.with_name("courtyard-asia-baked.js" if asia else "courtyard-baked.js") if courtyard else MODULE
+    border23 = scene.get("route") == "asia:west"
+    if border23:
+        module = MODULE.with_name("asia-west-baked.js")
     patches = scene["patches"]
     ids = [obj["id"] for p in patches for obj in p["solids"]]
     if len(ids) != len(set(ids)):
@@ -158,6 +179,12 @@ def bake(scene):
     art = Image.new("RGB", tuple(v*scale for v in size))
     for tile in scene["tiles"]:
         x, y = tile["x"], tile["y"]
+        if border23:
+            # V5 tiles are already in source pixels, including their origins.
+            if x < art.width and y < art.height:
+                with Image.open(tile["src"]) as image:
+                    art.paste(image, (x, y))
+            continue
         if x >= right or y >= bottom or x+tile["w"] <= left or y+tile["h"] <= top:
             continue
         with Image.open(tile["src"]) as image:
@@ -186,7 +213,7 @@ def bake(scene):
 
     # The courtyard paint already exists on the background. Pack just the
     # alpha masks in one texture to clip actors without resampling the scene.
-    atlas = Image.new("L", size) if courtyard else None
+    atlas = Image.new("L", size) if courtyard or border23 else None
     if asia:
         # Restrict crown sheets to the leaf clusters. Keep the branch profiles
         # separate: dark bark and gaps between leaves need opposite treatment.
@@ -207,7 +234,17 @@ def bake(scene):
             alpha.paste(cropped, box)
         if asia and obj["id"].endswith("-leaves"):
             alpha = ImageChops.darker(alpha, leaves)
-        if not courtyard:
+        if border23 and obj.get("flameTop"):
+            edge = round(obj["flameTop"]*scale)
+            x0, y0, x1, _ = alpha.getbbox()
+            box = (x0, y0, x1, edge)
+            red, green, blue = art.crop(box).split()
+            warm = ImageChops.subtract(red, blue).point(lambda d: 255 if d > 90 else 0)
+            core = green.point(lambda g: 255 if g > 210 else 0)
+            flame = ImageChops.darker(red.point(lambda r: 255 if r >= 225 else 0),
+                                      ImageChops.lighter(warm, core))
+            alpha.paste(ImageChops.darker(alpha.crop(box), flame), box)
+        elif not courtyard and not border23:
             trim_silhouette(obj, alpha, art, top, scale)
         # Integral world bounds keep crop and strip coordinates on the same grid.
         x0, y0, x1, y1 = alpha.getbbox()
@@ -223,7 +260,10 @@ def bake(scene):
                 larger.paste(atlas)
                 atlas = larger
             assert w <= atlas.width
-            atlas.paste(alpha.crop(box), (u, v))
+            mask = alpha.crop(box)
+            if border23:
+                mask = mask.resize((w, h), Image.Resampling.BOX)
+            atlas.paste(mask, (u, v))
             layer["source"] = [u, v]
             u += w+1
             shelf = max(shelf, h)
@@ -253,6 +293,8 @@ def bake(scene):
         name = patch["name"]
         dest = DEST / ("bp1" if name == "bp1" else
                        "bp2a" if name in ("gate", "west", "pool", "north") else "bp2b")
+        if border23:
+            dest = DEST / "b23a"
         if courtyard:
             dest = Path(scene["tiles"][0]["src"]).parent
         dest.mkdir(exist_ok=True)
@@ -261,7 +303,7 @@ def bake(scene):
                            for obj in patch.pop("solids") if not obj.get("structureOnly")]
 
     if atlas:
-        path = dest / ("zg2.webp" if asia else "bp3.webp")
+        path = dest / ("mask.webp" if border23 else "zg2.webp" if asia else "bp3.webp")
         patch["atlas"] = path.as_posix()
         image = Image.new("RGBA", (atlas.width, v+shelf))
         image.putalpha(atlas.crop((0, 0, *image.size)))
@@ -270,10 +312,15 @@ def bake(scene):
     command = "scripts/build-route-blockout.py" + (" --courtyard" if courtyard else "")
     if asia:
         command += " asia"
+    if border23:
+        command += " --route asia:west"
+    coverage = cover_rows(patches, walk, body, atlas)
+    if border23:
+        patch.pop("retained")
     module.write_text(f"// Generated by {command}\nexport const patches = " +
                       json.dumps(patches, separators=(",", ":")) +
                       ";\nexport const baked = patches[0];\nexport const cover = " +
-                      json.dumps(cover_rows(patches, walk, body, atlas), separators=(",", ":")) + ";\n")
+                      json.dumps(coverage, separators=(",", ":")) + ";\n")
 
 
 def floor_bands(scene):
@@ -391,13 +438,15 @@ def bake_town(zone):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--courtyard", nargs="?", const="th", choices=("th", "asia"))
-    parser.add_argument("--town", nargs="?", const="th", choices=("th", "asia"))
-    parser.add_argument("--rooms", action="store_true")
+    target = parser.add_mutually_exclusive_group()
+    target.add_argument("--route", default="th:asia", choices=("th:asia", "asia:west"))
+    target.add_argument("--courtyard", nargs="?", const="th", choices=("th", "asia"))
+    target.add_argument("--town", nargs="?", const="th", choices=("th", "asia"))
+    target.add_argument("--rooms", action="store_true")
     args = parser.parse_args()
     if args.rooms:
         bake_rooms()
     elif args.town:
         bake_town(args.town)
     else:
-        bake(read_scene(args.courtyard))
+        bake(read_scene(args.courtyard, args.route))

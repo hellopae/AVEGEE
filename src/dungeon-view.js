@@ -30,7 +30,24 @@ import {gpuLossEpoch} from './gpu-budget.js';
 // M2 R1: trails, checkpoint vertices, pads and boss caves are rows of ROUTE_GEOMETRY (route-geometry.js); a route whose row is
 // not enabled keeps the original vertical corridor.
 const border12=junctionLayout(routeRow('th:asia'),globalThis.location?.search);
-const viewLayout=id=>id==='th:asia'?border12:routeRow(id);
+const preview23=new URLSearchParams(globalThis.location?.search).get('blockout')==='1';
+let border23,pending23;
+const viewLayout=id=>id==='th:asia'?border12:id==='asia:west'&&border23?border23:routeRow(id);
+
+// A mount must use a single floor from the initial save snap onwards.
+// Decode first so a failed preview always falls back to the complete old route.
+export function prepareDungeonRoute(id){
+  if(id!=='asia:west'||!preview23||border23)return null;
+  return pending23??=import('./route-blockout/asia-west-view.js').then(async ({prepareWest})=>{
+    const {layout,nav}=await prepareWest(routeRow(id),dungeonNavigation(id));
+    border23=layout;
+    navigationCache.set(id,nav);
+    for(const key of roamShapeCache.keys())if(key.startsWith(id+':'))roamShapeCache.delete(key);
+  }).catch(error=>{
+    pending23=null;
+    console.warn('Unable to load asia:west preview',error);
+  });
+}
 export const DUNGEON_CORRIDOR=routeRow('th:asia').corridor;
 
 export function drawDungeonEnemyWalk(ctx,key,x,y,h,animationTime,dx,dy,reducedMotion) {
@@ -336,7 +353,8 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
   let joystick=null,pointerStart=null,pinching=false;
   const flow=routeLayout.ambient.flowUrl?createRouteFlow(routeLayout.ambient.flowUrl):null;
   let scenery=null,sceneryFailed=false;
-  const silhouette=routeLayout.heroCover?heroSilhouette(routeLayout):null;
+  const masks=routeLayout.actorMasks?.();
+  const silhouette=routeLayout.heroCover?heroSilhouette(routeLayout):masks?.silhouette;
   const miniGround=document.createElement('canvas');miniGround.width=180;miniGround.height=110;
   let miniSource=null,miniEpoch=-1;
   const keys=new Set(),handlers=[];
@@ -347,7 +365,8 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
   const limit=()=>{const s=dungeonStatus(g);return s?.ready||s?.checkpoint>=points.length?1:points[s?.checkpoint||0]-DUNGEON_GATE_GAP;};
   const saved=g.zoneTravel.active.position;
   position=dungeonSnap(saved?[saved.x,saved.y]:point(0),routeId,limit());
-  let trailProgress=nav.progress(position);
+  const weatherProgress=routeLayout.weatherProgress??nav.progress;
+  let trailProgress=weatherProgress(position);
   // Q4-1: remount (after a battle, a menu, a reload) must not stack Nira on Yama; she stands at her normal walking gap.
   follower=dungeonFollowerRest(position,routeId,limit());trail=[[...follower]];
   guidePosition=g.zoneTravel.active.guidePosition?[g.zoneTravel.active.guidePosition.x,g.zoneTravel.active.guidePosition.y]:[position[0]+.04,position[1]+.014];
@@ -414,7 +433,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     const f=reduced.matches?1:1-Math.exp(-dt/FRONTIER_CINEMATIC.smoothingMs);cam.x+=(base.x-cam.x)*f;cam.y+=(base.y-cam.y)*f;cam.scale+=(base.scale-cam.scale)*f;
     settledScale=Math.abs(base.scale-cam.scale)<.001;
     if(settledScale)cam.scale=base.scale;
-    trailProgress+=(nav.progress(position)-trailProgress)*f;
+    trailProgress+=(weatherProgress(position)-trailProgress)*f;
   }
   const screenPoint=p=>{const w=world();return [cam.x+p[0]*w.w*cam.scale,cam.y+p[1]*w.h*cam.scale];};
   // The cave talk button exists only while the boss is really drawn there (no invisible hit spot).
@@ -570,7 +589,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
       const floor=(x,y)=>nav.walkable([x/w.w,y/w.h]);
       const snow=updateSnowTracks(root,[{id:'you',x:position[0]*w.w,y:position[1]*w.h},{id:'nira',x:follower[0]*w.w,y:follower[1]*w.h}],t,{active:!reduced.matches,paused:isPaused(),validAt:floor});
       ctx.save();ctx.translate(cam.x,cam.y);ctx.scale(cam.scale,cam.scale);
-      drawSnowGround(ctx,w.w,w.h,{validAt:floor,strength:.3*snowStrength});
+      drawSnowGround(ctx,w.w,w.h,{validAt:routeLayout.snowFloor??floor,strength:.3*snowStrength});
       if(!reduced.matches)drawSnowTracks(ctx,snow,snowStrength);
       ctx.restore();
     }else updateSnowTracks(root,[],t,{active:false});
@@ -651,6 +670,16 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     actors.sort((a,b)=>compareSceneryDepth(a.p[1],b.p[1],a.isForeground,b.isForeground));
     const overlay=scenery&&silhouette?.(hero,t);
     if(overlay)actors.push({p:hero,kind:'yama',overlay});
+    // Use the same isolated alpha clipping as the courtyard. No second
+    // terrain pass, and the outline stays above all foreground pieces.
+    if(masks&&scenery){
+      let slot=0;
+      for(const a of actors){
+        if(a.isForeground||a.overlay)continue;
+        const h=frontierActorHeight(a.kind,cam.scale,routeId)*(a.enemy?.boss?1.75:1.15);
+        a.clipped=masks.clip(a.p,h,c=>paintActor(c,a),mapRect,!!layers,slot++);
+      }
+    }
     if(layers){
       const screenBounds=(x0,y0,x1,y1,pad=2)=>[
         cam.x+x0*mapRect.w-pad,cam.y+y0*mapRect.h-pad,cam.x+x1*mapRect.w+pad,cam.y+y1*mapRect.h+pad,
@@ -678,12 +707,14 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
             paint:ctx=>paintActor(ctx,a)};
         }
         const maxHeight=h*(a.enemy?.boss?1.75:a.kind==='yama'||a.kind==='nira'?1:1.15);
-        return {bounds:frontierSpriteBounds(...p,maxHeight),paint:ctx=>paintDepthItem(ctx,a)};
+        const bounds=frontierSpriteBounds(...p,maxHeight);
+        if(a.clipped)return {bounds,isolated:true,paint:a.clipped};
+        return {bounds,paint:ctx=>paintDepthItem(ctx,a)};
       });
       layers.depth(items,mapRect);
     }else{
       ctx.imageSmoothingQuality='high';
-      for(const actor of actors)paintDepthItem(ctx,actor);
+      for(const actor of actors)if(actor.clipped)actor.clipped(ctx);else paintDepthItem(ctx,actor);
       ctx.imageSmoothingQuality='low';
     }
     const weather=layers?layers.weather():ctx;
@@ -924,5 +955,13 @@ function mountLegacyDungeonView(container,g,{onEncounter=()=>{},onArrival=()=>{}
 }
 
 export function mountDungeonView(container,g,options={}) {
-  return isWildernessRoute(dungeonStatus(g)?.route.id)?mountWildernessView(container,g,options):mountLegacyDungeonView(container,g,options);
+  const id=dungeonStatus(g)?.route.id;
+  if(!isWildernessRoute(id))return mountLegacyDungeonView(container,g,options);
+  const pending=prepareDungeonRoute(id);
+  if(!pending)return mountWildernessView(container,g,options);
+  let cancelled=false,destroy;
+  pending.then(()=>{
+    if(!cancelled&&dungeonStatus(g)?.route.id===id)destroy=mountWildernessView(container,g,options);
+  });
+  return ()=>{cancelled=true;destroy?.();};
 }
