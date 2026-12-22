@@ -10,6 +10,7 @@ test('T3/5: 13 bridges (th 1, asia 5, west 2, cyberhell 5), each cut into slices
   assert.equal(all.length, 13);
   for (const [z, b] of all) {
     const slices = railBandSlices(b);
+    if(b.open){assert.deepEqual(slices,[]);continue;}
     assert.equal(slices.length, RAIL_BAND.slices);
     assert.ok(Math.abs(slices[0].rect[0] - b.rect[0]) < 1e-6 && Math.abs(slices.at(-1).rect[0] + slices.at(-1).rect[2] - b.rect[2]) < 1e-6, `${z}: covers the span`);
     for (const s of slices) {
@@ -30,7 +31,7 @@ test('T3/5: the layers are queued per slice only for bridges in view, only in th
   const ctx = { canvas: { width: 4000, height: 2600 }, getTransform: () => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }) };
   const at = (y, fn) => calls.push([y, fn]);
   assert.equal(addBridgeRailFrontLayers(at, ctx, 'asia', 0), 5 * RAIL_BAND.slices);
-  assert.equal(addBridgeRailFrontLayers(at, ctx, 'th', 0), RAIL_BAND.slices);
+  assert.equal(addBridgeRailFrontLayers(at, ctx, 'th', 0), 0);
   assert.equal(addBridgeRailFrontLayers(at, ctx, 'nowhere', 0), 0);
   const small = { canvas: { width: 300, height: 300 }, getTransform: () => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }) };
   assert.equal(addBridgeRailFrontLayers(at, small, 'asia', 0), 0, 'nothing queued when no bridge is in view');

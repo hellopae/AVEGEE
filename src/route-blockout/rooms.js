@@ -33,6 +33,9 @@ const krata={
     box('furnaces',152,248,154,752,233),
     box('west-post',147,83,243,116,262), pillar('west-end',42,287,14,144),
     pillar('west-finial',157,225,11,40), pillar('east-finial',830,225,11,40),
+    // The thin foreground post is just left of the jars at (60,340).
+    // Close the notch on both sides down to the diagonal front rail.
+    box('west-pocket',1,34,300,83,365),
     block('jars',40,[[57,315],[78,306],[111,305],[139,314],[140,329],[113,339],[62,339]]),
     block('forge',91,[[723,329],[732,315],[855,309],[855,375],[766,380]]),
     block('shed',225,[[847,306],[863,261],[996,260],[997,402],[860,402],[841,383]]),
