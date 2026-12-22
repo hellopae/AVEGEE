@@ -2977,6 +2977,13 @@ const API = {
     let waiting = false;
     const R = 16;
     for (const st of this.stations) {
+      // A standing facade (including fire) uses its full traced base.
+      // Scaffolding is open paving and requires no legacy door hole.
+      if(plans){
+        if(st.build)continue;
+        const plan=stationPlan(st.def);
+        if(plan){plans.push(plan);continue;}
+      }
       const r = st.build || geometryOnly ? null : footOf(st.def);
       // ช่องยืนของผู้คุมต้อง "ทะลุออกได้" ด้วย ไม่ใช่เป็นหลุมกลางอาคาร
       // (เจ้าของเจอ 10 ก.ย. 2569: รีเฟรชแล้วตัวละครไปโผล่ในศาลาน้ำชา แล้วเดินออกไม่ได้เลย)
@@ -2984,13 +2991,6 @@ const API = {
       const bottom = Math.max(st.def.y + R, r ? r[3] + 26 : st.def.y + R);
       holes.push([st.def.x - R, st.def.y - R, st.def.x + R, bottom]);
       if (st.build) continue;                     // ยังเป็นนั่งร้าน เดินผ่านได้อยู่
-      // Burned buildings still show their standing facade. The north
-      // half of Tarang remains on the legacy map, even when completed.
-      const plan=plans&&stationPlan(st.def);
-      if(plan){
-        plans.push(plan);
-        if(st.def.k!=='tarang')continue;
-      }
       // H2: ตัวอาคารทั้งหลังเหยียบไม่ได้ (เงาจริงของสไปรท์ ไม่ใช่แค่แถบฐาน) — ดู art.blockRectsOf
       const blk = r ? blockRectsOf(st.def) : null;
       if (blk && blk.length) {
@@ -2999,7 +2999,7 @@ const API = {
         if (isTownZone(this.zone)) {
           const top = Math.min(...blk.map(b => b[1])), bot = Math.max(...blk.map(b => b[3])), cut = top + (bot - top) * .6;
           for (const b of blk) if (b[3] > cut){
-            const y1=Math.max(b[1],cut),y2=plan?Math.min(440,b[3]):b[3];
+            const y1=Math.max(b[1],cut),y2=b[3];
             if(y2>=y1)rects.push([b[0],y1,b[2],y2]);
           }
         } else rects.push(...blk);
@@ -3010,7 +3010,7 @@ const API = {
     if (isTownZone(this.zone)) {
       const lists = [];
       for (const def of STATIONS) {
-        if (def.k === 'frontier') continue;
+        if (plans || def.k === 'frontier') continue;
         const st = this.stations.find(s => s.def.k === def.k);
         if (st && !st.build) continue;
         const blk = geometryOnly ? null : blockRectsOf(def);

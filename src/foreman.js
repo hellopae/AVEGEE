@@ -12,7 +12,7 @@ import { MERCHANT, BAL } from './data.js';
 import { t } from './i18n.js';
 import { actorStanding } from './actor-recovery.js';
 import { canteenBuilt, canteenPoint, kitchenSpot, mealRecipients, mealRecipient, needsMeal, feedActor, deliverMeal, foodAvailable } from './canteen.js';
-import { zoneWorkers, workerStandbyPoint, workerHeading } from './workers.js';
+import { zoneWorkers, workerStandbyPoint, workerHeading, stationWorkPoint } from './workers.js';
 
 export const FOREMAN = Object.freeze({
   k:'dam', workMs:1800,                 // standing time at the thorn / shard station and at the merchant (same as a worker: workers.js gather)
@@ -175,7 +175,7 @@ export function advanceForeman(g, c, dt) {
   // gather: collect at the station -> carry to the merchant -> sell
   const collecting = job.phase === 'collect';
   const st = collecting ? gatherStation(g, job.material) : null;
-  const goal = collecting ? nearestWalk(st.def.x - 34, st.def.y + 36) : nearestWalk(MERCHANT.x, MERCHANT.y);
+  const goal = collecting ? stationWorkPoint(g, st.def, -34) : nearestWalk(MERCHANT.x, MERCHANT.y);
   if (walk(c, goal, dt)) {
     c.fmWork = true; c.fmFail = 0; job.worked = (job.worked || 0) + Math.min(dt, 120);
     if (job.worked >= FOREMAN.workMs) {

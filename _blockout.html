@@ -44,9 +44,9 @@ const names={bp1:'ทางแยกสะพาน',gate:'ประตูนร
 for(const name of Object.keys(regions))$('region').add(new Option(names[name]||name,name));
 const name=new URLSearchParams(location.search).get('region');
 $('region').add(new Option('ลานประตูโซน 1','courtyard'));
-$('region').add(new Option('เมืองโซน 1 · ส่วนกลาง','town'));
+$('region').add(new Option('เมืองโซน 1','town'));
 const city=name==='town'?(await import('./src/route-blockout/town-viewer.js')).townViewer():null;
-if(city)document.title=document.querySelector('h1').textContent='เมืองโซน 1 · โครงส่วนกลาง';
+if(city)document.title=document.querySelector('h1').textContent='เมืองโซน 1 · โครง 3D';
 const court=name==='courtyard';
 if(court)document.title=document.querySelector('h1').textContent='ลานประตูโซน 1 · โครง 3D';
 const patches=city?[city.patch]:court?courtPatches:routePatches;

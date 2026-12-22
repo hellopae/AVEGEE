@@ -113,11 +113,20 @@ const OWNER_BLOCK_BOX = Object.fromEntries(Object.entries(TOWN_OWNER_BLOCKS).map
 export const townOwnerBlocked = (x,y,zone=appliedZone) => !!OWNER_BLOCK_BOX[zone]?.some(b=>x>=b.x1&&x<=b.x2&&y>=b.y1&&y<=b.y2&&townInPolygon(x,y,b.poly));
 const floorAt = (x,y,preview) => {
   if(!(x>=0&&y>=0&&x<TOWN_SIZE.w&&y<TOWN_SIZE.h))return false;
+  if(preview&&appliedZone==='th'){
+    // The projected spans include both curbs. A legacy deck override
+    // would reopen the ice posts, or even an owner exclusion.
+    if(townOwnerBlocked(x,y))return false;
+    if(Math.abs(x-TOWN_DAIS.x)<=TOWN_DAIS.w/2&&y<=TOWN_DAIS.y&&y>=TOWN_DAIS.y-TOWN_DAIS.w*2/3){
+      if(daisBlocks(x,y,appliedZone,TOWN_DAIS))return false;
+      if(daisFloorAt(x,y,appliedZone,TOWN_DAIS))return true;
+    }
+    return paved(x,y);
+  }
   { const deck=bridgeSurface(appliedZone,x,y); if(deck>=0)return deck===1; }
   if(townOwnerBlocked(x,y))return false;   // F13: a bridge is a narrow deck strip; rails / beams are not floor (town-bridge-rails.js)
   if(daisBlocks(x,y,appliedZone,TOWN_DAIS))return false;
   if(daisFloorAt(x,y,appliedZone,TOWN_DAIS))return true;
-  if(preview&&appliedZone==='th'&&central(x,y))return paved(x,y);
   // An owner-complete floor must never be reopened by legacy door/UI pads.
   if(ownerFloorOnly)return mask[((y/TOWN_WALK_CELL)|0)*TOWN_WALK_COLS+((x/TOWN_WALK_CELL)|0)]===1;
   // Keep feet on the pier top; edge tolerance must never open its front face or water.
@@ -243,20 +252,35 @@ export function townInPolygon(x,y,points) {
 }
 // N3-MP6: the owner's walk mask has every building's silhouette left blocked, also where nothing is built yet (the empty plot was a wall).  game.syncBlocks hands in the cells of the plots
 // that are still empty (or only scaffolding): they count as floor until the building stands (src/slot-open.js decides which cells).
-let slotOpen=null,standing=[];
+// Broad phase only. Keep fractional line samples exact, including diagonals
+// that graze a corner. Rebuild on zone/plan changes, never per path.
+let slotOpen=null,centralBases=[],nearby=[];
+const bucketColumns=TOWN_SIZE.w/64;
+function indexBases(plans){
+  nearby=[];
+  function add(item,left,top,right,bottom){
+    for(let row=top>>6;row<=bottom>>6;row++)for(let col=left>>6;col<=right>>6;col++)
+      (nearby[row*bucketColumns+col]??=[]).push(item);
+  }
+  for(const p of TOWN_PROP_COLLIDERS)add(p,...p.bounds);
+  for(const b of [...centralBases,...plans])add(b,b.left-4,b.top-2,b.right+4,b.bottom+2);
+}
 export function setTownSlotOpen(cells,plans=[]){
   slotOpen=cells&&cells.size?cells:null;
-  standing=plans;
+  if(townPreview&&appliedZone==='th')indexBases(plans);
 }
 export const townSlotOpenAt=(x,y)=>!!slotOpen&&slotOpen.has(((y/TOWN_WALK_CELL)|0)*TOWN_WALK_COLS+((x/TOWN_WALK_CELL)|0));
-let centralBases=[];
 export function townContains(x,y) {
   if(!Number.isFinite(x)||!Number.isFinite(y))return false;
   // The projected paving includes vacant plots. Never let a coarse open
   // slot cell override an owner exclusion, a cliff or a structural base.
   if(townPreview&&appliedZone==='th'&&central(x,y)){
-    return townFloorAt(x,y)&&!townPropBlocks(x,y)&&!centralBases.some(b=>touchesBase(b,x,y))
-      &&!standing.some(b=>touchesBase(b,x,y));
+    if(!townFloorAt(x,y))return false;
+    const list=nearby[(y>>6)*bucketColumns+(x>>6)];
+    if(list)for(const b of list){
+      if(b.polygon?touchesBase(b,x,y):((x-b.x)/b.rx)**2+((y-b.y)/b.ry)**2<=1)return false;
+    }
+    return true;
   }
   if(!townFloorAt(x,y)&&!townSlotOpenAt(x,y))return false;
   return !TOWN_HOUSES.some(r=>townInRect(x,y,r))&&!townPropBlocks(x,y);
@@ -381,7 +405,12 @@ export function applyTownZoneLayout(zone, table = TOWN_ZONE_LAYOUT, force = fals
   if(townPreview&&zone==='th'){
     // Dam stood below the coping. Keep his x beside the canteen.
     TOWN_CREW.dam[1]=683;
-    // Standing pads in the two rear alleys, clear of the masonry.
+    // Nearest integer pads reached exactly from the dais, with or without
+    // the facade. Retain the old interaction pads for the painted shadows.
+    for(const [key,sx,sy] of [
+      ['krata',470,463],['dab',461,951],['ngiw',557,1402],['lokan',3534,428],
+      ['lan',3237,809],['krajok',3479,1410],['sawan',2536,328],
+    ])Object.assign(TOWN_STATION_SITES[key],{sx,sy});
     TOWN_STATION_SITES.tarang.sy=456;
     TOWN_STATION_SITES.tea.sy=1322;
     TOWN_STATION_SITES.sala.sy=1310;
@@ -389,12 +418,27 @@ export function applyTownZoneLayout(zone, table = TOWN_ZONE_LAYOUT, force = fals
   // houses / props: lists keep their identity
   const houses = (L.houses || BASE.houses).map(h => ({...h, h:h.w*HOUSE_RATIO[h.key]}));
   TOWN_HOUSE_SITES.splice(0, TOWN_HOUSE_SITES.length, ...houses);
-  if(townPreview){standing=[];centralBases=zone==='th'?fixedBases(houses):[];}
   TOWN_HOUSES.splice(0, TOWN_HOUSES.length, ...TOWN_HOUSE_SITES.filter((_,i)=>i!==3).map(houseRect));
   TOWN_PROP_SITES.splice(0, TOWN_PROP_SITES.length, ...(L.props || BASE.props).map(p => ({...p})));
-  TOWN_PROP_COLLIDERS.splice(0, TOWN_PROP_COLLIDERS.length, ...TOWN_PROP_SITES.map(propCollider));
+  TOWN_PROP_COLLIDERS.splice(0,TOWN_PROP_COLLIDERS.length,...TOWN_PROP_SITES.map(p=>{
+    // prop-rock-v1 is a square with transparent padding. Its lowest
+    // opaque row is 1083/1254. Keep the image and its cast shadow fixed.
+    if(townPreview&&zone==='th'&&p.kind==='rock')
+      return propCollider({...p,y:p.y-p.w*.248,rx:p.w*.39,ry:p.w*.12});
+    return propCollider(p);
+  }));
+  if(townPreview&&zone==='th'){
+    centralBases=fixedBases(houses);
+    indexBases([]);
+  }
   interactionPads.splice(0, interactionPads.length,
     ...[...Object.values(TOWN_STATION_SITES), ...Object.values(TOWN_SPOTS)].filter(s => typeof s.x === 'number'));
+  if(townPreview&&zone==='th'){
+    // The old service point is below the lip, west of the bank stair.
+    const site=TOWN_STATION_SITES.ngiw;
+    interactionPads[interactionPads.indexOf(site)]={...site};
+    Object.assign(site,{x:561,y:1530});
+  }
   for (const fn of layoutListeners) fn(zone);
   return true;
 }
