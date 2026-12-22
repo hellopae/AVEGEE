@@ -12,7 +12,7 @@ function box(id,h,l,t,r,b) {
 }
 
 const krata={
-  versions:{jars:3,forge:4,shed:4}, frontAt:'naga-397', frontVersion:4, layers:['jars','forge','shed'],
+  versions:{jars:3,forge:4,shed:4}, frontAt:'naga-397', frontVersion:5, layers:['jars','forge','shed'],
   image:'img/rooms-wide/th-krata-v2.webp', bounds:[0,0,1000,535], foot:[5,2],
   floors:[
     floor('terrace',[[34,288],[112,234],[166,223],[165,207],[231,169],[770,169],
@@ -77,7 +77,7 @@ const sala={
 };
 
 const canteen={
-  versions:{landing:3},
+  versions:{landing:3,kitchen:5},
   frontVersion:4, layers:['landing','kitchen','shelf','counter-1','counter-2','counter-3','counter-4','counter-5'],
   image:'img/food-art/interior-th.webp', bounds:[0,0,832,468], foot:[5,2],
   floors:[
@@ -112,7 +112,7 @@ const canteen={
 const dab={
   versions:{dummy:4},
   image:'img/rooms-wide/th-dab.webp', bounds:[0,0,1000,535], foot:[5,2],
-  frontVersion:4, frontAt:'stair-west', layers:['braziers','dummy'],
+  frontVersion:5, frontAt:'stair-west', layers:['braziers','dummy'],
   floors:[
     floor('dojo',[[53,327],[117,254],[278,254],[321,224],[674,218],[826,234],
       [899,278],[953,347],[942,443],[575,474],[425,474],[71,444],[48,395]]),
@@ -144,7 +144,7 @@ const dab={
 const lokan={
   versions:{'ice-small':4,'ice-large':4,'cross-west':3,'crosses-back':3,'cross-front':3,'crosses-near':3,'fire-back':3,'fire-near':3},
   image:'img/rooms-wide/th-lokan-ice-v2.webp', bounds:[0,0,1000,535], foot:[5,2],
-  frontVersion:4, frontAt:'naga-west',
+  frontVersion:5, frontAt:'naga-west',
   layers:['cross-west','crosses-back','cross-front','crosses-near','fire-back','ice-small','ice-large','fire-near'],
   floors:[
     floor('court',[[34,333],[131,264],[198,224],[324,218],[678,218],[812,223],
@@ -316,7 +316,7 @@ const tarang={
 
 const krajok={
   image:'img/rooms-wide/th-krajok.webp?v=20261018-n1b', bounds:[0,0,1000,535], foot:[5,2],
-  frontVersion:4, frontAt:'guardian-west', layers:['lamp-nw','lamp-ne','lamp-sw','lamp-se'],
+  frontVersion:5, frontAt:'guardian-west', layers:['lamp-nw','lamp-ne','lamp-sw','lamp-se'],
   floors:[
     floor('gallery',[[89,350],[236,226],[340,201],[660,201],[771,218],[912,335],
       [910,410],[810,474],[190,474],[89,409]]),
@@ -351,7 +351,7 @@ const krajok={
 const tea={
   sloped:['table'],
   image:'img/tea-th-recovery-v2.webp', bounds:[0,0,1000,535], foot:[5,2],
-  frontVersion:4, frontAt:'step-west', layers:['table'], versions:{table:2},
+  frontVersion:5, frontAt:'step-west', layers:['table'], versions:{table:2},
   floors:[
     floor('pavilion',[[35,264],[318,190],[412,165],[532,176],[786,261],[866,256],
       [980,300],[982,364],[852,425],[630,485],[387,474],[165,362],[35,279]]),

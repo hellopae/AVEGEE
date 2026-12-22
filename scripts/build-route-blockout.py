@@ -96,6 +96,21 @@ def walk_spans(walk, left):
 
 
 def trim_silhouette(obj, alpha, art, top, scale):
+    if obj.get("profile"):
+        # A traced cap can be paler or darker than the tile behind it.
+        # Do not apply the generic colour key to this edge. Cut the two
+        # tiers of openings independently before downsampling the atlas.
+        draw = ImageDraw.Draw(alpha)
+        if "line" not in obj:
+            # A post that overlaps the handrail must not fill the sky
+            # above it or close up an opening cut in the adjoining face.
+            profile = obj["profile"]
+            edge = list(zip(profile[::2], profile[1::2]))
+            draw.polygon([(edge[0][0], 0), *((x, y-1) for x, y in edge),
+                          (edge[-1][0], 0)], fill=0)
+        for polygon in obj.get("openings", []):
+            draw.polygon(polygon, fill=0)
+        return
     # At the silhouette only, discard the low-chroma paving and blue water
     # around the pale coping, leaving interior shadows and relief intact.
     x0, y0, x1, y1 = alpha.getbbox()
@@ -104,11 +119,13 @@ def trim_silhouette(obj, alpha, art, top, scale):
         if not column:
             continue
         first, last = y0+column[1], y0+column[3]
-        for y in range(first, min(first+5, last)):
-            r, g, b = art.getpixel((x, y))
-            if (r >= 180 and r >= b) or r-b >= 65:
-                break
-            alpha.putpixel((x, y), 0)
+        # The measured stone shoulder often has the same hue as the paving.
+        if not obj.get("surveyed"):
+            for y in range(first, min(first+5, last)):
+                r, g, b = art.getpixel((x, y))
+                if (r >= 180 and r >= b) or r-b >= 65:
+                    break
+                alpha.putpixel((x, y), 0)
         if obj.get("flameTop") or obj.get("goldTop"):
             edge = obj["flameTop"] or obj["goldTop"]
             for y in range(first, min(last, round((edge-top)*scale))):
@@ -239,12 +256,16 @@ def bake(scene):
             x0, y0, x1, _ = alpha.getbbox()
             box = (x0, y0, x1, edge)
             red, green, blue = art.crop(box).split()
-            warm = ImageChops.subtract(red, blue).point(lambda d: 255 if d > 90 else 0)
-            core = green.point(lambda g: 255 if g > 210 else 0)
+            # Pale sandstone behind the central braziers is warm too.
+            warm = ImageChops.subtract(red, blue).point(lambda d: 255 if d > 165 else 0)
+            core = green.point(lambda g: 255 if g > 230 else 0)
+            # The white core sits at the bowl. Keep snow and white paving
+            # above the orange tip out of the actor mask.
+            core.paste(0, (0, 0, core.width, max(0, core.height-10*scale)))
             flame = ImageChops.darker(red.point(lambda r: 255 if r >= 225 else 0),
                                       ImageChops.lighter(warm, core))
             alpha.paste(ImageChops.darker(alpha.crop(box), flame), box)
-        elif not courtyard and not border23:
+        elif not courtyard and (not border23 or obj.get("profile")):
             trim_silhouette(obj, alpha, art, top, scale)
         # Integral world bounds keep crop and strip coordinates on the same grid.
         x0, y0, x1, y1 = alpha.getbbox()
@@ -270,6 +291,9 @@ def bake(scene):
         else:
             piece = Image.new("RGBA", (w*scale, h*scale))
             piece.paste(art.crop(box), mask=alpha.crop(box))
+            if obj.get("profile") or obj.get("surveyed"):
+                dest = DEST / "ef2" / dest.name
+                dest.mkdir(parents=True, exist_ok=True)
             path = dest / (obj["id"]+".webp")
             piece.save(path, lossless=True, exact=True, method=6)
             layer["src"] = path.as_posix()
@@ -303,7 +327,7 @@ def bake(scene):
                            for obj in patch.pop("solids") if not obj.get("structureOnly")]
 
     if atlas:
-        path = dest / ("mask.webp" if border23 else "zg2.webp" if asia else "bp3.webp")
+        path = dest / ("mask-ef2.webp" if border23 else "zg2.webp" if asia else "bp3.webp")
         patch["atlas"] = path.as_posix()
         image = Image.new("RGBA", (atlas.width, v+shelf))
         image.putalpha(atlas.crop((0, 0, *image.size)))
