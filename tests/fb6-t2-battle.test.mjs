@@ -135,3 +135,13 @@ test('EV20: every frontier sword rests with its own art in every outfit, never t
   assert.equal(sword.restsOnSlashArt(null), false);
   assert.ok(read('src/yama-sword.js').includes('if(drawBattleSwordRest(ctx,style,'));
 });
+
+test('EV25: Guan Yu looks left as an enemy (standing and every move), right in our team', async () => {
+  const F = await import('../src/battle-facing.js');
+  for (const src of ['img/z2-events/boss-guanyu-asia.webp', 'img/Asia/crew-guard-asia-v2.webp']) assert.equal(F.foeFaceClass(src), 'face-flip', src);
+  for (const mode of ['attack', 'hurt', 'heavy', 'group', 'ko']) assert.equal(F.foeAtlasFace('foe:boss-guanyu-asia', mode), 1, `boss ${mode}: drawn facing left`);
+  assert.equal(F.foeAtlasFace('crew:asia:guard', 'idle'), 1);
+  for (const mode of ['attack', 'hurt', 'ko']) assert.equal(F.foeAtlasFace('crew:asia:guard', mode), -1, mode);
+  assert.equal(F.teamNeedsMirror('img/Asia/crew-guard-asia-v2.webp'), false);
+  assert.equal(F.teamAtlasFace('crew:asia:guard', 'idle'), -1);
+});
