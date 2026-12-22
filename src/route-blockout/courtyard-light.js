@@ -179,6 +179,15 @@ export function courtyardLight(blockout){
   function pools(ctx,time,reduced){
     mist(ctx,lighting?.spray??rear,rearMist,reduced?0:time/1000,false);
     if(lighting)ctx.globalCompositeOperation='screen';
+    // Cold reflections open the same veil as the lamps, without
+    // adding extra sources to the actor shadow calculation.
+    if(lighting?.ice)for(const [x,y,rx,ry] of lighting.falls){
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.scale(rx,ry);
+      drawLocalLight(ctx,'west',0,0,1,0,true);
+      ctx.restore();
+    }
     drawArchLight(ctx,cache,centre,time,reduced,lighting?.fan);
     for(const f of fires){
       const r=f.radius;
