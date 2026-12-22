@@ -5736,9 +5736,10 @@ function openBattle(after) {
     // เดิมมีเงื่อนไข `&& !phase` ด้วย — พอจังหวะอนิเมชันค้าง (เจ้าของเจอ 8 ก.ย. 2569)
     // กล่องจะไม่มีปุ่มอะไรเลยสักปุ่ม: ปุ่มโจมตีถูกล็อกเพราะ busy ปุ่มจบก็ไม่ถูกวาด
     // = ทางตัน ปิดกล่องไม่ได้ · ฉากจบแล้วต้องมีทางออกเสมอ ไม่ว่าอนิเมชันจะค้างหรือไม่
-    // G3b — การประลองชายแดน: บอสพูดบทแพ้/ชนะหลังจบ (ชนะครั้งแรกเท่านั้น — ประลองซ้ำไม่มีบทใหม่) · ศึกบอสตัวเดียวไม่มีกล่องบทพูดกลางจอ จึงแสดงตรงนี้
-    const challengeLine = b.challenge && b.over && (b.over === 'lose' || !b.rematch)
-      ? `<p class="challenge-boss-line"><b>${esc(BOSS_NAMES[b.zone].frontier)}</b> “${esc(t(`challenge.${b.zone}.${b.over === 'win' ? 'win' : 'lose'}`))}”${b.over === 'lose' ? `<small>${esc(t('challenge.lose.note'))}</small>` : ''}</p>` : '';
+    // G3b — การประลองชายแดน: บอสพูดบทแพ้หลังจบ · ศึกบอสตัวเดียวไม่มีกล่องบทพูดกลางจอ จึงแสดงตรงนี้
+    // FB6 EV13 (owner 23 Dec "ตัดข้อความด้านล่างออก"): no quote box on a victory
+    const challengeLine = b.challenge && b.over === 'lose'
+      ? `<p class="challenge-boss-line"><b>${esc(BOSS_NAMES[b.zone].frontier)}</b> “${esc(t(`challenge.${b.zone}.lose`))}”<small>${esc(t('challenge.lose.note'))}</small></p>` : '';
     // Z1-EVENTS fixup: while the story's closing move is still playing (border boss team move, case 15 fire charge) the exit button waits - it used to sit on top of the animation.
     // Only these finales are held, and only until the animation ends (phase/dash/skillView clear, or the 6 s phase guard resets them), so the old "dead end" cannot come back.
     const finaleBusy = b.breachFinale === 'done' && !!(phase || dash || skillView || !fxIdle());

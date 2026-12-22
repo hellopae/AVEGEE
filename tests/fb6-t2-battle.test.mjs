@@ -152,3 +152,8 @@ test('EV10: the enemy tag is above every sprite and placed over the drawn figure
   assert.ok(ui.includes('Math.max(frame.left + w / 2 + 4, Math.min(frame.right - w / 2 - 4'));
   assert.ok(ui.includes('setTimeout(stage._placeTags, 320)'), 'placed again once the pose canvases exist');
 });
+
+test('EV13: no boss quote box under a won frontier trial (the line after a loss stays)', () => {
+  assert.ok(ui.includes("const challengeLine = b.challenge && b.over === 'lose'"));
+  assert.doesNotMatch(ui, /challenge\.\$\{b\.zone\}\.\$\{b\.over === 'win'/);
+});
