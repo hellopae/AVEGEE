@@ -48,7 +48,7 @@ function imageOf(st, s) {
 export const groundSpriteStats = () => { const u = urlOf(); const st = u && stores.get(u); return st ? { status: st.status, count: st.list.length, ready: [...st.images.values()].filter(r => r.ok).length } : null; };
 
 /** `at(y, fn)` is the scene's depth-sorted layer list; only sprites that touch the camera (read from the canvas transform) are queued. */
-export function addGroundSpriteLayers(at, ctx) {
+export function addGroundSpriteLayers(at, ctx, projection=null) {
   const url = urlOf();
   if (!url) return;
   const st = storeOf(url);
@@ -58,10 +58,14 @@ export function addGroundSpriteLayers(at, ctx) {
   for (const s of st.list) {
     if (!groundSpriteShown(s)) continue;
     if (view && !groundSpriteVisible(s, view)) continue;
-    at(groundSpriteLayerDepth(s), () => {
+    const river=projection&&(s.id==='river-back'||s.id==='river-front');
+    const depth=river?s.footWorld[1]:groundSpriteLayerDepth(s);
+    const behind=river&&s.id==='river-back';
+    at(behind?BACK:depth, () => {
       const el = imageOf(st, s);
       if (!el) return;
       const [x, y, w, h] = groundSpriteDrawRect(s);
+      if(river)projection.sprite({x,y,w,h},depth,el,null,null,behind);
       ctx.save(); ctx.imageSmoothingEnabled = true; ctx.drawImage(el, x, y, w, h); ctx.restore();
     });
   }

@@ -1,3 +1,4 @@
+import {townPreview} from './route-blockout/town-floor.js';
 import {walkPhase} from './walk-motion.js';
 import {revisedImageUrl} from './asset-preload.js';
 import {advanceWorkerMealMotions,workerMealBusy} from './worker-meal-motion.js';
@@ -219,6 +220,11 @@ function target(g,w) {
   const st=stationOf(g,w);if(!st)return null;
   const peers=zoneWorkers(g).filter(x=>x.job?.station===st.def.k).sort((a,b)=>a.id.localeCompare(b.id));
   const offset=peers.indexOf(w)%2===0?-34:34;
+  // The usual +36 puts workers below these two terraces.
+  if(townPreview&&g.zone==='th'){
+    if(st.def.k==='canteen')return nearestWalk(st.def.x+offset,680);
+    if(st.def.k==='tarang')return nearestWalk(st.def.x+offset,504);
+  }
   return nearestWalk(st.def.x+offset,st.def.y+36);
 }
 // Idle workers wait INSIDE the kitchen (FB3-MN5) instead of walking back to the plaza: the next order needs no long path (one A* per trip was a visible frame hitch)

@@ -59,7 +59,9 @@ import {initializeZoneTravel,openDungeonRoutes,beginDungeon,dungeonStatus,nextDu
 import {foeFit} from './foe-turn-fit.js';
 import {ensureTurnQueue,activeCombatUnit,completeCombatTurn,combatTimeline,foeTurnsOf,foeHitScale,makeFoeBurn,burnTickDamage} from './battle-turns.js';
 import { CREW_HOME_STATION } from './crew-presence.js';
-import { TOWN_CREW, TOWN_CREW_STAGE, TOWN_GUARD_POST, TOWN_SPOTS, TOWN_RIVER_Y, TOWN_SHORE_SPANS, setTownSlotOpen, townFloorAt } from './town-layout.js?v=k1d';
+import {townPreview,central,recoverFeet} from './route-blockout/town-floor.js';
+import {stationPlan} from './route-blockout/town-bases.js';
+import { TOWN_CREW, TOWN_CREW_STAGE, TOWN_GUARD_POST, TOWN_SPOTS, TOWN_RIVER_Y, TOWN_SHORE_SPANS, setTownSlotOpen, townPaintFloorAt } from './town-layout.js?v=k1d';
 import { solidRects, slotOpenCells } from './slot-open.js';
 import { isTownZone, TOWN_SKIN_ZONES } from './zone-skin.js';
 import { gateKarma, gateTotalKarma, relieveGateKarma } from './h4-location-ui.js';
@@ -2970,16 +2972,25 @@ const API = {
     const sig = artEpoch() + '|' + this.stations.map(st => (st.build ? '~' : '') + st.def.k).join(',');
     if (!force && sig === this.blockSig) return;
     const rects = [], holes = [];
+    const plans=townPreview&&this.zone==='th'?[]:null;
+    const geometryOnly=plans&&typeof Image==='undefined';
     let waiting = false;
     const R = 16;
     for (const st of this.stations) {
-      const r = st.build ? null : footOf(st.def);
+      const r = st.build || geometryOnly ? null : footOf(st.def);
       // ช่องยืนของผู้คุมต้อง "ทะลุออกได้" ด้วย ไม่ใช่เป็นหลุมกลางอาคาร
       // (เจ้าของเจอ 10 ก.ย. 2569: รีเฟรชแล้วตัวละครไปโผล่ในศาลาน้ำชา แล้วเดินออกไม่ได้เลย)
       // เปิดเป็นทางเดินแคบ ๆ จากจุดยืนลงมาจนพ้นฐานอาคาร
       const bottom = Math.max(st.def.y + R, r ? r[3] + 26 : st.def.y + R);
       holes.push([st.def.x - R, st.def.y - R, st.def.x + R, bottom]);
       if (st.build) continue;                     // ยังเป็นนั่งร้าน เดินผ่านได้อยู่
+      // Burned buildings still show their standing facade. The north
+      // half of Tarang remains on the legacy map, even when completed.
+      const plan=plans&&stationPlan(st.def);
+      if(plan){
+        plans.push(plan);
+        if(st.def.k!=='tarang')continue;
+      }
       // H2: ตัวอาคารทั้งหลังเหยียบไม่ได้ (เงาจริงของสไปรท์ ไม่ใช่แค่แถบฐาน) — ดู art.blockRectsOf
       const blk = r ? blockRectsOf(st.def) : null;
       if (blk && blk.length) {
@@ -2987,7 +2998,10 @@ const API = {
         // Yama by foot depth). Only the lower 40% of the silhouette is solid; the plaza stays reachable.
         if (isTownZone(this.zone)) {
           const top = Math.min(...blk.map(b => b[1])), bot = Math.max(...blk.map(b => b[3])), cut = top + (bot - top) * .6;
-          for (const b of blk) if (b[3] > cut) rects.push([b[0], Math.max(b[1], cut), b[2], b[3]]);
+          for (const b of blk) if (b[3] > cut){
+            const y1=Math.max(b[1],cut),y2=plan?Math.min(440,b[3]):b[3];
+            if(y2>=y1)rects.push([b[0],y1,b[2],y2]);
+          }
         } else rects.push(...blk);
       } else waiting = true;
     }
@@ -2999,24 +3013,26 @@ const API = {
         if (def.k === 'frontier') continue;
         const st = this.stations.find(s => s.def.k === def.k);
         if (st && !st.build) continue;
-        const blk = blockRectsOf(def);
+        const blk = geometryOnly ? null : blockRectsOf(def);
         if (!blk) { waiting = true; continue; }
         lists.push(solidRects(blk));
       }
-      const cells = slotOpenCells(lists, townFloorAt);
-      setTownSlotOpen(cells);
+      const cells = slotOpenCells(lists, townPaintFloorAt);
+      setTownSlotOpen(cells,plans||[]);
       openSig = this.zone + ':' + cells.size + ':' + [...cells].reduce((h, k) => (h * 31 + k) >>> 0, 7);
+      if(plans)openSig+='|'+plans.map(p=>p.id).join(',');
     } else setTownSlotOpen(null);
     setBlocks(rects, holes, openSig);
     // ถ้าอาคารเพิ่งสร้างครอบตำแหน่งผู้เล่น ให้ย้ายออกสู่พื้นเดินใกล้ที่สุดทันที
     // ไม่ปล่อยให้เซฟค้างอยู่ในฐานอาคารจนกดเดินไม่ได้อีก
+    const projected = plans && central(this.player.x,this.player.y);
     const insideBase = rects.some(r => this.player.x >= r[0] && this.player.x <= r[2]
                                       && this.player.y >= r[1] && this.player.y <= r[3]);
     if (insideBase || !canWalk(this.player.x, this.player.y)) {
       // ห้ามใช้ nearestWalk จุดเดียว: ช่องบริการของบางหลัง (โดยเฉพาะศาลาน้ำชา)
       // อาจเป็นทางตันที่ปลายชนแม่น้ำ จึงกวาดหารอบฐานจนเจอพื้นจริงนอกอาคาร
-      let p = null;
-      outer: for (let radius = 32; radius <= 240; radius += 16) {
+      let p = projected ? recoverFeet(this.player.x,this.player.y,canWalk) : null;
+      outer: for (let radius = 32; !p && radius <= 240; radius += 16) {
         for (let i = 0; i < 16; i++) {
           const a = Math.PI / 2 + i * Math.PI / 8;
           const q = [this.player.x + Math.cos(a) * radius,
@@ -7039,6 +7055,9 @@ API.restore = function (d) {
     if(d.z4TownVersion!==3) migrateTownSkinZone(this,'cyberhell');
     this.townSkinMigrated.cyberhell = true;
   }
+  // Old coordinates can now be in the cliff or in a foundation. The
+  // central plans are synchronous, even on a restore before images load.
+  if(townPreview&&this.zone==='th'&&central(this.player.x,this.player.y))this.syncBlocks(true);
   if(this.zone==='cyberhell'&&isTownZone(this.zone)) {
     // Pure save restores also run without a browser. Sprite collisions become
     // available in the renderer; the owner floor still repairs positions here.

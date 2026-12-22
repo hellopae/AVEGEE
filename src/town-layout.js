@@ -16,6 +16,8 @@ import { daisBlocks, daisFloorAt } from './town-dais-geometry.js';
 import { bridgeSurface } from './town-bridge-rails.js';
 import { WEST_TREE_POINTS } from './town-west-trees.js';
 import { G1_HOUSES, G1_STATION_K, G1_TREES, G1_TREE_MOVES, G1_TREE_REMOVED, G1_ROCKS } from './town-zone1-g1.js';
+import {townPreview,central,paved} from './route-blockout/town-floor.js';
+import {fixedBases,touchesBase} from './route-blockout/town-bases.js';
 export const TOWN_MAP_VERSION = 3;
 export const TOWN_SIZE = { w:3840, h:2560 };
 // First water row of the soul river on the painting (y 1740..1990); used for invader spawn height.
@@ -109,12 +111,13 @@ export const TOWN_OWNER_BLOCKS = Object.freeze({
 });
 const OWNER_BLOCK_BOX = Object.fromEntries(Object.entries(TOWN_OWNER_BLOCKS).map(([z,list])=>[z,list.map(poly=>({poly,x1:Math.min(...poly.map(p=>p[0])),x2:Math.max(...poly.map(p=>p[0])),y1:Math.min(...poly.map(p=>p[1])),y2:Math.max(...poly.map(p=>p[1]))}))]));
 export const townOwnerBlocked = (x,y,zone=appliedZone) => !!OWNER_BLOCK_BOX[zone]?.some(b=>x>=b.x1&&x<=b.x2&&y>=b.y1&&y<=b.y2&&townInPolygon(x,y,b.poly));
-export const townFloorAt = (x,y) => {
+const floorAt = (x,y,preview) => {
   if(!(x>=0&&y>=0&&x<TOWN_SIZE.w&&y<TOWN_SIZE.h))return false;
   { const deck=bridgeSurface(appliedZone,x,y); if(deck>=0)return deck===1; }
   if(townOwnerBlocked(x,y))return false;   // F13: a bridge is a narrow deck strip; rails / beams are not floor (town-bridge-rails.js)
   if(daisBlocks(x,y,appliedZone,TOWN_DAIS))return false;
   if(daisFloorAt(x,y,appliedZone,TOWN_DAIS))return true;
+  if(preview&&appliedZone==='th'&&central(x,y))return paved(x,y);
   // An owner-complete floor must never be reopened by legacy door/UI pads.
   if(ownerFloorOnly)return mask[((y/TOWN_WALK_CELL)|0)*TOWN_WALK_COLS+((x/TOWN_WALK_CELL)|0)]===1;
   // Keep feet on the pier top; edge tolerance must never open its front face or water.
@@ -130,6 +133,10 @@ export const townFloorAt = (x,y) => {
   if(usePatches&&PATCH_POLYS.some(q=>x>=q.x1&&x<=q.x2&&y>=q.y1&&y<=q.y2&&townInPolygon(x,y,q.points)))return true;
   return mask[((y/TOWN_WALK_CELL)|0)*TOWN_WALK_COLS+((x/TOWN_WALK_CELL)|0)]===1;
 };
+export const townFloorAt=(x,y)=>floorAt(x,y,townPreview);
+// The legacy shadow clip belongs to the artwork. Navigation changes must
+// not brighten or darken the paving and cliff faces around tree roots.
+export const townPaintFloorAt=(x,y)=>floorAt(x,y,false);
 // Landmarks that must stay connected to the plaza (stairs, bridges, dock); checked by tests.
 export const TOWN_STAIRS = [
   {key:'upper-bridge-stairs',point:[1280,600]}, {key:'lava-east-stairs',point:[1270,1050]}, {key:'krata-descent',point:[516,670]}, {key:'krata-lower',point:[480,800]},
@@ -236,11 +243,21 @@ export function townInPolygon(x,y,points) {
 }
 // N3-MP6: the owner's walk mask has every building's silhouette left blocked, also where nothing is built yet (the empty plot was a wall).  game.syncBlocks hands in the cells of the plots
 // that are still empty (or only scaffolding): they count as floor until the building stands (src/slot-open.js decides which cells).
-let slotOpen=null;
-export function setTownSlotOpen(cells){slotOpen=cells&&cells.size?cells:null;}
+let slotOpen=null,standing=[];
+export function setTownSlotOpen(cells,plans=[]){
+  slotOpen=cells&&cells.size?cells:null;
+  standing=plans;
+}
 export const townSlotOpenAt=(x,y)=>!!slotOpen&&slotOpen.has(((y/TOWN_WALK_CELL)|0)*TOWN_WALK_COLS+((x/TOWN_WALK_CELL)|0));
+let centralBases=[];
 export function townContains(x,y) {
   if(!Number.isFinite(x)||!Number.isFinite(y))return false;
+  // The projected paving includes vacant plots. Never let a coarse open
+  // slot cell override an owner exclusion, a cliff or a structural base.
+  if(townPreview&&appliedZone==='th'&&central(x,y)){
+    return townFloorAt(x,y)&&!townPropBlocks(x,y)&&!centralBases.some(b=>touchesBase(b,x,y))
+      &&!standing.some(b=>touchesBase(b,x,y));
+  }
   if(!townFloorAt(x,y)&&!townSlotOpenAt(x,y))return false;
   return !TOWN_HOUSES.some(r=>townInRect(x,y,r))&&!townPropBlocks(x,y);
 }
@@ -361,9 +378,18 @@ export function applyTownZoneLayout(zone, table = TOWN_ZONE_LAYOUT, force = fals
   Object.assign(TOWN_CREW_STAGE,clone(L.crewStage||BASE.crewStage));
   // Zone-specific homes keep NPC feet clear of the owner mask's cliff edge.
   for (const [key,home] of Object.entries(BASE.crew)) TOWN_CREW[key].splice(0,2,...(L.crew?.[key] || home));
+  if(townPreview&&zone==='th'){
+    // Dam stood below the coping. Keep his x beside the canteen.
+    TOWN_CREW.dam[1]=683;
+    // Standing pads in the two rear alleys, clear of the masonry.
+    TOWN_STATION_SITES.tarang.sy=456;
+    TOWN_STATION_SITES.tea.sy=1322;
+    TOWN_STATION_SITES.sala.sy=1310;
+  }
   // houses / props: lists keep their identity
   const houses = (L.houses || BASE.houses).map(h => ({...h, h:h.w*HOUSE_RATIO[h.key]}));
   TOWN_HOUSE_SITES.splice(0, TOWN_HOUSE_SITES.length, ...houses);
+  if(townPreview){standing=[];centralBases=zone==='th'?fixedBases(houses):[];}
   TOWN_HOUSES.splice(0, TOWN_HOUSES.length, ...TOWN_HOUSE_SITES.filter((_,i)=>i!==3).map(houseRect));
   TOWN_PROP_SITES.splice(0, TOWN_PROP_SITES.length, ...(L.props || BASE.props).map(p => ({...p})));
   TOWN_PROP_COLLIDERS.splice(0, TOWN_PROP_COLLIDERS.length, ...TOWN_PROP_SITES.map(propCollider));

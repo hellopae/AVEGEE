@@ -11,7 +11,7 @@
 // This file never re-grades anything; it only multiplies a dark, soft shadow on top of the graded ground, and the
 // torch pillars it lights are casters here too (their sprite comes from the same resolver the scenery draws with).
 import { stationBox } from './art.js';
-import { TOWN_PROP_SITES, TOWN_HOUSE_SITES, TOWN_DAIS, TOWN_SIZE, onTownLayoutChange, townFloorAt } from './town-layout.js?v=k1d';
+import { TOWN_PROP_SITES, TOWN_HOUSE_SITES, TOWN_DAIS, TOWN_SIZE, onTownLayoutChange, townPaintFloorAt as townFloorAt } from './town-layout.js?v=k1d';
 import { floorGrid, shadowBox } from './tree-shadow-clip.js';
 import { shadowFloorFor } from './town-shadow-ground.js';
 import { activeTownZone, townArtFoot } from './zone-skin.js';
