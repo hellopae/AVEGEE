@@ -27,7 +27,7 @@ function patchMask({cols,rows,runs},regions){
 // Keep any remnant of a crossing layer until its neighbouring region owns
 // the rest. Copied layer records never mutate the flag-off route.
 export function junctionLayout(row,search,regions=patches){
-  if(row?.id!=='th:asia'||new URLSearchParams(search).get('blockout')!=='1')return row;
+  if(row?.id!=='th:asia'||new URLSearchParams(search).get('blockout')==='0')return row;   // on by default (owner OK 22 Dec) · ?blockout=0 = the old hand-cut layers and mask
   const replaced=new Set(regions.flatMap(r=>r.replace||[]));
   const retained=new Map(regions.flatMap(r=>r.retained||[]).map(p=>[p.src,p]));
   // The old WebPs carry colour detail absent from the terrain tiles.

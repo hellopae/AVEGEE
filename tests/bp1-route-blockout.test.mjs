@@ -7,7 +7,6 @@ import {junction} from '../src/route-blockout/th-asia.js';
 import {mesh} from '../src/route-blockout/mesh.js';
 import {patches,baked} from '../src/route-blockout/baked.js';
 import {stripPiece,compareSceneryDepth,loadRouteScenery,visibleScenery,railRuns,sceneryFaded,sceneryOpacity} from '../src/route-scenery.js';
-import * as original from '../src/dungeon-view.js';
 
 import {createFrontierNavigation} from '../src/dungeon-navigation.js';
 import {regions} from '../src/route-blockout/regions.js';
@@ -19,7 +18,9 @@ const row=routeRow('th:asia');
 const baseline=structuredClone({walkMask:row.walkMask,layers:row.scenery.layers});
 const combined=junctionLayout(row,'?blockout=1');
 const location=globalThis.location;
-globalThis.location={search:'?blockout=1'};
+globalThis.location={search:'?blockout=0'};
+const original=await import('../src/dungeon-view.js?legacy');
+globalThis.location={search:''};   // the shipped default
 const view=await import('../src/dungeon-view.js?bp1');
 if(location===undefined)delete globalThis.location;
 else globalThis.location=location;
@@ -28,12 +29,12 @@ const [left,top,right,bottom]=junction.bounds;
 const point=(x,y)=>[x/nav.cols,y/nav.rows];
 const {solids}=mesh(junction);
 
-test('BP1 is opt-in, retains the owner mask outside the frame and only clips crossing architecture',()=>{
+test('BP1: ?blockout=0 restores the old map; the patch retains the owner mask outside the frame and only clips crossing architecture',()=>{
   // Also exercise BP1 on its own. With the pool installed, its old
   // crossing layer disappears entirely instead of being clipped.
   const patched=junctionLayout(row,'?blockout=1',[baked]);
   const nav=createFrontierNavigation(patched.walkMask,row.corridor,6);
-  for(const query of ['', '?blockout=0','?blockout=true']){
+  for(const query of ['?blockout=0','?perf=1&blockout=0']){
     const off=junctionLayout(row,query);
     assert.deepEqual(off.walkMask,baseline.walkMask);
     assert.deepEqual(off.scenery.layers,baseline.layers);

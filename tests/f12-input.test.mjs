@@ -76,7 +76,7 @@ test('Border 1–2 draws the bridge rail above Yama without the temporary tree l
   const heroDraw=drawn.findIndex(a=>/hero-yama|yama.*walk|hero.*walk/.test(a[0]?.src||''));
   assert.ok(railDraw>=0,'near rail was drawn');
   assert.ok(heroDraw>=0,'Yama was drawn');
-  if(new URLSearchParams(globalThis.location?.search).get('blockout')==='1'){
+  if(new URLSearchParams(globalThis.location?.search).get('blockout')!=='0'){
     // The original strip is now background paint. Check the actual batch
     // covering this same pixel on the replacement railing.
     assert.ok(railDraw<heroDraw,'the old art cannot occlude Yama');

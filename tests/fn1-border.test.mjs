@@ -6,11 +6,18 @@ import { createGame } from '../src/game.js';
 import { frontierWalkable, frontierSegmentClear, frontierPath, frontierSnap } from '../src/frontier-navigation.js';
 import { FRONTIER_COURTYARD_ART } from '../src/frontier-courtyard-art.js';
 import { clearFrontierSession, frontierExits, frontierSession, makeFrontierWalk } from '../src/frontier.js';
-import { dungeonNavigation, dungeonSnap } from '../src/dungeon-view.js';
+import * as shipped from '../src/dungeon-view.js';
+import { patches } from '../src/route-blockout/baked.js';
 import { ROUTE_GEOMETRY } from '../src/route-geometry.js';
 import { compareSceneryDepth, stripPiece } from '../src/route-scenery.js';
 import { beginMapTravel, cancelMapTravel, finishMapTravel } from '../src/map-travel.js';
 import { canTravelZone, dungeonStatus } from '../src/zone-travel.js';
+
+// These traced post caps belong to the hand-cut map, still available at ?blockout=0.
+const previousLocation = globalThis.location;
+globalThis.location = {search:'?blockout=0'};
+const { dungeonNavigation, dungeonSnap } = await import('../src/dungeon-view.js?fn1-legacy');
+if (previousLocation === undefined) delete globalThis.location; else globalThis.location = previousLocation;
 
 const WIDTH = 1672, HEIGHT = 941;
 const point = ([x,y]) => [(x+.5)/WIDTH,(y+.5)/HEIGHT];
@@ -71,6 +78,14 @@ for (const [scene,pairs] of Object.entries(PAIRS)) {
     }
   });
 }
+
+test('FN1 th:asia: on the shipped blockout map, feet on an old cap are blocked or behind a nearer piece', () => {
+  const nav = shipped.dungeonNavigation('th:asia'), layers = patches.flatMap(p => p.layers);
+  for (const [[x,y]] of PAIRS['th:asia']) {
+    if (!nav.walkable(point([x,y]))) continue;
+    assert.ok(layers.some(a => !a.stripDepth && a.x<=x && a.x+a.w>x && a.y<=y && a.y+a.h>y && a.depth>y+1), `cap ${x},${y}`);
+  }
+});
 
 const WEBPS = {
   'th:asia':'western-terrace-end-rail.webp', 'asia:west':'falls-near-rail.webp',
