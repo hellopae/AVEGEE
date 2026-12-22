@@ -1,6 +1,7 @@
 import { revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
-import {canteenBuilt,canteenState,canFeedActor,canOrderCanteenMeal} from './canteen.js';
-import {CREW_POWER,guardName} from './data.js';
+import {getLang,t} from './i18n.js';
+import {canteenBuilt,canteenState,canteenActive,canFeedActor,canOrderCanteenMeal} from './canteen.js';
+import {CREW_POWER,guardName,ITEMS} from './data.js';
 import {actorStanding} from './actor-recovery.js';
 import {WORKER_MODES,WORKER_RULES,workerHireCost,workerHireWhy,workerSheet,zoneWorkers} from './workers.js';
 import {PLERNG_WARRANT_FOOD} from './interrogation.js';
@@ -8,7 +9,7 @@ import {MEDKIT,medkitCount,canUseMedkit,needsMedkit} from './medkit.js';   // B1
 import {bossGuideCombatant,bossGuideFollowing} from './boss-guides.js';
 import {foremanStarving} from './foreman.js';   // QUEST-DAM-B: a hungry Dam stops the foreman's work and waits for a rice ball (the same words a hungry worker shows)
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const pct=v=>Math.max(0,Math.min(100,Math.round(v??100)));
+const pct=v=>Math.max(0,Math.min(100,Math.round(Number.isFinite(v)?v:100)));
 export function teamStatus(g,a,worker=false){
  const hp=pct(a.morale),hunger=pct(worker&&a.supplyRest?0:a.hunger);
  let duty='ว่าง';
@@ -25,24 +26,58 @@ export function teamMembers(g){return [...(g.workers?.()||[]).map(a=>({a,worker:
 const portrait=(a,worker,art)=>worker?`<span class="team-face worker-face" style="background-image:url('${esc(workerSheet(a.homeZone))}')"></span>`:`<img class="team-face" src="${esc(art(a))}" alt="">`;
 // T1: the town HUD shows HP as the green ring round the picture and ONE gold hunger bar under it (the manage dialog keeps both bars via bars())
 const ring=(s,face)=>`<span class="hp-ring" style="--hp:${s.hp}">${face}</span>`;
-const hungerBar=(s)=>`<span class="team-meter hunger" role="meter" aria-label="ความอิ่ม" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${s.hunger}"><i style="width:${s.hunger}%"></i></span>`;
-const bars=(s)=>`<span class="team-meter hp" role="meter" aria-label="HP" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${s.hp}"><i style="width:${s.hp}%"></i></span><span class="team-meter hunger" role="meter" aria-label="ความอิ่ม" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${s.hunger}"><i style="width:${s.hunger}%"></i></span>`;
+const hungerLabel=()=>getLang()==='en'?'Fullness':'ความอิ่ม';
+const hungerBar=(s)=>`<span class="team-meter hunger" role="meter" aria-label="${hungerLabel()}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${s.hunger}"><i style="width:${s.hunger}%"></i></span>`;
+const bars=(s)=>`<span class="team-meter hp" role="meter" aria-label="HP" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${s.hp}"><i style="width:${s.hp}%"></i></span>${hungerBar(s)}`;
 // Q3: คนงานหนึ่งแถว · ยมทูต(+ผู้เฝ้า)อีกแถว — เดิมเรียง 5 คอลัมน์ต่อกันเป็นสายเดียว คนงานคนที่ 6 ล้นลงไปแถวยมทูตและแถวสุดท้ายถูกตัดทิ้ง
 export function teamHudRows(g){const all=teamMembers(g);return [all.filter(m=>m.worker),all.filter(m=>!m.worker)];}
-export function teamHudHtml(g,art){
- const rows=teamHudRows(g),cols=Math.max(5,...rows.map(r=>r.length));
- const member=({a,worker})=>{
- const s=teamStatus(g,a,worker);
- return `<button type="button" class="team-member${s.busy?' is-busy':''}${s.starved?' is-starved':''}" data-team-actor="${esc(a.id)}" aria-label="${esc(a.name)} · HP ${s.hp}/100 · ความอิ่ม ${s.hunger}/100 · ${esc(s.duty)}" title="${esc(a.name+' · HP '+s.hp+'/100 · ความอิ่ม '+s.hunger+'/100 · '+s.duty)}">${ring(s,portrait(a,worker,art))}<b>${esc(a.name)}</b>${hungerBar(s)}<small>${esc(s.duty)}</small></button>`;
- };
- return `<div class="team-hud-tools"><button type="button" data-team-food aria-label="เสบียงกลาง ${Math.round(g.food)} ห่อ"><img src="img/item-food.webp" alt=""><b>${Math.round(g.food)}</b></button><button type="button" data-team-manage>จัดทีม</button></div><div class="team-hud-roster" role="group" aria-label="ทีมประจำโซน" style="--cols:${cols};--cols-sm:${Math.min(cols,6)}">${rows.map(row=>row.length?`<div class="team-hud-row">${row.map(member).join('')}</div>`:'').join('')}</div>`;
+// Keep references to the actors being healed. A waiting or departed guide is not a companion.
+export function travelCompanions(g){
+ const en=getLang()==='en', nira=g.crewOf?.('nira'), guide=bossGuideCombatant(g);
+ const members=[];
+ if(nira)members.push({a:nira,kind:'nira',name:en?'Nira':'นิรา'});
+ if(guide){
+  const [kind,name]={th:['yomathat',en?'Yomathat':'ยมทัต'],asia:['musashi',en?'Musashi':guide.name],west:['home67','HOME-67']}[guide.homeZone];
+  members.push({a:guide,kind,name});
+ }
+ return members;
 }
+const travelStatus=a=>({hp:pct(a.morale),hunger:pct(a.hunger)});
+export function teamHudHtml(g,art,{travel=false}={}){
+ const rows=travel?[travelCompanions(g)]:teamHudRows(g);
+ if(travel&&!rows[0].length)return '';
+ const cols=Math.max(travel?1:5,...rows.map(r=>r.length));
+ const member=({a,worker,name=a.name})=>{
+  const s=travel?travelStatus(a):teamStatus(g,a,worker);
+  const label=esc(`${name} · HP ${s.hp}/100 · ${hungerLabel()} ${s.hunger}/100${s.duty?' · '+s.duty:''}`);
+  return `<button type="button" class="team-member${s.busy?' is-busy':''}${s.starved?' is-starved':''}" data-team-actor="${esc(a.id)}"${travel?' data-hud="team"':''} aria-label="${label}" title="${label}">${ring(s,portrait(a,worker,art))}<b>${esc(name)}</b>${hungerBar(s)}${s.duty?`<small>${esc(s.duty)}</small>`:''}</button>`;
+ };
+ const tools=travel?`<button type="button" class="dungeon-team-button" data-hud="team" data-team-manage>${getLang()==='en'?'Manage team':'จัดทีม'}</button>`
+   :`<button type="button" data-team-food aria-label="เสบียงกลาง ${Math.round(g.food)} ห่อ"><img src="img/item-food.webp" alt=""><b>${Math.round(g.food)}</b></button><button type="button" data-team-manage>จัดทีม</button>`;
+ return `<div class="team-hud-tools">${tools}</div><div class="team-hud-roster" role="group" aria-label="${travel?(getLang()==='en'?'Travel party':'ทีมเดินทาง'):'ทีมประจำโซน'}" style="--cols:${cols};--cols-sm:${Math.min(cols,6)}">${rows.map(row=>row.length?`<div class="team-hud-row">${row.map(member).join('')}</div>`:'').join('')}</div>`;
+}
+
+export function travelHeroHtml(g,src){
+ const hp=pct(100*g.hp/g.hpMax),mp=pct(100*g.mp/g.mpMax);
+ return `<span class="hud-ava-row">${ring({hp},icon(src))}
+  <span class="hud-rank-stars" aria-hidden="true">${[1,2,3].map(level=>`<i class="rk-star${g.level>=level?' on':''}">★</i>`).join('')}</span></span>
+  <span class="hud-hpbar mp" title="${esc(t('battle.mp'))}"><i style="width:${mp}%"></i></span><small>${esc(t('hud.heroName'))}</small>`;
+}
+
+export function pavilionVitalHtml(kind,name,src){
+ return `<div class="pavilion-vital" data-pavilion-vital="${kind}">
+  ${ring({hp:0},icon(src))}
+  ${kind==='yama'?'<span class="hud-hpbar mp"><i></i></span>':''}
+  <b>${esc(name)}</b><small></small></div>`;
+}
+
 export function personnelDialogHtml(active, firstLabel, secondLabel, combat, workers, label) {
- const tabs=[['combat',firstLabel,combat],['workers',secondLabel,workers]];
+ const tabs=[['combat',firstLabel,combat]];
+ if(workers!=null)tabs.push(['workers',secondLabel,workers]);
  return `<div class="personnel-dialog">
  <header class="personnel-header"><div class="personnel-tabs" role="tablist" aria-label="${esc(label)}">
  ${tabs.map(([key,name])=>`<button type="button" role="tab" id="personnel-tab-${key}" aria-controls="personnel-panel-${key}" aria-selected="${key===active}" tabindex="${key===active?0:-1}" data-personnel-tab="${key}">${esc(name)}</button>`).join('')}
- </div><button type="button" class="personnel-close" data-close aria-label="ปิด"><img src="img/ui/icon-close.webp?v=dr1b1-icons" alt=""></button></header>
+ </div><button type="button" class="personnel-close" data-close aria-label="${esc(t('common.close'))}"><img src="img/ui/icon-close.webp?v=dr1b1-icons" alt=""></button></header>
  ${tabs.map(([key,,body])=>`<section class="personnel-panel" id="personnel-panel-${key}" role="tabpanel" aria-labelledby="personnel-tab-${key}" ${key!==active?'hidden':''}>${body}</section>`).join('')}
  </div>`;
 }
@@ -77,7 +112,29 @@ const workerPortrait=a=>`<img class="personnel-worker-portrait" src="img/workers
 const wages=()=>`ค่าจ้าง ${WORKER_RULES.wage} เบี้ยกรรม / ${WORKER_RULES.wageEvery} วาระทำงาน · เสบียง ${WORKER_RULES.food} ห่อ / วาระ`;
 const stock=g=>`<div class="personnel-stock" aria-label="เสบียงกลาง ${Math.floor(g.food)} ห่อ">${icon('img/item-food.webp')}<b>${Math.floor(g.food)}</b></div>`;
 
-export function teamManageHtml(g,art,selected='',active='combat',{stand=art,ability=()=>''}={}){
+function travelTeamHtml(g,art){
+ const en=getLang()==='en',title=en?'Travel party':'จัดทีมเดินทาง';
+ const meals=Math.floor(g.food)+(canteenActive(g)?canteenState(g).meals:0);
+ const cards=travelCompanions(g).map(({a,name})=>{
+  const s=travelStatus(a),id=a.guestGuide?a.id:'nira';
+  const care=['food','health','healthLarge'].map(k=>{
+   const count=k==='food'?meals:g.inventory[k]||0;
+   const available=g.canGiveBorderItem(a,k);
+   const label=esc(`${t(ITEMS[k].nameKey)} ×${count} · ${name}`);
+   return `<button type="button" data-border-actor="${esc(id)}" data-border-medicine="${k}" title="${label}" aria-label="${label}" ${available?'':'disabled'}>${icon('img/'+ITEMS[k].img+'.webp')}<b>×${count}</b></button>`;
+  }).join('');
+  return `<article class="personnel-member" data-team-card="${esc(a.id)}">
+    ${ring(s,portrait(a,false,art))}
+    <div class="personnel-member-copy"><h3>${esc(name)}</h3>${bars(s)}
+    <div class="personnel-readings">HP ${s.hp}/100 · ${hungerLabel()} ${s.hunger}/100</div>
+    <div class="personnel-care">${care}</div></div></article>`;
+ }).join('');
+ const body=`<div class="personnel-roster">${cards}</div><footer class="personnel-footer"><button class="personnel-confirm gold" type="button" data-close>${en?'Done':'เสร็จแล้ว'}</button></footer>`;
+ return personnelDialogHtml('combat',title,null,body,null,title);
+}
+
+export function teamManageHtml(g,art,selected='',active='combat',{stand=art,ability=()=>'',travel=false}={}){
+ if(travel)return travelTeamHtml(g,art);
  const [workers,regional]=teamHudRows(g),tea=g.stations.some(s=>s.def.k==='tea'&&!s.build&&!s.repair);
  const final=g.finalTeamSelection?.(),party=(final?g.party?.finalMembers:g.party?.members)||[],max=g.partyMax();
  const order=['taan','nira','plerng','boon','dam','kan','guard'];

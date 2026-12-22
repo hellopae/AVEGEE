@@ -1,3 +1,5 @@
+import { getLang, t } from './i18n.js';
+
 // M5 — light-weight motion for the full-screen special-move card.
 // One canvas, viewport-capped particles, no filters or shadow blur.
 const THEMES = Object.freeze({
@@ -37,11 +39,13 @@ export function actionCutsceneTheme(key, ultimate = null, crewKind = '') {
 
 export function actionCutsceneLabel(key, ultimate = null) {
   if (ultimate?.name) return ultimate.name;
+  if (['fire','flameCharge','ice','hypno','windFan','rage','valkyrieSpear','cooldownClock'].includes(key))
+    return t('battle.move.' + key);
+  const en = getLang() === 'en';
   return ({
-    fire:'อัคคีพิพากษา', flameCharge:'จรวดเพลิง', ice:'พลังน้ำแข็ง', hypno:'พลังสะกดจิต',
-    mirror:'กระจกวิเศษ', windFan:'พัดสายลม', valkyrieSpear:'หอกวาลคีรี',
-    cooldownClock:'นาฬิกาหยุดเวลา', guard:'กระบองพิทักษ์', boss:'พลังบอส',
-  })[key] || 'ท่าพิเศษ';
+    mirror:t('power.mirror'), roar:t('power.roar'), guard:t('power.guard.name'),
+    boss:en ? 'Boss Power' : 'พลังบอส',
+  })[key] || '';
 }
 
 const raf = fn => typeof requestAnimationFrame === 'function' ? requestAnimationFrame(fn) : setTimeout(() => fn(Date.now()), 16);
