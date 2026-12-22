@@ -502,7 +502,8 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
   let resting=false,goingToRest=false;
   const seated={};
   if(pavilion){
-    for(const [kind,src] of [['yama','img/hero-yama-sit.webp'],['nira','img/tea-rest/crew-nira-th-sit-v1.webp']]){
+    const poses=pavilionPoses(g);
+    for(const [kind,src] of [['yama',(g.outfit||g.zone)==='th'?'img/hero-yama-sit.webp':poses.yama[0]],['nira',poses.nira[0]]]){
       const image=seated[kind]=new Image();image.src=src;
     }
   }
@@ -984,6 +985,19 @@ function mountLegacyDungeonView(container,g,{onEncounter=()=>{},onArrival=()=>{}
   listen(root.querySelector('[data-action="menu"]'),'click',()=>{if(cut>0)return;save();onMenu();});
   remember();frame=requestAnimationFrame(tick);canvas.focus();
   return function destroy(){if(destroyed)return;destroyed=true;save();cancelAnimationFrame(frame);observer?.disconnect();handlers.forEach(fn=>fn());backgrounds.forEach(scene=>{scene.onload=scene.onerror=null;});root.remove();};
+}
+
+// Both the trail and the pavilion use the party's equipped set, even on a return trip.
+export function pavilionPoses(g) {
+  const outfit = g.outfit || g.zone || 'th';
+  const thai = outfit === 'th', base = 'img/frontier-route/zone1-2-v8/rest-pavilion-';
+  const pose = name => thai ? base + name + '.webp' : 'img/tea-rest/' + name + '-' + outfit + '.webp';
+  return {
+    yama:[thai ? pose('yama') : artUrl('ferry-yama-sit','webp',outfit),
+      pose('yama-brace'), pose('yama-rise'), artUrl('hero-yama','webp',outfit)],
+    nira:['img/tea-rest/crew-nira-' + outfit + '-sit-v1.webp', null,
+      pose('nira-rise'), artUrl('crew-nira','webp',outfit)],
+  };
 }
 
 export function mountDungeonView(container,g,options={}) {

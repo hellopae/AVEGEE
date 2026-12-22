@@ -35,9 +35,21 @@ const KO_REACH = {
   'zone-boss-asia':260/335, 'zone-boss-west':233/340, 'zone-boss-cyberhell':280/336
 };
 
-const MELEE_ACTIONS = new Set(['atk', 'strike', 'guard', 'flameCharge', 'crew:taan', 'crew:dam', 'helper:attack']);   // FB3-EV5: a standing helper's plain blow runs at the foe like a teammate's
+const MELEE_ACTIONS = new Set(['atk', 'strike', 'guard', 'flameCharge', 'crew:taan', 'crew:dam', 'crew:plerng', 'helper:attack']);   // FB3-EV5: a standing helper's plain blow runs at the foe like a teammate's
 /** B1-BT1a: 'flameCharge' (พุ่งชนเพลิง) runs INTO the foe like a blow; it used to be a fire effect thrown from where Yama stood. */
 export const isMeleeAction = action => MELEE_ACTIONS.has(action);
+
+export const isFlameCharge = action => action === 'flameCharge' || action === 'crew:plerng';
+
+// BA6. The atlas and the dash advance on the same clock, including pauses and the story finale.
+export const CHARGE_ANIMATION = Object.freeze({
+  frames:[0,1,2,3,2,3,4,5], durations:[120,80,65,65,65,65,105,175],
+});
+export function chargeTiming(leadIn, reduced, hold = 280) {
+  const [crouch, lunge, ...rest] = CHARGE_ANIMATION.durations;
+  const travel = lunge + rest.slice(0,4).reduce((sum, ms) => sum + ms, 0);
+  return dashTiming({leadIn, windup:crouch, reduced, travel, contact:0, pose:hold});
+}
 
 // Only read the two active cells, once per pose frame. The nearest row of
 // the silhouette matters when a small fighter aims at a tall boss.
@@ -102,7 +114,7 @@ function planDashRaw(source, target, gap = 8, ally = null) {
     const key = spriteKey(ally.targetSrc);
     const slash = key === 'boss-tester-west' && ally.swordStyle
       && (ally.weapon === 'trojan' ? TROJAN_REACH : SLASH_REACH)[ally.swordStyle];
-    const reach = ally.combo && ally.kind === 'yama' ? 1 : slash || SUMMON_REACH[ally.summonKey] || ALLY_REACH[ally.zone]?.[ally.kind] || 0;
+    const reach = ally.charge ? .46 : ally.combo && ally.kind === 'yama' ? 1 : slash || SUMMON_REACH[ally.summonKey] || ALLY_REACH[ally.zone]?.[ally.kind] || 0;
     // The game resolves all hits up front. During the replay the KO
     // silhouette only applies when its actual frame is drawn.
     const near = (!ally.combo && ally.falls && KO_REACH[key]) || FOE_REACH[key] || 0;
@@ -125,8 +137,8 @@ export function planCastX(source, centreX, foes, ally) {
   }
   return Math.min(centre, stop, Math.max(0, stop - (source.b - source.t)));
 }
-export function dashTiming({ contact = 260, pose = 580, reduced = false, leadIn = 0, travel: travelMs = 170 } = {}) {
-  const launch = Math.max(0, leadIn) + (reduced ? 0 : 60), travel = reduced ? 0 : travelMs;
+export function dashTiming({ contact = 260, pose = 580, reduced = false, leadIn = 0, windup = 60, travel: travelMs = 170 } = {}) {
+  const launch = Math.max(0, leadIn) + (reduced ? 0 : windup), travel = reduced ? 0 : travelMs;
   const arrive = launch + travel, hit = arrive + contact;
   const returning = arrive + Math.max(pose, contact + 100);
   return { launch, arrive, hit, returning, end:returning + travel, reduced };

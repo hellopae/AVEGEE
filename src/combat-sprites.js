@@ -2,6 +2,7 @@
 import {revisedImageUrl} from './asset-preload.js';
 import {battleSpriteRect} from './battle-scale.js?v=battle-anchor-20261012-k2-l2';
 import {drawYamaHurt,yamaHurtFrame} from './yama-animation.js?v=20261015-live-v1';
+import {CHARGE_ANIMATION} from './battle-dash.js';
 import {foeAtlasFace} from './battle-facing.js';
 import {withNiraFoePoses} from './nira-foe-pose.js';
 
@@ -51,7 +52,15 @@ export function poseFrame(elapsed,frames,durations,loop=false){
  return frames.at(-1);
 }
 /** The record of `key` for `mode`: a sheet of its own (`<key>:<mode>`, e.g. foe:mob-pret:heavy) first, else the shared sheet `<key>`. */
-export function poseRecord(catalog,key,mode){return catalog&&(catalog[key+':'+mode]||catalog[key]);}
+export function poseRecord(catalog,key,mode){
+ const rec=catalog&&(catalog[key+':'+mode]||catalog[key]);
+ if(mode!=='charge'||!rec||rec.modes.charge)return rec;
+ // Inherit the original body height, cell size and foot anchor for each outfit.
+ const src=key.startsWith('yama:') ? rec.src.replace('sword-hurt.webp','charge.webp')
+   : key.endsWith(':plerng') ? rec.src.replace('plerng.webp','plerng-charge.webp') : null;
+ if(!src||src===rec.src)return null;
+ return catalog[key+':charge']={...rec,src,cols:3,rows:2,modes:{charge:CHARGE_ANIMATION}};
+}
 function recordFor(key,mode){return poseRecord(loadPoseCatalog(),key,mode);}
 export async function warmAnimatedSprite(key,mode){
  const rec=poseRecord(await whenPoseCatalogReady(),key,mode);
@@ -107,7 +116,7 @@ export async function mountCombatSprites(stage,entries,afterDraw){
   for(const a of actors){
    const rec=recordFor(a.key,a.mode),anim=rec?.modes?.[a.mode];if(!rec||!anim)continue;
    if(a.mode==='hurt'&&now<(a.startedAt||0))continue;   // O2: a hurt pose held back until a cutscene card clears — the stand-up stays meanwhile
-   const elapsed=a.mode==='ko'&&reducedMotion()?1e9:now-(a.startedAt||0);   // reduced motion: the fall is not played, the lying pose is shown at once
+   const elapsed=a.elapsed ? a.elapsed() : a.mode==='ko'&&reducedMotion()?1e9:now-(a.startedAt||0);   // reduced motion: the fall is not played, the lying pose is shown at once
    // FA2c: an ENEMY's drawn move (entry.settle = ms to hold its last frame, set only by the arena for foe attack / heavy / group sheets) ends on the last frame and then the enemy
    // goes back to its idle: the idle sheet when it has one, else the standing picture. It used to hold the last frame until the turn's timer ran out (1.5 s after a heavy blow).
    if(a.settled)continue;

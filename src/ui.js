@@ -39,7 +39,7 @@ import {teamHudHtml,teamManageHtml,personnelDialogHtml,bindPersonnelTabs,hireWor
 import {WORKER_RULES} from './workers.js';
 import {beginMapTravel,advanceMapTravel,finishMapTravel,skipMapTravel,cancelMapTravel,KAN_HANDOFF} from './map-travel.js';
 import { rewardView, startRewardCount, selectedVisibleFoeId, battleStatuses, specialMoveKey } from './battle-result.js';
-import { isMeleeAction, planDash, comboEdge, planCastX, dashTiming, createDashSequence, GUAN_YU_THRUST_HEIGHTS } from './battle-dash.js';
+import { isMeleeAction, isFlameCharge, chargeTiming, planDash, comboEdge, planCastX, dashTiming, createDashSequence, GUAN_YU_THRUST_HEIGHTS } from './battle-dash.js';
 import {pendingBossGuideGrant,acknowledgeBossGuideGrant,bossPierRetired,bossGuideCombatant,bossGuidePoseKey} from './boss-guides.js';
 import {boundFrontierKey,bossJusticeCase,bossJusticeActors,bossJusticeActive,bossJusticeStations,bossJusticeCrew,bossJusticeAnswer,interrogateBoss,mirrorBoss,sentenceBoss,releaseBoss} from './boss-justice.js';
 import {workerSupplyBlocked,bindWorkersPanel,canteenPanelHtml} from './worker-ui.js';
@@ -55,7 +55,7 @@ import { drawTownTerrain } from './town-terrain.js?v=k1d';
 import {openDungeonRoutes,dungeonStatus,harbourDestinations,frontierReturnTarget} from './zone-travel.js';
 import {seizedActive,walkBackTarget,walkBackCavePending,returnGuardPending} from './seized.js';   // T8c
 import {routeBossCave,routeChallengeCamp} from './route-geometry.js';
-import {mountDungeonView} from './dungeon-view.js';
+import {mountDungeonView, pavilionPoses} from './dungeon-view.js';
 import { isTownZone, townZoomLevels, townDefaultZoom, townTitle, townSites, townNearbyAction } from './town-map.js?v=l1';
 import { runKrataQte } from './minigames/krata-qte.js?v=minigame-review-20261011-fire-theme-v2';
 import { gateKarma, archiveRecord, archiveCard, GATE_EFFECT_MS, GATE_EFFECT_REDUCED_MS } from './h4-location-ui.js';
@@ -101,6 +101,7 @@ import { fitBattleSprites, fitCutsceneImage, battleSpriteRect, spriteRectSync, s
 setBattleRectMapper((el, mode) => camera.rectOf(el, mode));
 import { attachBattleFx, prepareFlipbooks, playBattleFx, stopBattleFx, fxIdle, ultimateActive, hasBattleCamera, cameraRectOf, poseDurations, setBattleCamera } from './battle-fx.js?v=m2';
 import { recipeFor, foeTier, cueKindFor, cueImpactAt, poseContactMs, swordContactMs, leadInMs, powerVisual, foeRank, FOE_RANK_FX, RECIPE_META, fireLeadExtra, FIRE_CHARGE_MS, foeLungeContactMs, foeLungeDelayMs, FOE_LUNGE_ARRIVE_MS } from './battle-fx-map.js?v=m2';
+import { BOSS_SKILLS } from './boss-skills-data.js';
 import { actionCutsceneLabel } from './action-cutscene-fx.js?v=m5';
 setBattleCamera(camera);   // M2: effects draw in the camera's fx layer and let its cues own shake/dim/flash
 import { planPlacement } from './battle-menu-layout.js?v=20261015-k5';
@@ -3069,11 +3070,16 @@ function actionCutsceneSrc(k) {
  *  Zone 1's guide is the elder brother: his own picture is the full-frame flame-blade card the zone boss uses (img/zone-boss-cutscene.webp - the whole blade is inside the picture). */
 const GUIDE_CUTSCENE = Object.freeze({ th:'img/zone-boss-cutscene.webp' });
 function crewCutsceneSrc(k) {
-  if(k==='guide'){const src=GUIDE_CUTSCENE[g.battleActors().find(a=>a.guestGuide)?.homeZone];return src?{src,fallback:null}:null;}
+  if (k === 'guide') {
+    const src = GUIDE_CUTSCENE[g.battleActors().find(a => a.guestGuide)?.homeZone];
+    const lang = getLang() === 'en' ? 'en' : 'th';
+    return src ? { src, fallback:null, actorName:LAMP.summonerName('yomathat',lang),
+      moveName:BOSS_SKILLS.yomathat.find(skill => skill.id === 'blazeBlade').name[lang] } : null;
+  }
   const actor = g.roster[k] || (k === 'guard' ? g.guard : g.battleActors().find(a => a.id === k || a.k === k));
   const kind = actor?.kind || actor?.k || k, zone = actor?.homeZone || g.zone;
   const scene = regionalCrewCutscene(kind, zone);
-  return { src:scene.src, fallback:scene.regional ? artUrl(`crew-${kind}`, 'png', zone) : null };
+  return { src:scene.src, kind, zone, actorName:actor?.name, fallback:scene.regional ? artUrl(`crew-${kind}`, 'png', zone) : null };
 }
 
 // ข้อ E คุณเป้ 24 ก.ย. 2569: 580ms เร็วเกินจะทันเห็น (ภาพขึ้นจริงแต่กระพริบผ่านไป)
@@ -3182,9 +3188,12 @@ function playActionCutscene(k, ultimate = null, imageOverride = null, nameOverri
   // ถูกตัดเหลือแถบกลางภาพ (ตัวละครอยู่ล่างภาพจึงเห็นแต่ส่วนบนของหัวกับพื้นดำ) → ให้เห็นทั้งภาพ (contain) เฉพาะคัตซีนของยมทูต
   if (crewKey) cut.classList.add('crew-cut');
   if (!ultimate && ACTION_CUTSCENE_PRESENTATION[src]?.flip === false) cut.classList.add('right-facing');
-  const actorName = actorOverride ? actorOverride : crewKey ? (g.roster[crewKey]?.name || (crewKey === 'guard' ? guardName(g.zone) : CREW[crewKey]?.name || 'ยมทูต')) : ultimate ? (ultimate.by || 'ศัตรู') : 'ยมบาทน้อย';
-  const crewMove = crewKey && crewKey !== 'nira' ? CREW_POWER[crewKey]?.name : undefined;   // P4: ชื่อท่าอยู่ที่ CREW_POWER ที่เดียว
-  const moveName = nameOverride || ultimate?.name || crewMove || actionCutsceneLabel(k, ultimate);
+  const actorName = actorOverride || cs?.actorName || (crewKey
+    ? g.roster[crewKey]?.name || (crewKey === 'guard' ? guardName(cs.zone) : crewName(CREW.find(c => c.k === cs.kind), cs.zone))
+    : ultimate ? (ultimate.by || 'ศัตรู') : 'ยมบาทน้อย');
+  const crewMove = cs?.kind ? powerName(cs.kind) : CREW_POWER[crewKey]?.name;
+  const moveName = nameOverride || ultimate?.name || cs?.moveName || crewMove || actionCutsceneLabel(k, ultimate);
+  if (!moveName) return false;
   cut.innerHTML = `<strong class="cutscene-title"><small>${esc(actorName)}</small>${esc(moveName)}</strong>${lineOverride ? `<span class="cutscene-line">${esc(lineOverride)}</span>` : ''}`;
   if (ultimate && g.battle) {   // BATTLE-FX: dark vignette · speed lines · hit flash · shaking picture · big name · charge-and-boom sound
     cut.classList.add('boss-cut');
@@ -4950,8 +4959,7 @@ function openBattle(after) {
         const impactAt = COMBAT_SKILLS[k] ? null : impactIn(cueKindFor('you', k), fireExtra);
         // T2b: Yama's own fireball - the open-palm cast sheet is on screen (castFireReady): the charge sits on the palm of frame 2, the ball leaves the palm of frame 3
         const yamaId = b.actorId || 'you', cast = isYamaCastFire(fxNow) && !dash && yamaId === 'you' && castFireReady(battleHeroStyle(), g.weapons?.equipped) ? castFirePalmOf(battleHeroStyle()) : null;
-        const rushOpt = recipe === 'fire_charge' && dash?.side === 'you' && dash.key === 'you' ? { rush:true } : {};   // FB5-BV3: Yama's flame charge arrives as a ram: the burst goes off on the foe, no ball is thrown
-        plays.push({ recipe, src, targets, side:'foe', opts:{ weapon:k === 'atk' ? g.weapons?.equipped : null, crit:d.crit, skill:COMBAT_SKILLS[k] ? k : null, ...rushOpt, ...(cast ? { palm:cast } : {}) }, srcLive:liveAlly(cast ? 'you' : srcKey), ...(dash ? {numberDelay:0} : {}), delay:dash || COMBAT_SKILLS[k] ? 0 : extraDelay + hitDelay, impactAt });
+        plays.push({ recipe, src, targets, side:'foe', opts:{ weapon:k === 'atk' ? g.weapons?.equipped : null, crit:d.crit, skill:COMBAT_SKILLS[k] ? k : null, ...(cast ? { palm:cast } : {}) }, srcLive:liveAlly(cast ? 'you' : srcKey), ...(dash ? {numberDelay:0} : {}), delay:dash || COMBAT_SKILLS[k] ? 0 : extraDelay + hitDelay, impactAt });
         const castIn = camera.stageEl() && impactAt != null ? Math.max(0, impactAt / (camera.timeScale || 1) - RECIPE_META[recipe].hit) : extraDelay + hitDelay;   // ms from now to the start of the charge
         if (cast) castFireStart(Date.now() + castIn);   // the sheet starts with the charge: frames 0-2 = FIRE_CHARGE_MS, frame 3 = the release
         // T2: Yama leans into the cast while the hand charges (the picture itself is never touched - only where the whole figure stands, for a moment) - not when the drawn cast pose is used: its own step forward is in the frames
@@ -5264,7 +5272,7 @@ function openBattle(after) {
       applyDashPosition();
     };
   };
-  const runDash = async ({ side = 'you', key, targetImage, contact, pose, travel, onHit, onFinish, action, cardAction = action, crew, displayOnly = false, visualSkill = null, origin = null, closingHit = null, skillHit = null }) => {
+  const runDash = async ({ charge = false, side = 'you', key, targetImage, contact, pose, travel, onHit, onFinish, action, cardAction = action, crew, displayOnly = false, visualSkill = null, origin = null, closingHit = null, skillHit = null }) => {
     const b = g.battle, stage = dlg.querySelector('.combat-arena');
     if (!b || !stage) return;
     phase = side; phaseAt = Date.now(); commandMenuOpen = false;
@@ -5287,7 +5295,10 @@ function openBattle(after) {
     if (g.battle !== b || !dlg.open) { b.commandBusy = false; dash = null; phase = null; return; }
     const reduced = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const actor = side === 'you' ? g.battleActors().find(a => keyOfActor(a.id) === key) : null;
-    const ally = side === 'you' ? { kind:actor?.k, summonKey:actor?.summonKey, zone:actor?.k === 'nira' ? g.zone : actor?.homeZone || g.zone,
+    const chargeKey = charge && !reduced && actor ? allyPoseKey(actor,'charge') : null;
+    const ready = chargeKey && await bounded(warmAnimatedSprite(chargeKey,'charge'), () => false);
+    if (g.battle !== b || !dlg.open) return;
+    const ally = side === 'you' ? { charge:!!ready, kind:actor?.k, summonKey:actor?.summonKey, zone:actor?.k === 'nira' ? g.zone : actor?.homeZone || g.zone,
       swordStyle:key === 'you' && action === 'atk' ? battleHeroStyle() : null, weapon:g.weapons?.equipped,
       combo:visualSkill === 'teamJudgment', targetSrc:targetImage?.getAttribute?.('src'), falls:displayOnly && b.foes.find(f => f.id === tgtFoeId)?.hp === 0 } : null;
     const delta = source && target && !reduced ? planDash(source, target, 8, ally, battleFloorY()) : { x:0, y:0 };
@@ -5295,7 +5306,7 @@ function openBattle(after) {
       ...g.battleActors().map(a => ({ side:'you', key:keyOfActor(a.id), image:allyImg(keyOfActor(a.id)) })),
       ...b.foes.map(f => ({ side:'foe', key:f.id, image:foeImg(f.id) }))
     ].map(async item => { const rect = await measureDash(item.image); return rect ? { ...item, image:undefined, foot:rect.b } : null; }))).filter(Boolean);
-    dash = { side, key, depths, actor, source:source || { b:0 }, position:origin || { x:0, y:0 }, posed:false, hit:false };
+    dash = { side, key, depths, actor, chargeKey:ready ? chargeKey : null, chargeMs:0, source:source || { b:0 }, position:origin || { x:0, y:0 }, posed:false, hit:false };
     fxNow = null; fxHandled = true; if (!displayOnly) { b.dmg = {}; b.mid = null; b.helper = null; } paint();
     // Guard also takes the melee path: show his own cutscene before launching, then pay/hit only at contact.
     const showMeleeCard = !displayOnly && side === 'you' && (action.startsWith('crew:') || ['guard', 'flameCharge'].includes(action));
@@ -5327,7 +5338,8 @@ function openBattle(after) {
     const floorNow = battleFloorY();
     const minY = floorNow == null || !dash.source?.b ? -Infinity : floorNow - dash.source.b + (origin?.y || 0);
     if (ally && !reduced && tgtFoeId) dash.stop = { ally, tgtFoeId, delta:delta2, minY };
-    const timing = dashTiming({ contact, pose, reduced, leadIn, travel });
+    const timing = charge ? chargeTiming(leadIn, reduced, displayOnly ? pose : undefined)
+      : dashTiming({ contact, pose, reduced, leadIn, travel });
     // Use the same dash clock for the approach and the already resolved blow.
     if (skillHit && target && source) {
       playBattleFx({special:visualSkill, move:visualSkill, contact:timing.hit, src:source,
@@ -5365,7 +5377,7 @@ function openBattle(after) {
         // Use the actual contact instant; the recipe's own delay must not add a second hit delay.
         cueImpactAtMs = performance.now();
         if (!closingHit && !skillHit) {
-          if (moveName && b.dmg?.foe > 0) camera.flash({alpha:.3});
+          if (!charge && moveName && b.dmg?.foe > 0) camera.flash({alpha:.3});
           if (visualSkill && camera.motion) { camera.shake(2); camera.flash({alpha:.19}); }
           startMoveFx(side, visualSkill || action, 0, 0);
         }
@@ -5383,19 +5395,14 @@ function openBattle(after) {
       if (!dash || g.battle !== b || !dlg.open) { finishCut?.remove(); return; }
       const now = performance.now();
       // A suspended tab must not dispatch pose, impact and the result together.
-      if (!userPaused && !pauseDlg.open) elapsed += closingHit ? Math.min(80,now-clockAt) : now-clockAt;
+      if (!userPaused && !pauseDlg.open) elapsed += closingHit || charge ? Math.min(80,now-clockAt) : now-clockAt;
+      if (dash.chargeKey) dash.chargeMs = Math.max(0, elapsed - leadIn);
       clockAt = now;
       // Exclude only the extra hold from the real-time cooldown clock.
       if (finishCut) crewClockAt += finishCut.tick(elapsed, advance);
       else advance(elapsed);
       if (dash) phaseTimer = setTimeout(tick, 16);
     };
-    // FB5-BV3: Yama's flame charge (พุ่งชนเพลิง) - a body of fire around him from the moment he leaves until he has hit; the blast goes off on the foe at contact (startMoveFx: opts.rush)
-    if (side === 'you' && key === 'you' && action === 'flameCharge' && !reduced && !displayOnly) {
-      const wrapMs = timing.hit - timing.launch + 420;
-      playBattleFx({ recipe:'fire_wrap', src:source || target, targets:[{ rect:target || source, dmg:0 }], side:'foe', numbers:false,
-        opts:{ ms:wrapMs, follow:() => fxRectSync(allyImg('you')) }, delay:Math.max(1, timing.launch - 70) });
-    }
     clearTimeout(phaseTimer); tick();
   };
   const finishWaveAfterDash = () => {
@@ -5447,7 +5454,7 @@ function openBattle(after) {
           resume();
         };
         void runDash({ key:'you', targetImage:foeImg(b.selectedFoeId), action:'flameCharge',
-          displayOnly:true, contact:220, pose:1650, travel:320,
+          charge, displayOnly:true, pose:1650,
           onHit:() => g.hitYomathatWithFlame(), onFinish:returnToComic });
       } } : null;
       renderStoryComic(overlay, storyOf(key), () => {
@@ -5721,7 +5728,7 @@ function openBattle(after) {
       const rate = dash?.stop?.ally.combo ? swordContactMs(SWORD_FRAME_MS) / contactMs.judgment : 1;
       mountBattleSword(stage, battleHeroStyle(), dash?.poseAt || phaseAt, g.weapons?.equipped, rate, camera.rectOf);   // BT5: always the camera-at-rest rect (was: combo only) so the slash is not zoom x bigger than the standing picture
     }
-    else mountBattleSwordIdle(stage, battleHeroStyle(), camera.rectOf, g.weapons?.equipped);   // FB2-v2: was `!phase && !b.over` — while a teammate acted / the enemy struck / the fight was over, Yama fell back to the small standing-with-book picture
+    else if (!(dash?.chargeKey && dash.key === 'you')) mountBattleSwordIdle(stage, battleHeroStyle(), camera.rectOf, g.weapons?.equipped);   // FB2-v2: was `!phase && !b.over` — while a teammate acted / the enemy struck / the fight was over, Yama fell back to the small standing-with-book picture
     // ชื่อฉากตัวทองล้วน ตามแบบ — ตัดอีโมจิ/สัญลักษณ์นำหน้าออก (⚠️ ฯลฯ)
     const sceneTitle = stage.querySelector('.ttl');
     if (sceneTitle) sceneTitle.textContent = sceneTitle.textContent.replace(/^[^\p{L}\p{N}]+/u, '');
@@ -5882,7 +5889,12 @@ function openBattle(after) {
       ].filter(Boolean));
       const poseActors = [...g.battleActors(), ...g.battleFallen()];
       if (dash?.actor && !poseActors.some(c => c.id === dash.actor.id)) poseActors.push(dash.actor);
+      if (dash?.chargeKey) {
+        const runner = dash;
+        entries.push({root:dashRoot(), key:runner.chargeKey, mode:'charge', elapsed:() => runner.chargeMs});
+      }
       for(const c of poseActors){
+        if (dash?.chargeKey && dash.actor.id === c.id) continue;
         if(c.id==='you')continue;
         // Nira's other poses are drawn by mountNiraCombatSprite; only her lying-down picture (F8, `crew:<zone>:nira:ko` in the pose manifest) goes through this list
         if(c.k==='nira'&&!(koInfo.get(c.id)?.pose&&['fall','down'].includes(koInfo.get(c.id)?.phase)))continue;
@@ -6309,15 +6321,15 @@ function openBattle(after) {
           if (g.battle !== waitingBattle || !dlg.open || waitingBattle.actorId !== who.id) return;
         }
         const atlas = allyPoseKey(who,'attack');
-        const charge = k === 'flameCharge';   // B1-BT1a: no sword frames - the body of fire reaches the foe, holds the pose a moment, then runs home
+        const charge = isFlameCharge(k);
         if (who.id === 'you' && charge) yamaVoice('flameCharge');   // VO5
         else if (who.id === 'you' && k === 'atk') yamaVoice('attack');   // VO1: ~1 in 3, never over another voice (sfx.js VOICE_RULES)
         else if (who.id !== 'you') playCrewVoice('attack', crewVoiceGroup(who), getLang());   // VO4
-        const contact = charge ? 60 : who.id === 'you' ? swordContactMs(SWORD_FRAME_MS) : poseContactMs(poseDurations(atlas)) || 260;
+        const contact = charge ? 0 : who.id === 'you' ? swordContactMs(SWORD_FRAME_MS) : poseContactMs(poseDurations(atlas)) || 260;
         const durations = poseDurations(atlas);
         runDash({ key:keyOfActor(who.id), targetImage:foeImg(g.battle.selectedFoeId), action:k, cardAction:action,
-          crew:who.id === 'you' ? null : who.k, contact, ...(charge ? { travel:340 } : {}),   // FB5-BV3: a ram, not a hop - the run takes 340 ms (the plain blow's 170) with fire around him
-          pose:charge ? 900 : who.id === 'you' ? SWORD_DURATION_MS : durations?.reduce((a,b)=>a+b,0) || 580,
+          crew:who.id === 'you' ? null : who.k, charge, contact,
+          pose:who.id === 'you' ? SWORD_DURATION_MS : durations?.reduce((a,b)=>a+b,0) || 580,
           onHit:() => g.confirmBattleCommand(action, recipient),
           onFinish:() => showHeals(vitalsBefore, 0) });
         return;
@@ -6795,11 +6807,10 @@ function openBorderPavilion() {
   const snowRoute=westRoute||routeId==='asia:west';
   const snowDir=westRoute?'img/frontier-route/zone3-4-v3/':'img/frontier-route/zone2-3-v5/';
   const interior=snowRoute?snowDir+'rest-interior.webp':dir+'rest-pavilion-interior-three.webp';
+  const seated=pavilionPoses(g);
   const actors=[
-    snowRoute
-      ? ['yama',en?'Yama':'ยามา',`img/boat/ferry-yama-sit-${g.outfit||g.zone}-v1.webp`,null,null,artUrl('hero-yama')||'img/hero-yama.webp']
-      : ['yama',en?'Yama':'ยามา',`${dir}rest-pavilion-yama.webp`,`${dir}rest-pavilion-yama-brace.webp`,`${dir}rest-pavilion-yama-rise.webp`,'img/hero-yama.webp'],
-    ['nira',en?'Nira':'นิรา',`img/tea-rest/crew-nira-${westRoute?'west':snowRoute?'asia':'th'}-sit-v1.webp`,null,snowRoute?null:`${dir}rest-pavilion-nira-rise.webp`,(snowRoute?artUrl('crew-nira'):null)||'img/crew-nira.webp'],
+    ['yama',en?'Yama':'ยามา',...seated.yama],
+    ['nira',en?'Nira':'นิรา',...seated.nira],
   ];
   const companions={nira:g.crewOf('nira')};
   const guide=bossGuideCombatant(g);
