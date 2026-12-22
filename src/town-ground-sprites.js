@@ -24,6 +24,10 @@ export const groundSpriteDrawRect = s => s.rectWorld;
 // `show: true` in sprites.json = a 'sort' sprite that is drawn although the pilot sort sprites are hidden (the red trees added 13 Nov 2026, scripts/add-red-trees-z1.py).
 // `off` in sprites.json (a reason string) = this ground set already has the object painted in at that spot (e.g. a v5 fallback patch), so drawing the sprite would double it.
 export const groundSpriteShown = s => !s.off && (s.layer === 'sort' ? (GROUND_SPRITE_SHOW.sort || s.show === true) : GROUND_SPRITE_SHOW.rails) && !GROUND_SPRITE_SHOW.hideIds.has(s.id);
+// R4 (owner 23 Dec): the red tree that floated on the cliff under the cauldron courtyard (root above the pavilion roof). Removed in the
+// new layout only; ?blockout=0 (no projection) keeps the old picture. It has no collider and casts no baked shadow.
+export const BLOCKOUT_REMOVED_SPRITES = new Set(['red-tree-west-tree-03']);
+const isTree = s => s.id.startsWith('red-tree-');
 const urlOf = () => activeTownSkin()?.terrain?.sprites || null;
 function storeOf(url) {
   let st = stores.get(url);
@@ -57,6 +61,7 @@ export function addGroundSpriteLayers(at, ctx, projection=null) {
   const view = m && !m.b && !m.c && m.a > 0 && m.d > 0 ? [-m.e / m.a, -m.f / m.d, ctx.canvas.width / m.a, ctx.canvas.height / m.d] : null;
   for (const s of st.list) {
     if (!groundSpriteShown(s)) continue;
+    if (projection && BLOCKOUT_REMOVED_SPRITES.has(s.id)) continue;
     if (view && !groundSpriteVisible(s, view)) continue;
     const river=projection&&(s.id==='river-back'||s.id==='river-front');
     const depth=river?s.footWorld[1]:groundSpriteLayerDepth(s);
@@ -66,7 +71,9 @@ export function addGroundSpriteLayers(at, ctx, projection=null) {
       if (!el) return;
       const [x, y, w, h] = groundSpriteDrawRect(s);
       if(river)projection.sprite({x,y,w,h},depth,el,null,behind);
-      ctx.save(); ctx.imageSmoothingEnabled = true; ctx.drawImage(el, x, y, w, h); ctx.restore();
+      ctx.save(); ctx.imageSmoothingEnabled = true;
+      if (projection && isTree(s)) ctx.globalAlpha = projection.treeAlpha({ x, y, w, h }, depth, el);   // R1
+      ctx.drawImage(el, x, y, w, h); ctx.restore();
     });
   }
 }

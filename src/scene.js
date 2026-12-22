@@ -473,6 +473,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
       if(plan)projection.sprite(plan.box,depthOf(def),img('st-'+def.k),plan);
     }
     projection.sprite(siteBox(FRONTIER,layout),depthOf(FRONTIER),img('st-frontier'));
+    if(!g.mapTravel)projection.watch(g.player.x,g.player.y,HERO_H,t);   // R1: trees over Yama fade when they are drawn
   }
   const bell=town && g.harbourBellAvailable?.() ? HARBOUR_BELLS[g.zone] : null;
   if (bell) at(bell.y, () => {

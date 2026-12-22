@@ -64,12 +64,34 @@ function alphaAt({x,y,w,h,flip,mask},u,v){
   return mask.alpha[Math.floor(t*mask.h)*mask.w+Math.floor(s*mask.w)];
 }
 
+// R1 (owner 23 Dec): a tree over Yama fades so that Yama is seen behind it. Redrawing Yama on top of a tree
+// read as "standing on the tree". Trees are therefore not part of the silhouette coverage below.
+export const TREE_FADE=.45;
+const FADE_ON=.2,FADE_OFF=.1,FADE_MS=260;   // share of the body covered (two thresholds: no flicker at the edge)
+/** How much of the core of a hero standing at (x,y) the picture in `sprite` hides (0..1). */
+export function treeCover(sprite,x,y,h){
+  const w=h*.4,body=h*.83,left=x-w/2,top=y-h*.91;
+  if(sprite.x>=left+w||sprite.x+sprite.w<=left||sprite.y>=top+body||sprite.y+sprite.h<=top)return 0;
+  let sum=0;
+  for(let r=0;r<12;r++)for(let c=0;c<8;c++)sum+=alphaAt(sprite,left+w*(c+.5)/8,top+body*(r+.5)/12);
+  return sum/(96*255);
+}
+/** One eased step for one tree: `state` = {alpha,covered,last}. */
+export function fadeStep(state,share,time){
+  state.covered=share>=(state.covered?FADE_OFF:FADE_ON);
+  const step=Math.min(50,Math.max(0,time-(state.last??time)))/FADE_MS;
+  state.last=time;
+  state.alpha=state.covered?Math.max(TREE_FADE,state.alpha-step):Math.min(1,state.alpha+step);
+  return state.alpha;
+}
+
 const views=new WeakMap();
 export function townView(ctx,zone='th'){
   const town=townFor(zone);
   if(views.get(ctx)?.town!==town)views.set(ctx,makeView(ctx,town));
   const view=views.get(ctx);
   for(const column of view.columns)column.length=0;
+  view.watch(null);
   return view;
 }
 function makeView(ctx,town){
@@ -175,5 +197,18 @@ function makeView(ctx,town){
     cover[0][1]=mean>=92?full:[];
     return fade([0,0],time);
   }
-  return {town,central,columns,sprites,sprite,depth,clip,silhouette};
+  // The hero this frame (null = not on screen); call before the trees are drawn.
+  const fades=new Map();
+  let hero=null;
+  function watch(x,y,h,time){hero=x==null?null:{x,y,h,time,order:depth(x,y)};}
+  /** Opacity for one tree picture at `box` with its root on row `foot`. */
+  function treeAlpha(box,foot,image){
+    if(!hero)return 1;
+    const key=box.x+','+box.y;
+    let state=fades.get(key);
+    if(!state)fades.set(key,state={alpha:1,covered:false});
+    const mask=foot>hero.order?alphaMask(image):null;
+    return fadeStep(state,mask?treeCover({...box,mask},hero.x,hero.y,hero.h):0,hero.time);
+  }
+  return {town,central,columns,sprites,sprite,depth,clip,silhouette,watch,treeAlpha};
 }

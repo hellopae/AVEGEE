@@ -61,7 +61,10 @@ dialog :is(.soul,.crew,.shop,.bag-item){font-size:13px}
 .mirror-puzzle{position:absolute;inset:0;z-index:130;background:#1e111beF;padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px;overflow:auto;color:#f8e4bf;border:1px solid #b98e50;border-radius:12px}
 .mirror-puzzle-head{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:1120px}.mirror-puzzle-head b{display:block;font-size:20px;color:#ffe0a0}.mirror-puzzle-head small{display:block;font-size:12px;line-height:1.5;margin-top:4px}.mirror-puzzle-head button,.mirror-puzzle-footer button{min-height:40px;padding:7px 15px;font-size:13px;cursor:pointer;background:#3a2735;border:1px solid #ab8248;border-radius:9px;color:#ffe0a0}
 .mirror-puzzle-stage{position:relative;width:100%;max-width:1120px;aspect-ratio:16/9;flex:none;isolation:isolate;overflow:hidden;border:1px solid #b98e5060;border-radius:12px;background:#2c1823}.mirror-puzzle-art{display:block;width:100%;height:100%;object-fit:fill;pointer-events:none}
-.mirror-light{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;filter:drop-shadow(0 0 4px #ffca57)}.mirror-hit .mirror-light{filter:drop-shadow(0 0 7px #ffdc87)}
+/* R10b: the beam is painted on a canvas (src/mirror-beam-fx.js) - no CSS filter over the room. */
+.mirror-light{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+/* The room rules style every canvas (dark backdrop, pointer): the light layer must stay clear over the room picture. */
+.st-hud.zone1-room .st-room canvas.mirror-light,.mirror-room-layer canvas.mirror-light{background:transparent;border-radius:0;height:100%;cursor:default}
 .mirror-plate{position:absolute;width:13%;height:auto;z-index:3;transform-origin:center;pointer-events:none;filter:drop-shadow(0 2px 4px #000a)}.mirror-receiver{position:absolute;width:5.2%;height:auto;z-index:3;transform:translate(-50%,-50%);filter:drop-shadow(0 0 7px #ffcd78);pointer-events:none}.mirror-receiver.charged{filter:drop-shadow(0 0 18px #fff0a3)}
 .mirror-puzzle-footer{width:min(540px,100%);font-size:13px;text-align:center;flex:none}.mirror-puzzle-footer label{display:block;text-align:left}.mirror-puzzle-footer output{float:right;color:#ffe0a0;font-variant-numeric:tabular-nums}.mirror-puzzle-footer input{display:block;width:100%;height:30px;accent-color:#e7bd72;margin:2px 0 6px}.mirror-puzzle-footer progress{display:block;width:100%;height:10px;accent-color:#ffdc87;margin:10px 0}.mirror-status{display:block;min-height:18px;line-height:1.5}.mirror-puzzle-footer button:disabled{opacity:.45}
 @media(max-width:700px){.mirror-puzzle{position:fixed;inset:8px;padding:10px;justify-content:center}.mirror-puzzle-head b{font-size:17px}.mirror-puzzle-head small{font-size:11px}.mirror-puzzle-head button{min-height:44px}.mirror-puzzle-footer button{min-height:44px}.mirror-puzzle-stage{margin:10px 0}.mirror-puzzle-footer{font-size:12px}}
@@ -162,3 +165,25 @@ dialog :is(.soul,.crew,.shop,.bag-item){font-size:13px}
 .court-guide .guide-crew-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px;margin-top:12px}
 .court-guide .guide-crew-grid>.guide-card.guide-crew{margin-top:0}
 .close-glyph{display:grid;place-items:center;width:100%;height:100%;box-sizing:border-box;border:1px solid #d1ac65;border-radius:8px;background:#3a2530;color:#f5d58f;font-size:24px;line-height:1}
+/* R11: "this tower is done" window (src/drill-gate.js). The dialog fills the screen so a press beside the card closes it. */
+.drill-gate{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));box-sizing:border-box;border:0;background:transparent;color:var(--foreground);font-family:var(--font-sans);overflow:auto}
+.drill-gate[open]{display:grid;place-items:center}
+.drill-gate::backdrop{background:#0b0508b3}
+.drill-gate-card{position:relative;isolation:isolate;width:min(460px,100%);box-sizing:border-box;padding:26px 22px 22px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;
+  background:radial-gradient(120% 80% at 50% 0%,var(--hell-purple-2),var(--hell-purple-1) 55%,var(--card));
+  border:2px solid var(--gold);border-radius:18px;box-shadow:0 0 0 4px #1e1015,0 0 0 5px #d4a35599,0 22px 60px #000b;animation:drill-gate-in .26s ease-out}
+.drill-gate-seal{position:relative;width:132px;height:132px;display:grid;place-items:center}
+.drill-gate-glow{position:absolute;left:50%;top:50%;width:200px;height:200px;transform:translate(-50%,-50%);z-index:-1;pointer-events:none}
+.drill-gate-stamp{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;border:3px solid var(--gold);background:radial-gradient(circle,#5a2a3f,#241129 72%);box-shadow:inset 0 0 0 3px #241129,inset 0 0 0 5px #d4a35588}
+.drill-gate-stamp img{width:74px;height:74px;object-fit:contain}
+.drill-gate-tick{position:absolute;right:10px;bottom:10px;width:40px;height:40px}
+.drill-gate-tick circle{fill:var(--gold);stroke:#fff1c4;stroke-width:2}
+.drill-gate-tick path{fill:none;stroke:var(--gold-foreground);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.drill-gate-banner{position:relative;width:100%;min-height:96px;display:grid;place-items:center}
+.drill-gate-banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+.drill-gate-banner h2{position:relative;margin:0;padding:20px 13%;font-family:var(--font-display);font-size:21px;line-height:1.55;color:#ffe5ac;text-wrap:balance}
+.drill-gate-card p{margin:0;font-family:var(--font-display);font-size:16px;letter-spacing:.04em;color:var(--accent-foreground)}
+.drill-gate-close{min-width:180px;min-height:44px;margin-top:8px;cursor:pointer}
+@media(max-height:560px){.drill-gate-card{padding:14px 18px;gap:6px}.drill-gate-seal{width:84px;height:84px}.drill-gate-glow{width:124px;height:124px}.drill-gate-stamp{width:70px;height:70px}.drill-gate-stamp img{width:48px;height:48px}.drill-gate-tick{width:28px;height:28px;right:4px;bottom:4px}.drill-gate-banner{min-height:74px}.drill-gate-banner h2{padding-block:12px;font-size:18px}.drill-gate-close{margin-top:2px}}
+@media(prefers-reduced-motion:reduce){.drill-gate-card{animation:none}}
+@keyframes drill-gate-in{from{opacity:0;transform:translateY(10px) scale(.97)}}

@@ -6,6 +6,7 @@ import { arenaMoves, contactMs } from './battle-special.js';
 import { hasSummonMotion, summonAttack, summonContacts, warmSummon, SUMMON_LOAD_MS } from './summon-motion.js';
 import { MAGIC_MIRROR_URL, revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
 import {drills,playDrill} from './minigames/station-drills.js';
+import {showDrillGate} from './drill-gate.js';
 import {zoneClaimed,itemRewardText,saveDrillWin,drillRank,drillStatus,allyHp,allyHpMax} from './station-mastery.js';
 import {foodAvailable,canFeedActor} from './canteen.js';
 import {storyPowerHint} from './story-progression.js';
@@ -8516,6 +8517,13 @@ function openStation(k, emergency = false, atPractice = false) {
   function openStationDrill(){
     if(mgOpen||!drills[k]||!stationHere())return;
     const zone=g.zone,station=stationHere(),def=drills[k],ov=dlg.querySelector('#mg-ov'),reason=drillStatus(g,k);
+    if(reason){   // R11: cannot be played - one window in the middle of the screen, no how-to line or reward line
+      mgOpen=true; R.lock(true);
+      const gate=showDrillGate({reason,cleared:k==='krajok'&&!!LAMP.ensureMagic(g).lamp.towers[zone],
+        onClose:()=>{mgOpen=false;minigameQuit=null;R.lock(false);}});
+      minigameQuit=gate.close;
+      return;
+    }
     const prizes={krajok:'ตะเกียงวิเศษ +1 Lv / Lamp level',sawan:'ยามา Max MP +3',lan:'Max HP +5 ทั้งทีม / All allies',lokan:'ประสานพิพากษา +5% / Team Judgment'};
     const meditate = k === 'sawan';
     if (meditate) drawerMode = null;
@@ -8555,7 +8563,6 @@ function openStation(k, emergency = false, atPractice = false) {
       else if(!rising)unlock();
     };
     minigameQuit=close;ov.querySelector('.mg-x').onclick=close;
-    if(reason){const p=document.createElement('p');p.textContent=reason;stage.append(p);return;}
     const start=document.createElement('button');start.type='button';start.className='gold';start.textContent='เริ่ม / Start';stage.append(start);
     start.onclick=()=>{
       start.disabled=true;
