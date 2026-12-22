@@ -120,7 +120,7 @@ import { SINS, STATIONS, CREW, BAL, POWERS, SCENE, SPOTS, QUEUE_LINE,
 import { weaponEffectLines, battleWeaponHudHtml, weaponIconSrc, weaponCooldownState, baseSwordIconSrc, baseSwordAttack, weaponSpriteSrc } from './weapons.js?v=i1b';
 import { showBagUseAnimation } from './bag-use-animation.js?v=large-items';
 import { BAG_SECTIONS, PROFILE_SECTIONS, carriedItems, weaponBonusComparison, bindMenuTabs } from './menu-ui.js';
-import { AUDIO, saveAudio, unlock, sfx, powerSfx, isUltimatePower, playUltimate, ULTIMATE_BOOM_S, bgm, syncBgm, primeAudio, playYamaVoice, warmYamaVoice, playSkillVoice, warmSkillVoice, playCrewVoice, warmCrewVoice, crewVoiceGroup, foeVoiceGroup, playFoeSfx, warmFoeSfx, foeSoundGroup } from './sfx.js';
+import { AUDIO, saveAudio, unlock, sfx, powerSfx, isUltimatePower, playUltimate, ULTIMATE_BOOM_S, bgm, syncBgm, primeAudio, playYamaVoice, warmYamaVoice, playSkillVoice, warmSkillVoice, playCrewVoice, warmCrewVoice, dropWaitingVoice, crewVoiceGroup, foeVoiceGroup, playFoeSfx, warmFoeSfx, foeSoundGroup } from './sfx.js';
 import { preloadZone, prewarmZone, coverScene } from './preload.js?v=h1-g5-h4-h5b-cane-trojan-zoom-intro-v3-sword-schools-skillatk-minigame-review-20261011-m2-layered-battle9-20261015-r1-k3m';
 import { createGame, loadSave, clearSave, sameLabel } from './game.js?v=minigame-review-20261011-j-k1d-l3-l1-l2-l5';
 import { GRAPHICS_MODES, getGraphicsMode, setGraphicsMode, frameDue } from './graphics-setting.js';   // GFX-1110
@@ -6661,6 +6661,7 @@ function openBattle(after) {
     dlg.removeEventListener('close', onClose);
     if (dlg.open) dlg.close();
     const done = g.endBattle();
+    if (!g.pendingReward && !rewardOpen && typeof dropWaitingVoice === 'function') dropWaitingVoice();   // FB6 BA1: no reward page follows - a victory line still waiting is dropped
     // 'dad' ไม่ใช่ Game Over อีกต่อไป (17 ก.ย. 2569) — เกมเดินต่อ เพลงจึงต้องกลับมาเป็นเพลงโซนด้วย
     // 'yama' เท่านั้นที่ยังเป็นจบเกมจริง ไม่ต้องกลับเพลง
     if (done?.kind !== 'yama') bgm('bgm-zone');
@@ -9115,6 +9116,7 @@ function openBattleReward() {
   const closed = () => {
     if (dlg.open && gen === dlgGen) return;
     counter.cancel(); dlg.removeEventListener('close', closed); rewardOpen = false;
+    if (typeof dropWaitingVoice === 'function') dropWaitingVoice();   // FB6 BA1: the reward page is closed - a victory line still waiting is dropped
     // A replacement receipt owns its own acknowledgement and must not be cleared by this close.
     if (g.pendingReward !== r) { g.onChange(); return; }
     if (r.encounter) { if (!g.acknowledgeFinalReward()) { g.onChange(); return; } }

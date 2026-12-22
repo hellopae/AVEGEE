@@ -233,7 +233,8 @@ export const VOICE_RULES = Object.freeze({
   // FB5-BV1a (owner 20 Dec: "attack / hit voices are hardly heard"): was chance 1/3 + cooldown 4 s = about one shout per 3 rounds. Now most swings / blows shout, at most one per 1.8 s
   // FB5-SF1 (owner 21 Dec, "almost every time"): .7 -> .9. Real frontier fights at .7 gave about 55 % of Yama's blows a hurt shout (rolls failed, plus a shout still playing) - the voice was there but too easy to miss
   attack:{ delay:150, prio:1, chance:.9, cooldown:1800 }, hurt:{ delay:0, prio:1, chance:.9, cooldown:1800 },
-  win:{ delay:350, prio:2 }, lose:{ delay:500, prio:2 },
+  // FB6 BA1 (owner 23 Dec, a move name was cut by "เย้ ไปกันต่อ"): the closing lines wait for whatever is being said (queueVoice)
+  win:{ delay:350, prio:2, waits:true }, lose:{ delay:500, prio:2, waits:true },
   'verdict-punish':{ delay:120, prio:2 }, 'verdict-sawan':{ delay:120, prio:2 }, 'verdict-skip':{ delay:120, prio:2 }, 'verdict-hold':{ delay:120, prio:2 },
 });
 export const VOICE_GROUPS = Object.freeze({
@@ -275,7 +276,7 @@ const voicePlaying = el => {
   const limit = Number.isFinite(el.duration) && el.duration > 0 ? el.duration * 1000 + VOICE_STALE_MS : VOICE_STALE_UNKNOWN_MS;
   return !(el.__voiceAt && Date.now() - el.__voiceAt > limit);
 };
-const voiceBusy = () => !!voicePending || voicePlaying(voiceCur);
+const voiceBusy = () => !!voicePending || !!voiceQueue.length || voicePlaying(voiceCur);
 function voiceEl(url) {
   let el = voiceEls.get(url);
   if (!el) {
@@ -363,7 +364,7 @@ export function playSkillVoice(id, lang = 'th') {
   const url = skillVoiceUrl(id, lang);
   const skillRule = VOICE_RULES.skill;
   if (!url || !voiceOn() || voicePending >= skillRule.prio) return false;
-  if (voicePlaying(voiceCur) && VOICE_RULES[voiceCurEvent].prio >= skillRule.prio) return false;
+  if (voiceQueue.length || voicePlaying(voiceCur) && VOICE_RULES[voiceCurEvent].prio >= skillRule.prio) return false;
   return scheduleVoice('skill', skillRule, url);
 }
 
@@ -386,7 +387,40 @@ export function playYamaVoice(event, lang = 'th', { rand = Math.random, now = ()
   return scheduleVoice(event, scene ? { ...rule, delay:0 } : rule, voiceUrl(v.lang, take), scene);
 }
 
-function scheduleVoice(event, rule, url, scene = null) {
+// ---------- FB6 BA1: lines that wait their turn ----------
+const voiceQueue = [];
+let voiceQueueTimer = 0, voiceQueueOff = null;
+/** drop every line still waiting (the page it belongs to is closed) */
+export function dropWaitingVoice() {
+  clearTimeout(voiceQueueTimer); if (voiceQueueOff) voiceQueueOff(); voiceQueueOff = null; voiceQueue.length = 0;
+}
+/** call `then` when the line being said is over: its own 'ended' / 'error', or the stall limit (a browser that never fires either) */
+function afterSpoken(then, skip = null) {
+  const prev = voiceCur;
+  if (prev === skip || !voicePlaying(prev) || !((VOICE_RULES[voiceCurEvent]?.prio ?? 0) >= 2)) return then();
+  let fired = false, safety = 0;
+  const off = () => { fired = true; clearTimeout(safety); for (const e of ['ended', 'error']) try { prev.removeEventListener(e, go); } catch {} };
+  const go = () => { if (fired) return; off(); voiceQueueOff = null; afterSpoken(then, prev); };
+  for (const e of ['ended', 'error']) try { prev.addEventListener(e, go); } catch {}
+  safety = setTimeout(go, Number.isFinite(prev.duration) && prev.duration > 0 ? (prev.duration - (prev.currentTime || 0)) * 1000 + VOICE_STALE_MS : VOICE_STALE_UNKNOWN_MS);
+  voiceQueueOff = off;
+}
+function nextQueued() {
+  if (!voiceQueue.length) return;
+  afterSpoken(() => {
+    const item = voiceQueue.shift(); if (!item) return;
+    scheduleVoice(item.event, { ...item.rule, delay:0, waits:false }, item.url, null, true);
+    nextQueued();
+  });
+}
+
+function scheduleVoice(event, rule, url, scene = null, fromQueue = false) {
+  if (rule.waits && !scene) {
+    voiceQueue.push({ event, rule, url });
+    if (voiceQueue.length === 1) { if (rule.delay > 0) voiceQueueTimer = setTimeout(nextQueued, rule.delay); else nextQueued(); }
+    return true;
+  }
+  if (!fromQueue && rule.prio >= 2) dropWaitingVoice();   // a newer move / scene line makes the waiting one stale
   const go = () => {
     voicePending = 0;
     if (!voiceOn()) return;
@@ -430,7 +464,7 @@ function scheduleVoice(event, rule, url, scene = null) {
 }
 /** ล้างสถานะ (ใช้ในเทสต์) */
 export function resetYamaVoice() {
-  clearTimeout(voiceTimer); if (voiceWaitOff) voiceWaitOff(); voiceWaitOff = null; voicePending = 0; voiceCur = null; voiceCurEvent = null; voiceEls.clear();
+  clearTimeout(voiceTimer); if (voiceWaitOff) voiceWaitOff(); voiceWaitOff = null; voicePending = 0; voiceCur = null; voiceCurEvent = null; voiceEls.clear(); dropWaitingVoice();
   for (const k of Object.keys(voiceLast)) delete voiceLast[k];
   for (const k of Object.keys(voiceAt)) delete voiceAt[k];
   for (const k of Object.keys(voiceTry)) delete voiceTry[k];
@@ -482,7 +516,7 @@ export function warmFoeSfx(groups) {
 /** play one monster sound ('attack' when it starts to strike, 'hurt' when a blow lands on it) · true = scheduled */
 export function playFoeSfx(kind, group, { rand = Math.random, now = () => Date.now() } = {}) {
   if (!FOE_SFX_KINDS.includes(kind) || !FOE_SFX_GROUPS.includes(group) || !voiceOn()) return false;
-  if (voicePending >= 2 || (voicePlaying(voiceCur) && (VOICE_RULES[voiceCurEvent]?.prio ?? 2) >= 2)) return false;   // never over Yama's own priority line
+  if (voicePending >= 2 || voiceQueue.length || (voicePlaying(voiceCur) && (VOICE_RULES[voiceCurEvent]?.prio ?? 2) >= 2)) return false;   // never over Yama's own priority line
   if (now() - (foeSfxAt[kind] ?? -Infinity) < FOE_SFX_GAP_MS) return false;
   if (voicePlaying(foeSfxCur)) return false;
   foeSfxAt[kind] = now();

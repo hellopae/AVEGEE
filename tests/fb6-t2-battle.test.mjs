@@ -69,3 +69,43 @@ test('BA5: Guan Yu shouts with a man\'s voice as a foe and as the East\'s guard;
   // a voice group means the growl family (foeSoundGroup) is never asked for
   assert.ok(ui.includes('if (voice) playCrewVoice(kind, voice, getLang()); else playFoeSfx(kind, foeSoundGroup(foe));'));
 });
+
+test('BA1: the victory and defeat lines wait for the line being said, and are dropped with the page', async () => {
+  const timers = []; let id = 1;
+  const real = { setTimeout:globalThis.setTimeout, clearTimeout:globalThis.clearTimeout, Audio:globalThis.Audio, window:globalThis.window, document:globalThis.document };
+  const made = [];
+  globalThis.setTimeout = (fn, ms) => { timers.push({ id, fn, ms }); return id++; };
+  globalThis.clearTimeout = t => { const i = timers.findIndex(x => x.id === t); if (i >= 0) timers.splice(i, 1); };
+  globalThis.Audio = class { constructor(src) { this.src = src; this.paused = true; this.ended = false; this.pauses = 0; this.duration = 4; this.on = {}; made.push(this); }
+    addEventListener(e, fn) { (this.on[e] ||= []).push(fn); } removeEventListener(e, fn) { this.on[e] = (this.on[e] || []).filter(f => f !== fn); }
+    play() { this.paused = false; this.ended = false; return Promise.resolve(); } pause() { this.paused = true; this.pauses++; }
+    finish() { this.ended = true; this.paused = true; for (const f of [...(this.on.ended || [])]) f(); } };
+  globalThis.window = { requestIdleCallback:fn => fn() };
+  globalThis.document = { hidden:false, addEventListener() {}, removeEventListener() {} };
+  try {
+    const S = await import('../src/sfx.js?ba1');
+    Object.assign(S.AUDIO, { on:true, sfxOn:true, sfx:.5 });
+    const run = () => { const t = timers.shift(); t?.fn(); };
+    for (const end of ['win', 'lose']) {
+      S.resetYamaVoice(); made.length = 0; timers.length = 0;
+      assert.equal(S.playSkillVoice('boss-blazeBlade', 'th'), true);
+      const name = made.at(-1); assert.equal(name.paused, false);
+      assert.equal(S.playYamaVoice(end, 'th'), true);
+      run();   // the line's own start delay
+      assert.equal(name.pauses, 0, end + ' does not cut the name');
+      assert.equal(made.filter(a => a.src.includes('-' + end)).length, 0);
+      name.finish();
+      assert.equal(made.filter(a => a.src.includes('-' + end) && !a.paused).length, 1, end + ' follows');
+    }
+    // page closed before the name is over: dropped
+    S.resetYamaVoice(); made.length = 0; timers.length = 0;
+    S.playSkillVoice('boss-blazeBlade', 'th'); const name = made.at(-1);
+    S.playYamaVoice('win', 'th'); run(); S.dropWaitingVoice(); name.finish();
+    assert.equal(made.filter(a => a.src.includes('-win')).length, 0);
+    // a browser that never fires `ended`: the stall limit lets the line out
+    S.resetYamaVoice(); made.length = 0; timers.length = 0;
+    S.playSkillVoice('boss-blazeBlade', 'th'); S.playYamaVoice('win', 'th'); run(); run();
+    assert.equal(made.filter(a => a.src.includes('-win')).length, 1);
+  } finally { Object.assign(globalThis, real); }
+  assert.ok(ui.includes("if (!g.pendingReward && !rewardOpen && typeof dropWaitingVoice === 'function') dropWaitingVoice();"));
+});
