@@ -322,10 +322,13 @@ test('BP2a: every game anchor, patrol, branch and return trip uses actual moveme
 
 test('BP2a: traverse the usable width of all three stair flights in both directions',()=>{
   // Include the transition from the bottom step onto the next landing.
+  assert.equal(nav.walkable(point(448,444)),false);
+  assert.deepEqual(nav.snap(point(448,444)),point(443.5,441.5));
   for(let x=380;x<=435;x+=2)assert.ok(nav.clear(point(x,410),point(x,464)),String(x));
   for(const [a,b,c,d] of [
     [[277,256],[381,236],[310,310],[421,291]],
-    [[380,367],[480,381],[348,427],[448,444]],
+    // The last lane now ends on the paving just above the stone cap.
+    [[380,367],[480,381],[348,427],[443,441]],
     [[396,497],[490,481],[430,557],[521,541]]
   ]){
     for(let i=0;i<=30;i++){
@@ -364,8 +367,10 @@ test('BP2a: loaded rails batch without changing any actor tie, and obstructing s
   }
   assert.ok(grouped<single/5);
   const get=name=>scenery.foreground.find(p=>p.image.src.endsWith('/'+name+'.webp'));
+  assert.equal(nav.walkable(point(386,512)),false);
+  assert.deepEqual(nav.snap(point(386,512)),point(388.5,509.5));
   for(const [name,x,y] of [['gold-tower',1068,342],['corner-brazier',1006,323],
-    ['pond-near-fire',736,425],['north-turn-fire',913,221],['rest-pavilion-front',567,555],['lower-fire',386,512],['rest-pavilion',553,546]]){
+    ['pond-near-fire',736,425],['north-turn-fire',913,221],['rest-pavilion-front',567,555],['lower-fire',388.5,509.5],['rest-pavilion',553,546]]){
     const piece=get(name);
     assert.ok(nav.walkable(point(x,y)),name);
     const overlay=heroSilhouette(combined);
@@ -411,8 +416,10 @@ test('BP2b: the complete mask is independent of legacy runs and has no stranded 
 
 test('BP2b: walk both ways across the east, court, dock and jade bridge including both stair edges',()=>{
   const start=view.dungeonPoint(0);
+  assert.equal(nav.walkable(point(823,896)),false);
+  assert.deepEqual(view.dungeonSnap(point(823,896)),point(822.5,895.5));
   for(const dest of [[1190,400],[1463,527],[1033,679],[829,648],[615,708],
-    [842,802],[865,850],[823,896],[1235,865],[1440,781],[1515,774],[1663,852]]){
+    [842,802],[865,850],[822.5,895.5],[1235,865],[1440,781],[1515,774],[1663,852]]){
     const goal=point(...dest);
     for(const [a,b] of [[start,goal],[goal,start]]){
       let at=a;
@@ -453,7 +460,9 @@ test('BP2b: an invalid old save snaps to the closest legal cell and can leave ag
 
 test('BP2b: silhouette uses separate entry and exit thresholds and ignores open paving and low rails',()=>{
   const alpha=heroSilhouette(combined);
-  for(let t=0;t<200;t+=20)assert.equal(alpha(point(1190,410),t),0);
+  assert.equal(nav.walkable(point(1190,410)),false);
+  assert.ok(nav.walkable(point(1190,408)));
+  for(let t=0;t<200;t+=20)assert.equal(alpha(point(1190,408),t),0);
   const edge=point(998,323),behind=point(1006,323);
   assert.equal(alpha(edge,200),0);
   for(let t=220;t<=400;t+=20)alpha(behind,t);
@@ -465,13 +474,18 @@ test('BP2b: silhouette uses separate entry and exit thresholds and ignores open 
   assert.equal(alpha(point(172,164),860),0);
   // The lava railing covers 35.5%, its post 47.8%, their union 62.1%.
   const split=point(144,234);
-  assert.ok(nav.walkable(split));
+  // Keep testing the original union. The restored hero must now step
+  // clear of the post and lose the outline on the nearest paving.
+  assert.equal(nav.walkable(split),false);
+  assert.deepEqual(nav.snap(split),point(150.5,233.5));
   for(let t=880;t<=1040;t+=20)alpha(split,t);
   assert.equal(alpha(split,1060),.55);
+  for(let t=1080;t<=1240;t+=20)alpha(point(150.5,233.5),t);
+  assert.equal(alpha(point(150.5,233.5),1260),0);
   assert.equal(junctionLayout(row,'?blockout=0').heroCover,undefined);
 });
 
-test('BP2b: global four-unit lattice stays clear of every projected base with the full foot',()=>{
+test('BP2b: global 2 × 4 lattice stays clear of every projected base with the full foot',()=>{
   const bases=allSolids.flatMap(s=>s.bases).map(poly=>{
     const xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]);
     return {poly,l:Math.min(...xs)-6,r:Math.max(...xs)+6,t:Math.min(...ys)-3,b:Math.max(...ys)+3};
@@ -479,7 +493,7 @@ test('BP2b: global four-unit lattice stays clear of every projected base with th
   let samples=0;
   for(let y=.5;y<nav.rows;y+=4){
     const band=bases.filter(base=>y>=base.t&&y<=base.b);
-    for(let x=.5;x<nav.cols;x+=4){
+    for(let x=.5;x<nav.cols;x+=2){
       if(!nav.walkable(point(x,y)))continue;
       samples++;
       assert.ok(allFloors.some(f=>inside(x,y,f.polygon)),[x,y].join());
@@ -491,5 +505,5 @@ test('BP2b: global four-unit lattice stays clear of every projected base with th
       }
     }
   }
-  assert.ok(samples>18000);
+  assert.equal(samples,35333);
 });

@@ -60,7 +60,10 @@ function lantern(id,x,y,w,h){
 function roof(id,depth,outline){
   return {id,at:[0,depth],rings:[],eaves:[outline.map(([x,y])=>[x,depth-y])]};
 }
-const balusters=(name,points,w,h)=>points.map(([x,y],i)=>post(name+'-'+(i+1),x,y,w,h));
+// Only the stone uprights belong to the low rail. Lanterns, gate columns
+// and the boat house can be walked behind independently.
+const railPost=(...args)=>({...post(...args),railPost:true});
+const balusters=(name,points,w,h)=>points.map(([x,y],i)=>railPost(name+'-'+(i+1),x,y,w,h));
 
 export const asiaWest={
   bounds:[0,0,1672,941],foot:[6,3],
@@ -114,10 +117,10 @@ export const asiaWest={
       [201,45],[217,61],[235,60],[226,75],[242,85],[240,99],[280,104],[271,116],[227,122],
       [209,122],[203,113],[174,115],[164,129],[137,132],[97,137]]),
     post('gate-west',158,166,12,54),post('gate-east',216,160,14,56),
-    ...balusters('gate-wing',[[108,170],[139,164],[239,159],[263,151]],5,37),
+    ...[[108,170],[139,164],[239,159],[263,151]].map(([x,y],i)=>post('gate-wing-'+(i+1),x,y,5,37)),
     roof('gate-maple',213,[[94,169],[102,173],[107,184],[100,189],[105,199],[106,208],[98,212],[92,190]]),
-    fire('gate-bowl',117,192,12,26),post('gate-lamp',269,164,8,22),
-    fire('back-maple',303,185,13),fire('back-turn',417,229,13),post('back-corner',436,265,9,20),
+    fire('gate-bowl',117,192,12,26),railPost('gate-lamp',269,164,8,22),
+    fire('back-maple',303,185,13),fire('back-turn',417,229,13),railPost('back-corner',436,265,9,20),
     fire('back-falls',599,337),fire('back-stair',686,392),fire('stair-west',735,394,13,25),
     fire('stair-north',793,358,12,26),fire('stair-south',809,456,15,28),fire('stair-east',864,411,16,26),
     fire('front-gate',144,244,14,26),fire('front-court',224,271,15,27),fire('front-turn',314,300,16,28),
@@ -127,7 +130,7 @@ export const asiaWest={
       [380,353],[401,359],[426,365],[478,392],[498,406],[520,421],[654,470],[686,475],[714,475],[780,462]],5,17),
     ...balusters('road-far',[[286,175],[314,187],[341,191],[368,197],[390,205],[424,245],[464,270],
       [492,275],[521,282],[544,287],[567,298],[583,308],[610,343],[633,358],[654,371],[710,394],[760,376],[839,426]],4,17),
-    fire('landing-bowl',842,339,10,21),post('landing-cap',853,331,5,22),
+    fire('landing-bowl',842,339,10,21),railPost('landing-cap',853,331,5,22),
     roof('pier-eaves',218,[[552,172],[572,147],[606,157],[637,141],[657,136],[678,149],
       [670,160],[647,165],[641,182],[598,191],[560,181]]),
     {id:'boat-wall',footprint:[[562,194],[627,181],[627,201],[599,214],[562,204]],extrude:20},
@@ -137,7 +140,7 @@ export const asiaWest={
     lantern('pier-lamp-near',622,228,6,21),lantern('pier-lamp-far',655,215,5,20),
     ...[[642,237],[668,249],[698,266],[727,285],[755,307],[793,340],
       [674,224],[697,236],[724,253],[748,270],[772,289],[796,310],[827,333]]
-      .map(([x,y],i)=>({id:'pier-finial-'+(i+1),at:[x,y],
+      .map(([x,y],i)=>({id:'pier-finial-'+(i+1),railPost:true,at:[x,y],
         rings:[[0,5,2],[3,5,2],[4,3,1],[13,3,1],[14,4,1],[15,4,1],
           [15,2,1],[17,3,1],[19,2,1],[20,0,0]]})),
     roof('rest-eaves',415,[[181,367],[197,370],[201,352],[227,349],[242,365],[259,362],[253,374],[203,386],[185,378]]),
@@ -157,7 +160,7 @@ export const asiaWest={
     {...fire('falls-cave',858,648,13,25),footprint:[[845,646],[855,642],[862,643],[860,647],[853,650]]},
     ...balusters('falls-near',[[738,725],[799,760],[834,766]],5,20),
     // Deep rear shoe of the post on the curve into the cave court.
-    {...post('falls-near-4',868,766,5,20),footprint:[[863,766],[867,757],[872,757],[873,766],[868,768]]},
+    {...railPost('falls-near-4',868,766,5,20),footprint:[[863,766],[867,757],[872,757],[873,766],[868,768]]},
     ...balusters('falls-far',[[754,677],[783,665],[815,655],[835,648]],5,18),
 
     fire('landing-fire',947,306,13,25),lantern('landing-turn',1044,332,9,33),
@@ -190,7 +193,7 @@ export const asiaWest={
     fire('ruin-west-fire',1190,406,13,24),fire('ruin-east-fire',1310,442,13,24),fire('turn-fire',1455,495,15,27),
     ...balusters('ruin',[[1096,370],[1154,390],[1179,399],[1219,413],[1242,420],[1275,431],
       [1349,449],[1383,460],[1418,470],[1437,480],[1467,498],[1479,509]],5,18),
-    post('ruin-marker',1124,380,6,23),
+    railPost('ruin-marker',1124,380,6,23),
 
     // The diamond ends at the front point of the stone, on the old patrol line.
     {...fire('return-fire',1206,573,14,25),footprint:[[1192,568],[1206,562],[1220,566],[1206,573]]},
@@ -211,7 +214,7 @@ export const asiaWest={
     fire('island-head',1092,695,16,29),fire('island-foot',1351,784,17,29),fire('castle-west',1432,733,16,28),
     ...balusters('island',[[1127,706],[1154,715],[1183,726],[1214,738],[1242,750],[1305,771],
       [1376,764],[1403,748],[1455,716]],5,20),
-    post('island-marker',1271,760,9,35),
+    railPost('island-marker',1271,760,9,35),
     fire('south-falls',1110,827,18,32),fire('south-mid',1203,866,17,31),fire('south-bend',1401,893,19,35),
     ...balusters('south',[[1015,785],[1033,792],[1055,801],[1078,810],[1126,831],[1151,842],[1173,851],
       [1217,866],[1241,873],[1276,881],[1301,885],[1326,888],[1359,888],[1437,879],[1474,868],
