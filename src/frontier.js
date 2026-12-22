@@ -555,7 +555,8 @@ export function makeFrontierWalk(cv, g, opts) {
           fab.textContent = invasion.length ? tr('challenge.fab', {name:en.name}) : '⚔️ เริ่มต่อสู้';
           fab.hidden = false;
           fab.style.left = `${(px(en.x)) / W * 100}%`;
-          fab.style.top = `${(py(en.y) - U * (en.boss ? BOSS_H : MOB_H)) / H * 100}%`;
+          // Keep the fight prompt above the bottom HUD even at the lower corners.
+          fab.style.top = `min(${(py(en.y) - U * (en.boss ? BOSS_H : MOB_H)) / H * 100}%, 98% - 186px)`;
           fab.dataset.enemyId = String(en.id);
         }
       }
@@ -587,6 +588,7 @@ export function makeFrontierWalk(cv, g, opts) {
   function frame(now) {
     if (dead) return;
     if (!alive()) { api.destroy(); return; }
+    if (opts.isPaused?.()) { last=now; raf=requestAnimationFrame(frame); return; }
     // F1 — ไล่เวลาจริงให้ครบ หั่นเป็นก้อนเล็ก (เดิมตัดที่ 50ms: เฟรมช้าแล้วเดินช้าลงอีก)
     const dt = Math.min(250, now - last); last = now;
     for (const s of walkSlices(dt)) step(s);

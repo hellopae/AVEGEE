@@ -1,7 +1,7 @@
 /* O1 — the outer-border route is one full-bleed map. No header, no footer: only floating
    controls (back, bag, minimap, status chip, talk buttons) sit on top of the picture. */
 .dungeon-view{position:relative;display:flex;flex-direction:column;min-height:400px;width:100%;color:#ffe9bd;background:#160e18;border:1px solid #9c7541;border-radius:12px;overflow:hidden;font-family:inherit}
-.dungeon-view button{font:inherit;color:#ffe6b7;background:#493020;border:1px solid #a68046;border-radius:8px;padding:8px 12px;cursor:pointer}
+.dungeon-view button:not(:where(.hud-avatar,.hud-icon-btn,.team-member,[data-team-manage])){font:inherit;color:#ffe6b7;background:#493020;border:1px solid #a68046;border-radius:8px;padding:8px 12px;cursor:pointer}
 .dungeon-view button:disabled{opacity:.5;cursor:default}
 .dungeon-view button:focus-visible{outline:3px solid #ffd477;outline-offset:-3px}
 /* O1: no gold ring around the full-bleed map (the canvas takes keyboard focus on mount). */
@@ -40,16 +40,25 @@ dialog#dlg.dungeon-dialog>.modal-corner-close{display:none!important}
 .b12-fx .dungeon-zoom [data-zoom=overview]{min-width:0;font-size:12px;white-space:nowrap}
 .b12-fx .dungeon-status{top:calc(env(safe-area-inset-top,0px) + 174px)}
 .b12-fx .dungeon-hud-right{position:absolute;display:flex;gap:6px;z-index:3;right:calc(env(safe-area-inset-right,0px) + 196px);top:calc(env(safe-area-inset-top,0px) + 8px)}
-.b12-fx .dungeon-hud-right [data-hud]{width:44px;height:44px;padding:5px;background:#160e18df}
-.b12-fx .dungeon-hud-right [data-hud] img{width:100%;height:100%;object-fit:contain}
-.b12-fx .dungeon-team-button{position:absolute;right:3%;bottom:calc(env(safe-area-inset-bottom,0px) + 2.6%);z-index:6;min-height:44px;padding:8px 14px;background:#160e18e8}
-.b12-fx .dungeon-hud-left button:focus-visible,.b12-fx .dungeon-team-button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-@media(max-width:700px){.b12-fx .dungeon-hud-left .hud-icon-btn{width:44px;height:44px}.b12-fx .dungeon-actions{bottom:calc(env(safe-area-inset-bottom,0px) + 98px)}}
+.b12-fx .dungeon-hud-right [data-hud]{width:44px;height:44px}
+.b12-fx .dungeon-team-button{position:relative;z-index:6;min-height:44px}
+.travel-team.team-hud{width:max-content;right:3%;bottom:calc(env(safe-area-inset-bottom) + 2%)}
+.travel-team .team-hud-row{justify-content:end;grid-template-columns:repeat(var(--cols),clamp(52px,4.5vw,76px));gap:10px}
+.travel-team .team-member b{font-size:12px;text-shadow:0 1px 3px #000,0 0 5px #000}
+/* Leave 3% + 274px on either side (106px hero, two 64px icons, gaps and glow). */
+.b12-fx .dungeon-actions button{max-width:calc(94% - 548px);white-space:normal}
+@media(max-width:900px){
+  .b12-fx .dungeon-actions{bottom:calc(env(safe-area-inset-bottom,0px) + 178px)}
+  .b12-fx .dungeon-actions button{max-width:94%}
+  .b12-fx .dungeon-hud-left{display:grid;grid-template-columns:88px 44px;gap:5px}
+  .b12-fx .dungeon-hud-left .hud-avatar{grid-row:span 2}
+  .b12-fx .dungeon-hud-left .hud-icon-btn{width:44px;height:44px}
+}
 @media(max-width:600px){.b12-fx .dungeon-zoom{top:calc(env(safe-area-inset-top,0px) + 86px);width:160px}.b12-fx .dungeon-minimap{width:160px;height:74px}.b12-fx .dungeon-status{top:calc(env(safe-area-inset-top,0px) + 138px);width:160px}.b12-fx .dungeon-hud-right{right:calc(env(safe-area-inset-right,0px) + 176px)}}
 
 
 dialog.pavilion-interior-dialog[open] {
-  width:min(1100px,calc(100% - 24px),calc((100dvh - 221px) * 1.78));
+  width:min(1100px,calc(100% - 24px),max(300px,calc((100dvh - 272px) * 1.78)));
   max-width:1100px;
 }
 .pavilion-interior-scene {
@@ -107,21 +116,23 @@ dialog.pavilion-interior-dialog[open] {
 }
 .pavilion-interior-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:12px; }
 
-.pavilion-vitals { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:8px; margin-top:10px; }
-.pavilion-vital { padding:6px 9px; border:1px solid var(--border); border-radius:8px; min-width:0; font-size:13px; }
-.pavilion-vital label { display:grid; grid-template-columns:2.5em minmax(14px,1fr) auto; gap:.3em; align-items:center; }
-.pavilion-vital progress { width:100%; height:8px; accent-color:#76bb74; }
-.pavilion-vital label:last-child progress { accent-color:#71b5ef; }
-.pavilion-vital small { font-variant-numeric:tabular-nums; }
-@media(max-width:600px) {
-  .pavilion-vitals { gap:4px; }
-  .pavilion-vital { padding:4px; font-size:11px; }
-}
+.pavilion-vitals { display:flex; justify-content:center; gap:clamp(8px,4vw,76px); margin-top:10px; }
+.pavilion-vital { display:grid; justify-items:center; grid-template-rows:auto 6px auto auto; gap:3px; font-size:14px; }
+.pavilion-vital .hp-ring,.pavilion-vital .mp { width:clamp(52px,7.6dvh,76px); margin:0; }
+.pavilion-vital b { grid-row:3; }
+.pavilion-vital small { grid-row:4; font-variant-numeric:tabular-nums; }
 
-.border-team-roster{display:grid;gap:12px;margin-block:16px}
-.border-team-member{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;padding:12px;border:1px solid #725638;border-radius:12px}
-.border-team-member img{width:54px;height:60px;object-fit:contain}
-.border-team-member meter{display:block;width:100%;height:12px;accent-color:#5fd987}
-.border-team-member meter::-webkit-meter-bar{background:#120d12;border:1px solid #78593f;border-radius:8px}
-.border-team-member meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,#4cc778,#287f51)}
-.border-team-member .row{grid-column:2;margin:0}
+dialog.travel-manage[open]{width:min(740px,calc(100vw - 16px))}
+.travel-manage .personnel-roster{grid-template-columns:repeat(auto-fit,minmax(min(100%,218px),1fr));gap:20px}
+.travel-manage .personnel-member{padding:16px;align-items:center;border:1px solid var(--personnel-gold);border-radius:12px;background:var(--personnel-card)}
+.travel-manage .hp-ring{width:min(84%,190px)}
+.travel-manage .personnel-member-copy{width:min(100%,270px);text-align:center;gap:8px}
+.travel-manage .personnel-member h3{font-size:20px}
+.travel-manage .personnel-readings{font-size:15px;font-variant-numeric:tabular-nums}
+.travel-manage .personnel-care button[data-border-medicine]{width:56px;color:#ffe6ba}
+.travel-manage .personnel-care button:is(:hover,:focus-visible):enabled img{filter:var(--icon-glow)}
+/* FB6-C3 (EV3b): no brown slabs on the road - zoom keys are dark glass discs that glow like the other icons; the names under the rings stay readable on any ground. */
+.b12-fx .dungeon-zoom button{border-radius:50%;border:1px solid rgba(243,209,139,.55);background:rgba(20,10,16,.55);color:#f8e3b0;font-size:22px;line-height:1;padding:0}
+.b12-fx .dungeon-zoom button:not(:disabled):is(:hover,:focus-visible){background:rgba(20,10,16,.7);border-color:#ffe2a0;box-shadow:0 0 14px 3px rgba(255,205,110,.65)}
+.b12-fx .dungeon-zoom button:disabled{opacity:.45}
+.b12-fx .hud-avatar>small,.travel-team .team-member b{color:#fff6e2;font-weight:700;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 5px #000}

@@ -26,6 +26,8 @@ import { MOB, MERCHANT } from './data.js';
 import { enemyWalkReady } from './enemy-walk-assets.js';
 import { workerHeading } from './workers.js';
 import { CHASE, newChase, stepChase, chaseAlerted, chaseInReach } from './dungeon-chase.js?v=l5';
+import {teamHudHtml,travelHeroHtml} from './team-hud.js';
+import {t} from './i18n.js';
 import {gpuLossEpoch} from './gpu-budget.js';
 
 // M2 R1: trails, checkpoint vertices, pads and boss caves are rows of ROUTE_GEOMETRY (route-geometry.js); a route whose row is
@@ -336,6 +338,15 @@ function drawStartMarker(ctx,routeId,screen,reach,w,cam,t,reduced){
 /** Mount inside a dialog/panel. All city player coordinates remain untouched. */
 /** Two route camera distances, expressed relative to the cinematic base camera. */
 export const BORDER_ZOOM=Object.freeze([2.2,2.52].map(scale=>scale/FRONTIER_CINEMATIC.scale));
+export function travelPortrait(actor){
+  if(actor?.guestGuide)return actor.profileArt||'img/zone-boss-guide-v2.webp';
+  const key=actor?'crew-nira':'hero-yama';
+  return artUrl(key+'-profile')||artUrl(key);
+}
+export function travelTeamHud(g){
+  return `<aside class="team-hud travel-team">${teamHudHtml(g,travelPortrait,{travel:true})}</aside>`;
+}
+
 function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},onLeave=()=>{},onMenu=()=>{},onChallenge=()=>{},onRest=null,onBoatman=()=>{},onColosseum=()=>{},onMerchant=()=>{},onGuide=()=>{},onHud=()=>{},isPaused=()=>false}={}) {
   if(!dungeonStatus(g)) throw new Error('An unlocked active dungeon route is required');
   const routeId=dungeonStatus(g).route.id,points=dungeonCheckpointProgress(routeId),routeLayout=viewLayout(routeId);
@@ -347,16 +358,16 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
   const enhanced=!!routeLayout.ambient.flowUrl||!!routeLayout.scenery;
   if(enhanced){
     root.classList.add('b12-fx');
-    root.querySelector('.dungeon-stage').insertAdjacentHTML('beforeend',`<div class="dungeon-zoom town-camera-controls"><button type="button" data-zoom="less" aria-label="ซูมออก / Zoom out">−</button><button type="button" data-zoom="more" aria-label="ซูมเข้า / Zoom in">+</button></div><nav class="dungeon-hud-left hud-bottom-left" aria-label="ผู้เล่น">
-      <button type="button" class="hud-avatar" data-hud="profile" aria-label="สถานะยามา">
-        <span class="hud-ava-row"><img src="${artUrl('hero-yama-profile')||'img/hero-yama-profile.webp'}" alt="">
-          <span class="hud-rank-stars" aria-hidden="true">${[1,2,3].map(level=>`<i class="rk-star${g.level>=level?' on':''}">★</i>`).join('')}</span></span>
-        <span class="hud-hpbar" title="HP"><i style="width:${100*g.hp/g.hpMax}%"></i></span>
-        <span class="hud-hpbar mp" title="MP"><i style="width:${100*g.mp/g.mpMax}%"></i></span><small>ยามา</small>
-      </button>
-      <button type="button" class="hud-icon-btn hud-icon-btn--lg" data-hud="manual" aria-label="คู่มือ"><img src="img/ui/icon-book.webp?v=dr1b1-icons" alt=""></button>
-      <button type="button" class="hud-icon-btn hud-icon-btn--lg" data-hud="bag" aria-label="กระเป๋า"><img src="img/ui/icon-bag.webp?v=dr1b1-icons" alt=""></button>
-    </nav><button class="dungeon-team-button" type="button" data-hud="team">จัดทีม</button><nav class="dungeon-hud-right" aria-label="เมนู"><button type="button" data-hud="pause" aria-label="พัก"><img src="img/ui/icon-pause.webp?v=dr1b1-icons" alt=""></button><button type="button" data-hud="settings" aria-label="ตั้งค่า"><img src="img/ui/icon-setting2.webp?v=dr1b1-icons" alt=""></button></nav>`);
+    root.querySelector('.dungeon-stage').insertAdjacentHTML('beforeend',`<div class="dungeon-zoom town-camera-controls"><button type="button" data-zoom="less" aria-label="ซูมออก / Zoom out">−</button><button type="button" data-zoom="more" aria-label="ซูมเข้า / Zoom in">+</button></div>
+    <nav class="dungeon-hud-left hud-bottom-left" aria-label="${t('hud.heroName')}">
+      <button type="button" class="hud-avatar" data-hud="profile" aria-label="${t('hud.heroName')}">${travelHeroHtml(g,travelPortrait())}</button>
+      <button type="button" class="hud-icon-btn hud-icon-btn--lg" data-hud="manual" aria-label="${t('room.hud.book')}"><img src="img/ui/icon-book.webp?v=dr1b1-icons" alt=""></button>
+      <button type="button" class="hud-icon-btn hud-icon-btn--lg" data-hud="bag" aria-label="${t('hud.bag')}"><img src="img/ui/icon-bag.webp?v=dr1b1-icons" alt=""></button>
+    </nav>${travelTeamHud(g)}
+    <div class="dungeon-hud-right">
+      <button type="button" class="hud-icon-btn" data-hud="pause" aria-label="${t('hud.pause')}"><img src="img/ui/icon-pause.webp?v=dr1b1-icons" alt=""></button>
+      <button type="button" class="hud-icon-btn" data-hud="settings" aria-label="${t('pause.settings')}"><img src="img/ui/icon-setting2.webp?v=dr1b1-icons" alt=""></button>
+    </div>`);
   }
   const canvas=root.querySelector('.dungeon-stage > canvas'),mini=root.querySelector('.dungeon-minimap');
   let layers=null,singleCtx=null;

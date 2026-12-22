@@ -44,7 +44,7 @@ export const QUEST_FIGHT_LOSE_TO_TEA = true;
 const langPick = o => { const v = o ? (getLang() === 'en' ? o.en : o.th) : ''; return Array.isArray(v) ? v.join('\n') : v; };
 const evLines = ev => (getLang() === 'en' && ev.linesEn) ? ev.linesEn : (ev.lines || {});
 import {foremanCourier,foremanPhase,foremanStarving,foremanHungerBeat,advanceForeman,foremanSay} from './foreman.js';   // FOREMAN: Dam leads the workers (owner 14 Nov)
-import {canteenState,prepareCooks,stepCanteen,orderRice,cancelRice,feedActor,orderCanteenMeal,advanceCanteenDiner,foodAvailable,takeFood} from './canteen.js';
+import {canteenState,prepareCooks,stepCanteen,orderRice,cancelRice,feedActor,orderCanteenMeal,advanceCanteenDiner,foodAvailable,takeFood,restoreMeal} from './canteen.js';
 import {HISTORY_VERSION,syncHistory,noteBattleHistory,headId} from './history-unlock.js';
 import {initializeBossJustice,queueBossJustice,bossJusticeCase,bossJusticeActive,bossJusticePending,completeBossJusticeStory,advanceBossJustice,reconcileArenaDocket} from './boss-justice.js';
 import {PLERNG_WARRANT_FOOD,spiritTrait,lockSoulTrait,keeperRole,hiddenIssues,revealOneIssue,justiceCorrect,keeperWorkPlan,KAN_SUPPORT} from './interrogation.js';
@@ -2923,18 +2923,31 @@ const API = {
     this.save(); this.onChange(); return true;
   },
 
-  healBorderCompanion(id, item) {
-    if (!dungeonStatus(this) || this.battle || this.pendingRecovery ||
-        !['health', 'healthLarge'].includes(item) || !(this.inventory[item] > 0)) return false;
+  canGiveBorderItem(actor, item) {
+    if (!actor || this.battle || this.pendingRecovery || this.over) return false;
+    if (item === 'food') return actorStanding(actor) && !actor.mealSeq && foodAvailable(this) >= 1 &&
+      ((actor.hunger ?? 100) < 100 || (actor.morale ?? 100) < 100);
+    return ['health', 'healthLarge'].includes(item) && this.inventory[item] > 0 &&
+      (!actor.teaRest || actor.teaRest.recovery) && (actor.morale ?? 100) < 100;
+  },
+
+  // Gates use the same party before a dungeon route has been created.
+  healBorderCompanion(id, item, {atGate=false}={}) {
+    if (!atGate && !dungeonStatus(this)) return false;
     const guide = bossGuideCombatant(this);
     const actor = id === 'nira' ? this.crewOf('nira') : id === guide?.id ? guide : null;
-    if (!actor || actor.teaRest && !actor.teaRest.recovery) return false;
-    const result = medicineResult(item, allyHp(this,actor), allyHpMax(this), 0, 0);
-    if (!result) return false;
-    actor.morale = moralePoints(this,result.hp);
-    actor.recoverUntil = 0;
-    if (actor.teaRest?.recovery) actor.teaRest = null;
-    if (--this.inventory[item] <= 0) delete this.inventory[item];
+    if (!this.canGiveBorderItem(actor,item)) return false;
+    if (item === 'food') {
+      if (!takeFood(this)) return false;
+      restoreMeal(actor);
+    } else {
+      const result = medicineResult(item, allyHp(this,actor), allyHpMax(this), 0, 0);
+      if (!result) return false;
+      actor.morale = moralePoints(this,result.hp);
+      actor.recoverUntil = 0;
+      if (actor.teaRest?.recovery) actor.teaRest = null;
+      if (--this.inventory[item] <= 0) delete this.inventory[item];
+    }
     this.save();
     this.onChange();
     return true;
