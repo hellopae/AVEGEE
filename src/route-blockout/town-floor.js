@@ -2,10 +2,7 @@ import {bounds,bands,step} from './town-baked.js';
 
 export const townPreview=new URLSearchParams(globalThis.location?.search).get('blockout')==='1';
 const [left,top,right,bottom]=bounds;
-// Leave the existing approach cells at cut boundaries, including the far
-// side of the small east bridge and the upper heaven gate (TZ1b).
-export const central=(x,y)=>x>=left+1&&x<right-1&&y>=top+1&&y<bottom
-  &&!(x>=2320&&y<550)&&!(x>=2550&&y>=940&&y<1100);
+export const central=(x,y)=>x>=left&&x<right&&y>=top&&y<bottom;
 
 const decoded=[];
 export function paved(x,y){

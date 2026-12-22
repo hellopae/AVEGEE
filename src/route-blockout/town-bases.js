@@ -12,13 +12,27 @@ const traces={
   canteen:[[[6,95],[31,96],[32,86],[54,86],[55,97],[73,100],[94,87]],[[91,77],[32,77],[8,82]]],
   tea:[[[16,85],[31,89],[34,92],[53,96],[59,92],[73,95],[91,87]],[[87,72],[57,68],[17,73]]],
   sala:[[[4,90],[21,94],[42,98],[50,95],[77,99],[97,94]],[[92,78],[32,72],[8,76]]],
+  krata:[[[2,72],[20,80],[39,93],[53,91],[60,92],[93,86],[93,81],[99,79]],[[96,64],[56,61],[5,62]]],
+  dab:[[[3,77],[10,89],[28,95],[61,99],[83,94],[98,84]],[[95,72],[47,67],[5,69]]],
+  ngiw:[[[1,84],[24,94],[49,100],[76,96],[99,84]],[[95,75],[48,68],[6,73]]],
+  sawan:[[[7,90],[24,94],[28,95],[67,98],[73,94],[83,96],[94,87]],[[90,73],[42,69],[10,74]]],
+  lokan:[[[3,82],[26,95],[43,97],[54,98],[85,92],[96,84]],[[94,73],[48,64],[6,71]]],
+  lan:[[[1,78],[11,85],[11,89],[40,100],[60,96],[60,92],[78,87],[79,95],[85,89],[99,83]],[[96,70],[53,63],[4,64]]],
+  krajok:[[[11,89],[24,91],[45,98],[50,95],[65,98],[94,90]],[[91,74],[44,69],[14,75]]],
   tarang:[[[1,85],[57,99],[64,96],[88,88],[99,80]],[[96,72],[50,65],[3,72]]],
 };
-const sizes={tea:[1254,1254],sala:[1156,1360],tarang:[1254,1250],frontier:[1238,1250]};
+const sizes={
+  krata:[1241,1233],dab:[1244,1248],ngiw:[1197,1207],lan:[1240,1194],
+  sawan:[1108,1419],krajok:[1157,1360],tea:[1254,1254],sala:[1156,1360],tarang:[1254,1250],frontier:[1238,1250]};
 export function siteBox(def){
   if(def.k==='canteen'){
     const w=def.bw*CANTEEN_ART_SCALE_BY_ZONE.th,h=w*679/768;
     return {x:def.bx-w/2,y:def.by-h*CANTEEN_ART_FOOT_Y.th+CANTEEN_ART_DY.th,w,h,flip:CANTEEN_ART_FLIP.th};
+  }
+  if(def.k==='lokan'){
+    // theme-v4 fits the 391×397 crop inside the original 512×395 plot.
+    const scale=395*def.bw/512/397,w=391*scale,h=397*scale;
+    return {x:def.bx-w/2,y:def.by-h,w,h,flip:!!def.flip};
   }
   if(!sizes[def.k])return null;
   const [naturalWidth,naturalHeight]=sizes[def.k];
@@ -72,5 +86,5 @@ export function touchesBase(base,x,y){
   return inside;
 }
 export function fixedBases(sites){
-  return [...apron,...sites.flatMap((s,i)=>i!==3&&s.x>=1240&&s.x<2580?[housePlan(s,i)]:[])];
+  return [...apron,...sites.flatMap((s,i)=>i!==3?[housePlan(s,i)]:[])];
 }

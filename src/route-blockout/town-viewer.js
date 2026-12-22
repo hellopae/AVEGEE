@@ -5,7 +5,7 @@ import {cuts} from './town-baked.js';
 import {fixedBases,stationPlan} from './town-bases.js';
 import {townSkinOf} from '../zone-skin.js';
 import {STATIONS,syncSceneZone} from '../data.js';
-import {TOWN_HOUSE_SITES,TOWN_PROP_SITES,setTownSlotOpen,townContains} from '../town-layout.js?v=k1d';
+import {TOWN_HOUSE_SITES,TOWN_PROP_COLLIDERS,setTownSlotOpen,townContains} from '../town-layout.js?v=k1d';
 
 export function townViewer(){
   syncSceneZone('th');
@@ -21,7 +21,7 @@ export function townViewer(){
     spans.push(row);
   }
   const blocks=[...fixedBases(TOWN_HOUSE_SITES),...plans];
-  for(const p of TOWN_PROP_SITES){
+  for(const p of TOWN_PROP_COLLIDERS){
     if(p.x<l||p.x>=r||p.y<t||p.y>=b)continue;
     const polygon=Array.from({length:12},(_,i)=>[p.x+p.rx*Math.cos(i*Math.PI/6),p.y+p.ry*Math.sin(i*Math.PI/6)]);
     blocks.push({id:p.id,polygon,root:true});
