@@ -145,3 +145,10 @@ test('EV25: Guan Yu looks left as an enemy (standing and every move), right in o
   assert.equal(F.teamNeedsMirror('img/Asia/crew-guard-asia-v2.webp'), false);
   assert.equal(F.teamAtlasFace('crew:asia:guard', 'idle'), -1);
 });
+
+test('EV10: the enemy tag is above every sprite and placed over the drawn figure, inside the frame', () => {
+  assert.ok(index.includes('.arena.combat-arena [data-foe-id] .target-prompt{z-index:60}'));
+  assert.ok(ui.includes("const head = poseTop(root.querySelector('canvas.combat-pose-atlas'), camera.rectOf) || still;"));
+  assert.ok(ui.includes('Math.max(frame.left + w / 2 + 4, Math.min(frame.right - w / 2 - 4'));
+  assert.ok(ui.includes('setTimeout(stage._placeTags, 320)'), 'placed again once the pose canvases exist');
+});

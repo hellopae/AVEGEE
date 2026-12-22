@@ -2884,6 +2884,15 @@ const allyPoseKey = (c, mode) => {
   return teamPoseKey(`crew:${c.k === 'nira' ? g.zone : c.homeZone || g.zone}:${c.k}`, mode);
 };
 /** FB2-15: the time-rewind clock is only described once the player owns it (same test the battle item menu uses) */
+/** FB6 EV10: where the drawn figure of a pose canvas begins (screen rect), read from a small copy; null when there is no visible canvas or nothing on it yet. */
+function poseTop(cv, rectOf) {
+  if (!cv?.width || getComputedStyle(cv).display === 'none') return null;
+  const r = rectOf(cv), N = 64, small = document.createElement('canvas'); small.width = small.height = N;
+  const c = small.getContext('2d', { willReadFrequently:true }); c.drawImage(cv, 0, 0, N, N);
+  const a = c.getImageData(0, 0, N, N).data;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (a[(y * N + x) * 4 + 3] > 60) return { t:r.top + y / N * r.height, l:r.left, r:r.right };
+  return null;
+}
 const clockUnlocked = () => !!(g.abilities?.cooldownClock || g.inventory?.cooldownClock);
 const summonIconUrl = helper => revisedImageUrl(helper?.art?.icon || '');
 const crewArt = (c, pose = '') => c.k==='summon'
@@ -6028,6 +6037,7 @@ function openBattle(after) {
       const align = dash?.posed && dash.stop?.ally.combo
         ? alignCombo(dashRoot(), foeImg(dash.stop.tgtFoeId)?.closest('.fig.foe')) : null;
       mountCombatSprites(stage,entries.map(e=>({...e,root:camRoot(e.root)})),align);
+      if (stage._placeTags) { requestAnimationFrame(() => requestAnimationFrame(stage._placeTags)); setTimeout(stage._placeTags, 320); }   // FB6 EV10: again once the pose canvases are drawn
     });
     if (typeof ResizeObserver === 'function') { const ro = new ResizeObserver(() => { if (stage.isConnected) fitTeam(); else ro.disconnect(); }); ro.observe(stage); }
     stage.querySelector('[data-battle-pause]')?.addEventListener('click', () => openPause(true));
@@ -6090,6 +6100,25 @@ function openBattle(after) {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); }
       };
     });
+    // FB6 EV10: the tag sits just above the DRAWN figure of each enemy (the box of a tall enemy is much lower than its picture), never outside the frame
+    if (choosingTarget && !phase) {
+      stage._placeTags = () => {
+        if (!stage.isConnected) return;
+        const frame = camera.rectOf(stage), top = frame.top + 4, queue = stage.querySelector('.timeline-next');
+        const q = queue ? camera.rectOf(queue) : null;
+        for (const root of stage.querySelectorAll('.fig.foe.choose-target')) {
+          const tag = root.querySelector('.target-prompt'), still = spriteRectSync(root.querySelector('img:not(.fx)'));
+          const head = poseTop(root.querySelector('canvas.combat-pose-atlas'), camera.rectOf) || still;
+          if (!tag || !head) continue;
+          const box = camera.rectOf(root), w = tag.offsetWidth, h = tag.offsetHeight;
+          const mid = Math.max(frame.left + w / 2 + 4, Math.min(frame.right - w / 2 - 4, (head.l + head.r) / 2));
+          const floor = q && mid + w / 2 > q.left && mid - w / 2 < q.right ? q.bottom + 4 : top;
+          Object.assign(tag.style, { bottom:'auto', left:`${mid - box.left}px`, top:`${Math.max(floor, head.t - h - 6) - box.top}px` });
+        }
+      };
+      stage._placeTags();
+      stage._battleSpriteFit?.then(stage._placeTags);
+    }
 
     const wheel = dlg.querySelector('.actor-wheel');
     const anchor = stage.querySelector(`.fig[data-crew-pick="${isYama ? 'you' : crewBattleKey(actor)}"], .battle-squad [data-crew-pick="${isYama ? 'you' : crewBattleKey(actor)}"]`);
