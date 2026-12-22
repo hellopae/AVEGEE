@@ -59,9 +59,9 @@ import {initializeZoneTravel,openDungeonRoutes,beginDungeon,dungeonStatus,nextDu
 import {foeFit} from './foe-turn-fit.js';
 import {ensureTurnQueue,activeCombatUnit,completeCombatTurn,combatTimeline,foeTurnsOf,foeHitScale,makeFoeBurn,burnTickDamage} from './battle-turns.js';
 import { CREW_HOME_STATION } from './crew-presence.js';
-import {townPreview,central,recoverFeet} from './route-blockout/town-floor.js';
+import {townFor,prepareTown,recoverFeet} from './route-blockout/town-floor.js';
 import {stationPlan} from './route-blockout/town-bases.js';
-import { TOWN_CREW, TOWN_CREW_STAGE, TOWN_GUARD_POST, TOWN_SPOTS, TOWN_RIVER_Y, TOWN_SHORE_SPANS, setTownSlotOpen, townPaintFloorAt } from './town-layout.js?v=k1d';
+import { TOWN_CREW, TOWN_CREW_STAGE, TOWN_GUARD_POST, TOWN_SPOTS, TOWN_RIVER_Y, TOWN_SHORE_SPANS, setTownSlotOpen, townPaintFloorAt, townLayoutZone } from './town-layout.js?v=k1d';
 import { solidRects, slotOpenCells } from './slot-open.js';
 import { isTownZone, TOWN_SKIN_ZONES } from './zone-skin.js';
 import { gateKarma, gateTotalKarma, relieveGateKarma } from './h4-location-ui.js';
@@ -258,7 +258,18 @@ export function createGame() {
   return g;
 }
 
-function syncFrontierPos(zone) {
+function syncFrontierPos(zone,g) {
+  if(g)prepareTown(zone)?.then(()=>{
+    if(g.zone!==zone||townLayoutZone()!==zone||!townFor(zone))return;
+    // Rebind shared station definitions and rebuild any path begun during load.
+    syncSceneZone(zone);
+    resetWalk();
+    for(const actor of g.crew){
+      const home=CREW.find(d=>d.k===actor.k);
+      if(home){actor.hx=home.hx;actor.hy=home.hy;}
+    }
+    g.syncBlocks(true);
+  });
   syncSceneZone(zone);
   resetWalk();
 }
@@ -2972,17 +2983,33 @@ const API = {
     const sig = artEpoch() + '|' + this.stations.map(st => (st.build ? '~' : '') + st.def.k).join(',');
     if (!force && sig === this.blockSig) return;
     const rects = [], holes = [];
-    const plans=townPreview&&this.zone==='th'?[]:null;
+    const layout=townFor(this.zone),plans=layout?[]:null;
     const geometryOnly=plans&&typeof Image==='undefined';
     let waiting = false;
     const R = 16;
+    // A site can straddle the preview boundary. Retain the original
+    // alpha rectangles on the untraced side, including its empty slot.
+    const crossesEdge=def=>layout?.central(def.bx,def.by)&&(
+      def.bx-def.bw/2<layout.bounds[0]||def.bx+def.bw/2>=layout.bounds[2]);
     for (const st of this.stations) {
       // A standing facade (including fire) uses its full traced base.
       // Scaffolding is open paving and requires no legacy door hole.
-      if(plans){
+      if(layout?.central(st.def.bx,st.def.by)){
         if(st.build)continue;
-        const plan=stationPlan(st.def);
-        if(plan){plans.push(plan);continue;}
+        const plan=stationPlan(st.def,layout);
+        if(plan){
+          plans.push(plan);
+          if(crossesEdge(st.def)&&!geometryOnly){
+            const blk=blockRectsOf(st.def);
+            if(!blk)waiting=true;
+            else for(const [l,t,r,b] of solidRects(blk)){
+              const [left,,right]=layout.bounds;
+              if(l<left)rects.push([l,t,Math.min(r,left-1),b]);
+              if(r>=right)rects.push([Math.max(l,right),t,r,b]);
+            }
+          }
+          continue;
+        }
       }
       const r = st.build || geometryOnly ? null : footOf(st.def);
       // ช่องยืนของผู้คุมต้อง "ทะลุออกได้" ด้วย ไม่ใช่เป็นหลุมกลางอาคาร
@@ -3010,7 +3037,7 @@ const API = {
     if (isTownZone(this.zone)) {
       const lists = [];
       for (const def of STATIONS) {
-        if (plans || def.k === 'frontier') continue;
+        if ((layout?.central(def.bx,def.by)&&!crossesEdge(def)) || def.k === 'frontier') continue;
         const st = this.stations.find(s => s.def.k === def.k);
         if (st && !st.build) continue;
         const blk = geometryOnly ? null : blockRectsOf(def);
@@ -3025,7 +3052,7 @@ const API = {
     setBlocks(rects, holes, openSig);
     // ถ้าอาคารเพิ่งสร้างครอบตำแหน่งผู้เล่น ให้ย้ายออกสู่พื้นเดินใกล้ที่สุดทันที
     // ไม่ปล่อยให้เซฟค้างอยู่ในฐานอาคารจนกดเดินไม่ได้อีก
-    const projected = plans && central(this.player.x,this.player.y);
+    const projected = layout?.central(this.player.x,this.player.y);
     const insideBase = rects.some(r => this.player.x >= r[0] && this.player.x <= r[2]
                                       && this.player.y >= r[1] && this.player.y <= r[3]);
     if (insideBase || !canWalk(this.player.x, this.player.y)) {
@@ -5886,7 +5913,7 @@ const API = {
     this.huntMob = false;
     this.player.path = null;
     this.player.tx = this.player.x; this.player.ty = this.player.y;
-    syncFrontierPos(k);
+    syncFrontierPos(k,this);
     this.transits = [];
     this.zoneCases[k] = this.zoneCases[k] || 0;
     this.mobs = [];
@@ -6730,7 +6757,7 @@ API.restore = function (d) {
   this.returning = d.returning || [];
   this.returned = d.returned || 0;
   this.zone = d.zone || 'th';
-  syncFrontierPos(this.zone);
+  syncFrontierPos(this.zone,this);
   for(const actor of this.crew) {const home=CREW.find(d=>d.k===actor.k);if(home) {actor.hx=home.hx;actor.hy=home.hy;}}
   this.zoneCases = d.zoneCases || { [this.zone]: d.casesDone || 0 };
   this.zoneEvents = d.zoneEvents || {};
@@ -7057,7 +7084,7 @@ API.restore = function (d) {
   }
   // Old coordinates can now be in the cliff or in a foundation. The
   // central plans are synchronous, even on a restore before images load.
-  if(townPreview&&this.zone==='th'&&central(this.player.x,this.player.y))this.syncBlocks(true);
+  if(townFor(this.zone)?.central(this.player.x,this.player.y))this.syncBlocks(true);
   if(this.zone==='cyberhell'&&isTownZone(this.zone)) {
     // Pure save restores also run without a browser. Sprite collisions become
     // available in the renderer; the owner floor still repairs positions here.

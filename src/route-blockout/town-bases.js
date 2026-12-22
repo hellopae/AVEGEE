@@ -24,7 +24,8 @@ const traces={
 const sizes={
   krata:[1241,1233],dab:[1244,1248],ngiw:[1197,1207],lan:[1240,1194],
   sawan:[1108,1419],krajok:[1157,1360],tea:[1254,1254],sala:[1156,1360],tarang:[1254,1250],frontier:[1238,1250]};
-export function siteBox(def){
+export function siteBox(def,town){
+  if(town?.spriteBox)return town.spriteBox(def);
   if(def.k==='canteen'){
     const w=def.bw*CANTEEN_ART_SCALE_BY_ZONE.th,h=w*679/768;
     return {x:def.bx-w/2,y:def.by-h*CANTEEN_ART_FOOT_Y.th+CANTEEN_ART_DY.th,w,h,flip:CANTEEN_ART_FLIP.th};
@@ -47,13 +48,13 @@ function plan(id,box,[front,back]){
   const ys=polygon.map(p=>p[1]);
   return {id,box,line,polygon,left:Math.min(...polygon.map(p=>p[0])),right:Math.max(...polygon.map(p=>p[0])),top:Math.min(...ys),bottom:Math.max(...ys)};
 }
-export function housePlan(site,i){
+export function housePlan(site,i,town){
   const {x,y,w,h,flip}=site;
-  return plan('house-'+i,{x:x-w/2,y:y-h,w,h,flip},traces[site.key]);
+  return plan('house-'+i,{x:x-w/2,y:y-h,w,h,flip},(town?.traces??traces)[site.key]);
 }
-export function stationPlan(def){
-  const box=siteBox(def);
-  return box&&traces[def.k]?plan(def.k,box,traces[def.k]):null;
+export function stationPlan(def,town){
+  const box=siteBox(def,town), profiles=town?.traces??traces;
+  return box&&profiles[def.k]?plan(def.k,box,profiles[def.k]):null;
 }
 export function frontAt({line},x){
   for(let i=1;i<line.length;i++){
@@ -70,7 +71,7 @@ export const plinths=[
   [[1721,987],[1824,987],[1820,1011],[1721,1022]],
   [[1900,987],[2003,987],[2003,1022],[1904,1011]],
 ];
-const apron=plinths.map(p=>plan('plinth',{x:0,y:0,w:100,h:100},[[p[0],p[1]],p.slice(2)]));
+const apron=p=>plan('plinth',{x:0,y:0,w:100,h:100},[[p[0],p[1]],p.slice(2)]);
 // Exact polygon test plus rectangular clearance on all edges. The footprint
 // can meet a corner without the centre being in the polygon.
 export function touchesBase(base,x,y){
@@ -85,6 +86,7 @@ export function touchesBase(base,x,y){
   }
   return inside;
 }
-export function fixedBases(sites){
-  return [...apron,...sites.flatMap((s,i)=>i!==3?[housePlan(s,i)]:[])];
+export function fixedBases(sites,town){
+  return [...(town?.plinths??plinths).map(apron),...sites.flatMap((s,i)=>
+    i!==3&&(!town||town.central(s.x,s.y))?[housePlan(s,i,town)]:[])];
 }

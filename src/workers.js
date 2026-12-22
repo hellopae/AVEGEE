@@ -1,4 +1,4 @@
-import {townPreview} from './route-blockout/town-floor.js';
+import {townFor} from './route-blockout/town-floor.js';
 import {walkPhase} from './walk-motion.js';
 import {revisedImageUrl} from './asset-preload.js';
 import {advanceWorkerMealMotions,workerMealBusy} from './worker-meal-motion.js';
@@ -224,7 +224,10 @@ function target(g,w) {
 }
 export function stationWorkPoint(g,def,offset){
   // Keep the work positions on the same landing as the door.
-  if(townPreview&&g.zone==='th'){
+  const layout=townFor(g.zone);
+  const pad=layout?.workPoint?.(def,offset);
+  if(pad)return nearestWalk(...pad);
+  if(layout&&g.zone==='th'){
     if(def.k==='canteen')return nearestWalk(def.x+offset,680);
     if(def.k==='tarang')return nearestWalk(def.x+offset,504);
     if(def.k==='krata'&&offset<0)return nearestWalk(449,598);

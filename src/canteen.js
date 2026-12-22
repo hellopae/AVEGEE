@@ -1,4 +1,4 @@
-import {townPreview} from './route-blockout/town-floor.js';
+import {townFor} from './route-blockout/town-floor.js';
 import {SPOTS} from './data.js';
 import {nearestWalk,findPath,stepTo} from './walk.js?v=k1d';
 import {startWorkerMealMotion,startWorkerHandoff} from './worker-meal-motion.js';
@@ -19,14 +19,19 @@ export const canteenActive=g=>!!g.stations?.some(s=>s.def.k==='canteen'&&!s.buil
 export const canteenBuilt=g=>!!g.stations?.some(s=>s.def.k==='canteen'&&!s.build);
 export function canteenSite(g){const d=SPOTS;const st=g.stations?.find(s=>s.def.k==='canteen');return st?{x:st.def.bx,y:st.def.by,w:st.def.bw}:{x:d.bench.x+130,y:d.bench.y+80,w:140};}
 /** the kitchen's own spot: just INSIDE the stall at its front (owner MN5; it was the door step 38 units further down) */
-export function canteenPoint(g){const s=g.stations?.find(s=>s.def.k==='canteen')?.def;return s?(nearestWalk(s.bx,s.by+.1*(s.bw||118))||nearestWalk(s.x,s.y)||[s.x,s.y]):nearestWalk(SPOTS.bench.x,SPOTS.bench.y);}
+export function canteenPoint(g){
+ const entry=townFor(g.zone)?.kitchen?.[0];
+ if(entry&&g.stations?.some(s=>s.def.k==='canteen'))return nearestWalk(...entry);
+ const s=g.stations?.find(s=>s.def.k==='canteen')?.def;return s?(nearestWalk(s.bx,s.by+.1*(s.bw||118))||nearestWalk(s.x,s.y)||[s.x,s.y]):nearestWalk(SPOTS.bench.x,SPOTS.bench.y);}
 /** the i-th standing place inside the stall (0 = the foreman); the first walkable one near the wanted offset */
 // The mirrored stall opens between its counters. Two places fit on the
 // step and four along the front. Keep the cooks out of the side walls.
 const centralKitchen=[[0,4],[18,4],[-34,20],[-56,16],[56,16],[0,20]];
 export function kitchenSpot(g,i){
  const s=g.stations?.find(s=>s.def.k==='canteen')?.def;if(!s)return null;
- const [cx,cy]=canteenPoint(g)||[s.bx,s.by],k=(s.bw||118)/118,list=townPreview&&g.zone==='th'?centralKitchen:KITCHEN.inside;
+ const layout=townFor(g.zone);
+ if(layout?.kitchen)return nearestWalk(...layout.kitchen[i%layout.kitchen.length]);
+ const [cx,cy]=canteenPoint(g)||[s.bx,s.by],k=(s.bw||118)/118,list=layout&&g.zone==='th'?centralKitchen:KITCHEN.inside;
  for(let n=0;n<list.length;n++){const [dx,dy]=list[((i+n)%list.length+list.length)%list.length],p=nearestWalk(cx+dx*k,cy+dy*k);if(p&&Math.hypot(p[0]-(cx+dx*k),p[1]-(cy+dy*k))<22*k)return p;}
  return [cx,cy];
 }
