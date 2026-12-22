@@ -1,6 +1,8 @@
 import {canteenRoomFrame,WAIT_SPOTS} from './canteen-room-motion.js';
 export {canteenServerPoint} from './canteen-room-motion.js';
 import {roomBlockout,roomFades} from './route-blockout/room-floor.js';
+import {roomFlames,flameSheet} from './route-blockout/room-flames.js';
+import {drawShackles,shackleSheet} from './route-blockout/room-shackles.js';
 import {roomLighting} from './route-blockout/room-light.js';
 import { MAGIC_MIRROR_URL } from './asset-preload.js';
 import {residentRoom} from './zone-rooms.js';
@@ -304,6 +306,9 @@ export function roomFrontTrees(bgSrc,def,plan) {
 export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true) {
   if(g.zone==='th'&&bgSrc===TH_CANTEEN_BG)workerCarryReady('th'); // decode the tray before the first serving
   const plan = roomBlockout(g.zone, def.k, bgSrc);
+  const flames = plan && roomFlames(plan);
+  const shackled = plan && def.k === 'tarang';
+  let backdropSheet;
   const beginFades = plan && roomFades(plan);
   const lighting = plan?.lit ? roomLighting(plan) : null;
   if (plan) room = {...room, suppressLampGlow:true};
@@ -709,6 +714,9 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       if (bgSrc === TH_TARANG_BG) nameplates.push(paint);
       else paint();
     };
+    const sheet = flames && bgOf(flameSheet);
+    const iron = shackled && bgOf(shackleSheet);
+    const motionTime = prefersReducedMotion() ? 0 : t;
     const bg = bgOf(bgSrc, bgFallback) || (bgFallback ? bgOf(bgFallback) : null);
     if (bg && bg.naturalWidth) {
       const crop = room.crop;
@@ -746,6 +754,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
             target.restore();
           }
         }
+        if (sheet) flames.backdrop(target,box,sheet);
         if (!plan) applyLight(target, room.light, box);
       };
       if (backdropCtx) {
@@ -753,7 +762,8 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         if (resized) { backdrop.width = W; backdrop.height = H; }
         const layoutChanged = resized || backdropImage !== bg;
         const epoch = gpuLossEpoch();
-        if (layoutChanged || backdropEpoch !== epoch) {
+        if (layoutChanged || backdropEpoch !== epoch || sheet !== backdropSheet) {
+          backdropSheet = sheet;
           backdropCtx.imageSmoothingEnabled = false;
           paintBackdrop(backdropCtx);
           backdropImage = bg;
@@ -799,6 +809,9 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         const layer = bgOf(src + frontCache);
         if (layer?.naturalWidth !== bg.naturalWidth || layer.naturalHeight !== bg.naturalHeight) return;
         const rows = plan?.layerRows?.[src];
+        const cut = sheet && flames.cut(src,layer,sheet);
+        const paint = cut ? target => target.drawImage(cut.canvas,box.ox+cut.left*box.w/sw,box.oy+cut.top*box.h/sh,
+          cut.canvas.width*box.w/sw,cut.canvas.height*box.h/sh) : target => drawRoomLayer(layer,target);
         return () => {
           ctx.save();
           // Skip transparent rows of full-frame cutouts. Keep the full
@@ -810,7 +823,6 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
             ctx.clip();
           }
           if (Math.abs(bf - 1) > 0.02 && canFilter()) ctx.filter = `brightness(${bf.toFixed(2)})`;
-          const paint = target => drawRoomLayer(layer, target);
           const faded = fades?.parts(src,paint);
           // Split a shared cut only while a particular statue is fading.
           // Pixel-aligned, disjoint clips keep adjacent rails fully opaque.
@@ -830,7 +842,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
             }
           } else paint(ctx);
           ctx.restore();
-          roomFx.drawShadow(ctx, box, paint, layer);
+          roomFx.drawShadow(ctx, box, paint, cut?.canvas || layer);
         };
       };
       drawForeground = roomOccluder(foregroundSrc);
@@ -843,6 +855,8 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         const fn = roomOccluder(src);
         if (fn) acts.push({ y, fn });
       }
+      // Stable sort places the flame just over its cut and below a hero at the same foot line.
+      if (sheet) flames.queue(acts,ctx,box,sheet,motionTime);
     } else {
       box = { ox: 0, oy: 0, w: W, h: H };
       ctx.fillStyle = '#221324'; ctx.fillRect(0, 0, W, H);
@@ -858,7 +872,14 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       drawExitMarker(ctx, px(e.x), py(e.y), { rx: r * box.w, ry: r * box.h, dir: [0, 1], u: U, t, label: e.label || '', alpha: 0.9, reduced: prefersReducedMotion() });
     }
     const overlay = paint => lighting ? nameplates.push(paint) : paint();
+    const behindSoul = (x,y) => {
+      if (iron) drawShackles(ctx,iron,x,y,U*SOUL_H,motionTime,true);
+    };
     const chains = (x,y) => {
+      if (shackled) {
+        if (iron) drawShackles(ctx,iron,x,y,U*SOUL_H,motionTime,false);
+        return;
+      }
       if(def.k !== 'tarang') return;
       ctx.save();ctx.strokeStyle='#a7a4a1';ctx.lineWidth=Math.max(1,U*.0018);
       for(const side of [-1,1]) {
@@ -896,6 +917,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         // These offsets are measured on the three Thai vessels and the freezer doors.
         const staged = g.zone === 'th' && (pot || def.k === 'lokan') && i < 3;
         let barX = x, barY;
+        behindSoul(x,y);
         if (staged) {
           const mx = px(pot ? pot.cx[i] : [.376, .5, .624][i]), my = py(pot ? pot.frontY : .325);
           barX = mx;
@@ -952,7 +974,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
           if (terrace || lighting) nameplates.push(paint);
           else paint();
         } else if (pot) drawPotSoul(ctx, pot, i, { px, py, U, t, reduced:prefersReducedMotion() }, (sx, sy, c = ctx) => drawSoul(c, sx, sy, U * SOUL_H, t + sl.soul.id * 200, punishmentLevel(sl.intensity).color, sl.soul.sp || 7));
-        else drawSoul(ctx, x, y, U * SOUL_H, t + sl.soul.id * 200, punishmentLevel(sl.intensity).color, sl.soul.sp || 7);
+        else drawSoul(ctx, x, y, U * SOUL_H, shackled ? motionTime : t + sl.soul.id * 200, punishmentLevel(sl.intensity).color, sl.soul.sp || 7);
         chains(x,y);
         if (def.k === 'tarang') {
           prisonName(sl.soul.name || sl.soul.who, x, y, i);
@@ -999,12 +1021,13 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
           // Resolve by id each frame so a departing neighbour cannot leave a scan on an empty slot.
           const start = prisonScans.get(entry.soul.id);
           const scan = start == null ? null : gateEffectPose('scan',t-start);
+          behindSoul(x,y);
           if (scan) {
             ctx.save();
             ctx.shadowColor = '#ffcf58';
             ctx.shadowBlur = U * SOUL_H * (.12 + .16 * Math.sin(scan.p * Math.PI));
           }
-          drawSoul(ctx, x, y, U * SOUL_H, t + entry.soul.id * 200,
+          drawSoul(ctx, x, y, U * SOUL_H, shackled ? motionTime : t + entry.soul.id * 200,
                    entry.inspected || entry.checked ? '#d4f9cf' : '#ffd9c0', entry.soul.sp || 7);
           if (scan) {
             ctx.restore();

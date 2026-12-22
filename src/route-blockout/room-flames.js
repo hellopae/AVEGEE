@@ -1,0 +1,168 @@
+import {gpuLossEpoch} from '../gpu-budget.js';
+
+// RR3. Patch slot, centre of rim, width, height, RR1 layer or bare background
+// depth (survey pixels), optional wide flame. Slots are stable across rooms.
+export const flameSheet='img/rooms-wide/th-flames-v1.webp';
+const survey={
+  krata:[
+    [0,364,193,58,16,233,1], [1,500,212,27,11,233,1], [2,636,193,58,16,233,1],
+    [3,782,347,21,21,'forge',1], [4,161,379,19,29,'front'],
+    [5,236,417,19,32,'front'], [6,764,417,19,32,'front'],
+  ],
+  sala:[[7,69,458,40,37,'front',1], [8,931,458,40,37,'front',1]],
+  canteen:[[9,489,185,14,11,'kitchen',1]],
+  dab:[
+    [10,48,294,26,27,376], [11,114,216,15,19,259], [12,292,205,17,23,251],
+    [13,442,241,12,15,'braziers'], [14,556,241,12,15,'braziers'],
+    [15,364,462,31,27,'front',1], [16,632,462,31,27,'front',1],
+    [17,76,479,13,21,'front'], [18,52,385,7,11,'front'],
+  ],
+  lokan:[
+    [19,32,318,17,23,'front'], [20,131,220,17,24,280], [21,196,134,16,23,186],
+    [22,804,134,16,23,186], [23,869,220,17,24,255],
+    [24,671,257,10,16,'fire-back'], [25,686,305,12,16,'fire-near'],
+    [26,175,424,26,37,'front'], [27,869,424,26,37,'front'],
+    [28,340,481,26,31,'front'], [29,659,481,26,31,'front'],
+    [30,404,480,11,18,'front'], [31,596,480,11,18,'front'], [32,700,241,6,11,274],
+  ],
+  ngiw:[
+    [33,371,226,10,16,'fires'], [34,635,226,10,16,'fires'],
+    [35,430,445,18,26,'front'], [36,569,445,18,26,'front'],
+  ],
+  lan:[[37,396,207,19,16,237,1], [38,510,207,19,16,237,1]],
+  krajok:[
+    [39,277,175,13,24,220], [40,359,155,11,22,201], [41,641,155,11,22,201],
+    [42,723,175,13,24,220], [43,375,464,22,37,'front'], [44,625,464,22,37,'front'],
+    [45,407,112,10,20,201], [46,593,112,10,20,201],
+    [47,238,229,8,15,'lamp-nw'], [48,764,229,8,15,'lamp-ne'],
+    [49,119,338,9,17,'lamp-sw'], [50,881,304,9,16,'lamp-se'],
+    [51,156,260,12,22,291], [52,390,177,8,16,201], [53,610,177,8,16,201],
+    [54,792,141,8,16,172], [55,894,141,8,16,172], [56,458,144,8,15,201],
+    [57,541,144,8,15,201], [58,458,124,7,12,201], [59,541,124,7,12,201],
+  ],
+};
+
+export function roomFlames(plan){
+  const {width,height,key}=plan;
+  if(!survey[key])return null;
+  const layers=[...plan.layers,{src:plan.front,y:plan.frontDepth}];
+  const cuts=new Map();
+  const fires=survey[key].map(([slot,x,y,w,h,base,wide=0])=>{
+    const layer=typeof base==='string' && layers.find(o=>o.src.includes('/th-'+key+'-'+base+'-v'));
+    const depth=layer ? layer.y : base/height;
+    const r=Math.max(15,w*.72,h*.95);
+    const fire={slot,x,y,w,h,depth,wide,phase:(slot*.618034)%1,
+      patch:[slot%10*96,Math.floor(slot/10)*96,96,96,x-r,y-h*.43-r,2*r,2*r]};
+    if(layer){
+      if(!cuts.has(layer.src))cuts.set(layer.src,[]);
+      cuts.get(layer.src).push(fire);
+    }
+    return fire;
+  });
+  // Equal-depth fixtures cannot straddle an actor. Share their draw state.
+  const groups=new Map();
+  for(const fire of fires){
+    if(!groups.has(fire.depth))groups.set(fire.depth,[]);
+    groups.get(fire.depth).push(fire);
+  }
+  const cache=new Map();
+  // Native nonempty bounds (right and bottom exclusive). Restrict the
+  // cache to the painted part, particularly for the small freestanding cups.
+  const bounds={
+    'img/rooms-wide/th-krata-front-v4.webp':[0,478,1716,916],
+    'img/rooms-wide/th-krata-forge-v4.webp':[1239,436,1457,655],
+    'img/rooms-wide/th-sala-front-v4.webp':[0,618,1716,878],
+    'img/rooms-wide/th-canteen-kitchen-v1.webp':[427,0,1664,582],
+    'img/rooms-wide/th-dab-braziers-v1.webp':[739,389,975,467],
+    'img/rooms-wide/th-dab-front-v4.webp':[0,591,1716,917],
+    'img/rooms-wide/th-lokan-front-v4.webp':[31,494,1691,831],
+    'img/rooms-wide/th-lokan-fire-back-v3.webp':[1135,422,1172,489],
+    'img/rooms-wide/th-lokan-fire-near-v3.webp':[1156,494,1203,585],
+    'img/rooms-wide/th-ngiw-fires-v1.webp':[622,352,1105,436],
+    'img/rooms-wide/th-ngiw-front-v4.webp':[0,471,1717,916],
+    'img/rooms-wide/th-krajok-lamp-nw-v1.webp':[395,358,424,412],
+    'img/rooms-wide/th-krajok-lamp-ne-v1.webp':[1298,352,1327,406],
+    'img/rooms-wide/th-krajok-lamp-sw-v1.webp':[190,549,219,603],
+    'img/rooms-wide/th-krajok-lamp-se-v1.webp':[1500,489,1530,543],
+    'img/rooms-wide/th-krajok-front-v4.webp':[0,562,1717,859],
+  };
+  return {
+    backdrop(ctx,box,sheet){
+      ctx.save();
+      ctx.setTransform(box.w/width,0,0,box.h/height,box.ox,box.oy);
+      ctx.imageSmoothingEnabled=true;
+      for(const f of fires)ctx.drawImage(sheet,...f.patch);
+      ctx.restore();
+    },
+    // The RR1 cuts repeat the original tips. Clear only the air over the
+    // rim, tint the coals inside the existing alpha and keep the rail intact.
+    // Build once per cut and GPU epoch, without reading canvas pixels.
+    cut(src,image,sheet){
+      if(!cuts.has(src)||typeof document==='undefined')return null;
+      const epoch=gpuLossEpoch();
+      const old=cache.get(src);
+      if(old?.image===image && old.epoch===epoch)return old;
+      const [left,top,right,bottom]=bounds[src]??[0,0,image.naturalWidth,image.naturalHeight];
+      const canvas=document.createElement('canvas');
+      canvas.width=right-left;
+      canvas.height=bottom-top;
+      const c=canvas.getContext('2d');
+      c.drawImage(image,-left,-top);
+      c.setTransform(image.naturalWidth/width,0,0,image.naturalHeight/height,-left,-top);
+      for(const f of cuts.get(src)){
+        c.globalCompositeOperation='source-atop';
+        c.drawImage(sheet,...f.patch);
+        // Closed surfaces behind the fire must still hide actors.
+        if(src.includes('-forge-')||src.includes('-kitchen-')||key==='sala'||
+           (key==='lokan'&&f.slot>=28&&f.slot<=31))continue;
+        c.save();
+        c.beginPath();
+        c.rect(f.x-f.w,f.y-f.h*1.5,2*f.w,f.h*1.35);
+        c.clip();
+        c.globalCompositeOperation='destination-out';
+        c.drawImage(sheet,...f.patch);
+        c.restore();
+      }
+      const cut={canvas,left,top,image,epoch};
+      cache.set(src,cut);
+      return cut;
+    },
+    queue(acts,ctx,box,sheet,time){
+      const sx=box.w/width,sy=box.h/height;
+      ctx.save();
+      ctx.imageSmoothingEnabled=true;
+      // Floor pools go under actors. Their illumination and flame height
+      // share a phase even when the 8-frame loops drift apart.
+      for(const fire of fires){
+        const {x,y,w,h,depth,phase}=fire;
+        fire.tick=time/(640+phase*170)+phase;
+        fire.pulse=Math.sin(fire.tick*2*Math.PI);
+        fire.cx=box.ox+x*sx;
+        fire.cy=box.oy+y*sy;
+        const size=Math.max(w,h)*sx;
+        ctx.globalAlpha=.12+.025*fire.pulse;
+        ctx.drawImage(sheet,120,816,120,120,fire.cx-size*1.55,box.oy+depth*box.h-size*.53,size*3.1,size*1.06);
+      }
+      ctx.restore();
+      for(const [depth,group] of groups)acts.push({y:depth,fn:()=>{
+        ctx.save();
+        ctx.imageSmoothingEnabled=true;
+        ctx.fillStyle='#ffcf64';
+        for(const {cx,cy,w,h,wide,tick,pulse} of group){
+          // Halo and flame share a padded cell, registered at row 77.
+          const fw=w*sx*(wide?2.12:3.08);
+          const fh=h*sy*(wide?2.63:2.25)*(1+.033*pulse);
+          const frame=Math.floor(tick*8)%8;
+          ctx.drawImage(sheet,frame*120,576+wide*120,120,120,cx-fw/2,cy-fh*77/120,fw,fh);
+          if(h>=15){
+            const rise=tick%1;
+            ctx.globalAlpha=.84*Math.sin(Math.PI*rise);
+            ctx.fillRect(cx+w*sx*.29*pulse,cy-h*sy*(.5+rise*.72),sx*.94,sy*1.6);
+            ctx.globalAlpha=1;
+          }
+        }
+        ctx.restore();
+      }});
+    },
+  };
+}
