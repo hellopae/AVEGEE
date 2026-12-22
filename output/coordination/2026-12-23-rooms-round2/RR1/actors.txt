@@ -1,0 +1,30 @@
+canteen [
+  [ 'interior-th.webp', 1 ],
+  [ 'th-canteen-kitchen-v1.webp', 1 ],
+  [ 'th-canteen-counter-1-v1.webp', 1 ],
+  [ 'th-canteen-counter-2-v1.webp', 1 ],
+  [ 'th-canteen-counter-3-v1.webp', 1 ],
+  [ 'th-canteen-shelf-v1.webp', 1 ],
+  [ 'th-canteen-counter-4-v1.webp', 1 ],
+  [ 'th-canteen-counter-5-v1.webp', 1 ],
+  [ 'th-canteen-landing-v3.webp', 1 ],
+  [ 'th-walk.webp', 1 ],
+  [ 'th-canteen-front-v4.webp', 1 ],
+  [ 'th-canopy-v3.webp', 1 ],
+  [ 'pilot-red-tree-00.webp', 1 ]
+]
+tarang [
+  [ 'th-tarang-v2.webp', 1 ],
+  [ 'th-tarang-lamp-1-v1.webp', 1 ],
+  [ 'th-tarang-lamp-2-v1.webp', 1 ],
+  [ 'th-tarang-lamp-3-v1.webp', 1 ],
+  [ 'th-tarang-lamp-4-v1.webp', 1 ],
+  [ 'th-tarang-lamp-6-v3.webp', 1 ],
+  [ 'th-tarang-lamp-5-v3.webp', 1 ],
+  [ 'th-tarang-lamp-8-v3.webp', 1 ],
+  [ 'th-tarang-lamp-7-v3.webp', 1 ],
+  [ 'crew-nira.webp', 1 ],
+  [ 'spirit7-v2.webp', 0.93 ],
+  [ 'th-tarang-front-v4.webp', 1 ],
+  [ 'th-canopy-v3.webp', 1 ]
+]

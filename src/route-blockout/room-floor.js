@@ -1,11 +1,6 @@
 import {roomFloors} from './rooms-baked.js';
 
-export function roomBlockout(zone,key,image,search=globalThis.location?.search) {
-  const floor=roomFloors[key];
-  if(zone!=='th'||!floor||image!==floor.image)return null;
-  const params=new URLSearchParams(search);
-  if(params.get('blockout')!=='1')return null;
-  const {width,height,step,bands,depth}=floor;
+export function roomWalkGrid({width,height,step,bands}) {
   const rows=new Array(step*bands.length);
   for(const [index,band] of bands.entries()){
     const start=index*step;
@@ -106,6 +101,16 @@ export function roomBlockout(zone,key,image,search=globalThis.location?.search) 
     }
     return bends;
   }
+  return {rows,inside,snap,route,clear};
+}
+
+export function roomBlockout(zone,key,image,search=globalThis.location?.search) {
+  const floor=roomFloors[key];
+  if(zone!=='th'||!floor||image!==floor.image)return null;
+  const params=new URLSearchParams(search);
+  if(params.get('blockout')!=='1')return null;
+  const {width,height,depth}=floor;
+  const {rows,inside,snap,route,clear}=roomWalkGrid(floor);
   const layerDepth=({src,y})=>depth[src]===undefined?y:depth[src]/height;
   // Preserve the order of overlapping scenery. Lift only the passing
   // actor in the sort, using the nearest (largest y) edge under its feet.
@@ -129,4 +134,104 @@ export function roomBlockout(zone,key,image,search=globalThis.location?.search) 
   const layers=Object.keys(depth).map(src=>({src,y:layerDepth({src})}));
   return {key,width,height,rows,inside,snap,layerDepth,heroDepth,frontDepth,front:floor.front,layers,
     route,clear,layerRows:floor.layerRows,lit:params.get('light')!=='0'};
+}
+
+// Individual tall objects sharing a full-frame cut. These windows separate
+// neighbours, never define silhouettes. Only painted alpha covers the actor.
+// Coordinates are in the same survey units as the mesh footprints.
+const tallFront={
+  krata:[[368,358,423,466],[577,358,632,466]],
+  sala:[[370,375,412,470],[588,375,630,470]],
+  dab:[[389,365,438,502],[562,365,611,502]],
+  lokan:[[352,345,453,488],[547,345,648,488]],
+  ngiw:[[112,303,144,407],[164,354,195,449],[200,352,241,461],
+    [346,368,373,465],[373,370,424,480],[576,370,627,480],[627,368,654,465],
+    [817,354,842,449],[865,310,893,406]],
+  lan:[[313,395,349,469],[349,350,465,493],[535,350,651,493],[651,395,687,469]],
+  sawan:[[166,399,213,454],[330,373,402,495],[402,369,434,488],[566,369,598,488],[598,373,670,495],[787,399,834,454]],
+  tarang:[[308,390,359,493],[359,390,416,493],[584,390,641,493],[641,390,692,493]],
+  krajok:[[375,358,460,504],[540,358,625,504]],
+};
+const tallLayers={
+  shed:[[823,120,1000,404]],forge:[[768,244,850,384]],
+  dummy:[[781,202,861,332]],thorns:[[748,200,833,335]],
+  'ice-large':[[765,245,815,322],[815,230,871,322],[871,210,949,322]],
+  pavilion:[[731,90,995,381]],scaffold:[[10,213,199,390]],
+};
+
+export function coveredFraction(actor,cover){
+  let total=0,hidden=0;
+  for(let i=3;i<actor.length;i+=4){
+    total+=actor[i];
+    hidden+=actor[i]*cover[i];
+  }
+  return total ? hidden/(255*total) : 0;
+}
+
+export function fadeOpacity(state,fraction,ms,tree=false){
+  const threshold=tree ? .5 : .7;
+  // Separate release threshold so a moving leaf or a gait frame cannot
+  // toggle the fade repeatedly as the hero stops at an edge.
+  state.faded=fraction>threshold-(state.faded ? .08 : 0);
+  const target=state.faded?(tree ? .45 : .55):1;
+  const old=state.opacity??1;
+  const step=Math.min(50,Math.max(0,ms))/240;
+  return state.opacity=old+Math.sign(target-old)*Math.min(Math.abs(target-old),step);
+}
+
+// Reuse one small CPU canvas per room. Rasterize only near a candidate
+// occluder and sample the current pose once, independently of other actors.
+export function roomFades(plan){
+  const groups=new Map();
+  for(const {src,y} of [...plan.layers,{src:plan.front,y:plan.frontDepth??1}]){
+    const name=src.split('th-'+plan.key+'-')[1]?.split('-v')[0];
+    const parts=name==='front'?tallFront[plan.key]:tallLayers[name];
+    if(parts)groups.set(src,parts.map(bounds=>({bounds,y})));
+  }
+  let sample,last;
+  return (time,box,x,y,h,depth,paintHero)=>{
+    const dt=time-(last??time);
+    last=time;
+    let hero;
+    function raster(draw){
+      if(!sample){
+        const tile=document.createElement('canvas');
+        tile.width=tile.height=80;
+        sample=tile.getContext('2d',{willReadFrequently:true});
+      }
+      sample.clearRect(0,0,80,80);
+      sample.save();
+      const scale=52/h;
+      sample.setTransform(scale,0,0,scale,40-x*scale,65-y*scale);
+      draw(sample);
+      sample.restore();
+      return sample.getImageData(0,0,80,80).data;
+    }
+    function overlap(rect,draw){
+      const [left,top,width,height]=rect;
+      if(x+h*.75<left||x-h*.75>left+width||y<top||y-h*1.25>top+height||typeof document==='undefined')return 0;
+      hero??=raster(c=>paintHero(c,false));
+      return coveredFraction(hero,raster(draw));
+    }
+    function tree(state,rect,draw){
+      const behind=state.canopyY==null||depth<state.canopyY;
+      return fadeOpacity(state,behind?overlap(rect,draw):0,dt,true);
+    }
+    function parts(src,draw){
+      const faded=[];
+      for(const part of groups.get(src)||[]){
+        const [l,t,r,b]=part.bounds;
+        const px=u=>Math.round(box.ox+u*box.w/plan.width);
+        const py=v=>Math.round(box.oy+v*box.h/plan.height);
+        const rect=[px(l),py(t),px(r)-px(l),py(b)-py(t)];
+        const fraction=depth>=part.y?0:overlap(rect,c=>{
+          c.beginPath();c.rect(...rect);c.clip();draw(c);
+        });
+        const opacity=fadeOpacity(part,fraction,dt);
+        if(opacity<1)faded.push({rect,opacity});
+      }
+      return faded;
+    }
+    return {tree,parts};
+  };
 }

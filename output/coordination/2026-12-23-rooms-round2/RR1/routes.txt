@@ -1,0 +1,1 @@
+484 canteen route pairs identical to 42c84d43 and walkable, including all wait spots, pickups, bends and both landings

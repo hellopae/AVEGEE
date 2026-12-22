@@ -1,0 +1,6 @@
+ok room
+ok canteen-room-motion
+ok route-blockout/room-floor
+ok route-blockout/rooms
+ok route-blockout/rooms-baked
+All 6 URLs retain original prefixes and suffixes. Removing -rr1 gives the exact baseline HTML.

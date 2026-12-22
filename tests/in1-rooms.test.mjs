@@ -31,9 +31,7 @@ for(const [key,scene] of Object.entries(rooms)){
     for(let y=0;y<h;y++)for(let x=0;x<w;x++){
       if(inside((x+.5)/w,(y+.5)/h)){grid[y*w+x]=1;count++;}
     }
-    // RM1 reserves the full, opaque banyan canopy in the smaller 832×468
-    // canteen. Count its usable floor separately and still flood every cell.
-    assert.ok(count>(key==='canteen'?58000:100000));
+    assert.ok(count>100000);
     // Independent point-in-polygon scan in the projected footprint, then
     // check a whole foot rectangle around each occupied point.
     for(const obj of mesh(scene).solids)for(const base of obj.bases){
@@ -91,8 +89,8 @@ test('IN1 the same base sets the collision and the layer depth',()=>{
     const {layerDepth,width,height,inside}=planFor(key);
     assert.equal(layerDepth({src:roomCuts(key)[id]}),y/height);
     assert.equal(inside(x/width,y/height),false);
-    // The old strip between jars and rail would cut through the head.
-    assert.equal(inside(x/width,(y+5)/height),id!=='jars');
+    // The strip between the jars and the rail is walkable again.
+    assert.equal(inside(x/width,(y+5)/height),true);
     if(id==='jars')assert.ok(inside(172/width,(y+5)/height));
   }
 });

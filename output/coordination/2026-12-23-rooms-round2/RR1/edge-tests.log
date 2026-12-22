@@ -1,0 +1,125 @@
+(node:10099) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ IN1 requires the matching TH painting and explicit preview, with independent lighting (2.73919ms)
+✔ IN1 krata every walk cell is reachable and clears all mesh bases (164.085101ms)
+ℹ 160475 connected cells
+✔ IN1 krata entrance, exit, work, staff and practice remain on the same floor (0.943029ms)
+✔ IN1 sala every walk cell is reachable and clears all mesh bases (246.046152ms)
+ℹ 183070 connected cells
+✔ IN1 sala entrance, exit, work, staff and practice remain on the same floor (0.380541ms)
+✔ IN1 canteen every walk cell is reachable and clears all mesh bases (148.932256ms)
+ℹ 110160 connected cells
+✔ IN1 canteen entrance, exit, work, staff and practice remain on the same floor (29.034188ms)
+✔ IN1 the same base sets the collision and the layer depth (2.02542ms)
+✔ IN1 soft light maps are small, cached when still and regenerated after GPU reset (5.972121ms)
+✔ IN1 makeRoom follows the approach, turns at the canteen stairs and sorts both sides of each cut (206.479736ms)
+[avegee] ground reset after a GPU loss (#1): 0 chunks go back to idle, the preview stays on screen while the sharp chunks are fetched again
+[avegee] ground reset after a GPU loss (#2): 0 chunks go back to idle, the preview stays on screen while the sharp chunks are fetched again
+[avegee] ground reset after a GPU loss (#3): 0 chunks go back to idle, the preview stays on screen while the sharp chunks are fetched again
+[avegee] ground reset after a GPU loss (#4): 0 chunks go back to idle, the preview stays on screen while the sharp chunks are fetched again
+[avegee] ground reset after a GPU loss (#5): 0 chunks go back to idle, the preview stays on screen while the sharp chunks are fetched again
+[avegee] ground reset after a GPU loss (#6): 0 chunks go back to idle, the preview stays on screen while the sharp chunks are fetched again
+[avegee] ground reset after a GPU loss (#7): 0 chunks go back to idle, the preview stays on screen while the sharp chunks are fetched again
+[avegee] ground reset after a GPU loss (#8): 0 chunks go back to idle, the preview stays on screen while the sharp chunks are fetched again
+[avegee] ground reset after a GPU loss (#9): 0 chunks go back to idle, the preview stays on screen while the sharp chunks are fetched again
+[avegee] ground reset after a GPU loss (#10): 0 chunks go back to idle, the preview stays on screen while the sharp chunks are fetched again
+[avegee] ground reset after a GPU loss (#11): 0 chunks go back to idle, the preview stays on screen while the sharp chunks are fetched again
+[avegee] ground reset after a GPU loss (#12): 0 chunks go back to idle, the preview stays on screen while the sharp chunks are fetched again
+[avegee] ground reset after a GPU loss (#13): 0 chunks go back to idle, the preview stays on screen while the sharp chunks are fetched again
+[avegee] ground reset after a GPU loss (#14): 0 chunks go back to idle, the preview stays on screen while the sharp chunks are fetched again
+[avegee] ground reset after a GPU loss (#15): 0 chunks go back to idle, the preview stays on screen while the sharp chunks are fetched again
+[avegee] ground reset after a GPU loss (#16): 0 chunks go back to idle, the preview stays on screen while the sharp chunks are fetched again
+(node:10100) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ IN2 only the exact Thai background with an explicit preview opts in (20.846691ms)
+✔ IN2 dab every cell connects to the entrance and the entire foot clears solid bases (100.387352ms)
+ℹ 173925 cells
+✔ IN2 dab action, staff, soul slots, training, stairs and exit remain accessible (1.2214ms)
+✔ IN2 lokan every cell connects to the entrance and the entire foot clears solid bases (100.623949ms)
+ℹ 189377 cells
+✔ IN2 lokan action, staff, soul slots, training, stairs and exit remain accessible (0.274093ms)
+✔ IN2 ngiw every cell connects to the entrance and the entire foot clears solid bases (84.105149ms)
+ℹ 171596 cells
+✔ IN2 ngiw action, staff, soul slots, training, stairs and exit remain accessible (0.235489ms)
+✔ IN2 lan every cell connects to the entrance and the entire foot clears solid bases (100.398579ms)
+ℹ 156777 cells
+✔ IN2 lan action, staff, soul slots, training, stairs and exit remain accessible (0.51927ms)
+✔ IN2 sawan every cell connects to the entrance and the entire foot clears solid bases (143.234453ms)
+ℹ 178216 cells
+✔ IN2 sawan action, staff, soul slots, training, stairs and exit remain accessible (2.952705ms)
+✔ IN2 tarang every cell connects to the entrance and the entire foot clears solid bases (150.196415ms)
+ℹ 148242 cells
+✔ IN2 tarang action, staff, soul slots, training, stairs and exit remain accessible (0.491557ms)
+✔ IN2 krajok every cell connects to the entrance and the entire foot clears solid bases (538.078477ms)
+ℹ 186921 cells
+✔ IN2 krajok action, staff, soul slots, training, stairs and exit remain accessible (0.273084ms)
+✔ IN2 tea every cell connects to the entrance and the entire foot clears solid bases (180.030633ms)
+ℹ 161649 cells
+✔ IN2 tea action, staff, soul slots, training, stairs and exit remain accessible (2.356416ms)
+✔ IN2 real room walk, action, training, exits and both sides of the cutouts (274.853362ms)
+✔ IN2 prison names clear the rail, scan and escort finish (8.026358ms)
+✔ IN2 meditation walks to the cushion, holds a pose and returns to the aisle (13.088726ms)
+✔ IN2 tea walks, hops over the cushion, rises, sleeps and wakes with Nira (14.407969ms)
+✔ IN2 still lighting reuses both small maps, restores after loss and includes cold and warm light (7.93718ms)
+✔ IN2 right door clears both optical bases and keeps the turning mirror in depth order (10.987957ms)
+✔ IN2 both yard ascents and the heaven gate can be walked in both directions (20.242639ms)
+(node:10101) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ A6 th: mirror idle faces the apparatus with no combat pose, including unloaded idle art (7.236695ms)
+✔ A6 asia: mirror idle faces the apparatus with no combat pose, including unloaded idle art (3.396166ms)
+✔ A6 west: mirror idle faces the apparatus with no combat pose, including unloaded idle art (3.338022ms)
+✔ A6 cyberhell: mirror idle faces the apparatus with no combat pose, including unloaded idle art (3.160526ms)
+✔ A6 walking while panel is open keeps movement direction; closed panel ignores a residual swing (1.754288ms)
+✔ A6 ordinary combat poses and sword strokes outside the mirror room are unchanged (2.492426ms)
+(node:10102) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ RR1 survey all walk cells and book frames for upper body occlusion behind props (58471.763274ms)
+ℹ ["krata",{"count":160475,"head":19914,"aboveLegPixels":171,"worst":[[854.5,265.5,100],[836.5,280.5,100],[839.5,295.5,100],[774.5,306.5,100],[733.5,351.5,100],[64.5,355.5,100],[713.5,366.5,100],[736.5,366.5,100]]}]
+ℹ ["sala",{"count":183070,"head":20036,"aboveLegPixels":171,"worst":[[643.5,337.5,100],[636.5,352.5,100],[659.5,353.5,100],[861.5,353.5,100],[700.5,355.5,100],[749.5,355.5,100],[772.5,355.5,100],[827.5,355.5,100]]}]
+ℹ ["canteen",{"count":110160,"head":15382,"aboveLegPixels":149,"worst":[[324.5,200.5,100],[362.5,214.5,100],[385.5,218.5,100],[408.5,223.5,100],[431.5,229.5,100],[454.5,235.5,100],[477.5,241.5,100],[46.5,242.5,100]]}]
+ℹ ["dab",{"count":173925,"head":15385,"aboveLegPixels":163,"worst":[[816.5,268.5,100],[839.5,281.5,100],[798.5,283.5,100],[821.5,296.5,100],[844.5,296.5,100],[797.5,298.5,100],[784.5,313.5,100],[842.5,326.5,100]]}]
+ℹ ["lokan",{"count":189377,"head":20036,"aboveLegPixels":171,"worst":[[897.5,272.5,100],[874.5,277.5,100],[920.5,277.5,100],[897.5,287.5,100],[943.5,290.5,100],[858.5,292.5,100],[920.5,292.5,100],[827.5,296.5,100]]}]
+ℹ ["ngiw",{"count":171596,"head":18022,"aboveLegPixels":171,"worst":[[897.5,262.5,100],[797.5,274.5,100],[84.5,281.5,100],[767.5,285.5,100],[820.5,286.5,100],[790.5,289.5,100],[95.5,299.5,100],[54.5,300.5,100]]}]
+ℹ ["lan",{"count":156777,"head":20022,"aboveLegPixels":171,"worst":[[116.5,252.5,100],[139.5,252.5,100],[162.5,252.5,100],[819.5,319.5,100],[787.5,320.5,100],[671.5,329.5,100],[702.5,332.5,100],[153.5,374.5,100]]}]
+ℹ ["sawan",{"count":178216,"head":20036,"aboveLegPixels":171,"worst":[[314.5,244.5,100],[427.5,249.5,100],[828.5,250.5,100],[851.5,250.5,100],[874.5,250.5,100],[897.5,253.5,100],[920.5,266.5,100],[961.5,298.5,100]]}]
+ℹ ["tarang",{"count":148242,"head":20036,"aboveLegPixels":171,"worst":[[67.5,403.5,100],[90.5,403.5,100],[113.5,406.5,100],[43.5,414.5,100],[136.5,416.5,100],[66.5,418.5,100],[89.5,418.5,100],[112.5,421.5,100]]}]
+ℹ ["krajok",{"count":186921,"head":9808,"aboveLegPixels":148,"worst":[[410.5,423.5,100],[588.5,423.5,100],[394.5,438.5,100],[417.5,438.5,100],[573.5,438.5,100],[596.5,438.5,100],[347.5,460.5,100],[651.5,460.5,100]]}]
+ℹ ["tea",{"count":161649,"head":20036,"aboveLegPixels":171,"worst":[[369.5,274.5,100],[276.5,277.5,100],[299.5,278.5,100],[322.5,281.5,100],[201.5,282.5,100],[252.5,282.5,100],[345.5,282.5,100],[59.5,285.5,100]]}]
+✔ RR1 stand behind the dojo swords and training pedestal up to their bases (6.211297ms)
+✔ RR1 the sword grove keeps the stand solid and the space beside and behind it open (0.808875ms)
+✔ RM1 legacy positions snap to the nearest floor and remain reachable by tap (9.743439ms)
+(node:10108) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ RM2 three meals, two real servers, full trips at 16 ms with no missing or duplicated plates (289.134932ms)
+ℹ {"frames":3060,"entries":4,"exits":3,"pickups":3,"maxStepPx":2.176390243902545,"walkStepPx":2.176390243902439}
+✔ RM2 waiting worker starts here, even when town pickup is immediate, and the other waiter stays put (61.521813ms)
+✔ RM2 the last plate belongs to the actual collector even if another server started first (56.826785ms)
+✔ RM2 a recipient already beside the kitchen still receives immediately, without a phantom plate (2.345461ms)
+✔ RM2 opening makeRoom at five points observes the world clock without advancing it (101.607631ms)
+ℹ {"outside-before":0,"approach":6768,"pickup":9232,"carrying":9664,"outside-after":12768}
+✔ RM2 entry points share a versioned room clock (19.699229ms)
+(node:10109) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ RM3 loads the engraved lens only for the Thai tower (2.858629ms)
+✔ RM3 keeps glass round and registers the foot independently on room and drill canvases (2.153687ms)
+✔ RM3 room, drill and entry use the same release for each changed module (18.96836ms)
+(node:10110) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ RR1 walk from the entrance to the last foot-safe rail pixel and back to the exit (40.695927ms)
+✔ RR1 expanding the player floor preserves the RM2 service detour and timing (30.997583ms)
+✔ RR1 alpha weights exclude transparent sprite padding and cover holes (0.597213ms)
+✔ RR1 the fade takes multiple frames, holds at the edge and reverses (0.632017ms)
+✔ RR1 only the hero behind a tall part drives its fade, leaving rails and desks opaque (4.65126ms)
+(node:10111) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ SL3 keeps the stone courtyard, three pads, training and carpet reachable (125.849099ms)
+✔ SL3 stops at the jar, forge and shed bases; each occluder sorts by Yama’s feet (111.459107ms)
+✔ SL3 cloud mask covers the buildings, stone and front rail while leaving the lava and cliffs out (1.106351ms)
+ℹ tests 61
+ℹ suites 0
+ℹ pass 61
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 59073.913401
