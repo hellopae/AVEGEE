@@ -116,7 +116,7 @@ import { SINS, STATIONS, CREW, BAL, POWERS, SCENE, SPOTS, QUEUE_LINE,
 import { weaponEffectLines, battleWeaponHudHtml, weaponIconSrc, weaponCooldownState, baseSwordIconSrc, baseSwordAttack, weaponSpriteSrc } from './weapons.js?v=i1b';
 import { showBagUseAnimation } from './bag-use-animation.js?v=large-items';
 import { BAG_SECTIONS, PROFILE_SECTIONS, carriedItems, weaponBonusComparison, bindMenuTabs } from './menu-ui.js';
-import { AUDIO, saveAudio, unlock, sfx, powerSfx, isUltimatePower, playUltimate, bgm, syncBgm, primeAudio, playYamaVoice, warmYamaVoice, playSkillVoice, warmSkillVoice, playFoeSfx, warmFoeSfx, foeSoundGroup } from './sfx.js';
+import { AUDIO, saveAudio, unlock, sfx, powerSfx, isUltimatePower, playUltimate, bgm, syncBgm, primeAudio, playYamaVoice, warmYamaVoice, playSkillVoice, warmSkillVoice, playCrewVoice, warmCrewVoice, crewVoiceGroup, foeVoiceGroup, playFoeSfx, warmFoeSfx, foeSoundGroup } from './sfx.js';
 import { preloadZone, prewarmZone } from './preload.js?v=h1-g5-h4-h5b-cane-trojan-zoom-intro-v3-sword-schools-skillatk-minigame-review-20261011-m2-layered-battle9-20261015-r1-k3m';
 import { createGame, loadSave, clearSave, sameLabel } from './game.js?v=minigame-review-20261011-j-k1d-l3-l1-l2-l5';
 import { GRAPHICS_MODES, getGraphicsMode, setGraphicsMode, frameDue } from './graphics-setting.js';   // GFX-1110
@@ -3086,8 +3086,20 @@ const yamaVoice = event => playYamaVoice(event, getLang());
 const battleEndVoiced = new WeakSet();
 /** FB5-SF2: a monster's own sound - 'attack' as it starts to strike, 'hurt' as a blow lands on it. The family comes from its sprite (sfx.js foeSoundGroup); several at once = one sound */
 const foeOf = id => { const f = g.battle?.foes; return f?.find(x => x.id === id) || f?.find(x => x.id === g.battle.selectedFoeId) || f?.[0]; };
-const foeSfx = (kind, id) => { if (g.battle) playFoeSfx(kind, foeSoundGroup(foeOf(id))); };
-const yamaHurtVoice = () => { if (g.battle?.dmg?.you > 0) yamaVoice('hurt'); };   // เฉพาะตอนยามาโดนจริง (ไม่ใช่ยมทูต/ยักษ์ในทีม)
+const foeSfx = (kind, id) => {
+  if (!g.battle) return;
+  const foe = foeOf(id), voice = foeVoiceGroup(foe);
+  if (voice) playCrewVoice(kind, voice, getLang()); else playFoeSfx(kind, foeSoundGroup(foe));   // VO4: Eirlin and Medusa shout, they do not growl
+};
+/** the one who was really hit cries out: Yama first, else the first hurt team member with a recorded voice (VO4) */
+const yamaHurtVoice = () => {
+  const dmg = g.battle?.dmg;
+  if (dmg?.you > 0) return yamaVoice('hurt');
+  const group = (dmg?.hitActors?.length ? dmg.hitActors : [dmg?.hitActor]).map(crewVoiceGroup).find(Boolean);
+  if (group) playCrewVoice('hurt', group, getLang());
+};
+/** VO4: a boss says the name of the move it is using now */
+const bossMoveVoice = notice => { if (notice?.phase === 'use') playSkillVoice('boss-' + notice.skillId, getLang()); };
 const verdictKind = stK => stK === 'sawan' ? 'sawan' : stK === 'tarang' ? 'hold' : stK === 'krajok' ? null : 'punish';
 
 function speakVerdict(kind, scene) {
@@ -4652,15 +4664,18 @@ function judgmentFinish(dlg, timing, images) {
   };
 }
 
-// Regional recruits share training skill IDs. Only the recorded Thai roster speaks.
-const battleVoiceId = actor => actor.summonKey || (actor.homeZone === 'th' ? skillForActor(actor) : null);
+// Regional recruits share training skills, names and recordings (casting table: VO3 1.4). Grace is a woman: her own take of the shared move.
+const battleVoiceId = (actor, skill = skillForActor(actor)) => actor.summonKey
+  || (skill === 'lotusSanctuary' && actor.homeZone === 'west' ? 'lotusSanctuary-west' : skill);
 
 function openBattle(after) {
   const B = g.battle;
   if (!B) return;
   warmYamaVoice('battle', getLang());   // VO1: Yama's battle voice is fetched on the first battle, not at game start
   warmFoeSfx(B.foes?.map(foeSoundGroup));   // SF2: the monster sounds of the groups in this fight
-  for (const actor of g.battleActors()) warmSkillVoice(battleVoiceId(actor), getLang());
+  for (const actor of g.battleActors()) for (const skill of [skillForActor(actor), ...questSkillsForActor(actor)]) warmSkillVoice(battleVoiceId(actor, skill), getLang());
+  warmCrewVoice([...g.battleActors().map(crewVoiceGroup), ...(B.foes || []).map(foeVoiceGroup)].filter(Boolean), getLang());
+  for (const foe of B.foes || []) for (const move of foe.skills || []) warmSkillVoice('boss-' + move.id, getLang());
   battleCutscenes = createCutsceneReadiness();
   const finishScenes = TEAM_JUDGMENT_FINISH[B.zone || g.zone] || [];
   // R2 has dedicated combat art for three regional skills. For the rest use
@@ -6148,7 +6163,7 @@ function openBattle(after) {
         const show = () => showSkillFrame(cut, battleCutscenes.image(sources[frame]));
         const finishScene = () => { if (done) return; done = true; clearInterval(timer); cut.remove(); resolve(); };
         cut.onclick = finishScene; dlg.append(cut); show();
-        if (skill === battleVoiceId(actor)) playSkillVoice(skill, getLang());
+        playSkillVoice(battleVoiceId(actor, skill), getLang());
         timer = setInterval(() => { frame++; if (frame >= sources.length) finishScene(); else show(); }, duration / sources.length);
       });
     };
@@ -6258,6 +6273,7 @@ function openBattle(after) {
       phase = null;
       if (!g.confirmBattleCommand(action, 'you')) { paint(); return; }
       const nb = g.battle, sd = LAMP.summonerOf(key), name = LAMP.summonerName(key, lang);
+      warmCrewVoice([crewVoiceGroup({ summonKey:key })].filter(Boolean), lang);
       warmSkillVoice(key, lang);   // A lamp helper joins mid-battle. Its voice waits for its own move.
       commandMenuOpen = false; sfx('gong');
       phase = 'you'; phaseAt = Date.now(); fxNow = { key:'summonCall', action, side:'you' }; fxHandled = false;
@@ -6294,6 +6310,7 @@ function openBattle(after) {
         const atlas = allyPoseKey(who,'attack');
         const charge = k === 'flameCharge';   // B1-BT1a: no sword frames - the body of fire reaches the foe, holds the pose a moment, then runs home
         if (who.id === 'you' && k === 'atk') yamaVoice('attack');   // VO1: ~1 in 3, never over another voice (sfx.js VOICE_RULES)
+        else if (who.id !== 'you') playCrewVoice('attack', crewVoiceGroup(who), getLang());   // VO4
         const contact = charge ? 60 : who.id === 'you' ? swordContactMs(SWORD_FRAME_MS) : poseContactMs(poseDurations(atlas)) || 260;
         const durations = poseDurations(atlas);
         runDash({ key:keyOfActor(who.id), targetImage:foeImg(g.battle.selectedFoeId), action:k, cardAction:action,
@@ -6407,6 +6424,7 @@ function openBattle(after) {
           if (g.battle !== nb || !dlg.open) return;
           // ---- จังหวะที่ 2: ศัตรูสวนกลับ (หรือถูกสะกดจิตแล้วฟาดใส่ตัวเอง) ----
           phase = 'foe'; phaseAt = Date.now();
+          bossMoveVoice(nb.skillNotice);
           fxNow = nb.dmg && nb.dmg.confuseSelf > 0 ? { key: 'atk', side: 'foe' } : { key: 'foe', side: 'you' };
           const selfHit = nb.dmg?.confuseSelf > 0;
           if (selfHit) { sfx('hurt'); yamaHurtVoice(); } else holdFoeHurt(nb.mid?.youHp);   // FB5-BV4: the hurt waits for the blow (releaseFoeHurt below)
@@ -6457,6 +6475,7 @@ function openBattle(after) {
         if(g.battle!==b||!dlg.open)return;
         const used = b.skillNotice?.phase==='use' && b.skillNotice.foeId===attacker?.id && b.skillNotice.skillId;
         const move = ultimateStyles[used] && used;
+        bossMoveVoice(b.skillNotice);
         if(b.dmg?.skillOnly){
           phaseAt=Date.now();fxNow=null;sfx('hurt');paint();showSkillBanner(b.skillNotice);
           if (move) {

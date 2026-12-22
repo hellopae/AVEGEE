@@ -16,7 +16,7 @@ function voicedSkill(thParts, en, stats) {
 // C1: identity is the roster ID, never a localized name or a kind shared by branches.
 export const COMBAT_SKILLS = Object.freeze({
   copperInferno:voicedSkill(['เพลิงอาญา','ทองแดง'], 'Copper Inferno', { actor:'plerng', station:'krata', damage:1.4, morale:6 }),
-  mercySeal:{ chipParts:['ตราเมตตา','พิทักษ์'], actor:'nira', station:'sawan', name:'ตราเมตตาพิทักษ์', heal:1.5, shield:18, cap:36, buff:.15, morale:6 },
+  mercySeal:voicedSkill(['ตราเมตตา','พิทักษ์'], 'Seal of Mercy', { actor:'nira', station:'sawan', heal:1.5, shield:18, cap:36, buff:.15, morale:6 }),
   lotusSanctuary:voicedSkill(['บัวบุญ','คุ้มชีพ'], 'Lotus Sanctuary', { actor:'boon', station:'sawan', heal:1.3, shield:24, cap:48, buff:.2, morale:6 }),
   laborJudgment:voicedSkill(['กระบอง','พิพากษา','หินผา'], 'Judgement Club', { actor:'taan', station:'lan', damage:1.45, morale:6 }),
   shadowCleaver:voicedSkill(['คมเงา','ทลายตรวน'], 'Shadow Cleaver', { actor:'dam', station:'lan', damage:1.45, morale:6 }),

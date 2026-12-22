@@ -204,6 +204,8 @@ const bilingual = ['th', 'en'];
 const SKILL_VOICE = new Map([
   'laborJudgment', 'copperInferno', 'karmaFracture', 'lotusSanctuary', 'shadowCleaver', 'abyssGatebreaker',
   'hanuman', 'kumanthong', 'yomathat', 'wukong', 'liangang', 'ryujin', 'musashi', 'jormungandr', 'thor', 'lucifer', 'lupin',
+  // VO4 (owner, 22 Dec): women. 'lotusSanctuary-west' = Grace's own take of the shared move; 'boss-<skill id>' = a boss says the name of its move
+  'mercySeal', 'letterDelivered', 'lotusSanctuary-west', 'eirlin', 'boss-spearRain', 'boss-chosenSpear', 'boss-colMove5',
 ].map(id => [id, bilingual]));
 function skillVoiceUrl(id, lang) {
   const langs = SKILL_VOICE.get(id);
@@ -288,6 +290,40 @@ export function warmSkillVoice(id, lang = 'th') {
   const url = skillVoiceUrl(id, lang);
   if (!url || !voiceOn()) return false;
   try { voiceEl(url); return true; } catch { return false; }
+}
+
+// ---------- VO4: attack / hurt shouts of the team and of speaking bosses ----------
+// Files: audio/voice/crew-<group>-<lang>-<attack|hurt>-<A..D>.mp3. A group without recordings is absent here = silent, no request.
+export const CREW_VOICE = Object.freeze({ female:Object.freeze({ th:4, en:4 }) });
+/** which recorded group a team member shouts with: by roster (Grace is the west branch's "boon"), never by kind alone */
+export function crewVoiceGroup(actor) {
+  if (!actor) return null;
+  if (actor.summonKey) return actor.summonKey === 'eirlin' ? 'female' : null;
+  const kind = actor.kind || actor.k;
+  return kind === 'nira' || (kind === 'boon' && actor.homeZone === 'west') ? 'female' : null;
+}
+/** the two women among the bosses: Eirlin's test at the west frontier and Medusa (arena bout 5) */
+export const foeVoiceGroup = foe => /(^|\/)(boss-tester-west|col-s5)(\.|$)/.test(String(foe?.sp || '')) ? 'female' : null;
+const crewVoiceTakes = (kind, group, lang) => {
+  const set = CREW_VOICE[group], use = set?.[lang] ? lang : 'th', n = set?.[use] || 0;
+  return ['A', 'B', 'C', 'D'].slice(0, n).map(take => `${VOICE_DIR}crew-${group}-${use}-${kind}-${take}.mp3`);
+};
+export function warmCrewVoice(groups, lang = 'th') {
+  if (!voiceOn()) return 0;
+  let n = 0;
+  for (const group of new Set(groups)) for (const kind of ['attack', 'hurt'])
+    for (const url of crewVoiceTakes(kind, group, lang)) { try { voiceEl(url); n++; } catch {} }
+  return n;
+}
+/** same rules as Yama's own attack / hurt (chance, cooldown, never over another voice), counted per group */
+export function playCrewVoice(kind, group, lang = 'th', { rand = Math.random, now = () => Date.now() } = {}) {
+  const rule = VOICE_RULES[kind], takes = rule && rule.prio < 2 ? crewVoiceTakes(kind, group, lang) : [], key = `${group}-${kind}`;
+  if (!takes.length || !voiceOn() || voiceBusy()) return false;
+  if (now() - (voiceAt[key] ?? -Infinity) < rule.cooldown || now() - (voiceTry[key] ?? -Infinity) < VOICE_ROLL_GAP_MS) return false;
+  voiceTry[key] = now();
+  if (rand() >= rule.chance) return false;
+  voiceAt[key] = now();
+  return scheduleVoice(kind, rule, voiceLast[key] = pickTake(takes, voiceLast[key], rand));
 }
 
 // Same channel as Yama. A cast can replace a grunt, but never a playing or

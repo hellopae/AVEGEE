@@ -246,7 +246,7 @@ export const BOSS_SKILLS = Object.freeze({
       warnText:T('เอียร์ลินชูหอกขึ้นฟ้า แสงหอกเรียงเป็นสาย — รอบหน้าจะพุ่งใส่ทั้งทีม!', 'Eirlin raises her spear skyward, lines of light forming — next turn they fall on the whole team!'),
       useText:T('เอียร์ลิน: "ให้ข้าเห็นว่าท่านยืนได้"', 'Eirlin: "Show me you can stand."'),
       when:{ firstAct:3, everyActs:4 }, image:IMG.eirlin },
-    { id:'chosenSpear', kind:'heavyHit', warn:1, power:1.7, name:T('หอกเลือกผู้ควร', 'Spear of the Chosen'),
+    { id:'chosenSpear', kind:'heavyHit', warn:1, power:1.7, name:T('หอกแห่งนักรบ', "Warrior's Spear"),
       warnText:T('เอียร์ลินเล็งหอกไปที่เป้าหมายเดียว — รอบหน้าหอกจะพุ่งตรง!', 'Eirlin takes aim at one target — next turn the spear flies straight!'),
       useText:T('เอียร์ลิน: "หอกนี้เลือกผู้ที่ไม่ถอย"', 'Eirlin: "This spear picks those who do not retreat."'),
       when:{ hpBelow:.5, everyActs:4 } },

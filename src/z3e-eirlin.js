@@ -1,5 +1,5 @@
 // T7b/4 (Rae R2 part C, section 4): case 10 - Eirlin (the Valkyrie, inspector of spears) came one step too late for the vampire and tests Yama with her spear. Winning gives the crate of inspected spears (= the existing `valkyrieSpear` reward,
-// no new reward) and she leaves a flame in the lamp -> helper no. 8 "Spear to the Sound of Battle" (NE-1). Scenes: open + lose = Rae's first script verbatim (z3d-raw-old.js), win = page 1 verbatim + her two new pages (z3d-raw.js).
+// no new reward) and she leaves a flame in the lamp -> helper no. 8 "Spear to the Valkyrie" (NE-1). Scenes: open + lose = Rae's first script verbatim (z3d-raw-old.js), win = page 1 verbatim + her two new pages (z3d-raw.js).
 // The existing arrival scene `deva-west` is kept as it is. Keys: `westDevaTest` (the event, data.js) - `z3-eirlin-open` / `-win` / `-lose` - notices N10-1 (`z3-eirlin-wait`), N10-4' (`z3-eirlin-crate`), NE-1 (`lamp-helper-eirlin`).
 import { RAW_OLD_Z3_EIRLIN_OPEN, RAW_OLD_Z3_EIRLIN_WIN } from './z3d-raw-old.js';
 import { RAW_EIRLIN_WIN_PAGES } from './z3d-raw.js';
@@ -32,7 +32,7 @@ export const EIRLIN_NOTICES = Object.freeze({
 /** helper no. 8 (Rae 4.4). The picture of the move is a placeholder; "lowers the guard for one round" is not in the engine yet - the move is a strong single strike (see the T7 report). */
 export const EIRLIN_HELPER = Object.freeze({
   name:{ th:'เอียร์ลิน (วาลคิรี)', en:'Eirlin (the Valkyrie)' },
-  move:{ name:{ th:'หอกตามเสียงศึก', en:'Spear to the Sound of Battle' }, desc:{ th:'เอียร์ลินพุ่งลงจากฟ้าด้วยหอกสีฟ้าขาว แทงศัตรูตัวเดียวที่ทีมกำลังรบอยู่หนักที่สุด', en:'Eirlin dives from the sky with a blue-white spear and pierces the one foe the team is fighting hardest.' } },
+  move:{ name:{ th:'หอกแห่งวาลคีรี', en:'Spear to the Valkyrie' }, desc:{ th:'เอียร์ลินพุ่งลงจากฟ้าด้วยหอกสีฟ้าขาว แทงศัตรูตัวเดียวที่ทีมกำลังรบอยู่หนักที่สุด', en:'Eirlin dives from the sky with a blue-white spear and pierces the one foe the team is fighting hardest.' } },
   say:{ call:{ th:'เอียร์ลิน: "เจ้าเรียกข้าแล้วนะเจ้าตัวเล็ก ข้าได้ยินเสียงศึกแล้ว!"', en:'Eirlin: "You called me, little one. I hear the battle!"' },
     use:{ th:'เอียร์ลิน: "ดูหอกนี้ให้ดี มันเลือกเป้าเอง!"', en:'Eirlin: "Watch this spear. It chooses its own mark!"' },
     end:{ th:'เอียร์ลิน: "ข้ากลับไปบินต่อ จุดตะเกียงเรียกอีกถ้าเจ้าต้องการ"', en:'Eirlin: "Back to the sky for me. Light the lamp again if you need me."' } },

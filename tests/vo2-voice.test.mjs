@@ -56,8 +56,8 @@ test('VO2: all recorded crew and lamp skills have files and play at SFX volume',
   assert.equal(played.length, 34);
 });
 
-test('VO2: missing skills, Nira, Eirlin and mute do not request files. Warm only the team', () => {
-  for (const id of ['mercySeal','eirlin','unknown',undefined]) {
+test('VO2: missing skills and mute do not request files. Warm only the team', () => {
+  for (const id of ['eyeAwaitingPermission','boss-batStorm','unknown',undefined]) {
     assert.equal(warmSkillVoice(id,'en'), false);
     assert.equal(playSkillVoice(id,'th'), false);
   }
