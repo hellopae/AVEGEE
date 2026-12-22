@@ -9,6 +9,7 @@ import {createRouteFlow} from './route-flow.js?v=20261030-b12-fx';
 import {mapActorHeight,routeCharacterScale} from './character-scale.js';
 import {ROUTE_FOREGROUND,drawRouteForeground} from './route-occlusion.js';
 import {loadRouteScenery,drawRouteTerrain,drawSceneryPiece,compareSceneryDepth} from './route-scenery.js';
+import {junctionLayout} from './route-blockout/layout.js';
 import {createFrontierNavigation} from './dungeon-navigation.js';
 import {drawFrontierAmbient,drawFrontierTree,drawFrontierWeather} from './frontier-ambient.js';
 import {FRONTIER_WORLD,frontierActorHeight,frontierCameraTarget,FRONTIER_CINEMATIC} from './frontier-view-metrics.js';
@@ -28,6 +29,8 @@ import {gpuLossEpoch} from './gpu-budget.js';
 
 // M2 R1: trails, checkpoint vertices, pads and boss caves are rows of ROUTE_GEOMETRY (route-geometry.js); a route whose row is
 // not enabled keeps the original vertical corridor.
+const border12=junctionLayout(routeRow('th:asia'),globalThis.location?.search);
+const viewLayout=id=>id==='th:asia'?border12:routeRow(id);
 export const DUNGEON_CORRIDOR=routeRow('th:asia').corridor;
 
 export function drawDungeonEnemyWalk(ctx,key,x,y,h,animationTime,dx,dy,reducedMotion) {
@@ -40,7 +43,7 @@ export function drawDungeonEnemyWalk(ctx,key,x,y,h,animationTime,dx,dy,reducedMo
 const navigationCache=new Map();
 export function dungeonNavigation(routeId='th:asia'){
   if(!isWildernessRoute(routeId))return null;
-  if(!navigationCache.has(routeId)){const row=routeRow(routeId);navigationCache.set(routeId,createFrontierNavigation(row.walkMask,row.corridor,6));}
+  if(!navigationCache.has(routeId)){const row=viewLayout(routeId);navigationCache.set(routeId,createFrontierNavigation(row.walkMask,row.corridor,6));}
   return navigationCache.get(routeId);
 }
 export const dungeonCellProgress=(p,routeId='th:asia')=>dungeonNavigation(routeId)?.progress(p)??dungeonProjection(p,1,routeId).progress;
@@ -284,7 +287,7 @@ function drawStartMarker(ctx,routeId,screen,reach,w,cam,t,reduced){
 export const BORDER_ZOOM=Object.freeze([2.2,2.52].map(scale=>scale/FRONTIER_CINEMATIC.scale));
 function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},onLeave=()=>{},onMenu=()=>{},onChallenge=()=>{},onRest=null,onBoatman=()=>{},onColosseum=()=>{},onMerchant=()=>{},onGuide=()=>{},onHud=()=>{},isPaused=()=>false}={}) {
   if(!dungeonStatus(g)) throw new Error('An unlocked active dungeon route is required');
-  const routeId=dungeonStatus(g).route.id,points=dungeonCheckpointProgress(routeId),routeLayout=routeRow(routeId);
+  const routeId=dungeonStatus(g).route.id,points=dungeonCheckpointProgress(routeId),routeLayout=viewLayout(routeId);
   const point=v=>dungeonPoint(v,routeId);
   const root=document.createElement('section'); root.className='dungeon-view';
   root.innerHTML=dungeonShell('คุยกับผู้ตรวจการ · ออกเดินทาง');

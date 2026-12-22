@@ -15,6 +15,8 @@ function loadPiece(piece,width,height,unit=1){
     // E6: `unit` = artwork px per layout unit (border 1-2 is laid out in 1672-wide world units, 3 px each): the sway is drawn in artwork units so the wind (tuned on the 5016-wide picture) is the same on every route
     tree:piece.sway?{x:piece.x*unit,y:piece.y*unit,w:piece.w*unit,h:piece.h*unit,mapW:width*unit,mapH:height*unit}:null
     };
+    if(piece.baked)whole.baked=true;
+    if(piece.exclude)whole.exclude=piece.exclude.map((v,i)=>v/(i%2?height:width));
     return piece.stripDepth?stripPiece(whole,piece.stripDepth,piece.w,height):whole;
   });
 }
@@ -123,11 +125,30 @@ export function drawSceneryPiece(ctx,piece,{x,y,w,h},viewport,hero=null,fx=null)
     ctx.restore();return;
   }
   const x0=Math.round(left),y0=Math.round(top);
+  // The original image and its strip depths stay intact across the four
+  // edges of a baked replacement. Only clip strips intersecting the seam.
+  let clipped=false;
+  if(piece.exclude){
+    const [l,t,r,b]=piece.exclude;
+    const x1=Math.round(x+l*w),x2=Math.round(x+r*w),y1=Math.round(y+t*h),y2=Math.round(y+b*h);
+    if(x0>=x1&&y0>=y1&&Math.round(right)<=x2&&Math.round(bottom)<=y2)return;
+    if(right>x1&&left<x2&&bottom>y1&&top<y2){
+      ctx.save();clipped=true;
+      ctx.beginPath();ctx.rect(x0,y0,Math.round(right)-x0,Math.round(bottom)-y0);
+      ctx.rect(x1,y1,x2-x1,y2-y1);ctx.clip('evenodd');
+    }
+  }
   const faded=hero&&Number.isFinite(piece.rootX)&&Math.abs(hero[0]-piece.rootX)<piece.w*.45
     &&hero[1]<piece.depth&&hero[1]>piece.y;
   if(faded){ctx.save();ctx.globalAlpha=.4;}
+  // 3x source pixels are already close to the final camera scale. Avoid
+  // building a high-quality downsample of the whole image for every strip.
+  const quality=piece.baked&&ctx.imageSmoothingQuality;
+  if(quality)ctx.imageSmoothingQuality='low';
   if(piece.crop){const iw=piece.image.naturalWidth||piece.image.width,ih=piece.image.naturalHeight||piece.image.height;   // N3b: one strip of a depth-striped picture
     ctx.drawImage(piece.image,piece.crop.a*iw,0,(piece.crop.b-piece.crop.a)*iw,ih,x0,y0,Math.round(right)-x0,Math.round(bottom)-y0);}
   else drawTerrainImage(ctx,piece,x0,y0,Math.round(right)-x0,Math.round(bottom)-y0);
+  if(quality)ctx.imageSmoothingQuality=quality;
   if(faded)ctx.restore();
+  if(clipped)ctx.restore();
 }

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BP1 · ทางแยกสะพาน</title>
+<style>
+  * { box-sizing:border-box }
+  body { margin:0 auto; max-width:1280px; padding:24px; background:#10161c; color:#e6ecf0; font:16px/1.5 system-ui,sans-serif }
+  header,nav,label { display:flex; flex-wrap:wrap; align-items:center; gap:10px }
+  header { justify-content:space-between }
+  h1 { margin:0; font-size:22px }
+  small,output { color:#9cb2c2; font-variant-numeric:tabular-nums }
+  nav { gap:10px 22px; padding:16px 0 }
+  canvas { display:block; width:100%; background:#1a242e; border:1px solid #34424d; cursor:crosshair }
+  button { font:inherit; color:inherit; padding:4px 12px; background:#24313e; border:1px solid #486071; border-radius:6px; cursor:pointer }
+  input { accent-color:#5ee2b7; margin:0 }
+  #cuts { accent-color:#fa75be }
+  #position { display:block; margin-top:8px }
+</style>
+<header><h1>ชายแดน 1–2 · ทางแยกสะพาน</h1><small>BP1 &nbsp; / &nbsp; th:asia &nbsp; / &nbsp; 780–1150 × 230–470</small></header>
+<nav>
+  <label><input type="checkbox" id="art" checked>ภาพพื้น</label>
+  <label><input type="checkbox" id="model" checked>โครง 3D</label>
+  <label><input type="checkbox" id="walk">พื้นเดิน</label>
+  <label><input type="checkbox" id="cuts">ชิ้นบัง</label>
+  <label>หมุน <input type="range" id="yaw" min="-180" max="180" value="0"><output id="angle">0°</output></label>
+  <button id="reset">กลับมุมเกม</button>
+</nav>
+<canvas width="1110" height="720" aria-label="โครงสามมิติทางแยกสะพาน"></canvas>
+<output id="position">กำลังโหลดภาพ…</output>
+<script type="module">
+import {junction} from './src/route-blockout/th-asia.js';
+import {mesh} from './src/route-blockout/mesh.js';
+import {baked} from './src/route-blockout/baked.js';
+import {BORDER12_REDRAW} from './src/frontier-layout-th-asia.js';
+
+const [left,top,right,bottom]=junction.bounds;
+const {ground,solids}=mesh(junction);
+const $=id=>document.getElementById(id);
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+const tiles=BORDER12_REDRAW.scenery.tiles.filter(p=>p.x<right&&p.x+p.w>left&&p.y<bottom&&p.y+p.h>top);
+async function composite(pieces){
+  const layer=document.createElement('canvas');
+  layer.width=canvas.width;layer.height=canvas.height;
+  const c=layer.getContext('2d');
+  for(const p of pieces){
+    const image=new Image();image.src=p.src;await image.decode();
+    c.drawImage(image,3*(p.x-left),3*(p.y-top),3*p.w,3*p.h);
+  }
+  return layer;
+}
+const [terrain,cuts]=await Promise.all([composite(tiles),composite(baked.layers)]);
+const tint=cuts.getContext('2d');
+tint.globalCompositeOperation='source-atop';tint.fillStyle='#ff319a88';tint.fillRect(0,0,cuts.width,cuts.height);
+
+function draw(){
+  const angle=Number($('yaw').value),theta=angle*Math.PI/180;
+  $('angle').value=angle+'°';
+  for(const id of ['art','cuts'])$(id).disabled=angle!==0;
+  $('position').value=angle?'ภาพพื้นและชิ้นบังตรงกับมุมเกม 0° เท่านั้น':'เลื่อนเมาส์บนภาพเพื่อดูพิกัดโลก';
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(!angle&&$('art').checked)ctx.drawImage(terrain,0,0);
+  ctx.save();
+  ctx.scale(3,3);
+  ctx.translate((right-left)/2,(bottom-top)/2);
+  if(angle)ctx.scale(.66,.53);
+  const rotate=([gx,gy,h])=>{
+    const x=gx-(left+right)/2,y=gy-(top+bottom)/2;
+    return [x*Math.cos(theta)-y*Math.sin(theta),x*Math.sin(theta)+y*Math.cos(theta),h];
+  };
+  const faces=objects=>objects.flatMap(o=>o.faces.map(f=>f.map(rotate)));
+  function paint(face,color){
+    ctx.beginPath();
+    for(const [x,y,h] of face)ctx.lineTo(x,y-h);
+    ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.stroke();
+  }
+  ctx.strokeStyle='#202731';ctx.lineWidth=.28;
+  if($('model').checked){
+    ctx.globalAlpha=angle?1:.62;
+    for(const face of faces(ground))paint(face,'#8f99a2');
+    const depth=f=>f.reduce((s,[,y,h])=>s+y+h,0)/f.length;
+    for(const face of faces(solids).sort((a,b)=>depth(a)-depth(b))){
+      const [[x,y,h],[u,v,k]]=face;
+      const shade=face.every(p=>p[2]===h)?214:(u-x)*(v-y)>0?160:114;
+      paint(face,'rgb('+shade+','+(shade+4)+','+(shade+9)+')');
+    }
+    ctx.globalAlpha=1;
+  }
+  if($('walk').checked){
+    ctx.rotate(theta);ctx.translate(-(right-left)/2,-(bottom-top)/2);
+    ctx.fillStyle='#27ffa478';
+    baked.spans.forEach((span,y)=>{
+      for(let i=0;i<span.length;i+=2)ctx.fillRect(span[i]-left,y,span[i+1]-span[i],1);
+    });
+  }
+  ctx.restore();
+  if(!angle&&$('cuts').checked)ctx.drawImage(cuts,0,0);
+}
+document.querySelector('nav').oninput=draw;
+$('reset').onclick=()=>{$('yaw').value=0;draw();};
+canvas.onpointermove=e=>{
+  if(Number($('yaw').value))return;
+  const x=Math.floor(e.offsetX/canvas.clientWidth*(right-left))+left;
+  const y=Math.floor(e.offsetY/canvas.clientHeight*(bottom-top))+top;
+  const row=baked.spans[y-top]||[];
+  $('position').value='x '+x+'   y '+y+'   ·   '+(row.filter(v=>v<=x).length%2?'เดินได้':'เดินไม่ได้');
+};
+draw();
+</script>
+</html>
