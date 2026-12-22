@@ -135,32 +135,33 @@ function shaft(c,{x,y,beam},time){
 // A smooth gradient needs the same number of samples per CSS pixel on Retina.
 // Only the final upscale needs bilinear filtering. The 96px radial stamps
 // already oversample the small surfaces.
-function paint(dusk,spill,m,width,height,lights,hero,h,time){
+export function paintLightMaps(dusk,spill,m,width,height,lights,hero,h,time,veil=DUSK,gain=GLOW){
   const {width:w,height:rows}=dusk.canvas;
 
   for(const c of [dusk,spill]){
     c.imageSmoothingEnabled=false;
     c.resetTransform();c.globalAlpha=1;c.globalCompositeOperation='source-over';
     c.clearRect(0,0,w,rows);
-    if(c===dusk){c.fillStyle=DUSK;c.fillRect(0,0,w,rows);c.globalCompositeOperation='destination-out';}
+    if(c===dusk){c.fillStyle=veil;c.fillRect(0,0,w,rows);c.globalCompositeOperation='destination-out';}
     c.setTransform(m.a*w/width,0,0,m.d*rows/height,m.e*w/width,m.f*rows/height);
   }
   for(const f of lights){
     const {kind,x,y,r,base}=f,p=power(f,time);
     pool(dusk,'white',x,y,r*1.52,r*1.25,p);
-    pool(spill,kind,x,y,r*1.27,r,GLOW*p);
+    pool(spill,kind,x,y,r*1.27,r,gain*p);
     if(base!==y){
       pool(dusk,'white',x,base,r*1.34,r*.75,.79*p);
-      pool(spill,kind,x,base,r*1.17,r*.61,GLOW*.84*p);
+      pool(spill,kind,x,base,r*1.17,r*.61,gain*.84*p);
     }
     if(f.beam)shaft(spill,f,time);
   }
-  if(hero){
-    const {x,y}=hero;
-    pool(dusk,'white',x,y-h*.45,h*1.85,h*1.95,1);
-    spill.globalCompositeOperation='destination-out';
-    pool(spill,'white',x,y-h*.52,h*.88,h*1.1,1);
-  }
+  if(hero)openHeroLight(dusk,spill,hero,h);
+}
+
+export function openHeroLight(dusk,spill,{x,y},h){
+  pool(dusk,'white',x,y-h*.45,h*1.85,h*1.95,1);
+  spill.globalCompositeOperation='destination-out';
+  pool(spill,'white',x,y-h*.52,h*.88,h*1.1,1);
 }
 
 // At a fixed camera, sample the flame field at 20 Hz. Always reproject on
@@ -178,7 +179,7 @@ function finish(ctx,lights,hero,h,time,view,screen){
         const b=last.lights[i];
         return f.x!==b.x||f.y!==b.y||f.base!==b.base||f.kind!==b.kind||f.r!==b.r;
       })){
-    paint(dusk.getContext('2d'),spill.getContext('2d'),m,width,height,lights,hero,h,time);
+    paintLightMaps(dusk.getContext('2d'),spill.getContext('2d'),m,width,height,lights,hero,h,time);
     cache.set('frame',{time,m,w,rows,width,height,x:hero?.x,y:hero?.y,h,lights});
   }
   ctx.save();

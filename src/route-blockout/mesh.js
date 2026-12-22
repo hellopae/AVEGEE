@@ -3,8 +3,8 @@ function loft(rings) {
   const faces=[rings[0],rings.at(-1)];
   for(let i=1;i<rings.length;i++){
     const a=rings[i-1],b=rings[i];
-    for(let j=0;j<4;j++){
-      const k=(j+1)%4;
+    for(let j=0;j<a.length;j++){
+      const k=(j+1)%a.length;
       faces.push([a[j],a[k],b[k],b[j]]);
     }
   }
@@ -32,7 +32,15 @@ export function mesh({floors,rails,posts}) {
     }
     solids.push({id,line,faces,bases});
   }
-  for(const {id,at:[x,y],rings,flame,goldFrom,eaves=[],footprint,structureOnly} of posts){
+  for(const post of posts){
+    const {id,footprint,extrude}=post;
+    if(extrude){
+      const base=footprint.map(([x,y])=>[x,y,0]);
+      const cap=footprint.map(([x,y])=>[x,y,extrude]);
+      solids.push({id,faces:loft([base,cap]),bases:[base],depth:Math.max(...base.map(p=>p[1]))});
+      continue;
+    }
+    const {at:[x,y],rings,flame,goldFrom,eaves=[],structureOnly}=post;
     const sections=rings.map(([h,w,d,dx=0])=>[
       [x+dx-w,y,h],[x+dx,y-d,h],[x+dx+w,y,h],[x+dx,y+d,h]
     ]);
