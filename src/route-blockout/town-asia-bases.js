@@ -3,6 +3,7 @@
 import {reviewStationBox} from '../map-art-v5.js';
 import {CANTEEN_ART_SCALE,CANTEEN_ART_FOOT_Y} from '../canteen-art-layout.js';
 
+export const spriteColumns=3;
 export const traces={
   'left-two':[[[57,88],[71,98],[74,100],[85,98],[86,97],[97,95]],[[94,85],[73,85],[59,86]]],
   'front-one':[[[4,95],[37,97],[38,100],[60,100],[61,97],[97,98]],[[95,87],[6,85]]],
@@ -15,17 +16,38 @@ export const traces={
   sala:[[[2,76],[14,80],[15,86],[36,93],[42,89],[66,96],[77,88]],[[74,76],[27,68],[5,69]]],
   tarang:[[[1,79],[9,82],[10,88],[19,85],[34,91],[42,96],[48,94],[65,96],[85,86],[99,80]],
     [[96,69],[42,65],[4,69]]],
-  // When the gate stands, its rear wall closes the blind stair at the
-  // north edge. Leaving a pocket there would trap a restored player.
-  sawan:[[[3,70],[10,73],[12,83],[50,99],[60,92],[70,97],[80,91],[89,94],[99,87]],
-    [[96,66],[64,39],[27,39],[16,61],[4,66]]],
+  krata:[[[1,74],[12,80],[41,96],[50,92],[56,95],[80,89],[81,82],[99,74]],
+    [[96,59],[51,53],[5,58]]],
+  dab:[[[1,85],[13,94],[40,99],[60,99],[80,96],[98,87]],[[95,73],[51,67],[7,72]]],
+  ngiw:[[[4,82],[13,88],[24,91],[32,94],[40,95],[49,98],[52,96],[61,99],[81,93],[98,84]],
+    [[94,74],[50,67],[7,71]]],
+  lokan:[[[2,78],[26,96],[41,92],[47,98],[57,96],[60,90],[62,94],[82,89],[84,84],[98,85]],
+    [[95,77],[62,74],[22,73],[5,71]]],
+  lan:[[[1,77],[6,79],[7,82],[19,88],[24,86],[37,92],[39,90],[54,99],[60,97],[80,89],[84,89],[99,81]],
+    [[96,68],[51,61],[9,60],[3,69]]],
+  krajok:[[[1,79],[13,84],[13,87],[32,95],[37,91],[55,100],[70,86]],
+    [[65,78],[44,72],[19,70],[4,73]]],
+  // Rear sill sits south of the stair landing. Leave a continuous
+  // passage to both sides of the gate, even with the building in place.
+  sawan:[[[10,79],[12,83],[50,99],[60,92],[70,97],[80,91],[89,94],[97,87]],
+    [[95,81],[83,80],[66,77],[28,77],[11,76]]],
 };
-const sizes={sala:[1254,1254],tarang:[1254,1254],sawan:[1240,1249],frontier:[1224,1240]};
+// The lower lava landing has the unmirrored house set against a
+// retaining wall. Its rear follows the stone sill under the eaves.
+export const houseTraces={9:[[[9,83],...traces['right-one'][0].slice(1)],[[54,76],[29,80],[15,82],[10,81]]]};
+const sizes={
+  krata:[1254,1219],dab:[1253,1242],ngiw:[1248,1253],lan:[1254,1219],krajok:[1187,1216],
+  sala:[1254,1254],tarang:[1254,1254],sawan:[1240,1249],frontier:[1224,1240]};
 export function spriteBox(def){
   const {bx,by,bw,k}=def;
   if(k==='canteen'){
     const w=bw*CANTEEN_ART_SCALE,h=w*640/768;
     return {x:bx-w/2,y:by-h*CANTEEN_ART_FOOT_Y.asia,w,h,flip:true};
+  }
+  if(k==='lokan'){
+    // Fit the visible 85.35% of the 386 × 399 canvas to the plot height.
+    const h=bw*395/512/(1-.1465),w=h*386/399;
+    return {x:bx-w/2,y:by-h,w,h,flip:!!def.flip};
   }
   if(k==='tea'){
     // theme-v4 fits the 365 x 375 crop to the original 422-wide plot.
@@ -47,17 +69,17 @@ export const plinths=[
 // Door and attendant pads on the same landing as each facade.
 export const service={
   sala:{x:2245,y:1444},tea:{sy:1316},tarang:{sy:448},sawan:{sy:403},
-  // The other islands keep their legacy terrain and sprite colliders.
-  // Place attendants on cells reachable with and without those colliders.
-  krata:{sy:445},dab:{sy:1065},lokan:{sy:496},ngiw:{sy:1524},lan:{sy:923},
+  krata:{sy:580},dab:{sy:1069},lokan:{sy:503},ngiw:{x:578,y:1538,sy:1530},lan:{sy:930},krajok:{sy:1527},
 };
 export const kitchen=[[1572,700],[1556,700],[1590,700],[1606,700],[1622,700],[1638,700]];
 export const homes={dam:[1458,668]};
 export function workPoint(def,offset){
   if(def.k==='canteen')return [def.x+offset/2,700];
   if(def.k==='tea')return [def.x+offset,1452];
-  if(def.k==='krata'&&offset<0)return [436,628];
-  if(def.k==='krajok'&&offset>0)return [3604,1636];
+  if(def.k==='krata')return [def.x+offset,600];
+  if(def.k==='dab')return [def.x+offset,1080];
+  if(def.k==='ngiw')return [def.x+offset*.75,1535];
+  if(def.k==='krajok')return [def.x+offset,1560];
   if(def.k==='tarang')return [def.x+offset,502];
   if(def.k==='sala')return [def.x+offset,1436];
 }
