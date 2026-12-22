@@ -27,17 +27,18 @@ beforeEach(() => {
 const crew = ['laborJudgment','copperInferno','karmaFracture','lotusSanctuary','shadowCleaver','abyssGatebreaker'];
 const helpers = ['hanuman','kumanthong','yomathat','wukong','liangang','ryujin','musashi','jormungandr','thor','lucifer','lupin'];
 
-test('VO2: 17 English battle takes, Thai verdicts, separate warm cache per language', () => {
+test('VO2: 30 English battle takes, Thai verdicts, separate warm cache per language', () => {
   assert.equal(created.length, 0);
   for (const event of VOICE_GROUPS.battle) {
     const v = resolveVoice(event, 'en');
     assert.equal(v.lang, 'en');
-    assert.deepEqual(v.takes, event === 'team-name' ? [event+'-A'] : [event+'-A', event+'-B']);
+    assert.deepEqual(v.takes, event === 'team-name' ? [event+'-A'] : ['flameCharge','windFan','rage','valkyrieSpear','hypno'].includes(event) ? [event]
+      : [...(['attack','hurt'].includes(event) ? 'ABCDEF' : 'AB')].map(take => event+'-'+take));   // VO5
     for (const take of v.takes) assert.ok(statSync(voiceUrl(v.lang, take)).size > 2000);
   }
   for (const event of VOICE_GROUPS.verdict) assert.equal(resolveVoice(event, 'en').lang, 'th');
-  for (const lang of ['th','en','en']) assert.equal(warmYamaVoice('battle', lang), 17);
-  assert.equal(created.length, 34);
+  for (const lang of ['th','en','en']) assert.equal(warmYamaVoice('battle', lang), 30);
+  assert.equal(created.length, 60);
   assert.equal(played.length, 0);
 });
 
@@ -57,7 +58,7 @@ test('VO2: all recorded crew and lamp skills have files and play at SFX volume',
 });
 
 test('VO2: missing skills and mute do not request files. Warm only the team', () => {
-  for (const id of ['eyeAwaitingPermission','boss-batStorm','unknown',undefined]) {
+  for (const id of ['eyeAwaitingPermission','boss-faFuenSlash','unknown',undefined]) {
     assert.equal(warmSkillVoice(id,'en'), false);
     assert.equal(playSkillVoice(id,'th'), false);
   }

@@ -34,10 +34,10 @@ export const STORY = {
       en:{ title:'Still Standing', line:'Wounded, Yama sinks to the ground, but he refuses to let the fight end here.' } },
     { ...panel('th-03','ไฟจากข้างใน','เปลวไฟลุกขึ้นห่อหุ้มทั่วร่าง ความเจ็บปวดเปลี่ยนเป็นแรงฮึดสู้'),
       en:{ title:'The Fire Within', line:'Flames rise around him. His pain turns into the will to fight on.' } },
-    { ...panel('th-04','พุ่งชนเพลิง','ยมบาทน้อยรวบพลังไฟรอบตัว แล้วพุ่งเข้าชนพี่ใหญ่เต็มแรง'),
-      en:{ title:'Flame Charge', line:'Yama gathers the flames around him and charges straight into his elder brother with all his might.' } },
-    { ...panel('th-05','พี่ใหญ่ยอมรับ','พี่ใหญ่ยอมรับความแข็งแกร่งของน้อง ยมบาทน้อยที่สามารถควบคุมพลังพุ่งชนเพลิงได้แล้ว'),
-      en:{ title:'The Elder Brother’s Approval', line:'Yomathat acknowledges the strength of his younger brother Yama, who can now control Flame Charge.' } },
+    { ...panel('th-04','จรวดเพลิง','ยมบาทน้อยรวบพลังไฟรอบตัว แล้วพุ่งเข้าชนพี่ใหญ่เต็มแรง'),
+      en:{ title:'Flame Rocket', line:'Yama gathers the flames around him and charges straight into his elder brother with all his might.' } },
+    { ...panel('th-05','พี่ใหญ่ยอมรับ','พี่ใหญ่ยอมรับความแข็งแกร่งของน้อง ยมบาทน้อยที่สามารถควบคุมพลังจรวดเพลิงได้แล้ว'),
+      en:{ title:'The Elder Brother’s Approval', line:'Yomathat acknowledges the strength of his younger brother Yama, who can now control Flame Rocket.' } },
   ]},
   asia: { title:'โซน 2 · เพื่อคนที่ปกป้องเรา', reward:'rage', pages:[
     panel('asia-01','โจมตีทีเผลอ','บอสบูรพาใกล้หมดแรง แต่แอบปล่อยท่าไม้ตายใส่ยมบาทน้อยในจังหวะที่ไม่ทันระวัง\nเหลียนกัง: "ข้าเตือนแล้วว่ายังมีอีกหนึ่งท่า สนามรบไม่เคยมีเวลาให้ใครตั้งตัว"'),
@@ -116,7 +116,7 @@ const bigFireUnlockStory = () => ({ title:'ยามาได้ท่าไม�
 export const ABILITY_REWARDS = {
   teamJudgment:{ name:'บัญชาการประสานยมทูตพิพากษา', image:'img/skills-v1/icons/teamJudgment.webp?v=dr1b1-icons', text:'เพื่อนร่วมทีมพุ่งทีละคน แล้วยามาปิดท้าย · พลังเวท 24 · คูลดาวน์ 5 เทิร์นยามา', howTo:'พลัง → ประสานพิพากษา → เลือกศัตรู · นาฬิกาไม่รีเซ็ตท่านี้' },
   bigFire:{ howTo:'ในฉากต่อสู้ กดลูกไฟ (แรงขึ้นอัตโนมัติ) บนวงคำสั่ง ใช้พลังเวท', name:'ลูกไฟใหญ่', image:'img/fx-fireball-big.webp', text:'พลังลูกไฟแรงขึ้น 20 หน่วย · ได้จากการชนะบอสชายแดนโซน 2' },
-  flameCharge:{ howTo:'ในฉากต่อสู้ กดพุ่งชนเพลิงบนวงคำสั่ง ใช้พลังเวท', name:'พุ่งชนเพลิง', image:'img/fx-flame-charge.webp', text:`ห่อหุ้มตัวด้วยไฟแล้วพุ่งชนศัตรู · ใช้พลังเวท ${BATTLE.mpCost.charge} · ความเสียหายเริ่มต้น 65 หน่วย` },
+  flameCharge:{ howTo:'ในฉากต่อสู้ กดจรวดเพลิงบนวงคำสั่ง ใช้พลังเวท', name:'จรวดเพลิง', image:'img/fx-flame-charge.webp', text:`ห่อหุ้มตัวด้วยไฟแล้วพุ่งชนศัตรู · ใช้พลังเวท ${BATTLE.mpCost.charge} · ความเสียหายเริ่มต้น 65 หน่วย` },
   rage:{ howTo:'ในฉากต่อสู้ กดบ้าคลั่งบนวงคำสั่ง ใช้พลังเวท', name:'พลังบ้าคลั่ง', image:'img/fx-rage.webp', text:`เพิ่มความเสียหาย 50% สำหรับการโจมตี 3 ครั้ง · คูลดาวน์ 3 เทิร์น · ใช้พลังเวท ${BATTLE.mpCost.rage} · นิราจะพักที่ศาลาน้ำชา 3 วาระ` },
   ice:{ howTo:'ในฉากต่อสู้ กดผนึกน้ำแข็งบนวงคำสั่ง ใช้พลังเวท', name:'ผนึกน้ำแข็ง', image:'img/fx-ice.webp', text:`โจมตีศัตรูทุกคน คนละ 30 หน่วยและหยุดนิ่งตลอดหนึ่งรอบเต็ม · ใช้พลังเวท ${BATTLE.mpCost.ice}` },
 };

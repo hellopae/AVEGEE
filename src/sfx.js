@@ -184,8 +184,11 @@ const BATTLE_TAKES = Object.freeze({
   'team-name':Object.freeze(['team-name-A']),
   'team-start':Object.freeze(['team-start-A', 'team-start-B']),     // ประสานพิพากษา เริ่มท่า ("พร้อมกันนะ")
   'team-finish':Object.freeze(['team-finish-A', 'team-finish-B']),  // ประสานพิพากษา ยามาฟันปิดท้าย
-  attack:Object.freeze(['attack-A', 'attack-B']),       // ฟันดาบธรรมดา
-  hurt:Object.freeze(['hurt-A', 'hurt-B']),             // ยามาโดนโจมตี
+  // VO5 (owner, 22 Dec): the other five powers say their names; takes C-F are four more shouts of each kind
+  flameCharge:Object.freeze(['flameCharge']), windFan:Object.freeze(['windFan']), rage:Object.freeze(['rage']),
+  valkyrieSpear:Object.freeze(['valkyrieSpear']), hypno:Object.freeze(['hypno']),
+  attack:Object.freeze(['attack-A', 'attack-B', 'attack-C', 'attack-D', 'attack-E', 'attack-F']),   // ฟันดาบธรรมดา
+  hurt:Object.freeze(['hurt-A', 'hurt-B', 'hurt-C', 'hurt-D', 'hurt-E', 'hurt-F']),                 // ยามาโดนโจมตี
   win:Object.freeze(['win-A', 'win-B']),
   lose:Object.freeze(['lose-A', 'lose-B']),
 });
@@ -206,6 +209,8 @@ const SKILL_VOICE = new Map([
   'hanuman', 'kumanthong', 'yomathat', 'wukong', 'liangang', 'ryujin', 'musashi', 'jormungandr', 'thor', 'lucifer', 'lupin',
   // VO4 (owner, 22 Dec): women. 'lotusSanctuary-west' = Grace's own take of the shared move; 'boss-<skill id>' = a boss says the name of its move
   'mercySeal', 'letterDelivered', 'lotusSanctuary-west', 'eirlin', 'boss-spearRain', 'boss-chosenSpear', 'boss-colMove5',
+  // VO5 (owner, 22 Dec): the four zone bosses and the four frontier bosses
+  'boss-blazeBlade', 'boss-sealedWeight', 'boss-blueFlameClose', 'boss-revokeBolt', 'boss-armyCharge', 'boss-thornStorm', 'boss-batStorm', 'boss-gateRush',
 ].map(id => [id, bilingual]));
 function skillVoiceUrl(id, lang) {
   const langs = SKILL_VOICE.get(id);
@@ -219,6 +224,7 @@ function skillVoiceUrl(id, lang) {
 export const VOICE_RULES = Object.freeze({
   skill:{ delay:0, prio:2 },
   fire:{ delay:0, prio:2 }, ice:{ delay:250, prio:2 },
+  flameCharge:{ delay:0, prio:2 }, windFan:{ delay:0, prio:2 }, rage:{ delay:0, prio:2 }, valkyrieSpear:{ delay:0, prio:2 }, hypno:{ delay:0, prio:2 },
   'team-name':{ delay:0, prio:2 }, 'team-start':{ delay:0, prio:2, after:'team-name' }, 'team-finish':{ delay:0, prio:2 },
   // FB5-BV1a (owner 20 Dec: "attack / hit voices are hardly heard"): was chance 1/3 + cooldown 4 s = about one shout per 3 rounds. Now most swings / blows shout, at most one per 1.8 s
   // FB5-SF1 (owner 21 Dec, "almost every time"): .7 -> .9. Real frontier fights at .7 gave about 55 % of Yama's blows a hurt shout (rolls failed, plus a shout still playing) - the voice was there but too easy to miss
@@ -227,7 +233,7 @@ export const VOICE_RULES = Object.freeze({
   'verdict-punish':{ delay:120, prio:2 }, 'verdict-sawan':{ delay:120, prio:2 }, 'verdict-skip':{ delay:120, prio:2 }, 'verdict-hold':{ delay:120, prio:2 },
 });
 export const VOICE_GROUPS = Object.freeze({
-  battle:Object.freeze(['fire', 'ice', 'team-name', 'team-start', 'team-finish', 'attack', 'hurt', 'win', 'lose']),
+  battle:Object.freeze(['fire', 'ice', 'flameCharge', 'windFan', 'rage', 'valkyrieSpear', 'hypno', 'team-name', 'team-start', 'team-finish', 'attack', 'hurt', 'win', 'lose']),
   verdict:Object.freeze(['verdict-punish', 'verdict-sawan', 'verdict-skip', 'verdict-hold']),
 });
 /** เลือกเทคแบบสุ่มไม่ซ้ำเทคที่เล่นล่าสุด (เทคเดียว = เทคนั้น) */

@@ -28,6 +28,8 @@ globalThis.document = { documentElement:{}, createElement: () => ({ getContext: 
   return new Proxy({
     drawImage(im, x, y, w, h) { source = im.src; width = w ?? im.naturalWidth ?? im.width; height = h ?? im.naturalHeight ?? im.height; },
     createImageData(w, h) { return { data:new Uint8ClampedArray(w * h * 4) }; },
+    createRadialGradient() { return { addColorStop() {} }; },
+    getTransform() { return { a:1, d:1, e:0, f:0 }; },
     createLinearGradient() { return { addColorStop() {} }; },
     putImageData() {},
     getImageData(x,y,rw,rh) {
@@ -203,6 +205,7 @@ test('two builds approach concurrently and retain each owner and build-work rend
   const ctx = new Proxy({ canvas:{ width:SCENE.w, height:SCENE.h },
     drawImage(im) { drawn.push(im.src); },
     measureText() { return { width:10 }; },
+    getTransform() { return { a:1, d:1, e:0, f:0 }; },
     createRadialGradient() { return { addColorStop() {} }; },
     createLinearGradient() { return { addColorStop() {} }; },
   }, { get(target, key) { return key in target ? target[key] : () => {}; } });

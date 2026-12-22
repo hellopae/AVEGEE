@@ -4935,7 +4935,7 @@ const API = {
       if (storyZone === 'th') {
         const hurt = Math.min(Math.max(0, B.youHp - 1), 34);
         B.youHp -= hurt; B.dmg.you = hurt;
-        say('พี่ใหญ่ใช้ดาบเพลิงจนยมบาทน้อยบาดเจ็บ ก่อนพุ่งชนเพลิงพลิกกลับมาชนะ');
+        say('พี่ใหญ่ใช้ดาบเพลิงจนยมบาทน้อยบาดเจ็บ ก่อนใช้จรวดเพลิงพลิกกลับมาชนะ');
       } else {
         this.niraRest = { remaining:3, visited:false };
         const nira = this.crewOf('nira');

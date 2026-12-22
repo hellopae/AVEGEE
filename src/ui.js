@@ -5554,7 +5554,7 @@ function openBattle(after) {
     const teamJudgmentChoice = !g.abilities?.teamJudgment ? '' : battleChoice('teamJudgment', SKILL_ICONS.teamJudgment, COMBAT_SKILLS.teamJudgment.name, !g.skillWhy('teamJudgment', {id:'you'}), g.skillWhy('teamJudgment', {id:'you'}) || `${t('battle.mp')} 24`);
     // Q3: ท่าไม้ตายอยู่ล่างสุดของรายการพลัง (ใต้สะกดจิต)
     const powerChoices = battleChoice('fire', bigFire ? 'img/fx-fireball-big.webp' : 'img/fx-fireball.webp', bigFire ? 'ลูกไฟใหญ่' : 'ลูกไฟ', mp >= BATTLE.mpCost.fire, `${t('battle.mp')} ${BATTLE.mpCost.fire}`)
-      + (g.abilities?.flameCharge ? battleChoice('flameCharge', 'img/fx-flame-charge.webp', 'พุ่งชนเพลิง', mp >= BATTLE.mpCost.charge, `${t('battle.mp')} ${BATTLE.mpCost.charge}`) : '')
+      + (g.abilities?.flameCharge ? battleChoice('flameCharge', 'img/fx-flame-charge.webp', 'จรวดเพลิง', mp >= BATTLE.mpCost.charge, `${t('battle.mp')} ${BATTLE.mpCost.charge}`) : '')
       + (g.abilities?.windFan ? battleChoice('windFan', 'img/fx-fan-wind.webp', 'พัดสายลม · ทุกเป้าหมาย', mp >= BATTLE.mpCost.wind, `${t('battle.mp')} ${BATTLE.mpCost.wind}`) : '')
       + (g.abilities?.rage ? battleChoice('rage', 'img/fx-rage.webp', 'พลังบ้าคลั่ง', mp >= BATTLE.mpCost.rage && !b.rageTurns, `${t('battle.mp')} ${BATTLE.mpCost.rage}`) : '')
       + (g.abilities?.valkyrieSpear ? battleChoice('valkyrieSpear', 'img/fx-valkyrie-spear.webp', 'หอกวาลคีรี · ทุกเป้าหมาย', mp >= BATTLE.mpCost.spear, `${t('battle.mp')} ${BATTLE.mpCost.spear}`) : '')
@@ -6309,7 +6309,8 @@ function openBattle(after) {
         }
         const atlas = allyPoseKey(who,'attack');
         const charge = k === 'flameCharge';   // B1-BT1a: no sword frames - the body of fire reaches the foe, holds the pose a moment, then runs home
-        if (who.id === 'you' && k === 'atk') yamaVoice('attack');   // VO1: ~1 in 3, never over another voice (sfx.js VOICE_RULES)
+        if (who.id === 'you' && charge) yamaVoice('flameCharge');   // VO5
+        else if (who.id === 'you' && k === 'atk') yamaVoice('attack');   // VO1: ~1 in 3, never over another voice (sfx.js VOICE_RULES)
         else if (who.id !== 'you') playCrewVoice('attack', crewVoiceGroup(who), getLang());   // VO4
         const contact = charge ? 60 : who.id === 'you' ? swordContactMs(SWORD_FRAME_MS) : poseContactMs(poseDurations(atlas)) || 260;
         const durations = poseDurations(atlas);
@@ -6350,7 +6351,7 @@ function openBattle(after) {
       // L2 (ต่อจากชุด 30B ข้อ 9) — ใครได้เติมเลือด/พลังเวทจากคำสั่งนี้ (ไอเท็ม พลังของบุญ ดาบดูดเลือด ...) ขึ้นประกาย+วงแสง+ตัวเลข
       // ท่าที่มีภาพคั่น (ยมทูต/ยักษ์) เริ่มตอนภาพคั่นจางลงพอดี ไม่งั้นอยู่ใต้ภาพที่ทับเต็มกรอบ
       if (!helperBefore) showHeals(vitalsBefore, (k.startsWith('crew:') || k === 'guard') ? ACTION_CUT_MS + 80 : 120, k === 'crew:boon');
-      if (k === 'fire' || k === 'ice') yamaVoice(k);   // VO1: Yama shouts the move name (the crew's moves are 'crew:*', never these two)
+      if (['fire', 'ice', 'windFan', 'rage', 'valkyrieSpear', 'hypno', 'flameCharge'].includes(k)) yamaVoice(k);   // VO1: Yama shouts the move name (the crew's moves are 'crew:*', never these two)
       else if (k === 'atk' && (g.battle.actorId || 'you') === 'you') yamaVoice('attack');   // FB5-BV1a: a plain swing outside the melee path (fights without a turn queue) used to be silent
       if (g.battle?.dmg?.foe > 0) { const hit = g.battle.dmg; setTimeout(() => foeSfx('hurt', hit.foeId ?? hit.foeHits?.[0]?.id), 380); }   // SF2: a cast / item / team move that hurts the monster - the sound follows the hit (the dash path above does its own)
       powerSound(k);                            // ท่าไม้ตายทุกท่ามีเสียงของตัวเอง (28C) · ท่าอื่น = 'hit' · F2: ท่าไม้ตายที่มีคัตซีน = เสียงชาร์จ→ระเบิด ~1.3 วิ

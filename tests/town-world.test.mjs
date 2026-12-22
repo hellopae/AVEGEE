@@ -1,3 +1,4 @@
+import './helpers/old-town.mjs';
 import {enableTownSkin,disableTownSkin} from '../src/zone-skin.js';
 import { harbourTravel } from './helpers/travel.mjs';
 import test from 'node:test';

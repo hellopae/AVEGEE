@@ -38,7 +38,7 @@ export function actionCutsceneTheme(key, ultimate = null, crewKind = '') {
 export function actionCutsceneLabel(key, ultimate = null) {
   if (ultimate?.name) return ultimate.name;
   return ({
-    fire:'อัคคีพิพากษา', flameCharge:'เพลิงชำระ', ice:'พลังน้ำแข็ง', hypno:'พลังสะกดจิต',
+    fire:'อัคคีพิพากษา', flameCharge:'จรวดเพลิง', ice:'พลังน้ำแข็ง', hypno:'พลังสะกดจิต',
     mirror:'กระจกวิเศษ', windFan:'พัดสายลม', valkyrieSpear:'หอกวาลคีรี',
     cooldownClock:'นาฬิกาหยุดเวลา', guard:'กระบองพิทักษ์', boss:'พลังบอส',
   })[key] || 'ท่าพิเศษ';

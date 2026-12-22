@@ -106,7 +106,7 @@ for (const skip of ['none','before','after']) test('EV15: three pages, automatic
     assert.equal(b.over,null);
     assert.ok(!g.abilities.flameCharge && !g.storySeen.th);
     scene.dash.onFinish();
-    assert.equal(scene.events.at(-1),'พุ่งชนเพลิง');
+    assert.equal(scene.events.at(-1),'จรวดเพลิง');
     scene.click('back'); next();
     assert.equal(scene.events.filter(x=>x==='flameCharge').length,1);
     if (skip==='after') scene.click('skip');

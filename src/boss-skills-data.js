@@ -85,7 +85,7 @@ export const BOSS_SKILLS = Object.freeze({
       when:{ hpBelow:.55, everyActs:3 } },
   ]),
   yomathat:Object.freeze([
-    { id:'blazeBlade', kind:'groupHit', warn:1, power:.9, name:T('ดาบเพลิงพี่ใหญ่', "Elder Brother's Flame Blade"),
+    { id:'blazeBlade', kind:'groupHit', warn:1, power:.9, name:T('ดาบเพลิงพิฆาต', 'Flame-Slaying Sword'),
       warnText:T('ยมทัตชักดาบเพลิงขึ้นเหนือไหล่ — รอบหน้าจะฟันกวาดทั้งทีม!', 'Yomathat lifts his flame blade over his shoulder — next turn it sweeps the whole team!'),
       useText:T('ยมทัต: "รับให้ไหวนะน้อง!"', 'Yomathat: "Hold on tight, little brother!"'),
       when:{ firstAct:3, everyActs:3 }, image:IMG.yomathat },
@@ -284,7 +284,7 @@ export const BOSS_SKILLS = Object.freeze({
       when:{ hpBelow:.5, everyActs:4 } },
   ]),
   severin:Object.freeze([
-    { id:'blueFlameClose', kind:'groupHit', warn:1, power:.85, name:T('เปลวน้ำเงินปิดบัญชี', 'Blue Flame of the Closing Books'),
+    { id:'blueFlameClose', kind:'groupHit', warn:1, power:.85, name:T('พลังแห่งเปลวไฟน้ำเงิน', 'The Power of the Blue Flame'),
       warnText:T('เซเวอรินกางฝ่ามือ เปลวน้ำเงินลามตามแขน — รอบหน้าจะเผาทั้งทีม!', 'Severin spreads his palm, blue flame creeping up his arm — next turn it engulfs the whole team!'),
       useText:T('เซเวอริน: "ยอดนี้ ข้าขอปิดเดี๋ยวนี้!"', 'Severin: "I close this account now!"'),
       when:{ firstAct:3, everyActs:3 }, image:IMG.severin },
@@ -317,7 +317,7 @@ export const BOSS_SKILLS = Object.freeze({
       when:{ firstAct:2, everyActs:3 } },
   ]),
   trojan9:Object.freeze([
-    { id:'gateRush', kind:'groupHit', warn:1, power:.7, name:T('พุ่งชนประตูหลัง', 'Backdoor Rush'),
+    { id:'gateRush', kind:'groupHit', warn:1, power:.7, name:T('โทรจัน-9 โจมตี!', 'Trojan-9 Charge!'),
       warnText:T('ล้อม้าไม้ของโทรจัน-9 เริ่มหมุน เส้นสแกนวิ่งขวางตา — รอบหน้าจะพุ่งชนทั้งทีม!', "Trojan-9's wheels begin to turn, scan-lines racing across its eyes — next turn it rams the whole team!"),
       useText:T('โทรจัน-9: "[พุ่งชน] หลีก ... ทาง ..."', 'Trojan-9: "[Ram] Clear ... the ... way ..."'),
       when:{ firstAct:3, everyActs:4 }, image:IMG.trojan9 },
@@ -339,7 +339,7 @@ export const BOSS_SKILLS = Object.freeze({
       when:{ firstAct:5, everyActs:4 }, image:IMG.deleteRow },
   ]),
   archonZero:Object.freeze([
-    { id:'revokeBolt', kind:'groupHit', warn:1, power:.85, name:T('สายฟ้าม่วงถอนสิทธิ์', 'Revocation Lightning'),
+    { id:'revokeBolt', kind:'groupHit', warn:1, power:.85, name:T('สายฟ้าฟาดสีม่วง', 'Purple Lightning Strike'),
       warnText:T('อาร์คอน-ศูนย์ชูมือ ประกายม่วงรวมที่ฝ่ามือ — รอบหน้าจะฟาดทั้งทีม!', 'Archon-Zero raises a hand, violet sparks gathering — next turn lightning strikes the whole team!'),
       useText:T('อาร์คอน-ศูนย์: "สิทธิ์ของคุณถูกเพิกถอน"', 'Archon-Zero: "Your access is revoked."'),
       when:{ firstAct:3, everyActs:3 }, image:IMG.archon },
@@ -362,7 +362,7 @@ export const BOSS_SKILLS = Object.freeze({
 
 /** The names of the zone-boss cutscene moves (BOSS_ULTIMATE in data.js), Rae 3.3 — the two that were swapped between zones 2 and 3 are fixed. */
 export const BOSS_ULTIMATE_NAMES = Object.freeze({
-  th:'ดาบเพลิงพี่ใหญ่', asia:'ตุ้มตรวนผนึก', west:'เปลวน้ำเงินปิดบัญชี', cyberhell:'สายฟ้าม่วงถอนสิทธิ์',
+  th:'ดาบเพลิงพิฆาต', asia:'ตุ้มตรวนผนึก', west:'พลังแห่งเปลวไฟน้ำเงิน', cyberhell:'สายฟ้าฟาดสีม่วง',
 });
 /** A fresh copy of the moves (a foe owns its list: game.js clones it, tests can edit a copy). */
 export const bossSkillsFor = key => BOSS_SKILLS[key] ? structuredClone(BOSS_SKILLS[key]) : undefined;

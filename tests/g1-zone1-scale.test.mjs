@@ -1,3 +1,4 @@
+import './helpers/old-town.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as L from '../src/town-layout.js?v=k1d';

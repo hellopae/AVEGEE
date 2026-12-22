@@ -52,7 +52,7 @@ test('owner spellings: เขาฮวยก๊วย / เซอร์เบอ
 });
 test('BOSS_ULTIMATE names are Rae\'s (zone 2 = the chain-weight, zone 3 = the blue flame - they were swapped)', () => {
   assert.deepEqual(Object.fromEntries(Object.entries(BOSS_ULTIMATE).map(([z, v]) => [z, v.name])), BOSS_ULTIMATE_NAMES);
-  assert.equal(BOSS_ULTIMATE.asia.name, 'ตุ้มตรวนผนึก'); assert.equal(BOSS_ULTIMATE.west.name, 'เปลวน้ำเงินปิดบัญชี');
+  assert.equal(BOSS_ULTIMATE.asia.name, 'ตุ้มตรวนผนึก'); assert.equal(BOSS_ULTIMATE.west.name, 'พลังแห่งเปลวไฟน้ำเงิน');
 });
 test('the data reaches the foes: every fight of the set carries its moves (events, breach bosses, hypnotised lords, the Lumen, the four possessed rulers, the zone bosses)', () => {
   const foes = { devaTh:ev('th', 'devaTest').foe, tanthasura:ev('th', 'frontierBreach').waves[3][0], hanuman:ev('th', 'sitaHanuman').foe, yomathat:ev('th', 'thBorderBoss').foes[0],

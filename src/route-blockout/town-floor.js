@@ -1,6 +1,6 @@
 import {bounds,bands,step} from './town-baked.js';
 
-export const townPreview=new URLSearchParams(globalThis.location?.search).get('blockout')==='1';
+export const townPreview=new URLSearchParams(globalThis.location?.search).get('blockout')!=='0';   // on by default (owner OK 22 Dec) · ?blockout=0 = the old town
 const [left,top,right,bottom]=bounds;
 export const central=(x,y)=>x>=left&&x<right&&y>=top&&y<bottom;
 

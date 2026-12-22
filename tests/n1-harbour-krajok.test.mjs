@@ -1,3 +1,4 @@
+import './helpers/old-town.mjs';
 import {readReleaseFile,assertModuleRelease,assertStylesheetRelease} from './helpers/release-imports.mjs';
 // N1 — ท่าเรือ (ขอบเดิน/ปุ่ม Fast Travel/ป้ายบอส) + หอส่องกรรม (จุดฝึก/กระจก) · ใบงาน Output/Claudy/briefs/2026-10-16-avegee-n1-harbour-krajok.md
 import test from 'node:test';
