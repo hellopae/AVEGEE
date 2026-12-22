@@ -43,7 +43,27 @@ export function roomBlockout(zone,key,image,search=globalThis.location?.search) 
     return at;
   }
   const layerDepth=({src,y})=>depth[src]===undefined?y:depth[src]/height;
+  // Preserve the order of overlapping scenery. Lift only the passing
+  // actor in the sort, using the nearest (largest y) edge under its feet.
+  const slopes=floor.sloped?.map(base=>({base,depth:Math.max(...base.map(p=>p[1]))}));
+  function heroDepth(u,v){
+    if(!slopes)return v;
+    const x=u*width,y=v*height;
+    let sort=v;
+    for(const {base,depth} of slopes){
+      if(y>=depth)continue;
+      let edge=-Infinity;
+      for(let i=0,j=base.length-1;i<base.length;j=i++){
+        const [a,b]=base[j],[c,d]=base[i];
+        if((a>x)!==(c>x))edge=Math.max(edge,b+(d-b)*(x-a)/(c-a));
+      }
+      if(edge>-Infinity&&y>edge)sort=Math.max(sort,depth/height);
+    }
+    return sort;
+  }
   const frontDepth=floor.frontDepth==null?null:floor.frontDepth/height;
   const frontClip=floor.frontClip?.map(([x,y])=>[x/width,y/height]);
-  return {key,width,height,rows,inside,snap,layerDepth,frontDepth,frontClip,lit:params.get('light')!=='0'};
+  const landing=floor.landing&&[floor.landing[0]/width,floor.landing[1]/height];
+  return {key,width,height,rows,inside,snap,layerDepth,heroDepth,frontDepth,frontClip,
+    landing,layerRows:floor.layerRows,lit:params.get('light')!=='0'};
 }

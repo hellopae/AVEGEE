@@ -302,12 +302,12 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
   const plan = roomBlockout(g.zone, def.k, bgSrc);
   const lighting = plan?.lit ? roomLighting(plan) : null;
   if (plan) room = {...room, suppressLampGlow:true};
-  const P = { x: room.me[0], y: room.me[1], tx: null, ty: null, face: 1 };
+  const P = { x: room.me[0], y: room.me[1], tx: null, ty: null, face: 1, heroDepth:plan?.heroDepth };
   const terrace = TH_TERRACES[bgSrc];
   const foregroundSrc = terrace?.front || ROOM_FOREGROUNDS[bgSrc];
-  const teaTable = bgSrc === TH_TEA_BG ? TH_TEA_TABLE : null;
   const layers = terrace?.layers || ROOM_DEPTH_LAYERS[bgSrc] || [];
   const depthLayers = plan ? layers.map(layer=>({...layer,y:plan.layerDepth(layer)})) : layers;
+  const teaTable = bgSrc === TH_TEA_BG ? depthLayers[0] : null;
   const frontCache = FRONT_CACHE[bgSrc] || FRONT_CACHE.default;
   const opaqueFrontTrees = bgSrc === TH_CANTEEN_BG || bgSrc === TH_LAN_BG || teaTable || bgSrc === TH_KRATA_BG || bgSrc === TH_TARANG_BG;
   // FB3-T9 (owner 22 Nov): left of the map = red, middle = green, right = white (the banyan of that colour, same place and height as before); (these room pictures are Zone 1's)
@@ -478,6 +478,19 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
   addEventListener('keydown', onKey);
   addEventListener('keyup', onKey);
 
+  // A tap across the foot of a stair post can strand the actor against
+  // its side. Use the clear landing only if both legs are walkable.
+  let landing=null;
+  function targetFloor(x,y){
+    [P.tx,P.ty]=snap(x,y);
+    landing=null;
+    const at=plan?.landing;
+    if (!at || Math.max(P.y,P.ty)<.82) return;
+    if (!walkSegmentInside(P.x,P.y,P.tx,P.ty,inArea)
+        && walkSegmentInside(P.x,P.y,...at,inArea)
+        && walkSegmentInside(...at,P.tx,P.ty,inArea)) landing=at;
+  }
+
   // ---- แตะ/คลิกบนฉาก = เดินไปตรงนั้น ----
   const onDown = e => {
     if (locked || sitting || lying || jump) return;              // มินิเกมกำลังเปิดอยู่ — แตะฉากไม่ให้ตัวละครเดิน
@@ -493,8 +506,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       const [px,py] = room.practice.prop;
       if (Math.hypot(x-px,y-py) < .045) { api.onPracticeProp(); return; }
     }
-    const [tx, ty] = snap(x,y);
-    P.tx = tx; P.ty = ty;
+    targetFloor(x,y);
   };
   cv.addEventListener('pointerdown', onDown);
 
@@ -629,8 +641,16 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     if (KEY.w || KEY.arrowup) dy -= 1;
     if (KEY.s || KEY.arrowdown) dy += 1;
     if (!dx && !dy && P.tx != null) {            // เดินไปจุดที่แตะไว้
-      dx = P.tx - P.x; dy = P.ty - P.y;
-      if (Math.hypot(dx, dy) < 0.008) { P.tx = null; dx = dy = 0; }
+      if (landing && Math.hypot(P.x-landing[0],P.y-landing[1])<.008) landing=null;
+      dx = (landing?.[0] ?? P.tx) - P.x; dy = (landing?.[1] ?? P.ty) - P.y;
+      if (Math.hypot(dx, dy) < 0.008) {
+        // Finish the last few pixels on the sampled floor. Otherwise a
+        // second tap along a narrow aisle may start one cell too far left.
+        if (plan?.landing && walkSegmentInside(P.x,P.y,P.tx,P.ty,inArea)) {
+          P.x=P.tx; P.y=P.ty;
+        }
+        P.tx = null; dx = dy = 0;
+      }
     }
     const aspect = box.w / box.h;
     const d = Math.hypot(dx * aspect, dy);
@@ -773,8 +793,17 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         if (!src) return;
         const layer = bgOf(src + frontCache);
         if (layer?.naturalWidth !== bg.naturalWidth || layer.naturalHeight !== bg.naturalHeight) return;
+        const rows = plan?.layerRows?.[src];
         return () => {
           ctx.save();
+          // Skip transparent rows of full-frame cutouts. Keep the full
+          // scanline so nearest-neighbour sampling still aligns on narrow screens.
+          if (rows) {
+            const [top,bottom] = rows;
+            ctx.beginPath();
+            ctx.rect(0,box.oy+(top-sy)*box.h/sh-2,W,(bottom-top)*box.h/sh+4);
+            ctx.clip();
+          }
           if (Math.abs(bf - 1) > 0.02 && canFilter()) ctx.filter = `brightness(${bf.toFixed(2)})`;
           drawRoomLayer(layer);
           ctx.restore();
@@ -1192,7 +1221,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     const onCushion = teaTable && (sitting || sitRise || jump?.then === 'sit');
     // The pavilion cutout includes the cushion. Keep the final step, sit and rise above it.
     const heroSortY = def.k === 'sawan' && meditation && heroX >= beside[0] ? Math.max(heroY,...depthLayers.map(layer=>layer.y))
-      : onCushion ? Math.max(heroY, teaTable.y) : heroY;
+      : onCushion ? Math.max(heroY, teaTable.y) : P.heroDepth?.(heroX,heroY) ?? heroY;
     acts.push({ y: def.k === 'krajok' ? mirrorHeroSortY(heroX, heroY) : heroSortY, fn: () => {
       if (def.k === 'sawan' && meditation) {
         const {blend,pose,path} = meditation;
@@ -1428,7 +1457,10 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       }
     }
     if (bgSrc === TH_LAN_BG) { paintActors(); cliffBase?.(); }
-    if (lighting && bg?.naturalWidth) lighting.finish(ctx,box,P,HERO_H,prefersReducedMotion() ? 0 : t,room.act,api.exitSpot);
+    if (lighting && bg?.naturalWidth) {
+      lighting.finish(ctx,box,P,HERO_H,prefersReducedMotion() ? 0 : t,
+        ['dab','ngiw'].includes(def.k) ? null : room.act,api.exitSpot,def.k === 'sala' ? null : room.training);
+    }
     for (const paint of nameplates) paint();
     const pots = def.k === 'krata' ? potLayout(bgSrc) : null;
     if (stokeFx && pots) {
@@ -1477,7 +1509,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       Object.assign(meditation,{phase:'rise',elapsed:0,done});
     },
     krataApproach: room.act,
-    walkTo(x,y) { for (const key of Object.keys(KEY)) KEY[key]=false; [P.tx,P.ty]=snap(x,y); },
+    walkTo(x,y) { for (const key of Object.keys(KEY)) KEY[key]=false; targetFloor(x,y); },
     stokeEffect(hit) { stokeFx={at:performance.now(),hit}; g.swingUntil=Date.now()+900; },
     st: null,               // สถานีที่กำลังเปิดอยู่ (ผู้เรียกอัปเดตให้)
     onAct: null,            // กดเว้นวรรคตอนยืนถึง
