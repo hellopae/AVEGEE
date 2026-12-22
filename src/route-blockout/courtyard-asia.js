@@ -17,6 +17,8 @@ const floors=[
   floor('bridge',rect(702,814,968,941))
 ];
 const rails=[],posts=[],fires=[];
+// Owner 22 Dec chose the clear light: dark yard, each lamp opens a wide pool.
+const REACH=1.4;
 function wall(id,line,height,thickness=10){
   rails.push({...rail(id,line,height),thickness});
 }
@@ -33,7 +35,7 @@ function post(id,x,y,w,h){
 }
 function lantern(id,x,cy,y,radius=104,hanging=false){
   const d=y-cy;
-  fires.push([id,x,y,cy,radius]);
+  fires.push([id,x,y,cy,Math.round(radius*REACH)]);
   face(id,y,hanging?null:rect(x-13,y-11,x+13,y+2),
     [[x,cy-24],[x+3,cy-20],[x+11,cy-13],[x+16,cy-14],[x+12,cy-9],
      [x+10,cy+11],[x+5,cy+15],[x,cy+21],[x-4,cy+15],[x-11,cy+12],
@@ -58,7 +60,7 @@ wall('north-west',[[344,116],[605,116]],55);
 wall('north-east',[[1055,116],[1321,116]],55);
 face('arch',121,rect(746,85,913,121),[[736,0],[931,0],[931,121],[736,121]]);
 for(const [side,x,s] of [['west',682,-1],['east',976,1]]){
-  fires.push([side+'-brazier',x,168,104,157]);
+  fires.push([side+'-brazier',x,168,104,Math.round(157*REACH)]);
   posts.push({id:side+'-brazier',at:[x,168],rings:[[0,19,5],[10,19,5],[11,14,4],
     [36,14,4],[38,17,4],[42,17,4],[44,11,2],[55,18,2],[58,17,2],[60,11,1],[92,0,0]]});
   const at=pts=>pts.map(([dx,y])=>[x+dx*s,y]);
@@ -223,7 +225,7 @@ const falls=[[26,204,154,265],[80,642,171,236],[1629,301,146,232],[1626,635,138,
   [160,919,184,134],[1491,924,203,139]];
 const spray=[[85,262,474,192],[1586,323,456,198],[128,597,540,170],[1548,584,499,181]];
 const drift=[[233,836,763,138],[1395,843,710,144],[838,746,907,103]];
-const lighting={falls,spray,drift,dusk:'rgba(9,20,45,.48)',opening:.58,fan:.34,glow:.62};
+const lighting={falls,spray,drift,dusk:'rgba(5,9,28,.62)',opening:.85,fan:.6,glow:.95};
 // Match the original crowd stations in normalized units. Only the east
 // fence station moves; keep the others and shorten their horizontal beats.
 const sentries=[
