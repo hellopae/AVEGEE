@@ -48,13 +48,28 @@ function plan(id,box,[front,back]){
   const ys=polygon.map(p=>p[1]);
   return {id,box,line,polygon,left:Math.min(...polygon.map(p=>p[0])),right:Math.max(...polygon.map(p=>p[0])),top:Math.min(...ys),bottom:Math.max(...ys)};
 }
+// The same projected facade is used by collision and every rendered frame.
+// Layout switches can move a site in place, so compare the fitted rectangle.
+const projected=new WeakMap();
+function sitePlan(town,id,box,trace){
+  if(!town?.traces)return plan(id,box,trace);
+  let cache=projected.get(town);
+  if(!cache)projected.set(town,cache=new Map());
+  const entry=cache.get(id),b=entry?.value.box;
+  if(b&&entry.trace===trace&&b.x===box.x&&b.y===box.y&&b.w===box.w&&b.h===box.h&&b.flip===box.flip)
+    return entry.value;
+  const value=plan(id,box,trace);
+  cache.set(id,{trace,value});
+  return value;
+}
 export function housePlan(site,i,town){
   const {x,y,w,h,flip}=site;
-  return plan('house-'+i,{x:x-w/2,y:y-h,w,h,flip},(town?.traces??traces)[site.key]);
+  const trace=town?.houseTraces?.[i]??(town?.traces??traces)[site.key];
+  return sitePlan(town,'house-'+i,{x:x-w/2,y:y-h,w,h,flip},trace);
 }
 export function stationPlan(def,town){
   const box=siteBox(def,town), profiles=town?.traces??traces;
-  return box&&profiles[def.k]?plan(def.k,box,profiles[def.k]):null;
+  return box&&profiles[def.k]?sitePlan(town,def.k,box,profiles[def.k]):null;
 }
 export function frontAt({line},x){
   for(let i=1;i<line.length;i++){
