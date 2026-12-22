@@ -35,7 +35,7 @@ import {weatherEnabled,setWeatherEnabled} from './map-ambient.js?v=mapfx-k1d';
 import { soulPoseForPress, soulPoseForScare, soulPoseAssets, soulCardForScare } from './soul-poses.js';
 import {teaStaff,STAFF_TEA_REST_MS} from './tea-staff-rest.js';
 import {traitForKeeper,soulTestimonyLine,soulTestimonyLog} from './interrogation.js';
-import {teamHudHtml,teamManageHtml,personnelDialogHtml,bindPersonnelTabs,hireWorkerCardsHtml} from './team-hud.js';
+import {teamHudHtml,teamManageHtml,travelHeroHtml,travelCompanions,pavilionVitalHtml,personnelDialogHtml,bindPersonnelTabs,hireWorkerCardsHtml} from './team-hud.js';
 import {WORKER_RULES} from './workers.js';
 import {beginMapTravel,advanceMapTravel,finishMapTravel,skipMapTravel,cancelMapTravel,KAN_HANDOFF} from './map-travel.js';
 import { rewardView, startRewardCount, selectedVisibleFoeId, battleStatuses, specialMoveKey } from './battle-result.js';
@@ -55,7 +55,7 @@ import { drawTownTerrain } from './town-terrain.js?v=k1d';
 import {openDungeonRoutes,dungeonStatus,harbourDestinations,frontierReturnTarget} from './zone-travel.js';
 import {seizedActive,walkBackTarget,walkBackCavePending,returnGuardPending} from './seized.js';   // T8c
 import {routeBossCave,routeChallengeCamp} from './route-geometry.js';
-import {mountDungeonView, pavilionPoses} from './dungeon-view.js';
+import {mountDungeonView, pavilionPoses, travelPortrait, travelTeamHud} from './dungeon-view.js';
 import { isTownZone, townZoomLevels, townDefaultZoom, townTitle, townSites, townNearbyAction } from './town-map.js?v=l1';
 import { runKrataQte } from './minigames/krata-qte.js?v=minigame-review-20261011-fire-theme-v2';
 import { gateKarma, archiveRecord, archiveCard, GATE_EFFECT_MS, GATE_EFFECT_REDUCED_MS } from './h4-location-ui.js';
@@ -4511,8 +4511,7 @@ function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending(
         <button id="frw-settings" class="st-icon-btn" aria-label="${esc(t('pause.settings'))}"><img src="img/ui/icon-setting2.webp?v=dr1b1-icons" alt=""></button>
       </div>
       <div class="frw-bottom">
-        <div class="frw-avatar"><div><img src="${artUrl('hero-yama-profile') || heroFace()}" alt="${esc(HERO_NAME)}"><span>${[1,2,3].map(l=>`<i class="${g.level>=l?'on':''}">★</i>`).join('')}</span></div>
-          <span class="hud-hpbar"><i style="width:${Math.max(0,Math.min(100,g.hp/g.hpMax*100))}%"></i></span><b>${esc(t('hud.heroName'))}</b></div>
+        <button type="button" class="hud-avatar" aria-label="${esc(t('hud.heroName'))}"></button>
         <button id="frw-book" class="st-hud-item" aria-label="${esc(t('room.hud.book'))}"><img src="img/ui/icon-book.webp?v=dr1b1-icons" alt=""><span>${esc(t('room.hud.book'))}</span></button>
         <button id="frw-bag" class="st-hud-item" aria-label="${esc(t('hud.bag'))}"><img src="img/ui/icon-bag.webp?v=dr1b1-icons" alt=""><span>${esc(t('hud.bag'))}</span></button>
       </div>
@@ -4525,6 +4524,9 @@ function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending(
   const guide=dlg.querySelector('#frw-guide');
   const cv2 = dlg.querySelector('#frw-cv');
 
+  const avatar=dlg.querySelector('.frw-bottom .hud-avatar');
+  avatar.innerHTML=travelHeroHtml(g,travelPortrait());
+  dlg.querySelector('.frw-fullscreen').insertAdjacentHTML('beforeend',travelTeamHud(g));
   let FW = null;
   const leaveToZone = () => { FW.destroy(); dlg.close(); };
   const leaveToRoute = to => {
@@ -4545,6 +4547,7 @@ function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending(
     if (!await startMapJourney(to,mode) && mine() && g.zone === zone) openFrontierWalk();
   };
   FW = makeFrontierWalk(cv2, g, { bg: frontierBg, kinds, wave, alive: mine, fab, nira, challenge, guide, invasionKey,
+    isPaused:()=>pauseDlg.open||userPaused||autoPausePending,
     exits:{gate:leaveToZone, forward:leaveToRoute, back:leaveBack} });
   FW.start();
   const menu = fn => {
@@ -4576,7 +4579,13 @@ function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending(
     FW.destroy();
     openChallenge(() => openFrontierWalk());
   };
-  dlg.querySelector('#frw-pause').onclick = () => menu(() => openPause(true));
+  avatar.onclick=()=>{FW.destroy();dlg.close();openHeroProfile();onTravelProfileClose(()=>openFrontierWalk(invasionKey));};
+  dlg.querySelectorAll('[data-hud="team"]').forEach(b=>b.onclick=()=>menu(()=>openBorderTeam(true)));
+  dlg.querySelector('#frw-pause').onclick = () => {
+    openPause(true);
+    pauseDlg.querySelector('#pause-settings').onclick=()=>{finishPause();menu(openSettings);};
+    pauseDlg.querySelector('#pause-more').onclick=()=>{finishPause();menu(openHelp);};
+  };
   dlg.querySelector('#frw-settings').onclick = () => menu(openSettings);
   dlg.querySelector('#frw-book').onclick = () => menu(openHelp);
   dlg.querySelector('#frw-bag').onclick = () => menu(openBag);
@@ -6808,32 +6817,19 @@ function openBorderPavilion() {
   const snowDir=westRoute?'img/frontier-route/zone3-4-v3/':'img/frontier-route/zone2-3-v5/';
   const interior=snowRoute?snowDir+'rest-interior.webp':dir+'rest-pavilion-interior-three.webp';
   const seated=pavilionPoses(g);
-  const actors=[
-    ['yama',en?'Yama':'ยามา',...seated.yama],
-    ['nira',en?'Nira':'นิรา',...seated.nira],
-  ];
-  const companions={nira:g.crewOf('nira')};
-  const guide=bossGuideCombatant(g);
-  if(guide?.homeZone==='west'){
-    companions.home67=guide;
-    actors.push(['home67','HOME-67',`${snowDir}rest-home67.webp`,null,null,'img/z3-events/char-home67.webp']);
-  }else if(guide?.homeZone==='asia'){
-    companions.musashi=guide;
-    actors.push(['musashi',guide.name,`${snowDir}rest-musashi.webp`,null,null,'img/z2-events/char-musashi-asia.webp']);
-  }else if(guide){
-    companions.yomathat=guide;
-    actors.push(['yomathat',en?'Yomathat':'ยมทัต',`${dir}rest-pavilion-yomathat-sit.webp`,null,`${dir}rest-pavilion-yomathat-rise.webp`,'img/zone-boss.webp']);
-  }
-  const cards=actors.map(([kind,name])=>{
-    const resource=kind==='yama'?t('battle.mp'):en?'Skill':'สกิล';
-    return `<div class="pavilion-vital" data-pavilion-vital="${kind}"><b>${name}</b>
-    <label><span>HP</span><progress aria-label="${name} HP"></progress><small></small></label>
-    <label><span>${resource}</span><progress aria-label="${name} ${resource}"></progress><small></small></label></div>`;
-  }).join('');
+  const companions=travelCompanions(g);
+  const posesByKind={
+    ...seated,
+    home67:[`${snowDir}rest-home67.webp`,null,null,'img/z3-events/char-home67.webp'],
+    musashi:[`${snowDir}rest-musashi.webp`,null,null,'img/z2-events/char-musashi-asia.webp'],
+    yomathat:[`${dir}rest-pavilion-yomathat-sit.webp`,null,`${dir}rest-pavilion-yomathat-rise.webp`,'img/zone-boss.webp'],
+  };
+  const actors=[{kind:'yama',name:t('hud.heroName')},...companions];
+  const cards=actors.map(({kind,name,a})=>pavilionVitalHtml(kind,name,travelPortrait(a))).join('');
   let stopRest=()=>{};
   const poses=['sit','brace','lean','stand'];
-  const figures=actors.map(([kind,name,...files])=>`<div class="pavilion-actor pavilion-actor-${kind}" role="img" aria-label="${name}">
-    ${files.map((file,i)=>file?`<img class="pavilion-pose pavilion-pose-${poses[i]}" src="${file}" alt="">`:'').join('')}</div>`).join('');
+  const figures=actors.map(({kind,name})=>`<div class="pavilion-actor pavilion-actor-${kind}" role="img" aria-label="${name}">
+    ${posesByKind[kind].map((file,i)=>file?`<img class="pavilion-pose pavilion-pose-${poses[i]}" src="${file}" alt="">`:'').join('')}</div>`).join('');
   modal(`<h2>${en?'Waterfall pavilion':'ศาลาริมน้ำตก'}</h2>
     <div class="pavilion-interior-scene">
       <img class="pavilion-interior-bg" src="${interior}" alt="${en?'Inside the pavilion beside the waterfall':'ด้านในศาลาพักริมหน้าผาและน้ำตก'}">
@@ -6848,24 +6844,21 @@ function openBorderPavilion() {
       const status=d.querySelector('.pavilion-interior-actions [role="status"]');
       const meters=[...d.querySelectorAll('[data-pavilion-vital]')];
       const hpStart=g.hp,mpAcc={frac:0};
-      const party=Object.values(companions).filter(actorStanding).map(actor=>({
+      const party=companions.map(({a})=>a).filter(actorStanding).map(actor=>({
         actor,hp:actor.morale??100,cooldown:actor.helpRemainingMs||0,
       }));
       let elapsed=0,last=performance.now(),timer,dirty=false;
       const paint=()=>{
-        for(const card of meters){
-          const kind=card.dataset.pavilionVital,hero=kind==='yama',actor=companions[kind];
-          const hp=hero?g.hp:actor?.morale??100,hpMax=hero?g.hpMax:100;
-          const cooldown=Math.ceil((actor?.helpRemainingMs||0)/1000),skillMax=specialCooldown(actor);
-          const values=hero?[[hp,hpMax],[g.mp,g.mpMax]]:[[hp,hpMax],[Math.max(0,skillMax-cooldown),skillMax]];
-          const labels=card.querySelectorAll('label');
-          values.forEach(([value,max],i)=>{
-            const bar=labels[i].querySelector('progress');
-            bar.max=max;bar.value=value;
-            labels[i].querySelector('small').textContent=i===1&&!hero?
-              (cooldown?`${cooldown}s`:en?'Ready':'พร้อม'):`${Math.round(value)}/${max}`;
-          });
-        }
+        meters.forEach((card,i)=>{
+          const {a,name}=actors[i], hp=a?(a.morale??100):g.hp, max=a?100:g.hpMax;
+          card.querySelector('.hp-ring').style.setProperty('--hp',Math.max(0,Math.min(100,100*hp/max)));
+          if(!a)card.querySelector('.mp i').style.width=Math.max(0,Math.min(100,100*g.mp/g.mpMax))+'%';
+          const seconds=Math.ceil((a?.helpRemainingMs||0)/1000);
+          const skill=seconds?`${seconds}s`:en?'Ready':'พร้อม';
+          const detail=a?`${en?'Skill':'สกิล'} ${skill}`:`MP ${Math.round(g.mp)}/${g.mpMax}`;
+          card.querySelector('small').textContent=`HP ${Math.round(hp)}/${max}`;
+          card.title=`${name} · HP ${Math.round(hp)}/${max} · ${detail}`;
+        });
       };
       stopRest=()=>{
         clearInterval(timer);
@@ -6905,33 +6898,23 @@ function openBorderPavilion() {
   onDlgClose(()=>{stopRest();openDungeon();});
 }
 
-function openBorderTeam() {
-  const en=getLang()==='en';
-  const medicines=['health','healthLarge'];
-  const paint=()=>{
-    const nira=g.crewOf('nira'), guide=bossGuideCombatant(g);
-    const actors=[
-      nira&&['nira',en?'Nira':'นิรา',crewArt(nira,'-profile'),nira],
-      guide&&[guide.id,guide.homeZone==='th'?(en?'Yomathat':'ยมทัต'):guide.name,
-        guide.profileArt||'img/zone-boss.webp',guide],
-    ].filter(Boolean);
-    return `<h2>${en?'Travel party':'จัดทีมเดินทาง'}</h2><div class="border-team-roster">${actors.map(([id,name,portrait,actor])=>{
-      const hp=Math.max(0,Math.min(100,actor.morale??100));
-      const resting=actor.teaRest&&!actor.teaRest.recovery;
-      return `<article class="border-team-member">
-        <img src="${esc(portrait)}" alt=""><div><b>${esc(name)}</b>
-        <div>HP ${Math.round(hp)} / 100${hp<=0?(en?' · Down':' · หมดสภาพ'):''}</div>
-        <meter min="0" max="100" value="${hp}" aria-label="${esc(name)} HP"></meter></div>
-        <div class="row">${medicines.map(k=>{
-          const count=g.inventory[k]||0;
-          return `<button type="button" data-border-actor="${esc(id)}" data-border-medicine="${k}" ${!count||hp>=100||resting?'disabled':''}>${esc(itemName(k))} ×${count}</button>`;
-        }).join('')}</div>
-      </article>`;
-    }).join('')}</div><button type="button" class="gold" data-close>${en?'Return to the trail':'กลับเส้นทางชายแดน'}</button>`;
+function onTravelProfileClose(resume){
+  const back=()=>{
+    if(!heroProfile.hidden||dlg.open)return;
+    observer.disconnect();
+    dlg.removeEventListener('close',back);
+    if(started&&!g.over&&!g.battle&&!g.pendingRecovery)resume();
   };
+  const observer=new MutationObserver(back);
+  dlg.addEventListener('close',back);
+  observer.observe(heroProfile,{attributes:true,attributeFilter:['hidden']});
+}
+
+function openBorderTeam(atGate=false) {
+  const paint=()=>teamManageHtml(g,travelPortrait,'','combat',{travel:true});
   const bind=d=>{
     d.querySelectorAll('[data-border-medicine]').forEach(b=>b.onclick=()=>{
-      if(!g.healBorderCompanion(b.dataset.borderActor,b.dataset.borderMedicine))return;
+      if(!g.healBorderCompanion(b.dataset.borderActor,b.dataset.borderMedicine,{atGate}))return;
       sfx('coin');
       d.innerHTML=paint();
       bind(d);
@@ -6940,7 +6923,7 @@ function openBorderTeam() {
       (next&&!next.disabled?next:d.querySelector('[data-close]')).focus();
     });
   };
-  modal(paint(),bind);
+  modal(paint(),bind,'team-manage travel-manage');
 }
 
 function openBorderBoatman() {
@@ -7024,10 +7007,7 @@ function openDungeon() {
           return;
         }
         if(action==='profile'){
-          destroy?.();destroy=null;dlg.close();openHeroProfile();
-          const back=()=>{if(!heroProfile.hidden||dlg.open)return;observer.disconnect();dlg.removeEventListener('close',back);if(dungeonStatus(g)&&!g.battle&&!g.pendingRecovery)openDungeon();};
-          const observer=new MutationObserver(back);dlg.addEventListener('close',back);
-          observer.observe(heroProfile,{attributes:true,attributeFilter:['hidden']});return;
+          destroy?.();destroy=null;dlg.close();openHeroProfile();onTravelProfileClose(openDungeon);return;
         }
         destroy?.();destroy=null;({settings:openSettings,manual:openHelp,bag:openBag,team:openBorderTeam})[action]?.();
         const back=()=>{if(dlg.open)return;dlg.removeEventListener('close',back);if(dungeonStatus(g)&&!g.battle&&!g.pendingRecovery)openDungeon();};
@@ -8696,7 +8676,7 @@ function openStation(k, emergency = false, atPractice = false) {
       </div>
       <div class="st-bottom-left">
         <div class="st-avatar"><span class="st-ava-row"><span class="hp-ring" id="st-hud-hp"><img src="${esc(artUrl('hero-yama-profile') || artUrl('hero-yama'))}" alt=""></span><span class="hud-rank-stars" id="st-stars"><i class="rk-star" data-lv="1">★</i><i class="rk-star" data-lv="2">★</i><i class="rk-star" data-lv="3">★</i></span></span>
-          <span class="hud-hpbar mp" title="${esc(t('battle.mp'))}"><i id="st-hud-mp"></i></span><small>${esc(HERO_NAME)}</small></div>
+          <span class="hud-hpbar mp" title="${esc(t('battle.mp'))}"><i id="st-hud-mp"></i></span><small>${esc(t('hud.heroName'))}</small></div>
         <button id="st-book" class="st-hud-item" aria-label="${esc(t('room.hud.book'))}"><img src="img/ui/icon-book.webp?v=dr1b1-icons" alt=""><span>${esc(t('room.hud.book'))}</span></button>
         <button id="st-bag" class="st-hud-item" aria-label="${esc(t('hud.bag'))}"><img src="img/ui/icon-bag.webp?v=dr1b1-icons" alt=""><span>${esc(t('hud.bag'))}</span></button>
       </div>
