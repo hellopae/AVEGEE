@@ -1,22 +1,44 @@
-import {bounds,bands,step} from './town-baked.js';
+import * as th from './town-baked.js';
 
-export const townPreview=new URLSearchParams(globalThis.location?.search).get('blockout')!=='0';   // on by default (owner OK 22 Dec) · ?blockout=0 = the old town
-const [left,top,right,bottom]=bounds;
-export const central=(x,y)=>x>=left&&x<right&&y>=top&&y<bottom;
+const mode=new URLSearchParams(globalThis.location?.search).get('blockout');
+export const townPreview=mode!=='0';
+function floor(data){
+  const {bounds,step,bands}=data;
+  const [left,top,right,bottom]=bounds;
+  const central=(x,y)=>x>=left&&x<right&&y>=top&&y<bottom;
 
-const decoded=[];
-export function paved(x,y){
-  const v=Math.floor(y)-top,k=Math.floor(v/step);
-  if(!decoded[k]){
-    const band=decoded[k]=new Array(step);
-    for(const [start,row] of JSON.parse(bands[k]))band.fill(row,start);
+  const decoded=[];
+  function paved(x,y){
+    const v=Math.floor(y)-top,k=Math.floor(v/step);
+    if(!decoded[k]){
+      const band=decoded[k]=new Array(step);
+      for(const [start,row] of JSON.parse(bands[k]))band.fill(row,start);
+    }
+    const row=decoded[k][v%step];
+    for(let i=0;i<row.length;i+=2){
+      if(x<row[i])return false;
+      if(x<row[i+1])return true;
+    }
+    return false;
   }
-  const row=decoded[k][v%step];
-  for(let i=0;i<row.length;i+=2){
-    if(x<row[i])return false;
-    if(x<row[i+1])return true;
-  }
-  return false;
+  return {...data,central,paved};
+}
+const home=floor(th);
+export const {central,paved}=home;
+const towns=new Map();
+if(townPreview)towns.set('th',home);
+export const townFor=zone=>towns.get(zone);
+
+// Only request the second scanline table on entry. Leave the old layout
+// usable if a stale client misses either half of the preview.
+let pending;
+export function prepareTown(zone){
+  if(mode!=='1'||zone!=='asia'||towns.has(zone))return null;
+  return pending??=Promise.all([import('./town-asia-baked.js'),import('./town-asia-bases.js')])
+    .then(([data,sites])=>towns.set(zone,floor({...data,...sites})),error=>{
+      console.warn('Town preview unavailable',zone,error);
+      towns.set(zone,null);
+    });
 }
 
 // Search integer offsets in expanding squares, keeping the closest Euclidean

@@ -1,12 +1,11 @@
 // Draw once: cut only the actor. The lit terrain, water, mist and everything
 // underneath remain the actual pixels of this frame.
-import {cuts} from './town-baked.js';
-import {central} from './town-floor.js';
+import {townFor} from './town-floor.js';
 import {frontAt} from './town-bases.js';
 import {heroSilhouette} from './layout.js';
 
-let faces;
-function projectCuts(){
+const projections=new WeakMap();
+function projectCuts(cuts){
   return cuts.map(([depth,points])=>{
     const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
     return {depth,points,left:Math.min(...xs),right:Math.max(...xs),top:Math.min(...ys),
@@ -66,14 +65,17 @@ function alphaAt({x,y,w,h,flip,mask},u,v){
 }
 
 const views=new WeakMap();
-export function townView(ctx){
-  if(!views.has(ctx))views.set(ctx,makeView(ctx));
+export function townView(ctx,zone='th'){
+  const town=townFor(zone);
+  if(views.get(ctx)?.town!==town)views.set(ctx,makeView(ctx,town));
   const view=views.get(ctx);
   view.sprites.length=0;
   return view;
 }
-function makeView(ctx){
-  faces??=projectCuts();
+function makeView(ctx,town){
+  const {central,cuts}=town;
+  if(!projections.has(town))projections.set(town,projectCuts(cuts));
+  const faces=projections.get(town);
   const sprites=[];
   // Same hysteresis and fade as BP3, with a single live coverage sample.
   const cover=[[[],[]]],full=[0,1];
@@ -154,5 +156,5 @@ function makeView(ctx){
     cover[0][1]=mean>=92?full:[];
     return fade([0,0],time);
   }
-  return {sprites,sprite,depth,clip,silhouette};
+  return {town,central,sprites,sprite,depth,clip,silhouette};
 }

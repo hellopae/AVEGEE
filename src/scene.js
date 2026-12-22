@@ -16,7 +16,7 @@ import {bossGuideDismissed,bossPierRetired,bossGuideWaiting} from './boss-guides
 import { drawAnimatedSprite } from './combat-sprites.js?v=night-v1';
 import { isPret, mapMobVisual } from './enemy-art.js';
 import { drawContactShadow, drawLocalLight } from './scene-style.js';
-import {townPreview} from './route-blockout/town-floor.js';
+import {townFor} from './route-blockout/town-floor.js';
 import {townView} from './route-blockout/town-view.js';
 import {townLighting,townLightEnabled} from './route-blockout/town-light.js';
 import {housePlan,stationPlan,siteBox} from './route-blockout/town-bases.js';
@@ -456,7 +456,8 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   // ---- ชั้นของที่ "ยืนอยู่บนพื้น" ----
   // อาคารกับตัวละครอยู่ชั้นเดียวกัน เรียงตามพิกัด y ของฐาน แล้ววาดจากหลังมาหน้า
   // (เจ้าของสั่ง 9 ก.ย. 2569: เดินไปหลังอาคารแล้วอาคารต้องบังตัวเรา ไม่ใช่เดินทับ)
-  const projection=townPreview&&town&&g.zone==='th'?townView(ctx):null;
+  const layout=town&&townFor(g.zone);
+  const projection=layout?townView(ctx,g.zone):null;
   const depth=(x,y,legacy=y)=>projection?projection.depth(x,y,legacy):legacy;
   const layer = [];
   const at = (y, fn) => layer.push({ y, fn });
@@ -468,10 +469,10 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     const {x,y,w}=TOWN_DAIS,h=w*2/3;
     projection.sprite({x:x-w/2,y:y-h,w,h},daisDepthY(g.zone),img('town-judgment-th'));
     for(const {def,build} of g.stations){
-      const plan=!build&&stationPlan(def);
+      const plan=!build&&stationPlan(def,layout);
       if(plan)projection.sprite(plan.box,depthOf(def),img('st-'+def.k),plan);
     }
-    projection.sprite(siteBox(FRONTIER),depthOf(FRONTIER),img('st-frontier'));
+    projection.sprite(siteBox(FRONTIER,layout),depthOf(FRONTIER),img('st-frontier'));
   }
   const bell=town && g.harbourBellAvailable?.() ? HARBOUR_BELLS[g.zone] : null;
   if (bell) at(bell.y, () => {
@@ -497,7 +498,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   const justice=bossJusticeCase(g);
   const actorSpots = [];
   const view = town && viewMetrics(ctx, SCENE.w, SCENE.h);
-  const light = projection && townLightEnabled && view
+  const light = projection && g.zone==='th' && townLightEnabled && view
     ? townLighting(ctx,view,g,t,reduced,townPropArt({kind:'torch'}),img('town-prop-lamp-gold'),mapViews.get(ctx.canvas)) : null;
   const overlay = light ? fn => lateTags.push(fn) : fn => fn();
   const inView = (left, top, right, bottom) => !view ||
@@ -518,8 +519,8 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     const art = img(townHouseKey(index)) || archiveHouse;
     const height = site.w * art.naturalHeight / art.naturalWidth;
     const pad = site.w * .25;
-    if(projection){
-      const plan=housePlan(site,index);
+    if(layout?.central(site.x,site.y)){
+      const plan=housePlan(site,index,layout);
       projection.sprite(plan.box,townHouseDepth(site),art,plan);
     }
     if (inView(site.x - site.w/2 - pad, site.y - height - pad, site.x + site.w/2 + pad, site.y + pad))
@@ -528,7 +529,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   if(projection)addTownSceneryLayers(at,ctx,archiveHouse,sceneryTree,sceneryWaterfall,g,t,cameraView,reduced,img,projection);
   else if(town)addTownSceneryLayers(at,ctx,archiveHouse,sceneryTree,sceneryWaterfall,g,t,cameraView,reduced,img);
   if(town)addBridgeRailFrontLayers(at,ctx,g.zone,t);   // T3/5: the near rail of every bridge is drawn again over the legs of whoever stands on the deck
-  if(projection)addGroundSpriteLayers(at,ctx,projection);
+  if(projection&&g.zone==='th')addGroundSpriteLayers(at,ctx,projection);
   else if(town&&g.zone==='th')addGroundSpriteLayers(at,ctx);   // Z1-V5-FX2: trees / beds / rocks / bridge rails painted out of the HD chunks, drawn again as sprites
   if(town&&g.zone==='west'&&weatherEnabled()&&!reduced&&!g.paused)addZ3FogLayers(at,ctx,viewMetrics(ctx,SCENE.w,SCENE.h),ambientTime);   // Z3-FOG: banks sorted with the sprites, so they veil whatever stands behind them
   if(town&&g.zone==='cyberhell')addZ4PoleLayers(at,ctx,ambientTime,{reduced,enabled:weatherEnabled(),viewport:weatherViewport(ctx)});   // Z4-POLES

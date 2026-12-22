@@ -16,7 +16,7 @@ import { daisBlocks, daisFloorAt } from './town-dais-geometry.js';
 import { bridgeSurface } from './town-bridge-rails.js';
 import { WEST_TREE_POINTS } from './town-west-trees.js';
 import { G1_HOUSES, G1_STATION_K, G1_TREES, G1_TREE_MOVES, G1_TREE_REMOVED, G1_ROCKS } from './town-zone1-g1.js';
-import {townPreview,central,paved} from './route-blockout/town-floor.js';
+import {townFor} from './route-blockout/town-floor.js';
 import {fixedBases,touchesBase} from './route-blockout/town-bases.js';
 export const TOWN_MAP_VERSION = 3;
 export const TOWN_SIZE = { w:3840, h:2560 };
@@ -113,7 +113,7 @@ const OWNER_BLOCK_BOX = Object.fromEntries(Object.entries(TOWN_OWNER_BLOCKS).map
 export const townOwnerBlocked = (x,y,zone=appliedZone) => !!OWNER_BLOCK_BOX[zone]?.some(b=>x>=b.x1&&x<=b.x2&&y>=b.y1&&y<=b.y2&&townInPolygon(x,y,b.poly));
 const floorAt = (x,y,preview) => {
   if(!(x>=0&&y>=0&&x<TOWN_SIZE.w&&y<TOWN_SIZE.h))return false;
-  if(preview&&appliedZone==='th'){
+  if(preview&&projection?.central(x,y)){
     // The projected spans include both curbs. A legacy deck override
     // would reopen the ice posts, or even an owner exclusion.
     if(townOwnerBlocked(x,y))return false;
@@ -121,7 +121,7 @@ const floorAt = (x,y,preview) => {
       if(daisBlocks(x,y,appliedZone,TOWN_DAIS))return false;
       if(daisFloorAt(x,y,appliedZone,TOWN_DAIS))return true;
     }
-    return paved(x,y);
+    return projection.paved(x,y);
   }
   { const deck=bridgeSurface(appliedZone,x,y); if(deck>=0)return deck===1; }
   if(townOwnerBlocked(x,y))return false;   // F13: a bridge is a narrow deck strip; rails / beams are not floor (town-bridge-rails.js)
@@ -142,7 +142,7 @@ const floorAt = (x,y,preview) => {
   if(usePatches&&PATCH_POLYS.some(q=>x>=q.x1&&x<=q.x2&&y>=q.y1&&y<=q.y2&&townInPolygon(x,y,q.points)))return true;
   return mask[((y/TOWN_WALK_CELL)|0)*TOWN_WALK_COLS+((x/TOWN_WALK_CELL)|0)]===1;
 };
-export const townFloorAt=(x,y)=>floorAt(x,y,townPreview);
+export const townFloorAt=(x,y)=>floorAt(x,y,true);
 // The legacy shadow clip belongs to the artwork. Navigation changes must
 // not brighten or darken the paving and cliff faces around tree roots.
 export const townPaintFloorAt=(x,y)=>floorAt(x,y,false);
@@ -267,14 +267,14 @@ function indexBases(plans){
 }
 export function setTownSlotOpen(cells,plans=[]){
   slotOpen=cells&&cells.size?cells:null;
-  if(townPreview&&appliedZone==='th')indexBases(plans);
+  if(projection)indexBases(plans);
 }
 export const townSlotOpenAt=(x,y)=>!!slotOpen&&slotOpen.has(((y/TOWN_WALK_CELL)|0)*TOWN_WALK_COLS+((x/TOWN_WALK_CELL)|0));
 export function townContains(x,y) {
   if(!Number.isFinite(x)||!Number.isFinite(y))return false;
   // The projected paving includes vacant plots. Never let a coarse open
   // slot cell override an owner exclusion, a cliff or a structural base.
-  if(townPreview&&appliedZone==='th'&&central(x,y)){
+  if(projection?.central(x,y)){
     if(!townFloorAt(x,y))return false;
     const list=nearby[(y>>6)*bucketColumns+(x>>6)];
     if(list)for(const b of list){
@@ -370,14 +370,15 @@ const BASE = {
 const layoutListeners = new Set();
 /** Call fn() after a zone layout was applied (light field, shadow field, ...). */
 export const onTownLayoutChange = fn => { layoutListeners.add(fn); return () => layoutListeners.delete(fn); };
-let appliedZone = 'th';
+let appliedZone = 'th', projection;
 export const townLayoutZone = () => appliedZone;
 // Owner-painted Asia and west bridges need the full 8-unit mask resolution; other zones retain16.
 export const townPathCell = () => TOWN_ZONE_LAYOUT[appliedZone]?.pathCell || 16;
 export function applyTownZoneLayout(zone, table = TOWN_ZONE_LAYOUT, force = false) {
   const L = table[zone] || {};
   // Same zone again: nothing to do (syncSceneZone runs on every zone change).
-  if (!force && table === TOWN_ZONE_LAYOUT && zone === appliedZone) return false;
+  if (!force && table === TOWN_ZONE_LAYOUT && zone === appliedZone && projection===townFor(zone)) return false;
+  projection=townFor(zone);
   appliedZone = zone;
   // mask + patches
   fillMask(L.walkRuns || BASE.runs);
@@ -402,7 +403,7 @@ export function applyTownZoneLayout(zone, table = TOWN_ZONE_LAYOUT, force = fals
   Object.assign(TOWN_CREW_STAGE,clone(L.crewStage||BASE.crewStage));
   // Zone-specific homes keep NPC feet clear of the owner mask's cliff edge.
   for (const [key,home] of Object.entries(BASE.crew)) TOWN_CREW[key].splice(0,2,...(L.crew?.[key] || home));
-  if(townPreview&&zone==='th'){
+  if(projection&&zone==='th'){
     // Dam stood below the coping. Keep his x beside the canteen.
     TOWN_CREW.dam[1]=683;
     // Nearest integer pads reached exactly from the dais, with or without
@@ -423,21 +424,29 @@ export function applyTownZoneLayout(zone, table = TOWN_ZONE_LAYOUT, force = fals
   TOWN_PROP_COLLIDERS.splice(0,TOWN_PROP_COLLIDERS.length,...TOWN_PROP_SITES.map(p=>{
     // prop-rock-v1 is a square with transparent padding. Its lowest
     // opaque row is 1083/1254. Keep the image and its cast shadow fixed.
-    if(townPreview&&zone==='th'&&p.kind==='rock')
+    if(projection&&zone==='th'&&p.kind==='rock')
       return propCollider({...p,y:p.y-p.w*.248,rx:p.w*.39,ry:p.w*.12});
     return propCollider(p);
   }));
-  if(townPreview&&zone==='th'){
-    centralBases=fixedBases(houses);
+  if(projection){
+    centralBases=fixedBases(houses,projection);
     indexBases([]);
   }
   interactionPads.splice(0, interactionPads.length,
     ...[...Object.values(TOWN_STATION_SITES), ...Object.values(TOWN_SPOTS)].filter(s => typeof s.x === 'number'));
-  if(townPreview&&zone==='th'){
+  if(projection&&zone==='th'){
     // The old service point is below the lip, west of the bank stair.
     const site=TOWN_STATION_SITES.ngiw;
     interactionPads[interactionPads.indexOf(site)]={...site};
     Object.assign(site,{x:561,y:1530});
+  }
+  if(projection?.service){
+    for(const [key,pad] of Object.entries(projection.service)){
+      const site=TOWN_STATION_SITES[key];
+      interactionPads[interactionPads.indexOf(site)]={...site};
+      Object.assign(site,pad);
+    }
+    for(const [key,home] of Object.entries(projection.homes))TOWN_CREW[key].splice(0,2,...home);
   }
   for (const fn of layoutListeners) fn(zone);
   return true;

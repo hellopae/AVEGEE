@@ -46,11 +46,24 @@ const name=new URLSearchParams(location.search).get('region');
 $('region').add(new Option('ลานประตูโซน 1','courtyard'));
 $('region').add(new Option('ลานประตูโซน 2','courtyard-asia'));
 $('region').add(new Option('เมืองโซน 1','town'));
+$('region').add(new Option('เมืองโซน 2','town-asia'));
 for(const key of Object.keys(rooms))$('region').add(new Option('ห้อง · '+key,key));
 const room=Object.hasOwn(rooms,name)?rooms[name]:null;
 if(room)document.title=document.querySelector('h1').textContent='ห้อง '+name+' · โครง 3D';
-const city=name==='town'?(await import('./src/route-blockout/town-viewer.js')).townViewer():null;
-if(city)document.title=document.querySelector('h1').textContent='เมืองโซน 1 · โครง 3D';
+const eastTown=name==='town-asia';
+let city=null;
+if(eastTown||name==='town'){
+  const {townViewer}=await import('./src/route-blockout/town-viewer.js');
+  city=await townViewer(eastTown?'asia':'th');
+  if(!city){
+    const link=document.createElement('a');
+    link.href='?region='+name+'&blockout=1';
+    link.textContent='เปิดโครงเมืองด้วย blockout=1';
+    document.body.replaceChildren(link);
+    throw new Error('Town preview unavailable');
+  }
+}
+if(city)document.title=document.querySelector('h1').textContent='เมืองโซน '+(eastTown?2:1)+' · โครง 3D';
 const asia=name==='courtyard-asia',court=asia||name==='courtyard';
 const {courtyard}=court?await import(asia?'./src/route-blockout/courtyard-asia.js':'./src/route-blockout/courtyard.js'):{};
 const {patches:courtPatches}=court?await import(asia?'./src/route-blockout/courtyard-asia-baked.js':'./src/route-blockout/courtyard-baked.js'):{};
@@ -62,10 +75,10 @@ const roomPatch=room&&{
 const patches=room?[roomPatch]:city?[city.patch]:court?courtPatches:routePatches;
 const selected=room?[room]:city?[city.town]:court?[courtyard]:Object.hasOwn(regions,name)?[regions[name]]:Object.values(regions);
 $('region').value=selected.length===1?name:'all';
-$('region').onchange=()=>{location.search='?region='+$('region').value+($('region').value==='town'?'&blockout=1':'');};
+$('region').onchange=()=>{location.search='?region='+$('region').value+($('region').value.startsWith('town')?'&blockout=1':'');};
 const [left,top,right,bottom]=[0,1,2,3].map(i=>
   (i<2?Math.min:Math.max)(...selected.map(r=>r.bounds[i])));
-$('bounds').textContent=(asia?'asia':court||city||room?'th':'th:asia')+'  /  '+left+'–'+right+' × '+top+'–'+bottom;
+$('bounds').textContent=(asia||eastTown?'asia':court||city||room?'th':'th:asia')+'  /  '+left+'–'+right+' × '+top+'–'+bottom;
 const models=city?[city.model]:selected.map(mesh);
 const ground=models.flatMap(m=>m.ground),solids=models.flatMap(m=>m.solids);
 const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
