@@ -42,6 +42,70 @@ export function roomBlockout(zone,key,image,search=globalThis.location?.search) 
     }
     return at;
   }
+  // Check the full x interval crossed in each scanline, including sub-pixel
+  // corners that may fall between two samples of a long tap.
+  function clear(u,v,a,b){
+    if(!inside(u,v)||!inside(a,b))return false;
+    if(v>b)return clear(a,b,u,v);
+    const top=v*height,bottom=b*height;
+    let left=u*width;
+    for(let y=Math.floor(top);y<=bottom;y++){
+      const right=y+1>=bottom ? a*width : (u+(a-u)*(y+1-top)/(bottom-top))*width;
+      const row=rows[y];
+      let ok=false;
+      for(let i=0;i<row.length;i+=2){
+        if(Math.min(left,right)>=row[i]&&Math.max(left,right)<row[i+1]){
+          ok=true;
+          break;
+        }
+      }
+      if(!ok)return false;
+      left=right;
+    }
+    return true;
+  }
+
+  // Search only on blocked taps. Join overlapping horizontal runs on
+  // adjacent rows, then remove bends with a clear line of sight.
+  function route(from,to){
+    if(clear(...from,...to))return [];
+    const spans=rows.map((row,y)=>{
+      const runs=[];
+      for(let i=0;i<row.length;i+=2)runs.push({y,left:row[i],right:row[i+1]});
+      return runs;
+    });
+    const runAt=([u,v])=>spans[Math.floor(v*height)].find(r=>r.left<=u*width&&u*width<r.right);
+    const start=runAt(from),end=runAt(to);
+    if(!start||!end)return [];
+    start.prev=start;
+    const queue=[start];
+    for(const row of queue){
+      if(row===end)break;
+      for(const y of [row.y-1,row.y+1])for(const next of spans[y]||[]){
+        if(next.prev||row.left>=next.right||row.right<=next.left)continue;
+        next.prev=row;
+        queue.push(next);
+      }
+    }
+    const steps=[to];
+    let x=to[0]*width;
+    for(let row=end;row!==start;row=row.prev){
+      const prev=row.prev;
+      if(!prev)return [];
+      x=Math.max(row.left+.5,prev.left+.5,Math.min(x,row.right-.5,prev.right-.5));
+      steps.push([x/width,(row.y+.5)/height],[x/width,(prev.y+.5)/height]);
+    }
+    const bends=[];
+    for(let i=steps.length-1;i>=0;){
+      let j=0;
+      while(j<i&&!clear(...from,...steps[j]))j++;
+      if(j===0)break;
+      from=steps[j];
+      bends.push(from);
+      i=j-1;
+    }
+    return bends;
+  }
   const layerDepth=({src,y})=>depth[src]===undefined?y:depth[src]/height;
   // Preserve the order of overlapping scenery. Lift only the passing
   // actor in the sort, using the nearest (largest y) edge under its feet.
@@ -62,8 +126,7 @@ export function roomBlockout(zone,key,image,search=globalThis.location?.search) 
     return sort;
   }
   const frontDepth=floor.frontDepth==null?null:floor.frontDepth/height;
-  const frontClip=floor.frontClip?.map(([x,y])=>[x/width,y/height]);
-  const landing=floor.landing&&[floor.landing[0]/width,floor.landing[1]/height];
-  return {key,width,height,rows,inside,snap,layerDepth,heroDepth,frontDepth,frontClip,
-    landing,layerRows:floor.layerRows,lit:params.get('light')!=='0'};
+  const layers=Object.keys(depth).map(src=>({src,y:layerDepth({src})}));
+  return {key,width,height,rows,inside,snap,layerDepth,heroDepth,frontDepth,front:floor.front,layers,
+    route,clear,layerRows:floor.layerRows,lit:params.get('light')!=='0'};
 }

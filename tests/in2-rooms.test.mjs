@@ -39,29 +39,31 @@ test('IN2 only the exact Thai background with an explicit preview opts in',()=>{
   }
 });
 
-// Independent landmarks in the paintings, including the narrow aisles between props.
+// RM1: retain the old narrow-aisle probes as explicit blocked regressions.
+// The replacement clear points and depth pairs flank the same props without
+// requiring the hero to stand inside their upper-body silhouettes.
 const samples={
-  dab:{solid:[[820,311],[790,311],[365,264],[465,264],[535,264],[635,264],[280,389]],
-    clear:[[140,263],[820,300],[820,334],[750,375]]},
-  lokan:{solid:[[721,306],[751,307],[792,311],[850,303],[850,318],[922,310],[686,334]],
-    clear:[[736,308],[769,308],[820,310],[884,313],[850,322]]},
-  ngiw:{solid:[[791,307],[791,315],[855,280],[936,300],[736,331],[905,310],[845,361],[170,230]],
-    clear:[[791,303],[791,333],[908,347],[170,246]]},
-  lan:{solid:[[740,366],[878,389],[766,313],[746,417],[151,398],[900,411]],
-    clear:[[428,430],[755,372],[895,355],[890,395],[154,187],[463,194]]},
-  sawan:{solid:[[850,335],[750,327],[875,370],[330,240],[558,245],[980,346]],
-    clear:[[725,318],[500,223],[750,339],[875,380]]},
+  dab:{solid:[[820,311],[790,311],[365,264],[465,264],[535,264],[635,264],[280,389],[820,300]],
+    clear:[[140,263],[760,300],[820,334],[750,375]]},
+  lokan:{solid:[[721,306],[751,307],[792,311],[850,303],[850,318],[922,310],[686,334],[736,308],[769,308],[820,310],[884,313]],
+    clear:[[736,324],[769,324],[820,324],[884,324],[850,322]]},
+  ngiw:{solid:[[791,307],[791,315],[855,280],[936,300],[736,331],[905,310],[845,361],[170,230],[791,303],[908,347]],
+    clear:[[731,298],[791,333],[838,345],[170,246]]},
+  lan:{solid:[[740,366],[878,389],[766,313],[746,417],[151,398],[900,411],[428,430],[755,372],[895,355],[890,395]],
+    clear:[[480,430],[715,370],[780,420],[800,260],[154,187],[463,194]]},
+  sawan:{solid:[[850,335],[750,327],[875,370],[330,240],[558,245],[980,346],[725,318],[750,339]],
+    clear:[[710,318],[500,223],[710,339],[875,380]]},
   tarang:{solid:[[225,348],[390,290],[463,290],[538,290],[611,290],
     [763,340],[870,340],[792,391],[906,388]],clear:[[225,354],[830,366],[823,259]]},
   krajok:{solid:[[735,329],[774,329],[795,300],[850,279]],
     clear:[[735,304],[735,352],[802,314],[840,199]]},
-  tea:{solid:[[276,217],[290,213],[228,268],[334,265],[736,224]],
-    clear:[[276,207],[736,300],[228,288],[390,244]]},
+  tea:{solid:[[276,217],[290,213],[228,268],[334,265],[736,224],[276,207],[390,244]],
+    clear:[[337,207],[736,300],[228,288],[398,244]]},
 };
 
 for(const [key,scene] of Object.entries(in2Rooms)){
   const r=config(key),exit=roomExit(key,'th',r);
-  const {inside,snap,width:w,height:h}=planFor(key);
+  const {inside,snap,route,width:w,height:h}=planFor(key);
   test('IN2 '+key+' every cell connects to the entrance and the entire foot clears solid bases',t=>{
     const grid=new Uint8Array(w*h),[rx,ry]=scene.foot;
     let total=0;
@@ -100,6 +102,7 @@ for(const [key,scene] of Object.entries(in2Rooms)){
   test('IN2 '+key+' action, staff, soul slots, training, stairs and exit remain accessible',()=>{
     const points=[r.me,[exit.x,exit.y],...r.souls];
     const path=(...list)=>list.slice(1).forEach((b,i)=>assert.ok(walkSegmentInside(...list[i],...b,inside),list[i]+' to '+b));
+    const routed=(a,b)=>path(a,...route(a,b),b);
     if(key==='tea'){
       points.push(r.wake,r.item,...Array.from({length:TEA_SEAT_COUNT},(_,i)=>teaSeatPoint(i)));
       for(const anchor of [r.bed,r.act]){
@@ -116,20 +119,33 @@ for(const [key,scene] of Object.entries(in2Rooms)){
       if(['sawan','tarang','dab','ngiw'].includes(key))points.push([r.crew[0]+.13,r.crew[1]]);
       if(key==='lokan')points.push([.432,.54]);
       if(key==='ngiw')points.push(art.trainingProp);
-      if(key==='dab')path(r.me,r.practice.approach);
+      if(key==='dab')routed(r.me,r.practice.approach);
       if(key==='lan'){
         const stair=([x,y])=>[x/858,y/459];
-        path([.5,.67],...[ [210,259],[191,209],[132,160] ].map(stair));
+        const west=[[.5,.67],...[ [210,259],[191,209],[132,160] ].map(stair)];
+        west.slice(1).forEach((p,i)=>routed(west[i],p));
         path([.5,.67],...[ [385,252],[389,200],[397,167] ].map(stair));
       }
       if(key==='tarang')for(const [x,y] of r.souls){
         path([x,y],[exit.x,exit.y]);
-        path([x-.016,y-.025],[exit.x-.016,exit.y-.025]);
+        // Offset soul also projects off the four rear lanterns.
+        for(let i=0;i<=200;i++){
+          const a=x+(exit.x-x)*i/200-.016,b=y+(exit.y-y)*i/200-.025;
+          const [u,v]=snap(a,b);
+          assert.ok(inside(u,v)&&Math.hypot((u-a)*w,(v-b)*h)<12);
+        }
       }
-      if(key==='sawan')path(r.me,[.5,.77],[.68,.72],[.78,.72]);
+      if(key==='sawan')routed(r.me,[.78,.72]);
       if(key==='krajok')assert.ok(nearMirror(snap(.735,.615)));
     }
-    for(const p of points)assert.ok(inside(...p),'anchor '+p);
+    for(const p of points){
+      const [x,y]=snap(...p);
+      // Finials at the old guard, training and tea stool positions. Keep
+      // all other interaction anchors exact and bound the correction here.
+      const moved=[[.71,.78],[.41,.74],[.716,.764],[.65,.8],[.36,.79]].some(
+        ([u,v])=>Math.hypot(u-p[0],v-p[1])<1e-8);
+      assert.ok(inside(x,y)&&Math.hypot((x-p[0])*w,(y-p[1])*h)<(moved?10:1e-8),'anchor '+p);
+    }
     path(r.me,[exit.x,exit.y]);
   });
 }
@@ -216,20 +232,20 @@ test('IN2 real room walk, action, training, exits and both sides of the cutouts'
       r.destroy();
     }
   };
-  check('dab','dummy',[820,300],[820,334]);
-  check('lokan','ice-small',[721,295],[721,316]);
-  check('lokan','ice-large',[850,294],[850,325]);
-  check('ngiw','thorns',[791,300],[791,334]);
+  check('dab','dummy',[760,300],[820,334]);
+  check('lokan','ice-small',[638,295],[721,316]);
+  check('lokan','ice-large',[638,294],[850,325]);
+  check('ngiw','thorns',[731,298],[791,334]);
   check('ngiw','log-south',[840,345],[840,374]);
-  check('lan','rack',[715,304],[715,334]);
-  check('lan','stone-g',[891,356],[891,396]);
-  check('sawan','pavilion',[790,254],[750,339]);
-  check('tarang','lamp-5',[763,330],[763,351]);
-  check('tarang','lamp-6',[870,329],[870,350]);
-  check('tarang','lamp-7',[792,381],[792,403]);
-  check('tarang','lamp-8',[906,377],[906,398]);
-  check('krajok','lamp-ne',[756,223],[764,241]);
-  check('tea','table',[276,207],[228,288]);
+  check('lan','rack',[715,293],[715,345]);
+  check('lan','stone-g',[800,260],[780,420]);
+  check('sawan','pavilion',[750,254],[750,380]);
+  check('tarang','lamp-5',[763,316],[763,351]);
+  check('tarang','lamp-6',[870,317],[870,350]);
+  check('tarang','lamp-7',[792,370],[792,403]);
+  check('tarang','lamp-8',[906,359],[906,398]);
+  check('krajok','lamp-ne',[730,226],[764,241]);
+  check('tea','table',[337,207],[228,288]);
   for(const key of Object.keys(in2Rooms))check(key,'front',[500,430],[500,526]);
 });
 

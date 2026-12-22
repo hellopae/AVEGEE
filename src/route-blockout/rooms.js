@@ -12,7 +12,7 @@ function box(id,h,l,t,r,b) {
 }
 
 const krata={
-  frontAt:'naga-397', frontVersion:2, layers:['jars','forge','shed'],
+  versions:{jars:3}, frontAt:'naga-397', frontVersion:3, layers:['jars','forge','shed'],
   image:'img/rooms-wide/th-krata-v2.webp', bounds:[0,0,1000,535], foot:[5,2],
   floors:[
     floor('terrace',[[34,288],[112,234],[166,223],[165,207],[231,169],[770,169],
@@ -44,7 +44,7 @@ const krata={
 };
 
 const sala={
-  frontAt:'front-0', frontVersion:1, layers:['desk'],
+  frontAt:'front-0', frontVersion:3, layers:['desk'],
   image:'img/rooms-wide/th-sala.webp', bounds:[0,0,1000,535], foot:[5,2],
   floors:[
     floor('hall',[[33,382],[137,262],[229,202],[771,202],[863,262],[967,382],
@@ -76,11 +76,8 @@ const sala={
 };
 
 const canteen={
-  // The back rail and the outer stair rail share the front cutout.
-  // They are behind the aisle. Retain only the near edge and finials.
-  frontClip:[[0,160],[39,160],[39,207],[124,258],[136,230],[151,248],
-    [170,265],[695,265],[695,468],[0,468]],
-  frontVersion:2, layers:['kitchen','shelf','counter-1','counter-2','counter-3','counter-4','counter-5'],
+  versions:{landing:3},
+  frontVersion:3, layers:['landing','kitchen','shelf','counter-1','counter-2','counter-3','counter-4','counter-5'],
   image:'img/food-art/interior-th.webp', bounds:[0,0,832,468], foot:[5,2],
   floors:[
     floor('hall',[[30,240],[245,178],[315,175],[741,230],[707,345],[592,407],[438,480]]),
@@ -95,6 +92,7 @@ const canteen={
     rail('side',[[706,337],[719,278],[747,266]],42),
   ],
   posts:[
+    box('landing',70,707,291,731,339),
     box('kitchen',163,244,120,751,180),
     box('west-column',145,244,154,280,187),
     box('east-column',153,714,205,754,289),
@@ -111,9 +109,8 @@ const canteen={
 };
 
 const dab={
-  landing:[500,412],
   image:'img/rooms-wide/th-dab.webp', bounds:[0,0,1000,535], foot:[5,2],
-  frontVersion:1, frontAt:'stair-west', layers:['braziers','dummy'],
+  frontVersion:3, frontAt:'stair-west', layers:['braziers','dummy'],
   floors:[
     floor('dojo',[[53,327],[117,254],[278,254],[321,224],[674,218],[826,234],
       [899,278],[953,347],[942,426],[575,456],[425,456],[71,427],[48,395]]),
@@ -133,16 +130,19 @@ const dab={
     box('braziers',42,433,259,451,270),box('east-brazier',42,547,259,565,270),
     // Two exposed tips per slab. The middle pair straddles the braziers.
     ...[365,435,465,535,565,635].map(x=>box('tip-'+x,87,x-5,261,x+5,268)),
-    box('training',65,256,380,304,392),
+    // The planted swords and the training pedestal are drawn separately
+    // from the painting. Keep their rear silhouettes out of the aisle.
+    box('sword-row',90,313,174,687,259),
+    box('training',65,236,326,324,392),
     block('dummy',114,[[794,312],[808,304],[832,304],[846,311],[846,322],[822,327],[795,322]]),
     box('stair-west',110,391,451,434,504),box('stair-east',110,566,451,609,504),
   ],
 };
 
 const lokan={
-  landing:[500,412],
+  versions:{'cross-west':3,'crosses-back':3,'cross-front':3,'crosses-near':3,'fire-back':3,'fire-near':3},
   image:'img/rooms-wide/th-lokan-ice-v2.webp', bounds:[0,0,1000,535], foot:[5,2],
-  frontVersion:1, frontAt:'naga-west',
+  frontVersion:3, frontAt:'naga-west',
   layers:['cross-west','crosses-back','cross-front','crosses-near','fire-back','ice-small','ice-large','fire-near'],
   floors:[
     floor('court',[[34,333],[131,264],[198,224],[324,218],[678,218],[812,223],
@@ -174,10 +174,9 @@ const lokan={
 };
 
 const ngiw={
-  landing:[500,412],
   sloped:['woodpile','log-west'],
   image:'img/rooms-wide/th-ngiw.webp', bounds:[0,0,1000,535], foot:[5,2],
-  frontVersion:1, frontAt:'naga-west',
+  frontVersion:3, frontAt:'naga-west',
   layers:['fires','lamp','stump','rack','thorns','log-west','woodpile','log-south'],
   floors:[
     floor('yard',[[36,301],[151,236],[349,230],[360,211],[644,211],[653,230],
@@ -208,11 +207,11 @@ const ngiw={
 };
 
 const lan={
-  landing:[500,412],
+  versions:{rack:3,scaffold:3,ascent:3},
   sloped:['rack','scaffold','stone-g'],
   image:'img/rooms-wide/th-lan-v2.webp', bounds:[0,0,1000,535], foot:[5,2],
-  frontVersion:2, frontAt:'giant-west',
-  layers:['lights-back','lights-near','scaffold','crates','rack','post','lamp',
+  frontVersion:3, frontAt:'giant-west',
+  layers:['ascent','lights-back','lights-near','scaffold','crates','rack','post','lamp',
     ...'abcdefg'.split('').map(c=>'stone-'+c)],
   floors:[
     floor('yard',[[56,283],[113,249],[198,250],[247,233],[801,239],[906,300],[989,351],
@@ -232,6 +231,7 @@ const lan={
   posts:[
     ...[374,434,467,528,561,620].map((x,i)=>box(i?'back-'+x:'lights-back',17,x-6,247,x+6,253)),
     ...[367,431,465,530,564,627].map((x,i)=>box(i?'near-'+x:'lights-near',16,x-6,272,x+6,279)),
+    box('ascent',45,181,241,194,258),
     block('scaffold',96,[[58,300],[110,297],[161,351],[161,362],[134,381],[62,361]]),
     block('crates',49,[[138,396],[171,372],[195,388],[195,402],[172,414],[138,405]]),
     block('rack',60,[[698,315],[870,287],[896,291],[898,310],[895,321],[873,311],[839,311],[699,328]]),
@@ -249,10 +249,10 @@ const lan={
 };
 
 const sawan={
-  landing:[500,412],
+  versions:{pavilion:3},
   sloped:['pavilion'],
   image:'img/rooms-wide/th-sawan.webp', bounds:[0,0,1000,535], foot:[5,2],
-  frontVersion:1, frontAt:'naga-west', layers:['lamps-outer','lamps-inner','lamp-east','pavilion'],
+  frontVersion:3, frontAt:'naga-west', layers:['lamps-outer','lamps-inner','lamp-east','pavilion'],
   floors:[
     floor('court',[[36,401],[105,337],[195,255],[239,248],[248,229],[752,229],
       [791,248],[908,248],[998,308],[998,361],[948,390],[985,438],
@@ -282,9 +282,9 @@ const sawan={
 };
 
 const tarang={
-  landing:[500,412],
+  versions:{'lamp-5':3,'lamp-6':3,'lamp-7':3,'lamp-8':3},
   image:'img/rooms-wide/th-tarang-v2.webp', bounds:[0,0,1000,535], foot:[5,2],
-  frontVersion:2, frontAt:'stair-west',
+  frontVersion:3, frontAt:'stair-west',
   layers:Array.from({length:8},(_,i)=>'lamp-'+(i+1)),
   floors:[
     floor('prison',[[7,407],[222,275],[306,271],[696,271],[799,289],[800,245],
@@ -312,9 +312,8 @@ const tarang={
 };
 
 const krajok={
-  landing:[500,412],
   image:'img/rooms-wide/th-krajok.webp?v=20261018-n1b', bounds:[0,0,1000,535], foot:[5,2],
-  frontVersion:1, frontAt:'guardian-west', layers:['lamp-nw','lamp-ne','lamp-sw','lamp-se'],
+  frontVersion:3, frontAt:'guardian-west', layers:['lamp-nw','lamp-ne','lamp-sw','lamp-se'],
   floors:[
     floor('gallery',[[89,350],[236,226],[340,201],[660,201],[771,218],[912,335],
       [910,410],[810,462],[190,462],[89,409]]),
@@ -347,10 +346,9 @@ const krajok={
 };
 
 const tea={
-  landing:[500,412],
   sloped:['table'],
   image:'img/tea-th-recovery-v2.webp', bounds:[0,0,1000,535], foot:[5,2],
-  frontVersion:2, frontAt:'step-west', layers:['table'], versions:{table:2},
+  frontVersion:3, frontAt:'step-west', layers:['table'], versions:{table:2},
   floors:[
     floor('pavilion',[[35,264],[318,190],[412,165],[532,176],[786,261],[866,256],
       [980,300],[982,364],[852,425],[630,485],[387,474],[165,362],[35,279]]),
