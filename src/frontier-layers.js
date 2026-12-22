@@ -102,6 +102,18 @@ function createFrontierLayers(input) {
       canvas.style.height=h/units+'px';
       canvas.style.transform='translate('+ox/units+'px,'+oy/units+'px)';
     },
+    // Route lights span all depth runs. Keep the maps at their native
+    // resolution and let the compositor scale and blend below the HUD.
+    routeLight(dusk,spill){
+      if(dusk.parentElement===host)return;
+      for(const [canvas,name,z] of [[dusk,'dusk',9998],[spill,'spill',9999]]){
+        canvas.dataset.frontierLayer=name;
+        canvas.style.width=canvas.style.height='100%';
+        canvas.style.zIndex=z;
+        host.append(canvas);
+      }
+      spill.style.mixBlendMode='screen';
+    },
     base:()=>fx(base,2),
     weather:()=>fx(weather,10000),
     caption(name,text,x,y,size,z,paint) {

@@ -32,11 +32,8 @@ const fixtures={
   canteen:[['lamp',0,-39,79]],sala:[['lamp',0,-62,91]],tea:[['lamp',0,-55,89]]
 };
 
-export function visibleLights(view,stations,torch,lantern,zone='th'){
-  const style=profiles[zone];
-  if(!style)return [];
-  const lights=[];
-  function add(kind,x,y,r,base=y,beam=0){
+export function lightAdder(view,lights){
+  return function add(kind,x,y,r,base=y,beam=0){
     // The foot pool of a tall fixture can remain visible after the flame
     // itself has scrolled above the viewport.
     const reach=r*1.55;
@@ -46,7 +43,14 @@ export function visibleLights(view,stations,torch,lantern,zone='th'){
        Math.max(y+down,base+r*.75)<view.y)return;
     const phase=(x*.179+y*.367)%(2*Math.PI);
     lights.push({kind,x,y,r,base,beam,phase});
-  }
+  };
+}
+
+export function visibleLights(view,stations,torch,lantern,zone='th'){
+  const style=profiles[zone];
+  if(!style)return [];
+  const lights=[];
+  const add=lightAdder(view,lights);
   for(const p of TOWN_PROP_SITES){
     if(p.kind==='torch')add('fire',p.x,p.y-p.w*torch*.85,style.torchRadius(p),p.y);
     if(p.kind==='lamp')add(style.lantern,p.x,p.y-p.w*lantern*.73,style.lampRadius,p.y);
@@ -105,7 +109,7 @@ const thLight={
 };
 const profiles={th:thLight,asia:asiaLight};
 
-function mist(ctx,view,time,banks,style){
+export function mist(ctx,view,time,banks,style=front){
   for(let i=0;i<banks.length;i++){
     const [cx,cy,pw,ph]=banks[i];
     if(cx+pw*.7<view.x||cx-pw*.7>view.x+view.w||cy+ph*.65<view.y||cy-ph*.65>view.y+view.h)continue;
@@ -134,7 +138,7 @@ function glow(key){
   c.fillStyle=g;c.fillRect(0,0,96,96);
   return tile;
 }
-function pool(c,key,x,y,w,h,a){
+export function pool(c,key,x,y,w,h,a){
   c.globalAlpha=Math.min(1,a);
   c.drawImage(glow(key),x-w,y-h,2*w,2*h);
 }
@@ -191,10 +195,10 @@ export function paintLightMaps(dusk,spill,m,width,height,lights,hero,h,time,veil
   if(hero)openHeroLight(dusk,spill,hero,h);
 }
 
-export function openHeroLight(dusk,spill,{x,y},h){
-  pool(dusk,'white',x,y-h*.45,h*1.85,h*1.95,1);
+export function openHeroLight(dusk,spill,{x,y},h,amount=1){
+  pool(dusk,'white',x,y-h*.45,h*1.85,h*1.95,amount);
   spill.globalCompositeOperation='destination-out';
-  pool(spill,'white',x,y-h*.52,h*.88,h*1.1,1);
+  pool(spill,'white',x,y-h*.52,h*.88,h*1.1,amount);
 }
 
 // At a fixed camera, sample the flame field at 20 Hz. Always reproject on
@@ -244,6 +248,12 @@ export function castShadow(ctx,lights,x,y,h,draw){
   ctx.restore();
 }
 
+export function heroRim(c,x,y,h,color){
+  c.save();
+  pool(c,color,x,y-h*.51,h*.70,h*.96,.34);
+  c.restore();
+}
+
 export function townLighting(ctx,view,g,time,reduced,torch,lamp,screen=ctx.canvas){
   const style=profiles[g.zone??'th'];
   const t=reduced?0:time;
@@ -254,11 +264,7 @@ export function townLighting(ctx,view,g,time,reduced,torch,lamp,screen=ctx.canva
     shadow:(x,y,h,draw)=>castShadow(ctx,lights,x,y,h,draw),
     // A small cool backlight separates red clothes from lacquer and leaves.
     // The occlusion hint inherits the original silhouette fade.
-    underHero:style.heroRim?(c,x,y,h)=>{
-      c.save();
-      pool(c,style.heroRim,x,y-h*.51,h*.70,h*.96,.34);
-      c.restore();
-    }:null,
+    underHero:style.heroRim?(c,x,y,h)=>heroRim(c,x,y,h,style.heroRim):null,
     underSilhouette(x,y,h){
       ctx.drawImage(glow(colors.shade),x-.7*h,y-1.43*h,1.4*h,1.86*h);
       if(style.silhouette)ctx.drawImage(glow(style.silhouette),x-.57*h,y-1.31*h,1.14*h,1.6*h);

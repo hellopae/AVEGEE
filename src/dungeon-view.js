@@ -9,6 +9,7 @@ import {createRouteFlow} from './route-flow.js?v=20261030-b12-fx';
 import {mapActorHeight,routeCharacterScale} from './character-scale.js';
 import {ROUTE_FOREGROUND,drawRouteForeground} from './route-occlusion.js';
 import {loadRouteScenery,drawRouteTerrain,drawSceneryPiece,compareSceneryDepth,visibleScenery,sceneryOpacity} from './route-scenery.js';
+import {routeLightProfile,routeLighting} from './route-blockout/route-light.js';
 import {junctionLayout,heroSilhouette} from './route-blockout/layout.js';
 import {createFrontierNavigation} from './dungeon-navigation.js';
 import {drawFrontierAmbient,drawFrontierTree,drawFrontierWeather} from './frontier-ambient.js';
@@ -354,6 +355,8 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
   const flow=routeLayout.ambient.flowUrl?createRouteFlow(routeLayout.ambient.flowUrl):null;
   let scenery=null,sceneryFailed=false;
   const masks=routeLayout.actorMasks?.();
+  const profile=(routeId!=='asia:west'||masks)&&routeLightProfile(routeId,globalThis.location?.search);
+  const lighting=profile?routeLighting(routeId,profile,point(0),DUNGEON_START_REACH):null;
   const silhouette=routeLayout.heroCover?heroSilhouette(routeLayout):masks?.silhouette;
   const miniGround=document.createElement('canvas');miniGround.width=180;miniGround.height=110;
   let miniSource=null,miniEpoch=-1;
@@ -581,8 +584,9 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
       paintGround(ctx,mapRect,viewport,dpr);
       ctx.imageSmoothingQuality='low';
     }
+    const light=scenery&&lighting;
     flow?.draw(ctx,{time:t,reduced:reduced.matches,paused:isPaused(),x:cam.x,y:cam.y,w:w.w*cam.scale,h:w.h*cam.scale,width,height});
-    if(isWildernessRoute(routeId))drawFrontierAmbient(ctx,{time:t,reduced:reduced.matches,x:cam.x,y:cam.y,w:w.w*cam.scale,h:w.h*cam.scale,...routeLayout.ambient,routeId,trailProgress,trees:[],part:'base'});
+    if(isWildernessRoute(routeId))drawFrontierAmbient(ctx,{time:t,reduced:reduced.matches,x:cam.x,y:cam.y,w:w.w*cam.scale,h:w.h*cam.scale,...routeLayout.ambient,routeLight:!!light,routeId,trailProgress,trees:[],part:'base'});
     const weights=frontierWeatherWeights(trailProgress);
     const snowStrength=routeId==='asia:west'?weights[1]:routeId==='west:cyberhell'?weights[0]:0;
     if(snowStrength&&weatherEnabled()){
@@ -594,6 +598,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
       ctx.restore();
     }else updateSnowTracks(root,[],t,{active:false});
     const status=dungeonStatus(g);if(!status)return;
+    light?.entry(ctx,cam,viewport);
     drawStartMarker(ctx,routeId,screenPoint,DUNGEON_START_REACH,w,cam,t,reduced.matches);
     // The painted road already communicates forest/waterfall/gorge/cave. Keep
     // the playfield clear of geographic captions and use the footer/minimap for progress.
@@ -608,6 +613,8 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     if(challengeStandeeShown()&&(camp||!BREACH_ART.caveInterior[g.zone])){actors.push({p:camp?.position||captainCave?.position||dungeonGuideAnchor(g),kind:'challenge'});}
     if(merchantShown())actors.push({p:merchantSpot,kind:'merchant'});
     if(bossGuideFollowing(g))actors.push({p:guidePosition,kind:'guide',following:true});
+    const animationTime=reduced.matches?0:t;
+    light?.begin(cam,viewport,hero,actors,animationTime);
     if(scenery){
       for(const piece of visibleScenery(scenery,actors,mapRect,viewport)){
         actors.push({p:[0,piece.depth],kind:'scenery',piece,isForeground:true});
@@ -617,7 +624,6 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     // between zoom levels, draw the art directly and reuse the settled cache
     // as soon as the destination scale is reached.
     const sceneryFx={time:t,reduced:reduced.matches||!settledScale};
-    const animationTime=reduced.matches?0:t;
     const paintActor=(ctx,a)=>{
       if(a.kind==='scenery'){drawSceneryPiece(ctx,a.piece,mapRect,viewport,hero,sceneryFx);return;}
       if(a.kind==='foreground'){drawRouteForeground(ctx,image,a.foreground,mapRect);return;}
@@ -628,7 +634,8 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
         return;
       }
       const h=frontierActorHeight(a.kind,cam.scale,routeId);
-      if(!a.overlay){
+      if(!a.overlay&&light)light.shadow(ctx,cam,a.p,h,a.kind==='yama');
+      else if(!a.overlay){
         ctx.fillStyle='rgba(10,8,14,.28)';ctx.beginPath();ctx.ellipse(p[0],p[1]-h*.025,h*.22,h*.065,0,0,Math.PI*2);ctx.fill();
       }
       if(a.kind==='guide'){
@@ -718,7 +725,8 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
       ctx.imageSmoothingQuality='low';
     }
     const weather=layers?layers.weather():ctx;
-    if(isWildernessRoute(routeId))drawFrontierAmbient(weather,{time:t,reduced:reduced.matches,x:cam.x,y:cam.y,w:w.w*cam.scale,h:w.h*cam.scale,...routeLayout.ambient,routeId,trailProgress,paused:isPaused(),trees:[],part:'weather'});   // E7: snow / rain / mist over the buildings, trees and people
+    light?.finish(weather,layers,cam,animationTime);
+    if(isWildernessRoute(routeId))drawFrontierAmbient(weather,{time:t,reduced:reduced.matches,x:cam.x,y:cam.y,w:w.w*cam.scale,h:w.h*cam.scale,...routeLayout.ambient,routeLight:!!light,routeId,trailProgress,paused:isPaused(),trees:[],part:'weather'});   // E7: snow / rain / mist over the buildings, trees and people
     drawFrontierWeather(weather,{routeId,trailProgress,time:t,paused:enhanced?isPaused():g.paused,reduced:reduced.matches,x:cam.x,y:cam.y,w:w.w*cam.scale,h:w.h*cam.scale});
     mc.clearRect(0,0,180,110);
     if(source&&(source!==miniSource||epoch!==miniEpoch)){
