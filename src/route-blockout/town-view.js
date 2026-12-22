@@ -150,8 +150,8 @@ function makeView(ctx){
         mean*=255/(ROWS*COLS);
       }
     }
-    cover[0][0]=mean>=150?full:[];
-    cover[0][1]=mean>=128?full:[];
+    cover[0][0]=mean>=112?full:[];
+    cover[0][1]=mean>=92?full:[];
     return fade([0,0],time);
   }
   return {sprites,sprite,depth,clip,silhouette};
