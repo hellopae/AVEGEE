@@ -30,6 +30,7 @@ import { t as tr } from './i18n.js';
 import { drawStandee, drawHeroWalk, drawActorWalk, mobStandFace } from './art.js';
 import { walkDirection } from './walk-direction.js';
 import { walkStridePx, walkSlices, walkDrawDistance, WALK_GRACE_MS } from './walk-motion.js';
+import { courtyardLight, lightActor } from './route-blockout/courtyard-light.js';
 import { courtyardView, clearStand, placeSentries } from './route-blockout/courtyard-view.js';
 import { courtyardBlockout, frontierWalkable, frontierPath, frontierSegmentClear, frontierSnap, liveBlockers } from './frontier-navigation.js';
 import { FRONTIER_COURTYARD_ART, FRONTIER_COURTYARD_SIZE } from './frontier-courtyard-art.js';
@@ -149,6 +150,8 @@ export function makeFrontierWalk(cv, g, opts) {
   const { bg, kinds, wave, alive, fab, nira, challenge, guide } = opts;
   const blockout=g.zone==='th'&&courtyardBlockout;
   const view=blockout?courtyardView(loadImg(blockout.atlas)):null;
+  const lighting=blockout&&new URLSearchParams(globalThis.location?.search).get('light')==='1'
+    ?courtyardLight(blockout):null;
   const invasion = breachApproachActors(g.zone, opts.invasionKey);
   const sess = frontierSession(invasion.length ? `${g.zone}:${opts.invasionKey}` : g.zone);
   if (invasion.length) sess.enemies = invasion;
@@ -340,7 +343,7 @@ export function makeFrontierWalk(cv, g, opts) {
     const bw = Math.max(64, Math.round((rect.width || cv.clientWidth || 640) * dpr));
     const bh = Math.max(64, Math.round((rect.height || cv.clientHeight || 420) * dpr));
     inputWidth=bw;inputHeight=bh;
-    if(courtyard&&cv.parentElement)layers=syncFrontierLayers(cv,dpr,layers);
+    if(courtyard&&cv.parentElement)layers=syncFrontierLayers(cv,dpr,layers,!!lighting);
     if(layers){
       if(cv.width!==1)cv.width=1;
       if(cv.height!==1)cv.height=1;
@@ -408,16 +411,25 @@ export function makeFrontierWalk(cv, g, opts) {
     const weather = { zone: g.zone, time: t, reduced: !!reducedMotion?.matches, x: box.ox, y: box.oy, w: box.w, h: box.h };
     const U = unit();
     const reduced = !!reducedMotion?.matches, r = FRONTIER_EXIT_TRIGGER;
+    const light=loaded&&lighting;
+    if(light)light.draw(base,box,t,reduced);
     const markerScale=layers?Math.min(1,dpr)/dpr:1;
     base.setTransform(1,0,0,1,0,0);
     for (const {point:[x,y], dir, status} of exits) {
       drawExitMarker(base, px(x)*markerScale, py(y)*markerScale, {rx:r*box.w*markerScale, ry:r*box.h*markerScale, dir, u:U*markerScale, t, alpha:status().open ? .9 : .45, reduced});
     }
     const acts = [];
-    const actor=(x,y,h,paint,overlay=false)=>{
-      const draw=view&&!overlay?view.clip(x,y,h,paint,box,!!layers):paint;
+    // Keep selection rings and hypnosis lines out of the sprite tint.
+    const actor=(x,y,h,paint,{overlay=false,details}={})=>{
+      const fire=light&&!overlay&&light.at(x,y);
+      const sprite=fire||details?c=>{
+        paint(c);
+        if(fire)lightActor(c,px(x),py(y),h,fire,t,reduced);
+        if(details)details(c);
+      }:paint;
+      const draw=view&&!overlay?view.clip(x,y,h,sprite,box,!!layers,!!fire):sprite;
       acts.push({y,bounds:layers?frontierSpriteBounds(px(x),py(y),h):null,
-        smoothing:false,isolated:draw!==paint,paint:draw});
+        smoothing:false,isolated:draw!==sprite,paint:draw});
     };
     if (bgRec.ok) {
       const scaleX = box.w / artWidth, scaleY = box.h / artHeight;
@@ -441,7 +453,6 @@ export function makeFrontierWalk(cv, g, opts) {
       const h=U*(en.boss?BOSS_H:MOB_H);
       actor(pose.x,pose.y,h,ctx=>{
         const x = px(pose.x), y = py(pose.y);
-        const inReach = en.id === nearId;
         const kd = MOB.kinds[en.kindIdx] || MOB;
         const key = en.art || kd.img, stride = enemySteps.get(en);
         const face = pose.face ?? stride?.face ?? (en.x < P.x ? 1 : -1);
@@ -450,17 +461,19 @@ export function makeFrontierWalk(cv, g, opts) {
         const distance = pose.face ? t * .05 : stride?.distance || 0;
         if (!(moving && drawActorWalk(ctx, key, x, y, h, distance, face, stride?.direction)))
           drawStandee(ctx, key, x, y, h, t, '👹', mobStandFace(key, face, g.zone), moving);
+      },{details:ctx=>{
+        const x=px(pose.x),y=py(pose.y);
         if(en.hypno){
           ctx.save();ctx.strokeStyle='#a1ffe1';ctx.globalAlpha=.7;ctx.lineWidth=2;
           {const hh=U*(en.boss?BOSS_H:MOB_H);for(let k=0;k<7;k++){const sy=y-hh+(k/7+(t%700)/4900)*hh;ctx.beginPath();ctx.moveTo(x-U*(en.boss?.035:.024),sy);ctx.lineTo(x+U*(en.boss?.035:.024),sy);ctx.stroke();}}   // FB3-L4: the controlled reapers of a signal event get the lines at their own height
           ctx.restore();
         }
-        if (inReach) {
+        if (en.id === nearId) {
           ctx.strokeStyle = `rgba(255,205,120,${0.55 + 0.35 * Math.sin(t / 260)})`;
           ctx.lineWidth = 2.5;
           ctx.beginPath(); ctx.ellipse(x, y, U * 0.05, U * 0.02, 0, 0, 7); ctx.stroke();
         }
-      });
+      }});
     }
     if(guideBoss)actor(guideBoss.x,guideBoss.y,U*BOSS_H,ctx=>drawStandee(ctx,'zone-boss',px(guideBoss.x),py(guideBoss.y),U*BOSS_H,t,'👑',1,false,g.zone));
     if(releasedBoss)actor(releasedBoss.x,releasedBoss.y,U*BOSS_H,ctx=>{
@@ -484,12 +497,13 @@ export function makeFrontierWalk(cv, g, opts) {
       ctx.globalAlpha=alpha;
       paintHero(ctx,false);
       ctx.restore();
-    },true);
+    },{overlay:true});
     if(layers)layers.depth(acts,{x:box.ox,y:box.oy,w:box.w,h:box.h});
     else acts.forEach(o=>o.paint(ctx));
     // Q5 / E7: atmosphere and weather cover the actors, under the captions and HUD.
     {
       const ctx=layers?layers.weather():base;
+      if(light)light.draw(ctx,box,t,reduced,true);
       if(bgRec.ok&&courtyard)drawFrontierAtmosphere(ctx,g.zone,box,t,reduced);
       if(bgRec.ok)drawFrontierBiome(ctx, weather);
       if(bgRec.ok)drawFrontierPostWeather(ctx, weather);

@@ -8,8 +8,9 @@ export function frontierSpriteBounds(x,y,h) {
 const overlaps=([left,top,right,bottom],w,h)=>right>0&&bottom>0&&left<w&&top<h;
 const same=(a,b)=>a?.length===b.length&&a.every((value,i)=>value===b[i]);
 
-export function syncFrontierLayers(input,dpr,layers) {
-  if(dpr>1)return layers??createFrontierLayers(input);
+export function syncFrontierLayers(input,dpr,layers,lit=false) {
+  // Lit sprites need individual surfaces for source-atop even at 1x.
+  if(dpr>1||lit)return layers??createFrontierLayers(input);
   layers?.destroy();
   return null;
 }

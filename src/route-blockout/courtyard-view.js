@@ -36,19 +36,19 @@ export function courtyardView(atlas){
     const strips=stripPiece(whole,p.stripDepth,p.w,rows);
     return {...whole,strips,minDepth:Math.min(...strips.map(s=>s.depth)),runs:new Map()};
   });
-  // The old cutouts are part of the static paint. At high DPR we can
+  // The old cutouts are part of the static paint. On split canvases we can
   // erase directly on an isolated sprite layer. The single-canvas path
   // uses a private buffer so it never erases the ground or other actors.
   const buffers=new Map();
-  function clip(x,y,h,paint,box,isolated=false){
+  function clip(x,y,h,paint,box,isolated=false,lit=false){
     const [l,t,r,b]=frontierSpriteBounds(box.ox+x*box.w,box.oy+y*box.h,h);
     const sx=box.w/cols,sy=box.h/rows;
-    if(!atlas.ok)return paint;
-    const cuts=masks.filter(p=>compareSceneryDepth(y,p.depth,false,true)<0&&
+    const cuts=!atlas.ok?[]:masks.filter(p=>compareSceneryDepth(y,p.depth,false,true)<0&&
       box.ox+p.x*sx<r&&box.ox+(p.x+p.w)*sx>l&&box.oy+p.y*sy<b&&box.oy+(p.y+p.h)*sy>t);
-    if(!cuts.length)return paint;
+    if(!cuts.length&&!lit)return paint;
     const draw=c=>{
       paint(c);
+      if(!cuts.length)return;
       c.globalCompositeOperation='destination-out';
       for(const mask of cuts){
         const runs=mask.strips?railRuns(mask,[y]):[mask];

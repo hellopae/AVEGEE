@@ -1,0 +1,123 @@
+import {LossMap} from '../gpu-budget.js';
+import {drawLocalLight} from '../scene-style.js';
+import {drawAsiaSunRays} from '../sun-shafts.js';
+import {drawFogBank,FOG_FX} from '../zone3-fog.js';
+
+// All positions and radii are in the native BP3 projection, before camera and DPR.
+const FIRE=.81, WARMTH=.26, SHADOW=.54, SHAFT=.96;
+const rearMist={...FOG_FX,peak:.14,layers:{high:2,performance:1}};
+const nearMist={...FOG_FX,peak:.22,layers:{high:2,performance:2}};
+const rear=[[408,260,670,142],[855,326,840,118],[1300,258,650,155],[595,564,790,112]];
+const near=[[1180,650,610,136],[436,761,785,134],[1088,767,758,152],
+  [356,891,900,178],[1324,898,865,195]];
+
+export function courtyardFires(blockout) {
+  return blockout.layers.filter(p=>/^(inner|outer)-|-(lamp|fire|altar)$/.test(p.id))
+    .map(({id,x,y,w,depth},i)=>({
+      id,x:x+(w-1)/2,y:depth,flame:y+9+w*.16,radius:92+w*1.45,phase:i*2.4
+    }));
+}
+
+export function firePower(fire,time,reduced) {
+  if(reduced)return FIRE;
+  const p=fire.phase;
+  return Math.min(1,FIRE*(1+.13*Math.sin(time/(174+p)+p)+.08*Math.sin(time/(69+p)+2*p)));
+}
+
+export function nearestFire(fires,x,y) {
+  let best=null,d2=Infinity,second=Infinity;
+  for(const fire of fires){
+    const dx=x-fire.x,dy=y-fire.y,d=dx*dx+dy*dy;
+    if(d<d2){second=d2;d2=d;best=fire;}
+    else if(d<second)second=d;
+  }
+  if(!best||d2>=best.radius**2)return null;
+  const a=1-d2/best.radius**2;
+  // Fade the directional component where two lamps are equally close.
+  const distance=Math.sqrt(d2),direction=Math.min(1,(Math.sqrt(second)-distance)/20);
+  return {fire:best,dx:x-best.x,dy:y-best.y,distance,direction,weight:a*a};
+}
+
+function mist(ctx,banks,style,t,front){
+  banks.forEach(([x,cy,pw,ph],i)=>{
+    const cx=x+Math.sin(i*2+t*(front ? .10 : .065))*(front?62:46);
+    drawFogBank(ctx,{cx,cy,pw,ph,i,j:front?1:0,dens:.85,t},style);
+  });
+}
+
+// Only called on a cleared single-actor surface, before the BP3 cutouts.
+// Fade out above the contact shadow. Source-atop preserves even partial alpha.
+export function lightActor(ctx,x,y,h,{dx,dy,distance,direction,weight,fire},time,reduced){
+  const power=weight*firePower(fire,time,reduced);
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.scale(h,h);
+  ctx.globalCompositeOperation='source-atop';
+  ctx.globalAlpha=WARMTH*power;
+  const side=-.25*direction*dx/Math.max(1,distance);
+  const warmth=ctx.createRadialGradient(side,-.71,0,side,-.71,.59);
+  warmth.addColorStop(0,'#ffbd53');
+  warmth.addColorStop(.52,'rgba(255,144,37,.62)');
+  warmth.addColorStop(1,'rgba(255,112,24,0)');
+  ctx.fillStyle=warmth;
+  ctx.fillRect(-1.25,-1.65,2.5,1.51);
+
+  // Project only the cast shadow onto the foreshortened paving.
+  ctx.globalCompositeOperation='destination-over';
+  ctx.globalAlpha=SHADOW*power*direction;
+  ctx.scale(1,.48);
+  ctx.rotate(Math.atan2(dy,dx));
+  ctx.translate(.25,0);
+  ctx.scale(.44,.22);
+  const shade=ctx.createRadialGradient(0,0,0,0,0,1);
+  shade.addColorStop(0,'#160a19');
+  shade.addColorStop(1,'rgba(12,5,17,0)');
+  ctx.fillStyle=shade;
+  ctx.fillRect(-1,-1,2,2);
+  ctx.restore();
+}
+
+// Bake the flame halo and two concentric pools with the shared th glow.
+// Opposite posts of each size share a texture. Only opacity changes per frame.
+function fireSprite(cache,f){
+  const lift=(f.y-f.flame)/f.radius;
+  if(!cache.has(lift)){
+    const tile=document.createElement('canvas');
+    tile.width=160;tile.height=144;
+    const c=tile.getContext('2d');
+    c.translate(80,96);
+    drawLocalLight(c,'th',0,-80*lift,42,0,true);
+    c.scale(1,.56);
+    drawLocalLight(c,'th',0,0,80,0,true);
+    drawLocalLight(c,'th',0,0,53,0,true);
+    cache.set(lift,tile);
+  }
+  return cache.get(lift);
+}
+
+export function courtyardLight(blockout){
+  const [,,cols,rows]=blockout.bounds;
+  const fires=courtyardFires(blockout),cache=new LossMap();
+  const arch=blockout.layers.find(p=>p.id==='arch');
+  const centre=arch.x+arch.w/2;
+  function draw(ctx,box,time,reduced,front=false){
+    const t=reduced?0:time/1000;
+    ctx.save();
+    ctx.imageSmoothingEnabled=true;
+    ctx.translate(box.ox,box.oy);
+    ctx.scale(box.w/cols,box.h/rows);
+    if(front){
+      mist(ctx,near,nearMist,t,true);
+    }else{
+      mist(ctx,rear,rearMist,t,false);
+      drawAsiaSunRays(ctx,{x:centre-96,y:arch.y+46,w:171,h:357},time,{strength:SHAFT,reduced});
+      for(const f of fires){
+        const r=f.radius;
+        ctx.globalAlpha=firePower(f,time,reduced);
+        ctx.drawImage(fireSprite(cache,f),f.x-r,f.y-1.2*r,2*r,1.8*r);
+      }
+    }
+    ctx.restore();
+  }
+  return {draw,at:(x,y)=>nearestFire(fires,x*cols,y*rows)};
+}
