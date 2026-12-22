@@ -12,10 +12,15 @@ export function heldPicture(image) {
   if (copy) return copy;
   if (copy === undefined) {
     held.set(image, null);
-    createImageBitmap(image).then(made => { if (held.get(image) === null) held.set(image, made); else made.close?.(); }, () => held.delete(image));
+    // from the file's bytes, not from the element: the browser then decodes away from the main thread (from an <img> it decodes on the spot, ~26 ms a sheet)
+    bytesOf(image).then(source => createImageBitmap(source))
+      .then(made => { if (held.get(image) === null) held.set(image, made); else made.close?.(); }, () => held.delete(image));
   }
   return image;
 }
+const bytesOf = image => typeof fetch === 'function'
+  ? fetch(image.currentSrc || image.src).then(response => response.ok ? response.blob() : image, () => image)
+  : Promise.resolve(image);
 export function releaseHeldPictures() {
   for (const copy of held.values()) copy?.close?.();
   held.clear();

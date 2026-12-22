@@ -57,7 +57,8 @@ function loadSheet(style, weapon) {
 }
 export function prepareCastFire(style, weapon = null) {
   style = castFireStyle(style);
-  loadSheet(style, weapon);
+  const sheet = loadSheet(style, weapon);
+  if (sheet.ok) heldPicture(sheet.im);   // FB6 BA2: ready before the cast, not decoded at it
   if (!metaState && typeof fetch === 'function') {
     metaState = 1;
     fetch(CAST_FIRE_JSON).then(r => r.ok ? r.json() : Promise.reject(new Error(String(r.status)))).then(j => { meta = j; metaState = 2; }, () => { metaState = -1; });

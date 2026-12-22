@@ -34,13 +34,21 @@ function measure(img) {
   return new Promise(resolve => {
     const run = () => {
       if (boxes.has(src)) return resolve(boxes.get(src));
+      const size = scanSize(img.naturalWidth, img.naturalHeight);
+      // a large picture: let the browser decode and shrink it away from the main thread, then read the small copy
+      if (size.w < img.naturalWidth && typeof createImageBitmap === 'function' && typeof fetch === 'function') {
+        fetch(src).then(r => r.blob()).then(blob => createImageBitmap(blob, { resizeWidth:size.w, resizeHeight:size.h }))
+          .then(copy => { scan(copy, size); copy.close?.(); }, () => scan(img, size));
+      } else scan(img, size);
+    };
+    const scan = (picture, size) => {
+      if (boxes.has(src)) return resolve(boxes.get(src));
       let box = null;
       try {
         const c = document.createElement('canvas');
-        const size = scanSize(img.naturalWidth, img.naturalHeight);
         c.width = size.w; c.height = size.h;
         const x = c.getContext('2d', { willReadFrequently: true });
-        x.drawImage(img, 0, 0, size.w, size.h);
+        x.drawImage(picture, 0, 0, size.w, size.h);
         const d = x.getImageData(0, 0, c.width, c.height).data;
         let t = c.height, b = -1, l = c.width, r = -1;
         for (let yy = 0; yy < c.height; yy++) for (let xx = 0; xx < c.width; xx++) {
