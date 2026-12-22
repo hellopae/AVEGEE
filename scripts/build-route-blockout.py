@@ -21,14 +21,14 @@ def read_scene(courtyard=False, route="th:asia"):
             const {bounds,foot,backdrop}=asiaWest;
             const {tiles,layers}=BORDER23_LAYOUT.scenery;
             // Existing tree and stone alpha also counts towards the silhouette.
-            const retained=layers.filter(p=>p.x<bounds[2]*3&&
+            const retained=layers.filter(p=>
                 !backdrop.some(id=>p.src.endsWith('/'+id+'.webp'))).map(p=>({
                 src:p.src,x:Math.round(p.x/3),y:Math.round(p.y/3),
                 w:Math.round(p.w/3),h:Math.round(p.h/3),depth:p.depth/3,
                 stripDepth:p.stripDepth&&{unit:p.stripDepth.unit/3,depths:p.stripDepth.depths.map(d=>d/3)}
             }));
             console.log(JSON.stringify({route:'asia:west',foot,tiles,
-                patches:[{name:'west',bounds,backdrop,retained,...mesh(asiaWest)}]}));
+                patches:[{name:'asia-west',bounds,backdrop,retained,...mesh(asiaWest)}]}));
         """]))
 
     if courtyard:
@@ -294,7 +294,7 @@ def bake(scene):
         dest = DEST / ("bp1" if name == "bp1" else
                        "bp2a" if name in ("gate", "west", "pool", "north") else "bp2b")
         if border23:
-            dest = DEST / "b23a"
+            dest = DEST / "b23"
         if courtyard:
             dest = Path(scene["tiles"][0]["src"]).parent
         dest.mkdir(exist_ok=True)

@@ -677,7 +677,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
       for(const a of actors){
         if(a.isForeground||a.overlay)continue;
         const h=frontierActorHeight(a.kind,cam.scale,routeId)*(a.enemy?.boss?1.75:1.15);
-        a.clipped=masks.clip(a.p,h,c=>paintActor(c,a),mapRect,!!layers,slot++);
+        a.clipped=masks.clip(a.p,h,c=>paintActor(c,a),mapRect,!!layers,slot++,viewport);
       }
     }
     if(layers){
