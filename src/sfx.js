@@ -315,6 +315,7 @@ export function crewVoiceGroup(actor) {
   if (actor.summonKey) return HELPER_VOICE[actor.summonKey] || null;
   const kind = actor.kind || actor.k;
   if (kind === 'nira' || (kind === 'boon' && actor.homeZone === 'west')) return 'female';
+  if (kind === 'guard' && actor.homeZone === 'asia') return 'male';   // FB6 BA5: Guan Yu is a man, not a giant (owner 23 Dec)
   if (kind === 'taan' || kind === 'guard') return 'giant';
   // Dam in every branch, Sybil (the west's Kan) and the guests: Yomathat, Musashi, HOME-67
   if (kind === 'dam' || kind === 'guide' || (kind === 'kan' && actor.homeZone === 'west')) return 'male';
@@ -323,8 +324,8 @@ export function crewVoiceGroup(actor) {
 /** bosses who speak: by picture; the three who share the 'zone-boss' picture name (Yomathat, Lian Gang, Severin) by the move only they have. Beasts, robots and small demons keep their growls. */
 const FOE_VOICE = Object.freeze([
   ['female', /(^|\/)(boss-tester-west|col-s5)(\.|$)/],                                                        // Eirlin's test, Medusa (arena bout 5)
-  ['male', /(^|\/)(char-musashi-asia|boss-wukong-asia|boss-khunphaen-th|boss-frontier-west(-signal)?)(\.|$)/],   // ... Valdric
-  ['giant', /(^|\/)(boss-frontier-(th|asia)(-signal)?|boss-akura-asia|boss-hanuman-th|boss-guanyu-asia|boss-ryujin-asia)(\.|$)/],   // Tanthasura, Akura ...
+  ['male', /(^|\/)(char-musashi-asia|boss-wukong-asia|boss-khunphaen-th|boss-guanyu-asia|boss-frontier-west(-signal)?)(\.|$)/],   // ... Valdric
+  ['giant', /(^|\/)(boss-frontier-(th|asia)(-signal)?|boss-akura-asia|boss-hanuman-th|boss-ryujin-asia)(\.|$)/],   // Tanthasura, Akura ...
 ]);
 const SPEAKING_MOVES = new Set(['blazeBlade', 'sealedWeight', 'blueFlameClose']);
 export function foeVoiceGroup(foe, zone) {

@@ -57,3 +57,15 @@ test('BA2: the sound of a blow is booked ahead on the audio clock, not played by
 test('BA2: new modules are in the import map with a tag', () => {
   for (const m of ['battle-reveal', 'battle-bitmaps']) assert.match(index, new RegExp(`"\\./src/${m}\\.js": "\\./src/${m}\\.js\\?v=20261223-fb6t2"`));
 });
+
+test('BA5: Guan Yu shouts with a man\'s voice as a foe and as the East\'s guard; no monster cue', async () => {
+  const S = await import('../src/sfx.js');
+  assert.equal(S.foeVoiceGroup({ sp:'boss-guanyu-asia', boss:true }, 'asia'), 'male');
+  assert.equal(S.foeVoiceGroup({ sp:'crew-guard' }, 'asia'), 'male');
+  assert.equal(S.foeVoiceGroup({ sp:'crew-guard-asia' }, 'th'), 'male');
+  assert.equal(S.crewVoiceGroup({ k:'guard', homeZone:'asia' }), 'male');
+  assert.equal(S.crewVoiceGroup({ kind:'guard', k:'guard', homeZone:'asia' }), 'male');
+  assert.equal(S.crewVoiceGroup({ k:'guard', homeZone:'th' }), 'giant', 'Kumphan is a giant');
+  // a voice group means the growl family (foeSoundGroup) is never asked for
+  assert.ok(ui.includes('if (voice) playCrewVoice(kind, voice, getLang()); else playFoeSfx(kind, foeSoundGroup(foe));'));
+});
