@@ -5,10 +5,12 @@ import {TH_ATMOS_LAMPS} from '../scene-atmosphere.js';
 
 export const townLightEnabled=new URLSearchParams(globalThis.location?.search).get('light')!=='0';
 
-// World units. The terrain already carries the ground grade. Multiply both
-// scenery and actors, opening the dusk towards white near a source. A second
-// small transparent surface carries only the coloured spill and shafts.
-const DUSK='#b6b3c9', GLOW=.17, SCALE=8;
+// World units. The terrain already carries the ground grade. A thin violet
+// veil dims both scenery and actors and is opened near each source. It is a
+// plain source-over layer: a full-screen 'multiply' has to copy the canvas
+// back on the GPU and dropped frames on Retina. A second small transparent
+// surface carries only the coloured spill and shafts.
+const DUSK='rgba(4,1,26,.3)', GLOW=.22, SCALE=8;
 const colors={fire:'255,149,42',lamp:'255,186,66',gate:'255,202,84',
   lava:'255,77,12',river:'169,71,255',ice:'66,187,255',shade:'12,6,23'};
 const lava=[
@@ -139,8 +141,8 @@ function paint(dusk,spill,m,width,height,lights,hero,h,time){
   for(const c of [dusk,spill]){
     c.imageSmoothingEnabled=false;
     c.resetTransform();c.globalAlpha=1;c.globalCompositeOperation='source-over';
-    if(c===dusk){c.fillStyle=DUSK;c.fillRect(0,0,w,rows);}
-    else c.clearRect(0,0,w,rows);
+    c.clearRect(0,0,w,rows);
+    if(c===dusk){c.fillStyle=DUSK;c.fillRect(0,0,w,rows);c.globalCompositeOperation='destination-out';}
     c.setTransform(m.a*w/width,0,0,m.d*rows/height,m.e*w/width,m.f*rows/height);
   }
   for(const f of lights){
@@ -185,8 +187,8 @@ function finish(ctx,lights,hero,h,time,view,screen){
     ctx.beginPath();ctx.rect(view.x,view.y,view.w,view.h);ctx.clip();
   }
   ctx.resetTransform();ctx.imageSmoothingEnabled=true;
-  ctx.globalCompositeOperation='multiply';ctx.drawImage(dusk,0,0,width,height);
-  ctx.globalCompositeOperation='lighter';ctx.drawImage(spill,0,0,width,height);
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.drawImage(dusk,0,0,width,height);
+  ctx.globalCompositeOperation='screen';ctx.drawImage(spill,0,0,width,height);
   ctx.restore();
   mist(ctx,view,time,frontBanks,front);
 }

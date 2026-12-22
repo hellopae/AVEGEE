@@ -92,8 +92,8 @@ test('LT2: reduced motion freezes all layers, graphics mode thins fog, GPU reset
     assert.deepEqual(a.filter(([, ,im])=>im.width!==96),cached);
     assert.ok(!cached.some(([, ,im])=>im.width===96));
     assert.notDeepEqual(a,draw(3200,false));
-    const tile=(calls,op)=>calls.find(([mode])=>mode===op)[2];
-    const dusk=tile(a,'multiply');
+    const tile=(calls,op)=>calls.find(([mode, ,im])=>mode===op&&im.width===180)[2];
+    const dusk=tile(a,'source-over');
     assert.deepEqual([dusk.width,dusk.height],[180,113]);
     setGraphicsMode('performance');
     const puffs=calls=>calls.filter(([, ,im])=>im.width===320).length;
@@ -101,7 +101,7 @@ test('LT2: reduced motion freezes all layers, graphics mode thins fog, GPU reset
     assert.equal(puffs(draw(800))*2,puffs(a));
     assert.deepEqual(resetAfterGpuLoss().failed,[]);
     const b=draw(800);
-    for(const op of ['multiply','lighter'])assert.notEqual(tile(a,op),tile(b,op));
+    for(const op of ['source-over','screen'])assert.notEqual(tile(a,op),tile(b,op));
   }finally{
     setGraphicsMode(mode);
     if(old===undefined)delete globalThis.document;else globalThis.document=old;
