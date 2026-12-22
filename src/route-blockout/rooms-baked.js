@@ -9,7 +9,7 @@ export const roomFloors = {
       "img/rooms-wide/th-krata-forge-v4.webp": 380,
       "img/rooms-wide/th-krata-shed-v4.webp": 402
     },
-    "front": "img/rooms-wide/th-krata-front-v4.webp",
+    "front": "img/rooms-wide/th-krata-front-v5.webp",
     "frontDepth": 448,
     "step": 535,
     "bands": [
@@ -36,7 +36,7 @@ export const roomFloors = {
     "height": 468,
     "depth": {
       "img/rooms-wide/th-canteen-landing-v3.webp": 339,
-      "img/rooms-wide/th-canteen-kitchen-v1.webp": 180,
+      "img/rooms-wide/th-canteen-kitchen-v5.webp": 180,
       "img/rooms-wide/th-canteen-shelf-v1.webp": 266,
       "img/rooms-wide/th-canteen-counter-1-v1.webp": 210,
       "img/rooms-wide/th-canteen-counter-2-v1.webp": 226,
@@ -59,7 +59,7 @@ export const roomFloors = {
       "img/rooms-wide/th-dab-braziers-v1.webp": 270,
       "img/rooms-wide/th-dab-dummy-v4.webp": 327
     },
-    "front": "img/rooms-wide/th-dab-front-v4.webp",
+    "front": "img/rooms-wide/th-dab-front-v5.webp",
     "frontDepth": 504,
     "step": 535,
     "bands": [
@@ -90,7 +90,7 @@ export const roomFloors = {
       "img/rooms-wide/th-lokan-ice-large-v4.webp": 318,
       "img/rooms-wide/th-lokan-fire-near-v3.webp": 339
     },
-    "front": "img/rooms-wide/th-lokan-front-v4.webp",
+    "front": "img/rooms-wide/th-lokan-front-v5.webp",
     "frontDepth": 489,
     "step": 535,
     "bands": [
@@ -578,7 +578,7 @@ export const roomFloors = {
       "img/rooms-wide/th-krajok-lamp-sw-v1.webp": 350,
       "img/rooms-wide/th-krajok-lamp-se-v1.webp": 315
     },
-    "front": "img/rooms-wide/th-krajok-front-v4.webp",
+    "front": "img/rooms-wide/th-krajok-front-v5.webp",
     "frontDepth": 501,
     "step": 535,
     "bands": [
@@ -610,7 +610,7 @@ export const roomFloors = {
     "depth": {
       "img/rooms-wide/th-tea-table-v2.webp": 283
     },
-    "front": "img/rooms-wide/th-tea-front-v4.webp",
+    "front": "img/rooms-wide/th-tea-front-v5.webp",
     "frontDepth": 522,
     "step": 535,
     "bands": [

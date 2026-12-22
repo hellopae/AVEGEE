@@ -1,4 +1,5 @@
 // Asia → West. Deck units are three source pixels.
+import {westTips,westRims,westCaps,westProfiles,westOpenings} from './rail-profiles.js';
 import {floor,rail} from './parts.js';
 
 const roadBack=[[268,164],[302,185],[341,190],[368,196],[390,204],[416,228],[423,234],[429,254],
@@ -63,6 +64,7 @@ function roof(id,depth,outline){
 const balusters=(name,points,w,h)=>points.map(([x,y],i)=>post(name+'-'+(i+1),x,y,w,h));
 
 export const asiaWest={
+  tips:westTips,rims:westRims,caps:westCaps,profiles:westProfiles,openings:westOpenings,
   bounds:[0,0,1672,941],foot:[6,3],
   // Keep V5 masonry below actors. The three firs are behind their respective
   // rails, so include them in the same paint pass to preserve overlapping tips.

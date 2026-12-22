@@ -69,13 +69,13 @@ export function roomFlames(plan){
   // Native nonempty bounds (right and bottom exclusive). Restrict the
   // cache to the painted part, particularly for the small freestanding cups.
   const bounds={
-    'img/rooms-wide/th-krata-front-v4.webp':[0,478,1716,916],
+    'img/rooms-wide/th-krata-front-v5.webp':[0,478,1716,916],
     'img/rooms-wide/th-krata-forge-v4.webp':[1239,436,1457,655],
     'img/rooms-wide/th-sala-front-v4.webp':[0,618,1716,878],
-    'img/rooms-wide/th-canteen-kitchen-v1.webp':[427,0,1664,582],
+    'img/rooms-wide/th-canteen-kitchen-v5.webp':[427,0,1664,582],
     'img/rooms-wide/th-dab-braziers-v1.webp':[739,389,975,467],
-    'img/rooms-wide/th-dab-front-v4.webp':[0,591,1716,917],
-    'img/rooms-wide/th-lokan-front-v4.webp':[31,494,1691,831],
+    'img/rooms-wide/th-dab-front-v5.webp':[0,591,1716,917],
+    'img/rooms-wide/th-lokan-front-v5.webp':[31,494,1691,831],
     'img/rooms-wide/th-lokan-fire-back-v3.webp':[1135,422,1172,489],
     'img/rooms-wide/th-lokan-fire-near-v3.webp':[1156,494,1203,585],
     'img/rooms-wide/th-ngiw-fires-v1.webp':[622,352,1105,436],
@@ -84,7 +84,7 @@ export function roomFlames(plan){
     'img/rooms-wide/th-krajok-lamp-ne-v1.webp':[1298,352,1327,406],
     'img/rooms-wide/th-krajok-lamp-sw-v1.webp':[190,549,219,603],
     'img/rooms-wide/th-krajok-lamp-se-v1.webp':[1500,489,1530,543],
-    'img/rooms-wide/th-krajok-front-v4.webp':[0,562,1717,859],
+    'img/rooms-wide/th-krajok-front-v5.webp':[0,562,1717,859],
   };
   return {
     backdrop(ctx,box,sheet){
