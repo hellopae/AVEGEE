@@ -30,7 +30,9 @@ import { t as tr } from './i18n.js';
 import { drawStandee, drawHeroWalk, drawActorWalk, mobStandFace } from './art.js';
 import { walkDirection } from './walk-direction.js';
 import { walkStridePx, walkSlices, walkDrawDistance, WALK_GRACE_MS } from './walk-motion.js';
-import { frontierWalkable, frontierPath, frontierSegmentClear, frontierSnap, liveBlockers } from './frontier-navigation.js';
+import { courtyardLight, lightActor } from './route-blockout/courtyard-light.js';
+import { courtyardView, clearStand, placeSentries } from './route-blockout/courtyard-view.js';
+import { courtyardBlockout, frontierWalkable, frontierPath, frontierSegmentClear, frontierSnap, liveBlockers } from './frontier-navigation.js';
 import { FRONTIER_COURTYARD_ART, FRONTIER_COURTYARD_SIZE } from './frontier-courtyard-art.js';
 import { compareSceneryDepth, stripPiece, drawRouteTerrain } from './route-scenery.js';
 import {gpuLossEpoch} from './gpu-budget.js';
@@ -146,11 +148,16 @@ export function makeFrontierWalk(cv, g, opts) {
   const {NIRA,GUARD} = frontierAnchors(g.zone);
   // kinds = ดัชนีของ MOB.kinds ที่ใช้ได้ในโซนนี้ (g.zoneDef().mobs — ui.js กรองมาให้แล้ว)
   const { bg, kinds, wave, alive, fab, nira, challenge, guide } = opts;
+  const blockout=g.zone==='th'&&courtyardBlockout;
+  const view=blockout?courtyardView(loadImg(blockout.atlas)):null;
+  // ?light=1 is the quiet version, ?light=2 the clear one (owner picks, 22 Dec).
+  const lighting=blockout&&new URLSearchParams(globalThis.location?.search).get('light')!=='0'?courtyardLight(blockout):null;   // ?light=0 = plain daylight
   const invasion = breachApproachActors(g.zone, opts.invasionKey);
   const sess = frontierSession(invasion.length ? `${g.zone}:${opts.invasionKey}` : g.zone);
   if (invasion.length) sess.enemies = invasion;
   // FB3-T5 (owner EV17): the rest of the army - drawn and in the way like the others, but not a fight target and not in the enemy count
   const crowd = invasion.length ? breachCrowdActors(g.zone, opts.invasionKey, (x, y) => frontierWalkable(g.zone, x, y)) : [];
+  if(view)placeSentries(crowd);
   // Replay boss is an NPC: keep spawned enemy counts, drops and waves unchanged.
   const guideBoss=!invasion.length&&!HARBOR_ZONES.includes(g.zone)&&bossGuideWaiting(g)?CHALLENGE_STAND[g.zone]:null;   // T5'/2: in Zone 1 he waits at the harbor, not at the frontier gate
   // Zone 1's captain stays at the cave after the invasion, including after the guide farewell.
@@ -190,6 +197,18 @@ export function makeFrontierWalk(cv, g, opts) {
     return piece.stripDepth ? stripPiece(whole,piece.stripDepth,piece.w,artHeight) : whole;
   });
 
+  let litGround=false;
+  const paintCutouts=(c,map)=>{
+    c.save();
+    c.imageSmoothingEnabled=false;
+    for(const {image,x,y,w,crop} of [...foreground].sort((a,b)=>a.depth-b.depth)){
+      const im=image.el,sx=map.w/artWidth,sy=map.h/artHeight;
+      const from=crop?crop.a*im.naturalWidth:0,span=crop?(crop.b-crop.a)*im.naturalWidth:im.naturalWidth;
+      c.drawImage(im,from,0,span,im.naturalHeight,map.x+x*map.w,map.y+y*map.h,crop?w*map.w:span*sx,im.naturalHeight*sy);
+    }
+    c.restore();
+  };
+
   const px = u => box.ox + u * box.w, py = v => box.oy + v * box.h;
   const unit = () => Math.min(box.w, box.h);
   // 30D — ยมบาทเดินทับศัตรู/นิรา/ยักษ์ที่ยืนอยู่ไม่ได้: วงรีรอบเท้าแต่ละตัว (พิกัด 0–1 · ขนาดตามตัวละครที่วาด)
@@ -214,7 +233,7 @@ export function makeFrontierWalk(cv, g, opts) {
     const [ex, ey] = edgePoint();
     let [tx, ty] = insidePoint();
     // keep spawned enemies from stopping on top of the replay boss NPC
-    const free = (x,y) => frontierWalkable(g.zone,x,y) && (!challengeBoss || Math.hypot((x-challengeBoss.x)/.09,(y-challengeBoss.y)/.07) > 1);
+    const free = (x,y) => frontierWalkable(g.zone,x,y) && (!view||clearStand(x,y)) && (!challengeBoss || Math.hypot((x-challengeBoss.x)/.09,(y-challengeBoss.y)/.07) > 1);
     for (let tries=0; tries<50 && !free(tx,ty); tries++) [tx,ty]=insidePoint();
     if (!free(tx,ty)) return;
     sess.enemies.push({ id: sess.nextId++, kindIdx, x: ex, y: ey, tx, ty, arrived: false, level: wave });
@@ -285,7 +304,13 @@ export function makeFrontierWalk(cv, g, opts) {
       const path=routes.get(en.id), target=path[0];
       if(!target) { en.arrived=true; continue; }
       const ex = target[0] - en.x, ey = target[1] - en.y, ed = Math.hypot(ex, ey);
-      if (ed < 0.006) { path.shift(); if(!path.length) en.arrived=true; continue; }
+      if (ed < 0.006) {
+        // Finish the checked segment before turning at a tight corner.
+        if(view)[en.x,en.y]=target;
+        path.shift();
+        if(!path.length)en.arrived=true;
+        continue;
+      }
       const step = Math.min(ed, MOVE_SPEED * dt);
       en.x += ex / ed * step;
       en.y += ey / ed * step;
@@ -330,7 +355,7 @@ export function makeFrontierWalk(cv, g, opts) {
     const bw = Math.max(64, Math.round((rect.width || cv.clientWidth || 640) * dpr));
     const bh = Math.max(64, Math.round((rect.height || cv.clientHeight || 420) * dpr));
     inputWidth=bw;inputHeight=bh;
-    if(courtyard&&cv.parentElement)layers=syncFrontierLayers(cv,dpr,layers);
+    if(courtyard&&cv.parentElement)layers=syncFrontierLayers(cv,dpr,layers,!!lighting);
     if(layers){
       if(cv.width!==1)cv.width=1;
       if(cv.height!==1)cv.height=1;
@@ -361,9 +386,13 @@ export function makeFrontierWalk(cv, g, opts) {
       const terrain={x:box.ox,y:box.oy,w,h};
       const bw2=Math.max(1,Math.round(w)),bh2=Math.max(1,Math.round(h));
       if(layers){
-        layers.ground(terrain,im,(c,bounds,size,density)=>{
+        // Under the light the separate cutouts belong to the floor: bake them in, so dusk,
+        // glow and mist cover every painted object alike. The key changes once they have loaded.
+        litGround=!!lighting&&foreground.every(p=>p.image.ok);
+        layers.ground(terrain,litGround?foreground[0].image.el:im,(c,bounds,size,density)=>{
           c.fillStyle='#0d0710';c.fillRect(0,0,size.width,size.height);
           drawRouteTerrain(c,courtyardTerrain,bounds,size,density,true);
+          if(litGround)paintCutouts(c,bounds);
         });
       }else if(courtyardTerrain){
         ctx.imageSmoothingEnabled=true;
@@ -398,21 +427,35 @@ export function makeFrontierWalk(cv, g, opts) {
     const weather = { zone: g.zone, time: t, reduced: !!reducedMotion?.matches, x: box.ox, y: box.oy, w: box.w, h: box.h };
     const U = unit();
     const reduced = !!reducedMotion?.matches, r = FRONTIER_EXIT_TRIGGER;
+    const light=loaded&&lighting;
+    if(light)light.draw(base,box,t,reduced);
     const markerScale=layers?Math.min(1,dpr)/dpr:1;
     base.setTransform(1,0,0,1,0,0);
     for (const {point:[x,y], dir, status} of exits) {
       drawExitMarker(base, px(x)*markerScale, py(y)*markerScale, {rx:r*box.w*markerScale, ry:r*box.h*markerScale, dir, u:U*markerScale, t, alpha:status().open ? .9 : .45, reduced});
     }
     const acts = [];
-    const actor=(x,y,h,paint)=>acts.push({y,bounds:layers?frontierSpriteBounds(px(x),py(y),h):null,smoothing:false,paint});
+    // Keep selection rings and hypnosis lines out of the sprite tint.
+    const actor=(x,y,h,paint,{overlay=false,details}={})=>{
+      const fire=light&&!overlay&&light.at(x,y);
+      const sprite=fire||details?c=>{
+        paint(c);
+        if(fire)lightActor(c,px(x),py(y),h,fire,t,reduced);
+        if(details)details(c);
+      }:paint;
+      const draw=view&&!overlay?view.clip(x,y,h,sprite,box,!!layers,!!fire):sprite;
+      acts.push({y,bounds:layers?frontierSpriteBounds(px(x),py(y),h):null,
+        smoothing:false,isolated:draw!==sprite,paint:draw});
+    };
     if (bgRec.ok) {
       const scaleX = box.w / artWidth, scaleY = box.h / artHeight;
       for (const piece of foreground) {
         const {x,y,w,depth,image,crop}=piece;
-        if (!image.ok) continue;
+        if (litGround || !image.ok) continue;
         const im = image.el;
         const dw=crop?w*box.w:im.naturalWidth*scaleX,dh=im.naturalHeight*scaleY;
-        acts.push({ y:depth, isForeground:true, still:piece,smoothing:false,
+        // Keep the legacy paint in its original order behind all actors.
+        acts.push({ y:view?depth-1:depth, isForeground:true, still:piece,smoothing:false,
           bounds:layers?[px(x)-2,py(y)-2,px(x)+dw+2,py(y)+dh+2]:null,paint:ctx=>{
           if (crop) {
             ctx.drawImage(im, crop.a * im.naturalWidth, 0, (crop.b-crop.a)*im.naturalWidth, im.naturalHeight,
@@ -426,7 +469,6 @@ export function makeFrontierWalk(cv, g, opts) {
       const h=U*(en.boss?BOSS_H:MOB_H);
       actor(pose.x,pose.y,h,ctx=>{
         const x = px(pose.x), y = py(pose.y);
-        const inReach = en.id === nearId;
         const kd = MOB.kinds[en.kindIdx] || MOB;
         const key = en.art || kd.img, stride = enemySteps.get(en);
         const face = pose.face ?? stride?.face ?? (en.x < P.x ? 1 : -1);
@@ -435,17 +477,19 @@ export function makeFrontierWalk(cv, g, opts) {
         const distance = pose.face ? t * .05 : stride?.distance || 0;
         if (!(moving && drawActorWalk(ctx, key, x, y, h, distance, face, stride?.direction)))
           drawStandee(ctx, key, x, y, h, t, '👹', mobStandFace(key, face, g.zone), moving);
+      },{details:ctx=>{
+        const x=px(pose.x),y=py(pose.y);
         if(en.hypno){
           ctx.save();ctx.strokeStyle='#a1ffe1';ctx.globalAlpha=.7;ctx.lineWidth=2;
           {const hh=U*(en.boss?BOSS_H:MOB_H);for(let k=0;k<7;k++){const sy=y-hh+(k/7+(t%700)/4900)*hh;ctx.beginPath();ctx.moveTo(x-U*(en.boss?.035:.024),sy);ctx.lineTo(x+U*(en.boss?.035:.024),sy);ctx.stroke();}}   // FB3-L4: the controlled reapers of a signal event get the lines at their own height
           ctx.restore();
         }
-        if (inReach) {
+        if (en.id === nearId) {
           ctx.strokeStyle = `rgba(255,205,120,${0.55 + 0.35 * Math.sin(t / 260)})`;
           ctx.lineWidth = 2.5;
           ctx.beginPath(); ctx.ellipse(x, y, U * 0.05, U * 0.02, 0, 0, 7); ctx.stroke();
         }
-      });
+      }});
     }
     if(guideBoss)actor(guideBoss.x,guideBoss.y,U*BOSS_H,ctx=>drawStandee(ctx,'zone-boss',px(guideBoss.x),py(guideBoss.y),U*BOSS_H,t,'👑',1,false,g.zone));
     if(releasedBoss)actor(releasedBoss.x,releasedBoss.y,U*BOSS_H,ctx=>{
@@ -454,19 +498,28 @@ export function makeFrontierWalk(cv, g, opts) {
     if(challengeBoss&&!releasedBoss)actor(challengeBoss.x,challengeBoss.y,U*BOSS_H,ctx=>{
       drawStandee(ctx,g.zone==='th'?'boss-frontier-th':'boss-frontier',px(challengeBoss.x),py(challengeBoss.y),U*BOSS_H,t,'👹');
     });
-    actor(P.x,P.y,U*HERO_H,ctx=>{
+    const paintHero=(ctx,shadow=true)=>{
       const moving = simClock - movedSim < WALK_GRACE_MS;
-      if (!drawHeroWalk(ctx, px(P.x), py(P.y), U * HERO_H, moving ? walkDrawDistance(walkDistance, U * HERO_H) : 0, P.face, direction))
-        drawStandee(ctx, 'hero-yama', px(P.x), py(P.y), U * HERO_H, t, '👑', P.face, moving);
-    });
+      if (!drawHeroWalk(ctx, px(P.x), py(P.y), U * HERO_H, moving ? walkDrawDistance(walkDistance, U * HERO_H) : 0, P.face, direction, undefined, view?t:undefined, shadow))
+        drawStandee(ctx, 'hero-yama', px(P.x), py(P.y), U * HERO_H, t, '👑', P.face, moving, null, shadow);
+    };
+    actor(P.x,P.y,U*HERO_H,paintHero);
     if(actorStanding(g.guard))actor(...GUARD,U*ADULT_H*characterScale('guard'),ctx=>drawStandee(ctx,'crew-guard',px(GUARD[0]),py(GUARD[1]),U*ADULT_H*characterScale('guard'),t,'🛡️'));
     actor(...NIRA,U*ADULT_H*characterScale('nira'),ctx=>drawStandee(ctx,'crew-nira',px(NIRA[0]),py(NIRA[1]),U*ADULT_H*characterScale('nira'), t, '📋', -1)); // E8: standing Nira faces left
     acts.sort((a,b)=>compareSceneryDepth(a.y,b.y,a.isForeground,b.isForeground));
+    const alpha=view?.silhouette([P.x,P.y],t);
+    if(alpha)actor(P.x,P.y,U*HERO_H,ctx=>{
+      ctx.save();
+      ctx.globalAlpha=alpha;
+      paintHero(ctx,false);
+      ctx.restore();
+    },{overlay:true});
     if(layers)layers.depth(acts,{x:box.ox,y:box.oy,w:box.w,h:box.h});
     else acts.forEach(o=>o.paint(ctx));
     // Q5 / E7: atmosphere and weather cover the actors, under the captions and HUD.
     {
       const ctx=layers?layers.weather():base;
+      if(light)light.draw(ctx,box,t,reduced,true);
       if(bgRec.ok&&courtyard)drawFrontierAtmosphere(ctx,g.zone,box,t,reduced);
       if(bgRec.ok)drawFrontierBiome(ctx, weather);
       if(bgRec.ok)drawFrontierPostWeather(ctx, weather);

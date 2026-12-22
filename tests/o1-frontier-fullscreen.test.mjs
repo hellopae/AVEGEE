@@ -17,7 +17,7 @@ globalThis.removeEventListener=()=>{};
 globalThis.requestAnimationFrame=()=>1;
 globalThis.cancelAnimationFrame=()=>{};
 const labels=[],images=[];
-const ctx=new Proxy({fillText(text){labels.push(text);},drawImage(im){images.push(String(im?._src||''));},createRadialGradient:()=>({addColorStop(){}})},
+const ctx=new Proxy({fillText(text){labels.push(text);},drawImage(im){images.push(String(im?._src||''));},createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}})},
   {get:(o,k)=>o[k] ?? (()=>{}),set:(o,k,v)=>{o[k]=v;return true;}});
 const canvas=()=>({width:1678,height:937,getContext:()=>ctx,
   getBoundingClientRect:()=>({left:0,top:0,width:1678,height:937}),
