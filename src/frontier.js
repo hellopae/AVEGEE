@@ -3,6 +3,7 @@ import {syncFrontierLayers,frontierSpriteBounds} from './frontier-layers.js';
 import {characterScale} from './character-scale.js';
 import {captainCaveForZone, challengeCampForZone} from './route-geometry.js';
 import {bossGuideWaiting,HARBOR_ZONES} from './boss-guides.js';
+import {drawBiomeWeather} from './map-ambient.js?v=mapfx-k1d';
 import { followCamera, drawFrontierAtmosphere } from './scene-style.js';
 import { drawFrontierPostWeather, drawFrontierBiome } from './frontier-ambient.js';
 import { breachApproachActors, breachCrowdActors, swayPose } from './breach-approach.js';
@@ -539,8 +540,17 @@ export function makeFrontierWalk(cv, g, opts) {
     {
       const ctx=layers?layers.weather():base;
       if(light)light.draw(ctx,box,t,reduced,true);
-      if(bgRec.ok&&courtyard)drawFrontierAtmosphere(ctx,g.zone,box,t,reduced);
-      if(bgRec.ok)drawFrontierBiome(ctx, weather);
+      if(light&&g.zone==='west'){
+        // The lit court has local banks over the ice. Keep the existing
+        // snowfall above the actors without the two full-field fog passes.
+        ctx.save();
+        ctx.translate(box.ox,box.oy);
+        drawBiomeWeather(ctx,g.zone,t,box.w,box.h,reduced,undefined,null,{layer:'top'});
+        ctx.restore();
+      }else{
+        if(bgRec.ok&&courtyard)drawFrontierAtmosphere(ctx,g.zone,box,t,reduced);
+        if(bgRec.ok)drawFrontierBiome(ctx, weather);
+      }
       if(bgRec.ok)drawFrontierPostWeather(ctx, weather);
     }
 

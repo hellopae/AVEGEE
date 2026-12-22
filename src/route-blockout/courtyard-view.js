@@ -32,7 +32,7 @@ export function courtyardView(atlas,court={baked,cover}){
   const silhouette=heroSilhouette({heroCover:court.cover,walkMask:{cols,rows}});
   const masks=court.baked.layers.map(p=>{
     const [u,v]=p.source;
-    const whole={x:p.x,y:p.y,w:p.w,h:p.h,depth:p.depth/rows,u,v};
+    const whole={x:p.x,y:p.y,w:p.w,h:p.h,depth:p.depth/rows,u,v,treeCover:p.treeCover};
     if(!p.stripDepth)return whole;
     const strips=stripPiece(whole,p.stripDepth,p.w,rows);
     return {...whole,strips,minDepth:Math.min(...strips.map(s=>s.depth)),runs:new Map()};
@@ -52,11 +52,17 @@ export function courtyardView(atlas,court={baked,cover}){
       if(!cuts.length)return;
       c.globalCompositeOperation='destination-out';
       for(const mask of cuts){
+        // The paint is already on the ground. Erasing 45% of the
+        // isolated actor lets exactly that much of the tree show through.
+        const row=mask.treeCover?.[Math.floor(y*rows)];
+        const fade=row?.some((a,i)=>i%2===0&&x*cols>=a&&x*cols<row[i+1]);
+        if(fade)c.globalAlpha=.45;
         const runs=mask.strips?railRuns(mask,[y]):[mask];
         for(const p of runs)if(compareSceneryDepth(y,p.depth,false,true)<0){
           c.drawImage(atlas.el,mask.u+p.x-mask.x,p.v,p.w,p.h,
             box.ox+p.x*sx,box.oy+p.y*sy,p.w*sx,p.h*sy);
         }
+        if(fade)c.globalAlpha=1;
       }
     };
     if(isolated)return draw;

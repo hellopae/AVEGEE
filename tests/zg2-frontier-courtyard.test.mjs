@@ -37,7 +37,7 @@ function route(target,from=start,blk){
   }
 }
 
-test('ZG2 loads only on entry with blockout=1, shares the versioned module and preserves other courts',()=>{
+test('ZG2 loads only on entry with blockout=1, shares the versioned module and preserves other courts',async()=>{
   assert.equal(initial,undefined);
   for(const api of [off,bare]){
     assert.equal(api.prepareCourtyard(zone),null);
@@ -45,8 +45,21 @@ test('ZG2 loads only on entry with blockout=1, shares the versioned module and p
   }
   assert.equal(nav.prepareCourtyard(zone),null);
   for(const name of ['th','west','cyberhell']){
-    assert.equal(nav.prepareCourtyard(name),null);
     assert.deepEqual(nav.courtyardFor(name),bare.courtyardFor(name));
+    assert.equal(bare.prepareCourtyard(name),null);
+    assert.equal(off.prepareCourtyard(name),null);
+    if(name==='west'){
+      // Entering Asia must not load ZG3. A later trip west must not replace Asia.
+      assert.equal(nav.courtyardFor(name),undefined);
+      const pending=nav.prepareCourtyard(name);
+      assert.ok(pending instanceof Promise);
+      await pending;
+      assert.equal(nav.courtyardFor(name),await import('../src/route-blockout/courtyard-west-baked.js'));
+      assert.equal(nav.courtyardFor(zone),court);
+    }
+    const loaded=nav.courtyardFor(name);
+    assert.equal(nav.prepareCourtyard(name),null);
+    assert.equal(nav.courtyardFor(name),loaded);
   }
   for(const name of ['frontier','frontier-navigation','frontier-layers','route-blockout/courtyard-view','route-blockout/courtyard-light',
     'route-blockout/courtyard-asia','route-blockout/courtyard-asia-baked']){

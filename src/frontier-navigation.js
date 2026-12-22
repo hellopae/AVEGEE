@@ -13,8 +13,11 @@ const preview=zone=>courts.get(zone)?.baked;
 // Keep the synchronous navigation calls on a single floor for the entire
 // session. Only entering the preview court requests its scanlines and masks.
 export function prepareCourtyard(zone){
- if(zone!=='asia'||mode!=='1'||courts.has(zone))return null;
- return import('./route-blockout/courtyard-asia-baked.js').then(data=>{
+ if(mode!=='1'||courts.has(zone))return null;
+ const pending=zone==='asia'?import('./route-blockout/courtyard-asia-baked.js'):
+               zone==='west'?import('./route-blockout/courtyard-west-baked.js'):null;
+ if(!pending)return null;
+ return pending.then(data=>{
   courts.set(zone,data);
   caches.delete(zone);
  },error=>{
