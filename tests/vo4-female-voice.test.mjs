@@ -51,11 +51,12 @@ test('VO4: the names on screen are the words that are spoken', ctx => {
 });
 
 test('VO4: only Nira, Grace, Eirlin and Medusa use the women\'s shouts', () => {
+  const women = v => v === 'female';
   const g = S.crewVoiceGroup;
   assert.equal(g({ k:'nira', homeZone:'global' }), 'female');
   assert.equal(g({ k:'boon', homeZone:'west' }), 'female');
   assert.equal(g({ k:'summon', summonKey:'eirlin' }), 'female');
-  for (const a of [{ k:'boon', homeZone:'th' }, { k:'boon', homeZone:'asia' }, { k:'kan', homeZone:'west' }, { k:'summon', summonKey:'thor' }, null, undefined]) assert.equal(g(a), null);
+  for (const a of [{ k:'boon', homeZone:'th' }, { k:'boon', homeZone:'asia' }, { k:'kan', homeZone:'west' }, { k:'summon', summonKey:'thor' }, null, undefined]) assert.ok(!women(g(a)));
   assert.equal(S.foeVoiceGroup({ sp:'boss-tester-west' }), 'female');
   assert.equal(S.foeVoiceGroup(COL_EVENTS[4].foe), 'female');
   for (const n of [0,1,2,3,5,6,7,8,9]) assert.equal(S.foeVoiceGroup(COL_EVENTS[n].foe), null);
@@ -76,7 +77,7 @@ test('VO4: shouts never repeat a take, keep a cooldown, yield to spoken lines an
   assert.equal(S.playCrewVoice('hurt', 'female', 'th', roll), false);
   assert.equal(played.length, 1); played[0].finish();
   assert.equal(S.playCrewVoice('hurt', null, 'th', roll), false);
-  assert.equal(S.playCrewVoice('hurt', 'male', 'th', roll), false);
+  assert.equal(S.playCrewVoice('hurt', 'nobody', 'th', roll), false);
   S.AUDIO.sfxOn = false;
   assert.equal(S.playCrewVoice('hurt', 'female', 'th', roll), false);
   assert.equal(S.warmCrewVoice(['female']), 0);

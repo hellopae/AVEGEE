@@ -300,16 +300,32 @@ export function warmSkillVoice(id, lang = 'th') {
 
 // ---------- VO4: attack / hurt shouts of the team and of speaking bosses ----------
 // Files: audio/voice/crew-<group>-<lang>-<attack|hurt>-<A..D>.mp3. A group without recordings is absent here = silent, no request.
-export const CREW_VOICE = Object.freeze({ female:Object.freeze({ th:4, en:4 }) });
+// VO6 (22 Dec): 'male' = grown men, 'giant' = the same recordings pitched down for the big ones. Yama's young colleagues have no shouts of their own yet.
+export const CREW_VOICE = Object.freeze({ female:Object.freeze({ th:4, en:4 }), male:Object.freeze({ th:4, en:4 }), giant:Object.freeze({ th:4, en:4 }) });
+const HELPER_VOICE = Object.freeze({ eirlin:'female', yomathat:'male', wukong:'male', liangang:'male', musashi:'male', lucifer:'male', lupin:'male',
+  hanuman:'giant', thor:'giant', ryujin:'giant' });
 /** which recorded group a team member shouts with: by roster (Grace is the west branch's "boon"), never by kind alone */
 export function crewVoiceGroup(actor) {
   if (!actor) return null;
-  if (actor.summonKey) return actor.summonKey === 'eirlin' ? 'female' : null;
+  if (actor.summonKey) return HELPER_VOICE[actor.summonKey] || null;
   const kind = actor.kind || actor.k;
-  return kind === 'nira' || (kind === 'boon' && actor.homeZone === 'west') ? 'female' : null;
+  if (kind === 'nira' || (kind === 'boon' && actor.homeZone === 'west')) return 'female';
+  if (kind === 'taan' || kind === 'guard') return 'giant';
+  // Dam in every branch, Sybil (the west's Kan) and the guests: Yomathat, Musashi, HOME-67
+  return kind === 'dam' || kind === 'guide' || (kind === 'kan' && actor.homeZone === 'west') ? 'male' : null;
 }
-/** the two women among the bosses: Eirlin's test at the west frontier and Medusa (arena bout 5) */
-export const foeVoiceGroup = foe => /(^|\/)(boss-tester-west|col-s5)(\.|$)/.test(String(foe?.sp || '')) ? 'female' : null;
+/** bosses who speak: by picture; the three who share the 'zone-boss' picture name (Yomathat, Lian Gang, Severin) by the move only they have. Beasts, robots and small demons keep their growls. */
+const FOE_VOICE = Object.freeze([
+  ['female', /(^|\/)(boss-tester-west|col-s5)(\.|$)/],                                                        // Eirlin's test, Medusa (arena bout 5)
+  ['male', /(^|\/)(char-musashi-asia|boss-wukong-asia|boss-khunphaen-th|boss-frontier-west(-signal)?|crew-dam(-\w+)?|crew-kan-west)(\.|$)/],   // ... Valdric
+  ['giant', /(^|\/)(boss-frontier-(th|asia)(-signal)?|boss-akura-asia|boss-hanuman-th|boss-guanyu-asia|boss-ryujin-asia|crew-(taan|guard)(-\w+)?)(\.|$)/],   // Tanthasura, Akura ...
+]);
+const SPEAKING_MOVES = new Set(['blazeBlade', 'sealedWeight', 'blueFlameClose']);
+export function foeVoiceGroup(foe) {
+  const sp = String(foe?.sp || '');
+  if (sp === 'zone-boss' && foe.skills?.some(m => SPEAKING_MOVES.has(m.id))) return 'male';
+  return FOE_VOICE.find(([, match]) => match.test(sp))?.[0] || null;
+}
 const crewVoiceTakes = (kind, group, lang) => {
   const set = CREW_VOICE[group], use = set?.[lang] ? lang : 'th', n = set?.[use] || 0;
   return ['A', 'B', 'C', 'D'].slice(0, n).map(take => `${VOICE_DIR}crew-${group}-${use}-${kind}-${take}.mp3`);
