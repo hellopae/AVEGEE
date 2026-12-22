@@ -1,0 +1,18 @@
+{
+  walkable: 292138,
+  best: 908,
+  count: 8,
+  point: [ 1215, 630 ],
+  dense: 771,
+  proxy: 710
+}
+bp1 layers 22 rails 7 strips 200 samples 174 MAE 0.7447396674621998 max 1.2178260869565065
+gate layers 19 rails 6 strips 215 samples 129 MAE 0.6653743003794644 max 1.8861428571428291
+west layers 21 rails 8 strips 294 samples 158 MAE 0.8620465044414937 max 1.3718571428571522
+pool layers 10 rails 4 strips 156 samples 155 MAE 0.45095490590015763 max 1.1617741935484105
+north layers 25 rails 6 strips 373 samples 191 MAE 0.6869100533534505 max 1.4739999999999895
+east layers 15 rails 5 strips 387 samples 168 MAE 0.6513451725166994 max 1.6000000000000227
+middle layers 16 rails 5 strips 209 samples 182 MAE 0.6361487114009435 max 1.4121176470588352
+cave layers 12 rails 3 strips 81 samples 67 MAE 0.7245906503492889 max 1.2670000000000528
+dock layers 13 rails 6 strips 115 samples 89 MAE 0.8155685611342789 max 1.79200000000003
+jade layers 22 rails 6 strips 284 samples 283 MAE 0.5125998134869937 max 1.0500000000000682

@@ -9,7 +9,7 @@ import {createRouteFlow} from './route-flow.js?v=20261030-b12-fx';
 import {mapActorHeight,routeCharacterScale} from './character-scale.js';
 import {ROUTE_FOREGROUND,drawRouteForeground} from './route-occlusion.js';
 import {loadRouteScenery,drawRouteTerrain,drawSceneryPiece,compareSceneryDepth,visibleScenery,sceneryOpacity} from './route-scenery.js';
-import {junctionLayout} from './route-blockout/layout.js';
+import {junctionLayout,heroSilhouette} from './route-blockout/layout.js';
 import {createFrontierNavigation} from './dungeon-navigation.js';
 import {drawFrontierAmbient,drawFrontierTree,drawFrontierWeather} from './frontier-ambient.js';
 import {FRONTIER_WORLD,frontierActorHeight,frontierCameraTarget,FRONTIER_CINEMATIC} from './frontier-view-metrics.js';
@@ -336,6 +336,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
   let joystick=null,pointerStart=null,pinching=false;
   const flow=routeLayout.ambient.flowUrl?createRouteFlow(routeLayout.ambient.flowUrl):null;
   let scenery=null,sceneryFailed=false;
+  const silhouette=routeLayout.heroCover?heroSilhouette(routeLayout):null;
   const miniGround=document.createElement('canvas');miniGround.width=180;miniGround.height=110;
   let miniSource=null,miniEpoch=-1;
   const keys=new Set(),handlers=[];
@@ -608,7 +609,9 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
         return;
       }
       const h=frontierActorHeight(a.kind,cam.scale,routeId);
-      ctx.fillStyle='rgba(10,8,14,.28)';ctx.beginPath();ctx.ellipse(p[0],p[1]-h*.025,h*.22,h*.065,0,0,Math.PI*2);ctx.fill();
+      if(!a.overlay){
+        ctx.fillStyle='rgba(10,8,14,.28)';ctx.beginPath();ctx.ellipse(p[0],p[1]-h*.025,h*.22,h*.065,0,0,Math.PI*2);ctx.fill();
+      }
       if(a.kind==='guide'){
         const key=a.following&&g.zone==='asia'?'char-musashi-asia':a.following&&g.zone==='west'?'char-home67':'zone-boss';
         const walking=!!a.following&&guideMotion.moving;
@@ -632,10 +635,22 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
         ctx.drawImage(sit,p[0]-sitW/2,p[1]-sitH,sitW,sitH);return;
       }
       if(a.kind==='nira') {if(niraMotion.moving&&!reduced.matches&&drawCrewWalk(ctx,'crew-nira',p[0],p[1],h,niraMotion.distance,niraMotion.face,niraMotion.direction))return;drawStandee(ctx,'crew-nira',p[0],p[1],h,animationTime,'📋',niraMotion.face,false,g.zone);return;}
-      if(!reduced.matches&&drawHeroWalk(ctx,p[0],p[1],h,moving?walkDistance:0,face,direction,moving,enhanced?t:undefined))return;
-      drawStandee(ctx,'hero-yama',p[0],p[1],h,animationTime,'👑',face,false,g.zone);
+      if(!reduced.matches&&drawHeroWalk(ctx,p[0],p[1],h,moving?walkDistance:0,face,direction,moving,enhanced?t:undefined,!a.overlay))return;
+      drawStandee(ctx,'hero-yama',p[0],p[1],h,animationTime,'👑',face,false,g.zone,!a.overlay);
+    };
+    const paintDepthItem=(ctx,a)=>{
+      if(!a.overlay)return paintActor(ctx,a);
+      ctx.save();
+      ctx.globalAlpha=a.overlay;
+      // A narrow dark rim keeps the dark robe legible over carved stone.
+      ctx.shadowColor='#121125';
+      ctx.shadowBlur=2*dpr;
+      paintActor(ctx,a);
+      ctx.restore();
     };
     actors.sort((a,b)=>compareSceneryDepth(a.p[1],b.p[1],a.isForeground,b.isForeground));
+    const overlay=scenery&&silhouette?.(hero,t);
+    if(overlay)actors.push({p:hero,kind:'yama',overlay});
     if(layers){
       const screenBounds=(x0,y0,x1,y1,pad=2)=>[
         cam.x+x0*mapRect.w-pad,cam.y+y0*mapRect.h-pad,cam.x+x1*mapRect.w+pad,cam.y+y1*mapRect.h+pad,
@@ -663,12 +678,12 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
             paint:ctx=>paintActor(ctx,a)};
         }
         const maxHeight=h*(a.enemy?.boss?1.75:a.kind==='yama'||a.kind==='nira'?1:1.15);
-        return {bounds:frontierSpriteBounds(...p,maxHeight),paint:ctx=>paintActor(ctx,a)};
+        return {bounds:frontierSpriteBounds(...p,maxHeight),paint:ctx=>paintDepthItem(ctx,a)};
       });
       layers.depth(items,mapRect);
     }else{
       ctx.imageSmoothingQuality='high';
-      for(const actor of actors)paintActor(ctx,actor);
+      for(const actor of actors)paintDepthItem(ctx,actor);
       ctx.imageSmoothingQuality='low';
     }
     const weather=layers?layers.weather():ctx;

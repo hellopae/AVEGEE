@@ -109,20 +109,20 @@ function drawBookSprite(ctx, image, parts, x, y, h) {
 }
 
 /** Advance eight walking poses over the old 56-unit full stride; movement speed is unchanged. */
-export function drawYamaBook(ctx,style,x,y,h,distance,direction,moving,now=performance.now()) {
+export function drawYamaBook(ctx,style,x,y,h,distance,direction,moving,now=performance.now(),shadow=true) {
   const mode=moving?'book-walk':'book-idle';
   const book=poses(style).book, record=imageRecord(book.src), im=ready(record);
   const row=Math.max(0,DIRECTIONS.indexOf(direction));
   const frame=moving?Math.floor(Math.max(0,distance)/7)%8:animationFrame(now,durations.book);
   if (im) {
-    drawContactShadow(ctx,x,y,h);
+    if (shadow) drawContactShadow(ctx,x,y,h);
     drawBookSprite(ctx,im,book.clips[(moving?'walk-':'idle-')+DIRECTIONS[row]][frame],x,y,h);
   } else {
     const sheet=record?.failed && loaded(yamaAnimationSrc(style,mode));
     if (!sheet) return false;
     const fit=yamaFit(style).book[row],scale=h/fit.height;
     const footX=moving?fit.walkFootX:fit.footX,footY=moving?fit.walkFootY:fit.footY;
-    drawContactShadow(ctx,x,y,h);
+    if (shadow) drawContactShadow(ctx,x,y,h);
     ctx.drawImage(sheet,frame*320,row*480,320,480,x-footX*scale,y-footY*scale,320*scale,480*scale);
   }
   if(ctx.canvas?.dataset)Object.assign(ctx.canvas.dataset,{yamaAnimation:mode,yamaFrame:String(frame+1),yamaDirection:DIRECTIONS[row],yamaStyle:yamaAnimationStyle(style)});

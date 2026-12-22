@@ -36,7 +36,8 @@ import {patches} from './src/route-blockout/baked.js';
 import {BORDER12_REDRAW} from './src/frontier-layout-th-asia.js';
 
 const $=id=>document.getElementById(id);
-const names={bp1:'ทางแยกสะพาน',gate:'ประตูนรก',west:'ลานตะวันตก',pool:'ถนนริมสระ',north:'ถนนเหนือ'};
+const names={bp1:'ทางแยกสะพาน',gate:'ประตูนรก',west:'ลานตะวันตก',pool:'ถนนริมสระ',north:'ถนนเหนือ',
+  east:'สะพานตะวันออก',middle:'ถนนกลับ',cave:'ลานถ้ำ',dock:'ท่าน้ำ',jade:'ประตูหยก'};
 for(const name of Object.keys(regions))$('region').add(new Option(names[name]||name,name));
 const name=new URLSearchParams(location.search).get('region');
 const selected=Object.hasOwn(regions,name)?[regions[name]]:Object.values(regions);

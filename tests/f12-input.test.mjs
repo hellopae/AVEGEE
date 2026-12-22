@@ -76,7 +76,19 @@ test('Border 1–2 draws the bridge rail above Yama without the temporary tree l
   const heroDraw=drawn.findIndex(a=>/hero-yama|yama.*walk|hero.*walk/.test(a[0]?.src||''));
   assert.ok(railDraw>=0,'near rail was drawn');
   assert.ok(heroDraw>=0,'Yama was drawn');
-  assert.ok(heroDraw<railDraw,'the near rail occludes Yama on the deck');
+  if(new URLSearchParams(globalThis.location?.search).get('blockout')==='1'){
+    // The original strip is now background paint. Check the actual batch
+    // covering this same pixel on the replacement railing.
+    assert.ok(railDraw<heroDraw,'the old art cannot occlude Yama');
+    const x=cam.x+1190*cam.scale;
+    const cover=drawn.findIndex(a=>a[0]?.src?.endsWith('/bp2b/east-deck-front.webp')&&
+      a.at(-4)<=x&&x<a.at(-4)+a.at(-2));
+    assert.ok(cover>heroDraw,'the new rail occludes Yama on the deck');
+    const batch=drawn[cover],width=batch[0].naturalWidth;
+    const [dx,,dw]=batch.slice(-4);
+    const [sx,,sw]=batch.length===9?batch.slice(1,5):[0,0,width];
+    assert.ok(Math.abs(1150+(sx+sw*(x-dx)/dw)/width*115-1190)<1,'correct strip of the original art');
+  }else assert.ok(heroDraw<railDraw,'the near rail occludes Yama on the deck');
   assert.ok(drawn.every(a=>!a[0]?.src?.includes('/tree-ground-')));
  }finally{captureDraw=false;destroy();}
 });
@@ -170,4 +182,22 @@ test('Route terrain keeps a high-density tile across camera pans and rebuilds it
   drawRouteTerrain(ctx,pieces,map,viewport,2,true);
   assert.equal(allocations.length,3,'GPU reset forces a fresh tile');
  }finally{document.createElement=create;}
+});
+
+test('BP2b: mount repairs the old bridge save and Yama can immediately walk off the edge',async t=>{
+  const previous=globalThis.location;
+  t.after(()=>{if(previous===undefined)delete globalThis.location;else globalThis.location=previous;});
+  globalThis.location={search:'?blockout=1'};
+  const bp=await import('../src/dungeon-view.js?bp2b-mount');
+  const g=game();
+  g.zoneTravel.active.position={x:1190/1672,y:414/941};
+  const destroy=bp.mountDungeonView({append(){}},g);
+  try{
+    assert.deepEqual(pos(g),pixel([1190.5,410.5]));
+    await settle();tick();
+    root.main.handlers.keydown({key:'w',preventDefault(){}});
+    for(let i=0;i<5;i++)tick();
+    assert.ok(pos(g)[1]<410.5/941);
+    assert.ok(bp.dungeonWalkable(pos(g)));
+  }finally{windowHandlers.keyup({key:'w'});destroy();}
 });

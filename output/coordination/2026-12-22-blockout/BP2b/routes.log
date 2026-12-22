@@ -1,0 +1,58 @@
+from [ 176, 208 ] to and back, steps <=1.5
+Gate [ 1514.999, 774.001 ] 300 272
+Camp [ 858, 54 ] 94 138
+Rest [ 550, 573 ] 36 92
+Nira [ 589, 566 ] 56 68
+Guide [ 916, 679 ] 261 244
+Merchant [ 785.84, 696.34 ] 260 243
+th:asia:0 [ 688, 393 ] 57 51
+th:asia:1 [ 1429, 522 ] 170 164
+th:asia:2 [ 843, 685 ] 260 243
+th:asia:patrol:0 [ 351.125, 297.859 ] 2 1
+th:asia:patrol:1 [ 637.168, 387.396 ] 56 51
+th:asia:patrol:2 [ 990.337, 305.012 ] 69 77
+th:asia:patrol:3 [ 1370.699, 472.993 ] 155 148
+th:asia:patrol:4 [ 1108.999, 642.576 ] 220 184
+th:asia:patrol:5 [ 1234.271, 809.252 ] 294 254
+West court [ 312, 450 ] 37 51
+North road [ 895, 65 ] 80 123
+Dock [ 823, 896 ] 254 254
+Cave [ 829, 648 ] 261 253
+Bridge end [ 1663, 852 ] 293 278
+29 centerline vertices both directions
+{ samples: 18245 }
+flag off identical 42 3633
+active layers 194 background details 23
+detail landing-near-rail.webp 806 830 989 920
+detail west-stairs-newel-front.webp 476 351 512 414
+detail pool-rail-west-span-front.webp 506 393 580 448
+detail western-terrace-rail.webp 385 507 433 580
+detail western-terrace-end-rail.webp 423 554 593 641
+detail west-falls-far-railing.webp 536 512 642 573
+detail th-gate-roof.webp 119 13 237 151
+detail th-gate-west-pillar.webp 67 101 151 210
+detail th-gate-east-pillar.webp 191 98 276 191
+detail th-road-near-rail-front.webp 131 202 304 320
+detail pool-pavilion-front.webp 562 180 662 300
+detail pool-road-rail-front.webp 490 360 905 450
+detail west-bridge-pier.webp 1028 242 1101 487
+detail east-bridge-pier-front.webp 1250 371 1318 540
+detail bridge-near-rail.webp 1086 359 1260 458
+detail cave-lintel-front.webp 715 427 960 586
+detail cave-west-column.webp 643 506 774 668
+detail cave-east-column.webp 914 510 1013 666
+detail cave-court-rail.webp 580 674 784 795
+detail jade-gate-roof.webp 1434 576 1614 696
+detail jade-gate-west-column.webp 1415 667 1495 770
+detail jade-gate-east-column.webp 1533 666 1623 802
+detail jade-bridge-near-rail.webp 1120 798 1553 892
+bp1 2 7 15 22
+gate 3 6 13 19
+west 4 8 18 21
+pool 1 4 6 10
+north 3 6 19 25
+east 2 5 10 15
+middle 2 5 11 16
+cave 2 3 9 12
+dock 2 6 7 13
+jade 3 6 16 22

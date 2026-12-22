@@ -16,7 +16,6 @@ function loadPiece(piece,width,height,unit=1){
     tree:piece.sway?{x:piece.x*unit,y:piece.y*unit,w:piece.w*unit,h:piece.h*unit,mapW:width*unit,mapH:height*unit}:null
     };
     if(piece.baked)whole.baked=true;
-    if(piece.fade)whole.fade=piece.fade.map(band=>band.map((v,i)=>v/(i<2?height:width)));
     if(piece.exclude)whole.exclude=piece.exclude.map((v,i)=>v/(i%2?height:width));
     if(piece.baked&&piece.stripDepth){
       const strips=stripPiece(whole,piece.stripDepth,piece.w,height);
@@ -63,16 +62,11 @@ export function railRuns(rail,depths){
   return result;
 }
 
-function prepareScenery({terrain,foreground},width,height){
+function prepareScenery({terrain,foreground,detail},width,height){
   if(!foreground.some(p=>p.baked))return {terrain,foreground};
   // Baked pixels already exist on the ground. Keep them where they cover
   // independently painted scenery (notably swaying trees and the rest hut).
   const original=foreground.filter(p=>!p.baked);
-  // A retained building can have both a complete image and a front-only
-  // copy at the same coordinates. Share the fade when both cover Yama.
-  for(const p of original.filter(p=>p.fade)){
-    p.twin=original.find(q=>q!==p&&q.fade&&p.x===q.x&&p.y===q.y&&p.w===q.w&&p.h===q.h);
-  }
   for(const piece of foreground){
     if(!piece.baked)continue;
     if(piece.strips)piece.breaks=new Set();
@@ -85,7 +79,7 @@ function prepareScenery({terrain,foreground},width,height){
       const pad=other.tree?Math.max(other.w*width,other.h*height)*.25:0;
       if(other.x+other.w+pad/width<piece.x||other.x-pad/width>piece.x+piece.w||
         other.y+other.h+pad/height<piece.y||other.y-pad/height>piece.y+piece.h)continue;
-      piece.keep=true;
+      if(!detail.length)piece.keep=true;
       if(!piece.strips||other.depth<piece.minDepth)continue;
       const side=s=>Math.sign(s.depth-other.depth);
       for(let i=1;i<piece.strips.length;i++){
@@ -93,8 +87,13 @@ function prepareScenery({terrain,foreground},width,height){
       }
     }
   }
+  // Preserve paint order against the pavilion and leaves. When an actor
+  // comes near, move the paint below the actors as one sorted backdrop.
+  // Cache both variants so a stationary camera can reuse its raster.
+  detail.sort((a,b)=>a.depth-b.depth);
+  for(const piece of detail)piece.backdrop={...piece,depth:-1};
   // Conservative horizontal and shadow extents of the largest route sprite.
-  return {terrain,foreground,padX:90/width,padY:26/height};
+  return {terrain,foreground:detail.concat(foreground),padX:90/width,padY:26/height};
 }
 
 export function visibleScenery(scenery,actors,map,viewport){
@@ -107,8 +106,11 @@ export function visibleScenery(scenery,actors,map,viewport){
     const pad=piece.tree?Math.max(w*map.w,h*map.h)*.25:0;
     if(map.x+x*map.w>=viewport.width+pad||map.y+y*map.h>=viewport.height+pad||
       map.x+(x+w)*map.w<=-pad||map.y+(y+h)*map.h<=-pad)continue;
-    if(piece.baked&&!piece.keep&&!actors.some(({p})=>p[1]<=depth&&p[1]>=y-padY&&
-      p[0]>=x-padX&&p[0]<=x+w+padX))continue;
+    if(piece.backdrop||piece.baked&&!piece.keep){
+      const near=actors.some(({p})=>p[1]<=depth&&p[1]>=y-padY&&p[0]>=x-padX&&p[0]<=x+w+padX);
+      if(piece.backdrop){visible.push(near?piece.backdrop:piece);continue;}
+      if(!near)continue;
+    }
     if(piece.strips)visible.push(...railRuns(piece,depths));
     else visible.push(piece);
   }
@@ -117,29 +119,20 @@ export function visibleScenery(scenery,actors,map,viewport){
 
 export function sceneryFaded(piece,hero){
   if(!hero)return false;
-  if(piece.fade){
-    if(hero[1]>=piece.depth||hero[0]<piece.x||hero[0]>=piece.x+piece.w)return false;
-    const band=piece.fade.find(b=>hero[1]>=b[0]&&hero[1]<b[1]);
-    if(band)for(let i=2;i<band.length;i+=2){
-      if(hero[0]>=band[i]&&hero[0]<band[i+1])return true;
-    }
-    return false;
-  }
   return Number.isFinite(piece.rootX)&&Math.abs(hero[0]-piece.rootX)<piece.w*.45
     &&hero[1]<piece.depth&&hero[1]>piece.y;
 }
 
 export function sceneryOpacity(piece,hero){
-  if(!sceneryFaded(piece,hero))return 1;
-  return piece.twin&&sceneryFaded(piece.twin,hero)?1-Math.sqrt(.6):.4;
+  return sceneryFaded(piece,hero) ? .4 : 1;
 }
 
 export function loadRouteScenery(scenery){
   if(loadedScenery.has(scenery))return loadedScenery.get(scenery);
-  const {size:[width,height],tiles,layers,treeUnit=1}=scenery;
+  const {size:[width,height],tiles,layers,detail=[],treeUnit=1}=scenery;
   const load=piece=>loadPiece(piece,width,height,treeUnit);
-  const pending=Promise.all([Promise.all(tiles.map(load)),Promise.all(layers.map(load))])
-    .then(([terrain,foreground])=>prepareScenery({terrain:terrain.flat(),foreground:foreground.flat()},width,height))
+  const pending=Promise.all([Promise.all(tiles.map(load)),Promise.all(layers.map(load)),Promise.all(detail.map(load))])
+    .then(([terrain,foreground,detail])=>prepareScenery({terrain:terrain.flat(),foreground:foreground.flat(),detail:detail.flat()},width,height))
     .catch(error=>{loadedScenery.delete(scenery);throw error;});
   loadedScenery.set(scenery,pending);
   return pending;

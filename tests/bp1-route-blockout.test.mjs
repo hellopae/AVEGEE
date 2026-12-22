@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {routeRow} from '../src/route-geometry.js';
-import {junctionLayout} from '../src/route-blockout/layout.js';
+import {junctionLayout,heroSilhouette} from '../src/route-blockout/layout.js';
 import {junction} from '../src/route-blockout/th-asia.js';
 import {mesh} from '../src/route-blockout/mesh.js';
 import {patches,baked} from '../src/route-blockout/baked.js';
@@ -190,7 +190,6 @@ test('BP2a: untouched pixels, layers and trees survive the union of patches',()=
     const actual=combined.scenery.layers.find(p=>p.src===layer.src);
     if(patches.some(r=>r.replace?.includes(stem)))assert.equal(actual,undefined);
     else if(patches.some(r=>r.clip?.includes(stem)))assert.deepEqual(actual,{...layer,exclude:junction.bounds});
-    else if(layer.src.includes('rest-pavilion'))assert.deepEqual(actual,{...layer,fade:actual.fade});
     else assert.deepEqual(actual,layer);
   }
 });
@@ -265,6 +264,21 @@ for path in sys.argv[1:]:
   for(const p of [[173,173],[208,225],[353,260],[348,312],[402,407],[462,514],[550,573],
     [465,343],[560,366],[650,390],[717,397],[780,386],[855,54],[901,112],[868,150],
     [972,221],[983,230],[927,170],[948,190]])assert.equal(hit(p),false,p.join());
+  for(const p of [[1150,370],[1188,389],[1320,448],[1450,527],[1390,560],[1220,618],
+    [1033,679],[1000,675],[829,648],[843,685],[624,710],[718,716],[842,802],[865,850],
+    [1115,775],[1280,845],[1439,815],[1515,774],[1510,725],[1609,816]]){
+    assert.equal(hit(p),false,p.join());
+  }
+  for(const p of [[1150,385],[1190,405],[1283,421],[1342,401],[1444,466],[1270,641],
+    [1180,665],[698,580],[980,578],[837,495],[664,748],[767,780],[823,895],
+    [1031,805],[1235,871],[1440,736],[1587,778],[1513,640],[1644,843]]){
+    assert.ok(hit(p),p.join());
+  }
+  // Compare the first real opaque pixels across the old BP1 boundary.
+  for(const y of [333,381]){
+    const first=x=>Array.from({length:36},(_,i)=>y-4+i/3).find(v=>hit([x,v]));
+    assert.ok(Math.abs(first(1149)-first(1150))<=1,[y,first(1149),first(1150)].join());
+  }
   for(const p of [[139,153],[210,143],[108,170],[251,167],[177,83],[215,255],
     [353,361],[494,385],[307,415],[503,602],[615,348],[615,231],[734,420],
     [449,272],[450,272],[352,349],[352,350],[779,422],[780,422],[779,348],[780,348],
@@ -323,7 +337,7 @@ test('BP2a: traverse the usable width of all three stair flights in both directi
   }
 });
 
-test('BP2a: loaded rails batch without changing any actor tie, and only obstructing structures fade',async t=>{
+test('BP2a: loaded rails batch without changing any actor tie, and obstructing structures stay opaque under the silhouette',async t=>{
   const originalImage=globalThis.Image;
   t.after(()=>{if(originalImage===undefined)delete globalThis.Image;else globalThis.Image=originalImage;});
   globalThis.Image=class {async decode(){}};
@@ -350,18 +364,24 @@ test('BP2a: loaded rails batch without changing any actor tie, and only obstruct
   assert.ok(grouped<single/5);
   const get=name=>scenery.foreground.find(p=>p.image.src.endsWith('/'+name+'.webp'));
   for(const [name,x,y] of [['gold-tower',1068,342],['corner-brazier',1006,323],
-    ['pond-near-fire',736,425],['north-turn-fire',913,221],['rest-pavilion-front',567,555]]){
+    ['pond-near-fire',736,425],['north-turn-fire',913,221],['rest-pavilion-front',567,555],['lower-fire',386,512],['rest-pavilion',553,546]]){
     const piece=get(name);
     assert.ok(nav.walkable(point(x,y)),name);
-    assert.ok(sceneryFaded(piece,point(x,y)),name);
+    const overlay=heroSilhouette(combined);
+    assert.ok(!sceneryFaded(piece,point(x,y)),name);
+    assert.equal(sceneryOpacity(piece,point(x,y)),1,name);
+    assert.equal(overlay(point(x,y),0),0);
+    for(let t=20;t<=140;t+=20)assert.ok(overlay(point(x,y),t)<.55);
+    assert.equal(overlay(point(x,y),160),.55,name);
     assert.ok(!sceneryFaded(piece,[x/nav.cols,piece.depth+.001]));
     assert.ok(!sceneryFaded(piece,point(x+100,y)));
   }
   const behind=point(553,546);
   const back=sceneryOpacity(get('rest-pavilion'),behind);
   const front=sceneryOpacity(get('rest-pavilion-front'),behind);
-  assert.ok(Math.abs((1-back)*(1-front)-.6)<1e-9);
-  assert.equal(sceneryOpacity(get('gold-tower'),point(1068,342)),.4);
+  assert.equal(back,1);
+  assert.equal(front,1);
+  assert.equal(sceneryOpacity(get('gold-tower'),point(1068,342)),1);
   assert.ok(!sceneryFaded(get('gate-arch'),point(172,164)));
   assert.ok(!sceneryFaded(get('rest-pavilion-front'),row.restPavilion.position));
   const map={x:0,y:0,w:nav.cols,h:nav.rows},viewport={width:nav.cols,height:nav.rows};
@@ -369,4 +389,106 @@ test('BP2a: loaded rails batch without changing any actor tie, and only obstruct
   assert.ok(visible(1068,342).includes(get('gold-tower')));
   assert.ok(visible(210,252).some(p=>p.image===get('gate-lava').image));
   assert.ok(!visible(1068,342).some(p=>p.image===get('gate-lava').image));
+});
+
+test('BP2b: the complete mask is independent of legacy runs and has no stranded cells',()=>{
+  const empty={...row.walkMask,runs:[nav.cols*nav.rows]};
+  assert.deepEqual(junctionLayout({...row,walkMask:empty},'?blockout=1').walkMask,combined.walkMask);
+  assert.equal(new Set(cuts.map(l=>l.id)).size,cuts.length);
+  assert.equal(combined.scenery.layers.some(l=>l.exclude),false);
+  const start=nav.index(view.dungeonPoint(0)),seen=new Uint8Array(nav.cells.length);
+  const queue=[start];seen[start]=1;
+  for(const i of queue){
+    for(const j of [i-nav.cols,i+nav.cols,i-1,i+1]){
+      if(!nav.cells[j]||seen[j]||Math.abs(i%nav.cols-j%nav.cols)>1)continue;
+      queue.push(j);
+      seen[j]=1;
+    }
+  }
+  assert.deepEqual(seen,nav.cells);
+});
+
+test('BP2b: walk both ways across the east, court, dock and jade bridge including both stair edges',()=>{
+  const start=view.dungeonPoint(0);
+  for(const dest of [[1190,400],[1463,527],[1033,679],[829,648],[615,708],
+    [842,802],[865,850],[823,896],[1235,865],[1440,781],[1515,774],[1663,852]]){
+    const goal=point(...dest);
+    for(const [a,b] of [[start,goal],[goal,start]]){
+      let at=a;
+      for(const next of view.dungeonPath(a,b)){
+        assert.ok(nav.clear(at,next),dest.join());
+        at=view.dungeonMove(at,next);
+        assert.deepEqual(at,next);
+      }
+      assert.deepEqual(at,b);
+    }
+  }
+  for(const [a,b,c,d] of [
+    [[1008,659],[1093,692],[970,690],[1060,721]],
+    [[789,768],[892,768],[789,842],[892,842]]
+  ]){
+    for(let i=0;i<=60;i++){
+      const at=(a,b)=>point(...a.map((v,j)=>v+(b[j]-v)*i/60));
+      const p=at(a,b),q=at(c,d);
+      assert.ok(nav.clear(p,q),[a,i].join());
+      assert.deepEqual(view.dungeonMove(p,q),q);
+      assert.deepEqual(view.dungeonMove(q,p),p);
+    }
+  }
+});
+
+test('BP2b: an invalid old save snaps to the closest legal cell and can leave again',()=>{
+  const saved=point(1190,414);
+  assert.ok(legacy.walkable(saved));
+  assert.ok(!nav.walkable(saved));
+  const restored=view.dungeonSnap(saved);
+  const distance=p=>Math.hypot((p[0]-saved[0])*nav.cols,(p[1]-saved[1])*nav.rows);
+  const best=distance(restored);
+  for(let i=0;i<nav.cells.length;i++)if(nav.cells[i])assert.ok(distance(nav.point(i))>=best);
+  assert.deepEqual(view.dungeonSnap(restored),restored);
+  const goal=point(1190,400);
+  assert.deepEqual(view.dungeonMove(restored,goal),goal);
+});
+
+test('BP2b: silhouette uses separate entry and exit thresholds and ignores open paving and low rails',()=>{
+  const alpha=heroSilhouette(combined);
+  for(let t=0;t<200;t+=20)assert.equal(alpha(point(1190,410),t),0);
+  const edge=point(998,323),behind=point(1006,323);
+  assert.equal(alpha(edge,200),0);
+  for(let t=220;t<=400;t+=20)alpha(behind,t);
+  for(let t=420;t<=600;t+=20)assert.equal(alpha(t%40?edge:behind,t),.55);
+  assert.ok(alpha(point(989,324),620)>.4);
+  for(let t=640;t<=800;t+=20)alpha(point(989,324),t);
+  assert.equal(alpha(edge,820),0);
+  assert.equal(alpha(point(550,573),840),0);
+  assert.equal(alpha(point(172,164),860),0);
+  // The lava railing covers 35.5%, its post 47.8%, their union 62.1%.
+  const split=point(144,234);
+  assert.ok(nav.walkable(split));
+  for(let t=880;t<=1040;t+=20)alpha(split,t);
+  assert.equal(alpha(split,1060),.55);
+  assert.equal(junctionLayout(row,'?blockout=0').heroCover,undefined);
+});
+
+test('BP2b: global four-unit lattice stays clear of every projected base with the full foot',()=>{
+  const bases=allSolids.flatMap(s=>s.bases).map(poly=>{
+    const xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]);
+    return {poly,l:Math.min(...xs)-6,r:Math.max(...xs)+6,t:Math.min(...ys)-3,b:Math.max(...ys)+3};
+  });
+  let samples=0;
+  for(let y=.5;y<nav.rows;y+=4){
+    const band=bases.filter(base=>y>=base.t&&y<=base.b);
+    for(let x=.5;x<nav.cols;x+=4){
+      if(!nav.walkable(point(x,y)))continue;
+      samples++;
+      assert.ok(allFloors.some(f=>inside(x,y,f.polygon)),[x,y].join());
+      for(const {poly,l,r} of band){
+        if(x<l||x>r)continue;
+        for(let dx=-6;dx<=6;dx++)for(let dy=-3;dy<=3;dy++){
+          assert.ok(!inside(x+dx,y+dy,poly),[x,y,dx,dy].join());
+        }
+      }
+    }
+  }
+  assert.ok(samples>18000);
 });

@@ -1,10 +1,11 @@
 """Bake the th:asia regions in place with Python 3, Pillow and Node. Run from the repo root."""
 import json
+import math
 import re
 import subprocess
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 DEST = Path("img/frontier-route")
 MODULE = Path("src/route-blockout/baked.js")
@@ -85,29 +86,49 @@ def trim_silhouette(obj, alpha, art, top):
                     alpha.putpixel((x, y), 0)
 
 
-def fade_bands(layer, piece):
-    # Measure coverage of the central 11 x 25 of a standing 32-unit sprite.
-    # Store rows of X intervals for the feet. A hollow arch, the space between
-    # columns and the transparent edges of a flame need no fade.
-    x, y, w, h = (layer[k] for k in ("x", "y", "w", "h"))
-    alpha = piece.getchannel("A").resize((w, h), Image.Resampling.BOX)
-    coverage = ImageOps.expand(alpha, 16).filter(ImageFilter.BoxBlur((5, 12)))
-    hit = coverage.crop((16, 0, w+16, h)).point(lambda a: 255 if a >= 153 else 0)
-    bands = []
-    for v, spans in enumerate(walk_spans(hit, x), y):
-        if v >= layer["depth"]:
-            break
-        if not spans:
-            continue
-        if bands and bands[-1][1] == v and bands[-1][2:] == spans:
-            bands[-1][1] += 1
-        else:
-            bands.append([v, v+1, *spans])
-    return bands
+def cover_rows(patches, walk):
+    # Project the union in front of each possible foot row. A pair of
+    # overlapping roofs must only count once. Ignore trees (their own FX).
+    masks = []
+    for patch in patches:
+        for layer in patch["layers"] + patch.get("retained", []):
+            x, y, w, h = (layer[k] for k in ("x", "y", "w", "h"))
+            with Image.open(layer["src"]) as image:
+                alpha = image.getchannel("A").resize((w, h), Image.Resampling.BOX)
+            strips = layer.get("stripDepth")
+            if strips:
+                unit = strips["unit"]
+                for i, depth in enumerate(strips["depths"]):
+                    a, b = round(i*unit), min(w, round((i+1)*unit))
+                    if b > a:
+                        masks.append((x+a, y, depth, alpha.crop((a, 0, b, h))))
+            else:
+                masks.append((x, y, layer["depth"], alpha))
+
+    rows = []
+    for v in range(walk.height):
+        # Central 11 x 25 of the 31.5-unit standing sprite.
+        band = Image.new("L", (walk.width, 25))
+        for x, y, depth, alpha in masks:
+            if depth < v or y >= v-2 or y+alpha.height <= v-27:
+                continue
+            box = (x, 0, x+alpha.width, 25)
+            sample = alpha.crop((0, v-27-y, alpha.width, v-2-y))
+            band.paste(ImageChops.lighter(band.crop(box), sample), box)
+        mean = band.resize((walk.width, 1), Image.Resampling.BOX).filter(ImageFilter.BoxBlur((5, 0)))
+        valid = walk.crop((0, v, walk.width, v+1)).point(lambda a: 255 if a == 255 else 0)
+        mean = ImageChops.darker(mean, valid)
+        # Separate enter and leave thresholds for hysteresis at the edges.
+        rows.append([walk_spans(mean.point(lambda a: 255 if a >= threshold else 0), 0)[0]
+                     for threshold in (150, 128)])
+    return rows
 
 
 def bake(scene):
     patches = scene["patches"]
+    ids = [obj["id"] for p in patches for obj in p["solids"]]
+    if len(ids) != len(set(ids)):
+        raise ValueError("Solid IDs must be unique across all regions")
     left = top = 0
     right = max(p["bounds"][2] for p in patches)
     bottom = max(p["bounds"][3] for p in patches)
@@ -159,33 +180,33 @@ def bake(scene):
         piece.save(path, lossless=True, exact=True, method=6)
         layer = dict(id=obj["id"], src=path.as_posix(), x=x+left, y=y+top, w=w, h=h)
         if "line" in obj:
-            steep = any(abs(d-b) > c-a for (a,b),(c,d) in zip(obj["line"], obj["line"][1:]))
-            unit = 1 if steep else 4
-            depths = [round(depth_at(obj["line"], x+left+(i+min(i+unit,w))/2), 3)
-                      for i in range(0, w, unit)]
+            # Steep dock sides need half units to stay within two units
+            # of their base at both edges of a strip.
+            line = obj["line"]
+            slope = max(abs(d-b)/(c-a) for (a, b), (c, d) in zip(line, line[1:]))
+            unit = 4 if slope <= 1 else 1 if slope <= 4 else 0.5
+            starts = (j*unit for j in range(math.ceil(w/unit)))
+            depths = [round(depth_at(line, x+left+(i+min(i+unit, w))/2), 3) for i in starts]
             layer.update(depth=max(depths), stripDepth=dict(unit=unit, depths=depths))
         else:
             layer.update(depth=obj["depth"])
-            bands = fade_bands(layer, piece)
-            if bands:
-                layer.update(fade=bands)
         return layer
 
     for patch in patches:
         bounds = patch["bounds"]
         patch["spans"] = walk_spans(walk.crop(bounds), bounds[0])
-        dest = DEST / ("bp1" if patch["name"] == "bp1" else "bp2a")
+        name = patch["name"]
+        dest = DEST / ("bp1" if name == "bp1" else
+                       "bp2a" if name in ("gate", "west", "pool", "north") else "bp2b")
         dest.mkdir(exist_ok=True)
-        for layer in patch.get("retained", []):
-            with Image.open(layer["src"]) as image:
-                layer["fade"] = fade_bands(layer, image)
         patch.pop("ground")
         patch["layers"] = [cut(obj, dest, bounds if patch.get("clip") else None)
                            for obj in patch.pop("solids") if not obj.get("structureOnly")]
 
     MODULE.write_text("// Generated by scripts/build-route-blockout.py\nexport const patches = " +
                       json.dumps(patches, separators=(",", ":")) +
-                      ";\nexport const baked = patches[0];\n")
+                      ";\nexport const baked = patches[0];\nexport const cover = " +
+                      json.dumps(cover_rows(patches, walk), separators=(",", ":")) + ";\n")
 
 
 if __name__ == "__main__":
