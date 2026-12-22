@@ -606,8 +606,9 @@ export function makeFrontierWalk(cv, g, opts) {
 
     const emptyText='ยังไม่มีศัตรูในสนาม — รอครู่หนึ่งให้มันเดินเข้ามา',emptyY=py(.22)-U*.02;
     const emptyLabel=c=>label(c,emptyText,W/2,emptyY,13,'rgba(240,225,215,.72)');
-    if(layers)layers.caption('empty',sess.enemies.length?null:emptyText,W/2,emptyY,13,10001,emptyLabel);
-    else if(!sess.enemies.length)emptyLabel(ctx);
+    const empty=!sess.enemies.length&&!opts.still;   // FB6 BA7: behind a reward window the field is only a picture - no waiting note on it
+    if(layers)layers.caption('empty',empty?emptyText:null,W/2,emptyY,13,10001,emptyLabel);
+    else if(empty)emptyLabel(ctx);
   }
 
   function frame(now) {

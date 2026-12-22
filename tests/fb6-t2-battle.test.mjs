@@ -1,7 +1,7 @@
 // FB6 T2 (owner 23 Dec 2569) - battle fixes. One block per code.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { scanSize, SCAN_SIDE, SCAN_FULL_UP_TO } from '../src/battle-scale.js';
 import { arenaPending, backgroundUrl, STAGE_CEILING_MS } from '../src/battle-reveal.js';
 import { heldPicture, releaseHeldPictures } from '../src/battle-bitmaps.js';
@@ -113,4 +113,12 @@ test('BA1: the victory and defeat lines wait for the line being said, and are dr
 test('BA4: a ground canvas made during a frame draws at the same scale as the others (the red smear was the lava fall drawn ~2x)', () => {
   const src = read('src/scene-atmosphere.js'), make = src.slice(src.indexOf('const groupCtx=blend=>{'), src.indexOf('const ctx=canvas.getContext'));
   assert.ok(make.indexOf('sizeGroup(g);') > 0 && make.indexOf('g.ctx?.setTransform(fluidDpr,0,0,fluidDpr,0,0);') > make.indexOf('sizeGroup(g);'), 'scale set after the bitmap is sized');
+});
+
+test('BA7: after a border / gate fight the live border (not the old painting) stays behind the reward and item windows', () => {
+  assert.ok(ui.includes("const atGate = !!r.background && r.background === themeBackground(g.zone, 'frontier')"));
+  assert.ok(ui.includes('makeFrontierWalk(el.querySelector(\'canvas\')'), 'drawn by the same code as the walk: both map modes, every zone');
+  assert.ok(ui.includes("if (typeof hideBattlePlace === 'function') hideBattlePlace();"), 'gone when the walk is back');
+  assert.ok(index.includes('.battle-place{position:fixed;inset:0;'));
+  assert.ok(read('src/frontier.js').includes('const empty=!sess.enemies.length&&!opts.still;'));
 });

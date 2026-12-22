@@ -385,6 +385,10 @@ dialog h2{font-family:var(--font-display);color:var(--gold);margin:0 0 var(--spa
 dialog.battle-reward[open]{max-width:420px;max-height:calc(100dvh - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch}
 dialog.battle-reward.reward-world[open]{width:100vw;height:100dvh;max-width:none;max-height:none;inset:0;margin:0;border:0;border-radius:0;display:grid;place-items:center;padding:20px;background:#160e16;isolation:isolate}
 .reward-world-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.62;z-index:-1}
+/* FB6 BA7: after a border / gate fight the live place stays behind the reward and item windows */
+.battle-place{position:fixed;inset:0;z-index:2000;pointer-events:none;background:#100a15}
+dialog.battle-reward.reward-world.reward-place[open]{background:rgba(22,14,22,.38)}
+dialog.reward-place::backdrop{background:transparent}
 .reward-world-panel{width:min(420px,100%);max-height:calc(100dvh - 40px);overflow:auto;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px}
 .reward-who{margin:-6px 0 var(--space-3);color:var(--muted-foreground);font-size:var(--text-sm)}
 .reward-list{margin-bottom:var(--space-3)}
@@ -2754,7 +2758,7 @@ dialog.help-modal[open] .guide-card-grid>.guide-card.guide-crew{display:grid}
     "./src/foe-turn-fit.js": "./src/foe-turn-fit.js?v=20261115-f3-t1b-hard-t1b-aux",
     "./src/battle-background.js": "./src/battle-background.js?v=20261016-boss-justice-workers-v1-t1b-swordpractice-r2-water-cave-b23-v5-t3g",
     "./src/dungeon-art.js": "./src/dungeon-art.js?v=20261020-m2-frontier-scale",
-    "./src/frontier.js": "./src/frontier.js?v=20261110-battlefx-fb6t1-fb6c3-fb6c1-fb5c8-fb5c2-t1b-restore-t1b-yomathat-t1b-lian-fb3t5-fb3tlib-courtyard-v1-b34-v3-e7b-e8c-pf-border34-r2-20261222-bp3-lt1c-zg2-20261210-fn1-pf3-r2",
+    "./src/frontier.js": "./src/frontier.js?v=20261110-battlefx-fb6t2-fb6t1-fb6c3-fb6c1-fb5c8-fb5c2-t1b-restore-t1b-yomathat-t1b-lian-fb3t5-fb3tlib-courtyard-v1-b34-v3-e7b-e8c-pf-border34-r2-20261222-bp3-lt1c-zg2-20261210-fn1-pf3-r2",
     "./src/frontier-layers.js": "./src/frontier-layers.js?v=20261222-bp3-lt1-ltb-zg2-20261210-pf3-r2",
     "./src/exit-marker.js": "./src/exit-marker.js?v=20261028-r1-map-ui",
     "./src/zone-introductions.js": "./src/zone-introductions.js?v=20261029-grace-f-w1112",

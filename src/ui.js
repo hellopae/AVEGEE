@@ -4521,6 +4521,7 @@ function openFrontier(fromWalk = false, breachArg = null, introSeen = false, app
 function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending()?.key) {
   if (g.returnGuardAtGate()) { openReturnGuard(); return; }
   pauseForDlg();
+  if (typeof hideBattlePlace === 'function') hideBattlePlace();   // FB6 BA7: the walk itself is back
   let myGen = -1;
   const mine = () => myGen < 0 || (dlg.open && dlgGen === myGen);
   const state = g.frontierOf();
@@ -4725,6 +4726,7 @@ const battleVoiceId = (actor, skill = skillForActor(actor)) => actor.summonKey
 function openBattle(after) {
   const B = g.battle;
   if (!B) return;
+  if (typeof hideBattlePlace === 'function') hideBattlePlace();   // FB6 BA7: a new fight must not sit on the last one's field
   warmYamaVoice('battle', getLang());   // VO1: Yama's battle voice is fetched on the first battle, not at game start
   warmFoeSfx(B.foes?.map(foeSoundGroup));   // SF2: the monster sounds of the groups in this fight
   for (const actor of g.battleActors()) for (const skill of [skillForActor(actor), ...questSkillsForActor(actor)]) warmSkillVoice(battleVoiceId(actor, skill), getLang());
@@ -6660,6 +6662,8 @@ function openBattle(after) {
     dlg.removeEventListener('contextmenu', cancelGesture);
     dlg.removeEventListener('close', onClose);
     if (dlg.open) dlg.close();
+    // FB6 BA7: the fiend that just fell is gone from the border before the border is shown behind the reward
+    if (g.battle?.kind === 'frontier' && g.battle.over === 'win' && typeof removeSessionEnemy === 'function') removeSessionEnemy(g.zone, g.battle.frontierMobId);
     const done = g.endBattle();
     if (!g.pendingReward && !rewardOpen && typeof dropWaitingVoice === 'function') dropWaitingVoice();   // FB6 BA1: no reward page follows - a victory line still waiting is dropped
     // 'dad' ไม่ใช่ Game Over อีกต่อไป (17 ก.ย. 2569) — เกมเดินต่อ เพลงจึงต้องกลับมาเป็นเพลงโซนด้วย
@@ -9085,6 +9089,34 @@ function renderStoryComic(root, story, onDone, intermission = null) {
 // ปิดกล่อง (ปุ่มรับรางวัล / ปุ่ม × มุมขวาบนที่ MutationObserver วางให้ทุกกล่อง / Esc) = เคลียร์ g.pendingReward แล้วปล่อยคิวถัดไป · ฟังก์ชันที่ค้างรอไว้ (rewardAfter) ทำงานหลังกล่องนี้
 const ABILITY_FX = Object.fromEntries(Object.entries(ABILITY_REWARDS).map(([k, d]) => [k, d.image]));
 let rewardAfter = null, rewardOpen = false;
+// FB6 BA7 (owner 23 Dec, f3 / f4): behind the windows after a border or gate fight stands the place Yama is really in - the live border map of this zone,
+// drawn by the same code as the walk (so both map modes, all zones, Yama at his spot), held still. It goes when the walk itself is back or nothing is open.
+let battlePlace = null;
+function hideBattlePlace() {
+  if (!battlePlace) return;
+  clearInterval(battlePlace.timer); battlePlace.walk?.destroy(); battlePlace.el.remove(); battlePlace = null;
+}
+async function showBattlePlace() {
+  hideBattlePlace();
+  if (!globalThis.document?.body) return;
+  const zone = g.zone, el = document.createElement('div');
+  el.className = 'battle-place'; el.setAttribute('aria-hidden', 'true'); el.inert = true;
+  el.innerHTML = '<div class="frw-fullscreen"><div class="frw-map"><canvas width="1376" height="768"></canvas></div></div>';
+  document.body.append(el);
+  const mine = battlePlace = { el, walk:null, timer:0, quiet:0 };
+  mine.timer = setInterval(() => {
+    const busy = dlg.open || g.battle || g.pendingReward || rewardOpen || storyPlaying || g.storyQueue.length || g.notices.length || g.pendingLevel || g.pendingZone;
+    mine.quiet = busy ? 0 : mine.quiet + 1;
+    if (g.zone !== zone || g.over || mine.quiet > 3) hideBattlePlace();
+  }, 300);
+  const bg = themeBackground(zone, 'frontier'), load = frontierSceneLoad(zone, bg);
+  if (load) await load(() => {});
+  if (battlePlace !== mine) return;
+  const unused = () => document.createElement('button');
+  mine.walk = makeFrontierWalk(el.querySelector('canvas'), g, { bg, kinds:g.zoneDef().mobs || [], wave:(g.frontierOf().clears || 0) + 1, alive:() => battlePlace === mine,
+    fab:unused(), nira:unused(), challenge:unused(), guide:unused(), isPaused:() => true, still:true, exits:{} });
+  await mine.walk.start();
+}
 function afterReward(fn) { if (g.pendingReward || rewardOpen) rewardAfter = fn; else fn(); }
 function openBattleReward() {
   const r = g.pendingReward;
@@ -9092,19 +9124,22 @@ function openBattleReward() {
   rewardOpen = true; sfx('star');
   const model = rewardView(r), totals = [], rows = [];
   const profile = r.victoryProfile;
+  // FB6 BA7: a border / gate reward carried the old painting of the gate - the live place takes its spot
+  const atGate = !!r.background && r.background === themeBackground(g.zone, 'frontier') && !!globalThis.document?.body;
+  if (atGate) void showBattlePlace();
   if (model.coin > 0) totals.push(`<div class="reward-row"><img src="img/ui/icon-coin.webp?v=dr1b1-icons" alt=""><span><b>${esc(t('reward.coin'))}</b></span><span class="amt" aria-hidden="true" data-reward-coin>+${model.coin}</span></div>`);
   if (model.exp > 0) totals.push(`<div class="reward-row"><span class="badge">EXP</span><span><b>${esc(t('reward.exp'))}</b></span><span class="amt" aria-hidden="true" data-reward-exp>+${model.exp}</span></div>`);
   for (const it of model.items) if (ITEMS[it.k]) rows.push(`<div class="reward-row">${itemImg(it.k)}<span><b>${esc(itemName(it.k))}</b></span><span class="amt">×${it.n}</span></div>`);
   for (const id of model.weapons) rows.push(`<div class="reward-row power">${weaponImg(id)}<span><b>${esc(t(`weapon.${id}.name`))}</b><small>${esc(t('weapon.reward.hint'))}</small></span></div>`);
   for (const k of model.abilities) rows.push(`<div class="reward-row power">${ABILITY_FX[k] ? `<img src="${ABILITY_FX[k]}" alt="">` : '<span class="badge">+</span>'}<span><b>${esc(COMBAT_SKILLS[k]?.name || t('power.' + k))}</b><small>${esc(t('reward.power'))}</small></span></div>`);
   if (!r.guideZone && !rows.length) rows.push(`<div class="reward-none">${esc(t('reward.noDrop'))}</div>`);
-  modal(`${r.background ? `<img class="reward-world-image" src="${esc(r.background)}" alt="${esc(t('reward.background'))}">` : ''}<section class="reward-world-panel">
+  modal(`${r.background && !atGate ? `<img class="reward-world-image" src="${esc(r.background)}" alt="${esc(t('reward.background'))}">` : ''}<section class="reward-world-panel">
     <header class="reward-heading"><img class="reward-glow" src="img/ui/result-glow-v1.webp?v=dr1b1-icons" alt="" aria-hidden="true" onerror="this.remove()"><div class="reward-title"><img class="reward-banner" src="img/ui/result-banner-v1.webp?v=dr1b1-icons" alt="" aria-hidden="true" onerror="this.remove()"><h2>${esc(r.title || t('reward.title'))}</h2></div>
     ${profile ? `<img class="reward-victory-profile" src="${esc(profile.art)}" alt="${esc(r.who || '')}"><p class="reward-description">${esc(getLang() === 'en' ? profile.en : profile.th)}</p>` : `<p class="reward-who">${esc(r.who || '')}</p>`}${r.description ? `<p class="reward-description">${esc(r.description)}</p>` : ''}</header>
     <div class="reward-content"><section class="reward-totals"><h3>${esc(t('reward.summary'))}</h3><div class="reward-list">${totals.join('') || `<p class="reward-none">${esc(t('reward.noGain'))}</p>`}</div></section>
       <section class="reward-loot"><h3>${esc(t('reward.loot'))}</h3><div class="reward-list">${rows.join('')}</div></section></div>
     <p class="b3-sr-only" role="status" aria-live="polite" aria-atomic="true" data-reward-live></p>
-    <footer class="reward-actions"><button type="button" class="gold" data-reward-next>${esc(t('reward.showTotals'))}</button></footer></section>`, null, r.background ? 'battle-reward reward-world' : 'battle-reward');
+    <footer class="reward-actions"><button type="button" class="gold" data-reward-next>${esc(t('reward.showTotals'))}</button></footer></section>`, null, atGate ? 'battle-reward reward-world reward-place' : r.background ? 'battle-reward reward-world' : 'battle-reward');
   const gen = dlgGen, button = dlg.querySelector('[data-reward-next]');
   const counter = startRewardCount({ ...model, reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,
     isCurrent:() => dlg.open && gen === dlgGen && g.pendingReward === r,
