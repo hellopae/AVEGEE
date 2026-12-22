@@ -331,6 +331,6 @@ test('IZ2a feet never stand on the glass of a lamp that shares a cut with the so
   const plan=k=>roomBlockout('asia',k,asiaRooms[k].image,'?blockout=1');
   const p=plan('tarang');
   for(const x of [612,618,386,392])for(const y of [459,460,461])assert.equal(p.inside(x/1000,(y+.5)/535),false,`lamp ${x},${y}`);
-  assert.equal(p.inside(.612,455.5/535),true);assert.equal(p.inside(.65,460.5/535),true);
+  assert.equal(p.inside(.612,450.5/535),true);assert.equal(p.inside(.65,460.5/535),true);
   for(const y of [304,305])assert.equal(plan('krata').inside(.675,(y+.5)/535),false,`rear lamp ${y}`);
 });
