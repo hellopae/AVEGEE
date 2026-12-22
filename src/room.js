@@ -1,3 +1,5 @@
+import {canteenRoomFrame,WAIT_SPOTS} from './canteen-room-motion.js';
+export {canteenServerPoint} from './canteen-room-motion.js';
 import {roomBlockout} from './route-blockout/room-floor.js';
 import {roomLighting} from './route-blockout/room-light.js';
 import { MAGIC_MIRROR_URL } from './asset-preload.js';
@@ -5,7 +7,7 @@ import {residentRoom} from './zone-rooms.js';
 import { LAN_LAYERS, TARANG_LAMPS, TH_TERRACES } from './room-art-assets.js?v=minigame-review-20261011-j4-n1';
 import {advanceWorkerMealMotions,projectWorkerMealMotion} from './worker-meal-motion.js';
 import {punishmentLevel} from './punishment.js';
-import {canteenCookPose,cookProgress,canteenPoint,canteenActive} from './canteen.js';
+import {KITCHEN,canteenCookPose,cookProgress,canteenPoint,canteenActive} from './canteen.js';
 import {residentPresent,keeperPresent} from './crew-presence.js';
 import {characterScale,mapWorkerHeight} from './character-scale.js';
 import {TEA_ENTRY,teaRoomStaff,teaRoomArrivals,teaRestSprite} from './tea-staff-rest.js';
@@ -36,7 +38,7 @@ import { walkDirection } from './walk-direction.js';
 import { walkStridePx, walkSlices, walkDrawDistance, WALK_GRACE_MS, WALK_MAX_CATCHUP_MS } from './walk-motion.js';
 import { ITEMS, BAL } from './data.js';
 import { drawStandee, drawCrewWalk, drawHeroWalk, drawSoul, drawFire, img, imgState, rr } from './art.js';
-import {drawWorker,assignWorkerEscort,releaseWorkerEscort,zoneWorkers} from './workers.js';
+import {drawWorker,drawCounterPlate,workerCarryReady,assignWorkerEscort,releaseWorkerEscort,zoneWorkers} from './workers.js';
 import { t as tr } from './i18n.js';
 import { drawContactShadow } from './scene-style.js';
 import { drawExitMarker } from './exit-marker.js';
@@ -111,7 +113,7 @@ export const TH_CANTEEN_ROOM = {
   cover:true, me:[.58,.81], act:[.5,.7], exit:{x:.865,y:.95,reach:.04},   // the 16:9 painting fills the wider room frame (owner 22 Dec: no black sides)
   // Behind the counter: left of the stove, at the steamer, by the big pot (owner 22 Dec).
   cooks:[[.537,.418,1],[.633,.44,-1],[.478,.4,-1]],
-  spots:terrace([[285,253],[370,265],[213,246],[237,295],[465,322],[565,295]]),
+  spots:terrace(WAIT_SPOTS),
   walk:[{
     poly:terrace([[47,243],[111,222],[129,219],[241,183],[248,186],[267,190],[285,182],
       [309,184],[320,188],[644,241],[704,251],[714,264],[709,280],[723,291],
@@ -126,17 +128,6 @@ export const TH_CANTEEN_ROOM = {
     ]
   }]
 };
-// Project the town delivery trip onto the aisle and then down the stairs.
-function canteenServerLeg(distance) {
-  const progress = Math.min(1,distance/110);
-  const bend = [.757,.739], exit = TH_CANTEEN_ROOM.exit;
-  return progress < .6 ? [[.56,.6],bend,progress/.6]
-    : [bend,[exit.x,exit.y],(progress-.6)/.4];
-}
-export function canteenServerPoint(distance) {
-  const [a,b,t]=canteenServerLeg(distance);
-  return a.map((v,i)=>v+(b[i]-v)*t);
-}
 export function walkSegmentInside(x1, y1, x2, y2, inArea) {
   const steps = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 0.002));
   for (let i = 1; i <= steps; i++) {
@@ -311,6 +302,7 @@ export function roomFrontTrees(bgSrc,def,plan) {
 
 /** ฉากภายในหนึ่งห้อง — เรียก destroy() ทุกครั้งที่ปิดหน้า ไม่งั้นลูปเฟรมค้างอยู่ตลอดเกม */
 export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true) {
+  if(g.zone==='th'&&bgSrc===TH_CANTEEN_BG)workerCarryReady('th'); // decode the tray before the first serving
   const plan = roomBlockout(g.zone, def.k, bgSrc);
   const lighting = plan?.lit ? roomLighting(plan) : null;
   if (plan) room = {...room, suppressLampGlow:true};
@@ -1008,8 +1000,11 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     // (ชุด 27A: ตัดป้ายชื่อใต้ NPC/ผู้คุม/ของในฉากออก — แบบ UI4 ไม่มีตัวหนังสือบนฉาก)
     if (def.k === 'canteen') {
       const workers=zoneWorkers(g), positions=new Map(), visible=[];
+      const thai=g.zone==='th'&&bgSrc===TH_CANTEEN_BG;
       const addWorker=(worker,[x,y],face,progress=null)=>{
-        lighting?.shadow(ctx,box,x,y,WORKER_H);
+        // drawWorker already places a contact shadow at the soles. A second,
+        // lantern-projected ellipse detached from the feet of waiting staff.
+        if(!thai||worker.job?.kind==='cook')lighting?.shadow(ctx,box,x,y,WORKER_H);
         positions.set(worker.id,[px(x),py(y)]);
         visible.push({worker,face,progress,y});
       };
@@ -1023,24 +1018,29 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         addWorker(worker,[x,plan && room.cooks ? Math.min(y,x>.6 ? 204/468 : 182/468) : y],face,cookProgress(g,worker));
       }
       // Idle workers use the clear floor by the door. Dam waits outside (owner 22 Dec).
-      if(canteenActive(g)){
+      if(thai&&canteenActive(g)){
+        const frame=canteenRoomFrame(g);
+        for(const [x,y] of frame.plates){
+          // Above the corresponding counter cutout, below the server.
+          acts.push({y:(x<.5?226:x<.59?243:x<.69?267:273)/468,fn:()=>drawCounterPlate(ctx,px(x),py(y),U*WORKER_H)});
+        }
+        for(const {worker,point,face,heading,moving,meal,reaching,distance} of frame.actors){
+          addWorker({...worker,heading,moving,meal,reaching,walkDistance:distance*U,
+            mealMotion:worker.mealMotion?.event.paired?null:worker.mealMotion},point,face);
+        }
+      }else if(canteenActive(g)){
         const at=canteenPoint(g),near=w=>Math.hypot(w.x-at[0],w.y-at[1])<110&&!w.teaRest&&!w.eatOrder&&!w.cargo&&!positions.has(w.id);
         const spots=(room.spots ?? ROOM_CANTEEN_SPOTS).slice();
-        if(bgSrc===TH_CANTEEN_BG) for(const worker of workers){
-          if(worker.job?.kind!=='food'||!near(worker))continue;
-          const distance=Math.hypot(worker.x-at[0],worker.y-at[1]);
-          // The aisle and stairs turn independently of the town delivery path.
-          const [a,b,p]=canteenServerLeg(distance), face=worker.meal?1:-1;
-          const segment=[a,b].map(([x,y])=>[px(x),py(y)]);
-          const pose=pathWalkPose(face>0?segment:segment.reverse(),face>0?p:1-p);
-          addWorker({...worker,mealMotion:worker.mealMotion,heading:pose.direction,walkDistance:pose.distance},
-            canteenServerPoint(distance),face);
-        }
         for(const worker of workers)if(spots.length&&near(worker))addWorker(worker,spots.shift(),1);
       }
       for(const {worker,face,progress,y} of visible)acts.push({y,fn:()=>{
         const h=U*WORKER_H,[atX,atY]=positions.get(worker.id);
-        drawWorker(ctx,{...worker,x:atX,y:atY,moving:bgSrc===TH_CANTEEN_BG && worker.job?.kind==='food' && !!worker.moving,sitting:false,face,mealMotion:projectWorkerMealMotion(worker,positions)},t,h);
+        // The cook strip lowers the rice in cel 6 and releases it in cel 7.
+        // Sync that release to the shelf timer, independently of pantry batches.
+        const cook=worker.job?.kind==='cook';
+        const clock=thai&&cook ? 125*(7+8*(worker.job.ms||0)/KITCHEN.mealMs) : t;
+        drawWorker(ctx,{...worker,x:atX,y:atY,moving:thai&&!cook&&!!worker.moving,
+          sitting:false,face,mealMotion:projectWorkerMealMotion(worker,positions)},clock,h);
         if(progress!=null)overlay(()=>{
           const w=U*.075,bh=U*.011,bx=atX-w/2,by=atY-h-U*.02;
           ctx.save();ctx.fillStyle='rgba(0,0,0,.72)';rr(ctx,bx,by,w,bh,bh/2);ctx.fill();
