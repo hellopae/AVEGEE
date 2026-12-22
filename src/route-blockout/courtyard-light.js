@@ -126,22 +126,35 @@ function duskLayer(cols,rows,centre){
   };
 }
 
-// A warm fan falling from the arch, wide and soft at the far end.
-function drawArchLight(ctx,centre,time,reduced){
-  const sway=reduced?0:Math.sin(time/2600)*6;
-  ctx.save();
-  for(const [spread,length,alpha] of [[150,410,.15],[95,340,.15],[48,270,.14]]){
-    const g=ctx.createLinearGradient(0,70,0,70+length);
-    g.addColorStop(0,`rgba(255,214,140,${alpha})`);
-    g.addColorStop(.5,`rgba(255,196,116,${alpha*.55})`);
-    g.addColorStop(1,'rgba(255,186,100,0)');
-    ctx.fillStyle=g;
-    ctx.beginPath();
-    ctx.moveTo(centre-44,70);ctx.lineTo(centre+44,70);
-    ctx.lineTo(centre+44+spread+sway,70+length);ctx.lineTo(centre-44-spread+sway,70+length);
-    ctx.closePath();ctx.fill();
+// A warm fan falling from the arch, baked once from overlapping soft pools:
+// it swells in under the arch and dies out on every side, so no straight edge
+// shows against the gate opening.
+const FAN={w:440,top:36,h:470,scale:4};
+function archFan(cache){
+  if(!cache.has('fan')){
+    const tile=document.createElement('canvas');
+    tile.width=FAN.w/FAN.scale;tile.height=FAN.h/FAN.scale;
+    const c=tile.getContext('2d');
+    c.scale(1/FAN.scale,1/FAN.scale);
+    const g=c.createRadialGradient(0,0,0,0,0,1);
+    g.addColorStop(0,'rgba(255,206,130,1)');g.addColorStop(.3,'rgba(255,202,124,.72)');
+    g.addColorStop(.65,'rgba(255,196,114,.22)');g.addColorStop(1,'rgba(255,186,100,0)');
+    c.fillStyle=g;
+    for(let i=0;i<18;i++){
+      const k=i/17,rx=52+k*158,ry=62+k*26,y=72+k*300;
+      c.save();c.translate(FAN.w/2,y);c.scale(rx,ry);
+      c.globalAlpha=.135*Math.min(1,(i+1)/6)*(1-k)**.8;
+      c.fillRect(-1,-1,2,2);
+      c.restore();
+    }
+    cache.set('fan',tile);
   }
-  ctx.restore();
+  return cache.get('fan');
+}
+function drawArchLight(ctx,cache,centre,time,reduced){
+  const sway=reduced?0:Math.sin(time/2600)*4;
+  ctx.globalAlpha=1;
+  ctx.drawImage(archFan(cache),centre-FAN.w/2+sway,FAN.top,FAN.w,FAN.h);
 }
 
 export function courtyardLight(blockout){
@@ -161,7 +174,7 @@ export function courtyardLight(blockout){
     }else{
       ctx.drawImage(dusk(fires,time,reduced),0,0,cols,rows);
       mist(ctx,rear,rearMist,t,false);
-      drawArchLight(ctx,centre,time,reduced);
+      drawArchLight(ctx,cache,centre,time,reduced);
       for(const f of fires){
         const r=f.radius;
         ctx.globalAlpha=firePower(f,time,reduced);

@@ -1,3 +1,4 @@
+import './helpers/old-town.mjs';
 import {bridgeSurface} from '../src/town-bridge-rails.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';

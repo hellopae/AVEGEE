@@ -1,3 +1,4 @@
+import './helpers/old-town.mjs';
 // N3 (owner 3 Dec): empty plots can be walked through (MP6), the purple stall box (MP8), the zone 2 tester deva (MP11) and the canteen (MP9a).
 import test from 'node:test';
 import assert from 'node:assert/strict';

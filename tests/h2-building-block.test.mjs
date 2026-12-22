@@ -1,3 +1,4 @@
+import './helpers/old-town.mjs';
 import { isTownZone } from '../src/zone-skin.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';

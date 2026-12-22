@@ -5,14 +5,14 @@ import {drawContactShadow} from '../scene-style.js';
 // Flame / lantern centre, radius, ground y. Lava beyond the rails gives
 // colour but doesn't compete with local fixtures for a floor shadow.
 const fixtures={
-  krata:{dusk:.23,gain:.145,
+  krata:{dusk:.27,gain:.11,
     lamp:[[11,211,57,270],[50,204,58,261],[115,182,65,243],[138,83,55],[215,86,48],
       ...[281,434,567,720].map(x=>[x,118,62,231]),[856,256,56,316],[947,292,73,393],
       [368,460,79,478],[632,460,79,478]],
     fire:[[364,190,111,236],[500,174,137,236],[634,190,111,236],[782,341,106,379],
       [161,374,79,402],[236,410,92,438],[764,410,92,438]],
     lava:[[86,55,118],[484,8,158],[886,114,156],[55,498,113],[274,531,110],[848,514,154]]},
-  sala:{dusk:.25,gain:.165,
+  sala:{dusk:.27,gain:.1,
     lamp:[[103,227,74,277],[115,184,57],[190,162,57,234],[215,159,48],
       [352,171,68,210],[425,164,81,222],[575,164,81,222],[648,171,68,210],
       ...[356,438,449,551,562,644].map(x=>[x,107,52]),
@@ -20,7 +20,7 @@ const fixtures={
       [296,442,40],[704,442,40]],
     fire:[[69,448,127,462],[931,448,127,462]],
     lava:[[115,45,145],[911,46,151],[33,533,102],[968,533,102]]},
-  canteen:{dusk:.17,gain:.135,
+  canteen:{dusk:.2,gain:.1,
     lamp:[[236,90,76,180],[331,84,76,196],[434,108,90,224],[551,128,91,255],
       [730,181,87,283],[823,166,72],[334,156,47,194],[564,214,62,262],
       [591,437,104,394],[809,397,72,425]],
@@ -30,7 +30,8 @@ const fixtures={
 export function roomLighting({key,width,height}) {
   const {dusk,gain,lamp,fire,lava}=fixtures[key];
   const lights=Object.entries({lamp,fire,lava}).flatMap(([kind,points])=>
-    points.map(([x,y,r,base=y])=>({kind,x,y,r,base,phase:(x*.179+y*.367)%(2*Math.PI)})));
+    // Lanterns spill the same orange as the fires: a yellow veil turns the violet stone green and flattens the dark woodwork.
+    points.map(([x,y,r,base=y])=>({kind:kind==='lamp'?'fire':kind,x,y,r,base,phase:(x*.179+y*.367)%(2*Math.PI)})));
   const local=lights.filter(f=>f.kind!=='lava');
   const veil='rgba(5,2,30,'+dusk+')';
   const surface=()=>{

@@ -60,8 +60,8 @@ test('VO1: every take in the table is a real, small mp3 in audio/voice/ (and 21 
     assert.ok(VOICE_RULES[ev], `${ev} has a rule`);
     for (const t of takes) { const f = voiceUrl('th', t); n++; assert.ok(existsSync(f), f); const kb = statSync(f).size / 1024; assert.ok(kb > 2 && kb < 40, `${f} ${kb.toFixed(1)} KB`); }
   }
-  assert.equal(n, 21);   // FB5-B1: + yama-th-team-name-A ("ประสานพิพากษา")
-  assert.equal(VOICE_GROUPS.battle.reduce((a, ev) => a + (YAMA_VOICE.th[ev]?.length || 0), 0), 17);   // 8 events x 2 takes + the one-take move name
+  assert.equal(n, 34);   // FB5-B1: + yama-th-team-name-A ("ประสานพิพากษา") · VO5: + 5 powers + 8 shouts
+  assert.equal(VOICE_GROUPS.battle.reduce((a, ev) => a + (YAMA_VOICE.th[ev]?.length || 0), 0), 30);   // 6 events x 2 takes + 2 shouts x 6 takes + 6 one-take move names
   assert.equal(VOICE_GROUPS.verdict.length, 4);
 });
 
@@ -83,7 +83,7 @@ test('VO1: sound off / sfx slider 0 / unknown event = silent AND no Audio is cre
   reset(); AUDIO.sfx = 0;
   assert.equal(playYamaVoice('verdict-punish', 'th', { now }), false);
   reset();
-  assert.equal(playYamaVoice('flameCharge', 'th', { now }), false);
+  assert.equal(playYamaVoice('no-such-line', 'th', { now }), false);
   flush(); assert.equal(created.length, 0);
   reset(); AUDIO.bgmOn = false;   // music switch must not silence the voice
   assert.equal(playYamaVoice('win', 'th', { now }), true);
@@ -98,9 +98,9 @@ test('VO1: muting while a delayed line is waiting cancels it', () => {
 
 test('VO1: warm only touches the requested group, once per file', () => {
   reset();
-  assert.equal(warmYamaVoice('battle', 'th'), 17); assert.equal(created.length, 17);
-  assert.equal(warmYamaVoice('battle', 'unknown'), 17); assert.equal(created.length, 17, 'the same files are reused');
-  assert.equal(warmYamaVoice('verdict', 'th'), 4); assert.equal(created.length, 21);
+  assert.equal(warmYamaVoice('battle', 'th'), 30); assert.equal(created.length, 30);
+  assert.equal(warmYamaVoice('battle', 'unknown'), 30); assert.equal(created.length, 30, 'the same files are reused');
+  assert.equal(warmYamaVoice('verdict', 'th'), 4); assert.equal(created.length, 34);
   assert.equal(warmYamaVoice('nonsense'), 0);
   assert.ok(created.every(a => a.playCalls === 0), 'warming never plays');
 });

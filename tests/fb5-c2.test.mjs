@@ -123,7 +123,7 @@ test('MN2 power rows render localized titles and numbers, without a bag shortcut
     const ctx={g,POWERS,BATTLE,t,MAGIC_MIRROR_URL,PROFILE_SECTIONS,heroProfile,row:(...args)=>JSON.stringify(args)+'\n'};
     const rows=vm.runInNewContext(src+'\npowers',ctx).trim().split('\n').map(line=>JSON.parse(line));
     assert.equal(rows.length,10);
-    assert.deepEqual(rows.slice(0,3).map(r=>r[1]),lang==='th'?['พลังโจมตี','ลูกไฟ','พุ่งชนเพลิง']:['Attack','Fireball','Flame charge']);
+    assert.deepEqual(rows.slice(0,3).map(r=>r[1]),lang==='th'?['พลังโจมตี','ลูกไฟ','จรวดเพลิง']:['Attack','Fireball','Flame Rocket']);
     for(const [,title,line] of rows){assert.doesNotMatch(title,/^\d|^power\./);assert.match(line,/^\d/);}
     assert.equal(rows[1][0],'img/fx-fireball-t2.webp');
     assert.equal(rows.find(r=>r[0]===MAGIC_MIRROR_URL)[1],lang==='th'?'กระจกวิเศษ':'Magic mirror');
