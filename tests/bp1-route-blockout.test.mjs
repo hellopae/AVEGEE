@@ -5,13 +5,19 @@ import {routeRow} from '../src/route-geometry.js';
 import {junctionLayout} from '../src/route-blockout/layout.js';
 import {junction} from '../src/route-blockout/th-asia.js';
 import {mesh} from '../src/route-blockout/mesh.js';
-import {baked} from '../src/route-blockout/baked.js';
-import {stripPiece,compareSceneryDepth} from '../src/route-scenery.js';
+import {patches,baked} from '../src/route-blockout/baked.js';
+import {stripPiece,compareSceneryDepth,loadRouteScenery,visibleScenery,railRuns,sceneryFaded,sceneryOpacity} from '../src/route-scenery.js';
 import * as original from '../src/dungeon-view.js';
+
+import {createFrontierNavigation} from '../src/dungeon-navigation.js';
+import {regions} from '../src/route-blockout/regions.js';
+import {createGame} from '../src/game.js';
+import {beginDungeon,initializeZoneTravel} from '../src/zone-travel.js';
+import {routeMerchant} from '../src/route-merchant.js';
 
 const row=routeRow('th:asia');
 const baseline=structuredClone({walkMask:row.walkMask,layers:row.scenery.layers});
-const patched=junctionLayout(row,'?blockout=1');
+const combined=junctionLayout(row,'?blockout=1');
 const location=globalThis.location;
 globalThis.location={search:'?blockout=1'};
 const view=await import('../src/dungeon-view.js?bp1');
@@ -23,6 +29,10 @@ const point=(x,y)=>[x/nav.cols,y/nav.rows];
 const {solids}=mesh(junction);
 
 test('BP1 is opt-in, retains the owner mask outside the frame and only clips crossing architecture',()=>{
+  // Also exercise BP1 on its own. With the pool installed, its old
+  // crossing layer disappears entirely instead of being clipped.
+  const patched=junctionLayout(row,'?blockout=1',[baked]);
+  const nav=createFrontierNavigation(patched.walkMask,row.corridor,6);
   for(const query of ['', '?blockout=0','?blockout=true']){
     const off=junctionLayout(row,query);
     assert.deepEqual(off.walkMask,baseline.walkMask);
@@ -82,7 +92,7 @@ test('BP1 every four units: foot clearance, floor coverage and follower placemen
   }
 });
 
-test('BP1 real PNG alpha stays on projected solids, and each railing sorts on both sides of its base',()=>{
+test('BP1 real WebP alpha stays on projected solids, and each railing sorts on both sides of its base',()=>{
   // Read the shipped alpha channels, not the polygons as a proxy for the cutouts.
   const pixels=execFileSync('python3',['-c',`
 from PIL import Image
@@ -154,4 +164,209 @@ test('BP1 paths reach the gate and cross all three junction seams in both direct
     }
     assert.deepEqual(at,to);
   }
+});
+
+const allSolids=Object.values(regions).flatMap(region=>mesh(region).solids);
+const allFloors=Object.values(regions).flatMap(region=>region.floors);
+const cuts=patches.flatMap(p=>p.layers);
+
+test('BP2a: untouched pixels, layers and trees survive the union of patches',()=>{
+  assert.deepEqual(patches.map(r=>r.name),Object.keys(regions));
+  assert.deepEqual(row.scenery.layers,baseline.layers);
+  assert.deepEqual(row.walkMask,baseline.walkMask);
+  const trees=scene=>scene.scenery.layers.filter(l=>l.sway);
+  assert.deepEqual(trees(combined),trees(row));
+  const changed=new Set();
+  for(let i=0;i<nav.cells.length;i++){
+    if(nav.cells[i]===legacy.cells[i])continue;
+    const x=i%nav.cols,y=Math.floor(i/nav.cols);
+    const region=patches.find(({bounds:[l,t,r,b]})=>x>=l&&x<r&&y>=t&&y<b);
+    assert.ok(region,[x,y].join());
+    changed.add(region.name);
+  }
+  assert.equal(changed.size,patches.length);
+  for(const layer of baseline.layers){
+    const stem=layer.src.split('/').pop().replace(/\.webp$/,'');
+    const actual=combined.scenery.layers.find(p=>p.src===layer.src);
+    if(patches.some(r=>r.replace?.includes(stem)))assert.equal(actual,undefined);
+    else if(patches.some(r=>r.clip?.includes(stem)))assert.deepEqual(actual,{...layer,exclude:junction.bounds});
+    else if(layer.src.includes('rest-pavilion'))assert.deepEqual(actual,{...layer,fade:actual.fade});
+    else assert.deepEqual(actual,layer);
+  }
+});
+
+test('BP2a: every four units, including both sides of each seam, clear all solid bases',()=>{
+  const bases=allSolids.flatMap(o=>o.bases);
+  for(const {name,bounds:[l,t,r,b]} of patches){
+    let count=0;
+    for(let y=t;y<b;y+=4)for(let x=l;x<r;x+=4){
+      if(!nav.cells[y*nav.cols+x])continue;
+      count++;
+      assert.ok(nav.walkable(point(x+.5,y+.5)),[name,x,y].join());
+      assert.ok(allFloors.some(f=>inside(x+.5,y+.5,f.polygon)),[name,x,y].join());
+      for(const dx of [-6,0,6])for(const dy of [-3,0,3]){
+        assert.ok(!bases.some(poly=>inside(x+.5+dx,y+.5+dy,poly)),[name,x,y].join());
+      }
+    }
+    assert.ok(count>500,name);
+  }
+  for(const {id,bases} of allSolids)for(const base of bases){
+    const x=base.reduce((s,p)=>s+p[0],0)/base.length;
+    const y=base.reduce((s,p)=>s+p[1],0)/base.length;
+    assert.equal(nav.walkable(point(x,y)),false,id);
+  }
+});
+
+test('BP2a: decoded lossless pixels, projected silhouettes and depth on a four-unit grid',()=>{
+  const pixels=execFileSync('python3',['-c',`
+from PIL import Image
+import sys
+for path in sys.argv[1:]:
+    with open(path, "rb") as stream:
+        assert b"VP8L" in stream.read(40), path
+    with Image.open(path) as image:
+        assert image.format == "WEBP"
+        sys.stdout.buffer.write(image.getchannel("A").tobytes())
+`,...cuts.map(l=>l.src)],{maxBuffer:8_000_000});
+  assert.deepEqual(cuts.map(l=>l.id),allSolids.filter(o=>!o.structureOnly).map(o=>o.id));
+  let offset=0;
+  const masks=[];
+  for(const layer of cuts){
+    const {x,y,w,h,id,stripDepth}=layer;
+    const data=pixels.subarray(offset,offset+w*h*9);
+    offset+=data.length;
+    assert.ok(data.includes(255),id);
+    const opaque=(u,v)=>u>=x&&u<x+w&&v>=y&&v<y+h&&data[Math.floor((v-y)*3)*w*3+Math.floor((u-x)*3)]>0;
+    masks.push(opaque);
+    const obj=allSolids.find(o=>o.id===id);
+    const faces=obj.faces.map(f=>f.map(([gx,gy,z])=>[gx,gy-z]));
+    for(let u=x;u<x+w;u+=4){
+      for(let v=y;v<y+h;v+=4){
+        if(opaque(u,v))assert.ok(faces.some(f=>projected(u,v,f)),[id,u,v].join());
+      }
+      if(!stripDepth){
+        assert.equal(layer.depth,obj.depth);
+        continue;
+      }
+      const i=obj.line.findIndex(([gx])=>gx>u);
+      if(i<1)continue;
+      const [a,b]=obj.line[i-1],[c,d]=obj.line[i],base=b+(u-a)*(d-b)/(c-a);
+      const depth=stripDepth.depths[Math.floor((u-x)/stripDepth.unit)];
+      assert.ok(Math.abs(depth-base)<=2.1,[id,u,base,depth].join());
+      for(const delta of [-12,-8,-4,4,8,12]){
+        const feet=base+delta;
+        assert.equal(compareSceneryDepth(depth,feet,true,false)>0,delta<0,id);
+      }
+    }
+  }
+  assert.equal(offset,pixels.length);
+  // Source-art witnesses on the treads, paving, open doorway and both seams.
+  const hit=([x,y])=>masks.some(has=>has(x,y));
+  for(const p of [[173,173],[208,225],[353,260],[348,312],[402,407],[462,514],[550,573],
+    [465,343],[560,366],[650,390],[717,397],[780,386],[855,54],[901,112],[868,150],
+    [972,221],[983,230],[927,170],[948,190]])assert.equal(hit(p),false,p.join());
+  for(const p of [[139,153],[210,143],[108,170],[251,167],[177,83],[215,255],
+    [353,361],[494,385],[307,415],[503,602],[615,348],[615,231],[734,420],
+    [449,272],[450,272],[352,349],[352,350],[779,422],[780,422],[779,348],[780,348],
+    [925,229],[925,230],[1071,229],[1071,230],[913,219],[948,160],[1008,96]]){
+    assert.ok(hit(p),p.join());
+  }
+});
+
+test('BP2a: every game anchor, patrol, branch and return trip uses actual movement',()=>{
+  const g=createGame();g.save=()=>{};g.onChange=()=>{};g.bossCleared.th=true;
+  initializeZoneTravel(g);beginDungeon(g,'asia');
+  const enemies=view.dungeonEnemyPositions(g);
+  assert.equal(enemies.length,9);
+  const start=view.dungeonPoint(0),end=view.dungeonPoint(1);
+  const targets=[end,row.challengeCamp.position,row.restPavilion.position,row.restPavilion.companion,
+    view.dungeonGuideAnchor(g),routeMerchant(row.id),...enemies.map(e=>e.anchor),
+    point(172,164),point(895,65),point(557,582),point(312,450),point(565,609),point(878,145),point(780,383),point(985,230)];
+  for(const [i,p] of row.corridor.entries()){
+    assert.ok(nav.walkable(p),p.join());
+    if(i)assert.ok(nav.clear(row.corridor[i-1],p),String(i));
+  }
+  for(let t=0;t<60000;t+=333)for(const e of view.dungeonEnemyPositions(g,t)){
+    assert.ok(nav.walkable(e.position),e.id);
+    assert.ok(nav.clear(e.anchor,e.position),e.id);
+  }
+  for(const target of targets)for(const [from,to] of [[start,target],[target,start]]){
+    assert.ok(nav.walkable(to),to.join());
+    const path=view.dungeonPath(from,to);
+    assert.ok(path.length,to.join());
+    let at=from;
+    for(const next of path){
+      assert.ok(view.dungeonSegmentClear(at,next));
+      at=view.dungeonMove(at,next);
+      assert.deepEqual(at,next);
+    }
+    assert.deepEqual(at,to);
+    assert.ok(nav.walkable(view.dungeonFollowerRest(at)));
+  }
+});
+
+test('BP2a: traverse the usable width of all three stair flights in both directions',()=>{
+  // Include the transition from the bottom step onto the next landing.
+  for(let x=380;x<=435;x+=2)assert.ok(nav.clear(point(x,410),point(x,464)),String(x));
+  for(const [a,b,c,d] of [
+    [[277,256],[381,236],[310,310],[421,291]],
+    [[380,367],[480,381],[348,427],[448,444]],
+    [[396,497],[490,481],[430,557],[521,541]]
+  ]){
+    for(let i=0;i<=30;i++){
+      const at=(a,b)=>point(...a.map((v,j)=>v+(b[j]-v)*i/30));
+      const p=at(a,b),q=at(c,d);
+      assert.ok(nav.clear(p,q),[a,i].join());
+      assert.deepEqual(view.dungeonMove(p,q),q);
+      assert.deepEqual(view.dungeonMove(q,p),p);
+    }
+  }
+});
+
+test('BP2a: loaded rails batch without changing any actor tie, and only obstructing structures fade',async t=>{
+  const originalImage=globalThis.Image;
+  t.after(()=>{if(originalImage===undefined)delete globalThis.Image;else globalThis.Image=originalImage;});
+  globalThis.Image=class {async decode(){}};
+  const scenery=await loadRouteScenery(combined.scenery);
+  const rails=scenery.foreground.filter(p=>p.strips);
+  let single=0,grouped=0;
+  for(const rail of rails){
+    assert.equal(rail.fade,undefined);
+    single+=rail.strips.length;
+    grouped+=railRuns(rail,[]).length;
+    for(const {depth} of rail.strips){
+      const actors=[depth,depth-4/nav.rows,depth+4/nav.rows];
+      const groups=railRuns(rail,actors);
+      let index=0;
+      for(const strip of rail.strips){
+        while(groups[index].crop&&strip.crop.a>=groups[index].crop.b)index++;
+        const group=groups[index];
+        for(const y of actors)assert.equal(group.depth>=y,strip.depth>=y,rail.image.src);
+      }
+      assert.equal(index,groups.length-1);
+      assert.equal(railRuns(rail,actors)[0],groups[0]);
+    }
+  }
+  assert.ok(grouped<single/5);
+  const get=name=>scenery.foreground.find(p=>p.image.src.endsWith('/'+name+'.webp'));
+  for(const [name,x,y] of [['gold-tower',1068,342],['corner-brazier',1006,323],
+    ['pond-near-fire',736,425],['north-turn-fire',913,221],['rest-pavilion-front',567,555]]){
+    const piece=get(name);
+    assert.ok(nav.walkable(point(x,y)),name);
+    assert.ok(sceneryFaded(piece,point(x,y)),name);
+    assert.ok(!sceneryFaded(piece,[x/nav.cols,piece.depth+.001]));
+    assert.ok(!sceneryFaded(piece,point(x+100,y)));
+  }
+  const behind=point(553,546);
+  const back=sceneryOpacity(get('rest-pavilion'),behind);
+  const front=sceneryOpacity(get('rest-pavilion-front'),behind);
+  assert.ok(Math.abs((1-back)*(1-front)-.6)<1e-9);
+  assert.equal(sceneryOpacity(get('gold-tower'),point(1068,342)),.4);
+  assert.ok(!sceneryFaded(get('gate-arch'),point(172,164)));
+  assert.ok(!sceneryFaded(get('rest-pavilion-front'),row.restPavilion.position));
+  const map={x:0,y:0,w:nav.cols,h:nav.rows},viewport={width:nav.cols,height:nav.rows};
+  const visible=(x,y)=>visibleScenery(scenery,[{p:point(x,y)}],map,viewport);
+  assert.ok(visible(1068,342).includes(get('gold-tower')));
+  assert.ok(visible(210,252).some(p=>p.image===get('gate-lava').image));
+  assert.ok(!visible(1068,342).some(p=>p.image===get('gate-lava').image));
 });

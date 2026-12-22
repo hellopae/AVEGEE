@@ -2,7 +2,7 @@
 <html lang="th">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BP1 · ทางแยกสะพาน</title>
+<title>ชายแดน 1–2 · โครง 3D</title>
 <style>
   * { box-sizing:border-box }
   body { margin:0 auto; max-width:1280px; padding:24px; background:#10161c; color:#e6ecf0; font:16px/1.5 system-ui,sans-serif }
@@ -12,13 +12,14 @@
   small,output { color:#9cb2c2; font-variant-numeric:tabular-nums }
   nav { gap:10px 22px; padding:16px 0 }
   canvas { display:block; width:100%; background:#1a242e; border:1px solid #34424d; cursor:crosshair }
-  button { font:inherit; color:inherit; padding:4px 12px; background:#24313e; border:1px solid #486071; border-radius:6px; cursor:pointer }
+  button,select { font:inherit; color:inherit; padding:4px 12px; background:#24313e; border:1px solid #486071; border-radius:6px; cursor:pointer }
   input { accent-color:#5ee2b7; margin:0 }
   #cuts { accent-color:#fa75be }
   #position { display:block; margin-top:8px }
 </style>
-<header><h1>ชายแดน 1–2 · ทางแยกสะพาน</h1><small>BP1 &nbsp; / &nbsp; th:asia &nbsp; / &nbsp; 780–1150 × 230–470</small></header>
+<header><h1>ชายแดน 1–2 · โครง 3D</h1><small id="bounds">th:asia</small></header>
 <nav>
+  <label>บริเวณ <select id="region"><option value="all">รวมทุกบริเวณ</option></select></label>
   <label><input type="checkbox" id="art" checked>ภาพพื้น</label>
   <label><input type="checkbox" id="model" checked>โครง 3D</label>
   <label><input type="checkbox" id="walk">พื้นเดิน</label>
@@ -26,18 +27,44 @@
   <label>หมุน <input type="range" id="yaw" min="-180" max="180" value="0"><output id="angle">0°</output></label>
   <button id="reset">กลับมุมเกม</button>
 </nav>
-<canvas width="1110" height="720" aria-label="โครงสามมิติทางแยกสะพาน"></canvas>
+<canvas width="1110" height="720" aria-label="โครงสามมิติชายแดน"></canvas>
 <output id="position">กำลังโหลดภาพ…</output>
 <script type="module">
-import {junction} from './src/route-blockout/th-asia.js';
+import {regions} from './src/route-blockout/regions.js';
 import {mesh} from './src/route-blockout/mesh.js';
-import {baked} from './src/route-blockout/baked.js';
+import {patches} from './src/route-blockout/baked.js';
 import {BORDER12_REDRAW} from './src/frontier-layout-th-asia.js';
 
-const [left,top,right,bottom]=junction.bounds;
-const {ground,solids}=mesh(junction);
 const $=id=>document.getElementById(id);
+const names={bp1:'ทางแยกสะพาน',gate:'ประตูนรก',west:'ลานตะวันตก',pool:'ถนนริมสระ',north:'ถนนเหนือ'};
+for(const name of Object.keys(regions))$('region').add(new Option(names[name]||name,name));
+const name=new URLSearchParams(location.search).get('region');
+const selected=Object.hasOwn(regions,name)?[regions[name]]:Object.values(regions);
+$('region').value=selected.length===1?name:'all';
+$('region').onchange=()=>{location.search='?region='+$('region').value;};
+const [left,top,right,bottom]=[0,1,2,3].map(i=>
+  (i<2?Math.min:Math.max)(...selected.map(r=>r.bounds[i])));
+$('bounds').textContent='th:asia  /  '+left+'–'+right+' × '+top+'–'+bottom;
+const models=selected.map(mesh);
+const ground=models.flatMap(m=>m.ground),solids=models.flatMap(m=>m.solids);
 const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+canvas.width=3*(right-left);canvas.height=3*(bottom-top);
+const rows=Array.from({length:bottom-top},(_,i)=>{
+  const y=top+i;
+  const patch=patches.find(p=>y>=p.bounds[1]&&y<p.bounds[3]&&p.bounds[0]<=left&&p.bounds[2]>=right);
+  if(patch)return patch.spans[y-patch.bounds[1]];
+  const spans=[];
+  for(const p of patches){
+    const row=p.spans[y-p.bounds[1]]||[];
+    for(let j=0;j<row.length;j+=2)spans.push([row[j],row[j+1]]);
+  }
+  const merged=[];
+  for(const [a,b] of spans.sort((u,v)=>u[0]-v[0])){
+    if(!merged.length||merged.at(-1)<a)merged.push(a,b);
+    else merged[merged.length-1]=Math.max(merged.at(-1),b);
+  }
+  return merged;
+});
 const tiles=BORDER12_REDRAW.scenery.tiles.filter(p=>p.x<right&&p.x+p.w>left&&p.y<bottom&&p.y+p.h>top);
 async function composite(pieces){
   const layer=document.createElement('canvas');
@@ -49,7 +76,7 @@ async function composite(pieces){
   }
   return layer;
 }
-const [terrain,cuts]=await Promise.all([composite(tiles),composite(baked.layers)]);
+const [terrain,cuts]=await Promise.all([composite(tiles),composite(patches.flatMap(p=>[...p.layers,...p.retained||[]]))]);
 const tint=cuts.getContext('2d');
 tint.globalCompositeOperation='source-atop';tint.fillStyle='#ff319a88';tint.fillRect(0,0,cuts.width,cuts.height);
 
@@ -89,7 +116,7 @@ function draw(){
   if($('walk').checked){
     ctx.rotate(theta);ctx.translate(-(right-left)/2,-(bottom-top)/2);
     ctx.fillStyle='#27ffa478';
-    baked.spans.forEach((span,y)=>{
+    rows.forEach((span,y)=>{
       for(let i=0;i<span.length;i+=2)ctx.fillRect(span[i]-left,y,span[i+1]-span[i],1);
     });
   }
@@ -102,7 +129,7 @@ canvas.onpointermove=e=>{
   if(Number($('yaw').value))return;
   const x=Math.floor(e.offsetX/canvas.clientWidth*(right-left))+left;
   const y=Math.floor(e.offsetY/canvas.clientHeight*(bottom-top))+top;
-  const row=baked.spans[y-top]||[];
+  const row=rows[y-top]||[];
   $('position').value='x '+x+'   y '+y+'   ·   '+(row.filter(v=>v<=x).length%2?'เดินได้':'เดินไม่ได้');
 };
 draw();

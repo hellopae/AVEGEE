@@ -1,22 +1,28 @@
-"""Bake BP1 in place with Python 3, Pillow and Node. Run from the repo root."""
+"""Bake the th:asia regions in place with Python 3, Pillow and Node. Run from the repo root."""
 import json
 import re
 import subprocess
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
-DEST = Path("img/frontier-route/bp1")
+DEST = Path("img/frontier-route")
 MODULE = Path("src/route-blockout/baked.js")
 SCALE = 3
 
 
 def read_scene():
     return json.loads(subprocess.check_output(["node", "--input-type=module", "-e", """
-        import {junction} from './src/route-blockout/th-asia.js';
+        import {regions} from './src/route-blockout/regions.js';
         import {mesh} from './src/route-blockout/mesh.js';
         import {BORDER12_REDRAW} from './src/frontier-layout-th-asia.js';
-        console.log(JSON.stringify({...junction,...mesh(junction),tiles:BORDER12_REDRAW.scenery.tiles}));
+        const patches=Object.entries(regions).map(([name,region])=>{
+            const {bounds,clip,replace,buildings}=region;
+            const retained=buildings?.map(id=>BORDER12_REDRAW.scenery.layers.find(
+                layer=>layer.src.endsWith('/'+id+'.webp')));
+            return {name,bounds,clip,replace,retained,...mesh(region)};
+        });
+        console.log(JSON.stringify({patches,foot:regions.bp1.foot,tiles:BORDER12_REDRAW.scenery.tiles}));
     """]))
 
 
@@ -79,8 +85,32 @@ def trim_silhouette(obj, alpha, art, top):
                     alpha.putpixel((x, y), 0)
 
 
+def fade_bands(layer, piece):
+    # Measure coverage of the central 11 x 25 of a standing 32-unit sprite.
+    # Store rows of X intervals for the feet. A hollow arch, the space between
+    # columns and the transparent edges of a flame need no fade.
+    x, y, w, h = (layer[k] for k in ("x", "y", "w", "h"))
+    alpha = piece.getchannel("A").resize((w, h), Image.Resampling.BOX)
+    coverage = ImageOps.expand(alpha, 16).filter(ImageFilter.BoxBlur((5, 12)))
+    hit = coverage.crop((16, 0, w+16, h)).point(lambda a: 255 if a >= 153 else 0)
+    bands = []
+    for v, spans in enumerate(walk_spans(hit, x), y):
+        if v >= layer["depth"]:
+            break
+        if not spans:
+            continue
+        if bands and bands[-1][1] == v and bands[-1][2:] == spans:
+            bands[-1][1] += 1
+        else:
+            bands.append([v, v+1, *spans])
+    return bands
+
+
 def bake(scene):
-    left, top, right, bottom = scene["bounds"]
+    patches = scene["patches"]
+    left = top = 0
+    right = max(p["bounds"][2] for p in patches)
+    bottom = max(p["bounds"][3] for p in patches)
     size = (right-left, bottom-top)
     art = Image.new("RGB", tuple(v*SCALE for v in size))
     for tile in scene["tiles"]:
@@ -101,19 +131,22 @@ def bake(scene):
 
     # A cell must be entirely on a floor. Expand solid bases by the rectangular
     # foot before sampling, so corners are safe even for fractional positions.
-    floor = project(f for obj in scene["ground"] for f in obj["faces"])
-    solid = project(f for obj in scene["solids"] for f in obj["bases"])
+    floor = project(f for p in patches for obj in p["ground"] for f in obj["faces"])
+    solid = project(f for p in patches for obj in p["solids"] for f in obj["bases"])
     rx, ry = scene["foot"]
     transpose = Image.Transpose.TRANSPOSE
     blocked = expand(expand(solid, rx*SCALE).transpose(transpose), ry*SCALE).transpose(transpose)
     floor.paste(0, mask=blocked)
     walk = floor.resize(size, Image.Resampling.BOX)
-    spans = walk_spans(walk, left)
 
-    layers = []
-    DEST.mkdir(exist_ok=True)
-    for obj in scene["solids"]:
+    def cut(obj, dest, clip):
         alpha = project(obj["faces"])
+        if clip:
+            # Preserve the original BP1 edge pixels, including the pier seam.
+            box = tuple(v*SCALE for v in clip)
+            cropped = alpha.crop(box)
+            alpha = Image.new("L", art.size)
+            alpha.paste(cropped, box)
         trim_silhouette(obj, alpha, art, top)
         # Integral world bounds keep crop and strip coordinates on the same grid.
         x0, y0, x1, y1 = alpha.getbbox()
@@ -122,21 +155,37 @@ def bake(scene):
         box = (x*SCALE, y*SCALE, (x+w)*SCALE, (y+h)*SCALE)
         piece = Image.new("RGBA", (w*SCALE, h*SCALE))
         piece.paste(art.crop(box), mask=alpha.crop(box))
-        path = DEST / (obj["id"]+".png")
-        piece.save(path, compress_level=9)
+        path = dest / (obj["id"]+".webp")
+        piece.save(path, lossless=True, exact=True, method=6)
         layer = dict(id=obj["id"], src=path.as_posix(), x=x+left, y=y+top, w=w, h=h)
         if "line" in obj:
-            unit = 4
+            steep = any(abs(d-b) > c-a for (a,b),(c,d) in zip(obj["line"], obj["line"][1:]))
+            unit = 1 if steep else 4
             depths = [round(depth_at(obj["line"], x+left+(i+min(i+unit,w))/2), 3)
                       for i in range(0, w, unit)]
             layer.update(depth=max(depths), stripDepth=dict(unit=unit, depths=depths))
         else:
             layer.update(depth=obj["depth"])
-        layers.append(layer)
+            bands = fade_bands(layer, piece)
+            if bands:
+                layer.update(fade=bands)
+        return layer
 
-    data = dict(bounds=scene["bounds"], spans=spans, layers=layers)
-    MODULE.write_text("// Generated by scripts/build-route-blockout.py\nexport const baked = " +
-                      json.dumps(data, separators=(",", ":")) + ";\n")
+    for patch in patches:
+        bounds = patch["bounds"]
+        patch["spans"] = walk_spans(walk.crop(bounds), bounds[0])
+        dest = DEST / ("bp1" if patch["name"] == "bp1" else "bp2a")
+        dest.mkdir(exist_ok=True)
+        for layer in patch.get("retained", []):
+            with Image.open(layer["src"]) as image:
+                layer["fade"] = fade_bands(layer, image)
+        patch.pop("ground")
+        patch["layers"] = [cut(obj, dest, bounds if patch.get("clip") else None)
+                           for obj in patch.pop("solids") if not obj.get("structureOnly")]
+
+    MODULE.write_text("// Generated by scripts/build-route-blockout.py\nexport const patches = " +
+                      json.dumps(patches, separators=(",", ":")) +
+                      ";\nexport const baked = patches[0];\n")
 
 
 if __name__ == "__main__":

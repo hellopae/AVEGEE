@@ -16,25 +16,40 @@ export function mesh({floors,rails,posts}) {
     id,faces:[polygon.map(([x,y])=>[x,y,height])]
   }));
   const solids=[];
-  for(const {id,line,thickness,height} of rails){
+  for(const {id,line,thickness,height,skirt=[]} of rails){
     const faces=[],bases=[];
     for(let i=1;i<line.length;i++){
       const span=line.slice(i-1,i+1);
       const base=[...span.map(([x,y])=>[x,y-thickness/2,0]),
         ...span.reverse().map(([x,y])=>[x,y+thickness/2,0])];
       bases.push(base);
-      faces.push(...loft([base,base.map(([x,y])=>[x,y,height])]));
+      // A stair rail may change height along the run. Both sides share
+      // the same pair of endpoints, in opposite order around the base.
+      const indices=[i-1,i,i,i-1];
+      const rim=base.map(([x,y],j)=>[x,y,-(skirt[indices[j]]??0)]);
+      const cap=rim.map(([x,y,h],j)=>[x,y,h+(Array.isArray(height)?height[indices[j]]:height)]);
+      faces.push(...loft([rim,cap]));
     }
     solids.push({id,line,faces,bases});
   }
-  for(const {id,at:[x,y],rings,flame,goldFrom,eaves=[]} of posts){
+  for(const {id,at:[x,y],rings,flame,goldFrom,eaves=[],structureOnly} of posts){
     const sections=rings.map(([h,w,d,dx=0])=>[
       [x+dx-w,y,h],[x+dx,y-d,h],[x+dx+w,y,h],[x+dx,y+d,h]
     ]);
-    const base=sections.find(r=>r[0][2]===0);
-    const faces=loft(sections);
+    // A foundation may straddle deck level. Intersect its sides without
+    // inserting a new raster edge into an already approved silhouette.
+    const index=rings.findIndex(([h])=>h>=0);
+    let base=sections[index];
+    if(index>0&&rings[index][0]>0){
+      const low=sections[index-1];
+      base=base.map(([x,y,h],i)=>{
+        const [u,v,z]=low[i],t=-z/(h-z);
+        return [u+t*(x-u),v+t*(y-v),0];
+      });
+    }
+    const faces=base?loft(sections):[];
     for(const ridge of eaves)faces.push(ridge.map(([dx,h])=>[x+dx,y,h]));
-    solids.push({id,faces,bases:[base],depth:y,flameTop:flame?y-flame:null,goldTop:goldFrom?y-goldFrom:null});
+    solids.push({id,faces,bases:base?[base]:[],structureOnly,depth:y,flameTop:flame?y-flame:null,goldTop:goldFrom?y-goldFrom:null});
   }
   return {ground,solids};
 }

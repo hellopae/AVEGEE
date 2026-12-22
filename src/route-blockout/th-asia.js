@@ -2,6 +2,7 @@
 // to (gx, gy - h). The deck is the local zero, below it h is negative.
 export const junction = {
   bounds: [780, 230, 1150, 470],
+  clip:['pool-road-rail-front','west-bridge-pier','bridge-near-rail'],
   foot: [6, 3],
   floors: [
     {id:'causeway', height:0, polygon:[
@@ -21,7 +22,9 @@ export const junction = {
     {id:'approach', thickness:4, height:20, line:[[891,404.5],[922,392.5],[948,380],[978,365.5],[1005,352.5]]},
     {id:'turn', thickness:4, height:18, line:[[1006,334],[1031,342.7],[1068,356.5]]},
     {id:'bridge-front', thickness:4, height:19, line:[[1068,366],[1086,373.5],[1112,384.8],[1150,401.5]]},
-    {id:'bridge-back', thickness:4, height:11.5, line:[[1040,315],[1068,315],[1091,322],[1116,332],[1150,345]]},
+    // Behind the tower, the visible masonry hangs below the walking deck.
+    // Keep the BP1 projection while following the deck for collision and sort.
+    {id:'bridge-back', thickness:4, height:11.5, skirt:[6], line:[[1040,309],[1068,315],[1091,322],[1116,332],[1150,345]]},
     {id:'pond', thickness:4, height:15.8, line:[[780,357],[817,348],[848,335],[875,322],[904,306],[926,295],[949,281]]},
     {id:'north', thickness:4, height:18, line:[[916,230],[950,265]]}
   ],
@@ -42,7 +45,7 @@ export const junction = {
     {id:'corner-brazier', at:[1006,335], flame:30,
       rings:[[-21,8,3],[-4,8,3],[-1,14,4],[0,15,5],[15,14,4],[15,15,4],[23,14.5,3],[23,6,1],[28,8.5,1],[30,8,1],[30,6,1],[45,1,0]]},
     {id:'turn-cap', at:[1033,343], rings:[[0,5,2],[18,4,2],[21,5,1],[24,0,0]]},
-    {id:'bridge-far-lotus', at:[1040,315], rings:[[0,7,3],[13,7.5,2],[16.5,7.5,2],[16.5,3,1],[19.5,4,1],[23,0,0]]},
+    {id:'bridge-far-lotus', at:[1040,308], rings:[[-7,7,3],[6,7.5,2],[9.5,7.5,2],[9.5,3,1],[12.5,4,1],[16,0,0]]},
     {id:'bridge-cap', at:[1112.5,384.5], rings:[[0,5,2],[18,4,2],[23,4,1],[25,0,0]]},
     {id:'bridge-end', at:[1131.5,392.5], rings:[[0,5,2],[18,4,2],[22,4,1],[24,0,0]]},
     {id:'gold-tower', goldFrom:64, at:[1068,355], rings:[

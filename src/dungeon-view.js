@@ -8,7 +8,7 @@ import {bindMapZoom} from './map-zoom-controls.js?v=20261030-b12-fx';
 import {createRouteFlow} from './route-flow.js?v=20261030-b12-fx';
 import {mapActorHeight,routeCharacterScale} from './character-scale.js';
 import {ROUTE_FOREGROUND,drawRouteForeground} from './route-occlusion.js';
-import {loadRouteScenery,drawRouteTerrain,drawSceneryPiece,compareSceneryDepth} from './route-scenery.js';
+import {loadRouteScenery,drawRouteTerrain,drawSceneryPiece,compareSceneryDepth,visibleScenery,sceneryOpacity} from './route-scenery.js';
 import {junctionLayout} from './route-blockout/layout.js';
 import {createFrontierNavigation} from './dungeon-navigation.js';
 import {drawFrontierAmbient,drawFrontierTree,drawFrontierWeather} from './frontier-ambient.js';
@@ -43,7 +43,10 @@ export function drawDungeonEnemyWalk(ctx,key,x,y,h,animationTime,dx,dy,reducedMo
 const navigationCache=new Map();
 export function dungeonNavigation(routeId='th:asia'){
   if(!isWildernessRoute(routeId))return null;
-  if(!navigationCache.has(routeId)){const row=viewLayout(routeId);navigationCache.set(routeId,createFrontierNavigation(row.walkMask,row.corridor,6));}
+  if(!navigationCache.has(routeId)){
+    const row=viewLayout(routeId);
+    navigationCache.set(routeId,createFrontierNavigation(row.walkMask,row.corridor,6,row.keyClearanceBounds));
+  }
   return navigationCache.get(routeId);
 }
 export const dungeonCellProgress=(p,routeId='th:asia')=>dungeonNavigation(routeId)?.progress(p)??dungeonProjection(p,1,routeId).progress;
@@ -576,9 +579,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     // the playfield clear of geographic captions and use the footer/minimap for progress.
     const hero=position,nira=follower;
     const actors=[{p:hero,kind:'yama'},{p:nira,kind:'nira'},...routeRow(routeId).ambient.trees.map(tree=>({p:[tree.x,tree.y],kind:'tree',tree}))];
-    if(scenery){
-      for(const piece of scenery.foreground)actors.push({p:[0,piece.depth],kind:'scenery',piece,isForeground:true});
-    }else if(!routeLayout.scenery){
+    if(!scenery&&!routeLayout.scenery){
       for(const foreground of ROUTE_FOREGROUND[routeId]||[])actors.push({p:[0,foreground.depth],kind:'foreground',foreground,isForeground:true});
     }
     const nextEnemies=new Map(dungeonEnemyPositions(g,enemyTime+100).map(e=>[e.id,e]));
@@ -587,6 +588,11 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     if(challengeStandeeShown()&&(camp||!BREACH_ART.caveInterior[g.zone])){actors.push({p:camp?.position||captainCave?.position||dungeonGuideAnchor(g),kind:'challenge'});}
     if(merchantShown())actors.push({p:merchantSpot,kind:'merchant'});
     if(bossGuideFollowing(g))actors.push({p:guidePosition,kind:'guide',following:true});
+    if(scenery){
+      for(const piece of visibleScenery(scenery,actors,mapRect,viewport)){
+        actors.push({p:[0,piece.depth],kind:'scenery',piece,isForeground:true});
+      }
+    }
     // Tree rasters are keyed by pixel size. While the camera interpolates
     // between zoom levels, draw the art directly and reuse the settled cache
     // as soon as the destination scale is reached.
@@ -636,9 +642,9 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
       ];
       const items=actors.map(a=>{
         if(a.kind==='scenery'){
-          const {x,y,w:pw,h:ph,tree,rootX,depth}=a.piece;
+          const {x,y,w:pw,h:ph,tree}=a.piece;
           const sways=tree&&!sceneryFx.reduced;
-          const variant=Number.isFinite(rootX)&&Math.abs(hero[0]-rootX)<pw*.45&&hero[1]<depth&&hero[1]>y;
+          const variant=sceneryOpacity(a.piece,hero);
           return {bounds:screenBounds(x,y,x+pw,y+ph,sways?Math.max(pw*mapRect.w,ph*mapRect.h)*.25:2),
             still:sways?null:a.piece,soft:true,variant,paint:ctx=>paintActor(ctx,a)};
         }

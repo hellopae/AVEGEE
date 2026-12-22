@@ -16,7 +16,12 @@ function loadPiece(piece,width,height,unit=1){
     tree:piece.sway?{x:piece.x*unit,y:piece.y*unit,w:piece.w*unit,h:piece.h*unit,mapW:width*unit,mapH:height*unit}:null
     };
     if(piece.baked)whole.baked=true;
+    if(piece.fade)whole.fade=piece.fade.map(band=>band.map((v,i)=>v/(i<2?height:width)));
     if(piece.exclude)whole.exclude=piece.exclude.map((v,i)=>v/(i%2?height:width));
+    if(piece.baked&&piece.stripDepth){
+      const strips=stripPiece(whole,piece.stripDepth,piece.w,height);
+      return {...whole,strips,minDepth:Math.min(...strips.map(s=>s.depth)),runs:new Map()};
+    }
     return piece.stripDepth?stripPiece(whole,piece.stripDepth,piece.w,height):whole;
   });
 }
@@ -33,12 +38,108 @@ export function stripPiece(whole,{unit,depths},w,height){
 export const compareSceneryDepth = (a,b,aForeground,bForeground) =>
   a-b || Number(!!aForeground)-Number(!!bForeground);
 
+// Coalesce consecutive slices only while every actor stays on the same
+// side of both bases. Keep the same cached objects for PF3's still rasters.
+// Foreground ties retain their original order, actor ties go behind the rail.
+export function railRuns(rail,depths){
+  const {strips,minDepth,depth:maxDepth,runs}=rail;
+  const cuts=depths.filter(d=>d>minDepth&&d<=maxDepth);
+  if(!cuts.length&&!rail.breaks?.size)return [rail];
+  const result=[];
+  let start=0;
+  for(let i=1;i<=strips.length;i++){
+    if(i<strips.length&&!rail.breaks?.has(i)&&
+        !cuts.some(d=>(strips[i-1].depth>=d)!==(strips[i].depth>=d)))continue;
+    const key=start*strips.length+i;
+    let run=runs.get(key);
+    if(!run){
+      const first=strips[start],last=strips[i-1];
+      run={...first,w:last.x+last.w-first.x,crop:{a:first.crop.a,b:last.crop.b}};
+      runs.set(key,run);
+    }
+    result.push(run);
+    start=i;
+  }
+  return result;
+}
+
+function prepareScenery({terrain,foreground},width,height){
+  if(!foreground.some(p=>p.baked))return {terrain,foreground};
+  // Baked pixels already exist on the ground. Keep them where they cover
+  // independently painted scenery (notably swaying trees and the rest hut).
+  const original=foreground.filter(p=>!p.baked);
+  // A retained building can have both a complete image and a front-only
+  // copy at the same coordinates. Share the fade when both cover Yama.
+  for(const p of original.filter(p=>p.fade)){
+    p.twin=original.find(q=>q!==p&&q.fade&&p.x===q.x&&p.y===q.y&&p.w===q.w&&p.h===q.h);
+  }
+  for(const piece of foreground){
+    if(!piece.baked)continue;
+    if(piece.strips)piece.breaks=new Set();
+    for(const other of original){
+      if(other.depth>piece.depth)continue;
+      if(other.exclude){
+        const [l,t,r,b]=other.exclude;
+        if(piece.x>=l&&piece.x+piece.w<=r&&piece.y>=t&&piece.y+piece.h<=b)continue;
+      }
+      const pad=other.tree?Math.max(other.w*width,other.h*height)*.25:0;
+      if(other.x+other.w+pad/width<piece.x||other.x-pad/width>piece.x+piece.w||
+        other.y+other.h+pad/height<piece.y||other.y-pad/height>piece.y+piece.h)continue;
+      piece.keep=true;
+      if(!piece.strips||other.depth<piece.minDepth)continue;
+      const side=s=>Math.sign(s.depth-other.depth);
+      for(let i=1;i<piece.strips.length;i++){
+        if(side(piece.strips[i-1])!==side(piece.strips[i]))piece.breaks.add(i);
+      }
+    }
+  }
+  // Conservative horizontal and shadow extents of the largest route sprite.
+  return {terrain,foreground,padX:90/width,padY:26/height};
+}
+
+export function visibleScenery(scenery,actors,map,viewport){
+  if(!scenery.padX)return scenery.foreground;
+  const {padX,padY}=scenery;
+  const depths=actors.map(a=>a.p[1]);
+  const visible=[];
+  for(const piece of scenery.foreground){
+    const {x,y,w,h,depth}=piece;
+    const pad=piece.tree?Math.max(w*map.w,h*map.h)*.25:0;
+    if(map.x+x*map.w>=viewport.width+pad||map.y+y*map.h>=viewport.height+pad||
+      map.x+(x+w)*map.w<=-pad||map.y+(y+h)*map.h<=-pad)continue;
+    if(piece.baked&&!piece.keep&&!actors.some(({p})=>p[1]<=depth&&p[1]>=y-padY&&
+      p[0]>=x-padX&&p[0]<=x+w+padX))continue;
+    if(piece.strips)visible.push(...railRuns(piece,depths));
+    else visible.push(piece);
+  }
+  return visible;
+}
+
+export function sceneryFaded(piece,hero){
+  if(!hero)return false;
+  if(piece.fade){
+    if(hero[1]>=piece.depth||hero[0]<piece.x||hero[0]>=piece.x+piece.w)return false;
+    const band=piece.fade.find(b=>hero[1]>=b[0]&&hero[1]<b[1]);
+    if(band)for(let i=2;i<band.length;i+=2){
+      if(hero[0]>=band[i]&&hero[0]<band[i+1])return true;
+    }
+    return false;
+  }
+  return Number.isFinite(piece.rootX)&&Math.abs(hero[0]-piece.rootX)<piece.w*.45
+    &&hero[1]<piece.depth&&hero[1]>piece.y;
+}
+
+export function sceneryOpacity(piece,hero){
+  if(!sceneryFaded(piece,hero))return 1;
+  return piece.twin&&sceneryFaded(piece.twin,hero)?1-Math.sqrt(.6):.4;
+}
+
 export function loadRouteScenery(scenery){
   if(loadedScenery.has(scenery))return loadedScenery.get(scenery);
   const {size:[width,height],tiles,layers,treeUnit=1}=scenery;
   const load=piece=>loadPiece(piece,width,height,treeUnit);
   const pending=Promise.all([Promise.all(tiles.map(load)),Promise.all(layers.map(load))])
-    .then(([terrain,foreground])=>({terrain:terrain.flat(),foreground:foreground.flat()}))
+    .then(([terrain,foreground])=>prepareScenery({terrain:terrain.flat(),foreground:foreground.flat()},width,height))
     .catch(error=>{loadedScenery.delete(scenery);throw error;});
   loadedScenery.set(scenery,pending);
   return pending;
@@ -138,9 +239,8 @@ export function drawSceneryPiece(ctx,piece,{x,y,w,h},viewport,hero=null,fx=null)
       ctx.rect(x1,y1,x2-x1,y2-y1);ctx.clip('evenodd');
     }
   }
-  const faded=hero&&Number.isFinite(piece.rootX)&&Math.abs(hero[0]-piece.rootX)<piece.w*.45
-    &&hero[1]<piece.depth&&hero[1]>piece.y;
-  if(faded){ctx.save();ctx.globalAlpha=.4;}
+  const opacity=sceneryOpacity(piece,hero);
+  if(opacity<1){ctx.save();ctx.globalAlpha=opacity;}
   // 3x source pixels are already close to the final camera scale. Avoid
   // building a high-quality downsample of the whole image for every strip.
   const quality=piece.baked&&ctx.imageSmoothingQuality;
@@ -149,6 +249,6 @@ export function drawSceneryPiece(ctx,piece,{x,y,w,h},viewport,hero=null,fx=null)
     ctx.drawImage(piece.image,piece.crop.a*iw,0,(piece.crop.b-piece.crop.a)*iw,ih,x0,y0,Math.round(right)-x0,Math.round(bottom)-y0);}
   else drawTerrainImage(ctx,piece,x0,y0,Math.round(right)-x0,Math.round(bottom)-y0);
   if(quality)ctx.imageSmoothingQuality=quality;
-  if(faded)ctx.restore();
+  if(opacity<1)ctx.restore();
   if(clipped)ctx.restore();
 }
