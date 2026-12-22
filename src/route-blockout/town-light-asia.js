@@ -30,14 +30,19 @@ const terrain={
     [2630,881,121],[2467,1060,134],[2898,1267,122],[3031,1295,118],[3073,1460,147]],
   ice:[[3216,418,139],[3345,350,155],[3655,306,134]],
   sky:[[1054,72,178],[1459,98,214],[2076,284,257],[2290,100,170],
-    [2957,307,234],[3149,95,188],[2814,796,157]]
+    [2957,307,234],[3149,95,188],[2814,796,157],
+    // moonlight on the eastern landings, which carry few flames
+    [3400,520,205],[3560,560,170],[3130,900,190],[3390,900,190],
+    [2860,1120,180],[3080,1160,170],[3330,1420,190],[3540,1500,190]]
 };
 
+// The paving is blue-grey, so a pale flame reads as white. Pure amber at a
+// higher gain keeps the pools warm; water, ice and lava are scaled back down.
 export const asiaLight={
-  veil:'rgba(5,9,28,.46)',gain:.23,heroRim:'158,221,255',silhouette:'68,121,171',
-  colors:{fire:'255,137,33',lamp:'255,171,62',red:'255,88,25',gate:'255,198,75',
+  veil:'rgba(3,7,34,.52)',gain:.46,heroRim:'158,221,255',silhouette:'68,121,171',
+  colors:{fire:'255,128,0',lamp:'255,142,0',red:'255,88,12',gate:'255,170,20',
     ember:'255,97,12',lava:'255,74,8',river:'28,220,202',ice:'99,199,255',sky:'101,157,246'},
-  strength:{fire:.86,lamp:.92,red:.82,river:.53,ice:.77,sky:.29,lava:.86},
+  strength:{fire:.86,lamp:.92,red:.82,river:.34,ice:.42,sky:.18,lava:.55},
   opening:{river:.55,sky:.45,ice:.86},
   torchRadius:p=>p.id.startsWith('hell-pillar')?117:76,
   lantern:'red',lampRadius:83,fixtures,softBeam:true,
@@ -56,8 +61,9 @@ export const asiaLight={
       const [l,t,r,b]=BRIDGE_RAILS.asia[i].rect;
       add('ember',(l+r)/2,(t+b)/2+15,108);
     }
-    // Gold caps at either end of the main span. Leave the pier dark.
-    for(const [x,y] of [[1863,1649],[1990,1648],[1854,1831],[1994,1831]])add('lamp',x,y,62);
+    // Main span: keep both pools on the deck. Lit from the gold caps they
+    // hung over the sea on either side as a yellow haze.
+    for(const y of [1640,1830])add('lamp',1920,y,54);
     for(const [kind,points] of Object.entries(terrain))
       for(const [x,y,r] of points)add(kind,x,y,r);
     for(let i=0;i<19;i++)add('river',100+i*203,TOWN_RIVER_Y+117+Math.sin(i*4)*29,177);
