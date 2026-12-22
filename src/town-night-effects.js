@@ -35,12 +35,12 @@ export function drawTownClouds(ctx,time,reduced=false){
  }
  ctx.restore();
 }
-export function drawTownNightEffects(ctx,time,reduced=false){
+export function drawTownNightEffects(ctx,time,reduced=false,windowLights=true){
  const zone=activeTownZone(),warmBiomes=zone==='th'||zone==='asia';
  const v=view(ctx),inside=(x,y,p=25)=>x>v.x-p&&x<v.x+v.w+p&&y>v.y-p&&y<v.y+v.h+p;
  ctx.save();ctx.globalCompositeOperation='screen';
  // Window/door halos pulse independently, not in synchrony with all the torches.
- for(const p of windows){
+ if(windowLights)for(const p of windows){
   const x=p.bx??p.x,y=(p.by??p.y)-(p.h||p.bw*.6)*.25,w=p.w||p.bw;
   if(!inside(x,y,w))continue;
   drawLocalLight(ctx,activeTownZone(),x,y,w*.32,time+x*3,reduced);
