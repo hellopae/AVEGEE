@@ -101,7 +101,7 @@ import { fitBattleSprites, fitCutsceneImage, battleSpriteRect, spriteRectSync, s
 setBattleRectMapper((el, mode) => camera.rectOf(el, mode));
 import { attachBattleFx, prepareFlipbooks, playBattleFx, stopBattleFx, fxIdle, ultimateActive, hasBattleCamera, cameraRectOf, poseDurations, setBattleCamera } from './battle-fx.js?v=m2';
 import { recipeFor, foeTier, cueKindFor, cueImpactAt, poseContactMs, swordContactMs, leadInMs, powerVisual, foeRank, FOE_RANK_FX, RECIPE_META, fireLeadExtra, FIRE_CHARGE_MS, foeLungeContactMs, foeLungeDelayMs, FOE_LUNGE_ARRIVE_MS } from './battle-fx-map.js?v=m2';
-import { BOSS_SKILLS } from './boss-skills-data.js';
+import { escortMoveName } from './boss-skills-data.js';
 import { actionCutsceneLabel } from './action-cutscene-fx.js?v=m5';
 setBattleCamera(camera);   // M2: effects draw in the camera's fx layer and let its cues own shake/dim/flash
 import { planPlacement } from './battle-menu-layout.js?v=20261015-k5';
@@ -3074,7 +3074,7 @@ function crewCutsceneSrc(k) {
     const src = GUIDE_CUTSCENE[g.battleActors().find(a => a.guestGuide)?.homeZone];
     const lang = getLang() === 'en' ? 'en' : 'th';
     return src ? { src, fallback:null, actorName:LAMP.summonerName('yomathat',lang),
-      moveName:BOSS_SKILLS.yomathat.find(skill => skill.id === 'blazeBlade').name[lang] } : null;
+      moveName:escortMoveName(lang) } : null;
   }
   const actor = g.roster[k] || (k === 'guard' ? g.guard : g.battleActors().find(a => a.id === k || a.k === k));
   const kind = actor?.kind || actor?.k || k, zone = actor?.homeZone || g.zone;

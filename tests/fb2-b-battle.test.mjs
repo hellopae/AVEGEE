@@ -20,7 +20,7 @@ test('FB2-v2: two teammates of the same drawn height are the same height whateve
 });
 test('FB2-v2: Yama never falls back to the standing-with-book picture while a teammate acts or the enemy strikes',()=>{
   const ui=read('src/ui.js');
-  assert.match(ui,/else mountBattleSwordIdle\(stage, battleHeroStyle\(\), camera\.rectOf, g\.weapons\?\.equipped\);/);   // T3 BT5: + the camera-at-rest rect
+  assert.match(ui,/else if \(!\(dash\?\.chargeKey && dash\.key === 'you'\)\) mountBattleSwordIdle\(stage, battleHeroStyle\(\), camera\.rectOf, g\.weapons\?\.equipped\);/);   // T3 BT5: + the camera-at-rest rect
   assert.doesNotMatch(ui,/else if \(!phase && !b\.over\) mountBattleSwordIdle/);
   const sw=read('src/yama-sword.js');
   assert.match(sw,/if\(swordIdleDrawn\)standing\.style\.visibility='hidden'/,'idle canvas hides the reference picture at mount');

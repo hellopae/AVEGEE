@@ -365,6 +365,8 @@ export const BOSS_ULTIMATE_NAMES = Object.freeze({
   th:'ดาบเพลิงพิฆาต', asia:'ตุ้มตรวนผนึก', west:'พลังแห่งเปลวไฟน้ำเงิน', cyberhell:'สายฟ้าฟาดสีม่วง',
 });
 /** A fresh copy of the moves (a foe owns its list: game.js clones it, tests can edit a copy). */
+/** The move on Yomathat's card when the escort on the road strikes. */
+export const escortMoveName = lang => BOSS_SKILLS.yomathat.find(skill => skill.id === 'blazeBlade').name[lang];
 export const bossSkillsFor = key => BOSS_SKILLS[key] ? structuredClone(BOSS_SKILLS[key]) : undefined;
 
 // T1b (owner 16 Nov: "the ordinary spirits are not tuned - make them harder: group attacks, stronger blows, more turns"): the wandering ghosts of the map (`mob`) and the spirits that resist

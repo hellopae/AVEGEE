@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
 import {imageMeta} from './helpers/image-meta.mjs';
 import {actionCutsceneLabel} from '../src/action-cutscene-fx.js';
-import {BOSS_SKILLS} from '../src/boss-skills-data.js';
+import {BOSS_SKILLS,escortMoveName} from '../src/boss-skills-data.js';
 import * as LAMP from '../src/lamp.js';
 import {revisedImageUrl} from '../src/asset-preload.js';
 import {chargeTiming, createDashSequence, isFlameCharge, isMeleeAction, planDash} from '../src/battle-dash.js';
@@ -19,8 +19,8 @@ test('EV26 escort uses the full-size painted card and the named skill in both la
   const code = ui.slice(ui.indexOf('const GUIDE_CUTSCENE ='),ui.indexOf('\n}',ui.indexOf('function crewCutsceneSrc('))+2);
   for(const [lang,name,move] of [['th','ยมทัต','ดาบเพลิงพิฆาต'],['en','Yomathat','Flame-Slaying Sword']]){
     const guide = {guestGuide:true,homeZone:'th'};
-    const card = new Function('g','LAMP','BOSS_SKILLS','getLang',code+";return crewCutsceneSrc('guide')")(
-      {battleActors:()=>[guide]},LAMP,BOSS_SKILLS,()=>lang);
+    const card = new Function('g','LAMP','escortMoveName','getLang',code+";return crewCutsceneSrc('guide')")(
+      {battleActors:()=>[guide]},LAMP,escortMoveName,()=>lang);
     assert.equal(card.actorName,name);
     assert.equal(card.moveName,move);
     assert.deepEqual(imageMeta(card.src),imageMeta('img/crew-guard-cutscene.webp'));
