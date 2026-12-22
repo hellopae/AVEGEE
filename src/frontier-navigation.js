@@ -3,7 +3,7 @@ import { FRONTIER_COURTYARD_NAV } from './frontier-courtyard-nav.js';
 import { FRONTIER_COURTYARD_SIZE } from './frontier-courtyard-art.js';
 import {baked} from './route-blockout/courtyard-baked.js';
 
-export const courtyardBlockout = new URLSearchParams(globalThis.location?.search).get('blockout')==='1' ? baked : null;
+export const courtyardBlockout = new URLSearchParams(globalThis.location?.search).get('blockout')==='0' ? null : baked;   // on by default (owner OK 22 Dec) · ?blockout=0 = the old courtyard
 const preview = zone => zone==='th' && courtyardBlockout;
 const [cols,rows]=FRONTIER_COURTYARD_SIZE;
 function onFloor(x,right,y){

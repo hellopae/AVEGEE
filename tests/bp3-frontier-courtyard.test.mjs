@@ -14,7 +14,7 @@ async function load(query){
   globalThis.location={search:query};
   return import('../src/frontier-navigation.js?bp3'+query);
 }
-const legacy=await load(''),off=await load('?blockout=0'),on=await load('?blockout=1');
+const bare=await load(''),legacy=await load('?blockout=0'),on=await load('?blockout=1');
 if(previous===undefined)delete globalThis.location;else globalThis.location=previous;
 const [,,W,H]=courtyard.bounds;
 const point=(x,y)=>[x/W,y/H];
@@ -30,16 +30,16 @@ function route(from,to,blockers){
   }
 }
 
-test('BP3 is opt-in, only th changes. The legacy courtyard records are untouched',()=>{
+test('BP3 is on by default, ?blockout=0 restores the old courtyard, only th changes. The legacy courtyard records are untouched',()=>{
   assert.equal(legacy.courtyardBlockout,null);
-  assert.equal(off.courtyardBlockout,null);
+  assert.equal(bare.courtyardBlockout,baked);
   assert.equal(on.courtyardBlockout,baked);
   assert.deepEqual(on.FRONTIER_NAV,legacy.FRONTIER_NAV);
   for(const zone of ['th','asia','west','cyberhell']){
     let changed=0;
     for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4){
       const p=point(x+.5,y+.5),old=legacy.frontierWalkable(zone,...p);
-      assert.equal(off.frontierWalkable(zone,...p),old);
+      assert.equal(bare.frontierWalkable(zone,...p),on.frontierWalkable(zone,...p));
       changed+=Number(old!==on.frontierWalkable(zone,...p));
     }
     assert.equal(changed>0,zone==='th');

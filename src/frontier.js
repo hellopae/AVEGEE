@@ -151,8 +151,7 @@ export function makeFrontierWalk(cv, g, opts) {
   const blockout=g.zone==='th'&&courtyardBlockout;
   const view=blockout?courtyardView(loadImg(blockout.atlas)):null;
   // ?light=1 is the quiet version, ?light=2 the clear one (owner picks, 22 Dec).
-  const lightLevel=blockout&&new URLSearchParams(globalThis.location?.search).get('light');
-  const lighting=lightLevel==='1'||lightLevel==='2'?courtyardLight(blockout,lightLevel==='2'):null;
+  const lighting=blockout&&new URLSearchParams(globalThis.location?.search).get('light')!=='0'?courtyardLight(blockout):null;   // ?light=0 = plain daylight
   const invasion = breachApproachActors(g.zone, opts.invasionKey);
   const sess = frontierSession(invasion.length ? `${g.zone}:${opts.invasionKey}` : g.zone);
   if (invasion.length) sess.enemies = invasion;

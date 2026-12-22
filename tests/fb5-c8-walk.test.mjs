@@ -161,7 +161,7 @@ test('EV11b real courtyard loop draws the pacing army and the controlled crew wi
   const {makeFrontierWalk,clearFrontierSession}=await import('../src/frontier.js');
   const {ctx,images}=recorder(t);
   const context=new Proxy(ctx,{get:(obj,key)=>obj[key]??(()=>{})});
-  context.createRadialGradient=()=>({addColorStop(){}});
+  context.createLinearGradient=context.createRadialGradient=()=>({addColorStop(){}});
   context.measureText=()=>({width:20});
   const canvas=()=>({width:1200,height:800,getContext:()=>context,
     getBoundingClientRect:()=>({width:1200,height:800}),addEventListener(){},removeEventListener(){}});

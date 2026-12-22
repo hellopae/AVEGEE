@@ -1,12 +1,11 @@
 import {LossMap} from '../gpu-budget.js';
 import {drawLocalLight} from '../scene-style.js';
-import {drawAsiaSunRays} from '../sun-shafts.js';
 import {drawFogBank,FOG_FX} from '../zone3-fog.js';
 
 // All positions and radii are in the native BP3 projection, before camera and DPR.
-const FIRE=.81, WARMTH=.26, SHADOW=.54, SHAFT=.96;
-const rearMist={...FOG_FX,peak:.14,layers:{high:2,performance:1}};
-const nearMist={...FOG_FX,peak:.22,layers:{high:2,performance:2}};
+const FIRE=.81, WARMTH=.26, SHADOW=.54;
+const rearMist={...FOG_FX,peak:.20,layers:{high:2,performance:1}};
+const nearMist={...FOG_FX,peak:.36,layers:{high:2,performance:2}};
 const rear=[[408,260,670,142],[855,326,840,118],[1300,258,650,155],[595,564,790,112]];
 const near=[[1180,650,610,136],[436,761,785,134],[1088,767,758,152],
   [356,891,900,178],[1324,898,865,195]];
@@ -95,10 +94,9 @@ function fireSprite(cache,f){
   return cache.get(lift);
 }
 
-// ?light=2: hold the surroundings back with a violet dusk and let every lamp and
+// Hold the surroundings back with a violet dusk and let every lamp and
 // the arch open it again, so the painted colours survive inside the light.
 const DUSK='rgba(20,10,44,.50)', DUSK_SCALE=4;
-const duskRear={...rearMist,peak:.20},duskNear={...nearMist,peak:.36};
 function duskLayer(cols,rows,centre){
   let tile=null,hole=null;
   const w=Math.ceil(cols/DUSK_SCALE),h=Math.ceil(rows/DUSK_SCALE);
@@ -146,12 +144,12 @@ function drawArchLight(ctx,centre,time,reduced){
   ctx.restore();
 }
 
-export function courtyardLight(blockout,strong=false){
+export function courtyardLight(blockout){
   const [,,cols,rows]=blockout.bounds;
   const fires=courtyardFires(blockout),cache=new LossMap();
   const arch=blockout.layers.find(p=>p.id==='arch');
   const centre=arch.x+arch.w/2;
-  const dusk=strong?duskLayer(cols,rows,centre):null;
+  const dusk=duskLayer(cols,rows,centre);
   function draw(ctx,box,time,reduced,front=false){
     const t=reduced?0:time/1000;
     ctx.save();
@@ -159,12 +157,11 @@ export function courtyardLight(blockout,strong=false){
     ctx.translate(box.ox,box.oy);
     ctx.scale(box.w/cols,box.h/rows);
     if(front){
-      mist(ctx,near,strong?duskNear:nearMist,t,true);
+      mist(ctx,near,nearMist,t,true);
     }else{
-      if(dusk)ctx.drawImage(dusk(fires,time,reduced),0,0,cols,rows);
-      mist(ctx,rear,strong?duskRear:rearMist,t,false);
-      if(strong)drawArchLight(ctx,centre,time,reduced);
-      else drawAsiaSunRays(ctx,{x:centre-96,y:arch.y+46,w:171,h:357},time,{strength:SHAFT,reduced});
+      ctx.drawImage(dusk(fires,time,reduced),0,0,cols,rows);
+      mist(ctx,rear,rearMist,t,false);
+      drawArchLight(ctx,centre,time,reduced);
       for(const f of fires){
         const r=f.radius;
         ctx.globalAlpha=firePower(f,time,reduced);
