@@ -313,7 +313,7 @@ test('a controlled reaper of a seized zone says only Rae\'s one line when touche
 test('the UI is wired (source check - the browser is not opened here): the frontier exit leads back through walkBackTarget, the harbour says it is locked, the walk back is a journey of its own', () => {
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
   assert.match(ui, /if \(mode === 'walk'\) \{ startWalkBack\(to\); return; \}/);
-  assert.ok(ui.includes("startMapJourney(to, 'walk')")); assert.ok(ui.includes("keepBorder=mode==='dungeon'"));
+  assert.ok(ui.includes("startMapJourney(to, 'walk')")); assert.ok(ui.includes("if(mode!=='boat'){return crossBorder(to,mode,destOutfit,reduced);}"));   // FB6-T1 (owner 23 Dec, EV33): every border crossing runs under the loading page, no travel panel over the old window
   const translations = readFileSync(new URL('../src/i18n.js', import.meta.url), 'utf8');
   assert.ok(translations.includes('The harbour has been locked from outside.'));
   const g=seized(), calls=[];
