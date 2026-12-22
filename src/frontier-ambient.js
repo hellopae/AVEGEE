@@ -5,7 +5,7 @@ import {BORDER12_TREES} from './frontier-walkmask-th-asia-b12.js';
 // M2 R1: the Zone 1-2 trees / waterfalls are the ambient column of its ROUTE_GEOMETRY row; kept exported for tests and as the defaults.
 export const FRONTIER_TREES=BORDER12_TREES;
 export const FRONTIER_WATERFALLS=Object.freeze([[.435,.215,.08],[.423,.34,.045],[.37,.46,.065],[.35,.565,.07],[.32,.69,.065],[.94,.86,.10]]);
-export function drawFrontierAmbient(ctx,{time=0,reduced=false,x=0,y=0,w,h,tree=null,trees=FRONTIER_TREES,waterfalls=FRONTIER_WATERFALLS,leafArea=[0,0,1,1],snowArea=null,rainArea=null,torches=null,windows=null,routeId=null,trailProgress=.5,paused=false,part='all'}) {
+export function drawFrontierAmbient(ctx,{time=0,reduced=false,x=0,y=0,w,h,tree=null,trees=FRONTIER_TREES,waterfalls=FRONTIER_WATERFALLS,leafArea=[0,0,1,1],snowArea=null,rainArea=null,torches=null,windows=null,routeId=null,trailProgress=.5,paused=false,part='all',routeLight=false}) {
   // E7 (owner 3 Dec): part 'base' = trees, waterfalls, leaves, torch / window glow (under the sprites); part 'weather' = the snow / rain / mist, painted by the caller AFTER the sprites so it falls over buildings, trees and people; 'all' = both (old behaviour)
   const mix=FRONTIER_MIX[routeId], weights=mix?frontierWeatherWeights(trailProgress):null;
   if(mix){torches??=mix.torches;windows??=mix.windows;}
@@ -52,7 +52,7 @@ export function drawFrontierAmbient(ctx,{time=0,reduced=false,x=0,y=0,w,h,tree=n
   }
   if(reduced||!weatherEnabled()||!(mix||snowArea||rainArea||torches||windows))return;
   ctx.save();ctx.translate(x,y);
-  if(part!=='weather'){
+  if(part!=='weather'&&!routeLight){
     if(torches?.length)drawTorchGlow(ctx,torches,time,w,h);
     if(windows?.length)drawWindowGlow(ctx,windows,time,w,h);
   }
@@ -65,7 +65,7 @@ export function drawFrontierAmbient(ctx,{time=0,reduced=false,x=0,y=0,w,h,tree=n
       const spec=zone==='west'?MAP_FX.snow:zone==='cyberhell'?MAP_FX.rain:null;
       if(!spec)return;
       const strength=weights[i],count=Math.round(biomeBudget(ctx,w,h,spec.max)*.55*strength);
-      drawBiomeWeather(ctx,zone,time,w,h,false,undefined,count,{strength,quiet:paused,fogLayers:2});
+      drawBiomeWeather(ctx,zone,time,w,h,false,undefined,count,{strength,quiet:paused,fogLayers:2,layer:routeLight?'top':'all'});
     });
   }
   ctx.restore();
