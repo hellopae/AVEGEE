@@ -192,11 +192,8 @@ export function addTownSceneryLayers(at,ctx,house,tree,waterfall,g,time,view,red
       if(!projected&&Math.abs(g.player.x-p.x)<p.w*.45&&g.player.y<p.y&&g.player.y>p.y-h)ctx.globalAlpha=.4;
       if(art){
         const shown=p.kind==='tree'&&townPropArtKey(p)==='town-tree-th'?tintedArt(art,p.biome):art;
-        const paint=ctx=>{
-          if(p.kind==='tree')swaySprite(ctx,shown,p.x,p.y,p.w,time,reduced);else sprite(ctx,shown,p.x,p.y,p.w);
-        };
-        paint(ctx);
-        if(projected)projection.sprite({x:p.x-p.w/2,y:p.y-h,w:p.w,h},p.y,shown,null,paint);
+        if(p.kind==='tree')swaySprite(ctx,shown,p.x,p.y,p.w,time,reduced);else sprite(ctx,shown,p.x,p.y,p.w);
+        if(projected)projection.sprite({x:p.x-p.w/2,y:p.y-h,w:p.w,h},p.y,shown);
       }else fallbackProp(ctx,p,time,reduced);
       if(p.kind==='torch') {
         const fy=p.y-h*.85;

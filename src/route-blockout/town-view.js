@@ -32,6 +32,39 @@ function trace(ctx,points){
   ctx.closePath();
 }
 
+function contains(points,x,y){
+  let inside=false;
+  for(let i=0,j=points.length-1;i<points.length;j=i++){
+    const [a,b]=points[i],[c,d]=points[j];
+    if((b>y)!==(d>y)&&x<a+(y-b)*(c-a)/(d-b))inside=!inside;
+  }
+  return inside;
+}
+
+const COLS=14,ROWS=28,MASK=256,masks=new WeakMap();
+function alphaMask(image){
+  let mask=masks.get(image);
+  if(!mask){
+    const iw=image.naturalWidth||image.width,ih=image.naturalHeight||image.height;
+    if(!iw||!ih)return null;
+    const k=Math.min(1,MASK/Math.max(iw,ih)),w=Math.max(1,Math.round(iw*k)),h=Math.max(1,Math.round(ih*k));
+    const canvas=document.createElement('canvas');
+    canvas.width=w;canvas.height=h;
+    const c=canvas.getContext('2d',{willReadFrequently:true});
+    c.drawImage(image,0,0,w,h);
+    const rgba=c.getImageData(0,0,w,h).data,alpha=new Uint8Array(w*h);
+    for(let i=0;i<alpha.length;i++)alpha[i]=rgba[4*i+3];
+    masks.set(image,mask={w,h,alpha});
+  }
+  return mask;
+}
+function alphaAt({x,y,w,h,flip,mask},u,v){
+  let s=(u-x)/w;const t=(v-y)/h;
+  if(!mask||s<0||s>=1||t<0||t>=1)return 0;
+  if(flip)s=1-s-1e-9;
+  return mask.alpha[Math.floor(t*mask.h)*mask.w+Math.floor(s*mask.w)];
+}
+
 const views=new WeakMap();
 export function townView(ctx){
   if(!views.has(ctx))views.set(ctx,makeView(ctx));
@@ -45,10 +78,10 @@ function makeView(ctx){
   // Same hysteresis and fade as BP3, with a single live coverage sample.
   const cover=[[[],[]]],full=[0,1];
   const fade=heroSilhouette({heroCover:cover,walkMask:{cols:1,rows:1}});
-  let sample,buffer;
-  function sprite(box,sort,image,plan,paint,under=false){
+  let buffer;
+  function sprite(box,sort,image,plan=null,under=false){
     if(!image)return;
-    sprites.push({box,sort,image,plan,paint,under});
+    sprites.push({box,sort,image,plan,under});
   }
   function depth(x,y,legacy=y){
     if(!central(x,y))return legacy;
@@ -95,42 +128,27 @@ function makeView(ctx){
       ctx.save();ctx.resetTransform();ctx.drawImage(buffer,0,0,w,height,left,top,w,height);ctx.restore();
     }finally{if(clipped)ctx.restore();}
   }
-  // Sample only the core of Yama (exclude weapon, crown tip and shadow).
-  // A tiny private alpha buffer avoids reading back the scene. Trees reuse
-  // the actual sway pass at the same time and device scale.
+  // Sample only the core of Yama (exclude weapon, crown tip and shadow) on
+  // a fixed grid. Everything is plain arithmetic on masks read once per
+  // picture: reading a swaying tree back from the GPU cost 8-10 ms a frame.
   function silhouette(x,y,h,time){
-    const order=depth(x,y),w=h*.4,head=h*.91,body=h*.83;
-    const left=x-w/2,top=y-head;
-    const nearby=sprites.filter(({box:b,sort})=>sort>order&&b.x<left+w&&b.x+b.w>left&&b.y<top+body&&b.y+b.h>top);
-    const masks=faces.filter(f=>f.max>y&&f.top<top+body&&f.bottom>top&&f.left<left+w&&f.right>left);
+    const order=depth(x,y),w=h*.4,body=h*.83;
+    const left=x-w/2,top=y-h*.91;
     let mean=0;
-    if(central(x,y)&&(nearby.length||masks.length)){
-      // Use a stable world-space grid for still art at threshold edges.
-      // Wind must use the live raster cache and transform of this frame.
-      const live=nearby.some(s=>s.paint)&&ctx.getTransform?.();
-      const m=live?.a>0&&live.d>0&&!live.b&&!live.c?live:{a:2,d:2,e:0,f:0};
-      const width=Math.ceil(w*m.a),height=Math.ceil(body*m.d);
-      if(!sample)sample=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
-      const c=sample;
-      if(c.canvas.width!==width||c.canvas.height!==height){c.canvas.width=width;c.canvas.height=height;}
-      c.resetTransform();c.clearRect(0,0,width,height);
-      c.setTransform(m.a,0,0,m.d,m.e-Math.round(m.e+left*m.a),m.f-Math.round(m.f+top*m.d));
-      for(const {box:b,image,paint} of nearby){
-        c.save();
-        if(paint)paint(c);
-        else{
-          if(b.flip){c.translate(2*b.x+b.w,0);c.scale(-1,1);}
-          c.drawImage(image,b.x,b.y,b.w,b.h);
+    if(central(x,y)){
+      const nearby=sprites.filter(({box:b,sort})=>sort>order&&b.x<left+w&&b.x+b.w>left&&b.y<top+body&&b.y+b.h>top)
+        .map(s=>({...s.box,mask:alphaMask(s.image)}));
+      const shapes=faces.filter(f=>f.max>y&&f.top<top+body&&f.bottom>top&&f.left<left+w&&f.right>left)
+        .map(f=>inFront(f,y)).filter(Boolean);
+      if(nearby.length||shapes.length){
+        for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+          const u=left+w*(c+.5)/COLS,v=top+body*(r+.5)/ROWS;
+          let clear=shapes.some(p=>contains(p,u,v))?0:1;
+          for(let i=0;clear&&i<nearby.length;i++)clear*=1-alphaAt(nearby[i],u,v)/255;
+          mean+=1-clear;
         }
-        c.restore();
+        mean*=255/(ROWS*COLS);
       }
-      for(const f of masks){
-        const p=inFront(f,y);
-        if(p){c.beginPath();trace(c,p);c.fill();}
-      }
-      const pixels=c.getImageData(0,0,width,height).data;
-      for(let i=3;i<pixels.length;i+=4)mean+=pixels[i];
-      mean/=width*height;
     }
     cover[0][0]=mean>=150?full:[];
     cover[0][1]=mean>=128?full:[];

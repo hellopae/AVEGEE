@@ -183,3 +183,29 @@ test('TZ1a depth follows each mirrored plinth and cuts stop at the base',()=>{
     }
   }
 });
+
+test('TZ1a the silhouette reads each picture once, then follows cover without touching pixels',ctx=>{
+  const old=globalThis.document;
+  ctx.after(()=>{if(old===undefined)delete globalThis.document;else globalThis.document=old;});
+  let reads=0;
+  globalThis.document={createElement:()=>({getContext(){
+    return {drawImage(){},getImageData:(_x,_y,w,h)=>{
+      reads++;
+      // Left half opaque, right half clear.
+      return {data:Uint8ClampedArray.from({length:4*w*h},(_,i)=>i%4===3&&(i>>2)%w<w/2?255:0)};
+    }};
+  }})};
+  const picture={naturalWidth:200,naturalHeight:200},x=1920,y=2200,h=64;
+  const run=(box,time)=>{
+    const view=townView(globalThis);
+    view.sprite(box,y+50,picture);
+    return view.silhouette(x,y,h,time);
+  };
+  const box={x:x-50,y:y-150,w:200,h:200};
+  let time=1000,alpha;
+  for(let i=0;i<40;i++)alpha=run(box,time+=16);
+  assert.equal(alpha,.55,'covered by the opaque half');
+  for(let i=0;i<40;i++)alpha=run({...box,flip:true},time+=16);
+  assert.equal(alpha,0,'the mirrored picture is clear here');
+  assert.equal(reads,1,'one read per picture, not per frame');
+});

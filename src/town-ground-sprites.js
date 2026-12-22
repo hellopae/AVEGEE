@@ -65,7 +65,7 @@ export function addGroundSpriteLayers(at, ctx, projection=null) {
       const el = imageOf(st, s);
       if (!el) return;
       const [x, y, w, h] = groundSpriteDrawRect(s);
-      if(river)projection.sprite({x,y,w,h},depth,el,null,null,behind);
+      if(river)projection.sprite({x,y,w,h},depth,el,null,behind);
       ctx.save(); ctx.imageSmoothingEnabled = true; ctx.drawImage(el, x, y, w, h); ctx.restore();
     });
   }
