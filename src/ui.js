@@ -6855,7 +6855,7 @@ function openBorderPavilion() {
           if(!a)card.querySelector('.mp i').style.width=Math.max(0,Math.min(100,100*g.mp/g.mpMax))+'%';
           const seconds=Math.ceil((a?.helpRemainingMs||0)/1000);
           const skill=seconds?`${seconds}s`:en?'Ready':'พร้อม';
-          const detail=a?`${en?'Skill':'สกิล'} ${skill}`:`MP ${Math.round(g.mp)}/${g.mpMax}`;
+          const detail=a?`${en?'Skill':'สกิล'} ${skill}`:`${t('battle.mp')} ${Math.round(g.mp)}/${g.mpMax}`;
           card.querySelector('small').textContent=`HP ${Math.round(hp)}/${max}`;
           card.title=`${name} · HP ${Math.round(hp)}/${max} · ${detail}`;
         });
