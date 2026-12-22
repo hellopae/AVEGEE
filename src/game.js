@@ -998,7 +998,7 @@ const API = {
     if (!skillBelongsTo(skill, actor) || !skillUnlocked(this, actor, skill)) return def.quest ? 'ได้จากการสู้ท้ายภารกิจ' : 'ฝึกเฉพาะตัว 2 ครั้ง ≥60 และมีครั้ง ≥80';
     if ((actor.morale || 0) < def.morale) return 'กำลังใจไม่พอ';
     const why = actor.k === 'guard' ? this.guardHelpWhy() : this.crewHelpWhy(actor);
-    // คำฝากถึงมือ is the cure for rope/gauze, so it can still be cast by an ally who is sealed (otherwise Grace could be silenced out of her own answer)
+    // พระคุณปลดปล่อย is the cure for rope/gauze, so it can still be cast by an ally who is sealed (otherwise Grace could be silenced out of her own answer)
     return def.cleanse && why && why === this.sealWhy(actor) ? '' : why;
   },
   teamJudgmentRemaining() { const b = this.battle; return Math.max(0, (b?.teamReadyTurn || 0) - (b?.actorTurns?.you || 0)); },
@@ -4136,7 +4136,7 @@ const API = {
     const remaining = this.crewCooldown(c);
     if (remaining) return `รออีก ${remaining} วินาที`;
     if (c.morale < BATTLE.crewMin) return 'กำลังใจไม่พอ';
-    return this.sealWhy(c);   // last: คำฝากถึงมือ may still be cast when this is the only thing in the way
+    return this.sealWhy(c);   // last: พระคุณปลดปล่อย may still be cast when this is the only thing in the way
   },
 
   /** ยักษ์ทวารบาล (ข้อ C คุณเป้ 25 ก.ย. 2569) — เข้าช่วยฉากต่อสู้เองอัตโนมัติถ้าจ้างไว้แล้ว
@@ -4144,7 +4144,7 @@ const API = {
   guardCooldown(now = Date.now()) {
     return Math.ceil((this.guard?.helpRemainingMs || 0) / 1000);
   },
-  /** QUEST-REWARDS: a foe's rope / gauze stops an ally's special for one of its own turns (cleared early by คำฝากถึงมือ) */
+  /** QUEST-REWARDS: a foe's rope / gauze stops an ally's special for one of its own turns (cleared early by พระคุณปลดปล่อย) */
   sealWhy(actor) {
     const seal = actor && this.battle?.sealed?.[actor.id];
     return seal ? (seal.by === 'rope' ? 'ถูกเชือกรัด ใช้ท่าพิเศษไม่ได้' : 'ถูกผ้าปิดปาก ใช้ท่าพิเศษไม่ได้') : '';
@@ -5143,7 +5143,7 @@ const API = {
       }
       B.dmg.targetActorId = victims[0].id;
       B.dmg.hitActor = B.dmg.hitActors[0];
-      // QUEST-REWARDS: rope / gauze — the victim's special is blocked for one of its own turns (sealWhy · cleared by completeCombatTurn or by คำฝากถึงมือ)
+      // QUEST-REWARDS: rope / gauze — the victim's special is blocked for one of its own turns (sealWhy · cleared by completeCombatTurn or by พระคุณปลดปล่อย)
       if (counter.seal && !ultimate && victims[0].actor && !B.sealed?.[victims[0].id]) {
         (B.sealed ||= {})[victims[0].id] = { by:counter.seal, until:(B.actorTurns?.[victims[0].id] || 0) + 1 };
         B.dmg.sealedId = victims[0].id;

@@ -28,8 +28,8 @@ export const COMBAT_SKILLS = Object.freeze({
   // ใช้ภาพ/effect ของท่าเดิมของตัวละครเดียวกันไปก่อน (combat-skill-assets.js) จนกว่า Codex จะวาดชุดใหม่
   eyeAwaitingPermission:{ chipParts:['เนตร','รอคำอนุญาต'], actor:'kan', rosterId:'asia:kan', quest:'sqKan', station:null,
     name:'เนตรรอคำอนุญาต', reflect:1.6, shield:14, cap:28, team:true, target:'foe', morale:10 },
-  letterDelivered:{ chipParts:['คำฝาก','ถึงมือ'], actor:'boon', rosterId:'west:boon', quest:'sqBoon', station:null,
-    name:'คำฝากถึงมือ', heal:.7, shield:8, cap:16, buff:.1, team:true, cleanse:true, morale:10 },
+  letterDelivered:voicedSkill(['พระคุณ','ปลดปล่อย'], 'Saving Grace', { actor:'boon', rosterId:'west:boon', quest:'sqBoon', station:null,
+    heal:.7, shield:8, cap:16, buff:.1, team:true, cleanse:true, morale:10 }),
   gatekeeperStand:{ chipParts:['ทวารบาล','ยืนรับแค้น'], actor:'guard', rosterId:'th:guard', quest:'sqGuard', station:null,
     name:'ทวารบาลยืนรับแค้น', damage:.7, area:true, taunt:true, morale:10 },
 });
