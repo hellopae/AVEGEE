@@ -1,3 +1,4 @@
+import {asiaLight} from './town-light-asia.js';
 import {gpuLossEpoch} from '../gpu-budget.js';
 import {castShadow,openHeroLight,paintLightMaps} from './town-light.js';
 import {drawContactShadow} from '../scene-style.js';
@@ -79,13 +80,66 @@ const fixtures={
     lava:[[170,137,103],[81,477,142],[915,494,118]]},
 };
 
-export function roomLighting({key,width,height}) {
-  const {dusk,gain,lamp=[],fire=[],lava=[],ice=[],gate=[]}=fixtures[key];
-  const lights=Object.entries({lamp,fire,lava,ice,gate}).flatMap(([kind,points])=>
+const mirrored=points=>points.flatMap(([x,...rest])=>[[x,...rest],[1000-x,...rest]]);
+const asiaFixtures={
+  lokan:{dusk:.29,gain:.235,
+    lamp:[[52,27,56],[96,109,79],[159,94,79],[218,81,48],[281,76,63],[169,226,74,259],
+      [140,201,47],[278,199,66,225],[286,172,48],[325,177,67,208],[436,206,68,233],
+      [546,206,68,233],[657,176,76,211],[692,174,44],[706,77,56],[759,83,71],
+      [796,103,66],[855,114,74],[726,252,69,273],[987,323,62],[949,386,78],
+      [179,443,60],[317,432,87,491],[627,428,87,491]],
+    sky:[[72,49,133],[387,51,139],[593,50,142],[931,161,116],[109,506,135],[873,497,135]],
+    ice:[[33,230,90],[385,152,103,203],[492,152,106,203],[598,152,104,203],
+      [705,276,47,296],[779,266,88,311],[814,303,63,333],[856,331,51,353],
+      [884,352,41,365],[906,365,32,375]]},
+  ngiw:{dusk:.32,gain:.245,
+    lamp:[[5,177,56],[72,134,81],[209,98,64],[256,122,71],[347,144,48],[385,118,42],
+      [421,135,51],[441,159,57],[409,158,32],[575,156,58],[635,135,52],[658,118,49],
+      [644,164,39],[694,151,54],[797,133,68],[844,168,56],[864,172,52],[939,181,72],
+      [969,193,54],[996,202,57],[60,272,61],[56,348,65,383],[232,226,80,286],
+      [765,226,79,269],[401,217,59,248],[600,217,59,248],
+      [389,457,76,486],[611,457,76,486],[442,433,53],[558,433,53]],
+    sky:[[296,76,134],[528,170,123],[752,67,105],[915,50,132],[286,499,118],[728,507,112]],
+    ice:[[315,182,91],[514,205,70],[708,193,102],[918,43,103]]},
+  tarang:{dusk:.31,gain:.24,
+    lamp:[...mirrored([[229,53,53],[302,47,52],[323,84,50],[323,165,58,231],[232,172,74,244],
+      [467,85,54],[467,165,59,229],[77,237,62],[10,268,58]]),
+      [109,224,70],[207,251,73,286],[224,239,43],[107,284,45],[899,240,71],
+      [952,298,65],[796,316,59,335],[852,307,54,343],[919,349,56,368],
+      [393,460,87,477],[611,460,87,477],...[407,465,541,597].map(x=>[x,6,46])],
+    fire:[[830,178,46],[903,198,38]],
+    ice:[...[34,116,201].flatMap(y=>[348,445,559,656].map(x=>[x,y,67])),
+      ...[403,502,601].map(x=>[x,236,81,267])],
+    sky:[[134,74,170],[858,79,177],[83,466,120],[881,484,130]]},
+  krata:{dusk:.34,gain:.24,
+    lamp:[...mirrored([[236,33,76],[364,29,58],[306,116,53,165],[433,117,44,158],
+      [250,164,54],[190,166,72,201],[273,196,41,211],[429,446,75,465],[361,493,53]]),
+      [63,92,73],[118,158,42],[500,31,58],[990,53,62],[981,248,73],
+      [677,300,57,316],[702,357,62,374],[990,357,61,373]],
+    fire:[[369,153,110,189],[500,153,110,189],[631,153,110,189],[787,322,90,351]],
+    sky:[[184,95,136],[853,83,157],[132,520,131],[846,503,147]],
+    ice:[[167,119,77],[821,87,82],[949,118,97]]},
+  sala:{dusk:.32,gain:.25,
+    lamp:mirrored([[26,56,64],[189,60,45],[252,38,47],[319,22,64],[338,100,68,148],
+      [426,113,52,175],[364,155,42,172],[216,174,79,209],[47,263,89,331],
+      [21,403,71],[387,477,86,511],[275,493,45],[298,493,43]]),
+    sky:mirrored([[102,96,154],[181,512,119]]),ice:mirrored([[64,120,85],[97,494,59]])},
+};
+
+// Indoors the lanterns hang close together and their pools add up. The amber
+// of the town turned the red pillars and rails brown under a yellow haze, so
+// the rooms spill a redder light at about half the strength.
+const asiaRoomLight={...asiaLight,colors:{...asiaLight.colors,lamp:'255,92,16',fire:'255,84,12'},
+  strength:{...asiaLight.strength,lamp:.5,fire:.62}};
+
+export function roomLighting({zone,key,width,height}) {
+  const asia=zone==='asia';
+  const {dusk,gain,lamp=[],fire=[],lava=[],ice=[],gate=[],sky=[],red=[]}=(asia?asiaFixtures:fixtures)[key];
+  const lights=Object.entries({lamp,fire,lava,ice,gate,sky,red}).flatMap(([kind,points])=>
     // Lanterns spill the same orange as the fires: a yellow veil turns the violet stone green and flattens the dark woodwork.
-    points.map(([x,y,r,base=y])=>({kind:kind==='lamp'?'fire':kind,x,y,r,base,phase:(x*.179+y*.367)%(2*Math.PI)})));
-  const local=lights.filter(f=>f.kind!=='lava');
-  const veil='rgba(5,2,30,'+dusk+')';
+    points.map(([x,y,r,base=y])=>({kind:!asia&&kind==='lamp'?'fire':kind,x,y,r,base,phase:(x*.179+y*.367)%(2*Math.PI)})));
+  const local=lights.filter(f=>f.kind!=='lava'&&f.kind!=='sky');
+  const veil=(asia?'rgba(3,7,34,':'rgba(5,2,30,')+dusk+')';
   const surface=()=>{
     const tile=document.createElement('canvas');
     tile.width=Math.ceil(width/6);tile.height=Math.ceil(height/6);
@@ -128,7 +182,7 @@ export function roomLighting({key,width,height}) {
       }
       const refresh=lastTime!==now||lastExit!==exit;
       if(refresh){
-        paintLightMaps(staticShade,staticSpill,{a:1,d:1,e:0,f:0},width,height,lights,null,0,now,veil,gain);
+        paintLightMaps(staticShade,staticSpill,{a:1,d:1,e:0,f:0},width,height,lights,null,0,now,veil,gain,asia?asiaRoomLight:undefined);
         for(const c of [staticShade,staticSpill]){
           if(exit)clearMarker(c,exit.x*width,exit.y*height,(exit.reach??.1)*width,(exit.reach??.1)*height);
         }
