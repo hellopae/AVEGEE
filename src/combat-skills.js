@@ -16,7 +16,7 @@ function voicedSkill(thParts, en, stats) {
 // C1: identity is the roster ID, never a localized name or a kind shared by branches.
 export const COMBAT_SKILLS = Object.freeze({
   copperInferno:voicedSkill(['เพลิงอาญา','ทองแดง'], 'Copper Inferno', { actor:'plerng', station:'krata', damage:1.4, morale:6 }),
-  mercySeal:{ chipParts:['ตราเมตตา','พิทักษ์'], actor:'nira', station:'sawan', name:'ตราเมตตาพิทักษ์', heal:1.5, shield:18, cap:36, buff:.15, morale:6 },
+  mercySeal:voicedSkill(['ตราเมตตา','พิทักษ์'], 'Seal of Mercy', { actor:'nira', station:'sawan', heal:1.5, shield:18, cap:36, buff:.15, morale:6 }),
   lotusSanctuary:voicedSkill(['บัวบุญ','คุ้มชีพ'], 'Lotus Sanctuary', { actor:'boon', station:'sawan', heal:1.3, shield:24, cap:48, buff:.2, morale:6 }),
   laborJudgment:voicedSkill(['กระบอง','พิพากษา','หินผา'], 'Judgement Club', { actor:'taan', station:'lan', damage:1.45, morale:6 }),
   shadowCleaver:voicedSkill(['คมเงา','ทลายตรวน'], 'Shadow Cleaver', { actor:'dam', station:'lan', damage:1.45, morale:6 }),
@@ -28,8 +28,8 @@ export const COMBAT_SKILLS = Object.freeze({
   // ใช้ภาพ/effect ของท่าเดิมของตัวละครเดียวกันไปก่อน (combat-skill-assets.js) จนกว่า Codex จะวาดชุดใหม่
   eyeAwaitingPermission:{ chipParts:['เนตร','รอคำอนุญาต'], actor:'kan', rosterId:'asia:kan', quest:'sqKan', station:null,
     name:'เนตรรอคำอนุญาต', reflect:1.6, shield:14, cap:28, team:true, target:'foe', morale:10 },
-  letterDelivered:{ chipParts:['คำฝาก','ถึงมือ'], actor:'boon', rosterId:'west:boon', quest:'sqBoon', station:null,
-    name:'คำฝากถึงมือ', heal:.7, shield:8, cap:16, buff:.1, team:true, cleanse:true, morale:10 },
+  letterDelivered:voicedSkill(['พระคุณ','ปลดปล่อย'], 'Saving Grace', { actor:'boon', rosterId:'west:boon', quest:'sqBoon', station:null,
+    heal:.7, shield:8, cap:16, buff:.1, team:true, cleanse:true, morale:10 }),
   gatekeeperStand:{ chipParts:['ทวารบาล','ยืนรับแค้น'], actor:'guard', rosterId:'th:guard', quest:'sqGuard', station:null,
     name:'ทวารบาลยืนรับแค้น', damage:.7, area:true, taunt:true, morale:10 },
 });

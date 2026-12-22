@@ -59,7 +59,9 @@ import {initializeZoneTravel,openDungeonRoutes,beginDungeon,dungeonStatus,nextDu
 import {foeFit} from './foe-turn-fit.js';
 import {ensureTurnQueue,activeCombatUnit,completeCombatTurn,combatTimeline,foeTurnsOf,foeHitScale,makeFoeBurn,burnTickDamage} from './battle-turns.js';
 import { CREW_HOME_STATION } from './crew-presence.js';
-import { TOWN_CREW, TOWN_CREW_STAGE, TOWN_GUARD_POST, TOWN_SPOTS, TOWN_RIVER_Y, TOWN_SHORE_SPANS, setTownSlotOpen, townFloorAt } from './town-layout.js?v=k1d';
+import {townPreview,central,recoverFeet} from './route-blockout/town-floor.js';
+import {stationPlan} from './route-blockout/town-bases.js';
+import { TOWN_CREW, TOWN_CREW_STAGE, TOWN_GUARD_POST, TOWN_SPOTS, TOWN_RIVER_Y, TOWN_SHORE_SPANS, setTownSlotOpen, townPaintFloorAt } from './town-layout.js?v=k1d';
 import { solidRects, slotOpenCells } from './slot-open.js';
 import { isTownZone, TOWN_SKIN_ZONES } from './zone-skin.js';
 import { gateKarma, gateTotalKarma, relieveGateKarma } from './h4-location-ui.js';
@@ -996,7 +998,7 @@ const API = {
     if (!skillBelongsTo(skill, actor) || !skillUnlocked(this, actor, skill)) return def.quest ? 'ได้จากการสู้ท้ายภารกิจ' : 'ฝึกเฉพาะตัว 2 ครั้ง ≥60 และมีครั้ง ≥80';
     if ((actor.morale || 0) < def.morale) return 'กำลังใจไม่พอ';
     const why = actor.k === 'guard' ? this.guardHelpWhy() : this.crewHelpWhy(actor);
-    // คำฝากถึงมือ is the cure for rope/gauze, so it can still be cast by an ally who is sealed (otherwise Grace could be silenced out of her own answer)
+    // พระคุณปลดปล่อย is the cure for rope/gauze, so it can still be cast by an ally who is sealed (otherwise Grace could be silenced out of her own answer)
     return def.cleanse && why && why === this.sealWhy(actor) ? '' : why;
   },
   teamJudgmentRemaining() { const b = this.battle; return Math.max(0, (b?.teamReadyTurn || 0) - (b?.actorTurns?.you || 0)); },
@@ -2970,10 +2972,19 @@ const API = {
     const sig = artEpoch() + '|' + this.stations.map(st => (st.build ? '~' : '') + st.def.k).join(',');
     if (!force && sig === this.blockSig) return;
     const rects = [], holes = [];
+    const plans=townPreview&&this.zone==='th'?[]:null;
+    const geometryOnly=plans&&typeof Image==='undefined';
     let waiting = false;
     const R = 16;
     for (const st of this.stations) {
-      const r = st.build ? null : footOf(st.def);
+      // A standing facade (including fire) uses its full traced base.
+      // Scaffolding is open paving and requires no legacy door hole.
+      if(plans){
+        if(st.build)continue;
+        const plan=stationPlan(st.def);
+        if(plan){plans.push(plan);continue;}
+      }
+      const r = st.build || geometryOnly ? null : footOf(st.def);
       // ช่องยืนของผู้คุมต้อง "ทะลุออกได้" ด้วย ไม่ใช่เป็นหลุมกลางอาคาร
       // (เจ้าของเจอ 10 ก.ย. 2569: รีเฟรชแล้วตัวละครไปโผล่ในศาลาน้ำชา แล้วเดินออกไม่ได้เลย)
       // เปิดเป็นทางเดินแคบ ๆ จากจุดยืนลงมาจนพ้นฐานอาคาร
@@ -2987,7 +2998,10 @@ const API = {
         // Yama by foot depth). Only the lower 40% of the silhouette is solid; the plaza stays reachable.
         if (isTownZone(this.zone)) {
           const top = Math.min(...blk.map(b => b[1])), bot = Math.max(...blk.map(b => b[3])), cut = top + (bot - top) * .6;
-          for (const b of blk) if (b[3] > cut) rects.push([b[0], Math.max(b[1], cut), b[2], b[3]]);
+          for (const b of blk) if (b[3] > cut){
+            const y1=Math.max(b[1],cut),y2=b[3];
+            if(y2>=y1)rects.push([b[0],y1,b[2],y2]);
+          }
         } else rects.push(...blk);
       } else waiting = true;
     }
@@ -2996,27 +3010,29 @@ const API = {
     if (isTownZone(this.zone)) {
       const lists = [];
       for (const def of STATIONS) {
-        if (def.k === 'frontier') continue;
+        if (plans || def.k === 'frontier') continue;
         const st = this.stations.find(s => s.def.k === def.k);
         if (st && !st.build) continue;
-        const blk = blockRectsOf(def);
+        const blk = geometryOnly ? null : blockRectsOf(def);
         if (!blk) { waiting = true; continue; }
         lists.push(solidRects(blk));
       }
-      const cells = slotOpenCells(lists, townFloorAt);
-      setTownSlotOpen(cells);
+      const cells = slotOpenCells(lists, townPaintFloorAt);
+      setTownSlotOpen(cells,plans||[]);
       openSig = this.zone + ':' + cells.size + ':' + [...cells].reduce((h, k) => (h * 31 + k) >>> 0, 7);
+      if(plans)openSig+='|'+plans.map(p=>p.id).join(',');
     } else setTownSlotOpen(null);
     setBlocks(rects, holes, openSig);
     // ถ้าอาคารเพิ่งสร้างครอบตำแหน่งผู้เล่น ให้ย้ายออกสู่พื้นเดินใกล้ที่สุดทันที
     // ไม่ปล่อยให้เซฟค้างอยู่ในฐานอาคารจนกดเดินไม่ได้อีก
+    const projected = plans && central(this.player.x,this.player.y);
     const insideBase = rects.some(r => this.player.x >= r[0] && this.player.x <= r[2]
                                       && this.player.y >= r[1] && this.player.y <= r[3]);
     if (insideBase || !canWalk(this.player.x, this.player.y)) {
       // ห้ามใช้ nearestWalk จุดเดียว: ช่องบริการของบางหลัง (โดยเฉพาะศาลาน้ำชา)
       // อาจเป็นทางตันที่ปลายชนแม่น้ำ จึงกวาดหารอบฐานจนเจอพื้นจริงนอกอาคาร
-      let p = null;
-      outer: for (let radius = 32; radius <= 240; radius += 16) {
+      let p = projected ? recoverFeet(this.player.x,this.player.y,canWalk) : null;
+      outer: for (let radius = 32; !p && radius <= 240; radius += 16) {
         for (let i = 0; i < 16; i++) {
           const a = Math.PI / 2 + i * Math.PI / 8;
           const q = [this.player.x + Math.cos(a) * radius,
@@ -4120,7 +4136,7 @@ const API = {
     const remaining = this.crewCooldown(c);
     if (remaining) return `รออีก ${remaining} วินาที`;
     if (c.morale < BATTLE.crewMin) return 'กำลังใจไม่พอ';
-    return this.sealWhy(c);   // last: คำฝากถึงมือ may still be cast when this is the only thing in the way
+    return this.sealWhy(c);   // last: พระคุณปลดปล่อย may still be cast when this is the only thing in the way
   },
 
   /** ยักษ์ทวารบาล (ข้อ C คุณเป้ 25 ก.ย. 2569) — เข้าช่วยฉากต่อสู้เองอัตโนมัติถ้าจ้างไว้แล้ว
@@ -4128,7 +4144,7 @@ const API = {
   guardCooldown(now = Date.now()) {
     return Math.ceil((this.guard?.helpRemainingMs || 0) / 1000);
   },
-  /** QUEST-REWARDS: a foe's rope / gauze stops an ally's special for one of its own turns (cleared early by คำฝากถึงมือ) */
+  /** QUEST-REWARDS: a foe's rope / gauze stops an ally's special for one of its own turns (cleared early by พระคุณปลดปล่อย) */
   sealWhy(actor) {
     const seal = actor && this.battle?.sealed?.[actor.id];
     return seal ? (seal.by === 'rope' ? 'ถูกเชือกรัด ใช้ท่าพิเศษไม่ได้' : 'ถูกผ้าปิดปาก ใช้ท่าพิเศษไม่ได้') : '';
@@ -4919,7 +4935,7 @@ const API = {
       if (storyZone === 'th') {
         const hurt = Math.min(Math.max(0, B.youHp - 1), 34);
         B.youHp -= hurt; B.dmg.you = hurt;
-        say('พี่ใหญ่ใช้ดาบเพลิงจนยมบาทน้อยบาดเจ็บ ก่อนพุ่งชนเพลิงพลิกกลับมาชนะ');
+        say('พี่ใหญ่ใช้ดาบเพลิงจนยมบาทน้อยบาดเจ็บ ก่อนใช้จรวดเพลิงพลิกกลับมาชนะ');
       } else {
         this.niraRest = { remaining:3, visited:false };
         const nira = this.crewOf('nira');
@@ -5127,7 +5143,7 @@ const API = {
       }
       B.dmg.targetActorId = victims[0].id;
       B.dmg.hitActor = B.dmg.hitActors[0];
-      // QUEST-REWARDS: rope / gauze — the victim's special is blocked for one of its own turns (sealWhy · cleared by completeCombatTurn or by คำฝากถึงมือ)
+      // QUEST-REWARDS: rope / gauze — the victim's special is blocked for one of its own turns (sealWhy · cleared by completeCombatTurn or by พระคุณปลดปล่อย)
       if (counter.seal && !ultimate && victims[0].actor && !B.sealed?.[victims[0].id]) {
         (B.sealed ||= {})[victims[0].id] = { by:counter.seal, until:(B.actorTurns?.[victims[0].id] || 0) + 1 };
         B.dmg.sealedId = victims[0].id;
@@ -7039,6 +7055,9 @@ API.restore = function (d) {
     if(d.z4TownVersion!==3) migrateTownSkinZone(this,'cyberhell');
     this.townSkinMigrated.cyberhell = true;
   }
+  // Old coordinates can now be in the cliff or in a foundation. The
+  // central plans are synchronous, even on a restore before images load.
+  if(townPreview&&this.zone==='th'&&central(this.player.x,this.player.y))this.syncBlocks(true);
   if(this.zone==='cyberhell'&&isTownZone(this.zone)) {
     // Pure save restores also run without a browser. Sprite collisions become
     // available in the renderer; the owner floor still repairs positions here.

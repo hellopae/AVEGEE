@@ -104,7 +104,7 @@ test('EV1/3/6/8/9a/13/17: revised text and both Wanthong verdicts', () => {
     assert.match(gift.line,/ยามา ข้าชื่อกุมารทอง ข้าดูท่านดู ท่านเป็นคนที่ใช้ได้เลย ต่อไปข้าจะปกป้องท่านเอง/);
   }
   assert.equal(STORY.th.pages[0].line,'พี่ใหญ่รวบรวมพลังเพื่อทดสอบน้องชาย ฟาดดาบเพลิงใส่ยมบาทน้อย');
-  assert.equal(STORY.th.pages[4].line,'พี่ใหญ่ยอมรับความแข็งแกร่งของน้อง ยมบาทน้อยที่สามารถควบคุมพลังพุ่งชนเพลิงได้แล้ว');
+  assert.equal(STORY.th.pages[4].line,'พี่ใหญ่ยอมรับความแข็งแกร่งของน้อง ยมบาทน้อยที่สามารถควบคุมพลังจรวดเพลิงได้แล้ว');
 });
 
 test('FB5-C1: the eight revised pages have English copy and the same talk roles', () => {
@@ -120,7 +120,7 @@ test('FB5-C1: the eight revised pages have English copy and the same talk roles'
     assert.match(farewell.line,/love you just as I do now/);
     assert.match(gift.line,/give you the Fa Fuen sword and Kuman Thong/);
     assert.match(storyOf('th').pages[0].line,/test his younger brother/);
-    assert.match(storyOf('th').pages[4].line,/can now control Flame Charge/);
+    assert.match(storyOf('th').pages[4].line,/can now control Flame Rocket/);
   } finally { setLang('th'); delete globalThis.document; }
 });
 

@@ -16,6 +16,10 @@ import {bossGuideDismissed,bossPierRetired,bossGuideWaiting} from './boss-guides
 import { drawAnimatedSprite } from './combat-sprites.js?v=night-v1';
 import { isPret, mapMobVisual } from './enemy-art.js';
 import { drawContactShadow, drawLocalLight } from './scene-style.js';
+import {townPreview} from './route-blockout/town-floor.js';
+import {townView} from './route-blockout/town-view.js';
+import {townLighting,townLightEnabled} from './route-blockout/town-light.js';
+import {housePlan,stationPlan,siteBox} from './route-blockout/town-bases.js';
 import { activeTownZone } from './zone-skin.js';
 import { TOWN_DAIS, TOWN_PROP_SITES } from './town-layout.js?v=k1d';
 import { DAIS_GEOMETRY, daisWorldPoint } from './town-dais-geometry.js';
@@ -452,12 +456,23 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   // ---- ชั้นของที่ "ยืนอยู่บนพื้น" ----
   // อาคารกับตัวละครอยู่ชั้นเดียวกัน เรียงตามพิกัด y ของฐาน แล้ววาดจากหลังมาหน้า
   // (เจ้าของสั่ง 9 ก.ย. 2569: เดินไปหลังอาคารแล้วอาคารต้องบังตัวเรา ไม่ใช่เดินทับ)
+  const projection=townPreview&&town&&g.zone==='th'?townView(ctx):null;
+  const depth=(x,y,legacy=y)=>projection?projection.depth(x,y,legacy):legacy;
   const layer = [];
   const at = (y, fn) => layer.push({ y, fn });
   const lateTags = [];   // F19: labels that must stay readable above everything in the actor layer (drawn right after it)
   // FB-UI 5 (owner 10 Nov): the judgement dais is sorted by its BACK edge (top of the back rail) - anyone walking on the ring road
   // behind the platform is drawn first and is covered by the dais; anyone on the platform, the stairs or in front is drawn after it.
   if(drawDais)at(daisDepthY(g.zone),drawDais);
+  if(projection){
+    const {x,y,w}=TOWN_DAIS,h=w*2/3;
+    projection.sprite({x:x-w/2,y:y-h,w,h},daisDepthY(g.zone),img('town-judgment-th'));
+    for(const {def,build} of g.stations){
+      const plan=!build&&stationPlan(def);
+      if(plan)projection.sprite(plan.box,depthOf(def),img('st-'+def.k),plan);
+    }
+    projection.sprite(siteBox(FRONTIER),depthOf(FRONTIER),img('st-frontier'));
+  }
   const bell=town && g.harbourBellAvailable?.() ? HARBOUR_BELLS[g.zone] : null;
   if (bell) at(bell.y, () => {
     const post = img(`bell-post-${g.zone}`), chime = img(`bell-${g.zone}`);
@@ -482,13 +497,19 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   const justice=bossJusticeCase(g);
   const actorSpots = [];
   const view = town && viewMetrics(ctx, SCENE.w, SCENE.h);
+  const light = projection && townLightEnabled && view
+    ? townLighting(ctx,view,g,t,reduced,townPropArt({kind:'torch'}),img('town-prop-lamp-gold'),mapViews.get(ctx.canvas)) : null;
+  const overlay = light ? fn => lateTags.push(fn) : fn => fn();
   const inView = (left, top, right, bottom) => !view ||
     (right >= view.x && left <= view.x + view.w && bottom >= view.y && top <= view.y + view.h);
   // Allow for weapons, head motion, contact shadows and the shade mask.
   const actorInView = (x, y, h) => !Number.isFinite(x + y + h) || inView(x - 2*h, y - 2*h, x + 2*h, y + h);
+  // Event travellers use their own lighting. Apply the same foreground
+  // cut as other actors, leaving interaction rings and labels alone.
+  const clipActor = (x,y,h,fn) => projection ? projection.clip(x,y,h,fn) : fn(ctx);
   const shade = (x, y, h, fn) => {
     if (!town) return fn(ctx);
-    if (actorInView(x, y, h)) return withTownShade(ctx, x, y, h, fn);
+    if (actorInView(x, y, h)) return clipActor(x,y,h,c=>withTownShade(c,x,y,h,fn));
   };
   const spot_ = (x, y, h) => { if (town && actorInView(x, y, h)) actorSpots.push([x, y, h]); };
   const archiveHouse = town ? img('town-house-th') : null;
@@ -497,19 +518,25 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     const art = img(townHouseKey(index)) || archiveHouse;
     const height = site.w * art.naturalHeight / art.naturalWidth;
     const pad = site.w * .25;
+    if(projection){
+      const plan=housePlan(site,index);
+      projection.sprite(plan.box,townHouseDepth(site),art,plan);
+    }
     if (inView(site.x - site.w/2 - pad, site.y - height - pad, site.x + site.w/2 + pad, site.y + pad))
       at(townHouseDepth(site), () => drawTownHouse(ctx, art, site));
   }
-  if(town)addTownSceneryLayers(at,ctx,archiveHouse,sceneryTree,sceneryWaterfall,g,t,cameraView,reduced,img);
+  if(projection)addTownSceneryLayers(at,ctx,archiveHouse,sceneryTree,sceneryWaterfall,g,t,cameraView,reduced,img,projection);
+  else if(town)addTownSceneryLayers(at,ctx,archiveHouse,sceneryTree,sceneryWaterfall,g,t,cameraView,reduced,img);
   if(town)addBridgeRailFrontLayers(at,ctx,g.zone,t);   // T3/5: the near rail of every bridge is drawn again over the legs of whoever stands on the deck
-  if(town&&g.zone==='th')addGroundSpriteLayers(at,ctx);   // Z1-V5-FX2: trees / beds / rocks / bridge rails painted out of the HD chunks, drawn again as sprites
+  if(projection)addGroundSpriteLayers(at,ctx,projection);
+  else if(town&&g.zone==='th')addGroundSpriteLayers(at,ctx);   // Z1-V5-FX2: trees / beds / rocks / bridge rails painted out of the HD chunks, drawn again as sprites
   if(town&&g.zone==='west'&&weatherEnabled()&&!reduced&&!g.paused)addZ3FogLayers(at,ctx,viewMetrics(ctx,SCENE.w,SCENE.h),ambientTime);   // Z3-FOG: banks sorted with the sprites, so they veil whatever stands behind them
   if(town&&g.zone==='cyberhell')addZ4PoleLayers(at,ctx,ambientTime,{reduced,enabled:weatherEnabled(),viewport:weatherViewport(ctx)});   // Z4-POLES
   // ความลึกของอาคารใช้ depthOf (ขอบหลังของแถบฐานที่วัดจากพิกเซลจริง) ไม่ใช่ def.by
   // เหตุผลเต็มอยู่ที่ depthOf ใน art.js — โดยย่อ: by คือขอบหน้าสุดของสไปรท์
   // ใช้เรียงแล้วคนที่ยืนบนลานหน้าอาคารจะถูกวาดก่อนอาคารเสมอ = หายไปทั้งตัว
   for (const st of g.stations) at(depthOf(st.def), () =>
-    drawStation(ctx, g, st, t, reduced, hover === st.def.k));
+    drawStation(ctx, g, st, t, reduced, hover === st.def.k, overlay));
   at(depthOf(FRONTIER), () => drawMapBuilding(ctx, FRONTIER, t, false, hover === FRONTIER.k));
 
   // ---- คิววิญญาณ ยืนเรียงขึ้นสะพานมาที่แท่นพิพากษา ----
@@ -523,7 +550,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     const x=SPOTS.ferry.from[0]+(i%3-1)*24,y=SPOTS.ferry.from[1]-Math.floor(i/3)*22;
     const qh=SOUL_H*.9;spot_(x,y,qh);
     shade(x,y,qh,c=>drawSoul(c,x,y,qh,soulTime+s.id*300,'#d9eaff',s.sp||7));
-    tag(ctx,x,y-SOUL_H-10,t,[zoneWorkers(g).length?'⛵ รอคนงานที่ท่าเรือ':'⛵ รอนิราที่ท่าเรือ','#f7c371']);
+    overlay(() => tag(ctx,x,y-SOUL_H-10,t,[zoneWorkers(g).length?'⛵ รอคนงานที่ท่าเรือ':'⛵ รอนิราที่ท่าเรือ','#f7c371']));
   });
   (rescue ? [] : g.queue).forEach((s, i) => {
     if(arriving.has(s.id))return;
@@ -534,7 +561,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     // F19 (owner 15 Nov): the queue stands in the actor layer (sorted by its feet) and its labels are drawn after the whole layer -
     // before, souls and their "waiting" tag were painted under the judgement dais, which cut the tag at the lowest step.
     at(p[1], () => {
-      if (sel && sel.kind === 'soul' && sel.key === s.id) ring(ctx, p[0], p[1], t, 24);
+      if (sel && sel.kind === 'soul' && sel.key === s.id) overlay(() => ring(ctx, p[0], p[1], t, 24));
       shade(p[0], p[1], qh, c => drawSoul(c, p[0], p[1], qh, soulTime + s.id * 300,
              '#bfe9ff', s.sp || 7));
     });
@@ -555,17 +582,19 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
                            : pathWalkPose(v.outbound || v.path, travelProgress);
     const [x,y] = waiting ? QUEUE_LINE[0] : [motion.x,motion.y];
     spot_(x, y, SOUL_H * .82);
-    at(y, () => {
+    at(depth(x,y), () => {
       shade(x, y, SOUL_H * .82, c => drawSoul(c, x, y, SOUL_H * .82, soulTime + v.id * 300, '#d9eaff', v.sp || 7));
-      if (frozen) tag(ctx, x, y-SOUL_H-16, 0, ['!!!','#ff9a7a']);
-      else if (waiting && v.crew) tag(ctx, x, y - SOUL_H - 12, t,
-        [clock < v.departAt - 650 ? `รอ ${v.crewName} มารับ` : `${v.crewName}มารับแล้ว`, '#f7c371'], true);
-      else if (travelProgress < .25) tag(ctx, x, y - SOUL_H - 12, t, [`→ ${v.name}`, '#f7c371'], true);
+      overlay(() => {
+        if (frozen) tag(ctx, x, y-SOUL_H-16, 0, ['!!!','#ff9a7a']);
+        else if (waiting && v.crew) tag(ctx, x, y - SOUL_H - 12, t,
+          [clock < v.departAt - 650 ? `รอ ${v.crewName} มารับ` : `${v.crewName}มารับแล้ว`, '#f7c371'], true);
+        else if (travelProgress < .25) tag(ctx, x, y - SOUL_H - 12, t, [`→ ${v.name}`, '#f7c371'], true);
+      });
     });
     if (escorted && actorStanding(g.crewOf(v.crew))) {
       const position = [motion.x - (waiting ? 0 : 24), motion.y];
       spot_(position[0], position[1], CREW_H);
-      at(motion.y + 1, () => {
+      at(depth(position[0],motion.y,motion.y+1), () => {
         const key = `crew-${v.crew}`;
         shade(position[0], position[1], CREW_H, c => {
           if (motion.moving && drawCrewWalk(c, key, position[0], position[1], CREW_H*characterScale(key), motion.distance, motion.face, motion.direction)) return;
@@ -581,7 +610,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     const justiceMotion = actor.motion;
     const h=actor.id==='justice-boss'?CREW_H*1.2:CREW_H;
     spot_(actor.x,actor.y,h);
-    at(actor.y+2,()=>shade(actor.x,actor.y,h,cx=>{
+    at(depth(actor.x,actor.y,actor.y+2),()=>shade(actor.x,actor.y,h,cx=>{
       const key = actor.art === 'zone-boss-' + actor.sourceZone ? 'zone-boss' : actor.art;
       const walked = justiceMotion?.moving && !reduced &&
         drawActorWalk(cx, key, actor.x, actor.y, h, justiceMotion.distance, justiceMotion.face, justiceMotion.direction, actor.sourceZone);
@@ -591,7 +620,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
         for(const slope of [-1,1]){cx.beginPath();cx.moveTo(actor.x-h*.2,actor.y-h*(slope<0?.48:.62));cx.lineTo(actor.x+h*.2,actor.y-h*(slope<0?.62:.48));cx.stroke();}
         cx.restore();
       }
-      mapName(cx,actor.name,actor.x,actor.y+12,'#ffe2a8');
+      overlay(() => mapName(light ? ctx : cx,actor.name,actor.x,actor.y+12,'#ffe2a8'));
       if(actor.id==='justice-boss'&&justice?.phase==='punishment'){
         cx.save();cx.strokeStyle='#ffd279';cx.globalAlpha=.5+.4*Math.sin(t/110);cx.lineWidth=2;
         cx.beginPath();cx.ellipse(actor.x,actor.y-h*.45,h*.45,h*.6,0,0,Math.PI*2);cx.stroke();cx.restore();
@@ -602,15 +631,17 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     if(worker.teaRest&&worker.teaRest.phase!=='travel')continue;   // FB3-MP10: a cook at work is drawn on the map too (inside the stall) - his progress bar is over his head
     const h=mapWorkerHeight()*CHAR_SCALE_MAP;
     spot_(worker.x,worker.y,h);
-    at(worker.y+1,()=>{
+    at(depth(worker.x,worker.y,worker.y+1),()=>{
       shade(worker.x,worker.y,h,c=>{
         if(!worker.moving&&worker.meal&&worker.homeZone==='th'&&!workerCarryReady('th')&&img('worker-rice'))
           drawStandee(c,'worker-rice',worker.x,worker.y,h,t,'🍙',worker.face||1,true);
         else drawWorker(c,worker,t,h);
       });
-      if(worker.supplyRest||(worker.hunger??100)<=0)hungerMark(ctx,worker.x,worker.y-h-6);
-      const cp=cookProgress(g,worker);
-      if(cp!=null)cookBar(ctx,worker.x,worker.y-h-8,cp);
+      overlay(() => {
+        if(worker.supplyRest||(worker.hunger??100)<=0)hungerMark(ctx,worker.x,worker.y-h-6);
+        const cp=cookProgress(g,worker);
+        if(cp!=null)cookBar(ctx,worker.x,worker.y-h-8,cp);
+      });
     });
   }
 
@@ -619,7 +650,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     if (walk.zone !== g.zone) continue;
     const [x, y] = afterlifeWalkPosition(walk);
     spot_(x, y, SOUL_H * .82);
-    at(y, () => {
+    at(depth(x,y), () => {
       const exit = walk.destination === 'exit';
       const progress = Math.min(1, walk.elapsed / walk.duration);
       ctx.save();
@@ -631,13 +662,15 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
         ctx.fillStyle = glow;
         ctx.beginPath(); ctx.arc(x, y - 26, 44, 0, Math.PI * 2); ctx.fill();
       }
-      if (sel?.kind === 'soul' && sel.key === walk.soul.id) ring(ctx, x, y, t, 24);
+      if (sel?.kind === 'soul' && sel.key === walk.soul.id) overlay(() => ring(ctx, x, y, t, 24));
       shade(x, y, SOUL_H * .82, c => drawSoul(c, x, y - (exit ? progress * 20 : 0), SOUL_H * .82,
         soulTime + walk.soul.id * 300, '#d9eaff', walk.soul.sp || 7));
-      if (frozen) tag(ctx, x, y-SOUL_H-16, 0, ['!!!','#ff9a7a']);
-      else if (!exit) tag(ctx, x, y - SOUL_H - 10, t,
-        [walk.destination === 'prison' ? '⛓️ ไปตะราง'
-          : walk.destination === 'gate' ? '🕊️ ไปสวรรค์' : walk.destination === 'arrival' ? '⛵ จากท่าเรือไปแท่นตัดสิน' : walk.destination === 'station' ? `⚖️ ไป${walk.entry?.name||'สถานที่ลงทัณฑ์'}` : '↩️ กลับคิว', '#f7c371']);
+      overlay(() => {
+        if (frozen) tag(ctx, x, y-SOUL_H-16, 0, ['!!!','#ff9a7a']);
+        else if (!exit) tag(ctx, x, y - SOUL_H - 10, t,
+          [walk.destination === 'prison' ? '⛓️ ไปตะราง'
+            : walk.destination === 'gate' ? '🕊️ ไปสวรรค์' : walk.destination === 'arrival' ? '⛵ จากท่าเรือไปแท่นตัดสิน' : walk.destination === 'station' ? `⚖️ ไป${walk.entry?.name||'สถานที่ลงทัณฑ์'}` : '↩️ กลับคิว', '#f7c371']);
+      });
       ctx.restore();
     });
     // ชุด 29C — ยมทูตนำวิญญาณไปตะราง: มารับ → เดินนำหน้า วิญญาณตามติด (ตำแหน่งจริงอยู่ที่ escort.js ที่เดียว)
@@ -646,7 +679,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
       const crew = walk.courier ? {k:walk.courier,glyph:'🦇'} : g.crewOf(walk.escort.k);
       if (pos && crew) {
         spot_(pos.x, pos.y, (CREW_H*characterScale(crew.k)));
-        at(pos.y + 1, () => {
+        at(depth(pos.x,pos.y,pos.y+1), () => {
           const key = `crew-${crew.k}`;
           shade(pos.x, pos.y, (CREW_H*characterScale(crew.k)), c => {
             if (pos.moving && drawCrewWalk(c, key, pos.x, pos.y, (CREW_H*characterScale(crew.k)), pos.distance, pos.face, pos.direction)) return;
@@ -674,21 +707,23 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   (rescue ? [] : g.mobs).forEach((m, i) => {
     const visual = mapMobVisual(m), h = visual.h * CHAR_SCALE_MAP;
     spot_(m.x, m.y, h);
-    at(1e6 + m.y, () => {
-      if (sel && sel.kind === 'mob' && sel.key === i) ring(ctx, m.x, m.y, t, 28);
+    at(depth(m.x,m.y,1e6+m.y), () => {
+      if (sel && sel.kind === 'mob' && sel.key === i) overlay(() => ring(ctx, m.x, m.y, t, 28));
       const d = Math.hypot(m.x - g.player.x, m.y - g.player.y);
       const near = d <= MOB.fabReach;
       if (near) {                                       // วงแดงเต้น ๆ บอกว่าเอื้อมถึงแล้ว
-        const q = 0.5 + 0.5 * Math.sin(t / 170);
-        ctx.strokeStyle = `rgba(224,74,47,${0.55 + q * 0.45})`; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.ellipse(m.x, m.y, 34, 12, 0, 0, 7); ctx.stroke();
+        overlay(() => {
+          const q = 0.5 + 0.5 * Math.sin(t / 170);
+          ctx.strokeStyle = `rgba(224,74,47,${0.55 + q * 0.45})`; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.ellipse(m.x, m.y, 34, 12, 0, 0, 7); ctx.stroke();
+        });
       }
       shade(m.x, m.y, h, c => drawMapMob(c, m, visual.key, h, t, g.zone, reduced));
       // เข้าระยะปุ่มสู้แล้ว ui.js วางปุ่มจริงไว้ตรงนี้ทับอยู่ — วาดป้ายซ้ำจะได้ข้อความซ้อนกันสองชั้น
       // จ้างยักษ์ทวารบาลแล้ว ปีศาจเป็นงานของยักษ์ ไม่มีป้ายชวนให้ผู้เล่นเข้าสู้
       if (d <= MOB.fabReach || actorStanding(g.guard)) return;
-      tag(ctx, m.x, m.y - h - 8, t,
-          [m.eventKey ? '⚔️ กดเพื่อเข้าสู้' : '⚔️ เข้าใกล้เพื่อสู้', '#c8b0a8']);
+      overlay(() => tag(ctx, m.x, m.y - h - 8, t,
+          [m.eventKey ? '⚔️ กดเพื่อเข้าสู้' : '⚔️ เข้าใกล้เพื่อสู้', '#c8b0a8']));
     });
   });
 
@@ -699,13 +734,15 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     const cleared = !walk && g.bossCleared?.[g.zone];
     const {x, y} = motion || SPOTS.bossPier;
     spot_(x, y, 92 * CHAR_SCALE_MAP * 1.12);
-    at(1e5 + y, () => {
-      ring(ctx, x, y, t, 32);
+    at(depth(x,y,1e5+y), () => {
+      overlay(() => ring(ctx, x, y, t, 32));
       const h = 92 * CHAR_SCALE_MAP * 1.12;
       shade(x, y, h, c => drawBossArrival(c, x, y, h, t, g.zone, motion, reduced));
       // N1 (คุณเป้ 16 ต.ค.): ชนะแล้ว = ไม่มีป้ายดำ "คุยกับ…" บนหัว — ปุ่มเหลือง 💬 (ui.js updateBossFab) วางบนหัวแทนตอนเดินเข้าใกล้
-      if (!cleared) tag(ctx, x, y - 92 * CHAR_SCALE_MAP * 1.12 - 15, t,
-          [walk ? `${g.zoneDef().bossName}เดินมาท้าสู้` : `${g.zoneDef().bossName}เฝ้าสะพาน`, '#f7c371']);
+      overlay(() => {
+        if (!cleared) tag(ctx, x, y - 92 * CHAR_SCALE_MAP * 1.12 - 15, t,
+            [walk ? `${g.zoneDef().bossName}เดินมาท้าสู้` : `${g.zoneDef().bossName}เฝ้าสะพาน`, '#f7c371']);
+      });
     });
   }
 
@@ -727,17 +764,17 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     at(1e5 + gy, () => { shade(gx, gy, gh, c => { drawStandee(c, 'guard-cerberus-west', gx, gy, gh, t, '🐕', -1, false, 'west'); if (gateControlled(g)) drawControlledMark(c, gx, gy, gh, t, reduced); }); });   // FB3-L4: Cerberus is controlled too
   }
 
-  for (const ev of waitingEvents(g)) at(1e5 + ev.y, () => {
-    ring(ctx, ev.x, ev.y, t, 28);
-    mapStandee(ctx, ev.art, ev.x, ev.y, 90, t, '⚠️');
-    tag(ctx, ev.x, ev.y - 90 * mapCharK(), t, ['⚠️', '#f7c371']);
+  for (const ev of waitingEvents(g)) at(depth(ev.x,ev.y,1e5+ev.y), () => {
+    overlay(() => ring(ctx, ev.x, ev.y, t, 28));
+    clipActor(ev.x,ev.y,90*CHAR_SCALE_MAP,c=>mapStandee(c, ev.art, ev.x, ev.y, 90, t, '⚠️'));
+    overlay(() => tag(ctx, ev.x, ev.y - 90 * mapCharK(), t, ['⚠️', '#f7c371']));
   });
 
   // ชุด 29C ข้อ 9 — event ปีศาจชายแดนบุก (รับทราบแล้ว รอให้ยมบาทเดินไป): เครื่องหมายเรืองแสงที่ประตูชายแดน
   // ลูกศรชี้ลงเด้งอยู่เหนือซุ้มประตู + วงแหวนแดงที่พื้น · หายไปเมื่อสู้เริ่มหรือ event จบ
   if (g.breachMarch?.()) {
     const gx = FRONTIER.x, gy = FRONTIER.y;
-    at(1e5 + gy, () => {
+    at(1e5 + gy, () => overlay(() => {
       const q = 0.5 + 0.5 * Math.sin(t / 240);
       ctx.save();
       ctx.strokeStyle = `rgba(255,96,72,${0.55 + q * 0.4})`; ctx.lineWidth = 3;
@@ -747,7 +784,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
       ctx.beginPath(); ctx.moveTo(gx - 11, ay - 13.2); ctx.lineTo(gx + 11, ay - 13.2); ctx.lineTo(gx, ay + 5.5); ctx.closePath();
       ctx.stroke(); ctx.fill();
       ctx.restore();
-    });
+    }));
   }
 
   for (const a of westRescueActors(g)) at(a.y, () => {
@@ -766,7 +803,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     });
   } else if (!rescue && merchantAvailable(g) && !runningMerchant) {
     spot_(MERCHANT.x, MERCHANT.y, MERCHANT.h * CHAR_SCALE_MAP);
-    at(1e5 + MERCHANT.y, () => {
+    at(depth(MERCHANT.x,MERCHANT.y,1e5+MERCHANT.y), () => {
       shade(MERCHANT.x, MERCHANT.y, MERCHANT.h * CHAR_SCALE_MAP, c => mapStandee(c, MERCHANT.img, MERCHANT.x, MERCHANT.y, MERCHANT.h, t, MERCHANT.glyph));
     });
   }
@@ -776,20 +813,21 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   if(g.zone==='asia'&&!merchantAvailable(g))at(MERCHANT.y,()=>{
     tag(ctx,MERCHANT.x,MERCHANT.y-65,t,['แผงปิด · รอพ่อค้าควันทอง','#d8c9b8']);
   });
-  if (runningMerchant) at(runningMerchant.y, () =>
-    drawEventTraveler(ctx, MERCHANT.img, runningMerchant, MERCHANT.h * CHAR_SCALE_MAP, t, g.zone, reduced, MERCHANT.glyph));
+  if (runningMerchant) at(depth(runningMerchant.x,runningMerchant.y), () =>
+    clipActor(runningMerchant.x,runningMerchant.y,MERCHANT.h*CHAR_SCALE_MAP,c=>
+      drawEventTraveler(c, MERCHANT.img, runningMerchant, MERCHANT.h * CHAR_SCALE_MAP, t, g.zone, reduced, MERCHANT.glyph)));
   const questNpcs=new Map(questMarkers(g).map(p=>[p.npc,p]));
-  for(const p of questNpcs.values())if(p.npc==='pit')at(p.y,()=>{
+  for(const p of questNpcs.values())if(p.npc==='pit')at(depth(p.x,p.y),()=>{
     // QUEST-DAM-B: the ash pit by the frontier (the feather quest's step 3). A plain dark hollow with a ring of ash - drawn with canvas paths only (no picture exists for it yet).
     ctx.save();ctx.translate(p.x,p.y);
     ctx.fillStyle='rgba(22,18,28,.72)';ctx.beginPath();ctx.ellipse(0,0,64,26,0,0,Math.PI*2);ctx.fill();
     ctx.strokeStyle='rgba(188,176,168,.55)';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(0,0,66,28,0,0,Math.PI*2);ctx.stroke();
     ctx.fillStyle='rgba(120,108,120,.35)';ctx.beginPath();ctx.ellipse(0,-6,38,14,0,0,Math.PI*2);ctx.fill();
     ctx.restore();
-    label(ctx,p.name,p.x,p.y+44,11,'#d9cdbf');
+    overlay(() => label(ctx,p.name,p.x,p.y+44,11,'#d9cdbf'));
   });
-  else if(!['nira','merchant'].includes(p.npc)&&!(p.npc==='guard'?g.guard:g.crew.some(c=>c.k===p.npc)))at(p.y,()=>{
-    mapStandee(ctx,'crew-'+p.npc,p.x,p.y,72,t,'💬');
+  else if(!['nira','merchant'].includes(p.npc)&&!(p.npc==='guard'?g.guard:g.crew.some(c=>c.k===p.npc)))at(depth(p.x,p.y),()=>{
+    clipActor(p.x,p.y,72*CHAR_SCALE_MAP,c=>mapStandee(c,'crew-'+p.npc,p.x,p.y,72,t,'💬'));
   });
 
   // ---- ยักษ์ทวารบาล (ถ้าจ้างไว้) ----
@@ -803,11 +841,11 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     const scanAllowed = g.zone === 'cyberhell' && !reduced && !motion.moving && !meal && !guard.teaRest;
     if (!scanAllowed) stopWatsonScan(guard);
     spot_(guard.x, guard.y, h * CHAR_SCALE_MAP);
-    at(guard.y, () => {
+    at(depth(guard.x,guard.y), () => {
       const mealKey = meal && `crew-guard-${meal.phase}`;
       const hasMealPose = mealKey && img(mealKey, g.zone);
-      if (meal && !hasMealPose) mealMark(ctx, guard.x, guard.y - h * CHAR_SCALE_MAP, meal, t);
-      if (sel && sel.kind === 'guard') ring(ctx, guard.x, guard.y, t, 34);
+      if (meal && !hasMealPose) overlay(() => mealMark(ctx, guard.x, guard.y - h * CHAR_SCALE_MAP, meal, t));
+      if (sel && sel.kind === 'guard') overlay(() => ring(ctx, guard.x, guard.y, t, 34));
       shade(guard.x, guard.y, h * CHAR_SCALE_MAP, c => {
         if (scanAllowed && drawWatsonScan(c, guard, h * CHAR_SCALE_MAP, motion.face, t)) return;
         if (meal) {
@@ -832,12 +870,12 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     const crewHeight=CREW_H*characterScale(c.k);
     const motion = actorWalkMotion(c, t, g.zone);
     spot_(c.x, c.y, crewHeight);
-    at(c.y, () => {
+    at(depth(c.x,c.y), () => {
       const base = 'crew-' + c.k;
       const meal = !awaitingWorkerHandoff(c) && c.mealSeq;
       const mealKey = meal && `${base}-${meal.phase}`;
       const hasMealPose = mealKey && img(mealKey,g.zone);
-      if (sel && sel.kind === 'crew' && sel.key === c.k) ring(ctx, c.x, c.y, t);
+      if (sel && sel.kind === 'crew' && sel.key === c.k) overlay(() => ring(ctx, c.x, c.y, t));
       // ข้อ D คุณเป้เจอ 25 ก.ย. 2569 — ถึงไซต์ก่อสร้างแล้ว (buildK ตั้งอยู่ + สถานีนั้นพ้น buildWait
       // แล้ว คือเลิกเดินและเริ่มลงมือจริง) ยืนสลับท่า work ↔ ยืนเฉย ๆ เป็นจังหวะ ไม่ใช่ยืนนิ่งเป็นหุ่น
       // (ก่อนถึงไซต์ยังเดินอยู่ ไม่เข้าเงื่อนไขนี้ เพราะ st จะยังเป็น buildWait:true)
@@ -863,12 +901,14 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
         if (!animated&&!idleNira) drawStandee(cx, working && !motion.moving ? poseOr(base + (buildingHere ? '-build-work' : '-work'), base) : base,
           c.x, c.y, crewHeight, t, c.glyph, motion.face, motion.moving && !buildingHere);
       });
-      if(c.cook && (g.zone!=='th'||motion.moving))label(ctx,'🍙',c.x,c.y-crewHeight-8,14);
-      if(c.fmCarry&&!damDrawn)label(ctx,{rice:'🍙',wood:'🔥',shards:'💎'}[c.fmCarry]||'📦',c.x,c.y-crewHeight-8,14);   // FOREMAN: what Dam is carrying (the drawn carry walk shows it itself)
-      mapName(ctx, c.k === 'nira' && g.niraRest ? `${c.name} · 💊 พักฟื้น ${g.niraRest.remaining}` : c.name, c.x, c.y + 10, 'rgba(255,225,195,.72)');
-      if (meal && !hasMealPose) mealMark(ctx, c.x, c.y - crewHeight, meal, t);
-      if (c.morale < 35) label(ctx, '💤', c.x + crewHeight * 0.32, c.y - crewHeight + 6, 16);
-      if (!c.self && (c.hunger ?? 100) <= 0) hungerMark(ctx, c.x, c.y - crewHeight - 6);   // FB2-6: small hunger icon over the head (no banner)
+      overlay(() => {
+        if(c.cook && (g.zone!=='th'||motion.moving))label(ctx,'🍙',c.x,c.y-crewHeight-8,14);
+        if(c.fmCarry&&!damDrawn)label(ctx,{rice:'🍙',wood:'🔥',shards:'💎'}[c.fmCarry]||'📦',c.x,c.y-crewHeight-8,14);   // FOREMAN: what Dam is carrying (the drawn carry walk shows it itself)
+        mapName(ctx, c.k === 'nira' && g.niraRest ? `${c.name} · 💊 พักฟื้น ${g.niraRest.remaining}` : c.name, c.x, c.y + 10, 'rgba(255,225,195,.72)');
+        if (meal && !hasMealPose) mealMark(ctx, c.x, c.y - crewHeight, meal, t);
+        if (c.morale < 35) label(ctx, '💤', c.x + crewHeight * 0.32, c.y - crewHeight + 6, 16);
+        if (!c.self && (c.hunger ?? 100) <= 0) hungerMark(ctx, c.x, c.y - crewHeight - 6);   // FB2-6: small hunger icon over the head (no banner)
+      });
     });
   }
   const camp = finalRestSpot(g);
@@ -882,7 +922,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     const walk = a.id === 'boss' && g.bossWalk?.kind === 'final' ? g.bossWalk : null;
     const motion = walk && bossWalkMotion(walk, Date.now());
     const {x, y} = motion || a;
-    at(y, () => {
+    at(depth(x,y), () => {
       const arrival = g.finalEventState();
       if (arrival.presentation === 'warp') {
         ctx.save(); drawArrivalWarp(ctx, a, arrival.warpElapsed || 0);
@@ -893,13 +933,13 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
         ? drawBossArrival(c, x, y, h, t, g.zone, motion, reduced)
         : drawStandee(c, a.art, x, y, h, t, a.reinforcement ? '🛡️' : '⚔️', 1, false, a.sourceZone));
       const above = !a.reinforcement && Math.round((x - 1110) / 80) % 2 === 1;
-      mapName(ctx, `${a.name}${a.reinforcement || !a.enabled ? '' : ' · พร้อมสู้'}`, x, above ? y - 78 * CHAR_SCALE_MAP - 6 : y + 10, a.enabled ? '#f7c371' : '#ddd');
+      overlay(() => mapName(ctx, `${a.name}${a.reinforcement || !a.enabled ? '' : ' · พร้อมสู้'}`, x, above ? y - 78 * CHAR_SCALE_MAP - 6 : y + 10, a.enabled ? '#f7c371' : '#ddd'));
       if (arrival.presentation === 'warp') ctx.restore();
     });
   }
-  for (const a of devaMapActors(g)) at(a.y, () => {
+  for (const a of devaMapActors(g)) at(depth(a.x,a.y), () => {
     shade(a.x, a.y, 100 * CHAR_SCALE_MAP, c => drawEventTraveler(c, a.art, a, 100 * CHAR_SCALE_MAP, t, a.sourceZone, reduced, '🕊️'));
-    if (a.enabled) label(ctx, a.label, a.x, a.y + 18, 12, '#f7c371');
+    overlay(() => { if (a.enabled) label(ctx, a.label, a.x, a.y + 18, 12, '#f7c371'); });
   });
   // ---- ตัวเรา — เดินไปไหนก็ได้ ----
   const P = g.player;
@@ -919,32 +959,50 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   }
   lastHeroX = P.x; lastHeroY = P.y;
   if (P.tx != null) {                          // จุดหมายที่คลิกไว้
-    const q = 0.5 + 0.5 * Math.sin(t / 200);
-    ctx.strokeStyle = `rgba(255,210,140,${0.35 + q * 0.35})`; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(P.tx, P.ty, 10 + q * 5, 0, 7); ctx.stroke();
+    overlay(() => {
+      const q = 0.5 + 0.5 * Math.sin(t / 200);
+      ctx.strokeStyle = `rgba(255,210,140,${0.35 + q * 0.35})`; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(P.tx, P.ty, 10 + q * 5, 0, 7); ctx.stroke();
+    });
   }
   // ตัวเราวาดท้ายสุดเสมอ — เจ้าของสั่ง 10 ก.ย. 2569 ว่าเดินไปตรงไหนก็ต้องเห็นตัวเอง
   // (บันไดกับพญานาคของหอทะเบียนกินพื้นที่ลงมาเยอะ ยืนตรงนั้นแล้วหายไปทั้งตัว)
   // ตัวละครอื่นกับอาคารยังเรียงตามพิกัด y กันเองเหมือนเดิม
-  if(!g.mapTravel)at(isTownZone(g.zone) ? P.y : Infinity, () => {
-    if (sel && sel.kind === 'me') ring(ctx, P.x, P.y, t, 32);
+  const paintHero=(c,shadow=true)=>{
     const swinging = g.swingUntil && Date.now() < g.swingUntil;
     const walking = t < heroMovingUntil;
-    shade(P.x, P.y, HERO_H, c => {
-      if (!swinging && drawHeroWalk(c, P.x, P.y, HERO_H, walking ? heroWalkDistance : 0, P.face, heroDirection)) return;
-      drawStandee(c, swinging ? poseOr('hero-yama-atk', 'hero-yama') : 'hero-yama',
-                  P.x, P.y, HERO_H, t, '👑', P.face, walking && !swinging);
-    });
+    if (!swinging && drawHeroWalk(c, P.x, P.y, HERO_H, walking ? heroWalkDistance : 0, P.face, heroDirection,undefined,undefined,shadow)) return;
+    drawStandee(c, swinging ? poseOr('hero-yama-atk', 'hero-yama') : 'hero-yama',
+                P.x, P.y, HERO_H, t, '👑', P.face, walking && !swinging,null,shadow);
+  };
+  if(!g.mapTravel)at(isTownZone(g.zone) ? depth(P.x,P.y) : Infinity, () => {
+    if (sel && sel.kind === 'me') overlay(() => ring(ctx, P.x, P.y, t, 32));
+    if (light && actorInView(P.x,P.y,HERO_H)) clipActor(P.x,P.y,HERO_H,paintHero);
+    else shade(P.x, P.y, HERO_H, paintHero);
   });
   spot_(P.x, P.y, HERO_H);
 
   if(g.mapTravel)at(g.mapTravel.waterY+20,()=>drawMapTravel(ctx,g,t,CREW_H));
   // วาดทั้งชั้นเรียงจากหลังมาหน้า — ฐานอยู่สูงกว่า (y น้อยกว่า) คืออยู่ไกลกว่า วาดก่อน
-  for (const [ax, ay, ah] of actorSpots) drawActorShadow(ctx, ax, ay, ah);
+  for (const [ax, ay, ah] of actorSpots) {
+    if (light) light.shadow(ax,ay,ah,drawActorShadow);
+    else drawActorShadow(ctx, ax, ay, ah);
+  }
+  // Stable sort: the last world pass follows all scenery and actors, just
+  // before the occlusion hint and the late UI.
+  if (light) at(Infinity, () => light.finish(HERO_H));
+  if(projection&&!g.mapTravel&&actorInView(P.x,P.y,HERO_H))at(Infinity,()=>{
+    const alpha=projection.silhouette(P.x,P.y,HERO_H,t);
+    if(alpha){
+      ctx.save();ctx.globalAlpha=alpha;
+      light?.underSilhouette(P.x,P.y,HERO_H);
+      paintHero(ctx,false);ctx.restore();
+    }
+  });
   layer.sort((a, b) => a.y - b.y).forEach(o => o.fn());
   lateTags.forEach(fn => fn());
-  if(town&&archiveHouse)drawTownHouseLights(ctx,t,reduced);
-  if(town)drawTownNightEffects(ctx,t,reduced);
+  if(town&&archiveHouse&&!light)drawTownHouseLights(ctx,t,reduced);
+  if(town)drawTownNightEffects(ctx,t,reduced,!light);
   if(town&&cityFireOn(g))drawCityFire(ctx,g,t,reduced||!!g.paused,SCENE.w,SCENE.h);   // FB3-L5: the seized city burns (code effect, gone when the lord is freed)
 
   // ---- พญายมมาปรากฏบนบัลลังก์ตอนออกความเห็น ----
@@ -1044,7 +1102,7 @@ function drawMapBuilding(ctx, def, t, cacheRaster, hovered) {
   drawBuilding(ctx, def, t, UI_SCALE_MAP, cacheRaster);
   ctx.restore();
 }
-function drawStation(ctx, g, st, t, reduced, hovered) {
+function drawStation(ctx, g, st, t, reduced, hovered, overlay) {
   const d = st.def;
   if (st.build) {                                   // กำลังก่อสร้าง — นั่งร้าน + แถบเวลา
     const left = st.workerWork?st.workerWork.remaining:Math.max(0, st.build - Date.now());
@@ -1062,11 +1120,13 @@ function drawStation(ctx, g, st, t, reduced, hovered) {
     }
     else drawBuilding(ctx, d, t, UI_SCALE_MAP);
     // FB3-MP1 / MP8 (owner map2 map9 map11): the bar and its sign are about 40 % smaller (bar 72 x 7, sign 7) and sit just under the (lowered) scaffold
-    const W = BUILD_BAR_W * UI_SCALE_MAP, BH = BUILD_BAR_H * UI_SCALE_MAP, bx = d.bx - W / 2, by = d.by + CONSTRUCTION_DROP + 6;
-    ctx.fillStyle = 'rgba(0,0,0,.74)'; rr(ctx, bx, by, W, BH, BH / 2); ctx.fill();
-    ctx.fillStyle = '#d4a355';        rr(ctx, bx, by, W * Math.max(0.02, p), BH, BH / 2); ctx.fill();
-    // FB-UI 2 (owner 10 Nov): small sign, and while nobody has reached the site yet it just says "กำลังก่อสร้าง" (no waiting-for-name text)
-    label(ctx, st.workerWork ? `🏗️ กำลังก่อสร้าง ${Math.round(p*100)}%` : st.buildWait ? '🏗️ กำลังก่อสร้าง' : `🏗️ กำลังก่อสร้าง ${Math.round(Math.max(0, p) * 100)}%`, d.bx, by - 8, BUILD_LABEL_SIZE, '#ffe7c4', 3);
+    overlay(() => {
+      const W = BUILD_BAR_W * UI_SCALE_MAP, BH = BUILD_BAR_H * UI_SCALE_MAP, bx = d.bx - W / 2, by = d.by + CONSTRUCTION_DROP + 6;
+      ctx.fillStyle = 'rgba(0,0,0,.74)'; rr(ctx, bx, by, W, BH, BH / 2); ctx.fill();
+      ctx.fillStyle = '#d4a355';        rr(ctx, bx, by, W * Math.max(0.02, p), BH, BH / 2); ctx.fill();
+      // FB-UI 2 (owner 10 Nov): small sign, and while nobody has reached the site yet it just says "กำลังก่อสร้าง" (no waiting-for-name text)
+      label(ctx, st.workerWork ? `🏗️ กำลังก่อสร้าง ${Math.round(p*100)}%` : st.buildWait ? '🏗️ กำลังก่อสร้าง' : `🏗️ กำลังก่อสร้าง ${Math.round(Math.max(0, p) * 100)}%`, d.bx, by - 8, BUILD_LABEL_SIZE, '#ffe7c4', 3);
+    });
     return;
   }
   drawMapBuilding(ctx, d, t, isTownZone(g.zone), hovered);
@@ -1080,10 +1140,12 @@ function drawStation(ctx, g, st, t, reduced, hovered) {
       .forEach(([fx,fy,fw],i) => drawFire(ctx, d.bx + fx * bw, fy, fw, fireTime + i*350, 2));
   }
   if (st.repair) {
-    const builder = g.crew.find(c => c.buildK === d.k);
-    label(ctx, st.workerWork?(st.workerWork.ready?'✅ ซ่อมเสร็จ · รอทัณฑ์ตรวจรับ':`🔧 คนงานกำลังซ่อม ${Math.round((1-st.workerWork.remaining/REPAIR_TIME)*100)}%`):st.repairWait ? `🔧 รอ${builder?.name || 'ทัณฑ์'}เดินมาซ่อม`
-      : `🔧 กำลังซ่อม ${Math.round(Math.max(0, 1 - (st.repair - Date.now()) / REPAIR_TIME) * 100)}%`,
-      d.bx, d.by + 34, MAP_NAME_SIZE, '#ffe7c4', 3);
+    overlay(() => {
+      const builder = g.crew.find(c => c.buildK === d.k);
+      label(ctx, st.workerWork?(st.workerWork.ready?'✅ ซ่อมเสร็จ · รอทัณฑ์ตรวจรับ':`🔧 คนงานกำลังซ่อม ${Math.round((1-st.workerWork.remaining/REPAIR_TIME)*100)}%`):st.repairWait ? `🔧 รอ${builder?.name || 'ทัณฑ์'}เดินมาซ่อม`
+        : `🔧 กำลังซ่อม ${Math.round(Math.max(0, 1 - (st.repair - Date.now()) / REPAIR_TIME) * 100)}%`,
+        d.bx, d.by + 34, MAP_NAME_SIZE, '#ffe7c4', 3);
+    });
   }
   if (st.fire > 0) {
     const bw = d.bw || 180;
@@ -1098,13 +1160,15 @@ function drawStation(ctx, g, st, t, reduced, hovered) {
         drawFire(ctx, d.bx + across * bw * .23, d.by + (top - d.by) * height, width, fireTime + i * 410, 2);
       }
     }
-    const q = 0.5 + 0.5 * Math.sin(fireTime / 150);
-    ctx.save(); ctx.globalAlpha = 0.55 + q * 0.45;
-    label(ctx, '⚠️', d.bx, (topOf(d) ?? d.by - (d.bw || 180)) - 18, 34, '#ff6a4a');
-    ctx.restore();
-    const W = 110 * UI_SCALE_MAP, bx = d.bx - W / 2, by = d.by + 24;
-    ctx.fillStyle = 'rgba(0,0,0,.7)'; rr(ctx, bx, by, W, 8 * UI_SCALE_MAP, 4); ctx.fill();
-    ctx.fillStyle = '#ff6a4a';        rr(ctx, bx, by, W * (st.fire / 100), 8 * UI_SCALE_MAP, 4); ctx.fill();
+    overlay(() => {
+      const q = 0.5 + 0.5 * Math.sin(fireTime / 150);
+      ctx.save(); ctx.globalAlpha = 0.55 + q * 0.45;
+      label(ctx, '⚠️', d.bx, (topOf(d) ?? d.by - (d.bw || 180)) - 18, 34, '#ff6a4a');
+      ctx.restore();
+      const W = 110 * UI_SCALE_MAP, bx = d.bx - W / 2, by = d.by + 24;
+      ctx.fillStyle = 'rgba(0,0,0,.7)'; rr(ctx, bx, by, W, 8 * UI_SCALE_MAP, 4); ctx.fill();
+      ctx.fillStyle = '#ff6a4a';        rr(ctx, bx, by, W * (st.fire / 100), 8 * UI_SCALE_MAP, 4); ctx.fill();
+    });
   }
 }
 

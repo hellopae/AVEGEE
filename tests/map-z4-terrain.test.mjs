@@ -73,7 +73,7 @@ test('MAP-Z4: fallback art retains its baseline and navigation matches the revie
   const baseline=JSON.parse(readFileSync('output/coordination/2026-10-29-map-z4/baseline.json'));
   const archived='26a13193';
   const reviewed={
-    'src/walk.js':'25a592236fcb21dedbfb941bc23f96b556791fd3',          // N1 bridge footholds and N3 open plots
+    'src/walk.js':'61d1b9eabb31e709b5ff1f9949bae48f96b38c18',          // N1 bridge footholds, N3 open plots, TZ1 first step from a deck's brink
     'src/route-geometry.js':'0d2c56edaa66ec08fc0072ff350db66abba8d8ef', // redraws, weather and N3b wall foot
   };
   const gitFile=(revision,path)=>execFileSync('git',['show',`${revision}:${path}`],{cwd:new URL('..',import.meta.url)});

@@ -1,3 +1,4 @@
+import './helpers/old-town.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TOWN_PROP_SITES, TOWN_PROP_COLLIDERS, TOWN_HOUSE_SITES, TOWN_HOUSES, TOWN_STATION_SITES,

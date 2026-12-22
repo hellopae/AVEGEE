@@ -34,6 +34,8 @@ import {FRONTIER_COURTYARD_ART} from './src/frontier-courtyard-art.js';
 import {courtyard} from './src/route-blockout/courtyard.js';
 import {patches as courtPatches} from './src/route-blockout/courtyard-baked.js';
 import {regions} from './src/route-blockout/regions.js';
+import {rooms,roomCuts} from './src/route-blockout/rooms.js';
+import {roomBlockout} from './src/route-blockout/room-floor.js';
 import {mesh} from './src/route-blockout/mesh.js';
 import {patches as routePatches} from './src/route-blockout/baked.js';
 import {BORDER12_REDRAW} from './src/frontier-layout-th-asia.js';
@@ -44,19 +46,30 @@ const names={bp1:'ทางแยกสะพาน',gate:'ประตูนร
 for(const name of Object.keys(regions))$('region').add(new Option(names[name]||name,name));
 const name=new URLSearchParams(location.search).get('region');
 $('region').add(new Option('ลานประตูโซน 1','courtyard'));
+$('region').add(new Option('เมืองโซน 1','town'));
+for(const key of Object.keys(rooms))$('region').add(new Option('ห้อง · '+key,key));
+const room=Object.hasOwn(rooms,name)?rooms[name]:null;
+if(room)document.title=document.querySelector('h1').textContent='ห้อง '+name+' · โครง 3D';
+const city=name==='town'?(await import('./src/route-blockout/town-viewer.js')).townViewer():null;
+if(city)document.title=document.querySelector('h1').textContent='เมืองโซน 1 · โครง 3D';
 const court=name==='courtyard';
 if(court)document.title=document.querySelector('h1').textContent='ลานประตูโซน 1 · โครง 3D';
-const patches=court?courtPatches:routePatches;
-const selected=court?[courtyard]:Object.hasOwn(regions,name)?[regions[name]]:Object.values(regions);
+const roomPatch=room&&{
+  bounds:room.bounds,spans:roomBlockout('th',name,room.image,'?blockout=1').rows,
+  layers:Object.values(roomCuts(name)).map(src=>({src,x:0,y:0,w:room.bounds[2],h:room.bounds[3]})),
+};
+const patches=room?[roomPatch]:city?[city.patch]:court?courtPatches:routePatches;
+const selected=room?[room]:city?[city.town]:court?[courtyard]:Object.hasOwn(regions,name)?[regions[name]]:Object.values(regions);
 $('region').value=selected.length===1?name:'all';
-$('region').onchange=()=>{location.search='?region='+$('region').value;};
+$('region').onchange=()=>{location.search='?region='+$('region').value+($('region').value==='town'?'&blockout=1':'');};
 const [left,top,right,bottom]=[0,1,2,3].map(i=>
   (i<2?Math.min:Math.max)(...selected.map(r=>r.bounds[i])));
-$('bounds').textContent=(court?'th':'th:asia')+'  /  '+left+'–'+right+' × '+top+'–'+bottom;
-const models=selected.map(mesh);
+$('bounds').textContent=(court||city||room?'th':'th:asia')+'  /  '+left+'–'+right+' × '+top+'–'+bottom;
+const models=city?[city.model]:selected.map(mesh);
 const ground=models.flatMap(m=>m.ground),solids=models.flatMap(m=>m.solids);
 const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
-canvas.width=3*(right-left);canvas.height=3*(bottom-top);
+const scale=city?1:3;
+canvas.width=scale*(right-left);canvas.height=scale*(bottom-top);
 const rows=Array.from({length:bottom-top},(_,i)=>{
   const y=top+i;
   const patch=patches.find(p=>y>=p.bounds[1]&&y<p.bounds[3]&&p.bounds[0]<=left&&p.bounds[2]>=right);
@@ -73,7 +86,7 @@ const rows=Array.from({length:bottom-top},(_,i)=>{
   }
   return merged;
 });
-const tiles=court?[{src:FRONTIER_COURTYARD_ART.th.background,x:0,y:0,w:right,h:bottom}]:BORDER12_REDRAW.scenery.tiles.filter(p=>p.x<right&&p.x+p.w>left&&p.y<bottom&&p.y+p.h>top);
+const tiles=room?[{src:room.image,x:0,y:0,w:right,h:bottom}]:city?[city.tile]:court?[{src:FRONTIER_COURTYARD_ART.th.background,x:0,y:0,w:right,h:bottom}]:BORDER12_REDRAW.scenery.tiles.filter(p=>p.x<right&&p.x+p.w>left&&p.y<bottom&&p.y+p.h>top);
 const atlas=new Image();
 if(court){atlas.src=patches[0].atlas;await atlas.decode();}
 async function composite(pieces){
@@ -83,23 +96,32 @@ async function composite(pieces){
   for(const p of pieces){
     if(court&&p.source){c.imageSmoothingEnabled=false;c.drawImage(atlas,...p.source,p.w,p.h,3*p.x,3*p.y,3*p.w,3*p.h);continue;}
     const image=new Image();image.src=p.src;await image.decode();
-    c.drawImage(image,3*(p.x-left),3*(p.y-top),3*p.w,3*p.h);
+    c.drawImage(image,scale*(p.x-left),scale*(p.y-top),scale*p.w,scale*p.h);
   }
   return layer;
 }
 const [terrain,cuts]=await Promise.all([composite(tiles),composite(patches.flatMap(p=>[...p.layers,...p.retained||[]]))]);
 const tint=cuts.getContext('2d');
+if(city){
+  tint.fillStyle='#ff319a99';
+  for(const [,points] of city.cuts){
+    tint.beginPath();
+    for(const [x,y] of points)tint.lineTo(x-left,y-top);
+    tint.closePath();tint.fill();
+  }
+}
 tint.globalCompositeOperation='source-atop';tint.fillStyle=court?'#ff319a':'#ff319a88';tint.fillRect(0,0,cuts.width,cuts.height);
 
 function draw(){
   const angle=Number($('yaw').value),theta=angle*Math.PI/180;
   $('angle').value=angle+'°';
+  if(city)$('walk').disabled=angle!==0;
   for(const id of ['art','cuts'])$(id).disabled=angle!==0;
   $('position').value=angle?'ภาพพื้นและชิ้นบังตรงกับมุมเกม 0° เท่านั้น':'เลื่อนเมาส์บนภาพเพื่อดูพิกัดโลก';
   ctx.clearRect(0,0,canvas.width,canvas.height);
   if(!angle&&$('art').checked)ctx.drawImage(terrain,0,0);
   ctx.save();
-  ctx.scale(3,3);
+  ctx.scale(scale,scale);
   ctx.translate((right-left)/2,(bottom-top)/2);
   if(angle)ctx.scale(.66,.53);
   const rotate=([gx,gy,h])=>{
@@ -122,9 +144,10 @@ function draw(){
       const shade=face.every(p=>p[2]===h)?214:(u-x)*(v-y)>0?160:114;
       paint(face,'rgb('+shade+','+(shade+4)+','+(shade+9)+')');
     }
+    if(city)for(const block of city.bases)for(const face of faces([block]))paint(face,block.baseColor);
     ctx.globalAlpha=1;
   }
-  if($('walk').checked){
+  if($('walk').checked&&(!city||!angle)){
     ctx.rotate(theta);ctx.translate(-(right-left)/2,-(bottom-top)/2);
     ctx.fillStyle='#27ffa478';
     rows.forEach((span,y)=>{

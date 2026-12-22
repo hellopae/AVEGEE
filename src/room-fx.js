@@ -155,7 +155,7 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
     cutoutShadows.clear();
     air = hasAir ? layerFor(box.w, box.h, station && topAir ? null : airAreas, 14) : null;
     lava = effects.includes('lava') ? layerFor(box.w, box.h, lavaAreas, 8) : null;
-    glow = hasLights ? layerFor(box.w, box.h, null) : null;
+    glow = hasLights && !room.suppressLampGlow ? layerFor(box.w, box.h, null) : null;
     fog = hasFog ? layerFor(box.w, box.h, floor, 26) : null;
     // E7 (owner 3 Dec): the snow / rain is its own surface, laid OVER the people and the front trees by the room; everything else stays behind them
     const layers = [sky, topAir ? null : air, lava, fog, glow].filter(Boolean);

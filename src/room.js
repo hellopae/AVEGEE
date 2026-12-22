@@ -1,10 +1,12 @@
+import {roomBlockout} from './route-blockout/room-floor.js';
+import {roomLighting} from './route-blockout/room-light.js';
 import { MAGIC_MIRROR_URL } from './asset-preload.js';
 import {residentRoom} from './zone-rooms.js';
 import { LAN_LAYERS, TARANG_LAMPS, TH_TERRACES } from './room-art-assets.js?v=minigame-review-20261011-j4-n1';
 import {advanceWorkerMealMotions,projectWorkerMealMotion} from './worker-meal-motion.js';
 import {punishmentLevel} from './punishment.js';
 import {canteenCookPose,cookProgress,canteenPoint,canteenActive} from './canteen.js';
-import {foremanPhase,foremanCrew} from './foreman.js';
+import {foremanPhase} from './foreman.js';
 import {residentPresent,keeperPresent} from './crew-presence.js';
 import {characterScale} from './character-scale.js';
 import {TEA_ENTRY,teaRoomStaff,teaRoomArrivals,teaRestSprite} from './tea-staff-rest.js';
@@ -297,11 +299,15 @@ const ROOM_FRONT_TREES = {
 
 /** ฉากภายในหนึ่งห้อง — เรียก destroy() ทุกครั้งที่ปิดหน้า ไม่งั้นลูปเฟรมค้างอยู่ตลอดเกม */
 export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true) {
+  const plan = roomBlockout(g.zone, def.k, bgSrc);
+  const lighting = plan?.lit ? roomLighting(plan) : null;
+  if (plan) room = {...room, suppressLampGlow:true};
   const P = { x: room.me[0], y: room.me[1], tx: null, ty: null, face: 1 };
   const terrace = TH_TERRACES[bgSrc];
   const foregroundSrc = terrace?.front || ROOM_FOREGROUNDS[bgSrc];
   const teaTable = bgSrc === TH_TEA_BG ? TH_TEA_TABLE : null;
-  const depthLayers = terrace?.layers || ROOM_DEPTH_LAYERS[bgSrc] || [];
+  const layers = terrace?.layers || ROOM_DEPTH_LAYERS[bgSrc] || [];
+  const depthLayers = plan ? layers.map(layer=>({...layer,y:plan.layerDepth(layer)})) : layers;
   const frontCache = FRONT_CACHE[bgSrc] || FRONT_CACHE.default;
   const opaqueFrontTrees = bgSrc === TH_CANTEEN_BG || bgSrc === TH_LAN_BG || teaTable || bgSrc === TH_KRATA_BG || bgSrc === TH_TARANG_BG;
   // FB3-T9 (owner 22 Nov): left of the map = red, middle = green, right = white (the banyan of that colour, same place and height as before); (these room pictures are Zone 1's)
@@ -411,11 +417,12 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     }
     return hit;
   };
-  const inArea = (x, y) => !(def.k === 'krajok' && mirrorObstacle(x,y)) && areas.some(a => a.poly
+  const inArea = plan?.inside ?? ((x, y) => !(def.k === 'krajok' && mirrorObstacle(x,y)) && areas.some(a => a.poly
                                                    ? insidePoly(x, y, a.poly) && !a.holes?.some(hole => insidePoly(x, y, hole))
-                                                   : x >= a[0] && y >= a[1] && x <= a[2] && y <= a[3]);
+                                                   : x >= a[0] && y >= a[1] && x <= a[2] && y <= a[3]));
   /** จุดที่เดินได้ซึ่งใกล้ (x,y) ที่สุด — ใช้ตอนแตะนอกพื้นที่ */
   const snap = (x, y) => {
+    if (plan) return plan.snap(x,y);
     if (def.k === 'krajok') [x,y]=mirrorClearPosition(x,y);   // N1: แท่นกระจกปรับองศาตั้งอยู่ในห้องเสมอ (ไม่ต้องรอกดวางกระจก)
     if (inArea(x, y)) return [x, y];
     let best = null, bd = Infinity;
@@ -706,7 +713,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
           target.restore();
         } else {
           drawRoomLayer(bg, target);
-          if (bf > 1.02) {
+          if (!plan && bf > 1.02) {
             target.save();
             target.globalCompositeOperation = 'lighter';
             target.globalAlpha = Math.min(0.5, (bf - 1) * 0.7);
@@ -714,7 +721,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
             target.restore();
           }
         }
-        applyLight(target, room.light, box);
+        if (!plan) applyLight(target, room.light, box);
       };
       if (backdropCtx) {
         const resized = backdrop.width !== W || backdrop.height !== H;
@@ -775,6 +782,21 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         };
       };
       drawForeground = roomOccluder(foregroundSrc);
+      // Past the last stair post the actor is in front of the parapet.
+      if (drawForeground && plan?.frontDepth != null) {
+        acts.push({ y:plan.frontDepth, fn:drawForeground });
+        drawForeground = null;
+      } else if (drawForeground && plan?.frontClip) {
+        const paintRail = drawForeground;
+        drawForeground = () => {
+          ctx.save();
+          ctx.beginPath();
+          for (const [u,v] of plan.frontClip) ctx.lineTo(px(u),py(v));
+          ctx.closePath(); ctx.clip();
+          paintRail();
+          ctx.restore();
+        };
+      }
       for (const {src, y} of depthLayers) {
         const fn = roomOccluder(src);
         if (fn) acts.push({ y, fn });
@@ -807,6 +829,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       const e = api.exitSpot, r = e.reach ?? 0.10;
       drawExitMarker(ctx, px(e.x), py(e.y), { rx: r * box.w, ry: r * box.h, dir: [0, 1], u: U, t, label: e.label || '', alpha: 0.9, reduced: prefersReducedMotion() });
     }
+    const overlay = paint => lighting ? nameplates.push(paint) : paint();
     const chains = (x,y) => {
       if(def.k !== 'tarang') return;
       ctx.save();ctx.strokeStyle='#a7a4a1';ctx.lineWidth=Math.max(1,U*.0018);
@@ -897,7 +920,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
             ctx.fillText(name,mx,my+U*.035,w-U*.015);
             ctx.restore();
           };
-          if (terrace) nameplates.push(paint);
+          if (terrace || lighting) nameplates.push(paint);
           else paint();
         } else if (pot) drawPotSoul(ctx, pot, i, { px, py, U, t, reduced:prefersReducedMotion() }, (sx, sy, c = ctx) => drawSoul(c, sx, sy, U * SOUL_H, t + sl.soul.id * 200, punishmentLevel(sl.intensity).color, sl.soul.sp || 7));
         else drawSoul(ctx, x, y, U * SOUL_H, t + sl.soul.id * 200, punishmentLevel(sl.intensity).color, sl.soul.sp || 7);
@@ -913,14 +936,16 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
           else paint();
           barY = labelY + Math.max(8, U * .014);
         }
-        const p = Math.min(1, sl.progress / sl.need);
-        const bw = U * .09, bh = Math.max(4, U * .011);
-        ctx.fillStyle = 'rgba(0,0,0,.72)';
-        rr(ctx, barX - bw / 2, barY, bw, bh, bh / 2); ctx.fill();
-        if (p > 0) {
-          ctx.fillStyle = punishmentLevel(sl.intensity).color;
-          rr(ctx, barX - bw / 2, barY, bw * p, bh, Math.min(bh, bw * p) / 2); ctx.fill();
-        }
+        overlay(() => {
+          const p = Math.min(1, sl.progress / sl.need);
+          const bw = U * .09, bh = Math.max(4, U * .011);
+          ctx.fillStyle = 'rgba(0,0,0,.72)';
+          rr(ctx, barX - bw / 2, barY, bw, bh, bh / 2); ctx.fill();
+          if (p > 0) {
+            ctx.fillStyle = punishmentLevel(sl.intensity).color;
+            rr(ctx, barX - bw / 2, barY, bw * p, bh, Math.min(bh, bw * p) / 2); ctx.fill();
+          }
+        });
       } });
     });
 
@@ -970,6 +995,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     if (def.k === 'canteen') {
       const workers=zoneWorkers(g), positions=new Map(), visible=[];
       const addWorker=(worker,[x,y],face,progress=null)=>{
+        lighting?.shadow(ctx,box,x,y,CREW_H*characterScale('worker'));
         positions.set(worker.id,[px(x),py(y)]);
         visible.push({worker,face,progress,y});
       };
@@ -991,13 +1017,21 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
           addWorker({...worker,mealMotion:worker.mealMotion,heading:pose.direction,walkDistance:pose.distance},
             canteenServerPoint(distance),face);
         }
-        if(foremanPhase(g)==='canteen'){const d=foremanCrew(g),a=spots.shift();acts.push({y:a[1],fn:()=>drawStandee(ctx,'crew-dam',px(a[0]),py(a[1]),U*CREW_H*characterScale('dam'),t,'',1)});}
+        if(foremanPhase(g)==='canteen'){
+          const a=spots.shift();
+          lighting?.shadow(ctx,box,...a,CREW_H*characterScale('dam'));
+          acts.push({y:a[1],fn:()=>drawStandee(ctx,'crew-dam',px(a[0]),py(a[1]),U*CREW_H*characterScale('dam'),t,'',1)});
+        }
         for(const worker of workers)if(spots.length&&near(worker))addWorker(worker,spots.shift(),1);
       }
       for(const {worker,face,progress,y} of visible)acts.push({y,fn:()=>{
         const h=U*CREW_H*characterScale('worker'),[atX,atY]=positions.get(worker.id);
         drawWorker(ctx,{...worker,x:atX,y:atY,moving:bgSrc===TH_CANTEEN_BG && worker.job?.kind==='food' && !!worker.moving,sitting:false,face,mealMotion:projectWorkerMealMotion(worker,positions)},t,h);
-        if(progress!=null){const w=U*.075,bh=U*.011,bx=atX-w/2,by=atY-h-U*.02;ctx.save();ctx.fillStyle='rgba(0,0,0,.72)';rr(ctx,bx,by,w,bh,bh/2);ctx.fill();ctx.fillStyle='#e8b45a';rr(ctx,bx,by,w*Math.max(.05,progress),bh,bh/2);ctx.fill();ctx.restore();}
+        if(progress!=null)overlay(()=>{
+          const w=U*.075,bh=U*.011,bx=atX-w/2,by=atY-h-U*.02;
+          ctx.save();ctx.fillStyle='rgba(0,0,0,.72)';rr(ctx,bx,by,w,bh,bh/2);ctx.fill();
+          ctx.fillStyle='#e8b45a';rr(ctx,bx,by,w*Math.max(.05,progress),bh,bh/2);ctx.fill();ctx.restore();
+        });
       }});
     }
     if (def.k === 'tea') {
@@ -1058,6 +1092,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     // ถ้าเข้าเวรเป็นคนอื่น (เช่น ดำมาคุมแทน) NPC ประจำห้องยังต้องยืนอยู่ตามปกติ ไม่ใช่หายไปด้วย
     // T3/1 (G6): the resident stands in his room only while he is free and home - never a second copy of a reaper who is away (see crew-presence.js)
     if (def.k === 'krata' && g.crew?.some(c=>c.k==='plerng') && st?.crewK !== 'plerng' && residentPresent(g, 'krata')) {
+      lighting?.shadow(ctx,box,...room.crew,CREW_H);
       acts.push({y:room.crew[1],fn:()=>drawStandee(ctx,'crew-plerng',px(room.crew[0]),py(room.crew[1]),U*CREW_H,t,'')});
     }
     if (['tarang','sawan','krajok','ngiw'].includes(def.k)) {
@@ -1078,6 +1113,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         : g.zone === 'th' && def.k === 'lokan' && c?.k === 'taan' ? [.432,.54]
         : def.k === 'krata' && c?.k !== 'plerng' ? [.42,.74] : room.guard || [room.crew[0] + (['sawan','tarang','ngiw','dab'].includes(def.k) ? 0.13 : 0), room.crew[1]];
       if (actorStanding(c) && !c.self && keeperPresent(g, st)) acts.push({ y: guard[1], fn: () => {
+        lighting?.shadow(ctx,box,...guard,CREW_H*characterScale(c.k));
         const x = px(guard[0]), y = py(guard[1]);
         drawStandee(ctx, 'crew-' + c.k, x, y, U * CREW_H * characterScale(c.k), t, c.glyph, room.crew[0] < room.act[0] ? 1 : -1);
       } });
@@ -1333,6 +1369,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         drawGateEffect(ctx,x,y,h,fx.kind,pose,fx.cut,{seed:fx.soul.id,to:[px(GATE_DOOR[0]),py(GATE_DOOR[1])]});
       }});
     }
+    if (lighting && bg?.naturalWidth) lighting.shadow(ctx,box,P.x,P.y,HERO_H);
     const paintActors = () => {
       acts.sort((a, b) => a.y - b.y).forEach(o => o.fn());
       if (bgSrc !== TH_CANTEEN_BG) drawForeground?.();
@@ -1391,6 +1428,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       }
     }
     if (bgSrc === TH_LAN_BG) { paintActors(); cliffBase?.(); }
+    if (lighting && bg?.naturalWidth) lighting.finish(ctx,box,P,HERO_H,prefersReducedMotion() ? 0 : t,room.act,api.exitSpot);
     for (const paint of nameplates) paint();
     const pots = def.k === 'krata' ? potLayout(bgSrc) : null;
     if (stokeFx && pots) {

@@ -1,0 +1,231 @@
+import {LossMap} from '../gpu-budget.js';
+import {drawFogBank,FOG_FX} from '../zone3-fog.js';
+import {TOWN_DAIS,TOWN_HOUSE_SITES,TOWN_PROP_SITES,TOWN_FRONTIER,TOWN_RIVER_Y} from '../town-layout.js?v=k1d';
+import {TH_ATMOS_LAMPS} from '../scene-atmosphere.js';
+
+export const townLightEnabled=new URLSearchParams(globalThis.location?.search).get('light')!=='0';
+
+// World units. The terrain already carries the ground grade. A thin violet
+// veil dims both scenery and actors and is opened near each source. It is a
+// plain source-over layer: a full-screen 'multiply' has to copy the canvas
+// back on the GPU and dropped frames on Retina. A second small transparent
+// surface carries only the coloured spill and shafts.
+const DUSK='rgba(4,1,26,.3)', GLOW=.22, SCALE=8;
+const colors={fire:'255,149,42',lamp:'255,186,66',gate:'255,202,84',
+  lava:'255,77,12',river:'169,71,255',ice:'66,187,255',shade:'12,6,23'};
+const lava=[
+  [272,199,150],[380,230,140],[487,228,135],[686,267,135],[188,536,95],
+  [242,705,130],[302,774,100],[201,1180,135],[350,1384,125],[394,1482,100],
+  [866,367,115],[984,344,130],[865,537,145],[877,696,115],[980,740,120],
+  [875,871,140],[841,1034,130],[974,1126,165],[1050,1322,145],[994,1466,150],[1022,1662,110]
+];
+// Offsets from building feet. Keep the canteen slot dark until built.
+const fixtures={
+  krata:[['lava',0,-179,130],['lava',-24,-103,83],['fire',-97,-102,56],['fire',87,-106,56]],
+  dab:[['fire',0,-46,115]],ngiw:[['fire',-1,-49,98]],
+  sawan:[['gate',0,-98,158],['fire',-77,-75,53],['fire',76,-75,53]],
+  lokan:[['ice',0,-152,123],['ice',-10,-70,78],['ice',-77,-91,68],['ice',81,-99,65]],
+  lan:[['fire',36,-139,85],['fire',-30,-88,75]],
+  krajok:[['gate',-21,-132,113],['lamp',54,-98,60]],
+  tarang:[['fire',-67,-68,89],['fire',42,-75,94],['lamp',0,-141,88]],
+  canteen:[['lamp',0,-39,79]],sala:[['lamp',0,-62,91]],tea:[['lamp',0,-55,89]]
+};
+
+export function visibleLights(view,stations,torch,lantern){
+  const lights=[];
+  function add(kind,x,y,r,base=y,beam=0){
+    // The foot pool of a tall fixture can remain visible after the flame
+    // itself has scrolled above the viewport.
+    const reach=r*1.55;
+    if(x+reach<view.x||x-reach>view.x+view.w||y-reach>view.y+view.h||
+       Math.max(y+reach,base+r*.75)<view.y)return;
+    const phase=(x*.179+y*.367)%(2*Math.PI);
+    lights.push({kind,x,y,r,base,beam,phase});
+  }
+  for(const p of TOWN_PROP_SITES){
+    if(p.kind==='torch')add('fire',p.x,p.y-p.w*torch*.85,85,p.y);
+    if(p.kind==='lamp')add('lamp',p.x,p.y-p.w*lantern*.73,65,p.y);
+  }
+  for(const p of TH_ATMOS_LAMPS)add('lamp',p.x,p.y-p.w*lantern*.73,75,p.y);
+  const {x,y,w}=TOWN_DAIS;
+  for(const side of [-1,1])add('fire',x+side*w*.207,y-w*2/3*.888,105,y-w*.48);
+  TOWN_HOUSE_SITES.forEach((p,i)=>{
+    if(i===3)return;
+    for(const side of [-1,1])add('lamp',p.x+side*p.w*.19,p.y-p.w*.28,p.w*.42,p.y);
+    if(p.key.endsWith('two'))add('lamp',p.x,p.y-p.w*.76,p.w*.49);
+  });
+  for(const {def,build} of stations){
+    if(build)continue;
+    for(const [kind,dx,dy,r] of fixtures[def.k]||[])
+      add(kind,def.bx+dx,def.by+dy,r,def.by,def.k==='sawan'&&kind==='gate'?1:0);
+  }
+  const gate=TOWN_FRONTIER;
+  add('gate',gate.bx,gate.by-140,165,gate.by-140,-1);
+  for(const side of [-1,1])add('fire',gate.bx+side*89,gate.by-115,73,gate.by-65);
+  // Painted flames on the two ends of the bridge. The pier finials are dark.
+  for(const [x,y] of [[1872,1490],[1983,1466],[1872,1834],[1983,1834]])add('fire',x,y,64);
+  for(const [x,y,r] of lava)add('lava',x,y,r);
+  for(const [x,y] of [[3168,478],[3222,392],[3310,401],[3632,331]])add('ice',x,y,102);
+  for(let i=0;i<19;i++)add('river',100+i*203,TOWN_RIVER_Y+104+Math.sin(i*4)*32,168);
+  return lights;
+}
+
+export function power(f,time){
+  if(!time)return 1;
+  const p=f.phase;
+  if(f.kind==='river'||f.kind==='ice')return 1+.07*Math.sin(time/1450+p);
+  return 1+.14*Math.sin(time/(150+p*6)+p)+.075*Math.sin(time/(67+p*4)+p*2);
+}
+
+const rear={...FOG_FX,peak:.14,layers:{high:2,performance:1}};
+const front={...rear,peak:.28};
+const backBanks=[[1730,540,810,144],[1890,1196,790,134],[1960,2090,990,140],
+  [540,640,820,119],[740,1180,850,170],[2610,541,810,190],[3250,610,970,171],
+  [2960,1120,1080,223],[3340,1620,960,184],[1960,1810,1170,129]];
+// Entire animated puff bounds (including roll) lie outside plazas and decks.
+export const frontBanks=[[520,1860,750,133],[1330,1858,718,140],[2080,1880,139,90],
+  [2660,1865,476,130],[3370,1876,540,138],[940,469,256,136],[941,799,230,146],
+  [1030,1250,264,145],[1024,1545,235,190],[2760,1340,395,165],[2210,470,154,140]];
+function mist(ctx,view,time,banks,style){
+  for(let i=0;i<banks.length;i++){
+    const [cx,cy,pw,ph]=banks[i];
+    if(cx+pw*.7<view.x||cx-pw*.7>view.x+view.w||cy+ph*.65<view.y||cy-ph*.65>view.y+view.h)continue;
+    drawFogBank(ctx,{cx,cy,pw,ph,i,j:style===front?1:0,dens:.85,t:time/1000},style);
+  }
+}
+
+const cache=new LossMap();
+function surface(key,w,h){
+  let tile=cache.get(key);
+  if(!tile){
+    tile=document.createElement('canvas');
+    cache.set(key,tile);
+  }
+  if(tile.width!==w)tile.width=w;
+  if(tile.height!==h)tile.height=h;
+  return tile;
+}
+function glow(key){
+  if(cache.has(key))return cache.get(key);
+  const tile=surface(key,96,96),c=tile.getContext('2d');
+  const g=c.createRadialGradient(48,48,0,48,48,48);
+  const color=colors[key]||'255,255,255';
+  for(const [at,a] of [[0,1],[.23,.86],[.53,.42],[.8,.09],[1,0]])
+    g.addColorStop(at,`rgba(${color},${a})`);
+  c.fillStyle=g;c.fillRect(0,0,96,96);
+  return tile;
+}
+function pool(c,key,x,y,w,h,a){
+  c.globalAlpha=Math.min(1,a);
+  c.drawImage(glow(key),x-w,y-h,2*w,2*h);
+}
+function shaft(c,{x,y,beam},time){
+  c.save();c.translate(x,y);c.scale(1,beam);
+  const sway=Math.sin(time/2600)*5;
+  const g=c.createLinearGradient(0,-25,0,203);
+  g.addColorStop(0,'#ffda89');g.addColorStop(1,'rgba(255,192,76,0)');
+  c.fillStyle=g;c.globalAlpha=.095;
+  for(const width of [105,74,45]){
+    c.beginPath();c.moveTo(-18,-25);c.lineTo(18,-25);
+    c.lineTo(width+sway,203);c.lineTo(-width+sway,203);c.fill();
+  }
+  c.restore();
+}
+
+// A smooth gradient needs the same number of samples per CSS pixel on Retina.
+// Only the final upscale needs bilinear filtering. The 96px radial stamps
+// already oversample the small surfaces.
+export function paintLightMaps(dusk,spill,m,width,height,lights,hero,h,time,veil=DUSK,gain=GLOW){
+  const {width:w,height:rows}=dusk.canvas;
+
+  for(const c of [dusk,spill]){
+    c.imageSmoothingEnabled=false;
+    c.resetTransform();c.globalAlpha=1;c.globalCompositeOperation='source-over';
+    c.clearRect(0,0,w,rows);
+    if(c===dusk){c.fillStyle=veil;c.fillRect(0,0,w,rows);c.globalCompositeOperation='destination-out';}
+    c.setTransform(m.a*w/width,0,0,m.d*rows/height,m.e*w/width,m.f*rows/height);
+  }
+  for(const f of lights){
+    const {kind,x,y,r,base}=f,p=power(f,time);
+    pool(dusk,'white',x,y,r*1.52,r*1.25,p);
+    pool(spill,kind,x,y,r*1.27,r,gain*p);
+    if(base!==y){
+      pool(dusk,'white',x,base,r*1.34,r*.75,.79*p);
+      pool(spill,kind,x,base,r*1.17,r*.61,gain*.84*p);
+    }
+    if(f.beam)shaft(spill,f,time);
+  }
+  if(hero)openHeroLight(dusk,spill,hero,h);
+}
+
+export function openHeroLight(dusk,spill,{x,y},h){
+  pool(dusk,'white',x,y-h*.45,h*1.85,h*1.95,1);
+  spill.globalCompositeOperation='destination-out';
+  pool(spill,'white',x,y-h*.52,h*.88,h*1.1,1);
+}
+
+// At a fixed camera, sample the flame field at 20 Hz. Always reproject on
+// pan/zoom and invalidate immediately on construction, travel or GPU reset.
+function finish(ctx,lights,hero,h,time,view,screen){
+  const {width,height}=ctx.canvas,m=ctx.getTransform();
+  const w=Math.ceil(screen.width/SCALE),rows=Math.ceil(screen.height/SCALE);
+  const dusk=surface('dusk',w,rows),spill=surface('spill',w,rows);
+  const last=cache.get('frame');
+  if(!last||time<last.time||time-last.time>=50||!!time!==!!last.time||
+      m.a!==last.m.a||m.d!==last.m.d||m.e!==last.m.e||m.f!==last.m.f||
+      w!==last.w||rows!==last.rows||width!==last.width||height!==last.height||
+      hero?.x!==last.x||hero?.y!==last.y||h!==last.h||
+      lights.length!==last.lights.length||lights.some((f,i)=>{
+        const b=last.lights[i];
+        return f.x!==b.x||f.y!==b.y||f.base!==b.base||f.kind!==b.kind||f.r!==b.r;
+      })){
+    paintLightMaps(dusk.getContext('2d'),spill.getContext('2d'),m,width,height,lights,hero,h,time);
+    cache.set('frame',{time,m,w,rows,width,height,x:hero?.x,y:hero?.y,h,lights});
+  }
+  ctx.save();
+  // At overview zoom part of the canvas can be transparent letterboxing.
+  if(m.e>0||m.f>0){
+    ctx.beginPath();ctx.rect(view.x,view.y,view.w,view.h);ctx.clip();
+  }
+  ctx.resetTransform();ctx.imageSmoothingEnabled=true;
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.drawImage(dusk,0,0,width,height);
+  ctx.globalCompositeOperation='screen';ctx.drawImage(spill,0,0,width,height);
+  ctx.restore();
+  mist(ctx,view,time,frontBanks,front);
+}
+
+// Project the existing contact texture along the ground, fading the cast
+// length near ties so crossing between posts doesn't flip a long shadow.
+export function castShadow(ctx,lights,x,y,h,draw){
+  let best=null,first=Infinity,second=Infinity;
+  for(const f of lights){
+    const d=(x-f.x)**2+(y-f.base)**2;
+    if(d<first){second=first;first=d;best=f;}
+    else if(d<second)second=d;
+  }
+  if(!best)return draw(ctx,x,y,h);
+  const reach=Math.min(1,(Math.sqrt(second)-Math.sqrt(first))/28);
+  ctx.save();ctx.translate(x,y);ctx.scale(1,.55);
+  ctx.rotate(Math.atan2((y-best.base)/.55,x-best.x));
+  ctx.scale(.36+reach*.94,1.85);draw(ctx,0,0,h);
+  ctx.restore();
+}
+
+export function townLighting(ctx,view,g,time,reduced,torch,lamp,screen=ctx.canvas){
+  const t=reduced?0:time;
+  const ratio=art=>art?.naturalWidth?art.naturalHeight/art.naturalWidth:0;
+  const lights=visibleLights(view,g.stations,ratio(torch),ratio(lamp));
+  mist(ctx,view,t,backBanks,rear);
+  return {
+    shadow:(x,y,h,draw)=>castShadow(ctx,lights,x,y,h,draw),
+    // Inherit the existing silhouette fade. Hold back busy gold trim
+    // immediately behind the red figure, without recolouring the sprite.
+    underSilhouette:(x,y,h)=>ctx.drawImage(glow('shade'),x-.7*h,y-1.43*h,1.4*h,1.86*h),
+    finish(h){
+      const {x,y}=g.player;
+      const near=!g.mapTravel&&x+2*h>=view.x&&x-2*h<=view.x+view.w
+        &&y+1.5*h>=view.y&&y-2.4*h<=view.y+view.h;
+      finish(ctx,lights,near?g.player:null,h,t,view,screen);
+    }
+  };
+}

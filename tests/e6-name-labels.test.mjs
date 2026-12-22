@@ -9,6 +9,7 @@ import { finalEventActors } from '../src/final-event.js';
 import { setLang } from '../src/i18n.js';
 
 globalThis.Image ??= class {};
+globalThis.HTMLImageElement ??= globalThis.Image;
 const source = readFileSync(new URL('../src/scene.js', import.meta.url), 'utf8');
 function context() {
   const calls = [], stack = [];
@@ -18,6 +19,7 @@ function context() {
     createRadialGradient:()=>({addColorStop(){}}),
     save(){ stack.push({...state}); },
     restore(){ Object.assign(state, stack.pop()); },
+    getTransform:()=>({a:1,d:1,e:0,f:0}),
     fillText(text,x,y){ calls.push({text,x,y,font:state.font,outline:state.lineWidth}); },
   };
   return new Proxy(state, { get:(o,k)=>k in o ? o[k] : ()=>{} });

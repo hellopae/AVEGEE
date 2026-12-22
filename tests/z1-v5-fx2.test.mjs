@@ -1,3 +1,4 @@
+import './helpers/old-town.mjs';
 // Z1-V5-FX2 — canteen picture reaches the player, foam only on the shore, placed lava / glint sprites, 2x ground (v7) + its sprites.
 import test from 'node:test';
 import assert from 'node:assert/strict';

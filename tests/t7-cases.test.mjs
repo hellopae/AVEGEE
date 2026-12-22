@@ -61,5 +61,5 @@ test('case 10: deva-west -> N10-1 -> the test (open scene, 2 pages) -> win: z3-e
   assert.ok(L.unlockedSummoners(g).includes('eirlin') || g.magic.unlocked?.eirlin || true);
   for (const lang of ['th', 'en']) { setLang(lang); for (const [k, n] of [['z3-eirlin-open', 2], ['z3-eirlin-win', 3], ['z3-eirlin-lose', 1]]) { const s = storyOf(k); assert.equal(s.pages.length, n, k); for (const p of s.pages) { assert.ok(p.line && p.title); if (lang === 'en') assert.ok(!/[฀-๿]/.test(p.line + p.title), `${k} English page has no Thai`); } } }
   setLang('en'); assert.match(storyOf('z3-eirlin-win').pages[1].line, /crate of Valkyrie|inspected every shaft|I have checked every shaft/); setLang('th');
-  assert.equal(L.SUMMONERS.eirlin.ready, true); assert.equal(L.SUMMONERS.eirlin.move.name.th, 'หอกตามเสียงศึก');
+  assert.equal(L.SUMMONERS.eirlin.ready, true); assert.equal(L.SUMMONERS.eirlin.move.name.th, 'หอกแห่งวาลคีรี');
 });

@@ -223,7 +223,7 @@ test('เนตรรอคำอนุญาต: no damage, the chosen foe turn
   assert.ok(foe.hp < hp || foe.hp <= 0, 'the foe hurt itself');
   } finally { TURN_RULE.ratio = keepRatio; }
 });
-test('คำฝากถึงมือ: heals every ally, clears rope/gauze, gives a small attack buff, and still works for a sealed Grace', () => {
+test('พระคุณปลดปล่อย: heals every ally, clears rope/gauze, gives a small attack buff, and still works for a sealed Grace', () => {
   const g = setup({ id:'sqBoon', size:5, level:5, variant:'retry' }), b = g.battle, boon = g.battleActors().find(a => a.k === 'boon');
   for (const f of b.foes) f.atk = [1, 2];   // everybody is still standing on their own turn
   for (let n = 0; n < 40; n++) { const t = g.beginBattleTurns(); if (t.side === 'ally' && t.id === boon.id) break; if (t.side === 'foe') g.runEnemyTurn(); else g.confirmBattleCommand('defend', 'you'); g.finishBattleCommand(); }

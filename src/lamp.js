@@ -77,7 +77,7 @@ export const SUMMONERS = Object.freeze({
   // T6/7 (Rae R2 B 7.4): Two Blades, One Way = ONE foe, 2 quick hits, high power (the sum lands at once)
   musashi:{ k:'musashi', no:7, name:MUSASHI_HELPER.name, glyph:'⚔️', event:'boss-guide-asia-farewell', ready:true, art:{ icon:CERBERUS_ART.icon, battle:CERBERUS_ART.battle, cut:CERBERUS_ART.cut },
     move:{ ...MUSASHI_HELPER.move, kind:'strike', hits:2, damage:{ base:48, perLevel:2 } }, say:MUSASHI_HELPER.say },
-  // T7b/4 (Rae R2 C 4.4): Spear to the Sound of Battle = ONE foe, one strong hit (above Ryujin's 62, under the Valkyrie spear's 88 on every foe)
+  // T7b/4 (Rae R2 C 4.4): Spear to the Valkyrie = ONE foe, one strong hit (above Ryujin's 62, under the Valkyrie spear's 88 on every foe)
   eirlin:{ k:'eirlin', no:8, name:EIRLIN_HELPER.name, glyph:'🔱', event:'z3-eirlin-win', ready:true, art:{ icon:EIRLIN_ART.icon, battle:EIRLIN_ART.battle, cut:EIRLIN_ART.cut },
     move:{ ...EIRLIN_HELPER.move, kind:'strike', hits:1, damage:{ base:72, perLevel:3 } }, say:EIRLIN_HELPER.say },
   // T7b-2/5 (Rae R2 C 5.4): Coil Around the World = a moderate group hit (under Ryujin's 62); "slows every foe for one round" is not in the engine yet

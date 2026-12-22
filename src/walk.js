@@ -231,14 +231,21 @@ export function findPath(fx, fy, tx, ty, avoid = false) {
   const q = [start];
   // A valid foot position can lie in a blocked coarse cell beside the boss pier.
   // Seed visible nearby cells so the actor can leave that edge without teleporting.
-  if (!G[start] && canWalk(fx, fy)) {
+  // Feet on the very brink of a deck have no sight line with the 3-unit side margin: then a plain walkable line is enough for the first step.
+  const plainLine = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])); for (let i = 1; i <= n; i++) if (!walkable(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n)) return false; return true; };
+  // In a one-cell-wide passage the feet may not see the next cell although the cell's own point does (beside the post of the ice bridge):
+  // the walk may then begin through that point instead of going round the map.
+  const viaRep = new Set(), ownPoint = [repX[start], repY[start]], ownRep = G[start] && (clearLine([fx, fy], ownPoint, walkable) || plainLine([fx, fy], ownPoint));
+  const seedNearby = () => { for (const sees of [(a, b) => clearLine(a, b, walkable), plainLine]) {
+    if (q.length > 1) break;
     for (let yy = Math.max(0, sy - 2); yy <= Math.min(ROWS - 1, sy + 2); yy++) {
       for (let xx = Math.max(0, sx - 2); xx <= Math.min(COLS - 1, sx + 2); xx++) {
         const k = yy * COLS + xx, point = [repX[k], repY[k]];
-        if (G[k] && prev[k] === -2 && clearLine([fx, fy], point, walkable)) { prev[k] = start; q.push(k); }
+        if (G[k] && prev[k] === -2 && sees([fx, fy], point)) { prev[k] = start; q.push(k); }
       }
     }
-  }
+  } };
+  if (!ownRep && canWalk(fx, fy)) seedNearby();
   let best = start, bestD = (sx - gx) ** 2 + (sy - gy) ** 2, found = -1;
 
   for (let h = 0; h < q.length; h++) {
@@ -259,11 +266,13 @@ export function findPath(fx, fy, tx, ty, avoid = false) {
       let safe=cacheable?edges[edge]:0;
       if(!safe){
         safe=clearLine(cur===start?[fx,fy]:[repX[cur],repY[cur]],[repX[nk],repY[nk]],walkable)?1:2;
+        if(safe===2&&cur===start&&ownRep&&clearLine([repX[start],repY[start]],[repX[nk],repY[nk]],walkable)){safe=1;viaRep.add(nk);}
         if(cacheable)edges[edge]=safe;
       }
       if(safe!==1)continue;
       prev[nk] = cur; q.push(nk);
     }
+    if (h === 0 && q.length === 1 && ownRep && canWalk(fx, fy)) seedNearby();      // the cell's own point is boxed in as well
   }
 
   let node = found >= 0 ? found : best;
@@ -272,6 +281,7 @@ export function findPath(fx, fy, tx, ty, avoid = false) {
   while (node !== start && node >= 0) { cells.push(node); node = prev[node]; }
   cells.reverse();
   const pts = cells.map(k => [repX[k], repY[k]]);
+  if (viaRep.has(cells[0])) pts.unshift([repX[start], repY[start]]);
   if (found >= 0 && clearLine(pts.length>1?pts.at(-2):[fx,fy],[tx,ty],walkable)) pts[pts.length - 1] = [tx, ty];        // ปลายทางใช้พิกัดที่คลิกจริง
 
   // ดัดเส้นทาง: มองข้ามจุดแวะที่เดินตรงข้ามไปได้เลย (มองไกลสุด 40 ช่อง กันช้า)

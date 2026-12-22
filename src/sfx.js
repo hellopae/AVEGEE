@@ -184,8 +184,11 @@ const BATTLE_TAKES = Object.freeze({
   'team-name':Object.freeze(['team-name-A']),
   'team-start':Object.freeze(['team-start-A', 'team-start-B']),     // ประสานพิพากษา เริ่มท่า ("พร้อมกันนะ")
   'team-finish':Object.freeze(['team-finish-A', 'team-finish-B']),  // ประสานพิพากษา ยามาฟันปิดท้าย
-  attack:Object.freeze(['attack-A', 'attack-B']),       // ฟันดาบธรรมดา
-  hurt:Object.freeze(['hurt-A', 'hurt-B']),             // ยามาโดนโจมตี
+  // VO5 (owner, 22 Dec): the other five powers say their names; takes C-F are four more shouts of each kind
+  flameCharge:Object.freeze(['flameCharge']), windFan:Object.freeze(['windFan']), rage:Object.freeze(['rage']),
+  valkyrieSpear:Object.freeze(['valkyrieSpear']), hypno:Object.freeze(['hypno']),
+  attack:Object.freeze(['attack-A', 'attack-B', 'attack-C', 'attack-D', 'attack-E', 'attack-F']),   // ฟันดาบธรรมดา
+  hurt:Object.freeze(['hurt-A', 'hurt-B', 'hurt-C', 'hurt-D', 'hurt-E', 'hurt-F']),                 // ยามาโดนโจมตี
   win:Object.freeze(['win-A', 'win-B']),
   lose:Object.freeze(['lose-A', 'lose-B']),
 });
@@ -204,6 +207,10 @@ const bilingual = ['th', 'en'];
 const SKILL_VOICE = new Map([
   'laborJudgment', 'copperInferno', 'karmaFracture', 'lotusSanctuary', 'shadowCleaver', 'abyssGatebreaker',
   'hanuman', 'kumanthong', 'yomathat', 'wukong', 'liangang', 'ryujin', 'musashi', 'jormungandr', 'thor', 'lucifer', 'lupin',
+  // VO4 (owner, 22 Dec): women. 'lotusSanctuary-west' = Grace's own take of the shared move; 'boss-<skill id>' = a boss says the name of its move
+  'mercySeal', 'letterDelivered', 'lotusSanctuary-west', 'eirlin', 'boss-spearRain', 'boss-chosenSpear', 'boss-colMove5',
+  // VO5 (owner, 22 Dec): the four zone bosses and the four frontier bosses
+  'boss-blazeBlade', 'boss-sealedWeight', 'boss-blueFlameClose', 'boss-revokeBolt', 'boss-armyCharge', 'boss-thornStorm', 'boss-batStorm', 'boss-gateRush',
 ].map(id => [id, bilingual]));
 function skillVoiceUrl(id, lang) {
   const langs = SKILL_VOICE.get(id);
@@ -217,6 +224,7 @@ function skillVoiceUrl(id, lang) {
 export const VOICE_RULES = Object.freeze({
   skill:{ delay:0, prio:2 },
   fire:{ delay:0, prio:2 }, ice:{ delay:250, prio:2 },
+  flameCharge:{ delay:0, prio:2 }, windFan:{ delay:0, prio:2 }, rage:{ delay:0, prio:2 }, valkyrieSpear:{ delay:0, prio:2 }, hypno:{ delay:0, prio:2 },
   'team-name':{ delay:0, prio:2 }, 'team-start':{ delay:0, prio:2, after:'team-name' }, 'team-finish':{ delay:0, prio:2 },
   // FB5-BV1a (owner 20 Dec: "attack / hit voices are hardly heard"): was chance 1/3 + cooldown 4 s = about one shout per 3 rounds. Now most swings / blows shout, at most one per 1.8 s
   // FB5-SF1 (owner 21 Dec, "almost every time"): .7 -> .9. Real frontier fights at .7 gave about 55 % of Yama's blows a hurt shout (rolls failed, plus a shout still playing) - the voice was there but too easy to miss
@@ -225,7 +233,7 @@ export const VOICE_RULES = Object.freeze({
   'verdict-punish':{ delay:120, prio:2 }, 'verdict-sawan':{ delay:120, prio:2 }, 'verdict-skip':{ delay:120, prio:2 }, 'verdict-hold':{ delay:120, prio:2 },
 });
 export const VOICE_GROUPS = Object.freeze({
-  battle:Object.freeze(['fire', 'ice', 'team-name', 'team-start', 'team-finish', 'attack', 'hurt', 'win', 'lose']),
+  battle:Object.freeze(['fire', 'ice', 'flameCharge', 'windFan', 'rage', 'valkyrieSpear', 'hypno', 'team-name', 'team-start', 'team-finish', 'attack', 'hurt', 'win', 'lose']),
   verdict:Object.freeze(['verdict-punish', 'verdict-sawan', 'verdict-skip', 'verdict-hold']),
 });
 /** เลือกเทคแบบสุ่มไม่ซ้ำเทคที่เล่นล่าสุด (เทคเดียว = เทคนั้น) */
@@ -242,7 +250,7 @@ export function resolveVoice(event, lang = 'th') {
 }
 export const voiceUrl = (lang, take) => `${VOICE_DIR}yama-${lang}-${take}.mp3`;
 /** cache id of the voice files — bump when any audio/voice/*.mp3 is re-cut (VO1b 20 Dec: team-start-B, hurt-A, hurt-B · FB5-B1 21 Dec: team-name-A added) so browsers do not reuse the old take */
-export const VOICE_VER = 'vo2';
+export const VOICE_VER = 'vo6';
 export const voiceSrc = (url) => `${url}?v=${VOICE_VER}`;
 const voiceEls = new Map();      // url → <audio> (สร้างเมื่อต้องใช้/warm ครั้งแรก แล้วใช้ซ้ำ)
 const voiceLast = {}, voiceAt = {}, voiceTry = {};
@@ -288,6 +296,60 @@ export function warmSkillVoice(id, lang = 'th') {
   const url = skillVoiceUrl(id, lang);
   if (!url || !voiceOn()) return false;
   try { voiceEl(url); return true; } catch { return false; }
+}
+
+// ---------- VO4: attack / hurt shouts of the team and of speaking bosses ----------
+// Files: audio/voice/crew-<group>-<lang>-<attack|hurt>-<A..D>.mp3. A group without recordings is absent here = silent, no request.
+// VO6 (22 Dec): 'male' = grown men, 'giant' = the same recordings pitched down for the big ones. 
+// VO7 (owner, 22 Dec): 'young' = Plerng, Kan, Boon and Kuman Thong shout with Yama's own takes, in the language of the game - no files of their own.
+export const CREW_VOICE = Object.freeze({ female:Object.freeze({ th:4, en:4 }), male:Object.freeze({ th:4, en:4 }), giant:Object.freeze({ th:4, en:4 }) });
+const HELPER_VOICE = Object.freeze({ eirlin:'female', yomathat:'male', wukong:'male', liangang:'male', musashi:'male', lucifer:'male', lupin:'male',
+  hanuman:'giant', thor:'giant', ryujin:'giant', kumanthong:'young' });
+/** which recorded group a team member shouts with: by roster (Grace is the west branch's "boon"), never by kind alone */
+export function crewVoiceGroup(actor) {
+  if (!actor) return null;
+  if (actor.summonKey) return HELPER_VOICE[actor.summonKey] || null;
+  const kind = actor.kind || actor.k;
+  if (kind === 'nira' || (kind === 'boon' && actor.homeZone === 'west')) return 'female';
+  if (kind === 'taan' || kind === 'guard') return 'giant';
+  // Dam in every branch, Sybil (the west's Kan) and the guests: Yomathat, Musashi, HOME-67
+  if (kind === 'dam' || kind === 'guide' || (kind === 'kan' && actor.homeZone === 'west')) return 'male';
+  return ['plerng', 'kan', 'boon'].includes(kind) ? 'young' : null;
+}
+/** bosses who speak: by picture; the three who share the 'zone-boss' picture name (Yomathat, Lian Gang, Severin) by the move only they have. Beasts, robots and small demons keep their growls. */
+const FOE_VOICE = Object.freeze([
+  ['female', /(^|\/)(boss-tester-west|col-s5)(\.|$)/],                                                        // Eirlin's test, Medusa (arena bout 5)
+  ['male', /(^|\/)(char-musashi-asia|boss-wukong-asia|boss-khunphaen-th|boss-frontier-west(-signal)?)(\.|$)/],   // ... Valdric
+  ['giant', /(^|\/)(boss-frontier-(th|asia)(-signal)?|boss-akura-asia|boss-hanuman-th|boss-guanyu-asia|boss-ryujin-asia)(\.|$)/],   // Tanthasura, Akura ...
+]);
+const SPEAKING_MOVES = new Set(['blazeBlade', 'sealedWeight', 'blueFlameClose']);
+export function foeVoiceGroup(foe, zone) {
+  const sp = String(foe?.sp || ''), colleague = sp.match(/^crew-(nira|taan|plerng|kan|boon|dam|guard)(?:-(asia|west|cyberhell))?$/);
+  if (colleague) return crewVoiceGroup({ k:colleague[1], homeZone:colleague[2] || zone });      // under the spell or as a gate test: the voice he has in the team
+  if (sp === 'zone-boss' && foe.skills?.some(m => SPEAKING_MOVES.has(m.id))) return 'male';
+  return FOE_VOICE.find(([, match]) => match.test(sp))?.[0] || null;
+}
+const crewVoiceTakes = (kind, group, lang) => {
+  if (group === 'young') { const own = resolveVoice(kind, lang); return own.takes.map(take => voiceUrl(own.lang, take)); }
+  const set = CREW_VOICE[group], use = set?.[lang] ? lang : 'th', n = set?.[use] || 0;
+  return ['A', 'B', 'C', 'D'].slice(0, n).map(take => `${VOICE_DIR}crew-${group}-${use}-${kind}-${take}.mp3`);
+};
+export function warmCrewVoice(groups, lang = 'th') {
+  if (!voiceOn()) return 0;
+  let n = 0;
+  for (const group of new Set(groups)) for (const kind of ['attack', 'hurt'])
+    for (const url of crewVoiceTakes(kind, group, lang)) { try { voiceEl(url); n++; } catch {} }
+  return n;
+}
+/** same rules as Yama's own attack / hurt (chance, cooldown, never over another voice), counted per group */
+export function playCrewVoice(kind, group, lang = 'th', { rand = Math.random, now = () => Date.now() } = {}) {
+  const rule = VOICE_RULES[kind], takes = rule && rule.prio < 2 ? crewVoiceTakes(kind, group, lang) : [], key = `${group}-${kind}`;
+  if (!takes.length || !voiceOn() || voiceBusy()) return false;
+  if (now() - (voiceAt[key] ?? -Infinity) < rule.cooldown || now() - (voiceTry[key] ?? -Infinity) < VOICE_ROLL_GAP_MS) return false;
+  voiceTry[key] = now();
+  if (rand() >= rule.chance) return false;
+  voiceAt[key] = now();
+  return scheduleVoice(kind, rule, voiceLast[key] = pickTake(takes, voiceLast[key], rand));
 }
 
 // Same channel as Yama. A cast can replace a grunt, but never a playing or
