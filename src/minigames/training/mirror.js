@@ -2,7 +2,7 @@ import { MAGIC_MIRROR_URL } from '../../asset-preload.js';
 // B8 krajok → กานต์ — Mirror training. Rotate mirrors in 15° steps so the light reaches the exit and stays on it 2 s.
 // Field is 0..100 in both axes. Every level is built FROM a solution (so it is always solvable) and then scrambled;
 // tests/b8-training.test.mjs re-solves every seed by brute force.
-import { MIRROR_ROOM_LAYOUT, MIRROR_FOCUS_Y, drawTowerLens } from '../../mirror-charge.js';
+import { MIRROR_ROOM_LAYOUT, MIRROR_FOCUS_Y, drawTowerLens, towerLensImage } from '../../mirror-charge.js';
 import { rng, clamp, el, clockText } from './kit.js';
 
 export const MIRROR_STEP = 15, MIRROR_STATES = 12, MIRROR_HALF = 9, EXIT_R = 6.5, HOLD_SECONDS = 2, SECONDS = 45, MAX_BOUNCES = 8;
@@ -225,12 +225,13 @@ function mountTemple(host,engine,ctx){
   const board = el('div',{cls:'temple-field'});
   const lens=el('canvas',{cls:'temple-lens',attrs:{'aria-hidden':'true'}});
   board.append(lens);
+  const art = towerLensImage(ctx.art?.zone);
   function paintLens(){
     const w=lens.width=board.clientWidth, h=lens.height=board.clientHeight;
     if(!w || !h)return;
     const [x,y]=MIRROR_ROOM_LAYOUT.door;
     drawTowerLens(lens.getContext('2d'),[x*w,y*h],[source.x*w/100,source.y*h/100],
-      (source.y/100+.14)*h,.022*w,true);
+      (source.y/100+.14)*h,.022*w,true,art);
   }
   const svg = (tag,attrs) => el(tag,{svg:true,attrs});
   const overlay = svg('svg',{viewBox:'0 0 100 100',preserveAspectRatio:'none','aria-hidden':'true'});
@@ -304,6 +305,7 @@ function mountTemple(host,engine,ctx){
   });
   const status=el('p',{cls:'tr-info'});
   host.replaceChildren(el('div',{cls:'temple-board'},board),choice,status);
+  if (art && !art.complete) ctx.listen(art,'load',paintLens);
   paintLens();
   ctx.listen(window,'resize',paintLens);
   return {update(v,paused){

@@ -8571,7 +8571,7 @@ function openStation(k, emergency = false, atPractice = false) {
         const back=stage.querySelector('.reward-actions button');
         back.onclick=close;
         back.focus({preventScroll:true});
-      },close,k==='krajok'?{treasure:mirrorCharge?.placedItem()}:{zone,breathPose:R.breathPose,hero:heroFace(),left:artUrl('crew-kan'),right:artUrl('crew-nira')},()=>paused);
+      },close,k==='krajok'?{zone,treasure:mirrorCharge?.placedItem()}:{zone,breathPose:R.breathPose,hero:heroFace(),left:artUrl('crew-kan'),right:artUrl('crew-nira')},()=>paused);
     };
   }
 

@@ -12,7 +12,7 @@ import {residentPresent,keeperPresent} from './crew-presence.js';
 import {characterScale,mapWorkerHeight} from './character-scale.js';
 import {TEA_ENTRY,teaRoomStaff,teaRoomArrivals,teaRestSprite} from './tea-staff-rest.js';
 import { drawSchoolProps } from './sword-school-props.js?v=minigame-review-20261011-j2-l4a';
-import { mirrorObstacle, mirrorClearPosition, MIRROR_FOOT, MIRROR_SORT_Y, mirrorHeroSortY, LENS_HOLE, LENS_FOOT, drawTowerLens, MIRROR_FOCUS_Y, MIRROR_ROOM_LAYOUT } from './mirror-charge.js?v=minigame-review-20261011';
+import { mirrorObstacle, mirrorClearPosition, MIRROR_FOOT, MIRROR_SORT_Y, mirrorHeroSortY, LENS_HOLE, LENS_FOOT, drawTowerLens, towerLensImage, MIRROR_FOCUS_Y, MIRROR_ROOM_LAYOUT } from './mirror-charge.js?v=minigame-review-20261011';
 import { gateArrivals, gateKarma, GATE_EFFECT_MS, gateEffectPose, drawGateEffect } from './h4-location-ui.js';
 import { actorStanding } from './actor-recovery.js';
 import { drawYamaSword, SWORD_DURATION_MS } from './yama-sword.js?v=20261009-f2-merge-f3-f4-sala-books-mirror-art-book-art-oriverse-25d-g1-g3b';
@@ -1184,7 +1184,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       acts.push({ y:LENS_FOOT[1], fn:() => {
         const {door,source}=MIRROR_ROOM_LAYOUT;
         drawTowerLens(ctx,[px(door[0]),py(door[1])],[px(source[0]),py(source[1])],
-          py(LENS_FOOT[1]),box.w*.022,api.mirrorState?.().placed);
+          py(LENS_FOOT[1]),box.w*.022,api.mirrorState?.().placed,towerLensImage(g.zone));
       } });
     }
 
