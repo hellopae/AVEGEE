@@ -53,3 +53,12 @@ test('T2c: the punishment shows the picture first, then the talk - nothing of it
 test('T2d: no editor mark is left inside the script data', () => {
   assert.doesNotMatch(read('src/z3d-raw-old.js'), /\[เดิม/);
 });
+
+test("T2e (found on screen): Kan's clue is told by the zone's own officer, the record text unchanged", () => {
+  const row = { text:'🔮 กานต์เปิดข้อเท็จจริงหนึ่งประเด็น — ส่งยาให้เด็ก' };
+  for (const [zone, name] of [['th', 'กานต์'], ['asia', 'ซาโตริ'], ['west', 'ซิบิล'], ['cyberhell', 'ไซเฟอร์']]) {
+    const [line] = testimonyScene([row], { who:'ดวงหนึ่ง' }, { zone, heroZone:zone, lang:'th' });
+    assert.equal(line.who, name); assert.equal(line.text, row.text);
+    assert.match(line.npc.url, new RegExp(`kan-${zone}-`));
+  }
+});

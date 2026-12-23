@@ -127,6 +127,7 @@ export function noticeLines(id, notice, ctx = {}) {
 // EV4: a line of the interrogation record that is the spirit's own voice ("...", a confession after the roar / the ice jar) - the rest is a note.
 const SOUL_VOICE = /^(?:(?:⚖️|💢)\s*)?(?:\.\.\.)?["“]|^❄️[^“]*“/;
 const SPIRIT = Object.freeze({ id:'spirit', soul:true });
+const CLUE_TELLER = Object.freeze({ th:['กานต์', 'Kan'], asia:['ซาโตริ', 'Satori'], west:['ซิบิล', 'Sibyl'], cyberhell:['ไซเฟอร์', 'Cipher'] });
 
 /**
  * What just happened at the interrogation -> the talk scene, or null when it stays on the page only.
@@ -140,7 +141,10 @@ export function testimonyScene(added, soul, { lead = '', ...ctx } = {}) {
   const beats = (added || []).map(({ text }) => {
     const row = parseRow(text);
     if (row.kind === 'say' && row.actor) return row;
-    if (/^🔮 กานต์/.test(text)) return { kind:'say', who:'กานต์', actor:actorOf('กานต์'), text, raw:text };   // Kan's clue is told by Kan
+    if (/^🔮 กานต์/.test(text)) {   // Kan's clue is told by the zone's own holder of that post (Satori, Sibyl, Cipher), under that name and picture
+      const [th, en] = CLUE_TELLER[ctx.zone] || CLUE_TELLER.th;
+      return { kind:'say', who:ctx.lang === 'en' ? en : th, actor:actorOf(th), text, raw:text };
+    }
     if (SOUL_VOICE.test(text)) return spirit(unquote(text));
     return { kind:'narr', text, raw:text };
   });
