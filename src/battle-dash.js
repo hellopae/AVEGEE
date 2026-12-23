@@ -2,16 +2,21 @@
 import { spriteKey } from './battle-facing.js';
 import { LossWeakMap } from './gpu-budget.js';
 
-// The allied guard borrows Guan Yu's mirrored thrust. Opaque heights (alpha > 40)
-// of its six cells, anchored at y=484. The enemy keeps the sheet's own scale.
-export const GUAN_YU_THRUST_HEIGHTS = Object.freeze([416, 413, 325, 315, 324, 416]);
+/** FB8 FT3b (owner, 23 Dec: "Guan Yu gets smaller when he strikes"): sheet px of the BODY (crown to feet) for drawings whose own `bodyHeight` is not that.
+ *  A team-mate is scaled by his body so he is as tall striking as standing; a weapon over his head does not count.
+ *  - the allied guard borrows Guan Yu's mirrored thrust: the sheet's 416 is the tip of the blade, his hat is at 340 (measured on the three upright cells)
+ *  - WATSON-03's action sheet is drawn about 1.18x larger than his standing one (head and eyes against the idle sheet) */
+export const ALLY_BODY_HEIGHT = Object.freeze({
+  'foe:boss-guanyu-asia':Object.freeze({ attack:340 }),
+  'crew:cyberhell:guard':Object.freeze({ attack:440, hurt:440 }),
+});
 
 // Maximum rightward extent from the foot anchor, in fitted body heights.
 // Measured across idle and attack cells after mirroring, rounded up. Keep a
 // single stop for the entire pose so the actor doesn't slide between frames.
 const ALLY_REACH = {
   th:        { guard:.493, dam:.482, taan:.523, kan:.461, boon:.463, plerng:.437, nira:.464, guide:.540 },
-  asia:      { guide:.697, guard:301/GUAN_YU_THRUST_HEIGHTS[3], dam:.492, taan:.560, kan:.441, boon:.472, plerng:.491, nira:.486 },
+  asia:      { guide:.697, guard:301/ALLY_BODY_HEIGHT['foe:boss-guanyu-asia'].attack, dam:.492, taan:.560, kan:.441, boon:.472, plerng:.491, nira:.486 },
   west:      { guide:.405, guard:.583, dam:.442, taan:.481, kan:.413, boon:.421, plerng:.453, nira:.537 },
   cyberhell: { guard:.508, dam:.458, taan:.526, kan:.452, boon:.409, plerng:.445, nira:.470 },
 };

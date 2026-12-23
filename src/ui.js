@@ -39,7 +39,8 @@ import {teamHudHtml,teamManageHtml,travelHeroHtml,travelCompanions,pavilionVital
 import {WORKER_RULES} from './workers.js';
 import {beginMapTravel,advanceMapTravel,finishMapTravel,skipMapTravel,cancelMapTravel} from './map-travel.js';
 import { rewardView, startRewardCount, selectedVisibleFoeId, battleStatuses, specialMoveKey } from './battle-result.js';
-import { isMeleeAction, isFlameCharge, chargeTiming, planDash, comboEdge, planCastX, dashTiming, createDashSequence, GUAN_YU_THRUST_HEIGHTS } from './battle-dash.js';
+import { cellEdges, pictureEdges, canvasEdges, placed, fitted, posed, union, contactShift, contactFrames } from './dash-contact.js';
+import { isMeleeAction, isFlameCharge, chargeTiming, planDash, comboEdge, planCastX, dashTiming, createDashSequence, ALLY_BODY_HEIGHT } from './battle-dash.js';
 import { arenaPending, STAGE_CEILING_MS } from './battle-reveal.js';
 import { releaseHeldPictures, heldPicture } from './battle-bitmaps.js';
 import {pendingBossGuideGrant,acknowledgeBossGuideGrant,bossPierRetired,bossGuideCombatant,bossGuidePoseKey} from './boss-guides.js';
@@ -49,7 +50,7 @@ import {BUILD_PLAN,hireRank,recommendedHire,buildLockLabel} from './unlocks.js';
 import {mountInterrogationStyles,spiritNameHtml,keeperCurrentJob,keeperBlockLabel,keeperSuitText,keeperCaseGuideHtml,pressReaction,kanOrbHtml,bindKanClue,teamReportsHtml,bindTeamReports,onceFeedbackDismiss} from './interrogation-ui.js';
 mountInterrogationStyles();
 import { koTrackOf, koPhase, koClass, koSince, hasKoPose, koRestMs, koResultWaitMs, koPauseMsOf } from './battle-ko.js';
-import { mountCombatSprites, warmAnimatedSprite, whenPoseCatalogReady, loadPoseCatalog } from './combat-sprites.js?v=night-v1';
+import { mountCombatSprites, warmAnimatedSprite, whenPoseCatalogReady, loadPoseCatalog, poseRecord, poseSheet } from './combat-sprites.js?v=night-v1';
 import { foeCombatKeys, foeIsControlled, FOE_SIDE_CREW_BODY_HEIGHT, foeModeChain, foeSkillOf, resolveFoePose, foePoseFace, foeContactMs, foeStaysPut, foeCardPoseStart, foeCardTurnMs } from './foe-combat.js';
 import { mountYamaTrialIdle } from './yama-trial-idle.js?v=n2';
 import { bindCommandPress } from './command-press.js?v=20261015-k2';
@@ -4809,10 +4810,11 @@ function openBattle(after) {
   }
   // FB6 BA2: the sheets of the first blows are fetched and decoded while the fight is still being built, not in the middle of a swing
   for (const actor of g.battleActors()) void warmAnimatedSprite(allyPoseKey(actor,'attack'),'attack');
+  setTimeout(() => { if (g.battle === B) for (const actor of g.battleActors()) warmBlowRows(allyBlowAtlas(actor)); }, 0);   // FB8 VD1 (after this function has run)
   void whenPoseCatalogReady().then(catalog => {
     for (const foe of B.foes || []) {
       const pick = resolveFoePose(catalog, foeCombatKeys(storyFoeArt(foe.sp), B.zone || g.zone, foeIsControlled(foe)), ['attack']);
-      if (pick) void warmAnimatedSprite(pick.key, pick.mode);
+      if (pick) { void warmAnimatedSprite(pick.key, pick.mode); setTimeout(() => { if (g.battle === B) warmBlowRows(foeBlowAtlas(pick)); }, 0); }
     }
   }).catch(() => {});
   pauseForDlg();     // ฉากต่อสู้ก็คือกล่องใบหนึ่ง — คืนค่าพักตอนปิดเหมือนกล่องอื่นทุกใบ
@@ -4990,19 +4992,72 @@ function openBattle(after) {
     if (!stage || stage.dataset.floorY == null || !Number.isFinite(y)) return null;
     return hasBattleCamera() ? stage.getBoundingClientRect().top + y : y;
   };
+  // ---- FB8 FT1 / FT2: a runner stops where the drawn weapon / hand of its blow meets the painted body of the target (src/dash-contact.js) ----
+  const stageBoxOf = el => {
+    if (hasBattleCamera()) return cameraRectOf(el);
+    const stage = dlg.querySelector('.combat-arena'), sr = stage.getBoundingClientRect(), k = sr.width / (stage.offsetWidth || sr.width) || 1, r = el.getBoundingClientRect();
+    return { l:(r.left - sr.left) / k, t:(r.top - sr.top) / k, r:(r.right - sr.left) / k, b:(r.bottom - sr.top) / k };
+  };
+  /** the rows of a figure as it is drawn now: its pose canvas when one covers the standing picture, else that picture */
+  const drawnProfile = root => {
+    const img = root?.querySelector('img:not(.fx)'), cv = root?.querySelector(':scope > canvas.combat-pose-atlas');
+    if (cv && img?.style.opacity === '0' && cv.style.display !== 'none') {
+      const edges = canvasEdges(cv, root.dataset.poseKey && `${root.dataset.poseKey}|${root.dataset.poseMode}|${root.dataset.poseFrame}`), box = edges && stageBoxOf(cv);
+      if (box) return placed(edges, box.l, box.t, (box.r - box.l) / edges.width, (box.b - box.t) / edges.height);
+    }
+    return img ? fitted(pictureEdges(img, getComputedStyle(img).transform.startsWith('matrix(-')), fxRectSync(img)) : null;
+  };
+  /** the rows of the runner's blow (contact cells of its sheet), standing where its picture `box` stands now; null = no sheet ready, use the picture */
+  const blowProfile = (atlas, box, contactMs) => {
+    const rec = atlas && poseRecord(loadPoseCatalog(), atlas.key, atlas.mode), anim = rec?.modes?.[atlas.mode], sheet = anim && poseSheet(rec);
+    if (!sheet || !box) return null;
+    const foot = { x:(box.l + box.r) / 2, y:box.b };
+    return union(contactFrames(anim, contactMs).map(frame => {
+      const face = atlas.face(rec, frame);
+      return posed(cellEdges(sheet, rec, frame, face), rec, foot, box.b - box.t, atlas.bodyHeight || rec.bodyHeight);
+    }));
+  };
+  const allyBlowAtlas = actor => {
+    if (!actor || actor.id === 'you' || actor.k === 'nira') return null;
+    const summon = actor.summoned ? summonAttack(actor.summonKey) : null;
+    const key = summon ? summon.sheet : actor.summoned ? null : allyPoseKey(actor, 'attack'), mode = summon ? summon.mode : 'attack';
+    return key ? { key, mode, bodyHeight:ALLY_BODY_HEIGHT[key]?.[mode], face:() => summon ? summon.face : teamAtlasFace(key, mode) } : null;
+  };
+  /** FB8 VD1: the rows of each fighter's blow are read while the fight is being built, not in the middle of the first swing */
+  const warmBlowRows = (atlas, mode = 'attack') => atlas && void warmAnimatedSprite(atlas.key, atlas.mode || mode)
+    .then(ok => { if (ok) setTimeout(() => blowProfile(atlas, { l:0, t:0, r:1, b:1 }, poseContactMs(poseDurations(atlas.key, atlas.mode)) || 260), 0); });
+  const foeBlowAtlas = pose => pose ? { key:pose.key, mode:pose.mode, bodyHeight:FOE_SIDE_CREW_BODY_HEIGHT[pose.key]?.[pose.mode], face:(rec, frame) => rec.face === -1 || rec.face === 1 ? rec.face : foeAtlasFace(pose.key, pose.mode, frame) } : null;
+  /** the move along x that puts the runner's blow on the target, or null (keep the box rule). `box` = the runner's painted standing picture now. */
+  const blowReach = ({ runner, box, atlas, contactMs, targetRoot, targetBox, dy }) => {
+    if (!runner || !box || !targetRoot || !targetBox) return null;
+    try {
+      const dir = (targetBox.l + targetBox.r) >= (box.l + box.r) ? 1 : -1;
+      const mine = blowProfile(atlas, box, contactMs) || fitted(pictureEdges(runner, getComputedStyle(runner).transform.startsWith('matrix(-')), box);
+      const x = contactShift(mine, drawnProfile(targetRoot), { dir, dy });
+      // never past the middle of the one being hit
+      const limit = (targetBox.l + targetBox.r) / 2 - (box.l + box.r) / 2;
+      return x == null ? null : dir > 0 ? Math.min(x, limit) : Math.max(x, limit);
+    } catch (e) { return null; }
+  };
   /** FB3-BT8a: an enemy's attack must carry it all the way to whoever it hits. The old CSS lunge moved the attacker a fixed 62% of its own width (~260 px at 1792,
    *  far short of the team); now the distance is measured from the real sprites (the same planDash the allies use) and handed to the keyframes. The state of the
    *  turn is already settled when this runs, so the target is simply whoever the blow landed on (nearest one for a group hit). */
   const aimFoeLungeOnce = () => {
     const b = g.battle, d = b?.dmg, fig = dlg.querySelector('.fig.foe.lunge');
     if (!b || !d || !fig) return true;   // nothing (left) to aim
-    const src = fxRectSync(fig.querySelector('img:not(.fx)'));
+    const runner = fig.querySelector('img:not(.fx)'), now = fxRectSync(runner);
     const hits = d.enemyHits?.length ? d.enemyHits : [{ id:'you' }];
-    const rects = hits.map(h => fxRectSync(allyImg(keyOfActor(h.id)))).filter(Boolean);
-    if (!src || !rects.length) return false;
+    const found = hits.map(h => { const img = allyImg(keyOfActor(h.id)); return { img, rect:fxRectSync(img), key:keyOfActor(h.id) }; }).filter(f => f.rect);
+    if (!now || !found.length) return false;
+    // a figure rebuilt in the middle of its rush is already part of the way: measure from where it stands at rest
+    const moved = new DOMMatrixReadOnly(getComputedStyle(fig).transform === 'none' ? undefined : getComputedStyle(fig).transform);
+    const src = { l:now.l - moved.m41, r:now.r - moved.m41, t:now.t - moved.m42, b:now.b - moved.m42 };
     const mid = r => (r.l + r.r) / 2, from = mid(src);
-    const target = rects.reduce((best, r) => Math.abs(mid(r) - from) < Math.abs(mid(best) - from) ? r : best);
+    const hit = found.reduce((best, f) => Math.abs(mid(f.rect) - from) < Math.abs(mid(best.rect) - from) ? f : best), target = hit.rect;
     const delta = planDash(src, target, 6, null, battleFloorY());
+    const pose = foeActionPose(fig.dataset.foeId);
+    delta.x = blowReach({ runner, box:src, atlas:foeBlowAtlas(pose), contactMs:foeFxContact(pose) || 260, targetRoot:hit.img.closest('[data-crew-pick]'), targetBox:target, dy:delta.y }) ?? delta.x;
+    fig.dataset.lungeAt = hit.key;   // who the rush is aimed at (read by the checks)
     fig.style.setProperty('--foe-lunge-x', `${Math.round(delta.x)}px`);
     fig.style.setProperty('--foe-lunge-y', `${Math.round(delta.y)}px`);
     return true;
@@ -5431,7 +5486,7 @@ function openBattle(after) {
     // gives the runner `.turn-forward` (a teammate who is not the actor on turn steps forward by --turn-step-x the moment it runs - Yama does it in his own combo slot), so each
     // runner overshot by exactly that step and came to rest INSIDE the foe's picture, drawn under it (that was the "vanishing"). Measure again now that the layout has settled,
     // from the edge of the foe that faces the runner, so the stop is the visible edge to visible edge gap for every size of foe.
-    let delta2 = delta;
+    let delta2 = delta, restLeft = null;
     if (!reduced) {
       await bounded(dlg.querySelector('.combat-arena')?._battleSpriteFit, () => false);
       await bounded(Promise.all((dashRoot()?.getAnimations({subtree:true}) || []).filter(a => Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a => a.finished.catch(() => {}))), () => []);
@@ -5443,6 +5498,15 @@ function openBattle(after) {
         const gap = 8;
         delta2 = planDash(src2, tgt2, gap, ally, battleFloorY());
         dash.source = src2;
+        // FB8 FT1 / FT2: the combined strike keeps its own edge tracking, the fire charge runs through, a lethal skill keeps clear of the fall
+        if (!ally?.combo && !ally?.charge && !ally?.falls) {
+          const runner = side === 'you' ? allyImg(key) : foeImg(key);
+          const atlas = side === 'you' ? allyBlowAtlas(actor) : foeBlowAtlas(foeActionPose(key));
+          // Yama and Nira are drawn by their own players: their swing's length is already in ALLY_REACH (battle-dash.js)
+          const reach = side === 'you' && !atlas ? null : blowReach({ runner, box:src2, atlas, contactMs:contact ?? 260,
+            targetRoot:aim?.closest(side === 'you' ? '.fig.foe' : '[data-crew-pick]'), targetBox:tgt2, dy:delta2.y });
+          if (reach != null) { delta2.x = reach; restLeft = src2.l - (origin?.x || 0); }
+        }
       }
     }
     // Both measurements include the walk to centre. Return an absolute
@@ -5451,7 +5515,7 @@ function openBattle(after) {
     // T3: the lowest the translation may go (feet on the floor line) - alignCombo moves delta.y later and must respect it too
     const floorNow = battleFloorY();
     const minY = floorNow == null || !dash.source?.b ? -Infinity : floorNow - dash.source.b + (origin?.y || 0);
-    if (ally && !reduced && tgtFoeId) dash.stop = { ally, tgtFoeId, delta:delta2, minY };
+    if (ally && !reduced && tgtFoeId) dash.stop = { ally, tgtFoeId, delta:delta2, minY, restLeft };
     const timing = charge ? chargeTiming(leadIn, reduced, displayOnly ? pose : undefined)
       : dashTiming({ contact, pose, reduced, leadIn, travel });
     // Use the same dash clock for the approach and the already resolved blow.
@@ -5958,10 +6022,11 @@ function openBattle(after) {
       // A late image (notably Nira's idle cell) can change the formation step
       // after launch. Correct only an overrun, never chase a recoiling foe.
       if (result && dash?.stop && !dash.stop.ally.combo && dash.posed && !dash.returning) {
-        const { ally, tgtFoeId, delta } = dash.stop;
+        const { ally, tgtFoeId, delta, restLeft } = dash.stop;
         const src = fxRectSync(allyImg(dash.key)), tgt = fxRectSync(foeImg(tgtFoeId));
         if (src && tgt) {
-          const correction = planDash(src, tgt, 8, ally).x;
+          // FB8 FT2: a stop taken from the painted outlines keeps them - only a formation step that pushed the runner on is taken back (the box rule pulled it short)
+          const correction = restLeft != null ? restLeft + delta.x - src.l : planDash(src, tgt, 8, ally).x;
           if (correction < -.5) { delta.x += correction; dash.position.x = delta.x; }
         }
       }
@@ -6023,7 +6088,7 @@ function openBattle(after) {
           // Only the ordinary dash uses a DOM atlas. The special owns its FX canvas.
           const attack = summonAttack(c.summonKey);
           if (attack && fxNow?.action === 'helper:attack' && dash?.posed && !dash.returning && !matchMedia('(prefers-reduced-motion: reduce)').matches)
-            entries.push({root,key:attack.sheet,mode:attack.mode,face:attack.face,startedAt:dash.poseAt,returnToStand:true});
+            entries.push({root,key:attack.sheet,mode:attack.mode,face:attack.face,startedAt:dash.poseAt,returnToStand:true,memo:(dash.poseMemo ||= {})});
           continue;
         }
         const actingId = dash?.actor?.id || b.helper?.id || b.actorId;
@@ -6031,8 +6096,8 @@ function openBattle(after) {
         const ko=koInfo.get(c.id), koMode=ko?.pose&&(ko.phase==='fall'||ko.phase==='down');
         const mode=koMode?'ko':phase==='foe'&&hits.has(c.id)?'hurt':attacking?'attack':'idle';
         const atlasKey=allyPoseKey(c,mode);
-        const frameHeights = atlasKey === 'foe:boss-guanyu-asia' && mode === 'attack' ? GUAN_YU_THRUST_HEIGHTS : null;
-        entries.push({root,key:atlasKey,frameHeights,face:teamAtlasFace(atlasKey,mode),mode,startedAt:mode==='ko'?koSince(b,c.id):mode==='idle'?key.length*271:mode==='hurt'?flinchStart():(dash?.poseAt||(crewCast.phaseAt===phaseAt?crewCast.at:phaseAt))});
+        const memo = mode === 'attack' && dash?.posed ? (dash.poseMemo ||= {}) : undefined;   // FB8 FT1: every cell of the blow is shown
+        entries.push({root,key:atlasKey,bodyHeights:ALLY_BODY_HEIGHT[atlasKey],memo,face:teamAtlasFace(atlasKey,mode),mode,startedAt:mode==='ko'?koSince(b,c.id):mode==='idle'?key.length*271:mode==='hurt'?flinchStart():(dash?.poseAt||(crewCast.phaseAt===phaseAt?crewCast.at:phaseAt))});
       }
       if(koInfo.get('you')?.pose&&['fall','down'].includes(koInfo.get('you').phase))entries.push({root:stage.querySelector('.fig.you'),key:koInfo.get('you').key,mode:'ko',startedAt:koSince(b,'you')});
       else if(phase==='foe'&&b.dmg?.you>0)entries.push({root:stage.querySelector('.fig.you'),key:`yama:${battleHeroStyle()}`,weapon:g.weapons?.equipped,mode:'hurt',startedAt:flinchStart()});
@@ -6053,7 +6118,7 @@ function openBattle(after) {
         const pick=resolveFoePose(animSprites,keys,modes);
         if(!pick)continue;
         const {key,mode}=pick,wail=mode==='group'&&!!b.ultimate?.noCard;
-        entries.push({root,key,mode,face:foePoseFace(pick,foeAtlasFace),bodyHeights:FOE_SIDE_CREW_BODY_HEIGHT[key],startedAt:mode==='idle'?key.length*331:mode==='hurt'?hurtStart():foeActionStart(pick,wail),...(mode==='idle'||mode==='hurt'?{}:{settle:0})});   // FA2c: a drawn move ends on its last frame, then the foe stands again (combat-sprites.js `settle`)
+        entries.push({root,key,mode,face:foePoseFace(pick,foeAtlasFace),bodyHeights:FOE_SIDE_CREW_BODY_HEIGHT[key],memo:dash?.posed&&dash.side==='foe'&&dash.key===id&&mode!=='idle'&&mode!=='hurt'?(dash.poseMemo||={}):undefined,startedAt:mode==='idle'?key.length*331:mode==='hurt'?hurtStart():foeActionStart(pick,wail),...(mode==='idle'||mode==='hurt'?{}:{settle:0})});   // FA2c: a drawn move ends on its last frame, then the foe stands again (combat-sprites.js `settle`)
       }
       // combat-sprites.js (Codex, read-only) measures roots with getBoundingClientRect(); while the camera is zoomed that rect is scaled, so hand it
       // roots whose rect is the un-zoomed one (everything else passes straight through to the real element)
