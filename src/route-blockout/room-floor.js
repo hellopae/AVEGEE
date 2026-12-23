@@ -1,4 +1,4 @@
-import {roomFloors,asiaRoomFloors} from './rooms-baked.js';
+import {roomFloors,asiaRoomFloors,westRoomFloors} from './rooms-baked.js';
 
 export function roomWalkGrid({width,height,step,bands}) {
   const rows=new Array(step*bands.length);
@@ -105,11 +105,11 @@ export function roomWalkGrid({width,height,step,bands}) {
 }
 
 export function roomBlockout(zone,key,image,search=globalThis.location?.search) {
-  const floor=zone==='th'?roomFloors[key]:zone==='asia'?asiaRoomFloors[key]:null;
+  const floor=zone==='th'?roomFloors[key]:zone==='asia'?asiaRoomFloors[key]:zone==='west'?westRoomFloors[key]:null;
   if(!floor||image!==floor.image)return null;
   const params=new URLSearchParams(search);
   const mode=params.get('blockout');
-  // Zone 1 rooms are the game's own since 23 Dec (owner OK); ?blockout=0 brings the old ones back.  Zone 2 rooms stay a preview.
+  // Zone 1 rooms are the game's own since 23 Dec (owner OK); ?blockout=0 brings the old ones back.  Zones 2 and 3 stay previews.
   if(zone==='th'?mode==='0':mode!=='1')return null;
   const {width,height,depth}=floor;
   const {rows,inside,snap,route,clear}=roomWalkGrid(floor);
@@ -129,7 +129,7 @@ export function roomBlockout(zone,key,image,search=globalThis.location?.search) 
       // At a narrow gap between ice blocks the feet can clear a corner
       // while the body still overlaps it. Sort at the nearest edge.
       let x=centre;
-      if(zone==='asia'){
+      if(zone!=='th'){
         if(x<left-11||x>right+11)continue;
         x=Math.max(left,Math.min(x,right-.001));
       }
@@ -198,7 +198,7 @@ export function fadeOpacity(state,fraction,ms,tree=false){
 export function roomFades(plan){
   const groups=new Map();
   for(const {src,y} of [...plan.layers,{src:plan.front,y:plan.frontDepth??1}]){
-    if(plan.zone==='asia'){
+    if(plan.zone==='asia'||plan.zone==='west'){
       const fade=plan.fades?.[src];
       if(fade)groups.set(src,[{y,tree:fade.tree,rows:JSON.parse(fade.rows)}]);
       continue;

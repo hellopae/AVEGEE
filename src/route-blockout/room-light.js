@@ -81,6 +81,59 @@ const fixtures={
 };
 
 const mirrored=points=>points.flatMap(([x,...rest])=>[[x,...rest],[1000-x,...rest]]);
+const westFixtures={
+  sala:{dusk:.23,gain:.42,
+    sky:[[106,52,157],[897,51,169],[501,49,102]],
+    ice:[[133,88,79],[546,41,50],[955,80,83],[57,515,81],[944,515,81]],
+    lamp:[[52,227,41,284],[952,229,41,287],[126,170,48,240],[877,170,48,241],
+      [342,44,42],[659,44,42],[445,106,31,131],[563,106,31,131],[458,110,22],
+      [404,174,41,199],[598,174,41,199],[685,278,28,310]],
+    fire:[[402,102,54,151],[602,102,54,151],[241,113,59,191],[761,113,59,191],
+      [209,186,61,232],[795,186,61,232],[69,249,89,353],[931,265,89,354],
+      [345,436,102,460],[655,436,102,460]]},
+  krata:{dusk:.26,gain:.44,
+    sky:[[378,33,103],[625,33,103],[910,27,156],[80,503,119],[919,511,132]],
+    ice:[[934,76,89],[348,41,57],[650,41,57]],
+    lamp:[[17,204,71,307],[168,110,60,201],[822,239,53,297],
+      ...[308,456,545,694].map(x=>[x,87,31]),...[262,341,415,500,585,659,739].map(x=>[x,174,29,218])],
+    fire:[[360,157,82,224],[500,157,83,224],[640,157,82,224],[785,316,86,358],
+      [288,31,42],[713,31,42],[257,110,57,154],[745,110,57,154],[427,141,44,184],
+      [573,141,44,184],[884,139,69,205],[788,179,69,244],[118,411,90,456],[882,411,90,456],
+      [406,441,87,471],[594,441,87,471]]},
+  tarang:{dusk:.24,gain:.4,
+    sky:[[182,38,97],[485,16,187],[897,44,144],[12,495,95],[978,495,95]],
+    ice:[[949,120,77],[449,26,62],[825,335,83],
+      ...[361,453,549,640].map(x=>[x,101,30]),...[354,450,551,646].map(x=>[x,182,31]),
+      ...[371,457,543,629].map(x=>[x,249,47,290])],
+    lamp:[[42,281,47,342],[137,242,45,310],[174,246,38,295],[837,231,46,290],
+      [745,315,37,346],[892,306,39,333],[103,26,42],
+      ...[216,784].map(x=>[x,161,44]),...[404,500,596].map(x=>[x,194,31,222]),
+      ...[302,698].map(x=>[x,112,30]),...[402,598].map(x=>[x,475,44,507])],
+    fire:[[283,194,36,222],[717,194,36,222],[892,289,41,333],
+      [788,359,40,389],[865,362,40,389],[238,80,52,126],[762,80,52,126],
+      ...[307,412,589,693].map(x=>[x,35,48,65]),...[286,714].map(x=>[x,112,59,158]),
+      ...[244,756].map(x=>[x,246,63,300]),...[304,696].map(x=>[x,246,34,286]),
+      ...[55,945].map(x=>[x,347,82,408]),...[330,670].map(x=>[x,448,90,472])]},
+  ngiw:{dusk:.24,gain:.39,
+    sky:[[59,56,90],[463,18,159],[806,34,148],[26,496,116],[936,480,116]],
+    ice:[[301,72,70],[739,96,90],[943,54,54],[499,163,76]],
+    lamp:[[157,202,41,247],[883,208,38,243]],
+    fire:[[361,159,62,209],[613,159,62,209],[412,198,64,238],[564,198,64,238],
+      [634,234,41,250],[274,224,62,264],[762,224,62,264],[95,257,80,302],[959,275,78,321],
+      [925,350,73,391],[347,434,87,470],[640,434,87,470]]},
+  lokan:{dusk:.23,gain:.41,
+    sky:[[98,43,148],[847,39,144],[18,508,95],[949,494,105]],
+    ice:[[89,139,91],[850,126,77],[500,80,72],[500,315,87],
+      ...[403,500,597].map(x=>[x,178,85,251]),
+      [695,345,26,361],[717,337,28,360],[750,333,36,359],[793,322,47,360],[854,303,72,354]],
+    lamp:[[281,193,32],[718,193,32],[229,254,37],[771,254,37],[450,190,32],[550,190,32],
+      [904,41,31],[965,68,42],[131,86,26]],
+    fire:[[364,88,67,121],[636,88,67,121],[334,194,41,235],[666,194,41,235],
+      [235,197,78,267],[765,197,78,267],[60,258,85,324],[875,255,75,292],
+      [60,373,83,422],[956,450,92,479],[362,425,95,463],[638,425,95,463],
+      [446,461,43,485],[554,461,43,485]]},
+};
+
 const asiaFixtures={
   dab:{dusk:.31,gain:.24,
     lamp:[[48,164,76],[131,151,61],[178,165,51],[198,133,52],[165,247,62,291],
@@ -168,14 +221,20 @@ const asiaFixtures={
 const asiaRoomLight={...asiaLight,colors:{...asiaLight.colors,lamp:'255,92,16',fire:'255,84,12'},
   strength:{...asiaLight.strength,lamp:.5,fire:.62}};
 
+// Cool reflections stay local to ice and skylights. Keep firelight
+// red-orange so the overlapping pools leave the snow blue-white.
+const westRoomLight={...asiaRoomLight,
+  colors:{...asiaRoomLight.colors,ice:'56,173,255',sky:'108,185,255',fire:'255,103,24'},
+  strength:{...asiaRoomLight.strength,ice:.45,sky:.21,lamp:.39,fire:.62}};
+
 export function roomLighting({zone,key,width,height}) {
-  const asia=zone==='asia';
-  const {dusk,gain,lamp=[],fire=[],lava=[],ice=[],gate=[],sky=[],red=[]}=(asia?asiaFixtures:fixtures)[key];
+  const asia=zone==='asia',west=zone==='west';
+  const {dusk,gain,lamp=[],fire=[],lava=[],ice=[],gate=[],sky=[],red=[]}=(west?westFixtures:asia?asiaFixtures:fixtures)[key];
   const lights=Object.entries({lamp,fire,lava,ice,gate,sky,red}).flatMap(([kind,points])=>
     // Lanterns spill the same orange as the fires: a yellow veil turns the violet stone green and flattens the dark woodwork.
-    points.map(([x,y,r,base=y])=>({kind:!asia&&kind==='lamp'?'fire':kind,x,y,r,base,phase:(x*.179+y*.367)%(2*Math.PI)})));
+    points.map(([x,y,r,base=y])=>({kind:!asia&&!west&&kind==='lamp'?'fire':kind,x,y,r,base,phase:(x*.179+y*.367)%(2*Math.PI)})));
   const local=lights.filter(f=>f.kind!=='lava'&&f.kind!=='sky');
-  const veil=(asia?'rgba(3,7,34,':'rgba(5,2,30,')+dusk+')';
+  const veil=(west?'rgba(4,14,49,':asia?'rgba(3,7,34,':'rgba(5,2,30,')+dusk+')';
   const surface=()=>{
     const tile=document.createElement('canvas');
     tile.width=Math.ceil(width/6);tile.height=Math.ceil(height/6);
@@ -201,6 +260,10 @@ export function roomLighting({zone,key,width,height}) {
     target.globalCompositeOperation='destination-out';
     target.setTransform(target.canvas.width/width,0,0,target.canvas.height/height,0,0);
   }
+  // The prison has over 50 fixtures. Reuse twelve small pairs of maps
+  // (about 1.4 MiB), playing the light pulse in both directions to loop
+  // smoothly. Hero openings still follow the current foot position.
+  const pulse=west?new Map():null;
   let shade,spill,staticShade,staticSpill,epoch,lastX,lastY,lastTime,lastExit;
   return {
     shadow(ctx,box,u,v,h){
@@ -211,16 +274,27 @@ export function roomLighting({zone,key,width,height}) {
       ctx.restore();
     },
     finish(ctx,box,hero,h,time,exit){
-      const now=Math.floor(time/60)*60;
+      const tick=Math.floor(time/60);
+      const now=(west ? 11-Math.abs(11-tick%22) : tick)*60;
       if(epoch!==gpuLossEpoch()){
         epoch=gpuLossEpoch();lastTime=null;
-        shade=surface();spill=surface();staticShade=surface();staticSpill=surface();
+        shade=surface();spill=surface();
+        if(west)pulse.clear();
+        else {staticShade=surface();staticSpill=surface();}
       }
       const refresh=lastTime!==now||lastExit!==exit;
       if(refresh){
-        paintLightMaps(staticShade,staticSpill,{a:1,d:1,e:0,f:0},width,height,lights,null,0,now,veil,gain,asia?asiaRoomLight:undefined);
-        for(const c of [staticShade,staticSpill]){
-          if(exit)clearMarker(c,exit.x*width,exit.y*height,(exit.reach??.1)*width,(exit.reach??.1)*height);
+        if(lastExit!==exit)pulse?.clear();
+        const pair=pulse?.get(now);
+        if(pair){
+          [staticShade,staticSpill]=pair;
+        } else {
+          if(west){staticShade=surface();staticSpill=surface();}
+          paintLightMaps(staticShade,staticSpill,{a:1,d:1,e:0,f:0},width,height,lights,null,0,now,veil,gain,west?westRoomLight:asia?asiaRoomLight:undefined);
+          for(const c of [staticShade,staticSpill]){
+            if(exit)clearMarker(c,exit.x*width,exit.y*height,(exit.reach??.1)*width,(exit.reach??.1)*height);
+          }
+          pulse?.set(now,[staticShade,staticSpill]);
         }
         lastExit=exit;lastTime=now;
       }
