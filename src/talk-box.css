@@ -124,3 +124,7 @@
 .tk-extra[hidden]{display:none}
 .tk-extra .boat-poem-preview{padding:8px 12px}
 .harbour-talk.boat-poem-talk .tk-box{max-height:66dvh}
+
+/* FB8-T3 T2b: while an event talk scene is up, the map's HUD is put away (skip/back sat on the gear, the scene title on the coins). The small chat with
+   somebody met on the map (TK2) is not a scene window and keeps its HUD. */
+body:has(dialog[open].story-talk,.story-talk #talk-stage) :is(#res,.hud-top-right,#coach,#town-map-panel,#quest-tracker,#enemy-pointers,#team-hud,.hud-bottom-left,.map-controls,#town-action,.fabs){visibility:hidden!important}

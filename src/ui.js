@@ -9594,8 +9594,8 @@ function paintedTalk(story, { actions, extraHtml, cls = '' } = {}) {
 /** A spoken row for a window that names the speaker outside the line (the pier, the guide): `name: "line"`. A row that already has a name stays. */
 const spoken = (name, line) => /^[^:"“]{1,48}:\s/.test(line) ? line : `${name}: ${/^["“]/.test(line) ? line : `"${line}"`}`;
 /** What the talk scene needs to know about the game: the zone of the scene, Yama's outfit, the language. */
-// brief FB8-T2: everybody in these scenes dresses for the zone the scene plays in (Yama included)
-const talkContext = extra => ({ zone:g.zone, heroZone:g.zone, lang:getLang(), profile:talkProfile, ...extra });
+// FB8-T3 T2a: Yama wears what he has on (map, interrogation and fight show the same - owner ZB7a); Nira and the officers dress for the zone
+const talkContext = extra => ({ zone:g.zone, heroZone:battleHeroStyle(), lang:getLang(), profile:talkProfile, ...extra });
 /** FB8-T2 (EV3/EV6): a comic story in which anyone speaks. Its paintings are still shown in full, once each, then the talk goes on over the place Yama is in.
  *  false = nobody speaks, the comic stays as it was. */
 function playStoryTalk(root, story, onDone, intermission = null, { actions = [], extraHtml = '' } = {}) {
