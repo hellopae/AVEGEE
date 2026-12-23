@@ -827,7 +827,7 @@ function drawTab() {
       + (!(g.guard || g.guardUnlocked()) ? '' : `<div style="font-size:var(--text-xs);color:var(--muted-foreground);margin:12px 0 6px">ยามประจำโซน</div>
       <div class="crew">
         <span class="pw-av">${face(GUARD.img, '🛡️')}${powerBadgeHtml('guard', { zone: g.zone })}</span>
-        <span class="n"><b>${guardName(g.zone)}</b>${!g.guard ? ` <span class="tag hire-rank">${esc(t('hire.rank', { n: hireRank('guard') }))}${nextHireTab === 'guard' ? ` · ★ ${esc(t('hire.recommend'))}` : ''}</span>` : ''}
+        <span class="n"><b>${guardName(g.zone, getLang())}</b>${!g.guard ? ` <span class="tag hire-rank">${esc(t('hire.rank', { n: hireRank('guard') }))}${nextHireTab === 'guard' ? ` · ★ ${esc(t('hire.recommend'))}` : ''}</span>` : ''}
           <div class="st">${esc(GUARD.desc)} · ค่าแรง ${GUARD.pay}</div>
           <div class="st">${esc(GUARD.line)}</div></span>
         ${g.guard ? '<button class="sm" disabled>จ้างแล้ว</button>'
@@ -1057,7 +1057,7 @@ function sideBody() {
   // ---- ยักษ์ทวารบาล ----
   if (sel.kind === 'guard') {
     if (!g.guard) return '<div class="empty">ยังไม่ได้จ้างยักษ์ทวารบาล</div>';
-    return profile(GUARD.img, guardName(g.zone), guardTitle(g.zone) || 'ยามประจำโซน',
+    return profile(GUARD.img, guardName(g.zone, getLang()), guardTitle(g.zone, getLang()) || 'ยามประจำโซน',
         g.mobs.length ? `กำลังไล่เปรต ${g.mobs.length} ตน` : 'ไม่มีเปรต — เฝ้าท่าเรือฝั่งขวาอยู่')
       + think(GUARD.line)
       + kv([`ค่าแรง ${GUARD.pay}/งวด`])
@@ -1163,7 +1163,7 @@ function guardRestWidget(c, showName = false) {
   const rest = c.teaRest, ready = g.stations.some(st => st.def.k === 'tea' && !st.build);
   const progress = rest?.phase === 'rest' ? Math.max(0, Math.min(100, 100*(Date.now()-rest.startedAt)/(rest.until-rest.startedAt))) : 0;
   return `<div class="hunger-line" data-guard-status="${esc(c.id)}">
-    ${showName ? `<b class="rest-name">${esc(c.name || (c.k === 'guard' ? guardName(g.zone) : c.k))}</b>` : ''}<span class="bar hp"><i style="width:${Math.max(0,c.morale)}%"></i></span><small>HP ${Math.round(allyHp(g,c))}/${allyHpMax(g)}</small>
+    ${showName ? `<b class="rest-name">${esc(c.name || (c.k === 'guard' ? guardName(g.zone, getLang()) : c.k))}</b>` : ''}<span class="bar hp"><i style="width:${Math.max(0,c.morale)}%"></i></span><small>HP ${Math.round(allyHp(g,c))}/${allyHpMax(g)}</small>
     ${rest ? `<small>${esc(t(rest.phase !== 'rest' ? 'g1.travel' : 'g1.resting'))}</small><span class="bar"><i style="width:${progress}%"></i></span><small>${rest.phase === 'rest' ? esc(t('g1.seconds', {n:Math.max(0,Math.ceil((rest.until-Date.now())/1000))})) : ''}</small>`
       : (() => {
         // L3: ปุ่มพักมีทุกคนที่ไม่ใช่ผู้อ่าน — จางพร้อมบอกเหตุผลเมื่อ HP เต็ม / ยังไม่มีศาลาน้ำชา / ล้มอยู่ / อยู่ในศึก
@@ -3208,7 +3208,7 @@ function playActionCutscene(k, ultimate = null, imageOverride = null, nameOverri
   if (crewKey) cut.classList.add('crew-cut');
   if (!ultimate && ACTION_CUTSCENE_PRESENTATION[src]?.flip === false) cut.classList.add('right-facing');
   const actorName = actorOverride || cs?.actorName || (crewKey
-    ? g.roster[crewKey]?.name || (crewKey === 'guard' ? guardName(cs.zone) : crewName(CREW.find(c => c.k === cs.kind), cs.zone))
+    ? g.roster[crewKey]?.name || (crewKey === 'guard' ? guardName(cs.zone, getLang()) : crewName(CREW.find(c => c.k === cs.kind), cs.zone))
     : ultimate ? (ultimate.by || 'ศัตรู') : 'ยมบาทน้อย');
   const crewMove = cs?.kind ? powerName(cs.kind) : CREW_POWER[crewKey]?.name;
   const moveName = nameOverride || ultimate?.name || cs?.moveName || crewMove || actionCutsceneLabel(k, ultimate);
@@ -3992,7 +3992,7 @@ function openNiraOffice() {
         ? `<span class="personnel-pill">${g.guardActive() ? 'พร้อมช่วยรบ' : 'พักฟื้น — ไม่ร่วมต่อสู้'}</span><small>นับรวมยามาและผู้เฝ้าประตู ${g.partyCap()} คน</small>`
         : `${price(GUARD.hire)}<button data-hire-guard class="personnel-pill gold" ${g.coin < GUARD.hire ? 'disabled' : ''} title="จ้างแล้วช่วยรบอัตโนมัติ">จ้าง</button>`;
       cardList.push({ rank: hireRank('guard'), html: `<article class="personnel-recruit-card">
-        ${identity(guardName(g.zone), crewArt(g.guard || { k: 'guard', homeZone: g.zone }, '-profile'), powerBadgeHtml('guard', { zone: g.zone, actor: g.guard }))}
+        ${identity(guardName(g.zone, getLang()), crewArt(g.guard || { k: 'guard', homeZone: g.zone }, '-profile'), powerBadgeHtml('guard', { zone: g.zone, actor: g.guard }))}
         <div class="personnel-recruit-details">
           ${hireTag('guard', !!g.guard)}
           ${detail(power?.jobIcon, guardTitle(g.zone) || 'ยามประจำโซน')}
@@ -4491,7 +4491,7 @@ function openFrontier(fromWalk = false, breachArg = null, introSeen = false, app
         <p>${breach ? esc(breachText) : `ผีและปีศาจกำลังรวมตัวหลังประตู จัดทีมยมทูตไม่เกิน ${g.partyMax()} คน แล้วต้านพวกมันเป็นระลอก`}</p></header>
       <div class="frontier-party">
         <div class="frontier-hero"><img src="${heroFace()}" alt=""><b>${esc(HERO_NAME)}</b></div>
-        ${forcedTeam ? `<div class="frontier-hero mate"><img src="${artUrl('crew-nira')}" alt=""><b>${esc(g.crewOf('nira')?.name || 'นิรา')}</b></div>${actorStanding(g.guard) ? `<div class="frontier-hero mate"><img src="${artUrl('crew-guard')}" alt=""><b>${esc(guardName(g.zone))}</b></div>` : ''}` : chosen.map(k => {
+        ${forcedTeam ? `<div class="frontier-hero mate"><img src="${artUrl('crew-nira')}" alt=""><b>${esc(g.crewOf('nira')?.name || 'นิรา')}</b></div>${actorStanding(g.guard) ? `<div class="frontier-hero mate"><img src="${artUrl('crew-guard')}" alt=""><b>${esc(guardName(g.zone, getLang()))}</b></div>` : ''}` : chosen.map(k => {
           const c = helpers.find(x => x.k === k); if (!c) return '';
           return `<div class="frontier-hero mate"><img src="${artUrl('crew-' + c.k)}" alt=""><b>${esc(c.name)}</b></div>`;
         }).join('')}
@@ -4499,7 +4499,7 @@ function openFrontier(fromWalk = false, breachArg = null, introSeen = false, app
       <section class="frontier-panel">
         <div class="frontier-head"><span><b>${breach ? `ระลอก 1/${waveN}` : `ระลอกที่ ${wave}`}</b><small>${breach ? esc(g.zoneDef().name) : `${esc(g.zoneDef().name)} · ผ่านแล้ว ${state.clears || 0} ระลอก`}</small></span>
           <span class="frontier-loot">${breach ? esc(breachLoot) : 'รางวัล: เบี้ยกรรม + ของสนามรบ'}</span></div>
-        ${forcedTeam ? `<div class="frontier-team forced-team"><h3>${esc(lib('team.forcedHead', null, getLang()))}</h3><p class="hint">${esc(lib('team.lord', { guard:guardName(g.zone) }, getLang()))}</p>
+        ${forcedTeam ? `<div class="frontier-team forced-team"><h3>${esc(lib('team.forcedHead', null, getLang()))}</h3><p class="hint">${esc(lib('team.lord', { guard:guardName(g.zone, getLang()) }, getLang()))}</p>
           <p class="hint return-team-locked">🔒 ${esc(lib('team.lockedAll', null, getLang()))}${helpers.filter(c => c.k !== 'nira').length ? ' · ' + helpers.filter(c => c.k !== 'nira').map(c => esc(c.name)).join(' · ') : ''}</p></div>` : `<div class="frontier-team"><h3>จัดทีมยมทูต <small>${chosen.length}/${g.partyMax()}</small></h3>
           <div class="frontier-cards">${helpers.length ? helpers.map(c => {
             const on = chosen.includes(c.k), full = !on && chosen.length >= g.partyMax();
@@ -5607,14 +5607,14 @@ function openBattle(after) {
     // ข้อ C คุณเป้ 25 ก.ย. 2569 — ยักษ์ทวารบาลเข้าร่วมทุกฉากต่อสู้ให้เองถ้าจ้างไว้แล้ว ไม่กินโควตา
     // ใช้ลำดับยักษ์ → ยมทูต → ยมบาทน้อย ให้ตรงกับการ์ด (การ์ดคูลดาวน์ใช้ระบบเดียวกับยมทูตใน arena() ด้านล่าง
     // แค่แยกแหล่งเวลา/ระยะคูลดาวน์เป็น GUARD.battleCd ผ่าน c.k==='guard')
-    let squadMembers = g.guardActive() && !(b.absentActors || []).includes(g.guard.id) ? [{ ...g.guard, name: guardName(g.zone) }, ...battleHelpers] : [...battleHelpers];
+    let squadMembers = g.guardActive() && !(b.absentActors || []).includes(g.guard.id) ? [{ ...g.guard, name: guardName(g.zone, getLang()) }, ...battleHelpers] : [...battleHelpers];
     if (dash?.actor && dash.actor.id !== 'you' && !squadMembers.some(c => c.id === dash.actor.id)) squadMembers.push(dash.actor);
     if (phase === 'foe') for (const c of b.dmg?.hitActors || (b.dmg?.hitActor ? [b.dmg.hitActor] : [])) {
-      if (!squadMembers.some(s => s.id === c.id)) squadMembers.push({...c,name:c.name || guardName(g.zone)});
+      if (!squadMembers.some(s => s.id === c.id)) squadMembers.push({...c,name:c.name || guardName(g.zone, getLang())});
     }
     // KO-CREW: teammates who fell stay in the scene (lying down) in the slot they had - same order all battle long. They are not in battleActors(), so they
     // get no turn, no target and no hit; the squad list and the cards only DRAW them.
-    for (const c of g.battleFallen()) if (!squadMembers.some(s => s.id === c.id)) squadMembers.push(c.k === 'guard' ? { ...c, name: guardName(g.zone) } : c);
+    for (const c of g.battleFallen()) if (!squadMembers.some(s => s.id === c.id)) squadMembers.push(c.k === 'guard' ? { ...c, name: guardName(g.zone, getLang()) } : c);
     { const standing = g.summonedActor(true) || skillView?.helper; if (standing && !squadMembers.some(s => s.id === standing.id)) squadMembers.push(standing); }   // FB3-EV5: the helper from the lamp stands in the team (drawn + gets turns; the foes never hit it)
     { const order = (b.squadOrder ||= []); for (const c of squadMembers) if (!order.includes(c.id)) order.push(c.id);
       squadMembers.sort((a, z) => order.indexOf(a.id) - order.indexOf(z.id)); }
@@ -7887,7 +7887,7 @@ function drawHeroProfile() {
   const carried = Object.entries(g.inventory || {}).filter(([k, n]) => n > 0 && ITEMS[k]);
   const bag = carried.length ? carried.map(([k, n]) => row(itemImg(k), `×${n}`, itemName(k))).join('') : `<small>${esc(t('profile.emptyBag'))}</small>`;
   const crew = g.crew.map(c => `<div class="hero-profile-row crew"><span class="pw-av"><img src="${artUrl(`crew-${c.k}-profile`) || artUrl(`crew-${c.k}`)}" alt="">${powerBadgeHtml(c.k, { zone: g.zone, actor: c })}</span><span class="profile-row-text"><b>${esc(crewName(c, g.zone))}</b><small>${esc(crewAbility(c))}</small>${c.k === 'plerng' ? `<small>${esc(t('g5.level'))} ${g.fireControlState(c).level}/4</small>` : ''}<small>${esc(t('profile.wage'))} ${c.pay} · ${esc(t('profile.order'))} ${c.reader ? g.allyStats(c).order : c.rabiab} · ${esc(t('profile.training'))} ${g.allyStats(c).level}</small></span></div>`).join('');
-  const guard = `<div class="hero-profile-row crew"><span class="pw-av"><img src="${artUrl('crew-guard-profile') || artUrl('crew-guard')}" alt="">${powerBadgeHtml('guard', { zone: g.zone, actor: g.guard })}</span><span class="profile-row-text"><b>${esc(guardName(g.zone))}</b><small>${esc(t('profile.guardTeam'))}</small><small>${esc(t('profile.attack'))} ${g.allyStats(g.guard || 'guard').dmg} · ${esc(t('profile.wage'))} ${GUARD.pay}</small></span></div>`;
+  const guard = `<div class="hero-profile-row crew"><span class="pw-av"><img src="${artUrl('crew-guard-profile') || artUrl('crew-guard')}" alt="">${powerBadgeHtml('guard', { zone: g.zone, actor: g.guard })}</span><span class="profile-row-text"><b>${esc(guardName(g.zone, getLang()))}</b><small>${esc(t('profile.guardTeam'))}</small><small>${esc(t('profile.attack'))} ${g.allyStats(g.guard || 'guard').dmg} · ${esc(t('profile.wage'))} ${GUARD.pay}</small></span></div>`;
   $('#hero-profile-columns').innerHTML = [
     [t('profile.status'), status], [t('profile.powers'), powers],
     [t('profile.bag'), bag], [t('profile.crew'), crew + guard]
@@ -8585,7 +8585,7 @@ function openStation(k, emergency = false, atPractice = false) {
     const select = ov.querySelector('select');
     for (const actor of g.trainingTargets(sk)) {
       const option = document.createElement('option'); option.value = actor.id;
-      option.textContent = actor.kind === 'guard' ? guardName(g.zone) : actor.name || actor.kind; select.append(option);
+      option.textContent = actor.kind === 'guard' ? guardName(g.zone, getLang()) : actor.name || actor.kind; select.append(option);
     }
     const reason = ov.querySelector('.training-why'), start = ov.querySelector('.mg-start');
     const check = () => {

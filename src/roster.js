@@ -1,7 +1,8 @@
 import { specialCooldown, migrateActorRecovery } from './actor-recovery.js';
 import { migrateStatTraining } from './progression.js';
 // Owned actors only: hiring a kind in another branch creates a different person.
-import { CREW, crewName } from './data.js';
+import { CREW, crewName, guardName } from './data.js';
+import { getLang } from './i18n.js';
 
 export const ROSTER_VERSION = 1;
 export const TEAM_LIMITS = Object.freeze({ normalTeamMax: 6, finalTeamMax: 6 });
@@ -11,14 +12,20 @@ export const findActor = (roster, id) => roster?.[id];
 export const actorsInZone = (roster, zone) => Object.values(roster || {}).filter(a => a.homeZone === zone);
 export const listActors = roster => Object.values(roster || {});
 
+/** FB7 GU1: the Guard has no CREW row, so his actor carried no `name` and every reader printed "undefined" (the talk button and his talk lines on the map).
+ *  His name is read, never stored: it follows his zone and the language in use, also for an actor that came out of an old save. */
+export const nameGuard = actor => Object.defineProperty(actor, 'name', { configurable:true, enumerable:true,
+  get() { return guardName(this.homeZone, getLang()); }, set() {} });
+
 export function actorFromLegacy(sv, zone, kind = sv.k) {
   const def = CREW.find(c => c.k === kind);
   if (!def && kind !== 'guard') return null;
   const id = rosterId(zone, kind);
-  return migrateStatTraining({ ...(def || {}), morale: kind === 'guard' ? 100 : 92, hunger: 100,
+  const actor = migrateStatTraining({ ...(def || {}), morale: kind === 'guard' ? 100 : 92, hunger: 100,
     upLv: 0, recoverUntil: 0, ...sv, helpRemainingMs: sv.helpRemainingMs ?? Math.min(specialCooldown({k:kind}) * 1000, Math.max(0, (sv.helpReadyAt || 0) - Date.now())), id, kind, k: kind,
     homeZone: kind === 'nira' ? 'global' : zone,
     ...(def ? { name: crewName(def, zone) } : {}) });
+  return def ? actor : nameGuard(actor);
 }
 
 const STATE_FIELDS = ['id', 'kind', 'homeZone', 'k', 'morale', 'hunger', 'upLv',
@@ -101,6 +108,7 @@ export function syncRoster(game) {
     game.guard.morale ??= 100; game.guard.hunger ??= 100;
     game.guard.upLv ??= 0; game.guard.recoverUntil ??= 0;
     migrateStatTraining(game.guard);
+    nameGuard(game.guard);
     game.roster[game.guard.id] = game.guard;
   }
 }

@@ -4604,7 +4604,7 @@ const API = {
       this.guard.helpReadyAt = 0; this.guard.helpRemainingMs = GUARD.helpCdMs; this.guard.helpCooldownSeconds = GUARD.helpCdMs / 1000;
       this.guard.morale = Math.max(0, this.guard.morale - GUARD.helpMorale);
       if (!this.guard.morale) this.downActor(this.guard);
-      B.helper = { k: 'guard', name: guardName(this.zone), at: Date.now(), lunge: true };
+      B.helper = { k: 'guard', name: guardName(this.zone, getLang()), at: Date.now(), lunge: true };
       dmg = this.allyStats(this.guard).dmg;
       say(`${guardName(this.zone)}ฟาดเข้าเต็มแรง — ${dmg} หน่วย`);
       B.talk = `${guardName(this.zone)}: "ถอยไปเถอะท่าน ข้าจัดการเอง"`;

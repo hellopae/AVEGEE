@@ -3,7 +3,7 @@ const ALLY_SPEED = {yama:12,nira:10,kan:11,dam:10,boon:8,plerng:8,taan:7,guard:6
 export function combatUnits(game) {
   const b=game.battle;if(!b)return [];
   return [...game.battleActors().filter(a=>a.id!=='you'||b.youHp>0)
-    .map(a=>({id:a.id,side:'ally',name:a.name || (a.kind==='guard'?'ยักษ์ทวารบาล':'ยมทูต'),k:a.k||a.kind,speed:Number.isFinite(a.speed)?a.speed:ALLY_SPEED[a.k||a.kind]||8,...(a.summoned?{summoned:true}:{})})),
+    .map(a=>({id:a.id,side:'ally',name:a.name || 'ยมทูต',k:a.k||a.kind,speed:Number.isFinite(a.speed)?a.speed:ALLY_SPEED[a.k||a.kind]||8,...(a.summoned?{summoned:true}:{})})),
     ...b.foes.filter(f=>f.hp>0).map(f=>({id:f.id,side:'foe',name:f.who,k:f.sp,
       speed:Number.isFinite(f.speed)?f.speed:9}))];
 }
