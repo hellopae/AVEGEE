@@ -394,5 +394,31 @@ ZONE4 = {
         mf('se', (1532, 692, 1672, 917), fps=5.9)),
 }
 
-ZONES = [ZONE1, ZONE2, ZONE3, ZONE4]
+# The three rest pavilions of the border roads (dialog pictures, played by src/border-interior-fx.js under the people and the lamp glow).
+# Only the view in the openings moves; pillars, lantern and parapet are left out of the shapes and the colour key.
+F = 'img/frontier-route/'
+
+PAVILIONS = {
+    F + 'zone1-2-v8/rest-pavilion-interior-three.webp': scene('pavilion-12',
+        cascade('mid', [(1030, 298), (1100, 296), (1100, 480), (972, 480), (1000, 420)], c='water'),
+        cascade('east', [(1190, 252), (1300, 228), (1384, 226), (1382, 300), (1400, 345), (1390, 484), (1184, 484)], c='water', fps=8.0),
+        cascade('east-top', [(1292, 186), (1410, 186), (1410, 228), (1292, 232)], c='water', fps=7.0),
+        water('pool-mid', [(955, 478), (1096, 478), (1096, 490), (955, 490)], tile=(72, 24), drift=(9, 3)),
+        water('pool-east', [(1182, 484), (1495, 484), (1495, 558), (1420, 556), (1182, 508)], tile=(92, 40))),
+    F + 'zone2-3-v5/rest-interior.webp': scene('pavilion-23',
+        cascade('mid', [(988, 340), (1100, 332), (1100, 476), (972, 478), (996, 430)], c='water'),
+        cascade('east', [(1183, 318), (1308, 304), (1345, 330), (1335, 420), (1290, 480), (1183, 486)], c='water', fps=8.0),
+        water('river', [(778, 440), (968, 438), (985, 486), (778, 486)], c='azure', tile=(80, 28), drift=(12, 4)),
+        water('pool-east', [(1182, 480), (1282, 478), (1262, 505), (1182, 502)], c='azure', tile=(72, 26), drift=(10, 4))),
+    F + 'zone3-4-v3/rest-interior.webp': scene('pavilion-34',
+        cascade('mid', [(996, 372), (1100, 360), (1100, 478), (978, 478)], c='water'),
+        cascade('east', [(1184, 345), (1322, 322), (1338, 420), (1302, 480), (1184, 486)], c='water', fps=8.0),
+        water('river', [(772, 436), (990, 432), (1096, 488), (772, 488)], c='azure', tile=(80, 28), drift=(12, 4))),
+}
+
+# The snow pavilion's falls are almost white: an overlay barely shows on them.
+for piece in PAVILIONS[F + 'zone3-4-v3/rest-interior.webp']['pieces'][:2]:
+    piece.update(blend='hard-light', cap=.6)
+
+ZONES = [ZONE1, ZONE2, ZONE3, ZONE4, PAVILIONS]
 SCENES = {k: v for z in ZONES for k, v in z.items()}

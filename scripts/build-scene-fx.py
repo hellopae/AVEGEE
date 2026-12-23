@@ -426,6 +426,7 @@ def build_rooms(review=None, only=None):
             blend = SHEET[spec['recipe']]['blend']
             if not pilot and (spec['recipe'] == 'water' or (spec['recipe'] == 'lava' and spec['c'] in ('dim', 'glow'))):
                 blend = 'hard-light'   # pale rivers and dim crevices swallow an overlay
+            blend = spec.get('blend', blend)   # before `taken`: pieces that share a blend must not overlap
             taken = used.setdefault(blend, np.zeros((h, w), bool))
             over = False
             if pilot:
@@ -468,6 +469,8 @@ def build_rooms(review=None, only=None):
                 piece['over'] = True
             if r['group'] == 'waterfall':
                 piece['opacity'] = round(min(.9, piece['opacity'] * 1.35), 2)
+            if spec.get('blend'):   # near-white painted water swallows an overlay: the shape asks for its own blend
+                piece.update(blend=spec['blend'], opacity=min(piece['opacity'], spec.get('cap', 1)))
             pieces.append(piece)
             if overlay is not None:
                 a = np.zeros((h, w), bool); a[y0:y0 + rect[3], x0:x0 + rect[2]] = crop > 60

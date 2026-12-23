@@ -68,7 +68,8 @@ for key, scene in [(k,v) for f in files for k,v in f['scenes'].items()]:
 const zoneRooms = ['sala','krata','dab','lokan-ice-v2','ngiw','lan','krajok','sawan','tarang'];
 const expected = [
   ...['th','asia','west','cyberhell'].flatMap(z=>zoneRooms.map(r=>`img/rooms-wide/${z}-${r}`)),
-  'img/tea-th-recovery-v2','img/tea-asia-recovery','img/tea-cyberhell-recovery','img/food-art/interior-th','img/food-art/interior-asia-v1','img/food-art/interior',
+  'img/tea-th-recovery-v2','img/tea-asia-recovery','img/tea-cyberhell-recovery',
+                'img/frontier-route/zone1-2-v8/rest-pavilion-interior-three','img/frontier-route/zone2-3-v5/rest-interior','img/frontier-route/zone3-4-v3/rest-interior','img/food-art/interior-th','img/food-art/interior-asia-v1','img/food-art/interior',
 ];
 
 test('FX2 every room with painted water or lava has masks that keep its own colour and stay off the cut-outs',()=>{

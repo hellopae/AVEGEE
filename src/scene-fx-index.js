@@ -44,4 +44,7 @@ export const SCENE_FX_SCENES = Object.freeze({
   'img/rooms-wide/cyberhell-sawan.webp':'cyberhell-sawan',
   'img/rooms-wide/cyberhell-tarang.webp':'cyberhell-tarang',
   'img/tea-cyberhell-recovery.webp':'cyberhell-tea',
+  'img/frontier-route/zone1-2-v8/rest-pavilion-interior-three.webp':'pavilion-12',
+  'img/frontier-route/zone2-3-v5/rest-interior.webp':'pavilion-23',
+  'img/frontier-route/zone3-4-v3/rest-interior.webp':'pavilion-34',
 });
