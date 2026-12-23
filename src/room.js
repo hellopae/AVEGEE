@@ -871,7 +871,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
           backdropImage = bg;
           backdropEpoch = epoch;
         }
-        roomFx.update(box, t, { bg, paused:locked, gamePaused:g.paused });
+        roomFx.update(box, t, { bg, backdrop, paused:locked, gamePaused:g.paused });
         const weather = roomFx.surface();
         const layerChanged = weather !== weatherLayer;
         if (layerChanged) {
@@ -880,7 +880,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
           if (weather) {
             weather.setAttribute('aria-hidden','true');
             Object.assign(weather.style, { position:'absolute', pointerEvents:'none', zIndex:'0', background:'transparent', borderRadius:'0' });
-            backdrop.after(weather);
+            (roomFx.fluid?.tail || backdrop).after(weather);
           }
         }
         const { ox, oy, w, h } = box;

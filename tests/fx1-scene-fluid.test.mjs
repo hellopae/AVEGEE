@@ -1,0 +1,224 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {readFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import {SCENE_FX} from '../src/scene-fluid-fx.js';
+import {makeRoomFx} from '../src/room-fx.js';
+import {mountSceneAtmosphere,sceneGroundRect} from '../src/scene-atmosphere.js';
+import {setGraphicsMode} from '../src/graphics-setting.js';
+import {roomImageBox} from '../src/tea-recovery.js';
+
+const root = fileURLToPath(new URL('../',import.meta.url));
+const read = path => readFileSync(root+path,'utf8');
+const layout = JSON.parse(read(SCENE_FX.pilot));
+const tea = 'img/tea-asia-recovery.webp', pot = 'img/rooms-wide/th-krata-v2.webp', arena = 'img/theme-v4/arena-asia.webp';
+
+test('FX1 masks are inside both versions of the art, exclude foreground cuts and sample only fluid colours', () => {
+  execFileSync('python3',['-c',`
+import json, numpy as np
+from pathlib import Path
+from PIL import Image
+layout = json.load(open('img/scene-fx/scene-fx-pilot.json'))
+for key, scene in layout['scenes'].items():
+    im = Image.open(key)
+    assert list(im.size) == scene['size']
+    rgb = np.asarray(im.convert('RGB'), dtype=int)
+    union = np.zeros(rgb.shape[:2], bool)
+    blends = {}
+    for p in scene['pieces']:
+        x,y,w,h = p['rect']
+        assert x >= 0 and y >= 0 and x+w <= im.width and y+h <= im.height
+        mask = Image.open(layout['masksDir']+p['mask']+'.webp')
+        assert mask.size == (w,h)
+        a = np.array(mask.getchannel('A')) > 0
+        assert a.sum() > 40
+        r,g,b = rgb[y:y+h,x:x+w][a].T
+        if 'krata' in key:
+            assert ((r >= 222) & (g > 32) & (b < 135) & (g > b)).all(), p['id']
+        else:
+            assert ((b > 148) & (b > r+16) & (g > r+5)).all(), p['id']
+        union[y:y+h,x:x+w] |= a
+        same = blends.setdefault(p['blend'],np.zeros_like(union))[y:y+h,x:x+w]
+        assert not (same & a).any(), p['id']
+        same |= a
+        sheet = Image.open(layout['sheetsDir']+p['sheet'])
+        assert sheet.size == (p['frameW']*p['frames'],p['frameH'])
+    cuts = []
+    if 'tea' in key:
+        cuts = Path('img/rooms-wide').glob('asia-tea-*-v1.webp')
+    if 'krata' in key:
+        cuts = ['img/rooms-wide/th-krata-'+s+'.webp' for s in ('front-v5','jars-v3','forge-v4','shed-v4')]
+    for path in cuts:
+        assert not np.asarray(Image.open(path).getchannel('A'))[union].any(), path
+`],{cwd:root});
+  assert.deepEqual(layout.scenes[pot], layout.scenes[pot.replace('-v2','')]);
+  assert.equal(Object.keys(JSON.parse(read(SCENE_FX.layout)).scenes).length,6);
+});
+
+const noop=()=>{}, flush=()=>new Promise(resolve=>setImmediate(resolve));
+const requests=[], canvases=[], frames=new Map();
+let reduced=false, seq=0, reads=0;
+function canvas(){
+  const c={style:{setProperty(k,v){this[k]=v;}},dataset:{},setAttribute:noop,remove(){this.removed=true;},
+    width:0,height:0,draws:0,getBoundingClientRect:()=>({left:0,top:0,width:1716,height:917})};
+  const ctx=new Proxy({canvas:c,drawImage(){c.draws++;},fillRect(){c.draws++;},createPattern:()=>({}),
+    createLinearGradient:()=>({addColorStop:noop}),createRadialGradient:()=>({addColorStop:noop}),
+    getImageData(){reads++;assert.fail('fluid must not read pixels');},getTransform:()=>({a:1,d:1,b:0,c:0,e:0,f:0})},
+    {get:(t,k)=>t[k]??noop});
+  c.getContext=()=>ctx;
+  canvases.push(c);return c;
+}
+Object.assign(globalThis,{
+  document:{createElement:canvas,head:{append:noop},hidden:false},
+  location:{search:''}, matchMedia:()=>({get matches(){return reduced;}}),
+  requestAnimationFrame(fn){frames.set(++seq,fn);return seq;},cancelAnimationFrame:id=>frames.delete(id),
+  getComputedStyle:()=>({backgroundImage:'url("'+arena+'")',backgroundPosition:'50% 50%'}),
+  fetch:async url=>{requests.push(url);return {ok:true,json:()=>JSON.parse(read(url))};},
+  Image:class {
+    set src(url){
+      requests.push(url);this.url=url;this.complete=true;
+      [this.naturalWidth,this.naturalHeight]=layout.scenes[url]?.size??[100,100];
+      queueMicrotask(()=>this.onload?.());
+    }
+    get src(){return this.url;}
+  },
+});
+function room(key, suppressLampGlow=true){
+  const [w,h]=layout.scenes[key].size, layers=[];
+  const backdrop={width:w,height:h,after(c){layers.unshift(c);}};
+  const fx=makeRoomFx({zone:key===tea?'asia':'th',bgSrc:key,room:{suppressLampGlow},reduced:()=>reduced});
+  const bg={naturalWidth:w,naturalHeight:h};
+  const tick=t=>fx.update(roomImageBox(backdrop.width,backdrop.height,w,h,true),t,{backdrop,bg});
+  return {fx,backdrop,tick,live:()=>layers.filter(c=>!c.removed)};
+}
+function field(context){
+  const figure={},children=[figure];
+  const world={clientWidth:1716,clientHeight:917,isConnected:true,classList:{remove:noop,toggle:noop},
+    append:c=>children.push(c),prepend:c=>children.unshift(c),querySelectorAll:()=>[]};
+  const state=mountSceneAtmosphere({querySelector:()=>world,closest:()=>null},{zone:'asia',context});
+  return {state,children,figure,tick(t){for(const [id,fn] of [...frames]){frames.delete(id);fn(t);}}};
+}
+
+test('FX1 off keeps the old ground and room commands, no pilot load or layer',async()=>{
+  // Warm the existing weather sprite cache once before comparing two mounts.
+  const warm=room(tea);
+  warm.tick(0);warm.tick(100);warm.fx.destroy();
+  const totals=[];
+  for(const search of ['', '?scenefx=0']){
+    location.search=search;
+    const start=canvases.length, r=room(tea);
+    r.tick(0);r.tick(100);
+    assert.equal(r.fx.fluid,null);assert.equal(r.live().length,0);
+    totals.push(canvases.slice(start).reduce((n,c)=>n+c.draws,0));r.fx.destroy();
+    const old=room(pot);assert.equal(old.fx.fluid,null);old.fx.destroy();
+    const {state}=field('battle');assert.ok(state.ground);assert.equal(state.groups.size,0);state.destroy();
+    await flush();
+  }
+  assert.equal(totals[0],totals[1]);
+  assert.ok(!requests.some(s=>s===SCENE_FX.pilot||s.startsWith(layout.masksDir)||s.startsWith(layout.sheetsDir)));
+});
+
+for(const key of [tea,pot])test('FX1 room depth, motion cap, crop, performance, reduced motion and teardown '+key,async()=>{
+  location.search='?scenefx=1';setGraphicsMode('high');
+  const before=reads;
+  const {fx,backdrop,tick,live}=room(key,key===pot);
+  for(let t=0;t<1200;t+=40){tick(t);await flush();}
+  const layers=live();
+  assert.equal(layers.length,layout.scenes[key].pieces.length);
+  assert.equal(fx.layers().lava,null);
+  for(const c of layers){
+    assert.equal(c.style.zIndex,'0');assert.equal(c.style.pointerEvents,'none');
+    assert.ok(c.width<backdrop.width/4&&c.height<backdrop.height/4);
+  }
+  assert.equal(fx.fluid.tail,layers.at(-1));
+  const source=read('src/room.js');
+  assert.match(source,/cv.style.zIndex = '1'/);
+  assert.match(source,/\(roomFx.fluid\?\.tail \|\| backdrop\).after\(weather\)/);
+  const count=canvases.length, fullWidth=layers[0].width;
+  let updates=0;
+  for(let t=1200;t<2200;t+=5){
+    const n=layers[0].draws;tick(t);if(layers[0].draws!==n)updates++;
+  }
+  assert.ok(updates>20&&updates<=30);assert.equal(canvases.length,count);
+  setGraphicsMode('performance');
+  for(let t=2200;t<3500;t+=60){tick(t);await flush();}
+  assert.equal(live().length,layers.length);
+  assert.ok(live()[0].width<fullWidth);
+  const first=live()[0];
+  let lowUpdates=0;
+  for(let t=3500;t<4500;t+=5){
+    const n=first.draws;tick(t);if(first.draws!==n)lowUpdates++;
+  }
+  assert.ok(lowUpdates>0&&lowUpdates<updates);
+  backdrop.width=400;
+  for(let t=4500;t<5600;t+=60){tick(t);await flush();}
+  assert.ok(live().length<layers.length);
+  for(const c of live()){
+    assert.ok(parseFloat(c.style.left)>=-0.001);
+    assert.ok(parseFloat(c.style.left)+parseFloat(c.style.width)<=100.001);
+  }
+  reduced=true;tick(5700);assert.equal(live().length,0);
+  const at=canvases.length;tick(6000);assert.equal(canvases.length,at);
+  reduced=false;backdrop.width=layout.scenes[key].size[0];
+  for(let t=6100;t<7200;t+=60){tick(t);await flush();}
+  const mounted=live();assert.equal(mounted.length,layers.length);
+  fx.destroy();assert.equal(live().length,0);
+  assert.ok(mounted.every(c=>c.width===1&&c.height===1));
+  assert.equal(reads,before);
+});
+
+for(const context of ['battle','trial'])test('FX1 arena '+context+' stays under figures and releases both blends',async()=>{
+  location.search='?scenefx=1';setGraphicsMode('high');
+  const before=reads;
+  const {state,children,figure,tick}=field(context);
+  assert.equal(state.ground,null);
+  for(let t=0;t<1200;t+=40){tick(t);await flush();}
+  assert.equal(state.stats().fluid.drawn,layout.scenes[arena].pieces.length);
+  assert.equal(state.groups.size,2);
+  const surfaces=[];
+  for(const [blend,{canvas:c}] of state.groups){
+    surfaces.push(c);
+    assert.ok(children.indexOf(c)<children.indexOf(figure));
+    assert.match(c.className,/scene-atmosphere-ground/);
+    assert.deepEqual([c.width,c.height],sceneGroundRect(layout.scenes[arena],blend).slice(2));
+  }
+  const paints=state.stats().fluid.composites;
+  reduced=true;tick(1300);tick(1500);assert.equal(state.stats().fluid.composites,paints);
+  reduced=false;
+  if(context==='trial'){setGraphicsMode('performance');tick(1700);assert.equal(state.stats().fluid.composites,paints);}
+  state.destroy();assert.equal(state.stats().fluid,null);
+  assert.ok(surfaces.every(c=>c.removed&&c.width===1));assert.equal(frames.size,0);
+  assert.equal(reads,before);
+});
+
+test('FX1 reduced on entry, off-screen banks and closing while assets load',async()=>{
+  location.search='?scenefx=1';setGraphicsMode('high');
+  const start=requests.length;
+  reduced=true;
+  const r=room(tea);
+  r.tick(0);await flush();r.tick(60);
+  assert.equal(requests.length,start);
+  reduced=false;
+  r.backdrop.width=360;
+  for(let t=100;t<850;t+=40){r.tick(t);await flush();}
+  assert.ok(requests.slice(start).every(url=>!url.includes('tea-asia--')), 'all tea water is beyond the narrow centre crop');
+  r.backdrop.width=1672;
+  r.tick(900);
+  assert.ok(requests.length>start);
+  r.fx.destroy();
+  await flush();assert.equal(r.live().length,0);
+});
+
+test('FX1 a replacement battle world reuses the masked sheets until the last world closes',async()=>{
+  location.search='?scenefx=1';setGraphicsMode('high');
+  const old=field('battle');
+  for(let t=0;t<1000;t+=40){old.tick(t);await flush();}
+  const next=field('battle'), at=requests.length;
+  old.state.destroy();
+  next.tick(1100);
+  assert.equal(next.state.stats().fluid.drawn,layout.scenes[arena].pieces.length);
+  assert.equal(requests.length,at);
+  next.state.destroy();
+  assert.equal(frames.size,0);
+});

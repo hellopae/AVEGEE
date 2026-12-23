@@ -17,7 +17,8 @@ import {gpuLossEpoch} from './gpu-budget.js';
 const mod = (n, d) => ((n % d) + d) % d;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 export const SCENE_FX = Object.freeze({
-  dir: 'img/scene-fx/', layout: 'img/scene-fx/scene-fx-layout.json', maxLayerPx: 1100, rescale: .08, retryMs: 8000,
+  dir: 'img/scene-fx/', layout: 'img/scene-fx/scene-fx-layout.json',
+  pilot: 'img/scene-fx/scene-fx-pilot.json', maxLayerPx: 1100, rescale: .08, retryMs: 8000,
 });
 
 // ------------------------------------------------------------------------------------------------ pure helpers (unit tested)
@@ -59,19 +60,23 @@ export function scenePieceRect(piece, box, size) {
 }
 
 // ------------------------------------------------------------------------------------------------ loading
-let layoutPromise = null, layoutValue = null;
+export function sceneFxPilot() {
+  const search = globalThis.location?.search;
+  return !!search && new URLSearchParams(search).get('scenefx') === '1';
+}
+const baseLayout = {}, pilotLayout = {};
 /** Fetch the layout once. Resolves null (no motion) when it is missing or broken. */
 export function loadSceneFxLayout(url = SCENE_FX.layout) {
-  if (layoutValue) return Promise.resolve(layoutValue);
-  if (!layoutPromise) {
-    layoutPromise = (typeof fetch === 'function' ? fetch(url) : Promise.reject(new Error('no fetch')))
+  const cache = url === SCENE_FX.pilot ? pilotLayout : baseLayout;
+  if (!cache.promise) {
+    cache.promise = (typeof fetch === 'function' ? fetch(url) : Promise.reject(new Error('no fetch')))
       .then(r => { if (!r.ok) throw new Error('scene-fx layout ' + r.status); return r.json(); })
-      .then(v => (layoutValue = v)).catch(() => { layoutPromise = null; return null; });
+      .then(v => (cache.value = v)).catch(() => { cache.promise = null; return null; });
   }
-  return layoutPromise;
+  return cache.promise;
 }
-export const sceneFxLayoutNow = () => layoutValue;
-export function setSceneFxLayoutForTest(value) { layoutValue = value; layoutPromise = value ? Promise.resolve(value) : null; }
+export const sceneFxLayoutNow = (url) => (url === SCENE_FX.pilot ? pilotLayout : baseLayout).value ?? null;
+export function setSceneFxLayoutForTest(value) { baseLayout.value = value; baseLayout.promise = value ? Promise.resolve(value) : null; }
 
 function loadImage(url) {
   return new Promise((resolve, reject) => {
@@ -120,7 +125,7 @@ export function createSceneFluid(scene, layout, background) {
   for (const p of scene.pieces) pieces.push({ spec: p, state: 'idle', k: 0, frames: null, mask: null, layer: null, lw: 0, lh: 0, pats: null, fixed: null });
 
   /** Build the pre-scaled frames / mask for `k` canvas px per picture px. false while an image is still loading. */
-  function prepare(pc, k) {
+  function prepare(pc, k, direct) {
     const sp = pc.spec;
     if (pc.state === 'ready' && pc.epoch !== gpuLossEpoch()) pc.state = 'idle';   // T1c: baked before a GPU loss = blank now, bake again
     if (sp.kind === 'pulse' && (!background || !background.naturalWidth)) return false;
@@ -133,10 +138,26 @@ export function createSceneFluid(scene, layout, background) {
     if (pc.state === 'ready' && Math.abs(kk - pc.k) / pc.k < SCENE_FX.rescale) return true;
     const lw = Math.max(2, Math.ceil(rw * kk)), lh = Math.max(2, Math.ceil(rh * kk));
     pc.k = kk; pc.lw = lw; pc.lh = lh;
-    pc.maskCanvas = scaled(mEntry.image, 0, 0, mEntry.image.naturalWidth, mEntry.image.naturalHeight, lw, lh);
-    pc.layer = mk(lw, lh); pc.pats = null;
+    // Room cover can cut through a piece. Crop its mask and every drawn frame
+    // by the same fractions, so neither the water nor its banks stretch.
+    const [u, v, w, h] = sp.crop || [0, 0, 1, 1];
+    const mw = mEntry.image.naturalWidth, mh = mEntry.image.naturalHeight;
+    pc.maskCanvas = scaled(mEntry.image, u*mw, v*mh, w*mw, h*mh, lw, lh);
+    pc.layer = direct ? null : mk(lw, lh); pc.pats = null;
+    pc.ctx = pc.layer?.getContext('2d');
     if (sp.kind === 'rect') {
-      pc.frames = []; for (let f = 0; f < sp.frames; f++) pc.frames.push(scaled(sEntry.image, f * sp.frameW, 0, sp.frameW, sp.frameH, lw, lh));
+      pc.frames = []; for (let f = 0; f < sp.frames; f++) pc.frames.push(scaled(sEntry.image, (f+u)*sp.frameW, v*sp.frameH, w*sp.frameW, h*sp.frameH, lw, lh));
+      if (scene.preclip) {
+        // Clipping commutes with the premultiplied linear mix. Pay for it
+        // once per source frame, not on every tick of a stationary cascade.
+        for (const frame of pc.frames) {
+          const g = frame.getContext('2d');
+          g.globalCompositeOperation = 'destination-in';
+          g.drawImage(pc.maskCanvas, 0, 0);
+        }
+        pc.maskCanvas.width = pc.maskCanvas.height = 1;
+        pc.maskCanvas = null;
+      }
     } else if (sp.kind === 'tile') {
       const tw = Math.max(4, Math.round(sp.tile[0] * kk)), th = Math.max(4, Math.round(sp.tile[1] * kk));
       pc.tileSize = [tw, th]; pc.frames = [];
@@ -151,10 +172,14 @@ export function createSceneFluid(scene, layout, background) {
     return true;
   }
 
-  function mixInto(g, fr, drawFn) {
-    g.globalCompositeOperation = 'lighter';
-    if (fr.mix < .004 || fr.i === fr.j) { g.globalAlpha = 1; drawFn(fr.i); }
-    else { g.globalAlpha = 1 - fr.mix; drawFn(fr.i); g.globalAlpha = fr.mix; drawFn(fr.j); }
+  function mixInto(g, fr, drawFn, alpha = 1, replace = false) {
+    g.globalCompositeOperation = replace ? 'copy' : 'lighter';
+    if (fr.mix < .004 || fr.i === fr.j) { g.globalAlpha = alpha; drawFn(fr.i); }
+    else {
+      g.globalAlpha = alpha * (1 - fr.mix); drawFn(fr.i);
+      if (replace) g.globalCompositeOperation = 'lighter';
+      g.globalAlpha = alpha * fr.mix; drawFn(fr.j);
+    }
     g.globalAlpha = 1;
   }
 
@@ -180,8 +205,9 @@ export function createSceneFluid(scene, layout, background) {
     ctx.restore(); return n;
   }
 
-  /** Call once per ground frame. `groups(blend)` returns the 2d context (CSS px space, already cleared) of the ground canvas with that blend. */
-  function draw(groups, sec, box, { dprF = 1, W, H }) {
+  /** groups(blend) gives a cleared CSS-px context, or a picture-px context
+   * for nativeGround. Rooms use present() to mount each masked layer instead. */
+  function draw(groups, sec, box, { dprF = 1, W, H, present, nativeGround = false }) {
     if (dead || !box || !(box.w > 0)) return 0;
     const size = scene.size, s = box.w / size[0], k = s * dprF;
     let n = 0;
@@ -192,9 +218,21 @@ export function createSceneFluid(scene, layout, background) {
       }
       const [dx, dy, dw, dh] = scenePieceRect(sp, box, size);
       if (dx + dw < 0 || dx > W || dy + dh < 0 || dy > H) continue;      // off screen: no load, no memory
-      if (!prepare(pc, k)) continue;
-      const g = pc.layer.getContext('2d');
-      g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, pc.lw, pc.lh);
+      // The pilot arena has disjoint rects per blend. Mix its pre-clipped
+      // frames straight into the cleared ground, without a third blit.
+      const direct = nativeGround && scene.preclip && sp.kind === 'rect';
+      if (!prepare(pc, direct ? 1 : k, direct)) continue;
+      const g = pc.ctx;
+      if (direct) {
+        const ctx = groups(sp.blend); if (!ctx) continue;
+        ctx.save();
+        mixInto(ctx, sceneFxFrame(sp.frames, sp.fps, sec * 1000),
+          i => ctx.drawImage(pc.frames[i], sp.rect[0], sp.rect[1]), sp.opacity);
+        ctx.restore(); n++; composites++; continue;
+      }
+      if (!scene.preclip) {
+        g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, pc.lw, pc.lh);
+      }
       let blend, opacity;
       if (sp.kind === 'pulse') {
         const a = pulseLevel(sp, sec); if (a < .004) continue;
@@ -203,14 +241,22 @@ export function createSceneFluid(scene, layout, background) {
         ctx.save(); ctx.globalAlpha = opacity; ctx.drawImage(pc.fixed, 0, 0, pc.lw, pc.lh, dx, dy, dw, dh); ctx.restore(); n++; composites++; continue;
       }
       const fr = sceneFxFrame(sp.frames, sp.fps, sec * 1000);
-      if (sp.kind === 'rect') mixInto(g, fr, i => g.drawImage(pc.frames[i], 0, 0));
+      if (sp.kind === 'rect') mixInto(g, fr, i => g.drawImage(pc.frames[i], 0, 0), 1, scene.preclip);
       else {
         if (!pc.pats) pc.pats = pc.frames.map(c => g.createPattern(c, 'repeat'));
         // the pattern is anchored to the picture (0,0): layer origin = piece rect origin
-        const ox = -sp.rect[0] * pc.k, oy = -sp.rect[1] * pc.k;
-        mixInto(g, fr, i => { g.save(); g.translate(ox, oy); g.fillStyle = pc.pats[i]; g.fillRect(-ox, -oy, pc.lw, pc.lh); g.restore(); });
+        let ox = -sp.rect[0] * pc.k, oy = -sp.rect[1] * pc.k;
+        if (sp.drift) {
+          ox += (sec * sp.drift[0] * pc.k) % pc.tileSize[0];
+          oy += (sec * sp.drift[1] * pc.k) % pc.tileSize[1];
+        }
+        mixInto(g, fr, i => { g.save(); g.translate(ox, oy); g.fillStyle = pc.pats[i]; g.fillRect(-ox, -oy, pc.lw, pc.lh); g.restore(); }, 1, scene.preclip);
       }
-      g.globalCompositeOperation = 'destination-in'; g.drawImage(pc.maskCanvas, 0, 0); g.globalCompositeOperation = 'source-over';
+      if (pc.maskCanvas) {
+        g.globalCompositeOperation = 'destination-in'; g.drawImage(pc.maskCanvas, 0, 0); g.globalCompositeOperation = 'source-over';
+      }
+      // Rooms can display this small canvas directly, without a room-sized blit.
+      if (present) { present(pc, dx, dy, dw, dh); n++; composites++; continue; }
       blend = sp.blend === 'normal' ? 'normal' : sp.blend; opacity = sp.opacity;
       const ctx = groups(blend); if (!ctx) continue;
       ctx.save(); ctx.globalAlpha = opacity; ctx.imageSmoothingQuality = 'low'; ctx.drawImage(pc.layer, 0, 0, pc.lw, pc.lh, dx, dy, dw, dh); ctx.restore();
@@ -218,6 +264,13 @@ export function createSceneFluid(scene, layout, background) {
     }
     drawn = n; return n;
   }
-  function destroy() { dead = true; for (const pc of pieces) { for (const c of [pc.layer, pc.maskCanvas, pc.fixed]) if (c) c.width = c.height = 1; pc.frames = null; } sheets.clear(); masks.clear(); }
+  function destroy() {
+    dead = true;
+    for (const pc of pieces) {
+      for (const c of [pc.layer, pc.maskCanvas, pc.fixed, ...(pc.frames || [])]) if (c) c.width = c.height = 1;
+      pc.ctx = pc.frames = pc.pats = pc.layer = pc.maskCanvas = pc.fixed = null;
+    }
+    sheets.clear(); masks.clear();
+  }
   return { draw, destroy, stats, pieces };
 }

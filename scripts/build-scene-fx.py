@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """SCENE-FX: per-picture masks for the painted lava / waterfalls / pond / torches of the battle + interrogation backdrops.
 
+  python3 scripts/build-scene-fx.py pilot [outdir]  writes only FX1 masks + scene-fx-pilot.json and optional review overlays
   python3 scripts/build-scene-fx.py build            writes img/scene-fx/masks/*.webp + img/scene-fx/scene-fx-layout.json + inventory
   python3 scripts/build-scene-fx.py review <outdir>  writes overlay pictures (mask in cyan on the backdrop) + a contact sheet to look at
 
@@ -29,6 +30,7 @@ SHEET = {
     'water':      dict(sheet='ice-stream.webp', frames=8, fps=8, frameW=627, frameH=627, blend='overlay', opacity=.30, group='ice'),
     'bubble':     dict(sheet='lava-bubble.webp', frames=8, fps=9, frameW=144, frameH=144, blend='normal', opacity=.95, group='lava-bubble', mode='once', win=.42),
     'embers':     dict(sheet='embers-ash.webp', frames=8, fps=7, frameW=128, frameH=160, blend='screen', opacity=.9, group='embers', mode='rise'),
+    'spray':      dict(sheet='lava-steam.webp', frames=6, fps=4, frameW=256, frameH=120, blend='normal', opacity=.36, group='spray'),
     'sparkle':    dict(sheet='water-sparkle.webp', frames=8, fps=8, frameW=160, frameH=80, blend='screen', opacity=.9, group='sparkle', mode='once', win=.6),
 }
 
@@ -101,6 +103,93 @@ SCENES = {
  ]),
 }
 
+# FX1 is a separate opt-in layout so the production six never download pilot data.
+# Polygons trace the banks / breaks in the cliffs. Only painted colours inside
+# those contours survive, even in small gaps between the branches and railings.
+def flow(name, recipe, points, fps, opacity, tile=None):
+    xs, ys = zip(*points)
+    return dict(id=name, kind='tile' if tile else 'rect', recipe=recipe, points=points,
+                box=[min(xs), min(ys), max(xs)+1, max(ys)+1], fps=fps, op=opacity, tile=tile, min=40)
+
+PILOT = {
+ 'img/theme-v4/arena-asia.webp': dict(id='arena-asia', outdoor=True, pieces=[
+    flow('west', 'waterfall', [(217,264),(243,264),(267,270),(265,306),(254,311),(249,323),(227,323)], 8, .48),
+    flow('east', 'waterfall', [(1475,260),(1524,262),(1512,304),(1496,315),(1463,306)], 7.4, .49),
+    flow('east-edge', 'waterfall', [(1571,290),(1593,290),(1570,311),(1564,323),(1556,326)], 8.2, .43),
+    flow('west-spray', 'spray', [(222,310),(248,308),(257,325),(243,340),(232,342)], 3.7, .38),
+    flow('east-spray', 'spray', [(1453,308),(1486,303),(1512,310),(1554,315),(1566,326),(1537,344),(1488,344)], 4, .36),
+    flow('west-high', 'waterfall', [(501,0),(520,0),(521,76),(503,74)], 6.8, .44),
+    flow('west-bridge', 'waterfall', [(474,111),(493,114),(495,153),(473,152)], 7.3, .45),
+    flow('west-far', 'waterfall', [(501,116),(512,122),(511,151),(501,154)], 6.3, .39),
+    flow('west-edge', 'waterfall', [(605,124),(615,130),(618,164),(611,162)], 7.6, .4),
+    flow('east-high', 'waterfall', [(1226,73),(1244,75),(1246,125),(1226,117)], 7.2, .5),
+    flow('east-low', 'waterfall', [(1241,151),(1266,152),(1261,198),(1235,202)], 7.8, .48),
+    flow('east-bridge', 'waterfall', [(1327,141),(1348,142),(1344,193),(1321,197)], 6.5, .43),
+    flow('east-far', 'waterfall', [(1121,106),(1131,104),(1119,136),(1107,152),(1099,152)], 6.2, .38),
+ ]),
+ 'img/rooms-wide/th-krata.webp': dict(id='th-krata', outdoor=True, pieces=[
+    flow('back', 'lavafall', [(1078,0),(1145,0),(1143,75),(1110,75),(1094,39),(1083,59)], 5.4, .86),
+    flow('far', 'lavafall', [(1523,144),(1539,141),(1531,213),(1516,211)], 6, .89),
+    flow('right', 'lavafall', [(1607,272),(1640,270),(1637,351),(1601,342)], 6.6, .9),
+    flow('river', 'lava', [(1396,154),(1449,168),(1454,188),(1440,194),(1515,213),(1551,222),(1529,248),
+                           (1509,304),(1497,303),(1486,255),(1472,264),(1453,220),(1440,212),(1428,186),(1401,197)], 5.5, .85, [92,41]),
+    flow('left-pool', 'lava', [(119,774),(191,802),(250,834),(231,915),(173,915),(185,836),(161,814),(126,811)], 6.2, .85, [119,72]),
+    flow('left-gap', 'lava', [(311,873),(322,853),(329,915),(291,915)], 5.7, .82, [93,54]),
+    flow('under', 'lava', [(1188,874),(1252,877),(1240,915),(1212,915)], 5.8, .85, [111,60]),
+    flow('right-pool', 'lava', [(1366,855),(1382,879),(1428,895),(1462,865),(1443,915),(1378,915)], 6.3, .86, [118,71]),
+    flow('right-gap', 'lava', [(1553,853),(1584,841),(1584,915),(1546,915)], 6.1, .83, [104,59]),
+    flow('rim', 'lava', [(1621,837),(1688,806),(1652,870),(1629,882)], 5.9, .85, [105,59]),
+ ]),
+ 'img/tea-asia-recovery.webp': dict(id='tea-asia', outdoor=True, pieces=[
+    flow('upper-left', 'waterfall', [(124,222),(138,228),(151,269),(156,344),(133,348),(127,288)], 7.6, .68),
+    flow('upper-right', 'waterfall', [(1569,132),(1591,127),(1588,224),(1567,230),(1567,206),(1558,201),(1563,151)], 8, .63),
+    flow('lower-left', 'waterfall', [(129,576),(143,585),(155,614),(160,688),(134,697),(133,637)], 8.3, .62),
+    flow('lower-left-gap', 'waterfall', [(262,640),(279,655),(279,716),(259,722)], 7.3, .64),
+    flow('lower-right', 'waterfall', [(1563,804),(1582,801),(1578,882),(1554,890),(1556,831)], 7.8, .62),
+    flow('lower-right-far', 'waterfall', [(1615,832),(1648,819),(1631,858),(1611,859)], 7.1, .48),
+    flow('upper-pool', 'water', [(131,359),(156,364),(174,361),(169,370),(131,381)], 5.8, .42, [73,30]),
+    flow('bend', 'water', [(273,218),(322,214),(311,225),(379,244),(365,255),(411,271),(422,285),
+                           (368,303),(355,278),(330,264),(304,252)], 6.1, .55, [114,42]),
+    flow('behind-posts', 'water', [(1132,239),(1178,238),(1161,252),(1161,265),(1177,273),(1152,284),(1136,273),(1123,266),(1143,256)], 5.2, .44, [79,29]),
+    flow('right-channel', 'water', [(1540,251),(1589,262),(1558,301),(1540,313),(1534,288),(1553,266)], 6.4, .46, [84,38]),
+    flow('left-channel', 'water', [(144,786),(179,785),(200,800),(232,803),(226,814),(207,837),(179,805),(157,798)], 6.5, .52, [99,43]),
+    flow('headwater', 'water', [(346,94),(405,102),(392,125),(371,128),(361,117)], 4.7, .32, [68,24]),
+ ]),
+}
+
+
+def pilot_mask(rgb, scene, spec, alternate):
+    r, g, b = rgb.astype(int).transpose(2, 0, 1)
+    recipe = spec['recipe']
+    if recipe.startswith('lava'):
+        # The live v2 replaces the cauldrons. Keep only molten pixels common to both paintings.
+        def molten(im):
+            red, green, blue = im.astype(int).transpose(2, 0, 1)
+            return (red >= 222) & (green > 32) & (green > blue * 1.55) & (blue < 135)
+        colour = molten(rgb) & molten(alternate)
+    elif scene == 'arena-asia':
+        colour = (b > 148) & (b > r + 19) & (b > g + 9) & (g > r + 6)
+    elif spec['id'] == 'lower-right-far':
+        colour = (b > 178) & (b > r + 17) & (g > r + 9)
+    else:
+        # Blue-green water is distinct from the lavender mist and the dark cliffs.
+        colour = (b > 169) & (g > 148) & (g > r + 26) & (b >= g - 5) & (b < g + 42)
+    inside = np.zeros(rgb.shape[:2], np.uint8)
+    cv2.fillPoly(inside, [np.array(spec['points'], np.int32)], 1)
+    core = cv2.erode(inside & colour.astype(np.uint8), np.ones((3, 3), np.uint8))
+    _, labels, stats, _ = cv2.connectedComponentsWithStats(core)
+    keep = stats[:, cv2.CC_STAT_AREA] >= 12
+    keep[0] = False
+    core = keep[labels].astype(np.float32)
+    # Fade cascades into the painted mist before the sheet's pool ring.
+    if recipe == 'waterfall':
+        _, top, _, bottom = spec['box']
+        height = bottom - top
+        y = np.arange(height)
+        core[top:bottom] *= np.clip(np.minimum(y / (.09*height), (height-y) / (.2*height)), 0, 1)[:, None]
+    return core * cv2.GaussianBlur(core, (0, 0), 1.3)
+
+
 def mask_for(rgb, P, spec):
     x0, y0, x1, y1 = spec['box']
     full = np.zeros(rgb.shape[:2], bool)
@@ -140,22 +229,28 @@ def embers(m, n, seed, px, recipe='embers'):
     return dict(id=f'{recipe}-{seed}', kind='embers', **extra, rect=[rx0, ry0, rx1 - rx0, ry1 - ry0], sheet=r['sheet'], frames=r['frames'], fps=r['fps'],
                 frameW=r['frameW'], frameH=r['frameH'], blend=r['blend'], opacity=r['opacity'], group=r['group'], spriteW=px, spriteH=round(px * 1.25) if recipe == 'embers' else px, spots=spots)
 
-def build(review=None):
+def build(review=None, pilot=False):
     OUT.mkdir(parents=True, exist_ok=True); (OUT / 'masks').mkdir(exist_ok=True)
     layout = {'schemaVersion': 1, 'note': 'SCENE-FX: where the drawn lava / waterfall / pond frames play over the battle + interrogation backdrops. Space = backdrop picture px. Masks cropped to rect (alpha = coverage).',
               'sheetsDir': SHEETS, 'masksDir': 'img/scene-fx/masks/', 'scenes': {}}
     inventory = {}
-    for src, scene in SCENES.items():
-        rgb = np.asarray(Image.open(ROOT / src).convert('RGB')); assert rgb.shape[1::-1] == SIZE or True
-        h, w = rgb.shape[:2]; P = preds(rgb)
+    for src, scene in (PILOT if pilot else SCENES).items():
+        rgb = np.asarray(Image.open(ROOT / src).convert('RGB'))
+        alternate = None
+        if scene['id'] == 'th-krata':
+            alternate = np.asarray(Image.open(ROOT / 'img/rooms-wide/th-krata-v2.webp').convert('RGB'))
+            assert alternate.shape == rgb.shape
+        h, w = rgb.shape[:2]; P = None if pilot else preds(rgb)
         pieces, info = [], []
         overlay = rgb.copy() if review else None
         for spec in scene['pieces']:
-            m = mask_for(rgb, P, spec)
+            m = pilot_mask(rgb, scene['id'], spec, alternate) if pilot else mask_for(rgb, P, spec)
             area = int((m > .5).sum())
             ys, xs = np.nonzero(m > .02)
-            rec = dict(id=spec['id'], kind=spec['kind'], pred=spec['pred'], area=area, box=spec['box'])
+            rec = dict(id=spec['id'], kind=spec['kind'], pred=spec.get('pred', spec.get('recipe')), area=area, box=spec['box'])
             if area < spec.get('min', 100) or len(xs) == 0:
+                if pilot:
+                    raise ValueError(f'{src} / {spec["id"]}: {area} pixels')
                 rec['off'] = f'only {area} px of the painted fluid / flame found (need {spec.get("min", 100)})'; info.append(rec); continue
             x0, y0, x1, y1 = int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1
             rect = [x0, y0, x1 - x0, y1 - y0]
@@ -168,9 +263,13 @@ def build(review=None):
                 piece.update(period=2.4 + (len(pieces) % 3) * .7, phase=round((len(pieces) * .37) % 1, 2), depth=.22, group='torch')
             else:
                 r = SHEET[spec['recipe']]
-                piece.update(sheet=r['sheet'], frames=r['frames'], fps=r['fps'], frameW=r['frameW'], frameH=r['frameH'], blend=r['blend'], opacity=spec.get('op', r['opacity']), group=r['group'])
+                piece.update(sheet=r['sheet'], frames=r['frames'], fps=spec.get('fps', r['fps']), frameW=r['frameW'], frameH=r['frameH'], blend=r['blend'], opacity=spec.get('op', r['opacity']), group=r['group'])
                 if spec['kind'] == 'tile':
                     piece['tile'] = spec['tile']
+                    if pilot:
+                        # Picture pixels / second. Distant ripples move towards the bend.
+                        piece['drift'] = ([4, 3] if r['group'] == 'lava' else
+                                          [-8, 4] if spec['id'] in ('behind-posts', 'right-channel') else [10, 4])
             pieces.append(piece); rec.update(rect=rect, kept=True); info.append(rec)
             if spec.get('embers'):
                 e = embers(m, spec['embers'], len(pieces), spec.get('ember_px', 28))
@@ -188,11 +287,17 @@ def build(review=None):
         if review is not None:
             Path(review).mkdir(parents=True, exist_ok=True)
             Image.fromarray(overlay).save(Path(review) / f"{scene['id']}.jpg", quality=88)
-    (OUT / 'scene-fx-layout.json').write_text(json.dumps(layout, ensure_ascii=False, separators=(',', ':')))
-    (OUT / 'build-report.json').write_text(json.dumps(inventory, ensure_ascii=False, indent=1))
+    if pilot:
+        for scene in layout['scenes'].values():
+            scene['preclip'] = True
+        layout['note'] = 'FX1 opt-in only. Same player and units as scene-fx-layout.json.'
+        layout['scenes']['img/rooms-wide/th-krata-v2.webp'] = layout['scenes']['img/rooms-wide/th-krata.webp']
+    (OUT / ('scene-fx-pilot.json' if pilot else 'scene-fx-layout.json')).write_text(json.dumps(layout, ensure_ascii=False, separators=(',', ':')))
+    if not pilot:
+        (OUT / 'build-report.json').write_text(json.dumps(inventory, ensure_ascii=False, indent=1))
     for src, v in inventory.items():
         print(v['id'], [(p['id'], p['area'], 'off' if 'off' in p else 'ok') for p in v['pieces']])
 
 if __name__ == '__main__':
     cmd = sys.argv[1] if len(sys.argv) > 1 else 'build'
-    build(sys.argv[2] if cmd == 'review' else None)
+    build(sys.argv[2] if cmd in ('review', 'pilot') and len(sys.argv) > 2 else None, cmd == 'pilot')
