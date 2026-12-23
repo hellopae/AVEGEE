@@ -1551,8 +1551,9 @@ const API = {
   /** FB8 EV5 (owner 23 Dec): a story / quest soul whose right answer is heaven may arrive before the gate is built (the old ape of
    *  Zone 2). It is never postponed and never cut: heaven takes it from the hearing itself, no station and no keeper needed. */
   canSendToHeavenUnbuilt(soul) {
-    if (!soul?.pure || this.gateBuilt()) return false;
-    return isStoryCaseKey(this.zone, soul.case) || !!ALL_CASES.find(c => c.k === soul.case)?.quest;
+    // FB8-T3 GT (owner 23 Dec): every story, quest or relative's soul has this choice - offering it to the pure ones only gave the answer away
+    if (!soul || this.gateBuilt()) return false;
+    return !!soul.kin || isStoryCaseKey(this.zone, soul.case) || !!ALL_CASES.find(c => c.k === soul.case)?.quest;
   },
   sendToHeavenUnbuilt(soulId) {
     const soul = this.queue.find(s => s.id === soulId);
@@ -1563,11 +1564,15 @@ const API = {
     this.queue.splice(this.queue.indexOf(soul), 1);
     const verdict = this.judge({ def, crewK:null }, { soul, intensity:1 });
     // what the same soul pays by the ordinary road: the verdict coin, then the head's reward when the gate has checked it
-    this.ascended++; this.coin += verdict.coin + GATE_ASCEND_REWARD;
+    if (verdict.right) { this.ascended++; this.coin += verdict.coin + GATE_ASCEND_REWARD; }
     this.closed.unshift({ soul, zone:this.zone, verdict, stK:def.k, crewK:null, intensity:1, tick:this.tick });
     if (this.closed.length > 12) this.closed.pop();
-    this.log(`🌟 ${soul.who}ขึ้นสวรรค์ — ประตูสวรรค์เปิดรับจากแท่นพิพากษา · +${verdict.coin + GATE_ASCEND_REWARD} เบี้ยกรรม`, 'good');
+    if (verdict.right) this.log(`🌟 ${soul.who}ขึ้นสวรรค์ — ประตูสวรรค์เปิดรับจากแท่นพิพากษา · +${verdict.coin + GATE_ASCEND_REWARD} เบี้ยกรรม`, 'good');
     this.applyVerdict(verdict, soul, def.name);
+    if (!verdict.right) {   // the ordinary road's rule: the gate sends a soul that still carries karma back to the queue
+      soul.beaten = false; this.queue.push(soul);
+      this.log(`↩️ ${soul.who}ยังมีกรรม — ประตูสวรรค์ส่งกลับเข้าคิวให้ตัดสินใหม่`, 'bad');
+    }
     this.save(); this.onChange();
     return true;
   },
