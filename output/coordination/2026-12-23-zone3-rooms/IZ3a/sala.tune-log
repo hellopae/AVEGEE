@@ -1,0 +1,19 @@
+(node:45247) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:45250) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{'image': 'img/rooms-wide/west-sala.webp', 'cover': True, 'crop': None, 'mirror': False, 'bright': 1, 'light': None, 'me': [0.5, 0.88], 'crew': [0.6, 0.68], 'souls': [[0.4, 0.49], [0.5, 0.49], [0.6, 0.49]], 'act': [0.5, 0.53], 'training': [0.68, 0.77], 'actions': [
+old 149186 new 212264 lost 5194
+me [0.5, 0.88] True
+act [0.5, 0.53] True
+crew [0.6, 0.68] True
+train [0.68, 0.77] True
+exit [0.5, 0.96] True
+0 [0.4, 0.49] True
+1 [0.5, 0.49] True
+2 [0.6, 0.49] True
+far 194 440 459
+[[106, 310], [194, 459], [146, 441], [241, 465], [309, 463], [343, 465], [390, 465], [600, 465], [660, 466], [848, 441], [690, 309], [732, 307], [795, 304], [850, 302], [886, 316]]
+sala
+(node:45253) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)

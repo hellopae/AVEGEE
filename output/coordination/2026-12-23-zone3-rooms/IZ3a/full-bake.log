@@ -1,0 +1,3 @@
+(node:44366) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+python3 scripts/build-route-blockout.py --rooms  136.93s user 1.79s system 98% cpu 2:20.82 total

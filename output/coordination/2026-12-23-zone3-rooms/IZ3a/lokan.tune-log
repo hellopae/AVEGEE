@@ -1,0 +1,18 @@
+(node:45307) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:45314) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{'image': 'img/rooms-wide/west-lokan-ice-v2.webp', 'cover': True, 'crop': None, 'mirror': False, 'bright': 1, 'light': None, 'me': [0.5, 0.88], 'crew': [0.28, 0.74], 'souls': [[0.4, 0.49], [0.5, 0.49], [0.6, 0.49]], 'act': [0.5, 0.62], 'training': [0.72, 0.78], 'ac
+old 112390 new 167053 lost 5607
+me [0.5, 0.88] True
+act [0.5, 0.62] True
+crew [0.28, 0.74] True
+train [0.72, 0.78] True
+exit [0.5, 0.96] True
+0 [0.4, 0.49] True
+1 [0.5, 0.49] True
+2 [0.6, 0.49] True
+[[60, 390], [99, 400], [176, 462], [234, 468], [292, 485], [362, 469], [406, 469], [448, 466], [552, 466], [594, 469], [638, 469], [763, 468], [907, 408], [939, 387], [694, 346], [718, 342], [752, 338], [794, 327], [848, 314], [887, 321]]
+lokan
+(node:45317) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)

@@ -1,0 +1,4 @@
+(node:45511) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+python3 scripts/build-route-blockout.py --rooms  132.90s user 0.80s system 99% cpu 2:13.79 total
+src/route-blockout/rooms-baked.js: OK

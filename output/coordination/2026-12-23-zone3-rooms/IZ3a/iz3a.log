@@ -1,0 +1,42 @@
+(node:48323) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ IZ3a sala requires an explicit preview on the correct painting (2.069156ms)
+✔ IZ3a sala connected floor and clearance around the projected bases (708.369154ms)
+ℹ 149186 legacy, 212264 preview
+✔ IZ3a sala steps reach bases, stations, keeper, spirits and exit (4.854483ms)
+✔ IZ3a sala original cut colors, open gaps and no opaque scenery under foreground feet (1360.351018ms)
+✔ IZ3a krata requires an explicit preview on the correct painting (0.420023ms)
+✔ IZ3a krata connected floor and clearance around the projected bases (894.690151ms)
+ℹ 112390 legacy, 204635 preview
+✔ IZ3a krata steps reach bases, stations, keeper, spirits and exit (7.950827ms)
+✔ IZ3a krata original cut colors, open gaps and no opaque scenery under foreground feet (1209.367743ms)
+✔ IZ3a tarang requires an explicit preview on the correct painting (0.386889ms)
+✔ IZ3a tarang connected floor and clearance around the projected bases (878.238784ms)
+ℹ 112390 legacy, 131948 preview
+✔ IZ3a tarang steps reach bases, stations, keeper, spirits and exit (1.014312ms)
+✔ IZ3a tarang original cut colors, open gaps and no opaque scenery under foreground feet (1110.760497ms)
+✔ IZ3a ngiw requires an explicit preview on the correct painting (0.326875ms)
+✔ IZ3a ngiw connected floor and clearance around the projected bases (977.120909ms)
+ℹ 112390 legacy, 147475 preview
+✔ IZ3a ngiw steps reach bases, stations, keeper, spirits and exit (3.396696ms)
+✔ IZ3a ngiw original cut colors, open gaps and no opaque scenery under foreground feet (1354.388693ms)
+✔ IZ3a lokan requires an explicit preview on the correct painting (0.252804ms)
+✔ IZ3a lokan connected floor and clearance around the projected bases (760.66325ms)
+ℹ 112390 legacy, 167053 preview
+✔ IZ3a lokan steps reach bases, stations, keeper, spirits and exit (2.016121ms)
+✔ IZ3a lokan original cut colors, open gaps and no opaque scenery under foreground feet (1408.069324ms)
+✔ IZ3a dragons fade without the desk, both entry fires stay over the hero (4.62373ms)
+✔ IZ3a krata fires follow the forge, with five tongues per cauldron (2.466499ms)
+✔ IZ3a tarang keeps both members of an escort on the floor from all three cells (1.867934ms)
+✔ IZ3a occupied pots use transparent flames without pixel reads (113.228168ms)
+✔ IZ3a ngiw thorn trunk fades and recovers, fire order changes at the wood pile (1.992375ms)
+✔ IZ3a lokan five increasing weights allow approaches from both sides (2.032914ms)
+✔ IZ3a is limited to the first five west stations (0.173363ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11111.375497

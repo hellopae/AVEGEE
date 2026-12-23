@@ -1,0 +1,11 @@
+{'image': 'img/rooms-wide/west-tarang.webp', 'cover': True, 'crop': None, 'mirror': False, 'bright': 1, 'light': None, 'me': [0.5, 0.88], 'crew': [0.28, 0.74], 'souls': [[0.4, 0.55], [0.5, 0.55], [0.6, 0.55]], 'act': [0.28, 0.74], 'training': None, 'actions': [[0.5, 0.3], [0.64, 0.3]], 'exit': {'x': 0.5, 'y': 0.96, 'reach': 0.05}, 'walk': [{'poly': [[0.17, 0.51], [0.71, 0.51], [0.71, 0.69], [0.8, 0.69], [0.8, 0.81], [0.68, 0.81], [0.68, 0.83], [0.59, 0.83], [0.59, 1], [0.41, 1], [0.41, 0.83], [0.23, 0.83], [0.17, 0.72]]}]} ['img/rooms-wide/west-tarang-post-0-v1.webp', 'img/rooms-wide/west-tarang-flags-v1.webp', 'img/rooms-wide/west-tarang-wolves-v1.webp']
+old 112390 new 131948 lost 13770
+me [0.5, 0.88] True
+act [0.28, 0.74] True
+crew [0.28, 0.74] True
+exit [0.5, 0.96] True
+0 [0.4, 0.55] True
+1 [0.5, 0.55] True
+2 [0.6, 0.55] True
+no floor 75
+[[103, 444], [169, 453], [207, 470], [248, 472], [283, 467], [328, 473], [391, 463], [611, 463], [667, 473], [782, 470], [836, 453], [751, 325], [787, 315], [812, 313], [124, 451]]

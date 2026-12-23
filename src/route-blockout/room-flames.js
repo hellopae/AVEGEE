@@ -80,12 +80,56 @@ const hearths={
     tile:[160,80,44],centres:[[634,253],[858,253],[1082,253],[1350,553]]},
 };
 
+// Rim x/y in original pixels, size in survey units, mesh layer or depth.
+// Clear the painted tongues on the backdrop, so the replacement never
+// stamps a rectangle of scenery over an actor behind an open bowl.
+const westHearths={
+  sala:{h:917,tile:[96,96,73],points:[
+    [690,182,17,19,132],[1033,182,17,19,132],[414,200,18,20,185],[1306,200,18,20,185],
+    [358,327,15,16,222],[1364,327,15,16,222],[118,438,26,28,'lantern'],[1597,465,26,29,'lantern'],
+    [592,771,33,39,'cups'],[1123,771,33,39,'cups'],
+  ]},
+  krata:{h:916,tile:[112,88,60],points:[
+    [615,282,46,14,215,1],[858,282,46,14,215,1],[1101,282,46,14,215,1],[1351,562,28,23,"forge",1],
+    [495,62,9,14,119],[1223,62,9,14,119],[442,194,13,16,133],[1278,194,13,16,133],
+    [733,253,14,19,215],[982,253,14,19,215],[1516,245,20,15,247],[1352,314,18,17,"forge"],
+    [202,721,32,32,"bowls"],[1514,721,32,32,"bowls"],[696,778,29,30,"entry-0"],[1020,778,29,30,"entry-0"],
+  ]},
+  tarang:{h:917,tile:[96,96,71],points:[
+    [407,148,16,16,113],[1308,148,16,16,113],
+    [527,70,13,16,90],[707,70,14,16,90],[1010,70,14,16,90],[1190,70,13,16,90],
+    [489,203,16,17,156],[1226,203,16,17,156],[419,433,20,19,290],[1297,433,20,19,290],
+    [522,428,8,10,282],[1195,428,8,10,282],
+    [485,336,8,10,222],[1231,336,8,10,222],[1530,502,9,12,"rack"],
+    [1352,620,10,12,"ring"],[1485,625,10,12,"ring"],
+    [95,608,24,26,"flank"],[1621,608,24,26,"flank"],[567,786,31,35,"cups"],[1148,786,31,35,"cups"],
+    [637,438,9,16,286,0,true],[784,438,9,16,286,0,true],[932,438,9,16,286,0,true],[1080,438,9,16,286,0,true],
+  ]},
+  ngiw:{h:916,tile:[96,96,71],points:[
+    [619,283,17,18,209],[1052,283,17,18,209],[708,349,17,20,237],[968,349,17,20,237],
+    [1088,409,12,13,246],[270,361,16,18,247],[1514,371,14,16,251],
+    [471,389,20,21,255],[1308,392,20,21,264],[164,449,24,25,297],[1647,478,25,26,325],
+    [1588,610,29,31,"bowl"],[595,762,30,32,"cups"],[1098,762,30,32,"cups"],
+  ]},
+  lokan:{h:916,tile:[96,96,71],points:[
+    [624,161,18,20,125],[1092,161,18,20,125],
+    [573,341,9,12,231],[1142,341,9,12,231],
+    [403,350,23,27,259],[1313,350,23,27,259],[102,455,24,27,318],[1501,447,21,25,"bracket"],
+    [103,652,25,29,"corner"],[1641,786,32,35,471],
+    [621,742,30,36,"cups"],[1094,742,30,36,"cups"],[765,797,11,15,"lamps"],[950,797,11,15,"lamps"],
+  ]},
+};
+
 export function roomFlames(plan){
   const {width,height,key}=plan;
   const asia=plan.zone==='asia';
-  const list=(asia?asiaSurvey:survey)[key];
+  const west=plan.zone==='west';
+  const hearth=west&&westHearths[key];
+  const list=west?hearth?.points.map(([x,y,...args],i)=>[i,x*width/1716,y*height/hearth.h,...args])
+    :(asia?asiaSurvey:survey)[key];
   if(!list)return null;
-  const atlas=asia&&hearths[key];
+  const atlas=west?{...hearth,w:1716,centres:hearth.points,src:'img/rooms-wide/west-'+key+'-hearths-v1.webp'}
+    :asia&&hearths[key];
   const layers=[...plan.layers,{src:plan.front,y:plan.frontDepth}];
   const cuts=new Map();
   const fires=list.map(([slot,x,y,w,h,base,wide=0,cold=false])=>{
@@ -94,7 +138,7 @@ export function roomFlames(plan){
     const r=Math.max(15,w*.72,h*.95);
     const fire={slot,x,y,w,h,depth,wide,cold,phase:(slot*.618034)%1,
       patch:[slot%10*96,Math.floor(slot/10)*96,96,96,x-r,y-h*.43-r,2*r,2*r]};
-    if(layer&&!asia){
+    if(layer&&!asia&&!west){
       if(!cuts.has(layer.src))cuts.set(layer.src,[]);
       cuts.get(layer.src).push(fire);
     }
@@ -129,7 +173,13 @@ export function roomFlames(plan){
   };
   return {
     patchSrc:atlas?.src,
-    backdrop(ctx,box,sheet){
+    backdrop(ctx,box,sheet,patches){
+      if(west){
+        const [w,h,anchor]=atlas.tile,dx=box.w/atlas.w,dy=box.h/atlas.h;
+        atlas.centres.forEach(([x,y],i)=>ctx.drawImage(patches,i*w,0,w,h,
+          box.ox+(x-w/2)*dx,box.oy+(y-anchor)*dy,w*dx,h*dy));
+        return;
+      }
       if(asia)return;
       ctx.save();
       ctx.setTransform(box.w/width,0,0,box.h/height,box.ox,box.oy);
@@ -202,10 +252,10 @@ export function roomFlames(plan){
           // Halo and flame share a padded cell, registered at row 77.
           // Both strips use square cells. Fill a hearth with independent
           // tongues, preserving the rim anchor and the arch of the opening.
-          if(patches)patch(slot,0);
+          if(patches&&!west)patch(slot,0);
           const hearth=key==='krata'&&slot<=2;
           const count=hearth?(w>30?5:3):1;
-          if(hearth&&!asia){
+          if(hearth&&!asia&&!west){
             ctx.save();
             ctx.beginPath();
             ctx.ellipse(cx,cy,w*sx/2,h*sy,0,Math.PI,2*Math.PI);
@@ -218,14 +268,14 @@ export function roomFlames(plan){
             const frame=Math.floor(phase*8)&7;
             const x=cx+offset*w*sx/count;
             const width=cold?size*.72:size;
-            ctx.drawImage(cold?patches:sheet,frame*120,cold?64:576+wide*120,120,120,
+            ctx.drawImage(cold?patches:sheet,frame*120,cold?(west?atlas.tile[1]*2:64):576+wide*120,120,120,
               x-width/2,cy-size*77/120,width,size);
           }
           if(hearth){
-            if(!asia)ctx.restore();
+            if(!asia&&!west)ctx.restore();
             if(patches)patch(slot,1);
           }
-          else if(asia&&(key==='canteen'||(key==='dab'&&slot>0)))patch(slot,1);
+          else if(west||(asia&&(key==='canteen'||(key==='dab'&&slot>0))))patch(slot,1);
           else if(h>=15){
             const rise=tick%1;
             ctx.globalAlpha=.84*Math.sin(Math.PI*rise);

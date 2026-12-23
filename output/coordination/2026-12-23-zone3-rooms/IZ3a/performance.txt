@@ -1,0 +1,6 @@
+room samples/variant base(mean median p95) preview(mean median p95) deltaMean deltaMedian rAFbaseMedian rAFpreviewMedian
+sala 290 1.410 0.300 3.800 1.540 0.700 3.000 0.13 0.4 33.3 33.3
+krata 290 1.229 0.300 3.100 1.366 0.600 2.900 0.137 0.3 33.25 33.3
+tarang 290 1.149 0.300 2.800 1.334 0.600 2.800 0.184 0.3 16.7 33.3
+ngiw 290 1.125 0.300 2.500 1.200 0.600 2.600 0.075 0.3 16.7 33.3
+lokan 290 1.117 0.300 3.000 1.339 0.500 2.700 0.222 0.2 16.8 33.3

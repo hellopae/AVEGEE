@@ -1,0 +1,50 @@
+  lokan:{
+    image:'img/rooms-wide/west-lokan-ice-v2.webp', bounds:[0,0,1000,535], foot:[5,2],
+    frontVersion:1,layers:['bracket','supply','ice-5','ice-4','ice-3','ice-2','ice-1','barrel','spears','corner','east-corner','posts','cups','wolves','lamps'],
+    fades:{'ice-5':'tall','ice-4':'tall','ice-3':'tall',spears:'tall',corner:'tall','east-corner':'tall',posts:'tall',cups:'tall',wolves:'tall'},
+    sloped:['ice-5','ice-4','ice-3','ice-2','ice-1'],
+    floors:[
+      floor('terrace',[[21,347],[128,264],[215,228],[790,228],[991,340],[970,396],
+        [907,436],[724,495],[278,495],[113,449],[36,400]]),
+      floor('steps',[[437,448],[563,448],[573,539],[427,539]]),
+    ],
+    rails:[
+      rail('left-wall',[[23,344],[132,280],[218,252],[281,246]],48),
+      rail('right-wall',[[728,246],[792,257],[865,281],[969,342]],48),
+      rail('rear',[[268,247],[333,246],[346,252],[651,252],[666,246],[732,247]],12),
+      rail('left',[[39,408],[150,461],[239,487],[331,491],[395,485]],49),
+      rail('right',[[605,485],[669,491],[761,487],[850,461],[961,408]],49),
+      rail('step-left',[[428,539],[439,489]],42),rail('step-right',[[561,489],[572,539]],42),
+    ],
+    posts:[
+      // Low engraved step up to the weights. Only their wooden feet are solid.
+      block('ice-1',18,[[686,350],[700,348],[703,354],[688,358]]),
+      block('ice-2',25,[[707,347],[724,344],[731,352],[711,357]]),
+      block('ice-3',34,[[735,341],[762,340],[770,351],[743,356]]),
+      block('ice-4',50,[[770,333],[811,328],[823,350],[781,355]]),
+      block('ice-5',71,[[820,323],[875,313],[894,344],[841,352],[820,335]]),
+      box('bracket',52,854,285,896,307),box('supply',56,889,288,914,309),
+      box('barrel',30,924,390,958,405),
+      block('snow-left',31,[[373,502],[438,502],[426,539],[373,539]]),
+      block('snow-right',31,[[627,502],[562,502],[574,539],[627,539]]),
+      box('corner',71,36,393,84,425),box('east-corner',71,925,434,991,471),
+      box('spears',62,84,403,112,438),box('east-rack',62,889,411,921,436),
+      ...[0,1].flatMap(i=>{
+        const x=v=>i?1000-v:v;
+        return [
+          box('sconce-'+i,63,x(204),238,x(256),259),
+          box('tub-'+i,32,x(263),239,x(284),257),
+          box('gate-'+i,64,x(0),296,x(85),318),
+          box('post-'+i,52,x(85),271,x(116),303),
+          box('stock-'+i,32,x(118),272,x(158),292),
+          box('side-'+i,87,x(0),328,x(45),417),
+          box('corner-post-'+i,59,x(113),432,x(149),465),
+          box(i?'right-post':'posts',67,x(220),471,x(252),498),
+          box('end-'+i,53,x(313),479,x(329),506),
+          box(i?'right-cup':'cups',80,x(336),472,x(385),507),
+          box(i?'right-wolf':'wolves',135,x(383),472,x(438),512),
+          box(i?'right-lamp':'lamps',36,x(438),469,x(462),485),
+        ];
+      }),
+    ],
+  },

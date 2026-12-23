@@ -1,0 +1,19 @@
+{'image': 'img/rooms-wide/west-krata.webp', 'cover': True, 'crop': None, 'mirror': False, 'bright': 1, 'light': None, 'me': [0.5, 0.88], 'crew': [0.28, 0.74], 'souls': [[0.4, 0.49], [0.5, 0.49], [0.6, 0.49]], 'act': [0.5, 0.54], 'training': False, 'actions': [[0.5, 0.3], [0.64, 0.3]], 'exit': {'x': 0.5, 'y': 0.96, 'reach': 0.05}, 'walk': [{'poly': [[0.17, 0.51], [0.71, 0.51], [0.71, 0.69], [0.8, 0.69], [0.8, 0.81], [0.68, 0.81], [0.68, 0.83], [0.59, 0.83], [0.59, 1], [0.41, 1], [0.41, 0.83], [0.23, 0.83], [0.17, 0.72]]}]} ['img/rooms-wide/west-krata-crates-v1.webp', 'img/rooms-wide/west-krata-beam-v1.webp', 'img/rooms-wide/west-krata-forge-v1.webp', 'img/rooms-wide/west-krata-posts-v1.webp', 'img/rooms-wide/west-krata-entry-0-v1.webp']
+old 112390 new 199162 lost 6389
+me [0.5, 0.88] True
+act [0.5, 0.54] True
+crew [0.28, 0.74] True
+exit [0.5, 0.96] True
+0 [0.4, 0.49] True
+1 [0.5, 0.49] True
+2 [0.6, 0.49] True
+far 686 346 315
+far 715 317 297
+far 871 288 385
+far 849 337 391
+no floor 907
+[[121, 448], [185, 478], [267, 474], [309, 469], [340, 469], [378, 469], [405, 478], [601, 478], [652, 469], [805, 478], [686, 315], [715, 297], [738, 297], [785, 302], [871, 385], [849, 391]]
+krata
+forge 0 131 [(823, 301), (824, 301), (825, 301), (823, 302)]
+forge 0.5 118 [(823, 301), (824, 301), (825, 301), (823, 302)]
+forge 0.999 116 [(823, 301), (824, 301), (823, 302), (824, 302)]

@@ -1,0 +1,16 @@
+(node:29358) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ IZ3a tarang requires an explicit preview on the correct painting (12.547246ms)
+✔ IZ3a tarang connected floor and clearance around the projected bases (1925.111228ms)
+ℹ 112390 legacy, 132025 preview
+✔ IZ3a tarang steps reach bases, stations, keeper, spirits and exit (18.678642ms)
+✔ IZ3a tarang original cut colors, open gaps and no opaque scenery under foreground feet (2752.047066ms)
+✔ IZ3a tarang keeps both members of an escort on the floor from all three cells (22.049088ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6620.789664

@@ -1,0 +1,94 @@
+Wed Dec 23 12:16:35 +07 2026
+sala
+(node:46116) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+before ['west', None, 1000]
+after ['west', 'west', 1000]
+light ['west', 'west', 1000]
+ pixels 0 None commands 54 54 True
+?blockout=0 pixels 0 None commands 54 54 True
+?blockout=1&light=0&empty pixels 0 None commands 2 38 False
+sala 24 stops 1037 steps
+reduced motion diff bbox None
+active motion diff bbox (0, 0, 2000, 1070)
+runtime reads 0
+sala [True, 3]
+reduced motion diff bbox None
+occupied runtime reads 0
+Wed Dec 23 12:17:37 +07 2026
+krata
+(node:46610) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+before ['west', None, 1000]
+after ['west', 'west', 1000]
+light ['west', 'west', 1000]
+ pixels 0 None commands 54 54 True
+?blockout=0 pixels 0 None commands 54 54 True
+?blockout=1&light=0&empty pixels 0 None commands 2 47 False
+krata 25 stops 1064 steps
+reduced motion diff bbox None
+active motion diff bbox (0, 0, 2000, 1070)
+runtime reads 0
+forge [785.5, 302.5]
+forge [785.5, 357.5]
+krata [True, 3]
+reduced motion diff bbox None
+occupied runtime reads 0
+Wed Dec 23 12:18:38 +07 2026
+tarang
+(node:47299) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+before ['west', None, 1000]
+after ['west', 'west', 1000]
+light ['west', 'west', 1000]
+ pixels 0 None commands 70 70 True
+?blockout=0 pixels 0 None commands 70 70 True
+?blockout=1&light=0&empty pixels 0 None commands 2 60 False
+tarang 23 stops 1086 steps
+reduced motion diff bbox None
+active motion diff bbox (0, 0, 2000, 1070)
+runtime reads 0
+tarang [True, 3]
+reduced motion diff bbox None
+occupied runtime reads 0
+Wed Dec 23 12:19:36 +07 2026
+ngiw
+(node:47900) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+before ['west', None, 1000]
+after ['west', 'west', 1000]
+light ['west', 'west', 1000]
+ pixels 0 None commands 69 69 True
+?blockout=0 pixels 0 None commands 69 69 True
+?blockout=1&light=0&empty pixels 0 None commands 2 48 False
+ngiw 25 stops 1286 steps
+reduced motion diff bbox None
+active motion diff bbox (0, 0, 2000, 1070)
+runtime reads 0
+ngiw [True, 3]
+reduced motion diff bbox None
+occupied runtime reads 0
+Wed Dec 23 12:20:35 +07 2026
+lokan
+(node:48393) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+before ['west', None, 1000]
+after ['west', 'west', 1000]
+light ['west', 'west', 1000]
+ pixels 0 None commands 54 54 True
+?blockout=0 pixels 0 None commands 54 54 True
+?blockout=1&light=0&empty pixels 0 None commands 2 47 False
+lokan 29 stops 1288 steps
+reduced motion diff bbox None
+active motion diff bbox (0, 7, 2000, 1070)
+runtime reads 0
+lokan [True, 3]
+reduced motion diff bbox None
+occupied runtime reads 0
+Thai and Asia baked rooms intact. Import map only: 8 URLs, including both room.js entries.
+sala 15 poses 24 stops 1037 steps old 149186 new 212264 lost 5194
+krata 17 poses 25 stops 1064 steps old 112390 new 204635 lost 6389
+tarang 15 poses 23 stops 1086 steps old 112390 new 131948 lost 13770
+ngiw 17 poses 25 stops 1286 steps old 112390 new 147475 lost 9079
+lokan 20 poses 29 stops 1288 steps old 112390 new 167053 lost 5607
+Wed Dec 23 12:22:05 +07 2026

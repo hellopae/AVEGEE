@@ -105,6 +105,18 @@ const flick = (t, i, k) => 0.5 + 0.5 * Math.sin(t / (170 + k * 37) + i * 2.3 + k
 // ภาพ fx เป็นพื้นดำ RGB → วาดแบบ 'lighter' (บวกแสง) พื้นดำจึงหายไปเอง · ไม่มี ctx.filter · ไม่สร้างของใหม่ทุกเฟรม
 const FX = {};
 const fxImg = (name, rawFire = false) => {
+  // West uses a transparent actor surface. Its additive sprites need
+  // their black backing removed offline, even when motion is reduced.
+  if (rawFire === 'west') {
+    const key = name.replace('fx-fire-', 'west-krata-');
+    if (!FX[key] && typeof Image !== 'undefined') {
+      const im = new Image();
+      im.src = `img/rooms-wide/${key}-v1.webp`;
+      FX[key] = im;
+    }
+    const im = FX[key];
+    return im?.complete && im.naturalWidth ? im : null;
+  }
   if (!FX[name] && typeof Image !== 'undefined') { const im = new Image(); im.src = `img/fx/${name}.webp`; FX[name] = im; }
   const im = FX[name];
   if (!im?.complete || !im.naturalWidth) return null;

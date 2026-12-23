@@ -1,0 +1,17 @@
+(node:45397) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:45399) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{'image': 'img/rooms-wide/west-ngiw.webp', 'cover': True, 'crop': None, 'mirror': False, 'bright': 1, 'light': None, 'me': [0.5, 0.88], 'crew': [0.28, 0.74], 'souls': [[0.4, 0.49], [0.5, 0.49], [0.6, 0.49]], 'act': [0.5, 0.62], 'training': False, 'actions': [[0.5, 
+old 112390 new 147475 lost 9079
+me [0.5, 0.88] True
+act [0.5, 0.62] True
+crew [0.28, 0.74] True
+exit [0.5, 0.96] True
+0 [0.4, 0.49] True
+1 [0.5, 0.49] True
+2 [0.6, 0.49] True
+[[75, 360], [128, 372], [173, 372], [219, 443], [278, 447], [310, 468], [348, 465], [378, 460], [602, 460], [644, 465], [680, 382], [707, 365], [741, 411], [770, 359], [833, 345], [860, 401], [926, 369]]
+ngiw
+(node:45402) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)

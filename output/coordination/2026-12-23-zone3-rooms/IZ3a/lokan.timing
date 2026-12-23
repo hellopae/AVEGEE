@@ -1,0 +1,5 @@
+['ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)', 2880, 1800, 4]
+lokan base 145 draw median mean p95 max 0.30000001192092896 1.6737931028522295 3.699999988079071 63.80000001192093 rAF median p95 late/145 33.30000000000018 49.900000000000546 113
+['ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)', 2880, 1800, 5]
+lokan preview 145 draw median mean p95 max 0.9000000059604645 1.7399999997739135 3.8999999910593033 36.400000005960464 rAF median p95 late/145 33.399999999999636 50 145
+delta mean 0.06620689692168402
