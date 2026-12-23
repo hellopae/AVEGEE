@@ -2,10 +2,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame } from '../src/game.js';
-import { syncSceneZone, CHALLENGE_STORY_KEY, challengeKeyOf } from '../src/data.js';
+import { syncSceneZone, CHALLENGE_STORY_KEY, challengeKeyOf, FRONTIER } from '../src/data.js';
 import { queueBossJustice, bossJusticeCase, ARENA_STORIES } from '../src/boss-justice.js';
 import { beginDungeon, dungeonStatus } from '../src/zone-travel.js';
 import { routeMerchant } from '../src/route-merchant.js';
+import { existsSync } from 'node:fs';
+import { storyOf, storyTalkLines } from '../src/story.js';
+import { NOTICES } from '../src/z1-events.js';
+import { GATE } from '../src/z2-gate.js';
+import { YOMATHAT } from '../src/z1-yomathat.js';
+import { speakerName } from '../src/talk-box.js';
+import { MERCHANT_STORIES } from '../src/e1-content.js';
+import { zoneIntroduction } from '../src/zone-introductions.js';
+import { BOSS_ULTIMATE } from '../src/data.js';
+import { BOSS_ULTIMATE_VOICE, ESCORT_MOVE_VOICE } from '../src/boss-skills-data.js';
+import { t, setLang } from '../src/i18n.js';
+import { dungeonPoint } from '../src/dungeon-view.js';
 
 globalThis.Image ??= class {};
 globalThis.document ??= { documentElement:{} };
@@ -75,4 +87,116 @@ test('EV14b beaten once, Tanthasura is gone from the arena - also in a save that
 test('EV9b the hell merchant of border 1-2 waits on the road just before the turn to the arena; the other borders are where they were', () => {
   assert.deepEqual(routeMerchant('th:asia'), [.551, .336]);
   assert.deepEqual(routeMerchant('asia:west'), [.48, .74]);
+});
+
+// ---------------------------------------------------------------- the whole chain, in the owner's order
+globalThis.Image = class { set src(v) {} };
+const drain = g => { const seen = []; for (let i = 0; i < 20 && g.storyQueue.length; i++) { seen.push(g.storyQueue[0].key); g.completeStory(); } return seen; };
+function winFight(g) {
+  for (let i = 0; i < 400 && g.battle && !g.battle.over; i++) {
+    const b = g.battle; b.youHp = b.youMax;
+    if (b.pendingWave) { assert.equal(g.zoneEventRestReady(), false, 'no halfway stop'); assert.equal(g.advanceZoneEventWave(), true); continue; }
+    for (const f of b.foes) f.atk = [0, 0];
+    const f = b.foes.find(f => f.hp > 0); f.hp = 1; g.selectFoe(f.id); g.battleAct('atk'); g.finishBattleCommand();
+  }
+  assert.equal(g.battle?.over, 'win');
+}
+/** the invitation at the harbor done, Yama and Yomathat on the road to the eastern land */
+function onTheRoad() {
+  const g = quiet(createGame()); g.snapshot();
+  g.zoneEvents.th = { prisonBreak:'cleared', devaTest:'cleared', frontierBreach:'cleared', sitaHanuman:'cleared', khunPhaen:'cleared', thBorderBoss:'cleared' };
+  g.bossCleared.th = true; g.zoneCases.th = 15; g.hpMax = g.hp = 500;
+  g.queueStory('boss-guide-th-praise'); drain(g); g.inviteBossGuide(); drain(g); g.notices = [];
+  g.player.x = FRONTIER.x; g.player.y = FRONTIER.y; assert.equal(g.beginBorderDungeon('asia'), true);
+  return g;
+}
+
+test('the chain: meeting Tanthasura -> ten waves (a loss and a win) -> gone from the arena -> the cave -> the gate -> Guan Yu -> the gift -> Zone 2', () => {
+  let g = onTheRoad();
+  const chain = [];
+  // meeting: he is there, the two of them talk
+  assert.equal(g.challengeUnlocked(), true); assert.equal(g.bossGuideFollowing(), true); chain.push('meet');
+  // a lost bout first: he stays, the progress is kept
+  assert.ok(g.startChallenge());
+  for (let i = 0; i < 400 && g.challenge.th.checkpoint < 5; i++) {
+    const b = g.battle; b.youHp = b.youMax;
+    if (b.pendingWave) { g.advanceZoneEventWave(); continue; }
+    for (const f of b.foes) f.atk = [0, 0];
+    const f = b.foes.find(f => f.hp > 0); f.hp = 1; g.selectFoe(f.id); g.battleAct('atk'); g.finishBattleCommand();
+  }
+  assert.equal(g.advanceZoneEventWave(), true, 'wave 6 follows wave 5 with no page');
+  // a save made now (the old halfway page was here) starts again at wave 6
+  const again = reload(g); assert.equal(again.battle, null); assert.equal(again.challengeStartWave('th'), 6); assert.equal(again.challengeUnlocked('th'), true);
+  g.battle.over = 'lose'; g.endBattle(); g.pendingRecovery = null; g.hp = g.hpMax;
+  assert.equal(g.challengeUnlocked(), true, 'after a lost bout he is still in the arena'); chain.push('lose');
+  g.startChallenge(); winFight(g); g.endBattle(); chain.push('win');
+  assert.deepEqual(drain(g).filter(k => k.startsWith('weapon-')), ['weapon-fang']);
+  assert.equal(bossJusticeCase(g), null, 'no court'); assert.equal(g.challengeUnlocked(), false, 'he has left the arena');
+  // the cave
+  g.pendingReward = null;
+  assert.equal(g.caveSceneDue(2), true); g.queueNotice(YOMATHAT.caveNotice); g.ackNotice(YOMATHAT.caveNotice);
+  assert.deepEqual(drain(g), [YOMATHAT.fatherStory]); chain.push('cave');
+  // the gate
+  assert.equal(g.gateFightDue(), true); g.queueNotice(GATE.arriveNotice); g.ackNotice(GATE.arriveNotice);
+  assert.deepEqual(drain(g), ['z2-guanyu-open']); chain.push('gate');
+  assert.ok(g.startGateFight()); winFight(g); g.endBattle(); assert.deepEqual(drain(g).filter(k => k.startsWith('z2-guanyu')), ['z2-guanyu-win']); chain.push('guanyu');
+  g.pendingReward = null;
+  assert.equal(g.farewellBossGuide(), true); assert.ok(drain(g).includes(GATE.giftStory)); chain.push('gift');
+  const a = g.zoneTravel.active, r = dungeonStatus(g).route; a.checkpoint = r.checkpoints.length; a.cleared = r.checkpoints.map(c => c.id); const e = dungeonPoint(1, r.id); a.position = { x:e[0], y:e[1] };
+  assert.equal(g.moveZone('asia'), true); assert.equal(g.zone, 'asia'); chain.push('zone2');
+  assert.deepEqual(chain, ['meet', 'lose', 'win', 'cave', 'gate', 'guanyu', 'gift', 'zone2']);
+  assert.equal(reload(g).bossJustice?.active || null, null);
+});
+
+// ---------------------------------------------------------------- the owner's words
+test('the owner\'s words, letter for letter', () => {
+  setLang('th');
+  assert.equal(t('challenge.th.talk'), 'อ้าว.. ยมทัตเจ้าเองเหรอ มาส่งน้องชายสินะ');
+  assert.equal(t('challenge.th.invite'), 'ข้าว่างอยู่พอดี ถ้าพวกเจ้าอยากประลองอีกครั้งก็เข้ามาได้เลย');
+  assert.equal(t('challenge.later'), 'ไว้คราวหน้า'); assert.equal(t('challenge.start'), 'เริ่มประลอง');
+  assert.equal(t('weapon.cutscene.title'), 'อาวุธใหม่');
+  assert.equal(t('challenge.th.win'), 'ฮ่าฮ่า.. ข้าแพ้อีกแล้ว ข้ายอมรับว่าสู้ไม่ได้จริงๆ ส่วนนี้เป็นของขวัญที่ให้ข้าได้ลองแก้มืออีกครั้ง');
+  const line = (key, i) => storyOf(key).pages[i].line.split('\n');
+  assert.deepEqual(line(YOMATHAT.fatherStory, 0).slice(0, 2), [
+    'บรรยาย: ลึกเข้าไปในถ้ำ แสงคบไฟสีส้มส่องให้เห็นกรงเหล็กสนิมที่ตั้งอยู่กลางลานหิน ทัณฑสูรนั่งขัดสมาธิอยู่ข้างใน รอยช้ำเรียงบนไหล่และแขน เขาไม่เงยหน้าเมื่อเห็นยามาและยมทัต',
+    'ทัณฑสูร: "พวกเจ้าอีกแล้วเหรอ.. ไปซะ นี่ไม่ใช่เรื่องของพวกเจ้า"']);
+  assert.deepEqual(line(YOMATHAT.fatherStory, 1), [
+    'ทัณฑบดี: "ผู้ที่ถือบัญชีแห่งสุวรรณภูมิ ข้าไม่ได้ขวางทางท่าน นี่เป็นเรื่องในบ้านของข้า พวกเจ้าไม่เกี่ยว"',
+    'ทัณฑบดี: "ข้าแค่ลงโทษ ที่มันทำงานที่ข้าสั่งไม่สำเร็จเท่านั้น"',
+    'ยมบาทน้อย: "แต่ว่า.."',
+    'ทัณฑบดี: "ที่นี่ ไม่ใช่ดินแดนสุวรรณภูมิ เจ้าไม่มีอำนาจที่นี่ พวกเจ้าจงไปซะ"']);
+  assert.equal(NOTICES[GATE.arriveNotice].text, 'ประตูบูรพามีผู้เฝ้าอยู่ เขายืนหันหน้าเข้าหาท่านและไม่ขยับหลบ ยมทัตกระซิบว่าเขาไม่ฟังคำของใครทั้งนั้น ยึดมั่นแค่หน้าที่ของตนเอง');
+  assert.deepEqual(line('z2-guanyu-open', 0).slice(1), [
+    'กวนอู: "ผู้มาจากดินแดนสุวรรณภูมิ ข้าชื่อกวนอู ข้าเฝ้าประตูบูรพานี้ ผู้ใดจะผ่าน ต้องผ่านข้าก่อน"',
+    'ยมทัต: "ท่านกวนอู ข้าขออนุญาตพาน้องชายผ่านไปได้ไหม"',
+    'กวนอู: "ท่านยมทัต ข้าให้เกียรติท่าน แต่ข้าต้องทำตามหน้าที่ของข้า"']);
+  assert.equal(line('z2-guanyu-open', 1)[0], 'กวนอู: "ข้ายังไม่เชื่อใจใครทั้งนั้น จงแสดงให้ข้าเห็นความแน่วแน่ของท่าน"');
+  assert.equal(line('z2-guanyu-open', 1)[2], 'กวนอู: "ข้าจะตัดสินเองว่าท่านมีเจตนาร้ายหรือไม่"');
+  assert.equal(line('z2-guanyu-win', 0)[1], 'กวนอู: "โอเค.. ข้าเห็นแล้ว ท่านไม่มีเจตนาร้ายด้วยซ้ำแม้ตอนข้าฟันแรงที่สุด ข้าแพ้แล้ว ข้ายอมรับท่าน"');
+  assert.deepEqual(line('z2-guanyu-win', 1).slice(0, 2), [
+    'กวนอู: "ท่านผ่านเข้าไปได้ ข้าจะเฝ้าประตูบูรพาตามหน้าที่ต่อไป ท่านจะเรียกข้าเมื่อใด ข้าจะมา สู้เพื่อท่านเสมอ"', 'ยมบาทน้อย: "ขอบคุณมากครับ"']);
+  assert.equal(line(GATE.giftStory, 0)[1], 'ยมทัต: "ชุดบูรพาของน้อง พี่เตรียมไว้ตั้งแต่ก่อนออกเดินทาง กับเงินแปดร้อยเบี้ย ที่นั่นไม่มีใครรู้จักน้อง น้องต้องซื้อทุกอย่างด้วยมือตัวเอง"');
+  assert.deepEqual(line(GATE.giftStory, 2).slice(1, 3), [
+    'ยมทัต: "อันนี้เปลวไฟของพี่ ถ้าน้องจุดตะเกียงนี้แล้วเรียกพี่ พี่จะมา ไม่ว่าน้องจะอยู่ที่ใดของเมืองนรก"',
+    'ยมทัต: "พี่มาส่งเจ้าได้เพียงเท่านี้หละ ข้ามีงานที่ต้องไปทำต่อ"']);
+  assert.equal(zoneIntroduction('asia').guidance, 'ข้ายินดีต้อนรับยมบาทน้อยจากสุวรรณภูมิ ข้าจะช่วยให้คำแนะนำท่านพิจารณาคดีของบูรพา จัดสถานีและทีมยมทูตให้พร้อม แล้วเริ่มงานได้เลย');
+  assert.equal(MERCHANT_STORIES.asia.split('\n')[0], 'พ่อค้า: "ท่านยมบาทน้อย! ข้ามาแล้ว!"');
+  setLang('en');
+  for (const key of [YOMATHAT.fatherStory, 'z2-guanyu-open', 'z2-guanyu-win', GATE.giftStory])
+    for (const page of storyOf(key).pages) assert.doesNotMatch(page.title + page.line, /[\u0E00-\u0E7F]/, `${key} has English`);
+  setLang('th');
+});
+
+test('ZB4a: a name plate carries the name only', () => {
+  assert.equal(speakerName('(เสียงนอกจอ ก่อนเห็นตัว) พ่อค้า'), 'พ่อค้า');
+  assert.equal(speakerName('พ่อค้า (หอบ)'), 'พ่อค้า');
+  assert.equal(speakerName('Van Helsing (low, to Yama)'), 'Van Helsing');
+  assert.equal(speakerName('จดหมาย (โกคุ)'), 'จดหมาย (โกคุ)', 'whose letter it is belongs to the name');
+  assert.equal(speakerName('ยมบาทน้อย'), 'ยมบาทน้อย'); assert.equal(speakerName(undefined), '');
+});
+
+test('the old-style ultimate cards and Yomathat\'s card have a recording that exists in both languages', () => {
+  const ids = [...Object.values(BOSS_ULTIMATE).map(m => BOSS_ULTIMATE_VOICE[m.name]), ESCORT_MOVE_VOICE];
+  assert.equal(ids.length, 5);
+  for (const id of ids) for (const lang of ['th', 'en']) assert.ok(id && existsSync(`audio/voice/skill-${lang}-${id}.mp3`), `${lang} ${id}`);
 });
