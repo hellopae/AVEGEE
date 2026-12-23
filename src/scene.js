@@ -25,7 +25,7 @@ import { TOWN_DAIS, TOWN_PROP_SITES } from './town-layout.js?v=k1d';
 import { DAIS_GEOMETRY, daisWorldPoint, daisFloorAt } from './town-dais-geometry.js';
 import { drawTownTerrain, townTerrainImage } from './town-terrain.js?v=k1d';
 import { drawTownFlow } from './town-flow.js?v=n4';
-import { drawTownFluidFx, townFluidFxClock } from './town-fluid-fx.js?v=v5fx';
+import { drawTownFluidFx, townFluidFxClock, townFluidOwnsFlow } from './town-fluid-fx.js?v=v5fx';
 import { boatLane, boatPatrolTarget, stepBoat, boatWake } from './ferry-geometry.js';   // E2: the closed-court boat drifts to and fro, with a wake
 import { HARBOUR_BELLS } from './boatman.js';
 import { mapDprCap } from './graphics-setting.js';   // GFX-1110
@@ -367,7 +367,12 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   drawMapAmbientSky(ctx, g.zone, ambientTime, SCENE.w, SCENE.h, !!reducedMotion?.matches || !!g.paused, town && (g.zone === 'west' || g.zone === 'cyberhell'));   // zone 3 / 4 town: nothing here; the snow / rain are laid over the sprites below, the fog banks are depth-sorted into the actor list
   const cloudMs=townFluidFxClock();   // CLOUDS-MIX: one clock (stops with pause) for the direct Codex layer, the shader's paint and the puffs
   if(town&&townTerrainImage()&&cloudsMode()==='mix')drawCodexClouds(ctx,cloudMs,{reduced});   // Codex's layers under the shader: it paints opaque over them inside its own mask, so nothing is doubled
+  // Cyberhell has only the shader layer (flowUrl is null). Clip this
+  // pass alone so clouds, the rain and flames keep their own depth.
+  const maskWater=layout?.clipWater&&!reduced&&weatherEnabled()&&townFluidOwnsFlow();
+  if(maskWater){ctx.save();layout.clipWater(ctx);}
   if(town&&townTerrainImage())drawTownFluidFx(ctx,t,{reduced,paused:!!g.paused});   // Z1-V5-FX: painted lava / river / fall / cloud-sea frames
+  if(maskWater)ctx.restore();
   if(town&&townTerrainImage()&&cloudsMode()==='overlay')drawCodexClouds(ctx,t,{reduced});   // ?clouds=codex: the 13 Nov comparison (over the shader clouds)
   if(town&&townTerrainImage())drawCodexPuffs(ctx,cloudMs,{reduced});
   if(town&&townTerrainImage()&&g.zone!=='th')drawZoneClouds(ctx,cloudMs,g.zone,{reduced,enabled:weatherEnabled()});   // FLUID-Z234: floating clouds of zones 2-4 on the ground layer (under every sprite)
@@ -559,17 +564,17 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   if(projection&&g.zone==='th')addGroundSpriteLayers(at,ctx,projection);
   else if(town&&g.zone==='th')addGroundSpriteLayers(at,ctx);   // Z1-V5-FX2: trees / beds / rocks / bridge rails painted out of the HD chunks, drawn again as sprites
   if(town&&g.zone==='west'&&weatherEnabled()&&!reduced&&!g.paused)addZ3FogLayers(at,ctx,view,ambientTime,SCENE,light?.fog);   // Z3-FOG: banks sorted with the sprites, so they veil whatever stands behind them
-  if(town&&g.zone==='cyberhell')addZ4PoleLayers(at,ctx,ambientTime,{reduced,enabled:weatherEnabled(),viewport:weatherViewport(ctx)});   // Z4-POLES
+  if(town&&g.zone==='cyberhell')addZ4PoleLayers(at,ctx,ambientTime,{reduced,enabled:weatherEnabled(),viewport:weatherViewport(ctx),projection});   // Z4-POLES
   // ความลึกของอาคารใช้ depthOf (ขอบหลังของแถบฐานที่วัดจากพิกเซลจริง) ไม่ใช่ def.by
   // เหตุผลเต็มอยู่ที่ depthOf ใน art.js — โดยย่อ: by คือขอบหน้าสุดของสไปรท์
   // ใช้เรียงแล้วคนที่ยืนบนลานหน้าอาคารจะถูกวาดก่อนอาคารเสมอ = หายไปทั้งตัว
-  // All three west scaffold sheets end on the lowered foot row. The
+  // The west and cyberhell scaffold sheets end on the lowered foot row. The
   // plot is open until construction finishes, including behind the crane.
-  const westView=g.zone==='west'&&projection;
-  const construction=westView?projectConstruction(westView):drawSheet;
-  for (const st of g.stations) at(st.build&&g.zone==='west'&&layout?.covers(st.def.bx,st.def.by)
+  const scaffoldView=(g.zone==='west'||g.zone==='cyberhell')&&projection;
+  const construction=scaffoldView?projectConstruction(scaffoldView):drawSheet;
+  for (const st of g.stations) at(st.build&&scaffoldView&&layout.covers(st.def.bx,st.def.by)
     ? st.def.by+CONSTRUCTION_DROP : depthOf(st.def), () =>
-    drawStation(ctx, g, st, t, reduced, hover === st.def.k, overlay, westView, construction));
+    drawStation(ctx, g, st, t, reduced, hover === st.def.k, overlay, scaffoldView, construction));
   at(depthOf(FRONTIER), () => drawMapBuilding(ctx, FRONTIER, t, false, hover === FRONTIER.k));
 
   // ---- คิววิญญาณ ยืนเรียงขึ้นสะพานมาที่แท่นพิพากษา ----
@@ -789,7 +794,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   if (g.lupinWorkerOn?.()) {
     const { x:lx, y:ly } = g.lupinWorkerPoint(), lh = 92 * CHAR_SCALE_MAP * 1.12;
     spot_(lx, ly, lh);
-    at(1e5 + ly, () => { ring(ctx, lx, ly, t, 28); shade(lx, ly, lh, c => drawStandee(c, 'char-worker-lupin', lx, ly, lh, t, '🧢', -1, false, 'cyberhell')); });
+    at(depth(lx,ly,1e5+ly), () => { ring(ctx, lx, ly, t, 28); shade(lx, ly, lh, c => drawStandee(c, 'char-worker-lupin', lx, ly, lh, t, '🧢', -1, false, 'cyberhell')); });
   }
   // T6/6 (Rae R2 B 6.6): Cerberus stands by the western gate once he has bowed - no talk (he does not speak), he is not the Guard
   if (g.zone === 'west' && g.cerberusGuarding?.()) {
@@ -828,7 +833,17 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   // ในโซน 4 ทัณฑ์กับพ่อค้ารออยู่หน้าตะรางจนกว่าจะชนะเทวดาผู้คุม
   const runningMerchant = merchantRunMotion(g);
   if (!g.zoneCaptivesFree()) {
-    at(350, () => {
+    if(layout?.captives){
+      const [[ax,ay],[bx,by]]=layout.captives;
+      for(const [x,y,key] of [[ax,ay,'crew-taan'],[bx,by,MERCHANT.img]])
+        at(depth(x,y),()=>clipActor(x,y,72*CHAR_SCALE_MAP,c=>mapStandee(c,key,x,y,72,t,'🔒')));
+      at(depth(ax,ay),()=>{
+        ctx.save();ctx.translate((ax+bx)/2-1002,ay-350);
+        drawCaptiveLightning(ctx,t);
+        tag(ctx,1002,256,t,['🔒 ช่วยทัณฑ์และพ่อค้า','#f7c371']);
+        ctx.restore();
+      });
+    }else at(350, () => {
       mapStandee(ctx, 'crew-taan', 966, 350, 72, t, '🔒');
       mapStandee(ctx, MERCHANT.img, 1038, 350, 72, t, '🔒');
       drawCaptiveLightning(ctx, t);
@@ -1164,7 +1179,7 @@ function stationFire(g, st) {
   return box && { box, level, seed:(st.def.bx + st.def.by) % 97 };
 }
 
-function drawStation(ctx, g, st, t, reduced, hovered, overlay, westView, drawConstruction) {
+function drawStation(ctx, g, st, t, reduced, hovered, overlay, scaffoldView, drawConstruction) {
   const d = st.def;
   if (st.build) {                                   // กำลังก่อสร้าง — นั่งร้าน + แถบเวลา
     const left = st.workerWork?st.workerWork.remaining:Math.max(0, st.build - Date.now());
@@ -1179,7 +1194,7 @@ function drawStation(ctx, g, st, t, reduced, hovered, overlay, westView, drawCon
     else if (im) {
       const bh = bw * im.naturalHeight / im.naturalWidth;
       ctx.drawImage(im, d.bx - bw / 2, d.by - bh, bw, bh);
-      if(westView)westView.sprite({x:d.bx-bw/2,y:d.by-bh,w:bw,h:bh},d.by+CONSTRUCTION_DROP,im);
+      if(scaffoldView)scaffoldView.sprite({x:d.bx-bw/2,y:d.by-bh,w:bw,h:bh},d.by+CONSTRUCTION_DROP,im);
     }
     else drawBuilding(ctx, d, t, UI_SCALE_MAP);
     // FB3-MP1 / MP8 (owner map2 map9 map11): the bar and its sign are about 40 % smaller (bar 72 x 7, sign 7) and sit just under the (lowered) scaffold

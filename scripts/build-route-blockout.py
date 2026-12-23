@@ -1,4 +1,4 @@
-"""Bake --route th:asia (default) or --route asia:west or --route west:cyberhell or --courtyard [asia|west|cyberhell] or --town [asia|west] or --rooms with Python 3, Pillow and Node. Run from the repo root."""
+"""Bake --route th:asia (default) or --route asia:west or --route west:cyberhell or --courtyard [asia|west|cyberhell] or --town [asia|west|cyberhell] or --rooms with Python 3, Pillow and Node. Run from the repo root."""
 import argparse
 import json
 import math
@@ -505,7 +505,7 @@ def room_walk(scene, walk):
 
 
 def owner_limit(scene):
-    # Preserve the owner's complete west mask outside surveyed flat plots.
+    # Preserve the owner's mask outside surveyed flat plots.
     # Intersect AFTER erosion: the mask describes feet, not the terrain.
     cell, cols, rows, runs = scene["owner"]
     pixels = b"".join(bytes([255*(i % 2)])*n for i, n in enumerate(runs))
@@ -514,6 +514,12 @@ def owner_limit(scene):
     draw = ImageDraw.Draw(mask)
     for rect in scene["paving"]:
         draw.rectangle(rect, 255)
+    # Bridge strips have priority over the coarse mask, in both directions.
+    # They still intersect the physical curbs and posts during floor_bands.
+    for rect, strips in scene.get("decks", []):
+        draw.rectangle(rect, 0)
+        for strip in strips:
+            draw.line(strip, 255)
     return mask
 
 
@@ -719,22 +725,42 @@ def bake_town(zone):
     # the already composited (lit, moving) ground. Work in bounded row bands.
     scene = json.loads(subprocess.check_output(["node", "--input-type=module", "-e", """
         import {town,townMesh} from './src/route-blockout/town""" + suffix + """.js';
-        import {BRIDGE_RAILS} from './src/town-bridge-rails.js';
+        import {BRIDGE_RAILS,bridgeSurface} from './src/town-bridge-rails.js';
+        const zone='""" + zone + """', decks=[];
+        for(const {rect} of town.decks??[]){
+            const [l,t,r,b]=rect, strips=[];
+            for(let x=l;x<=r;x++){
+                let start;
+                for(let y=t;y<=b+1;y++){
+                    if(bridgeSurface(zone,x,y)===1)start??=y;
+                    else if(start!==undefined){strips.push([x,start,x,y-1]);start=undefined;}
+                }
+            }
+            decks.push([rect,strips]);
+        }
         let owner;
         if(town.paving){
-            const {TOWN_OWNER_WALK_RUNS}=await import('./src/town-owner-walkmask-west.js');
+            const {TOWN_OWNER_WALK_RUNS}=await import('./src/town-owner-walkmask-'+zone+'.js');
             const mask=await import('./src/town-walkmask.js');
             owner=[mask.TOWN_WALK_CELL,mask.TOWN_WALK_COLS,mask.TOWN_WALK_ROWS,TOWN_OWNER_WALK_RUNS];
         }
         const [,high,low,,cove]=BRIDGE_RAILS.asia;
-        console.log(JSON.stringify({...townMesh(),owner,paving:town.paving,bounds:town.bounds,foot:town.foot,
+        console.log(JSON.stringify({...townMesh(),owner,decks,paving:town.paving,bounds:town.bounds,foot:town.foot,
             caps:{'lava-high-near':high.cap,'lava-low-near':low.cap,'cove-near':cove.cap}}));
     """]))
     step, bands = floor_bands(scene)
     tiles = {}
-    cuts = []
+    cuts, waterline = [], []
     for obj in scene["solids"]:
         if obj.get("structureOnly"):
+            continue
+        if obj.get("waterline"):
+            count = len(obj["line"])-1 if "line" in obj else 1
+            waterline.extend(range(len(cuts), len(cuts)+count))
+        if "outline" in obj:
+            # A cut crystal cluster may have several disjoint spikes at
+            # one height. Project the actual front face, including notches.
+            cuts.append([obj["depth"], [[x, y-h] for x,y,h in obj["faces"][0]]])
             continue
         # A rail is a sequence of sloping quads. Posts use the projected
         # outline of the stacked diamond sections, not their bounding box.
@@ -749,7 +775,7 @@ def bake_town(zone):
                 cuts.extend(rail_quads(a, b, [[x,y-h] for x,y,h in points], profile))
         else:
             faces = obj["faces"]
-            if zone == "west":
+            if zone in ("west", "cyberhell"):
                 # mesh.loft emits the two end caps first, then FOUR
                 # side quads per interval. Recover every ring in order.
                 # Keep the earlier towns' shipped contours unchanged.
@@ -770,7 +796,8 @@ def bake_town(zone):
                    "export const bounds = " + json.dumps(scene["bounds"]) + ";\n" +
                    f"export const step = {step};\nexport const bands = [\n" +
                    "".join("  '" + band + "',\n" for band in bands) +
-                   "];\nexport const cuts = " + json.dumps(cuts,separators=(",",":")) + ";\n")
+                   "];\n" + ("export const waterline = " + json.dumps(waterline) + ";\n" if waterline else "") +
+                   "export const cuts = " + json.dumps(cuts,separators=(",",":")) + ";\n")
 
 
 if __name__ == "__main__":
@@ -778,7 +805,7 @@ if __name__ == "__main__":
     target = parser.add_mutually_exclusive_group()
     target.add_argument("--route", default="th:asia", choices=("th:asia", "asia:west", "west:cyberhell"))
     target.add_argument("--courtyard", nargs="?", const="th", choices=("th", "asia", "west", "cyberhell"))
-    target.add_argument("--town", nargs="?", const="th", choices=("th", "asia", "west"))
+    target.add_argument("--town", nargs="?", const="th", choices=("th", "asia", "west", "cyberhell"))
     target.add_argument("--rooms", action="store_true")
     args = parser.parse_args()
     if args.rooms:

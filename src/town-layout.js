@@ -408,6 +408,7 @@ export function applyTownZoneLayout(zone, table = TOWN_ZONE_LAYOUT, force = fals
   TOWN_RIVER_Y=L.riverY??BASE.riverY;
   for(const key of Object.keys(TOWN_CREW_STAGE))delete TOWN_CREW_STAGE[key];
   Object.assign(TOWN_CREW_STAGE,clone(L.crewStage||BASE.crewStage));
+  if(projection?.crewStage)Object.assign(TOWN_CREW_STAGE,clone(projection.crewStage));
   // Zone-specific homes keep NPC feet clear of the owner mask's cliff edge.
   for (const [key,home] of Object.entries(BASE.crew)) TOWN_CREW[key].splice(0,2,...(L.crew?.[key] || home));
   if(projection&&zone==='th'){
@@ -453,6 +454,8 @@ export function applyTownZoneLayout(zone, table = TOWN_ZONE_LAYOUT, force = fals
       interactionPads[interactionPads.indexOf(site)]={...site};
       Object.assign(site,pad);
     }
+  }
+  if(projection?.homes){
     for(const [key,home] of Object.entries(projection.homes))TOWN_CREW[key].splice(0,2,...home);
   }
   for (const fn of layoutListeners) fn(zone);

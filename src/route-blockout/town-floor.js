@@ -7,10 +7,10 @@ function floor(data,zone){
   const [left,top,right,bottom]=bounds;
   const covers=(x,y)=>x>=left&&x<right&&y>=top&&y<bottom;
 
-  // West now has several separate terraces per scanline. Decode its
-  // intervals once, to one bit per unit (1.17 MiB), so foothold probes
+  // West and Cyberhell have several terraces per scanline. Decode their
+  // intervals once, to one bit per unit, so foothold probes
   // don't rescan every interval to the left of the actor.
-  if(zone==='west'){
+  if(zone==='west'||zone==='cyberhell'){
     const stride=(right-left+31)>>>5;
     const bits=new Uint32Array(stride*(bottom-top));
     for(let i=0;i<bands.length;i++){
@@ -25,7 +25,7 @@ function floor(data,zone){
       }
     }
     const paved=(x,y)=>!!(bits[((y-top)|0)*stride+((x-left)>>>5)]&(1<<((x-left)&31)));
-    return {...data,covers,paved};
+    return {...data,central:data.central??covers,covers,paved};
   }
   const decoded=[];
   function paved(x,y){
@@ -50,7 +50,7 @@ if(townPreview)towns.set('th',home);
 export const townFor=zone=>towns.get(zone);
 
 // Load both halves together. A fast crossing can have two towns in flight.
-// West is entry-only: a speculative request must not fetch its tables.
+// West and Cyberhell load their tables only on actual entry.
 const pending=new Map();
 export function prepareTown(zone,entering=false){
   if(mode!=='1'||towns.has(zone))return null;
@@ -58,6 +58,7 @@ export function prepareTown(zone,entering=false){
   let modules;
   if(zone==='asia')modules=[import('./town-asia-baked.js'),import('./town-asia-bases.js')];
   else if(zone==='west'&&entering)modules=[import('./town-west-baked.js'),import('./town-west-bases.js')];
+  else if(zone==='cyberhell'&&entering)modules=[import('./town-cyberhell-baked.js'),import('./town-cyberhell-bases.js')];
   else return null;
   const ready=Promise.all(modules)
     .then(([data,sites])=>towns.set(zone,floor({...data,...sites},zone)),error=>{

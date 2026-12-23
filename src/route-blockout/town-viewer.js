@@ -10,7 +10,7 @@ export async function townViewer(zone='th'){
   await prepareTown(zone,true);
   const layout=townFor(zone);
   if(!layout)return null;
-  const {town,townMesh,townLevel}=await import(zone==='west'?'./town-west.js':zone==='asia'?'./town-asia.js':'./town.js');
+  const {town,townMesh,townLevel}=await import(zone==='cyberhell'?'./town-cyberhell.js':zone==='west'?'./town-west.js':zone==='asia'?'./town-asia.js':'./town.js');
   const {cuts}=layout;
   syncSceneZone(zone);
   const plans=STATIONS.map(d=>stationPlan(d,layout)).filter(Boolean);

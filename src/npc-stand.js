@@ -1,3 +1,4 @@
+import { townFor } from './route-blockout/town-floor.js';
 import { westRescuePending, westRescueActors } from './west-events.js';
 import { actorStanding } from './actor-recovery.js';
 import { devaMapActors, DEVA_MAP } from './deva-map.js';
@@ -28,7 +29,8 @@ export const waitingEvents = g => {
   if (g.zone === 'th' && g.devaTestStatus() === 'pending' && g.eventMapClosed?.['th:devaTest'])
     events.unshift({ k:'devaTest', foe:{ sp:'boss-tester-th' } });
   const dais = events.filter(ev => onDais(g, ev.k)), pier = events.filter(ev => !onDais(g, ev.k));
-  const spot = (ev, i) => onDais(g, ev.k)
+  const visitors=townFor(g.zone)?.visitors;
+  const spot = (ev, i) => visitors?.[i] ? {x:visitors[i][0],y:visitors[i][1]} : onDais(g, ev.k)
     ? { x:daisFoeSpot().x + i * 64, y:daisFoeSpot().y }           // two at once cannot happen (each of the three needs the one before cleared) - the offset only keeps them apart
     : { x:SPOTS.bossPier.x + (i % 3 - 1) * 86, y:SPOTS.bossPier.y - Math.floor(i / 3) * 80 };
   return events.map(ev => ({ key:ev.k, ...spot(ev, (onDais(g, ev.k) ? dais : pier).indexOf(ev)),
@@ -45,7 +47,7 @@ export function standPoints(g) {
     pts.push([c.x, c.y]);
   }
   if (g.zoneCaptivesFree()) pts.push([MERCHANT.x, MERCHANT.y]);
-  else pts.push([966, 350], [1038, 350]);        // ทัณฑ์กับพ่อค้าที่ถูกขังหน้าตะราง (โซน 4)
+  else pts.push(...(townFor(g.zone)?.captives??[[966, 350], [1038, 350]]));        // ทัณฑ์กับพ่อค้าที่ถูกขังหน้าตะราง (โซน 4)
   if (actorStanding(g.guard)) pts.push([g.guard.x, g.guard.y]);
   if (!g.bossWalk && !bossGuideDismissed(g) && !bossPierRetired(g) && (g.bossGuarding?.[g.zone] || g.bossCleared?.[g.zone] && (g.zone !== 'th' || bossGuideWaiting(g)))) pts.push([SPOTS.bossPier.x, SPOTS.bossPier.y]);
   for (const ev of waitingEvents(g)) pts.push([ev.x, ev.y]);

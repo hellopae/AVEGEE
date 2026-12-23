@@ -50,10 +50,11 @@ $('region').add(new Option('ลานประตูโซน 4','courtyard-cybe
 $('region').add(new Option('เมืองโซน 1','town'));
 $('region').add(new Option('เมืองโซน 2','town-asia'));
 $('region').add(new Option('เมืองโซน 3','town-west'));
+$('region').add(new Option('เมืองโซน 4','town-cyberhell'));
 for(const key of Object.keys(rooms))$('region').add(new Option('ห้อง · '+key,key));
 const room=Object.hasOwn(rooms,name)?rooms[name]:null;
 if(room)document.title=document.querySelector('h1').textContent='ห้อง '+name+' · โครง 3D';
-const cityZone=({town:'th','town-asia':'asia','town-west':'west'})[name];
+const cityZone=({town:'th','town-asia':'asia','town-west':'west','town-cyberhell':'cyberhell'})[name];
 let city=null;
 if(cityZone){
   const {townViewer}=await import('./src/route-blockout/town-viewer.js');
