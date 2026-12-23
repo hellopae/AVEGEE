@@ -27,10 +27,14 @@ export function unlock() {
   if (pendingBgm) bgm(pendingBgm);
 }
 
+// FB6 BA2: a whole sound can be booked ahead of time on the audio clock (sfx(name, lead) / playUltimate(k, lead)). The audio thread keeps that time even
+// while the page is busy drawing, so a blow sound is no longer as late as the frame that would have asked for it.
+let lead = 0;
+const leadOf = s => Number.isFinite(s) && s > 0 ? s : 0;
 /** เสียงพื้นฐานหนึ่งชั้น — ใช้ประกอบกันเป็นเสียงจริงข้างล่าง */
 function tone({ f = 220, f2, t = 0.18, type = 'sine', vol = 0.5, delay = 0, attack = 0.008 }) {
   if (!AC || !sfxEnabled() || AUDIO.sfx <= 0) return;
-  const t0 = AC.currentTime + delay;
+  const t0 = AC.currentTime + lead + delay;
   const o = AC.createOscillator(), g = AC.createGain();
   o.type = type;
   o.frequency.setValueAtTime(f, t0);
@@ -45,7 +49,7 @@ function tone({ f = 220, f2, t = 0.18, type = 'sine', vol = 0.5, delay = 0, atta
 /** เสียงซ่า — ใช้ทำเสียงฟาด เสียงตรา เสียงกระจกร้าว */
 function noise({ t = 0.12, vol = 0.4, hp = 800, delay = 0 }) {
   if (!AC || !sfxEnabled() || AUDIO.sfx <= 0) return;
-  const t0 = AC.currentTime + delay;
+  const t0 = AC.currentTime + lead + delay;
   const n = Math.floor(AC.sampleRate * t);
   const buf = AC.createBuffer(1, n, AC.sampleRate);
   const d = buf.getChannelData(0);
@@ -229,7 +233,8 @@ export const VOICE_RULES = Object.freeze({
   // FB5-BV1a (owner 20 Dec: "attack / hit voices are hardly heard"): was chance 1/3 + cooldown 4 s = about one shout per 3 rounds. Now most swings / blows shout, at most one per 1.8 s
   // FB5-SF1 (owner 21 Dec, "almost every time"): .7 -> .9. Real frontier fights at .7 gave about 55 % of Yama's blows a hurt shout (rolls failed, plus a shout still playing) - the voice was there but too easy to miss
   attack:{ delay:150, prio:1, chance:.9, cooldown:1800 }, hurt:{ delay:0, prio:1, chance:.9, cooldown:1800 },
-  win:{ delay:350, prio:2 }, lose:{ delay:500, prio:2 },
+  // FB6 BA1 (owner 23 Dec, a move name was cut by "เย้ ไปกันต่อ"): the closing lines wait for whatever is being said (queueVoice)
+  win:{ delay:350, prio:2, waits:true }, lose:{ delay:500, prio:2, waits:true },
   'verdict-punish':{ delay:120, prio:2 }, 'verdict-sawan':{ delay:120, prio:2 }, 'verdict-skip':{ delay:120, prio:2 }, 'verdict-hold':{ delay:120, prio:2 },
 });
 export const VOICE_GROUPS = Object.freeze({
@@ -271,7 +276,7 @@ const voicePlaying = el => {
   const limit = Number.isFinite(el.duration) && el.duration > 0 ? el.duration * 1000 + VOICE_STALE_MS : VOICE_STALE_UNKNOWN_MS;
   return !(el.__voiceAt && Date.now() - el.__voiceAt > limit);
 };
-const voiceBusy = () => !!voicePending || voicePlaying(voiceCur);
+const voiceBusy = () => !!voicePending || !!voiceQueue.length || voicePlaying(voiceCur);
 function voiceEl(url) {
   let el = voiceEls.get(url);
   if (!el) {
@@ -311,6 +316,7 @@ export function crewVoiceGroup(actor) {
   if (actor.summonKey) return HELPER_VOICE[actor.summonKey] || null;
   const kind = actor.kind || actor.k;
   if (kind === 'nira' || (kind === 'boon' && actor.homeZone === 'west')) return 'female';
+  if (kind === 'guard' && actor.homeZone === 'asia') return 'male';   // FB6 BA5: Guan Yu is a man, not a giant (owner 23 Dec)
   if (kind === 'taan' || kind === 'guard') return 'giant';
   // Dam in every branch, Sybil (the west's Kan) and the guests: Yomathat, Musashi, HOME-67
   if (kind === 'dam' || kind === 'guide' || (kind === 'kan' && actor.homeZone === 'west')) return 'male';
@@ -319,8 +325,8 @@ export function crewVoiceGroup(actor) {
 /** bosses who speak: by picture; the three who share the 'zone-boss' picture name (Yomathat, Lian Gang, Severin) by the move only they have. Beasts, robots and small demons keep their growls. */
 const FOE_VOICE = Object.freeze([
   ['female', /(^|\/)(boss-tester-west|col-s5)(\.|$)/],                                                        // Eirlin's test, Medusa (arena bout 5)
-  ['male', /(^|\/)(char-musashi-asia|boss-wukong-asia|boss-khunphaen-th|boss-frontier-west(-signal)?)(\.|$)/],   // ... Valdric
-  ['giant', /(^|\/)(boss-frontier-(th|asia)(-signal)?|boss-akura-asia|boss-hanuman-th|boss-guanyu-asia|boss-ryujin-asia)(\.|$)/],   // Tanthasura, Akura ...
+  ['male', /(^|\/)(char-musashi-asia|boss-wukong-asia|boss-khunphaen-th|boss-guanyu-asia|boss-frontier-west(-signal)?)(\.|$)/],   // ... Valdric
+  ['giant', /(^|\/)(boss-frontier-(th|asia)(-signal)?|boss-akura-asia|boss-hanuman-th|boss-ryujin-asia)(\.|$)/],   // Tanthasura, Akura ...
 ]);
 const SPEAKING_MOVES = new Set(['blazeBlade', 'sealedWeight', 'blueFlameClose']);
 export function foeVoiceGroup(foe, zone) {
@@ -358,7 +364,7 @@ export function playSkillVoice(id, lang = 'th') {
   const url = skillVoiceUrl(id, lang);
   const skillRule = VOICE_RULES.skill;
   if (!url || !voiceOn() || voicePending >= skillRule.prio) return false;
-  if (voicePlaying(voiceCur) && VOICE_RULES[voiceCurEvent].prio >= skillRule.prio) return false;
+  if (voiceQueue.length || voicePlaying(voiceCur) && VOICE_RULES[voiceCurEvent].prio >= skillRule.prio) return false;
   return scheduleVoice('skill', skillRule, url);
 }
 
@@ -381,7 +387,40 @@ export function playYamaVoice(event, lang = 'th', { rand = Math.random, now = ()
   return scheduleVoice(event, scene ? { ...rule, delay:0 } : rule, voiceUrl(v.lang, take), scene);
 }
 
-function scheduleVoice(event, rule, url, scene = null) {
+// ---------- FB6 BA1: lines that wait their turn ----------
+const voiceQueue = [];
+let voiceQueueTimer = 0, voiceQueueOff = null;
+/** drop every line still waiting (the page it belongs to is closed) */
+export function dropWaitingVoice() {
+  clearTimeout(voiceQueueTimer); if (voiceQueueOff) voiceQueueOff(); voiceQueueOff = null; voiceQueue.length = 0;
+}
+/** call `then` when the line being said is over: its own 'ended' / 'error', or the stall limit (a browser that never fires either) */
+function afterSpoken(then, skip = null) {
+  const prev = voiceCur;
+  if (prev === skip || !voicePlaying(prev) || !((VOICE_RULES[voiceCurEvent]?.prio ?? 0) >= 2)) return then();
+  let fired = false, safety = 0;
+  const off = () => { fired = true; clearTimeout(safety); for (const e of ['ended', 'error']) try { prev.removeEventListener(e, go); } catch {} };
+  const go = () => { if (fired) return; off(); voiceQueueOff = null; afterSpoken(then, prev); };
+  for (const e of ['ended', 'error']) try { prev.addEventListener(e, go); } catch {}
+  safety = setTimeout(go, Number.isFinite(prev.duration) && prev.duration > 0 ? (prev.duration - (prev.currentTime || 0)) * 1000 + VOICE_STALE_MS : VOICE_STALE_UNKNOWN_MS);
+  voiceQueueOff = off;
+}
+function nextQueued() {
+  if (!voiceQueue.length) return;
+  afterSpoken(() => {
+    const item = voiceQueue.shift(); if (!item) return;
+    scheduleVoice(item.event, { ...item.rule, delay:0, waits:false }, item.url, null, true);
+    nextQueued();
+  });
+}
+
+function scheduleVoice(event, rule, url, scene = null, fromQueue = false) {
+  if (rule.waits && !scene) {
+    voiceQueue.push({ event, rule, url });
+    if (voiceQueue.length === 1) { if (rule.delay > 0) voiceQueueTimer = setTimeout(nextQueued, rule.delay); else nextQueued(); }
+    return true;
+  }
+  if (!fromQueue && rule.prio >= 2) dropWaitingVoice();   // a newer move / scene line makes the waiting one stale
   const go = () => {
     voicePending = 0;
     if (!voiceOn()) return;
@@ -425,7 +464,7 @@ function scheduleVoice(event, rule, url, scene = null) {
 }
 /** ล้างสถานะ (ใช้ในเทสต์) */
 export function resetYamaVoice() {
-  clearTimeout(voiceTimer); if (voiceWaitOff) voiceWaitOff(); voiceWaitOff = null; voicePending = 0; voiceCur = null; voiceCurEvent = null; voiceEls.clear();
+  clearTimeout(voiceTimer); if (voiceWaitOff) voiceWaitOff(); voiceWaitOff = null; voicePending = 0; voiceCur = null; voiceCurEvent = null; voiceEls.clear(); dropWaitingVoice();
   for (const k of Object.keys(voiceLast)) delete voiceLast[k];
   for (const k of Object.keys(voiceAt)) delete voiceAt[k];
   for (const k of Object.keys(voiceTry)) delete voiceTry[k];
@@ -477,7 +516,7 @@ export function warmFoeSfx(groups) {
 /** play one monster sound ('attack' when it starts to strike, 'hurt' when a blow lands on it) · true = scheduled */
 export function playFoeSfx(kind, group, { rand = Math.random, now = () => Date.now() } = {}) {
   if (!FOE_SFX_KINDS.includes(kind) || !FOE_SFX_GROUPS.includes(group) || !voiceOn()) return false;
-  if (voicePending >= 2 || (voicePlaying(voiceCur) && (VOICE_RULES[voiceCurEvent]?.prio ?? 2) >= 2)) return false;   // never over Yama's own priority line
+  if (voicePending >= 2 || voiceQueue.length || (voicePlaying(voiceCur) && (VOICE_RULES[voiceCurEvent]?.prio ?? 2) >= 2)) return false;   // never over Yama's own priority line
   if (now() - (foeSfxAt[kind] ?? -Infinity) < FOE_SFX_GAP_MS) return false;
   if (voicePlaying(foeSfxCur)) return false;
   foeSfxAt[kind] = now();
@@ -499,10 +538,13 @@ export function resetFoeSfx() {
   for (const k of Object.keys(foeSfxAt)) delete foeSfxAt[k];
 }
 
-export function playUltimate(k) {
+/** when the boom of an ultimate lands, seconds after the call (the charge before it rises for this long) */
+export const ULTIMATE_BOOM_S = 0.55;
+export function playUltimate(k, inSeconds = 0) {
   if (!isUltimatePower(k)) return;
   if (AC && sfxEnabled() && AUDIO.sfx > 0) {
     const p = ULTIMATE_POWERS[k];
+    lead = leadOf(inSeconds);
     // 0.00–0.55 ชาร์จ: เสียงไต่ขึ้น + ลมซ่าไต่ขึ้น + ก้นหนักบวมขึ้น
     tone({ f:70*p,  f2:430*p, t:0.55, type:'sawtooth', vol:0.20, attack:0.35 });
     tone({ f:46,    f2:60,    t:0.58, type:'sine',     vol:0.22, attack:0.40 });
@@ -513,14 +555,17 @@ export function playUltimate(k) {
     tone({ f:210*p, f2:60, t:0.30, type:'square', vol:0.18, delay:0.55 });
     // 0.7–1.3 ก้องหาย
     noise({ t:0.60, vol:0.10, hp:Math.round(900*p), delay:0.70 });
+    lead = 0;
   }
-  setTimeout(() => playVoice(k), 560);        // เสียงพากย์ (ถ้ามี) ตามหลังจังหวะกระแทกนิดเดียว
+  setTimeout(() => playVoice(k), 560 + leadOf(inSeconds) * 1000);        // เสียงพากย์ (ถ้ามี) ตามหลังจังหวะกระแทกนิดเดียว
 }
 
-export function sfx(name) {
+export function sfx(name, inSeconds = 0) {
   if (!sfxEnabled() || !AC) return;
   const fn = BANK[name];
-  if (fn) try { fn(); } catch {}
+  if (!fn) return;
+  lead = leadOf(inSeconds);
+  try { fn(); } catch {} finally { lead = 0; }
 }
 
 // ---------- เพลง ----------

@@ -40,6 +40,8 @@ import {WORKER_RULES} from './workers.js';
 import {beginMapTravel,advanceMapTravel,finishMapTravel,skipMapTravel,cancelMapTravel} from './map-travel.js';
 import { rewardView, startRewardCount, selectedVisibleFoeId, battleStatuses, specialMoveKey } from './battle-result.js';
 import { isMeleeAction, isFlameCharge, chargeTiming, planDash, comboEdge, planCastX, dashTiming, createDashSequence, GUAN_YU_THRUST_HEIGHTS } from './battle-dash.js';
+import { arenaPending, STAGE_CEILING_MS } from './battle-reveal.js';
+import { releaseHeldPictures, heldPicture } from './battle-bitmaps.js';
 import {pendingBossGuideGrant,acknowledgeBossGuideGrant,bossPierRetired,bossGuideCombatant,bossGuidePoseKey} from './boss-guides.js';
 import {boundFrontierKey,bossJusticeCase,bossJusticeActors,bossJusticeActive,bossJusticeStations,bossJusticeCrew,bossJusticeAnswer,interrogateBoss,mirrorBoss,sentenceBoss,releaseBoss} from './boss-justice.js';
 import {workerSupplyBlocked,bindWorkersPanel,canteenPanelHtml} from './worker-ui.js';
@@ -118,7 +120,7 @@ import { SINS, STATIONS, CREW, BAL, POWERS, SCENE, SPOTS, QUEUE_LINE,
 import { weaponEffectLines, battleWeaponHudHtml, weaponIconSrc, weaponCooldownState, baseSwordIconSrc, baseSwordAttack, weaponSpriteSrc } from './weapons.js?v=i1b';
 import { showBagUseAnimation } from './bag-use-animation.js?v=large-items';
 import { BAG_SECTIONS, PROFILE_SECTIONS, carriedItems, weaponBonusComparison, bindMenuTabs } from './menu-ui.js';
-import { AUDIO, saveAudio, unlock, sfx, powerSfx, isUltimatePower, playUltimate, bgm, syncBgm, primeAudio, playYamaVoice, warmYamaVoice, playSkillVoice, warmSkillVoice, playCrewVoice, warmCrewVoice, crewVoiceGroup, foeVoiceGroup, playFoeSfx, warmFoeSfx, foeSoundGroup } from './sfx.js';
+import { AUDIO, saveAudio, unlock, sfx, powerSfx, isUltimatePower, playUltimate, ULTIMATE_BOOM_S, bgm, syncBgm, primeAudio, playYamaVoice, warmYamaVoice, playSkillVoice, warmSkillVoice, playCrewVoice, warmCrewVoice, dropWaitingVoice, crewVoiceGroup, foeVoiceGroup, playFoeSfx, warmFoeSfx, foeSoundGroup } from './sfx.js';
 import { preloadZone, prewarmZone, coverScene } from './preload.js?v=h1-g5-h4-h5b-cane-trojan-zoom-intro-v3-sword-schools-skillatk-minigame-review-20261011-m2-layered-battle9-20261015-r1-k3m';
 import { createGame, loadSave, clearSave, sameLabel } from './game.js?v=minigame-review-20261011-j-k1d-l3-l1-l2-l5';
 import { GRAPHICS_MODES, getGraphicsMode, setGraphicsMode, frameDue } from './graphics-setting.js';   // GFX-1110
@@ -2882,6 +2884,15 @@ const allyPoseKey = (c, mode) => {
   return teamPoseKey(`crew:${c.k === 'nira' ? g.zone : c.homeZone || g.zone}:${c.k}`, mode);
 };
 /** FB2-15: the time-rewind clock is only described once the player owns it (same test the battle item menu uses) */
+/** FB6 EV10: where the drawn figure of a pose canvas begins (screen rect), read from a small copy; null when there is no visible canvas or nothing on it yet. */
+function poseTop(cv, rectOf) {
+  if (!cv?.width || getComputedStyle(cv).display === 'none') return null;
+  const r = rectOf(cv), N = 64, small = document.createElement('canvas'); small.width = small.height = N;
+  const c = small.getContext('2d', { willReadFrequently:true }); c.drawImage(cv, 0, 0, N, N);
+  const a = c.getImageData(0, 0, N, N).data;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (a[(y * N + x) * 4 + 3] > 60) return { t:r.top + y / N * r.height, l:r.left, r:r.right };
+  return null;
+}
 const clockUnlocked = () => !!(g.abilities?.cooldownClock || g.inventory?.cooldownClock);
 const summonIconUrl = helper => revisedImageUrl(helper?.art?.icon || '');
 const crewArt = (c, pose = '') => c.k==='summon'
@@ -3158,6 +3169,14 @@ function showVerdictCut(kind, images, after) {
 function powerSound(k) {
   if (isUltimatePower(k) && actionCutsceneSrc(k)) playUltimate(k);
   else sfx(powerSfx(k, g.abilities));
+}
+/** FB6 BA2: the same sound, booked on the audio clock `ms` before the blow it belongs to (an ultimate starts its charge early enough for the boom to meet the
+ *  blow). A frame that runs late can no longer make the sound late. */
+const BLOW_BOOK_MS = 250;
+const blowLeadMs = k => isUltimatePower(k) && actionCutsceneSrc(k) ? ULTIMATE_BOOM_S * 1000 : BLOW_BOOK_MS;
+function bookBlowSound(k, ms) {
+  if (isUltimatePower(k) && actionCutsceneSrc(k)) playUltimate(k, ms / 1000 - ULTIMATE_BOOM_S);
+  else sfx(powerSfx(k, g.abilities), ms / 1000);
 }
 let battleCutscenes = createCutsceneReadiness();
 function cutsceneSource(k, ultimate = null) {
@@ -4511,6 +4530,7 @@ function openFrontier(fromWalk = false, breachArg = null, introSeen = false, app
 function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending()?.key) {
   if (g.returnGuardAtGate()) { openReturnGuard(); return; }
   pauseForDlg();
+  if (typeof hideBattlePlace === 'function') hideBattlePlace();   // FB6 BA7: the walk itself is back
   let myGen = -1;
   const mine = () => myGen < 0 || (dlg.open && dlgGen === myGen);
   const state = g.frontierOf();
@@ -4715,12 +4735,21 @@ const battleVoiceId = (actor, skill = skillForActor(actor)) => actor.summonKey
 function openBattle(after) {
   const B = g.battle;
   if (!B) return;
+  if (typeof hideBattlePlace === 'function') hideBattlePlace();   // FB6 BA7: a new fight must not sit on the last one's field
   warmYamaVoice('battle', getLang());   // VO1: Yama's battle voice is fetched on the first battle, not at game start
   warmFoeSfx(B.foes?.map(foeSoundGroup));   // SF2: the monster sounds of the groups in this fight
   for (const actor of g.battleActors()) for (const skill of [skillForActor(actor), ...questSkillsForActor(actor)]) warmSkillVoice(battleVoiceId(actor, skill), getLang());
   warmCrewVoice([...g.battleActors().map(crewVoiceGroup), ...(B.foes || []).map(f => foeVoiceGroup(f, g.zone))].filter(Boolean), getLang());
   for (const foe of B.foes || []) for (const move of foe.skills || []) warmSkillVoice('boss-' + move.id, getLang());
   battleCutscenes = createCutsceneReadiness();
+  const boxedCards = new Set();
+  const warmCardBoxes = sources => {
+    const next = sources.find(src => src && !boxedCards.has(src) && battleCutscenes.image(src));
+    if (!next) return;
+    boxedCards.add(next);
+    const later = globalThis.requestIdleCallback || (fn => setTimeout(fn, 60));
+    later(() => void warmSpriteBox(battleCutscenes.image(next))?.then(() => warmCardBoxes(sources)));
+  };
   const finishScenes = TEAM_JUDGMENT_FINISH[B.zone || g.zone] || [];
   // R2 has dedicated combat art for three regional skills. For the rest use
   // that recruit's own portrait, never another branch's version of the role.
@@ -4740,7 +4769,9 @@ function openBattle(after) {
     if (g.abilities?.teamJudgment && !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) sources.push(...finishScenes);
     if (g.battle?.eventKey === 'thBorderBoss') sources.push('img/zone-boss-cutscene.webp');
     sources.push(...(g.battle?.foes || []).flatMap(f => (f.skills || []).map(s => s.image).filter(Boolean)));   // BOSS-SKILLS: the full-screen cards of the foes' moves are decoded before the first one is used
-    void battleCutscenes.warm([...sources, ...g.battleActors().flatMap(a => [skillForActor(a), ...questSkillsForActor(a).filter(k => g.skillUnlocked(a, k))].flatMap(k => actorScenes(k, a)))]);
+    const all = [...sources, ...g.battleActors().flatMap(a => [skillForActor(a), ...questSkillsForActor(a).filter(k => g.skillUnlocked(a, k))].flatMap(k => actorScenes(k, a)))];
+    // FB6 BA2: each card's visible box is read while the fight is idle, not at the moment the card is put up
+    void battleCutscenes.warm(all)?.then?.(() => warmCardBoxes(all));
   };
   warmBattleCutscenes();
   // Load short falls before the first blow, while the actors are still standing.
@@ -4754,6 +4785,14 @@ function openBattle(after) {
       void warmAnimatedSprite(bossGuidePoseKey(actor),'hurt');
     }
   }
+  // FB6 BA2: the sheets of the first blows are fetched and decoded while the fight is still being built, not in the middle of a swing
+  for (const actor of g.battleActors()) void warmAnimatedSprite(allyPoseKey(actor,'attack'),'attack');
+  void whenPoseCatalogReady().then(catalog => {
+    for (const foe of B.foes || []) {
+      const pick = resolveFoePose(catalog, foeCombatKeys(storyFoeArt(foe.sp), B.zone || g.zone, foeIsControlled(foe)), ['attack']);
+      if (pick) void warmAnimatedSprite(pick.key, pick.mode);
+    }
+  }).catch(() => {});
   pauseForDlg();     // ฉากต่อสู้ก็คือกล่องใบหนึ่ง — คืนค่าพักตอนปิดเหมือนกล่องอื่นทุกใบ
   // เพลง bgm-yama ไม่เคยมีไฟล์จริงเลย (audio/ มีแค่ bgm-title, bgm-zone) — ยิง HEAD 404 สามนามสกุล
   // ทุกครั้งที่สู้บอส/พ่อ ไม่มีประโยชน์ ใช้ bgm-battle ทุกฉากต่อสู้เหมือนกันหมด (คุณเป้สั่ง 17 ก.ย. 2569)
@@ -4764,6 +4803,24 @@ function openBattle(after) {
   // phaseAt = เวลาที่เริ่มจังหวะ ใช้กู้เมื่อจังหวะค้าง (ดู phaseGuard ท้ายฟังก์ชัน)
   let phase = null, fxNow = null, phaseTimer = 0, phaseAt = 0, storyActive = false;
   let koWaitTimer = 0, koFinishTimer = 0;   // FA2c / FA2d
+  // FB6 BA2: the box stays unseen until its picture is decoded and its people are placed (src/battle-reveal.js). No enemy turn starts while it is unseen.
+  let staging = false, stagingRun = 0;
+  const showWhenReady = () => {
+    const run = ++stagingRun, b = g.battle, until = performance.now() + STAGE_CEILING_MS;
+    staging = true; dlg.classList.add('battle-staging');
+    const reveal = () => {
+      if (run !== stagingRun) return;
+      staging = false; dlg.classList.remove('battle-staging');
+      if (g.battle === b && dlg.open && !phase && g.currentBattleTurn()?.side === 'foe') paint();
+    };
+    const poll = () => {
+      if (run !== stagingRun) return;
+      if (g.battle !== b || !dlg.open) { staging = false; return; }
+      if (performance.now() < until && arenaPending(dlg.querySelector('.combat-arena'))) { setTimeout(poll, 30); return; }
+      requestAnimationFrame(() => requestAnimationFrame(reveal));   // one painted frame behind the cover, then show it
+    };
+    poll();
+  };
   let dash = null, skillView = null, arenaMotion = null;
   const waitMs = ms => new Promise(resolve=>setTimeout(resolve,ms));
   let moveName = null, moveNameTimer = 0;
@@ -5096,11 +5153,12 @@ function openBattle(after) {
     if (!b || foeHurt.phaseAt !== turn) return;
     const at = cueImpactDate != null ? cueImpactDate : Date.now() + fallbackMs;
     foeHurt.at = Math.max(Date.now(), at);
+    sfx('hurt', (foeHurt.at - Date.now()) / 1000);   // FB6 BA2: booked on the audio clock for the blow's own moment - a late frame cannot delay it
     clearTimeout(foeHurt.timer);
     foeHurt.timer = setTimeout(() => {
       if (g.battle !== b || !dlg.open || phaseAt !== turn) return;
       foeHurt.at = 0;
-      sfx('hurt'); yamaHurtVoice();   // VO1: the sound + voice belong to the blow, not to the enemy raising its arm
+      yamaHurtVoice();   // VO1: the voice belongs to the blow, not to the enemy raising its arm
       paint();
     }, Math.max(0, foeHurt.at - Date.now()));
   };
@@ -5385,6 +5443,9 @@ function openBattle(after) {
     const finishCut = frames?.every(Boolean) ? judgmentFinish(dlg, timing, frames) : null;
     if (finishCut) dash.finishCut = finishCut;
     let clockAt = performance.now(), elapsed = 0;
+    // FB6 BA2: the blow's sound is booked a little before contact (a fight with the story's finale card keeps the old way: that card holds the clock)
+    let blowBooked = false;
+    const blowKey = side === 'you' ? action : 'foe', blowLead = finishCut || typeof bookBlowSound !== 'function' ? 0 : blowLeadMs(blowKey);
     const advance = createDashSequence({ timing, delta:delta2, origin,
       onPosition:position => { dash.position = position; applyDashPosition(); },
       onPose:() => {
@@ -5404,7 +5465,7 @@ function openBattle(after) {
         // fit back the runner clear of the wider SD fall during recovery.
         if (ally && !displayOnly && ['boss-tester-west','zone-boss-asia','char-lupin'].includes(spriteKey(ally.targetSrc)))
           ally.falls = b.foes.some(f => String(f.id) === tgtFoeId && f.hp <= 0);
-        powerSound(side === 'you' ? action : 'foe');
+        if (!blowBooked) powerSound(side === 'you' ? action : 'foe');
         if (side === 'foe') yamaHurtVoice();   // VO1
         else if (!displayOnly && b.dmg?.foe > 0) foeSfx('hurt', b.dmg.foeId ?? b.dmg.foeHits?.[0]?.id ?? tgtFoeId);   // SF2: the blow lands on the monster (same instant as the number)
         paint();
@@ -5432,6 +5493,7 @@ function openBattle(after) {
       if (!userPaused && !pauseDlg.open) elapsed += closingHit || charge ? Math.min(80,now-clockAt) : now-clockAt;
       if (dash.chargeKey) dash.chargeMs = Math.max(0, elapsed - leadIn);
       clockAt = now;
+      if (!blowBooked && blowLead && !userPaused && !pauseDlg.open && timing.hit - elapsed <= blowLead) { blowBooked = true; bookBlowSound(blowKey, Math.max(0, timing.hit - elapsed)); }
       // Exclude only the extra hold from the real-time cooldown clock.
       if (finishCut) crewClockAt += finishCut.tick(elapsed, advance);
       else advance(elapsed);
@@ -5674,9 +5736,10 @@ function openBattle(after) {
     // เดิมมีเงื่อนไข `&& !phase` ด้วย — พอจังหวะอนิเมชันค้าง (เจ้าของเจอ 8 ก.ย. 2569)
     // กล่องจะไม่มีปุ่มอะไรเลยสักปุ่ม: ปุ่มโจมตีถูกล็อกเพราะ busy ปุ่มจบก็ไม่ถูกวาด
     // = ทางตัน ปิดกล่องไม่ได้ · ฉากจบแล้วต้องมีทางออกเสมอ ไม่ว่าอนิเมชันจะค้างหรือไม่
-    // G3b — การประลองชายแดน: บอสพูดบทแพ้/ชนะหลังจบ (ชนะครั้งแรกเท่านั้น — ประลองซ้ำไม่มีบทใหม่) · ศึกบอสตัวเดียวไม่มีกล่องบทพูดกลางจอ จึงแสดงตรงนี้
-    const challengeLine = b.challenge && b.over && (b.over === 'lose' || !b.rematch)
-      ? `<p class="challenge-boss-line"><b>${esc(BOSS_NAMES[b.zone].frontier)}</b> “${esc(t(`challenge.${b.zone}.${b.over === 'win' ? 'win' : 'lose'}`))}”${b.over === 'lose' ? `<small>${esc(t('challenge.lose.note'))}</small>` : ''}</p>` : '';
+    // G3b — การประลองชายแดน: บอสพูดบทแพ้หลังจบ · ศึกบอสตัวเดียวไม่มีกล่องบทพูดกลางจอ จึงแสดงตรงนี้
+    // FB6 EV13 (owner 23 Dec "ตัดข้อความด้านล่างออก"): no quote box on a victory
+    const challengeLine = b.challenge && b.over === 'lose'
+      ? `<p class="challenge-boss-line"><b>${esc(BOSS_NAMES[b.zone].frontier)}</b> “${esc(t(`challenge.${b.zone}.lose`))}”<small>${esc(t('challenge.lose.note'))}</small></p>` : '';
     // Z1-EVENTS fixup: while the story's closing move is still playing (border boss team move, case 15 fire charge) the exit button waits - it used to sit on top of the animation.
     // Only these finales are held, and only until the animation ends (phase/dash/skillView clear, or the 6 s phase guard resets them), so the old "dead end" cannot come back.
     const finaleBusy = b.breachFinale === 'done' && !!(phase || dash || skillView || !fxIdle());
@@ -5753,7 +5816,7 @@ function openBattle(after) {
         stage.insertAdjacentHTML('beforeend', `<p class="summon-farewell" role="status" data-summon-farewell><small>${esc(lt('helper.farewell', { name:LAMP.summonerName(gone.key, lang) }))}</small>${esc(sd.say.end[lang])}</p>`);
         clearTimeout(farewellTimer); farewellTimer = setTimeout(() => { if (g.battle === b && dlg.open && !phase) paint(); }, left + 40);
       } }
-    swordImage(battleHeroStyle(), g.weapons?.equipped);
+    heldPicture(swordImage(battleHeroStyle(), g.weapons?.equipped));   // FB6 BA2: the slash sheet is decoded before the first swing
     prepareCastFire(battleHeroStyle(), g.weapons?.equipped);   // T2b: only the outfit Yama wears now (the other three sheets are never fetched)
     if (phase === 'you' && isYamaCastFire(fxNow) && castFireLive(battleHeroStyle(), Date.now(), g.weapons?.equipped)) {
       mountBattleCastFire(stage, battleHeroStyle(), { weapon:g.weapons?.equipped, rectOf:camera.rectOf, reduced:castReduced(), onDone:() => mountBattleSwordIdle(stage, battleHeroStyle(), camera.rectOf, g.weapons?.equipped) });
@@ -5975,6 +6038,7 @@ function openBattle(after) {
       const align = dash?.posed && dash.stop?.ally.combo
         ? alignCombo(dashRoot(), foeImg(dash.stop.tgtFoeId)?.closest('.fig.foe')) : null;
       mountCombatSprites(stage,entries.map(e=>({...e,root:camRoot(e.root)})),align);
+      if (stage._placeTags) { requestAnimationFrame(() => requestAnimationFrame(stage._placeTags)); setTimeout(stage._placeTags, 320); }   // FB6 EV10: again once the pose canvases are drawn
     });
     if (typeof ResizeObserver === 'function') { const ro = new ResizeObserver(() => { if (stage.isConnected) fitTeam(); else ro.disconnect(); }); ro.observe(stage); }
     stage.querySelector('[data-battle-pause]')?.addEventListener('click', () => openPause(true));
@@ -6037,6 +6101,25 @@ function openBattle(after) {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); }
       };
     });
+    // FB6 EV10: the tag sits just above the DRAWN figure of each enemy (the box of a tall enemy is much lower than its picture), never outside the frame
+    if (choosingTarget && !phase) {
+      stage._placeTags = () => {
+        if (!stage.isConnected) return;
+        const frame = camera.rectOf(stage), top = frame.top + 4, queue = stage.querySelector('.timeline-next');
+        const q = queue ? camera.rectOf(queue) : null;
+        for (const root of stage.querySelectorAll('.fig.foe.choose-target')) {
+          const tag = root.querySelector('.target-prompt'), still = spriteRectSync(root.querySelector('img:not(.fx)'));
+          const head = poseTop(root.querySelector('canvas.combat-pose-atlas'), camera.rectOf) || still;
+          if (!tag || !head) continue;
+          const box = camera.rectOf(root), w = tag.offsetWidth, h = tag.offsetHeight;
+          const mid = Math.max(frame.left + w / 2 + 4, Math.min(frame.right - w / 2 - 4, (head.l + head.r) / 2));
+          const floor = q && mid + w / 2 > q.left && mid - w / 2 < q.right ? q.bottom + 4 : top;
+          Object.assign(tag.style, { bottom:'auto', left:`${mid - box.left}px`, top:`${Math.max(floor, head.t - h - 6) - box.top}px` });
+        }
+      };
+      stage._placeTags();
+      stage._battleSpriteFit?.then(stage._placeTags);
+    }
 
     const wheel = dlg.querySelector('.actor-wheel');
     const anchor = stage.querySelector(`.fig[data-crew-pick="${isYama ? 'you' : crewBattleKey(actor)}"], .battle-squad [data-crew-pick="${isYama ? 'you' : crewBattleKey(actor)}"]`);
@@ -6497,7 +6580,7 @@ function openBattle(after) {
       finaleScheduled=true;
       setTimeout(()=>{finaleScheduled=false;if(g.battle===b&&dlg.open&&!phase&&!b.over&&b.breachFinale==='ready'){if(b.finaleMove==='flameCharge'||b.finaleMove==='fire'||b.finaleMove==='musashiStrike'){b.actorId='you';b.selectedFoeId=b.foes.find(f=>f.boss&&f.hp>0)?.id||b.selectedFoeId;executeCommand(b.finaleMove);}else executeSkill('teamJudgment','you');}},650);
     }
-    if(currentTurn?.side==='foe'&&b.breachFinale!=='ready'&&!phase&&!b.over&&!b.commandBusy&&!enemyScheduled&&!userPaused&&!pauseDlg.open){
+    if(currentTurn?.side==='foe'&&b.breachFinale!=='ready'&&!phase&&!b.over&&!b.commandBusy&&!enemyScheduled&&!staging&&!userPaused&&!pauseDlg.open){
       enemyScheduled=true;
       phaseTimer=setTimeout(async ()=>{
         enemyScheduled=false;
@@ -6596,6 +6679,7 @@ function openBattle(after) {
     dash?.finishCut?.remove();
     clearMoveName();
     camera.detach();
+    releaseHeldPictures();   // FB6 BA2: the fight's decoded sheets go back (src/battle-bitmaps.js)
     battleUI = null;
     lastBattleEnd = Date.now();
     clearTimeout(phaseTimer); clearTimeout(koWaitTimer); clearTimeout(koFinishTimer); koFinishTimer = 0;
@@ -6608,7 +6692,10 @@ function openBattle(after) {
     dlg.removeEventListener('contextmenu', cancelGesture);
     dlg.removeEventListener('close', onClose);
     if (dlg.open) dlg.close();
+    // FB6 BA7: the fiend that just fell is gone from the border before the border is shown behind the reward
+    if (g.battle?.kind === 'frontier' && g.battle.over === 'win' && typeof removeSessionEnemy === 'function') removeSessionEnemy(g.zone, g.battle.frontierMobId);
     const done = g.endBattle();
+    if (!g.pendingReward && !rewardOpen && typeof dropWaitingVoice === 'function') dropWaitingVoice();   // FB6 BA1: no reward page follows - a victory line still waiting is dropped
     // 'dad' ไม่ใช่ Game Over อีกต่อไป (17 ก.ย. 2569) — เกมเดินต่อ เพลงจึงต้องกลับมาเป็นเพลงโซนด้วย
     // 'yama' เท่านั้นที่ยังเป็นจบเกมจริง ไม่ต้องกลับเพลง
     if (done?.kind !== 'yama') bgm('bgm-zone');
@@ -6695,7 +6782,7 @@ function openBattle(after) {
         const note=button.querySelector('i');if(note)note.textContent=g.guardHelpWhy() ? `${g.guardHelpWhy()} / Cooldown or low morale` : 'ท่าพิเศษ / Special';}
     }
   },1000);
-  battleUI = () => { paint(); openDlg('rpg'); };
+  battleUI = () => { staging = true; paint(); openDlg('rpg'); showWhenReady(); };
   battleUI();
   dlg.addEventListener('cancel', noEsc);
   dlg.addEventListener('close', onClose);
@@ -9032,6 +9119,34 @@ function renderStoryComic(root, story, onDone, intermission = null) {
 // ปิดกล่อง (ปุ่มรับรางวัล / ปุ่ม × มุมขวาบนที่ MutationObserver วางให้ทุกกล่อง / Esc) = เคลียร์ g.pendingReward แล้วปล่อยคิวถัดไป · ฟังก์ชันที่ค้างรอไว้ (rewardAfter) ทำงานหลังกล่องนี้
 const ABILITY_FX = Object.fromEntries(Object.entries(ABILITY_REWARDS).map(([k, d]) => [k, d.image]));
 let rewardAfter = null, rewardOpen = false;
+// FB6 BA7 (owner 23 Dec, f3 / f4): behind the windows after a border or gate fight stands the place Yama is really in - the live border map of this zone,
+// drawn by the same code as the walk (so both map modes, all zones, Yama at his spot), held still. It goes when the walk itself is back or nothing is open.
+let battlePlace = null;
+function hideBattlePlace() {
+  if (!battlePlace) return;
+  clearInterval(battlePlace.timer); battlePlace.walk?.destroy(); battlePlace.el.remove(); battlePlace = null;
+}
+async function showBattlePlace() {
+  hideBattlePlace();
+  if (!globalThis.document?.body) return;
+  const zone = g.zone, el = document.createElement('div');
+  el.className = 'battle-place'; el.setAttribute('aria-hidden', 'true'); el.inert = true;
+  el.innerHTML = '<div class="frw-fullscreen"><div class="frw-map"><canvas width="1376" height="768"></canvas></div></div>';
+  document.body.append(el);
+  const mine = battlePlace = { el, walk:null, timer:0, quiet:0 };
+  mine.timer = setInterval(() => {
+    const busy = dlg.open || g.battle || g.pendingReward || rewardOpen || storyPlaying || g.storyQueue.length || g.notices.length || g.pendingLevel || g.pendingZone;
+    mine.quiet = busy ? 0 : mine.quiet + 1;
+    if (g.zone !== zone || g.over || mine.quiet > 3) hideBattlePlace();
+  }, 300);
+  const bg = themeBackground(zone, 'frontier'), load = frontierSceneLoad(zone, bg);
+  if (load) await load(() => {});
+  if (battlePlace !== mine) return;
+  const unused = () => document.createElement('button');
+  mine.walk = makeFrontierWalk(el.querySelector('canvas'), g, { bg, kinds:g.zoneDef().mobs || [], wave:(g.frontierOf().clears || 0) + 1, alive:() => battlePlace === mine,
+    fab:unused(), nira:unused(), challenge:unused(), guide:unused(), isPaused:() => true, still:true, exits:{} });
+  await mine.walk.start();
+}
 function afterReward(fn) { if (g.pendingReward || rewardOpen) rewardAfter = fn; else fn(); }
 function openBattleReward() {
   const r = g.pendingReward;
@@ -9039,19 +9154,22 @@ function openBattleReward() {
   rewardOpen = true; sfx('star');
   const model = rewardView(r), totals = [], rows = [];
   const profile = r.victoryProfile;
+  // FB6 BA7: a border / gate reward carried the old painting of the gate - the live place takes its spot
+  const atGate = !!r.background && r.background === themeBackground(g.zone, 'frontier') && !!globalThis.document?.body;
+  if (atGate) void showBattlePlace();
   if (model.coin > 0) totals.push(`<div class="reward-row"><img src="img/ui/icon-coin.webp?v=dr1b1-icons" alt=""><span><b>${esc(t('reward.coin'))}</b></span><span class="amt" aria-hidden="true" data-reward-coin>+${model.coin}</span></div>`);
   if (model.exp > 0) totals.push(`<div class="reward-row"><span class="badge">EXP</span><span><b>${esc(t('reward.exp'))}</b></span><span class="amt" aria-hidden="true" data-reward-exp>+${model.exp}</span></div>`);
   for (const it of model.items) if (ITEMS[it.k]) rows.push(`<div class="reward-row">${itemImg(it.k)}<span><b>${esc(itemName(it.k))}</b></span><span class="amt">×${it.n}</span></div>`);
   for (const id of model.weapons) rows.push(`<div class="reward-row power">${weaponImg(id)}<span><b>${esc(t(`weapon.${id}.name`))}</b><small>${esc(t('weapon.reward.hint'))}</small></span></div>`);
   for (const k of model.abilities) rows.push(`<div class="reward-row power">${ABILITY_FX[k] ? `<img src="${ABILITY_FX[k]}" alt="">` : '<span class="badge">+</span>'}<span><b>${esc(COMBAT_SKILLS[k]?.name || t('power.' + k))}</b><small>${esc(t('reward.power'))}</small></span></div>`);
   if (!r.guideZone && !rows.length) rows.push(`<div class="reward-none">${esc(t('reward.noDrop'))}</div>`);
-  modal(`${r.background ? `<img class="reward-world-image" src="${esc(r.background)}" alt="${esc(t('reward.background'))}">` : ''}<section class="reward-world-panel">
+  modal(`${r.background && !atGate ? `<img class="reward-world-image" src="${esc(r.background)}" alt="${esc(t('reward.background'))}">` : ''}<section class="reward-world-panel">
     <header class="reward-heading"><img class="reward-glow" src="img/ui/result-glow-v1.webp?v=dr1b1-icons" alt="" aria-hidden="true" onerror="this.remove()"><div class="reward-title"><img class="reward-banner" src="img/ui/result-banner-v1.webp?v=dr1b1-icons" alt="" aria-hidden="true" onerror="this.remove()"><h2>${esc(r.title || t('reward.title'))}</h2></div>
     ${profile ? `<img class="reward-victory-profile" src="${esc(profile.art)}" alt="${esc(r.who || '')}"><p class="reward-description">${esc(getLang() === 'en' ? profile.en : profile.th)}</p>` : `<p class="reward-who">${esc(r.who || '')}</p>`}${r.description ? `<p class="reward-description">${esc(r.description)}</p>` : ''}</header>
     <div class="reward-content"><section class="reward-totals"><h3>${esc(t('reward.summary'))}</h3><div class="reward-list">${totals.join('') || `<p class="reward-none">${esc(t('reward.noGain'))}</p>`}</div></section>
       <section class="reward-loot"><h3>${esc(t('reward.loot'))}</h3><div class="reward-list">${rows.join('')}</div></section></div>
     <p class="b3-sr-only" role="status" aria-live="polite" aria-atomic="true" data-reward-live></p>
-    <footer class="reward-actions"><button type="button" class="gold" data-reward-next>${esc(t('reward.showTotals'))}</button></footer></section>`, null, r.background ? 'battle-reward reward-world' : 'battle-reward');
+    <footer class="reward-actions"><button type="button" class="gold" data-reward-next>${esc(t('reward.showTotals'))}</button></footer></section>`, null, atGate ? 'battle-reward reward-world reward-place' : r.background ? 'battle-reward reward-world' : 'battle-reward');
   const gen = dlgGen, button = dlg.querySelector('[data-reward-next]');
   const counter = startRewardCount({ ...model, reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,
     isCurrent:() => dlg.open && gen === dlgGen && g.pendingReward === r,
@@ -9063,6 +9181,7 @@ function openBattleReward() {
   const closed = () => {
     if (dlg.open && gen === dlgGen) return;
     counter.cancel(); dlg.removeEventListener('close', closed); rewardOpen = false;
+    if (typeof dropWaitingVoice === 'function') dropWaitingVoice();   // FB6 BA1: the reward page is closed - a victory line still waiting is dropped
     // A replacement receipt owns its own acknowledgement and must not be cleared by this close.
     if (g.pendingReward !== r) { g.onChange(); return; }
     if (r.encounter) { if (!g.acknowledgeFinalReward()) { g.onChange(); return; } }

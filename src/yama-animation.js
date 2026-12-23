@@ -5,6 +5,7 @@ import {yamaFit} from './yama-fit.js';
 import { drawContactShadow } from './scene-style.js';
 import { startupImage } from './town-startup.js';
 import { registerGpuCache } from './gpu-budget.js';
+import { heldPicture } from './battle-bitmaps.js';
 // Production exports of the reviewed ear-v6 / zone outfit animation library.
 const DIRECTIONS = ['down', 'left', 'right', 'up'];
 const records = new Map();
@@ -135,7 +136,7 @@ export function drawYamaSwordIdle(ctx,style,x,y,h,elapsed=performance.now(),face
   const frame=swordIdleFrame(elapsed);
   const combat=poses(style).combat, record=combatRecord(style,weapon), image=ready(record);
   if (image) {
-    drawPose(ctx,image,[combat.clips.idle[frame]],x,y,h,face);
+    drawPose(ctx,heldPicture(image),[combat.clips.idle[frame]],x,y,h,face);
     return true;
   }
   const im=record?.failed && loaded(yamaAnimationSrc(style,'sword-idle'));if(!im)return false;
@@ -151,7 +152,7 @@ export function yamaHurtFrame(elapsed) {
 export function drawYamaHurt(ctx,style,x,y,h,elapsed,face=1,weapon=null) {
   const combat=poses(style).combat, im=ready(combatRecord(style,weapon));
   if (!im) return false;
-  drawPose(ctx,im,[combat.clips.hurt[yamaHurtFrame(elapsed)]],x,y,h,face);
+  drawPose(ctx,heldPicture(im),[combat.clips.hurt[yamaHurtFrame(elapsed)]],x,y,h,face);
   return true;
 }
 

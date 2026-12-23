@@ -101,7 +101,10 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',paused=()
  const groupCtx=blend=>{
   const b=SCENE_BLENDS.includes(blend)?blend:'normal';let g=groups.get(b);
   if(!g){const c=document.createElement('canvas');c.className='scene-atmosphere scene-atmosphere-ground scene-fluid';c.dataset.blend=b;c.setAttribute('aria-hidden','true');
-   world.prepend(c);g={canvas:c,ctx:c.getContext('2d')};groups.set(b,g);sizeGroup(g);g.fresh=true;}
+   world.prepend(c);g={canvas:c,ctx:c.getContext('2d')};groups.set(b,g);sizeGroup(g);
+   // FB6 BA4: a canvas made during this frame draws at the same scale as the others. Without this its first frame was painted in CSS px onto a smaller
+   // bitmap, i.e. almost twice too big: the red smear of the lava fall in the middle of the fight (owner f2)
+   g.ctx?.setTransform(fluidDpr,0,0,fluidDpr,0,0);}
   return g.ctx;
  };
  const ctx=canvas.getContext('2d'),reduced=matchMedia('(prefers-reduced-motion: reduce)');let width=1,height=1,dpr=1,fluidDpr=1,frame=0,last=0,drawAt=-Infinity,disposed=false,clearAt=0,holes=[],holeK=1,heldDrawn=false;
