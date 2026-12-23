@@ -35,8 +35,7 @@ for(const key of Object.keys(contacts)){
       assert.equal(roomBlockout('west',key,room.image,q),null);
     for(const zone of ['asia','cyberhell','th']){
       const other=roomBlockout(zone,key,room.image,'?blockout=1');
-      if(key==='canteen'&&zone==='asia')assert.equal(other.zone,'asia'); // shared interior.webp
-      else assert.equal(other,null);
+      assert.equal(other,null); // Asia now has a separate canteen painting.
     }
     assert.equal(roomBlockout('west',key,'other.webp','?blockout=1'),null);
   });

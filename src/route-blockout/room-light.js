@@ -207,10 +207,10 @@ const asiaFixtures={
       [861,301,71,320],[343,488,85],[657,488,85]],
     sky:[[107,43,132],[233,85,117],[939,66,151],[186,460,160],[867,463,135]],
     ice:[[75,161,92],[169,104,86],[102,358,89],[944,436,99]]},
-  canteen:{dusk:.264,gain:.16,
-    lamp:[[283,104,93],[399,94,81],[518,124,67],[658,147,87],[886,220,95],[990,190,75],
-      [406,180,72,226],[652,234,72,306],[711,502,90],[965,452,73]],
-    fire:[[596,204,69,274]],sky:[[101,91,152],[188,39,108],[86,456,153]]},
+  canteen:{dusk:.18,gain:.16,
+    lamp:[[282,102,63],[397,94,62],[516,123,46],[655,147,65],[883,221,72],[984,189,57],
+      [406,178,43,226],[654,234,49,306],[713,499,57],[969,454,49]],
+    fire:[[592,209,48,224]],sky:[[87,89,137],[173,40,113],[138,465,134],[965,387,63]]},
   lokan:{dusk:.29,gain:.235,
     lamp:[[52,27,56],[96,109,79],[159,94,79],[218,81,48],[281,76,63],[169,226,74,259],
       [140,201,47],[278,199,66,225],[286,172,48],[325,177,67,208],[436,206,68,233],
@@ -303,7 +303,7 @@ export function roomLighting({zone,key,width,height}) {
   // The prison has over 50 fixtures. Reuse twelve small pairs of maps
   // (about 1.4 MiB), playing the light pulse in both directions to loop
   // smoothly. Hero openings still follow the current foot position.
-  const pulse=west?new Map():null;
+  const pulse=west||(asia&&key==='canteen')?new Map():null;
   let shade,spill,staticShade,staticSpill,epoch,lastX,lastY,lastTime,lastExit;
   return {
     shadow(ctx,box,u,v,h){
@@ -315,11 +315,11 @@ export function roomLighting({zone,key,width,height}) {
     },
     finish(ctx,box,hero,h,time,exit){
       const tick=Math.floor(time/60);
-      const now=(west ? 11-Math.abs(11-tick%22) : tick)*60;
+      const now=(pulse ? 11-Math.abs(11-tick%22) : tick)*60;
       if(epoch!==gpuLossEpoch()){
         epoch=gpuLossEpoch();lastTime=null;
         shade=surface();spill=surface();
-        if(west)pulse.clear();
+        if(pulse)pulse.clear();
         else {staticShade=surface();staticSpill=surface();}
       }
       const refresh=lastTime!==now||lastExit!==exit;
@@ -329,7 +329,7 @@ export function roomLighting({zone,key,width,height}) {
         if(pair){
           [staticShade,staticSpill]=pair;
         } else {
-          if(west){staticShade=surface();staticSpill=surface();}
+          if(pulse){staticShade=surface();staticSpill=surface();}
           paintLightMaps(staticShade,staticSpill,{a:1,d:1,e:0,f:0},width,height,lights,null,0,now,veil,gain,west?westRoomLight:asia?asiaRoomLight:undefined);
           for(const c of [staticShade,staticSpill]){
             if(exit)clearMarker(c,exit.x*width,exit.y*height,(exit.reach??.1)*width,(exit.reach??.1)*height);

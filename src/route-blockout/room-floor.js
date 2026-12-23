@@ -109,8 +109,8 @@ export function roomBlockout(zone,key,image,search=globalThis.location?.search) 
   if(!floor||image!==floor.image)return null;
   const params=new URLSearchParams(search);
   const mode=params.get('blockout');
-  // Zone 1 rooms are the game's own since 23 Dec (owner OK); ?blockout=0 brings the old ones back.  Zones 2 and 3 stay previews.
-  if(zone==='th'?mode==='0':mode!=='1')return null;
+  // The new Asia canteen has no legacy rectangle. Its stair rails apply in every mode.
+  if(!(zone==='asia'&&key==='canteen') && (zone==='th'?mode==='0':mode!=='1'))return null;
   const {width,height,depth}=floor;
   const {rows,inside,snap,route,clear}=roomWalkGrid(floor);
   const layerDepth=({src,y})=>depth[src]===undefined?y:depth[src]/height;
@@ -198,6 +198,12 @@ export function fadeOpacity(state,fraction,ms,tree=false){
 export function roomFades(plan){
   const groups=new Map();
   for(const {src,y} of [...plan.layers,{src:plan.front,y:plan.frontDepth??1}]){
+    // The posts and rice steamer share the sloping counter's cut. Limit
+    // their fade to that fixture so the cooks stay behind the serving lip.
+    if(plan.zone==='asia'&&plan.key==='canteen'&&src.includes('-counter-')){
+      groups.set(src,[{bounds:[413,72,448,239],y},{bounds:[661,135,745,332],y}]);
+      continue;
+    }
     if(plan.zone==='asia'||plan.zone==='west'){
       const fade=plan.fades?.[src];
       if(fade)groups.set(src,[{y,tree:fade.tree,rows:JSON.parse(fade.rows)}]);

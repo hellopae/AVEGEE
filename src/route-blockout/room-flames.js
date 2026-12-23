@@ -55,7 +55,7 @@ const candles=[[630,264],[1134,285]];
 // The left censer burns behind four narrow bronze openings.
 const dojoFires=[[1687,527],[107,475],[134,473],[145,469],[154,465]];
 const asiaSurvey={
-  canteen:[[0,610*1000/1024,222*535/576,15,10,'kitchen',1]],
+  canteen:[[0,985*1000/1664,365*535/936,21,13,'kitchen',1]],
   dab:dojoFires.map(([x,y],i)=>[i,x*1000/1716,y*535/917,[21,8,7,4,4][i],
     [20,7,9,7,6][i],i?'incense':'brazier',1]),
   ngiw:candles.map(([x,y],i)=>[i,x*1000/1716,y*535/917,5,6,177]),
@@ -68,8 +68,8 @@ const asiaSurvey={
     [3,787,329,27,25,'forge',1]],
 };
 const hearths={
-  canteen:{src:'img/rooms-wide/asia-canteen-hearths-v1.webp',w:1024,h:576,
-    tile:[96,80,58],centres:[[610,222]]},
+  canteen:{src:'img/rooms-wide/asia-canteen-hearths-v2.webp',w:1664,h:936,
+    tile:[96,80,58],centres:[[985,365]]},
   dab:{src:'img/rooms-wide/asia-dab-hearths-v1.webp',w:1716,h:917,
     tile:[96,80,58],centres:dojoFires},
   ngiw:{src:'img/rooms-wide/asia-ngiw-candles-v1.webp',w:1716,h:917,

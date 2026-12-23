@@ -1,0 +1,102 @@
+{
+  q: '',
+  lit: true,
+  step: 1,
+  all: 169850,
+  connectedOnLattice: 169850,
+  viaNativeGrid: 0,
+  reachPercent: 100,
+  routes: 196
+}
+{
+  q: '',
+  lit: true,
+  step: 2,
+  all: 42480,
+  connectedOnLattice: 42480,
+  viaNativeGrid: 0,
+  reachPercent: 100,
+  routes: 196
+}
+{
+  q: '?blockout=1',
+  lit: true,
+  step: 1,
+  all: 169850,
+  connectedOnLattice: 169850,
+  viaNativeGrid: 0,
+  reachPercent: 100,
+  routes: 196
+}
+{
+  q: '?blockout=1',
+  lit: true,
+  step: 2,
+  all: 42480,
+  connectedOnLattice: 42480,
+  viaNativeGrid: 0,
+  reachPercent: 100,
+  routes: 196
+}
+{
+  q: '?blockout=0',
+  lit: true,
+  step: 1,
+  all: 169850,
+  connectedOnLattice: 169850,
+  viaNativeGrid: 0,
+  reachPercent: 100,
+  routes: 196
+}
+{
+  q: '?blockout=0',
+  lit: true,
+  step: 2,
+  all: 42480,
+  connectedOnLattice: 42480,
+  viaNativeGrid: 0,
+  reachPercent: 100,
+  routes: 196
+}
+{
+  q: '?blockout=1&light=0',
+  lit: false,
+  step: 1,
+  all: 169850,
+  connectedOnLattice: 169850,
+  viaNativeGrid: 0,
+  reachPercent: 100,
+  routes: 196
+}
+{
+  q: '?blockout=1&light=0',
+  lit: false,
+  step: 2,
+  all: 42480,
+  connectedOnLattice: 42480,
+  viaNativeGrid: 0,
+  reachPercent: 100,
+  routes: 196
+}
+{
+  q: '?blockout=0&light=1',
+  lit: true,
+  step: 1,
+  all: 169850,
+  connectedOnLattice: 169850,
+  viaNativeGrid: 0,
+  reachPercent: 100,
+  routes: 196
+}
+{
+  q: '?blockout=0&light=1',
+  lit: true,
+  step: 2,
+  all: 42480,
+  connectedOnLattice: 42480,
+  viaNativeGrid: 0,
+  reachPercent: 100,
+  routes: 196
+}
+(node:1108) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)

@@ -1,0 +1,23 @@
+after 20 {
+  round: 1,
+  stock: 3008,
+  pickup: 5744,
+  delivered: 13248,
+  meals: 3,
+  served: 1,
+  food: 13.790000000000004,
+  cooked: 8,
+  coin: 9574,
+  hash: '9e08c0a5a6f6b7234f51feee56c9fd5fa3309232458af071ab5cc885af6c1608'
+} {
+  round: 20,
+  stock: 3008,
+  pickup: 5744,
+  delivered: 16816,
+  meals: 4,
+  served: 1,
+  food: 12.710000000000006,
+  cooked: 8,
+  coin: 9572,
+  hash: 'b5af71e8aa938e79e1e17614202f46ce9c15428cc3585ba9a38f2eeb84fc52cd'
+}

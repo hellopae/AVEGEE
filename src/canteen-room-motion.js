@@ -51,6 +51,99 @@ export function canteenServerPoint(distanceIndex){
   return uv(pointAtDistance(path,Math.max(0,distanceIndex)*pathLength(path)/110));
 }
 
+// Asia uses the same 832 × 468 room pixels and walking clock. Only the
+// visual destinations differ. Keep orders, inventory and worker saves in town.
+const ASIA_WAIT_SPOTS=[[285,253],[367,278],[215,248],[256,294],[435,328],[500,340]];
+export const ASIA_CANTEEN_ROOM={
+  bright:1,me:[.812,.834],act:[.55,.55],
+  cooks:[[.547,.407,1],[.475,.389,1],[.636,.458,-1]],
+  spots:ASIA_WAIT_SPOTS.map(uv),
+};
+export function asiaServerPoint(distance,lane){
+  const t=Math.max(0,Math.min(1,(distance-24)/(110-24)));
+  const x=.55+lane*.05;
+  return [x+(.87+lane*.04-x)*t,.55+.44*t];
+}
+
+// The last tread extends below the picture. Join it to the surveyed floor
+// before asking for a route, even when a job changes halfway up the stairs.
+export function asiaCanteenMotion(plan){
+  const active=new Map();
+  const pixels=([u,v])=>[u*832,v*468];
+  const doors=[0,1].map(i=>asiaServerPoint(110,i));
+  const outside=doors.map(([x])=>[x+.05,1.14]);
+  const pickups=[0,1].map(i=>asiaServerPoint(24,i));
+  const diners=[[.43,.476],[.473,.504],[.516,.532]];
+  let first=true;
+  return (g,workers,dt)=>{
+    const present=new Set(),frame=[];
+    let cooks=0,servers=0,eaters=0;
+    function move(actor,goal,lane,face,initial){
+      present.add(actor);
+      let a=active.get(actor);
+      if(!a){
+        const point=first?initial:outside[lane];
+        a={point:pixels(point),stride:0,face,path:[],lane};
+        active.set(actor,a);
+      }
+      if(a.goal!==goal){
+        const from=uv(a.point),door=doors[a.lane],below=from[1]>door[1];
+        const leaving=goal===outside[a.lane];
+        const entry=below?door:from,end=leaving?door:goal;
+        a.path=[...plan.route(entry,end),end].map(pixels);
+        if(below&&!leaving)a.path.unshift(pixels(door));
+        if(leaving){
+          if(below)a.path.length=0;
+          a.path.push(pixels(goal));
+        }
+        a.goal=goal;
+      }
+      walk(a,dt);
+      if(!a.moving)a.face=face;
+      const meal=goal!==pickups[lane]&&actor.meal;
+      frame.push({actor,point:uv(a.point),meal,moving:a.moving,heading:a.heading,face:a.face,distance:a.stride/468});
+    }
+    if(canteenActive(g)){
+      const at=canteenPoint(g);
+      for(const actor of [...workers,...(g.crew||[]),g.guard]){
+        if(!actor||actor.teaRest||actor.cargo)continue;
+        const distance=Math.hypot(actor.x-at[0],actor.y-at[1]);
+        const current=active.get(actor);
+        const lane=current?.lane??servers%2;
+        // The town can debit a portion while the server is still in the
+        // aisle. Finish that last stretch before showing it in their hands.
+        const fetching=actor.job?.kind==='food'&&(!actor.meal||
+          (current?.goal===pickups[lane]&&current.path.length>0));
+        // Allow the same approach time as the Thai servers. Only the map
+        // decides when to debit a meal, or when the recipient gets it.
+        const radius=fetching||actor.eatOrder?ENTRY_DISTANCE:110;
+        if(!(distance<radius||fetching&&current))continue;
+        const entry=asiaServerPoint(distance,lane);
+        if(actor.eatOrder||actor.mealSeq?.from===null||actor.mealMotion?.role==='eat'){
+          const seat=diners[eaters++%diners.length];
+          move(actor,seat,lane,-1,actor.eatOrder?entry:seat);
+        }else if(actor.job?.kind==='cook'){
+          const station=ASIA_CANTEEN_ROOM.cooks[cooks++%ASIA_CANTEEN_ROOM.cooks.length];
+          move(actor,station,lane,station[2],actor.arrived?station:entry);
+        }else if(actor.job?.kind==='food'){
+          servers++;
+          move(actor,fetching?pickups[lane]:outside[lane],lane,fetching?-1:1,entry);
+        }else if(workers.includes(actor)&&!actor.job&&!actor.resting&&actor.mode!=='rest'){
+          const spot=ASIA_CANTEEN_ROOM.spots[workers.indexOf(actor)];
+          move(actor,spot,lane,1,spot);
+        }
+      }
+    }
+    for(const [actor,a] of active){
+      if(present.has(actor))continue;
+      move(actor,outside[a.lane],a.lane,1);
+      if(!a.path.length)active.delete(actor);
+    }
+    first=false;
+    return frame;
+  };
+}
+
 // Visual state follows the world clock, even with the dialog closed. It never
 // enters the worker save or controls stock, pathfinding, funding or delivery.
 const rooms=new WeakMap();

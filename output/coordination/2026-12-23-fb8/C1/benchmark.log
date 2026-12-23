@@ -1,0 +1,32 @@
+before ?blockout=1&light=1 1 2.0870641666666643
+before ?blockout=1&light=0 1 1.6570364666666593
+before  1 0.5747257333333436
+before ?blockout=0&light=0 1 0.5102522333333278
+before ?blockout=1&light=1 2 2.693610266666671
+before ?blockout=1&light=0 2 2.0522765666666603
+before  2 0.6841589666666853
+before ?blockout=0&light=0 2 0.6930211666666765
+after ?blockout=1&light=1 1 0.7880116666666709
+after ?blockout=1&light=0 1 0.6552534333333294
+after  1 0.6922347333333315
+after ?blockout=0&light=0 1 0.6063651999999972
+after ?blockout=1&light=1 2 0.8136817999999948
+after ?blockout=1&light=0 2 0.745344299999988
+after  2 0.822136233333337
+after ?blockout=0&light=0 2 0.7401257333333433
+before ?blockout=1&light=1 1 9.182571633333328
+before ?blockout=1&light=0 1 7.032781399999991
+before  1 4.529243900000013
+before ?blockout=0&light=0 1 4.57295009999998
+before ?blockout=1&light=1 2 31.391972333333374
+before ?blockout=1&light=0 2 25.121539466666704
+before  2 16.645918033333388
+before ?blockout=0&light=0 2 17.228496900000028
+after ?blockout=1&light=1 1 11.618119866666666
+after ?blockout=1&light=0 1 10.657989300000008
+after  1 12.062729833333318
+after ?blockout=0&light=0 1 10.415831733333288
+after ?blockout=1&light=1 2 36.12893773333338
+after ?blockout=1&light=0 2 28.711760866666737
+after  2 40.04426616666679
+after ?blockout=0&light=0 2 30.471409466666714

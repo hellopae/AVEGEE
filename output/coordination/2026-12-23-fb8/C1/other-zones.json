@@ -1,0 +1,128 @@
+[
+  {
+    "name": "th0-d1.webp",
+    "changedWebPPixels": 0,
+    "rawRGBAEqual": true,
+    "before": "d6feaebc7e0f57ebcee54fc03a535fbf75474cbb678e795bbf7ec70b52b7f066",
+    "after": "d6feaebc7e0f57ebcee54fc03a535fbf75474cbb678e795bbf7ec70b52b7f066"
+  },
+  {
+    "name": "th1-d1.webp",
+    "changedWebPPixels": 0,
+    "rawRGBAEqual": true,
+    "before": "a1b8d4dbd61dac3285f7378ccbc03c95dce4c50f8bbd7591d7d00489ff4db2c1",
+    "after": "a1b8d4dbd61dac3285f7378ccbc03c95dce4c50f8bbd7591d7d00489ff4db2c1"
+  },
+  {
+    "name": "th2-d1.webp",
+    "changedWebPPixels": 0,
+    "rawRGBAEqual": true,
+    "before": "257a418fb904ee66d4c87cec883563c1429a90667d52fe3394923281413f7141",
+    "after": "257a418fb904ee66d4c87cec883563c1429a90667d52fe3394923281413f7141"
+  },
+  {
+    "name": "west0-d1.webp",
+    "changedWebPPixels": 0,
+    "rawRGBAEqual": true,
+    "before": "6361ad4736bf71dc151d88ef5334cd77553bae88b28a4c8df521e389e0a07a4d",
+    "after": "6361ad4736bf71dc151d88ef5334cd77553bae88b28a4c8df521e389e0a07a4d"
+  },
+  {
+    "name": "west1-d1.webp",
+    "changedWebPPixels": 0,
+    "rawRGBAEqual": true,
+    "before": "6361ad4736bf71dc151d88ef5334cd77553bae88b28a4c8df521e389e0a07a4d",
+    "after": "6361ad4736bf71dc151d88ef5334cd77553bae88b28a4c8df521e389e0a07a4d"
+  },
+  {
+    "name": "west2-d1.webp",
+    "changedWebPPixels": 0,
+    "rawRGBAEqual": true,
+    "before": "4d4ed8200c29a58580c38a0445e56227f67fb59ce2a74b8a85487e195a6bd000",
+    "after": "4d4ed8200c29a58580c38a0445e56227f67fb59ce2a74b8a85487e195a6bd000"
+  },
+  {
+    "name": "cyberhell0-d1.webp",
+    "changedWebPPixels": 0,
+    "rawRGBAEqual": true,
+    "before": "a81d14072fd2d6633abeb5d647c31e5aefa48f20b8f1399911f7bb218d7af24c",
+    "after": "a81d14072fd2d6633abeb5d647c31e5aefa48f20b8f1399911f7bb218d7af24c"
+  },
+  {
+    "name": "cyberhell1-d1.webp",
+    "changedWebPPixels": 0,
+    "rawRGBAEqual": true,
+    "before": "a81d14072fd2d6633abeb5d647c31e5aefa48f20b8f1399911f7bb218d7af24c",
+    "after": "a81d14072fd2d6633abeb5d647c31e5aefa48f20b8f1399911f7bb218d7af24c"
+  },
+  {
+    "name": "cyberhell2-d1.webp",
+    "changedWebPPixels": 0,
+    "rawRGBAEqual": true,
+    "before": "a81d14072fd2d6633abeb5d647c31e5aefa48f20b8f1399911f7bb218d7af24c",
+    "after": "a81d14072fd2d6633abeb5d647c31e5aefa48f20b8f1399911f7bb218d7af24c"
+  },
+  {
+    "name": "th0-d2.webp",
+    "changedWebPPixels": 0,
+    "rawRGBAEqual": true,
+    "before": "33450fb31c631259d6710ece705e3a30e0278481f74c26b6e2225dce6349631f",
+    "after": "33450fb31c631259d6710ece705e3a30e0278481f74c26b6e2225dce6349631f"
+  },
+  {
+    "name": "th1-d2.webp",
+    "changedWebPPixels": 0,
+    "rawRGBAEqual": true,
+    "before": "4a6cf81f8677fb40c0d8909310444381faa82f3649a5d6e058392184fe041636",
+    "after": "4a6cf81f8677fb40c0d8909310444381faa82f3649a5d6e058392184fe041636"
+  },
+  {
+    "name": "th2-d2.webp",
+    "changedWebPPixels": 0,
+    "rawRGBAEqual": true,
+    "before": "33450fb31c631259d6710ece705e3a30e0278481f74c26b6e2225dce6349631f",
+    "after": "33450fb31c631259d6710ece705e3a30e0278481f74c26b6e2225dce6349631f"
+  },
+  {
+    "name": "west0-d2.webp",
+    "changedWebPPixels": 0,
+    "rawRGBAEqual": true,
+    "before": "0cfbfafed6a2f08be554df3912c2b975b117b378dcba8c78a257c5d865dfcab9",
+    "after": "0cfbfafed6a2f08be554df3912c2b975b117b378dcba8c78a257c5d865dfcab9"
+  },
+  {
+    "name": "west1-d2.webp",
+    "changedWebPPixels": 0,
+    "rawRGBAEqual": true,
+    "before": "0cfbfafed6a2f08be554df3912c2b975b117b378dcba8c78a257c5d865dfcab9",
+    "after": "0cfbfafed6a2f08be554df3912c2b975b117b378dcba8c78a257c5d865dfcab9"
+  },
+  {
+    "name": "west2-d2.webp",
+    "changedWebPPixels": 0,
+    "rawRGBAEqual": true,
+    "before": "f69c30781e82cf0c118d3d07c132be973dd4889748a1be3819dccffc0d5c13b0",
+    "after": "f69c30781e82cf0c118d3d07c132be973dd4889748a1be3819dccffc0d5c13b0"
+  },
+  {
+    "name": "cyberhell0-d2.webp",
+    "changedWebPPixels": 0,
+    "rawRGBAEqual": true,
+    "before": "7cfa8e10e17d6f7875e017438e19428287112f5894890871c3856f6ebc796477",
+    "after": "7cfa8e10e17d6f7875e017438e19428287112f5894890871c3856f6ebc796477"
+  },
+  {
+    "name": "cyberhell1-d2.webp",
+    "changedWebPPixels": 0,
+    "rawRGBAEqual": true,
+    "before": "7cfa8e10e17d6f7875e017438e19428287112f5894890871c3856f6ebc796477",
+    "after": "7cfa8e10e17d6f7875e017438e19428287112f5894890871c3856f6ebc796477"
+  },
+  {
+    "name": "cyberhell2-d2.webp",
+    "changedWebPPixels": 0,
+    "rawRGBAEqual": true,
+    "before": "7cfa8e10e17d6f7875e017438e19428287112f5894890871c3856f6ebc796477",
+    "after": "7cfa8e10e17d6f7875e017438e19428287112f5894890871c3856f6ebc796477"
+  }
+]

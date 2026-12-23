@@ -1,0 +1,24 @@
+asiaRoomFloors 11
+roomFloors 11
+westRoomFloors 11
+img/food-art/interior.webp e278db7bc73cab598b3857d809b0d2e0ed5e29292e7c9b7fc61de85199480f41
+src/canteen-room-motion.js 1
+src/proximity.js 1
+src/room-open-areas.js 1
+src/room.js 2
+src/route-blockout/room-flames.js 1
+src/route-blockout/room-floor.js 1
+src/route-blockout/room-light.js 1
+src/route-blockout/rooms-baked.js 1
+src/route-blockout/rooms.js 1
+src/zone-rooms.js 1
+Image bytes 1265704 source bytes delta 12615 index delta 71
+stock 3008 3008 60160
+pickup 5744 5744 114880
+delivered 12512 18112 299984
+served 1 1 20
+cooked 8 12 164
+meals 3 5 69
+DPR 1 hit 40 same coordinates as HEAD 27
+DPR 2 hit 40 same coordinates as HEAD 27
+18 other-zone frames identical

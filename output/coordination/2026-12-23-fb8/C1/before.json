@@ -1,0 +1,1703 @@
+{
+  "record": [
+    {
+      "file": "before-spawn-d1.webp",
+      "actual": [
+        0.5,
+        0.9,
+        null,
+        null
+      ],
+      "trees": [],
+      "clock": 2660,
+      "layers": 4,
+      "digest": "dbf5a374add41f9019fd24429ab678754bb6c1e2914f4e18d1d96e8124b5316a"
+    },
+    {
+      "file": "before-counter-west-rear-d1.webp",
+      "target": [
+        0.403,
+        0.378
+      ],
+      "actual": [
+        0.3785,
+        0.37850467289719625,
+        null,
+        0.37850467289719625
+      ],
+      "trees": [],
+      "clock": 4535,
+      "layers": 4,
+      "digest": "344f7e8a76356984dd72343249ce39e6b6327241358e68a6f743195c81a5dab9"
+    },
+    {
+      "file": "before-counter-mid-rear-d1.webp",
+      "target": [
+        0.513,
+        0.402
+      ],
+      "actual": [
+        0.4975,
+        0.48878504672897194,
+        null,
+        0.48878504672897194
+      ],
+      "trees": [],
+      "clock": 5690,
+      "layers": 4,
+      "digest": "7c62fbf15388138a700618cbda9cfa022d8de6ca49e8cec7d6ace6266da0d54a"
+    },
+    {
+      "file": "before-stove-left-d1.webp",
+      "target": [
+        0.544,
+        0.385
+      ],
+      "actual": [
+        0.5235,
+        0.5037383177570094,
+        null,
+        0.5037383177570094
+      ],
+      "trees": [],
+      "clock": 6245,
+      "layers": 4,
+      "digest": "47a0a4eda611712c1e0d86cf63a80f42b684adcc50ed2c1a99b4d71ebfbe33c9"
+    },
+    {
+      "file": "before-stove-front-d1.webp",
+      "target": [
+        0.594,
+        0.443
+      ],
+      "actual": [
+        0.5785,
+        0.5355140186915888,
+        null,
+        0.5355140186915888
+      ],
+      "trees": [],
+      "clock": 6920,
+      "layers": 4,
+      "digest": "3a1f169b9e0efe626b951a14c4ed79a2fd16ac6cf50e7087064c1270bb157c72"
+    },
+    {
+      "file": "before-steamers-d1.webp",
+      "target": [
+        0.685,
+        0.472
+      ],
+      "actual": [
+        0.6665,
+        0.5897196261682243,
+        null,
+        0.5897196261682243
+      ],
+      "trees": [],
+      "clock": 7835,
+      "layers": 4,
+      "digest": "5938e1fa57997f081ae5870fc2f8da15b499c49399d1dd9acbe98f04d9faff34"
+    },
+    {
+      "file": "before-prep-rear-d1.webp",
+      "target": [
+        0.732,
+        0.482
+      ],
+      "actual": [
+        0.7775,
+        0.5186915887850467,
+        null,
+        0.5186915887850467
+      ],
+      "trees": [],
+      "clock": 9110,
+      "layers": 4,
+      "digest": "5e7008ec6ad47765ea1e22b55cc1ebcc74c99aedb2e2afb6b912235425db6ef2"
+    },
+    {
+      "file": "before-column-rear-d1.webp",
+      "target": [
+        0.67,
+        0.508
+      ],
+      "actual": [
+        0.6585,
+        0.585981308411215,
+        null,
+        0.585981308411215
+      ],
+      "trees": [],
+      "clock": 10505,
+      "layers": 4,
+      "digest": "51d3ab398422f24e64507a439de19fa038ddbd8329f530fe73b7f24dabe71bfd"
+    },
+    {
+      "file": "before-column-front-d1.webp",
+      "target": [
+        0.68,
+        0.632
+      ],
+      "actual": [
+        0.68,
+        0.632,
+        null,
+        0.632
+      ],
+      "trees": [],
+      "clock": 11060,
+      "layers": 4,
+      "digest": "4c356609dca4213a8c040625fe827c0dcfc4b48c1e5f18962a1c1b05c13f4bfe"
+    },
+    {
+      "file": "before-counter-front-d1.webp",
+      "target": [
+        0.538,
+        0.54
+      ],
+      "actual": [
+        0.538,
+        0.54,
+        null,
+        0.54
+      ],
+      "trees": [],
+      "clock": 12095,
+      "layers": 4,
+      "digest": "d6708a00154faf52fdfbb69632f794018ead59d6366e26edf591ad884d927c08"
+    },
+    {
+      "file": "before-counter-left-d1.webp",
+      "target": [
+        0.415,
+        0.47
+      ],
+      "actual": [
+        0.415,
+        0.47,
+        null,
+        0.47
+      ],
+      "trees": [],
+      "clock": 13010,
+      "layers": 4,
+      "digest": "3ab3f4288058c9bd81dca2394d55c4d1ad8d9d12fda23b47e7471cbc1aa55160"
+    },
+    {
+      "file": "before-prep-front-d1.webp",
+      "target": [
+        0.787,
+        0.564
+      ],
+      "actual": [
+        0.787,
+        0.564,
+        null,
+        0.564
+      ],
+      "trees": [],
+      "clock": 15485,
+      "layers": 4,
+      "digest": "eca216b2516de65e8336fc2cd962abd0a7604d219aad9230e4021e92c964081d"
+    },
+    {
+      "file": "before-cask-left-d1.webp",
+      "target": [
+        0.799,
+        0.555
+      ],
+      "actual": [
+        0.799,
+        0.555,
+        null,
+        0.555
+      ],
+      "trees": [],
+      "clock": 15920,
+      "layers": 4,
+      "digest": "cf57e79a34036b03999adb3cb63c50933ee9dcff445f6ec209c00751f1c02e95"
+    },
+    {
+      "file": "before-cask-front-d1.webp",
+      "target": [
+        0.822,
+        0.597
+      ],
+      "actual": [
+        0.822,
+        0.597,
+        null,
+        0.597
+      ],
+      "trees": [],
+      "clock": 16475,
+      "layers": 4,
+      "digest": "e677f34fa3d30bcac9826bf9d66a4471387038e1a9ef682adc8eb9e30b4d86db"
+    },
+    {
+      "file": "before-east-column-d1.webp",
+      "target": [
+        0.844,
+        0.639
+      ],
+      "actual": [
+        0.844,
+        0.639,
+        null,
+        0.639
+      ],
+      "trees": [],
+      "clock": 17030,
+      "layers": 4,
+      "digest": "ce77ab1d8c5225d50b8cbed2c1f3e91ded2b4cd286b20d81a414aa353aa6d0c8"
+    },
+    {
+      "file": "before-barrel-d1.webp",
+      "target": [
+        0.305,
+        0.408
+      ],
+      "actual": [
+        0.305,
+        0.408,
+        null,
+        0.408
+      ],
+      "trees": [],
+      "clock": 20465,
+      "layers": 4,
+      "digest": "f4cc4773a4e337d284b524621c0960eddbb95a6759f90e43bed1e2c1719d0db9"
+    },
+    {
+      "file": "before-west-rail-d1.webp",
+      "target": [
+        0.12,
+        0.504
+      ],
+      "actual": [
+        0.12,
+        0.504,
+        null,
+        0.504
+      ],
+      "trees": [],
+      "clock": 21740,
+      "layers": 4,
+      "digest": "493f3f32dad1c80a45f87d1bc76c0e29b7686fb9d10aa14732f18deb852bc527"
+    },
+    {
+      "file": "before-front-left-d1.webp",
+      "target": [
+        0.166,
+        0.636
+      ],
+      "actual": [
+        0.166,
+        0.608411214953271,
+        null,
+        0.608411214953271
+      ],
+      "trees": [],
+      "clock": 22415,
+      "layers": 4,
+      "digest": "a3094ad9872686378a31c5a4ec169f13ef46814ef91c750248c6e5bd87ff3e95"
+    },
+    {
+      "file": "before-front-mid-d1.webp",
+      "target": [
+        0.335,
+        0.82
+      ],
+      "actual": [
+        0.335,
+        0.7953271028037383,
+        null,
+        0.7953271028037383
+      ],
+      "trees": [],
+      "clock": 24050,
+      "layers": 4,
+      "digest": "e7689416655e7fdc5a4a75b7085dda18cf2db8bd8f6456b8045c09156a34eabc"
+    },
+    {
+      "file": "before-under-pine-d1.webp",
+      "target": [
+        0.405,
+        0.833
+      ],
+      "actual": [
+        0.405,
+        0.833,
+        null,
+        0.833
+      ],
+      "trees": [],
+      "clock": 24845,
+      "layers": 4,
+      "digest": "2b9d4517cfa3a3aeeaeea652259b0d1369ad448b23fc7490114953ba324a4577"
+    },
+    {
+      "file": "before-near-pine-d1.webp",
+      "target": [
+        0.405,
+        0.57
+      ],
+      "actual": [
+        0.405,
+        0.57,
+        null,
+        0.57
+      ],
+      "trees": [],
+      "clock": 25880,
+      "layers": 4,
+      "digest": "8e69e806963a93076180e34995ebaaa53228dffaf47c5741274db02506a7b638"
+    },
+    {
+      "file": "before-front-tip-d1.webp",
+      "target": [
+        0.523,
+        0.985
+      ],
+      "actual": [
+        0.523,
+        0.985,
+        null,
+        0.985
+      ],
+      "trees": [],
+      "clock": 27515,
+      "layers": 4,
+      "digest": "5266c51d6d56900d7f4504c80cb0dd0538c7ea80d6595ee416a89141fa39877f"
+    },
+    {
+      "file": "before-front-right-d1.webp",
+      "target": [
+        0.648,
+        0.918
+      ],
+      "actual": [
+        0.6425,
+        0.9018691588785047,
+        null,
+        0.9018691588785047
+      ],
+      "trees": [],
+      "clock": 28550,
+      "layers": 4,
+      "digest": "953210f3140bab3c296cab21aa196928b0c189897ec4c182d1a065be30c45762"
+    },
+    {
+      "file": "before-stair-post-d1.webp",
+      "target": [
+        0.71,
+        0.85
+      ],
+      "actual": [
+        0.6925,
+        0.8495327102803738,
+        null,
+        0.8495327102803738
+      ],
+      "trees": [],
+      "clock": 29225,
+      "layers": 4,
+      "digest": "84497a82d22dbc1c9019942d170ef0de3df4024fa5c1d15ec0f772ac251b8b16"
+    },
+    {
+      "file": "before-stair-east-d1.webp",
+      "target": [
+        0.851,
+        0.68
+      ],
+      "actual": [
+        0.8455,
+        0.6794392523364486,
+        null,
+        0.6794392523364486
+      ],
+      "trees": [],
+      "clock": 30500,
+      "layers": 4,
+      "digest": "d21b493cfbcde116cd265c52df0613fb1a79006f735749c595319fec3ac87703"
+    },
+    {
+      "file": "before-stair-top-d1.webp",
+      "target": [
+        0.786,
+        0.768
+      ],
+      "actual": [
+        0.786,
+        0.768,
+        null,
+        0.768
+      ],
+      "trees": [],
+      "clock": 31295,
+      "layers": 4,
+      "digest": "53f201b6c9d15f06f02e0dff2a087291741e8a816fa985c1b53a9f9fa391624a"
+    },
+    {
+      "file": "before-stair-middle-d1.webp",
+      "target": [
+        0.836,
+        0.884
+      ],
+      "actual": [
+        0.836,
+        0.884,
+        null,
+        0.884
+      ],
+      "trees": [],
+      "clock": 32090,
+      "layers": 4,
+      "digest": "50bc631e7d950c3137b40f6817fa55080087f7f46baa6de43045f86e4eb4dc25"
+    },
+    {
+      "file": "before-stair-bottom-d1.webp",
+      "target": [
+        0.884,
+        0.95
+      ],
+      "actual": [
+        0.884,
+        0.95,
+        null,
+        0.95
+      ],
+      "trees": [],
+      "clock": 32765,
+      "layers": 4,
+      "digest": "9006a263f9a5870ea32b494b69c12f200d98345888797357f625703c7766f822"
+    },
+    {
+      "file": "before-east-rail-d1.webp",
+      "target": [
+        0.902,
+        0.907
+      ],
+      "actual": [
+        0.902,
+        0.907,
+        null,
+        0.907
+      ],
+      "trees": [],
+      "clock": 33320,
+      "layers": 4,
+      "digest": "155251d22008f638a2e75cc4c34a9e8ef9eaca3a13ca79164045206837402c28"
+    },
+    {
+      "file": "before-west-stair-rail-d1.webp",
+      "target": [
+        0.792,
+        0.968
+      ],
+      "actual": [
+        0.792,
+        0.9579439252336449,
+        null,
+        0.9579439252336449
+      ],
+      "trees": [],
+      "clock": 34235,
+      "layers": 4,
+      "digest": "b500197bb9a794a5eedb5e0d84fffafce6e46ad4ca8a5928ccaea3353782a4cf"
+    },
+    {
+      "file": "before-overview-d1.webp",
+      "target": [
+        0.606,
+        0.669
+      ],
+      "actual": [
+        0.606,
+        0.669,
+        null,
+        0.669
+      ],
+      "trees": [],
+      "clock": 35870,
+      "layers": 4,
+      "digest": "633e43a2f2601e6bb8cd5a9045adfe4b7f6112d2fbdd9bf6bf888162455856a4"
+    },
+    {
+      "file": "before-barrel-side-d1.webp",
+      "target": [
+        0.362,
+        0.401
+      ],
+      "actual": [
+        0.362,
+        0.401,
+        null,
+        0.401
+      ],
+      "trees": [],
+      "clock": 37625,
+      "layers": 4,
+      "digest": "11c0bb587d73db0302fc0fedee082f6b563b567bb78375bc6395be9730bfadf5"
+    },
+    {
+      "file": "before-post-base-d1.webp",
+      "target": [
+        0.68,
+        0.611
+      ],
+      "actual": [
+        0.68,
+        0.611,
+        null,
+        0.611
+      ],
+      "trees": [],
+      "clock": 39620,
+      "layers": 4,
+      "digest": "dc573ef43c146aa5ee8a82f90958a234b9508dad7406da75db6bfb9a8256fd29"
+    },
+    {
+      "file": "before-counter-side-d1.webp",
+      "target": [
+        0.633,
+        0.617
+      ],
+      "actual": [
+        0.633,
+        0.617,
+        null,
+        0.617
+      ],
+      "trees": [],
+      "clock": 40175,
+      "layers": 4,
+      "digest": "d0531325c968c6da9eae7a36c96d63a654d6a55835c2dc03b4904ab5981e8ba2"
+    },
+    {
+      "file": "before-prep-aisle-d1.webp",
+      "target": [
+        0.742,
+        0.65
+      ],
+      "actual": [
+        0.742,
+        0.65,
+        null,
+        0.65
+      ],
+      "trees": [],
+      "clock": 41090,
+      "layers": 4,
+      "digest": "5c103ae704444e7689234a4f270f531b475ee13f6bb25d7213fe27030c051052"
+    },
+    {
+      "file": "before-upper-landing-d1.webp",
+      "target": [
+        0.823,
+        0.71
+      ],
+      "actual": [
+        0.823,
+        0.71,
+        null,
+        0.71
+      ],
+      "trees": [],
+      "clock": 41885,
+      "layers": 4,
+      "digest": "4063e5f7b5b2d3b33cd4fc46824b8d7526c6771915607495599ebc637a169ed2"
+    },
+    {
+      "file": "before-stair-left-d1.webp",
+      "target": [
+        0.781,
+        0.871
+      ],
+      "actual": [
+        0.781,
+        0.871,
+        null,
+        0.871
+      ],
+      "trees": [],
+      "clock": 42680,
+      "layers": 4,
+      "digest": "bae1005a5ef6ddf94326e0cd21fc433e1f0e6185471d0ecd8c28eb4f031a02d4"
+    },
+    {
+      "file": "before-stair-low-d1.webp",
+      "target": [
+        0.841,
+        0.938
+      ],
+      "actual": [
+        0.841,
+        0.938,
+        null,
+        0.938
+      ],
+      "trees": [],
+      "clock": 43355,
+      "layers": 4,
+      "digest": "b41fa6d7499282ba1acecca84676febd8a45bc1f60b95bfbb257686abccae337"
+    },
+    {
+      "file": "before-stair-entry-d1.webp",
+      "target": [
+        0.714,
+        0.775
+      ],
+      "actual": [
+        0.714,
+        0.775,
+        null,
+        0.775
+      ],
+      "trees": [],
+      "clock": 44510,
+      "layers": 4,
+      "digest": "1c3a2c60382326cd70141eb09da4e8a7db831482fa5c031673f8b5a38bdb5112"
+    },
+    {
+      "file": "before-canopy-east-d1.webp",
+      "target": [
+        0.477,
+        0.838
+      ],
+      "actual": [
+        0.477,
+        0.838,
+        null,
+        0.838
+      ],
+      "trees": [],
+      "clock": 46025,
+      "layers": 4,
+      "digest": "b7b3c9bc724c826e69ea6cfee5f3767ce82fec8e808c69fafc5b79968686bef4"
+    },
+    {
+      "file": "before-counter-service-d1.webp",
+      "target": [
+        0.56,
+        0.529
+      ],
+      "actual": [
+        0.56,
+        0.529,
+        null,
+        0.529
+      ],
+      "trees": [],
+      "clock": 47300,
+      "layers": 4,
+      "digest": "f15583b823fcc876fefb588a03ace7cf0b9ac9426a88e59c3aae152d324ece71"
+    },
+    {
+      "file": "before-asia0-d1.webp",
+      "actual": [
+        0.5,
+        0.9,
+        null,
+        null
+      ],
+      "trees": [],
+      "clock": 2660,
+      "layers": 3,
+      "digest": "2c8a15838420c9f9a516db82f18b7f60951522f684ad6d8bd873c979690f20ad"
+    },
+    {
+      "file": "before-asia1-d1.webp",
+      "actual": [
+        0.5,
+        0.9,
+        null,
+        null
+      ],
+      "trees": [],
+      "clock": 2660,
+      "layers": 3,
+      "digest": "2c8a15838420c9f9a516db82f18b7f60951522f684ad6d8bd873c979690f20ad"
+    },
+    {
+      "file": "before-asia2-d1.webp",
+      "actual": [
+        0.5,
+        0.9,
+        null,
+        null
+      ],
+      "trees": [],
+      "clock": 2660,
+      "layers": 4,
+      "digest": "cde109ed2c90c2819ba8cfb431831bc1537d632f740798bcda3788df01c26571"
+    },
+    {
+      "file": "before-th0-d1.webp",
+      "actual": [
+        0.58,
+        0.81,
+        null,
+        null
+      ],
+      "trees": [],
+      "clock": 2660,
+      "layers": 3,
+      "digest": "d6feaebc7e0f57ebcee54fc03a535fbf75474cbb678e795bbf7ec70b52b7f066"
+    },
+    {
+      "file": "before-th1-d1.webp",
+      "actual": [
+        0.58,
+        0.81,
+        null,
+        null
+      ],
+      "trees": [],
+      "clock": 2660,
+      "layers": 3,
+      "digest": "a1b8d4dbd61dac3285f7378ccbc03c95dce4c50f8bbd7591d7d00489ff4db2c1"
+    },
+    {
+      "file": "before-th2-d1.webp",
+      "actual": [
+        0.58,
+        0.81,
+        null,
+        null
+      ],
+      "trees": [],
+      "clock": 2660,
+      "layers": 3,
+      "digest": "257a418fb904ee66d4c87cec883563c1429a90667d52fe3394923281413f7141"
+    },
+    {
+      "file": "before-west0-d1.webp",
+      "actual": [
+        0.5,
+        0.9,
+        null,
+        null
+      ],
+      "trees": [],
+      "clock": 2660,
+      "layers": 4,
+      "digest": "6361ad4736bf71dc151d88ef5334cd77553bae88b28a4c8df521e389e0a07a4d"
+    },
+    {
+      "file": "before-west1-d1.webp",
+      "actual": [
+        0.5,
+        0.9,
+        null,
+        null
+      ],
+      "trees": [],
+      "clock": 2660,
+      "layers": 4,
+      "digest": "6361ad4736bf71dc151d88ef5334cd77553bae88b28a4c8df521e389e0a07a4d"
+    },
+    {
+      "file": "before-west2-d1.webp",
+      "actual": [
+        0.5,
+        0.9,
+        null,
+        null
+      ],
+      "trees": [],
+      "clock": 2660,
+      "layers": 5,
+      "digest": "4d4ed8200c29a58580c38a0445e56227f67fb59ce2a74b8a85487e195a6bd000"
+    },
+    {
+      "file": "before-cyberhell0-d1.webp",
+      "actual": [
+        0.5,
+        0.9,
+        null,
+        null
+      ],
+      "trees": [],
+      "clock": 2660,
+      "layers": 4,
+      "digest": "a81d14072fd2d6633abeb5d647c31e5aefa48f20b8f1399911f7bb218d7af24c"
+    },
+    {
+      "file": "before-cyberhell1-d1.webp",
+      "actual": [
+        0.5,
+        0.9,
+        null,
+        null
+      ],
+      "trees": [],
+      "clock": 2660,
+      "layers": 4,
+      "digest": "a81d14072fd2d6633abeb5d647c31e5aefa48f20b8f1399911f7bb218d7af24c"
+    },
+    {
+      "file": "before-cyberhell2-d1.webp",
+      "actual": [
+        0.5,
+        0.9,
+        null,
+        null
+      ],
+      "trees": [],
+      "clock": 2660,
+      "layers": 4,
+      "digest": "a81d14072fd2d6633abeb5d647c31e5aefa48f20b8f1399911f7bb218d7af24c"
+    },
+    {
+      "file": "before-spawn-d2.webp",
+      "actual": [
+        0.5,
+        0.9,
+        null,
+        null
+      ],
+      "trees": [],
+      "clock": 2660,
+      "layers": 4,
+      "digest": "7e996327b0219ddc1465c33ebbcb3ad0c00269f1a2f8d5cfbc0cde1e49c59e34"
+    },
+    {
+      "file": "before-counter-west-rear-d2.webp",
+      "target": [
+        0.403,
+        0.378
+      ],
+      "actual": [
+        0.3785,
+        0.37850467289719625,
+        null,
+        0.37850467289719625
+      ],
+      "trees": [],
+      "clock": 4535,
+      "layers": 4,
+      "digest": "3dded479409614de1c592649d085d27c5a89c3a23f080611e0635d2d0945343a"
+    },
+    {
+      "file": "before-counter-mid-rear-d2.webp",
+      "target": [
+        0.513,
+        0.402
+      ],
+      "actual": [
+        0.4975,
+        0.48878504672897194,
+        null,
+        0.48878504672897194
+      ],
+      "trees": [],
+      "clock": 5690,
+      "layers": 4,
+      "digest": "4fc05bb5d2db8a21087fe65bb1211e19b3d49e31d982cba2c6f93f171b639874"
+    },
+    {
+      "file": "before-stove-left-d2.webp",
+      "target": [
+        0.544,
+        0.385
+      ],
+      "actual": [
+        0.5235,
+        0.5037383177570094,
+        null,
+        0.5037383177570094
+      ],
+      "trees": [],
+      "clock": 6245,
+      "layers": 4,
+      "digest": "a3829fe8577a17aa6bb8691ab856e47f374520ea50d891f1a2195603c32d64be"
+    },
+    {
+      "file": "before-stove-front-d2.webp",
+      "target": [
+        0.594,
+        0.443
+      ],
+      "actual": [
+        0.5785,
+        0.5355140186915888,
+        null,
+        0.5355140186915888
+      ],
+      "trees": [],
+      "clock": 6920,
+      "layers": 4,
+      "digest": "626ddf819b544b573abd9e065b98b3cf6c4564afd2ed1fc5bc174d714ac352de"
+    },
+    {
+      "file": "before-steamers-d2.webp",
+      "target": [
+        0.685,
+        0.472
+      ],
+      "actual": [
+        0.6665,
+        0.5897196261682243,
+        null,
+        0.5897196261682243
+      ],
+      "trees": [],
+      "clock": 7835,
+      "layers": 4,
+      "digest": "32209ac9f1abc53ff1a562512fcbf545608d3a15c0873fdb61b25475cde9f6e1"
+    },
+    {
+      "file": "before-prep-rear-d2.webp",
+      "target": [
+        0.732,
+        0.482
+      ],
+      "actual": [
+        0.7775,
+        0.5186915887850467,
+        null,
+        0.5186915887850467
+      ],
+      "trees": [],
+      "clock": 9110,
+      "layers": 4,
+      "digest": "4a4325a32bcf7914c1e0004f86d40e2723d7318b40a90612fdc9674254d0ad88"
+    },
+    {
+      "file": "before-column-rear-d2.webp",
+      "target": [
+        0.67,
+        0.508
+      ],
+      "actual": [
+        0.6585,
+        0.585981308411215,
+        null,
+        0.585981308411215
+      ],
+      "trees": [],
+      "clock": 10505,
+      "layers": 4,
+      "digest": "c9d690599b7485575b2fe292ff8cd2d4c9e98ea73091eacb6ba504dfbc776d6f"
+    },
+    {
+      "file": "before-column-front-d2.webp",
+      "target": [
+        0.68,
+        0.632
+      ],
+      "actual": [
+        0.68,
+        0.632,
+        null,
+        0.632
+      ],
+      "trees": [],
+      "clock": 11060,
+      "layers": 4,
+      "digest": "4d1ee3f90d02cd9dad875c6b62e6bf429f63d3ac0c39ed304321f817414c146b"
+    },
+    {
+      "file": "before-counter-front-d2.webp",
+      "target": [
+        0.538,
+        0.54
+      ],
+      "actual": [
+        0.538,
+        0.54,
+        null,
+        0.54
+      ],
+      "trees": [],
+      "clock": 12095,
+      "layers": 4,
+      "digest": "81b5575e8cb272bb6102e34cda9229e719fd431e3fc2030214b45a22ccd10955"
+    },
+    {
+      "file": "before-counter-left-d2.webp",
+      "target": [
+        0.415,
+        0.47
+      ],
+      "actual": [
+        0.415,
+        0.47,
+        null,
+        0.47
+      ],
+      "trees": [],
+      "clock": 13010,
+      "layers": 4,
+      "digest": "36634cf8a7e1ecac8df7a07e83fe1f61845db8d008beab7b00efef81ca42d37e"
+    },
+    {
+      "file": "before-prep-front-d2.webp",
+      "target": [
+        0.787,
+        0.564
+      ],
+      "actual": [
+        0.787,
+        0.564,
+        null,
+        0.564
+      ],
+      "trees": [],
+      "clock": 15485,
+      "layers": 4,
+      "digest": "c60634efb9e226a0350a8b7c6101c21558f5233efd3102095f5bdc09b1064d67"
+    },
+    {
+      "file": "before-cask-left-d2.webp",
+      "target": [
+        0.799,
+        0.555
+      ],
+      "actual": [
+        0.799,
+        0.555,
+        null,
+        0.555
+      ],
+      "trees": [],
+      "clock": 15920,
+      "layers": 4,
+      "digest": "10d7e23acf2807eece8be332b877e49bae7c7f42866d31bc6c6704f967c18877"
+    },
+    {
+      "file": "before-cask-front-d2.webp",
+      "target": [
+        0.822,
+        0.597
+      ],
+      "actual": [
+        0.822,
+        0.597,
+        null,
+        0.597
+      ],
+      "trees": [],
+      "clock": 16475,
+      "layers": 4,
+      "digest": "a25cfe7debe91183b712c684ce45744af48bb75a7dd767d88a28c8b1cb6956d7"
+    },
+    {
+      "file": "before-east-column-d2.webp",
+      "target": [
+        0.844,
+        0.639
+      ],
+      "actual": [
+        0.844,
+        0.639,
+        null,
+        0.639
+      ],
+      "trees": [],
+      "clock": 17030,
+      "layers": 4,
+      "digest": "7ceff6efcf1a8f4142fbd3d690c9b58cc4b520faa835330f987379b66e92e900"
+    },
+    {
+      "file": "before-barrel-d2.webp",
+      "target": [
+        0.305,
+        0.408
+      ],
+      "actual": [
+        0.305,
+        0.408,
+        null,
+        0.408
+      ],
+      "trees": [],
+      "clock": 20465,
+      "layers": 4,
+      "digest": "10fd7b86b9d8d35aef08e82fc34c2bc65d1f9d11546357f56bea41e627a0e9ae"
+    },
+    {
+      "file": "before-west-rail-d2.webp",
+      "target": [
+        0.12,
+        0.504
+      ],
+      "actual": [
+        0.12,
+        0.504,
+        null,
+        0.504
+      ],
+      "trees": [],
+      "clock": 21740,
+      "layers": 4,
+      "digest": "30eca86ed574597f6344fdaa40b1a8e2d54c63b33afffd482bf8abf83dd54faa"
+    },
+    {
+      "file": "before-front-left-d2.webp",
+      "target": [
+        0.166,
+        0.636
+      ],
+      "actual": [
+        0.166,
+        0.608411214953271,
+        null,
+        0.608411214953271
+      ],
+      "trees": [],
+      "clock": 22415,
+      "layers": 4,
+      "digest": "4e926c1bd787d2818ebc6dcaf8f5d446f536d5ab3e80e032b3716296ebb89fa1"
+    },
+    {
+      "file": "before-front-mid-d2.webp",
+      "target": [
+        0.335,
+        0.82
+      ],
+      "actual": [
+        0.335,
+        0.7953271028037383,
+        null,
+        0.7953271028037383
+      ],
+      "trees": [],
+      "clock": 24050,
+      "layers": 4,
+      "digest": "8cd9d2c8bad37b942ecea96ad1598e7f2c4b9398938434956ce5555e1ee771a0"
+    },
+    {
+      "file": "before-under-pine-d2.webp",
+      "target": [
+        0.405,
+        0.833
+      ],
+      "actual": [
+        0.405,
+        0.833,
+        null,
+        0.833
+      ],
+      "trees": [],
+      "clock": 24845,
+      "layers": 4,
+      "digest": "8dc4b8b1352a837cd204c0c50ac66df89c7c560392bf6df403b39b94da8e755f"
+    },
+    {
+      "file": "before-near-pine-d2.webp",
+      "target": [
+        0.405,
+        0.57
+      ],
+      "actual": [
+        0.405,
+        0.57,
+        null,
+        0.57
+      ],
+      "trees": [],
+      "clock": 25880,
+      "layers": 4,
+      "digest": "96984e5ea3e3e4bfd679d8ce02b3a084714835ac1a80ed71517b967278d47d70"
+    },
+    {
+      "file": "before-front-tip-d2.webp",
+      "target": [
+        0.523,
+        0.985
+      ],
+      "actual": [
+        0.523,
+        0.985,
+        null,
+        0.985
+      ],
+      "trees": [],
+      "clock": 27515,
+      "layers": 4,
+      "digest": "0023764851336cf43e6cb8f7a4f7afd570937cf5433505248abba5d51a13431a"
+    },
+    {
+      "file": "before-front-right-d2.webp",
+      "target": [
+        0.648,
+        0.918
+      ],
+      "actual": [
+        0.6425,
+        0.9018691588785047,
+        null,
+        0.9018691588785047
+      ],
+      "trees": [],
+      "clock": 28550,
+      "layers": 4,
+      "digest": "c5fa8a7aa29c4550499e61584dc5cdd96787dab4d07bbe13b4249a9b2fe87846"
+    },
+    {
+      "file": "before-stair-post-d2.webp",
+      "target": [
+        0.71,
+        0.85
+      ],
+      "actual": [
+        0.6925,
+        0.8495327102803738,
+        null,
+        0.8495327102803738
+      ],
+      "trees": [],
+      "clock": 29225,
+      "layers": 4,
+      "digest": "57e11e9d18c60ad6cdc2948fb0753ef7e46a2571c752693718ffcc6ad9810232"
+    },
+    {
+      "file": "before-stair-east-d2.webp",
+      "target": [
+        0.851,
+        0.68
+      ],
+      "actual": [
+        0.8455,
+        0.6794392523364486,
+        null,
+        0.6794392523364486
+      ],
+      "trees": [],
+      "clock": 30500,
+      "layers": 4,
+      "digest": "896e676848b604a3e0f75350579bef08fc3303818e1eb77e8b98ab53b8f5a3da"
+    },
+    {
+      "file": "before-stair-top-d2.webp",
+      "target": [
+        0.786,
+        0.768
+      ],
+      "actual": [
+        0.786,
+        0.768,
+        null,
+        0.768
+      ],
+      "trees": [],
+      "clock": 31295,
+      "layers": 4,
+      "digest": "ee7d20e48af76d8602e60b039ba3b0e065308dfe4975eb6bb1b5b24859f49edf"
+    },
+    {
+      "file": "before-stair-middle-d2.webp",
+      "target": [
+        0.836,
+        0.884
+      ],
+      "actual": [
+        0.836,
+        0.884,
+        null,
+        0.884
+      ],
+      "trees": [],
+      "clock": 32090,
+      "layers": 4,
+      "digest": "31e88ca383ff7b99fba86a1fcf798c41dc7a50357334fb7c2880e6c8b6f05ffe"
+    },
+    {
+      "file": "before-stair-bottom-d2.webp",
+      "target": [
+        0.884,
+        0.95
+      ],
+      "actual": [
+        0.884,
+        0.95,
+        null,
+        0.95
+      ],
+      "trees": [],
+      "clock": 32765,
+      "layers": 4,
+      "digest": "b83e6f7e1514380895e422dc7c29c05b6275a0863226c99111d8879c7ecd8f7e"
+    },
+    {
+      "file": "before-east-rail-d2.webp",
+      "target": [
+        0.902,
+        0.907
+      ],
+      "actual": [
+        0.902,
+        0.907,
+        null,
+        0.907
+      ],
+      "trees": [],
+      "clock": 33320,
+      "layers": 4,
+      "digest": "140578f57452d7ff64177abecdd177f97d51f91266f904bb9d0098870281dac2"
+    },
+    {
+      "file": "before-west-stair-rail-d2.webp",
+      "target": [
+        0.792,
+        0.968
+      ],
+      "actual": [
+        0.792,
+        0.9579439252336449,
+        null,
+        0.9579439252336449
+      ],
+      "trees": [],
+      "clock": 34235,
+      "layers": 4,
+      "digest": "f6439083366593f1864361e679096a53d856c53740026fb37426f556be2df727"
+    },
+    {
+      "file": "before-overview-d2.webp",
+      "target": [
+        0.606,
+        0.669
+      ],
+      "actual": [
+        0.606,
+        0.669,
+        null,
+        0.669
+      ],
+      "trees": [],
+      "clock": 35870,
+      "layers": 4,
+      "digest": "16de44794e217846c4021e30e16b4c972a5a53cbdafeb97c30a0b0a858ce3689"
+    },
+    {
+      "file": "before-barrel-side-d2.webp",
+      "target": [
+        0.362,
+        0.401
+      ],
+      "actual": [
+        0.362,
+        0.401,
+        null,
+        0.401
+      ],
+      "trees": [],
+      "clock": 37625,
+      "layers": 4,
+      "digest": "7e7bade0c6605d0747ba69df31f4701d4a25907354d7fe4f9d5e78d505cca5e8"
+    },
+    {
+      "file": "before-post-base-d2.webp",
+      "target": [
+        0.68,
+        0.611
+      ],
+      "actual": [
+        0.68,
+        0.611,
+        null,
+        0.611
+      ],
+      "trees": [],
+      "clock": 39620,
+      "layers": 4,
+      "digest": "737f40133d577b3e8b852d623773ee24b84bf2e147e28888bebd32c3305dd7e0"
+    },
+    {
+      "file": "before-counter-side-d2.webp",
+      "target": [
+        0.633,
+        0.617
+      ],
+      "actual": [
+        0.633,
+        0.617,
+        null,
+        0.617
+      ],
+      "trees": [],
+      "clock": 40175,
+      "layers": 4,
+      "digest": "802da3c9d61ee197b697771dacae6a0fcadf137d79cbfd74cec1225501f5081c"
+    },
+    {
+      "file": "before-prep-aisle-d2.webp",
+      "target": [
+        0.742,
+        0.65
+      ],
+      "actual": [
+        0.742,
+        0.65,
+        null,
+        0.65
+      ],
+      "trees": [],
+      "clock": 41090,
+      "layers": 4,
+      "digest": "e16ef0f7dec7fb80e13a0a6b1488e81bbf77dd76696eed5a46c2c14c909c400d"
+    },
+    {
+      "file": "before-upper-landing-d2.webp",
+      "target": [
+        0.823,
+        0.71
+      ],
+      "actual": [
+        0.823,
+        0.71,
+        null,
+        0.71
+      ],
+      "trees": [],
+      "clock": 41885,
+      "layers": 4,
+      "digest": "fd0efe53c35f0cb1fff5e7aa393198218da505e18eb43e407e5af5ff9d3b1319"
+    },
+    {
+      "file": "before-stair-left-d2.webp",
+      "target": [
+        0.781,
+        0.871
+      ],
+      "actual": [
+        0.781,
+        0.871,
+        null,
+        0.871
+      ],
+      "trees": [],
+      "clock": 42680,
+      "layers": 4,
+      "digest": "19b424f4550d624c2ea16ba2e68509b5ff4361c66fd1d82a9ce4dbbc1dd9fda0"
+    },
+    {
+      "file": "before-stair-low-d2.webp",
+      "target": [
+        0.841,
+        0.938
+      ],
+      "actual": [
+        0.841,
+        0.938,
+        null,
+        0.938
+      ],
+      "trees": [],
+      "clock": 43355,
+      "layers": 4,
+      "digest": "caafa2982fd063442fe4e62b5ad3fd534f79f0180347db82bb7003ab43367382"
+    },
+    {
+      "file": "before-stair-entry-d2.webp",
+      "target": [
+        0.714,
+        0.775
+      ],
+      "actual": [
+        0.714,
+        0.775,
+        null,
+        0.775
+      ],
+      "trees": [],
+      "clock": 44510,
+      "layers": 4,
+      "digest": "a07a19334a70cafee45cdc225da5b17cc3534c9efb1756187fdcbb49ce3ac222"
+    },
+    {
+      "file": "before-canopy-east-d2.webp",
+      "target": [
+        0.477,
+        0.838
+      ],
+      "actual": [
+        0.477,
+        0.838,
+        null,
+        0.838
+      ],
+      "trees": [],
+      "clock": 46025,
+      "layers": 4,
+      "digest": "d09259eddc6cc51a185c38f24f795349641cfb467ae38fbaed66dff59e8beaec"
+    },
+    {
+      "file": "before-counter-service-d2.webp",
+      "target": [
+        0.56,
+        0.529
+      ],
+      "actual": [
+        0.56,
+        0.529,
+        null,
+        0.529
+      ],
+      "trees": [],
+      "clock": 47300,
+      "layers": 4,
+      "digest": "944d5459eacfc3d0f5439c69e9af3f789d36170968c223b1032ccd57d001633a"
+    },
+    {
+      "file": "before-asia0-d2.webp",
+      "actual": [
+        0.5,
+        0.9,
+        null,
+        null
+      ],
+      "trees": [],
+      "clock": 2660,
+      "layers": 3,
+      "digest": "31812702d22b57018b2bca261075560fe43fc95a7e982779d05eb1b3f8d9742f"
+    },
+    {
+      "file": "before-asia1-d2.webp",
+      "actual": [
+        0.5,
+        0.9,
+        null,
+        null
+      ],
+      "trees": [],
+      "clock": 2660,
+      "layers": 3,
+      "digest": "31812702d22b57018b2bca261075560fe43fc95a7e982779d05eb1b3f8d9742f"
+    },
+    {
+      "file": "before-asia2-d2.webp",
+      "actual": [
+        0.5,
+        0.9,
+        null,
+        null
+      ],
+      "trees": [],
+      "clock": 2660,
+      "layers": 4,
+      "digest": "7e996327b0219ddc1465c33ebbcb3ad0c00269f1a2f8d5cfbc0cde1e49c59e34"
+    },
+    {
+      "file": "before-th0-d2.webp",
+      "actual": [
+        0.58,
+        0.81,
+        null,
+        null
+      ],
+      "trees": [],
+      "clock": 2660,
+      "layers": 3,
+      "digest": "33450fb31c631259d6710ece705e3a30e0278481f74c26b6e2225dce6349631f"
+    },
+    {
+      "file": "before-th1-d2.webp",
+      "actual": [
+        0.58,
+        0.81,
+        null,
+        null
+      ],
+      "trees": [],
+      "clock": 2660,
+      "layers": 3,
+      "digest": "4a6cf81f8677fb40c0d8909310444381faa82f3649a5d6e058392184fe041636"
+    },
+    {
+      "file": "before-th2-d2.webp",
+      "actual": [
+        0.58,
+        0.81,
+        null,
+        null
+      ],
+      "trees": [],
+      "clock": 2660,
+      "layers": 3,
+      "digest": "33450fb31c631259d6710ece705e3a30e0278481f74c26b6e2225dce6349631f"
+    },
+    {
+      "file": "before-west0-d2.webp",
+      "actual": [
+        0.5,
+        0.9,
+        null,
+        null
+      ],
+      "trees": [],
+      "clock": 2660,
+      "layers": 4,
+      "digest": "0cfbfafed6a2f08be554df3912c2b975b117b378dcba8c78a257c5d865dfcab9"
+    },
+    {
+      "file": "before-west1-d2.webp",
+      "actual": [
+        0.5,
+        0.9,
+        null,
+        null
+      ],
+      "trees": [],
+      "clock": 2660,
+      "layers": 4,
+      "digest": "0cfbfafed6a2f08be554df3912c2b975b117b378dcba8c78a257c5d865dfcab9"
+    },
+    {
+      "file": "before-west2-d2.webp",
+      "actual": [
+        0.5,
+        0.9,
+        null,
+        null
+      ],
+      "trees": [],
+      "clock": 2660,
+      "layers": 5,
+      "digest": "f69c30781e82cf0c118d3d07c132be973dd4889748a1be3819dccffc0d5c13b0"
+    },
+    {
+      "file": "before-cyberhell0-d2.webp",
+      "actual": [
+        0.5,
+        0.9,
+        null,
+        null
+      ],
+      "trees": [],
+      "clock": 2660,
+      "layers": 4,
+      "digest": "7cfa8e10e17d6f7875e017438e19428287112f5894890871c3856f6ebc796477"
+    },
+    {
+      "file": "before-cyberhell1-d2.webp",
+      "actual": [
+        0.5,
+        0.9,
+        null,
+        null
+      ],
+      "trees": [],
+      "clock": 2660,
+      "layers": 4,
+      "digest": "7cfa8e10e17d6f7875e017438e19428287112f5894890871c3856f6ebc796477"
+    },
+    {
+      "file": "before-cyberhell2-d2.webp",
+      "actual": [
+        0.5,
+        0.9,
+        null,
+        null
+      ],
+      "trees": [],
+      "clock": 2660,
+      "layers": 4,
+      "digest": "7cfa8e10e17d6f7875e017438e19428287112f5894890871c3856f6ebc796477"
+    }
+  ],
+  "missing": []
+}

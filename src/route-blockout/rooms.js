@@ -576,29 +576,30 @@ export const asiaRooms={
     ],
   },
   canteen:{
-    image:'img/food-art/interior.webp', bounds:[0,0,1000,535], foot:[5,2],
-    frontVersion:1,layers:['kitchen','counter','prep','column','cask','posts'],
+    image:'img/food-art/interior-asia-v1.webp', bounds:[0,0,1000,535], foot:[5,2],
+    frontVersion:2,versions:{kitchen:2,counter:2,prep:2,column:2,cask:2,barrel:2,posts:2},
+    layers:['kitchen','counter','prep','column','cask','barrel','posts'],
     fades:{column:'tall',posts:'tall'},sloped:['counter','prep'],
     floors:[
-      floor('terrace',[[30,270],[304,188],[378,168],[883,285],[888,348],[854,397],
-        [711,474],[526,565],[335,469],[167,365]]),
-      floor('stairs',[[701,441],[846,369],[981,540],[778,540]]),
+      floor('terrace',[[35,275],[303,198],[372,182],[462,191],[546,198],[773,254],
+        [858,293],[876,343],[851,391],[710,485],[528,578],[334,476],[165,369]]),
+      floor('stairs',[[711,458],[846,381],[973,540],[791,540]]),
     ],
     rails:[
-      rail('west',[[33,273],[139,247],[283,204],[373,176]],43),
-      rail('front-l',[[32,264],[171,343],[338,442],[524,549]],48),
-      rail('front-r',[[525,551],[706,455]],48),
-      rail('stairs-l',[[704,446],[790,540]],51),rail('stairs-r',[[853,371],[969,540]],51),
+      rail('west',[[36,278],[138,250],[284,205],[319,200]],42),
+      rail('front-l',[[39,277],[166,351],[334,452],[525,566]],48),
+      rail('front-r',[[525,568],[710,477]],48),
+      rail('stairs-l',[[713,466],[794,540]],52),rail('stairs-r',[[854,385],[971,540]],52),
     ],
     posts:[
-      box('barrel',28,293,187,319,211),box('shelf',118,327,144,391,196),
-      box('kitchen',61,555,155,634,211),
-      block('counter',67,[[383,168],[753,218],[771,260],[771,315],[737,333],[683,316],
-        [649,307],[578,282],[506,260],[430,237],[384,225]]),
-      block('prep',55,[[752,192],[870,221],[870,293],[855,297],[769,267]]),
-      box('column',196,863,272,904,346),box('cask',32,810,284,840,310),
-      box('corner',39,850,295,872,323),
-      ...[[34,247],[166,328],[337,428],[525,539],[712,433],[865,354],[799,515],[942,442]].map(([x,y],i)=>
+      box('barrel',26,294,200,315,211),box('shelf',118,316,143,373,197),
+      box('kitchen',58,557,156,636,224),
+      block('counter',67,[[383,210],[434,222],[522,242],[638,276],[686,291],
+        [743,265],[771,273],[771,319],[735,333],[682,318],[646,306],
+        [571,280],[502,255],[431,238],[384,226]]),
+      block('prep',58,[[749,224],[864,239],[864,292],[840,304],[762,275]]),
+      box('column',193,852,288,902,342),box('cask',34,807,293,839,311),
+      ...[[35,270],[166,346],[334,446],[526,552],[712,464],[863,379],[802,531],[945,477]].map(([x,y],i)=>
         box(i===3?'posts':'finial-'+i,78,x-14,y,x+14,y+36)),
     ],
   },
@@ -1232,11 +1233,32 @@ export const westRooms={
       box('pine',109,951,363,997,486),
     ],
   },
-  // Same painting as the Asia canteen. The legacy walk rectangle also
-  // covers the outside faces of the terrace and the stair stringer.
+  // West retains the original terrace and its v1 cutouts.
   canteen:{
-    ...asiaRooms.canteen,
-    posts:[...asiaRooms.canteen.posts,
+    image:'img/food-art/interior.webp', bounds:[0,0,1000,535], foot:[5,2],
+    frontVersion:1,layers:['kitchen','counter','prep','column','cask','posts'],
+    fades:{column:'tall',posts:'tall'},sloped:['counter','prep'],
+    floors:[
+      floor('terrace',[[30,270],[304,188],[378,168],[883,285],[888,348],[854,397],
+        [711,474],[526,565],[335,469],[167,365]]),
+      floor('stairs',[[701,441],[846,369],[981,540],[778,540]]),
+    ],
+    rails:[
+      rail('west',[[33,273],[139,247],[283,204],[373,176]],43),
+      rail('front-l',[[32,264],[171,343],[338,442],[524,549]],48),
+      rail('front-r',[[525,551],[706,455]],48),
+      rail('stairs-l',[[704,446],[790,540]],51),rail('stairs-r',[[853,371],[969,540]],51),
+    ],
+    posts:[
+      box('barrel',28,293,187,319,211),box('shelf',118,327,144,391,196),
+      box('kitchen',61,555,155,634,211),
+      block('counter',67,[[383,168],[753,218],[771,260],[771,315],[737,333],[683,316],
+        [649,307],[578,282],[506,260],[430,237],[384,225]]),
+      block('prep',55,[[752,192],[870,221],[870,293],[855,297],[769,267]]),
+      box('column',196,863,272,904,346),box('cask',32,810,284,840,310),
+      box('corner',39,850,295,872,323),
+      ...[[34,247],[166,328],[337,428],[525,539],[712,433],[865,354],[799,515],[942,442]].map(([x,y],i)=>
+        box(i===3?'posts':'finial-'+i,78,x-14,y,x+14,y+36)),
       block('terrace-face',48,[[32,264],[171,343],[338,442],[524,549],[32,549]]),
       block('stair-face',51,[[525,551],[705,455],[713,455],[790,540],[790,551]]),
     ],
@@ -1248,9 +1270,9 @@ export const rooms={krata,sala,canteen};
 export const in2Rooms={dab,lokan,ngiw,lan,sawan,tarang,krajok,tea};
 export const allRooms={...rooms,...in2Rooms};
 export function roomCuts(key,zone='th') {
-  if(zone==='west'&&key==='canteen')zone='asia';
+  const prefix=zone==='west'&&key==='canteen'?'asia':zone;
   const {layers,frontVersion,versions={}}=(zone==='west'?westRooms:zone==='asia'?asiaRooms:allRooms)[key];
   return Object.fromEntries(['front',...layers].map(id=>[
-    id,'img/rooms-wide/'+zone+'-'+key+'-'+id+'-v'+(id==='front'?frontVersion:versions[id]??1)+'.webp',
+    id,'img/rooms-wide/'+prefix+'-'+key+'-'+id+'-v'+(id==='front'?frontVersion:versions[id]??1)+'.webp',
   ]));
 }
