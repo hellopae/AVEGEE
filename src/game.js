@@ -7,7 +7,7 @@ import {LEGACY_SAVE_KEY,validSlot,writeSaveSlot,readSaveSlot,clearSaveSlot,recor
 import {punishmentLevel,normalizePunishment,advancePunishments} from './punishment.js';
 import { CYBERHELL_LAYOUT } from './town-cyberhell-layout.js';
 import { SIGNAL_KEYS, RETURN_GUARD_EVENTS, signalStory, signalReady, signalRequirements, refreshSignalClose, finishSignalStory, migrateSignal } from './signal-arc.js';
-import { initializeQuests, unlockQuestPorts, advanceQuest, recordQuestVerdict, merchantAvailable, advanceMerchant, finishQuestFight } from './side-quests.js';
+import { initializeQuests, unlockQuestPorts, advanceQuest, recordQuestVerdict, merchantAvailable, advanceMerchant, finishQuestFight, SIDE_QUESTS } from './side-quests.js';
 import { QUEST_FIGHTS, questFightFoes } from './quest-fights.js';
 import { COMBAT_SKILLS, skillForActor, skillBelongsTo, skillUnlocked, skillEffect, grantProtection, absorbShield, attackBuff, teamCombo, applyCombo } from './combat-skills.js';
 import { partyCap, selectablePartyMax, scaleEncounter } from './party-balance.js';
@@ -1569,10 +1569,7 @@ const API = {
     if (this.closed.length > 12) this.closed.pop();
     if (verdict.right) this.log(`🌟 ${soul.who}ขึ้นสวรรค์ — ประตูสวรรค์เปิดรับจากแท่นพิพากษา · +${verdict.coin + GATE_ASCEND_REWARD} เบี้ยกรรม`, 'good');
     this.applyVerdict(verdict, soul, def.name);
-    if (!verdict.right) {   // the ordinary road's rule: the gate sends a soul that still carries karma back to the queue
-      soul.beaten = false; this.queue.push(soul);
-      this.log(`↩️ ${soul.who}ยังมีกรรม — ประตูสวรรค์ส่งกลับเข้าคิวให้ตัดสินใหม่`, 'bad');
-    }
+    if (!verdict.right) this.gateRefuses(soul);
     this.save(); this.onChange();
     return true;
   },
@@ -2071,6 +2068,15 @@ const API = {
     }
   },
 
+  /** A soul that still carries karma was sent to the gate of heaven. An ordinary soul comes back to be judged again. A story, quest or known soul
+   *  does not (owner, FB9-T4): his after-verdict scene has already played, so the case is closed as a wrong verdict with no reward. */
+  gateRefuses(soul) {
+    const once = !!soul.kin || SIDE_QUESTS.some(q => q.caseId === soul.case) || ['th', 'asia', 'west', 'cyberhell'].some(zone => isStoryCaseKey(zone, soul.case));
+    if (once) { this.log(`❌ ${soul.who}ยังมีกรรม — ประตูสวรรค์ไม่รับ คดีปิดเป็นคำตัดสินผิด`, 'bad'); return; }
+    soul.beaten = false; this.queue.push(soul);
+    this.log(`↩️ ${soul.who}ยังมีกรรม — ประตูสวรรค์ส่งกลับเข้าคิวให้ตัดสินใหม่`, 'bad');
+  },
+
   finish(st, slot) {
     const i = st.slots.indexOf(slot);
     if (i < 0) return;
@@ -2098,9 +2104,7 @@ const API = {
     this.log(`รายงานทีม #${soul.id} · ${report.keeperName} · ${benefits.join(' · ')||'คุมงานได้ตามปกติ'}`,'act');
     let toPrison = null;
     if (st.def.heaven && !r.right) {
-      soul.beaten = false;
-      this.queue.push(soul);
-      this.log(`↩️ ${soul.who}ยังมีกรรม — ประตูสวรรค์ส่งกลับเข้าคิวให้ตัดสินใหม่`, 'bad');
+      this.gateRefuses(soul);
     } else if (st.def.heaven) {
       this.sentences.push({ soul, verdict:r, intensity:slot.intensity,
         stage:'gate', checked:false, zone:this.zone, rewardEligible:!!r.right,
