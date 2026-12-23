@@ -179,7 +179,7 @@ export function drawTownSceneryShadows(ctx,house,tree,waterfall,view,reduced,res
     contactShadow(ctx,p,art);
   }
 }
-export function addTownSceneryLayers(at,ctx,house,tree,waterfall,g,time,view,reduced,resolveArt,projection=null) {
+export function addTownSceneryLayers(at,ctx,house,tree,waterfall,g,time,view,reduced,resolveArt,projection=null,flames=null) {
   for(const p of TOWN_PROP_SITES){
     const art=propArt(p,tree,waterfall,resolveArt);
     if(!onScreen(ctx,p,art))continue;
@@ -201,10 +201,13 @@ export function addTownSceneryLayers(at,ctx,house,tree,waterfall,g,time,view,red
       }else fallbackProp(ctx,p,time,reduced);
       if(p.kind==='torch') {
         const fy=p.y-h*.85;
-        drawTorchFlame(ctx,p.x,fy+9,time,reduced);
+        if(flames)flames.push(()=>drawTorchFlame(ctx,p.x,fy+9,time,reduced));
+        else drawTorchFlame(ctx,p.x,fy+9,time,reduced);
         ctx.save();ctx.globalCompositeOperation='screen';
-        drawLocalLight(ctx,activeTownZone(),p.x,fy,85,time,reduced);
-        drawLocalLight(ctx,activeTownZone(),p.x,p.y-4,48,time,reduced);
+        if(!flames){
+          drawLocalLight(ctx,activeTownZone(),p.x,fy,85,time,reduced);
+          drawLocalLight(ctx,activeTownZone(),p.x,p.y-4,48,time,reduced);
+        }
         if(!reduced)for(let i=0;i<4;i++){
           const age=((time/1800+i*.25+p.x*.001)%1+1)%1;
           const x=p.x+Math.sin(age*5+i+p.x)*9,y=fy-age*40;

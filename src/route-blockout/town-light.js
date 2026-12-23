@@ -1,4 +1,5 @@
 import {asiaLight} from './town-light-asia.js';
+import {westLight} from './town-light-west.js';
 import {LossMap} from '../gpu-budget.js';
 import {drawFogBank,FOG_FX} from '../zone3-fog.js';
 import {TOWN_DAIS,TOWN_HOUSE_SITES,TOWN_PROP_SITES,TOWN_FRONTIER,TOWN_RIVER_Y} from '../town-layout.js?v=k1d';
@@ -53,7 +54,7 @@ export function visibleLights(view,stations,torch,lantern,zone='th'){
   const add=lightAdder(view,lights);
   for(const p of TOWN_PROP_SITES){
     if(p.kind==='torch')add('fire',p.x,p.y-p.w*torch*.85,style.torchRadius(p),p.y);
-    if(p.kind==='lamp')add(style.lantern,p.x,p.y-p.w*lantern*.73,style.lampRadius,p.y);
+    if(p.kind==='lamp')add(style.lantern,p.x,p.y-p.w*lantern*(style.lampHeight??.73),style.lampRadius,p.y);
   }
   style.dais(add,TOWN_DAIS,lantern);
   TOWN_HOUSE_SITES.forEach((p,i)=>{
@@ -61,6 +62,7 @@ export function visibleLights(view,stations,torch,lantern,zone='th'){
   });
   for(const {def,build} of stations){
     if(build)continue;
+    if(style.station){style.station(add,def);continue;}
     for(const [kind,dx,dy,r] of style.fixtures[def.k]||[])
       add(kind,def.bx+dx,def.by+dy,r,def.by,def.k==='sawan'&&kind==='gate'?1:0);
   }
@@ -107,7 +109,7 @@ const thLight={
   },
   backBanks,frontBanks
 };
-const profiles={th:thLight,asia:asiaLight};
+const profiles={th:thLight,asia:asiaLight,west:westLight};
 
 export function mist(ctx,view,time,banks,style=front){
   for(let i=0;i<banks.length;i++){
@@ -228,7 +230,7 @@ function finish(ctx,lights,hero,h,time,view,screen,style){
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.drawImage(dusk,0,0,width,height);
   ctx.globalCompositeOperation='screen';ctx.drawImage(spill,0,0,width,height);
   ctx.restore();
-  mist(ctx,view,time,style.frontBanks,front);
+  if(style.frontBanks)mist(ctx,view,time,style.frontBanks,front);
 }
 
 // Project the existing contact texture along the ground, fading the cast
@@ -248,9 +250,9 @@ export function castShadow(ctx,lights,x,y,h,draw){
   ctx.restore();
 }
 
-export function heroRim(c,x,y,h,color){
+export function heroRim(c,x,y,h,color,alpha=.34){
   c.save();
-  pool(c,color,x,y-h*.51,h*.70,h*.96,.34);
+  pool(c,color,x,y-h*.51,h*.70,h*.96,alpha);
   c.restore();
 }
 
@@ -259,12 +261,14 @@ export function townLighting(ctx,view,g,time,reduced,torch,lamp,screen=ctx.canva
   const t=reduced?0:time;
   const ratio=art=>art?.naturalWidth?art.naturalHeight/art.naturalWidth:0;
   const lights=visibleLights(view,g.stations,ratio(torch),ratio(lamp),g.zone);
-  mist(ctx,view,t,style.backBanks,rear);
+  const local=style.casts?lights.filter(style.casts):lights;
+  if(style.backBanks)mist(ctx,view,t,style.backBanks,rear);
   return {
-    shadow:(x,y,h,draw)=>castShadow(ctx,lights,x,y,h,draw),
+    fog:style.fog,
+    shadow:(x,y,h,draw)=>castShadow(ctx,local,x,y,h,draw),
     // A small cool backlight separates red clothes from lacquer and leaves.
     // The occlusion hint inherits the original silhouette fade.
-    underHero:style.heroRim?(c,x,y,h)=>heroRim(c,x,y,h,style.heroRim):null,
+    underHero:style.heroRim?(c,x,y,h)=>heroRim(c,x,y,h,style.heroRim,style.rimAlpha):null,
     underSilhouette(x,y,h){
       ctx.drawImage(glow(colors.shade),x-.7*h,y-1.43*h,1.4*h,1.86*h);
       if(style.silhouette)ctx.drawImage(glow(style.silhouette),x-.57*h,y-1.31*h,1.14*h,1.6*h);

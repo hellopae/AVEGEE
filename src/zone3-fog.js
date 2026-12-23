@@ -113,12 +113,25 @@ export function drawFogField(ctx, view, time, opts = {}) {
   };
   for (const b of fogBanks(ctx, view, time, {...opts, fx})) drawFogBank(ctx, b, fx);
 }
+const gorgeFog = {...FOG_FX, peak:.36, layers:{high:2, performance:1}};
 /** Zone 3 town: add this frame's fog banks to the depth-sorted layer list `at(y, fn)`. `world` = {w,h} of the map (the density map covers it all). */
-export function addZ3FogLayers(at, ctx, view, time, world = {w: 3840, h: 2560}) {
+export function addZ3FogLayers(at, ctx, view, time, world = {w: 3840, h: 2560}, sites) {
   if (!view) return 0;
   // The soft puffs are already 320×160 textures. Sample the slow wind at
   // 15 Hz, but project and depth-sort each bank at the real camera position.
-  const banks = fogBanks(ctx, view, Math.floor(time*15/1000)*1000/15, {densityAt: (x, y) => z3FogDensity(x / world.w, y / world.h)});
+  const sample = Math.floor(time*15/1000)*1000/15;
+  if (sites) {
+    // In the lit town keep the rolling puffs anchored in each gorge.
+    // A camera-sized drifting bank would also veil the deck above it.
+    let count = 0;
+    sites.forEach(([cx,cy,pw,ph],i) => {
+      if (cx+pw*.7<view.x || cx-pw*.7>view.x+view.w || cy+ph*.65<view.y || cy-ph*.65>view.y+view.h) return;
+      at(cy+ph*.22, () => drawFogBank(ctx,{cx,cy,pw,ph,i,j:1,dens:.85,t:sample/1000},gorgeFog));
+      count++;
+    });
+    return count;
+  }
+  const banks = fogBanks(ctx, view, sample, {densityAt: (x, y) => z3FogDensity(x / world.w, y / world.h)});
   for (const b of banks) at(b.depth, () => drawFogBank(ctx, b));
   return banks.length;
 }
