@@ -264,7 +264,9 @@ for(const context of ['battle','trial'])test('FX1 arena '+context+' stays under 
   const paints=state.stats().fluid.composites;
   reduced=true;tick(1300);tick(1500);assert.equal(state.stats().fluid.composites,paints);
   reduced=false;
-  if(context==='trial'){setGraphicsMode('performance');tick(1700);assert.equal(state.stats().fluid.composites,paints);}
+  // FX2 (owner: interrogation scenes flow too; performance mode lowers the rate, it does not stop the water): the light trial redraws at 10 a second
+  if(context==='trial'){setGraphicsMode('performance');tick(1700);const slow=state.stats().fluid.composites;assert.ok(slow>paints);
+    assert.ok([...state.groups.values()].every(g=>!g.canvas.hidden));tick(1750);assert.equal(state.stats().fluid.composites,slow);}
   state.destroy();assert.equal(state.stats().fluid,null);
   assert.ok(surfaces.every(c=>c.removed&&c.width===1));assert.equal(frames.size,0);
   assert.equal(reads,before);

@@ -142,7 +142,7 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',paused=()
   groundDrawn=false;   // a resized canvas is empty: it is drawn again even in the middle of a blow
   if(ground){ground.width=Math.max(1,Math.floor(width*dpr));ground.height=Math.max(1,Math.floor(height*dpr));}
   if(ground)ground.hidden=!!scene||lightTrial();
-  for(const g of groups.values()){g.canvas.hidden=lightTrial();sizeGroup(g);}
+  for(const g of groups.values()){g.canvas.hidden=lightTrial()&&!native;sizeGroup(g);}
   canvas.dataset.pixelBudget=String(canvas.width*canvas.height+(ground?ground.width*ground.height:0)+[...groups.values()].reduce((n,g)=>n+g.canvas.width*g.canvas.height,0));}
  const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(resize):null;observer?.observe(world);resize();
  const unsubscribeGraphics=context==='trial' ? onGraphicsChange(resize) : null;
@@ -201,7 +201,7 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',paused=()
     if(g.bounds)g.ctx.setTransform(1,0,0,1,-g.bounds[0],-g.bounds[1]);
     else g.ctx.setTransform(fluidDpr,0,0,fluidDpr,0,0);}
    if(holdGround){}
-   else if(on&&scene&&box&&!lightTrial()){
+   else if(on&&scene&&box&&(!lightTrial()||native)){   // FX2: the painted water / lava also flows in the light trial, at its 10 redraws a second
     if(!player)player=playerFor(bgKey,scene,layout,background);
     const n=player.draw(groupCtx,elapsed/1000,box,{dprF:fluidDpr,W:width,H:height,nativeGround:native});canvas.dataset.fluidPieces=String(n);
    }else if(groundCtx){
