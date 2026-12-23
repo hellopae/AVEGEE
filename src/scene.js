@@ -30,7 +30,7 @@ import { boatLane, boatPatrolTarget, stepBoat, boatWake } from './ferry-geometry
 import { HARBOUR_BELLS } from './boatman.js';
 import { mapDprCap } from './graphics-setting.js';   // GFX-1110
 import { addGroundSpriteLayers } from './town-ground-sprites.js';
-import { addBridgeRailFrontLayers } from './town-bridge-rail-front.js';
+import { addBridgeRailFrontLayers, setRailHero } from './town-bridge-rail-front.js';
 import { drawConstruction as drawSheet } from './construction-sheets.js';
 import { drawTownNightEffects, drawTownClouds } from './town-night-effects.js?v=night-v1';
 import { drawCodexClouds, drawCodexPuffs, cloudsMode } from './town-clouds-codex.js';   // CLOUDS-MIX: Codex's drawn clouds + the cloud shader (?clouds=shader = the original, ?clouds=codex = laid over it)
@@ -564,6 +564,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   else if(projection&&g.zone==='west')addBridgeRailFrontLayers((depth,draw)=>at(depth-SCENE.h,draw),ctx,g.zone,t);
   else if(town)addBridgeRailFrontLayers(at,ctx,g.zone,t);   // T3/5: the near rail of every bridge is drawn again over the legs of whoever stands on the deck
   if(projection&&g.zone==='th')addGroundSpriteLayers(at,ctx,projection);
+  setRailHero(g.player?{x:g.player.x,y:g.player.y,h:HERO_H}:null);   // FB8 MP2: the rail in front of Yama thins
   else if(town&&g.zone==='th')addGroundSpriteLayers(at,ctx);   // Z1-V5-FX2: trees / beds / rocks / bridge rails painted out of the HD chunks, drawn again as sprites
   if(town&&g.zone==='west'&&weatherEnabled()&&!reduced&&!g.paused)addZ3FogLayers(at,ctx,view,ambientTime,SCENE,light?.fog);   // Z3-FOG: banks sorted with the sprites, so they veil whatever stands behind them
   if(town&&g.zone==='cyberhell')addZ4PoleLayers(at,ctx,ambientTime,{reduced,enabled:weatherEnabled(),viewport:weatherViewport(ctx),projection});   // Z4-POLES

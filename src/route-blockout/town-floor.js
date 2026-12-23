@@ -1,4 +1,5 @@
 import * as th from './town-baked.js';
+import {isNearRailStrip} from '../town-bridge-rails.js';
 
 const mode=new URLSearchParams(globalThis.location?.search).get('blockout');
 export const townPreview=mode!=='0';
@@ -61,7 +62,7 @@ export function prepareTown(zone,entering=false){
   else if(zone==='cyberhell'&&entering)modules=[import('./town-cyberhell-baked.js'),import('./town-cyberhell-bases.js')];
   else return null;
   const ready=Promise.all(modules)
-    .then(([data,sites])=>towns.set(zone,floor({...data,...sites},zone)),error=>{
+    .then(([data,sites])=>towns.set(zone,floor({...data,...sites,cuts:data.cuts.filter(c=>!isNearRailStrip(zone,c))},zone)),error=>{
       console.warn('Town preview unavailable',zone,error);
       towns.set(zone,null);
     }).finally(()=>pending.delete(zone));
