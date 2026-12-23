@@ -55,7 +55,7 @@ import {themeBackground} from './theme-assets.js';
 import {dungeonAtCheckpoint,dungeonAtPatrol,dungeonAtExit,dungeonChaseReach,dungeonPoint,DUNGEON_PROGRESS,DUNGEON_TOTAL,dungeonRouteTotal,dungeonCheckpointProgress} from './dungeon-view.js?v=l5';
 import {retreatS} from './dungeon-chase.js?v=l5';
 import { routeBossCave, routeCaptainCave, captainCaveForZone, routeChallengeCamp, challengeCampForZone } from './route-geometry.js';
-import {initializeZoneTravel,openDungeonRoutes,beginDungeon,dungeonStatus,nextDungeonEncounter,resolveDungeonEncounter,leaveDungeon,activateHarbour,harbourDestinations,canTravelZone,finishZoneArrival,dungeonPatrols} from './zone-travel.js';
+import {initializeZoneTravel,openDungeonRoutes,beginDungeon,dungeonStatus,nextDungeonEncounter,resolveDungeonEncounter,leaveDungeon,restartDungeonAtMouth,activateHarbour,harbourDestinations,canTravelZone,finishZoneArrival,dungeonPatrols} from './zone-travel.js';
 import {foeFit} from './foe-turn-fit.js';
 import {ensureTurnQueue,activeCombatUnit,completeCombatTurn,combatTimeline,foeTurnsOf,foeHitScale,makeFoeBurn,burnTickDamage} from './battle-turns.js';
 import { CREW_HOME_STATION } from './crew-presence.js';
@@ -4604,7 +4604,7 @@ const API = {
       this.guard.helpReadyAt = 0; this.guard.helpRemainingMs = GUARD.helpCdMs; this.guard.helpCooldownSeconds = GUARD.helpCdMs / 1000;
       this.guard.morale = Math.max(0, this.guard.morale - GUARD.helpMorale);
       if (!this.guard.morale) this.downActor(this.guard);
-      B.helper = { k: 'guard', name: guardName(this.zone), at: Date.now(), lunge: true };
+      B.helper = { k: 'guard', name: guardName(this.zone, getLang()), at: Date.now(), lunge: true };
       dmg = this.allyStats(this.guard).dmg;
       say(`${guardName(this.zone)}ฟาดเข้าเต็มแรง — ${dmg} หน่วย`);
       B.talk = `${guardName(this.zone)}: "ถอยไปเถอะท่าน ข้าจัดการเอง"`;
@@ -5827,6 +5827,7 @@ const API = {
     if(Math.hypot(this.player.x-FRONTIER.x,this.player.y-FRONTIER.y)>FRONTIER.reach||!beginDungeon(this,to))return false;
     this.player.path=null;this.save();this.onChange();return true;
   },
+  restartBorderDungeon() {if(!restartDungeonAtMouth(this))return false;this.save();return true;},
   startDungeonEncounter(checkpoint=null) {
     if (bossJusticeActive(this)) return null;
     const opts=checkpoint && typeof checkpoint==='object'?checkpoint:{};
@@ -6018,7 +6019,7 @@ const API = {
     if (k === 'cyberhell' && !back && this.home67Joined && !this.storySeen[Z4A.zone4Story]) this.queueStory(Z4A.zone4Story);   // T8a (2.3): the city with nobody in it
     if (k === 'west' && !back && this.zoneEventStatus(Z3_ARRIVE.eventKey) === 'pending') this.queueStory(Z3_ARRIVE.arriveStory);   // T7/1: the first arrival in Zone 3 (Rae R2 C 1.4)
     if (travelMode === 'walk') this.walkBackArrived(k);   // T8c: the fire scene of the zone, once
-    if (travelMode === 'frontier-return') {
+    if (travelMode === 'frontier-return' || travelMode === 'dungeon' && back) {   // FB7 GU5: out of the gate court he is beside the gate, as after any visit to it
       const [x,y] = nearestWalk(FRONTIER.x,FRONTIER.y) || [FRONTIER.x,FRONTIER.y];
       Object.assign(this.player,{x,y,tx:null,ty:null,path:null});
       const nira = this.crewOf('nira');

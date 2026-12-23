@@ -11,7 +11,7 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 
 export const POWER_KEYS = Object.freeze(Object.keys(CREW_POWER));
 export const powerName = k => getLang() === 'en' ? t(`power.${k}.name`) : CREW_POWER[k]?.name || '';
-const crewLabel = (k, zone) => k === 'guard' ? guardName(zone) : crewName(CREW.find(c => c.k === k), zone);
+const crewLabel = (k, zone) => k === 'guard' ? guardName(zone, getLang()) : crewName(CREW.find(c => c.k === k), zone);
 
 /** ป้ายไอคอน (span role=button เพื่อซ้อนในปุ่ม/การ์ดที่เป็น <button> ได้) — ผูกคลิกด้วย bindPowerBadges() ครั้งเดียวระดับเอกสาร */
 export function powerBadgeHtml(k, { zone = 'th', job = true, actor = null } = {}) {

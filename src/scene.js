@@ -50,12 +50,13 @@ import { addZ4PoleLayers } from './z4-poles.js?v=z4-poles';
 
 import { SCENE, STATIONS, SPOTS, QUEUE_LINE, ITEMS, MOB, GUARD, BUILD_TIME, REPAIR_TIME, FRONTIER, MERCHANT, ZONE_EVENTS, ZONE_ENTRY } from './data.js';
 import { img, zoneImg, drawFallbackGround, drawStandee, drawHeroWalk, drawCrewWalk, drawActorWalk, mobStandFace, drawBuilding, drawSoul, drawBoat,
-         drawFire, drawVignette, drawScreenVignette, drawStationShadow, footOf, rr, topOf, depthOf, bodyBoxOf, soulKey } from './art.js';
+         drawVignette, drawScreenVignette, drawStationShadow, footOf, rr, topOf, depthOf, bodyBoxOf, soulKey, stationBox } from './art.js';
 import { buildWalk,canWalk,walkVersion } from './walk.js?v=k1d';
 import { walkDirection } from './walk-direction.js';
 import { escortCrewPosition, soulWalkPosition, pathWalkPose } from './escort.js';
 import { t as tr } from './i18n.js';
 import { cityFireOn, gateControlled, drawCityFire, drawControlledMark } from './city-fire.js';   // FB3-L4 / L5
+import { fireLevel, drawBuildingFire, drawFireGroundGlow } from './building-fire.js';   // FB7 GU2
 import { drawWatsonScan, stopWatsonScan } from './watson-scan.js?v=scan-v1';
 import { waitingEvents } from './npc-stand.js';
 
@@ -568,7 +569,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   const construction=westView?projectConstruction(westView):drawSheet;
   for (const st of g.stations) at(st.build&&g.zone==='west'&&layout?.covers(st.def.bx,st.def.by)
     ? st.def.by+CONSTRUCTION_DROP : depthOf(st.def), () =>
-    drawStation(ctx, g, st, t, reduced, hover === st.def.k, overlay, westView, construction, flames));
+    drawStation(ctx, g, st, t, reduced, hover === st.def.k, overlay, westView, construction));
   at(depthOf(FRONTIER), () => drawMapBuilding(ctx, FRONTIER, t, false, hover === FRONTIER.k));
 
   // ---- คิววิญญาณ ยืนเรียงขึ้นสะพานมาที่แท่นพิพากษา ----
@@ -1040,6 +1041,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     flames.forEach(fn=>fn());
     if(latePlots.length)drawTownGround(ctx,g,t,latePlots);
   });
+  for (const st of g.stations) { const b = stationFire(g, st); if (b) drawFireGroundGlow(ctx, b.box, b.level, reduced || g.paused ? 0 : t, b.seed); }   // FB7 GU2: the fire lights the ground round the building
   layer.sort((a, b) => a.y - b.y).forEach(o => o.fn());
   lateTags.forEach(fn => fn());
   if(town&&archiveHouse&&!light)drawTownHouseLights(ctx,t,reduced);
@@ -1152,7 +1154,17 @@ function projectConstruction(view) {
   });
 }
 
-function drawStation(ctx, g, st, t, reduced, hovered, overlay, westView, drawConstruction, flames) {
+/** FB7 GU2: what burns on this station right now (the damage of the demons, or the prison-break event), and on which picture */
+function stationFire(g, st) {
+  if (st.build) return null;
+  const prison = st.def.k === 'tarang' && prisonEventBurning(g);
+  const level = prison ? { flame:1, smoke:1, damage:1 } : fireLevel(st);
+  if (!(level.flame > 0 || level.smoke > 0)) return null;
+  const box = stationBox(st.def);
+  return box && { box, level, seed:(st.def.bx + st.def.by) % 97 };
+}
+
+function drawStation(ctx, g, st, t, reduced, hovered, overlay, westView, drawConstruction) {
   const d = st.def;
   if (st.build) {                                   // กำลังก่อสร้าง — นั่งร้าน + แถบเวลา
     const left = st.workerWork?st.workerWork.remaining:Math.max(0, st.build - Date.now());
@@ -1184,13 +1196,9 @@ function drawStation(ctx, g, st, t, reduced, hovered, overlay, westView, drawCon
   // FX5 (owner 23:40): the canteen carries no map label (the painted building says what it is); its button / interaction are unchanged
   const prisonFire = d.k === 'tarang' && prisonEventBurning(g);
   const fireTime = reduced || g.paused ? 0 : t;
-  const fire = flames ? (...args) => flames.push(() => drawFire(...args)) : drawFire;
-  if (prisonFire) {
-    // flames climb from the base to the roofline (smaller sprites so the building stays readable)
-    const bw = d.bw || 180, top = topOf(d) ?? d.by - bw, mid = (d.by + top) / 2;
-    [[-.3,d.by-6,60],[0,d.by-6,68],[.3,d.by-6,60],[-.2,mid+14,54],[.2,mid+14,54],[0,top+44,56]]
-      .forEach(([fx,fy,fw],i) => fire(ctx, d.bx + fx * bw, fy, fw, fireTime + i*350, 2));
-  }
+  // FB7 GU2: drawn with the building, at its depth - whoever stands in front of the building stays in front of its flames
+  const burning = stationFire(g, st);
+  if (burning) drawBuildingFire(ctx, burning.box, burning.level, fireTime, burning.seed);
   if (st.repair) {
     overlay(() => {
       const builder = g.crew.find(c => c.buildK === d.k);
@@ -1200,18 +1208,6 @@ function drawStation(ctx, g, st, t, reduced, hovered, overlay, westView, drawCon
     });
   }
   if (st.fire > 0) {
-    const bw = d.bw || 180;
-    const top = topOf(d) ?? d.by - bw;
-    if (!prisonFire) {
-      const strength = Math.min(1, st.fire / MOB.burnMax);
-      const count = 1 + Math.ceil(strength * 2);
-      const width = Math.max(42, Math.min(115, bw * (.14 + strength * .11)));
-      for (let i = 0; i < count; i++) {
-        const across = i - (count - 1) / 2;
-        const height = i % 2 === 0 ? .39 : .62;
-        fire(ctx, d.bx + across * bw * .23, d.by + (top - d.by) * height, width, fireTime + i * 410, 2);
-      }
-    }
     overlay(() => {
       const q = 0.5 + 0.5 * Math.sin(fireTime / 150);
       ctx.save(); ctx.globalAlpha = 0.55 + q * 0.45;

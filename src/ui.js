@@ -133,7 +133,7 @@ import { stepTo, nearestWalk, findPath } from './walk.js?v=k1d';
 import { soulKey, artUrl, img, zoneImg, bindZone, bindHeroStyle, warmZone, drawCrewWalk, drawStandee, drawHeroWalk, drawBoat } from './art.js';
 import { DEDICATED_SPIRIT_ART } from './regional-spirits.js';
 import { MINIGAMES } from './minigames/index.js?v=20261009-book-art-g5-h4';   // มินิเกม "เร่งการทำงาน" — ชุดที่ 9 คุณเป้ 24 ก.ย. 2569
-import { makeFrontierWalk, removeSessionEnemy, frontierSceneLoad } from './frontier.js';   // แผนที่ชายแดน — ข้อ A ชุด 14
+import { makeFrontierWalk, removeSessionEnemy, frontierSceneLoad, standAtRoadMouth } from './frontier.js';   // แผนที่ชายแดน — ข้อ A ชุด 14
 import { t, getLang, setLang, onLangChange, applyI18n } from './i18n.js';
 import { pickText } from './boss-skills.js';   // BOSS-SKILLS   // ข้อ C ชุด 15 — ชั้นแปล TH/ENG
 import { ZONE_MAP, zoneMapRoute } from './zone-map.js';
@@ -827,7 +827,7 @@ function drawTab() {
       + (!(g.guard || g.guardUnlocked()) ? '' : `<div style="font-size:var(--text-xs);color:var(--muted-foreground);margin:12px 0 6px">ยามประจำโซน</div>
       <div class="crew">
         <span class="pw-av">${face(GUARD.img, '🛡️')}${powerBadgeHtml('guard', { zone: g.zone })}</span>
-        <span class="n"><b>${guardName(g.zone)}</b>${!g.guard ? ` <span class="tag hire-rank">${esc(t('hire.rank', { n: hireRank('guard') }))}${nextHireTab === 'guard' ? ` · ★ ${esc(t('hire.recommend'))}` : ''}</span>` : ''}
+        <span class="n"><b>${guardName(g.zone, getLang())}</b>${!g.guard ? ` <span class="tag hire-rank">${esc(t('hire.rank', { n: hireRank('guard') }))}${nextHireTab === 'guard' ? ` · ★ ${esc(t('hire.recommend'))}` : ''}</span>` : ''}
           <div class="st">${esc(GUARD.desc)} · ค่าแรง ${GUARD.pay}</div>
           <div class="st">${esc(GUARD.line)}</div></span>
         ${g.guard ? '<button class="sm" disabled>จ้างแล้ว</button>'
@@ -1057,7 +1057,7 @@ function sideBody() {
   // ---- ยักษ์ทวารบาล ----
   if (sel.kind === 'guard') {
     if (!g.guard) return '<div class="empty">ยังไม่ได้จ้างยักษ์ทวารบาล</div>';
-    return profile(GUARD.img, guardName(g.zone), guardTitle(g.zone) || 'ยามประจำโซน',
+    return profile(GUARD.img, guardName(g.zone, getLang()), guardTitle(g.zone, getLang()) || 'ยามประจำโซน',
         g.mobs.length ? `กำลังไล่เปรต ${g.mobs.length} ตน` : 'ไม่มีเปรต — เฝ้าท่าเรือฝั่งขวาอยู่')
       + think(GUARD.line)
       + kv([`ค่าแรง ${GUARD.pay}/งวด`])
@@ -1163,7 +1163,7 @@ function guardRestWidget(c, showName = false) {
   const rest = c.teaRest, ready = g.stations.some(st => st.def.k === 'tea' && !st.build);
   const progress = rest?.phase === 'rest' ? Math.max(0, Math.min(100, 100*(Date.now()-rest.startedAt)/(rest.until-rest.startedAt))) : 0;
   return `<div class="hunger-line" data-guard-status="${esc(c.id)}">
-    ${showName ? `<b class="rest-name">${esc(c.name || (c.k === 'guard' ? guardName(g.zone) : c.k))}</b>` : ''}<span class="bar hp"><i style="width:${Math.max(0,c.morale)}%"></i></span><small>HP ${Math.round(allyHp(g,c))}/${allyHpMax(g)}</small>
+    ${showName ? `<b class="rest-name">${esc(c.name || (c.k === 'guard' ? guardName(g.zone, getLang()) : c.k))}</b>` : ''}<span class="bar hp"><i style="width:${Math.max(0,c.morale)}%"></i></span><small>HP ${Math.round(allyHp(g,c))}/${allyHpMax(g)}</small>
     ${rest ? `<small>${esc(t(rest.phase !== 'rest' ? 'g1.travel' : 'g1.resting'))}</small><span class="bar"><i style="width:${progress}%"></i></span><small>${rest.phase === 'rest' ? esc(t('g1.seconds', {n:Math.max(0,Math.ceil((rest.until-Date.now())/1000))})) : ''}</small>`
       : (() => {
         // L3: ปุ่มพักมีทุกคนที่ไม่ใช่ผู้อ่าน — จางพร้อมบอกเหตุผลเมื่อ HP เต็ม / ยังไม่มีศาลาน้ำชา / ล้มอยู่ / อยู่ในศึก
@@ -3208,7 +3208,7 @@ function playActionCutscene(k, ultimate = null, imageOverride = null, nameOverri
   if (crewKey) cut.classList.add('crew-cut');
   if (!ultimate && ACTION_CUTSCENE_PRESENTATION[src]?.flip === false) cut.classList.add('right-facing');
   const actorName = actorOverride || cs?.actorName || (crewKey
-    ? g.roster[crewKey]?.name || (crewKey === 'guard' ? guardName(cs.zone) : crewName(CREW.find(c => c.k === cs.kind), cs.zone))
+    ? g.roster[crewKey]?.name || (crewKey === 'guard' ? guardName(cs.zone, getLang()) : crewName(CREW.find(c => c.k === cs.kind), cs.zone))
     : ultimate ? (ultimate.by || 'ศัตรู') : 'ยมบาทน้อย');
   const crewMove = cs?.kind ? powerName(cs.kind) : CREW_POWER[crewKey]?.name;
   const moveName = nameOverride || ultimate?.name || cs?.moveName || crewMove || actionCutsceneLabel(k, ultimate);
@@ -3992,7 +3992,7 @@ function openNiraOffice() {
         ? `<span class="personnel-pill">${g.guardActive() ? 'พร้อมช่วยรบ' : 'พักฟื้น — ไม่ร่วมต่อสู้'}</span><small>นับรวมยามาและผู้เฝ้าประตู ${g.partyCap()} คน</small>`
         : `${price(GUARD.hire)}<button data-hire-guard class="personnel-pill gold" ${g.coin < GUARD.hire ? 'disabled' : ''} title="จ้างแล้วช่วยรบอัตโนมัติ">จ้าง</button>`;
       cardList.push({ rank: hireRank('guard'), html: `<article class="personnel-recruit-card">
-        ${identity(guardName(g.zone), crewArt(g.guard || { k: 'guard', homeZone: g.zone }, '-profile'), powerBadgeHtml('guard', { zone: g.zone, actor: g.guard }))}
+        ${identity(guardName(g.zone, getLang()), crewArt(g.guard || { k: 'guard', homeZone: g.zone }, '-profile'), powerBadgeHtml('guard', { zone: g.zone, actor: g.guard }))}
         <div class="personnel-recruit-details">
           ${hireTag('guard', !!g.guard)}
           ${detail(power?.jobIcon, guardTitle(g.zone) || 'ยามประจำโซน')}
@@ -4491,7 +4491,7 @@ function openFrontier(fromWalk = false, breachArg = null, introSeen = false, app
         <p>${breach ? esc(breachText) : `ผีและปีศาจกำลังรวมตัวหลังประตู จัดทีมยมทูตไม่เกิน ${g.partyMax()} คน แล้วต้านพวกมันเป็นระลอก`}</p></header>
       <div class="frontier-party">
         <div class="frontier-hero"><img src="${heroFace()}" alt=""><b>${esc(HERO_NAME)}</b></div>
-        ${forcedTeam ? `<div class="frontier-hero mate"><img src="${artUrl('crew-nira')}" alt=""><b>${esc(g.crewOf('nira')?.name || 'นิรา')}</b></div>${actorStanding(g.guard) ? `<div class="frontier-hero mate"><img src="${artUrl('crew-guard')}" alt=""><b>${esc(guardName(g.zone))}</b></div>` : ''}` : chosen.map(k => {
+        ${forcedTeam ? `<div class="frontier-hero mate"><img src="${artUrl('crew-nira')}" alt=""><b>${esc(g.crewOf('nira')?.name || 'นิรา')}</b></div>${actorStanding(g.guard) ? `<div class="frontier-hero mate"><img src="${artUrl('crew-guard')}" alt=""><b>${esc(guardName(g.zone, getLang()))}</b></div>` : ''}` : chosen.map(k => {
           const c = helpers.find(x => x.k === k); if (!c) return '';
           return `<div class="frontier-hero mate"><img src="${artUrl('crew-' + c.k)}" alt=""><b>${esc(c.name)}</b></div>`;
         }).join('')}
@@ -4499,7 +4499,7 @@ function openFrontier(fromWalk = false, breachArg = null, introSeen = false, app
       <section class="frontier-panel">
         <div class="frontier-head"><span><b>${breach ? `ระลอก 1/${waveN}` : `ระลอกที่ ${wave}`}</b><small>${breach ? esc(g.zoneDef().name) : `${esc(g.zoneDef().name)} · ผ่านแล้ว ${state.clears || 0} ระลอก`}</small></span>
           <span class="frontier-loot">${breach ? esc(breachLoot) : 'รางวัล: เบี้ยกรรม + ของสนามรบ'}</span></div>
-        ${forcedTeam ? `<div class="frontier-team forced-team"><h3>${esc(lib('team.forcedHead', null, getLang()))}</h3><p class="hint">${esc(lib('team.lord', { guard:guardName(g.zone) }, getLang()))}</p>
+        ${forcedTeam ? `<div class="frontier-team forced-team"><h3>${esc(lib('team.forcedHead', null, getLang()))}</h3><p class="hint">${esc(lib('team.lord', { guard:guardName(g.zone, getLang()) }, getLang()))}</p>
           <p class="hint return-team-locked">🔒 ${esc(lib('team.lockedAll', null, getLang()))}${helpers.filter(c => c.k !== 'nira').length ? ' · ' + helpers.filter(c => c.k !== 'nira').map(c => esc(c.name)).join(' · ') : ''}</p></div>` : `<div class="frontier-team"><h3>จัดทีมยมทูต <small>${chosen.length}/${g.partyMax()}</small></h3>
           <div class="frontier-cards">${helpers.length ? helpers.map(c => {
             const on = chosen.includes(c.k), full = !on && chosen.length >= g.partyMax();
@@ -5607,14 +5607,14 @@ function openBattle(after) {
     // ข้อ C คุณเป้ 25 ก.ย. 2569 — ยักษ์ทวารบาลเข้าร่วมทุกฉากต่อสู้ให้เองถ้าจ้างไว้แล้ว ไม่กินโควตา
     // ใช้ลำดับยักษ์ → ยมทูต → ยมบาทน้อย ให้ตรงกับการ์ด (การ์ดคูลดาวน์ใช้ระบบเดียวกับยมทูตใน arena() ด้านล่าง
     // แค่แยกแหล่งเวลา/ระยะคูลดาวน์เป็น GUARD.battleCd ผ่าน c.k==='guard')
-    let squadMembers = g.guardActive() && !(b.absentActors || []).includes(g.guard.id) ? [{ ...g.guard, name: guardName(g.zone) }, ...battleHelpers] : [...battleHelpers];
+    let squadMembers = g.guardActive() && !(b.absentActors || []).includes(g.guard.id) ? [{ ...g.guard, name: guardName(g.zone, getLang()) }, ...battleHelpers] : [...battleHelpers];
     if (dash?.actor && dash.actor.id !== 'you' && !squadMembers.some(c => c.id === dash.actor.id)) squadMembers.push(dash.actor);
     if (phase === 'foe') for (const c of b.dmg?.hitActors || (b.dmg?.hitActor ? [b.dmg.hitActor] : [])) {
-      if (!squadMembers.some(s => s.id === c.id)) squadMembers.push({...c,name:c.name || guardName(g.zone)});
+      if (!squadMembers.some(s => s.id === c.id)) squadMembers.push({...c,name:c.name || guardName(g.zone, getLang())});
     }
     // KO-CREW: teammates who fell stay in the scene (lying down) in the slot they had - same order all battle long. They are not in battleActors(), so they
     // get no turn, no target and no hit; the squad list and the cards only DRAW them.
-    for (const c of g.battleFallen()) if (!squadMembers.some(s => s.id === c.id)) squadMembers.push(c.k === 'guard' ? { ...c, name: guardName(g.zone) } : c);
+    for (const c of g.battleFallen()) if (!squadMembers.some(s => s.id === c.id)) squadMembers.push(c.k === 'guard' ? { ...c, name: guardName(g.zone, getLang()) } : c);
     { const standing = g.summonedActor(true) || skillView?.helper; if (standing && !squadMembers.some(s => s.id === standing.id)) squadMembers.push(standing); }   // FB3-EV5: the helper from the lamp stands in the team (drawn + gets turns; the foes never hit it)
     { const order = (b.squadOrder ||= []); for (const c of squadMembers) if (!order.includes(c.id)) order.push(c.id);
       squadMembers.sort((a, z) => order.indexOf(a.id) - order.indexOf(z.id)); }
@@ -6822,6 +6822,10 @@ function openZone() {
 function openBorder() {
   if(Math.hypot(g.player.x-FRONTIER.x,g.player.y-FRONTIER.y)>FRONTIER.reach)return;
   borderGateLatched=true;
+  enterGateCourt();
+}
+/** What Yama finds in the gate court - walked down from the town, or (FB7 GU5) come out of the road: a waiting invasion first, else the court itself. */
+function enterGateCourt() {
   // f1 (owner 13 Nov): the border boss is there the first time Yama walks down - not only after leaving and coming back
   const pending=g.breachPending();
   if(pending){if(!g.eventMapClosed[`${g.zone}:${pending.key}`])g.dismissEventAlert(pending.key);openFrontier(false,pending.key);return;}
@@ -7237,12 +7241,16 @@ function sailTo(to) {
 /** FB6-T1 (EV0): the caretaker of the zone being left (กานต์ / ซาโตริ / ซิบิล / ไซเฟอร์ - the same worker, renamed per branch) in the talk scene. */
 const kanScene = () => ({ who:crewName(CREW.find(c => c.k === 'kan'), g.zone), npc:talkPortrait('kan', g.zone, 'normal', { profile:talkProfile }) });
 function startBorderExpedition(to) {
- // FB6-T1 (EV32, and saves left behind by EV31): the route is walked and Yama already stands at its far gate - going forward again crosses, it does not put him back on the trail.
- if(dungeonStatus(g)?.ready&&dungeonAtExit(g)){arriveAtGate(to);return;}
- // The caretaker speaks at the source gate, before a route is created - over the map of the zone being left.
+ // FB7 GU3: the caretaker speaks at the gate Yama walked down to, so the gate court stays behind the talk - never the town (a finished road must not show through either).
+ if(typeof showBattlePlace==='function')void showBattlePlace({gate:true});
  const say=openTalkScene(kanScene());
  let go=false;
- onDlgClose(()=>{if(go&&(dungeonStatus(g)||g.beginBorderDungeon(to)))openDungeon();else openFrontierWalk();});
+ // FB7 GU4: out of the gate the road starts at its mouth, even when a road is already under way (its progress is kept).
+ onDlgClose(()=>{
+  if(!go){openFrontierWalk();return;}
+  if(dungeonStatus(g))g.restartBorderDungeon();else if(!g.beginBorderDungeon(to)){openFrontierWalk();return;}
+  openDungeon();
+ });
  say({text:t('travel.handoff'),choices:[
    {label:t('travel.setOut'),gold:true,attr:'data-border-go',act:()=>{go=true;dlg.close();}},
    {label:t('travel.notYet'),attr:'data-border-stay',act:()=>dlg.close()},
@@ -7325,8 +7333,11 @@ async function startMapJourney(to,mode='boat') {
  *  changes under it and the same page goes on until the new ground is ready. No panel over an empty screen, and nothing that can be silently dropped half way. */
 async function crossBorder(to,mode,destOutfit,reduced){
  const from=g.zone;let started=false,entered=false;
+ // FB7 GU5: the road comes out in the destination's gate court - its pictures are fetched under the same loading page.
+ const court=mode==='dungeon'?()=>frontierSceneLoad(to,themeBackground(to,'frontier')):null;
+ court?.()?.(()=>{}).catch(()=>{});
  const commit=()=>{
-  started=true;g.paused=false;
+  started=true;g.paused=false;borderGateLatched=true;
   if(!beginMapTravel(g,to,{mode,reduced}))return false;
   if(dlg.open)dlg.close();
   setFullMap(false);setMapZoom(0);
@@ -7342,8 +7353,23 @@ async function crossBorder(to,mode,destOutfit,reduced){
   if(g.zone===from){if(mode==='dungeon')openDungeon();else openFrontierWalk();}
   return false;
  }
+ if(court){const rest=court();if(rest)await coverScene(to,rest);arriveInGateCourt();}
  refresh();g.onChange();
  return true;
+}
+/** FB7 GU5: out of the road Yama stands at its mouth in the gate court. The arrival story / "back in the zone" window plays with the court behind it,
+ *  and closing it leaves him there: he walks up through the gate into the town himself. */
+function arriveInGateCourt() {
+ const zone=g.zone;
+ borderGateLatched=true;breachPrepOffered=true;
+ standAtRoadMouth(zone,g.breachMarch()?.key||g.breachPending()?.key);
+ void showBattlePlace({gate:true});
+ const wait=()=>{
+  if(g.over||g.zone!==zone||g.pendingRecovery)return;
+  if(g.battle||g.pendingZone||g.assetsLoading||g.pendingLevel||g.pendingReward||rewardOpen||dlg.open||storyPlaying||g.storyQueue.length||g.notices.length){setTimeout(wait,250);return;}
+  enterGateCourt();
+ };
+ setTimeout(wait,300);
 }
 function openOutfit() {
   pauseForDlg();
@@ -7887,7 +7913,7 @@ function drawHeroProfile() {
   const carried = Object.entries(g.inventory || {}).filter(([k, n]) => n > 0 && ITEMS[k]);
   const bag = carried.length ? carried.map(([k, n]) => row(itemImg(k), `×${n}`, itemName(k))).join('') : `<small>${esc(t('profile.emptyBag'))}</small>`;
   const crew = g.crew.map(c => `<div class="hero-profile-row crew"><span class="pw-av"><img src="${artUrl(`crew-${c.k}-profile`) || artUrl(`crew-${c.k}`)}" alt="">${powerBadgeHtml(c.k, { zone: g.zone, actor: c })}</span><span class="profile-row-text"><b>${esc(crewName(c, g.zone))}</b><small>${esc(crewAbility(c))}</small>${c.k === 'plerng' ? `<small>${esc(t('g5.level'))} ${g.fireControlState(c).level}/4</small>` : ''}<small>${esc(t('profile.wage'))} ${c.pay} · ${esc(t('profile.order'))} ${c.reader ? g.allyStats(c).order : c.rabiab} · ${esc(t('profile.training'))} ${g.allyStats(c).level}</small></span></div>`).join('');
-  const guard = `<div class="hero-profile-row crew"><span class="pw-av"><img src="${artUrl('crew-guard-profile') || artUrl('crew-guard')}" alt="">${powerBadgeHtml('guard', { zone: g.zone, actor: g.guard })}</span><span class="profile-row-text"><b>${esc(guardName(g.zone))}</b><small>${esc(t('profile.guardTeam'))}</small><small>${esc(t('profile.attack'))} ${g.allyStats(g.guard || 'guard').dmg} · ${esc(t('profile.wage'))} ${GUARD.pay}</small></span></div>`;
+  const guard = `<div class="hero-profile-row crew"><span class="pw-av"><img src="${artUrl('crew-guard-profile') || artUrl('crew-guard')}" alt="">${powerBadgeHtml('guard', { zone: g.zone, actor: g.guard })}</span><span class="profile-row-text"><b>${esc(guardName(g.zone, getLang()))}</b><small>${esc(t('profile.guardTeam'))}</small><small>${esc(t('profile.attack'))} ${g.allyStats(g.guard || 'guard').dmg} · ${esc(t('profile.wage'))} ${GUARD.pay}</small></span></div>`;
   $('#hero-profile-columns').innerHTML = [
     [t('profile.status'), status], [t('profile.powers'), powers],
     [t('profile.bag'), bag], [t('profile.crew'), crew + guard]
@@ -8585,7 +8611,7 @@ function openStation(k, emergency = false, atPractice = false) {
     const select = ov.querySelector('select');
     for (const actor of g.trainingTargets(sk)) {
       const option = document.createElement('option'); option.value = actor.id;
-      option.textContent = actor.kind === 'guard' ? guardName(g.zone) : actor.name || actor.kind; select.append(option);
+      option.textContent = actor.kind === 'guard' ? guardName(g.zone, getLang()) : actor.name || actor.kind; select.append(option);
     }
     const reason = ov.querySelector('.training-why'), start = ov.querySelector('.mg-start');
     const check = () => {
@@ -9163,12 +9189,12 @@ function hideBattlePlace() {
   if (!battlePlace) return;
   clearInterval(battlePlace.timer); battlePlace.walk?.destroy(); battlePlace.el.remove(); battlePlace = null;
 }
-async function showBattlePlace() {
+async function showBattlePlace({ gate = false } = {}) {
   hideBattlePlace();
   if (!globalThis.document?.body) return;
   const zone = g.zone, el = document.createElement('div');
   // FB6-T3: on a border road the place is the road itself (the road's own view, held still: no walking, no encounters)
-  const onRoad = !!dungeonStatus(g);
+  const onRoad = !gate && !!dungeonStatus(g);   // FB7 GU3: `gate` = he stands in the gate court even though a road is still under way
   el.className = onRoad ? 'battle-place on-road' : 'battle-place'; el.setAttribute('aria-hidden', 'true'); el.inert = true;
   el.innerHTML = onRoad ? '' : '<div class="frw-fullscreen"><div class="frw-map"><canvas width="1376" height="768"></canvas></div></div>';
   document.body.append(el);

@@ -22,7 +22,7 @@ export function teamStatus(g,a,worker=false){
  }
  return {hp,hunger,duty,starved:hunger===0,busy:worker?!!(a.eatOrder||a.job||a.resting||a.mode==='rest'||a.supplyRest||a.teaRest):!!(a.eatOrder||!actorStanding(a)||a.at||a.buildK||a.escort||a.cook)};
 }
-export function teamMembers(g){return [...(g.workers?.()||[]).map(a=>({a,worker:true})),...g.crew.filter(a=>!a.self).map(a=>({a,worker:false})),...(g.guard?[{a:{...g.guard,name:g.guard.name||guardName(g.zone)},worker:false}]:[])];}
+export function teamMembers(g){return [...(g.workers?.()||[]).map(a=>({a,worker:true})),...g.crew.filter(a=>!a.self).map(a=>({a,worker:false})),...(g.guard?[{a:{...g.guard,name:g.guard.name||guardName(g.zone,getLang())},worker:false}]:[])];}
 const portrait=(a,worker,art)=>worker?`<span class="team-face worker-face" style="background-image:url('${esc(workerSheet(a.homeZone))}')"></span>`:`<img class="team-face" src="${esc(art(a))}" alt="">`;
 // T1: the town HUD shows HP as the green ring round the picture and ONE gold hunger bar under it (the manage dialog keeps both bars via bars())
 const ring=(s,face)=>`<span class="hp-ring" style="--hp:${s.hp}">${face}</span>`;
