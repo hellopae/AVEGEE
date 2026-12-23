@@ -407,8 +407,11 @@ export function roomLighting({zone,key,width,height}) {
     shadow(ctx,box,u,v,h){
       ctx.save();
       ctx.translate(box.ox,box.oy);ctx.scale(box.w/width,box.h/height);
-      castShadow(ctx,local,u*width,v*height,h*height,(c,x,y,size)=>
+      castShadow(ctx,local,u*width,v*height,h*height*.7,(c,x,y,size)=>
         drawContactShadow(c,x+size*.21,y,size));
+      // Keep a little shade under the soles: with the lamp straight behind,
+      // the cast shadow alone slides down the floor as a loose spot.
+      drawContactShadow(ctx,u*width,v*height,h*height*.95);
       ctx.restore();
     },
     finish(ctx,box,hero,h,time,exit){
