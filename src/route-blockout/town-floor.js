@@ -2,11 +2,31 @@ import * as th from './town-baked.js';
 
 const mode=new URLSearchParams(globalThis.location?.search).get('blockout');
 export const townPreview=mode!=='0';
-function floor(data){
+function floor(data,zone){
   const {bounds,step,bands}=data;
   const [left,top,right,bottom]=bounds;
-  const central=(x,y)=>x>=left&&x<right&&y>=top&&y<bottom;
+  const covers=(x,y)=>x>=left&&x<right&&y>=top&&y<bottom;
 
+  // West now has several separate terraces per scanline. Decode its
+  // intervals once, to one bit per unit (1.17 MiB), so foothold probes
+  // don't rescan every interval to the left of the actor.
+  if(zone==='west'){
+    const stride=(right-left+31)>>>5;
+    const bits=new Uint32Array(stride*(bottom-top));
+    for(let i=0;i<bands.length;i++){
+      const rows=JSON.parse(bands[i]);
+      for(let j=0;j<rows.length;j++){
+        const [start,spans]=rows[j],end=rows[j+1]?.[0]??step;
+        const offset=(i*step+start)*stride;
+        for(let k=0;k<spans.length;k+=2){
+          for(let x=spans[k]-left;x<spans[k+1]-left;x++)bits[offset+(x>>>5)]|=1<<(x&31);
+        }
+        for(let v=1;v<end-start;v++)bits.copyWithin(offset+v*stride,offset,offset+stride);
+      }
+    }
+    const paved=(x,y)=>!!(bits[((y-top)|0)*stride+((x-left)>>>5)]&(1<<((x-left)&31)));
+    return {...data,covers,paved};
+  }
   const decoded=[];
   function paved(x,y){
     const v=Math.floor(y)-top,k=Math.floor(v/step);
@@ -21,7 +41,7 @@ function floor(data){
     }
     return false;
   }
-  return {...data,central,paved};
+  return {...data,central:covers,covers,paved};
 }
 const home=floor(th);
 export const {central,paved}=home;
@@ -40,7 +60,7 @@ export function prepareTown(zone,entering=false){
   else if(zone==='west'&&entering)modules=[import('./town-west-baked.js'),import('./town-west-bases.js')];
   else return null;
   const ready=Promise.all(modules)
-    .then(([data,sites])=>towns.set(zone,floor({...data,...sites})),error=>{
+    .then(([data,sites])=>towns.set(zone,floor({...data,...sites},zone)),error=>{
       console.warn('Town preview unavailable',zone,error);
       towns.set(zone,null);
     }).finally(()=>pending.delete(zone));
