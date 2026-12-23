@@ -8,6 +8,8 @@ import { openAreasOf } from '../src/room-open-areas.js';
 import { roomExit, nearRoomExit } from '../src/proximity.js';
 import { exitStep } from '../src/exit-marker.js';
 import { onRoomFloor, polygonContains } from './helpers/room-floor.mjs';
+// ZA9: this file pins the old zone 1 rooms, still reachable with ?blockout=0; the live ones are in in1/in2/rm/rr/za9 tests.
+globalThis.location??={search:'?blockout=0'};
 
 const config = wideStationRoom('th', 'krata');
 const def = STATIONS.find(({k}) => k === 'krata');

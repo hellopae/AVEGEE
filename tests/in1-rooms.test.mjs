@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mesh} from '../src/route-blockout/mesh.js';
-import {rooms} from '../src/route-blockout/rooms.js';
+import {rooms,roomCuts} from '../src/route-blockout/rooms.js';
 import {roomBlockout} from '../src/route-blockout/room-floor.js';
 import {roomLighting} from '../src/route-blockout/room-light.js';
 import {resetAfterGpuLoss} from '../src/gpu-budget.js';
@@ -14,7 +14,8 @@ const planFor=key=>roomBlockout('th',key,rooms[key].image,'?blockout=1');
 test('IN1 requires the matching TH painting and explicit preview, with independent lighting',()=>{
   for(const [key,{image}] of Object.entries(rooms)){
     for(const zone of ['asia','west','cyberhell'])assert.equal(roomBlockout(zone,key,image,'?blockout=1'),null);
-    for(const search of ['','?light=1','?blockout=0'])assert.equal(roomBlockout('th',key,image,search),null);
+    assert.equal(roomBlockout('th',key,image,'?blockout=0'),null);
+    for(const search of ['','?light=1'])assert.deepEqual(roomBlockout('th',key,image,search).rows,planFor(key).rows);   // the game's own rooms since 23 Dec
     assert.equal(roomBlockout('th',key,'wrong.webp','?blockout=1'),null);
     assert.equal(roomBlockout('th','tea',image,'?blockout=1'),null);
     assert.equal(planFor(key).lit,true);
@@ -46,7 +47,8 @@ for(const [key,scene] of Object.entries(rooms)){
     }
     const queue=[];
     function visit(i){if(grid[i]===1){grid[i]=2;queue.push(i);}}
-    visit(Math.floor(config.me[1]*h)*w+Math.floor(config.me[0]*w));
+    const [u,v]=snap(...config.me);
+    visit(Math.floor(v*h)*w+Math.floor(u*w));
     for(let i=0;i<queue.length;i++){
       const p=queue[i];
       if(p%w)visit(p-1);
@@ -69,8 +71,15 @@ for(const [key,scene] of Object.entries(rooms)){
       points.push(cook.point);
       for(let d=0;d<=110;d+=.05)assert.ok(inside(...canteenServerPoint(d)),String(d));
     }
-    for(const p of points)assert.ok(inside(...p),String(p));
-    assert.ok(walkSegmentInside(...config.me,...config.act,inside));
+    for(const p of points){
+      if(key==='canteen'&&(p===config.me||p===config.act)){
+        const [x,y]=snap(...p);
+        assert.ok(inside(x,y)&&Math.hypot((x-p[0])*w,(y-p[1])*h)<20);
+      }else assert.ok(inside(...p),String(p));
+    }
+    const a=snap(...config.me),b=snap(...config.act);
+    const path=[a,...planFor(key).route(a,b),b];
+    path.slice(1).forEach((end,i)=>assert.ok(walkSegmentInside(...path[i],...end,inside)));
     if(key!=='canteen')assert.ok(walkSegmentInside(...config.act,config.exit.x,config.exit.y,inside));
   });
 }
@@ -79,9 +88,11 @@ test('IN1 the same base sets the collision and the layer depth',()=>{
   for(const [key,id,x,y] of [['sala','desk',800,364],['krata','jars',101,339],
     ['krata','forge',780,380],['krata','shed',900,402],['canteen','counter-5',616,273]]){
     const {layerDepth,width,height,inside}=planFor(key);
-    assert.equal(layerDepth({src:'img/rooms-wide/th-'+key+'-'+id+'-v1.webp'}),y/height);
+    assert.equal(layerDepth({src:roomCuts(key)[id]}),y/height);
     assert.equal(inside(x/width,y/height),false);
+    // The strip between the jars and the rail is walkable again.
     assert.equal(inside(x/width,(y+5)/height),true);
+    if(id==='jars')assert.ok(inside(172/width,(y+5)/height));
   }
 });
 
@@ -154,7 +165,8 @@ test('IN1 makeRoom follows the approach, turns at the canteen stairs and sorts b
         r.tick(100);assert.ok(inside(...r.pos()),key+' left the floor');
       }
       const [x,y]=r.pos();
-      assert.ok(Math.hypot(x-target[0],y-target[1])<.009,key+' missed '+target+' at '+[x,y]);
+      const [u,v]=planFor(key).snap(...target);
+      assert.ok(Math.hypot(x-u,y-v)<.009,key+' missed '+target+' at '+[x,y]);
     };
     walk(config.act);
     assert.ok(r.inReach());
@@ -162,6 +174,7 @@ test('IN1 makeRoom follows the approach, turns at the canteen stairs and sorts b
     walk([config.exit.x,config.exit.y]);
     r.destroy();
     const check=(point,id,behind)=>{
+      assert.ok(inside(...point),key+' '+point);
       const actor=open(point);
       draws.length=0;actor.tick(0);actor.destroy();
       const cut=draws.findIndex(s=>s?.includes('th-'+key+'-'+id+'-v')),hero=draws.indexOf('hero');
@@ -169,9 +182,9 @@ test('IN1 makeRoom follows the approach, turns at the canteen stairs and sorts b
       assert.equal(hero<cut,behind,key+' '+id+' at '+point);
     };
     if(key==='krata'){
-      check([.1,.56],'jars',true);check([.1,.65],'jars',false);
-      check([.79,.55],'forge',true);check([.79,.74],'forge',false);
-      check([.836,.52],'shed',true);check([.937,.77],'shed',false);
+      check([.1,.56],'jars',true);check([.172,.65],'jars',false);
+      check([.79,.49],'forge',true);check([.79,.74],'forge',false);
+      check([.79,.49],'shed',true);check([.909,.77],'shed',false);
     }
     if(key==='sala'){
       check([.765,.54],'desk',true);check([.765,.71],'desk',false);
@@ -180,7 +193,7 @@ test('IN1 makeRoom follows the approach, turns at the canteen stairs and sorts b
       check([.5,.8],'front',true);check([.5,.94],'front',false);
     }else{
       check([.51,.55],'counter-2',false);
-      check([.59,.54],'counter-3',false);
+      check([.59,.59],'counter-3',false);
     }
   }
 });

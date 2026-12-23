@@ -10,12 +10,22 @@ import { planTurnStep } from './battle-turn-step.js?v=20261015-l2';
 import { isPret } from './enemy-art.js';
 import { foeUnits, orochiLayout, planFoeSize } from './battle-foe-size.js';
 import { floorLine, stageBackground } from './battle-floor.js';
+import { imageBytes } from './asset-preload.js';
 
 /** Legacy row planner reference; arena sizes use CHARACTER_SCALE by actor identity. */
 export const CREW_SCALE_TARGET = characterScale('adult')/characterScale('yama');
 const MIN_FIT = 0.8;           // แถวแคบเกินจริง ๆ ยอมย่อได้ไม่เกินนี้ของเป้า (ไม่ทับยมบาทน้อยกับขอบจอ)
 
 const boxes = new Map();       // src → { l, t, w, h } เศษส่วนของภาพ (0-1) · null = วัดไม่ได้
+
+/** FB6 BA2: reading every pixel of a full-screen card (1672x941) blocked the fight for ~100-200 ms the first time it was shown. The box is a
+ *  fraction of the picture, so a large picture is scanned on a smaller copy (long side SCAN_SIDE); sprite-sized pictures are read as they are. */
+export const SCAN_SIDE = 384, SCAN_FULL_UP_TO = 640;
+export function scanSize(nw, nh) {
+  const long = Math.max(nw, nh);
+  if (!(long > SCAN_FULL_UP_TO)) return { w:nw, h:nh };
+  return { w:Math.max(1, Math.round(nw * SCAN_SIDE / long)), h:Math.max(1, Math.round(nh * SCAN_SIDE / long)) };
+}
 
 function measure(img) {
   const src = img.currentSrc || img.src;
@@ -25,12 +35,22 @@ function measure(img) {
   return new Promise(resolve => {
     const run = () => {
       if (boxes.has(src)) return resolve(boxes.get(src));
+      const size = scanSize(img.naturalWidth, img.naturalHeight);
+      // a large picture: let the browser decode and shrink it away from the main thread, then read the small copy
+      if (size.w < img.naturalWidth && typeof createImageBitmap === 'function') {
+        // (from the file's bytes: shrinking the <img> itself stops the main thread for 30-65 ms, the bytes for ~3 ms)
+        imageBytes(img).then(bytes => bytes ? createImageBitmap(bytes, { resizeWidth:size.w, resizeHeight:size.h }) : Promise.reject())
+          .then(copy => { scan(copy, size); copy.close?.(); }, () => scan(img, size));
+      } else scan(img, size);
+    };
+    const scan = (picture, size) => {
+      if (boxes.has(src)) return resolve(boxes.get(src));
       let box = null;
       try {
         const c = document.createElement('canvas');
-        c.width = img.naturalWidth; c.height = img.naturalHeight;
+        c.width = size.w; c.height = size.h;
         const x = c.getContext('2d', { willReadFrequently: true });
-        x.drawImage(img, 0, 0);
+        x.drawImage(picture, 0, 0, size.w, size.h);
         const d = x.getImageData(0, 0, c.width, c.height).data;
         let t = c.height, b = -1, l = c.width, r = -1;
         for (let yy = 0; yy < c.height; yy++) for (let xx = 0; xx < c.width; xx++) {

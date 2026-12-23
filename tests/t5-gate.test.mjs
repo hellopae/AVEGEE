@@ -31,7 +31,7 @@ test('the gate fight is due only with Yomathat in the team on the border walk; R
   const g = atTheGate(); assert.equal(g.gateFightDue(), true);
   const plain = createGame(); assert.equal(plain.gateFightDue(), false);
   assert.equal(NOTICES[GATE.arriveNotice].button, 'เข้าไปพบ'); assert.equal(NOTICES[GATE.arriveNotice].en.title, 'The Keeper of the Eastern Gate');
-  assert.equal(storyOf('z2-guanyu-open').pages.length, 3); assert.match(storyOf('z2-guanyu-open').pages[1].line, /ประตูเมืองไม่เคยถูกบุกจากข้างนอก/);
+  assert.equal(storyOf('z2-guanyu-open').pages.length, 2); assert.match(storyOf('z2-guanyu-open').pages[1].line, /ข้ายังไม่เชื่อใจใครทั้งนั้น/);   // FB6-EV23 (owner 23 Dec): the page about the gate opened from inside is cut
   assert.equal(storyOf('z2-guanyu-win').pages.length, 2); assert.equal(storyOf('z2-guanyu-lose').pages.length, 1);
   assert.deepEqual(BOSS_SKILLS.guanyu.map(m => [m.id, m.kind, m.name.th]), [['greenDragonSweep', 'groupHit', 'ง้าวมังกรเขียวกวาดลาน'], ['oneCutNoRetreat', 'heavyHit', 'ฟันเดียวไม่ถอย']]);
   assert.equal(guardName('asia'), 'กวนอู'); assert.equal(guardTitle('asia'), 'ผู้เฝ้าด่านบูรพา'); assert.equal(guardName('west'), 'แวน เฮลซิง', 'T7/2: Zone 3 has Van Helsing'); assert.equal(guardName('cyberhell'), 'WATSON-03', 'T8b/2: Zone 4 has WATSON-03');

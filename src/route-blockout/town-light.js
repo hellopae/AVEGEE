@@ -1,3 +1,4 @@
+import {asiaLight} from './town-light-asia.js';
 import {LossMap} from '../gpu-budget.js';
 import {drawFogBank,FOG_FX} from '../zone3-fog.js';
 import {TOWN_DAIS,TOWN_HOUSE_SITES,TOWN_PROP_SITES,TOWN_FRONTIER,TOWN_RIVER_Y} from '../town-layout.js?v=k1d';
@@ -31,48 +32,46 @@ const fixtures={
   canteen:[['lamp',0,-39,79]],sala:[['lamp',0,-62,91]],tea:[['lamp',0,-55,89]]
 };
 
-export function visibleLights(view,stations,torch,lantern){
-  const lights=[];
-  function add(kind,x,y,r,base=y,beam=0){
+export function lightAdder(view,lights){
+  return function add(kind,x,y,r,base=y,beam=0){
     // The foot pool of a tall fixture can remain visible after the flame
     // itself has scrolled above the viewport.
     const reach=r*1.55;
-    if(x+reach<view.x||x-reach>view.x+view.w||y-reach>view.y+view.h||
-       Math.max(y+reach,base+r*.75)<view.y)return;
+    const up=beam<0?Math.max(reach,215):reach;
+    const down=beam>0?Math.max(reach,215):reach;
+    if(x+reach<view.x||x-reach>view.x+view.w||y-up>view.y+view.h||
+       Math.max(y+down,base+r*.75)<view.y)return;
     const phase=(x*.179+y*.367)%(2*Math.PI);
     lights.push({kind,x,y,r,base,beam,phase});
-  }
+  };
+}
+
+export function visibleLights(view,stations,torch,lantern,zone='th'){
+  const style=profiles[zone];
+  if(!style)return [];
+  const lights=[];
+  const add=lightAdder(view,lights);
   for(const p of TOWN_PROP_SITES){
-    if(p.kind==='torch')add('fire',p.x,p.y-p.w*torch*.85,85,p.y);
-    if(p.kind==='lamp')add('lamp',p.x,p.y-p.w*lantern*.73,65,p.y);
+    if(p.kind==='torch')add('fire',p.x,p.y-p.w*torch*.85,style.torchRadius(p),p.y);
+    if(p.kind==='lamp')add(style.lantern,p.x,p.y-p.w*lantern*.73,style.lampRadius,p.y);
   }
-  for(const p of TH_ATMOS_LAMPS)add('lamp',p.x,p.y-p.w*lantern*.73,75,p.y);
-  const {x,y,w}=TOWN_DAIS;
-  for(const side of [-1,1])add('fire',x+side*w*.207,y-w*2/3*.888,105,y-w*.48);
+  style.dais(add,TOWN_DAIS,lantern);
   TOWN_HOUSE_SITES.forEach((p,i)=>{
-    if(i===3)return;
-    for(const side of [-1,1])add('lamp',p.x+side*p.w*.19,p.y-p.w*.28,p.w*.42,p.y);
-    if(p.key.endsWith('two'))add('lamp',p.x,p.y-p.w*.76,p.w*.49);
+    if(i!==3)style.windows(add,p,i);
   });
   for(const {def,build} of stations){
     if(build)continue;
-    for(const [kind,dx,dy,r] of fixtures[def.k]||[])
+    for(const [kind,dx,dy,r] of style.fixtures[def.k]||[])
       add(kind,def.bx+dx,def.by+dy,r,def.by,def.k==='sawan'&&kind==='gate'?1:0);
   }
-  const gate=TOWN_FRONTIER;
-  add('gate',gate.bx,gate.by-140,165,gate.by-140,-1);
-  for(const side of [-1,1])add('fire',gate.bx+side*89,gate.by-115,73,gate.by-65);
-  // Painted flames on the two ends of the bridge. The pier finials are dark.
-  for(const [x,y] of [[1872,1490],[1983,1466],[1872,1834],[1983,1834]])add('fire',x,y,64);
-  for(const [x,y,r] of lava)add('lava',x,y,r);
-  for(const [x,y] of [[3168,478],[3222,392],[3310,401],[3632,331]])add('ice',x,y,102);
-  for(let i=0;i<19;i++)add('river',100+i*203,TOWN_RIVER_Y+104+Math.sin(i*4)*32,168);
+  style.landscape(add);
   return lights;
 }
 
 export function power(f,time){
   if(!time)return 1;
   const p=f.phase;
+  if(f.kind==='sky')return 1;
   if(f.kind==='river'||f.kind==='ice')return 1+.07*Math.sin(time/1450+p);
   return 1+.14*Math.sin(time/(150+p*6)+p)+.075*Math.sin(time/(67+p*4)+p*2);
 }
@@ -86,7 +85,31 @@ const backBanks=[[1730,540,810,144],[1890,1196,790,134],[1960,2090,990,140],
 export const frontBanks=[[520,1860,750,133],[1330,1858,718,140],[2080,1880,139,90],
   [2660,1865,476,130],[3370,1876,540,138],[940,469,256,136],[941,799,230,146],
   [1030,1250,264,145],[1024,1545,235,190],[2760,1340,395,165],[2210,470,154,140]];
-function mist(ctx,view,time,banks,style){
+const thLight={
+  veil:DUSK,gain:GLOW,colors,fixtures,torchRadius:()=>85,lantern:'lamp',lampRadius:65,
+  dais(add,{x,y,w},lantern){
+    for(const p of TH_ATMOS_LAMPS)add('lamp',p.x,p.y-p.w*lantern*.73,75,p.y);
+    for(const side of [-1,1])add('fire',x+side*w*.207,y-w*2/3*.888,105,y-w*.48);
+  },
+  windows(add,p){
+    for(const side of [-1,1])add('lamp',p.x+side*p.w*.19,p.y-p.w*.28,p.w*.42,p.y);
+    if(p.key.endsWith('two'))add('lamp',p.x,p.y-p.w*.76,p.w*.49);
+  },
+  landscape(add){
+    const gate=TOWN_FRONTIER;
+    add('gate',gate.bx,gate.by-140,165,gate.by-140,-1);
+    for(const side of [-1,1])add('fire',gate.bx+side*89,gate.by-115,73,gate.by-65);
+    // Painted flames on the two ends of the bridge. The pier finials are dark.
+    for(const [x,y] of [[1872,1490],[1983,1466],[1872,1834],[1983,1834]])add('fire',x,y,64);
+    for(const [x,y,r] of lava)add('lava',x,y,r);
+    for(const [x,y] of [[3168,478],[3222,392],[3310,401],[3632,331]])add('ice',x,y,102);
+    for(let i=0;i<19;i++)add('river',100+i*203,TOWN_RIVER_Y+104+Math.sin(i*4)*32,168);
+  },
+  backBanks,frontBanks
+};
+const profiles={th:thLight,asia:asiaLight};
+
+export function mist(ctx,view,time,banks,style=front){
   for(let i=0;i<banks.length;i++){
     const [cx,cy,pw,ph]=banks[i];
     if(cx+pw*.7<view.x||cx-pw*.7>view.x+view.w||cy+ph*.65<view.y||cy-ph*.65>view.y+view.h)continue;
@@ -109,15 +132,24 @@ function glow(key){
   if(cache.has(key))return cache.get(key);
   const tile=surface(key,96,96),c=tile.getContext('2d');
   const g=c.createRadialGradient(48,48,0,48,48,48);
-  const color=colors[key]||'255,255,255';
+  const color=key==='white'?'255,255,255':key;
   for(const [at,a] of [[0,1],[.23,.86],[.53,.42],[.8,.09],[1,0]])
     g.addColorStop(at,`rgba(${color},${a})`);
   c.fillStyle=g;c.fillRect(0,0,96,96);
   return tile;
 }
-function pool(c,key,x,y,w,h,a){
+export function pool(c,key,x,y,w,h,a){
   c.globalAlpha=Math.min(1,a);
   c.drawImage(glow(key),x-w,y-h,2*w,2*h);
+}
+// Swell inside the opening, widen down the steps and fade on all sides.
+// Every stamp has a transparent perimeter, including the one at the sill.
+function softShaft(c,{x,y,beam},time,color){
+  const sway=Math.sin(time/2600)*4;
+  for(let i=0;i<12;i++){
+    const k=i/12;
+    pool(c,color,x+k*sway,y+beam*(5+158*k),37+k*74,43+18*k,.114*(1-k));
+  }
 }
 function shaft(c,{x,y,beam},time){
   c.save();c.translate(x,y);c.scale(1,beam);
@@ -135,7 +167,7 @@ function shaft(c,{x,y,beam},time){
 // A smooth gradient needs the same number of samples per CSS pixel on Retina.
 // Only the final upscale needs bilinear filtering. The 96px radial stamps
 // already oversample the small surfaces.
-export function paintLightMaps(dusk,spill,m,width,height,lights,hero,h,time,veil=DUSK,gain=GLOW){
+export function paintLightMaps(dusk,spill,m,width,height,lights,hero,h,time,veil=DUSK,gain=GLOW,style=thLight){
   const {width:w,height:rows}=dusk.canvas;
 
   for(const c of [dusk,spill]){
@@ -147,40 +179,45 @@ export function paintLightMaps(dusk,spill,m,width,height,lights,hero,h,time,veil
   }
   for(const f of lights){
     const {kind,x,y,r,base}=f,p=power(f,time);
-    pool(dusk,'white',x,y,r*1.52,r*1.25,p);
-    pool(spill,kind,x,y,r*1.27,r,gain*p);
+    const color=style.colors[kind],open=p*(style.opening?.[kind]??1);
+    const intensity=gain*(style.strength?.[kind]??1);
+    pool(dusk,'white',x,y,r*1.52,r*1.25,open);
+    pool(spill,color,x,y,r*1.27,r,intensity*p);
     if(base!==y){
-      pool(dusk,'white',x,base,r*1.34,r*.75,.79*p);
-      pool(spill,kind,x,base,r*1.17,r*.61,gain*.84*p);
+      pool(dusk,'white',x,base,r*1.34,r*.75,.79*open);
+      pool(spill,color,x,base,r*1.17,r*.61,intensity*.84*p);
     }
-    if(f.beam)shaft(spill,f,time);
+    if(f.beam){
+      if(style.softBeam)softShaft(spill,f,time,color);
+      else shaft(spill,f,time);
+    }
   }
   if(hero)openHeroLight(dusk,spill,hero,h);
 }
 
-export function openHeroLight(dusk,spill,{x,y},h){
-  pool(dusk,'white',x,y-h*.45,h*1.85,h*1.95,1);
+export function openHeroLight(dusk,spill,{x,y},h,amount=1){
+  pool(dusk,'white',x,y-h*.45,h*1.85,h*1.95,amount);
   spill.globalCompositeOperation='destination-out';
-  pool(spill,'white',x,y-h*.52,h*.88,h*1.1,1);
+  pool(spill,'white',x,y-h*.52,h*.88,h*1.1,amount);
 }
 
 // At a fixed camera, sample the flame field at 20 Hz. Always reproject on
 // pan/zoom and invalidate immediately on construction, travel or GPU reset.
-function finish(ctx,lights,hero,h,time,view,screen){
+function finish(ctx,lights,hero,h,time,view,screen,style){
   const {width,height}=ctx.canvas,m=ctx.getTransform();
   const w=Math.ceil(screen.width/SCALE),rows=Math.ceil(screen.height/SCALE);
   const dusk=surface('dusk',w,rows),spill=surface('spill',w,rows);
   const last=cache.get('frame');
-  if(!last||time<last.time||time-last.time>=50||!!time!==!!last.time||
+  if(!last||last.style!==style||time<last.time||time-last.time>=50||!!time!==!!last.time||
       m.a!==last.m.a||m.d!==last.m.d||m.e!==last.m.e||m.f!==last.m.f||
       w!==last.w||rows!==last.rows||width!==last.width||height!==last.height||
       hero?.x!==last.x||hero?.y!==last.y||h!==last.h||
       lights.length!==last.lights.length||lights.some((f,i)=>{
         const b=last.lights[i];
-        return f.x!==b.x||f.y!==b.y||f.base!==b.base||f.kind!==b.kind||f.r!==b.r;
+        return f.x!==b.x||f.y!==b.y||f.base!==b.base||f.kind!==b.kind||f.r!==b.r||f.beam!==b.beam;
       })){
-    paintLightMaps(dusk.getContext('2d'),spill.getContext('2d'),m,width,height,lights,hero,h,time);
-    cache.set('frame',{time,m,w,rows,width,height,x:hero?.x,y:hero?.y,h,lights});
+    paintLightMaps(dusk.getContext('2d'),spill.getContext('2d'),m,width,height,lights,hero,h,time,style.veil,style.gain,style);
+    cache.set('frame',{style,time,m,w,rows,width,height,x:hero?.x,y:hero?.y,h,lights});
   }
   ctx.save();
   // At overview zoom part of the canvas can be transparent letterboxing.
@@ -191,7 +228,7 @@ function finish(ctx,lights,hero,h,time,view,screen){
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.drawImage(dusk,0,0,width,height);
   ctx.globalCompositeOperation='screen';ctx.drawImage(spill,0,0,width,height);
   ctx.restore();
-  mist(ctx,view,time,frontBanks,front);
+  mist(ctx,view,time,style.frontBanks,front);
 }
 
 // Project the existing contact texture along the ground, fading the cast
@@ -211,21 +248,32 @@ export function castShadow(ctx,lights,x,y,h,draw){
   ctx.restore();
 }
 
+export function heroRim(c,x,y,h,color){
+  c.save();
+  pool(c,color,x,y-h*.51,h*.70,h*.96,.34);
+  c.restore();
+}
+
 export function townLighting(ctx,view,g,time,reduced,torch,lamp,screen=ctx.canvas){
+  const style=profiles[g.zone??'th'];
   const t=reduced?0:time;
   const ratio=art=>art?.naturalWidth?art.naturalHeight/art.naturalWidth:0;
-  const lights=visibleLights(view,g.stations,ratio(torch),ratio(lamp));
-  mist(ctx,view,t,backBanks,rear);
+  const lights=visibleLights(view,g.stations,ratio(torch),ratio(lamp),g.zone);
+  mist(ctx,view,t,style.backBanks,rear);
   return {
     shadow:(x,y,h,draw)=>castShadow(ctx,lights,x,y,h,draw),
-    // Inherit the existing silhouette fade. Hold back busy gold trim
-    // immediately behind the red figure, without recolouring the sprite.
-    underSilhouette:(x,y,h)=>ctx.drawImage(glow('shade'),x-.7*h,y-1.43*h,1.4*h,1.86*h),
+    // A small cool backlight separates red clothes from lacquer and leaves.
+    // The occlusion hint inherits the original silhouette fade.
+    underHero:style.heroRim?(c,x,y,h)=>heroRim(c,x,y,h,style.heroRim):null,
+    underSilhouette(x,y,h){
+      ctx.drawImage(glow(colors.shade),x-.7*h,y-1.43*h,1.4*h,1.86*h);
+      if(style.silhouette)ctx.drawImage(glow(style.silhouette),x-.57*h,y-1.31*h,1.14*h,1.6*h);
+    },
     finish(h){
       const {x,y}=g.player;
       const near=!g.mapTravel&&x+2*h>=view.x&&x-2*h<=view.x+view.w
         &&y+1.5*h>=view.y&&y-2.4*h<=view.y+view.h;
-      finish(ctx,lights,near?g.player:null,h,t,view,screen);
+      finish(ctx,lights,near?g.player:null,h,t,view,screen,style);
     }
   };
 }

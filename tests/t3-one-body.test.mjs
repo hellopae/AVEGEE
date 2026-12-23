@@ -45,9 +45,8 @@ function checkBodies(g, label) {
       if (v.startsWith('room-resident')) assert.equal(away, null, `${label}: resident ${c.k} stands in ${room} while away (${away})`);
       else assert.equal(c.at, room, `${label}: keeper ${c.k} stands in ${room} but works at ${c.at}`);
     }
-    // two different rooms at once is only allowed for Dam's two sword groves (they are the same sword school office, one room is open at a time)
     const rooms = new Set(views.filter(x => x.startsWith('room-')).map(x => x.split(':')[1]));
-    if (c.k !== 'dam') assert.ok(rooms.size <= 1, `${label}: ${c.k} stands in several rooms ${[...rooms]}`);
+    assert.ok(rooms.size <= 1, `${label}: ${c.k} stands in several rooms ${[...rooms]}`);
   }
 }
 
@@ -59,7 +58,7 @@ test('G6: the reaper who is away guarding another station is NOT standing in his
   assert.equal(residentPresent(g, 'krata'), false, 'Plerng is busy with the sword grove - the kettle hall has no Plerng');
   assert.equal(crewViews(g, p).some(v => v === 'room-resident:krata'), false);
   assert.equal(residentPresent(g, 'sawan'), true, 'Boon is free: still stands at the heaven gate');
-  assert.equal(residentPresent(g, 'ngiw'), true, 'Dam is free');
+  assert.equal(residentPresent(g, 'ngiw'), false, 'nobody lives in the sword groves: a training stand is there (owner 22 Dec)');
   checkBodies(g, 'after assign');
 });
 
@@ -92,8 +91,9 @@ const finished = (g, crewK, label) => {
 
 test('G6 zone 1: one body per reaper through every job (assign -> fetch the soul -> guard -> escort to the cells) and each one is back at his post', () => {
   for (const [crewK, stK] of [['plerng', 'dab'], ['plerng', 'krata'], ['kan', 'lokan'], ['boon', 'dab'], ['taan', 'ngiw']]) {
-    const g = setup(), label = `${crewK}@${stK}`;
-    const seen = runJob(g, crewK, stK, label);
+    // About one job in ten ends without an escort walk (random soul). Play another one then.
+    let g, seen;const label = `${crewK}@${stK}`;
+    for (let i = 0; i < 6 && !seen?.has('walk'); i++) { g = setup(); seen = runJob(g, crewK, stK, label); }
     finished(g, crewK, label);
     for (const v of ['transit', 'map', 'walk'].concat(crewK === 'taan' ? [] : [`room-guard:${stK}`])) assert.ok(seen.has(v) || v === 'transit', `${label}: the job was really played through (${v})`);
     assert.ok(homeDistance(g.crewOf(crewK)) <= HOME_RADIUS, `${label}: back at his post, ${Math.round(homeDistance(g.crewOf(crewK)))} away`);

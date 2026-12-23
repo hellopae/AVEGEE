@@ -29,24 +29,25 @@ export const YOMATHAT_STORIES = Object.freeze({
   ] },
   // 6.3 - the cave
   [YOMATHAT.fatherStory]:{ title:'ผู้ที่ทำงานไม่สำเร็จ', en:{ title:'Those Who Fail Their Task' }, pages:[
+    // FB6-EV17 / EV18 (owner 23 Dec): the words of the cage and of Thanthabodi are the owner's, letter for letter.
     { ...page(ART.cage, 'กรงเหล็กกลางถ้ำ',
-      'บรรยาย: ลึกเข้าไปในถ้ำ แสงคบไฟสีส้มส่องให้เห็นกรงเหล็กสนิมที่ตั้งอยู่กลางลานหิน ทัณฑสูรนั่งขัดสมาธิอยู่ข้างใน กระบองหนามถูกวางไว้นอกกรง รอยช้ำเรียงบนไหล่และแขน เขาไม่เงยหน้าเมื่อเห็นยามา\n'
-      + 'ทัณฑสูร: "ตัวกระเปี๊ยก ... ไม่ต้องมามอง ข้าไม่ได้ต้องการให้ใครมาเห็น"\n'
+      'บรรยาย: ลึกเข้าไปในถ้ำ แสงคบไฟสีส้มส่องให้เห็นกรงเหล็กสนิมที่ตั้งอยู่กลางลานหิน ทัณฑสูรนั่งขัดสมาธิอยู่ข้างใน รอยช้ำเรียงบนไหล่และแขน เขาไม่เงยหน้าเมื่อเห็นยามาและยมทัต\n'
+      + 'ทัณฑสูร: "พวกเจ้าอีกแล้วเหรอ.. ไปซะ นี่ไม่ใช่เรื่องของพวกเจ้า"\n'
       + 'บรรยาย: ร่างสูงใหญ่ในผ้าคลุมม่วงเข้มปักทองยืนอยู่ข้างกรง เงาของเขาทอดยาวทับพื้นถ้ำจนเกือบถึงรองเท้าของยามา เขาไม่ได้หันมา'),
       en:{ title:'The Iron Cage', line:
-        'Narration: Deep in the cave, torchlight shows a rusted iron cage at the centre of a stone yard. Tanthasura sits cross-legged inside, his spiked club laid outside the bars, bruises along his shoulders and arms. He does not look up when he sees Yama.\n'
-        + 'Tanthasura: "Little runt ... do not look. I did not ask anyone to come and see."\n'
+        'Narration: Deep in the cave, torchlight shows a rusted iron cage at the centre of a stone yard. Tanthasura sits cross-legged inside, bruises along his shoulders and arms. He does not look up when he sees Yama and Yomathat.\n'
+        + 'Tanthasura: "You two again? ... Go away. This is none of your business."\n'
         + 'Narration: A tall figure in a dark purple cloak embroidered with gold stands beside the cage. His shadow stretches across the cave floor almost to Yama’s boots. He does not turn.' } },
     { ...page(ART.cage, 'ข้าไม่เรียกว่าลูก',
-      'ทัณฑบดี: "ผู้ที่ถือบัญชีแห่งสุวรรณภูมิ ท่านมาถึงเร็วกว่าที่ข้าคาด ข้าไม่ได้ขวางทางท่าน นี่เป็นเรื่องในบ้านของข้า"\n'
-      + 'ทัณฑบดี: "ข้าส่งเขาไปคุมทัพที่ชายแดนด้วยงานเดียว คือบุกให้สำเร็จ เขากลับมาโดยมีหมายตัดสินในมือ ข้าไม่เรียกผู้ที่ทำงานไม่สำเร็จว่าลูก ข้าเรียกว่าผู้ที่ยังต้องเรียนรู้"\n'
-      + 'ยมบาทน้อย: "ท่านทัณฑบดีครับ เขารับโทษตามหมายครบแล้วครับ การลงโทษซ้ำโดยไม่ผ่านศาล—"\n'
-      + 'ทัณฑบดี: "ไม่ใช่โทษตามหมาย ข้าไม่ได้ลงโทษ ข้าอบรม นี่คือบ้านของข้า ศาลของท่านไม่มีหมายมาถึงที่นี่"'),
+      'ทัณฑบดี: "ผู้ที่ถือบัญชีแห่งสุวรรณภูมิ ข้าไม่ได้ขวางทางท่าน นี่เป็นเรื่องในบ้านของข้า พวกเจ้าไม่เกี่ยว"\n'
+      + 'ทัณฑบดี: "ข้าแค่ลงโทษ ที่มันทำงานที่ข้าสั่งไม่สำเร็จเท่านั้น"\n'
+      + 'ยมบาทน้อย: "แต่ว่า.."\n'
+      + 'ทัณฑบดี: "ที่นี่ ไม่ใช่ดินแดนสุวรรณภูมิ เจ้าไม่มีอำนาจที่นี่ พวกเจ้าจงไปซะ"'),
       en:{ title:'I Do Not Call Him My Son', line:
-        'Thanthabodi: "Keeper of the ledger of Suvarnabhumi. You arrived sooner than I expected. I am not blocking your way. This is a matter inside my house."\n'
-        + 'Thanthabodi: "I sent him to command the army at the frontier with a single task: break through. He came back with a verdict in his hand. I do not call one who fails his task my son. I call him one who has yet to learn."\n'
-        + 'Yama: "Lord Thanthabodi, he has served his sentence in full. Punishing him again without a court—"\n'
-        + 'Thanthabodi: "It is not a sentence. I do not punish, I train. This is my house. Your court holds no writ that reaches here."' } },
+        'Thanthabodi: "Keeper of the ledger of Suvarnabhumi, I am not blocking your way. This is a matter inside my house. It does not concern any of you."\n'
+        + 'Thanthabodi: "I am only punishing him for failing the task I gave him."\n'
+        + 'Yama: "But..."\n'
+        + 'Thanthabodi: "This is not the land of Suvarnabhumi. You have no authority here. Leave, all of you."' } },
     { ...page(ART.stop, 'ครั้งเดียวที่พี่ขอ',
       'บรรยาย: ยามาก้าวไปข้างหน้าหนึ่งก้าว ฝ่ามือที่หนักและอุ่นวางลงบนไหล่เขาจากด้านหลัง\n'
       + 'ยมทัต: "น้อง หยุดก่อน เดี๋ยวพี่จัดการเอง"\n'
@@ -69,8 +70,8 @@ export const YOMATHAT_NOTICES = Object.freeze({
   [YOMATHAT.waitNotice]:{ title:'พี่ชายรอท่านที่ท่าเรือ', text:'ยมทัตผู้เป็นพี่ชายยอมรับฝีมือท่านแล้ว เขารออยู่แถวท่าเรือ เตรียมทีมให้พร้อม แล้วเดินไปคุยกับเขา', button:'รับทราบ', art:ART.portrait,
     en:{ title:'Your Brother Waits at the Harbor', text:'Your elder brother Yomathat has acknowledged your skill. He is waiting near the harbor. Ready your team, then go and speak with him.', button:'Understood' } },
   // NY-2 · "together"
-  [YOMATHAT.joinNotice]:{ title:'ยมทัตร่วมทีม', text:'ยมทัตเข้าร่วมทีมเดินทางไปดินแดนใหม่ ทีมของท่านคือ ยามา นิรา และยมทัต มุ่งหน้าสู่ชายแดน 1-2', button:'ออกเดินทาง', art:ART.portrait,
-    en:{ title:'Yomathat Joins the Team', text:'Yomathat joins the journey to the new land. Your team is Yama, Nira, and Yomathat, heading for the Border 1-2.', button:'Set out' } },
+  [YOMATHAT.joinNotice]:{ title:'ยมทัตร่วมทีม', text:'ยมทัตเข้าร่วมทีมเดินทางไปดินแดนใหม่ ทีมของท่านคือ ยามา นิรา และยมทัต มุ่งหน้าสู่ชายแดน', button:'ออกเดินทาง', art:ART.portrait,
+    en:{ title:'Yomathat Joins the Team', text:'Yomathat joins the journey to the new land. Your team is Yama, Nira, and Yomathat, heading for the border.', button:'Set out' } },
   // NF-1 · deep in the cave
   [YOMATHAT.caveNotice]:{ title:'เสียงโลหะกระทบกันในถ้ำ', text:'จากลึกเข้าไปในถ้ำมีเสียงเหล็กกระทบกันและเสียงคนพูดต่ำ ๆ ท่านและยมทัตรู้สึกว่าเป็นเสียงที่คุ้นเคย เดินเข้าไปดู', button:'เดินเข้าไป',
     en:{ title:'Metal Clangs Within the Cave', text:'Deep in the cave, metal rings on metal and a low voice speaks. You and Yomathat feel the sound is familiar. Go in and see.', button:'Go in' } },

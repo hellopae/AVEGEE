@@ -104,11 +104,13 @@ const flick = (t, i, k) => 0.5 + 0.5 * Math.sin(t / (170 + k * 37) + i * 2.3 + k
 // ---- P6: วิญญาณโดนไฟ — ไฟหลัง/ไฟหน้าจากภาพไฟวาดมือ (img/fx) · แดงกะพริบ · เหงื่อตก · ไอร้อน/ประกายลอย ----
 // ภาพ fx เป็นพื้นดำ RGB → วาดแบบ 'lighter' (บวกแสง) พื้นดำจึงหายไปเอง · ไม่มี ctx.filter · ไม่สร้างของใหม่ทุกเฟรม
 const FX = {};
-const fxImg = name => {
+const fxImg = (name, rawFire = false) => {
   if (!FX[name] && typeof Image !== 'undefined') { const im = new Image(); im.src = `img/fx/${name}.webp`; FX[name] = im; }
   const im = FX[name];
   if (!im?.complete || !im.naturalWidth) return null;
-  if (!name.includes('fire')) return im;
+  // The room preview uses the original black-backed sprites inside the
+  // additive pot clips. No CPU readback is needed, even on first load.
+  if (rawFire || !name.includes('fire')) return im;
   if (im.clean) return im.clean;
   // Unpremultiply the flame sheets once, before they enter the pot buffer.
   // The additive fallback also works when a browser disallows pixel reads.
@@ -160,9 +162,9 @@ const bufFor = (i, w, h) => {
 };
 
 /** ลิ้นไฟวาดมือ n ลิ้นเรียงตามปากกระทะ ฐานอยู่ที่ (cx±spread, baseY) สูง soulH*hMul — ส่ายและยืดหด ไม่พร้อมกัน */
-function flameRow(ctx, i, { cx, baseY, spread, n, hMul, soulH, t, alpha, reduced, salt }) {
+function flameRow(ctx, i, { cx, baseY, spread, n, hMul, soulH, t, alpha, reduced, salt, rawFire }) {
   for (let k = 0; k < n; k++) {
-    const im = fxImg(FLAMES[(k + i + salt) % 3]); if (!im) continue;
+    const im = fxImg(FLAMES[(k + i + salt) % 3], rawFire); if (!im) continue;
     const f = flick(t, i + salt, k + 1), ph = t / (210 + k * 29) + k * 1.9 + i * 1.3 + salt;
     const h = soulH * hMul * (reduced ? 0.78 : 0.62 + 0.5 * f) * (k === (n >> 1) ? 1.15 : 0.85 + 0.15 * (k % 2));
     const w = h * 0.5, x = cx + (n === 1 ? 0 : (k / (n - 1) - 0.5) * 2 * spread), sway = reduced ? 0 : Math.sin(ph) * w * 0.14;
@@ -196,7 +198,7 @@ function clipInside(ctx, pot, i, px, py, cx, rxPx, soulH) {
 /** วาดวิญญาณลงกระทะใบที่ i พร้อมไฟ — drawSoulAt(x, y, target) คือฟังก์ชันวาดตัววิญญาณเดิมของห้อง (ไม่ดัดแปลงภาพ)
  *  ลำดับ: ไฟหลังตัว → ตัววิญญาณ (ตัดที่ขอบหน้าปากกระทะ · เติมแดงกะพริบ) → ไฟหน้าทับท่อนล่าง → แสงกองไฟใต้ท้อง
  *  → เหงื่อตก + ไอร้อน + ประกายลอย  (reduced = ไม่กะพริบ/ไม่ขยับ เหลือแดงคงที่กับไฟนิ่ง) */
-export function drawPotSoul(ctx, pot, i, { px, py, U, t, reduced = false }, drawSoulAt) {
+export function drawPotSoul(ctx, pot, i, { px, py, U, t, reduced = false, rawFire = false }, drawSoulAt) {
   const cx = px(potSoulX(pot, i)), x = cx;
   const mouthY = py(pot.mouthY), rxPx = Math.abs(px(pot.rx) - px(0)), ryPx = py(pot.frontY) - mouthY;
   const soulH = U * 0.085, frontPx = py(pot.frontY);
@@ -214,7 +216,7 @@ export function drawPotSoul(ctx, pot, i, { px, py, U, t, reduced = false }, draw
   const glow = ctx.createRadialGradient(cx, mouthY + ryPx * 0.5, 1, cx, mouthY + ryPx * 0.2, rxPx * 1.05);
   glow.addColorStop(0, `rgba(255,125,30,${0.5 + 0.2 * flick(t, i, 0)})`); glow.addColorStop(1, 'rgba(255,80,20,0)');
   ctx.fillStyle = glow; ctx.fillRect(cx - rxPx * 1.2, mouthY - soulH, rxPx * 2.4, soulH * 1.6 + ryPx);
-  flameRow(ctx, i, { cx, baseY: mouthY + ryPx * 0.7, spread: rxPx * 0.62, n: 4, hMul: 1.15, soulH, t, alpha: 0.85, reduced, salt: 0 });
+  flameRow(ctx, i, { cx, baseY: mouthY + ryPx * 0.7, spread: rxPx * 0.62, n: 4, hMul: 1.15, soulH, t, alpha: 0.85, reduced, rawFire, salt: 0 });
   ctx.restore();
 
   // 2) ใช้ขอบเดียวกับไฟหลัง ยึดกับฉากแม้ตัววิญญาณสั่นหรือลอยขึ้นลง
@@ -237,7 +239,7 @@ export function drawPotSoul(ctx, pot, i, { px, py, U, t, reduced = false }, draw
   ctx.beginPath(); ctx.rect(cx - rxPx * 1.1, mouthY - soulH * 0.8, rxPx * 2.2, soulH * 0.8); ctx.ellipse(cx, mouthY, rxPx, ryPx, 0, 0, Math.PI * 2);
   ctx.clip();
   ctx.globalCompositeOperation = 'lighter';
-  flameRow(ctx, i, { cx, baseY: frontPx - ryPx * 0.12, spread: rxPx * 0.8, n: 5, hMul: 0.42, soulH, t, alpha: 0.9, reduced, salt: 1 });
+  flameRow(ctx, i, { cx, baseY: frontPx - ryPx * 0.12, spread: rxPx * 0.8, n: 5, hMul: 0.42, soulH, t, alpha: 0.9, reduced, rawFire, salt: 1 });
   ctx.restore();
 
   // 4) แสงกองไฟใต้ท้องกระทะกะพริบ (ทับภาพไฟเดิมแบบบวกแสง)
@@ -257,7 +259,7 @@ export function drawPotSoul(ctx, pot, i, { px, py, U, t, reduced = false }, draw
     ctx.drawImage(hz, hx - hs / 2, hy - hs / 2, hs, hs);
   }
   ctx.globalAlpha = 1;
-  const emb = fxImg('fx-fire-embers');
+  const emb = fxImg('fx-fire-embers', rawFire);
   for (let n = 0; n < 5; n++) {
     const life = reduced ? n * 0.2 + 0.15 : ((t / 1400 + n * 0.2 + i * 0.13) % 1), ex = cx + Math.sin(life * 6 + n * 2 + i) * rxPx * 0.7, ey = mouthY + ryPx * 0.3 - life * soulH * 1.3;
     const a = reduced ? 0.5 : 0.9 * (1 - life);

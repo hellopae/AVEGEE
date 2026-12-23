@@ -49,6 +49,9 @@ export const FOE_DRAWN_FACING_RIGHT = new Set([
   'boss-wukong-asia', 'boss-wukong-clone-asia',
   // ยมทูตที่ถูกสะกดจิตมายืนฝั่งศัตรู: ภาพโซน 3 (และยักษ์โซน 1) วาดหันขวามาแต่ต้น (ดู TEAM_DRAWN_FACING_RIGHT) → ฝั่งศัตรูต้องพลิก
   'crew-guard', 'crew-taan-west', 'crew-plerng-west', 'crew-kan-west', 'crew-boon-west', 'crew-dam-west', 'crew-guard-west',
+  // FB6 EV25 (owner 23 Dec "หมุนกวนอูให้หันมาทางซ้าย"): Guan Yu's two standing pictures face right - the boss at the gate and the Eastern guard under the spell.
+  // His move sheets foe:boss-guanyu-asia already face left (the same figure as these pictures mirrored).
+  'boss-guanyu-asia', 'crew-guard-asia',
 ]);
 
 // The v3 portraits and their matching poses can face differently from the v2 artwork.
@@ -92,10 +95,10 @@ export const teamAtlasFace = (key, mode) => {
   return key === 'foe:boss-guanyu-asia' || (mode === 'idle' && CREW_IDLE_ATLAS_DRAWN_FACING_LEFT.has(String(key))) ? -1 : 1;
 };
 /** Enemy side (a hypnotised crew member): attack / hurt drawn facing right -> mirrored; a standing picture drawn facing left is already facing our team -> as drawn. */
-/** FA2e: the two gate guards (a figure that stands square to the camera, so a mirror swaps which hand holds the weapon) whose idle atlas does NOT match their standing picture on the enemy side:
- *  the Eastern guard's idle is drawn facing left but his standing picture, shown as drawn, has the glaive in the other hand -> mirror his idle (-1); Van Helsing's standing picture is mirrored for
- *  the enemy side while his idle is drawn the way that already matches it -> as drawn (1). Judged from the drawings (Output/Toby/fa2e/facing-all-crew.jpg). Enemy side only; our side is untouched. */
-export const FOE_SIDE_CREW_IDLE_FACE = Object.freeze({ 'crew:asia:guard': -1, 'crew:west:guard': 1 });
+/** FA2e: a gate guard whose idle atlas does not follow the crew rule on the enemy side: Van Helsing's standing picture is mirrored for the enemy side while his idle is drawn the way
+ *  that already matches it -> as drawn (1). Judged from the drawings (Output/Toby/fa2e/facing-all-crew.jpg). Enemy side only; our side is untouched.
+ *  FB6 EV25: the Eastern guard left this list - his standing picture is now mirrored too, so his left-facing idle is shown as drawn like the rest of the crew rule. */
+export const FOE_SIDE_CREW_IDLE_FACE = Object.freeze({ 'crew:west:guard': 1 });
 export const foeAtlasFace = (key, mode, frame) => {
   // In Severin's mixed sheet only the wind-up and middle flinch turn right.
   if (key === 'boss:west:zone-boss' && ((mode === 'hurt' && frame === 10) || (mode === 'attack' && frame === 3))) return -1;

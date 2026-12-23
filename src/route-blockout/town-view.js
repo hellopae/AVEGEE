@@ -1,12 +1,11 @@
 // Draw once: cut only the actor. The lit terrain, water, mist and everything
 // underneath remain the actual pixels of this frame.
-import {cuts} from './town-baked.js';
-import {central} from './town-floor.js';
+import {townFor} from './town-floor.js';
 import {frontAt} from './town-bases.js';
 import {heroSilhouette} from './layout.js';
 
-let faces;
-function projectCuts(){
+const projections=new WeakMap();
+function projectCuts(cuts){
   return cuts.map(([depth,points])=>{
     const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
     return {depth,points,left:Math.min(...xs),right:Math.max(...xs),top:Math.min(...ys),
@@ -35,7 +34,7 @@ function trace(ctx,points){
 function contains(points,x,y){
   let inside=false;
   for(let i=0,j=points.length-1;i<points.length;j=i++){
-    const [a,b]=points[i],[c,d]=points[j];
+    const a=points[i][0],b=points[i][1],c=points[j][0],d=points[j][1];
     if((b>y)!==(d>y)&&x<a+(y-b)*(c-a)/(d-b))inside=!inside;
   }
   return inside;
@@ -65,30 +64,66 @@ function alphaAt({x,y,w,h,flip,mask},u,v){
   return mask.alpha[Math.floor(t*mask.h)*mask.w+Math.floor(s*mask.w)];
 }
 
+// R1 (owner 23 Dec): a tree over Yama fades so that Yama is seen behind it. Redrawing Yama on top of a tree
+// read as "standing on the tree". Trees are therefore not part of the silhouette coverage below.
+export const TREE_FADE=.45;
+const FADE_ON=.2,FADE_OFF=.1,FADE_MS=260;   // share of the body covered (two thresholds: no flicker at the edge)
+/** How much of the core of a hero standing at (x,y) the picture in `sprite` hides (0..1). */
+export function treeCover(sprite,x,y,h){
+  const w=h*.4,body=h*.83,left=x-w/2,top=y-h*.91;
+  if(sprite.x>=left+w||sprite.x+sprite.w<=left||sprite.y>=top+body||sprite.y+sprite.h<=top)return 0;
+  let sum=0;
+  for(let r=0;r<12;r++)for(let c=0;c<8;c++)sum+=alphaAt(sprite,left+w*(c+.5)/8,top+body*(r+.5)/12);
+  return sum/(96*255);
+}
+/** One eased step for one tree: `state` = {alpha,covered,last}. */
+export function fadeStep(state,share,time){
+  state.covered=share>=(state.covered?FADE_OFF:FADE_ON);
+  const step=Math.min(50,Math.max(0,time-(state.last??time)))/FADE_MS;
+  state.last=time;
+  state.alpha=state.covered?Math.max(TREE_FADE,state.alpha-step):Math.min(1,state.alpha+step);
+  return state.alpha;
+}
+
 const views=new WeakMap();
-export function townView(ctx){
-  if(!views.has(ctx))views.set(ctx,makeView(ctx));
+export function townView(ctx,zone='th'){
+  const town=townFor(zone);
+  if(views.get(ctx)?.town!==town)views.set(ctx,makeView(ctx,town));
   const view=views.get(ctx);
-  view.sprites.length=0;
+  for(const column of view.columns)column.length=0;
+  view.watch(null);
   return view;
 }
-function makeView(ctx){
-  faces??=projectCuts();
-  const sprites=[];
+function makeView(ctx,town){
+  const {central,cuts,spriteColumns=1}=town;
+  if(!projections.has(town)){
+    const faces=projectCuts(cuts);
+    // A face can only cover actors between its top and its foot row.
+    const rows=Array.from({length:Math.ceil(town.bounds[3]/128)},(_,i)=>faces.filter(f=>f.top<(i+1)*128&&f.max>i*128));
+    projections.set(town,rows);
+  }
+  const rows=projections.get(town);
+  // Keep the centre list for the original viewport. Register a crossing
+  // sprite in every overlapping column, including the actor's half width.
+  const columns=Array.from({length:spriteColumns},()=>[]);
+  const column=x=>Math.max(0,Math.min(spriteColumns-1,Math.floor(x*spriteColumns/town.bounds[2])));
+  const sprites=columns[spriteColumns>>1];
   // Same hysteresis and fade as BP3, with a single live coverage sample.
   const cover=[[[],[]]],full=[0,1];
   const fade=heroSilhouette({heroCover:cover,walkMask:{cols:1,rows:1}});
   let buffer;
   function sprite(box,sort,image,plan=null,under=false){
     if(!image)return;
-    sprites.push({box,sort,image,plan,under});
+    const item={box,sort,image,plan,under};
+    if(spriteColumns===1)sprites.push(item);
+    else for(let i=column(box.x-128),end=column(box.x+box.w+128);i<=end;i++)columns[i].push(item);
   }
   function depth(x,y,legacy=y){
     if(!central(x,y))return legacy;
     let order=y;
     // Keep the scenery-to-scenery ordering unchanged. Only an actor in
     // the wedge between the old sort key and the traced front changes side.
-    for(const s of sprites){
+    for(const s of columns[column(x)]){
       const {box:b,plan,sort}=s;
       if(!plan||x<b.x-12||x>b.x+b.w+12||y<b.y||y>b.y+b.h+1)continue;
       if(y<frontAt(plan,x))order=Math.min(order,sort-.01);
@@ -99,7 +134,7 @@ function makeView(ctx){
   function clip(x,y,h,draw){
     if(!central(x,y))return draw(ctx);
     let clipped=false;
-    for(const f of faces){
+    for(const f of rows[y>>7]){
       if(y>=f.max||y<f.top||y-h*1.3>f.bottom||x+h<f.left||x-h>f.right)continue;
       const p=inFront(f,y);
       if(!p)continue;
@@ -108,7 +143,7 @@ function makeView(ctx){
     }
     // The west rail must stay underneath the existing trees and lamps.
     // Remove its alpha from the actor only, never from the main canvas.
-    const rail=sprites.find(({under,box:b,sort})=>under&&y<sort&&y>b.y&&x+h>b.x&&x-h<b.x+b.w);
+    const rail=columns[column(x)].find(({under,box:b,sort})=>under&&y<sort&&y>b.y&&x+h>b.x&&x-h<b.x+b.w);
     try{
       if(!rail)return draw(ctx);
       const m=ctx.getTransform?.();
@@ -136,23 +171,44 @@ function makeView(ctx){
     const left=x-w/2,top=y-h*.91;
     let mean=0;
     if(central(x,y)){
-      const nearby=sprites.filter(({box:b,sort})=>sort>order&&b.x<left+w&&b.x+b.w>left&&b.y<top+body&&b.y+b.h>top)
+      const nearby=columns[column(x)].filter(({box:b,sort})=>sort>order&&b.x<left+w&&b.x+b.w>left&&b.y<top+body&&b.y+b.h>top)
         .map(s=>({...s.box,mask:alphaMask(s.image)}));
-      const shapes=faces.filter(f=>f.max>y&&f.top<top+body&&f.bottom>top&&f.left<left+w&&f.right>left)
+      const shapes=rows[y>>7].filter(f=>f.max>y&&f.top<top+body&&f.bottom>top&&f.left<left+w&&f.right>left)
         .map(f=>inFront(f,y)).filter(Boolean);
       if(nearby.length||shapes.length){
-        for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
-          const u=left+w*(c+.5)/COLS,v=top+body*(r+.5)/ROWS;
-          let clear=shapes.some(p=>contains(p,u,v))?0:1;
-          for(let i=0;clear&&i<nearby.length;i++)clear*=1-alphaAt(nearby[i],u,v)/255;
-          mean+=1-clear;
+        // A low handrail alone cannot reach even the lower fade threshold.
+        // Bound the remaining coverage by assuming every later sample is opaque.
+        const scale=255/(ROWS*COLS);
+        for(let r=0;r<ROWS;r++){
+          if(mean*scale>=112||(mean+(ROWS-r)*COLS)*scale<92)break;
+          const v=top+body*(r+.5)/ROWS;
+          for(let c=0;c<COLS;c++){
+            const u=left+w*(c+.5)/COLS;
+            let clear=1;
+            for(let i=0;i<shapes.length;i++)if(contains(shapes[i],u,v)){clear=0;break;}
+            for(let i=0;clear&&i<nearby.length;i++)clear*=1-alphaAt(nearby[i],u,v)/255;
+            mean+=1-clear;
+          }
         }
-        mean*=255/(ROWS*COLS);
+        mean*=scale;
       }
     }
     cover[0][0]=mean>=112?full:[];
     cover[0][1]=mean>=92?full:[];
     return fade([0,0],time);
   }
-  return {sprites,sprite,depth,clip,silhouette};
+  // The hero this frame (null = not on screen); call before the trees are drawn.
+  const fades=new Map();
+  let hero=null;
+  function watch(x,y,h,time){hero=x==null?null:{x,y,h,time,order:depth(x,y)};}
+  /** Opacity for one tree picture at `box` with its root on row `foot`. */
+  function treeAlpha(box,foot,image){
+    if(!hero)return 1;
+    const key=box.x+','+box.y;
+    let state=fades.get(key);
+    if(!state)fades.set(key,state={alpha:1,covered:false});
+    const mask=foot>hero.order?alphaMask(image):null;
+    return fadeStep(state,mask?treeCover({...box,mask},hero.x,hero.y,hero.h):0,hero.time);
+  }
+  return {town,central,columns,sprites,sprite,depth,clip,silhouette,watch,treeAlpha};
 }

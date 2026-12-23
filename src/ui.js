@@ -6,6 +6,7 @@ import { arenaMoves, contactMs } from './battle-special.js';
 import { hasSummonMotion, summonAttack, summonContacts, warmSummon, SUMMON_LOAD_MS } from './summon-motion.js';
 import { MAGIC_MIRROR_URL, revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
 import {drills,playDrill} from './minigames/station-drills.js';
+import {showDrillGate} from './drill-gate.js';
 import {zoneClaimed,itemRewardText,saveDrillWin,drillRank,drillStatus,allyHp,allyHpMax} from './station-mastery.js';
 import {foodAvailable,canFeedActor} from './canteen.js';
 import {storyPowerHint} from './story-progression.js';
@@ -34,11 +35,13 @@ import {weatherEnabled,setWeatherEnabled} from './map-ambient.js?v=mapfx-k1d';
 import { soulPoseForPress, soulPoseForScare, soulPoseAssets, soulCardForScare } from './soul-poses.js';
 import {teaStaff,STAFF_TEA_REST_MS} from './tea-staff-rest.js';
 import {traitForKeeper,soulTestimonyLine,soulTestimonyLog} from './interrogation.js';
-import {teamHudHtml,teamManageHtml,personnelDialogHtml,bindPersonnelTabs,hireWorkerCardsHtml} from './team-hud.js';
+import {teamHudHtml,teamManageHtml,travelHeroHtml,travelCompanions,pavilionVitalHtml,personnelDialogHtml,bindPersonnelTabs,hireWorkerCardsHtml} from './team-hud.js';
 import {WORKER_RULES} from './workers.js';
-import {beginMapTravel,advanceMapTravel,finishMapTravel,skipMapTravel,cancelMapTravel,KAN_HANDOFF} from './map-travel.js';
+import {beginMapTravel,advanceMapTravel,finishMapTravel,skipMapTravel,cancelMapTravel} from './map-travel.js';
 import { rewardView, startRewardCount, selectedVisibleFoeId, battleStatuses, specialMoveKey } from './battle-result.js';
-import { isMeleeAction, planDash, comboEdge, planCastX, dashTiming, createDashSequence, GUAN_YU_THRUST_HEIGHTS } from './battle-dash.js';
+import { isMeleeAction, isFlameCharge, chargeTiming, planDash, comboEdge, planCastX, dashTiming, createDashSequence, GUAN_YU_THRUST_HEIGHTS } from './battle-dash.js';
+import { arenaPending, STAGE_CEILING_MS } from './battle-reveal.js';
+import { releaseHeldPictures, heldPicture } from './battle-bitmaps.js';
 import {pendingBossGuideGrant,acknowledgeBossGuideGrant,bossPierRetired,bossGuideCombatant,bossGuidePoseKey} from './boss-guides.js';
 import {boundFrontierKey,bossJusticeCase,bossJusticeActors,bossJusticeActive,bossJusticeStations,bossJusticeCrew,bossJusticeAnswer,interrogateBoss,mirrorBoss,sentenceBoss,releaseBoss} from './boss-justice.js';
 import {workerSupplyBlocked,bindWorkersPanel,canteenPanelHtml} from './worker-ui.js';
@@ -54,7 +57,7 @@ import { drawTownTerrain } from './town-terrain.js?v=k1d';
 import {openDungeonRoutes,dungeonStatus,harbourDestinations,frontierReturnTarget} from './zone-travel.js';
 import {seizedActive,walkBackTarget,walkBackCavePending,returnGuardPending} from './seized.js';   // T8c
 import {routeBossCave,routeChallengeCamp} from './route-geometry.js';
-import {mountDungeonView} from './dungeon-view.js';
+import {mountDungeonView,dungeonAtExit,dungeonSceneLoad, pavilionPoses, travelPortrait, travelTeamHud} from './dungeon-view.js';
 import { isTownZone, townZoomLevels, townDefaultZoom, townTitle, townSites, townNearbyAction } from './town-map.js?v=l1';
 import { runKrataQte } from './minigames/krata-qte.js?v=minigame-review-20261011-fire-theme-v2';
 import { gateKarma, archiveRecord, archiveCard, GATE_EFFECT_MS, GATE_EFFECT_REDUCED_MS } from './h4-location-ui.js';
@@ -100,6 +103,7 @@ import { fitBattleSprites, fitCutsceneImage, battleSpriteRect, spriteRectSync, s
 setBattleRectMapper((el, mode) => camera.rectOf(el, mode));
 import { attachBattleFx, prepareFlipbooks, playBattleFx, stopBattleFx, fxIdle, ultimateActive, hasBattleCamera, cameraRectOf, poseDurations, setBattleCamera } from './battle-fx.js?v=m2';
 import { recipeFor, foeTier, cueKindFor, cueImpactAt, poseContactMs, swordContactMs, leadInMs, powerVisual, foeRank, FOE_RANK_FX, RECIPE_META, fireLeadExtra, FIRE_CHARGE_MS, foeLungeContactMs, foeLungeDelayMs, FOE_LUNGE_ARRIVE_MS } from './battle-fx-map.js?v=m2';
+import { escortMoveName, BOSS_ULTIMATE_VOICE, ESCORT_MOVE_VOICE } from './boss-skills-data.js';
 import { actionCutsceneLabel } from './action-cutscene-fx.js?v=m5';
 setBattleCamera(camera);   // M2: effects draw in the camera's fx layer and let its cues own shake/dim/flash
 import { planPlacement } from './battle-menu-layout.js?v=20261015-k5';
@@ -112,12 +116,12 @@ import { SINS, STATIONS, CREW, BAL, POWERS, SCENE, SPOTS, QUEUE_LINE,
          GUARD, guardName, guardTitle, LEVELS, MOB, TUTOR, ORDER_TIERS, KARMA_TIERS, ITEMS,
          KARMA_RELIEF, BATTLE, ZONES, ZONE_EVENTS, TARANG, FX_OF, ROOMS, ROOM_DEFAULT,
          ORDER_WARN, crewName, FRONTIER, returnsToFrontier, MERCHANT, BOON_SHOP, UPGRADES, INTENSITY_NAME,
-         CREW_HELP_LV, authorityOf, WEAPONS, BOSS_NAMES, CHALLENGE_STAND, CHALLENGE_REST_WAVE, CREW_POWER, REMORSE_PASS, FINAL_EVENT } from './data.js';
+         CREW_HELP_LV, authorityOf, WEAPONS, BOSS_ULTIMATE, BOSS_NAMES, BOSS_NAMES_EN, BOSS_TALK_FACE, CHALLENGE_TALK_NEEDS_GUIDE, CHALLENGE_STAND, CHALLENGE_REST_WAVE, CREW_POWER, REMORSE_PASS, FINAL_EVENT } from './data.js';
 import { weaponEffectLines, battleWeaponHudHtml, weaponIconSrc, weaponCooldownState, baseSwordIconSrc, baseSwordAttack, weaponSpriteSrc } from './weapons.js?v=i1b';
 import { showBagUseAnimation } from './bag-use-animation.js?v=large-items';
 import { BAG_SECTIONS, PROFILE_SECTIONS, carriedItems, weaponBonusComparison, bindMenuTabs } from './menu-ui.js';
-import { AUDIO, saveAudio, unlock, sfx, powerSfx, isUltimatePower, playUltimate, bgm, syncBgm, primeAudio, playYamaVoice, warmYamaVoice, playSkillVoice, warmSkillVoice, playCrewVoice, warmCrewVoice, crewVoiceGroup, foeVoiceGroup, playFoeSfx, warmFoeSfx, foeSoundGroup } from './sfx.js';
-import { preloadZone, prewarmZone } from './preload.js?v=h1-g5-h4-h5b-cane-trojan-zoom-intro-v3-sword-schools-skillatk-minigame-review-20261011-m2-layered-battle9-20261015-r1-k3m';
+import { AUDIO, saveAudio, unlock, sfx, powerSfx, isUltimatePower, playUltimate, ULTIMATE_BOOM_S, bgm, syncBgm, primeAudio, playYamaVoice, warmYamaVoice, playSkillVoice, warmSkillVoice, playCrewVoice, warmCrewVoice, dropWaitingVoice, crewVoiceGroup, foeVoiceGroup, playFoeSfx, warmFoeSfx, foeSoundGroup } from './sfx.js';
+import { preloadZone, prewarmZone, coverScene } from './preload.js?v=h1-g5-h4-h5b-cane-trojan-zoom-intro-v3-sword-schools-skillatk-minigame-review-20261011-m2-layered-battle9-20261015-r1-k3m';
 import { createGame, loadSave, clearSave, sameLabel } from './game.js?v=minigame-review-20261011-j-k1d-l3-l1-l2-l5';
 import { GRAPHICS_MODES, getGraphicsMode, setGraphicsMode, frameDue } from './graphics-setting.js';   // GFX-1110
 import { setMapViewport, mapViewport, render as renderMap, toScene, hitStation, hitActor, afterlifeWalkPosition, nearBuild, hitFrontier, hitBuildPrompt, CHAR_SCALE_MAP, mapCharK, bossWalkPosition, soulMapPosition } from './scene.js?v=mapfx-m1-l1';
@@ -129,7 +133,7 @@ import { stepTo, nearestWalk, findPath } from './walk.js?v=k1d';
 import { soulKey, artUrl, img, zoneImg, bindZone, bindHeroStyle, warmZone, drawCrewWalk, drawStandee, drawHeroWalk, drawBoat } from './art.js';
 import { DEDICATED_SPIRIT_ART } from './regional-spirits.js';
 import { MINIGAMES } from './minigames/index.js?v=20261009-book-art-g5-h4';   // มินิเกม "เร่งการทำงาน" — ชุดที่ 9 คุณเป้ 24 ก.ย. 2569
-import { makeFrontierWalk, removeSessionEnemy } from './frontier.js';   // แผนที่ชายแดน — ข้อ A ชุด 14
+import { makeFrontierWalk, removeSessionEnemy, frontierSceneLoad } from './frontier.js';   // แผนที่ชายแดน — ข้อ A ชุด 14
 import { t, getLang, setLang, onLangChange, applyI18n } from './i18n.js';
 import { pickText } from './boss-skills.js';   // BOSS-SKILLS   // ข้อ C ชุด 15 — ชั้นแปล TH/ENG
 import { ZONE_MAP, zoneMapRoute } from './zone-map.js';
@@ -2880,6 +2884,15 @@ const allyPoseKey = (c, mode) => {
   return teamPoseKey(`crew:${c.k === 'nira' ? g.zone : c.homeZone || g.zone}:${c.k}`, mode);
 };
 /** FB2-15: the time-rewind clock is only described once the player owns it (same test the battle item menu uses) */
+/** FB6 EV10: where the drawn figure of a pose canvas begins (screen rect), read from a small copy; null when there is no visible canvas or nothing on it yet. */
+function poseTop(cv, rectOf) {
+  if (!cv?.width || getComputedStyle(cv).display === 'none') return null;
+  const r = rectOf(cv), N = 64, small = document.createElement('canvas'); small.width = small.height = N;
+  const c = small.getContext('2d', { willReadFrequently:true }); c.drawImage(cv, 0, 0, N, N);
+  const a = c.getImageData(0, 0, N, N).data;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (a[(y * N + x) * 4 + 3] > 60) return { t:r.top + y / N * r.height, l:r.left, r:r.right };
+  return null;
+}
 const clockUnlocked = () => !!(g.abilities?.cooldownClock || g.inventory?.cooldownClock);
 const summonIconUrl = helper => revisedImageUrl(helper?.art?.icon || '');
 const crewArt = (c, pose = '') => c.k==='summon'
@@ -3068,11 +3081,16 @@ function actionCutsceneSrc(k) {
  *  Zone 1's guide is the elder brother: his own picture is the full-frame flame-blade card the zone boss uses (img/zone-boss-cutscene.webp - the whole blade is inside the picture). */
 const GUIDE_CUTSCENE = Object.freeze({ th:'img/zone-boss-cutscene.webp' });
 function crewCutsceneSrc(k) {
-  if(k==='guide'){const src=GUIDE_CUTSCENE[g.battleActors().find(a=>a.guestGuide)?.homeZone];return src?{src,fallback:null}:null;}
+  if (k === 'guide') {
+    const src = GUIDE_CUTSCENE[g.battleActors().find(a => a.guestGuide)?.homeZone];
+    const lang = getLang() === 'en' ? 'en' : 'th';
+    return src ? { src, fallback:null, actorName:LAMP.summonerName('yomathat',lang),
+      moveName:escortMoveName(lang) } : null;
+  }
   const actor = g.roster[k] || (k === 'guard' ? g.guard : g.battleActors().find(a => a.id === k || a.k === k));
   const kind = actor?.kind || actor?.k || k, zone = actor?.homeZone || g.zone;
   const scene = regionalCrewCutscene(kind, zone);
-  return { src:scene.src, fallback:scene.regional ? artUrl(`crew-${kind}`, 'png', zone) : null };
+  return { src:scene.src, kind, zone, actorName:actor?.name, fallback:scene.regional ? artUrl(`crew-${kind}`, 'png', zone) : null };
 }
 
 // ข้อ E คุณเป้ 24 ก.ย. 2569: 580ms เร็วเกินจะทันเห็น (ภาพขึ้นจริงแต่กระพริบผ่านไป)
@@ -3152,6 +3170,14 @@ function powerSound(k) {
   if (isUltimatePower(k) && actionCutsceneSrc(k)) playUltimate(k);
   else sfx(powerSfx(k, g.abilities));
 }
+/** FB6 BA2: the same sound, booked on the audio clock `ms` before the blow it belongs to (an ultimate starts its charge early enough for the boom to meet the
+ *  blow). A frame that runs late can no longer make the sound late. */
+const BLOW_BOOK_MS = 250;
+const blowLeadMs = k => isUltimatePower(k) && actionCutsceneSrc(k) ? ULTIMATE_BOOM_S * 1000 : BLOW_BOOK_MS;
+function bookBlowSound(k, ms) {
+  if (isUltimatePower(k) && actionCutsceneSrc(k)) playUltimate(k, ms / 1000 - ULTIMATE_BOOM_S);
+  else sfx(powerSfx(k, g.abilities), ms / 1000);
+}
 let battleCutscenes = createCutsceneReadiness();
 function cutsceneSource(k, ultimate = null) {
   if (k === 'musashiStrike') return null;   // T6/5: the strike was shown by the scene itself (z2-ryujin-musashi-strike)
@@ -3181,9 +3207,12 @@ function playActionCutscene(k, ultimate = null, imageOverride = null, nameOverri
   // ถูกตัดเหลือแถบกลางภาพ (ตัวละครอยู่ล่างภาพจึงเห็นแต่ส่วนบนของหัวกับพื้นดำ) → ให้เห็นทั้งภาพ (contain) เฉพาะคัตซีนของยมทูต
   if (crewKey) cut.classList.add('crew-cut');
   if (!ultimate && ACTION_CUTSCENE_PRESENTATION[src]?.flip === false) cut.classList.add('right-facing');
-  const actorName = actorOverride ? actorOverride : crewKey ? (g.roster[crewKey]?.name || (crewKey === 'guard' ? guardName(g.zone) : CREW[crewKey]?.name || 'ยมทูต')) : ultimate ? (ultimate.by || 'ศัตรู') : 'ยมบาทน้อย';
-  const crewMove = crewKey && crewKey !== 'nira' ? CREW_POWER[crewKey]?.name : undefined;   // P4: ชื่อท่าอยู่ที่ CREW_POWER ที่เดียว
-  const moveName = nameOverride || ultimate?.name || crewMove || actionCutsceneLabel(k, ultimate);
+  const actorName = actorOverride || cs?.actorName || (crewKey
+    ? g.roster[crewKey]?.name || (crewKey === 'guard' ? guardName(cs.zone) : crewName(CREW.find(c => c.k === cs.kind), cs.zone))
+    : ultimate ? (ultimate.by || 'ศัตรู') : 'ยมบาทน้อย');
+  const crewMove = cs?.kind ? powerName(cs.kind) : CREW_POWER[crewKey]?.name;
+  const moveName = nameOverride || ultimate?.name || cs?.moveName || crewMove || actionCutsceneLabel(k, ultimate);
+  if (!moveName) return false;
   cut.innerHTML = `<strong class="cutscene-title"><small>${esc(actorName)}</small>${esc(moveName)}</strong>${lineOverride ? `<span class="cutscene-line">${esc(lineOverride)}</span>` : ''}`;
   if (ultimate && g.battle) {   // BATTLE-FX: dark vignette · speed lines · hit flash · shaking picture · big name · charge-and-boom sound
     cut.classList.add('boss-cut');
@@ -3191,6 +3220,9 @@ function playActionCutscene(k, ultimate = null, imageOverride = null, nameOverri
     cut.insertAdjacentHTML('beforeend', '<i class="cut-dim"></i><i class="cut-speed"></i><i class="cut-flash"></i>');
     playUltimate('boss');
   }
+  // FB6: these two kinds of card say the move's name too (a boss with its own moves says it from its skill notice, so those are left alone)
+  const cardVoice = ultimate ? !ultimate.skill && BOSS_ULTIMATE_VOICE[ultimate.name] : !imageOverride && crewKey === 'guide' && cs && ESCORT_MOVE_VOICE;
+  if (cardVoice) playSkillVoice(cardVoice, getLang());
   const img = battleCutscenes.image(src) || (!g.battle ? document.createElement('img') : null);
   if (img) { if (!img.src) img.src = revisedImageUrl(src); img.onerror = () => img.remove(); img.alt = 'ภาพคั่นท่าพิเศษ — แตะเพื่อข้าม'; cut.prepend(img); }
   else { cut.dataset.imageState = 'unavailable'; void battleCutscenes.warm([src]); }
@@ -4069,12 +4101,14 @@ function runBossGuideStory(beat,onDone) {
   if(dlg.open)dlg.close();g.save();g.onChange();
   const resume=()=>{
     if(g.over||g.battle)return;
-    if(dlg.open||storyPlaying||g.storyQueue.length||g.pendingReward||rewardOpen){setTimeout(resume,200);return;}
+    if(dlg.open||storyPlaying||g.storyQueue.length||g.notices.length||g.pendingReward||rewardOpen){setTimeout(resume,200);return;}
     onDone?.();
   };
   setTimeout(resume,200);
 }
 
+/** FB6-EV8 (owner 23 Dec): meeting a border captain for the trial is a conversation - Yama left, the captain right, over the live map where Yama stands,
+ *  his lines one at a time, then the two answers. No box telling the reward. */
 function openChallenge(onReturn) {
   const back = () => {
     if (dlg.open) return;
@@ -4083,25 +4117,34 @@ function openChallenge(onReturn) {
   };
   const zone = g.zone, ev = g.challengeEvent(zone);
   if (!ev || !g.challengeUnlocked(zone) || g.battle) return;
-  const w = ev.reward.weapon, name = BOSS_NAMES[zone].frontier, done = g.challengeDone(zone), wave = g.challengeStartWave(zone);
-  const go = done ? t('challenge.rematch') : wave > 1 ? t('challenge.resume', { wave }) : t('challenge.start');
-  const info = done ? t('challenge.info.replay') : wave > 1 ? t('challenge.info.checkpoint', { wave }) : '';
+  const name = getLang() === 'en' ? BOSS_NAMES_EN[zone] : BOSS_NAMES[zone].frontier, done = g.challengeDone(zone);
   const followUp = g.kinFollowUpLines();      // Z2-EVENTS (Rae 7.3): Akura's two extra lines after the chain-commander case, said once
-  pauseForDlg();
-  modal(`<div class="challenge-talk">
-    <img class="challenge-boss" src="${esc(storyFoeArt(`boss-frontier-${zone}`))}" alt="${esc(name)}">
-    <h2>${esc(name)}</h2>
-    ${followUp ? `<div class="challenge-followup" data-kin-followup>${followUp.map(l => `<p class="challenge-line">${esc(l)}</p>`).join('')}</div>` : ''}
-    <p class="challenge-line">“${esc(t(`challenge.${zone}.talk`))}”</p>
-    <p class="challenge-line">“${esc(t(`challenge.${zone}.invite`))}”</p>
-    <div class="challenge-weapon">${weaponImg(w)}<span><small>${esc(t('challenge.info.reward', { weapon:t(`weapon.${w}.name`) }))}</small>
-      ${weaponEffectLines(w).map(l => `<small>${esc(l)}</small>`).join('')}<small>${esc(t('weapon.only'))}</small></span></div>
-    ${info ? `<p class="hint">${esc(info)}</p>` : ''}
-    <div class="row"><button data-close>${esc(t('challenge.later'))}</button><button class="gold" data-challenge-go>${go}</button></div></div>`, d => {
-      if (followUp) g.kinFollowUpSeen();
-      d.querySelector('[data-challenge-go]').onclick = () => { if (g.startChallenge()) { dlg.removeEventListener('close', back); dlg.close(); openBattle(onReturn); } };
-    }, 'challenge-dialog');
+  const lines = (followUp || []).map(row => {
+    const [prefix, ...rest] = row.split(':');
+    return rest.length ? { name:prefix.trim(), text:rest.join(':').trim().replace(/^"(.*)"$/, '$1') } : { name, text:row };
+  });
+  if (!CHALLENGE_TALK_NEEDS_GUIDE[zone] || g.bossGuideFollowing()) lines.push({ name, text:t(`challenge.${zone}.talk`) });
+  lines.push({ name, text:t(`challenge.${zone}.invite`) });
+  void showBattlePlace();
+  const say = openTalkScene({ who:name, npc:{ kind:'half', whole:true, url:storyFoeArt(`boss-frontier-${zone}`), face:BOSS_TALK_FACE[zone] }, cls:'challenge-scene' });
+  if (followUp) g.kinFollowUpSeen();
+  const answers = [
+    { label:t('challenge.later'), act:() => dlg.close() },
+    { label:t(done ? 'challenge.rematch' : 'challenge.start'), gold:true, attr:'data-challenge-go',
+      act:() => { if (g.startChallenge()) { dlg.removeEventListener('close', back); dlg.close(); openBattle(onReturn); } } },
+  ];
+  const paint = i => say(i < lines.length - 1
+    ? { ...lines[i], next:{ label:t('talk.next'), act:() => paint(i + 1) } }
+    : { ...lines[i], choices:answers });
+  paint(0);
   dlg.addEventListener('close', back);
+}
+/** FB6-EV21 (owner 23 Dec): meeting a gate keeper is the same talk scene over the live map (notices that carry `talk`). */
+function openNoticeTalk(id, n) {
+  void showBattlePlace();
+  const say = openTalkScene({ who:n.title, npc:{ kind:'half', whole:true, ...n.talk }, cls:'notice-scene' });
+  say({ text:n.text, choices:[{ label:n.button, gold:true, attr:'data-notice-ok', act:() => { g.ackNotice(id); dlg.close(); setTimeout(() => g.onChange(), 0); } }] });
+  onDlgClose(() => { if (g.notices.includes(id)) g.ackNotice(id); });
 }
 
 /** Z1-EVENTS notice window (case 5 nurse ledger · case 12 Sita arrival / PHANTOM-404). Text: src/z1-events.js NOTICES. Shown once (g.ackNotice). */
@@ -4144,6 +4187,8 @@ function openStoryNotice(id) {
   pauseForDlg();
   let detail = false;
   if (n.en && getLang() === 'en') n = { ...n, ...n.en };   // T4: notices that carry an English block (R1 A / R2 A) show it
+  if (n.talk) { openNoticeTalk(id, n); return; }
+  if (typeof keepRoadBehind === 'function') keepRoadBehind();
   if (id === 'weapon-kusanagi-received') {
     const w = WEAPONS.kusanagi;
     n = {...n, text:n.text.replace('{atk}', Math.round(w.atk * 100)).replace('{crit}', Math.round(w.effect.bonus * 100))};
@@ -4256,6 +4301,31 @@ function openYomathatPier() {
     };
   });
 }
+/** FB6-T1 (EV0/EV1): a window that is really a conversation is the big talk scene over the map - Yama left, the other one right, a name plate, the choices inside the box.
+ *  Returns `say({ text, choices:[{label, act, gold, disabled, attr}], extraHtml })`, which paints (or repaints) the same scene. */
+function openTalkScene({ who, npc, cls = '' }) {
+  closeTalk(); pauseForDlg();
+  dlg.replaceChildren(); openDlg(`story-talk ${cls}`.trim());
+  let onNext = null;
+  const box = createTalkBox({ host:dlg, onTap() { if (!box.finish()) onNext?.(); } });
+  const gen = dlgGen, gone = () => {
+    if (dlg.open && gen === dlgGen) return;   // queued close of the window this scene replaced
+    dlg.removeEventListener('close', gone); box.destroy();
+  };
+  dlg.addEventListener('close', gone);
+  return ({ text, choices = [], extraHtml = '', name = who, next = null }) => {
+    onNext = next?.act || null;
+    box.show({
+      who:name, text, nextLabel:next?.label, speaker:'npc', hero:talkPortrait('yama', battleHeroStyle(), 'normal', { profile:talkProfile }), npc, extraHtml,
+      actionsHtml:choices.map((c, i) => `<button type="button" data-talk-choice="${i}"${c.gold ? ' class="gold"' : ''}${c.disabled ? ' disabled' : ''} ${c.attr || ''}>${esc(c.label)}</button>`).join(''),
+    });
+    box.el.querySelector('.tk-next').hidden = !next;
+    box.el.querySelector('.tk-line').scrollTop = 0;
+    box.actionsEl.querySelectorAll('[data-talk-choice]').forEach(b => b.onclick = () => choices[Number(b.dataset.talkChoice)].act());
+    (next ? box.el.querySelector('.tk-next') : box.actionsEl.querySelector('button:not(:disabled)'))?.focus();
+    return box;
+  };
+}
 function showPierTalk(lines, en) {
   closeTalk();
   dlg.replaceChildren();
@@ -4273,7 +4343,7 @@ function showPierTalk(lines, en) {
     box.show({
       who, text:quote.slice(1,-1), speaker:who === (en ? 'Yama' : 'ยามา') ? 'hero' : 'npc',
       hero:talkPortrait('yama', battleHeroStyle()),
-      npc:{ kind:'half', url:'img/zone-boss-guide-v2.webp', face:'R' },
+      npc:{ kind:'half', whole:true, url:'img/zone-boss-guide-v2.webp', face:'R' },
       nextLabel:waiting && index === lines.length - 1 ? PIER_TALK.later[lang] : t('talk.next'),
       actionsHtml:choose ? `<button type="button" data-yomathat-go>${esc(PIER_TALK.go[lang])}</button>
         <button type="button" data-yomathat-wait>${esc(PIER_TALK.wait[lang])}</button>` : '',
@@ -4478,6 +4548,7 @@ function openFrontier(fromWalk = false, breachArg = null, introSeen = false, app
 function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending()?.key) {
   if (g.returnGuardAtGate()) { openReturnGuard(); return; }
   pauseForDlg();
+  if (typeof hideBattlePlace === 'function') { hideBattlePlace(); offRoad(); }   // FB6 BA7: the walk itself is back
   let myGen = -1;
   const mine = () => myGen < 0 || (dlg.open && dlgGen === myGen);
   const state = g.frontierOf();
@@ -4501,8 +4572,7 @@ function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending(
         <button id="frw-settings" class="st-icon-btn" aria-label="${esc(t('pause.settings'))}"><img src="img/ui/icon-setting2.webp?v=dr1b1-icons" alt=""></button>
       </div>
       <div class="frw-bottom">
-        <div class="frw-avatar"><div><img src="${artUrl('hero-yama-profile') || heroFace()}" alt="${esc(HERO_NAME)}"><span>${[1,2,3].map(l=>`<i class="${g.level>=l?'on':''}">★</i>`).join('')}</span></div>
-          <span class="hud-hpbar"><i style="width:${Math.max(0,Math.min(100,g.hp/g.hpMax*100))}%"></i></span><b>${esc(t('hud.heroName'))}</b></div>
+        <button type="button" class="hud-avatar" aria-label="${esc(t('hud.heroName'))}"></button>
         <button id="frw-book" class="st-hud-item" aria-label="${esc(t('room.hud.book'))}"><img src="img/ui/icon-book.webp?v=dr1b1-icons" alt=""><span>${esc(t('room.hud.book'))}</span></button>
         <button id="frw-bag" class="st-hud-item" aria-label="${esc(t('hud.bag'))}"><img src="img/ui/icon-bag.webp?v=dr1b1-icons" alt=""><span>${esc(t('hud.bag'))}</span></button>
       </div>
@@ -4515,6 +4585,9 @@ function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending(
   const guide=dlg.querySelector('#frw-guide');
   const cv2 = dlg.querySelector('#frw-cv');
 
+  const avatar=dlg.querySelector('.frw-bottom .hud-avatar');
+  avatar.innerHTML=travelHeroHtml(g,travelPortrait());
+  dlg.querySelector('.frw-fullscreen').insertAdjacentHTML('beforeend',travelTeamHud(g));
   let FW = null;
   const leaveToZone = () => { FW.destroy(); dlg.close(); };
   const leaveToRoute = to => {
@@ -4534,9 +4607,12 @@ function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending(
     borderGateLatched = true;
     if (!await startMapJourney(to,mode) && mine() && g.zone === zone) openFrontierWalk();
   };
+  const sceneLoad = frontierSceneLoad(g.zone, frontierBg);
   FW = makeFrontierWalk(cv2, g, { bg: frontierBg, kinds, wave, alive: mine, fab, nira, challenge, guide, invasionKey,
+    isPaused:()=>pauseDlg.open||userPaused||autoPausePending,
     exits:{gate:leaveToZone, forward:leaveToRoute, back:leaveBack} });
   FW.start();
+  holdScene(sceneLoad);
   const menu = fn => {
     const zone=g.zone;
     FW.destroy();
@@ -4566,7 +4642,13 @@ function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending(
     FW.destroy();
     openChallenge(() => openFrontierWalk());
   };
-  dlg.querySelector('#frw-pause').onclick = () => menu(() => openPause(true));
+  avatar.onclick=()=>{FW.destroy();dlg.close();openHeroProfile();onTravelProfileClose(()=>openFrontierWalk(invasionKey));};
+  dlg.querySelectorAll('[data-hud="team"]').forEach(b=>b.onclick=()=>menu(()=>openBorderTeam(true)));
+  dlg.querySelector('#frw-pause').onclick = () => {
+    openPause(true);
+    pauseDlg.querySelector('#pause-settings').onclick=()=>{finishPause();menu(openSettings);};
+    pauseDlg.querySelector('#pause-more').onclick=()=>{finishPause();menu(openHelp);};
+  };
   dlg.querySelector('#frw-settings').onclick = () => menu(openSettings);
   dlg.querySelector('#frw-book').onclick = () => menu(openHelp);
   dlg.querySelector('#frw-bag').onclick = () => menu(openBag);
@@ -4671,12 +4753,22 @@ const battleVoiceId = (actor, skill = skillForActor(actor)) => actor.summonKey
 function openBattle(after) {
   const B = g.battle;
   if (!B) return;
+  if (typeof hideBattlePlace === 'function') hideBattlePlace();   // FB6 BA7: a new fight must not sit on the last one's field
   warmYamaVoice('battle', getLang());   // VO1: Yama's battle voice is fetched on the first battle, not at game start
   warmFoeSfx(B.foes?.map(foeSoundGroup));   // SF2: the monster sounds of the groups in this fight
   for (const actor of g.battleActors()) for (const skill of [skillForActor(actor), ...questSkillsForActor(actor)]) warmSkillVoice(battleVoiceId(actor, skill), getLang());
   warmCrewVoice([...g.battleActors().map(crewVoiceGroup), ...(B.foes || []).map(f => foeVoiceGroup(f, g.zone))].filter(Boolean), getLang());
   for (const foe of B.foes || []) for (const move of foe.skills || []) warmSkillVoice('boss-' + move.id, getLang());
+  for (const id of [BOSS_ULTIMATE_VOICE[BOSS_ULTIMATE[g.zone]?.name], g.battleActors().some(a => a.guestGuide) && ESCORT_MOVE_VOICE]) if (id) warmSkillVoice(id, getLang());
   battleCutscenes = createCutsceneReadiness();
+  const boxedCards = new Set();
+  const warmCardBoxes = sources => {
+    const next = sources.find(src => src && !boxedCards.has(src) && battleCutscenes.image(src));
+    if (!next) return;
+    boxedCards.add(next);
+    const later = globalThis.requestIdleCallback || (fn => setTimeout(fn, 60));
+    later(() => void warmSpriteBox(battleCutscenes.image(next))?.then(() => warmCardBoxes(sources)));
+  };
   const finishScenes = TEAM_JUDGMENT_FINISH[B.zone || g.zone] || [];
   // R2 has dedicated combat art for three regional skills. For the rest use
   // that recruit's own portrait, never another branch's version of the role.
@@ -4696,7 +4788,9 @@ function openBattle(after) {
     if (g.abilities?.teamJudgment && !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) sources.push(...finishScenes);
     if (g.battle?.eventKey === 'thBorderBoss') sources.push('img/zone-boss-cutscene.webp');
     sources.push(...(g.battle?.foes || []).flatMap(f => (f.skills || []).map(s => s.image).filter(Boolean)));   // BOSS-SKILLS: the full-screen cards of the foes' moves are decoded before the first one is used
-    void battleCutscenes.warm([...sources, ...g.battleActors().flatMap(a => [skillForActor(a), ...questSkillsForActor(a).filter(k => g.skillUnlocked(a, k))].flatMap(k => actorScenes(k, a)))]);
+    const all = [...sources, ...g.battleActors().flatMap(a => [skillForActor(a), ...questSkillsForActor(a).filter(k => g.skillUnlocked(a, k))].flatMap(k => actorScenes(k, a)))];
+    // FB6 BA2: each card's visible box is read while the fight is idle, not at the moment the card is put up
+    void battleCutscenes.warm(all)?.then?.(() => warmCardBoxes(all));
   };
   warmBattleCutscenes();
   // Load short falls before the first blow, while the actors are still standing.
@@ -4710,6 +4804,14 @@ function openBattle(after) {
       void warmAnimatedSprite(bossGuidePoseKey(actor),'hurt');
     }
   }
+  // FB6 BA2: the sheets of the first blows are fetched and decoded while the fight is still being built, not in the middle of a swing
+  for (const actor of g.battleActors()) void warmAnimatedSprite(allyPoseKey(actor,'attack'),'attack');
+  void whenPoseCatalogReady().then(catalog => {
+    for (const foe of B.foes || []) {
+      const pick = resolveFoePose(catalog, foeCombatKeys(storyFoeArt(foe.sp), B.zone || g.zone, foeIsControlled(foe)), ['attack']);
+      if (pick) void warmAnimatedSprite(pick.key, pick.mode);
+    }
+  }).catch(() => {});
   pauseForDlg();     // ฉากต่อสู้ก็คือกล่องใบหนึ่ง — คืนค่าพักตอนปิดเหมือนกล่องอื่นทุกใบ
   // เพลง bgm-yama ไม่เคยมีไฟล์จริงเลย (audio/ มีแค่ bgm-title, bgm-zone) — ยิง HEAD 404 สามนามสกุล
   // ทุกครั้งที่สู้บอส/พ่อ ไม่มีประโยชน์ ใช้ bgm-battle ทุกฉากต่อสู้เหมือนกันหมด (คุณเป้สั่ง 17 ก.ย. 2569)
@@ -4720,6 +4822,24 @@ function openBattle(after) {
   // phaseAt = เวลาที่เริ่มจังหวะ ใช้กู้เมื่อจังหวะค้าง (ดู phaseGuard ท้ายฟังก์ชัน)
   let phase = null, fxNow = null, phaseTimer = 0, phaseAt = 0, storyActive = false;
   let koWaitTimer = 0, koFinishTimer = 0;   // FA2c / FA2d
+  // FB6 BA2: the box stays unseen until its picture is decoded and its people are placed (src/battle-reveal.js). No enemy turn starts while it is unseen.
+  let staging = false, stagingRun = 0;
+  const showWhenReady = () => {
+    const run = ++stagingRun, b = g.battle, until = performance.now() + STAGE_CEILING_MS;
+    staging = true; dlg.classList.add('battle-staging');
+    const reveal = () => {
+      if (run !== stagingRun) return;
+      staging = false; dlg.classList.remove('battle-staging');
+      if (g.battle === b && dlg.open && !phase && g.currentBattleTurn()?.side === 'foe') paint();
+    };
+    const poll = () => {
+      if (run !== stagingRun) return;
+      if (g.battle !== b || !dlg.open) { staging = false; return; }
+      if (performance.now() < until && arenaPending(dlg.querySelector('.combat-arena'))) { setTimeout(poll, 30); return; }
+      requestAnimationFrame(() => requestAnimationFrame(reveal));   // one painted frame behind the cover, then show it
+    };
+    poll();
+  };
   let dash = null, skillView = null, arenaMotion = null;
   const waitMs = ms => new Promise(resolve=>setTimeout(resolve,ms));
   let moveName = null, moveNameTimer = 0;
@@ -4949,8 +5069,7 @@ function openBattle(after) {
         const impactAt = COMBAT_SKILLS[k] ? null : impactIn(cueKindFor('you', k), fireExtra);
         // T2b: Yama's own fireball - the open-palm cast sheet is on screen (castFireReady): the charge sits on the palm of frame 2, the ball leaves the palm of frame 3
         const yamaId = b.actorId || 'you', cast = isYamaCastFire(fxNow) && !dash && yamaId === 'you' && castFireReady(battleHeroStyle(), g.weapons?.equipped) ? castFirePalmOf(battleHeroStyle()) : null;
-        const rushOpt = recipe === 'fire_charge' && dash?.side === 'you' && dash.key === 'you' ? { rush:true } : {};   // FB5-BV3: Yama's flame charge arrives as a ram: the burst goes off on the foe, no ball is thrown
-        plays.push({ recipe, src, targets, side:'foe', opts:{ weapon:k === 'atk' ? g.weapons?.equipped : null, crit:d.crit, skill:COMBAT_SKILLS[k] ? k : null, ...rushOpt, ...(cast ? { palm:cast } : {}) }, srcLive:liveAlly(cast ? 'you' : srcKey), ...(dash ? {numberDelay:0} : {}), delay:dash || COMBAT_SKILLS[k] ? 0 : extraDelay + hitDelay, impactAt });
+        plays.push({ recipe, src, targets, side:'foe', opts:{ weapon:k === 'atk' ? g.weapons?.equipped : null, crit:d.crit, skill:COMBAT_SKILLS[k] ? k : null, ...(cast ? { palm:cast } : {}) }, srcLive:liveAlly(cast ? 'you' : srcKey), ...(dash ? {numberDelay:0} : {}), delay:dash || COMBAT_SKILLS[k] ? 0 : extraDelay + hitDelay, impactAt });
         const castIn = camera.stageEl() && impactAt != null ? Math.max(0, impactAt / (camera.timeScale || 1) - RECIPE_META[recipe].hit) : extraDelay + hitDelay;   // ms from now to the start of the charge
         if (cast) castFireStart(Date.now() + castIn);   // the sheet starts with the charge: frames 0-2 = FIRE_CHARGE_MS, frame 3 = the release
         // T2: Yama leans into the cast while the hand charges (the picture itself is never touched - only where the whole figure stands, for a moment) - not when the drawn cast pose is used: its own step forward is in the frames
@@ -5053,11 +5172,12 @@ function openBattle(after) {
     if (!b || foeHurt.phaseAt !== turn) return;
     const at = cueImpactDate != null ? cueImpactDate : Date.now() + fallbackMs;
     foeHurt.at = Math.max(Date.now(), at);
+    sfx('hurt', (foeHurt.at - Date.now()) / 1000);   // FB6 BA2: booked on the audio clock for the blow's own moment - a late frame cannot delay it
     clearTimeout(foeHurt.timer);
     foeHurt.timer = setTimeout(() => {
       if (g.battle !== b || !dlg.open || phaseAt !== turn) return;
       foeHurt.at = 0;
-      sfx('hurt'); yamaHurtVoice();   // VO1: the sound + voice belong to the blow, not to the enemy raising its arm
+      yamaHurtVoice();   // VO1: the voice belongs to the blow, not to the enemy raising its arm
       paint();
     }, Math.max(0, foeHurt.at - Date.now()));
   };
@@ -5263,7 +5383,7 @@ function openBattle(after) {
       applyDashPosition();
     };
   };
-  const runDash = async ({ side = 'you', key, targetImage, contact, pose, travel, onHit, onFinish, action, cardAction = action, crew, displayOnly = false, visualSkill = null, origin = null, closingHit = null, skillHit = null }) => {
+  const runDash = async ({ charge = false, side = 'you', key, targetImage, contact, pose, travel, onHit, onFinish, action, cardAction = action, crew, displayOnly = false, visualSkill = null, origin = null, closingHit = null, skillHit = null }) => {
     const b = g.battle, stage = dlg.querySelector('.combat-arena');
     if (!b || !stage) return;
     phase = side; phaseAt = Date.now(); commandMenuOpen = false;
@@ -5286,7 +5406,10 @@ function openBattle(after) {
     if (g.battle !== b || !dlg.open) { b.commandBusy = false; dash = null; phase = null; return; }
     const reduced = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const actor = side === 'you' ? g.battleActors().find(a => keyOfActor(a.id) === key) : null;
-    const ally = side === 'you' ? { kind:actor?.k, summonKey:actor?.summonKey, zone:actor?.k === 'nira' ? g.zone : actor?.homeZone || g.zone,
+    const chargeKey = charge && !reduced && actor ? allyPoseKey(actor,'charge') : null;
+    const ready = chargeKey && await bounded(warmAnimatedSprite(chargeKey,'charge'), () => false);
+    if (g.battle !== b || !dlg.open) { b.commandBusy = false; dash = null; phase = null; return; }
+    const ally = side === 'you' ? { charge:!!ready, kind:actor?.k, summonKey:actor?.summonKey, zone:actor?.k === 'nira' ? g.zone : actor?.homeZone || g.zone,
       swordStyle:key === 'you' && action === 'atk' ? battleHeroStyle() : null, weapon:g.weapons?.equipped,
       combo:visualSkill === 'teamJudgment', targetSrc:targetImage?.getAttribute?.('src'), falls:displayOnly && b.foes.find(f => f.id === tgtFoeId)?.hp === 0 } : null;
     const delta = source && target && !reduced ? planDash(source, target, 8, ally, battleFloorY()) : { x:0, y:0 };
@@ -5294,12 +5417,12 @@ function openBattle(after) {
       ...g.battleActors().map(a => ({ side:'you', key:keyOfActor(a.id), image:allyImg(keyOfActor(a.id)) })),
       ...b.foes.map(f => ({ side:'foe', key:f.id, image:foeImg(f.id) }))
     ].map(async item => { const rect = await measureDash(item.image); return rect ? { ...item, image:undefined, foot:rect.b } : null; }))).filter(Boolean);
-    dash = { side, key, depths, actor, source:source || { b:0 }, position:origin || { x:0, y:0 }, posed:false, hit:false };
+    dash = { side, key, depths, actor, chargeKey:ready ? chargeKey : null, chargeMs:0, source:source || { b:0 }, position:origin || { x:0, y:0 }, posed:false, hit:false };
     fxNow = null; fxHandled = true; if (!displayOnly) { b.dmg = {}; b.mid = null; b.helper = null; } paint();
     // Guard also takes the melee path: show his own cutscene before launching, then pay/hit only at contact.
     const showMeleeCard = !displayOnly && side === 'you' && (action.startsWith('crew:') || ['guard', 'flameCharge'].includes(action));
     if (showMeleeCard) await battleCutscenes.wait(cutsceneSource(cardAction));
-    if (g.battle !== b || !dlg.open) return;
+    if (g.battle !== b || !dlg.open) { b.commandBusy = false; dash = null; phase = null; return; }
     const leadIn = showMeleeCard && playActionCutscene(cardAction) ? ACTION_CUT_MS : 0;
     // B1-BT2b/BT2a (owner 3 Dec: "everyone runs a little past the foe", "Yama vanishes for a while"): the distance above was measured BEFORE the paint() that
     // gives the runner `.turn-forward` (a teammate who is not the actor on turn steps forward by --turn-step-x the moment it runs - Yama does it in his own combo slot), so each
@@ -5326,7 +5449,8 @@ function openBattle(after) {
     const floorNow = battleFloorY();
     const minY = floorNow == null || !dash.source?.b ? -Infinity : floorNow - dash.source.b + (origin?.y || 0);
     if (ally && !reduced && tgtFoeId) dash.stop = { ally, tgtFoeId, delta:delta2, minY };
-    const timing = dashTiming({ contact, pose, reduced, leadIn, travel });
+    const timing = charge ? chargeTiming(leadIn, reduced, displayOnly ? pose : undefined)
+      : dashTiming({ contact, pose, reduced, leadIn, travel });
     // Use the same dash clock for the approach and the already resolved blow.
     if (skillHit && target && source) {
       playBattleFx({special:visualSkill, move:visualSkill, contact:timing.hit, src:source,
@@ -5338,6 +5462,9 @@ function openBattle(after) {
     const finishCut = frames?.every(Boolean) ? judgmentFinish(dlg, timing, frames) : null;
     if (finishCut) dash.finishCut = finishCut;
     let clockAt = performance.now(), elapsed = 0;
+    // FB6 BA2: the blow's sound is booked a little before contact (a fight with the story's finale card keeps the old way: that card holds the clock)
+    let blowBooked = false;
+    const blowKey = side === 'you' ? action : 'foe', blowLead = finishCut || typeof bookBlowSound !== 'function' ? 0 : blowLeadMs(blowKey);
     const advance = createDashSequence({ timing, delta:delta2, origin,
       onPosition:position => { dash.position = position; applyDashPosition(); },
       onPose:() => {
@@ -5357,14 +5484,14 @@ function openBattle(after) {
         // fit back the runner clear of the wider SD fall during recovery.
         if (ally && !displayOnly && ['boss-tester-west','zone-boss-asia','char-lupin'].includes(spriteKey(ally.targetSrc)))
           ally.falls = b.foes.some(f => String(f.id) === tgtFoeId && f.hp <= 0);
-        powerSound(side === 'you' ? action : 'foe');
+        if (!blowBooked) powerSound(side === 'you' ? action : 'foe');
         if (side === 'foe') yamaHurtVoice();   // VO1
         else if (!displayOnly && b.dmg?.foe > 0) foeSfx('hurt', b.dmg.foeId ?? b.dmg.foeHits?.[0]?.id ?? tgtFoeId);   // SF2: the blow lands on the monster (same instant as the number)
         paint();
         // Use the actual contact instant; the recipe's own delay must not add a second hit delay.
         cueImpactAtMs = performance.now();
         if (!closingHit && !skillHit) {
-          if (moveName && b.dmg?.foe > 0) camera.flash({alpha:.3});
+          if (!charge && moveName && b.dmg?.foe > 0) camera.flash({alpha:.3});
           if (visualSkill && camera.motion) { camera.shake(2); camera.flash({alpha:.19}); }
           startMoveFx(side, visualSkill || action, 0, 0);
         }
@@ -5382,19 +5509,15 @@ function openBattle(after) {
       if (!dash || g.battle !== b || !dlg.open) { finishCut?.remove(); return; }
       const now = performance.now();
       // A suspended tab must not dispatch pose, impact and the result together.
-      if (!userPaused && !pauseDlg.open) elapsed += closingHit ? Math.min(80,now-clockAt) : now-clockAt;
+      if (!userPaused && !pauseDlg.open) elapsed += closingHit || charge ? Math.min(80,now-clockAt) : now-clockAt;
+      if (dash.chargeKey) dash.chargeMs = Math.max(0, elapsed - leadIn);
       clockAt = now;
+      if (!blowBooked && blowLead && !userPaused && !pauseDlg.open && timing.hit - elapsed <= blowLead) { blowBooked = true; bookBlowSound(blowKey, Math.max(0, timing.hit - elapsed)); }
       // Exclude only the extra hold from the real-time cooldown clock.
       if (finishCut) crewClockAt += finishCut.tick(elapsed, advance);
       else advance(elapsed);
       if (dash) phaseTimer = setTimeout(tick, 16);
     };
-    // FB5-BV3: Yama's flame charge (พุ่งชนเพลิง) - a body of fire around him from the moment he leaves until he has hit; the blast goes off on the foe at contact (startMoveFx: opts.rush)
-    if (side === 'you' && key === 'you' && action === 'flameCharge' && !reduced && !displayOnly) {
-      const wrapMs = timing.hit - timing.launch + 420;
-      playBattleFx({ recipe:'fire_wrap', src:source || target, targets:[{ rect:target || source, dmg:0 }], side:'foe', numbers:false,
-        opts:{ ms:wrapMs, follow:() => fxRectSync(allyImg('you')) }, delay:Math.max(1, timing.launch - 70) });
-    }
     clearTimeout(phaseTimer); tick();
   };
   const finishWaveAfterDash = () => {
@@ -5446,7 +5569,7 @@ function openBattle(after) {
           resume();
         };
         void runDash({ key:'you', targetImage:foeImg(b.selectedFoeId), action:'flameCharge',
-          displayOnly:true, contact:220, pose:1650, travel:320,
+          charge, displayOnly:true, pose:1650,
           onHit:() => g.hitYomathatWithFlame(), onFinish:returnToComic });
       } } : null;
       renderStoryComic(overlay, storyOf(key), () => {
@@ -5505,7 +5628,7 @@ function openBattle(after) {
     // กล่องบน = หัวข้อ + คำอธิบาย + ภาพศัตรู + ปุ่ม "เข้าสู้" · กล่องล่าง = 3 ช่อง พ่อค้า / นิรา / กล่องยา
     // วางเป็นชั้นทับในกล่องต่อสู้ — กด ✕ แล้วเห็นฉากต่อสู้ข้างหลังเต็ม และกด "เตรียมศึก" เปิดกลับได้ก่อนเข้าสู้
     const prepOn = rest || b.kind === 'zoneBoss' && !b.prepStarted && !b.over;
-    const goLabel = rest ? b.challenge ? t('challenge.rest.go', { wave:b.pendingWave }) : b.pendingWave === 4 ? 'เข้าสู้หัวหน้าทั้ง 4 โซน' : 'เข้าสู้บอสใหญ่' : t('event.prep.fight');
+    const goLabel = rest ? b.pendingWave === 4 ? 'เข้าสู้หัวหน้าทั้ง 4 โซน' : 'เข้าสู้บอสใหญ่' : t('event.prep.fight');
     const prepFoeArt = () => {
       if (!rest) return storyFoeArt(b.sp);
       const ev = ZONE_EVENTS[b.zone]?.find(e => e.k === b.eventKey);
@@ -5514,7 +5637,7 @@ function openBattle(after) {
     };
     const prepLayer = prepOn ? `<div class="prep-layer" data-prep-layer ${prepHidden ? 'hidden' : ''}><div class="prep-layer-card">
       ${eventAlertMainHtml(rest ? zoneEventText(ZONE_EVENTS[b.zone]?.find(e => e.k === b.eventKey)?.title) : t('battle.prep.title'),
-        rest ? (b.challenge ? t('challenge.rest.text', { wave:b.pendingWave }) : b.pendingWave === 4 ? t('battle.prep.rest4') : t('battle.prep.rest8')) : t('battle.prep.sub'),
+        rest ? (b.pendingWave === 4 ? t('battle.prep.rest4') : t('battle.prep.rest8')) : t('battle.prep.sub'),
         prepFoeArt(), `<button class="gold event-alert-go" data-prep-go>⚔️ ${esc(goLabel)}</button>`,
         { note: b.proofBonus ? `<div class="prep-note good">✓ ${esc(t('battle.prep.proof'))} ${b.proofBonus}</div>` : '',
           extraTop: `<div class="prep-top-actions"><button data-prep-pause aria-label="${esc(t('battle.pause'))}"><img src="img/ui/icon-pause.webp?v=dr1b1-icons" alt=""></button>
@@ -5632,9 +5755,10 @@ function openBattle(after) {
     // เดิมมีเงื่อนไข `&& !phase` ด้วย — พอจังหวะอนิเมชันค้าง (เจ้าของเจอ 8 ก.ย. 2569)
     // กล่องจะไม่มีปุ่มอะไรเลยสักปุ่ม: ปุ่มโจมตีถูกล็อกเพราะ busy ปุ่มจบก็ไม่ถูกวาด
     // = ทางตัน ปิดกล่องไม่ได้ · ฉากจบแล้วต้องมีทางออกเสมอ ไม่ว่าอนิเมชันจะค้างหรือไม่
-    // G3b — การประลองชายแดน: บอสพูดบทแพ้/ชนะหลังจบ (ชนะครั้งแรกเท่านั้น — ประลองซ้ำไม่มีบทใหม่) · ศึกบอสตัวเดียวไม่มีกล่องบทพูดกลางจอ จึงแสดงตรงนี้
-    const challengeLine = b.challenge && b.over && (b.over === 'lose' || !b.rematch)
-      ? `<p class="challenge-boss-line"><b>${esc(BOSS_NAMES[b.zone].frontier)}</b> “${esc(t(`challenge.${b.zone}.${b.over === 'win' ? 'win' : 'lose'}`))}”${b.over === 'lose' ? `<small>${esc(t('challenge.lose.note'))}</small>` : ''}</p>` : '';
+    // G3b — การประลองชายแดน: บอสพูดบทแพ้หลังจบ · ศึกบอสตัวเดียวไม่มีกล่องบทพูดกลางจอ จึงแสดงตรงนี้
+    // FB6 EV13 (owner 23 Dec "ตัดข้อความด้านล่างออก"): no quote box on a victory
+    const challengeLine = b.challenge && b.over === 'lose'
+      ? `<p class="challenge-boss-line"><b>${esc(BOSS_NAMES[b.zone].frontier)}</b> “${esc(t(`challenge.${b.zone}.lose`))}”<small>${esc(t('challenge.lose.note'))}</small></p>` : '';
     // Z1-EVENTS fixup: while the story's closing move is still playing (border boss team move, case 15 fire charge) the exit button waits - it used to sit on top of the animation.
     // Only these finales are held, and only until the animation ends (phase/dash/skillView clear, or the 6 s phase guard resets them), so the old "dead end" cannot come back.
     const finaleBusy = b.breachFinale === 'done' && !!(phase || dash || skillView || !fxIdle());
@@ -5711,7 +5835,7 @@ function openBattle(after) {
         stage.insertAdjacentHTML('beforeend', `<p class="summon-farewell" role="status" data-summon-farewell><small>${esc(lt('helper.farewell', { name:LAMP.summonerName(gone.key, lang) }))}</small>${esc(sd.say.end[lang])}</p>`);
         clearTimeout(farewellTimer); farewellTimer = setTimeout(() => { if (g.battle === b && dlg.open && !phase) paint(); }, left + 40);
       } }
-    swordImage(battleHeroStyle(), g.weapons?.equipped);
+    heldPicture(swordImage(battleHeroStyle(), g.weapons?.equipped));   // FB6 BA2: the slash sheet is decoded before the first swing
     prepareCastFire(battleHeroStyle(), g.weapons?.equipped);   // T2b: only the outfit Yama wears now (the other three sheets are never fetched)
     if (phase === 'you' && isYamaCastFire(fxNow) && castFireLive(battleHeroStyle(), Date.now(), g.weapons?.equipped)) {
       mountBattleCastFire(stage, battleHeroStyle(), { weapon:g.weapons?.equipped, rectOf:camera.rectOf, reduced:castReduced(), onDone:() => mountBattleSwordIdle(stage, battleHeroStyle(), camera.rectOf, g.weapons?.equipped) });
@@ -5720,7 +5844,7 @@ function openBattle(after) {
       const rate = dash?.stop?.ally.combo ? swordContactMs(SWORD_FRAME_MS) / contactMs.judgment : 1;
       mountBattleSword(stage, battleHeroStyle(), dash?.poseAt || phaseAt, g.weapons?.equipped, rate, camera.rectOf);   // BT5: always the camera-at-rest rect (was: combo only) so the slash is not zoom x bigger than the standing picture
     }
-    else mountBattleSwordIdle(stage, battleHeroStyle(), camera.rectOf, g.weapons?.equipped);   // FB2-v2: was `!phase && !b.over` — while a teammate acted / the enemy struck / the fight was over, Yama fell back to the small standing-with-book picture
+    else if (!(dash?.chargeKey && dash.key === 'you')) mountBattleSwordIdle(stage, battleHeroStyle(), camera.rectOf, g.weapons?.equipped);   // FB2-v2: was `!phase && !b.over` — while a teammate acted / the enemy struck / the fight was over, Yama fell back to the small standing-with-book picture
     // ชื่อฉากตัวทองล้วน ตามแบบ — ตัดอีโมจิ/สัญลักษณ์นำหน้าออก (⚠️ ฯลฯ)
     const sceneTitle = stage.querySelector('.ttl');
     if (sceneTitle) sceneTitle.textContent = sceneTitle.textContent.replace(/^[^\p{L}\p{N}]+/u, '');
@@ -5881,7 +6005,12 @@ function openBattle(after) {
       ].filter(Boolean));
       const poseActors = [...g.battleActors(), ...g.battleFallen()];
       if (dash?.actor && !poseActors.some(c => c.id === dash.actor.id)) poseActors.push(dash.actor);
+      if (dash?.chargeKey) {
+        const runner = dash;
+        entries.push({root:dashRoot(), key:runner.chargeKey, mode:'charge', elapsed:() => runner.chargeMs});
+      }
       for(const c of poseActors){
+        if (dash?.chargeKey && dash.actor.id === c.id) continue;
         if(c.id==='you')continue;
         // Nira's other poses are drawn by mountNiraCombatSprite; only her lying-down picture (F8, `crew:<zone>:nira:ko` in the pose manifest) goes through this list
         if(c.k==='nira'&&!(koInfo.get(c.id)?.pose&&['fall','down'].includes(koInfo.get(c.id)?.phase)))continue;
@@ -5928,6 +6057,7 @@ function openBattle(after) {
       const align = dash?.posed && dash.stop?.ally.combo
         ? alignCombo(dashRoot(), foeImg(dash.stop.tgtFoeId)?.closest('.fig.foe')) : null;
       mountCombatSprites(stage,entries.map(e=>({...e,root:camRoot(e.root)})),align);
+      if (stage._placeTags) { requestAnimationFrame(() => requestAnimationFrame(stage._placeTags)); setTimeout(stage._placeTags, 320); }   // FB6 EV10: again once the pose canvases are drawn
     });
     if (typeof ResizeObserver === 'function') { const ro = new ResizeObserver(() => { if (stage.isConnected) fitTeam(); else ro.disconnect(); }); ro.observe(stage); }
     stage.querySelector('[data-battle-pause]')?.addEventListener('click', () => openPause(true));
@@ -5990,6 +6120,25 @@ function openBattle(after) {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); }
       };
     });
+    // FB6 EV10: the tag sits just above the DRAWN figure of each enemy (the box of a tall enemy is much lower than its picture), never outside the frame
+    if (choosingTarget && !phase) {
+      stage._placeTags = () => {
+        if (!stage.isConnected) return;
+        const frame = camera.rectOf(stage), top = frame.top + 4, queue = stage.querySelector('.timeline-next');
+        const q = queue ? camera.rectOf(queue) : null;
+        for (const root of stage.querySelectorAll('.fig.foe.choose-target')) {
+          const tag = root.querySelector('.target-prompt'), still = spriteRectSync(root.querySelector('img:not(.fx)'));
+          const head = poseTop(root.querySelector('canvas.combat-pose-atlas'), camera.rectOf) || still;
+          if (!tag || !head) continue;
+          const box = camera.rectOf(root), w = tag.offsetWidth, h = tag.offsetHeight;
+          const mid = Math.max(frame.left + w / 2 + 4, Math.min(frame.right - w / 2 - 4, (head.l + head.r) / 2));
+          const floor = q && mid + w / 2 > q.left && mid - w / 2 < q.right ? q.bottom + 4 : top;
+          Object.assign(tag.style, { bottom:'auto', left:`${mid - box.left}px`, top:`${Math.max(floor, head.t - h - 6) - box.top}px` });
+        }
+      };
+      stage._placeTags();
+      stage._battleSpriteFit?.then(stage._placeTags);
+    }
 
     const wheel = dlg.querySelector('.actor-wheel');
     const anchor = stage.querySelector(`.fig[data-crew-pick="${isYama ? 'you' : crewBattleKey(actor)}"], .battle-squad [data-crew-pick="${isYama ? 'you' : crewBattleKey(actor)}"]`);
@@ -6308,15 +6457,15 @@ function openBattle(after) {
           if (g.battle !== waitingBattle || !dlg.open || waitingBattle.actorId !== who.id) return;
         }
         const atlas = allyPoseKey(who,'attack');
-        const charge = k === 'flameCharge';   // B1-BT1a: no sword frames - the body of fire reaches the foe, holds the pose a moment, then runs home
+        const charge = isFlameCharge(k);
         if (who.id === 'you' && charge) yamaVoice('flameCharge');   // VO5
         else if (who.id === 'you' && k === 'atk') yamaVoice('attack');   // VO1: ~1 in 3, never over another voice (sfx.js VOICE_RULES)
         else if (who.id !== 'you') playCrewVoice('attack', crewVoiceGroup(who), getLang());   // VO4
-        const contact = charge ? 60 : who.id === 'you' ? swordContactMs(SWORD_FRAME_MS) : poseContactMs(poseDurations(atlas)) || 260;
+        const contact = charge ? 0 : who.id === 'you' ? swordContactMs(SWORD_FRAME_MS) : poseContactMs(poseDurations(atlas)) || 260;
         const durations = poseDurations(atlas);
         runDash({ key:keyOfActor(who.id), targetImage:foeImg(g.battle.selectedFoeId), action:k, cardAction:action,
-          crew:who.id === 'you' ? null : who.k, contact, ...(charge ? { travel:340 } : {}),   // FB5-BV3: a ram, not a hop - the run takes 340 ms (the plain blow's 170) with fire around him
-          pose:charge ? 900 : who.id === 'you' ? SWORD_DURATION_MS : durations?.reduce((a,b)=>a+b,0) || 580,
+          crew:who.id === 'you' ? null : who.k, charge, contact,
+          pose:who.id === 'you' ? SWORD_DURATION_MS : durations?.reduce((a,b)=>a+b,0) || 580,
           onHit:() => g.confirmBattleCommand(action, recipient),
           onFinish:() => showHeals(vitalsBefore, 0) });
         return;
@@ -6450,7 +6599,7 @@ function openBattle(after) {
       finaleScheduled=true;
       setTimeout(()=>{finaleScheduled=false;if(g.battle===b&&dlg.open&&!phase&&!b.over&&b.breachFinale==='ready'){if(b.finaleMove==='flameCharge'||b.finaleMove==='fire'||b.finaleMove==='musashiStrike'){b.actorId='you';b.selectedFoeId=b.foes.find(f=>f.boss&&f.hp>0)?.id||b.selectedFoeId;executeCommand(b.finaleMove);}else executeSkill('teamJudgment','you');}},650);
     }
-    if(currentTurn?.side==='foe'&&b.breachFinale!=='ready'&&!phase&&!b.over&&!b.commandBusy&&!enemyScheduled&&!userPaused&&!pauseDlg.open){
+    if(currentTurn?.side==='foe'&&b.breachFinale!=='ready'&&!phase&&!b.over&&!b.commandBusy&&!enemyScheduled&&!staging&&!userPaused&&!pauseDlg.open){
       enemyScheduled=true;
       phaseTimer=setTimeout(async ()=>{
         enemyScheduled=false;
@@ -6549,6 +6698,7 @@ function openBattle(after) {
     dash?.finishCut?.remove();
     clearMoveName();
     camera.detach();
+    releaseHeldPictures();   // FB6 BA2: the fight's decoded sheets go back (src/battle-bitmaps.js)
     battleUI = null;
     lastBattleEnd = Date.now();
     clearTimeout(phaseTimer); clearTimeout(koWaitTimer); clearTimeout(koFinishTimer); koFinishTimer = 0;
@@ -6561,7 +6711,10 @@ function openBattle(after) {
     dlg.removeEventListener('contextmenu', cancelGesture);
     dlg.removeEventListener('close', onClose);
     if (dlg.open) dlg.close();
+    // FB6 BA7: the fiend that just fell is gone from the border before the border is shown behind the reward
+    if (g.battle?.kind === 'frontier' && g.battle.over === 'win' && typeof removeSessionEnemy === 'function') removeSessionEnemy(g.zone, g.battle.frontierMobId);
     const done = g.endBattle();
+    if (!g.pendingReward && !rewardOpen && typeof dropWaitingVoice === 'function') dropWaitingVoice();   // FB6 BA1: no reward page follows - a victory line still waiting is dropped
     // 'dad' ไม่ใช่ Game Over อีกต่อไป (17 ก.ย. 2569) — เกมเดินต่อ เพลงจึงต้องกลับมาเป็นเพลงโซนด้วย
     // 'yama' เท่านั้นที่ยังเป็นจบเกมจริง ไม่ต้องกลับเพลง
     if (done?.kind !== 'yama') bgm('bgm-zone');
@@ -6648,7 +6801,7 @@ function openBattle(after) {
         const note=button.querySelector('i');if(note)note.textContent=g.guardHelpWhy() ? `${g.guardHelpWhy()} / Cooldown or low morale` : 'ท่าพิเศษ / Special';}
     }
   },1000);
-  battleUI = () => { paint(); openDlg('rpg'); };
+  battleUI = () => { staging = true; paint(); openDlg('rpg'); showWhenReady(); };
   battleUI();
   dlg.addEventListener('cancel', noEsc);
   dlg.addEventListener('close', onClose);
@@ -6768,6 +6921,8 @@ function playColosseumScene(onDone) {
   if (!g.storySeen[Z4A.gateStory]) playStoryScene(Z4A.gateStory, start); else if (g.storySeen['notice:' + COL.noticeMouth]) bout(); else start();
 }
 function playStoryScene(key, onDone) {
+  // FB6-T1: a story page waits for the windows to close. Called from the border trail, the emptied trail window must go first, or it stays on a dark page for good (3 -> 4: cave, colosseum, silent gate).
+  if (dlg.open && dlg.querySelector('#dungeon-root, .frw-fullscreen')) dlg.close();   // the border gate's window too: the silent gate starts from there
   g.queueStory(key); g.save(); g.onChange();
   const w = () => {
     if (g.over || g.battle) return;
@@ -6794,34 +6949,20 @@ function openBorderPavilion() {
   const snowRoute=westRoute||routeId==='asia:west';
   const snowDir=westRoute?'img/frontier-route/zone3-4-v3/':'img/frontier-route/zone2-3-v5/';
   const interior=snowRoute?snowDir+'rest-interior.webp':dir+'rest-pavilion-interior-three.webp';
-  const actors=[
-    snowRoute
-      ? ['yama',en?'Yama':'ยามา',`img/boat/ferry-yama-sit-${g.outfit||g.zone}-v1.webp`,null,null,artUrl('hero-yama')||'img/hero-yama.webp']
-      : ['yama',en?'Yama':'ยามา',`${dir}rest-pavilion-yama.webp`,`${dir}rest-pavilion-yama-brace.webp`,`${dir}rest-pavilion-yama-rise.webp`,'img/hero-yama.webp'],
-    ['nira',en?'Nira':'นิรา',`img/tea-rest/crew-nira-${westRoute?'west':snowRoute?'asia':'th'}-sit-v1.webp`,null,snowRoute?null:`${dir}rest-pavilion-nira-rise.webp`,(snowRoute?artUrl('crew-nira'):null)||'img/crew-nira.webp'],
-  ];
-  const companions={nira:g.crewOf('nira')};
-  const guide=bossGuideCombatant(g);
-  if(guide?.homeZone==='west'){
-    companions.home67=guide;
-    actors.push(['home67','HOME-67',`${snowDir}rest-home67.webp`,null,null,'img/z3-events/char-home67.webp']);
-  }else if(guide?.homeZone==='asia'){
-    companions.musashi=guide;
-    actors.push(['musashi',guide.name,`${snowDir}rest-musashi.webp`,null,null,'img/z2-events/char-musashi-asia.webp']);
-  }else if(guide){
-    companions.yomathat=guide;
-    actors.push(['yomathat',en?'Yomathat':'ยมทัต',`${dir}rest-pavilion-yomathat-sit.webp`,null,`${dir}rest-pavilion-yomathat-rise.webp`,'img/zone-boss.webp']);
-  }
-  const cards=actors.map(([kind,name])=>{
-    const resource=kind==='yama'?t('battle.mp'):en?'Skill':'สกิล';
-    return `<div class="pavilion-vital" data-pavilion-vital="${kind}"><b>${name}</b>
-    <label><span>HP</span><progress aria-label="${name} HP"></progress><small></small></label>
-    <label><span>${resource}</span><progress aria-label="${name} ${resource}"></progress><small></small></label></div>`;
-  }).join('');
+  const seated=pavilionPoses(g);
+  const companions=travelCompanions(g);
+  const posesByKind={
+    ...seated,
+    home67:[`${snowDir}rest-home67.webp`,null,null,'img/z3-events/char-home67.webp'],
+    musashi:[`${snowDir}rest-musashi.webp`,null,null,'img/z2-events/char-musashi-asia.webp'],
+    yomathat:[`${dir}rest-pavilion-yomathat-sit.webp`,null,`${dir}rest-pavilion-yomathat-rise.webp`,'img/zone-boss.webp'],
+  };
+  const actors=[{kind:'yama',name:t('hud.heroName')},...companions];
+  const cards=actors.map(({kind,name,a})=>pavilionVitalHtml(kind,name,travelPortrait(a))).join('');
   let stopRest=()=>{};
   const poses=['sit','brace','lean','stand'];
-  const figures=actors.map(([kind,name,...files])=>`<div class="pavilion-actor pavilion-actor-${kind}" role="img" aria-label="${name}">
-    ${files.map((file,i)=>file?`<img class="pavilion-pose pavilion-pose-${poses[i]}" src="${file}" alt="">`:'').join('')}</div>`).join('');
+  const figures=actors.map(({kind,name})=>`<div class="pavilion-actor pavilion-actor-${kind}" role="img" aria-label="${name}">
+    ${posesByKind[kind].map((file,i)=>file?`<img class="pavilion-pose pavilion-pose-${poses[i]}" src="${file}" alt="">`:'').join('')}</div>`).join('');
   modal(`<h2>${en?'Waterfall pavilion':'ศาลาริมน้ำตก'}</h2>
     <div class="pavilion-interior-scene">
       <img class="pavilion-interior-bg" src="${interior}" alt="${en?'Inside the pavilion beside the waterfall':'ด้านในศาลาพักริมหน้าผาและน้ำตก'}">
@@ -6836,24 +6977,21 @@ function openBorderPavilion() {
       const status=d.querySelector('.pavilion-interior-actions [role="status"]');
       const meters=[...d.querySelectorAll('[data-pavilion-vital]')];
       const hpStart=g.hp,mpAcc={frac:0};
-      const party=Object.values(companions).filter(actorStanding).map(actor=>({
+      const party=companions.map(({a})=>a).filter(actorStanding).map(actor=>({
         actor,hp:actor.morale??100,cooldown:actor.helpRemainingMs||0,
       }));
       let elapsed=0,last=performance.now(),timer,dirty=false;
       const paint=()=>{
-        for(const card of meters){
-          const kind=card.dataset.pavilionVital,hero=kind==='yama',actor=companions[kind];
-          const hp=hero?g.hp:actor?.morale??100,hpMax=hero?g.hpMax:100;
-          const cooldown=Math.ceil((actor?.helpRemainingMs||0)/1000),skillMax=specialCooldown(actor);
-          const values=hero?[[hp,hpMax],[g.mp,g.mpMax]]:[[hp,hpMax],[Math.max(0,skillMax-cooldown),skillMax]];
-          const labels=card.querySelectorAll('label');
-          values.forEach(([value,max],i)=>{
-            const bar=labels[i].querySelector('progress');
-            bar.max=max;bar.value=value;
-            labels[i].querySelector('small').textContent=i===1&&!hero?
-              (cooldown?`${cooldown}s`:en?'Ready':'พร้อม'):`${Math.round(value)}/${max}`;
-          });
-        }
+        meters.forEach((card,i)=>{
+          const {a,name}=actors[i], hp=a?(a.morale??100):g.hp, max=a?100:g.hpMax;
+          card.querySelector('.hp-ring').style.setProperty('--hp',Math.max(0,Math.min(100,100*hp/max)));
+          if(!a)card.querySelector('.mp i').style.width=Math.max(0,Math.min(100,100*g.mp/g.mpMax))+'%';
+          const seconds=Math.ceil((a?.helpRemainingMs||0)/1000);
+          const skill=seconds?`${seconds}s`:en?'Ready':'พร้อม';
+          const detail=a?`${en?'Skill':'สกิล'} ${skill}`:`${t('battle.mp')} ${Math.round(g.mp)}/${g.mpMax}`;
+          card.querySelector('small').textContent=`HP ${Math.round(hp)}/${max}`;
+          card.title=`${name} · HP ${Math.round(hp)}/${max} · ${detail}`;
+        });
       };
       stopRest=()=>{
         clearInterval(timer);
@@ -6893,33 +7031,23 @@ function openBorderPavilion() {
   onDlgClose(()=>{stopRest();openDungeon();});
 }
 
-function openBorderTeam() {
-  const en=getLang()==='en';
-  const medicines=['health','healthLarge'];
-  const paint=()=>{
-    const nira=g.crewOf('nira'), guide=bossGuideCombatant(g);
-    const actors=[
-      nira&&['nira',en?'Nira':'นิรา',crewArt(nira,'-profile'),nira],
-      guide&&[guide.id,guide.homeZone==='th'?(en?'Yomathat':'ยมทัต'):guide.name,
-        guide.profileArt||'img/zone-boss.webp',guide],
-    ].filter(Boolean);
-    return `<h2>${en?'Travel party':'จัดทีมเดินทาง'}</h2><div class="border-team-roster">${actors.map(([id,name,portrait,actor])=>{
-      const hp=Math.max(0,Math.min(100,actor.morale??100));
-      const resting=actor.teaRest&&!actor.teaRest.recovery;
-      return `<article class="border-team-member">
-        <img src="${esc(portrait)}" alt=""><div><b>${esc(name)}</b>
-        <div>HP ${Math.round(hp)} / 100${hp<=0?(en?' · Down':' · หมดสภาพ'):''}</div>
-        <meter min="0" max="100" value="${hp}" aria-label="${esc(name)} HP"></meter></div>
-        <div class="row">${medicines.map(k=>{
-          const count=g.inventory[k]||0;
-          return `<button type="button" data-border-actor="${esc(id)}" data-border-medicine="${k}" ${!count||hp>=100||resting?'disabled':''}>${esc(itemName(k))} ×${count}</button>`;
-        }).join('')}</div>
-      </article>`;
-    }).join('')}</div><button type="button" class="gold" data-close>${en?'Return to the trail':'กลับเส้นทางชายแดน'}</button>`;
+function onTravelProfileClose(resume){
+  const back=()=>{
+    if(!heroProfile.hidden||dlg.open)return;
+    observer.disconnect();
+    dlg.removeEventListener('close',back);
+    if(started&&!g.over&&!g.battle&&!g.pendingRecovery)resume();
   };
+  const observer=new MutationObserver(back);
+  dlg.addEventListener('close',back);
+  observer.observe(heroProfile,{attributes:true,attributeFilter:['hidden']});
+}
+
+function openBorderTeam(atGate=false) {
+  const paint=()=>teamManageHtml(g,travelPortrait,'','combat',{travel:true});
   const bind=d=>{
     d.querySelectorAll('[data-border-medicine]').forEach(b=>b.onclick=()=>{
-      if(!g.healBorderCompanion(b.dataset.borderActor,b.dataset.borderMedicine))return;
+      if(!g.healBorderCompanion(b.dataset.borderActor,b.dataset.borderMedicine,{atGate}))return;
       sfx('coin');
       d.innerHTML=paint();
       bind(d);
@@ -6928,28 +7056,50 @@ function openBorderTeam() {
       (next&&!next.disabled?next:d.querySelector('[data-close]')).focus();
     });
   };
-  modal(paint(),bind);
+  modal(paint(),bind,'team-manage travel-manage');
 }
 
+/** FB6-T1 (EV1): ลุงแจว always speaks in the talk scene - at the harbour and at his house on the border. */
+const ferrymanScene = cls => openTalkScene({ who:BOATMAN.name[getLang()==='en'?'en':'th'], npc:talkPortrait('boatman', g.zone, 'normal', { profile:() => BOAT_ART.portrait }), cls });
 function openBorderBoatman() {
   const en=getLang()==='en', label=o=>o[en?'en':'th'];
-  modal(`<h2>${en?"The boatman's house":'บ้านลุงพายเรือ'}</h2>
-    <div class="boatman-quest"><img src="${esc(BOAT_ART.portrait)}" alt="">
-      <p>${en?'Come in, traveler. I keep my oars here, above the falls.':'เข้ามาสิพ่อหนุ่ม ลุงเก็บไม้พายไว้ที่นี่ เหนือน้ำตก'}</p></div>
-    <div class="row">${canListen(g)?`<button class="gold" data-boat-song="listen">${esc(label(BOATMAN_TEXT.listen))}</button>`:''}
-      ${canSing(g)?`<button class="gold" data-boat-song="sing">${esc(label(BOATMAN_TEXT.talk))}</button>`:''}
-      <button data-close>${en?'Return to the trail':'กลับเส้นทางชายแดน'}</button></div>`,d=>{
-    d.querySelectorAll('[data-boat-song]').forEach(b=>b.onclick=()=>{
-      const ok=b.dataset.boatSong==='listen'?g.boatListen():g.boatSing();
-      if(ok)d.close();
-    });
-  });
+  const say=ferrymanScene('harbour-talk');
+  say({ text:en?'Come in, traveler. I keep my oars here, above the falls.':'เข้ามาสิพ่อหนุ่ม ลุงเก็บไม้พายไว้ที่นี่ เหนือน้ำตก', choices:[
+    ...(canListen(g)?[{label:label(BOATMAN_TEXT.listen),gold:true,attr:'data-boat-song="listen"',act:()=>{if(g.boatListen())dlg.close();}}]:[]),
+    ...(canSing(g)?[{label:label(BOATMAN_TEXT.talk),gold:true,attr:'data-boat-song="sing"',act:()=>{if(g.boatSing())dlg.close();}}]:[]),
+    {label:en?'Return to the trail':'กลับเส้นทางชายแดน',act:()=>dlg.close()},
+  ] });
   onDlgClose(()=>{if(g.storyQueue.length||g.notices.length)whenIdle(openDungeon);else openDungeon();});
 }
 
+/** Yama stands at the far gate of a finished border route: the gate's own scenes (keeper, gift, farewell) come first, then the crossing. */
+function arriveAtGate(to) {
+  const arrive=()=>startMapJourney(to,'dungeon');
+  const proceed=()=>{
+    if(g.bossGuideFollowing?.()&&!g.home67Guest?.())runBossGuideStory('farewell',arrive);   // T8a: HOME-67 never says farewell at the gate
+    else if(g.bossGuideWaiting?.()){
+      const place=routeBossCave(dungeonStatus(g)?.route.id)?'ถ้ำ':'ทางเข้าเส้นทางชายแดน';
+      modal(`<h2>ผู้ตรวจการรอที่${place}</h2><p>ย้อนกลับไปคุยกับผู้ตรวจการที่${place} เพื่อให้เขาพาเดินทางไปยังดินแดนใหม่</p><button data-return-guide>กลับไปตามหา</button>`,d=>{d.querySelector('[data-return-guide]').onclick=()=>openDungeon();});
+    }
+    else arrive();
+  };
+  if(g.silentGateDue?.()){playStoryScene(Z4A.silentStory,proceed);return;}   // T8a (1.8): the gate nobody keeps, then Zone 4 - HOME-67 goes in with the team (no farewell)
+  if(g.cerberusFightDue?.()){playCerberusScene(proceed);return;}   // T6/6: the western gate - NC-1, the scene, the fight, his bow (NC-3) - and only then Musashi's farewell
+  if(g.gateFightDue?.()){playGateScene(proceed);return;}   // T5'/4: Guan Yu keeps the gate - NG-1, the scene, the fight, his win scene - and only then Yomathat's gift (the farewell)
+  proceed();
+}
+
+/** FB6-T1 (EV3a): a border screen is shown only when its ground and occluders are decoded - until then the normal loading page stands in front of it. */
+function holdScene(load) {
+  if(!load)return;
+  g.sceneLoading=(g.sceneLoading||0)+1;
+  coverScene(g.zone,load).finally(()=>{g.sceneLoading--;if(!g.sceneLoading)g.onChange();});
+}
 function openDungeon() {
   if(!dungeonStatus(g)||g.battle||g.pendingRecovery)return;
+  hideBattlePlace();standOnRoad();
   let destroy=null;
+  const sceneLoad=dungeonSceneLoad(g);
   modal('<div id="dungeon-root"></div>',d=>{
     destroy=mountDungeonView(d.querySelector('#dungeon-root'),g,{
       onGuide:()=>{destroy?.();destroy=null;runBossGuideStory('welcome',()=>openDungeon());},
@@ -6984,24 +7134,9 @@ function openDungeon() {
         if(g.startDungeonEncounter(opts?.chased?opts:location?.patrol?{patrol:location.patrol}:location?.checkpoint))openBattle(()=>{if(!g.pendingRecovery)openDungeon();});
         else{g.dungeonChaseCooldown=true;openDungeon();}
       },
-      onArrival:to=>{
-        destroy?.();destroy=null;
-        const arrive=()=>startMapJourney(to,'dungeon');
-        const proceed=()=>{
-          if(g.bossGuideFollowing?.()&&!g.home67Guest?.())runBossGuideStory('farewell',arrive);   // T8a: HOME-67 never says farewell at the gate
-          else if(g.bossGuideWaiting?.()){
-            const place=routeBossCave(dungeonStatus(g)?.route.id)?'ถ้ำ':'ทางเข้าเส้นทางชายแดน';
-            modal(`<h2>ผู้ตรวจการรอที่${place}</h2><p>ย้อนกลับไปคุยกับผู้ตรวจการที่${place} เพื่อให้เขาพาเดินทางไปยังดินแดนใหม่</p><button data-return-guide>กลับไปตามหา</button>`,d=>{d.querySelector('[data-return-guide]').onclick=()=>openDungeon();});
-          }
-          else arrive();
-        };
-        if(g.silentGateDue?.()){playStoryScene(Z4A.silentStory,proceed);return;}   // T8a (1.8): the gate nobody keeps, then Zone 4 - HOME-67 goes in with the team (no farewell)
-        if(g.cerberusFightDue?.()){playCerberusScene(proceed);return;}   // T6/6: the western gate - NC-1, the scene, the fight, his bow (NC-3) - and only then Musashi's farewell
-        if(g.gateFightDue?.()){playGateScene(proceed);return;}   // T5'/4: Guan Yu keeps the gate - NG-1, the scene, the fight, his win scene - and only then Yomathat's gift (the farewell)
-        proceed();
-      },
+      onArrival:to=>{destroy?.();destroy=null;arriveAtGate(to);},
       onLeave:()=>{destroy?.();destroy=null;if(g.leaveBorderDungeon())openFrontierWalk();},
-      isPaused:()=>pauseDlg.open||userPaused||autoPausePending,
+      isPaused:()=>pauseDlg.open||userPaused||autoPausePending||!!g.sceneLoading,
       onHud:function borderHud(action){
         if(action==='pause'){
           openPause(true);
@@ -7012,10 +7147,7 @@ function openDungeon() {
           return;
         }
         if(action==='profile'){
-          destroy?.();destroy=null;dlg.close();openHeroProfile();
-          const back=()=>{if(!heroProfile.hidden||dlg.open)return;observer.disconnect();dlg.removeEventListener('close',back);if(dungeonStatus(g)&&!g.battle&&!g.pendingRecovery)openDungeon();};
-          const observer=new MutationObserver(back);dlg.addEventListener('close',back);
-          observer.observe(heroProfile,{attributes:true,attributeFilter:['hidden']});return;
+          destroy?.();destroy=null;dlg.close();openHeroProfile();onTravelProfileClose(openDungeon);return;
         }
         destroy?.();destroy=null;({settings:openSettings,manual:openHelp,bag:openBag,team:openBorderTeam})[action]?.();
         const back=()=>{if(dlg.open)return;dlg.removeEventListener('close',back);if(dungeonStatus(g)&&!g.battle&&!g.pendingRecovery)openDungeon();};
@@ -7027,8 +7159,9 @@ function openDungeon() {
       },
     });
     const generation=dlgGen;
-    const close=()=>{if(d.open&&generation===dlgGen)return;destroy?.();destroy=null;d.removeEventListener('close',close);};d.addEventListener('close',close);
+    const close=()=>{if(d.open&&generation===dlgGen)return;destroy?.();destroy=null;d.removeEventListener('close',close);if(!roadBusy())offRoad();};d.addEventListener('close',close);
   },'dungeon-dialog');
+  holdScene(sceneLoad);
 }
 function openHarbour() {
   if (!g.atHarbour() || g.battle) return;
@@ -7040,60 +7173,51 @@ function openHarbour() {
 }
 function showHarbourMenu(mode = 'bell') {
   const destinations = harbourDestinations(g), open = g.harbourBellAvailable();
-  const row = label => `<button type="button" data-close>${esc(t(label))}</button>`;
+  const say = ferrymanScene('harbour-talk'), close = { label:t('room.close'), act:() => dlg.close() };
   if (mode === 'sail' || !open) {
-    modal(`<h2>${esc(t('harbour.sail'))}</h2><div class="row">
-      ${destinations.map(k=>`<button class="gold" data-sail="${k}">${esc(ZONES.find(z=>z.k===k).name)}</button>`).join('') ||
-        `<p>${esc(t(seizedActive(g) ? 'harbour.locked' : 'harbour.noDestination'))}</p>`}
-      ${open ? `<button data-harbour-back>${esc(t('harbour.back'))}</button>` : row('room.close')}</div>`, d => {
-        d.querySelectorAll('[data-sail]').forEach(btn => btn.onclick = () => sailTo(btn.dataset.sail));
-        d.querySelector('[data-harbour-back]')?.addEventListener('click', () => showHarbourMenu());
-      });
+    say({ text:destinations.length ? t('harbour.sail') : t(seizedActive(g) ? 'harbour.locked' : 'harbour.noDestination'), choices:[
+      ...destinations.map(k => ({ label:ZONES.find(z => z.k === k).name, gold:true, attr:`data-sail="${k}"`, act:() => sailTo(k) })),
+      open ? { label:t('harbour.back'), attr:'data-harbour-back', act:() => showHarbourMenu() } : close,
+    ] });
     return;
   }
-  modal(`<h2>${esc(t('harbour.title'))}</h2>
-    <div class="boatman-quest"><img src="${esc(BOAT_ART.portrait)}" alt=""><p>${esc(t('harbour.greeting'))}</p></div>
-    <div class="row"><button class="gold" data-harbour-talk>${esc(t('harbour.talk'))}</button>
-      <button data-harbour-sail>${esc(t('harbour.sail'))}</button>${row('room.close')}</div>`, d => {
-      d.querySelector('[data-harbour-talk]').onclick = openBoatPoem;
-      d.querySelector('[data-harbour-sail]').onclick = () => showHarbourMenu('sail');
-    });
+  say({ text:t('harbour.greeting'), choices:[
+    { label:t('harbour.talk'), gold:true, attr:'data-harbour-talk', act:openBoatPoem },
+    { label:t('harbour.sail'), attr:'data-harbour-sail', act:() => showHarbourMenu('sail') },
+    close,
+  ] });
 }
 function openBoatPoem() {
   const zone = g.zone, b = ensureBoatman(g), scheme = BOAT_POEMS[zone], lang = getLang() === 'en' ? 'en' : 'th';
   if (!scheme || !g.atHarbour() || !g.harbourBellAvailable()) return;
   const saved = boatPoem(zone, b.poems[zone]) ? [...b.poems[zone]] : [null, null];
-  let recorded = false;
-  const paint = () => {
-    const count = Object.keys(BOAT_POEMS).filter(k => boatPoem(k,b.poems[k])).length;
-    const selectLine = (slot, options) => {
-      const label = esc(t('harbour.line', { n:slot * 2 + 2 }));
-      return `<label class="boat-poem-choice">
-        <select data-poem-slot="${slot}" aria-label="${label}">
-          <option value="" disabled${saved[slot] == null ? ' selected' : ''}>${esc(t('harbour.chooseLine', { n:slot * 2 + 2 }))}</option>
-          ${options.map((line,i) => `<option value="${i}"${i === saved[slot] ? ' selected' : ''}>${esc(line[lang])}</option>`).join('')}
-        </select></label>`;
-    };
-    modal(`<h2>${esc(t('harbour.poem'))}</h2><div class="boatman-quest"><img src="${esc(BOAT_ART.portrait)}" alt=""><p>${esc(t('harbour.poemAsk'))}</p></div>
-      <div class="boat-poem-preview">
-        <div>${esc(scheme[0][lang])}</div>
-        ${selectLine(0, scheme[1])}
-        <div>${esc(scheme[2][lang])}</div>
-        ${selectLine(1, scheme[3])}
-      </div>
-      <p role="status">${esc(recorded ? t('harbour.saved', {n:count}) : t('harbour.progress', {n:count}))}</p>
-      <div class="row"><button class="gold" data-poem-record ${saved.includes(null) ? 'disabled' : ''}>${esc(t('harbour.record'))}</button><button data-harbour-back>${esc(t('harbour.back'))}</button></div>`, d => {
-        d.querySelectorAll('[data-poem-slot]').forEach(slot => slot.onchange = () => {
-          saved[Number(slot.dataset.poemSlot)] = Number(slot.value);
-          d.querySelector('[data-poem-record]').disabled = saved.includes(null);
-        });
-        d.querySelector('[data-poem-record]').onclick = () => {
-          if (g.boatCompose(saved)) { recorded = true; sfx('item'); paint(); }
-        };
-        d.querySelector('[data-harbour-back]').onclick = () => showHarbourMenu();
-      },'boat-poem-dialog');
+  const count = () => Object.keys(BOAT_POEMS).filter(k => boatPoem(k,b.poems[k])).length;
+  const selectLine = (slot, options) => {
+    const label = esc(t('harbour.line', { n:slot * 2 + 2 }));
+    return `<label class="boat-poem-choice">
+      <select data-poem-slot="${slot}" aria-label="${label}">
+        <option value="" disabled${saved[slot] == null ? ' selected' : ''}>${esc(t('harbour.chooseLine', { n:slot * 2 + 2 }))}</option>
+        ${options.map((line,i) => `<option value="${i}"${i === saved[slot] ? ' selected' : ''}>${esc(line[lang])}</option>`).join('')}
+      </select></label>`;
   };
-  paint();
+  const say = ferrymanScene('harbour-talk boat-poem-talk');
+  const box = say({ text:t('harbour.poemAsk'), extraHtml:`<div class="boat-poem-preview">
+      <div>${esc(scheme[0][lang])}</div>
+      ${selectLine(0, scheme[1])}
+      <div>${esc(scheme[2][lang])}</div>
+      ${selectLine(1, scheme[3])}
+    </div>
+    <p role="status">${esc(t('harbour.progress', {n:count()}))}</p>`, choices:[
+      { label:t('harbour.record'), gold:true, disabled:saved.includes(null), attr:'data-poem-record', act:() => {
+        if (!g.boatCompose(saved)) return;
+        sfx('item'); box.el.querySelector('[role=status]').textContent = t('harbour.saved', {n:count()});
+      } },
+      { label:t('harbour.back'), attr:'data-harbour-back', act:() => showHarbourMenu() },
+    ] });
+  box.el.querySelectorAll('[data-poem-slot]').forEach(slot => slot.onchange = () => {
+    saved[Number(slot.dataset.poemSlot)] = Number(slot.value);
+    box.el.querySelector('[data-poem-record]').disabled = saved.includes(null);
+  });
 }
 /** wait until nothing is open / playing, then run `cb` (the scenes of this package chain this way) */
 function whenIdle(cb) {
@@ -7110,22 +7234,19 @@ function sailTo(to) {
   if (g.boatFirstRide()) { if (dlg.open) dlg.close(); g.onChange(); whenIdle(go); return; }
   go();
 }
-function kanTravelPortrait() {
- return `<img src="${esc(crewArt(g.crewOf('kan')||{k:'kan'},'-profile'))}" alt="กาญ" style="width:72px;height:88px;object-fit:contain;flex:none"><div style="min-width:0;overflow-wrap:anywhere;font-size:15px;line-height:1.65"><b>กาญ</b><p style="margin:4px 0 0">${esc(KAN_HANDOFF)}</p></div>`;
-}
+/** FB6-T1 (EV0): the caretaker of the zone being left (กานต์ / ซาโตริ / ซิบิล / ไซเฟอร์ - the same worker, renamed per branch) in the talk scene. */
+const kanScene = () => ({ who:crewName(CREW.find(c => c.k === 'kan'), g.zone), npc:talkPortrait('kan', g.zone, 'normal', { profile:talkProfile }) });
 function startBorderExpedition(to) {
- // The caretaker speaks at the source gate, before a route is created.
- // A separate top-layer dialog preserves the painted frontier beneath it.
- const prompt=document.createElement('dialog');prompt.setAttribute('aria-label','กาญดูแลโซนระหว่างเดินทาง');
- prompt.style='width:min(560px,92vw);max-width:560px;box-sizing:border-box;line-height:1.65';
- prompt.innerHTML=`<div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">${kanTravelPortrait()}</div><div class="row"><button class="gold" data-border-go>ออกเดินทาง</button><button data-border-stay>ไว้ก่อน</button></div>`;
- let settled=false;
- const finish=go=>{if(settled)return;settled=true;prompt.close();prompt.remove();
-   if(go&&(dungeonStatus(g)||g.beginBorderDungeon(to)))openDungeon();else openFrontierWalk();};
- prompt.querySelector('[data-border-go]').onclick=()=>finish(true);
- prompt.querySelector('[data-border-stay]').onclick=()=>finish(false);
- prompt.addEventListener('cancel',e=>{e.preventDefault();finish(false);});
- document.body.append(prompt);prompt.showModal();
+ // FB6-T1 (EV32, and saves left behind by EV31): the route is walked and Yama already stands at its far gate - going forward again crosses, it does not put him back on the trail.
+ if(dungeonStatus(g)?.ready&&dungeonAtExit(g)){arriveAtGate(to);return;}
+ // The caretaker speaks at the source gate, before a route is created - over the map of the zone being left.
+ const say=openTalkScene(kanScene());
+ let go=false;
+ onDlgClose(()=>{if(go&&(dungeonStatus(g)||g.beginBorderDungeon(to)))openDungeon();else openFrontierWalk();});
+ say({text:t('travel.handoff'),choices:[
+   {label:t('travel.setOut'),gold:true,attr:'data-border-go',act:()=>{go=true;dlg.close();}},
+   {label:t('travel.notYet'),attr:'data-border-stay',act:()=>dlg.close()},
+ ]});
 }
 /** Play the frontier scene and any encounter before starting the return journey. */
 function startWalkBack(to) {
@@ -7144,33 +7265,36 @@ function startWalkBack(to) {
 }
 async function startMapJourney(to,mode='boat') {
  if(g.mapTravel||g.travelLoading)return;
+ const destOutfit=g.outfit||to,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(mode!=='boat'){return crossBorder(to,mode,destOutfit,reduced);}
  // F14 (owner 15 Nov): by boat the order is pick the destination -> the ferry comes -> it floats off to the far right -> loading page -> the
  // destination map. So nothing is loaded up front: the pictures are fetched quietly during the ferry scene (prewarmZone) and the game's own
- // loading page (preloadZone) only appears when the boat is gone, if anything is still missing. The border route keeps loading first.
- const destOutfit=g.outfit||to;
- if(mode!=='boat'){
-  const travelGeneration=dlgGen;g.travelLoading=true;try{await preloadZone(to,destOutfit);}catch{g.log('โหลดภาพปลายทางไม่สำเร็จ กรุณาลองใหม่','bad');return;}finally{g.travelLoading=false;}
-  if((mode==='dungeon'||mode==='frontier-return')&&(!dlg.open||travelGeneration!==dlgGen))return;
- }
- if(!beginMapTravel(g,to,{mode,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,load:mode==='boat'?()=>preloadZone(to,destOutfit,null,{minMs:900}):null}))return;
+ // loading page (preloadZone) only appears when the boat is gone, if anything is still missing.
+ if(!beginMapTravel(g,to,{mode,reduced,load:mode==='boat'?()=>preloadZone(to,destOutfit,null,{minMs:900}):null}))return;
  if(mode==='boat')prewarmZone(to,destOutfit);
- const fromZone=g.zone,keepBorder=mode==='dungeon';   // T8c: the walk back ('walk') starts from the frontier screen that startWalkBack already closed - it shows like the boat (panel on the page)
- // Keep the border backdrop in its top-layer dialog until the zone commits.
- if(!keepBorder)dlg.close();g.paused=false;
-  if(!keepBorder){setFullMap(false);if(mode!=='boat')setMapZoom(0);}
+ dlg.close();g.paused=false;setFullMap(false);
  const panel=document.createElement('section');panel.id='map-travel-panel';panel.setAttribute('role','status');
  panel.style='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:10010;width:min(560px,92vw);box-sizing:border-box;background:var(--panel,#281d22);color:var(--text,#ffe7c4);border:1px solid var(--gold,#d4a355);border-radius:12px;padding:12px;text-align:center;line-height:1.65';
- const blocker=document.createElement('div');blocker.style='position:fixed;inset:0;z-index:10000';blocker.setAttribute('aria-label','กำลังเดินทาง');const host=keepBorder?dlg:document.body;host.append(blocker);
- const speech=document.createElement('div');speech.hidden=true;
- speech.style='display:flex;align-items:center;gap:12px;text-align:left;margin-bottom:8px';
- speech.innerHTML=kanTravelPortrait();
- panel.append(speech);
+ const blocker=document.createElement('div');blocker.style='position:fixed;inset:0;z-index:10000';blocker.setAttribute('aria-label','กำลังเดินทาง');document.body.append(blocker);
  const text=document.createElement('p');text.style.margin='0 0 8px';panel.append(text);
  const skip=document.createElement('button');skip.textContent='ข้ามฉากเดินทาง';panel.append(skip);
- const cancel=document.createElement('button');cancel.textContent='ยกเลิก';panel.append(cancel);host.append(panel);
+ const cancel=document.createElement('button');cancel.textContent='ยกเลิก';panel.append(cancel);document.body.append(panel);
  let last=performance.now(),frame=0,done=false;
- const keyguard=e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(!g.mapTravel?.committed&&cancelMapTravel(g))close();}else if(e.key!=='Tab'&&!panel.contains(document.activeElement)){e.preventDefault();e.stopImmediatePropagation();}};document.addEventListener('keydown',keyguard,true);skip.focus();
- const close=()=>{if(done)return;done=true;cancelAnimationFrame(frame);panel.remove();blocker.remove();document.removeEventListener('keydown',keyguard,true);if(keepBorder){if(g.zone!==fromZone){if(dlg.open)dlg.close();}else openDungeon();}else if(mode==='frontier-return'&&g.zone===fromZone)openFrontierWalk();g.paused=dlg.open;refresh();g.onChange();};
+ const keyguard=e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(!g.mapTravel?.committed&&cancelMapTravel(g))close();}else if(e.key!=='Tab'&&!panel.contains(document.activeElement)&&!blocker.contains(document.activeElement)){e.preventDefault();e.stopImmediatePropagation();}};document.addEventListener('keydown',keyguard,true);skip.focus();
+ let handoff=null,handedOver=false;
+ const endHandoff=()=>{handoff?.destroy();handoff=null;blocker.classList.remove('story-talk');panel.hidden=false;panel.style.display='';};
+ // FB6-T1 (EV0): the caretaker's hand-over is the same talk scene here; the boat waits for the answer.
+ const askHandoff=()=>{
+  const scene=kanScene();panel.hidden=true;panel.style.display='none';blocker.classList.add('story-talk');   // same box height as in the windows
+  handoff=createTalkBox({host:blocker,onTap(){handoff?.finish();}});
+  handoff.show({who:scene.who,npc:scene.npc,hero:talkPortrait('yama',battleHeroStyle(),'normal',{profile:talkProfile}),speaker:'npc',text:t('travel.handoff'),
+   actionsHtml:`<button type="button" class="gold" data-talk-choice data-border-go>${esc(t('travel.setOut'))}</button><button type="button" data-talk-choice data-border-stay>${esc(t('travel.notYet'))}</button>`});
+  handoff.el.querySelector('.tk-next').hidden=true;
+  const go=handoff.actionsEl.querySelector('[data-border-go]');go.focus();
+  go.onclick=()=>{handedOver=true;if(g.mapTravel)g.mapTravel.elapsed=Number.MAX_SAFE_INTEGER;endHandoff();last=performance.now();};
+  handoff.actionsEl.querySelector('[data-border-stay]').onclick=()=>{if(cancelMapTravel(g))close();};
+ };
+ const close=()=>{if(done)return;done=true;cancelAnimationFrame(frame);endHandoff();panel.remove();blocker.remove();document.removeEventListener('keydown',keyguard,true);g.paused=dlg.open;refresh();g.onChange();};
  skip.onclick=()=>{
   const fail=()=>{close();g.log('เดินทางไม่ได้ กรุณาลองใหม่','bad');};
   if(g.mapTravel?.loaded){if(finishMapTravel(g))close();else fail();return;}
@@ -7180,6 +7304,7 @@ async function startMapJourney(to,mode='boat') {
  const animate=now=>{
   if(done)return;
   if(!g.mapTravel){close();return;}
+  if(g.mapTravel.phase==='handoff'&&!handedOver){if(!handoff)askHandoff();last=now;frame=requestAnimationFrame(animate);return;}
   advanceMapTravel(g,now-last);last=now;
   const a=g.mapTravel;if(!a){close();return;}
   if(a.committed && !a.prepared){
@@ -7190,13 +7315,36 @@ async function startMapJourney(to,mode='boat') {
    });
    return;
   }
-  const phase={approach:'เรือกำลังเข้าเทียบท่า · นิรากำลังเดินมา',board:'ยามาและนิรากำลังขึ้นเรือ',depart:mode==='boat'?'ออกเดินทางไปทางขวา':'กำลังข้ามชายแดน',arrive:'ถึงปลายทาง · เรือเข้าจากแม่น้ำทางซ้าย',land:'ยามาและนิราขึ้นท่าเรือ'};
-  speech.hidden=a.phase!=='handoff';speech.style.display=speech.hidden?'none':'flex';
-  text.hidden=a.phase==='handoff';text.textContent=phase[a.phase]||'';cancel.hidden=a.committed;frame=requestAnimationFrame(animate);
+  const phase={approach:'เรือกำลังเข้าเทียบท่า · นิรากำลังเดินมา',board:'ยามาและนิรากำลังขึ้นเรือ',depart:'ออกเดินทางไปทางขวา',arrive:'ถึงปลายทาง · เรือเข้าจากแม่น้ำทางซ้าย',land:'ยามาและนิราขึ้นท่าเรือ'};
+  text.textContent=phase[a.phase]||'';cancel.hidden=a.committed;frame=requestAnimationFrame(animate);
  };frame=requestAnimationFrame(animate);
  return true;
 }
 
+/** FB6-T1 (EV31/EV32/EV33): through a gate on foot (dungeon / frontier-return / walk back). One crossing = one zone change: the game's own loading page covers the screen, the zone
+ *  changes under it and the same page goes on until the new ground is ready. No panel over an empty screen, and nothing that can be silently dropped half way. */
+async function crossBorder(to,mode,destOutfit,reduced){
+ const from=g.zone;let started=false,entered=false;
+ const commit=()=>{
+  started=true;g.paused=false;
+  if(!beginMapTravel(g,to,{mode,reduced}))return false;
+  if(dlg.open)dlg.close();
+  setFullMap(false);setMapZoom(0);
+  entered=!!finishMapTravel(g);
+  return entered;
+ };
+ g.travelLoading=true;g.assetsLoading=true;g.paused=true;   // assetsLoading: the arrival scene waits for this page to leave
+ try{await preloadZone(to,destOutfit,null,{minMs:900,commit});}
+ catch{if(!started)commit();}
+ finally{g.travelLoading=false;g.assetsLoading=false;g.paused=dlg.open;}
+ if(!entered){
+  g.log('เดินทางไม่ได้ กรุณาลองใหม่','bad');
+  if(g.zone===from){if(mode==='dungeon')openDungeon();else openFrontierWalk();}
+  return false;
+ }
+ refresh();g.onChange();
+ return true;
+}
 function openOutfit() {
   pauseForDlg();
   modal(`<h2>👘 ห้องเครื่อง Yama</h2>
@@ -8058,6 +8206,7 @@ function openStation(k, emergency = false, atPractice = false) {
   const stationHere = () => g.stations.find(x => x.def.k === k) || emergencyStation;
   let myGen = -1;                       // รุ่นของกล่องที่หน้านี้เป็นเจ้าของ (ตั้งค่าหลัง openDlg)
   let R = null;                         // ตัวคุมฉากในห้อง (src/room.js)
+  let canteenOpen = false;              // the canteen's orders panel
   function inspectPrison(id) {
     if (!g.inspectPrison(id)) return false;
     R.gateEffect(id,'scan');
@@ -8139,8 +8288,10 @@ function openStation(k, emergency = false, atPractice = false) {
     if(k==='canteen'){
       // FOREMAN: while Dam stands at the kitchen the orders (hire cook / server, who gets the rice) are given to him in ONE window - this one shows the same numbers read-only
       // FB3-MN5 (owner m4): no "go and talk to Dam" button any more - Dam and the workers stand INSIDE the canteen, and the player is inside too, so the orders are given right here
-      put(L,`<h2>🍙 โรงอาหาร</h2>${canteenPanelHtml(g,inside)}`);
-      bindWorkersPanel(L,g,()=>{panels();refresh();});
+      // owner 22 Dec: the orders open and close with a button, so the room itself stays in view
+      put(L,`<button type="button" class="btn-gold canteen-toggle" aria-expanded="${canteenOpen}">🍙 ${esc(t(canteenOpen?'canteen.manageClose':'canteen.manage'))}</button>${canteenOpen?canteenPanelHtml(g,inside):''}`);
+      L.querySelector('.canteen-toggle').onclick=()=>{canteenOpen=!canteenOpen;panels();L.querySelector('.canteen-toggle').focus();};
+      if(canteenOpen)bindWorkersPanel(L,g,()=>{panels();refresh();});
       put(A,'');if(Rg)Rg.hidden=true;return;
     }
 
@@ -8283,10 +8434,8 @@ function openStation(k, emergency = false, atPractice = false) {
         const [ax,ay] = R.anchor(...room.crew,R.crewHeight+.025);
         tags.push({id:'sword-training',ax,ay,pos:'above',label:'ฝึกวิชาดาบ',disabled:mgOpen});
       } else if (k === 'ngiw' && room.crew) {
-        const at = st.crewK === 'dam' ? room.guard || [room.crew[0]+.13,room.crew[1]] : room.crew;
-        const [ax,ay] = R.anchor(...at,R.crewHeight+.025);
-        const damHere = residentPresent(g, k);   // T3/1 (G6): Dam is drawn here only while he is free - the button follows him
-        tags.push({id:'sword-training',ax,ay,pos:'above',label:'ฝึกฟันดาบ',hint:damHere?'คุยกับดำ · เพิ่มพลังดาบ':`${crewName(g.crewOf('dam'),g.zone)}ไม่อยู่ที่นี่ตอนนี้`,keep:true,disabled:mgOpen||!damHere});
+        const [ax,ay] = R.anchor(...room.crew,R.crewHeight+.025);
+        tags.push({id:'sword-training',ax,ay,pos:'above',label:'ฝึกฟันดาบ',hint:'เพิ่มพลังดาบ',keep:true,disabled:mgOpen});
       }
       if (room.practice) {
         const [ax,ay] = R.anchor(...room.practice.prop,.035);
@@ -8515,6 +8664,13 @@ function openStation(k, emergency = false, atPractice = false) {
   function openStationDrill(){
     if(mgOpen||!drills[k]||!stationHere())return;
     const zone=g.zone,station=stationHere(),def=drills[k],ov=dlg.querySelector('#mg-ov'),reason=drillStatus(g,k);
+    if(reason){   // R11: cannot be played - one window in the middle of the screen, no how-to line or reward line
+      mgOpen=true; R.lock(true);
+      const gate=showDrillGate({reason,cleared:k==='krajok'&&!!LAMP.ensureMagic(g).lamp.towers[zone],
+        onClose:()=>{mgOpen=false;minigameQuit=null;R.lock(false);}});
+      minigameQuit=gate.close;
+      return;
+    }
     const prizes={krajok:'ตะเกียงวิเศษ +1 Lv / Lamp level',sawan:'ยามา Max MP +3',lan:'Max HP +5 ทั้งทีม / All allies',lokan:'ประสานพิพากษา +5% / Team Judgment'};
     const meditate = k === 'sawan';
     if (meditate) drawerMode = null;
@@ -8554,7 +8710,6 @@ function openStation(k, emergency = false, atPractice = false) {
       else if(!rising)unlock();
     };
     minigameQuit=close;ov.querySelector('.mg-x').onclick=close;
-    if(reason){const p=document.createElement('p');p.textContent=reason;stage.append(p);return;}
     const start=document.createElement('button');start.type='button';start.className='gold';start.textContent='เริ่ม / Start';stage.append(start);
     start.onclick=()=>{
       start.disabled=true;
@@ -8570,7 +8725,7 @@ function openStation(k, emergency = false, atPractice = false) {
         const back=stage.querySelector('.reward-actions button');
         back.onclick=close;
         back.focus({preventScroll:true});
-      },close,k==='krajok'?{treasure:mirrorCharge?.placedItem()}:{zone,breathPose:R.breathPose,hero:heroFace(),left:artUrl('crew-kan'),right:artUrl('crew-nira')},()=>paused);
+      },close,k==='krajok'?{zone,treasure:mirrorCharge?.placedItem()}:{zone,breathPose:R.breathPose,hero:heroFace(),left:artUrl('crew-kan'),right:artUrl('crew-nira')},()=>paused);
     };
   }
 
@@ -8677,7 +8832,7 @@ function openStation(k, emergency = false, atPractice = false) {
       </div>
       <div class="st-bottom-left">
         <div class="st-avatar"><span class="st-ava-row"><span class="hp-ring" id="st-hud-hp"><img src="${esc(artUrl('hero-yama-profile') || artUrl('hero-yama'))}" alt=""></span><span class="hud-rank-stars" id="st-stars"><i class="rk-star" data-lv="1">★</i><i class="rk-star" data-lv="2">★</i><i class="rk-star" data-lv="3">★</i></span></span>
-          <span class="hud-hpbar mp" title="${esc(t('battle.mp'))}"><i id="st-hud-mp"></i></span><small>${esc(HERO_NAME)}</small></div>
+          <span class="hud-hpbar mp" title="${esc(t('battle.mp'))}"><i id="st-hud-mp"></i></span><small>${esc(t('hud.heroName'))}</small></div>
         <button id="st-book" class="st-hud-item" aria-label="${esc(t('room.hud.book'))}"><img src="img/ui/icon-book.webp?v=dr1b1-icons" alt=""><span>${esc(t('room.hud.book'))}</span></button>
         <button id="st-bag" class="st-hud-item" aria-label="${esc(t('hud.bag'))}"><img src="img/ui/icon-bag.webp?v=dr1b1-icons" alt=""><span>${esc(t('hud.bag'))}</span></button>
       </div>
@@ -8984,6 +9139,59 @@ function renderStoryComic(root, story, onDone, intermission = null) {
 // ปิดกล่อง (ปุ่มรับรางวัล / ปุ่ม × มุมขวาบนที่ MutationObserver วางให้ทุกกล่อง / Esc) = เคลียร์ g.pendingReward แล้วปล่อยคิวถัดไป · ฟังก์ชันที่ค้างรอไว้ (rewardAfter) ทำงานหลังกล่องนี้
 const ABILITY_FX = Object.fromEntries(Object.entries(ABILITY_REWARDS).map(([k, d]) => [k, d.image]));
 let rewardAfter = null, rewardOpen = false;
+// FB6 BA7 (owner 23 Dec, f3 / f4): behind the windows after a border or gate fight stands the place Yama is really in - the live border map of this zone,
+// drawn by the same code as the walk (so both map modes, all zones, Yama at his spot), held still. It goes when the walk itself is back or nothing is open.
+let battlePlace = null;
+// True from the first sight of the border road until the gate court, the town or a new game replaces it: windows opened from the road keep the road behind them.
+let borderRoad = false;
+const onBorderRoad = () => borderRoad && !g.pendingRecovery && !!dungeonStatus(g);
+let roadWatch = null;
+const offRoad = () => { borderRoad = false; clearInterval(roadWatch); roadWatch = null; };
+const roadBusy = () => dlg.open || g.battle || g.pendingReward || rewardOpen || storyPlaying || g.storyQueue.length || g.notices.length || g.pendingLevel || g.pendingZone || g.sceneLoading;
+/** The road is left the moment its window closes on nothing (Esc, X), after a defeat, or once the town has stood bare for a second (a window opened from the road was closed instead of going back). */
+function standOnRoad() {
+  borderRoad = true;
+  let quiet = 0;
+  clearInterval(roadWatch);
+  roadWatch = setInterval(() => {
+    quiet = roadBusy() ? 0 : quiet + 1;
+    if (g.over || g.pendingRecovery || !dungeonStatus(g) || quiet > 3) offRoad();
+  }, 300);
+}
+function keepRoadBehind() { if (onBorderRoad() && !battlePlace && globalThis.document?.body) void showBattlePlace(); }
+function hideBattlePlace() {
+  if (!battlePlace) return;
+  clearInterval(battlePlace.timer); battlePlace.walk?.destroy(); battlePlace.el.remove(); battlePlace = null;
+}
+async function showBattlePlace() {
+  hideBattlePlace();
+  if (!globalThis.document?.body) return;
+  const zone = g.zone, el = document.createElement('div');
+  // FB6-T3: on a border road the place is the road itself (the road's own view, held still: no walking, no encounters)
+  const onRoad = !!dungeonStatus(g);
+  el.className = onRoad ? 'battle-place on-road' : 'battle-place'; el.setAttribute('aria-hidden', 'true'); el.inert = true;
+  el.innerHTML = onRoad ? '' : '<div class="frw-fullscreen"><div class="frw-map"><canvas width="1376" height="768"></canvas></div></div>';
+  document.body.append(el);
+  const mine = battlePlace = { el, walk:null, timer:0, quiet:0 };
+  mine.timer = setInterval(() => {
+    const busy = dlg.open || g.battle || g.pendingReward || rewardOpen || storyPlaying || g.storyQueue.length || g.notices.length || g.pendingLevel || g.pendingZone;
+    mine.quiet = busy ? 0 : mine.quiet + 1;
+    if (g.zone !== zone || g.over || mine.quiet > 3) hideBattlePlace();
+  }, 300);
+  if (onRoad) {
+    const chased = g.dungeonChaseCooldown;   // the next real view of the road still gets this grace period
+    mine.walk = { destroy:mountDungeonView(el, g, { isPaused:() => true }) };
+    g.dungeonChaseCooldown = chased;
+    return;
+  }
+  const bg = themeBackground(zone, 'frontier'), load = frontierSceneLoad(zone, bg);
+  if (load) await load(() => {});
+  if (battlePlace !== mine) return;
+  const unused = () => document.createElement('button');
+  mine.walk = makeFrontierWalk(el.querySelector('canvas'), g, { bg, kinds:g.zoneDef().mobs || [], wave:(g.frontierOf().clears || 0) + 1, alive:() => battlePlace === mine,
+    fab:unused(), nira:unused(), challenge:unused(), guide:unused(), isPaused:() => true, still:true, exits:{} });
+  await mine.walk.start();
+}
 function afterReward(fn) { if (g.pendingReward || rewardOpen) rewardAfter = fn; else fn(); }
 function openBattleReward() {
   const r = g.pendingReward;
@@ -8991,19 +9199,22 @@ function openBattleReward() {
   rewardOpen = true; sfx('star');
   const model = rewardView(r), totals = [], rows = [];
   const profile = r.victoryProfile;
+  // FB6 BA7: a border / gate reward carried the old painting of the gate - the live place takes its spot
+  const atGate = (typeof onBorderRoad === 'function' && onBorderRoad() || !!r.background && r.background === themeBackground(g.zone, 'frontier')) && !!globalThis.document?.body;
+  if (atGate) void showBattlePlace();
   if (model.coin > 0) totals.push(`<div class="reward-row"><img src="img/ui/icon-coin.webp?v=dr1b1-icons" alt=""><span><b>${esc(t('reward.coin'))}</b></span><span class="amt" aria-hidden="true" data-reward-coin>+${model.coin}</span></div>`);
   if (model.exp > 0) totals.push(`<div class="reward-row"><span class="badge">EXP</span><span><b>${esc(t('reward.exp'))}</b></span><span class="amt" aria-hidden="true" data-reward-exp>+${model.exp}</span></div>`);
   for (const it of model.items) if (ITEMS[it.k]) rows.push(`<div class="reward-row">${itemImg(it.k)}<span><b>${esc(itemName(it.k))}</b></span><span class="amt">×${it.n}</span></div>`);
   for (const id of model.weapons) rows.push(`<div class="reward-row power">${weaponImg(id)}<span><b>${esc(t(`weapon.${id}.name`))}</b><small>${esc(t('weapon.reward.hint'))}</small></span></div>`);
   for (const k of model.abilities) rows.push(`<div class="reward-row power">${ABILITY_FX[k] ? `<img src="${ABILITY_FX[k]}" alt="">` : '<span class="badge">+</span>'}<span><b>${esc(COMBAT_SKILLS[k]?.name || t('power.' + k))}</b><small>${esc(t('reward.power'))}</small></span></div>`);
   if (!r.guideZone && !rows.length) rows.push(`<div class="reward-none">${esc(t('reward.noDrop'))}</div>`);
-  modal(`${r.background ? `<img class="reward-world-image" src="${esc(r.background)}" alt="${esc(t('reward.background'))}">` : ''}<section class="reward-world-panel">
+  modal(`${r.background && !atGate ? `<img class="reward-world-image" src="${esc(r.background)}" alt="${esc(t('reward.background'))}">` : ''}<section class="reward-world-panel">
     <header class="reward-heading"><img class="reward-glow" src="img/ui/result-glow-v1.webp?v=dr1b1-icons" alt="" aria-hidden="true" onerror="this.remove()"><div class="reward-title"><img class="reward-banner" src="img/ui/result-banner-v1.webp?v=dr1b1-icons" alt="" aria-hidden="true" onerror="this.remove()"><h2>${esc(r.title || t('reward.title'))}</h2></div>
     ${profile ? `<img class="reward-victory-profile" src="${esc(profile.art)}" alt="${esc(r.who || '')}"><p class="reward-description">${esc(getLang() === 'en' ? profile.en : profile.th)}</p>` : `<p class="reward-who">${esc(r.who || '')}</p>`}${r.description ? `<p class="reward-description">${esc(r.description)}</p>` : ''}</header>
     <div class="reward-content"><section class="reward-totals"><h3>${esc(t('reward.summary'))}</h3><div class="reward-list">${totals.join('') || `<p class="reward-none">${esc(t('reward.noGain'))}</p>`}</div></section>
       <section class="reward-loot"><h3>${esc(t('reward.loot'))}</h3><div class="reward-list">${rows.join('')}</div></section></div>
     <p class="b3-sr-only" role="status" aria-live="polite" aria-atomic="true" data-reward-live></p>
-    <footer class="reward-actions"><button type="button" class="gold" data-reward-next>${esc(t('reward.showTotals'))}</button></footer></section>`, null, r.background ? 'battle-reward reward-world' : 'battle-reward');
+    <footer class="reward-actions"><button type="button" class="gold" data-reward-next>${esc(t('reward.showTotals'))}</button></footer></section>`, null, atGate ? 'battle-reward reward-world reward-place' : r.background ? 'battle-reward reward-world' : 'battle-reward');
   const gen = dlgGen, button = dlg.querySelector('[data-reward-next]');
   const counter = startRewardCount({ ...model, reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,
     isCurrent:() => dlg.open && gen === dlgGen && g.pendingReward === r,
@@ -9015,6 +9226,7 @@ function openBattleReward() {
   const closed = () => {
     if (dlg.open && gen === dlgGen) return;
     counter.cancel(); dlg.removeEventListener('close', closed); rewardOpen = false;
+    if (typeof dropWaitingVoice === 'function') dropWaitingVoice();   // FB6 BA1: the reward page is closed - a victory line still waiting is dropped
     // A replacement receipt owns its own acknowledgement and must not be cleared by this close.
     if (g.pendingReward !== r) { g.onChange(); return; }
     if (r.encounter) { if (!g.acknowledgeFinalReward()) { g.onChange(); return; } }
@@ -9141,6 +9353,7 @@ function showPendingStory(fromTrial = false) {
     const classes = ['intro-comic-dialog'];
     if (comic.compact) classes.push('compact-story-portrait');
     if (comic.borderGate) classes.push('border-gate-backdrop');
+    if (typeof keepRoadBehind === 'function') keepRoadBehind();
     pauseForDlg();
     const cls = lines ? 'story-talk' : classes.join(' ');
     if (fromTrial && dlg.open) dlg.className = cls;
@@ -9224,7 +9437,7 @@ g.onChange = () => {
   // "ได้พลังใหม่ · ตวาดข่มขู่" box pops up over the settings / cover (found 12 Nov 2569).  Notifications wait until startPlay().
   if (!started) return;
   if(g.mapTravel)return;
-  if (g.assetsLoading) return;
+  if (g.assetsLoading || g.sceneLoading) return;
   // Hold the world before story/boss handlers can show any art from the new branch.
   if (g.pendingZone) {
     const z = g.pendingZone;
@@ -9805,7 +10018,7 @@ function openIntro(fromTitle = false) {
 
 window.G = g;
 window.__gateScene = playGateScene; window.__ryujinScene = playRyujinScene; window.__cerberusScene = playCerberusScene; window.__bossPier = openBossPier;   // T5'/4: Playwright handle - the end of the border walk without walking it (like window.__camera)
-window.__caveScene = playCaveScene; window.__frontierWalk = openFrontierWalk;   // SF1: Playwright handle - opens the real frontier walk screen (the gate itself is far from the spawn); everything after (walk, fight button, battle) is the player's own path
+window.__caveScene = playCaveScene; window.__frontierWalk = openFrontierWalk; window.__borderWalk = openDungeon;   // SF1: Playwright handle - opens the real frontier walk screen (the gate itself is far from the spawn); everything after (walk, fight button, battle) is the player's own path
 window.__sceneToClient = (x, y) => {   // Playwright: จุดบนฉาก → พิกัดหน้าจอ (ตรงข้ามกับ toScene)
   const v = mapCam.viewport, r = cv.getBoundingClientRect();
   return v?.sx ? [r.left + (x * v.sx + v.tx) / v.width * r.width, r.top + (y * v.sy + v.ty) / v.height * r.height]

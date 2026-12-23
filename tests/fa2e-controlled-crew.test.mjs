@@ -146,8 +146,8 @@ test('FA2e: ui.js asks "controlled?" from foeIsControlled / data-controlled and 
 });
 
 test('FA2e: facing - the two gate guards whose idle atlas did not match their standing picture on the enemy side; our side and every other crew idle are unchanged', () => {
-  assert.deepEqual({...FOE_SIDE_CREW_IDLE_FACE}, {'crew:asia:guard': -1, 'crew:west:guard': 1});
-  assert.equal(foeAtlasFace('crew:asia:guard', 'idle'), -1);
+  assert.deepEqual({...FOE_SIDE_CREW_IDLE_FACE}, {'crew:west:guard': 1});
+  assert.equal(foeAtlasFace('crew:asia:guard', 'idle'), 1, 'FB6 EV25: the Eastern guard looks left as an enemy');
   assert.equal(foeAtlasFace('crew:west:guard', 'idle'), 1);
   assert.equal(foeAtlasFace('crew:th:guard', 'idle'), -1, 'unchanged');
   for (const k of ['crew:asia:guard', 'crew:west:guard']) assert.equal(foeAtlasFace(k, 'attack'), -1, 'attack / hurt / ko stay mirrored');

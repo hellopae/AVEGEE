@@ -4,6 +4,8 @@ import { readFileSync, existsSync } from 'node:fs';
 import { assetTier } from '../src/asset-preload.js';
 import { gateKarma, gateTotalKarma, archiveRecord, archiveCard, gateEffectPose, drawGateEffect } from '../src/h4-location-ui.js';
 import { mountMirrorCharge, MIRROR_ROOM_LAYOUT, MIRROR_FOOT, mirrorSolution, mirrorBeam, nearMirror, mirrorObstacle } from '../src/mirror-charge.js';
+// ZA9: this file pins the old zone 1 rooms, still reachable with ?blockout=0; the live ones are in in1/in2/rm/rr/za9 tests.
+globalThis.location??={search:'?blockout=0'};
 const manifest=JSON.parse(readFileSync(new URL('../img/manifest.json',import.meta.url)));
 globalThis.fetch=async()=>({ok:true,json:async()=>manifest});
 globalThis.Image=class {naturalWidth=1717;naturalHeight=916;set src(v){this.url=v;queueMicrotask(()=>this.onload?.());}};

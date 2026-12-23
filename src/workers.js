@@ -1,4 +1,5 @@
-import {townPreview} from './route-blockout/town-floor.js';
+import {advanceCanteenRoom} from './canteen-room-motion.js';
+import {townFor} from './route-blockout/town-floor.js';
 import {walkPhase} from './walk-motion.js';
 import {revisedImageUrl} from './asset-preload.js';
 import {advanceWorkerMealMotions,workerMealBusy} from './worker-meal-motion.js';
@@ -224,7 +225,10 @@ function target(g,w) {
 }
 export function stationWorkPoint(g,def,offset){
   // Keep the work positions on the same landing as the door.
-  if(townPreview&&g.zone==='th'){
+  const layout=townFor(g.zone);
+  const pad=layout?.workPoint?.(def,offset);
+  if(pad)return nearestWalk(...pad);
+  if(layout&&g.zone==='th'){
     if(def.k==='canteen')return nearestWalk(def.x+offset,680);
     if(def.k==='tarang')return nearestWalk(def.x+offset,504);
     if(def.k==='krata'&&offset<0)return nearestWalk(449,598);
@@ -258,6 +262,7 @@ export function advanceWorkers(g,dt,now=Date.now()) {
   const workers=zoneWorkers(g);
   advanceWorkerMealMotions(workers,dt);
   const starts=workers.map(w=>[w,w.x,w.y]);
+  const picked=[];
   for(const w of workers) {
     w.moving=false;w.sitting=false;w.pathRetry=Math.max(0,(w.pathRetry||0)-Math.min(dt,120));
     if(workerMealBusy(w)||advanceCanteenDiner(g,w,dt))continue;
@@ -290,7 +295,7 @@ export function advanceWorkers(g,dt,now=Date.now()) {
         if(d<2)w.path.shift();else {const speed=Math.min(d,Math.min(dt,120)*.11);w.moving=stepTo(w,dx/d*speed,dy/d*speed);if(!w.moving)w.path=null;}
       }
     } else if(w.resting||w.mode==='rest'){w.sitting=true;} else if(w.job.kind==='food'){
-      if(w.job.phase==='pickup'){const kitchen=canteenState(g);if(kitchen.meals>0){kitchen.meals--;w.meal=true;w.job.phase='deliver';w.path=null;w.pathRetry=0;w.arrived=false;}else cancelJob(g,w);}
+      if(w.job.phase==='pickup'){const kitchen=canteenState(g);if(kitchen.meals>0){kitchen.meals--;w.meal=true;picked.push(w);w.job.phase='deliver';w.path=null;w.pathRetry=0;w.arrived=false;}else cancelJob(g,w);}
       else {const c=mealRecipient(g,w.job.recipient);if(c&&Math.hypot(w.x-(c.x??c.hx),w.y-(c.y??c.hy))<40){serveMeal(g,w);cancelJob(g,w);}else w.foodGoalSource=null;}
     } else if(w.job.kind==='gather') {
       w.job.worked=(w.job.worked||0)+Math.min(dt,120);
@@ -311,6 +316,7 @@ export function advanceWorkers(g,dt,now=Date.now()) {
     }
   }
   for(const [w,x,y] of starts)rememberStride(w,x,y);
+  if(g.zone==='th'&&workers.length)advanceCanteenRoom(g,workers,Math.min(120,dt),picked);
 }
 export function assignWorkerEscort(g,walk) {
   if(walk?.destination==='station'||!walk?.path?.length||walk.escort||walk.courier||g.food<WORKER_RULES.food)return false;
@@ -396,6 +402,7 @@ export const workerHeading=(dx,dy)=>Math.abs(dy)>Math.abs(dx)*1.2?(dy>0?'down':'
 export function workerRow(w,v2=false) {
   if(!v2)return w.moving?1:w.arrived&&['build','repair','gather'].includes(w.job?.kind)?2:0;
   const R=WORKER_ROW_V2;
+  if(w.reaching)return R.up; // stop facing the counter before taking the plate
   // Escort is a duty, not a permanent outstretched-arm pose. Walk and stop like other workers.
   if(w.moving) {
     if(w.cargo==='ngiwWood')return R.carryThorns;
@@ -443,6 +450,28 @@ const cookArt=zone=>stripArt('cook:'+zone,workerCookAssets(zone));
 const carryArt=zone=>stripArt('carry:'+zone,workerCarryAssets(zone));
 /** The strip art is drawn only once its image has decoded; until then callers fall back to the old poses. */
 export const workerCarryReady=zone=>{const a=carryArt(zone);return !!(a?.im.complete&&a.im.naturalWidth);};
+// Clip the tray and rice from the first carry cel, excluding the fingers.
+// Reusing the carry sheet also warms the in-hand art before pickup.
+export function drawCounterPlate(ctx,x,y,h){
+  const art=carryArt('th');
+  carrySideArt('th');
+  if(!readyImage(art?.im))return;
+  const k=h/270;
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.scale(k,k);
+  ctx.fillStyle='rgba(38,10,4,.48)';
+  ctx.beginPath();ctx.ellipse(0,-2,48,10,0,0,Math.PI*2);ctx.fill();
+  ctx.translate(-202,-225);
+  ctx.beginPath();
+  for(const [u,v] of [[159,213],[165,211],[169,196],[180,184],[190,183],[201,194],
+    [213,182],[226,182],[236,191],[239,207],[247,209],[247,215],[232,224],[175,225]]){
+    ctx.lineTo(u,v);
+  }
+  ctx.closePath();ctx.clip();
+  ctx.drawImage(art.im,158,181,90,45,158,181,90,45);
+  ctx.restore();
+}
 /** Row of a cook strip (0 right, 1 left) and of a carry strip (0 side, 1 side-left, 2 down, 3 up) for a worker's current facing. */
 export const cookRow=w=>w.face===-1&&(cookArt(w.homeZone)?.rows.length||1)>1?1:0;
 export const carryRow=w=>w.heading==='down'?2:w.heading==='up'?3:w.face===-1?1:0;

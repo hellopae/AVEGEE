@@ -191,7 +191,7 @@ dialog.team-manage[open],dialog.nira-office[open] {
   text-align:center;
   white-space:normal;
 }
-.personnel-dialog .personnel-pill.gold,.personnel-dialog .personnel-confirm.gold { background:#a46a25; border-color:var(--personnel-gold); }
+.personnel-dialog .personnel-pill.gold,.personnel-dialog .personnel-confirm.gold { background:#a46a25; color:#fff; border-color:var(--personnel-gold); }
 .personnel-dialog .gold:hover:not(:disabled) { background:#b77930; }
 .personnel-dialog .personnel-confirm { min-width:106px; }
 .personnel-guard-status { min-height:44px; display:grid; place-items:center; font-size:clamp(12px,.85vw,17px); text-align:center; }

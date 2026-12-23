@@ -1,4 +1,5 @@
 import { t } from './i18n.js';
+import { createMirrorBeamFx } from './mirror-beam-fx.js';
 // Optical reflection in image coordinates: the mirror angle is its surface line.
 export const MIRROR_LAYOUT = { source:[.85,.61], pivot:[.735,.52], target:[.50,.27] };
 export const MIRROR_HOLD_MS = 1800;
@@ -42,9 +43,19 @@ export const LENS_HOLE = Array.from({length:24},(_,i)=>{
   return [LENS_FOOT[0]+.019*Math.cos(a),LENS_FOOT[1]+.014*Math.sin(a)];
 });
 
+let thaiLens;
+export function towerLensImage(zone) {
+  if (zone !== 'th') return null;
+  if (!thaiLens) {
+    thaiLens = new Image();
+    thaiLens.src = 'img/rooms-wide/th-krajok-lens-v1.webp';
+  }
+  return thaiLens;
+}
+
 // Shared by the depth-sorted room and the stationary mini-game backdrop.
 // Scale uniformly in lens radii so the rim stays round even on a narrower board.
-export function drawTowerLens(ctx, door, centre, footY, radius, lit) {
+export function drawTowerLens(ctx, door, centre, footY, radius, lit, art) {
   ctx.save();
   ctx.translate(...centre);
   ctx.scale(radius,radius);
@@ -68,9 +79,25 @@ export function drawTowerLens(ctx, door, centre, footY, radius, lit) {
     }
     ctx.restore();
   }
+  oval(0,h+.06,1,.28,'#200c0a88');
+  if (art?.naturalWidth) {
+    // 120 px per radius. Lens (144,156), foot (144,636). Overlap on the
+    // straight shaft so fractional scales leave no gap on the shorter drill board.
+    ctx.imageSmoothingEnabled = true;
+    const postY = Math.min(1.5, h - 1);
+    ctx.drawImage(art, 0,336,288,336, -1.2,postY,2.4,(h-postY)*336/300);
+    ctx.drawImage(art, 0,0,288,348, -1.2,-1.3,2.4,2.9);
+    if (lit) {
+      const focus = ctx.createRadialGradient(0,0,0,0,0,.78);
+      focus.addColorStop(0,'#fffde9');
+      focus.addColorStop(1,'#fff3ac00');
+      oval(0,0,.78,.78,focus);
+    }
+    ctx.restore();
+    return;
+  }
   const gold=ctx.createLinearGradient(-1,0,1,0);
   ['#7e3914','#ffce56','#ad5415','#fff4a3','#bc6417','#ffdb68','#71300f'].forEach((c,i)=>gold.addColorStop(i/6,c));
-  oval(0,h+.06,1,.28,'#200c0a88');
   ctx.fillStyle='#612309';ctx.fillRect(-.16,.9,.32,h-.9);
   ctx.fillStyle=gold;ctx.fillRect(-.11,.9,.22,h-.9);
   for(const y of [1.27,h-.58]){
@@ -113,10 +140,13 @@ export function mirrorClearPosition(x,y) {
 export const nearMirror = ([x,y]) => Math.hypot(x-MIRROR_FOOT[0],(y-MIRROR_FOOT[1])*.7) <= .105;
 export function mountMirrorCharge(roomEl, { anchor, canPlace, canCharge, canAdjust = () => true, onCharge, onState = () => {}, alive, paused = () => false }) {
   const layer=document.createElement('div');layer.className='mirror-room-layer';roomEl.append(layer);
-  layer.innerHTML=`<svg class="mirror-light" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path data-ray-glow fill="none" stroke="#eeb743" stroke-width=".8" opacity=".45"/><path data-ray fill="none" stroke="#fff1b6" stroke-width=".22"/><circle data-target r=".48" fill="#fff6cc"/></svg><img class="mirror-charge-treasure" alt="" hidden><img class="mirror-charge-base" src="img/mirror-charge-base.webp" alt=""><img class="mirror-charge-pane" src="img/mirror-charge-pane.webp" alt="${t('mirror.reflector')}" draggable="false">`;
+  layer.innerHTML=`<canvas class="mirror-light" data-ray data-ray-glow aria-hidden="true"></canvas><img class="mirror-charge-treasure" alt="" hidden><img class="mirror-charge-base" src="img/mirror-charge-base.webp" alt=""><img class="mirror-charge-pane" src="img/mirror-charge-pane.webp" alt="${t('mirror.reflector')}" draggable="false">`;
   const panel=document.createElement('section');panel.className='mirror-room-controls';panel.setAttribute('aria-label',t('room.krajok.adjust'));roomEl.append(panel);
   panel.innerHTML=`<div class="mirror-puzzle-footer"><label>${t('mirror.angle')} <output>0°</output><input aria-label="${t('room.krajok.adjust')}" type="range" min="0" max="179" step="1" value="0"></label><div class="mirror-charge-stepper"><button type="button" data-turn="-1">↶ −1°</button><button type="button" data-turn="1">↷ +1°</button><button type="button" data-remove>${t('mirror.remove')}</button><button type="button" data-mirror-close>${t('room.close')}</button></div><progress max="1800" value="0" aria-label="${t('mirror.progress')}"></progress><small class="mirror-status" role="status"></small></div>`;
-  const ray=layer.querySelector('[data-ray]'),glow=layer.querySelector('[data-ray-glow]'),target=layer.querySelector('[data-target]');
+  const ray=layer.querySelector('[data-ray]'),glow=layer.querySelector('[data-ray-glow]');
+  const light=createMirrorBeamFx(layer.querySelector('.mirror-light'));
+  const still=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+  let lightClock=0;
   const base=layer.querySelector('.mirror-charge-base'),pane=layer.querySelector('.mirror-charge-pane'),range=panel.querySelector('input'),output=panel.querySelector('output'),progress=panel.querySelector('progress'),status=panel.querySelector('.mirror-status');
   const treasure=layer.querySelector('.mirror-charge-treasure');
   let item=null,placed=false,angle=0,held=0,charged=false,frame=0,last=performance.now(),stopped=false,drag=null;
@@ -154,9 +184,14 @@ export function mountMirrorCharge(roomEl, { anchor, canPlace, canCharge, canAdju
       if (item) point(treasure,tp);
       const width=Math.abs(xaxis[0]-origin[0])*.075; base.style.width=pane.style.width=`${width}%`;
       pane.style.transform=`translate(-50%,-50%) rotate(${angle}deg)`;
-      ray.setAttribute('d',`M${xy(sp)} L${xy(pp)} L${xy(end)}`);glow.setAttribute('d',ray.getAttribute('d'));
-      target.setAttribute('cx',tp[0]);target.setAttribute('cy',tp[1]);
-      target.setAttribute('opacity',beam.hit?'1':'0');layer.classList.toggle('mirror-hit',beam.hit);
+      const path=`M${xy(sp)} L${xy(pp)} L${xy(end)}`;ray.setAttribute('d',path);glow.setAttribute('d',path);   // beam geometry in room percent
+      layer.classList.toggle('mirror-hit',beam.hit);
+      // R10b: the light itself. Picture only - the aim, hit test and hold time above are untouched.
+      if(!paused())lightClock+=dt;
+      const drop=MIRROR_FOOT[1]-layout.pivot[1];   // the pivot's height over the floor, for the spill under the beam
+      light.draw({width:roomEl.clientWidth,height:roomEl.clientHeight,points:[sp,pp,end],target:tp,
+        floor:[anchor(...LENS_FOOT),anchor(...MIRROR_FOOT),anchor(beam.end[0],beam.end[1]+drop)],
+        hit:beam.hit,time:lightClock,reduced:!!still?.matches});
       progress.value=held;range.disabled=charged || paused() || !canAdjust();
       panel.querySelectorAll('[data-turn]').forEach(b=>b.disabled=range.disabled);
       status.textContent=charged?t('mirror.success'):paused()?t('mirror.paused'):!canAdjust()?t('h4.mirrorNear'):!canCharge(item)?t('mirror.wait'):beam.hit?t('mirror.hold'):t('mirror.aim');

@@ -131,6 +131,8 @@ export function createAssetQueue(load, lanes = 3, ready = new Set()) {
 
 // Keep logical asset paths in resolvers and use the same HTTP URL for preloads and direct image requests.
 const IMAGE_REVISIONS = [
+  [/^img\/(?:zone-boss-cutscene|map-zone1\/v7r\/(?:r[12]-c8|zone1-terrain-v7-preview))\.webp$/, 'fb6c2'],
+  [/^img\/(?:food-art\/canteen-asia|town-district\/house-left-two-asia-v3|frontier-courtyards\/asia\/zg2)\.webp$/, 'fb6c1'],
   [/^img\/verdict\/(?:th|asia|west|cyberhell)-(?:judge|hold)\.webp$/, 'fb5vc1'],
   [/^img\/(?:event-walk\/[^/]+|talk\/(?:merchant|boatman)-th-normal)\.webp$/, 'fb5a4'],
   [/cut-(?:orochi-(?:maul|reveal)|susanoo-descends|kusanagi-gift)-asia\.webp$/, 'fb6d4'],
@@ -207,6 +209,18 @@ export async function warmImage(url, timeoutMs = 45000) {
     try { await cache?.put(url, copy); } catch {}
   } finally { fetched.release(); }
 }
+const fileOf = new Map();   // blob: address -> the picture file it was made from
+/** The bytes of the file behind a loaded <img>, or null. loadImage gives its pictures a blob: address and takes it back once they are decoded, so that
+ *  address cannot be fetched: the file is read from the image cache (or over HTTP) by its own name. */
+export async function imageBytes(image) {
+  const src = image.currentSrc || image.src, file = fileOf.get(src) || src;
+  if (typeof fetch !== 'function' || (file === src && src.startsWith('blob:'))) return null;
+  try {
+    const kept = file !== src && globalThis.caches ? await (await caches.open(IMAGE_CACHE)).match(file) : null;
+    const response = kept || await fetch(file);
+    return response.ok ? await response.blob() : null;
+  } catch { return null; }
+}
 export async function loadImage(url, timeoutMs = 30000, onLoaded = null) {
   if (globalThis.location?.protocol === 'avegee:' && /^img\//.test(url)) {
     return decodeImage(url, timeoutMs, onLoaded);
@@ -227,6 +241,7 @@ export async function loadImage(url, timeoutMs = 30000, onLoaded = null) {
         } finally { fetched.release(); }
       }
       cachedUrl = URL.createObjectURL(await response.blob());
+      fileOf.set(cachedUrl, url);
     } catch { cache = null; }
   }
   try { return await decodeImage(cachedUrl || url, timeoutMs, onLoaded); }

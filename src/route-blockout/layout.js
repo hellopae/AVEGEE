@@ -2,7 +2,7 @@ import {patches,cover} from './baked.js';
 
 // Splice the half-open scanline intervals after the legacy wall bands have been
 // applied. Keep the same RLE contract for paths, movement, saves and followers.
-function patchMask({cols,rows,runs},regions){
+export function patchMask({cols,rows,runs},regions){
   const pixels=new Uint8Array(cols*rows);
   let offset=0;
   // Only a partial preview needs the old mask outside its bounds.

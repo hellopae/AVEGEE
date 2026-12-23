@@ -7,6 +7,8 @@ import { teaBackground, teaRoom, TEA_REST_TOTAL_MS } from '../src/tea-recovery.j
 import { nearRoomExit, roomExit } from '../src/proximity.js';
 import { exitStep } from '../src/exit-marker.js';
 import { onRoomFloor } from './helpers/room-floor.mjs';
+// ZA9: this file pins the old zone 1 rooms, still reachable with ?blockout=0; the live ones are in in1/in2/rm/rr/za9 tests.
+globalThis.location??={search:'?blockout=0'};
 
 const bg = teaBackground('th');
 const rail = 'img/rooms-wide/th-tea-front-v2.webp';

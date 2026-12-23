@@ -62,13 +62,13 @@ test('Reaction sheets and summon attack sheets are present',()=>{
     assert.ok(existsSync(new URL('../'+rec.src,import.meta.url)));
   }
 });
-test('Thai krata/lokan rooms with a spirit draw progress under the name, retain the training ring and omit the countdown',()=>{
+test('Thai krata/lokan rooms with a spirit draw progress under the name, have no floor ring and omit the countdown',()=>{
   const room=readFileSync(new URL('../src/room.js',import.meta.url),'utf8');
-  // the staged spirit block must not end the actor early (that dropped the label/bar) and must not hide the ring
+  // the staged spirit block must not end the actor early (that dropped the label/bar); floor rings are gone (owner 22 Dec)
   const staged=room.slice(room.indexOf('const staged = '),room.indexOf('chains(x,y);',room.indexOf('const staged = ')));
   assert.ok(staged.length>500);
   assert.doesNotMatch(staged,/\breturn;\s*\n\s*\}/,'staged block returns before the label and bar');
-  assert.match(room,/if \(room\.training && !\['sala','ngiw','dab','sawan'\]\.includes\(def\.k\)\) \{/);
+  assert.doesNotMatch(room,/ellipse\(ax, ay, U \* 0\.075|ellipse\(px\(x\),py\(y\),U\*\.065/);
   const after=room.slice(room.indexOf('chains(x,y);',room.indexOf('const staged = ')));
   const tail=after.slice(0,after.indexOf('} });'));
   assert.match(tail,/const p = Math\.min\(1, sl\.progress \/ sl\.need\);/);

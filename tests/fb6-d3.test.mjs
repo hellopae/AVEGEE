@@ -10,6 +10,8 @@ import {wideStationRoom} from '../src/room-art-assets.js';
 import {GATE_EFFECT_MS} from '../src/h4-location-ui.js';
 import * as mastery from '../src/station-mastery.js';
 import * as LAMP from '../src/lamp.js';
+// ZA9: the live zone 1 rooms (default since 23 Dec), without the light sheet this mock has no canvas for.
+globalThis.location??={search:'?light=0'};
 
 const zones=['th','asia','west','cyberhell'];
 const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');

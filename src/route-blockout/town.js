@@ -1,25 +1,11 @@
 // Zone 1 terraces. Coordinates are the projection at 1 world unit/px.
 // Heights are relative to the river. A joint between terraces is a stair,
 // never the union of two expanded landings.
-import {floor, rail, pillar} from './parts.js';
-import {mesh} from './mesh.js';
+import {BRIDGE_RAILS} from '../town-bridge-rails.js';
+import {rail} from './parts.js';
+import {townParts,projectTown} from './town-model.js';
 
-const floors=[],rails=[],posts=[];
-function terrace(id,h,points){
-  floors.push({...floor(id,points.map(([x,y])=>[x,y+h])),height:h});
-}
-function stair(id,top,bottom){
-  terrace(id,0,[...top,...bottom.slice().reverse()]);
-}
-// The lip and toe share x stations. The rock face is below the lip, not a
-// railing above it. Its base must not subtract a second band from the paving.
-function cliff(id,profile){
-  rails.push({id,line:profile.map(([x,,base])=>[x,base]),thickness:0,
-    height:profile.map(([,rim,base])=>base-rim)});
-}
-function post(id,x,y,w,h){
-  posts.push(pillar(id,x,y,w,h));
-}
+const {floors,rails,posts,terrace,stair,cliff,post}=townParts();
 
 terrace('tarang',265,[[1384,472],[1410,454],[1464,439],[1478,417],[1468,393],[1489,356],
   [1517,333],[1564,316],[1544,298],[1503,291],[1470,272],[1458,262],[1523,258],[1564,278],
@@ -58,7 +44,9 @@ terrace('judgment',90,[[1365,987],[1475,916],[1499,878],[1531,872],[1545,855],[1
   [1566,1094],[1502,1099],[1412,1086],[1377,1080],[1475,1060],[1489,1018]]);
 terrace('lava-flight',0,[[1223,1055],[1394,979],[1450,987],[1468,1010],[1384,1044],[1293,1073],[1223,1100]]);
 terrace('west-low-landing',30,[[1225,1081],[1278,1073],[1282,1111],[1409,1164],[1489,1196],
-  [1533,1244],[1300,1265],[1283,1159],[1224,1144]]);
+  [1533,1244],[1311,1250],[1305,1205],[1300,1180],[1298,1163],[1294,1150],[1289,1143],[1283,1142],[1268,1146],[1224,1144]]);
+// The rock beside this landing stands in front of it: its toe is lower.
+cliff('landing-rock',[[1226,1146,1200],[1264,1160,1246],[1273,1155,1240],[1283,1143,1232],[1289,1144,1231],[1295,1152,1229],[1299,1172,1225],[1305,1205,1222]]);
 cliff('lava-side',[[1366,1046,1066],[1412,1036,1075],[1472,1011,1057],[1480,1015,1021]]);
 cliff('judgment-west',[[1290,1072,1111],[1380,1080,1150],[1479,1096,1193],[1541,1100,1204],
   [1628,1092,1205],[1723,1123,1226],[1803,1131,1228]]);
@@ -74,11 +62,11 @@ for(const [id,x,y,u,v] of [['sw',1804,1131,1799,1231],['se',1906,1131,1910,1231]
   rails.push(rail(id,[[x,y],[u,v]].sort((a,b)=>a[0]-b[0]),8));
   post(id+'-finial',x,y,5,11);
 }
-terrace('tea-sala',30,[[1306,1217],[1458,1207],[1513,1217],[1616,1210],[1718,1230],[1783,1234],
+terrace('tea-sala',30,[[1310,1217],[1458,1207],[1513,1217],[1616,1210],[1718,1230],[1783,1234],
   [1912,1235],[1986,1221],[2064,1200],[2135,1206],[2217,1201],[2327,1215],[2331,1244],
   [2370,1264],[2397,1320],[2428,1362],[2392,1390],[2407,1430],[2382,1480],[2351,1479],
   [2313,1477],[2258,1461],[2174,1460],[2112,1480],[2010,1506],[1930,1501],[1846,1502],
-  [1756,1480],[1693,1458],[1618,1454],[1515,1484],[1447,1477],[1332,1418],[1264,1378],[1287,1330]]);
+  [1756,1480],[1693,1458],[1618,1454],[1515,1484],[1447,1477],[1332,1418],[1264,1378],[1264,1300],[1268,1262],[1285,1247],[1301,1236]]);
 cliff('tea-lip',[[1280,1391,1448],[1332,1419,1519],[1447,1478,1590],[1498,1484,1571],[1543,1481,1540],[1618,1456,1520]]);
 cliff('merchant-lip',[[1694,1458,1518],[1770,1483,1542],[1848,1504,1576]]);
 cliff('sala-lip',[[2000,1505,1587],[2068,1492,1546],[2167,1465,1518]]);
@@ -132,17 +120,24 @@ for(const [x,y] of [[1764,1247],[1937,1240]])
 // Leaves overhanging the diagonal stair and the east terrace. The lane
 // ends at their roots. Only the crown projects up over the tread.
 for(const [x,y,w,h] of [[1337,609,20,33],[1396,552,16,20],[1411,633,20,38],
-  [2358,1220,23,45],[2409,1276,19,34],[2419,1421,19,35],[2008,2387,17,48]]){
+  [2008,2387,17,48]]){
   posts.push({id:'bush-'+x,at:[x,y],rings:[[0,w*.45,4],[h*.4,w,3],[h*.8,w*.77,3],[h,3,1]]});
 }
+// Whole crowns on the east edge, traced leaf to leaf. Yama is behind them
+// anywhere above the roots, not only behind the trunk.
+for(const [id,x,y,rings] of [
+  ['yellow-tree',2345,1250,[[0,5,3],[34,6,3,-4],[38,27,3,7],[50,45,3,2],[64,43,3,6],[76,35,3,8],[81,21,3,9]]],
+  ['orange-tree',2424,1274,[[0,5,3],[4,23,3,-22],[12,28,3,-23],[24,32,3,-27],[36,38,3,-34],[49,35,3,-34],[62,22,3,-29],[74,8,3,-29]]],
+  ['green-bush',2415,1318,[[0,8,3],[10,18,3,-5],[23,25,3,-7],[36,25,3],[46,21,3,4],[55,11,3,6]]],
+  ['red-bush',2440,1438,[[0,6,3],[8,29,3,9],[18,45,3,5],[38,42,3,-6],[53,31,3,-15],[59,13,3,-12]]],
+])posts.push({id,at:[x,y],rings});
 post('gate-post',1984,2327,11,18);
 cliff('gate-east',[[1983,2313,2382],[2040,2304,2360],[2120,2284,2330],[2200,2254,2308],[2265,2221,2274],[2305,2183,2220]]);
 cliff('gate-lip',[[1531,2168,2202],[1553,2208,2240],[1606,2245,2285],[1744,2303,2357],[1851,2315,2397]]);
 rails.push(rail('gate-left',[[1844,2560],[1854,2316]],9),rail('gate-right',[[1976,2317],[1990,2560]],8));
 
 // Each station is [x, far curb, near curb]. Keep both toes as solid strips.
-// The original ice arch has a raised balustrade. The other spans have low
-// stone or timber edging. Nothing is copied from the terrain into the actor.
+// Low curbs on the stone crossings. The snow deck has open edges.
 function span(id,z,profile,front=3){
   const back=profile.map(([x,y])=>[x,y]),near=profile.map(([x,,y])=>[x,y]);
   terrace(id,z,[...back,...near.slice().reverse()]);
@@ -217,12 +212,12 @@ rails.push(rail('heaven-head-w',[[2477,254],[2479,294]],7),rail('heaven-head-e',
 cliff('heaven-west',[[2399,498,561],[2427,530,612],[2471,559,580]]);
 cliff('heaven-east',[[2550,565,607],[2573,545,603],[2650,530,582],[2749,499,578],[2811,467,516]]);
 rails.push(rail('sawan-left',[[2442,640],[2481,560]],7),rail('sawan-right',[[2502,645],[2539,570]],7));
-terrace('ice-west',230,[[2780,454],[2840,431],[2888,405],[2916,405],[2914,429],[2861,448],[2800,466]]);
-span('ice',230,[[2906,411,433],[2931,406,428],[2966,402,424],[3000,400,422],
- [3034,401,423],[3069,405,427],[3093,410,432]],12);
-for(const x of [2906,3093])post('ice-post-'+x,x,433,6,13);
-terrace('ice-east',230,[[3080,407],[3120,417],[3177,441],[3216,464],[3257,483],[3314,472],
- [3318,490],[3283,503],[3241,505],[3212,494],[3168,475],[3120,453],[3083,433]]);
+terrace('ice-west',230,[[2780,454],[2840,431],[2888,405],[2907,414],[2907,432],[2861,448],[2800,466]]);
+// Painted plank centre, with ten units to either side before foot erosion.
+const ice=BRIDGE_RAILS.th[0].path;
+terrace('ice',230,[...ice.map(([x,y])=>[x,y-10]),...ice.toReversed().map(([x,y])=>[x,y+10])]);
+terrace('ice-east',230,[[3090,410],[3120,417],[3177,441],[3216,464],[3257,483],[3314,472],
+ [3318,490],[3283,503],[3241,505],[3212,494],[3168,475],[3120,453],[3090,436]]);
 terrace('lokan',230,[[3295,473],[3330,450],[3352,431],[3396,417],[3435,408],[3508,397],
  [3579,403],[3649,423],[3660,444],[3690,456],[3698,497],[3680,536],[3753,567],[3718,596],
  [3666,608],[3605,607],[3563,601],[3486,599],[3465,580],[3403,572],[3323,552],[3304,542],[3300,512]]);
@@ -319,35 +314,15 @@ const flights={
   'west-terrace':[30,0],'east-terrace':[30,0],river:[30,0],'water-steps':[0,-40],
 };
 export function townMesh(){
-  const model=mesh(town);
-  for(const obj of model.ground){
-    const ends=flights[obj.id];
-    obj.faces[0]=obj.faces[0].map(([x,v,h],i)=>{
-      const y=v-h;
-      let z=h;
-      if(ends)z=ends[i<2?0:1];
-      // The north branch climbs towards the quarry. The south branch
-      // stays at waterfall level until the staircase.
-      if(obj.id==='east-fork'&&y<980)z+=70*Math.max(0,Math.min(1,(x-2670)/215));
-      if(obj.id==='lava-descent')z=90-60*Math.min(1,Math.max(0,(y-1030)/65));
-      if(obj.id==='west-high-flight'||obj.id==='high-link')z=170+95*Math.max(0,Math.min(1,(688-y)/200));
-      if(obj.id==='lava-flight')z=30+60*Math.min(1,(1100-y)/90);
-      if(obj.id==='bridge')z=-70*Math.max(0,(y-1890)/97);
-      if(obj.id==='gate-stairs'&&i<2)z=-70;
-      return [x,y+z,z];
-    });
-  }
-  const walls=new Set(rails.filter(r=>!r.thickness).map(r=>r.id));
-  for(const obj of model.solids){
-    const wall=walls.has(obj.id);
-    obj.faces=obj.faces.map(face=>face.map(([x,y,h])=>{
-      const offset=townLevel(x,obj.depth??y);
-      // Rim and toe are on different landings. Keep the exact painted
-      // profile even if the rock slopes back from its foot.
-      const rim=wall&&h?townLevel(x,y-h-10):offset;
-      const z=rim>offset?rim:offset+h;
-      return [x,y-h+z,z];
-    }));
-  }
-  return model;
+  return projectTown(town,townLevel,flights,(id,x,y,i,z)=>{
+    // The north branch climbs towards the quarry. The south branch
+    // stays at waterfall level until the staircase.
+    if(id==='east-fork'&&y<980)z+=70*Math.max(0,Math.min(1,(x-2670)/215));
+    if(id==='lava-descent')z=90-60*Math.min(1,Math.max(0,(y-1030)/65));
+    if(id==='west-high-flight'||id==='high-link')z=170+95*Math.max(0,Math.min(1,(688-y)/200));
+    if(id==='lava-flight')z=30+60*Math.min(1,(1100-y)/90);
+    if(id==='bridge')z=-70*Math.max(0,(y-1890)/97);
+    if(id==='gate-stairs'&&i<2)z=-70;
+    return z;
+  });
 }

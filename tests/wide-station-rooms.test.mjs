@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { onRoomFloor } from './helpers/room-floor.mjs';
+// ZA9: this file pins the old zone 1 rooms, still reachable with ?blockout=0; the live ones are in in1/in2/rm/rr/za9 tests.
+globalThis.location??={search:'?blockout=0'};
 
 // Exercise the real renderer and pointer/tick movement with a recording canvas.
 // This does not substitute for a browser screenshot or a gameplay QA run.

@@ -1,7 +1,9 @@
+import {revisedImageUrl} from './asset-preload.js';
 import {syncFrontierLayers,frontierSpriteBounds} from './frontier-layers.js';
 import {characterScale} from './character-scale.js';
 import {captainCaveForZone, challengeCampForZone} from './route-geometry.js';
 import {bossGuideWaiting,HARBOR_ZONES} from './boss-guides.js';
+import {drawBiomeWeather} from './map-ambient.js?v=mapfx-k1d';
 import { followCamera, drawFrontierAtmosphere } from './scene-style.js';
 import { drawFrontierPostWeather, drawFrontierBiome } from './frontier-ambient.js';
 import { breachApproachActors, breachCrowdActors, swayPose } from './breach-approach.js';
@@ -32,7 +34,7 @@ import { walkDirection } from './walk-direction.js';
 import { walkStridePx, walkSlices, walkDrawDistance, WALK_GRACE_MS } from './walk-motion.js';
 import { courtyardLight, lightActor } from './route-blockout/courtyard-light.js';
 import { courtyardView, clearStand, placeSentries } from './route-blockout/courtyard-view.js';
-import { courtyardBlockout, frontierWalkable, frontierPath, frontierSegmentClear, frontierSnap, liveBlockers } from './frontier-navigation.js';
+import { prepareCourtyard, courtyardFor, frontierWalkable, frontierPath, frontierSegmentClear, frontierSnap, liveBlockers } from './frontier-navigation.js';
 import { FRONTIER_COURTYARD_ART, FRONTIER_COURTYARD_SIZE } from './frontier-courtyard-art.js';
 import { compareSceneryDepth, stripPiece, drawRouteTerrain } from './route-scenery.js';
 import {gpuLossEpoch} from './gpu-budget.js';
@@ -110,13 +112,38 @@ function insidePoint() {
   return [rand(0.20, 0.80), rand(0.47, 0.70)];
 }
 
+// FB6-T1 (EV3a): one record per picture of the gate on show, so the loading page and the walk that follows share the same decoded images
+const pictures = new Map();
 function loadImg(src) {
+  const kept = pictures.get(src);
+  if (kept) return kept;
   const el = new Image();
-  const rec = { el, ok: false };
-  el.onload = () => { rec.ok = true; };
-  el.onerror = () => { rec.ok = false; };
+  const rec = { el, ok: false, done: null };
+  rec.done = new Promise((resolve, reject) => {
+    el.onload = () => { rec.ok = true; (el.decode?.() ?? Promise.resolve()).catch(() => {}).then(resolve); };
+    el.onerror = () => { rec.ok = false; pictures.delete(src); reject(new Error('image unavailable')); };
+  });
+  rec.done.catch(() => {});
+  pictures.set(src, rec);
   el.src = src;
   return rec;
+}
+/** What the zone gate needs before it may be shown: its ground and every occluder. `null` when all of it is decoded already, else a loader for the loading page. */
+export function frontierSceneLoad(zone, bg) {
+  const art = FRONTIER_COURTYARD_ART[zone];
+  const sources = () => {
+    const atlas = courtyardFor(zone)?.baked?.atlas;
+    return [art?.background || bg, ...(art?.foreground || []).map(piece => piece.src), ...(atlas ? [atlas] : [])];
+  };
+  for (const src of pictures.keys()) if (!sources().includes(src)) pictures.delete(src);   // only the gate on show is kept
+  const pending = prepareCourtyard(zone);
+  if (!pending && sources().every(src => pictures.get(src)?.ok)) return null;
+  return async progress => {
+    await prepareCourtyard(zone);
+    const list = sources();
+    let done = 0;
+    await Promise.all(list.map(src => loadImg(src).done.then(() => progress(++done, list.length))));
+  };
 }
 
 function label(ctx, text, x, y, size, color) {
@@ -145,19 +172,37 @@ export function releasedFrontierBoss(g, { guide = false, invasion = false } = {}
 export const COURTYARD_ZOOM=Object.freeze([1.25,1.55]);
 
 export function makeFrontierWalk(cv, g, opts) {
+  const pending=prepareCourtyard(g.zone);
+  if(pending){
+    // Preserve the synchronous UI handle while loading. Closing a dialog
+    // during import must never attach a late animation loop or listeners.
+    const zone=g.zone;
+    let closed=false;
+    const handle={
+      nearId:()=>null,canTalkGuide:()=>false,canTalkChallenge:()=>false,
+      releasedBoss:()=>null,enemyCount:()=>0,getEnemy:()=>undefined,removeEnemy(){},
+      destroy(){closed=true;},
+      async start(){
+        await pending;
+        if(closed||g.zone!==zone||!opts.alive())return;
+        Object.assign(handle,makeFrontierWalk(cv,g,opts));
+        handle.start();
+      }
+    };
+    return handle;
+  }
   const {NIRA,GUARD} = frontierAnchors(g.zone);
   // kinds = ดัชนีของ MOB.kinds ที่ใช้ได้ในโซนนี้ (g.zoneDef().mobs — ui.js กรองมาให้แล้ว)
   const { bg, kinds, wave, alive, fab, nira, challenge, guide } = opts;
-  const blockout=g.zone==='th'&&courtyardBlockout;
-  const view=blockout?courtyardView(loadImg(blockout.atlas)):null;
-  // ?light=1 is the quiet version, ?light=2 the clear one (owner picks, 22 Dec).
+  const court=courtyardFor(g.zone),blockout=court?.baked;
+  const view=blockout?courtyardView(loadImg(revisedImageUrl(blockout.atlas)),court):null;
   const lighting=blockout&&new URLSearchParams(globalThis.location?.search).get('light')!=='0'?courtyardLight(blockout):null;   // ?light=0 = plain daylight
   const invasion = breachApproachActors(g.zone, opts.invasionKey);
   const sess = frontierSession(invasion.length ? `${g.zone}:${opts.invasionKey}` : g.zone);
   if (invasion.length) sess.enemies = invasion;
   // FB3-T5 (owner EV17): the rest of the army - drawn and in the way like the others, but not a fight target and not in the enemy count
   const crowd = invasion.length ? breachCrowdActors(g.zone, opts.invasionKey, (x, y) => frontierWalkable(g.zone, x, y)) : [];
-  if(view)placeSentries(crowd);
+  if(view)placeSentries(crowd,blockout);
   // Replay boss is an NPC: keep spawned enemy counts, drops and waves unchanged.
   const guideBoss=!invasion.length&&!HARBOR_ZONES.includes(g.zone)&&bossGuideWaiting(g)?CHALLENGE_STAND[g.zone]:null;   // T5'/2: in Zone 1 he waits at the harbor, not at the frontier gate
   // Zone 1's captain stays at the cave after the invasion, including after the guide farewell.
@@ -233,7 +278,7 @@ export function makeFrontierWalk(cv, g, opts) {
     const [ex, ey] = edgePoint();
     let [tx, ty] = insidePoint();
     // keep spawned enemies from stopping on top of the replay boss NPC
-    const free = (x,y) => frontierWalkable(g.zone,x,y) && (!view||clearStand(x,y)) && (!challengeBoss || Math.hypot((x-challengeBoss.x)/.09,(y-challengeBoss.y)/.07) > 1);
+    const free = (x,y) => frontierWalkable(g.zone,x,y) && (!view||clearStand(x,y,blockout)) && (!challengeBoss || Math.hypot((x-challengeBoss.x)/.09,(y-challengeBoss.y)/.07) > 1);
     for (let tries=0; tries<50 && !free(tx,ty); tries++) [tx,ty]=insidePoint();
     if (!free(tx,ty)) return;
     sess.enemies.push({ id: sess.nextId++, kindIdx, x: ex, y: ey, tx, ty, arrived: false, level: wave });
@@ -428,7 +473,7 @@ export function makeFrontierWalk(cv, g, opts) {
     const U = unit();
     const reduced = !!reducedMotion?.matches, r = FRONTIER_EXIT_TRIGGER;
     const light=loaded&&lighting;
-    if(light)light.draw(base,box,t,reduced);
+    if(light)light.draw(base,box,t,reduced,false,layers?.veil);
     const markerScale=layers?Math.min(1,dpr)/dpr:1;
     base.setTransform(1,0,0,1,0,0);
     for (const {point:[x,y], dir, status} of exits) {
@@ -520,8 +565,17 @@ export function makeFrontierWalk(cv, g, opts) {
     {
       const ctx=layers?layers.weather():base;
       if(light)light.draw(ctx,box,t,reduced,true);
-      if(bgRec.ok&&courtyard)drawFrontierAtmosphere(ctx,g.zone,box,t,reduced);
-      if(bgRec.ok)drawFrontierBiome(ctx, weather);
+      if(light&&g.zone==='west'){
+        // The lit court has local banks over the ice. Keep the existing
+        // snowfall above the actors without the two full-field fog passes.
+        ctx.save();
+        ctx.translate(box.ox,box.oy);
+        drawBiomeWeather(ctx,g.zone,t,box.w,box.h,reduced,undefined,null,{layer:'top'});
+        ctx.restore();
+      }else{
+        if(bgRec.ok&&courtyard)drawFrontierAtmosphere(ctx,g.zone,box,t,reduced);
+        if(bgRec.ok)drawFrontierBiome(ctx, weather);
+      }
       if(bgRec.ok)drawFrontierPostWeather(ctx, weather);
     }
 
@@ -536,7 +590,8 @@ export function makeFrontierWalk(cv, g, opts) {
           fab.textContent = invasion.length ? tr('challenge.fab', {name:en.name}) : '⚔️ เริ่มต่อสู้';
           fab.hidden = false;
           fab.style.left = `${(px(en.x)) / W * 100}%`;
-          fab.style.top = `${(py(en.y) - U * (en.boss ? BOSS_H : MOB_H)) / H * 100}%`;
+          // Keep the fight prompt above the bottom HUD even at the lower corners.
+          fab.style.top = `min(${(py(en.y) - U * (en.boss ? BOSS_H : MOB_H)) / H * 100}%, 98% - 186px)`;
           fab.dataset.enemyId = String(en.id);
         }
       }
@@ -561,13 +616,15 @@ export function makeFrontierWalk(cv, g, opts) {
 
     const emptyText='ยังไม่มีศัตรูในสนาม — รอครู่หนึ่งให้มันเดินเข้ามา',emptyY=py(.22)-U*.02;
     const emptyLabel=c=>label(c,emptyText,W/2,emptyY,13,'rgba(240,225,215,.72)');
-    if(layers)layers.caption('empty',sess.enemies.length?null:emptyText,W/2,emptyY,13,10001,emptyLabel);
-    else if(!sess.enemies.length)emptyLabel(ctx);
+    const empty=!sess.enemies.length&&!opts.still;   // FB6 BA7: behind a reward window the field is only a picture - no waiting note on it
+    if(layers)layers.caption('empty',empty?emptyText:null,W/2,emptyY,13,10001,emptyLabel);
+    else if(empty)emptyLabel(ctx);
   }
 
   function frame(now) {
     if (dead) return;
     if (!alive()) { api.destroy(); return; }
+    if (opts.isPaused?.()) { last=now; raf=requestAnimationFrame(frame); return; }
     // F1 — ไล่เวลาจริงให้ครบ หั่นเป็นก้อนเล็ก (เดิมตัดที่ 50ms: เฟรมช้าแล้วเดินช้าลงอีก)
     const dt = Math.min(250, now - last); last = now;
     for (const s of walkSlices(dt)) step(s);

@@ -44,7 +44,7 @@ export const QUEST_FIGHT_LOSE_TO_TEA = true;
 const langPick = o => { const v = o ? (getLang() === 'en' ? o.en : o.th) : ''; return Array.isArray(v) ? v.join('\n') : v; };
 const evLines = ev => (getLang() === 'en' && ev.linesEn) ? ev.linesEn : (ev.lines || {});
 import {foremanCourier,foremanPhase,foremanStarving,foremanHungerBeat,advanceForeman,foremanSay} from './foreman.js';   // FOREMAN: Dam leads the workers (owner 14 Nov)
-import {canteenState,prepareCooks,stepCanteen,orderRice,cancelRice,feedActor,orderCanteenMeal,advanceCanteenDiner,foodAvailable,takeFood} from './canteen.js';
+import {canteenState,prepareCooks,stepCanteen,orderRice,cancelRice,feedActor,orderCanteenMeal,advanceCanteenDiner,foodAvailable,takeFood,restoreMeal} from './canteen.js';
 import {HISTORY_VERSION,syncHistory,noteBattleHistory,headId} from './history-unlock.js';
 import {initializeBossJustice,queueBossJustice,bossJusticeCase,bossJusticeActive,bossJusticePending,completeBossJusticeStory,advanceBossJustice,reconcileArenaDocket} from './boss-justice.js';
 import {PLERNG_WARRANT_FOOD,spiritTrait,lockSoulTrait,keeperRole,hiddenIssues,revealOneIssue,justiceCorrect,keeperWorkPlan,KAN_SUPPORT} from './interrogation.js';
@@ -59,9 +59,9 @@ import {initializeZoneTravel,openDungeonRoutes,beginDungeon,dungeonStatus,nextDu
 import {foeFit} from './foe-turn-fit.js';
 import {ensureTurnQueue,activeCombatUnit,completeCombatTurn,combatTimeline,foeTurnsOf,foeHitScale,makeFoeBurn,burnTickDamage} from './battle-turns.js';
 import { CREW_HOME_STATION } from './crew-presence.js';
-import {townPreview,central,recoverFeet} from './route-blockout/town-floor.js';
+import {townFor,prepareTown,recoverFeet} from './route-blockout/town-floor.js';
 import {stationPlan} from './route-blockout/town-bases.js';
-import { TOWN_CREW, TOWN_CREW_STAGE, TOWN_GUARD_POST, TOWN_SPOTS, TOWN_RIVER_Y, TOWN_SHORE_SPANS, setTownSlotOpen, townPaintFloorAt } from './town-layout.js?v=k1d';
+import { TOWN_CREW, TOWN_CREW_STAGE, TOWN_GUARD_POST, TOWN_SPOTS, TOWN_RIVER_Y, TOWN_SHORE_SPANS, setTownSlotOpen, townPaintFloorAt, townLayoutZone } from './town-layout.js?v=k1d';
 import { solidRects, slotOpenCells } from './slot-open.js';
 import { isTownZone, TOWN_SKIN_ZONES } from './zone-skin.js';
 import { gateKarma, gateTotalKarma, relieveGateKarma } from './h4-location-ui.js';
@@ -73,7 +73,7 @@ import { effectiveAllyStats, normalAttack, normalizeTraining, migrateStatTrainin
 import { isFrontierDuoBattle } from './nira-combat.js';
 import { trainingTargets, trainingWhy, beginTraining, finishTraining } from './training.js?v=minigame-review-20261011';
 import { migrateFinalEvent, nextFinalEncounter, winFinalEncounter, acknowledgeFinalReward, RULER_ORDER, MINION_WAVES, finalPhaseAfterBattle } from './final-event.js';
-import { LEGACY_ITEM_IDS, PHOENIX_FEATHER, FINAL_EVENT, TEAM_PRESSURE, BOSS_BALANCE, BOSS_ULTIMATE, BOSS_ULTIMATE_RHYTHM, bossUltimateDue, WEAPONS, WEAPON_EFFECT_COOLDOWN, CHALLENGE_STORY_KEY, CHALLENGE_REST_WAVE, CHALLENGE_REPLAY, CHALLENGE_EXP, CHALLENGE_STAND, challengeKeyOf } from './data.js';
+import { LEGACY_ITEM_IDS, PHOENIX_FEATHER, FINAL_EVENT, TEAM_PRESSURE, BOSS_BALANCE, BOSS_ULTIMATE, BOSS_ULTIMATE_RHYTHM, bossUltimateDue, WEAPONS, WEAPON_EFFECT_COOLDOWN, CHALLENGE_STORY_KEY, CHALLENGE_BOSS_LEAVES, CHALLENGE_REST_WAVE, CHALLENGE_REPLAY, CHALLENGE_EXP, CHALLENGE_STAND, challengeKeyOf } from './data.js';
 import { ROSTER_VERSION, TEAM_LIMITS, ROSTER_BACKUP_KEY, rosterId, actorFromLegacy, snapshotRoster, teamIds, teamKeys, migrateRosterSave, syncRoster } from './roster.js';
 import { mirrorBeam } from './mirror-charge.js';
 import { buildLocked, buildUnlockLv, recommendedBuild, Z1_BUILD_PLAN } from './unlocks.js';
@@ -258,7 +258,18 @@ export function createGame() {
   return g;
 }
 
-function syncFrontierPos(zone) {
+function syncFrontierPos(zone,g) {
+  if(g)prepareTown(zone,true)?.then(()=>{
+    if(g.zone!==zone||townLayoutZone()!==zone||!townFor(zone))return;
+    // Rebind shared station definitions and rebuild any path begun during load.
+    syncSceneZone(zone);
+    resetWalk();
+    for(const actor of g.crew){
+      const home=CREW.find(d=>d.k===actor.k);
+      if(home){actor.hx=home.hx;actor.hy=home.hy;}
+    }
+    g.syncBlocks(true);
+  });
   syncSceneZone(zone);
   resetWalk();
 }
@@ -2912,18 +2923,31 @@ const API = {
     this.save(); this.onChange(); return true;
   },
 
-  healBorderCompanion(id, item) {
-    if (!dungeonStatus(this) || this.battle || this.pendingRecovery ||
-        !['health', 'healthLarge'].includes(item) || !(this.inventory[item] > 0)) return false;
+  canGiveBorderItem(actor, item) {
+    if (!actor || this.battle || this.pendingRecovery || this.over) return false;
+    if (item === 'food') return actorStanding(actor) && !actor.mealSeq && foodAvailable(this) >= 1 &&
+      ((actor.hunger ?? 100) < 100 || (actor.morale ?? 100) < 100);
+    return ['health', 'healthLarge'].includes(item) && this.inventory[item] > 0 &&
+      (!actor.teaRest || actor.teaRest.recovery) && (actor.morale ?? 100) < 100;
+  },
+
+  // Gates use the same party before a dungeon route has been created.
+  healBorderCompanion(id, item, {atGate=false}={}) {
+    if (!atGate && !dungeonStatus(this)) return false;
     const guide = bossGuideCombatant(this);
     const actor = id === 'nira' ? this.crewOf('nira') : id === guide?.id ? guide : null;
-    if (!actor || actor.teaRest && !actor.teaRest.recovery) return false;
-    const result = medicineResult(item, allyHp(this,actor), allyHpMax(this), 0, 0);
-    if (!result) return false;
-    actor.morale = moralePoints(this,result.hp);
-    actor.recoverUntil = 0;
-    if (actor.teaRest?.recovery) actor.teaRest = null;
-    if (--this.inventory[item] <= 0) delete this.inventory[item];
+    if (!this.canGiveBorderItem(actor,item)) return false;
+    if (item === 'food') {
+      if (!takeFood(this)) return false;
+      restoreMeal(actor);
+    } else {
+      const result = medicineResult(item, allyHp(this,actor), allyHpMax(this), 0, 0);
+      if (!result) return false;
+      actor.morale = moralePoints(this,result.hp);
+      actor.recoverUntil = 0;
+      if (actor.teaRest?.recovery) actor.teaRest = null;
+      if (--this.inventory[item] <= 0) delete this.inventory[item];
+    }
     this.save();
     this.onChange();
     return true;
@@ -2972,17 +2996,33 @@ const API = {
     const sig = artEpoch() + '|' + this.stations.map(st => (st.build ? '~' : '') + st.def.k).join(',');
     if (!force && sig === this.blockSig) return;
     const rects = [], holes = [];
-    const plans=townPreview&&this.zone==='th'?[]:null;
+    const layout=townFor(this.zone),plans=layout?[]:null;
     const geometryOnly=plans&&typeof Image==='undefined';
     let waiting = false;
     const R = 16;
+    // A site can straddle the preview boundary. Retain the original
+    // alpha rectangles on the untraced side, including its empty slot.
+    const crossesEdge=def=>layout?.central(def.bx,def.by)&&(
+      def.bx-def.bw/2<layout.bounds[0]||def.bx+def.bw/2>=layout.bounds[2]);
     for (const st of this.stations) {
       // A standing facade (including fire) uses its full traced base.
       // Scaffolding is open paving and requires no legacy door hole.
-      if(plans){
+      if(layout?.central(st.def.bx,st.def.by)){
         if(st.build)continue;
-        const plan=stationPlan(st.def);
-        if(plan){plans.push(plan);continue;}
+        const plan=stationPlan(st.def,layout);
+        if(plan){
+          plans.push(plan);
+          if(crossesEdge(st.def)&&!geometryOnly){
+            const blk=blockRectsOf(st.def);
+            if(!blk)waiting=true;
+            else for(const [l,t,r,b] of solidRects(blk)){
+              const [left,,right]=layout.bounds;
+              if(l<left)rects.push([l,t,Math.min(r,left-1),b]);
+              if(r>=right)rects.push([Math.max(l,right),t,r,b]);
+            }
+          }
+          continue;
+        }
       }
       const r = st.build || geometryOnly ? null : footOf(st.def);
       // ช่องยืนของผู้คุมต้อง "ทะลุออกได้" ด้วย ไม่ใช่เป็นหลุมกลางอาคาร
@@ -3010,7 +3050,7 @@ const API = {
     if (isTownZone(this.zone)) {
       const lists = [];
       for (const def of STATIONS) {
-        if (plans || def.k === 'frontier') continue;
+        if ((layout?.central(def.bx,def.by)&&!crossesEdge(def)) || def.k === 'frontier') continue;
         const st = this.stations.find(s => s.def.k === def.k);
         if (st && !st.build) continue;
         const blk = geometryOnly ? null : blockRectsOf(def);
@@ -3025,7 +3065,7 @@ const API = {
     setBlocks(rects, holes, openSig);
     // ถ้าอาคารเพิ่งสร้างครอบตำแหน่งผู้เล่น ให้ย้ายออกสู่พื้นเดินใกล้ที่สุดทันที
     // ไม่ปล่อยให้เซฟค้างอยู่ในฐานอาคารจนกดเดินไม่ได้อีก
-    const projected = plans && central(this.player.x,this.player.y);
+    const projected = layout?.central(this.player.x,this.player.y);
     const insideBase = rects.some(r => this.player.x >= r[0] && this.player.x <= r[2]
                                       && this.player.y >= r[1] && this.player.y <= r[3]);
     if (insideBase || !canWalk(this.player.x, this.player.y)) {
@@ -3708,6 +3748,7 @@ const API = {
   },
   /** บอสชายแดนของโซนนี้ปลดล็อกในฉากชายแดนแล้วไหม = ชนะบอสชายแดนในเนื้อเรื่องของโซนนั้นแล้ว */
   challengeUnlocked(zone = this.zone) {
+    if (CHALLENGE_BOSS_LEAVES[zone] && this.challengeDone(zone)) return false;   // FB6-EV14b: he has left the arena
     return this.zoneEvents[zone]?.[CHALLENGE_STORY_KEY[zone]] === 'cleared';
   },
   challengeDone(zone = this.zone) { return (this.challenge[zone]?.wins || 0) > 0; },
@@ -5886,7 +5927,7 @@ const API = {
     this.huntMob = false;
     this.player.path = null;
     this.player.tx = this.player.x; this.player.ty = this.player.y;
-    syncFrontierPos(k);
+    syncFrontierPos(k,this);
     this.transits = [];
     this.zoneCases[k] = this.zoneCases[k] || 0;
     this.mobs = [];
@@ -6730,7 +6771,7 @@ API.restore = function (d) {
   this.returning = d.returning || [];
   this.returned = d.returned || 0;
   this.zone = d.zone || 'th';
-  syncFrontierPos(this.zone);
+  syncFrontierPos(this.zone,this);
   for(const actor of this.crew) {const home=CREW.find(d=>d.k===actor.k);if(home) {actor.hx=home.hx;actor.hy=home.hy;}}
   this.zoneCases = d.zoneCases || { [this.zone]: d.casesDone || 0 };
   this.zoneEvents = d.zoneEvents || {};
@@ -7057,7 +7098,7 @@ API.restore = function (d) {
   }
   // Old coordinates can now be in the cliff or in a foundation. The
   // central plans are synchronous, even on a restore before images load.
-  if(townPreview&&this.zone==='th'&&central(this.player.x,this.player.y))this.syncBlocks(true);
+  if(townFor(this.zone)?.central(this.player.x,this.player.y))this.syncBlocks(true);
   if(this.zone==='cyberhell'&&isTownZone(this.zone)) {
     // Pure save restores also run without a browser. Sprite collisions become
     // available in the renderer; the owner floor still repairs positions here.

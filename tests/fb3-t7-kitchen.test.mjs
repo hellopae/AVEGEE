@@ -57,14 +57,21 @@ test('MP10 (old saves): saves with / without a canteen, with / without a cook lo
   assert.ok(!/g\.buy\('food',1\)/.test(src('src/workers.js')), 'the "buy 10 for the cook" is gone');
 });
 
-test('MN5: no "go and talk to Dam" button; Dam and the idle workers stand INSIDE the stall (map) and on the room floor (canteen room)', () => {
+test('MN5: no "go and talk to Dam" button; the idle workers stand INSIDE the stall (map) and on the room floor (canteen room); CT2: Dam waits outside, right of the building', () => {
   const ui = src('src/ui.js'); assert.ok(!/data-open-foreman|foreman\.canteen\.go/.test(ui.slice(ui.indexOf("if(k==='canteen')"), ui.indexOf("if(k==='canteen')") + 900)), 'button removed');
   const { g, st } = kitchen(); const d = st.def, inside = (p) => Math.abs(p[0] - d.bx) <= d.bw * .6 && p[1] <= d.by + .2 * d.bw && p[1] >= d.by - .3 * d.bw;
-  assert.ok(inside(canteenPoint(g)), `kitchen spot inside the stall ${canteenPoint(g)}`); assert.ok(inside(deskPoint(g)), `Dam's place ${deskPoint(g)}`);
+  assert.ok(inside(canteenPoint(g)), `kitchen spot inside the stall ${canteenPoint(g)}`); const desk = deskPoint(g); assert.ok(desk[0] > d.bx + 60 && desk[0] < d.bx + 110 && Math.abs(desk[1] - canteenPoint(g)[1]) < 25, `Dam's place ${desk}`); assert.ok(townFloorAt(...desk));
   for (let i = 0; i < 6; i++) { const p = kitchenSpot(g, i); assert.ok(p && townFloorAt(p[0], p[1]), `spot ${i} is walkable ${p}`); }
   assert.notDeepEqual(kitchenSpot(g, 0), kitchenSpot(g, 1)); 
-  const room = src('src/room.js'); assert.match(room, /ROOM_CANTEEN_SPOTS/); assert.match(room, /foremanPhase\(g\)==='canteen'/);
+  const room = src('src/room.js'); assert.match(room, /ROOM_CANTEEN_SPOTS/); assert.ok(!/foremanPhase/.test(room), 'CT2: Dam is not drawn in the canteen room');
   assert.match(src('src/worker-ui.js'), /KITCHEN\.coinPerBatch/);
+});
+
+test('CT2: the canteen fills the room frame, its cooks work behind the counter and its orders open with a button', async () => {
+  const { TH_CANTEEN_ROOM } = await import('../src/room.js');
+  assert.equal(TH_CANTEEN_ROOM.cover, true);
+  for (const [x, y] of TH_CANTEEN_ROOM.cooks) { assert.ok(x > .44 && x < .67 && y > 180 / 468 && y < 210 / 468, `cook ${x},${y} stands between the stove and the counter`); }
+  const ui = src('src/ui.js'); assert.match(ui, /let canteenOpen = false/); assert.match(ui, /canteenOpen\?canteenPanelHtml/);
 });
 
 test('MP4: the red-bush slope and the rock ledge of the owner\'s map5 are not floor; the stair lane and the bridge stay open', () => {

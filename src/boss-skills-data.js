@@ -364,7 +364,16 @@ export const BOSS_SKILLS = Object.freeze({
 export const BOSS_ULTIMATE_NAMES = Object.freeze({
   th:'ดาบเพลิงพิฆาต', asia:'ตุ้มตรวนผนึก', west:'พลังแห่งเปลวไฟน้ำเงิน', cyberhell:'สายฟ้าฟาดสีม่วง',
 });
+/** FB6 (owner 23 Dec): the recordings of the move names that two kinds of card never asked for - the old-style zone boss ultimate cards (by the name on the card)
+ *  and Yomathat's card when he strikes beside Yama on the road. Played like every other cut-in (sfx.js playSkillVoice). */
+export const BOSS_ULTIMATE_VOICE = Object.freeze({
+  [BOSS_ULTIMATE_NAMES.th]:'boss-blazeBlade', [BOSS_ULTIMATE_NAMES.asia]:'boss-sealedWeight',
+  [BOSS_ULTIMATE_NAMES.west]:'boss-blueFlameClose', [BOSS_ULTIMATE_NAMES.cyberhell]:'boss-revokeBolt',
+});
+export const ESCORT_MOVE_VOICE = 'yomathat';
 /** A fresh copy of the moves (a foe owns its list: game.js clones it, tests can edit a copy). */
+/** The move on Yomathat's card when the escort on the road strikes. */
+export const escortMoveName = lang => BOSS_SKILLS.yomathat.find(skill => skill.id === 'blazeBlade').name[lang];
 export const bossSkillsFor = key => BOSS_SKILLS[key] ? structuredClone(BOSS_SKILLS[key]) : undefined;
 
 // T1b (owner 16 Nov: "the ordinary spirits are not tuned - make them harder: group attacks, stronger blows, more turns"): the wandering ghosts of the map (`mob`) and the spirits that resist

@@ -8,6 +8,10 @@
 .tk-fig img{display:block;width:100%;height:100%;object-fit:contain;object-position:bottom;
   transition:filter .28s ease;filter:none;user-select:none;-webkit-user-drag:none}
 .tk-hero{left:0}.tk-npc{right:0}
+/* FB6-EV8/EV21: รูปยืนเต็มตัว (512x512) → ขยายให้หน้าใหญ่เท่ารูปครึ่งตัว ขาอยู่หลังกล่อง */
+.tk-fig.whole{height:72vh;aspect-ratio:1;bottom:-22vh}
+.tk-npc.whole{right:-13vh}
+.tk-npc.whole.high{bottom:-8vh;right:-18vh}   /* อาวุธสูงกว่าหัว: ยกขึ้นให้หน้าพ้นกล่อง */
 /* TK3b: กลับด้านรูปที่หันผิดฝั่ง (talk-box.js ใส่ .flip) — ที่ <img> ไม่ใช่ .tk-fig เพราะ .tk-fig มีแอนิเมชันเลื่อนเข้า (transform) · filter หรี่ไม่กระทบ */
 .tk-fig.flip img{transform:scaleX(-1)}
 /* คนฟังหรี่ชัด · คนพูดสว่างเต็ม */
@@ -43,10 +47,10 @@
 /* ป้ายชื่อ: 3-slice ยืดตามความยาวชื่อ (หัวท้าย 59 คงที่) · ขอบบนป้ายสูงกว่ากล่อง 43 · อักษรอยู่ราว 42 จากขอบบนป้าย */
 .tk-name{position:absolute;left:50%;top:calc(-43 * var(--tk-u));transform:translateX(-50%);z-index:1;box-sizing:border-box;
   min-width:calc(190 * var(--tk-u));height:calc(68 * var(--tk-u));max-width:90%;
-  padding:calc(21 * var(--tk-u)) calc(72 * var(--tk-u)) calc(7 * var(--tk-u));text-align:center;
+  padding:calc(23 * var(--tk-u)) calc(72 * var(--tk-u)) calc(7 * var(--tk-u));text-align:center;
   border-style:solid;border-width:0;
   border-image:url(../img/ui/talk-name-b.webp?v=tk3b) 0 118 fill / 0 calc(59 * var(--tk-u)) stretch;
-  color:#ffe1a1;font-weight:600;font-size:max(13px,calc(21 * var(--tk-u)));line-height:calc(40 * var(--tk-u));
+  color:#ffe1a1;font-weight:600;font-size:max(13px,calc(18 * var(--tk-u)));line-height:calc(38 * var(--tk-u));   /* FB6-ZB4a: Thai vowels and tone marks stay inside the plate */
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tk-name[hidden]{display:none}
 .tk-line{flex:1 1 auto;min-height:0;display:flex;overflow-y:auto}
@@ -81,7 +85,10 @@
   border:1px solid #bd934c;background:linear-gradient(rgb(87,41,17),rgb(48,20,20))}
 @media(prefers-reduced-motion:no-preference){
   .tk-stage :is(.tk-next,.tk-actions button){transition:filter .16s,color .16s,text-shadow .16s}}
-.tk-next:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* FB6-ZB4b: "next" only glows (the light follows the shape of its plaque) - no square outline, border or box shadow from the focus ring
+   or from the page-wide hover rules */
+.tk-stage button.tk-next{outline:0!important;box-shadow:none!important;border:0!important}
+.tk-stage .tk-actions button:focus-visible{outline:0}   /* the answers glow too; the browser's blue focus ring is not part of the frame */
 
 @media(prefers-reduced-motion:reduce){
   .tk-stage.entering .tk-hero,.tk-stage.entering .tk-npc{animation:none}
@@ -96,5 +103,22 @@
   .tk-fig.profile{height:clamp(64px,13vh,110px);bottom:calc(var(--tk-bottom) + var(--tk-box-min) + 1.4vh)}
   .tk-hero.profile{left:3vw}.tk-npc.profile{right:3vw}
   .tk-hero{left:-4vw}.tk-npc{right:-4vw}
+  .tk-fig.whole{height:min(46vh,86vw);bottom:calc(var(--tk-bottom) + var(--tk-box-min) - 12vh)}
+  .tk-npc.whole{right:-14vw}
+  .tk-npc.whole.high{bottom:calc(var(--tk-bottom) + var(--tk-box-min) - 8vh);right:-20vw}
   .tk-arrow{width:24vw}
 }
+
+/* FB6-T1 (EV0/EV1): a conversation whose choices sit inside the box (กานต์ hand-over, ลุงแจว) - same buttons as the Yomathat pier */
+.tk-foot:has([data-talk-choice]){display:flex;justify-content:center}
+.tk-foot:has([data-talk-choice]) :is(.tk-arrow,.tk-next){display:none}
+.tk-actions:has([data-talk-choice]){justify-content:center}
+.tk-actions [data-talk-choice]{min-height:44px;padding:4px 12px;font-size:clamp(14px,1.8vh,18px);color:#ffe1a1;
+  border:1px solid #bd934c;background:linear-gradient(rgb(87,41,17),rgb(48,20,20))}
+.tk-actions [data-talk-choice]:disabled{opacity:.45;cursor:default}
+.tk-line:has(.tk-extra:not([hidden])){flex-direction:column}
+.tk-line:has(.tk-extra:not([hidden])) .tk-text{margin:0 auto}
+.tk-extra{width:100%;max-width:540px;margin:8px auto 0;cursor:auto;font-size:clamp(14px,1.9vh,17px)}
+.tk-extra[hidden]{display:none}
+.tk-extra .boat-poem-preview{padding:8px 12px}
+.harbour-talk.boat-poem-talk .tk-box{max-height:66dvh}

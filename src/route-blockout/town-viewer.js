@@ -1,15 +1,19 @@
 // Dev-only adapter for _blockout.html. Extrude only the traced plinths;
 // the game's building silhouettes come from the real sprite alpha.
-import {town,townMesh,townLevel} from './town.js';
-import {cuts} from './town-baked.js';
+import {prepareTown,townFor} from './town-floor.js';
 import {fixedBases,stationPlan} from './town-bases.js';
 import {townSkinOf} from '../zone-skin.js';
 import {STATIONS,syncSceneZone} from '../data.js';
 import {TOWN_HOUSE_SITES,TOWN_PROP_COLLIDERS,setTownSlotOpen,townContains} from '../town-layout.js?v=k1d';
 
-export function townViewer(){
-  syncSceneZone('th');
-  const plans=STATIONS.map(stationPlan).filter(Boolean);
+export async function townViewer(zone='th'){
+  await prepareTown(zone,true);
+  const layout=townFor(zone);
+  if(!layout)return null;
+  const {town,townMesh,townLevel}=await import(zone==='west'?'./town-west.js':zone==='asia'?'./town-asia.js':'./town.js');
+  const {cuts}=layout;
+  syncSceneZone(zone);
+  const plans=STATIONS.map(d=>stationPlan(d,layout)).filter(Boolean);
   setTownSlotOpen(null,plans);
   const [l,t,r,b]=town.bounds;
   const spans=[];
@@ -20,7 +24,7 @@ export function townViewer(){
     if(open)row.push(r);
     spans.push(row);
   }
-  const blocks=[...fixedBases(TOWN_HOUSE_SITES),...plans];
+  const blocks=[...fixedBases(TOWN_HOUSE_SITES,layout),...plans];
   for(const p of TOWN_PROP_COLLIDERS){
     if(p.x<l||p.x>=r||p.y<t||p.y>=b)continue;
     const polygon=Array.from({length:12},(_,i)=>[p.x+p.rx*Math.cos(i*Math.PI/6),p.y+p.ry*Math.sin(i*Math.PI/6)]);
@@ -36,6 +40,6 @@ export function townViewer(){
     });
     return {id,faces:[...faces,cap],baseColor:root?'#f98590':'#f6b95d'};
   });
-  const tile={src:townSkinOf('th').terrain.preview,x:0,y:0,w:3840,h:2560};
+  const tile={src:townSkinOf(zone).terrain.preview,x:0,y:0,w:3840,h:2560};
   return {town,model:townMesh(),tile,bases,cuts,patch:{bounds:town.bounds,spans,layers:[]}};
 }

@@ -1959,11 +1959,19 @@ export const CHALLENGE_STAND = {
   west: { x:.40, y:.70 }, cyberhell: { x:.40, y:.68 },
 };
 export const challengeKeyOf = zone => `${zone === 'cyberhell' ? 'cyber' : zone}Challenge`;
+/** FB6-EV14b (owner 23 Dec): once beaten, Zone 1's captain leaves the arena for good - the story puts him in the cave next. The other captains stay for rematches. */
+export const CHALLENGE_BOSS_LEAVES = Object.freeze({ th:true });
+/** FB6-EV8: the captain's first line is said to the guide who walks with Yama (Tanthasura knows Yomathat) - without him it is left out. */
+export const CHALLENGE_TALK_NEEDS_GUIDE = Object.freeze({ th:true });
+/** FB6-EV8: which way each captain's drawing looks (viewer's left / right) - in the talk scene he stands on the right and must look left. */
+/** FB6: the name plate of the arena talk in English (BOSS_NAMES is Thai; these are the spellings the English battle lines already use) */
+export const BOSS_NAMES_EN = Object.freeze({ th:'Tanthasura', asia:'Akura', west:'Valdric', cyberhell:'Trojan-9' });
+export const BOSS_TALK_FACE = Object.freeze({ th:'L', asia:'L', west:'L', cyberhell:'R' });
 const challengeEvent = (zone, extra) => ({
   k:challengeKeyOf(zone), challenge:true, atCases:999, mode:'waves',
   title:{ th:'ประลองปีศาจชายแดน', en:'Frontier Trial' },
   alert:{ th:'ผ่านครบ 10 ระลอกเพื่อรับอาวุธประจำโซน', en:'Clear all 10 waves to earn the zone weapon.' },
-  waves:CHALLENGE_WAVES[zone], restBeforeWaves:[CHALLENGE_REST_WAVE + 1], lose:{ hp:8 }, ...extra,
+  waves:CHALLENGE_WAVES[zone], lose:{ hp:8 }, ...extra,   // FB6-EV9a (owner 23 Dec): no halfway stop - wave 6 follows wave 5; the checkpoint is still saved (challengeWaveCleared)
 });
 /** Cases judged in a zone before its zone boss arrives (default 10). Zone 2: owner 14 Nov - the boss is the 15th case, after the case 11 and case 13 events. */
 export const ZONE_BOSS_AT = { asia:15, west:15 };   // T7b-2/5 (Rae R2 C 5): Zone 3's boss is the case-15 beat (Severin + the serpent); was the default 10
