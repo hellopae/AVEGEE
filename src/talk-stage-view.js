@@ -173,16 +173,18 @@ export function mountDomStage(layer, picture, stage, kind, figureOf) {
     return true;
   });
   if (kind === 'court' && !stage.absent.includes('nira') && !ids.includes('nira') && !inPicture.has('nira')) ids.unshift('nira');
-  let speaker = '';
+  let speaker = '', placedFor = '';
   const light = () => {
     box.querySelectorAll('.tk-standee').forEach(el => el.toggleAttribute('data-speaking', el.dataset.stageActor === speaker));
     picture.querySelectorAll('[data-stage-speaking]').forEach(el => el.removeAttribute('data-stage-speaking'));
     (speaker === 'yama' ? you : inPicture.get(speaker))?.setAttribute('data-stage-speaking', '');
   };
+  const spotKey = (...rects) => rects.map(r => r ? [r.left, r.right, r.bottom].map(v => Math.round(v / 6)).join() : '').join('|');
   const place = () => {
     if (!box.isConnected) return true;
     const hero = shownRect(you), foe = shownRect(foes[0]);
     if (!hero) return false;
+    placedFor = spotKey(hero, foe);
     box.replaceChildren();
     const unit = (hero.bottom - hero.top) / .8, wide = innerWidth;
     // nobody stands on anybody: who is already in the picture first, then each newcomer takes the first free spot of his own list
@@ -211,6 +213,8 @@ export function mountDomStage(layer, picture, stage, kind, figureOf) {
   const raise = () => {
     if (!box.isConnected) return;
     picture.classList.remove('tk-lift'); box.style.translate = '';
+    // the court may still have been sliding in when the people were placed: place them again where the picture came to rest
+    if (spotKey(shownRect(you), shownRect(foes[0])) !== placedFor) place();
     const people = [shownRect(you), ...foes.map(shownRect), ...[...picture.querySelectorAll('[data-crew-pick] img')].map(shownRect),
       ...[...box.querySelectorAll('img')].map(img => img.getBoundingClientRect())].filter(Boolean);
     const art = [...document.querySelectorAll('.tk-fig:not(.profile) img')].map(shownRect).filter(Boolean);
@@ -230,8 +234,11 @@ export function mountDomStage(layer, picture, stage, kind, figureOf) {
   };
   // the court's pictures may still be arriving on the first paint
   let tries = 0;
-  const wait = () => { if (place()) { setTimeout(raise, 280); setTimeout(raise, 900); } else if (tries++ < 60) setTimeout(wait, 100); };
+  const settle = () => { if (box.isConnected) raise(); };
+  const resized = () => { if (box.isConnected) setTimeout(settle, 120); else removeEventListener('resize', resized); };
+  const wait = () => { if (place()) { for (const ms of [280, 900, 2200]) setTimeout(settle, ms); } else if (tries++ < 60) setTimeout(wait, 100); };
   wait();
+  addEventListener('resize', resized);
   return { layer:box, speak(actor) { speaker = actor; light(); }, place };
 }
 
