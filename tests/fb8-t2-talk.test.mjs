@@ -10,7 +10,6 @@ import { ALL_CASES } from '../src/cases.js';
 import { createGame } from '../src/game.js';
 
 // FB8-T2: every conversation in the game goes through the one converter. These tests walk all of it.
-const NO_ART = new Set(['เจ้าแม่กวนอิม', 'Guanyin']);   // no drawing exists: name plate only (listed in the report)
 const SOUL_ART = 'img/z4-events/char-worker-lupin.webp';
 const ctx = { zone:'th', heroZone:'th', lang:'th' };
 const bare = text => String(text).replace(/["“”]/g, '').replace(/\s+/g, ' ').trim();
@@ -33,7 +32,7 @@ function assertSpeakers(lines, where) {
     for (const fig of [line.hero, line.npc]) if (fig) assert.ok(existsSync(new URL(`../${decodeURI(fig.url.split('?')[0])}`, import.meta.url)), `${where}: missing picture ${fig.url}`);
     if (line.speaker === 'none') { assert.equal(line.who, '', `${where}: narration has no name plate`); continue; }
     assert.ok(!/[()]/.test(line.who.replace(/^(จดหมาย|Letter) \([^)]*\)$/, "")), `${where}: stage direction in the name plate: ${line.who}`);   // "a letter from X" is a name
-    if (!NO_ART.has(line.who)) assert.ok(line.speaker === 'hero' ? line.hero : line.npc, `${where}: no picture for ${line.who || '(unnamed)'}`);
+    assert.ok(line.speaker === 'hero' ? line.hero : line.npc, `${where}: no picture for ${line.who || '(unnamed)'}`);
   }
 }
 const sources = readdirSync(new URL('../src/', import.meta.url)).filter(f => f.endsWith('.js')).map(f => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')).join('\n');

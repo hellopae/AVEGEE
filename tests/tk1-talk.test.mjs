@@ -23,6 +23,8 @@ test('TK1 files: every registered portrait exists as 640x960 RGBA webp, and ever
     `(?:yama|nira|taan|boon|plerng|kan|dam|guard|worker|susanoo|merchant|boatman)-(?:${TALK_ZONES.join('|')})-(?:normal|surprised|worried)`,
     'thanthabodi-th-(?:normal|hurt)', '(?:tanthasura|yomathat|hanuman)-th-normal',
     '(?:zhaowen|liangang|akura|kuroha|wukong)-asia-normal',
+    'yamaraja-th-normal', '(?:guanyin|ryujin|musashi)-asia-normal',
+    '(?:home67|halvar|valdric|eirlin|severin|loki)-west-normal',
   ].join('|') + ')$');
   for (const name of TALK_PORTRAIT_FILES) {
     assert.match(name, allowed, name);
@@ -66,7 +68,7 @@ test('TK1 registry: fallback order is requested mood -> normal -> zone th -> old
     assert.equal(talkPortrait('yama', z, 'surprised', {profile}).name, `yama-${z}-surprised`);
     assert.equal(talkPortrait('nira', z, 'worried', {profile}).name, `nira-${z}-worried`);
   }
-  assert.equal(TALK_PORTRAIT_FILES.size, 4 + 6 + 3 * 10 + 4 + 3 + 10, 'th 10 + 3 zones x (4 + 6) + 4 workers + Susanoo + merchant + boatman + 10 PT1 portraits');
+  assert.equal(TALK_PORTRAIT_FILES.size, 4 + 6 + 3 * 10 + 4 + 3 + 10 + 10, 'th 10 + 3 zones x (4 + 6) + 4 workers + Susanoo + merchant + boatman + 10 PT1 + 10 PT2 portraits');
   for (const k of ['taan', 'boon', 'plerng', 'kan', 'dam', 'guard']) assert.equal(talkPortrait(k, 'th', 'normal', {profile}).kind, 'half', k);
   assert.equal(talkPortrait('unknown', 'th', 'normal', {profile}).kind, 'profile', 'a key with no half-body still falls back to the profile');
 });

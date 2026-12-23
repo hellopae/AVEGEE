@@ -17,7 +17,7 @@ const ui = read('src/ui.js'), css = read('src/talk-box.css'), html = read('index
 test('TK1a TK7 TK8: orient each actual drawing on either side, including the surprised Thai outfit', () => {
   for (const file of TALK_PORTRAIT_FILES) {
     const p = talkPortrait(...file.split('-'));
-    const right = /^(boatman|merchant|susanoo|yomathat|hanuman|kuroha|wukong)-|^yama-(?!th-)/.test(file);
+    const right = /^(boatman|merchant|susanoo|yomathat|hanuman|kuroha|wukong|ryujin|musashi|home67|severin|loki)-|^yama-(?!th-)/.test(file);
     assert.equal(p.name, file);
     assert.equal(portraitNeedsFlip(p, 'hero'), !right, file);
     assert.equal(portraitNeedsFlip(p, 'npc'), right, file);

@@ -10,6 +10,9 @@ export const TALK_PORTRAIT_FOLDER = 'img/talk/';
 
 /** รูปที่มีอยู่จริงในโฟลเดอร์ img/talk/ (ชื่อไฟล์ไม่รวม .webp) */
 export const TALK_PORTRAIT_FILES = Object.freeze(new Set([
+  // FB8 PT2: story portraits
+  'guanyin-asia-normal', 'yamaraja-th-normal', 'ryujin-asia-normal', 'musashi-asia-normal', 'home67-west-normal',
+  'halvar-west-normal', 'valdric-west-normal', 'eirlin-west-normal', 'severin-west-normal', 'loki-west-normal',
   // FB8 PT1: story portraits
   'thanthabodi-th-normal', 'thanthabodi-th-hurt', 'tanthasura-th-normal', 'yomathat-th-normal', 'hanuman-th-normal',
   'zhaowen-asia-normal', 'liangang-asia-normal', 'akura-asia-normal', 'kuroha-asia-normal', 'wukong-asia-normal',
@@ -32,6 +35,7 @@ export const TALK_PORTRAIT_FILES = Object.freeze(new Set([
  * FB6 ตรวจทั้งสองสีหน้าของยามาไทยแล้ว หันซ้ายทั้งคู่ ต่างจากชุดอื่น
  */
 const FACE_RIGHT = new Set([
+  'ryujin-asia-normal', 'musashi-asia-normal', 'home67-west-normal', 'severin-west-normal', 'loki-west-normal',
   'yomathat-th-normal', 'hanuman-th-normal', 'kuroha-asia-normal', 'wukong-asia-normal',
   'boatman-th-normal', 'merchant-th-normal', 'susanoo-asia-normal',
   'yama-asia-normal', 'yama-asia-surprised', 'yama-west-normal', 'yama-west-surprised',

@@ -64,32 +64,33 @@ for (const [names, id, zone, portrait = id] of [
   [['อากุระ', 'Akura'], 'akura', 'asia'],
   [['คุโรฮะ', 'Kuroha'], 'kuroha', 'asia'],
   [['หงอคง', 'Wukong'], 'wukong', 'asia'],
+  [['เจ้าแม่กวนอิม', 'Guanyin'], 'guanyin', 'asia'],
+  [['พญายมบาท', 'พญายม', 'Lord Yama', 'Yamabat'], 'ruler-th', 'th', 'yamaraja'],
+  [['ริวจิน', 'Ryujin'], 'ryujin', 'asia'],
+  [['มูซาชิ', 'Musashi'], 'musashi', 'asia'],
+  [['HOME-67'], 'home67', 'west'],
+  [['ฮาลวาร์', 'Halvar'], 'ruler-west', 'west', 'halvar'],
+  [['วาลดริก', 'Valdric'], 'valdric', 'west'],
+  [['เอียร์ลิน', 'Eirlin', 'วาลคีรี', 'Valkyrie'], 'eirlin', 'west'],
+  [['เซเวอริน', 'Severin'], 'severin', 'west'],
+  [['โลกิ', 'Loki'], 'loki', 'west'],
 ]) add(names, { id, zone, portrait });
 
 for (const [names, url, id] of [
-  [['พญายมบาท', 'พญายม', 'Lord Yama'], 'img/hero-boss.webp', 'ruler-th'],
-  [['ฮาลวาร์', 'Halvar'], 'img/West/hero-boss-west.webp', 'ruler-west'],
   [['เน็กซาร', 'Nexar'], 'img/CyberHell/hero-boss-cyberhell.webp', 'ruler-cyberhell'],
-  [['วาลดริก', 'Valdric'], 'img/West/boss-frontier-west.webp', 'valdric'],
   [['โทรจัน-9', 'Trojan-9'], 'img/CyberHell/boss-frontier-cyberhell.webp', 'trojan'],
   [['อรุณเดช', 'Arunadet'], 'img/boss-tester-th.webp', 'arunadet'],
-  [['เอียร์ลิน', 'Eirlin', 'วาลคีรี'], 'img/West/boss-tester-west.webp', 'eirlin'],
   [['ลูเมน-01', 'Lumen-01', 'ลูเมน', 'Lumen', 'ลูเมน-02', 'Lumen-02'], 'img/CyberHell/boss-tester-cyberhell.webp', 'lumen'],
-  [['เซเวอริน', 'Severin'], 'img/West/Boss Zone3-west.webp', 'severin'],
   [['อาร์คอน-ศูนย์', 'Archon-Zero'], 'img/CyberHell/Boss Zone4-cyberhell.webp', 'archon'],
   [['ขุนแผน', 'Khun Phaen'], Z1+'boss-khunphaen-th.webp', 'khunphaen'],
   [['นางสีดา', 'Sita'], Z1+'soul-sita-th.webp', 'sita'],
   [['นางวันทอง', 'Wanthong'], Z1+'soul-wanthong-th.webp', 'wanthong'],
-  [['ริวจิน', 'Ryujin'], Z2+'boss-ryujin-asia.webp', 'ryujin'],
-  [['มูซาชิ', 'Musashi'], Z2+'char-musashi-asia.webp', 'musashi'],
   [['ยามาตะโนะโอโรจิ', 'Yamata no Orochi'], Z2+'boss-orochi-asia.webp', 'orochi'],
   [['ผู้เฝ้าท่า', 'The Ferryman'], Z2+'soul-orochi-man-asia.webp', 'ferryman'],
   [['บิดา'], Z2+'soul-satori-father-asia.webp', 'satori-father'],
   [['พระบิดา', 'The Father'], Z2+'soul-guanyin-father-asia.webp', 'guanyin-father'],
   [['ลิงเฒ่า'], Z2+'soul-ape-elder-asia.webp', 'ape-elder'],
-  [['โลกิ', 'Loki'], Z3+'boss-loki-west.webp', 'loki'],
   [['ยอร์มุนกันดร์', 'Jormungandr'], Z3+'boss-jormungandr-west.webp', 'jormungandr'],
-  [['HOME-67'], Z3+'char-home67.webp', 'home67'],
   [['แพตช์', 'Patch'], Z4+'char-lupin.webp', 'lupin'],
   [['PHANTOM-404', 'AI Scammer Robot'], Z4+'boss-phantom404-cyberhell.webp', 'phantom404'],
   [['ธอร์', 'Thor'], Z4+'col-s9.webp', 'thor'],
@@ -107,7 +108,7 @@ add(['ชายชรา', 'หญิงเฒ่า', 'หัวหน้าต
 /** The worker: the man in front of Yama when the scene is about one, else the worker portrait of the zone. */
 add(['คนงาน', 'Worker'], { id:'worker', soul:true, crew:'worker' });
 /** Characters the game has no standing picture of. Name plate only until one is drawn (asset list in the FB8-T2 report). */
-export const NO_ART = Object.freeze(['เจ้าแม่กวนอิม', 'Guanyin']);
+export const NO_ART = Object.freeze([]);
 for (const name of NO_ART) add([name], { id:`noart:${name}`, none:true });
 
 const LETTER = /^(?:จดหมาย|Letter)\s*\((.+)\)$/;

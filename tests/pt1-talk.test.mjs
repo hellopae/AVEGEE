@@ -78,25 +78,26 @@ test('PT1: every return cave page uses hurt, then the cage still uses normal in 
   }
 });
 
-test('PT1: Guanyin keeps just the name plate even when a profile or previous speaker is available', () => {
-  assert.deepEqual(NO_ART, ['เจ้าแม่กวนอิม', 'Guanyin']);
-  for (const who of NO_ART) {
+test('PT1 → PT2: Guanyin keeps her name plate and own portrait even with a profile or previous speaker', () => {
+  assert.deepEqual(NO_ART, []);
+  for (const who of ['เจ้าแม่กวนอิม', 'Guanyin']) {
     const ctx = { profile:() => 'profile.webp' };
-    assert.equal(actorPortrait(actorOf(who), ctx), null);
+    checkPortrait(actorPortrait(actorOf(who), ctx), 'guanyin-asia-normal', 'L');
     const lines = scriptLines(`Yama: "…"\nWukong: "…"\n${who}: "…"`, ctx);
     assert.ok(lines[1].npc);
     assert.equal(lines[2].who, who);
     assert.equal(lines[2].speaker, 'npc');
-    assert.equal(lines[2].npc, null);
+    checkPortrait(lines[2].npc, 'guanyin-asia-normal', 'L');
   }
 });
 
-test('PT1: game and review import the portrait and scene changes with the new third version component', () => {
+test('PT1: game and review retain the PT1 version immediately after any PT2 update', () => {
   for (const entry of ['index.html', 'output/game-review/index.html']) {
     const html = readReleaseFile(entry);
     for (const [file, source] of [['talk-portraits', 'talk-cast'], ['talk-cast', 'talk-script'], ['talk-script', 'ui'], ['z4g-return', 'z1-events']]) {
       const url = assertModuleRelease(`src/${file}.js`, html, `src/${source}.js`);
-      assert.equal(new URL(url).searchParams.get('v').split('-')[2], 'fb8pt1', file);
+      const updated = file === 'talk-portraits' || file === 'talk-cast';
+      assert.equal(new URL(url).searchParams.get('v').split('-')[updated ? 3 : 2], 'fb8pt1', file);
     }
   }
 });
