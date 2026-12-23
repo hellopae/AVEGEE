@@ -3279,6 +3279,35 @@ function openTrial(initialError = '', archivedFile = null) {
       <button class="gold" data-trait-lesson-next>${esc(step.next)}</button></div></div>`;
   };
   const blockText = block => block ? block.text || t('trial.' + block.key) + (block.station ? block.station : '') : '';
+  // FB8-T2 (EV4): what was just said at the desk plays as the big talk scene over the courtroom, then the same page is back. The record keeps the text.
+  let testimony = null, testimonyDue = false;
+  const testimonyEsc = e => { e.preventDefault(); testimonyEnd(); };     // Esc skips the talk, not the hearing
+  const testimonyEnd = () => {
+    if (!testimony) return;
+    dlg.removeEventListener('cancel', testimonyEsc);
+    testimony.view?.drop(); testimony.wrap.remove(); testimony = null;
+    dlg.classList.remove('story-talk', 'trial-talking');
+    dlg.querySelector('.trial-hud')?.removeAttribute('inert');
+  };
+  const testimonyPlay = (from, lead = '') => {
+    testimonyDue = false;
+    if (trialClosed || !dlg.open || typeof testimonyScene !== 'function') return;
+    const lines = testimonyScene((s.said || []).slice(from), s, { lead, ...talkContext({ soul:trialSoulImage(s) }) });
+    if (!lines) return;
+    testimonyEnd();
+    const wrap = document.createElement('div'); wrap.className = 'trial-talk';
+    wrap.style.backgroundImage = `url('${artUrl('BG-Turn-Base', 'webp')}')`;
+    dlg.classList.add('story-talk', 'trial-talking'); dlg.append(wrap);
+    dlg.querySelector('.trial-hud')?.setAttribute('inert', '');
+    testimony = { wrap, view:null };
+    dlg.addEventListener('cancel', testimonyEsc);
+    testimony.view = renderStoryTalk(wrap, lines, { onEnd:testimonyEnd, onSkip:testimonyEnd });
+  };
+  const testimonyNext = (from, lead) => queueMicrotask(() => testimonyPlay(from, lead));   // once this press has finished repainting
+  const testimonyLater = (ms, from) => {   // after the effect on the spirit has been seen
+    testimonyDue = true;
+    reactionTimers.push(setTimeout(() => testimonyPlay(from), ms));
+  };
 
   const paint = () => {
     // เปลี่ยนแท็บแล้ววาดเนื้อหาห้องสอบสวนใหม่ แต่บนมือถืออย่ากระโดดกลับไปหัวกล่อง
@@ -3531,11 +3560,11 @@ function openTrial(initialError = '', archivedFile = null) {
     });
     dlg.querySelector('[data-trial-pause]').onclick = () => openPause(true);
     dlg.querySelector('[data-cmd="ask"]').onclick = () => dlg.querySelector('[data-line]:not(:disabled)')?.focus();
-    bindKanClue(dlg,g,s,clue=>{kanClueResult=clue.text;sfx('crack');g.save();paint();refresh();if(g.zone==='cyberhell'&&g.guardActive?.())playWatsonTrialScan();});   // E7-4 (b): WATSON-03 scans while the evidence (Kan's clue) is checked
+    bindKanClue(dlg,g,s,clue=>{kanClueResult=clue.text;sfx('crack');g.save();paint();refresh();const scan=g.zone==='cyberhell'&&g.guardActive?.();if(scan)playWatsonTrialScan();testimonyLater(scan?1600:0,(s.said||[]).length-1);});   // E7-4 (b): WATSON-03 scans while the evidence (Kan's clue) is checked
     dlg.querySelector('[data-nira-advice]')?.addEventListener('click', () => {   // FB3-EV1: Rae R1 A3 - Nira advises holding the case (the line joins the record, the hold button gets the "Nira advises" tag)
-      if (s.niraAdvised) return; s.niraAdvised = true; s.said.push({ kind:'hint', text:getLang() === 'en' ? SITA.hearing.nira.sayEn : SITA.hearing.nira.say }); sfx('crack'); g.save(); paint();
+      if (s.niraAdvised) return; s.niraAdvised = true; s.said.push({ kind:'hint', text:getLang() === 'en' ? SITA.hearing.nira.sayEn : SITA.hearing.nira.say }); sfx('crack'); g.save(); paint(); testimonyPlay(s.said.length - 1);
     });
-    dlg.querySelector('[data-kin-assist]')?.addEventListener('click',()=>{if(g.kinAssist(s)){sfx('crack');paint();refresh();}});   // Z2-EVENTS: the relative tells the truth himself
+    dlg.querySelector('[data-kin-assist]')?.addEventListener('click',()=>{const from=s.said?.length||0;if(g.kinAssist(s)){sfx('crack');paint();refresh();testimonyPlay(from);}});   // Z2-EVENTS: the relative tells the truth himself
     dlg.querySelector('#t-guide').onclick = () => {
       const caseGuide = keeperCaseGuideHtml(g, s, pick.st, shownCrew, c =>
         c.self ? artUrl('hero-yama-profile') || artUrl('hero-yama') : crewArt(c, '-profile'));
@@ -3552,7 +3581,8 @@ function openTrial(initialError = '', archivedFile = null) {
       paint();
     });
     dlg.querySelectorAll('[data-line]').forEach(el => el.onclick = () => {
-      if (fearBusy) return;
+      if (fearBusy || testimonyDue) return;
+      const from = s.said?.length || 0, lead = s.lines[+el.dataset.line] ? soulTestimonyLine(s, s.lines[+el.dataset.line]) : '';
       const hit = s.lines[+el.dataset.line]?.kind !== 'solid';   // the ✓ lines: deny / boast / plea — a "solid" line is the wrong one to press
       reaction=pressReaction(g,s,s.lines[+el.dataset.line])||'fear';
       const nextSoulPose = soulPoseForPress(g, s, s.lines[+el.dataset.line], baseSoulSrc);
@@ -3560,9 +3590,9 @@ function openTrial(initialError = '', archivedFile = null) {
       const revealed = !!r?.some(x => x.kind === 'truth' || x.kind === 'confess');
       if (r) sfx(revealed ? 'crack' : 'deny');
       if (!r) return;
-      if (s.storyHearing) { paint(); refresh(); return; }   // FB3-EV1: nothing said to Sita moves the camera or frightens her (she is no liar)
+      if (s.storyHearing) { testimonyNext(from, lead); paint(); refresh(); return; }   // FB3-EV1: nothing said to Sita moves the camera or frightens her (she is no liar)
       const weeps = !hit && !!nextSoulPose;   // TA4: only the calm elder has a drawing for a "solid" line - he gets the same beat as a correct press
-      if (!hit) { if (weeps) reaction = 'relief'; else { paint(); refresh(); return; } }   // a wrong press never moves the camera (the calm elder's grief lines are the one exception)
+      if (!hit) { if (weeps) reaction = 'relief'; else { testimonyNext(from, lead); paint(); refresh(); return; } }   // a wrong press never moves the camera (the calm elder's grief lines are the one exception)
       // P2: a correct press = camera closes in on the SPIRIT (Yama steps out of frame), the spirit panics, then the confession appears and the camera relaxes
       fearBusy = true; fearUntil = Date.now() + FEAR_BEAT_MS + FEAR_AFTER_MS; powerPoseUntil = 0;
       activeSoulPose = revealed || weeps ? nextSoulPose : null;
@@ -3580,7 +3610,8 @@ function openTrial(initialError = '', archivedFile = null) {
         soulFig?.classList.remove('has-soul-pose');
         if (soulFig) soulFig.querySelector('img').src = baseSoulSrc;
         dlg.querySelector('.trial-comment8')?.classList.remove('is-fear-zoom'); dlg.querySelector('.fig.foe')?.classList.remove('is-frightened','is-relieved');
-        if (backTo > 40) dlg.scrollTo({ top:backTo, behavior:'smooth' }); }, FEAR_BEAT_MS + FEAR_AFTER_MS));
+        if (backTo > 40) dlg.scrollTo({ top:backTo, behavior:'smooth' });
+        testimonyPlay(from, lead); }, FEAR_BEAT_MS + FEAR_AFTER_MS));
     });
     // M2: a repaint replaces the stage — keep an effect that is still playing (interrogation hypnosis / mirror) on the new one
     if (!fxIdle()) attachBattleFx(dlg.querySelector('.hud-stage'));
@@ -3601,8 +3632,8 @@ function openTrial(initialError = '', archivedFile = null) {
       } catch (e) { /* effect only */ }
     };
     dlg.querySelectorAll('[data-pw]').forEach(el => el.onclick = () => {
-      const k = el.dataset.pw;
-      if (!g.usePower(k, s)) return;
+      const k = el.dataset.pw, from = s.said?.length || 0;
+      if (testimonyDue || !g.usePower(k, s)) return;
       if (powerScares(s, k)) {   // the spirit is shown what it hid: "scared" drawing from the cutscene until a beat after the effect
         const pose = soulPoseForScare(s, baseSoulSrc);
         if (pose) {
@@ -3616,6 +3647,7 @@ function openTrial(initialError = '', archivedFile = null) {
       }
       powerSound(k); paint(); refresh(); playActionCutscene(k); trialFx(k);
       camera.cue('interrogate-reveal', { targets:'suspect', action:k });   // M1: hypnosis / mirror / roar = the big lean-in
+      testimonyLater(ACTION_CUT_MS + 700, from);
     });
 
     const sk = dlg.querySelector('#t-skip');
@@ -3644,6 +3676,7 @@ function openTrial(initialError = '', archivedFile = null) {
       }
       if (!doVerdict(s, st, cr, inten, verdictArt)) { trialError = blockText(g.assignBlock(s.id, st, cr)) || t('trial.failed'); paint(); }
     };
+    if (testimony) { dlg.append(testimony.wrap); dlg.querySelector('.trial-hud')?.setAttribute('inert', ''); }   // a repaint under the talk scene keeps it
   };
 
   paint();
@@ -3670,7 +3703,7 @@ function openTrial(initialError = '', archivedFile = null) {
     if (badge) badge.textContent = ok ? '✓' : fmtCountdown(g.powerOf('roar').readyAt);
     b.title = ok ? 'ตวาดข่มขู่ — พร้อมใช้ — ไม่ต้องใช้ item' : `ตวาดข่มขู่ — รออีก ${fmtCountdown(g.powerOf('roar').readyAt)}`;
   }, 1000);
-  onDlgClose(() => { trialClosed=true;reactionTimers.forEach(clearTimeout);clearInterval(roarTick); camera.detach(); bgm('bgm-zone'); refresh(); });
+  onDlgClose(() => { trialClosed=true;if(testimony){dlg.removeEventListener('cancel',testimonyEsc);testimony.view?.drop();testimony.wrap.remove();testimony=null;}reactionTimers.forEach(clearTimeout);clearInterval(roarTick); camera.detach(); bgm('bgm-zone'); refresh(); });
 }
 
 /** M1: bind the camera to the interrogation scene. The world is the whole .trial-comment8 (behind the panels); the two figures live in a
