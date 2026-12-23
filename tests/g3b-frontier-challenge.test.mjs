@@ -61,7 +61,7 @@ test('ตารางประลอง: ทุกโซนมี 10 wave · wav
     const ev = challengeOf(zone);
     assert.equal(ev.k, challengeKeyOf(zone));
     assert.equal(ev.waves.length, 10, zone);
-    assert.deepEqual(ev.restBeforeWaves, [CHALLENGE_REST_WAVE + 1]);
+    assert.equal(ev.restBeforeWaves, undefined, 'FB6-EV9a (owner 23 Dec): no halfway stop');
     assert.equal(ev.atCases, 999, 'ไม่ให้ refreshZoneEvents เปิดเป็นอีเวนต์เนื้อเรื่อง');
     assert.equal(ev.team, undefined, 'ไม่ใช่อีเวนต์ team:frontier (ไม่ผ่านหน้าเดินชายแดน)');
     const boss = ev.waves[9];
@@ -207,13 +207,12 @@ test('รอบแรก: 10 wave → จุดพัก wave 5 บันทึ�
     assert.equal(g.battle.pendingWave, wave + 1);
     if (wave < 5) assert.equal(g.advanceZoneEventWave(), true);
   }
-  // จุดพัก: บันทึกถาวร · ไม่เดินต่ออัตโนมัติ · มีของกลางทาง
+  // จุดพัก: บันทึกถาวรเงียบ ๆ · FB6-EV9a (คุณเป้ 23 ธ.ค.): ไม่หยุดถาม ระลอก 6 ต่อเลย · มีของกลางทาง
   assert.equal(g.challenge.th.checkpoint, 5);
-  assert.equal(g.zoneEventRestReady(), true);
-  assert.equal(g.advanceZoneEventWave(), false, 'อนิเมชันข้ามจุดพักไม่ได้');
+  assert.equal(g.zoneEventRestReady(), false, 'no halfway page');
   assert.equal(g.inventory.holyWater, water0 + 1);
   assert.equal(g.coin, coin0 + 8 + 8 + 10 + 10 + 12);
-  assert.equal(g.advanceZoneEventWave(true), true);
+  assert.equal(g.advanceZoneEventWave(), true, 'the next wave follows like any other');
   assert.equal(g.battle.wave, 6);
   // ถึง wave 7 แล้วแพ้
   clearWave(g); assert.equal(g.advanceZoneEventWave(), true);
