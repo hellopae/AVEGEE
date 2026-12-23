@@ -23,7 +23,7 @@ const { STORY } = await import('../src/story.js');
 const { ALL_CASES } = await import('../src/cases.js');
 const { setLang } = await import('../src/i18n.js');
 
-test('T2c: the beggar deva is the painting first, then a talk with the beggar's own drawing', () => {
+test('T2c: the beggar deva is the painting first, then a talk with his own drawing', () => {
   globalThis.document ||= { documentElement:{} };
   for (const [lang, name] of [['th', 'ขอทาน'], ['en', 'Beggar']]) {
     setLang(lang);
