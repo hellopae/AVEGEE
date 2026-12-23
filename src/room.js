@@ -1,5 +1,5 @@
-import {canteenRoomFrame,WAIT_SPOTS} from './canteen-room-motion.js';
-export {canteenServerPoint} from './canteen-room-motion.js';
+import {canteenRoomFrame,WAIT_SPOTS,ASIA_CANTEEN_ROOM,asiaCanteenMotion} from './canteen-room-motion.js';
+export {canteenServerPoint,ASIA_CANTEEN_ROOM,asiaServerPoint} from './canteen-room-motion.js';
 import {roomBlockout,roomFades} from './route-blockout/room-floor.js';
 import {roomFlames,WEST_FRONT,flameSheet} from './route-blockout/room-flames.js';
 import {drawShackles,shackleSheet} from './route-blockout/room-shackles.js';
@@ -41,10 +41,10 @@ import { walkStridePx, walkSlices, walkDrawDistance, WALK_GRACE_MS, WALK_MAX_CAT
 import { ITEMS, BAL } from './data.js';
 import { drawStandee, drawCrewWalk, drawHeroWalk, drawSoul, drawFire, img, imgState, rr } from './art.js';
 import {drawWorker,drawCounterPlate,workerCarryReady,assignWorkerEscort,releaseWorkerEscort,zoneWorkers} from './workers.js';
-import { t as tr } from './i18n.js';
+import { getLang } from './i18n.js';
 import { drawContactShadow } from './scene-style.js';
 import { drawExitMarker } from './exit-marker.js';
-import { makeRoomTreeWind } from './room-tree-wind.js';
+import { makeRoomTreeWind, roomWindAt } from './room-tree-wind.js';
 import { gpuLossEpoch } from './gpu-budget.js';
 import { makeRoomFx } from './room-fx.js';   // FB3-T10: the weather of the outside map, in the open parts of the room
 import { frontTreeArt } from './front-tree-colour.js';   // FB3-T9: the colour of the front tree follows the building's place on the map
@@ -117,12 +117,12 @@ const REACH  = 0.17;      // ระยะเอื้อมถึงจุดล
 const ROOM_CANTEEN_SPOTS=[[.36,.56],[.44,.66],[.30,.68],[.38,.78],[.52,.72],[.26,.80]];
 // The sixth waiting spot in the shared rectangle is past the diagonal rail.
 // Keep food service tied to the existing 110-unit doorway and 24-unit pickup.
-export const ASIA_CANTEEN_ROOM = {
+export const WEST_CANTEEN_ROOM = {
   bright:1.73, // brightOf(interior.webp), rounded to the filter's two decimals
   cooks:[[.55,.388,1],[.485,.36,1],[.638,.435,-1]],
   spots:[...ROOM_CANTEEN_SPOTS.slice(0,5),[.26,.61]],
 };
-export function asiaServerPoint(distance,lane) {
+export function westServerPoint(distance,lane) {
   const t = Math.max(0,Math.min(1,(distance-24)/(110-24)));
   return [.55+.35*t+lane*.05, .55+.44*t+lane*.03*(1-t)];
 }
@@ -258,6 +258,8 @@ function bgOf(src, fallback) {
 // Transparent near-side rails and posts, registered to the exact room painting.
 const TH_TEA_BG = 'img/tea-th-recovery-v2.webp';
 const TH_TEA_TABLE = { src:'img/rooms-wide/th-tea-table-v2.webp', y:.512 };
+const ASIA_CANTEEN_BG = 'img/food-art/interior-asia-v1.webp';
+const PINE = 'img/frontier-route/tree-pine-v2.webp';
 const TH_CANTEEN_BG = 'img/food-art/interior-th.webp';
 const TH_LAN_BG = 'img/rooms-wide/th-lan-v2.webp';
 const TH_TARANG_BG = 'img/rooms-wide/th-tarang-v2.webp';
@@ -299,6 +301,10 @@ const CLIFF_TREE = 'img/map-zone1/v7r/sprites/pilot-red-tree-00.webp';
 
 // Roots sit outside each terrace. Height is a fraction of the room image height.
 const ROOM_FRONT_TREES = {
+  [ASIA_CANTEEN_BG]: [
+    {src:PINE, wind:'pine', x:.405, y:1.18, height:.62},
+    {src:PINE, wind:'pine', x:1.066, y:1.165, height:.52},
+  ],
   [TH_CANTEEN_BG]: [
     {src:RED_TREE, wind:'banyan', x:.405, y:1.18, height:.62, afterRail:true},
     {src:CLIFF_TREE, wind:'cliff', x:1.03, y:1.2, height:.52},   // rooted below the frame: only the crown shows
@@ -314,7 +320,7 @@ export function roomFrontTrees(bgSrc,def,plan) {
     // The old banyan has stray, detached 1/255 alpha specks above
     // the crown. Only the preview uses its cleaned silhouette.
     if (plan && tree.src===RED_TREE) return {...tree,src:'img/rooms-wide/th-canopy-v3.webp',opacity:1};
-    if (bgSrc === TH_LAN_BG || bgSrc === TH_TARANG_BG || bgSrc === TH_CANTEEN_BG) return {...tree, opacity:1};
+    if (bgSrc === ASIA_CANTEEN_BG || bgSrc === TH_LAN_BG || bgSrc === TH_TARANG_BG || bgSrc === TH_CANTEEN_BG) return {...tree, opacity:1};
     const art = frontTreeArt(def.k); return art ? {...tree, src:art, wind:'banyan', opacity:1} : {...tree, opacity:1};
   });
 }
@@ -325,14 +331,18 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
   const plan = roomBlockout(g.zone, def.k, bgSrc);
   const bakedCuts = plan?.zone === 'asia' || plan?.zone === 'west';
   const sharedCanteen = bakedCuts && def.k === 'canteen';
-  if (sharedCanteen) room = {...room, ...ASIA_CANTEEN_ROOM};
+  const asiaMotion = sharedCanteen && plan.zone === 'asia' ? asiaCanteenMotion(plan) : null;
+  if (sharedCanteen) room = {...room, ...(asiaMotion ? ASIA_CANTEEN_ROOM : WEST_CANTEEN_ROOM)};
+  let asiaFrame;
   if (sharedCanteen && plan.zone === 'west' && plan.lit) room.fogScale = .45;   // under the dusk the floor fog reads as a grey sheet on the red deck
   const flames = plan && roomFlames(plan);
   const shackled = plan && def.k === 'tarang';
   let backdropSheet;
   // Keep sparse, full-frame source images out of the canvas command
   // buffer. Each stamped mask retains only its native painted bounds.
-  const stamps = bakedCuts ? new Map() : null;
+  // The long diagonal rails span almost the whole picture. Clip the decoded
+  // texture directly here instead of copying two near-full-frame canvases.
+  const stamps = bakedCuts && !asiaMotion ? new Map() : null;
   function roomStamp(src,image,[top,bottom,left,right]){
     const epoch=gpuLossEpoch();
     const old=stamps.get(src);
@@ -378,6 +388,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     lightLayer.setAttribute('aria-hidden','true');
     Object.assign(lightLayer.style, { position:'absolute', pointerEvents:'none', zIndex:'0', background:'transparent', borderRadius:'0' });
   }
+  let lightFrame;
   let backdropImage, backdropEpoch = -1, weatherLayer, topLayer;
   const previousCanvasStyle = backdropCtx ? { background:cv.style.background, zIndex:cv.style.zIndex, position:cv.style.position } : null;
   if (backdropCtx) {
@@ -656,6 +667,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       departureMs += dt;
       if (!departures().length) wakeTeam = null;
     }
+    if(asiaMotion)asiaFrame=asiaMotion(g,zoneWorkers(g),dt);
     if(def.k==='canteen'&&g.paused)advanceWorkerMealMotions(zoneWorkers(g),dt);
     if (jump) { if (performance.now() - jump.start >= JUMP_MS) land(); return; }
     if (lying) {
@@ -894,7 +906,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
             let hit=false;
             for(const [u,v,actorY] of silhouettes){
               // At equal depth the actor is queued after the fixture.
-              if(plan.zone==='west' && actorY>=depth)continue;
+              if((plan.zone==='west'||asiaMotion) && actorY>=depth)continue;
               if(u+.065<left/sw || u-.065>right/sw || v+.05<top/sh || v-.22>bottom/sh)continue;
               if(!hit){ctx.save();ctx.beginPath();}
               ctx.rect(Math.floor(px(u-.065)),Math.floor(py(v-.22)),
@@ -907,7 +919,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
           } else ctx.save();
           // Skip transparent rows of full-frame cutouts. Keep the full
           // scanline so nearest-neighbour sampling still aligns on narrow screens.
-          if (rows) {
+          if (rows && !asiaMotion) {
             const [top,bottom] = rows;
             ctx.beginPath();
             ctx.rect(0,box.oy+(top-sy)*box.h/sh-2,W,(bottom-top)*box.h/sh+4);
@@ -963,7 +975,21 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     // P5 — จุดออกบนพื้น: ไม่มีปุ่มแล้ว เดินถึงวงนี้ = ออกจากห้อง (ui.js ตั้ง api.exitSpot = {x,y,reach,label})
     if (api.exitSpot && !lying) {
       const e = api.exitSpot, r = e.reach ?? 0.10;
-      drawExitMarker(ctx, px(e.x), py(e.y), { rx: r * box.w, ry: r * box.h, dir: [0, 1], u: U, t, label: e.label || '', alpha: 0.9, reduced: prefersReducedMotion() });
+      drawExitMarker(ctx, px(e.x), py(e.y), { rx: r * box.w, ry: r * box.h, dir: asiaMotion ? [.62, 1] : [0, 1],
+        u: asiaMotion ? U*1.2 : U, t, alpha: asiaMotion ? 1.3 : .9, reduced: prefersReducedMotion() });
+      if (asiaMotion && e.label) {
+        const x=px(e.x), y=py(e.y)+U*.028;
+        ctx.save();
+        ctx.font='bold '+Math.round(U*.023)+'px sans-serif';
+        ctx.textAlign='center';
+        ctx.textBaseline='middle';
+        ctx.fillStyle='rgba(32,15,9,.84)';
+        rr(ctx,x-U*.083,y-U*.017,U*.166,U*.034,U*.014);
+        ctx.fill();
+        ctx.fillStyle='#ffe4a1';
+        ctx.fillText(getLang()==='en'?'Exit to map':e.label,x,y,U*.15);
+        ctx.restore();
+      }
     }
     const overlay = paint => lighting ? nameplates.push(paint) : paint();
     const behindSoul = (x,y) => {
@@ -1149,40 +1175,56 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       const addWorker=(worker,[x,y],face,progress=null)=>{
         // drawWorker already places a contact shadow at the soles. A second,
         // lantern-projected ellipse detached from the feet of waiting staff.
-        if(!thai||worker.job?.kind==='cook')lighting?.shadow(ctx,box,x,y,WORKER_H);
+        if(!(thai||asiaMotion)||worker.job?.kind==='cook')lighting?.shadow(ctx,box,x,y,WORKER_H);
         positions.set(worker.id,[px(x),py(y)]);
         visible.push({worker,face,progress,y:actorDepth(x,y)});
       };
-      let cooks=0;
-      for(const worker of workers){
-        const pose=canteenCookPose(g,worker);
-        if(!pose)continue;
-        const [x,y,face]=room.cooks?.[cooks++%room.cooks.length] || [...pose.point,pose.face];
-        // Cooks stand on the kitchen side of the counter, outside the
-        // public floor. Keep their feet behind its rim, above the tall pots.
-        addWorker(worker,[x,plan && room.cooks && !sharedCanteen ? Math.min(y,x>.6 ? 204/468 : 182/468) : y],face,cookProgress(g,worker));
-      }
-      // Idle workers use the clear floor by the door. Dam waits outside (owner 22 Dec).
-      if(thai&&canteenActive(g)){
-        const frame=canteenRoomFrame(g);
-        for(const [x,y] of frame.plates){
-          // Above the corresponding counter cutout, below the server.
-          acts.push({y:(x<.5?226:x<.59?243:x<.69?267:273)/468,fn:()=>drawCounterPlate(ctx,px(x),py(y),U*WORKER_H)});
+      if(asiaMotion){
+        asiaFrame??=asiaMotion(g,workers,0);
+        for(const {actor,point:[x,y],face,heading,moving,distance,meal} of asiaFrame){
+          if(actor.stamina!=null){
+            addWorker({...actor,heading,moving,meal,mealMotion:actor.mealMotion,walkDistance:distance*U},[x,y],face,cookProgress(g,actor));
+            continue;
+          }
+          const key='crew-'+(actor.k||'guard'),h=U*CREW_H*characterScale(actor.k||'guard');
+          const eating=actor.mealSeq?.phase==='eat'&&img(key+'-eat',g.zone);
+          acts.push({y:actorDepth(x,y),fn:()=>{
+            if(moving&&drawCrewWalk(ctx,key,px(x),py(y),h,walkDrawDistance(distance*U,h),face,heading))return;
+            drawStandee(ctx,eating?key+'-eat':key,px(x),py(y),h,idleTime,'',face);
+          }});
         }
-        for(const {worker,point,face,heading,moving,meal,reaching,distance} of frame.actors){
-          addWorker({...worker,heading,moving,meal,reaching,walkDistance:distance*U,
-            mealMotion:worker.mealMotion?.event.paired?null:worker.mealMotion},point,face);
+      }else{
+        let cooks=0;
+        for(const worker of workers){
+          const pose=canteenCookPose(g,worker);
+          if(!pose)continue;
+          const [x,y,face]=room.cooks?.[cooks++%room.cooks.length] || [...pose.point,pose.face];
+          // Cooks stand on the kitchen side of the counter, outside the
+          // public floor. Keep their feet behind its rim, above the tall pots.
+          addWorker(worker,[x,plan && room.cooks && !sharedCanteen ? Math.min(y,x>.6 ? 204/468 : 182/468) : y],face,cookProgress(g,worker));
         }
-      }else if(canteenActive(g)){
-        const at=canteenPoint(g),near=w=>Math.hypot(w.x-at[0],w.y-at[1])<110&&!w.teaRest&&!w.eatOrder&&!w.cargo&&!positions.has(w.id);
-        const spots=(room.spots ?? ROOM_CANTEEN_SPOTS).slice();
-        let servers=0;
-        for(const worker of workers)if(spots.length&&near(worker)){
-          const spot=spots.shift();
-          if(sharedCanteen && worker.job?.kind==='food'){
-            const distance=Math.hypot(worker.x-at[0],worker.y-at[1]);
-            addWorker({...worker,heading:'side'},asiaServerPoint(distance,servers++%2),worker.meal?1:-1);
-          }else addWorker(worker,spot,1);
+        // Idle workers use the clear floor by the door. Dam waits outside (owner 22 Dec).
+        if(thai&&canteenActive(g)){
+          const frame=canteenRoomFrame(g);
+          for(const [x,y] of frame.plates){
+            // Above the corresponding counter cutout, below the server.
+            acts.push({y:(x<.5?226:x<.59?243:x<.69?267:273)/468,fn:()=>drawCounterPlate(ctx,px(x),py(y),U*WORKER_H)});
+          }
+          for(const {worker,point,face,heading,moving,meal,reaching,distance} of frame.actors){
+            addWorker({...worker,heading,moving,meal,reaching,walkDistance:distance*U,
+              mealMotion:worker.mealMotion?.event.paired?null:worker.mealMotion},point,face);
+          }
+        }else if(canteenActive(g)){
+          const at=canteenPoint(g),near=w=>Math.hypot(w.x-at[0],w.y-at[1])<110&&!w.teaRest&&!w.eatOrder&&!w.cargo&&!positions.has(w.id);
+          const spots=(room.spots ?? ROOM_CANTEEN_SPOTS).slice();
+          let servers=0;
+          for(const worker of workers)if(spots.length&&near(worker)){
+            const spot=spots.shift();
+            if(sharedCanteen && worker.job?.kind==='food'){
+              const distance=Math.hypot(worker.x-at[0],worker.y-at[1]);
+              addWorker({...worker,heading:'side'},westServerPoint(distance,servers++%2),worker.meal?1:-1);
+            }else addWorker(worker,spot,1);
+          }
         }
       }
       for(const {worker,face,progress,y} of visible)acts.push({y,fn:()=>{
@@ -1192,7 +1234,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         const cook=worker.job?.kind==='cook';
         const clock=thai&&cook ? 125*(7+8*(worker.job.ms||0)/KITCHEN.mealMs) : idleTime;
         const walking=thai || (sharedCanteen && worker.job?.kind==='food');
-        drawWorker(ctx,{...worker,x:atX,y:atY,moving:walking&&!cook&&!!worker.moving,
+        drawWorker(ctx,{...worker,x:atX,y:atY,moving:(asiaMotion||walking&&!cook)&&!!worker.moving,
           sitting:false,face,mealMotion:projectWorkerMealMotion(worker,positions)},clock,h);
         if(progress!=null)overlay(()=>{
           const w=U*.075,bh=U*.011,bx=atX-w/2,by=atY-h-U*.02;
@@ -1581,13 +1623,23 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         const trunkX = px(tree.x), baseY = py(tree.y);
         ctx.save();
         ctx.imageSmoothingEnabled = true;
-        let art = sprite;
+        let art = sprite, sway = 0;
         if (tree.wind && !prefersReducedMotion() && typeof Path2D === 'function') {
           windStartedAt ??= t;
-          tree.windFrame ??= makeRoomTreeWind(sprite, tree.wind);
-          art = tree.windFrame(t - windStartedAt, tree.x);
+          if (tree.wind === 'pine') {
+            const {strength,wave} = roomWindAt(t - windStartedAt,tree.x);
+            sway = strength * (.006 + .004 * wave);
+          } else {
+            tree.windFrame ??= makeRoomTreeWind(sprite, tree.wind);
+            art = tree.windFrame(t - windStartedAt, tree.x);
+          }
         }
-        const drawTree = target => target.drawImage(art, trunkX - width / 2, baseY - height, width, height);
+        const drawTree = target => {
+          // The town pine bends from its root, with maximum travel at the crown.
+          if (sway) { target.save(); target.transform(1,0,-sway,1,baseY*sway,0); }
+          target.drawImage(art, trunkX - width / 2, baseY - height, width, height);
+          if (sway) target.restore();
+        };
         if (fades) {
           fades.tree(tree,[trunkX-width/2,baseY-height,width,height],drawTree);
         } else {
@@ -1623,8 +1675,15 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     if (lighting && bg?.naturalWidth) {
       if (lightLayer) {
         const c = lightLayer.getContext('2d'), w = lightLayer.width, h = lightLayer.height;
-        c.clearRect(0,0,w,h);
-        lighting.finish(c,{ox:0,oy:0,w,h},P,HERO_H,motionTime,api.exitSpot);
+        // The light map pulses every 60 ms. A stationary player can reuse
+        // the existing layer between pulses, including the exit opening.
+        const tick=Math.floor(motionTime/60);
+        if (!asiaMotion || lightFrame?.tick!==tick || lightFrame.x!==P.x || lightFrame.y!==P.y ||
+            lightFrame.exit!==api.exitSpot || lightFrame.epoch!==backdropEpoch) {
+          c.clearRect(0,0,w,h);
+          lighting.finish(c,{ox:0,oy:0,w,h},P,HERO_H,motionTime,api.exitSpot);
+          if (asiaMotion) lightFrame={tick,x:P.x,y:P.y,exit:api.exitSpot,epoch:backdropEpoch};
+        }
       } else lighting.finish(ctx,box,P,HERO_H,prefersReducedMotion() ? 0 : t,api.exitSpot);
     }
     for (const paint of nameplates) paint();

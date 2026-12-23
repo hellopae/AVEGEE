@@ -9,6 +9,7 @@ import {wideStationRoom} from '../src/room-art-assets.js';
 import {polygonContains,onRoomFloor} from './helpers/room-floor.mjs';
 
 import {teaRoom} from '../src/tea-recovery.js';
+import {ASIA_CANTEEN_ROOM} from '../src/room.js';
 import {roomBackground} from '../src/zone-rooms.js';
 import {roomExit} from '../src/proximity.js';
 import {edges,probes} from './helpers/iz2b-points.mjs';
@@ -77,29 +78,33 @@ const samples={
 
 for(const [key,scene] of Object.entries(asiaRooms)){
   const config=wideStationRoom('asia',key)??(key==='tea'?teaRoom('asia'):
-    {me:[.5,.9],walk:[.2,.65,.8,.94],act:[.5,.7],souls:[]});
+    {...ASIA_CANTEEN_ROOM,walk:[.2,.65,.8,.94],souls:[]});
   const room={...config,image:roomBackground('asia',key),exit:roomExit(key,'asia',config)};
   const suite=edges[key]?'IZ2b ':'IZ2a ';
   const plan=roomBlockout('asia',key,room.image,'?blockout=1');
   const {width:w,height:h,inside,route,clear}=plan;
   const uv=(x,y)=>[(x+.5)/w,(y+.5)/h];
-  test(suite+key+' matches only the preview and its own painting',()=>{
+  test(suite+key+' matches its own painting and activation modes',()=>{
     assert.equal(plan.lit,true);
     assert.equal(roomBlockout('asia',key,room.image,'?blockout=1&light=0').lit,false);
-    for(const query of ['','?blockout=0','?light=1'])
-      assert.equal(roomBlockout('asia',key,room.image,query),null);
+    for(const query of ['','?blockout=0','?light=1']){
+      const live=roomBlockout('asia',key,room.image,query);
+      if(key==='canteen')assert.deepEqual(live.rows,plan.rows);
+      else assert.equal(live,null);
+    }
     for(const zone of ['th','west','cyberhell']){
-      const other=roomBlockout(zone,key,room.image,'?blockout=1');
+      assert.equal(roomBlockout(zone,key,room.image,'?blockout=1'),null);
       if(key==='canteen'&&zone==='west'){
-        // Both previews use interior.webp. Only the painting is shared.
-        assert.equal(room.image,roomBackground('west',key));
+        const original=roomBackground(zone,key);
+        assert.equal(original,'img/food-art/interior.webp');
+        const other=roomBlockout(zone,key,original,'?blockout=1');
         assert.equal(other.zone,'west');
         assert.equal(other.key,key);
-        assert.notEqual(other.rows,plan.rows);
+        assert.notDeepEqual(other.rows,plan.rows);
         for(const query of ['','?blockout=0','?light=1'])
-          assert.equal(roomBlockout(zone,key,room.image,query),null);
+          assert.equal(roomBlockout(zone,key,original,query),null);
         assert.equal(roomBlockout(zone,key,'wrong.webp','?blockout=1'),null);
-      }else assert.equal(other,null);
+      }
     }
     assert.equal(roomBlockout('asia',key,'wrong.webp','?blockout=1'),null);
   });

@@ -6,7 +6,7 @@ import {roomCuts,westRooms} from '../src/route-blockout/rooms.js';
 import {roomFlames,WEST_FRONT} from '../src/route-blockout/room-flames.js';
 import {roomBackground} from '../src/zone-rooms.js';
 
-import {makeRoom,ASIA_CANTEEN_ROOM,asiaServerPoint} from '../src/room.js';
+import {makeRoom,WEST_CANTEEN_ROOM,westServerPoint} from '../src/room.js';
 import {wideStationRoom} from '../src/room-art-assets.js';
 import {TEA_ENTRY,teaSeatPoint,TEA_SEAT_COUNT} from '../src/tea-staff-rest.js';
 import {teaRoom,niraRunPose,TEA_SLEEP_MS,TEA_WAKE_MS,RECOVERY_LIE_MS,
@@ -229,17 +229,17 @@ test('IZ3b meditation, tea, ordinary nap and defeat recovery return to the aisle
 test('IZ3b canteen keeps the cooks and stove behind the counter and clears both service lanes',()=>{
   const q=preview('canteen'),cuts=roomCuts('canteen','west');
   const counter=q.layerDepth({src:cuts.counter});
-  assert.equal(ASIA_CANTEEN_ROOM.cooks.length,3);
-  for(const [x,y] of ASIA_CANTEEN_ROOM.cooks){
+  assert.equal(WEST_CANTEEN_ROOM.cooks.length,3);
+  for(const [x,y] of WEST_CANTEEN_ROOM.cooks){
     assert.ok(!q.inside(x,y));
     assert.ok(q.heroDepth(x,y)<counter);
   }
-  assert.equal(ASIA_CANTEEN_ROOM.spots.length,6);
+  assert.equal(WEST_CANTEEN_ROOM.spots.length,6);
   for(const lane of [0,1]){
-    const pickup=asiaServerPoint(24,lane),stairs=asiaServerPoint(110,lane);
+    const pickup=westServerPoint(24,lane),stairs=westServerPoint(110,lane);
     assert.ok(q.clear(...pickup,...stairs));
-    for(const point of ASIA_CANTEEN_ROOM.spots)assert.ok(q.clear(...point,...pickup));
-    for(let d=0;d<=110;d++)assert.ok(q.inside(...asiaServerPoint(d,lane)));
+    for(const point of WEST_CANTEEN_ROOM.spots)assert.ok(q.clear(...point,...pickup));
+    for(let d=0;d<=110;d++)assert.ok(q.inside(...westServerPoint(d,lane)));
   }
   const acts=[];
   roomFlames(q).queue(acts,{save(){},restore(){},drawImage(){}},box,'sheet',0,'patch',true);

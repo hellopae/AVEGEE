@@ -12,6 +12,7 @@ export const ROOM_EXIT_REACH = 0.10;
 // Configure a scene here, e.g. ngiw: { asia: { x: .28, y: .93 } }.
 // Every existing scene defaults to its own bottom entrance (room.me), including ui4.
 export const ROOM_EXITS = {
+  canteen: { asia: { x:.884, y:.95, reach:.041 } },
   // 29G: บันไดทางเข้าด้านล่างของภาพบูรพาใหม่ (ใช้ระยะเอื้อมออกเดิม)
   sala: { asia: { x:.50, y:.94 } },
   krata: { asia: { x:.50, y:.94 } },
