@@ -120,6 +120,16 @@ test('RR1 only the hero behind a tall part drives its fade, leaving rails and de
     if(i===33)assert.deepEqual(parts,[]);
   }
   assert.equal(tree.opacity,1);
+  // Owner 23 Dec: the left parapet of the pavilion fades a little, the right one stays.
+  const tea=roomFades(planFor('tea')),teaFront=roomCuts('tea').front;
+  for(let i=0;i<=16;i++){
+    const parts=tea(i*16,box,189,369,55,369/535,paint).parts(teaFront,paint);
+    if(i===16)assert.deepEqual(parts.map(p=>p.opacity),[.55]);
+  }
+  for(let i=17;i<=33;i++){
+    const parts=tea(i*16,box,800,428,55,.8,paint).parts(teaFront,paint);
+    if(i===33)assert.deepEqual(parts,[]);
+  }
   const sala=roomFades(planFor('sala')),cuts=roomCuts('sala');
   for(let i=0;i<=16;i++){
     assert.deepEqual(sala(i*16,box,675,295,55,.55,paint).parts(cuts.desk,paint),[]);

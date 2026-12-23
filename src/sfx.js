@@ -309,14 +309,16 @@ export function warmSkillVoice(id, lang = 'th') {
 // VO7 (owner, 22 Dec): 'young' = Plerng, Kan, Boon and Kuman Thong shout with Yama's own takes, in the language of the game - no files of their own.
 export const CREW_VOICE = Object.freeze({ female:Object.freeze({ th:4, en:4 }), male:Object.freeze({ th:4, en:4 }), giant:Object.freeze({ th:4, en:4 }) });
 const HELPER_VOICE = Object.freeze({ eirlin:'female', yomathat:'male', wukong:'male', liangang:'male', musashi:'male', lucifer:'male', lupin:'male',
-  hanuman:'giant', thor:'giant', ryujin:'giant', kumanthong:'young' });
+  hanuman:'giant', thor:'male', ryujin:'giant', kumanthong:'young' });
 /** which recorded group a team member shouts with: by roster (Grace is the west branch's "boon"), never by kind alone */
 export function crewVoiceGroup(actor) {
   if (!actor) return null;
   if (actor.summonKey) return HELPER_VOICE[actor.summonKey] || null;
   const kind = actor.kind || actor.k;
   if (kind === 'nira' || (kind === 'boon' && actor.homeZone === 'west')) return 'female';
-  if (kind === 'guard' && actor.homeZone === 'asia') return 'male';   // FB6 BA5: Guan Yu is a man, not a giant (owner 23 Dec)
+  // owner 23 Dec: the ones who look like people have a man's voice - Guan Yu, Van Helsing, WATSON-03 and Poena; Kumphan and the other Taans stay giants
+  if (kind === 'guard' && ['asia', 'west', 'cyberhell'].includes(actor.homeZone)) return 'male';
+  if (kind === 'taan' && actor.homeZone === 'west') return 'male';
   if (kind === 'taan' || kind === 'guard') return 'giant';
   // Dam in every branch, Sybil (the west's Kan) and the guests: Yomathat, Musashi, HOME-67
   if (kind === 'dam' || kind === 'guide' || (kind === 'kan' && actor.homeZone === 'west')) return 'male';
