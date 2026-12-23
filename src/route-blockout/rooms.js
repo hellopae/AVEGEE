@@ -1479,12 +1479,234 @@ export const cyberhellRooms={
       }),
     ],
   },
+  dab:{
+    image:'img/rooms-wide/cyberhell-dab.webp', bounds:[0,0,1000,535], foot:[5,2],
+    frontVersion:1,layers:['flags','dummy','rack','cases','pillars','posts','caps','horns'],
+    fades:{flags:'tall',dummy:'tall',rack:'tall',pillars:'tall',posts:'tall',caps:'tall',horns:'tall'},
+    sloped:['rack','dummy'],
+    floors:[
+      floor('court',[[0,317],[131,252],[869,252],[1000,316],[1000,425],[708,492],[294,492],[0,419]]),
+      floor('exit',[[385,460],[615,460],[615,540],[385,540]]),
+    ],
+    rails:[
+      rail('rear',[[0,321],[129,256],[871,256],[1000,322]],48),
+      rail('left',[[0,389],[73,421],[187,443],[305,466],[383,473]],34),
+      rail('right',[[617,473],[725,468],[863,445],[961,414],[1000,394]],34),
+      rail('west-step',[[401,460],[391,540]],43),rail('east-step',[[599,460],[609,540]],43),
+    ],
+    posts:[
+      box('training',65,256,380,304,392),
+      // The painted circle is level with the floor. Only the post has a foot.
+      block('dummy',90,[[785,331],[796,325],[817,325],[827,332],[827,341],[817,348],[793,348],[785,343]]),
+      block('rack',77,[[847,282],[858,275],[876,278],[945,335],[946,355],[925,355],[918,343],[847,296]]),
+      block('cases',44,[[897,363],[921,349],[965,347],[970,408],[939,405],[931,397],[912,398],[896,387]]),
+      box('crate',34,907,356,938,381),box('tower',110,850,230,891,265),
+      ...[0,1].flatMap(i=>{
+        const x=a=>i?1000-a:a;
+        return [
+          box('back-'+i,53,x(315),240,x(337),262),
+          block(i?'flag-r':'flags',180,[[24,320],[44,307],[62,309],[79,318],[60,339],[34,336]].map(([a,b])=>[x(a),b])),
+          box(i?'pillar-r':'pillars',118,x(0),345,x(40),436),
+          box(i?'post-r':'posts',64,x(70),409,x(102),449),
+          box('chain-'+i,73,x(i?106:181),433,x(i?137:215),475),
+          box(i?'cap-r':'caps',81,x(296),454,x(326),494),
+          box(i?'horn-r':'horns',83,x(355),456,x(405),497),
+        ];
+      }),
+      box('short-post',53,790,453,815,488),
+    ],
+  },
+  lan:{
+    image:'img/rooms-wide/cyberhell-lan.webp', bounds:[0,0,1000,535], foot:[5,2],
+    frontVersion:1,layers:['bench','tools','west-wall','east-wall','forge','cart','stool','small-post','beasts',
+      'nw','north','ne','prop','peg','west-rock','brace','east-rock','south','pebble','stone'],
+    fades:{'west-wall':'tall','east-wall':'tall',forge:'tall',beasts:'tall',north:'tall','west-rock':'tall','east-rock':'tall',south:'tall',brace:'tall'},
+    sloped:['bench','cart','nw','north','ne','prop','west-rock','brace','east-rock','south','pebble','stone'],
+    floors:[
+      floor('yard',[[10,295],[186,246],[823,246],[990,295],[995,381],[805,470],[174,470],[5,378]]),
+      floor('exit',[[401,434],[599,434],[599,540],[401,540]]),
+    ],
+    rails:[
+      rail('rear',[[0,317],[100,278],[184,256],[819,256],[904,276],[1000,320]],48),
+      rail('west',[[0,351],[80,401],[147,431],[213,455],[345,456],[408,456]],25),
+      rail('east',[[592,456],[789,455],[860,431],[938,396],[1000,356]],25),
+      rail('stairs-w',[[459,439],[459,516],[428,540]],81),rail('stairs-e',[[541,439],[541,516],[572,540]],81),
+    ],
+    posts:[
+      // The three soul pads are flush. Their lit side runners stand proud.
+      ...[387,452,462,526,536,609].map((x,i)=>box('runner-'+i,28,x-2,249,x+2,274)),
+      box('tools',61,224,237,268,261),box('pail',33,180,243,218,267),
+      block('bench',32,[[121,267],[166,252],[174,275],[139,289],[120,286]]),
+      box('stand',59,92,250,126,299),box('bin',24,80,294,106,320),
+      block('west-wall',76,[[0,274],[101,223],[102,283],[45,330],[35,362],[0,367]]),
+      block('east-wall',76,[[885,264],[951,237],[1000,298],[1000,371],[957,360],[950,334],[914,321]]),
+      block('easel',54,[[798,234],[885,251],[885,282],[798,265]]),box('chest',30,956,342,985,364),box('kegs',34,723,241,789,264),
+      box('forge',66,36,352,74,379),box('stool',23,72,359,88,385),
+      block('cart',35,[[89,351],[114,344],[124,349],[124,364],[104,371],[89,366]]),
+      box('small-post',31,84,385,108,397),
+      // Individual trestles and cradles leave two entrances to the centre.
+      block('nw',33,[[667,302],[692,291],[702,302],[680,316],[665,313]]),
+      block('north',41,[[731,283],[742,278],[766,278],[778,286],[779,300],[751,307],[732,302]]),
+      block('ne',33,[[817,302],[826,292],[843,299],[850,309],[837,314],[815,307]]),
+      block('prop',23,[[856,317],[859,310],[873,312],[878,325],[860,325]]),
+      box('peg',35,635,344,659,353),
+      block('west-rock',41,[[671,335],[684,327],[705,327],[720,333],[720,344],[701,351],[671,347]]),
+      block('brace',43,[[665,366],[689,357],[707,366],[708,376],[686,383],[665,373]]),
+      block('east-rock',43,[[870,354],[883,346],[907,346],[920,354],[920,364],[896,370],[870,363]]),
+      block('south',43,[[723,375],[738,367],[764,367],[778,374],[779,390],[749,396],[724,389]]),
+      block('pebble',33,[[846,380],[855,374],[875,376],[878,389],[858,395],[846,391]]),
+      block('stone',32,[[797,385],[807,379],[830,381],[833,395],[813,400],[798,396]]),
+      ...[0,1].flatMap(i=>{
+        const x=a=>i?1000-a:a;
+        return [
+          block('stringer-'+i,41,[[395,502],[460,502],[460,517],[428,540],[379,540]].map(([a,b])=>[x(a),b])),
+          box('bowl-'+i,74,x(194),237,x(219),262),
+          box('side-'+i,62,x(18),338,x(39),364),
+          box('corner-'+i,50,x(48),381,x(75),427),
+          box('lower-'+i,62,x(127),411,x(154),463),
+          box('cap-'+i,35,x(201),445,x(219),490),box('bolt-'+i,34,x(334),446,x(353),487),
+          block(i?'beast-r':'beasts',108,[[379,445],[392,434],[453,434],[461,440],[460,508],[392,508]].map(([a,b])=>[x(a),b])),
+        ];
+      }),
+    ],
+  },
+  krajok:{
+    image:'img/rooms-wide/cyberhell-krajok.webp?v=20261018-n1b', bounds:[0,0,1000,535], foot:[5,2],
+    frontVersion:1,layers:['shards','portal','gateposts','diagonal','bridge','basins','lamps','sides','outer','tips','horns'],
+    fades:{portal:'tall',gateposts:'tall',basins:'tall',sides:'tall',outer:'tall',tips:'tall',horns:'tall'},
+    floors:[
+      floor('gallery',[[4,433],[132,318],[216,280],[241,229],[325,186],[674,186],[776,212],
+        [820,296],[878,322],[1003,430],[1003,492],[797,534],[600,482],[385,482],[191,534],[4,475]]),
+      floor('doorway',[[812,155],[892,155],[892,237],[774,237],[701,268],[701,215]]),
+      floor('stairs',[[380,451],[620,451],[620,540],[380,540]]),
+    ],
+    rails:[
+      rail('rear',[[225,249],[278,246],[295,221],[319,206],[361,191],[405,213],
+        [464,213],[500,220],[541,213],[597,213],[636,192],[678,205],[700,202],[744,197],[806,168]],60),
+      rail('threshold',[[804,169],[834,164],[870,164],[895,170]],105),
+      rail('chain',[[777,227],[837,242],[895,241]],34),
+      rail('left',[[0,440],[41,393],[95,367],[134,325],[213,305],[246,244]],46),
+      rail('right',[[764,245],[793,304],[863,323],[926,366],[1000,426]],46),
+      rail('front-l',[[0,439],[95,476],[175,516],[193,517],[323,475]],32),
+      rail('front-r',[[677,475],[807,517],[825,516],[905,476],[1000,439]],32),
+      rail('stair-w',[[396,464],[381,539]],55),rail('stair-e',[[604,464],[619,539]],55),
+    ],
+    posts:[
+      box('basins',108,75,291,139,316),box('basin-r',108,885,226,947,271),
+      box('portal',164,871,95,909,175),box('door-jamb',164,795,89,832,174),
+      box('diagonal',41,205,283,223,311),box('inner-r',41,777,283,795,311),
+      box('bridge',35,803,229,819,249),
+      box('dais',68,392,125,606,210),
+      // The three violet discs are level. Only the raised crystals block feet.
+      ...[391,500,609].map(x=>box(x===500?'shards':'shard-'+x,24,x-5,239,x+5,248)),
+      block('lens',97,LENS_HOLE.map(([x,y])=>[Math.round(x*1000),Math.round(y*535)])),
+      block('mirror',72,Array.from({length:32},(_,i)=>{
+        const angle=i*Math.PI/16;
+        return [Math.round((MIRROR_FOOT[0]+.0375*Math.cos(angle))*1000),
+          Math.round((MIRROR_FOOT[1]+.032*Math.sin(angle))*535)];
+      })),
+      ...[0,1].flatMap(i=>{
+        const x=a=>i?1000-a:a;
+        return [
+          box(i?'gatepost-r':'gateposts',91,x(218),224,x(248),254),
+          box(i?'lamp-r':'lamps',48,x(321),248,x(343),264),
+          box('glass-'+i,125,x(270),153,x(327),209),
+          block('step-'+i,20,[[266,211],[302,211],[325,223],[325,231],[295,231],[277,224]].map(([a,b])=>[x(a),b])),
+          block(i?'side-r':'sides',82,[[175,297],[203,288],[223,291],[213,319],[177,323]].map(([a,b])=>[x(a),b])),
+          box(i?'outer-r':'outer',100,x(0),412,x(42),472),
+          box(i?'tip-r':'tips',78,x(160),490,x(206),540),
+          box('point-'+i,40,x(81),461,x(100),500),box('knob-'+i,32,x(248),483,x(268),531),
+          block(i?'horn-r':'horns',128,[[316,463],[327,455],[393,455],[396,471],[385,540],[343,540],[343,484],[314,475]].map(([a,b])=>[x(a),b])),
+        ];
+      }),
+      block('west-rail',43,[[111,307],[201,261],[239,218],[235,267],[213,310],[126,330]]),
+      block('east-rail',43,[[758,235],[781,241],[806,295],[789,304],[765,260]]),
+    ],
+  },
+  sawan:{
+    image:'img/rooms-wide/cyberhell-sawan.webp', bounds:[0,0,1000,535], foot:[5,2],
+    frontVersion:1,layers:['pads','platform','lotus','plum','blossom','lanterns','light','trees','dragons','pillar','posts'],
+    sloped:['platform'],
+    fades:{lotus:'tall',plum:'tree',blossom:'tree',light:'tall',trees:'tree',dragons:'tall',pillar:'tall',lanterns:'tall'},
+    floors:[
+      floor('court',[[8,367],[126,277],[257,232],[823,232],[990,329],[999,378],[855,441],
+        [211,441],[74,399]]),
+      floor('threshold',[[386,214],[481,213],[482,189],[579,189],[581,213],[680,214],[680,246],[386,246]]),
+      floor('entry',[[430,416],[628,416],[628,539],[430,539]]),
+    ],
+    rails:[
+      rail('rear',[[12,367],[126,291],[219,266],[264,243],[377,243],[412,219],[481,219],
+        [489,197],[572,197],[581,219],[650,219],[682,243],[815,243],[985,337]],49),
+      rail('left',[[0,367],[95,379],[162,415],[223,432],[369,436],[409,439]],42),
+      rail('right',[[665,436],[856,436],[941,389],[992,388]],42),
+      rail('stair-w',[[461,452],[467,540]],70),rail('stair-e',[[596,452],[590,540]],70),
+    ],
+    posts:[
+      box('lamp-left',37,116,278,141,297),box('lamp-arch',45,198,246,226,271),
+      box('gold',46,291,224,312,246),box('gold-east',46,746,224,770,246),
+      box('bonsai',74,348,202,389,236),box('bonsai-r',86,672,202,714,236),
+      ...[392,463,495,566,598,670].map((x,i)=>box(i?'pad-'+i:'pads',26,x-5,268,x+5,277)),
+      ...[405,462,500,560,600,658].map(x=>box('finial-'+x,12,x-3,246,x+3,254)),
+      // The arch, cushion and two pots stand on the same raised terrace.
+      block('platform',27,[[765,314],[802,295],[880,294],[935,312],[953,335],[953,351],
+        [911,377],[855,372],[774,349]]),
+      box('lotus',134,816,291,895,333),box('plum',53,787,299,813,313),box('blossom',61,902,316,932,338),
+      box('lanterns',45,769,310,785,324),box('lamp-front',46,898,359,919,378),
+      box('light',37,747,316,761,327),
+      box('trees',86,942,384,1000,483),box('tree-w',86,0,383,98,486),
+      box('pillar',80,826,423,860,517),box('post-lamp',58,889,404,912,448),
+      box('post-light',56,185,411,213,457),box('post-low',48,39,369,59,407),
+      box('sill',22,216,431,375,464),
+      box('post-west',31,90,374,115,419),box('post-e',39,157,399,181,433),
+      box('posts',33,288,426,311,472),box('guard-l',39,354,425,376,473),
+      box('guard-r',39,681,425,704,473),box('post-east',34,740,426,761,472),
+      box('dragons',116,373,426,439,543),box('dragon-r',116,619,426,685,543),
+      box('step-w',59,438,437,463,542),box('step-e',59,595,437,620,542),
+    ],
+  },
+  tea:{
+    image:'img/tea-cyberhell-recovery.webp', bounds:[0,0,1000,535], foot:[5,2],
+    frontVersion:1,layers:['lantern','vase','rear','bed','table','west-seat','east-seat','seat','columns','posts','lamps'],
+    sloped:['bed','table','west-seat','east-seat','seat','rear'],
+    fades:{lantern:'tall',vase:'tree',bed:'tall',columns:'tall',posts:'tall',lamps:'tall'},
+    floors:[
+      floor('deck',[[52,230],[469,115],[953,233],[979,259],[957,307],[851,389],
+        [658,405],[567,426],[422,426],[276,398],[163,370],[62,281]]),
+      floor('stairs',[[339,397],[661,397],[661,541],[339,541]]),
+    ],
+    rails:[
+      rail('rear',[[60,248],[225,206],[390,154],[459,133],[511,134],[677,167],[854,206],[984,242]],48),
+      rail('west',[[61,248],[116,305],[192,357],[226,389],[399,407],[433,418]],71),
+      rail('east',[[567,418],[611,406],[818,394],[858,368],[959,286]],71),
+      rail('steps-l',[[431,415],[413,482],[360,499],[339,544]],46),rail('steps-r',[[569,415],[587,482],[640,499],[661,544]],46),
+    ],
+    posts:[
+      box('column-rear',220,354,136,399,170),box('corner',203,470,100,508,149),
+      box('far-east',214,802,158,844,216),box('pot',96,322,150,369,176),box('jar',69,497,116,538,147),
+      box('lantern',64,431,149,479,166),box('lantern-r',66,834,218,870,241),
+      box('vase',89,872,217,910,241),
+      block('bed',90,[[495,182],[581,149],[818,199],[818,236],[736,270],[495,211]]),
+      block('rear',24,[[342,218],[385,208],[430,218],[430,228],[387,241],[345,231]]),
+      block('table',77,[[255,232],[343,201],[407,218],[407,241],[320,273],[255,255]]),
+      block('west-seat',22,[[210,243],[240,233],[270,245],[269,253],[239,261],[210,252]]),
+      block('east-seat',22,[[382,253],[411,238],[443,250],[443,259],[413,269],[381,260]]),
+      block('seat',25,[[321,274],[355,261],[386,271],[386,280],[353,293],[321,281]]),
+      box('columns',222,187,198,239,223),box('column-r',235,951,240,1001,296),
+      box('pillar',93,45,235,76,295),box('edge',89,942,278,984,337),
+      box('posts',99,174,352,217,439),box('post-r',94,806,375,860,449),
+      box('rail-l',81,105,292,136,359),box('rail-r',81,880,333,912,399),
+      box('lamps',91,336,401,393,473),box('lamp-r',92,608,401,666,473),
+      block('parapet-w',75,[[103,299],[224,388],[391,401],[433,420],[407,492],[103,499]]),
+      block('parapet-e',75,[[567,420],[607,405],[836,391],[863,370],[865,500],[590,500]]),
+    ],
+  },
+  canteen:westRooms.canteen,
 };
 
 export const in2Rooms={dab,lokan,ngiw,lan,sawan,tarang,krajok,tea};
 export const allRooms={...rooms,...in2Rooms};
 export function roomCuts(key,zone='th') {
-  const prefix=zone==='west'&&key==='canteen'?'asia':zone;
+  const prefix=(zone==='west'||zone==='cyberhell')&&key==='canteen'?'asia':zone;
   const {layers,frontVersion,versions={}}=(zone==='cyberhell'?cyberhellRooms:zone==='west'?westRooms:zone==='asia'?asiaRooms:allRooms)[key];
   return Object.fromEntries(['front',...layers].map(id=>[
     id,'img/rooms-wide/'+prefix+'-'+key+'-'+id+'-v'+(id==='front'?frontVersion:versions[id]??1)+'.webp',

@@ -112,6 +112,22 @@ const teaWidths = {
 };
 const REACH  = 0.17;      // ระยะเอื้อมถึงจุดลงมือ — ยืนใกล้ ๆ ก็พอ ไม่ต้องเดินจ่อ
 
+// The two front lamps narrow the tea pavilion entrance. Turn in the aisle
+// before fanning out to the outer seats. Use the two free spots on the left
+// to keep seat 0 clear of Yama's cushion and seat 12 off the lamp base.
+export function cyberhellTeaPoint(seat, progress=1) {
+  const [x,y] = seat===0 ? [.27,.57] : seat===12 ? [.27,.68] : teaSeatPoint(seat);
+  if (progress===1) return [x,y];
+  const [u,v] = TEA_ENTRY;
+  const turn = .68;
+  if (y > turn) return [u+(x-u)*progress, v+(y-v)*progress];
+  const first = v-turn, last = Math.hypot(x-u,y-turn);
+  const d = progress*(first+last);
+  if (d < first) return [u,v-d];
+  const t = (d-first)/last;
+  return [u+(x-u)*t,turn+(y-turn)*t];
+}
+
 /** ตรวจตลอดทางในหนึ่งเฟรม ไม่ให้ก้าวข้ามช่องที่ห้ามเดินซึ่งแคบกว่าระยะก้าว */
 /** FB3-MN5: where the idle workers stand in the canteen room (normalised room coordinates: the empty floor left of the door - owner m4 arrow) */
 const ROOM_CANTEEN_SPOTS=[[.36,.56],[.44,.66],[.30,.68],[.38,.78],[.52,.72],[.26,.80]];
@@ -335,7 +351,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
   const asiaMotion = sharedCanteen && plan.zone === 'asia' ? asiaCanteenMotion(plan) : null;
   if (sharedCanteen) room = {...room, ...(asiaMotion ? ASIA_CANTEEN_ROOM : WEST_CANTEEN_ROOM)};
   let asiaFrame;
-  if (sharedCanteen && plan.zone === 'west' && plan.lit) room.fogScale = .45;   // under the dusk the floor fog reads as a grey sheet on the red deck
+  if (sharedCanteen && layered && plan.lit) room.fogScale = .45;   // under the dusk the floor fog reads as a grey sheet on the red deck
   const flames = plan && roomFlames(plan);
   const shackled = plan && def.k === 'tarang';
   let backdropSheet;
@@ -365,9 +381,14 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
   const foregroundSrc = plan?.front || terrace?.front || ROOM_FOREGROUNDS[bgSrc];
   const layers = terrace?.layers || ROOM_DEPTH_LAYERS[bgSrc] || [];
   const depthLayers = plan?.layers ?? layers;
+  // The lens foot overlaps the painted right crystal. Queue it just after
+  // that post so an approaching actor's stencil cannot erase half its base.
+  const lensDepth = plan?.zone === 'cyberhell' && def.k === 'krajok'
+    ? depthLayers.find(layer=>layer.src.includes('-sides-v')).y : LENS_FOOT[1];
   const bakedTea = bakedCuts && def.k === 'tea';
+  const cyberTea = bakedTea && plan.zone === 'cyberhell';
   const teaTable = bgSrc === TH_TEA_BG ? depthLayers[0]
-    : bakedTea ? depthLayers.find(layer=>layer.src.includes('-seat-v')) : null;
+    : bakedTea ? depthLayers.find(layer=>layer.src.includes('-tea-seat-v')) : null;
   const teaBed = bakedTea && depthLayers.find(layer=>layer.src.includes('-bed-v'));
   const frontCache = FRONT_CACHE[bgSrc] || FRONT_CACHE.default;
   const opaqueFrontTrees = bgSrc === TH_CANTEEN_BG || bgSrc === TH_LAN_BG || teaTable || bgSrc === TH_KRATA_BG || bgSrc === TH_TARANG_BG;
@@ -419,20 +440,21 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
   let lying = false, sleepElapsed = 0, recoverySleep = false, sleepStartHp = 0, sleepHoldMs = 0;
   // Keep the seated cast for drawing after releaseRecoveryTeam returns them to the map.
   let wakeTeam = null, departureMs = 0;
-  // Every reserved seat has a clear diagonal to this threshold. The original
-  // horizontal first leg runs off the tapered deck at the outer seats.
-  function departure(from,elapsed,index,nira) {
+  // Retrace the entrance path until the actor reaches the threshold.
+  function departure(from,elapsed,index,nira,seat) {
+    if (cyberTea && seat != null) from = cyberhellTeaPoint(seat);
     const pose = teaDeparturePose(from,elapsed,index,nira);
     if (bakedTea) {
       const [x,y] = plan.snap(...from);
       const v = Math.max(y,pose.point[1]);
       const progress = Math.min(1,(v-y)/(TEA_ENTRY[1]-y));
-      pose.point = [x+(TEA_ENTRY[0]-x)*progress,v];
+      pose.point = cyberTea && seat != null && progress < 1
+        ? cyberhellTeaPoint(seat,1-progress) : [x+(TEA_ENTRY[0]-x)*progress,v];
     }
     return pose;
   }
-  const departures = () => (wakeTeam || []).map(({actor,point}, i) => ({
-    actor, ...departure(point, departureMs, i, actor.k === 'nira'),
+  const departures = () => (wakeTeam || []).map(({actor,point,seat}, i) => ({
+    actor, ...departure(point, departureMs, i, actor.k === 'nira', seat),
   })).filter(p => p.phase !== 'gone');
   const sleepMs = () => recoverySleep ? RECOVERY_SLEEP_MS : TEA_SLEEP_MS;    // how long Yama stays lying before the wake beat (the defeat wake-up has Nira's run + line in it)
   const restTotalMs = () => sleepMs() + TEA_WAKE_MS;
@@ -1278,25 +1300,29 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         let [x,y] = point;
         if (bakedTea) {
           const seat = teaSeatPoint(c.teaRest.seat ?? 0);
-          const [u,v] = plan.snap(...seat);
           const progress = Math.min(1,distance/(Math.abs(seat[0]-TEA_ENTRY[0])+TEA_ENTRY[1]-seat[1]));
-          x = TEA_ENTRY[0]+(u-TEA_ENTRY[0])*progress;
-          y = TEA_ENTRY[1]+(v-TEA_ENTRY[1])*progress;
+          if (cyberTea) [x,y] = cyberhellTeaPoint(c.teaRest.seat ?? 0,progress);
+          else {
+            const [u,v] = plan.snap(...seat);
+            x = TEA_ENTRY[0]+(u-TEA_ENTRY[0])*progress;
+            y = TEA_ENTRY[1]+(v-TEA_ENTRY[1])*progress;
+          }
         }
         acts.push({y:actorDepth(x,y),fn:()=>{
           const h=U*(c.k?CREW_H*characterScale(c.k):WORKER_H),atX=px(x),atY=py(y);
           const travelled = Math.abs(px(x)-px(TEA_ENTRY[0])) + Math.abs(py(y)-py(TEA_ENTRY[1]));
-          const heading = y < TEA_ENTRY[1] ? 'up' : 'side';
+          const heading = cyberTea && Math.abs(x-TEA_ENTRY[0])>.01 && Math.abs(y-.68)<.001
+            ? 'side' : y < TEA_ENTRY[1] ? 'up' : 'side';
           if(c.id.startsWith('worker:'))drawWorker(ctx,{...c,x:atX,y:atY,sitting:false,moving:true,face,heading,walkDistance:travelled},t,h);
           else if(!drawCrewWalk(ctx,'crew-'+c.k,atX,atY,h,walkDrawDistance(travelled,h),face,heading))drawStandee(ctx,'crew-'+c.k,atX,atY,h,t,'',face);
         }});
       }
-      for (const {actor:c,point} of teaRoomStaff(g)) {
-        const [x,y] = plan ? plan.snap(...point) : point;
+      for (const {actor:c,point,seat} of teaRoomStaff(g)) {
+        const [x,y] = cyberTea ? cyberhellTeaPoint(seat ?? 0) : plan ? plan.snap(...point) : point;
         // If Nira herself fell, show her getting up first to fetch Yama, never a second Nira.
         if (lying && recoverySleep && c.k === 'nira' && c.teaRest.recovery) {
           if (sleepElapsed < RECOVERY_LIE_MS) {
-            const pose = departure([x,y], sleepElapsed * 1.5 - 250, 0);
+            const pose = departure([x,y], sleepElapsed * 1.5 - 250, 0, false, seat);
             if (pose.phase !== 'gone') drawDeparture({actor:c,...pose});
           }
         } else acts.push({y:actorDepth(x,y),fn:()=>drawSeated(c,px(x),py(y),1)});
@@ -1387,7 +1413,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         }
         ctx.restore();
       } });
-      acts.push({ y:LENS_FOOT[1], fn:() => {
+      acts.push({ y:lensDepth, fn:() => {
         const {door,source}=MIRROR_ROOM_LAYOUT;
         drawTowerLens(ctx,[px(door[0]),py(door[1])],[px(source[0]),py(source[1])],
           py(LENS_FOOT[1]),box.w*.022,api.mirrorState?.().placed,towerLensImage(g.zone));

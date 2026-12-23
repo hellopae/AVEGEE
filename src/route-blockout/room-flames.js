@@ -201,6 +201,22 @@ const cyberhellHearths={
     [81,681,26,29,'bowls',0,1],[1635,681,26,29,'bowls',0,1],
     [729,695,27,32,'horns',0,1],[987,695,27,32,'horns',0,1],
   ]},
+  dab:{w:1715,h:917,tile:[74,90,67],points:[
+    [220,324,21,23,256,0,1],[560,321,15,17,262,0,1],[1157,321,15,17,262,0,1],[1498,324,21,23,256,0,1],
+    [26,537,27,34,'pillars',0,1],[1684,562,27,33,'pillars',0,1],
+    [651,722,24,27,'horns',0,1],[1067,722,24,27,'horns',0,1],
+  ]},
+  lan:{h:917,tile:[74,88,68],points:[
+    [412,296,9,9,212],[436,294,10,9,212],[980,253,10,13,194],[1237,298,12,12,212],
+    [484,201,12,13,133],[619,185,11,11,125],[1168,237,10,11,161],
+    [703,343,12,16,247],[990,343,12,16,247],[357,366,14,15,262],[1340,367,14,15,262],
+    [176,393,15,20,286],[1543,394,15,20,286],[14,487,20,29,'west-wall'],[1702,486,20,29,'east-wall'],
+    [96,565,15,18,'forge',0,2],[94,604,13,9,'forge',1],
+    [724,713,23,28,'beasts',0,2],[989,713,23,28,'beasts',0,2],
+  ]},
+  krajok:{h:917,tile:[100,102,78],points:[
+    [187,394,32,34,'basins'],[1566,323,29,29,'basins'],
+  ]},
 };
 
 /** Depth of a foreground without a depth of its own: over everybody. */
@@ -209,13 +225,15 @@ export const WEST_FRONT=9;
 export function roomFlames(plan){
   const {width,height,key}=plan;
   const asia=plan.zone==='asia';
-  const west=plan.zone==='west',cyber=plan.zone==='cyberhell';
+  // The shared kitchen has a single painted stove and hearth atlas.
+  const zone=plan.zone==='cyberhell'&&key==='canteen'?'west':plan.zone;
+  const west=zone==='west',cyber=zone==='cyberhell';
   const layered=west||cyber;
   const hearth=cyber?cyberhellHearths[key]:west&&westHearths[key];
   const list=layered?hearth?.points.map(([x,y,...args],i)=>[i,x*width/(hearth.w??1716),y*height/hearth.h,...args])
     :(asia?asiaSurvey:survey)[key];
   if(!list)return null;
-  const atlas=layered?{w:1716,...hearth,centres:hearth.points,src:'img/rooms-wide/'+plan.zone+'-'+key+'-hearths-v1.webp'}
+  const atlas=layered?{w:1716,...hearth,centres:hearth.points,src:'img/rooms-wide/'+zone+'-'+key+'-hearths-v1.webp'}
     :asia&&hearths[key];
   const cyanRow=layered?atlas.tile[1]*2:64;
   const layers=[...plan.layers,{src:plan.front,y:plan.frontDepth??(layered?WEST_FRONT:plan.frontDepth)}];

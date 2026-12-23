@@ -151,7 +151,8 @@ test('IZ3b tea preserves staff seats, the bedside and the path back to the entry
 });
 
 // Drive the room clock, including the scripted hops off the walking surface.
-test('IZ3b meditation, tea, ordinary nap and defeat recovery return to the aisle',async t=>{
+for(const [zone,group,cushion] of [['west','IZ3b',[.865,.5]],['cyberhell','IZ4b',[.855,.576]]])
+test(group+' meditation, tea, ordinary nap and defeat recovery return to the aisle',async t=>{
   const {createGame}=await import('../src/game.js');
   const {STATIONS}=await import('../src/data.js');
   let now=1000;
@@ -174,26 +175,26 @@ test('IZ3b meditation, tea, ordinary nap and defeat recovery return to the aisle
     t.after(()=>old?Object.defineProperty(globalThis,k,old):delete globalThis[k]);
   }
   const g=createGame();
-  Object.assign(g,{zone:'west',outfit:'west',hp:1,mp:0,save:noop,onChange:noop});
+  Object.assign(g,{zone,outfit:zone,hp:1,mp:0,save:noop,onChange:noop});
   function open(key,room){
-    const r=makeRoom(cv,g,STATIONS.find(s=>s.k===key),room,roomBackground('west',key),null);
+    const r=makeRoom(cv,g,STATIONS.find(s=>s.k===key),room,roomBackground(zone,key),null);
     rooms.push(r);
     return r;
   }
-  const shrine=open('sawan',wideStationRoom('west','sawan'));
+  const shrine=open('sawan',wideStationRoom(zone,'sawan'));
   const tick=(r,ms)=>{now+=ms;r.tick(ms);};
   let seated=false,stood=false;
   shrine.meditate(()=>{seated=true;});
   for(let i=0;i<100&&!seated;i++)tick(shrine,80);
   assert.ok(seated);
-  assert.deepEqual(shrine.pos().slice(0,2),[.865,.5]);
+  assert.deepEqual(shrine.pos().slice(0,2),cushion);
   shrine.breathPose(3);
   shrine.standFromMeditation(()=>{stood=true;});
   for(let i=0;i<100&&!stood;i++)tick(shrine,80);
   assert.ok(stood);
   assert.deepEqual(shrine.pos().slice(0,2),[.78,.72]);
 
-  const scene=teaRoom('west'),r=open('tea',scene),p=preview('tea');
+  const scene=teaRoom(zone),r=open('tea',scene),p=roomBlockout(zone,'tea',roomBackground(zone,'tea'),'?blockout=1');
   const at=()=>r.pos().slice(0,2);
   function walk(to){
     r.walkTo(...to);
@@ -215,7 +216,7 @@ test('IZ3b meditation, tea, ordinary nap and defeat recovery return to the aisle
   tick(r,280);assert.equal(r.sleepPhase(),'sleep');assert.deepEqual(at(),scene.bed);
   tick(r,TEA_SLEEP_MS);assert.equal(r.sleepPhase(),'wake');
   tick(r,TEA_WAKE_MS);assert.deepEqual(at(),scene.wake);
-  g.hp=1;g.pendingRecovery={zone:'west',stage:'return'};
+  g.hp=1;g.pendingRecovery={zone,stage:'return'};
   assert.ok(r.setSleep(true));assert.equal(r.recoveryBeat(),'lie');
   tick(r,RECOVERY_LIE_MS);assert.equal(r.recoveryBeat(),'run');
   tick(r,RECOVERY_NIRA_RUN_MS);assert.equal(r.recoveryBeat(),'say');

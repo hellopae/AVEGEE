@@ -35,7 +35,13 @@ for(const key of Object.keys(contacts)){
       assert.equal(roomBlockout('west',key,room.image,q),null);
     for(const zone of ['asia','cyberhell','th']){
       const other=roomBlockout(zone,key,room.image,'?blockout=1');
-      assert.equal(other,null); // Asia now has a separate canteen painting.
+      if(key==='canteen' && zone==='cyberhell'){
+        assert.equal(other.zone,zone);
+        assert.deepEqual(other.layers,p.layers);
+        assert.equal(other.front,p.front);
+        assert.deepEqual(other.rows,p.rows);
+        assert.equal(roomFlames(other).patchSrc,roomFlames(p).patchSrc);
+      }else assert.equal(other,null);
     }
     assert.equal(roomBlockout('west',key,'other.webp','?blockout=1'),null);
   });
