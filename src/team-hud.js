@@ -133,6 +133,24 @@ function travelTeamHtml(g,art){
  return personnelDialogHtml('combat',title,null,body,null,title);
 }
 
+// FB8 MN1 (owner 23 Dec, menu1): each zone's guard stands in the last slot as tall as the helpers beside him (hat to feet, weapons not
+// counted).  Painted bounds of each guard drawing as fractions of its square: left, right, top of the BODY, bottom.  `flip` turns him
+// to face left (owner: Guan Yu); his blade rises above the body and is allowed to leave the slot, never cut.
+export const GUARD_LINEUP = Object.freeze({
+  th:{l:.172,r:.81,t:.006,b:.997}, asia:{l:.208,r:.837,t:.278,b:1,flip:true,blade:.096},
+  west:{l:.365,r:.932,t:.059,b:.973}, cyberhell:{l:.314,r:.773,t:.059,b:.973},
+});
+// a helper's body in the same slot: the picture is as wide as the slot, scaled 1.15, and stands .092 slot-widths above its floor
+const SLOT_BODY=.998*1.15, SLOT_FOOT=.092, SLOT_TALL=4/3;
+/** CSS of the guard picture inside his slot; `reach` = how far (slot widths) anything of his rises above the slot */
+export function guardLineupFit(zone){
+  const f=GUARD_LINEUP[zone]||GUARD_LINEUP.th, size=SLOT_BODY/(f.b-f.t), bottom=SLOT_FOOT-(1-f.b)*size;
+  const centre=(f.l+f.r)/2, left=.5-(f.flip?1-centre:centre)*size;
+  const reach=f.blade==null?0:Math.max(0,SLOT_FOOT+(f.b-f.blade)*size-SLOT_TALL);
+  const pct=v=>(v*100).toFixed(1)+'%';
+  return {size,left,bottom,reach,style:`--guard-size:${pct(size)};--guard-left:${pct(left)};--guard-bottom:${pct(bottom/SLOT_TALL)};--guard-flip:${f.flip?-1:1}`};
+}
+
 export function teamManageHtml(g,art,selected='',active='combat',{stand=art,ability=()=>'',travel=false}={}){
  if(travel)return travelTeamHtml(g,art);
  const [workers,regional]=teamHudRows(g),tea=g.stations.some(s=>s.def.k==='tea'&&!s.build&&!s.repair);
@@ -153,7 +171,8 @@ export function teamManageHtml(g,art,selected='',active='combat',{stand=art,abil
   return a?`<div class="personnel-slot" aria-label="${esc(a.name)}">${icon(stand(a)||art(a))}</div>`
     :'<div class="personnel-slot is-empty" aria-label="ช่องทีมต่อสู้ว่าง"></div>';
  });
- if(guard&&!final)slots.push(`<div class="personnel-slot is-guard" aria-label="${esc(guard.name)}">${icon(stand(guard)||art(guard))}</div>`);
+ const fit=guard&&!final?guardLineupFit(guard.homeZone||g.zone):null;
+ if(fit)slots.push(`<div class="personnel-slot is-guard" style="${fit.style}" aria-label="${esc(guard.name)}">${icon(stand(guard)||art(guard))}</div>`);
  const renderCard=({a,worker})=>{
   const s=teamStatus(g,a,worker),isGuard=a.k==='guard',isGuide=!!a.guestGuide,picked=!isGuide&&inParty(a);
   const why=final&&!isGuard?g.finalTeamWhy(a):'';
@@ -176,7 +195,7 @@ export function teamManageHtml(g,art,selected='',active='combat',{stand=art,abil
    </div></article>`;
  };
  const combat=`<div class="personnel-intro personnel-intro-action"><p>จัดทีมต่อสู้ เพื่อเตรียมรับมือศัตรูที่กำลังมาถึง</p>${done()}</div>
- <div class="personnel-lineup" style="--lineup-columns:${Math.max(4,slots.length)}">${slots.join('')}</div>
+ <div class="personnel-lineup" style="--lineup-columns:${Math.max(4,slots.length)};--lineup-reach:${(fit?.reach||0).toFixed(3)}">${slots.join('')}</div>
  <div class="personnel-roster">${reapers.map(renderCard).join('')}</div>`;
  const staff=`<div class="personnel-intro"><p>กำหนดหน้าที่ของคนงานในโซนนี้</p><p>${wages()}</p>${stock(g)}
  ${canteenBuilt(g)?`<small>อาหารพร้อมเสิร์ฟ ${canteenState(g).meals} ชุด</small>`:''}</div>
