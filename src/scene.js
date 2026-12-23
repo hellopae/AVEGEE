@@ -865,9 +865,9 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
       drawCaptiveLightning(ctx, t);
       tag(ctx, 1002, 256, t, ['🔒 ช่วยทัณฑ์และพ่อค้า', '#f7c371']);
     });
-  } else if (!rescue && merchantAvailable(g) && !runningMerchant && !onStage?.hides('merchant')) {
+  } else if (!rescue && merchantAvailable(g) && !runningMerchant) {
     spot_(MERCHANT.x, MERCHANT.y, MERCHANT.h * CHAR_SCALE_MAP);
-    at(depth(MERCHANT.x,MERCHANT.y,1e5+MERCHANT.y), () => {
+    if (!onStage?.hides('merchant')) at(depth(MERCHANT.x,MERCHANT.y,1e5+MERCHANT.y), () => {
       shade(MERCHANT.x, MERCHANT.y, MERCHANT.h * CHAR_SCALE_MAP, c => mapStandee(c, MERCHANT.img, MERCHANT.x, MERCHANT.y, MERCHANT.h, t, MERCHANT.glyph));
     });
   }

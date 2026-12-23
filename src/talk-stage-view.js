@@ -3,10 +3,12 @@
 // (the one exception is the owner's own order: PHANTOM-404 before the unmasking is a black shape).
 import { artUrl } from './art.js';
 import { revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
+import { LossWeakMap } from './gpu-budget.js';
 
 export const figureUrl = fig => fig.crew ? artUrl(`crew-${fig.crew}`, 'png', fig.zone) : fig.url;
 
 const CACHE = new Map();
+const SHADES = new LossWeakMap();   // the baked black shapes are forgotten on a GPU loss, like every other baked canvas
 const baseName = url => String(url || '').split(/[?#]/)[0].split('/').pop();
 /** The visible part of a picture (0-1 fractions) - transparent padding never counts towards a height. */
 function visibleBox(el) {
@@ -26,7 +28,7 @@ export function loadFigure(url) {
   let rec = CACHE.get(url);
   if (!rec) {
     const el = new Image();
-    rec = { el, box:null, failed:false, shade:null, waiting:[] };
+    rec = { el, box:null, failed:false, waiting:[] };
     const done = () => { rec.waiting.splice(0).forEach(fn => fn(rec)); };
     el.onload = () => { try { rec.box = visibleBox(el); } catch { rec.box = { x0:0, y0:0, x1:1, y1:1 }; } done(); };
     el.onerror = () => { rec.failed = true; done(); };
@@ -39,13 +41,14 @@ const whenLoaded = (rec, fn) => rec.box || rec.failed ? fn(rec) : rec.waiting.pu
 
 /** The same shape in solid black (canvas has no dependable `filter` on iOS, so it is composed once). */
 function shadeOf(rec) {
-  if (!rec.shade) {
+  let shade = SHADES.get(rec);
+  if (!shade) {
     const c = document.createElement('canvas'); c.width = rec.el.naturalWidth; c.height = rec.el.naturalHeight;
     const x = c.getContext('2d');
     x.drawImage(rec.el, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#05020a'; x.fillRect(0, 0, c.width, c.height);
-    rec.shade = c;
+    SHADES.set(rec, shade = c);
   }
-  return rec.shade;
+  return shade;
 }
 
 /** Picture size for a figure whose visible height is `unit * unitPx`; a wide drawing is capped by its width. */

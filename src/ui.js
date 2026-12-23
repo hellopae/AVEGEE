@@ -4442,7 +4442,7 @@ function showPierTalk(lines, en) {
   openDlg('story-talk');
   const lang = en ? 'en' : 'th';
   let index = 0, waiting = false;
-  const stage = stageScene(dlg, [{ who:'ยมทัต', actor:'yomathat', speaker:'npc' }], { sceneId:'boss-guide-th-praise' });
+  const stage = typeof stageScene === 'function' ? stageScene(dlg, [{ who:'ยมทัต', actor:'yomathat', speaker:'npc' }], { sceneId:'boss-guide-th-praise' }) : { speak() {} };
   const box = createTalkBox({ host:dlg, onTap() {
     if (box.finish()) return;
     if (index + 1 < lines.length) { index++; paint(); }
@@ -4450,7 +4450,7 @@ function showPierTalk(lines, en) {
   } });
   const paint = () => {
     const [who, quote] = lines[index].split(': ');
-    stage.speak(actorOf(who)?.id || 'yomathat');
+    stage.speak(typeof actorOf === 'function' && actorOf(who)?.id || 'yomathat');
     const choose = !waiting && index === lines.length - 1;
     box.show({
       who, text:quote.slice(1,-1), speaker:who === (en ? 'Yama' : 'ยามา') ? 'hero' : 'npc',
@@ -5767,7 +5767,7 @@ function openBattle(after) {
       const key = b.storyInterlude;
       storyActive = true;
       const overlay = document.createElement('div');
-      overlay.className = 'story-battle-overlay'; dlg.append(overlay);   // FB9-T4: the fight stays where it is behind the talk
+      overlay.className = 'story-battle-overlay'; (dlg.append || dlg.replaceChildren).call(dlg, overlay);   // FB9-T4: the fight stays where it is behind the talk
       // FB8-T2: a talk scene inside a fight stands on the fight's own ground
       if (typeof battleBackground === 'function') overlay.style?.setProperty('--battle-bg', `url('${battleBackground(g.zone, b, g.player)}')`);
       // EV15: keep the same five-page comic and hold enemy turns while the arena takes over.
@@ -5780,7 +5780,7 @@ function openBattle(after) {
           if (g.battle !== b || !storyCharge) return;
           storyCharge = false; storyActive = true; b.commandBusy = false;
           phase = null; dash = null; fxNow = null;
-          dlg.append(overlay);
+          (dlg.append || dlg.replaceChildren).call(dlg, overlay);
           resume();
         };
         void runDash({ key:'you', targetImage:foeImg(b.selectedFoeId), action:'flameCharge',
