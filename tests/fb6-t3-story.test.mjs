@@ -213,6 +213,6 @@ test('EV8/EV21: standing figures are drawn as large as the half portraits, and w
   const fn = name => ui.slice(ui.indexOf(`function ${name}(`), ui.indexOf('\nfunction ', ui.indexOf(`function ${name}(`) + 10));
   for (const name of ['showPendingStory', 'openStoryNotice']) assert.match(fn(name), /keepRoadBehind\(\)/, name);
   assert.match(fn('openBattleReward'), /onBorderRoad\(\)/);
-  assert.match(fn('openDungeon'), /borderRoad=true/);
-  assert.match(fn('openFrontierWalk'), /borderRoad = false/);
+  assert.match(fn('openDungeon'), /standOnRoad\(\)/);
+  assert.match(fn('openFrontierWalk'), /offRoad\(\)/);
 });

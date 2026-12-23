@@ -68,5 +68,5 @@ test('EV2: no join-the-team notice numbers the border', async () => {
 });
 
 test('a story page started from the border trail closes the emptied trail window first (3 -> 4: cave, colosseum, silent gate)', () => {
-  assert.match(between('function playStoryScene(', '\n}'), /if \(dlg\.open && dlg\.querySelector\('#dungeon-root'\)\) dlg\.close\(\);\s*g\.queueStory\(key\)/);
+  assert.match(between('function playStoryScene(', '\n}'), /if \(dlg\.open && dlg\.querySelector\('#dungeon-root, \.frw-fullscreen'\)\) dlg\.close\(\);[^\n]*\s*g\.queueStory\(key\)/);
 });

@@ -10,6 +10,7 @@ import { planTurnStep } from './battle-turn-step.js?v=20261015-l2';
 import { isPret } from './enemy-art.js';
 import { foeUnits, orochiLayout, planFoeSize } from './battle-foe-size.js';
 import { floorLine, stageBackground } from './battle-floor.js';
+import { imageBytes } from './asset-preload.js';
 
 /** Legacy row planner reference; arena sizes use CHARACTER_SCALE by actor identity. */
 export const CREW_SCALE_TARGET = characterScale('adult')/characterScale('yama');
@@ -36,8 +37,9 @@ function measure(img) {
       if (boxes.has(src)) return resolve(boxes.get(src));
       const size = scanSize(img.naturalWidth, img.naturalHeight);
       // a large picture: let the browser decode and shrink it away from the main thread, then read the small copy
-      if (size.w < img.naturalWidth && typeof createImageBitmap === 'function' && typeof fetch === 'function') {
-        fetch(src).then(r => r.blob()).then(blob => createImageBitmap(blob, { resizeWidth:size.w, resizeHeight:size.h }))
+      if (size.w < img.naturalWidth && typeof createImageBitmap === 'function') {
+        // (from the file's bytes: shrinking the <img> itself stops the main thread for 30-65 ms, the bytes for ~3 ms)
+        imageBytes(img).then(bytes => bytes ? createImageBitmap(bytes, { resizeWidth:size.w, resizeHeight:size.h }) : Promise.reject())
           .then(copy => { scan(copy, size); copy.close?.(); }, () => scan(img, size));
       } else scan(img, size);
     };

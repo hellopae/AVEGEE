@@ -4548,7 +4548,7 @@ function openFrontier(fromWalk = false, breachArg = null, introSeen = false, app
 function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending()?.key) {
   if (g.returnGuardAtGate()) { openReturnGuard(); return; }
   pauseForDlg();
-  if (typeof hideBattlePlace === 'function') hideBattlePlace(); borderRoad = false;   // FB6 BA7: the walk itself is back
+  if (typeof hideBattlePlace === 'function') { hideBattlePlace(); offRoad(); }   // FB6 BA7: the walk itself is back
   let myGen = -1;
   const mine = () => myGen < 0 || (dlg.open && dlgGen === myGen);
   const state = g.frontierOf();
@@ -5408,7 +5408,7 @@ function openBattle(after) {
     const actor = side === 'you' ? g.battleActors().find(a => keyOfActor(a.id) === key) : null;
     const chargeKey = charge && !reduced && actor ? allyPoseKey(actor,'charge') : null;
     const ready = chargeKey && await bounded(warmAnimatedSprite(chargeKey,'charge'), () => false);
-    if (g.battle !== b || !dlg.open) return;
+    if (g.battle !== b || !dlg.open) { b.commandBusy = false; dash = null; phase = null; return; }
     const ally = side === 'you' ? { charge:!!ready, kind:actor?.k, summonKey:actor?.summonKey, zone:actor?.k === 'nira' ? g.zone : actor?.homeZone || g.zone,
       swordStyle:key === 'you' && action === 'atk' ? battleHeroStyle() : null, weapon:g.weapons?.equipped,
       combo:visualSkill === 'teamJudgment', targetSrc:targetImage?.getAttribute?.('src'), falls:displayOnly && b.foes.find(f => f.id === tgtFoeId)?.hp === 0 } : null;
@@ -5422,7 +5422,7 @@ function openBattle(after) {
     // Guard also takes the melee path: show his own cutscene before launching, then pay/hit only at contact.
     const showMeleeCard = !displayOnly && side === 'you' && (action.startsWith('crew:') || ['guard', 'flameCharge'].includes(action));
     if (showMeleeCard) await battleCutscenes.wait(cutsceneSource(cardAction));
-    if (g.battle !== b || !dlg.open) return;
+    if (g.battle !== b || !dlg.open) { b.commandBusy = false; dash = null; phase = null; return; }
     const leadIn = showMeleeCard && playActionCutscene(cardAction) ? ACTION_CUT_MS : 0;
     // B1-BT2b/BT2a (owner 3 Dec: "everyone runs a little past the foe", "Yama vanishes for a while"): the distance above was measured BEFORE the paint() that
     // gives the runner `.turn-forward` (a teammate who is not the actor on turn steps forward by --turn-step-x the moment it runs - Yama does it in his own combo slot), so each
@@ -6922,7 +6922,7 @@ function playColosseumScene(onDone) {
 }
 function playStoryScene(key, onDone) {
   // FB6-T1: a story page waits for the windows to close. Called from the border trail, the emptied trail window must go first, or it stays on a dark page for good (3 -> 4: cave, colosseum, silent gate).
-  if (dlg.open && dlg.querySelector('#dungeon-root')) dlg.close();
+  if (dlg.open && dlg.querySelector('#dungeon-root, .frw-fullscreen')) dlg.close();   // the border gate's window too: the silent gate starts from there
   g.queueStory(key); g.save(); g.onChange();
   const w = () => {
     if (g.over || g.battle) return;
@@ -7097,7 +7097,7 @@ function holdScene(load) {
 }
 function openDungeon() {
   if(!dungeonStatus(g)||g.battle||g.pendingRecovery)return;
-  hideBattlePlace();borderRoad=true;
+  hideBattlePlace();standOnRoad();
   let destroy=null;
   const sceneLoad=dungeonSceneLoad(g);
   modal('<div id="dungeon-root"></div>',d=>{
@@ -7159,7 +7159,7 @@ function openDungeon() {
       },
     });
     const generation=dlgGen;
-    const close=()=>{if(d.open&&generation===dlgGen)return;destroy?.();destroy=null;d.removeEventListener('close',close);};d.addEventListener('close',close);
+    const close=()=>{if(d.open&&generation===dlgGen)return;destroy?.();destroy=null;d.removeEventListener('close',close);if(!roadBusy())offRoad();};d.addEventListener('close',close);
   },'dungeon-dialog');
   holdScene(sceneLoad);
 }
@@ -9145,6 +9145,19 @@ let battlePlace = null;
 // True from the first sight of the border road until the gate court, the town or a new game replaces it: windows opened from the road keep the road behind them.
 let borderRoad = false;
 const onBorderRoad = () => borderRoad && !g.pendingRecovery && !!dungeonStatus(g);
+let roadWatch = null;
+const offRoad = () => { borderRoad = false; clearInterval(roadWatch); roadWatch = null; };
+const roadBusy = () => dlg.open || g.battle || g.pendingReward || rewardOpen || storyPlaying || g.storyQueue.length || g.notices.length || g.pendingLevel || g.pendingZone || g.sceneLoading;
+/** The road is left the moment its window closes on nothing (Esc, X), after a defeat, or once the town has stood bare for a second (a window opened from the road was closed instead of going back). */
+function standOnRoad() {
+  borderRoad = true;
+  let quiet = 0;
+  clearInterval(roadWatch);
+  roadWatch = setInterval(() => {
+    quiet = roadBusy() ? 0 : quiet + 1;
+    if (g.over || g.pendingRecovery || !dungeonStatus(g) || quiet > 3) offRoad();
+  }, 300);
+}
 function keepRoadBehind() { if (onBorderRoad() && !battlePlace && globalThis.document?.body) void showBattlePlace(); }
 function hideBattlePlace() {
   if (!battlePlace) return;

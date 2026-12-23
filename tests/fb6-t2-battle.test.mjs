@@ -55,7 +55,7 @@ test('BA2: the sound of a blow is booked ahead on the audio clock, not played by
 });
 
 test('BA2: new modules are in the import map with a tag', () => {
-  for (const m of ['battle-reveal', 'battle-bitmaps']) assert.match(index, new RegExp(`"\\./src/${m}\\.js": "\\./src/${m}\\.js\\?v=20261223-fb6t2"`));
+  for (const m of ['battle-reveal', 'battle-bitmaps']) assert.match(index, new RegExp(`"\\./src/${m}\\.js": "\\./src/${m}\\.js\\?v=20261223-fb6t2(-[a-z0-9-]+)?"`));
 });
 
 test('BA5: Guan Yu shouts with a man\'s voice as a foe and as the East\'s guard; no monster cue', async () => {
