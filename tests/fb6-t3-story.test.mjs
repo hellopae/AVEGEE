@@ -99,6 +99,19 @@ test('EV14b walked past the arena: Tanthasura waits until the cave shows him in 
   }
 });
 
+test('EV14b freed at the end of the story he is back in the arena, only for the player who never beat him, and the blade can be won', () => {
+  const g = arena('th'); g.storySeen[YOMATHAT.fatherStory] = true;
+  for (const state of ['pending', 'active']) { g.zoneEvents.th.signalTh = state; assert.equal(g.challengeUnlocked(), false, state); }
+  g.zoneEvents.th.signalTh = 'cleared';
+  assert.equal(g.challengeUnlocked(), true, 'freed');
+  assert.equal(reload(g).challengeUnlocked(), true, 'also after a reload');
+  assert.ok(g.startChallenge()); winFight(g); g.endBattle();
+  assert.ok(g.weapons.owned.fang); assert.equal(g.challengeUnlocked(), false, 'beaten, he leaves for good');
+  const won = arena('th'); won.storySeen[YOMATHAT.fatherStory] = true; won.zoneEvents.th.signalTh = 'cleared';
+  won.challenge = { th:{ checkpoint:0, paidWave:10, wins:1 } };
+  assert.equal(won.challengeUnlocked(), false);
+});
+
 test('EV9b the hell merchant of border 1-2 waits on the road just before the turn to the arena; the other borders are where they were', () => {
   assert.deepEqual(routeMerchant('th:asia'), [.551, .336]);
   assert.deepEqual(routeMerchant('asia:west'), [.48, .74]);

@@ -3749,7 +3749,9 @@ const API = {
   /** บอสชายแดนของโซนนี้ปลดล็อกในฉากชายแดนแล้วไหม = ชนะบอสชายแดนในเนื้อเรื่องของโซนนั้นแล้ว */
   challengeUnlocked(zone = this.zone) {
     // FB6-EV14b: beaten, he has left the arena. Owner 23 Dec: walked past without a fight, he is gone too once the cave has shown him in the cage.
-    if (CHALLENGE_BOSS_LEAVES[zone] && (this.challengeDone(zone) || this.storySeen[YOMATHAT.fatherStory])) return false;
+    // Freed at the end of the walk back (signalTh), he stands there again for the player who never beat him: his blade has no other source.
+    if (CHALLENGE_BOSS_LEAVES[zone] && (this.challengeDone(zone) ||
+      this.storySeen[YOMATHAT.fatherStory] && this.zoneEvents[zone]?.[SIGNAL_KEYS[zone]] !== 'cleared')) return false;
     return this.zoneEvents[zone]?.[CHALLENGE_STORY_KEY[zone]] === 'cleared';
   },
   challengeDone(zone = this.zone) { return (this.challenge[zone]?.wins || 0) > 0; },
