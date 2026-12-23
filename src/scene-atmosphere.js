@@ -1,6 +1,6 @@
 import {getGraphicsMode,onGraphicsChange} from './graphics-setting.js';
 import {drawMapWeather,drawBiomeWeather,drawSceneLava,weatherEnabled,weatherBudget,viewMetrics,MAP_FX} from './map-ambient.js';
-import {SCENE_FX,createSceneFluid,loadSceneFxLayout,sceneFxLayoutNow,sceneFxFor,sceneFxKey,sceneFxPilot} from './scene-fluid-fx.js';
+import {SCENE_FX,createSceneFluid,loadSceneFxLayout,sceneFxLayoutNow,sceneFxFor,sceneFxKey,sceneFxFile} from './scene-fluid-fx.js';
 export const ATMOSPHERE = Object.freeze({maxCanvasPixels:900000,maxParticles:160,mobileParticles:70,frameMs:33});
 // FB2-1: the two lamps by the civic stair stood on top of the rock (1720,1200 / 2115,1200); moved to the foot of the stair where the owner arrows point (still on blocked margin)
 export const TH_ATMOS_LAMPS=Object.freeze([{x:1764,y:1247,w:44},{x:1937,y:1240,w:44}].map(Object.freeze));
@@ -85,7 +85,7 @@ function mountStyles(){if(styles)return;styles=true;const sheet=document.createE
 // One clock + one painted-fluid player per picture, kept across the repaints of a scene (every battle action re-creates the cam-world): the
 // shadows do not jump back and the decoded frames are not rebuilt. They are dropped a few seconds after the last scene closed.
 const shared={elapsed:0,mounts:0,idleTimer:0,players:new Map()};
-let asiaMounts=0;
+const nativeMounts=new Map();   // FX1 / FX2 pictures: their baked frames go as soon as the last world showing them closes
 function acquire(){clearTimeout(shared.idleTimer);shared.mounts++;}
 function release(){shared.mounts=Math.max(0,shared.mounts-1);if(shared.mounts)return;clearTimeout(shared.idleTimer);
  shared.idleTimer=setTimeout(()=>{if(shared.mounts)return;shared.elapsed=0;for(const p of shared.players.values())p.player.destroy();shared.players.clear();},4000);}
@@ -101,12 +101,12 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',paused=()
  const effects=SCENE_EFFECTS[zone]||SCENE_EFFECTS.th;canvas.dataset.effects=effects.join(',');
  const background=sceneBackground(world),bgKey=sceneFxKey(background?.src||'');
  // painted fluids: the layout decides per picture. Until it has loaded (or for a picture that is not in it) zone 1-2 keep the older colour-keyed lava glints.
- const pilot=bgKey==='img/theme-v4/arena-asia.webp'&&sceneFxPilot();
- if(pilot)asiaMounts++;
- const layoutUrl=pilot?SCENE_FX.pilot:SCENE_FX.layout;
+ const file=sceneFxFile(bgKey), native=!!file;   // FX1 / FX2: a data file of its own, grounds in picture px
+ if(native)nativeMounts.set(bgKey,(nativeMounts.get(bgKey)||0)+1);
+ const layoutUrl=file||SCENE_FX.layout;
  let layout=sceneFxLayoutNow(layoutUrl),scene=sceneFxFor(layout,bgKey),settled=layout!==null,player=null;
  const wantsOldLava=()=>effects.includes('lava')&&!scene&&(zone!=='th'||settled);
- const ground=effects.includes('lava')&&!scene&&!pilot?document.createElement('canvas'):null;
+ const ground=effects.includes('lava')&&!scene&&!native?document.createElement('canvas'):null;
  if(ground){ground.className='scene-atmosphere scene-atmosphere-ground';ground.setAttribute('aria-hidden','true');world.prepend(ground);}
  const groundCtx=ground?.getContext('2d');
  const groups=new Map();   // blend -> {canvas, ctx}: created the first time a painted piece needs it
@@ -114,9 +114,9 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',paused=()
   const b=SCENE_BLENDS.includes(blend)?blend:'normal';let g=groups.get(b);
   if(!g){const c=document.createElement('canvas');c.className='scene-atmosphere scene-atmosphere-ground scene-fluid';c.dataset.blend=b;c.setAttribute('aria-hidden','true');
    world.prepend(c);g={canvas:c,ctx:c.getContext('2d')};
-   if(pilot)g.bounds=sceneGroundRect(scene,b);
+   if(native)g.bounds=sceneGroundRect(scene,b);
    groups.set(b,g);sizeGroup(g);
-   if(pilot)canvas.dataset.pixelBudget=String(+canvas.dataset.pixelBudget+c.width*c.height);
+   if(native)canvas.dataset.pixelBudget=String(+canvas.dataset.pixelBudget+c.width*c.height);
    // FB6 BA4: a canvas made during this frame draws at the same scale as the others. Without this its first frame was painted in CSS px onto a smaller
    // bitmap, i.e. almost twice too big: the red smear of the lava fall in the middle of the fight (owner f2)
    if(!g.bounds)g.ctx?.setTransform(fluidDpr,0,0,fluidDpr,0,0);}
@@ -136,7 +136,7 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',paused=()
  };
  const lightTrial = () => context === 'trial' && getGraphicsMode() === 'performance';
  function resize(){width=Math.max(1,world.clientWidth);height=Math.max(1,world.clientHeight);
-  dpr=Math.min(lightTrial() ? .5 : 1.5,globalThis.devicePixelRatio||1,Math.sqrt(ATMOSPHERE.maxCanvasPixels/(width*height*(ground||pilot?2:1))));
+  dpr=Math.min(lightTrial() ? .5 : 1.5,globalThis.devicePixelRatio||1,Math.sqrt(ATMOSPHERE.maxCanvasPixels/(width*height*(ground||native?2:1))));
   fluidDpr=Math.min(1,dpr,Math.sqrt(ATMOSPHERE.maxCanvasPixels/(width*height*2)));
   canvas.width=Math.max(1,Math.floor(width*dpr));canvas.height=Math.max(1,Math.floor(height*dpr));
   groundDrawn=false;   // a resized canvas is empty: it is drawn again even in the middle of a blow
@@ -161,12 +161,14 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',paused=()
   canvas.remove();ground?.remove();
   for(const g of groups.values()){
    g.canvas.remove();
-   if(pilot)g.canvas.width=g.canvas.height=1;
+   if(native)g.canvas.width=g.canvas.height=1;
   }
   groups.clear();world.classList.remove('scene-weather-off');active.delete(world);
   // Keep the baked frames if a replacement cam-world already mounted during a move.
-  if(pilot){
-   if(--asiaMounts===0){shared.players.get(bgKey)?.player.destroy();shared.players.delete(bgKey);}
+  if(native){
+   const left=nativeMounts.get(bgKey)-1;
+   if(left>0)nativeMounts.set(bgKey,left);
+   else{nativeMounts.delete(bgKey);shared.players.get(bgKey)?.player.destroy();shared.players.delete(bgKey);}
    player=null;
   }
   release();
@@ -198,7 +200,7 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',paused=()
    if(holdGround){}
    else if(on&&scene&&box&&!lightTrial()){
     if(!player)player=playerFor(bgKey,scene,layout,background);
-    const n=player.draw(groupCtx,elapsed/1000,box,{dprF:fluidDpr,W:width,H:height,nativeGround:pilot});canvas.dataset.fluidPieces=String(n);
+    const n=player.draw(groupCtx,elapsed/1000,box,{dprF:fluidDpr,W:width,H:height,nativeGround:native});canvas.dataset.fluidPieces=String(n);
    }else if(groundCtx){
     groundCtx.setTransform(1,0,0,1,0,0);groundCtx.clearRect(0,0,ground.width,ground.height);
     if(on&&!lightTrial()&&wantsOldLava()&&box){

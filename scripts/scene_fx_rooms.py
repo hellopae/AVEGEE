@@ -1,0 +1,282 @@
+"""FX2: banks and cliff breaks of every room / backdrop that has painted water or lava (picture px).
+
+Read by build-scene-fx.py (`rooms`). A polygon only says WHERE to look: inside it the mask keeps the painted pixels of the fluid's own colour
+(`c=` names a predicate of the build script), never the front cut-outs of the room. A piece may hold several polygons that sit close together.
+"""
+
+
+def B(x0, y0, x1, y1):
+    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+
+
+def _piece(name, recipe, shapes, fps, op, c, tile=None, drift=None):
+    polys = [list(p) if isinstance(p, list) else B(*p) for p in shapes]
+    pts = [q for p in polys for q in p]
+    xs, ys = zip(*pts)
+    return dict(id=name, kind='tile' if tile else 'rect', recipe=recipe, polys=polys, box=[min(xs), min(ys), max(xs), max(ys)],
+                fps=fps, op=op, tile=tile, drift=drift, c=c, min=30)
+
+
+def fall(name, *shapes, c='hot', fps=6.0, op=.9):
+    """A lava fall: one drawn column stretched over one painted fall."""
+    return _piece(name, 'lavafall', shapes, fps, op, c)
+
+
+def lava(name, *shapes, c='hot', tile=(92, 48), fps=5.8, op=.85, drift=(4, 3)):
+    """Molten rivers, pools and cracks: a repeating surface."""
+    return _piece(name, 'lava', shapes, fps, op, c, list(tile), list(drift))
+
+
+def cascade(name, *shapes, c='water', fps=7.6, op=.65):
+    """A water fall (opacity is raised x1.35 by the build, capped .9)."""
+    return _piece(name, 'waterfall', shapes, fps, op, c)
+
+
+def water(name, *shapes, c='water', tile=(92, 40), fps=6.0, op=.48, drift=(17, 7)):
+    """Ponds and rivers (hard light)."""
+    return _piece(name, 'water', shapes, fps, op, c, list(tile), list(drift))
+
+
+def scene(scene_id, *pieces, outdoor=True):
+    return dict(id=scene_id, outdoor=outdoor, pieces=list(pieces))
+
+
+R = 'img/rooms-wide/'
+
+ZONE1 = {
+    R + 'th-sala.webp': scene('th-sala',
+        fall('nw', (282, 26, 310, 96), fps=5.6),
+        fall('nw-step', (311, 97, 347, 162), fps=6.2),
+        fall('nc', (414, 40, 446, 146), fps=6.0),
+        lava('river-w', (86, 126, 138, 232), tile=(70, 46)),
+        fall('ne', (1428, 88, 1545, 183), fps=5.4),
+        fall('ne-top', (1483, 0, 1510, 76), fps=6.4),
+        lava('cracks-sw', (0, 825, 45, 916), (118, 790, 215, 916), (295, 862, 345, 916), (430, 840, 505, 916), c='dim'),
+        lava('cracks-se', (1395, 795, 1455, 916), (1500, 810, 1600, 916), (1662, 800, 1715, 916), c='dim', fps=6.1)),
+    R + 'th-dab.webp': scene('th-dab',
+        fall('top', (812, 0, 842, 72), fps=6.4),
+        fall('centre', (1070, 150, 1120, 236), fps=5.6),
+        fall('east', (1253, 147, 1303, 246), fps=6.0),
+        lava('east-thin', (1345, 68, 1384, 152), (1508, 68, 1542, 152), tile=(40, 62), drift=(0, 16)),
+        fall('east-wide', (1582, 68, 1654, 173), fps=5.4),
+        fall('east-top', (1612, 0, 1648, 62), fps=6.6),
+        lava('river-e', (1376, 143, 1516, 182), tile=(70, 32)),
+        lava('cracks-s', (444, 852, 568, 916), c='dim'),
+        lava('cracks-se', (1138, 843, 1172, 906), (1320, 788, 1452, 916), (1460, 773, 1602, 866), c='dim', fps=6.1)),
+    R + 'th-lokan-ice-v2.webp': scene('th-lokan',
+        lava('nw-river', (150, 40, 262, 100), (195, 0, 256, 45), tile=(70, 32)),
+        fall('nw-falls', (86, 95, 240, 152), fps=6.2),
+        fall('west', (64, 204, 140, 352), fps=5.4),
+        fall('west-under', (84, 354, 132, 446), fps=6.0),
+        fall('ne-top', (1534, 0, 1562, 76), fps=6.4),
+        fall('east', (1532, 144, 1572, 236), fps=5.8),
+        fall('east-far', (1598, 180, 1648, 286), fps=5.5),
+        fall('east-under', (1590, 334, 1638, 406), fps=6.1),
+        lava('cracks-sw', (0, 775, 60, 916), (115, 800, 300, 916), (358, 855, 428, 916), c='dim'),
+        lava('cracks-se', (1590, 755, 1716, 872), (1255, 818, 1372, 870), fps=6.1, c='dim')),
+    R + 'th-ngiw.webp': scene('th-ngiw',
+        fall('w-a', (308, 121, 341, 209), fps=5.6),
+        fall('w-b', (358, 121, 393, 209), fps=6.3),
+        lava('river-w', (298, 200, 422, 250), (315, 253, 392, 314), tile=(70, 34)),
+        lava('cracks-w', (270, 298, 332, 368), (378, 318, 412, 367), (462, 318, 506, 368)),
+        fall('e', (1426, 130, 1460, 210), fps=6.0),
+        lava('river-e', (1262, 188, 1442, 236), (1285, 245, 1362, 356), (1250, 278, 1302, 356), (1408, 298, 1460, 356), tile=(76, 36)),
+        lava('cracks-sw', (298, 798, 364, 906), (418, 848, 452, 914), c='dim', fps=6.1),
+        lava('cracks-se', (1253, 810, 1304, 914), c='dim')),
+    R + 'th-lan-v2.webp': scene('th-lan',
+        fall('back', (552, 0, 604, 102), fps=5.5),
+        lava('back-w', (400, 14, 476, 100), c='ember', tile=(44, 52), drift=(0, 12)),
+        fall('back-e', (1352, 58, 1394, 186), fps=6.0),
+        fall('far-e', (1622, 96, 1662, 180), fps=5.7),
+        lava('pit-w', (60, 355, 135, 450), (175, 352, 300, 440), (382, 352, 480, 396), c='dim', tile=(66, 52), drift=(1, 9)),
+        lava('pit-e', (1292, 300, 1372, 368), (1444, 336, 1520, 420), (1586, 424, 1678, 500), c='dim', tile=(72, 54), drift=(1, 9)),
+        lava('gorge-sw', (50, 700, 190, 850), (185, 850, 270, 916), (0, 855, 40, 916), c='dim', tile=(70, 66), drift=(1, 10)),
+        lava('gorge-se', (1345, 800, 1540, 862), (1590, 790, 1716, 870), (1270, 830, 1345, 916), c='dim', tile=(70, 60), drift=(1, 10), fps=6.1)),
+    R + 'th-krajok.webp': scene('th-krajok',
+        fall('w-top', (84, 144, 134, 204), fps=6.4),
+        fall('w-mid', (100, 206, 172, 275), fps=5.8),
+        fall('w-low', (76, 296, 206, 394), fps=5.3),
+        lava('w-river', (0, 330, 200, 420), (0, 280, 96, 330), c='molten'),
+        fall('e', (1624, 66, 1678, 206), fps=5.7),
+        lava('e-river', (1560, 440, 1716, 560), c='molten'),
+        lava('cracks-sw', (0, 790, 112, 916), (112, 840, 215, 916), c='dim', fps=6.1),
+        lava('cracks-se', (1520, 830, 1665, 916), (1645, 760, 1716, 860), c='dim')),
+    R + 'th-sawan.webp': scene('th-sawan',
+        fall('nw', (452, 180, 498, 302), fps=6.2, op=.86),
+        fall('nw-far', (594, 96, 626, 202), fps=6.6, op=.8),
+        fall('ne', (1468, 72, 1508, 172), fps=5.8),
+        fall('ne-low', (1636, 156, 1694, 292), fps=5.4),
+        lava('ne-river', (1600, 160, 1700, 192), (1660, 60, 1716, 150), tile=(70, 34)),
+        lava('sw', (60, 812, 102, 872), (165, 852, 208, 916), c='dim', tile=(40, 52), drift=(1, 10))),
+    R + 'th-tarang-v2.webp': scene('th-tarang',
+        fall('nw', (236, 150, 270, 300), fps=5.8),
+        lava('river-w', (180, 40, 300, 150), (222, 300, 270, 380), (255, 380, 298, 440), tile=(66, 40)),
+        fall('ne', (1520, 138, 1556, 216), fps=6.2),
+        lava('river-e', (1440, 0, 1590, 140), (1478, 200, 1540, 300), (1430, 330, 1500, 420), tile=(66, 40), fps=6.1),
+        fall('sw', (240, 818, 300, 916), fps=5.4),
+        fall('se', (1410, 828, 1462, 916), fps=5.8),
+        lava('pool-sw', (0, 830, 238, 905), (302, 858, 372, 916), (418, 868, 478, 916), tile=(96, 46)),
+        lava('pool-se', (1466, 868, 1520, 916), (1590, 838, 1712, 916), (1225, 868, 1300, 916), tile=(96, 46), fps=6.2)),
+    'img/tea-th-recovery-v2.webp': scene('th-tea',
+        fall('nw', (100, 198, 146, 300), fps=6.0),
+        lava('river', (170, 160, 360, 330), (110, 305, 175, 380), c='red', tile=(80, 42)),
+        lava('gorge', (70, 590, 185, 770), (110, 770, 235, 940), c='red', tile=(62, 72), drift=(1, 12))),
+    'img/food-art/interior-th.webp': scene('th-canteen',
+        lava('abyss', (60, 560, 180, 690), (165, 720, 290, 935), c='red', tile=(58, 80), drift=(1, 10), op=.8)),
+    'img/food-art/interior.webp': scene('hall-canteen',
+        lava('far-river', (118, 120, 260, 180), c='dim', tile=(46, 20), op=.9),
+        lava('abyss', (38, 356, 100, 430), (100, 440, 170, 572), c='red', tile=(38, 50), drift=(1, 8), op=.8)),
+}
+
+ZONE2 = {
+    R + 'asia-sala.webp': scene('asia-sala',
+        cascade('nw', (66, 128, 98, 215), fps=7.4),
+        cascade('nw-bridge', (184, 80, 216, 150), (266, 60, 288, 102), fps=8.0),
+        cascade('ne', (1544, 85, 1572, 165), (1484, 40, 1508, 82), fps=7.2),
+        cascade('sw', (140, 756, 178, 862), (220, 800, 252, 864), fps=7.6),
+        cascade('sw-pool', (330, 842, 394, 917), fps=8.2),
+        cascade('se', (1420, 782, 1458, 846), (1468, 846, 1518, 917), fps=7.8)),
+    R + 'asia-krata.webp': scene('asia-krata',
+        cascade('nw', (222, 128, 244, 178), (270, 78, 294, 130), fps=8.0),
+        water('nw-pond', (196, 205, 300, 345), (110, 268, 200, 300), c='deep', tile=(60, 30), drift=(9, 4)),
+        cascade('ne-dragon', (1390, 25, 1450, 195), fps=7.0),
+        cascade('ne-mid', (1508, 158, 1550, 252), fps=7.8),
+        cascade('ne-wide', (1592, 130, 1664, 256), fps=7.4),
+        cascade('ne-low', (1612, 303, 1674, 432), fps=7.6),
+        water('ne-river', (1425, 205, 1560, 290), (1430, 320, 1600, 430), tile=(70, 32), drift=(11, 5)),
+        cascade('sw', (84, 738, 124, 832), fps=7.5),
+        cascade('se', (1552, 790, 1590, 878), (1600, 780, 1644, 882), fps=7.9)),
+    R + 'asia-dab.webp': scene('asia-dab',
+        cascade('west', (192, 362, 240, 442), fps=7.6),
+        cascade('back', (556, 266, 620, 352), fps=8.0),
+        cascade('mid', (1095, 118, 1152, 270), fps=7.2),
+        cascade('far', (1160, 0, 1196, 92), fps=8.4),
+        cascade('east', (1288, 95, 1345, 302), fps=7.0),
+        cascade('east-low', (1345, 248, 1418, 352), fps=7.8),
+        cascade('se', (1352, 795, 1452, 917), fps=7.4)),
+    R + 'asia-lokan-ice-v2.webp': scene('asia-lokan',
+        cascade('bowl', (38, 250, 76, 372), (44, 450, 126, 532), fps=7.4),
+        cascade('nw', (318, 185, 412, 290), (412, 185, 500, 300), fps=8.0),
+        cascade('back-w', (540, 0, 600, 132), (700, 0, 776, 290), fps=6.8),
+        cascade('back-e', (905, 0, 966, 290), (1000, 0, 1046, 136), fps=7.2),
+        cascade('ne', (1130, 140, 1196, 256), (1196, 25, 1256, 150), fps=7.8),
+        cascade('east', (1545, 240, 1656, 400), fps=7.0),
+        cascade('sw', (102, 748, 162, 896), fps=7.6),
+        cascade('se', (1440, 795, 1506, 872), fps=8.2)),
+    R + 'asia-ngiw.webp': scene('asia-ngiw',
+        water('river-w', (455, 300, 600, 385), tile=(80, 34), drift=(14, 6)),
+        cascade('mid-w', (660, 298, 712, 364), (832, 322, 896, 392), fps=8.0),
+        cascade('mid-e', (1012, 304, 1092, 374), (1163, 300, 1210, 362), fps=7.6),
+        water('river-e', (1100, 295, 1330, 402), tile=(80, 34), drift=(-14, 6)),
+        cascade('ne', (1510, 0, 1630, 226), fps=6.8),
+        cascade('ne-far', (1250, 110, 1312, 206), (1192, 210, 1250, 296), fps=8.0),
+        cascade('west', (120, 400, 220, 482), (225, 392, 286, 470), fps=7.4),
+        cascade('sw', (498, 826, 576, 915), fps=7.8),
+        water('sw-pool', (450, 785, 566, 840), tile=(46, 24), drift=(3, 9)),
+        cascade('se', (1296, 770, 1352, 882), fps=7.3)),
+    R + 'asia-lan.webp': scene('asia-lan',
+        cascade('nw', (260, 35, 296, 142), fps=7.8),
+        cascade('nw-bridge', (372, 92, 412, 172), fps=8.4),
+        cascade('nw-wide', (420, 165, 480, 292), fps=7.0),
+        water('gorge', (250, 225, 352, 325), tile=(48, 56), drift=(2, 14)),
+        cascade('ne', (1346, 70, 1378, 136), (1470, 0, 1496, 92), fps=8.0),
+        cascade('ne-bridge', (1474, 102, 1516, 172), fps=7.4),
+        cascade('sw', (352, 745, 396, 866), fps=7.6),
+        water('sw-river', (250, 835, 430, 916), tile=(70, 34), drift=(9, 8)),
+        cascade('se', (1240, 765, 1310, 882), c='teal', fps=7.2, op=.4)),
+    R + 'asia-krajok.webp': scene('asia-krajok',
+        cascade('nw', (334, 80, 362, 180), (340, 196, 398, 306), fps=7.4),
+        cascade('nw-step', (300, 364, 328, 420), (350, 340, 416, 432), fps=8.2),
+        cascade('mirror-w', (472, 280, 508, 378), (554, 256, 590, 324), fps=7.0),
+        water('pool-w', (440, 342, 602, 388), tile=(56, 26), drift=(8, 4)),
+        cascade('mirror-e', (1120, 258, 1160, 332), (1200, 275, 1250, 396), fps=7.8),
+        cascade('ne', (1270, 90, 1306, 178), (1342, 170, 1376, 256), fps=8.0),
+        cascade('ne-wide', (1490, 258, 1558, 388), fps=6.8),
+        cascade('west', (30, 505, 102, 642), fps=7.2),
+        cascade('sw', (190, 800, 270, 914), fps=7.6),
+        cascade('se', (1440, 808, 1538, 916), fps=7.9)),
+    R + 'asia-sawan.webp': scene('asia-sawan',
+        cascade('nw', (105, 134, 162, 314), c='pale', fps=7.0),
+        cascade('nw-house', (390, 240, 434, 378), (548, 68, 586, 130), c='pale', fps=8.0),
+        water('nw-pool', (40, 300, 262, 368), tile=(60, 28), drift=(10, 5)),
+        cascade('west', (175, 328, 242, 458), (96, 370, 146, 482), c='pale', fps=7.4),
+        cascade('sw', (246, 738, 296, 852), (436, 820, 486, 882), c='pale', fps=7.6),
+        cascade('se', (1255, 815, 1310, 917), (1412, 782, 1462, 872), c='pale', fps=7.8),
+        cascade('se-far', (1575, 755, 1642, 872), c='pale', fps=7.2),
+        cascade('ne', (1588, 114, 1628, 172), (1672, 116, 1700, 172), c='pale', fps=8.4),
+        water('se-pool', (1225, 790, 1320, 836), c='teal', tile=(46, 24), drift=(5, 8), op=.4),
+        water('sw-pool', (390, 795, 470, 846), c='teal', tile=(46, 24), drift=(-5, 8), op=.4)),
+    R + 'asia-tarang.webp': scene('asia-tarang',
+        cascade('nw', (62, 148, 126, 268), fps=7.0),
+        cascade('nw-mid', (175, 230, 252, 302), (196, 145, 236, 200), fps=8.0),
+        water('nw-river', (170, 180, 268, 240), tile=(56, 28), drift=(6, 10)),
+        cascade('ne', (1420, 98, 1504, 196), fps=7.6),
+        cascade('ne-fall', (1618, 158, 1674, 288), fps=7.2),
+        water('ne-river', (1400, 178, 1512, 254), tile=(56, 28), drift=(-8, 8)),
+        cascade('sw', (25, 720, 126, 917), fps=7.4),
+        cascade('se', (1488, 785, 1556, 906), fps=7.8)),
+    'img/food-art/interior-asia-v1.webp': scene('asia-canteen',
+        cascade('top', (235, 0, 300, 96), fps=8.0),
+        cascade('falls', (336, 158, 394, 252), (228, 224, 306, 300), fps=7.4),
+        water('river', (120, 118, 384, 230), (180, 290, 470, 345), tile=(80, 36), drift=(10, 9)),
+        water('river-low', (128, 780, 322, 936), tile=(80, 40), drift=(9, 12))),
+}
+
+ZONE3 = {
+    R + 'west-sala.webp': scene('west-sala',
+        cascade('nw', (102, 40, 140, 100), (203, 40, 250, 140), c='azure', fps=7.0),
+        cascade('mid', (778, 104, 912, 136), c='azure', fps=8.2),
+        cascade('mid-low', (826, 150, 912, 188), c='azure', fps=7.8),
+        cascade('ne', (1500, 90, 1582, 176), (1620, 105, 1658, 190), c='azure', fps=7.4),
+        cascade('sw', (10, 800, 96, 906), (98, 815, 160, 906), c='azure', fps=7.0),
+        cascade('sw-arch', (335, 868, 450, 915), c='azure', fps=8.0),
+        cascade('se', (1556, 838, 1638, 916), c='azure', fps=7.2),
+        cascade('se-arch', (1296, 862, 1386, 915), c='azure', fps=7.8)),
+    R + 'west-krata.webp': scene('west-krata',
+        cascade('nw', (354, 45, 400, 130), c='azure', fps=8.0),
+        cascade('back-w', (576, 50, 630, 130), c='azure', fps=7.2),
+        cascade('back-e', (1056, 40, 1100, 134), c='azure', fps=7.6),
+        cascade('ne', (1552, 135, 1646, 220), c='azure', fps=6.8)),
+    R + 'west-dab.webp': scene('west-dab',
+        cascade('west', (338, 185, 396, 282), (286, 185, 322, 232), c='azure', fps=7.0),
+        cascade('west-step', (408, 276, 482, 308), c='azure', fps=8.0),
+        cascade('east', (1204, 244, 1242, 300), c='azure', fps=8.2),
+        cascade('east-low', (1316, 250, 1366, 346), c='azure', fps=7.4)),
+    R + 'west-lokan-ice-v2.webp': scene('west-lokan',
+        cascade('nw', (140, 180, 176, 226), (182, 235, 222, 335), c='azure', fps=7.0),
+        cascade('nw-bridge', (240, 210, 272, 320), (298, 214, 326, 292), c='azure', fps=7.8),
+        cascade('ne', (1478, 250, 1506, 336), c='azure', fps=8.0),
+        cascade('ne-far', (1644, 224, 1686, 296), c='azure', fps=7.4),
+        cascade('sw', (195, 840, 228, 896), (300, 840, 362, 910), c='azure', fps=7.6),
+        cascade('se', (1362, 848, 1414, 916), c='azure', fps=7.2)),
+    R + 'west-ngiw.webp': scene('west-ngiw',
+        cascade('nw', (8, 50, 76, 146), c='azure', fps=7.0),
+        cascade('nw-mid', (116, 25, 174, 136), c='azure', fps=6.6),
+        cascade('nw-top', (180, 0, 256, 92), c='azure', fps=8.0),
+        cascade('ne', (1388, 80, 1470, 206), c='azure', fps=6.8),
+        cascade('ne-far', (1262, 160, 1342, 250), (1150, 195, 1240, 300), c='azure', fps=8.2),
+        cascade('ne-top', (1584, 45, 1646, 140), c='azure', fps=7.6)),
+    R + 'west-lan.webp': scene('west-lan',
+        cascade('back-w', (370, 5, 402, 132), c='azure', fps=7.0),
+        cascade('back-far', (300, 0, 330, 76), (470, 0, 500, 72), c='azure', fps=8.4),
+        cascade('ne', (1516, 134, 1562, 228), c='azure', fps=7.4),
+        cascade('west', (20, 440, 82, 562), c='azure', fps=7.8)),
+    R + 'west-krajok.webp': scene('west-krajok',
+        cascade('far', (82, 140, 108, 206), (160, 145, 236, 200), c='azure', fps=8.0),
+        cascade('mid', (130, 240, 190, 330), c='azure', fps=7.0),
+        cascade('sw', (198, 846, 234, 906), (238, 830, 266, 892), c='azure', fps=7.6),
+        cascade('se', (1492, 845, 1530, 916), c='azure', fps=7.2)),
+    R + 'west-sawan.webp': scene('west-sawan',
+        cascade('nw', (470, 92, 520, 182), (488, 185, 526, 236), c='frost', fps=7.2),
+        cascade('ne', (1562, 5, 1636, 150), c='frost', fps=6.6),
+        cascade('sw', (344, 746, 410, 826), c='frost', fps=7.6),
+        cascade('se', (1272, 755, 1338, 840), c='frost', fps=7.8)),
+    R + 'west-tarang.webp': scene('west-tarang',
+        cascade('nw', (34, 104, 116, 272), c='azure', fps=6.8),
+        cascade('ne', (1604, 194, 1644, 396), c='azure', fps=7.0),
+        cascade('sw', (390, 820, 450, 917), c='azure', fps=7.6),
+        cascade('se', (1266, 820, 1328, 917), c='azure', fps=8.0)),
+}
+
+ZONES = [ZONE1]
+SCENES = {k: v for z in ZONES for k, v in z.items()}

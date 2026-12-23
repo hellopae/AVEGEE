@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """SCENE-FX: per-picture masks for the painted lava / waterfalls / pond / torches of the battle + interrogation backdrops.
 
-  python3 scripts/build-scene-fx.py pilot [outdir]  writes only FX1 masks + scene-fx-pilot.json and optional review overlays
+  python3 scripts/build-scene-fx.py rooms [outdir] [--only id,id]   FX1 + FX2: rooms and arenas, one data file per scene (img/scene-fx/scenes/<id>.json),
+                                                     their masks, src/scene-fx-index.js and optional review overlays
   python3 scripts/build-scene-fx.py build            writes img/scene-fx/masks/*.webp + img/scene-fx/scene-fx-layout.json + inventory
   python3 scripts/build-scene-fx.py review <outdir>  writes overlay pictures (mask in cyan on the backdrop) + a contact sheet to look at
 
@@ -9,7 +10,7 @@ Nothing here draws anything: it only decides WHERE the already drawn frames (img
 A mask pixel stays only where the painted backdrop under it really is the fluid / flame (colour test, tight search box, small specks dropped,
 holes closed, eroded so it never reaches the rock or the figures) - better no motion than motion on the rock.
 """
-import json, sys
+import json, subprocess, sys
 from pathlib import Path
 import numpy as np, cv2
 from PIL import Image
@@ -248,50 +249,48 @@ def embers(m, n, seed, px, recipe='embers'):
     return dict(id=f'{recipe}-{seed}', kind='embers', **extra, rect=[rx0, ry0, rx1 - rx0, ry1 - ry0], sheet=r['sheet'], frames=r['frames'], fps=r['fps'],
                 frameW=r['frameW'], frameH=r['frameH'], blend=r['blend'], opacity=r['opacity'], group=r['group'], spriteW=px, spriteH=round(px * 1.25) if recipe == 'embers' else px, spots=spots)
 
-def build(review=None, pilot=False):
+def save_mask(m, rect, mid):
+    x0, y0, w, h = rect
+    crop = (m[y0:y0 + h, x0:x0 + w] * 255).astype(np.uint8)
+    rgba = np.dstack([np.full_like(crop, 255)] * 3 + [crop])
+    Image.fromarray(rgba, 'RGBA').save(OUT / 'masks' / f'{mid}.webp', lossless=True, method=6)
+    return crop
+
+
+def frame_fields(r, spec):
+    return dict(sheet=r['sheet'], frames=r['frames'], fps=spec.get('fps', r['fps']), frameW=r['frameW'], frameH=r['frameH'],
+                blend=r['blend'], opacity=spec.get('op', r['opacity']), group=r['group'])
+
+
+def build(review=None):
     OUT.mkdir(parents=True, exist_ok=True); (OUT / 'masks').mkdir(exist_ok=True)
     layout = {'schemaVersion': 1, 'note': 'SCENE-FX: where the drawn lava / waterfall / pond frames play over the battle + interrogation backdrops. Space = backdrop picture px. Masks cropped to rect (alpha = coverage).',
               'sheetsDir': SHEETS, 'masksDir': 'img/scene-fx/masks/', 'scenes': {}}
     inventory = {}
-    for src, scene in (PILOT if pilot else SCENES).items():
+    for src, scene in SCENES.items():
         rgb = np.asarray(Image.open(ROOT / src).convert('RGB'))
-        alternate = None
-        if scene['id'] == 'th-krata':
-            alternate = np.asarray(Image.open(ROOT / 'img/rooms-wide/th-krata-v2.webp').convert('RGB'))
-            assert alternate.shape == rgb.shape
-        h, w = rgb.shape[:2]; P = None if pilot else preds(rgb)
+        h, w = rgb.shape[:2]; P = preds(rgb)
         pieces, info = [], []
         overlay = rgb.copy() if review else None
         for spec in scene['pieces']:
-            m = pilot_mask(rgb, scene['id'], spec, alternate) if pilot else mask_for(rgb, P, spec)
+            m = mask_for(rgb, P, spec)
             area = int((m > .5).sum())
             ys, xs = np.nonzero(m > .02)
             rec = dict(id=spec['id'], kind=spec['kind'], pred=spec.get('pred', spec.get('recipe')), area=area, box=spec['box'])
             if area < spec.get('min', 100) or len(xs) == 0:
-                if pilot:
-                    raise ValueError(f'{src} / {spec["id"]}: {area} pixels')
                 rec['off'] = f'only {area} px of the painted fluid / flame found (need {spec.get("min", 100)})'; info.append(rec); continue
             x0, y0, x1, y1 = int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1
             rect = [x0, y0, x1 - x0, y1 - y0]
             mid = f"{scene['id']}--{spec['id']}"
-            crop = (m[y0:y1, x0:x1] * 255).astype(np.uint8)
-            rgba = np.dstack([np.full_like(crop, 255)] * 3 + [crop])
-            Image.fromarray(rgba, 'RGBA').save(OUT / 'masks' / f'{mid}.webp', lossless=True, method=6)
+            crop = save_mask(m, rect, mid)
             piece = dict(id=mid, kind=spec['kind'], rect=rect, mask=mid)
             if spec['kind'] == 'pulse':
                 piece.update(period=2.4 + (len(pieces) % 3) * .7, phase=round((len(pieces) * .37) % 1, 2), depth=.22, group='torch')
             else:
                 r = SHEET[spec['recipe']]
-                piece.update(sheet=r['sheet'], frames=r['frames'], fps=spec.get('fps', r['fps']), frameW=r['frameW'], frameH=r['frameH'], blend=r['blend'], opacity=spec.get('op', r['opacity']), group=r['group'])
+                piece.update(frame_fields(r, spec))
                 if spec['kind'] == 'tile':
                     piece['tile'] = spec['tile']
-                    if pilot:
-                        # Picture pixels / second. Distant ripples move towards the bend.
-                        piece['drift'] = ([4, 3] if r['group'] == 'lava' else
-                                          [-14, 7] if spec['id'] in ('behind-posts', 'right-channel') else [17, 7])
-                        # Pale painted rivers swallow an overlay: hard light keeps the drawn ripples visible.
-                        if r['group'] == 'ice': piece['blend'] = 'hard-light'
-                if pilot and r['group'] == 'waterfall': piece['opacity'] = round(min(.9, piece['opacity'] * 1.35), 2)
             pieces.append(piece); rec.update(rect=rect, kept=True); info.append(rec)
             if spec.get('embers'):
                 e = embers(m, spec['embers'], len(pieces), spec.get('ember_px', 28))
@@ -309,17 +308,193 @@ def build(review=None, pilot=False):
         if review is not None:
             Path(review).mkdir(parents=True, exist_ok=True)
             Image.fromarray(overlay).save(Path(review) / f"{scene['id']}.jpg", quality=88)
-    if pilot:
-        for scene in layout['scenes'].values():
-            scene['preclip'] = True
-        layout['note'] = 'FX1 opt-in only. Same player and units as scene-fx-layout.json.'
-        layout['scenes']['img/rooms-wide/th-krata-v2.webp'] = layout['scenes']['img/rooms-wide/th-krata.webp']
-    (OUT / ('scene-fx-pilot.json' if pilot else 'scene-fx-layout.json')).write_text(json.dumps(layout, ensure_ascii=False, separators=(',', ':')))
-    if not pilot:
-        (OUT / 'build-report.json').write_text(json.dumps(inventory, ensure_ascii=False, indent=1))
+    (OUT / 'scene-fx-layout.json').write_text(json.dumps(layout, ensure_ascii=False, separators=(',', ':')))
+    (OUT / 'build-report.json').write_text(json.dumps(inventory, ensure_ascii=False, indent=1))
     for src, v in inventory.items():
         print(v['id'], [(p['id'], p['area'], 'off' if 'off' in p else 'ok') for p in v['pieces']])
 
+# ------------------------------------------------------------------------------------------------ FX1 + FX2: one data file per scene
+FLUID = {   # the painted colour a mask may keep, by name (scene_fx_rooms.py `c=`)
+    'molten': lambda r, g, b: (r >= 222) & (g > 32) & (g > b * 1.55) & (b < 135),
+    'hot':    lambda r, g, b: (r >= 205) & (g >= 45) & (g > b * 1.25) & (b < 130) & (r - b >= 110),
+    'ember':  lambda r, g, b: (r >= 185) & (g >= 30) & (r > g * 1.45) & (r - b >= 120) & (b < 110),   # lava deep in a crevice
+    'red':    lambda r, g, b: (r >= 180) & (g >= 22) & (r > g * 1.7) & (r - b >= 100) & (b < 140),
+    'glow':   lambda r, g, b: (r >= 165) & (g >= 25) & (r > g * 2) & (r - b >= 85) & (b < 130),       # far river in a purple haze
+    'dim':    lambda r, g, b: (r >= 150) & (g >= 22) & (r > g * 1.8) & (r - b >= 75) & (b < 120),
+    'water':  lambda r, g, b: (b > 148) & (b > r + 19) & (g > b - 48) & (g > r + 6),
+    'deep':   lambda r, g, b: (b > 100) & (b > r + 26) & (g > r + 12) & (g > b - 60),
+    'pale':   lambda r, g, b: (b > 140) & (b > r + 19) & (g > r + 4) & (g > b - 62),     # lavender-white falls in cloud light
+    'azure':  lambda r, g, b: (b > 175) & (b > r + 52) & (g > r + 22),                    # Zone 3 ice-blue falls (polygons keep them off the snow)
+    'frost':  lambda r, g, b: (b > 195) & (b > r + 16) & (g >= r - 4),                    # the same falls in daylight
+    'teal':   lambda r, g, b: (b > 78) & (g > r + 18) & (b > r + 18),                     # thin falls in a dark green-blue shaft
+}
+
+
+def room_mask(rgb, spec, cuts, used, keep_in=None):
+    """Painted fluid pixels inside the piece's polygons; never on a cut-out, never twice in one blend. `keep_in` = only inside this area."""
+    r, g, b = rgb.astype(int).transpose(2, 0, 1)
+    inside = np.zeros(rgb.shape[:2], np.uint8)
+    for poly in spec['polys']:
+        cv2.fillPoly(inside, [np.array(poly, np.int32)], 1)
+    core = cv2.erode(inside & FLUID[spec['c']](r, g, b).astype(np.uint8), np.ones((3, 3), np.uint8))
+    core[cuts | used] = 0
+    if keep_in is not None:
+        core[~keep_in] = 0
+    _, labels, stats, _ = cv2.connectedComponentsWithStats(core)
+    keep = stats[:, cv2.CC_STAT_AREA] >= 14
+    keep[0] = False
+    core = keep[labels].astype(np.float32)
+    if spec['recipe'] in ('waterfall', 'lavafall'):   # the pool ring of the drawn column fades into the painted foot
+        for poly in spec['polys']:
+            ys = [p[1] for p in poly]; xs = [p[0] for p in poly]
+            top, bottom = max(0, min(ys)), min(rgb.shape[0], max(ys))
+            y = np.arange(bottom - top); height = bottom - top
+            fade = np.clip(np.minimum((y + 1) / (.09 * height), (height - y) / (.2 * height)), 0, 1)
+            core[top:bottom, max(0, min(xs)):max(xs)] *= fade[:, None]
+    return core * cv2.GaussianBlur(core, (0, 0), 1.3)
+
+
+def front_cuts():
+    return json.loads(subprocess.run(['node', str(ROOT / 'scripts/room-cutouts.mjs')], capture_output=True, text=True, check=True, cwd=ROOT).stdout)
+
+
+# The front trees of the Zone 1 rooms (room.js ROOM_FRONT_TREES): (x, root y, height) as shares of the picture. A mask laid over the actor
+# canvas must not touch their crowns, so every banyan colour that can stand there is subtracted, with room for the sway.
+FRONT_TREES = {'th-tarang': [(.105, 1.14, .49)], 'th-lan': [(.94, 1.14, .53)], 'th-krata': [(.105, 1.13, .50)], 'th-tea': [(.125, 1.14, .49)],
+               'th-canteen': [(.405, 1.18, .62), (1.03, 1.2, .52)]}
+TREE_ART = ('img/theme-v4/town-tree-red-th-v1.webp', 'img/theme-v4/town-tree-th-v1.webp', 'img/theme-v4/town-tree-snow-th-v1.webp',
+            'img/map-zone1/v7r/sprites/pilot-red-tree-00.webp')
+
+
+def tree_union(sid, shape):
+    H, W = shape
+    out = Image.new('L', (W, H), 0)
+    for x, y, height in FRONT_TREES.get(sid, []):
+        for art in TREE_ART:
+            sprite = Image.open(ROOT / art).convert('RGBA')
+            th = round(height * H); tw = round(th * sprite.width / sprite.height)
+            alpha = sprite.resize((tw, th)).getchannel('A').point(lambda v: 255 if v > 24 else 0)
+            out.paste(255, (round(x * W - tw / 2), round(y * H - th)), alpha)
+    return cv2.dilate((np.asarray(out) > 0).astype(np.uint8), np.ones((25, 25), np.uint8)) > 0
+
+
+def cut_union(files, shape):
+    union = np.zeros(shape, np.uint8)
+    for f in files:
+        im = Image.open(ROOT / f)
+        if (im.height, im.width) == shape and 'A' in im.getbands():
+            union |= (np.asarray(im.getchannel('A')) > 24).astype(np.uint8)
+    return cv2.dilate(union, np.ones((3, 3), np.uint8)) > 0
+
+
+def build_rooms(review=None, only=None):
+    from scene_fx_rooms import SCENES as ROOMS
+    (OUT / 'masks').mkdir(parents=True, exist_ok=True); (OUT / 'scenes').mkdir(exist_ok=True)
+    cuts_of = front_cuts()
+    index = {}
+    for src, scene in {**PILOT, **ROOMS}.items():
+        pilot = src in PILOT
+        sid = scene['id']
+        keys = [src] + (['img/rooms-wide/th-krata-v2.webp'] if sid == 'th-krata' else [])
+        for key in keys:
+            index[key] = sid
+        if only and sid not in only:
+            continue
+        rgb = np.asarray(Image.open(ROOT / src).convert('RGB'))
+        h, w = rgb.shape[:2]
+        alternate = None
+        if sid == 'th-krata':
+            alternate = np.asarray(Image.open(ROOT / 'img/rooms-wide/th-krata-v2.webp').convert('RGB'))
+            assert alternate.shape == rgb.shape
+        cuts = cut_union([f for key in keys for f in cuts_of.get(key, {}).get('layers', [])], (h, w))
+        front = cut_union([f for key in keys for f in cuts_of.get(key, {}).get('front', [])], (h, w))
+        # Zone 1 rooms paint their front piece (rails AND the gorge behind them) on the actor canvas: fluid there has to lie above that canvas.
+        # Nobody is ever drawn in front of that piece where the gorge is, so the layer covers only painted lava.
+        painted_front = sid.startswith(('th-',))
+        inner = cv2.erode(front.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+        trees = tree_union(sid, (h, w)) if painted_front else None
+        used = {}
+        for old in (OUT / 'masks').glob(f'{sid}--*.webp'):
+            old.unlink()
+        pieces, areas = [], []
+        empty = []
+        overlay = rgb.copy() if review else None
+        for spec in scene['pieces']:
+            blend = SHEET[spec['recipe']]['blend']
+            if not pilot and (spec['recipe'] == 'water' or (spec['recipe'] == 'lava' and spec['c'] in ('dim', 'glow'))):
+                blend = 'hard-light'   # pale rivers and dim crevices swallow an overlay
+            taken = used.setdefault(blend, np.zeros((h, w), bool))
+            over = False
+            if pilot:
+                m = pilot_mask(rgb, sid, spec, alternate)
+            else:
+                # Zones 2-4 reveal their front piece (actor pixels are erased over it, the backdrop shows), and that piece holds the whole gorge:
+                # the colour key alone keeps its rails and snow still.
+                m = room_mask(rgb, spec, cuts | front if painted_front else cuts, taken)
+                if painted_front and spec['kind'] == 'tile':
+                    above = room_mask(rgb, spec, cuts | trees, taken, inner)
+                    if (above > .5).sum() > (m > .5).sum():
+                        m, over = above, True
+            area = int((m > .5).sum())
+            ys, xs = np.nonzero(m > .02)
+            areas.append((spec['id'], area))
+            if area < 40:
+                empty.append(f'{sid}/{spec["id"]}: only {area} px')
+                continue
+            x0, y0 = int(xs.min()), int(ys.min())
+            rect = [x0, y0, int(xs.max()) + 1 - x0, int(ys.max()) + 1 - y0]
+            mid = f"{sid}--{spec['id']}"
+            crop = save_mask(m, rect, mid)
+            taken[y0:y0 + rect[3], x0:x0 + rect[2]] |= crop > 0
+            r = SHEET[spec['recipe']]
+            piece = dict(id=mid, kind=spec['kind'], rect=rect, mask=mid, **frame_fields(r, spec))
+            if spec['kind'] == 'tile':
+                piece['tile'] = spec['tile']
+                # Picture pixels / second. Distant ripples move towards the bend.
+                if pilot:
+                    piece['drift'] = ([4, 3] if r['group'] == 'lava' else
+                                      [-14, 7] if spec['id'] in ('behind-posts', 'right-channel') else [17, 7])
+                else:
+                    piece['drift'] = spec['drift']
+                # Pale painted rivers swallow an overlay: hard light keeps the drawn ripples visible.
+                if r['group'] == 'ice':
+                    piece['blend'] = 'hard-light'
+                elif not pilot and blend == 'hard-light':
+                    piece.update(blend=blend, opacity=min(piece['opacity'], .72))
+            if over:
+                piece['over'] = True
+            if r['group'] == 'waterfall':
+                piece['opacity'] = round(min(.9, piece['opacity'] * 1.35), 2)
+            pieces.append(piece)
+            if overlay is not None:
+                a = np.zeros((h, w), bool); a[y0:y0 + rect[3], x0:x0 + rect[2]] = crop > 60
+                tint = np.array([0, 255, 255] if r['group'].startswith('lava') else [255, 0, 255])
+                overlay[a] = (overlay[a] * .25 + tint * .75).astype(np.uint8)
+                cv2.rectangle(overlay, (x0, y0), (x0 + rect[2], y0 + rect[3]), (255, 255, 0), 1)
+                cv2.putText(overlay, spec['id'], (x0, max(10, y0 - 3)), cv2.FONT_HERSHEY_SIMPLEX, .45, (255, 255, 255), 1)
+        record = dict(id=sid, size=[w, h], outdoor=scene['outdoor'], pieces=pieces, preclip=True)
+        data = dict(schemaVersion=1, sheetsDir=SHEETS, masksDir='img/scene-fx/masks/', scenes={key: record for key in keys})
+        (OUT / 'scenes' / f'{sid}.json').write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')))
+        if overlay is not None:
+            Path(review).mkdir(parents=True, exist_ok=True)
+            Image.fromarray(overlay).save(Path(review) / f'{sid}.jpg', quality=88)
+        print(sid, len(pieces), areas)
+        if empty:
+            print('  EMPTY', empty)
+    body = ''.join(f"  '{k}':'{v}',\n" for k, v in index.items())
+    (ROOT / 'src/scene-fx-index.js').write_text('// Generated by scripts/build-scene-fx.py rooms - which pictures have a data file in img/scene-fx/scenes/.\n'
+                                                f'export const SCENE_FX_SCENES = Object.freeze({{\n{body}}});\n')
+
+
 if __name__ == '__main__':
-    cmd = sys.argv[1] if len(sys.argv) > 1 else 'build'
-    build(sys.argv[2] if cmd in ('review', 'pilot') and len(sys.argv) > 2 else None, cmd == 'pilot')
+    args = sys.argv[1:]
+    cmd = args[0] if args else 'build'
+    only = None
+    if '--only' in args:
+        i = args.index('--only'); only = set(args[i + 1].split(',')); del args[i:i + 2]
+    out = args[1] if len(args) > 1 else None
+    if cmd in ('rooms', 'pilot'):
+        sys.path.insert(0, str(ROOT / 'scripts'))
+        build_rooms(out, only)
+    else:
+        build(out if cmd == 'review' else None)

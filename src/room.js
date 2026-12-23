@@ -871,7 +871,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
           backdropImage = bg;
           backdropEpoch = epoch;
         }
-        roomFx.update(box, t, { bg, backdrop, paused:locked, gamePaused:g.paused });
+        roomFx.update(box, t, { bg, backdrop, actors:cv, paused:locked, gamePaused:g.paused });
         const weather = roomFx.surface();
         const layerChanged = weather !== weatherLayer;
         if (layerChanged) {

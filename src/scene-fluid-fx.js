@@ -1,10 +1,13 @@
 import {gpuLossEpoch} from './gpu-budget.js';
+import {SCENE_FX_SCENES} from './scene-fx-index.js';
 // SCENE-FX: the painted lava / waterfall / pond / torch frames played over the battle + interrogation backdrops.
 //
 // Same rule as the town map (town-fluid-fx.js): code only places, clips, blends and plays frames that were DRAWN (img/map-zone1/v5-fx/sheets, Codex);
 // it never recolours or filters them.
 //  * Layout = img/scene-fx/scene-fx-layout.json (scripts/build-scene-fx.py), in the px of the backdrop picture. One entry per backdrop file; a
 //    backdrop with no entry (or a piece whose sheet is missing) simply gets no motion.
+//  * FX1 + FX2: rooms and arenas have one data file each (img/scene-fx/scenes/<id>.json, listed in scene-fx-index.js), fetched only when that
+//    picture is opened. On by default, `?scenefx=0` switches them off.
 //  * Each piece is clipped by its own coverage mask (cut from the painted pixels: lava / fall / pond colour only, never the rock beside it).
 //  * Frames are cross-faded in time (N -> N+1 and the last back to the first) with premultiplied 'lighter' adds weighted (1-m, m): a true linear mix
 //    of two DRAWN frames, so nothing jumps.
@@ -18,7 +21,7 @@ const mod = (n, d) => ((n % d) + d) % d;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 export const SCENE_FX = Object.freeze({
   dir: 'img/scene-fx/', layout: 'img/scene-fx/scene-fx-layout.json',
-  pilot: 'img/scene-fx/scene-fx-pilot.json', maxLayerPx: 1100, rescale: .08, retryMs: 8000,
+  scenes: 'img/scene-fx/scenes/', maxLayerPx: 1100, rescale: .08, retryMs: 8000,
 });
 
 // ------------------------------------------------------------------------------------------------ pure helpers (unit tested)
@@ -60,14 +63,20 @@ export function scenePieceRect(piece, box, size) {
 }
 
 // ------------------------------------------------------------------------------------------------ loading
-export function sceneFxPilot() {
+export function sceneFxOn() {
   const search = globalThis.location?.search;
-  return !!search && new URLSearchParams(search).get('scenefx') === '1';
+  return !search || new URLSearchParams(search).get('scenefx') !== '0';
 }
-const baseLayout = {}, pilotLayout = {};
-/** Fetch the layout once. Resolves null (no motion) when it is missing or broken. */
+/** The data file of the moving water / lava of a room or arena picture, or null (none drawn for it, or switched off). */
+export function sceneFxFile(url) {
+  const id = SCENE_FX_SCENES[sceneFxKey(url)];
+  return id && sceneFxOn() ? SCENE_FX.scenes + id + '.json' : null;
+}
+const layouts = new Map();   // url -> { promise, value }
+const cacheOf = url => { let c = layouts.get(url); if (!c) layouts.set(url, c = {}); return c; };
+/** Fetch a layout once. Resolves null (no motion) when it is missing or broken. */
 export function loadSceneFxLayout(url = SCENE_FX.layout) {
-  const cache = url === SCENE_FX.pilot ? pilotLayout : baseLayout;
+  const cache = cacheOf(url);
   if (!cache.promise) {
     cache.promise = (typeof fetch === 'function' ? fetch(url) : Promise.reject(new Error('no fetch')))
       .then(r => { if (!r.ok) throw new Error('scene-fx layout ' + r.status); return r.json(); })
@@ -75,8 +84,8 @@ export function loadSceneFxLayout(url = SCENE_FX.layout) {
   }
   return cache.promise;
 }
-export const sceneFxLayoutNow = (url) => (url === SCENE_FX.pilot ? pilotLayout : baseLayout).value ?? null;
-export function setSceneFxLayoutForTest(value) { baseLayout.value = value; baseLayout.promise = value ? Promise.resolve(value) : null; }
+export const sceneFxLayoutNow = (url) => cacheOf(url).value ?? null;
+export function setSceneFxLayoutForTest(value) { const c = cacheOf(SCENE_FX.layout); c.value = value; c.promise = value ? Promise.resolve(value) : null; }
 
 function loadImage(url) {
   return new Promise((resolve, reject) => {
@@ -227,7 +236,7 @@ export function createSceneFluid(scene, layout, background) {
         const ctx = groups(sp.blend); if (!ctx) continue;
         ctx.save();
         mixInto(ctx, sceneFxFrame(sp.frames, sp.fps, sec * 1000),
-          i => ctx.drawImage(pc.frames[i], sp.rect[0], sp.rect[1]), sp.opacity);
+          i => ctx.drawImage(pc.frames[i], ...sp.rect), sp.opacity);
         ctx.restore(); n++; composites++; continue;
       }
       if (!scene.preclip) {
@@ -259,7 +268,9 @@ export function createSceneFluid(scene, layout, background) {
       if (present) { present(pc, dx, dy, dw, dh); n++; composites++; continue; }
       blend = sp.blend === 'normal' ? 'normal' : sp.blend; opacity = sp.opacity;
       const ctx = groups(blend); if (!ctx) continue;
-      ctx.save(); ctx.globalAlpha = opacity; ctx.imageSmoothingQuality = 'low'; ctx.drawImage(pc.layer, 0, 0, pc.lw, pc.lh, dx, dy, dw, dh); ctx.restore();
+      ctx.save(); ctx.globalAlpha = opacity; ctx.imageSmoothingQuality = 'low';
+      // a native ground is measured in picture px: a repeating surface goes to its own rect, like the direct columns
+      ctx.drawImage(pc.layer, 0, 0, pc.lw, pc.lh, ...(nativeGround ? sp.rect : [dx, dy, dw, dh])); ctx.restore();
       n++; composites++;
     }
     drawn = n; return n;
