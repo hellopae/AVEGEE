@@ -21,7 +21,9 @@ import {LossWeakMap,registerGpuLossReset} from './gpu-budget.js';
 export const SUN = { kx:.42, ky:.3 };
 const SINK = .08;                      // fraction of sprite height the shadow root sits above the lowest visible pixel
 const FIELD_RES = .25;                 // shadow-field pixels per world unit
-const SHADE_ALPHA = .58;               // how much darker an actor gets inside a shadow
+// The cyberhell paving is already dark. Keep faces readable in the
+// actor layer without weakening the shadows cast on the ground.
+const SHADE_ALPHA = { th:.58, asia:.58, west:.58, cyberhell:.08 };
 const SHADE_RGB = '16,8,34';
 const GROUND = { tight:'rgba(14,8,26,.20)', soft:'rgba(14,8,26,.15)' };
 
@@ -439,7 +441,7 @@ export function withTownShade(ctx, x, y, h, draw) {
   p.globalAlpha = 1; p.clearRect(0, 0, layer.width, layer.height); p.imageSmoothingEnabled = true;
   p.setTransform(sc, 0, 0, sc, -left * sc, -top * sc);
   const r = draw(p);
-  p.setTransform(1, 0, 0, 1, 0, 0); p.globalCompositeOperation = 'source-atop'; p.globalAlpha = SHADE_ALPHA;
+  p.setTransform(1, 0, 0, 1, 0, 0); p.globalCompositeOperation = 'source-atop'; p.globalAlpha = SHADE_ALPHA[activeTownZone()] ?? .58;
   p.drawImage(fieldTint, left * FIELD_RES, top * FIELD_RES, bw * FIELD_RES, bh * FIELD_RES, 0, 0, pw, ph);
   p.globalCompositeOperation = 'source-over'; p.globalAlpha = 1;
   ctx.save(); ctx.imageSmoothingEnabled = true; ctx.drawImage(layer, 0, 0, pw, ph, left, top, bw, bh); ctx.restore();
