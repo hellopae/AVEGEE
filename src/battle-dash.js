@@ -16,7 +16,7 @@ export const ALLY_BODY_HEIGHT = Object.freeze({
 // single stop for the entire pose so the actor doesn't slide between frames.
 const ALLY_REACH = {
   th:        { guard:.493, dam:.482, taan:.523, kan:.461, boon:.463, plerng:.437, nira:.464, guide:.540 },
-  asia:      { guide:.697, guard:301/ALLY_BODY_HEIGHT['foe:boss-guanyu-asia'].attack, dam:.492, taan:.560, kan:.441, boon:.472, plerng:.491, nira:.486 },
+  asia:      { guide:.697, guard:301/ALLY_BODY_HEIGHT['foe:boss-guanyu-asia'].attack, dam:.492, taan:.560, kan:.479, boon:.472, plerng:.491, nira:.486 },
   west:      { guide:.405, guard:.583, dam:.442, taan:.481, kan:.413, boon:.421, plerng:.453, nira:.537 },
   cyberhell: { guard:.508, dam:.458, taan:.526, kan:.452, boon:.409, plerng:.445, nira:.470 },
 };
