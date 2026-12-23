@@ -138,7 +138,8 @@ import { makeFrontierWalk, removeSessionEnemy, frontierSceneLoad, standAtRoadMou
 import { t, getLang, setLang, onLangChange, applyI18n } from './i18n.js';
 import { pickText } from './boss-skills.js';   // BOSS-SKILLS   // ข้อ C ชุด 15 — ชั้นแปล TH/ENG
 import { ZONE_MAP, zoneMapRoute } from './zone-map.js';
-import { STORY, ABILITY_REWARDS, storyOf, storyTalkLines } from './story.js';
+import { STORY, ABILITY_REWARDS, storyOf } from './story.js';
+import { storySteps } from './talk-script.js';
 import { SITA, NOTICES, BREACH_ART } from './z1-events.js';
 import { YOMATHAT, PIER_TALK } from './z1-yomathat.js';
 import { HARBOR, PIER_TALK as LIAN_TALK } from './z2b-harbor.js';   // T6/4
@@ -9186,7 +9187,9 @@ function openLevelUp(lv) {
 }
 
 /** Reuses the intro's page layout for both battle interludes and victory scenes. */
-function renderStoryComic(root, story, onDone, intermission = null) {
+function renderStoryComic(root, story, onDone, intermission = null, card = null) {
+  // FB8-T2 (EV3/EV6): a comic in which anyone speaks is played as the big talk scene. `card` = one painting of such a scene, drawn here (nav from the scene).
+  if (!card && typeof playStoryTalk === 'function' && playStoryTalk(root, story, onDone, intermission)) return;
   let page = 0, done = false;
   // ภาพแทนคัตซีน 16:9 ที่ยังไม่มีไฟล์จริง (p.fallback = glyph) — สีเท่า token --muted/--gold · มีแค่ glyph ไม่มีตัวอักษร
   const placeholder = glyph => ('data:image/svg+xml,' + encodeURIComponent(
@@ -9203,13 +9206,14 @@ function renderStoryComic(root, story, onDone, intermission = null) {
     const media = playVideo
       ? `<video src="${esc(p.video)}" poster="${esc(p.poster || p.image)}" autoplay muted playsinline controls preload="auto" aria-label="${esc(p.title)}"></video>`
       : `<img src="${revisedImageUrl(p.image)}" alt="${esc(p.title)}"${p.imageFallback ? ` onerror="this.onerror=${p.fallback ? `function(){this.onerror=null;this.src='${placeholder(p.fallback)}'}` : 'null'};this.src='${p.imageFallback}'"` : p.fallback ? ` onerror="this.onerror=null;this.src='${placeholder(p.fallback)}'"` : ''}>`;   // p.imageFallback: the first picture may not be drawn yet (FB3 cut-zN-guard-freed) -> the older one, then the placeholder
-    root.innerHTML = `<div class="intro-comic" role="region" aria-label="${esc(story.title)} หน้า ${page + 1} จาก ${story.pages.length}">
+    const at = card ? card.at : page + 1, total = card ? card.total : story.pages.length;
+    root.innerHTML = `<div class="intro-comic" role="region" aria-label="${esc(story.title)} หน้า ${at} จาก ${total}">
       <div class="intro-comic-frame">${media}
-        <div class="intro-comic-head"><span>${esc(story.title)}</span><span>${page + 1} / ${story.pages.length}</span></div>
+        <div class="intro-comic-head"><span>${esc(story.title)}</span><span>${at} / ${total}</span></div>
       </div><div class="intro-comic-caption"><h2>${esc(p.title)}</h2><p style="white-space:pre-line">${p.speakerPortrait ? `<img src="${esc(revisedImageUrl(p.speakerPortrait))}" alt="" style="float:right;width:min(24%,144px);margin:0 0 8px 12px">` : ''}${esc(p.line)}</p></div>
       <div class="intro-comic-controls"><button data-story-skip>ข้ามฉาก</button>
-        <button data-story-back ${page ? '' : 'disabled'}>← ย้อนกลับ</button>
-        <button class="gold" data-story-next>${page + 1 === story.pages.length ? 'ดำเนินเรื่องต่อ' : 'หน้าถัดไป →'}</button></div></div>`;
+        <button data-story-back ${(card ? card.canBack : page) ? '' : 'disabled'}>← ย้อนกลับ</button>
+        <button class="gold" data-story-next>${(card ? card.last : page + 1 === story.pages.length) ? 'ดำเนินเรื่องต่อ' : 'หน้าถัดไป →'}</button></div></div>`;
     prepareComicImages(root);
     if (playVideo) {
       const video = root.querySelector('video');
@@ -9231,6 +9235,11 @@ function renderStoryComic(root, story, onDone, intermission = null) {
       }
       paint();
     };
+    if (card) {
+      root.querySelector('[data-story-skip]').onclick = () => { stopVideo(); card.onSkip(); };
+      root.querySelector('[data-story-back]').onclick = () => { stopVideo(); card.onBack(); };
+      root.querySelector('[data-story-next]').onclick = () => { stopVideo(); card.onNext(); };
+    }
   };
   paint();
 }
@@ -9401,37 +9410,107 @@ function showBossJusticeMapStatus() {
   return true;
 }
 
-// Use the same modal lifecycle as a comic. Map conversations can expire or close on movement, stories cannot.
-function renderStoryTalk(root, lines) {
+// The one player of a talk scene (FB8-T2): stories, notices, the questions after a verdict and other conversations all end up here as `lines`
+// (src/talk-script.js). Same modal lifecycle as a comic - map conversations expire or close on movement, these do not.
+/** lines: [{ who, text, speaker:'hero'|'npc'|'none', hero, npc, title }] or { card } for a painting.
+ *  opts: actions [{ label, act, gold, attr }] on the last line instead of "next" · extraHtml under the last line (rewards) · onEnd / onSkip ·
+ *  card(line, nav) draws a painting · between(from, to, move, drop) may take the screen between two lines (battle interlude) · mode('talk'|'card'). */
+function renderStoryTalk(root, lines, { actions = [], extraHtml = '', onEnd = () => root.close(), onSkip = null, card = null, between = null, mode = () => {} } = {}) {
   closeTalk();
   const en = getLang() === 'en';
-  root.innerHTML = `<div class="story-talk-controls">
-    <button type="button" data-story-skip>${en ? 'Skip scene' : 'ข้ามฉาก'}</button>
-    <button type="button" data-story-back>${en ? 'Back' : 'ย้อนกลับ'}</button>
-  </div>`;
-  const back = root.querySelector('[data-story-back]');
-  let index = 0;
-  const box = createTalkBox({ host:root, onTap() {
-    if (box.finish()) return;
-    if (++index === lines.length) root.close();
-    else paint();
-  } });
+  let index = 0, box = null, back = null, head = null;
+  const drop = () => { box?.destroy(); box = null; };
+  const forward = () => {
+    if (index + 1 >= lines.length) return onEnd();
+    const move = () => { index++; paint(); };
+    if (between?.(lines[index], lines[index + 1], move, drop)) return;
+    move();
+  };
+  const backward = () => { if (index) { index--; paint(); } };
+  const skip = () => {
+    if (onSkip) return onSkip();
+    if (actions.length > 1) { index = lines.length - 1; paint(); return; }     // a question is never skipped: jump to it
+    if (actions.length) return actions[0].act();
+    onEnd();
+  };
+  const mount = () => {
+    mode('talk');
+    root.innerHTML = `<p class="story-talk-title" hidden></p><div class="story-talk-controls">
+      <button type="button" data-story-skip>${en ? 'Skip scene' : 'ข้ามฉาก'}</button>
+      <button type="button" data-story-back>${en ? 'Back' : 'ย้อนกลับ'}</button>
+    </div>`;
+    back = root.querySelector('[data-story-back]'); head = root.querySelector('.story-talk-title');
+    box = createTalkBox({ host:root, onTap() {
+      if (box.finish() || (actions.length && index === lines.length - 1)) return;
+      forward();
+    } });
+    back.onclick = backward;
+    root.querySelector('[data-story-skip]').onclick = skip;
+  };
   const paint = () => {
-    const line = lines[index];
+    const line = lines[index], last = index === lines.length - 1;
+    if (line.card) { drop(); mode('card'); card(line, { canBack:index > 0, last:last && !actions.length, onNext:forward, onBack:backward, onSkip:skip }); return; }
+    if (!box) mount();
     back.disabled = index === 0;
+    if (head) { head.textContent = line.title || ''; head.hidden = !line.title; }
+    const choose = last && actions.length > 0;
     box.show({
-      ...line,
-      hero:talkPortrait('yama', battleHeroStyle(), 'normal', { profile:talkProfile }),
-      npc:talkPortrait(line.npc, g.zone, 'normal', { profile:key => line.profile || talkProfile(key) }),
-      nextLabel:t(index + 1 < lines.length ? 'talk.next' : 'talk.close'),
+      who:line.who, text:line.text, speaker:line.speaker, hero:line.hero, npc:line.npc,
+      nextLabel:t(last ? 'talk.close' : 'talk.next'), extraHtml:last ? extraHtml : '',
+      actionsHtml:choose ? actions.map((c, i) => `<button type="button" data-talk-choice="${i}"${c.gold ? ' class="gold"' : ''} ${c.attr || ''}>${esc(c.label)}</button>`).join('') : '',
     });
     box.el.querySelector('.tk-line').scrollTop = 0;
+    box.el.querySelector('.tk-next').hidden = choose;
+    if (choose) {
+      const buttons = box.actionsEl.querySelectorAll('[data-talk-choice]');
+      buttons.forEach(b => b.onclick = () => actions[Number(b.dataset.talkChoice)].act());
+      buttons[0]?.focus();
+    } else box.el.querySelector('.tk-next').focus();
   };
-  back.onclick = () => { if (index) { index--; paint(); } };
-  root.querySelector('[data-story-skip]').onclick = () => root.close();
-  root.addEventListener('close', () => box.destroy(), { once:true });
+  // 'close' of a replaced window arrives late (openDlg): only the close of THIS window takes the scene down. A battle interlude is a <div> in the battle dialog.
+  const host = root.closest?.('dialog') || root, gen = dlgGen, gone = () => {
+    if (host.open && gen === dlgGen) return;
+    host.removeEventListener?.('close', gone); drop();
+  };
+  host.addEventListener('close', gone);
   paint();
-  box.el.querySelector('.tk-next').focus();
+  return { drop };
+}
+/** What the talk scene needs to know about the game: the zone of the scene, Yama's outfit, the language. */
+const talkContext = extra => ({ zone:g.zone, heroZone:battleHeroStyle(), lang:getLang(), profile:talkProfile, ...extra });
+/** FB8-T2 (EV3/EV6): a comic story in which anyone speaks. Its paintings are still shown in full, once each, then the talk goes on over the place Yama is in.
+ *  false = nobody speaks, the comic stays as it was. */
+function playStoryTalk(root, story, onDone, intermission = null) {
+  const steps = storySteps(story, talkContext());
+  if (!steps) return false;
+  const base = root.className, own = root === dlg;
+  let finished = false;
+  let talk = null;
+  const finish = () => { if (finished) return; finished = true; hosts.forEach(h => h.removeEventListener?.('close', stop)); stop(); talk?.drop(); onDone(); };
+  const stop = () => root.querySelector('video')?.pause?.();
+  const hosts = new Set([root, root.closest?.('dialog')].filter(Boolean));
+  if (typeof keepRoadBehind === 'function') keepRoadBehind();
+  talk = renderStoryTalk(root, steps, {
+    onEnd:finish,
+    mode:kind => { root.className = kind === 'card' ? base : own ? 'story-talk' : `${base} story-talk`.trim(); },
+    card:(line, nav) => {
+      const page = story.pages[line.card.index];
+      renderStoryComic(root, { ...story, pages:[{ ...page, line:line.card.rows.join('\n') }] }, finish, null,
+        { at:line.card.index + 1, total:story.pages.length, ...nav });
+    },
+    // the battle's own animation between page 3 and page 4 of a finale: once, and never again after going back
+    between:(from, to, move, drop) => {
+      if (!intermission || !(from.page < intermission.after && to.page >= intermission.after)) return false;
+      const { play } = intermission;
+      intermission = null;
+      drop();
+      play(() => { root.className = `${base} story-talk`.trim(); move(); });
+      return true;
+    },
+  });
+  // Battle interludes are a plain <div> inside the battle <dialog>: 'close' never fires on the overlay, so the host dialog is watched as well.
+  hosts.forEach(h => h.addEventListener?.('close', stop, { once:true }));
+  return true;
 }
 
 function showPendingStory(fromTrial = false) {
@@ -9451,18 +9530,16 @@ function showPendingStory(fromTrial = false) {
   };
   const comic = pending.stage === 'comic' ? storyOf(pending.key) : null;
   if (comic) {
-    const lines = storyTalkLines(comic);
     const classes = ['intro-comic-dialog'];
     if (comic.compact) classes.push('compact-story-portrait');
     if (comic.borderGate) classes.push('border-gate-backdrop');
     if (typeof keepRoadBehind === 'function') keepRoadBehind();
     pauseForDlg();
-    const cls = lines ? 'story-talk' : classes.join(' ');
+    const cls = classes.join(' ');
     if (fromTrial && dlg.open) dlg.className = cls;
     else openDlg(cls);
     if (Object.values(Z4G_KEYS.restored).includes(pending.key)) sfx('restore');
-    if (lines) renderStoryTalk(dlg, lines);
-    else renderStoryComic(dlg, comic, () => dlg.close());
+    renderStoryComic(dlg, comic, () => dlg.close());
     speakStoryVerdict(pending.verdictVoice);
     closed(() => {
       g.completeStory();

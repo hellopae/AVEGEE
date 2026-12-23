@@ -1747,6 +1747,11 @@ dialog.frontier-map-dialog>.modal-corner-close{display:none!important}
 dialog.story-talk[open]{inset:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;
   padding:0;border:0;border-radius:0;overflow:hidden;background:transparent;box-shadow:none}
 dialog.story-talk::backdrop{background:rgba(10,4,6,.32)}
+.story-talk-title{position:absolute;z-index:31;margin:0;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));max-width:min(46vw,520px);
+  padding:5px 10px;font-family:var(--font-display);font-size:clamp(13px,1.9vh,18px);line-height:1.35;color:var(--gold);background:rgba(12,6,9,.86);border:1px solid #8a6a36;border-radius:var(--radius-sm)}
+.story-talk-title[hidden]{display:none}
+.story-talk-controls{z-index:31}
+.story-battle-overlay.story-talk{display:block;padding:0;overflow:hidden;background:rgba(10,4,6,.42)}
 .story-talk-controls{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;gap:8px}
 .story-talk .tk-box{max-height:46vh}
 @media(max-width:820px),(max-aspect-ratio:4/3){

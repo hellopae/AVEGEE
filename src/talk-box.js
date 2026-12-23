@@ -69,7 +69,7 @@ const prefersReduced = () => typeof matchMedia === 'function' && matchMedia('(pr
 
 /**
  * กล่องคุย 1 ใบ (สร้างตอนเปิดคุย · ทิ้งตอนปิด)
- * view = { who, text, speaker:'npc'|'hero', hero:{url,kind}|null, npc:{url,kind}|null, nextLabel, actionsHtml, extraHtml? }
+ * view = { who, text, speaker:'npc'|'hero'|'none', hero:{url,kind}|null, npc:{url,kind}|null, nextLabel, actionsHtml, extraHtml? }
  * handlers = { onTap() } — แตะกล่อง/ปุ่มถัดไป · ปุ่มเควสต์ (data-quest-owner) ไม่นับเป็นการแตะ ui.js ผูกเอง
  */
 export function createTalkBox({ doc = globalThis.document, host = doc?.body, onTap = () => {} } = {}) {
@@ -136,7 +136,7 @@ export function createTalkBox({ doc = globalThis.document, host = doc?.body, onT
     get actionsEl() { return actions; },
     show(view) {
       if (destroyed) return api;
-      root.dataset.speaker = view.speaker === 'hero' ? 'hero' : 'npc';
+      root.dataset.speaker = view.speaker === 'hero' || view.speaker === 'none' ? view.speaker : 'npc';     // 'none' = narration: both dim
       setFig('hero', view.hero); setFig('npc', view.npc);
       const who = speakerName(view.who);
       nameEl.textContent = who;
