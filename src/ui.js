@@ -73,6 +73,7 @@ import { wideStationRoom } from './room-art-assets.js?v=minigame-review-20261011
 import { isYamaSwordAttack, mountBattleSword, mountBattleSwordIdle, swordImage, swordSheet, SWORD_FRAME_MS, SWORD_DURATION_MS } from './yama-sword.js?v=20261009-f2-merge-f3-f4-sala-books-mirror-art-book-art-oriverse-25d-g1-g3b';
 import { themeBackground } from './theme-assets.js';
 import { battleBackground, COLOSSEUM_BACKGROUND } from './battle-background.js';
+import { roadBattlePosition } from './battle-floor.js';
 import { sentenceColor, sentenceColorGuide } from './sentence-colors.js';   // FB3-T9: the guide card is the same as MN1 box 5, so the handbook leaves it out (the trial's own help list still has it)
 import { authorityPunishmentCutscene } from './narrative-cutscenes.js';
 import { sentencingChapters, clockGuide, firstTrialLesson, firstInterrogationLesson } from './sentencing-guide.js';
@@ -2998,7 +2999,7 @@ function arena(title, foe, hp, act, closable, fx, helper, controls = '', squad =
   const foeSrc = beatenSoul && !foeHasDrawnKo(foeBase, hp?.zone || g.zone, foeIsControlled(hp?.foes?.[0])) && soulPoseForScare(beatenSoul, foeBase) || foeBase;   // FA2: a drawn KO is the surrender - the standing picture stays under it
   const bossFallback = artUrl(MOB.kinds[0].img);
   // ข้อ K คุณเป้เจอ 25 ก.ย. 2569 — ฉากต่อสู้สำรอง (ไม่มี bg เฉพาะทาง) ใช้ Turn-Base ตามโซนแล้ว
-  const bg = hp ? battleBackground(g.zone, hp, g.player) : artUrl('BG-Turn-Base', 'webp');
+  const bg = hp ? battleBackground(g.zone, hp, g.player, g.zoneTravel?.active?.route) : artUrl('BG-Turn-Base', 'webp');
   // ข้อ E คุณเป้เจอ 25 ก.ย. 2569 — ยักษ์ทวารบาลเคย "อยู่ในทีม" จริง (อยู่ท้ายแถว squad มาตั้งแต่ข้อ C
   // ชุดที่ 10) แต่แถว .battle-squad เป็น column-reverse ซ้อนขึ้นจากล่าง ที่ขนาดภาพเดิม (clamp สูงสุด 165px)
   // พอมี 3 คน (ยมทูต 2 + ยักษ์) ตัวที่ 3 ถูกดันสูงจน y ติดลบ (ทดสอบจริงด้วย Playwright:
@@ -3011,7 +3012,9 @@ function arena(title, foe, hp, act, closable, fx, helper, controls = '', squad =
   // ลงให้พอ 3 คนไม่ล้น แล้วให้ยักษ์ตัวใหญ่กว่ายมทูตสองคนนั้นนิดหน่อยตามที่ขอ (ดู .battle-squad .guard
   // ใน command-wheel.css)
   // The right half of the gate scene contains the arena, clear of Lucifer and his balcony.
-  const arenaCrop = bg === COLOSSEUM_BACKGROUND ? ';background-size:210% 210%;background-position:right 51%' : '';
+  const roadPosition = roadBattlePosition(bg);
+  const arenaCrop = bg === COLOSSEUM_BACKGROUND ? ';background-size:210% 210%;background-position:right 51%' :
+    roadPosition ? `;background-position:${roadPosition}` : '';
   // M1: in a fight the background + sprites live in .cam-world (the only thing the camera zooms); HUD / menus stay outside it
   return `<div class="arena${hp ? ' combat-arena battle9-arena' : ''}${hp?.sceneBiome === 'water-cave' ? ' water-cave' : ''}${g.isFinalBattle(hp) || squad.length > 3 ? ' final-team' : ''}"${hp ? '' : ` style="background-image:url('${esc(bg)}')"`}>
     <span class="corner-tick tl"></span><span class="corner-tick tr"></span>
@@ -3021,7 +3024,7 @@ function arena(title, foe, hp, act, closable, fx, helper, controls = '', squad =
     <button class="icon-settings-mini" data-arena-settings title="ตั้งค่า"
       style="right:${closable ? '50px' : '8px'}"><img src="img/ui/icon-setting2.webp?v=dr1b1-icons" alt=""></button>
     <div class="ttl">${esc(title)}</div>
-    ${hp ? `<div class="cam-world" style="background-image:url('${esc(bg)}')${arenaCrop}">` : ''}
+    ${hp ? `<div class="cam-world"${roadPosition ? ' data-road-battle' : ''} style="background-image:url('${esc(bg)}')${arenaCrop}">` : ''}
     ${helper && !squad.length ? `<div class="fig helper${act && act.lunge === 'you' && helper.lunge !== false ? ' lunge' : ''}">
       <img src="${revisedImageUrl(crewArt(helper))}" class="${teamFaceClass(crewArt(helper))}" alt=""
            onerror="this.onerror=null;this.src='${crewArt(helper, '-profile') || crewArt(helper)}'">
@@ -5734,7 +5737,12 @@ function openBattle(after) {
       const overlay = document.createElement('div');
       overlay.className = 'story-battle-overlay'; dlg.replaceChildren(overlay);
       // FB8-T2: a talk scene inside a fight stands on the fight's own ground
-      if (typeof battleBackground === 'function') overlay.style?.setProperty('--battle-bg', `url('${battleBackground(g.zone, b, g.player)}')`);
+      if (typeof battleBackground === 'function') {
+        const bg = battleBackground(g.zone, b, g.player, g.zoneTravel?.active?.route);
+        overlay.style?.setProperty('--battle-bg', `url('${bg}')`);
+        const position = roadBattlePosition(bg);
+        if (position) overlay.style?.setProperty('background-position', position);
+      }
       // EV15: keep the same five-page comic and hold enemy turns while the arena takes over.
       const charge = key === 'th' && b.finaleMove === 'flameCharge';
       const intermission = charge && !b.flameHit ? { after:3, play(resume) {
@@ -9431,7 +9439,9 @@ function openBattleReward() {
   const model = rewardView(r), totals = [], rows = [];
   const profile = r.victoryProfile;
   // FB6 BA7: a border / gate reward carried the old painting of the gate - the live place takes its spot
-  const atGate = (typeof onBorderRoad === 'function' && onBorderRoad() || !!r.background && r.background === themeBackground(g.zone, 'frontier')) && !!globalThis.document?.body;
+  const roadPosition = r.background && roadBattlePosition(r.background);
+  const atGate = (typeof onBorderRoad === 'function' && onBorderRoad() && !roadPosition ||
+    !!r.background && r.background === themeBackground(g.zone, 'frontier')) && !!globalThis.document?.body;
   if (atGate) void showBattlePlace();
   if (model.coin > 0) totals.push(`<div class="reward-row"><img src="img/ui/icon-coin.webp?v=dr1b1-icons" alt=""><span><b>${esc(t('reward.coin'))}</b></span><span class="amt" aria-hidden="true" data-reward-coin>+${model.coin}</span></div>`);
   if (model.exp > 0) totals.push(`<div class="reward-row"><span class="badge">EXP</span><span><b>${esc(t('reward.exp'))}</b></span><span class="amt" aria-hidden="true" data-reward-exp>+${model.exp}</span></div>`);
@@ -9439,7 +9449,7 @@ function openBattleReward() {
   for (const id of model.weapons) rows.push(`<div class="reward-row power">${weaponImg(id)}<span><b>${esc(t(`weapon.${id}.name`))}</b><small>${esc(t('weapon.reward.hint'))}</small></span></div>`);
   for (const k of model.abilities) rows.push(`<div class="reward-row power">${ABILITY_FX[k] ? `<img src="${ABILITY_FX[k]}" alt="">` : '<span class="badge">+</span>'}<span><b>${esc(COMBAT_SKILLS[k]?.name || t('power.' + k))}</b><small>${esc(t('reward.power'))}</small></span></div>`);
   if (!r.guideZone && !rows.length) rows.push(`<div class="reward-none">${esc(t('reward.noDrop'))}</div>`);
-  modal(`${r.background && !atGate ? `<img class="reward-world-image" src="${esc(r.background)}" alt="${esc(t('reward.background'))}">` : ''}<section class="reward-world-panel">
+  modal(`${r.background && !atGate ? `<img class="reward-world-image" src="${esc(r.background)}"${roadPosition ? ` style="object-position:${roadPosition}"` : ''} alt="${esc(t('reward.background'))}">` : ''}<section class="reward-world-panel">
     <header class="reward-heading"><img class="reward-glow" src="img/ui/result-glow-v1.webp?v=dr1b1-icons" alt="" aria-hidden="true" onerror="this.remove()"><div class="reward-title"><img class="reward-banner" src="img/ui/result-banner-v1.webp?v=dr1b1-icons" alt="" aria-hidden="true" onerror="this.remove()"><h2>${esc(r.title || t('reward.title'))}</h2></div>
     ${profile ? `<img class="reward-victory-profile" src="${esc(profile.art)}" alt="${esc(r.who || '')}"><p class="reward-description">${esc(getLang() === 'en' ? profile.en : profile.th)}</p>` : `<p class="reward-who">${esc(r.who || '')}</p>`}${r.description ? `<p class="reward-description">${esc(r.description)}</p>` : ''}</header>
     <div class="reward-content"><section class="reward-totals"><h3>${esc(t('reward.summary'))}</h3><div class="reward-list">${totals.join('') || `<p class="reward-none">${esc(t('reward.noGain'))}</p>`}</div></section>

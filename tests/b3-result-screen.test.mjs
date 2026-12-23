@@ -4,6 +4,8 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {rewardView,startRewardCount,selectedLivingFoeId,battleStatuses,specialMoveKey} from '../src/battle-result.js';
 import {createGame} from '../src/game.js';
+import {roadBattlePosition} from '../src/battle-floor.js';
+import {themeBackground} from '../src/theme-assets.js';
 import {win} from './final-event-helpers.mjs';
 import {COMBAT_SKILLS} from '../src/combat-skills.js';
 globalThis.Image ??= class {};
@@ -72,6 +74,17 @@ function rewardHarness(g,{reduced=false}={}) {
   return {ctx,c,dlg,get html(){return html;},get changes(){return changes;},get closes(){return closes;},node:name=>elements.get('[data-reward-'+name+']'),
     open:()=>ctx.openBattleReward(),oldCloseEvent:()=>[...events].forEach(fn=>fn())};
 }
+test('BG1 the reward dialog keeps the battle painting and its crop even on an active road',()=>{
+  for (const [zone,id] of [['asia',23],['west',34]]) {
+    const background=`img/frontier-route/battle-border-${id}-v1.webp`;
+    const h=rewardHarness({zone,pendingReward:{background,coin:5,exp:0,items:[],abilities:[]}});
+    Object.assign(h.ctx,{document:{body:{}},onBorderRoad:()=>true,roadBattlePosition,themeBackground,
+      showBattlePlace:()=>assert.fail('live route would replace the battle painting')});
+    h.open();
+    assert.ok(h.html.includes(`class="reward-world-image" src="${background}"`));
+    assert.ok(h.html.includes('object-position:'+roadBattlePosition(background)));
+  }
+});
 test('B3 real paid mob receipt: opening, skipping, repeated clicking and closing never grant again',()=>{
   const g=createGame();g.mobs.push({id:999,kind:0});g.startMobBattle(0);win(g);g.endBattle();assert.ok(g.pendingReward);
   const before=JSON.stringify([g.coin,g.exp,g.inventory,g.weapons]),receipt=g.pendingReward;const h=rewardHarness(g);h.open();

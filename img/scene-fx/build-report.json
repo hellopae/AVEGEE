@@ -488,6 +488,178 @@
    }
   ]
  },
+ "img/frontier-route/battle-border-23-v1.webp": {
+  "id": "battle-border-23",
+  "size": [
+   1672,
+   941
+  ],
+  "outdoor": true,
+  "pieces": [
+   {
+    "id": "fall-left",
+    "kind": "rect",
+    "pred": "fall",
+    "area": 634,
+    "box": [
+     456,
+     223,
+     486,
+     303
+    ],
+    "rect": [
+     460,
+     223,
+     26,
+     80
+    ],
+    "kept": true
+   },
+   {
+    "id": "fall-main",
+    "kind": "rect",
+    "pred": "fall",
+    "area": 8271,
+    "box": [
+     476,
+     225,
+     566,
+     425
+    ],
+    "rect": [
+     476,
+     225,
+     90,
+     200
+    ],
+    "kept": true
+   },
+   {
+    "id": "brazier",
+    "kind": "pulse",
+    "pred": "flame",
+    "area": 1329,
+    "box": [
+     1590,
+     281,
+     1664,
+     343
+    ],
+    "rect": [
+     1595,
+     282,
+     69,
+     62
+    ],
+    "kept": true
+   }
+  ]
+ },
+ "img/frontier-route/battle-border-34-v1.webp": {
+  "id": "battle-border-34",
+  "size": [
+   1672,
+   941
+  ],
+  "outdoor": true,
+  "pieces": [
+   {
+    "id": "fall-main",
+    "kind": "rect",
+    "pred": "fall",
+    "area": 15616,
+    "box": [
+     393,
+     179,
+     518,
+     419
+    ],
+    "rect": [
+     396,
+     180,
+     122,
+     239
+    ],
+    "kept": true
+   },
+   {
+    "id": "lavafall-a",
+    "kind": "rect",
+    "pred": "hotY",
+    "area": 5079,
+    "box": [
+     1116,
+     277,
+     1169,
+     433
+    ],
+    "rect": [
+     1116,
+     277,
+     53,
+     156
+    ],
+    "kept": true
+   },
+   {
+    "id": "lavafall-b",
+    "kind": "rect",
+    "pred": "hotY",
+    "area": 5267,
+    "box": [
+     1258,
+     268,
+     1317,
+     408
+    ],
+    "rect": [
+     1258,
+     268,
+     59,
+     140
+    ],
+    "kept": true
+   },
+   {
+    "id": "lavafall-c",
+    "kind": "rect",
+    "pred": "hotY",
+    "area": 931,
+    "box": [
+     1352,
+     357,
+     1387,
+     419
+    ],
+    "rect": [
+     1352,
+     357,
+     33,
+     62
+    ],
+    "kept": true
+   },
+   {
+    "id": "brazier",
+    "kind": "pulse",
+    "pred": "flame",
+    "area": 1914,
+    "box": [
+     77,
+     241,
+     180,
+     342
+    ],
+    "rect": [
+     81,
+     273,
+     89,
+     70
+    ],
+    "kept": true
+   }
+  ]
+ },
  "img/frontier-route/battle-cave-v1.webp": {
   "id": "battle-cave",
   "size": [

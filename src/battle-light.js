@@ -57,7 +57,7 @@ function ambient(fire, steady, key, w, h) {
   const art = BATTLE_FLOORS[key], crop = art.crop;
   const cover = Math.max(w/art.w, h/art.h);
   const sx = crop ? w*crop.size/art.w : cover, sy = crop ? h*crop.size/art.h : cover;
-  const left = (w-sx*art.w)*(crop ? 1 : .5), top = (h-sy*art.h)*(crop ? crop.posY : .5);
+  const left = (w-sx*art.w)*(crop ? 1 : art.roadFocusX ?? .5), top = (h-sy*art.h)*(crop ? crop.posY : .5);
   function layer(canvas) {
     if (!canvas) return;
     const c = surface(canvas,w,h);
