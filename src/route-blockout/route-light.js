@@ -87,14 +87,99 @@ const thai={
     [1075,903,128,36],[1516,897,154,47]]
 };
 
-const styles={'asia:west':west,'th:asia':thai};
+// B34b survey, in the same world coordinates as the two earlier borders.
+// Keep separate flame and foot heights even on the tightly paired stair
+// lamps. Only sources with a real foot on the route cast a ground shadow.
+const cyberhell={
+  entryShade:.38,entryColor:'13,36,88',veil:'rgba(3,7,34,.70)',
+  panCache:true,softBeam:true,casts:f=>f.base!==f.y,followers:true,
+  colors:{...asiaLight.colors,fire:'255,121,0',lamp:'255,138,12',window:'255,129,17',gate:'255,151,18',
+    frost:ZONE_STYLE.west.light,crystal:'160,49,255',ice:'0,195,255',lava:'255,60,4'},
+  strength:{...asiaLight.strength,fire:.84,lamp:.70,window:.49,gate:.48,
+    frost:.54,crystal:.72,ice:.59,lava:.68,sky:.15},
+  opening:{...west.opening,fire:.63,lamp:.67,window:.64,gate:.61,
+    frost:.82,crystal:.83,ice:.86,lava:.91,sky:.46},
+  fixtures:{
+    fire:[
+      [154,145,30,170],[202,138,30,163],[114,145,32,181],[238,134,35,168],[116,176.5,43,213],
+      [294,140,52,197],[234,214.5,45,244],[362,191.5,37,218],[411,210.5,33,235],[433,235.5,35,265],
+      [498,257,38,280],[525,300,41,324],[460,350.5,49,381],[556,390,52,424],[774,330,41,354],
+      [819,300,36,324],[872,285,38,309],[843,376,38,400],[872,353,35,379],[973,338,42,369],
+      [843,132,36,156],[964,129.5,31,154],[969,161.5,28,188],[850,168.5,32,192],[938,181,29,205],
+      [998,180,29,204],[967,205,26,226],[1037,207,26,231],[1002,221.5,26,245],[1055,236,27,263],
+      [989,267,25,291],[1034,272,26,295],[979,284.5,29,313],[1031,291,29,321],[1077,305,43,335],
+      [1128,329,36,354],[1164,345,33,369],[1123,413.5,54,448],[1278,496,45,522],[1407,513,45,540],
+      [1349,547,43,576],[1194,547,46,578],[1132,558.5,45,594],[1016,615,42,639],[1303,575,37,600],
+      [1262,605.5,38,633],[795,617.5,41,654],[922,617.5,41,654],[814,626.5,25,649],[904,626.5,25,649],
+      [755,633,36,665],[964,632,33,658],[668,684.5,34,713],[710,706.5,39,734],[859,743.5,29,759],
+      [885,724.5,30,761],[936,720.5,40,756],[1054,761.5,44,790],[1120,783,43,818],[1165,818.5,43,850],
+      [1271,844.5,39,878],[1266,875.5,25,899],[1369,850,44,874],[1347,779.5,34,803],[1419,695,24,720],
+      [1466,702,26,731],[1484,716,31,744],[1577,738.5,31,770],[1413,756,31,789],[1422,733.5,24,757],
+      [1472,812.5,40,841],[1544,817,40,847],[1593,807,31,829],[1619,785,23,811],[1625,789,20,815]
+    ],
+    lamp:[
+      [1224,364.5,38,402],[1269,381.5,43,420],[1252,522,39,545],[1406,465,39,490],
+      [158.5,275,26,301],[175,271,22],[213,267,28,300],[262.5,282.5,27,308],[329,262,29,285],
+      [1306,303.5,23,319],[1323,302.5,21,317],[1342,290,24,311]
+    ],
+    // Windows share one pool per bay. Keep the firelight concentrated
+    // beneath the arch and let it fan out across the arena threshold.
+    window:[
+      [98,66,26],[130,93,23],[228,62,24],[240,108,21],[414,62,32],[517,79,25],
+      [242,508,29],[284,488,23],[336,486,28],[434,462,30],[196,572,33],[239,844,26],
+      [1318,271,25],[1290,284,23],[1297,307,20],[1033,668,28],
+      [726,517,24],[759,507,26],[821,500,24],[868,499,26],[896,500,21],[948,504,25],[990,518,22],
+      [716,560,24],[776,552,28],[808,544,24],[911,544,25],[943,551,25],[982,558,23],
+      [732,622,24],[769,622,24],[949,622,27],[1189,41,23],[1213,138,24],[1470,62,24],[1652,215,30]
+    ],
+    gate:[[194,269,29,305],[859,607,72,646,1]],
+    frost:[[175,132,38,163],[177,83,20]],
+    crystal:[
+      [613,39,30],[709,89,28],[319,487,29],[251,624,23],
+      [763,460,21],[860,455,24],[956,463,23],[752,594,21],[860,552,24],[964,594,21],
+      [1051,583,31],[647,635,24],[690,664,32],[754,749,25],[904,758,28],[656,759,29],
+      [829,811,35],[836,880,43],[1000,810,41],[1097,699,30],[1217,752,31],[1275,777,30],
+      [1364,755,41],[1355,900,46],[1432,659,34],[1459,610,45],[1531,610,53],
+      [1621,641,44],[1655,701,37],[1655,784,28],[1580,847,23],
+      [1178,26,39],[1395,132,46],[1434,80,52],[1463,202,45],[1572,267,50],[1642,48,53],
+      [1641,152,47],[1642,363,41],[1594,450,45]
+    ],
+    // Ice falls, the river basin and the blue columns in the brass works.
+    river:[[190,389,73],[287,374,67],[165,481,99],[299,540,59],[232,681,76],
+      [316,859,95],[462,776,96],[502,661,80],[601,580,82],[624,515,64],[686,452,56]],
+    ice:[
+      [444,120,75],[496,86,44],[610,81,59],[603,232,46],[723,655,33],[1016,586,31],
+      [956,22,47],[1091,104,53],[1143,142,31],[1115,260,77],[969,387,32],
+      [1287,163,53],[1278,235,39],[1340,277,32],[1329,406,35],[1407,410,53],
+      [1439,536,41],[1269,673,39],[1116,874,52],[1554,168,68],[1564,221,38],
+      [1525,316,32],[1597,360,40],[1578,441,40],
+      [1452,687,40,732],[1530,696,46,741],[1615,728,39,766]
+    ],
+    lava:[[1452,396,43],[1499,393,51],[1522,505,48],[1632,584,64],[1661,513,41],
+      [1338,697,57],[1317,777,33],[955,902,68],[1008,919,42],[1183,932,36],
+      [1448,927,45],[1627,907,57]],
+    sky:[[46,229,118],[316,94,132],[461,179,89],[348,300,88],[83,436,133],
+      [646,128,144],[768,205,120],[674,328,110],[651,404,87],[1010,476,82],
+      [1185,430,69],[1351,507,55],[1056,675,64],[1191,799,57],[1520,787,65]]
+  },
+  banks:[[450,129,123,44],[192,408,139,65],[277,465,142,47],[295,562,93,46],
+    [245,700,113,47],[312,864,175,50],[460,811,145,52],[536,659,115,47],
+    [605,568,105,52],[665,462,83,23],[680,292,135,43],[1111,257,77,43],
+    [1050,496,104,45],[1161,511,66,26],[1426,369,107,49],[1579,495,145,53],
+    [1329,708,66,32],[954,899,92,37],[1124,904,112,36],[1552,912,139,39]]
+};
+
+const styles={'asia:west':west,'th:asia':thai,'west:cyberhell':cyberhell};
 const palette={
   colors:{...asiaLight.colors,gold:ZONE_STYLE.th.light,frost:ZONE_STYLE.west.light},
   strength:{...asiaLight.strength,gold:.8,gate:.8,frost:.73},
+  casts:f=>!['river','ice','sky','lava'].includes(f.kind),
   gain:asiaLight.gain
 };
 
-export function routeLightProfile(id,search){
+export function routeLightProfile(id,search,masks){
+  // An atlas decode failure falls back to the pre-blockout road.
+  if(id==='west:cyberhell'&&!masks)return null;
   const params=new URLSearchParams(search);
   return params.get('blockout')==='1'&&params.get('light')!=='0'?styles[id]:null;
 }
@@ -107,16 +192,52 @@ export function routeLights(profile,view){
   return lights;
 }
 
+// B34 has dense runs of paired torches. Reuse the 20 Hz fixture field
+// while walking, with two extra texels per edge. Actor openings stay locked
+// to their feet at display rate. Rebuild immediately on a jump or zoom.
+function fixtureField(style){
+  const maps=Array.from({length:2},()=>document.createElement('canvas').getContext('2d'));
+  let frame,local;
+  return (next,shade,color,hero,heroHeight)=>{
+    const {x,y,scale,width,height,time,epoch}=next;
+    const {width:cols,height:rows}=shade.canvas;
+    const dx=width/cols,dy=height/rows;
+    if(!frame||frame.epoch!==epoch||frame.width!==width||frame.height!==height||
+       frame.scale!==scale||Math.abs(x-frame.x)>2*dx||Math.abs(y-frame.y)>2*dy||
+       time<frame.time||time-frame.time>=50||!!time!==!!frame.time){
+      frame=next;
+      for(const {canvas} of maps){
+        if(canvas.width!==cols+4)canvas.width=cols+4;
+        if(canvas.height!==rows+4)canvas.height=rows+4;
+      }
+      const m={a:scale,d:scale,e:x+2*dx,f:y+2*dy},w=width+4*dx,h=height+4*dy;
+      const lights=routeLights(style,{x:-m.e/scale,y:-m.f/scale,w:w/scale,h:h/scale});
+      local=lights.filter(style.casts);
+      paintLightMaps(maps[0],maps[1],m,w,h,lights,null,heroHeight,time,style.veil,style.gain,style);
+    }
+    for(const [i,c] of [shade,color].entries()){
+      c.resetTransform();c.globalAlpha=1;c.imageSmoothingEnabled=true;
+      c.globalCompositeOperation='copy';
+      c.drawImage(maps[i].canvas,(x-frame.x)/dx-2,(y-frame.y)/dy-2);
+      c.imageSmoothingEnabled=false;c.globalCompositeOperation='destination-out';
+      c.setTransform(scale/dx,0,0,scale/dy,x/dx,y/dy);
+    }
+    openHeroLight(shade,color,hero,heroHeight);
+    return local;
+  };
+}
+
 // One pair of small maps per mount. PF3 presents them above its depth
 // canvases. The single-canvas renderer uses the same maps directly.
 export function routeLighting(id,profile,start,reach){
-  const style={...palette,opening:profile.opening};
+  const style={...palette,...profile};
   const dusk=document.createElement('canvas'),spill=document.createElement('canvas');
   const shade=dusk.getContext('2d'),color=spill.getContext('2d');
   const {w,h}=FRONTIER_WORLD;
   const sx=start[0]*w,sy=start[1]*h,rx=w*reach+4,ry=h*reach+12;
   const heroHeight=frontierActorHeight('yama',1,id);
   const enemyHeight=frontierActorHeight('enemy',1,id);
+  const field=style.panCache?fixtureField(style):null;
   let last,local,view;
   return {
     // Daylight is baked into the entry paving. Grade the stone *below*
@@ -126,7 +247,7 @@ export function routeLighting(id,profile,start,reach){
       const dx=148*cam.scale,dy=96*cam.scale;
       if(x+dx<0||y+dy<0||x-dx>width||y-dy>height)return;
       ctx.save();
-      pool(ctx,'3,7,34',x,y,dx,dy,profile.entryShade);
+      pool(ctx,profile.entryColor??'3,7,34',x,y,dx,dy,profile.entryShade);
       ctx.restore();
     },
     begin({x,y,scale},{width,height},hero,actors,time){
@@ -134,19 +255,26 @@ export function routeLighting(id,profile,start,reach){
       if(last&&last.epoch===epoch&&last.x===x&&last.y===y&&last.scale===scale&&
         last.width===width&&last.height===height&&last.u===hero[0]&&last.v===hero[1]&&
         time>=last.time&&time-last.time<50&&!!time===!!last.time)return;
+      // Still frames (including reduced motion) use the same sampling grid
+      // before and after a GPU reset, independent of earlier camera positions.
+      // At the map edges the camera stops before the hero does.
+      const moving=field&&time&&last&&last.scale===scale&&
+        (last.x!==x||last.y!==y||last.u!==hero[0]||last.v!==hero[1]);
       last={epoch,x,y,scale,width,height,u:hero[0],v:hero[1],time};
       view={x:-x/scale,y:-y/scale,w:width/scale,h:height/scale};
-      const lights=routeLights(profile,view);
-      // Distant reflections open the veil but cannot cast a contact shadow.
-      local=lights.filter(f=>!['river','ice','sky','lava'].includes(f.kind));
       const cols=Math.ceil(width/8),rows=Math.ceil(height/8);
       for(const tile of [dusk,spill]){
         if(tile.width!==cols)tile.width=cols;
         if(tile.height!==rows)tile.height=rows;
       }
-      const m={a:scale,d:scale,e:x,f:y};
-      paintLightMaps(shade,color,m,width,height,lights,{x:hero[0]*w,y:hero[1]*h},heroHeight,
-        time,profile.veil,style.gain,style);
+      const foot={x:hero[0]*w,y:hero[1]*h};
+      if(moving)local=field(last,shade,color,foot,heroHeight);
+      else{
+        const lights=routeLights(profile,view);
+        local=lights.filter(style.casts);
+        paintLightMaps(shade,color,{a:scale,d:scale,e:x,f:y},width,height,lights,foot,heroHeight,
+          time,profile.veil,style.gain,style);
+      }
       // Keep the original ground arrow behind the characters. Feather the
       // clear area beyond the farthest chevron, in both maps.
       if(sx+2*rx>view.x&&sx-2*rx<view.x+view.w&&sy+2*ry>view.y&&sy-2*ry<view.y+view.h){
@@ -158,18 +286,22 @@ export function routeLighting(id,profile,start,reach){
           c.fillStyle=fade;c.fillRect(-2,-2,4,4);c.restore();
         }
       }
-      // Partial opening keeps the enemy's colours readable in unlit gaps.
+      // Partial opening keeps companions and enemies readable in unlit gaps.
       for(const a of actors){
-        if(!a.enemy)continue;
-        const x=a.p[0]*w,y=a.p[1]*h,size=enemyHeight*(a.enemy.boss?1.75:1);
+        const follower=profile.followers&&(a.kind==='nira'||a.kind==='guide');
+        if(!a.enemy&&!follower)continue;
+        const x=a.p[0]*w,y=a.p[1]*h;
+        const size=follower?frontierActorHeight(a.kind,1,id):enemyHeight*(a.enemy.boss?1.75:1);
         if(x+2*size<view.x||x-2*size>view.x+view.w||y+2*size<view.y||y-2.5*size>view.y+view.h)continue;
-        openHeroLight(shade,color,{x,y},size*.9,.78);
+        openHeroLight(shade,color,{x,y},size*.9,follower ? .62 : .78);
       }
     },
     shadow(ctx,cam,p,size,hero){
+      const x=p[0]*w,y=p[1]*h,height=size/cam.scale;
+      if(field&&(x+height<view.x||x-height>view.x+view.w||
+         y+height<view.y||y-1.5*height>view.y+view.h))return;
       ctx.save();
       ctx.translate(cam.x,cam.y);ctx.scale(cam.scale,cam.scale);
-      const x=p[0]*w,y=p[1]*h,height=size/cam.scale;
       castShadow(ctx,local,x,y,height,(c,u,v,s)=>drawContactShadow(c,u+s*.21,v,s));
       if(hero)heroRim(ctx,x,y,height,asiaLight.heroRim);
       ctx.restore();

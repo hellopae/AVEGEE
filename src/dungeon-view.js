@@ -439,7 +439,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
   const flow=routeLayout.ambient.flowUrl?createRouteFlow(routeLayout.ambient.flowUrl):null;
   let scenery=null,sceneryFailed=false;
   const masks=routeLayout.actorMasks?.();
-  const profile=(routeId!=='asia:west'||masks)&&routeLightProfile(routeId,globalThis.location?.search);
+  const profile=(routeId!=='asia:west'||masks)&&routeLightProfile(routeId,globalThis.location?.search,masks);
   const lighting=profile?routeLighting(routeId,profile,point(0),DUNGEON_START_REACH):null;
   const silhouette=routeLayout.heroCover?heroSilhouette(routeLayout):masks?.silhouette;
   const miniGround=document.createElement('canvas');miniGround.width=180;miniGround.height=110;
