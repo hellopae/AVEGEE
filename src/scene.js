@@ -34,7 +34,7 @@ import { addBridgeRailFrontLayers } from './town-bridge-rail-front.js';
 import { drawConstruction as drawSheet } from './construction-sheets.js';
 import { drawTownNightEffects, drawTownClouds } from './town-night-effects.js?v=night-v1';
 import { drawCodexClouds, drawCodexPuffs, cloudsMode } from './town-clouds-codex.js';   // CLOUDS-MIX: Codex's drawn clouds + the cloud shader (?clouds=shader = the original, ?clouds=codex = laid over it)
-import { drawTownGround, isTownZone, drawTownBackdrop, drawTownFloor, drawTownForeground, drawTownHouse, townHouseDepth, townHouseSites, townHouseKey } from './town-map.js?v=l1';
+import { drawTownGround, townSites, isTownZone, drawTownBackdrop, drawTownFloor, drawTownForeground, drawTownHouse, townHouseDepth, townHouseSites, townHouseKey } from './town-map.js?v=l1';
 import { drawTownDistantScenery, drawTownSceneryShadows, addTownSceneryLayers, drawTownHouseLights, townPropArt } from './town-scenery.js?v=l1';
 import { updateTownShade, drawTownShadows, drawContactAO, drawActorShadow, withTownShade, visibleBase } from './town-shade.js?v=l1';
 import { westRescuePending, westRescueActors, westSpiritsFrozen } from './west-events.js';
@@ -371,7 +371,21 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   if(town&&townTerrainImage())drawCodexPuffs(ctx,cloudMs,{reduced});
   if(town&&townTerrainImage()&&g.zone!=='th')drawZoneClouds(ctx,cloudMs,g.zone,{reduced,enabled:weatherEnabled()});   // FLUID-Z234: floating clouds of zones 2-4 on the ground layer (under every sprite)
   if(town&&townTerrainImage())drawTownFlow(ctx,t,reduced || !!g.paused);   // N4: lava / rivers / falls flow over the painted ground (off while the painted frames own them)
-  drawTownGround(ctx, g, t);
+  // Defer plot markers with the labels, except beneath Yama. The opening
+  // around his feet already lights the marker and keeps it behind him.
+  const westLit=g.zone==='west'&&layout&&townLightEnabled;
+  const latePlots=[];
+  if(westLit){
+    const under=[];
+    for(const site of townSites(g)){
+      if(site.state!=='plot')continue;
+      const {x,y,bx,by}=site.def,p=g.player;
+      const near=Math.abs(p.x-x)<HERO_H&&Math.abs(p.y-y)<HERO_H ||
+        Math.abs(p.x-bx)<86&&Math.abs(p.y-by)<54;
+      (near?under:latePlots).push(site);
+    }
+    if(under.length)drawTownGround(ctx,g,t,under);
+  }else drawTownGround(ctx, g, t);
   if(g.zone==='west'&&weatherEnabled()){
     const floor=layout?.snowFootprint(layout,walkVersion(),canWalk);
     drawSnowGround(ctx,SCENE.w,SCENE.h,{validAt:canWalk,fits:floor?.patch});
@@ -388,7 +402,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
         const w=TOWN_DAIS.w,h=w*dais.naturalHeight/dais.naturalWidth,top=TOWN_DAIS.y-h;
         { const b=visibleBase(dais,TOWN_DAIS.x,TOWN_DAIS.y,w,h); drawContactAO(ctx,b.x+6,b.y-4,b.w*.56,26); }
         ctx.drawImage(dais,TOWN_DAIS.x-w/2,top,w,h);
-        for(const side of [-1,1]){
+        if(!westLit)for(const side of [-1,1]){
           const x=TOWN_DAIS.x+side*w*.207,y=top+h*.112;
           drawLocalLight(ctx,activeTownZone(),x,y,w*.065,t,reduced);
           if(!reduced){
@@ -413,11 +427,11 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   for (const st of g.stations) {
     if (st.build) continue;
     if (town) drawStationAO(ctx, st.def); else drawStationShadow(ctx, st.def);
-    if (['sala','sawan','krajok'].includes(st.def.k))
+    if (!westLit && ['sala','sawan','krajok'].includes(st.def.k))
       drawLocalLight(ctx,g.zone,st.def.bx,st.def.by,st.def.bw*.24,t,!!reducedMotion?.matches);
   }
   if (town) drawStationAO(ctx, FRONTIER); else drawStationShadow(ctx, FRONTIER);
-  drawLocalLight(ctx,g.zone,FRONTIER.bx,FRONTIER.by,FRONTIER.bw*.3,t,!!reducedMotion?.matches);
+  if(!westLit)drawLocalLight(ctx,g.zone,FRONTIER.bx,FRONTIER.by,FRONTIER.bw*.3,t,!!reducedMotion?.matches);
 
   const rescue = westRescuePending(g), frozen = westSpiritsFrozen(g);
   const soulTime = frozen ? (g.westFreezeAt || 0) : t;
@@ -503,8 +517,11 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   const justice=bossJusticeCase(g);
   const actorSpots = [];
   const view = town && viewMetrics(ctx, SCENE.w, SCENE.h);
-  const light = projection && (g.zone==='th'||g.zone==='asia') && townLightEnabled && view
+  const light = projection && (g.zone==='th'||g.zone==='asia'||g.zone==='west') && townLightEnabled && view
     ? townLighting(ctx,view,g,t,reduced,townPropArt({kind:'torch'}),img('town-prop-lamp-gold'),mapViews.get(ctx.canvas)) : null;
+  // West flames are effects, independent of the solid posts. Paint them
+  // over the player and silhouette, before the interaction overlays.
+  const flames=westLit&&light?[]:null;
   const overlay = light ? fn => lateTags.push(fn) : fn => fn();
   const inView = (left, top, right, bottom) => !view ||
     (right >= view.x && left <= view.x + view.w && bottom >= view.y && top <= view.y + view.h);
@@ -531,7 +548,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     if (inView(site.x - site.w/2 - pad, site.y - height - pad, site.x + site.w/2 + pad, site.y + pad))
       at(townHouseDepth(site), () => drawTownHouse(ctx, art, site));
   }
-  if(projection)addTownSceneryLayers(at,ctx,archiveHouse,sceneryTree,sceneryWaterfall,g,t,cameraView,reduced,img,projection);
+  if(projection)addTownSceneryLayers(at,ctx,archiveHouse,sceneryTree,sceneryWaterfall,g,t,cameraView,reduced,img,projection,flames);
   else if(town)addTownSceneryLayers(at,ctx,archiveHouse,sceneryTree,sceneryWaterfall,g,t,cameraView,reduced,img);
   // Preserve the painted bridge pass, but keep it below all actors in
   // the west preview. Subtract a constant so overlapping slice edges
@@ -540,7 +557,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   else if(town)addBridgeRailFrontLayers(at,ctx,g.zone,t);   // T3/5: the near rail of every bridge is drawn again over the legs of whoever stands on the deck
   if(projection&&g.zone==='th')addGroundSpriteLayers(at,ctx,projection);
   else if(town&&g.zone==='th')addGroundSpriteLayers(at,ctx);   // Z1-V5-FX2: trees / beds / rocks / bridge rails painted out of the HD chunks, drawn again as sprites
-  if(town&&g.zone==='west'&&weatherEnabled()&&!reduced&&!g.paused)addZ3FogLayers(at,ctx,viewMetrics(ctx,SCENE.w,SCENE.h),ambientTime);   // Z3-FOG: banks sorted with the sprites, so they veil whatever stands behind them
+  if(town&&g.zone==='west'&&weatherEnabled()&&!reduced&&!g.paused)addZ3FogLayers(at,ctx,view,ambientTime,SCENE,light?.fog);   // Z3-FOG: banks sorted with the sprites, so they veil whatever stands behind them
   if(town&&g.zone==='cyberhell')addZ4PoleLayers(at,ctx,ambientTime,{reduced,enabled:weatherEnabled(),viewport:weatherViewport(ctx)});   // Z4-POLES
   // ความลึกของอาคารใช้ depthOf (ขอบหลังของแถบฐานที่วัดจากพิกเซลจริง) ไม่ใช่ def.by
   // เหตุผลเต็มอยู่ที่ depthOf ใน art.js — โดยย่อ: by คือขอบหน้าสุดของสไปรท์
@@ -551,7 +568,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   const construction=westView?projectConstruction(westView):drawSheet;
   for (const st of g.stations) at(st.build&&g.zone==='west'&&layout?.covers(st.def.bx,st.def.by)
     ? st.def.by+CONSTRUCTION_DROP : depthOf(st.def), () =>
-    drawStation(ctx, g, st, t, reduced, hover === st.def.k, overlay, westView, construction));
+    drawStation(ctx, g, st, t, reduced, hover === st.def.k, overlay, westView, construction, flames));
   at(depthOf(FRONTIER), () => drawMapBuilding(ctx, FRONTIER, t, false, hover === FRONTIER.k));
 
   // ---- คิววิญญาณ ยืนเรียงขึ้นสะพานมาที่แท่นพิพากษา ----
@@ -765,7 +782,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   if ((g.zone === 'west' && g.home67?.phase === 'waiting') || (g.zone === 'cyberhell' && g.home67?.phase === 'harbor' && !g.finalUnderway?.())) {   // T8a/3: and on the pier of Zone 4 after he has left the team
     const hx = SPOTS.bossPier.x, hy = SPOTS.bossPier.y, hh = 92 * CHAR_SCALE_MAP * 1.12;
     spot_(hx, hy, hh);
-    at(depth(hx,hy,1e5+hy), () => { ring(ctx, hx, hy, t, 32); shade(hx, hy, hh, c => drawStandee(c, 'char-home67', hx, hy, hh, t, '🕵️', 1, false, 'west')); });
+    at(depth(hx,hy,1e5+hy), () => { overlay(() => ring(ctx, hx, hy, t, 32)); shade(hx, hy, hh, c => drawStandee(c, 'char-home67', hx, hy, hh, t, '🕵️', 1, false, 'west')); });
   }
   // T8b/6 (Rae R2 D 9.1): the strange worker (Lupin in disguise) stands idle beside the canteen of Zone 4 until he is caught - placeholder drawing until Codex draws char-worker-lupin
   if (g.lupinWorkerOn?.()) {
@@ -804,7 +821,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
 
   for (const a of westRescueActors(g)) at(depth(a.x,a.y), () => {
     clipActor(a.x,a.y,72*CHAR_SCALE_MAP,c=>mapStandee(c, a.art, a.x, a.y, 72, t, '⚔️'));
-    if (a.id === 'rescue:taan') tag(ctx, a.x, a.y-90, t, [tr('west.rescue.approach'),'#f7c371']);
+    if (a.id === 'rescue:taan') overlay(() => tag(ctx, a.x, a.y-90, t, [tr('west.rescue.approach'),'#f7c371']));
   });
 
   // ในโซน 4 ทัณฑ์กับพ่อค้ารออยู่หน้าตะรางจนกว่าจะชนะเทวดาผู้คุม
@@ -1019,6 +1036,10 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
       paintHero(ctx,false);ctx.restore();
     }
   });
+  if(flames)at(Infinity,()=>{
+    flames.forEach(fn=>fn());
+    if(latePlots.length)drawTownGround(ctx,g,t,latePlots);
+  });
   layer.sort((a, b) => a.y - b.y).forEach(o => o.fn());
   lateTags.forEach(fn => fn());
   if(town&&archiveHouse&&!light)drawTownHouseLights(ctx,t,reduced);
@@ -1131,7 +1152,7 @@ function projectConstruction(view) {
   });
 }
 
-function drawStation(ctx, g, st, t, reduced, hovered, overlay, westView, drawConstruction) {
+function drawStation(ctx, g, st, t, reduced, hovered, overlay, westView, drawConstruction, flames) {
   const d = st.def;
   if (st.build) {                                   // กำลังก่อสร้าง — นั่งร้าน + แถบเวลา
     const left = st.workerWork?st.workerWork.remaining:Math.max(0, st.build - Date.now());
@@ -1163,11 +1184,12 @@ function drawStation(ctx, g, st, t, reduced, hovered, overlay, westView, drawCon
   // FX5 (owner 23:40): the canteen carries no map label (the painted building says what it is); its button / interaction are unchanged
   const prisonFire = d.k === 'tarang' && prisonEventBurning(g);
   const fireTime = reduced || g.paused ? 0 : t;
+  const fire = flames ? (...args) => flames.push(() => drawFire(...args)) : drawFire;
   if (prisonFire) {
     // flames climb from the base to the roofline (smaller sprites so the building stays readable)
     const bw = d.bw || 180, top = topOf(d) ?? d.by - bw, mid = (d.by + top) / 2;
     [[-.3,d.by-6,60],[0,d.by-6,68],[.3,d.by-6,60],[-.2,mid+14,54],[.2,mid+14,54],[0,top+44,56]]
-      .forEach(([fx,fy,fw],i) => drawFire(ctx, d.bx + fx * bw, fy, fw, fireTime + i*350, 2));
+      .forEach(([fx,fy,fw],i) => fire(ctx, d.bx + fx * bw, fy, fw, fireTime + i*350, 2));
   }
   if (st.repair) {
     overlay(() => {
@@ -1187,7 +1209,7 @@ function drawStation(ctx, g, st, t, reduced, hovered, overlay, westView, drawCon
       for (let i = 0; i < count; i++) {
         const across = i - (count - 1) / 2;
         const height = i % 2 === 0 ? .39 : .62;
-        drawFire(ctx, d.bx + across * bw * .23, d.by + (top - d.by) * height, width, fireTime + i * 410, 2);
+        fire(ctx, d.bx + across * bw * .23, d.by + (top - d.by) * height, width, fireTime + i * 410, 2);
       }
     }
     overlay(() => {
