@@ -247,7 +247,7 @@ test('รอบแรก: 10 wave → จุดพัก wave 5 บันทึ�
   assert.ok(g.storyQueue.some(s => s.key === 'weapon-fang'), 'คัตซีนรับอาวุธเข้าคิว');
   assert.ok(storyOf('weapon-fang').pages[0].image.endsWith('weapon-cutscene-fang.webp'));
   assert.equal(STORY['weapon-fang'], undefined, 'แยกจาก STORY หลัก');
-  assert.match(WEAPON_STORY['weapon-fang'].pages[0].line, /ฮ่าฮ่า ตัวเล็กแต่เขี้ยวคม/);
+  assert.match(WEAPON_STORY['weapon-fang'].pages[0].line, /^ฮ่าฮ่า\.\. ข้าแพ้อีกแล้ว ข้ายอมรับว่าสู้ไม่ได้จริงๆ/);
   assert.equal(g.pendingReward.weapons[0], 'fang');
   assert.equal(g.pendingReward.exp, 60);
 });

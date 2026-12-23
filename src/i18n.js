@@ -1267,10 +1267,10 @@ Object.assign(TH, {
   'weapon.chain.name':'ดาบโซ่ขาดอากุระ',
   'weapon.cane.name':'ดาบไม้เท้าราตรี',
   'weapon.trojan.name':'ดาบท้องม้าโทรจัน',
-  'challenge.th.talk':'หึ... ตามมาถึงที่นี่เลยหรือ ตั้งแต่แพ้เจ้า ข้ายังไม่กล้ากลับบ้าน เลยมาตั้งหลักบนลานนี้',
-  'challenge.th.invite':'อยากรู้ไหมว่าทัพข้าดีแค่ไหน สิบระลอก ผ่านครบแล้วข้าจะมอบของที่เก็บไว้ ว่าไง กล้ารึเปล่า',
+  'challenge.th.talk':'อ้าว.. ยมทัตเจ้าเองเหรอ มาส่งน้องชายสินะ',
+  'challenge.th.invite':'ข้าว่างอยู่พอดี ถ้าพวกเจ้าอยากประลองอีกครั้งก็เข้ามาได้เลย',
   'challenge.th.lose':'ล้มแค่นี้เองรึ ลุกขึ้นก่อน ทัพข้ายังไม่ได้ออกแรงเต็มสักนิด กลับมาเมื่อพร้อม',
-  'challenge.th.win':'ฮ่าฮ่า ตัวเล็กแต่เขี้ยวคม ดาบเล่มนี้ข้าตีจากเขี้ยวของทัพข้าเอง รับไป แล้วอย่าให้ข้าเห็นแกถือมันอย่างขายหน้า',
+  'challenge.th.win':'ฮ่าฮ่า.. ข้าแพ้อีกแล้ว ข้ายอมรับว่าสู้ไม่ได้จริงๆ ส่วนนี้เป็นของขวัญที่ให้ข้าได้ลองแก้มืออีกครั้ง',
   'challenge.asia.talk':'เจ้าคนต่างถิ่นอีกแล้วรึ แพ้เจ้าไปครั้งหนึ่ง ไม่ได้แปลว่าข้าลืมศักดิ์ศรี ถิ่นนี้ข้ายังเป็นคนเฝ้า',
   'challenge.asia.invite':'มา ปีศาจสิบระลอกของข้า ถ้ายืนอยู่ได้จนสุดทาง ข้าจะให้ของที่ข้าไม่เคยให้ใคร',
   'challenge.asia.lose':'ฮึ่ม ล้มก็ลุกสิ พักให้หายแล้วค่อยกลับมา ข้ารอได้',
@@ -1283,7 +1283,7 @@ Object.assign(TH, {
   'challenge.cyberhell.invite':'[เปิดโหมดประลอง] สิบระลอก ปีศาจในระบบข้ายังไม่เคยทำงานเต็มกำลัง ถ้าเจ้ารอดครบ ข้าจะเปิดไฟล์ที่ซ่อนในท้องข้า',
   'challenge.cyberhell.lose':'[ผู้ทดสอบหลุดจากระบบ] บันทึกความคืบหน้าแล้ว กลับมาใหม่เมื่อพร้อม',
   'challenge.cyberhell.win':'[ผ่านครบ 10 จาก 10] ครั้งแรกที่ของขวัญในท้องข้าไม่มีกับดัก เปิดช่องบรรจุ รับไปเถอะ',
-  'weapon.cutscene.title':'อาวุธประจำโซน',
+  'weapon.cutscene.title':'อาวุธใหม่',
 });
 Object.assign(EN, {
   'challenge.title':'Frontier Trial',
@@ -1342,10 +1342,10 @@ Object.assign(EN, {
   'weapon.chain.name':'Akura\'s Broken-Chain Blade',
   'weapon.cane.name':'Nightfall Cane-Blade',
   'weapon.trojan.name':'Trojan-Hold Blade',
-  'challenge.th.talk':'Heh... you followed me all the way up here? Since you beat me, I haven’t dared go home. I’ve been laying low on this terrace.',
-  'challenge.th.invite':'Want to see how good my army is? Ten waves. Clear them all and I will give you what I have kept. Well, do you dare?',
+  'challenge.th.talk':'Oh ... Yomathat, it is you? Come to see your little brother on his way, I take it.',
+  'challenge.th.invite':'I happen to be free. If you two want another bout, step right in.',
   'challenge.th.lose':'Down already? Get up. My army has not even used half its strength. Come back when you are ready.',
-  'challenge.th.win':'Hahaha — small, but with sharp fangs. I forged this blade from my own army\'s fangs. Take it, and do not let me see you wield it shamefully.',
+  'challenge.th.win':'Haha ... I lost again. I admit it, I really cannot beat you. This is a gift for letting me have one more try.',
   'challenge.asia.talk':'An outsider again? Losing to you once does not mean I forgot my pride. I still keep watch over this land.',
   'challenge.asia.invite':'Come. Ten waves of my demons. If you can stand to the end, I will give you what I have never given anyone.',
   'challenge.asia.lose':'Hmph. If you fall, get up. Rest, then come back. I can wait.',
@@ -1358,7 +1358,7 @@ Object.assign(EN, {
   'challenge.cyberhell.invite':'[Trial mode on] Ten waves. The demons in my system have never run at full power. If you survive, I will open the file hidden in my belly.',
   'challenge.cyberhell.lose':'[Tester dropped from system] Progress saved. Come back when ready.',
   'challenge.cyberhell.win':'[10 of 10 cleared] For the first time, the gift in my belly holds no trap. Compartment open. Take it.',
-  'weapon.cutscene.title':'Zone weapon',
+  'weapon.cutscene.title':'New weapon',
 });
 
 // P1 (22 ต.ค. 2569) — ช่วงต้นเกม: นอนที่ศาลาน้ำชา · ปลดล็อกสถานที่ทีละขั้น · ลำดับแนะนำจ้าง
