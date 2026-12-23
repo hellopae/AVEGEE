@@ -6019,7 +6019,7 @@ const API = {
     if (k === 'cyberhell' && !back && this.home67Joined && !this.storySeen[Z4A.zone4Story]) this.queueStory(Z4A.zone4Story);   // T8a (2.3): the city with nobody in it
     if (k === 'west' && !back && this.zoneEventStatus(Z3_ARRIVE.eventKey) === 'pending') this.queueStory(Z3_ARRIVE.arriveStory);   // T7/1: the first arrival in Zone 3 (Rae R2 C 1.4)
     if (travelMode === 'walk') this.walkBackArrived(k);   // T8c: the fire scene of the zone, once
-    if (travelMode === 'frontier-return') {
+    if (travelMode === 'frontier-return' || travelMode === 'dungeon' && back) {   // FB7 GU5: out of the gate court he is beside the gate, as after any visit to it
       const [x,y] = nearestWalk(FRONTIER.x,FRONTIER.y) || [FRONTIER.x,FRONTIER.y];
       Object.assign(this.player,{x,y,tx:null,ty:null,path:null});
       const nira = this.crewOf('nira');

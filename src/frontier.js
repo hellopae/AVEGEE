@@ -73,6 +73,12 @@ export function frontierExits(g, actions) {
     status:() => g.zone === 'cyberhell' && seizedActive(g) ? back() : forward()});
   return exits;
 }
+/** FB7 GU5: where the road from the zone below comes out into this gate court - the path back on the left where the court has one (asia, west),
+ *  else the lower steps (cyberhell has no side opening). A short way in from the exit, so arriving does not walk him straight out again. */
+export function frontierRoadMouth(zone) {
+  const left = LEFT_EXIT[zone];
+  return left ? [left[0] + .065, left[1]] : [FRONTIER_EXIT[0], FRONTIER_EXIT[1] - .09];
+}
 export const frontierAnchors = zone => ({ GATE, NIRA:zone === 'cyberhell' ? [0.548,0.30] : NIRA, GUARD:zone === 'cyberhell' ? [0.46,0.30] : GUARD });
 export const nearFrontierNira = (p, zone = 'th') => { const {NIRA} = frontierAnchors(zone); return Math.hypot(p.x - NIRA[0], p.y - NIRA[1]) <= REACH; };
 const SPAWN_EVERY = 2600;           // ลองสร้างศัตรูใหม่ทุกเท่านี้ (ms) ถ้ายังไม่เต็มจอ
@@ -102,6 +108,13 @@ export function removeSessionEnemy(zone, id) {
   if (!session || session.zone !== zone || id == null) return;
   const i = session.enemies.findIndex(e => e.id === id);
   if (i >= 0) session.enemies.splice(i, 1);
+}
+
+/** Put Yama at the road's mouth before the gate court opens (same session key the walk will use, invasion or not). */
+export function standAtRoadMouth(zone, invasionKey) {
+  const sess = frontierSession(breachApproachActors(zone, invasionKey).length ? `${zone}:${invasionKey}` : zone);
+  const [x, y] = frontierRoadMouth(zone);
+  Object.assign(sess.player, { x, y, tx:null, ty:null, face:1 });
 }
 
 const rand = (a, b) => a + Math.random() * (b - a);

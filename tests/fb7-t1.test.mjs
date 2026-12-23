@@ -134,7 +134,7 @@ test('GU3: the held backdrop asked for "gate" is the court even while a road is 
 // ---------- GU4 ----------
 const { DUNGEON_ROUTES, dungeonStatus, dungeonPatrols } = await import('../src/zone-travel.js');
 const { dungeonPoint, dungeonAtExit, dungeonAtStart } = await import('../src/dungeon-view.js');
-const { FRONTIER } = await import('../src/data.js');
+const { FRONTIER, ZONE_ENTRY } = await import('../src/data.js');
 const quietGame = () => { const g = createGame(); g.save = () => true; g.onChange = () => {}; return g; };
 const atGate = g => Object.assign(g.player, { x:FRONTIER.x, y:FRONTIER.y, tx:FRONTIER.x, ty:FRONTIER.y, path:null });
 
@@ -160,4 +160,74 @@ test('GU4: "set out" opens the road at its mouth even when the road is finished 
   const old = gateTalk({ road:{ ready:true, route:{ to:'next' } }, atExit:true });
   old.view.choices[0].act();
   assert.deepEqual(old.log.slice(2), ['restart', 'road'], 'no jump straight into the next zone');
+});
+
+// ---------- GU5 ----------
+const { beginMapTravel, finishMapTravel } = await import('../src/map-travel.js');
+const { frontierRoadMouth, standAtRoadMouth, frontierSession, clearFrontierSession, FRONTIER_EXIT_TRIGGER, frontierExits } = await import('../src/frontier.js');
+const { frontierWalkable, prepareCourtyard } = await import('../src/frontier-navigation.js');
+
+test('GU5: each arrival court has its road mouth - walkable ground that does not throw Yama straight back out', async () => {
+  for (const zone of ['asia', 'west', 'cyberhell']) {
+    await prepareCourtyard(zone);
+    const [x, y] = frontierRoadMouth(zone);
+    assert.equal(frontierWalkable(zone, x, y), true, `${zone}: walkable`);
+    for (const exit of frontierExits({ zone }, {})) assert.ok(Math.hypot(x - exit.point[0], y - exit.point[1]) > FRONTIER_EXIT_TRIGGER, `${zone}: clear of ${exit.id}`);
+    clearFrontierSession();
+    standAtRoadMouth(zone, null);
+    const p = frontierSession(zone).player;
+    assert.deepEqual([p.x, p.y, p.tx], [x, y, null], zone);
+  }
+});
+test('GU5: crossing into zones 2, 3 and 4 leaves Yama beside that zone\'s gate, on a first visit and on a return', () => {
+  const cross = (g, to) => {
+    const from = g.zone, route = DUNGEON_ROUTES.find(r => r.from === from), end = dungeonPoint(1, route.id);
+    g.bossCleared[from] = true; atGate(g);
+    g.zoneTravel.active = { route:route.id, checkpoint:route.checkpoints.length, cleared:route.checkpoints.map(c => c.id), defeated:route.checkpoints.map(c => c.id),
+      patrolDefeated:[], attempt:3, pending:null, position:{ x:end[0], y:end[1] } };
+    g.player.x += 3;
+    assert.equal(beginMapTravel(g, to, { mode:'dungeon' }), true, `${from} > ${to}`);
+    assert.equal(finishMapTravel(g), true);
+    assert.equal(g.zone, to);
+  };
+  const beside = g => Math.hypot(g.player.x - FRONTIER.x, g.player.y - FRONTIER.y) <= FRONTIER.reach;
+  const g = quietGame();
+  // a first visit keeps the old walk-in: he starts at that layout's gate entry and walks to the seat
+  for (const to of ['asia', 'west', 'cyberhell']) { cross(g, to); assert.ok(Math.hypot(g.player.x - ZONE_ENTRY.gate[0], g.player.y - ZONE_ENTRY.gate[1]) < 60, `first visit of ${to}`); }
+  const back = quietGame();
+  cross(back, 'asia'); atGate(back);
+  assert.equal(beginMapTravel(back, 'th', { mode:'frontier-return' }), true); assert.equal(finishMapTravel(back), true);
+  Object.assign(back.player, { x:200, y:200 });
+  cross(back, 'asia');
+  assert.equal(beside(back), true, 'return visit');
+});
+test('GU5: the far gate plays its own scenes first, in the same order as before, then crosses', () => {
+  const run = due => {
+    const log = [];
+    const ctx = runUi(slice('function arriveAtGate(to) {', '/** FB6-T1 (EV3a): a border screen'), {
+      g:{ silentGateDue:() => due.silent, cerberusFightDue:() => due.cerberus, gateFightDue:() => due.gate, bossGuideFollowing:() => due.guide, home67Guest:() => false, bossGuideWaiting:() => false },
+      Z4A:{ silentStory:'z4-silent' }, startMapJourney:(to, mode) => log.push(`cross:${mode}`),
+      playStoryScene:(key, next) => { log.push(key); next(); }, playCerberusScene:next => { log.push('cerberus'); next(); }, playGateScene:next => { log.push('guanyu'); next(); },
+      runBossGuideStory:(kind, next) => { log.push(kind); next(); },
+    });
+    ctx.arriveAtGate('next');
+    return log;
+  };
+  assert.deepEqual(run({ gate:true, guide:true }), ['guanyu', 'farewell', 'cross:dungeon']);
+  assert.deepEqual(run({ cerberus:true, guide:true }), ['cerberus', 'farewell', 'cross:dungeon']);
+  assert.deepEqual(run({ silent:true }), ['z4-silent', 'cross:dungeon']);
+});
+test('GU5: in the court a waiting invasion comes before the ordinary court', () => {
+  const run = ({ pending = null, march = null } = {}) => {
+    const log = [];
+    const ctx = runUi(slice('function enterGateCourt() {', "/** T5'/4 (Rae 7.1): NG-1"), {
+      g:{ zone:'asia', breachPending:() => pending, breachMarch:() => march, eventMapClosed:{}, dismissEventAlert:k => log.push(`seen:${k}`) },
+      RETURN_GUARD_EVENTS:{ asia:{} }, openFrontier:(a, key) => log.push(`team:${key}`), openFrontierWalk:() => log.push('court'),
+    });
+    ctx.enterGateCourt();
+    return log;
+  };
+  assert.deepEqual(run(), ['court']);
+  assert.deepEqual(run({ pending:{ key:'asiaRageBreach' } }), ['seen:asiaRageBreach', 'team:asiaRageBreach']);
+  assert.deepEqual(run({ march:{ key:'signalAsia', ev:{ signal:true } } }), ['team:signalAsia']);
 });

@@ -133,7 +133,7 @@ import { stepTo, nearestWalk, findPath } from './walk.js?v=k1d';
 import { soulKey, artUrl, img, zoneImg, bindZone, bindHeroStyle, warmZone, drawCrewWalk, drawStandee, drawHeroWalk, drawBoat } from './art.js';
 import { DEDICATED_SPIRIT_ART } from './regional-spirits.js';
 import { MINIGAMES } from './minigames/index.js?v=20261009-book-art-g5-h4';   // มินิเกม "เร่งการทำงาน" — ชุดที่ 9 คุณเป้ 24 ก.ย. 2569
-import { makeFrontierWalk, removeSessionEnemy, frontierSceneLoad } from './frontier.js';   // แผนที่ชายแดน — ข้อ A ชุด 14
+import { makeFrontierWalk, removeSessionEnemy, frontierSceneLoad, standAtRoadMouth } from './frontier.js';   // แผนที่ชายแดน — ข้อ A ชุด 14
 import { t, getLang, setLang, onLangChange, applyI18n } from './i18n.js';
 import { pickText } from './boss-skills.js';   // BOSS-SKILLS   // ข้อ C ชุด 15 — ชั้นแปล TH/ENG
 import { ZONE_MAP, zoneMapRoute } from './zone-map.js';
@@ -6822,6 +6822,10 @@ function openZone() {
 function openBorder() {
   if(Math.hypot(g.player.x-FRONTIER.x,g.player.y-FRONTIER.y)>FRONTIER.reach)return;
   borderGateLatched=true;
+  enterGateCourt();
+}
+/** What Yama finds in the gate court - walked down from the town, or (FB7 GU5) come out of the road: a waiting invasion first, else the court itself. */
+function enterGateCourt() {
   // f1 (owner 13 Nov): the border boss is there the first time Yama walks down - not only after leaving and coming back
   const pending=g.breachPending();
   if(pending){if(!g.eventMapClosed[`${g.zone}:${pending.key}`])g.dismissEventAlert(pending.key);openFrontier(false,pending.key);return;}
@@ -7329,8 +7333,11 @@ async function startMapJourney(to,mode='boat') {
  *  changes under it and the same page goes on until the new ground is ready. No panel over an empty screen, and nothing that can be silently dropped half way. */
 async function crossBorder(to,mode,destOutfit,reduced){
  const from=g.zone;let started=false,entered=false;
+ // FB7 GU5: the road comes out in the destination's gate court - its pictures are fetched under the same loading page.
+ const court=mode==='dungeon'?()=>frontierSceneLoad(to,themeBackground(to,'frontier')):null;
+ court?.()?.(()=>{}).catch(()=>{});
  const commit=()=>{
-  started=true;g.paused=false;
+  started=true;g.paused=false;borderGateLatched=true;
   if(!beginMapTravel(g,to,{mode,reduced}))return false;
   if(dlg.open)dlg.close();
   setFullMap(false);setMapZoom(0);
@@ -7346,8 +7353,23 @@ async function crossBorder(to,mode,destOutfit,reduced){
   if(g.zone===from){if(mode==='dungeon')openDungeon();else openFrontierWalk();}
   return false;
  }
+ if(court){const rest=court();if(rest)await coverScene(to,rest);arriveInGateCourt();}
  refresh();g.onChange();
  return true;
+}
+/** FB7 GU5: out of the road Yama stands at its mouth in the gate court. The arrival story / "back in the zone" window plays with the court behind it,
+ *  and closing it leaves him there: he walks up through the gate into the town himself. */
+function arriveInGateCourt() {
+ const zone=g.zone;
+ borderGateLatched=true;breachPrepOffered=true;
+ standAtRoadMouth(zone,g.breachMarch()?.key||g.breachPending()?.key);
+ void showBattlePlace({gate:true});
+ const wait=()=>{
+  if(g.over||g.zone!==zone||g.pendingRecovery)return;
+  if(g.battle||g.pendingZone||g.assetsLoading||g.pendingLevel||g.pendingReward||rewardOpen||dlg.open||storyPlaying||g.storyQueue.length||g.notices.length){setTimeout(wait,250);return;}
+  enterGateCourt();
+ };
+ setTimeout(wait,300);
 }
 function openOutfit() {
   pauseForDlg();
