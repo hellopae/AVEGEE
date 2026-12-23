@@ -3085,7 +3085,7 @@ function crewCutsceneSrc(k) {
     const src = GUIDE_CUTSCENE[g.battleActors().find(a => a.guestGuide)?.homeZone];
     const lang = getLang() === 'en' ? 'en' : 'th';
     return src ? { src, fallback:null, actorName:LAMP.summonerName('yomathat',lang),
-      moveName:escortMoveName(lang), voice:ESCORT_MOVE_VOICE } : null;
+      moveName:escortMoveName(lang) } : null;
   }
   const actor = g.roster[k] || (k === 'guard' ? g.guard : g.battleActors().find(a => a.id === k || a.k === k));
   const kind = actor?.kind || actor?.k || k, zone = actor?.homeZone || g.zone;
@@ -3221,7 +3221,7 @@ function playActionCutscene(k, ultimate = null, imageOverride = null, nameOverri
     playUltimate('boss');
   }
   // FB6: these two kinds of card say the move's name too (a boss with its own moves says it from its skill notice, so those are left alone)
-  const cardVoice = ultimate ? !ultimate.skill && BOSS_ULTIMATE_VOICE[ultimate.name] : !imageOverride && cs?.voice;
+  const cardVoice = ultimate ? !ultimate.skill && BOSS_ULTIMATE_VOICE[ultimate.name] : !imageOverride && crewKey === 'guide' && cs && ESCORT_MOVE_VOICE;
   if (cardVoice) playSkillVoice(cardVoice, getLang());
   const img = battleCutscenes.image(src) || (!g.battle ? document.createElement('img') : null);
   if (img) { if (!img.src) img.src = revisedImageUrl(src); img.onerror = () => img.remove(); img.alt = 'ภาพคั่นท่าพิเศษ — แตะเพื่อข้าม'; cut.prepend(img); }
