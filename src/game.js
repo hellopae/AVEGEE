@@ -555,6 +555,8 @@ export function refreshPendingSentences(state) {
   }
 }
 
+const GATE_ASCEND_REWARD = 60;   // the head's reward for a soul with no karma left that reaches heaven
+
 const API = {
   log(text, kind = '') {
     this.logs.unshift({ t: this.tick, text, kind });
@@ -1542,6 +1544,52 @@ const API = {
   /** สถานีที่เลือกเป็น "สถานที่" ในห้องสอบสวนได้ (เฉพาะที่รับวิญญาณไปลงทัณฑ์/ส่งสวรรค์จริง — ดู isTrialDestination) */
   trialDestinations() { return this.stations.filter(x => isTrialDestination(x.def)); },
 
+  /** FB8 EV5 (owner 23 Dec): a story / quest soul whose right answer is heaven may arrive before the gate is built (the old ape of
+   *  Zone 2). It is never postponed and never cut: heaven takes it from the hearing itself, no station and no keeper needed. */
+  canSendToHeavenUnbuilt(soul) {
+    if (!soul?.pure || this.gateBuilt()) return false;
+    return isStoryCaseKey(this.zone, soul.case) || !!ALL_CASES.find(c => c.k === soul.case)?.quest;
+  },
+  sendToHeavenUnbuilt(soulId) {
+    const soul = this.queue.find(s => s.id === soulId);
+    if (this.over || this.battle || !soul || !this.canSendToHeavenUnbuilt(soul) || this.hearingBlock(soulId)) return false;
+    if (soul.storyHearing) return false;   // Sita closes in her own hearing (resolveSitaCase)
+    const def = STATIONS.find(d => d.k === 'sawan');
+    this.cancelCourtArrival(soul.id);
+    this.queue.splice(this.queue.indexOf(soul), 1);
+    const verdict = this.judge({ def, crewK:null }, { soul, intensity:1 });
+    // what the same soul pays by the ordinary road: the verdict coin, then the head's reward when the gate has checked it
+    this.ascended++; this.coin += verdict.coin + GATE_ASCEND_REWARD;
+    this.closed.unshift({ soul, zone:this.zone, verdict, stK:def.k, crewK:null, intensity:1, tick:this.tick });
+    if (this.closed.length > 12) this.closed.pop();
+    this.log(`🌟 ${soul.who}ขึ้นสวรรค์ — ประตูสวรรค์เปิดรับจากแท่นพิพากษา · +${verdict.coin + GATE_ASCEND_REWARD} เบี้ยกรรม`, 'good');
+    this.applyVerdict(verdict, soul, def.name);
+    this.save(); this.onChange();
+    return true;
+  },
+
+  /** The places the hearing room lists for this soul: the stations, plus the unbuilt gate when heaven takes this soul straight from here. */
+  trialChoices(soul) {
+    const dests = this.trialDestinations();
+    if (!this.canSendToHeavenUnbuilt(soul)) return dests;
+    return [{ def:STATIONS.find(d => d.k === 'sawan'), slots:[], openGate:true }, ...dests.filter(x => x.def.k !== 'sawan')];
+  },
+
+  /** What the interrogation room offers for this soul and this pick (FB8 EV5): the screen draws it and the tests walk it.
+   *  A punishment station always takes a level 1-5 - also for a soul the mirror shows should not be punished (a wrong verdict, as in any case). */
+  trialWarrant(soul, pick = {}) {
+    const dests = this.trialChoices(soul);
+    const openGate = dests.some(x => x.openGate);
+    const viaOpenGate = openGate && pick.st === 'sawan';
+    const station = dests.find(x => x.def.k === pick.st)?.def || null;
+    const heaven = !!station?.heaven;
+    const forces = heaven ? [] : [1, 2, 3, 4, 5];
+    const blocked = viaOpenGate ? this.hearingBlock(soul.id, !!soul.storyHearing)
+      : station && pick.cr ? this.assignBlock(soul.id, pick.st, pick.cr, !!soul.storyHearing) : null;   // FB3-EV1: Sita's hearing is this same room
+    const missing = viaOpenGate ? [] : [!station && 'where', !pick.cr && 'who', !(heaven || pick.inten) && 'force'].filter(Boolean);
+    return { openGate, viaOpenGate, dests, station, heaven, forces, blocked, missing, ready:!missing.length && !blocked };
+  },
+
   /** เฉลยเฉพาะคดีที่ใช้พลังแล้ว; แนะนำบทบาทผู้คุมแยกจากความถูกต้องของคำตัดสิน
    *  เลือกคะแนนสูงสุดในกลุ่มที่รับหมายได้ตอนนี้ก่อน ถ้าไม่มีให้แสดงคนคะแนนสูงสุดพร้อมเหตุผล */
   trialAnswer(soul) {
@@ -1549,6 +1597,7 @@ const API = {
     const station = STATIONS.find(st => soul.pure ? st.heaven : st.tags.includes(primarySinOf(soul))) || null;
     const answer = { station, intensity: soul.pure ? 0 : null, crew: null, unavailable: null };
     if (!soul.revealed.mirror || !station) return answer;
+    if (station.heaven && this.canSendToHeavenUnbuilt(soul)) return answer;   // no keeper takes it there
     const st = this.stations.find(x => x.def.k === station.k) || mkStation(station.k);
     // สถานีที่มีดวงอยู่แล้วเปลี่ยนผู้คุมไม่ได้ จึงพิจารณาเฉพาะผู้คุมประจำ
     const candidates = this.crew.filter(c => !c.reader && !c.self && actorStanding(c) && (!st.slots.length || c.k === st.crewK));
@@ -1564,7 +1613,8 @@ const API = {
 
   // ---------- มอบหมายคดี ----------
   /** `forStoryHearing` = the caller is Sita's own hearing (ui.js openTrial): the checks of an ordinary writ apply (station, keeper) but the soul is still never assigned - resolveSitaCase closes the case */
-  assignBlock(soulId, stKey, crewK, forStoryHearing = false) {
+  /** Why this soul cannot be ruled on at all right now, whatever station and keeper are picked (story order, still arriving). */
+  hearingBlock(soulId, forStoryHearing = false) {
     const reservedSoul = this.queue.find(s => this.storyCaseReserved(s)), reservedCase = !!reservedSoul;
     const archive = this.orochi.file?.id === soulId && this.orochi.file;
     const selectedSoul = archive || this.queue.find(s => s.id === soulId);
@@ -1574,6 +1624,13 @@ const API = {
     if(selectedSoul&&!this.caseReady(selectedSoul))return {key:'soulArriving'};
     if (!archive && reservedCase && selectedSoul && selectedSoul !== reservedSoul) return { key:'devaCaseFirst', text:`โปรดตัดสินคดี${reservedSoul.name}ก่อน` };
     if (selectedSoul?.storyHearing && !forStoryHearing) return { key:'storyHearing' };   // Sita is never sentenced or escorted: her case closes in its own hearing (resolveSitaCase)
+    return null;
+  },
+  assignBlock(soulId, stKey, crewK, forStoryHearing = false) {
+    const held = this.hearingBlock(soulId, forStoryHearing);
+    if (held) return held;
+    const archive = this.orochi.file?.id === soulId && this.orochi.file;
+    const selectedSoul = archive || this.queue.find(s => s.id === soulId);
     const st = this.stations.find(s => s.def.k === stKey);
     if (!st || !isTrialDestination(st.def)) return { key: 'stationMissing' };
     if (!selectedSoul) return { key: 'soulMissing' };
@@ -1680,7 +1737,7 @@ const API = {
   judge(st, slot) {
     const soul = slot.soul, c = this.crewOf(st.crewK);
     const tags = st.def.tags;
-    const rabOf = () => clamp(48 + c.rabiab * 5 - this.queue.length * 4, 0, 100);
+    const rabOf = () => clamp(48 + (c?.rabiab || 0) * 5 - this.queue.length * 4, 0, 100);
 
     // ---- ประตูสวรรค์: สูตรกลับด้านทั้งหมด ----
     // คนบริสุทธิ์กับเทวดา "ไม่มีวาระ" — วัดกันแค่ว่าท่านส่งเขาไปถูกทางไหม
@@ -2136,7 +2193,7 @@ const API = {
       this.log(`✨ ${x.soul.who}ยังมีกรรม ${x.karmaLeft} — บุญส่งไปเกิดใหม่`, 'good');
     } else {
       this.ascended++;
-      const reward = x.rewardEligible === false ? 0 : 60;
+      const reward = x.rewardEligible === false ? 0 : GATE_ASCEND_REWARD;
       this.coin += reward;
       this.log(`🌟 ${x.soul.who}หมดกรรม — บุญส่งขึ้นสวรรค์${reward ? ` · พ่อให้รางวัล ${reward} เบี้ยกรรม` : ''}`, 'good');
     }
