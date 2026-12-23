@@ -62,18 +62,16 @@ test('I2-C: fill stops when HP supplies run out; higher-tier HP supplies still w
   g.inventory = {healthLarge:1}; fill.click(); assert.equal(g.hp, g.hpMax); assert.equal(g.inventory.healthLarge, undefined);
 });
 
-test('I2-C: frontier rest uses the same handlers; entering the next wave prevents further preparation use', () => {
+// FB6-EV9a (owner 23 Dec): the frontier trial has no halfway rest page any more - the rest handlers must do nothing between its waves
+test('I2-C: the frontier trial has no rest stop; the preparation handlers cannot be used between its waves', () => {
   const g = createGame(); g.zoneEvents.th = {frontierBreach:'cleared'};
   assert.ok(g.startChallenge());
   g.battle.wave = 5; g.battle.pendingWave = 6; g.battle.foes.forEach(f => f.hp = 0);
   g.battle.youHp = 1; g.inventory = {health:3};
-  assert.equal(g.zoneEventRestReady(), true);
+  assert.equal(g.zoneEventRestReady(), false);
   const {buttons, fill} = fixture(g, 'prep');
-  buttons.health.onclick(); assert.equal(g.inventory.health, 2);
-  fill.click(); assert.equal(g.battle.youHp, g.battle.youMax); assert.equal(g.inventory.health, 1);
-  assert.equal(g.advanceZoneEventWave(true), true);
-  g.battle.youHp = 1;
-  buttons.health.onclick(); fill.click(); assert.equal(g.inventory.health, 1); assert.equal(g.battle.youHp, 1);
+  buttons.health.onclick(); fill.click(); assert.equal(g.inventory.health, 3); assert.equal(g.battle.youHp, 1);
+  assert.equal(g.advanceZoneEventWave(), true); assert.equal(g.battle.wave, 6);
 });
 
 test('I2-C: no inventory disables all three icons and the fill action', () => {

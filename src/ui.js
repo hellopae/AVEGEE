@@ -103,7 +103,7 @@ import { fitBattleSprites, fitCutsceneImage, battleSpriteRect, spriteRectSync, s
 setBattleRectMapper((el, mode) => camera.rectOf(el, mode));
 import { attachBattleFx, prepareFlipbooks, playBattleFx, stopBattleFx, fxIdle, ultimateActive, hasBattleCamera, cameraRectOf, poseDurations, setBattleCamera } from './battle-fx.js?v=m2';
 import { recipeFor, foeTier, cueKindFor, cueImpactAt, poseContactMs, swordContactMs, leadInMs, powerVisual, foeRank, FOE_RANK_FX, RECIPE_META, fireLeadExtra, FIRE_CHARGE_MS, foeLungeContactMs, foeLungeDelayMs, FOE_LUNGE_ARRIVE_MS } from './battle-fx-map.js?v=m2';
-import { escortMoveName } from './boss-skills-data.js';
+import { escortMoveName, BOSS_ULTIMATE_VOICE, ESCORT_MOVE_VOICE } from './boss-skills-data.js';
 import { actionCutsceneLabel } from './action-cutscene-fx.js?v=m5';
 setBattleCamera(camera);   // M2: effects draw in the camera's fx layer and let its cues own shake/dim/flash
 import { planPlacement } from './battle-menu-layout.js?v=20261015-k5';
@@ -116,7 +116,7 @@ import { SINS, STATIONS, CREW, BAL, POWERS, SCENE, SPOTS, QUEUE_LINE,
          GUARD, guardName, guardTitle, LEVELS, MOB, TUTOR, ORDER_TIERS, KARMA_TIERS, ITEMS,
          KARMA_RELIEF, BATTLE, ZONES, ZONE_EVENTS, TARANG, FX_OF, ROOMS, ROOM_DEFAULT,
          ORDER_WARN, crewName, FRONTIER, returnsToFrontier, MERCHANT, BOON_SHOP, UPGRADES, INTENSITY_NAME,
-         CREW_HELP_LV, authorityOf, WEAPONS, BOSS_NAMES, CHALLENGE_STAND, CHALLENGE_REST_WAVE, CREW_POWER, REMORSE_PASS, FINAL_EVENT } from './data.js';
+         CREW_HELP_LV, authorityOf, WEAPONS, BOSS_ULTIMATE, BOSS_NAMES, BOSS_NAMES_EN, BOSS_TALK_FACE, CHALLENGE_TALK_NEEDS_GUIDE, CHALLENGE_STAND, CHALLENGE_REST_WAVE, CREW_POWER, REMORSE_PASS, FINAL_EVENT } from './data.js';
 import { weaponEffectLines, battleWeaponHudHtml, weaponIconSrc, weaponCooldownState, baseSwordIconSrc, baseSwordAttack, weaponSpriteSrc } from './weapons.js?v=i1b';
 import { showBagUseAnimation } from './bag-use-animation.js?v=large-items';
 import { BAG_SECTIONS, PROFILE_SECTIONS, carriedItems, weaponBonusComparison, bindMenuTabs } from './menu-ui.js';
@@ -3220,6 +3220,9 @@ function playActionCutscene(k, ultimate = null, imageOverride = null, nameOverri
     cut.insertAdjacentHTML('beforeend', '<i class="cut-dim"></i><i class="cut-speed"></i><i class="cut-flash"></i>');
     playUltimate('boss');
   }
+  // FB6: these two kinds of card say the move's name too (a boss with its own moves says it from its skill notice, so those are left alone)
+  const cardVoice = ultimate ? !ultimate.skill && BOSS_ULTIMATE_VOICE[ultimate.name] : !imageOverride && crewKey === 'guide' && cs && ESCORT_MOVE_VOICE;
+  if (cardVoice) playSkillVoice(cardVoice, getLang());
   const img = battleCutscenes.image(src) || (!g.battle ? document.createElement('img') : null);
   if (img) { if (!img.src) img.src = revisedImageUrl(src); img.onerror = () => img.remove(); img.alt = 'ภาพคั่นท่าพิเศษ — แตะเพื่อข้าม'; cut.prepend(img); }
   else { cut.dataset.imageState = 'unavailable'; void battleCutscenes.warm([src]); }
@@ -4104,6 +4107,8 @@ function runBossGuideStory(beat,onDone) {
   setTimeout(resume,200);
 }
 
+/** FB6-EV8 (owner 23 Dec): meeting a border captain for the trial is a conversation - Yama left, the captain right, over the live map where Yama stands,
+ *  his lines one at a time, then the two answers. No box telling the reward. */
 function openChallenge(onReturn) {
   const back = () => {
     if (dlg.open) return;
@@ -4112,25 +4117,34 @@ function openChallenge(onReturn) {
   };
   const zone = g.zone, ev = g.challengeEvent(zone);
   if (!ev || !g.challengeUnlocked(zone) || g.battle) return;
-  const w = ev.reward.weapon, name = BOSS_NAMES[zone].frontier, done = g.challengeDone(zone), wave = g.challengeStartWave(zone);
-  const go = done ? t('challenge.rematch') : wave > 1 ? t('challenge.resume', { wave }) : t('challenge.start');
-  const info = done ? t('challenge.info.replay') : wave > 1 ? t('challenge.info.checkpoint', { wave }) : '';
+  const name = getLang() === 'en' ? BOSS_NAMES_EN[zone] : BOSS_NAMES[zone].frontier, done = g.challengeDone(zone);
   const followUp = g.kinFollowUpLines();      // Z2-EVENTS (Rae 7.3): Akura's two extra lines after the chain-commander case, said once
-  pauseForDlg();
-  modal(`<div class="challenge-talk">
-    <img class="challenge-boss" src="${esc(storyFoeArt(`boss-frontier-${zone}`))}" alt="${esc(name)}">
-    <h2>${esc(name)}</h2>
-    ${followUp ? `<div class="challenge-followup" data-kin-followup>${followUp.map(l => `<p class="challenge-line">${esc(l)}</p>`).join('')}</div>` : ''}
-    <p class="challenge-line">“${esc(t(`challenge.${zone}.talk`))}”</p>
-    <p class="challenge-line">“${esc(t(`challenge.${zone}.invite`))}”</p>
-    <div class="challenge-weapon">${weaponImg(w)}<span><small>${esc(t('challenge.info.reward', { weapon:t(`weapon.${w}.name`) }))}</small>
-      ${weaponEffectLines(w).map(l => `<small>${esc(l)}</small>`).join('')}<small>${esc(t('weapon.only'))}</small></span></div>
-    ${info ? `<p class="hint">${esc(info)}</p>` : ''}
-    <div class="row"><button data-close>${esc(t('challenge.later'))}</button><button class="gold" data-challenge-go>${go}</button></div></div>`, d => {
-      if (followUp) g.kinFollowUpSeen();
-      d.querySelector('[data-challenge-go]').onclick = () => { if (g.startChallenge()) { dlg.removeEventListener('close', back); dlg.close(); openBattle(onReturn); } };
-    }, 'challenge-dialog');
+  const lines = (followUp || []).map(row => {
+    const [prefix, ...rest] = row.split(':');
+    return rest.length ? { name:prefix.trim(), text:rest.join(':').trim().replace(/^"(.*)"$/, '$1') } : { name, text:row };
+  });
+  if (!CHALLENGE_TALK_NEEDS_GUIDE[zone] || g.bossGuideFollowing()) lines.push({ name, text:t(`challenge.${zone}.talk`) });
+  lines.push({ name, text:t(`challenge.${zone}.invite`) });
+  void showBattlePlace();
+  const say = openTalkScene({ who:name, npc:{ kind:'half', whole:true, url:storyFoeArt(`boss-frontier-${zone}`), face:BOSS_TALK_FACE[zone] }, cls:'challenge-scene' });
+  if (followUp) g.kinFollowUpSeen();
+  const answers = [
+    { label:t('challenge.later'), act:() => dlg.close() },
+    { label:t(done ? 'challenge.rematch' : 'challenge.start'), gold:true, attr:'data-challenge-go',
+      act:() => { if (g.startChallenge()) { dlg.removeEventListener('close', back); dlg.close(); openBattle(onReturn); } } },
+  ];
+  const paint = i => say(i < lines.length - 1
+    ? { ...lines[i], next:{ label:t('talk.next'), act:() => paint(i + 1) } }
+    : { ...lines[i], choices:answers });
+  paint(0);
   dlg.addEventListener('close', back);
+}
+/** FB6-EV21 (owner 23 Dec): meeting a gate keeper is the same talk scene over the live map (notices that carry `talk`). */
+function openNoticeTalk(id, n) {
+  void showBattlePlace();
+  const say = openTalkScene({ who:n.title, npc:{ kind:'half', whole:true, ...n.talk }, cls:'notice-scene' });
+  say({ text:n.text, choices:[{ label:n.button, gold:true, attr:'data-notice-ok', act:() => { g.ackNotice(id); dlg.close(); setTimeout(() => g.onChange(), 0); } }] });
+  onDlgClose(() => { if (g.notices.includes(id)) g.ackNotice(id); });
 }
 
 /** Z1-EVENTS notice window (case 5 nurse ledger · case 12 Sita arrival / PHANTOM-404). Text: src/z1-events.js NOTICES. Shown once (g.ackNotice). */
@@ -4173,6 +4187,8 @@ function openStoryNotice(id) {
   pauseForDlg();
   let detail = false;
   if (n.en && getLang() === 'en') n = { ...n, ...n.en };   // T4: notices that carry an English block (R1 A / R2 A) show it
+  if (n.talk) { openNoticeTalk(id, n); return; }
+  if (typeof keepRoadBehind === 'function') keepRoadBehind();
   if (id === 'weapon-kusanagi-received') {
     const w = WEAPONS.kusanagi;
     n = {...n, text:n.text.replace('{atk}', Math.round(w.atk * 100)).replace('{crit}', Math.round(w.effect.bonus * 100))};
@@ -4290,21 +4306,23 @@ function openYomathatPier() {
 function openTalkScene({ who, npc, cls = '' }) {
   closeTalk(); pauseForDlg();
   dlg.replaceChildren(); openDlg(`story-talk ${cls}`.trim());
-  const box = createTalkBox({ host:dlg, onTap() { box.finish(); } });
+  let onNext = null;
+  const box = createTalkBox({ host:dlg, onTap() { if (!box.finish()) onNext?.(); } });
   const gen = dlgGen, gone = () => {
     if (dlg.open && gen === dlgGen) return;   // queued close of the window this scene replaced
     dlg.removeEventListener('close', gone); box.destroy();
   };
   dlg.addEventListener('close', gone);
-  return ({ text, choices, extraHtml = '' }) => {
+  return ({ text, choices = [], extraHtml = '', name = who, next = null }) => {
+    onNext = next?.act || null;
     box.show({
-      who, text, speaker:'npc', hero:talkPortrait('yama', battleHeroStyle(), 'normal', { profile:talkProfile }), npc, extraHtml,
+      who:name, text, nextLabel:next?.label, speaker:'npc', hero:talkPortrait('yama', battleHeroStyle(), 'normal', { profile:talkProfile }), npc, extraHtml,
       actionsHtml:choices.map((c, i) => `<button type="button" data-talk-choice="${i}"${c.gold ? ' class="gold"' : ''}${c.disabled ? ' disabled' : ''} ${c.attr || ''}>${esc(c.label)}</button>`).join(''),
     });
-    box.el.querySelector('.tk-next').hidden = true;
+    box.el.querySelector('.tk-next').hidden = !next;
     box.el.querySelector('.tk-line').scrollTop = 0;
     box.actionsEl.querySelectorAll('[data-talk-choice]').forEach(b => b.onclick = () => choices[Number(b.dataset.talkChoice)].act());
-    box.actionsEl.querySelector('button:not(:disabled)')?.focus();
+    (next ? box.el.querySelector('.tk-next') : box.actionsEl.querySelector('button:not(:disabled)'))?.focus();
     return box;
   };
 }
@@ -4325,7 +4343,7 @@ function showPierTalk(lines, en) {
     box.show({
       who, text:quote.slice(1,-1), speaker:who === (en ? 'Yama' : 'ยามา') ? 'hero' : 'npc',
       hero:talkPortrait('yama', battleHeroStyle()),
-      npc:{ kind:'half', url:'img/zone-boss-guide-v2.webp', face:'R' },
+      npc:{ kind:'half', whole:true, url:'img/zone-boss-guide-v2.webp', face:'R' },
       nextLabel:waiting && index === lines.length - 1 ? PIER_TALK.later[lang] : t('talk.next'),
       actionsHtml:choose ? `<button type="button" data-yomathat-go>${esc(PIER_TALK.go[lang])}</button>
         <button type="button" data-yomathat-wait>${esc(PIER_TALK.wait[lang])}</button>` : '',
@@ -4530,7 +4548,7 @@ function openFrontier(fromWalk = false, breachArg = null, introSeen = false, app
 function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending()?.key) {
   if (g.returnGuardAtGate()) { openReturnGuard(); return; }
   pauseForDlg();
-  if (typeof hideBattlePlace === 'function') hideBattlePlace();   // FB6 BA7: the walk itself is back
+  if (typeof hideBattlePlace === 'function') hideBattlePlace(); borderRoad = false;   // FB6 BA7: the walk itself is back
   let myGen = -1;
   const mine = () => myGen < 0 || (dlg.open && dlgGen === myGen);
   const state = g.frontierOf();
@@ -4741,6 +4759,7 @@ function openBattle(after) {
   for (const actor of g.battleActors()) for (const skill of [skillForActor(actor), ...questSkillsForActor(actor)]) warmSkillVoice(battleVoiceId(actor, skill), getLang());
   warmCrewVoice([...g.battleActors().map(crewVoiceGroup), ...(B.foes || []).map(f => foeVoiceGroup(f, g.zone))].filter(Boolean), getLang());
   for (const foe of B.foes || []) for (const move of foe.skills || []) warmSkillVoice('boss-' + move.id, getLang());
+  for (const id of [BOSS_ULTIMATE_VOICE[BOSS_ULTIMATE[g.zone]?.name], g.battleActors().some(a => a.guestGuide) && ESCORT_MOVE_VOICE]) if (id) warmSkillVoice(id, getLang());
   battleCutscenes = createCutsceneReadiness();
   const boxedCards = new Set();
   const warmCardBoxes = sources => {
@@ -5609,7 +5628,7 @@ function openBattle(after) {
     // กล่องบน = หัวข้อ + คำอธิบาย + ภาพศัตรู + ปุ่ม "เข้าสู้" · กล่องล่าง = 3 ช่อง พ่อค้า / นิรา / กล่องยา
     // วางเป็นชั้นทับในกล่องต่อสู้ — กด ✕ แล้วเห็นฉากต่อสู้ข้างหลังเต็ม และกด "เตรียมศึก" เปิดกลับได้ก่อนเข้าสู้
     const prepOn = rest || b.kind === 'zoneBoss' && !b.prepStarted && !b.over;
-    const goLabel = rest ? b.challenge ? t('challenge.rest.go', { wave:b.pendingWave }) : b.pendingWave === 4 ? 'เข้าสู้หัวหน้าทั้ง 4 โซน' : 'เข้าสู้บอสใหญ่' : t('event.prep.fight');
+    const goLabel = rest ? b.pendingWave === 4 ? 'เข้าสู้หัวหน้าทั้ง 4 โซน' : 'เข้าสู้บอสใหญ่' : t('event.prep.fight');
     const prepFoeArt = () => {
       if (!rest) return storyFoeArt(b.sp);
       const ev = ZONE_EVENTS[b.zone]?.find(e => e.k === b.eventKey);
@@ -5618,7 +5637,7 @@ function openBattle(after) {
     };
     const prepLayer = prepOn ? `<div class="prep-layer" data-prep-layer ${prepHidden ? 'hidden' : ''}><div class="prep-layer-card">
       ${eventAlertMainHtml(rest ? zoneEventText(ZONE_EVENTS[b.zone]?.find(e => e.k === b.eventKey)?.title) : t('battle.prep.title'),
-        rest ? (b.challenge ? t('challenge.rest.text', { wave:b.pendingWave }) : b.pendingWave === 4 ? t('battle.prep.rest4') : t('battle.prep.rest8')) : t('battle.prep.sub'),
+        rest ? (b.pendingWave === 4 ? t('battle.prep.rest4') : t('battle.prep.rest8')) : t('battle.prep.sub'),
         prepFoeArt(), `<button class="gold event-alert-go" data-prep-go>⚔️ ${esc(goLabel)}</button>`,
         { note: b.proofBonus ? `<div class="prep-note good">✓ ${esc(t('battle.prep.proof'))} ${b.proofBonus}</div>` : '',
           extraTop: `<div class="prep-top-actions"><button data-prep-pause aria-label="${esc(t('battle.pause'))}"><img src="img/ui/icon-pause.webp?v=dr1b1-icons" alt=""></button>
@@ -7078,6 +7097,7 @@ function holdScene(load) {
 }
 function openDungeon() {
   if(!dungeonStatus(g)||g.battle||g.pendingRecovery)return;
+  hideBattlePlace();borderRoad=true;
   let destroy=null;
   const sceneLoad=dungeonSceneLoad(g);
   modal('<div id="dungeon-root"></div>',d=>{
@@ -9122,6 +9142,10 @@ let rewardAfter = null, rewardOpen = false;
 // FB6 BA7 (owner 23 Dec, f3 / f4): behind the windows after a border or gate fight stands the place Yama is really in - the live border map of this zone,
 // drawn by the same code as the walk (so both map modes, all zones, Yama at his spot), held still. It goes when the walk itself is back or nothing is open.
 let battlePlace = null;
+// True from the first sight of the border road until the gate court, the town or a new game replaces it: windows opened from the road keep the road behind them.
+let borderRoad = false;
+const onBorderRoad = () => borderRoad && !g.pendingRecovery && !!dungeonStatus(g);
+function keepRoadBehind() { if (onBorderRoad() && !battlePlace && globalThis.document?.body) void showBattlePlace(); }
 function hideBattlePlace() {
   if (!battlePlace) return;
   clearInterval(battlePlace.timer); battlePlace.walk?.destroy(); battlePlace.el.remove(); battlePlace = null;
@@ -9130,8 +9154,10 @@ async function showBattlePlace() {
   hideBattlePlace();
   if (!globalThis.document?.body) return;
   const zone = g.zone, el = document.createElement('div');
-  el.className = 'battle-place'; el.setAttribute('aria-hidden', 'true'); el.inert = true;
-  el.innerHTML = '<div class="frw-fullscreen"><div class="frw-map"><canvas width="1376" height="768"></canvas></div></div>';
+  // FB6-T3: on a border road the place is the road itself (the road's own view, held still: no walking, no encounters)
+  const onRoad = !!dungeonStatus(g);
+  el.className = onRoad ? 'battle-place on-road' : 'battle-place'; el.setAttribute('aria-hidden', 'true'); el.inert = true;
+  el.innerHTML = onRoad ? '' : '<div class="frw-fullscreen"><div class="frw-map"><canvas width="1376" height="768"></canvas></div></div>';
   document.body.append(el);
   const mine = battlePlace = { el, walk:null, timer:0, quiet:0 };
   mine.timer = setInterval(() => {
@@ -9139,6 +9165,12 @@ async function showBattlePlace() {
     mine.quiet = busy ? 0 : mine.quiet + 1;
     if (g.zone !== zone || g.over || mine.quiet > 3) hideBattlePlace();
   }, 300);
+  if (onRoad) {
+    const chased = g.dungeonChaseCooldown;   // the next real view of the road still gets this grace period
+    mine.walk = { destroy:mountDungeonView(el, g, { isPaused:() => true }) };
+    g.dungeonChaseCooldown = chased;
+    return;
+  }
   const bg = themeBackground(zone, 'frontier'), load = frontierSceneLoad(zone, bg);
   if (load) await load(() => {});
   if (battlePlace !== mine) return;
@@ -9155,7 +9187,7 @@ function openBattleReward() {
   const model = rewardView(r), totals = [], rows = [];
   const profile = r.victoryProfile;
   // FB6 BA7: a border / gate reward carried the old painting of the gate - the live place takes its spot
-  const atGate = !!r.background && r.background === themeBackground(g.zone, 'frontier') && !!globalThis.document?.body;
+  const atGate = (typeof onBorderRoad === 'function' && onBorderRoad() || !!r.background && r.background === themeBackground(g.zone, 'frontier')) && !!globalThis.document?.body;
   if (atGate) void showBattlePlace();
   if (model.coin > 0) totals.push(`<div class="reward-row"><img src="img/ui/icon-coin.webp?v=dr1b1-icons" alt=""><span><b>${esc(t('reward.coin'))}</b></span><span class="amt" aria-hidden="true" data-reward-coin>+${model.coin}</span></div>`);
   if (model.exp > 0) totals.push(`<div class="reward-row"><span class="badge">EXP</span><span><b>${esc(t('reward.exp'))}</b></span><span class="amt" aria-hidden="true" data-reward-exp>+${model.exp}</span></div>`);
@@ -9308,6 +9340,7 @@ function showPendingStory(fromTrial = false) {
     const classes = ['intro-comic-dialog'];
     if (comic.compact) classes.push('compact-story-portrait');
     if (comic.borderGate) classes.push('border-gate-backdrop');
+    if (typeof keepRoadBehind === 'function') keepRoadBehind();
     pauseForDlg();
     const cls = lines ? 'story-talk' : classes.join(' ');
     if (fromTrial && dlg.open) dlg.className = cls;

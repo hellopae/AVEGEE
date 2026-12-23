@@ -121,15 +121,14 @@ test('F15–F17 equip, restore, remove, win Fang and replay', () => {
   assert.equal(g.weapons.equipped,null);
   g.equipWeapon('fafuen');
   g.zoneEvents.th={frontierBreach:'cleared'};
-  for (const rematch of [false,true]) {
-    const b=g.startChallenge();
-    assert.equal(b.rematch,rematch);
-    g.winChallenge(b);
-    assert.equal(b.reward.weapon,rematch?undefined:'fang');
-    assert.deepEqual(g.weapons,{owned:{fang:true,fafuen:true},equipped:'fafuen'});
-    g.battle=null;
-  }
-  assert.equal(g.challenge.th.wins,2);
+  const b=g.startChallenge();
+  assert.equal(b.rematch,false);
+  g.winChallenge(b);
+  assert.equal(b.reward.weapon,'fang');
+  assert.deepEqual(g.weapons,{owned:{fang:true,fafuen:true},equipped:'fafuen'});
+  g.battle=null;
+  assert.ok(!g.startChallenge());   // FB6-EV14b (owner 23 Dec): beaten once, Tanthasura has left the arena - no rematch on border 1-2
+  assert.equal(g.challenge.th.wins,1);
   assert.deepEqual(g.storyQueue.map(p=>p.key),['weapon-fang']);
 });
 

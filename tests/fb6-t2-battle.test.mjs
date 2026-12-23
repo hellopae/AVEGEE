@@ -116,7 +116,7 @@ test('BA4: a ground canvas made during a frame draws at the same scale as the ot
 });
 
 test('BA7: after a border / gate fight the live border (not the old painting) stays behind the reward and item windows', () => {
-  assert.ok(ui.includes("const atGate = !!r.background && r.background === themeBackground(g.zone, 'frontier')"));
+  assert.ok(ui.includes("|| !!r.background && r.background === themeBackground(g.zone, 'frontier'))"));
   assert.ok(ui.includes('makeFrontierWalk(el.querySelector(\'canvas\')'), 'drawn by the same code as the walk: both map modes, every zone');
   assert.ok(ui.includes("if (typeof hideBattlePlace === 'function') hideBattlePlace();"), 'gone when the walk is back');
   assert.ok(index.includes('.battle-place{position:fixed;inset:0;'));

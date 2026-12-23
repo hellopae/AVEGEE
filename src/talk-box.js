@@ -53,6 +53,13 @@ export function createTypewriter(shown, rest, { ms = TYPE_MS, reduced = false, t
   return api;
 }
 
+/** FB6-ZB4a: the name plate carries the speaker's name only. A stage direction in brackets before or after it - "(เสียงนอกจอ ก่อนเห็นตัว) พ่อค้า",
+ *  "พ่อค้า (หอบ)" - is not part of the name; "จดหมาย (โกคุ)" (a letter from someone) is. */
+export function speakerName(who) {
+  const name = String(who || '').trim().replace(/^(\([^)]*\)\s*)+/, '');
+  return /^(จดหมาย|Letter)\b|^จดหมาย/.test(name) ? name : name.replace(/(\s+\([^)]*\))+$/, '');
+}
+
 // ---------------------------------------------------------------- DOM
 /** TK3b: มีกล่องคุยเปิดอยู่กี่ใบ — แผนที่ (scene.js) ซ่อนบทพูดบนหัวตัวละครตอนเปิด · createTalkBox +1 · destroy -1 (ทุกทางปิดผ่าน destroy ตัวเดียว) */
 let openBoxes = 0;
@@ -96,6 +103,7 @@ export function createTalkBox({ doc = globalThis.document, host = doc?.body, onT
     const fig = figs[which], img = fig.querySelector('img');
     if (!portrait?.url) { fig.hidden = true; img.removeAttribute('src'); delete fig.dataset.src; return; }
     fig.hidden = false; fig.classList.toggle('profile', portrait.kind === 'profile');
+    fig.classList.toggle('whole', !!portrait.whole); fig.classList.toggle('high', portrait.whole === 'high');      // a whole standing figure: drawn larger, legs behind the box, so its face matches the half portraits
     // TK3b: ยามา (ซ้ายจอ) ต้องหันขวา · คู่สนทนา (ขวาจอ) ต้องหันซ้าย — รูปที่หันผิดฝั่งกลับด้วย CSS scaleX(-1) ที่ <img> · รูปโปรไฟล์ไม่กลับ
     fig.classList.toggle('flip', portraitNeedsFlip(portrait, which));
     if (fig.dataset.src !== portrait.url) {                 // รูปเดิมไม่โหลดซ้ำ/ไม่เด้งเข้าใหม่ระหว่างบท
@@ -105,6 +113,13 @@ export function createTalkBox({ doc = globalThis.document, host = doc?.body, onT
       img.src = revisedImageUrl(portrait.url);
       if (img.complete && img.naturalWidth) fig.classList.add('ready');
     }
+  };
+
+  // ZB4a: a long name gets smaller letters until it sits inside its plate (12 px at least)
+  const fitName = plate => {
+    plate.style.fontSize = '';
+    if (plate.hidden || typeof getComputedStyle !== 'function') return;
+    for (let size = parseFloat(getComputedStyle(plate).fontSize); size > 12 && plate.scrollWidth > plate.clientWidth; size--) plate.style.fontSize = `${size - 1}px`;
   };
 
   const handleTap = ev => {
@@ -123,8 +138,10 @@ export function createTalkBox({ doc = globalThis.document, host = doc?.body, onT
       if (destroyed) return api;
       root.dataset.speaker = view.speaker === 'hero' ? 'hero' : 'npc';
       setFig('hero', view.hero); setFig('npc', view.npc);
-      nameEl.textContent = view.who || '';
-      q('.tk-name').hidden = !view.who;
+      const who = speakerName(view.who);
+      nameEl.textContent = who;
+      q('.tk-name').hidden = !who;
+      fitName(q('.tk-name'));
       nextBtn.textContent = view.nextLabel || '';
       nextBtn.setAttribute('aria-label', view.nextLabel || '');
       actions.innerHTML = view.actionsHtml || '';

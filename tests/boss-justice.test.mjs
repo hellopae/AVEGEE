@@ -133,7 +133,8 @@ test('final world sentencing keeps ending02 locked until mirror, actual punishme
  assert.ok(!h.storyQueue.some(p=>p.key==='ending'));
  assert.equal(releaseBoss(h),true);assert.equal(h.storyQueue.at(-1).key,'ending');assert.equal(h.gameCompleted,true);
 });
-test('actual completed tenth-wave frontier challenges enter court in every zone; unfinished wave does not',()=>{
+// FB6-EV15 (owner 23 Dec): the arrest and the tribunal already happened after the raid - the 10-wave trial is a duel and ends without a court.
+test('a completed tenth-wave frontier challenge opens no court in any zone',()=>{
  for(const [zone,unlock] of [['th','frontierBreach'],['asia','asiaRageBreach'],['west','westVampireBreach'],['cyberhell','cyberBreach']]){
   const g=game();g.zone=zone;syncSceneZone(zone);g.zoneEvents[zone]={[unlock]:'cleared'};
   g.challengeOf(zone).checkpoint=9;const b=g.startChallenge();assert.ok(b);assert.equal(b.wave,10);
@@ -141,7 +142,8 @@ test('actual completed tenth-wave frontier challenges enter court in every zone;
   for(const f of b.foes){f.atk=[0,0];f.hp=1;}b.youHp=b.youMax=10000;
   for(let n=0;n<20&&!b.over;n++){const foe=b.foes.find(f=>f.hp>0);g.selectFoe(foe.id);g.battleAct('atk');}
   assert.equal(b.over,'win');g.endBattle();
-  const c=bossJusticeCase(g);assert.ok(c,zone);assert.equal(c.frontierBoss,true);assert.equal(c.art,`boss-frontier-${zone}`);
+  assert.equal(bossJusticeCase(g),null,zone);assert.equal(Object.keys(g.bossJustice?.ledger||{}).length,0,zone);
+  assert.equal(g.storyQueue.some(p=>/boss-(to-dais|punished|released)$/.test(p.key)),false,zone);
  }
 });
 
