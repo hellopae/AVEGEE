@@ -70,7 +70,8 @@ def settle(pg, secs=60):
             pg.evaluate("()=>{[...document.querySelectorAll('.actor-segment')].find(b=>b.offsetParent&&b.textContent.trim().startsWith('โจมตี'))?.click()}"); pg.wait_for_timeout(250)
             pg.evaluate("()=>{document.querySelector('.cam-world [data-foe-id]')?.click()}")
         pg.evaluate(CLICK)
-        idle = not (s['dlg'] or s['battle'] or s['story'] or s['notices'] or s['travel'] or s['loading'])
+        # FB7 GU5: a gate crossing ends in the destination's gate court, which is a window of its own
+        idle = not (s['dlg'] not in ('', 'frontier-map-dialog') or s['battle'] or s['story'] or s['notices'] or s['travel'] or s['loading'])
         quiet = quiet + 1 if idle else 0
         if quiet >= 10: return s
     raise AssertionError(f'the scene never settled: {s}')
@@ -82,7 +83,7 @@ def walk_out(pg, f=.955, secs=60):
     pg.wait_for_selector('.asset-loading', state='detached', timeout=90000); pg.wait_for_selector('.dungeon-load', state='hidden', timeout=90000); pg.wait_for_timeout(1200)
     end, i, last = time.time() + secs, 0, None
     while time.time() < end:
-        if not pg.evaluate("()=>!!document.querySelector('.dungeon-stage')"): return
+        if not pg.evaluate("()=>!!document.querySelector('dialog.dungeon-dialog[open] .dungeon-stage')"): return   # the road kept behind a gate scene has a stage too
         pg.evaluate("()=>document.querySelector('.dungeon-stage canvas')?.focus()")
         pos, aim = pg.evaluate(AIM)
         keys = ([] if abs(aim[0] - pos[0]) <= .003 else ['ArrowRight' if aim[0] > pos[0] else 'ArrowLeft']) + ([] if abs(aim[1] - pos[1]) <= .003 else ['ArrowDown' if aim[1] > pos[1] else 'ArrowUp'])
@@ -119,6 +120,7 @@ def gate(pg, frm, to, setup):
     seen = pg.evaluate('()=>window.__seen'); shot(pg, f'{TAG[0]}-arrived')
     assert s['zone'] == to, f'first walk ended in {s["zone"]}, not {to}: {s}'
     assert s['route'] is None, f'the trail is still open: {s}'
+    assert s['dlg'] == 'frontier-map-dialog', f'did not come out in the gate court: {s}'
     assert seen['loading'] >= 1, f'no preloading page: {seen}'
     assert not seen['panel'], f'a bare travel page showed: {seen["panel"]}'
     return f'{frm} -> {to} on the first walk; preloading pages {seen["loading"]}; no travel panel'
