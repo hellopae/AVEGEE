@@ -30,7 +30,7 @@ import { boatLane, boatPatrolTarget, stepBoat, boatWake } from './ferry-geometry
 import { HARBOUR_BELLS } from './boatman.js';
 import { mapDprCap } from './graphics-setting.js';   // GFX-1110
 import { addGroundSpriteLayers } from './town-ground-sprites.js';
-import { addBridgeRailFrontLayers } from './town-bridge-rail-front.js';
+import { addBridgeRailFrontLayers, setRailHero } from './town-bridge-rail-front.js';
 import { drawConstruction as drawSheet } from './construction-sheets.js';
 import { drawTownNightEffects, drawTownClouds } from './town-night-effects.js?v=night-v1';
 import { drawCodexClouds, drawCodexPuffs, cloudsMode } from './town-clouds-codex.js';   // CLOUDS-MIX: Codex's drawn clouds + the cloud shader (?clouds=shader = the original, ?clouds=codex = laid over it)
@@ -72,6 +72,10 @@ const CHAR_SCALE_BASE = 0.8;
 export const TOWN_CHAR_K = 0.75;
 export let CHAR_SCALE_MAP = CHAR_SCALE_BASE;   // live binding: ui.js hit padding / pins read the current value
 let CREW_H = 82 * CHAR_SCALE_MAP, HERO_H = mapActorHeight('yama') * CHAR_SCALE_MAP, SOUL_H = 64 * CHAR_SCALE_MAP;
+// FB8 MP3 (owner 23 Dec, m3): the old ape is a broad figure, so at a spirit's usual box (1.12x at the head of the queue) it towered over the
+// others.  Its box is fixed, wherever it stands, so that what is painted (94 % of the box) is as tall as a walking spirit (98 % of .82).
+export const MAP_SOUL_FIT = Object.freeze({ 'soul-ape-elder-asia': .82 * .98 / .94 });
+const soulHeight = (sp, usual) => MAP_SOUL_FIT[sp] ? SOUL_H * MAP_SOUL_FIT[sp] : usual;
 /** Relative actor size of the zone being drawn (1 everywhere except the Zone 1 town). */
 export const mapCharK = () => CHAR_SCALE_MAP / CHAR_SCALE_BASE;
 export function setMapCharScale(zone) {
@@ -560,6 +564,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   // Preserve the painted bridge pass, but keep it below all actors in
   // the west preview. Subtract a constant so overlapping slice edges
   // still composite in the original order. The mesh cuts the body.
+  setRailHero(g.player?{x:g.player.x,y:g.player.y,h:HERO_H}:null);   // FB8 MP2: the rail in front of Yama thins
   if(layout?.bridgePass)beforeActor=layout.bridgePass(at,ctx,t);
   else if(projection&&g.zone==='west')addBridgeRailFrontLayers((depth,draw)=>at(depth-SCENE.h,draw),ctx,g.zone,t);
   else if(town)addBridgeRailFrontLayers(at,ctx,g.zone,t);   // T3/5: the near rail of every bridge is drawn again over the legs of whoever stands on the deck
@@ -589,7 +594,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   docked.forEach((arrival,i)=>{
     const s=g.queue.find(q=>q.id===arrival.soulId);if(!s)return;
     const x=SPOTS.ferry.from[0]+(i%3-1)*24,y=SPOTS.ferry.from[1]-Math.floor(i/3)*22;
-    const qh=SOUL_H*.9;spot_(x,y,qh);
+    const qh=soulHeight(s.sp,SOUL_H*.9);spot_(x,y,qh);
     shade(x,y,qh,c=>drawSoul(c,x,y,qh,soulTime+s.id*300,'#d9eaff',s.sp||7));
     overlay(() => tag(ctx,x,y-SOUL_H-10,t,[zoneWorkers(g).length?'⛵ รอคนงานที่ท่าเรือ':'⛵ รอนิราที่ท่าเรือ','#f7c371']));
   });
@@ -597,7 +602,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     if(arriving.has(s.id))return;
     const p = QUEUE_LINE[i];
     if (!p) return;
-    const qh = i === 0 ? SOUL_H * 1.12 : SOUL_H;
+    const qh = soulHeight(s.sp, i === 0 ? SOUL_H * 1.12 : SOUL_H);
     spot_(p[0], p[1], qh);
     // F19 (owner 15 Nov): the queue stands in the actor layer (sorted by its feet) and its labels are drawn after the whole layer -
     // before, souls and their "waiting" tag were painted under the judgement dais, which cut the tag at the lowest step.
@@ -624,7 +629,8 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     const [x,y] = waiting ? QUEUE_LINE[0] : [motion.x,motion.y];
     spot_(x, y, SOUL_H * .82);
     at(depth(x,y), () => {
-      shade(x, y, SOUL_H * .82, c => drawSoul(c, x, y, SOUL_H * .82, soulTime + v.id * 300, '#d9eaff', v.sp || 7));
+      const vh = soulHeight(v.sp, SOUL_H * .82);
+      shade(x, y, vh, c => drawSoul(c, x, y, vh, soulTime + v.id * 300, '#d9eaff', v.sp || 7));
       overlay(() => {
         if (frozen) tag(ctx, x, y-SOUL_H-16, 0, ['!!!','#ff9a7a']);
         else if (waiting && v.crew) tag(ctx, x, y - SOUL_H - 12, t,
@@ -704,7 +710,8 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
         ctx.beginPath(); ctx.arc(x, y - 26, 44, 0, Math.PI * 2); ctx.fill();
       }
       if (sel?.kind === 'soul' && sel.key === walk.soul.id) overlay(() => ring(ctx, x, y, t, 24));
-      shade(x, y, SOUL_H * .82, c => drawSoul(c, x, y - (exit ? progress * 20 : 0), SOUL_H * .82,
+      const wh = soulHeight(walk.soul.sp, SOUL_H * .82);
+      shade(x, y, wh, c => drawSoul(c, x, y - (exit ? progress * 20 : 0), wh,
         soulTime + walk.soul.id * 300, '#d9eaff', walk.soul.sp || 7));
       overlay(() => {
         if (frozen) tag(ctx, x, y-SOUL_H-16, 0, ['!!!','#ff9a7a']);

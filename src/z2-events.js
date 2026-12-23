@@ -161,8 +161,8 @@ export const Z2_JOURNAL = Object.freeze({ phantom2:BASE_NOTICES['z2-ape-phantom'
 
 /** New deva.asia.arrival (Rae 1.10) - the owner's order: the deva comes down after ONE spirit has fallen. i18n.js reads these two. */
 export const DEVA_ASIA_ARRIVAL = Object.freeze({
-  th:'ท่านปราบไปหนึ่งตนแล้ว อีกสองตนข้าช่วยรับเอง เมื่อไฟสงบ หากท่านพร้อม โปรดมาพบข้าเพื่อทดสอบฝีมือ',
-  en:'You have subdued one spirit. I shall help with the other two. Once the fire has settled, come and find me when you are ready for a test of skill.',
+  th:'ท่านปราบไปหนึ่งตนแล้ว อีกสองตนข้าจัดการให้แล้ว เมื่อไฟสงบ หากท่านพร้อม โปรดมาพบข้าเพื่อทดสอบฝีมือ',
+  en:'You have subdued one spirit. I have dealt with the other two. Once the fire has settled, come and find me when you are ready for a test of skill.',
 });
 
 // ---------------------------------------------------------------------------------------------------------------------

@@ -68,7 +68,7 @@ test('case 3: prison fire -> the deva comes down after ONE spirit, helps -> wait
   const coin = g.coin; g.startZoneEvent('asiaPrisonFire'); assert.equal(g.battle.foes.length, 3);
   assert.equal(g.battle.talk, Z2_TEXT.prisonFire.banner.th);
   strike(g);                                                             // ONE spirit fell
-  assert.equal(g.battle, null); assert.equal(g.devaVisits.asia.phase, 'descending');
+  assert.equal(g.battle.devaStrike, true); assert.equal(g.devaVisits.asia.phase, 'descending');   // FB8-T3: she comes down inside the fight
   assert.equal(g.devaVisits.asia.battle.foes.filter(f => f.hp > 0).length, 2, 'two spirits are left for the deva and Yama');
   assert.equal(g.finishDevaDescent(), true); assert.equal(g.storyQueue[0].key, 'deva-asia');
   assert.equal(storyOf('deva-asia').pages[0].line, DEVA_ASIA_ARRIVAL.th);
@@ -298,6 +298,7 @@ test('the crew relatives: unlocked by hiring, put in the queue once, the lines i
   const expectCase = { chaincmd:'taan', deserter:'guard', fakecup:'plerng', A2:'dam', granarysister:'boon' };
   for (const [k, who] of Object.entries(expectCase)) {
     assert.equal(g.queue.some(s => s.kin === k), false);
+    g.kinRest.asia = false;   // FB8-T3 EV2: an ordinary case has been judged since the last relative
     if (who === 'guard') { g.zoneEvents.asia.asiaGuardTest = 'cleared'; assert.ok(g.hireGuard()); } else if (who !== 'taan') assert.ok(g.hire(who), `hire ${who}`);
     g.ensureKinCases(); g.ensureKinCases();
     const soul = g.queue.find(s => s.kin === k); assert.ok(soul, `${k} is in the queue once`); assert.equal(g.queue.filter(s => s.kin === k).length, 1);
@@ -338,7 +339,7 @@ test("Akura's cave follow-up (Rae 7.3): only after the chain-commander case is c
 });
 
 test('fakecup: the relative tells the truth himself - no hypnosis, no karma, once', () => {
-  const g = fresh(); g.zoneEvents.asia = { asiaPrisonFire:'cleared', asiaDevaTest:'cleared' }; g.zoneCases.asia = 4; assert.ok(g.hire('plerng')); g.ensureKinCases();
+  const g = fresh(); g.zoneEvents.asia = { asiaPrisonFire:'cleared', asiaDevaTest:'cleared' }; g.zoneCases.asia = 4; g.kinSeen.chaincmd = true; assert.ok(g.hire('plerng')); g.ensureKinCases();   // FB8-T3: Gokū's relative has had his turn
   const soul = g.queue.find(s => s.kin === 'fakecup'); assert.ok(soul.assist);
   const hiddenBefore = soul.deeds.filter(d => !d.known).length; assert.ok(hiddenBefore >= 1); const karma = g.karma, mp = g.mp;
   assert.equal(g.kinAssistWhy(soul), '');
@@ -358,7 +359,7 @@ test('A2 (old bandit case): Rae rewrite - the families\' winter help is a real m
   g.usedCases = CASES_ALL.filter(c => c.zone === 'asia' && c.k !== 'A2' && !c.quest).map(c => c.k);   // only A2 is left to be drawn
   for (let i = 0; i < 6 && !g.queue.some(s => s.case === 'A2'); i++) g.spawnSoul();
   const soul = g.queue.find(s => s.case === 'A2'); assert.ok(soul, 'A2 is drawn'); assert.equal(soul.kin, undefined);
-  assert.ok(g.hire('dam')); g.ensureKinCases();
+  g.kinSeen.chaincmd = true; assert.ok(g.hire('dam')); g.ensureKinCases();
   assert.equal(g.queue.filter(s => s.case === 'A2').length, 1, 'the existing A2 soul gets the relative - no second copy'); assert.equal(soul.kin, 'A2');
   assert.equal(soul.kinRepeat, undefined); assert.equal(g.kinRepeatLine('A2'), '', 'still waiting in the queue: nothing to explain');
 });
@@ -368,7 +369,7 @@ test('A2 judged BEFORE Kuro is hired: the copy that comes for the relative carri
   g.usedCases = CASES_ALL.filter(c => c.zone === 'asia' && c.k !== 'A2' && !c.quest).map(c => c.k);
   for (let i = 0; i < 6 && !g.queue.some(s => s.case === 'A2'); i++) g.spawnSoul();
   const first = g.queue.find(s => s.case === 'A2'); assert.ok(first); g.queue.splice(g.queue.indexOf(first), 1);       // judged and gone
-  assert.ok(g.hire('dam')); g.ensureKinCases();
+  g.kinSeen.chaincmd = true; assert.ok(g.hire('dam')); g.ensureKinCases();
   const copy = g.queue.find(s => s.kin === 'A2'); assert.ok(copy, 'the relative still gets its case'); assert.equal(copy.kinRepeat, true);
   assert.equal(g.kinRepeatLine('A2'), Z2_KIN_REPEAT_LINE); assert.ok(Z2_KIN_REPEAT_LINE.length > 20);
   assert.equal(reload(g).kinRepeatLine('A2'), Z2_KIN_REPEAT_LINE, 'kept across a reload');

@@ -213,7 +213,7 @@ export function createGame() {
     zoneCases: {}, zoneEvents: {}, eventMapClosed: {}, legacyBossGate:false, bossCleared: {}, bossRetryAt: {}, bossPending: false,
     zoneRewards:{},stationDrills:{},
     magic: freshMagic(),               // T4: Magic Lamp / summon state (src/lamp.js) - one for the whole game, saved at the top level of a save
-    orochi:{version:1, route:'main'}, storyCaseDone: {}, home67: null, lupin: null, notices: [], kinSeen: {}, kinDone: {}, apeVerdict: null, z1EventsVersion: 1,   // Z1-EVENTS: judged story cases · queued notice windows (ui.js openStoryNotice)
+    orochi:{version:1, route:'main'}, storyCaseDone: {}, home67: null, lupin: null, notices: [], kinSeen: {}, kinDone: {}, kinRest: {}, apeVerdict: null, z1EventsVersion: 1,   // Z1-EVENTS: judged story cases · queued notice windows (ui.js openStoryNotice)
     gameCompleted: false, teaBeds: {}, pendingRecovery:null,
     miniGoals: {}, offlineGrant: 0,
     bossGuides:{version:1,zones:{}}, bossGuarding: {}, bossWalk: null, zoneEntry: null,
@@ -701,6 +701,9 @@ const API = {
     // T8b: Zone 4's relative (WATSON-03's quest) comes after the record hall (case 10) is won and twelve cases are judged (Rae 4.4 `after:12`)
     const rows = this.zone === 'asia' ? Z2_KIN : this.zone === 'west' ? Z3_KIN : this.zone === 'cyberhell' ? Z4_KIN : null;
     if (!rows || this.over || this.zoneEventStatus(this.zone === 'asia' ? 'asiaDevaTest' : this.zone === 'west' ? 'westDevaTest' : 'cyberSala') !== 'cleared') return;
+    // FB8-T3 EV2: one at a time in every zone - the next one comes only when the one before has been judged and an ordinary case has been judged after it.
+    // Pending = a relative's soul still waiting to be judged (on the dais, in the queue or held). A save with several already waiting keeps them all.
+    if (this.kinRest?.[this.zone] || rows.some(row => !this.kinDone[row.k] && [...this.queue, ...(this.held || [])].some(s => s.kin === row.k))) return;
     for (const row of rows) {
       if (this.kinSeen[row.k] || !this.kinHired(row) || (this.zoneCases[this.zone] || 0) < (row.atCases || 0)) continue;
       let soul = row.existing ? this.queue.find(s => s.case === row.k && !s.kin) : null;
@@ -715,6 +718,7 @@ const API = {
         if (!this.usedCases.includes(row.k)) this.usedCases.push(row.k);
       }
       soul.kin = row.k; if (repeat) soul.kinRepeat = true; this.kinSeen[row.k] = true; this.queueNotice(`kin-${row.k}`);
+      return;
     }
   },
   /** The line that explains why the same soul stands in the queue twice (only the old bandit case A2, when it was judged before its relative was hired). '' = nothing to explain. */
@@ -1547,8 +1551,9 @@ const API = {
   /** FB8 EV5 (owner 23 Dec): a story / quest soul whose right answer is heaven may arrive before the gate is built (the old ape of
    *  Zone 2). It is never postponed and never cut: heaven takes it from the hearing itself, no station and no keeper needed. */
   canSendToHeavenUnbuilt(soul) {
-    if (!soul?.pure || this.gateBuilt()) return false;
-    return isStoryCaseKey(this.zone, soul.case) || !!ALL_CASES.find(c => c.k === soul.case)?.quest;
+    // FB8-T3 GT (owner 23 Dec): every story, quest or relative's soul has this choice - offering it to the pure ones only gave the answer away
+    if (!soul || this.gateBuilt()) return false;
+    return !!soul.kin || isStoryCaseKey(this.zone, soul.case) || !!ALL_CASES.find(c => c.k === soul.case)?.quest;
   },
   sendToHeavenUnbuilt(soulId) {
     const soul = this.queue.find(s => s.id === soulId);
@@ -1559,11 +1564,15 @@ const API = {
     this.queue.splice(this.queue.indexOf(soul), 1);
     const verdict = this.judge({ def, crewK:null }, { soul, intensity:1 });
     // what the same soul pays by the ordinary road: the verdict coin, then the head's reward when the gate has checked it
-    this.ascended++; this.coin += verdict.coin + GATE_ASCEND_REWARD;
+    if (verdict.right) { this.ascended++; this.coin += verdict.coin + GATE_ASCEND_REWARD; }
     this.closed.unshift({ soul, zone:this.zone, verdict, stK:def.k, crewK:null, intensity:1, tick:this.tick });
     if (this.closed.length > 12) this.closed.pop();
-    this.log(`🌟 ${soul.who}ขึ้นสวรรค์ — ประตูสวรรค์เปิดรับจากแท่นพิพากษา · +${verdict.coin + GATE_ASCEND_REWARD} เบี้ยกรรม`, 'good');
+    if (verdict.right) this.log(`🌟 ${soul.who}ขึ้นสวรรค์ — ประตูสวรรค์เปิดรับจากแท่นพิพากษา · +${verdict.coin + GATE_ASCEND_REWARD} เบี้ยกรรม`, 'good');
     this.applyVerdict(verdict, soul, def.name);
+    if (!verdict.right) {   // the ordinary road's rule: the gate sends a soul that still carries karma back to the queue
+      soul.beaten = false; this.queue.push(soul);
+      this.log(`↩️ ${soul.who}ยังมีกรรม — ประตูสวรรค์ส่งกลับเข้าคิวให้ตัดสินใหม่`, 'bad');
+    }
     this.save(); this.onChange();
     return true;
   },
@@ -1799,6 +1808,7 @@ const API = {
     if (Number.isFinite(r.karma)) this.karma = clamp(this.karma + r.karma, 0, 100);
     if (Number.isFinite(r.score)) this.order = clamp(this.order + (r.score - 55) / 12, 0, 100);
     this.casesDone++; if (Number.isFinite(r.score)) this.scoreSum += r.score;
+    (this.kinRest ||= {})[this.zone] = !!soul.kin;   // FB8-T3 EV2: after a relative's verdict the next one waits for one ordinary case
     this.countZoneVerdict();
     this.refreshZoneEvents(this.zone);
     // เป้าหมายสั้น ๆ รายสาขา: เปิดหลักฐานที่ซ่อนอยู่และตัดสินได้ดีสามคดี
@@ -4425,7 +4435,7 @@ const API = {
       if (B.storyInterlude === 'th-team-judgment-unlock') B.storyInterlude = null;
       what = B.finaleMove || 'teamJudgment'; if (command) command = { ...command, actorId:'you', recipientId:'you' };
     }
-    if (!B || B.over || B.pendingWave || B.storyInterlude === 'west-hypnosis' || B.commandBusy) return false;
+    if (!B || B.over || B.pendingWave || B.storyInterlude === 'west-hypnosis' || B.commandBusy || B.devaStrike) return false;
     if (B.breachFinale === 'ready' && what !== (B.finaleMove || 'teamJudgment')) return false;   // foes wait
     const enemyOnly=command?.enemyOnly===true&&B.initiativeAction===true;
     const actor = command && this.battleActors().find(c => c.id === command.actorId);
@@ -5064,9 +5074,10 @@ const API = {
         const last = livingBefore.at(-1);
         B.foes.find(f => f.id === last.id).hp = last.hp;
       }
-      B.devaArrived = true;
+      // FB8-T3 (EV1, owner 23 Dec): she comes down INTO the fight. The battle stays on screen; `devaStrike` locks every command and enemy turn while
+      // ui.js plays the arrival (src/deva-strike.js), then finishDevaDescent() closes it and the old story -> win chain runs unchanged.
+      B.devaArrived = true; B.devaStrike = true;
       this.devaVisits.asia = { phase:'descending', battle:B };
-      this.battle = null;
       this.save(); this.onChange();
       return true;
     };
@@ -5533,10 +5544,19 @@ const API = {
     else { visit.phase = 'intro'; visit.elapsed = WEST_DEVA_RUN_MS; this.queueStory('deva-west'); }
     this.save(); this.onChange();
   },
+  /** FB8-T3: a save / a closed game in the middle of Kuroha's arrival (the battle itself is not saved, the visit keeps it): put the fight back so it is played inside it. */
+  resumeDevaStrike() {
+    const visit = this.devaVisits.asia;
+    if (this.battle || this.over || this.zone !== 'asia' || visit?.phase !== 'descending' || !visit.battle) return false;
+    this.battle = visit.battle; this.battle.devaStrike = true; this.battle.devaArrived = true; this.battle.commandBusy = false;
+    delete this.battle.turnAction;
+    this.onChange(); return true;
+  },
   finishDevaDescent() {
     const visit = this.devaVisits.asia;
     if (visit?.phase !== 'descending') return false;
     visit.phase = 'intro';
+    if (this.battle && this.battle === visit.battle) this.battle = null;
     this.queueStory('deva-asia'); this.save(); this.onChange(); return true;
   },
   completeDevaArrival() {
@@ -5545,7 +5565,7 @@ const API = {
     visit.phase = 'waiting';
     const b = visit.battle; delete visit.battle;
     if (b && this.zoneEventStatus('asiaPrisonFire') !== 'cleared') {
-      b.devaResolution = true; b.commandBusy = false;
+      b.devaResolution = true; b.commandBusy = false; delete b.devaStrike;
       const foe = b.foes.find(f => f.hp > 0);
       if (foe) {
         foe.hp = 1; b.selectedFoeId = foe.id; this.battle = b;
@@ -6595,7 +6615,7 @@ API.snapshot = function (withEntry = true) {
     orderWarns: this.orderWarns || 0, orderWarnAt: this.orderWarnAt || 0,
     zone: this.zone, outfit: this.outfit || this.zone, zoneSave: this.zoneSave || {},
     zoneCases: this.zoneCases, zoneEvents: this.zoneEvents, eventMapClosed:this.eventMapClosed, legacyBossGate:this.legacyBossGate,
-    orochi:structuredClone(this.orochi), storyCaseDone:{...this.storyCaseDone}, notices:[...this.notices], kinSeen:{...this.kinSeen}, kinDone:structuredClone(this.kinDone), apeVerdict:this.apeVerdict||null, z1EventsVersion:1, journalNotes:[...(this.journalNotes||[])],
+    orochi:structuredClone(this.orochi), storyCaseDone:{...this.storyCaseDone}, notices:[...this.notices], kinSeen:{...this.kinSeen}, kinDone:structuredClone(this.kinDone), kinRest:{...this.kinRest}, apeVerdict:this.apeVerdict||null, z1EventsVersion:1, journalNotes:[...(this.journalNotes||[])],
     sitaChoice:this.sitaChoice||null, wanthongPath:this.wanthongPath||null, guanyuEarned:!!this.guanyuEarned, lupin:this.lupin ? { ...this.lupin } : null, home67:this.home67 ? { ...this.home67 } : null, home67Joined:!!this.home67Joined, boatman:structuredClone(ensureBoatman(this)), guardReserve:this.guardReserve||null, zoneRewards:structuredClone(this.zoneRewards),stationDrills:{...this.stationDrills}, magic:structuredClone(ensureMagic(this)),
     gameCompleted: !!this.gameCompleted,
     e1Version:1, sideQuests:structuredClone(this.sideQuests),
@@ -7069,7 +7089,7 @@ API.restore = function (d) {
   }
   if (this.devaVisits.asia?.battle && this.zoneEvents.asia?.asiaPrisonFire !== 'cleared') this.zoneEvents.asia.asiaPrisonFire = 'active';
   this.storyCaseDone = { ...(d.storyCaseDone || {}) }; this.notices = [...(d.notices || [])];
-  this.kinSeen = { ...(d.kinSeen || {}) }; this.kinDone = structuredClone(d.kinDone || {}); this.apeVerdict = d.apeVerdict || null;
+  this.kinSeen = { ...(d.kinSeen || {}) }; this.kinDone = structuredClone(d.kinDone || {}); this.kinRest = { ...(d.kinRest || {}) }; this.apeVerdict = d.apeVerdict || null;
   this.journalNotes = [...(d.journalNotes || [])]; this.sitaChoice = SITA_OLD_CHOICE[d.sitaChoice] || d.sitaChoice || null; this.wanthongPath = d.wanthongPath || null; this.guanyuEarned = !!d.guanyuEarned; this.home67 = d.home67 || null; this.lupin = d.lupin ? { ...d.lupin } : null; this.home67Joined = !!d.home67Joined; this.boatman = d.boatman || null; ensureBoatman(this); this.guardReserve = d.guardReserve || null;
   if (this.notices.includes('sita-phantom')) recordSitaClue(this);
   migrateZ1Events(this, d);

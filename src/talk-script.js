@@ -74,11 +74,11 @@ export function stageLines(beats, ctx = {}) {
 /** A page picture that is a painting of the event (shown in full once); a portrait or a single figure is not. */
 export const isPainting = image => !!image && !/(-profile(-f)?|\/soul-[^/]*|img\/merchant)\.webp/.test(image);
 
-/** A page's rows as beats. `page.voice` names the speaker of a page whose words carry no name: its first row is said by that character (plate empty). */
+/** A page's rows as beats. `page.voice` names the speaker of a page whose words carry no name: its first row is said by that character, under `page.plate` if given. */
 function pageBeats(page) {
   const beats = parseScript(page.line);
   if (!page.voice || !beats.length || hasSpeech(beats)) return beats;
-  return [{ ...beats[0], kind:'say', who:'', actor:actorOf(page.voice), text:unquote(beats[0].text) }, ...beats.slice(1)];
+  return [{ ...beats[0], kind:'say', who:page.plate || '', actor:actorOf(page.voice), text:unquote(beats[0].text) }, ...beats.slice(1)];
 }
 
 /**
@@ -127,6 +127,7 @@ export function noticeLines(id, notice, ctx = {}) {
 // EV4: a line of the interrogation record that is the spirit's own voice ("...", a confession after the roar / the ice jar) - the rest is a note.
 const SOUL_VOICE = /^(?:(?:⚖️|💢)\s*)?(?:\.\.\.)?["“]|^❄️[^“]*“/;
 const SPIRIT = Object.freeze({ id:'spirit', soul:true });
+const CLUE_TELLER = Object.freeze({ th:['กานต์', 'Kan'], asia:['ซาโตริ', 'Satori'], west:['ซิบิล', 'Sibyl'], cyberhell:['ไซเฟอร์', 'Cipher'] });
 
 /**
  * What just happened at the interrogation -> the talk scene, or null when it stays on the page only.
@@ -140,7 +141,10 @@ export function testimonyScene(added, soul, { lead = '', ...ctx } = {}) {
   const beats = (added || []).map(({ text }) => {
     const row = parseRow(text);
     if (row.kind === 'say' && row.actor) return row;
-    if (/^🔮 กานต์/.test(text)) return { kind:'say', who:'กานต์', actor:actorOf('กานต์'), text, raw:text };   // Kan's clue is told by Kan
+    if (/^🔮 กานต์/.test(text)) {   // Kan's clue is told by the zone's own holder of that post (Satori, Sibyl, Cipher), under that name and picture
+      const [th, en] = CLUE_TELLER[ctx.zone] || CLUE_TELLER.th;
+      return { kind:'say', who:ctx.lang === 'en' ? en : th, actor:actorOf(th), text, raw:text };
+    }
     if (SOUL_VOICE.test(text)) return spirit(unquote(text));
     return { kind:'narr', text, raw:text };
   });

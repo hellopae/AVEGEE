@@ -121,8 +121,9 @@ test('EV5: once the gate stands, the ordinary road is used again; an ordinary pu
   assert.equal(ape.g.sendToHeavenUnbuilt(ape.soul.id), false);
   const random = courtWith(ALL_CASES.find(c => c.k === 'scapegoat'), 'punishment stations, no gate', false);
   assert.equal(random.g.canSendToHeavenUnbuilt(random.soul), false);
+  // FB8-T3 GT (owner 23 Dec): a story soul that still carries karma has the same choice (the button gives nothing away)
   const guilty = courtWith(ALL_CASES.find(c => c.k === 'orochiman'), 'no station', true);
-  assert.equal(guilty.g.canSendToHeavenUnbuilt(guilty.soul), false);
+  assert.equal(guilty.g.canSendToHeavenUnbuilt(guilty.soul), true);
 });
 
 test('EV5: the screen draws the warrant from the game rule and keeps the mirror answer as a mark, not a dead button', () => {

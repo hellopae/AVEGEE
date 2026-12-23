@@ -103,11 +103,12 @@
   .tk-text{font-size:clamp(14px,2vh,17px)}
   .tk-fig.profile{height:clamp(64px,13vh,110px);bottom:calc(var(--tk-bottom) + var(--tk-box-min) + 1.4vh)}
   .tk-hero.profile{left:3vw}.tk-npc.profile{right:3vw}
-  .tk-hero{left:-4vw}.tk-npc{right:-4vw}
+  /* FB8-T3 T2e: on a 4:3 screen (1024x768) offsets in vw pushed half the figure off screen while its size follows vh: never more than the phone's share of it */
+  .tk-hero{left:max(-4vw,-2vh)}.tk-npc{right:max(-4vw,-2vh)}
   .tk-fig.whole{height:min(46vh,86vw);bottom:calc(var(--tk-bottom) + var(--tk-box-min) - 12vh)}
-  .tk-npc.whole{right:-14vw}
-  .tk-npc.whole.high{bottom:calc(var(--tk-bottom) + var(--tk-box-min) - 8vh);right:-20vw}
-  .tk-hero.whole{left:-14vw}.tk-hero.whole.high{bottom:calc(var(--tk-bottom) + var(--tk-box-min) - 8vh);left:-20vw}
+  .tk-npc.whole{right:max(-14vw,-7.5vh)}
+  .tk-npc.whole.high{bottom:calc(var(--tk-bottom) + var(--tk-box-min) - 8vh);right:max(-20vw,-11vh)}
+  .tk-hero.whole{left:max(-14vw,-7.5vh)}.tk-hero.whole.high{bottom:calc(var(--tk-bottom) + var(--tk-box-min) - 8vh);left:max(-20vw,-11vh)}
   .tk-arrow{width:24vw}
 }
 
@@ -124,3 +125,7 @@
 .tk-extra[hidden]{display:none}
 .tk-extra .boat-poem-preview{padding:8px 12px}
 .harbour-talk.boat-poem-talk .tk-box{max-height:66dvh}
+
+/* FB8-T3 T2b: while an event talk scene is up, the map's HUD is put away (skip/back sat on the gear, the scene title on the coins). The small chat with
+   somebody met on the map (TK2) is not a scene window and keeps its HUD. */
+body:has(dialog[open].story-talk,.story-talk #talk-stage) :is(#res,.hud-top-right,#coach,#town-map-panel,#quest-tracker,#enemy-pointers,#team-hud,.hud-bottom-left,.map-controls,#town-action,.fabs){visibility:hidden!important}

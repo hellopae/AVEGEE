@@ -16,7 +16,7 @@ export const FIGURE_FACE = Object.freeze({
   [Z2+'boss-wukong-asia.webp']:'R', [Z2+'boss-ryujin-asia.webp']:'R', [Z2+'char-musashi-asia.webp']:'R', [Z2+'boss-orochi-asia.webp']:'L', [Z2+'boss-guanyu-asia.webp']:'R',
   [Z3+'boss-loki-west.webp']:'R', [Z3+'boss-jormungandr-west.webp']:'R', [Z3+'boss-cerberus-gate-west.webp']:'L', [Z3+'char-home67.webp']:'R',
   [Z4+'boss-phantom404-cyberhell.webp']:'L', [Z4+'char-lupin.webp']:'R', [Z4+'char-worker-lupin.webp']:'R', [Z4+'col-s9.webp']:'R', [Z4+'col-s10.webp']:'R',
-  'img/summon/kuman-thong.webp':'R',
+  'img/summon/kuman-thong.webp':'R', 'img/soul-deva-v2.webp':'L',
   'img/mob-q-debtor.webp':'L', 'img/mob-q-collector.webp':'L', 'img/mob-q-gauze.webp':'L', 'img/mob-q-tale.webp':'L',
 });
 
@@ -94,6 +94,7 @@ for (const [names, url, id] of [
   [['PHANTOM-404', 'AI Scammer Robot'], Z4+'boss-phantom404-cyberhell.webp', 'phantom404'],
   [['ธอร์', 'Thor'], Z4+'col-s9.webp', 'thor'],
   [['ลูซิเฟอร์', 'Lucifer'], Z4+'col-s10.webp', 'lucifer'],
+  [['ขอทาน', 'Beggar'], 'img/soul-deva-v2.webp', 'beggar'],   // the temple beggar of case 6: the soul's own drawing
   [['กุมารทอง', 'Kuman Thong'], 'img/summon/kuman-thong.webp', 'kumanthong'],
   [['เงาเจ้าหนี้'], 'img/mob-q-debtor.webp', 'shadow-debtor'],
   [['เงาแค้น'], 'img/mob-q-collector.webp', 'shadow-grudge'],

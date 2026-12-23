@@ -13,6 +13,7 @@ const WIRED=/gpu-budget\.js/;
 const REVIEWED={
  'action-cutscene-fx.js':'live canvas, repainted every animation frame',
  'battle-fx.js':'live effect layer, repainted every animation frame (its textures: battle-fx-tex.js, wired)',
+ 'deva-strike.js':'live canvas of the arrival scene, cleared and repainted on every tick, removed when the scene ends',
  'battle-scale.js':'CPU canvas (willReadFrequently) used once to measure a picture, keeps numbers only',
  'combat-sprites.js':'live pose canvas, redrawn on every requestAnimationFrame tick',
  'cover-fx-h5b.js':'title-screen engine: built by installCoverFx() every time the title is shown, never lives through play',

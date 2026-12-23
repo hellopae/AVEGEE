@@ -36,7 +36,7 @@ test('Asia: ONE kill (Z2-EVENTS) → saved descent → intro → deva defeats th
  let g=createGame();g.zone='asia';g.zoneCases.asia=3;g.refreshZoneEvents();
  assert.equal(g.stations.find(s=>s.def.k==='tarang').fire,MOB.burnMax);assert.equal(prisonEventBurning(g),true);
  const coin=g.coin;g.startZoneEvent('asiaPrisonFire');assert.equal(!!g.battle.devaArrived,false);assert.equal(devaMapActors(g).length,0);
- strike(g);assert.equal(g.battle,null);assert.equal(g.devaVisits.asia.phase,'descending');
+ strike(g);assert.equal(g.battle.devaStrike,true);assert.equal(g.devaVisits.asia.phase,'descending');   // FB8-T3: the arrival is played inside the fight
  assert.equal(g.devaVisits.asia.battle.foes.filter(f=>f.hp>0).length,2);assert.equal(g.coin,coin);
  g=reload(g);assert.equal(g.zoneEventStatus('asiaPrisonFire'),'active');g.devaDescentStartedAt=1000;
  assert.ok(devaMapActors(g,1000)[0].y < devaMapActors(g,1000+DEVA_DESCENT_MS/2)[0].y);
@@ -72,7 +72,7 @@ test('area damage and self-hit still leave the third spirit to the deva',()=>{
   const g=createGame();g.zone='asia';g.zoneCases.asia=3;g.refreshZoneEvents();g.startZoneEvent('asiaPrisonFire');
   if(action==='windFan') {g.abilities.windFan=true;g.mp=999;g.battle.foes.forEach(f=>f.hp=1);}
   else {g.battle.foes[0].hp=0;g.battle.foes[1].hp=1;g.battle.foes[1].confuse=1;g.battle.selectedFoeId=g.battle.foes[2].id;}
-  assert.equal(g.battleAct(action),true);assert.equal(g.battle,null);
+  assert.equal(g.battleAct(action),true);assert.equal(g.battle.devaStrike,true);
   assert.equal(g.devaVisits.asia.battle.foes.filter(f=>f.hp>0).length,action==='windFan'?1:2);   // Z2-EVENTS: the deva comes after ONE spirit - an area hit still leaves the last one; a single kill leaves two
   g.finishDevaDescent();g.completeStory();assert.equal(g.zoneEventStatus('asiaPrisonFire'),'cleared');
  }

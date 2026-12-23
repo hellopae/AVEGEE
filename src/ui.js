@@ -79,7 +79,7 @@ import { actorStanding, specialCooldown } from './actor-recovery.js';
 import { trainingProgress, HERO_TRAINING_ID } from './training.js?v=minigame-review-20261011';
 import { TRAINING_GAMES } from './minigames/training/index.js?v=minigame-review-20261011-fire-theme-v2';
 import { runTraining } from './minigames/training/host.js?v=minigame-review-20261011-fire-theme-v2';
-import { devaMapActors, DEVA_DESCENT_MS, DEVA_MAP } from './deva-map.js';
+import { devaMapActors, DEVA_MAP } from './deva-map.js';
 import { mapMobVisual } from './enemy-art.js';
 import { enemyPointerTargets, layoutPointers, roughDistance, POINTER } from './enemy-pointers.js';   // POINTERS: arrows to every enemy the player has to walk to
 import { residentPresent, keeperPresent } from './crew-presence.js';
@@ -104,7 +104,8 @@ import { fitBattleSprites, fitCutsceneImage, battleSpriteRect, spriteRectSync, s
 setBattleRectMapper((el, mode) => camera.rectOf(el, mode));
 import { attachBattleFx, prepareFlipbooks, playBattleFx, stopBattleFx, fxIdle, ultimateActive, hasBattleCamera, cameraRectOf, poseDurations, setBattleCamera } from './battle-fx.js?v=m2';
 import { recipeFor, foeTier, cueKindFor, cueImpactAt, poseContactMs, swordContactMs, leadInMs, powerVisual, foeRank, FOE_RANK_FX, RECIPE_META, fireLeadExtra, FIRE_CHARGE_MS, foeLungeContactMs, foeLungeDelayMs, FOE_LUNGE_ARRIVE_MS } from './battle-fx-map.js?v=m2';
-import { escortMoveName, BOSS_ULTIMATE_VOICE, ESCORT_MOVE_VOICE } from './boss-skills-data.js';
+import { escortMoveName, BOSS_ULTIMATE_VOICE, ESCORT_MOVE_VOICE, BOSS_SKILLS } from './boss-skills-data.js';
+import { createDevaStrike, STRIKE as DEVA_STRIKE, knockBack } from './deva-strike.js';
 import { actionCutsceneLabel } from './action-cutscene-fx.js?v=m5';
 setBattleCamera(camera);   // M2: effects draw in the camera's fx layer and let its cues own shake/dim/flash
 import { planPlacement } from './battle-menu-layout.js?v=20261015-k5';
@@ -426,11 +427,10 @@ const zoneEventTried = new Set();
 // เฝ้าด้วย timer ไม่ใช่ลูปเฟรม — requestAnimationFrame หยุดสนิทเมื่อแท็บอยู่หลังจอ
 // (เจอตอนทดสอบ 8 ก.ย. 2569: สลับแท็บกลางฉากต่อสู้แล้วกล่องหาย ไม่มีอะไรเปิดกลับให้)
 setInterval(() => {
-  if (started && g.zone === 'asia' && g.devaVisits?.asia?.phase === 'descending' && !dlg.open && !g.battle) {
-    g.devaDescentStartedAt ||= Date.now();
-    if (Date.now() - g.devaDescentStartedAt >= DEVA_DESCENT_MS) {
-      g.devaDescentStartedAt = null; g.finishDevaDescent();
-    }
+  // FB8-T3: Kuroha's arrival is part of the fight. After a reload (battles are not saved) the fight is put back and the arrival plays inside it.
+  if (started && g.zone === 'asia' && g.devaVisits?.asia?.phase === 'descending' && !dlg.open && !g.battle && !g.over && !g.assetsLoading && !g.sceneLoading && !storyPlaying) {
+    if (g.resumeDevaStrike()) openBattle();
+    else if (!g.devaVisits.asia.battle) g.finishDevaDescent();
   }
   releaseDlgPause();       // กล่องปิดไปแล้วแต่ยังไม่ได้คืนค่าพัก — ดูหมายเหตุที่ pauseForDlg()
   showAutoPause();
@@ -2679,9 +2679,19 @@ function openDadPunish(p) {
       d.classList.add('punish-scene');
       const b = d.querySelector('[data-punish-done]');
       const generation=dlgGen;
-      setTimeout(() => { if (dlgGen===generation && b?.isConnected) { dlg.close(); } }, 2400);
+      // FB8-T3 T2c: the picture first, then what was said is the talk scene (it was a window that closed by itself)
+      setTimeout(() => { if (dlgGen===generation && b?.isConnected) dadPunishTalk(p); }, 2400);
       onDlgClose(()=>g.onChange());
     });
+}
+
+const HEAD_NAME_EN = { th:'Lord Yama', asia:'Zhao Wen', west:'Halvar', cyberhell:'Nexar' };
+/** FB8-T3 T2c: the head of the zone says the sentence, then what happened is told; the recovery note stays on the last page. Nothing here changes the punishment. */
+function dadPunishTalk(p) {
+  const en = getLang() === 'en', head = en ? HEAD_NAME_EN[g.zone] || HEAD_NAME_EN.th : authorityOf(g.zone).title;
+  talkWindow([`${head}: ${t('punish.quote')}`, en ? t('punish.explanation') : p.text], { title:t('punish.heading'),
+    extraHtml:`<div class="hint">${esc(t('punish.recover').replace('{hp}', Math.max(0, Math.round(g.hp))))}</div>` });
+  onDlgClose(() => g.onChange());
 }
 
 function guideCards(html) {
@@ -2902,7 +2912,8 @@ const crewArt = (c, pose = '') => c.k==='summon'
   : c.k==='guide'
   ? (c.artKey ? artUrl(c.artKey + (pose === '-profile' ? '-profile' : ''), 'png', c.homeZone)
     : c.homeZone === 'th' ? 'img/zone-boss-guide-v2.webp' : artUrl('zone-boss','png',c.homeZone))
-  : artUrl('crew-' + c.k + pose, 'png', c.homeZone) || artUrl('crew-' + c.k, 'png', c.homeZone);
+  // FB8 MN2: Nira's actor belongs to every zone (homeZone 'global'), so she wears the outfit of the zone on screen
+  : artUrl('crew-' + c.k + pose, 'png', c.homeZone === 'global' ? null : c.homeZone) || artUrl('crew-' + c.k, 'png', c.homeZone === 'global' ? null : c.homeZone);
 function battleTurnOrderHtml(b) {
   if(!b.turnQueue||b.over)return '';
   const units=g.battleTimeline(),currentRound=b.turnQueue.round;
@@ -3687,6 +3698,8 @@ function openTrial(initialError = '', archivedFile = null) {
 
   paint();
   openDlg('hudwrap town-interior');
+  // FB8-T3 T2c: a known spirit's opening words are told in the talk scene too - once per spirit, before anything has been pressed or used on it
+  if (s.case && !s.openingHeard && s.said?.length && s.said.every(r => r.kind === 'deny' || r.kind === 'kin')) { s.openingHeard = true; testimonyNext(0); }
   // ข้อ A คุณเป้ 24 ก.ย. 2569 — ตวาดข่มขู่โชว์เวลานับถอยหลังบนปุ่ม ต้องรีเฟรชเองเป็นระยะ
   // (paint() ปกติวาดใหม่แค่ตอนมีการกดปุ่ม ไม่ใช่ทุกวินาที) — อัปเดตแค่ปุ่มเดียวตรง ๆ ไม่เรียก paint() เต็ม
   // ทุกวินาที เพราะจะรื้อ DOM ทั้งกล่องทิ้งโดยไม่จำเป็น (เจอปัญหาอิลิเมนต์อื่นเด้งหาย/โฟกัสหลุดตอนทดสอบจริง)
@@ -4888,7 +4901,7 @@ function openBattle(after) {
     const reveal = () => {
       if (run !== stagingRun) return;
       staging = false; dlg.classList.remove('battle-staging');
-      if (g.battle === b && dlg.open && !phase && g.currentBattleTurn()?.side === 'foe') paint();
+      if (g.battle === b && dlg.open && !phase && !b.devaStrike && g.currentBattleTurn()?.side === 'foe') paint();
     };
     const poll = () => {
       if (run !== stagingRun) return;
@@ -4899,6 +4912,50 @@ function openBattle(after) {
     poll();
   };
   let dash = null, skillView = null, arenaMotion = null;
+  // FB8-T3 EV1: Kuroha comes down in the fight and throws the spirits that are left with her fan (src/deva-strike.js)
+  let devaScene = null, devaThrown = [];
+  const devaKnock = new Map();
+  const startDevaStrike = (stage, b) => {
+    if (!devaScene) {
+      const lang = getLang() === 'en' ? 'en' : 'th';
+      devaScene = createDevaStrike({
+        reduced:!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+        label:lang === 'en' ? 'Kuroha' : 'คุโรฮะ', move:BOSS_SKILLS.kuroha[0].name[lang], skipLabel:lang === 'en' ? 'Skip scene' : 'ข้ามฉาก',
+        paused:() => userPaused || pauseDlg.open || !dlg.open || staging,
+        measure:s => ({ width:s.offsetWidth, height:s.offsetHeight, yama:fxRectSync(allyImg('you')),
+          foes:[...s.querySelectorAll('.fig.foe img:not(.fx)')].map(fxRectSync).filter(Boolean) }),
+        onStart:() => sfx('wind'),
+        onCast:ms => playUltimate('windFan', Math.max(0, ms / 1000 - ULTIMATE_BOOM_S)),
+        onBlow:({ spot, reduced }) => devaBlow(b, spot, reduced),
+        onDone:() => {
+          if (g.battle !== b) return;
+          g.finishDevaDescent(); finish(); g.onChange();   // the arrival page -> the talk -> the win -> "she waits at the court", as before
+        },
+      });
+    }
+    devaScene.attach(stage);
+  };
+  const devaBlow = (b, spot, reduced) => {
+    const stage = dlg.querySelector('.combat-arena'); if (!stage) return;
+    devaThrown = b.foes.filter(f => f.hp > 0).map(f => f.id);
+    const rects = devaThrown.map(id => ({ id, rect:fxRectSync(foeImg(id)) })).filter(t => t.rect);
+    devaKnock.clear();
+    if (!reduced) for (const { id, rect } of rects) devaKnock.set(id, knockBack({ width:stage.offsetWidth, height:stage.offsetHeight, spot, foe:rect }));
+    paint();   // the arena now shows them down (drawn fall / lying pose, as any knocked-out foe)
+    if (!reduced && rects.length) {
+      playBattleFx({ action:'windFan', src:{ l:spot.x - spot.h / 2, t:spot.y - spot.h, r:spot.x + spot.h / 2, b:spot.y }, targets:rects.map(t => ({ rect:t.rect, dmg:0 })), side:'you', numbers:false });
+      foeSfx('hurt', devaThrown[0]);
+    }
+  };
+  /** every repaint builds new foe elements: each thrown one is put where it has got to by now */
+  const devaThrowFoes = stage => {
+    if (!devaScene?.blown) return;
+    for (const [id, { dx, dy }] of devaKnock) {
+      const root = stage.querySelector(`.fig.foe[data-foe-id="${CSS.escape(String(id))}"]`);
+      root?.animate?.([{ translate:'0px 0px' }, { translate:`${dx * .7}px ${dy - 34}px`, offset:.45 }, { translate:`${dx}px ${dy}px` }],
+        { duration:DEVA_STRIKE.knock, delay:-devaScene.sinceBlow(), easing:'ease-out', fill:'both' });
+    }
+  };
   const waitMs = ms => new Promise(resolve=>setTimeout(resolve,ms));
   let moveName = null, moveNameTimer = 0;
   const clearMoveName = () => { clearTimeout(moveNameTimer); moveName = null; dlg.querySelectorAll('.battle-move-name').forEach(el => el.remove()); };
@@ -5707,7 +5764,7 @@ function openBattle(after) {
     // ไม่ใช่พุ่งเข้าใส่ยมบาทน้อย ต้อง flash ที่ตัวศัตรูเอง ไม่ใช่ที่ยมบาทน้อย (ดู B.dmg.confuseSelf ใน game.js)
     const confuseHit = !!(b.dmg && (b.dmg.confuseSelf > 0 || b.dmg.burnSelf > 0 && !(b.dmg.you > 0 || b.dmg.crew > 0)));
     // ระหว่างจังหวะ "ตาเรา" ให้โชว์ภาพนิ่งตอนที่เขายังไม่สวน เลือดฝั่งเราจึงยังไม่ลด
-    const view = skillView ? { ...b, ...skillView, over:null } : phase === 'you' && b.mid
+    let view = skillView ? { ...b, ...skillView, over:null } : phase === 'you' && b.mid
         ? { ...b, foes:b.mid.foes, selectedFoeId:b.mid.selectedFoeId,
             youHp: b.mid.youHp, talk: b.mid.talk,
             dmg: { foe: b.dmg ? b.dmg.foe : 0, you: 0, foeId: b.dmg?.foeId, foeHits:b.dmg?.foeHits } }
@@ -5718,8 +5775,10 @@ function openBattle(after) {
             // FB5-BV4: before the blow lands our side shows no hurt: the old hit points, no number, no flinch (foeHurt: see holdFoeHurt)
             ...(!confuseHit && foeHurtLate() ? { hurtAt:foeHurt.at, ...(foeHurt.youBefore != null ? { youHp:foeHurt.youBefore } : {}) } : {}) }
         : { ...b, dmg: { foe: 0, you: 0 } };
+    // FB8-T3: once Kuroha's fan has landed, the spirits that were left are shown knocked down (the battle's own numbers are not touched)
+    if (devaScene?.blown) view = { ...view, foes:view.foes.map(f => devaThrown.includes(f.id) ? { ...f, hp:0 } : f) };
     // พลังบ้าคลั่งไม่ใช่การโจมตี — ยมบาทน้อยไม่พุ่ง ศัตรูไม่สะดุ้ง (ดู arena(): raging)
-    const act = (dash && !dash.hit) || (skillView && (!fxNow || skillView.dmg || !b.dmg?.foeHits)) ? null : phase === 'you' && fxNow?.key === 'rage' ? null
+    const act = b.devaStrike && !phase ? null : (dash && !dash.hit) || (skillView && (!fxNow || skillView.dmg || !b.dmg?.foeHits)) ? null : phase === 'you' && fxNow?.key === 'rage' ? null
               : phase === 'you' && fxNow?.key === 'defend' ? null      // L2: defending is not an attack — nobody lunges or flinches
               : phase === 'you' && fxNow?.key === 'summonCall' ? null      // FB3-EV5: calling a helper from the lamp is not an attack either
               : phase === 'you' ? { lunge: 'you', struck: 'foe' }
@@ -6103,7 +6162,12 @@ function openBattle(after) {
     aimFoeLunge();   // FB3-BT8a: every repaint builds fresh elements (the animation restarts), so the measured distance is handed to them each time, after the layout is back
     mountNiraCombatSprite(stage,g.zone,b,phase,fitTeam,()=>{const at=foeFlinchAt();if(at!=null)return at;const cut=dlg.querySelector('.action-cutscene');return cut?Date.now()+Math.max(0,Math.round(ACTION_CUT_MS*.88)-(Date.now()-phaseAt)):0;},dash?.poseAt || phaseAt || Date.now());
     if (dash) stage.querySelectorAll('.lunge').forEach(el => el.classList.remove('lunge'));
-    cameraSync(b, !!(b.over || prepOn), activeKey);
+    cameraSync(b, !!(b.over || prepOn || (b.devaStrike && !phase)), activeKey);
+    // FB8-T3: Kuroha's arrival - no commands, no enemy turn; it starts once Yama's blow has been played out
+    if (b.devaStrike) {
+      devaThrowFoes(stage);
+      if (devaScene || (!phase && !dash && !skillView)) startDevaStrike(stage, b);
+    }
     Promise.all([stage._battleSpriteFit, whenPoseCatalogReady()]).then(([, animSprites]) => {
       if(!stage.isConnected)return;
       // O2 A/E: when a full-screen cutscene card covers the arena (boss ultimate, Yama's/crew's special), the hurt poses used to play
@@ -6606,7 +6670,6 @@ function openBattle(after) {
       // A finishing blow removes the helper from battleActors before the cast is painted.
       const helperNow = motionKey && g.summonedActor();
       if (!g.confirmBattleCommand(action, recipient)) { paint(); return; }
-      if (!g.battle && g.devaVisits?.asia?.phase === 'descending') { finish(); return; }
       commandMenuOpen = false;
       // L2: defend is not an attack — no lunge, no slash effect, no counter-attack cutscene
       if (action === 'defend') {
@@ -6723,7 +6786,7 @@ function openBattle(after) {
       finaleScheduled=true;
       setTimeout(()=>{finaleScheduled=false;if(g.battle===b&&dlg.open&&!phase&&!b.over&&b.breachFinale==='ready'){if(b.finaleMove==='flameCharge'||b.finaleMove==='fire'||b.finaleMove==='musashiStrike'){b.actorId='you';b.selectedFoeId=b.foes.find(f=>f.boss&&f.hp>0)?.id||b.selectedFoeId;executeCommand(b.finaleMove);}else executeSkill('teamJudgment','you');}},650);
     }
-    if(currentTurn?.side==='foe'&&b.breachFinale!=='ready'&&!phase&&!b.over&&!b.commandBusy&&!enemyScheduled&&!staging&&!userPaused&&!pauseDlg.open){
+    if(currentTurn?.side==='foe'&&b.breachFinale!=='ready'&&!b.devaStrike&&!phase&&!b.over&&!b.commandBusy&&!enemyScheduled&&!staging&&!userPaused&&!pauseDlg.open){
       enemyScheduled=true;
       phaseTimer=setTimeout(async ()=>{
         enemyScheduled=false;
@@ -6819,6 +6882,7 @@ function openBattle(after) {
   function finish() {
     if (finished) return;
     finished = true;
+    devaScene?.destroy();
     dash?.finishCut?.remove();
     clearMoveName();
     camera.detach();
@@ -6887,7 +6951,7 @@ function openBattle(after) {
   let crewClockAt = performance.now();
   const crewTimer = setInterval(() => {
     const now = performance.now(), elapsed = now - crewClockAt; crewClockAt = now;
-    g.advanceBattleTime(elapsed <= 1500 ? elapsed : 0, !userPaused && !pauseDlg.open && !storyActive && dlg.open);
+    g.advanceBattleTime(elapsed <= 1500 ? elapsed : 0, !userPaused && !pauseDlg.open && !storyActive && dlg.open && !g.battle?.devaStrike);
     g.updateActorRecovery();
     dlg.querySelectorAll('[data-act][data-base-ready]').forEach(button => {
       const skill = COMBAT_SKILLS[button.dataset.act];
@@ -6898,7 +6962,7 @@ function openBattle(after) {
       if (remaining && !badge) { badge = document.createElement('em'); badge.className = 'skill-cooldown'; badge.setAttribute('role', 'status'); button.append(badge); }
       if (badge) { if (remaining) badge.textContent = `${remaining}s`; else badge.remove(); }
     });
-    if(!phase&&!enemyScheduled&&!userPaused&&!pauseDlg.open&&dlg.open&&g.currentBattleTurn()?.side==='foe')paint();
+    if(!phase&&!enemyScheduled&&!userPaused&&!pauseDlg.open&&dlg.open&&!g.battle?.devaStrike&&g.currentBattleTurn()?.side==='foe')paint();
     for (const c of g.battleCrew()) {
       const remaining=g.crewCooldown(c), progress=100*(1-remaining/specialCooldown(c));
       const ready=dlg.querySelector(`[data-crew-ready="${crewBattleKey(c)}"] .battle-meter`);
@@ -9543,8 +9607,8 @@ function paintedTalk(story, { actions, extraHtml, cls = '' } = {}) {
 /** A spoken row for a window that names the speaker outside the line (the pier, the guide): `name: "line"`. A row that already has a name stays. */
 const spoken = (name, line) => /^[^:"“]{1,48}:\s/.test(line) ? line : `${name}: ${/^["“]/.test(line) ? line : `"${line}"`}`;
 /** What the talk scene needs to know about the game: the zone of the scene, Yama's outfit, the language. */
-// brief FB8-T2: everybody in these scenes dresses for the zone the scene plays in (Yama included)
-const talkContext = extra => ({ zone:g.zone, heroZone:g.zone, lang:getLang(), profile:talkProfile, ...extra });
+// FB8-T3 T2a: Yama wears what he has on (map, interrogation and fight show the same - owner ZB7a); Nira and the officers dress for the zone
+const talkContext = extra => ({ zone:g.zone, heroZone:battleHeroStyle(), lang:getLang(), profile:talkProfile, ...extra });
 /** FB8-T2 (EV3/EV6): a comic story in which anyone speaks. Its paintings are still shown in full, once each, then the talk goes on over the place Yama is in.
  *  false = nobody speaks, the comic stays as it was. */
 function playStoryTalk(root, story, onDone, intermission = null, { actions = [], extraHtml = '' } = {}) {

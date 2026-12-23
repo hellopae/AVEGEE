@@ -91,12 +91,12 @@ test('PT1: Guanyin keeps just the name plate even when a profile or previous spe
   }
 });
 
-test('PT1: game and review import the portrait and scene changes with the new third version component', () => {
+test('PT1: game and review import the portrait and scene changes with their own version component', () => {
   for (const entry of ['index.html', 'output/game-review/index.html']) {
     const html = readReleaseFile(entry);
     for (const [file, source] of [['talk-portraits', 'talk-cast'], ['talk-cast', 'talk-script'], ['talk-script', 'ui'], ['z4g-return', 'z1-events']]) {
       const url = assertModuleRelease(`src/${file}.js`, html, `src/${source}.js`);
-      assert.equal(new URL(url).searchParams.get('v').split('-')[2], 'fb8pt1', file);
+      assert.ok(new URL(url).searchParams.get('v').split('-').slice(2).includes('fb8pt1'), file);   // later merges put their own component in front of it
     }
   }
 });
