@@ -46,6 +46,7 @@ const name=new URLSearchParams(location.search).get('region');
 $('region').add(new Option('ลานประตูโซน 1','courtyard'));
 $('region').add(new Option('ลานประตูโซน 2','courtyard-asia'));
 $('region').add(new Option('ลานประตูโซน 3','courtyard-west'));
+$('region').add(new Option('ลานประตูโซน 4','courtyard-cyberhell'));
 $('region').add(new Option('เมืองโซน 1','town'));
 $('region').add(new Option('เมืองโซน 2','town-asia'));
 $('region').add(new Option('เมืองโซน 3','town-west'));
@@ -66,7 +67,7 @@ if(cityZone){
   }
 }
 if(city)document.title=document.querySelector('h1').textContent='เมืองโซน '+({th:1,asia:2,west:3})[cityZone]+' · โครง 3D';
-const courtZone=({'courtyard':'th','courtyard-asia':'asia','courtyard-west':'west'})[name];
+const courtZone=({'courtyard':'th','courtyard-asia':'asia','courtyard-west':'west','courtyard-cyberhell':'cyberhell'})[name];
 const court=!!courtZone;
 const {courtyard}=court?await import('./src/route-blockout/'+name+'.js'):{};
 const {patches:courtPatches}=court?await import('./src/route-blockout/'+name+'-baked.js'):{};

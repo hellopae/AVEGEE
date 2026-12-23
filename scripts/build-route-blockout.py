@@ -1,4 +1,4 @@
-"""Bake --route th:asia (default) or --route asia:west or --route west:cyberhell or --courtyard [asia|west] or --town [asia|west] or --rooms with Python 3, Pillow and Node. Run from the repo root."""
+"""Bake --route th:asia (default) or --route asia:west or --route west:cyberhell or --courtyard [asia|west|cyberhell] or --town [asia|west] or --rooms with Python 3, Pillow and Node. Run from the repo root."""
 import argparse
 import json
 import math
@@ -429,7 +429,7 @@ def bake(scene):
             patch["layers"] = [cut(obj, dest, bounds if patch.get("clip") else None) for obj in solids]
 
     if atlas:
-        masks = {"th": "bp3.webp", "asia": "zg2.webp", "west": "zg3.webp"}
+        masks = {"th": "bp3.webp", "asia": "zg2.webp", "west": "zg3.webp", "cyberhell": "zg4.webp"}
         path = dest / ("mask-ef2.webp" if border23 else masks[zone])
         if border34:
             path = dest / "mask.webp"
@@ -777,7 +777,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     target = parser.add_mutually_exclusive_group()
     target.add_argument("--route", default="th:asia", choices=("th:asia", "asia:west", "west:cyberhell"))
-    target.add_argument("--courtyard", nargs="?", const="th", choices=("th", "asia", "west"))
+    target.add_argument("--courtyard", nargs="?", const="th", choices=("th", "asia", "west", "cyberhell"))
     target.add_argument("--town", nargs="?", const="th", choices=("th", "asia", "west"))
     target.add_argument("--rooms", action="store_true")
     args = parser.parse_args()

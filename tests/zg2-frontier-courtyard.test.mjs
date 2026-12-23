@@ -48,13 +48,13 @@ test('ZG2 loads only on entry with blockout=1, shares the versioned module and p
     assert.deepEqual(nav.courtyardFor(name),bare.courtyardFor(name));
     assert.equal(bare.prepareCourtyard(name),null);
     assert.equal(off.prepareCourtyard(name),null);
-    if(name==='west'){
-      // Entering Asia must not load ZG3. A later trip west must not replace Asia.
+    if(name==='west'||name==='cyberhell'){
+      // Each preview must wait for entry and preserve the loaded Asia module.
       assert.equal(nav.courtyardFor(name),undefined);
       const pending=nav.prepareCourtyard(name);
       assert.ok(pending instanceof Promise);
       await pending;
-      assert.equal(nav.courtyardFor(name),await import('../src/route-blockout/courtyard-west-baked.js'));
+      assert.equal(nav.courtyardFor(name),await import('../src/route-blockout/courtyard-'+name+'-baked.js'));
       assert.equal(nav.courtyardFor(zone),court);
     }
     const loaded=nav.courtyardFor(name);

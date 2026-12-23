@@ -30,9 +30,10 @@ export function placeSentries(crowd,court=baked){
 
 export function courtyardView(atlas,court={baked,cover}){
   const silhouette=heroSilhouette({heroCover:court.cover,walkMask:{cols,rows}});
+  const flames=new Set(court.baked.lighting?.electric?court.baked.fires.map(f=>f[0]):[]);
   const masks=court.baked.layers.map(p=>{
     const [u,v]=p.source;
-    const whole={x:p.x,y:p.y,w:p.w,h:p.h,depth:p.depth/rows,u,v,treeCover:p.treeCover};
+    const whole={x:p.x,y:p.y,w:p.w,h:p.h,depth:p.depth/rows,u,v,treeCover:p.treeCover,flame:flames.has(p.id)};
     if(!p.stripDepth)return whole;
     const strips=stripPiece(whole,p.stripDepth,p.w,rows);
     return {...whole,strips,minDepth:Math.min(...strips.map(s=>s.depth)),runs:new Map()};
@@ -41,10 +42,13 @@ export function courtyardView(atlas,court={baked,cover}){
   // erase directly on an isolated sprite layer. The single-canvas path
   // uses a private buffer so it never erases the ground or other actors.
   const buffers=new Map();
-  function clip(x,y,h,paint,box,isolated=false,lit=false){
+  const arcs=masks.filter(p=>p.flame);
+  function clip(x,y,h,paint,box,isolated=false,lit=false,outline=false){
     const [l,t,r,b]=frontierSpriteBounds(box.ox+x*box.w,box.oy+y*box.h,h);
     const sx=box.w/cols,sy=box.h/rows;
-    const cuts=!atlas.ok?[]:masks.filter(p=>compareSceneryDepth(y,p.depth,false,true)<0&&
+    // An outline can show through masonry, but a painted arc in front
+    // must remain intact even when the outline is fading away.
+    const cuts=!atlas.ok?[]:(outline?arcs:masks).filter(p=>compareSceneryDepth(y,p.depth,false,true)<0&&
       box.ox+p.x*sx<r&&box.ox+(p.x+p.w)*sx>l&&box.oy+p.y*sy<b&&box.oy+(p.y+p.h)*sy>t);
     if(!cuts.length&&!lit)return paint;
     const draw=c=>{
