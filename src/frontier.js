@@ -253,7 +253,6 @@ export function makeFrontierWalk(cv, g, opts) {
   const enemySteps = new WeakMap();
   const KEY = {};
   let raf = 0, last = performance.now(), dead = false, nextSpawn = 500;
-  if (sess.arrived) { nextSpawn = last + ARRIVAL_QUIET; sess.arrived = false; }
   let box = { ox: 0, oy: 0, w: 1, h: 1 };
   let nearId = null;
   let camera=null,cameraTime=performance.now(),inputWidth=cv.width,inputHeight=cv.height;
@@ -672,6 +671,7 @@ export function makeFrontierWalk(cv, g, opts) {
     // F1 — ไล่เวลาจริงให้ครบ หั่นเป็นก้อนเล็ก (เดิมตัดที่ 50ms: เฟรมช้าแล้วเดินช้าลงอีก)
     const dt = Math.min(250, now - last); last = now;
     for (const s of walkSlices(dt)) step(s);
+    if (sess.arrived) { sess.arrived = false; nextSpawn = now + ARRIVAL_QUIET; }   // counted from the first moment he can walk, not while the welcome pages are open
     if (now >= nextSpawn) { spawnOne(); nextSpawn = now + SPAWN_EVERY; }
     draw(now);
     raf = requestAnimationFrame(frame);
