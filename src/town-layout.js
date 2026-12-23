@@ -113,7 +113,7 @@ const OWNER_BLOCK_BOX = Object.fromEntries(Object.entries(TOWN_OWNER_BLOCKS).map
 export const townOwnerBlocked = (x,y,zone=appliedZone) => !!OWNER_BLOCK_BOX[zone]?.some(b=>x>=b.x1&&x<=b.x2&&y>=b.y1&&y<=b.y2&&townInPolygon(x,y,b.poly));
 const floorAt = (x,y,preview) => {
   if(!(x>=0&&y>=0&&x<TOWN_SIZE.w&&y<TOWN_SIZE.h))return false;
-  if(preview&&projection?.central(x,y)){
+  if(preview&&projection?.covers(x,y)){
     // The projected spans include both curbs. A legacy deck override
     // would reopen the ice posts, or even an owner exclusion.
     if(townOwnerBlocked(x,y))return false;
@@ -263,6 +263,10 @@ function indexBases(plans){
       (nearby[row*bucketColumns+col]??=[]).push(item);
   }
   for(const p of TOWN_PROP_COLLIDERS)add(p,...p.bounds);
+  if(projection?.sealedCorners)for(const plan of plans){
+    for(const [l,t,r,b] of projection.sealedCorners[plan.id]??[])
+      add({closed:true,l,t,r:r+1,b:b+1},l,t,r,b);
+  }
   for(const b of [...centralBases,...plans])add(b,b.left-4,b.top-2,b.right+4,b.bottom+2);
 }
 export function setTownSlotOpen(cells,plans=[]){
@@ -274,11 +278,13 @@ export function townContains(x,y) {
   if(!Number.isFinite(x)||!Number.isFinite(y))return false;
   // The projected paving includes vacant plots. Never let a coarse open
   // slot cell override an owner exclusion, a cliff or a structural base.
-  if(projection?.central(x,y)){
+  if(projection?.covers(x,y)){
     if(!townFloorAt(x,y))return false;
     const list=nearby[(y>>6)*bucketColumns+(x>>6)];
     if(list)for(const b of list){
-      if(b.polygon?touchesBase(b,x,y):((x-b.x)/b.rx)**2+((y-b.y)/b.ry)**2<=1)return false;
+      if(b.closed){
+        if(x>=b.l&&x<b.r&&y>=b.t&&y<b.b)return false;
+      }else if(b.polygon?touchesBase(b,x,y):((x-b.x)/b.rx)**2+((y-b.y)/b.ry)**2<=1)return false;
     }
     return true;
   }

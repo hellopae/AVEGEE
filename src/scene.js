@@ -31,7 +31,7 @@ import { HARBOUR_BELLS } from './boatman.js';
 import { mapDprCap } from './graphics-setting.js';   // GFX-1110
 import { addGroundSpriteLayers } from './town-ground-sprites.js';
 import { addBridgeRailFrontLayers } from './town-bridge-rail-front.js';
-import { drawConstruction } from './construction-sheets.js';
+import { drawConstruction as drawSheet } from './construction-sheets.js';
 import { drawTownNightEffects, drawTownClouds } from './town-night-effects.js?v=night-v1';
 import { drawCodexClouds, drawCodexPuffs, cloudsMode } from './town-clouds-codex.js';   // CLOUDS-MIX: Codex's drawn clouds + the cloud shader (?clouds=shader = the original, ?clouds=codex = laid over it)
 import { drawTownGround, isTownZone, drawTownBackdrop, drawTownFloor, drawTownForeground, drawTownHouse, townHouseDepth, townHouseSites, townHouseKey } from './town-map.js?v=l1';
@@ -524,7 +524,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     const art = img(townHouseKey(index)) || archiveHouse;
     const height = site.w * art.naturalHeight / art.naturalWidth;
     const pad = site.w * .25;
-    if(layout?.central(site.x,site.y)){
+    if(layout?.covers(site.x,site.y)){
       const plan=housePlan(site,index,layout);
       projection.sprite(plan.box,townHouseDepth(site),art,plan);
     }
@@ -533,7 +533,11 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   }
   if(projection)addTownSceneryLayers(at,ctx,archiveHouse,sceneryTree,sceneryWaterfall,g,t,cameraView,reduced,img,projection);
   else if(town)addTownSceneryLayers(at,ctx,archiveHouse,sceneryTree,sceneryWaterfall,g,t,cameraView,reduced,img);
-  if(town)addBridgeRailFrontLayers(at,ctx,g.zone,t);   // T3/5: the near rail of every bridge is drawn again over the legs of whoever stands on the deck
+  // Preserve the painted bridge pass, but keep it below all actors in
+  // the west preview. Subtract a constant so overlapping slice edges
+  // still composite in the original order. The mesh cuts the body.
+  if(projection&&g.zone==='west')addBridgeRailFrontLayers((depth,draw)=>at(depth-SCENE.h,draw),ctx,g.zone,t);
+  else if(town)addBridgeRailFrontLayers(at,ctx,g.zone,t);   // T3/5: the near rail of every bridge is drawn again over the legs of whoever stands on the deck
   if(projection&&g.zone==='th')addGroundSpriteLayers(at,ctx,projection);
   else if(town&&g.zone==='th')addGroundSpriteLayers(at,ctx);   // Z1-V5-FX2: trees / beds / rocks / bridge rails painted out of the HD chunks, drawn again as sprites
   if(town&&g.zone==='west'&&weatherEnabled()&&!reduced&&!g.paused)addZ3FogLayers(at,ctx,viewMetrics(ctx,SCENE.w,SCENE.h),ambientTime);   // Z3-FOG: banks sorted with the sprites, so they veil whatever stands behind them
@@ -543,9 +547,11 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   // ใช้เรียงแล้วคนที่ยืนบนลานหน้าอาคารจะถูกวาดก่อนอาคารเสมอ = หายไปทั้งตัว
   // All three west scaffold sheets end on the lowered foot row. The
   // plot is open until construction finishes, including behind the crane.
-  for (const st of g.stations) at(st.build&&g.zone==='west'&&layout?.central(st.def.bx,st.def.by)
+  const westView=g.zone==='west'&&projection;
+  const construction=westView?projectConstruction(westView):drawSheet;
+  for (const st of g.stations) at(st.build&&g.zone==='west'&&layout?.covers(st.def.bx,st.def.by)
     ? st.def.by+CONSTRUCTION_DROP : depthOf(st.def), () =>
-    drawStation(ctx, g, st, t, reduced, hover === st.def.k, overlay));
+    drawStation(ctx, g, st, t, reduced, hover === st.def.k, overlay, westView, construction));
   at(depthOf(FRONTIER), () => drawMapBuilding(ctx, FRONTIER, t, false, hover === FRONTIER.k));
 
   // ---- คิววิญญาณ ยืนเรียงขึ้นสะพานมาที่แท่นพิพากษา ----
@@ -1116,7 +1122,16 @@ function drawMapBuilding(ctx, def, t, cacheRaster, hovered) {
   drawBuilding(ctx, def, t, UI_SCALE_MAP, cacheRaster);
   ctx.restore();
 }
-function drawStation(ctx, g, st, t, reduced, hovered, overlay) {
+// Register only the frames actually drawn. A crane can hide Yama
+// even though the plot stays walkable during construction.
+function projectConstruction(view) {
+  return (ctx, d, p, t, zone) => drawSheet(ctx, d, p, t, zone, (image, box) => {
+    const {x,y,w,h}=box, k=CONSTRUCTION_SCALE, foot=d.by+CONSTRUCTION_DROP;
+    view.sprite({...box,x:d.bx+(x-d.bx)*k,y:foot+(y-d.by)*k,w:w*k,h:h*k},foot,image);
+  });
+}
+
+function drawStation(ctx, g, st, t, reduced, hovered, overlay, westView, drawConstruction) {
   const d = st.def;
   if (st.build) {                                   // กำลังก่อสร้าง — นั่งร้าน + แถบเวลา
     const left = st.workerWork?st.workerWork.remaining:Math.max(0, st.build - Date.now());
@@ -1131,6 +1146,7 @@ function drawStation(ctx, g, st, t, reduced, hovered, overlay) {
     else if (im) {
       const bh = bw * im.naturalHeight / im.naturalWidth;
       ctx.drawImage(im, d.bx - bw / 2, d.by - bh, bw, bh);
+      if(westView)westView.sprite({x:d.bx-bw/2,y:d.by-bh,w:bw,h:bh},d.by+CONSTRUCTION_DROP,im);
     }
     else drawBuilding(ctx, d, t, UI_SCALE_MAP);
     // FB3-MP1 / MP8 (owner map2 map9 map11): the bar and its sign are about 40 % smaller (bar 72 x 7, sign 7) and sit just under the (lowered) scaffold

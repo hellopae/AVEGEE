@@ -103,5 +103,5 @@ export function touchesBase(base,x,y){
 }
 export function fixedBases(sites,town){
   return [...(town?.plinths??plinths).map(apron),...sites.flatMap((s,i)=>
-    i!==3&&(!town||town.central(s.x,s.y))?[housePlan(s,i,town)]:[])];
+    i!==3&&(!town||town.covers(s.x,s.y))?[housePlan(s,i,town)]:[])];
 }

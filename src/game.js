@@ -3002,12 +3002,12 @@ const API = {
     const R = 16;
     // A site can straddle the preview boundary. Retain the original
     // alpha rectangles on the untraced side, including its empty slot.
-    const crossesEdge=def=>layout?.central(def.bx,def.by)&&(
+    const crossesEdge=def=>layout?.covers(def.bx,def.by)&&(
       def.bx-def.bw/2<layout.bounds[0]||def.bx+def.bw/2>=layout.bounds[2]);
     for (const st of this.stations) {
       // A standing facade (including fire) uses its full traced base.
       // Scaffolding is open paving and requires no legacy door hole.
-      if(layout?.central(st.def.bx,st.def.by)){
+      if(layout?.covers(st.def.bx,st.def.by)){
         if(st.build)continue;
         const plan=stationPlan(st.def,layout);
         if(plan){
@@ -3050,7 +3050,7 @@ const API = {
     if (isTownZone(this.zone)) {
       const lists = [];
       for (const def of STATIONS) {
-        if ((layout?.central(def.bx,def.by)&&!crossesEdge(def)) || def.k === 'frontier') continue;
+        if ((layout?.covers(def.bx,def.by)&&!crossesEdge(def)) || def.k === 'frontier') continue;
         const st = this.stations.find(s => s.def.k === def.k);
         if (st && !st.build) continue;
         const blk = geometryOnly ? null : blockRectsOf(def);
@@ -3065,7 +3065,7 @@ const API = {
     setBlocks(rects, holes, openSig);
     // ถ้าอาคารเพิ่งสร้างครอบตำแหน่งผู้เล่น ให้ย้ายออกสู่พื้นเดินใกล้ที่สุดทันที
     // ไม่ปล่อยให้เซฟค้างอยู่ในฐานอาคารจนกดเดินไม่ได้อีก
-    const projected = layout?.central(this.player.x,this.player.y);
+    const projected = layout?.covers(this.player.x,this.player.y);
     const insideBase = rects.some(r => this.player.x >= r[0] && this.player.x <= r[2]
                                       && this.player.y >= r[1] && this.player.y <= r[3]);
     if (insideBase || !canWalk(this.player.x, this.player.y)) {
@@ -7098,7 +7098,7 @@ API.restore = function (d) {
   }
   // Old coordinates can now be in the cliff or in a foundation. The
   // central plans are synchronous, even on a restore before images load.
-  if(townFor(this.zone)?.central(this.player.x,this.player.y))this.syncBlocks(true);
+  if(townFor(this.zone)?.covers(this.player.x,this.player.y))this.syncBlocks(true);
   if(this.zone==='cyberhell'&&isTownZone(this.zone)) {
     // Pure save restores also run without a browser. Sprite collisions become
     // available in the renderer; the owner floor still repairs positions here.

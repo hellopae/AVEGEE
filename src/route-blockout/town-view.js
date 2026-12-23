@@ -31,8 +31,33 @@ function trace(ctx,points){
   ctx.closePath();
 }
 
+// Cache crossings of the surveyed pixel contours, rather than visiting
+// every branch for every silhouette sample. The baker emits integer,
+// axis-aligned boundaries. Its retraced links cancel in even-odd fill.
+const crossings=new WeakMap();
+function branchRows(points){
+  const rows=[],links=new Set();
+  for(let i=0,j=points.length-1;i<points.length;j=i++){
+    const [x,y]=points[i],[u,v]=points[j];
+    if(!Number.isInteger(y))return;
+    if(x!==u){
+      if(y!==v){
+        const link=x<u?[x,y,u,v].join():[u,v,x,y].join();
+        if(!links.delete(link))links.add(link);
+      }
+      continue;
+    }
+    for(let r=Math.min(y,v);r<Math.max(y,v);r++)(rows[r]??=[]).push(x);
+  }
+  if(!links.size)return rows;
+}
 function contains(points,x,y){
   let inside=false;
+  if(crossings.has(points)){
+    const row=crossings.get(points)[Math.floor(y)];
+    if(row)for(const u of row)if(x<u)inside=!inside;
+    return inside;
+  }
   for(let i=0,j=points.length-1;i<points.length;j=i++){
     const a=points[i][0],b=points[i][1],c=points[j][0],d=points[j][1];
     if((b>y)!==(d>y)&&x<a+(y-b)*(c-a)/(d-b))inside=!inside;
@@ -57,11 +82,12 @@ function alphaMask(image){
   }
   return mask;
 }
-function alphaAt({x,y,w,h,flip,mask},u,v){
+function alphaAt({x,y,w,h,flip,mask,frames,frame,opacity},u,v){
   let s=(u-x)/w;const t=(v-y)/h;
   if(!mask||s<0||s>=1||t<0||t>=1)return 0;
   if(flip)s=1-s-1e-9;
-  return mask.alpha[Math.floor(t*mask.h)*mask.w+Math.floor(s*mask.w)];
+  if(frames)s=(frame+s)/frames;
+  return mask.alpha[Math.floor(t*mask.h)*mask.w+Math.floor(s*mask.w)]*(opacity??1);
 }
 
 // R1 (owner 23 Dec): a tree over Yama fades so that Yama is seen behind it. Redrawing Yama on top of a tree
@@ -95,18 +121,29 @@ export function townView(ctx,zone='th'){
   return view;
 }
 function makeView(ctx,town){
-  const {central,cuts,spriteColumns=1}=town;
+  const {covers:central,cuts,spriteColumns=1}=town;
+  const width=town.bounds[2]/spriteColumns;
+  const column=x=>Math.max(0,Math.min(spriteColumns-1,Math.floor(x/width)));
   if(!projections.has(town)){
     const faces=projectCuts(cuts);
+    if(town.branchCuts)for(const {points,depth} of faces){
+      if(typeof depth!=='number'||points.length<=64)continue;
+      const rows=branchRows(points);
+      if(rows)crossings.set(points,rows);
+    }
     // A face can only cover actors between its top and its foot row.
     const rows=Array.from({length:Math.ceil(town.bounds[3]/128)},(_,i)=>faces.filter(f=>f.top<(i+1)*128&&f.max>i*128));
-    projections.set(town,rows);
+    // A band now spans both wings. Limit the candidates for small
+    // actors to their column and a full body width on either side.
+    const cells=spriteColumns>1&&rows.map(row=>Array.from({length:spriteColumns},(_,i)=>
+      row.filter(f=>f.left<=(i+1)*width+128&&f.right>=i*width-128)));
+    projections.set(town,{rows,cells});
   }
-  const rows=projections.get(town);
+  const {rows,cells}=projections.get(town);
+  const facesAt=(x,y,h)=>cells&&h<=128?cells[y>>7][column(x)]:rows[y>>7];
   // Keep the centre list for the original viewport. Register a crossing
   // sprite in every overlapping column, including the actor's half width.
   const columns=Array.from({length:spriteColumns},()=>[]);
-  const column=x=>Math.max(0,Math.min(spriteColumns-1,Math.floor(x*spriteColumns/town.bounds[2])));
   const sprites=columns[spriteColumns>>1];
   // Same hysteresis and fade as BP3, with a single live coverage sample.
   const cover=[[[],[]]],full=[0,1];
@@ -134,12 +171,30 @@ function makeView(ctx,town){
   function clip(x,y,h,draw){
     if(!central(x,y))return draw(ctx);
     let clipped=false;
-    for(const f of rows[y>>7]){
+    for(const f of facesAt(x,y,h)){
       if(y>=f.max||y<f.top||y-h*1.3>f.bottom||x+h<f.left||x-h>f.right)continue;
       const p=inFront(f,y);
       if(!p)continue;
-      if(!clipped){ctx.save();clipped=true;}
-      ctx.beginPath();ctx.rect(0,0,3840,2560);trace(ctx,p);ctx.clip('evenodd');
+      if(!clipped){
+        ctx.save();clipped=true;
+        // Bound the inverse clips to the same area used by actorInView.
+        // Otherwise a tiny twig can create a viewport-sized clip at DPR 2.
+        if(town.branchCuts){
+          ctx.beginPath();ctx.rect(x-2*h,y-2*h,4*h,3*h);ctx.clip();
+        }
+      }
+      // A static shrub may contain thousands of short edges and holes.
+      // Never cache the partial quad returned for a sloping handrail.
+      if(town.branchCuts&&p===f.points&&typeof Path2D!=='undefined'){
+        if(!f.path){
+          f.path=new Path2D();
+          f.path.rect(0,0,3840,2560);
+          trace(f.path,p);
+        }
+        ctx.clip(f.path,'evenodd');
+      }else{
+        ctx.beginPath();ctx.rect(0,0,3840,2560);trace(ctx,p);ctx.clip('evenodd');
+      }
     }
     // The west rail must stay underneath the existing trees and lamps.
     // Remove its alpha from the actor only, never from the main canvas.
@@ -173,7 +228,7 @@ function makeView(ctx,town){
     if(central(x,y)){
       const nearby=columns[column(x)].filter(({box:b,sort})=>sort>order&&b.x<left+w&&b.x+b.w>left&&b.y<top+body&&b.y+b.h>top)
         .map(s=>({...s.box,mask:alphaMask(s.image)}));
-      const shapes=rows[y>>7].filter(f=>f.max>y&&f.top<top+body&&f.bottom>top&&f.left<left+w&&f.right>left)
+      const shapes=facesAt(x,y,h).filter(f=>f.max>y&&f.top<top+body&&f.bottom>top&&f.left<left+w&&f.right>left)
         .map(f=>inFront(f,y)).filter(Boolean);
       if(nearby.length||shapes.length){
         // A low handrail alone cannot reach even the lower fade threshold.
