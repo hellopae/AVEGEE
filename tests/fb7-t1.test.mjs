@@ -164,7 +164,7 @@ test('GU4: "set out" opens the road at its mouth even when the road is finished 
 
 // ---------- GU5 ----------
 const { beginMapTravel, finishMapTravel } = await import('../src/map-travel.js');
-const { frontierRoadMouth, standAtRoadMouth, frontierSession, clearFrontierSession, FRONTIER_EXIT_TRIGGER, frontierExits } = await import('../src/frontier.js');
+const { frontierRoadMouth, standAtRoadMouth, ARRIVAL_CLEAR, frontierSession, clearFrontierSession, FRONTIER_EXIT_TRIGGER, frontierExits } = await import('../src/frontier.js');
 const { frontierWalkable, prepareCourtyard } = await import('../src/frontier-navigation.js');
 
 test('GU5: each arrival court has its road mouth - walkable ground that does not throw Yama straight back out', async () => {
@@ -178,6 +178,15 @@ test('GU5: each arrival court has its road mouth - walkable ground that does not
     const p = frontierSession(zone).player;
     assert.deepEqual([p.x, p.y, p.tx], [x, y, null], zone);
   }
+});
+test('GU5: no wandering foe stands on the arrival spot, foes farther off stay, and an invading army is never cleared', () => {
+  clearFrontierSession();
+  const [x, y] = frontierRoadMouth('cyberhell'), sess = frontierSession('cyberhell');
+  sess.enemies = [{ id:1, x:x + .05, y:y + .05 }, { id:2, x, y:y - ARRIVAL_CLEAR - .05 }];
+  standAtRoadMouth('cyberhell', null);
+  assert.deepEqual(sess.enemies.map(e => e.id), [2]);
+  assert.equal(sess.arrived, true, 'the next foe waits');
+  clearFrontierSession();
 });
 test('GU5: crossing into zones 2, 3 and 4 leaves Yama beside that zone\'s gate, on a first visit and on a return', () => {
   const cross = (g, to) => {
