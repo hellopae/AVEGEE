@@ -146,13 +146,13 @@ export const CLOUD_LAYER_SCALE = .5, CLOUD_REUSE_MS = 100, CLOUD_MARGIN = 48;   
 const hit = (a, b) => a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1];
 /** Draw the floating clouds of `zone` onto `ctx` (world transform active), on the ground layer.  `ms` = the game's FX clock (stops with pause).  Returns how many were drawn.
  *  All clouds are composed into one half-resolution layer (source-over, so the result equals drawing them one by one) and that layer is blitted once; a still camera re-blits the last one for up to 100 ms. */
-export function drawZoneClouds(ctx, ms, zone, { reduced = false, enabled = true } = {}) {
+export function drawZoneClouds(ctx, ms, zone, { reduced = false, enabled = true, cutMist } = {}) {
   lastDrawn = 0;
   if (!enabled || reduced || zone234CloudsOff() || !ZONE_CLOUD_FX[zone] || typeof ctx.getTransform !== 'function' || typeof document === 'undefined') return 0;
   const sp = zoneCloudSprites(zone); if (!sp) return 0;
   const m = ctx.getTransform(); if (!(m.a > 0 && m.d > 0) || m.b || m.c) return 0;
   const cv = ctx.canvas, k = CLOUD_LAYER_SCALE;
-  if (last && last.zone === zone && layer && last.w === cv.width && last.h === cv.height && last.a === m.a && last.d === m.d && ms >= last.ms && ms - last.ms < CLOUD_REUSE_MS) {
+  if (last && last.zone === zone && last.cutMist === cutMist && layer && last.w === cv.width && last.h === cv.height && last.a === m.a && last.d === m.d && ms >= last.ms && ms - last.ms < CLOUD_REUSE_MS) {
     // the camera may have moved a little: the layer was composed with CLOUD_MARGIN device px of spare cloud around it, so it is re-blitted shifted by the camera's whole-pixel move
     const sx = Math.round(m.e - last.e), sy = Math.round(m.f - last.f);
     if (Math.abs(sx) <= CLOUD_MARGIN - 4 && Math.abs(sy) <= CLOUD_MARGIN - 4) {
@@ -178,8 +178,9 @@ export function drawZoneClouds(ctx, ms, zone, { reduced = false, enabled = true 
   L.imageSmoothingEnabled = true; L.imageSmoothingQuality = 'low'; L.setTransform(m.a * k, 0, 0, m.d * k, (m.e + MG) * k, (m.f + MG) * k);
   for (const [s, c] of todo) { L.globalAlpha = Math.min(1, c.alpha); L.drawImage(s, c.x, c.y, c.w, c.h); }
   L.globalAlpha = 1;
+  cutMist?.(L);
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.imageSmoothingEnabled = true;
   ctx.drawImage(layer, (box[0] + MG) * k, (box[1] + MG) * k, (box[2] - box[0]) * k, (box[3] - box[1]) * k, box[0], box[1], box[2] - box[0], box[3] - box[1]); ctx.restore();
-  last = { zone, ms, e: m.e, f: m.f, a: m.a, d: m.d, w: cv.width, h: cv.height, box, n: todo.length }; lastDrawn = todo.length;
+  last = { zone, cutMist, ms, e: m.e, f: m.f, a: m.a, d: m.d, w: cv.width, h: cv.height, box, n: todo.length }; lastDrawn = todo.length;
   return lastDrawn;
 }

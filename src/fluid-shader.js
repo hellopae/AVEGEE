@@ -12,6 +12,7 @@
 //  One flow field per liquid is cut into cells (pieces); a cell only paints inside its own core rectangle, but looks at its neighbours' liquid through the padding,
 //  so the flow carries on across the seams.
 // No WebGL / shader compile error / lost context / failed file => status 'failed' and the drawn frames play exactly as before.
+import { townFor } from './route-blockout/town-floor.js';
 import {activeTownZone} from './zone-skin.js';
 import { graphicsProfile, macGraphics, getGraphicsMode } from './graphics-setting.js';   // same Performance-mode throttle as the drawn layers
 import { drawTownGroundRectAny, requestTownGroundRect } from './town-terrain.js?v=k1d';   // the graded ground, cut once per piece
@@ -317,6 +318,10 @@ function sweep(st, time) {
  *  `h` = { m, view, cv, sec, time, geometry(m, vis, cw, ch), intersect(a, b) } from town-fluid-fx.js. Returns how many pieces were drawn. */
 export function drawFluidShader(ctx, st, h) {
   if (!fluidShaderActive(st)) return 0;
+  // Cut only the cached 2D copies, once per update. Discard any copies
+  // painted while the optional Cyberhell floor was still loading.
+  const clipWater = townFor(activeTownZone())?.clipWater;
+  if (clipWater && st.clipWater !== clipWater) { st.last.clear(); st.clipWater = clipWater; }
   st.lastDraw = performance.now();   // GPU-BUDGET: a store nobody has drawn for a while is given back (disposeShaderStore)
   const gl = st.gl, L = st.loc, { m, view, cv, sec, time } = h;
   // FLUID-Z234: zones 2-4 (h.lodMs): when the camera shows many liquid pieces at once (the whole-map view), the shader runs at most every lodMs - the liquid is tiny there, and its pass cost (measured ~4 ms a frame
@@ -352,7 +357,10 @@ export function drawFluidShader(ctx, st, h) {
     }
     const geo = h.geometry(m, vis, cv.width, cv.height, far ? SHADER_MAX_SCALE_FAR : profMs ? SHADER_MAX_SCALE_PERFORMANCE : SHADER_MAX_SCALE);
     if (!geo) continue;
-    jobs.push({ sp, id, geo }); sizes.push([geo.lw, geo.lh]);
+    // Leave a transparent texel between masked pieces. The 2D blit
+    // otherwise samples an unrelated neighbour at the edge when enlarged.
+    const gap = clipWater && (geo.lw < geo.dw || geo.lh < geo.dh) ? 1 : 0;
+    jobs.push({ sp, id, geo }); sizes.push([geo.lw + gap, geo.lh + gap]);
   }
   if (jobs.length) {
     // pass 2: ONE GL submission for every piece (packed in rows of one canvas), then the blits.  One GL -> 2D hand-over per frame instead of one per piece.
@@ -395,6 +403,7 @@ export function drawFluidShader(ctx, st, h) {
       if (!slot) continue;
       const srcY = gc.height - slot.y - geo.lh;
       if (fluidMs) {
+        if (clipWater) clipWater(shared.ctx, slot.x, srcY, geo, m);
         st.last.set(id, { geo, at: time, e: m.e, f: m.f, a: m.a, d: m.d, sx: slot.x, sy: srcY, shot: st.shot });
         blit(ctx, shared.canvas, slot.x, srcY, geo, geo.dx0, geo.dy0);
       } else blit(ctx, gc, slot.x, srcY, geo, geo.dx0, geo.dy0);
