@@ -1,4 +1,4 @@
-"""Bake --route th:asia (default) or --route asia:west or --courtyard [asia|west] or --town [asia|west] or --rooms with Python 3, Pillow and Node. Run from the repo root."""
+"""Bake --route th:asia (default) or --route asia:west or --route west:cyberhell or --courtyard [asia|west] or --town [asia|west] or --rooms with Python 3, Pillow and Node. Run from the repo root."""
 import argparse
 import json
 import math
@@ -13,6 +13,18 @@ MODULE = Path("src/route-blockout/baked.js")
 
 
 def read_scene(courtyard=False, route="th:asia"):
+    if route == "west:cyberhell":
+        return json.loads(subprocess.check_output(["node", "--input-type=module", "-e", """
+            import {westCyberhell as area} from './src/route-blockout/west-cyberhell.js';
+            import {mesh} from './src/route-blockout/mesh.js';
+            import {BORDER34_LAYOUT} from './src/frontier-layout-west-cyberhell.js';
+            const {tiles,layers}=BORDER34_LAYOUT.scenery;
+            const {bounds,foot,windows,trees}=area;
+            const sprites=layers.filter(p=>p.sway);
+            console.log(JSON.stringify({route:'west:cyberhell',foot,tiles,sprites,trees,
+                patches:[{name:'west-cyberhell',bounds,windows,...mesh(area)}]}));
+        """]))
+
     if route == "asia:west":
         return json.loads(subprocess.check_output(["node", "--input-type=module", "-e", """
             import {asiaWest} from './src/route-blockout/asia-west.js';
@@ -220,6 +232,9 @@ def bake(scene):
     suffix = "" if zone == "th" else "-" + zone
     module = MODULE.with_name(f"courtyard{suffix}-baked.js") if courtyard else MODULE
     border23 = scene.get("route") == "asia:west"
+    border34 = scene.get("route") == "west:cyberhell"
+    if border34:
+        module = MODULE.with_name("west-cyberhell-baked.js")
     if border23:
         module = MODULE.with_name("asia-west-baked.js")
     patches = scene["patches"]
@@ -233,7 +248,7 @@ def bake(scene):
     art = Image.new("RGB", tuple(v*scale for v in size))
     for tile in scene["tiles"]:
         x, y = tile["x"], tile["y"]
-        if border23:
+        if border23 or border34:
             # V5 tiles are already in source pixels, including their origins.
             if x < art.width and y < art.height:
                 with Image.open(tile["src"]) as image:
@@ -267,7 +282,10 @@ def bake(scene):
 
     # The courtyard paint already exists on the background. Pack just the
     # alpha masks in one texture to clip actors without resampling the scene.
-    atlas = Image.new("L", size) if courtyard or border23 else None
+    atlas = Image.new("L", size) if courtyard or border23 or border34 else None
+    # Keep the fine ironwork at native resolution. The small atlas still
+    # measures body coverage in navigation units.
+    native = Image.new("L", art.size) if border34 else None
     if asia:
         # Restrict crown sheets to the leaf clusters. Keep the branch profiles
         # separate: dark bark and gaps between leaves need opposite treatment.
@@ -278,7 +296,7 @@ def bake(scene):
     u = v = shelf = 0
 
     def cut(obj, dest, clip):
-        nonlocal u, v, shelf, atlas
+        nonlocal u, v, shelf, atlas, native
         alpha = project(obj["faces"])
         if clip:
             # Preserve the original BP1 edge pixels, including the pier seam.
@@ -288,6 +306,22 @@ def bake(scene):
             alpha.paste(cropped, box)
         if asia and obj["id"].endswith("-leaves"):
             alpha = ImageChops.darker(alpha, leaves)
+        if border34 and obj["id"] in scene["trees"]:
+            # Use the alpha of the original freestanding fir when available.
+            sprite = next((p for p in scene["sprites"] if p["src"].endswith("/"+obj["id"]+".webp")), None)
+            if sprite:
+                with Image.open(sprite["src"]) as tree:
+                    alpha = Image.new("L", art.size)
+                    alpha.paste(tree.getchannel("A").resize((sprite["w"], sprite["h"]), Image.Resampling.BOX),
+                                (sprite["x"], sprite["y"]))
+            elif obj["id"].startswith(("pine-", "fir-")):
+                # The stationary firs stand against warm paving. Inside their
+                # branch envelopes keep snow, blue needles and dark bark only.
+                box = alpha.getbbox()
+                red, green, blue = art.crop(box).split()
+                cold = ImageChops.subtract(red, blue).point(lambda d: 255 if d < 14 else 0)
+                bark = red.point(lambda r: 255 if r < 100 else 0)
+                alpha.paste(ImageChops.darker(alpha.crop(box), ImageChops.lighter(cold, bark)), box)
         if border23 and obj.get("flameTop"):
             edge = round(obj["flameTop"]*scale)
             x0, y0, x1, _ = alpha.getbbox()
@@ -302,7 +336,7 @@ def bake(scene):
             flame = ImageChops.darker(red.point(lambda r: 255 if r >= 225 else 0),
                                       ImageChops.lighter(warm, core))
             alpha.paste(ImageChops.darker(alpha.crop(box), flame), box)
-        elif not courtyard and (not border23 or obj.get("profile")):
+        elif not courtyard and (not (border23 or border34) or obj.get("profile")):
             trim_silhouette(obj, alpha, art, top, scale)
         # Integral world bounds keep crop and strip coordinates on the same grid.
         x0, y0, x1, y1 = alpha.getbbox()
@@ -310,6 +344,12 @@ def bake(scene):
         w, h = (x1+scale-1)//scale-x, (y1+scale-1)//scale-y
         box = (x*scale, y*scale, (x+w)*scale, (y+h)*scale)
         layer = dict(id=obj["id"])
+        if border34 and obj.get("flameTop"):
+            # The hero outline can show through stone but never through fire.
+            layer["flameHeight"] = obj["flameTop"] - y
+            edge = round(obj["flameTop"]*scale)
+            a, _, b, _ = alpha.crop((0, edge-1, x1, edge)).getbbox()
+            layer["bowl"] = [a, b]
         if atlas:
             if u+w > atlas.width:
                 u, v, shelf = 0, v+shelf+1, 0
@@ -319,7 +359,13 @@ def bake(scene):
                 atlas = larger
             assert w <= atlas.width
             mask = alpha.crop(box)
-            if border23:
+            if border34:
+                if (v+h)*scale > native.height:
+                    larger = Image.new("L", (native.width, native.height*2))
+                    larger.paste(native)
+                    native = larger
+                native.paste(mask, (u*scale, v*scale))
+            if border23 or border34:
                 mask = mask.resize((w, h), Image.Resampling.BOX)
             if courtyard and asia:
                 trim_court(obj["id"], mask)
@@ -343,6 +389,9 @@ def bake(scene):
             line = obj["line"]
             slope = max(abs(d-b)/(c-a) for (a, b), (c, d) in zip(line, line[1:]))
             unit = 4 if slope <= 1 else 1 if slope <= 4 else 0.5
+            if border34:
+                unit = 1 if slope <= 3 else 1/scale
+                layer["rise"] = 2 + math.ceil(max(y-h/scale for (_, y), h in zip(line, obj["profile"][1::2])))
             starts = (j*unit for j in range(math.ceil(w/unit)))
             depths = [round(depth_at(line, x+left+(i+min(i+unit, w))/2), 3) for i in starts]
             layer.update(depth=max(depths), stripDepth=dict(unit=unit, depths=depths))
@@ -356,30 +405,56 @@ def bake(scene):
         name = patch["name"]
         dest = DEST / ("bp1" if name == "bp1" else
                        "bp2a" if name in ("gate", "west", "pool", "north") else "bp2b")
+        if border34:
+            dest = DEST / "b34"
+            # Splice only the stair above the eastern road and the two
+            # halves of the last newel. The colosseum keeps its old spans.
+            patch["windows"] = [dict(bounds=b, spans=walk_spans(walk.crop(b), b[0]))
+                                for b in patch["windows"]]
+            patch.pop("spans")
         if border23:
             dest = DEST / "b23"
         if courtyard:
             dest = Path(scene["tiles"][0]["src"]).parent
         dest.mkdir(exist_ok=True)
         patch.pop("ground")
-        patch["layers"] = [cut(obj, dest, bounds if patch.get("clip") else None)
-                           for obj in patch.pop("solids") if not obj.get("structureOnly")]
+        solids = [obj for obj in patch.pop("solids") if not obj.get("structureOnly")]
+        if border34:
+            # Pack the tall towers together so that shorter lamp and rail rows
+            # do not inherit their height. Restore model order in the module.
+            def height(obj):
+                ys = [y-h for face in obj["faces"] for x, y, h in face]
+                return max(ys)-min(ys)
+            packed = {obj["id"]: cut(obj, dest, None) for obj in sorted(solids, key=height, reverse=True)}
+            patch["layers"] = [packed[obj["id"]] for obj in solids]
+        else:
+            patch["layers"] = [cut(obj, dest, bounds if patch.get("clip") else None) for obj in solids]
 
     if atlas:
         masks = {"th": "bp3.webp", "asia": "zg2.webp", "west": "zg3.webp"}
         path = dest / ("mask-ef2.webp" if border23 else masks[zone])
+        if border34:
+            path = dest / "mask.webp"
+            patch["scale"] = scale
         patch["atlas"] = path.as_posix()
-        image = Image.new("RGBA", (atlas.width, v+shelf))
-        image.putalpha(atlas.crop((0, 0, *image.size)))
+        pixels = native if border34 else atlas
+        image = Image.new("RGBA", (pixels.width, (v+shelf)*patch.get("scale", 1)))
+        image.putalpha(pixels.crop((0, 0, *image.size)))
         image.save(path, lossless=True, exact=True, method=6)
     body = scene.get("body", [5, 27, 2])
     command = "scripts/build-route-blockout.py" + (" --courtyard" if courtyard else "")
     if courtyard and suffix:
         command += " " + zone
-    if border23:
-        command += " --route asia:west"
+    if border23 or border34:
+        command += " --route " + scene["route"]
     trees = scene.get("trees", [])
-    if trees:
+    if border34:
+        for layer in patch["layers"]:
+            if layer["id"] in trees:
+                layer["tree"] = True
+        fixed = [p for p in patch["layers"] if not p.get("tree")]
+        coverage = cover_rows([{"layers": fixed}], walk, body, atlas)
+    elif trees:
         # The tree fades only where its own projection covers over half
         # the body. Keep the hero outline for masonry and other tall props.
         for layer in patch["layers"]:
@@ -703,7 +778,7 @@ def bake_town(zone):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     target = parser.add_mutually_exclusive_group()
-    target.add_argument("--route", default="th:asia", choices=("th:asia", "asia:west"))
+    target.add_argument("--route", default="th:asia", choices=("th:asia", "asia:west", "west:cyberhell"))
     target.add_argument("--courtyard", nargs="?", const="th", choices=("th", "asia", "west"))
     target.add_argument("--town", nargs="?", const="th", choices=("th", "asia", "west"))
     target.add_argument("--rooms", action="store_true")

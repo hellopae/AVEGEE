@@ -34,12 +34,33 @@ import {gpuLossEpoch} from './gpu-budget.js';
 // not enabled keeps the original vertical corridor.
 const border12=junctionLayout(routeRow('th:asia'),globalThis.location?.search);
 const preview23=new URLSearchParams(globalThis.location?.search).get('blockout')==='1';
-let border23,pending23;
-const viewLayout=id=>id==='th:asia'?border12:id==='asia:west'&&border23?border23:routeRow(id);
+// Check the experimental section on entry, including navigation from a
+// previously opened route. Do not request its atlas for the ordinary map.
+const preview34=id=>id==='west:cyberhell'&&new URLSearchParams(globalThis.location?.search).get('blockout')==='1';
+let border23,pending23,border34,pending34;
+const viewLayout=id=>id==='th:asia'?border12:id==='asia:west'&&border23?border23:
+  id==='west:cyberhell'&&border34?border34:routeRow(id);
+
+function installBorder34(layout,nav){
+  const id='west:cyberhell';
+  border34=layout;
+  if(nav)navigationCache.set(id,nav);
+  else navigationCache.delete(id);
+  for(const key of roamShapeCache.keys())if(key.startsWith(id+':'))roamShapeCache.delete(key);
+}
 
 // A mount must use a single floor from the initial save snap onwards.
 // Decode first so a failed preview always falls back to the complete old route.
 export function prepareDungeonRoute(id){
+  if(id==='west:cyberhell'&&border34&&!preview34(id))installBorder34(null,null);
+  if(preview34(id)&&!border34){
+    return pending34??=import('./route-blockout/west-cyberhell-view.js').then(async ({prepareCyberhell})=>{
+      const {layout,nav}=await prepareCyberhell(routeRow(id),dungeonNavigation(id));
+      if(preview34(id))installBorder34(layout,nav);
+    }).catch(error=>{
+      console.warn('Unable to load west:cyberhell preview',error);
+    }).finally(()=>{pending34=null;});
+  }
   if(id!=='asia:west'||!preview23||border23)return null;
   return pending23??=import('./route-blockout/asia-west-view.js').then(async ({prepareWest})=>{
     const {layout,nav}=await prepareWest(routeRow(id),dungeonNavigation(id));
@@ -55,7 +76,7 @@ export function prepareDungeonRoute(id){
 export function dungeonSceneLoad(g){
   const id=dungeonStatus(g)?.route.id;
   if(!id||!isWildernessRoute(id))return null;
-  const pendingView=id==='asia:west'&&preview23&&!border23;
+  const pendingView=id==='asia:west'&&preview23&&!border23||preview34(id)&&!border34;
   const known=viewLayout(id).scenery;
   if(!pendingView&&(!known||routeSceneryProgress(known).ready))return null;
   return async progress=>{
@@ -267,6 +288,10 @@ export const DUNGEON_FOLLOW_GAP=.025;
 export function dungeonFollowerRest(position,routeId='th:asia',limit=1){
   const total=geometry(routeId).total,here=dungeonProjection(position,limit,routeId);
   const ok=p=>!!p&&dungeonWalkable(p,routeId,limit)&&Math.hypot(p[0]-position[0],p[1]-position[1])>=DUNGEON_FOLLOW_GAP*.8;
+  if(routeId==='west:cyberhell'&&border34&&here.distance>DUNGEON_FOLLOW_GAP){
+    const landing=border34.landingRest(position,DUNGEON_FOLLOW_GAP,limit);
+    if(ok(landing))return landing;
+  }
   for(const gap of [DUNGEON_FOLLOW_GAP,DUNGEON_FOLLOW_GAP*1.4]){
     const back=dungeonPoint(Math.max(0,here.progress-gap/total),routeId);
     if(ok(back))return back;
@@ -301,6 +326,10 @@ export function dungeonGuideRest(hero,nira,saved,id,limit=1){
   for(const [dx,dy] of [[.022,.024],[-.022,.024],[0,.029],[.025,0],[-.025,0],[0,-.026]]){
     const q=[hero[0]+dx,hero[1]+dy];
     if(apart(q,nira)&&dungeonSegmentClear(hero,q,id,limit))return q;
+  }
+  if(id==='west:cyberhell'&&border34){
+    const landing=border34.landingRest(hero,.055,limit);
+    if(landing&&apart(landing,nira)&&apart(landing,hero))return landing;
   }
   return dungeonSnap(saved,id,limit);
 }
@@ -732,9 +761,10 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     if(masks&&scenery){
       let slot=0;
       for(const a of actors){
-        if(a.isForeground||a.overlay)continue;
+        if(a.isForeground||a.overlay&&!masks.clipOutline)continue;
         const h=frontierActorHeight(a.kind,cam.scale,routeId)*(a.enemy?.boss?1.75:1.15);
-        a.clipped=masks.clip(a.p,h,c=>paintActor(c,a),mapRect,!!layers,slot++,viewport);
+        a.clipped=masks.clip(a.p,h,c=>paintDepthItem(c,a),mapRect,!!layers,slot++,viewport,
+          a.overlay?'outline':a.kind,scenery,sceneryFx);
       }
     }
     if(layers){
@@ -840,6 +870,12 @@ export function dungeonGuideAnchor(g){
   const cave=routeBossCave(s.route.id);
   const p=dungeonPoint(cave?dungeonCheckpointProgress(s.route.id)[cave.checkpoint]:0,s.route.id);
   const anchor=cave?[p[0]+cave.guide[0],p[1]+cave.guide[1]]:[p[0]+.045,p[1]-.006];
+  // The western guide's old position intersects a new plinth. Resolve it
+  // once on this preview floor instead of scanning every cell per frame.
+  if(s.route.id==='west:cyberhell'&&border34){
+    border34.guideAnchor??=dungeonSnap(anchor,s.route.id);
+    return [...border34.guideAnchor];
+  }
   return dungeonSnap(anchor,s.route.id);
 }
 export function dungeonCanTalkGuide(g,position=null){
