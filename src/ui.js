@@ -4213,7 +4213,8 @@ function openChallenge(onReturn) {
   if (!CHALLENGE_TALK_NEEDS_GUIDE[zone] || g.bossGuideFollowing()) lines.push({ name, text:t(`challenge.${zone}.talk`) });
   lines.push({ name, text:t(`challenge.${zone}.invite`) });
   void showBattlePlace();
-  const say = openTalkScene({ who:name, npc:{ kind:'half', whole:true, url:storyFoeArt(`boss-frontier-${zone}`), face:BOSS_TALK_FACE[zone] }, cls:'challenge-scene' });
+  const say = openTalkScene({ who:name, npc:{ kind:'half', whole:true, url:storyFoeArt(`boss-frontier-${zone}`), face:BOSS_TALK_FACE[zone] }, cls:'challenge-scene',
+    actor:CHALLENGE_TALKER[zone], cast:(followUp ? lines.map(line => line.name).filter(other => other !== name) : []) });
   if (followUp) g.kinFollowUpSeen();
   const answers = [
     { label:t('challenge.later'), act:() => dlg.close() },
@@ -4226,10 +4227,12 @@ function openChallenge(onReturn) {
   paint(0);
   dlg.addEventListener('close', back);
 }
+const CHALLENGE_TALKER = Object.freeze({ th:'tanthasura', asia:'akura', west:'valdric', cyberhell:'trojan' });
+const NOTICE_TALKER = Object.freeze({ [GATE.arriveNotice]:'guard-asia', [CERBERUS.arriveNotice]:'cerberus' });   // their plates carry a title, not a name
 /** FB6-EV21 (owner 23 Dec): meeting a gate keeper is the same talk scene over the live map (notices that carry `talk`). */
 function openNoticeTalk(id, n) {
   void showBattlePlace();
-  const say = openTalkScene({ who:n.title, npc:n.talk.portrait ? talkPortrait(n.talk.portrait, g.zone, 'normal', { profile:talkProfile }) : { kind:'half', whole:true, ...n.talk }, cls:'notice-scene' });
+  const say = openTalkScene({ who:n.title, npc:n.talk.portrait ? talkPortrait(n.talk.portrait, g.zone, 'normal', { profile:talkProfile }) : { kind:'half', whole:true, ...n.talk }, cls:'notice-scene', actor:NOTICE_TALKER[id] || '' });
   say({ text:n.text, choices:[{ label:n.button, gold:true, attr:'data-notice-ok', act:() => { g.ackNotice(id); dlg.close(); setTimeout(() => g.onChange(), 0); } }] });
   onDlgClose(() => { if (g.notices.includes(id)) g.ackNotice(id); });
 }
@@ -4407,10 +4410,11 @@ function openYomathatPier() {
 }
 /** FB6-T1 (EV0/EV1): a window that is really a conversation is the big talk scene over the map - Yama left, the other one right, a name plate, the choices inside the box.
  *  Returns `say({ text, choices:[{label, act, gold, disabled, attr}], extraHtml })`, which paints (or repaints) the same scene. */
-function openTalkScene({ who, npc, cls = '', actor = '', sceneId = `talk:${cls}` }) {
+function openTalkScene({ who, npc, cls = '', actor = '', sceneId = `talk:${cls}`, cast = [] }) {
   closeTalk(); pauseForDlg();
   dlg.replaceChildren(); openDlg(`story-talk ${cls}`.trim());
-  const stage = stageScene(dlg, [{ who, actor, speaker:'npc' }], { sceneId });
+  // FB9-T4: `actor` / `cast` = who stands in the picture behind (the name on the plate is not always a person's name)
+  const stage = stageScene(dlg, [{ who, actor:actor || actorOf(who)?.id || '', speaker:'npc' }, ...cast.map(name => ({ who:name, actor:actorOf(name)?.id || '', speaker:'npc' }))], { sceneId });
   let onNext = null;
   const box = createTalkBox({ host:dlg, onTap() { if (!box.finish()) onNext?.(); } });
   const gen = dlgGen, gone = () => {
@@ -4420,7 +4424,7 @@ function openTalkScene({ who, npc, cls = '', actor = '', sceneId = `talk:${cls}`
   dlg.addEventListener('close', gone);
   return ({ text, choices = [], extraHtml = '', name = who, next = null }) => {
     onNext = next?.act || null;
-    stage.speak(actorOf(name)?.id || actor);
+    stage.speak(actorOf(name)?.id || actor || actorOf(who)?.id);
     box.show({
       who:name, text, nextLabel:next?.label, speaker:'npc', hero:talkPortrait('yama', battleHeroStyle(), 'normal', { profile:talkProfile }), npc, extraHtml,
       actionsHtml:choices.map((c, i) => `<button type="button" data-talk-choice="${i}"${c.gold ? ' class="gold"' : ''}${c.disabled ? ' disabled' : ''} ${c.attr || ''}>${esc(c.label)}</button>`).join(''),
@@ -7284,7 +7288,7 @@ function openBorderTeam(atGate=false) {
 }
 
 /** FB6-T1 (EV1): ลุงแจว always speaks in the talk scene - at the harbour and at his house on the border. */
-const ferrymanScene = cls => openTalkScene({ who:BOATMAN.name[getLang()==='en'?'en':'th'], npc:talkPortrait('boatman', g.zone, 'normal', { profile:() => BOAT_ART.portrait }), cls });
+const ferrymanScene = cls => openTalkScene({ who:BOATMAN.name[getLang()==='en'?'en':'th'], npc:talkPortrait('boatman', g.zone, 'normal', { profile:() => BOAT_ART.portrait }), cls, actor:'boatman', sceneId:'boatman-first' });
 function openBorderBoatman() {
   const en=getLang()==='en', label=o=>o[en?'en':'th'];
   const say=ferrymanScene('harbour-talk');
@@ -7459,7 +7463,7 @@ function sailTo(to) {
   go();
 }
 /** FB6-T1 (EV0): the caretaker of the zone being left (กานต์ / ซาโตริ / ซิบิล / ไซเฟอร์ - the same worker, renamed per branch) in the talk scene. */
-const kanScene = () => ({ who:crewName(CREW.find(c => c.k === 'kan'), g.zone), npc:talkPortrait('kan', g.zone, 'normal', { profile:talkProfile }) });
+const kanScene = () => ({ who:crewName(CREW.find(c => c.k === 'kan'), g.zone), npc:talkPortrait('kan', g.zone, 'normal', { profile:talkProfile }), actor:`kan-${g.zone}` });
 function startBorderExpedition(to) {
  // FB7 GU3: the caretaker speaks at the gate Yama walked down to, so the gate court stays behind the talk - never the town (a finished road must not show through either).
  if(typeof showBattlePlace==='function')void showBattlePlace({gate:true});
@@ -7515,6 +7519,7 @@ async function startMapJourney(to,mode='boat') {
  const askHandoff=()=>{
   const scene=kanScene();panel.hidden=true;panel.style.display='none';blocker.classList.add('story-talk');   // same box height as in the windows
   handoff=createTalkBox({host:blocker,onTap(){handoff?.finish();}});
+  stageScene(blocker,[{who:scene.who,actor:scene.actor,speaker:'npc'}],{sceneId:'travel-handoff'}).speak(scene.actor);
   handoff.show({who:scene.who,npc:scene.npc,hero:talkPortrait('yama',battleHeroStyle(),'normal',{profile:talkProfile}),speaker:'npc',text:t('travel.handoff'),
    actionsHtml:`<button type="button" class="gold" data-talk-choice data-border-go>${esc(t('travel.setOut'))}</button><button type="button" data-talk-choice data-border-stay>${esc(t('travel.notYet'))}</button>`});
   handoff.el.querySelector('.tk-next').hidden=true;

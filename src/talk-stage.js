@@ -180,7 +180,7 @@ export function stagePlaces({ ids, hero, nira = null, canStand = () => true, wid
     }
     return { x, y };
   };
-  const niraSpot = ids.includes('nira') ? (nira || { x:hero.x - 52, y:hero.y - 12 }) : null;
+  const niraSpot = ids.includes('nira') ? (nira || { x:hero.x - 90, y:hero.y - 8 }) : null;   // off the dais: clear of the slot on his left
   if (niraSpot) taken.push(niraSpot);
   const slots = [...STAGE_SLOTS];
   return ids.map(id => {

@@ -4,7 +4,7 @@ import { talkStage, figureFor, stagePlaces, DAIS_HERO, DAIS_NIRA } from './talk-
 import { drawFigure, cloudPose, CLOUD, figureUrl } from './talk-stage-view.js';
 import { artUrl, drawHeroWalk, drawStandee } from './art.js';
 import { drawAnimatedSprite } from './combat-sprites.js?v=night-v1';
-import { FRONTIER, CREW, crewName } from './data.js';
+import { FRONTIER, CREW, SPOTS, crewName } from './data.js';
 import { daisFloorAt } from './town-dais-geometry.js';
 import { TOWN_DAIS } from './town-layout.js?v=k1d';
 
@@ -12,14 +12,16 @@ import { TOWN_DAIS } from './town-layout.js?v=k1d';
 /** Where the scene is on this map. */
 function anchorOf(g, place) {
   if (place === 'harbor') { const p = g.harbourPoint(); return { x:p.x, y:p.y }; }
-  if (place === 'gate') return { x:FRONTIER.x, y:FRONTIER.y + 52 };
+  if (place === 'gate') return { x:FRONTIER.x, y:FRONTIER.y - 86 };   // the court in front of the arch (south of it the arch covers the feet)
   return { ...DAIS_HERO };
 }
 
 export function layoutTownStage(g, stage, canWalk) {
   const dais = stage.place === 'dais';
   const nira = g.crew?.find(c => c.k === 'nira');
-  const ids = [...stage.ids];
+  // the ferryman already sits painted in his boat at the pier: no second one - the camera takes the boat in instead
+  const boat = stage.place === 'harbor' && stage.ids.includes('boatman') ? { x:SPOTS.ferry.from[0], y:SPOTS.ferry.from[1] + 120 } : null;
+  const ids = stage.ids.filter(id => !(boat && id === 'boatman'));
   // Nira stands with him on the map whether she has a line or not - unless the scene keeps her off, or she is resting at the tea house
   if (!ids.includes('nira') && !stage.absent.includes('nira') && !g.niraRest) ids.push('nira');
   const hero = anchorOf(g, stage.place);
@@ -34,7 +36,7 @@ export function layoutTownStage(g, stage, canWalk) {
   const figures = new Map(ids.map(id => [id, figureFor(id, { zone:g.zone, soulArt:stage.soulArt })]).filter(([, fig]) => fig));
   const niraSpot = dais ? { ...DAIS_NIRA } : null;
   const places = stagePlaces({ ids:[...figures.keys()], hero, nira:niraSpot, canStand, wide:id => !!figures.get(id)?.wide });
-  return { zone:g.zone, hero, people:places.map(p => ({ ...p, fig:figures.get(p.id) })) };
+  return { zone:g.zone, hero, boat, people:places.map(p => ({ ...p, fig:figures.get(p.id) })) };
 }
 
 let lastCloud = null;
@@ -48,7 +50,7 @@ export function townStage(g, canWalk) {
   const urls = new Set(people.map(p => figureUrl(p.fig)));
   const has = key => people.some(p => p.id === key || p.fig.crew === key);
   return {
-    stage, hero, people,
+    stage, hero, people, boatman:!!stage.town.boat,
     hides:key => key === 'lupin' ? has('lupin') || has('lupin-worker') : has(key),
     hidesSoul:id => stage.soulId != null && stage.soulId === id && has('soul'),
     hidesArt:(art, zone) => !!art && (urls.has(artUrl(art, 'png', zone || g.zone)) || has('yomathat') && art === 'zone-boss'),
@@ -99,6 +101,8 @@ export function drawStagePeople(on, { g, ctx, t, at, depth, shade, spot_, overla
     });
     if (p.id === 'nira') overlay(() => mapName(ctx, g.crewOf?.('nira')?.name || crewName(CREW.find(c => c.k === 'nira'), g.zone), p.x, p.y + 10, 'rgba(255,225,195,.72)'));
   }
+  const boat = stage.town.boat;
+  if (boat) { minX = Math.min(minX, boat.x - 70); maxX = Math.max(maxX, boat.x + 70); minY = Math.min(minY, boat.y - 80); maxY = Math.max(maxY, boat.y + 14); }
   stage.frame = { x0:minX, y0:minY, x1:maxX, y1:maxY };
 }
 

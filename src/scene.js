@@ -445,6 +445,8 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   const rescue = westRescuePending(g), frozen = westSpiritsFrozen(g);
   const soulTime = frozen ? (g.westFreezeAt || 0) : t;
   // Ferry sits in the river; the painted bridge/island occludes it.
+  // FB9-T4: while a talk scene is up over the town, its people are drawn standing (display only) and their ordinary bodies are not drawn a second time
+  const onStage = town && !rescue && !g.mapTravel ? townStage(g, canWalk) : null;
   // Draw before characters and buildings so the gate and bridge retain their foreground.
   {
     const f = SPOTS.ferry;
@@ -462,7 +464,8 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
       const target=called?f.from[0]:closed?boatPatrolTarget(boatLane(f),soulTime):fx;
       const dtMs=Number.isFinite(boatMotion.t)?soulTime-boatMotion.t:0;boatMotion.t=soulTime;
       if(reduced)boatMotion.x=NaN;
-      stepBoat(boatMotion,target,dtMs>=0&&dtMs<1000?dtMs:0);
+      // FB9-T4: while the ferryman talks at the pier his boat (with him painted in it) glides in and waits there
+      stepBoat(boatMotion,onStage?.boatman&&!ferry?f.from[0]:target,dtMs>=0&&dtMs<1000?dtMs:0);
       if(Math.abs(boatMotion.v)>2)boatMotion.face=boatMotion.v>0?1:-1;
       const wake=reduced?-1:boatWake(boatMotion.v);
       drawBoat(ctx,boatMotion.x,f.from[1]+120,soulTime,riders,boatMotion.face>0,wake>.1||(riders>0&&!g.courtClosed),wake);
@@ -524,8 +527,6 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   }
   // L1: actors on the Zone 1 map get a cast shadow on the ground and go darker inside building / tree shadows.
   const justice=bossJusticeCase(g);
-  // FB9-T4: while a talk scene is up over the town, its people are drawn standing (display only) and their ordinary bodies are not drawn a second time
-  const onStage = town && !rescue && !g.mapTravel ? townStage(g, canWalk) : null;
   const actorSpots = [];
   const light = projection && (g.zone==='th'||g.zone==='asia'||g.zone==='west'||g.zone==='cyberhell') && townLightEnabled && view
     ? townLighting(ctx,view,g,t,reduced,townPropArt({kind:'torch'}),img('town-prop-lamp-gold'),mapViews.get(ctx.canvas)) : null;

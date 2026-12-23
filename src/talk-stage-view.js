@@ -252,3 +252,15 @@ export function domFigure(layer, fig, x, y, unitPx, face = '') {
   });
   return el;
 }
+
+// ---------------------------------------------------------------- the border road / gate court behind a talk
+/** Offsets from Yama's feet in adult heights: his partner to the right, the next to the left, then a half step back / forward. */
+const ROAD_SLOTS = Object.freeze([[1.15, .08], [-1.15, .08], [2.1, -.12], [-2.1, -.12], [.62, .45], [-.62, .45], [1.6, .42], [-1.6, .42]]);
+/** Who has to be added to a road picture: everybody of the scene except those it already draws. -> [{ id, fig, dx, dy, face }] */
+export function roadPeople(stage, figureOf, drawn = () => false) {
+  const slots = [...ROAD_SLOTS];
+  return stage.ids.filter(id => !drawn(id)).map(id => ({ id, fig:figureOf(id) })).filter(p => p.fig).map(p => {
+    const [dx, dy] = slots.shift() || [0, .7];
+    return { ...p, dx, dy, face:dx >= 0 ? 'L' : 'R' };
+  });
+}

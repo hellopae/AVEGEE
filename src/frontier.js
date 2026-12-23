@@ -1,4 +1,7 @@
 import {revisedImageUrl} from './asset-preload.js';
+import { talkStage, figureFor } from './talk-stage.js';   // FB9-T4: whoever talks over the gate court stands in it
+import { drawFigure, roadPeople } from './talk-stage-view.js';
+const CHALLENGE_TALKER = Object.freeze({ th:'tanthasura', asia:'akura', west:'valdric', cyberhell:'trojan' });
 import {syncFrontierLayers,frontierSpriteBounds} from './frontier-layers.js';
 import {characterScale} from './character-scale.js';
 import {captainCaveForZone, challengeCampForZone} from './route-geometry.js';
@@ -259,6 +262,7 @@ export function makeFrontierWalk(cv, g, opts) {
   let nearId = null;
   let camera=null,cameraTime=performance.now(),inputWidth=cv.width,inputHeight=cv.height;
   const reducedMotion = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+  let heldAt = 0;
   let born = 0, walkDistance = 0, direction = sess.facing || 'down', simClock = 0, movedSim = -1e9;   // F1: นาฬิกาของการเดินเอง ไม่ผูกกับเฟรมวาด
   let bgCache = null;   // F1: ฉากที่ย่อ/ขยายตามจอแล้ว วาดทีเดียว (ดู draw)
 
@@ -603,6 +607,16 @@ export function makeFrontierWalk(cv, g, opts) {
     };
     actor(P.x,P.y,U*HERO_H,paintHero);
     const keeper=courtKeeper(g);
+    const staged=talkStage('road');   // FB9-T4: display only - the people of the scene who the court does not already draw
+    if(staged){
+      const unitPx=U*ADULT_H;
+      const already=id=>id==='nira'||(keeper&&id.startsWith('guard'))||(challengeBoss&&!releasedBoss&&id===CHALLENGE_TALKER[g.zone])||((guideBoss||releasedBoss)&&id==='yomathat');
+      for(const p of roadPeople(staged,id=>figureFor(id,{zone:g.zone,soulArt:staged.soulArt}),already)){
+        const x=P.x+p.dx*unitPx/box.w, y=P.y+p.dy*unitPx/box.h;
+        actor(x,y,unitPx*p.fig.unit,ctx=>drawFigure(ctx,p.fig,px(x),py(y),unitPx*.95,{t,speaking:staged.speaker===p.id,face:p.face,breathe:!reduced,
+          veiled:p.id==='phantom404'&&!!staged.veiled}));
+      }
+    }
     if(keeper){
       const kh=U*ADULT_H*keeper.tall;
       actor(...GUARD,kh,ctx=>{
@@ -684,7 +698,7 @@ export function makeFrontierWalk(cv, g, opts) {
   function frame(now) {
     if (dead) return;
     if (!alive()) { api.destroy(); return; }
-    if (opts.isPaused?.()) { last=now; if (opts.still && now - born < 3000) draw(born); raf=requestAnimationFrame(frame); return; }   // a held picture repaints the same moment while late art (the keeper) arrives
+    if (opts.isPaused?.()) { last=now; if (opts.still && (now - born < 3000 || talkStage('road') && now - heldAt > 100)) { heldAt = now; draw(born); } raf=requestAnimationFrame(frame); return; }   // a held picture repaints the same moment while late art (the keeper) arrives
     // F1 — ไล่เวลาจริงให้ครบ หั่นเป็นก้อนเล็ก (เดิมตัดที่ 50ms: เฟรมช้าแล้วเดินช้าลงอีก)
     const dt = Math.min(250, now - last); last = now;
     for (const s of walkSlices(dt)) step(s);
