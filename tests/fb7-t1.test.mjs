@@ -51,3 +51,40 @@ test('GU1: an actor that comes out of a save (no stored name) is named too; the 
     g.battle = null;
   }
 });
+
+const { fireLevel, anchorsFromAlpha, flamePlan, FLAMES_OUT_AT } = await import('../src/building-fire.js');
+const { REPAIR_TIME, MOB } = await import('../src/data.js');
+
+test('GU2: what burns follows the damage, dies down while it is repaired and leaves nothing behind', () => {
+  assert.deepEqual(fireLevel({ fire:0 }), { flame:0, smoke:0, damage:0 });
+  const small = fireLevel({ fire:18 }), big = fireLevel({ fire:MOB.burnMax });
+  assert.ok(small.flame > 0 && big.flame === 1 && big.flame > small.flame && big.smoke > small.smoke);
+  const at = done => fireLevel({ fire:80, repairWait:true, workerWork:{ kind:'repair', remaining:REPAIR_TIME * (1 - done), ready:false } });
+  assert.ok(at(0).flame === .8 && at(.4).flame < .8 && at(.4).flame > 0, 'dies down');
+  assert.ok(at(FLAMES_OUT_AT + .05).flame === 0 && at(FLAMES_OUT_AT + .05).smoke > 0, 'thin smoke only');
+  assert.deepEqual(fireLevel({ fire:80, workerWork:{ kind:'repair', remaining:0, ready:true } }), { flame:0, smoke:0, damage:.8 }, 'done, waiting for the inspection: clean');
+  const now = 1e9, timed = k => fireLevel({ fire:80, repair:now + REPAIR_TIME * (1 - k) }, now);   // Taan repairs alone
+  assert.ok(timed(.5).flame < timed(.1).flame && timed(1).flame === 0 && timed(1).smoke === 0);
+  assert.equal(fireLevel({ fire:80, repair:now + REPAIR_TIME, repairWait:true }, now).flame, .8, 'waiting for the builder: still burning');
+});
+
+test('GU2: flames stand on the building and never rise above its picture', () => {
+  // a pointed roof over a box of walls on a 96 grid: transparent above the roof line and beside the walls
+  const n = 96, alpha = (x, y) => (x >= 16 && x < 80 && y >= 40 && y < 90) || (y >= 10 && y < 40 && Math.abs(x - 48) <= (y - 10) * 1.07) ? 255 : 0;
+  const anchors = anchorsFromAlpha(alpha, n);
+  assert.ok(anchors.length >= 6, 'enough places for a big fire');
+  const box = { x:1000, y:500, w:200, h:200 };
+  for (const flame of [.15, .5, 1]) {
+    const plan = flamePlan(box, anchors, { flame });
+    assert.ok(plan.length >= 2);
+    for (const f of plan) {
+      const gx = Math.floor((f.x - box.x) / box.w * n), base = Math.floor((f.y - box.y) / box.h * n) - 1;
+      for (let y = base; y >= Math.ceil((f.y - f.h - box.y) / box.h * n); y--) assert.ok(alpha(gx, y) > 0, `flame at ${gx},${base} leaves the building at row ${y}`);
+      assert.ok(f.w <= box.w && f.h > 0);
+    }
+  }
+  assert.ok(flamePlan(box, anchors, { flame:1 }).length > flamePlan(box, anchors, { flame:.15 }).length);
+  const mirrored = flamePlan({ ...box, flip:true }, anchors, { flame:1 });
+  assert.equal(mirrored[0].x, box.x + (1 - anchors[0].u) * box.w);
+  assert.deepEqual(flamePlan(box, anchors, { flame:0 }), []);
+});
