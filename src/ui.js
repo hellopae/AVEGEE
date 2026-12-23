@@ -103,7 +103,7 @@ import { fitBattleSprites, fitCutsceneImage, battleSpriteRect, spriteRectSync, s
 setBattleRectMapper((el, mode) => camera.rectOf(el, mode));
 import { attachBattleFx, prepareFlipbooks, playBattleFx, stopBattleFx, fxIdle, ultimateActive, hasBattleCamera, cameraRectOf, poseDurations, setBattleCamera } from './battle-fx.js?v=m2';
 import { recipeFor, foeTier, cueKindFor, cueImpactAt, poseContactMs, swordContactMs, leadInMs, powerVisual, foeRank, FOE_RANK_FX, RECIPE_META, fireLeadExtra, FIRE_CHARGE_MS, foeLungeContactMs, foeLungeDelayMs, FOE_LUNGE_ARRIVE_MS } from './battle-fx-map.js?v=m2';
-import { escortMoveName } from './boss-skills-data.js';
+import { escortMoveName, BOSS_ULTIMATE_VOICE, ESCORT_MOVE_VOICE } from './boss-skills-data.js';
 import { actionCutsceneLabel } from './action-cutscene-fx.js?v=m5';
 setBattleCamera(camera);   // M2: effects draw in the camera's fx layer and let its cues own shake/dim/flash
 import { planPlacement } from './battle-menu-layout.js?v=20261015-k5';
@@ -3085,7 +3085,7 @@ function crewCutsceneSrc(k) {
     const src = GUIDE_CUTSCENE[g.battleActors().find(a => a.guestGuide)?.homeZone];
     const lang = getLang() === 'en' ? 'en' : 'th';
     return src ? { src, fallback:null, actorName:LAMP.summonerName('yomathat',lang),
-      moveName:escortMoveName(lang) } : null;
+      moveName:escortMoveName(lang), voice:ESCORT_MOVE_VOICE } : null;
   }
   const actor = g.roster[k] || (k === 'guard' ? g.guard : g.battleActors().find(a => a.id === k || a.k === k));
   const kind = actor?.kind || actor?.k || k, zone = actor?.homeZone || g.zone;
@@ -3220,6 +3220,9 @@ function playActionCutscene(k, ultimate = null, imageOverride = null, nameOverri
     cut.insertAdjacentHTML('beforeend', '<i class="cut-dim"></i><i class="cut-speed"></i><i class="cut-flash"></i>');
     playUltimate('boss');
   }
+  // FB6: these two kinds of card say the move's name too (a boss with its own moves says it from its skill notice, so those are left alone)
+  const cardVoice = ultimate ? !ultimate.skill && BOSS_ULTIMATE_VOICE[ultimate.name] : !imageOverride && cs?.voice;
+  if (cardVoice) playSkillVoice(cardVoice, getLang());
   const img = battleCutscenes.image(src) || (!g.battle ? document.createElement('img') : null);
   if (img) { if (!img.src) img.src = revisedImageUrl(src); img.onerror = () => img.remove(); img.alt = 'ภาพคั่นท่าพิเศษ — แตะเพื่อข้าม'; cut.prepend(img); }
   else { cut.dataset.imageState = 'unavailable'; void battleCutscenes.warm([src]); }
@@ -4755,6 +4758,7 @@ function openBattle(after) {
   for (const actor of g.battleActors()) for (const skill of [skillForActor(actor), ...questSkillsForActor(actor)]) warmSkillVoice(battleVoiceId(actor, skill), getLang());
   warmCrewVoice([...g.battleActors().map(crewVoiceGroup), ...(B.foes || []).map(f => foeVoiceGroup(f, g.zone))].filter(Boolean), getLang());
   for (const foe of B.foes || []) for (const move of foe.skills || []) warmSkillVoice('boss-' + move.id, getLang());
+  for (const id of [BOSS_ULTIMATE_VOICE[BOSS_ULTIMATE[g.zone]?.name], g.battleActors().some(a => a.guestGuide) && ESCORT_MOVE_VOICE]) if (id) warmSkillVoice(id, getLang());
   battleCutscenes = createCutsceneReadiness();
   const boxedCards = new Set();
   const warmCardBoxes = sources => {
