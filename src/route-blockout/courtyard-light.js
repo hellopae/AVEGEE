@@ -57,9 +57,9 @@ export function lightActor(ctx,x,y,h,{dx,dy,distance,direction,weight,fire},time
   ctx.globalAlpha=WARMTH*power;
   const side=-.25*direction*dx/Math.max(1,distance);
   const warmth=ctx.createRadialGradient(side,-.71,0,side,-.71,.59);
-  warmth.addColorStop(0,'#ffbd53');
-  warmth.addColorStop(.52,'rgba(255,144,37,.62)');
-  warmth.addColorStop(1,'rgba(255,112,24,0)');
+  warmth.addColorStop(0,fire.electric?'#91ffff':'#ffbd53');
+  warmth.addColorStop(.52,fire.electric?'rgba(0,220,255,.62)':'rgba(255,144,37,.62)');
+  warmth.addColorStop(1,fire.electric?'rgba(0,195,255,0)':'rgba(255,112,24,0)');
   ctx.fillStyle=warmth;
   ctx.fillRect(-1.25,-1.65,2.5,1.51);
 
@@ -84,6 +84,37 @@ export function lightActor(ctx,x,y,h,{dx,dy,distance,direction,weight,fire},time
 // transparent texels beyond the entire 42px glow and the 80px pool.
 const hanging={x:82,y:132,w:164,h:180};
 const standard={x:80,y:96,w:160,h:144};
+function poolSprite(cache,rgb){
+  if(!cache.has(rgb)){
+    const tile=document.createElement('canvas');
+    tile.width=tile.height=96;
+    const c=tile.getContext('2d'),g=c.createRadialGradient(48,48,0,48,48,46);
+    for(const [at,a] of [[0,1],[.27,.71],[.63,.21],[1,0]])g.addColorStop(at,'rgba('+rgb+','+a+')');
+    c.fillStyle=g;
+    c.fillRect(0,0,96,96);
+    cache.set(rgb,tile);
+  }
+  return cache.get(rgb);
+}
+// Static reflections share one low-resolution layer. Only the arcs pulse.
+function reflections(cache,pools,w,h){
+  if(!cache.has('pools')){
+    const tile=document.createElement('canvas');
+    tile.width=Math.ceil(w/DUSK_SCALE);tile.height=Math.ceil(h/DUSK_SCALE);
+    const c=tile.getContext('2d');
+    c.scale(1/DUSK_SCALE,1/DUSK_SCALE);
+    c.globalCompositeOperation='screen';
+    for(const [rgb,lights] of pools){
+      const sprite=poolSprite(cache,rgb);
+      for(const [x,y,rx,ry,alpha] of lights){
+        c.globalAlpha=alpha;
+        c.drawImage(sprite,x-rx,y-ry,2*rx,2*ry);
+      }
+    }
+    cache.set('pools',tile);
+  }
+  return cache.get('pools');
+}
 function fireSprite(cache,f,size){
   const lift=(f.y-f.flame)/f.radius;
   if(!cache.has(lift)){
@@ -91,10 +122,17 @@ function fireSprite(cache,f,size){
     tile.width=size.w;tile.height=size.h;
     const c=tile.getContext('2d');
     c.translate(size.x,size.y);
-    drawLocalLight(c,'th',0,-80*lift,42,0,true);
-    c.scale(1,.56);
-    drawLocalLight(c,'th',0,0,80,0,true);
-    drawLocalLight(c,'th',0,0,53,0,true);
+    if(f.electric){
+      const sprite=poolSprite(cache,f.electric);
+      c.drawImage(sprite,-29,-80*lift-29,58,58);
+      c.globalAlpha=.51;
+      c.drawImage(sprite,-80,-44,160,88);
+    }else{
+      drawLocalLight(c,'th',0,-80*lift,42,0,true);
+      c.scale(1,.56);
+      drawLocalLight(c,'th',0,0,80,0,true);
+      drawLocalLight(c,'th',0,0,53,0,true);
+    }
     cache.set(lift,tile);
   }
   return cache.get(lift);
@@ -174,6 +212,7 @@ export function courtyardLight(blockout){
   const arch=blockout.layers.find(p=>p.id==='arch');
   const centre=arch.x+arch.w/2;
   const {lighting}=blockout;
+  if(lighting?.electric)for(const fire of fires)fire.electric=lighting.electric;
   const size=lighting?hanging:standard;
   const dusk=duskLayer(cols,rows,centre,lighting);
   function pools(ctx,time,reduced){
@@ -188,7 +227,8 @@ export function courtyardLight(blockout){
       drawLocalLight(ctx,'west',0,0,1,0,true);
       ctx.restore();
     }
-    drawArchLight(ctx,cache,centre,time,reduced,lighting?.fan);
+    if(lighting?.pools)ctx.drawImage(reflections(cache,lighting.pools,cols,rows),0,0,cols,rows);
+    if(lighting?.fan!==0)drawArchLight(ctx,cache,centre,time,reduced,lighting?.fan);
     for(const f of fires){
       const r=f.radius;
       ctx.globalAlpha=firePower(f,time,reduced)*(lighting?.glow??1);
@@ -197,7 +237,7 @@ export function courtyardLight(blockout){
       else ctx.drawImage(tile,f.x-r,f.y-1.2*r,2*r,1.8*r);
     }
   }
-  function draw(ctx,box,time,reduced,front=false,placeVeil){
+  function draw(ctx,box,time,reduced,front=false,placeVeil,player){
     const t=reduced?0:time/1000;
     ctx.save();
     ctx.imageSmoothingEnabled=true;
@@ -213,6 +253,11 @@ export function courtyardLight(blockout){
         c.save();
         c.globalCompositeOperation='source-over';
         pools(c,time,reduced);
+        if(lighting.focus&&player){
+          const [rgb,rx,ry,alpha]=lighting.focus;
+          c.globalAlpha=alpha;
+          c.drawImage(poolSprite(cache,rgb),player.x*cols-rx,player.y*rows-ry,2*rx,2*ry);
+        }
         c.restore();
       }
       if(lighting&&placeVeil)placeVeil(tile,box);

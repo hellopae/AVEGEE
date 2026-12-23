@@ -1,0 +1,17 @@
+./src/frontier-navigation.js OK 20261126-fb3t7-zg4-zg3-courtyard-v2-20261222-bp3b-zg2-20261210-fn1
+./src/frontier.js OK 20261110-battlefx-zg4-zg3-fb7t2-fb7t1-fb6t2-fb6t1-fb6c3-fb6c1-fb5c8-fb5c2-t1b-restore-t1b-yomathat-t1b-lian-fb3t5-fb3tlib-courtyard-v1-b34-v3-e7b-e8c-pf-border34-r2-20261222-bp3-lt1c-zg2-20261210-fn1-pf3-r2
+./src/route-blockout/courtyard-cyberhell-baked.js OK 20261223-bp3-zg4-cyberhell
+./src/route-blockout/courtyard-cyberhell.js OK 20261223-bp3-zg4-cyberhell
+./src/route-blockout/courtyard-light.js OK 20261222-lt1d-zg4-zg3-zg2
+./src/route-blockout/courtyard-view.js OK 20261222-lt1-zg4-zg3-zg2
+./src/route-blockout/mesh.js OK 20261222-bp2b-zg4-bp3-in1-ef2
+unchanged src/route-blockout/courtyard.js fa56423d811a60cd710947171e1a1e68cf6ce14069b94de6c963314dbcb45329
+unchanged src/route-blockout/courtyard-baked.js ff9683b1715cb46c65def8f5aee69b4d32a4db4124f3e8f295a6b878951fbcba
+unchanged src/route-blockout/courtyard-asia.js 08a3b91249a49a11a756835e0c2a568223cc6626a47d52d6ab52a2ac069849f7
+unchanged src/route-blockout/courtyard-asia-baked.js 8913d06b303db1cc569a4f4a079620bffacb856c086b05aa9ef1bc40bc41e12b
+unchanged src/route-blockout/courtyard-west.js 55b015eff4eff719333a6a4e92b5236ed42a5a29655f16fac694ae4ef69c1f7d
+unchanged src/route-blockout/courtyard-west-baked.js 75146ae08eaa86a44e95d418e7757409d4c181da573f060ac00815a2fa5f3222
+new src/route-blockout/courtyard-cyberhell.js 3687602f609f7cdaad796ab62a639adde3509e373c3b99701405bc7ba278030c
+new src/route-blockout/courtyard-cyberhell-baked.js 7966aee53cf627004b735d51d14a6feb5f822f0dcc2089100cebce9ca74e2940
+new img/frontier-courtyards/cyberhell/zg4.webp a1aa833c69a0dc2fcebf87d1b22665a8d04437f031218ffa994bea11d7290a81
+lossless mask (1672, 870)

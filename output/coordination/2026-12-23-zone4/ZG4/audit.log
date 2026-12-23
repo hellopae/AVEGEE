@@ -1,0 +1,35 @@
+lossless WebP mask (1672, 870) 17946 bytes 234 objects
+foot 0 samples 41921 edge overlaps 0 []
+foot 0.5 samples 41921 edge overlaps 0 []
+pointer 1 14 869 steps
+pointer 2 14 869 steps
+before DPR 1 and 2 match 60 cases
+after DPR 1 and 2 match 60 cases
+same stance 17
+2 North W rear 68.2 0.55 W-north-bowl,W-north
+4 North E rear 68.2 0.55 E-north-bowl,E-north
+11 W rear banner 100.0 0.55 W-rear,rear-flag-583
+12 W rear light 77.7 0.55 W-rear,rear-632
+13 E rear banner 100.0 0.55 E-rear,rear-flag-1062
+14 E rear light 81.2 0.55 E-rear,rear-1006
+17 Station roof 93.8 0.55 station-roof,station-281
+21 W bank torch 79.8 0.55 W-bank-bowl,W-bank
+25 Torii roof 59.6 0.55 torii-canopy
+26 Torii banner 100.0 0.55 torii-banner
+28 Torii lantern 59.2 0.55 torii-canopy,torii-1373,lantern-1351
+30 E bank torch 84.1 0.55 E-bank-bowl,E-bank
+37 W first post 99.4 0.55 W-curve-1,W-curve-2,curve-273
+38 W banner 99.9 0.55 W-curve-2,curve-308,curve-flag-304
+39 W sloped rail 60.0 0.55 W-curve-3
+40 W violet 100.0 0.55 W-curve-4,W-curve-5,curve-458
+41 W bars 61.0 0.55 W-curve-5,W-crest
+42 W crest 76.6 0.55 W-curve-6,W-curve-7,curve-593
+44 E first post 99.4 0.55 E-curve-6,E-curve-7,curve-1408
+45 E banner 100.0 0.55 E-curve-6,curve-1371,curve-flag-1376
+47 E violet 100.0 0.55 E-curve-3,E-curve-4,curve-1221
+49 E bars 75.9 0.55 E-curve-1,E-curve-2,curve-1086
+50 E outer flame 48.2 0 E-curve-1
+51 W stair arc 98.2 0.55 W-stair-tower,W-stair
+52 E stair arc 98.2 0.55 E-stair-tower,E-stair
+59 W tree rim 94.5 0.55 W-curve-2,W-curve-3,curve-333
+60 E tree rim 91.5 0.55 E-curve-5,E-curve-6,curve-1347

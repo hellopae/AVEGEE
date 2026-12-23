@@ -1,0 +1,11 @@
+breach:boss 0.4 0.68 true undefined -> 0
+breach:add:1 0.72 0.53 true 0.022 -> 0.022
+breach:add:2 0.63 0.7 true 0.026 -> 0.026
+breach:crowd:0 0.29 0.56 true 0.022 -> 0.022
+breach:crowd:1 0.17 0.62 true 0.006578947368421052 -> 0.006578947368421052
+breach:crowd:2 0.3 0.41 true 0.022 -> 0.022
+breach:crowd:3 0.83 0.62 true 0.013157894736842105 -> 0.013157894736842105
+breach:crowd:4 0.8 0.52 true 0.024 -> 0.024
+breach:crowd:5 0.7 0.46 true 0.019999999999999997 -> 0.019999999999999997
+routes 41917 failed 0
+including contact sheet 41977 failed 0

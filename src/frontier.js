@@ -280,6 +280,19 @@ export function makeFrontierWalk(cv, g, opts) {
   });
 
   let litGround=false;
+  function exposeGround(ctx,map){
+    const exposure=lighting&&blockout.lighting?.exposure;
+    if(!exposure)return;
+    // The original paving is very dark. Screen its own texture into the
+    // cached ground before the veil so highlights retain their detail.
+    ctx.save();
+    ctx.globalCompositeOperation='screen';
+    for(let gain=exposure;gain>0;gain--){
+      ctx.globalAlpha=Math.min(1,gain);
+      ctx.drawImage(bgRec.el,map.x,map.y,map.w,map.h);
+    }
+    ctx.restore();
+  }
   const paintCutouts=(c,map)=>{
     c.save();
     c.imageSmoothingEnabled=false;
@@ -477,10 +490,12 @@ export function makeFrontierWalk(cv, g, opts) {
           c.fillStyle='#0d0710';c.fillRect(0,0,size.width,size.height);
           drawRouteTerrain(c,courtyardTerrain,bounds,size,density,true);
           if(litGround)paintCutouts(c,bounds);
+          exposeGround(c,bounds);
         });
       }else if(courtyardTerrain){
         ctx.imageSmoothingEnabled=true;
         drawRouteTerrain(ctx,courtyardTerrain,terrain,{width:W,height:H},1,true);
+        exposeGround(ctx,terrain);
       } else if (bw2 > 4096 || bh2 > 4096) {
         bgCache = null;
         ctx.imageSmoothingEnabled = true;
@@ -512,7 +527,7 @@ export function makeFrontierWalk(cv, g, opts) {
     const U = unit();
     const reduced = !!reducedMotion?.matches, r = FRONTIER_EXIT_TRIGGER;
     const light=loaded&&lighting;
-    if(light)light.draw(base,box,t,reduced,false,layers?.veil);
+    if(light)light.draw(base,box,t,reduced,false,layers?.veil,P);
     const markerScale=layers?Math.min(1,dpr)/dpr:1;
     base.setTransform(1,0,0,1,0,0);
     for (const {point:[x,y], dir, status} of exits) {
@@ -527,7 +542,7 @@ export function makeFrontierWalk(cv, g, opts) {
         if(fire)lightActor(c,px(x),py(y),h,fire,t,reduced);
         if(details)details(c);
       }:paint;
-      const draw=view&&!overlay?view.clip(x,y,h,sprite,box,!!layers,!!fire):sprite;
+      const draw=view?view.clip(x,y,h,sprite,box,!!layers,!!fire,overlay):sprite;
       acts.push({y,bounds:layers?frontierSpriteBounds(px(x),py(y),h):null,
         smoothing:false,isolated:draw!==sprite,paint:draw});
     };

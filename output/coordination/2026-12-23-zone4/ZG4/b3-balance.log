@@ -1,0 +1,76 @@
+[
+  {
+    "name": "th prisonBreak",
+    "runs": 100,
+    "wins": 60,
+    "meanWinningTurns": 16.38
+  },
+  {
+    "name": "th devaTest",
+    "runs": 100,
+    "wins": 22,
+    "meanWinningTurns": 25.59
+  },
+  {
+    "name": "th frontierBreach",
+    "runs": 100,
+    "wins": 15,
+    "meanWinningTurns": 30.93
+  },
+  {
+    "name": "th borderBoss",
+    "runs": 100,
+    "wins": 93,
+    "meanWinningTurns": 15.55
+  },
+  {
+    "name": "asia rageBreach",
+    "runs": 100,
+    "wins": 0,
+    "meanWinningTurns": null
+  },
+  {
+    "name": "asia zoneBoss",
+    "runs": 100,
+    "wins": 98,
+    "meanWinningTurns": 24.5
+  },
+  {
+    "name": "west vampireBreach",
+    "runs": 100,
+    "wins": 0,
+    "meanWinningTurns": null
+  },
+  {
+    "name": "west devaTest",
+    "runs": 100,
+    "wins": 94,
+    "meanWinningTurns": 16.69
+  },
+  {
+    "name": "west zoneBoss",
+    "runs": 100,
+    "wins": 98,
+    "meanWinningTurns": 24.48
+  },
+  {
+    "name": "cyber rescue",
+    "runs": 100,
+    "wins": 99,
+    "meanWinningTurns": 16.47
+  },
+  {
+    "name": "cyber breach",
+    "runs": 100,
+    "wins": 100,
+    "meanWinningTurns": 38.84
+  },
+  {
+    "name": "cyber FINAL",
+    "runs": 100,
+    "wins": 100,
+    "meanWinningTurns": 7.03
+  }
+]
+(node:89478) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)

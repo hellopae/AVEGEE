@@ -1,0 +1,53 @@
+normal blockers 4
+gate endpoint [ 836, 178.8 ] normalized gap 0.0000
+bottom endpoint [ 836, 846.9 ] normalized gap 0.0000
+challenge endpoint [ 664.5, 660.5 ] normalized gap 0.0221
+guide-alt endpoint [ 1070.5, 585.5 ] normalized gap 0.0222
+NIRA endpoint [ 916.5, 261.5 ] normalized gap 0.0221
+GUARD endpoint [ 769.5, 261.5 ] normalized gap 0.0221
+cyberBreach blockers 11
+gate endpoint [ 836, 178.8 ] normalized gap 0.0000
+bottom endpoint [ 836, 846.9 ] normalized gap 0.0000
+breach:boss endpoint [ 664.5, 660.5 ] normalized gap 0.0221
+breach:add:1 endpoint [ 1203.5, 519.5 ] normalized gap 0.0221
+breach:add:2 endpoint [ 1053.5, 679.5 ] normalized gap 0.0221
+breach:crowd:0 endpoint [ 479.5, 547.5 ] normalized gap 0.0221
+breach:crowd:1 endpoint [ 284.5, 562.5 ] normalized gap 0.0222
+breach:crowd:2 endpoint [ 503.5, 406.5 ] normalized gap 0.0220
+breach:crowd:3 endpoint [ 1387.5, 562.5 ] normalized gap 0.0222
+breach:crowd:4 endpoint [ 1337.5, 510.5 ] normalized gap 0.0225
+breach:crowd:5 endpoint [ 1166.5, 453.5 ] normalized gap 0.0221
+NIRA endpoint [ 916.5, 261.5 ] normalized gap 0.0221
+GUARD endpoint [ 769.5, 261.5 ] normalized gap 0.0221
+breach:boss 668.8000000000001 639.88 sway 0 clear 640
+breach:add:1 1203.84 498.73 sway 36.784 clear 640
+breach:add:2 1053.36 658.6999999999999 sway 43.472 clear 640
+breach:crowd:0 484.87999999999994 526.96 sway 36.784 clear 640
+breach:crowd:1 284.24 583.42 sway 11 clear 640
+breach:crowd:2 501.59999999999997 385.81 sway 36.784 clear 640
+breach:crowd:3 1387.76 583.42 sway 22 clear 640
+breach:crowd:4 1337.6000000000001 489.32 sway 40.128 clear 640
+breach:crowd:5 1170.3999999999999 432.86 sway 33.44 clear 640
+cyberSignal blockers 11
+gate endpoint [ 836, 178.8 ] normalized gap 0.0000
+bottom endpoint [ 836, 846.9 ] normalized gap 0.0000
+breach:boss endpoint [ 664.5, 660.5 ] normalized gap 0.0221
+breach:add:1 endpoint [ 1203.5, 519.5 ] normalized gap 0.0221
+breach:add:2 endpoint [ 1053.5, 679.5 ] normalized gap 0.0221
+breach:crowd:0 endpoint [ 479.5, 547.5 ] normalized gap 0.0221
+breach:crowd:1 endpoint [ 284.5, 562.5 ] normalized gap 0.0222
+breach:crowd:2 endpoint [ 503.5, 406.5 ] normalized gap 0.0220
+breach:crowd:3 endpoint [ 1387.5, 562.5 ] normalized gap 0.0222
+breach:crowd:4 endpoint [ 1337.5, 510.5 ] normalized gap 0.0225
+breach:crowd:5 endpoint [ 1166.5, 453.5 ] normalized gap 0.0221
+NIRA endpoint [ 916.5, 261.5 ] normalized gap 0.0221
+GUARD endpoint [ 769.5, 261.5 ] normalized gap 0.0221
+breach:boss 668.8000000000001 639.88 sway 0 clear 640
+breach:add:1 1203.84 498.73 sway 36.784 clear 640
+breach:add:2 1053.36 658.6999999999999 sway 43.472 clear 640
+breach:crowd:0 484.87999999999994 526.96 sway 36.784 clear 640
+breach:crowd:1 284.24 583.42 sway 11 clear 640
+breach:crowd:2 501.59999999999997 385.81 sway 36.784 clear 640
+breach:crowd:3 1387.76 583.42 sway 22 clear 640
+breach:crowd:4 1337.6000000000001 489.32 sway 40.128 clear 640
+breach:crowd:5 1170.3999999999999 432.86 sway 33.44 clear 640

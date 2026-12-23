@@ -1,0 +1,61 @@
+id,spot,request x,request y,before x,before y,after x,after y,overlay,coverage %,masks
+1,Gate,836,105,836,105,836,105,0,0.0,
+2,North W rear,700,174,717.5,191.5,700,174,0.55,68.2,"W-north-bowl,W-north"
+3,North W front,700,217,712.5,213.5,700,217,0,0.0,
+4,North E rear,975,175,963.5,185.5,975,175,0.55,68.2,"E-north-bowl,E-north"
+5,North E front,975,216,975,216,975,216,0,0.0,
+6,Inner W rear,708,276,719.5,278.5,708,276,0,46.6,"W-inner-bowl,W-inner"
+7,Inner W front,708,320,708,320,708,320,0,0.0,
+8,Inner E rear,966,276,966,276,966,276,0,46.6,"E-inner-bowl,E-inner"
+9,Inner E front,966,320,966,320,966,320,0,0.0,
+10,W pickets,508,300,521.5,327.5,508.0,300.0,0,47.4,"W-return,rear-picket-507"
+11,W rear banner,584,275,583.5,313.5,584,275,0.55,100.0,"W-rear,rear-flag-583"
+12,W rear light,632,273,639.5,310.5,632,273,0.55,77.7,"W-rear,rear-632"
+13,E rear banner,1062,276,1055.5,290.5,1062,276,0.55,100.0,"E-rear,rear-flag-1062"
+14,E rear light,1007,273,1007,273,1007,273,0.55,81.2,"E-rear,rear-1006"
+15,W crate,475,385,475.0,385.0,475.0,385.0,0,0.0,
+16,E crate,1095,356,1095,356,1095,356,0,0.0,
+17,Station roof,280,343,263.5,406.5,280,343,0.55,93.8,"station-roof,station-281"
+18,Station steps,342,389,357.5,397.5,342,389,0,0.0,
+19,W pair,267,452,266.5,445.5,267,452,0,38.5,"pair-west,pair-250,pair-281,pair-spikes"
+20,W pair front,270,506,270.0,506.0,270.0,506.0,0,0.0,
+21,W bank torch,200,387,240.5,413.5,200,387,0.55,79.8,"W-bank-bowl,W-bank"
+22,Reactor core,1229,255,1097.5,334.5,1229.0,255.0,0,58.2,"reactor-1229-314,reactor-aerial"
+23,Reactor steps,1229,366,1213.5,411.5,1229,366,0,0.0,
+24,Reactor side,1338,357,1312.5,415.5,1340.5,352.5,0,11.1,"reactor-1322-371,torii-canopy,lantern-1351"
+25,Torii roof,1401,322,1312.5,415.5,1401,322,0.55,59.6,torii-canopy
+26,Torii banner,1407,412,1369.5,483.5,1407,412,0.55,100.0,torii-banner
+27,Torii steps,1387,471,1371.5,485.5,1387,471,0,0.0,
+28,Torii lantern,1356,371,1312.5,415.5,1356,371,0.55,59.2,"torii-canopy,torii-1373,lantern-1351"
+29,Torii posts,1459,459,1454.5,499.5,1458.5,461.5,0,51.1,"torii-E,torii-1443,torii-1469"
+30,E bank torch,1514,389,1484.5,502.5,1514,389,0.55,84.1,"E-bank-bowl,E-bank"
+31,W shutter,214,548,222.5,542.5,214,548,0,12.3,"W-shutter,W-side-bowl,curve-203"
+32,E shutter,1467,549,1456.5,538.5,1467,549,0,17.1,"E-shutter,E-side-bowl,E-side,curve-1477"
+33,W side rear,236,550,236.0,550.0,236.0,550.0,0,40.7,"W-side-bowl,W-side"
+34,E side rear,1446,550,1446,550,1446,550,0,40.8,"E-side-bowl,E-side"
+35,W side front,237,598,257.5,575.5,237,598,0,7.6,W-curve-0
+36,E side front,1445,598,1425.5,567.5,1445,598,0,9.0,E-curve-8
+37,W first post,273,662,304.5,609.5,273,662,0.55,99.4,"W-curve-1,W-curve-2,curve-273"
+38,W banner,304,688,337.5,630.5,303.5,686.5,0.55,99.9,"W-curve-2,curve-308,curve-flag-304"
+39,W sloped rail,363,721,382.5,662.5,363,721,0.55,60.0,W-curve-3
+40,W violet,458,765,472.5,695.5,458,765,0.55,100.0,"W-curve-4,W-curve-5,curve-458"
+41,W bars,530,772,535.5,703.5,530,772,0.55,61.0,"W-curve-5,W-crest"
+42,W crest,588,770,587.5,706.5,588,770,0.55,76.6,"W-curve-6,W-curve-7,curve-593"
+43,W outer flame,652,770,690.5,730.5,652,770,0,48.2,W-curve-7
+44,E first post,1408,662,1376.5,599.5,1408,662,0.55,99.4,"E-curve-6,E-curve-7,curve-1408"
+45,E banner,1376,688,1342.5,618.5,1375.5,687.5,0.55,100.0,"E-curve-6,curve-1371,curve-flag-1376"
+46,E sloped rail,1314,721,1279.5,650.5,1314,721,0,57.9,E-curve-5
+47,E violet,1221,765,1209.5,670.5,1221,765,0.55,100.0,"E-curve-3,E-curve-4,curve-1221"
+48,E crest,1179,768,1165.5,676.5,1179,768,0,58.1,"E-curve-3,E-crest"
+49,E bars,1090,769,1079.5,687.5,1090,769,0.55,75.9,"E-curve-1,E-curve-2,curve-1086"
+50,E outer flame,1025,770,984.5,728.5,1025,770,0,48.2,E-curve-1
+51,W stair arc,708,738,708,738,708,738,0.55,98.2,"W-stair-tower,W-stair"
+52,E stair arc,970,738,970.0,738.0,970.0,738.0,0.55,98.2,"E-stair-tower,E-stair"
+53,W stair head,745,781,745,781,745,781,0,9.0,W-stair-handrail
+54,E stair head,930,781,930.0,781.0,930.0,781.0,0,7.2,E-stair-handrail
+55,W lower steps,745,910,746.5,909.5,745,910,0,30.3,W-stair-handrail
+56,E lower steps,930,910,924.5,909.5,930.0,910.0,0,17.2,E-stair-handrail
+57,Road mouth,836,762,836,762,836,762,0,0.0,
+58,Bottom exit,836,847,836,847,836,847,0,0.0,
+59,W tree rim,331,698,364.5,647.5,331,698,0.55,94.5,"W-curve-2,W-curve-3,curve-333"
+60,E tree rim,1351,697,1317.5,631.5,1351,697,0.55,91.5,"E-curve-5,E-curve-6,curve-1347"

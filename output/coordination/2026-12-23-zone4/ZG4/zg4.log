@@ -1,0 +1,16 @@
+(node:89451) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ ZG4 preview only, included in the release map and loaded once (21.65602ms)
+✔ ZG4 one four-connected floor and every foot rectangle clear of solid edges and interiors (161.452495ms)
+✔ ZG4 the actual clipper sorts every post and each rail strip at its own base (26.9837ms)
+✔ ZG4 no cutout with a deeper base erases a flame, including during silhouette fade (383.68494ms)
+✔ ZG4 both road arrivals, spawn range, NPCs and both invasion formations (244.44635ms)
+✔ ZG4 old saves in closed bases resolve to the nearest playable pixel (10.134993ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1253.797483
