@@ -51,6 +51,7 @@ import {PLERNG_WARRANT_FOOD,spiritTrait,lockSoulTrait,keeperRole,hiddenIssues,re
 import {freeConstructionWorker,clearFinishedBuildJobs,normalizeWorkers,feedWorker,restWorkerAtTea,zoneWorkers,workerHireWhy,hireWorker,setWorkerMode,setWorkerServeTarget,dismissWorker,stepWorkers,advanceWorkers,workerSupervisionMultiplier,assignWorkerEscort,advanceWorkerEscort,releaseWorkerEscort,workerDiscs} from './workers.js';
 import {initializeBossGuides,bossGuideState,bossGuideWaiting,bossGuideFollowing,bossGuideDismissed,bossGuideCombatant,recordBossGuideWin,queueBossGuideStory,completeBossGuideStory} from './boss-guides.js';
 import {dungeonBackground} from './dungeon-art.js';
+import {routeBattleBackground} from './battle-background.js';
 import {themeBackground} from './theme-assets.js';
 import {dungeonAtCheckpoint,dungeonAtPatrol,dungeonAtExit,dungeonChaseReach,dungeonPoint,DUNGEON_PROGRESS,DUNGEON_TOTAL,dungeonRouteTotal,dungeonCheckpointProgress} from './dungeon-view.js?v=l5';
 import {retreatS} from './dungeon-chase.js?v=l5';
@@ -3330,7 +3331,8 @@ const API = {
     this.battle = {
       kind: 'mob', zone: this.zone, mobId: m.id ?? i, mobIndex: i, dungeonToken:m.dungeonToken || null,
       expeditionParty:!!m.dungeonToken&&(bossGuideFollowing(this)||bossGuideDismissed(this)),// O1: first escort = Yama+Nira+guide; walking the route again after the farewell = Yama+Nira only
-      worldBackground:m.dungeonToken?dungeonBackground(this.zone,this.zoneTravel?.active?.route,this.zoneTravel?.active?.checkpoint):null,
+      worldBackground:m.dungeonToken ? routeBattleBackground({dungeonToken:m.dungeonToken},this.zoneTravel?.active?.route) ||
+        dungeonBackground(this.zone,this.zoneTravel?.active?.route,this.zoneTravel?.active?.checkpoint) : null,
       ...(m.dungeonToken?{team:[...this.frontierOf().team]}:{}),
       who: kind.nameKey ? t(kind.nameKey) : kind.name, sub: t('mob.fromRiver'), sp: kind.img,
       foeAtk: scaleFoeAtk(this.zone, MOB.fightAtk),   // ชุด 28B — ตัวคูณโซนอยู่ใน FOE_SCALE
@@ -5013,8 +5015,9 @@ const API = {
         const gateVictory = B.kind === 'zoneEvent' && B.eventKey === GATE.eventKey;
         const borderReward=['frontier','frontierBreach'].includes(B.kind)||
           B.kind==='zoneEvent'&&(ZONE_EVENTS[B.zone||this.zone]||[]).some(ev=>ev.k===B.eventKey&&ev.team==='frontier');
+        const road = routeBattleBackground(B,this.zoneTravel?.active?.route);
         B.summary = { kind:B.kind, who:B.who, zone:B.zone || this.zone,
-          background:B.worldBackground||((B.dungeonToken||gateVictory)?dungeonBackground(this.zone,this.zoneTravel?.active?.route,this.zoneTravel?.active?.checkpoint):borderReward?themeBackground(B.zone||this.zone,'frontier'):null),
+          background:road||B.worldBackground||((B.dungeonToken||gateVictory)?dungeonBackground(this.zone,this.zoneTravel?.active?.route,this.zoneTravel?.active?.checkpoint):borderReward?themeBackground(B.zone||this.zone,'frontier'):null),
           ...(gateVictory ? { victoryProfile:GATE_VICTORY } : {}),
           coin:this.coin - before.coin + gain.coin, exp:expGain, items,
           weapons:B.challenge && B.reward?.weapon ? [B.reward.weapon] : [],

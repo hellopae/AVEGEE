@@ -53,7 +53,12 @@ for key, scene in layout['scenes'].items():
         assert not np.asarray(Image.open(path).getchannel('A'))[union].any(), path
 `],{cwd:root});
   assert.deepEqual(layout.scenes[pot], layout.scenes[pot.replace('-v2','')]);
-  assert.equal(Object.keys(JSON.parse(read(SCENE_FX.layout)).scenes).length,6);
+  assert.deepEqual(Object.keys(JSON.parse(read(SCENE_FX.layout)).scenes).sort(), [
+    'img/map-zone1/arena-v1.webp', 'img/map-zone1/battle-volcano-v1.webp',
+    'img/map-zone1/battle-forest-v1.webp', 'img/map-zone1/battle-ice-v1.webp',
+    'img/frontier-route/battle-border-v1.webp', 'img/frontier-route/battle-cave-v1.webp',
+    'img/frontier-route/battle-border-23-v1.webp', 'img/frontier-route/battle-border-34-v1.webp',
+  ].sort());
 });
 
 const noop=()=>{}, flush=()=>new Promise(resolve=>setImmediate(resolve));

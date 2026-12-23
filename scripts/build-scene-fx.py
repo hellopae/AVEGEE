@@ -85,6 +85,21 @@ SCENES = {
     dict(id='fall-a', kind='rect', recipe='waterfall', pred='fall', box=[1118,200,1172,372], min=500, op=.22),
     dict(id='fall-b', kind='rect', recipe='waterfall', pred='fall', box=[772,190,812,275], min=250, op=.22),
  ]),
+ 'img/frontier-route/battle-border-23-v1.webp': dict(id='battle-border-23', outdoor=True, pieces=[
+    # Leave the frozen east wall still. Two ribbons flow behind the maple.
+    dict(id='fall-left', kind='rect', recipe='waterfall', pred='fall', box=[456,223,486,303], min=200, op=.33),
+    dict(id='fall-main', kind='rect', recipe='waterfall', pred='fall', box=[476,225,566,425], min=1500, op=.45,
+         points=[(476,225),(529,235),(550,273),(558,377),(565,418),(536,424),(502,384),(497,292)]),
+    dict(id='brazier', kind='pulse', pred='flame', box=[1590,281,1664,343], min=200),
+ ]),
+ 'img/frontier-route/battle-border-34-v1.webp': dict(id='battle-border-34', outdoor=True, pieces=[
+    dict(id='fall-main', kind='rect', recipe='waterfall', pred='fall', box=[393,179,518,419], min=2000, op=.45,
+         points=[(393,179),(453,193),(491,225),(505,332),(517,413),(469,418),(435,329),(410,292),(410,211)]),
+    dict(id='lavafall-a', kind='rect', recipe='lavafall', pred='hotY', box=[1116,277,1169,433], min=500),
+    dict(id='lavafall-b', kind='rect', recipe='lavafall', pred='hotY', box=[1258,268,1317,408], min=500),
+    dict(id='lavafall-c', kind='rect', recipe='lavafall', pred='hotY', box=[1352,357,1387,419], min=200),
+    dict(id='brazier', kind='pulse', pred='flame', box=[77,241,180,342], min=200),
+ ]),
  'img/frontier-route/battle-cave-v1.webp': dict(id='battle-cave', outdoor=False, pieces=[
     dict(id='lavafall-a', kind='rect', recipe='lavafall', pred='hotY', box=[68,100,132,250], min=600),
     dict(id='lavafall-b', kind='rect', recipe='lavafall', pred='hotY', box=[218,160,276,285], min=300),
@@ -103,7 +118,7 @@ SCENES = {
  ]),
 }
 
-# FX1 is a separate opt-in layout so the production six never download pilot data.
+# FX1 is a separate opt-in layout so production scenes never download pilot data.
 # Polygons trace the banks / breaks in the cliffs. Only painted colours inside
 # those contours survive, even in small gaps between the branches and railings.
 def flow(name, recipe, points, fps, opacity, tile=None):
@@ -195,6 +210,10 @@ def mask_for(rgb, P, spec):
     full = np.zeros(rgb.shape[:2], bool)
     full[y0:y1, x0:x1] = P[spec['pred']][y0:y1, x0:x1]
     u = full.astype(np.uint8)
+    if 'points' in spec:  # Follow sloping banks where the adjacent snow also passes the water colour test.
+        inside = np.zeros_like(u)
+        cv2.fillPoly(inside, [np.array(spec['points'], np.int32)], 1)
+        u &= inside
     u = cv2.morphologyEx(u, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
     # holes smaller than 150 px are painted detail inside the fluid
     inv = ~u.astype(bool); lab, n = ndi.label(inv)
