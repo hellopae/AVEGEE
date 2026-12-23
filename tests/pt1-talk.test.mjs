@@ -78,16 +78,16 @@ test('PT1: every return cave page uses hurt, then the cage still uses normal in 
   }
 });
 
-test('PT1: Guanyin keeps just the name plate even when a profile or previous speaker is available', () => {
-  assert.deepEqual(NO_ART, ['เจ้าแม่กวนอิม', 'Guanyin']);
-  for (const who of NO_ART) {
+test('PT1 → PT2: Guanyin keeps her name plate and own portrait even with a profile or previous speaker', () => {
+  assert.deepEqual(NO_ART, []);
+  for (const who of ['เจ้าแม่กวนอิม', 'Guanyin']) {
     const ctx = { profile:() => 'profile.webp' };
-    assert.equal(actorPortrait(actorOf(who), ctx), null);
+    checkPortrait(actorPortrait(actorOf(who), ctx), 'guanyin-asia-normal', 'L');
     const lines = scriptLines(`Yama: "…"\nWukong: "…"\n${who}: "…"`, ctx);
     assert.ok(lines[1].npc);
     assert.equal(lines[2].who, who);
     assert.equal(lines[2].speaker, 'npc');
-    assert.equal(lines[2].npc, null);
+    checkPortrait(lines[2].npc, 'guanyin-asia-normal', 'L');
   }
 });
 
