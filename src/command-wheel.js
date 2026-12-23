@@ -136,7 +136,7 @@ export const crewAbility = (actor, zone = 'th', training) => {
   if (kind === 'nira') return en ? `Order ${p.order} · recovery ×${p.orderRegenMultiplier.toFixed(2)}` : `ระเบียบ ${p.order} · ฟื้นระเบียบ ×${p.orderRegenMultiplier.toFixed(2)}`;
   if (p.heal != null) return `${en ? 'Restore HP' : p.desc} ${p.heal}`;
   if (p.confuse != null) return en ? `Confuse ${p.confuse} turn · self damage ×${p.confuseMultiplier.toFixed(2)}` : `${p.desc} · ตีตัวเอง ×${p.confuseMultiplier.toFixed(2)}`;
-  if (p.dmg != null) return `${en ? ({taan:'Club strike',plerng:'Fire attack',dam:'Assist attack',guard:'Guard strike'}[kind] || 'Attack') : p.desc} ${p.dmg}`;
+  if (p.dmg != null) return `${en ? ({taan:'Club strike',plerng:'Fire attack',dam:'Assist attack',guard:'Heavy strike'}[kind] || 'Attack') : p.desc} ${p.dmg}`;
   return en ? 'Assist attack' : 'โจมตีช่วย';
 };
 export const cooldownText = seconds => `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`;

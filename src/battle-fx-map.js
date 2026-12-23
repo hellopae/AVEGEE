@@ -46,12 +46,15 @@ export const ZONE_HIT_HUE = Object.freeze({
 
 const CREW_RECIPE = {
   taan: 'club',            // ทัณฑ์/โกคุ ฟาดกระบอง
-  guard: 'club_big',       // ยักษ์ทวารบาล ฟาดแรง
   dam: 'slash_multi',      // ดำ โจมตีช่วย
   kan: 'hypno',            // กานต์ สะกดจิต
   boon: 'heal',            // บุญ ฟื้นบารมี
   plerng: 'fire_charge',
 };
+
+/** Each zone's Gate Guard attacks with his own weapon (BL2): Kumphan's mace · Guan Yu's guandao · Van Helsing's crossbow · WATSON-03's energy shield.
+ *  Picked by the Guard's OWN zone (opts.zone = actor.homeZone); the club effect is Zone 1's only. */
+export const GUARD_RECIPE = Object.freeze({ th:'club_big', asia:'slash_cross', west:'spear', cyberhell:'shield' });
 
 /** Fixed (action key -> recipe). Items that heal are handled by `heal` below. */
 const ACTION_RECIPE = {
@@ -67,15 +70,15 @@ const ACTION_RECIPE = {
   rage: 'rage',
   cooldownClock: 'clock', clockReset: 'clock',
   mirror: 'mirror',
-  guard: 'club_big',
   health: 'heal', tea: 'heal', holyWater: 'heal', food: 'heal', spareHeart: 'heal', healthLarge: 'heal', holyWaterLarge: 'heal',
 };
 
 /** Which recipe an action key (the `k` used by openBattle: 'atk', 'fire', 'crew:plerng', 'tea', ...) plays.
- *  opts: { dmg, crit, replay } — only used to pick a tier. Returns null for moves with no effect (defend/flee). */
+ *  opts: { dmg, crit, replay } pick a tier, { zone } the Gate Guard's own zone. Returns null for moves with no effect (defend/flee). */
 export function recipeFor(action, opts = {}) {
   const { dmg = 0, crit = false, replay = 0 } = opts;
   if (action === 'defend' || action === 'flee') return null;
+  if (action === 'guard' || action === 'crew:guard') return GUARD_RECIPE[opts.zone] || GUARD_RECIPE.th;
   if (typeof action === 'string' && action.startsWith('crew:')) {
     const k = action.slice(5);
     return CREW_RECIPE[k] === undefined ? 'slash' : CREW_RECIPE[k] || fireTier(dmg);

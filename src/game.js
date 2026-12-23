@@ -91,7 +91,7 @@ import { SINS, DEEDS, MERITS, WHO, STATIONS, CREW, BAL, EVENTS, SCENE, SPOTS, QU
          voice, SEX_OF, BATTLE, bossUltimate, YAMA_FIGHT, ZONES, FOE_TALK, MOB_TALK,
          STATION_CAP, BUILD_TIME, REPAIR_TIME, DAD, CREW_HELP_LV, ORDER_WARN, crewName, FRONTIER,
          MERCHANT, BOON_SHOP, UPGRADES, authorityOf, fmtAuthority, BOSS_NAMES,
-         syncSceneZone, ZONE_EVENTS, ZONE_BOSS_AT, scaleFoeHp, scaleFoeAtk, ZONE_ENTRY, isTrialDestination, isFrontierBreachEvent, guardName } from './data.js';
+         syncSceneZone, ZONE_EVENTS, ZONE_BOSS_AT, scaleFoeHp, scaleFoeAtk, ZONE_ENTRY, isTrialDestination, isFrontierBreachEvent, guardName, guardMoveName } from './data.js';
 import { CASES_BY_ZONE, ALL_CASES, isPure, CASE_EVERY } from './cases.js';
 import { WALK_SLICE_MS } from './walk-motion.js';
 import { canWalk, stepTo, nearestWalk, findPath, setBlocks, resetWalk, walkVersion, setNpcDiscs, canWalkAvoid, clearLine } from './walk.js?v=k1d';
@@ -1512,14 +1512,15 @@ const API = {
     if(this.over||this.battle)return 'รอให้จบการต่อสู้ก่อน';
     if(!soul||(!this.queue.includes(soul)&&this.orochi.file!==soul)||!this.caseReady(soul))return 'ต้องมีวิญญาณมาถึงแท่นสอบสวนก่อน';
     const c=this.crewOf('kan');
-    if(!actorStanding(c))return 'กานต์ยังไม่พร้อม · ต้องจ้างและให้พักฟื้นก่อน';
-    if(c.at||c.buildK||c.escort)return 'กานต์กำลังทำงาน · ต้องว่างจากงานคุม สร้าง ซ่อม หรือนำส่งก่อน';
+    const who=(CLUE_HOLDER[this.zone]||CLUE_HOLDER.th)[0];
+    if(!actorStanding(c))return `${who}ยังไม่พร้อม · ต้องจ้างและให้พักฟื้นก่อน`;
+    if(c.at||c.buildK||c.escort)return `${who}กำลังทำงาน · ต้องว่างจากงานคุม สร้าง ซ่อม หรือนำส่งก่อน`;
     if(!hiddenIssues(soul).length)return 'ไม่มีข้อเท็จจริงที่ยังไม่เปิดเผยเหลือแล้ว';
     const wait=Math.ceil(((this.interrogationSupport.kanReadyAt[c.id||`${this.zone}:kan`]||0)-Date.now())/1000);
-    if(wait>0)return `กานต์พักพลัง · รออีก ${wait} วินาที`;
+    if(wait>0)return `${who}พักพลัง · รออีก ${wait} วินาที`;
     const cost=this.kanClueCost();
     if(this.mp<cost.mp)return `พลังเวทไม่พอ · ต้องใช้พลังเวท ${cost.mp}`;
-    if(c.morale<=cost.morale)return `กำลังใจกานต์ไม่พอ · ต้องมีมากกว่า ${cost.morale} เพื่อเปิดเบาะแส`;
+    if(c.morale<=cost.morale)return `กำลังใจ${who}ไม่พอ · ต้องมีมากกว่า ${cost.morale} เพื่อเปิดเบาะแส`;
     return '';
   },
   kanRevealClue(soul) {
@@ -1529,7 +1530,7 @@ const API = {
     if(cost.insight)this.interrogationSupport.insights--;
     this.interrogationSupport.kanReadyAt[c.id||`${this.zone}:kan`]=Date.now()+KAN_SUPPORT.cooldownMs;
     (soul.said||=[]).push(line);
-    this.log(`${(CLUE_HOLDER[this.zone]||CLUE_HOLDER.th)[0]}เปิดข้อเท็จจริง 1 ประเด็น · ${cost.insight?'ใช้เบาะแสที่เตรียมไว้':`พลังเวท −${cost.mp}`} · กำลังใจกานต์ −${cost.morale} · พักพลัง 30 วินาที`,'act');
+    this.log(`${(CLUE_HOLDER[this.zone]||CLUE_HOLDER.th)[0]}เปิดข้อเท็จจริง 1 ประเด็น · ${cost.insight?'ใช้เบาะแสที่เตรียมไว้':`พลังเวท −${cost.mp}`} · กำลังใจ${(CLUE_HOLDER[this.zone]||CLUE_HOLDER.th)[0]} −${cost.morale} · พักพลัง 30 วินาที`,'act');
     this.save();this.onChange();return line;
   },
   keeperTrialInfo(soul,c,stationKey) {
@@ -2434,7 +2435,7 @@ const API = {
     if (!this.courtClosed && --this.nextPay <= 0) {
       if (this.guard) {
         this.coin -= GUARD.pay;
-        this.log(`💸 จ่ายค่าแรงยักษ์ทวารบาล — ${GUARD.pay} เบี้ยกรรม`);
+        this.log(`💸 จ่ายค่าแรง${guardName(this.zone)} — ${GUARD.pay} เบี้ยกรรม`);
       }
       this.nextPay = BAL.payEvery;
     }
@@ -4679,7 +4680,7 @@ const API = {
       if (!this.guard.morale) this.downActor(this.guard);
       B.helper = { k: 'guard', name: guardName(this.zone, getLang()), at: Date.now(), lunge: true };
       dmg = this.allyStats(this.guard).dmg;
-      say(`${guardName(this.zone)}ฟาดเข้าเต็มแรง — ${dmg} หน่วย`);
+      say(`${guardName(this.zone)}ใช้${guardMoveName(this.guard.homeZone || this.zone)} — ${dmg} หน่วย`);
       B.talk = `${guardName(this.zone)}: "ถอยไปเถอะท่าน ข้าจัดการเอง"`;
       this.save();
 
@@ -4740,7 +4741,7 @@ const API = {
       for (const c of (this.isFinalBattle() || isFrontierDuoBattle(B) ? this.battleCrew() : this.crew)) { c.helpReadyAt = 0; c.helpRemainingMs = 0; }
       if (this.guard) { this.guard.helpReadyAt = 0; this.guard.helpRemainingMs = 0; }
       for (const p of this.powers) if (p.readyAt) p.readyAt = 0;
-      say('⏱️ นาฬิกาย้อนคูลดาวน์ — ยมทูตและยักษ์พร้อมช่วยอีกครั้ง');
+      say(`⏱️ นาฬิกาย้อนคูลดาวน์ — ยมทูต${this.guard ? `และ${guardName(this.zone)}` : ''}พร้อมช่วยอีกครั้ง`);
       this.save();
 
     } else if (what === 'hypno' && this.abilities.hypno) {
@@ -6164,7 +6165,7 @@ const API = {
     this.mobs.push(mob);
     // ไม่เด้งเข้าฉากต่อสู้เองแล้ว (9 ก.ย. 2569) — มันจะเดินไปเผาอาคารแทน
     // ยังไม่จ้างยักษ์ ผู้เล่นเลือกเดินไปสู้เองได้; จ้างแล้วให้ยักษ์จัดการบนแผนที่
-    this.log(`👹 ${MOB.kinds[kind].nameKey ? t(MOB.kinds[kind].nameKey) : MOB.kinds[kind].name}${t(this.guard ? 'mob.spawnRiverGuard' : 'mob.spawnRiver')}`, 'event');
+    this.log(`👹 ${MOB.kinds[kind].nameKey ? t(MOB.kinds[kind].nameKey) : MOB.kinds[kind].name}${t(this.guard ? 'mob.spawnRiverGuard' : 'mob.spawnRiver', { guard:guardName(this.zone, getLang()) })}`, 'event');
     this.onChange();          // ให้ ui เปิดหน้าต่อสู้ได้ทันที ไม่ต้องรอวาระถัดไป
   },
 
