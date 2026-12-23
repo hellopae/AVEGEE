@@ -36,8 +36,15 @@ export function initializeBossJustice(g, saved = g.bossJustice) {
   // Z1-EVENTS (owner 14 Nov 2026): a zone boss (the "ruler": Zone 1 Yommathat, Zone 2, Zone 3) is NOT tried - the existing boss-guide system (boss-guides.js) takes over:
   // praise -> he waits at the border gate -> welcome -> follows -> farewell at the next land. Only border bosses go to the court. A save that is
   // still holding him at the court is moved on to "waiting at the border" (boss-guides.js bossGuideWaiting) and keeps every other bit of progress.
+  // FB6-EV15 (owner 23 Dec 2026): the same for a save held in the court after the 10-wave trial - that duel is not tried, so the docket is closed
+  // where it stands (the boss, the station and the road come back) and its court scenes leave the queue: nothing waits for a verdict.
   for (const [id, entry] of Object.entries(state.ledger)) {
-    if (entry.encounterRole !== 'ruler' || entry.final || entry.phase === 'released') continue;
+    const trial = isTrialDocket(id);
+    if ((entry.encounterRole !== 'ruler' && !trial) || entry.final || entry.phase === 'released') continue;
+    if (trial && state.active === id) {
+      const scenes = Object.values(arenaStories(entry));
+      g.storyQueue = (g.storyQueue || []).filter(p => !scenes.includes(p.key));
+    }
     for (const key of entry.courtResources?.temporary || []) g.stations = (g.stations || []).filter(st => st.def?.k !== key);     // the requisitioned chamber goes back
     for (const held of entry.courtResources?.construction || []) { const st = g.stations?.find(x => x.def?.k === held.key); if (st) { st.build = held.build; st.buildWait = held.buildWait; } }
     entry.phase = 'released'; entry.elapsed = 0; entry.migratedNoTrial = true;
@@ -59,12 +66,19 @@ export function initializeBossJustice(g, saved = g.bossJustice) {
   }
   return state;
 }
+/** A docket opened for the 10-wave frontier trial (only saves made before 23 Dec 2026 have one): `<zone>:<challenge event>`, plus `:2`... */
+function isTrialDocket(id) {
+  const [zone, key] = id.split(':');
+  return (ZONE_EVENTS[zone] || []).some(ev => ev.challenge && ev.k === key);
+}
 export function bossJusticeCase(g) { return g.bossJustice?.ledger?.[g.bossJustice.active] || null; }
 export function bossJusticeActive(g) { const c=bossJusticeCase(g);return !!c && c.phase!=='released'; }
 export function bossJusticePending(g,zone) { return Object.values(g.bossJustice?.ledger||{}).some(c=>c.zone===zone&&c.phase!=='released'); }
 export function queueBossJustice(g,b,{final=false}={}) {
-  const zone=b.zone||g.zone, challenge=b.kind==='zoneEvent'&&b.challenge&&(ZONE_EVENTS[zone]||[]).some(ev=>ev.k===b.eventKey&&ev.challenge),
-    frontier=b.kind==='frontierBreach'||b.kind==='zoneEvent'&&isFrontierBreachEvent(zone,b.eventKey)||challenge;
+  const zone=b.zone||g.zone,
+    frontier=b.kind==='frontierBreach'||b.kind==='zoneEvent'&&isFrontierBreachEvent(zone,b.eventKey);
+  // FB6-EV15 (owner 23 Dec 2026): the second fight with a border boss (the 10-wave trial) is a duel - nobody is arrested, tried or punished for it.
+  if(!final&&b.kind==='zoneEvent'&&b.challenge&&(ZONE_EVENTS[zone]||[]).some(ev=>ev.k===b.eventKey&&ev.challenge))return false;
   if(b.over!=='win'||(!final&&b.kind!=='zoneBoss'&&b.eventKey!=='thBorderBoss'&&!frontier))return false;
   // Z1-EVENTS (owner 14 Nov 2026): zone bosses (rulers) are never put on the dais - the boss-guide system handles them. Only border bosses are tried (and the final boss, which has its own path).
   if(!final&&storyEncounterRole(b)==='ruler')return false;

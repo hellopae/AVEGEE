@@ -5,7 +5,6 @@ import {createGame} from '../src/game.js';
 import {syncSceneZone,ZONE_EVENTS} from '../src/data.js';
 import {bossJusticeCase,bossJusticeActors,bossJusticeAnswer,interrogateBoss,mirrorBoss,sentenceBoss,releaseBoss} from '../src/boss-justice.js';
 import {bossGuideState,BOSS_GUIDE_GRANTS,acknowledgeBossGuideGrant} from '../src/boss-guides.js';
-import {releasedFrontierBoss} from '../src/frontier.js';
 import {finalCourtModel,finalCourtMarkup,FINAL_BOUND_SPRITE} from '../src/boss-court-view.js';
 import {keeperBarHtml,teamReportsHtml} from '../src/interrogation-ui.js';
 import {storyOf} from '../src/story.js';
@@ -30,23 +29,15 @@ function worldUntil(g,phase){
  for(let n=0;n<3000&&bossJusticeCase(g)?.phase!==phase;n++)g.stepWorld(100);
  assert.equal(bossJusticeCase(g)?.phase,phase);
 }
-function releaseCourt(g){
- for(let n=0;n<3000&&g.bossJustice.active;n++)g.stepWorld(100);
- assert.equal(g.bossJustice.active,null);
-}
 
-for(const [zone,eventKey] of regions)test(`${zone}: real border-challenge victory resumes through trial, escort, punishment and returned NPC`,()=>{
+// FB6-EV15 (owner 23 Dec): no arrest, tribunal or punishment after the trial - the court after the RAID is covered by tests/boss-justice.test.mjs.
+for(const [zone,eventKey] of regions)test(`${zone}: real border-challenge victory pays once, opens no court and nothing waits for a verdict`,()=>{
  let g=setup(zone);g.zoneEvents[zone]={[eventKey]:'cleared'};g.challengeOf(zone).checkpoint=9;
- const b=g.startChallenge();assert.ok(b);assert.equal(b.wave,10);winBattle(g);const money=g.coin;g.endBattle();
- const docket=bossJusticeCase(g);assert.equal(docket.zone,zone);assert.equal(docket.phase,'dais');assert.equal(docket.frontierBoss,true);
- assert.ok(bossJusticeActors(g).some(a=>a.id==='justice-nira'));assert.equal(g.startChallenge(),null,'court blocks a second fight');
- assert.equal(sentenceBoss(g,{...bossJusticeAnswer(g),intensity:2}),false,'warrant requires interrogation');
- interrogateBoss(g);g=reload(g);assert.equal(bossJusticeCase(g).asked,true);assert.equal(g.coin,money);
- const pick={...bossJusticeAnswer(g),intensity:2};assert.equal(sentenceBoss(g,pick),true);
- worldUntil(g,'punishment');g=reload(g);assert.equal(bossJusticeCase(g).phase,'punishment');assert.equal(bossJusticeCase(g).pick.intensity,2);
- worldUntil(g,'return');releaseCourt(g);assert.equal(g.coin,money);assert.equal(g.teamReports.length,0,'captured-boss court does not replay ordinary soul rewards');
- const npc=releasedFrontierBoss(g);assert.ok(npc);assert.equal(npc.art,`boss-frontier-${zone}`);
- g=reload(g);assert.equal(releasedFrontierBoss(g).docket,npc.docket);assert.equal(g.coin,money);assert.equal(releaseBoss(g),false);
+ const b=g.startChallenge();assert.ok(b);assert.equal(b.wave,10);winBattle(g);g.endBattle();
+ assert.equal(bossJusticeCase(g),null);assert.deepEqual(bossJusticeActors(g),[]);
+ const money=g.coin;stories(g);g=reload(g);
+ assert.equal(bossJusticeCase(g),null);assert.equal(g.coin,money);assert.equal(g.teamReports.length,0);
+ assert.equal(g.challenge[zone].wins,1);
 });
 
 // T7b-2/5 (Rae R2 C 5, owner 19-20 Nov): Zone 3 has NO boss-guide scenes and NO 1,200 coins / Zone 4 robes at its pier (NS-2 cut: HOME-67 gives them in part D) - the west rows of this loop moved to tests/t7-severin.test.mjs + the west test at the end of this file
