@@ -1,4 +1,4 @@
-import {roomFloors,asiaRoomFloors,westRoomFloors} from './rooms-baked.js';
+import {roomFloors,asiaRoomFloors,westRoomFloors,cyberhellRoomFloors} from './rooms-baked.js';
 
 export function roomWalkGrid({width,height,step,bands}) {
   const rows=new Array(step*bands.length);
@@ -105,7 +105,8 @@ export function roomWalkGrid({width,height,step,bands}) {
 }
 
 export function roomBlockout(zone,key,image,search=globalThis.location?.search) {
-  const floor=zone==='th'?roomFloors[key]:zone==='asia'?asiaRoomFloors[key]:zone==='west'?westRoomFloors[key]:null;
+  const floor=zone==='th'?roomFloors[key]:zone==='asia'?asiaRoomFloors[key]:zone==='west'?westRoomFloors[key]
+    :zone==='cyberhell'?cyberhellRoomFloors[key]:null;
   if(!floor||image!==floor.image)return null;
   const params=new URLSearchParams(search);
   const mode=params.get('blockout');
@@ -182,12 +183,13 @@ export function coveredFraction(actor,cover){
   return total ? hidden/(255*total) : 0;
 }
 
-export function fadeOpacity(state,fraction,ms,tree=false){
+export function fadeOpacity(state,fraction,ms,tree=false,reduced=false){
   const threshold=tree ? .5 : .7;
   // Separate release threshold so a moving leaf or a gait frame cannot
   // toggle the fade repeatedly as the hero stops at an edge.
   state.faded=fraction>threshold-(state.faded ? .08 : 0);
   const target=state.faded?(tree ? .45 : .55):1;
+  if(reduced)return state.opacity=target;
   const old=state.opacity??1;
   const step=Math.min(50,Math.max(0,ms))/240;
   return state.opacity=old+Math.sign(target-old)*Math.min(Math.abs(target-old),step);
@@ -204,7 +206,7 @@ export function roomFades(plan){
       groups.set(src,[{bounds:[413,72,448,239],y},{bounds:[661,135,745,332],y}]);
       continue;
     }
-    if(plan.zone==='asia'||plan.zone==='west'){
+    if(plan.zone==='asia'||plan.zone==='west'||plan.zone==='cyberhell'){
       const fade=plan.fades?.[src];
       if(fade)groups.set(src,[{y,tree:fade.tree,rows:JSON.parse(fade.rows)}]);
       continue;
@@ -214,7 +216,7 @@ export function roomFades(plan){
     if(parts)groups.set(src,parts.map(bounds=>({bounds,y})));
   }
   let sample,last;
-  return (time,box,x,y,h,depth,paintHero)=>{
+  return (time,box,x,y,h,depth,paintHero,reduced=false)=>{
     const dt=time-(last??time);
     last=time;
     let hero;
@@ -253,7 +255,8 @@ export function roomFades(plan){
           const u=(x-box.ox)*plan.width/box.w;
           let covered=false;
           for(let i=0;i<spans.length;i+=2)if(u>=spans[i]&&u<spans[i+1])covered=true;
-          const opacity=fadeOpacity(part,depth<part.y&&covered?1:0,dt,part.tree);
+          const hidden=depth<part.y&&covered;
+          const opacity=fadeOpacity(part,hidden?1:0,dt,part.tree,reduced);
           if(opacity<1)faded.push({opacity});
           continue;
         }
