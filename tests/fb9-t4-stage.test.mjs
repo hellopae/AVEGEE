@@ -141,3 +141,12 @@ test('places: an unwalkable slot slides to free floor', () => {
   const places = stagePlaces({ ids:['wukong', 'nira'], hero:{ x:0, y:0 }, canStand:x => x < 30 });
   assert.ok(places.every(p => p.id === 'nira' || p.x < 30));
 });
+
+test('FB9-T4: the step up of a court / battle talk never takes the feet off the painted floor', async () => {
+  const { readFileSync } = await import('node:fs');
+  const view = readFileSync(new URL('../src/talk-stage-view.js', import.meta.url), 'utf8');
+  assert.match(view, /floorLine\(world\.style\.backgroundImage, ground\.width, ground\.height\)/);
+  assert.match(view, /Math\.min\(need, room, floor, innerHeight \* \.3\)/);
+  const { warmSpriteBox } = await import('../src/battle-scale.js');
+  assert.equal(await warmSpriteBox(null), null);   // a fight drawn again before its pictures were asked for
+});

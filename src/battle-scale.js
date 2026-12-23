@@ -28,6 +28,7 @@ export function scanSize(nw, nh) {
 }
 
 function measure(img) {
+  if (!img) return Promise.resolve(null);   // the fight was drawn again (or closed) before the picture was asked for
   const src = img.currentSrc || img.src;
   // A repaint creates a new <img> even on a cache hit. Its intrinsic dimensions
   // must be ready too, or the dash and atlas can both lock onto a zero-width box.

@@ -4,6 +4,7 @@
 import { artUrl } from './art.js';
 import { revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
 import { LossWeakMap } from './gpu-budget.js';
+import { floorLine } from './battle-floor.js';
 
 export const figureUrl = fig => fig.crew ? artUrl(`crew-${fig.crew}`, 'png', fig.zone) : fig.url;
 
@@ -226,7 +227,11 @@ export function mountDomStage(layer, picture, stage, kind, figureOf) {
       need = Math.max(need, p.bottom - Math.min(talk.top - 4, ...under.map(a => a.top + (a.bottom - a.top) * .04)));
     }
     const room = Math.min(...people.map(p => p.top)) - 44;
-    const lift = Math.round(Math.max(0, Math.min(need, room, innerHeight * .3)));
+    // ... but never off the painted floor: in Zone 1 the stone starts halfway down, a full step up put them on the wall behind
+    const world = picture.closest('.cam-world'), ground = world?.getBoundingClientRect();
+    const line = ground ? floorLine(world.style.backgroundImage, ground.width, ground.height) : null;
+    const floor = line == null ? Infinity : Math.min(...people.map(p => p.bottom)) - ground.top - line;
+    const lift = Math.round(Math.max(0, Math.min(need, room, floor, innerHeight * .3)));
     if (!lift) return;
     void picture.offsetWidth;   // the step up is eased, not a jump
     picture.style.setProperty('--tk-lift', `${lift}px`); picture.classList.add('tk-lift');
