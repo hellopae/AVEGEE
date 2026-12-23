@@ -2912,7 +2912,8 @@ const crewArt = (c, pose = '') => c.k==='summon'
   : c.k==='guide'
   ? (c.artKey ? artUrl(c.artKey + (pose === '-profile' ? '-profile' : ''), 'png', c.homeZone)
     : c.homeZone === 'th' ? 'img/zone-boss-guide-v2.webp' : artUrl('zone-boss','png',c.homeZone))
-  : artUrl('crew-' + c.k + pose, 'png', c.homeZone) || artUrl('crew-' + c.k, 'png', c.homeZone);
+  // FB8 MN2: Nira's actor belongs to every zone (homeZone 'global'), so she wears the outfit of the zone on screen
+  : artUrl('crew-' + c.k + pose, 'png', c.homeZone === 'global' ? null : c.homeZone) || artUrl('crew-' + c.k, 'png', c.homeZone === 'global' ? null : c.homeZone);
 function battleTurnOrderHtml(b) {
   if(!b.turnQueue||b.over)return '';
   const units=g.battleTimeline(),currentRound=b.turnQueue.round;
