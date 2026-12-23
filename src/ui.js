@@ -3552,6 +3552,7 @@ function openTrial(initialError = '', archivedFile = null) {
 
     bindCommandPress(dlg.querySelector('.trial-comment8'));
     trialCameraAttach();
+    if (testimony) { dlg.append(testimony.wrap); dlg.querySelector('.trial-hud')?.setAttribute('inert', ''); }   // a repaint under the talk scene keeps it
     // ---- ผูกปุ่ม ----
     dlg.querySelectorAll('[data-court-panel]').forEach(button=>button.onclick=()=>{courtPanel=courtPanel===button.dataset.courtPanel?null:button.dataset.courtPanel;camera.cue('idle');paint();});   // M1: picking a menu goes back to the wide shot
     dlg.querySelectorAll('.court-options').forEach(pane=>pane.querySelectorAll('.orb-choice').forEach((button,i)=>button.style.setProperty('--choice-index',i)));
@@ -3564,7 +3565,7 @@ function openTrial(initialError = '', archivedFile = null) {
     });
     dlg.querySelector('[data-trial-pause]').onclick = () => openPause(true);
     dlg.querySelector('[data-cmd="ask"]').onclick = () => dlg.querySelector('[data-line]:not(:disabled)')?.focus();
-    bindKanClue(dlg,g,s,clue=>{kanClueResult=clue.text;sfx('crack');g.save();paint();refresh();const scan=g.zone==='cyberhell'&&g.guardActive?.();if(scan)playWatsonTrialScan();testimonyLater(scan?1600:0,(s.said||[]).length-1);});   // E7-4 (b): WATSON-03 scans while the evidence (Kan's clue) is checked
+    bindKanClue(dlg,g,s,clue=>{kanClueResult=clue.text;sfx('crack');g.save();paint();refresh();testimonyLater(g.zone==='cyberhell'&&g.guardActive?.()?1600:0,(s.said||[]).length-1);if(g.zone==='cyberhell'&&g.guardActive?.())playWatsonTrialScan();});   // E7-4 (b): WATSON-03 scans while the evidence (Kan's clue) is checked
     dlg.querySelector('[data-nira-advice]')?.addEventListener('click', () => {   // FB3-EV1: Rae R1 A3 - Nira advises holding the case (the line joins the record, the hold button gets the "Nira advises" tag)
       if (s.niraAdvised) return; s.niraAdvised = true; s.said.push({ kind:'hint', text:getLang() === 'en' ? SITA.hearing.nira.sayEn : SITA.hearing.nira.say }); sfx('crack'); g.save(); paint(); testimonyPlay(s.said.length - 1);
     });
@@ -3596,7 +3597,8 @@ function openTrial(initialError = '', archivedFile = null) {
       if (!r) return;
       if (s.storyHearing) { testimonyNext(from, lead); paint(); refresh(); return; }   // FB3-EV1: nothing said to Sita moves the camera or frightens her (she is no liar)
       const weeps = !hit && !!nextSoulPose;   // TA4: only the calm elder has a drawing for a "solid" line - he gets the same beat as a correct press
-      if (!hit) { if (weeps) reaction = 'relief'; else { testimonyNext(from, lead); paint(); refresh(); return; } }   // a wrong press never moves the camera (the calm elder's grief lines are the one exception)
+      if (!hit && !weeps) testimonyNext(from, lead);
+      if (!hit) { if (weeps) reaction = 'relief'; else { paint(); refresh(); return; } }   // a wrong press never moves the camera (the calm elder's grief lines are the one exception)
       // P2: a correct press = camera closes in on the SPIRIT (Yama steps out of frame), the spirit panics, then the confession appears and the camera relaxes
       fearBusy = true; fearUntil = Date.now() + FEAR_BEAT_MS + FEAR_AFTER_MS; powerPoseUntil = 0;
       activeSoulPose = revealed || weeps ? nextSoulPose : null;
@@ -3637,7 +3639,8 @@ function openTrial(initialError = '', archivedFile = null) {
     };
     dlg.querySelectorAll('[data-pw]').forEach(el => el.onclick = () => {
       const k = el.dataset.pw, from = s.said?.length || 0;
-      if (testimonyDue || !g.usePower(k, s)) return;
+      if (testimonyDue) return;
+      if (!g.usePower(k, s)) return;
       if (powerScares(s, k)) {   // the spirit is shown what it hid: "scared" drawing from the cutscene until a beat after the effect
         const pose = soulPoseForScare(s, baseSoulSrc);
         if (pose) {
@@ -3680,7 +3683,6 @@ function openTrial(initialError = '', archivedFile = null) {
       }
       if (!doVerdict(s, st, cr, inten, verdictArt)) { trialError = blockText(g.assignBlock(s.id, st, cr)) || t('trial.failed'); paint(); }
     };
-    if (testimony) { dlg.append(testimony.wrap); dlg.querySelector('.trial-hud')?.setAttribute('inert', ''); }   // a repaint under the talk scene keeps it
   };
 
   paint();
@@ -3848,7 +3850,8 @@ function openQuests(id = null,{owner=null,notice='',celebrate=false}={}){
   const rows=(lines||[]).map(plainQuest);
   if(ownerConversation&&!blocked&&!waiting&&typeof talkWindow==='function'&&hasSpeech(parseScript(rows.join('\n')))){
     const act=questAct(dlg),open=!s.done&&!handoffNeed&&g.zone===p.zone&&questNear(g,q);
-    const actions=[...(!open?[]:choices?q.choices.map((c,i)=>({label:c,gold:true,attr:`data-quest-choice="${i}"`,disabled:q.id==='sqMerchant'&&i===1&&g.coin<60,act:()=>act(i)}))
+    const walk=!s.done&&!handoffNeed&&!questNear(g,q)?[{label:'เดินไปจุดนัด',gold:true,attr:'data-walk-quest',act:()=>{dlg.close();g.walkTo(p.x,p.y);}}]:[];   // the old window's "walk there" button
+    const actions=[...walk,...(!open?[]:choices?q.choices.map((c,i)=>({label:c,gold:true,attr:`data-quest-choice="${i}"`,disabled:q.id==='sqMerchant'&&i===1&&g.coin<60,act:()=>act(i)}))
         :[{label:nextLabel,gold:true,attr:'data-quest-next',disabled:featherGive&&!featherHas(g),act:()=>act(null)}]),
       {label:'รายการภารกิจ',attr:'data-quest-list',act:()=>openHelp('quests')},{label:'ปิด',attr:'data-close',act:()=>dlg.close()}];
     talkWindow(rows,{title:q.title,actions,cls:'quest-journal',soul:typeof questSoul==='function'?questSoul(q.id):'',extraHtml:`${notice?`<p class="quest-accepted" role="status">${esc(notice)}</p>`:''}${featherNeed}${
@@ -4320,7 +4323,7 @@ function showSitaVerdict(k) {
     renderStoryComic(dlg, { title:SITA.caseTitle, pages:[
       { image:SITA.art.goldenLight, title:SITA.hearing.name, line:c.lines.join('\n') }
     ] }, done);
-  } else talkWindow(c.lines, { title:SITA.hearing.name, soul:SITA.art.sprite, cls:'sita-hearing-dialog',
+  } else talkWindow(c.lines, { title:SITA.hearing.name, soul:SITA.art.sprite,
     actions:[{ label:getLang() === 'en' ? 'Continue' : 'ต่อ', gold:true, attr:'data-sita-done', act:done }] });
   onDlgClose(() => { bgm('bgm-zone'); refresh(); });
 }
@@ -5672,6 +5675,8 @@ function openBattle(after) {
       storyActive = true;
       const overlay = document.createElement('div');
       overlay.className = 'story-battle-overlay'; dlg.replaceChildren(overlay);
+      // FB8-T2: a talk scene inside a fight stands on the fight's own ground
+      if (typeof battleBackground === 'function') overlay.style?.setProperty('--battle-bg', `url('${battleBackground(g.zone, b, g.player)}')`);
       // EV15: keep the same five-page comic and hold enemy turns while the arena takes over.
       const charge = key === 'th' && b.finaleMove === 'flameCharge';
       const intermission = charge && !b.flameHit ? { after:3, play(resume) {
@@ -9538,7 +9543,8 @@ function paintedTalk(story, { actions, extraHtml, cls = '' } = {}) {
 /** A spoken row for a window that names the speaker outside the line (the pier, the guide): `name: "line"`. A row that already has a name stays. */
 const spoken = (name, line) => /^[^:"“]{1,48}:\s/.test(line) ? line : `${name}: ${/^["“]/.test(line) ? line : `"${line}"`}`;
 /** What the talk scene needs to know about the game: the zone of the scene, Yama's outfit, the language. */
-const talkContext = extra => ({ zone:g.zone, heroZone:battleHeroStyle(), lang:getLang(), profile:talkProfile, ...extra });
+// brief FB8-T2: everybody in these scenes dresses for the zone the scene plays in (Yama included)
+const talkContext = extra => ({ zone:g.zone, heroZone:g.zone, lang:getLang(), profile:talkProfile, ...extra });
 /** FB8-T2 (EV3/EV6): a comic story in which anyone speaks. Its paintings are still shown in full, once each, then the talk goes on over the place Yama is in.
  *  false = nobody speaks, the comic stays as it was. */
 function playStoryTalk(root, story, onDone, intermission = null, { actions = [], extraHtml = '' } = {}) {

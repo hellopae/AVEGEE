@@ -7,6 +7,8 @@ import { speakerName } from './talk-box.js';
 const NARRATOR = /^(บรรยาย|Narration|Narrator)$/;
 const ROW = /^((?:\([^)\n]*\)\s*)*)([^:"“”(\n]{1,48}?)((?:\s*\([^)\n]*\))*)\s*:\s*([\s\S]*)$/;
 const QUOTED = /^["“]/;
+// an editor's mark that was copied into a few script strings ("/* [เดิม] */"): a code comment, never said by anybody
+const EDIT_MARK = /\s*\/\*\s*\[เดิม[^\]]*\]\s*\*\//g;
 
 /** Quote marks around the whole of a spoken line are dropped; anything else ("...!" and then what he did) stays as written. */
 export function unquote(text) {
@@ -19,7 +21,7 @@ export function unquote(text) {
 
 /** One row -> { kind:'say', who, actor, text, raw } or { kind:'narr', text, raw } */
 export function parseRow(raw) {
-  const row = String(raw).trim(), m = row.match(ROW);
+  const row = String(raw).replace(EDIT_MARK, '').trim(), m = row.match(ROW);
   if (!m) return { kind:'narr', text:row, raw:row };
   let [, before, name, after, body] = m;
   name = name.trim();
@@ -76,7 +78,7 @@ export const isPainting = image => !!image && !/(-profile(-f)?|\/soul-[^/]*|img\
 function pageBeats(page) {
   const beats = parseScript(page.line);
   if (!page.voice || !beats.length || hasSpeech(beats)) return beats;
-  return [{ ...beats[0], kind:'say', who:'', actor:actorOf(page.voice) }, ...beats.slice(1)];
+  return [{ ...beats[0], kind:'say', who:'', actor:actorOf(page.voice), text:unquote(beats[0].text) }, ...beats.slice(1)];
 }
 
 /**

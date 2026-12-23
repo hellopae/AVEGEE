@@ -20,7 +20,7 @@ const LABEL = /^(?:\([^)]*\)\s*)*[^:"“”(\n]{1,48}?(?:\s*\([^)]*\))*\s*:\s*/;
 function assertKept(rows, shown, where) {
   const all = bare(shown.join(' '));
   let cursor = 0;
-  for (const row of rows.map(r => r.trim()).filter(Boolean)) {
+  for (const row of rows.map(r => r.replace(/\s*\/\*\s*\[เดิม[^\]]*\]\s*\*\//g, '').trim()).filter(Boolean)) {   // the editor's mark is a comment, not script
     const whole = bare(row), body = bare(row.replace(LABEL, ''));
     let at = all.indexOf(whole, cursor), size = whole.length;
     if (at < 0) { at = all.indexOf(body, cursor); size = body.length; }
@@ -52,6 +52,7 @@ test('FB8-T2: every story with speech is a talk scene - nothing lost, every spea
     talk++;
     assertKept(rows, steps.flatMap(s => s.card ? s.card.rows : [s.text]), id);
     assertSpeakers(steps.filter(s => !s.card), id);
+    for (const step of steps) assert.ok(!(step.text || '').includes('/*'), `${id}: an editor's comment on screen`);
     const paintings = [...new Set(story.pages.filter(p => p.video || isPainting(p.image)).map(p => p.video || p.image))];
     const shown = steps.filter(s => s.card).map(s => story.pages[s.card.index].video || story.pages[s.card.index].image);
     assert.deepEqual(shown, paintings, `${id}: paintings`);
