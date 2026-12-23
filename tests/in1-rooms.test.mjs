@@ -14,7 +14,8 @@ const planFor=key=>roomBlockout('th',key,rooms[key].image,'?blockout=1');
 test('IN1 requires the matching TH painting and explicit preview, with independent lighting',()=>{
   for(const [key,{image}] of Object.entries(rooms)){
     for(const zone of ['asia','west','cyberhell'])assert.equal(roomBlockout(zone,key,image,'?blockout=1'),null);
-    for(const search of ['','?light=1','?blockout=0'])assert.equal(roomBlockout('th',key,image,search),null);
+    assert.equal(roomBlockout('th',key,image,'?blockout=0'),null);
+    for(const search of ['','?light=1'])assert.deepEqual(roomBlockout('th',key,image,search).rows,planFor(key).rows);   // the game's own rooms since 23 Dec
     assert.equal(roomBlockout('th',key,'wrong.webp','?blockout=1'),null);
     assert.equal(roomBlockout('th','tea',image,'?blockout=1'),null);
     assert.equal(planFor(key).lit,true);

@@ -7,6 +7,8 @@ import { LENS_FOOT, LENS_HOLE, MIRROR_FOOT, MIRROR_SORT_Y, mirrorHeroSortY, mirr
 import { teaRoom, sleepSpriteWidth } from '../src/tea-recovery.js';
 import { onRoomFloor } from './helpers/room-floor.mjs';
 import { ragePoseSrc } from '../src/battle-facing.js';
+// ZA9: the live zone 1 rooms (default since 23 Dec), without the light sheet this mock has no canvas for.
+globalThis.location??={search:'?light=0'};
 const manifest=JSON.parse(readFileSync(new URL('../img/manifest.json',import.meta.url)));
 globalThis.fetch=async()=>({ok:true,json:async()=>manifest});
 globalThis.Image=class {naturalWidth=512;naturalHeight=512;set src(v){this.url=v;queueMicrotask(()=>this.onload?.());}};

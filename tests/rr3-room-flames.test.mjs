@@ -91,7 +91,7 @@ test('RR3 actual makeRoom places Yama between rear and front fires and freezes r
     reduced=false;
     r.destroy();
   }
-  env.location.search='';
+  env.location.search='?blockout=0';
   const legacy=makeRoom(cv,g,def,scene,scene.image,null);
   calls.length=0;legacy.tick(0);legacy.destroy();
   assert.ok(!calls.some(d=>d.frame!=null));

@@ -9,6 +9,8 @@ import { walkSegmentInside, makeRoom } from '../src/room.js';
 import { setLang, t, englishKeys } from '../src/i18n.js';
 import { runBalance } from '../output/Codex/g5/balance.mjs';
 import { onRoomFloor } from './helpers/room-floor.mjs';
+// ZA9: this file pins the old zone 1 rooms, still reachable with ?blockout=0; the live ones are in in1/in2/rm/rr/za9 tests.
+globalThis.location??={search:'?blockout=0'};
 
 globalThis.Image ??= class {};
 globalThis.devicePixelRatio=1;

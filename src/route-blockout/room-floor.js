@@ -108,7 +108,9 @@ export function roomBlockout(zone,key,image,search=globalThis.location?.search) 
   const floor=zone==='th'?roomFloors[key]:zone==='asia'?asiaRoomFloors[key]:null;
   if(!floor||image!==floor.image)return null;
   const params=new URLSearchParams(search);
-  if(params.get('blockout')!=='1')return null;
+  const mode=params.get('blockout');
+  // Zone 1 rooms are the game's own since 23 Dec (owner OK); ?blockout=0 brings the old ones back.  Zone 2 rooms stay a preview.
+  if(zone==='th'?mode==='0':mode!=='1')return null;
   const {width,height,depth}=floor;
   const {rows,inside,snap,route,clear}=roomWalkGrid(floor);
   const layerDepth=({src,y})=>depth[src]===undefined?y:depth[src]/height;

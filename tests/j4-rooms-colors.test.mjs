@@ -9,6 +9,8 @@ import { MERITS, STATIONS } from '../src/data.js';
 import { wideStationRoom } from '../src/room-art-assets.js';
 import { mirrorObstacle, mirrorClearPosition, nearMirror, MIRROR_FOOT, mirrorHeroSortY, MIRROR_SORT_Y } from '../src/mirror-charge.js';
 import {meritNotCountedShown} from '../src/merit-count.js';
+// ZA9: the live zone 1 rooms (default since 23 Dec), without the light sheet this mock has no canvas for.
+globalThis.location??={search:'?light=0'};
 const ui=readFileSync(new URL('../src/ui.js',import.meta.url),'utf8');
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const context=vm.createContext({sentenceColor,esc:escape,SINS:{kong:{name:'ฉ้อโกง',color:'#ff0000'}},meritNotCountedShown,lotusIcon:()=>"<img>",t:k=>k});   // FB3-EV9: publicMeritLine marks a found-out made-up merit

@@ -21,7 +21,11 @@ test('IN2 only the exact Thai background with an explicit preview opts in',()=>{
   for(const [k,{image}] of Object.entries(in2Rooms)){
     assert.equal(image,k==='tea'?teaBackground('th'):config(k).image);
     for(const zone of ['asia','west','cyberhell'])assert.equal(roomBlockout(zone,k,image,'?blockout=1'),null);
-    for(const query of ['','?light=0','?blockout=0'])assert.equal(roomBlockout('th',k,image,query),null);
+    assert.equal(roomBlockout('th',k,image,'?blockout=0'),null);
+    for(const [query,lit] of [['',true],['?light=0',false]]){
+      const own=roomBlockout('th',k,image,query);
+      assert.deepEqual(own.rows,planFor(k).rows);assert.equal(own.lit,lit);
+    }
     assert.equal(roomBlockout('th',k,image+'-other','?blockout=1'),null);
     const off=roomBlockout('th',k,image,'?blockout=1&light=0'),on=planFor(k);
     assert.equal(on.lit,true);
