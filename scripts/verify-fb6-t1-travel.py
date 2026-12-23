@@ -11,12 +11,19 @@ from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ap = argparse.ArgumentParser(); ap.add_argument('--shots'); ap.add_argument('--delay', type=float, default=1.5); ap.add_argument('--only'); ap.add_argument('--width', type=int, default=390)
+ap.add_argument('--height', type=int, default=844); ap.add_argument('--overlay', help='folder whose files are served instead of the repo ones (to replay an older build)')
 args = ap.parse_args()
 if args.shots: os.makedirs(args.shots, exist_ok=True)
 SLOW = [0.0]
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
+    def translate_path(self, path):
+        real = super().translate_path(path)
+        if args.overlay:
+            other = os.path.join(args.overlay, os.path.relpath(real, ROOT))
+            if os.path.isfile(other): return other
+        return real
     def do_GET(self):
         if SLOW[0] and '.webp' in self.path: time.sleep(SLOW[0])
         super().do_GET()
@@ -68,7 +75,7 @@ def settle(pg, secs=60):
         if s['battle'] and not s['battle'].endswith(('win', 'lose')):
             pg.evaluate("()=>{const b=G.battle;if(b&&!b.over)for(const f of b.foes){f.hp=Math.min(f.hp,1);f.atk=[0,0]}}")
             pg.evaluate("()=>{[...document.querySelectorAll('.actor-segment')].find(b=>b.offsetParent&&b.textContent.trim().startsWith('โจมตี'))?.click()}"); pg.wait_for_timeout(250)
-            pg.evaluate("()=>{document.querySelector('.cam-world [data-foe-id]')?.click()}")
+            pg.evaluate("()=>{const live=(G.battle?.foes||[]).find(f=>f.hp>0)?.id;([...document.querySelectorAll('.cam-world [data-foe-id]')].find(e=>e.dataset.foeId==String(live))||document.querySelector('.cam-world [data-foe-id]'))?.click()}")
         pg.evaluate(CLICK)
         # FB7 GU5: a gate crossing ends in the destination's gate court, which is a window of its own
         idle = not (s['dlg'] not in ('', 'frontier-map-dialog') or s['battle'] or s['story'] or s['notices'] or s['travel'] or s['loading'])
@@ -96,7 +103,8 @@ def walk_out(pg, f=.955, secs=60):
     raise AssertionError(f'could not walk onto the gate: {pg.evaluate("()=>G.zoneTravel.active")}')
 
 def boot(browser):
-    ctx = browser.new_context(viewport={'width': args.width, 'height': 844}, has_touch=True, is_mobile=True); pg = ctx.new_page(); errs = []
+    phone = args.width < 800
+    ctx = browser.new_context(viewport={'width': args.width, 'height': args.height}, has_touch=phone, is_mobile=phone); pg = ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(BASE); pg.wait_for_timeout(3000)
     try: pg.click('#enter-gate button', timeout=1500)
@@ -125,23 +133,60 @@ def gate(pg, frm, to, setup):
     assert not seen['panel'], f'a bare travel page showed: {seen["panel"]}'
     return f'{frm} -> {to} on the first walk; preloading pages {seen["loading"]}; no travel panel'
 
-def walk_back(pg, frm, to, setup):
-    """the zone's frontier: walk to the left-hand way back and cross"""
+# every window in the order it appears, with the zone it appears in and whether the gate court stands behind it
+WINDOWS = """()=>{window.__win=[];clearInterval(window.__winT);window.__winT=setInterval(()=>{const d=[...document.querySelectorAll('dialog[open]:not(.asset-loading)')].pop();
+ const name=d?((d.className||'window')+' "'+((d.querySelector('h2,h3,.tk-name')?.textContent)||'').trim().slice(0,50)+'"'):'(town)';
+ const row=G.zone+' '+name+(document.querySelector('.battle-place')?' [court behind]':'');if(__win.at(-1)!==row)__win.push(row)},80)}"""
+PLAYER = """async()=>{const f=await import('./src/frontier.js');const s=f.frontierSession(G.zone),p=s.player;return {x:p.x,y:p.y}}"""
+PLACE = """async([x,y])=>{const f=await import('./src/frontier.js');Object.assign(f.frontierSession(G.zone).player,{x,y,tx:null,ty:null})}"""
+
+def walk_back(pg, frm, to, setup, exit='left'):
+    """the zone's frontier: walk to the way back, cross, land in the destination's gate court by its lower steps, then walk up into the town"""
     pg.evaluate(setup); settle(pg)
     pg.evaluate("t=>{G.zoneTravel.visited[t]=true;G.zoneTravel.ports[t]=true}", to)
     pg.evaluate(AT_POST); pg.wait_for_selector('dialog.frontier-map-dialog[open]', timeout=30000); pg.wait_for_selector('.asset-loading', state='detached', timeout=90000); pg.wait_for_timeout(1500)
-    pg.evaluate(WATCH); SLOW[0] = args.delay
-    d = pg.evaluate("async()=>{const f=await import('./src/frontier.js');const p=f.frontierSession(G.zone).player;return {x:p.x,y:p.y}}")
-    pg.evaluate("async()=>{const f=await import('./src/frontier.js');Object.assign(f.frontierSession(G.zone).player,{x:.11,y:.51,tx:null,ty:null})}")
+    pg.evaluate(WATCH); pg.evaluate(WINDOWS); SLOW[0] = args.delay
+    d = pg.evaluate(PLAYER)
+    start, key = (([.11, .51], 'ArrowLeft') if exit == 'left' else ([.5, .83], 'ArrowDown'))
+    pg.evaluate(PLACE, start)
     end = time.time() + 40
     while time.time() < end and pg.evaluate('()=>G.zone') == frm and not pg.evaluate("()=>!!document.querySelector('.asset-loading')"):
-        pg.evaluate("()=>document.querySelector('dialog.frontier-map-dialog canvas')?.focus()")
-        pg.keyboard.down('ArrowLeft'); pg.wait_for_timeout(500); pg.keyboard.up('ArrowLeft')
-    s = settle(pg); SLOW[0] = 0
+        if not pg.evaluate("()=>{const c=document.querySelector('dialog.frontier-map-dialog[open] canvas');c?.focus();return !!c}"): break   # a scene of the zone being left (the cave, the father)
+        pg.keyboard.down(key); pg.wait_for_timeout(500); pg.keyboard.up(key)
+    s = settle(pg, 120); SLOW[0] = 0
     seen = pg.evaluate('()=>window.__seen'); shot(pg, f'{TAG[0]}-arrived')
+    for row in pg.evaluate('()=>window.__win'): print('     window:', row)
     assert s['zone'] == to, f'walking back ended in {s["zone"]}, not {to}: {s} (started at {d})'
     assert seen['loading'] >= 1 and not seen['panel'], f'{seen}'
-    return f'{frm} -> {to} back through the frontier under the preloading page'
+    assert s['dlg'] == 'frontier-map-dialog', f'did not come out in the gate court: {s}'
+    pg.wait_for_timeout(2500)
+    p = pg.evaluate(PLAYER)
+    assert pg.evaluate('()=>G.zone') == to and pg.evaluate("()=>!!document.querySelector('dialog.frontier-map-dialog[open] canvas')"), 'thrown straight back out of the court'
+    assert abs(p['x'] - .5) < .01 and abs(p['y'] - .81) < .01, f'not standing by the lower steps: {p}'
+    shot(pg, f'{TAG[0]}-court')
+    pg.evaluate(WINDOWS)
+    end = time.time() + 45
+    while time.time() < end and pg.evaluate("()=>!!document.querySelector('dialog.frontier-map-dialog[open] canvas')"):
+        pg.evaluate("()=>document.querySelector('dialog.frontier-map-dialog canvas')?.focus()")
+        pg.keyboard.down('ArrowUp'); pg.wait_for_timeout(500); pg.keyboard.up('ArrowUp')
+        q = pg.evaluate(PLAYER)
+        if abs(q['y'] - p['y']) < .005:   # against a demon or a statue: a step aside, always to the same side so it really gets past
+            pg.keyboard.down('ArrowLeft'); pg.wait_for_timeout(500); pg.keyboard.up('ArrowLeft')
+        p = q
+    assert not pg.evaluate("()=>!!document.querySelector('dialog.frontier-map-dialog[open] canvas')"), f'could not walk up into the town: {p}'
+    pg.wait_for_timeout(3000); shot(pg, f'{TAG[0]}-town')
+    for row in pg.evaluate('()=>window.__win'): print('     then:', row)
+    return f'{frm} -> {to} back through the frontier; landed in the gate court by the lower steps, walked up into the town'
+
+# T8c the seized world: his own lord freed, the walk back is the only way (the same state the unit tests build)
+SEIZED = """async(zone)=>{const b=await import('./src/boss-guides.js'),k=await import('./src/seized-keys.js');G.hpMax=G.hp=900;G.coin=5000;G.giveLamp();G.bossCleared.th=G.bossCleared.asia=G.bossCleared.west=true;
+ G.zoneEvents.west={colS10:'cleared'};G.zoneEvents.cyberhell={cyberRescue:'cleared',cyberBreach:'cleared',cyberSala:'cleared',cyberSignal:'cleared'};G.zoneCases.cyberhell=10;G.inventory.luciferEye=1;G.home67Joined=true;G.home67={phase:'harbor',gift:true};
+ Object.assign(b.bossGuideState(G,'west'),{won:true,following:false,farewell:true});G.zoneTravel.visited={th:true,asia:true,west:true,cyberhell:true};G.zoneTravel.ports={th:true,asia:true,west:true,cyberhell:true};
+ G.storySeen['cyber-signal-open']=true;for(const z of ['th','asia','west'])if(z!==zone)G.zoneSave[z]={stations:[{k:'sala'},{k:'tarang'}],queue:[],held:[],items:[],courtArrivals:[],crew:[],guard:null};
+ if(zone==='west'){G.zoneEvents.west.returnGuard='cleared';G.zoneEvents.west.signalWest='cleared'}
+ if(zone==='asia'){G.zoneEvents.asia={returnGuard:'cleared',signalAsia:'cleared'};G.zoneEvents.west.returnGuard=G.zoneEvents.west.signalWest='cleared'}
+ G.zone=zone;G.refreshZoneEvents();G.notices=[];G.storyQueue.length=0;
+ for(const e of ['z3-arrive','z34-arrive','outfit-west-auto'])G.storySeen[e]=true;G.onChange()}"""
 
 def trail_story(pg, checkpoint, story, setup):
     """a story page that starts on the 3 - 4 trail (the cave, the colosseum) must show and be readable, not leave a dark page"""
@@ -176,6 +221,9 @@ CASES = {
     'colosseum-3-4': lambda pg: trail_story(pg, 2, 'col-gate', WEST),
     'back-asia-th': lambda pg: walk_back(pg, 'asia', 'th', ASIA),
     'back-west-asia': lambda pg: walk_back(pg, 'west', 'asia', WEST),
+    'seized-4-3': lambda pg: walk_back(pg, 'cyberhell', 'west', f"async()=>{{await ({SEIZED})('cyberhell')}}", 'bottom'),
+    'seized-3-2': lambda pg: walk_back(pg, 'west', 'asia', f"async()=>{{await ({SEIZED})('west')}}"),
+    'seized-2-1': lambda pg: walk_back(pg, 'asia', 'th', f"async()=>{{await ({SEIZED})('asia')}}"),
 }
 TAG, failed = [''], 0
 with sync_playwright() as p:
