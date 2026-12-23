@@ -7,7 +7,7 @@ import { queueBossJustice, bossJusticeCase, ARENA_STORIES } from '../src/boss-ju
 import { beginDungeon, dungeonStatus } from '../src/zone-travel.js';
 import { routeMerchant } from '../src/route-merchant.js';
 import { existsSync, readFileSync } from 'node:fs';
-import { storyOf, storyTalkLines } from '../src/story.js';
+import { storyOf } from '../src/story.js';
 import { NOTICES } from '../src/z1-events.js';
 import { GATE } from '../src/z2-gate.js';
 import { YOMATHAT } from '../src/z1-yomathat.js';

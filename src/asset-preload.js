@@ -131,6 +131,7 @@ export function createAssetQueue(load, lanes = 3, ready = new Set()) {
 
 // Keep logical asset paths in resolvers and use the same HTTP URL for preloads and direct image requests.
 const IMAGE_REVISIONS = [
+  [/^img\/crew-combat-v1\/(?:(?:asia|cyberhell)\/(?:plerng|kan)-idle|west\/(?:taan-idle|plerng-idle|boon)|th\/taan-idle)\.webp$/, 'fb8c2'],
   [/^img\/(?:zone-boss-cutscene|map-zone1\/v7r\/(?:r[12]-c8|zone1-terrain-v7-preview))\.webp$/, 'fb6c2'],
   [/^img\/(?:food-art\/canteen-asia|town-district\/house-left-two-asia-v3|frontier-courtyards\/asia\/zg2)\.webp$/, 'fb6c1'],
   [/^img\/verdict\/(?:th|asia|west|cyberhell)-(?:judge|hold)\.webp$/, 'fb5vc1'],

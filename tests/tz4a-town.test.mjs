@@ -73,9 +73,9 @@ test('TZ4a construction, fire and depth use the traced zone 4 foundations',async
       assert.ok(v.depth(p[0],front-1)<sort);
       assert.ok(v.depth(p[0],front+1)>sort);
     }
-    for(const p of [[1816,1320],[2080,1648],[1568,1500],[1861,1600],[2200,904],[2139,1688]])
+    for(const p of [[1568,1500],[1861,1600],[2200,904],[2139,1688]])
       assert.equal(canWalk(...p),false,p.join());
-    for(const p of [[1918,1716],[1715,1285],[2116,804],[1931,955],...t.TOWN_QUEUE])
+    for(const p of [[1816,1320],[2080,1648],[1918,1716],[1715,1285],[2116,804],[1931,955],...t.TOWN_QUEUE])
       assert.ok(canWalk(...p),p.join());
   }
 });
@@ -184,9 +184,9 @@ test('TZ4b vacant plots, foundations and owner exclusions on both banks',async()
     }
     for(const p of [[837,612],[805,952],[1001,986],[1146,709],[1156,1054],[1206,1119],
       [2890,445],[3105,449],[3142,1598],[3348,1572],[863,598],
-      [3260,1434],[3381,536],[3577,1611],[620,2170],[3010,2140]])
+      [620,2170],[3010,2140]])
       assert.equal(canWalk(...p),false,state+' '+p);
-    for(const p of [[900,625],[905,961],[3000,412],[3218,1573]])
+    for(const p of [[900,625],[905,961],[3000,412],[3218,1573],[3260,1434],[3381,536],[3577,1611]])
       assert.ok(canWalk(...p),state+' '+p);
   }
 });
@@ -254,4 +254,20 @@ test('TZ4b camera keeps neighbouring façades, scaffolds and fire effects',async
   stations.find(st=>st.def.k==='lan').build=1;
   for(const id of ['tarang','dab','lan'])assert.ok(visible().includes(id),id);
   assert.deepEqual(layout.visibleStations(stations,null),stations);
+});
+
+test('Zone 4: the 15 bare patches the owner opened are walkable, connected and still have solid poles',async()=>{
+  const g=await setup();
+  const spots=[[1540,952],[1600,1030],[2010,1268],[1815,1330],[1975,1385],[1830,1468],[2040,1470],[2324,1440],
+    [2270,1570],[2080,1650],[1570,1650],[1788,1648],[3248,1438],[3584,1618],[3388,540]];
+  spots.forEach(([x,y],i)=>{
+    assert.ok(canWalk(x,y),`patch ${i+1}`);
+    const path=findPath(1918,1716,x,y);
+    assert.ok(path?.length,`path to patch ${i+1}`);
+    assert.ok(Math.hypot(path.at(-1)[0]-x,path.at(-1)[1]-y)<12,`path ends in patch ${i+1}`);
+  });
+  const {z4Layout}=await import('../src/z4-poles.js?v=z4-poles');
+  const near=z4Layout().poles.filter(p=>[[1539,946],[1966,1264],[1989,1479],[2294,1556]].some(([x,y])=>Math.hypot(p.x-x,p.y-y)<2));
+  assert.equal(near.length,4);
+  for(const p of near)assert.equal(canWalk(p.x,p.y-1),false,`pole ${p.i}`);
 });

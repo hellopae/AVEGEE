@@ -11,11 +11,12 @@
 /* FB6-EV8/EV21: รูปยืนเต็มตัว (512x512) → ขยายให้หน้าใหญ่เท่ารูปครึ่งตัว ขาอยู่หลังกล่อง */
 .tk-fig.whole{height:72vh;aspect-ratio:1;bottom:-22vh}
 .tk-npc.whole{right:-13vh}
-.tk-npc.whole.high{bottom:-8vh;right:-18vh}   /* อาวุธสูงกว่าหัว: ยกขึ้นให้หน้าพ้นกล่อง */
+.tk-npc.whole.high{bottom:-8vh;right:-18vh}
+.tk-hero.whole{left:-13vh}.tk-hero.whole.high{bottom:-8vh;left:-18vh}   /* FB8-T2: two others talking - one of them stands on the left */   /* อาวุธสูงกว่าหัว: ยกขึ้นให้หน้าพ้นกล่อง */
 /* TK3b: กลับด้านรูปที่หันผิดฝั่ง (talk-box.js ใส่ .flip) — ที่ <img> ไม่ใช่ .tk-fig เพราะ .tk-fig มีแอนิเมชันเลื่อนเข้า (transform) · filter หรี่ไม่กระทบ */
 .tk-fig.flip img{transform:scaleX(-1)}
 /* คนฟังหรี่ชัด · คนพูดสว่างเต็ม */
-.tk-stage[data-speaker="npc"] .tk-hero img,.tk-stage[data-speaker="hero"] .tk-npc img{filter:brightness(.45) saturate(.6)}
+.tk-stage[data-speaker="npc"] .tk-hero img,.tk-stage[data-speaker="hero"] .tk-npc img,.tk-stage[data-speaker="none"] .tk-fig img{filter:brightness(.45) saturate(.6)}
 /* ไม่มีรูปครึ่งตัว → รูปโปรไฟล์เดิมในกรอบมุมมนขอบทอง ขนาดเล็ก (ไม่ยืด) วางข้างกล่อง */
 .tk-fig.profile{height:clamp(92px,20vh,200px);aspect-ratio:1;bottom:var(--tk-bottom)}
 .tk-fig.profile img{object-fit:cover;object-position:top;border:2px solid var(--gold);border-radius:var(--radius-sm);
@@ -106,6 +107,7 @@
   .tk-fig.whole{height:min(46vh,86vw);bottom:calc(var(--tk-bottom) + var(--tk-box-min) - 12vh)}
   .tk-npc.whole{right:-14vw}
   .tk-npc.whole.high{bottom:calc(var(--tk-bottom) + var(--tk-box-min) - 8vh);right:-20vw}
+  .tk-hero.whole{left:-14vw}.tk-hero.whole.high{bottom:calc(var(--tk-bottom) + var(--tk-box-min) - 8vh);left:-20vw}
   .tk-arrow{width:24vw}
 }
 
