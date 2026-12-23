@@ -52,7 +52,12 @@ const prisonFires=[
   [1424,310],[1550,344],[1519,337],
 ];
 const candles=[[630,264],[1134,285]];
+// The left censer burns behind four narrow bronze openings.
+const dojoFires=[[1687,527],[107,475],[134,473],[145,469],[154,465]];
 const asiaSurvey={
+  canteen:[[0,610*1000/1024,222*535/576,15,10,'kitchen',1]],
+  dab:dojoFires.map(([x,y],i)=>[i,x*1000/1716,y*535/917,[21,8,7,4,4][i],
+    [20,7,9,7,6][i],i?'incense':'brazier',1]),
   ngiw:candles.map(([x,y],i)=>[i,x*1000/1716,y*535/917,5,6,177]),
   tarang:prisonFires.map(([x,y],i)=>{
     const cold=i<15;
@@ -63,6 +68,10 @@ const asiaSurvey={
     [3,787,329,27,25,'forge',1]],
 };
 const hearths={
+  canteen:{src:'img/rooms-wide/asia-canteen-hearths-v1.webp',w:1024,h:576,
+    tile:[96,80,58],centres:[[610,222]]},
+  dab:{src:'img/rooms-wide/asia-dab-hearths-v1.webp',w:1716,h:917,
+    tile:[96,80,58],centres:dojoFires},
   ngiw:{src:'img/rooms-wide/asia-ngiw-candles-v1.webp',w:1716,h:917,
     tile:[32,32,20],centres:candles},
   tarang:{src:'img/rooms-wide/asia-tarang-wisps-v1.webp',w:1715,h:917,
@@ -216,6 +225,7 @@ export function roomFlames(plan){
             if(!asia)ctx.restore();
             if(patches)patch(slot,1);
           }
+          else if(asia&&(key==='canteen'||(key==='dab'&&slot>0)))patch(slot,1);
           else if(h>=15){
             const rise=tick%1;
             ctx.globalAlpha=.84*Math.sin(Math.PI*rise);
