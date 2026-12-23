@@ -16,17 +16,16 @@ const read = path => readFileSync(new URL(path, root), 'utf8');
 const profile = (key, zone) => `img/${key === 'yama' ? 'hero-yama' : 'crew-' + key}-profile.webp`;
 
 // ---------------------------------------------------------------- registry
-test('TK1 files: every registered portrait exists as 640x960 RGBA webp, and only the unrevealed portrait stays unregistered', () => {
+test('TK1 files: every registered portrait exists as 640x960 RGBA webp, and nothing else is in the folder', () => {
   const onDisk = readdirSync(new URL('img/talk/', root)).filter(f => !f.startsWith('.')).sort();
-  const reserved = 'phantom404-cyberhell-normal';
-  assert.deepEqual(onDisk, [...TALK_PORTRAIT_FILES, reserved].map(n => n + '.webp').sort());
+  assert.deepEqual(onDisk, [...TALK_PORTRAIT_FILES].map(n => n + '.webp').sort());
   const allowed = new RegExp('^(?:' + [
     `(?:yama|nira|taan|boon|plerng|kan|dam|guard|worker|susanoo|merchant|boatman)-(?:${TALK_ZONES.join('|')})-(?:normal|surprised|worried)`,
     'thanthabodi-th-(?:normal|hurt)', '(?:tanthasura|yomathat|hanuman)-th-normal',
     '(?:zhaowen|liangang|akura|kuroha|wukong)-asia-normal',
     'yamaraja-th-normal', '(?:guanyin|ryujin|musashi)-asia-normal',
     '(?:home67|halvar|valdric|eirlin|severin|loki|jormungandr)-west-normal',
-    '(?:nexar|trojan9|lumen|archon|lupin|thor|lucifer)-cyberhell-normal',
+    '(?:nexar|trojan9|lumen|archon|lupin|thor|lucifer|phantom404)-cyberhell-normal',
     '(?:khunphaen|arunadet|kumanthong)-th-normal', 'orochi-asia-normal',
   ].join('|') + ')$');
   for (const name of TALK_PORTRAIT_FILES) {
@@ -71,7 +70,7 @@ test('TK1 registry: fallback order is requested mood -> normal -> zone th -> old
     assert.equal(talkPortrait('yama', z, 'surprised', {profile}).name, `yama-${z}-surprised`);
     assert.equal(talkPortrait('nira', z, 'worried', {profile}).name, `nira-${z}-worried`);
   }
-  assert.equal(TALK_PORTRAIT_FILES.size, 4 + 6 + 3 * 10 + 4 + 3 + 10 + 10 + 12, 'th 10 + 3 zones x (4 + 6) + 4 workers + Susanoo + merchant + boatman + 10 PT1 + 10 PT2 + 12 PT3 portraits');
+  assert.equal(TALK_PORTRAIT_FILES.size, 4 + 6 + 3 * 10 + 4 + 3 + 10 + 10 + 12 + 1, 'th 10 + 3 zones x (4 + 6) + 4 workers + Susanoo + merchant + boatman + 10 PT1 + 10 PT2 + 12 PT3 portraits + PHANTOM-404 (FB9-T4)');
   for (const k of ['taan', 'boon', 'plerng', 'kan', 'dam', 'guard']) assert.equal(talkPortrait(k, 'th', 'normal', {profile}).kind, 'half', k);
   assert.equal(talkPortrait('unknown', 'th', 'normal', {profile}).kind, 'profile', 'a key with no half-body still falls back to the profile');
 });

@@ -42,8 +42,16 @@ export function hiddenIssues(soul){
   return issues;
 }
 
+/** The file examiner's post carries another name in each zone (กานต์ / ซาโตริ / ซิบิล / ไซเฟอร์). */
+export const CLUE_HOLDER=Object.freeze({th:['กานต์','Kan'],asia:['ซาโตริ','Satori'],west:['ซิบิล','Sibyl'],cyberhell:['ไซเฟอร์','Cipher']});
+/** A clue line of the record under this zone's name - also for lines an older save wrote with the Zone 1 name. */
+export function clueText(text,zone='th'){
+  const [th,en]=CLUE_HOLDER[zone]||CLUE_HOLDER.th;
+  return String(text).replace(/^(🔮 )กานต์/,`$1${th}`).replace(/^(🔮 )Kan\b/,`$1${en}`);
+}
+
 /** Mutates only the single selected issue. The caller records/announces the returned line. */
-export function revealOneIssue(soul){
+export function revealOneIssue(soul,zone='th'){
   const issue=hiddenIssues(soul)[0];if(!issue)return null;
   let text;
   if(issue.kind==='deed'){
@@ -55,7 +63,7 @@ export function revealOneIssue(soul){
   }else{
     soul.secretSeen=true;text=`🔮 กานต์เปิดข้อเท็จจริงหนึ่งประเด็น — ${soul.secret}`;
   }
-  return {kind:'truth',text};
+  return {kind:'truth',text:clueText(text,zone)};
 }
 
 // Owner-reviewed Eastern cases explicitly use these testimony styles.

@@ -14,6 +14,8 @@ export const TALK_PORTRAIT_FILES = Object.freeze(new Set([
   'nexar-cyberhell-normal', 'trojan9-cyberhell-normal', 'lumen-cyberhell-normal', 'archon-cyberhell-normal',
   'lupin-cyberhell-normal', 'thor-cyberhell-normal', 'lucifer-cyberhell-normal', 'jormungandr-west-normal',
   'khunphaen-th-normal', 'arunadet-th-normal', 'orochi-asia-normal', 'kumanthong-th-normal',
+  // FB9-T4: PHANTOM-404 - a black shadow on screen until he is unmasked (talk-box.css)
+  'phantom404-cyberhell-normal',
   // FB8 PT2: story portraits
   'guanyin-asia-normal', 'yamaraja-th-normal', 'ryujin-asia-normal', 'musashi-asia-normal', 'home67-west-normal',
   'halvar-west-normal', 'valdric-west-normal', 'eirlin-west-normal', 'severin-west-normal', 'loki-west-normal',

@@ -54,11 +54,12 @@ test('T2d: no editor mark is left inside the script data', () => {
   assert.doesNotMatch(read('src/z3d-raw-old.js'), /\[เดิม/);
 });
 
-test("T2e (found on screen): Kan's clue is told by the zone's own officer, the record text unchanged", () => {
+// FB9-T4 (7b): the record line itself now carries the zone holder's name too (an old save's line is rewritten when shown)
+test("T2e (found on screen): Kan's clue is told by the zone's own officer, and the record text names the same officer", () => {
   const row = { text:'🔮 กานต์เปิดข้อเท็จจริงหนึ่งประเด็น — ส่งยาให้เด็ก' };
   for (const [zone, name] of [['th', 'กานต์'], ['asia', 'ซาโตริ'], ['west', 'ซิบิล'], ['cyberhell', 'ไซเฟอร์']]) {
     const [line] = testimonyScene([row], { who:'ดวงหนึ่ง' }, { zone, heroZone:zone, lang:'th' });
-    assert.equal(line.who, name); assert.equal(line.text, row.text);
+    assert.equal(line.who, name); assert.equal(line.text, row.text.replace('กานต์', name));
     assert.match(line.npc.url, new RegExp(`kan-${zone}-`));
   }
 });

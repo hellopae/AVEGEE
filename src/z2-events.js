@@ -121,7 +121,7 @@ const BASE_NOTICES = {
   'z2-kuroha-wait':{ title:'เทวดาผู้ตรวจรอท่านอยู่', text:'คุโรฮะ ผู้ตรวจแห่งวายุ รออยู่ที่ลานหน้าศาลเพื่อทดสอบท่าน เตรียมทีมให้พร้อมแล้วเดินไปคุยกับเขา', button:'รับทราบ', art:DEVA_INTRO },
   'z2-ape-arrive':{ title:'วิญญาณจากเขาฮวยก๊วย', text:'วิญญาณลิงเฒ่าจากเขาฮวยก๊วยมาถึงคิวพิจารณา ตามบัญชีระบุว่าต้องรับโทษ แต่รอยหมึกในแฟ้มดูไม่น่าไว้ใจ โปรดไต่สวนอย่างรอบคอบ', button:'เริ่มไต่สวน', art:A('soul-ape-elder-asia-profile') },
   'z2-ape-phantom':{ title:'พบรหัสผู้แก้ที่ไม่มีในทะเบียนอีกครั้ง', text:'นิราพบว่าแฟ้มฝูงลิงเขาฮวยก๊วยถูกแก้ด้วยรหัสเดียวกับแฟ้มนางสีดา คือ [PHANTOM-404] เพิ่มบันทึกลงสมุดแล้ว', button:'ดูบันทึก',
-    detail:'PHANTOM-404 (ครั้งที่ 2): ช่องวันตายในแฟ้มฝูงลิงเขาฮวยก๊วยถูกแก้ด้วยมือเดียวกับแฟ้มนางสีดา วิญญาณยังไม่ถึงกำหนด นิราแก้บัญชีคืนแล้วและจะตรวจแฟ้มอื่นต่อ', art:Z2_ART.apePhantom },
+    detail:'PHANTOM-404 (ครั้งที่ 2): ช่องวันตายในแฟ้มฝูงลิงเขาฮวยก๊วยถูกแก้ด้วยมือเดียวกับแฟ้มนางสีดา วิญญาณยังไม่ถึงกำหนด นิราแก้บัญชีคืนแล้วและจะตรวจแฟ้มอื่นต่อ', art:Z2_ART.apePhantom, talkPartner:'PHANTOM-404' },   // FB9-T4: a black shadow on the right until he is unmasked
   'z2-satori-arrive':{ title:'วิญญาณจากตระกูลของซาโตริ', text:'วิญญาณที่ถึงคิวคือบิดาของซาโตริ ขุนนางผู้ถูกกล่าวหาว่าโกงกินบ้านเมือง ซาโตริขอพบท่านก่อนเริ่มคดี', button:'ฟังซาโตริ', art:A('soul-satori-father-asia-profile') },
   // Rae N11-5 / N11-6: the window after Akura has fallen (leads to the dais) and the one after his sentence (he is back in the cave, can be talked to)
   'z2-akura-to-dais':{ title:'อากุระยอมเดินไปแท่น', text:'อากุระพ่ายแล้ว เขาไม่ขอให้ใครล่าม และเลือกเดินไปที่แท่นตัดสินด้วยตัวเอง', button:'ไปที่แท่น', art:'img/Asia/boss-frontier-asia.webp' },

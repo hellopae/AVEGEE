@@ -86,6 +86,7 @@ for (const [names, id, zone, portrait = id] of [
   [['อรุณเดช', 'Arunadet'], 'arunadet', 'th'],
   [['ยามาตะโนะโอโรจิ', 'Yamata no Orochi'], 'orochi', 'asia'],
   [['กุมารทอง', 'Kuman Thong'], 'kumanthong', 'th'],
+  [['PHANTOM-404', 'AI Scammer Robot'], 'phantom404', 'cyberhell'],   // shown as a black shadow until the unmasking (talk-box.css .phantom-veiled)
 ]) add(names, { id, zone, portrait });
 
 for (const [names, url, id] of [
@@ -95,7 +96,6 @@ for (const [names, url, id] of [
   [['บิดา'], Z2+'soul-satori-father-asia.webp', 'satori-father'],
   [['พระบิดา', 'The Father'], Z2+'soul-guanyin-father-asia.webp', 'guanyin-father'],
   [['ลิงเฒ่า'], Z2+'soul-ape-elder-asia.webp', 'ape-elder'],
-  [['PHANTOM-404', 'AI Scammer Robot'], Z4+'boss-phantom404-cyberhell.webp', 'phantom404'],
   [['ขอทาน', 'Beggar'], 'img/soul-deva-v2.webp', 'beggar'],   // the temple beggar of case 6: the soul's own drawing
   [['เงาเจ้าหนี้'], 'img/mob-q-debtor.webp', 'shadow-debtor'],
   [['เงาแค้น'], 'img/mob-q-collector.webp', 'shadow-grudge'],

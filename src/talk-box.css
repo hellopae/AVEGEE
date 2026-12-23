@@ -129,3 +129,26 @@
 /* FB8-T3 T2b: while an event talk scene is up, the map's HUD is put away (skip/back sat on the gear, the scene title on the coins). The small chat with
    somebody met on the map (TK2) is not a scene window and keeps its HUD. */
 body:has(dialog[open].story-talk,.story-talk #talk-stage) :is(#res,.hud-top-right,#coach,#town-map-panel,#quest-tracker,#enemy-pointers,#team-hud,.hud-bottom-left,.map-controls,#town-action,.fabs){visibility:hidden!important}
+
+/* FB9-T4 (owner 24 Dec): PHANTOM-404 is not unmasked yet - every picture of him is the same shape in solid black with a faint purple edge
+   (no screen, no cards, no eyes). ui.js sets the class; it goes for good with the unmasking scene. Canvas: the map stage draws him black too (talk-stage-view.js drawFigure veiled). */
+body.phantom-veiled img:is([src*="boss-phantom404"], [src*="phantom404-entry"], [src*="phantom404-cyberhell"]) {
+  filter: brightness(0) drop-shadow(0 0 2px rgba(178, 128, 240, .9)) drop-shadow(0 0 9px rgba(136, 78, 210, .55)) !important;
+}
+
+/* FB9-T4 (owner 24 Dec): the people of the scene stand in the picture behind the talk. */
+.tk-people { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+.tk-standee { position: absolute; width: 0; height: 0; }
+.tk-standee::before { content: ''; position: absolute; width: var(--tk-shadow, 60px); height: calc(var(--tk-shadow, 60px) * .28); left: calc(var(--tk-shadow, 60px) * -.5);
+  top: calc(var(--tk-shadow, 60px) * -.16); border-radius: 50%; background: rgba(10, 6, 14, .34); }
+.tk-standee img { position: absolute; max-width: none; animation: tk-breathe 4.4s ease-in-out infinite; }
+.tk-standee[data-speaking] img, [data-stage-speaking] { filter: brightness(1.18); }
+@keyframes tk-breathe { 50% { translate: 0 -1.5px; } }
+@media (prefers-reduced-motion: reduce) { .tk-standee img { animation: none; } }
+/* the interrogation court stays behind its own talk: Yama and the soul do not move, only the desk's buttons and papers step aside */
+dialog.trial-talking .trial-hud > :not(.cam-world) { visibility: hidden; }
+/* a talk inside a fight: the fight's own stage stays, its menus step aside */
+#dlg:has(> .story-battle-overlay.story-talk) .arena > :not(.cam-world), #dlg:has(> .story-battle-overlay.story-talk) > :not(.arena):not(.story-battle-overlay) { visibility: hidden; }
+#dlg:has(> .arena) > .story-battle-overlay.story-talk { background: rgba(10, 4, 6, .22); }
+/* a talk on the town map: the map's own buttons (inert while talking) do not sit on the people standing there */
+body.talk-staging #ov, body.talk-staging .scene-box .fabs { visibility: hidden; }

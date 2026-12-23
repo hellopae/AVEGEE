@@ -3,10 +3,13 @@
 // a whole spoken line. A stage direction written beside the name moves to the front of the line, because the plate carries the name only.
 import { actorOf, actorPortrait, figurePortrait, standingOf } from './talk-cast.js';
 import { speakerName } from './talk-box.js';
+import { CLUE_HOLDER, clueText } from './interrogation.js';
 
 const NARRATOR = /^(บรรยาย|Narration|Narrator)$/;
 const ROW = /^((?:\([^)\n]*\)\s*)*)([^:"“”(\n]{1,48}?)((?:\s*\([^)\n]*\))*)\s*:\s*([\s\S]*)$/;
 const QUOTED = /^["“]/;
+// a name that is also the code written in a ledger: it says something only when a quoted line follows ("PHANTOM-404 (ครั้งที่ 2): ช่องวันตาย..." is a record, nobody speaks)
+const CODE_NAMES = new Set(['PHANTOM-404']);
 // an editor's mark that was copied into a few script strings ("/* [เดิม] */"): a code comment, never said by anybody
 const EDIT_MARK = /\s*\/\*\s*\[เดิม[^\]]*\]\s*\*\//g;
 
@@ -29,7 +32,7 @@ export function parseRow(raw) {
   if (/^(จดหมาย|Letter)$/.test(name)) { name = `${name} ${after.trim()}`.trim(); after = ''; }   // a letter from someone: the bracket is part of the name
   const actor = actorOf(name);
   // an unknown label counts as a speaker only when a quoted line follows it ("หมายเหตุ: ..." stays narration)
-  if (!actor && !QUOTED.test(body.trim())) return { kind:'narr', text:row, raw:row };
+  if ((!actor || CODE_NAMES.has(name)) && !QUOTED.test(body.trim())) return { kind:'narr', text:row, raw:row };
   const direction = [before.trim(), after.trim()].filter(Boolean).join(' ');
   return { kind:'say', who:speakerName(name), actor, text:`${direction}${direction ? ' ' : ''}${unquote(body)}`, raw:row };
 }
@@ -67,7 +70,7 @@ export function stageLines(beats, ctx = {}) {
     if (side === 'left') left = b.actor?.id === 'yama' ? yama : picture(b.actor);
     else right = picture(b.actor);
     const who = b.actor?.id === 'yama' && b.who === 'yama' ? (ctx.lang === 'en' ? 'Yama' : 'ยามา') : b.who;
-    return { who, text:b.text, speaker:side === 'left' ? 'hero' : 'npc', hero:left, npc:right };
+    return { who, actor:b.actor?.id ?? '', text:b.text, speaker:side === 'left' ? 'hero' : 'npc', hero:left, npc:right };   // actor = who stands in the background (talk-stage.js)
   });
 }
 
@@ -120,14 +123,15 @@ export function noticeLines(id, notice, ctx = {}) {
   if (!notice || notice.openWeapons || notice.openKeepsakes || notice.openLamp) return null;
   const rows = [notice.text, notice.detail].filter(Boolean).join('\n');
   const person = /-profile(-f)?\.webp/.test(notice.art || '') ? standingOf(notice.art) : '';
-  if (!hasSpeech(parseScript(rows)) && !(/-arrive$/.test(id) && person)) return null;
-  return scriptLines(rows, { ...ctx, soul:person }, notice.title);
+  // `talkPartner` = the picture that keeps its place on the right although nobody speaks (FB9-T4: the code's owner, seen as a shadow until he is unmasked)
+  const partner = notice.talkPartner ? actorPortrait(actorOf(notice.talkPartner), ctx) : null;
+  if (!partner && !hasSpeech(parseScript(rows)) && !(/-arrive$/.test(id) && person)) return null;
+  return scriptLines(rows, { ...ctx, soul:person, ...(partner ? { partner } : {}) }, notice.title);
 }
 
 // EV4: a line of the interrogation record that is the spirit's own voice ("...", a confession after the roar / the ice jar) - the rest is a note.
 const SOUL_VOICE = /^(?:(?:⚖️|💢)\s*)?(?:\.\.\.)?["“]|^❄️[^“]*“/;
 const SPIRIT = Object.freeze({ id:'spirit', soul:true });
-const CLUE_TELLER = Object.freeze({ th:['กานต์', 'Kan'], asia:['ซาโตริ', 'Satori'], west:['ซิบิล', 'Sibyl'], cyberhell:['ไซเฟอร์', 'Cipher'] });
 
 /**
  * What just happened at the interrogation -> the talk scene, or null when it stays on the page only.
@@ -141,9 +145,9 @@ export function testimonyScene(added, soul, { lead = '', ...ctx } = {}) {
   const beats = (added || []).map(({ text }) => {
     const row = parseRow(text);
     if (row.kind === 'say' && row.actor) return row;
-    if (/^🔮 กานต์/.test(text)) {   // Kan's clue is told by the zone's own holder of that post (Satori, Sibyl, Cipher), under that name and picture
-      const [th, en] = CLUE_TELLER[ctx.zone] || CLUE_TELLER.th;
-      return { kind:'say', who:ctx.lang === 'en' ? en : th, actor:actorOf(th), text, raw:text };
+    if (/^🔮 (กานต์|ซาโตริ|ซิบิล|ไซเฟอร์)/.test(text)) {   // Kan's clue is told by the zone's own holder of that post (Satori, Sibyl, Cipher), under that name and picture
+      const [th, en] = CLUE_HOLDER[ctx.zone] || CLUE_HOLDER.th;
+      return { kind:'say', who:ctx.lang === 'en' ? en : th, actor:actorOf(th), text:clueText(text, ctx.zone), raw:text };
     }
     if (SOUL_VOICE.test(text)) return spirit(unquote(text));
     return { kind:'narr', text, raw:text };
