@@ -7,7 +7,7 @@ import {LEGACY_SAVE_KEY,validSlot,writeSaveSlot,readSaveSlot,clearSaveSlot,recor
 import {punishmentLevel,normalizePunishment,advancePunishments} from './punishment.js';
 import { CYBERHELL_LAYOUT } from './town-cyberhell-layout.js';
 import { SIGNAL_KEYS, RETURN_GUARD_EVENTS, signalStory, signalReady, signalRequirements, refreshSignalClose, finishSignalStory, migrateSignal } from './signal-arc.js';
-import { initializeQuests, unlockQuestPorts, advanceQuest, recordQuestVerdict, merchantAvailable, advanceMerchant, finishQuestFight } from './side-quests.js';
+import { initializeQuests, unlockQuestPorts, advanceQuest, recordQuestVerdict, merchantAvailable, advanceMerchant, finishQuestFight, SIDE_QUESTS } from './side-quests.js';
 import { QUEST_FIGHTS, questFightFoes } from './quest-fights.js';
 import { COMBAT_SKILLS, skillForActor, skillBelongsTo, skillUnlocked, skillEffect, grantProtection, absorbShield, attackBuff, teamCombo, applyCombo } from './combat-skills.js';
 import { partyCap, selectablePartyMax, scaleEncounter } from './party-balance.js';
@@ -47,7 +47,7 @@ import {foremanCourier,foremanPhase,foremanStarving,foremanHungerBeat,advanceFor
 import {canteenState,prepareCooks,stepCanteen,orderRice,cancelRice,feedActor,orderCanteenMeal,advanceCanteenDiner,foodAvailable,takeFood,restoreMeal} from './canteen.js';
 import {HISTORY_VERSION,syncHistory,noteBattleHistory,headId} from './history-unlock.js';
 import {initializeBossJustice,queueBossJustice,bossJusticeCase,bossJusticeActive,bossJusticePending,completeBossJusticeStory,advanceBossJustice,reconcileArenaDocket} from './boss-justice.js';
-import {PLERNG_WARRANT_FOOD,spiritTrait,lockSoulTrait,keeperRole,hiddenIssues,revealOneIssue,justiceCorrect,keeperWorkPlan,KAN_SUPPORT} from './interrogation.js';
+import {PLERNG_WARRANT_FOOD,spiritTrait,lockSoulTrait,keeperRole,hiddenIssues,revealOneIssue,CLUE_HOLDER,justiceCorrect,keeperWorkPlan,KAN_SUPPORT} from './interrogation.js';
 import {freeConstructionWorker,clearFinishedBuildJobs,normalizeWorkers,feedWorker,restWorkerAtTea,zoneWorkers,workerHireWhy,hireWorker,setWorkerMode,setWorkerServeTarget,dismissWorker,stepWorkers,advanceWorkers,workerSupervisionMultiplier,assignWorkerEscort,advanceWorkerEscort,releaseWorkerEscort,workerDiscs} from './workers.js';
 import {initializeBossGuides,bossGuideState,bossGuideWaiting,bossGuideFollowing,bossGuideDismissed,bossGuideCombatant,recordBossGuideWin,queueBossGuideStory,completeBossGuideStory} from './boss-guides.js';
 import {dungeonBackground} from './dungeon-art.js';
@@ -1524,12 +1524,12 @@ const API = {
   },
   kanRevealClue(soul) {
     if(this.kanClueWhy(soul))return null;
-    const c=this.crewOf('kan'),cost=this.kanClueCost(),line=revealOneIssue(soul);if(!line)return null;
+    const c=this.crewOf('kan'),cost=this.kanClueCost(),line=revealOneIssue(soul,this.zone);if(!line)return null;
     this.mp-=cost.mp;c.morale-=cost.morale;
     if(cost.insight)this.interrogationSupport.insights--;
     this.interrogationSupport.kanReadyAt[c.id||`${this.zone}:kan`]=Date.now()+KAN_SUPPORT.cooldownMs;
     (soul.said||=[]).push(line);
-    this.log(`กานต์เปิดข้อเท็จจริง 1 ประเด็น · ${cost.insight?'ใช้เบาะแสที่เตรียมไว้':`พลังเวท −${cost.mp}`} · กำลังใจกานต์ −${cost.morale} · พักพลัง 30 วินาที`,'act');
+    this.log(`${(CLUE_HOLDER[this.zone]||CLUE_HOLDER.th)[0]}เปิดข้อเท็จจริง 1 ประเด็น · ${cost.insight?'ใช้เบาะแสที่เตรียมไว้':`พลังเวท −${cost.mp}`} · กำลังใจกานต์ −${cost.morale} · พักพลัง 30 วินาที`,'act');
     this.save();this.onChange();return line;
   },
   keeperTrialInfo(soul,c,stationKey) {
@@ -1570,10 +1570,7 @@ const API = {
     if (this.closed.length > 12) this.closed.pop();
     if (verdict.right) this.log(`🌟 ${soul.who}ขึ้นสวรรค์ — ประตูสวรรค์เปิดรับจากแท่นพิพากษา · +${verdict.coin + GATE_ASCEND_REWARD} เบี้ยกรรม`, 'good');
     this.applyVerdict(verdict, soul, def.name);
-    if (!verdict.right) {   // the ordinary road's rule: the gate sends a soul that still carries karma back to the queue
-      soul.beaten = false; this.queue.push(soul);
-      this.log(`↩️ ${soul.who}ยังมีกรรม — ประตูสวรรค์ส่งกลับเข้าคิวให้ตัดสินใหม่`, 'bad');
-    }
+    if (!verdict.right) this.gateRefuses(soul);
     this.save(); this.onChange();
     return true;
   },
@@ -2072,6 +2069,15 @@ const API = {
     }
   },
 
+  /** A soul that still carries karma was sent to the gate of heaven. An ordinary soul comes back to be judged again. A story, quest or known soul
+   *  does not (owner, FB9-T4): his after-verdict scene has already played, so the case is closed as a wrong verdict with no reward. */
+  gateRefuses(soul) {
+    const once = !!soul.kin || SIDE_QUESTS.some(q => q.caseId === soul.case) || ['th', 'asia', 'west', 'cyberhell'].some(zone => isStoryCaseKey(zone, soul.case));
+    if (once) { this.log(`❌ ${soul.who}ยังมีกรรม — ประตูสวรรค์ไม่รับ คดีปิดเป็นคำตัดสินผิด`, 'bad'); return; }
+    soul.beaten = false; this.queue.push(soul);
+    this.log(`↩️ ${soul.who}ยังมีกรรม — ประตูสวรรค์ส่งกลับเข้าคิวให้ตัดสินใหม่`, 'bad');
+  },
+
   finish(st, slot) {
     const i = st.slots.indexOf(slot);
     if (i < 0) return;
@@ -2099,9 +2105,7 @@ const API = {
     this.log(`รายงานทีม #${soul.id} · ${report.keeperName} · ${benefits.join(' · ')||'คุมงานได้ตามปกติ'}`,'act');
     let toPrison = null;
     if (st.def.heaven && !r.right) {
-      soul.beaten = false;
-      this.queue.push(soul);
-      this.log(`↩️ ${soul.who}ยังมีกรรม — ประตูสวรรค์ส่งกลับเข้าคิวให้ตัดสินใหม่`, 'bad');
+      this.gateRefuses(soul);
     } else if (st.def.heaven) {
       this.sentences.push({ soul, verdict:r, intensity:slot.intensity,
         stage:'gate', checked:false, zone:this.zone, rewardEligible:!!r.right,

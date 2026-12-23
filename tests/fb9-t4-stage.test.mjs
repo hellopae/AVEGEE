@@ -1,0 +1,143 @@
+// FB9-T4 (owner 24 Dec): in every talk scene the people who speak also stand in the picture behind it.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+
+globalThis.Image = class {};
+globalThis.document = { documentElement:{} };
+const root = new URL('../', import.meta.url);
+const { createGame } = await import('../src/game.js');
+const { storyOf } = await import('../src/story.js');
+const { storySteps, noticeLines } = await import('../src/talk-script.js');
+const { NOTICES } = await import('../src/z1-events.js');
+const { STAGE_ACTORS, STAGE_SCENES, NO_STAGE_ART, sceneRule, stageCast, figureFor, partnerOf, openStage, talkStage, closeStage, stagePlaces } = await import('../src/talk-stage.js');
+const { layoutTownStage, townStage } = await import('../src/talk-stage-town.js');
+const { cloudPose, CLOUD, figureUrl, roadPeople, stageAim } = await import('../src/talk-stage-view.js');
+const { daisFloorAt } = await import('../src/town-dais-geometry.js');
+const { TOWN_DAIS } = await import('../src/town-layout.js?v=k1d');
+
+const ZONES = ['th', 'asia', 'west', 'cyberhell'];
+const sources = readdirSync(new URL('src/', root)).filter(f => f.endsWith('.js')).map(f => readFileSync(new URL('src/' + f, root), 'utf8')).join('\n');
+const KEYS = new Set([...sources.matchAll(/['"`]([a-z][a-zA-Z0-9]*(?:-[a-zA-Z0-9]+)*)['"`]/g)].map(m => m[1]));
+function everyScene(zone) {
+  const ctx = { zone, heroZone:zone, lang:'th' }, out = [];
+  for (const id of KEYS) {
+    let story; try { story = storyOf(id); } catch { continue; }
+    const lines = story?.pages && storySteps(story, ctx);
+    if (lines) out.push({ id, lines, partner:'' });
+  }
+  for (const [id, notice] of Object.entries(NOTICES)) {
+    const lines = noticeLines(id, notice, ctx);
+    if (lines) out.push({ id:`notice:${id}`, lines, partner:/-arrive$/.test(id) || id.startsWith('kin-') ? partnerOf(notice.art) : '' });
+  }
+  return out;
+}
+
+test('every talk scene in all four zones: each speaker stands, or is in the exception list', () => {
+  for (const zone of ZONES) {
+    const scenes = everyScene(zone);
+    assert.ok(scenes.length > 150, `${zone} walked ${scenes.length} scenes`);
+    for (const { id, lines, partner } of scenes) {
+      const cast = stageCast({ sceneId:id, lines, partner });
+      for (const line of lines) {
+        if (line.card || line.speaker === 'none' || !line.who && !line.actor || /^(?:จดหมาย|Letter)/.test(line.who)) continue;
+        assert.ok(line.actor, `${zone} ${id}: "${line.who}" has no actor id`);
+        const actor = sceneRule(id).disguise?.[line.actor] || line.actor;
+        assert.ok(actor === 'yama' || cast.ids.includes(actor) || cast.absent.includes(actor) || actor in NO_STAGE_ART, `${zone} ${id}: ${actor} is nowhere`);
+      }
+      for (const missing of cast.missing) assert.ok(missing in NO_STAGE_ART, `${zone} ${id}: ${missing} has no drawing and is not listed`);
+      for (const actor of cast.ids) {
+        const figure = figureFor(actor, { zone, soulArt:'img/soul-deva-v2.webp' });
+        assert.ok(figure, `${zone} ${id}: ${actor}`);
+        if (figure.url) assert.ok(existsSync(new URL(figure.url, root)), `${figure.url} (${actor})`);
+      }
+    }
+  }
+});
+
+test('every drawing in the actor table is a file in the game, never a half portrait', () => {
+  for (const [id, spec] of Object.entries(STAGE_ACTORS)) {
+    if (spec.crew) continue;
+    assert.ok(!spec.url.startsWith('img/talk/'), id);
+    assert.ok(existsSync(new URL(spec.url, root)), `${id}: ${spec.url}`);
+  }
+  for (const zone of ZONES) for (const key of ['nira', 'taan', 'plerng', 'kan', 'boon', 'dam', 'guard']) {
+    const url = figureUrl(figureFor(key === 'nira' ? key : `${key}-${zone}`, { zone })).split('?')[0];
+    assert.ok(existsSync(new URL(url, root)), url);
+  }
+});
+
+test('on the dais of every zone: on the floor, nobody on top of anybody, facing Yama, and the game is not touched', () => {
+  for (const zone of ZONES) {
+    const g = createGame(); g.zone = zone;
+    const state = () => JSON.stringify([g.player.x, g.player.y, g.player.tx, g.crew, g.guard, g.queue, g.afterlifeWalks, g.storyQueue]);
+    const before = state();
+    const stage = { place:'dais', absent:[], ids:['wukong', `kan-${zone}`, `taan-${zone}`, 'soul', `dam-${zone}`], soulArt:'img/soul-deva-v2.webp' };
+    const town = layoutTownStage(g, stage, () => true);
+    assert.deepEqual(town.people.map(p => p.id), [...stage.ids, 'nira'], 'Nira stands with him even without a line');
+    const all = [{ id:'yama', ...town.hero }, ...town.people];
+    for (const p of all) assert.ok(daisFloorAt(p.x, p.y, zone, TOWN_DAIS), `${zone}: ${p.id} at ${p.x|0},${p.y|0} is not on the floor`);
+    for (const a of all) for (const b of all) if (a !== b) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > 14, `${zone}: ${a.id} on ${b.id}`);
+    for (const p of town.people) assert.equal(p.face, p.x >= town.hero.x ? 'L' : 'R', p.id);
+    assert.equal(state(), before, `${zone}: display only`);
+  }
+});
+
+test('the person on stage is not drawn twice, and everything comes back when the window goes (skip, Esc, closing)', () => {
+  const g = createGame(); g.zone = 'asia';
+  let open = true;
+  openStage({ sceneId:'x', where:'map', lines:[{ who:'คุโร', speaker:'npc', actor:'taan-asia' }, { who:'โกคุ', speaker:'npc', actor:'guard-asia' }], alive:() => open });
+  const on = townStage(g, () => true);
+  for (const key of ['taan', 'guard', 'nira']) assert.equal(on.hides(key), true, key);
+  assert.equal(on.hides('kan'), false);
+  open = false;
+  assert.equal(talkStage(), null);
+  assert.equal(townStage(g, () => true), null);
+  closeStage();
+});
+
+test('people the story keeps away stay away; the ferryman and the two faces of Lupin', () => {
+  const lines = [{ who:'x', speaker:'npc', actor:'kuroha' }, { who:'จดหมาย', speaker:'npc', actor:'nira' }, { who:'', speaker:'npc', actor:'guard-th' }];
+  assert.deepEqual(stageCast({ sceneId:'deva-asia', lines }).absent, ['kuroha']);
+  assert.deepEqual(stageCast({ sceneId:'deva-asia', lines }).ids, ['guard-th'], 'a letter is not a person; a voice-only page still is');
+  assert.deepEqual(stageCast({ sceneId:'boatman-verse-asia', lines:[] }), { ids:['boatman'], absent:[], missing:[], place:'harbor' });
+  assert.deepEqual(stageCast({ sceneId:'notice:z2-ape-phantom', lines:[], partner:'phantom404' }).ids, []);
+  assert.deepEqual(stageCast({ sceneId:'z4-lupin-catch', lines:[{ who:'x', speaker:'npc', actor:'worker' }] }).ids, ['lupin-worker']);
+  assert.equal(STAGE_SCENES['z4-reveal'].unmasks, 'phantom404');
+});
+
+test('road and court add only who the picture does not draw, without sharing a spot', () => {
+  const stage = { ids:['nira', `kan-th`, 'cerberus'] };
+  const people = roadPeople(stage, id => figureFor(id, { zone:'th' }), id => id === 'nira');
+  assert.deepEqual(people.map(p => p.id), ['kan-th', 'cerberus']);
+  assert.notDeepEqual([people[0].dx, people[0].dy], [people[1].dx, people[1].dy]);
+});
+
+test('the camera frames the whole group above the talk box, at every checked screen size', () => {
+  for (const [width, height] of [[1440, 900], [1792, 1008], [1280, 720], [390, 844]]) {
+    const view = { width, height }, box = { top:height * .68 };
+    const figures = [{ left:0, right:width * .17, top:height * .5, bottom:height }, { left:width * .83, right:width, top:height * .5, bottom:height }];
+    const group = { x0:1790, y0:930, x1:1940, y1:990 }, scale = { x:1.4, y:1.4 };
+    const aim = stageAim({ group, scale, view, box, figures, maxZoom:3 });
+    const screen = (x, y) => [(x - aim.x) * scale.x * aim.z + width / 2, (y - aim.y) * scale.y * aim.z + height / 2];
+    const [left, top] = screen(group.x0, group.y0), [right, bottom] = screen(group.x1, group.y1);
+    assert.ok(left >= 0 && right <= width && top >= 0 && bottom <= box.top, `${width}x${height}: ${[left, top, right, bottom].map(Math.round)}`);
+  }
+});
+
+test('SA4 Guanyin: half of Yama above the floor, a slow drift of a few pixels, still under reduced motion, down on arrival and up on leaving', () => {
+  const heroPx = 100, at = t => cloudPose({ t, age:5000, heroPx, screenScale:2 });
+  const lifts = [0, 500, 1000, 1500, 2000, 3000].map(t => at(t).lift);
+  assert.ok(lifts.every(l => Math.abs(l - 50) <= CLOUD.drift / 2 + 1e-9));
+  assert.equal(CLOUD.period, 4000);
+  assert.deepEqual(cloudPose({ t:1000, age:0, heroPx, reduced:true }), { lift:50, alpha:1 });
+  assert.ok(cloudPose({ t:0, age:0, heroPx }).alpha === 0 && cloudPose({ t:0, age:0, heroPx }).lift > 100);
+  const leaving = cloudPose({ t:0, leaving:CLOUD.leaveMs, heroPx });
+  assert.ok(leaving.alpha === 0 && leaving.lift > 100);
+  assert.equal(figureFor('guanyin').url, 'img/z2-events/char-guanyin-cloud-asia.webp');
+});
+
+test('places: an unwalkable slot slides to free floor', () => {
+  const places = stagePlaces({ ids:['wukong', 'nira'], hero:{ x:0, y:0 }, canStand:x => x < 30 });
+  assert.ok(places.every(p => p.id === 'nira' || p.x < 30));
+});

@@ -70,14 +70,18 @@ test('PT3: aliases resolve to the same home portrait and face inward on either s
   }
 });
 
-test('PT3: the PHANTOM-404 file stays outside portrait lookup and both existing speaker routes', () => {
+// FB9-T4 (owner 24 Dec): the portrait is wired in now - and every picture of him is veiled black until the unmasking scene
+test('PT3: the PHANTOM-404 portrait is used by both speaker names and veiled until the unmasking', () => {
   for (const zone of TALK_ZONES) {
-    assert.equal(talkPortrait('phantom404', zone), null);
     for (const who of ['PHANTOM-404', 'AI Scammer Robot']) {
       const [line] = scriptLines(who + ': "…"', { zone });
-      assert.equal(line.npc.url, 'img/z4-events/boss-phantom404-cyberhell.webp');
+      assert.equal(line.npc.url, 'img/talk/phantom404-cyberhell-normal.webp');
     }
   }
+  const css = readFileSync(new URL('../src/talk-box.css', import.meta.url), 'utf8');
+  const rule = css.match(/body\.phantom-veiled img:is\(([^)]*)\)\s*{([^}]*)}/);
+  for (const piece of ['boss-phantom404', 'phantom404-entry', 'phantom404-cyberhell']) assert.ok(rule[1].includes(piece), piece);
+  assert.match(rule[2], /brightness\(0\)/);
 });
 
 test('PT3: actual localized scenes keep the worker disguise, then show Patch, Archon and Nexar', () => {

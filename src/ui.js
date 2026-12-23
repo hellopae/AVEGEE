@@ -96,6 +96,8 @@ import { INTERACTION_REACH, ROOM_EXIT_REACH, nearestInteraction, mapInteractions
 import { daisFoeSpot } from './npc-stand.js';
 import { talkTargets, findTalkTarget, talkDistance, pickTalk, TALK_REACH, TALK_DISMISS, TALK_MAX_LINES } from './talk.js';
 import { createTalkBox, newTalkSession, advanceSession, talkShouldClose, TALK_BOX_MS } from './talk-box.js';   // TK1
+import { openStage, talkStage, sceneRule, partnerOf, figureFor } from './talk-stage.js';   // FB9-T4: who stands behind a talk scene
+import { mountDomStage, stageAim, shownRect } from './talk-stage-view.js';
 import { talkPortrait, talkPortraitKey, soulTalkPortrait } from './talk-portraits.js';
 import { exitStep } from './exit-marker.js';
 import { commandWheel, bindCommandWheel, crewAbility as describeCrewAbility, crewCooldown, cooldownText } from './command-wheel.js';
@@ -141,9 +143,9 @@ import { makeFrontierWalk, removeSessionEnemy, frontierSceneLoad, standAtRoadMou
 import { t, getLang, setLang, onLangChange, applyI18n } from './i18n.js';
 import { pickText } from './boss-skills.js';   // BOSS-SKILLS   // ข้อ C ชุด 15 — ชั้นแปล TH/ENG
 import { ZONE_MAP, zoneMapRoute } from './zone-map.js';
-import { STORY, ABILITY_REWARDS, storyOf } from './story.js';
+import { STORY, ABILITY_REWARDS, storyOf, storyKeyOf } from './story.js';
 import { storySteps, scriptLines, noticeLines, parseScript, hasSpeech, testimonyScene } from './talk-script.js';
-import { standingOf } from './talk-cast.js';
+import { standingOf, actorOf } from './talk-cast.js';
 import { ALL_CASES } from './cases.js';
 import { applySoulPortrait } from './soul-portraits.js';
 import { SITA, NOTICES, BREACH_ART } from './z1-events.js';
@@ -334,6 +336,27 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mapCam.full&&!dlg.o
     setMapZoom(mapCam.level+(e.deltaY<0?1:-1));
   },{passive:false});
 }
+function talkAim(stage, box) {
+  const scene = talkStage('map');
+  if (!scene?.frame || scene.town?.zone !== g.zone) return null;
+  const view = stage.getBoundingClientRect(), bw = box.offsetWidth, bh = box.offsetHeight;
+  if (!view.width || !view.height || !bw || !bh) return null;
+  const local = r => r && { left:r.left - view.left, right:r.right - view.left, top:r.top - view.top, bottom:r.bottom - view.top };
+  const talkBox = local(document.querySelector('.tk-box')?.getBoundingClientRect());
+  const figures = [...document.querySelectorAll('.tk-fig.ready:not(.profile) img')].map(img => local(shownRect(img)));
+  if (!talkBox) return null;
+  // portraits change from line to line; the room only ever narrows during one scene, so the picture does not pump
+  const room = scene.room?.key === `${view.width}x${view.height}` ? scene.room : (scene.room = { key:`${view.width}x${view.height}`, box:talkBox, left:null, right:null });
+  room.box = talkBox.top < room.box.top ? talkBox : room.box;
+  for (const f of figures.filter(Boolean)) {
+    const side = (f.left + f.right) / 2 < view.width / 2 ? 'left' : 'right', old = room[side];
+    room[side] = old ? { left:Math.min(old.left, f.left), right:Math.max(old.right, f.right), top:Math.min(old.top, f.top), bottom:Math.max(old.bottom, f.bottom) } : f;
+  }
+  const aim = stageAim({ group:scene.frame, scale:{ x:bw / SCENE.w, y:bh / SCENE.h }, view:{ width:view.width, height:view.height }, box:room.box,
+    figures:[room.left, room.right], maxZoom:MAP_ZOOM_LEVELS.at(-1) * 1.45 });
+  if (aim) scene.screenScale = bw / SCENE.w * aim.z;
+  return aim;
+}
 function updateMapCamera(now, movementMs) {
   if (cameraZone !== g.zone) {
     cameraZone = g.zone; MAP_ZOOM_LEVELS = townZoomLevels(g.zone);
@@ -347,9 +370,11 @@ function updateMapCamera(now, movementMs) {
   const dt = Math.max(0, Math.min(250, now - mapCam.at)); mapCam.at = now;
   const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const target = sailing ? MAP_ZOOM_LEVELS.at(-1) * 1.35 : mapCam.full ? 1 : MAP_ZOOM_LEVELS[mapCam.level];
+  // FB9-T4: while a talk scene stands on the map, the camera frames everybody in it above the talk box and clear of the two portraits
+  const aim = sailing || typeof talkAim !== 'function' ? null : talkAim(stage, box), zoom = aim ? aim.z : target;
   const blend = !mapCam.init || reduced ? 1 : 1 - Math.exp(-dt / 130);
   mapCam.init = true;
-  mapCam.z += (target - mapCam.z) * blend;
+  mapCam.z += (zoom - mapCam.z) * blend;
   // ซูมออกเต็มที่แล้ว (1×) กล้องกลับกลางภาพ · ซูมเข้า = ตามยมบาท
   const court=bossJusticeCase(g),escortView=court&&['escort','punishment','return','sentenceScene'].includes(court.phase)?bossJusticeActors(g).find(a=>a.id==='justice-boss'):null;
   // Z1-EVENTS fixup (case 15): while the elder brother walks in from the lower border gate the camera follows HIM, not Yama
@@ -357,14 +382,14 @@ function updateMapCamera(now, movementMs) {
   // POINTERS: pressing an arrow glances at that enemy for POINTER.peekMs, then the camera glides back to Yama (same exponential follow as every other focus)
   const peek = mapCam.peek && now < mapCam.peek.until ? mapCam.peek : (mapCam.peek = null);
   const focus=g.mapTravel?.focus||peek||escortView||brotherView||g.player;
-  const follow = target > 1;
-  const wantX = follow ? focus.x : SCENE.w / 2, wantY = follow ? focus.y : SCENE.h / 2;
+  const follow = zoom > 1;
+  const wantX = aim ? aim.x : follow ? focus.x : SCENE.w / 2, wantY = aim ? aim.y : follow ? focus.y : SCENE.h / 2;
   // PF4: on a stalled frame follow the player on the movement clock. Keep zoom,
   // scripted travel and camera peeks on their own clock.
   const pan = follow && focus === g.player && !g.paused && dt > movementMs && blend < 1
     ? 1 - Math.exp(-movementMs / 130) : blend;
   mapCam.x += (wantX - mapCam.x) * pan; mapCam.y += (wantY - mapCam.y) * pan;
-  if (Math.abs(mapCam.z - 1) < 0.002 && target === 1) mapCam.z = 1;
+  if (Math.abs(mapCam.z - 1) < 0.002 && zoom === 1) mapCam.z = 1;
   const cw = stage.clientWidth, ch = stage.clientHeight, bw = box.offsetWidth, bh = box.offsetHeight;
   if (!cw || !ch || !bw || !bh) return;
   // fractional offsets (not offsetLeft/Top, which round) so canvas pixels line up with the DOM overlay
@@ -563,6 +588,7 @@ function frame(now) {
   const coveredTown = dlg.open && (!!g.battle || dlg.matches('.town-interior,.dungeon-dialog,.frontier-map-dialog'));
   if (!g.assetsLoading && (!g.pendingZone || g.mapTravel?.committed) && (!coveredTown || !townViewFrozen)) {
     perfMonitor?.stage('simulation');
+    syncStageChrome();
     updateMapCamera(now, dt);
     render(ctx, g, now, hover, sel, mapCam.view);
     if (perfMonitor && mapDrawnAt === now) perfMonitor.drawn();
@@ -2840,6 +2866,7 @@ function openDlg(cls = '') {
   dlgGen++;
   if (dlg.open) dlg.close();
   dlg.className = cls;
+  syncStageChrome();
   try { dlg.showModal(); return true; }
   catch (e) { console.error('[อเวจี] เปิดกล่องไม่ได้', e); return false; }
 }
@@ -3315,12 +3342,11 @@ function openTrial(initialError = '', archivedFile = null) {
     if (!lines) return;
     testimonyEnd();
     const wrap = document.createElement('div'); wrap.className = 'trial-talk';
-    wrap.style.backgroundImage = `url('${artUrl('BG-Turn-Base', 'webp')}')`;
     dlg.classList.add('story-talk', 'trial-talking'); dlg.append(wrap);
     dlg.querySelector('.trial-hud')?.setAttribute('inert', '');
     testimony = { wrap, view:null };
     dlg.addEventListener('cancel', testimonyEsc);
-    testimony.view = renderStoryTalk(wrap, lines, { onEnd:testimonyEnd, onSkip:testimonyEnd });
+    testimony.view = renderStoryTalk(wrap, lines, { onEnd:testimonyEnd, onSkip:testimonyEnd, scene:{ sceneId:'testimony', soulArt:trialSoulImage(s) } });
   };
   const testimonyNext = (from, lead) => queueMicrotask(() => testimonyPlay(from, lead));   // once this press has finished repainting
   const testimonyLater = (ms, from) => {   // after the effect on the spirit has been seen
@@ -4191,7 +4217,8 @@ function openChallenge(onReturn) {
   if (!CHALLENGE_TALK_NEEDS_GUIDE[zone] || g.bossGuideFollowing()) lines.push({ name, text:t(`challenge.${zone}.talk`) });
   lines.push({ name, text:t(`challenge.${zone}.invite`) });
   void showBattlePlace();
-  const say = openTalkScene({ who:name, npc:{ kind:'half', whole:true, url:storyFoeArt(`boss-frontier-${zone}`), face:BOSS_TALK_FACE[zone] }, cls:'challenge-scene' });
+  const say = openTalkScene({ who:name, npc:{ kind:'half', whole:true, url:storyFoeArt(`boss-frontier-${zone}`), face:BOSS_TALK_FACE[zone] }, cls:'challenge-scene',
+    actor:CHALLENGE_TALKER[zone], cast:(followUp ? lines.map(line => line.name).filter(other => other !== name) : []) });
   if (followUp) g.kinFollowUpSeen();
   const answers = [
     { label:t('challenge.later'), act:() => dlg.close() },
@@ -4204,10 +4231,12 @@ function openChallenge(onReturn) {
   paint(0);
   dlg.addEventListener('close', back);
 }
+const CHALLENGE_TALKER = Object.freeze({ th:'tanthasura', asia:'akura', west:'valdric', cyberhell:'trojan' });
+const NOTICE_TALKER = Object.freeze({ [GATE.arriveNotice]:'guard-asia', [CERBERUS.arriveNotice]:'cerberus' });   // their plates carry a title, not a name
 /** FB6-EV21 (owner 23 Dec): meeting a gate keeper is the same talk scene over the live map (notices that carry `talk`). */
 function openNoticeTalk(id, n) {
   void showBattlePlace();
-  const say = openTalkScene({ who:n.title, npc:n.talk.portrait ? talkPortrait(n.talk.portrait, g.zone, 'normal', { profile:talkProfile }) : { kind:'half', whole:true, ...n.talk }, cls:'notice-scene' });
+  const say = openTalkScene({ who:n.title, npc:n.talk.portrait ? talkPortrait(n.talk.portrait, g.zone, 'normal', { profile:talkProfile }) : { kind:'half', whole:true, ...n.talk }, cls:'notice-scene', actor:NOTICE_TALKER[id] || '' });
   say({ text:n.text, choices:[{ label:n.button, gold:true, attr:'data-notice-ok', act:() => { g.ackNotice(id); dlg.close(); setTimeout(() => g.onChange(), 0); } }] });
   onDlgClose(() => { if (g.notices.includes(id)) g.ackNotice(id); });
 }
@@ -4230,7 +4259,7 @@ function openKinAfter(k) {
         act:() => { rec.choice = i; g.payKinReward(k); g.kinChoiceMade?.(k, rec.choice); g.save(); paint(); } }));
     dlg.replaceChildren(); openDlg('story-talk notice-scene kin-after');
     renderStoryTalk(dlg, scriptLines(rows.join('\n'), talkContext({ soul }), pickL(row.notice.title, row.notice.en?.title)),
-      { actions, extraHtml:chosen && row.reward ? `<p class="hint">${esc(g.kinRewardText(k, en))}</p>` : '' });
+      { scene:{ sceneId:`notice:kin-after-${k}`, soulArt:soul, partner:'soul' }, actions, extraHtml:chosen && row.reward ? `<p class="hint">${esc(g.kinRewardText(k, en))}</p>` : '' });
   };
   paint();
   onDlgClose(() => { if (rec.choice != null && g.notices.includes(nid)) g.ackNotice(nid); });
@@ -4275,7 +4304,9 @@ function openStoryNotice(id) {
       g.ackNotice(id); dlg.close(); setTimeout(() => g.onChange(), 0);
     };
     dlg.replaceChildren(); openDlg('story-talk notice-scene');
-    renderStoryTalk(dlg, said, { actions:[{ label:n.detail ? t('common.close') : n.button, gold:true, attr:'data-notice-ok', act:done }] });
+    const person = /-profile(-f)?\.webp/.test(n.art || '') ? standingOf(n.art) : '';
+    const partner = /-arrive$/.test(id) || id.startsWith('kin-') ? partnerOf(n.art) : '';
+    renderStoryTalk(dlg, said, { scene:{ sceneId:`notice:${id}`, soulArt:person, partner }, actions:[{ label:n.detail ? t('common.close') : n.button, gold:true, attr:'data-notice-ok', act:done }] });
     onDlgClose(() => { if (g.notices.includes(id)) g.ackNotice(id); });
     return;
   }
@@ -4383,9 +4414,11 @@ function openYomathatPier() {
 }
 /** FB6-T1 (EV0/EV1): a window that is really a conversation is the big talk scene over the map - Yama left, the other one right, a name plate, the choices inside the box.
  *  Returns `say({ text, choices:[{label, act, gold, disabled, attr}], extraHtml })`, which paints (or repaints) the same scene. */
-function openTalkScene({ who, npc, cls = '' }) {
+function openTalkScene({ who, npc, cls = '', actor = '', sceneId = `talk:${cls}`, cast = [] }) {
   closeTalk(); pauseForDlg();
   dlg.replaceChildren(); openDlg(`story-talk ${cls}`.trim());
+  // FB9-T4: `actor` / `cast` = who stands in the picture behind (the name on the plate is not always a person's name)
+  const stage = stageScene(dlg, [{ who, actor:actor || actorOf(who)?.id || '', speaker:'npc' }, ...cast.map(name => ({ who:name, actor:actorOf(name)?.id || '', speaker:'npc' }))], { sceneId });
   let onNext = null;
   const box = createTalkBox({ host:dlg, onTap() { if (!box.finish()) onNext?.(); } });
   const gen = dlgGen, gone = () => {
@@ -4395,6 +4428,7 @@ function openTalkScene({ who, npc, cls = '' }) {
   dlg.addEventListener('close', gone);
   return ({ text, choices = [], extraHtml = '', name = who, next = null }) => {
     onNext = next?.act || null;
+    stage.speak(actorOf(name)?.id || actor || actorOf(who)?.id);
     box.show({
       who:name, text, nextLabel:next?.label, speaker:'npc', hero:talkPortrait('yama', battleHeroStyle(), 'normal', { profile:talkProfile }), npc, extraHtml,
       actionsHtml:choices.map((c, i) => `<button type="button" data-talk-choice="${i}"${c.gold ? ' class="gold"' : ''}${c.disabled ? ' disabled' : ''} ${c.attr || ''}>${esc(c.label)}</button>`).join(''),
@@ -4412,6 +4446,7 @@ function showPierTalk(lines, en) {
   openDlg('story-talk');
   const lang = en ? 'en' : 'th';
   let index = 0, waiting = false;
+  const stage = typeof stageScene === 'function' ? stageScene(dlg, [{ who:'ยมทัต', actor:'yomathat', speaker:'npc' }], { sceneId:'boss-guide-th-praise' }) : { speak() {} };
   const box = createTalkBox({ host:dlg, onTap() {
     if (box.finish()) return;
     if (index + 1 < lines.length) { index++; paint(); }
@@ -4419,6 +4454,7 @@ function showPierTalk(lines, en) {
   } });
   const paint = () => {
     const [who, quote] = lines[index].split(': ');
+    stage.speak(typeof actorOf === 'function' && actorOf(who)?.id || 'yomathat');
     const choose = !waiting && index === lines.length - 1;
     box.show({
       who, text:quote.slice(1,-1), speaker:who === (en ? 'Yama' : 'ยามา') ? 'hero' : 'npc',
@@ -5735,7 +5771,7 @@ function openBattle(after) {
       const key = b.storyInterlude;
       storyActive = true;
       const overlay = document.createElement('div');
-      overlay.className = 'story-battle-overlay'; dlg.replaceChildren(overlay);
+      overlay.className = 'story-battle-overlay'; (dlg.append || dlg.replaceChildren).call(dlg, overlay);   // FB9-T4: the fight stays where it is behind the talk
       // FB8-T2: a talk scene inside a fight stands on the fight's own ground
       if (typeof battleBackground === 'function') {
         const bg = battleBackground(g.zone, b, g.player, g.zoneTravel?.active?.route);
@@ -5753,7 +5789,7 @@ function openBattle(after) {
           if (g.battle !== b || !storyCharge) return;
           storyCharge = false; storyActive = true; b.commandBusy = false;
           phase = null; dash = null; fxNow = null;
-          dlg.replaceChildren(overlay);
+          (dlg.append || dlg.replaceChildren).call(dlg, overlay);
           resume();
         };
         void runDash({ key:'you', targetImage:foeImg(b.selectedFoeId), action:'flameCharge',
@@ -7262,7 +7298,7 @@ function openBorderTeam(atGate=false) {
 }
 
 /** FB6-T1 (EV1): ลุงแจว always speaks in the talk scene - at the harbour and at his house on the border. */
-const ferrymanScene = cls => openTalkScene({ who:BOATMAN.name[getLang()==='en'?'en':'th'], npc:talkPortrait('boatman', g.zone, 'normal', { profile:() => BOAT_ART.portrait }), cls });
+const ferrymanScene = cls => openTalkScene({ who:BOATMAN.name[getLang()==='en'?'en':'th'], npc:talkPortrait('boatman', g.zone, 'normal', { profile:() => BOAT_ART.portrait }), cls, actor:'boatman', sceneId:'boatman-first' });
 function openBorderBoatman() {
   const en=getLang()==='en', label=o=>o[en?'en':'th'];
   const say=ferrymanScene('harbour-talk');
@@ -7437,7 +7473,7 @@ function sailTo(to) {
   go();
 }
 /** FB6-T1 (EV0): the caretaker of the zone being left (กานต์ / ซาโตริ / ซิบิล / ไซเฟอร์ - the same worker, renamed per branch) in the talk scene. */
-const kanScene = () => ({ who:crewName(CREW.find(c => c.k === 'kan'), g.zone), npc:talkPortrait('kan', g.zone, 'normal', { profile:talkProfile }) });
+const kanScene = () => ({ who:crewName(CREW.find(c => c.k === 'kan'), g.zone), npc:talkPortrait('kan', g.zone, 'normal', { profile:talkProfile }), actor:`kan-${g.zone}` });
 function startBorderExpedition(to) {
  // FB7 GU3: the caretaker speaks at the gate Yama walked down to, so the gate court stays behind the talk - never the town (a finished road must not show through either).
  if(typeof showBattlePlace==='function')void showBattlePlace({gate:true});
@@ -7493,6 +7529,7 @@ async function startMapJourney(to,mode='boat') {
  const askHandoff=()=>{
   const scene=kanScene();panel.hidden=true;panel.style.display='none';blocker.classList.add('story-talk');   // same box height as in the windows
   handoff=createTalkBox({host:blocker,onTap(){handoff?.finish();}});
+  stageScene(blocker,[{who:scene.who,actor:scene.actor,speaker:'npc'}],{sceneId:'travel-handoff'}).speak(scene.actor);
   handoff.show({who:scene.who,npc:scene.npc,hero:talkPortrait('yama',battleHeroStyle(),'normal',{profile:talkProfile}),speaker:'npc',text:t('travel.handoff'),
    actionsHtml:`<button type="button" class="gold" data-talk-choice data-border-go>${esc(t('travel.setOut'))}</button><button type="button" data-talk-choice data-border-stay>${esc(t('travel.notYet'))}</button>`});
   handoff.el.querySelector('.tk-next').hidden=true;
@@ -9539,13 +9576,48 @@ function showBossJusticeMapStatus() {
   return true;
 }
 
+// FB9-T4 (owner 24 Dec): whoever talks in a scene also stands in the picture behind it. Which picture that is, is read off the screen here;
+// talk-stage.js keeps the one scene that is up, and it ends by itself when its window does (Skip, Esc, a new window, the overlay removed).
+function phantomUnmasked() { return !!g?.storySeen?.['z4-reveal'] || g?.zoneEvents?.cyberhell?.cyberSala === 'cleared'; }
+function syncStageChrome() {
+  const body = globalThis.document?.body;
+  if (!body?.classList) return;
+  const stage = talkStage();
+  body.classList.toggle('phantom-veiled', !phantomUnmasked() && sceneRule(stage?.sceneId).unmasks !== 'phantom404');
+  body.classList.toggle('talk-staging', stage?.where === 'map');
+}
+function stageScene(host, lines, { sceneId = '', soulArt = '', partner = '' } = {}) {
+  const dialog = host.closest?.('dialog'), gen = dlgGen;
+  const where = host.classList?.contains('trial-talk') ? 'court'
+    : host.classList?.contains('story-battle-overlay') && dlg.querySelector?.('.arena .cam-world') ? 'arena' : battlePlace ? 'road' : 'map';
+  const soulId = soulArt ? g.queue?.find(s => trialSoulImage(s) === soulArt)?.id ?? null : null;
+  const handle = openStage({ sceneId, lines, where, zone:g.zone, soulArt, partner, soulId,
+    veiled:!phantomUnmasked() && sceneRule(sceneId).unmasks !== 'phantom404',
+    alive:() => host.isConnected !== false && (!dialog || dialog.open && gen === dlgGen) });
+  let picture = null;
+  const api = {
+    stage:handle.stage,
+    speak(actor) { handle.speak(actor); picture?.speak(handle.stage.speaker); },
+    // the court / the battle stage: the DOM picture gets the missing people (called again after the scene's own markup is rebuilt)
+    mountPicture() {
+      if (where !== 'court' && where !== 'arena') return;
+      const behind = where === 'court' ? dlg.querySelector('.trial-hud .cam-stage-box') : dlg.querySelector('.arena .cam-world');
+      picture = mountDomStage(host, behind, handle.stage, where, id => figureFor(id, { zone:g.zone, soulArt }));
+      picture?.speak(handle.stage.speaker);
+    },
+  };
+  syncStageChrome();
+  return api;
+}
+
 // The one player of a talk scene (FB8-T2): stories, notices, the questions after a verdict and other conversations all end up here as `lines`
 // (src/talk-script.js). Same modal lifecycle as a comic - map conversations expire or close on movement, these do not.
 /** lines: [{ who, text, speaker:'hero'|'npc'|'none', hero, npc, title }] or { card } for a painting.
  *  opts: actions [{ label, act, gold, attr }] on the last line instead of "next" · extraHtml under the last line (rewards) · onEnd / onSkip ·
  *  card(line, nav) draws a painting · between(from, to, move, drop) may take the screen between two lines (battle interlude) · mode('talk'|'card'). */
-function renderStoryTalk(root, lines, { actions = [], extraHtml = '', onEnd = () => root.close(), onSkip = null, card = null, between = null, mode = () => {} } = {}) {
+function renderStoryTalk(root, lines, { actions = [], extraHtml = '', onEnd = () => root.close(), onSkip = null, card = null, between = null, mode = () => {}, scene = {} } = {}) {
   closeTalk();
+  const stage = typeof stageScene === 'function' ? stageScene(root, lines, scene) : { speak() {}, mountPicture() {} };
   const en = getLang() === 'en';
   let index = 0, box = null, back = null, head = null;
   const drop = () => { box?.destroy(); box = null; };
@@ -9575,6 +9647,7 @@ function renderStoryTalk(root, lines, { actions = [], extraHtml = '', onEnd = ()
     } });
     back.onclick = backward;
     root.querySelector('[data-story-skip]').onclick = skip;
+    stage.mountPicture();
   };
   const paint = () => {
     const line = lines[index], last = index === lines.length - 1;
@@ -9583,6 +9656,7 @@ function renderStoryTalk(root, lines, { actions = [], extraHtml = '', onEnd = ()
     back.disabled = index === 0;
     if (head) { head.textContent = line.title || ''; head.hidden = !line.title; }
     const choose = last && actions.length > 0;
+    stage.speak(line.speaker === 'none' ? '' : line.actor);
     box.show({
       who:line.who, text:line.text, speaker:line.speaker, hero:line.hero, npc:line.npc,
       nextLabel:t(last ? 'talk.close' : 'talk.next'), extraHtml:last ? extraHtml : '',
@@ -9608,7 +9682,7 @@ function renderStoryTalk(root, lines, { actions = [], extraHtml = '', onEnd = ()
 /** FB8-T2: a window that is really a conversation (pier, quest, guide ...): its rows go through the same converter, its buttons act on the last line. */
 function talkWindow(rows, { title = '', actions = [], extraHtml = '', soul = '', cls = '' } = {}) {
   pauseForDlg(); dlg.replaceChildren(); openDlg(`story-talk ${cls}`.trim());
-  return renderStoryTalk(dlg, scriptLines(rows.join('\n'), talkContext({ soul }), title), { actions, extraHtml });
+  return renderStoryTalk(dlg, scriptLines(rows.join('\n'), talkContext({ soul }), title), { actions, extraHtml, scene:{ sceneId:`window:${cls}`, soulArt:soul, partner:soul ? 'soul' : '' } });
 }
 /** The same for a window with a painting: the picture first, then the talk. false = nobody speaks in it. */
 function paintedTalk(story, { actions, extraHtml, cls = '' } = {}) {
@@ -9633,7 +9707,7 @@ function playStoryTalk(root, story, onDone, intermission = null, { actions = [],
   const hosts = new Set([root, root.closest?.('dialog')].filter(Boolean));
   if (typeof keepRoadBehind === 'function') keepRoadBehind();
   talk = renderStoryTalk(root, steps, {
-    onEnd:finish, actions, extraHtml,
+    onEnd:finish, actions, extraHtml, scene:{ sceneId:storyKeyOf(story) },
     mode:kind => { root.className = kind === 'card' ? base : own ? 'story-talk' : `${base} story-talk`.trim(); },
     card:(line, nav) => {
       const page = story.pages[line.card.index];

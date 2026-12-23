@@ -43,7 +43,8 @@ test('GT: the right soul goes up and is paid', () => {
   assert.equal(g.queue.includes(soul), false);
 });
 
-test('GT: the wrong soul is a wrong verdict - no reward, karma, back in the queue, and it can still be judged', () => {
+// FB9-T4 (owner, T3 follow-up): the after-verdict scene has already played, so a story / quest / known soul never comes back to be judged again
+test('GT: the wrong soul is a wrong verdict - no reward, karma, the case is closed and does not come back', () => {
   for (const def of stories.filter(c => !isPure(c))) {
     const { g, soul } = court(def);
     const coin = g.coin, up = g.ascended, karma = g.karma, judged = g.casesDone;
@@ -53,9 +54,36 @@ test('GT: the wrong soul is a wrong verdict - no reward, karma, back in the queu
     assert.ok(g.karma > karma, def.k + ' karma');
     assert.equal(g.casesDone, judged + 1, def.k);
     assert.equal(g.closed[0].verdict.right, false, def.k);
-    assert.equal(g.queue.filter(s => s === soul).length, 1, def.k + ' is back in the queue once');
-    assert.ok(!g.over, def.k);
-    g.stations = [{ def:STATIONS.find(d => d.k === 'krata'), slots:[], crewK:null, intensity:3, build:0, buildWait:false, repair:0, repairWait:false, arrivalElapsed:0, fire:0, speedLv:0, capLv:0, fuelLv:0, mgCd:0 }];
-    assert.ok(g.trialWarrant(soul, {}).dests.some(x => x.def.k === 'krata'), def.k + ' can be sent to a punishment station');
+    assert.equal(g.queue.includes(soul), false, def.k + ' is not back in the queue');
+    assert.equal(g.sendToHeavenUnbuilt(soul.id), false, def.k + ' cannot be judged twice');
+    const scenes = [...g.storyQueue.map(p => p.key), ...g.notices];
+    assert.equal(new Set(scenes).size, scenes.length, def.k + ' queues each scene once');
   }
+});
+
+// the built gate: the warrant is judged when issued, the soul only walks there - the same rule when the walk ends
+function arrive(def, extra) {
+  const { g, soul } = court(def, extra);
+  const st = { def:STATIONS.find(d => d.k === 'sawan'), slots:[], crewK:null, intensity:1, build:0, buildWait:false, repair:0, repairWait:false, arrivalElapsed:0, fire:0, speedLv:0, capLv:0, fuelLv:0, mgCd:0 };
+  const slot = { soul, intensity:1, progress:1, need:1, work:null, verdict:g.judge(st, { soul, intensity:1 }) };
+  g.queue.splice(g.queue.indexOf(soul), 1); st.slots.push(slot); g.stations = [st];
+  const coin = g.coin;
+  g.finish(st, slot);
+  return { g, soul, gained:g.coin - coin };
+}
+
+test('GT: the built gate - story, quest and known souls do not come back, an ordinary soul still does', () => {
+  for (const def of stories.filter(c => !isPure(c))) {
+    const { g, soul, gained } = arrive(def);
+    assert.equal(g.queue.includes(soul), false, def.k);
+    assert.equal(gained, 0, def.k + ' pays nothing');
+    assert.equal(g.closed[0].soul, soul, def.k);
+    assert.equal(g.closed[0].verdict.right, false, def.k);
+    assert.equal(g.sentences.some(x => x.soul === soul), false, def.k + ' waits for no gate check');
+  }
+  const plain = ALL_CASES.find(c => !stories.includes(c) && !isPure(c));
+  const ordinary = arrive(plain);
+  assert.equal(ordinary.g.queue.filter(s => s === ordinary.soul).length, 1, 'an ordinary soul is back in the queue');
+  const relative = arrive(plain, { kin:plain.k });
+  assert.equal(relative.g.queue.includes(relative.soul), false, 'a relative is not');
 });

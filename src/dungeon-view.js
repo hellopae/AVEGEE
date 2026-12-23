@@ -28,6 +28,8 @@ import { workerHeading } from './workers.js';
 import { CHASE, newChase, stepChase, chaseAlerted, chaseInReach } from './dungeon-chase.js?v=l5';
 import {teamHudHtml,travelHeroHtml} from './team-hud.js';
 import {t} from './i18n.js';
+import { talkStage, figureFor } from './talk-stage.js';   // FB9-T4: whoever talks over the road stands on it
+import { drawFigure, roadPeople } from './talk-stage-view.js';
 import {gpuLossEpoch} from './gpu-budget.js';
 
 // M2 R1: trails, checkpoint vertices, pads and boss caves are rows of ROUTE_GEOMETRY (route-geometry.js); a route whose row is
@@ -692,8 +694,13 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     if(challengeStandeeShown()&&(camp||!BREACH_ART.caveInterior[g.zone])){actors.push({p:camp?.position||captainCave?.position||dungeonGuideAnchor(g),kind:'challenge'});}
     if(merchantShown())actors.push({p:merchantSpot,kind:'merchant'});
     if(bossGuideFollowing(g))actors.push({p:guidePosition,kind:'guide',following:true});
+    const staged=talkStage('road');   // FB9-T4: display only - the speakers the road does not already draw, beside Yama
+    if(staged){
+      const already=id=>id==='nira'||(id==='yomathat'&&(bossGuideWaiting(g)||bossGuideFollowing(g)))||(challengeStandeeShown()&&['tanthasura','akura','valdric','trojan'].includes(id))||(id==='merchant'&&merchantShown())||(id==='boatman'&&!!boatman);
+      for(const person of roadPeople(staged,id=>figureFor(id,{zone:g.zone,soulArt:staged.soulArt}),already))actors.push({p:[hero[0],hero[1]+person.dy*.001],kind:'talk',person,speaking:staged.speaker===person.id,veiled:person.id==='phantom404'&&!!staged.veiled});
+    }
     const animationTime=reduced.matches?0:t;
-    light?.begin(cam,viewport,hero,actors,animationTime);
+    light?.begin(cam,viewport,hero,actors.filter(a=>a.kind!=='talk'),animationTime);
     if(scenery){
       for(const piece of visibleScenery(scenery,actors,mapRect,viewport)){
         actors.push({p:[0,piece.depth],kind:'scenery',piece,isForeground:true});
@@ -707,6 +714,11 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
       if(a.kind==='scenery'){drawSceneryPiece(ctx,a.piece,mapRect,viewport,hero,sceneryFx);return;}
       if(a.kind==='foreground'){drawRouteForeground(ctx,image,a.foreground,mapRect);return;}
       const p=screenPoint(a.p);
+      if(a.kind==='talk'){
+        const unit=frontierActorHeight('yama',cam.scale,routeId),{fig,dx,dy,face}=a.person;
+        drawFigure(ctx,fig,p[0]+dx*unit,p[1]+dy*unit,unit*.95,{t:reduced.matches?0:t,speaking:a.speaking,face,breathe:!reduced.matches,veiled:a.veiled});
+        return;
+      }
       if(a.kind==='tree'){
         const im=treeImages[a.tree.kind];
         drawFrontierTree(ctx,a.tree,{x:p[0],y:p[1],height:w.h*cam.scale,image:im,anchor:im?.frontierAnchor});
@@ -761,7 +773,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     if(masks&&scenery){
       let slot=0;
       for(const a of actors){
-        if(a.isForeground||a.overlay&&!masks.clipOutline)continue;
+        if(a.isForeground||a.kind==='talk'||a.overlay&&!masks.clipOutline)continue;
         const h=frontierActorHeight(a.kind,cam.scale,routeId)*(a.enemy?.boss?1.75:1.15);
         a.clipped=masks.clip(a.p,h,c=>paintDepthItem(c,a),mapRect,!!layers,slot++,viewport,
           a.overlay?'outline':a.kind,scenery,sceneryFx);
@@ -785,6 +797,10 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
             still:a.foreground,variant:source,paint:ctx=>paintActor(ctx,a)};
         }
         const p=screenPoint(a.p),h=frontierActorHeight(a.kind,cam.scale,routeId);
+        if(a.kind==='talk'){
+          const unit=frontierActorHeight('yama',cam.scale,routeId);
+          return {bounds:frontierSpriteBounds(p[0]+a.person.dx*unit,p[1]+a.person.dy*unit,unit*a.person.fig.unit*1.6),paint:ctx=>paintActor(ctx,a)};
+        }
         if(a.kind==='tree'){
           const im=treeImages[a.tree.kind];
           const size=w.h*cam.scale*.052*(a.tree.big?1.4:1);

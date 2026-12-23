@@ -8,6 +8,7 @@ import { SINS, STATIONS, INTENSITY_NAME, CREW, REMORSE, crewName } from './data.
 import { gateKarma } from './h4-location-ui.js';
 import { remorseOf } from './remorse.js';
 import { meritNotCountedShown } from './merit-count.js';
+import { clueText } from './interrogation.js';
 
 export const DIAG_ROOMS = Object.freeze({ tarang: 'prison', sawan: 'gate' });
 
@@ -48,7 +49,7 @@ export function diagnosisModel(g, subject) {
   const merits = meritsShown.map(m => ({ t: m.t, v: m.v, fake: !!m.fake, exposed: !!m.exposed, notCounted: meritNotCountedShown(m, closed) }));   // FB3-EV9/MN2: "(ไม่นับ)" once found out
 
   const lastSaid = [...(soul.said || [])].reverse().find(x => x && (closed ? ['confess', 'truth'].includes(x.kind) : x.kind));
-  const said = lastSaid?.text || '';
+  const said = clueText(lastSaid?.text || '', g?.zone);   // an old save's clue line may still carry the Zone 1 name
 
   // ---- คำตัดสินที่ให้ไป ----
   const v = entry?.verdict;
