@@ -78,6 +78,7 @@ def play(pg, until, secs=90, clicks=True):
         assert not (s['page'] or '').startswith('PREP'), f'a halfway page showed: {s}'
         if s['loading']: continue
         note(pg, s)
+        if s['page'] and s['page'] != 'ROAD' and pg.evaluate(PAGE)['page'] != s['page']: continue    # it changed while being written down: read it before touching it
         if until(s): return s
         if s['battle'] and not s['battle'].endswith(('win', 'lose')):
             WAVES.add((s['event'], s['wave']))

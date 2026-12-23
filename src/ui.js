@@ -116,7 +116,7 @@ import { SINS, STATIONS, CREW, BAL, POWERS, SCENE, SPOTS, QUEUE_LINE,
          GUARD, guardName, guardTitle, LEVELS, MOB, TUTOR, ORDER_TIERS, KARMA_TIERS, ITEMS,
          KARMA_RELIEF, BATTLE, ZONES, ZONE_EVENTS, TARANG, FX_OF, ROOMS, ROOM_DEFAULT,
          ORDER_WARN, crewName, FRONTIER, returnsToFrontier, MERCHANT, BOON_SHOP, UPGRADES, INTENSITY_NAME,
-         CREW_HELP_LV, authorityOf, WEAPONS, BOSS_ULTIMATE, BOSS_NAMES, BOSS_TALK_FACE, CHALLENGE_TALK_NEEDS_GUIDE, CHALLENGE_STAND, CHALLENGE_REST_WAVE, CREW_POWER, REMORSE_PASS, FINAL_EVENT } from './data.js';
+         CREW_HELP_LV, authorityOf, WEAPONS, BOSS_ULTIMATE, BOSS_NAMES, BOSS_NAMES_EN, BOSS_TALK_FACE, CHALLENGE_TALK_NEEDS_GUIDE, CHALLENGE_STAND, CHALLENGE_REST_WAVE, CREW_POWER, REMORSE_PASS, FINAL_EVENT } from './data.js';
 import { weaponEffectLines, battleWeaponHudHtml, weaponIconSrc, weaponCooldownState, baseSwordIconSrc, baseSwordAttack, weaponSpriteSrc } from './weapons.js?v=i1b';
 import { showBagUseAnimation } from './bag-use-animation.js?v=large-items';
 import { BAG_SECTIONS, PROFILE_SECTIONS, carriedItems, weaponBonusComparison, bindMenuTabs } from './menu-ui.js';
@@ -4117,7 +4117,7 @@ function openChallenge(onReturn) {
   };
   const zone = g.zone, ev = g.challengeEvent(zone);
   if (!ev || !g.challengeUnlocked(zone) || g.battle) return;
-  const name = BOSS_NAMES[zone].frontier, done = g.challengeDone(zone);
+  const name = getLang() === 'en' ? BOSS_NAMES_EN[zone] : BOSS_NAMES[zone].frontier, done = g.challengeDone(zone);
   const followUp = g.kinFollowUpLines();      // Z2-EVENTS (Rae 7.3): Akura's two extra lines after the chain-commander case, said once
   const lines = (followUp || []).map(row => {
     const [prefix, ...rest] = row.split(':');

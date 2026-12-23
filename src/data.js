@@ -1964,6 +1964,8 @@ export const CHALLENGE_BOSS_LEAVES = Object.freeze({ th:true });
 /** FB6-EV8: the captain's first line is said to the guide who walks with Yama (Tanthasura knows Yomathat) - without him it is left out. */
 export const CHALLENGE_TALK_NEEDS_GUIDE = Object.freeze({ th:true });
 /** FB6-EV8: which way each captain's drawing looks (viewer's left / right) - in the talk scene he stands on the right and must look left. */
+/** FB6: the name plate of the arena talk in English (BOSS_NAMES is Thai; these are the spellings the English battle lines already use) */
+export const BOSS_NAMES_EN = Object.freeze({ th:'Tanthasura', asia:'Akura', west:'Valdric', cyberhell:'Trojan-9' });
 export const BOSS_TALK_FACE = Object.freeze({ th:'L', asia:'L', west:'L', cyberhell:'R' });
 const challengeEvent = (zone, extra) => ({
   k:challengeKeyOf(zone), challenge:true, atCases:999, mode:'waves',

@@ -14,7 +14,7 @@ import { YOMATHAT } from '../src/z1-yomathat.js';
 import { speakerName } from '../src/talk-box.js';
 import { MERCHANT_STORIES } from '../src/e1-content.js';
 import { zoneIntroduction } from '../src/zone-introductions.js';
-import { BOSS_ULTIMATE } from '../src/data.js';
+import { BOSS_ULTIMATE, BOSS_NAMES, BOSS_NAMES_EN } from '../src/data.js';
 import { BOSS_ULTIMATE_VOICE, ESCORT_MOVE_VOICE } from '../src/boss-skills-data.js';
 import { t, setLang } from '../src/i18n.js';
 import { dungeonPoint } from '../src/dungeon-view.js';
@@ -199,4 +199,8 @@ test('the old-style ultimate cards and Yomathat\'s card have a recording that ex
   const ids = [...Object.values(BOSS_ULTIMATE).map(m => BOSS_ULTIMATE_VOICE[m.name]), ESCORT_MOVE_VOICE];
   assert.equal(ids.length, 5);
   for (const id of ids) for (const lang of ['th', 'en']) assert.ok(id && existsSync(`audio/voice/skill-${lang}-${id}.mp3`), `${lang} ${id}`);
+});
+
+test('every border boss has an English name for the talk plate', () => {
+  for (const zone of Object.keys(BOSS_NAMES)) assert.match(BOSS_NAMES_EN[zone] || '', /^[A-Za-z][A-Za-z0-9 -]+$/, zone);
 });
