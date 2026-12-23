@@ -55,7 +55,7 @@ import {themeBackground} from './theme-assets.js';
 import {dungeonAtCheckpoint,dungeonAtPatrol,dungeonAtExit,dungeonChaseReach,dungeonPoint,DUNGEON_PROGRESS,DUNGEON_TOTAL,dungeonRouteTotal,dungeonCheckpointProgress} from './dungeon-view.js?v=l5';
 import {retreatS} from './dungeon-chase.js?v=l5';
 import { routeBossCave, routeCaptainCave, captainCaveForZone, routeChallengeCamp, challengeCampForZone } from './route-geometry.js';
-import {initializeZoneTravel,openDungeonRoutes,beginDungeon,dungeonStatus,nextDungeonEncounter,resolveDungeonEncounter,leaveDungeon,activateHarbour,harbourDestinations,canTravelZone,finishZoneArrival,dungeonPatrols} from './zone-travel.js';
+import {initializeZoneTravel,openDungeonRoutes,beginDungeon,dungeonStatus,nextDungeonEncounter,resolveDungeonEncounter,leaveDungeon,restartDungeonAtMouth,activateHarbour,harbourDestinations,canTravelZone,finishZoneArrival,dungeonPatrols} from './zone-travel.js';
 import {foeFit} from './foe-turn-fit.js';
 import {ensureTurnQueue,activeCombatUnit,completeCombatTurn,combatTimeline,foeTurnsOf,foeHitScale,makeFoeBurn,burnTickDamage} from './battle-turns.js';
 import { CREW_HOME_STATION } from './crew-presence.js';
@@ -5827,6 +5827,7 @@ const API = {
     if(Math.hypot(this.player.x-FRONTIER.x,this.player.y-FRONTIER.y)>FRONTIER.reach||!beginDungeon(this,to))return false;
     this.player.path=null;this.save();this.onChange();return true;
   },
+  restartBorderDungeon() {if(!restartDungeonAtMouth(this))return false;this.save();return true;},
   startDungeonEncounter(checkpoint=null) {
     if (bossJusticeActive(this)) return null;
     const opts=checkpoint && typeof checkpoint==='object'?checkpoint:{};

@@ -7237,13 +7237,16 @@ function sailTo(to) {
 /** FB6-T1 (EV0): the caretaker of the zone being left (กานต์ / ซาโตริ / ซิบิล / ไซเฟอร์ - the same worker, renamed per branch) in the talk scene. */
 const kanScene = () => ({ who:crewName(CREW.find(c => c.k === 'kan'), g.zone), npc:talkPortrait('kan', g.zone, 'normal', { profile:talkProfile }) });
 function startBorderExpedition(to) {
- // FB6-T1 (EV32, and saves left behind by EV31): the route is walked and Yama already stands at its far gate - going forward again crosses, it does not put him back on the trail.
- if(dungeonStatus(g)?.ready&&dungeonAtExit(g)){arriveAtGate(to);return;}
  // FB7 GU3: the caretaker speaks at the gate Yama walked down to, so the gate court stays behind the talk - never the town (a finished road must not show through either).
  if(typeof showBattlePlace==='function')void showBattlePlace({gate:true});
  const say=openTalkScene(kanScene());
  let go=false;
- onDlgClose(()=>{if(go&&(dungeonStatus(g)||g.beginBorderDungeon(to)))openDungeon();else openFrontierWalk();});
+ // FB7 GU4: out of the gate the road starts at its mouth, even when a road is already under way (its progress is kept).
+ onDlgClose(()=>{
+  if(!go){openFrontierWalk();return;}
+  if(dungeonStatus(g))g.restartBorderDungeon();else if(!g.beginBorderDungeon(to)){openFrontierWalk();return;}
+  openDungeon();
+ });
  say({text:t('travel.handoff'),choices:[
    {label:t('travel.setOut'),gold:true,attr:'data-border-go',act:()=>{go=true;dlg.close();}},
    {label:t('travel.notYet'),attr:'data-border-stay',act:()=>dlg.close()},

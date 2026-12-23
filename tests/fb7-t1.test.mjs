@@ -130,3 +130,34 @@ test('GU3: the held backdrop asked for "gate" is the court even while a road is 
   assert.deepEqual(made, ['court']);
   assert.equal(el.className, 'battle-place');
 });
+
+// ---------- GU4 ----------
+const { DUNGEON_ROUTES, dungeonStatus, dungeonPatrols } = await import('../src/zone-travel.js');
+const { dungeonPoint, dungeonAtExit, dungeonAtStart } = await import('../src/dungeon-view.js');
+const { FRONTIER } = await import('../src/data.js');
+const quietGame = () => { const g = createGame(); g.save = () => true; g.onChange = () => {}; return g; };
+const atGate = g => Object.assign(g.player, { x:FRONTIER.x, y:FRONTIER.y, tx:FRONTIER.x, ty:FRONTIER.y, path:null });
+
+test('GU4: walking out of the gate again keeps what was won on the road and drops the spot left behind', () => {
+  const g = quietGame();
+  g.bossCleared.th = true; atGate(g);
+  assert.equal(g.beginBorderDungeon('asia'), true);
+  const a = g.zoneTravel.active, route = dungeonStatus(g).route, far = dungeonPoint(1, route.id);
+  Object.assign(a, { checkpoint:route.checkpoints.length, cleared:route.checkpoints.map(c => c.id), defeated:route.checkpoints.map(c => c.id),
+    patrolDefeated:[dungeonPatrols(route.id)[0].id], position:{ x:far[0], y:far[1] }, guidePosition:{ x:far[0], y:far[1] } });
+  assert.equal(dungeonAtExit(g), true);
+  const won = JSON.stringify([a.checkpoint, a.cleared, a.defeated, a.patrolDefeated]);
+  assert.equal(g.restartBorderDungeon(), true);
+  assert.equal(a.position, null); assert.equal(a.guidePosition, null);
+  assert.equal(dungeonAtExit(g), false);
+  assert.equal(JSON.stringify([a.checkpoint, a.cleared, a.defeated, a.patrolDefeated]), won);
+  assert.equal(dungeonStatus(g).ready, true, 'the far gate stays open');
+});
+test('GU4: "set out" opens the road at its mouth even when the road is finished and Yama was left at the far gate', () => {
+  const fresh = gateTalk();
+  fresh.view.choices[0].act();
+  assert.deepEqual(fresh.log.slice(2), ['begin:next', 'road']);
+  const old = gateTalk({ road:{ ready:true, route:{ to:'next' } }, atExit:true });
+  old.view.choices[0].act();
+  assert.deepEqual(old.log.slice(2), ['restart', 'road'], 'no jump straight into the next zone');
+});
