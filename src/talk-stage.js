@@ -64,12 +64,12 @@ export const STAGE_ACTORS = Object.freeze({
 });
 
 /** Speakers the game has no standing drawing of: the name plate speaks, nobody is placed (asset list in the report). */
-export const NO_STAGE_ART = Object.freeze({ thanthabodi:'ทัณฑบดี', zhaowen:'จ้าวเหวิน (ครึ่งตัว)' });
+export const NO_STAGE_ART = Object.freeze({ thanthabodi:'ทัณฑบดี' });
 
 const at = (place, ...keys) => Object.fromEntries(keys.map(k => [k, { place }]));
 /**
  * Per scene (story key, or 'notice:<id>'). place = where on the town map the scene happens when no road / court picture stands behind it
- * ('dais' default · 'harbor' · 'gate' = the border gate). absent = named in the scene but not physically there.
+ * ('dais' default · 'harbor' · 'gate' = the border gate). absent = named in the scene but not physically there · with = there without a line.
  */
 export const STAGE_SCENES = Object.freeze({
   ...at('harbor', 'boatman-first', 'boatman-ask', 'boatman-sing', 'boatman-verse-th', 'boatman-verse-asia', 'boss-guide-th-praise', 'boss-guide-th-welcome',
@@ -81,6 +81,8 @@ export const STAGE_SCENES = Object.freeze({
     'z2-akura-down', 'z3-valdric-down', 'z4-troj-pre', 'z4-troj-run', 'z4-wat-join', 'z1-guard-name', 'frontier-th-guard-joins', 'frontier-asia-boss-released',
     'frontier-west-boss-released', 'frontier-cyberhell-boss-released', 'frontier-asia-boss-punished', 'return-water-cave-open', 'return-water-cave-freed',
     'return-father-cave', 'z1-frontier12-father', 'z2-ryujin-open', 'z2-ryujin-win', 'z2-ryujin-lose', 'z34-arrive', 'z4-gate-silent'),
+  // the ferryman has just sung: he is the one Yama talks to although he has no line on the page
+  'boatman-verse-th':{ place:'harbor', with:['boatman'] }, 'boatman-verse-asia':{ place:'harbor', with:['boatman'] },
   'deva-asia':{ absent:['kuroha'] },                          // his words reach Yama before he has come down
   'notice:z1-tanthasura-back':{ absent:['tanthasura'] },      // Nira reports; he is back in his own arena
   'notice:z2-ape-phantom':{ absent:['phantom404'] },          // Nira found the code; its owner is not in the room
@@ -123,8 +125,10 @@ export function stageCast({ sceneId = '', lines = [], partner = '' } = {}) {
     else if (!STAGE_ACTORS[id] && !['soul', 'worker', 'spirit'].includes(id)) missing.push(id);
     else ids.push(id);
   };
-  for (const line of lines) if (!line.card && line.speaker !== 'none' && line.who && !LETTER.test(line.who)) take(line.actor);
+  // a voice-only page has no name plate (who = '') but still an actor
+  for (const line of lines) if (!line.card && line.speaker !== 'none' && (line.who || line.actor) && !LETTER.test(line.who || '')) take(line.actor);
   take(partner);
+  for (const other of rule.with || []) take(other);
   return { ids, absent, missing, place:rule.place || 'dais' };
 }
 
