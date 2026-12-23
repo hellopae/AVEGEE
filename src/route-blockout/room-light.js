@@ -81,6 +81,59 @@ const fixtures={
 };
 
 const mirrored=points=>points.flatMap(([x,...rest])=>[[x,...rest],[1000-x,...rest]]);
+const cyberhellFixtures={
+  sala:{dusk:.25,gain:.42,
+    lava:[[209,101,86],[792,101,86],[115,498,103],[888,498,103]],
+    ice:[[301,98,51],[699,98,51],[500,70,102],[378,263,58],[500,262,58],[622,263,58],
+      [377,447,71,466],[623,447,71,466],[178,474,48],[822,474,48]],
+    gate:[[122,120,40],[57,144,52],[943,144,52],[273,117,58],[727,117,58],[428,127,35],[572,127,35],
+      [245,205,79,261],[755,205,79,261],[689,328,51,356],[859,303,49,341],[35,317,63,387],[965,317,63,387]],
+    lamp:[[90,178,56,243],[481,142,52,220],[520,142,52,220],[752,296,64,338],[836,213,53,273],
+      [81,372,70,395],[425,455,48],[575,455,48],[119,263,53,308],[331,159,39],[667,159,39]]},
+  krata:{dusk:.3,gain:.27,
+    lava:[[56,195,112],[195,103,120],[283,85,120],[709,91,118],[834,117,105],[964,198,128],
+      [79,306,78],[925,309,92],[375,103,66],[624,103,66]],
+    fire:[[110,212,66,305],[890,212,66,305],[373,189,107,255],[500,189,108,255],[627,189,107,255],
+      [775,335,112,382],[425,52,63],[575,52,63]],
+    gate:[[153,171,77,277],[847,171,77,277],[387,262,41],[500,262,41],[613,262,41],
+      [70,312,45,339],[930,312,45,339],[82,446,44],[918,446,44],[213,457,46],[787,457,46],
+      [311,457,46],[689,457,46],[419,488,57],[581,488,57]],
+    lamp:[[330,229,64,256],[437,229,64,256],[563,229,64,256],[670,229,64,256]],
+    ice:[[141,113,69,212],[859,113,69,212],[155,246,52,276],[845,246,52,276],[46,361,53],[954,361,53]]},
+  tarang:{dusk:.23,gain:.36,
+    lava:[[62,142,116],[133,120,99],[875,124,99],[968,157,112],[117,498,112],[876,497,106]],
+    gate:[[115,204,61],[141,261,41],[300,211,39],[699,211,39],[970,239,63],[788,311,85],
+      [418,418,57],[582,418,57],[910,335,53]],
+    lamp:[[50,297,57,350],[85,338,54,385],[191,275,69,324],[269,259,58,300],[237,234,62,263],
+      [765,234,62,263],[744,324,36],[849,324,36],[292,446,51],[706,446,51]],
+    ice:[...[242,358,458,542,642,758].flatMap(x=>[[x,9,40],[x,92,45],[x,179,49,231]]),
+      [410,214,58,253],[500,214,58,253],[590,214,58,253],[96,297,59,351],[176,213,43,255],
+      [11,266,46],[923,265,53,309],[120,382,67,417],[879,391,67,417],[387,415,68,453],[613,415,68,453],
+      [408,508,58],[592,508,58],[933,352,46,396]]},
+  ngiw:{dusk:.22,gain:.38,
+    lava:[[51,176,111],[203,84,101],[300,152,72],[705,151,72],[834,113,112],[957,180,113],
+      [101,485,117],[187,519,89],[805,517,96],[941,481,108]],
+    fire:[[270,432,67,455],[731,432,67,455]],
+    gate:[[500,100,106],[390,182,65],[610,182,65],[136,235,45],[863,235,45],
+      [52,286,58,325],[950,286,58,325],[687,260,44,288],[818,254,46,280],
+      [757,268,67,315],[703,351,48,382],[880,351,48,382],[398,465,47],[605,465,47]],
+    ice:[[67,65,54],[216,45,39],[791,45,39],[857,72,55],[364,41,61],[663,41,61],
+      [187,212,45,241],[815,212,45,241],[444,160,54,215],[560,160,54,215],
+      [399,235,71],[500,235,71],[601,235,71],[49,363,62,398],[951,363,62,398],
+      [129,394,59,434],[871,394,59,434],[435,468,67],[568,468,67]]},
+  lokan:{dusk:.13,gain:.38,
+    lava:[[114,139,90],[188,172,77],[831,108,92],[896,148,64],[222,497,75],[785,495,75]],
+    gate:[[501,76,86],[317,129,50],[682,129,50],[192,388,42],[793,388,42]],
+    sky:[[259,184,112],[739,185,119],[411,213,82],[586,213,82],[91,352,89],[932,343,76],
+      [354,491,93],[647,491,93],[774,325,155]],
+    ice:[[252,110,62,201],[745,110,62,201],[401,175,94,241],[500,175,94,241],[599,175,94,241],
+      [100,213,57,255],[900,213,57,255],[199,209,43,242],[799,209,43,242],
+      [300,194,67,250],[694,194,67,250],[328,228,31],[667,228,31],
+      [58,254,68,294],[942,254,68,294],[694,315,34,331],[722,311,39,333],[758,305,48,335],
+      [799,300,56,337],[859,291,83,342],[48,392,81,433],[952,392,81,433],
+      [239,402,37],[761,402,37],[326,405,39],[674,405,39],[425,397,79,455],[575,397,79,455]]},
+};
+
 const westFixtures={
   sala:{dusk:.23,gain:.42,
     sky:[[106,52,157],[897,51,169],[501,49,102]],
@@ -267,14 +320,21 @@ const westRoomLight={...asiaRoomLight,
   colors:{...asiaRoomLight.colors,ice:'56,173,255',sky:'108,185,255',fire:'255,103,24'},
   strength:{...asiaRoomLight.strength,ice:.45,sky:.21,lamp:.39,fire:.62}};
 
+// Crystal lamps use the gate channel. Keep their violet spill local.
+const cyberhellRoomLight={...asiaRoomLight,
+  colors:{...asiaRoomLight.colors,ice:'17,158,255',sky:'75,160,255',fire:'255,90,12',
+    lamp:'255,119,36',gate:'166,45,255',lava:'255,36,9'},
+  strength:{...asiaRoomLight.strength,ice:.48,sky:.23,lamp:.44,gate:.53,lava:.59,fire:.72}};
+
 export function roomLighting({zone,key,width,height}) {
-  const asia=zone==='asia',west=zone==='west';
-  const {dusk,gain,lamp=[],fire=[],lava=[],ice=[],gate=[],sky=[],red=[]}=(west?westFixtures:asia?asiaFixtures:fixtures)[key];
+  const asia=zone==='asia',west=zone==='west',cyber=zone==='cyberhell';
+  const style=cyber?cyberhellRoomLight:west?westRoomLight:asia?asiaRoomLight:undefined;
+  const {dusk,gain,lamp=[],fire=[],lava=[],ice=[],gate=[],sky=[],red=[]}=(cyber?cyberhellFixtures:west?westFixtures:asia?asiaFixtures:fixtures)[key];
   const lights=Object.entries({lamp,fire,lava,ice,gate,sky,red}).flatMap(([kind,points])=>
     // Lanterns spill the same orange as the fires: a yellow veil turns the violet stone green and flattens the dark woodwork.
-    points.map(([x,y,r,base=y])=>({kind:!asia&&!west&&kind==='lamp'?'fire':kind,x,y,r,base,phase:(x*.179+y*.367)%(2*Math.PI)})));
+    points.map(([x,y,r,base=y])=>({kind:!style&&kind==='lamp'?'fire':kind,x,y,r,base,phase:(x*.179+y*.367)%(2*Math.PI)})));
   const local=lights.filter(f=>f.kind!=='lava'&&f.kind!=='sky');
-  const veil=(west?'rgba(4,14,49,':asia?'rgba(3,7,34,':'rgba(5,2,30,')+dusk+')';
+  const veil=(cyber?'rgba(7,4,37,':west?'rgba(4,14,49,':asia?'rgba(3,7,34,':'rgba(5,2,30,')+dusk+')';
   const surface=()=>{
     const tile=document.createElement('canvas');
     tile.width=Math.ceil(width/6);tile.height=Math.ceil(height/6);
@@ -303,7 +363,7 @@ export function roomLighting({zone,key,width,height}) {
   // The prison has over 50 fixtures. Reuse twelve small pairs of maps
   // (about 1.4 MiB), playing the light pulse in both directions to loop
   // smoothly. Hero openings still follow the current foot position.
-  const pulse=west||(asia&&key==='canteen')?new Map():null;
+  const pulse=cyber||west||(asia&&key==='canteen')?new Map():null;
   let shade,spill,staticShade,staticSpill,epoch,lastX,lastY,lastTime,lastExit;
   return {
     shadow(ctx,box,u,v,h){
@@ -330,7 +390,7 @@ export function roomLighting({zone,key,width,height}) {
           [staticShade,staticSpill]=pair;
         } else {
           if(pulse){staticShade=surface();staticSpill=surface();}
-          paintLightMaps(staticShade,staticSpill,{a:1,d:1,e:0,f:0},width,height,lights,null,0,now,veil,gain,west?westRoomLight:asia?asiaRoomLight:undefined);
+          paintLightMaps(staticShade,staticSpill,{a:1,d:1,e:0,f:0},width,height,lights,null,0,now,veil,gain,style);
           for(const c of [staticShade,staticSpill]){
             if(exit)clearMarker(c,exit.x*width,exit.y*height,(exit.reach??.1)*width,(exit.reach??.1)*height);
           }

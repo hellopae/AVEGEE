@@ -329,7 +329,8 @@ export function roomFrontTrees(bgSrc,def,plan) {
 export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true) {
   if(g.zone==='th'&&bgSrc===TH_CANTEEN_BG)workerCarryReady('th'); // decode the tray before the first serving
   const plan = roomBlockout(g.zone, def.k, bgSrc);
-  const bakedCuts = plan?.zone === 'asia' || plan?.zone === 'west';
+  const layered = plan?.zone === 'west' || plan?.zone === 'cyberhell';
+  const bakedCuts = plan?.zone === 'asia' || layered;
   const sharedCanteen = bakedCuts && def.k === 'canteen';
   const asiaMotion = sharedCanteen && plan.zone === 'asia' ? asiaCanteenMotion(plan) : null;
   if (sharedCanteen) room = {...room, ...(asiaMotion ? ASIA_CANTEEN_ROOM : WEST_CANTEEN_ROOM)};
@@ -380,7 +381,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
   const backdropCtx = backdrop?.getContext('2d');
   // Composite the two small light maps at their own resolution. The room
   // already scales its weather this way. Leave actors and labels above both.
-  const lightLayer = backdropCtx && lighting && (plan.zone === 'west' ||
+  const lightLayer = backdropCtx && lighting && (layered ||
     (plan.zone === 'asia' && ['dab','lan','krajok','sawan','tea','canteen'].includes(def.k))) ? document.createElement('canvas') : null;
   if (lightLayer) {
     lightLayer.width = Math.ceil(plan.width / 6);
@@ -898,6 +899,8 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
           // clouds below this transparent canvas. Reveal those exact pixels
           // through the silhouette, including when a maple is fading.
           const faded = fades?.parts(src,paint);
+          if (plan?.zone === 'cyberhell' && faded?.length)
+            flames?.fade(src,faded[0].opacity,px(heroX),U*HERO_H);
           const reveal = bakedCuts && backdropCtx;
           if (reveal) {
             const [top,bottom,left,right]=rows;
@@ -906,7 +909,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
             let hit=false;
             for(const [u,v,actorY] of silhouettes){
               // At equal depth the actor is queued after the fixture.
-              if((plan.zone==='west'||asiaMotion) && actorY>=depth)continue;
+              if((layered||asiaMotion) && actorY>=depth)continue;
               if(u+.065<left/sw || u-.065>right/sw || v+.05<top/sh || v-.22>bottom/sh)continue;
               if(!hit){ctx.save();ctx.beginPath();}
               ctx.rect(Math.floor(px(u-.065)),Math.floor(py(v-.22)),
@@ -953,7 +956,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       if (silhouettes && def.k === 'ngiw') silhouettes.push(room.crew,...room.souls);
       drawForeground = roomOccluder(foregroundSrc);
       // Past the last stair post the actor is in front of the parapet.
-      if (drawForeground && (plan?.frontDepth != null || plan?.zone === 'west')) {
+      if (drawForeground && (plan?.frontDepth != null || layered)) {
         acts.push({ y:plan.frontDepth ?? WEST_FRONT, fn:drawForeground });
         drawForeground = null;
       }
@@ -1097,7 +1100,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
           const spirit = (sx, sy, c = ctx) => drawSoul(c, sx, sy, U * SOUL_H,
             idleTime + sl.soul.id * 200, punishmentLevel(sl.intensity).color, sl.soul.sp || 7);
           if (bakedCuts) {
-            drawPotSoul(ctx, pot, i, { px, py, U, t:motionTime, reduced:prefersReducedMotion(), rawFire:plan.zone === 'west' ? 'west' : true }, spirit);
+            drawPotSoul(ctx, pot, i, { px, py, U, t:motionTime, reduced:prefersReducedMotion(), rawFire:layered ? 'west' : true }, spirit);
           } else drawPotSoul(ctx, pot, i, { px, py, U, t, reduced:prefersReducedMotion() }, spirit);
         } else drawSoul(ctx, x, y, U * SOUL_H, shackled ? motionTime : idleTime + sl.soul.id * 200, punishmentLevel(sl.intensity).color, sl.soul.sp || 7);
         chains(x,y);
@@ -1577,7 +1580,9 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       }});
       // The offset soul can pass a lamp before its escort does. Outside
       // the preview, preserve the original adjacent, stable draw order.
-      const spacing = bgSrc === TH_TARANG_BG ? .016 : .035;
+      // The left cell approaches the narrow stair beside the horn. Keep
+      // its soul on the inside of the escort for the whole crossing.
+      const spacing = bgSrc === TH_TARANG_BG ? .016 : plan?.zone === 'cyberhell' && fx.at[0] < .5 ? -.035 : .035;
       // In the west both feet must leave the raised cell platforms on
       // the same line. The usual rear offset starts on a blue torch.
       let sx=x-spacing*box.w, sy=plan?.zone === 'west' ? y : y-.025*box.h, soulDepth=escortDepth;
@@ -1603,7 +1608,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       }});
     }
     silhouettes?.push([heroX,heroY,heroDepth]);
-    fades = beginFades?.(t,box,px(heroX),py(heroY),U*HERO_H,heroDepth,paintHero);
+    fades = beginFades?.(t,box,px(heroX),py(heroY),U*HERO_H,heroDepth,paintHero,plan.zone==='cyberhell'&&prefersReducedMotion());
     if (lighting && bg?.naturalWidth) lighting.shadow(ctx,box,P.x,P.y,HERO_H);
     const paintActors = () => {
       acts.sort((a, b) => a.y - b.y).forEach(o => o.fn());
@@ -1678,11 +1683,12 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         // The light map pulses every 60 ms. A stationary player can reuse
         // the existing layer between pulses, including the exit opening.
         const tick=Math.floor(motionTime/60);
-        if (!asiaMotion || lightFrame?.tick!==tick || lightFrame.x!==P.x || lightFrame.y!==P.y ||
+        const cacheFrame=asiaMotion || plan.zone==='cyberhell';
+        if (!cacheFrame || lightFrame?.tick!==tick || lightFrame.x!==P.x || lightFrame.y!==P.y ||
             lightFrame.exit!==api.exitSpot || lightFrame.epoch!==backdropEpoch) {
           c.clearRect(0,0,w,h);
           lighting.finish(c,{ox:0,oy:0,w,h},P,HERO_H,motionTime,api.exitSpot);
-          if (asiaMotion) lightFrame={tick,x:P.x,y:P.y,exit:api.exitSpot,epoch:backdropEpoch};
+          if (cacheFrame) lightFrame={tick,x:P.x,y:P.y,exit:api.exitSpot,epoch:backdropEpoch};
         }
       } else lighting.finish(ctx,box,P,HERO_H,prefersReducedMotion() ? 0 : t,api.exitSpot);
     }

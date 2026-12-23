@@ -165,20 +165,60 @@ const westOver={
   krajok:{over:{9:'portal',13:'front',14:'front'},late:[2,3]},
   sawan:{over:{9:'platform',12:'front'},late:[2]},
 };
-/** Depth of a west foreground without a depth of its own: over everybody. */
+// Native anchors and lip masks share the west atlas layout. The optional
+// seventh field selects a recoloured RR3 strip (1 cyan, 2 violet).
+const cyberhellHearths={
+  sala:{w:1715,h:917,tile:[88,88,68],points:[
+    [210,213,12,12,150,0,2],[420,365,26,30,'cups',0,2],[1296,365,26,30,'cups',0,2],
+    [648,775,29,21,'demons',0,1],[1066,775,29,21,'demons',0,1],
+  ]},
+  krata:{h:917,tile:[168,108,81],points:[
+    [640,336,74,17,231,1],[858,336,74,17,231,1],[1076,336,74,17,231,1],
+    [1331,590,35,21,'forge',1],[188,368,16,19,301],[1528,368,16,19,301],
+    [264,316,34,36,269,0,2],[1451,316,34,36,269,0,2],
+  ]},
+  tarang:{h:917,tile:[54,68,51],points:[
+    [416,23,12,15,226,0,1],[615,22,12,15,226,0,1],[786,22,12,15,226,0,1],
+    [930,22,12,15,226,0,1],[1101,22,12,15,226,0,1],[1299,23,12,15,226,0,1],
+    [413,173,13,18,226,0,1],[614,163,12,16,226,0,1],[786,162,12,16,226,0,1],
+    [930,162,12,16,226,0,1],[1102,163,12,16,226,0,1],[1303,173,13,18,226,0,1],
+    [405,323,14,18,248,0,1],[614,315,13,17,237,0,1],[785,314,13,17,226,0,1],
+    [930,314,13,17,226,0,1],[1101,315,13,17,237,0,1],[1310,323,14,18,248,0,1],
+    [703,381,20,22,228,0,1],[858,381,20,22,228,0,1],[1013,381,20,22,228,0,1],
+    [19,467,12,16,325,0,1],[302,371,10,10,254,0,1],[242,454,10,12,'pedestal',0,2],
+    [1584,459,13,16,316,0,1],[206,663,19,21,'bowls',0,1],[1508,683,19,21,'bowls',0,1],
+    [663,724,21,23,'entry',0,1],[1053,724,21,23,'entry',0,1],
+    [699,879,14,18,'front',0,1],[1017,879,14,18,'front',0,1],
+  ]},
+  ngiw:{h:917,tile:[36,38,26],points:[
+    [463,742,8,7,'spires'],[1259,742,8,7,'spires'],
+  ]},
+  lokan:{h:916,tile:[68,86,64],points:[
+    [433,196,16,17,229,0,1],[1278,196,16,17,229,0,1],
+    [516,337,16,19,251,0,1],[1190,337,16,19,251,0,1],
+    [1544,371,14,17,264,0,1],
+    [100,442,19,21,302,0,1],[1616,442,19,21,302,0,1],
+    [81,681,26,29,'bowls',0,1],[1635,681,26,29,'bowls',0,1],
+    [729,695,27,32,'horns',0,1],[987,695,27,32,'horns',0,1],
+  ]},
+};
+
+/** Depth of a foreground without a depth of its own: over everybody. */
 export const WEST_FRONT=9;
 
 export function roomFlames(plan){
   const {width,height,key}=plan;
   const asia=plan.zone==='asia';
-  const west=plan.zone==='west';
-  const hearth=west&&westHearths[key];
-  const list=west?hearth?.points.map(([x,y,...args],i)=>[i,x*width/(hearth.w??1716),y*height/hearth.h,...args])
+  const west=plan.zone==='west',cyber=plan.zone==='cyberhell';
+  const layered=west||cyber;
+  const hearth=cyber?cyberhellHearths[key]:west&&westHearths[key];
+  const list=layered?hearth?.points.map(([x,y,...args],i)=>[i,x*width/(hearth.w??1716),y*height/hearth.h,...args])
     :(asia?asiaSurvey:survey)[key];
   if(!list)return null;
-  const atlas=west?{w:1716,...hearth,centres:hearth.points,src:'img/rooms-wide/west-'+key+'-hearths-v1.webp'}
+  const atlas=layered?{w:1716,...hearth,centres:hearth.points,src:'img/rooms-wide/'+plan.zone+'-'+key+'-hearths-v1.webp'}
     :asia&&hearths[key];
-  const layers=[...plan.layers,{src:plan.front,y:plan.frontDepth??(west?WEST_FRONT:plan.frontDepth)}];
+  const cyanRow=layered?atlas.tile[1]*2:64;
+  const layers=[...plan.layers,{src:plan.front,y:plan.frontDepth??(layered?WEST_FRONT:plan.frontDepth)}];
   const named=name=>layers.find(o=>o.src?.includes('-'+key+'-'+name+'-v'));
   const cuts=new Map();
   const fires=list.map(([slot,x,y,w,h,base,wide=0,cold=false])=>{
@@ -186,9 +226,9 @@ export function roomFlames(plan){
     const depth=layer ? layer.y : base/height;
     const r=Math.max(15,w*.72,h*.95);
     const over=west&&westOver[key]?.over?.[slot];
-    const fire={slot,x,y,w,h,depth,order:over?named(over).y:depth,late:!!(west&&westOver[key]?.late?.includes(slot)),wide,cold,phase:(slot*.618034)%1,
+    const fire={slot,x,y,w,h,depth,src:layer?.src,order:over?named(over).y:depth,late:!!(west&&westOver[key]?.late?.includes(slot)),wide,cold,phase:(slot*.618034)%1,
       patch:[slot%10*96,Math.floor(slot/10)*96,96,96,x-r,y-h*.43-r,2*r,2*r]};
-    if(layer&&!asia&&!west){
+    if(layer&&!asia&&!layered){
       if(!cuts.has(layer.src))cuts.set(layer.src,[]);
       cuts.get(layer.src).push(fire);
     }
@@ -230,8 +270,13 @@ export function roomFlames(plan){
   }
   return {
     patchSrc:atlas?.src,
+    // The occluder runs just before its flames. Two pillars can share
+    // a single cut, so only fade the flame over the player's silhouette.
+    fade(src,opacity,heroX,heroHeight){
+      for(const fire of fires)if(fire.src===src && Math.abs(fire.cx-heroX)<heroHeight*.7)fire.opacity=opacity;
+    },
     backdrop(ctx,box,sheet,patches){
-      if(west){
+      if(layered){
         const [w,h,anchor]=atlas.tile,dx=box.w/atlas.w,dy=box.h/atlas.h;
         atlas.centres.forEach(([x,y],i)=>ctx.drawImage(patches,i*w,0,w,h,
           box.ox+(x-w/2)*dx,box.oy+(y-anchor)*dy,w*dx,h*dy));
@@ -280,10 +325,10 @@ export function roomFlames(plan){
     queue(acts,ctx,box,sheet,time,patches,backed=false){
       if(atlas&&!patches)return;
       const sx=box.w/width,sy=box.h/height;
-      // West rooms keep their scenery and light on the backdrop below this
+      // Rooms with hearth atlases keep their scenery and light on the backdrop below this
       // transparent canvas. Cut the lip out of the flame there, so the lit
       // bowl shows through; stamping its unlit paint left a grey bar.
-      const lip=west&&backed?'destination-out':'source-over';
+      const lip=layered&&backed?'destination-out':'source-over';
       function patch(slot,row,ctx){
         ctx.globalCompositeOperation=lip;
         const [x,y]=atlas.centres[slot],[w,h,anchor]=atlas.tile;
@@ -301,6 +346,7 @@ export function roomFlames(plan){
         fire.pulse=Math.sin(fire.tick*2*Math.PI);
         fire.cx=box.ox+x*sx;
         fire.cy=box.oy+y*sy;
+        fire.opacity=1;
         if(fire.cold)continue; // the cool pool is on the ice light map
         const size=Math.max(w,h)*sx;
         ctx.globalAlpha=.12+.025*fire.pulse;
@@ -311,10 +357,10 @@ export function roomFlames(plan){
         // Halo and flame share a padded cell, registered at row 77.
         // Both strips use square cells. Fill a hearth with independent
         // tongues, preserving the rim anchor and the arch of the opening.
-        if(patches&&!west)patch(slot,0,ctx);
+        if(patches&&!layered)patch(slot,0,ctx);
         const hearth=(key==='krata'&&slot<=2)||(west&&key==='tea');
         const count=hearth?(w>30?5:3):1;
-        if(hearth&&!asia&&!west){
+        if(hearth&&!asia&&!layered){
           ctx.save();
           ctx.beginPath();
           ctx.ellipse(cx,cy,w*sx/2,h*sy,0,Math.PI,2*Math.PI);
@@ -327,14 +373,14 @@ export function roomFlames(plan){
           const frame=Math.floor(phase*8)&7;
           const x=cx+offset*w*sx/count;
           const width=cold?size*.72:size;
-          ctx.drawImage(cold?patches:sheet,frame*120,cold?(west?atlas.tile[1]*2:64):576+wide*120,120,120,
+          ctx.drawImage(cold?patches:sheet,frame*120,cold?cyanRow+(cold===2?120:0):576+wide*120,120,120,
             x-width/2,cy-size*77/120,width,size);
         }
         if(hearth){
-          if(!asia&&!west)ctx.restore();
+          if(!asia&&!layered)ctx.restore();
           if(patches)patch(slot,1,ctx);
         }
-        else if(west||(asia&&(key==='canteen'||(key==='dab'&&slot>0))))patch(slot,1,ctx);
+        else if(layered||(asia&&(key==='canteen'||(key==='dab'&&slot>0))))patch(slot,1,ctx);
         else if(h>=15){
           const rise=tick%1;
           ctx.globalAlpha=.84*Math.sin(Math.PI*rise);
@@ -346,7 +392,10 @@ export function roomFlames(plan){
         ctx.save();
         ctx.imageSmoothingEnabled=true;
         ctx.fillStyle='#ffcf64';
-        for(const fire of group)if(!(backed&&fire.late))draw(fire,ctx);
+        for(const fire of group)if(!(backed&&fire.late)){
+          if(cyber)ctx.globalAlpha=fire.opacity;
+          draw(fire,ctx);
+        }
         ctx.restore();
       }});
       const late=backed?fires.filter(fire=>fire.late):[];
