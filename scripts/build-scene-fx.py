@@ -322,6 +322,9 @@ FLUID = {   # the painted colour a mask may keep, by name (scene_fx_rooms.py `c=
     'glow':   lambda r, g, b: (r >= 165) & (g >= 25) & (r > g * 2) & (r - b >= 85) & (b < 130),       # far river in a purple haze
     'dim':    lambda r, g, b: (r >= 150) & (g >= 22) & (r > g * 1.8) & (r - b >= 75) & (b < 120),
     'water':  lambda r, g, b: (b > 148) & (b > r + 19) & (g > b - 48) & (g > r + 6),
+    'magma':  lambda r, g, b: (r >= 185) & (g >= 30) & (r > g * 1.3) & (r - b >= 80) & (b < 150),      # Zone 4 lava; neon purple / cyan never passes
+    'rose':   lambda r, g, b: (r >= 170) & (r > g * 1.35) & (r - b >= 35) & (r > b * 1.15),          # its pink channels under the ice
+    'cyan':   lambda r, g, b: (b > 190) & (g > 170) & (b > r + 60),                                   # Zone 4 falls (light pillars stay outside the polygons)
     'deep':   lambda r, g, b: (b > 100) & (b > r + 26) & (g > r + 12) & (g > b - 60),
     'pale':   lambda r, g, b: (b > 140) & (b > r + 19) & (g > r + 4) & (g > b - 62),     # lavender-white falls in cloud light
     'azure':  lambda r, g, b: (b > 175) & (b > r + 52) & (g > r + 22),                    # Zone 3 ice-blue falls (polygons keep them off the snow)
