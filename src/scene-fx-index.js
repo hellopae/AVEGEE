@@ -25,4 +25,13 @@ export const SCENE_FX_SCENES = Object.freeze({
   'img/rooms-wide/asia-sawan.webp':'asia-sawan',
   'img/rooms-wide/asia-tarang.webp':'asia-tarang',
   'img/food-art/interior-asia-v1.webp':'asia-canteen',
+  'img/rooms-wide/west-sala.webp':'west-sala',
+  'img/rooms-wide/west-krata.webp':'west-krata',
+  'img/rooms-wide/west-dab.webp':'west-dab',
+  'img/rooms-wide/west-lokan-ice-v2.webp':'west-lokan',
+  'img/rooms-wide/west-ngiw.webp':'west-ngiw',
+  'img/rooms-wide/west-lan.webp':'west-lan',
+  'img/rooms-wide/west-krajok.webp':'west-krajok',
+  'img/rooms-wide/west-sawan.webp':'west-sawan',
+  'img/rooms-wide/west-tarang.webp':'west-tarang',
 });

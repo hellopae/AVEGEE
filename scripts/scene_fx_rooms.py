@@ -278,5 +278,5 @@ ZONE3 = {
         cascade('se', (1266, 820, 1328, 917), c='azure', fps=8.0)),
 }
 
-ZONES = [ZONE1, ZONE2]
+ZONES = [ZONE1, ZONE2, ZONE3]
 SCENES = {k: v for z in ZONES for k, v in z.items()}
