@@ -1,6 +1,7 @@
 import { OROCHI_TEXT } from './z2b-orochi.js';
 import { keepsakeNotice, keepsakeTab, keepsakeDetail } from './keepsake-ui.js';
 import { ultimateStyles } from './battle-ultimate.js';
+import { mountBattleLight } from './battle-light.js';
 import { lotusIcon, iconize } from './emoji-safe.js';
 import { arenaMoves, contactMs } from './battle-special.js';
 import { hasSummonMotion, summonAttack, summonContacts, warmSummon, SUMMON_LOAD_MS } from './summon-motion.js';
@@ -6027,6 +6028,7 @@ function openBattle(after) {
       mountBattleSword(stage, battleHeroStyle(), dash?.poseAt || phaseAt, g.weapons?.equipped, rate, camera.rectOf);   // BT5: always the camera-at-rest rect (was: combo only) so the slash is not zoom x bigger than the standing picture
     }
     else if (!(dash?.chargeKey && dash.key === 'you')) mountBattleSwordIdle(stage, battleHeroStyle(), camera.rectOf, g.weapons?.equipped);   // FB2-v2: was `!phase && !b.over` — while a teammate acted / the enemy struck / the fight was over, Yama fell back to the small standing-with-book picture
+    mountBattleLight(stage, b, camera.rectOf, spriteRectSync);
     // ชื่อฉากตัวทองล้วน ตามแบบ — ตัดอีโมจิ/สัญลักษณ์นำหน้าออก (⚠️ ฯลฯ)
     const sceneTitle = stage.querySelector('.ttl');
     if (sceneTitle) sceneTitle.textContent = sceneTitle.textContent.replace(/^[^\p{L}\p{N}]+/u, '');

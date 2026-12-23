@@ -127,6 +127,7 @@ function sizeCanvas(force) {
 
 /** Drop everything (battle ended / dialog closed). */
 export function stopBattleFx() {
+  E.stage?._battleLight?.stop();
   for (const item of E.items) item.restorePose?.();
   E.items.length = 0; E.sched.length = 0; for (const p of P) p.on = false; pLive = 0;
   if (E.raf) cancelAnimationFrame(E.raf); E.raf = 0;
@@ -862,6 +863,7 @@ function playSpecial(key, {src:caster, tg, dir}, spec) {
     // One shared allowance for all targets, independent of party size.
     const count=Math.floor((reduced ? 14 : boss ? 98 : 76)/tg.length);
     at(d,()=>{
+      if (i === 0) E.stage?._battleLight?.hit(spec.move || key, tg, !!style);
       sparks(`fx-common-sparks-${spark}`,t.x,t.y,count,{v:reduced?[28,84]:[180,760],g:reduced?0:320,s:[12,29],life:[300,590]});
       if (!reduced && ['earth','impact'].includes(style?.theme)) rocks(t.x,t.feet,Math.floor(16/tg.length),h,h*5);
     });
@@ -923,6 +925,8 @@ export function playBattleFx(spec) {
     preloadTex(WARM.filter(k => k.startsWith('fx-common')));
     if (special) return playSpecial(special,X,spec);
     const dur = run(X);
+    if (E.stage._battleLight) at(X.hit ?? RECIPE_META[recipe]?.hit ?? 0,
+      () => E.stage?._battleLight?.hit(X.opts.skill || recipe, tg));
     if (art) {
       if (X.opts.skill==='shadowCleaver') {
         add({kind:'special',dur:540,draw:(c,ms)=>drawSpecial(c,'shadowCleaver',src,tg,[160],ms)});
