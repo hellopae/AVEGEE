@@ -1,15 +1,18 @@
 // talk-portraits.js — TK1: ทะเบียนรูปครึ่งตัวสำหรับกล่องคุย · ตรรกะล้วน ไม่แตะ DOM / ไม่ยิง request
 //
 // ไฟล์: img/talk/<key>-<zone>-<mood>.webp (640x960 RGBA) · key = yama · nira · taan · boon · plerng · kan · dam · guard · worker
-//       zone = th | asia | west | cyberhell · mood = normal (ทุกตัว) + surprised (ยามา) + worried (นิรา)
+//       zone = th | asia | west | cyberhell · mood = normal (ทุกตัว) + surprised (ยามา) + worried (นิรา) + hurt (ทัณฑบดี)
 // เพิ่มรูปใหม่ = วางไฟล์ในโฟลเดอร์ + เติมชื่อ (ไม่มีนามสกุล) ใน TALK_PORTRAIT_FILES ข้างล่าง · ห้ามประกาศไฟล์ที่ยังไม่มี
 // (tests/tk1-talk.test.mjs เทียบรายการนี้กับไฟล์จริงทั้งสองทาง)
 export const TALK_ZONES = Object.freeze(['th', 'asia', 'west', 'cyberhell']);
-export const TALK_MOODS = Object.freeze(['normal', 'surprised', 'worried']);
+export const TALK_MOODS = Object.freeze(['normal', 'surprised', 'worried', 'hurt']);
 export const TALK_PORTRAIT_FOLDER = 'img/talk/';
 
 /** รูปที่มีอยู่จริงในโฟลเดอร์ img/talk/ (ชื่อไฟล์ไม่รวม .webp) */
 export const TALK_PORTRAIT_FILES = Object.freeze(new Set([
+  // FB8 PT1: story portraits
+  'thanthabodi-th-normal', 'thanthabodi-th-hurt', 'tanthasura-th-normal', 'yomathat-th-normal', 'hanuman-th-normal',
+  'zhaowen-asia-normal', 'liangang-asia-normal', 'akura-asia-normal', 'kuroha-asia-normal', 'wukong-asia-normal',
   // PT2 (19 ธ.ค.): ยามา/นิรา + ทีมโซน 1 + ยักษ์ทวารบาล ชุดโซน th
   'merchant-th-normal', 'boatman-th-normal',
   'susanoo-asia-normal', 'yama-th-normal', 'yama-th-surprised',
@@ -29,6 +32,7 @@ export const TALK_PORTRAIT_FILES = Object.freeze(new Set([
  * FB6 ตรวจทั้งสองสีหน้าของยามาไทยแล้ว หันซ้ายทั้งคู่ ต่างจากชุดอื่น
  */
 const FACE_RIGHT = new Set([
+  'yomathat-th-normal', 'hanuman-th-normal', 'kuroha-asia-normal', 'wukong-asia-normal',
   'boatman-th-normal', 'merchant-th-normal', 'susanoo-asia-normal',
   'yama-asia-normal', 'yama-asia-surprised', 'yama-west-normal', 'yama-west-surprised',
   'yama-cyberhell-normal', 'yama-cyberhell-surprised',

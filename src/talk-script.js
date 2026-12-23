@@ -101,7 +101,7 @@ export function storySteps(story, ctx = {}) {
     }
     for (const beat of rest) { const step = { page:index, title:page.title }; steps.push(step); talk.push({ beat, step }); }
   });
-  stageLines(talk.map(t => t.beat), ctx).forEach((line, i) => Object.assign(talk[i].step, line));
+  stageLines(talk.map(t => t.beat), { ...ctx, talkMoods:story.talkMoods }).forEach((line, i) => Object.assign(talk[i].step, line));
   return steps;
 }
 

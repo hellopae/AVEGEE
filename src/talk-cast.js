@@ -53,28 +53,33 @@ add(['ซูซาโนโอะ', 'Susanoo'], { id:'susanoo', crew:'susanoo', 
 add(['ลุงแจว', 'Lung Chaew'], { id:'boatman', crew:'boatman', zone:'th' });
 add(['พ่อค้าควันทอง', 'Smoke-Gold Merchant', 'พ่อค้า', 'พ่อค้านรก', 'Hell Merchant'], { id:'merchant', crew:'merchant', zone:'th' });
 
+// Story speakers keep their home costume even in a different zone.
+for (const [names, id, zone, portrait = id] of [
+  [['ทัณฑบดี', 'Thanthabodi'], 'thanthabodi', 'th'],
+  [['ทัณฑสูร', 'Tanthasura'], 'tanthasura', 'th'],
+  [['ยมทัต', 'Yomathat'], 'yomathat', 'th'],
+  [['หนุมาน', 'Hanuman'], 'hanuman', 'th'],
+  [['จ้าวเหวิน', 'Zhao Wen'], 'ruler-asia', 'asia', 'zhaowen'],
+  [['เหลียนกัง', 'Lian Gang'], 'liangang', 'asia'],
+  [['อากุระ', 'Akura'], 'akura', 'asia'],
+  [['คุโรฮะ', 'Kuroha'], 'kuroha', 'asia'],
+  [['หงอคง', 'Wukong'], 'wukong', 'asia'],
+]) add(names, { id, zone, portrait });
+
 for (const [names, url, id] of [
-  [['ยมทัต', 'Yomathat'], 'img/zone-boss-guide-v2.webp', 'yomathat'],
   [['พญายมบาท', 'พญายม', 'Lord Yama'], 'img/hero-boss.webp', 'ruler-th'],
-  [['จ้าวเหวิน', 'Zhao Wen'], 'img/Asia/hero-boss-asia.webp', 'ruler-asia'],
   [['ฮาลวาร์', 'Halvar'], 'img/West/hero-boss-west.webp', 'ruler-west'],
   [['เน็กซาร', 'Nexar'], 'img/CyberHell/hero-boss-cyberhell.webp', 'ruler-cyberhell'],
-  [['ทัณฑสูร', 'Tanthasura'], 'img/boss-frontier-th.webp', 'tanthasura'],
-  [['อากุระ', 'Akura'], 'img/Asia/boss-frontier-asia.webp', 'akura'],
   [['วาลดริก', 'Valdric'], 'img/West/boss-frontier-west.webp', 'valdric'],
   [['โทรจัน-9', 'Trojan-9'], 'img/CyberHell/boss-frontier-cyberhell.webp', 'trojan'],
   [['อรุณเดช', 'Arunadet'], 'img/boss-tester-th.webp', 'arunadet'],
-  [['คุโรฮะ', 'Kuroha'], 'img/Asia/boss-tester-asia.webp', 'kuroha'],
   [['เอียร์ลิน', 'Eirlin', 'วาลคีรี'], 'img/West/boss-tester-west.webp', 'eirlin'],
   [['ลูเมน-01', 'Lumen-01', 'ลูเมน', 'Lumen', 'ลูเมน-02', 'Lumen-02'], 'img/CyberHell/boss-tester-cyberhell.webp', 'lumen'],
-  [['เหลียนกัง', 'Lian Gang'], 'img/Asia/Boss Zone2-asia.webp', 'liangang'],
   [['เซเวอริน', 'Severin'], 'img/West/Boss Zone3-west.webp', 'severin'],
   [['อาร์คอน-ศูนย์', 'Archon-Zero'], 'img/CyberHell/Boss Zone4-cyberhell.webp', 'archon'],
-  [['หนุมาน', 'Hanuman'], Z1+'boss-hanuman-th.webp', 'hanuman'],
   [['ขุนแผน', 'Khun Phaen'], Z1+'boss-khunphaen-th.webp', 'khunphaen'],
   [['นางสีดา', 'Sita'], Z1+'soul-sita-th.webp', 'sita'],
   [['นางวันทอง', 'Wanthong'], Z1+'soul-wanthong-th.webp', 'wanthong'],
-  [['หงอคง', 'Wukong'], Z2+'boss-wukong-asia.webp', 'wukong'],
   [['ริวจิน', 'Ryujin'], Z2+'boss-ryujin-asia.webp', 'ryujin'],
   [['มูซาชิ', 'Musashi'], Z2+'char-musashi-asia.webp', 'musashi'],
   [['ยามาตะโนะโอโรจิ', 'Yamata no Orochi'], Z2+'boss-orochi-asia.webp', 'orochi'],
@@ -102,7 +107,7 @@ add(['ชายชรา', 'หญิงเฒ่า', 'หัวหน้าต
 /** The worker: the man in front of Yama when the scene is about one, else the worker portrait of the zone. */
 add(['คนงาน', 'Worker'], { id:'worker', soul:true, crew:'worker' });
 /** Characters the game has no standing picture of. Name plate only until one is drawn (asset list in the FB8-T2 report). */
-export const NO_ART = Object.freeze(['เจ้าแม่กวนอิม', 'Guanyin', 'ทัณฑบดี', 'Thanthabodi']);
+export const NO_ART = Object.freeze(['เจ้าแม่กวนอิม', 'Guanyin']);
 for (const name of NO_ART) add([name], { id:`noart:${name}`, none:true });
 
 const LETTER = /^(?:จดหมาย|Letter)\s*\((.+)\)$/;
@@ -116,7 +121,7 @@ export const CAST_NAMES = Object.freeze([...table.keys()]);
 
 /**
  * The picture of an actor in a scene.
- * ctx = { zone, heroZone, soul (url of the soul the scene is about), profile(key, zone) }
+ * ctx = { zone, heroZone, talkMoods (by actor id), soul (url of the soul the scene is about), profile(key, zone) }
  */
 export function actorPortrait(actor, ctx = {}) {
   if (!actor || actor.none) return null;
@@ -124,6 +129,7 @@ export function actorPortrait(actor, ctx = {}) {
   if (actor.id === 'yama') return talkPortrait('yama', ctx.heroZone || zone, 'normal', { profile:ctx.profile });
   if (actor.soul && ctx.soul) return figurePortrait(ctx.soul);
   if (actor.url) return figurePortrait(actor.url);
+  if (actor.portrait) return talkPortrait(actor.portrait, actor.zone, ctx.talkMoods?.[actor.id]);
   if (actor.crew) return talkPortrait(actor.crew, actor.zone || zone, 'normal', { profile:ctx.profile });
   return null;
 }

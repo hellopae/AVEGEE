@@ -10,7 +10,7 @@ import { ALL_CASES } from '../src/cases.js';
 import { createGame } from '../src/game.js';
 
 // FB8-T2: every conversation in the game goes through the one converter. These tests walk all of it.
-const NO_ART = new Set(['เจ้าแม่กวนอิม', 'Guanyin', 'ทัณฑบดี', 'Thanthabodi']);   // no drawing exists: name plate only (listed in the report)
+const NO_ART = new Set(['เจ้าแม่กวนอิม', 'Guanyin']);   // no drawing exists: name plate only (listed in the report)
 const SOUL_ART = 'img/z4-events/char-worker-lupin.webp';
 const ctx = { zone:'th', heroZone:'th', lang:'th' };
 const bare = text => String(text).replace(/["“”]/g, '').replace(/\s+/g, ' ').trim();

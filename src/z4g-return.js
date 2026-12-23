@@ -75,6 +75,7 @@ const fatherCave = fromRae({title:fatherCaveTitle,pages:[
     'Thanthabodi: “Then the voice ordered us to kill one another. Yomathat and my son struck us down. They’ve gone into Suvarnabhumi.”\nNira: “I’ll stop the bleeding. Then we’ll go after them.”',
   )},
 ]}, A('cut-frontier12-father-return-th-v2'));
+fatherCave.talkMoods = { thanthabodi:'hurt' };
 fatherCave.pages[1].image = A('cut-frontier12-yomathat-rescues-tanthasura');
 const westPairTitle = L2('วาลดริกกับยอร์มุนกันดร์','Valdric and Jörmungandr');
 const westPairOpen = fromRae({title:westPairTitle,pages:[{title:westPairTitle,line:L2(

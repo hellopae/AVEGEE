@@ -19,8 +19,13 @@ const profile = (key, zone) => `img/${key === 'yama' ? 'hero-yama' : 'crew-' + k
 test('TK1 files: every registered portrait exists as 640x960 RGBA webp, and every file in img/talk is registered', () => {
   const onDisk = readdirSync(new URL('img/talk/', root)).filter(f => !f.startsWith('.')).sort();
   assert.deepEqual(onDisk, [...TALK_PORTRAIT_FILES].map(n => n + '.webp').sort(), 'manifest and folder list the same files');
+  const allowed = new RegExp('^(?:' + [
+    `(?:yama|nira|taan|boon|plerng|kan|dam|guard|worker|susanoo|merchant|boatman)-(?:${TALK_ZONES.join('|')})-(?:normal|surprised|worried)`,
+    'thanthabodi-th-(?:normal|hurt)', '(?:tanthasura|yomathat|hanuman)-th-normal',
+    '(?:zhaowen|liangang|akura|kuroha|wukong)-asia-normal',
+  ].join('|') + ')$');
   for (const name of TALK_PORTRAIT_FILES) {
-    assert.match(name, new RegExp(`^(?:yama|nira|taan|boon|plerng|kan|dam|guard|worker|susanoo|merchant|boatman)-(?:${TALK_ZONES.join('|')})-(?:normal|surprised|worried)$`), name);
+    assert.match(name, allowed, name);
     const meta = imageMeta(new URL(talkPortraitPath(name), root).pathname);
     assert.deepEqual([meta.format, meta.width, meta.height, meta.hasAlpha], ['webp', 640, 960, true], name);
     assert.ok(statSync(new URL(talkPortraitPath(name), root)).size <= 150 * 1024, `${name} stays <= 150 KB (PT3-5: west files were 445 KB before re-compress)`);
@@ -61,7 +66,7 @@ test('TK1 registry: fallback order is requested mood -> normal -> zone th -> old
     assert.equal(talkPortrait('yama', z, 'surprised', {profile}).name, `yama-${z}-surprised`);
     assert.equal(talkPortrait('nira', z, 'worried', {profile}).name, `nira-${z}-worried`);
   }
-  assert.equal(TALK_PORTRAIT_FILES.size, 4 + 6 + 3 * 10 + 4 + 3, 'th 10 + 3 zones x (4 + 6) + 4 workers + Susanoo + merchant + boatman');
+  assert.equal(TALK_PORTRAIT_FILES.size, 4 + 6 + 3 * 10 + 4 + 3 + 10, 'th 10 + 3 zones x (4 + 6) + 4 workers + Susanoo + merchant + boatman + 10 PT1 portraits');
   for (const k of ['taan', 'boon', 'plerng', 'kan', 'dam', 'guard']) assert.equal(talkPortrait(k, 'th', 'normal', {profile}).kind, 'half', k);
   assert.equal(talkPortrait('unknown', 'th', 'normal', {profile}).kind, 'profile', 'a key with no half-body still falls back to the profile');
 });
