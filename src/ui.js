@@ -940,7 +940,8 @@ function verdictCard(soul, r, stK, crewK, intensity, closed) {
     <div class="sec">บุญที่อ้าง</div>${merit}
     <div class="sec">${closed ? 'ท่านตัดสินไปว่า' : 'ท่านสั่งไปว่า'}</div>
     <div class="row-truth">ส่ง<b>${esc(st?.name ?? '—')}</b> ${hit ? '<span style="color:var(--success)">ตรงชนิดกรรม</span>' : '<span style="color:var(--destructive)">ไม่ตรงชนิดกรรม</span>'}
-      · ผู้คุม ${esc(g.crewOf(crewK)?.name ?? crewName(CREW.find(c => c.k === crewK), g.zone))}</div>
+${crewK ? `
+      · ผู้คุม ${esc(g.crewOf(crewK)?.name ?? crewName(CREW.find(c => c.k === crewK), g.zone))}` : ''}</div>
     <div class="row-truth">ระดับวาระ <b>${intensity} ${INTENSITY[intensity]}</b> · ระยะเวลา <b>${punishmentTimeLabel(intensity)}</b></div>
     ${kv([`ธรรม ${r.tham}`, `รวม ${r.score}`,
           '★'.repeat(r.stars ?? 0) + '☆'.repeat(5 - (r.stars ?? 0))])}`;
@@ -3289,23 +3290,21 @@ function openTrial(initialError = '', archivedFile = null) {
     const dossierScroll = dlg.querySelector('.hud-right')?.scrollTop || 0;
     const known   = s.deeds.filter(d => d.known && d.visible !== false);
     const claimed = meritsOnDossier(s);
-    const dests   = g.trialDestinations();       // 29C: ไม่รวมหอทะเบียนกรรม (ส่งไปแล้วไม่มีอะไรเกิด)
+    const dests   = g.trialChoices(s);           // 29C: ไม่รวมหอทะเบียนกรรม (ส่งไปแล้วไม่มีอะไรเกิด) · FB8 EV5: + the unbuilt gate for a story soul of heaven
+    const openGate = dests.some(x => x.openGate);
     const idle    = g.freeCrew();
     const answer  = g.trialAnswer(s);
     const selectedSt = dests.find(x => x.def.k === pick.st);
     const keeper = selectedSt?.slots.length ? g.crewOf(selectedSt.crewK) : null;
     const available = keeper ? [keeper] : idle;
-    if (pick.st && !dests.some(x => x.def.k === pick.st && g.stFree(x) > 0)) pick.st = null;
+    if (pick.st && !dests.some(x => x.def.k === pick.st && (x.openGate || g.stFree(x) > 0))) pick.st = null;
     if (pick.cr && !available.some(c => c.k === pick.cr)) pick.cr = null;
-    const stDef  = pick.st && STATIONS.find(d => d.k === pick.st);
-    const heaven = !!(stDef && stDef.heaven);
-    const blocked = pick.st && pick.cr ? g.assignBlock(s.id, pick.st, pick.cr, !!s.storyHearing) : null;   // FB3-EV1: Sita's hearing is this same room
-    const ready  = !!(pick.st && pick.cr && (heaven || pick.inten) && !blocked);
+    const warrant = g.trialWarrant(s, pick);
+    const stDef  = warrant.station;
+    const { heaven, blocked, ready, viaOpenGate } = warrant;
     // ปุ่มออกหมายกด disabled แล้วเงียบ ไม่มีทางรู้ว่าขาดอะไร (ข้อ B คุณเป้ 24 ก.ย. 2569)
     // — ต้องมีข้อความบนจอเสมอ ไม่ใช่แค่ title ที่ disabled button ไม่โชว์บนจอสัมผัส
-    const missingParts = ready ? [] : [
-      !pick.st && t('trial.where'), !pick.cr && t('trial.who'), !(heaven || pick.inten) && t('trial.force'),
-    ].filter(Boolean);
+    const missingParts = warrant.missing.map(k => t(`trial.${k}`));
 
     // ---- แถบสถานะบนสุด ----
     const ot = g.orderTier(), kt = g.karmaTier();
@@ -3351,14 +3350,14 @@ function openTrial(initialError = '', archivedFile = null) {
         ${orbImg(powerImg[p.k], p.name)}<b>${esc(p.name)}</b><i>${noIssue ? esc(noIssue) : badge}</i></button>`;
     }).join('');
     const destinationChoices = (dests.length ? dests.map(x => {
-      const block = x.slots.length ? g.assignBlock(s.id, x.def.k, x.crewK, !!s.storyHearing)
+      const block = x.openGate ? null : x.slots.length ? g.assignBlock(s.id, x.def.k, x.crewK, !!s.storyHearing)
         : g.stFree(x) <= 0 ? { key:'stationFull' } : null;
       const busy = !!block, bg = stBg(x.def.k), why = blockText(block);
       const revealed = x.def.k === answer?.station?.k;
       const karma=x.def.tags.length?x.def.tags.map(k=>SINS[k]?.name||k).join(' / '):'ไม่ใช้ลงทัณฑ์';
       return `<button class="orb-choice${revealed ? ' is-revealed' : ''}" data-k="${x.def.k}" data-pickkey="st" ${busy ? 'disabled' : ''}
-        ${x.def.k === pick.st ? 'aria-pressed="true"' : ''} title="${esc(x.def.name + ' · ' + karma + (revealed ? ' · ' + t('trial.revealedWhere') : '') + (why ? ' · ' + why : ''))}">
-        ${orbImg(bg, x.def.name)}<b>${esc(x.def.name)}</b><small class="station-karma">${esc(karma)}</small>${revealed ? '<span class="reveal-mark" aria-hidden="true">✓</span>' : why ? `<small>${esc(why)}</small>` : ''}</button>`;
+        ${x.def.k === pick.st ? 'aria-pressed="true"' : ''} title="${esc(x.def.name + ' · ' + (x.openGate ? t('trial.openGate') : karma) + (revealed ? ' · ' + t('trial.revealedWhere') : '') + (why ? ' · ' + why : ''))}">
+        ${orbImg(bg, x.def.name)}<b>${esc(x.def.name)}</b><small class="station-karma">${esc(x.openGate ? t('trial.openGateShort') : karma)}</small>${revealed ? '<span class="reveal-mark" aria-hidden="true">✓</span>' : why ? `<small>${esc(why)}</small>` : ''}</button>`;
     }).join('') : `<span class="idle trial-empty-hint">${esc(t('trial.noDestinations'))}</span>`) + (answer?.station && !dests.some(x => x.def.k === answer.station.k && !x.build)
       ? `<span class="idle trial-empty-hint trial-revealed-destination">✓ ${esc(t('trial.revealedWhere'))}: ${esc(answer.station.name)}</span>` : '');
     const candidates=g.crew.filter(c=>!c.reader);
@@ -3380,9 +3379,10 @@ function openTrial(initialError = '', archivedFile = null) {
     // ไอคอนวงกลม 5 สีจาก img/raw/icon.jpeg (ข้อ B.4 คุณเป้ 24 ก.ย. 2569) — ตัดเฉพาะวงกลมด้วย
     // scripts อ่านที่ AGAPAE Agent/Output/Toby/ ไม่มีตัวหนังสือฝังในรูป ใช้ป้ายชื่อ HTML เดิม (<b>) ต่อท้าย
     const forceIcon = i => `img/icon-force-${i}.webp`;
-    const forceChoices = answer?.intensity === 0
-      ? `<button class="orb-choice is-revealed" disabled title="${esc(t('trial.noPunishment'))}"><span class="force-none">🕊️</span><b>${esc(t('trial.noPunishment'))}</b><span class="reveal-mark" aria-hidden="true">✓</span></button>`
-      : heaven ? '' : [1, 2, 3, 4, 5].map(i => {
+    // FB8 EV5: the mirror's "no punishment" is a mark beside the levels, never the only (dead) choice
+    const forceMark = answer?.intensity === 0 && !heaven
+      ? `<span class="force-answer"><span aria-hidden="true">✓ 🕊️</span> ${esc(t('trial.mirrorNoPunishment'))}</span>` : '';
+    const forceChoices = forceMark + (heaven ? [] : [1, 2, 3, 4, 5]).map(i => {
       const revealed = i === answer?.intensity;
       return `<button class="orb-choice${revealed ? ' is-revealed' : ''}" data-v="${i}" data-pickkey="inten" ${i === pick.inten ? 'aria-pressed="true"' : ''}
         title="ระดับ ${i} ${esc(INTENSITY[i])}${revealed ? ' · ' + esc(t('trial.revealedForce')) : ''}">${orbImg(forceIcon(i), INTENSITY[i])}<b>${esc(INTENSITY[i])}</b><small style="color:${punishmentLevel(i).color}">${punishmentTimeLabel(i)}</small>${revealed ? '<span class="reveal-mark" aria-hidden="true">✓</span>' : ''}</button>`;
@@ -3391,25 +3391,25 @@ function openTrial(initialError = '', archivedFile = null) {
     const selected = [
       stDef && `<span class="command-selected selected-place">${orbImg(stBg(stDef.k))}<b>${esc(stDef.name)}</b></span>`,
       crewNow && `<span class="command-selected selected-crew">${orbImg(artUrl(crewNow.self ? 'hero-yama-profile' : `crew-${crewNow.k}-profile`))}<b>${esc(crewNow.name)}</b></span>`,
-      (pick.inten || heaven || answer?.intensity === 0) && `<span class="command-selected selected-force${answer?.intensity === 0 ? ' is-revealed' : ''}">${heaven || answer?.intensity === 0 ? '<strong>🕊️</strong>' : orbImg(forceIcon(pick.inten), INTENSITY[pick.inten])}<b>${answer?.intensity === 0 ? esc(t('trial.noPunishment')) : heaven ? 'อัตโนมัติ' : INTENSITY[pick.inten]}</b></span>`
+      (pick.inten || heaven) && `<span class="command-selected selected-force">${heaven ? '<strong>🕊️</strong>' : orbImg(forceIcon(pick.inten), INTENSITY[pick.inten])}<b>${heaven ? 'อัตโนมัติ' : INTENSITY[pick.inten]}</b></span>`
     ].filter(Boolean).join('');
     // สถานีที่ผู้คุมประจำส่งไม่ได้ตอนนี้ — บอกเหตุผลในบรรทัดสถานะ (จอแคบไม่มีที่พอสำหรับป้ายเล็กใต้ไอคอน)
     const stationNotes = dests.filter(x => x.slots.length && g.stFree(x) > 0).map(x => [x, g.assignBlock(s.id, x.def.k, x.crewK, !!s.storyHearing)])
       .filter(([, bk]) => bk).map(([x, bk]) => `${x.def.name}: ${blockText(bk)}`).join(' · ');
-    const missing = trialError || blockText(blocked) || [missingParts.length ? `${t('trial.missing')} ${missingParts.join(' · ')}` : '', stationNotes].filter(Boolean).join(' · ');
+    const missing = trialError || blockText(blocked) || [openGate && !viaOpenGate ? t('trial.openGate') : '', missingParts.length ? `${t('trial.missing')} ${missingParts.join(' · ')}` : '', stationNotes].filter(Boolean).join(' · ');
     const courtGroups = [
       {id:'power',label:'พลัง / Power',choices:powerChoices,disabled:!!s.storyHearing,note:s.storyHearing ? STORY_HEARING_LOCKED_NOTE : ''},   // FB3-EV1: no mirror / roar / hypnosis on Sita - FB3-T5 (owner): the command STAYS in the row, greyed out and not pressable
       {id:'where',label:'ที่ไหน / Where',choices:destinationChoices,selected:pick.st},
-      {id:'keeper',label:'ใครคุม / Keeper',choices:crewChoices,selected:pick.cr},
+      {id:'keeper',label:'ใครคุม / Keeper',choices:crewChoices,selected:pick.cr,disabled:viaOpenGate},
       {id:'force',label:'ระดับทัณฑ์ / Intensity',choices:forceChoices,selected:pick.inten||heaven,disabled:heaven},
     ];
     // L2: what is chosen under Where / Keeper / Intensity shows as a thumbnail + name to the right of that command until it changes or the warrant goes out
-    const forceNow = heaven || answer?.intensity === 0 ? null : pick.inten;
+    const forceNow = heaven ? null : pick.inten;
     const pickedChip = {
       where: stDef ? `<img src="${esc(stBg(stDef.k))}" alt=""><b>${esc(stDef.name)}</b>` : '',
-      keeper: crewNow ? `<img src="${esc(artUrl(crewNow.self ? 'hero-yama-profile' : `crew-${crewNow.k}-profile`) || artUrl(crewNow.self ? 'hero-yama' : `crew-${crewNow.k}`))}" alt=""><b>${esc(crewNow.name)}</b>` : '',
+      keeper: viaOpenGate ? `<b>${esc(t('trial.noKeeper'))}</b>` : crewNow ? `<img src="${esc(artUrl(crewNow.self ? 'hero-yama-profile' : `crew-${crewNow.k}-profile`) || artUrl(crewNow.self ? 'hero-yama' : `crew-${crewNow.k}`))}" alt=""><b>${esc(crewNow.name)}</b>` : '',
       force: forceNow ? `<img src="${esc(forceIcon(forceNow))}" alt=""><b>${esc(INTENSITY[forceNow])}</b>`
-        : (heaven || answer?.intensity === 0) ? `<strong aria-hidden="true">🕊️</strong><b>${esc(t('trial.noPunishment'))}</b>` : '',
+        : heaven ? `<strong aria-hidden="true">🕊️</strong><b>${esc(t('trial.noPunishment'))}</b>` : '',
     };
     const trialWheel = `<section class="comment8-menu" aria-label="คำสั่งออกหมาย">
       <div class="comment8-commands">${courtGroups.map((v,i)=>`<button type="button" class="court-command ${v.selected?'has-selection':''}" data-court-panel="${v.id}" style="--command-index:${i}" aria-expanded="${courtPanel===v.id}" ${v.disabled?'disabled':''}${v.note?` title="${esc(v.note)}"`:''}><span>${esc(v.label.split(' / ')[getLang()==='en'?1:0])}</span>${pickedChip[v.id]?`<span class="court-picked" data-picked="${v.id}">${pickedChip[v.id]}</span>`:''}</button>`).join('')}
@@ -3634,7 +3634,7 @@ function openTrial(initialError = '', archivedFile = null) {
     const go = dlg.querySelector('#t-go');
     if (go) go.onclick = () => {
       const st = pick.st, cr = pick.cr, inten = pick.inten;
-      const reason = g.assignBlock(s.id, st, cr, !!s.storyHearing);
+      const reason = g.trialWarrant(s, pick).viaOpenGate ? g.hearingBlock(s.id, !!s.storyHearing) : g.assignBlock(s.id, st, cr, !!s.storyHearing);
       if (reason) { trialError = blockText(reason); paint(); return; }
       if (s.storyHearing) {   // FB3-EV1: the writ is "pressed" in the ordinary room but never carried out - Sita's case closes (sentence = any station, free = the gate of heaven) and Hanuman comes down
         const heavenGate = !!STATIONS.find(d => d.k === st)?.heaven, k = heavenGate ? 'free' : 'punish';
@@ -3705,7 +3705,8 @@ function trialCameraAttach() {
 function doVerdict(soul, stK, crK, inten, images) {
   const firstNewStory = g.storyQueue.length;
   const heaven = !!STATIONS.find(d => d.k === stK)?.heaven;
-  if (!g.assign(soul.id, stK, crK, heaven ? 1 : inten)) return false;
+  const openGate = heaven && g.canSendToHeavenUnbuilt(soul);
+  if (!(openGate ? g.sendToHeavenUnbuilt(soul.id) : g.assign(soul.id, stK, crK, heaven ? 1 : inten))) return false;
   sfx(heaven ? 'heaven' : 'stamp');
   pick = { st: null, cr: null, inten: null };
   const kind = verdictKind(heaven ? 'sawan' : stK);
