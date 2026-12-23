@@ -5749,7 +5749,12 @@ const API = {
   lupinOffer() { return this.zone === 'cyberhell' && this.home67?.phase === 'harbor' && !!this.home67.gift && !this.lupin?.phase && !this.finalUnderway(); },
   takeLupinQuest() { if (!this.lupinOffer()) return false; this.lupin = { phase:'taken' }; this.queueNotice(Z4L.takeNotice); this.save(); this.onChange(); return true; },
   /** where the strange worker stands: beside the canteen of this zone (the site is the station's own coordinates) */
-  lupinWorkerPoint() { const st = STATIONS.find(s => s.k === 'canteen'); return { x:Math.round((st?.x ?? 720) + 95), y:Math.round((st?.y ?? 438) + 36) }; },
+  lupinWorkerPoint() {
+    const pad=townFor(this.zone)?.lupin;
+    if(pad)return {...pad};
+    const st = STATIONS.find(s => s.k === 'canteen');
+    return { x:Math.round((st?.x ?? 720) + 95), y:Math.round((st?.y ?? 438) + 36) };
+  },
   lupinWorkerOn() { return this.zone === 'cyberhell' && this.lupin?.phase === 'taken' && !this.finalUnderway(); },
   /** the fight with Lupin (he is caught): the event is opened by hand, like the colosseum bouts */
   startLupinFight() {
@@ -6053,15 +6058,17 @@ const API = {
       const [a, b] = TOWN_SHORE_SPANS[Math.floor(Math.random() * TOWN_SHORE_SPANS.length)];
       return a + Math.random() * (b - a);
     };
+    const shore=townFor(this.zone)?.shoreY;
+    const landing=x=>nearestWalk(x,shore?shore(x,y):y);
     const x0 = pickX();
-    let p = nearestWalk(x0, y);
-    for (let i = 0; i < 6 && !reach(p); i++) p = nearestWalk(pickX(), y);
+    let p = landing(x0);
+    for (let i = 0; i < 6 && !reach(p); i++) p = landing(pickX());
     if (!reach(p)) {                 // สุ่มไม่โดน → กวาดหาจุดที่เชื่อมได้ใกล้ x0 ที่สุด
       p = null;
       for (let d = 0; d <= SCENE.w && !p; d += 40)
         for (const x of [x0 - d, x0 + d]) {
           if (x < 110 || x > SCENE.w - 110) continue;
-          const q = nearestWalk(x, y);
+          const q = landing(x);
           if (reach(q)) { p = q; break; }
         }
     }
@@ -7108,7 +7115,9 @@ API.restore = function (d) {
   // Old coordinates can now be in the cliff or in a foundation. The
   // central plans are synchronous, even on a restore before images load.
   if(townFor(this.zone)?.covers(this.player.x,this.player.y))this.syncBlocks(true);
-  if(this.zone==='cyberhell'&&isTownZone(this.zone)) {
+  // When the preview is still loading, syncFrontierPos will recover from
+  // the original save coordinate. A legacy snap here would lose that origin.
+  if(this.zone==='cyberhell'&&isTownZone(this.zone)&&!prepareTown(this.zone)) {
     // Pure save restores also run without a browser. Sprite collisions become
     // available in the renderer; the owner floor still repairs positions here.
     if(typeof Image!=='undefined')this.syncBlocks(true);
