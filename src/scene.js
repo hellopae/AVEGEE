@@ -25,7 +25,7 @@ import { TOWN_DAIS, TOWN_PROP_SITES } from './town-layout.js?v=k1d';
 import { DAIS_GEOMETRY, daisWorldPoint, daisFloorAt } from './town-dais-geometry.js';
 import { drawTownTerrain, townTerrainImage } from './town-terrain.js?v=k1d';
 import { drawTownFlow } from './town-flow.js?v=n4';
-import { drawTownFluidFx, townFluidFxClock, townFluidOwnsFlow } from './town-fluid-fx.js?v=v5fx';
+import { drawTownFluidFx, townFluidFxClock } from './town-fluid-fx.js?v=v5fx';
 import { boatLane, boatPatrolTarget, stepBoat, boatWake } from './ferry-geometry.js';   // E2: the closed-court boat drifts to and fro, with a wake
 import { HARBOUR_BELLS } from './boatman.js';
 import { mapDprCap } from './graphics-setting.js';   // GFX-1110
@@ -367,15 +367,10 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   drawMapAmbientSky(ctx, g.zone, ambientTime, SCENE.w, SCENE.h, !!reducedMotion?.matches || !!g.paused, town && (g.zone === 'west' || g.zone === 'cyberhell'));   // zone 3 / 4 town: nothing here; the snow / rain are laid over the sprites below, the fog banks are depth-sorted into the actor list
   const cloudMs=townFluidFxClock();   // CLOUDS-MIX: one clock (stops with pause) for the direct Codex layer, the shader's paint and the puffs
   if(town&&townTerrainImage()&&cloudsMode()==='mix')drawCodexClouds(ctx,cloudMs,{reduced});   // Codex's layers under the shader: it paints opaque over them inside its own mask, so nothing is doubled
-  // Cyberhell has only the shader layer (flowUrl is null). Clip this
-  // pass alone so clouds, the rain and flames keep their own depth.
-  const maskWater=layout?.clipWater&&!reduced&&weatherEnabled()&&townFluidOwnsFlow();
-  if(maskWater){ctx.save();layout.clipWater(ctx);}
   if(town&&townTerrainImage())drawTownFluidFx(ctx,t,{reduced,paused:!!g.paused});   // Z1-V5-FX: painted lava / river / fall / cloud-sea frames
-  if(maskWater)ctx.restore();
   if(town&&townTerrainImage()&&cloudsMode()==='overlay')drawCodexClouds(ctx,t,{reduced});   // ?clouds=codex: the 13 Nov comparison (over the shader clouds)
   if(town&&townTerrainImage())drawCodexPuffs(ctx,cloudMs,{reduced});
-  if(town&&townTerrainImage()&&g.zone!=='th')drawZoneClouds(ctx,cloudMs,g.zone,{reduced,enabled:weatherEnabled()});   // FLUID-Z234: floating clouds of zones 2-4 on the ground layer (under every sprite)
+  if(town&&townTerrainImage()&&g.zone!=='th')drawZoneClouds(ctx,cloudMs,g.zone,{reduced,enabled:weatherEnabled(),cutMist:layout?.cutMist});   // FLUID-Z234: floating clouds of zones 2-4 on the ground layer (under every sprite)
   if(town&&townTerrainImage())drawTownFlow(ctx,t,reduced || !!g.paused);   // N4: lava / rivers / falls flow over the painted ground (off while the painted frames own them)
   // Defer plot markers with the labels, except beneath Yama. The opening
   // around his feet already lights the marker and keeps it behind him.
@@ -430,7 +425,9 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   }
 
   // Ground shadows and pools of light are painted before the depth-sorted objects.
-  for (const st of g.stations) {
+  const view = town && viewMetrics(ctx, SCENE.w, SCENE.h);
+  const visibleStations=layout?.visibleStations?.(g.stations,view)??g.stations;
+  for (const st of visibleStations) {
     if (st.build) continue;
     if (town) drawStationAO(ctx, st.def); else drawStationShadow(ctx, st.def);
     if (!westLit && ['sala','sawan','krajok'].includes(st.def.k))
@@ -492,7 +489,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   if(projection){
     const {x,y,w}=TOWN_DAIS,h=w*2/3;
     projection.sprite({x:x-w/2,y:y-h,w,h},daisDepthY(g.zone),img('town-judgment-th'),layout.daisPlan?.(TOWN_DAIS));
-    for(const {def,build} of g.stations){
+    for(const {def,build} of visibleStations){
       const plan=!build&&stationPlan(def,layout);
       if(plan)projection.sprite(plan.box,depthOf(def),img('st-'+def.k),plan);
     }
@@ -522,7 +519,6 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   // L1: actors on the Zone 1 map get a cast shadow on the ground and go darker inside building / tree shadows.
   const justice=bossJusticeCase(g);
   const actorSpots = [];
-  const view = town && viewMetrics(ctx, SCENE.w, SCENE.h);
   const light = projection && (g.zone==='th'||g.zone==='asia'||g.zone==='west') && townLightEnabled && view
     ? townLighting(ctx,view,g,t,reduced,townPropArt({kind:'torch'}),img('town-prop-lamp-gold'),mapViews.get(ctx.canvas)) : null;
   // West flames are effects, independent of the solid posts. Paint them
@@ -535,7 +531,11 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   const actorInView = (x, y, h) => !Number.isFinite(x + y + h) || inView(x - 2*h, y - 2*h, x + 2*h, y + h);
   // Event travellers use their own lighting. Apply the same foreground
   // cut as other actors, leaving interaction rings and labels alone.
-  const clipActor = (x,y,h,fn) => projection ? projection.clip(x,y,h,fn) : fn(ctx);
+  let beforeActor;
+  const clipActor = (x,y,h,fn) => {
+    beforeActor?.(x,y,h);
+    return projection ? projection.clip(x,y,h,fn) : fn(ctx);
+  };
   const shade = (x, y, h, fn) => {
     if (!town) return fn(ctx);
     if (actorInView(x, y, h)) return clipActor(x,y,h,c=>withTownShade(c,x,y,h,fn));
@@ -559,7 +559,8 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   // Preserve the painted bridge pass, but keep it below all actors in
   // the west preview. Subtract a constant so overlapping slice edges
   // still composite in the original order. The mesh cuts the body.
-  if(projection&&g.zone==='west')addBridgeRailFrontLayers((depth,draw)=>at(depth-SCENE.h,draw),ctx,g.zone,t);
+  if(layout?.bridgePass)beforeActor=layout.bridgePass(at,ctx,t);
+  else if(projection&&g.zone==='west')addBridgeRailFrontLayers((depth,draw)=>at(depth-SCENE.h,draw),ctx,g.zone,t);
   else if(town)addBridgeRailFrontLayers(at,ctx,g.zone,t);   // T3/5: the near rail of every bridge is drawn again over the legs of whoever stands on the deck
   if(projection&&g.zone==='th')addGroundSpriteLayers(at,ctx,projection);
   else if(town&&g.zone==='th')addGroundSpriteLayers(at,ctx);   // Z1-V5-FX2: trees / beds / rocks / bridge rails painted out of the HD chunks, drawn again as sprites
@@ -572,7 +573,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   // plot is open until construction finishes, including behind the crane.
   const scaffoldView=(g.zone==='west'||g.zone==='cyberhell')&&projection;
   const construction=scaffoldView?projectConstruction(scaffoldView):drawSheet;
-  for (const st of g.stations) at(st.build&&scaffoldView&&layout.covers(st.def.bx,st.def.by)
+  for (const st of visibleStations) at(st.build&&scaffoldView&&layout.covers(st.def.bx,st.def.by)
     ? st.def.by+CONSTRUCTION_DROP : depthOf(st.def), () =>
     drawStation(ctx, g, st, t, reduced, hover === st.def.k, overlay, scaffoldView, construction));
   at(depthOf(FRONTIER), () => drawMapBuilding(ctx, FRONTIER, t, false, hover === FRONTIER.k));

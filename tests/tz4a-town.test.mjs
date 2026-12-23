@@ -32,7 +32,10 @@ test('TZ4a loads on entry only and recovers old feet at the nearest legal positi
   const plan=townFor('cyberhell');
   assert.equal(townFor('west'),undefined);
   assert.equal(townFor('asia'),undefined);
-  assert.deepEqual([1239,1240,2580,2581].map(x=>plan.covers(x,400)),[false,true,true,false]);
+  // TZ4b moves the two outer boundaries to the map edges. Neither
+  // side of the former TZ4a joins may fall back to the owner grid.
+  assert.deepEqual([-1,0,3839,3840].map(x=>plan.covers(x,400)),[false,true,true,false]);
+  assert.deepEqual([1239,1240,2580,2581].map(x=>plan.covers(x,400)),[true,true,true,true]);
   const {x,y,path}=g.player;
   assert.equal(path,null);
   assert.ok(canWalk(x,y));
@@ -130,6 +133,7 @@ test('TZ4a water and lava use only the surveyed bank contours',async()=>{
   assert.ok(solids.find(s=>s.id==='stone-back').waterline);
   assert.ok(solids.find(s=>s.id==='bridge-4').waterline);
   assert.ok(solids.find(s=>s.id==='tea-bank').waterline);
+  assert.ok(solids.find(s=>s.id==='brassB-5').waterline);
 });
 
 test('TZ4a bridge D crosses the east join directly in both directions',async()=>{
@@ -160,4 +164,94 @@ test('TZ4a bridge D crosses the east join directly in both directions',async()=>
       }
     }
   }
+});
+
+test('TZ4b vacant plots, foundations and owner exclusions on both banks',async()=>{
+  const g=await setup(),layout=townFor(g.zone);
+  const plots={krata:[460,485],dab:[466,975],ngiw:[558,1446],sawan:[2600,379],
+    lokan:[3533,480],lan:[3230,864],krajok:[3485,1460]};
+  for(const def of STATIONS)assert.ok(stationPlan(def,layout),def.k);
+  for(const state of ['empty','scaffold','built','burned']){
+    g.stations=state==='empty'?[]:STATIONS.map(def=>({def,slots:[],build:state==='scaffold'?1:0,fire:state==='burned'?MOB.burnMax:0}));
+    g.syncBlocks(true);
+    for(const [key,p] of Object.entries(plots)){
+      assert.equal(canWalk(...p),state==='empty'||state==='scaffold',state+' '+key);
+      const def=STATIONS.find(d=>d.k===key),plan=stationPlan(def,layout);
+      assert.equal(plan.box.flip,key==='krata');
+      const view=townView({},g.zone),sort=def.by-36,front=frontAt(plan,p[0]);
+      view.sprite(plan.box,sort,{},plan);
+      assert.ok(view.depth(p[0],front-1)<sort&&view.depth(p[0],front+1)>sort,key);
+    }
+    for(const p of [[837,612],[805,952],[1001,986],[1146,709],[1156,1054],[1206,1119],
+      [2890,445],[3105,449],[3142,1598],[3348,1572],[863,598],
+      [3260,1434],[3381,536],[3577,1611],[620,2170],[3010,2140]])
+      assert.equal(canWalk(...p),false,state+' '+p);
+    for(const p of [[900,625],[905,961],[3000,412],[3218,1573]])
+      assert.ok(canWalk(...p),state+' '+p);
+  }
+});
+
+test('TZ4b direct two-way links across every join, bridge and side shelf',async()=>{
+  const g=await setup();
+  const links=[
+    [[1120,686],[1316,595]],[[1125,1032],[1335,1043]],[[1155,1039],[1323,1143]],
+    [[2469,451],[2685,450]],[[2462,999],[2693,1062]],
+    [[2810,465],[3225,496]],[[687,565],[1083,668]],[[737,968],[1086,1002]],[[3018,1595],[3410,1553]],
+    [[496,743],[681,741]],[[544,1210],[730,1203]],[[2690,930],[2990,880]],[[2931,1586],[3079,1594]],
+  ];
+  for(const state of ['empty','scaffold','built','burned']){
+    g.stations=state==='empty'?[]:STATIONS.map(def=>({def,slots:[],build:state==='scaffold'?1:0,fire:state==='burned'?MOB.burnMax:0}));
+    g.syncBlocks(true);
+    for(const endpoints of links)for(const [i,from] of endpoints.entries()){
+      const to=endpoints[1-i],message=state+' '+from+' → '+to;
+      const path=findPath(...from,...to);
+      assert.deepEqual(path?.at(-1),to,message);
+      let prev=from,length=0;
+      for(const p of path){
+        assert.ok(clearLine(prev,p),message);
+        length+=Math.hypot(p[0]-prev[0],p[1]-prev[1]);
+        prev=p;
+      }
+      assert.ok(length<1.3*Math.hypot(to[0]-from[0],to[1]-from[1]),message);
+    }
+  }
+});
+
+test('TZ4b wood handrail leaves daylight between the beam and sill',()=>{
+  const {solids}=townMesh();
+  const face=solids.find(o=>o.id==='plank-front-bar-2');
+  const beam=face.faces[0].map(([x,y,h])=>[x,y-h]);
+  assert.ok(t.townInPolygon(3241,1580,beam));
+  assert.equal(t.townInPolygon(3241,1586,beam),false);
+  assert.equal(inFront({depth:face.depth,points:beam},1597),null);
+});
+
+test('TZ4b restores invalid saves on either side to the closest legal foot',async()=>{
+  const g=await setup();
+  for(const [x,y] of [[837,612],[805,952],[2578,493],[3143,1598],[3474,597]]){
+    const save=createGame().snapshot();
+    save.zone=g.zone;
+    save.townSkinMigrated={cyberhell:true};
+    Object.assign(save.player,{x,y,tx:x+5,ty:y+5,path:[[x+5,y+5]]});
+    assert.ok(g.restore(save));
+    const {x:u,y:v,path}=g.player;
+    assert.ok(!canWalk(x,y)&&canWalk(u,v));
+    assert.equal(path,null);
+    const distance=Math.hypot(x-u,y-v),r=Math.ceil(distance);
+    for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++)
+      if(Math.hypot(i,j)<distance)assert.equal(canWalk(x+i,y+j),false);
+  }
+});
+
+test('TZ4b camera keeps neighbouring façades, scaffolds and fire effects',async()=>{
+  const g=await setup(),layout=townFor(g.zone);
+  const stations=STATIONS.map(def=>({def}));
+  const view={x:2600,y:350,w:250,h:140};
+  const visible=()=>layout.visibleStations(stations,view).map(st=>st.def.k);
+  assert.ok(visible().includes('sawan'));
+  assert.ok(!visible().includes('dab'));
+  stations.find(st=>st.def.k==='dab').fire=MOB.burnMax;
+  stations.find(st=>st.def.k==='lan').build=1;
+  for(const id of ['tarang','dab','lan'])assert.ok(visible().includes(id),id);
+  assert.deepEqual(layout.visibleStations(stations,null),stations);
 });
