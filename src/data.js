@@ -1961,6 +1961,10 @@ export const CHALLENGE_STAND = {
 export const challengeKeyOf = zone => `${zone === 'cyberhell' ? 'cyber' : zone}Challenge`;
 /** FB6-EV14b (owner 23 Dec): once beaten, Zone 1's captain leaves the arena for good - the story puts him in the cave next. The other captains stay for rematches. */
 export const CHALLENGE_BOSS_LEAVES = Object.freeze({ th:true });
+/** FB6-EV8: the captain's first line is said to the guide who walks with Yama (Tanthasura knows Yomathat) - without him it is left out. */
+export const CHALLENGE_TALK_NEEDS_GUIDE = Object.freeze({ th:true });
+/** FB6-EV8: which way each captain's drawing looks (viewer's left / right) - in the talk scene he stands on the right and must look left. */
+export const BOSS_TALK_FACE = Object.freeze({ th:'L', asia:'L', west:'L', cyberhell:'R' });
 const challengeEvent = (zone, extra) => ({
   k:challengeKeyOf(zone), challenge:true, atCases:999, mode:'waves',
   title:{ th:'ประลองปีศาจชายแดน', en:'Frontier Trial' },

@@ -12,7 +12,7 @@ export const ART = Object.freeze({
 
 export const CERBERUS_TEXT = Object.freeze({
   // NC-1 the gate is reached
-  arrive:{ title:'ผู้พิทักษ์ประตูปัจฉิม', text:'ประตูปัจฉิมถูกหิมะกลบครึ่งบาน สุนัขสามเศียรขนาดใหญ่ยืนขวางกลางทางและไม่ขยับหลบ มูซาชิกระซิบว่ามันไม่เคยเปิดทางให้ใครด้วยคำพูด เตรียมทีมให้พร้อม', button:'เข้าไปพบ', art:ART.portrait,
+  arrive:{ title:'ผู้พิทักษ์ประตูปัจฉิม', text:'ประตูปัจฉิมถูกหิมะกลบครึ่งบาน สุนัขสามเศียรขนาดใหญ่ยืนขวางกลางทางและไม่ขยับหลบ มูซาชิกระซิบว่ามันไม่เคยเปิดทางให้ใครด้วยคำพูด เตรียมทีมให้พร้อม', button:'เข้าไปพบ', art:ART.portrait, talk:{ url:ART.sprite, face:'L' },
     en:{ title:'The Guardian of the Western Gate', text:'The western gate is half-buried in snow. A huge three-headed hound stands across the road and does not step aside. Musashi whispers that it has never opened the way for anyone by words. Ready your team.', button:'Approach' } },
   title:{ th:'ศึกประตูปัจฉิม · เซอร์เบอรัส', en:'Battle at the Western Gate · Cerberus' },   // NC-2 (the banner)
   alert:{ th:'ประตูปัจฉิมถูกหิมะกลบครึ่งบาน สุนัขสามเศียรขนาดใหญ่ยืนขวางกลางทางและไม่ขยับหลบ มูซาชิกระซิบว่ามันไม่เคยเปิดทางให้ใครด้วยคำพูด เตรียมทีมให้พร้อม', en:'The western gate is half-buried in snow. A huge three-headed hound stands across the road and does not step aside. Musashi whispers that it has never opened the way for anyone by words. Ready your team.' },

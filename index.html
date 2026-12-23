@@ -388,6 +388,7 @@ dialog.battle-reward.reward-world[open]{width:100vw;height:100dvh;max-width:none
 /* FB6 BA7: after a border / gate fight the live place stays behind the reward and item windows */
 /* FB6 EV10 (owner 23 Dec "ตัวเลือกเป้าหมายโดนตัวละครบัง"): the enemy tag is above every sprite; ui.js places it just over the drawn figure. */
 .arena.combat-arena [data-foe-id] .target-prompt{z-index:60}
+.battle-place.on-road .dungeon-view{position:absolute;inset:0;height:100%;min-height:0;border:0;border-radius:0}.battle-place.on-road .dungeon-stage{flex:1;height:auto;min-height:0}.battle-place.on-road .dungeon-view :is(button,nav,aside,.dungeon-minimap,.dungeon-status,.dungeon-actions){display:none!important}
 .battle-place{position:fixed;inset:0;z-index:2000;pointer-events:none;background:#100a15}
 dialog.battle-reward.reward-world.reward-place[open]{background:rgba(22,14,22,.38)}
 dialog.reward-place::backdrop{background:transparent}

@@ -31,8 +31,8 @@ export const GATE_VICTORY = Object.freeze({
   en:'Guan Yu returns to guard the Eastern Gate and is ready to join your team in battle.',
 });
 export const GATE_NOTICES = Object.freeze({
-  // NG-1 (the notice that comes with the alert before the scene)
-  [GATE.arriveNotice]:{ borderGate:true, title:GATE_TEXT.title.th, text:GATE_TEXT.alert.th, button:GATE_TEXT.go.th, art:ART.portrait, en:{ title:GATE_TEXT.title.en, text:GATE_TEXT.alert.en, button:GATE_TEXT.go.en } },
+  // NG-1 (the notice that comes with the alert before the scene) - FB6-EV21: shown as a talk scene (`talk` = the keeper's drawing, which way it looks)
+  [GATE.arriveNotice]:{ borderGate:true, talk:{ url:ART.sprite, face:'R' }, title:GATE_TEXT.title.th, text:GATE_TEXT.alert.th, button:GATE_TEXT.go.th, art:ART.portrait, en:{ title:GATE_TEXT.title.en, text:GATE_TEXT.alert.en, button:GATE_TEXT.go.en } },
   // NG-4 (comes on the first day in Zone 2, when he stands at the gate as the Guard)
   [GATE.guardNotice]:{ ...GATE_TEXT.guard, art:ART.portrait },
   // NY-4 (after the gift scene; NY-3 "A gift from your brother" is the grant receipt of src/boss-guides.js - Thai text there, the receipt window has no English yet)
