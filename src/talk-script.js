@@ -1,7 +1,7 @@
 // FB8-T2 (EV3 / EV4 / EV6): the ONE converter from a script ("ชื่อ: \"คำพูด\"" rows) to the big talk scene. Pure logic, no DOM, no game state.
 // The script text is never rewritten: a row only loses its "name:" label (it becomes the name plate / a dimmed narration box) and the quote marks around
 // a whole spoken line. A stage direction written beside the name moves to the front of the line, because the plate carries the name only.
-import { actorOf, actorPortrait } from './talk-cast.js';
+import { actorOf, actorPortrait, figurePortrait, standingOf } from './talk-cast.js';
 import { speakerName } from './talk-box.js';
 
 const NARRATOR = /^(บรรยาย|Narration|Narrator)$/;
@@ -101,4 +101,49 @@ export function storySteps(story, ctx = {}) {
   });
   stageLines(talk.map(t => t.beat), ctx).forEach((line, i) => Object.assign(talk[i].step, line));
   return steps;
+}
+
+/** A plain script (a window's rows) as talk lines. `soul` = the standing picture of the soul the scene is about. */
+export function scriptLines(text, ctx = {}, title = '') {
+  const beats = parseScript(text);
+  const partner = ctx.partner ?? (ctx.soul ? figurePortrait(ctx.soul) : null);
+  return stageLines(beats, { ...ctx, partner }).map(line => ({ ...line, title }));
+}
+
+/**
+ * A notice window -> talk lines, or null when it is not a conversation (building opened, a gift, the lamp ...: it stays a window).
+ * A conversation: somebody speaks in it, or it announces a person who has arrived (their picture stands opposite Yama while it is told).
+ */
+export function noticeLines(id, notice, ctx = {}) {
+  if (!notice || notice.openWeapons || notice.openKeepsakes || notice.openLamp) return null;
+  const rows = [notice.text, notice.detail].filter(Boolean).join('\n');
+  const person = /-profile(-f)?\.webp/.test(notice.art || '') ? standingOf(notice.art) : '';
+  if (!hasSpeech(parseScript(rows)) && !(/-arrive$/.test(id) && person)) return null;
+  return scriptLines(rows, { ...ctx, soul:person }, notice.title);
+}
+
+// EV4: a line of the interrogation record that is the spirit's own voice ("...", a confession after the roar / the ice jar) - the rest is a note.
+const SOUL_VOICE = /^(?:(?:⚖️|💢)\s*)?(?:\.\.\.)?["“]|^❄️[^“]*“/;
+const SPIRIT = Object.freeze({ id:'spirit', soul:true });
+
+/**
+ * What just happened at the interrogation -> the talk scene, or null when it stays on the page only.
+ * `added` = the new rows of the record (soul.said entries), `lead` = the statement that was pressed (the spirit says it).
+ * The record itself is not touched. A scene plays when a named person speaks (Nira, Kan, Satori, a relative ...) or the spirit is a known one (has a case);
+ * a generic spirit's short answer with nobody else speaking stays as before.
+ */
+export function testimonyScene(added, soul, { lead = '', ...ctx } = {}) {
+  const who = soul.name || soul.who || '';
+  const spirit = text => ({ kind:'say', who, actor:SPIRIT, text, raw:text });
+  const beats = (added || []).map(({ text }) => {
+    const row = parseRow(text);
+    if (row.kind === 'say' && row.actor) return row;
+    if (/^🔮 กานต์/.test(text)) return { kind:'say', who:'กานต์', actor:actorOf('กานต์'), text, raw:text };   // Kan's clue is told by Kan
+    if (SOUL_VOICE.test(text)) return spirit(unquote(text));
+    return { kind:'narr', text, raw:text };
+  });
+  const named = beats.some(b => b.kind === 'say' && !b.actor?.soul);
+  if (!named && !(soul.case && (lead || hasSpeech(beats)))) return null;
+  if (lead) beats.unshift(spirit(lead));
+  return stageLines(beats, { ...ctx, partner:ctx.soul ? figurePortrait(ctx.soul) : null }).map(line => ({ ...line, title:'' }));
 }

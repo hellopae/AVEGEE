@@ -139,7 +139,8 @@ import { t, getLang, setLang, onLangChange, applyI18n } from './i18n.js';
 import { pickText } from './boss-skills.js';   // BOSS-SKILLS   // ข้อ C ชุด 15 — ชั้นแปล TH/ENG
 import { ZONE_MAP, zoneMapRoute } from './zone-map.js';
 import { STORY, ABILITY_REWARDS, storyOf } from './story.js';
-import { storySteps } from './talk-script.js';
+import { storySteps, scriptLines, noticeLines, parseScript, hasSpeech, testimonyScene } from './talk-script.js';
+import { standingOf } from './talk-cast.js';
 import { SITA, NOTICES, BREACH_ART } from './z1-events.js';
 import { YOMATHAT, PIER_TALK } from './z1-yomathat.js';
 import { HARBOR, PIER_TALK as LIAN_TALK } from './z2b-harbor.js';   // T6/4
@@ -1634,12 +1635,14 @@ function updateLupinFab() {
 }
 /** the worker's talk + the two choices; "You are not a worker here" -> z4-lupin-catch (once) -> the fight (HOME-67 helps); the other choice: he laughs and stays (the quest is not closed) */
 function openLupinWorker() {
-  const en = getLang() === 'en'; pauseForDlg();
-  const talk = Z4L_TALK.lines.map(l => `<p>${esc(en ? l.en : l.th)}</p>`).join('');
-  modal(`<h2>${esc(en ? 'The Strange Worker' : 'คนงานแปลกหน้า')}</h2><div class="pier-talk">${talk}</div><div class="row">${Z4L_TALK.choices.map((c, i) => `<button class="gold" data-lupin-choice="${i}">${esc(en ? c.en : c.th)}</button>`).join('')}</div>`, d => {
-    d.querySelector('[data-lupin-choice="0"]').onclick = () => { dlg.close(); lupinCatch(); };
-    d.querySelector('[data-lupin-choice="1"]').onclick = () => { dlg.close(); setTimeout(() => modal(`<div class="pier-talk">${(en ? LUPIN_LET_GO.en : LUPIN_LET_GO.th).map(l => `<p>${esc(l)}</p>`).join('')}</div><div class="row"><button class="gold" data-close>${esc(en ? 'Later' : 'ไว้คราวหน้า')}</button></div>`), 0); };   // the worker's answer to "sorry, I made a mistake" (Rae's lines, T9)
-  });
+  const en = getLang() === 'en', worker = 'img/z4-events/char-worker-lupin.webp', title = en ? 'The Strange Worker' : 'คนงานแปลกหน้า';
+  const acts = [
+    () => { dlg.close(); lupinCatch(); },
+    () => { dlg.close(); setTimeout(() => talkWindow(en ? LUPIN_LET_GO.en : LUPIN_LET_GO.th, { title, soul:worker,
+      actions:[{ label:t('common.close'), gold:true, attr:'data-close', act:() => dlg.close() }] }), 0); },
+  ];
+  talkWindow(Z4L_TALK.lines.map(l => (en ? l.en : l.th)), { title, soul:worker,
+    actions:Z4L_TALK.choices.map((c, i) => ({ label:en ? c.en : c.th, gold:true, attr:`data-lupin-choice="${i}"`, act:acts[i] })) });
 }
 function lupinCatch() {
   const go = () => { if (g.startLupinFight()) { zoneEventTried.add(`cyberhell:${Z4L.eventKey}`); openBattle(afterBreachBattle); } };
@@ -2385,7 +2388,6 @@ function openBossArrive(z, onDone, lastLabel) {
   if (!lines.length) { onDone(); return; }
   const name = english ? z.bossNameEn || z.bossName : z.bossName;
   const heading = english ? `${name} has arrived` : `${name}มาถึงแล้ว`;
-  const nextLabel = english ? 'Next →' : 'หน้าถัดไป →';
   const endLabel = lastLabel || (english ? '⚔️ Fight' : '⚔️ สู้เลย');
   const zn = ZONES.findIndex(x => x.k === z.k) + 1;
   // 30A: โซน 2–4 ใช้ฉากมาถึงตรง path ที่มีจริง ไม่รอ manifest/ภาพ closeup (closeup จตุรัสทำให้กรอบสูงจนข้อความตกขอบจอ)
@@ -2393,24 +2395,6 @@ function openBossArrive(z, onDone, lastLabel) {
   const bossProfile = z.k !== 'th' && zoneImg(`Boss Zone${zn}-profile`);
   const bg = bossArrivalScene(z.k) || (bossProfile && bossProfile.src) || artUrl(`Intro-Boss-Zone${zn}`) || artUrl('hero-boss');
   pauseForDlg();
-  let i = 0;
-  const paint = () => {
-    const line = lines[i];
-    const m = line.match(/^([^:]+):\s*(.+)$/);
-    const speaker = m ? m[1] : name;
-    const text = (m ? m[2] : line).replace(/^"|"$/g, '');
-    const pageLabel = english ? `Page ${i + 1} of ${lines.length}` : `หน้า ${i + 1} จาก ${lines.length}`;
-    dlg.innerHTML = `<div class="intro-comic" role="region" aria-label="${esc(heading)} · ${esc(pageLabel)}">
-      <div class="intro-comic-frame">
-        <img src="${bg}" alt="" onerror="this.onerror=null;this.src='${artUrl('hero-boss')}'">
-        <div class="intro-comic-head"><span>👑 ${esc(heading)}</span><span>${i + 1} / ${lines.length}</span></div>
-      </div>
-      <div class="intro-comic-caption"><h2>${esc(speaker)}</h2><p>${esc(text)}</p></div>
-      <div class="intro-comic-controls"><button class="gold" id="arrive-next">${esc(i + 1 === lines.length ? endLabel : nextLabel)}</button></div>
-    </div>`;
-    prepareComicImages(dlg);
-    dlg.querySelector('#arrive-next').onclick = () => { if (++i >= lines.length) dlg.close(); else paint(); };
-  };
   openDlg('intro-comic-dialog');
   // Replacing the preparation dialog queues an old close event. Wait for
   // this introduction to close, rather than starting combat on that event.
@@ -2421,7 +2405,9 @@ function openBossArrive(z, onDone, lastLabel) {
     dlg.removeEventListener('close', finish); onDone();
   };
   dlg.addEventListener('close', finish);
-  paint();
+  const rows = lines.map(line => spoken(name, line)).join('\n');
+  playStoryTalk(dlg, { title:heading, pages:[{ image:bg, title:`👑 ${heading}`, line:rows }] }, () => dlg.close(), null,
+    { actions:[{ label:endLabel, gold:true, attr:'id="arrive-next"', act:() => dlg.close() }] });
 }
 
 /** การ์ตูนแนะนำสาขาใหม่ — ใช้ภาพ intro-zone<N> ที่เจ้าของวาดไว้หนึ่งภาพต่อโซน
@@ -2443,6 +2429,14 @@ function openZoneArrival(z) {
     hint:'หัวหน้าประจำศาลจะช่วยท่านพิจารณาคดีของสาขานี้' });
   let page = 0;
   pauseForDlg();
+  if (intro) {   // the head of the court speaks: the arrival picture and its words, his painting, then the talk
+    const seen = () => { g.zoneIntroSeen[z.k] = true; g.markHistoryHead(z.k); g.save(); dlg.close(); };
+    paintedTalk({ title:z.name, pages:[
+      { image:pages[0].image, title:z.name, line:`${pages[0].line}\n${pages[0].hint}` },
+      { image:intro.image, title:intro.speaker, line:spoken(intro.speaker, intro.guidance) },
+    ] }, { extraHtml:`<p class="hint">${esc(pages[1].hint)}</p>`, actions:[{ label:'เริ่มงาน', gold:true, attr:'data-arrival-next', act:seen }] });
+    return;
+  }
   const paint = () => {
     const current = pages[page];
     dlg.innerHTML = `<div class="intro-comic zone-arrival" role="region" aria-label="แนะนำ ${esc(z.name)} หน้า ${page + 1} จาก ${pages.length}">
@@ -3801,20 +3795,34 @@ function openQuests(id = null,{owner=null,notice='',celebrate=false}={}){
   const fb=q.feather?featherText().buttons:null,featherGive=!!q.feather&&s.step===1&&!s.done,
     featherNeed=featherGive?`<p class="quest-need" role="status">${Object.entries(FEATHER_NEED).map(([k,n])=>esc(featherText().have(k,Math.min(n,g.inventory?.[k]||0),n))).join(' · ')}</p>`:'';
   const nextLabel=q.feather?(s.step===0?fb.take:featherGive?fb.give:fightQuest?(retryFight?QUEST_FIGHT_SYSTEM_TEXT.retry:fb.place):fb.talk):(s.step===0?'รับภารกิจ':fightQuest?(retryFight?QUEST_FIGHT_SYSTEM_TEXT.retry:'เผชิญหน้า'):'คุย · ดำเนินภารกิจ');
+  const renderedStep=s.step,questAct=d=>{
+      const advanceOnce=createQuestAction(g,id,renderedStep);
+      return c=>{if(renderedStep===0&&!ownerConversation||questState(g,id).step!==renderedStep)return;const accepting=renderedStep===0;
+        const buttons=[...d.querySelectorAll('[data-quest-next],[data-quest-choice]')],disabled=buttons.map(b=>b.disabled);buttons.forEach(b=>b.disabled=true);
+        if(!advanceOnce(c)){buttons.forEach((b,i)=>b.disabled=disabled[i]);return;}
+        const line=crossZoneTalk(g,p.npc);if(line)g.log(`${p.name}: ${line}`);if(accepting)trackedQuestId=id;refresh();
+        // a quest fight started: show Rae's scene, then the battle (the result scene brings the player back here)
+        if(g.battle?.kind==='questFight'){if(retryNow)openBattle(afterQuestFight(id,owner));else openQuestFightScene(id,{owner});return;}
+        const closed=questState(g,id).done;
+        openQuests(id,{owner,notice:accepting?'รับภารกิจ “'+q.title+'” แล้ว':closed?'ปิดภารกิจ “'+q.title+'” แล้ว':'',celebrate:closed});
+      };
+  };
+  // FB8-T2 (EV6): talking to the owner of the quest is the talk scene - the same rows, the same buttons. The journal (opened from a list) stays a journal.
+  const rows=(lines||[]).map(plainQuest);
+  if(ownerConversation&&!blocked&&!waiting&&typeof talkWindow==='function'&&hasSpeech(parseScript(rows.join('\n')))){
+    const act=questAct(dlg),open=!s.done&&!handoffNeed&&g.zone===p.zone&&questNear(g,q);
+    const actions=[...(!open?[]:choices?q.choices.map((c,i)=>({label:c,gold:true,attr:`data-quest-choice="${i}"`,disabled:q.id==='sqMerchant'&&i===1&&g.coin<60,act:()=>act(i)}))
+        :[{label:nextLabel,gold:true,attr:'data-quest-next',disabled:featherGive&&!featherHas(g),act:()=>act(null)}]),
+      {label:'รายการภารกิจ',attr:'data-quest-list',act:()=>openHelp('quests')},{label:'ปิด',attr:'data-close',act:()=>dlg.close()}];
+    talkWindow(rows,{title:q.title,actions,cls:'quest-journal',extraHtml:`${notice?`<p class="quest-accepted" role="status">${esc(notice)}</p>`:''}${featherNeed}${
+      s.done?`<p>✓ ปิดภารกิจแล้ว · รางวัลรับไปแล้วครั้งเดียว</p>${questReceiptHtml(s.reward,celebrate)}`:handoffNeed?`<p class="quest-handoff-need" role="status">${esc(handoffNeed.text)}</p>`:''}`});
+    return;
+  }
   modal(`<h2>${esc(q.title)}</h2>${notice?`<p class="quest-accepted" role="status">${esc(notice)}</p>`:''}<p>${esc(p.name)} · ${esc(zoneName(p.zone))}</p><img src="${esc(art)}" alt="${esc(p.name)}" style="max-height:160px;max-width:160px;object-fit:contain"><div>${(lines||[]).map(l=>`<p>${esc(plainQuest(l))}</p>`).join('')}</div>${featherNeed}${blocked?'<p>ไว้หลังเรื่องนี้จบ</p>':waiting?'<p>รอตัดสินสำนวนที่เรียกไว้แล้ว · กลับไปที่ห้องพิพากษา</p>':s.done?`<p>✓ ปิดภารกิจแล้ว · รางวัลรับไปแล้วครั้งเดียว</p>${questReceiptHtml(s.reward,celebrate)}`:handoffNeed?`<p class="quest-handoff-need" role="status">${esc(handoffNeed.text)}</p>`:g.zone!==p.zone?`<p>ไปทางเรือสู่${esc(zoneName(p.zone))} แล้วกลับมาเปิดภารกิจนี้</p>`:!questNear(g,q)?'<button data-walk-quest>เดินไปจุดนัด</button>':acceptanceNeedsTalk?`<button type="button" data-quest-talk>คุยกับ${esc(p.name)}เพื่อรับภารกิจ</button>`:choices?q.choices.map((c,i)=>`<button data-quest-choice="${i}" ${q.id==='sqMerchant'&&i===1&&g.coin<60?'disabled':''}>${esc(c)}</button>`).join(''):`<button data-quest-next ${featherGive&&!featherHas(g)?'disabled':''}>${esc(nextLabel)}</button>`}<div class="row"><button data-quest-list>รายการภารกิจ</button><button data-close>ปิด</button></div>`,d=>{
     d.querySelector('[data-quest-list]').onclick=()=>openHelp('quests');
     d.querySelector('[data-quest-talk]')?.addEventListener('click',()=>{if(questNear(g,q))openOwnerQuests(p.npc);});
     d.querySelector('[data-walk-quest]')?.addEventListener('click',()=>{d.close();g.walkTo(p.x,p.y);});
-    const renderedStep=s.step,advanceOnce=createQuestAction(g,id,renderedStep);
-    const act=c=>{if(renderedStep===0&&!ownerConversation||questState(g,id).step!==renderedStep)return;const accepting=renderedStep===0;
-      const buttons=[...d.querySelectorAll('[data-quest-next],[data-quest-choice]')],disabled=buttons.map(b=>b.disabled);buttons.forEach(b=>b.disabled=true);
-      if(!advanceOnce(c)){buttons.forEach((b,i)=>b.disabled=disabled[i]);return;}
-      const line=crossZoneTalk(g,p.npc);if(line)g.log(`${p.name}: ${line}`);if(accepting)trackedQuestId=id;refresh();
-      // a quest fight started: show Rae's scene, then the battle (the result scene brings the player back here)
-      if(g.battle?.kind==='questFight'){if(retryNow)openBattle(afterQuestFight(id,owner));else openQuestFightScene(id,{owner});return;}
-      const closed=questState(g,id).done;
-      openQuests(id,{owner,notice:accepting?'รับภารกิจ “'+q.title+'” แล้ว':closed?'ปิดภารกิจ “'+q.title+'” แล้ว':'',celebrate:closed});
-    };
+    const act=questAct(d);
     d.querySelector('[data-quest-next]')?.addEventListener('click',()=>act(null));
     d.querySelectorAll('[data-quest-choice]').forEach(b=>b.onclick=()=>act(Number(b.dataset.questChoice)));
   },'quest-journal');
@@ -3837,10 +3845,10 @@ function openQuestFightScene(id,{owner=null}={}){
   const def=QUEST_FIGHTS[id],b=g.battle;
   if(!def||b?.kind!=='questFight')return;
   const s=questState(g,id),lines=fightScene(id,s,'pre');
-  modal(`<h2>${esc(def.title)}</h2><div class="quest-fight-scene">${lines.map(l=>`<p>${esc(plainQuest(l))}</p>`).join('')}</div>${b.ownerJoined?'':`<p class="quest-fight-standby">${esc(QUEST_FIGHT_SYSTEM_TEXT.standby(def.ownerName))}</p>`}<div class="row"><button type="button" class="gold" data-quest-fight-go>⚔️ ${esc(QUEST_FIGHT_SYSTEM_TEXT.enter)}</button></div>`,d=>{
-    const block=e=>e.preventDefault();d.addEventListener('cancel',block);   // the fight is already open in g.battle: leave through the button only
-    d.querySelector('[data-quest-fight-go]').onclick=()=>{d.removeEventListener('cancel',block);if(g.battle?.kind==='questFight')openBattle(afterQuestFight(id,owner));};
-  },'quest-journal');
+  const block=e=>e.preventDefault();
+  talkWindow(lines.map(plainQuest),{title:def.title,cls:'quest-journal quest-fight-scene',extraHtml:b.ownerJoined?'':`<p class="quest-fight-standby">${esc(QUEST_FIGHT_SYSTEM_TEXT.standby(def.ownerName))}</p>`,
+    actions:[{label:`⚔️ ${QUEST_FIGHT_SYSTEM_TEXT.enter}`,gold:true,attr:'data-quest-fight-go',act:()=>{dlg.removeEventListener('cancel',block);if(g.battle?.kind==='questFight')openBattle(afterQuestFight(id,owner));}}]});
+  dlg.addEventListener('cancel',block);   // the fight is already open in g.battle: leave through the button only
 }
 /** openBattle() `after` for a quest fight: win/lose/flee text by Rae, then back to the quest dialogue */
 const afterQuestFight=(id,owner)=>(over,done)=>openQuestFightResult(id,done?.over==='win'?'win':'lose',owner);
@@ -3850,18 +3858,16 @@ function openQuestFightResult(id,outcome,owner=null){
   // PART-A: lost / fled → "สู้อีกครั้ง" (same choice, straight back into the fight) or "พักไว้ก่อน" (back to the map; the quest stays at step 3 and can be fought later from the quest window)
   // T5'/0: a lost fight now ends at the tea house (g.pendingRecovery) - no instant retry from the scene; the quest keeps its step and is fought again from the quest window
   const toTea=outcome!=='win'&&!!g.pendingRecovery;
-  const buttons=outcome==='win'?`<button type="button" class="gold" data-quest-fight-next>${esc(QUEST_FIGHT_SYSTEM_TEXT.back)}</button>`:`${toTea?'':`<button type="button" class="gold" data-quest-fight-retry>⚔️ ${esc(QUEST_FIGHT_SYSTEM_TEXT.retry)}</button>`}<button type="button" ${toTea?'class="gold" ':''}data-quest-fight-rest>${esc(QUEST_FIGHT_SYSTEM_TEXT.rest)}</button>`;
-  modal(`<h2>${esc(def.title)}</h2><div class="quest-fight-scene">${lines.map(l=>`<p>${esc(plainQuest(l))}</p>`).join('')}</div>${outcome==='win'?(def.unlockLog?`<p class="quest-accepted" role="status">${esc(def.unlockLog)}</p>`:''):`<p>${esc(toTea?(getLang()==='en'?QUEST_FIGHT_SYSTEM_TEXT.loseNoteTeaEn:QUEST_FIGHT_SYSTEM_TEXT.loseNoteTea):QUEST_FIGHT_SYSTEM_TEXT.loseNote)}</p>`}<div class="row">${buttons}</div>`,d=>{
-    if(outcome==='win')sfx('star');
-    if(toTea)dlg.addEventListener('close',()=>setTimeout(()=>{if(g.pendingRecovery&&!dlg.open)g.onChange();},0),{once:true});   // closed with the X: the tea-house wake-up still follows
-    d.querySelector('[data-quest-fight-next]')?.addEventListener('click',()=>openQuests(id,{owner}));
-    d.querySelector('[data-quest-fight-rest]')?.addEventListener('click',()=>{dlg.close();refresh();if(g.pendingRecovery)g.onChange();});
-    d.querySelector('[data-quest-fight-retry]')?.addEventListener('click',()=>{
-      const retry=createQuestAction(g,id,questFightStep(QUESTS.find(x=>x.id===id)));
-      if(retry(null)&&g.battle?.kind==='questFight'){refresh();openBattle(afterQuestFight(id,owner));}
-      else openQuests(id,{owner});
-    });
-  },'quest-journal');
+  const again=()=>{const retry=createQuestAction(g,id,questFightStep(QUESTS.find(x=>x.id===id)));
+    if(retry(null)&&g.battle?.kind==='questFight'){refresh();openBattle(afterQuestFight(id,owner));}
+    else openQuests(id,{owner});};
+  const actions=outcome==='win'?[{label:QUEST_FIGHT_SYSTEM_TEXT.back,gold:true,attr:'data-quest-fight-next',act:()=>openQuests(id,{owner})}]
+    :[...(toTea?[]:[{label:`⚔️ ${QUEST_FIGHT_SYSTEM_TEXT.retry}`,gold:true,attr:'data-quest-fight-retry',act:again}]),
+      {label:QUEST_FIGHT_SYSTEM_TEXT.rest,gold:toTea,attr:'data-quest-fight-rest',act:()=>{dlg.close();refresh();if(g.pendingRecovery)g.onChange();}}];
+  talkWindow(lines.map(plainQuest),{title:def.title,cls:'quest-journal quest-fight-scene',actions,
+    extraHtml:outcome==='win'?(def.unlockLog?`<p class="quest-accepted" role="status">${esc(def.unlockLog)}</p>`:''):`<p>${esc(toTea?(getLang()==='en'?QUEST_FIGHT_SYSTEM_TEXT.loseNoteTeaEn:QUEST_FIGHT_SYSTEM_TEXT.loseNoteTea):QUEST_FIGHT_SYSTEM_TEXT.loseNote)}</p>`});
+  if(outcome==='win')sfx('star');
+  if(toTea)dlg.addEventListener('close',()=>setTimeout(()=>{if(g.pendingRecovery&&!dlg.open)g.onChange();},0),{once:true});   // closed with Esc: the tea-house wake-up still follows
 }
 /** old saves that closed quests before the reward table existed: told once, after the fact (the reward was already added when the save loaded) */
 function openRetroQuestNotice(){
@@ -3929,19 +3935,16 @@ function openOrochiArchive() {
   const intro = NOTICES['z2-orochi-arrive'];
   const file = en ? intro.en : intro;
   const prompt = retry ? zoneEventText(OROCHI_TEXT.title) : zoneEventText(OROCHI_TEXT.text);
-  modal(`<h2>${esc(zoneEventText(OROCHI_TEXT.name))}</h2><p>${esc(prompt)}</p>
-    ${retry ? '' : `<p>${g.zone === 'asia' ? '' : esc(zoneEventText(OROCHI_TEXT.travel))}</p><p>${esc(file.text)}</p>`}
-    <div class="row"><button class="gold" data-file>${esc(retry ? zoneEventText(OROCHI_TEXT.retry) : file.button)}</button>
-    <button data-close>${en ? 'Not yet' : 'ไว้ก่อน'}</button></div>`, d => {
-    d.querySelector('[data-file]').onclick = () => {
-      if (retry) {
-        if (g.startZoneEvent('asiaOrochi')) openBattle(afterBreachBattle);
-      } else {
-        const soul = g.openOrochiFile();
-        if (soul) openTrial('', soul);
-      }
-    };
-  });
+  const open = () => {
+    if (retry) { if (g.startZoneEvent('asiaOrochi')) openBattle(afterBreachBattle); return; }
+    const soul = g.openOrochiFile();
+    if (soul) openTrial('', soul);
+  };
+  const rows = [...String(prompt).split('\n'), ...(retry ? [] : [...(g.zone === 'asia' ? [] : String(zoneEventText(OROCHI_TEXT.travel)).split('\n')), ...String(file.text).split('\n')])];
+  talkWindow(rows, { title:zoneEventText(OROCHI_TEXT.name), actions:[
+    { label:retry ? zoneEventText(OROCHI_TEXT.retry) : file.button, gold:true, attr:'data-file', act:open },
+    { label:en ? 'Not yet' : 'ไว้ก่อน', attr:'data-close', act:() => dlg.close() },
+  ] });
 }
 
 function openNiraOffice() {
@@ -4158,15 +4161,20 @@ function openKinAfter(k) {
   const row = Z2_KIN_BY_KEY[k], rec = g.kinDone?.[k], nid = `kin-after-${k}`;
   if (!row || !rec) { g.ackNotice(nid); return; }
   pauseForDlg();
-  const lines = arr => arr.map(l => `<p>${esc(l)}</p>`).join('');
   const en = getLang() === 'en', pickL = (th, e) => (en && e) || th;
-  const paint = () => modal(`<div class="event-alert-main z1-notice kin-after"><h2>${esc(pickL(row.notice.title, row.notice.en?.title))}</h2>
-      ${rec.choice == null ? lines(pickL(row.after, row.afterEn)) + `<div class="event-alert-actions kin-choices">${row.choices.map((c, i) => `<button class="gold" data-kin-choice="${i}">${esc(pickL(c.label, c.labelEn))}</button>`).join('')}</div>`
-        : lines(pickL(row.choices[rec.choice].lines, row.choices[rec.choice].linesEn)) + (row.closing ? lines(pickL(row.closing, row.closingEn)) : '')   // T5'/6 (Rae 9.5): the closing talk, then what he gives
-          + (row.reward ? `<p class="hint">${esc(g.kinRewardText(k, en))}</p>` : '') + `<div class="event-alert-actions"><button class="gold" data-kin-done>ปิด</button></div>`}</div>`, d => {
-    d.querySelectorAll('[data-kin-choice]').forEach(b => b.onclick = () => { rec.choice = Number(b.dataset.kinChoice); g.payKinReward(k); g.kinChoiceMade?.(k, rec.choice); g.save(); paint(); });
-    d.querySelector('[data-kin-done]')?.addEventListener('click', () => { g.ackNotice(nid); dlg.close(); setTimeout(() => g.onChange(), 0); });
-  }, 'event-alert');
+  const soul = standingOf(NOTICES[`kin-${k}`]?.art);                       // the relative's own drawing: what the talk is about
+  const paint = () => {
+    const chosen = rec.choice != null;
+    const rows = chosen ? [...pickL(row.choices[rec.choice].lines, row.choices[rec.choice].linesEn), ...(row.closing ? pickL(row.closing, row.closingEn) : [])]   // T5'/6 (Rae 9.5): the closing talk, then what he gives
+      : pickL(row.after, row.afterEn);
+    const actions = chosen
+      ? [{ label:t('common.close'), gold:true, attr:'data-kin-done', act:() => { g.ackNotice(nid); dlg.close(); setTimeout(() => g.onChange(), 0); } }]
+      : row.choices.map((c, i) => ({ label:pickL(c.label, c.labelEn), gold:true, attr:`data-kin-choice="${i}"`,
+        act:() => { rec.choice = i; g.payKinReward(k); g.kinChoiceMade?.(k, rec.choice); g.save(); paint(); } }));
+    dlg.replaceChildren(); openDlg('story-talk notice-scene kin-after');
+    renderStoryTalk(dlg, scriptLines(rows.join('\n'), talkContext({ soul }), pickL(row.notice.title, row.notice.en?.title)),
+      { actions, extraHtml:chosen && row.reward ? `<p class="hint">${esc(g.kinRewardText(k, en))}</p>` : '' });
+  };
   paint();
   onDlgClose(() => { if (rec.choice != null && g.notices.includes(nid)) g.ackNotice(nid); });
 }
@@ -4201,6 +4209,19 @@ function openStoryNotice(id) {
   if ((id === 'lamp-helper-kumanthong' && g.notices[1] === 'weapon-fafuen-received') ||
       (n.openLamp && g.notices[1]?.startsWith('keepsake-')))
     n = { ...n, openLamp:false, button:getLang() === 'en' ? 'Next' : 'ถัดไป' };
+  // FB8-T2 (EV3/EV6): a notice in which somebody speaks, or that announces somebody, is the talk scene (both of its old pages, in order).
+  const said = !n.openWeapons && !n.openKeepsakes && typeof noticeLines === 'function' && noticeLines(id, n, talkContext());
+  if (said) {
+    const done = () => {
+      if (!dlg.open) return;
+      if (id === 'z2-orochi-arrive' && g.queue[0]?.case === 'orochiman') onDlgClose(() => openTrial());
+      g.ackNotice(id); dlg.close(); setTimeout(() => g.onChange(), 0);
+    };
+    dlg.replaceChildren(); openDlg('story-talk notice-scene');
+    renderStoryTalk(dlg, said, { actions:[{ label:n.detail ? t('common.close') : n.button, gold:true, attr:'data-notice-ok', act:done }] });
+    onDlgClose(() => { if (g.notices.includes(id)) g.ackNotice(id); });
+    return;
+  }
   // A plain bout has no win cutscene. Show its closing lines with the first receipt.
   const bout = n.openKeepsakes && COL_EVENTS.find(row => row.k === n.event);
   const victory = bout && (getLang() === 'en' ? bout.win.en : bout.win);
@@ -4262,10 +4283,8 @@ function showSitaVerdict(k) {
     renderStoryComic(dlg, { title:SITA.caseTitle, pages:[
       { image:SITA.art.goldenLight, title:SITA.hearing.name, line:c.lines.join('\n') }
     ] }, done);
-  } else modal(`<div class="sita-hearing"><header><small>${esc(SITA.caseTitle)}</small><h2>${esc(SITA.hearing.name)}</h2></header>
-    <div class="sita-said">${c.lines.map(l => `<p>${esc(l)}</p>`).join('')}</div><div class="row"><button class="gold" data-sita-done>ต่อ</button></div></div>`, d => {
-    d.querySelector('[data-sita-done]').onclick = done;
-  }, 'sita-hearing-dialog');
+  } else talkWindow(c.lines, { title:SITA.hearing.name, soul:SITA.art.sprite, cls:'sita-hearing-dialog',
+    actions:[{ label:getLang() === 'en' ? 'Continue' : 'ต่อ', gold:true, attr:'data-sita-done', act:done }] });
   onDlgClose(() => { bgm('bgm-zone'); refresh(); });
 }
 
@@ -4296,15 +4315,14 @@ function openYomathatPier() {
   pauseForDlg();
   const line = first ? (en ? TALK.firstEn : TALK.first) : [(TALK.again[Math.floor(Math.random() * TALK.again.length)])[en ? 'en' : 'th']];
   if (!asia) return showPierTalk(line, en);
-  modal(`<h2>👑 ${esc(g.zoneDef().bossName)}</h2><div class="pier-talk">${line.map(l => `<p>${esc(l)}</p>`).join('')}</div>
-    <div class="row"><button class="gold" data-yomathat-go>${esc(TALK.go[en ? 'en' : 'th'])}</button><button data-yomathat-wait>${esc(TALK.wait[en ? 'en' : 'th'])}</button></div>`, d => {
-    d.querySelector('[data-yomathat-go]').onclick = () => { g.storySeen[SEEN] = true; if (g.inviteBossGuide()) dlg.close(); };
-    d.querySelector('[data-yomathat-wait]').onclick = () => {
+  const title = `👑 ${g.zoneDef().bossName}`;
+  talkWindow(line, { title, actions:[
+    { label:TALK.go[en ? 'en' : 'th'], gold:true, attr:'data-yomathat-go', act:() => { g.storySeen[SEEN] = true; if (g.inviteBossGuide()) dlg.close(); } },
+    { label:TALK.wait[en ? 'en' : 'th'], attr:'data-yomathat-wait', act:() => {
       g.storySeen[SEEN] = true; g.save();
-      const say = en ? TALK.notYetEn : TALK.notYet;
-      modal(`<h2>👑 ${esc(g.zoneDef().bossName)}</h2><div class="pier-talk">${say.map(l => `<p>${esc(l)}</p>`).join('')}</div><div class="row"><button class="gold" data-close>${esc(TALK.later[en ? 'en' : 'th'])}</button></div>`);
-    };
-  });
+      talkWindow(en ? TALK.notYetEn : TALK.notYet, { title, actions:[{ label:TALK.later[en ? 'en' : 'th'], gold:true, attr:'data-close', act:() => dlg.close() }] });
+    } },
+  ] });
 }
 /** FB6-T1 (EV0/EV1): a window that is really a conversation is the big talk scene over the map - Yama left, the other one right, a name plate, the choices inside the box.
  *  Returns `say({ text, choices:[{label, act, gold, disabled, attr}], extraHtml })`, which paints (or repaints) the same scene. */
@@ -4381,15 +4399,13 @@ function openHome67Pier() {
   const en = getLang() === 'en', T = HOME67_TALK, L = o => (en ? o.en : o.th), first = !g.storySeen[SEV.pierSeen], waited = !!g.storySeen[`${SEV.pierSeen}:wait`];
   pauseForDlg();
   const ask = () => {
-    const again = waited ? `<p class="hint">${esc(L(T.again[Math.floor(Math.random() * T.again.length)]))}</p>` : '';
-    modal(`<h2>HOME-67</h2><div class="pier-talk">${again}<p>${esc(L(T.ask))}</p></div>
-      <div class="row"><button class="gold" data-h67-go>${esc(L(T.ready))}</button><button data-h67-wait>${esc(L(T.wait))}</button></div>`, d => {
-      d.querySelector('[data-h67-go]').onclick = () => { dlg.close(); g.joinHome67(); };
-      d.querySelector('[data-h67-wait]').onclick = () => {
+    talkWindow([...(waited ? [L(T.again[Math.floor(Math.random() * T.again.length)])] : []), L(T.ask)], { title:'HOME-67', actions:[
+      { label:L(T.ready), gold:true, attr:'data-h67-go', act:() => { dlg.close(); g.joinHome67(); } },
+      { label:L(T.wait), attr:'data-h67-wait', act:() => {
         g.storySeen[`${SEV.pierSeen}:wait`] = true; g.save();
-        modal(`<h2>HOME-67</h2><div class="pier-talk">${(en ? T.notYet.en : T.notYet.th).map(l => `<p>${esc(l)}</p>`).join('')}</div><div class="row"><button class="gold" data-close>${esc(L(T.later))}</button></div>`);
-      };
-    });
+        talkWindow(en ? T.notYet.en : T.notYet.th, { title:'HOME-67', actions:[{ label:L(T.later), gold:true, attr:'data-close', act:() => dlg.close() }] });
+      } },
+    ] });
   };
   if (first && storyOf(SEV.home67Intro)) { openDlg('intro-comic-dialog'); renderStoryComic(dlg, storyOf(SEV.home67Intro), () => { g.storySeen[SEV.pierSeen] = true; g.save(); ask(); }); } else ask();
 }
@@ -4401,7 +4417,7 @@ function openHome67Harbor() {
   pauseForDlg();
   const pool = [...HOME67_HARBOR_LINES, ...(g.home67HintLines?.() || [])];   // T8b: + one line per judged clue case
   const line = pool[Math.floor(Math.random() * pool.length)];
-  modal(`<h2>HOME-67</h2><div class="pier-talk"><p>${esc(en ? line.en : line.th)}</p></div><div class="row"><button class="gold" data-close>${esc(en ? 'Later' : 'ไว้คราวหน้า')}</button></div>`);
+  talkWindow([en ? line.en : line.th], { title:'HOME-67', actions:[{ label:en ? 'Later' : 'ไว้คราวหน้า', gold:true, attr:'data-close', act:() => dlg.close() }] });
 }
 function openBossPier() {
   if (g.zone === 'cyberhell' && g.home67Talk?.()) return openHome67Harbor();   // T8a/3
@@ -4410,11 +4426,13 @@ function openBossPier() {
   const z = g.zoneDef();
   pauseForDlg();
   const after = g.zone === 'asia' && g.bossGuides?.zones?.asia?.welcomed ? LIAN_TALK.after[0][getLang() === 'en' ? 'en' : 'th'] : null;   // T6/4: after the gift he stays at the harbor for good
-  modal(`<h2>👑 ${esc(z.bossName)}</h2><p class="hint">${esc(after || z.bossWin?.[1] || 'เขายืนดูแลท่าเรืออยู่')}</p>
-    <div class="row"><button data-rematch>⚔️ ประลองใหม่</button><button data-zone-menu>🗺️ เปลี่ยนโซน</button><button class="gold" data-close>ไว้คราวหน้า</button></div>`, d => {
-      d.querySelector('[data-rematch]').onclick = () => { if (g.startZoneBoss('rematch')) { dlg.close(); openBattle(); } };
-      d.querySelector('[data-zone-menu]').onclick = () => { dlg.close(); openZone(); };
-    });
+  const who = getLang() === 'en' ? z.bossNameEn || z.bossName : z.bossName;
+  const said = after || (z.bossWin?.[1] ? spoken(who, z.bossWin[1]) : 'เขายืนดูแลท่าเรืออยู่');
+  talkWindow([said], { title:`👑 ${who}`, actions:[
+    { label:'⚔️ ประลองใหม่', attr:'data-rematch', act:() => { if (g.startZoneBoss('rematch')) { dlg.close(); openBattle(); } } },
+    { label:'🗺️ เปลี่ยนโซน', attr:'data-zone-menu', act:() => { dlg.close(); openZone(); } },
+    { label:'ไว้คราวหน้า', gold:true, attr:'data-close', act:() => dlg.close() },
+  ] });
 }
 
 // ---------- ด่านชายแดนนรก ----------
@@ -4431,6 +4449,7 @@ function openFrontier(fromWalk = false, breachArg = null, introSeen = false, app
   const intro = breach && !bev?.signal && !introSeen && frontierIntroduction(g.zone, getLang());
   if (intro) {
     const zone = g.zone;
+    if (typeof showBattlePlace === 'function') void showBattlePlace({ gate:true });   // FB8-T2: these scenes are talked on the border, where he stands
     const toPrep = () => {
       if (g.zone === zone && g.zoneEventStatus(breachKey) === 'pending') openFrontier(false, breachKey, true, true);
       else dlg.close();
@@ -4460,16 +4479,8 @@ function openFrontier(fromWalk = false, breachArg = null, introSeen = false, app
       openDlg('intro-comic-dialog');
       renderStoryComic(dlg, storyOf(key), () => { g.storySeen[key] = true; g.save(); toPrep(); });
     };
-    modal(`<div class="intro-comic frontier-introduction" role="region" aria-label="${esc(intro.speaker)}">
-      <div class="intro-comic-frame"><img src="${esc(intro.image)}" alt="${esc(intro.speaker)}"></div>
-      <div class="intro-comic-caption"><h2>${esc(intro.speaker)}</h2><p>“${esc(intro.line)}”</p></div>
-      <div class="intro-comic-controls"><button data-frontier-intro-skip>${getLang() === 'en' ? 'Skip scene' : 'ข้ามฉาก'}</button>
-        <button class="gold" data-frontier-intro-next>${getLang() === 'en' ? 'Prepare the team' : 'เตรียมทีมรับศึก'}</button></div>
-      </div>`, d => {
-        prepareComicImages(d);
-        d.querySelector('[data-frontier-intro-skip]').onclick = proceed;
-        d.querySelector('[data-frontier-intro-next]').onclick = proceed;
-      }, 'intro-comic-dialog');
+    const boss = getLang() === 'en' ? BOSS_NAMES_EN[g.zone] : BOSS_NAMES[g.zone].frontier;
+    paintedTalk({ title:intro.speaker, pages:[{ image:intro.image, title:intro.speaker, line:spoken(boss, intro.line) }] }, { actions:[{ label:getLang() === 'en' ? 'Prepare the team' : 'เตรียมทีมรับศึก', gold:true, attr:'data-frontier-intro-next', act:proceed }] });
     return;
   }
   // Z1-EVENTS: Zone 1's breach = 3 demon waves, then the border boss (his row is not a numbered wave)
@@ -4636,10 +4647,11 @@ function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending(
   };
   const askGuide=()=>{
     FW.destroy();
-    modal(`<h2>${esc(g.zoneDef().bossName)}</h2><p>จะออกนอกเขตชายแดนไหม? ข้าจะนำทางและร่วมต่อสู้กับยามาและนิรา จนถึงประตูดินแดนใหม่</p><div class="row"><button class="gold" data-guide-depart>ตกลง · ออกเดินทางด้วยกัน</button><button data-guide-stay>ไว้ก่อน</button></div>`,d=>{
-      d.querySelector('[data-guide-depart]').onclick=guidedDeparture;
-      d.querySelector('[data-guide-stay]').onclick=()=>openFrontierWalk();
-    });
+    void showBattlePlace({gate:true});   // the walk window is gone: the border stays behind the talk
+    talkWindow([spoken(g.zoneDef().bossName,'จะออกนอกเขตชายแดนไหม? ข้าจะนำทางและร่วมต่อสู้กับยามาและนิรา จนถึงประตูดินแดนใหม่')],{title:g.zoneDef().bossName,actions:[
+      {label:'ตกลง · ออกเดินทางด้วยกัน',gold:true,attr:'data-guide-depart',act:guidedDeparture},
+      {label:'ไว้ก่อน',attr:'data-guide-stay',act:()=>openFrontierWalk()},
+    ]});
   };
   guide.onclick=()=>{if(FW.canTalkGuide())askGuide();};
   challenge.onclick = () => {
@@ -9457,14 +9469,14 @@ function renderStoryTalk(root, lines, { actions = [], extraHtml = '', onEnd = ()
     box.show({
       who:line.who, text:line.text, speaker:line.speaker, hero:line.hero, npc:line.npc,
       nextLabel:t(last ? 'talk.close' : 'talk.next'), extraHtml:last ? extraHtml : '',
-      actionsHtml:choose ? actions.map((c, i) => `<button type="button" data-talk-choice="${i}"${c.gold ? ' class="gold"' : ''} ${c.attr || ''}>${esc(c.label)}</button>`).join('') : '',
+      actionsHtml:choose ? actions.map((c, i) => `<button type="button" data-talk-choice="${i}"${c.gold ? ' class="gold"' : ''}${c.disabled ? ' disabled' : ''} ${c.attr || ''}>${esc(c.label)}</button>`).join('') : '',
     });
     box.el.querySelector('.tk-line').scrollTop = 0;
     box.el.querySelector('.tk-next').hidden = choose;
     if (choose) {
       const buttons = box.actionsEl.querySelectorAll('[data-talk-choice]');
       buttons.forEach(b => b.onclick = () => actions[Number(b.dataset.talkChoice)].act());
-      buttons[0]?.focus();
+      [...buttons].find(b => !b.disabled)?.focus();
     } else box.el.querySelector('.tk-next').focus();
   };
   // 'close' of a replaced window arrives late (openDlg): only the close of THIS window takes the scene down. A battle interlude is a <div> in the battle dialog.
@@ -9476,11 +9488,23 @@ function renderStoryTalk(root, lines, { actions = [], extraHtml = '', onEnd = ()
   paint();
   return { drop };
 }
+/** FB8-T2: a window that is really a conversation (pier, quest, guide ...): its rows go through the same converter, its buttons act on the last line. */
+function talkWindow(rows, { title = '', actions = [], extraHtml = '', soul = '', cls = '' } = {}) {
+  pauseForDlg(); dlg.replaceChildren(); openDlg(`story-talk ${cls}`.trim());
+  return renderStoryTalk(dlg, scriptLines(rows.join('\n'), talkContext({ soul }), title), { actions, extraHtml });
+}
+/** The same for a window with a painting: the picture first, then the talk. false = nobody speaks in it. */
+function paintedTalk(story, { actions, extraHtml, cls = '' } = {}) {
+  pauseForDlg(); openDlg(`intro-comic-dialog ${cls}`.trim());
+  return playStoryTalk(dlg, story, () => dlg.close(), null, { actions, extraHtml });
+}
+/** A spoken row for a window that names the speaker outside the line (the pier, the guide): `name: "line"`. A row that already has a name stays. */
+const spoken = (name, line) => /^[^:"“]{1,48}:\s/.test(line) ? line : `${name}: ${/^["“]/.test(line) ? line : `"${line}"`}`;
 /** What the talk scene needs to know about the game: the zone of the scene, Yama's outfit, the language. */
 const talkContext = extra => ({ zone:g.zone, heroZone:battleHeroStyle(), lang:getLang(), profile:talkProfile, ...extra });
 /** FB8-T2 (EV3/EV6): a comic story in which anyone speaks. Its paintings are still shown in full, once each, then the talk goes on over the place Yama is in.
  *  false = nobody speaks, the comic stays as it was. */
-function playStoryTalk(root, story, onDone, intermission = null) {
+function playStoryTalk(root, story, onDone, intermission = null, { actions = [], extraHtml = '' } = {}) {
   const steps = storySteps(story, talkContext());
   if (!steps) return false;
   const base = root.className, own = root === dlg;
@@ -9491,7 +9515,7 @@ function playStoryTalk(root, story, onDone, intermission = null) {
   const hosts = new Set([root, root.closest?.('dialog')].filter(Boolean));
   if (typeof keepRoadBehind === 'function') keepRoadBehind();
   talk = renderStoryTalk(root, steps, {
-    onEnd:finish,
+    onEnd:finish, actions, extraHtml,
     mode:kind => { root.className = kind === 'card' ? base : own ? 'story-talk' : `${base} story-talk`.trim(); },
     card:(line, nav) => {
       const page = story.pages[line.card.index];

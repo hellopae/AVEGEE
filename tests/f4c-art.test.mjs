@@ -54,8 +54,8 @@ test('F4C: Sita hold has its own illustrated page before the descent', () => {
   const fn = ui.slice(ui.indexOf('function showSitaVerdict('),ui.indexOf('\n}',ui.indexOf('function showSitaVerdict('))+2);
   const pages = [];
   const noop = () => {};
-  const show = new Function('SITA','pauseForDlg','openDlg','renderStoryComic','dlg','onDlgClose','modal','esc',
-    fn + ';return showSitaVerdict;')(SITA,noop,noop,(_,s)=>pages.push(...s.pages),{},noop,noop,String);
+  const show = new Function('SITA','pauseForDlg','openDlg','renderStoryComic','dlg','onDlgClose','talkWindow','getLang',
+    fn + ';return showSitaVerdict;')(SITA,noop,noop,(_,s)=>pages.push(...s.pages),{},noop,noop,()=>'th');   // FB8-T2: the two spoken verdicts are talk scenes, no longer small windows
   for (const choice of SITA.hearing.choices) show(choice.k);
   assert.equal(pages.length,1);
   assert.equal(pages[0].image,SITA.art.goldenLight);
