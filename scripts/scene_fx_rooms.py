@@ -420,5 +420,66 @@ PAVILIONS = {
 for piece in PAVILIONS[F + 'zone3-4-v3/rest-interior.webp']['pieces'][:2]:
     piece.update(blend='hard-light', cap=.6)
 
-ZONES = [ZONE1, ZONE2, ZONE3, ZONE4, PAVILIONS]
+# Battle and trial backdrops (the frozen border-west court has no moving water; battle-border-23 / 34 keep their own data in scene-fx-layout.json).
+T = 'img/theme-v4/'
+
+BATTLES = {
+    T + 'arena-west.webp': scene('arena-west',
+        cascade('nw', [(343, 188), (377, 189), (381, 252), (346, 252)], c='azure', fps=7.6),
+        cascade('nw-mid', [(442, 212), (457, 213), (463, 254), (446, 254)], c='azure', fps=8.2),
+        cascade('nc', [(517, 213), (549, 212), (547, 251), (515, 251)], c='azure', fps=7.2),
+        cascade('n-far', [(590, 148), (664, 148), (662, 174), (590, 176)], c='azure', fps=8.4),
+        cascade('ne-up', [(1099, 167), (1123, 165), (1119, 201), (1097, 202)], c='azure', fps=7.8),
+        cascade('ne', [(1127, 226), (1177, 227), (1179, 255), (1128, 255)], c='azure', fps=7.4)),
+    T + 'arena-cyberhell.webp': scene('arena-cyberhell',
+        fall('w', (58, 196, 96, 292), c='magma', fps=5.6),
+        fall('w-mid', (210, 154, 248, 282), c='magma', fps=6.2),
+        lava('w-river', [(378, 196), (470, 130), (570, 128), (580, 180), (520, 272), (380, 272)], c='magma', tile=(70, 40)),
+        lava('w-shelf', (20, 170, 76, 198), c='magma', tile=(56, 26)),
+        fall('crater-w', (772, 40, 842, 150), c='magma', fps=5.0, op=.8),
+        fall('crater-e', (858, 40, 968, 184), c='magma', fps=5.4, op=.8),
+        lava('e-river', [(1138, 128), (1190, 130), (1232, 196), (1312, 226), (1300, 270), (1180, 270), (1140, 200)], c='magma', tile=(70, 40), fps=6.1),
+        fall('e', (1490, 160, 1536, 292), c='magma', fps=6.0),
+        fall('e-far', (1636, 176, 1715, 336), c='magma', fps=5.5)),
+    T + 'frontier-asia.webp': scene('frontier-asia',
+        cascade('nw', (0, 104, 46, 300), c='pale', fps=7.6),
+        cascade('w-low', (0, 506, 46, 606), c='pale', fps=8.2),
+        cascade('sw-mid', (138, 678, 218, 800), c='pale', fps=7.2),
+        cascade('sw', (0, 806, 52, 937), (124, 852, 184, 937), c='pale', fps=7.9),
+        cascade('ne', (1612, 208, 1656, 342), c='pale', fps=7.4),
+        cascade('ne-top', (1642, 108, 1678, 204), c='pale', fps=8.4),
+        cascade('e-low', (1634, 500, 1678, 690), c='pale', fps=7.7),
+        cascade('se', (1566, 844, 1598, 937), (1646, 840, 1678, 937), c='pale', fps=8.0)),
+    T + 'frontier-th.webp': scene('frontier-th',
+        lava('nw', [(0, 0), (150, 0), (96, 62), (40, 90), (30, 170), (0, 180)], c='magma', tile=(60, 40)),
+        lava('ne', [(1500, 0), (1678, 0), (1678, 200), (1646, 176), (1614, 84), (1530, 50)], c='magma', tile=(60, 40), fps=6.1),
+        lava('wall-w', (200, 88, 560, 108), c='magma', tile=(60, 22)),
+        lava('wall-e', (1100, 88, 1420, 108), c='magma', tile=(60, 22), fps=6.1),
+        fall('w', (0, 520, 52, 700), c='magma', fps=5.6),
+        fall('sw-mid', (118, 612, 196, 752), c='magma', fps=6.0),
+        fall('e', (1622, 530, 1678, 720), c='magma', fps=5.8),
+        lava('sw', [(240, 840), (340, 846), (342, 937), (236, 937)], (0, 868, 70, 937), c='magma', tile=(56, 40)),
+        lava('se', (1150, 880, 1262, 937), (1622, 790, 1678, 937), c='magma', tile=(56, 40), fps=6.1)),
+    T + 'frontier-cyberhell.webp': scene('frontier-cyberhell',
+        lava('nw', (20, 80, 75, 285), c='rose', tile=(46, 58), drift=(1, 9)),
+        lava('w', (0, 322, 58, 440), c='rose', tile=(46, 46)),
+        lava('ne', (1630, 84, 1678, 268), c='rose', tile=(46, 58), drift=(1, 9), fps=6.1),
+        lava('e', (1608, 370, 1678, 440), c='rose', tile=(46, 40), fps=6.1),
+        lava('sw', (38, 812, 140, 937), (240, 868, 300, 937), c='rose', tile=(56, 40)),
+        lava('s-w', (340, 868, 700, 906), c='rose', tile=(60, 26)),
+        lava('s-e', (990, 872, 1180, 906), (1320, 868, 1480, 906), c='rose', tile=(60, 26), fps=6.1),
+        lava('s-se', (1215, 870, 1262, 937), c='rose', tile=(46, 46)),
+        lava('se', (1530, 690, 1678, 937), c='rose', tile=(46, 62), drift=(1, 10))),
+}
+
+# The border yard's falls are grey mist on dark rock: a cyan overlay turns them electric blue. Luminosity keeps the painted colour and only moves the light.
+for piece in BATTLES[T + 'frontier-asia.webp']['pieces']:
+    piece.update(blend='luminosity', cap=.5)
+
+# Battle yards are seen from far above: an overlay on their painted lava hardly shows, hard light keeps the drawn flow readable.
+for key in ('arena-cyberhell', 'frontier-th', 'frontier-cyberhell'):
+    for piece in BATTLES[T + key + '.webp']['pieces']:
+        piece.update(blend='hard-light', cap=.62)
+
+ZONES = [ZONE1, ZONE2, ZONE3, ZONE4, PAVILIONS, BATTLES]
 SCENES = {k: v for z in ZONES for k, v in z.items()}

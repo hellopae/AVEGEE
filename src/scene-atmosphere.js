@@ -72,13 +72,13 @@ export function sceneGroundRect(scene, blend) {
  const x=Math.min(...rects.map(r=>r[0])), y=Math.min(...rects.map(r=>r[1]));
  return [x,y,Math.max(...rects.map(r=>r[0]+r[2]))-x,Math.max(...rects.map(r=>r[1]+r[3]))-y];
 }
-export const SCENE_BLENDS=Object.freeze(['overlay','screen','soft-light','luminosity']);   // CSS mix-blend-mode of a ground canvas; anything else = normal
+export const SCENE_BLENDS=Object.freeze(['overlay','screen','soft-light','luminosity','hard-light']);   // CSS mix-blend-mode of a ground canvas; anything else = normal
 let styles=false;
 function mountStyles(){if(styles)return;styles=true;const sheet=document.createElement('style');sheet.textContent=`
 .scene-atmosphere{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:6;pointer-events:none!important;contain:strict}
 .scene-atmosphere-ground{z-index:0!important}
 .scene-weather-off>.scene-atmosphere,.scene-atmosphere-ground[hidden]{display:none!important}
-.scene-atmosphere.scene-fluid[data-blend=overlay]{mix-blend-mode:overlay}.scene-atmosphere.scene-fluid[data-blend=screen]{mix-blend-mode:screen}.scene-atmosphere.scene-fluid[data-blend=soft-light]{mix-blend-mode:soft-light}.scene-atmosphere.scene-fluid[data-blend=luminosity]{mix-blend-mode:luminosity}
+.scene-atmosphere.scene-fluid[data-blend=overlay]{mix-blend-mode:overlay}.scene-atmosphere.scene-fluid[data-blend=screen]{mix-blend-mode:screen}.scene-atmosphere.scene-fluid[data-blend=hard-light]{mix-blend-mode:hard-light}.scene-atmosphere.scene-fluid[data-blend=soft-light]{mix-blend-mode:soft-light}.scene-atmosphere.scene-fluid[data-blend=luminosity]{mix-blend-mode:luminosity}
 .arena .scene-atmosphere[data-context=battle]:not(.scene-atmosphere-ground){z-index:30}
 .arena>.cam-world{isolation:isolate}.arena>.battle-team-hud,.arena>.battle-boss-hud,.arena>.battle-scene-talk,.arena>.battle-timeline{z-index:10}
 `;document.head.append(sheet);}

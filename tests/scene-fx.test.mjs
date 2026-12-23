@@ -152,7 +152,7 @@ test('cloud shadows stay at the map strength and never cover plates, hit points 
 test('SCENE-FX ground canvases blend with the painted picture and stay under the figures; the sheets are only fetched for a picture that is on screen', () => {
   const src = readFileSync(file('src/scene-atmosphere.js'), 'utf8');
   assert.match(src, /\.scene-atmosphere-ground\{z-index:0!important\}/); assert.match(src, /mix-blend-mode:overlay/); assert.match(src, /world\.prepend\(c\)/);
-  assert.deepEqual([...atm.SCENE_BLENDS], ['overlay', 'screen', 'soft-light', 'luminosity']);
+  assert.deepEqual([...atm.SCENE_BLENDS], ['overlay', 'screen', 'soft-light', 'luminosity', 'hard-light']);   // FX2: hard light for the lava of the battle yards
   const fl = readFileSync(file('src/scene-fluid-fx.js'), 'utf8'); assert.match(fl, /off screen: no load, no memory/);
 });
 

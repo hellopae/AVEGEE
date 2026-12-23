@@ -47,4 +47,9 @@ export const SCENE_FX_SCENES = Object.freeze({
   'img/frontier-route/zone1-2-v8/rest-pavilion-interior-three.webp':'pavilion-12',
   'img/frontier-route/zone2-3-v5/rest-interior.webp':'pavilion-23',
   'img/frontier-route/zone3-4-v3/rest-interior.webp':'pavilion-34',
+  'img/theme-v4/arena-west.webp':'arena-west',
+  'img/theme-v4/arena-cyberhell.webp':'arena-cyberhell',
+  'img/theme-v4/frontier-asia.webp':'frontier-asia',
+  'img/theme-v4/frontier-th.webp':'frontier-th',
+  'img/theme-v4/frontier-cyberhell.webp':'frontier-cyberhell',
 });

@@ -69,7 +69,8 @@ const zoneRooms = ['sala','krata','dab','lokan-ice-v2','ngiw','lan','krajok','sa
 const expected = [
   ...['th','asia','west','cyberhell'].flatMap(z=>zoneRooms.map(r=>`img/rooms-wide/${z}-${r}`)),
   'img/tea-th-recovery-v2','img/tea-asia-recovery','img/tea-cyberhell-recovery',
-                'img/frontier-route/zone1-2-v8/rest-pavilion-interior-three','img/frontier-route/zone2-3-v5/rest-interior','img/frontier-route/zone3-4-v3/rest-interior','img/food-art/interior-th','img/food-art/interior-asia-v1','img/food-art/interior',
+                'img/frontier-route/zone1-2-v8/rest-pavilion-interior-three','img/frontier-route/zone2-3-v5/rest-interior','img/frontier-route/zone3-4-v3/rest-interior',
+                ...['arena-west','arena-cyberhell','frontier-asia','frontier-th','frontier-cyberhell'].map(n=>`img/theme-v4/${n}`),'img/food-art/interior-th','img/food-art/interior-asia-v1','img/food-art/interior',
 ];
 
 test('FX2 every room with painted water or lava has masks that keep its own colour and stay off the cut-outs',()=>{
@@ -107,7 +108,7 @@ for sid in sorted(set(index.values()) - {'arena-asia','th-krata','tea-asia'}):
             r,g,b = rgb[y:y+h,x:x+w][a].T
             if p['sheet'].startswith('lava'):
                 # the pink channels under the Zone 4 ice room are lava too; neon purple and cyan never pass either test
-                ok = (r >= 150) & (r > g) & (r-b >= (35 if sid == 'cyberhell-lokan' else 70))
+                ok = (r >= 150) & (r > g) & (r-b >= (35 if sid in ('cyberhell-lokan', 'frontier-cyberhell') else 70))
             else:
                 ok = (b > 70) & (b > r+12) & (g >= r-4)
             if ok.mean() < .999: bad.append((p['id'],'colour',round(float(ok.mean()),3)))
