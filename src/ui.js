@@ -3211,8 +3211,8 @@ function playActionCutscene(k, ultimate = null, imageOverride = null, nameOverri
   const actorName = actorOverride || cs?.actorName || (crewKey
     ? g.roster[crewKey]?.name || (crewKey === 'guard' ? guardName(cs.zone, getLang()) : crewName(CREW.find(c => c.k === cs.kind), cs.zone))
     : ultimate ? (ultimate.by || 'ศัตรู') : 'ยมบาทน้อย');
-  const crewMove = cs?.kind ? powerName(cs.kind) : CREW_POWER[crewKey]?.name;
-  const moveName = nameOverride || ultimate?.name || cs?.moveName || crewMove || actionCutsceneLabel(k, ultimate);
+  const crewMove = cs?.kind ? powerName(cs.kind, cs.zone) : CREW_POWER[crewKey]?.name;
+  const moveName = nameOverride || ultimate?.name || cs?.moveName || crewMove || actionCutsceneLabel(k, ultimate, cs?.zone || g.zone);
   if (!moveName) return false;
   cut.innerHTML = `<strong class="cutscene-title"><small>${esc(actorName)}</small>${esc(moveName)}</strong>${lineOverride ? `<span class="cutscene-line">${esc(lineOverride)}</span>` : ''}`;
   if (ultimate && g.battle) {   // BATTLE-FX: dark vignette · speed lines · hit flash · shaking picture · big name · charge-and-boom sound
@@ -4863,7 +4863,7 @@ function openBattle(after) {
     clearMoveName();
     const key = specialMoveKey(action, ultimate); if (!key) return;
     const crew = key.startsWith('crew:') ? key.slice(5) : key === 'guard' ? 'guard' : null;
-    const label = crew ? powerName(crew) : key === 'enemy' ? t('battle.move.enemy', {name:ultimate.name || ''}) : t('battle.move.' + key);
+    const label = crew ? powerName(crew, crew === 'guard' ? g.guard?.homeZone || g.zone : g.zone) : key === 'enemy' ? t('battle.move.enemy', {name:ultimate.name || ''}) : t('battle.move.' + key);
     moveName = {label, until:Date.now() + cutMs + 1200}; renderMoveName();
     moveNameTimer = setTimeout(clearMoveName, cutMs + 1200);
   };

@@ -1605,7 +1605,6 @@ Object.assign(TH, {
   'power.boon.name':'พลังฟื้นฟู',
   'power.nira.name':'แสงฟื้นบารมี',
   'power.dam.name':'คมดาบ',
-  'power.guard.name':'กระบองพิทักษ์',
 });
 Object.assign(EN, {
   'power.open':'Show details of {name}',
@@ -1625,7 +1624,6 @@ Object.assign(EN, {
   'power.boon.name':'Restoration',
   'power.nira.name':'Light of Authority',
   'power.dam.name':'Keen Blade',
-  'power.guard.name':'Guardian Club',
 });
 
 // P4 — กดคุยตัวละครบนแผนที่ (ปุ่ม/บับเบิล · ข้อความตามสเปก Vera ยังไม่ผ่าน Rae · บทพูดทั้งหมดเป็นไทยจาก Rae)
