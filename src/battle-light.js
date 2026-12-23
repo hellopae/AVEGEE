@@ -60,9 +60,10 @@ function ambient(canvas, key, w, h) {
   c.translate(left,top);
   c.scale(s,s);
   return scenes[key].map(([x,y,r,fx,fy,rx,ry]) => {
-    pool(c,x,y,r,r,'#ffcd68','#ff6014',.43);
-    pool(c,fx,fy,rx,ry,'#ff9e38','#ff6515',.36);
-    pool(c,fx,fy-32,rx*.31,ry*.8,'#ffcb64','#ff9418',.23);
+    // colour-dodge multiplies the painting (stone texture and black joints stay): these are gains, not colours. The lava is bright already.
+    pool(c,x,y,r,r,'#5a3418','#4a2408',.6);
+    pool(c,fx,fy,rx*1.15,ry*1.25,'#b8783a','#a8541c',1);
+    pool(c,fx,fy-20,rx*.34,ry*.9,'#a87a44','#945620',.8);
     return { x:left+s*x, y:top+s*y, power:r*s };
   });
 }
@@ -96,12 +97,12 @@ function shadow(canvas, mask, side, down, angle) {
   c.clearRect(0,0,128,40);
   c.save();
   c.translate(64,6);
-  c.transform(38,0,-side*29,-(down ? 12 : 22),0,0);
+  c.transform(38,0,-side*34,-(down ? 12 : 25),0,0);
   c.rotate(angle);
   c.drawImage(mask,-1.25,-1.4,2.5,1.6);
   c.restore();
   const shade = c.createLinearGradient(0,6,0,34);
-  shade.addColorStop(0,'#090414b8');
+  shade.addColorStop(0,'#070310e6');
   shade.addColorStop(1,'#09041400');
   c.globalCompositeOperation = 'source-in';
   c.fillStyle = shade;
@@ -137,10 +138,10 @@ function paintActor(a, v, side) {
   c.drawImage(mask,0,0);
   c.globalCompositeOperation = 'destination-out';
   c.globalAlpha = .96;
-  c.drawImage(mask,side*w*.017,h*.012);
+  c.drawImage(mask,side*w*.026,h*.02);
   c.globalCompositeOperation = 'source-in';
   c.globalAlpha = 1;
-  c.fillStyle = '#ffb942';
+  c.fillStyle = '#ffc861';
   c.fillRect(0,0,w,h);
   c.restore();
   a.side = side;
@@ -219,7 +220,7 @@ function lightActor(a, v, lights, breath, pulse, hit) {
   if (changed) copyPose(a,v);
   if (changed || a.side !== side || a.angle !== v.angle) paintActor(a,v,side);
   const strength = spill*pulse;
-  a.rim.style.setProperty('--light-alpha',(.81*breath*(1-.65*strength)).toFixed(3));
+  a.rim.style.setProperty('--light-alpha',(Math.min(1,1.08*breath)*(1-.65*strength)).toFixed(3));
   a.mask.style.setProperty('--light-alpha',(strength*(hit?.strong ? .34 : .22)).toFixed(3));
   if (strength && a.color !== hit.colors[0]) {
     const c = a.mask.getContext('2d');
@@ -250,13 +251,14 @@ export function mountBattleLight(stage, battle, rectOf, spriteRect, search = glo
       position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;border-radius:0
     }
     .cam-world .bl-ground {z-index:0;overflow:hidden}
+    .cam-world > .bl-fire {position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;border-radius:0;mix-blend-mode:color-dodge}
     .cam-world .bl-rim {z-index:3}
     .cam-world .bl-rim canvas {position:absolute;inset:0;width:100%;height:100%;opacity:var(--light-alpha,0)!important;pointer-events:none;border-radius:0}
     .cam-world .bl-ground [hidden],.cam-world .bl-rim[hidden] {display:none!important}
     .arena.combat-arena .formation-member.bl-cast::before {content:none}
     .cam-world .fig.bl-cast:where(:not(.is-target,.choose-target,.struck,.raging,.healing)) > img:not(.fx) {filter:none}
   `;
-  const fire = node(ground,'canvas','bl-fire'), flash = node(ground,'canvas','bl-impact');
+  const fire = node(world,'canvas','bl-fire'), flash = node(ground,'canvas','bl-impact');
   const actors = [...world.querySelectorAll('.fig.you,.fig.helper,.battle-squad > [data-crew-pick],.fig.foe')]
     .map(root => actor(root,ground));
   let w, h, lights, painted, frame;
@@ -271,7 +273,7 @@ export function mountBattleLight(stage, battle, rectOf, spriteRect, search = glo
   }
   function dispose() {
     cancelAnimationFrame(frame);
-    ground.remove();
+    ground.remove(); fire.remove();
     for (const a of actors) { a.layer.remove(); a.root.classList.remove('bl-cast'); }
     delete stage._battleLight;
   }
