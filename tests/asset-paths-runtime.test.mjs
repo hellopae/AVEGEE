@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { assertModuleRelease } from './helpers/release-imports.mjs';
 import { pagesFiles } from '../scripts/pages-files.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const exists = p => existsSync(join(root, p));
@@ -234,6 +235,11 @@ test('Pages image revision agrees with direct icon URLs and leaves protected fal
 
 test('Pages image revision covers the recompressed facades, atlas sources, soul art and cutscenes', () => {
   const { sprites } = json('img/combat-animation-v1/manifest.json');
+  const graceWalk = 'img/West/crew-boon-west-walk-v2.webp';
+  const satoriAttack = 'img/crew-combat-v1/asia/kan.webp';
+  assert.equal(artUrl('crew-boon-walk', 'png', 'west'), graceWalk);
+  assert.equal(sprites['crew:asia:kan'].src, satoriAttack);
+  assert.match(assertModuleRelease('src/asset-preload.js'), /\?v=[^-]+-[^-]+-fb8c3\b/);
   const fb8c2 = new Set([
     'asia/plerng-idle', 'asia/kan-idle', 'west/taan-idle', 'west/plerng-idle',
     'cyberhell/plerng-idle', 'cyberhell/kan-idle', 'th/taan-idle', 'west/boon',
@@ -241,6 +247,7 @@ test('Pages image revision covers the recompressed facades, atlas sources, soul 
   for (const path of fb8c2) assert.ok(Object.values(sprites).some(record => record.src === path), path);
   for (const path of new Set([
     ...Object.values(sprites).map(record => record.src),
+    graceWalk,
     'img/map-v5/st-sala-th-v2.webp',
     'img/soul-poses/officer-th-caught-lie-v1.webp',
     'img/soul-card-scared/spirit-clerk-cyberhell-v3-scared.webp',
@@ -273,7 +280,7 @@ test('Pages image revision covers the recompressed facades, atlas sources, soul 
     const pg2 = ['asia/yama','asia/nira','asia/guard','th/guard','th/nira']
       .some(key => path === `img/team-combat-v1/${key}-ko.webp`);
     const pilot = /^img\/(?:team|guide|summon)-combat-v1\//.test(path);
-    assert.equal(url, `${path}?v=${fb8c2.has(path) ? 'fb8c2' : path.includes('/boss-orochi-asia/') ? 'fb5k1' : fb5c5 ? 'fb5c5' : f4b ? 'f4b' : sd5 ? 'sd5' : pg9 ? 'pg9' : pg8 ? 'pg8' : pg7 ? 'pg7' : pg6 ? 'pg6' : pg5 ? 'pg5' : pg4 ? 'pg4' : pg3 ? 'pg3' : pg2 ? 'pg2' : pilot ? 'pgc' : repaired.includes(path.slice(4,-5)) ? 'tv5r2' : /^img\/foe-combat-v1\/boss-hanuman-th\/(?:attack|heavy)\.webp$/.test(path) ? 'fa6afix' : 'dr1b2'}`);
+    assert.equal(url, `${path}?v=${path === graceWalk || path === satoriAttack ? 'fb8c3' : fb8c2.has(path) ? 'fb8c2' : path.includes('/boss-orochi-asia/') ? 'fb5k1' : fb5c5 ? 'fb5c5' : f4b ? 'f4b' : sd5 ? 'sd5' : pg9 ? 'pg9' : pg8 ? 'pg8' : pg7 ? 'pg7' : pg6 ? 'pg6' : pg5 ? 'pg5' : pg4 ? 'pg4' : pg3 ? 'pg3' : pg2 ? 'pg2' : pilot ? 'pgc' : repaired.includes(path.slice(4,-5)) ? 'tv5r2' : /^img\/foe-combat-v1\/boss-hanuman-th\/(?:attack|heavy)\.webp$/.test(path) ? 'fa6afix' : 'dr1b2'}`);
     assert.equal(revisedImageUrl(url), url);
   }
 });
