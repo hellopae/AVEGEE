@@ -1,4 +1,5 @@
 import { pathWalkPose } from './escort.js';
+import { getLang } from './i18n.js';
 import {actorStanding} from './actor-recovery.js';
 import { SIDE_CONTENT, KIN_CONTENT, CROSS_ZONE_LINES } from './e1-content.js';
 import { CREW, MERCHANT, GUARD_POST, STATIONS, ZONE_ENTRY, ZONES, crewName, guardName } from './data.js';

@@ -63,7 +63,7 @@ test('L2: at the gate of a seized zone the team is Yama + Nira only (Guard duel)
   const fn = ui.slice(ui.indexOf('function openReturnGuard'), ui.indexOf('/** FOREMAN'));
   assert.match(fn, /lib\('team\.forcedHead'/); assert.match(fn, /lib\('team\.duel'/); assert.match(fn, /lib\('team\.lockedReason'/);
   assert.match(ui, /forcedTeam = !!\(bev\?\.signal && RETURN_GUARD_EVENTS\[g\.zone\]\)/);
-  assert.match(ui, /lib\('team\.lord', \{ guard:guardName\(g\.zone\) \}/);
+  assert.match(ui, /lib\('team\.lord', \{ guard:guardName\(g\.zone, getLang\(\)\) \}/);
   assert.match(ui, /data-frontier-start \$\{chosen\.length \|\| fromWalk \|\| forcedTeam/);
 });
 
