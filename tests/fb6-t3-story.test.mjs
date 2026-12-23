@@ -84,6 +84,21 @@ test('EV14b beaten once, Tanthasura is gone from the arena - also in a save that
   }
 });
 
+test('EV14b walked past the arena: Tanthasura waits until the cave shows him in the cage, then he is gone from the arena, also after a reload', () => {
+  const g = arena('th');
+  g.challenge = { th:{ checkpoint:5, paidWave:5, wins:0 } };
+  assert.equal(g.challengeUnlocked(), true, 'before the cave');
+  g.queueNotice(YOMATHAT.caveNotice); g.ackNotice(YOMATHAT.caveNotice);
+  assert.ok(drain(g).includes(YOMATHAT.fatherStory));
+  assert.equal(g.challengeUnlocked(), false, 'he sits in the cage now');
+  assert.equal(g.startChallenge(), null);
+  assert.equal(reload(g).challengeUnlocked(), false);
+  for (const zone of ['asia', 'west', 'cyberhell']) {
+    const o = arena(zone); o.storySeen[YOMATHAT.fatherStory] = true;
+    assert.equal(o.challengeUnlocked(), true, zone);
+  }
+});
+
 test('EV9b the hell merchant of border 1-2 waits on the road just before the turn to the arena; the other borders are where they were', () => {
   assert.deepEqual(routeMerchant('th:asia'), [.551, .336]);
   assert.deepEqual(routeMerchant('asia:west'), [.48, .74]);
