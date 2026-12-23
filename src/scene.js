@@ -1204,7 +1204,7 @@ function drawStation(ctx, g, st, t, reduced, hovered, overlay, westView, drawCon
       const builder = g.crew.find(c => c.buildK === d.k);
       label(ctx, st.workerWork?(st.workerWork.ready?'✅ ซ่อมเสร็จ · รอทัณฑ์ตรวจรับ':`🔧 คนงานกำลังซ่อม ${Math.round((1-st.workerWork.remaining/REPAIR_TIME)*100)}%`):st.repairWait ? `🔧 รอ${builder?.name || 'ทัณฑ์'}เดินมาซ่อม`
         : `🔧 กำลังซ่อม ${Math.round(Math.max(0, 1 - (st.repair - Date.now()) / REPAIR_TIME) * 100)}%`,
-        d.bx, d.by + 34, MAP_NAME_SIZE, '#ffe7c4', 3);
+        d.bx, d.by + (st.fire > 0 ? 46 : 34), MAP_NAME_SIZE, '#ffe7c4', 3);   // under the damage bar while there is one
     });
   }
   if (st.fire > 0) {
