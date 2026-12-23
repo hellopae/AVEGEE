@@ -65,12 +65,13 @@ export function stageLines(beats, ctx = {}) {
   let left = yamaLeft ? yama : picture(first('left')?.actor);
   let right = first('right') ? picture(first('right').actor) : ctx.partner ?? null;
   return beats.map(b => {
-    if (b.kind === 'narr') return { who:'', text:b.text, speaker:'none', hero:left, npc:right };
+    const told = b.reveal ? { reveal:true } : null;
+    if (b.kind === 'narr') return { who:'', text:b.text, speaker:'none', hero:left, npc:right, ...told };
     const side = sideOf(b);
     if (side === 'left') left = b.actor?.id === 'yama' ? yama : picture(b.actor);
     else right = picture(b.actor);
     const who = b.actor?.id === 'yama' && b.who === 'yama' ? (ctx.lang === 'en' ? 'Yama' : 'ยามา') : b.who;
-    return { who, actor:b.actor?.id ?? '', text:b.text, speaker:side === 'left' ? 'hero' : 'npc', hero:left, npc:right };   // actor = who stands in the background (talk-stage.js)
+    return { who, actor:b.actor?.id ?? '', text:b.text, speaker:side === 'left' ? 'hero' : 'npc', hero:left, npc:right, ...told };   // actor = who stands in the background (talk-stage.js)
   });
 }
 
@@ -142,7 +143,11 @@ const SPIRIT = Object.freeze({ id:'spirit', soul:true });
 export function testimonyScene(added, soul, { lead = '', ...ctx } = {}) {
   const who = soul.name || soul.who || '';
   const spirit = text => ({ kind:'say', who, actor:SPIRIT, text, raw:text });
-  const beats = (added || []).map(({ text }) => {
+  const beats = (added || []).map(({ text, kind }) => {
+    const beat = heard(text);
+    return kind === 'truth' || kind === 'confess' ? { ...beat, reveal:true } : beat;   // BL2: the line on which an opened fact is told
+  });
+  function heard(text) {
     const row = parseRow(text);
     if (row.kind === 'say' && row.actor) return row;
     if (/^🔮 (กานต์|ซาโตริ|ซิบิล|ไซเฟอร์)/.test(text)) {   // Kan's clue is told by the zone's own holder of that post (Satori, Sibyl, Cipher), under that name and picture
@@ -151,7 +156,7 @@ export function testimonyScene(added, soul, { lead = '', ...ctx } = {}) {
     }
     if (SOUL_VOICE.test(text)) return spirit(unquote(text));
     return { kind:'narr', text, raw:text };
-  });
+  }
   const named = beats.some(b => b.kind === 'say' && !b.actor?.soul);
   if (!named && !(soul.case && (lead || hasSpeech(beats)))) return null;
   if (lead) beats.unshift(spirit(lead));

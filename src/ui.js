@@ -2,6 +2,7 @@ import { OROCHI_TEXT } from './z2b-orochi.js';
 import { keepsakeNotice, keepsakeTab, keepsakeDetail } from './keepsake-ui.js';
 import { ultimateStyles } from './battle-ultimate.js';
 import { mountBattleLight } from './battle-light.js';
+import { mountCourtLight } from './court-light.js';
 import { lotusIcon, iconize } from './emoji-safe.js';
 import { arenaMoves, contactMs } from './battle-special.js';
 import { hasSummonMotion, summonAttack, summonContacts, warmSummon, SUMMON_LOAD_MS } from './summon-motion.js';
@@ -715,7 +716,7 @@ function explainBar(k) {
   if (k === 'order') return modal(`<h2>⚖️ ระเบียบ — ${Math.round(g.order)} (${esc(g.orderTier().name)})</h2>
     <p style="font-size:var(--text-sm);line-height:var(--leading-body)">
       โซนนี้เดินเป็นระบบแค่ไหน <b>เป็นตัวคูณรายได้ของท่านทุกคดี</b> และเป็นตัวเลขที่พญายมใช้ตรวจการ</p>
-    <div class="tline"><b>ขึ้นเมื่อ</b><div>ปิดคดีได้คะแนนดี · ปราบเปรต (+2 ถ้าท่านสู้เอง · +3 ถ้ายักษ์ทวารบาลปราบให้) · มีหอทะเบียนกรรมที่ไม่พังและคิวไม่ล้น (+${BAL.orderGainSala}/วาระ)</div></div>
+    <div class="tline"><b>ขึ้นเมื่อ</b><div>ปิดคดีได้คะแนนดี · ปราบเปรต (+2 ถ้าท่านสู้เอง · +3 ถ้า${guardName(g.zone)}ปราบให้) · มีหอทะเบียนกรรมที่ไม่พังและคิวไม่ล้น (+${BAL.orderGainSala}/วาระ)</div></div>
     <div class="tline"><b>ลงเมื่อ</b><div>คิวเกิน ${g.queueCap()} ดวง (ยิ่งล้นยิ่งตกเร็ว — ขังดวงที่ยังตัดสินไม่ได้ไว้ในตะรางเพื่อลดคิว) · ปล่อยเปรตไว้ · คำตัดสินคะแนนต่ำ ·
       ตรวจการไม่ผ่าน (−10) · กรรมท่านสูงเกิน 75</div></div>
     ${tiers(ORDER_TIERS, g.orderTier(), t => t.min + '+')}
@@ -754,7 +755,7 @@ function explainBar(k) {
       เงินของโซน ใช้สร้างสถานี จ้างยมทูต ซื้อเสบียง และบูชาดอกบัว</p>
     <div class="tline"><b>ได้จาก</b><div>ปิดคดี (คูณด้วยระเบียบของโซน) · สี่ดาว +25 · ห้าดาว +60 ·
       ${getLang() === 'en' ? `Defeat a demon +${MOB.bounty} coins · Pass inspection +150` : `ปราบเปรต +${MOB.bounty} · ตรวจการผ่าน +150`}</div></div>
-    <div class="tline"><b>เสียไปกับ</b><div>ค่าแรงยักษ์ทวารบาลทุก ${BAL.payEvery} วาระ · ค่าสร้าง · ค่าจ้างแรกเข้า · ค่าเสบียง</div></div>
+    <div class="tline"><b>เสียไปกับ</b><div>ค่าแรง${guardName(g.zone)}ทุก ${BAL.payEvery} วาระ · ค่าสร้าง · ค่าจ้างแรกเข้า · ค่าเสบียง</div></div>
     <div class="tline bad"><b>ถ้าติดลบถึง −300</b><div>จบเกม — ยมทูตวางเครื่องมือแล้วเดินออกไปพร้อมกัน</div></div>
     <div class="row"><button class="gold" data-close>เข้าใจแล้ว</button></div>`);
 }
@@ -997,7 +998,7 @@ function drawSide() {
   // แถวปุ่มเลือกตัว — กดบนฉากก็ได้ กดตรงนี้ก็ได้
   const chips = [`<button data-sel="me:0" ${sel.kind === 'me' ? 'aria-pressed="true"' : ''}>👑 ตัวท่าน</button>`]
     .concat(g.crew.map(c => `<button data-sel="crew:${c.k}" ${sel.kind === 'crew' && sel.key === c.k ? 'aria-pressed="true"' : ''}>${c.glyph} ${esc(c.name)}</button>`))
-    .concat(g.guard ? [`<button data-sel="guard:0" ${sel.kind === 'guard' ? 'aria-pressed="true"' : ''}>🛡️ ยักษ์</button>`] : [])
+    .concat(g.guard ? [`<button data-sel="guard:0" ${sel.kind === 'guard' ? 'aria-pressed="true"' : ''}>🛡️ ${esc(guardName(g.zone, getLang()))}</button>`] : [])
     .concat(g.mobs.map((m, i) => `<button data-sel="mob:${i}" ${sel.kind === 'mob' && sel.key === i ? 'aria-pressed="true"' : ''}>👹 เปรต</button>`))
     .concat(g.closed.length ? [`<button data-sel="closed:0" ${sel.kind === 'closed' ? 'aria-pressed="true"' : ''}>📁 คดีที่ปิดแล้ว</button>`] : []);
   let html = `<div class="picker">${chips.join('')}</div>`;
@@ -1091,7 +1092,7 @@ function sideBody() {
 
   // ---- ยักษ์ทวารบาล ----
   if (sel.kind === 'guard') {
-    if (!g.guard) return '<div class="empty">ยังไม่ได้จ้างยักษ์ทวารบาล</div>';
+    if (!g.guard) return `<div class="empty">ยังไม่ได้จ้าง${esc(guardName(g.zone))}</div>`;
     return profile(GUARD.img, guardName(g.zone, getLang()), guardTitle(g.zone, getLang()) || 'ยามประจำโซน',
         g.mobs.length ? `กำลังไล่เปรต ${g.mobs.length} ตน` : 'ไม่มีเปรต — เฝ้าท่าเรือฝั่งขวาอยู่')
       + think(GUARD.line)
@@ -2778,7 +2779,7 @@ function openHelp(initialTab = 'guide', fromTrial = false, caseGuide = '') {
           หรือสร้าง<b>ศาลาน้ำชา</b>แล้วบูชาดอกบัวที่แท็บก่อสร้าง (${KARMA_RELIEF.lotusCost} เบี้ย ลด ${KARMA_RELIEF.lotusCut})</li>
       <li>ทุก ๆ ไม่กี่คดีจะมี <b>เปรต</b> ขึ้นมาก่อกวน (กรรมท่านยิ่งสูงยิ่งมาถี่) ปล่อยไว้ระเบียบตกเรื่อย ๆ —
           <b>ต้องกดเข้าไปสู้ในฉากต่อสู้ทุกครั้ง</b> — ใช้ปุ่ม <b>⚔️</b> ที่แถบล่าง · กด <b>เว้นวรรค</b> · หรือคลิกที่ตัวมัน<br>
-          ไม่มีการฟาดฟรีหรือขว้างลูกไฟบนแผนที่ · อีกทางคือจ้าง<b>ยักษ์ทวารบาล</b>ให้ไล่ปราบแทน</li>
+          ไม่มีการฟาดฟรีหรือขว้างลูกไฟบนแผนที่ · อีกทางคือจ้าง<b>${guardName(g.zone)}</b>ให้ไล่ปราบแทน</li>
       <li><b>เร่งทัณฑ์ด้วยมินิเกม</b> — เปิดห้องสถานีแล้วกดปุ่มมินิเกมของสถานีนั้น ·
           กระทะ "เร่งไฟ" (ต้องมีวิญญาณกำลังรับทัณฑ์ในกระทะ) ชนะแล้วเวลาโทษที่เหลือลด 20% พักปุ่ม 20 วินาที ·
           โลกันตนรก "เพิ่มความเย็น" และลานตรากตรำ "วัดพละกำลัง" ชนะแล้วสถานีเร็วขึ้นขั้นละ 12% สูงสุด 5 ขั้น แล้วต้องรอก่อนเล่นซ้ำ</li>
@@ -3553,7 +3554,7 @@ function openTrial(initialError = '', archivedFile = null) {
       </div>
 
       <div class="hud-bottom">
-        ${s.storyHearing ? niraAdviceOrbHtml(s) : kanOrbHtml(g, s, artUrl('crew-kan-profile'), kanClueResult)}${kinAssistHtml(s)}
+        ${s.storyHearing ? niraAdviceOrbHtml(s) : kanOrbHtml(g, s, artUrl('crew-kan-profile'), kanClueResult, getLang())}${kinAssistHtml(s)}
         <div class="port you">
           <img src="${artUrl('hero-yama-profile') || artUrl('hero-yama')}" alt=""
                onerror="this.onerror=null;this.src='${artUrl('hero-yama')}'">
@@ -3593,6 +3594,8 @@ function openTrial(initialError = '', archivedFile = null) {
 
     bindCommandPress(dlg.querySelector('.trial-comment8'));
     trialCameraAttach();
+    mountCourtLight(dlg.querySelector('.trial-comment8'), s, { rectOf:camera.rectOf, spriteRect:spriteRectSync, warm:warmSpriteBox,
+      talk:() => talkStage('court'), held:() => testimonyDue || fearBusy });   // BL2: ?courtlight=1
     if (testimony) { dlg.append(testimony.wrap); dlg.querySelector('.trial-hud')?.setAttribute('inert', ''); }   // a repaint under the talk scene keeps it
     // ---- ผูกปุ่ม ----
     dlg.querySelectorAll('[data-court-panel]').forEach(button=>button.onclick=()=>{courtPanel=courtPanel===button.dataset.courtPanel?null:button.dataset.courtPanel;camera.cue('idle');paint();});   // M1: picking a menu goes back to the wide shot
@@ -5257,7 +5260,7 @@ function openBattle(after) {
       const d = b.dmg || {}, plays = [];
       if (phaseKind === 'you') {
         const replay = b.weaponNote?.k === 'replay' ? b.weaponNote.n : 0;
-        const recipe = recipeFor(k, { dmg:d.foe, crit:d.crit, replay });
+        const recipe = recipeFor(k, { dmg:d.foe, crit:d.crit, replay, zone:g.guard?.homeZone || g.zone });
         if (!recipe) { stopFxHandled(); return; }
         if (recipe === 'heal') {
           if (COMBAT_SKILLS[k]) {
@@ -7935,6 +7938,8 @@ function renderBag(selected) {
 const coachEl = $('#coach');
 let coachStep = null;
 
+/** A chapter's hint names the Gate Guard of the zone the player is in. */
+const coachHint = st => st.hint.replace('{guard}', guardName(g.zone));
 function openCoachInbox() {
   const available = TUTOR.filter(st => g.taught.includes(st.k) || (!st.boss && st.when(g)));
   const unread = available.filter(st => !g.taught.includes(st.k));
@@ -7950,7 +7955,7 @@ function openCoachInbox() {
       ${!st ? `<h3>📜 ${esc(t('coach.goal'))}</h3><p>${esc(miniGoalText())}</p>` : `
       <p class="coach-reader-count">${esc(t('coach.chapter'))} ${TUTOR.indexOf(st) + 1} / ${TUTOR.length}</p>
       <h3>${esc(st.title)}</h3><p>${esc(st.text)}</p>
-      ${st.hint ? `<div class="coach-reader-hint">▸ ${esc(st.hint)}</div>` : ''}`}
+      ${st.hint ? `<div class="coach-reader-hint">▸ ${esc(coachHint(st))}</div>` : ''}`}
       <div class="coach-reader-nav">
         <button id="coach-prev" ${index === 0 ? 'disabled' : ''}>← ${esc(t('coach.previous'))}</button>
         <button id="coach-next" ${index === goalIndex ? 'disabled' : ''}>${esc(t('coach.next'))} →</button>
@@ -7985,7 +7990,7 @@ function drawCoach() {
     if (!g.taught.includes(st.k)) g.taught.push(st.k);
     coachStep = null;
     g.save();
-    bossModal(st.title, st.text + (st.hint ? `\n\n▸ ${st.hint}` : ''), 'รับทราบ');
+    bossModal(st.title, st.text + (st.hint ? `\n\n▸ ${coachHint(st)}` : ''), 'รับทราบ');
     return;
   }
   const unread = available.filter(st => !g.taught.includes(st.k)).length;
@@ -9601,7 +9606,7 @@ function stageScene(host, lines, { sceneId = '', soulArt = '', partner = '' } = 
   let picture = null;
   const api = {
     stage:handle.stage,
-    speak(actor) { handle.speak(actor); picture?.speak(handle.stage.speaker); },
+    speak(actor, reveal) { handle.speak(actor, reveal); picture?.speak(handle.stage.speaker); },
     // the court / the battle stage: the DOM picture gets the missing people (called again after the scene's own markup is rebuilt)
     mountPicture() {
       if (where !== 'court' && where !== 'arena') return;
@@ -9660,7 +9665,7 @@ function renderStoryTalk(root, lines, { actions = [], extraHtml = '', onEnd = ()
     back.disabled = index === 0;
     if (head) { head.textContent = line.title || ''; head.hidden = !line.title; }
     const choose = last && actions.length > 0;
-    stage.speak(line.speaker === 'none' ? '' : line.actor);
+    stage.speak(line.speaker === 'none' ? '' : line.actor, line.reveal);
     box.show({
       who:line.who, text:line.text, speaker:line.speaker, hero:line.hero, npc:line.npc,
       nextLabel:t(last ? 'talk.close' : 'talk.next'), extraHtml:last ? extraHtml : '',

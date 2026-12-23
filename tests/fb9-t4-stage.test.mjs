@@ -150,3 +150,14 @@ test('FB9-T4: the step up of a court / battle talk never takes the feet off the 
   const { warmSpriteBox } = await import('../src/battle-scale.js');
   assert.equal(await warmSpriteBox(null), null);   // a fight drawn again before its pictures were asked for
 });
+
+test('FB9-T4: the group steps up once - positions are measured with the easing off, and an unchanged lift is never replayed', async () => {
+  const { readFileSync } = await import('node:fs');
+  const view = readFileSync(new URL('../src/talk-stage-view.js', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../src/talk-box.css', import.meta.url), 'utf8');
+  const raise = view.slice(view.indexOf('const raise ='), view.indexOf('function liftNeeded'));
+  assert.ok(raise.indexOf("classList.add('tk-still')") < raise.indexOf('liftNeeded()'));
+  assert.match(raise, /Math\.abs\(lift - lifted\) > 3/);
+  assert.match(css, /\.tk-people\.tk-still[^{]*\{ transition: none !important; \}/);
+  assert.match(css, /trial-talking \.cam-world > \.scene-atmosphere:not\(\.scene-atmosphere-ground\)[^{]*\{ opacity: \.25; \}/);
+});

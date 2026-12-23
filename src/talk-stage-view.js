@@ -211,16 +211,30 @@ export function mountDomStage(layer, picture, stage, kind, figureOf) {
   };
   // The two big portraits and the talk box cover the lower part of the screen: the people (never the backdrop) step up the floor together, just
   // far enough to be seen above them - same spacing, same sizes, same facing. CSS undoes it by itself when the talk ends (.tk-lift rules).
+  let lifted = 0;
+  const stand = lift => {
+    picture.style.setProperty('--tk-lift', `${lift}px`); picture.classList.toggle('tk-lift', lift > 0);
+    box.style.translate = lift ? `0 ${-lift}px` : '';
+  };
+  // Measured from where everybody really stands, with the easing off (.tk-still): a rect taken half way through the step made the next
+  // check put the people down and lift them again, up and down for the first seconds of every talk.
   const raise = () => {
     if (!box.isConnected) return;
-    picture.classList.remove('tk-lift'); box.style.translate = '';
+    picture.classList.add('tk-still'); box.classList.add('tk-still');
+    stand(0);
+    const lift = liftNeeded();
+    stand(lifted); void picture.offsetWidth;   // back where they were, so only a real change is eased
+    picture.classList.remove('tk-still'); box.classList.remove('tk-still');
+    if (lift !== null && Math.abs(lift - lifted) > 3) { void picture.offsetWidth; stand(lifted = lift); }
+  };
+  function liftNeeded() {
     // the court may still have been sliding in when the people were placed: place them again where the picture came to rest
     if (spotKey(shownRect(you), shownRect(foes[0])) !== placedFor) place();
     const people = [shownRect(you), ...foes.map(shownRect), ...[...picture.querySelectorAll('[data-crew-pick] img')].map(shownRect),
       ...[...box.querySelectorAll('img')].map(img => img.getBoundingClientRect())].filter(Boolean);
     const art = [...document.querySelectorAll('.tk-fig:not(.profile) img')].map(shownRect).filter(Boolean);
     const talk = document.querySelector('.tk-box')?.getBoundingClientRect();
-    if (!people.length || !talk) return;
+    if (!people.length || !talk) return null;
     let need = 0;
     for (const p of people) {
       const under = art.filter(a => Math.min(p.right, a.right) - Math.max(p.left, a.left) > (p.right - p.left) * .25);
@@ -231,12 +245,8 @@ export function mountDomStage(layer, picture, stage, kind, figureOf) {
     const world = picture.closest('.cam-world'), ground = world?.getBoundingClientRect();
     const line = ground ? floorLine(world.style.backgroundImage, ground.width, ground.height) : null;
     const floor = line == null ? Infinity : Math.min(...people.map(p => p.bottom)) - ground.top - line;
-    const lift = Math.round(Math.max(0, Math.min(need, room, floor, innerHeight * .3)));
-    if (!lift) return;
-    void picture.offsetWidth;   // the step up is eased, not a jump
-    picture.style.setProperty('--tk-lift', `${lift}px`); picture.classList.add('tk-lift');
-    box.style.translate = `0 ${-lift}px`;
-  };
+    return Math.round(Math.max(0, Math.min(need, room, floor, innerHeight * .3)));
+  }
   // the court's pictures may still be arriving on the first paint
   let tries = 0;
   const settle = () => { if (box.isConnected) raise(); };

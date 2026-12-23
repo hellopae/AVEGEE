@@ -417,7 +417,7 @@ export const CREW_POWER = {
             name:'พลังสะกดจิต', icon:'img/ui/power-hypno.webp', jobIcon:'img/ui/job-reveal.webp', tint:'#8a5fc7', kind:'hypno' },
   boon:   { heal: 50, desc: 'ฟื้นบารมี',
             name:'พลังฟื้นฟู', icon:'img/ui/power-heal-lotus.webp', jobIcon:'img/ui/job-cleanse.webp', tint:'#4fae78', kind:'heal' },
-  guard:  { dmg: 60, trainDmg: 2, desc: 'ฟาดแรง',
+  guard:  { dmg: 60, trainDmg: 2, desc: 'โจมตีหนัก',
             get name() { return guardMoveName('th'); },   // TA4: every Guard has his own move name (GUARD_MOVE_NAMES below) - use guardMoveName(zone, lang) on screen
             icon:'img/ui/power-heavy.webp', tint:'#d4a355', kind:'strike' },
 };
@@ -1399,7 +1399,7 @@ export const TUTOR = [
     text:'ปล่อยไว้ระเบียบตกทุกวาระ และมันจะเดินไปเผาอาคารจนใช้การไม่ได้ · ต้องเดินเข้าไปใกล้แล้วกดเข้าฉากต่อสู้ ' +
          'ปราบแล้วได้เบี้ยกรรม ระเบียบขึ้น และได้ของรางวัลหนึ่งชิ้น',
     hint:'เข้าไปใกล้ตัวมันแล้วกดได้ 3 ทาง: ปุ่ม ⚔️ ที่แถบล่าง · กดเว้นวรรค · หรือคลิกที่ตัวมัน · ' +
-         'ไม่มีการฟาดฟรีหรือขว้างลูกไฟบนแผนที่ · จ้างยักษ์ทวารบาลให้ไล่ปราบแทนก็ได้',
+         'ไม่มีการฟาดฟรีหรือขว้างลูกไฟบนแผนที่ · จ้าง{guard}ให้ไล่ปราบแทนก็ได้',
     when: g => g.mobs.length > 0 },
 
   { k:'back', boss:true, title:'บทที่ 11 — คำตัดสินไม่ได้จบที่คดีนั้น',

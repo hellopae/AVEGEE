@@ -149,7 +149,7 @@ export function openStage(spec) {
   const mine = { ...spec, ...cast, speaker:'', frame:null, openedAt:Date.now(), disguise:sceneRule(spec.sceneId).disguise || null };
   active = mine;
   return {
-    speak(actor) { mine.speaker = mine.disguise?.[actor] || actor || ''; mine.onSpeak?.(mine.speaker); return this; },
+    speak(actor, reveal) { mine.speaker = mine.disguise?.[actor] || actor || ''; mine.reveal = !!reveal; mine.onSpeak?.(mine.speaker); return this; },   // reveal = this line tells an opened fact (BL2)
     close() { if (active === mine) active = null; },
     get stage() { return mine; },
   };

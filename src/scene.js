@@ -59,6 +59,8 @@ import { cityFireOn, gateControlled, drawCityFire, drawControlledMark } from './
 import { fireLevel, drawBuildingFire, drawFireGroundGlow } from './building-fire.js';   // FB7 GU2
 import { drawWatsonScan, stopWatsonScan } from './watson-scan.js?v=scan-v1';
 import { waitingEvents } from './npc-stand.js';
+import { drawFigure } from './talk-stage-view.js';
+import { figureFor } from './talk-stage.js';
 import { townStage, drawStagePeople, drawDeparture } from './talk-stage-town.js';   // FB9-T4: the people of a talk scene stand on the dais
 
 export const UI_SCALE_MAP = 1.2;
@@ -819,7 +821,11 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
 
   for (const ev of waitingEvents(g)) if (!onStage?.hidesArt(ev.art)) at(depth(ev.x,ev.y,1e5+ev.y), () => {
     overlay(() => ring(ctx, ev.x, ev.y, t, 28));
-    clipActor(ev.x,ev.y,90*CHAR_SCALE_MAP,c=>mapStandee(c, ev.art, ev.x, ev.y, 90, t, '⚠️'));
+    // BL2: PHANTOM-404 stays a black shape on the map until his mask comes off (the same rule as the talk scenes)
+    const veiled = ev.art === 'boss-phantom404-cyberhell' && !g.storySeen?.['z4-reveal'] && g.zoneEvents?.cyberhell?.cyberSala !== 'cleared';
+    clipActor(ev.x,ev.y,90*CHAR_SCALE_MAP,c=>veiled
+      ? drawFigure(c, figureFor('phantom404'), ev.x, ev.y, 66 * CHAR_SCALE_MAP, { veiled, breathe:false })
+      : mapStandee(c, ev.art, ev.x, ev.y, 90, t, '⚠️'));
     overlay(() => tag(ctx, ev.x, ev.y - 90 * mapCharK(), t, ['⚠️', '#f7c371']));
   });
 

@@ -53,11 +53,12 @@ function surface(canvas, w, h) {
   return c;
 }
 
-function ambient(fire, steady, key, w, h) {
+// posY = where the picture sits top to bottom inside its box (the interrogation page shows it at 42 %, a fight at 50 %).
+function ambient(fire, steady, key, w, h, posY = .5) {
   const art = BATTLE_FLOORS[key], crop = art.crop;
   const cover = Math.max(w/art.w, h/art.h);
   const sx = crop ? w*crop.size/art.w : cover, sy = crop ? h*crop.size/art.h : cover;
-  const left = (w-sx*art.w)*(crop ? 1 : art.roadFocusX ?? .5), top = (h-sy*art.h)*(crop ? crop.posY : .5);
+  const left = (w-sx*art.w)*(crop ? 1 : art.roadFocusX ?? .5), top = (h-sy*art.h)*(crop ? crop.posY : posY);
   function layer(canvas) {
     if (!canvas) return;
     const c = surface(canvas,w,h);
@@ -261,6 +262,22 @@ function lightActor(a, v, lights, breath, pulse, hit, day) {
   }
 }
 
+const LIGHT_CSS = `
+  .cam-world .bl-ground,.cam-world .bl-ground canvas,.cam-world .bl-rim {
+    position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;border-radius:0
+  }
+  .cam-world .bl-ground {z-index:0;overflow:hidden}
+  .cam-world > .bl-fire,.cam-world > .bl-steady,.cam-world > .bl-impact {position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;border-radius:0;mix-blend-mode:color-dodge}
+  .cam-world .bl-rim {z-index:3}
+  .cam-world .bl-rim canvas {position:absolute;inset:0;width:100%;height:100%;opacity:var(--light-alpha,0)!important;pointer-events:none;border-radius:0}
+  .cam-world .bl-ground [hidden],.cam-world .bl-rim[hidden] {display:none!important}
+  .arena.combat-arena .formation-member.bl-cast::before {content:none}
+  .cam-world .fig.bl-cast:where(:not(.is-target,.choose-target,.struck,.raging,.healing)) > img:not(.fx) {filter:none}
+`;
+
+/** BL2: the interrogation page lights the same paintings with the same pieces (court-light.js). */
+export const lightKit = Object.freeze({ LIGHT_CSS, node, place, ambient, impact, actor, measure, lightActor });
+
 export function mountBattleLight(stage, battle, rectOf, spriteRect, search = globalThis.location?.search) {
   const query = new URLSearchParams(search);
   if (query.getAll('battlelight').some(value => value !== '1') || query.getAll('light').includes('0')) return;
@@ -275,18 +292,7 @@ export function mountBattleLight(stage, battle, rectOf, spriteRect, search = glo
   const ground = node(world,'div','bl-ground');
   // Combat hides older canvases when switching to an atlas. Keep the nested
   // mask visible, without changing the opacity or filter of any sprite or tag.
-  node(ground,'style','bl-style').textContent = `
-    .cam-world .bl-ground,.cam-world .bl-ground canvas,.cam-world .bl-rim {
-      position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;border-radius:0
-    }
-    .cam-world .bl-ground {z-index:0;overflow:hidden}
-    .cam-world > .bl-fire,.cam-world > .bl-steady,.cam-world > .bl-impact {position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;border-radius:0;mix-blend-mode:color-dodge}
-    .cam-world .bl-rim {z-index:3}
-    .cam-world .bl-rim canvas {position:absolute;inset:0;width:100%;height:100%;opacity:var(--light-alpha,0)!important;pointer-events:none;border-radius:0}
-    .cam-world .bl-ground [hidden],.cam-world .bl-rim[hidden] {display:none!important}
-    .arena.combat-arena .formation-member.bl-cast::before {content:none}
-    .cam-world .fig.bl-cast:where(:not(.is-target,.choose-target,.struck,.raging,.healing)) > img:not(.fx) {filter:none}
-  `;
+  node(ground,'style','bl-style').textContent = LIGHT_CSS;
   // Separate static and moving light only when the painting needs both.
   const steady = scene.points.some(p => p.tone !== 'fire') ? node(world,'canvas','bl-steady') : null;
   const fire = scene.points.some(p => p.tone === 'fire') ? node(world,'canvas','bl-fire') : null;
