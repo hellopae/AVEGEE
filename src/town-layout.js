@@ -392,6 +392,7 @@ export function applyTownZoneLayout(zone, table = TOWN_ZONE_LAYOUT, force = fals
   for (const [k, patch] of Object.entries(L.stations || {})) Object.assign(TOWN_STATION_SITES[k] ||= {}, clone(patch));
   for (const k of Object.keys(TOWN_SPOTS)) Object.assign(TOWN_SPOTS[k], clone(BASE.spots[k]));
   for (const [k, patch] of Object.entries(L.spots || {})) if (TOWN_SPOTS[k]) Object.assign(TOWN_SPOTS[k], clone(patch));
+  for (const [key,patch] of Object.entries(projection?.spots||{}))Object.assign(TOWN_SPOTS[key],patch);
   Object.assign(TOWN_DAIS, BASE.dais, L.dais || {});
   for(const [target,key] of [[TOWN_MERCHANT,'merchant'],[TOWN_FRONTIER,'frontier'],[TOWN_ENTRY,'entry']]) {
     for(const field of Object.keys(target))delete target[field];

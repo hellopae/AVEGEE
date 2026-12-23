@@ -7,10 +7,10 @@ import {STATIONS,syncSceneZone} from '../data.js';
 import {TOWN_HOUSE_SITES,TOWN_PROP_COLLIDERS,setTownSlotOpen,townContains} from '../town-layout.js?v=k1d';
 
 export async function townViewer(zone='th'){
-  await prepareTown(zone);
+  await prepareTown(zone,true);
   const layout=townFor(zone);
   if(!layout)return null;
-  const {town,townMesh,townLevel}=await import(zone==='asia'?'./town-asia.js':'./town.js');
+  const {town,townMesh,townLevel}=await import(zone==='west'?'./town-west.js':zone==='asia'?'./town-asia.js':'./town.js');
   const {cuts}=layout;
   syncSceneZone(zone);
   const plans=STATIONS.map(d=>stationPlan(d,layout)).filter(Boolean);

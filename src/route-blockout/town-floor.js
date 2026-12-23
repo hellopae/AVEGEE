@@ -29,16 +29,23 @@ const towns=new Map();
 if(townPreview)towns.set('th',home);
 export const townFor=zone=>towns.get(zone);
 
-// Only request the second scanline table on entry. Leave the old layout
-// usable if a stale client misses either half of the preview.
-let pending;
-export function prepareTown(zone){
-  if(mode!=='1'||zone!=='asia'||towns.has(zone))return null;
-  return pending??=Promise.all([import('./town-asia-baked.js'),import('./town-asia-bases.js')])
+// Load both halves together. A fast crossing can have two towns in flight.
+// West is entry-only: a speculative request must not fetch its tables.
+const pending=new Map();
+export function prepareTown(zone,entering=false){
+  if(mode!=='1'||towns.has(zone))return null;
+  if(pending.has(zone))return pending.get(zone);
+  let modules;
+  if(zone==='asia')modules=[import('./town-asia-baked.js'),import('./town-asia-bases.js')];
+  else if(zone==='west'&&entering)modules=[import('./town-west-baked.js'),import('./town-west-bases.js')];
+  else return null;
+  const ready=Promise.all(modules)
     .then(([data,sites])=>towns.set(zone,floor({...data,...sites})),error=>{
       console.warn('Town preview unavailable',zone,error);
       towns.set(zone,null);
-    });
+    }).finally(()=>pending.delete(zone));
+  pending.set(zone,ready);
+  return ready;
 }
 
 // Search integer offsets in expanding squares, keeping the closest Euclidean
