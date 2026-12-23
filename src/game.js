@@ -3754,6 +3754,10 @@ const API = {
       this.storySeen[YOMATHAT.fatherStory] && this.zoneEvents[zone]?.[SIGNAL_KEYS[zone]] !== 'cleared')) return false;
     return this.zoneEvents[zone]?.[CHALLENGE_STORY_KEY[zone]] === 'cleared';
   },
+  /** Owner 23 Dec: at the end of the story Nira says once that Tanthasura waits in the arena again (never beaten = his blade is still to be won). */
+  arenaReturnNotice() {
+    if (this.zoneEvents.th?.[SIGNAL_KEYS.th] === 'cleared' && this.challengeUnlocked('th')) this.queueNotice(Z4G_KEYS.arenaBack);
+  },
   challengeDone(zone = this.zone) { return (this.challenge[zone]?.wins || 0) > 0; },
   challengeCanTalk(frontierPlayer) {
     const routeId=dungeonStatus(this)?.route.id;
@@ -4874,6 +4878,7 @@ const API = {
         // Z2-EVENTS: the cutscenes / notices a Zone 2 event ends with (data.js winStories / winNotices) and the Guard's proof: winning it hires him
         for (const key of ev?.winStories || []) this.queueStory(key);
         for (const id of ev?.winNotices || []) this.queueNotice(id);
+        if (B.zone === 'th' && B.eventKey === SIGNAL_KEYS.th) this.arenaReturnNotice();   // after the harbour's own notice
         if (ev?.colBout) {
           const gift = keepsakeIds.find(id => KEEPSAKES[id].event === B.eventKey && KEEPSAKES[id].zone === B.zone);
           if (gift) this.grantKeepsake(gift);
@@ -7113,6 +7118,7 @@ API.restore = function (d) {
   }
   initializeZoneTravel(this,d.zoneTravel);
   migrateSignal(this,d);
+  this.arenaReturnNotice();   // a save already past that point hears it once
   if (savedAtReturnGate && !this.pendingRecovery && !this.nearFrontierGate()) this.walkBackArrived(this.zone);
   initializeQuests(this,d);
   for(const zone of Object.keys(ZONE_EVENTS))this.refreshZoneEvents(zone);

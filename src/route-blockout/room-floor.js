@@ -154,8 +154,8 @@ export function roomBlockout(zone,key,image,search=globalThis.location?.search) 
 const tallFront={
   krata:[[368,358,423,466],[577,358,632,466]],
   sala:[[370,375,412,470],[588,375,630,470]],
-  // The left parapet of the pavilion hides all of Yama but the hat tip.
-  tea:[[16,255,402,500]],
+  // The parapets of the pavilion hide all of Yama but the hat tip.
+  tea:[[16,255,402,500],[600,300,1000,522]],
   dab:[[389,365,438,502],[562,365,611,502]],
   lokan:[[352,345,453,488],[547,345,648,488]],
   ngiw:[[112,303,144,407],[164,354,195,449],[200,352,241,461],

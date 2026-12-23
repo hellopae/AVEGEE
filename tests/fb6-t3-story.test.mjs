@@ -112,6 +112,16 @@ test('EV14b freed at the end of the story he is back in the arena, only for the 
   assert.equal(won.challengeUnlocked(), false);
 });
 
+test('EV14b Nira says once that he is back: after the harbour notice, or on loading a save already past it; not to the player who beat him', () => {
+  const id = 'z1-tanthasura-back', n = NOTICES[id];
+  assert.equal(n.talk.portrait, 'nira'); assert.ok(n.text && n.en.text && n.button && n.en.button);
+  const late = () => { const g = arena('th'); g.storySeen[YOMATHAT.fatherStory] = true; g.zoneEvents.th.signalTh = 'cleared'; return g; };
+  const old = reload(late()); assert.ok(old.notices.includes(id)); old.ackNotice(id);
+  assert.ok(!reload(old).notices.includes(id), 'once');
+  const won = late(); won.challenge = { th:{ checkpoint:0, paidWave:10, wins:1 } }; assert.ok(!reload(won).notices.includes(id));
+  const early = arena('th'); assert.ok(!reload(early).notices.includes(id), 'not before the end');
+});
+
 test('EV9b the hell merchant of border 1-2 waits on the road just before the turn to the arena; the other borders are where they were', () => {
   assert.deepEqual(routeMerchant('th:asia'), [.551, .336]);
   assert.deepEqual(routeMerchant('asia:west'), [.48, .74]);
@@ -235,7 +245,7 @@ test('every border boss has an English name for the talk plate', () => {
 
 test('EV8/EV21: standing figures are drawn as large as the half portraits, and windows opened on the border road keep the road behind them', () => {
   const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8'), ui = read('src/ui.js'), css = read('src/talk-box.css');
-  assert.equal((ui.match(/npc:\{ kind:'half', whole:true,/g) || []).length, 3, 'arena captain, gate keeper, Yomathat at the pier');
+  assert.equal((ui.match(/\{ kind:'half', whole:true,/g) || []).length, 3, 'arena captain, gate keeper, Yomathat at the pier');
   assert.match(css, /\.tk-fig\.whole\{height:72vh;aspect-ratio:1/);
   assert.equal(NOTICES[GATE.arriveNotice].talk.whole, 'high');
   const fn = name => ui.slice(ui.indexOf(`function ${name}(`), ui.indexOf('\nfunction ', ui.indexOf(`function ${name}(`) + 10));

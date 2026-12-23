@@ -4142,7 +4142,7 @@ function openChallenge(onReturn) {
 /** FB6-EV21 (owner 23 Dec): meeting a gate keeper is the same talk scene over the live map (notices that carry `talk`). */
 function openNoticeTalk(id, n) {
   void showBattlePlace();
-  const say = openTalkScene({ who:n.title, npc:{ kind:'half', whole:true, ...n.talk }, cls:'notice-scene' });
+  const say = openTalkScene({ who:n.title, npc:n.talk.portrait ? talkPortrait(n.talk.portrait, g.zone, 'normal', { profile:talkProfile }) : { kind:'half', whole:true, ...n.talk }, cls:'notice-scene' });
   say({ text:n.text, choices:[{ label:n.button, gold:true, attr:'data-notice-ok', act:() => { g.ackNotice(id); dlg.close(); setTimeout(() => g.onChange(), 0); } }] });
   onDlgClose(() => { if (g.notices.includes(id)) g.ackNotice(id); });
 }

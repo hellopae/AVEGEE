@@ -15,6 +15,7 @@ export const Z4G_KEYS = Object.freeze({
   fire:Object.freeze({ west:'z3-fire', asia:'z2-fire', th:'z1-fire' }),
   restored:Object.freeze({ west:'z3-restored', asia:'z2-restored', th:'z1-restored' }),
   harbourNotice:Object.freeze({ west:'z3-harbour-open', asia:'z2-harbour-open', th:'z1-harbour-open' }),   // NR-1 per zone
+  arenaBack:'z1-tanthasura-back',   // owner 23 Dec: Nira says he waits in the arena again
   passStory:'col-pass',   // the single line of Lucifer at the side gate of the colosseum (7.1)
   tapNotice:'z4g-controlled',   // what a controlled reaper says when touched
 });
