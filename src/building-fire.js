@@ -108,6 +108,24 @@ const stamp = (ctx, tex, x, y, w, h) => { if (tex) ctx.drawImage(tex.src, tex.sx
 // inside the 128 x 256 flame picture the flame itself spans about these shares (the rest is black matte, made transparent by battle-fx-tex)
 const FLAME_W = .62, FLAME_H = .86, FLAME_FOOT = .93;
 const KEYS = ['fx-fire-flame-a', 'fx-fire-flame-b', 'fx-fire-flame-c'];
+/** A torch frame with its foot faded out. The picture was drawn for a torch bowl, so its foot is a hard round edge: on a wall that reads as a cup stuck to the building. */
+const softFeet = new Map(); let softEpoch = -1;
+function softFlame(key) {
+  const tex = texCell(key);
+  if (!tex?.real || typeof document === 'undefined') return tex;
+  if (softEpoch !== gpuLossEpoch()) { softFeet.clear(); softEpoch = gpuLossEpoch(); }
+  const kept = softFeet.get(key); if (kept) return kept;
+  const w = Math.round(tex.sw), h = Math.round(tex.sh), c = document.createElement('canvas'); c.width = w; c.height = h;
+  const p = c.getContext?.('2d'); if (!p || p.canvas !== c) return tex;
+  p.drawImage(tex.src, tex.sx, tex.sy, tex.sw, tex.sh, 0, 0, w, h);
+  p.globalCompositeOperation = 'destination-in';
+  const g = p.createLinearGradient(0, h * .58, 0, h * FLAME_FOOT);
+  g.addColorStop(0, '#000'); g.addColorStop(.45, 'rgba(0,0,0,.72)'); g.addColorStop(.8, 'rgba(0,0,0,.22)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  p.fillStyle = g; p.fillRect(0, 0, w, h);
+  const out = { src:c, sx:0, sy:0, sw:w, sh:h, real:true };
+  softFeet.set(key, out);
+  return out;
+}
 /** one flame: the three torch frames cross-faded, its foot swaying; drawn solid then lit a little from inside */
 function flame(ctx, f, t, seed) {
   const phase = t / 105 + seed * 9, i = Math.floor(phase), mix = phase - i;
@@ -120,10 +138,10 @@ function flame(ctx, f, t, seed) {
   const top = -dh * FLAME_FOOT;
   for (const [k, a] of [[i, 1], [i + 1, mix]]) {
     ctx.globalAlpha = .95 * a;
-    stamp(ctx, texCell(KEYS[((k % 3) + 3) % 3]), -dw / 2, top, dw, dh);
+    stamp(ctx, softFlame(KEYS[((k % 3) + 3) % 3]), -dw / 2, top, dw, dh);
   }
   ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .32;
-  stamp(ctx, texCell(KEYS[((i % 3) + 3) % 3]), -dw * .34, -dh * .66 * FLAME_FOOT, dw * .68, dh * .66);
+  stamp(ctx, softFlame(KEYS[((i % 3) + 3) % 3]), -dw * .34, -dh * .66 * FLAME_FOOT, dw * .68, dh * .66);
   ctx.restore();
 }
 

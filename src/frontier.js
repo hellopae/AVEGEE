@@ -81,6 +81,8 @@ export function frontierRoadMouth(zone) {
   const left = LEFT_EXIT[zone];
   return left ? [left[0] + .065, left[1]] : [FRONTIER_EXIT[0], FRONTIER_EXIT[1] - .09];
 }
+/** FB7 GU5: no foe this close when he comes in from the road, and no new one for this long (ms) */
+export const ARRIVAL_CLEAR = .22, ARRIVAL_QUIET = 6000;
 export const frontierAnchors = zone => ({ GATE, NIRA:zone === 'cyberhell' ? [0.548,0.30] : NIRA, GUARD:zone === 'cyberhell' ? [0.46,0.30] : GUARD });
 export const nearFrontierNira = (p, zone = 'th') => { const {NIRA} = frontierAnchors(zone); return Math.hypot(p.x - NIRA[0], p.y - NIRA[1]) <= REACH; };
 const SPAWN_EVERY = 2600;           // ลองสร้างศัตรูใหม่ทุกเท่านี้ (ms) ถ้ายังไม่เต็มจอ
@@ -132,6 +134,9 @@ export function standAtRoadMouth(zone, invasionKey) {
   const sess = frontierSession(breachApproachActors(zone, invasionKey).length ? `${zone}:${invasionKey}` : zone);
   const [x, y] = frontierRoadMouth(zone);
   Object.assign(sess.player, { x, y, tx:null, ty:null, face:1 });
+  // foes climb in from the lower edge, right where he lands in zone 4: clear the spot (not an invasion's army) and hold the next one back while he gets his bearings
+  if (!invasionKey) sess.enemies = sess.enemies.filter(e => Math.hypot(e.x - x, e.y - y) > ARRIVAL_CLEAR);
+  sess.arrived = true;
 }
 
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -666,6 +671,7 @@ export function makeFrontierWalk(cv, g, opts) {
     // F1 — ไล่เวลาจริงให้ครบ หั่นเป็นก้อนเล็ก (เดิมตัดที่ 50ms: เฟรมช้าแล้วเดินช้าลงอีก)
     const dt = Math.min(250, now - last); last = now;
     for (const s of walkSlices(dt)) step(s);
+    if (sess.arrived) { sess.arrived = false; nextSpawn = now + ARRIVAL_QUIET; }   // counted from the first moment he can walk, not while the welcome pages are open
     if (now >= nextSpawn) { spawnOne(); nextSpawn = now + SPAWN_EVERY; }
     draw(now);
     raf = requestAnimationFrame(frame);
