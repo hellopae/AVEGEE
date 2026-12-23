@@ -1,0 +1,9 @@
+  // Same painting as the Asia canteen. The legacy walk rectangle also
+  // covers the outside faces of the terrace and the stair stringer.
+  canteen:{
+    ...asiaRooms.canteen,
+    posts:[...asiaRooms.canteen.posts,
+      block('terrace-face',48,[[32,264],[171,343],[338,442],[524,549],[32,549]]),
+      block('stair-face',51,[[525,551],[705,455],[713,455],[790,540],[790,551]]),
+    ],
+  },

@@ -1,0 +1,18 @@
+(node:86681) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ IZ3b canteen requires an explicit preview on the correct painting (3.664705ms)
+✔ IZ3b canteen connected floor and clearance around the projected bases (210.063302ms)
+ℹ 93000 legacy, 148780 preview
+✔ IZ3b canteen steps reach bases, stations, keeper, spirits and exit (5.291477ms)
+✔ IZ3b canteen original cut colors, open gaps and no opaque scenery under foreground feet (380.829974ms)
+(node:86682) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ IZ3b canteen keeps the cooks and stove behind the counter and clears both service lanes (10.863186ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1080.070112

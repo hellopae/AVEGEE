@@ -88,8 +88,19 @@ for(const [key,scene] of Object.entries(asiaRooms)){
     assert.equal(roomBlockout('asia',key,room.image,'?blockout=1&light=0').lit,false);
     for(const query of ['','?blockout=0','?light=1'])
       assert.equal(roomBlockout('asia',key,room.image,query),null);
-    for(const zone of ['th','west','cyberhell'])
-      assert.equal(roomBlockout(zone,key,room.image,'?blockout=1'),null);
+    for(const zone of ['th','west','cyberhell']){
+      const other=roomBlockout(zone,key,room.image,'?blockout=1');
+      if(key==='canteen'&&zone==='west'){
+        // Both previews use interior.webp. Only the painting is shared.
+        assert.equal(room.image,roomBackground('west',key));
+        assert.equal(other.zone,'west');
+        assert.equal(other.key,key);
+        assert.notEqual(other.rows,plan.rows);
+        for(const query of ['','?blockout=0','?light=1'])
+          assert.equal(roomBlockout(zone,key,room.image,query),null);
+        assert.equal(roomBlockout(zone,key,'wrong.webp','?blockout=1'),null);
+      }else assert.equal(other,null);
+    }
     assert.equal(roomBlockout('asia',key,'wrong.webp','?blockout=1'),null);
   });
 

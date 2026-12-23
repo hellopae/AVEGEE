@@ -8,26 +8,40 @@ import {roomCuts,westRooms} from '../src/route-blockout/rooms.js';
 import {roomBlockout,roomFades} from '../src/route-blockout/room-floor.js';
 import {roomFlames} from '../src/route-blockout/room-flames.js';
 import {polygonContains,onRoomFloor} from './helpers/room-floor.mjs';
-import {contacts,samples} from './helpers/iz3a-points.mjs';
+import * as first from './helpers/iz3a-points.mjs';
+import * as second from './helpers/iz3b-points.mjs';
+import {mirrorHeroSortY,mirrorObstacle,LENS_HOLE} from '../src/mirror-charge.js';
+import {teaRoom} from '../src/tea-recovery.js';
+import {roomExit} from '../src/proximity.js';
+
+const contacts={...first.contacts,...second.contacts};
+const samples={...first.samples,...second.samples};
 
 const preview=key=>roomBlockout('west',key,roomBackground('west',key),'?blockout=1');
 for(const key of Object.keys(contacts)){
-  const scene=westRooms[key],p=preview(key),room=wideStationRoom('west',key);
+  const scene=westRooms[key],p=preview(key);
+  const original=wideStationRoom('west',key)??(key==='tea'?teaRoom('west'):
+    {souls:[],me:[.5,.9],walk:[.2,.65,.8,.94],act:[.5,.7]});
+  const room={image:roomBackground('west',key),exit:roomExit(key,'west',original),...original};
+  const group=key in first.contacts?'IZ3a ':'IZ3b ';
   const cuts=roomCuts(key,'west');
   const {width:w,height:h}=p;
   const at=(x,y)=>[(x+.5)/w,(y+.5)/h];
 
-  test('IZ3a '+key+' requires an explicit preview on the correct painting',()=>{
+  test(group+key+' requires an explicit preview on the correct painting',()=>{
     assert.equal(p.lit,true);
     assert.equal(roomBlockout('west',key,room.image,'?blockout=1&light=0').lit,false);
     for(const q of ['','?light=1','?blockout=0','?blockout=2'])
       assert.equal(roomBlockout('west',key,room.image,q),null);
-    for(const zone of ['asia','cyberhell','th'])
-      assert.equal(roomBlockout(zone,key,room.image,'?blockout=1'),null);
+    for(const zone of ['asia','cyberhell','th']){
+      const other=roomBlockout(zone,key,room.image,'?blockout=1');
+      if(key==='canteen'&&zone==='asia')assert.equal(other.zone,'asia'); // shared interior.webp
+      else assert.equal(other,null);
+    }
     assert.equal(roomBlockout('west',key,'other.webp','?blockout=1'),null);
   });
 
-  test('IZ3a '+key+' connected floor and clearance around the projected bases',t=>{
+  test(group+key+' connected floor and clearance around the projected bases',t=>{
     const grid=new Uint8Array(w*h);
     let count=0,old=0;
     for(let y=0;y<h;y++)for(let x=0;x<w;x++){
@@ -59,7 +73,7 @@ for(const key of Object.keys(contacts)){
     assert.equal(queue.length,count);
   });
 
-  test('IZ3a '+key+' steps reach bases, stations, keeper, spirits and exit',()=>{
+  test(group+key+' steps reach bases, stations, keeper, spirits and exit',()=>{
     let from=room.me;
     function walk(to){
       assert.ok(p.inside(...to),key+' '+to);
@@ -73,13 +87,14 @@ for(const key of Object.keys(contacts)){
       walk(at(x,y));
       assert.ok(!p.inside(...at(x,y+1)),key+' edge '+[x,y]);
     }
-    for(const pt of [room.crew,room.training,room.act,...room.souls])if(pt)walk(pt);
+    for(const pt of [room.crew,room.training,room.practice?.approach,room.wake,
+      key==='tea'?p.snap(...room.act):room.act,...room.souls])if(pt)walk(pt);
     if(key==='krata')walk([.42,.74]);
-    if(key==='tarang'||key==='ngiw')walk([.41,.74]);
+    if(['tarang','ngiw','dab','sawan'].includes(key))walk([.41,.74]);
     walk([room.exit.x,room.exit.y]);
   });
 
-  test('IZ3a '+key+' original cut colors, open gaps and no opaque scenery under foreground feet',()=>{
+  test(group+key+' original cut colors, open gaps and no opaque scenery under foreground feet',()=>{
     const depth=([name,src])=>name==='front'?p.frontDepth??Infinity:p.layerDepth({src});
     const layers=Object.entries(cuts).sort((a,b)=>depth(a)-depth(b));
     const depths=layers.map(depth);
@@ -90,7 +105,9 @@ for(const key of Object.keys(contacts)){
         if(onRoomFloor(room.walk,[x,y]))removed[j*w+i]=255;
         continue;
       }
-      const foot=p.heroDepth(x,y);
+      if(key==='krajok'&&(mirrorObstacle(x,y)||polygonContains(LENS_HOLE,[x,y])))
+        assert.fail('walkable lens or mirror at '+[i,j]);
+      const foot=key==='krajok'?mirrorHeroSortY(x,y):p.heroDepth(x,y);
       order[j*w+i]=1+depths.filter(d=>d<=foot).length;
     }
     assert.deepEqual(Object.keys(samples[key]).sort(),Object.keys(cuts).sort());
@@ -249,9 +266,12 @@ test('IZ3a lokan five increasing weights allow approaches from both sides',()=>{
   }
 });
 
-test('IZ3a is limited to the first five west stations',()=>{
-  const rooms=['sala','krata','tarang','ngiw','lokan'];
+test('IZ3a and IZ3b require explicit opt-in for every west painting',()=>{
+  const rooms=['sala','krata','tarang','ngiw','lokan','dab','lan','krajok','sawan','tea','canteen'];
   assert.deepEqual(Object.keys(westRooms),rooms);
   assert.deepEqual(Object.keys(contacts),rooms);
-  for(const key of ['dab','lan','krajok','sawan'])assert.equal(preview(key),null);
+  for(const key of rooms){
+    assert.equal(roomBlockout('west',key,roomBackground('west',key),''),null);
+    assert.equal(preview(key).zone,'west');
+  }
 });

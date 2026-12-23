@@ -1,0 +1,76 @@
+(node:90823) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ IZ2b dab matches only the preview and its own painting (1.894196ms)
+✔ IZ2b dab one connected surface, every foot clears the projected solids (230.540976ms)
+ℹ 112390 legacy, 150028 connected
+✔ IZ2b dab reach work, crew, spirits, last pixel behind solids and exit (3.700585ms)
+✔ IZ2b dab cuts preserve original pixels and exclude sampled paving (309.511402ms)
+✔ IZ2b lan matches only the preview and its own painting (0.279448ms)
+✔ IZ2b lan one connected surface, every foot clears the projected solids (656.656473ms)
+ℹ 112390 legacy, 138452 connected
+✔ IZ2b lan reach work, crew, spirits, last pixel behind solids and exit (5.810177ms)
+✔ IZ2b lan cuts preserve original pixels and exclude sampled paving (652.499901ms)
+✔ IZ2b krajok matches only the preview and its own painting (0.271326ms)
+✔ IZ2b krajok one connected surface, every foot clears the projected solids (611.392254ms)
+ℹ 112390 legacy, 167914 connected
+✔ IZ2b krajok reach work, crew, spirits, last pixel behind solids and exit (4.931427ms)
+✔ IZ2b krajok cuts preserve original pixels and exclude sampled paving (360.428687ms)
+✔ IZ2b sawan matches only the preview and its own painting (3.039951ms)
+✔ IZ2b sawan one connected surface, every foot clears the projected solids (621.346726ms)
+ℹ 112390 legacy, 142922 connected
+✔ IZ2b sawan reach work, crew, spirits, last pixel behind solids and exit (1.905961ms)
+✔ IZ2b sawan cuts preserve original pixels and exclude sampled paving (332.723983ms)
+✔ IZ2b tea matches only the preview and its own painting (0.208859ms)
+✔ IZ2b tea one connected surface, every foot clears the projected solids (154.080536ms)
+ℹ 139500 legacy, 146132 connected
+✔ IZ2b tea reach work, crew, spirits, last pixel behind solids and exit (1.139685ms)
+✔ IZ2b tea cuts preserve original pixels and exclude sampled paving (358.892692ms)
+✔ IZ2b canteen matches only the preview and its own painting (0.406811ms)
+✔ IZ2b canteen one connected surface, every foot clears the projected solids (198.403584ms)
+ℹ 93000 legacy, 148780 connected
+✔ IZ2b canteen reach work, crew, spirits, last pixel behind solids and exit (1.215869ms)
+✔ IZ2b canteen cuts preserve original pixels and exclude sampled paving (152.193295ms)
+✔ IZ2a lokan matches only the preview and its own painting (0.207344ms)
+✔ IZ2a lokan one connected surface, every foot clears the projected solids (634.116511ms)
+ℹ 112390 legacy, 176310 connected
+✔ IZ2a lokan reach work, crew, spirits, last pixel behind solids and exit (1.513466ms)
+✔ IZ2a lokan cuts preserve original pixels and exclude sampled paving (430.126615ms)
+✔ IZ2a ngiw matches only the preview and its own painting (0.205933ms)
+✔ IZ2a ngiw one connected surface, every foot clears the projected solids (617.454007ms)
+ℹ 112390 legacy, 134671 connected
+✔ IZ2a ngiw reach work, crew, spirits, last pixel behind solids and exit (2.217559ms)
+✔ IZ2a ngiw cuts preserve original pixels and exclude sampled paving (344.7141ms)
+✔ IZ2a tarang matches only the preview and its own painting (0.209959ms)
+✔ IZ2a tarang one connected surface, every foot clears the projected solids (628.884375ms)
+ℹ 112390 legacy, 166059 connected
+✔ IZ2a tarang reach work, crew, spirits, last pixel behind solids and exit (0.90466ms)
+✔ IZ2a tarang cuts preserve original pixels and exclude sampled paving (316.567148ms)
+✔ IZ2a krata matches only the preview and its own painting (0.198741ms)
+✔ IZ2a krata one connected surface, every foot clears the projected solids (638.778144ms)
+ℹ 112390 legacy, 209225 connected
+✔ IZ2a krata reach work, crew, spirits, last pixel behind solids and exit (1.189335ms)
+✔ IZ2a krata cuts preserve original pixels and exclude sampled paving (371.4545ms)
+✔ IZ2a sala matches only the preview and its own painting (0.16482ms)
+✔ IZ2a sala one connected surface, every foot clears the projected solids (1252.958242ms)
+ℹ 149186 legacy, 183410 connected
+✔ IZ2a sala reach work, crew, spirits, last pixel behind solids and exit (0.920872ms)
+✔ IZ2a sala cuts preserve original pixels and exclude sampled paving (281.116866ms)
+✔ IZ2a copper grates cover animated flames, forge follows its cut in depth (1.9836ms)
+✔ IZ2a the furnace fades behind its upper edge, returns in front and leaves rails solid (1.157467ms)
+✔ IZ2a prison escort and adjacent spirit can walk straight from every slot (0.269625ms)
+✔ IZ2a gate lights use the cold strip, moving only when time advances (0.694421ms)
+✔ IZ2a red leaves fade and recover independently of the gate, rail and other actors (0.537407ms)
+✔ IZ2a the ice samples each have their own solid and depth (0.473134ms)
+✔ IZ2a other Asian stations keep their original floor outside the IZ2b preview (1.214481ms)
+✔ IZ2a right corner footings close the gap and the registry sorts at its angled end (0.458473ms)
+✔ IZ2a a tall post or red potted tree can fade without opening the railing or desk (0.511488ms)
+✔ IZ2a occupied copper pots use the original additive art without pixel reads (3.72719ms)
+✔ IZ2a feet never stand on the glass of a lamp that shares a cut with the solid behind it (0.449482ms)
+ℹ tests 55
+ℹ suites 0
+ℹ pass 55
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10537.841817

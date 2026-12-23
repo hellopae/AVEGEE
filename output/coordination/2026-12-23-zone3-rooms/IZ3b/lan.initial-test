@@ -1,0 +1,54 @@
+(node:70861) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ IZ3b lan requires an explicit preview on the correct painting (2.192412ms)
+✔ IZ3b lan connected floor and clearance around the projected bases (276.203421ms)
+ℹ 112390 legacy, 161106 preview
+✔ IZ3b lan steps reach bases, stations, keeper, spirits and exit (7.737818ms)
+✔ IZ3b lan original cut colors, open gaps and no opaque scenery under foreground feet (1141.82715ms)
+(node:70862) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ IZ3b lan enters through the east opening, passing between the stones (11.02327ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1685.807228
+
+✖ failing tests:
+
+test at tests/iz3b-rooms.test.mjs:63:1
+✖ IZ3b lan enters through the east opening, passing between the stones (11.02327ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      27,
+  +   18,
+      28,
+      30,
+      29,
+      31,
+      32,
+  
+      at checkFire (file:///Users/agapae/agapae-work/.claude-worktrees/.codex-worktrees/20261223T054417Z-e0f92b37/tests/iz3b-rooms.test.mjs:36:10)
+      at TestContext.<anonymous> (file:///Users/agapae/agapae-work/.claude-worktrees/.codex-worktrees/20261223T054417Z-e0f92b37/tests/iz3b-rooms.test.mjs:79:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.start (node:internal/test_runner/test:1257:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [
+      27, 18, 28, 30,
+      29, 31, 32, 33
+    ],
+    expected: [
+      27, 28, 30, 29,
+      31, 32, 33
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

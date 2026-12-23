@@ -1,0 +1,3 @@
+before ['west', None, 1000]
+after ['west', 'west', 1000]
+light ['west', 'west', 1000]

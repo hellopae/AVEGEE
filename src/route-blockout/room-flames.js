@@ -118,6 +118,37 @@ const westHearths={
     [103,652,25,29,"corner"],[1641,786,32,35,471],
     [621,742,30,36,"cups"],[1094,742,30,36,"cups"],[765,797,11,15,"lamps"],[950,797,11,15,"lamps"],
   ]},
+  dab:{h:916,tile:[96,96,73],points:[
+    [12,48,17,19,89],[1706,48,17,19,89],[641,168,18,19,132],[1079,168,18,19,132],
+    [170,239,19,21,185],[1549,239,19,21,185],[560,363,19,20,233],[718,363,19,20,233],
+    [1002,363,20,21,233],[1161,363,19,20,233],[42,403,23,26,303],[1676,403,23,26,301],
+    [200,632,29,33,'flank'],[591,773,33,39,'cups'],[1126,773,33,39,'cups'],
+  ]},
+  lan:{h:916,tile:[88,88,68],points:[
+    [211,25,10,12,44],[501,134,10,12,99],[589,135,10,13,99],[656,137,10,13,99],[711,134,10,13,99],
+    [1369,102,12,15,80],[129,271,13,18,'shed'],[206,249,14,17,'shed'],[291,265,13,16,'shed'],
+    [1253,252,14,17,'hoist'],[1370,286,14,18,'hoist'],[1632,289,22,26,203],
+    [613,300,13,16,195],[765,300,13,15,195],[969,300,13,15,195],[1108,300,13,15,195],
+    [95,364,15,18,245],[1571,375,13,16,254],[151,416,17,20,305],
+    [524,392,15,17,245],[599,395,9,10,241],[722,395,9,10,241],[801,395,9,10,241],
+    [922,395,9,10,241],[1000,395,9,10,241],[1124,395,9,10,241],[1192,392,15,17,245],
+    [1351,453,14,18,'back-chain'],[1118,508,20,24,'west-chain'],[1420,646,21,25,'gate'],[1628,606,20,24,388],
+    [246,673,25,30,'braziers'],[727,836,23,27,'cups'],[988,836,23,27,'cups'],
+  ]},
+  krajok:{w:1714,h:918,tile:[96,96,73],points:[
+    [672,107,13,16,95],[1044,107,13,16,95],[1373,222,10,12,158],[1528,222,10,12,158],
+    [535,228,16,18,217],[1183,228,16,18,217],[427,281,21,24,217],[678,277,21,24,217],[1036,277,21,24,217],
+    [1344,327,19,23,218],[1567,327,19,23,'portal'],[156,485,31,36,'lamps'],[1710,485,31,36,'lamps'],
+    [689,767,30,34,'cups'],[1026,767,30,34,'cups'],
+  ]},
+  sawan:{h:917,tile:[96,96,73],points:[
+    [729,293,20,29,209],[1034,293,20,29,209],[290,326,18,24,230],[114,361,19,25,'lodge'],
+    [589,327,18,22,240],[1161,327,18,22,240],[653,339,10,14,228],[1101,339,10,14,228],
+    [1275,394,14,20,257],[1461,370,10,14,257],[65,540,23,31,364],
+    [1615,577,19,25,'braziers'],[1555,657,20,26,429],[724,735,19,28,'cups'],[958,735,19,28,'cups'],
+  ]},
+  tea:{w:1672,h:941,tile:[114,96,74],points:[[1142,255,29,29,175,1]]},
+  canteen:{w:1024,h:576,tile:[96,80,58],points:[[610,222,15,10,'kitchen',1]]},
 };
 
 export function roomFlames(plan){
@@ -125,15 +156,15 @@ export function roomFlames(plan){
   const asia=plan.zone==='asia';
   const west=plan.zone==='west';
   const hearth=west&&westHearths[key];
-  const list=west?hearth?.points.map(([x,y,...args],i)=>[i,x*width/1716,y*height/hearth.h,...args])
+  const list=west?hearth?.points.map(([x,y,...args],i)=>[i,x*width/(hearth.w??1716),y*height/hearth.h,...args])
     :(asia?asiaSurvey:survey)[key];
   if(!list)return null;
-  const atlas=west?{...hearth,w:1716,centres:hearth.points,src:'img/rooms-wide/west-'+key+'-hearths-v1.webp'}
+  const atlas=west?{w:1716,...hearth,centres:hearth.points,src:'img/rooms-wide/west-'+key+'-hearths-v1.webp'}
     :asia&&hearths[key];
   const layers=[...plan.layers,{src:plan.front,y:plan.frontDepth}];
   const cuts=new Map();
   const fires=list.map(([slot,x,y,w,h,base,wide=0,cold=false])=>{
-    const layer=typeof base==='string' && layers.find(o=>o.src.includes('/'+(plan.zone??'th')+'-'+key+'-'+base+'-v'));
+    const layer=typeof base==='string' && layers.find(o=>o.src.includes('-'+key+'-'+base+'-v'));
     const depth=layer ? layer.y : base/height;
     const r=Math.max(15,w*.72,h*.95);
     const fire={slot,x,y,w,h,depth,wide,cold,phase:(slot*.618034)%1,
@@ -259,7 +290,7 @@ export function roomFlames(plan){
           // Both strips use square cells. Fill a hearth with independent
           // tongues, preserving the rim anchor and the arch of the opening.
           if(patches&&!west)patch(slot,0);
-          const hearth=key==='krata'&&slot<=2;
+          const hearth=(key==='krata'&&slot<=2)||(west&&key==='tea');
           const count=hearth?(w>30?5:3):1;
           if(hearth&&!asia&&!west){
             ctx.save();

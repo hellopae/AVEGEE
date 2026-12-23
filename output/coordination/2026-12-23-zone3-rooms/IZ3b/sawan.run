@@ -1,0 +1,11 @@
+{'image': 'img/rooms-wide/west-sawan.webp', 'cover': True, 'crop': None, 'mirror': False, 'bright': 1, 'light': None, 'me': [0.5, 0.88], 'crew': [0.28, 0.74], 'souls': [[0.39, 0.46], [0.505, 0.46], [0.61, 0.46]], 'act': [0.28, 0.74], 'training': False, 'actions': [[0.5, 0.3], [0.64, 0.3]], 'exit': {'x': 0.5, 'y': 0.96, 'reach': 0.05}, 'walk': [{'poly': [[0.17, 0.51], [0.71, 0.51], [0.71, 0.69], [0.8, 0.69], [0.8, 0.81], [0.68, 0.81], [0.68, 0.83], [0.59, 0.83], [0.59, 1], [0.41, 1], [0.41, 0.83], [0.23, 0.83], [0.17, 0.72]]}]} ['img/rooms-wide/west-sawan-lodge-v1.webp', 'img/rooms-wide/west-sawan-platform-v1.webp', 'img/rooms-wide/west-sawan-outcrop-v1.webp', 'img/rooms-wide/west-sawan-birds-v1.webp', 'img/rooms-wide/west-sawan-pine-v1.webp']
+old 112390 new 142108 lost 13658
+me [0.5, 0.88] True
+act [0.28, 0.74] True
+crew [0.28, 0.74] True
+exit [0.5, 0.96] True
+0 [0.39, 0.46] True
+1 [0.505, 0.46] True
+2 [0.61, 0.46] True
+[[101, 443], [132, 430], [213, 438], [284, 415], [340, 417], [376, 413], [397, 413], [425, 445], [554, 443], [588, 413], [613, 413], [640, 433], [751, 427], [855, 405], [908, 390], [461, 242], [541, 242], [891, 390]]
+sawan

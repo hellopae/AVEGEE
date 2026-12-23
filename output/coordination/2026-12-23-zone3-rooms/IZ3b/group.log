@@ -1,0 +1,46 @@
+Wed Dec 23 13:19:22 +07 2026
+==> output/coordination/2026-12-23-zone3-rooms/IZ3b/group-0.log <==
+✔ ZG3 old saves use the nearest floor pixel, pine fades independently of the hero outline (27.382143ms)
+ℹ tests 934
+ℹ suites 0
+ℹ pass 934
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 342029.698409
+
+==> output/coordination/2026-12-23-zone3-rooms/IZ3b/group-1.log <==
+✔ owner red overlay keeps lava, river, mountains and off-map ground blocked (1.253155ms)
+ℹ tests 1004
+ℹ suites 0
+ℹ pass 1004
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 473866.869114
+
+==> output/coordination/2026-12-23-zone3-rooms/IZ3b/group-2-recheck.log <==
+✔ ready queue identifies only missing assets, including after a failed download (0.902896ms)
+ℹ tests 990
+ℹ suites 0
+ℹ pass 990
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 253156.389245
+
+==> output/coordination/2026-12-23-zone3-rooms/IZ3b/group-2.log <==
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Object],
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+bash "$O/final-group.sh"  1231.26s user 70.12s system 274% cpu 7:54.09 total
+Wed Dec 23 13:27:17 +07 2026

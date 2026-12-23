@@ -1,0 +1,19 @@
+(node:85858) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ IZ3b tea requires an explicit preview on the correct painting (2.388816ms)
+✔ IZ3b tea connected floor and clearance around the projected bases (157.216578ms)
+ℹ 139500 legacy, 186440 preview
+✔ IZ3b tea steps reach bases, stations, keeper, spirits and exit (7.145758ms)
+✔ IZ3b tea original cut colors, open gaps and no opaque scenery under foreground feet (656.938597ms)
+(node:85859) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ IZ3b tea preserves staff seats, the bedside and the path back to the entry (8.482209ms)
+✔ IZ3b meditation, tea, ordinary nap and defeat recovery return to the aisle (220.601834ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1201.195928

@@ -1,0 +1,3203 @@
+(node:88846) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 30B-2: spriteKey ตัด path/นามสกุล/-v2/query (1.598312ms)
+✔ 30B-2: ทีมโซน 3 หันขวามาแล้ว; เทอร์โบโซน 4 ต้องพลิกตามภาพจริง J1 (0.346404ms)
+✔ 30B-2: ศัตรูที่วาดหันขวา (กากิ) ถูกพลิก ตัวอื่นแสดงตามต้นฉบับ (0.589909ms)
+✔ 30B-2: mirrorBox สลับขอบซ้ายตามการพลิก และพลิกซ้ำคืนค่าเดิม (0.924303ms)
+✔ 30B-4: ท่า Rage ของทุกชุดชี้ไฟล์ที่มีจริง (โซน 3-4 ใช้ atk-R ที่หันขวา) (0.397451ms)
+✔ 30B-4: Rage ยังเพิ่มดาเมจ 3 ครั้งเหมือนเดิม และตัวมันเองไม่ทำดาเมจ (12.003764ms)
+✔ 30B-4: ui.js — Rage แสดงฝั่งเรา ไม่ขึ้นที่ศัตรู และไม่ทำให้ศัตรูสะดุ้ง (2.604883ms)
+✔ 30B-5: regenMp เติมเป็นจำนวนเต็ม ไม่เกิน mpMax และเก็บเศษข้ามเฟรม (0.312321ms)
+✔ 30B-5: เซฟเก่าที่ MP เป็นทศนิยมโหลดแล้วเป็นจำนวนเต็ม + ui ปัดตัวเลขทุกจุด (15.120642ms)
+✔ 30B-6/7: ปุ่ม "รับรางวัล" / "ฟังคำตัดสิน" มี TH+EN และไม่มีข้อความเก่าเหลือ (2.111809ms)
+✔ 30B-7: โปรไฟล์หัวหน้าโซน 3 ต่อโค้ดไว้ มีไฟล์เมื่อไหร่ใช้เมื่อนั้น ไม่มีก็ใช้ภาพเดิม (1.718605ms)
+✔ 30B-8: หัวใจสำรองไม่ใช้ภาพกล่องยาแล้ว (ชี้ item-heart + glyph ❤️) และยังชุบชีวิตเหมือนเดิม (0.176179ms)
+✔ 30B-9: บุญและนิราเติมบารมีมีแสง 0.6–1 วิ และเคารพ reduced-motion (2.907936ms)
+✔ 30B-9: บุญเติมบารมีจริงตามเดิม (ตัวเลขสมดุลไม่ถูกแตะ) (1.934637ms)
+✔ 30B-10: คัตซีนยมทูต เต็มกรอบเมื่อจอกว้าง · แถบดำหายไป · จอแนวตั้งถอยไป contain ไม่ตัดหน้าตัวละคร (0.272697ms)
+(node:88850) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 30F: CyberHell translations move hits and worker/service points together and restore on every branch change (55.849772ms)
+✔ 30F: selected story image uses the C5b frame size; selected regional map sprites have alpha and are registered (222.252778ms)
+✔ 30F: real alpha footprints and lava mask allow paths to every station with all buildings present; old saves restore (1943.709356ms)
+✔ 30F review: new Rage image is full-bleed, so the old letterbox crop is gone from cutscene-presentation (1.600604ms)
+✔ themed sprites keep every zone station reachable with its terrain or town street layout (5638.939163ms)
+(node:89053) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ artUrl never builds a legacy-extension path when the shipped file has another extension (the 1ee18746 regression class) (65.495564ms)
+✔ every art the game actually resolves for its own keys exists as a file (art that was never delivered keeps its placeholder, not a request) (2.332455ms)
+✔ img/manifest.json: every listed file (zones, rest, critical, walk sheets) exists (8.471599ms)
+✔ img/preload-catalog.json lists only files that exist (4.704648ms)
+✔ regional spirit aliases and the soul pose tables point at shipped files (4.636498ms)
+✔ strip-art json (worker cook / carry, construction): image files exist at the size the json declares (11.512978ms)
+✔ construction: the th sheets are plugged in at 704 px frames drawn 256 world units wide, foot on the station foot point (1.497341ms)
+✔ Pages stage keeps runtime URLs with exact path casing (1.213203ms)
+✔ Pages image revision agrees with direct icon URLs and leaves protected fallback frames on their original URL (0.544518ms)
+✔ Pages image revision covers the recompressed facades, atlas sources, soul art and cutscenes (9.957128ms)
+✔ Pages guard rejects excluding img/frontier-route/zone1-2-v8/rest-pavilion.webp (1305.332013ms)
+✔ Pages guard rejects excluding img/nira-rig-v1/th/nira-th-hybrid.webp (1294.950042ms)
+(node:89093) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ B1 measured endpoint leaves a sprite-width-aware gap in either direction and aligns feet (1.212318ms)
+✔ B1 outbound, contact hold, return and exact home position (0.998216ms)
+✔ B1 real command damages exactly once at contact and holds the turn until home (reduced=false) (12.904325ms)
+✔ B1 real command damages exactly once at contact and holds the turn until home (reduced=true) (3.201941ms)
+✔ B1 a delayed tick still dispatches pose, one hit, return then finish in order (0.279733ms)
+✔ B1 only physical melee recipes opt in; ranged, magic, healing and items stay on their existing path (0.186245ms)
+✔ B12 shared town control: buttons clamp, overview, wheel, pinch cancel and cleanup (2.189882ms)
+✔ B12 zoom fits complete image at desktop/390 and max camera keeps hero in view (0.402471ms)
+✔ B12 removes overlay trees/falls and registers flow to v7 without changing other route FX (4.750029ms)
+✔ B12 pause settings/manual destroy the old renderer and return to the border on close (4.905678ms)
+✔ shared town zoom follows zone-dependent levels after switching cities (0.284748ms)
+(node:89095) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ B23b one continuous full-size patch supplies the entire B23a four-unit survey (58.458778ms)
+✔ B23b painted edges and clear paving sampled independently from V5 (128.783299ms)
+✔ B23b cross every branch in both directions, including the narrow camp bridge and full arch (144.32096ms)
+✔ B23b old eastern saves resolve to a nearest walkable cell (76.700603ms)
+✔ B23b import map updates both dungeon aliases and the complete module chain (2.134211ms)
+✔ B23b offscreen patrols bypass masking but the edge of the viewport still clips (1.962448ms)
+(node:89110) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ B3 zone tables and actual damage/heal match the displayed ability at every training level (85.692208ms)
+✔ B3 paid discipline/intelligence/mercy upgrades do not add attack; strength does (1.312469ms)
+✔ B3 training follows roster IDs and home zone, with shared Yama/Nira and EXP-derived caps (0.986608ms)
+✔ B3 Yama training scales only normal attack, before critical, leaving MP powers unchanged (3.983596ms)
+✔ B3 Kan scales enemy self damage but player hypnosis resets the source multiplier (3.789609ms)
+✔ B3 medicine price/effect table and all three use paths agree for every zone item (30.438734ms)
+✔ B3 medicines retain old-zone effects, cap gains, and do not consume when full or preparation is closed (1.434354ms)
+✔ B3 legacy upLv migration keeps active/dormant crew and Guard bonuses across repeated save/load (15.360405ms)
+✔ B3 all eight training stations are declared without wiring training into minigames (0.932506ms)
+✔ B3 Nira order and active registry recovery use shared training; construction and recovery disable it (6.606255ms)
+(node:89111) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ B34: original owner source is retained; repaint floor forms one four-connected surface (140.937734ms)
+✔ B34: six banks outside the painted road reject click and held movement (42.251503ms)
+✔ B34: native navigation reaches three checkpoint approaches and the exit with ordinary foes 10/11/12 (48.257158ms)
+✔ B34: 28 owner roots retain preview positions and keep their positions, including moved roots 11/25 (0.648643ms)
+✔ B34: legacy saves migrate to last completed checkpoint without adding caves or losing wins (0.46578ms)
+(node:89112) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ weights are exactly Guard 3 / Yama 2 / each crew 1; recovery cannot be targeted (2.81323ms)
+✔ actual counters hit crew and Guard, down excludes actions; crew and guard lie down in the scene, both rest at the tea house when the battle is over (owner 6 Nov: no 1-HP special case) (18.087303ms)
+✔ crew recovers after 120 real seconds including reload; the fallen guard rests the same 120 s and returns to his post (16.954355ms)
+✔ Yama loss stages persist through return, sleep, Nira wake; spare heart precedes loss (9.395175ms)
+✔ five selected final helpers retain distinct HP and CD; cooldown stops paused/hidden and survives reload (49.656776ms)
+✔ down worker stops station progress and movement; last special action still resolves at zero morale (62.938932ms)
+(node:89113) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ B9: a recovering selection leaves room for a usable reserve; closing the hint opens preparation (14.119977ms)
+✔ B9: six usable selections open preparation directly even when a reserve exists (19.4406ms)
+✔ B9: a short team skips the hint if the unselected reapers are exhausted or recovering (18.780161ms)
+(node:89114) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ ราคาห่อเสบียงลดครึ่งทั้งร้านและแท็บก่อสร้าง (1.121942ms)
+✔ ครบ KPI หรือบอสสาขาเก่ายังไม่จบเกมก่อนศึกสุดท้าย รวมเซฟ v3 ที่เคยติดฉากจบ (20.00212ms)
+✔ ท่าไม้ตายบอสออกที่การโจมตีครั้งที่ 2, 4, 6 ... ไม่ติดกัน ไม่ผูกกับเลือด (1.164878ms)
+✔ ทีมยมบาทน้อย ทัณฑ์ เพลิง ใช้ MP และยาจากกระเป๋าชนะบอสทั้ง 4 โซน (36.971727ms)
+✔ ยมบาทเริ่มที่ประตูบน และเปิดหน้าจัดทีมแล้วเซสชันชายแดนคงศัตรูเดิม (0.394576ms)
+✔ ผู้สร้างอยู่ข้างไซต์จนงานเสร็จ และเซฟเดิมที่ทำ buildK หายกู้กลับได้ (57.689145ms)
+(node:89115) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ hit weight grows normal < lord < boss in every knob, and the colours exist as art keys (2.032287ms)
+✔ foeRank: ordinary demon / border lord / zone boss (0.320956ms)
+✔ camera: rank hit-stop / shake boost play only when camera effects are on and the OS has no reduced-motion preference (2011.397105ms)
+✔ the UI wires rank into the camera cue, the canvas recipe and the struck figure; recoil follows the camera-effects gate (3.700433ms)
+✔ boss cutscene move: attack 2, 4, 6 ... (never twice in a row, not tied to HP), softer than the old 1.7x (0.348139ms)
+✔ a real zone-boss fight shows the cutscene move on its 2nd and 4th attack, with damage to the whole team (18.65382ms)
+✔ other story bosses keep the old rule (under half HP, 4 turns apart): border lords, deva tests and possessed rulers do not move (1.716349ms)
+✔ BATTLE_FX_BOSS rows are applied once on top of BALANCE-2 (bossHp / addsHp / ATK) (0.243527ms)
+✔ border fight demon count: 30 / 45 / 25 %, always 1-3 (3.593379ms)
+✔ every zone: a border fight builds 1-3 selectable demons with separate HP cards, turn order and balanced HP/ATK (27.909302ms)
+✔ border-fight reward grows with the number of demons (coin and EXP), but less than proportionally (4.679445ms)
+✔ the border map holds a few more demons (3, then 4 from wave 4) (0.135208ms)
+✔ boss story fights are untouched: zone bosses and story events never roll a demon count (1.489314ms)
+✔ cache-busting: the changed modules moved to a new release string (8.19127ms)
+(node:89127) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ each living ally and enemy gets a distinct turn; commands cannot bypass the active unit (16.107229ms)
+✔ dead foes drop out and every remaining enemy acts once per round (2.419979ms)
+✔ defense lasts through enemy turns, reduces damage and expires on actor next action (2.973367ms)
+✔ queue survives JSON save shape and a new wave starts a fresh round (1.821702ms)
+✔ queued hypnosis redirects each enemy on its own turn, and burns tick only on that enemy turn (14.51406ms)
+✔ retreat cannot skip a dungeon checkpoint or bypass a story boss (1.390603ms)
+✔ F3: foe turns per round = team size (never fewer than one each); the old rule is ratio 0 (0.396115ms)
+✔ F3: no two turns of the foe side touch each other when the team can keep them apart (a warned move always leaves us a turn), also across the round change (2.371252ms)
+✔ F3: the visible timeline lists the repeated turns and a lone boss warned on one turn is used only after one of our turns (1.381427ms)
+✔ Yama hypnosis redirects one action even when a foe acts twice per round (1.732809ms)
+✔ Kan replaces group hypnosis with exactly one self-hit on his chosen target (2.320216ms)
+(node:89146) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ frontier medicine restores Nira and revives the actual escort, consuming only successful doses (8.902059ms)
+(node:89162) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ เข้าบอส — แฟ้มหลักฐานเป็นโบนัสอัตโนมัติถ้าภารกิจสาขาสำเร็จ ไม่ต้องกดปุ่มเลือก (10.40988ms)
+✔ ไม่มี b.prepUsed / โหมด crew/power เดิมอีกต่อไป — prepareBoss() ถูกถอดออกแล้ว (1.215396ms)
+✔ กินหีบยาเติมบารมีระหว่างเตรียมศึก — ใช้ของจากกระเป๋าจริง กินซ้ำได้หลายครั้งถ้ามีของพอ (1.778134ms)
+✔ ไม่มีหีบยา หรือบารมีเต็มแล้ว — กินไม่ได้ คืน false (1.445437ms)
+✔ กดเข้าสู้แล้ว กินหีบยาเพิ่มไม่ได้ (พ้นช่วงเตรียมศึกแล้ว) (1.208181ms)
+✔ พ่อค้านรกขายของฟื้นฟูและเสบียง ไม่ขายพลังโจมตี (1.983735ms)
+(node:89178) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Zone 1 finale triggers even on a lethal hit, injures the hero, plays the story inside the fight, then the fire charge ends it and awards flame charge once (42.831885ms)
+✔ Zone 2 finale saves Nira, unlocks Rage and allows a visit during three turns of rest (24.02216ms)
+✔ Zone 3 wins grant ice and queue its two story panels (19.883394ms)
+✔ Rage requires 60 active seconds and three boosted attacks before reuse (3.664397ms)
+✔ old saves keep earned powers and derive the revised milestone rewards (5.178354ms)
+(node:89196) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ C1 personal training unlocks each of seven moves once, persists by ID, and requires 60/80 evidence (47.271836ms)
+✔ C1 capped old saves can train only for a missing skill; failed saves roll back skill and session together (1.3826ms)
+✔ C1 acceleration and old fire-control levels do not fabricate personal scores; fire QTE unlocks once (4.009965ms)
+✔ C1 damage/heal formula uses existing effective stats and fire bonus exactly once; base specials share CD (12.854596ms)
+✔ C1 support skills target full HP, shield takes post-defend damage, stronger effects replace rather than add (2.803082ms)
+✔ C1 self protection lasts through two subsequent owner turns; non-damaging commands do not consume attack charges (1.471872ms)
+✔ C1 combo snapshots 2 actual teammates, charges once, ignores rage/buff/weapon, and T1 becomes ready on T6 (3) (2.93916ms)
+✔ C1 combo snapshots 4 actual teammates, charges once, ignores rage/buff/weapon, and T1 becomes ready on T6 (5) (14.482683ms)
+✔ C1 combo snapshots 6 actual teammates, charges once, ignores rage/buff/weapon, and T1 becomes ready on T6 (7) (1.811459ms)
+✔ C1 combo retargets deterministically without spill and omits fallen/absent/guest actors (1.427514ms)
+✔ C1 total party cap grows 3/4/5/6/7 without creating actors or deleting excess saved selections (13.577045ms)
+✔ C1 victory grants teamJudgment and Guard once; old cleared saves infer only Yama entitlement (24.540883ms)
+✔ C1 final save/load retains cooldown, protection and already-applied hits; next encounter keeps remaining owner turns (9.276744ms)
+✔ C1 encounter scaling is frozen at creation, handles teams 3–7, and does not increase enemy ATK (0.678192ms)
+✔ C1 regional art uses explicit Thai fallbacks and all referenced scenes/icons exist (1.363073ms)
+✔ C1 skip/duplicate animation completion applies once, reduced motion=false (actual UI executeSkill) (27.148571ms)
+✔ C1 skip/duplicate animation completion applies once, reduced motion=true (actual UI executeSkill) (4.431768ms)
+✔ C1 wave transition keeps owner-turn cooldown and encounter party size after a teammate falls (1.973552ms)
+✔ C1 loading a final command before animation completes settles its turn once without replaying costs or damage (52.274738ms)
+✔ C1 imported release aliases and review entry share the changed modules and stylesheet (185.526908ms)
+✔ C1 ranged FX fly from hand to target before exploding in either direction; reduced motion keeps only the impact (8.527914ms)
+✔ literal image and audio URLs in active source exist (58.824632ms)
+✔ mobile boss portrait and HP occupy separate grid rows (1.540505ms)
+(node:89229) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ dam builds while taan is on duty, escorting, or building; busy crew cannot take another job (11.752967ms)
+✔ two simultaneous builds preserve their owners on reload and release each worker independently (70.496833ms)
+✔ dam repairs independently while taan builds, keeping ownership through walking, reload and completion (52.368925ms)
+✔ repair never interrupts an escort and still requires enemies to be cleared (1.175019ms)
+✔ loading a dam-owned repair does not assign taan to the same site (3.795057ms)
+✔ two repair jobs keep separate owners when leaving and returning to a branch (424.998288ms)
+✔ a builder stopped 45 units from lan approaches instead of roaming forever, with a mob present (48.486617ms)
+✔ all cutscene and story assets preserve proportions and keep visible content inside varied viewports (2.562729ms)
+✔ cutscene CSS cannot crop or zoom beyond the frame; every battle cutscene uses fitted layout (4.803759ms)
+✔ E1: one final flip table toggles exactly the eight requested rendered orientations (8.25898ms)
+✔ E1: disabled legacy CyberHell tower moves right, scales 1.3 versus regional art, updates service/hit, and restores every branch (9.909077ms)
+✔ wind: a gust crosses and leaves calm behind it, the breeze is wider than the gust, nothing is negative (5.485847ms)
+✔ clump offsets are WHOLE tree-pixels; a clump with w=1 in a steady breeze walks (0,0) -> (0,-1) -> (1,-1) -> (1,0) -> (0,0) (the notes) (1.629459ms)
+✔ lean spring: pushed by a gust it leans over, then comes back to 0 and settles (damped, no blow-up on a long frame) (0.818744ms)
+✔ pieces stacked at their rest place give the picture back EXACTLY (every pixel in exactly one piece); the inside layer is a darker copy that only ever sits under them (1.886372ms)
+✔ stemOf: the picture file name is found from a preloaded picture (blob url + __srcUrl), a plain url with a query, or a tinted copy (0.402915ms)
+✔ a redrawn picture is noticed: the alpha fingerprint gap is small for the picture the data was cut from and large for another (1.21612ms)
+✔ town canopies move less and update more slowly than exposed border trees (3.477663ms)
+✔ drawSwayingTree: calm = ONE copy of the baked picture; moving = inside, trunk, then every clump at a whole-pixel offset; the trunk never moves (8.614131ms)
+✔ drawSwayingTree keeps distinct baked pixels for two drawables using the same tree clump data (0.472903ms)
+✔ drawSwayingTree: a faded tree (the player stands behind it), a tiny tree, an unknown picture and a rotated map are ONE plain still copy (0.691395ms)
+✔ every tree picture the town maps draw has its clump data (json + lossless label map of the picture's size), made from the picture on disk (7.658919ms)
+✔ the sway never recolours, filters or redraws the art, and reduced motion is a still picture (2.134691ms)
+✔ tree-clump-stems.js lists exactly the pictures that have data (json + label map) in img/tree-clumps - so no 404 is ever asked for (3.095822ms)
+✔ a picture without data (the landmark that 404ed in E3, a new tree) stands still and asks for NO file (0.981194ms)
+✔ border 3-4: 12 swaying tree layers, each with clump data from the picture on disk, each placed on the README frame; the terrain tiles of the 6 cleared squares are the -notrees ones (10.068238ms)
+✔ no layer still carries a tree that is also a sprite: the 13 old rectangles are rebuilt as -front pieces (rails, torches, rock stay in front of the walker); every file exists (1.111876ms)
+✔ route-scenery: a tree layer is drawn through drawSwayingTree in the map's own units unless motion is reduced; other layers are untouched (2.165617ms)
+✔ the view hands the scenery its clock and the reduced-motion flag; cache ids of the touched modules are bumped (2.61905ms)
+✔ E7-4 the sheet is the 5x4 grid of 192 px frames at 80 ms, shared with the map scan (1.896831ms)
+✔ E7-4 the battle scan plays 20 frames over the Guard sprite, hides his standing picture, and ends by itself (1.352486ms)
+✔ E7-4 the scan stops at once when the dialog it stands in is gone (the inspection ends) (0.255262ms)
+✔ E7-4 reduced motion never starts it (0.202974ms)
+✔ E7-4 ui hooks: the fight scans at its opening and at the half-way line (case 10 only), the interrogation room on Kan's clue in Zone 4 (3.16644ms)
+(node:89308) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ targets: ordinary pests and event raiders both get a pointer; defeated = gone (11.429246ms)
+✔ targets: nothing while a fight is open or the game is over (1.791673ms)
+✔ targets: the frontier breach points at the gate (zone 1 needs the deva test cleared first) (1.483508ms)
+✔ targets: zones 2-4 frontier events and the Zone 3 rescue also get a pointer (1.515591ms)
+✔ targets: challengers waiting at the pier get a pointer (zone 2 Wukong) (1.607163ms)
+✔ targets: with the Guard hired the pests are his job, event raiders stay on the list (1.214654ms)
+✔ layout: an enemy inside the screen gets a head marker, never an arrow (0.589571ms)
+✔ layout: pests carry a "press to fight" label already - their marker rides above it, not on it (1.17854ms)
+✔ layout: an enemy off the screen gets an arrow on the edge pointing straight at it (0.573395ms)
+✔ layout: the arrow aims at the target from where the badge really sits (diagonals too) (0.536101ms)
+✔ layout: close enemies off the same edge merge into one badge with a count; far apart ones stay separate (0.525209ms)
+✔ layout: the more important enemy leads a merged badge; its distance is the nearest member (0.200456ms)
+✔ layout: badges slide along the edge to stay clear of HUD panels (0.364748ms)
+✔ layout: safe-area insets keep badges inside the notch / home bar (0.198712ms)
+✔ layout: at most POINTER.maxArrows badges; nearer / more important enemies win (0.243181ms)
+✔ layout: a 390x844 phone keeps every badge on screen and 44px+ to touch (0.218211ms)
+✔ layout: a camera with no size gives nothing instead of crashing (0.192281ms)
+✔ geometry helpers: perimeter parameter round-trips and the ray hits the rectangle edge (0.206212ms)
+✔ distance text is rough: whole fives, never zero (0.141995ms)
+✔ wiring: markup, stylesheet, frame loop, camera peek and both language entries are in place (4.336788ms)
+(node:89326) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ speed is hero-heights/second whatever the frame length (1.623488ms)
+✔ long frames are consumed in small slices, never clamped to 50ms (0.919114ms)
+✔ walk phase follows distance in hero heights and matches the art.js frame counter (0.423104ms)
+✔ room: same distance walked at 60fps, 12fps and 4fps; speed = 2.5 hero heights/s (14.842472ms)
+✔ frontier: speed and walk frames independent of frame rate; background resampled once; always walk frames while moving (93.888979ms)
+✔ frontier: courtyard tiles are resampled on warm-up, then blitted at backing size (27.123626ms)
+(node:89339) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ EV8: the frontier walk restores the waiting boss after team management and mid-battle reload (32.091908ms)
+✔ MN15c: a press at overlap or timed release scores once per breath, and cancel never scores (0.538794ms)
+✔ MP1a: no resident Dam in the Sword Forest, even before hiring (1.290612ms)
+✔ TX18: page two preserves the three verdict replies and localizes Hanuman’s words (1.656834ms)
+✔ UI13: all four first frontier hearings leave the current town behind the reward (87.845108ms)
+✔ F6: battle-fx re-reads live target / attacker rects when an effect starts (2.024732ms)
+✔ F6: ui.js gives every enemy-turn target and the attacker a live() / srcLive() (4.319613ms)
+✔ F6: spriteRectSync only answers from already-measured alpha boxes (0.486824ms)
+✔ FA2 script: sheets become one record per mode, other records stay byte-identical, the manifest query is bumped, and the arena finds them (1231.431659ms)
+✔ FA2 script: a sheet with no measurements, or one that does not fit them, stops the run and writes nothing (576.023292ms)
+✔ FA2 script: no sheets = nothing to do, the manifest is not even rewritten (109.481628ms)
+✔ FA: the real manifest holds the registered pilot / zone-1 sheets on top of the 125 older records, and the foe_wail effect is a complete recipe (3.111474ms)
+✔ FA2: ui wiring: the move / camera / effect / picture all ask the same foeActionPose, and only a DRAWN group howl gets the wave (4.03491ms)
+(node:89392) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ FA2e: foeIsControlled - hypno (Signal), controlled (no green look) and crewK (fights saved before the flag) all count; a plain foe does not (1.379848ms)
+✔ FA2e: every controlled teammate of every zone finds crew:<zone>:<id> for attack / hurt / ko, with a real file behind each record (2.72549ms)
+✔ FA2e: the ko record is the `crew:<zone>:<id>:ko` one (not the old foe:crew-...:ko) (0.380707ms)
+✔ FA2e: facing - every crew pose is drawn facing right, so on the enemy side it is mirrored; one face for the whole sheet (0.530443ms)
+✔ FA2e: Nira - an attack and a hurt record come from her own v2 combat sheet, added in memory (the manifest is not changed), idle stays her standing picture (3.429733ms)
+✔ FA2e: bossSpriteKey still ignores the same files when the foe is not controlled, and still never touches the Signal boss key (0.215549ms)
+✔ FA2e route: west wave 4 (Poena, Noir, Nira, Cerberus) - controlled, crew keys, but NO `hypno` (no green scan lines, same look and story as before) (7.829858ms)
+✔ FA2e route: the Signal events (th / asia / west) - the five controlled reapers pick their crew atlas in the zone they fight in, the look flag (hypno) is unchanged (2.458804ms)
+✔ FA2e route: the gate guard of the return trip (hypno) keeps crew:<zone>:guard; Zone 2 guard TEST is a duel, not a spell, and stays as it was (1.615521ms)
+✔ FA2e: ui.js asks "controlled?" from foeIsControlled / data-controlled and keeps the green look on `hypno` only (1.850649ms)
+✔ FA2e: facing - the two gate guards whose idle atlas did not match their standing picture on the enemy side; our side and every other crew idle are unchanged (0.298845ms)
+(node:89396) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ FB2-6: rice eaten per minute is about a third of before (0.5 -> 0.17 per working reaper per tick, 700 ms tick) (1.549859ms)
+✔ FB2-6: three reapers working for one minute eat ~44 rice (was ~129); the stock is measured through the real tick (17.158868ms)
+✔ FB2-6: no red "supplies out" banner in the team HUD (out of food = they simply stop); a starved member shows only the small icon in the map (3.364788ms)
+✔ FB2-3 th: all six standby spots are on open ground (corridor >= 110) and distinct (3.894774ms)
+✔ FB2-3 asia: all six standby spots are on open ground (corridor >= 110) and distinct (27.609992ms)
+✔ FB2-3 west: all six standby spots are on open ground (corridor >= 110) and distinct (43.114726ms)
+✔ FB2-3 cyberhell: all six standby spots are on open ground (corridor >= 110) and distinct (34.98231ms)
+✔ FB2-3: bridges / stairs are narrow, the plaza is not (the measure is meaningful) (17.596425ms)
+✔ FB2-3: a stalled assistant on a bridge is not an obstacle for Yama and walks off to the standby plaza (706.696387ms)
+✔ FB2-1: the two civic-stair lamps moved to the foot of the stair; the west palm is the same banyan sprite as the other trees (1.339574ms)
+✔ FB2-1: trade button sits closer to the merchant (54 instead of 72 above his feet in the city) (11.325825ms)
+✔ FB2-7: a locked site shows one padlock (the ground plaque, smaller); the box with the name above it is gone and cannot be clicked (0.617926ms)
+✔ FB2-4: every ambient crew line uses one bubble size (.74, Nira's size), centred over the head, kept on the stage and lifted when two overlap (2.79924ms)
+✔ FB2-5: the two bridge-rail sprites are cut at the true proportion (no x-stretch workaround any more); a sprite is drawn at its own rectWorld (2.191412ms)
+(node:89403) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ FB2-13: sleeping waits (max 8 s) for the lying picture so the bed is never empty, then carries on (20.822374ms)
+(node:89404) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ BT4a: an enemy attack no longer zooms the camera onto our side (it made every ally ~14% bigger for half a second) (1.294163ms)
+✔ BT4a: a repaint keeps the fitted ally sizes - they are re-applied the moment the new elements exist, before the async fit finishes (3.427925ms)
+✔ BT4b: the command menu is not drawn while a move is playing (dash out / strike / return, skills, items) (1.837567ms)
+✔ BT5: every restoring move of ours has a power-up sound that is not the hit sound (0.54136ms)
+✔ BT5: healing skills play it too (2.215326ms)
+✔ BT8a: an enemy attack is measured to the real target (not a fixed 62% of its own width) and stops just short of it (2.887281ms)
+(node:89407) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ EV7 + EV8: Lady Wanthong's brief is the owner's line and her real merit is his sentence (typo "ลุกชาย" -> "ลูกชาย") (1.523645ms)
+✔ EV10: Khun Phaen climbs onto the open-air dais - the owner's speech (one line, both paths), no hall, no doors, no kick (0.799904ms)
+✔ EV15: Khun Phaen bows "ให้ยามา" - the swordsman clause is gone (0.168714ms)
+✔ EV18 + EV23: the giant introduces himself; Yomathat at the harbor says the owner's three lines (read from picture e16) (1.562041ms)
+✔ EV9/MN2: the rule - a made-up merit is marked once it is found out (exposed) or the case is closed, never before; a true-but-worthless one (v:0) once the case is closed (0.48384ms)
+✔ EV9/MN2: every hand-written case with a made-up merit - the owner's two (Wanthong "ซื่อสัตย์ต่อสามีทั้งสองตลอดมา", the heir "เคยให้สัมภาษณ์สื่อ...") and all the others - is marked after the "boast" line is pressed, and is unmarked before (34.06919ms)
+✔ EV9/MN2: souls drawn by chance (every zone) - an exposed made-up merit is marked, and exposing it changes nothing the score reads (1.183445ms)
+✔ EV9/MN2: the diagnosis sheet marks it too (closed case: made-up and worthless merits; open case: only an exposed made-up one) (2.833625ms)
+✔ MN6: the admitting line never speaks about a deed that a `deny` line already disowns; with one known deed the owner's own line about her real merit stands in (m5) (416.096686ms)
+✔ EV16: Nira's old desk-mate (the nurse) is drawn with img/soul-nurse-v2.webp in the room and everywhere else her soul is shown (never the woman archetype) (2.115101ms)
+✔ EV6/EV13: the suspect stands on the right of the room and faces Yama - the story souls drawn facing right are mirrored there, and so are the spirits that are mirrored in battle (4.059079ms)
+✔ EV1: an old save that already holds Sita's soul (made before her hearing became the ordinary room) is given the new brief and statements, same id (1.239505ms)
+(node:89411) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ MP2: the speech pin of the soul in front follows that soul - on the pier, walking up the stairs, in its place of the queue (13.447102ms)
+✔ MP6: a rank that opens a building queues ONE notice for it (TH + EN), never twice, never for the tower; the level-up window no longer repeats it (23.645294ms)
+✔ MP1 MP7 MP8: the construction bar / sign / animation and the "press to build" box are smaller and the scaffold sits lower; the click box uses the same numbers (0.784313ms)
+✔ MN3: the fire-training press counts at pointerdown (not at release), taps far from the green ring are free, and a press ~300 ms after the ring touched the green one still hits (1.075651ms)
+✔ MN4: the hired workers' cards in Nira's team menu use the reaper-sized profile picture (64 px, picture left) (1.324731ms)
+✔ T-LIB hand-over 8: the controlled border lords have one standing picture cut from Codex's 3x4 sheet (the sheet itself is never drawn as a standee) (2.804793ms)
+✔ T-LIB hand-over 9: the burning city lists only buildings that stand (an empty pad or a scaffold does not burn); houses always (2.16221ms)
+[i18n] missing key: canteen.help.foreman
+[i18n] missing key: foreman.canteen.go
+(node:89425) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ criterion 1: the owner-reviewed Mirror Tower description is the only use of "หอกระจก"; lamp copy counts no "ท่าไม้ตาย" (76.251319ms)
+✔ the lamp rule in words: once per helper, 3 turns in the team, recharge at the Mirror Tower - every helper window and the lamp texts say it (1.034013ms)
+✔ Rae R2 wording, checked item by item (ก ข ค ช ซ ฌ ญ ฎ ฏ ฉ) (6.919375ms)
+✔ Reese notes: the purple trait uses a crystal ball (not an evil-eye amulet), Boon "helps lower Yama's karma" (1.409559ms)
+✔ MN1: five pages, ten boxes, every box in Thai and English; two columns on a desktop, reading order for a phone (9.1291ms)
+✔ MN1: pages 4 and 5 are locked against spoilers until the lamp / a seized city - a locked page shows "???" and nothing of what is coming (3.640701ms)
+✔ MN1: the numbers in the pages are the numbers of the code (Claudy ruling 4) (1.9666ms)
+✔ MN1: the handbook mounts the pages, the importmap and the stylesheet know the new files (2.707299ms)
+✔ BV1a: attack / hurt shout most of the time (chance >= .6, cooldown <= 2 s) and never talk over a move voice (prio 1) (2.618556ms)
+✔ BV1a: every battle event of the voice table is called from the fight code (fire, ice, team-name, team-start, team-finish, attack, hurt, win, lose) (6.878287ms)
+✔ BV1b: team-name still degrades safely: no recording in the table = silent, no Audio created, team-start plays at once (0.495894ms)
+✔ BV1b: with a recording the name plays first and team-start waits for it to end (never cuts it) (0.760818ms)
+✔ BV1b: the name is spoken before "พร้อมกันนะ" at the start of the move (0.538834ms)
+✔ BV2: a crew member's drawn cast starts as the card fades (the effect's charge), not under the card (0.538846ms)
+✔ BV3: flame charge = a ram: it runs 340 ms, hits on arrival, and stops against the foe (8 px gap) (4.270069ms)
+✔ BV3 / BA6: the run is drawn without the old covering fire (32.884543ms)
+✔ BV4: hurt pose / hit points / numbers / sound / voice wait for the blow in BOTH enemy-turn paths (hold -> paint -> release after the cue) (1.903743ms)
+✔ FB5-B1: cache ids carry the bump (-fb5b1 before -cb1) on every touched module (5.032893ms)
+(node:89431) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ MP4b focused light reaches the centre of the glass with a whole-degree slider setting (2.397705ms)
+✔ MP5 lens feeds the same four angles and the two-second hold still gates completion (15.030467ms)
+✔ FB5 C4 room and drill release URLs share the updated assets (26.120375ms)
+(node:89432) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ F01 story source is distinct from the four frontier rewards (9.875473ms)
+✔ F02–F11 verdict, defeat, retry and save boundaries / punish (55.054412ms)
+✔ F02–F11 verdict, defeat, retry and save boundaries / free (20.940871ms)
+✔ F12–F14 direct win evidence only, keep Fang, checkpoint, wallet and XP (23.711361ms)
+✔ F15–F17 equip, restore, remove, win Fang and replay (5.546788ms)
+✔ F18 Thai and English source, name and effect agree with the gift (0.777907ms)
+✔ F19 only the additional crit starts cooldown (19.220356ms)
+✔ F20 magic and crew damage ignore the sword (4.789244ms)
+(node:89433) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ ZA1 every reachable foot cell near the 60 fixtures clears the wall or sorts under the painted cup (363.343172ms)
+✔ ZA3 each source cell keeps its aspect at every frame and all three hearths clip multiple flames (6.202727ms)
+✔ ZA4 no sub-body slivers in the eleven connected grids, including pillar and ice gaps (2.913251ms)
+✔ ZA5 both feet on planks through the entire ice arch with no redraw or clipping (13.833569ms)
+✔ EV5 arrival, saved rail positions, photography and both walking gaps obey the current border mask (606.293352ms)
+✔ ZB2 all four Nira posts use the raised shadow pass and the idle pose has contact shade (62.531894ms)
+✔ ZB6a actual doorway clears Yama, landing, contact and window follow the wider facade (15.4147ms)
+✔ ZB6b open kitchen remains the same size, has muted tiles and matches its neighbours (619.69329ms)
+✔ EF2 four reachable court profiles and the under-beam opening (116.395661ms)
+✔ EF2 town cap follows painted coping in both the projected and composited pass (1.662889ms)
+(node:89445) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ TK1a TK7 TK8: orient each actual drawing on either side, including the surprised Thai outfit (2.177221ms)
+✔ TK1b: queued and walking souls use the same base picture as interrogation (2.908748ms)
+✔ TK1c UI5: shared readable type bounds and a transparent, glowing gold frame on hover (0.583391ms)
+✔ TK3a TK3b: pier choices wait for an explicit answer, prepare and return, accept once (1.568015ms)
+✔ TK3a: a choice that replaces its button cannot also advance the new line (0.913324ms)
+✔ UI2 UI9b: room HP ring, including recovery updates, and two-line drill name (1.242934ms)
+✔ UI4: the building draw receives the highlight only for the hovered sprite, then restores canvas state (0.94038ms)
+✔ UI9a: empty, in transit, finished and active slots at both stations (9.881481ms)
+✔ MP10: moved canopy and collider clear the original stair line, including pathfinding (35.370393ms)
+✔ FB6-D1 release: every changed alias and stylesheet has the new version (30.947556ms)
+(node:89446) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ EV1a/b — enlarged standing art anchors every pose and the strongest single hit owns its card (5.091155ms)
+✔ EV1a — room for the outermost pixels of attack, hurt, heavy, group and KO above the boss HUD (0.318243ms)
+✔ EV1b/23a — four new full-size images are reachable with fresh cache IDs (38.02938ms)
+✔ EV23b/47 — e2–e7 in th (1.757912ms)
+✔ EV23b/47 — e2–e7 in en (0.900273ms)
+(node:89449) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ opens only after the merchant's first quest (sqMerchant) is finished - never before, whatever else is done (29.275294ms)
+✔ step by step: take it -> give the ash (taken from the bag) -> the pit -> the fight -> back to the merchant -> reward once (105.35255ms)
+✔ a lost fight keeps the quest at the pit and the bundle (the ash is not taken again); retry works and wins (38.844257ms)
+✔ saved at every step and reloaded: the step, the pit target and the fight state come back; old saves without the quest load clean (237.596017ms)
+✔ the fight: a big ash-smoke and two small ones, the lightest kind (no ultimate), team-size curves exist for 3-7 (32.66327ms)
+✔ words: Rae's Thai and English scenes, tracker lines and the buttons, and the closing scene says nobody is given a new life (34.28776ms)
+✔ the merchant sells the feather after the quest: 150 here, max 3, and the shop lists it only then (39.903771ms)
+✔ the pit is drawn by the scene code (no picture exists for it, so nothing is requested) and the foe pictures are in img/ (0.669217ms)
+(node:89465) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the shader is the default; ?fluid=frames (or off) gives the drawn frames back (1.407573ms)
+✔ fluid mode: shader by default, frames / none on request, switchable at runtime (0.255458ms)
+✔ the two flow phases are half a cycle apart, weights sum to 1 and a phase has no weight when it jumps (0.417425ms)
+✔ fluids.json: world rectangles, flow files with the right size, cores inside their padded rectangles, sane parameters (37.358204ms)
+✔ ground texture level only grows with zoom, jobs pack into rows and the ones that do not fit are dropped (0.528323ms)
+✔ the shader store owns nothing until it is ready; failure hands everything back to the drawn frames (0.282362ms)
+✔ without document / WebGL (node, old browsers) loading ends quietly and nothing is owned (0.280915ms)
+✔ town-fluid-fx: the shader is asked by default, the drawn frames it replaces are not fetched, spots and clouds still are (12.300624ms)
+(node:89467) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ BUG 1: the team window shows rice in stock (the HUD counter) but "ให้ข้าวปั้น" is disabled — one stock must drive both (14.230194ms)
+✔ BUG 2: a cook + a server with supply in stock feed a hungry Yomtoot by themselves — no manual order, no Plerng / Dam (162.02421ms)
+(node:89470) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ who picks the soul up: Nira until Dam is hired, then Dam; Nira again when he is down, busy or keeping a post (9.500325ms)
+✔ a docked soul is walked to the queue by Dam, and he is free to work again afterwards (179.241138ms)
+✔ Nira keeps her own arrival job when Dam is not hired (nothing changed for old games) (47.765721ms)
+✔ before workers: Dam cuts thorns, walks them to the merchant and is paid the same as a worker trip (109.6404ms)
+✔ before workers: Dam alternates between thorns and shards when both stations stand, and does nothing without them (205.092344ms)
+✔ before workers: Dam carries a rice ball to the hungriest crew member; the stock drops only at the hand-over (53.503288ms)
+✔ before workers: no food in the stock = no feeding trip (48.961558ms)
+✔ an order to build takes Dam off any field job (nothing lost, nothing stuck) (93.866412ms)
+✔ with workers: Dam stands at the canteen, the workers build, and the kitchen desk appears (112.576248ms)
+✔ with workers: Dam down = no desk, the canteen window keeps its own controls (90.679049ms)
+✔ old saves: a save with Dam, workers and a canteen lands in the canteen state; without Dam nothing is added (17.944007ms)
+✔ a worker fired again puts Dam back on field duty (1.474652ms)
+✔ speech: the same line is not repeated at once, but a new job gets its own line immediately (1.056281ms)
+✔ wiring: the talk window, canteen hand-over, help book and both languages are in place (4.5584ms)
+✔ FX2b: the six new sheets exist, keep alpha, are 8x4 cells of 256 px and fit the 1.2 MB budget (8.846244ms)
+✔ FX2b: the new sheets are NOT loaded at battle start or page load - not in TEX_KEYS, not in the always-loaded FLIPBOOK_KEYS (0.203625ms)
+✔ FX2b: MOVE_FLIP binds every group move to its sheet, and each is a move that exists - a boss skill or a lamp helper - not fire / physical-only / sci-fi-flash (0.408269ms)
+✔ FX2b: prepareFlipbooks fetches only the sheets of the named moves, once each; a battle with none of them fetches nothing (1.803668ms)
+✔ FX2b: the group sheets sit on the same engine as FX2a (flipbook() via moveFlip, one FLIP_PLACE entry per sheet) - no second loader (0.914615ms)
+✔ FX2b: the new files are credited in the MIT notice files and are in the Pages copy (1605.304035ms)
+✔ new-game and menu intro navigation render all five shipped G2 panels (18.0491ms)
+✔ cover selects the v4 art before fallbacks and no cover video layer exists (2.30171ms)
+(node:89485) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ G5 walk: bright courtyard, marked stairs and carpet; blocks the pot plinth, rail, jars and right stove (4.03818ms)
+✔ G5 real room movement and flare draw at 844×390 and 390×844 (45.390916ms)
+✔ G5 stoke: 20% remaining on every active pot, miss unchanged, 20s cooldown, no MP, empty/pending blocked (2.986904ms)
+✔ G5 training: both trainees, 5 hits +1, 3 misses no loss, individual 5-minute cooldown and zone rewards (6.562405ms)
+✔ G5 fire damage in actual battles follows 0/3/6/9% for Yama and Plerng, normal attacks unchanged (13.543049ms)
+✔ G5 save/load preserves levels and real-time cooldowns, old saves default to zero (17.091225ms)
+✔ G5 new texts have TH+EN; all artwork registered and prompts retained (1.078876ms)
+✔ G5 balance: level 3 on both trainees increases each story encounter by at most 10 percentage points (14167.410015ms)
+✔ G5 QTE host: waits for walking, uses timing windows, stops after outcome, retries untouched circles and cleans animation (11.088989ms)
+(node:89553) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ H2-3: tea pavilion seat and bed sit on the cushion / mattress and stay within reach of the walkable floor in all 4 zones (2.167783ms)
+✔ H2-4: sala "sort documents" button moved up (0.619414ms)
+✔ H2-5: frontier win button keeps its own class (not the bottom .pad) (3.892528ms)
+✔ H2-6: Yama moves left in portrait and the portrait wheel rules stay (0.555986ms)
+✔ H2-7: asia and cyberhell standing art is mirrored like zone 1 so it faces right after the slash; west stays native (0.744805ms)
+✔ H2-2: town zoom/follow control retains the smooth frontier formula (130ms) (4.322691ms)
+✔ H2-3: standing up from the cushion puts Yama back inside the walkable floor in every zone (manual and MP-full stand-up) (35.88721ms)
+✔ fx layer stays between the still art and scrim, crops with the art, cannot intercept buttons (no cover video layer any more) (3.888445ms)
+✔ masks are background assets, manually registered in both manifests (11.141103ms)
+✔ mask helpers: lava is split into river and falls, dilation grows, blobs are labelled, anchors skip the keep-out box (55.948187ms)
+✔ timing helpers: flow cross-fade is seamless, flicker and pulse stay irregular and in range, canvas size is capped (1.5365ms)
+✔ visibility floors: nobody tones the effect back down to the H5b-v1 whisper (alpha<=.17, pulse<=.047) (0.279462ms)
+✔ engine builds river, falls, flames, volcano and soul cut-out from the masks, and a frame uses additive light at visible strength (153.505375ms)
+✔ torch warp samples a masked flame texture; the wide dais keeps its original cover source (98.597077ms)
+✔ frames 0.5s apart differ (the scene really moves) and nothing is added after the soul cut-out (200.914017ms)
+✔ mobile uses fewer particles than desktop but keeps the same layers; off-screen layers are culled in portrait (298.876463ms)
+✔ empty or off-screen masks build no layers and draw nothing without throwing (79.054594ms)
+✔ settle starts once, exits cancel RAF, resume fades again, reduced motion and hidden tab stop (102.271693ms)
+✔ exit during async mask load and mask failure cannot start a background loop (6.953403ms)
+✔ hidden and unsettled covers are inactive (2.005875ms)
+✔ fx loads the v4 masks and the h5b module cache-busts with the intro-v3-coverfx suffix (2.348481ms)
+✔ shipped v4 masks are 688x384 binary alpha, never cover the characters or throne (146.926563ms)
+✔ HY1: the sheet exists, keeps alpha, is 8x4 cells of 256 px and fits the 1.2 MB budget (3.297552ms)
+✔ HY1: loaded on use only - not in TEX_KEYS, not in the always-loaded FLIPBOOK_KEYS; RECIPE_FLIP names the hypno recipe (1.862946ms)
+✔ HY1: the recipe plays the rings (floor disc + ball above the head), falls back to the old layers only while the sheet is not loaded, and no longer stacks the figure-hiding ribbons with it (1.115382ms)
+✔ HY1: the UI asks for the sheet where the recipe can be cast - a battle with the hypnosis power or Kan in the team, and the interrogation (3.599535ms)
+✔ HY1: the file is credited in all three MIT notice places and is in the Pages copy (1791.434934ms)
+(node:89588) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ I1-B-1: ชื่อ/ข้อความการ์ดดาบเดิม ตรงตามคุณเป้ (ไทย) และมีฉบับอังกฤษ (2.408509ms)
+✔ I1-B-1: ไอคอนเป็นไฟล์ดาบจริง 512×512 และการ์ดใช้ไอคอนนั้น (ไม่ใช่รูปยมฯ) (5.647871ms)
+✔ I1-B-1: "Atk N" คำนวณสดจาก stat จริง — เปลี่ยนตามเลเวล/ชุดโซน/การฝึก ไม่ hardcode (9.821305ms)
+✔ I1-B-2: วงอยู่ขวาของตัวที่ถึงตา ไม่ทับตัวละคร ไม่ล้นจอ — desktop1440 (0.996031ms)
+✔ I1-B-2: วงอยู่ขวาของตัวที่ถึงตา ไม่ทับตัวละคร ไม่ล้นจอ — landscape844 (0.249125ms)
+✔ I1-B-2: วงอยู่ขวาของตัวที่ถึงตา ไม่ทับตัวละคร ไม่ล้นจอ — portrait390 (0.248045ms)
+✔ I1-B-2: วงอยู่ขวาของตัวที่ถึงตา ไม่ทับตัวละคร ไม่ล้นจอ — portrait360 (0.284612ms)
+✔ I1-B-2: ตัวละครคนซ้ายถึงตา — วงอยู่ขวาบนของตัวนั้น และก้นวงไม่ลงมาทับหัวเพื่อนข้างขวา (0.263654ms)
+✔ I1-B-2: ยักษ์/ยมทูตที่อยู่ซ้ายสุดถึงตา — วงอยู่ขวาบน ไม่ตกลงไปอยู่ใต้ตัวละคร ไม่ทับใคร (0.398322ms)
+✔ I1-B-2: ui.js ใช้ placeWheel ทุกขนาดจอ (ไม่จำกัดเฉพาะ ≥701px) และตามเมื่อปรับขนาดจอ (3.623817ms)
+✔ I1-B-4: ปุ่มเก็บไอเท็มที่ตกอยู่ ~78% ของปุ่มหลักเดิม และอยู่กลางด้านล่าง ไม่ใช่กลางฉาก (2.829033ms)
+✔ I1-B-4: ปุ่มเก็บไอเท็มไม่ทับการ์ดและอยู่ในฉาก — desktop1440 (0.821788ms)
+✔ I1-B-4: ปุ่มเก็บไอเท็มไม่ทับการ์ดและอยู่ในฉาก — landscape844 (0.216695ms)
+✔ I1-B-4: ปุ่มเก็บไอเท็มไม่ทับการ์ดและอยู่ในฉาก — portrait390 (0.164859ms)
+✔ I1-B-4: ปุ่มเก็บไอเท็มไม่ทับการ์ดและอยู่ในฉาก — portrait360 (2.064863ms)
+✔ battle selection uses visible battlefield bounds and one roster for sprites and portraits (2.618178ms)
+✔ battle wheel stays six pixels upper-right of each visible actor in a four-person row (0.657523ms)
+(node:89604) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ th: replay boss uses its current frontier or cave location (34.166801ms)
+✔ th: invasion boss uses lower position and talk label, without a duplicate replay boss (11.770347ms)
+✔ asia: replay boss uses its current frontier or cave location (4.897349ms)
+✔ asia: invasion boss uses lower position and talk label, without a duplicate replay boss (4.739043ms)
+✔ west: replay boss uses its current frontier or cave location (6.835711ms)
+✔ west: invasion boss uses lower position and talk label, without a duplicate replay boss (6.094185ms)
+✔ cyberhell: replay boss uses its current frontier or cave location (261.883211ms)
+✔ cyberhell: invasion boss uses lower position and talk label, without a duplicate replay boss (6.081593ms)
+✔ R1: invasion enemies have no map nameplates in all four zones (27.874578ms)
+(node:89626) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Kan charges once for one clue and retains cooldown and evidence after reload (29.989164ms)
+✔ earned Kan insight replaces only MP and failed actions never consume resources (1.999108ms)
+✔ completion benefits and reports apply once, with no repeated reward after reload (277.783407ms)
+✔ wrong or excessive sentences and legacy assignments earn no new role bonuses (194.95161ms)
+✔ old saves default safely and malformed report state cannot corrupt the report counter (7.423256ms)
+✔ Pleng assignment charges food once and refuses without supplies (79.336086ms)
+✔ justice and karma are identical across keeper skills and queue crowding (1.930894ms)
+(node:89654) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ IZ2b dab matches only the preview and its own painting (2.334047ms)
+✔ IZ2b dab one connected surface, every foot clears the projected solids (290.828176ms)
+ℹ 112390 legacy, 150028 connected
+✔ IZ2b dab reach work, crew, spirits, last pixel behind solids and exit (4.575978ms)
+✔ IZ2b dab cuts preserve original pixels and exclude sampled paving (401.526104ms)
+✔ IZ2b lan matches only the preview and its own painting (0.343764ms)
+✔ IZ2b lan one connected surface, every foot clears the projected solids (851.591024ms)
+ℹ 112390 legacy, 138452 connected
+✔ IZ2b lan reach work, crew, spirits, last pixel behind solids and exit (7.449928ms)
+✔ IZ2b lan cuts preserve original pixels and exclude sampled paving (850.271401ms)
+✔ IZ2b krajok matches only the preview and its own painting (0.344218ms)
+✔ IZ2b krajok one connected surface, every foot clears the projected solids (810.319798ms)
+ℹ 112390 legacy, 167914 connected
+✔ IZ2b krajok reach work, crew, spirits, last pixel behind solids and exit (6.926171ms)
+✔ IZ2b krajok cuts preserve original pixels and exclude sampled paving (435.774712ms)
+✔ IZ2b sawan matches only the preview and its own painting (3.840643ms)
+✔ IZ2b sawan one connected surface, every foot clears the projected solids (779.669452ms)
+ℹ 112390 legacy, 142922 connected
+✔ IZ2b sawan reach work, crew, spirits, last pixel behind solids and exit (2.824209ms)
+✔ IZ2b sawan cuts preserve original pixels and exclude sampled paving (414.152332ms)
+✔ IZ2b tea matches only the preview and its own painting (0.258867ms)
+✔ IZ2b tea one connected surface, every foot clears the projected solids (182.225072ms)
+ℹ 139500 legacy, 146132 connected
+✔ IZ2b tea reach work, crew, spirits, last pixel behind solids and exit (1.876767ms)
+✔ IZ2b tea cuts preserve original pixels and exclude sampled paving (439.231518ms)
+✖ IZ2b canteen matches only the preview and its own painting (40.594626ms)
+✔ IZ2b canteen one connected surface, every foot clears the projected solids (259.951372ms)
+ℹ 93000 legacy, 148780 connected
+✔ IZ2b canteen reach work, crew, spirits, last pixel behind solids and exit (1.866749ms)
+✔ IZ2b canteen cuts preserve original pixels and exclude sampled paving (189.28519ms)
+✔ IZ2a lokan matches only the preview and its own painting (0.281226ms)
+✔ IZ2a lokan one connected surface, every foot clears the projected solids (811.600227ms)
+ℹ 112390 legacy, 176310 connected
+✔ IZ2a lokan reach work, crew, spirits, last pixel behind solids and exit (1.917412ms)
+✔ IZ2a lokan cuts preserve original pixels and exclude sampled paving (529.466472ms)
+✔ IZ2a ngiw matches only the preview and its own painting (0.224506ms)
+✔ IZ2a ngiw one connected surface, every foot clears the projected solids (739.539025ms)
+ℹ 112390 legacy, 134671 connected
+✔ IZ2a ngiw reach work, crew, spirits, last pixel behind solids and exit (2.727305ms)
+✔ IZ2a ngiw cuts preserve original pixels and exclude sampled paving (428.033879ms)
+✔ IZ2a tarang matches only the preview and its own painting (0.267174ms)
+✔ IZ2a tarang one connected surface, every foot clears the projected solids (763.767015ms)
+ℹ 112390 legacy, 166059 connected
+✔ IZ2a tarang reach work, crew, spirits, last pixel behind solids and exit (0.668979ms)
+✔ IZ2a tarang cuts preserve original pixels and exclude sampled paving (396.77578ms)
+✔ IZ2a krata matches only the preview and its own painting (0.245165ms)
+✔ IZ2a krata one connected surface, every foot clears the projected solids (798.773364ms)
+ℹ 112390 legacy, 209225 connected
+✔ IZ2a krata reach work, crew, spirits, last pixel behind solids and exit (1.509189ms)
+✔ IZ2a krata cuts preserve original pixels and exclude sampled paving (457.806419ms)
+✔ IZ2a sala matches only the preview and its own painting (0.217303ms)
+✔ IZ2a sala one connected surface, every foot clears the projected solids (1542.432279ms)
+ℹ 149186 legacy, 183410 connected
+✔ IZ2a sala reach work, crew, spirits, last pixel behind solids and exit (1.127693ms)
+✔ IZ2a sala cuts preserve original pixels and exclude sampled paving (338.711178ms)
+✔ IZ2a copper grates cover animated flames, forge follows its cut in depth (2.442117ms)
+✔ IZ2a the furnace fades behind its upper edge, returns in front and leaves rails solid (1.403966ms)
+✔ IZ2a prison escort and adjacent spirit can walk straight from every slot (0.328835ms)
+✔ IZ2a gate lights use the cold strip, moving only when time advances (0.857297ms)
+✔ IZ2a red leaves fade and recover independently of the gate, rail and other actors (0.650781ms)
+✔ IZ2a the ice samples each have their own solid and depth (0.576419ms)
+✔ IZ2a other Asian stations keep their original floor outside the IZ2b preview (0.783071ms)
+✔ IZ2a right corner footings close the gap and the registry sorts at its angled end (0.50375ms)
+✔ IZ2a a tall post or red potted tree can fade without opening the railing or desk (0.628117ms)
+✔ IZ2a occupied copper pots use the original additive art without pixel reads (4.511973ms)
+✔ IZ2a feet never stand on the glass of a lamp that shares a cut with the solid behind it (0.5429ms)
+(node:89742) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ IZ3b hearth patches replace only hot highlights in the original paintings (1040.662674ms)
+✔ IZ3b dab rear rack and dummy fade, the flank fire sorts separately from the dragons (6.546251ms)
+✔ IZ3b lan enters through the east opening, passing between the stones (10.500383ms)
+✔ IZ3b krajok reaches behind every pedestal, the lit door and both sides of the optics (2.594301ms)
+✔ IZ3b sawan pine and birds recover independently, fire stays over the stair approach (2.931137ms)
+✔ IZ3b tea preserves staff seats, the bedside and the path back to the entry (2.912559ms)
+✔ IZ3b meditation, tea, ordinary nap and defeat recovery return to the aisle (229.875249ms)
+✔ IZ3b canteen keeps the cooks and stove behind the counter and clears both service lanes (1.600966ms)
+(node:89749) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ W4 public merits use green; karma and relief keep numeric colours, including blood donation (2.231072ms)
+✔ J4 mirror only blocks its foot, with reachable front and back depth ordering (1.003608ms)
+✔ J4 gate souls shift onto raised platforms and training is removed only there (21.106665ms)
+✔ J4 prison escort keeps soul until walking completes, rejects duplicate and transfers exactly once (205.270477ms)
+✔ J4 prison controls have no proximity gate and handbook renders all chapters together (1.136129ms)
+✔ UI-JW heaven has no crew fallback; queue keeps its existing courier and both arrive after walking (145.048465ms)
+(node:89752) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ KO-CREW: a teammate who falls in battle stays in the scene (lying), out of turns / targets, with no rest and no recovery clock yet (18.848094ms)
+✔ KO-CREW: when the battle is over (win, lose or flee) the fallen go to the tea house with the same RECOVERY_MS; the rest starts then, not at the fall (7.623955ms)
+✔ KO-CREW: the Guard is a teammate like the rest: lies down at 0 HP, rests at the tea house when the battle is over, then returns to his post; a non-participant rests at once (4.545205ms)
+✔ KO-CREW: save / load with a fallen teammate neither breaks nor duplicates, and a revived one returns to the fight (17.1388ms)
+✔ KO-CREW: the scene draws the fallen lying in their old slot, greyed card, unclickable; tilt (or the `:ko` sprite) comes from battle-ko (7.590285ms)
+(node:89754) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ border23 weather is mixed over the whole picture (E1) and stops under reduced motion (9.489741ms)
+✔ frozen town keeps its existing snow sky and no longer sheds warm canopy leaves (3.729715ms)
+(node:89755) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ LT1 each pair uses both BP3 foot anchors and independent flicker (4.454383ms)
+✔ LT1 light falls off with distance, switches at the nearest base and reaches both NPCs (0.926071ms)
+✔ LT1 source-atop precedes shadow, which points away from the lamp (0.673286ms)
+✔ LT1 a lit actor stays isolated even without a mask, at both densities (4.09495ms)
+✔ LT1 both fog passes and fire glows freeze on reduced motion (5.267091ms)
+✔ LT1 the dusk opens one hole in the dusk per lamp plus the arch, and freezes on reduced motion (1.442777ms)
+✔ LT1 the release import map covers the changed modules (26.180504ms)
+(node:89757) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Zone 1 skin resolves to exactly the files the hard-coded keys used to (3.082008ms)
+✔ Zone 1 station art: facade v2 only for the four listed stations, same box limits (0.475515ms)
+✔ disabled zones retain the old map system, no skin, no town (2.430681ms)
+✔ switching a skin on is data: `use` lists the finished groups, the rest falls back to Zone 1 (1.056334ms)
+✔ syncSceneZone puts a skin-enabled zone on the 3840x2560 city, same station sites and fitted Asia dais anchors, then restores (38.185361ms)
+✔ town layout per zone: overrides apply in place and Zone 1 comes back exactly (41.064562ms)
+✔ owner masks for zones 2–4 disable inherited patches (44.554577ms)
+✔ light emitters: Zone 1 fire reader unchanged; ice / cyan / violet need their hue range (0.611427ms)
+✔ index.html: M2 modules have versioned imports matching the entry script (22.176877ms)
+(node:89758) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ border arrival skips caretaker speech and boarding, committing only once (490.411352ms)
+✔ border handoff can cancel without discovering destination; incomplete exits cannot start it (18.717887ms)
+✔ boat approach gives Nira ordinary walk speed instead of a rush to the dock (92.758215ms)
+✔ gate crossing changes zone under the loading page (dungeon dialog open) (3.057068ms)
+✔ gate crossing changes zone under the loading page (dungeon dialog already closed, as after the farewell scene) (1.069649ms)
+✔ a crossing the game refuses reopens the trail and reports it (1.087553ms)
+✔ the caretaker hand-over starts the route only on confirmation, once (2.073304ms)
+✔ "not now" (or Escape, which closes the same window) leaves no route and returns to the frontier (1.326661ms)
+(node:89763) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ A6 th: mirror idle faces the apparatus with no combat pose, including unloaded idle art (7.654268ms)
+✔ A6 asia: mirror idle faces the apparatus with no combat pose, including unloaded idle art (3.360999ms)
+✔ A6 west: mirror idle faces the apparatus with no combat pose, including unloaded idle art (3.398231ms)
+✔ A6 cyberhell: mirror idle faces the apparatus with no combat pose, including unloaded idle art (3.202416ms)
+✔ A6 walking while panel is open keeps movement direction; closed panel ignores a residual swing (1.779353ms)
+✔ A6 ordinary combat poses and sword strokes outside the mirror room are unchanged (3.458803ms)
+(node:89765) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ MP6: in every zone an empty plot is open floor, a built one blocks again, and a player inside is pushed out when it is finished (11397.503185ms)
+✔ MP6: the build sign / prompt still sees an empty plot (the plot is only floor now - its click box and door are unchanged) (39.400926ms)
+✔ MP8: no purple box at the closed merchant stall; the tag stays until he arrives and the standee shows after (1.047885ms)
+✔ MP11: the zone 2 tester deva stands on open floor, clear of every tree crown, and can be reached (415.333422ms)
+✔ MP9a: the zone 2 canteen is lower and 1.3-1.5x larger than before, and its door is walkable and reached exactly (541.118073ms)
+(node:90179) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ new powers require their event unlock and enough MP (13.37588ms)
+✔ wind fan damages every foe and allows the ordinary counter (3.904207ms)
+✔ Rage boosts exactly three damaging actions (4.194488ms)
+✔ Valkyrie spear is a strong MP attack (1.534255ms)
+✔ clock resets helper cooldowns once per battle (1.762119ms)
+✔ event hypnosis can be used before the old level gate (1.568909ms)
+✔ event boss stronger counter exposes its cutscene metadata (2.748225ms)
+✔ spare heart revives Yama once when a counterattack would defeat him (1.30952ms)
+(node:90194) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ markup: the route is one full-bleed map with only floating controls (no header, footer, gate button or back button) (2.651573ms)
+✔ camera: the map always covers the viewport (portrait, landscape, laptop, large display) (0.607374ms)
+✔ gate: reaching the exit enters automatically, once, and only after stepping out of range again (10.028052ms)
+✔ gate: never enters during a fight, recovery, pending encounter, cut-in or after the view was destroyed (2.042135ms)
+✔ gate: a route that is not finished never auto-enters even when Yama stands on the exit (1.762045ms)
+✔ wiring: both route views enter by the latch and neither can be triggered by a button (0.589112ms)
+✔ farewell dismisses the guide from the city pier (talk spot, rematch menu, walk blocker) (10.251876ms)
+✔ after the farewell zone 1 captain stays on the upper terrace; other frontier stands remain usable (40.341018ms)
+✔ route again after the farewell: Yama + Nira only (no hired keepers, guard or guide); first escort keeps the guide (4.728303ms)
+✔ an old save that already said farewell never shows the guide again and keeps money and outfits (15.819686ms)
+✔ B5b: terrace replay survives saved farewell and released court without duplicate grants (4.808135ms)
+(node:90202) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ unlock table: recommended order, legacy ranks and real buildable stations (2.347701ms)
+✔ g.build refuses a locked station without charging, and accepts it the moment the Zone 1 requirement is met (10.651283ms)
+✔ old saves: buildings already standing stay usable even when the level is below their unlock level (15.9002ms)
+✔ recommended build follows tea -> dab -> sawan, never recommends a locked station, and starts with krata in a new zone (2.400958ms)
+✔ level-up that unlocks a station logs it once (1.639972ms)
+✔ sleep needs a finished tea pavilion, not a bought bed (1.185236ms)
+✔ named cases never surface when their worst sin has no place to go yet (locked stations stay out of the queue) (61.214984ms)
+✔ hiring order: dam -> helper -> plerng -> guard -> boon -> kan, recommendation moves to the next un-hired entry (2.191977ms)
+✔ profile page has no management shortcut; the pause menu still reaches the management drawer (5.332164ms)
+(node:90204) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ five stars keep special praise; ordinary grades now receive an A5 review (17.793919ms)
+✔ rebuke exactly where DAD.redsToCome counts red (score < 50), not by star count (5.532407ms)
+✔ rebuke tier follows the red streak 1 -> 2 -> 3, and a green verdict resets it (3.78497ms)
+✔ tier 1 drops the silent-look line that would contradict the rebuke; tiers 2 and 3 keep the original warning (3.789243ms)
+✔ rebuke scene shows the same stars the verdict got (30 points = 1 star, not 0) (2.553292ms)
+✔ a middle verdict without a soul id still builds a review without throwing (1.036089ms)
+✔ praise reports the reward the game already granted and changes no numbers (1.868716ms)
+✔ reward line is hidden when there is no reward text (0.210761ms)
+✔ save then load while the scene is pending: same scene, nothing granted again (19.043602ms)
+✔ queued: scene opens before the red warning / Yama fight and never over another dialog; skippable (2.249798ms)
+✔ lines: variables are filled, never leak braces, and unmet variables fall back to a plain line (0.815777ms)
+✔ art slots exist for every zone and kind (P9: all four zones have their own Codex praise/scold pair) (0.590519ms)
+✔ the fixed-size star badge is anchored above the bench and quiet verdicts skip it (2.800836ms)
+✔ small items: kan clue text says พลังเวท, not MP; cache-bust suffixes (4.109112ms)
+
+lines over 60 chars after fill (worst case, long names): 1
+TALK_LINES.crew.dam.supervise[0] (62) ลุงมี มั่นคง อยู่ที่กระทะทองแดงนะครับ ผมแค่ยืนดู ไม่ได้ยืนหลับ
+(node:90208) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ who can be talked to: crew (not Nira), guard, workers, queue ranks 2+ and walking souls — not the head of the queue (10.930784ms)
+✔ crew states: first line once (and saved), then hungry / tired / escort / build / supervise / idle with real values (16.192364ms)
+✔ workers: group follows the real job/reason, gather lines follow the material (N2), no leftover tokens (1.961239ms)
+✔ queue + walking souls: group follows wait/back/queue length/destination; pronouns filled; monks skip the "back again" lines (N7) (1.868339ms)
+✔ Nira / merchant greetings come from Rae lines and need real state (1.417841ms)
+✔ TALK = ATMOSPHERE ONLY (D8): talking never changes any resource, state or the verdict inputs (6.413981ms)
+✔ lines: every one of Rae's 174 original lines and 3 canteen cook/delivery lines fills with no leftover token, Thai-only voice words are resolved, and length stays readable (2.611391ms)
+✔ proximity: talk interactions sit above the head, use the 70 reach; click hit-test: workers are clickable and the NEAREST figure wins (3.618688ms)
+✔ wiring: ui.js uses 💬 for far taps (walks then opens), cancels on own movement, never pauses the game for talk (3.873722ms)
+✔ P5c every measured v2 row ends at v1 height +-2% and feet on the cell centre (2.144356ms)
+✔ P5c rows without an entry, and zones without a table, are not compensated (0.322635ms)
+✔ P5c drawWorker applies the row fit: bigger, feet shifted, baseline unchanged; v1 sheets and fit-less rows untouched (3.57372ms)
+✔ P5c cache-bust: workers.js ends -p5c, nothing else of the importmap touched by this round (0.465907ms)
+(node:90212) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ P8 TUTOR.fight hint numbers match BATTLE (mp cost, lose hp, lose order) and no map-pickup claim (3.900784ms)
+✔ P8 stale claims are gone from TUTOR / explainBar / openHelp / meThought (5.795167ms)
+✔ P8 ending text removed per owner decision (no "ทายาทบัลลังก์" / "ต่ำกว่า 25") (4.268527ms)
+✔ P8 krajok copy has no Kan and matches the mirror minigame (TH + EN) (0.421462ms)
+✔ P8 g5 final-attempt messages exist in TH and EN; krata-qte picks them via state.done (0.687446ms)
+✔ P8 lock badges go through i18n (rank in EN) (2.489725ms)
+✔ P8 index.html versions every touched file and matches the entry script (7.326039ms)
+✔ battle box over the map: opaque boxes covering >= 85% stop the full-rate map redraw (0.90 cover at 1792x958 used to count as visible) (4.305123ms)
+✔ vignette: off-screen rect paints nothing; on-screen rect is one stretched blit of the baked gradient (no per-frame gradient shader) (120.707905ms)
+✔ ground shadows are drawn with bilinear smoothing, restored afterwards (0.628362ms)
+✔ ground bake: the tile URL goes to the worker (fetch + decode off the main thread); the bitmap path stays as fallback (0.360673ms)
+✔ index.html: the changed modules carry the PERF-1110 cache-bust id (3.699147ms)
+✔ map canvas density: scene.js asks graphics-setting for the cap (High = 2 by default, ?mapdpr=1..2 still wins) (0.563792ms)
+✔ a town building is baked at backing density and reused through camera pans (5.143944ms)
+(node:90215) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ PG-C all lamp dashes load the actual attack, never a cast sheet (13.03279ms)
+✔ PG-C cast contact and recovery yomathat (1.654787ms)
+✔ PG-C cast contact and recovery liangang (3.10862ms)
+✔ PG-C cast contact and recovery eirlin (0.622352ms)
+✔ PG-C cast contact and recovery kumanthong (0.674293ms)
+✔ PG-C guest stays down across turns, outside roster and revival, with original rest deadline th (45.136597ms)
+✔ PG-C guest stays down across turns, outside roster and revival, with original rest deadline asia (25.226442ms)
+✔ PG-C guest stays down across turns, outside roster and revival, with original rest deadline west (39.162041ms)
+✔ PG-C only an accompanying guard joins the expedition, and an expired rest cannot revive a guest mid-battle (17.789698ms)
+✔ PG1–PG9 register five-frame falls for all 32 team members (1.109043ms)
+✔ PG-C seven pilot records, five-cell KO holds and cache identities (29.515346ms)
+(node:90217) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ ordinary combat owns HP in one foe and keeps the old result (15.005327ms)
+✔ ordinary encounters keep one foe; Zone 2 boss arrives with two demons (11.539241ms)
+✔ case three schedules prison break once and active restore becomes pending (18.682944ms)
+✔ three foes take selected damage, counter in order, and win only when all fall (20.040734ms)
+✔ loss applies the event penalty and allows a fresh retry (1.688054ms)
+✔ ice hits every foe, spends its stun on the counter turn, then the next counter is normal (1.74888ms)
+✔ prune-missing preserves curated tiers, zone names, walking metadata and order; repeated runs are stable (400.905302ms)
+(node:90254) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Q4-1: Nira rests at her walking gap behind Yama on every route and never on top of him (201.205734ms)
+✔ Q4-5: zone 4 boss leaves the pier once beaten (retired flag); other zones keep their guide rules (7.291763ms)
+✔ Q4-8: the canteen stands where the crossed-out house was in zones 1-3 (house removed); its door is walkable and cooks reach Ngiw/Krata (6150.4645ms)
+✔ Q4-7/8: zone 4 merchant and canteen follow the owner arrows and stay reachable (2683.198194ms)
+✔ Q4-3: route enemies stroll on the road in every route, smoothly, and cover a visible stretch (66.461538ms)
+✔ Q4-3: an enemy never starts a battle with a standing Yama; walking toward it (or pressing toward it) does (1.718377ms)
+✔ Q4-2: every patrol stands on road Yama can reach before the next story gate (none hidden behind the gate wall), in every route (0.304398ms)
+(node:90559) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ all elemental powers have shipped textures and only fire powers select fire art (1.866107ms)
+✔ cutscene readiness waits for decode, deduplicates and mounts the retained element (101.018024ms)
+✔ timeout never cancels late decode; replay becomes ready without another fetch (20.706184ms)
+✔ missing, rejected decode and hung images resolve safely; ceiling is capped at 300 ms (302.27275ms)
+✔ warming one team does not warm bench members or leak readiness to a new battle (1.276053ms)
+✔ edited production modules share canonical release versions (21.026821ms)
+✔ real command handler: ten cold readiness cycles finish once and preserve MP, damage and turn order (732.595589ms)
+✔ leaving the battle during decode cannot confirm a stale command (1.961364ms)
+✔ production ice and hypno recipes emit moving elemental projectiles from the caster (6.788511ms)
+(node:90567) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ RR1 survey all walk cells and book frames for upper body occlusion behind props (45532.152046ms)
+ℹ ["krata",{"count":153488,"head":19914,"aboveLegPixels":171,"worst":[[854.5,265.5,100],[836.5,280.5,100],[839.5,295.5,100],[774.5,306.5,100],[733.5,351.5,100],[713.5,366.5,100],[736.5,366.5,100],[825.5,379.5,100]]}]
+ℹ ["sala",{"count":182215,"head":20036,"aboveLegPixels":171,"worst":[[643.5,337.5,100],[636.5,352.5,100],[659.5,353.5,100],[861.5,353.5,100],[749.5,355.5,100],[772.5,355.5,100],[827.5,355.5,100],[391.5,435.5,100]]}]
+ℹ ["canteen",{"count":110130,"head":15382,"aboveLegPixels":149,"worst":[[324.5,200.5,100],[362.5,214.5,100],[385.5,218.5,100],[408.5,223.5,100],[431.5,229.5,100],[454.5,235.5,100],[477.5,241.5,100],[46.5,242.5,100]]}]
+ℹ ["dab",{"count":169104,"head":15385,"aboveLegPixels":163,"worst":[[816.5,268.5,100],[839.5,281.5,100],[798.5,283.5,100],[821.5,296.5,100],[844.5,296.5,100],[797.5,298.5,100],[784.5,313.5,100],[842.5,326.5,100]]}]
+ℹ ["lokan",{"count":177691,"head":20036,"aboveLegPixels":171,"worst":[[897.5,272.5,100],[874.5,277.5,100],[920.5,277.5,100],[897.5,287.5,100],[943.5,290.5,100],[858.5,292.5,100],[920.5,292.5,100],[827.5,296.5,100]]}]
+ℹ ["ngiw",{"count":167982,"head":18022,"aboveLegPixels":171,"worst":[[897.5,262.5,100],[797.5,274.5,100],[84.5,281.5,100],[767.5,285.5,100],[820.5,286.5,100],[790.5,289.5,100],[95.5,299.5,100],[761.5,300.5,100]]}]
+ℹ ["lan",{"count":156370,"head":20022,"aboveLegPixels":171,"worst":[[116.5,252.5,100],[139.5,252.5,100],[162.5,252.5,100],[819.5,319.5,100],[787.5,320.5,100],[671.5,329.5,100],[702.5,332.5,100],[938.5,378.5,100]]}]
+ℹ ["sawan",{"count":177238,"head":20036,"aboveLegPixels":171,"worst":[[314.5,244.5,100],[427.5,249.5,100],[828.5,250.5,100],[851.5,250.5,100],[874.5,250.5,100],[897.5,253.5,100],[920.5,266.5,100],[744.5,337.5,100]]}]
+ℹ ["tarang",{"count":148231,"head":20036,"aboveLegPixels":171,"worst":[[67.5,403.5,100],[90.5,403.5,100],[113.5,406.5,100],[43.5,414.5,100],[136.5,416.5,100],[66.5,418.5,100],[89.5,418.5,100],[112.5,421.5,100]]}]
+ℹ ["krajok",{"count":183300,"head":9808,"aboveLegPixels":148,"worst":[[410.5,423.5,100],[588.5,423.5,100],[401.5,438.5,100],[573.5,438.5,100],[596.5,438.5,100],[424.5,439.5,100],[347.5,460.5,100],[651.5,460.5,100]]}]
+ℹ ["tea",{"count":161375,"head":20036,"aboveLegPixels":171,"worst":[[369.5,274.5,100],[276.5,277.5,100],[299.5,278.5,100],[322.5,281.5,100],[201.5,282.5,100],[252.5,282.5,100],[345.5,282.5,100],[59.5,285.5,100]]}]
+✔ RR1 stand behind the dojo swords and training pedestal up to their bases (2.231772ms)
+✔ RR1 the sword grove keeps the stand solid and the space beside and behind it open (0.757597ms)
+✔ RM1 legacy positions snap to the nearest floor and remain reachable by tap (10.912802ms)
+(node:91035) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 29G: all eight manifest-selected Asia assets fill the real desktop renderer bounds (30.91701ms)
+✔ 29G: pointer/tick walks from spawn to work point and back to the exit staircase (64.532628ms)
+(node:91064) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ ทุกห้องมี ui4: crop ตรงสัดส่วนกรอบแบบ · พื้นที่เดิน · ปุ่มครบ (1.719941ms)
+✔ ยมบาทเริ่มและจุดลงมือของทุกห้องอยู่ในพื้นที่เดินได้ (ไม่งั้นเดินไปกดไม่ถึง) (0.887903ms)
+✔ หนึ่งเฟรมเดินข้ามแถบห้ามเดินที่คั่นระหว่างจุดเริ่มและปลายไม่ได้ (0.228435ms)
+✔ ข้อความของห้องมีทั้งไทยและอังกฤษ และตัวเลขความจุไม่ถูกฝังในข้อความ (23.480329ms)
+(node:91071) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ R1: cover is measured on the hero body only (1.732542ms)
+✔ R1: the tree eases to 0.45 and back, and does not flicker between the two thresholds (0.390016ms)
+✔ R1: only a tree in front of Yama fades, and a faded tree adds no redraw of Yama on top (5.527632ms)
+✔ R4: the floating red tree is not drawn in the new layout; ?blockout=0 and every other tree are unchanged (8.78811ms)
+✔ R11: a cleared tower shows the two owner lines and a close button - no how-to, no reward line (1.004385ms)
+✔ R11: the other locks use the same window with their own words and no pass seal (4.013131ms)
+(node:91073) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ ryujinDew waits for the exact scene and saves all grants together (29.537877ms)
+✔ cerberusSeal waits for the exact scene and saves all grants together (5.296444ms)
+✔ jormCoil waits for the exact scene and saves all grants together (4.839771ms)
+✔ immutableRecord waits for the exact scene and saves all grants together (4.526236ms)
+✔ patchKey waits for the exact scene and saves all grants together (4.3007ms)
+✔ colPrajiad first victory, loss and replay (17.239799ms)
+✔ medusaMirror first victory, loss and replay (4.288451ms)
+(node:91078) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ SCENE-FX layout: every backdrop, mask and sheet exists and the sizes agree (4.327212ms)
+✔ SCENE-FX masks sit on the painted fluid / flame: <= 3% of a mask is outside the colour test, nothing leaves its search box (0.541366ms)
+✔ SCENE-FX only uses frames that were drawn (Codex sheets, blend / frame counts of the map), and never recolours: the three blends are plain CSS (2.439428ms)
+✔ SCENE-FX frames mix without a jump over three loops and pulses stay gentle (2.028396ms)
+✔ SCENE-FX: no cloud shadow in the cave, the weather switch / reduced motion draw nothing, pause never freezes a flash (3.874983ms)
+✔ lightning is safe: flash <= .25, <= 2 pulses per strike, strikes >= 2.8 s apart, never more than 2 flashes in any second (10.085912ms)
+✔ zone 3 snow and zone 4 rain are a real fall on a phone: density follows the map rule, bounded, desktop >= phone (0.416846ms)
+✔ cloud shadows stay at the map strength and never cover plates, hit points or damage numbers (0.737511ms)
+✔ SCENE-FX ground canvases blend with the painted picture and stay under the figures; the sheets are only fetched for a picture that is on screen (0.51412ms)
+✔ every module this round changed has a new ?v= in the import map (lesson of review 451678f6) (2.656018ms)
+✔ skill atk: new sprites decode as 512x512 RGBA with transparent corners (132.08156ms)
+✔ skill atk: manifest, catalog and preload tier cover all four outfits (35.065305ms)
+✔ ART-ATK2: Asia revision preserves canvas, character height and foot baseline (116.761674ms)
+✔ skill atk: real artUrl and heroAtk select the outfit pose and face right during a fire skill (55.738556ms)
+✔ skill atk: release imports share the preload owner and use a versioned image catalog (31.936018ms)
+(node:91178) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ SL4 Thai prison keeps the cell pads, roster, guard, carpet and bottom gate connected (16.166511ms)
+✔ SL4 cloud shadow follows the roof and terrace, including the carpet and stairs (0.405853ms)
+✔ SL4 room movement stops at a plinth, sorts Yama on both sides and keeps the soul name above the rail (97.927171ms)
+(node:91186) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ story sources resolve ruler, frontier and tester independently in every zone (28.634757ms)
+✔ level ups never unlock or announce Ice, but a real West ruler win unlocks it at any level (63.396661ms)
+✔ legacy premature Ice flags and queued notices are removed without losing earned West powers (39.651724ms)
+✔ Thai frontier victory grants the team move, Asia frontier grants big fire, neither retires the ruler (38.069072ms)
+✔ challenge captains cannot grant ruler praise or ruler abilities even when their sprite is a boss (28.053126ms)
+✔ public merit colors describe claimed merit without leaking whether the claim is true (7.002509ms)
+✔ Thai ruler dockets use ruler identity; released legacy ruler dockets cannot be sentenced twice (6.140286ms)
+(node:91205) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ T1: each team slot has an HP ring bound to the real morale and ONE gold hunger bar (no HP bar) under the picture (11.590967ms)
+✔ T1: the manage dialog keeps both bars (only the town HUD changed) (6.605085ms)
+✔ T1: Yama card - ring bound to g.hp, MP bar kept, numbers in the title, battle HUD untouched (5.185757ms)
+(node:91218) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ T11b selects only the boss wave for Signal, without intercepting the finale or hypnosis (1.809779ms)
+✔ T11b live prison encounter and four-person Western siege without judgment stay winnable (1625.413592ms)
+✔ T11b uses the real return parties and excludes only the guide from arena scaling (27.265883ms)
+(node:91247) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ T1b: one freeze stops the foe for its whole round (3 turns when the team is 3) (19.794306ms)
+✔ T1b: a lone yama (1 foe turn a round) still freezes exactly 1 turn - nothing changes for the old fights (3.068354ms)
+✔ T1b: hypnosis redirects one action and scales its damage like one normal blow (3.287151ms)
+✔ T1c: fire lasts the foe's rounds (ticks = turns x its turns per round) but the TOTAL is what it was before F3 (8.118619ms)
+✔ T1c: the same total holds for an odd split (7 x 3 turns a round = 14, no rounding drift) (1.735222ms)
+✔ T1b: the texts say rounds, not a fixed number of turns (1.015039ms)
+✔ T2b: all four sheets and the json are there: 6 frames of 640x640 (3840x640), feet (240,570), 710 ms (8.219515ms)
+✔ T2b: the charge (frames 0-2) lasts exactly as long as the fireball charge, so the ball leaves the hand when frame 3 starts (0.459643ms)
+✔ T2b: castFireFrame - guard before the start, the json times, last frame held, reduced motion holds the release frame (0.404731ms)
+✔ T2b: the unit (sheet px = the visible height of the standing reference) is the frame-0 body height of each sheet from records.json (0.406391ms)
+✔ T2b: palm points come from the json - charge = palm of frame 2, release = palm of frame 3 (contact), in body heights from the feet (0.703072ms)
+✔ T2b: the battle effect puts the charge on the charge palm and the ball start on the release palm (the stage origin is given back once for every effect, FXO1), and keeps the old estimate when there is no palm (13.943668ms)
+✔ T2b: only the outfit Yama wears is fetched; not ready (or failed) = the old pose; the clock decides when the cast is over (45.727145ms)
+✔ T2b: only Yama's own fireball uses it (a teammate's fire and every other move keep their pictures) (0.469347ms)
+✔ T2b: wiring - standing picture stays the reference, no .atk pose swap, the old pose is the fallback, no lean when the drawn cast plays, the palm goes to the effect, reduced motion (6.031175ms)
+✔ T2b: damage / MP / balance are untouched (this change adds no balance constants) (2.909014ms)
+(node:91254) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ T3/9: order 50 -> nothing extra; order 96 -> the 4 that do not fit come back as coins; order 100 -> all 8 as coins + a medicine chest (16.065725ms)
+✔ T3/9: a failed save gives back the coins and the chest; the claim label is TH + EN (4.195319ms)
+✔ T3G-B Sysop restores the missing rear leg without moving the thrust or neighbouring cells (12.275663ms)
+✔ T3G-C contact uses the visible frame, excludes glow below threshold and never crosses a recoiling target (9.160469ms)
+✔ T3G-C remeasures a restored canvas even when the frame number has not changed (1.889305ms)
+✔ T3G-D all ten bouts use the Colosseum floor in story and replay, with ordinary Western battles unchanged (1.008171ms)
+✔ T3G all changed modules, aliases and entry use the t3g release (30.801404ms)
+(node:91271) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Summon: the call costs a use and the player's turn, hits nobody; the helper stands in the team and its move hits EVERY living foe for its share of the old one-hit number (41.136128ms)
+✔ 3 acts, then the helper goes; ONE call (FB3-T8), then the 2nd call is refused and the lamp reads spent; the fight is never stuck (attack still works) (7.099494ms)
+✔ recharge at the tower gives the call back (4.620001ms)
+✔ before the lamp: the helper cannot be called; a helper that is not in a slot cannot either; locked kinds refuse (4.062475ms)
+✔ a teammate's turn can be spent on the lamp too (any actor); the helper's acts are not boosted by rage (3.0614ms)
+✔ a helper that downs the last foe wins the fight; the lamp window "flame is low" waits after the fight once all three uses went (4.045673ms)
+✔ NA-3: after a fight that used the last flame, "ไฟในตะเกียงริบหรี่" is queued once (and not while a flame is left) (6.286066ms)
+✔ H2 (FB3-BT1): no Flee row in any fight; the summon row appears only once the lamp is owned (5.38059ms)
+(node:91282) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the gate fight is due only with Yomathat in the team on the border walk; Rae's windows, scenes and moves (16.752711ms)
+✔ the fight: Yama + Nira + Yomathat; a lost fight sends Yama to rest and can be tried again; a win opens the gate and queues his win scene (51.961782ms)
+✔ Yomathat's gift: the scene (his farewell), 800 coins + the Zone 2 robes, NY-3 / NY-4, he leaves the team and the lamp holds his flame (2.504389ms)
+✔ Yomathat as a helper: a heavy hit on the chosen foe, the whole team takes less damage until its next turn, its one lamp call (FB3-EV5: he stands in the team for 3 acts) (4.980981ms)
+✔ Zone 2 gets Guan Yu as its Guard on the first arrival (no hire, no proving fight, NG-4); without the gate he is not given (985.053136ms)
+✔ pictures are .webp files that exist (placeholders until Codex draws them) (0.54021ms)
+✔ TX6a: the flame-in-the-lamp window shows the lamp cut, and the file exists (0.263001ms)
+(node:91311) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the gate fight is due at the end of the walk to Border 2-3 only with Musashi beside Yama; NC-1 leads into the 2-page scene; Rae's windows and moves (Triple Bite no longer "wakes") (18.082025ms)
+✔ the fight (Yama + Nira + Musashi): a win opens the gate, queues his bow and seal (3 pages) + NC-3; he keeps the gate; he is no Guard and no helper; a reload keeps it (54.850102ms)
+✔ a lost fight: its lose scene, then the tea house; he is not guarding yet (48.493021ms)
+✔ Musashi's farewell at the gate (3 pages): he leaves the team, NM-1, the 7th flame; Yama walks into Zone 3 in the Zone 3 robes; Lian Gang's gift was already paid (nothing twice) (375.626709ms)
+✔ in Zone 3 he drives off a foe that comes near the gate (one of Rae's three lines, once per foe) - and only after the bow (27.707183ms)
+✔ pictures: the existing Cerberus drawings are used, the rest are labelled placeholders; the scenes read in English (0.764752ms)
+(node:91325) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ positions: case 3 / 7 / 12, no other story case in the way; the cases are in the Zone 3 pool and carry Rae's English (2.919758ms)
+✔ the order in Zone 3: case 3 Little Red, case 7 the priest (whatever is ruled) -> Loki shows himself -> reveal -> fight; case 12 the witch (558.648495ms)
+✔ English on every page of the Loki scenes and on the three arrival notices; the Loki window is bilingual (0.779737ms)
+✔ case 10: deva-west -> N10-1 -> the test (open scene, 2 pages) -> win: z3-eirlin-win 3 pages + N10-4' + helper no. 8 (NE-1) + valkyrieSpear; lose: z3-eirlin-lose, retry; TH + EN (257.192454ms)
+(node:91341) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Zone 3 from the arrival to the case-12 witch: every scene plays in order; the Guard, Hypnosis, the Valkyrie spear and helper no. 8 are earned by their own events (427.862364ms)
+(node:91351) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ ten bouts in order, Rae's lines, the winner's line after each, Yama + Nira + HOME-67 fight; Thor (9) and Lucifer (10) unlock helpers 10 and 11; the way on opens only after bout 10 (32.862273ms)
+✔ a lost bout: the tea house, the same bout again at no cost; Thor stuns, the Founder's Decree weakens only the foe it points at; TH + EN (5.911466ms)
+✔ R2 restores the unique necklace for arena winners but not for unfinished saves (50.906509ms)
+✔ CL2: a cleared colosseum bout replays without clearing, rewarding, or opening its story a second time (37.138102ms)
+(node:91369) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Zone 4 cases 4 -> 7 -> 8 -> 9 -> 10 -> 12 and HOME-67's quest: every scene and window in order (60.851667ms)
+(node:91372) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ no TODO(Rae) is left in src (every one was answered by Rae or kept on purpose) (55.116399ms)
+✔ RAW_BOUTS: no Thai in any English text, and Rae's two status notes are cut out of the names (bout 5 move, bout 2 name) (0.640695ms)
+✔ the colosseum: all ten bouts carry Rae's warn / use lines (TH + EN, no Thai in EN), group moves say the whole team and single moves one of you; bout 8 uses the name of R2 1.5 (Reese) (0.691786ms)
+✔ Patch's and the sala robot's use lines, Nira's wake line (Reese's EN), the worker's answer in two lines (0.48858ms)
+✔ the polished one-line texts cover the locked harbour and the lost quest fight note in TH and EN (33.78269ms)
+✔ the old scenes have English: cyber-duel (TH names Archon-Zero now), ending-capture, ending (2 pages), and no Thai leaks into their English (0.905963ms)
+✔ SIGNAL_STORIES: all nine scenes have English (title + every page), the Thai is untouched, Reese's two "shall not pass" lines are rewritten, "terms" for วาระ (1.01846ms)
+✔ the four lords' thank-you pages and Archon-Zero's fall carry Rae's titles (TH + EN) (0.376681ms)
+✔ Cerberus lines (Rae) and Yama's hypnosis line "ผม...ครับ" are in the frontier scenes (0.431969ms)
+✔ every scene of T4-T8 (zone 2 boss + harbour, zone 3, zone 4, the return, the finale) has English and not one Thai letter in it (2.001971ms)
+✔ each boss arrival has an English line for every Thai line, including Severin’s original translation (2.354504ms)
+(node:91373) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ A2 th: shared seats, two minutes on arrival, no drift and save/reload (270.449978ms)
+✔ A2 asia: shared seats, two minutes on arrival, no drift and save/reload (1665.474306ms)
+✔ A2 west: shared seats, two minutes on arrival, no drift and save/reload (965.669591ms)
+✔ A2 cyberhell: shared seats, two minutes on arrival, no drift and save/reload (835.007166ms)
+✔ A2 worker rest cancellation releases cushion; legacy boolean orders and old Guard duration migrate (50.894149ms)
+✔ A2 every regional seated identity and worker rest sprite exists; cushions stay off Yama seat (1.050216ms)
+✔ tea room entry survives real JSON snapshot/restore for Guard and worker before rest begins (42.605519ms)
+✔ an oversized town bitmap draws the visible source region at the original camera scale (3.824659ms)
+✔ terrain detail resamples once per device size, stays within the hard budget and avoids full-world zoom canvases (3.508264ms)
+✔ terrain detail: the working set (tiles drawn in the last 1.5 s) is kept above the soft budget; cold tiles are trimmed; the hard budget falls back to the source image (1.285086ms)
+✔ CLOUDS-MIX: the mix is the default; ?clouds=shader / ?clouds=codex are the two ways back; nothing is drawn in shader mode (3.43826ms)
+✔ A/B weight follows the Codex recipe (0 at 0 s, 1 at 12 s, 0 at 24 s) and the drift is a 48 s sine of amplitude [1.5, 0.3] (0.479889ms)
+✔ the 20 chunks tile the 3840 x 2560 world exactly and every file of both variants ships (2.374608ms)
+✔ the 8 puffs: files ship, and the numbers match clouds.json (size, origin, drift, opacity) (2.162128ms)
+✔ a puff drifts slowly there and back: starts at its origin, never faster than Codex's speed, never farther than ~25 units away (9.392139ms)
+✔ the puff clip: mask-q.png + mask-q.json ship and cover the world strip that holds Codex's clouds (0.623796ms)
+✔ paintCodexClouds / codexCloudsState: wait for chunks that are not decoded, paint nothing then, ask for BOTH variants (no Image in node = never "ready") (1.085319ms)
+✔ wiring: scene.js draws the direct layer BEFORE the fluid layer in mix mode and the puffs AFTER; the shader pieces of the cloud group take the A/B paint (4.001953ms)
+✔ the default game never recolours the layers: no filter / tint / colour operation in the module (1.034632ms)
+✔ clouds-bounds.json: only the boxes that hold cloud are drawn (5 of 20 chunks), every box lies inside its chunk and inside the cloud-mask strip (1.587766ms)
+(node:91409) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ LT2: lamps follow layout feet, use the painted flame height and pulse independently (4.517368ms)
+✔ LT2: only completed fixtures emit, including the canteen slot, both gates and ice (8.888125ms)
+✔ LT2: even the outer rolling puff bounds miss the projected walk floor (45.7372ms)
+✔ LT2: projected shadow points away from the nearest base, shortens at ties (0.594142ms)
+✔ LT2: reduced motion freezes all layers, graphics mode thins fog, GPU reset rebuilds both surfaces (15.024737ms)
+✔ LT2: versioned aliases resolve to one copy of each changed module (4.550349ms)
+(node:91414) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ new game starts in the large city with city station and NPC anchors (628.047569ms)
+✔ old city save preserves progress and migrates positions only once (20.063314ms)
+✔ travel restores legacy branch geometry and returns to the city without moving other zones (51.890505ms)
+✔ loading an old save in another branch migrates its stored city without relocating the active branch (31.869137ms)
+✔ city routes reach every plot, built doorway, merchant and frontier through walkable ground (1607.093838ms)
+✔ city exploration retains previous-boss gates for zone travel (1.632582ms)
+(node:91428) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Battle keeps the defend hint and does not assign Yama a crew wind-up (9.761984ms)
+✔ Bout 7 uses the same move name in the announcement and skill in both languages (1.593334ms)
+✔ Standing, attacking and flinching enemies face left, including Severin’s mixed sheet (3.264933ms)
+✔ The four featured colosseum bosses use zone-boss scale and C-8 is the tallest (0.771823ms)
+✔ Guan Yu uses a complete mirrored thrust at native aspect with unchanged timing (0.401428ms)
+✔ Small battle canvases retain detail without multiplying large high-DPI overlays (0.257649ms)
+✔ A cached alpha box must not allow a replacement image to be measured before load (1.033448ms)
+✔ Every cauldron keeps feet behind the rim with at least 80% of the figure above it (4.890849ms)
+✔ All four crews stop left of Severin even from beyond him, including the full mirrored thrust (1449.549203ms)
+✔ Only the Cyberhell frontier boss receives the 1.5x battle boost (0.73841ms)
+✔ TV6-P release covers all aliases and the entry script (29.107032ms)
+✔ TV6 soft effect renders every phase without error · hanuman (37.233821ms)
+✔ TV6 soft effect renders every phase without error · kumanthong (19.183931ms)
+✔ TV6 soft effect renders every phase without error · yomathat (15.21964ms)
+✔ TV6 soft effect renders every phase without error · wukong (16.933961ms)
+✔ TV6 soft effect renders every phase without error · liangang (26.497414ms)
+✔ TV6 soft effect renders every phase without error · ryujin (16.515687ms)
+✔ TV6 soft effect renders every phase without error · musashi (14.124143ms)
+✔ TV6 soft effect renders every phase without error · eirlin (10.868656ms)
+✔ TV6 soft effect renders every phase without error · jormungandr (41.921306ms)
+✔ TV6 soft effect renders every phase without error · thor (21.574816ms)
+✔ TV6 soft effect renders every phase without error · lucifer (15.888414ms)
+✔ TV6 soft effect renders every phase without error · lupin (15.299942ms)
+✔ TV6 soft effect renders every phase without error · karmaMirror (12.514988ms)
+✔ TV6 soft effect renders every phase without error · armyCharge (12.306183ms)
+✔ TV6 soft effect renders every phase without error · gatekeeperBlow (19.772486ms)
+✔ TV6 soft effect renders every phase without error · skyDash (13.66671ms)
+✔ TV6 soft effect renders every phase without error · toweringPalm (13.335734ms)
+✔ TV6 soft effect renders every phase without error · greenDragonSweep (13.72839ms)
+✔ TV6 soft effect renders every phase without error · oneCutNoRetreat (9.492006ms)
+✔ TV6 soft effect renders every phase without error · wrathTide (13.652168ms)
+✔ TV6 soft effect renders every phase without error · cliffTail (22.853575ms)
+✔ TV6 soft effect renders every phase without error · simoCharge (8.956522ms)
+✔ TV6 soft effect renders every phase without error · faFuenSlash (8.573124ms)
+✔ TV6 soft effect renders every phase without error · blazeBlade (9.000007ms)
+✔ TV6 soft effect renders every phase without error · noMoreHolding (17.200539ms)
+✔ TV6 soft effect renders every phase without error · ledgerTide (13.223946ms)
+✔ TV6 soft effect renders every phase without error · palmFromThrone (11.626866ms)
+✔ TV6 soft effect renders every phase without error · featherGale (13.868523ms)
+✔ TV6 soft effect renders every phase without error · thornStorm (13.542584ms)
+✔ TV6 soft effect renders every phase without error · shackleBreaker (14.239112ms)
+✔ TV6 soft effect renders every phase without error · hairClones (11.000146ms)
+✔ TV6 soft effect renders every phase without error · eightFang (10.887972ms)
+✔ TV6 soft effect renders every phase without error · eightTailSweep (96.12237ms)
+✔ TV6 soft effect renders every phase without error · serpentDeluge (12.998487ms)
+✔ TV6 soft effect renders every phase without error · staffSweep (35.367931ms)
+✔ TV6 soft effect renders every phase without error · gateSmash (18.853422ms)
+✔ TV6 soft effect renders every phase without error · sealedWeight (26.31226ms)
+✔ TV6 soft effect renders every phase without error · lastLink (25.967208ms)
+✔ TV6 soft effect renders every phase without error · sealPress (9.469545ms)
+✔ TV6 soft effect renders every phase without error · lateVerdict (14.430408ms)
+✔ TV6 soft effect renders every phase without error · spearRain (13.592749ms)
+✔ TV6 soft effect renders every phase without error · chosenSpear (10.213257ms)
+✔ TV6 soft effect renders every phase without error · threeShadows (20.865684ms)
+✔ TV6 soft effect renders every phase without error · silverTongue (31.351224ms)
+✔ TV6 soft effect renders every phase without error · batStorm (14.323268ms)
+✔ TV6 soft effect renders every phase without error · sipOfNight (21.234583ms)
+✔ TV6 soft effect renders every phase without error · triHowl (9.836071ms)
+✔ TV6 soft effect renders every phase without error · triBite (13.243757ms)
+✔ TV6 soft effect renders every phase without error · tailTide (29.156439ms)
+✔ TV6 soft effect renders every phase without error · worldCoil (43.592036ms)
+✔ TV6 soft effect renders every phase without error · blueFlameClose (19.300469ms)
+✔ TV6 soft effect renders every phase without error · overdueSeal (11.661384ms)
+✔ TV6 soft effect renders every phase without error · lanternNight (30.520872ms)
+✔ TV6 soft effect renders every phase without error · shortVerdict (9.317399ms)
+✔ TV6 soft effect renders every phase without error · scanBeam (10.840733ms)
+✔ TV6 soft effect renders every phase without error · lockOn (8.924941ms)
+✔ TV6 soft effect renders every phase without error · gateRush (10.942163ms)
+✔ TV6 soft effect renders every phase without error · bellyHatch (12.966594ms)
+✔ TV6 soft effect renders every phase without error · phishingFlood (27.564261ms)
+✔ TV6 soft effect renders every phase without error · deleteRow (8.109167ms)
+✔ TV6 soft effect renders every phase without error · revokeBolt (22.468893ms)
+✔ TV6 soft effect renders every phase without error · restoreBackup (24.629072ms)
+✔ TV6 soft effect renders every phase without error · logSweep (10.902093ms)
+✔ TV6 soft effect renders every phase without error · systemRuling (10.01357ms)
+✔ TV6 soft effect renders every phase without error · voiceLikeLove (9.32826ms)
+✔ TV6 soft effect renders every phase without error · stealBeat (11.138478ms)
+✔ TV6 soft effect renders every phase without error · colMove1 (8.584333ms)
+✔ TV6 soft effect renders every phase without error · colMove2 (9.725583ms)
+✔ TV6 soft effect renders every phase without error · colMove3 (16.392012ms)
+✔ TV6 soft effect renders every phase without error · colMove4 (14.82967ms)
+✔ TV6 soft effect renders every phase without error · colMove5 (13.809125ms)
+✔ TV6 soft effect renders every phase without error · colMove6 (9.138032ms)
+✔ TV6 soft effect renders every phase without error · colMove7 (10.158256ms)
+✔ TV6 soft effect renders every phase without error · colMove8 (10.435528ms)
+✔ TV6 soft effect renders every phase without error · colMove9 (13.325761ms)
+✔ TV6 soft effect renders every phase without error · colMove10 (15.488468ms)
+✔ TV6 soft effect renders every phase without error · copperInferno (12.831625ms)
+✔ TV6 soft effect renders every phase without error · laborJudgment (10.740679ms)
+✔ TV6 soft effect renders every phase without error · shadowCleaver (18.780146ms)
+✔ TV6 soft effect renders every phase without error · karmaFracture (10.065487ms)
+✔ TV6 soft effect renders every phase without error · teamJudgment (8.528254ms)
+✔ TV6 impact stamps soft textures at the hit frame (not hard strokes) (0.473624ms)
+✔ TV6 reduced motion draws far fewer layers than full effects (0.33847ms)
+✔ TV6 fx-soft helpers are deterministic and bounded (1.031749ms)
+✔ TV6 cache id is shared by the edited modules (4.299649ms)
+✔ TW1n: returning browsers load the updated worker module and only the v2 Thai side atlas (5.454913ms)
+✔ TW1m: four zone-local lossless atlases with 24 padded right-facing frames each fit 5 MB (47.248917ms)
+✔ TW1m: distance, render scale, wrap, stop, mirror and side to vertical transitions (62.953615ms)
+✔ TW1m: pending atlas uses original side rows and leaves unrelated cargo alone (10.959457ms)
+✔ TW1m: offline atlas uses original side rows and leaves unrelated cargo alone (9.293321ms)
+(node:91464) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ TZ2a first restore loads Asia and repairs feet before sprite images arrive (150.912845ms)
+✔ TZ2a foundations change on completion, fire keeps them, removal opens them (98.128679ms)
+✔ TZ2a four-unit clearance and connected routes, built=false (837.989561ms)
+✔ TZ2a four-unit clearance and connected routes, built=true (787.242363ms)
+✔ TZ2a four-unit depth along every facade, cut and cliff face (174.924664ms)
+(node:91528) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ TZ3b both wings, stairs, bridge crossings and Eirlin / empty (708.988752ms)
+✔ TZ3b both wings, stairs, bridge crossings and Eirlin / scaffold (584.133966ms)
+✔ TZ3b both wings, stairs, bridge crossings and Eirlin / built (518.896239ms)
+✔ TZ3b both wings, stairs, bridge crossings and Eirlin / burned (558.752737ms)
+✔ TZ3b plot closures and depth use both sides of sawan and all six wing bases (59.093137ms)
+✔ TZ3b the bitset preserves every baked interval, including fractional positions at its ends (7.921717ms)
+✔ TZ3b near and far iron rails sort separately, and feet stay off seats, ice and cliff faces (122.954669ms)
+✔ TZ3b a saved position on a bridge tower recovers to the nearest valid foot cell (79.147861ms)
+(node:91612) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ ประตูสวรรค์ ดงต้นงิ้ว หอส่องกรรม ถูกขยายและกรอบคลิกใหญ่ตามภาพ (28A ข้อ 1) (2.548248ms)
+✔ E1 supersedes 28A: tea mirrors in west (since FB-UI 10 Nov also zone 1, since N3b 4 Dec also zone 2) (104.445925ms)
+✔ โซนบูรพาไม่มีคำโปรยประเทศ โซนอื่นยังมี (28A ข้อ 7) (652.098276ms)
+✔ ชนะศึกปีศาจฝ่าชายแดนแล้วไปแผนที่ชายแดน; แพ้/ศึกอื่นไม่ไป (28A ข้อ 5) (45.408171ms)
+✔ ภาพ cutscene ท่าไม้ตายบอส/เทวดาอยู่ใน img/ ที่ commit จริง ทุกโซน (28A ข้อ 6) (70.383149ms)
+✔ readBuildId: stamped id is used, placeholder / missing meta means "dev, check off" (3.095824ms)
+✔ fetchLatestBuild asks version.json?t=<now> without the HTTP cache and returns the build id (0.868241ms)
+✔ fetchLatestBuild is silent on every failure: offline, 404, bad JSON, wrong shape, no fetch (102.29121ms)
+✔ watch: same build stays quiet, a different build latches stale once and stops asking (2.181204ms)
+✔ watch: failed checks never flip to stale and never throw (0.543383ms)
+✔ watch: unstamped build (current = null) is disabled and never fetches (0.294894ms)
+✔ watch: overlapping checks share one request; a broken-image re-check is spaced out by minGapMs (0.544673ms)
+✔ timing constants match the brief: every 10 minutes (0.23533ms)
+✔ stamp-build writes the id into index.html and version.json (what the Pages workflow runs on _site/) (9.627945ms)
+✔ repo index.html carries the placeholder (dev = off), loads the module last, and ships the banner + icon styles (1.060383ms)
+✔ Pages workflow stamps the staged _site only, version.json is generated not committed (2.100954ms)
+✔ texts: both languages say what the brief says (0.283839ms)
+✔ preview flag: only ?update=preview turns it on, nothing else (no other value, no hash, no storage) (0.346504ms)
+✔ preview on a stamped build whose version matches: banner on Home, icon in play, no latch, no reload on tap (2.60986ms)
+✔ preview also works on an unstamped dev build (nothing to compare, but the strip draws) (0.502542ms)
+✔ no flag = unchanged behaviour: matching build shows nothing, unstamped dev mounts nothing, a real newer build still shows and reloads (1.720576ms)
+✔ VO6: men and giants have four shouts of each kind per language, and they play (778.496912ms)
+✔ VO6: every teammate and helper shouts with the right body (1.203925ms)
+✔ VO6: speaking bosses shout; beasts, robots and small demons still growl (2.029523ms)
+✔ VO7: the young ones shout with Yama's takes in the language of the game (1.90259ms)
+✔ VO7: a colleague under the spell keeps his own voice (0.610208ms)
+✔ west-hit: ท่าโดนตี (cry) หันขวาทุกชุด รวมชุดปัจฉิม — cry ทุกชุดวาดหันซ้าย ต้องถูกพลิก (ไม่ใช่ face-native) (3.253474ms)
+✔ west-hit: ท่ายืนและท่า atk/rage หันขวาทุกชุด (ท่ายืน+ท่าฟาด มี/ไม่มี .atk ตามที่ ui.js ใช้จริง) (0.637084ms)
+✔ west-hit: สกิลที่ยังไม่มีท่า atk ของชุดนั้น (ถอยไปโชว์ท่ายืน) ห้ามได้ .atk — ไม่งั้นโซน 4 หันซ้าย (0.419721ms)
+✔ west-hit: arena() — ท่าโดนตีไม่เคยได้ .atk และส่ง standing ให้ figYouAtkClass · CSS ยังผูก .atk กับการยกเลิกพลิกเท่านั้น (27.344543ms)
+(node:91689) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ th: both regional gatherers physically collect and sell distinct materials with real wages (210.333749ms)
+✔ th: ferry, worker court delivery, keeper handoff, prison and heaven form one exact-once lifecycle (664.145936ms)
+✔ th: workers finish construction independently, Taan inspects repairs; jobs remain exclusive (417.499178ms)
+✔ th: save/restore keeps inbound dock availability and the regional worker roster without duplicating delivery (130.721545ms)
+✔ asia: both regional gatherers physically collect and sell distinct materials with real wages (1742.159584ms)
+✔ asia: ferry, worker court delivery, keeper handoff, prison and heaven form one exact-once lifecycle (81017.398209ms)
+✔ asia: workers finish construction independently, Taan inspects repairs; jobs remain exclusive (20495.005142ms)
+✔ asia: save/restore keeps inbound dock availability and the regional worker roster without duplicating delivery (1186.339088ms)
+✔ west: both regional gatherers physically collect and sell distinct materials with real wages (575.785377ms)
+✔ west: ferry, worker court delivery, keeper handoff, prison and heaven form one exact-once lifecycle (32427.034078ms)
+✔ west: workers finish construction independently, Taan inspects repairs; jobs remain exclusive (10637.396476ms)
+✔ west: save/restore keeps inbound dock availability and the regional worker roster without duplicating delivery (650.811274ms)
+✔ cyberhell: both regional gatherers physically collect and sell distinct materials with real wages (479.850589ms)
+✔ cyberhell: ferry, worker court delivery, keeper handoff, prison and heaven form one exact-once lifecycle (30894.972964ms)
+✔ cyberhell: workers finish construction independently, Taan inspects repairs; jobs remain exclusive (8441.615141ms)
+✔ cyberhell: save/restore keeps inbound dock availability and the regional worker roster without duplicating delivery (543.660545ms)
+✔ all outfits use eight walk frames with the old stride and an unchanged feet origin (5.665722ms)
+✔ stopped hero uses the original blink timing and drawing origin (0.420485ms)
+✔ combat selects idle and hurt poses with their existing timings; the packed files replace old preloads (1.019135ms)
+✔ all tea rigs retain their seated and bed anchors, and settle after the hop and wake (0.971569ms)
+(node:92817) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ layout: 39 Codex pieces (+ FX2 placements), painted sheets and alpha masks exist, sizes agree with the layout, fog-bank is not shipped (503.880075ms)
+✔ frames: a linear cross-fade of two DRAWN frames, seamless over the batch seams (4->5) and the loop (8->1) (10.092655ms)
+✔ geometry helpers: piece rectangles in world units, drifting puffs wrap inside their region, detail levels (1.283402ms)
+✔ wiring: zone 1 owns the layer, the old flow and old cloud banks step aside, the old water/lava layer is not used on top of it (1.539572ms)
+✔ draw: only visible pieces, clipped by their alpha mask, blended with the layout blend/opacity, frozen while paused, silent when off (76.697327ms)
+✔ only pieces near the camera are fetched (19.299818ms)
+✔ cloud shadows: strength stays .32, shape comes from real clouds, coverage is higher, other zones keep their values (170.908149ms)
+✔ cloud shadows draw through real textures once loaded, never above the .32 peak, and fall back to the old blobs when they cannot load (13.719134ms)
+✔ canteen: the new picture is cleaned, cropped, and the foundation is the bottom edge (199.321165ms)
+✔ ground swap: v7r (2x redraw of v5, served as 1024 px tiles) is one switch in zone-skin.js and the loader still copes with 2048 px chunks (1.232718ms)
+(node:92836) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ FX4: every kept fall mask lies on painted water / lava (<= 6% of it on stone), pieces without a real fall are off with a reason (2.052384ms)
+✔ FX4: off pieces are never planned, loaded or drawn; the plan keeps every other piece (0.585827ms)
+✔ FX4: shore streak bands (bank-foam-*-edge) hold <= 8% of their pixels away from painted water - none on the rocks beside the falls (0.188494ms)
+✔ FX4: no lava bubble / steam / embers on the lava falls; the flat lava keeps its own (0.49356ms)
+✔ FX4: the owner-approved shore crests, the canteen and the FX3 loader are untouched (0.451982ms)
+(node:92844) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Z4-TOWN-A: all destinations reachable with initial buildings (2642.893524ms)
+✔ Z4-TOWN-A: all destinations reachable with all buildings (520.025784ms)
+✔ Z4-TOWN-A: owner mask source authenticated and no dilation/disconnected islands (0.92707ms)
+✔ Z4-TOWN-A: v2 old save repaired on restore and remains stable after reload (79.359897ms)
+✔ Z4-TOWN-A: v3 old save repaired on restore and remains stable after reload (71.25769ms)
+✔ Z4-TOWN-A: v4 old save repaired on restore and remains stable after reload (59.316793ms)
+✔ Z4-TOWN-A: inactive parked save and retry snapshot use zone 4 geometry while another town is open (4.665055ms)
+✔ Z4-TOWN-A: fresh v3 save keeps its legal location and army staging across reload (38.685537ms)
+✔ Z4-TOWN-A: v3 save with an invalid position is repaired before the first world step (184.855343ms)
+✔ Z4-TOWN-A: FOOD-A kitchen remains a plot until constructed, then uses the reserved court door (20.015976ms)
+✔ Z4-TOWN-A: interrupted merchant arrival discards its old route and walks only on the new floor (220.065771ms)
+(node:92912) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ ZG2 loads only on entry with blockout=1, shares the versioned module and preserves other courts (24.164132ms)
+✔ ZG2 all four-unit foot rectangles clear solid edges and interiors, one four-connected native floor (161.868232ms)
+✔ ZG2 atlas stays within the mesh projection, transparent openings, depth on both sides of every strip (174.150934ms)
+✔ ZG2 gates, side exit, challenge, guide, boss, random spawns and both invasions (337.003363ms)
+✔ ZG2 nearest recovery, dynamic blockers, silhouette fade and lamp falloff (87.854188ms)
+(node:92917) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ T7/2 wave 4 = the fixed team under the spell (Poena + Noir + Nira + Cerberus), Van Helsing fights on; the chosen helpers stand aside and return before Valdric (572.900426ms)
+✔ mirror reflection follows angle and charges only with unlocked mirror, room, correct aim and cooldown (20.099628ms)
+✔ HP increases during sleep without a blackout; western standing art faces right (0.53359ms)
+✔ ready queue identifies only missing assets, including after a failed download (0.637752ms)
+ℹ tests 990
+ℹ suites 0
+ℹ pass 989
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 404276.544295
+
+✖ failing tests:
+
+test at tests/iz2a-rooms.test.mjs:86:3
+✖ IZ2b canteen matches only the preview and its own painting (40.594626ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + {
+  +   clear: [Function: clear],
+  +   fades: {
+  +     'img/rooms-wide/asia-canteen-posts-v1.webp': {
+  +       rows: '{"318":[[],[165,169]],"319":[[],[164,170]],"320":[[],[163,171]],"321":[[],[162,172]],"322":[[165,169],[161,172]],"323":[[164,170],[161,173]],"324":[[163,171],[160,174]],"325":[[162,172],[160,174]],"393":[[858,859],[857,859]],"394":[[859,860],[857,860]],"395":[[859,861],[857,861]],"396":[[859,862],[858,862]],"397":[[860,863],[858,863]],"398":[[860,863],[858,863]],"399":[[861,864],[859,864]],"400":[[861,865],[859,865]],"401":[[862,866],[859,866]],"402":[[862,866],[860,866]],"403":[[863,867],[860,867]],"404":[[863,868],[861,868]],"405":[[],[862,869]],"406":[[],[862,869]],"407":[[],[863,870]],"408":[[],[863,868]],"418":[[],[336,340]],"419":[[],[334,341]],"420":[[],[333,343]],"421":[[],[333,343]],"422":[[336,340],[332,344]],"423":[[334,342],[332,344]],"424":[[333,343],[331,345]],"425":[[333,343],[331,345]],"527":[[],[525,529]],"528":[[],[523,530]],"529":[[],[522,531]],"530":[[],[521,533]],"531":[[524,529],[520,533]],"532":[[523,530],[520,534]],"533":[[522,532],[519,534]],"534":[[521,533],[519,535]]}',
+  +       tree: false
+  +     }
+  +   },
+  +   front: 'img/rooms-wide/asia-canteen-front-v1.webp',
+  +   frontDepth: null,
+  +   height: 535,
+  +   heroDepth: [Function: heroDepth],
+  +   inside: [Function: inside],
+  +   key: 'canteen',
+  +   layerDepth: [Function: layerDepth],
+  +   layerRows: {
+  +     'img/rooms-wide/asia-canteen-cask-v1.webp': [
+  +       295,
+  +       332,
+  +       829,
+  +       861
+  +     ],
+  +     'img/rooms-wide/asia-canteen-column-v1.webp': [
+  +       192,
+  +       369,
+  +       880,
+  +       931
+  +     ],
+  +     'img/rooms-wide/asia-canteen-counter-v1.webp': [
+  +       176,
+  +       358,
+  +       394,
+  +       793
+  +     ],
+  +     'img/rooms-wide/asia-canteen-front-v1.webp': [
+  +       254,
+  +       576,
+  +       44,
+  +       814
+  +     ],
+  +     'img/rooms-wide/asia-canteen-kitchen-v1.webp': [
+  +       175,
+  +       233,
+  +       572,
+  +       652
+  +     ],
+  +     'img/rooms-wide/asia-canteen-posts-v1.webp': [
+  +       222,
+  +       576,
+  +       22,
+  +       905
+  +     ],
+  +     'img/rooms-wide/asia-canteen-prep-v1.webp': [
+  +       239,
+  +       310,
+  +       772,
+  +       888
+  +     ]
+  +   },
+  +   layers: [
+  +     {
+  +       src: 'img/rooms-wide/asia-canteen-kitchen-v1.webp',
+  +       y: 0.394392523364486
+  +     },
+  +     {
+  +       src: 'img/rooms-wide/asia-canteen-counter-v1.webp',
+  +       y: 0.6224299065420561
+  +     },
+  +     {
+  +       src: 'img/rooms-wide/asia-canteen-prep-v1.webp',
+  +       y: 0.5551401869158878
+  +     },
+  +     {
+  +       src: 'img/rooms-wide/asia-canteen-column-v1.webp',
+  +       y: 0.6467289719626168
+  +     },
+  +     {
+  +       src: 'img/rooms-wide/asia-canteen-cask-v1.webp',
+  +       y: 0.5794392523364486
+  +     },
+  +     {
+  +       src: 'img/rooms-wide/asia-canteen-posts-v1.webp',
+  +       y: 1.074766355140187
+  +     }
+  +   ],
+  +   lit: true,
+  +   route: [Function: route],
+  +   rows: [
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [],
+  +     [
+  +       325,
+  +       379
+  +     ],
+  +     [
+  +       325,
+  +       379
+  +     ],
+  +     [
+  +       325,
+  +       379
+  +     ],
+  +     [
+  +       325,
+  +       379
+  +     ],
+  +     [
+  +       325,
+  +       379
+  +     ],
+  +     [
+  +       325,
+  +       379
+  +     ],
+  +     [
+  +       325,
+  +       379
+  +     ],
+  +     [
+  +       325,
+  +       379
+  +     ],
+  +     [
+  +       325,
+  +       379
+  +     ],
+  +     [
+  +       325,
+  +       379
+  +     ],
+  +     [
+  +       325,
+  +       379
+  +     ],
+  +     [
+  +       325,
+  +       379
+  +     ],
+  +     [
+  +       325,
+  +       379
+  +     ],
+  +     [
+  +       276,
+  +       288,
+  +       325,
+  +       379
+  +     ],
+  +     [
+  +       272,
+  +       288,
+  +       325,
+  +       379
+  +     ],
+  +     [
+  +       269,
+  +       379
+  +     ],
+  +     [
+  +       266,
+  +       379
+  +     ],
+  +     [
+  +       262,
+  +       379
+  +     ],
+  +     [
+  +       259,
+  +       379
+  +     ],
+  +     [
+  +       256,
+  +       379
+  +     ],
+  +     [
+  +       252,
+  +       379
+  +     ],
+  +     [
+  +       249,
+  +       379
+  +     ],
+  +     [
+  +       245,
+  +       379
+  +     ],
+  +     [
+  +       242,
+  +       379
+  +     ],
+  +     [
+  +       239,
+  +       379
+  +     ],
+  +     [
+  +       235,
+  +       379
+  +     ],
+  +     [
+  +       232,
+  +       379
+  +     ],
+  +     [
+  +       229,
+  +       379
+  +     ],
+  +     [
+  +       225,
+  +       379
+  +     ],
+  +     [
+  +       222,
+  +       383
+  +     ],
+  +     [
+  +       219,
+  +       387
+  +     ],
+  +     [
+  +       215,
+  +       391
+  +     ],
+  +     [
+  +       212,
+  +       394
+  +     ],
+  +     [
+  +       209,
+  +       398
+  +     ],
+  +     [
+  +       205,
+  +       402
+  +     ],
+  +     [
+  +       202,
+  +       406
+  +     ],
+  +     [
+  +       199,
+  +       410
+  +     ],
+  +     [
+  +       195,
+  +       414
+  +     ],
+  +     [
+  +       192,
+  +       417
+  +     ],
+  +     [
+  +       189,
+  +       421
+  +     ],
+  +     [
+  +       185,
+  +       425
+  +     ],
+  +     [
+  +       182,
+  +       428
+  +     ],
+  +     [
+  +       178,
+  +       432
+  +     ],
+  +     [
+  +       175,
+  +       435
+  +     ],
+  +     [
+  +       172,
+  +       438
+  +     ],
+  +     [
+  +       168,
+  +       442
+  +     ],
+  +     [
+  +       165,
+  +       445
+  +     ],
+  +     [
+  +       162,
+  +       448
+  +     ],
+  +     [
+  +       158,
+  +       451
+  +     ],
+  +     [
+  +       155,
+  +       455
+  +     ],
+  +     [
+  +       152,
+  +       458
+  +     ],
+  +     [
+  +       148,
+  +       461
+  +     ],
+  +     [
+  +       145,
+  +       465
+  +     ],
+  +     [
+  +       141,
+  +       468
+  +     ],
+  +     [
+  +       137,
+  +       471
+  +     ],
+  +     [
+  +       133,
+  +       475
+  +     ],
+  +     [
+  +       129,
+  +       478
+  +     ],
+  +     [
+  +       125,
+  +       481
+  +     ],
+  +     [
+  +       121,
+  +       484
+  +     ],
+  +     [
+  +       116,
+  +       488
+  +     ],
+  +     [
+  +       112,
+  +       491
+  +     ],
+  +     [
+  +       108,
+  +       494
+  +     ],
+  +     [
+  +       104,
+  +       498
+  +     ],
+  +     [
+  +       100,
+  +       501
+  +     ],
+  +     [
+  +       96,
+  +       504
+  +     ],
+  +     [
+  +       92,
+  +       508
+  +     ],
+  +     [
+  +       88,
+  +       511
+  +     ],
+  +     [
+  +       84,
+  +       514
+  +     ],
+  +     [
+  +       80,
+  +       517
+  +     ],
+  +     [
+  +       76,
+  +       521
+  +     ],
+  +     [
+  +       72,
+  +       524
+  +     ],
+  +     [
+  +       68,
+  +       527
+  +     ],
+  +     [
+  +       63,
+  +       530
+  +     ],
+  +     [
+  +       59,
+  +       534
+  +     ],
+  +     [
+  +       61,
+  +       537
+  +     ],
+  +     [
+  +       63,
+  +       540
+  +     ],
+  +     [
+  +       64,
+  +       544
+  +     ],
+  +     [
+  +       66,
+  +       547
+  +     ],
+  +     [
+  +       68,
+  +       550,
+  +       777,
+  +       787
+  +     ],
+  +     [
+  +       70,
+  +       553,
+  +       777,
+  +       790
+  +     ],
+  +     [
+  +       71,
+  +       557,
+  +       777,
+  +       793
+  +     ],
+  +     [
+  +       73,
+  +       560,
+  +       777,
+  +       796
+  +     ],
+  +     [
+  +       75,
+  +       563,
+  +       777,
+  +       798
+  +     ],
+  +     [
+  +       77,
+  +       566,
+  +       777,
+  +       801
+  +     ],
+  +     [
+  +       78,
+  +       570,
+  +       777,
+  +       804
+  +     ],
+  +     [
+  +       80,
+  +       573,
+  +       777,
+  +       805
+  +     ],
+  +     [
+  +       82,
+  +       576,
+  +       777,
+  +       805
+  +     ],
+  +     [
+  +       84,
+  +       579,
+  +       777,
+  +       805
+  +     ],
+  +     [
+  +       86,
+  +       582,
+  +       777,
+  +       805
+  +     ],
+  +     [
+  +       87,
+  +       584,
+  +       777,
+  +       805
+  +     ],
+  +     [
+  +       89,
+  +       587,
+  +       777,
+  +       805
+  +     ],
+  +     [
+  +       91,
+  +       590,
+  +       777,
+  +       805
+  +     ],
+  +     [
+  +       93,
+  +       593,
+  +       777,
+  +       805
+  +     ],
+  +     [
+  +       94,
+  +       596,
+  +       777,
+  +       805
+  +     ],
+  +     [
+  +       96,
+  +       599,
+  +       777,
+  +       805
+  +     ],
+  +     [
+  +       98,
+  +       601,
+  +       777,
+  +       805
+  +     ],
+  +     [
+  +       100,
+  +       604,
+  +       777,
+  +       805
+  +     ],
+  +     [
+  +       101,
+  +       607,
+  +       777,
+  +       805
+  +     ],
+  +     [
+  +       103,
+  +       610,
+  +       777,
+  +       805
+  +     ],
+  +     [
+  +       105,
+  +       613,
+  +       777,
+  +       805
+  +     ],
+  +     [
+  +       107,
+  +       616,
+  +       777,
+  +       805
+  +     ],
+  +     [
+  +       108,
+  +       618,
+  +       777,
+  +       805
+  +     ],
+  +     [
+  +       110,
+  +       621,
+  +       777,
+  +       805
+  +     ],
+  +     [
+  +       112,
+  +       624,
+  +       777,
+  +       805
+  +     ],
+  +     [
+  +       114,
+  +       627,
+  +       777,
+  +       805
+  +     ],
+  +     [
+  +       115,
+  +       630,
+  +       777,
+  +       805
+  +     ],
+  +     [
+  +       117,
+  +       633,
+  +       777,
+  +       805
+  +     ],
+  +     [
+  +       119,
+  +       635,
+  +       777,
+  +       805
+  +     ],
+  +     [
+  +       121,
+  +       638,
+  +       777,
+  +       805
+  +     ],
+  +     [
+  +       122,
+  +       641,
+  +       777,
+  +       805
+  +     ],
+  +     [
+  +       124,
+  +       644,
+  +       777,
+  +       805
+  +     ],
+  +     [
+  +       126,
+  +       648,
+  +       777,
+  +       805
+  +     ],
+  +     [
+  +       128,
+  +       652,
+  +       777,
+  +       805
+  +     ],
+  +     [
+  +       129,
+  +       655,
+  +       777,
+  +       805
+  +     ],
+  +     [
+  +       131,
+  +       659,
+  +       777,
+  +       845
+  +     ],
+  +     [
+  +       133,
+  +       663,
+  +       777,
+  +       845
+  +     ],
+  +     [
+  +       135,
+  +       667,
+  +       777,
+  +       845
+  +     ],
+  +     [
+  +       137,
+  +       670,
+  +       777,
+  +       845
+  +     ],
+  +     [
+  +       138,
+  +       674,
+  +       777,
+  +       845
+  +     ],
+  +     [
+  +       140,
+  +       678,
+  +       775,
+  +       845
+  +     ],
+  +     [
+  +       142,
+  +       681,
+  +       773,
+  +       845
+  +     ],
+  +     [
+  +       144,
+  +       684,
+  +       771,
+  +       845
+  +     ],
+  +     [
+  +       145,
+  +       688,
+  +       769,
+  +       845
+  +     ],
+  +     [
+  +       147,
+  +       691,
+  +       768,
+  +       845
+  +     ],
+  +     [
+  +       149,
+  +       694,
+  +       766,
+  +       845
+  +     ],
+  +     [
+  +       151,
+  +       697,
+  +       764,
+  +       845
+  +     ],
+  +     [
+  +       152,
+  +       700,
+  +       762,
+  +       845
+  +     ],
+  +     [
+  +       186,
+  +       703,
+  +       760,
+  +       858
+  +     ],
+  +     [
+  +       186,
+  +       707,
+  +       758,
+  +       858
+  +     ],
+  +     [
+  +       186,
+  +       710,
+  +       756,
+  +       858
+  +     ],
+  +     [
+  +       186,
+  +       713,
+  +       754,
+  +       858
+  +     ],
+  +     [
+  +       186,
+  +       716,
+  +       752,
+  +       858
+  +     ],
+  +     [
+  +       186,
+  +       719,
+  +       751,
+  +       858
+  +     ],
+  +     [
+  +       186,
+  +       722,
+  +       749,
+  +       858
+  +     ],
+  +     [
+  +       186,
+  +       726,
+  +       747,
+  +       858
+  +     ],
+  +     [
+  +       186,
+  +       729,
+  +       745,
+  +       858
+  +     ],
+  +     [
+  +       186,
+  +       732,
+  +       743,
+  +       858
+  +     ],
+  +     [
+  +       186,
+  +       858
+  +     ],
+  +     [
+  +       186,
+  +       858
+  +     ],
+  +     [
+  +       186,
+  +       858
+  +     ],
+  +     [
+  +       186,
+  +       858
+  +     ],
+  +     [
+  +       186,
+  +       858
+  +     ],
+  +     [
+  +       186,
+  +       858
+  +     ],
+  +     [
+  +       186,
+  +       858
+  +     ],
+  +     [
+  +       186,
+  +       858
+  +     ],
+  +     [
+  +       186,
+  +       858
+  +     ],
+  +     [
+  +       187,
+  +       858
+  +     ],
+  +     [
+  +       189,
+  +       858
+  +     ],
+  +     [
+  +       190,
+  +       858
+  +     ],
+  +     [
+  +       192,
+  +       858
+  +     ],
+  +     [
+  +       194,
+  +       882
+  +     ],
+  +     [
+  +       196,
+  +       881
+  +     ],
+  +     [
+  +       197,
+  +       881
+  +     ],
+  +     [
+  +       199,
+  +       846
+  +     ],
+  +     [
+  +       201,
+  +       846
+  +     ],
+  +     [
+  +       202,
+  +       846
+  +     ],
+  +     [
+  +       204,
+  +       846
+  +     ],
+  +     [
+  +       206,
+  +       846
+  +     ],
+  +     [
+  +       207,
+  +       846
+  +     ],
+  +     [
+  +       209,
+  +       846
+  +     ],
+  +     [
+  +       211,
+  +       846
+  +     ],
+  +     [
+  +       212,
+  +       846
+  +     ],
+  +     [
+  +       214,
+  +       846
+  +     ],
+  +     [
+  +       216,
+  +       846
+  +     ],
+  +     [
+  +       217,
+  +       846
+  +     ],
+  +     [
+  +       219,
+  +       846
+  +     ],
+  +     [
+  +       221,
+  +       846
+  +     ],
+  +     [
+  +       223,
+  +       846
+  +     ],
+  +     [
+  +       224,
+  +       846
+  +     ],
+  +     [
+  +       226,
+  +       846
+  +     ],
+  +     [
+  +       228,
+  +       846
+  +     ],
+  +     [
+  +       229,
+  +       846
+  +     ],
+  +     [
+  +       231,
+  +       846
+  +     ],
+  +     [
+  +       233,
+  +       846
+  +     ],
+  +     [
+  +       234,
+  +       846
+  +     ],
+  +     [
+  +       236,
+  +       846
+  +     ],
+  +     [
+  +       238,
+  +       846
+  +     ],
+  +     [
+  +       239,
+  +       846
+  +     ],
+  +     [
+  +       241,
+  +       846
+  +     ],
+  +     [
+  +       243,
+  +       846
+  +     ],
+  +     [
+  +       244,
+  +       846
+  +     ],
+  +     [
+  +       246,
+  +       846
+  +     ],
+  +     [
+  +       248,
+  +       846
+  +     ],
+  +     [
+  +       250,
+  +       846
+  +     ],
+  +     [
+  +       251,
+  +       846
+  +     ],
+  +     [
+  +       253,
+  +       846
+  +     ],
+  +     [
+  +       255,
+  +       846
+  +     ],
+  +     [
+  +       256,
+  +       846
+  +     ],
+  +     [
+  +       258,
+  +       846
+  +     ],
+  +     [
+  +       260,
+  +       846
+  +     ],
+  +     [
+  +       261,
+  +       846
+  +     ],
+  +     [
+  +       263,
+  +       846
+  +     ],
+  +     [
+  +       265,
+  +       846
+  +     ],
+  +     [
+  +       266,
+  +       846
+  +     ],
+  +     [
+  +       268,
+  +       859
+  +     ],
+  +     [
+  +       270,
+  +       860
+  +     ],
+  +     [
+  +       271,
+  +       861
+  +     ],
+  +     [
+  +       273,
+  +       862
+  +     ],
+  +     [
+  +       275,
+  +       863
+  +     ],
+  +     [
+  +       277,
+  +       863
+  +     ],
+  +     [
+  +       278,
+  +       864
+  +     ],
+  +     [
+  +       280,
+  +       865
+  +     ],
+  +     [
+  +       282,
+  +       866
+  +     ],
+  +     [
+  +       283,
+  +       866
+  +     ],
+  +     [
+  +       285,
+  +       867
+  +     ],
+  +     [
+  +       287,
+  +       868
+  +     ],
+  +     [
+  +       288,
+  +       869
+  +     ],
+  +     [
+  +       290,
+  +       869
+  +     ],
+  +     [
+  +       292,
+  +       870
+  +     ],
+  +     [
+  +       293,
+  +       871
+  +     ],
+  +     [
+  +       295,
+  +       871
+  +     ],
+  +     [
+  +       297,
+  +       872
+  +     ],
+  +     [
+  +       298,
+  +       873
+  +     ],
+  +     [
+  +       300,
+  +       873
+  +     ],
+  +     [
+  +       302,
+  +       874
+  +     ],
+  +     [
+  +       304,
+  +       875
+  +     ],
+  +     [
+  +       305,
+  +       875
+  +     ],
+  +     [
+  +       307,
+  +       876
+  +     ],
+  +     [
+  +       309,
+  +       877
+  +     ],
+  +     [
+  +       310,
+  +       878
+  +     ],
+  +     [
+  +       312,
+  +       878
+  +     ],
+  +     [
+  +       314,
+  +       879
+  +     ],
+  +     [
+  +       315,
+  +       880
+  +     ],
+  +     [
+  +       317,
+  +       880
+  +     ],
+  +     [
+  +       319,
+  +       881
+  +     ],
+  +     [
+  +       320,
+  +       882
+  +     ],
+  +     [
+  +       322,
+  +       882
+  +     ],
+  +     [
+  +       357,
+  +       883
+  +     ],
+  +     [
+  +       357,
+  +       884
+  +     ],
+  +     [
+  +       357,
+  +       884
+  +     ],
+  +     [
+  +       357,
+  +       885
+  +     ],
+  +     [
+  +       357,
+  +       886
+  +     ],
+  +     [
+  +       357,
+  +       693,
+  +       732,
+  +       886
+  +     ],
+  +     [
+  +       357,
+  +       693,
+  +       732,
+  +       887
+  +     ],
+  +     [
+  +       357,
+  +       693,
+  +       732,
+  +       888
+  +     ],
+  +     [
+  +       357,
+  +       693,
+  +       732,
+  +       888
+  +     ],
+  +     [
+  +       357,
+  +       693,
+  +       732,
+  +       889
+  +     ],
+  +     [
+  +       357,
+  +       693,
+  +       732,
+  +       890
+  +     ],
+  +     [
+  +       357,
+  +       693,
+  +       732,
+  +       891
+  +     ],
+  +     [
+  +       357,
+  +       693,
+  +       732,
+  +       891
+  +     ],
+  +     [
+  +       357,
+  +       693,
+  +       732,
+  +       892
+  +     ],
+  +     [
+  +       357,
+  +       693,
+  +       732,
+  +       893
+  +     ],
+  +     [
+  +       357,
+  +       693,
+  +       732,
+  +       893
+  +     ],
+  +     [
+  +       357,
+  +       693,
+  +       732,
+  +       894
+  +     ],
+  +     [
+  +       357,
+  +       693,
+  +       732,
+  +       895
+  +     ],
+  +     [
+  +       357,
+  +       693,
+  +       732,
+  +       895
+  +     ],
+  +     [
+  +       357,
+  +       693,
+  +       732,
+  +       896
+  +     ],
+  +     [
+  +       358,
+  +       693,
+  +       732,
+  +       897
+  +     ],
+  +     [
+  +       360,
+  +       693,
+  +       732,
+  +       897
+  +     ],
+  +     [
+  +       361,
+  +       693,
+  +       732,
+  +       898
+  +     ],
+  +     [
+  +       363,
+  +       693,
+  +       732,
+  +       899
+  +     ],
+  +     [
+  +       365,
+  +       693,
+  +       732,
+  +       899
+  +     ],
+  +     [
+  +       367,
+  +       693,
+  +       732,
+  +       900
+  +     ],
+  +     [
+  +       368,
+  +       693,
+  +       732,
+  +       901
+  +     ],
+  +     [
+  +       370,
+  +       693,
+  +       732,
+  +       902
+  +     ],
+  +     [
+  +       372,
+  +       693,
+  +       732,
+  +       902
+  +     ],
+  +     [
+  +       374,
+  +       693,
+  +       732,
+  +       903
+  +     ],
+  +     [
+  +       375,
+  +       692,
+  +       732,
+  +       904
+  +     ],
+  +     [
+  +       377,
+  +       690,
+  +       732,
+  +       904
+  +     ],
+  +     [
+  +       379,
+  +       688,
+  +       732,
+  +       905
+  +     ],
+  +     [
+  +       381,
+  +       686,
+  +       732,
+  +       906
+  +     ],
+  +     [
+  +       382,
+  +       684,
+  +       732,
+  +       906
+  +     ],
+  +     [
+  +       384,
+  +       682,
+  +       732,
+  +       907
+  +     ],
+  +     [
+  +       386,
+  +       680,
+  +       732,
+  +       908
+  +     ],
+  +     [
+  +       387,
+  +       678,
+  +       732,
+  +       908
+  +     ],
+  +     [
+  +       389,
+  +       676,
+  +       732,
+  +       909
+  +     ],
+  +     [
+  +       391,
+  +       675,
+  +       732,
+  +       910
+  +     ],
+  +     [
+  +       393,
+  +       673,
+  +       732,
+  +       910
+  +     ],
+  +     [
+  +       394,
+  +       671,
+  +       733,
+  +       911
+  +     ],
+  +     [
+  +       396,
+  +       669,
+  +       734,
+  +       912
+  +     ],
+  +     [
+  +       398,
+  +       667,
+  +       735,
+  +       913
+  +     ],
+  +     [
+  +       400,
+  +       665,
+  +       736,
+  +       913
+  +     ],
+  +     [
+  +       401,
+  +       663,
+  +       737,
+  +       914
+  +     ],
+  +     [
+  +       403,
+  +       661,
+  +       737,
+  +       915
+  +     ],
+  +     [
+  +       405,
+  +       660,
+  +       738,
+  +       915
+  +     ],
+  +     [
+  +       407,
+  +       658,
+  +       739,
+  +       916
+  +     ],
+  +     [
+  +       408,
+  +       656,
+  +       740,
+  +       917
+  +     ],
+  +     [
+  +       410,
+  +       654,
+  +       741,
+  +       917
+  +     ],
+  +     [
+  +       412,
+  +       652,
+  +       742,
+  +       918
+  +     ],
+  +     [
+  +       414,
+  +       650,
+  +       743,
+  +       919
+  +     ],
+  +     [
+  +       415,
+  +       648,
+  +       744,
+  +       919
+  +     ],
+  +     [
+  +       417,
+  +       646,
+  +       745,
+  +       920
+  +     ],
+  +     [
+  +       419,
+  +       644,
+  +       746,
+  +       921
+  +     ],
+  +     [
+  +       420,
+  +       643,
+  +       747,
+  +       921
+  +     ],
+  +     [
+  +       422,
+  +       641,
+  +       748,
+  +       922
+  +     ],
+  +     [
+  +       424,
+  +       639,
+  +       748,
+  +       923
+  +     ],
+  +     [
+  +       426,
+  +       637,
+  +       749,
+  +       924
+  +     ],
+  +     [
+  +       427,
+  +       635,
+  +       750,
+  +       924
+  +     ],
+  +     [
+  +       429,
+  +       633,
+  +       751,
+  +       925
+  +     ],
+  +     [
+  +       431,
+  +       631,
+  +       752,
+  +       926
+  +     ],
+  +     [
+  +       433,
+  +       629,
+  +       753,
+  +       926
+  +     ],
+  +     [
+  +       434,
+  +       627,
+  +       754,
+  +       927
+  +     ],
+  +     [
+  +       436,
+  +       626,
+  +       755,
+  +       928
+  +     ],
+  +     [
+  +       438,
+  +       624,
+  +       756,
+  +       928
+  +     ],
+  +     [
+  +       440,
+  +       622,
+  +       757,
+  +       929
+  +     ],
+  +     [
+  +       441,
+  +       620,
+  +       758,
+  +       930
+  +     ],
+  +     [
+  +       443,
+  +       618,
+  +       758,
+  +       930
+  +     ],
+  +     [
+  +       445,
+  +       616,
+  +       759,
+  +       931
+  +     ],
+  +     [
+  +       447,
+  +       614,
+  +       760,
+  +       932
+  +     ],
+  +     [
+  +       448,
+  +       612,
+  +       761,
+  +       932
+  +     ],
+  +     [
+  +       450,
+  +       611,
+  +       762,
+  +       933
+  +     ],
+  +     [
+  +       452,
+  +       609,
+  +       763,
+  +       934
+  +     ],
+  +     [
+  +       454,
+  +       607,
+  +       764,
+  +       934
+  +     ],
+  +     [
+  +       455,
+  +       605,
+  +       765,
+  +       935
+  +     ],
+  +     [
+  +       457,
+  +       603,
+  +       766,
+  +       936
+  +     ],
+  +     [
+  +       459,
+  +       601,
+  +       767,
+  +       937
+  +     ],
+  +     [
+  +       460,
+  +       599,
+  +       768,
+  +       937
+  +     ],
+  +     [
+  +       462,
+  +       597,
+  +       769,
+  +       938
+  +     ],
+  +     [
+  +       464,
+  +       595,
+  +       769,
+  +       939
+  +     ],
+  +     [
+  +       466,
+  +       594,
+  +       770,
+  +       939
+  +     ],
+  +     [
+  +       467,
+  +       592,
+  +       771,
+  +       940
+  +     ],
+  +     [
+  +       469,
+  +       590,
+  +       772,
+  +       941
+  +     ],
+  +     [
+  +       471,
+  +       588,
+  +       773,
+  +       941
+  +     ],
+  +     [
+  +       473,
+  +       586,
+  +       774,
+  +       942
+  +     ],
+  +     [
+  +       474,
+  +       584,
+  +       819,
+  +       943
+  +     ],
+  +     [
+  +       476,
+  +       582,
+  +       819,
+  +       943
+  +     ],
+  +     [
+  +       478,
+  +       580,
+  +       819,
+  +       944
+  +     ],
+  +     [
+  +       480,
+  +       578,
+  +       819,
+  +       945
+  +     ],
+  +     [
+  +       481,
+  +       577,
+  +       819,
+  +       945
+  +     ],
+  +     [
+  +       483,
+  +       575,
+  +       819,
+  +       946
+  +     ],
+  +     [
+  +       485,
+  +       573,
+  +       819,
+  +       947
+  +     ],
+  +     [
+  +       487,
+  +       571,
+  +       819,
+  +       948
+  +     ],
+  +     [
+  +       488,
+  +       569,
+  +       819,
+  +       948
+  +     ],
+  +     [
+  +       490,
+  +       567,
+  +       819,
+  +       949
+  +     ],
+  +     [
+  +       492,
+  +       565,
+  +       819,
+  +       950
+  +     ],
+  +     [
+  +       493,
+  +       563,
+  +       819,
+  +       950
+  +     ],
+  +     [
+  +       495,
+  +       561,
+  +       819,
+  +       951
+  +     ],
+  +     [
+  +       497,
+  +       560,
+  +       819,
+  +       952
+  +     ],
+  +     [
+  +       499,
+  +       558,
+  +       819,
+  +       952
+  +     ],
+  +     [
+  +       500,
+  +       556,
+  +       819,
+  +       953
+  +     ],
+  +     [
+  +       502,
+  +       554,
+  +       819,
+  +       954
+  +     ],
+  +     [
+  +       504,
+  +       552,
+  +       819,
+  +       954
+  +     ],
+  +     [
+  +       506,
+  +       550,
+  +       819,
+  +       955
+  +     ],
+  +     [
+  +       507,
+  +       548,
+  +       819,
+  +       956
+  +     ],
+  +     [
+  +       509,
+  +       546,
+  +       819,
+  +       956
+  +     ],
+  +     [
+  +       511,
+  +       545,
+  +       819,
+  +       957
+  +     ]
+  +   ],
+  +   snap: [Function: snap],
+  +   width: 1000,
+  +   zone: 'west'
+  + }
+  - null
+  
+      at TestContext.<anonymous> (file:///Users/agapae/agapae-work/.claude-worktrees/.codex-worktrees/20261223T054417Z-e0f92b37/tests/iz2a-rooms.test.mjs:92:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Object],
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

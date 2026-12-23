@@ -1,0 +1,42 @@
+  krajok:{
+    image:'img/rooms-wide/west-krajok.webp', bounds:[0,0,1000,535], foot:[5,2],
+    frontVersion:1,layers:['portal','left','middle','right','posts','shields','bench','lamps','wolves','cups'],
+    fades:{portal:'tall',posts:'tall',shields:'tall',bench:'tall',lamps:'tall',wolves:'tall',cups:'tall'},
+    floors:[
+      floor('gallery',[[34,274],[150,201],[314,199],[469,186],[673,199],[916,202],
+        [1000,302],[994,409],[826,475],[155,476],[48,405]]),
+      floor('doorway',[[806,150],[875,150],[910,223],[785,223]]),
+      floor('entry',[[421,449],[579,449],[592,539],[408,539]]),
+    ],
+    rails:[
+      rail('back',[[109,235],[210,213],[315,211],[435,200],[585,200],[701,213],[771,214]],48),
+      rail('gateway',[[774,219],[808,156],[876,156],[911,217],[962,231]],48),
+      rail('left',[[61,421],[125,445],[209,466],[356,464]],54),
+      rail('right',[[641,462],[802,466],[882,441],[1002,388]],54),
+    ],
+    posts:[
+      box('portal',154,888,130,932,220),box('door-west',142,756,137,804,218),
+      box('altar',97,411,165,590,201),
+      ...['left','middle','right'].map((id,i)=>{
+        const x=394+i*107;
+        return block(id,39,[[x-37,233],[x-30,225],[x-14,223],[x+18,223],[x+34,226],
+          [x+37,235],[x+25,244],[x-24,244]]);
+      }),
+      ...[347,443,559,655].map((x,i)=>box(i?'pier-'+i:'posts',50,x-10,237,x+10,249)),
+      ...[247,310,395,605,690].map(x=>box('brazier-'+x,86,x-16,176,x+16,217)),
+      block('shields',119,[[106,214],[182,197],[198,222],[198,239],[144,273],[104,281]]),
+      block('bench',110,[[912,223],[967,204],[1000,221],[998,294],[948,287],[909,247]]),
+      box('lamps',89,53,322,126,377),box('east-lamp',89,963,321,1000,382),
+      box('pennants',64,10,274,85,403),
+      box('corner-l',38,72,426,99,464),box('corner-r',38,899,424,929,464),
+      box('wolves',131,344,452,383,519),box('wolf-east',131,617,452,656,519),
+      box('cups',90,377,471,426,533),box('cup-east',90,574,471,623,533),
+      box('step-left',64,424,464,452,502),box('step-right',64,548,464,576,502),
+      block('lens',97,LENS_HOLE.map(([x,y])=>[Math.round(x*1000),Math.round(y*535)])),
+      block('mirror',72,Array.from({length:32},(_,i)=>{
+        const angle=i*Math.PI/16;
+        return [Math.round((MIRROR_FOOT[0]+.0375*Math.cos(angle))*1000),
+          Math.round((MIRROR_FOOT[1]+.032*Math.sin(angle))*535)];
+      })),
+    ],
+  },

@@ -1,0 +1,18 @@
+(node:76786) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ IZ3b krajok requires an explicit preview on the correct painting (5.634133ms)
+✔ IZ3b krajok connected floor and clearance around the projected bases (1439.5416ms)
+ℹ 112390 legacy, 196480 preview
+✔ IZ3b krajok steps reach bases, stations, keeper, spirits and exit (54.259862ms)
+✔ IZ3b krajok original cut colors, open gaps and no opaque scenery under foreground feet (8180.758858ms)
+(node:76791) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ IZ3b krajok reaches behind every pedestal, the lit door and both sides of the optics (31.632908ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11485.363065

@@ -1,0 +1,15 @@
+(node:81354) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ IZ3b sawan requires an explicit preview on the correct painting (2.108204ms)
+✔ IZ3b sawan connected floor and clearance around the projected bases (384.05948ms)
+ℹ 112390 legacy, 142108 preview
+✔ IZ3b sawan steps reach bases, stations, keeper, spirits and exit (3.997301ms)
+✔ IZ3b sawan original cut colors, open gaps and no opaque scenery under foreground feet (1090.214618ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1834.832282
