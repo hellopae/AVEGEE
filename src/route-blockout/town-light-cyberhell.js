@@ -76,13 +76,13 @@ const crystals=[
   [3816,2478],[100,2545],[515,2524],
 ];
 
-const veilRGBA=[2,0,39,.075];
+const veilRGBA=[2,0,39,.2];
 export const cyberhellLight={
-  denseScale:12,veilRGBA,veil:`rgba(${veilRGBA})`,gain:.425,softBeam:true,
+  denseScale:12,veilRGBA,veil:`rgba(${veilRGBA})`,gain:.62,softBeam:true,
   rimAlpha:.32,localRim:true,silhouette:'95,146,255',
   colors:{magma:'255,43,0',water:'0,119,255',arc:'0,173,255',pole:'28,153,255',
     violet:'126,0,255',plasma:'214,0,255',portal:'110,14,255',ember:'255,74,4'},
-  strength:{magma:.63,water:.47,arc:.66,pole:.27,violet:.64,plasma:.77,portal:.68,ember:.63},
+  strength:{magma:.82,water:.6,arc:.66,pole:.27,violet:.64,plasma:.77,portal:.68,ember:.63},
   opening:{magma:.85,water:.79,pole:.48},
   power({kind,phase:p},time){
     if(!time||kind==='pole')return 1;
