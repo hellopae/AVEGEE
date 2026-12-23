@@ -1,4 +1,4 @@
-import {CREW,ZONES,crewName} from './data.js';
+import {CREW,ZONES,crewName,guardName} from './data.js';
 import {saveSlotSummary} from './save-slots.js';
 const esc = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function formatPlayTime(ms) {
@@ -34,7 +34,7 @@ export function saveSlotMenuHtml(slots,{lang='th',message=''}={}) {
     if(!summary)return `<button type="button" class="save-slot-card is-empty" data-save-slot="${slot.id}" ${disabled?'disabled':''}><span class="save-slot-number">SLOT ${slot.id}</span><strong>${disabled?l.invalid:'New Game'}</strong>${disabled?'':`<span class="save-slot-arrow" aria-hidden="true">▶</span>`}</button>`;
     const crew=summary.actors.filter(a=>a.zone===summary.zone||a.kind==='nira'&&a.zone==='global').map(a=>{
       const zone=a.zone==='global'?summary.zone:a.zone,def=CREW.find(c=>c.k===a.kind);
-      const name=a.kind==='guard'?({th:'กุมภัณฑ์',asia:'เมซุ',west:'มูนิน',cyberhell:'ไฟร์วอลล์'}[zone]||'ยักษ์ทวารบาล'):def?crewName(def,zone):a.kind;
+      const name=a.kind==='guard'?guardName(zone,lang):def?crewName(def,zone):a.kind;
       const art=slotPortraitArt(a.kind,zone);
       return `<span class="save-slot-portrait${art.crop?' is-scene-crop':''}" title="${esc(name)}"><img src="${esc(art.src)}" alt="${esc(name)}" data-crew-id="${esc(a.id)}" data-crew-zone="${esc(zone)}" decoding="sync"></span>`;
     });

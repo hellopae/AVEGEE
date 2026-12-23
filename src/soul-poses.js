@@ -6,19 +6,20 @@ const caught = ['pol','gen','nun','star','lord','monk','orchard','trader','siste
   'A1','A2','A3','A4','A6','A7','A8','A9','A10','A12','A14','A15','A16','A17','A18','A20'];
 const necessity = ['recruit','girl','boy','sergeant','hammer','healer'];
 const other = ['nurse','devaMonk','scapegoat','A5','A11','A13','A19','campelder','silentman'];
+// TA4: the old ape of Huaguo is a quiet, truthful soul - he keeps still on most things, but weeps on the lines about his troop and about the death date, and is startled by mirror / hypnosis / roar.
+const calmElder = ['apeelder'];
 // W2 quest cases: denial/fake boast, plea with mitigation, or a truthful/innocent account.
 caught.push('swapdoc','chainhand','hospice','smokeheir');
-// Z2-EVENTS: the old ape tells the plain truth (other); the rest deny or boast about a merit that is not real
+// Z2-EVENTS: the old ape tells the plain truth (calm_elder, above); the rest deny or boast about a merit that is not real
 caught.push('wanthong');
 caught.push('falseorder','youngerbrother','doomclient','carerdaughter','gatesentry','soupcook');
 caught.push('redhood','lokipriest','gingerwitch');
 caught.push('aiscam','kin8','kin9','watkin');
 caught.push('guanyinfather','orochiman');
 caught.push('satorifather','deserter','chaincmd','fakecup','granarysister');
-other.push('apeelder');
 necessity.push('feudgran','hirefire');
 export const CASE_POSE_TYPES = Object.freeze(Object.fromEntries([
-  ...caught.map(k => [k, 'caught_lie']), ...necessity.map(k => [k, 'necessity']), ...other.map(k => [k, 'other']),
+  ...caught.map(k => [k, 'caught_lie']), ...necessity.map(k => [k, 'necessity']), ...other.map(k => [k, 'other']), ...calmElder.map(k => [k, 'calm_elder']),
 ]));
 // Reuse once per original image. No cross-region costume substitution.
 export const SOUL_POSE_ASSETS = Object.freeze({
@@ -74,6 +75,8 @@ export function genericSoulPose(baseSrc, pose) {
 const scaredLine = (soul, line) => line.kind === 'deny' ||
   line.kind === 'boast' && !!soul.merits?.some(m => m.t === line.merit && m.fake && !m.exposed);
 const cryLine = (game, soul, line) => line.kind === 'plea' && game.pressDeeds(soul, line).some(d => !d.known && d.w < 0);
+// The calm elder's lines are all "solid": he weeps on the ones that speak of his troop, and on the one that shows the altered death date (`truth:true`).
+const elderGriefLine = line => line.truth === true || !!line.t?.includes('ฝูง');
 export function soulPoseForPress(game, soul, line, baseSrc) {
   if (!soul || !line || line.used || soul.presses <= 0 || soul.back) return null;
   if (!soul.case) {   // random / hard random souls: the existing reaction decides (fear -> scared, relief -> cry); a "solid" line is never a reaction
@@ -82,6 +85,7 @@ export function soulPoseForPress(game, soul, line, baseSrc) {
     return reaction === 'fear' && (line.kind === 'plea' || scaredLine(soul, line)) ? genericSoulPose(baseSrc, 'scared') : null;
   }
   const type = CASE_POSE_TYPES[soul.case];
+  if (type === 'calm_elder') return elderGriefLine(line) ? genericSoulPose(baseSrc, 'cry') : null;
   if (type === 'caught_lie' && scaredLine(soul, line)) {
     // A denial can uncover mitigating evidence. Match the room's relief beat.
     if (baseSrc?.includes('-events/soul-') && pressReaction(game, soul, line) === 'relief') return genericSoulPose(baseSrc, 'cry');
@@ -95,6 +99,8 @@ export function soulPoseForScare(soul, baseSrc) {
   if (!soul || soul.back || CASE_POSE_TYPES[soul.case] === 'other') return null;
   return genericSoulPose(baseSrc, 'scared');
 }
+// Which interrogation powers switch the figure to the "scared" drawing. Roar does so only for the calm elder (the others react to roar with the camera alone).
+export const powerScares = (soul, power) => power === 'mirror' || power === 'hypno' || power === 'roar' && CASE_POSE_TYPES[soul?.case] === 'calm_elder';
 // The battle profile card (bottom right) of a soul that has just lost: its own drawn card (img/soul-card-scared/<original name>-scared.webp),
 // else the same scared drawing the field figure uses, else null (the card keeps the standing picture). Same gate as the field figure.
 export const soulCardScaredFile = baseSrc => {

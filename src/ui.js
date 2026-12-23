@@ -32,7 +32,7 @@ import { Z4G_KEYS } from './seized-keys.js';
 import { COMBAT_SKILLS, skillForActor, questSkillsForActor } from './combat-skills.js';
 import { SKILL_ICONS, skillScenes, SKILL_CAST_MS, TEAM_JUDGMENT_FINISH } from './combat-skill-assets.js';
 import {weatherEnabled,setWeatherEnabled} from './map-ambient.js?v=mapfx-k1d';
-import { soulPoseForPress, soulPoseForScare, soulPoseAssets, soulCardForScare } from './soul-poses.js';
+import { soulPoseForPress, soulPoseForScare, soulPoseAssets, soulCardForScare, powerScares } from './soul-poses.js';
 import {teaStaff,STAFF_TEA_REST_MS} from './tea-staff-rest.js';
 import {traitForKeeper,soulTestimonyLine,soulTestimonyLog} from './interrogation.js';
 import {teamHudHtml,teamManageHtml,travelHeroHtml,travelCompanions,pavilionVitalHtml,personnelDialogHtml,bindPersonnelTabs,hireWorkerCardsHtml} from './team-hud.js';
@@ -3211,8 +3211,8 @@ function playActionCutscene(k, ultimate = null, imageOverride = null, nameOverri
   const actorName = actorOverride || cs?.actorName || (crewKey
     ? g.roster[crewKey]?.name || (crewKey === 'guard' ? guardName(cs.zone, getLang()) : crewName(CREW.find(c => c.k === cs.kind), cs.zone))
     : ultimate ? (ultimate.by || 'ศัตรู') : 'ยมบาทน้อย');
-  const crewMove = cs?.kind ? powerName(cs.kind) : CREW_POWER[crewKey]?.name;
-  const moveName = nameOverride || ultimate?.name || cs?.moveName || crewMove || actionCutsceneLabel(k, ultimate);
+  const crewMove = cs?.kind ? powerName(cs.kind, cs.zone) : CREW_POWER[crewKey]?.name;
+  const moveName = nameOverride || ultimate?.name || cs?.moveName || crewMove || actionCutsceneLabel(k, ultimate, cs?.zone || g.zone);
   if (!moveName) return false;
   cut.innerHTML = `<strong class="cutscene-title"><small>${esc(actorName)}</small>${esc(moveName)}</strong>${lineOverride ? `<span class="cutscene-line">${esc(lineOverride)}</span>` : ''}`;
   if (ultimate && g.battle) {   // BATTLE-FX: dark vignette · speed lines · hit flash · shaking picture · big name · charge-and-boom sound
@@ -3565,10 +3565,11 @@ function openTrial(initialError = '', archivedFile = null) {
       if (r) sfx(revealed ? 'crack' : 'deny');
       if (!r) return;
       if (s.storyHearing) { paint(); refresh(); return; }   // FB3-EV1: nothing said to Sita moves the camera or frightens her (she is no liar)
-      if (!hit) { paint(); refresh(); return; }   // a wrong press never moves the camera
+      const weeps = !hit && !!nextSoulPose;   // TA4: only the calm elder has a drawing for a "solid" line - he gets the same beat as a correct press
+      if (!hit) { if (weeps) reaction = 'relief'; else { paint(); refresh(); return; } }   // a wrong press never moves the camera (the calm elder's grief lines are the one exception)
       // P2: a correct press = camera closes in on the SPIRIT (Yama steps out of frame), the spirit panics, then the confession appears and the camera relaxes
       fearBusy = true; fearUntil = Date.now() + FEAR_BEAT_MS + FEAR_AFTER_MS; powerPoseUntil = 0;
-      activeSoulPose = revealed ? nextSoulPose : null;
+      activeSoulPose = revealed || weeps ? nextSoulPose : null;
       const soulFig = dlg.querySelector('.fig.foe');
       soulFig?.classList.toggle('has-soul-pose', !!activeSoulPose);
       if (activeSoulPose && soulFig) soulFig.querySelector('img').src = revisedImageUrl(activeSoulPose);
@@ -3606,7 +3607,7 @@ function openTrial(initialError = '', archivedFile = null) {
     dlg.querySelectorAll('[data-pw]').forEach(el => el.onclick = () => {
       const k = el.dataset.pw;
       if (!g.usePower(k, s)) return;
-      if (k === 'mirror' || k === 'hypno') {   // the spirit is shown what it hid: "scared" drawing from the cutscene until a beat after the effect
+      if (powerScares(s, k)) {   // the spirit is shown what it hid: "scared" drawing from the cutscene until a beat after the effect
         const pose = soulPoseForScare(s, baseSoulSrc);
         if (pose) {
           powerPose = pose; powerPoseUntil = Date.now() + ACTION_CUT_MS + POWER_POSE_AFTER_MS;
@@ -4863,7 +4864,7 @@ function openBattle(after) {
     clearMoveName();
     const key = specialMoveKey(action, ultimate); if (!key) return;
     const crew = key.startsWith('crew:') ? key.slice(5) : key === 'guard' ? 'guard' : null;
-    const label = crew ? powerName(crew) : key === 'enemy' ? t('battle.move.enemy', {name:ultimate.name || ''}) : t('battle.move.' + key);
+    const label = crew ? powerName(crew, crew === 'guard' ? g.guard?.homeZone || g.zone : g.zone) : key === 'enemy' ? t('battle.move.enemy', {name:ultimate.name || ''}) : t('battle.move.' + key);
     moveName = {label, until:Date.now() + cutMs + 1200}; renderMoveName();
     moveNameTimer = setTimeout(clearMoveName, cutMs + 1200);
   };

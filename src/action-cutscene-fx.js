@@ -1,4 +1,5 @@
 import { getLang, t } from './i18n.js';
+import { guardMoveName } from './data.js';
 
 // M5 — light-weight motion for the full-screen special-move card.
 // One canvas, viewport-capped particles, no filters or shadow blur.
@@ -37,13 +38,13 @@ export function actionCutsceneTheme(key, ultimate = null, crewKind = '') {
   return textTheme(key);
 }
 
-export function actionCutsceneLabel(key, ultimate = null) {
+export function actionCutsceneLabel(key, ultimate = null, zone = 'th') {
   if (ultimate?.name) return ultimate.name;
   if (['fire','flameCharge','ice','hypno','windFan','rage','valkyrieSpear','cooldownClock'].includes(key))
     return t('battle.move.' + key);
   const en = getLang() === 'en';
   return ({
-    mirror:t('power.mirror'), roar:t('power.roar'), guard:t('power.guard.name'),
+    mirror:t('power.mirror'), roar:t('power.roar'), guard:guardMoveName(zone, getLang()),
     boss:en ? 'Boss Power' : 'พลังบอส',
   })[key] || '';
 }

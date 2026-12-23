@@ -2,7 +2,7 @@ import { revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
 // crew-power-ui.js — ไอคอนพลังยมทูต + แผ่นรายละเอียดพลัง (P4 §3)
 // ป้ายกลมมุมล่างขวาของรูปโปรไฟล์ = ท่าสู้ (CREW_POWER[k].icon) · ป้ายเล็กมุมล่างซ้าย = หน้าที่คุมงาน (CREW_POWER[k].jobIcon)
 // ไฟล์ภาพจริงของ Codex อยู่ที่ img/ui/power-*.webp / job-*.webp — เปลี่ยนไอคอนที่ CREW_POWER[k].icon ที่เดียว ไม่ต้องแตะโค้ดตรงนี้
-import { CREW, CREW_POWER, BATTLE, GUARD, guardName, crewName } from './data.js';
+import { CREW, CREW_POWER, BATTLE, GUARD, guardName, guardMoveName, crewName } from './data.js';
 import { keeperRole } from './interrogation.js';
 import { crewAbility } from './command-wheel.js';
 import { t, getLang } from './i18n.js';
@@ -10,14 +10,15 @@ import { t, getLang } from './i18n.js';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export const POWER_KEYS = Object.freeze(Object.keys(CREW_POWER));
-export const powerName = k => getLang() === 'en' ? t(`power.${k}.name`) : CREW_POWER[k]?.name || '';
+/** `zone` = the home zone of the actor who uses the move. Only the Guard's move name depends on it (TA4: each of the four has his own). */
+export const powerName = (k, zone = 'th') => k === 'guard' ? guardMoveName(zone, getLang()) : getLang() === 'en' ? t(`power.${k}.name`) : CREW_POWER[k]?.name || '';
 const crewLabel = (k, zone) => k === 'guard' ? guardName(zone, getLang()) : crewName(CREW.find(c => c.k === k), zone);
 
 /** ป้ายไอคอน (span role=button เพื่อซ้อนในปุ่ม/การ์ดที่เป็น <button> ได้) — ผูกคลิกด้วย bindPowerBadges() ครั้งเดียวระดับเอกสาร */
 export function powerBadgeHtml(k, { zone = 'th', job = true, actor = null } = {}) {
   const p = CREW_POWER[k];
   if (!p) return '';
-  const name = powerName(k), ability = crewAbility(actor || k, zone);
+  const name = powerName(k, actor?.homeZone || zone), ability = crewAbility(actor || k, zone);
   const label = `${name} — ${ability}`;
   const jobIcon = job && p.jobIcon
     ? `<span class="job-badge" role="img" aria-label="${esc(t('power.job'))}" title="${esc(t('power.job'))}"><img src="${esc(revisedImageUrl(p.jobIcon))}" alt=""></span>` : '';
@@ -30,7 +31,7 @@ export function powerSheetHtml(g, k) {
   if (!p) return '';
   const def = k === 'guard' ? null : CREW.find(c => c.k === k);
   const actor = k === 'guard' ? g.guard : g.crewOf(k);
-  const name = powerName(k), who = crewLabel(k, g.zone);
+  const name = powerName(k, actor?.homeZone || g.zone), who = crewLabel(k, actor?.homeZone || g.zone);
   // นิรา: ท่า "แสงฟื้นบารมี" ฟื้นบารมีให้ยามา/ยมทูต (CREW_POWER.nira.heal) — ผลแสดงตัวฟื้นก่อน แล้วต่อด้วยบรรทัดระเบียบเดิม
   const base = crewAbility(actor || k, g.zone);
   const ability = k === 'nira' ? `${t('power.heal', { n: g.allyStats(actor || 'nira').heal })} · ${base}` : base;
