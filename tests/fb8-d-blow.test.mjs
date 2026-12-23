@@ -77,7 +77,8 @@ test('the arena plays both sides through the stepped blow and measures both dire
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
   assert.match(ui, /bodyHeights:ALLY_BODY_HEIGHT\[atlasKey\],memo/);
   assert.match(ui, /dash\.side==='foe'&&dash\.key===id/);
-  assert.match(ui, /delta2\.x = blowReach\(/);
+  assert.match(ui, /blowReach\(\{ runner, box:src2/);
+  assert.match(ui, /restLeft \+ delta\.x - src\.l/, 'a late refit takes back a formation step but never pulls the runner short of the outline stop');
   assert.match(ui, /delta\.x = blowReach\(/);
 });
 

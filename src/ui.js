@@ -5501,9 +5501,9 @@ function openBattle(after) {
         // FB8 FT1 / FT2: the combined strike keeps its own edge tracking, the fire charge runs through, a lethal skill keeps clear of the fall
         if (!ally?.combo && !ally?.charge && !ally?.falls) {
           const runner = side === 'you' ? allyImg(key) : foeImg(key);
-          const atlas = side === 'you' ? allyBlowAtlas(actor) : foeBlowAtlas(foeActionPose(key));
+          const atlas = typeof blowReach !== 'function' ? null : side === 'you' ? allyBlowAtlas(actor) : foeBlowAtlas(foeActionPose(key));
           // Yama and Nira are drawn by their own players: their swing's length is already in ALLY_REACH (battle-dash.js)
-          const reach = side === 'you' && !atlas ? null : blowReach({ runner, box:src2, atlas, contactMs:contact ?? 260,
+          const reach = typeof blowReach !== 'function' || side === 'you' && !atlas ? null : blowReach({ runner, box:src2, atlas, contactMs:contact ?? 260,
             targetRoot:aim?.closest(side === 'you' ? '.fig.foe' : '[data-crew-pick]'), targetBox:tgt2, dy:delta2.y });
           if (reach != null) { delta2.x = reach; restLeft = src2.l - (origin?.x || 0); }
         }

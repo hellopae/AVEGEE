@@ -128,7 +128,7 @@ test('FA: the real manifest holds the registered pilot / zone-1 sheets on top of
 
 test('FA2: ui wiring: the move / camera / effect / picture all ask the same foeActionPose, and only a DRAWN group howl gets the wave', () => {
   const ui = readFileSync(join(root, 'src/ui.js'), 'utf8');
-  assert.equal((ui.match(/foeActionPose\(/g) || []).length, 8, 'ultimate wind-up, effect, camera cue, solo dash, + FA2b: the team\'s flinch, the length of a card turn, + FB5-BV4: the two releases of the hurt (impact fallback)');
+  assert.equal((ui.match(/foeActionPose\(/g) || []).length, 10, 'FB8: the dash reach + the pixel-row warm-up, + ultimate wind-up, effect, camera cue, solo dash, + FA2b: the team\'s flinch, the length of a card turn, + FB5-BV4: the two releases of the hurt (impact fallback)');
   assert.match(ui, /foeActionPose\(attacker\.id, \{ plain:true \}\)/, 'before the foe acts, last turn\'s ultimate must not leak in');
   assert.match(ui, /recipe:b\.ultimate \? \(wail \? 'foe_wail' : 'foe_ult'\)/);
   assert.match(ui, /const wail = fp\?\.mode === 'group' && !!b\.ultimate\?\.noCard && !cutMs/, 'no drawn group sheet = the old burst, a card move keeps its card');
