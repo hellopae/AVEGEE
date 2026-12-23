@@ -443,6 +443,8 @@ const ballOf = (X, t, tier, d) => {
   });
   // ---- impact
   const X0 = t.x, Y0 = t.y, TI = d + IMP;
+  // BL3: follow the actual tier and caster size, just beyond the 790q impact ring.
+  if (E.stage?._battleLight) t.lightRadius = 430 * q;
   spr('fx-fire2-glow-white', { x:X0, y:Y0, w:540 * q, h:540 * q, dur:200, delay:TI, sx:[160 / 540, 1, 'out'], sy:[160 / 540, 1, 'out'], a:k => .75 * (1 - k) ** 1.4 });
   spr('fx-fire2-ring-gold', { x:X0, y:Y0, w:630 * q, h:630 * q, dur:380, delay:TI, sx:[110 / 630, 1, 'out'], sy:[110 / 630, 1, 'out'], a:k => .65 * (1 - k) ** 1.2 });
   spr('fx-fire2-ring-orange', { x:X0, y:Y0, w:790 * q, h:790 * q, dur:440, delay:TI + 30, sx:[90 / 790, 1, 'out'], sy:[90 / 790, 1, 'out'], a:k => .6 * (1 - k) ** 1.1 });

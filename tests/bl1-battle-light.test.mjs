@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { mountBattleLight } from '../src/battle-light.js';
+import { scenes } from '../src/battle-light-scenes.js';
+import { BATTLE_FLOORS } from '../src/battle-floor.js';
 import { elements } from '../src/battle-ultimate.js';
 import { assertModuleRelease } from './helpers/release-imports.mjs';
 
@@ -63,8 +65,9 @@ function arena(t, { search='?battlelight=1', picture=volcano, reduced=false }={}
   return {light,mount,tick,find,world,stage,actors,dialog,motion,nodes,calls,queue};
 }
 
-for (const [name,config] of [['no parameter',{search:''}],['wrong value',{search:'?battlelight=true'}],
-  ['master veto',{search:'?battlelight=1&light=1&light=0'}],['another scene',{picture:'img/map-zone1/battle-ice-v1.webp'}]]) {
+for (const [name,config] of [['explicit off',{search:'?battlelight=0'}],
+  ['master off',{search:'?light=0'}],['duplicate off',{search:'?battlelight=1&battlelight=0'}],['wrong value',{search:'?battlelight=true'}],
+  ['master veto',{search:'?battlelight=1&light=1&light=0'}],['unlisted scene',{picture:'img/map-zone1/battle-unknown.webp',search:''}]]) {
   test('BL1 '+name+' issues zero draw commands and adds no nodes or frames', t=>{
     const a=arena(t,config);
     assert.equal(a.light,undefined);
@@ -209,5 +212,115 @@ test('BL1 release aliases resolve to one version and the module never reads pixe
   const html=readFileSync('index.html','utf8');
   assertModuleRelease('src/ui.js',html,null,{entry:true});
   for (const file of ['battle-fx','battle-light']) assertModuleRelease('src/'+file+'.js',html,'src/ui.js');
+  assertModuleRelease('src/battle-light-scenes.js',html,'src/battle-light.js');
   assert.doesNotMatch(readFileSync('src/battle-light.js','utf8'),/getImageData/);
+});
+
+test('BL3 every battle floor has bounded sources and reflections in original image pixels',()=>{
+  assert.deepEqual(Object.keys(scenes).sort(),Object.keys(BATTLE_FLOORS).sort());
+  for (const [key,{w,h}] of Object.entries(BATTLE_FLOORS)) {
+    const {points,gain,day}=scenes[key];
+    assert.ok(points.length && gain>0 && gain<=(day ? .45 : 1),key);
+    for (const {x,y,r,fx,fy,rx,ry} of points) {
+      assert.ok(x>=0 && x<w && y>=0 && y<h && r>0,key);
+      assert.ok(fx>=0 && fx<w && fy>=0 && fy<h && rx>0 && ry>0,key);
+    }
+  }
+});
+
+for (const picture of Object.keys(BATTLE_FLOORS)) {
+  test('BL3 default on, one shadow per actor, stationary reduced motion and full cleanup '+picture,t=>{
+    const a=arena(t,{search:'',picture,reduced:true});
+    a.tick(1000);
+    const layers=[...a.find('bl-fire'),...a.find('bl-steady')];
+    assert.match(a.find('bl-style')[0].textContent,/mix-blend-mode:color-dodge/);
+    assert.equal(layers.length,new Set(scenes[picture].points.map(p=>p.tone==='fire')).size);
+    assert.ok(layers.every(el=>el.parent===a.world));
+    const centers=a.calls.filter(c=>layers.includes(c.el) && c.command==='translate');
+    for (const p of scenes[picture].points)
+      assert.ok(centers.some(c=>c.args[0]===p.x && c.args[1]===p.y &&
+        c.el.className===(p.tone==='fire'?'bl-fire':'bl-steady')));
+    assert.equal(a.find('bl-shadow').length,a.actors.length);
+    for (const shade of a.find('bl-shadow')) {
+      assert.equal(a.calls.filter(c=>c.el===shade && c.command==='drawImage').length,1);
+      assert.equal(shade.width,scenes[picture].day ? 64 : 128);
+    }
+    const opacity=()=>a.nodes.map(n=>[n.style.opacity,n.style['--light-alpha']]);
+    const before=opacity(), draws=a.calls.length;
+    a.light.hit('ice',[target]);
+    a.tick(1080); a.tick(2222);
+    assert.deepEqual(opacity(),before);
+    assert.equal(a.calls.length,draws);
+    a.light.stop();
+    assert.equal(a.queue.size,0);
+    assert.equal(a.world.children.length,0);
+    assert.ok(a.actors.every(r=>!r.children.length && !r.classList.contains('bl-cast')));
+  });
+}
+
+test('BL3 colosseum torch tracks right 51% and independent 210% axes through resize',t=>{
+  const a=arena(t,{picture:'img/z4-events/cut-col-gate.webp'});
+  for (const [w,h] of [[1440,900],[390,844],[1600,700]]) {
+    const start=a.calls.length;
+    Object.assign(a.world,{clientWidth:w,clientHeight:h});
+    a.tick(1000+start);
+    for (const el of [...a.find('bl-fire'),...a.find('bl-steady')]) {
+      const draws=a.calls.slice(start).filter(c=>c.el===el);
+      const i=draws.findIndex(c=>c.command==='translate');
+      const [x,y]=draws[i].args, [sx,sy]=draws[i+1].args;
+      assert.ok(Math.abs(x+1.1*w)<1e-6 && Math.abs(y+.51*1.1*h)<1e-6);
+      assert.ok(Math.abs(sx*1672-2.1*w)<1e-6 && Math.abs(sy*941-2.1*h)<1e-6);
+      if (el.className==='bl-fire') {
+        assert.ok(draws.some(c=>c.command==='translate' && c.args[0]===891 && c.args[1]===451));
+        assert.ok(Math.abs((x+sx*891)/w-.019)<.001 && Math.abs((y+sy*451)/h-.445)<.001);
+      }
+    }
+  }
+});
+
+test('BL3 a runner crosses from lava to mist, changing tint without a pose change or a second cast',t=>{
+  const a=arena(t,{picture:'img/frontier-route/battle-border-v1.webp'});
+  const edge=a.find('bl-edge')[0], mask=a.find('bl-mask')[0];
+  const tint=()=>a.calls.filter(c=>c.el===edge && c.command==='fillRect').at(-1).fill;
+  const fire=a.find('bl-fire')[0], steady=a.find('bl-steady')[0];
+  a.tick(1000);
+  const hot=fire.style.opacity, cool=steady.style.opacity;
+  assert.equal(tint(),'#ffc861');
+  a.actors[0].left+=721; a.tick(1666);
+  assert.equal(tint(),'#a1dcff');
+  assert.equal(a.calls.filter(c=>c.el===mask && c.command==='drawImage').length,1);
+  const opacity=edge.style['--light-alpha'];
+  a.tick(2077);
+  assert.equal(edge.style['--light-alpha'],opacity);
+  assert.equal(steady.style.opacity,cool);
+  assert.notEqual(fire.style.opacity,hot);
+  assert.equal(a.find('bl-shadow').length,7);
+});
+
+test('BL3 foreground lights colour the edge but a single rear key projects the shadow forward',t=>{
+  const a=arena(t,{picture:'img/z1-events/bg-cave-asia.webp'});
+  Object.assign(a.world,{clientWidth:1536,clientHeight:864});
+  // Feet at (195,620), near the bottom-left lamp. Rear crystal and paper lamp are to its left and right.
+  Object.assign(a.actors[0],{left:170,top:498});
+  a.tick(1000);
+  const shade=a.find('bl-shadow')[0], edge=a.find('bl-edge')[0];
+  const casts=a.calls.filter(c=>c.el===shade && c.command==='transform');
+  assert.equal(casts.length,1);
+  assert.ok(casts[0].args[3]<0 && casts[0].args[2]>0);
+  assert.ok(a.calls.some(c=>c.el===edge && c.fill==='#ffda83'));
+});
+
+test('BL3 fire spill reaches beyond the ring, survives the 480 ms cloud and fades without repaint',t=>{
+  const a=arena(t), flash=a.find('bl-impact')[0];
+  const ring=790*.8;
+  a.tick(1000); a.light.hit('fire_m',[{...target,lightRadius:430*.8}]);
+  a.tick(1080);
+  const widths=a.calls.filter(c=>c.el===flash && c.command==='scale').map(c=>2*c.args[0]);
+  assert.ok(widths.some(w=>w>ring && w<ring*1.15));
+  const calls=a.calls.length;
+  a.tick(1490);
+  assert.ok(+flash.style.opacity>.15 && +flash.style.opacity<.3);
+  a.tick(1540);
+  assert.equal(+flash.style.opacity,0);
+  assert.equal(a.calls.length,calls);
 });
