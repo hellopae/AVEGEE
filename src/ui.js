@@ -7239,7 +7239,8 @@ const kanScene = () => ({ who:crewName(CREW.find(c => c.k === 'kan'), g.zone), n
 function startBorderExpedition(to) {
  // FB6-T1 (EV32, and saves left behind by EV31): the route is walked and Yama already stands at its far gate - going forward again crosses, it does not put him back on the trail.
  if(dungeonStatus(g)?.ready&&dungeonAtExit(g)){arriveAtGate(to);return;}
- // The caretaker speaks at the source gate, before a route is created - over the map of the zone being left.
+ // FB7 GU3: the caretaker speaks at the gate Yama walked down to, so the gate court stays behind the talk - never the town (a finished road must not show through either).
+ if(typeof showBattlePlace==='function')void showBattlePlace({gate:true});
  const say=openTalkScene(kanScene());
  let go=false;
  onDlgClose(()=>{if(go&&(dungeonStatus(g)||g.beginBorderDungeon(to)))openDungeon();else openFrontierWalk();});
@@ -9163,12 +9164,12 @@ function hideBattlePlace() {
   if (!battlePlace) return;
   clearInterval(battlePlace.timer); battlePlace.walk?.destroy(); battlePlace.el.remove(); battlePlace = null;
 }
-async function showBattlePlace() {
+async function showBattlePlace({ gate = false } = {}) {
   hideBattlePlace();
   if (!globalThis.document?.body) return;
   const zone = g.zone, el = document.createElement('div');
   // FB6-T3: on a border road the place is the road itself (the road's own view, held still: no walking, no encounters)
-  const onRoad = !!dungeonStatus(g);
+  const onRoad = !gate && !!dungeonStatus(g);   // FB7 GU3: `gate` = he stands in the gate court even though a road is still under way
   el.className = onRoad ? 'battle-place on-road' : 'battle-place'; el.setAttribute('aria-hidden', 'true'); el.inert = true;
   el.innerHTML = onRoad ? '' : '<div class="frw-fullscreen"><div class="frw-map"><canvas width="1376" height="768"></canvas></div></div>';
   document.body.append(el);

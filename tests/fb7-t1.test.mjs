@@ -88,3 +88,45 @@ test('GU2: flames stand on the building and never rise above its picture', () =>
   assert.equal(mirrored[0].x, box.x + (1 - anchors[0].u) * box.w);
   assert.deepEqual(flamePlan(box, anchors, { flame:0 }), []);
 });
+
+// ---------- GU3 ----------
+const { readFileSync } = await import('node:fs');
+const { default:vm } = await import('node:vm');
+const uiSource = readFileSync('src/ui.js', 'utf8');
+const slice = (from, to) => uiSource.slice(uiSource.indexOf(from), uiSource.indexOf(to, uiSource.indexOf(from)));
+const runUi = (code, ctx) => { vm.createContext(ctx); vm.runInContext(code, ctx); return ctx; };
+
+/** The hand-over at the gate, with the windows replaced by a log of what was opened, in order. */
+function gateTalk({ road = null, atExit = false, zone = 'th' } = {}) {
+  const log = [], view = {};
+  let closed;
+  const g = { zone, beginBorderDungeon:to => { log.push(`begin:${to}`); return true; }, restartBorderDungeon:() => { log.push('restart'); return true; } };
+  const ctx = runUi(slice('const kanScene = ', '/** Play the frontier scene and any encounter'), {
+    g, dlg:{ close() { const fn = closed; closed = null; fn?.(); } },
+    crewName:(c, z) => `${c.k}@${z}`, CREW:[{ k:'kan' }], talkPortrait:() => ({}), talkProfile:() => '', t:k => k,
+    showBattlePlace:o => log.push(`court:${o.gate}`), openTalkScene:() => { log.push('talk'); return v => Object.assign(view, v); },
+    onDlgClose:fn => { closed = fn; }, openDungeon:() => log.push('road'), openFrontierWalk:() => log.push('court-walk'),
+    dungeonStatus:() => road, dungeonAtExit:() => atExit, arriveAtGate:() => log.push('cross'),
+  });
+  ctx.startBorderExpedition('next');
+  return { log, view };
+}
+test('GU3: in every zone the gate court is put behind the caretaker before he speaks, and stays for "not yet"', () => {
+  for (const zone of ['th', 'asia', 'west', 'cyberhell']) {
+    const { log, view } = gateTalk({ zone });
+    assert.deepEqual(log, ['court:true', 'talk'], zone);
+    view.choices[1].act();
+    assert.deepEqual(log.slice(2), ['court-walk'], `${zone}: back to the court, no road`);
+  }
+});
+test('GU3: the held backdrop asked for "gate" is the court even while a road is under way', async () => {
+  const made = [], el = { className:'', innerHTML:'', setAttribute() {}, querySelector:() => ({}) };
+  const ctx = runUi(`let battlePlace = null;\n${slice('function hideBattlePlace()', 'function afterReward(')}`, {
+    g:{ zone:'th', zoneDef:() => ({ mobs:[] }), frontierOf:() => ({}) }, document:{ body:{ append() {} }, createElement:() => el },
+    setInterval:() => 0, clearInterval() {}, dungeonStatus:() => ({ ready:true }), mountDungeonView:() => { made.push('road'); return () => {}; },
+    themeBackground:() => '', frontierSceneLoad:() => null, makeFrontierWalk:() => { made.push('court'); return { start() {}, destroy() {} }; },
+  });
+  await ctx.showBattlePlace({ gate:true });
+  assert.deepEqual(made, ['court']);
+  assert.equal(el.className, 'battle-place');
+});
