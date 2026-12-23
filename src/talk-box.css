@@ -150,7 +150,7 @@ dialog.trial-talking .tk-lift :is(.fig.you, .fig.foe, .battle-squad), #dlg:has(>
 @media (prefers-reduced-motion: reduce) { .tk-people, .tk-lift :is(.fig.you, .fig.foe, .battle-squad) { transition: none !important; } }
 /* the interrogation court stays behind its own talk: Yama and the soul do not move, only the desk's buttons and papers step aside */
 dialog.trial-talking .trial-hud > :not(.cam-world) { visibility: hidden; }
-dialog.trial-talking .cam-world .fig .nm, #dlg:has(> .story-battle-overlay.story-talk) .cam-world .fig .nm { visibility: hidden; }   /* the talk box names the speaker */
+dialog.trial-talking .cam-world .fig :is(.nm, .plate, .target-arrow), #dlg:has(> .story-battle-overlay.story-talk) .cam-world .fig :is(.nm, .plate, .target-arrow) { visibility: hidden; }   /* the talk box names the speaker */
 /* a talk inside a fight: the fight's own stage stays, its menus step aside */
 #dlg:has(> .story-battle-overlay.story-talk) .arena > :not(.cam-world), #dlg:has(> .story-battle-overlay.story-talk) > :not(.arena):not(.story-battle-overlay) { visibility: hidden; }
 #dlg:has(> .arena) > .story-battle-overlay.story-talk { background: rgba(10, 4, 6, .22); }
