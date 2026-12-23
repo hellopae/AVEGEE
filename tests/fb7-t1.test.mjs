@@ -231,3 +231,55 @@ test('GU5: in the court a waiting invasion comes before the ordinary court', () 
   assert.deepEqual(run({ pending:{ key:'asiaRageBreach' } }), ['seen:asiaRageBreach', 'team:asiaRageBreach']);
   assert.deepEqual(run({ march:{ key:'signalAsia', ev:{ signal:true } } }), ['team:signalAsia']);
 });
+
+// ---------- GU6 ----------
+const { courtKeeper } = await import('../src/frontier.js');
+const { Z4T } = await import('../src/z4d-trojan.js');
+const { CERBERUS } = await import('../src/z2b-cerberus.js');
+const court = zone => { const g = createGame(); g.zone = zone; g.guard = null; return g; };
+const art = g => courtKeeper(g)?.art || null;
+const post = (g, zone) => actorFromLegacy({ x:GUARD_POST[0], y:GUARD_POST[1] }, zone, 'guard');
+
+test('GU6: zone 1 - Kumphan is not there before the border invasion, stands during it and stays after it, hired or not', () => {
+  const g = court('th');
+  assert.equal(art(g), null);
+  for (const state of ['pending', 'active', 'cleared']) { g.zoneEvents.th = { frontierBreach:state }; assert.equal(art(g), 'crew-guard', state); }
+  g.guard = post(g, 'th'); assert.equal(art(g), 'crew-guard', 'hired');
+  g.guard.teaRest = true; assert.equal(art(g), null, 'resting at the tea house: not stood twice');
+});
+test('GU6: zone 2 - Guan Yu stands from his defeat at the gate, before and after he is on the post', () => {
+  const g = court('asia');
+  assert.equal(art(g), null);
+  g.guanyuEarned = true; assert.equal(art(g), 'crew-guard');
+  g.guard = post(g, 'asia'); assert.equal(art(g), 'crew-guard');
+  g.guard.recoverUntil = Date.now() + 1000; assert.equal(art(g), null);
+});
+test('GU6: zone 3 - Cerberus takes the spot once he keeps the gate; Van Helsing never does', () => {
+  const g = court('west');
+  g.guard = post(g, 'west');
+  assert.equal(art(g), null, 'a hired Van Helsing stays in town and in the team');
+  g.zoneEvents.asia = { [CERBERUS.eventKey]:'cleared' };
+  g.storySeen[CERBERUS.winStory] = true;
+  assert.equal(art(g), 'guard-cerberus-west');
+});
+test('GU6: zone 4 - nobody before the Trojan-9 fight or after losing it; WATSON-03 once it is won', () => {
+  const g = court('cyberhell');
+  assert.equal(art(g), null, 'before');
+  g.zoneEvents.cyberhell = { [Z4T.eventKey]:'active' };
+  g.guard = post(g, 'cyberhell'); g.guard.breachGuest = true;
+  assert.equal(art(g), null, 'during the fight he is the guest in the battle, not the keeper');
+  g.zoneEvents.cyberhell[Z4T.eventKey] = 'pending'; g.benchLockedGuard();
+  assert.equal(art(g), null, 'lost or reloaded mid-fight');
+  g.zoneEvents.cyberhell[Z4T.eventKey] = 'cleared'; g.guard = post(g, 'cyberhell');
+  assert.equal(art(g), 'crew-guard', 'won');
+  g.guard.teaRest = true; assert.equal(art(g), null);
+});
+test('GU6: a Guard under the spell of the seized world is the one to be fought, not a second figure at the gate', () => {
+  const g = court('th');
+  g.zoneEvents.th = { frontierBreach:'cleared', returnGuard:'pending' };
+  g.guard = post(g, 'th');
+  g.zoneEvents.cyberhell = { cyberSala:'cleared' };
+  assert.equal(art(g), null);
+  g.zoneEvents.th.returnGuard = 'cleared';
+  assert.equal(art(g), 'crew-guard', 'freed');
+});
