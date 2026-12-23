@@ -122,7 +122,7 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',paused=()
    if(!g.bounds)g.ctx?.setTransform(fluidDpr,0,0,fluidDpr,0,0);}
   return g.ctx;
  };
- const ctx=canvas.getContext('2d'),reduced=matchMedia('(prefers-reduced-motion: reduce)');let width=1,height=1,dpr=1,fluidDpr=1,frame=0,last=0,drawAt=-Infinity,disposed=false,clearAt=0,holes=[],holeK=1,heldDrawn=false,groundDrawn=false;
+ const ctx=canvas.getContext('2d'),reduced=matchMedia('(prefers-reduced-motion: reduce)');let width=1,height=1,dpr=1,fluidDpr=1,frame=0,last=0,drawAt=-Infinity,disposed=false,clearAt=0,holes=[],holeK=1,heldDrawn=false,groundDrawn=false,groundAt=-Infinity;
  const sizeGroup=g=>{
   if(!g.bounds){g.canvas.width=Math.max(1,Math.floor(width*fluidDpr));g.canvas.height=Math.max(1,Math.floor(height*fluidDpr));return;}
   const [x,y,w,h]=g.bounds, box=sceneBackgroundBox(width,height,...scene.size,getComputedStyle(world).backgroundPosition);
@@ -193,7 +193,10 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',paused=()
    const bgReady=background?.complete&&background.naturalWidth;
    const box=bgReady?sceneBackgroundBox(width,height,background.naturalWidth,background.naturalHeight,getComputedStyle(world).backgroundPosition):null;
    // FB8 VD1: while a blow is being played (`busy`) the ground layer keeps the picture it has - repainting these faint glints cost about 8 frames a second of the fight
-   const holdGround=on&&!hold&&groundDrawn&&busy();
+   // FX2: in the performance graphics mode the painted water / lava is redrawn at half the rate; the frames between keep the picture it has
+   const slowFluid=native&&getGraphicsMode()==='performance'&&now-groundAt<66;
+   const holdGround=on&&!hold&&groundDrawn&&(busy()||slowFluid);
+   if(!holdGround)groundAt=now;
    if(!holdGround)for(const g of groups.values()){g.ctx.setTransform(1,0,0,1,0,0);g.ctx.clearRect(0,0,g.canvas.width,g.canvas.height);
     if(g.bounds)g.ctx.setTransform(1,0,0,1,-g.bounds[0],-g.bounds[1]);
     else g.ctx.setTransform(fluidDpr,0,0,fluidDpr,0,0);}
