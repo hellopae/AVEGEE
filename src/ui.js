@@ -7210,7 +7210,9 @@ function openBorderPavilion() {
     <div class="pavilion-interior-actions"><span role="status"></span><button type="button" class="gold" data-pavilion-exit>${en?'Return to the trail':'ออกจากศาลา'}</button></div>`,
     d=>{
       const scene=d.querySelector('.pavilion-interior-scene');
-      const fx=mountInteriorFx(scene,scene.querySelector('.pavilion-interior-bg'),interior);d.addEventListener('close',()=>fx.destroy(),{once:true});
+      const fx=mountInteriorFx(scene,scene.querySelector('.pavilion-interior-bg'),interior),shown=dlgGen;
+      // FX2: the trail dialog this one replaced still has its 'close' queued - a plain once-listener tore the effects down as the pavilion opened.
+      const endFx=()=>{if(d.open&&shown===dlgGen)return;d.removeEventListener('close',endFx);fx.destroy();};d.addEventListener('close',endFx);
       const exit=d.querySelector('[data-pavilion-exit]');
       const status=d.querySelector('.pavilion-interior-actions [role="status"]');
       const meters=[...d.querySelectorAll('[data-pavilion-vital]')];

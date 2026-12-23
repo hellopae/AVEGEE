@@ -5,6 +5,8 @@
 // Reduced motion and the weather switch: nothing is mounted at all (the picture stays exactly as drawn). The loop stops when the dialog closes.
 import { weatherEnabled } from './map-ambient.js';
 import { gpuLossEpoch } from './gpu-budget.js';   // T1c: the halo sprites are baked canvases - bake them again after a GPU loss
+import { createSceneFluid, loadSceneFxLayout, sceneFxKey, sceneFxFile } from './scene-fluid-fx.js';   // FX2: the painted falls and pools in the view flow
+import { getGraphicsMode } from './graphics-setting.js';
 
 const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 /** The three pavilion pictures share one frame: pillars at the sides, lanterns hanging in front of the side openings, a view over the low wall between the middle pillars. */
@@ -55,6 +57,44 @@ const sprite = (rgb, soft) => {
 };
 const prefersReduced = () => { try { return !!matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 
+/** FX2: the drawn water frames over the view of a pavilion, straight above the picture and under the lamp glow and the people.
+ *  Same player and masks as the rooms; each piece is one small canvas placed in percent, so a resized dialog keeps it on its water. */
+function interiorWater(scene, bg, src) {
+  const file = sceneFxFile(src), key = sceneFxKey(src);
+  if (!file) return null;
+  let player = null, layout = null, pending = false, dead = false, last = -Infinity;
+  const layers = new Set();
+  const clear = () => { for (const c of layers) c.remove(); layers.clear(); player?.destroy(); player = null; };
+  return {
+    update(now) {
+      if (dead) return;
+      if (!layout) {
+        if (!pending) { pending = true; loadSceneFxLayout(file).then(v => { layout = v; pending = false; }); }
+        return;
+      }
+      const spec = layout.scenes?.[key];
+      if (!spec || bg.naturalWidth !== spec.size[0] || bg.naturalHeight !== spec.size[1]) return;
+      const low = getGraphicsMode() === 'performance';
+      if (now - last < (low ? 95 : 45)) return;
+      const r = scene.getBoundingClientRect(); if (!(r.width > 8 && r.height > 8)) return;
+      last = now;
+      const box = { x:0, y:0, w:r.width, h:r.width * spec.size[1] / spec.size[0] };
+      player ||= createSceneFluid(spec, layout, bg);
+      const dprF = Math.min(2, globalThis.devicePixelRatio || 1, spec.size[0] / box.w) * (low ? .65 : 1);
+      player.draw(null, now / 1000, box, { dprF, W:r.width, H:r.height, present:(piece, x, y, w, h) => {
+        const cv = piece.out || piece.layer;
+        if (layers.has(cv)) return;
+        cv.setAttribute('aria-hidden', 'true'); cv.dataset.interiorFluid = piece.spec.id;
+        Object.assign(cv.style, { position:'absolute', pointerEvents:'none', mixBlendMode:piece.out ? 'normal' : piece.spec.blend, opacity:String(piece.out ? 1 : piece.spec.opacity),
+          left:x / r.width * 100 + '%', top:y / r.height * 100 + '%', width:w / r.width * 100 + '%', height:h / r.height * 100 + '%' });
+        bg.after(cv); layers.add(cv);
+      } });
+    },
+    destroy() { dead = true; clear(); },
+    get layers() { return layers.size; },
+  };
+}
+
 const NOOP = Object.freeze({ destroy() {}, active:false });
 /** Lay the effects over a building picture. `scene` = the positioned box that holds the picture; `bg` = the picture's <img>; `src` = its path. Returns { destroy, active }. */
 export function mountInteriorFx(scene, bg, src, { reduced = prefersReduced, enabled = weatherEnabled, maxPixels = 230000, frameMs = 45 } = {}) {
@@ -69,6 +109,7 @@ export function mountInteriorFx(scene, bg, src, { reduced = prefersReduced, enab
   const bake = () => { bakedAt = gpuLossEpoch(); halos = { warm:sprite(GLOW_RGB.warm.join(','), false), cool:sprite(GLOW_RGB.cool.join(','), true) }; spray = sprite('255,255,255', true); };
   bake();
   const winBox = bboxOf(spec.windows), airSpec = spec.air || {};
+  const water = spec.kind === 'pavilion' ? interiorWater(scene, bg, src) : null;
   let W = 0, H = 0, raf = 0, dead = false, last = -1e9, t0 = performance.now();
   const size = () => {
     const r = scene.getBoundingClientRect(); if (!(r.width > 8 && r.height > 8)) return false;
@@ -81,6 +122,7 @@ export function mountInteriorFx(scene, bg, src, { reduced = prefersReduced, enab
     if (dead) return;
     if (!scene.isConnected) { api.destroy(); return; }
     raf = requestAnimationFrame(draw);
+    if (!document.hidden) water?.update(now);
     if (document.hidden || now - last < frameMs || !size()) return;
     if (bakedAt !== gpuLossEpoch()) bake();
     last = now; const t = now - t0;
@@ -118,7 +160,8 @@ export function mountInteriorFx(scene, bg, src, { reduced = prefersReduced, enab
   };
   const api = {
     active:true, effects:Object.keys(airSpec), canvases:[glowCv, airCv],
-    destroy() { dead = true; cancelAnimationFrame(raf); glowCv.remove(); airCv.remove(); },
+    water,
+    destroy() { dead = true; cancelAnimationFrame(raf); glowCv.remove(); airCv.remove(); water?.destroy(); },
   };
   raf = requestAnimationFrame(draw);
   return api;
