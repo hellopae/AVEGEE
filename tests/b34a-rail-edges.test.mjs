@@ -52,7 +52,46 @@ const lips={
   'stair-inside':[[946,199],[953,206],[958,208],[976,217],[985,221],[993,225],[1011,237]],
   'stair-west':[[996,269],[1005,262],[1011,257]],
   'stair-east':[[1040,275],[1045,270],[1050,265]],
-  'stair-landing':[[1041,308],[1053,311],[1060,314]]
+  'stair-landing':[[1041,308],[1053,311],[1060,314]],
+  'viaduct-bank':[[1065,316],[1088,324],[1099,328],[1114,334],[1138,343],[1171,359],[1184,365],
+    [1197,371],[1210,377]],
+  'viaduct-front':[[990,359],[998,362],[1013,369],[1025,375],[1053,390],[1066,396],[1087,406],
+    [1100,412],[1142,433],[1150,437],[1168,446],[1180,452],[1193,458]],
+  'viaduct-end':[[1214,489],[1222,492],[1234,498],[1243,503]],
+  'bend-inside':[[1266,500],[1270,502],[1285,507]],
+  'shop-west':[[1233,365],[1242,356],[1247,351],[1257,344],[1261,341],[1271,336],[1276,334],
+    [1283,330]],
+  'shop-east':[[1275,374],[1284,359],[1290,352],[1301,343],[1307,339],[1310,337]],
+  'shop-landing':[[1322,326],[1336,322],[1342,321],[1351,318]],
+  'shop-stock':[[1266,316],[1272,318],[1281,320]],
+  'turn-bank':[[1285,411],[1297,417],[1306,421],[1322,428],[1335,433],[1365,449],[1372,452],
+    [1383,457],[1394,464]],
+  'turn-outside':[[1411,477],[1415,481],[1419,488]],
+  'turn-pipe':[[1361,555],[1368,552],[1383,544],[1390,541],[1416,519]],
+  'descent-bank':[[979,642],[995,635],[1007,629],[1026,618],[1038,612],[1049,606],[1069,598],
+    [1086,592],[1101,589],[1111,587],[1128,584],[1152,579],[1160,576],[1176,571],
+    [1185,567],[1208,554],[1219,548],[1236,539],[1246,533],[1264,523]],
+  'descent-front':[[1045,687],[1053,685],[1073,677],[1087,671],[1106,660],[1113,656],[1131,648],
+    [1140,644],[1162,638],[1170,637],[1182,635],[1190,633],[1210,630],[1225,628],
+    [1234,626],[1250,623],[1273,605],[1285,596],[1293,591],[1310,582],[1317,577],
+    [1327,571],[1336,567]],
+  'arena-west':[[696,682],[735,660],[747,657],[767,646],[780,640]],
+  'arena-east':[[937,638],[948,642]],
+  'arena-front':[[691,705],[699,712],[719,722],[727,725],[746,730],[760,737],[798,746],
+    [815,746],[830,748],[845,748],[870,747],[896,745],[910,743],[918,741]],
+  'lava-bank':[[1049,696],[1060,700],[1080,705],[1102,711],[1125,719],[1133,722],[1152,730],
+    [1176,741],[1185,746],[1205,756],[1218,764],[1230,770],[1249,779],[1261,784],
+    [1296,792],[1313,793],[1333,793],[1360,789],[1378,785],[1397,780]],
+  'south-front':[[951,740],[962,744],[976,750],[983,752],[1001,759],[1010,762],[1030,769],
+    [1040,772],[1067,780],[1080,784],[1096,791],[1106,795],[1135,814],[1143,819],
+    [1155,826],[1178,838],[1184,841],[1202,849],[1211,852],[1227,856],[1237,858],
+    [1248,860],[1256,861],[1289,864],[1304,864],[1314,864],[1320,864],[1344,863],
+    [1355,862],[1379,858],[1391,856],[1416,848],[1425,845],[1432,842],[1449,835],
+    [1456,833],[1462,831]],
+  'portal-front':[[1484,830],[1491,833],[1505,837],[1518,838],[1530,839],[1557,836],[1567,834],
+    [1576,830],[1584,826],[1603,815],[1612,809]],
+  'portal-west':[[1430,745],[1434,744]],
+  'portal-east':[[1634,802],[1641,804],[1647,806]]
 };
 test('B34a native WebP follows surveyed rail tops within one unit and preserves open bays',()=>{
   assert.equal(readFileSync(baked.atlas).toString('ascii',12,16),'VP8L');
@@ -69,7 +108,16 @@ test('B34a native WebP follows surveyed rail tops within one unit and preserves 
   for(const [id,x,bar,gap,shoe] of [
     ['castle-front',257,241,246,251],['road-front',487,378,383,389],
     ['bridge-arcade',318,306,311,317],['river-front',675,432,436,440],
-    ['ring-south',902,192,198,201],['stair-inside',982,221,227,231]
+    ['ring-south',902,192,198,201],['stair-inside',982,221,227,231],
+    ['viaduct-bank',1143,346,352,359],['viaduct-front',1091,410,413,422],
+    ['shop-west',1256,346,350,355],['shop-east',1292,351,356,363],
+    ['shop-landing',1335,325,329,332],['shop-stock',1273,320,323,326],
+    ['turn-bank',1337,436,443,451],['descent-bank',1126,586,591,597],
+    ['descent-front',1191,635,640,646],['arena-west',739,661,665,671],
+    ['arena-east',944,642,646,651],['arena-front',812,748,751,755],
+    ['lava-bank',1221,767,772,778],['south-front',1204,851,855,860],
+    ['portal-front',1554,838,840,844],['portal-west',1432,745,749,754],
+    ['portal-east',1633,803,808,813]
   ])assert.deepEqual([bar,gap,shoe].map(y=>alpha(byId.get(id),x,y)),[255,0,255],id);
 });
 
@@ -132,12 +180,20 @@ test('B34a open pavers and stair treads have no projected pixels at four-unit in
     [862,153,952,173],[893,181,926,187],[950,186,957,197],
     [972,198,980,211],[985,207,993,215],[1005,218,1017,223],
     [1018,235,1030,244],[1020,246,1046,261],[1011,276,1026,287],
-    [994,294,1017,310],[960,323,1010,340],[295,206,304,241],[373,263,400,279],[456,324,471,339],[631,405,721,420]
+    [994,294,1017,310],[960,323,1010,340],[295,206,304,241],[373,263,400,279],[456,324,471,339],[631,405,721,420],
+    [1008,334,1048,361],[1055,357,1110,386],[1124,375,1166,401],[1176,396,1214,433],
+    [1238,400,1254,443],[1274,359,1280,362],[1309,317,1319,321],[1298,325,1309,333],
+    [1289,449,1310,481],[1331,467,1355,521],[1360,492,1396,520],[1275,545,1320,566],
+    [1212,576,1251,608],[1120,609,1182,627],[1054,622,1102,659],[991,659,1011,698],
+    [840,637,878,671],[749,673,955,701],[799,705,850,734],[910,710,922,729],
+    [994,708,1033,743],[1075,735,1120,766],[1130,748,1154,790],[1175,768,1197,812],
+    [1211,794,1235,838],[1246,810,1320,830],[1332,813,1380,836],[1384,807,1412,823],
+    [1443,765,1488,807],[1512,728,1552,775],[1500,777,1564,804],[1576,778,1591,796]
   ])for(let x=l;x<=r;x+=4)for(let y=t;y<=b;y+=4){
     checked++;
     assert.deepEqual(layers.filter(p=>alpha(p,x,y)).map(p=>p.id),[],[x,y].join());
   }
-  assert.ok(checked>900);
+  assert.ok(checked>3700);
 });
 
 test('B34a the six wind masks match the source trees, including branch openings',()=>{
@@ -188,12 +244,24 @@ function commands(x,y,kind='yama'){
   return calls;
 }
 
-test('B34a no cutout of the west road or camp erases a flame, including the hero outline',()=>{
+test('B34a no cutout on the entire route erases a flame, including the hero outline',()=>{
   const fires=area.posts.filter(p=>p.flame);
-  assert.equal(fires.length,34);
-  for(const [x,y] of row.ambient.torches){
-    if(x*1672>1062||y*941>450)continue;
-    assert.ok(fires.some(p=>Math.abs(p.at[0]-x*1672)<4&&Math.abs(p.at[1]-p.flame-y*941)<10),[x,y].join());
+  assert.equal(fires.length,79);
+  assert.equal(fires.filter(p=>p.at[0]<=1062&&p.at[1]<=450).length,34);
+  // The two legacy glows are on a door jamb and a golden spire.
+  const mounts=new Map([['886,641','arena-jamb-891'],['1033,677','switchback-tower']]);
+  assert.equal(row.ambient.torches.length,67);
+  for(const [x,y,h] of row.ambient.torches){
+    const mount=mounts.get([Math.round(x*1672),Math.round(y*941)].join());
+    if(mount){
+      assert.ok(alpha(byId.get(mount),x*1672,(y-.55*h)*941));
+    }else{
+      const centre=(y-.55*h)*941;
+      assert.ok(fires.some(p=>Math.abs(p.at[0]-x*1672)<4&&centre>=p.at[1]-p.rings.at(-1)[0]&&centre<=p.at[1]-p.flame+7),[x,y].join());
+    }
+    if(x*1672<=1062&&y*941<=450){
+      assert.ok(fires.some(p=>Math.abs(p.at[0]-x*1672)<4&&Math.abs(p.at[1]-p.flame-y*941)<10),[x,y].join());
+    }
   }
   for(const {at:[x,y],flame,id,rings} of fires){
     const bowl=y-flame,p=byId.get(id);
@@ -213,6 +281,21 @@ test('B34a no cutout of the west road or camp erases a flame, including the hero
       }
     }
     assert.ok(core>=108,id);
+    // Every native pixel, including the wispy outside edge. A long rail's
+    // deepest point may be far from this bowl, so use local strip depths.
+    for(const q of layers){
+      if(q.depth<=y||q.y>=bowl||q.y+q.h<=p.y||q.x>=p.x+p.w||q.x+q.w<=p.x)continue;
+      for(let i=0;i<p.w*k;i++){
+        const u=p.x+i/k;
+        if(u<q.x||u>=q.x+q.w)continue;
+        const strip=q.stripDepth;
+        if(strip&&strip.depths[Math.floor((u-q.x)/strip.unit+1e-7)]<=y)continue;
+        for(let j=0;j<p.flameHeight*k;j++){
+          const v=p.y+j/k;
+          if(alpha(p,u,v))assert.equal(alpha(q,u,v),0,id+' under '+q.id+' at '+[u,v]);
+        }
+      }
+    }
     for(const [u,v] of [[x,y-6],[x+9,y],[x,y+4]]){
       for(const kind of ['yama','outline']){
         const calls=commands(u,v,kind);
@@ -238,10 +321,43 @@ test('B34a the actual renderer crosses the rail at its local depth, only foliage
       }
     }
   }
-  for(const [x,y] of [[135,206],[198,220],[288,258],[382,328],[424,329],[588,419],[620,432],[782,423],[827,399],[901,358]]){
+  for(const [x,y] of [[135,206],[198,220],[288,258],[382,328],[424,329],[588,419],[620,432],[782,423],[827,399],[901,358],[782,744]]){
     const calls=commands(x,y);
     assert.ok(calls.some(c=>byId.get(c.id).tree&&c.opacity===.4),[x,y].join());
     assert.ok(calls.every(c=>c.opacity===1||byId.get(c.id).tree));
     assert.ok(commands(x,y,'nira').every(c=>c.opacity===1));
+  }
+});
+
+test('B34b two actors reuse the same moving tree only within one frame and camera',()=>{
+  const original=globalThis.document;
+  const {clip}=layout.actorMasks();
+  const sprite=row.scenery.layers.find(p=>p.src.endsWith('/tree-27-only.webp'));
+  const {x,y,w,h}=sprite,mapW=5016,mapH=2823;
+  const image={src:sprite.src};
+  const scenery={foreground:[{image,tree:{x,y,w,h,mapW,mapH},x:x/mapW,y:y/mapH,w:w/mapW,h:h/mapH}]};
+  let poses=0,blends=0;
+  const noop=()=>{};
+  const branch={save:noop,restore:noop,resetTransform:noop,clearRect:noop,setTransform:noop,
+    translate:noop,scale:noop,drawImage(im){assert.equal(im,image);poses++;}};
+  globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>branch})};
+  const ctx={save:noop,restore:noop,resetTransform:noop,beginPath:noop,rect:noop,clip:noop,
+    getTransform:()=>({a:2,d:2,e:0,f:0}),drawImage(im){if(im.getContext)blends++;}};
+  const map={x:-350,y:-200,w:3344,h:1882},fx={time:100,reduced:false};
+  function paint(kind,frame,camera){
+    clip([382/1672,329/941],70,noop,camera,true,0,{width:960,height:600},kind,scenery,frame)(ctx);
+  }
+  try{
+    paint('yama',fx,map);
+    paint('nira',fx,map);
+    assert.deepEqual([poses,blends],[1,2]);
+    paint('yama',{...fx,time:116},map);
+    assert.deepEqual([poses,blends],[2,3]);
+    paint('yama',fx,map);
+    paint('nira',fx,{...map,x:-360});
+    assert.deepEqual([poses,blends],[4,5]);
+  }finally{
+    if(original===undefined)delete globalThis.document;
+    else globalThis.document=original;
   }
 });

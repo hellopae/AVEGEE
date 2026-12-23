@@ -6,13 +6,14 @@ import {drawSceneryPiece,stripPiece,railRuns} from '../route-scenery.js';
 
 export async function prepareCyberhell(row,original){
   const atlas=new Image();
-  atlas.src=baked.atlas;
+  // The atlas and its source rectangles must change versions together.
+  atlas.src=baked.atlas+new URL(import.meta.url).search;
   await atlas.decode();
-  const walkMask=patchMask(row.walkMask,baked.windows);
+  const walkMask=patchMask({...row.walkMask,runs:[]},baked.windows);
   const nav=createFrontierNavigation(walkMask,row.corridor,6,baked.windows.map(p=>p.bounds));
   // Preserve the order of the original colour passes, including the patches
-  // in front of the moving branches. The viaduct and shop still sort normally.
-  const backdrop=new Set(row.scenery.layers.filter(p=>/\/(tree-\d+-(only|front)|river-plaza-rail-(west|east))\.webp$/.test(p.src)));
+  // in front of the moving branches.
+  const backdrop=new Set(row.scenery.layers);
   const {cells,cellProgress}=original;
   const weather=new Map();
   for(let i=0;i<cells.length;i++){
@@ -24,8 +25,6 @@ export async function prepareCyberhell(row,original){
     // A save on the elevated camp or pavilion has no movement history.
     // Follow its actual access path instead of projecting onto the road below.
     landingRest(p,gap,limit){
-      const x=p[0]*nav.cols,y=p[1]*nav.rows;
-      if(!baked.windows.some(({bounds:[l,t,r,b]})=>x>=l&&x<r&&y>=t&&y<b))return null;
       let prev=p;
       for(const next of nav.path(p,row.corridor[0],limit)){
         const dx=next[0]-prev[0],dy=next[1]-prev[1],distance=Math.hypot(dx,dy);
@@ -51,7 +50,26 @@ function actorMasks(atlas,walkMask){
   });
   const flames=masks.filter(p=>p.flameHeight).map(p=>({...p,h:p.flameHeight}));
   const buffers=[];
-  let branches;
+  // Cache the merged clumps on the same device grid as the scenery pass.
+  // All actors in a frame share sceneryFx, including the guide and patrols.
+  function windMask(mask,piece,map,viewport,fx,scale){
+    const pose=mask.pose??={canvas:document.createElement('canvas')};
+    if(pose.fx===fx&&pose.scale===scale&&pose.map===map)return pose;
+    const {canvas}=pose;
+    const pad=Math.ceil(Math.max(piece.w*map.w,piece.h*map.h)*scale*.25)+2;
+    const x=Math.floor((map.x+piece.x*map.w)*scale)-pad;
+    const y=Math.floor((map.y+piece.y*map.h)*scale)-pad;
+    const w=Math.ceil(piece.w*map.w*scale)+2*pad+1;
+    const h=Math.ceil(piece.h*map.h*scale)+2*pad+1;
+    if(canvas.width<w)canvas.width=w;
+    if(canvas.height<h)canvas.height=h;
+    const g=canvas.getContext('2d');
+    g.resetTransform();
+    g.clearRect(0,0,canvas.width,canvas.height);
+    g.setTransform(scale,0,0,scale,-x,-y);
+    drawSceneryPiece(g,piece,map,viewport,null,fx);
+    return Object.assign(pose,{fx,map,scale,x,y});
+  }
   function clip([x,y],height,paint,map,isolated,slot,viewport,kind,scenery,fx){
     const sx=map.w/cols,sy=map.h/rows;
     const [l,t,r,b]=frontierSpriteBounds(map.x+x*map.w,map.y+y*map.h,height);
@@ -111,17 +129,20 @@ function actorMasks(atlas,walkMask){
           // before fading once, even where two moving branches overlap.
           const piece=scenery.foreground.find(p=>p.tree&&p.image.src.endsWith('/'+mask.id+'.webp'));
           if(piece){
-            const scale=Math.min(a,1.5),x0=Math.floor(l*scale),y0=Math.floor(t*scale);
+            const scale=Math.min(a,1.5);
+            const pose=windMask(mask,piece,map,viewport,fx,scale);
+            // Keep the original sprite-space resampling origin. Limit the
+            // blend to the actor, including a bilinear filter margin.
+            const x0=Math.floor(l*scale),y0=Math.floor(t*scale);
             const width=Math.ceil(r*scale)-x0,height=Math.ceil(b*scale)-y0;
-            branches??=document.createElement('canvas');
-            if(branches.width<width)branches.width=width;
-            if(branches.height<height)branches.height=height;
-            const g=branches.getContext('2d');
-            g.resetTransform();
-            g.clearRect(0,0,width,height);
-            g.setTransform(scale,0,0,scale,-x0,-y0);
-            drawSceneryPiece(g,piece,map,viewport,null,fx);
-            c.drawImage(branches,0,0,width,height,e+a*x0/scale,f+d*y0/scale,a*width/scale,d*height/scale);
+            c.save();
+            c.beginPath();
+            c.rect(Math.floor(e+a*(map.x+leftEdge*sx))-2,Math.floor(f+d*t)-2,
+              Math.ceil(2*radius*sx*a)+5,Math.ceil(d*(map.y+foot*sy-t))+5);
+            c.clip();
+            c.drawImage(pose.canvas,x0-pose.x,y0-pose.y,width,height,
+              e+a*x0/scale,f+d*y0/scale,a*width/scale,d*height/scale);
+            c.restore();
             continue;
           }
         }

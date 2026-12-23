@@ -47,15 +47,16 @@ const pt=(x,y)=>[x/cols,y/rows];
 const {solids}=mesh(westCyberhell);
 const {layout}=await withImages('?blockout=1',()=>prepareCyberhell(row,old));
 
-test('B34a loads on entry only, preserves owner layout, snow, progress and untouched roads',()=>{
+test('B34a loads on entry only, preserves owner layout, snow, progress and other routes',()=>{
   assert.deepEqual(row,baseline);
   assert.deepEqual(before.cells,old.cells);
   assert.equal(plain.dungeonNavigation(id),old);
   assert.equal(layout.scenery.tiles,row.scenery.tiles);
   assert.equal(layout.scenery.layers,row.scenery.layers);
   const moved=layout.scenery.backdrop;
-  assert.equal(moved.size,27);
-  for(const p of row.scenery.layers)assert.equal(moved.has(p),p.x<2937);
+  assert.deepEqual(baked.windows.map(w=>w.bounds),[[0,0,1672,941]]);
+  assert.equal(moved.size,31);
+  for(const p of row.scenery.layers)assert.ok(moved.has(p),p.src);
   for(const key of ['asia:west','th:asia']){
     assert.deepEqual(view.dungeonNavigation(key).cells,plain.dungeonNavigation(key).cells);
   }
@@ -80,7 +81,7 @@ test('B34a loads on entry only, preserves owner layout, snow, progress and untou
   }
   assert.deepEqual(seen,nav.cells);
   for(const y of [330,339,347,355])assert.ok(nav.clear(pt(962,y),pt(1015,y)));
-  // Both crossings of the hand-off, including the sloping tower shoulder.
+  // Former crossings of the hand-off, including the sloping tower shoulder.
   for(const x of [980,1004,1062]){
     const edges=u=>Array.from({length:125},(_,i)=>310+i).filter(y=>nav.cells[y*cols+u]);
     const a=edges(x-1),b=edges(x);
@@ -135,7 +136,8 @@ function walk(from,to,limit=1){
 
 test('B34a a free approach reaches the base with room for both feet',()=>{
   const north=new Set(['castle-bank','bend-bank','basin-bank','pavilion-arcade',
-    'ring-north','stair-outside','stair-west','stair-landing']);
+    'ring-north','stair-outside','stair-west','stair-landing','viaduct-bank','shop-west','turn-bank','turn-outside',
+    'descent-bank','arena-west','arena-east','lava-bank','portal-west']);
   const obstacles=solids.flatMap(o=>o.line?[]:o.bases);
   let samples=0;
   for(const {id,line,thickness} of westCyberhell.rails){
@@ -164,20 +166,25 @@ test('B34a a free approach reaches the base with room for both feet',()=>{
 });
 
 test('B34a gate, pavilion, camp, checkpoints, patrols and followers have return paths',()=>{
-  const [gate0,gate1]=view.dungeonCheckpointProgress(id);
+  const [gate0,gate1,gate2]=view.dungeonCheckpointProgress(id);
   for(const [limit,targets] of [
     [gate0-view.DUNGEON_GATE_GAP,[pt(177,153),view.dungeonGuideAnchor(game),
       row.restPavilion.position,row.restPavilion.companion]],
-    [gate1-view.DUNGEON_GATE_GAP,[row.corridor[row.checkpointVertex[0]],row.challengeCamp.position,[.5411,.1740]]]
+    [gate1-view.DUNGEON_GATE_GAP,[row.corridor[row.checkpointVertex[0]],row.challengeCamp.position,[.5411,.1740],
+      row.merchantHouse.position,[.7803,.3413],pt(1315,317)]],
+    [gate2-view.DUNGEON_GATE_GAP,[row.corridor[row.checkpointVertex[1]],pt(1130,620)]],
+    [1,[row.corridor[row.checkpointVertex[2]],row.colosseum.position,[.5142,.6879],pt(859,638),pt(1530,731)]]
   ]){
     for(const p of targets){
       walk(start,p,limit);
       walk(p,start,limit);
     }
   }
+  const enemies=view.dungeonEnemyPositions(game);
+  assert.deepEqual(enemies.map(e=>e.id),[0,1,2,...Array.from({length:6},(_,i)=>'patrol:'+i)].map(v=>id+':'+v));
   const anchors=[view.dungeonGuideAnchor(game),row.restPavilion.position,row.restPavilion.companion,
     row.challengeCamp.position,[.5411,.1740],...row.checkpointVertex.map(i=>row.corridor[i]),
-    ...view.dungeonEnemyPositions(game).map(e=>e.anchor),row.merchantHouse.position,row.colosseum.position,
+    ...enemies.map(e=>e.anchor),row.merchantHouse.position,row.colosseum.position,
     row.corridor.at(-1),pt(177,153),pt(990,341)];
   for(let i=1;i<row.corridor.length;i++)assert.ok(nav.clear(row.corridor[i-1],row.corridor[i]),String(i));
   for(const a of anchors){
@@ -225,10 +232,11 @@ test('B34a failed atlas decode leaves navigation intact and can be retried',asyn
   });
 });
 
-test('B34a Nira and the guide follow both branch paths and remount on the same landing',()=>{
+test('B34a Nira and HOME-67 follow the entire road and every side branch in both directions',()=>{
   const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
-  for(const [i,goal] of [row.restPavilion.position,row.challengeCamp.position].entries()){
-    const limit=view.dungeonCheckpointProgress(id)[i]-view.DUNGEON_GATE_GAP;
+  const [first,second]=view.dungeonCheckpointProgress(id).map(p=>p-view.DUNGEON_GATE_GAP);
+  for(const [goal,limit] of [[row.restPavilion.position,first],[row.challengeCamp.position,second],
+    [row.merchantHouse.position,second],[row.colosseum.position,1],[pt(1530,731),1],[row.corridor.at(-1),1]]){
     for(const [from,to] of [[start,goal],[goal,start]]){
       let hero=from,nira=view.dungeonFollowerRest(from,id,limit);
       let guide=view.dungeonGuideRest(hero,nira,hero,id,limit);
@@ -270,8 +278,25 @@ test('B34a both stairways admit outer and inner lanes, with no shortcut across t
   for(const x of [860,890,922,944,965])assert.ok(!nav.walkable(pt(x,247)));
 });
 
+test('B34b both jambs leave the full stair lanes open, including the shop threshold',()=>{
+  for(const [left,right,top,bottom] of [[1304,1320,316,325],[840,878,637,662],[1512,1553,728,766]]){
+    for(let x=left+.5;x<right+1;x++){
+      assert.ok(nav.clear(pt(x,top),pt(x,bottom)),[x,top].join());
+      assert.ok(nav.clear(pt(x,bottom),pt(x,top)));
+    }
+  }
+  for(const [a,b] of [
+    [[1210,468],[1210,595]],[[1132,410],[1132,616]],[[1171,622],[1171,777]],
+    [[1304,321],[1340,430]],[[1258,380],[1215,383]],[[1490,733],[1484,780]]
+  ])assert.ok(!nav.clear(pt(...a),pt(...b)),[a,b].join());
+  for(const [x,y] of [[1237,376],[1278,385],[1032,699],[1351,459],[723,683],[1452,745],[1614,785]]){
+    assert.ok(!nav.walkable(pt(x,y)),[x,y].join());
+  }
+});
+
 test('B34a old saves recover to a nearest allowed cell and masonry alone triggers the silhouette',()=>{
-  for(const p of [pt(234,240),pt(938,199),pt(420,343),pt(843,395)]){
+  for(const p of [pt(234,240),pt(938,199),pt(420,343),pt(843,395),
+    pt(1094,426),pt(1303,598),pt(810,754),pt(1204,859),pt(1549,843)]){
     assert.ok(old.walkable(p)&&!nav.walkable(p),String(p));
     const q=view.dungeonSnap(p,id);
     const d=a=>((a[0]-p[0])*cols)**2+((a[1]-p[1])*rows)**2;
@@ -292,4 +317,13 @@ test('B34a import map pins both view aliases and all new route modules',()=>{
   for(const path of ['dungeon-view',...['','-view','-baked'].map(s=>'route-blockout/west-cyberhell'+s)]){
     assert.match(imports['./src/'+path+'.js'],/\?v=[^-]+-[^-]+-b34-/);
   }
+});
+
+test('B34b the mask atlas takes the cache tag from the renderer',async()=>{
+  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+  const tag=html.match(/west-cyberhell-view\.js(\?v=[^"]+)/)[1];
+  assert.ok(html.includes('west-cyberhell-baked.js'+tag));
+  const versioned=await import('../src/route-blockout/west-cyberhell-view.js'+tag);
+  await withImages('?blockout=1',()=>versioned.prepareCyberhell(row,old));
+  assert.equal(decoded.at(-1),baked.atlas+tag);
 });

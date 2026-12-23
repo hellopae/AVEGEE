@@ -401,17 +401,15 @@ def bake(scene):
 
     for patch in patches:
         bounds = patch["bounds"]
-        patch["spans"] = walk_spans(walk.crop(bounds), bounds[0])
+        if not border34:
+            patch["spans"] = walk_spans(walk.crop(bounds), bounds[0])
         name = patch["name"]
         dest = DEST / ("bp1" if name == "bp1" else
                        "bp2a" if name in ("gate", "west", "pool", "north") else "bp2b")
         if border34:
             dest = DEST / "b34"
-            # Splice only the stair above the eastern road and the two
-            # halves of the last newel. The colosseum keeps its old spans.
             patch["windows"] = [dict(bounds=b, spans=walk_spans(walk.crop(b), b[0]))
                                 for b in patch["windows"]]
-            patch.pop("spans")
         if border23:
             dest = DEST / "b23"
         if courtyard:
