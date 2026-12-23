@@ -269,7 +269,10 @@ def build(review=None, pilot=False):
                     if pilot:
                         # Picture pixels / second. Distant ripples move towards the bend.
                         piece['drift'] = ([4, 3] if r['group'] == 'lava' else
-                                          [-8, 4] if spec['id'] in ('behind-posts', 'right-channel') else [10, 4])
+                                          [-14, 7] if spec['id'] in ('behind-posts', 'right-channel') else [17, 7])
+                        # Pale painted rivers swallow an overlay: hard light keeps the drawn ripples visible.
+                        if r['group'] == 'ice': piece['blend'] = 'hard-light'
+                if pilot and r['group'] == 'waterfall': piece['opacity'] = round(min(.9, piece['opacity'] * 1.35), 2)
             pieces.append(piece); rec.update(rect=rect, kept=True); info.append(rec)
             if spec.get('embers'):
                 e = embers(m, spec['embers'], len(pieces), spec.get('ember_px', 28))
