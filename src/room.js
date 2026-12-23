@@ -1,7 +1,7 @@
 import {canteenRoomFrame,WAIT_SPOTS} from './canteen-room-motion.js';
 export {canteenServerPoint} from './canteen-room-motion.js';
 import {roomBlockout,roomFades} from './route-blockout/room-floor.js';
-import {roomFlames,flameSheet} from './route-blockout/room-flames.js';
+import {roomFlames,WEST_FRONT,flameSheet} from './route-blockout/room-flames.js';
 import {drawShackles,shackleSheet} from './route-blockout/room-shackles.js';
 import {roomLighting} from './route-blockout/room-light.js';
 import { MAGIC_MIRROR_URL } from './asset-preload.js';
@@ -323,14 +323,15 @@ export function roomFrontTrees(bgSrc,def,plan) {
 export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true) {
   if(g.zone==='th'&&bgSrc===TH_CANTEEN_BG)workerCarryReady('th'); // decode the tray before the first serving
   const plan = roomBlockout(g.zone, def.k, bgSrc);
-  const asiaCanteen = plan?.zone === 'asia' && def.k === 'canteen';
-  if (asiaCanteen) room = {...room, ...ASIA_CANTEEN_ROOM};
+  const bakedCuts = plan?.zone === 'asia' || plan?.zone === 'west';
+  const sharedCanteen = bakedCuts && def.k === 'canteen';
+  if (sharedCanteen) room = {...room, ...ASIA_CANTEEN_ROOM};
+  if (sharedCanteen && plan.zone === 'west' && plan.lit) room.fogScale = .45;   // under the dusk the floor fog reads as a grey sheet on the red deck
   const flames = plan && roomFlames(plan);
   const shackled = plan && def.k === 'tarang';
   let backdropSheet;
   // Keep sparse, full-frame source images out of the canvas command
   // buffer. Each stamped mask retains only its native painted bounds.
-  const bakedCuts = plan?.zone === 'asia' || plan?.zone === 'west';
   const stamps = bakedCuts ? new Map() : null;
   function roomStamp(src,image,[top,bottom,left,right]){
     const epoch=gpuLossEpoch();
@@ -353,10 +354,10 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
   const foregroundSrc = plan?.front || terrace?.front || ROOM_FOREGROUNDS[bgSrc];
   const layers = terrace?.layers || ROOM_DEPTH_LAYERS[bgSrc] || [];
   const depthLayers = plan?.layers ?? layers;
-  const asiaTea = plan?.zone === 'asia' && def.k === 'tea';
+  const bakedTea = bakedCuts && def.k === 'tea';
   const teaTable = bgSrc === TH_TEA_BG ? depthLayers[0]
-    : asiaTea ? depthLayers.find(layer=>layer.src.includes('-seat-v')) : null;
-  const teaBed = asiaTea && depthLayers.find(layer=>layer.src.includes('-bed-v'));
+    : bakedTea ? depthLayers.find(layer=>layer.src.includes('-seat-v')) : null;
+  const teaBed = bakedTea && depthLayers.find(layer=>layer.src.includes('-bed-v'));
   const frontCache = FRONT_CACHE[bgSrc] || FRONT_CACHE.default;
   const opaqueFrontTrees = bgSrc === TH_CANTEEN_BG || bgSrc === TH_LAN_BG || teaTable || bgSrc === TH_KRATA_BG || bgSrc === TH_TARANG_BG;
   // FB3-T9 (owner 22 Nov): left of the map = red, middle = green, right = white (the banyan of that colour, same place and height as before); (these room pictures are Zone 1's)
@@ -410,7 +411,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
   // horizontal first leg runs off the tapered deck at the outer seats.
   function departure(from,elapsed,index,nira) {
     const pose = teaDeparturePose(from,elapsed,index,nira);
-    if (asiaTea) {
+    if (bakedTea) {
       const [x,y] = plan.snap(...from);
       const v = Math.max(y,pose.point[1]);
       const progress = Math.min(1,(v-y)/(TEA_ENTRY[1]-y));
@@ -940,8 +941,8 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       if (silhouettes && def.k === 'ngiw') silhouettes.push(room.crew,...room.souls);
       drawForeground = roomOccluder(foregroundSrc);
       // Past the last stair post the actor is in front of the parapet.
-      if (drawForeground && plan?.frontDepth != null) {
-        acts.push({ y:plan.frontDepth, fn:drawForeground });
+      if (drawForeground && (plan?.frontDepth != null || plan?.zone === 'west')) {
+        acts.push({ y:plan.frontDepth ?? WEST_FRONT, fn:drawForeground });
         drawForeground = null;
       }
       for (const {src, y} of depthLayers) {
@@ -1159,7 +1160,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         const [x,y,face]=room.cooks?.[cooks++%room.cooks.length] || [...pose.point,pose.face];
         // Cooks stand on the kitchen side of the counter, outside the
         // public floor. Keep their feet behind its rim, above the tall pots.
-        addWorker(worker,[x,plan && room.cooks && !asiaCanteen ? Math.min(y,x>.6 ? 204/468 : 182/468) : y],face,cookProgress(g,worker));
+        addWorker(worker,[x,plan && room.cooks && !sharedCanteen ? Math.min(y,x>.6 ? 204/468 : 182/468) : y],face,cookProgress(g,worker));
       }
       // Idle workers use the clear floor by the door. Dam waits outside (owner 22 Dec).
       if(thai&&canteenActive(g)){
@@ -1178,7 +1179,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         let servers=0;
         for(const worker of workers)if(spots.length&&near(worker)){
           const spot=spots.shift();
-          if(asiaCanteen && worker.job?.kind==='food'){
+          if(sharedCanteen && worker.job?.kind==='food'){
             const distance=Math.hypot(worker.x-at[0],worker.y-at[1]);
             addWorker({...worker,heading:'side'},asiaServerPoint(distance,servers++%2),worker.meal?1:-1);
           }else addWorker(worker,spot,1);
@@ -1190,7 +1191,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         // Sync that release to the shelf timer, independently of pantry batches.
         const cook=worker.job?.kind==='cook';
         const clock=thai&&cook ? 125*(7+8*(worker.job.ms||0)/KITCHEN.mealMs) : idleTime;
-        const walking=thai || (asiaCanteen && worker.job?.kind==='food');
+        const walking=thai || (sharedCanteen && worker.job?.kind==='food');
         drawWorker(ctx,{...worker,x:atX,y:atY,moving:walking&&!cook&&!!worker.moving,
           sitting:false,face,mealMotion:projectWorkerMealMotion(worker,positions)},clock,h);
         if(progress!=null)overlay(()=>{
@@ -1230,7 +1231,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       if (wakeTeam) departures().forEach(drawDeparture);
       for (const {actor:c,point,face,distance} of teaRoomArrivals(g)) {
         let [x,y] = point;
-        if (asiaTea) {
+        if (bakedTea) {
           const seat = teaSeatPoint(c.teaRest.seat ?? 0);
           const [u,v] = plan.snap(...seat);
           const progress = Math.min(1,distance/(Math.abs(seat[0]-TEA_ENTRY[0])+TEA_ENTRY[1]-seat[1]));
@@ -1481,7 +1482,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         const down = img(sleepArt());
         if (!down) drawStandee(ctx,'hero-yama',px(P.x),py(P.y),U*HERO_H,t,'👑',P.face);     // still loading: the ordinary pose on the bed, never an empty bed
         if (down) {
-          const width = asiaTea ? heroH * (teaWidths[outfit] ?? teaWidths.asia)[recoverySleep ? 1 : 0]
+          const width = bakedTea ? heroH * (teaWidths[outfit] ?? teaWidths.asia)[recoverySleep ? 1 : 0]
             : U * lyingWidth(down, img('hero-yama'));
           const height = width * down.naturalHeight / down.naturalWidth;
           const breath = recoverySleep || prefersReducedMotion() ? 0 : (1 - Math.cos(sleepElapsed * Math.PI / 1400)) * .012;

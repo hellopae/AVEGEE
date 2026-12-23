@@ -196,7 +196,7 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
     const tex = fogTexture(); if (!fog || !tex) return;
     const { ctx: c, cv } = fog; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
     const offs = fogOffsets(timeMs), stripH = cv.height * .5, W = cv.width;
-    c.globalAlpha = ROOM_FX.fog.alpha;
+    c.globalAlpha = ROOM_FX.fog.alpha * (room.fogScale ?? 1);
     [[.56, offs[0], 1], [.8, offs[1], 1.25]].forEach(([yy, o, k]) => {   // the lower bank is a little bigger / nearer
       const w = W * k, x = -o * w;
       c.drawImage(tex, x, cv.height * yy - stripH * k * .5, w, stripH * k); c.drawImage(tex, x + w, cv.height * yy - stripH * k * .5, w, stripH * k);

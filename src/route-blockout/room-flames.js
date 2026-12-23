@@ -118,25 +118,75 @@ const westHearths={
     [103,652,25,29,"corner"],[1641,786,32,35,471],
     [621,742,30,36,"cups"],[1094,742,30,36,"cups"],[765,797,11,15,"lamps"],[950,797,11,15,"lamps"],
   ]},
+  dab:{h:916,tile:[96,96,73],points:[
+    [12,48,17,19,89],[1706,48,17,19,89],[641,168,18,19,132],[1079,168,18,19,132],
+    [170,239,19,21,185],[1549,239,19,21,185],[560,363,19,20,233],[718,363,19,20,233],
+    [1002,363,20,21,233],[1161,363,19,20,233],[42,403,23,26,303],[1676,403,23,26,301],
+    [200,632,29,33,'flank'],[591,773,33,39,'cups'],[1126,773,33,39,'cups'],
+  ]},
+  lan:{h:916,tile:[88,88,68],points:[
+    [211,25,10,12,44],[501,134,10,12,99],[589,135,10,13,99],[656,137,10,13,99],[711,134,10,13,99],
+    [1369,102,12,15,80],[129,271,13,18,'shed'],[206,249,14,17,'shed'],[291,265,13,16,'shed'],
+    [1253,252,14,17,'hoist'],[1370,286,14,18,'hoist'],[1632,289,22,26,203],
+    [613,300,13,16,195],[765,300,13,15,195],[969,300,13,15,195],[1108,300,13,15,195],
+    [95,364,15,18,245],[1571,375,13,16,254],[151,416,17,20,305],
+    [524,392,15,17,245],[599,395,9,10,241],[722,395,9,10,241],[801,395,9,10,241],
+    [922,395,9,10,241],[1000,395,9,10,241],[1124,395,9,10,241],[1192,392,15,17,245],
+    [1351,453,14,18,'back-chain'],[1118,508,20,24,'west-chain'],[1420,646,21,25,'gate'],[1628,606,20,24,388],
+    [246,673,25,30,'braziers'],[727,836,23,27,'cups'],[988,836,23,27,'cups'],
+  ]},
+  krajok:{w:1714,h:918,tile:[96,96,73],points:[
+    [672,107,13,16,95],[1044,107,13,16,95],[1373,222,10,12,158],[1528,222,10,12,158],
+    [535,228,16,18,217],[1183,228,16,18,217],[427,281,21,24,217],[678,277,21,24,217],[1036,277,21,24,217],
+    [1344,327,19,23,218],[1567,327,19,23,'portal'],[156,485,31,36,'lamps'],[1710,485,31,36,'lamps'],
+    [689,767,30,34,'cups'],[1026,767,30,34,'cups'],
+  ]},
+  sawan:{h:917,tile:[96,96,73],points:[
+    [729,293,20,29,209],[1034,293,20,29,209],[290,326,18,24,230],[114,361,19,25,'lodge'],
+    [589,327,18,22,240],[1161,327,18,22,240],[653,339,10,14,228],[1101,339,10,14,228],
+    [1275,394,14,20,257],[1461,370,10,14,257],[65,540,23,31,364],
+    [1615,577,19,25,'braziers'],[1555,657,20,26,429],[724,735,19,28,'cups'],[958,735,19,28,'cups'],
+  ]},
+  tea:{w:1672,h:941,tile:[114,96,74],points:[[1142,255,29,29,175,1]]},
+  canteen:{w:1024,h:576,tile:[96,80,58],points:[[610,222,15,10,'kitchen',1]]},
 };
+
+// A cutout reveals the scenery on the backdrop by erasing this canvas. The
+// painting shows every flame in full, so a deeper cutout that covers a flame
+// must not erase it. `over`: nobody can stand between the two, so the flame
+// takes the depth of that cutout. `late`: people do walk in front of the wall
+// torches of a building, so those flames go under whatever is left once all
+// cutouts are done. Slots as in westHearths.
+const westOver={
+  sala:{over:{4:'column',5:'column'}},
+  ngiw:{late:[5,6,7,8,9,10]},
+  lokan:{over:{9:'front'}},
+  lan:{over:{5:'hoist',16:'shed',32:'beasts',33:'beasts'},late:[17]},
+  krajok:{over:{9:'portal',13:'front',14:'front'},late:[2,3]},
+  sawan:{over:{9:'platform',12:'front'},late:[2]},
+};
+/** Depth of a west foreground without a depth of its own: over everybody. */
+export const WEST_FRONT=9;
 
 export function roomFlames(plan){
   const {width,height,key}=plan;
   const asia=plan.zone==='asia';
   const west=plan.zone==='west';
   const hearth=west&&westHearths[key];
-  const list=west?hearth?.points.map(([x,y,...args],i)=>[i,x*width/1716,y*height/hearth.h,...args])
+  const list=west?hearth?.points.map(([x,y,...args],i)=>[i,x*width/(hearth.w??1716),y*height/hearth.h,...args])
     :(asia?asiaSurvey:survey)[key];
   if(!list)return null;
-  const atlas=west?{...hearth,w:1716,centres:hearth.points,src:'img/rooms-wide/west-'+key+'-hearths-v1.webp'}
+  const atlas=west?{w:1716,...hearth,centres:hearth.points,src:'img/rooms-wide/west-'+key+'-hearths-v1.webp'}
     :asia&&hearths[key];
-  const layers=[...plan.layers,{src:plan.front,y:plan.frontDepth}];
+  const layers=[...plan.layers,{src:plan.front,y:plan.frontDepth??(west?WEST_FRONT:plan.frontDepth)}];
+  const named=name=>layers.find(o=>o.src?.includes('-'+key+'-'+name+'-v'));
   const cuts=new Map();
   const fires=list.map(([slot,x,y,w,h,base,wide=0,cold=false])=>{
-    const layer=typeof base==='string' && layers.find(o=>o.src.includes('/'+(plan.zone??'th')+'-'+key+'-'+base+'-v'));
+    const layer=typeof base==='string' && named(base);
     const depth=layer ? layer.y : base/height;
     const r=Math.max(15,w*.72,h*.95);
-    const fire={slot,x,y,w,h,depth,wide,cold,phase:(slot*.618034)%1,
+    const over=west&&westOver[key]?.over?.[slot];
+    const fire={slot,x,y,w,h,depth,order:over?named(over).y:depth,late:!!(west&&westOver[key]?.late?.includes(slot)),wide,cold,phase:(slot*.618034)%1,
       patch:[slot%10*96,Math.floor(slot/10)*96,96,96,x-r,y-h*.43-r,2*r,2*r]};
     if(layer&&!asia&&!west){
       if(!cuts.has(layer.src))cuts.set(layer.src,[]);
@@ -147,8 +197,8 @@ export function roomFlames(plan){
   // Equal-depth fixtures cannot straddle an actor. Share their draw state.
   const groups=new Map();
   for(const fire of fires){
-    if(!groups.has(fire.depth))groups.set(fire.depth,[]);
-    groups.get(fire.depth).push(fire);
+    if(!groups.has(fire.order))groups.set(fire.order,[]);
+    groups.get(fire.order).push(fire);
   }
   const cache=new Map();
   // Native nonempty bounds (right and bottom exclusive). Restrict the
@@ -171,6 +221,13 @@ export function roomFlames(plan){
     'img/rooms-wide/th-krajok-lamp-se-v1.webp':[1500,489,1530,543],
     'img/rooms-wide/th-krajok-front-v5.webp':[0,562,1717,859],
   };
+  let cellCanvas;
+  function lateCell(size){
+    if(typeof document==='undefined')return null;
+    cellCanvas??=document.createElement('canvas');
+    if(cellCanvas.width<size)cellCanvas.width=cellCanvas.height=size;
+    return cellCanvas.getContext('2d');
+  }
   return {
     patchSrc:atlas?.src,
     backdrop(ctx,box,sheet,patches){
@@ -227,7 +284,7 @@ export function roomFlames(plan){
       // transparent canvas. Cut the lip out of the flame there, so the lit
       // bowl shows through; stamping its unlit paint left a grey bar.
       const lip=west&&backed?'destination-out':'source-over';
-      function patch(slot,row){
+      function patch(slot,row,ctx){
         ctx.globalCompositeOperation=lip;
         const [x,y]=atlas.centres[slot],[w,h,anchor]=atlas.tile;
         const dx=box.w/atlas.w,dy=box.h/atlas.h;
@@ -250,44 +307,66 @@ export function roomFlames(plan){
         ctx.drawImage(sheet,120,816,120,120,fire.cx-size*1.55,box.oy+depth*box.h-size*.53,size*3.1,size*1.06);
       }
       ctx.restore();
+      function draw({slot,cx,cy,w,h,wide,cold,tick,pulse},ctx){
+        // Halo and flame share a padded cell, registered at row 77.
+        // Both strips use square cells. Fill a hearth with independent
+        // tongues, preserving the rim anchor and the arch of the opening.
+        if(patches&&!west)patch(slot,0,ctx);
+        const hearth=(key==='krata'&&slot<=2)||(west&&key==='tea');
+        const count=hearth?(w>30?5:3):1;
+        if(hearth&&!asia&&!west){
+          ctx.save();
+          ctx.beginPath();
+          ctx.ellipse(cx,cy,w*sx/2,h*sy,0,Math.PI,2*Math.PI);
+          ctx.clip();
+        }
+        for(let i=0;i<count;i++){
+          const offset=i-(count-1)/2;
+          const phase=tick+offset*.37;
+          const size=h*sy*(wide?2.63:2.25)*(1+.033*Math.sin(phase*2*Math.PI));
+          const frame=Math.floor(phase*8)&7;
+          const x=cx+offset*w*sx/count;
+          const width=cold?size*.72:size;
+          ctx.drawImage(cold?patches:sheet,frame*120,cold?(west?atlas.tile[1]*2:64):576+wide*120,120,120,
+            x-width/2,cy-size*77/120,width,size);
+        }
+        if(hearth){
+          if(!asia&&!west)ctx.restore();
+          if(patches)patch(slot,1,ctx);
+        }
+        else if(west||(asia&&(key==='canteen'||(key==='dab'&&slot>0))))patch(slot,1,ctx);
+        else if(h>=15){
+          const rise=tick%1;
+          ctx.globalAlpha=.84*Math.sin(Math.PI*rise);
+          ctx.fillRect(cx+w*sx*.29*pulse,cy-h*sy*(.5+rise*.72),sx*.94,sy*1.6);
+          ctx.globalAlpha=1;
+        }
+      }
       for(const [depth,group] of groups)acts.push({y:depth,fn:()=>{
         ctx.save();
         ctx.imageSmoothingEnabled=true;
         ctx.fillStyle='#ffcf64';
-        for(const {slot,cx,cy,w,h,wide,cold,tick,pulse} of group){
-          // Halo and flame share a padded cell, registered at row 77.
-          // Both strips use square cells. Fill a hearth with independent
-          // tongues, preserving the rim anchor and the arch of the opening.
-          if(patches&&!west)patch(slot,0);
-          const hearth=key==='krata'&&slot<=2;
-          const count=hearth?(w>30?5:3):1;
-          if(hearth&&!asia&&!west){
-            ctx.save();
-            ctx.beginPath();
-            ctx.ellipse(cx,cy,w*sx/2,h*sy,0,Math.PI,2*Math.PI);
-            ctx.clip();
-          }
-          for(let i=0;i<count;i++){
-            const offset=i-(count-1)/2;
-            const phase=tick+offset*.37;
-            const size=h*sy*(wide?2.63:2.25)*(1+.033*Math.sin(phase*2*Math.PI));
-            const frame=Math.floor(phase*8)&7;
-            const x=cx+offset*w*sx/count;
-            const width=cold?size*.72:size;
-            ctx.drawImage(cold?patches:sheet,frame*120,cold?(west?atlas.tile[1]*2:64):576+wide*120,120,120,
-              x-width/2,cy-size*77/120,width,size);
-          }
-          if(hearth){
-            if(!asia&&!west)ctx.restore();
-            if(patches)patch(slot,1);
-          }
-          else if(west||(asia&&(key==='canteen'||(key==='dab'&&slot>0))))patch(slot,1);
-          else if(h>=15){
-            const rise=tick%1;
-            ctx.globalAlpha=.84*Math.sin(Math.PI*rise);
-            ctx.fillRect(cx+w*sx*.29*pulse,cy-h*sy*(.5+rise*.72),sx*.94,sy*1.6);
-            ctx.globalAlpha=1;
-          }
+        for(const fire of group)if(!(backed&&fire.late))draw(fire,ctx);
+        ctx.restore();
+      }});
+      const late=backed?fires.filter(fire=>fire.late):[];
+      if(late.length)acts.push({y:WEST_FRONT+1,fn:()=>{
+        ctx.save();
+        ctx.imageSmoothingEnabled=true;
+        ctx.globalCompositeOperation='destination-over';
+        for(const fire of late){
+          // Cut the lip on a cell of its own: on the room canvas it would
+          // take a bite out of the person standing in front of the bowl.
+          const half=Math.ceil(fire.h*sy*1.55),size=half*2,x=Math.floor(fire.cx)-half,y=Math.floor(fire.cy)-half;
+          const cell=lateCell(size);
+          if(!cell){draw(fire,ctx);continue;}
+          cell.setTransform(1,0,0,1,0,0);
+          cell.clearRect(0,0,cell.canvas.width,cell.canvas.height);
+          cell.translate(-x,-y);
+          cell.imageSmoothingEnabled=true;
+          cell.fillStyle='#ffcf64';
+          draw(fire,cell);
+          ctx.drawImage(cell.canvas,0,0,size,size,x,y,size,size);
         }
         ctx.restore();
       }});
