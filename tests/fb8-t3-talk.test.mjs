@@ -49,3 +49,7 @@ test('T2c: the punishment shows the picture first, then the talk - nothing of it
   assert.match(body, /talkWindow\(\[`\$\{head\}: \$\{t\('punish\.quote'\)\}`, en \? t\('punish\.explanation'\) : p\.text\]/);
   assert.match(body, /punish\.recover/);
 });
+
+test('T2d: no editor mark is left inside the script data', () => {
+  assert.doesNotMatch(read('src/z3d-raw-old.js'), /\[เดิม/);
+});
