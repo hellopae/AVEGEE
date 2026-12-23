@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createGame} from '../src/game.js';
-import {CHARACTER_HISTORY, KIN_HISTORY} from '../src/e1-content.js';
+import {CHARACTER_HISTORY, KIN_HISTORY, KIN_CONTENT, CROSS_ZONE_LINES} from '../src/e1-content.js';
 import {openHistoryCards, showFamilyNote, headId, cardsFromFoeSprite, noteBattleHistory} from '../src/history-unlock.js';
 import {t} from '../src/i18n.js';
 globalThis.Image=class {};
@@ -215,4 +215,13 @@ test('Q2 rescuing Taan in zones 3 and 4 opens his card without talking', () => {
 
 test('Q2 deva.west.arrival spells vampire with the thanthakhat', () => {
   assert.match(t('deva.west.arrival'), /ปีศาจแวมไพร์ หายไปไหนแล้ว/);
+});
+
+test('GH1: no quest or cross-zone line speaks of the old guards (uncle, horse head, wings, staff)', () => {
+  const guard = [...KIN_CONTENT.filter(q => q.id === 'kinGuard'), ...CROSS_ZONE_LINES.filter(c => /guard/.test(c.id))];
+  assert.equal(guard.length, 6);
+  for (const c of guard) assert.doesNotMatch(JSON.stringify(c), /ลุง|หลาน|หัวม้า|มีปีก|คทา/, c.id);
+  const q = KIN_CONTENT.find(q => q.id === 'kinGuard');
+  assert.equal(q.dialogue.length, 3);
+  for (const c of q.choices) assert.ok(q.dialogue[2].some(l => l.startsWith(`**[${c}]** → WATSON-03: `)), c);
 });
