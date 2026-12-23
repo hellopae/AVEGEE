@@ -9440,8 +9440,7 @@ function openBattleReward() {
   const profile = r.victoryProfile;
   // FB6 BA7: a border / gate reward carried the old painting of the gate - the live place takes its spot
   const roadPosition = r.background && roadBattlePosition(r.background);
-  const atGate = (typeof onBorderRoad === 'function' && onBorderRoad() && !roadPosition ||
-    !!r.background && r.background === themeBackground(g.zone, 'frontier')) && !!globalThis.document?.body;
+  const atGate = (typeof onBorderRoad === 'function' && onBorderRoad() || !!r.background && r.background === themeBackground(g.zone, 'frontier')) && !!globalThis.document?.body;
   if (atGate) void showBattlePlace();
   if (model.coin > 0) totals.push(`<div class="reward-row"><img src="img/ui/icon-coin.webp?v=dr1b1-icons" alt=""><span><b>${esc(t('reward.coin'))}</b></span><span class="amt" aria-hidden="true" data-reward-coin>+${model.coin}</span></div>`);
   if (model.exp > 0) totals.push(`<div class="reward-row"><span class="badge">EXP</span><span><b>${esc(t('reward.exp'))}</b></span><span class="amt" aria-hidden="true" data-reward-exp>+${model.exp}</span></div>`);

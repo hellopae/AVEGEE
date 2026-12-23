@@ -74,15 +74,15 @@ function rewardHarness(g,{reduced=false}={}) {
   return {ctx,c,dlg,get html(){return html;},get changes(){return changes;},get closes(){return closes;},node:name=>elements.get('[data-reward-'+name+']'),
     open:()=>ctx.openBattleReward(),oldCloseEvent:()=>[...events].forEach(fn=>fn())};
 }
-test('BG1 the reward dialog keeps the battle painting and its crop even on an active road',()=>{
-  for (const [zone,id] of [['asia',23],['west',34]]) {
-    const background=`img/frontier-route/battle-border-${id}-v1.webp`;
+test('BG1 + BA7: on the road the live border stands behind the reward; the battle painting (with its crop) only off the road',()=>{
+  for (const [zone,id] of [['asia',23],['west',34]]) for (const onRoad of [true,false]) {
+    const background=`img/frontier-route/battle-border-${id}-v1.webp`;let live=0;
     const h=rewardHarness({zone,pendingReward:{background,coin:5,exp:0,items:[],abilities:[]}});
-    Object.assign(h.ctx,{document:{body:{}},onBorderRoad:()=>true,roadBattlePosition,themeBackground,
-      showBattlePlace:()=>assert.fail('live route would replace the battle painting')});
+    Object.assign(h.ctx,{document:{body:{}},onBorderRoad:()=>onRoad,roadBattlePosition,themeBackground,showBattlePlace:()=>{live++;}});
     h.open();
-    assert.ok(h.html.includes(`class="reward-world-image" src="${background}"`));
-    assert.ok(h.html.includes('object-position:'+roadBattlePosition(background)));
+    assert.equal(live,onRoad?1:0);
+    assert.equal(h.html.includes(`class="reward-world-image" src="${background}"`),!onRoad);
+    if(!onRoad)assert.ok(h.html.includes('object-position:'+roadBattlePosition(background)));
   }
 });
 test('B3 real paid mob receipt: opening, skipping, repeated clicking and closing never grant again',()=>{
