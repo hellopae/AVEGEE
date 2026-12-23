@@ -68,7 +68,7 @@ test('case 3: prison fire -> the deva comes down after ONE spirit, helps -> wait
   const coin = g.coin; g.startZoneEvent('asiaPrisonFire'); assert.equal(g.battle.foes.length, 3);
   assert.equal(g.battle.talk, Z2_TEXT.prisonFire.banner.th);
   strike(g);                                                             // ONE spirit fell
-  assert.equal(g.battle, null); assert.equal(g.devaVisits.asia.phase, 'descending');
+  assert.equal(g.battle.devaStrike, true); assert.equal(g.devaVisits.asia.phase, 'descending');   // FB8-T3: she comes down inside the fight
   assert.equal(g.devaVisits.asia.battle.foes.filter(f => f.hp > 0).length, 2, 'two spirits are left for the deva and Yama');
   assert.equal(g.finishDevaDescent(), true); assert.equal(g.storyQueue[0].key, 'deva-asia');
   assert.equal(storyOf('deva-asia').pages[0].line, DEVA_ASIA_ARRIVAL.th);

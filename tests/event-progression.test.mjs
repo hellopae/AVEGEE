@@ -44,7 +44,7 @@ test('Zone 2 fire, deva, and three waves unlock wind fan and reserve Rage for th
   assert.equal(!!g.battle.devaArrived, false);
   g.battle.foes[0].hp = 1;
   g.battleAct('atk');          // Z2-EVENTS: the deva comes down after ONE spirit fell
-  assert.equal(g.battle, null);
+  assert.equal(g.battle.devaStrike, true);   // FB8-T3: held on screen for Kuroha's arrival
   assert.equal(g.devaVisits.asia.phase, 'descending');
   assert.equal(g.finishDevaDescent(), true);
   g.completeStory();

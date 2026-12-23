@@ -4425,7 +4425,7 @@ const API = {
       if (B.storyInterlude === 'th-team-judgment-unlock') B.storyInterlude = null;
       what = B.finaleMove || 'teamJudgment'; if (command) command = { ...command, actorId:'you', recipientId:'you' };
     }
-    if (!B || B.over || B.pendingWave || B.storyInterlude === 'west-hypnosis' || B.commandBusy) return false;
+    if (!B || B.over || B.pendingWave || B.storyInterlude === 'west-hypnosis' || B.commandBusy || B.devaStrike) return false;
     if (B.breachFinale === 'ready' && what !== (B.finaleMove || 'teamJudgment')) return false;   // foes wait
     const enemyOnly=command?.enemyOnly===true&&B.initiativeAction===true;
     const actor = command && this.battleActors().find(c => c.id === command.actorId);
@@ -5064,9 +5064,10 @@ const API = {
         const last = livingBefore.at(-1);
         B.foes.find(f => f.id === last.id).hp = last.hp;
       }
-      B.devaArrived = true;
+      // FB8-T3 (EV1, owner 23 Dec): she comes down INTO the fight. The battle stays on screen; `devaStrike` locks every command and enemy turn while
+      // ui.js plays the arrival (src/deva-strike.js), then finishDevaDescent() closes it and the old story -> win chain runs unchanged.
+      B.devaArrived = true; B.devaStrike = true;
       this.devaVisits.asia = { phase:'descending', battle:B };
-      this.battle = null;
       this.save(); this.onChange();
       return true;
     };
@@ -5533,10 +5534,19 @@ const API = {
     else { visit.phase = 'intro'; visit.elapsed = WEST_DEVA_RUN_MS; this.queueStory('deva-west'); }
     this.save(); this.onChange();
   },
+  /** FB8-T3: a save / a closed game in the middle of Kuroha's arrival (the battle itself is not saved, the visit keeps it): put the fight back so it is played inside it. */
+  resumeDevaStrike() {
+    const visit = this.devaVisits.asia;
+    if (this.battle || this.over || this.zone !== 'asia' || visit?.phase !== 'descending' || !visit.battle) return false;
+    this.battle = visit.battle; this.battle.devaStrike = true; this.battle.devaArrived = true; this.battle.commandBusy = false;
+    delete this.battle.turnAction;
+    this.onChange(); return true;
+  },
   finishDevaDescent() {
     const visit = this.devaVisits.asia;
     if (visit?.phase !== 'descending') return false;
     visit.phase = 'intro';
+    if (this.battle && this.battle === visit.battle) this.battle = null;
     this.queueStory('deva-asia'); this.save(); this.onChange(); return true;
   },
   completeDevaArrival() {
@@ -5545,7 +5555,7 @@ const API = {
     visit.phase = 'waiting';
     const b = visit.battle; delete visit.battle;
     if (b && this.zoneEventStatus('asiaPrisonFire') !== 'cleared') {
-      b.devaResolution = true; b.commandBusy = false;
+      b.devaResolution = true; b.commandBusy = false; delete b.devaStrike;
       const foe = b.foes.find(f => f.hp > 0);
       if (foe) {
         foe.hp = 1; b.selectedFoeId = foe.id; this.battle = b;
