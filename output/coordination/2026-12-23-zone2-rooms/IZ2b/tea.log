@@ -1,0 +1,6 @@
+before ['asia', None, 1000]
+after ['asia', 'asia', 1000]
+light ['asia', 'asia', 1000]
+ pixels 0 None commands 54 54 True
+?blockout=0 pixels 0 None commands 54 54 True
+?blockout=1&light=0&empty pixels 0 None commands 2 56 False

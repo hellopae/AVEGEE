@@ -8,7 +8,13 @@ import {roomFlames} from '../src/route-blockout/room-flames.js';
 import {wideStationRoom} from '../src/room-art-assets.js';
 import {polygonContains,onRoomFloor} from './helpers/room-floor.mjs';
 
+import {teaRoom} from '../src/tea-recovery.js';
+import {roomBackground} from '../src/zone-rooms.js';
+import {roomExit} from '../src/proximity.js';
+import {edges,probes} from './helpers/iz2b-points.mjs';
+
 const contacts={
+  ...edges,
   lokan:[[168,209],[112,404],[178,435],[201,446],[289,447],[318,448],[366,441],[593,441],[630,447],[699,447],[705,276],[781,272],[820,298],[860,322],[885,338],[912,357],[925,339],[781,197]],
   ngiw:[[160,405],[217,408],[244,405],[295,425],[350,431],[416,431],[590,431],[702,425],[790,315],[861,292],[902,303],[819,321],[945,308],[953,407],[979,395]],
   tarang:[[177,438],[217,454],[302,455],[377,457],[401,448],[604,448],[702,455],[794,322],[835,326],[864,326],[917,356],[950,417]],
@@ -18,6 +24,7 @@ const contacts={
 
 // Native pixels on opposite sides of traced edges, including rail holes.
 const samples={
+  ...probes,
   lokan:{
     front:[[388,773,1],[357,790,0],[1135,780,1],[1140,791,0],[1626,654,1]],
     lamps:[[545,687,1],[1075,681,1],[504,728,0],[1099,690,1],[1108,682,0]],
@@ -69,11 +76,14 @@ const samples={
 };
 
 for(const [key,scene] of Object.entries(asiaRooms)){
-  const room=wideStationRoom('asia',key);
+  const config=wideStationRoom('asia',key)??(key==='tea'?teaRoom('asia'):
+    {me:[.5,.9],walk:[.2,.65,.8,.94],act:[.5,.7],souls:[]});
+  const room={...config,image:roomBackground('asia',key),exit:roomExit(key,'asia',config)};
+  const suite=edges[key]?'IZ2b ':'IZ2a ';
   const plan=roomBlockout('asia',key,room.image,'?blockout=1');
   const {width:w,height:h,inside,route,clear}=plan;
   const uv=(x,y)=>[(x+.5)/w,(y+.5)/h];
-  test('IZ2a '+key+' matches only the preview and its own painting',()=>{
+  test(suite+key+' matches only the preview and its own painting',()=>{
     assert.equal(plan.lit,true);
     assert.equal(roomBlockout('asia',key,room.image,'?blockout=1&light=0').lit,false);
     for(const query of ['','?blockout=0','?light=1'])
@@ -83,7 +93,7 @@ for(const [key,scene] of Object.entries(asiaRooms)){
     assert.equal(roomBlockout('asia',key,'wrong.webp','?blockout=1'),null);
   });
 
-  test('IZ2a '+key+' one connected surface, every foot clears the projected solids',t=>{
+  test(suite+key+' one connected surface, every foot clears the projected solids',t=>{
     const grid=new Uint8Array(w*h);
     let count=0,old=0;
     for(let y=0;y<h;y++)for(let x=0;x<w;x++){
@@ -115,7 +125,7 @@ for(const [key,scene] of Object.entries(asiaRooms)){
     assert.equal(queue.length,count);
   });
 
-  test('IZ2a '+key+' reach work, crew, spirits, last pixel behind solids and exit',()=>{
+  test(suite+key+' reach work, crew, spirits, last pixel behind solids and exit',()=>{
     let from=room.me;
     function walk(to){
       assert.ok(inside(...to),key+' '+to);
@@ -129,20 +139,21 @@ for(const [key,scene] of Object.entries(asiaRooms)){
       walk(uv(x,y));
       assert.ok(!inside(...uv(x,y+1)),key+' edge '+[x,y]);
     }
-    for(const p of [room.crew,room.training,room.act,...room.souls])if(p)walk(p);
+    for(const p of [room.crew,room.training,room.practice?.approach,room.wake,
+      key==='tea'?plan.snap(...room.act):room.act,...room.souls])if(p)walk(p);
     if(key==='krata')walk([.42,.74]);
-    if(key==='tarang'||key==='ngiw')walk([room.crew[0]+.13,room.crew[1]]);
+    if(['tarang','ngiw','sawan','dab'].includes(key))walk([room.crew[0]+.13,room.crew[1]]);
     walk([room.exit.x,room.exit.y]);
   });
 
-  test('IZ2a '+key+' cuts preserve original pixels and exclude sampled paving',()=>{
+  test(suite+key+' cuts preserve original pixels and exclude sampled paving',()=>{
     const cuts=roomCuts(key,'asia');
     assert.deepEqual(Object.keys(samples[key]).sort(),Object.keys(cuts).sort());
     execFileSync('python3',['-c',`
 import sys,json
 from PIL import Image,ImageChops
 image,cuts,samples=json.load(sys.stdin)
-base=Image.open(image).convert("RGB")
+base=Image.open(image.split('?')[0]).convert("RGB")
 for name,path in cuts.items():
     layer=Image.open(path)
     alpha=layer.getchannel("A")
@@ -266,11 +277,15 @@ test('IZ2a the ice samples each have their own solid and depth',()=>{
   assert.equal(roomFlames(p),null);
 });
 
-test('IZ2a preview leaves the other Asian stations on their original floor',()=>{
+test('IZ2a other Asian stations keep their original floor outside the IZ2b preview',()=>{
   for(const key of ['dab','lan','sawan','krajok','canteen','tea']){
     const image=key==='tea'?'img/tea-asia-recovery.webp':
       key==='canteen'?'img/food-art/canteen-asia.webp':wideStationRoom('asia',key).image;
-    assert.equal(roomBlockout('asia',key,image,'?blockout=1'),null);
+    for(const query of ['','?blockout=0','?light=1'])
+      assert.equal(roomBlockout('asia',key,image,query),null);
+    const preview=roomBlockout('asia',key,image,'?blockout=1');
+    if(image!==roomBackground('asia',key))assert.equal(preview,null);
+    else assert.equal(preview.key,key);
   }
 });
 

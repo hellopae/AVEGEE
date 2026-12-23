@@ -1,0 +1,8 @@
+{'crop': None, 'mirror': False, 'bright': 1, 'light': None, 'noCup': True, 'souls': [], 'crew': None, 'me': [0.5, 0.86], 'act': [0.274, 0.51], 'bed': [0.664, 0.37], 'wake': [0.664, 0.54], 'item': [0.4, 0.59], 'actions': [[0.3, 0.27], [0.69, 0.23]], 'walk': [0.21, 0.49, 0.83, 0.91], 'image': 'img/tea-asia-recovery.webp', 'exit': {'x': 0.5, 'y': 0.91, 'reach': 0.09}} ['img/rooms-wide/asia-tea-pot-v1.webp', 'img/rooms-wide/asia-tea-posts-v1.webp', 'img/rooms-wide/asia-tea-maple-v1.webp']
+old 139500 new 146132 lost 33307
+me [0.5, 0.86] True
+act [0.274, 0.51] False
+exit [0.5, 0.91] True
+far 274 246 230
+far 386 241 214
+[[154, 315], [218, 370], [280, 401], [311, 437], [348, 447], [375, 457], [405, 455], [596, 455], [630, 457], [664, 447], [741, 410], [862, 343], [310, 211], [274, 230], [386, 214], [742, 410], [813, 386]]

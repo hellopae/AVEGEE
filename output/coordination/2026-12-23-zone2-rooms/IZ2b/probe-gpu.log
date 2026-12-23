@@ -1,0 +1,7 @@
+['--single-process', '--no-zygote', '--in-process-gpu', '--enable-gpu', '--use-angle=metal', '--ignore-gpu-blocklist']
+BrowserType.launch: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /Users/agapae/Library/Caches/ms-playwright/chromium_headless_shel
+['--single-process', '--no-zygote', '--in-process-gpu', '--enable-gpu']
+Browser.new_page: Target page, context or browser has been closed
