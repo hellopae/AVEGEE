@@ -86,7 +86,7 @@ function playerFor(key,scene,layout,background){
  const player=createSceneFluid(scene,layout,background);shared.players.set(key,{player,layout});return player;
 }
 /** Mount inside the same camera world as the art. HUD is a sibling; effects never intercept input. */
-export function mountSceneAtmosphere(stage,{zone='th',context='battle',paused=()=>false}={}){
+export function mountSceneAtmosphere(stage,{zone='th',context='battle',paused=()=>false,busy=()=>false}={}){
  const world=stage?.querySelector(':scope > .cam-world');if(!world)return null;
  if(active.has(world))return active.get(world);mountStyles();acquire();
  const canvas=document.createElement('canvas');canvas.className='scene-atmosphere';canvas.dataset.zone=zone;canvas.dataset.context=context;canvas.setAttribute('aria-hidden','true');world.append(canvas);
@@ -108,13 +108,14 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',paused=()
    g.ctx?.setTransform(fluidDpr,0,0,fluidDpr,0,0);}
   return g.ctx;
  };
- const ctx=canvas.getContext('2d'),reduced=matchMedia('(prefers-reduced-motion: reduce)');let width=1,height=1,dpr=1,fluidDpr=1,frame=0,last=0,drawAt=-Infinity,disposed=false,clearAt=0,holes=[],holeK=1,heldDrawn=false;
+ const ctx=canvas.getContext('2d'),reduced=matchMedia('(prefers-reduced-motion: reduce)');let width=1,height=1,dpr=1,fluidDpr=1,frame=0,last=0,drawAt=-Infinity,disposed=false,clearAt=0,holes=[],holeK=1,heldDrawn=false,groundDrawn=false;
  const sizeGroup=g=>{g.canvas.width=Math.max(1,Math.floor(width*fluidDpr));g.canvas.height=Math.max(1,Math.floor(height*fluidDpr));};
  const lightTrial = () => context === 'trial' && getGraphicsMode() === 'performance';
  function resize(){width=Math.max(1,world.clientWidth);height=Math.max(1,world.clientHeight);
   dpr=Math.min(lightTrial() ? .5 : 1.5,globalThis.devicePixelRatio||1,Math.sqrt(ATMOSPHERE.maxCanvasPixels/(width*height*(ground?2:1))));
   fluidDpr=Math.min(1,dpr,Math.sqrt(ATMOSPHERE.maxCanvasPixels/(width*height*2)));
   canvas.width=Math.max(1,Math.floor(width*dpr));canvas.height=Math.max(1,Math.floor(height*dpr));
+  groundDrawn=false;   // a resized canvas is empty: it is drawn again even in the middle of a blow
   if(ground){ground.width=Math.max(1,Math.floor(width*dpr));ground.height=Math.max(1,Math.floor(height*dpr));}
   if(ground)ground.hidden=!!scene||lightTrial();
   for(const g of groups.values()){g.canvas.hidden=lightTrial();sizeGroup(g);}
@@ -150,8 +151,11 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',paused=()
    // ---- ground: painted fluids (or the older colour-keyed lava) between the picture and the figures
    const bgReady=background?.complete&&background.naturalWidth;
    const box=bgReady?sceneBackgroundBox(width,height,background.naturalWidth,background.naturalHeight,getComputedStyle(world).backgroundPosition):null;
-   for(const g of groups.values()){g.ctx.setTransform(1,0,0,1,0,0);g.ctx.clearRect(0,0,g.canvas.width,g.canvas.height);g.ctx.setTransform(fluidDpr,0,0,fluidDpr,0,0);}
-   if(on&&scene&&box&&!lightTrial()){
+   // FB8 VD1: while a blow is being played (`busy`) the ground layer keeps the picture it has - repainting these faint glints cost about 8 frames a second of the fight
+   const holdGround=on&&!hold&&groundDrawn&&busy();
+   if(!holdGround)for(const g of groups.values()){g.ctx.setTransform(1,0,0,1,0,0);g.ctx.clearRect(0,0,g.canvas.width,g.canvas.height);g.ctx.setTransform(fluidDpr,0,0,fluidDpr,0,0);}
+   if(holdGround){}
+   else if(on&&scene&&box&&!lightTrial()){
     if(!player)player=playerFor(bgKey,scene,sceneFxLayoutNow(),background);
     const n=player.draw(groupCtx,elapsed/1000,box,{dprF:fluidDpr,W:width,H:height});canvas.dataset.fluidPieces=String(n);
    }else if(groundCtx){
@@ -161,6 +165,7 @@ export function mountSceneAtmosphere(stage,{zone='th',context='battle',paused=()
      ground.dataset.lavaDrawn=String(drawSceneLava(groundCtx,background,zone,elapsed,box.w,box.h,reduced.matches));groundCtx.restore();
     }
    }
+   if(!holdGround)groundDrawn=!!(on&&box);
    // ---- sky: cloud shadows, leaves, snow / rain / lightning above the figures, cut open over plates and numbers
    if(now-clearAt>60){clearAt=now;measureHoles();}   // a damage number floats: follow it every other frame
    ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.setTransform(dpr,0,0,dpr,0,0);

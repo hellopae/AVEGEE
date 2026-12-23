@@ -5821,7 +5821,8 @@ function openBattle(after) {
     }
     // Hold the existing weather layer while the ultimate owns the frame budget.
     if (b.sceneBiome !== 'water-cave') mountSceneAtmosphere(stage,{zone:g.zone,context:'battle',
-      paused:()=>userPaused || document.hidden || !!arenaMotion || !!ultimateStyles[skillView?.move] || ultimateActive()
+      paused:()=>userPaused || document.hidden || !!arenaMotion || !!ultimateStyles[skillView?.move] || ultimateActive(),
+      busy:()=>!!(dash || phase)   // FB8 VD1: a blow is being played
     });
     applyDashPosition(stage);
     if (!phase) clearMoveName(); else renderMoveName();
