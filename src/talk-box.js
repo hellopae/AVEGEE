@@ -53,6 +53,13 @@ export function createTypewriter(shown, rest, { ms = TYPE_MS, reduced = false, t
   return api;
 }
 
+/** FB6-ZB4a: the name plate carries the speaker's name only. A stage direction in brackets before or after it - "(เสียงนอกจอ ก่อนเห็นตัว) พ่อค้า",
+ *  "พ่อค้า (หอบ)" - is not part of the name; "จดหมาย (โกคุ)" (a letter from someone) is. */
+export function speakerName(who) {
+  const name = String(who || '').trim().replace(/^(\([^)]*\)\s*)+/, '');
+  return /^(จดหมาย|Letter)\b|^จดหมาย/.test(name) ? name : name.replace(/(\s+\([^)]*\))+$/, '');
+}
+
 // ---------------------------------------------------------------- DOM
 /** TK3b: มีกล่องคุยเปิดอยู่กี่ใบ — แผนที่ (scene.js) ซ่อนบทพูดบนหัวตัวละครตอนเปิด · createTalkBox +1 · destroy -1 (ทุกทางปิดผ่าน destroy ตัวเดียว) */
 let openBoxes = 0;
@@ -107,6 +114,13 @@ export function createTalkBox({ doc = globalThis.document, host = doc?.body, onT
     }
   };
 
+  // ZB4a: a long name gets smaller letters until it sits inside its plate (12 px at least)
+  const fitName = plate => {
+    plate.style.fontSize = '';
+    if (plate.hidden || typeof getComputedStyle !== 'function') return;
+    for (let size = parseFloat(getComputedStyle(plate).fontSize); size > 12 && plate.scrollWidth > plate.clientWidth; size--) plate.style.fontSize = `${size - 1}px`;
+  };
+
   const handleTap = ev => {
     // A choice can replace its own button before the click bubbles here.  A form under the line (extraHtml) is not a tap either.
     const path = ev.composedPath();
@@ -123,8 +137,10 @@ export function createTalkBox({ doc = globalThis.document, host = doc?.body, onT
       if (destroyed) return api;
       root.dataset.speaker = view.speaker === 'hero' ? 'hero' : 'npc';
       setFig('hero', view.hero); setFig('npc', view.npc);
-      nameEl.textContent = view.who || '';
-      q('.tk-name').hidden = !view.who;
+      const who = speakerName(view.who);
+      nameEl.textContent = who;
+      q('.tk-name').hidden = !who;
+      fitName(q('.tk-name'));
       nextBtn.textContent = view.nextLabel || '';
       nextBtn.setAttribute('aria-label', view.nextLabel || '');
       actions.innerHTML = view.actionsHtml || '';

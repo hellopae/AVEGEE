@@ -43,10 +43,10 @@
 /* ป้ายชื่อ: 3-slice ยืดตามความยาวชื่อ (หัวท้าย 59 คงที่) · ขอบบนป้ายสูงกว่ากล่อง 43 · อักษรอยู่ราว 42 จากขอบบนป้าย */
 .tk-name{position:absolute;left:50%;top:calc(-43 * var(--tk-u));transform:translateX(-50%);z-index:1;box-sizing:border-box;
   min-width:calc(190 * var(--tk-u));height:calc(68 * var(--tk-u));max-width:90%;
-  padding:calc(21 * var(--tk-u)) calc(72 * var(--tk-u)) calc(7 * var(--tk-u));text-align:center;
+  padding:calc(23 * var(--tk-u)) calc(72 * var(--tk-u)) calc(7 * var(--tk-u));text-align:center;
   border-style:solid;border-width:0;
   border-image:url(../img/ui/talk-name-b.webp?v=tk3b) 0 118 fill / 0 calc(59 * var(--tk-u)) stretch;
-  color:#ffe1a1;font-weight:600;font-size:max(13px,calc(21 * var(--tk-u)));line-height:calc(40 * var(--tk-u));
+  color:#ffe1a1;font-weight:600;font-size:max(13px,calc(18 * var(--tk-u)));line-height:calc(38 * var(--tk-u));   /* FB6-ZB4a: Thai vowels and tone marks stay inside the plate */
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tk-name[hidden]{display:none}
 .tk-line{flex:1 1 auto;min-height:0;display:flex;overflow-y:auto}
@@ -81,7 +81,10 @@
   border:1px solid #bd934c;background:linear-gradient(rgb(87,41,17),rgb(48,20,20))}
 @media(prefers-reduced-motion:no-preference){
   .tk-stage :is(.tk-next,.tk-actions button){transition:filter .16s,color .16s,text-shadow .16s}}
-.tk-next:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* FB6-ZB4b: "next" only glows (the light follows the shape of its plaque) - no square outline, border or box shadow from the focus ring
+   or from the page-wide hover rules */
+.tk-stage button.tk-next{outline:0!important;box-shadow:none!important;border:0!important}
+.tk-stage .tk-actions button:focus-visible{outline:0}   /* the answers glow too; the browser's blue focus ring is not part of the frame */
 
 @media(prefers-reduced-motion:reduce){
   .tk-stage.entering .tk-hero,.tk-stage.entering .tk-npc{animation:none}
