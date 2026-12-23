@@ -368,14 +368,15 @@ function roomFluid(bgSrc) {
     player?.destroy();
     player = null;
   }
-  function present({spec,layer}, x, y, w, h) {
+  function present(piece, x, y, w, h) {
+    const {spec} = piece, baked = !!piece.out, layer = piece.out || piece.layer;   // baked = already blended with the painting
     if (layers.has(layer)) return;
     const anchor = spec.over ? actors : backdrop;
     if (!anchor) return;
     layer.setAttribute('aria-hidden','true');
     layer.dataset.roomFluid = spec.id;
     Object.assign(layer.style, {position:'absolute', pointerEvents:'none', zIndex:spec.over ? '1' : '0', background:'transparent',
-      borderRadius:'0', mixBlendMode:spec.blend, opacity:String(spec.opacity),
+      borderRadius:'0', mixBlendMode:baked ? 'normal' : spec.blend, opacity:String(baked ? 1 : spec.opacity),
       left:x/W*100+'%', top:y/H*100+'%', width:w/W*100+'%', height:h/H*100+'%'});
     anchor.after(layer);
     layers.add(layer);

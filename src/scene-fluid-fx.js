@@ -131,10 +131,10 @@ export function createSceneFluid(scene, layout, background) {
     return e;
   }
 
-  for (const p of scene.pieces) pieces.push({ spec: p, state: 'idle', k: 0, frames: null, mask: null, layer: null, lw: 0, lh: 0, pats: null, fixed: null });
+  for (const p of scene.pieces) pieces.push({ spec: p, state: 'idle', k: 0, frames: null, mask: null, layer: null, base: null, out: null, lw: 0, lh: 0, pats: null, fixed: null });
 
   /** Build the pre-scaled frames / mask for `k` canvas px per picture px. false while an image is still loading. */
-  function prepare(pc, k, direct) {
+  function prepare(pc, k, direct, bake) {
     const sp = pc.spec;
     if (pc.state === 'ready' && pc.epoch !== gpuLossEpoch()) pc.state = 'idle';   // T1c: baked before a GPU loss = blank now, bake again
     if (sp.kind === 'pulse' && (!background || !background.naturalWidth)) return false;
@@ -154,6 +154,9 @@ export function createSceneFluid(scene, layout, background) {
     pc.maskCanvas = scaled(mEntry.image, u*mw, v*mh, w*mw, h*mh, lw, lh);
     pc.layer = direct ? null : mk(lw, lh); pc.pats = null;
     pc.ctx = pc.layer?.getContext('2d');
+    // Rooms: the blend is worked out here, once per tick, over the painted pixels under the piece (see `draw`).
+    pc.base = pc.out = null;
+    if (bake) { pc.base = scaled(background, rx, ry, rw, rh, lw, lh); pc.out = mk(lw, lh); }
     if (sp.kind === 'rect') {
       pc.frames = []; for (let f = 0; f < sp.frames; f++) pc.frames.push(scaled(sEntry.image, (f+u)*sp.frameW, v*sp.frameH, w*sp.frameW, h*sp.frameH, lw, lh));
       if (scene.preclip) {
@@ -164,8 +167,7 @@ export function createSceneFluid(scene, layout, background) {
           g.globalCompositeOperation = 'destination-in';
           g.drawImage(pc.maskCanvas, 0, 0);
         }
-        pc.maskCanvas.width = pc.maskCanvas.height = 1;
-        pc.maskCanvas = null;
+        if (!bake) { pc.maskCanvas.width = pc.maskCanvas.height = 1; pc.maskCanvas = null; }
       }
     } else if (sp.kind === 'tile') {
       const tw = Math.max(4, Math.round(sp.tile[0] * kk)), th = Math.max(4, Math.round(sp.tile[1] * kk));
@@ -230,7 +232,9 @@ export function createSceneFluid(scene, layout, background) {
       // The pilot arena has disjoint rects per blend. Mix its pre-clipped
       // frames straight into the cleared ground, without a third blit.
       const direct = nativeGround && scene.preclip && sp.kind === 'rect';
-      if (!prepare(pc, direct ? 1 : k, direct)) continue;
+      // A CSS blend mode on a canvas that changes every tick costs late frames in the rooms; a plain canvas on top does not.
+      const bake = !!present && sp.blend !== 'normal' && !!background?.naturalWidth;
+      if (!prepare(pc, direct ? 1 : k, direct, bake)) continue;
       const g = pc.ctx;
       if (direct) {
         const ctx = groups(sp.blend); if (!ctx) continue;
@@ -261,8 +265,15 @@ export function createSceneFluid(scene, layout, background) {
         }
         mixInto(g, fr, i => { g.save(); g.translate(ox, oy); g.fillStyle = pc.pats[i]; g.fillRect(-ox, -oy, pc.lw, pc.lh); g.restore(); }, 1, scene.preclip);
       }
-      if (pc.maskCanvas) {
+      if (pc.maskCanvas && !(pc.out && sp.kind === 'rect' && scene.preclip)) {
         g.globalCompositeOperation = 'destination-in'; g.drawImage(pc.maskCanvas, 0, 0); g.globalCompositeOperation = 'source-over';
+      }
+      if (pc.out) {   // painting + drawn frame in the sheet's blend mode, cut to the coverage mask: the same pixels CSS would show
+        const o = pc.out.getContext('2d');
+        o.globalCompositeOperation = 'copy'; o.globalAlpha = 1; o.drawImage(pc.base, 0, 0);
+        o.globalCompositeOperation = sp.blend; o.globalAlpha = sp.opacity; o.drawImage(pc.layer, 0, 0);
+        o.globalCompositeOperation = 'destination-in'; o.globalAlpha = 1; o.drawImage(pc.maskCanvas, 0, 0);
+        o.globalCompositeOperation = 'source-over';
       }
       // Rooms can display this small canvas directly, without a room-sized blit.
       if (present) { present(pc, dx, dy, dw, dh); n++; composites++; continue; }
@@ -278,8 +289,8 @@ export function createSceneFluid(scene, layout, background) {
   function destroy() {
     dead = true;
     for (const pc of pieces) {
-      for (const c of [pc.layer, pc.maskCanvas, pc.fixed, ...(pc.frames || [])]) if (c) c.width = c.height = 1;
-      pc.ctx = pc.frames = pc.pats = pc.layer = pc.maskCanvas = pc.fixed = null;
+      for (const c of [pc.layer, pc.base, pc.out, pc.maskCanvas, pc.fixed, ...(pc.frames || [])]) if (c) c.width = c.height = 1;
+      pc.ctx = pc.frames = pc.pats = pc.layer = pc.base = pc.out = pc.maskCanvas = pc.fixed = null;
     }
     sheets.clear(); masks.clear();
   }
