@@ -33,7 +33,7 @@ function uiFixture(){
  // FB7 GU3/GU5: the gate court stays behind the talk and receives Yama out of the road
  const court={shown:[],mouth:[],entered:0,waits:[]};
  Object.assign(ctx,{showBattlePlace:o=>court.shown.push({...o,zone:g.zone}),standAtRoadMouth:zone=>court.mouth.push(zone),enterGateCourt:()=>court.entered++,frontierSceneLoad:()=>null,themeBackground:()=>'',coverScene:async()=>{},rewardOpen:false,storyPlaying:false,setTimeout:fn=>{court.waits.push(fn);}});
- g.breachMarch=g.breachPending=()=>null;g.storyQueue=[];g.notices=[];
+ g.breachMarch=g.breachPending=()=>null;g.storyQueue=[];g.notices=[];g.returnGuardAtGate=()=>false;
  vm.createContext(ctx);vm.runInContext(source,ctx);return {ctx,dlg,body,g,frames,court,get reopened(){return reopened;},get moves(){return moves;},get routes(){return routes;},get stayed(){return stayed;}};
 }
 // FB6-T1 (EV31/EV32/EV33, owner 23 Dec): a crossing on foot shows the game's loading page - never a panel over an empty screen - and happens once, even when the dungeon dialog is already closed.

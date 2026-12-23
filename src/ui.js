@@ -412,6 +412,7 @@ let prisonTried = false;   // เคยกด "ออกไปปราบ" แ�
 let breachAlertSeen = !!g.eventMapClosed['th:frontierBreach'];
 let breachTried = false;
 let breachPrepOffered = false;   // เปิดหน้าต่างเตรียมทีมที่ชายแดนให้รอบนี้แล้ว (ดู setInterval ด้านบน)
+let courtDue = false;            // FB7 GU7: walking back, the gate court has not opened yet - a zone alert waits for it (it shows in the town, as before)
 let devaAlertSeen = !!g.eventMapClosed['th:devaTest'];
 let devaTried = false;
 const zoneEventAlertSeen = new Set(Object.keys(g.eventMapClosed).filter(k => g.eventMapClosed[k]));
@@ -482,7 +483,7 @@ setInterval(() => {
   if (started && !g.battle && !dlg.open && g.storyQueue.length) { g.onChange(); return; }
   if (started && !g.battle && !g.over && !dlg.open && g.finalEventOnMap()) { g.onChange(); return; }
   const nextEvent = pendingZoneEvents().find(ev => !zoneEventAlertSeen.has(`${g.zone}:${ev.k}`));
-  if (started && nextEvent && !g.battle && !g.over && !dlg.open && !fx &&
+  if (started && nextEvent && !courtDue && !g.battle && !g.over && !dlg.open && !fx &&
       !g.pendingVerdict && !g.pendingRecovery && !g.pendingLevel && !g.pendingZone && !g.dadFight &&
       Date.now() - lastBattleEnd > 1600) {
     zoneEventAlertSeen.add(`${g.zone}:${nextEvent.k}`);
@@ -7333,9 +7334,9 @@ async function startMapJourney(to,mode='boat') {
  *  changes under it and the same page goes on until the new ground is ready. No panel over an empty screen, and nothing that can be silently dropped half way. */
 async function crossBorder(to,mode,destOutfit,reduced){
  const from=g.zone;let started=false,entered=false;
- // FB7 GU5: the road comes out in the destination's gate court - its pictures are fetched under the same loading page.
- const court=mode==='dungeon'?()=>frontierSceneLoad(to,themeBackground(to,'frontier')):null;
- court?.()?.(()=>{}).catch(()=>{});
+ // FB7 GU5 / GU7: on foot, out or back, the road comes out in the destination's gate court - its pictures are fetched under the same loading page.
+ const court=()=>frontierSceneLoad(to,themeBackground(to,'frontier'));
+ court()?.(()=>{}).catch(()=>{});
  const commit=()=>{
   started=true;g.paused=false;borderGateLatched=true;
   if(!beginMapTravel(g,to,{mode,reduced}))return false;
@@ -7353,20 +7354,27 @@ async function crossBorder(to,mode,destOutfit,reduced){
   if(g.zone===from){if(mode==='dungeon')openDungeon();else openFrontierWalk();}
   return false;
  }
- if(court){const rest=court();if(rest)await coverScene(to,rest);arriveInGateCourt();}
+ const rest=court();if(rest)await coverScene(to,rest);
+ arriveInGateCourt(mode!=='dungeon');
  refresh();g.onChange();
  return true;
 }
 /** FB7 GU5: out of the road Yama stands at its mouth in the gate court. The arrival story / "back in the zone" window plays with the court behind it,
- *  and closing it leaves him there: he walks up through the gate into the town himself. */
-function arriveInGateCourt() {
+ *  and closing it leaves him there: he walks up through the gate into the town himself.
+ *  GU7: `back` = the way back, by the lower steps. In the seized world the Guard at this gate still comes first (story, team page, fight, his release, the fire). */
+function arriveInGateCourt(back=false) {
  const zone=g.zone;
  borderGateLatched=true;breachPrepOffered=true;
- standAtRoadMouth(zone,g.breachMarch()?.key||g.breachPending()?.key);
+ courtDue=back;
+ standAtRoadMouth(zone,g.breachMarch()?.key||g.breachPending()?.key,back);
  void showBattlePlace({gate:true});
  const wait=()=>{
-  if(g.over||g.zone!==zone||g.pendingRecovery)return;
+  if(g.over||g.zone!==zone||g.pendingRecovery){courtDue=false;return;}
+  // GU7 seized world: the Guard fight takes the backdrop away; the court is put back behind the windows that follow it
+  if(back&&typeof battlePlace!=='undefined'&&!battlePlace&&!g.battle&&!g.pendingZone&&!g.assetsLoading)void showBattlePlace({gate:true});
   if(g.battle||g.pendingZone||g.assetsLoading||g.pendingLevel||g.pendingReward||rewardOpen||dlg.open||storyPlaying||g.storyQueue.length||g.notices.length){setTimeout(wait,250);return;}
+  if(g.returnGuardAtGate()){openReturnGuard();setTimeout(wait,250);return;}   // the court walk opens after the Guard is freed, not instead of him
+  courtDue=false;
   enterGateCourt();
  };
  setTimeout(wait,300);

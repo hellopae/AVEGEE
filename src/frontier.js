@@ -76,9 +76,10 @@ export function frontierExits(g, actions) {
   return exits;
 }
 /** FB7 GU5: where the road from the zone below comes out into this gate court - the path back on the left where the court has one (asia, west),
- *  else the lower steps (cyberhell has no side opening). A short way in from the exit, so arriving does not walk him straight out again. */
-export function frontierRoadMouth(zone) {
-  const left = LEFT_EXIT[zone];
+ *  else the lower steps (cyberhell has no side opening). A short way in from the exit, so arriving does not walk him straight out again.
+ *  FB7 GU7: `back` = he walked back from the zone above, whose road leaves this court by the lower steps in every zone. */
+export function frontierRoadMouth(zone, back = false) {
+  const left = !back && LEFT_EXIT[zone];
   return left ? [left[0] + .065, left[1]] : [FRONTIER_EXIT[0], FRONTIER_EXIT[1] - .09];
 }
 /** FB7 GU5: no foe this close when he comes in from the road, and no new one for this long (ms) */
@@ -130,10 +131,11 @@ export function courtKeeper(g) {
 }
 
 /** Put Yama at the road's mouth before the gate court opens (same session key the walk will use, invasion or not). */
-export function standAtRoadMouth(zone, invasionKey) {
+export function standAtRoadMouth(zone, invasionKey, back = false) {
   const sess = frontierSession(breachApproachActors(zone, invasionKey).length ? `${zone}:${invasionKey}` : zone);
-  const [x, y] = frontierRoadMouth(zone);
+  const [x, y] = frontierRoadMouth(zone, back);
   Object.assign(sess.player, { x, y, tx:null, ty:null, face:1 });
+  sess.facing = back ? 'up' : null;   // GU7: up the lower steps he looks into the court (until his first step)
   // foes climb in from the lower edge, right where he lands in zone 4: clear the spot (not an invasion's army) and hold the next one back while he gets his bearings
   if (!invasionKey) sess.enemies = sess.enemies.filter(e => Math.hypot(e.x - x, e.y - y) > ARRIVAL_CLEAR);
   sess.arrived = true;
@@ -257,7 +259,7 @@ export function makeFrontierWalk(cv, g, opts) {
   let nearId = null;
   let camera=null,cameraTime=performance.now(),inputWidth=cv.width,inputHeight=cv.height;
   const reducedMotion = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
-  let born = 0, walkDistance = 0, direction = 'down', simClock = 0, movedSim = -1e9;   // F1: นาฬิกาของการเดินเอง ไม่ผูกกับเฟรมวาด
+  let born = 0, walkDistance = 0, direction = sess.facing || 'down', simClock = 0, movedSim = -1e9;   // F1: นาฬิกาของการเดินเอง ไม่ผูกกับเฟรมวาด
   let bgCache = null;   // F1: ฉากที่ย่อ/ขยายตามจอแล้ว วาดทีเดียว (ดู draw)
 
   const courtyard = FRONTIER_COURTYARD_ART[g.zone];
@@ -376,6 +378,7 @@ export function makeFrontierWalk(cv, g, opts) {
     if (Math.hypot(actualX, actualY) > .15) {
       walkDistance += Math.hypot(actualX, actualY);   // พิกเซล — แปลงเป็นเฟรมตอนวาด (walkDrawDistance)
       direction = walkDirection(actualX, actualY, direction);
+      sess.facing = null;
       movedSim = simClock;
     }
     // ศัตรูเดินจากขอบเข้ามาจุดในสนามทีละก้าว ถึงแล้วหยุดยืนรอ (ไม่ไล่ล่ายมบาทน้อย — ดูข้อ A6 ในรายงาน)
