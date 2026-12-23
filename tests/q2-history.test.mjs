@@ -21,7 +21,7 @@ test('Q2 card titles are reader-facing names: no C-codes, no zone tags, giants u
     assert.doesNotMatch(c.title, /ทวารบาล|Guard/, `${c.id}: giant cards use their given name`);
   }
   const title = id => CHARACTER_HISTORY.find(c => c.id === id).title;
-  assert.deepEqual(['th', 'asia', 'west', 'cyberhell'].map(z => title(`guard@${z}`)), ['กุมภัณฑ์', 'เมซุ', 'มูนิน', 'ไฟร์วอลล์']);
+  assert.deepEqual(['th', 'asia', 'west', 'cyberhell'].map(z => title(`guard@${z}`)), ['กุมภัณฑ์', 'กวนอู', 'แวน เฮลซิง', 'WATSON-03']);
   assert.equal(title('crew:taan@th'), 'ทัณฑ์');
   for (const id of Object.keys(KIN_HISTORY)) assert.ok(CHARACTER_HISTORY.some(c => c.id === id), `${id} is a card`);
   for (const c of CHARACTER_HISTORY) for (const n of KIN_HISTORY[c.id]?.needs || []) assert.ok(CHARACTER_HISTORY.some(x => x.id === n), n);
@@ -81,12 +81,19 @@ test('Q2 two-relative cards follow the Q1 combination table', () => {
   assert.equal(CHARACTER_HISTORY.some(c => /แดนไกล/.test(c.text)), false, 'main texts carry no relative sentence');
 });
 
-test('Q2 giants relatives: uncle and nephew sentences', () => {
+test('GH1 (owner 23 Dec): the guards of zones 2-4 are no relatives of Kumphan, and a battle guest opens no card', () => {
   const g = createGame(); g.coin = 99999; (g.zoneEvents.th={...g.zoneEvents.th,frontierBreach:'cleared'},g.hireGuard());
-  assert.match(text(g, 'guard@th'), /เฝ้าประตูอยู่แดนไกล$/);
-  g.talk.seen['met:guard@cyberhell'] = true;
-  assert.match(text(g, 'guard@th'), /เฝ้าประตูนรกเครือข่าย$/);
-  assert.match(text(g, 'guard@cyberhell'), /^ไฟร์วอลล์ .*เป็นหลานของยักษ์ทวารบาลแห่งสุวรรณภูมิ$/);
+  assert.match(text(g, 'guard@th'), /^กุมภัณฑ์ .*ไม่ยอมให้ใครบอกว่าเขาเหงา$/);
+  for (const id of ['guard@th', 'guard@cyberhell']) assert.equal(KIN_HISTORY[id], undefined);
+  for (const [z, name] of [['west', 'แวน เฮลซิง'], ['cyberhell', 'WATSON-03']]) {
+    g.roster[`${z}:guard`] = { id:`${z}:guard`, breachGuest:true };
+    assert.ok(!ids(g).includes(`guard@${z}`), `${z}: still fighting beside Yama, the card would tell how it ends`);
+    delete g.roster[`${z}:guard`].breachGuest;
+    assert.ok(text(g, `guard@${z}`).startsWith(name));
+  }
+  g.talk.seen['met:guard@asia'] = true;
+  assert.match(text(g, 'guard@asia'), /^กวนอู.*ไม่ฟันผู้ที่ล้ม$/);
+  for (const c of CHARACTER_HISTORY) assert.doesNotMatch(c.text, /เมซุ|มูนิน|ไฟร์วอลล์/);
 });
 
 test('Q2 heads, bosses, devas and merchant open from story, battle and shop', () => {

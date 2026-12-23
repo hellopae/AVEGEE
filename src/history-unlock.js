@@ -55,7 +55,8 @@ export function derivedUnlocks(g, legacy = false) {
   if (ev.west?.westHypnotized === 'cleared') open.add('crew:taan@west');
   if (ev.cyberhell?.cyberRescue === 'cleared') open.add('crew:taan@cyberhell');
   // ยักษ์: คุยแล้วหรือจ้างแล้ว
-  for (const z of HISTORY_ZONES) if (seen[`met:guard@${z}`] || roster[`${z}:guard`]) open.add(`guard@${z}`);
+  // GH1: the card tells how he came to stay, so a guard who only stepped in for the breach fight does not open it yet
+  for (const z of HISTORY_ZONES) if (seen[`met:guard@${z}`] || roster[`${z}:guard`] && !roster[`${z}:guard`].breachGuest) open.add(`guard@${z}`);
 
   // พ่อ / หัวหน้าโซน: เจอในเนื้อเรื่อง (ฉากเปิดสาขา ฉากคำตัดสิน คำเตือนแดง ฉากช่วยหัวหน้า)
   if (legacy && (g.casesDone > 0 || g.ledger?.length > 0)) open.add('dad');
