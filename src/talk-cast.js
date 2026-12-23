@@ -102,7 +102,7 @@ add(['ชายชรา', 'หญิงเฒ่า', 'หัวหน้าต
 /** The worker: the man in front of Yama when the scene is about one, else the worker portrait of the zone. */
 add(['คนงาน', 'Worker'], { id:'worker', soul:true, crew:'worker' });
 /** Characters the game has no standing picture of. Name plate only until one is drawn (asset list in the FB8-T2 report). */
-export const NO_ART = Object.freeze(['เจ้าแม่กวนอิม', 'Guanyin', 'ทัณฑบดี', 'Thanthabodi']);
+export const NO_ART = Object.freeze(['เจ้าแม่กวนอิม', 'Guanyin', 'ทัณฑบดี', 'Thanthabodi', 'ขอทาน', 'Beggar']);
 for (const name of NO_ART) add([name], { id:`noart:${name}`, none:true });
 
 const LETTER = /^(?:จดหมาย|Letter)\s*\((.+)\)$/;

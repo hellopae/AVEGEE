@@ -74,11 +74,11 @@ export function stageLines(beats, ctx = {}) {
 /** A page picture that is a painting of the event (shown in full once); a portrait or a single figure is not. */
 export const isPainting = image => !!image && !/(-profile(-f)?|\/soul-[^/]*|img\/merchant)\.webp/.test(image);
 
-/** A page's rows as beats. `page.voice` names the speaker of a page whose words carry no name: its first row is said by that character (plate empty). */
+/** A page's rows as beats. `page.voice` names the speaker of a page whose words carry no name: its first row is said by that character, under `page.plate` if given. */
 function pageBeats(page) {
   const beats = parseScript(page.line);
   if (!page.voice || !beats.length || hasSpeech(beats)) return beats;
-  return [{ ...beats[0], kind:'say', who:'', actor:actorOf(page.voice), text:unquote(beats[0].text) }, ...beats.slice(1)];
+  return [{ ...beats[0], kind:'say', who:page.plate || '', actor:actorOf(page.voice), text:unquote(beats[0].text) }, ...beats.slice(1)];
 }
 
 /**

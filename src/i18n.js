@@ -1169,6 +1169,7 @@ Object.assign(TH, {
   'deva.map.test':'ทดสอบฝีมือ',
   'deva.intro.title':'เทวดาเผยกาย',
   'deva.th.praise':'ท่านพิจารณาด้วยความเป็นธรรม สมควรแก่หน้าที่ผู้คุม ขอให้ข้าทดสอบฝีมือท่านสักครู่',
+  'deva.beggar':'ขอทาน',
   'deva.th.warning':'ข้าเป็นเพียงขอทานในวัด แบ่งอาหารที่ได้มาให้ผู้หิวโหย มิได้ทำบาป โปรดพิจารณาให้รอบคอบกว่านี้ ขอให้ข้าทดสอบฝีมือท่านสักครู่',
   'deva.west.arrival':`วาลคีรี: ไม่ต้องห่วงเจ้าตัวเล็ก ข้ามาช่วยเจ้าแล้ว
 yama: .......
@@ -1194,6 +1195,7 @@ Object.assign(EN, {
   'deva.map.test':'Test your skill',
   'deva.intro.title':'The deva reveals himself',
   'deva.th.praise':'You have judged fairly and honoured your duty. Please allow me to test your skill.',
+  'deva.beggar':'Beggar',
   'deva.th.warning':'I am only a beggar in the temple, sharing what I am given with the hungry. I committed no sin. Please judge more carefully. Allow me to test your skill.',
   'deva.west.arrival':`Valkyrie: Fear not, little one. I have come to help you.
 Yama: .......

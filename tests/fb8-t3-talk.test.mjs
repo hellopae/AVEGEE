@@ -17,3 +17,35 @@ test('T2b: the HUD is put away for the length of a scene window, and only hidden
   for (const part of ['#res', '.hud-top-right', '#coach', '#town-map-panel', '#team-hud', '.hud-bottom-left', '.map-controls', '#town-action'])
     assert.ok(rule[1].split(',').includes(part), part);
 });
+
+const { storySteps, testimonyScene } = await import('../src/talk-script.js');
+const { STORY } = await import('../src/story.js');
+const { ALL_CASES } = await import('../src/cases.js');
+const { setLang } = await import('../src/i18n.js');
+
+test('T2c: the beggar deva is the painting first, then a talk under his name plate with no portrait', () => {
+  globalThis.document ||= { documentElement:{} };
+  for (const [lang, name] of [['th', 'ขอทาน'], ['en', 'Beggar']]) {
+    setLang(lang);
+    const steps = storySteps(STORY['deva-th-warning'], { zone:'th', heroZone:'th', lang });
+    assert.ok(steps[0].card, 'painting first');
+    const say = steps.filter(s => !s.card);
+    assert.equal(say.length, 1); assert.equal(say[0].who, name); assert.equal(say[0].speaker, 'npc'); assert.equal(say[0].npc, null);
+  }
+  setLang('th');
+});
+
+test('T2c: every known case has opening words the talk scene can play', () => {
+  for (const c of ALL_CASES) {
+    const scene = testimonyScene([{ text:c.line }], { case:c.k, who:c.who }, { zone:'th', heroZone:'th', lang:'th' });
+    assert.ok(scene?.length === 1 && scene[0].speaker === 'npc' && scene[0].who === c.who, c.k);
+  }
+  assert.match(ui, /if \(s\.case && !s\.openingHeard && s\.said\?\.length && s\.said\.every\(r => r\.kind === 'deny' \|\| r\.kind === 'kin'\)\) \{ s\.openingHeard = true; testimonyNext\(0\); \}/);
+});
+
+test('T2c: the punishment shows the picture first, then the talk - nothing of its words is dropped', () => {
+  const body = ui.slice(ui.indexOf('function openDadPunish'), ui.indexOf('function guideCards'));
+  assert.match(body, /dadPunishTalk\(p\); \}, 2400\)/);
+  assert.match(body, /talkWindow\(\[`\$\{head\}: \$\{t\('punish\.quote'\)\}`, en \? t\('punish\.explanation'\) : p\.text\]/);
+  assert.match(body, /punish\.recover/);
+});

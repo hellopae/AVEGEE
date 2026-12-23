@@ -2679,9 +2679,19 @@ function openDadPunish(p) {
       d.classList.add('punish-scene');
       const b = d.querySelector('[data-punish-done]');
       const generation=dlgGen;
-      setTimeout(() => { if (dlgGen===generation && b?.isConnected) { dlg.close(); } }, 2400);
+      // FB8-T3 T2c: the picture first, then what was said is the talk scene (it was a window that closed by itself)
+      setTimeout(() => { if (dlgGen===generation && b?.isConnected) dadPunishTalk(p); }, 2400);
       onDlgClose(()=>g.onChange());
     });
+}
+
+const HEAD_NAME_EN = { th:'Lord Yama', asia:'Zhao Wen', west:'Halvar', cyberhell:'Nexar' };
+/** FB8-T3 T2c: the head of the zone says the sentence, then what happened is told; the recovery note stays on the last page. Nothing here changes the punishment. */
+function dadPunishTalk(p) {
+  const en = getLang() === 'en', head = en ? HEAD_NAME_EN[g.zone] || HEAD_NAME_EN.th : authorityOf(g.zone).title;
+  talkWindow([`${head}: ${t('punish.quote')}`, en ? t('punish.explanation') : p.text], { title:t('punish.heading'),
+    extraHtml:`<div class="hint">${esc(t('punish.recover').replace('{hp}', Math.max(0, Math.round(g.hp))))}</div>` });
+  onDlgClose(() => g.onChange());
 }
 
 function guideCards(html) {
@@ -3687,6 +3697,8 @@ function openTrial(initialError = '', archivedFile = null) {
 
   paint();
   openDlg('hudwrap town-interior');
+  // FB8-T3 T2c: a known spirit's opening words are told in the talk scene too - once per spirit, before anything has been pressed or used on it
+  if (s.case && !s.openingHeard && s.said?.length && s.said.every(r => r.kind === 'deny' || r.kind === 'kin')) { s.openingHeard = true; testimonyNext(0); }
   // ข้อ A คุณเป้ 24 ก.ย. 2569 — ตวาดข่มขู่โชว์เวลานับถอยหลังบนปุ่ม ต้องรีเฟรชเองเป็นระยะ
   // (paint() ปกติวาดใหม่แค่ตอนมีการกดปุ่ม ไม่ใช่ทุกวินาที) — อัปเดตแค่ปุ่มเดียวตรง ๆ ไม่เรียก paint() เต็ม
   // ทุกวินาที เพราะจะรื้อ DOM ทั้งกล่องทิ้งโดยไม่จำเป็น (เจอปัญหาอิลิเมนต์อื่นเด้งหาย/โฟกัสหลุดตอนทดสอบจริง)
