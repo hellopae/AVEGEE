@@ -216,6 +216,12 @@ function assertRequiredPaths(stage) {
   assert.deepEqual(missing, [], 'Pages stage misses runtime dependencies');
 }
 
+test('PT3: Guanyin on the cloud resolves to the shipped zone 2 sprite', () => {
+  const path = artUrl('char-guanyin-cloud-asia', 'png', 'asia');
+  assert.equal(path, 'img/z2-events/char-guanyin-cloud-asia.webp');
+  assert.ok(shipped.has(path));
+});
+
 test('Pages stage keeps runtime URLs with exact path casing', () => {
   // The local Mac terrain atlas is gated by avegee: protocol even in performance mode.
   assert.equal(useLocalAtlas('th', { dir: 'img/map-zone1/v7r/' }), false);
@@ -239,7 +245,7 @@ test('Pages image revision covers the recompressed facades, atlas sources, soul 
   const satoriAttack = 'img/crew-combat-v1/asia/kan.webp';
   assert.equal(artUrl('crew-boon-walk', 'png', 'west'), graceWalk);
   assert.equal(sprites['crew:asia:kan'].src, satoriAttack);
-  assert.match(assertModuleRelease('src/asset-preload.js'), /\?v=[^-]+-[^-]+-fb8c3\b/);
+  assert.match(assertModuleRelease('src/asset-preload.js'), /\?v=[^-]+-[^-]+-fb9pt3-fb8c3\b/);
   const fb8c2 = new Set([
     'asia/plerng-idle', 'asia/kan-idle', 'west/taan-idle', 'west/plerng-idle',
     'cyberhell/plerng-idle', 'cyberhell/kan-idle', 'th/taan-idle', 'west/boon',

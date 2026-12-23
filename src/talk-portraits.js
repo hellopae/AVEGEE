@@ -10,6 +10,10 @@ export const TALK_PORTRAIT_FOLDER = 'img/talk/';
 
 /** รูปที่มีอยู่จริงในโฟลเดอร์ img/talk/ (ชื่อไฟล์ไม่รวม .webp) */
 export const TALK_PORTRAIT_FILES = Object.freeze(new Set([
+  // FB9 PT3: PHANTOM-404 stays off the roster until the reveal rule is ready.
+  'nexar-cyberhell-normal', 'trojan9-cyberhell-normal', 'lumen-cyberhell-normal', 'archon-cyberhell-normal',
+  'lupin-cyberhell-normal', 'thor-cyberhell-normal', 'lucifer-cyberhell-normal', 'jormungandr-west-normal',
+  'khunphaen-th-normal', 'arunadet-th-normal', 'orochi-asia-normal', 'kumanthong-th-normal',
   // FB8 PT2: story portraits
   'guanyin-asia-normal', 'yamaraja-th-normal', 'ryujin-asia-normal', 'musashi-asia-normal', 'home67-west-normal',
   'halvar-west-normal', 'valdric-west-normal', 'eirlin-west-normal', 'severin-west-normal', 'loki-west-normal',
@@ -35,6 +39,8 @@ export const TALK_PORTRAIT_FILES = Object.freeze(new Set([
  * FB6 ตรวจทั้งสองสีหน้าของยามาไทยแล้ว หันซ้ายทั้งคู่ ต่างจากชุดอื่น
  */
 const FACE_RIGHT = new Set([
+  'trojan9-cyberhell-normal', 'thor-cyberhell-normal', 'lucifer-cyberhell-normal',
+  'jormungandr-west-normal', 'khunphaen-th-normal', 'kumanthong-th-normal',
   'ryujin-asia-normal', 'musashi-asia-normal', 'home67-west-normal', 'severin-west-normal', 'loki-west-normal',
   'yomathat-th-normal', 'hanuman-th-normal', 'kuroha-asia-normal', 'wukong-asia-normal',
   'boatman-th-normal', 'merchant-th-normal', 'susanoo-asia-normal',

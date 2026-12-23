@@ -91,13 +91,13 @@ test('PT1 → PT2: Guanyin keeps her name plate and own portrait even with a pro
   }
 });
 
-test('PT1: game and review retain the PT1 version immediately after any PT2 update', () => {
+test('PT1: game and review retain the PT1 version after PT3 and PT2 on updated modules', () => {
   for (const entry of ['index.html', 'output/game-review/index.html']) {
     const html = readReleaseFile(entry);
     for (const [file, source] of [['talk-portraits', 'talk-cast'], ['talk-cast', 'talk-script'], ['talk-script', 'ui'], ['z4g-return', 'z1-events']]) {
       const url = assertModuleRelease(`src/${file}.js`, html, `src/${source}.js`);
       const updated = file === 'talk-portraits' || file === 'talk-cast';
-      assert.equal(new URL(url).searchParams.get('v').split('-')[updated ? 3 : 2], 'fb8pt1', file);
+      assert.equal(new URL(url).searchParams.get('v').split('-')[updated ? 4 : 2], 'fb8pt1', file);
     }
   }
 });

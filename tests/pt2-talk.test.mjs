@@ -31,7 +31,7 @@ test('PT2: all speaker names use their own existing half portrait in every zone 
     const bytes = readFileSync(new URL('../' + url, import.meta.url));
     assert.deepEqual(imageMeta(bytes), { format:'webp', width:640, height:960, hasAlpha:true }, name);
     assert.ok(bytes.length <= 150 * 1024, name);
-    assert.equal(revisedImageUrl(url), url + '?v=pt345');
+    assert.equal(revisedImageUrl(url), url + (name === 'halvar-west-normal' ? '?v=fb9pt3' : '?v=pt345'));
     for (const who of names) {
       assert.equal(actorOf(who), actorOf(names[0]), who);
       for (const zone of TALK_ZONES) {
@@ -87,12 +87,12 @@ test('PT2: both verdicts show Guanyin on all three pages, and localized aliases 
   }
 });
 
-test('PT2: game and review insert fb8pt2 after the first two release components', () => {
+test('PT2: game and review retain fb8pt2 and fb8pt1 after the PT3 revision', () => {
   for (const entry of ['index.html', 'output/game-review/index.html']) {
     const html = readReleaseFile(entry);
     for (const [file, source, prefix] of [['talk-portraits', 'talk-cast', '20261220-fb6d1'], ['talk-cast', 'talk-script', '20261223-fb8t2']]) {
       const url = assertModuleRelease(`src/${file}.js`, html, `src/${source}.js`);
-      assert.equal(new URL(url).searchParams.get('v').split('-').slice(0, 4).join('-'), prefix + '-fb8pt2-fb8pt1');
+      assert.equal(new URL(url).searchParams.get('v').split('-').slice(0, 5).join('-'), prefix + '-fb9pt3-fb8pt2-fb8pt1');
     }
   }
 });
