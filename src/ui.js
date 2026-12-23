@@ -141,6 +141,8 @@ import { ZONE_MAP, zoneMapRoute } from './zone-map.js';
 import { STORY, ABILITY_REWARDS, storyOf } from './story.js';
 import { storySteps, scriptLines, noticeLines, parseScript, hasSpeech, testimonyScene } from './talk-script.js';
 import { standingOf } from './talk-cast.js';
+import { ALL_CASES } from './cases.js';
+import { applySoulPortrait } from './soul-portraits.js';
 import { SITA, NOTICES, BREACH_ART } from './z1-events.js';
 import { YOMATHAT, PIER_TALK } from './z1-yomathat.js';
 import { HARBOR, PIER_TALK as LIAN_TALK } from './z2b-harbor.js';   // T6/4
@@ -1422,6 +1424,8 @@ function bindOwnerQuestButtons(root){root.querySelectorAll('[data-quest-owner]')
 /** TK1: ไม่มีรูปครึ่งตัว → ถอยไปรูปโปรไฟล์เดิม (ยามา = hero-yama-profile ตามชุด · ทีม/ยักษ์ = crew-<k>-profile) */
 const talkProfile = key => key === 'yama' ? artUrl('hero-yama-profile') : artUrl(`crew-${key}-profile`);
 const trialSoulImage = soul => artUrl(soulKey(soul.sp || 7)) || DEDICATED_SPIRIT_ART.spirit7;
+// FB8-T2: the spirit a side quest is about, as it looks at the desk - so its own words in the quest talk have a face.
+const questSoul = id => { const c = ALL_CASES.find(x => x.quest === id); return c ? trialSoulImage(applySoulPortrait({ case:c.k, sex:c.sex }, c.zone || 'th')) : ''; };
 function showTalkLine() {
   const tg = talkSess && findTalkTarget(g, talkSess.id, talkHelpers);
   const line = tg && pickTalk(g, tg, { heroName: HERO_NAME, heroTitle: HERO_TITLE });
@@ -3847,7 +3851,7 @@ function openQuests(id = null,{owner=null,notice='',celebrate=false}={}){
     const actions=[...(!open?[]:choices?q.choices.map((c,i)=>({label:c,gold:true,attr:`data-quest-choice="${i}"`,disabled:q.id==='sqMerchant'&&i===1&&g.coin<60,act:()=>act(i)}))
         :[{label:nextLabel,gold:true,attr:'data-quest-next',disabled:featherGive&&!featherHas(g),act:()=>act(null)}]),
       {label:'รายการภารกิจ',attr:'data-quest-list',act:()=>openHelp('quests')},{label:'ปิด',attr:'data-close',act:()=>dlg.close()}];
-    talkWindow(rows,{title:q.title,actions,cls:'quest-journal',extraHtml:`${notice?`<p class="quest-accepted" role="status">${esc(notice)}</p>`:''}${featherNeed}${
+    talkWindow(rows,{title:q.title,actions,cls:'quest-journal',soul:typeof questSoul==='function'?questSoul(q.id):'',extraHtml:`${notice?`<p class="quest-accepted" role="status">${esc(notice)}</p>`:''}${featherNeed}${
       s.done?`<p>✓ ปิดภารกิจแล้ว · รางวัลรับไปแล้วครั้งเดียว</p>${questReceiptHtml(s.reward,celebrate)}`:handoffNeed?`<p class="quest-handoff-need" role="status">${esc(handoffNeed.text)}</p>`:''}`});
     return;
   }
@@ -3879,7 +3883,7 @@ function openQuestFightScene(id,{owner=null}={}){
   if(!def||b?.kind!=='questFight')return;
   const s=questState(g,id),lines=fightScene(id,s,'pre');
   const block=e=>e.preventDefault();
-  talkWindow(lines.map(plainQuest),{title:def.title,cls:'quest-journal quest-fight-scene',extraHtml:b.ownerJoined?'':`<p class="quest-fight-standby">${esc(QUEST_FIGHT_SYSTEM_TEXT.standby(def.ownerName))}</p>`,
+  talkWindow(lines.map(plainQuest),{title:def.title,cls:'quest-journal quest-fight-scene',soul:typeof questSoul==='function'?questSoul(id):'',extraHtml:b.ownerJoined?'':`<p class="quest-fight-standby">${esc(QUEST_FIGHT_SYSTEM_TEXT.standby(def.ownerName))}</p>`,
     actions:[{label:`⚔️ ${QUEST_FIGHT_SYSTEM_TEXT.enter}`,gold:true,attr:'data-quest-fight-go',act:()=>{dlg.removeEventListener('cancel',block);if(g.battle?.kind==='questFight')openBattle(afterQuestFight(id,owner));}}]});
   dlg.addEventListener('cancel',block);   // the fight is already open in g.battle: leave through the button only
 }
@@ -3897,7 +3901,7 @@ function openQuestFightResult(id,outcome,owner=null){
   const actions=outcome==='win'?[{label:QUEST_FIGHT_SYSTEM_TEXT.back,gold:true,attr:'data-quest-fight-next',act:()=>openQuests(id,{owner})}]
     :[...(toTea?[]:[{label:`⚔️ ${QUEST_FIGHT_SYSTEM_TEXT.retry}`,gold:true,attr:'data-quest-fight-retry',act:again}]),
       {label:QUEST_FIGHT_SYSTEM_TEXT.rest,gold:toTea,attr:'data-quest-fight-rest',act:()=>{dlg.close();refresh();if(g.pendingRecovery)g.onChange();}}];
-  talkWindow(lines.map(plainQuest),{title:def.title,cls:'quest-journal quest-fight-scene',actions,
+  talkWindow(lines.map(plainQuest),{title:def.title,cls:'quest-journal quest-fight-scene',soul:typeof questSoul==='function'?questSoul(id):'',actions,
     extraHtml:outcome==='win'?(def.unlockLog?`<p class="quest-accepted" role="status">${esc(def.unlockLog)}</p>`:''):`<p>${esc(toTea?(getLang()==='en'?QUEST_FIGHT_SYSTEM_TEXT.loseNoteTeaEn:QUEST_FIGHT_SYSTEM_TEXT.loseNoteTea):QUEST_FIGHT_SYSTEM_TEXT.loseNote)}</p>`});
   if(outcome==='win')sfx('star');
   if(toTea)dlg.addEventListener('close',()=>setTimeout(()=>{if(g.pendingRecovery&&!dlg.open)g.onChange();},0),{once:true});   // closed with Esc: the tea-house wake-up still follows
