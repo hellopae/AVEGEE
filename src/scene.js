@@ -59,6 +59,7 @@ import { cityFireOn, gateControlled, drawCityFire, drawControlledMark } from './
 import { fireLevel, drawBuildingFire, drawFireGroundGlow } from './building-fire.js';   // FB7 GU2
 import { drawWatsonScan, stopWatsonScan } from './watson-scan.js?v=scan-v1';
 import { waitingEvents } from './npc-stand.js';
+import { townStage, drawStagePeople, drawDeparture } from './talk-stage-town.js';   // FB9-T4: the people of a talk scene stand on the dais
 
 export const UI_SCALE_MAP = 1.2;
 // FB3-MP7 (owner map10): the "press here to build" box is about 40 % smaller (name 9, price line 7, box 26 high - was 15 / 11 / 44); hitBuildPrompt uses the same numbers
@@ -523,6 +524,8 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   }
   // L1: actors on the Zone 1 map get a cast shadow on the ground and go darker inside building / tree shadows.
   const justice=bossJusticeCase(g);
+  // FB9-T4: while a talk scene is up over the town, its people are drawn standing (display only) and their ordinary bodies are not drawn a second time
+  const onStage = town && !rescue && !g.mapTravel ? townStage(g, canWalk) : null;
   const actorSpots = [];
   const light = projection && (g.zone==='th'||g.zone==='asia'||g.zone==='west'||g.zone==='cyberhell') && townLightEnabled && view
     ? townLighting(ctx,view,g,t,reduced,townPropArt({kind:'torch'}),img('town-prop-lamp-gold'),mapViews.get(ctx.canvas)) : null;
@@ -599,7 +602,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     overlay(() => tag(ctx,x,y-SOUL_H-10,t,[zoneWorkers(g).length?'⛵ รอคนงานที่ท่าเรือ':'⛵ รอนิราที่ท่าเรือ','#f7c371']));
   });
   (rescue ? [] : g.queue).forEach((s, i) => {
-    if(arriving.has(s.id))return;
+    if(arriving.has(s.id) || onStage?.hidesSoul(s.id))return;
     const p = QUEUE_LINE[i];
     if (!p) return;
     const qh = soulHeight(s.sp, i === 0 ? SOUL_H * 1.12 : SOUL_H);
@@ -654,6 +657,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
 
   // Hired assistants share actor depth and ground collision, but never enter combat parties.
   for(const actor of bossJusticeActors(g)) {
+    if(onStage?.hidesArt(actor.art, actor.sourceZone))continue;
     const justiceMotion = actor.motion;
     const h=actor.id==='justice-boss'?CREW_H*1.2:CREW_H;
     spot_(actor.x,actor.y,h);
@@ -776,7 +780,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   });
 
   // บอสเดินมาท้าสู้; แพ้แล้วเฝ้าสะพาน ชนะแล้วไปยืนที่ท่าเรือให้รีแมตช์/เปลี่ยนโซน
-  if (g.bossWalk?.kind !== 'final' && !(g.zone==='th'&&g.bossCleared?.th&&!bossGuideWaiting(g)) && !bossGuideDismissed(g) && !bossPierRetired(g) && !(justice?.art?.startsWith('zone-boss')) && (g.bossWalk || g.bossGuarding?.[g.zone] || g.bossCleared?.[g.zone])) {
+  if (!onStage?.hides('yomathat') && g.bossWalk?.kind !== 'final' && !(g.zone==='th'&&g.bossCleared?.th&&!bossGuideWaiting(g)) && !bossGuideDismissed(g) && !bossPierRetired(g) && !(justice?.art?.startsWith('zone-boss')) && (g.bossWalk || g.bossGuarding?.[g.zone] || g.bossCleared?.[g.zone])) {
     const walk = g.bossWalk;
     const motion = walk && bossWalkMotion(walk, Date.now());
     const cleared = !walk && g.bossCleared?.[g.zone];
@@ -795,24 +799,24 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   }
 
   // T7b-2/5 (Rae 5.5): HOME-67 waits on the pier of Zone 3 (Severin's ship has left) - placeholder drawing until Codex draws char-home67
-  if ((g.zone === 'west' && g.home67?.phase === 'waiting') || (g.zone === 'cyberhell' && g.home67?.phase === 'harbor' && !g.finalUnderway?.())) {   // T8a/3: and on the pier of Zone 4 after he has left the team
+  if (!onStage?.hides('home67') && ((g.zone === 'west' && g.home67?.phase === 'waiting') || (g.zone === 'cyberhell' && g.home67?.phase === 'harbor' && !g.finalUnderway?.()))) {   // T8a/3: and on the pier of Zone 4 after he has left the team
     const hx = SPOTS.bossPier.x, hy = SPOTS.bossPier.y, hh = 92 * CHAR_SCALE_MAP * 1.12;
     spot_(hx, hy, hh);
     at(depth(hx,hy,1e5+hy), () => { overlay(() => ring(ctx, hx, hy, t, 32)); shade(hx, hy, hh, c => drawStandee(c, 'char-home67', hx, hy, hh, t, '🕵️', 1, false, 'west')); });
   }
   // T8b/6 (Rae R2 D 9.1): the strange worker (Lupin in disguise) stands idle beside the canteen of Zone 4 until he is caught - placeholder drawing until Codex draws char-worker-lupin
-  if (g.lupinWorkerOn?.()) {
+  if (g.lupinWorkerOn?.() && !onStage?.hides('lupin')) {
     const { x:lx, y:ly } = g.lupinWorkerPoint(), lh = 92 * CHAR_SCALE_MAP * 1.12;
     spot_(lx, ly, lh);
     at(depth(lx,ly,1e5+ly), () => { overlay(() => ring(ctx, lx, ly, t, 28)); shade(lx, ly, lh, c => drawStandee(c, 'char-worker-lupin', lx, ly, lh, t, '🧢', -1, false, 'cyberhell')); });
   }
   // T6/6 (Rae R2 B 6.6): Cerberus stands by the western gate once he has bowed - no talk (he does not speak), he is not the Guard
-  if (g.zone === 'west' && g.cerberusGuarding?.()) {
+  if (g.zone === 'west' && g.cerberusGuarding?.() && !onStage?.hides('cerberus')) {
     const gx = ZONE_ENTRY.gate[0] + 120, gy = ZONE_ENTRY.gate[1] - 96, gh = 150 * CHAR_SCALE_MAP;   // T7/2: bigger and higher - he was a small dot hidden behind the buttons at 390px (T6 note)
     at(depth(gx,gy,1e5+gy), () => { shade(gx, gy, gh, c => { drawStandee(c, 'guard-cerberus-west', gx, gy, gh, t, '🐕', -1, false, 'west'); if (gateControlled(g)) drawControlledMark(c, gx, gy, gh, t, reduced); }); });   // FB3-L4: Cerberus is controlled too
   }
 
-  for (const ev of waitingEvents(g)) at(depth(ev.x,ev.y,1e5+ev.y), () => {
+  for (const ev of waitingEvents(g)) if (!onStage?.hidesArt(ev.art)) at(depth(ev.x,ev.y,1e5+ev.y), () => {
     overlay(() => ring(ctx, ev.x, ev.y, t, 28));
     clipActor(ev.x,ev.y,90*CHAR_SCALE_MAP,c=>mapStandee(c, ev.art, ev.x, ev.y, 90, t, '⚠️'));
     overlay(() => tag(ctx, ev.x, ev.y - 90 * mapCharK(), t, ['⚠️', '#f7c371']));
@@ -860,7 +864,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
       drawCaptiveLightning(ctx, t);
       tag(ctx, 1002, 256, t, ['🔒 ช่วยทัณฑ์และพ่อค้า', '#f7c371']);
     });
-  } else if (!rescue && merchantAvailable(g) && !runningMerchant) {
+  } else if (!rescue && merchantAvailable(g) && !runningMerchant && !onStage?.hides('merchant')) {
     spot_(MERCHANT.x, MERCHANT.y, MERCHANT.h * CHAR_SCALE_MAP);
     at(depth(MERCHANT.x,MERCHANT.y,1e5+MERCHANT.y), () => {
       shade(MERCHANT.x, MERCHANT.y, MERCHANT.h * CHAR_SCALE_MAP, c => mapStandee(c, MERCHANT.img, MERCHANT.x, MERCHANT.y, MERCHANT.h, t, MERCHANT.glyph));
@@ -892,7 +896,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   // ---- ยักษ์ทวารบาล (ถ้าจ้างไว้) ----
   // ชุดที่ 10 (ข้อ C1) — ตัดฟีเจอร์ "พายักษ์มาเดินตาม" ออก (คุณเป้สั่ง 25 ก.ย. 2569) ยักษ์ยืน/เดิน
   // ไล่ปราบเปรตแถวหัวสะพานเองเสมอ (g.guard.x/y จาก stepWorld) ไม่มีโหมดตามผู้เล่นอีกต่อไปแล้ว
-  if (!rescue && (actorStanding(g.guard) || g.guard?.teaRest?.phase === 'travel')) {
+  if (!rescue && !onStage?.hides('guard') && (actorStanding(g.guard) || g.guard?.teaRest?.phase === 'travel')) {
     const guard = g.guard;
     const motion = actorWalkMotion(guard, t, g.zone);
     const h = mapActorHeight('guard');
@@ -925,7 +929,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   for (const c of (rescue ? [] : g.crew)) {
     // T3/1 (G6): one shared rule (crew-presence.js) decides whether this reaper's map body is drawn - cooking / travelling / court / tea rest (G4: the walk to the tea
     // pavilion stays visible) / escorting or fetching a soul / a courier walk all hide the standing body, so a reaper is never drawn twice
-    if(!mapBodyDrawn(g,c,{justice}))continue;
+    if(!mapBodyDrawn(g,c,{justice}) || onStage?.hides(c.k))continue;
     const crewHeight=CREW_H*characterScale(c.k);
     const motion = actorWalkMotion(c, t, g.zone);
     spot_(c.x, c.y, crewHeight);
@@ -980,6 +984,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   // ผู้ท้าชิงยืนห่างกันแค่ 80px (และไล่ลงทีละ 20px) แต่ป้ายชื่อยาวกว่านั้น → ตัวคี่วางป้ายไว้เหนือหัว ตัวคู่ไว้ใต้เท้า
   // ตัดสินจากตำแหน่ง x (คงที่แม้ตัวก่อนหน้าถูกปราบไปแล้ว) · ตัดคำว่า "รอ" ออก (ป้ายสีเทา = ยังไม่ถึงคิว)
   for (const a of finalEventActors(g)) {
+    if (onStage?.hidesArt(a.art, a.sourceZone)) continue;
     const walk = a.id === 'boss' && g.bossWalk?.kind === 'final' ? g.bossWalk : null;
     const motion = walk && bossWalkMotion(walk, Date.now());
     const {x, y} = motion || a;
@@ -998,7 +1003,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
       if (arrival.presentation === 'warp') ctx.restore();
     });
   }
-  for (const a of devaMapActors(g)) at(depth(a.x,a.y), () => {
+  for (const a of devaMapActors(g)) if (!onStage?.hidesArt(a.art, a.sourceZone)) at(depth(a.x,a.y), () => {
     shade(a.x, a.y, 100 * CHAR_SCALE_MAP, c => drawEventTraveler(c, a.art, a, 100 * CHAR_SCALE_MAP, t, a.sourceZone, reduced, '🕊️'));
     overlay(() => { if (a.enabled) label(ctx, a.label, a.x, a.y + 18, 12, '#f7c371'); });
   });
@@ -1037,11 +1042,12 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     drawStandee(c, swinging ? poseOr('hero-yama-atk', 'hero-yama') : 'hero-yama',
                 P.x, P.y, HERO_H, t, '👑', P.face, walking && !swinging,null,shadow);
   };
-  if(!g.mapTravel)at(isTownZone(g.zone) ? depth(P.x,P.y) : Infinity, () => {
+  if(!g.mapTravel && !onStage)at(isTownZone(g.zone) ? depth(P.x,P.y) : Infinity, () => {
     if (light && !cyberLit && actorInView(P.x,P.y,HERO_H)) clipActor(P.x,P.y,HERO_H,paintHero);
     else shade(P.x, P.y, HERO_H, paintHero);
   });
-  spot_(P.x, P.y, HERO_H);
+  if (onStage) drawStagePeople(onStage, { g, ctx, t, at, depth, shade, spot_, overlay, HERO_H, CREW_H, reduced, mapName, drawDais:!!drawDais });
+  else { drawDeparture(ctx, t, at); spot_(P.x, P.y, HERO_H); }
 
   if(g.mapTravel)at(g.mapTravel.waterY+20,()=>drawMapTravel(ctx,g,t,CREW_H));
   // วาดทั้งชั้นเรียงจากหลังมาหน้า — ฐานอยู่สูงกว่า (y น้อยกว่า) คืออยู่ไกลกว่า วาดก่อน
@@ -1055,7 +1061,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   // Stable sort: the last world pass follows all scenery and actors, just
   // before the occlusion hint and the late UI.
   if (light) at(Infinity, () => light.finish(HERO_H));
-  if(projection&&!g.mapTravel&&actorInView(P.x,P.y,HERO_H))at(Infinity,()=>{
+  if(projection&&!g.mapTravel&&!onStage&&actorInView(P.x,P.y,HERO_H))at(Infinity,()=>{
     const alpha=projection.silhouette(P.x,P.y,HERO_H,t);
     if(alpha){
       ctx.save();ctx.globalAlpha=alpha;

@@ -84,7 +84,10 @@ Object.assign(STORY, Z4H_STORY_OVERRIDES);   // T8d: cyber-approach (after wave 
 /** T6: a scene whose pages carry `en:{title,line}` (and `en:{title}` on the scene) is shown in English when the game is in English; every older (Thai only) scene comes back as it is. */
 const localizeStory = story => (story && getLang() === 'en' && (story.en || story.pages?.some(p => p.en)))
   ? { ...story, title:story.en?.title || story.title, pages:story.pages.map(p => (p.en ? { ...p, ...p.en } : p)) } : story;
-export const storyOf = key => localizeStory(storyOfThai(key));
+// FB9-T4: which story a returned object is - the talk scene needs the key to know who stands in its background (talk-stage.js)
+const STORY_KEYS = new WeakMap();
+export const storyKeyOf = story => STORY_KEYS.get(story) || '';
+export const storyOf = key => { const story = localizeStory(storyOfThai(key)); if (story) STORY_KEYS.set(story, key); return story; };
 const storyOfThai = key => STORY[key] || Z1_STORIES[key] || (key === TEAM_MOVE_UNLOCK ? teamMoveUnlockStory() : key === 'asia-big-fire-unlock' ? bigFireUnlockStory() : null) || SIGNAL_STORIES[key] || (key.startsWith('mrun-') && MERCHANT_STORIES[key.slice(5)] ? {compact:true,title:'พ่อค้าควันทองตามมาถึงแล้ว',pages:[{image:'img/merchant.webp',title:'พ่อค้าควันทอง',line:MERCHANT_STORIES[key.slice(5)]}]} : null) || WEAPON_STORY[key] || bossGuideStory(key);
 
 // Z1-EVENTS: the window shown in the middle of the border boss fight (owner: "หน้าต่างแจ้งเตือน ยามาได้ท่าไม้ตายใหม่"). Name and text are the ability's own.

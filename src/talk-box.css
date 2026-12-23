@@ -137,7 +137,7 @@ body.phantom-veiled img:is([src*="boss-phantom404"], [src*="phantom404-entry"], 
 }
 
 /* FB9-T4 (owner 24 Dec): the people of the scene stand in the picture behind the talk. */
-.tk-people { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+.tk-people { position: fixed; inset: 0; pointer-events: none; overflow: hidden; transition: translate .35s ease; }
 .tk-standee { position: absolute; width: 0; height: 0; }
 .tk-standee::before { content: ''; position: absolute; width: var(--tk-shadow, 60px); height: calc(var(--tk-shadow, 60px) * .28); left: calc(var(--tk-shadow, 60px) * -.5);
   top: calc(var(--tk-shadow, 60px) * -.16); border-radius: 50%; background: rgba(10, 6, 14, .34); }
@@ -145,8 +145,12 @@ body.phantom-veiled img:is([src*="boss-phantom404"], [src*="phantom404-entry"], 
 .tk-standee[data-speaking] img, [data-stage-speaking] { filter: brightness(1.18); }
 @keyframes tk-breathe { 50% { translate: 0 -1.5px; } }
 @media (prefers-reduced-motion: reduce) { .tk-standee img { animation: none; } }
+dialog.trial-talking .tk-lift :is(.fig.you, .fig.foe, .battle-squad), #dlg:has(> .story-battle-overlay.story-talk) .tk-lift :is(.fig.you, .fig.foe, .battle-squad) {
+  translate: 0 calc(-1 * var(--tk-lift, 0px)) !important; transition: translate .35s ease; }   /* !important: beats the turn-enter animation on a fighter */
+@media (prefers-reduced-motion: reduce) { .tk-people, .tk-lift :is(.fig.you, .fig.foe, .battle-squad) { transition: none !important; } }
 /* the interrogation court stays behind its own talk: Yama and the soul do not move, only the desk's buttons and papers step aside */
 dialog.trial-talking .trial-hud > :not(.cam-world) { visibility: hidden; }
+dialog.trial-talking .cam-world .fig .nm, #dlg:has(> .story-battle-overlay.story-talk) .cam-world .fig .nm { visibility: hidden; }   /* the talk box names the speaker */
 /* a talk inside a fight: the fight's own stage stays, its menus step aside */
 #dlg:has(> .story-battle-overlay.story-talk) .arena > :not(.cam-world), #dlg:has(> .story-battle-overlay.story-talk) > :not(.arena):not(.story-battle-overlay) { visibility: hidden; }
 #dlg:has(> .arena) > .story-battle-overlay.story-talk { background: rgba(10, 4, 6, .22); }
