@@ -4386,7 +4386,9 @@ function openCaveInterior(onLeave) {
   modal(`<div class="cave-interior"><div class="cave-interior-scene"><img class="cave-interior-bg" src="${esc(bg)}" alt="ในถ้ำ">
       <img class="cave-interior-boss" src="${esc(sprite)}" alt="${esc(name)}"><img class="cave-interior-yama" src="${esc(artUrl('hero-yama'))}" alt="${esc(HERO_NAME)}"></div>
     <div class="row"><button data-cave-leave>ออกจากถ้ำ</button><button class="gold" data-cave-talk>💬 คุยกับ${esc(name)}</button></div></div>`, d => {
-    const fx = mountInteriorFx(d.querySelector('.cave-interior-scene'), d.querySelector('.cave-interior-bg'), bg); d.addEventListener('close', () => fx.destroy(), { once:true });
+    const fx = mountInteriorFx(d.querySelector('.cave-interior-scene'), d.querySelector('.cave-interior-bg'), bg), shown = dlgGen;
+    // the dialog this one replaced still has its 'close' queued (same as the pavilion): only the cave's own close takes the lamps and mist down
+    const endFx = () => { if (d.open && shown === dlgGen) return; d.removeEventListener('close', endFx); fx.destroy(); }; d.addEventListener('close', endFx);
     d.querySelector('[data-cave-leave]').onclick = () => { dlg.close(); };
     d.querySelector('[data-cave-talk]').onclick = () => { left = true; openChallenge(() => openCaveInterior(onLeave)); };
   }, 'cave-interior-dialog');

@@ -28,8 +28,10 @@ def lava(name, *shapes, c='hot', tile=(92, 48), fps=5.8, op=.85, drift=(4, 3)):
 
 
 def cascade(name, *shapes, c='water', fps=7.6, op=.65):
-    """A water fall (opacity is raised x1.35 by the build, capped .9)."""
-    return _piece(name, 'waterfall', shapes, fps, op, c)
+    """A water fall. Luminosity keeps the painted colour and only moves the light: an overlay of the ice sheet left bright cyan strips on the pale falls."""
+    piece = _piece(name, 'waterfall', shapes, fps, op, c)
+    piece.update(blend='luminosity', cap=.6)
+    return piece
 
 
 def water(name, *shapes, c='water', tile=(92, 40), fps=6.0, op=.48, drift=(17, 7)):

@@ -302,3 +302,16 @@ test('FX1 a replacement battle world reuses the masked sheets until the last wor
   next.state.destroy();
   assert.equal(frames.size,0);
 });
+
+test('FX2: the boss cave and the pavilion keep their lamps when the dialog they replaced closes late; water falls keep the painted colour', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+  const ui = read('../src/ui.js');
+  const mounts = ui.match(/mountInteriorFx\([^;]+?,\s*shown\s*=\s*dlgGen;/g) || [];
+  assert.equal(mounts.length, 2);
+  assert.doesNotMatch(ui, /addEventListener\('close',\s*\(\)\s*=>\s*fx\.destroy\(\),\s*\{\s*once:\s*true\s*\}\)/);
+  // the two FX1 pilots (owner-approved look) keep their overlay
+  for (const file of readdirSync(new URL('../img/scene-fx/scenes/', import.meta.url)).filter(f => !['arena-asia.json', 'tea-asia.json'].includes(f)))
+    for (const scene of Object.values(JSON.parse(read('../img/scene-fx/scenes/' + file)).scenes))
+      for (const piece of scene.pieces.filter(p => p.group === 'waterfall')) assert.notEqual(piece.blend, 'overlay', piece.id);
+});
