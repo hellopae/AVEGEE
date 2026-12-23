@@ -1,4 +1,4 @@
-"""Bake --route th:asia (default) or --route asia:west or --courtyard [asia|west] or --town [asia] or --rooms with Python 3, Pillow and Node. Run from the repo root."""
+"""Bake --route th:asia (default) or --route asia:west or --courtyard [asia|west] or --town [asia|west] or --rooms with Python 3, Pillow and Node. Run from the repo root."""
 import argparse
 import json
 import math
@@ -431,6 +431,19 @@ def room_walk(scene, walk):
     return walk.point(lambda p: 255 if p == 128 else 0)
 
 
+def owner_limit(scene):
+    # Preserve the owner's complete west mask outside surveyed flat plots.
+    # Intersect AFTER erosion: the mask describes feet, not the terrain.
+    cell, cols, rows, runs = scene["owner"]
+    pixels = b"".join(bytes([255*(i % 2)])*n for i, n in enumerate(runs))
+    mask = Image.frombytes("L", (cols, rows), pixels).resize(
+        (cols*cell, rows*cell), Image.Resampling.NEAREST)
+    draw = ImageDraw.Draw(mask)
+    for rect in scene["paving"]:
+        draw.rectangle(rect, 255)
+    return mask
+
+
 def floor_bands(scene, room=False):
     left, top, right, bottom = scene["bounds"]
     rx, ry = scene["foot"]
@@ -438,6 +451,7 @@ def floor_bands(scene, room=False):
     bases = [face for obj in scene["solids"] for face in obj["bases"]
              if len({tuple(p) for p in face}) >= 3]
     bands = []
+    limit = owner_limit(scene) if scene.get("owner") else None
     step = bottom if room else 256
     for start in range(top, bottom, step):
         stop = min(start+step, bottom)
@@ -452,6 +466,8 @@ def floor_bands(scene, room=False):
         transpose = Image.Transpose.TRANSPOSE
         expanded = expand(expand(obstacle, rx).transpose(transpose), ry).transpose(transpose)
         walk = ImageChops.invert(expanded.crop((rx, ry, size[0]-rx, size[1]-ry)))
+        if limit:
+            walk = ImageChops.darker(walk, limit.crop((left, start, right, stop)))
         if room:
             walk = room_walk(scene, walk)
         rows = []
@@ -571,18 +587,77 @@ def rail_quads(a, b, points, profile):
         yield [[d, e], [u, v, w, z]]
 
 
+def branch_outline(points, tiles):
+    # Dark wood inside a surveyed shrub, sampled once at bake time on
+    # the source tiles. Blue stone, snow and the sky between twigs stay
+    # transparent. Trace the boundary, including interior rings.
+    bounds = [min(x for x, y in points), min(y for x, y in points),
+              max(x for x, y in points), max(y for x, y in points)]
+    l, t, r, b = map(round, bounds)
+    area = Image.new("1", (r-l+1, b-t+1))
+    ImageDraw.Draw(area).polygon([(x-l, y-t) for x, y in points], 1)
+    edges = {}
+    for y in range(t, b+1):
+        for x in range(l, r+1):
+            if not area.getpixel((x-l, y-t)):
+                continue
+            u, v = int((x+.5)*9830/3840), int((y+.5)*6554/2560)
+            key = f"r{1+v//1024}-c{1+u//1024}.webp"
+            if key not in tiles:
+                tiles[key] = Image.open(Path("img/map-zone3/v8")/key)
+            red, green, blue = tiles[key].getpixel((u % 1024, v % 1024))[:3]
+            if green > 93 or red+6 < green or blue > red+23:
+                continue
+            square = [(x,y), (x+1,y), (x+1,y+1), (x,y+1)]
+            for a, z in zip(square, square[1:]+square[:1]):
+                if (z, a) in edges:
+                    del edges[z, a]
+                else:
+                    edges[a, z] = True
+    links = {}
+    for a, z in edges:
+        links.setdefault(a, []).append(z)
+    outline = []
+    while links:
+        start = next(iter(links))
+        ring = [start]
+        while True:
+            a = ring[-1]
+            z = links[a].pop()
+            if not links[a]:
+                del links[a]
+            if z == start:
+                break
+            if len(ring) > 1 and (ring[-2][0] == z[0] or ring[-2][1] == z[1]):
+                ring.pop()
+            ring.append(z)
+        if len(ring) > 4:
+            # The town cutter uses even-odd fill. Retrace the joining
+            # segment so disconnected twigs do not fill the gap.
+            outline.extend(ring+[start])
+            outline.append(outline[0])
+    return outline
+
+
 def bake_town(zone):
-    suffix = "-asia" if zone == "asia" else ""
+    suffix = "" if zone == "th" else "-" + zone
     # No colour atlas. Keep projected faces for clipping the actors against
     # the already composited (lit, moving) ground. Work in bounded row bands.
     scene = json.loads(subprocess.check_output(["node", "--input-type=module", "-e", """
         import {town,townMesh} from './src/route-blockout/town""" + suffix + """.js';
         import {BRIDGE_RAILS} from './src/town-bridge-rails.js';
+        let owner;
+        if(town.paving){
+            const {TOWN_OWNER_WALK_RUNS}=await import('./src/town-owner-walkmask-west.js');
+            const mask=await import('./src/town-walkmask.js');
+            owner=[mask.TOWN_WALK_CELL,mask.TOWN_WALK_COLS,mask.TOWN_WALK_ROWS,TOWN_OWNER_WALK_RUNS];
+        }
         const [,high,low,,cove]=BRIDGE_RAILS.asia;
-        console.log(JSON.stringify({...townMesh(),bounds:town.bounds,foot:town.foot,
+        console.log(JSON.stringify({...townMesh(),owner,paving:town.paving,bounds:town.bounds,foot:town.foot,
             caps:{'lava-high-near':high.cap,'lava-low-near':low.cap,'cove-near':cove.cap}}));
     """]))
     step, bands = floor_bands(scene)
+    tiles = {}
     cuts = []
     for obj in scene["solids"]:
         if obj.get("structureOnly"):
@@ -595,15 +670,29 @@ def bake_town(zone):
                 base, cap = obj["faces"][i*6:i*6+2]
                 points = [cap[0], cap[1], base[2], base[3]]
                 profile = TOWN_CAPS.get((zone, obj["id"]))
-                if suffix:
+                if zone == "asia":
                     profile = scene["caps"].get(obj["id"], profile)
                 cuts.extend(rail_quads(a, b, [[x,y-h] for x,y,h in points], profile))
         else:
-            rings = [obj["faces"][0]] + obj["faces"][1::6]
-            points = [r[0] for r in rings] + [r[2] for r in reversed(rings)] + [rings[0][3]]
-            cuts.append([obj["depth"], [[round(x,2),round(y-h,2)] for x,y,h in points]])
+            faces = obj["faces"]
+            if zone == "west":
+                # mesh.loft emits the two end caps first, then FOUR
+                # side quads per interval. Recover every ring in order.
+                # Keep the earlier towns' shipped contours unchanged.
+                left = [faces[0][0]] + [f[3] for f in faces[2::4]]
+                right = [faces[0][2]] + [f[3] for f in faces[4::4]]
+                points = left + right[::-1] + [faces[0][3]]
+            else:
+                rings = [faces[0]] + faces[1::6]
+                points = [r[0] for r in rings] + [r[2] for r in reversed(rings)] + [rings[0][3]]
+            contour = [[round(x,2),round(y-h,2)] for x,y,h in points]
+            if zone == "west" and obj["id"].startswith("twig-"):
+                contour = branch_outline(contour, tiles)
+                if not contour:
+                    raise ValueError(obj["id"])
+            cuts.append([obj["depth"], contour])
     out = MODULE.with_name(f"town{suffix}-baked.js")
-    out.write_text("// Generated by scripts/build-route-blockout.py --town" + (" asia" if suffix else "") + "\n" +
+    out.write_text("// Generated by scripts/build-route-blockout.py --town" + (" " + zone if suffix else "") + "\n" +
                    "export const bounds = " + json.dumps(scene["bounds"]) + ";\n" +
                    f"export const step = {step};\nexport const bands = [\n" +
                    "".join("  '" + band + "',\n" for band in bands) +
@@ -615,7 +704,7 @@ if __name__ == "__main__":
     target = parser.add_mutually_exclusive_group()
     target.add_argument("--route", default="th:asia", choices=("th:asia", "asia:west"))
     target.add_argument("--courtyard", nargs="?", const="th", choices=("th", "asia", "west"))
-    target.add_argument("--town", nargs="?", const="th", choices=("th", "asia"))
+    target.add_argument("--town", nargs="?", const="th", choices=("th", "asia", "west"))
     target.add_argument("--rooms", action="store_true")
     args = parser.parse_args()
     if args.rooms:

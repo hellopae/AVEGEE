@@ -48,14 +48,15 @@ $('region').add(new Option('ลานประตูโซน 2','courtyard-asia
 $('region').add(new Option('ลานประตูโซน 3','courtyard-west'));
 $('region').add(new Option('เมืองโซน 1','town'));
 $('region').add(new Option('เมืองโซน 2','town-asia'));
+$('region').add(new Option('เมืองโซน 3','town-west'));
 for(const key of Object.keys(rooms))$('region').add(new Option('ห้อง · '+key,key));
 const room=Object.hasOwn(rooms,name)?rooms[name]:null;
 if(room)document.title=document.querySelector('h1').textContent='ห้อง '+name+' · โครง 3D';
-const eastTown=name==='town-asia';
+const cityZone=({town:'th','town-asia':'asia','town-west':'west'})[name];
 let city=null;
-if(eastTown||name==='town'){
+if(cityZone){
   const {townViewer}=await import('./src/route-blockout/town-viewer.js');
-  city=await townViewer(eastTown?'asia':'th');
+  city=await townViewer(cityZone);
   if(!city){
     const link=document.createElement('a');
     link.href='?region='+name+'&blockout=1';
@@ -64,7 +65,7 @@ if(eastTown||name==='town'){
     throw new Error('Town preview unavailable');
   }
 }
-if(city)document.title=document.querySelector('h1').textContent='เมืองโซน '+(eastTown?2:1)+' · โครง 3D';
+if(city)document.title=document.querySelector('h1').textContent='เมืองโซน '+({th:1,asia:2,west:3})[cityZone]+' · โครง 3D';
 const courtZone=({'courtyard':'th','courtyard-asia':'asia','courtyard-west':'west'})[name];
 const court=!!courtZone;
 const {courtyard}=court?await import('./src/route-blockout/'+name+'.js'):{};
@@ -80,7 +81,7 @@ $('region').value=selected.length===1?name:'all';
 $('region').onchange=()=>{location.search='?region='+$('region').value+($('region').value.startsWith('town')?'&blockout=1':'');};
 const [left,top,right,bottom]=[0,1,2,3].map(i=>
   (i<2?Math.min:Math.max)(...selected.map(r=>r.bounds[i])));
-$('bounds').textContent=(courtZone||(eastTown?'asia':city||room?'th':'th:asia'))+'  /  '+left+'–'+right+' × '+top+'–'+bottom;
+$('bounds').textContent=(courtZone||cityZone||(room?'th':'th:asia'))+'  /  '+left+'–'+right+' × '+top+'–'+bottom;
 const models=city?[city.model]:selected.map(mesh);
 const ground=models.flatMap(m=>m.ground),solids=models.flatMap(m=>m.solids);
 const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');

@@ -259,7 +259,7 @@ export function createGame() {
 }
 
 function syncFrontierPos(zone,g) {
-  if(g)prepareTown(zone)?.then(()=>{
+  if(g)prepareTown(zone,true)?.then(()=>{
     if(g.zone!==zone||townLayoutZone()!==zone||!townFor(zone))return;
     // Rebind shared station definitions and rebuild any path begun during load.
     syncSceneZone(zone);

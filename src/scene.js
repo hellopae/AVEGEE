@@ -51,7 +51,7 @@ import { addZ4PoleLayers } from './z4-poles.js?v=z4-poles';
 import { SCENE, STATIONS, SPOTS, QUEUE_LINE, ITEMS, MOB, GUARD, BUILD_TIME, REPAIR_TIME, FRONTIER, MERCHANT, ZONE_EVENTS, ZONE_ENTRY } from './data.js';
 import { img, zoneImg, drawFallbackGround, drawStandee, drawHeroWalk, drawCrewWalk, drawActorWalk, mobStandFace, drawBuilding, drawSoul, drawBoat,
          drawFire, drawVignette, drawScreenVignette, drawStationShadow, footOf, rr, topOf, depthOf, bodyBoxOf, soulKey } from './art.js';
-import { buildWalk,canWalk } from './walk.js?v=k1d';
+import { buildWalk,canWalk,walkVersion } from './walk.js?v=k1d';
 import { walkDirection } from './walk-direction.js';
 import { escortCrewPosition, soulWalkPosition, pathWalkPose } from './escort.js';
 import { t as tr } from './i18n.js';
@@ -348,6 +348,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   if(!g.paused)ambientTime = t;
   if (bg && !isTownZone(g.zone)) drawMapAmbientGround(ctx, bg, g.zone, ambientTime, SCENE.w, SCENE.h, !!reducedMotion?.matches);
   const town = isTownZone(g.zone), reduced = !!reducedMotion?.matches;
+  const layout=town&&townFor(g.zone);
   const snowActive=g.zone==='west'&&weatherEnabled()&&!reduced;
   const snow=updateSnowTracks(g,[{id:'you',...g.player},...g.crew.map(c=>({id:c.id||c.k,x:c.x,y:c.y})),...(g.guard?[{id:'guard',x:g.guard.x,y:g.guard.y}]:[])],t,{active:snowActive,paused:g.paused,validAt:canWalk});
   const sceneryHouse = town ? img('town-house-th') : null;
@@ -371,7 +372,11 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   if(town&&townTerrainImage()&&g.zone!=='th')drawZoneClouds(ctx,cloudMs,g.zone,{reduced,enabled:weatherEnabled()});   // FLUID-Z234: floating clouds of zones 2-4 on the ground layer (under every sprite)
   if(town&&townTerrainImage())drawTownFlow(ctx,t,reduced || !!g.paused);   // N4: lava / rivers / falls flow over the painted ground (off while the painted frames own them)
   drawTownGround(ctx, g, t);
-  if(g.zone==='west'&&weatherEnabled()){drawSnowGround(ctx,SCENE.w,SCENE.h,{validAt:canWalk});if(!reduced)drawSnowTracks(ctx,snow);}
+  if(g.zone==='west'&&weatherEnabled()){
+    const floor=layout?.snowFootprint(layout,walkVersion(),canWalk);
+    drawSnowGround(ctx,SCENE.w,SCENE.h,{validAt:canWalk,fits:floor?.patch});
+    if(!reduced)drawSnowTracks(ctx,floor?{...snow,points:snow.points.filter(floor.track)}:snow);
+  }
   let drawDais=null;   // FB-UI 5: the dais joins the y-sorted layer (see below) instead of lying under every actor
   if (isTownZone(g.zone)) {
     const newDais=img('town-judgment-th');
@@ -456,7 +461,6 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   // ---- ชั้นของที่ "ยืนอยู่บนพื้น" ----
   // อาคารกับตัวละครอยู่ชั้นเดียวกัน เรียงตามพิกัด y ของฐาน แล้ววาดจากหลังมาหน้า
   // (เจ้าของสั่ง 9 ก.ย. 2569: เดินไปหลังอาคารแล้วอาคารต้องบังตัวเรา ไม่ใช่เดินทับ)
-  const layout=town&&townFor(g.zone);
   const projection=layout?townView(ctx,g.zone):null;
   const depth=(x,y,legacy=y)=>projection?projection.depth(x,y,legacy):legacy;
   const layer = [];
@@ -467,12 +471,12 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   if(drawDais)at(daisDepthY(g.zone),drawDais);
   if(projection){
     const {x,y,w}=TOWN_DAIS,h=w*2/3;
-    projection.sprite({x:x-w/2,y:y-h,w,h},daisDepthY(g.zone),img('town-judgment-th'));
+    projection.sprite({x:x-w/2,y:y-h,w,h},daisDepthY(g.zone),img('town-judgment-th'),layout.daisPlan?.(TOWN_DAIS));
     for(const {def,build} of g.stations){
       const plan=!build&&stationPlan(def,layout);
       if(plan)projection.sprite(plan.box,depthOf(def),img('st-'+def.k),plan);
     }
-    projection.sprite(siteBox(FRONTIER,layout),depthOf(FRONTIER),img('st-frontier'));
+    projection.sprite(siteBox(FRONTIER,layout),depthOf(FRONTIER),img('st-frontier'),layout.traces?.frontier?stationPlan(FRONTIER,layout):null);
     if(!g.mapTravel)projection.watch(g.player.x,g.player.y,HERO_H,t);   // R1: trees over Yama fade when they are drawn
   }
   const bell=town && g.harbourBellAvailable?.() ? HARBOUR_BELLS[g.zone] : null;
@@ -537,7 +541,10 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   // ความลึกของอาคารใช้ depthOf (ขอบหลังของแถบฐานที่วัดจากพิกเซลจริง) ไม่ใช่ def.by
   // เหตุผลเต็มอยู่ที่ depthOf ใน art.js — โดยย่อ: by คือขอบหน้าสุดของสไปรท์
   // ใช้เรียงแล้วคนที่ยืนบนลานหน้าอาคารจะถูกวาดก่อนอาคารเสมอ = หายไปทั้งตัว
-  for (const st of g.stations) at(depthOf(st.def), () =>
+  // All three west scaffold sheets end on the lowered foot row. The
+  // plot is open until construction finishes, including behind the crane.
+  for (const st of g.stations) at(st.build&&g.zone==='west'&&layout?.central(st.def.bx,st.def.by)
+    ? st.def.by+CONSTRUCTION_DROP : depthOf(st.def), () =>
     drawStation(ctx, g, st, t, reduced, hover === st.def.k, overlay));
   at(depthOf(FRONTIER), () => drawMapBuilding(ctx, FRONTIER, t, false, hover === FRONTIER.k));
 
@@ -752,7 +759,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   if ((g.zone === 'west' && g.home67?.phase === 'waiting') || (g.zone === 'cyberhell' && g.home67?.phase === 'harbor' && !g.finalUnderway?.())) {   // T8a/3: and on the pier of Zone 4 after he has left the team
     const hx = SPOTS.bossPier.x, hy = SPOTS.bossPier.y, hh = 92 * CHAR_SCALE_MAP * 1.12;
     spot_(hx, hy, hh);
-    at(1e5 + hy, () => { ring(ctx, hx, hy, t, 32); shade(hx, hy, hh, c => drawStandee(c, 'char-home67', hx, hy, hh, t, '🕵️', 1, false, 'west')); });
+    at(depth(hx,hy,1e5+hy), () => { ring(ctx, hx, hy, t, 32); shade(hx, hy, hh, c => drawStandee(c, 'char-home67', hx, hy, hh, t, '🕵️', 1, false, 'west')); });
   }
   // T8b/6 (Rae R2 D 9.1): the strange worker (Lupin in disguise) stands idle beside the canteen of Zone 4 until he is caught - placeholder drawing until Codex draws char-worker-lupin
   if (g.lupinWorkerOn?.()) {
@@ -763,7 +770,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   // T6/6 (Rae R2 B 6.6): Cerberus stands by the western gate once he has bowed - no talk (he does not speak), he is not the Guard
   if (g.zone === 'west' && g.cerberusGuarding?.()) {
     const gx = ZONE_ENTRY.gate[0] + 120, gy = ZONE_ENTRY.gate[1] - 96, gh = 150 * CHAR_SCALE_MAP;   // T7/2: bigger and higher - he was a small dot hidden behind the buttons at 390px (T6 note)
-    at(1e5 + gy, () => { shade(gx, gy, gh, c => { drawStandee(c, 'guard-cerberus-west', gx, gy, gh, t, '🐕', -1, false, 'west'); if (gateControlled(g)) drawControlledMark(c, gx, gy, gh, t, reduced); }); });   // FB3-L4: Cerberus is controlled too
+    at(depth(gx,gy,1e5+gy), () => { shade(gx, gy, gh, c => { drawStandee(c, 'guard-cerberus-west', gx, gy, gh, t, '🐕', -1, false, 'west'); if (gateControlled(g)) drawControlledMark(c, gx, gy, gh, t, reduced); }); });   // FB3-L4: Cerberus is controlled too
   }
 
   for (const ev of waitingEvents(g)) at(depth(ev.x,ev.y,1e5+ev.y), () => {
@@ -789,8 +796,8 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     }));
   }
 
-  for (const a of westRescueActors(g)) at(a.y, () => {
-    mapStandee(ctx, a.art, a.x, a.y, 72, t, '⚔️');
+  for (const a of westRescueActors(g)) at(depth(a.x,a.y), () => {
+    clipActor(a.x,a.y,72*CHAR_SCALE_MAP,c=>mapStandee(c, a.art, a.x, a.y, 72, t, '⚔️'));
     if (a.id === 'rescue:taan') tag(ctx, a.x, a.y-90, t, [tr('west.rescue.approach'),'#f7c371']);
   });
 

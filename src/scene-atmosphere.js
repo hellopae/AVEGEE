@@ -32,12 +32,13 @@ export function drawThaiLeaves(ctx,time,W,H,reduced=false){
 const active=new WeakMap(),fraction=n=>n-Math.floor(n),noise=n=>fraction(Math.sin(n*127.1+311.7)*43758.5453);
 export function atmosphereBudget(width,height,dpr=1){return Math.min(ATMOSPHERE.maxParticles,Math.max(24,Math.round(ATMOSPHERE.maxParticles*Math.min(1,width*height/900000)/Math.max(1,dpr/1.5))));}
 /** Soft snow lies on validated floor only. No images/pixels/masks are read back in this draw. */
-export function drawSnowGround(ctx,W,H,{validAt=()=>true,area=[0,0,1,1],strength=.25}={}){
+export function drawSnowGround(ctx,W,H,{validAt=()=>true,area=[0,0,1,1],strength=.25,fits}={}){
  const view=viewMetrics(ctx,W,H);if(!view)return;const [ax,ay,bx,by]=area,cell=110;
  ctx.save();ctx.fillStyle='#f1f8ff';let drawn=0;
  for(let row=Math.floor(Math.max(view.y,ay*H)/cell);row<=Math.ceil(Math.min(view.y+view.h,by*H)/cell)&&drawn<120;row++)for(let col=Math.floor(Math.max(view.x,ax*W)/cell);col<=Math.ceil(Math.min(view.x+view.w,bx*W)/cell)&&drawn<120;col++){
   const id=row*73+col,x=(col+.2+noise(id)*.6)*cell,y=(row+.2+noise(id+70)*.6)*cell,rx=22+noise(id+12)*20,ry=8+noise(id+16)*9;
   if(x<ax*W||x>bx*W||y<ay*H||y>by*H||!validAt(x,y)||!validAt(x-rx,y)||!validAt(x+rx,y)||!validAt(x,y-ry)||!validAt(x,y+ry))continue;
+  if(fits&&!fits(x,y,rx,ry))continue;
   ctx.globalAlpha=strength*(.55+.45*noise(id+9));ctx.beginPath();ctx.ellipse(x,y,rx,ry,-.18,0,Math.PI*2);ctx.fill();drawn++;
  }
  ctx.restore();return drawn;
