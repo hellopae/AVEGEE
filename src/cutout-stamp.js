@@ -1,6 +1,7 @@
 // PF6: Zone 1 rooms drew every painted cutout over the whole 2812 x 1505 canvas with a brightness filter, every frame
 // (about twenty full-screen passes in the canteen: the GPU could not keep 60). Bake each cutout once - cropped to its
 // painted pixels, brightness applied - and draw only that rectangle. Same pixels, a fraction of the work.
+import { gpuLossEpoch } from './gpu-budget.js';
 
 /** [left, top, right, bottom] (right / bottom exclusive) of the pixels with any alpha in RGBA data, padded; null when empty. */
 export function paintedBounds(data, width, height, pad = 2) {
@@ -44,7 +45,7 @@ export function bakeCutout(source, left, top, brightness) {
   const c = canvas.getContext('2d');
   if (brightness !== 1) c.filter = `brightness(${brightness.toFixed(2)})`;
   c.drawImage(source, -l, -t);
-  return { canvas, left:left + l, top:top + t };
+  return { canvas, left:left + l, top:top + t, epoch:gpuLossEpoch() };
 }
 
 /** Where a baked cutout lands for the room's crop [sx, sy, sw, sh] drawn into `box`; null when it is cropped away. */
