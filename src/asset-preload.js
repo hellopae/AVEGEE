@@ -131,6 +131,8 @@ export function createAssetQueue(load, lanes = 3, ready = new Set()) {
 
 // Keep logical asset paths in resolvers and use the same HTTP URL for preloads and direct image requests.
 const IMAGE_REVISIONS = [
+  // FB11-C5/C6: tall zone 2 souls repainted in SD proportions under their old names
+  [/^img\/(?:z2-events|soul-poses)\/soul-(?:satori-father|cupdealer|granary-sister)-asia(?:-profile|-cry-v1|-scared-v1)?\.webp$/, 'fb11c5'],
   // FB11: zone 2 scenes repainted under their old names (open court, no roof)
   [/^img\/z2-events\/cut-(?:ape-phantom-ledger|wukong-(?:arrives|flame|returns|yields)|satori-(?:ask|farewell)|guanyin-(?:descends|father))-asia\.webp$/, 'fb11'],
   [/^img\/talk\/halvar-west-normal\.webp$/, 'fb9pt3'],

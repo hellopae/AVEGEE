@@ -411,7 +411,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
         const w=TOWN_DAIS.w,h=w*dais.naturalHeight/dais.naturalWidth,top=TOWN_DAIS.y-h;
         { const b=visibleBase(dais,TOWN_DAIS.x,TOWN_DAIS.y,w,h); drawContactAO(ctx,b.x+6,b.y-4,b.w*.56,26); }
         ctx.drawImage(dais,TOWN_DAIS.x-w/2,top,w,h);
-        if(!replaceLocalLights)for(const side of [-1,1]){
+        if(!replaceLocalLights&&g.zone!=='asia')for(const side of [-1,1]){   // zone 2: these lights sat on the ends of the old roof
           const x=TOWN_DAIS.x+side*w*.207,y=top+h*.112;
           drawLocalLight(ctx,activeTownZone(),x,y,w*.065,t,reduced);
           if(!reduced){

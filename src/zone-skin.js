@@ -38,7 +38,7 @@ export const ASIA_TOWN_SPRITES = {
     sawan:'img/map-v5/st-sawan-asia-v3.webp',
     krajok:'img/map-v5/st-krajok-asia-v3.webp',
   },
-  judgment: {'town-judgment-th':'img/theme-v4/town-judgment-asia-v3.webp'},
+  judgment: {'town-judgment-th':'img/theme-v4/town-judgment-asia-v4.webp'},   // v4 (owner 24 Dec): an open court like the other zones, no pavilion; v3 stays in img/
   houses: {
     'town-residence-front-one':'img/town-district/house-front-one-asia-v3.webp',
     'town-residence-right-one':'img/town-district/house-right-one-asia-v3.webp',

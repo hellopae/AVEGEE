@@ -20,11 +20,13 @@ export const FIGURE_FACE = Object.freeze({
   'img/mob-q-debtor.webp':'L', 'img/mob-q-collector.webp':'L', 'img/mob-q-gauze.webp':'L', 'img/mob-q-tale.webp':'L',
 });
 
+/** FB11-C5: souls repainted with a very large SD head are drawn a little smaller here, so their face is the size of the one they talk to. */
+const FIGURE_SIZE = Object.freeze({ [Z2+'soul-satori-father-asia.webp']:.74 });
 /** A whole standing figure for the talk scene. Soul drawings keep their own facing table (talk-portraits.js). */
 export function figurePortrait(url) {
   if (!url) return null;
   if (FIGURE_FACE[url]) return { kind:'half', whole:'high', url, face:FIGURE_FACE[url] };
-  return { ...soulTalkPortrait(url), whole:'high' };
+  return { ...soulTalkPortrait(url), whole:'high', ...(FIGURE_SIZE[url] ? { size:FIGURE_SIZE[url] } : null) };
 }
 
 /** A profile picture path (notices, stories) -> the standing drawing it was cut from. */
