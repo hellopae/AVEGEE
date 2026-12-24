@@ -131,6 +131,8 @@ export function createAssetQueue(load, lanes = 3, ready = new Set()) {
 
 // Keep logical asset paths in resolvers and use the same HTTP URL for preloads and direct image requests.
 const IMAGE_REVISIONS = [
+  // FB11: zone 2 scenes repainted under their old names (open court, no roof)
+  [/^img\/z2-events\/cut-(?:ape-phantom-ledger|wukong-(?:arrives|flame|returns|yields)|satori-(?:ask|farewell)|guanyin-(?:descends|father))-asia\.webp$/, 'fb11'],
   [/^img\/talk\/halvar-west-normal\.webp$/, 'fb9pt3'],
   [/^img\/(?:West\/crew-boon-west-walk-v2|crew-combat-v1\/asia\/kan)\.webp$/, 'fb8c3'],
   [/^img\/crew-combat-v1\/(?:(?:asia|cyberhell)\/(?:plerng|kan)-idle|west\/(?:taan-idle|plerng-idle|boon)|th\/taan-idle)\.webp$/, 'fb8c2'],
