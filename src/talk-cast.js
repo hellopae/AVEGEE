@@ -21,7 +21,7 @@ export const FIGURE_FACE = Object.freeze({
 });
 
 /** FB11-C5: souls repainted with a very large SD head are drawn a little smaller here, so their face is the size of the one they talk to. */
-const FIGURE_SIZE = Object.freeze({ [Z2+'soul-satori-father-asia.webp']:.74 });
+const FIGURE_SIZE = Object.freeze({ [Z2+'soul-satori-father-asia.webp']:.74, [Z2+'soul-cupdealer-asia.webp']:.82, [Z2+'soul-granary-sister-asia.webp']:.82 });
 /** A whole standing figure for the talk scene. Soul drawings keep their own facing table (talk-portraits.js). */
 export function figurePortrait(url) {
   if (!url) return null;
