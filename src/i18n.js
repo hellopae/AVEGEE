@@ -1690,7 +1690,7 @@ Object.assign(TH, {
   "battle.move.valkyrieSpear": "หอกวาลคีรี",
   "battle.move.ice": "พลังน้ำแข็ง",
   "battle.move.hypno": "พลังสะกดจิต",
-  "battle.move.cooldownClock": "นาฬิกาหยุดเวลา"
+  "battle.move.cooldownClock": "นาฬิกาวิเศษ"
 });
 
 Object.assign(EN, {
@@ -1717,7 +1717,7 @@ Object.assign(EN, {
   "battle.move.valkyrieSpear": "Valkyrie Spear",
   "battle.move.ice": "Ice Power",
   "battle.move.hypno": "Hypnosis",
-  "battle.move.cooldownClock": "Time-stopping Clock"
+  "battle.move.cooldownClock": "Magic Clock"
 });
 
 // QUEST-DAM-B (15 Nov 2026): Rae's canteen panel + Dam guide words (Output/Rae/2026-11-15-avegee-pointer-foreman-lines.md, parts B and C).

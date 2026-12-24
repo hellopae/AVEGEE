@@ -26,8 +26,8 @@ export const COMBAT_SKILLS = Object.freeze({
   // QUEST-REWARDS (10 พ.ย. 2569) — ท่าไม้ตายจากฉากต่อสู้ท้ายภารกิจ (Rae: Output/Rae/2026-11-10-avegee-quest-battle-script.md)
   // ผูกกับ roster ID (rosterId) ไม่ผูกกับชนิดตัวละคร: ซาโตริ@บูรพาได้ท่านี้ ซาโตริ/ซิบิลที่โซนอื่นไม่ได้ · ปลดล็อกจากภารกิจ ไม่ผ่านการฝึก (quest = id ภารกิจ)
   // ใช้ภาพ/effect ของท่าเดิมของตัวละครเดียวกันไปก่อน (combat-skill-assets.js) จนกว่า Codex จะวาดชุดใหม่
-  eyeAwaitingPermission:{ chipParts:['เนตร','รอคำอนุญาต'], actor:'kan', rosterId:'asia:kan', quest:'sqKan', station:null,
-    name:'เนตรรอคำอนุญาต', reflect:1.6, shield:14, cap:28, team:true, target:'foe', morale:10 },
+  eyeAwaitingPermission:voicedSkill(['เนตร','ซาโตริ'], "Satori's Eye", { actor:'kan', rosterId:'asia:kan', quest:'sqKan', station:null,
+    reflect:1.6, shield:14, cap:28, team:true, target:'foe', morale:10 }),
   letterDelivered:voicedSkill(['พระคุณ','ปลดปล่อย'], 'Saving Grace', { actor:'boon', rosterId:'west:boon', quest:'sqBoon', station:null,
     heal:.7, shield:8, cap:16, buff:.1, team:true, cleanse:true, morale:10 }),
   gatekeeperStand:{ chipParts:['ทวารบาล','ยืนรับแค้น'], actor:'guard', rosterId:'th:guard', quest:'sqGuard', station:null,

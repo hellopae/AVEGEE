@@ -6525,7 +6525,7 @@ function openBattle(after) {
     }
     dlg.querySelectorAll('[data-act]').forEach(el => el.onclick = () => {
       if (phase || el.disabled) return;
-      // QUEST-REWARDS: team-wide / area ultimates need no target or receiver (พระคุณปลดปล่อย · ทวารบาลยืนรับแค้น); เนตรรอคำอนุญาต still asks for the foe it reads
+      // QUEST-REWARDS: team-wide / area ultimates need no target or receiver (พระคุณปลดปล่อย · ทวารบาลยืนรับแค้น); เนตรซาโตริ still asks for the foe it reads
       const wide = COMBAT_SKILLS[el.dataset.act]; if (wide?.quest && (wide.area || (wide.team && !wide.target))) { executeCommand(el.dataset.act, 'you'); return; }
       if (el.dataset.act === 'cooldownClock' || immediateSelfSkill(el.dataset.act)) { executeCommand(el.dataset.act, 'you'); return; }
       b.command = el.dataset.act;b.commandLabel=(el.querySelector("b")?.textContent||el.textContent).trim();b.commandTarget=null;b.commandRecipient=null;paint();

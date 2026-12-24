@@ -82,13 +82,13 @@ test('Dam wrong verdict keeps the old failure close: 30 coin, no item, no tier b
 });
 test('preview before, "???" for an unlearned move, the move name after; journal and receipt text', () => {
   const g = make(), kan = QUESTS.find(q => q.id === 'sqKan');
-  assert.match(questRewardText(g, kan), /ระดับยากมาก · ต้องสู้ก่อนปิดภารกิจ/); assert.match(questRewardText(g, kan), /ท่าไม้ตายใหม่ \?\?\?/); assert.doesNotMatch(questRewardText(g, kan), /เนตรรอคำอนุญาต/);
+  assert.match(questRewardText(g, kan), /ระดับยากมาก · ต้องสู้ก่อนปิดภารกิจ/); assert.match(questRewardText(g, kan), /ท่าไม้ตายใหม่ \?\?\?/); assert.doesNotMatch(questRewardText(g, kan), /เนตรซาโตริ/);
   assert.match(questRewardText(g, QUESTS.find(q => q.id === 'kinKan')), /ระดับง่าย/); assert.doesNotMatch(questRewardText(g, QUESTS.find(q => q.id === 'kinKan')), /ต้องสู้/);
   assert.ok(questJournalHtml(g).includes('quest-reward-line'));
   g.sideQuests.sqKan = { step:4, choice:0, done:false, fought:true };
-  assert.match(questRewardText(g, kan), /ท่าไม้ตายใหม่ เนตรรอคำอนุญาต/);
+  assert.match(questRewardText(g, kan), /ท่าไม้ตายใหม่ เนตรซาโตริ/);
   g.sideQuests.sqKan = { step:5, choice:0, done:true, fought:true, reward:{ coin:180, order:8, exp:30, items:{ food:2, health:3 }, skill:'eyeAwaitingPermission', retro:false } };
-  assert.equal(questReceiptText(kan, g.sideQuests.sqKan), `เบี้ยกรรม +180 · EXP +30 · ${ITEMS.food.name} ×2 · ${ITEMS.health.name} ×3 · ท่าไม้ตายใหม่ เนตรรอคำอนุญาต`);
+  assert.equal(questReceiptText(kan, g.sideQuests.sqKan), `เบี้ยกรรม +180 · EXP +30 · ${ITEMS.food.name} ×2 · ${ITEMS.health.name} ×3 · ท่าไม้ตายใหม่ เนตรซาโตริ`);
   assert.ok(questJournalHtml(g).includes('ได้รับแล้ว: '));
 });
 
@@ -206,7 +206,7 @@ test('a Kan of another zone cannot cast the move even if its record is forged; t
 
 // ---------- the moves ----------
 function turnOf(g, id) { const b = g.battle; for (let n = 0; n < 50; n++) { const t = g.beginBattleTurns(); if (t.side === 'ally' && t.id === id) return t; if (t.side === 'foe') g.runEnemyTurn(); else g.confirmBattleCommand('defend', 'you'); g.finishBattleCommand(); } throw Error('no turn for ' + id); }
-test('เนตรรอคำอนุญาต: no damage, the chosen foe turns on itself harder than Satori\'s normal hypnosis, the whole team gets a thin shield', () => {
+test('เนตรซาโตริ: no damage, the chosen foe turns on itself harder than Satori\'s normal hypnosis, the whole team gets a thin shield', () => {
   const keepRatio = TURN_RULE.ratio; TURN_RULE.ratio = 0;   // F3: this check walks the old one-turn-each order to Kan's turn
   try {
   const g = setup({ id:'sqKan', size:5, level:5, variant:'retry' }), b = g.battle, kan = g.battleActors().find(a => a.k === 'kan');
