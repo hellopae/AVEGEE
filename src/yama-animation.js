@@ -66,6 +66,12 @@ registerGpuCache('yama-book-sprites', () => {
 });
 
 function drawBookSprite(ctx, image, parts, x, y, h) {
+  // PF6: the room occlusion test samples Yama on a CPU canvas. Handing it the cached (GPU) sprite reads the GPU back and
+  // waits for the whole frame queue - about 20 ms, every frame. Compose the pose from the picture there instead.
+  if (ctx.getContextAttributes?.()?.willReadFrequently) {
+    drawPose(ctx, image, parts, x, y, h);
+    return;
+  }
   const m = ctx.getTransform?.();
   if (!m || m.b || m.c || !(m.a > 0 && m.d > 0) || typeof document === 'undefined') {
     drawPose(ctx, image, parts, x, y, h);

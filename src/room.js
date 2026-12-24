@@ -1665,14 +1665,16 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
             art = tree.windFrame(t - windStartedAt, tree.x);
           }
         }
-        const drawTree = target => {
+        const drawTree = (target, picture = art) => {
           // The town pine bends from its root, with maximum travel at the crown.
           if (sway) { target.save(); target.transform(1,0,-sway,1,baseY*sway,0); }
-          target.drawImage(art, trunkX - width / 2, baseY - height, width, height);
+          target.drawImage(picture, trunkX - width / 2, baseY - height, width, height);
           if (sway) target.restore();
         };
         if (fades) {
-          fades.tree(tree,[trunkX-width/2,baseY-height,width,height],drawTree);
+          // PF6: the fade test reads pixels back on the CPU. It samples the still picture: the leaf-wind frame is a GPU canvas,
+          // and drawing it into the sample canvas read the whole tree back every frame (139 late frames of 145 in the canteen).
+          fades.tree(tree,[trunkX-width/2,baseY-height,width,height],target=>drawTree(target,sprite));
         } else {
           const feetX = px(P.x), feetY = py(P.y);
           const heroOverlaps = Math.abs(feetX - trunkX) < width * .46
