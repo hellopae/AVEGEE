@@ -49,7 +49,7 @@ const CREW_RECIPE = {
   dam: 'slash_multi',      // ดำ โจมตีช่วย
   kan: 'hypno',            // กานต์ สะกดจิต
   boon: 'heal',            // บุญ ฟื้นบารมี
-  plerng: 'fire_charge',
+  plerng: null,            // เพลิง ปล่อยไฟ — tier by damage (FB11 BT1: a fireball that travels, not the ram)
 };
 
 /** Each zone's Gate Guard attacks with his own weapon (BL2): Kumphan's mace · Guan Yu's guandao · Van Helsing's crossbow · WATSON-03's energy shield.

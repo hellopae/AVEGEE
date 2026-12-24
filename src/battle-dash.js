@@ -40,11 +40,13 @@ const KO_REACH = {
   'zone-boss-asia':260/335, 'zone-boss-west':233/340, 'zone-boss-cyberhell':280/336
 };
 
-const MELEE_ACTIONS = new Set(['atk', 'strike', 'guard', 'flameCharge', 'crew:taan', 'crew:dam', 'crew:plerng', 'helper:attack']);   // FB3-EV5: a standing helper's plain blow runs at the foe like a teammate's
+const MELEE_ACTIONS = new Set(['atk', 'strike', 'guard', 'flameCharge', 'crew:taan', 'crew:dam', 'helper:attack']);   // FB3-EV5: a standing helper's plain blow runs at the foe like a teammate's
 /** B1-BT1a: 'flameCharge' (พุ่งชนเพลิง) runs INTO the foe like a blow; it used to be a fire effect thrown from where Yama stood. */
-export const isMeleeAction = action => MELEE_ACTIONS.has(action);
+/** FB11 BT1 (owner e49 / e50): a move made from a distance is thrown from where its owner stands. "เพลิงพิพากษา" is a fireball, not a charge, and the Gate Guard of the West
+ *  shoots (crossbow and lantern), so neither runs up to the enemy. `zone` = the home zone of the one who acts (only the Guard's blow depends on it). */
+export const isMeleeAction = (action, zone) => MELEE_ACTIONS.has(action) && !(action === 'guard' && zone === 'west');
 
-export const isFlameCharge = action => action === 'flameCharge' || action === 'crew:plerng';
+export const isFlameCharge = action => action === 'flameCharge';
 
 // BA6. The atlas and the dash advance on the same clock, including pauses and the story finale.
 export const CHARGE_ANIMATION = Object.freeze({

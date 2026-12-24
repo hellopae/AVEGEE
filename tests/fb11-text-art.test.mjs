@@ -122,3 +122,20 @@ test('pictures still being drawn: the older one until the manifest lists them, n
     assert.equal(towerLensImage('asia').url, LATE_ART.lensAsia); assert.equal(towerLensImage('west'), null);
   } finally { forgetArt(); }
 });
+
+test('BT1 the fire power is thrown from the caster\'s own spot: no run, no ram, a fireball that travels', async () => {
+  const { isMeleeAction, isFlameCharge } = await import('../src/battle-dash.js');
+  const { recipeFor } = await import('../src/battle-fx-map.js');
+  assert.equal(isMeleeAction('crew:plerng'), false);
+  assert.equal(isFlameCharge('crew:plerng'), false);
+  for (const dmg of [1, 60, 400]) assert.match(recipeFor('crew:plerng', { dmg }), /^fire_[sml]$/);
+  // every other move made from a distance stays on the spot too; the blows that are real blows still run in
+  for (const a of ['fire', 'hypno', 'ice', 'crew:kan', 'crew:boon', 'crew:nira', 'tea']) assert.equal(isMeleeAction(a), false, a);
+  for (const a of ['atk', 'strike', 'flameCharge', 'crew:taan', 'crew:dam']) assert.equal(isMeleeAction(a), true, a);
+});
+
+test('BT1 the West Guard shoots from his place; the other Guards still strike up close', async () => {
+  const { isMeleeAction } = await import('../src/battle-dash.js');
+  assert.equal(isMeleeAction('guard', 'west'), false);
+  for (const zone of ['th', 'asia', 'cyberhell']) assert.equal(isMeleeAction('guard', zone), true, zone);
+});

@@ -6685,7 +6685,7 @@ function openBattle(after) {
       const vitalsBefore = vitalsOf(g);
       const helperBefore = k==='helper:move' && ultimateStyles[g.battle.summoned?.key]
         ? g.battle.foes.map(f=>({...f})) : null;
-      if (isMeleeAction(k) && g.battle.turnQueue && !['dad','yama'].includes(g.battle.kind) && !(k === 'flameCharge' && g.battle.breachFinale)) {
+      if (isMeleeAction(k, k === 'guard' ? g.guard?.homeZone || g.zone : undefined) && g.battle.turnQueue && !['dad','yama'].includes(g.battle.kind) && !(k === 'flameCharge' && g.battle.breachFinale)) {
         const who = g.battleActors().find(a => a.id === (g.battle.actorId || 'you'));
         if (!who || g.battle.commandBusy || g.currentBattleTurn()?.side !== 'ally') return;
         if (who.summoned && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
