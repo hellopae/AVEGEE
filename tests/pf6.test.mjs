@@ -1,6 +1,8 @@
 // PF6 (24 Dec): the causes of the stutter, so that they do not come back.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { paintedBounds, stampRects } from '../src/cutout-stamp.js';
 import {drawMapAmbientOver,drawBiomeWeather} from '../src/map-ambient.js';
 
 const gradient={addColorStop(){}};
@@ -52,4 +54,25 @@ test('PF6/G6 an idle reaper never sets off for a point outside his home radius',
 test('PF6 the tea room buttons that are plain Thai text are not looked up as i18n keys', async()=>{
   const {readFileSync}=await import('node:fs');
   assert.match(readFileSync(new URL('../src/ui.js',import.meta.url),'utf8'),/label\.includes\('\.'\) \? t\(label\) : label/);
+});
+
+test('PF6 the occlusion test is only handed pictures and CPU canvases, never a GPU canvas', () => {
+  const src = f => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8');
+  assert.match(src('room.js'), /fades\.tree\(tree,\[[^\]]*\],target=>drawTree\(target,sprite\)\)/, 'the tree is sampled from its still picture');
+  assert.match(src('room.js'), /fades\?\.parts\(src,painted\)/, 'cutouts are sampled from the painted source, not the baked copy');
+  assert.match(src('route-blockout/room-flames.js'), /const c=canvas\.getContext\('2d',\{willReadFrequently:true\}\)/, 'the flame cut stays on the CPU');
+  assert.match(src('yama-animation.js'), /getContextAttributes\?\.\(\)\?\.willReadFrequently\) \{\s*drawPose\(/, 'a CPU sample gets Yama composed from the picture');
+});
+
+test('PF6 a baked cutout covers exactly the painted pixels and follows the room crop', () => {
+  const data = new Uint8ClampedArray(20 * 10 * 4);
+  data[(3 * 20 + 5) * 4 + 3] = 1; data[(6 * 20 + 14) * 4 + 3] = 255;
+  assert.deepEqual(paintedBounds(data, 20, 10, 0), [5, 3, 15, 7]);
+  assert.deepEqual(paintedBounds(data, 20, 10, 2), [3, 1, 17, 9]);
+  assert.equal(paintedBounds(new Uint8ClampedArray(16), 2, 2), null);
+  const stamp = { canvas:{ width:100, height:50 }, left:40, top:80 };
+  // crop starts at x=60 and is drawn at 2x into a box at (10, 20): the first 20 source pixels are cropped away
+  assert.deepEqual(stampRects(stamp, [60, 0, 400, 300], { ox:10, oy:20, w:800, h:600 }),
+    { from:[20, 0, 80, 50], to:[10, 180, 160, 100] });
+  assert.equal(stampRects(stamp, [200, 0, 100, 300], { ox:0, oy:0, w:100, h:300 }), null);
 });
