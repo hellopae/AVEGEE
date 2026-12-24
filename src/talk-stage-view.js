@@ -360,21 +360,19 @@ export function domFigure(layer, fig, x, y, unitPx, face = '') {
 // ---------------------------------------------------------------- the border road / gate court behind a talk
 /** Offsets from Yama's feet in adult heights: his partner to the right, the next to the left, then a half step back / forward. */
 const ROAD_SLOTS = Object.freeze([[1.15, .08], [-1.15, .08], [2.1, -.12], [-2.1, -.12], [.62, .45], [-.62, .45], [1.6, .42], [-1.6, .42]]);
-/** FB10: the side Yama looks to while somebody talks on a road picture: 1 right, -1 left, 0 = as he walked. `drawn` = id -> how far to his right somebody the road draws stands. */
-export function roadHeroLook(stage, people, drawn = {}) {
-  const at = id => id === 'yama' || !id ? undefined : people.find(p => p.id === id)?.dx ?? drawn[id];
-  const side = at(stage.speaker) ?? at(stage.listener) ?? people[0]?.dx ?? drawn.nira ?? 0;
-  return Math.sign(side);
-}
-/** Who has to be added to a road picture: everybody of the scene except those it already draws. -> [{ id, fig, dx, dy, face }]
- *  They face whoever speaks (FB10); toward Yama while the speaker is somebody the road itself draws. */
+/** Who has to be added to a road picture: everybody of the scene except those it already draws. -> [{ id, fig, dx, dy, face }] */
 export function roadPeople(stage, figureOf, drawn = () => false) {
   const slots = [...ROAD_SLOTS];
-  const people = stage.ids.filter(id => !drawn(id)).map(id => ({ id, fig:figureOf(id) })).filter(p => p.fig).map(p => {
+  return stage.ids.filter(id => !drawn(id)).map(id => ({ id, fig:figureOf(id) })).filter(p => p.fig).map(p => {
     const [dx, dy] = slots.shift() || [0, .7];
     return { ...p, dx, dy, face:dx >= 0 ? 'L' : 'R' };
   });
-  if (!stage.speaker || stage.speaker !== 'yama' && !people.some(p => p.id === stage.speaker)) return people;
-  const looks = whoLooksWhere([{ id:'yama', x:0 }, ...people.map(p => ({ id:p.id, x:p.dx, face:p.face }))], stage);
-  return people.map(p => ({ ...p, face:looks.get(p.id) }));
 }
+/** FB10 (owner 24 Dec: people who talk face each other): who looks which way on a road picture. `standing` = id -> how far to Yama's right (adult heights)
+ *  somebody the road itself draws stands. -> Map id -> 'L' | 'R', Yama and everybody standing there included. */
+export function roadLooks(stage, people, standing = {}) {
+  return whoLooksWhere([{ id:'yama', x:0 }, ...people.map(p => ({ id:p.id, x:p.dx, face:p.face })),
+    ...Object.entries(standing).map(([id, x]) => ({ id, x }))], stage);
+}
+/** 1 / -1 for a drawing made facing `drawn` that has to look `look` (drawStandee's sense); `asIs` when nobody is talking. */
+export const standSign = (look, drawn, asIs = 1) => look ? (look === drawn ? 1 : -1) : asIs;

@@ -12,7 +12,7 @@ const { storySteps, noticeLines } = await import('../src/talk-script.js');
 const { NOTICES } = await import('../src/z1-events.js');
 const { STAGE_ACTORS, STAGE_SCENES, NO_STAGE_ART, sceneRule, stageCast, figureFor, partnerOf, openStage, talkStage, closeStage, stagePlaces, closePair, whoLooksWhere } = await import('../src/talk-stage.js');
 const { layoutTownStage, townStage } = await import('../src/talk-stage-town.js');
-const { cloudPose, CLOUD, figureUrl, roadPeople, roadHeroLook, stageAim, courtPlaces, COURT_SPOTS } = await import('../src/talk-stage-view.js');
+const { cloudPose, CLOUD, figureUrl, roadPeople, roadLooks, standSign, stageAim, courtPlaces, COURT_SPOTS } = await import('../src/talk-stage-view.js');
 const { daisFloorAt } = await import('../src/town-dais-geometry.js');
 const { TOWN_DAIS } = await import('../src/town-layout.js?v=k1d');
 
@@ -219,12 +219,15 @@ test('FB10: which way each officer is drawn is the same answer as the battle tab
   for (const zone of ZONES) { assert.equal(figureFor(`guard-${zone}`).face, 'R'); assert.equal(figureFor('nira', { zone }).face, 'L'); }
 });
 
-test('FB10 road: the added people and Yama look at the speaker', () => {
-  const stage = { ids:['kan-th', 'cerberus'], speaker:'cerberus', listener:'' };
-  const people = roadPeople(stage, id => figureFor(id, { zone:'th' }));
-  assert.equal(roadHeroLook(stage, people), Math.sign(people[1].dx));
-  assert.equal(people[0].face, people[1].dx < people[0].dx ? 'L' : 'R');
-  assert.equal(roadHeroLook({ speaker:'nira' }, [], { nira:-3 }), -1);
-  assert.equal(roadHeroLook({ speaker:'yama', listener:'nira' }, [], { nira:2 }), 1);
-  assert.equal(roadHeroLook({ speaker:'' }, [], {}), 0);
+test('FB10 road: everybody looks at the speaker - Yama, the added people and those the road draws itself (Nira, the guide, the keeper)', () => {
+  const people = roadPeople({ ids:['kan-th', 'cerberus'] }, id => figureFor(id, { zone:'th' }));
+  const look = (speaker, listener = '') => Object.fromEntries(roadLooks({ speaker, listener }, people, { nira:2.4 }));
+  const [kan, dog] = people.map(p => p.dx);
+  assert.ok(dog < 0 && kan > 0 && kan < 2.4, 'the dog on the left of Yama, Kan on the right, Nira behind Kan');
+  assert.deepEqual(look('cerberus', 'nira'), { yama:'L', 'kan-th':'L', cerberus:'R', nira:'L' });
+  assert.deepEqual(look('nira', 'kan-th'), { yama:'R', 'kan-th':'R', cerberus:'R', nira:'L' });
+  assert.deepEqual(look('kan-th'), { yama:'R', 'kan-th':'L', cerberus:'R', nira:'L' });
+  assert.equal(roadLooks({ speaker:'nira' }, [], { nira:-3 }).get('yama'), 'L');
+  assert.equal(roadLooks({ speaker:'yama', listener:'nira' }, [], { nira:2 }).get('yama'), 'R');
+  assert.deepEqual([standSign('L', 'L'), standSign('R', 'L'), standSign('L', 'R'), standSign(null, 'R', -1)], [1, -1, -1, -1]);
 });

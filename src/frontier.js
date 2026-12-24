@@ -1,6 +1,6 @@
 import {revisedImageUrl} from './asset-preload.js';
 import { talkStage, figureFor } from './talk-stage.js';   // FB9-T4: whoever talks over the gate court stands in it
-import { drawFigure, roadPeople, roadHeroLook } from './talk-stage-view.js';
+import { drawFigure, roadPeople, roadLooks, standSign } from './talk-stage-view.js';
 const CHALLENGE_TALKER = Object.freeze({ th:'tanthasura', asia:'akura', west:'valdric', cyberhell:'trojan' });
 import {syncFrontierLayers,frontierSpriteBounds} from './frontier-layers.js';
 import {characterScale} from './character-scale.js';
@@ -593,14 +593,15 @@ export function makeFrontierWalk(cv, g, opts) {
         }
       }});
     }
-    if(guideBoss)actor(guideBoss.x,guideBoss.y,U*BOSS_H,ctx=>drawStandee(ctx,'zone-boss',px(guideBoss.x),py(guideBoss.y),U*BOSS_H,t,'👑',1,false,g.zone));
+    if(guideBoss)actor(guideBoss.x,guideBoss.y,U*BOSS_H,ctx=>drawStandee(ctx,'zone-boss',px(guideBoss.x),py(guideBoss.y),U*BOSS_H,t,'👑',standSign(looks?.get('yomathat'),'R'),false,g.zone));
     if(releasedBoss)actor(releasedBoss.x,releasedBoss.y,U*BOSS_H,ctx=>{
-      drawStandee(ctx,releasedBoss.art,px(releasedBoss.x),py(releasedBoss.y),U*BOSS_H,t,'👹',1,false,releasedBoss.sourceZone);
+      drawStandee(ctx,releasedBoss.art,px(releasedBoss.x),py(releasedBoss.y),U*BOSS_H,t,'👹',standSign(looks?.get('yomathat'),'R'),false,releasedBoss.sourceZone);
     });
     if(challengeBoss&&!releasedBoss)actor(challengeBoss.x,challengeBoss.y,U*BOSS_H,ctx=>{
-      drawStandee(ctx,g.zone==='th'?'boss-frontier-th':'boss-frontier',px(challengeBoss.x),py(challengeBoss.y),U*BOSS_H,t,'👹');
+      drawStandee(ctx,g.zone==='th'?'boss-frontier-th':'boss-frontier',px(challengeBoss.x),py(challengeBoss.y),U*BOSS_H,t,'👹',standSign(looks?.get(talker),g.zone==='cyberhell'?'R':'L'));
     });
-    let heroLook=0;   // FB10: while somebody talks he looks at them
+    let looks=null,heroLook=0;   // FB10: while somebody talks everybody looks at them (read when the picture is painted, below)
+    const talker=CHALLENGE_TALKER[g.zone];
     const paintHero=(ctx,shadow=true)=>{
       const moving = simClock - movedSim < WALK_GRACE_MS;
       if (!drawHeroWalk(ctx, px(P.x), py(P.y), U * HERO_H, moving ? walkDrawDistance(walkDistance, U * HERO_H) : 0, heroLook||P.face, heroLook?(heroLook<0?'left':'right'):direction, undefined, view?t:undefined, shadow))
@@ -608,12 +609,16 @@ export function makeFrontierWalk(cv, g, opts) {
     };
     actor(P.x,P.y,U*HERO_H,paintHero);
     const keeper=courtKeeper(g);
+    const keeperId=g.zone==='west'?'cerberus':`guard-${g.zone}`;
     const staged=talkStage('road');   // FB9-T4: display only - the people of the scene who the court does not already draw
     if(staged){
       const unitPx=U*ADULT_H;
-      const already=id=>id==='nira'||(keeper&&id.startsWith('guard'))||(challengeBoss&&!releasedBoss&&id===CHALLENGE_TALKER[g.zone])||((guideBoss||releasedBoss)&&id==='yomathat');
+      const already=id=>id==='nira'||(keeper&&id===keeperId)||(challengeBoss&&!releasedBoss&&id===talker)||((guideBoss||releasedBoss)&&id==='yomathat');
       const added=roadPeople(staged,id=>figureFor(id,{zone:g.zone,soulArt:staged.soulArt}),already);
-      heroLook=roadHeroLook(staged,added,{nira:NIRA[0]-P.x,...(keeper&&{[`guard-${g.zone}`]:GUARD[0]-P.x}),...(guideBoss&&{yomathat:guideBoss.x-P.x}),...(challengeBoss&&{[CHALLENGE_TALKER[g.zone]]:challengeBoss.x-P.x})});
+      const away=x=>(x-P.x)*box.w/unitPx,boss=releasedBoss||guideBoss;
+      looks=roadLooks(staged,added,{nira:away(NIRA[0]),...(keeper&&{[keeperId]:away(GUARD[0])}),...(boss&&{yomathat:away(boss.x)}),...(challengeBoss&&!releasedBoss&&{[talker]:away(challengeBoss.x)})});
+      heroLook=looks.get('yama')==='L'?-1:1;
+      for(const p of added)p.face=looks.get(p.id);
       for(const p of added){
         const x=P.x+p.dx*unitPx/box.w, y=P.y+p.dy*unitPx/box.h;
         actor(x,y,unitPx*p.fig.unit,ctx=>drawFigure(ctx,p.fig,px(x),py(y),unitPx*.95,{t,speaking:staged.speaker===p.id,face:p.face,breathe:!reduced,
@@ -623,11 +628,11 @@ export function makeFrontierWalk(cv, g, opts) {
     if(keeper){
       const kh=U*ADULT_H*keeper.tall;
       actor(...GUARD,kh,ctx=>{
-        drawStandee(ctx,keeper.art,px(GUARD[0]),py(GUARD[1]),kh,t,keeper.glyph,keeper.face,false,g.zone);
+        drawStandee(ctx,keeper.art,px(GUARD[0]),py(GUARD[1]),kh,t,keeper.glyph,standSign(looks?.get(keeperId),'R',keeper.face),false,g.zone);
         if(keeper.controlled)drawControlledMark(ctx,px(GUARD[0]),py(GUARD[1]),kh,t,reduced);
       });
     }
-    actor(...NIRA,U*ADULT_H*characterScale('nira'),ctx=>drawStandee(ctx,'crew-nira',px(NIRA[0]),py(NIRA[1]),U*ADULT_H*characterScale('nira'), t, '📋', -1)); // E8: standing Nira faces left
+    actor(...NIRA,U*ADULT_H*characterScale('nira'),ctx=>drawStandee(ctx,'crew-nira',px(NIRA[0]),py(NIRA[1]),U*ADULT_H*characterScale('nira'), t, '📋', standSign(looks?.get('nira'),'R',-1))); // E8: standing Nira faces left
     acts.sort((a,b)=>compareSceneryDepth(a.y,b.y,a.isForeground,b.isForeground));
     const alpha=view?.silhouette([P.x,P.y],t);
     if(alpha)actor(P.x,P.y,U*HERO_H,ctx=>{
