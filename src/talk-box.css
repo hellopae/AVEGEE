@@ -116,6 +116,9 @@
 .tk-foot:has([data-talk-choice]){display:flex;justify-content:center}
 .tk-foot:has([data-talk-choice]) :is(.tk-arrow,.tk-next){display:none}
 .tk-actions:has([data-talk-choice]){justify-content:center}
+/* FB11 TK1 (owner e32 / e45): the answers stood on the frame's bottom line. They keep the same air under them as the frame's inner line leaves round the Next button, and a little more
+   (his red mark), for one row and for two. The box grows upwards, so nothing covers the words. */
+.tk-foot:has([data-talk-choice]){margin-bottom:max(9px,calc(13 * var(--tk-u)))}
 .tk-actions [data-talk-choice]{min-height:44px;padding:4px 12px;font-size:clamp(14px,1.8vh,18px);color:#ffe1a1;
   border:1px solid #bd934c;background:linear-gradient(rgb(87,41,17),rgb(48,20,20))}
 .tk-actions [data-talk-choice]:disabled{opacity:.45;cursor:default}
