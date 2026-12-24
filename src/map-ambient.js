@@ -391,14 +391,13 @@ function drawSnowAndFog(ctx,view,time,W,H,maxParticles=null,{fog:withFog=true,st
   const lo=snow.alpha[0],span=snow.alpha[1]-lo,BINS=4;
   function flakes(ctx,b){
     ctx.fillStyle=snow.color;
-    ctx.globalAlpha=lo+span*(b+.5)/BINS;ctx.beginPath();
+    ctx.globalAlpha=lo+span*(b+.5)/BINS;
     for(const p of list){
       if(Math.min(BINS-1,Math.floor((p.alpha-lo)/span*BINS))!==b)continue;
       // Square flakes: one cheap rect each (the game's pixel-art look, and far cheaper than arcs on a software rasterizer).
       const side=p.size*view.u;
-      ctx.rect(view.x+p.x*view.u-side/2,view.y+p.y*view.u-side/2,side,side);
+      ctx.beginPath();ctx.rect(view.x+p.x*view.u-side/2,view.y+p.y*view.u-side/2,side,side);ctx.fill();
     }
-    ctx.fill();
   }
   const far=!withFog && maxParticles===null && distantWeather(ctx,view,time,'west',c=>flakes(c,0));
   for(let b=far?1:0;b<BINS;b++)flakes(ctx,b);
@@ -431,31 +430,32 @@ export function rainSplashes(time,w,h,count){
   }
   return out;
 }
-/** Zone 4: heavy slanted rain over the visible area, plus lightning: a jagged bolt and a faint whole-screen flash. */
+/** Zone 4: heavy slanted rain over the visible area, plus lightning: a jagged bolt and a faint whole-screen flash.
+ *  PF6: every drop, splash and snowflake is its own small shape. One path holding hundreds of them spread over the whole screen makes the GPU process
+ *  build a screen-sized mask for it (about 20 ms a frame at Retina size: 40-70 late frames of 145 in the zone 3 / 4 towns). Do not batch them again. */
 function drawRainAndStorm(ctx,view,time,W,H,maxParticles=null,quiet=false,strength=1,town=false){
   const R=MAP_FX.rain,u=view.u,count=Math.min(maxParticles??Infinity,biomeBudget(ctx,W,H,R.max)),drops=rainDrops(time,view.w/u,view.h/u,count);
-  // One stroke per layer: every full-screen stroke costs a fixed raster pass, and the old single-layer rain used four. Drops differ in length, speed and slant instead of opacity.
+  // Drops differ in length, speed and slant instead of opacity: one style per layer, one stroke per drop.
   function streaks(ctx,layer){
-    const l=R.layers[layer];ctx.strokeStyle=l.color;ctx.lineWidth=l.width*u;ctx.globalAlpha=(l.alpha[0]+l.alpha[1])/2;ctx.beginPath();
+    const l=R.layers[layer];ctx.strokeStyle=l.color;ctx.lineWidth=l.width*u;ctx.globalAlpha=(l.alpha[0]+l.alpha[1])/2;
     for(const d of drops){
       if(d.layer!==layer)continue;
       const px=view.x+d.x*u,py=view.y+d.y*u,k=d.len/Math.hypot(d.dx,1);
-      ctx.moveTo(px,py);ctx.lineTo(px+d.dx*k*u,py+k*u);
+      ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+d.dx*k*u,py+k*u);ctx.stroke();
     }
-    ctx.stroke();
   }
   const far=town && distantWeather(ctx,view,time,'cyberhell',c=>streaks(c,0));
   for(let layer=far?1:0;layer<3;layer++)streaks(ctx,layer);
-  // splashes on the ground: flat rings that open and fade, plus two flicked droplets (one stroke)
+  // splashes on the ground: flat rings that open and fade, plus two flicked droplets (one stroke per splash)
   const S=R.splash,splashes=rainSplashes(time,view.w/u,view.h/u,Math.round(count*S.share));
   if(splashes.length){
-    ctx.strokeStyle=S.color;ctx.lineWidth=.9*u;ctx.globalAlpha=S.alpha;ctx.beginPath();
+    ctx.strokeStyle=S.color;ctx.lineWidth=.9*u;ctx.globalAlpha=S.alpha;
     for(const p of splashes){
       const rx=(1.5+p.age*(3+4*p.big))*u,px=view.x+p.x*u,py=view.y+p.y*u;
-      ctx.moveTo(px+rx,py);ctx.ellipse(px,py,rx,rx*.42,0,0,Math.PI*2);
+      ctx.beginPath();ctx.moveTo(px+rx,py);ctx.ellipse(px,py,rx,rx*.42,0,0,Math.PI*2);
       if(p.big>.4){const j=p.age*5*u;ctx.moveTo(px-rx*.6,py-j);ctx.lineTo(px-rx*.6,py-j-1.4*u);ctx.moveTo(px+rx*.7,py-j*.8);ctx.lineTo(px+rx*.7,py-j*.8-1.4*u);}
+      ctx.stroke();
     }
-    ctx.stroke();
   }
   ctx.globalAlpha=1;
   const strike=quiet?null:stormStrike(time),flash=quiet?0:stormFlash(time);   // quiet = paused scene: the rain holds, but a flash never freezes on screen

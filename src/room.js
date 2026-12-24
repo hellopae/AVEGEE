@@ -2,6 +2,7 @@ import {canteenRoomFrame,WAIT_SPOTS,ASIA_CANTEEN_ROOM,asiaCanteenMotion} from '.
 export {canteenServerPoint,ASIA_CANTEEN_ROOM,asiaServerPoint} from './canteen-room-motion.js';
 import {roomBlockout,roomFades} from './route-blockout/room-floor.js';
 import {roomFlames,WEST_FRONT,flameSheet} from './route-blockout/room-flames.js';
+import {bakeCutout,stampRects} from './cutout-stamp.js';
 import {drawShackles,shackleSheet} from './route-blockout/room-shackles.js';
 import {roomLighting} from './route-blockout/room-light.js';
 import { MAGIC_MIRROR_URL } from './asset-preload.js';
@@ -370,6 +371,19 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     canvas.getContext('2d').drawImage(image,-left,-top);
     const stamp={image,epoch,canvas,left,top};
     stamps.set(src,stamp);
+    return stamp;
+  }
+  // PF6: rooms that draw their cutouts onto the actor canvas (Zone 1) keep a cropped, already-brightened copy of each.
+  const baked = new Map();
+  let bakesLeft = 0;
+  function litStamp(src,source,left,top,brightness){
+    const epoch=gpuLossEpoch();
+    const old=baked.get(src);
+    if(old?.source===source && old.epoch===epoch && old.brightness===brightness)return old;
+    if(!bakesLeft || typeof document==='undefined')return null;   // one new copy a frame: opening a room must not stall
+    bakesLeft--;
+    const stamp={...bakeCutout(source,left,top,brightness),source,brightness};
+    baked.set(src,stamp);
     return stamp;
   }
   const beginFades = plan && roomFades(plan);
@@ -800,6 +814,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     // แทนที่จะยัดภาพทั้งใบ (ใช้ซูมเข้าไปในอาคารโดยไม่ต้องวาดภาพใหม่ — ข้อ D คุณเป้ 24 ก.ย. 2569)
     // จุดยึด (me/walk/act/item) ของห้องที่มี crop ต้องวัดใหม่เทียบกับกรอบที่ครอปแล้ว ไม่ใช่ภาพเต็มอีกต่อไป
     let drawForeground, fades;
+    bakesLeft = 1;
     const silhouettes = bakedCuts ? [] : null;
     const actorDepth = (x,y) => {
       if (!plan) return y;
@@ -914,13 +929,24 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         const rows = plan?.layerRows?.[src];
         const cut = stamps && backdropCtx ? roomStamp(src,layer,rows)
           : sheet && flames.cut(src,layer,sheet);
-        const paint = cut ? target => target.drawImage(cut.canvas,box.ox+cut.left*box.w/sw,box.oy+cut.top*box.h/sh,
+        // The painted pixels on the CPU: the occlusion test samples these (PF6: never hand it a GPU canvas).
+        const painted = cut ? target => target.drawImage(cut.canvas,box.ox+cut.left*box.w/sw,box.oy+cut.top*box.h/sh,
           cut.canvas.width*box.w/sw,cut.canvas.height*box.h/sh) : target => drawRoomLayer(layer,target);
         return () => {
+          const filtered = Math.abs(bf - 1) > 0.02 && canFilter();
+          const stamp = !bakedCuts ? litStamp(src,cut?.canvas || layer,cut?.left || 0,cut?.top || 0,filtered ? bf : 1) : null;
+          const place = stamp && stampRects(stamp,[sx,sy,sw,sh],box);
+          const paint = !stamp ? painted : target => {
+            if (!place) return;
+            target.save();
+            if (mirrorRoom && !cut) { target.translate(box.ox * 2 + box.w, 0); target.scale(-1, 1); }
+            target.drawImage(stamp.canvas, ...place.from, ...place.to);
+            target.restore();
+          };
           // The station already has the complete painted scene and its
           // clouds below this transparent canvas. Reveal those exact pixels
           // through the silhouette, including when a maple is fading.
-          const faded = fades?.parts(src,paint);
+          const faded = fades?.parts(src,painted);
           if (plan?.zone === 'cyberhell' && faded?.length)
             flames?.fade(src,faded[0].opacity,px(heroX),U*HERO_H);
           const reveal = bakedCuts && backdropCtx;
@@ -950,7 +976,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
             ctx.rect(0,box.oy+(top-sy)*box.h/sh-2,W,(bottom-top)*box.h/sh+4);
             ctx.clip();
           }
-          if (!reveal && Math.abs(bf - 1) > 0.02 && canFilter()) ctx.filter = `brightness(${bf.toFixed(2)})`;
+          if (!reveal && !stamp && filtered) ctx.filter = `brightness(${bf.toFixed(2)})`;
           // Split a shared cut only while a particular statue is fading.
           // Pixel-aligned, disjoint clips keep adjacent rails fully opaque.
           if (faded?.length && !faded[0].rect) {
@@ -972,7 +998,12 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
             }
           } else paint(ctx);
           ctx.restore();
-          if (!reveal) roomFx.drawShadow(ctx, box, paint, cut?.canvas || layer);
+          let area = null;
+          if (place) {
+            const [x,y,w,h] = place.to;
+            area = [mirrorRoom && !cut ? box.ox * 2 + box.w - x - w : x, y, w, h];
+          }
+          if (!reveal) roomFx.drawShadow(ctx, box, paint, stamp?.canvas || cut?.canvas || layer, area);
         };
       };
       if (silhouettes && def.k === 'ngiw') silhouettes.push(room.crew,...room.souls);
@@ -1665,14 +1696,16 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
             art = tree.windFrame(t - windStartedAt, tree.x);
           }
         }
-        const drawTree = target => {
+        const drawTree = (target, picture = art) => {
           // The town pine bends from its root, with maximum travel at the crown.
           if (sway) { target.save(); target.transform(1,0,-sway,1,baseY*sway,0); }
-          target.drawImage(art, trunkX - width / 2, baseY - height, width, height);
+          target.drawImage(picture, trunkX - width / 2, baseY - height, width, height);
           if (sway) target.restore();
         };
         if (fades) {
-          fades.tree(tree,[trunkX-width/2,baseY-height,width,height],drawTree);
+          // PF6: the fade test reads pixels back on the CPU. It samples the still picture: the leaf-wind frame is a GPU canvas,
+          // and drawing it into the sample canvas read the whole tree back every frame (139 late frames of 145 in the canteen).
+          fades.tree(tree,[trunkX-width/2,baseY-height,width,height],target=>drawTree(target,sprite));
         } else {
           const feetX = px(P.x), feetY = py(P.y);
           const heroOverlaps = Math.abs(feetX - trunkX) < width * .46

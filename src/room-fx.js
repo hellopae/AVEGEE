@@ -175,7 +175,7 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
   };
   /** Reapply the current shadow only on a cutout's opaque pixels, in the cutout's draw pass.
    *  Static cutouts use the building mask. Moving sprites use their own silhouette. */
-  const drawShadow = (ctx, box, drawCutout, staticCutout) => {
+  const drawShadow = (ctx, box, drawCutout, staticCutout, area) => {
     if (!visible || !unmaskedSky) return;
     const cached = staticCutout && cutoutShadows.get(staticCutout);
     const cv = cached?.cv || (staticCutout ? shadowCanvas() : (movingShadow ||= shadowCanvas()));
@@ -192,7 +192,15 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
       c.globalCompositeOperation = 'source-over';
       if (staticCutout) cutoutShadows.set(staticCutout, { cv, at:nextShadows });
     }
+    if (!area) { blit(ctx, cv, box); return; }
+    // PF6: only the cutout's own rectangle can hold shadow; pad for the soft edge of the small shadow canvas.
+    const pad = 2 * box.w / cv.width;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(area[0] - pad, area[1] - pad, area[2] + pad * 2, area[3] + pad * 2);
+    ctx.clip();
     blit(ctx, cv, box);
+    ctx.restore();
   };
   /** the fog layer at `timeMs`: the baked banks slid across the floor mask - two strips at different heights, drifting opposite ways, then the soft floor edge */
   const paintFog = timeMs => {

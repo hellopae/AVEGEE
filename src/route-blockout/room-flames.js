@@ -319,7 +319,9 @@ export function roomFlames(plan){
       const canvas=document.createElement('canvas');
       canvas.width=right-left;
       canvas.height=bottom-top;
-      const c=canvas.getContext('2d');
+      // PF6: kept on the CPU. The occlusion test samples this cut every frame; a GPU canvas was read back each time.
+      // The room draws its own baked (GPU) copy, so this one is only composed once.
+      const c=canvas.getContext('2d',{willReadFrequently:true});
       c.drawImage(image,-left,-top);
       c.setTransform(image.naturalWidth/width,0,0,image.naturalHeight/height,-left,-top);
       for(const f of cuts.get(src)){

@@ -8690,7 +8690,7 @@ function openStation(k, emergency = false, atPractice = false) {
         const x = Math.max(12, Math.min(88, ax))/100, y = Math.max(k === 'krajok' ? 10 : 15, Math.min(80, actionY))/100;
         const sub = k === 'tea' ? '' : why || (hint ? t(hint) : '');
         return `<div class="st-action" style="--action-x:${x * 100}%;--action-y:${y * 100}%">
-          <button class="btn-gold" data-room-action="${i}" ${disabled ? 'disabled' : ''}>${esc(label.startsWith('lt:') ? lt(label.slice(3)) : t(label))}</button>
+          <button class="btn-gold" data-room-action="${i}" ${disabled ? 'disabled' : ''}>${esc(label.startsWith('lt:') ? lt(label.slice(3)) : label.includes('.') ? t(label) : label)}</button>
           ${sub ? `<small>${esc(sub)}</small>` : ''}
         </div>`;
       }).join(''));
