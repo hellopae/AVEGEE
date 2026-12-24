@@ -37,8 +37,11 @@ test('Z2 + N3: the 29 owner feet of Z2-CODE minus the ones the 9 photos of 4 Dec
   setup('asia');
   const trees=L.TOWN_PROP_SITES.filter(p=>p.kind==='tree');
   assert.equal(source.length,29);
-  const kept=source.map((s,i)=>[s,i]).filter(([,i])=>!N3.ASIA_N3_REPLACED_OLD.includes(i));
-  assert.equal(trees.length,kept.length+N3.ASIA_N3_TREES.length);
+  // FB11 MP1 / MP2 (owner 24 Dec): four marked trees are taken out; MP3 moves two (both by id)
+  const kept=source.map((s,i)=>[s,i]).filter(([,i])=>!N3.ASIA_N3_REPLACED_OLD.includes(i)&&!N3.ASIA_FB11_GONE.includes('asia-tree-'+i));
+  const marks=N3.ASIA_N3_TREES.map((m,i)=>[{...m,...N3.ASIA_FB11_MOVED['asia-n3-tree-'+i]},i]).filter(([,i])=>!N3.ASIA_FB11_GONE.includes('asia-n3-tree-'+i));
+  assert.equal(N3.ASIA_FB11_GONE.length,4);
+  assert.equal(trees.length,kept.length+marks.length);
   assert.equal(N3.ASIA_N3_TREES.length,56);
   const keys={green:'town-tree-th',red:'town-tree-red-th',white:'town-tree-snow-th',teal:'town-tree-willow'};
   for(const [j,[src,i]] of kept.entries()){
@@ -49,8 +52,9 @@ test('Z2 + N3: the 29 owner feet of Z2-CODE minus the ones the 9 photos of 4 Dec
     assert.equal(p.w,160*(src.big?1.4:1));assert.equal(p.on_walk,src.on_walk);
     assert.deepEqual([p.rx,p.ry],[16,11]);assert.equal(walk.canWalk(p.x,p.y),false,p.id);
   }
-  for(const [i,m] of N3.ASIA_N3_TREES.entries()){
-    const p=trees[kept.length+i];
+  for(const [j,[m,i]] of marks.entries()){
+    const p=trees[kept.length+j];
+    assert.equal(p.id,'asia-n3-tree-'+i);
     assert.deepEqual([p.x,p.y],[m.x,m.y],p.id);assert.equal(p.treeKind,m.kind);assert.equal(p.key,keys[m.kind]);assert.equal(p.w,160);
     assert.deepEqual([p.rx,p.ry],[16,11]);
   }

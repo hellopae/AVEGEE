@@ -10,7 +10,7 @@ import { TOWN_OWNER_WALK_RUNS as ASIA_WALK_RUNS } from './town-owner-walkmask-as
 import { TOWN_OWNER_WALK_RUNS as WEST_WALK_RUNS } from './town-owner-walkmask-west.js';
 import { TOWN_OWNER_WALK_RUNS as CYBERHELL_WALK_RUNS } from './town-owner-walkmask-cyberhell.js';
 import { ASIA_TREE_POINTS } from './town-asia-trees.js';
-import { ASIA_N3_STATIONS, ASIA_N3_HOUSES, ASIA_N3_TREES, ASIA_N3_REPLACED_OLD } from './town-asia-n3.js';
+import { ASIA_N3_STATIONS, ASIA_N3_HOUSES, ASIA_N3_TREES, ASIA_N3_REPLACED_OLD, ASIA_FB11_GONE, ASIA_FB11_MOVED } from './town-asia-n3.js';
 import { CYBERHELL_LAYOUT } from './town-cyberhell-layout.js';
 import { daisBlocks, daisFloorAt } from './town-dais-geometry.js';
 import { bridgeSurface } from './town-bridge-rails.js';
@@ -318,7 +318,7 @@ const ASIA_PROPS = [
     ...deco(`asia-n3-tree-${i}`, 'tree', p.x, p.y, 160, 'city', 16, 11, ASIA_TREE_KEYS[p.kind]),
     treeKind:p.kind, big:false, on_walk:true, fallbackKey:ASIA_TREE_FALLBACK[p.kind],
   })),
-];
+].filter(p=>!ASIA_FB11_GONE.includes(p.id)).map(p=>ASIA_FB11_MOVED[p.id]?{...p,...ASIA_FB11_MOVED[p.id]}:p);   // FB11 MP1-MP3: picture, shadow, blocking and fading all read this list
 // N3: zone 2 buildings the owner framed in blue.  Scale the Zone 1 site about its foot by k, then move the foot (door, label and hit box ride along).
 const scaledSite = (key,{k,bx,by}) => {
   const s=TOWN_STATION_SITES[key],mv=(v,o,n)=>n+(v-o)*k;
