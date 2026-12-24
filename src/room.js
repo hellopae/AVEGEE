@@ -380,7 +380,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     const epoch=gpuLossEpoch();
     const old=baked.get(src);
     if(old?.source===source && old.epoch===epoch && old.brightness===brightness)return old;
-    if(!bakesLeft || typeof document==='undefined')return null;   // one new copy a frame: opening a room must not stall
+    if(!bakesLeft || !globalThis.document?.createElement)return null;   // one new copy a frame: opening a room must not stall
     bakesLeft--;
     const stamp={...bakeCutout(source,left,top,brightness),source,brightness};
     baked.set(src,stamp);
