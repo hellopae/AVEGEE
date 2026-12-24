@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { paintedBounds, stampRects } from '../src/cutout-stamp.js';
+import { layerSize } from '../src/frontier-layers.js';
 import {drawMapAmbientOver,drawBiomeWeather} from '../src/map-ambient.js';
 
 const gradient={addColorStop(){}};
@@ -75,4 +76,12 @@ test('PF6 a baked cutout covers exactly the painted pixels and follows the room 
   assert.deepEqual(stampRects(stamp, [60, 0, 400, 300], { ox:10, oy:20, w:800, h:600 }),
     { from:[20, 0, 80, 50], to:[10, 180, 160, 100] });
   assert.equal(stampRects(stamp, [200, 0, 100, 300], { ox:0, oy:0, w:100, h:300 }), null);
+});
+
+test('PF6 a sprite raster keeps its GPU backing while the content moves a few pixels', () => {
+  assert.equal(layerSize(0, 261), 288, 'a new backing is rounded up to 48 px: whole CSS px at 1.5x and 2x');
+  assert.equal(layerSize(400, 261), 288, 'far bigger than needed: resize');
+  for (const need of [262, 259, 288, 257, 241]) assert.equal(layerSize(288, need), 288, 'kept for ' + need);
+  assert.equal(layerSize(288, 289), 336);
+  assert.equal(layerSize(288, 180), 192, 'much smaller content gets a smaller backing');
 });
