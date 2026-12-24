@@ -13,8 +13,8 @@ const IMG = { 'z34-arrive':Z4A_ART.arrive, 'col-gate':Z4A_ART.gate, 'col-thor-wi
 const page = (image, th, en, line, lineEn) => ({ image, title:th, line, fallback:'📜', en:{ title:en, line:lineEn } });
 const stories = Object.fromEntries(Object.entries(RAW_Z4A_SCENES).map(([key, raw]) => [key, fromRae(raw, IMG[key])]));
 stories[Z4A.arriveStory].pages[1] = page(IMG[Z4A.arriveStory], 'เหตุผลที่มาถึงสังเวียน', 'Why We Came to the Arena',
-  'HOME-67: “ผมมาหาสร้อย Lucifer’s Eye ครับ มันต้านมนต์ของ AI Scammer Robot ได้ ลูซิเฟอร์ให้สร้อยกับคนที่ชนะเขาในด่านสิบเท่านั้น ผมสู้เขาคนเดียวไม่ไหว จึงขอให้ท่านช่วยครับ”',
-  'HOME-67: “I came for Lucifer’s Eye. It wards off the AI Scammer Robot’s hypnosis. Lucifer only gives it to someone who can beat him in bout ten. I can’t beat him alone. That’s why I asked for your help.”');
+  'HOME-67: “ผมมาหาสร้อย Lucifer’s Eye ครับ มันต้านมนต์ของ PHANTOM-404 ได้ ลูซิเฟอร์ให้สร้อยกับคนที่ชนะเขาในด่านสิบเท่านั้น ผมสู้เขาคนเดียวไม่ไหว จึงขอให้ท่านช่วยครับ”',
+  'HOME-67: “I came for Lucifer’s Eye. It wards off PHANTOM-404’s hypnosis. Lucifer only gives it to someone who can beat him in bout ten. I can’t beat him alone. That’s why I asked for your help.”');
 stories[Z4A.gateStory].pages = [
   page(IMG[Z4A.gateStory], 'ผู้ก่อตั้งสังเวียน', 'The Arena’s Founder',
     'ลูซิเฟอร์: “ขอต้อนรับผู้ท้าชิงทั้งสาม มาถามเรื่องนักสู้ของข้า หรือมาขอรางวัลกันแน่”\nยมบาทน้อย: “ทั้งสองอย่างครับ ผมอยากรู้ว่าทุกคนมาอยู่ที่นี่ได้อย่างไร”',

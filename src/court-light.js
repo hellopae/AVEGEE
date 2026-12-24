@@ -1,4 +1,4 @@
-// court-light.js — BL2 (owner 24 Dec): the light of the battle picture on the interrogation page. Pilot: Zone 1 court, `?courtlight=1` (off by default).
+// court-light.js — BL2 (owner 24 Dec): the light of the battle picture on the interrogation page. On in every zone since the owner's yes (24 Dec); `?courtlight=0` = the page without it.
 // Lamps, floor pools, rims and cast shadows are battle-light.js + battle-light-scenes.js themselves; this file only adds what a hearing needs:
 // the one who is speaking stands a little brighter, and one short gold flash on the spirit once a fact is really open.
 // NO HINTS: the only things read here are where the figures stand, who is speaking, and the rows ALREADY written in the hearing record
@@ -8,13 +8,14 @@ import { scenes } from './battle-light-scenes.js';
 
 const { LIGHT_CSS, node, place, ambient, impact, actor, measure, lightActor } = lightKit;
 
-/** Court paintings that are lit. Another zone = one more line here: its lamps are already in battle-light-scenes.js. */
-export const COURT_SCENES = Object.freeze({ 'img/map-zone1/arena-v1.webp':true });
+/** Court paintings that are lit: the arena of each zone. Their lamps are in battle-light-scenes.js. */
+export const COURT_SCENES = Object.freeze({ 'img/map-zone1/arena-v1.webp':true, 'img/theme-v4/arena-asia.webp':true,
+  'img/theme-v4/arena-west.webp':true, 'img/theme-v4/arena-cyberhell.webp':true });
 const GOLD = Object.freeze(['#e8b84d', '#fff0ae']);
 
 export function courtLightOn(search) {
-  const query = new URLSearchParams(search), values = query.getAll('courtlight');
-  return values.length > 0 && values.every(value => value === '1') && !query.getAll('light').includes('0');
+  const query = new URLSearchParams(search);
+  return query.getAll('courtlight').every(value => value === '1') && !query.getAll('light').includes('0');
 }
 /** 'speaker' | 'other' | 'idle' — with nobody speaking on stage everybody stays as he is. */
 export const courtMood = (root, speaker) => !speaker ? 'idle' : root === speaker ? 'speaker' : 'other';
