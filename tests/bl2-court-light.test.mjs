@@ -1,4 +1,4 @@
-// BL2 (owner 24 Dec): the light of the interrogation page (Zone 1 pilot), plus the small jobs of the same brief.
+// BL2 (owner 24 Dec): the light of the interrogation page (all four zones), plus the small jobs of the same brief.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -98,16 +98,16 @@ function page(t, { search='?courtlight=1', picture=court, reduced=false, soul={ 
   return { mount, tick, find, look, world, box, you, foe, nira, people, dialog, nodes, queue, soul, hud };
 }
 
-test('BL2 switch: only ?courtlight=1, and ?light=0 vetoes it', () => {
-  assert.equal(courtLightOn('?courtlight=1'), true);
-  assert.equal(courtLightOn('?courtlight=1&light=1'), true);
-  for (const off of ['', '?courtlight=0', '?courtlight=true', '?courtlight', '?courtlight=1&courtlight=0', '?courtlight=1&light=0', '?battlelight=1', undefined])
+test('BL2 switch: on without a word, off with ?courtlight=0 or ?light=0', () => {
+  for (const on of ['', undefined, '?courtlight=1', '?courtlight=1&light=1', '?battlelight=0', '?blockout=1'])
+    assert.equal(courtLightOn(on), true, String(on));
+  for (const off of ['?courtlight=0', '?courtlight=true', '?courtlight', '?courtlight=1&courtlight=0', '?courtlight=1&light=0', '?light=0'])
     assert.equal(courtLightOn(off), false, String(off));
 });
 
 test('BL2 switch off = the page as it was: no node, no frame, the hearing is not even read', t => {
   const unread = new Proxy({}, { get(_, key) { throw new Error('read ' + String(key)); } });
-  for (const config of [{ search:'' }, { search:'?courtlight=1&light=0' }, { picture:'img/theme-v4/arena-asia.webp' }]) {
+  for (const config of [{ search:'?courtlight=0' }, { search:'?courtlight=1&light=0' }, { picture:'img/theme-v4/no-such-court.webp' }]) {
     const a = page(t, { ...config, soul:unread });
     assert.equal(a.mount(), null);
     assert.deepEqual(a.world.children, [a.box]);
@@ -117,9 +117,9 @@ test('BL2 switch off = the page as it was: no node, no frame, the hearing is not
   }
 });
 
-test('BL2 the lamps are the battle picture\'s own data; another zone is one line of data', () => {
+test('BL2 the lamps are the battle picture\'s own data; every zone\'s court is lit', () => {
   for (const key of Object.keys(COURT_SCENES)) assert.ok(scenes[key], key);
-  assert.deepEqual(Object.keys(COURT_SCENES), [court], 'pilot: Zone 1 only');
+  assert.deepEqual(Object.keys(COURT_SCENES), [court, ...zones.slice(1).map(zone => `img/theme-v4/arena-${zone}.webp`)]);
   const source = readFileSync(new URL('../src/court-light.js', import.meta.url), 'utf8');
   assert.match(source, /from '\.\/battle-light\.js'/);
   assert.match(source, /from '\.\/battle-light-scenes\.js'/);

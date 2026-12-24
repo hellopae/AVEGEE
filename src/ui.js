@@ -3595,7 +3595,7 @@ function openTrial(initialError = '', archivedFile = null) {
     bindCommandPress(dlg.querySelector('.trial-comment8'));
     trialCameraAttach();
     mountCourtLight(dlg.querySelector('.trial-comment8'), s, { rectOf:camera.rectOf, spriteRect:spriteRectSync, warm:warmSpriteBox,
-      talk:() => talkStage('court'), held:() => testimonyDue || fearBusy });   // BL2: ?courtlight=1
+      talk:() => talkStage('court'), held:() => testimonyDue || fearBusy });   // BL2: ?courtlight=0 = off
     if (testimony) { dlg.append(testimony.wrap); dlg.querySelector('.trial-hud')?.setAttribute('inert', ''); }   // a repaint under the talk scene keeps it
     // ---- ผูกปุ่ม ----
     dlg.querySelectorAll('[data-court-panel]').forEach(button=>button.onclick=()=>{courtPanel=courtPanel===button.dataset.courtPanel?null:button.dataset.courtPanel;camera.cue('idle');paint();});   // M1: picking a menu goes back to the wide shot
