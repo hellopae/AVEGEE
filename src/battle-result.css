@@ -53,5 +53,8 @@ dialog.battle-reward.reward-world[open]{padding:16px}
 /* BOSS-SKILLS: the warning tag on a foe that has announced a move, and the smaller drawing of summoned clones */
 .battle-state-tags em[data-battle-status="warn"]{background:#7a2a18;border-color:#ff9a5c;color:#ffe3b8;animation:bossWarnPulse 1s ease-in-out infinite}
 .fig.foe.summoned img{scale:.72;transform-origin:50% 100%}
+.fig.foe.summoned img[src*="boss-wukong-clone"]{scale:1}   /* FB11 WK5: Wukong's clones are his own size */
+/* a clone's longer name takes two lines in a narrow column and lifted its picture off the floor: every name in that row gets the same two lines, so all four stand on one line */
+.arena.combat-arena .foe-group:has(img[src*="boss-wukong-clone"]) .fig.foe .plate b{display:block;min-height:2.8em;line-height:1.4}
 @keyframes bossWarnPulse{50%{filter:brightness(1.35)}}
 @media(prefers-reduced-motion:reduce){.battle-state-tags em[data-battle-status="warn"]{animation:none}}

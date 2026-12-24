@@ -153,6 +153,12 @@ export function createBattleCamera() {
     return { l:r.left - o.x, r:r.right - o.x, t:r.top - o.y, b:r.bottom - o.y };
   };
 
+  /** FB11 WK5 (owner e12): what must stay in view is the enemy and his name and health bar, which are wider than the drawing (four in a row ran off the right edge) */
+  const plateBoxes = target => resolveEls(target).filter(el => el.matches?.('.fig.foe')).map(el => el.querySelector('.plate')).filter(Boolean).map(plate => {
+    const r = rectOf(plate), o = origin();
+    return r.width > 0 ? { l:r.left - o.x, r:r.right - o.x, t:r.top - o.y, b:r.bottom - o.y } : null;
+  }).filter(Boolean);
+
   const resolveEls = target => {
     if (!world || target == null) return [];
     if (Array.isArray(target)) return target.flatMap(resolveEls);
@@ -263,7 +269,7 @@ export function createBattleCamera() {
     const { w, h } = size.w ? size : measure();
     const pt = { x:(box.l + box.r) / 2 + (opts.offset?.x || 0), y:(box.t + box.b) / 2 + (opts.offset?.y || 0) };
     const wide = target === 'all' || target === 'wide';
-    const keep = opts.keepVisible ? [targetBox(opts.keepVisible)].filter(Boolean) : [];
+    const keep = opts.keepVisible ? [targetBox(opts.keepVisible), ...[opts.keepVisible].flat().flatMap(plateBoxes)].filter(Boolean) : [];
     const plan = planCamera({ W:w, H:h, focus:pt, zoom:wide ? 1 : opts.zoom ?? st.z, keepVisible:keep });
     return moveTo({ z:plan.z, fx:plan.cx / w, fy:plan.cy / h }, opts.ms ?? 260, opts.ease || 'out');
   }
