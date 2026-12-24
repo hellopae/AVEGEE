@@ -8963,7 +8963,8 @@ function openStation(k, emergency = false, atPractice = false) {
     ov.innerHTML='<div class="mg-head"><b>'+esc(def.name)+'</b><button class="mg-x" type="button">✕ '+esc(t('room.close'))+'</button></div><div class="mg-stage"></div>';
     const stage=ov.querySelector('.mg-stage');
     const rank=k==='krajok'?LAMP.lampSlotCount(g):drillRank(g,k)+(k==='lokan'?1:0);
-    stage.innerHTML='<p>'+esc(def.tip)+'</p><p>'+esc(zoneClaimed(g,k)?itemRewardText:prizes[k])+' · Lv '+rank+'</p>';
+    // FB11 KJ1 (owner e46): the how-to, the reward and the button stand in one frame, not as loose lines over the room picture.
+    stage.innerHTML='<div class="drill-start"><p>'+esc(def.tip)+'</p><p>'+esc(zoneClaimed(g,k)?itemRewardText:prizes[k])+' · Lv '+rank+'</p></div>';
     let stop=null,closed=false,settled=false,paused=false;
     const pause=document.createElement('button');
     pause.type='button';pause.textContent='พัก / Pause';pause.hidden=true;
@@ -8987,7 +8988,7 @@ function openStation(k, emergency = false, atPractice = false) {
       else if(!rising)unlock();
     };
     minigameQuit=close;ov.querySelector('.mg-x').onclick=close;
-    const start=document.createElement('button');start.type='button';start.className='gold';start.textContent='เริ่ม / Start';stage.append(start);
+    const start=document.createElement('button');start.type='button';start.className='gold';start.textContent='เริ่ม / Start';stage.querySelector('.drill-start').append(start);
     start.onclick=()=>{
       start.disabled=true;
       pause.hidden=false;
