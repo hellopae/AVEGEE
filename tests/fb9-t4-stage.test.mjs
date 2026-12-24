@@ -142,6 +142,14 @@ test('places: an unwalkable slot slides to free floor', () => {
   assert.ok(places.every(p => p.id === 'nira' || p.x < 30));
 });
 
+test('places: on a narrow pier Nira stands on the planks too, never on the water', () => {
+  const pier = x => Math.abs(x) < 62;
+  const [nira] = stagePlaces({ ids:['nira'], hero:{ x:0, y:0 }, canStand:pier });
+  assert.ok(pier(nira.x) && nira.x < -30, `nira at ${nira.x}`);
+  const [open] = stagePlaces({ ids:['nira'], hero:{ x:0, y:0 } });   // where there is room she keeps her own post
+  assert.deepEqual([open.x, open.y], [-90, -8]);
+});
+
 test('FB9-T4: the step up of a court / battle talk never takes the feet off the painted floor', async () => {
   const { readFileSync } = await import('node:fs');
   const view = readFileSync(new URL('../src/talk-stage-view.js', import.meta.url), 'utf8');

@@ -226,7 +226,7 @@ export function stagePlaces({ ids, hero, nira = null, canStand = () => true, wid
     }
     return { x, y };
   };
-  const niraSpot = ids.includes('nira') ? (nira || { x:hero.x - 90, y:hero.y - 8 }) : null;   // off the dais: clear of the slot on his left
+  const niraSpot = ids.includes('nira') ? (nira || settle(hero.x - 90, hero.y - 8)) : null;   // off the dais: clear of the slot on his left, on real floor (the pier is narrow)
   if (niraSpot) taken.push(niraSpot);
   const pair = closePair(ids), slots = STAGE_SLOTS.filter(s => !pair || s[0] !== 50 && s[0] !== 24), paired = new Map();
   if (pair) for (const who of ['soul', 'mate']) {
