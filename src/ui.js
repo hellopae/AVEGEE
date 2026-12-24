@@ -473,7 +473,7 @@ setInterval(() => {
   // startDadFight() เรียก this.onChange() เองอยู่แล้ว ซึ่งเปิดฉากต่อสู้ให้เองในตัว (ดู g.onChange ท้ายไฟล์)
   // ห้ามเรียก openBattle() ซ้ำตรงนี้ — เจอ 17 ก.ย. 2569 ว่าเรียกซ้ำทำให้มี onClose สองชุดค้างอยู่บน dlg
   // ชุดเก่าจะมาปิดกล่องกระทะทองแดงทิ้งทันทีที่ฉากต่อสู้จบ (ดู CONCEPT §22.6)
-  if (started && g.pendingVerdictScene && !g.battle && !g.over && !dlg.open && !storyPlaying && !g.assetsLoading) g.onChange();
+  if (started && (g.pendingVerdictScene || (!g.storyQueue.length && g.heldVerdictDue())) && !g.battle && !g.over && !dlg.open && !storyPlaying && !g.assetsLoading) g.onChange();
   if (g.dadFight && !g.pendingWarn && !g.pendingVerdictScene && !g.battle && !g.over && !dlg.open && !fx && Date.now() - lastBattleEnd > 1600) {
     g.startDadFight();
   }
@@ -9867,6 +9867,7 @@ g.onChange = () => {
     return;
   }
   if (g.storyQueue[0]?.verdictVoice && !g.battle && !dlg.open) { showPendingStory(); return; }
+  if (!g.battle && !dlg.open) g.releaseHeldVerdict();   // FB11 OR1: the page that waited for the fight
   if (g.pendingVerdictScene && !g.battle && !dlg.open) { openVerdictScene(); return; }
   if (g.pendingWarn && !g.battle && !dlg.open) { openAuthorityWarning(); return; }
   // ฉากพญายมลงมาเอง (บารมีหมด/ตัดสินแดงครบสาม) เปิดอัตโนมัติ

@@ -65,7 +65,7 @@ test('pictures are .webp files that exist (placeholders until Codex draws them) 
 
 test('English: the scene and the windows read in English when the game is in English', () => {
   try { setLang('en');
-    const s = storyOf('z2-guanyin-thanks-ok'); assert.equal(s.title, 'White Light in the Hall'); assert.ok(s.pages[0].line.startsWith('Narration: When the verdict is done')); assert.match(s.pages[1].line, /You weighed his wrong as it was done/);
+    const s = storyOf('z2-guanyin-thanks-ok'); assert.equal(s.title, 'White Light in the Courtyard'); assert.ok(s.pages[0].line.startsWith('Narration: When the verdict is done')); assert.match(s.pages[1].line, /You weighed his wrong as it was done/);
     assert.equal(storyOf('z2-guanyin-thanks-off').pages[1].line.split('\n')[0], 'Guanyin: "I have not come to say whether you weighed rightly or wrongly. I saw that you meant to weigh it true. I thank you for that."');
   } finally { setLang('th'); }
   assert.ok(storyOf('z2-guanyin-thanks-ok').pages[0].line.startsWith('บรรยาย:'));

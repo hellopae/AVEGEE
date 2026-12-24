@@ -43,28 +43,30 @@ export const GUANYIN_CASE = Object.freeze({
 export const GUANYIN_NOTICES = Object.freeze({
   [GUANYIN.arriveNotice]:{ title:'พระบิดาของผู้ที่คนเคารพ', text:'คดีนี้เป็นเรื่องสมมติที่อเวจีดัดแปลงจากตำนานพุทธ วิญญาณกษัตริย์ผู้มาถึงคือพระบิดาของธิดาที่ผู้คนเคารพบูชา ตามบัญชีเขาเคยลงโทษธิดาของตนเอง โปรดไต่สวนด้วยความเที่ยงตรง ไม่เอียงตามชื่อของผู้ใด', button:'เริ่มไต่สวน', art:ART.portrait,
     en:{ title:'The Father of One Who Is Revered', text:'This fictional case is AVEGEE’s retelling of a Buddhist legend. The soul before you is a king whose daughter is revered by many. The ledger says he once punished his own daughter. Please hear him with a steady hand, and lean toward no one\'s name.', button:'Begin the hearing' } },
-  [GUANYIN.afterNotice]:{ title:'แสงขาวลงมากลางโถง', text:'มีผู้ลงมาในโถงพิพากษาเพื่อกล่าวขอบคุณท่าน ขอให้ท่านและนิราต้อนรับด้วยความเคารพ', button:'ต้อนรับ',
-    en:{ title:'White Light in the Hall', text:'Someone has come down into the hall to thank you. Please receive her with respect.', button:'Receive her' } },
+  [GUANYIN.afterNotice]:{ title:'แสงขาวลงมากลางลาน', text:'มีผู้ลงมาที่แท่นตัดสินเพื่อกล่าวขอบคุณท่าน ขอให้ท่านและนิราต้อนรับด้วยความเคารพ', button:'ต้อนรับ',
+    en:{ title:'White Light in the Courtyard', text:'Someone has come down to the judgment dais to thank you. Please receive her with respect.', button:'Receive her' } },
   [GUANYIN.petalNotice]:{ title:'ได้รับ กลีบบัวขาว', text:'กลีบบัวขาวกลีบหนึ่งตกลงในมือท่านและไม่เหี่ยวเฉา (ของที่ระลึก ไม่มีผลต่อสถิติ)', button:'เก็บไว้',
     en:{ title:'White Lotus Petal Received', text:'A single white lotus petal has fallen into your hand and does not wilt. (A keepsake. It has no effect on stats.)', button:'Keep it' } },
 });
 /** NGY-3's item line, kept as a journal note (not an inventory item: no stat, no icon to draw) */
-export const PETAL_NOTE = 'กลีบบัวขาว · กลีบบัวขาวที่ตกลงกลางโถงพิพากษาในวันที่ผู้พิพากษาไม่เอียง';
-export const PETAL_NOTE_EN = 'White lotus petal · A white lotus petal that fell in the judgment hall on the day the judge did not lean.';
+export const PETAL_NOTE = 'กลีบบัวขาว · กลีบบัวขาวที่ตกลงกลางลานพิพากษาในวันที่ผู้พิพากษาไม่เอียง';
+/** FB11: the court has no roof any more. A save made before keeps the old sentence in its journal; restore() swaps it (game.js), so the note is not written twice. */
+export const PETAL_NOTE_BEFORE = PETAL_NOTE.replace('กลางลานพิพากษา', 'กลางโถงพิพากษา');
+export const PETAL_NOTE_EN = 'White lotus petal · A white lotus petal that fell in the judgment court on the day the judge did not lean.';
 
 // ---- 2.4 the scene (page 2's first line depends on the verdict) ----
 const VERDICT_LINE = Object.freeze({
   ok:{ th:'เจ้าแม่กวนอิม: "ท่านชั่งบาปของเขาตรงกับที่เขาทำ ไม่เกินไม่ขาด ข้าขอบคุณ"', en:'Guanyin: "You weighed his wrong as it was done, no more and no less. I thank you."' },
   off:{ th:'เจ้าแม่กวนอิม: "ข้าไม่ได้มาเพื่อบอกว่าท่านชั่งถูกหรือผิด ข้าเห็นว่าท่านตั้งใจชั่งให้ตรง ข้าขอบคุณที่ท่านตั้งใจ"', en:'Guanyin: "I have not come to say whether you weighed rightly or wrongly. I saw that you meant to weigh it true. I thank you for that."' },
 });
-const thanks = v => ({ title:'แสงขาวกลางโถง', en:{ title:'White Light in the Hall' }, pages:[
+const thanks = v => ({ title:'แสงขาวกลางลาน', en:{ title:'White Light in the Courtyard' }, pages:[
   { image:ART.descends, fallback:'📜', title:'ข้ามาขอบคุณ', en:{ title:'I Have Come to Thank You', line:
-      'Narration: When the verdict is done, a soft white light drifts down into the judgment hall without a sound. The paper and the pens in the hall fall quiet together. White lotus petals fall in thin streams. A woman in plain white robes, holding a small vase with a willow branch, descends to the end of the light without her feet touching the floor. Her face is calm as still water.\n'
+      'Narration: When the verdict is done, a soft white light drifts down into the judgment court without a sound. The paper and the pens in the court fall quiet together. White lotus petals fall in thin streams. A woman in plain white robes, holding a small vase with a willow branch, descends to the end of the light without her feet touching the floor. Her face is calm as still water.\n'
     + 'Narration: Yama rises from the dais, steps down, raises his palms to his brow and bows low. Nira presses her palms too and says nothing.\n'
     + 'Yama: "I bow to Lady Guanyin."\n'
     + 'Guanyin: "Keeper of the ledger, please do not trouble yourself. I have come for nothing but to thank you."' },
     line:
-      'บรรยาย: เมื่อคำตัดสินจบ แสงขาวนวลลอยลงมากลางโถงพิพากษาโดยไม่มีเสียง เสียงกระดาษและปากกาในโถงสงบลงพร้อมกัน กลีบบัวขาวร่วงลงเป็นสายบาง ๆ สตรีในอาภรณ์ขาวเรียบ ถือแจกันใบเล็กที่ปักกิ่งหลิว ลอยลงมายืนที่ปลายแสงโดยเท้าไม่แตะพื้น ใบหน้าสงบเหมือนผิวน้ำ\n'
+      'บรรยาย: เมื่อคำตัดสินจบ แสงขาวนวลลอยลงมากลางลานพิพากษาโดยไม่มีเสียง เสียงกระดาษและปากกาในลานสงบลงพร้อมกัน กลีบบัวขาวร่วงลงเป็นสายบาง ๆ สตรีในอาภรณ์ขาวเรียบ ถือแจกันใบเล็กที่ปักกิ่งหลิว ลอยลงมายืนที่ปลายแสงโดยเท้าไม่แตะพื้น ใบหน้าสงบเหมือนผิวน้ำ\n'
     + 'บรรยาย: ยามาลุกจากแท่น ก้าวลงมา ประนมมือขึ้นจรดหว่างคิ้วแล้วก้มศีรษะต่ำ นิราประนมมือตามโดยไม่เอ่ยสิ่งใด\n'
     + 'ยมบาทน้อย: "ผมขอกราบเจ้าแม่กวนอิมครับ"\n'
     + 'เจ้าแม่กวนอิม: "ท่านผู้ถือบัญชี อย่าลำบากเลย ข้าไม่ได้ลงมาเพื่อสิ่งใดนอกจากกล่าวขอบคุณ"' },
@@ -79,20 +81,20 @@ const thanks = v => ({ title:'แสงขาวกลางโถง', en:{ tit
     + 'ยมบาทน้อย: "ผมไม่ทราบว่าสมควรได้รับคำขอบคุณหรือไม่ครับ ผมเพียงทำตามที่ผมสาบานไว้ ว่าจะอ่านทุกบรรทัดให้จบก่อนตัดสิน"\n'
     + 'เจ้าแม่กวนอิม: "สิ่งที่ท่านสาบานไว้นั่นเอง คือสิ่งที่ข้าขอบคุณ"' },
   { image:ART.father, fallback:'📜', title:'ผลของกรรมเป็นของผู้ทำ', en:{ title:'The Weight Belongs to the One Who Did It', line:
-      'Narration: Guanyin turns toward the soul kneeling in the hall. The old man bows until his forehead touches the floor and cannot lift his head.\n'
+      'Narration: Guanyin turns toward the soul kneeling in the court. The old man bows until his forehead touches the floor and cannot lift his head.\n'
     + 'Guanyin: "Father."\n'
     + 'The Father: "Child ... I do not ask you to forgive me."\n'
     + 'Guanyin: "I stopped holding it against you long ago. But not holding it against you is not erasing what was done. The weight of what was done belongs to the one who did it. Bear it yourself, as I bear mine. But I will be beside the road you walk."\n'
     + 'Narration: Guanyin presses her palms and bows once to her father, then turns and bows once to Yama.\n'
     + 'Nira: "Sir, I have not written down a single line. This time I ask only to listen."\n'
-    + 'Narration: The white light fades slowly. The petals on the floor fade with it until they are gone, leaving only a faint fragrance in the hall.' },
+    + 'Narration: The white light fades slowly. The petals on the floor fade with it until they are gone, leaving only a faint fragrance in the court.' },
     line:
-      'บรรยาย: เจ้าแม่หันไปทางวิญญาณที่คุกเข่าอยู่ ชายเฒ่าก้มศีรษะแนบพื้นโถง ไม่กล้าเงยหน้า\n'
+      'บรรยาย: เจ้าแม่หันไปทางวิญญาณที่คุกเข่าอยู่ ชายเฒ่าก้มศีรษะแนบพื้นลาน ไม่กล้าเงยหน้า\n'
     + 'เจ้าแม่กวนอิม: "ท่านพ่อ"\n'
     + 'พระบิดา: "ลูก ... พ่อไม่ขอให้ลูกยกโทษให้พ่อ"\n'
     + 'เจ้าแม่กวนอิม: "ข้าไม่ถือโทษท่านมานานแล้ว แต่การไม่ถือโทษไม่ใช่การลบสิ่งที่ทำ ผลของกรรมเป็นของผู้ทำ ท่านรับมันด้วยตัวท่านเอง เหมือนที่ข้ารับของข้า แต่ข้าจะอยู่ข้างทางที่ท่านเดิน"\n'
     + 'บรรยาย: เจ้าแม่ประนมมือไหว้บิดาหนึ่งครั้ง แล้วหันมาประนมมือไหว้ยามา\n'
     + 'นิรา: "ท่านคะ ดิฉันไม่ได้จดสักบรรทัดเลยค่ะ ครั้งนี้ดิฉันขอฟังอย่างเดียว"\n'
-    + 'บรรยาย: แสงขาวค่อย ๆ จางลง กลีบบัวบนพื้นโถงจางตามจนหาย เหลือเพียงกลิ่นหอมอ่อน ๆ ในโถง' },
+    + 'บรรยาย: แสงขาวค่อย ๆ จางลง กลีบบัวบนพื้นลานจางตามจนหาย เหลือเพียงกลิ่นหอมอ่อน ๆ ในลาน' },
 ] });
 export const GUANYIN_STORIES = Object.freeze({ 'z2-guanyin-thanks-ok':thanks('ok'), 'z2-guanyin-thanks-off':thanks('off') });

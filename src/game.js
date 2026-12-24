@@ -17,7 +17,7 @@ import {startTeaRest,advanceTeaRest,startRecoveryTeaRest,finishRecoveryRest} fro
 import { WANTHONG, KHUN_PHAEN_WINS } from './z1-wanthong.js';   // T5'/1
 import { YOMATHAT } from './z1-yomathat.js';   // T5'/2-3
 import { GATE, GATE_GRANT, GATE_VICTORY } from './z2-gate.js';   // T5'/4-5
-import { GUANYIN, PETAL_NOTE } from './z2b-guanyin.js';   // T6/2
+import { GUANYIN, PETAL_NOTE, PETAL_NOTE_BEFORE } from './z2b-guanyin.js';   // T6/2
 import { Z3_ARRIVE, Z3_PHANTOM_NOTE } from './z3c-arrival.js';   // T7/1
 import { Z3_FRONTIER, Z3_FRONTIER_TEXT, Z3_HYPNO_TEAM, VH_JOURNAL } from './z3c-frontier.js';   // T7/2
 import { LOKI } from './z3d-cases.js';   // T7b/3
@@ -1936,7 +1936,30 @@ const API = {
       this.pendingVerdictScene = buildVerdictReview({zone:this.zone,verdict:r,who:soul.who,station:stationName,id:soul.id});
     this.pendingVerdictScene.reason = r.reason || null;
     this.pendingVerdict = { ...r, who: soul.who, id: soul.id, scene:true };
+    this.holdVerdictForFight(soul, tag === 'bad');
     this.checkEnd();
+  },
+
+  /** FB11 OR1 (owner): when the verdict is followed by a fight, the zone head's comment / stars / reward page waits until that fight is won.
+   *  Only the page waits (and the red warning that belongs to it): score, coins and karma are already given above. A third red verdict (the head comes himself) is not held. */
+  holdVerdictForFight(soul, red = false) {
+    const eventKey = this.zone === 'west' && soul.case === LOKI.caseKey ? LOKI.eventKey
+      : Object.keys(EVENT_AFTER_CASE).find(k => EVENT_AFTER_CASE[k] === soul.case);
+    if (!eventKey || this.dadFight || !this.pendingVerdictScene || this.zoneEventStatus(eventKey, this.zone) !== 'pending') return;
+    (this.heldVerdictScenes ||= []).push({ zone:this.zone, eventKey, scene:this.pendingVerdictScene, warn:red ? this.pendingWarn || null : null });
+    this.pendingVerdictScene = null;
+    if (red) this.pendingWarn = null;
+  },
+  heldVerdictDue() {
+    return (this.heldVerdictScenes || []).find(h => this.zoneEventStatus(h.eventKey, h.zone) === 'cleared') || null;
+  },
+  /** The fight is won and its own scenes have been told: the page is handed to the ordinary verdict window. It leaves the list here, so it opens once. */
+  releaseHeldVerdict() {
+    const held = this.heldVerdictDue();
+    if (!held || this.battle || this.storyQueue.length || this.pendingVerdictScene || this.pendingWarn) return false;
+    this.heldVerdictScenes.splice(this.heldVerdictScenes.indexOf(held), 1);
+    this.pendingVerdictScene = held.scene; this.pendingWarn = held.warn;
+    return true;
   },
 
   /** Keep a soul outside the destination roster until its map walk is complete. */
@@ -6592,7 +6615,7 @@ API.snapshot = function (withEntry = true) {
     star5: this.star5, level: this.level, exp: this.exp, mp: this.mp, mpMax: this.mpMax,
     casesDone: this.casesDone, scoreSum: this.scoreSum,
     greens: this.greens, reds: this.reds,
-    pendingWarn:this.pendingWarn || null, pendingVerdictScene:this.pendingVerdictScene || null, dadFight:this.dadFight || (this.battle?.kind === 'dad' && !this.pendingRecovery ? this.battle.reason || true : false), pendingDadPunish:this.pendingDadPunish || null,
+    pendingWarn:this.pendingWarn || null, pendingVerdictScene:this.pendingVerdictScene || null, heldVerdictScenes:this.heldVerdictScenes || [], dadFight:this.dadFight || (this.battle?.kind === 'dad' && !this.pendingRecovery ? this.battle.reason || true : false), pendingDadPunish:this.pendingDadPunish || null,
     kpiPassed: this.kpiPassed, nextArrive: this.nextArrive, nextEvent: this.nextEvent,
     nextPay: this.nextPay, nextKpi: this.nextKpi,
     seq: SEQ,
@@ -6887,6 +6910,7 @@ API.restore = function (d) {
   this.pendingRecovery = d.pendingRecovery || null;
   this.pendingWarn = d.pendingWarn || null;
   this.pendingVerdictScene = d.pendingVerdictScene || null;
+  this.heldVerdictScenes = d.heldVerdictScenes || [];
   this.pendingVerdict = null; // Saved scenes own feedback; discard a stale in-memory map badge.
   this.dadFight = d.dadFight || false;
   this.pendingDadPunish = d.pendingDadPunish || null;
@@ -7101,7 +7125,7 @@ API.restore = function (d) {
   if (this.devaVisits.asia?.battle && this.zoneEvents.asia?.asiaPrisonFire !== 'cleared') this.zoneEvents.asia.asiaPrisonFire = 'active';
   this.storyCaseDone = { ...(d.storyCaseDone || {}) }; this.notices = [...(d.notices || [])];
   this.kinSeen = { ...(d.kinSeen || {}) }; this.kinDone = structuredClone(d.kinDone || {}); this.kinRest = { ...(d.kinRest || {}) }; this.apeVerdict = d.apeVerdict || null;
-  this.journalNotes = [...(d.journalNotes || [])]; this.sitaChoice = SITA_OLD_CHOICE[d.sitaChoice] || d.sitaChoice || null; this.wanthongPath = d.wanthongPath || null; this.guanyuEarned = !!d.guanyuEarned; this.home67 = d.home67 || null; this.lupin = d.lupin ? { ...d.lupin } : null; this.home67Joined = !!d.home67Joined; this.boatman = d.boatman || null; ensureBoatman(this); this.guardReserve = d.guardReserve || null;
+  this.journalNotes = (d.journalNotes || []).map(n => n === PETAL_NOTE_BEFORE ? PETAL_NOTE : n); this.sitaChoice = SITA_OLD_CHOICE[d.sitaChoice] || d.sitaChoice || null; this.wanthongPath = d.wanthongPath || null; this.guanyuEarned = !!d.guanyuEarned; this.home67 = d.home67 || null; this.lupin = d.lupin ? { ...d.lupin } : null; this.home67Joined = !!d.home67Joined; this.boatman = d.boatman || null; ensureBoatman(this); this.guardReserve = d.guardReserve || null;
   if (this.notices.includes('sita-phantom')) recordSitaClue(this);
   migrateZ1Events(this, d);
   // T4: Magic Lamp state. A save from before it has none; one that already passed Sita's case gets the lamp it would have been given (and the window that says so)
