@@ -229,10 +229,11 @@ export const TOWN_PROP_SITES = [
   ...[[470,359],[557,378],[305,403],[261,455],[300,518],[349,566],[417,599],[492,614],[605,422],[662,436],[712,484],[733,541],[599,618],[664,599]]
     .map(([x,y],i)=>deco(`torch-${i}`,'torch',x,y,34,'lava',7,5,null,70)),
 ];
-const propCollider = p=>({
-  id:p.id,x:p.x,y:p.y,rx:p.rx,ry:p.ry,
-  bounds:[p.x-p.rx,p.y-p.ry,p.x+p.rx,p.y+p.ry],
-});
+// `block` replaces only the blocking oval: the picture, its shadow, depth and fading stay on the prop's own x/y.
+const propCollider = p=>{
+  const {x,y,rx,ry}=p.block||p;
+  return {id:p.id,x,y,rx,ry,bounds:[x-rx,y-ry,x+rx,y+ry]};
+};
 export const TOWN_PROP_COLLIDERS = TOWN_PROP_SITES.map(propCollider);
 export function townPropBlocks(x,y) {
   return TOWN_PROP_COLLIDERS.some(p=>x>=p.bounds[0]&&x<=p.bounds[2]

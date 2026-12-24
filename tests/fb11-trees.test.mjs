@@ -29,6 +29,18 @@ test('MP3: the two pines stand on the owner\'s line, block there and no longer b
     const p = trees().find(t => t.id === id);
     assert.ok(p, id);
     assert.deepEqual([p.x, p.y], now, id);
-    assert.equal(walk.canWalk(...now), false, `${id}: trunk is solid at its new place`);
   }
+  assert.equal(walk.canWalk(2715, 1063), false, 'the right pine is solid at its trunk');
+  // the left pine stands in the neck of the road: only the roots behind it are solid
+  assert.equal(walk.canWalk(2300, 945), false, 'the left pine is solid behind its trunk');
+  assert.equal(walk.canWalk(2314, 958), true, 'the road beside the left pine stays open');
+});
+
+test('MP3: the road past the left pine stays open, so the way to the east does not go the long way round', () => {
+  zone2();
+  const path = walk.findPath(2250, 930, 2390, 1000);
+  assert.ok(path?.length, 'a route exists');
+  let len = 0, from = [2250, 930];
+  for (const p of path) { const to = Array.isArray(p) ? p : [p.x, p.y]; len += Math.hypot(to[0] - from[0], to[1] - from[1]); from = to; }
+  assert.ok(len < 220, `straight past the trunk (${Math.round(len)})`);
 });

@@ -155,7 +155,7 @@ test('RV2b station host pays once, ignores duplicate results and returns to the 
   for(const k of ['sawan','lan','lokan','krajok']){
     const g={zone:'th',stations:[{}],inventory:{},mp:64,mpMax:64,hp:100,hpMax:100,save:()=>true};
     LAMP.ensureMagic(g).lamp.owned=true;
-    const back={focus(){}},head={prepend(){}},stage={append(b){this.start=b;},querySelector:()=>back};
+    const back={focus(){}},head={prepend(){}},stage={append(b){this.start=b;},querySelector:key=>key==='.drill-start'?stage:back};   // FB11 KJ1: the start button stands inside the start page's frame
     const ov={classList:{add(){},remove(){}},style:{setProperty(){},removeProperty(){}},
       querySelector:key=>key==='.mg-stage'?stage:key==='.mg-head'?head:{}};
     let end,locked,seated;

@@ -98,4 +98,5 @@ export const ASIA_N3B_PENTAGON = Object.freeze({4:['right-one',147*1.15],6:['rig
 // MP1: the maple standing on the thorn stump of the lava landing (the stump stays).  MP2: the three crossed pines round the right-hand stairs.
 export const ASIA_FB11_GONE = Object.freeze(['asia-tree-18', 'asia-n3-tree-15', 'asia-n3-tree-33', 'asia-n3-tree-36']);
 // MP3: two pines beside the red bridge stand with the middle of their roots on the owner's red line (same y).
-export const ASIA_FB11_MOVED = Object.freeze({ 'asia-n3-tree-44':Object.freeze({x:2311,y:954}), 'asia-n3-tree-8':Object.freeze({x:2715,y:1063}) });
+// The left pine stands where the road is narrowest: its blocking oval (`block`) is small and sits behind the trunk, off the road - at the trunk itself it shuts the way (keys and click routes, checked in the game).
+export const ASIA_FB11_MOVED = Object.freeze({ 'asia-n3-tree-44':Object.freeze({x:2311,y:954,block:Object.freeze({x:2300,y:945,rx:9,ry:7})}), 'asia-n3-tree-8':Object.freeze({x:2715,y:1063}) });
