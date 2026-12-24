@@ -49,3 +49,7 @@ test('PF6/G6 an idle reaper never sets off for a point outside his home radius',
     assert.ok(far<=HOME_RADIUS,`Kan set off for a point ${Math.round(far)} from his post`);
   }finally{Math.random=real;}
 });
+test('PF6 the tea room buttons that are plain Thai text are not looked up as i18n keys', async()=>{
+  const {readFileSync}=await import('node:fs');
+  assert.match(readFileSync(new URL('../src/ui.js',import.meta.url),'utf8'),/label\.includes\('\.'\) \? t\(label\) : label/);
+});
