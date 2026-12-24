@@ -59,7 +59,7 @@ import { routeBossCave, routeCaptainCave, captainCaveForZone, routeChallengeCamp
 import {initializeZoneTravel,openDungeonRoutes,beginDungeon,dungeonStatus,nextDungeonEncounter,resolveDungeonEncounter,leaveDungeon,restartDungeonAtMouth,activateHarbour,harbourDestinations,canTravelZone,finishZoneArrival,dungeonPatrols} from './zone-travel.js';
 import {foeFit} from './foe-turn-fit.js';
 import {ensureTurnQueue,activeCombatUnit,completeCombatTurn,combatTimeline,foeTurnsOf,foeHitScale,makeFoeBurn,burnTickDamage} from './battle-turns.js';
-import { CREW_HOME_STATION } from './crew-presence.js';
+import { CREW_HOME_STATION, HOME_RADIUS } from './crew-presence.js';
 import {townFor,prepareTown,recoverFeet} from './route-blockout/town-floor.js';
 import {stationPlan} from './route-blockout/town-bases.js';
 import { TOWN_CREW, TOWN_CREW_STAGE, TOWN_GUARD_POST, TOWN_SPOTS, TOWN_RIVER_Y, TOWN_SHORE_SPANS, setTownSlotOpen, townPaintFloorAt, townLayoutZone } from './town-layout.js?v=k1d';
@@ -2765,7 +2765,10 @@ const API = {
         const stage = isTownZone(this.zone) ? TOWN_CREW_STAGE[c.k] : null;
         if (stage && !onDuty) { tx = clamp(tx, stage[0], stage[2]); ty = clamp(ty, stage[1], stage[3]); }
         // จุดหมายต้องเป็นจุดที่ "เห็นตัว" ด้วย ไม่ใช่แค่เดินได้ — ไม่งั้นเดินเล่นไปหลังอาคารแล้วหายไปเฉย ๆ
-        const ok = canWalk(tx, ty) && seen(tx, ty) ? [tx, ty] : nearestWalk(tx, ty, seen);
+        let ok = canWalk(tx, ty) && seen(tx, ty) ? [tx, ty] : nearestWalk(tx, ty, seen);
+        // G6: snapping a pick that is off the floor to the nearest floor can push it past the home radius (Taan 194, Kan 181).
+        // The reaper then counts as "returning" and his room stands empty. Stay where he is and pick again after the pause.
+        if (ok && !far && Math.hypot(ok[0] - hx, ok[1] - hy) > HOME_RADIUS) ok = null;
         if (ok) {
           c.path = findPath(c.x, c.y, ok[0], ok[1]);
           // เซฟเก่าอาจจำตัวไว้ในช่องเปิดเล็กใต้ฐานอาคาร: canWalk=true แต่ช่องนั้น
