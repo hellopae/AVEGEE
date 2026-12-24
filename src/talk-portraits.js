@@ -67,7 +67,7 @@ const SOUL_FACE_RIGHT = new Set([
   'spirit-officer-cyberhell-v3', 'spirit-boy-cyberhell-v2', 'spirit-girl-cyberhell-v2',
   'spirit-business-cyberhell-v2', 'spirit-elder-woman-cyberhell-v2', 'soul-sita-th',
   'soul-bandit-chief-asia', 'soul-cupdealer-asia', 'soul-deserter-asia',
-  'soul-guanyin-father-asia', 'soul-orochi-man-asia', 'soul-carer-daughter-west',
+  'soul-guanyin-father-asia', 'soul-orochi-man-asia', 'soul-granary-sister-asia', 'soul-carer-daughter-west',
   'soul-false-judge-west', 'soul-gate-sentry-west', 'soul-loki-priest-west',
   'soul-prophecy-client-west', 'soul-redhood-west', 'soul-soup-cook-west',
   'soul-witch-bread-west', 'soul-younger-brother-west', 'soul-aiscam-cyber',
