@@ -10,9 +10,9 @@ const { createGame } = await import('../src/game.js');
 const { storyOf } = await import('../src/story.js');
 const { storySteps, noticeLines } = await import('../src/talk-script.js');
 const { NOTICES } = await import('../src/z1-events.js');
-const { STAGE_ACTORS, STAGE_SCENES, NO_STAGE_ART, sceneRule, stageCast, figureFor, partnerOf, openStage, talkStage, closeStage, stagePlaces } = await import('../src/talk-stage.js');
+const { STAGE_ACTORS, STAGE_SCENES, NO_STAGE_ART, sceneRule, stageCast, figureFor, partnerOf, openStage, talkStage, closeStage, stagePlaces, closePair, whoLooksWhere } = await import('../src/talk-stage.js');
 const { layoutTownStage, townStage } = await import('../src/talk-stage-town.js');
-const { cloudPose, CLOUD, figureUrl, roadPeople, stageAim } = await import('../src/talk-stage-view.js');
+const { cloudPose, CLOUD, figureUrl, roadPeople, roadHeroLook, stageAim, courtPlaces, COURT_SPOTS } = await import('../src/talk-stage-view.js');
 const { daisFloorAt } = await import('../src/town-dais-geometry.js');
 const { TOWN_DAIS } = await import('../src/town-layout.js?v=k1d');
 
@@ -160,4 +160,69 @@ test('FB9-T4: the group steps up once - positions are measured with the easing o
   assert.match(raise, /Math\.abs\(lift - lifted\) > 3/);
   assert.match(css, /\.tk-people\.tk-still[^{]*\{ transition: none !important; \}/);
   assert.match(css, /trial-talking \.cam-world > \.scene-atmosphere:not\(\.scene-atmosphere-ground\)[^{]*\{ opacity: \.25; \}/);
+});
+
+// ---------------------------------------------------------------- FB10 (owner 24 Dec)
+test('FB10 court talk: the owner\'s own spots and sizes in Zone 2, and on the floor of every court', async () => {
+  const { floorLine } = await import('../src/battle-floor.js');
+  // read off the owner's drawing: middle x, feet y, height - all as fractions of the picture
+  const drawn = { yama:[.498, .391, .084], nira:[.571, .429, .105], 'boon-asia':[.406, .498, .109], spirit:[.535, .696, .119] }, tall = { yama:.8, spirit:.95, nira:.95, 'boon-asia':1 };
+  const W = 1382, H = 845, asia = courtPlaces({ width:W, height:H, line:H * .37 });
+  for (const [id, [x, y, h]] of Object.entries(drawn)) {
+    const p = asia.spot(id);
+    assert.ok(Math.abs(p.x / W - x) < .015, `${id} x ${p.x / W}`); assert.ok(Math.abs(p.y / H - y) < .01, `${id} y ${p.y / H}`);
+    assert.ok(Math.abs(p.unit * tall[id] / H - h) < .012, `${id} height ${p.unit * tall[id] / H}`);
+  }
+  for (const url of ['img/map-zone1/arena-v1.webp', ...ZONES.slice(1).map(z => `img/theme-v4/arena-${z}.webp`)]) for (const [w, h] of [[1382, 845], [1720, 960], [1230, 670], [380, 800]]) {
+    const line = floorLine(url, w, h), low = h * .76, plan = courtPlaces({ width:w, height:h, line, low });
+    for (const id of ['yama', 'nira', 'kan-th', 'spirit', 'dam-th', 'guard-th']) {
+      const p = plan.spot(id);
+      assert.ok(p.y >= Math.min(line, low) - .5 && p.y <= low + .5, `${url} ${w}x${h} ${id} ${p.y}`);
+      assert.ok(p.x > 0 && p.x < w, `${id} ${p.x}`);
+    }
+  }
+  assert.ok(COURT_SPOTS.spirit[1] > COURT_SPOTS.nira[1]);
+});
+
+test('FB10: people who talk face each other - all look at the speaker, the answer goes to whoever spoke before', () => {
+  const people = [{ id:'yama', x:0 }, { id:'boon-asia', x:25 }, { id:'soul', x:56 }, { id:'nira', x:84 }];
+  const look = (speaker, listener) => Object.fromEntries(whoLooksWhere(people, { speaker, listener }));
+  assert.deepEqual(look('', ''), { yama:'R', 'boon-asia':'R', soul:'L', nira:'L' }, 'the bowl of soup: the two of them face each other');
+  assert.deepEqual(look('soul', 'nira'), { yama:'R', 'boon-asia':'R', soul:'R', nira:'L' });
+  assert.deepEqual(look('nira', ''), { yama:'R', 'boon-asia':'R', soul:'R', nira:'L' });
+  assert.deepEqual(look('yama', 'boon-asia'), { yama:'R', 'boon-asia':'L', soul:'L', nira:'L' });
+  const handle = openStage({ sceneId:'x', where:'map', lines:[] });
+  handle.speak('soul').speak('').speak('yama'); assert.equal(handle.stage.speaker, 'yama');
+  handle.speak('nira'); assert.equal(handle.stage.listener, 'yama');
+  handle.close();
+});
+
+test('FB10: a relative stands beside the soul in every zone, between Yama and them, on the floor', () => {
+  assert.deepEqual(closePair(['boon-asia', 'soul', 'nira']), { soul:'soul', mate:'boon-asia' });
+  assert.equal(closePair(['nira', 'soul']), null);
+  assert.equal(closePair(['tanthasura', 'yomathat']), null);
+  for (const zone of ZONES) for (const key of ['taan', 'plerng', 'kan', 'boon', 'dam', 'guard']) {
+    const g = createGame(); g.zone = zone;
+    const { hero, people } = layoutTownStage(g, { place:'dais', absent:[], ids:[`${key}-${zone}`, 'soul'], soulArt:'img/soul-deva-v2.webp' }, () => true);
+    const mate = people.find(p => p.id !== 'soul' && p.id !== 'nira'), soul = people.find(p => p.id === 'soul');
+    assert.ok(hero.x < mate.x && mate.x < soul.x && soul.x - mate.x < 45, `${zone} ${key}`);
+    assert.ok(mate.y > soul.y && daisFloorAt(mate.x, mate.y, zone, TOWN_DAIS), `${zone} ${key}`);
+  }
+});
+
+test('FB10: which way each officer is drawn is the same answer as the battle table', async () => {
+  const { TEAM_DRAWN_FACING_RIGHT } = await import('../src/battle-facing.js');
+  for (const key of ['taan', 'plerng', 'kan', 'boon', 'dam']) for (const zone of ZONES)
+    assert.equal(figureFor(`${key}-${zone}`, { zone:'th' }).face, TEAM_DRAWN_FACING_RIGHT.has(`crew-${key}-${zone}`) ? 'R' : 'L', `${key} ${zone}`);
+  for (const zone of ZONES) { assert.equal(figureFor(`guard-${zone}`).face, 'R'); assert.equal(figureFor('nira', { zone }).face, 'L'); }
+});
+
+test('FB10 road: the added people and Yama look at the speaker', () => {
+  const stage = { ids:['kan-th', 'cerberus'], speaker:'cerberus', listener:'' };
+  const people = roadPeople(stage, id => figureFor(id, { zone:'th' }));
+  assert.equal(roadHeroLook(stage, people), Math.sign(people[1].dx));
+  assert.equal(people[0].face, people[1].dx < people[0].dx ? 'L' : 'R');
+  assert.equal(roadHeroLook({ speaker:'nira' }, [], { nira:-3 }), -1);
+  assert.equal(roadHeroLook({ speaker:'yama', listener:'nira' }, [], { nira:2 }), 1);
+  assert.equal(roadHeroLook({ speaker:'' }, [], {}), 0);
 });

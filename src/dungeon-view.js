@@ -29,7 +29,7 @@ import { CHASE, newChase, stepChase, chaseAlerted, chaseInReach } from './dungeo
 import {teamHudHtml,travelHeroHtml} from './team-hud.js';
 import {t} from './i18n.js';
 import { talkStage, figureFor } from './talk-stage.js';   // FB9-T4: whoever talks over the road stands on it
-import { drawFigure, roadPeople } from './talk-stage-view.js';
+import { drawFigure, roadPeople, roadHeroLook } from './talk-stage-view.js';
 import {gpuLossEpoch} from './gpu-budget.js';
 
 // M2 R1: trails, checkpoint vertices, pads and boss caves are rows of ROUTE_GEOMETRY (route-geometry.js); a route whose row is
@@ -694,10 +694,13 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     if(challengeStandeeShown()&&(camp||!BREACH_ART.caveInterior[g.zone])){actors.push({p:camp?.position||captainCave?.position||dungeonGuideAnchor(g),kind:'challenge'});}
     if(merchantShown())actors.push({p:merchantSpot,kind:'merchant'});
     if(bossGuideFollowing(g))actors.push({p:guidePosition,kind:'guide',following:true});
+    let heroLook=0;   // FB10: while somebody talks he looks at them
     const staged=talkStage('road');   // FB9-T4: display only - the speakers the road does not already draw, beside Yama
     if(staged){
       const already=id=>id==='nira'||(id==='yomathat'&&(bossGuideWaiting(g)||bossGuideFollowing(g)))||(challengeStandeeShown()&&['tanthasura','akura','valdric','trojan'].includes(id))||(id==='merchant'&&merchantShown())||(id==='boatman'&&!!boatman);
-      for(const person of roadPeople(staged,id=>figureFor(id,{zone:g.zone,soulArt:staged.soulArt}),already))actors.push({p:[hero[0],hero[1]+person.dy*.001],kind:'talk',person,speaking:staged.speaker===person.id,veiled:person.id==='phantom404'&&!!staged.veiled});
+      const added=roadPeople(staged,id=>figureFor(id,{zone:g.zone,soulArt:staged.soulArt}),already);
+      heroLook=roadHeroLook(staged,added,{nira:nira[0]-hero[0],...(guidePosition&&{yomathat:guidePosition[0]-hero[0]})});
+      for(const person of added)actors.push({p:[hero[0],hero[1]+person.dy*.001],kind:'talk',person,speaking:staged.speaker===person.id,veiled:person.id==='phantom404'&&!!staged.veiled});
     }
     const animationTime=reduced.matches?0:t;
     light?.begin(cam,viewport,hero,actors.filter(a=>a.kind!=='talk'),animationTime);
@@ -752,8 +755,8 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
         ctx.drawImage(sit,p[0]-sitW/2,p[1]-sitH,sitW,sitH);return;
       }
       if(a.kind==='nira') {if(niraMotion.moving&&!reduced.matches&&drawCrewWalk(ctx,'crew-nira',p[0],p[1],h,niraMotion.distance,niraMotion.face,niraMotion.direction))return;drawStandee(ctx,'crew-nira',p[0],p[1],h,animationTime,'📋',niraMotion.face,false,g.zone);return;}
-      if(!reduced.matches&&drawHeroWalk(ctx,p[0],p[1],h,moving?walkDistance:0,face,direction,moving,enhanced?t:undefined,!a.overlay))return;
-      drawStandee(ctx,'hero-yama',p[0],p[1],h,animationTime,'👑',face,false,g.zone,!a.overlay);
+      if(!reduced.matches&&drawHeroWalk(ctx,p[0],p[1],h,moving?walkDistance:0,heroLook||face,heroLook?(heroLook<0?'left':'right'):direction,moving,enhanced?t:undefined,!a.overlay))return;
+      drawStandee(ctx,'hero-yama',p[0],p[1],h,animationTime,'👑',heroLook||face,false,g.zone,!a.overlay);
     };
     const paintDepthItem=(ctx,a)=>{
       if(!a.overlay)return paintActor(ctx,a);

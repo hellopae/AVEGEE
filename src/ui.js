@@ -3596,7 +3596,7 @@ function openTrial(initialError = '', archivedFile = null) {
     trialCameraAttach();
     mountCourtLight(dlg.querySelector('.trial-comment8'), s, { rectOf:camera.rectOf, spriteRect:spriteRectSync, warm:warmSpriteBox,
       talk:() => talkStage('court'), held:() => testimonyDue || fearBusy });   // BL2: ?courtlight=0 = off
-    if (testimony) { dlg.append(testimony.wrap); dlg.querySelector('.trial-hud')?.setAttribute('inert', ''); }   // a repaint under the talk scene keeps it
+    if (testimony) { dlg.append(testimony.wrap); dlg.querySelector('.trial-hud')?.setAttribute('inert', ''); testimony.view?.restage?.(); }   // a repaint under the talk scene keeps it
     // ---- ผูกปุ่ม ----
     dlg.querySelectorAll('[data-court-panel]').forEach(button=>button.onclick=()=>{courtPanel=courtPanel===button.dataset.courtPanel?null:button.dataset.courtPanel;camera.cue('idle');paint();});   // M1: picking a menu goes back to the wide shot
     dlg.querySelectorAll('.court-options').forEach(pane=>pane.querySelectorAll('.orb-choice').forEach((button,i)=>button.style.setProperty('--choice-index',i)));
@@ -9686,7 +9686,7 @@ function renderStoryTalk(root, lines, { actions = [], extraHtml = '', onEnd = ()
   };
   host.addEventListener('close', gone);
   paint();
-  return { drop };
+  return { drop, restage:() => { if (box) stage.mountPicture(); } };   // the picture behind was rebuilt under the talk
 }
 /** FB8-T2: a window that is really a conversation (pier, quest, guide ...): its rows go through the same converter, its buttons act on the last line. */
 function talkWindow(rows, { title = '', actions = [], extraHtml = '', soul = '', cls = '' } = {}) {

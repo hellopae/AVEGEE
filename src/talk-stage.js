@@ -95,9 +95,10 @@ export const sceneRule = id => STAGE_SCENES[id] || {};
 
 const LETTER = /^(?:จดหมาย|Letter)/;
 
-/** Facing of a standing drawing as the file is drawn (viewer's side): officers face right except Nira. */
-function faceOf(spec) {
-  if (spec.crew) return spec.crew === 'nira' ? 'L' : 'R';
+/** Facing of a standing drawing as the file is drawn (viewer's side). Officers: the guards and Zone 3's crew are drawn facing right, everybody else left
+ *  (the same split as battle-facing.js TEAM_DRAWN_FACING_RIGHT; looked at one by one, FB10). */
+function faceOf(spec, zone) {
+  if (spec.crew) return spec.crew === 'guard' || spec.crew !== 'nira' && zone === 'west' ? 'R' : 'L';
   return spec.face || FIGURE_FACE[spec.url] || soulTalkPortrait(spec.url).face;
 }
 
@@ -106,7 +107,7 @@ export function figureFor(id, { zone = 'th', soulArt = '' } = {}) {
   let spec = STAGE_ACTORS[id];
   if ((id === 'soul' || id === 'worker' || id === 'spirit') && soulArt) spec = figure(soulArt, .95);
   if (!spec) return null;
-  if (spec.crew) return { ...spec, id, zone:spec.zone || zone, face:faceOf(spec) };
+  if (spec.crew) return { ...spec, id, zone:spec.zone || zone, face:faceOf(spec, spec.zone || zone) };
   return { ...spec, id, face:faceOf(spec) };
 }
 
@@ -146,10 +147,14 @@ let active = null;
 /** spec = { sceneId, where:'map'|'road'|'arena'|'court', zone, lines, partner, soulArt, alive:() => bool } -> handle */
 export function openStage(spec) {
   const cast = stageCast(spec);
-  const mine = { ...spec, ...cast, speaker:'', frame:null, openedAt:Date.now(), disguise:sceneRule(spec.sceneId).disguise || null };
+  const mine = { ...spec, ...cast, speaker:'', listener:'', frame:null, openedAt:Date.now(), disguise:sceneRule(spec.sceneId).disguise || null };
   active = mine;
   return {
-    speak(actor, reveal) { mine.speaker = mine.disguise?.[actor] || actor || ''; mine.reveal = !!reveal; mine.onSpeak?.(mine.speaker); return this; },   // reveal = this line tells an opened fact (BL2)
+    speak(actor, reveal) {
+      const next = mine.disguise?.[actor] || actor || '';
+      if (next && mine.speaker && next !== mine.speaker) mine.listener = mine.speaker;   // an answer goes to whoever spoke before
+      mine.speaker = next; mine.reveal = !!reveal; mine.onSpeak?.(mine.speaker); return this;   // reveal = this line tells an opened fact (BL2)
+    },
     close() { if (active === mine) active = null; },
     get stage() { return mine; },
   };
@@ -162,12 +167,47 @@ export function talkStage(where = '') {
 }
 export const closeStage = () => { active = null; };
 
+// ---------------------------------------------------------------- FB10: who stands close to whom, and who looks at whom
+const CREW_MATE = /^(?:taan|plerng|kan|boon|dam|guard)(?:-|$)/;
+/** The soul a scene is about -> the one of the scene who belongs at their side when it is not a crew member. */
+const CLOSE = Object.freeze({ 'ape-elder':'wukong', wanthong:'khunphaen' });   // Hanuman beside Sita would cover Yama: he keeps the other side and they turn to each other
+/** Two people of a scene who belong together (a relative handing over a bowl of soup must not stand across the dais): { soul, mate } or null. */
+export function closePair(ids) {
+  for (const soul of ['soul', 'spirit', 'satori-father', ...Object.keys(CLOSE)]) {
+    if (!ids.includes(soul)) continue;
+    const mate = CLOSE[soul] ? ids.find(id => id === CLOSE[soul]) : ids.find(id => CREW_MATE.test(id));
+    if (mate) return { soul, mate };
+  }
+  return null;
+}
+/**
+ * Who looks which way (owner 24 Dec: people who talk face each other). people = [{ id, x }] with Yama among them.
+ * Everybody looks at the one who speaks; the speaker looks at whoever spoke before, else at the one the scene is about. -> Map id -> 'L' | 'R'
+ */
+export function whoLooksWhere(people, { speaker = '', listener = '' } = {}) {
+  const find = id => id && people.find(p => p.id === id), ids = people.map(p => p.id);
+  const yama = find('yama'), pair = closePair(ids);
+  const focus = find(pair?.soul) || find('soul') || find('spirit') || people.find(p => p.id !== 'yama' && p.id !== 'nira') || find('nira');
+  const other = find(pair?.mate) || yama, talker = find(speaker);
+  const target = p => {
+    if (talker && p !== talker) return talker;
+    if (talker && find(listener) && find(listener) !== p) return find(listener);
+    return p === focus ? other : p.id === 'nira' && talker ? yama || focus : focus;
+  };
+  return new Map(people.map(p => {
+    const t = target(p);
+    return [p.id, t && t.x < p.x ? 'L' : t && t.x > p.x ? 'R' : p.face || 'R'];
+  }));
+}
+
 // ---------------------------------------------------------------- where they stand on a map
 /** Offsets from Yama's feet (map units), filled in order of first words: a shallow arc on the carpet in front of him, then the sides. */
 export const STAGE_SLOTS = Object.freeze([[50, 6], [-50, 4], [24, 15], [-26, 15], [-74, -4], [70, -10], [-48, -12], [0, 20]]);
 export const DAIS_HERO = Object.freeze({ x:1840, y:967 });   // on the carpet in front of the throne (floor of all four dais drawings)
 export const DAIS_NIRA = Object.freeze({ x:1924, y:961 });
 const CLOUD_SLOT = Object.freeze([60, 16]);
+/** closePair(): the soul on Yama's right, the relative between the two and half a step nearer to us (the owner's own drawing). */
+const PAIR_SLOTS = Object.freeze({ soul:[57, 3], mate:[25, 17], big:[31, 18] });   // big = a guard or Wukong: clear of Yama
 
 /**
  * ids = who stands (Nira may be among them) · hero = Yama's feet · nira = Nira's own post there · canStand(x, y) = walkable floor
@@ -186,10 +226,15 @@ export function stagePlaces({ ids, hero, nira = null, canStand = () => true, wid
   };
   const niraSpot = ids.includes('nira') ? (nira || { x:hero.x - 90, y:hero.y - 8 }) : null;   // off the dais: clear of the slot on his left
   if (niraSpot) taken.push(niraSpot);
-  const slots = [...STAGE_SLOTS];
+  const pair = closePair(ids), slots = STAGE_SLOTS.filter(s => !pair || s[0] !== 50 && s[0] !== 24), paired = new Map();
+  if (pair) for (const who of ['soul', 'mate']) {
+    const [dx, dy] = PAIR_SLOTS[who === 'mate' && STAGE_ACTORS[pair.mate]?.unit > 1.1 ? 'big' : who], spot = settle(hero.x + dx, hero.y + dy);
+    paired.set(pair[who], spot); taken.push(spot);
+  }
   return ids.map(id => {
     let at;
     if (id === 'nira') at = niraSpot;
+    else if (paired.has(id)) at = paired.get(id);
     else {
       const [dx, dy] = id === 'guanyin' ? CLOUD_SLOT : (id === 'guanyin-father' ? STAGE_SLOTS[1] : slots.shift() || [0, 48]);
       if (id === 'guanyin-father') slots.splice(slots.findIndex(s => s === STAGE_SLOTS[1]), 1);

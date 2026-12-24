@@ -141,7 +141,7 @@ body.phantom-veiled img:is([src*="boss-phantom404"], [src*="phantom404-entry"], 
 .tk-standee { position: absolute; width: 0; height: 0; }
 .tk-standee::before { content: ''; position: absolute; width: var(--tk-shadow, 60px); height: calc(var(--tk-shadow, 60px) * .28); left: calc(var(--tk-shadow, 60px) * -.5);
   top: calc(var(--tk-shadow, 60px) * -.16); border-radius: 50%; background: rgba(10, 6, 14, .34); }
-.tk-standee img { position: absolute; max-width: none; animation: tk-breathe 4.4s ease-in-out infinite; }
+.tk-standee img { position: absolute; max-width: none; transform: scaleX(var(--tk-face, 1)); animation: tk-breathe 4.4s ease-in-out infinite; }
 .tk-standee[data-speaking] img, [data-stage-speaking] { filter: brightness(1.18); }
 @keyframes tk-breathe { 50% { translate: 0 -1.5px; } }
 @media (prefers-reduced-motion: reduce) { .tk-standee img { animation: none; } }
@@ -150,7 +150,11 @@ dialog.trial-talking .tk-lift :is(.fig.you, .fig.foe, .battle-squad), #dlg:has(>
 /* measuring: nothing eases while the lift is worked out (talk-stage-view.js) */
 .tk-people.tk-still, dialog.trial-talking .tk-still :is(.fig.you, .fig.foe, .battle-squad), #dlg:has(> .story-battle-overlay.story-talk) .tk-still :is(.fig.you, .fig.foe, .battle-squad) { transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .tk-people, .tk-lift :is(.fig.you, .fig.foe, .battle-squad) { transition: none !important; } }
-/* the interrogation court stays behind its own talk: Yama and the soul do not move, only the desk's buttons and papers step aside */
+/* FB10 (owner's drawing, 24 Dec): in the court's talk Yama and the soul stand small in the middle of the picture (talk-stage-view.js COURT_SPOTS), facing whoever talks */
+dialog.trial-talking .tk-court .fig { translate: var(--tk-x, 0) var(--tk-y, 0) !important; animation: none !important; transition: none !important; }
+dialog.trial-talking .tk-court .fig > img:not(.fx) { height: var(--tk-h) !important; width: auto !important; max-width: none !important; max-height: none !important; scale: var(--tk-face, 1) 1 !important; image-rendering: auto; }
+.trial-talk .tk-standee img { image-rendering: auto; }   /* drawn well below their own size: hard pixels would break up */
+/* the interrogation court stays behind its own talk: only the desk's buttons and papers step aside */
 dialog.trial-talking .trial-hud > :not(.cam-world) { visibility: hidden; }
 dialog.trial-talking .cam-world .fig :is(.nm, .plate, .target-arrow), #dlg:has(> .story-battle-overlay.story-talk) .cam-world .fig :is(.nm, .plate, .target-arrow) { visibility: hidden; }   /* the talk box names the speaker */
 /* cloud shadows drift over the court's own figures but not over the people the talk adds: a full shadow left the soul who speaks darker than a silent Nira */

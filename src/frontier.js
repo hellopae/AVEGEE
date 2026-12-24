@@ -1,6 +1,6 @@
 import {revisedImageUrl} from './asset-preload.js';
 import { talkStage, figureFor } from './talk-stage.js';   // FB9-T4: whoever talks over the gate court stands in it
-import { drawFigure, roadPeople } from './talk-stage-view.js';
+import { drawFigure, roadPeople, roadHeroLook } from './talk-stage-view.js';
 const CHALLENGE_TALKER = Object.freeze({ th:'tanthasura', asia:'akura', west:'valdric', cyberhell:'trojan' });
 import {syncFrontierLayers,frontierSpriteBounds} from './frontier-layers.js';
 import {characterScale} from './character-scale.js';
@@ -600,10 +600,11 @@ export function makeFrontierWalk(cv, g, opts) {
     if(challengeBoss&&!releasedBoss)actor(challengeBoss.x,challengeBoss.y,U*BOSS_H,ctx=>{
       drawStandee(ctx,g.zone==='th'?'boss-frontier-th':'boss-frontier',px(challengeBoss.x),py(challengeBoss.y),U*BOSS_H,t,'👹');
     });
+    let heroLook=0;   // FB10: while somebody talks he looks at them
     const paintHero=(ctx,shadow=true)=>{
       const moving = simClock - movedSim < WALK_GRACE_MS;
-      if (!drawHeroWalk(ctx, px(P.x), py(P.y), U * HERO_H, moving ? walkDrawDistance(walkDistance, U * HERO_H) : 0, P.face, direction, undefined, view?t:undefined, shadow))
-        drawStandee(ctx, 'hero-yama', px(P.x), py(P.y), U * HERO_H, t, '👑', P.face, moving, null, shadow);
+      if (!drawHeroWalk(ctx, px(P.x), py(P.y), U * HERO_H, moving ? walkDrawDistance(walkDistance, U * HERO_H) : 0, heroLook||P.face, heroLook?(heroLook<0?'left':'right'):direction, undefined, view?t:undefined, shadow))
+        drawStandee(ctx, 'hero-yama', px(P.x), py(P.y), U * HERO_H, t, '👑', heroLook||P.face, moving, null, shadow);
     };
     actor(P.x,P.y,U*HERO_H,paintHero);
     const keeper=courtKeeper(g);
@@ -611,7 +612,9 @@ export function makeFrontierWalk(cv, g, opts) {
     if(staged){
       const unitPx=U*ADULT_H;
       const already=id=>id==='nira'||(keeper&&id.startsWith('guard'))||(challengeBoss&&!releasedBoss&&id===CHALLENGE_TALKER[g.zone])||((guideBoss||releasedBoss)&&id==='yomathat');
-      for(const p of roadPeople(staged,id=>figureFor(id,{zone:g.zone,soulArt:staged.soulArt}),already)){
+      const added=roadPeople(staged,id=>figureFor(id,{zone:g.zone,soulArt:staged.soulArt}),already);
+      heroLook=roadHeroLook(staged,added,{nira:NIRA[0]-P.x,...(keeper&&{[`guard-${g.zone}`]:GUARD[0]-P.x}),...(guideBoss&&{yomathat:guideBoss.x-P.x}),...(challengeBoss&&{[CHALLENGE_TALKER[g.zone]]:challengeBoss.x-P.x})});
+      for(const p of added){
         const x=P.x+p.dx*unitPx/box.w, y=P.y+p.dy*unitPx/box.h;
         actor(x,y,unitPx*p.fig.unit,ctx=>drawFigure(ctx,p.fig,px(x),py(y),unitPx*.95,{t,speaking:staged.speaker===p.id,face:p.face,breathe:!reduced,
           veiled:p.id==='phantom404'&&!!staged.veiled}));

@@ -1,6 +1,6 @@
 // talk-stage-town.js — FB9-T4: the talk scene on the town map. Display only: nobody's real position, job, queue or save is touched; scene.js simply
 // does not draw the ordinary body of somebody who is standing in the scene, and draws this one instead.
-import { talkStage, figureFor, stagePlaces, DAIS_HERO, DAIS_NIRA } from './talk-stage.js';
+import { talkStage, figureFor, stagePlaces, whoLooksWhere, DAIS_HERO, DAIS_NIRA } from './talk-stage.js';
 import { drawFigure, cloudPose, CLOUD, figureUrl } from './talk-stage-view.js';
 import { artUrl, drawHeroWalk, drawStandee } from './art.js';
 import { drawAnimatedSprite } from './combat-sprites.js?v=night-v1';
@@ -61,8 +61,8 @@ export function townStage(g, canWalk) {
 export function drawStagePeople(on, { g, ctx, t, at, depth, shade, spot_, overlay, HERO_H, CREW_H, reduced, mapName }) {
   const { stage, hero, people } = on;
   const unit = CREW_H * .95, time = reduced ? 0 : t;
-  const speaker = people.find(p => p.id === stage.speaker);
-  const heroLooks = speaker && speaker.x < hero.x ? -1 : 1;
+  const looks = whoLooksWhere([{ id:'yama', x:hero.x }, ...people], stage);   // FB10: people who talk face each other
+  const heroLooks = looks.get('yama') === 'L' ? -1 : 1;
   const lit = (c, draw) => { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= .2; draw(); c.restore(); };
   const yamaTalks = stage.speaker === 'yama';
   spot_(hero.x, hero.y, HERO_H);
@@ -76,26 +76,26 @@ export function drawStagePeople(on, { g, ctx, t, at, depth, shade, spot_, overla
   }));
   let minY = hero.y - HERO_H, minX = hero.x - HERO_H * .6, maxX = hero.x + HERO_H * .6, maxY = hero.y + 8;
   for (const p of people) {
-    const talking = p.id === stage.speaker;
+    const talking = p.id === stage.speaker, face = looks.get(p.id);
     const tall = p.fig.unit * unit * (p.fig.cloud ? 1.4 : 1), half = tall * (p.fig.wide ? .75 : .4);
     minY = Math.min(minY, p.y - tall); maxY = Math.max(maxY, p.y + 12); minX = Math.min(minX, p.x - half); maxX = Math.max(maxX, p.x + half);
     spot_(p.x, p.y, p.fig.unit * unit);
     at(depth(p.x, p.y), () => {
       if (p.fig.cloud) {
         const pose = cloudPose({ t, age:Date.now() - stage.openedAt, heroPx:HERO_H, screenScale:stage.screenScale || 2, reduced });
-        const drawn = drawFigure(ctx, p.fig, p.x, p.y, unit, { t:time, speaking:talking, face:p.face, lift:pose.lift, alpha:pose.alpha, breathe:false });
-        lastCloud = drawn ? { person:p, unit, heroPx:HERO_H, stage, since:0 } : null;
+        const drawn = drawFigure(ctx, p.fig, p.x, p.y, unit, { t:time, speaking:talking, face, lift:pose.lift, alpha:pose.alpha, breathe:false });
+        lastCloud = drawn ? { person:{ ...p, face }, unit, heroPx:HERO_H, stage, since:0 } : null;
         return;
       }
       shade(p.x, p.y, p.fig.unit * unit, c => {
         if (p.id === 'nira') {
-          const h = CREW_H * .95, look = p.face === 'R' ? -1 : 1;
+          const h = CREW_H * .95, look = face === 'R' ? -1 : 1;
           if (drawAnimatedSprite(c, 'nira:' + g.zone, 'idle', p.x, p.y, h, time, look)) {
             if (talking) lit(c, () => drawAnimatedSprite(c, 'nira:' + g.zone, 'idle', p.x, p.y, h, time, look));
             return;
           }
         }
-        drawFigure(c, p.fig, p.x, p.y, unit, { t:time, speaking:talking, face:p.face, breathe:!reduced,
+        drawFigure(c, p.fig, p.x, p.y, unit, { t:time, speaking:talking, face, breathe:!reduced,
           veiled:p.id === 'phantom404' && !!stage.veiled });
       });
     });

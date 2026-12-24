@@ -5,6 +5,7 @@ import { artUrl } from './art.js';
 import { revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
 import { LossWeakMap } from './gpu-budget.js';
 import { floorLine } from './battle-floor.js';
+import { whoLooksWhere } from './talk-stage.js';
 
 export const figureUrl = fig => fig.crew ? artUrl(`crew-${fig.crew}`, 'png', fig.zone) : fig.url;
 
@@ -140,6 +141,7 @@ export function offsetIn(element, root) {
   return { x, y, width:element.offsetWidth, height:element.offsetHeight };
 }
 
+const isMirrored = img => { const css = getComputedStyle(img); return String(css.scale || '').startsWith('-') !== String(css.transform || '').startsWith('matrix(-'); };
 /** The visible part of an <img> already on screen, in viewport pixels (object-fit counted). */
 export function shownRect(img) {
   const r = img?.getBoundingClientRect();
@@ -148,18 +150,39 @@ export function shownRect(img) {
   const w = contain ? img.naturalWidth * k : r.width, h = contain ? img.naturalHeight * k : r.height;
   const x = r.left + (r.width - w) / 2, y = r.bottom - h - (contain ? (r.height - h) / 2 : 0);
   let box; try { box = visibleBox(img); } catch { box = { x0:0, y0:0, x1:1, y1:1 }; }
+  if (isMirrored(img)) box = { ...box, x0:1 - box.x1, x1:1 - box.x0 };
   return { left:x + box.x0 * w, right:x + box.x1 * w, top:y + box.y0 * h, bottom:y + box.y1 * h };
 }
 
 /**
- * The interrogation court / the battle stage under a talk scene: whoever is already in the picture stays exactly where he is;
+ * FB10: the owner's own drawing of the court talk (24 Dec), in heights of a grown officer from the middle of the picture, and the floor line as a
+ * fraction of the picture height (Zone 2's court, whose floor begins at .37). Yama at the foot of the throne steps, Nira beside him, whoever helps on his
+ * left, the soul in front of them below. The rest is for scenes with more people.
+ */
+export const COURT_SPOTS = Object.freeze({ yama:[0, .391], nira:[1.28, .429], spirit:[.65, .696], others:[[-1.61, .498], [2.35, .5], [-2.7, .44], [3.4, .44], [-1.2, .66]] });
+const COURT_FLOOR = .37, COURT_LOW = .70, COURT_UNIT = .105;
+/** -> { unit, spot(id) -> { x, y, unit } } in picture pixels. line = where this picture's floor begins (px), low = the lowest line feet may stand on (px). */
+export function courtPlaces({ width, height, line = height * COURT_FLOOR, low = height * COURT_LOW }) {
+  const bottom = Math.min(height * COURT_LOW, low), top = Math.min(line, bottom), k = Math.min(1, (bottom - top) / height / (.696 - COURT_FLOOR));
+  const unit = Math.min(height * COURT_UNIT, width / 7.5), others = [...COURT_SPOTS.others];
+  return { unit, spot(id) {
+    const [dx, y0] = COURT_SPOTS[id] || others.shift() || [-3.6, .6];
+    const near = .98 + (y0 - .391) * .6 , half = unit * .5;      // a little bigger the nearer to us, as drawn
+    return { x:Math.max(half, Math.min(width - half, width * .498 + dx * unit)), y:top + (y0 - COURT_FLOOR) * height * k, unit:unit * near };
+  } };
+}
+
+/**
+ * The interrogation court / the battle stage under a talk scene: in a fight whoever is already in the picture stays exactly where he is;
  * the others who speak stand beside them. `picture` = the element holding .fig.you / .fig.foe (left untouched).
+ * In the court Yama and the soul also change places and size for the talk (COURT_SPOTS).
  * -> { layer, speak(actor) } · kind = 'court' | 'arena'
  */
 export function mountDomStage(layer, picture, stage, kind, figureOf) {
   const you = picture?.querySelector('.fig.you img:not(.fx)');
   if (!you) return null;
   const foes = [...picture.querySelectorAll('.fig.foe img:not(.fx)')];
+  layer.querySelector?.(':scope > .tk-people')?.remove();
   const box = document.createElement('div'); box.className = 'tk-people'; layer.prepend(box);
   const inPicture = new Map();   // actor id -> the element already on the court / field
   const soulSrc = baseName(stage.soulArt);
@@ -175,18 +198,74 @@ export function mountDomStage(layer, picture, stage, kind, figureOf) {
   });
   if (kind === 'court' && !stage.absent.includes('nira') && !ids.includes('nira') && !inPicture.has('nira')) ids.unshift('nira');
   let speaker = '', placedFor = '';
+  // FB10: people who talk face each other. In a fight the fighters keep their fighting stance, only the added people turn.
+  const spots = new Map(), standees = new Map();
+  const known = id => inPicture.get(id) && inPicture.get(id) === foes[0] ? 'spirit' : id;
+  const turn = () => {
+    const looks = whoLooksWhere([...spots].map(([id, x]) => ({ id, x })), { speaker:known(stage.speaker), listener:known(stage.listener) });
+    for (const [id, { el, fig }] of standees) el.style.setProperty('--tk-face', fig.face && looks.get(id) !== fig.face ? -1 : 1);
+    if (kind !== 'court') return;
+    const soul = figureOf('soul') || figureOf('spirit');
+    you.style.setProperty('--tk-face', looks.get('yama') === 'L' ? -1 : 1);
+    foes[0]?.style.setProperty('--tk-face', soul?.face && looks.get('spirit') !== soul.face ? -1 : 1);
+  };
   const light = () => {
+    turn();
     box.querySelectorAll('.tk-standee').forEach(el => el.toggleAttribute('data-speaking', el.dataset.stageActor === speaker));
     picture.querySelectorAll('[data-stage-speaking]').forEach(el => el.removeAttribute('data-stage-speaking'));
     (speaker === 'yama' ? you : inPicture.get(speaker))?.setAttribute('data-stage-speaking', '');
   };
   const spotKey = (...rects) => rects.map(r => r ? [r.left, r.right, r.bottom].map(v => Math.round(v / 6)).join() : '').join('|');
+  const add = (id, fig, x, y, unit) => {
+    const el = domFigure(box, fig, x, y, unit);
+    if (!el) return;
+    spots.set(id, x); standees.set(id, { el, fig });
+  };
+  /** The court: Yama and the soul leave their places at the desk for the talk, at the size and on the spots of COURT_SPOTS. CSS puts them back by itself. */
+  const placeCourt = () => {
+    const world = picture.closest('.cam-world'), ground = world.getBoundingClientRect(), talk = document.querySelector('.tk-box')?.getBoundingClientRect();
+    placedFor = courtKey();
+    box.replaceChildren(); spots.clear(); standees.clear();
+    const plan = courtPlaces({ width:ground.width, height:ground.height, line:floorLine(world.style.backgroundImage, ground.width, ground.height) ?? undefined,
+      low:talk ? talk.top - ground.top - 6 : undefined });
+    const move = (img, id, units) => {
+      const fig = img?.closest('.fig');
+      if (!fig) return;
+      const to = plan.spot(id);
+      spots.set(id, ground.left + to.x);
+      fig.style.setProperty('--tk-x', '0px'); fig.style.setProperty('--tk-y', '0px');
+      const seen = shownRect(img);
+      if (!seen) return;
+      const h = parseFloat(getComputedStyle(img).height) * to.unit * units / (seen.bottom - seen.top);
+      fig.style.setProperty('--tk-h', `${h.toFixed(2)}px`);
+      const now = shownRect(img);
+      fig.style.setProperty('--tk-x', `${(ground.left + to.x - (now.left + now.right) / 2).toFixed(1)}px`);
+      fig.style.setProperty('--tk-y', `${(ground.top + to.y - now.bottom).toFixed(1)}px`);
+    };
+    picture.classList.add('tk-court');
+    turn();
+    move(you, 'yama', .8); move(foes[0], 'spirit', .95);
+    for (const id of ids) {
+      const fig = figureOf(id);
+      if (!fig) continue;
+      const to = plan.spot(id);
+      add(id, fig, ground.left + to.x, ground.top + to.y, to.unit);
+    }
+    light();
+    return true;
+  };
+  const courtKey = () => {
+    const ground = picture.closest('.cam-world')?.getBoundingClientRect(), talk = document.querySelector('.tk-box')?.getBoundingClientRect();
+    return [ground?.left, ground?.top, ground?.width, ground?.height, talk?.top, you.naturalHeight, foes[0]?.naturalHeight].map(v => Math.round((v || 0) / 3)).join();
+  };
   const place = () => {
     if (!box.isConnected) return true;
     const hero = shownRect(you), foe = shownRect(foes[0]);
     if (!hero) return false;
+    if (kind === 'court') return placeCourt();
     placedFor = spotKey(hero, foe);
-    box.replaceChildren();
+    box.replaceChildren(); spots.clear(); standees.clear();
+    spots.set('yama', (hero.left + hero.right) / 2); if (foe) spots.set('spirit', (foe.left + foe.right) / 2);
     const unit = (hero.bottom - hero.top) / .8, wide = innerWidth;
     // nobody stands on anybody: who is already in the picture first, then each newcomer takes the first free spot of his own list
     const taken = [hero, ...foes.map(shownRect).filter(Boolean), ...[...picture.querySelectorAll('[data-crew-pick] img')].map(shownRect).filter(Boolean)]
@@ -203,8 +282,7 @@ export function mountDomStage(layer, picture, stage, kind, figureOf) {
       const spots = mine.map(([x, y]) => [Math.max(half, Math.min(wide - half, x)), y]);
       const [x, y] = spots.find(([x, y]) => overlap(x, y, half) < unit * .12) || spots.reduce((best, c) => overlap(c[0], c[1], half) < overlap(best[0], best[1], half) ? c : best);
       taken.push({ x, y, half });
-      const el = domFigure(box, fig, x, y, unit, kind === 'arena' && fig.crew || id === 'nira' ? 'R' : 'L');
-      if (el) el.style.zIndex = Math.round(y);   // a step further back stands behind
+      add(id, fig, x, y, unit);
     }
     light();
     return true;
@@ -220,6 +298,7 @@ export function mountDomStage(layer, picture, stage, kind, figureOf) {
   // check put the people down and lift them again, up and down for the first seconds of every talk.
   const raise = () => {
     if (!box.isConnected) return;
+    if (kind === 'court') { if (courtKey() !== placedFor) placeCourt(); return; }
     picture.classList.add('tk-still'); box.classList.add('tk-still');
     stand(0);
     const lift = liftNeeded();
@@ -254,7 +333,7 @@ export function mountDomStage(layer, picture, stage, kind, figureOf) {
   const wait = () => { if (place()) { for (const ms of [280, 900, 2200]) setTimeout(settle, ms); } else if (tries++ < 60) setTimeout(wait, 100); };
   wait();
   addEventListener('resize', resized);
-  return { layer:box, speak(actor) { speaker = actor; light(); }, place };
+  return { layer:box, picture, speak(actor) { speaker = actor; light(); }, place };
 }
 
 /** One standee <span><img> with its feet at (x, y) inside `layer`. Returns the element (marked data-stage-actor) or null when the art is missing. */
@@ -267,12 +346,12 @@ export function domFigure(layer, fig, x, y, unitPx, face = '') {
   whenLoaded(rec, () => {
     if (rec.failed || !el.isConnected) return;
     const size = figureSize(fig, rec, unitPx);
-    const flip = face && fig.face && face !== fig.face;
-    el.style.cssText = `left:${x}px;top:${y}px;z-index:${Math.round(y)};--tk-shadow:${Math.min(size.width, unitPx * 1.1) * .84}px`;
+    if (face && fig.face && face !== fig.face) el.style.setProperty('--tk-face', -1);
+    el.style.cssText += `;left:${x}px;top:${y}px;z-index:${Math.round(y)};--tk-shadow:${Math.min(size.width, unitPx * 1.1) * .84}px`;
     const img = document.createElement('img');
     img.alt = ''; img.draggable = false; img.src = revisedImageUrl(figureUrl(fig));
     img.style.cssText = `width:${rec.el.naturalWidth * size.scale}px;height:${rec.el.naturalHeight * size.scale}px;left:${-size.cx * size.scale}px;top:${-size.feet * size.scale}px;` +
-      `transform-origin:${size.cx * size.scale}px 50%;${flip ? 'transform:scaleX(-1);' : ''}`;
+      `transform-origin:${size.cx * size.scale}px 50%;`;
     el.append(img);
   });
   return el;
@@ -281,11 +360,21 @@ export function domFigure(layer, fig, x, y, unitPx, face = '') {
 // ---------------------------------------------------------------- the border road / gate court behind a talk
 /** Offsets from Yama's feet in adult heights: his partner to the right, the next to the left, then a half step back / forward. */
 const ROAD_SLOTS = Object.freeze([[1.15, .08], [-1.15, .08], [2.1, -.12], [-2.1, -.12], [.62, .45], [-.62, .45], [1.6, .42], [-1.6, .42]]);
-/** Who has to be added to a road picture: everybody of the scene except those it already draws. -> [{ id, fig, dx, dy, face }] */
+/** FB10: the side Yama looks to while somebody talks on a road picture: 1 right, -1 left, 0 = as he walked. `drawn` = id -> how far to his right somebody the road draws stands. */
+export function roadHeroLook(stage, people, drawn = {}) {
+  const at = id => id === 'yama' || !id ? undefined : people.find(p => p.id === id)?.dx ?? drawn[id];
+  const side = at(stage.speaker) ?? at(stage.listener) ?? people[0]?.dx ?? drawn.nira ?? 0;
+  return Math.sign(side);
+}
+/** Who has to be added to a road picture: everybody of the scene except those it already draws. -> [{ id, fig, dx, dy, face }]
+ *  They face whoever speaks (FB10); toward Yama while the speaker is somebody the road itself draws. */
 export function roadPeople(stage, figureOf, drawn = () => false) {
   const slots = [...ROAD_SLOTS];
-  return stage.ids.filter(id => !drawn(id)).map(id => ({ id, fig:figureOf(id) })).filter(p => p.fig).map(p => {
+  const people = stage.ids.filter(id => !drawn(id)).map(id => ({ id, fig:figureOf(id) })).filter(p => p.fig).map(p => {
     const [dx, dy] = slots.shift() || [0, .7];
     return { ...p, dx, dy, face:dx >= 0 ? 'L' : 'R' };
   });
+  if (!stage.speaker || stage.speaker !== 'yama' && !people.some(p => p.id === stage.speaker)) return people;
+  const looks = whoLooksWhere([{ id:'yama', x:0 }, ...people.map(p => ({ id:p.id, x:p.dx, face:p.face }))], stage);
+  return people.map(p => ({ ...p, face:looks.get(p.id) }));
 }

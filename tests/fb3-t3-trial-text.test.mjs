@@ -159,7 +159,8 @@ test('EV6/EV13: the suspect stands on the right of the room and faces Yama - the
     assert.ok(TRIAL_SOUL_DRAWN_FACING_RIGHT.has(k), k);
     assert.equal(trialSoulFaceClass(`img/${k}.webp?v=2`), 'face-flip'); assert.equal(trialSoulNeedsMirror(`img/z1-events/${k}.webp`), true);
   }
-  assert.equal(trialSoulFaceClass('img/z1-events/soul-sita-th.webp'), '', 'what already faces left is left alone');
+  assert.equal(trialSoulFaceClass('img/z1-events/soul-sita-th.webp'), 'face-flip', 'FB10: Sita is drawn facing right (eyes, chin and the ear nearest to us)');
+  assert.equal(trialSoulFaceClass('img/soul-nurse-v2.webp'), '', 'what already faces left is left alone');
   assert.equal(trialSoulFaceClass('img/z1-events/soul-wanthong-th.webp'), '', 'the C2 Wanthong art already faces Yama');
   for (const k of FOE_DRAWN_FACING_RIGHT) if (k.startsWith('spirit-')) assert.equal(trialSoulNeedsMirror(`img/Thai/${k}-v2.webp`), true, k);
   assert.equal(trialSoulNeedsMirror('img/Thai/spirit-worker-th-v2.webp'), false);
