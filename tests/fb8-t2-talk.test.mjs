@@ -52,7 +52,7 @@ test('FB8-T2: every story with speech is a talk scene - nothing lost, every spea
     assertKept(rows, steps.flatMap(s => s.card ? s.card.rows : [s.text]), id);
     assertSpeakers(steps.filter(s => !s.card), id);
     for (const step of steps) assert.ok(!(step.text || '').includes('/*'), `${id}: an editor's comment on screen`);
-    const paintings = [...new Set(story.pages.filter(p => p.video || isPainting(p.image)).map(p => p.video || p.image))];
+    const paintings = [...new Set(story.pages.filter(p => !p.talkOnly && (p.video || isPainting(p.image))).map(p => p.video || p.image))];
     const shown = steps.filter(s => s.card).map(s => story.pages[s.card.index].video || story.pages[s.card.index].image);
     assert.deepEqual(shown, paintings, `${id}: paintings`);
   }

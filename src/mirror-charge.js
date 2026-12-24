@@ -1,5 +1,6 @@
 import { t } from './i18n.js';
 import { createMirrorBeamFx } from './mirror-beam-fx.js';
+import { LATE_ART, isDrawn } from './late-art.js';
 // Optical reflection in image coordinates: the mirror angle is its surface line.
 export const MIRROR_LAYOUT = { source:[.85,.61], pivot:[.735,.52], target:[.50,.27] };
 export const MIRROR_HOLD_MS = 1800;
@@ -43,14 +44,14 @@ export const LENS_HOLE = Array.from({length:24},(_,i)=>{
   return [LENS_FOOT[0]+.019*Math.cos(a),LENS_FOOT[1]+.014*Math.sin(a)];
 });
 
-let thaiLens;
+// FB11 KJ2: each zone's mirror tower has its own painted lens; a zone whose lens is not drawn yet keeps the line drawing.
+const LENS_ART = Object.freeze({ th:'img/rooms-wide/th-krajok-lens-v1.webp', asia:LATE_ART.lensAsia, west:LATE_ART.lensWest, cyberhell:LATE_ART.lensCyberhell });
+const lenses = new Map();
 export function towerLensImage(zone) {
-  if (zone !== 'th') return null;
-  if (!thaiLens) {
-    thaiLens = new Image();
-    thaiLens.src = 'img/rooms-wide/th-krajok-lens-v1.webp';
-  }
-  return thaiLens;
+  const src = LENS_ART[zone];
+  if (!src || (zone !== 'th' && !isDrawn(src))) return null;
+  if (!lenses.has(zone)) { const image = new Image(); image.src = src; lenses.set(zone, image); }
+  return lenses.get(zone);
 }
 
 // Shared by the depth-sorted room and the stationary mini-game backdrop.

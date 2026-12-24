@@ -2050,7 +2050,7 @@ export const ZONE_EVENTS = {
     { k:'asiaDevaTest', atCases:3, requires:['asiaPrisonFire'], mode:'single',
       title:Z2_TEXT.devaTest.title, alert:Z2_TEXT.devaTest.alert, go:Z2_TEXT.devaTest.go, retry:Z2_TEXT.devaTest.retry, banner:Z2_TEXT.devaTest.banner,
       foe:{ name:'เทวดาพัดสายลม', sp:'boss-tester-asia', hp:325, atk:[22,36], boss:true, skills:BOSS_SKILLS.kuroha, partyScale:{ hp:[1,1.6,2.2], atk:[1,1.52,1.52] } },   // BOSS-SKILLS set A: was 130 / 11-18 (100 %); first try, team of 3 ~82 %
-      openStory:'z2-kuroha-open', winStories:['z2-kuroha-win'], loseStory:'z2-kuroha-lose', win:Z2_TEXT.devaTest.win, loseText:Z2_TEXT.devaTest.lose,
+      winStories:['z2-kuroha-win'], loseStory:'z2-kuroha-lose', win:Z2_TEXT.devaTest.win, loseText:Z2_TEXT.devaTest.lose,
       reward:{ coin:110, ability:'windFan' } },
     // hp/atk: Toby's first numbers between the deva test and the frontier boss - no spec, no balance run yet (tune freely).
     { k:'asiaWukong', atCases:7, requires:['asiaDevaTest'], mode:'single',

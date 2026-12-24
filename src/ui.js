@@ -9383,7 +9383,7 @@ function renderStoryComic(root, story, onDone, intermission = null, card = null)
     const at = card ? card.at : page + 1, total = card ? card.total : story.pages.length;
     root.innerHTML = `<div class="intro-comic" role="region" aria-label="${esc(story.title)} หน้า ${at} จาก ${total}">
       <div class="intro-comic-frame">${media}
-        <div class="intro-comic-head"><span>${esc(story.title)}</span><span>${at} / ${total}</span></div>
+        <div class="intro-comic-head"><span>${esc(p.badge || story.title)}</span><span>${at} / ${total}</span></div>
       </div><div class="intro-comic-caption"><h2>${esc(p.title)}</h2><p style="white-space:pre-line">${p.speakerPortrait ? `<img src="${esc(revisedImageUrl(p.speakerPortrait))}" alt="" style="float:right;width:min(24%,144px);margin:0 0 8px 12px">` : ''}${esc(p.line)}</p></div>
       <div class="intro-comic-controls"><button data-story-skip>ข้ามฉาก</button>
         <button data-story-back ${(card ? card.canBack : page) ? '' : 'disabled'}>← ย้อนกลับ</button>

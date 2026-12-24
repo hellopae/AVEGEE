@@ -14,6 +14,7 @@
 // This module is data only: it imports nothing from the game, so z1-events.js / story.js / data.js can all read it without a cycle.
 import { Z2_STORIES_RAW, WUKONG_CAMEO, CASE_APEELDER, CASE_AKURA, CASE_SATORIFATHER, CASE_DESERTER, CASE_CHAINCMD, CASE_FAKECUP, CASE_A2, CASE_GRANARYSISTER } from './z2-events-text.js';
 import { OROCHI_CASE, OROCHI_NOTICES, OROCHI_STORIES } from './z2b-orochi.js';
+import { LATE_ART, lateArt } from './late-art.js';   // FB11: pictures still being drawn
 import { GUANYIN, GUANYIN_CASE, GUANYIN_NOTICES, GUANYIN_STORIES } from './z2b-guanyin.js';   // T6/2: case 12
 import { WUKONG_STORIES, WUKONG_FLAME } from './z2b-wukong.js';   // T6/3: the flame in the lamp
 import { HARBOR_NOTICES, HARBOR_STORIES, LIAN_WIN_OLD_LAST, LIAN_WIN_NEW_LAST } from './z2b-harbor.js';   // T6/4: Lian Gang at the harbor
@@ -46,7 +47,8 @@ export const Z2_ART_KEY = /^char-guanyin-cloud-asia$|^(boss-orochi-asia|char-sus
 // ---------------------------------------------------------------------------------------------------------------------
 // Story pages. Rae's text is copied verbatim (z2-events-text.js); here only the pictures are attached - one picture per page, the last one repeats.
 const IMAGES = {
-  'z2-kuroha-wait':[DEVA_INTRO], 'z2-kuroha-open':[DEVA_INTRO], 'z2-kuroha-win':[DEVA_INTRO], 'z2-kuroha-lose':[DEVA_INTRO],
+  'z2-kuroha-wait':[DEVA_INTRO], 'z2-kuroha-lose':[DEVA_INTRO],
+  'z2-kuroha-win':[() => lateArt(LATE_ART.kurohaYields, DEVA_INTRO), () => lateArt(LATE_ART.kurohaFanGift, DEVA_INTRO)],   // FB11 KH4 / KH5
   'z2-wukong-open':[Z2_ART.wukongArrives], 'z2-wukong-open-b':[Z2_ART.wukongArrives],
   'z2-wukong-win':[Z2_ART.wukongYields], 'z2-wukong-lose':[Z2_ART.wukongYields],
   'z2-ape-phantom':[Z2_ART.apePhantom], 'z2-wukong-return':[Z2_ART.wukongReturns],
@@ -58,8 +60,14 @@ const IMAGES = {
 };
 // T6/3 (Rae R2 B 3.1): the flame scene goes between "ผมสัญญาครับ" and the golden-cloud narration of z2-wukong-return -> that scene keeps page 1 + page 2 up to his promise, the cloud line becomes z2-wukong-leave
 const RETURN_RAW = Z2_STORIES_RAW['z2-wukong-return'], RETURN_LINES = RETURN_RAW.pages[1].line.split('\n'), CLOUD_LINE = RETURN_LINES.pop();
+const RETURN_LINES_EN = RETURN_RAW.pages[1].en.line.split('\n'), CLOUD_LINE_EN = RETURN_LINES_EN.pop();
 IMAGES[WUKONG_FLAME.leaveStory] = [Z2_ART.wukongReturns];
-const dress = (key, raw) => ({ title:raw.title, pages:raw.pages.map((p, i) => ({ image:IMAGES[key][Math.min(i, IMAGES[key].length - 1)], title:p.title, line:p.line, fallback:'📜' })) });
+const dress = (key, raw) => ({ title:raw.title, ...(raw.en ? { en:raw.en } : {}), pages:raw.pages.map((p, i) => {
+  const art = IMAGES[key][Math.min(i, IMAGES[key].length - 1)], page = { title:p.title, line:p.line, fallback:'📜' };
+  for (const field of ['badge', 'cardRows', 'talkOnly', 'en']) if (p[field] !== undefined) page[field] = p[field];
+  // read when the scene opens: a picture that is still being drawn (late-art.js) shows its older one until then
+  return Object.defineProperty(page, 'image', { enumerable:true, get:typeof art === 'function' ? art : () => art });
+}) });
 const LIAN_ARRIVAL_EN = [
   { title:'The One Who Has Come to Test You', lines:[
     'Narration: Armour clatters in unison across the pier. An older man in dark steel armour stops before you, standing straight. He carries no sword, only an iron chain as thick as a wrist hanging from his belt.',
@@ -83,9 +91,9 @@ lianArrival.pages.forEach((page,i) => {
 
 // Wukong's first scene has two second pages in Rae's file (version A: the old ape was sent to heaven · version B: he was punished). Two stories, one per version.
 const WUKONG_PAGES = Z2_STORIES_RAW['z2-wukong-open'].pages;   // [p1, A, B, p3]
-const wukongOpen = second => ({ title:Z2_STORIES_RAW['z2-wukong-open'].title, pages:[WUKONG_PAGES[0], second, WUKONG_PAGES[3]] });
+const wukongOpen = second => ({ title:Z2_STORIES_RAW['z2-wukong-open'].title, en:Z2_STORIES_RAW['z2-wukong-open'].en, pages:[WUKONG_PAGES[0], second, WUKONG_PAGES[3]] });
 // Satori: version A (hired) / B (not hired) differ in one narration line at the start of page 1, and B adds a line at the end of the farewell (Rae's comments, copied here).
-const SATORI_B_OPEN = 'บรรยาย: ชายหนุ่มผู้ถือสมุดบันทึกเดินเข้ามาในโถงพิพากษา นิราเอ่ยเบา ๆ ว่า "ท่านคะ นี่คือซาโตริ ผู้อ่านสำนวนประจำบูรพา ดิฉันรู้จักเขามานานแล้วค่ะ"\n';
+const SATORI_B_OPEN = 'บรรยาย: ชายหนุ่มผู้ถือสมุดบันทึกเดินเข้ามาในลานพิพากษา นิราเอ่ยเบา ๆ ว่า "ท่านคะ นี่คือซาโตริ ผู้อ่านสำนวนประจำบูรพา ดิฉันรู้จักเขามานานแล้วค่ะ"\n';
 const SATORI_A_OPEN = 'บรรยาย: ซาโตริเดินมาหยุดหน้าโต๊ะของท่านโดยไม่เหลือบมองแฟ้มบนแท่นเลยแม้แต่ครั้งเดียว\n';
 const SATORI_B_END = '\nซาโตริ: "ถ้าวันหน้าท่านต้องการคนอ่านสำนวน ข้ายังอยู่ที่บูรพาครับ"';
 const satoriAskB = () => { const r = Z2_STORIES_RAW['z2-satori-ask'];
@@ -108,8 +116,9 @@ export const Z2_STORIES = Object.freeze({
   ...CERBERUS_STORIES,  // T6/6-7
   // T6/4 (Rae R2 B 4.2): the last line of z2-lian-win - he stands at the harbor, not at the frontier gate
   'z2-lian-win':dress('z2-lian-win', { ...Z2_STORIES_RAW['z2-lian-win'], pages:Z2_STORIES_RAW['z2-lian-win'].pages.map(p => ({ ...p, line:p.line.replace(LIAN_WIN_OLD_LAST, LIAN_WIN_NEW_LAST) })) }),
-  'z2-wukong-return':dress('z2-wukong-return', { title:RETURN_RAW.title, pages:[RETURN_RAW.pages[0], { ...RETURN_RAW.pages[1], line:RETURN_LINES.join('\n') }] }),
-  [WUKONG_FLAME.leaveStory]:dress(WUKONG_FLAME.leaveStory, { title:RETURN_RAW.title, pages:[{ title:'เมฆสีทอง', line:CLOUD_LINE }] }),
+  'z2-wukong-return':dress('z2-wukong-return', { ...RETURN_RAW, pages:[RETURN_RAW.pages[0],
+    { ...RETURN_RAW.pages[1], line:RETURN_LINES.join('\n'), en:{ ...RETURN_RAW.pages[1].en, line:RETURN_LINES_EN.join('\n') } }] }),
+  [WUKONG_FLAME.leaveStory]:dress(WUKONG_FLAME.leaveStory, { ...RETURN_RAW, pages:[{ title:'เมฆสีทอง', line:CLOUD_LINE, en:{ title:'The Golden Cloud', line:CLOUD_LINE_EN } }] }),
 });
 // The raw scenes that are NOT played, and why (kept honest in the report, not silently dropped):
 //  · z2-kuroha-descends - the existing 'deva-asia' scene (picture + video of the deva coming down) IS this moment; the owner decided "same scene, no second one". It carries the new deva.asia.arrival text.

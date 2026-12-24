@@ -1,7 +1,7 @@
 // FB8-T2 (EV3 / EV4 / EV6): the ONE converter from a script ("ชื่อ: \"คำพูด\"" rows) to the big talk scene. Pure logic, no DOM, no game state.
 // The script text is never rewritten: a row only loses its "name:" label (it becomes the name plate / a dimmed narration box) and the quote marks around
 // a whole spoken line. A stage direction written beside the name moves to the front of the line, because the plate carries the name only.
-import { actorOf, actorPortrait, figurePortrait, standingOf } from './talk-cast.js';
+import { actorOf, actorPortrait, figurePortrait, standingOf, CAST_NAMES } from './talk-cast.js';
 import { speakerName } from './talk-box.js';
 import { CLUE_HOLDER, clueText } from './interrogation.js';
 
@@ -37,6 +37,23 @@ export function parseRow(raw) {
   return { kind:'say', who:speakerName(name), actor, text:`${direction}${direction ? ' ' : ''}${unquote(body)}`, raw:row };
 }
 
+// FB11 TK2 (owner): a narration / record row whose subject is Nira, a reaper or a case reader shows that one on the left, not Yama. Longest name first,
+// so คุโรฮะ is never read as คุโร. Names that are also everyday words (ทัณฑ์ เพลิง บุญ ดำ) count only when what follows is something a person does.
+const CREW = new Set(['nira', 'taan', 'plerng', 'kan', 'boon', 'dam']);
+const NAMES = [...CAST_NAMES].sort((a, b) => b.length - a.length);
+const PLAIN_WORD = new Set(['ทัณฑ์', 'เพลิง', 'บุญ', 'ดำ']);
+const DOES = /^(ยื่น|ยืน|นั่ง|เดิน|เขียน|คุม|เคย|เปิด|วาง|อ่าน|พับ|ก่อ|ต้ม|ถาม|หยิบ|มอง|ตรวจ|ประสาน|ต้อง|จุด|ก้ม|ถอย|มี|กับชาว)/;
+export function subjectOf(text) {
+  const row = String(text ?? '').replace(/^[^\p{L}"“(]+/u, '');
+  const name = NAMES.find(n => row.startsWith(n));
+  if (!name) return null;
+  const rest = row.slice(name.length);
+  if (/^[A-Za-z]/.test(name) && /^[A-Za-z0-9'’-]/.test(rest)) return null;   // "Nira's desk", "Damage": not Nira / Dam doing something
+  if (/^\s*[·—:(]/.test(rest) || (PLAIN_WORD.has(name) && !DOES.test(rest))) return null;   // a heading, or the word itself
+  const actor = actorOf(name);
+  return actor && CREW.has(actor.crew) ? actor : null;
+}
+
 export const parseScript = text => String(text ?? '').split('\n').map(r => r.trim()).filter(Boolean).map(parseRow);
 export const hasSpeech = beats => beats.some(b => b.kind === 'say');
 
@@ -66,7 +83,10 @@ export function stageLines(beats, ctx = {}) {
   let right = first('right') ? picture(first('right').actor) : ctx.partner ?? null;
   return beats.map(b => {
     const told = b.reveal ? { reveal:true } : null;
-    if (b.kind === 'narr') return { who:'', text:b.text, speaker:'none', hero:left, npc:right, ...told };
+    if (b.kind === 'narr') {
+      const about = picture(subjectOf(b.text));   // FB11 TK2 / PH1; only this row, and never the same face on both sides
+      return { who:'', text:b.text, speaker:'none', hero:about && about.url !== right?.url ? about : left, npc:right, ...told };
+    }
     const side = sideOf(b);
     if (side === 'left') left = b.actor?.id === 'yama' ? yama : picture(b.actor);
     else right = picture(b.actor);
@@ -87,7 +107,7 @@ function pageBeats(page) {
 
 /**
  * A comic story -> the steps of its scene, or null when nobody speaks in it (it stays the painted comic).
- * Each step is { card:{ page, title, rows } } - the full painting, once, with the title and the narration before the first words -
+ * Each step is { card:{ page, title, rows } } - the full painting, once, with the title and the narration before the first words (none for a `talkOnly` page) -
  * or a talk line { who, text, speaker, hero, npc, title }. `page` is the story page the step belongs to.
  */
 export function storySteps(story, ctx = {}) {
@@ -97,10 +117,11 @@ export function storySteps(story, ctx = {}) {
   pages.forEach(({ page, beats }, index) => {
     const art = page.video || page.image;
     let rest = beats;
-    if ((page.video || isPainting(page.image)) && !shown.has(art)) {
+    if (!page.talkOnly && (page.video || isPainting(page.image)) && !shown.has(art)) {
       shown.add(art);
-      const lead = hasSpeech(beats) ? beats.findIndex(b => b.kind === 'say') : beats.length;
-      steps.push({ page:index, title:page.title, card:{ index, rows:beats.slice(0, lead).map(b => b.raw) } });
+      // `page.cardRows` (FB11 WK6): that many rows stand under the painting even when the first one is spoken - the words only, no name in front
+      const lead = page.cardRows ?? (hasSpeech(beats) ? beats.findIndex(b => b.kind === 'say') : beats.length);
+      steps.push({ page:index, title:page.title, card:{ index, rows:beats.slice(0, lead).map(b => page.cardRows && b.kind === 'say' ? b.text : b.raw) } });
       rest = beats.slice(lead);
     }
     for (const beat of rest) { const step = { page:index, title:page.title }; steps.push(step); talk.push({ beat, step }); }

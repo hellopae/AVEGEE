@@ -210,13 +210,13 @@ export const OROCHI_NOTICES = Object.freeze({
   },
   "weapon-kusanagi-received": {
     title: "ได้รับดาบคุซานางิ",
-    text: "ซูซาโนโอะมอบดาบคุซานางิแห่งปรโลกให้ยมบาทน้อย เป็นเงาวิญญาณของดาบที่ฝังอยู่ในหางงูใหญ่ Atk +{atk}% และ \"คมวายุ\" Cri +{crit}% สวมได้ที่เมนูอาวุธ",
+    text: "ซูซาโนโอะมอบดาบคุซานางิแห่งปรโลกให้ยมบาทน้อย เป็นเงาวิญญาณของดาบที่ฝังอยู่ในหางงูใหญ่\nAtk +{atk}% และ \"คมวายุ\" Cri +{crit}% สวมได้ที่เมนูอาวุธ",
     button: "ดูอาวุธ",
     openWeapons: true,
     art: "img/weapons/weapon-icon-kusanagi.webp",
     en: {
       title: "Kusanagi Received",
-      text: "Susanoo has given Yama the Kusanagi of the underworld, the spirit-shadow of the blade buried in the great serpent's tail. Atk +{atk}% and \"Wind's Edge\" Cri +{crit}%. Equip it from the weapons menu.",
+      text: "Susanoo has given Yama the Kusanagi of the underworld, the spirit-shadow of the blade buried in the great serpent's tail.\nAtk +{atk}% and \"Wind's Edge\" Cri +{crit}%. Equip it from the weapons menu.",
       button: "View Weapon"
     }
   }
@@ -290,30 +290,30 @@ export const OROCHI_STORIES = Object.freeze({
     ]
   },
   "z2-orochi-win": {
-    title: "ครบเจ็ดชื่อ",
+    title: "ซูซาโนโอะ บินลงมา",
     en: {
-      title: "Seven Names"
+      title: "Susanoo Flies Down"
     },
     pages: [
       {
-        title: "ครบเจ็ดชื่อ",
+        title: "ซูซาโนโอะ บินลงมา",
         line: "ยามาตะโนะโอโรจิ: \"ไม่... เป็นไปไม่ได้... ข้าหนีมาไกลถึงขนาดนี้...\"\nบรรยาย: แปดเศียรทรุดลงทีละเศียร ขนดที่รัดอยู่คลายออกช้า ๆ แสงริบหรี่เจ็ดดวงลอยออกมา สว่างขึ้นทีละดวงจนเต็มลาน เสียงสะอื้นหายไปจนไม่เหลือแม้แต่เสียงเดียว\nนิรา: \"ฮารุ นัตสึ อากิ ฟุยุ ฮานะ มิโดริ ชิซูกะ ครบเจ็ดชื่อแล้วค่ะท่าน ดิฉันขอลงทะเบียนพวกนางทีละคน คราวนี้ไม่มีใครต้องรออยู่ในความมืดอีกแล้วค่ะ\"\nบรรยาย: ดวงแสงเจ็ดดวงหมุนวนรอบยมบาทน้อยหนึ่งรอบอย่างแผ่วเบา แล้วลอยขึ้นไปทางสถานีรับวิญญาณทีละดวง\nยมบาทน้อย: \"ขอให้พวกคุณหลับสบายนะครับ\"",
         image: "img/z2-events/cut-susanoo-descends-asia.webp",
         fallback: "📜",
         en: {
-          title: "Seven Names",
+          title: "Susanoo Flies Down",
           line: "Yamata no Orochi: \"No... it cannot be... I fled so far...\"\nNarration: The eight heads sink down one by one. The coils that bound the lights loosen slowly. Seven faint lights drift out and brighten one after another until they fill the courtyard. The weeping fades until not a single sound is left.\nNira: \"Haru, Natsu, Aki, Fuyu, Hana, Midori, Shizuka. Seven names, sir. I will register each of them in turn. This time no one has to wait in the dark any longer.\"\nNarration: The seven lights circle Yama once, gently, and then drift up toward the soul station one by one.\nYama: \"Please rest well.\""
         }
       },
       {
         title: "ลมจากชั้นฟ้า",
         speakerPortrait: "img/talk/susanoo-asia-normal.webp",
-        line: "บรรยาย: ลมพายุพัด เมฆบนฟ้าแยกออกเป็นสองซีก ชายร่างสูงผมยาวในชุดขาว คราม และทอง ลงมายืนเบื้องหน้า ผ้าคลุมพลิ้วตามลม มือข้างหนึ่งจับด้ามดาบที่ปลายบิ่นเล็กน้อย\nซูซาโนโอะ: \"ในที่สุดก็พบเจ้าเสียที โอโรจิ\"\nซูซาโนโอะ: \"ข้าซูซาโนโอะ ครั้งหนึ่งข้าเคยตั้งสาเกแปดไหไว้หน้าประตูแปดบาน ล่อให้เจ้าสอดหัวทั้งแปดลงดื่มจนเมา แล้วฟันร่างของเจ้าจนสิ้นฤทธิ์ แต่ดวงวิญญาณของเจ้าหลบหนีไปได้ ข้าตามรอยมาจนสุดทางของคนเป็น ส่วนทะเบียนปรโลกนั้นข้าอ่านไม่ได้ ต้องรอผู้ถือบัญชีเป็นผู้เปิด\"\nนิรา: \"ท่านคือเทพซูซาโนโอะที่ตำนานเล่าว่าปราบอสรพิษแปดเศียรหรือคะ\"\nซูซาโนโอะ: \"ตำนานเล่าเกินบ้างขาดบ้าง แต่ส่วนที่ข้าตามมันมานานนั้นเป็นความจริง ครั้งก่อนข้าไปถึงทันช่วยได้เพียงคุชินาดะฮิเมะ ลูกสาวคนที่แปดของบ้านหนึ่ง ครั้งนี้ข้ามาพาวิญญาณของหญิงสาวทั้งเจ็ดกลับบ้าน ให้ครบทุกคน\"\nซูซาโนโอะ: \"ข้าตามจับมันมานานนัก วันนี้ท่านช่วยข้ายุติการหลบหนีของมัน และนำดวงวิญญาณทั้งเจ็ดกลับคืนมาได้ ข้าขอบใจท่าน ยมบาทน้อย\"\nยมบาทน้อย: \"ผมเพียงทำหน้าที่ครับ แต่ผมดีใจที่พวกนางได้กลับไปครับ\"",
+        line: "บรรยาย: ลมพายุพัด เมฆบนฟ้าแยกออกเป็นสองซีก ชายร่างสูงผมยาวในชุดขาว คราม และทอง ลงมายืนเบื้องหน้า ผ้าคลุมพลิ้วตามลม มือข้างหนึ่งจับด้ามดาบที่ปลายบิ่นเล็กน้อย\nซูซาโนโอะ: \"ในที่สุดก็พบเจ้าเสียที โอโรจิ\"\nซูซาโนโอะ: \"ข้าซูซาโนโอะ ครั้งหนึ่งข้าเคยตั้งสาเกแปดไหไว้หน้าประตูแปดบาน ล่อให้เจ้าสอดหัวทั้งแปดลงดื่มจนเมา แล้วฟันร่างของเจ้าจนสิ้นฤทธิ์ แต่ดวงวิญญาณของเจ้าหลบหนีไปได้ ข้าตามรอยมาจนสุดทางของคนเป็น ลงมาถึงปรโลกนี้เพื่อตามล่าโอโรจิ\"\nนิรา: \"ท่านคือเทพซูซาโนโอะที่ตำนานเล่าว่าปราบอสรพิษแปดเศียรหรือคะ\"\nซูซาโนโอะ: \"ตำนานเล่าเกินบ้างขาดบ้าง แต่ส่วนที่ข้าตามมันมานานนั้นเป็นความจริง ครั้งก่อนข้าไปถึงทันช่วยได้เพียงคุชินาดะฮิเมะ ลูกสาวคนที่แปดของบ้านหนึ่ง ครั้งนี้ข้ามาพาวิญญาณของหญิงสาวทั้งเจ็ดกลับบ้าน ให้ครบทุกคน\"\nซูซาโนโอะ: \"ข้าตามจับมันมานานนัก วันนี้ท่านช่วยข้ายุติการหลบหนีของมัน และนำดวงวิญญาณทั้งเจ็ดกลับคืนมาได้ ข้าขอบใจท่าน ยมบาทน้อย\"\nยมบาทน้อย: \"ผมเพียงทำหน้าที่ครับ แต่ผมดีใจที่พวกนางได้กลับไปครับ\"",
         image: "img/z2-events/cut-susanoo-descends-asia.webp",
         fallback: "📜",
         en: {
           title: "Wind from the Heavens",
-          line: "Narration: A storm wind rises. The clouds in the sky part in two. A tall man with long hair, in white, indigo and gold, lands before them. His cloak streams in the wind and one hand rests on the hilt of a sword whose tip is slightly chipped.\nSusanoo: \"At last I find you, Orochi.\"\nSusanoo: \"I am Susanoo. Once I set eight jars of sake before eight gates and lured you to put all eight heads into them and drink yourself drunk, and I cut your body down until its strength was gone. But your spirit slipped away. I followed its trail to the very end of the road of the living. The registers of the underworld I cannot read. They open only to the Keeper of the Ledger.\"\nNira: \"Are you Susanoo, the god whom legend says slew the eight-headed serpent?\"\nSusanoo: \"The legends tell too much in places and too little in others. But the part about my hunting it all this time is true. Last time I arrived in time to save only Kushinada-hime, the eighth daughter of one household. This time I have come to bring the souls of all seven young women home.\"\nSusanoo: \"I have hunted it for a very long time. Today you ended its flight and brought the seven souls home. I thank you, Yama.\"\nYama: \"I only did my duty. But I am glad they can go home.\""
+          line: "Narration: A storm wind rises. The clouds in the sky part in two. A tall man with long hair, in white, indigo and gold, lands before them. His cloak streams in the wind and one hand rests on the hilt of a sword whose tip is slightly chipped.\nSusanoo: \"At last I find you, Orochi.\"\nSusanoo: \"I am Susanoo. Once I set eight jars of sake before eight gates and lured you to put all eight heads into them and drink yourself drunk, and I cut your body down until its strength was gone. But your spirit slipped away. I followed its trail to the very end of the road of the living, and came down into this underworld to hunt Orochi.\"\nNira: \"Are you Susanoo, the god whom legend says slew the eight-headed serpent?\"\nSusanoo: \"The legends tell too much in places and too little in others. But the part about my hunting it all this time is true. Last time I arrived in time to save only Kushinada-hime, the eighth daughter of one household. This time I have come to bring the souls of all seven young women home.\"\nSusanoo: \"I have hunted it for a very long time. Today you ended its flight and brought the seven souls home. I thank you, Yama.\"\nYama: \"I only did my duty. But I am glad they can go home.\""
         }
       }
     ]

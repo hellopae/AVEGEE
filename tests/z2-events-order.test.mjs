@@ -79,7 +79,7 @@ test('case 3: prison fire -> the deva comes down after ONE spirit, helps -> wait
   assert.deepEqual(ackAll(g), ['z2-kuroha-wait']);
   const actor = devaMapActors(g)[0]; assert.equal(actor.enabled, true, 'Kuroha waits on the map');
   const ev = ZONE_EVENTS.asia.find(e => e.k === 'asiaDevaTest');
-  assert.equal(ev.openStory, 'z2-kuroha-open'); assert.equal(g.abilities.windFan, undefined);
+  assert.equal(ev.openStory, undefined); assert.equal(g.abilities.windFan, undefined);   // FB11 KH2 KH3: straight into the fight
   // lose first: the scene plays once, he waits, try again
   g.startZoneEvent('asiaDevaTest'); g.battle.foes.forEach(f => { f.hp = 99999; f.atk = [999, 999]; }); g.youHp = 1;
   g.battle.youHp = 1; for (let i = 0; i < 12 && !g.battle.over; i++) g.battleAct('atk');
@@ -231,7 +231,7 @@ for (const hired of [true, false]) test(`case 13 (Satori ${hired ? 'hired' : 'no
   assert.equal(g.kanRevealClue(father), null);
   ackAll(g); assert.equal(g.storyQueue[0].key, hired ? 'z2-satori-ask' : 'z2-satori-ask-b');
   const ask = storyOf(g.storyQueue[0].key).pages[0].line;
-  assert.ok(ask.startsWith(hired ? 'บรรยาย: ซาโตริเดินมาหยุดหน้าโต๊ะของท่าน' : 'บรรยาย: ชายหนุ่มผู้ถือสมุดบันทึกเดินเข้ามาในโถงพิพากษา'));
+  assert.ok(ask.startsWith(hired ? 'บรรยาย: ซาโตริเดินมาหยุดหน้าโต๊ะของท่าน' : 'บรรยาย: ชายหนุ่มผู้ถือสมุดบันทึกเดินเข้ามาในลานพิพากษา'));
   drainStories(g);
   const soul = judgeNext(g); assert.equal(soul.case, 'satorifather'); assert.equal(g.zoneCases.asia, 13);
   assert.equal(g.storyQueue[0].key, hired ? 'z2-satori-farewell' : 'z2-satori-farewell-b');
