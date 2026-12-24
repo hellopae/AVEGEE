@@ -182,7 +182,8 @@ export function closePair(ids) {
 }
 /**
  * Who looks which way (owner 24 Dec: people who talk face each other). people = [{ id, x }] with Yama among them.
- * Everybody looks at the one who speaks; the speaker looks at whoever spoke before, else at the one the scene is about. -> Map id -> 'L' | 'R'
+ * Everybody looks at the one who speaks; the speaker looks at whoever spoke before, else at Yama. While a page is only told, all look at the one the scene is
+ * about, and that one and the relative beside them look at each other. -> Map id -> 'L' | 'R'
  */
 export function whoLooksWhere(people, { speaker = '', listener = '' } = {}) {
   const find = id => id && people.find(p => p.id === id), ids = people.map(p => p.id);
@@ -192,7 +193,8 @@ export function whoLooksWhere(people, { speaker = '', listener = '' } = {}) {
   const target = p => {
     if (talker && p !== talker) return talker;
     if (talker && find(listener) && find(listener) !== p) return find(listener);
-    return p === focus ? other : p.id === 'nira' && talker ? yama || focus : focus;
+    if (talker) return p === yama ? focus : yama || focus;   // the first words of a scene are for Yama
+    return p === focus ? other : focus;
   };
   return new Map(people.map(p => {
     const t = target(p);

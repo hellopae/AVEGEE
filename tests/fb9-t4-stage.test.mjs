@@ -188,6 +188,8 @@ test('FB10: people who talk face each other - all look at the speaker, the answe
   const people = [{ id:'yama', x:0 }, { id:'boon-asia', x:25 }, { id:'soul', x:56 }, { id:'nira', x:84 }];
   const look = (speaker, listener) => Object.fromEntries(whoLooksWhere(people, { speaker, listener }));
   assert.deepEqual(look('', ''), { yama:'R', 'boon-asia':'R', soul:'L', nira:'L' }, 'the bowl of soup: the two of them face each other');
+  assert.equal(look('boon-asia', '')['boon-asia'], 'L', 'he asks Yama');
+  assert.equal(look('boon-asia', 'soul')['boon-asia'], 'R', 'he answers his sister');
   assert.deepEqual(look('soul', 'nira'), { yama:'R', 'boon-asia':'R', soul:'R', nira:'L' });
   assert.deepEqual(look('nira', ''), { yama:'R', 'boon-asia':'R', soul:'R', nira:'L' });
   assert.deepEqual(look('yama', 'boon-asia'), { yama:'R', 'boon-asia':'L', soul:'L', nira:'L' });
