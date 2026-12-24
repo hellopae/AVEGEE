@@ -139,3 +139,12 @@ test('BT1 the West Guard shoots from his place; the other Guards still strike up
   assert.equal(isMeleeAction('guard', 'west'), false);
   for (const zone of ['th', 'asia', 'cyberhell']) assert.equal(isMeleeAction('guard', zone), true, zone);
 });
+
+test('WK5 Wukong\'s clones are sized as Wukong himself, and nothing shrinks them as summoned helpers', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { foeUnits, FOE_TIER } = await import('../src/battle-foe-size.js');
+  assert.equal(foeUnits('img/boss-wukong-asia.webp'), FOE_TIER.boss);
+  assert.equal(foeUnits('img/boss-wukong-clone-asia.webp'), FOE_TIER.boss);
+  const css = readFileSync(new URL('../src/battle-result.css', import.meta.url), 'utf8');
+  assert.match(css, /\.fig\.foe\.summoned img\[src\*="boss-wukong-clone"\]\{scale:1\}/);
+});
