@@ -59,3 +59,30 @@ test('X3: the portrait shrinks on a short screen so it stands below Yama\'s feet
   assert.match(read('src/trial-comment8.css'), /\.trial-comment8 \.port\.you img\{width:115px;height:115px\}/, 'the size it grows back to');
   assert.match(read('src/interrogation-ui.js'), /interrogation-ui\.css\?v=[\w-]*\bfb12b\b/);
 });
+
+test('X4: borders 2-3 and 3-4 draw the way-back arrow where the owner drew it, pointing up-left; the reach and border 1-2 are as before', async () => {
+  const { drawExitMarker } = await import('../src/exit-marker.js');
+  const draw = extra => {
+    const points = [], arcs = [], moves = [];
+    const ctx = new Proxy({ createRadialGradient:() => ({ addColorStop() {} }), arc:(x, y, r) => arcs.push(r), translate:(x, y) => moves.push([x, y]),
+      moveTo:(x, y) => points.push([x, y]), lineTo:(x, y) => points.push([x, y]) }, { get:(o, k) => k in o ? o[k] : () => {}, set:(o, k, v) => (o[k] = v, true) });
+    drawExitMarker(ctx, 557, 512, { rx:110, ry:62, dir:[-40, -32], u:2377, reduced:true, size:.5, ...extra });
+    return { points, arcs, moves };
+  };
+  const plain = draw(), placed = draw({ tip:[512, 436] });
+  assert.deepEqual(placed.moves, plain.moves, 'the glow ring stays on the exit point');
+  assert.deepEqual(placed.arcs, plain.arcs);
+  const front = placed.points.at(-2);   // the last polyline: wing, tip, wing
+  assert.ok(Math.hypot(front[0] - 512, front[1] - 436) < .01, `front tip ${front}`);
+  assert.equal(placed.points.length, plain.points.length);
+  for (const [file, tip, tail] of [['asia-west-view', [512, 436], [551, 468]], ['west-cyberhell-view', [460, 416], [489, 450]]]) {
+    const src = read(`src/route-blockout/${file}.js`);
+    assert.ok(src.includes(`startArrow:{tip:[${tip[0]}/4224,${tip[1]}/2377],tail:[${tail[0]}/4224,${tail[1]}/2377]}`), file);
+    assert.ok(tip[0] < tail[0] && tip[1] < tail[1], 'up and to the left');
+  }
+  const view = read('src/dungeon-view.js');
+  assert.match(view, /const mark=viewLayout\(routeId\)\.startArrow/);
+  assert.doesNotMatch(read('src/route-geometry.js'), /startArrow/, 'the road without the redrawn map (and 1-2) keeps the old arrow');
+  const { DUNGEON_START_REACH } = await import('../src/dungeon-view.js');
+  assert.equal(DUNGEON_START_REACH, .026);
+});

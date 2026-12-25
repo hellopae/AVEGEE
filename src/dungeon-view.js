@@ -379,7 +379,10 @@ export function dungeonStartDeparture(g,latched,{cut=0,destroyed=false}={}) {
 export const ROUTE_ARROW_SIZE=.5;
 function drawStartMarker(ctx,routeId,screen,reach,w,cam,t,reduced){
   const {corridor}=geometry(routeId),a=corridor[0],b=corridor[1],p=screen(a);
-  drawExitMarker(ctx,p[0],p[1],{rx:reach*w.w*cam.scale,ry:reach*w.h*cam.scale,dir:[a[0]-b[0],a[1]-b[1]],u:Math.min(w.w,w.h)*cam.scale,t,alpha:.9,reduced,size:ROUTE_ARROW_SIZE});
+  // FB12B-X4: a redrawn map says where its arrow lies and which way it points (into its own gate); otherwise it follows the road backwards
+  const mark=viewLayout(routeId).startArrow,tip=mark&&screen(mark.tip),tail=mark&&screen(mark.tail);
+  const dir=mark?[tip[0]-tail[0],tip[1]-tail[1]]:[a[0]-b[0],a[1]-b[1]];
+  drawExitMarker(ctx,p[0],p[1],{rx:reach*w.w*cam.scale,ry:reach*w.h*cam.scale,dir,tip,u:Math.min(w.w,w.h)*cam.scale,t,alpha:.9,reduced,size:ROUTE_ARROW_SIZE});
 }
 /** Mount inside a dialog/panel. All city player coordinates remain untouched. */
 /** Two route camera distances, expressed relative to the cinematic base camera. */

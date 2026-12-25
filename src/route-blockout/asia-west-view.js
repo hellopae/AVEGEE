@@ -21,6 +21,8 @@ export async function prepareWest(row,original){
   // masonry behind every actor. Only the projected masks clip the actors.
   const backdrop=new Set(row.scenery.layers.filter(p=>baked.backdrop.some(id=>p.src.endsWith('/'+id+'.webp'))));
   const layout={...row,walkMask,scenery:{...row.scenery,backdrop},
+    // FB12B-X4 (owner 25 Dec, u8): the way-back arrow at the gate, traced from the owner's drawing on a 4224x2377 map
+    startArrow:{tip:[512/4224,436/2377],tail:[551/4224,468/2377]},
     snowFloor:(x,y)=>!!cells[nav.index([x/nav.cols,y/nav.rows])],
     weatherProgress:p=>weather.get(nav.index(p))??nav.progress(p),
     actorMasks:()=>actorMasks(atlas,walkMask)};

@@ -20,6 +20,8 @@ export async function prepareCyberhell(row,original){
     if(cells[i]&&nav.cells[i]&&nav.cellProgress[i]!==cellProgress[i])weather.set(i,cellProgress[i]);
   }
   const layout={...row,walkMask,scenery:{...row.scenery,backdrop},
+    // FB12B-X4 (owner 25 Dec, u9): the way-back arrow at the gate, traced from the owner's drawing on a 4224x2377 map
+    startArrow:{tip:[460/4224,416/2377],tail:[489/4224,450/2377]},
     snowFloor:(x,y)=>!!cells[nav.index([x/nav.cols,y/nav.rows])],
     weatherProgress:p=>weather.get(nav.index(p))??nav.progress(p),
     // A save on the elevated camp or pavilion has no movement history.
