@@ -208,4 +208,4 @@ button.lan-power-button.gold{position:relative;isolation:isolate;min-width:clamp
 .station-scene .mg-stage>p.mg-cue[data-cue=tripped]{color:#ffc2ae;border-color:#e0785f}
 .station-scene .mg-stage button{font-family:var(--font-display)}
 #mg-ov .sword-score{align-self:center;width:fit-content;max-width:100%;padding:6px 24px;font-size:clamp(14px,1.5vw,21px)}
-@media(max-height:500px){.station-scene .mg-stage>p{padding:3px 12px}.station-scene .mg-stage>p.mg-cue{font-size:16px;padding:2px 14px}#mg-ov .sword-score{padding:2px 12px}}
+@media(max-height:500px){.station-scene .mg-stage>p{padding:3px 12px}.station-scene .mg-stage>p.mg-cue{font-size:16px;padding:2px 14px;margin-bottom:-38px;z-index:2}#mg-ov .sword-score{padding:2px 12px}}
