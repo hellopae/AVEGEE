@@ -30,3 +30,17 @@ test('Y1: on the zone 3 and zone 4 dais Yama stands down and left of the throne;
     }
   }
 });
+
+test('Y2: the way-back arrow of border 1-2 points into its gate; the exit point and reach are as before', async () => {
+  const { junctionLayout } = await import('../src/route-blockout/layout.js');
+  const { routeRow } = await import('../src/route-geometry.js');
+  const { DUNGEON_START_REACH } = await import('../src/dungeon-view.js');
+  const row = routeRow('th:asia'), layout = junctionLayout(row, '?blockout=1');
+  const { tip, tail } = layout.startArrow, w = 4224, h = 2377;
+  const dx = (tip[0] - tail[0]) * w, dy = (tip[1] - tail[1]) * h;
+  assert.ok(dy < 0 && Math.abs(dx) < Math.abs(dy) * .3, 'up into the opening, not sideways at the left lion');
+  // between the two pillar feet of the drawing (x 383-495 on the 4224 map) and in front of them
+  assert.ok(tip[0] * w > 383 && tip[0] * w < 500 && tip[1] * h > 450 && tip[1] * h < 500);
+  assert.deepEqual(layout.corridor, row.corridor, 'exit point unchanged');
+  assert.equal(DUNGEON_START_REACH, .026);
+});
