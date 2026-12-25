@@ -64,13 +64,15 @@ export function drawStagePeople(on, { g, ctx, t, at, depth, shade, spot_, overla
   HERO_H *= size; CREW_H *= size;
   const unit = CREW_H * .95, time = reduced ? 0 : t;
   const looks = whoLooksWhere([{ id:'yama', x:hero.x }, ...people], stage);   // FB10: people who talk face each other
-  const heroLooks = looks.get('yama') === 'L' ? -1 : 1;
+  // FB12B-X5 (owner 25 Dec, u3): talking with the ferryman at the pier he looks straight out (towards the boat below), not sideways at Nira
+  const front = !!stage.town.boat;
+  const heroLooks = !front && looks.get('yama') === 'L' ? -1 : 1;
   const lit = (c, draw) => { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= .2; draw(); c.restore(); };
   const yamaTalks = stage.speaker === 'yama';
   spot_(hero.x, hero.y, HERO_H);
   at(depth(hero.x, hero.y), () => shade(hero.x, hero.y, HERO_H, c => {
     const draw = shadow => {
-      if (!drawHeroWalk(c, hero.x, hero.y, HERO_H, 0, heroLooks, heroLooks < 0 ? 'left' : 'right', false, reduced ? undefined : t, shadow))
+      if (!drawHeroWalk(c, hero.x, hero.y, HERO_H, 0, heroLooks, front ? 'down' : heroLooks < 0 ? 'left' : 'right', false, reduced ? undefined : t, shadow))
         drawStandee(c, 'hero-yama', hero.x, hero.y, HERO_H, time, '👑', heroLooks, false, null, shadow);
     };
     draw(true);

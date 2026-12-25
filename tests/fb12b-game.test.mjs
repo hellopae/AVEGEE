@@ -86,3 +86,22 @@ test('X4: borders 2-3 and 3-4 draw the way-back arrow where the owner drew it, p
   const { DUNGEON_START_REACH } = await import('../src/dungeon-view.js');
   assert.equal(DUNGEON_START_REACH, .026);
 });
+
+test('X5: only where the ferryman is met at the pier does Yama look straight out; every other talk keeps its facing', async () => {
+  const before = { document:globalThis.document, Image:globalThis.Image };
+  globalThis.Image = class {}; globalThis.document = { documentElement:{} };
+  try {
+    const { layoutTownStage } = await import('../src/talk-stage-town.js');
+    const { stageCast } = await import('../src/talk-stage.js');
+    for (const zone of ['th', 'asia', 'west', 'cyberhell']) {
+      const g = { zone, crew:[{ k:'nira' }], niraRest:null, harbourPoint:() => ({ x:600, y:600 }) };
+      const lay = (sceneId, lines) => layoutTownStage(g, { ...stageCast({ sceneId, lines }) }, () => true);
+      assert.ok(lay('boatman-first', [{ who:'ลุงแจว', actor:'boatman', speaker:'npc' }]).boat, `${zone}: the ferryman stays in his boat - this is what turns Yama`);
+      assert.equal(lay('boss-guide-th-welcome', [{ who:'ยมทัต', actor:'yomathat', speaker:'npc' }]).boat, null, `${zone}: another talk at the pier`);
+    }
+  } finally { Object.assign(globalThis, before); }
+  const town = read('src/talk-stage-town.js');
+  assert.match(town, /const front = !!stage\.town\.boat;/);
+  assert.match(town, /const heroLooks = !front && looks\.get\('yama'\) === 'L' \? -1 : 1;/);
+  assert.match(town, /front \? 'down' : heroLooks < 0 \? 'left' : 'right'/);
+});
