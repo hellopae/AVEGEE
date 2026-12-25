@@ -34,13 +34,26 @@ test('Y1: on the zone 3 and zone 4 dais Yama stands down and left of the throne;
 test('Y2: the way-back arrow of border 1-2 points into its gate; the exit point and reach are as before', async () => {
   const { junctionLayout } = await import('../src/route-blockout/layout.js');
   const { routeRow } = await import('../src/route-geometry.js');
-  const { DUNGEON_START_REACH } = await import('../src/dungeon-view.js');
+  const { DUNGEON_START_REACH, ROUTE_ARROW_SIZE } = await import('../src/dungeon-view.js');
   const row = routeRow('th:asia'), layout = junctionLayout(row, '?blockout=1');
   const { tip, tail } = layout.startArrow, w = 4224, h = 2377;
   const dx = (tip[0] - tail[0]) * w, dy = (tip[1] - tail[1]) * h;
   assert.ok(dy < 0 && Math.abs(dx) < Math.abs(dy) * .3, 'up into the opening, not sideways at the left lion');
-  // between the two pillar feet of the drawing (x 383-495 on the 4224 map) and in front of them
-  assert.ok(tip[0] * w > 383 && tip[0] * w < 500 && tip[1] * h > 450 && tip[1] * h < 500);
+  // the three chevrons as drawExitMarker lays them out (u = the map height, size = ROUTE_ARROW_SIZE)
+  const k = .55 * ROUTE_ARROW_SIZE, s = h * .022 * k, step = h * .03 * k, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
+  const start = [layout.corridor[0][0] * w, layout.corridor[0][1] * h];
+  // Yama on the start, as measured on the 1920x1080 picture: the spire of his crown 77 px above his feet, his head no wider than 20 px each side below it
+  const onYama = (x, y) => { const down = y - (start[1] - 77), across = Math.abs(x - (start[0] - 1)); return down > -2 && across < Math.min(20, down * .65) + 3; };
+  for (let i = 0; i < 3; i++) {
+    const back = (2 - i) * step, apex = [tip[0] * w - ux * back, tip[1] * h - uy * back];
+    const ends = [1, -1].map(side => [apex[0] - 2 * s * ux - uy * s * 1.6 * side, apex[1] - 2 * s * uy + ux * s * 1.6 * side]);
+    for (const end of ends) for (let f = 0; f <= 1; f += .05) {
+      const x = apex[0] + (end[0] - apex[0]) * f, y = apex[1] + (end[1] - apex[1]) * f;
+      assert.ok(x > 392 && x < 490, `chevron ${i} between the two pillars: ${x}`);
+      assert.ok(y >= 399, `chevron ${i} on the floor, not on the wall behind: ${y}`);
+      assert.ok(!onYama(x, y), `chevron ${i} is not under Yama: ${[x, y]}`);
+    }
+  }
   assert.deepEqual(layout.corridor, row.corridor, 'exit point unchanged');
   assert.equal(DUNGEON_START_REACH, .026);
 });

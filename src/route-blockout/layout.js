@@ -46,8 +46,9 @@ export function junctionLayout(row,search,regions=patches){
   }
   for(const region of regions)for(const piece of region.layers)layers.push({...piece,baked:true});
   return {...row,heroCover:regions===patches?cover:null,keyClearanceBounds:regions.map(r=>r.bounds),
-    // FB12C-Y2 (owner 25 Dec): the way-back arrow lies in front of the gate and points into its opening (on a 4224x2377 map)
-    startArrow:{tip:[449/4224,476/2377],tail:[458/4224,524/2377]},
+    // FB12C-Y2 (owner 25 Dec): the way-back arrow lies on the floor inside the gate opening, above Yama's crown as he stands on the start,
+    // and points into the gate (on a 4224x2377 map)
+    startArrow:{tip:[432/4224,400/2377],tail:[441/4224,448/2377]},
     walkMask:patchMask(row.walkMask,regions),scenery:{...row.scenery,layers,detail}};
 }
 
