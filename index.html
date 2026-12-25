@@ -107,6 +107,9 @@ h1 small{display:block;font-family:var(--font-sans);font-size:var(--text-xs);col
 }
 #ov .mark.soul .pin { cursor:pointer; }
 #ov .mark.soul .pin:hover { box-shadow:0 0 10px #ffc85bb3; }
+/* FB12-MP1 (owner 25 Dec): the marker also carries the class of the queue card (.soul, a brown panel) - no panel behind the icon.
+   Padding and border width stay, so the icon does not move. */
+#ov .mark.soul { background:none; border-color:transparent; }
 
 /* ---------- ชั้นซ้อนบนฉาก: บับเบิลคำพูด + เมนูพลัง ----------
    ทุกตำแหน่งคิดเป็น % ของภาพฉาก จึงเลื่อนตามขนาดจอเองโดยไม่ต้องคำนวณใหม่ */
