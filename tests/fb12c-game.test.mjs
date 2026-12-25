@@ -117,3 +117,39 @@ test('Y3: the four windows that had no pause get one; the training and the docum
   assert.match(qte, /pause\?\.end\(\)/);
   assert.match(ui, /else if \(!g\.over && !g\.bossWalk && !pauseDlg\.open && \(mine\(\) \|\| !dlg\.open\)\) g\.paused = userPaused;/);
 });
+
+// ---- Y4: a word with Guan Yu in the gate court
+test('Y4: what he says is his own approved sentence from the night he accepted Yama, in both languages', async () => {
+  const { KEEPER_TALK, GATE_TEXT } = await import('../src/z2-gate.js');
+  const source = await readFile(new URL('../src/z2-gate.js', import.meta.url), 'utf8');
+  const win = source.slice(source.indexOf("'z2-guanyu-win':{"));
+  for (const lang of ['th', 'en']) assert.ok(win.includes(KEEPER_TALK[lang]), lang);
+  assert.ok(!KEEPER_TALK.th.includes('ข้ามีเรื่องจะขอ'));
+  assert.ok(GATE_TEXT);
+});
+
+test('Y4: the button is for Zone 2 with Guan Yu really standing there and nothing waiting to happen', async () => {
+  const { keeperTalkReady, nearFrontierKeeper, frontierAnchors } = await import('../src/frontier.js');
+  const court = (over = {}) => ({ zone:'asia', guanyuEarned:true, guard:null, battle:null, pendingReward:null, storyQueue:[], zoneEvents:{},
+    zoneEventStatus:() => 'locked', breachPending:() => null, breachMarch:() => null, ...over });
+  assert.equal(keeperTalkReady(court()), true);
+  assert.equal(keeperTalkReady(court({ guard:{ k:'guard' }, guanyuEarned:false })), true, 'hired = he stands at his post');
+  for (const [why, over] of Object.entries({ 'not beaten':{ guanyuEarned:false }, 'resting':{ guard:{ k:'guard', recoverUntil:1 } },
+    'in the tea house':{ guard:{ k:'guard', teaRest:true } }, 'down':{ guard:{ k:'guard', morale:0 } }, 'a fight':{ battle:{} },
+    'a reward due':{ pendingReward:{} }, 'a story due':{ storyQueue:[{}] }, 'demons at the gate':{ breachPending:() => ({}) }, 'demons marching':{ breachMarch:() => ({}) } }))
+    assert.equal(keeperTalkReady(court(over)), false, why);
+  for (const zone of ['th', 'west', 'cyberhell']) assert.equal(keeperTalkReady(court({ zone, guard:{ k:'guard' }, cerberusGuarding:() => true, zoneEventStatus:() => 'cleared', bossCleared:{ th:true } })), false, zone);
+  const { GUARD } = frontierAnchors('asia');
+  assert.equal(nearFrontierKeeper({ x:GUARD[0], y:GUARD[1] + .065 }, 'asia'), true);
+  assert.equal(nearFrontierKeeper({ x:GUARD[0], y:GUARD[1] + .2 }, 'asia'), false);
+});
+
+test('Y4: the fight prompt comes first, the talk only opens a window, and the walk opens again when it closes', async () => {
+  const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8'), frontier = await readFile(new URL('../src/frontier.js', import.meta.url), 'utf8');
+  assert.match(frontier, /nearFrontierKeeper\(P, g\.zone\) && !invasion\.length && \(!fab \|\| fab\.hidden\) && \(!challenge \|\| challenge\.hidden\) && \(!guide \|\| guide\.hidden\) && keeperTalkReady\(g\)/);
+  const talk = ui.slice(ui.indexOf('function openKeeperTalk()'), ui.indexOf('/** 28A', ui.indexOf('function openKeeperTalk()')));
+  assert.match(talk, /KEEPER_TALK\[lang\]/);
+  assert.match(talk, /addEventListener\('close', back\)/);
+  assert.match(talk, /openFrontierWalk\(\)/);
+  assert.doesNotMatch(talk, /g\.(save|coin|order|karma|queueStory|queueNotice|sideQuests|zoneEvents)/);
+});

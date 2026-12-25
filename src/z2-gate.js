@@ -2,6 +2,11 @@
 // Yomathat hands over the Zone 2 robes and 800 coins, leaves the team ("the east is not his district") and leaves a flame in the lamp (helper no. 3).
 // Text: Rae R2 part A (Output/Rae/2026-11-19-avegee-r2a-zone1-2.md). Thai lines as written; windows carry her English. Keys: `z2-guanyu-open` · `z2-guanyu-win` · `z2-guanyu-lose` · `guanyu` (boss moves) ·
 // `boss-guide-th-farewell` = Rae's `z2-yomathat-gift` (the guide system's own key for Zone 1's farewell, so the grant / outfit / "he leaves the team" rules of src/boss-guides.js stay in use).
+/** FB12C-Y4 (owner 25 Dec): what Guan Yu says when Yama stops to talk in the gate court - his own sentence from `z2-guanyu-win`, nothing new. */
+export const KEEPER_TALK = Object.freeze({
+  th:'ข้าจะเฝ้าประตูบูรพาตามหน้าที่ต่อไป ท่านจะเรียกข้าเมื่อใด ข้าจะมา สู้เพื่อท่านเสมอ',
+  en:'I will go on keeping the eastern gate, as is my duty. Whenever you call me I will come, and I will always fight for you.',
+});
 export const GATE = Object.freeze({ eventKey:'z2Gate', arriveNotice:'z2-guanyu-gate', guardNotice:'z2-guanyu-guard', giftNotice:'z2-yomathat-gift-received', flameNotice:'z2-yomathat-flame', giftStory:'boss-guide-th-farewell' });
 export const GATE_GRANT = 800;
 export const ART = Object.freeze({

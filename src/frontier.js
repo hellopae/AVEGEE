@@ -32,8 +32,8 @@ import { Z4T } from './z4d-trojan.js';
 // อยู่ในหน่วยความจำ JS เฉย ๆ จึงอยู่รอดข้าม "เปิด/ปิดกล่องระหว่างไปสู้แล้วกลับมา" ได้ในหนึ่งเซสชันเล่น
 // (ui.js เปิด/ปิด <dialog> ใบเดียวกันสลับกับฉากต่อสู้ ไม่ใช่โหลดหน้าใหม่) แต่หายไปเมื่อโหลดหน้าใหม่จริง ๆ
 
-import { MOB, CHALLENGE_STAND, BOSS_NAMES } from './data.js';
-import { t as tr } from './i18n.js';
+import { MOB, CHALLENGE_STAND, BOSS_NAMES, guardName } from './data.js';
+import { t as tr, getLang } from './i18n.js';
 import { drawStandee, drawHeroWalk, drawActorWalk, mobStandFace } from './art.js';
 import { walkDirection } from './walk-direction.js';
 import { walkStridePx, walkSlices, walkDrawDistance, WALK_GRACE_MS } from './walk-motion.js';
@@ -88,6 +88,7 @@ export function frontierRoadMouth(zone, back = false) {
 /** FB7 GU5: no foe this close when he comes in from the road, and no new one for this long (ms) */
 export const ARRIVAL_CLEAR = .22, ARRIVAL_QUIET = 6000;
 export const frontierAnchors = zone => ({ GATE, NIRA:zone === 'cyberhell' ? [0.548,0.30] : NIRA, GUARD:zone === 'cyberhell' ? [0.46,0.30] : GUARD });
+export const nearFrontierKeeper = (p, zone = 'th') => { const {GUARD} = frontierAnchors(zone); return Math.hypot(p.x - GUARD[0], p.y - GUARD[1]) <= REACH; };
 export const nearFrontierNira = (p, zone = 'th') => { const {NIRA} = frontierAnchors(zone); return Math.hypot(p.x - NIRA[0], p.y - NIRA[1]) <= REACH; };
 const SPAWN_EVERY = 2600;           // ลองสร้างศัตรูใหม่ทุกเท่านี้ (ms) ถ้ายังไม่เต็มจอ
 const MOVE_SPEED = 0.00015;         // สัดส่วนพื้นที่เดินต่อ ms — ศัตรูเดินจากขอบเข้ามาจุดในสนาม
@@ -131,6 +132,12 @@ export function courtKeeper(g) {
   const called = g.zone === 'th' ? ['pending', 'active', 'cleared'].includes(g.zoneEventStatus?.('frontierBreach')) || !!g.bossCleared?.th
     : g.zone === 'asia' && !!g.guanyuEarned;
   return called ? keeper : null;
+}
+
+/** FB12C-Y4 (owner 25 Dec): may Yama stop and talk with the keeper of this court? Zone 2 only, with Guan Yu really standing there (courtKeeper:
+ *  beaten, not down, resting or under the spell) and nothing waiting to happen - no fight, no seized or invaded gate, no story or reward due. */
+export function keeperTalkReady(g) {
+  return g.zone === 'asia' && !!courtKeeper(g) && !g.battle && !g.pendingReward && !g.storyQueue?.length && !g.breachPending?.() && !g.breachMarch?.();
 }
 
 /** Put Yama at the road's mouth before the gate court opens (same session key the walk will use, invasion or not). */
@@ -233,7 +240,7 @@ export function makeFrontierWalk(cv, g, opts) {
   }
   const {NIRA,GUARD} = frontierAnchors(g.zone);
   // kinds = ดัชนีของ MOB.kinds ที่ใช้ได้ในโซนนี้ (g.zoneDef().mobs — ui.js กรองมาให้แล้ว)
-  const { bg, kinds, wave, alive, fab, nira, challenge, guide } = opts;
+  const { bg, kinds, wave, alive, fab, nira, challenge, guide, guardTalk } = opts;
   const court=courtyardFor(g.zone),blockout=court?.baked;
   const view=blockout?courtyardView(loadImg(revisedImageUrl(blockout.atlas)),court):null;
   const lighting=blockout&&new URLSearchParams(globalThis.location?.search).get('light')!=='0'?courtyardLight(blockout):null;   // ?light=0 = plain daylight
@@ -685,6 +692,17 @@ export function makeFrontierWalk(cv, g, opts) {
         challenge.textContent = tr('challenge.fab', {name:BOSS_NAMES[g.zone].frontier});
         challenge.style.left = `${px(challengeBoss.x) / W * 100}%`;
         challenge.style.top = `${(py(challengeBoss.y) - U * BOSS_H) / H * 100}%`;
+      }
+    }
+    // FB12C-Y4: the keeper's talk button, like Nira's. The fight / boss / guide prompt always comes first - never two of them on each other.
+    if (guardTalk) {
+      const shown = nearFrontierKeeper(P, g.zone) && !invasion.length && (!fab || fab.hidden) && (!challenge || challenge.hidden) && (!guide || guide.hidden) && keeperTalkReady(g);
+      guardTalk.hidden = !shown;
+      if (shown) {
+        const text = tr('challenge.fab', {name:guardName(g.zone, getLang())});
+        if (guardTalk.textContent !== text) guardTalk.textContent = text;
+        guardTalk.style.left = `${px(GUARD[0]) / W * 100}%`;
+        guardTalk.style.top = `${(py(GUARD[1]) - U * ADULT_H * courtKeeper(g).tall) / H * 100}%`;
       }
     }
     if (nira) {

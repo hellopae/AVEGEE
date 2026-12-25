@@ -146,7 +146,7 @@ import { stepTo, nearestWalk, findPath } from './walk.js?v=k1d';
 import { soulKey, artUrl, img, zoneImg, bindZone, bindHeroStyle, warmZone, drawCrewWalk, drawStandee, drawHeroWalk, drawBoat } from './art.js';
 import { DEDICATED_SPIRIT_ART } from './regional-spirits.js';
 import { MINIGAMES } from './minigames/index.js?v=20261009-book-art-g5-h4';   // มินิเกม "เร่งการทำงาน" — ชุดที่ 9 คุณเป้ 24 ก.ย. 2569
-import { makeFrontierWalk, removeSessionEnemy, frontierSceneLoad, standAtRoadMouth } from './frontier.js';   // แผนที่ชายแดน — ข้อ A ชุด 14
+import { makeFrontierWalk, removeSessionEnemy, frontierSceneLoad, standAtRoadMouth, keeperTalkReady } from './frontier.js';   // แผนที่ชายแดน — ข้อ A ชุด 14
 import { t, getLang, setLang, onLangChange, applyI18n } from './i18n.js';
 import { pickText } from './boss-skills.js';   // BOSS-SKILLS   // ข้อ C ชุด 15 — ชั้นแปล TH/ENG
 import { ZONE_MAP, zoneMapRoute } from './zone-map.js';
@@ -162,7 +162,7 @@ import { RYUJIN } from './z2b-ryujin.js';   // T6/5
 import { CERBERUS } from './z2b-cerberus.js';   // T6/6
 import { HARBOR_ZONES } from './boss-guides.js';
 import { regenMp } from './mp-regen.js';
-import { GATE, ART as GUAN_YU_ART } from './z2-gate.js';
+import { GATE, ART as GUAN_YU_ART, KEEPER_TALK } from './z2-gate.js';
 import { BOATMAN, BOATMAN_TEXT, ART as BOAT_ART, canListen, canSing, heardCount, ensureBoatman, boatLine, VERSE_OF_ZONE, HARBOUR_BELLS, BOAT_POEMS, boatPoem } from './boatman.js';
 import { lt } from './lamp-text.js';
 import * as LAMP from './lamp.js';   // T4: Magic Lamp
@@ -4689,7 +4689,8 @@ function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending(
         <button class="frw-fab" id="frw-fab" type="button" hidden>⚔️ เริ่มต่อสู้</button>
         <button class="frw-fab" id="frw-guide" type="button" hidden>คุยกับผู้ตรวจการ · ไปดินแดนใหม่</button>
         <button class="frw-fab" id="frw-challenge" type="button" hidden></button>
-        <button class="frw-fab" id="frw-nira" type="button" hidden>📋 คุยกับนิรา</button></div>
+        <button class="frw-fab" id="frw-nira" type="button" hidden>📋 คุยกับนิรา</button>
+        <button class="frw-fab" id="frw-keeper" type="button" hidden></button></div>
       <div class="frw-res" aria-label="ทรัพยากร">
         ${[['img/ui/icon-coin.webp?v=dr1b1-icons',Math.round(g.coin),'เบี้ยกรรม'],['img/item-food.webp',Math.round(g.food),'เสบียง'],['img/ui/icon-justice.webp?v=dr1b1-icons',Math.round(g.order),'ระเบียบ'],['img/ui/icon-skull.webp?v=dr1b1-icons',g.karma.toFixed(1),'กรรม']].map(([src,value,name])=>`<span title="${name}"><img src="${src}" alt="${name}"><b>${value}</b></span>`).join('')}
       </div>
@@ -4707,6 +4708,7 @@ function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending(
   myGen = dlgGen;
   const fab = dlg.querySelector('#frw-fab');
   const nira = dlg.querySelector('#frw-nira');
+  const guardTalk = dlg.querySelector('#frw-keeper');
   const challenge = dlg.querySelector('#frw-challenge');
   const guide=dlg.querySelector('#frw-guide');
   const cv2 = dlg.querySelector('#frw-cv');
@@ -4734,7 +4736,7 @@ function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending(
     if (!await startMapJourney(to,mode) && mine() && g.zone === zone) openFrontierWalk();
   };
   const sceneLoad = frontierSceneLoad(g.zone, frontierBg);
-  FW = makeFrontierWalk(cv2, g, { bg: frontierBg, kinds, wave, alive: mine, fab, nira, challenge, guide, invasionKey,
+  FW = makeFrontierWalk(cv2, g, { bg: frontierBg, kinds, wave, alive: mine, fab, nira, challenge, guide, guardTalk, invasionKey,
     isPaused:()=>pauseDlg.open||userPaused||autoPausePending,
     exits:{gate:leaveToZone, forward:leaveToRoute, back:leaveBack} });
   FW.start();
@@ -4804,7 +4806,28 @@ function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending(
     dlg.close();
     openFrontier(true);
   };
+  guardTalk.onclick = () => {
+    if (!keeperTalkReady(g)) return;
+    FW.destroy();
+    openKeeperTalk();
+  };
 
+}
+
+/** FB12C-Y4 (owner 25 Dec): a word with Guan Yu in the Zone 2 gate court - the game's own two-portrait talk over the court, his approved sentence.
+ *  Only a window: no reward, nothing written to the game or the save, as often as the player likes. However it closes (button, X, Esc, Skip),
+ *  the walk opens again where Yama stood. */
+function openKeeperTalk() {
+  const lang = getLang() === 'en' ? 'en' : 'th', name = guardName(g.zone, lang);
+  void showBattlePlace({ gate:true });   // the walk window is gone: the court, with both of them in it, stays behind the talk
+  talkWindow([spoken(name, KEEPER_TALK[lang])], { title:name, cls:'keeper-talk',
+    actions:[{ label:t('common.close'), gold:true, attr:'data-keeper-close', act:() => dlg.close() }] });
+  const back = () => {
+    if (dlg.open) return;
+    dlg.removeEventListener('close', back);
+    if (started && !g.over && !g.battle) openFrontierWalk();
+  };
+  dlg.addEventListener('close', back);
 }
 
 /** 28A — ชนะศึกปีศาจฝ่าชายแดน (frontierBreach / zoneEvent ทีมชายแดน): ยมบาทอยู่ที่ "แผนที่ชายแดน" ต่อ
