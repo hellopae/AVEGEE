@@ -9,6 +9,7 @@ import { hasSummonMotion, summonAttack, summonContacts, warmSummon, SUMMON_LOAD_
 import { MAGIC_MIRROR_URL, revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
 import {drills,playDrill} from './minigames/station-drills.js';
 import {mountDrillLight} from './minigames/drill-light.js';
+import { mountMgPause } from './minigames/mg-pause.js';
 import {showDrillGate} from './drill-gate.js';
 import {zoneClaimed,itemRewardText,saveDrillWin,drillRank,drillStatus,allyHp,allyHpMax} from './station-mastery.js';
 import {foodAvailable,canFeedActor} from './canteen.js';
@@ -9157,6 +9158,17 @@ function openStation(k, emergency = false, atPractice = false) {
     };
   }
 
+  /** FB12C-Y3: what a minigame's pause holds - the whole game and Yama's walk in the room. Released = back to the player's own pause button
+   *  (userPaused, the one source of truth), never "whatever it was before". */
+  const holdForMinigame = on => {
+    R?.hold?.(on);
+    if (on) g.paused = true;
+    else if (!g.over && !g.bossWalk && !pauseDlg.open && (mine() || !dlg.open)) g.paused = userPaused;
+    else return;
+    updatePlay();
+  };
+  const minigamePause = head => mountMgPause(head, { hold:holdForMinigame });
+
   function openKrata(training) {
     const st=stationHere(), ov=dlg.querySelector('#mg-ov');
     if (mgOpen || !st || !ov || (training ? !g.crew.some(c=>c.k==='plerng') : !!g.stokeWhy(st))) return;
@@ -9165,7 +9177,7 @@ function openStation(k, emergency = false, atPractice = false) {
     ov.classList.add('g5-overlay');
     ov.classList.toggle('g5-stoke',!training);
     const close=()=>{ minigameQuit?.(); minigameQuit=null; ov.hidden=true; ov.classList.remove('g5-overlay','g5-stoke'); R.walkTo(...R.pos().slice(0,2)); R.lock(false); mgOpen=false; if (mine()) panels(); };
-    minigameQuit=runKrataQte(ov,{g,st,room:R,training,alive:()=>mine() && g.stations.includes(st),onClose:close});
+    minigameQuit=runKrataQte(ov,{g,st,room:R,training,alive:()=>mine() && g.stations.includes(st),onClose:close,mountPause:minigamePause});
     panels();
   }
 
@@ -9178,10 +9190,11 @@ function openStation(k, emergency = false, atPractice = false) {
     if (!stx || !game || !ov || mgOpen || !(sk === 'sala' ? g.documentPuzzleReady(stx) : g.mgReady(stx))) return;
 
     mgOpen = true;
-    let cleanup = null, closed = false, started = false, pauseOwned = false;
+    let cleanup = null, closed = false, started = false, pauseOwned = false, mgPause = null;
     const zone = g.zone;
     const active = () => mine() && g.zone === zone && g.stations.includes(stx);
     const teardown = () => {
+      mgPause?.end(); mgPause = null;
       cleanup?.(); cleanup = null;
       if (pauseOwned) { if (mine() || !dlg.open) g.paused = false; pauseOwned = false; }
       R?.lock?.(false);
@@ -9229,8 +9242,10 @@ function openStation(k, emergency = false, atPractice = false) {
       started = true;
       ov.querySelector('.mg-intro').hidden = true;
       const stage = ov.querySelector('.mg-stage'); stage.hidden = false;
+      if (sk === 'lan' || sk === 'lokan') mgPause = minigamePause(ov.querySelector('.mg-head'));   // FB12C-Y3 (the document puzzle has its own)
       try {
         cleanup = game.run(stage, {
+          held: () => !!mgPause?.paused(),
           level: stx.speedLv || 0, alive: () => !closed && active(), paused: () => g.paused,
           reward: () => Math.max(0,Math.min(8,100-g.order)),
           bonus: () => { const b = g.documentPuzzleBonus(); return { ...b, itemName: b.item ? itemName(b.item) : '' }; },

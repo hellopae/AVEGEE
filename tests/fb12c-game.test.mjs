@@ -44,3 +44,76 @@ test('Y2: the way-back arrow of border 1-2 points into its gate; the exit point 
   assert.deepEqual(layout.corridor, row.corridor, 'exit point unchanged');
   assert.equal(DUNGEON_START_REACH, .026);
 });
+
+// ---- Y3: a tiny stand-in for the page - enough for the two press bars and the pause button, with a clock the test moves by hand
+function node(tag) {
+  const n = { tagName:tag, children:[], attrs:{}, style:{ setProperty(k, v) { this[k] = v; } }, dataset:{}, className:'', parentElement:null,
+    setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k]; },
+    append(...all) { for (const c of all) { c.parentElement = n; n.children.push(c); } }, appendChild(c) { n.append(c); return c; },
+    insertBefore(c, before) { c.parentElement = n; const i = n.children.indexOf(before); n.children.splice(i < 0 ? n.children.length : i, 0, c); },
+    querySelector(sel) { return all(n).find(c => c.className.split(' ').includes(sel.slice(1))) || null; },
+    remove() { const p = n.parentElement; if (p) p.children.splice(p.children.indexOf(n), 1); n.parentElement = null; }, blur() { n.blurred = true; } };
+  n.classList = { contains:c => n.className.split(' ').includes(c), add:c => { if (!n.classList.contains(c)) n.className = (n.className + ' ' + c).trim(); },
+    remove:c => { n.className = n.className.split(' ').filter(x => x !== c).join(' '); }, toggle:(c, on) => { n.classList[on ? 'add' : 'remove'](c); } };
+  return n;
+}
+const all = n => n.children.flatMap(c => [c, ...all(c)]);
+function withPage(run) {
+  const before = { document:globalThis.document, raf:globalThis.requestAnimationFrame, caf:globalThis.cancelAnimationFrame, now:performance.now };
+  let now = 1000, next = null;
+  performance.now = () => now;
+  globalThis.document = { createElement:node, documentElement:{} };
+  globalThis.requestAnimationFrame = fn => { next = fn; return 1; };
+  globalThis.cancelAnimationFrame = () => { next = null; };
+  const tick = (ms, step = 50) => { for (let t = 0; t < ms; t += step) { now += step; const fn = next; next = null; fn?.(now); } };
+  return Promise.resolve(run(tick)).finally(() => { performance.now = before.now; globalThis.document = before.document;
+    globalThis.requestAnimationFrame = before.raf; globalThis.cancelAnimationFrame = before.caf; });
+}
+
+for (const [file, round, value] of [['lan', 19000, root => root.querySelector('.mg-lan-rock').style.left],
+  ['lokan', 16000, root => root.querySelector('.mg-bar').children[0].style.width]]) {
+  test(`Y3: ${file} - paused, the clock and the bar stay; a tap scores nothing; it goes on from there`, () => withPage(async tick => {
+    const game = (await import(`../src/minigames/${file}.js`)).default;
+    const host = node('div'), done = [];
+    let paused = false;
+    game.run(host, { level:0, alive:() => true, held:() => paused, onWin:() => done.push('win'), onLose:() => done.push('lose') });
+    const tap = host.querySelector(`.mg-${file}-tap`);
+    const time = () => all(host).filter(n => n.className === 'mg-bar-fill').pop().style.width;
+    for (let i = 0; i < 6; i++) tap.onclick();
+    tick(1000);
+    const held = [time(), value(host)];
+    paused = true; tick(3000);
+    for (let i = 0; i < 40; i++) tap.onclick();
+    assert.deepEqual([time(), value(host)], held, 'nothing moved, nothing scored');
+    tick(round); assert.deepEqual(done, [], 'a pause longer than the round does not end it');
+    paused = false; tick(50);
+    assert.ok(Math.abs(parseFloat(time()) - (parseFloat(held[0]) - 5000 / round)) < .01, 'only the 50 ms played since: ' + time() + ' / ' + held[0]);
+    tick(round); assert.deepEqual(done, ['lose']);
+  }));
+}
+
+test('Y3: the pause button holds and releases, gives the hold back when the window goes, and stands left of the close button', () => withPage(async () => {
+  const { mountMgPause } = await import('../src/minigames/mg-pause.js');
+  const window_ = node('div'), head = node('div'), title = node('b'), close = node('button'), holds = [];
+  close.className = 'mg-x'; window_.append(head); head.append(title, close);
+  const pause = mountMgPause(head, { hold:on => holds.push(on) });
+  const button = head.querySelector('.mg-pause');
+  assert.equal(head.children.indexOf(button), 1, 'between the name and the close button');
+  assert.match(button.children[0].src, /icon-pause\.webp/);
+  button.onclick({ detail:1 });
+  assert.equal(pause.paused(), true); assert.equal(button.attrs['aria-pressed'], 'true'); assert.match(button.children[0].src, /icon-play\.webp/);
+  assert.ok(window_.classList.contains('mg-held')); assert.ok(button.blurred, 'Space right after a click does not pause again');
+  button.onclick({ detail:0 }); assert.equal(pause.paused(), false);
+  button.onclick(); pause.end();   // closed while paused
+  assert.deepEqual(holds, [true, false, true, false]); assert.equal(pause.paused(), false); assert.equal(head.querySelector('.mg-pause'), null);
+  pause.end(); assert.equal(holds.length, 4);
+}));
+
+test('Y3: the four windows that had no pause get one; the training and the document puzzle keep their own', async () => {
+  const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8'), qte = await readFile(new URL('../src/minigames/krata-qte.js', import.meta.url), 'utf8');
+  assert.match(ui, /if \(sk === 'lan' \|\| sk === 'lokan'\) mgPause = minigamePause\(/);
+  assert.match(ui, /runKrataQte\(ov,\{[^}]*mountPause:minigamePause\}/);
+  assert.match(qte, /frozen=\(\)=>g\.paused \|\| document\.hidden \|\| !!pause\?\.paused\(\)/);
+  assert.match(qte, /pause\?\.end\(\)/);
+  assert.match(ui, /else if \(!g\.over && !g\.bossWalk && !pauseDlg\.open && \(mine\(\) \|\| !dlg\.open\)\) g\.paused = userPaused;/);
+});

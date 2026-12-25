@@ -12,7 +12,7 @@ export default {
   name: 'แบกหิน',
   icon: '⛏️',
   tip: 'แตะรัว ๆ ที่ปุ่มเพื่อแบกหินไปให้ถึงธง — หยุดแตะแล้วแรงจะค่อย ๆ ลด',
-  run(host, { level, alive, onWin, onLose }) {
+  run(host, { level, alive, onWin, onLose, held = () => false }) {
     const total = lerpByLevel(level, 19000, 18000);
     const perTap = lerpByLevel(level, 5.6, 4.2);      // เดิมเหลือ 3.2 ต่ำไป
     const decay = lerpByLevel(level, 0.010, 0.014);   // เดิมสูงสุด 0.020 แรงไป
@@ -41,7 +41,7 @@ export default {
     function finish(won) { if (done) return; done = true; stop(); won ? onWin() : onLose(); }
 
     tapBtn.onclick = () => {
-      if (done) return;
+      if (done || held()) return;
       if (liftStarted === null) liftStarted = performance.now();
       else repeatLift = true;
       prog = Math.min(100, prog + perTap);
@@ -50,10 +50,12 @@ export default {
       if (prog >= 100) finish(true);
     };
 
-    const start = performance.now();
+    let start = performance.now();
     let last = start;
     const stop = rafLoop(now => {
       const dt = now - last; last = now;
+      // FB12C-Y3: paused - the clock, the lift in progress and the slide back all wait, and go on from where they stood
+      if (held()) { start += dt; if (liftStarted !== null) liftStarted += dt; return; }
       if (prog > 0) { prog = Math.max(0, prog - decay * dt); rock.style.left = `${prog}%`; }
       power.update(prog);
       if (liftStarted !== null) {

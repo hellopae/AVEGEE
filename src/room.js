@@ -511,7 +511,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     if (m.phase === 'rise') m.path.push(beside);
     else { m.phase = 'seated'; m.done(); }
   }
-  let stokeFx = null;
+  let stokeFx = null, held = false;
   // แอนิเมชันเดิน — ใช้สไปรท์เดินชุดเดียวกับบนแผนที่ (art.js drawHeroWalk) เฟรมเปลี่ยนตามระยะที่เดินจริง
   let walkDist = 0, simClock = 0, movedSim = -1e9, direction = 'down';
   // F1 — "กำลังเดิน" นับด้วยนาฬิกาของการเดินเอง (ไม่ใช่นาฬิกาเฟรม) เฟรมช้า/กระตุกจะได้ไม่สลับท่ายืน↔ท่าเดินมั่ว
@@ -740,6 +740,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       if (sitRise.elapsed >= SIT_RISE_STAND_MS) sitRise = null;
       return;
     }
+    if (held) return;   // FB12C-Y3: a minigame is paused - Yama stops where he is and goes on from there
     for (const slice of walkSlices(dt, Infinity)) walkStep(slice);   // F1: เดินทีละก้อนเล็ก (เวลานั่ง/นอนด้านบนใช้ dt เต็มเหมือนเดิม)
   }
 
@@ -1802,6 +1803,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       Object.assign(meditation,{phase:'rise',elapsed:0,done});
     },
     krataApproach: room.act,
+    hold(on) { held = !!on; },
     walkTo(x,y) { for (const key of Object.keys(KEY)) KEY[key]=false; targetFloor(x,y); },
     stokeEffect(hit) { stokeFx={at:performance.now(),hit}; g.swingUntil=Date.now()+900; },
     st: null,               // สถานีที่กำลังเปิดอยู่ (ผู้เรียกอัปเดตให้)

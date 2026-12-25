@@ -12,7 +12,7 @@ export default {
   name: 'ไอเย็นแห่งความเนรคุณ',
   icon: '❄️',
   tip: 'หมอกเย็นบังหน้าเขาไว้อยู่ — แตะรัว ๆ ที่ปุ่มเพื่อไล่หมอกให้เห็นหน้าก่อนหมดเวลา',
-  run(host, { level, alive, onWin, onLose }) {
+  run(host, { level, alive, onWin, onLose, held = () => false }) {
     const total = lerpByLevel(level, 16000, 15000);
     const perTap = lerpByLevel(level, 6.5, 4.5);      // % ต่อการแตะ 1 ครั้ง — ขั้นสูงได้น้อยลง (เดิมเหลือ 3.6 ต่ำไป)
     const decay = lerpByLevel(level, 0.008, 0.015);   // % ต่อ ms ที่มันไหลกลับมาเอง (เดิมสูงสุด 0.028 แรงไป)
@@ -32,17 +32,18 @@ export default {
     function finish(won) { if (done) return; done = true; stop(); won ? onWin() : onLose(); }
 
     tapBtn.onclick = () => {
-      if (done) return;
+      if (done || held()) return;
       gauge = Math.min(100, gauge + perTap);
       fog.style.opacity = String(1 - gauge / 100);
       fill.style.width = `${gauge}%`;
       if (gauge >= 100) finish(true);
     };
 
-    const start = performance.now();
+    let start = performance.now();
     let last = start;
     const stop = rafLoop(now => {
       const dt = now - last; last = now;
+      if (held()) { start += dt; return; }   // FB12C-Y3: paused - the clock and the mist wait
       if (gauge > 0) {
         gauge = Math.max(0, gauge - decay * dt);
         fog.style.opacity = String(1 - gauge / 100);
