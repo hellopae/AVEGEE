@@ -160,6 +160,8 @@ export function shownRect(img) {
  * left, the soul in front of them below. The rest is for scenes with more people.
  */
 export const COURT_SPOTS = Object.freeze({ yama:[0, .391], nira:[1.28, .429], spirit:[.65, .696], others:[[-1.61, .498], [2.35, .5], [-2.7, .44], [3.4, .44], [-1.2, .66]] });
+/** FB12-YA3 (owner 25 Dec): Yama is a little smaller beside the soul in the hearing. The desk does it in interrogation-ui.css with the same number. */
+export const COURT_YAMA = .88;
 const COURT_FLOOR = .37, COURT_LOW = .70, COURT_UNIT = .105;
 /** -> { unit, spot(id) -> { x, y, unit } } in picture pixels. line = where this picture's floor begins (px), low = the lowest line feet may stand on (px). */
 export function courtPlaces({ width, height, line = height * COURT_FLOOR, low = height * COURT_LOW }) {
@@ -244,7 +246,7 @@ export function mountDomStage(layer, picture, stage, kind, figureOf) {
     };
     picture.classList.add('tk-court');
     turn();
-    move(you, 'yama', .8); move(foes[0], 'spirit', .95);
+    move(you, 'yama', .8 * COURT_YAMA); move(foes[0], 'spirit', .95);
     for (const id of ids) {
       const fig = figureOf(id);
       if (!fig) continue;
