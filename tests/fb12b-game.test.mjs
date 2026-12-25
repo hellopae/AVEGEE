@@ -105,3 +105,26 @@ test('X5: only where the ferryman is met at the pier does Yama look straight out
   assert.match(town, /const heroLooks = !front && looks\.get\('yama'\) === 'L' \? -1 : 1;/);
   assert.match(town, /front \? 'down' : heroLooks < 0 \? 'left' : 'right'/);
 });
+
+test('X6: on zone 2 dais Yama stands down and left of the throne; the other zones and the camera are as before', async () => {
+  const before = { document:globalThis.document, Image:globalThis.Image };
+  globalThis.Image = class {}; globalThis.document = { documentElement:{} };
+  try {
+    const { layoutTownStage } = await import('../src/talk-stage-town.js');
+    const { stagePlaces, DAIS_BACK, DAIS_BACK_YAMA } = await import('../src/talk-stage.js');
+    const hero = { x:1840, y:967 }, nira = { x:1924, y:961 };
+    const at = zone => stagePlaces({ ids:['soul'], hero, nira, canStand:() => true, dais:true, zone });
+    const old = { x:hero.x + DAIS_BACK.yama[0], y:hero.y + DAIS_BACK.yama[1] };
+    assert.deepEqual(Object.keys(DAIS_BACK_YAMA), ['asia']);
+    for (const zone of ['th', 'west', 'cyberhell']) { assert.deepEqual(at(zone).hero, old, zone); assert.deepEqual(at(zone).framed, old, zone); }
+    const asia = at('asia');
+    assert.deepEqual(asia.hero, { x:1823, y:961 }, 'where the owner drew him');
+    assert.deepEqual(asia.framed, old, 'the screen does not slide because he moved');
+    const spot = (list, id) => { const p = list.find(one => one.id === id); return [p.x, p.y]; };
+    assert.deepEqual(spot(asia, 'soul'), spot(at('th'), 'soul'), 'everybody else keeps their place');
+    const g = { zone:'asia', crew:[{ k:'nira' }], niraRest:null };
+    const town = layoutTownStage(g, { place:'dais', absent:[], ids:['soul'], soulArt:'img/soul-deva-v2.webp' }, () => true);
+    assert.deepEqual(town.hero, { x:1823, y:961 }, 'the game passes its zone on');
+    assert.deepEqual(town.framed, { x:1840, y:952 }, 'the spot he had before on this floor');
+  } finally { Object.assign(globalThis, before); }
+});

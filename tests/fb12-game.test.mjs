@@ -64,7 +64,7 @@ test('TK2: the dais group is drawn at 80% and the camera still frames it at full
   assert.match(town, /size:dais \? DAIS_FIGURE_SCALE : 1/);
   assert.match(town, /HERO_H \*= size; CREW_H \*= size;/);
   assert.match(town, /const tall = p\.fig\.unit \* fullUnit/);
-  assert.match(town, /let minY = hero\.y - fullHero/);
+  assert.match(town, /let minY = framed\.y - fullHero/);   // FB12B-X6: the framed spot, not where Yama was moved to
 });
 
 test("TX1: the ferryman's greeting is the owner's own line", async () => {

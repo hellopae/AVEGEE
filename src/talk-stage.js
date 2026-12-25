@@ -219,6 +219,9 @@ export const DAIS_FIGURE_SCALE = .8;
 /** FB12-TK1 (owner 25 Dec, t16): on the dais Yama steps straight back to the foot of the throne and Nira back and in, so the one speaking and
  *  the soul in front of them are not covered. Map units from where each used to stand; a shallow dais takes as much of the step as its floor has. */
 export const DAIS_BACK = Object.freeze({ yama:[0, -50], nira:[-24, -43] });
+/** FB12B-X6 (owner 25 Dec, u4): zone 2's throne stands forward, so straight back put Yama in front of it. There he stands down and to the left of it,
+ *  where the owner drew him. Zone -> Yama's step, in place of DAIS_BACK.yama; a zone that is not listed keeps that. */
+export const DAIS_BACK_YAMA = Object.freeze({ asia:Object.freeze([-17, -6]) });
 function stepBack(from, [dx, dy], canStand) {
   for (let f = 1; f > 0; f -= .05) {
     const x = from.x + dx * f, y = from.y + dy * f;
@@ -230,11 +233,11 @@ function stepBack(from, [dx, dy], canStand) {
 /**
  * ids = who stands (Nira may be among them) · hero = Yama's feet · nira = Nira's own post there · canStand(x, y) = walkable floor
  * -> [{ id, x, y, face }] in the order given. Nobody shares a spot; a spot off the floor slides to the nearest free floor.
- * The list's `.hero` = where Yama himself stands. dais = the judgement dais: Yama and Nira stand back (DAIS_BACK), everybody else keeps the
- * places around the old spot.
+ * The list's `.hero` = where Yama himself stands. dais = the judgement dais: Yama and Nira stand back (DAIS_BACK, zone = whose dais), everybody else
+ * keeps the places around the old spot.
  */
-export function stagePlaces({ ids, hero, nira = null, canStand = () => true, wide = () => false, dais = false }) {
-  const yama = dais ? stepBack(hero, DAIS_BACK.yama, canStand) : { x:hero.x, y:hero.y };
+export function stagePlaces({ ids, hero, nira = null, canStand = () => true, wide = () => false, dais = false, zone = '' }) {
+  const yama = dais ? stepBack(hero, DAIS_BACK_YAMA[zone] || DAIS_BACK.yama, canStand) : { x:hero.x, y:hero.y };
   const taken = dais ? [{ x:hero.x, y:hero.y }, yama] : [yama];
   const free = (x, y) => canStand(x, y) && taken.every(p => Math.hypot(p.x - x, (p.y - y) * 1.6) > 30);
   const settle = (x, y) => {
@@ -264,7 +267,8 @@ export function stagePlaces({ ids, hero, nira = null, canStand = () => true, wid
       at = id === 'guanyin' ? { x:hero.x + dx, y:hero.y + dy } : settle(hero.x + dx * far, hero.y + dy);   // the cloud hangs in the air: no floor to find
       taken.push(at);
     }
-    return { id, x:at.x, y:at.y, face:at.x >= hero.x ? 'L' : 'R' };
+    return { id, x:at.x, y:at.y, face:at.x >= yama.x ? 'L' : 'R' };   // towards where he really stands
   });
-  return Object.assign(places, { hero:yama });
+  // framed = the spot the camera frames for him: a zone's own step (X6) moves Yama on the drawing, not the drawing on the screen
+  return Object.assign(places, { hero:yama, framed:dais && DAIS_BACK_YAMA[zone] ? stepBack(hero, DAIS_BACK.yama, canStand) : yama });
 }

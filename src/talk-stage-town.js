@@ -35,8 +35,8 @@ export function layoutTownStage(g, stage, canWalk) {
   }
   const figures = new Map(ids.map(id => [id, figureFor(id, { zone:g.zone, soulArt:stage.soulArt })]).filter(([, fig]) => fig));
   const niraSpot = dais ? { ...DAIS_NIRA } : null;
-  const places = stagePlaces({ ids:[...figures.keys()], hero, nira:niraSpot, canStand, wide:id => !!figures.get(id)?.wide, dais });
-  return { zone:g.zone, hero:places.hero, boat, size:dais ? DAIS_FIGURE_SCALE : 1, people:places.map(p => ({ ...p, fig:figures.get(p.id) })) };
+  const places = stagePlaces({ ids:[...figures.keys()], hero, nira:niraSpot, canStand, wide:id => !!figures.get(id)?.wide, dais, zone:g.zone });
+  return { zone:g.zone, hero:places.hero, framed:places.framed, boat, size:dais ? DAIS_FIGURE_SCALE : 1, people:places.map(p => ({ ...p, fig:figures.get(p.id) })) };
 }
 
 let lastCloud = null;
@@ -78,7 +78,8 @@ export function drawStagePeople(on, { g, ctx, t, at, depth, shade, spot_, overla
     draw(true);
     if (yamaTalks) lit(c, () => draw(false));
   }));
-  let minY = hero.y - fullHero, minX = hero.x - fullHero * .6, maxX = hero.x + fullHero * .6, maxY = hero.y + 8;
+  const framed = stage.town.framed;
+  let minY = framed.y - fullHero, minX = framed.x - fullHero * .6, maxX = framed.x + fullHero * .6, maxY = framed.y + 8;
   for (const p of people) {
     const talking = p.id === stage.speaker, face = looks.get(p.id);
     const tall = p.fig.unit * fullUnit * (p.fig.cloud ? 1.4 : 1), half = tall * (p.fig.wide ? .75 : .4);
