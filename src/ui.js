@@ -128,7 +128,7 @@ import { SINS, STATIONS, CREW, BAL, POWERS, SCENE, SPOTS, QUEUE_LINE,
          CREW_HELP_LV, authorityOf, WEAPONS, BOSS_ULTIMATE, BOSS_NAMES, BOSS_NAMES_EN, BOSS_TALK_FACE, CHALLENGE_TALK_NEEDS_GUIDE, CHALLENGE_STAND, CHALLENGE_REST_WAVE, CREW_POWER, REMORSE_PASS, FINAL_EVENT } from './data.js';
 import { weaponEffectLines, battleWeaponHudHtml, weaponIconSrc, weaponCooldownState, baseSwordIconSrc, baseSwordAttack, weaponSpriteSrc } from './weapons.js?v=i1b';
 import { showBagUseAnimation } from './bag-use-animation.js?v=large-items';
-import { BAG_SECTIONS, PROFILE_SECTIONS, carriedItems, weaponBonusComparison, bindMenuTabs } from './menu-ui.js';
+import { BAG_SECTIONS, PROFILE_SECTIONS, carriedItems, weaponBonusComparison, bindMenuTabs, focusQuietly } from './menu-ui.js';
 import { AUDIO, saveAudio, unlock, sfx, powerSfx, isUltimatePower, playUltimate, ULTIMATE_BOOM_S, bgm, syncBgm, primeAudio, playYamaVoice, warmYamaVoice, playSkillVoice, warmSkillVoice, playCrewVoice, warmCrewVoice, dropWaitingVoice, crewVoiceGroup, foeVoiceGroup, crewMoveVoiceId, YAMA_CARD_VOICE, playFoeSfx, warmFoeSfx, foeSoundGroup } from './sfx.js';
 import { warmBattleFx, playBattleSound, battleSoundLead } from './sfx.js';
 import { blowSound } from './battle-sound.js';
@@ -8044,6 +8044,8 @@ function renderBag(selected) {
         detail.scrollIntoView({ block:'nearest' });
       });
       bindMenuTabs(d, '[data-menu-tab]', selectSection);
+      // FB12-BG1: showModal gives the focus to the first tab whatever is open - it belongs on the open one, without a ring until a key is pressed
+      focusQuietly(d.querySelector(`[data-menu-tab="${bagSection}"]`));
       d.querySelectorAll('[data-bag-filter]').forEach(button => button.onclick = () => {
         bagFilter = button.dataset.bagFilter; openBag();
         dlg.querySelector(`[data-bag-filter="${bagFilter}"]`).focus();

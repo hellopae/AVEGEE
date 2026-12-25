@@ -72,3 +72,32 @@ test("TX1: the ferryman's greeting is the owner's own line", async () => {
   assert.ok(src.includes("'harbour.greeting': 'ลุงได้ยินเสียงระฆังแล้ว จะให้ลุงพาไปที่ไหนดีล่ะ?',"));
   assert.ok(src.includes("'harbour.greeting': 'I heard your bell. So, where shall I take you?',"));
 });
+
+test('BG1: the focus follows the chosen bag tab and rings only for the keyboard', async () => {
+  const { bindMenuTabs, focusQuietly } = await import('../src/menu-ui.js');
+  const had = globalThis.document;
+  globalThis.document = { activeElement:null };
+  try {
+    const buttons = ['items', 'outfits', 'weapons'].map(key => ({ dataset:{ menuTab:key }, rings:null,
+      focus() { const was = document.activeElement; if (was === this) return; document.activeElement = this; was?.onblur?.(); } }));
+    let chosen = '';
+    bindMenuTabs({ querySelectorAll:() => buttons }, '[data-menu-tab]', key => chosen = key);
+    const [items, outfits, weapons] = buttons, quiet = b => b.dataset.quiet !== undefined;
+    focusQuietly(items);                                   // the window opened
+    outfits.onclick({ detail:1 });                         // mouse (Safari leaves the focus behind by itself)
+    assert.equal(chosen, 'outfits'); assert.equal(document.activeElement, outfits); assert.ok(quiet(outfits));
+    weapons.onclick({ detail:0 });                         // click() from a script while the focus was quiet
+    assert.equal(document.activeElement, weapons); assert.ok(quiet(weapons));
+    weapons.onkeydown({ key:'ArrowRight', preventDefault() {} });
+    assert.equal(document.activeElement, items); assert.ok(!quiet(items), 'the keyboard sees the ring');
+    outfits.onclick({ detail:0 });                         // Enter / Space keeps the ring
+    assert.ok(document.activeElement === outfits && !quiet(outfits));
+  } finally { globalThis.document = had; }
+});
+
+test('BG1/BG2: the bag opens on its open tab, written in gold', () => {
+  assert.match(read('src/ui.js'), /focusQuietly\(d\.querySelector\(`\[data-menu-tab="\$\{bagSection\}"\]`\)\)/);
+  const css = read('src/menu-ui.css');
+  assert.match(css, /\.bag \.menu-tabs \[aria-selected=true\]\{[^}]*color:var\(--gold\)/);
+  assert.match(css, /\.bag \.menu-tabs \[role=tab\]\[data-quiet\]:focus-visible\{outline:none\}/);
+});
