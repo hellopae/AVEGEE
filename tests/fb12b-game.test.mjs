@@ -115,8 +115,7 @@ test('X6: on zone 2 dais Yama stands down and left of the throne; the other zone
     const hero = { x:1840, y:967 }, nira = { x:1924, y:961 };
     const at = zone => stagePlaces({ ids:['soul'], hero, nira, canStand:() => true, dais:true, zone });
     const old = { x:hero.x + DAIS_BACK.yama[0], y:hero.y + DAIS_BACK.yama[1] };
-    assert.deepEqual(Object.keys(DAIS_BACK_YAMA), ['asia']);
-    for (const zone of ['th', 'west', 'cyberhell']) { assert.deepEqual(at(zone).hero, old, zone); assert.deepEqual(at(zone).framed, old, zone); }
+    for (const zone of ['th']) { assert.deepEqual(at(zone).hero, old, zone); assert.deepEqual(at(zone).framed, old, zone); }   // FB12C-Y1 gave zones 3 and 4 a step of their own
     const asia = at('asia');
     assert.deepEqual(asia.hero, { x:1823, y:961 }, 'where the owner drew him');
     assert.deepEqual(asia.framed, old, 'the screen does not slide because he moved');

@@ -220,8 +220,9 @@ export const DAIS_FIGURE_SCALE = .8;
  *  the soul in front of them are not covered. Map units from where each used to stand; a shallow dais takes as much of the step as its floor has. */
 export const DAIS_BACK = Object.freeze({ yama:[0, -50], nira:[-24, -43] });
 /** FB12B-X6 (owner 25 Dec, u4): zone 2's throne stands forward, so straight back put Yama in front of it. There he stands down and to the left of it,
- *  where the owner drew him. Zone -> Yama's step, in place of DAIS_BACK.yama; a zone that is not listed keeps that. */
-export const DAIS_BACK_YAMA = Object.freeze({ asia:Object.freeze([-17, -6]) });
+ *  where the owner drew him. FB12C-Y1: zones 3 and 4 the same way, each clear of its own wider throne.
+ *  Zone -> Yama's step, in place of DAIS_BACK.yama; a zone that is not listed keeps that. */
+export const DAIS_BACK_YAMA = Object.freeze({ asia:Object.freeze([-17, -6]), west:Object.freeze([-25, -7]), cyberhell:Object.freeze([-22, -17]) });
 function stepBack(from, [dx, dy], canStand) {
   for (let f = 1; f > 0; f -= .05) {
     const x = from.x + dx * f, y = from.y + dy * f;
