@@ -33,7 +33,9 @@ export default {
     tapBtn.classList.add('mg-lan-tap');
     tapBtn.textContent = 'กด';
     tapBtn.setAttribute('aria-label','กดแบกหิน');
-    wrap.append(lifter, track, timeBar, power.element);
+    const stand = el('div', 'mg-lan-stand');   // FB12-MG1: the floor shadow is the stand's, the sprite sheet slides inside it
+    stand.append(lifter);
+    wrap.append(stand, track, timeBar, power.element);
     host.appendChild(wrap);
 
     function finish(won) { if (done) return; done = true; stop(); won ? onWin() : onLose(); }

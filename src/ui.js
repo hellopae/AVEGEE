@@ -8,6 +8,7 @@ import { arenaMoves, contactMs } from './battle-special.js';
 import { hasSummonMotion, summonAttack, summonContacts, warmSummon, SUMMON_LOAD_MS } from './summon-motion.js';
 import { MAGIC_MIRROR_URL, revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
 import {drills,playDrill} from './minigames/station-drills.js';
+import {mountDrillLight} from './minigames/drill-light.js';
 import {showDrillGate} from './drill-gate.js';
 import {zoneClaimed,itemRewardText,saveDrillWin,drillRank,drillStatus,allyHp,allyHpMax} from './station-mastery.js';
 import {foodAvailable,canFeedActor} from './canteen.js';
@@ -9114,6 +9115,7 @@ function openStation(k, emergency = false, atPractice = false) {
     // FB11 KJ1 (owner e46): the how-to, the reward and the button stand in one frame, not as loose lines over the room picture.
     stage.innerHTML='<div class="drill-start"><p>'+esc(def.tip)+'</p><p>'+esc(zoneClaimed(g,k)?itemRewardText:prizes[k])+' · Lv '+rank+'</p></div>';
     let stop=null,closed=false,settled=false,paused=false;
+    const light=k==='lokan'||k==='lan'?mountDrillLight(ov,zone,k,stBg(k)):null;   // FB12-MG1: the lit floor the people stand on
     const pause=document.createElement('button');
     pause.type='button';pause.textContent='พัก / Pause';pause.hidden=true;
     ov.querySelector('.mg-head').prepend(pause);
@@ -9130,7 +9132,7 @@ function openStation(k, emergency = false, atPractice = false) {
     };
     const close=()=>{
       if(closed)return;
-      closed=true;stop?.();ov.hidden=true;if(k==='lokan') ov.style.removeProperty('background');
+      closed=true;stop?.();light?.destroy();ov.hidden=true;if(k==='lokan') ov.style.removeProperty('background');
       ov.classList.remove('mg-train','station-scene','approaching');minigameQuit=null;
       if(meditate && !settled && mine())rise();
       else if(!rising)unlock();
@@ -9151,7 +9153,7 @@ function openStation(k, emergency = false, atPractice = false) {
         const back=stage.querySelector('.reward-actions button');
         back.onclick=close;
         back.focus({preventScroll:true});
-      },close,k==='krajok'?{zone,treasure:mirrorCharge?.placedItem()}:{zone,breathPose:R.breathPose,hero:heroFace(),left:artUrl('crew-kan'),right:artUrl('crew-nira')},()=>paused);
+      },close,k==='krajok'?{zone,treasure:mirrorCharge?.placedItem()}:{zone,light,breathPose:R.breathPose,hero:heroFace(),left:artUrl('crew-kan'),right:artUrl('crew-nira')},()=>paused);
     };
   }
 

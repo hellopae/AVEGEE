@@ -145,3 +145,95 @@ test('YA2: left alone he dozes, the head sinks and he jolts awake; a choice make
   assert.match(src, /prefers-reduced-motion: reduce\)'\)\.matches\) return;/);
   assert.match(read('src/ui.js'), /yama-trial-idle\.js\?v=n2-fb12/);
 });
+
+// ---- MG1 / MG2: light, floor shadows and gold lettering in the minigames ----
+const fakeFloor = () => {
+  const ellipses = [], state = { alpha:1 }, stack = [];
+  const ctx = {
+    get globalAlpha() { return state.alpha; }, set globalAlpha(v) { state.alpha = v; },
+    save() { stack.push(state.alpha); }, restore() { state.alpha = stack.pop(); },
+    beginPath() {}, fill() {}, set fillStyle(v) {},
+    ellipse(x, y, rx) { ellipses.push({ x, y, rx, alpha:state.alpha }); },
+  };
+  return { ctx, ellipses };
+};
+
+test('FB12-MG1: a jumper\'s shadow stays under the feet, smaller and fainter the higher he is', async () => {
+  const { floorShadow } = await import('../src/minigames/drill-light.js');
+  const down = fakeFloor(), up = fakeFloor();
+  floorShadow(down.ctx, null, null, 260, 120, 60, 0);
+  floorShadow(up.ctx, null, null, 260, 120, 60, 1);
+  assert.equal(down.ellipses.length, up.ellipses.length);
+  assert.ok(down.ellipses.length > 0);
+  assert.ok(Math.abs(up.ellipses[0].y - down.ellipses[0].y) < 1, 'the shadow does not rise with him');
+  assert.ok(up.ellipses[0].rx < down.ellipses[0].rx);
+  assert.ok(up.ellipses[0].alpha < down.ellipses[0].alpha && up.ellipses[0].alpha >= .5);
+  assert.equal(up.ctx.globalAlpha, 1);
+});
+
+test('FB12-MG1: the jump rope and stone yard stand on their station room\'s lit floor in all four zones', async () => {
+  const { roomLighting } = await import('../src/route-blockout/room-light.js');
+  const { roomBlockout } = await import('../src/route-blockout/room-floor.js');
+  for (const zone of ['th', 'asia', 'west', 'cyberhell']) for (const key of ['lokan', 'lan']) {
+    const lighting = roomLighting({ zone, key, width:1000, height:535 });
+    assert.equal(typeof lighting.shadow, 'function', `${zone} ${key}`);
+    assert.equal(typeof lighting.finish, 'function', `${zone} ${key}`);
+  }
+  assert.equal(roomBlockout('th', 'lokan', 'img/not-the-room.webp'), null);
+  const ui = read('src/ui.js');
+  assert.match(ui, /const light=k==='lokan'\|\|k==='lan'\?mountDrillLight\(ov,zone,k,stBg\(k\)\):null/);
+  assert.match(ui, /closed=true;stop\?\.\(\);light\?\.destroy\(\)/);
+  assert.match(read('src/minigames/stone-yard.js'), /under\(x,y-size\*4\/CELL_HEIGHT,size\*\.9\);/);
+});
+
+test('FB12-MG1/MG2: the rope drill throws three shadows on one floor line and says its cue in the page', async () => {
+  const shadows = [], made = [];
+  const context = new Proxy({}, { get:(o, k) => k in o ? o[k] : (() => {}), set:(o, k, v) => (o[k] = v, true) });
+  const element = tag => {
+    const el = { tag, dataset:{}, style:{}, textContent:'', className:'', focus() {}, getContext:() => context,
+      getBoundingClientRect:() => ({ left:700, top:520, width:520, height:195 }) };
+    made.push(el); return el;
+  };
+  const before = { document:globalThis.document, Image:globalThis.Image };
+  globalThis.document = { createElement:element, documentElement:{}, querySelector:() => null, querySelectorAll:() => [], addEventListener() {} };
+  globalThis.Image = class { naturalWidth = 0; };
+  try {
+    const { drills, createExercise } = await import('../src/minigames/station-drills.js');
+    let order = [];
+    const host = { replaceChildren:(...c) => { order = c; }, parentElement:{ getBoundingClientRect:() => ({ left:0, top:0, width:1900, height:1010 }) } };
+    const light = { box:() => ({ ox:0, oy:0, w:1900, h:1016 }), shadow:(g, room, x, y, h, lift) => shadows.push({ x, y, h, lift }) };
+    const engine = createExercise('lokan');
+    const panel = drills.lokan.ui(host, engine, { art:{ zone:'th', hero:'img/hero-yama.webp', light }, listen() {}, input() {} });
+    const cue = order[0];
+    assert.equal(cue.className, 'mg-cue');
+    assert.equal(cue.tag, 'p');
+    panel.update(engine.view(), false);
+    assert.equal(cue.textContent, 'เตรียม / READY');
+    assert.equal(cue.dataset.cue, 'ready');
+    assert.equal(shadows.length, 3);
+    assert.ok(shadows.every(s => Math.abs(s.lift) < 1e-9), 'all three start on the floor');
+    assert.equal(new Set(shadows.map(s => s.y)).size, 1);
+    for (let t = 0; t < 1.5; t += .05) engine.step(.05);
+    engine.input('tap');
+    for (let t = 0; t < .25; t += .05) engine.step(.05);
+    shadows.length = 0;
+    panel.update(engine.view(), false);
+    assert.equal(shadows[2].lift > .8, true, 'the jumper is high in the air');
+    assert.equal(shadows[2].y, shadows[0].y, 'his shadow stays on the floor');
+  } finally { Object.assign(globalThis, before); }
+  assert.doesNotMatch(read('src/minigames/station-drills.js'), /fillText|sans-serif/);
+});
+
+test('FB12-MG2: minigame words use the title face inside the gold frame', () => {
+  const css = read('src/minigames/training/training.css');
+  const plate = css.match(/\.station-scene \.mg-stage>p,\.station-scene \.tr-dots,#mg-ov \.sword-score,\.g5-stoke \.g5-content\{([^}]*)\}/);
+  assert.ok(plate, 'one shared plate for the minigames');
+  assert.match(plate[1], /border:1px solid #ca9b53/);
+  assert.match(plate[1], /font-family:var\(--font-display\)/);
+  assert.match(css, /\.mg-cue\[data-cue=jump\]/);
+  for (const file of ['src/minigames/stone-yard.js', 'src/minigames/training/sword-panel.js']) assert.doesNotMatch(read(file), /sans-serif/);
+  const index = read('index.html');
+  assert.match(index, /training\.css\?v=[\w-]*-fb12"/);
+  assert.match(index, /"\.\/src\/minigames\/drill-light\.js": "[^"]*\?v=fb12"/);
+});
+

@@ -72,9 +72,10 @@ function drawJumpRope(g, left, right, middleY) {
 
 function exercisePanel(host,engine,ctx){
   const canvas=document.createElement('canvas'), status=document.createElement('p'), button=document.createElement('button');
+  const cue=document.createElement('p'); cue.className='mg-cue';   // FB12-MG2: words in the page, not painted on the canvas
   canvas.width=1040;canvas.height=390;canvas.style.cssText='width:100%;max-width:520px;max-height:36vh;object-fit:contain;align-self:center';
   button.type='button';button.className='gold training-action';button.textContent='กระโดด / Jump';
-  host.replaceChildren(canvas,status,button);button.focus();
+  host.replaceChildren(cue,canvas,status,button);button.focus();
   ctx.listen(button,'click',()=>ctx.input('tap'));
   ctx.listen(host.parentElement,'keydown',e=>{
     if(e.code!=='Space'||e.target.closest('button')&&e.target!==button)return;
@@ -88,8 +89,8 @@ function exercisePanel(host,engine,ctx){
   const cast = new Image();
   if (thai) cast.src = 'img/minigames/lokan-rope-cast.webp';
   const sprites = {};
-  for (const [key,src] of Object.entries(thai ? {} : ctx.art)) {
-    const image = new Image();image.src = src;sprites[key] = image;
+  for (const key of thai ? [] : ['hero','left','right']) {
+    const image = new Image();if (ctx.art[key]) image.src = ctx.art[key];sprites[key] = image;
   }
   function actor(key,x,foot,height,frame) {
     if (thai) {
@@ -109,7 +110,7 @@ function exercisePanel(host,engine,ctx){
     g.drawImage(image,x-width/2,foot-height,width,height);
   }
   return {update(v,paused){
-    g.clearRect(0,0,520,195);g.textAlign='center';
+    g.clearRect(0,0,520,195);
     const turns=(v.time-FIRST)/BEAT;
     const angle = turns * 2 * Math.PI;
     const swing = Math.cos(angle);
@@ -131,6 +132,11 @@ function exercisePanel(host,engine,ctx){
     const holderSpots = [180, 340];
     const airtime = Math.max(0,Math.min(1,(jump-.13)/.69));
     const rise = stumbling ? 0 : holderHeight*.40*Math.sin(Math.PI*airtime);
+    const stumbleX = stumbling ? 8*Math.sin(Math.PI*recoil/.48) : 0;
+    // FB12-MG1: each one's shadow on the room's floor; the jumper's stays down, small and faint
+    const light = ctx.art?.light, scene = light?.box(), left0 = box.left + (box.width - 520 * drawScale) / 2;
+    const under = scene && { ox:(scene.ox - left0) / drawScale, oy:(scene.oy - canvasTop) / drawScale, w:scene.w / drawScale, h:scene.h / drawScale };
+    for (const [x, lift] of [[holderSpots[0],0],[holderSpots[1],0],[260+stumbleX, rise / (holderHeight*.40)]]) light?.shadow(g, under, x, foot - (thai ? holderHeight*.035 : 0), visibleHeight, lift);   // the cels keep a few empty rows under the soles
     actor('left',holderSpots[0],foot,holderHeight,turn);
     actor('right',holderSpots[1],foot,holderHeight,turn);
     const scale = holderHeight / 220;
@@ -141,11 +147,11 @@ function exercisePanel(host,engine,ctx){
     const caught = stumbling && recoil<.19;
     const rope = () => drawJumpRope(g,left,right,caught ? foot-5 : foot-1-(1-swing)*holderHeight*.78);
     if(!caught && Math.sin(angle)<0) rope();
-    const stumbleX = stumbling ? 8*Math.sin(Math.PI*recoil/.48) : 0;
     actor('hero',260+stumbleX,foot-rise,heroHeight,frame);
     if(caught || Math.sin(angle)>=0) rope();
       const near=Math.abs(Math.atan2(Math.sin(angle),Math.cos(angle)))<=WINDOW*2*Math.PI/BEAT && v.time>=FIRST-WINDOW;
-      g.fillStyle=near?'#ffde79':'#d2c4cd';g.font='bold 16px sans-serif';g.strokeStyle='#261521';g.lineWidth=4;const cue=stumbling?'เชือกเกี่ยวเท้า! / TRIPPED':near?'กระโดด! / JUMP!':'เตรียม / READY';g.strokeText(cue,260,18);g.fillText(cue,260,18);
+      const words=stumbling?'เชือกเกี่ยวเท้า! / TRIPPED':near?'กระโดด! / JUMP!':'เตรียม / READY', mood=stumbling?'tripped':near?'jump':'ready';
+      if(cue.textContent!==words){cue.textContent=words;cue.dataset.cue=mood;}
       status.textContent='โดดพร้อมกัน / In sync '+v.hits+'/7';
     status.textContent+=' · '+Math.ceil(v.seconds-v.time)+' s';button.disabled=paused;
   }};

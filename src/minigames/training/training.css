@@ -183,3 +183,29 @@ button.lan-power-button.gold{position:relative;isolation:isolate;min-width:clamp
 .station-scene .mg-stage>.drill-start{display:flex;flex-direction:column;align-items:center;gap:10px;flex:none;box-sizing:border-box;width:min(560px,94%);max-height:100%;overflow:auto;padding:18px 20px;border:1px solid #ca9b53;border-radius:12px;background:linear-gradient(160deg,#402332f2,#1d121df2 70%);box-shadow:inset 0 0 0 4px #27131e,inset 0 0 0 5px #81603c,0 10px 36px #10051099;color:#fff3dc}
 .drill-start>p{margin:0;line-height:var(--leading-body);text-wrap:balance}
 .drill-start>p+p{color:#ffdfaa}
+
+/* FB12-MG1: the lit room lies under everything else in a drill (drill-light.js paints it). */
+#mg-ov.station-scene>canvas.drill-backdrop{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#mg-ov.station-scene:has(>.drill-backdrop)>:is(.mg-head,.mg-stage),#mg-ov.station-scene:has(>.drill-backdrop) .mg-stage>*{position:relative;z-index:1}
+#mg-ov.station-scene:has(.lan-carry-canvas)>.mg-stage{position:static}
+.mg-lan-stand{position:relative;align-self:center;flex:none}
+.mg-lan-stand::before{content:'';position:absolute;left:-22%;right:-22%;bottom:-6%;height:19%;   /* a dark panel has no floor: lamp light under his feet, his shadow in it */
+  background:radial-gradient(closest-side,rgba(6,3,8,.9),rgba(6,3,8,.5) 32%,transparent 48%),
+    radial-gradient(closest-side,rgba(233,166,82,.5),rgba(190,110,50,.22) 62%,transparent)}
+.mg-lan-stand>.mg-lan-lifter{position:relative;display:block}
+
+/* FB12-MG2 (owner 25 Dec: "plain font, plain boxes"): a minigame's words stand in the gold frame of the drill's own start panel,
+   in the game's title face. */
+.station-scene .mg-stage>p,.station-scene .tr-dots,#mg-ov .sword-score,.g5-stoke .g5-content{
+  border:1px solid #ca9b53;border-radius:12px;background:linear-gradient(160deg,#402332f2,#1d121df2);
+  box-shadow:inset 0 0 0 3px #27131e,inset 0 0 0 4px #9c7a44,0 4px 14px #0009;
+  color:#ffe9bd;font-family:var(--font-display);text-shadow:0 1px 2px #000}
+.station-scene .mg-stage>p{padding:8px 22px;font-size:clamp(15px,1.15vw,21px);font-weight:700;line-height:1.5}
+.station-scene .mg-stage>p:empty{display:none}
+.station-scene .mg-stage>p.mg-cue{flex:none;padding:7px 30px;font-size:clamp(19px,2vw,34px)}
+.station-scene .mg-stage>p.mg-cue[data-cue=jump]{color:#2a1608;text-shadow:none;background:linear-gradient(#ffefb6,#e7ab45);border-color:#fff0b4;
+  box-shadow:inset 0 0 0 3px #fff3c4aa,inset 0 0 0 4px #a8742c,0 0 22px #ffd46acc}
+.station-scene .mg-stage>p.mg-cue[data-cue=tripped]{color:#ffc2ae;border-color:#e0785f}
+.station-scene .mg-stage button{font-family:var(--font-display)}
+#mg-ov .sword-score{align-self:center;width:fit-content;max-width:100%;padding:6px 24px;font-size:clamp(14px,1.5vw,21px)}
+@media(max-height:500px){.station-scene .mg-stage>p{padding:3px 12px}.station-scene .mg-stage>p.mg-cue{font-size:16px;padding:2px 14px}#mg-ov .sword-score{padding:2px 12px}}

@@ -1,4 +1,5 @@
 import { makePowerControl } from './lan-controls.js';
+import { drawContactShadow } from '../scene-style.js';
 
 const STEPS = 6, STRIDE = .57, LIFT = 1.36, LOWER = 1.60, SECONDS = 30;
 export function stoneYard() {
@@ -74,15 +75,20 @@ export function stonePanel(host,engine,ctx) {
       const floorEnd=screenY(.665),floorStart=screenY(.704);
       const rockOffset=size*.225;
       const start=screenX(.724),end=(dropSpots[v.placed] ?? dropSpots[2])+rockOffset;
+      // FB12-MG1: the yard's lamps throw a shadow under Yama and every rock, as in the station room
+      const under=(x,ground,tall)=>{
+        ctx.art?.light?.shadow(g,{ox:(width-roomWidth)/2,oy:(height-roomHeight)/2,w:roomWidth,h:roomHeight},x,ground,tall);
+        drawContactShadow(g,x,ground,tall*1.15);   // this yard's floor is the brightest of the drills: a second pass to be seen
+      };
       const drawRock=(x,ground)=>{
-        if(rock.naturalWidth) g.drawImage(rock,x-rockSize/2,ground-rockSize,rockSize,rockSize);
+        if(rock.naturalWidth){ under(x,ground-rockSize*.12,rockSize*1.1); g.drawImage(rock,x-rockSize/2,ground-rockSize,rockSize,rockSize); }
       };
       if(dropMarker.naturalWidth){
         const markerWidth=size*1.04,markerHeight=markerWidth*dropMarker.naturalHeight/dropMarker.naturalWidth;
         g.drawImage(dropMarker,dropCenter-markerWidth/2,floorEnd-markerHeight*.53,markerWidth,markerHeight);
         const labelY=floorEnd+markerHeight*.56;
         g.save();
-        g.font=`bold ${Math.max(11,Math.round(size*.18))}px sans-serif`;
+        g.font=`700 ${Math.max(12,Math.round(size*.19))}px Trirong, Georgia, serif`;   // FB12-MG2: the game's title face
         g.textAlign='center';g.textBaseline='top';
         g.lineWidth=3;g.lineJoin='round';g.strokeStyle='#23140e';g.fillStyle='#ffe2a7';
         g.strokeText('จุดวางหิน',dropCenter,labelY);
@@ -100,6 +106,7 @@ export function stonePanel(host,engine,ctx) {
         const frame=movingRock ? (v.phase==='lifting' ? step : 7-step) : pose(v);
         const x=start+(end-start)*v.distance,y=floorStart+(floorEnd-floorStart)*v.distance;
         const drawnWidth=size*CELL_WIDTH/CELL_HEIGHT;
+        under(x,y-size*4/CELL_HEIGHT,size*.9);
         g.drawImage(sheet,frame*CELL_WIDTH,0,CELL_WIDTH,CELL_HEIGHT,
           x-drawnWidth/2,y-size*250/CELL_HEIGHT,drawnWidth,size);
       }

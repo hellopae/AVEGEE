@@ -1,5 +1,6 @@
 import { drawYamaSword, drawYamaSwordIdle, SWORD_DURATION_MS } from '../../yama-sword.js';
 import { sfx, unlock, AUDIO } from '../../sfx.js';
+import { drawContactShadow } from '../../scene-style.js';
 export const SWORD_THEMES={
   th:{edge:'#d6ab65',text:'#fff0cf',lanes:['#315244','#693b3a','#7a6239','#354c60','#70503b']},
   asia:{edge:'#c5a873',text:'#f7edda',lanes:['#324953','#703b37','#71613d','#355a54','#594258']},
@@ -80,12 +81,14 @@ export function mount(host,engine,ctx) {
           c.beginPath();c.moveTo(x+10,y-22);c.lineTo(x+w-10,y-22);c.lineTo(x+w,y-12);c.lineTo(x+w,y+12);c.lineTo(x+w-10,y+22);c.lineTo(x+10,y+22);c.lineTo(x,y+12);c.lineTo(x,y-12);c.closePath();c.fill();c.stroke();c.shadowBlur=0;
           c.globalAlpha=.65;c.strokeRect(x+7,y-16,w-14,32);c.globalAlpha=1;
           for(const cx of [x+15,x+w-15]){c.fillStyle=theme.edge;c.beginPath();c.moveTo(cx,y-4);c.lineTo(cx+4,y);c.lineTo(cx,y+4);c.lineTo(cx-4,y);c.closePath();c.fill();}
-          c.fillStyle=theme.text;c.font='bold 18px sans-serif';c.textAlign='center';c.fillText(LABELS[n.lane],x+w/2,y+5);c.restore();
+          c.fillStyle=theme.text;c.font='700 19px Trirong, Georgia, serif';c.textAlign='center';c.fillText(LABELS[n.lane],x+w/2,y+5);c.restore();
         }
         const nextBeat=Math.floor(Math.max(0,v.time-.55)/1.05);if(!paused&&nextBeat!==beat){beat=nextBeat;swordBeat(beat%4);}
       }
       const elapsed=(v.time-slashAt)*1000;
-      c.save();c.translate(slicing?190:500,slicing?530:370);c.scale(aspect,1);if(!slicing)c.globalAlpha=.85;
+      c.save();c.translate(slicing?190:500,slicing?530:370);c.scale(aspect,1);
+      drawContactShadow(c,0,0,(slicing?230:185)*.9);   // FB12-MG1: he stands on the floor of the room behind him
+      if(!slicing)c.globalAlpha=.85;
       if(elapsed>=0 && elapsed<SWORD_DURATION_MS)drawYamaSword(c,ctx.heroStyle||zone,0,0,slicing?230:185,elapsed,1,ctx.weapon?.());
       else if(!drawYamaSwordIdle(c,ctx.heroStyle||zone,0,0,slicing?230:185,v.time*1000,1,ctx.weapon?.()))drawYamaSword(c,ctx.heroStyle||zone,0,0,slicing?230:185,0,1,ctx.weapon?.());c.restore();
       if(slicing)for(const p of v.logs){c.save();c.translate(p.x*1000,p.y*560);c.scale(aspect,1);c.rotate(p.angle+p.age*.55);const split=p.state==='hit',off=split?(v.time-p.hitAt)*160:0;c.globalAlpha=split?Math.max(0,1-(v.time-p.hitAt)/.4):1;
@@ -100,7 +103,7 @@ export function mount(host,engine,ctx) {
         c.beginPath();c.moveTo(ax,ay);c.quadraticCurveTo(mx+nx*bend,my+ny*bend,bx,by);c.quadraticCurveTo(mx+nx*(bend-18),my+ny*(bend-18),ax,ay);c.closePath();c.fillStyle='#fff5c4';c.fill();
         c.strokeStyle='#ffc365';c.lineWidth=2;c.stroke();c.restore();
       }
-      if(paused){c.fillStyle='#100b18aa';c.fillRect(0,0,1000,560);c.fillStyle='#ffe7a1';c.font='bold 36px sans-serif';c.textAlign='center';c.fillText('พัก',500,280);}
+      if(paused){c.fillStyle='#100b18aa';c.fillRect(0,0,1000,560);c.fillStyle='#ffe7a1';c.font='700 36px Trirong, Georgia, serif';c.textAlign='center';c.fillText('พัก',500,280);}
     },
     destroy(){release();audio?.close().catch(()=>{});host.classList.remove('sword-practice');}
   };
