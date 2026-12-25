@@ -375,10 +375,11 @@ export function dungeonStartDeparture(g,latched,{cut=0,destroyed=false}={}) {
   const r=exitStep({at:!!(s&&dungeonAtStart(g)),latched,blocked:destroyed||cut>0||!!g.battle||!!g.pendingRecovery||!!s?.pending});
   return {latched:r.latched,leave:r.fire};
 }
-/** Ground arrow at the route start (dir = backwards along the road). */
+/** Ground arrow at the route start (dir = backwards along the road). FB12-MP2 (owner 25 Dec, t13-t15): half size on the border roads only. */
+export const ROUTE_ARROW_SIZE=.5;
 function drawStartMarker(ctx,routeId,screen,reach,w,cam,t,reduced){
   const {corridor}=geometry(routeId),a=corridor[0],b=corridor[1],p=screen(a);
-  drawExitMarker(ctx,p[0],p[1],{rx:reach*w.w*cam.scale,ry:reach*w.h*cam.scale,dir:[a[0]-b[0],a[1]-b[1]],u:Math.min(w.w,w.h)*cam.scale,t,alpha:.9,reduced});
+  drawExitMarker(ctx,p[0],p[1],{rx:reach*w.w*cam.scale,ry:reach*w.h*cam.scale,dir:[a[0]-b[0],a[1]-b[1]],u:Math.min(w.w,w.h)*cam.scale,t,alpha:.9,reduced,size:ROUTE_ARROW_SIZE});
 }
 /** Mount inside a dialog/panel. All city player coordinates remain untouched. */
 /** Two route camera distances, expressed relative to the cinematic base camera. */

@@ -17,8 +17,8 @@ export function exitStep({ at, latched, blocked = false }) {
 
 /** ลูกศรชี้ทางออกบนพื้น: วงรีเรืองทองตามระยะที่ออกได้จริง + เครื่องหมาย chevron 3 ชั้นไหลไปทางออก
  *  x,y = จุดออก (พิกเซล canvas) · rx,ry = ครึ่งแกนของวงรีระยะออก (พิกเซล) · dir = [dx,dy] ทิศที่ออกไป
- *  u = หน่วยความยาวฉาก (พิกเซล) กำหนดขนาดลูกศร · alpha 0-1 (0.55 เบา ๆ เป็นค่าตั้งต้น) */
-export function drawExitMarker(ctx, x, y, { rx, ry, dir = [0, 1], u = 100, t = 0, alpha = 1, reduced = false } = {}) {
+ *  u = หน่วยความยาวฉาก (พิกเซล) กำหนดขนาดลูกศร · alpha 0-1 (0.55 เบา ๆ เป็นค่าตั้งต้น) · size = ตัวคูณขนาดเฉพาะ chevron */
+export function drawExitMarker(ctx, x, y, { rx, ry, dir = [0, 1], u = 100, t = 0, alpha = 1, reduced = false, size = 1 } = {}) {
   const pulse = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(t / 520);
   const len = Math.hypot(dir[0], dir[1]) || 1, dx = dir[0] / len, dy = dir[1] / len;
   ctx.save();
@@ -31,14 +31,15 @@ export function drawExitMarker(ctx, x, y, { rx, ry, dir = [0, 1], u = 100, t = 0
   ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   // chevron 3 ชั้น ชี้ไปทางออก — ชั้นที่ใกล้ทางออกสว่างกว่า (ไหลตามเวลา)
-  const s = u * 0.022 * 0.55, step = u * 0.03 * 0.55, nx = -dy, ny = dx;
+  // size scales the chevrons only (FB12-MP2); the ring above stays the real reach of the exit
+  const k = 0.55 * size, s = u * 0.022 * k, step = u * 0.03 * k, nx = -dy, ny = dx;
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   for (let i = 0; i < 3; i++) {
     const fall = reduced ? 1 : 0.55 + 0.45 * Math.max(0, Math.sin(t / 380 - i * 0.9));
     const a = (0.30 + 0.45 * (i / 2)) * fall * alpha;
     const cx = x + dx * (i - 2) * step, cy = y + dy * (i - 2) * step;   // the trail runs from the room toward the exit point
     const tip = [cx + dx * s, cy + dy * s], l = [cx - dx * s + nx * s * 1.6, cy - dy * s + ny * s * 1.6], r = [cx - dx * s - nx * s * 1.6, cy - dy * s - ny * s * 1.6];
-    for (const [w, col] of [[Math.max(2, u * 0.0085 * 0.55), `rgba(30,14,8,${a * 0.8})`], [Math.max(1, u * 0.0042 * 0.55), `rgba(255,226,150,${a})`]]) {
+    for (const [w, col] of [[Math.max(2, u * 0.0085 * k), `rgba(30,14,8,${a * 0.8})`], [Math.max(1, u * 0.0042 * k), `rgba(255,226,150,${a})`]]) {
       ctx.strokeStyle = col; ctx.lineWidth = w;
       ctx.beginPath(); ctx.moveTo(l[0], l[1]); ctx.lineTo(tip[0], tip[1]); ctx.lineTo(r[0], r[1]); ctx.stroke();
     }

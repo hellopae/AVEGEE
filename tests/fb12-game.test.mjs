@@ -10,3 +10,24 @@ test('MP1: the marker over a soul does not wear the queue card panel', () => {
   assert.match(html, /^\.soul\{background:/m, 'the queue card rule that leaked onto the marker is still there');
   assert.match(html, /#ov \.mark\.soul \{ background:none; border-color:transparent; \}/);
 });
+
+test('MP2: the border road arrow is half size, the exit reach and the other arrows are untouched', async () => {
+  const { drawExitMarker } = await import('../src/exit-marker.js');
+  const draw = size => {
+    const points = [], arcs = [], widths = [];
+    const ctx = new Proxy({ createRadialGradient:() => ({ addColorStop() {} }), arc:(x, y, r) => arcs.push(r),
+      moveTo:(x, y) => points.push([x, y]), lineTo:(x, y) => points.push([x, y]) },
+      { get:(o, k) => k in o ? o[k] : () => {}, set:(o, k, v) => { if (k === 'lineWidth') widths.push(v); o[k] = v; return true; } });
+    drawExitMarker(ctx, 500, 500, { rx:80, ry:60, dir:[0, 1], u:2000, reduced:true, ...(size ? { size } : {}) });
+    const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
+    return { w:Math.max(...xs) - Math.min(...xs), h:Math.max(...ys) - Math.min(...ys), arcs, widths };
+  };
+  const full = draw(), half = draw(.5);
+  assert.ok(Math.abs(half.w / full.w - .5) < .01 && Math.abs(half.h / full.h - .5) < .01, `${half.w / full.w} ${half.h / full.h}`);
+  assert.deepEqual(half.arcs, full.arcs, 'the ring shows the reach that really leaves');
+  assert.ok(half.widths[0] < full.widths[0]);
+  const road = read('src/dungeon-view.js');
+  assert.match(road, /ROUTE_ARROW_SIZE=\.5;/);
+  assert.match(road, /size:ROUTE_ARROW_SIZE/);
+  for (const file of ['src/frontier.js', 'src/room.js']) assert.doesNotMatch(read(file), /drawExitMarker\([^;]*size:/s, file);
+});
