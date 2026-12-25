@@ -66,3 +66,9 @@ test('TK2: the dais group is drawn at 80% and the camera still frames it at full
   assert.match(town, /const tall = p\.fig\.unit \* fullUnit/);
   assert.match(town, /let minY = hero\.y - fullHero/);
 });
+
+test("TX1: the ferryman's greeting is the owner's own line", async () => {
+  const src = read('src/i18n.js');
+  assert.ok(src.includes("'harbour.greeting': 'ลุงได้ยินเสียงระฆังแล้ว จะให้ลุงพาไปที่ไหนดีล่ะ?',"));
+  assert.ok(src.includes("'harbour.greeting': 'I heard your bell. So, where shall I take you?',"));
+});
