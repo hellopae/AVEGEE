@@ -52,6 +52,8 @@ test('N2: trial render mounts the map idle pose with the same timing as yama-ani
   const m=read('src/yama-trial-idle.js');
   assert.match(m,/yamaAnimationSrc\(style, 'book-idle'\)/);
   assert.match(m,/prefers-reduced-motion/);
-  assert.doesNotMatch(m,/ctx\.filter|translateY|rotate\(/,'idle must never move or tint the art');
+  assert.doesNotMatch(m,/ctx\.filter|translateY/,'idle must never move or tint the art');
+  // FB12-YA2 (owner 25 Dec asks for gestures): only the drawn head is lowered, in headDown; the body still never moves
+  assert.equal((m.match(/rotate\(/g)||[]).length,1);assert.match(m,/function headDown\([\s\S]*?ctx\.rotate\(/);
   for(const z of ['th','asia','west','cyberhell'])assert.ok(existsSync(new URL(`../img/yama-animation-v1/${z}/book-idle.webp`,import.meta.url)),z);
 });

@@ -56,7 +56,7 @@ import { soulRises, risePlan, buildGhost, RISE } from './soul-rise.js';
 import { guardedHits } from './guard-spark.js';
 import { mountCombatSprites, warmAnimatedSprite, whenPoseCatalogReady, loadPoseCatalog, poseRecord, poseSheet } from './combat-sprites.js?v=night-v1';
 import { foeCombatKeys, foeIsControlled, FOE_SIDE_CREW_BODY_HEIGHT, foeModeChain, foeSkillOf, resolveFoePose, foePoseFace, foeContactMs, foeStaysPut, foeCardPoseStart, foeCardTurnMs } from './foe-combat.js';
-import { mountYamaTrialIdle } from './yama-trial-idle.js?v=n2';
+import { mountYamaTrialIdle } from './yama-trial-idle.js?v=n2-fb12';
 import { bindCommandPress } from './command-press.js?v=20261015-k2';
 import { drawTownTerrain } from './town-terrain.js?v=k1d';
 import {openDungeonRoutes,dungeonStatus,harbourDestinations,frontierReturnTarget} from './zone-travel.js';

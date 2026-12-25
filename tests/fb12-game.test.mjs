@@ -116,3 +116,32 @@ test('YA3: Yama is 88% beside the soul, on the desk and in the talk scene, feet 
   assert.match(read('src/talk-stage-view.js'), /move\(you, 'yama', \.8 \* COURT_YAMA\)/);
   assert.match(read('src/interrogation-ui.css'), /\.trial-comment8 \.fig\.you>img:not\(\.fx\)\{scale:\.88;transform-origin:50% 100%\}/);
 });
+
+test('YA2: left alone he dozes, the head sinks and he jolts awake; a choice makes him nod', async () => {
+  const m = await import('../src/yama-trial-idle.js');
+  const { trialFrame, DOZE_AFTER_MS:A, DOZE_CYCLE_MS:C } = m, at = (idle, nod, have) => trialFrame(100000 + idle, 100000, nod, have);
+  for (const t of [0, 3000, A - 1]) assert.match(at(t), /^pose[012]$/, 'the blink loop until 12 s');
+  assert.equal(A, 12000);
+  assert.deepEqual([50, 1000, 1500, 1900, 2500].map(t => at(A + t)), ['pose2', 'shut3', 'shut6', 'shut9', 'shut12']);
+  assert.equal(at(A + 3400), 'pose0', 'awake at once, eyes open');
+  assert.equal(at(A + C + 2500), 'shut12', 'and again later');
+  assert.match(at(A + C - 100), /^pose/);
+  const nod = { at:100000 + 2000, pose:'point' };
+  assert.deepEqual([2050, 2200, 2400].map(t => at(t, nod)), ['open4', 'open9', 'open4']);
+  assert.match(at(2600, nod), /^pose/);
+  // a drawn pose replaces the stand-in as soon as it has a file; until then nothing is requested
+  assert.deepEqual(Object.keys(m.TRIAL_POSE_FILES), ['think', 'scratch', 'point', 'thumbsUp', 'doze']);
+  assert.ok(Object.values(m.TRIAL_POSE_FILES).every(file => file === null));
+  assert.equal(at(2050, nod, name => name === 'point'), 'point0');
+  assert.equal(at(A + 100, null, name => name === 'doze'), 'doze0');
+  assert.equal(at(5100, null, name => name === 'think'), 'think0');
+  for (const zone of ['th', 'asia', 'west', 'cyberhell']) {
+    const chin = m.TRIAL_CHIN[zone];
+    assert.ok(chin.every(([x, y], i) => y > 260 && y < 320 && (!i || x > chin[i - 1][0])), zone);
+  }
+  // the head drop always covers what the tilt lifts at the chin's edge (55 px from the middle)
+  for (const [, drop] of [...m.DOZE_STEPS, ...m.NOD_STEPS]) if (drop) assert.ok(Math.sin(drop * .45 * Math.PI / 180) * 55 < drop);
+  const src = read('src/yama-trial-idle.js');
+  assert.match(src, /prefers-reduced-motion: reduce\)'\)\.matches\) return;/);
+  assert.match(read('src/ui.js'), /yama-trial-idle\.js\?v=n2-fb12/);
+});
