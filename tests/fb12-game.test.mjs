@@ -31,3 +31,13 @@ test('MP2: the border road arrow is half size, the exit reach and the other arro
   assert.match(road, /size:ROUTE_ARROW_SIZE/);
   for (const file of ['src/frontier.js', 'src/room.js']) assert.doesNotMatch(read(file), /drawExitMarker\([^;]*size:/s, file);
 });
+
+test('TK2: the dais group is drawn at 80% and the camera still frames it at full size', async () => {
+  const { DAIS_FIGURE_SCALE } = await import('../src/talk-stage.js');
+  assert.equal(DAIS_FIGURE_SCALE, .8);
+  const town = read('src/talk-stage-town.js');
+  assert.match(town, /size:dais \? DAIS_FIGURE_SCALE : 1/);
+  assert.match(town, /HERO_H \*= size; CREW_H \*= size;/);
+  assert.match(town, /const tall = p\.fig\.unit \* fullUnit/);
+  assert.match(town, /let minY = hero\.y - fullHero/);
+});

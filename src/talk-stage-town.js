@@ -1,6 +1,6 @@
 // talk-stage-town.js — FB9-T4: the talk scene on the town map. Display only: nobody's real position, job, queue or save is touched; scene.js simply
 // does not draw the ordinary body of somebody who is standing in the scene, and draws this one instead.
-import { talkStage, figureFor, stagePlaces, whoLooksWhere, DAIS_HERO, DAIS_NIRA } from './talk-stage.js';
+import { talkStage, figureFor, stagePlaces, whoLooksWhere, DAIS_HERO, DAIS_NIRA, DAIS_FIGURE_SCALE } from './talk-stage.js';
 import { drawFigure, cloudPose, CLOUD, figureUrl } from './talk-stage-view.js';
 import { artUrl, drawHeroWalk, drawStandee } from './art.js';
 import { drawAnimatedSprite } from './combat-sprites.js?v=night-v1';
@@ -36,7 +36,7 @@ export function layoutTownStage(g, stage, canWalk) {
   const figures = new Map(ids.map(id => [id, figureFor(id, { zone:g.zone, soulArt:stage.soulArt })]).filter(([, fig]) => fig));
   const niraSpot = dais ? { ...DAIS_NIRA } : null;
   const places = stagePlaces({ ids:[...figures.keys()], hero, nira:niraSpot, canStand, wide:id => !!figures.get(id)?.wide });
-  return { zone:g.zone, hero, boat, people:places.map(p => ({ ...p, fig:figures.get(p.id) })) };
+  return { zone:g.zone, hero, boat, size:dais ? DAIS_FIGURE_SCALE : 1, people:places.map(p => ({ ...p, fig:figures.get(p.id) })) };
 }
 
 let lastCloud = null;
@@ -60,6 +60,8 @@ export function townStage(g, canWalk) {
 /** scene.js calls this inside its actor pass: everybody is put into the y-sorted layer with the same shade and floor shadow as any actor. */
 export function drawStagePeople(on, { g, ctx, t, at, depth, shade, spot_, overlay, HERO_H, CREW_H, reduced, mapName }) {
   const { stage, hero, people } = on;
+  const size = stage.town.size, fullHero = HERO_H, fullUnit = CREW_H * .95;   // full = what the camera frames; drawn = times size
+  HERO_H *= size; CREW_H *= size;
   const unit = CREW_H * .95, time = reduced ? 0 : t;
   const looks = whoLooksWhere([{ id:'yama', x:hero.x }, ...people], stage);   // FB10: people who talk face each other
   const heroLooks = looks.get('yama') === 'L' ? -1 : 1;
@@ -74,10 +76,10 @@ export function drawStagePeople(on, { g, ctx, t, at, depth, shade, spot_, overla
     draw(true);
     if (yamaTalks) lit(c, () => draw(false));
   }));
-  let minY = hero.y - HERO_H, minX = hero.x - HERO_H * .6, maxX = hero.x + HERO_H * .6, maxY = hero.y + 8;
+  let minY = hero.y - fullHero, minX = hero.x - fullHero * .6, maxX = hero.x + fullHero * .6, maxY = hero.y + 8;
   for (const p of people) {
     const talking = p.id === stage.speaker, face = looks.get(p.id);
-    const tall = p.fig.unit * unit * (p.fig.cloud ? 1.4 : 1), half = tall * (p.fig.wide ? .75 : .4);
+    const tall = p.fig.unit * fullUnit * (p.fig.cloud ? 1.4 : 1), half = tall * (p.fig.wide ? .75 : .4);
     minY = Math.min(minY, p.y - tall); maxY = Math.max(maxY, p.y + 12); minX = Math.min(minX, p.x - half); maxX = Math.max(maxX, p.x + half);
     spot_(p.x, p.y, p.fig.unit * unit);
     at(depth(p.x, p.y), () => {

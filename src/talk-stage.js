@@ -213,6 +213,10 @@ const CLOUD_SLOT = Object.freeze([60, 16]);
 /** closePair(): the soul on Yama's right, the relative between the two and half a step nearer to us (the owner's own drawing). */
 const PAIR_SLOTS = Object.freeze({ soul:[57, 3], mate:[25, 17], big:[31, 18] });   // big = a guard or Wukong: clear of Yama
 
+/** FB12-TK2 (owner 25 Dec, t16): everybody standing on the judgement dais in a talk is drawn this much smaller - all alike, so their sizes among
+ *  themselves stay. The camera still frames the full-size group (talk-stage-town.js), so it does not zoom them big again. */
+export const DAIS_FIGURE_SCALE = .8;
+
 /**
  * ids = who stands (Nira may be among them) · hero = Yama's feet · nira = Nira's own post there · canStand(x, y) = walkable floor
  * -> [{ id, x, y, face }] in the order given. Nobody shares a spot; a spot off the floor slides to the nearest free floor.
