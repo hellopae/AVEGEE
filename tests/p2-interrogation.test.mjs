@@ -23,7 +23,7 @@ g.usedCases=ALL_CASES.map(x=>x.k).filter(k=>k!==c.k);
   let s;if(c.k==='devaMonk'){g.queue=[];g.storyCaseDone={...g.storyCaseDone,nurse:true};g.zoneCases.th=5;g.ensureDevaCase();s=g.queue[0];}else if(c.quest){g.queue=[];assert.ok(g.enqueueQuestCase(c.k));s=g.queue[0];}
   else if(c.k==='wanthong'){g.queue=[];g.zoneCases.th=12;g.storyCaseDone={sitaledger:true};g.zoneEvents.th={...g.zoneEvents.th,devaTest:'cleared',frontierBreach:'cleared',sitaHanuman:'cleared'};g.ensureStoryCase();s=g.queue.find(x=>x.case===c.k);}   // T5'/1: the 13th case comes through its own door
   else if(c.z2){   // Z2-EVENTS: the story / relative cases come through their own doors (story case at its number · relative when its crew member is hired)
-   g.zone='asia';g.queue=[];g.kinSeen={};g.storyCaseDone=c.k==='satorifather'?{apeelder:true,guanyinfather:'ok'}:c.k==='guanyinfather'?{apeelder:true}:{};g.coin=99999;g.zoneEvents.asia={asiaDevaTest:'cleared',asiaRageBreach:'cleared'};g.zoneCases.asia=14;
+   g.zone='asia';g.queue=[];g.kinSeen=Object.fromEntries(Z2_KIN.filter(r=>r.k!==c.k).map(r=>[r.k,true]));g.kinRest={};g.storyCaseDone=c.k==='satorifather'?{apeelder:true,guanyinfather:'ok'}:c.k==='guanyinfather'?{apeelder:true}:{};g.coin=99999;g.zoneEvents.asia={asiaDevaTest:'cleared',asiaRageBreach:'cleared'};g.zoneCases.asia=14;
    if(c.k==='orochiman'){g.zoneEvents.asia={asiaDevaTest:'cleared',asiaWukong:'cleared'};g.zoneCases.asia=8;}
    const row=Z2_KIN.find(r=>r.k===c.k);
    if(row){if(row.crew==='guard'){g.zoneEvents.asia.asiaGuardTest='cleared';g.hireGuard();}else if(!g.crew.some(x=>x.k===row.crew))g.hire(row.crew);g.ensureKinCases();}else g.ensureStoryCase();
@@ -34,7 +34,7 @@ g.usedCases=ALL_CASES.map(x=>x.k).filter(k=>k!==c.k);
    if(Z4_KIN.some(r=>r.k===c.k)){g.guard=g.guard||{id:'cyberhell:guard',k:'guard',kind:'guard',homeZone:'cyberhell',morale:100};g.ensureKinCases();}else g.ensureStoryCase();   // WATSON-03's quest comes through the Guard (a relative of the Guard)
    s=g.queue.find(x=>x.case===c.k);}
   else if(c.z3kin){   // T7c/6: a relative of Zone 3's crew comes when its crew member is hired and Eirlin's test is passed
-   g.zone='west';g.queue=[];g.kinSeen={};g.coin=99999;g.zoneEvents.west={westHypnotized:'cleared',westVampireBreach:'cleared',westDevaTest:'cleared'};
+   g.zone='west';g.queue=[];g.kinSeen=Object.fromEntries(Z3_KIN.filter(r=>r.k!==c.k).map(r=>[r.k,true]));g.kinRest={};g.coin=99999;g.zoneEvents.west={westHypnotized:'cleared',westVampireBreach:'cleared',westDevaTest:'cleared'};
    const row=Z3_KIN.find(r=>r.k===c.k);
    if(row.crew==='guard'){g.guard=g.guard||{id:'west:guard',k:'guard',kind:'guard',homeZone:'west',morale:100};}else if(!g.crew.some(x=>x.k===row.crew))g.hire(row.crew);
    g.ensureKinCases();s=g.queue.find(x=>x.case===c.k);}

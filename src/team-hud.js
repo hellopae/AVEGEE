@@ -22,7 +22,7 @@ export function teamStatus(g,a,worker=false){
  }
  return {hp,hunger,duty,starved:hunger===0,busy:worker?!!(a.eatOrder||a.job||a.resting||a.mode==='rest'||a.supplyRest||a.teaRest):!!(a.eatOrder||!actorStanding(a)||a.at||a.buildK||a.escort||a.cook)};
 }
-export function teamMembers(g){return [...(g.workers?.()||[]).map(a=>({a,worker:true})),...g.crew.filter(a=>!a.self).map(a=>({a,worker:false})),...(g.guard?[{a:{...g.guard,name:g.guard.name||guardName(g.zone)},worker:false}]:[])];}
+export function teamMembers(g){return [...(g.workers?.()||[]).map(a=>({a,worker:true})),...g.crew.filter(a=>!a.self).map(a=>({a,worker:false})),...(g.guard?[{a:{...g.guard,name:g.guard.name||guardName(g.zone,getLang())},worker:false}]:[])];}
 const portrait=(a,worker,art)=>worker?`<span class="team-face worker-face" style="background-image:url('${esc(workerSheet(a.homeZone))}')"></span>`:`<img class="team-face" src="${esc(art(a))}" alt="">`;
 // T1: the town HUD shows HP as the green ring round the picture and ONE gold hunger bar under it (the manage dialog keeps both bars via bars())
 const ring=(s,face)=>`<span class="hp-ring" style="--hp:${s.hp}">${face}</span>`;
@@ -133,6 +133,24 @@ function travelTeamHtml(g,art){
  return personnelDialogHtml('combat',title,null,body,null,title);
 }
 
+// FB8 MN1 (owner 23 Dec, menu1): each zone's guard stands in the last slot as tall as the helpers beside him (hat to feet, weapons not
+// counted).  Painted bounds of each guard drawing as fractions of its square: left, right, top of the BODY, bottom.  `flip` turns him
+// to face left (owner: Guan Yu); his blade rises above the body and is allowed to leave the slot, never cut.
+export const GUARD_LINEUP = Object.freeze({
+  th:{l:.172,r:.81,t:.006,b:.997}, asia:{l:.208,r:.837,t:.278,b:1,flip:true,blade:.096},
+  west:{l:.365,r:.932,t:.059,b:.973}, cyberhell:{l:.314,r:.773,t:.059,b:.973},
+});
+// a helper's body in the same slot: the picture is as wide as the slot, scaled 1.15, and stands .092 slot-widths above its floor
+const SLOT_BODY=.998*1.15, SLOT_FOOT=.092, SLOT_TALL=4/3;
+/** CSS of the guard picture inside his slot; `reach` = how far (slot widths) anything of his rises above the slot */
+export function guardLineupFit(zone){
+  const f=GUARD_LINEUP[zone]||GUARD_LINEUP.th, size=SLOT_BODY/(f.b-f.t), bottom=SLOT_FOOT-(1-f.b)*size;
+  const centre=(f.l+f.r)/2, left=.5-(f.flip?1-centre:centre)*size;
+  const reach=f.blade==null?0:Math.max(0,SLOT_FOOT+(f.b-f.blade)*size-SLOT_TALL);
+  const pct=v=>(v*100).toFixed(1)+'%';
+  return {size,left,bottom,reach,style:`--guard-size:${pct(size)};--guard-left:${pct(left)};--guard-bottom:${pct(bottom/SLOT_TALL)};--guard-flip:${f.flip?-1:1}`};
+}
+
 export function teamManageHtml(g,art,selected='',active='combat',{stand=art,ability=()=>'',travel=false}={}){
  if(travel)return travelTeamHtml(g,art);
  const [workers,regional]=teamHudRows(g),tea=g.stations.some(s=>s.def.k==='tea'&&!s.build&&!s.repair);
@@ -153,13 +171,14 @@ export function teamManageHtml(g,art,selected='',active='combat',{stand=art,abil
   return a?`<div class="personnel-slot" aria-label="${esc(a.name)}">${icon(stand(a)||art(a))}</div>`
     :'<div class="personnel-slot is-empty" aria-label="ช่องทีมต่อสู้ว่าง"></div>';
  });
- if(guard&&!final)slots.push(`<div class="personnel-slot is-guard" aria-label="${esc(guard.name)}">${icon(stand(guard)||art(guard))}</div>`);
+ const fit=guard&&!final?guardLineupFit(guard.homeZone||g.zone):null;
+ if(fit)slots.push(`<div class="personnel-slot is-guard" style="${fit.style}" aria-label="${esc(guard.name)}">${icon(stand(guard)||art(guard))}</div>`);
  const renderCard=({a,worker})=>{
   const s=teamStatus(g,a,worker),isGuard=a.k==='guard',isGuide=!!a.guestGuide,picked=!isGuide&&inParty(a);
   const why=final&&!isGuard?g.finalTeamWhy(a):'';
   const canRest=worker?tea&&!a.teaRest:tea&&!a.reader&&actorStanding(a)&&(s.hp<100||s.hunger<100);
   return `<article class="personnel-member${a.id===selected?' is-selected':''}" data-team-card="${esc(a.id)}">
-   <div class="personnel-portrait${picked&&!worker&&!isGuard?' is-picked':''}">
+   <div class="personnel-portrait${picked&&!worker&&!isGuard?' is-picked':''}${isGuard&&GUARD_LINEUP[a.homeZone||g.zone]?.flip?' is-turned':''}">
    ${worker?workerPortrait(a):icon(art(a))}${worker?'':`<span class="personnel-duty-tag">${esc(s.duty)}</span>`}</div>
    <div class="personnel-member-copy"><h3>${esc(a.name)}</h3>${bars(s)}
    <div class="personnel-readings">HP ${s.hp}/100<br>ความอิ่ม ${s.hunger}/100</div>
@@ -176,7 +195,7 @@ export function teamManageHtml(g,art,selected='',active='combat',{stand=art,abil
    </div></article>`;
  };
  const combat=`<div class="personnel-intro personnel-intro-action"><p>จัดทีมต่อสู้ เพื่อเตรียมรับมือศัตรูที่กำลังมาถึง</p>${done()}</div>
- <div class="personnel-lineup" style="--lineup-columns:${Math.max(4,slots.length)}">${slots.join('')}</div>
+ <div class="personnel-lineup" style="--lineup-columns:${Math.max(4,slots.length)};--lineup-reach:${(fit?.reach||0).toFixed(3)}">${slots.join('')}</div>
  <div class="personnel-roster">${reapers.map(renderCard).join('')}</div>`;
  const staff=`<div class="personnel-intro"><p>กำหนดหน้าที่ของคนงานในโซนนี้</p><p>${wages()}</p>${stock(g)}
  ${canteenBuilt(g)?`<small>อาหารพร้อมเสิร์ฟ ${canteenState(g).meals} ชุด</small>`:''}</div>

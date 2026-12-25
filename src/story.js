@@ -1,32 +1,33 @@
-import { ART as BOAT_ART } from './boatman.js';
 import { SIGNAL_STORIES, MERCHANT_STORIES } from './e1-content.js';
 import {bossGuideStory} from './boss-guides.js';
 import { t, getLang } from './i18n.js';
-import { BATTLE, WEAPONS, CHALLENGE_WEAPON_IDS } from './data.js';
+import { BATTLE, WEAPONS, CHALLENGE_WEAPON_IDS, BOSS_NAMES } from './data.js';
 import { weaponCutsceneSrc } from './weapons.js';
 import { Z1_STORIES, TEAM_MOVE_UNLOCK } from './z1-events.js';
 import { Z3_FRONTIER_STORIES } from './z3c-frontier.js';
 import { Z4H_STORY_OVERRIDES } from './z4h-final.js';   // T8d (Rae R2 D 8): the texts of the finale replace the old ones under the same keys
 // Story panels share the intro comic layout; rewards are granted by game logic.
 const panel = (id, title, line) => ({ image:`img/story-${id}.webp`, title, line });
-const devaPanel = (zone, lineKey) => ({ get title() { return t('deva.intro.title'); }, pages:[{
+// FB8-T2: `voice` = who says a page whose words carry no name (the talk scene shows that figure with an empty plate - no text is added).
+const devaPanel = (zone, lineKey, voice, plateKey) => ({ get title() { return t('deva.intro.title'); }, pages:[{ voice, get plate() { return plateKey ? t(plateKey) : ''; },
   image:zone === 'th' ? 'img/deva-intro/deva-intro-th-beggar-v3.webp' : `img/deva-intro/deva-intro-${zone}-v1.webp`, get title() { return t('deva.intro.title'); }, get line() { return t(lineKey); },
 }] });
 // G3b — คัตซีนรับอาวุธประจำโซน: ภาพ 16:9 วาดโดย Kittanate/Codex ที่ img/weapons/weapon-cutscene-<id>.jpeg
 // แยกจาก STORY ตั้งใจ: ภาพยังไม่มีไฟล์ได้ (renderStoryComic ใส่ภาพแทนให้เอง ไม่ error) · เทสต์ "ทุกหน้าเรื่องมีไฟล์จริง" จึงไม่ตีธงรายการนี้
 // ข้อความ = ชื่ออาวุธ + บทพูด "ชนะ" ของบอสโซนนั้น (ร่าง Minnie) · เล่นครั้งเดียวต่ออาวุธ (g.storySeen)
 const weaponStory = id => ({ get title() { return t('weapon.cutscene.title'); }, pages:[{
-  image:weaponCutsceneSrc(id), fallback:'🗡️', get title() { return t(`weapon.${id}.name`); },
+  image:weaponCutsceneSrc(id), fallback:'🗡️', voice:BOSS_NAMES[WEAPONS[id].zone].frontier,   // the beaten boss's own words (the second row is the hint)
+  get title() { return t(`weapon.${id}.name`); },
   get line() { return `${t(`challenge.${WEAPONS[id].zone}.win`)}\n\n${t('weapon.reward.hint')}`; },
 }] });
 export const WEAPON_STORY = Object.fromEntries(CHALLENGE_WEAPON_IDS.map(id => [`weapon-${id}`, weaponStory(id)]));
 export const STORY = {
   'c1-guard-arrival': { title:'ยักษ์ทวารบาลเข้าร่วมทีม', pages:[{ image:'img/crew-guard-cutscene.webp', title:'ทีม 4 คน', line:'ยักษ์ทวารบาลเข้าช่วยทีมแล้ว ปลดล็อกบัญชาการประสานยมทูตพิพากษา' }] },
-  'deva-th-praise':devaPanel('th', 'deva.th.praise'),
-  'deva-th-warning':devaPanel('th', 'deva.th.warning'),
+  'deva-th-praise':devaPanel('th', 'deva.th.praise', 'อรุณเดช'),
+  'deva-th-warning':devaPanel('th', 'deva.th.warning', 'ขอทาน', 'deva.beggar'),
   'deva-west':devaPanel('west', 'deva.west.arrival'),
   'deva-cyberhell':devaPanel('cyberhell', 'deva.cyberhell.arrival'),
-  'deva-asia':devaPanel('asia', 'deva.asia.arrival'),
+  'deva-asia':devaPanel('asia', 'deva.asia.arrival', 'คุโรฮะ'),
   th: { title:'โซน 1 · เพลิงที่ตื่นขึ้น', en:{ title:'Zone 1 · The Awakening Flame' }, reward:'flameCharge', pages:[
     { ...panel('th-01','ดาบเพลิงของพี่ใหญ่','พี่ใหญ่รวบรวมพลังเพื่อทดสอบน้องชาย ฟาดดาบเพลิงใส่ยมบาทน้อย'),
       en:{ title:'The Elder Brother’s Flaming Sword', line:'To test his younger brother, Yomathat gathers his power and swings his flaming sword at Yama.' } },
@@ -83,29 +84,11 @@ Object.assign(STORY, Z4H_STORY_OVERRIDES);   // T8d: cyber-approach (after wave 
 /** T6: a scene whose pages carry `en:{title,line}` (and `en:{title}` on the scene) is shown in English when the game is in English; every older (Thai only) scene comes back as it is. */
 const localizeStory = story => (story && getLang() === 'en' && (story.en || story.pages?.some(p => p.en)))
   ? { ...story, title:story.en?.title || story.title, pages:story.pages.map(p => (p.en ? { ...p, ...p.en } : p)) } : story;
-export const storyOf = key => localizeStory(storyOfThai(key));
+// FB9-T4: which story a returned object is - the talk scene needs the key to know who stands in its background (talk-stage.js)
+const STORY_KEYS = new WeakMap();
+export const storyKeyOf = story => STORY_KEYS.get(story) || '';
+export const storyOf = key => { const story = localizeStory(storyOfThai(key)); if (story) STORY_KEYS.set(story, key); return story; };
 const storyOfThai = key => STORY[key] || Z1_STORIES[key] || (key === TEAM_MOVE_UNLOCK ? teamMoveUnlockStory() : key === 'asia-big-fire-unlock' ? bigFireUnlockStory() : null) || SIGNAL_STORIES[key] || (key.startsWith('mrun-') && MERCHANT_STORIES[key.slice(5)] ? {compact:true,title:'พ่อค้าควันทองตามมาถึงแล้ว',pages:[{image:'img/merchant.webp',title:'พ่อค้าควันทอง',line:MERCHANT_STORIES[key.slice(5)]}]} : null) || WEAPON_STORY[key] || bossGuideStory(key);
-// MN1a: only single-character pages. A crew cutscene or a painted scene stays in the comic.
-const portraitActors = new Map([
-  ['img/crew-kan-profile.webp', 'kan'],
-  [BOAT_ART.portrait, 'boatman'],
-  ['img/merchant.webp', 'merchant'],
-]);
-export function storyTalkLines(story) {
-  if (story.pages.length !== 1) return null;
-  const { image, line } = story.pages[0];
-  const actor = portraitActors.get(image);
-  if (!actor) return null;
-  return line.split('\n').filter(Boolean).map(row => {
-    const [prefix, ...rest] = row.split(':');
-    const name = rest.length ? prefix.trim() : '';
-    const who = /^(บรรยาย|Narrator)$/.test(name) ? '' : name;
-    const speaker = /^(ยามา|ยมบาทน้อย|Yama)$/.test(who) ? 'hero' : 'npc';
-    const npc = /^(นิรา|Nira)$/.test(who) ? 'nira' : actor;
-    const text = rest.length ? rest.join(':').trim().replace(/^"(.*)"$/, '$1') : row;
-    return { who, text, speaker, npc, profile:npc === actor ? image : null };
-  });
-}
 
 // Z1-EVENTS: the window shown in the middle of the border boss fight (owner: "หน้าต่างแจ้งเตือน ยามาได้ท่าไม้ตายใหม่"). Name and text are the ability's own.
 const teamMoveUnlockStory = () => ({ title:'ยามาได้ท่าไม้ตายใหม่', pages:[{ image:'img/z1-events/cut-guard-joins-th.webp', fallback:'⚔️',

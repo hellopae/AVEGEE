@@ -4,6 +4,8 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {rewardView,startRewardCount,selectedLivingFoeId,battleStatuses,specialMoveKey} from '../src/battle-result.js';
 import {createGame} from '../src/game.js';
+import {roadBattlePosition} from '../src/battle-floor.js';
+import {themeBackground} from '../src/theme-assets.js';
 import {win} from './final-event-helpers.mjs';
 import {COMBAT_SKILLS} from '../src/combat-skills.js';
 globalThis.Image ??= class {};
@@ -72,6 +74,17 @@ function rewardHarness(g,{reduced=false}={}) {
   return {ctx,c,dlg,get html(){return html;},get changes(){return changes;},get closes(){return closes;},node:name=>elements.get('[data-reward-'+name+']'),
     open:()=>ctx.openBattleReward(),oldCloseEvent:()=>[...events].forEach(fn=>fn())};
 }
+test('BG1 + BA7: on the road the live border stands behind the reward; the battle painting (with its crop) only off the road',()=>{
+  for (const [zone,id] of [['asia',23],['west',34]]) for (const onRoad of [true,false]) {
+    const background=`img/frontier-route/battle-border-${id}-v1.webp`;let live=0;
+    const h=rewardHarness({zone,pendingReward:{background,coin:5,exp:0,items:[],abilities:[]}});
+    Object.assign(h.ctx,{document:{body:{}},onBorderRoad:()=>onRoad,roadBattlePosition,themeBackground,showBattlePlace:()=>{live++;}});
+    h.open();
+    assert.equal(live,onRoad?1:0);
+    assert.equal(h.html.includes(`class="reward-world-image" src="${background}"`),!onRoad);
+    if(!onRoad)assert.ok(h.html.includes('object-position:'+roadBattlePosition(background)));
+  }
+});
 test('B3 real paid mob receipt: opening, skipping, repeated clicking and closing never grant again',()=>{
   const g=createGame();g.mobs.push({id:999,kind:0});g.startMobBattle(0);win(g);g.endBattle();assert.ok(g.pendingReward);
   const before=JSON.stringify([g.coin,g.exp,g.inventory,g.weapons]),receipt=g.pendingReward;const h=rewardHarness(g);h.open();

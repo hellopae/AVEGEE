@@ -28,6 +28,7 @@ export function scanSize(nw, nh) {
 }
 
 function measure(img) {
+  if (!img) return Promise.resolve(null);   // the fight was drawn again (or closed) before the picture was asked for
   const src = img.currentSrc || img.src;
   // A repaint creates a new <img> even on a cache hit. Its intrinsic dimensions
   // must be ready too, or the dash and atlas can both lock onto a zero-width box.
@@ -238,6 +239,8 @@ function applyFoeSizes(stage, adultVis, sr, measured, loneHero) {
       roomW:!solo && !eirlin && rr.width > 8 ? rr.width : Infinity });
     if (!plan) continue;
     const props = { width:`${plan.w}px`, height:`${plan.h}px`, 'max-width':'none', 'max-height':'none', 'object-fit':'fill' };
+    // FB11 WK5: the clone's drawing has clear pixels under its feet (Wukong's has none): it is set down by that much, onto his floor line
+    if (key === 'boss-wukong-clone-asia') props.translate = `0 ${Math.max(0, 1 - box.t - box.h) * plan.h}px`;
     putStyle(im, props);
     const id = root.dataset.foeId; if (id) out.set(id, { src:im.getAttribute('src') || '', props });
   }

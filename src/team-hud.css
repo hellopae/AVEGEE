@@ -114,6 +114,8 @@ dialog.team-manage[open],dialog.nira-office[open] {
   align-items:center;
   gap:clamp(6px,1.25vw,28px);
   padding:clamp(7px,1.2vw,28px);
+  /* FB8 MN1: room for a guard's blade that rises above his slot */
+  padding-top:calc(clamp(7px,1.2vw,28px) + var(--lineup-reach,0) * clamp(56px,12.4vw,264px));
   border:1px solid var(--personnel-line);
   border-radius:8px;
   background:var(--personnel-card);
@@ -134,7 +136,8 @@ dialog.team-manage[open],dialog.nira-office[open] {
   background:linear-gradient(var(--personnel-inset),var(--personnel-inset)) padding-box,
     linear-gradient(110deg,#ffe5a3,#996324 68%,#ecc573) border-box;
 }
-.personnel-slot.is-guard { border-color:transparent; background:none; }
+.personnel-slot.is-guard { border-color:transparent; background:none; position:relative; overflow:visible; }
+.personnel-slot.is-guard img { position:absolute; width:var(--guard-size); max-width:none; height:auto; aspect-ratio:1; left:var(--guard-left); bottom:var(--guard-bottom); transform:scaleX(var(--guard-flip,1)); }
 .personnel-roster {
   display:grid;
   grid-template-columns:repeat(7,minmax(0,1fr));
@@ -155,6 +158,7 @@ dialog.team-manage[open],dialog.nira-office[open] {
 .personnel-portrait > img { display:block; width:100%; height:100%; object-fit:cover; }
 .personnel-portrait > img.personnel-worker-portrait { object-fit:contain; }
 .personnel-portrait.is-picked > img { opacity:.56; }
+.personnel-portrait.is-turned > img { transform:scaleX(-1); }   /* FB8 MN1: the owner's second arrow - Guan Yu's card faces left as well */
 .personnel-duty-tag {
   position:absolute;
   inset:0 0 auto;

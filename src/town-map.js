@@ -102,11 +102,11 @@ function drawLockPlaque(ctx,x,bottom) {
 /** Construction sites are visible; roads and stairs are supplied by the new town painting.
  *  A locked site is a dark footprint with a plaque explaining the unlock requirement;
  *  the next recommended site gets a brighter pulsing ring and a star. Buildings already built are never touched. */
-export function drawTownGround(ctx,g,now=Date.now()) {
+export function drawTownGround(ctx,g,now=Date.now(),sites) {
   if (!isTownZone(g.zone)) return;
   // Vacant construction pads help the player discover destinations before approaching.
   const rec = g.recommendedBuild?.();
-  for(const site of townSites(g)) {
+  for(const site of sites??townSites(g)) {
     if(site.state!=='plot' || site.def.cost<=0) continue;
     const d=site.def, locked=!!g.buildLocked?.(d.k), isRec=!locked && rec===d.k;
     const rx=Math.min(62,d.bw*.32), cy=d.by-14, q=.5+.5*Math.sin(now/420);

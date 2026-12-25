@@ -38,5 +38,5 @@ test('E8-fix the v2 sheet walk (fallback while the rig loads) still looks the wa
 });
 test('E8-fix the town idle atlas (drawn facing left) gets the flipped face; the frontier camp spot keeps the way she has always looked', () => {
   assert.match(readFileSync('src/scene.js', 'utf8'), /drawAnimatedSprite\(cx,'nira:'\+g\.zone,'idle',c\.x,c\.y,crewHeight,t,-motion\.face\)/);
-  assert.match(readFileSync('src/frontier.js', 'utf8'), /characterScale\('nira'\), t, '📋', -1\)/);
+  assert.match(readFileSync('src/frontier.js', 'utf8'), /characterScale\('nira'\), t, '📋', standSign\(looks\?\.get\('nira'\),'R',-1\)\)/);   // FB10: she turns to whoever speaks; -1 (left) while nobody talks
 });

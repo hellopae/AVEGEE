@@ -7,7 +7,7 @@ import {LEGACY_SAVE_KEY,validSlot,writeSaveSlot,readSaveSlot,clearSaveSlot,recor
 import {punishmentLevel,normalizePunishment,advancePunishments} from './punishment.js';
 import { CYBERHELL_LAYOUT } from './town-cyberhell-layout.js';
 import { SIGNAL_KEYS, RETURN_GUARD_EVENTS, signalStory, signalReady, signalRequirements, refreshSignalClose, finishSignalStory, migrateSignal } from './signal-arc.js';
-import { initializeQuests, unlockQuestPorts, advanceQuest, recordQuestVerdict, merchantAvailable, advanceMerchant, finishQuestFight } from './side-quests.js';
+import { initializeQuests, unlockQuestPorts, advanceQuest, recordQuestVerdict, merchantAvailable, advanceMerchant, finishQuestFight, SIDE_QUESTS } from './side-quests.js';
 import { QUEST_FIGHTS, questFightFoes } from './quest-fights.js';
 import { COMBAT_SKILLS, skillForActor, skillBelongsTo, skillUnlocked, skillEffect, grantProtection, absorbShield, attackBuff, teamCombo, applyCombo } from './combat-skills.js';
 import { partyCap, selectablePartyMax, scaleEncounter } from './party-balance.js';
@@ -17,7 +17,7 @@ import {startTeaRest,advanceTeaRest,startRecoveryTeaRest,finishRecoveryRest} fro
 import { WANTHONG, KHUN_PHAEN_WINS } from './z1-wanthong.js';   // T5'/1
 import { YOMATHAT } from './z1-yomathat.js';   // T5'/2-3
 import { GATE, GATE_GRANT, GATE_VICTORY } from './z2-gate.js';   // T5'/4-5
-import { GUANYIN, PETAL_NOTE } from './z2b-guanyin.js';   // T6/2
+import { GUANYIN, PETAL_NOTE, PETAL_NOTE_BEFORE } from './z2b-guanyin.js';   // T6/2
 import { Z3_ARRIVE, Z3_PHANTOM_NOTE } from './z3c-arrival.js';   // T7/1
 import { Z3_FRONTIER, Z3_FRONTIER_TEXT, Z3_HYPNO_TEAM, VH_JOURNAL } from './z3c-frontier.js';   // T7/2
 import { LOKI } from './z3d-cases.js';   // T7b/3
@@ -47,18 +47,19 @@ import {foremanCourier,foremanPhase,foremanStarving,foremanHungerBeat,advanceFor
 import {canteenState,prepareCooks,stepCanteen,orderRice,cancelRice,feedActor,orderCanteenMeal,advanceCanteenDiner,foodAvailable,takeFood,restoreMeal} from './canteen.js';
 import {HISTORY_VERSION,syncHistory,noteBattleHistory,headId} from './history-unlock.js';
 import {initializeBossJustice,queueBossJustice,bossJusticeCase,bossJusticeActive,bossJusticePending,completeBossJusticeStory,advanceBossJustice,reconcileArenaDocket} from './boss-justice.js';
-import {PLERNG_WARRANT_FOOD,spiritTrait,lockSoulTrait,keeperRole,hiddenIssues,revealOneIssue,justiceCorrect,keeperWorkPlan,KAN_SUPPORT} from './interrogation.js';
+import {PLERNG_WARRANT_FOOD,spiritTrait,lockSoulTrait,keeperRole,hiddenIssues,revealOneIssue,CLUE_HOLDER,justiceCorrect,keeperWorkPlan,KAN_SUPPORT} from './interrogation.js';
 import {freeConstructionWorker,clearFinishedBuildJobs,normalizeWorkers,feedWorker,restWorkerAtTea,zoneWorkers,workerHireWhy,hireWorker,setWorkerMode,setWorkerServeTarget,dismissWorker,stepWorkers,advanceWorkers,workerSupervisionMultiplier,assignWorkerEscort,advanceWorkerEscort,releaseWorkerEscort,workerDiscs} from './workers.js';
 import {initializeBossGuides,bossGuideState,bossGuideWaiting,bossGuideFollowing,bossGuideDismissed,bossGuideCombatant,recordBossGuideWin,queueBossGuideStory,completeBossGuideStory} from './boss-guides.js';
 import {dungeonBackground} from './dungeon-art.js';
+import {routeBattleBackground} from './battle-background.js';
 import {themeBackground} from './theme-assets.js';
 import {dungeonAtCheckpoint,dungeonAtPatrol,dungeonAtExit,dungeonChaseReach,dungeonPoint,DUNGEON_PROGRESS,DUNGEON_TOTAL,dungeonRouteTotal,dungeonCheckpointProgress} from './dungeon-view.js?v=l5';
 import {retreatS} from './dungeon-chase.js?v=l5';
 import { routeBossCave, routeCaptainCave, captainCaveForZone, routeChallengeCamp, challengeCampForZone } from './route-geometry.js';
-import {initializeZoneTravel,openDungeonRoutes,beginDungeon,dungeonStatus,nextDungeonEncounter,resolveDungeonEncounter,leaveDungeon,activateHarbour,harbourDestinations,canTravelZone,finishZoneArrival,dungeonPatrols} from './zone-travel.js';
+import {initializeZoneTravel,openDungeonRoutes,beginDungeon,dungeonStatus,nextDungeonEncounter,resolveDungeonEncounter,leaveDungeon,restartDungeonAtMouth,activateHarbour,harbourDestinations,canTravelZone,finishZoneArrival,dungeonPatrols} from './zone-travel.js';
 import {foeFit} from './foe-turn-fit.js';
 import {ensureTurnQueue,activeCombatUnit,completeCombatTurn,combatTimeline,foeTurnsOf,foeHitScale,makeFoeBurn,burnTickDamage} from './battle-turns.js';
-import { CREW_HOME_STATION } from './crew-presence.js';
+import { CREW_HOME_STATION, HOME_RADIUS } from './crew-presence.js';
 import {townFor,prepareTown,recoverFeet} from './route-blockout/town-floor.js';
 import {stationPlan} from './route-blockout/town-bases.js';
 import { TOWN_CREW, TOWN_CREW_STAGE, TOWN_GUARD_POST, TOWN_SPOTS, TOWN_RIVER_Y, TOWN_SHORE_SPANS, setTownSlotOpen, townPaintFloorAt, townLayoutZone } from './town-layout.js?v=k1d';
@@ -90,7 +91,7 @@ import { SINS, DEEDS, MERITS, WHO, STATIONS, CREW, BAL, EVENTS, SCENE, SPOTS, QU
          voice, SEX_OF, BATTLE, bossUltimate, YAMA_FIGHT, ZONES, FOE_TALK, MOB_TALK,
          STATION_CAP, BUILD_TIME, REPAIR_TIME, DAD, CREW_HELP_LV, ORDER_WARN, crewName, FRONTIER,
          MERCHANT, BOON_SHOP, UPGRADES, authorityOf, fmtAuthority, BOSS_NAMES,
-         syncSceneZone, ZONE_EVENTS, ZONE_BOSS_AT, scaleFoeHp, scaleFoeAtk, ZONE_ENTRY, isTrialDestination, isFrontierBreachEvent, guardName } from './data.js';
+         syncSceneZone, ZONE_EVENTS, ZONE_BOSS_AT, scaleFoeHp, scaleFoeAtk, ZONE_ENTRY, isTrialDestination, isFrontierBreachEvent, guardName, guardMoveName } from './data.js';
 import { CASES_BY_ZONE, ALL_CASES, isPure, CASE_EVERY } from './cases.js';
 import { WALK_SLICE_MS } from './walk-motion.js';
 import { canWalk, stepTo, nearestWalk, findPath, setBlocks, resetWalk, walkVersion, setNpcDiscs, canWalkAvoid, clearLine } from './walk.js?v=k1d';
@@ -213,7 +214,7 @@ export function createGame() {
     zoneCases: {}, zoneEvents: {}, eventMapClosed: {}, legacyBossGate:false, bossCleared: {}, bossRetryAt: {}, bossPending: false,
     zoneRewards:{},stationDrills:{},
     magic: freshMagic(),               // T4: Magic Lamp / summon state (src/lamp.js) - one for the whole game, saved at the top level of a save
-    orochi:{version:1, route:'main'}, storyCaseDone: {}, home67: null, lupin: null, notices: [], kinSeen: {}, kinDone: {}, apeVerdict: null, z1EventsVersion: 1,   // Z1-EVENTS: judged story cases · queued notice windows (ui.js openStoryNotice)
+    orochi:{version:1, route:'main'}, storyCaseDone: {}, home67: null, lupin: null, notices: [], kinSeen: {}, kinDone: {}, kinRest: {}, apeVerdict: null, z1EventsVersion: 1,   // Z1-EVENTS: judged story cases · queued notice windows (ui.js openStoryNotice)
     gameCompleted: false, teaBeds: {}, pendingRecovery:null,
     miniGoals: {}, offlineGrant: 0,
     bossGuides:{version:1,zones:{}}, bossGuarding: {}, bossWalk: null, zoneEntry: null,
@@ -555,6 +556,8 @@ export function refreshPendingSentences(state) {
   }
 }
 
+const GATE_ASCEND_REWARD = 60;   // the head's reward for a soul with no karma left that reaches heaven
+
 const API = {
   log(text, kind = '') {
     this.logs.unshift({ t: this.tick, text, kind });
@@ -699,6 +702,9 @@ const API = {
     // T8b: Zone 4's relative (WATSON-03's quest) comes after the record hall (case 10) is won and twelve cases are judged (Rae 4.4 `after:12`)
     const rows = this.zone === 'asia' ? Z2_KIN : this.zone === 'west' ? Z3_KIN : this.zone === 'cyberhell' ? Z4_KIN : null;
     if (!rows || this.over || this.zoneEventStatus(this.zone === 'asia' ? 'asiaDevaTest' : this.zone === 'west' ? 'westDevaTest' : 'cyberSala') !== 'cleared') return;
+    // FB8-T3 EV2: one at a time in every zone - the next one comes only when the one before has been judged and an ordinary case has been judged after it.
+    // Pending = a relative's soul still waiting to be judged (on the dais, in the queue or held). A save with several already waiting keeps them all.
+    if (this.kinRest?.[this.zone] || rows.some(row => !this.kinDone[row.k] && [...this.queue, ...(this.held || [])].some(s => s.kin === row.k))) return;
     for (const row of rows) {
       if (this.kinSeen[row.k] || !this.kinHired(row) || (this.zoneCases[this.zone] || 0) < (row.atCases || 0)) continue;
       let soul = row.existing ? this.queue.find(s => s.case === row.k && !s.kin) : null;
@@ -713,6 +719,7 @@ const API = {
         if (!this.usedCases.includes(row.k)) this.usedCases.push(row.k);
       }
       soul.kin = row.k; if (repeat) soul.kinRepeat = true; this.kinSeen[row.k] = true; this.queueNotice(`kin-${row.k}`);
+      return;
     }
   },
   /** The line that explains why the same soul stands in the queue twice (only the old bandit case A2, when it was judged before its relative was hired). '' = nothing to explain. */
@@ -1505,24 +1512,25 @@ const API = {
     if(this.over||this.battle)return 'รอให้จบการต่อสู้ก่อน';
     if(!soul||(!this.queue.includes(soul)&&this.orochi.file!==soul)||!this.caseReady(soul))return 'ต้องมีวิญญาณมาถึงแท่นสอบสวนก่อน';
     const c=this.crewOf('kan');
-    if(!actorStanding(c))return 'กานต์ยังไม่พร้อม · ต้องจ้างและให้พักฟื้นก่อน';
-    if(c.at||c.buildK||c.escort)return 'กานต์กำลังทำงาน · ต้องว่างจากงานคุม สร้าง ซ่อม หรือนำส่งก่อน';
+    const who=(CLUE_HOLDER[this.zone]||CLUE_HOLDER.th)[0];
+    if(!actorStanding(c))return `${who}ยังไม่พร้อม · ต้องจ้างและให้พักฟื้นก่อน`;
+    if(c.at||c.buildK||c.escort)return `${who}กำลังทำงาน · ต้องว่างจากงานคุม สร้าง ซ่อม หรือนำส่งก่อน`;
     if(!hiddenIssues(soul).length)return 'ไม่มีข้อเท็จจริงที่ยังไม่เปิดเผยเหลือแล้ว';
     const wait=Math.ceil(((this.interrogationSupport.kanReadyAt[c.id||`${this.zone}:kan`]||0)-Date.now())/1000);
-    if(wait>0)return `กานต์พักพลัง · รออีก ${wait} วินาที`;
+    if(wait>0)return `${who}พักพลัง · รออีก ${wait} วินาที`;
     const cost=this.kanClueCost();
     if(this.mp<cost.mp)return `พลังเวทไม่พอ · ต้องใช้พลังเวท ${cost.mp}`;
-    if(c.morale<=cost.morale)return `กำลังใจกานต์ไม่พอ · ต้องมีมากกว่า ${cost.morale} เพื่อเปิดเบาะแส`;
+    if(c.morale<=cost.morale)return `กำลังใจ${who}ไม่พอ · ต้องมีมากกว่า ${cost.morale} เพื่อเปิดเบาะแส`;
     return '';
   },
   kanRevealClue(soul) {
     if(this.kanClueWhy(soul))return null;
-    const c=this.crewOf('kan'),cost=this.kanClueCost(),line=revealOneIssue(soul);if(!line)return null;
+    const c=this.crewOf('kan'),cost=this.kanClueCost(),line=revealOneIssue(soul,this.zone);if(!line)return null;
     this.mp-=cost.mp;c.morale-=cost.morale;
     if(cost.insight)this.interrogationSupport.insights--;
     this.interrogationSupport.kanReadyAt[c.id||`${this.zone}:kan`]=Date.now()+KAN_SUPPORT.cooldownMs;
     (soul.said||=[]).push(line);
-    this.log(`กานต์เปิดข้อเท็จจริง 1 ประเด็น · ${cost.insight?'ใช้เบาะแสที่เตรียมไว้':`พลังเวท −${cost.mp}`} · กำลังใจกานต์ −${cost.morale} · พักพลัง 30 วินาที`,'act');
+    this.log(`${(CLUE_HOLDER[this.zone]||CLUE_HOLDER.th)[0]}เปิดข้อเท็จจริง 1 ประเด็น · ${cost.insight?'ใช้เบาะแสที่เตรียมไว้':`พลังเวท −${cost.mp}`} · กำลังใจ${(CLUE_HOLDER[this.zone]||CLUE_HOLDER.th)[0]} −${cost.morale} · พักพลัง 30 วินาที`,'act');
     this.save();this.onChange();return line;
   },
   keeperTrialInfo(soul,c,stationKey) {
@@ -1542,6 +1550,54 @@ const API = {
   /** สถานีที่เลือกเป็น "สถานที่" ในห้องสอบสวนได้ (เฉพาะที่รับวิญญาณไปลงทัณฑ์/ส่งสวรรค์จริง — ดู isTrialDestination) */
   trialDestinations() { return this.stations.filter(x => isTrialDestination(x.def)); },
 
+  /** FB8 EV5 (owner 23 Dec): a story / quest soul whose right answer is heaven may arrive before the gate is built (the old ape of
+   *  Zone 2). It is never postponed and never cut: heaven takes it from the hearing itself, no station and no keeper needed. */
+  canSendToHeavenUnbuilt(soul) {
+    // FB8-T3 GT (owner 23 Dec): every story, quest or relative's soul has this choice - offering it to the pure ones only gave the answer away
+    if (!soul || this.gateBuilt()) return false;
+    return !!soul.kin || isStoryCaseKey(this.zone, soul.case) || !!ALL_CASES.find(c => c.k === soul.case)?.quest;
+  },
+  sendToHeavenUnbuilt(soulId) {
+    const soul = this.queue.find(s => s.id === soulId);
+    if (this.over || this.battle || !soul || !this.canSendToHeavenUnbuilt(soul) || this.hearingBlock(soulId)) return false;
+    if (soul.storyHearing) return false;   // Sita closes in her own hearing (resolveSitaCase)
+    const def = STATIONS.find(d => d.k === 'sawan');
+    this.cancelCourtArrival(soul.id);
+    this.queue.splice(this.queue.indexOf(soul), 1);
+    const verdict = this.judge({ def, crewK:null }, { soul, intensity:1 });
+    // what the same soul pays by the ordinary road: the verdict coin, then the head's reward when the gate has checked it
+    if (verdict.right) { this.ascended++; this.coin += verdict.coin + GATE_ASCEND_REWARD; }
+    this.closed.unshift({ soul, zone:this.zone, verdict, stK:def.k, crewK:null, intensity:1, tick:this.tick });
+    if (this.closed.length > 12) this.closed.pop();
+    if (verdict.right) this.log(`🌟 ${soul.who}ขึ้นสวรรค์ — ประตูสวรรค์เปิดรับจากแท่นพิพากษา · +${verdict.coin + GATE_ASCEND_REWARD} เบี้ยกรรม`, 'good');
+    this.applyVerdict(verdict, soul, def.name);
+    if (!verdict.right) this.gateRefuses(soul);
+    this.save(); this.onChange();
+    return true;
+  },
+
+  /** The places the hearing room lists for this soul: the stations, plus the unbuilt gate when heaven takes this soul straight from here. */
+  trialChoices(soul) {
+    const dests = this.trialDestinations();
+    if (!this.canSendToHeavenUnbuilt(soul)) return dests;
+    return [{ def:STATIONS.find(d => d.k === 'sawan'), slots:[], openGate:true }, ...dests.filter(x => x.def.k !== 'sawan')];
+  },
+
+  /** What the interrogation room offers for this soul and this pick (FB8 EV5): the screen draws it and the tests walk it.
+   *  A punishment station always takes a level 1-5 - also for a soul the mirror shows should not be punished (a wrong verdict, as in any case). */
+  trialWarrant(soul, pick = {}) {
+    const dests = this.trialChoices(soul);
+    const openGate = dests.some(x => x.openGate);
+    const viaOpenGate = openGate && pick.st === 'sawan';
+    const station = dests.find(x => x.def.k === pick.st)?.def || null;
+    const heaven = !!station?.heaven;
+    const forces = heaven ? [] : [1, 2, 3, 4, 5];
+    const blocked = viaOpenGate ? this.hearingBlock(soul.id, !!soul.storyHearing)
+      : station && pick.cr ? this.assignBlock(soul.id, pick.st, pick.cr, !!soul.storyHearing) : null;   // FB3-EV1: Sita's hearing is this same room
+    const missing = viaOpenGate ? [] : [!station && 'where', !pick.cr && 'who', !(heaven || pick.inten) && 'force'].filter(Boolean);
+    return { openGate, viaOpenGate, dests, station, heaven, forces, blocked, missing, ready:!missing.length && !blocked };
+  },
+
   /** เฉลยเฉพาะคดีที่ใช้พลังแล้ว; แนะนำบทบาทผู้คุมแยกจากความถูกต้องของคำตัดสิน
    *  เลือกคะแนนสูงสุดในกลุ่มที่รับหมายได้ตอนนี้ก่อน ถ้าไม่มีให้แสดงคนคะแนนสูงสุดพร้อมเหตุผล */
   trialAnswer(soul) {
@@ -1549,6 +1605,7 @@ const API = {
     const station = STATIONS.find(st => soul.pure ? st.heaven : st.tags.includes(primarySinOf(soul))) || null;
     const answer = { station, intensity: soul.pure ? 0 : null, crew: null, unavailable: null };
     if (!soul.revealed.mirror || !station) return answer;
+    if (station.heaven && this.canSendToHeavenUnbuilt(soul)) return answer;   // no keeper takes it there
     const st = this.stations.find(x => x.def.k === station.k) || mkStation(station.k);
     // สถานีที่มีดวงอยู่แล้วเปลี่ยนผู้คุมไม่ได้ จึงพิจารณาเฉพาะผู้คุมประจำ
     const candidates = this.crew.filter(c => !c.reader && !c.self && actorStanding(c) && (!st.slots.length || c.k === st.crewK));
@@ -1564,7 +1621,8 @@ const API = {
 
   // ---------- มอบหมายคดี ----------
   /** `forStoryHearing` = the caller is Sita's own hearing (ui.js openTrial): the checks of an ordinary writ apply (station, keeper) but the soul is still never assigned - resolveSitaCase closes the case */
-  assignBlock(soulId, stKey, crewK, forStoryHearing = false) {
+  /** Why this soul cannot be ruled on at all right now, whatever station and keeper are picked (story order, still arriving). */
+  hearingBlock(soulId, forStoryHearing = false) {
     const reservedSoul = this.queue.find(s => this.storyCaseReserved(s)), reservedCase = !!reservedSoul;
     const archive = this.orochi.file?.id === soulId && this.orochi.file;
     const selectedSoul = archive || this.queue.find(s => s.id === soulId);
@@ -1574,6 +1632,13 @@ const API = {
     if(selectedSoul&&!this.caseReady(selectedSoul))return {key:'soulArriving'};
     if (!archive && reservedCase && selectedSoul && selectedSoul !== reservedSoul) return { key:'devaCaseFirst', text:`โปรดตัดสินคดี${reservedSoul.name}ก่อน` };
     if (selectedSoul?.storyHearing && !forStoryHearing) return { key:'storyHearing' };   // Sita is never sentenced or escorted: her case closes in its own hearing (resolveSitaCase)
+    return null;
+  },
+  assignBlock(soulId, stKey, crewK, forStoryHearing = false) {
+    const held = this.hearingBlock(soulId, forStoryHearing);
+    if (held) return held;
+    const archive = this.orochi.file?.id === soulId && this.orochi.file;
+    const selectedSoul = archive || this.queue.find(s => s.id === soulId);
     const st = this.stations.find(s => s.def.k === stKey);
     if (!st || !isTrialDestination(st.def)) return { key: 'stationMissing' };
     if (!selectedSoul) return { key: 'soulMissing' };
@@ -1680,7 +1745,7 @@ const API = {
   judge(st, slot) {
     const soul = slot.soul, c = this.crewOf(st.crewK);
     const tags = st.def.tags;
-    const rabOf = () => clamp(48 + c.rabiab * 5 - this.queue.length * 4, 0, 100);
+    const rabOf = () => clamp(48 + (c?.rabiab || 0) * 5 - this.queue.length * 4, 0, 100);
 
     // ---- ประตูสวรรค์: สูตรกลับด้านทั้งหมด ----
     // คนบริสุทธิ์กับเทวดา "ไม่มีวาระ" — วัดกันแค่ว่าท่านส่งเขาไปถูกทางไหม
@@ -1742,6 +1807,7 @@ const API = {
     if (Number.isFinite(r.karma)) this.karma = clamp(this.karma + r.karma, 0, 100);
     if (Number.isFinite(r.score)) this.order = clamp(this.order + (r.score - 55) / 12, 0, 100);
     this.casesDone++; if (Number.isFinite(r.score)) this.scoreSum += r.score;
+    (this.kinRest ||= {})[this.zone] = !!soul.kin;   // FB8-T3 EV2: after a relative's verdict the next one waits for one ordinary case
     this.countZoneVerdict();
     this.refreshZoneEvents(this.zone);
     // เป้าหมายสั้น ๆ รายสาขา: เปิดหลักฐานที่ซ่อนอยู่และตัดสินได้ดีสามคดี
@@ -1870,7 +1936,30 @@ const API = {
       this.pendingVerdictScene = buildVerdictReview({zone:this.zone,verdict:r,who:soul.who,station:stationName,id:soul.id});
     this.pendingVerdictScene.reason = r.reason || null;
     this.pendingVerdict = { ...r, who: soul.who, id: soul.id, scene:true };
+    this.holdVerdictForFight(soul, tag === 'bad');
     this.checkEnd();
+  },
+
+  /** FB11 OR1 (owner): when the verdict is followed by a fight, the zone head's comment / stars / reward page waits until that fight is won.
+   *  Only the page waits (and the red warning that belongs to it): score, coins and karma are already given above. A third red verdict (the head comes himself) is not held. */
+  holdVerdictForFight(soul, red = false) {
+    const eventKey = this.zone === 'west' && soul.case === LOKI.caseKey ? LOKI.eventKey
+      : Object.keys(EVENT_AFTER_CASE).find(k => EVENT_AFTER_CASE[k] === soul.case);
+    if (!eventKey || this.dadFight || !this.pendingVerdictScene || this.zoneEventStatus(eventKey, this.zone) !== 'pending') return;
+    (this.heldVerdictScenes ||= []).push({ zone:this.zone, eventKey, scene:this.pendingVerdictScene, warn:red ? this.pendingWarn || null : null });
+    this.pendingVerdictScene = null;
+    if (red) this.pendingWarn = null;
+  },
+  heldVerdictDue() {
+    return (this.heldVerdictScenes || []).find(h => this.zoneEventStatus(h.eventKey, h.zone) === 'cleared') || null;
+  },
+  /** The fight is won and its own scenes have been told: the page is handed to the ordinary verdict window. It leaves the list here, so it opens once. */
+  releaseHeldVerdict() {
+    const held = this.heldVerdictDue();
+    if (!held || this.battle || this.storyQueue.length || this.pendingVerdictScene || this.pendingWarn) return false;
+    this.heldVerdictScenes.splice(this.heldVerdictScenes.indexOf(held), 1);
+    this.pendingVerdictScene = held.scene; this.pendingWarn = held.warn;
+    return true;
   },
 
   /** Keep a soul outside the destination roster until its map walk is complete. */
@@ -2004,6 +2093,15 @@ const API = {
     }
   },
 
+  /** A soul that still carries karma was sent to the gate of heaven. An ordinary soul comes back to be judged again. A story, quest or known soul
+   *  does not (owner, FB9-T4): his after-verdict scene has already played, so the case is closed as a wrong verdict with no reward. */
+  gateRefuses(soul) {
+    const once = !!soul.kin || SIDE_QUESTS.some(q => q.caseId === soul.case) || ['th', 'asia', 'west', 'cyberhell'].some(zone => isStoryCaseKey(zone, soul.case));
+    if (once) { this.log(`❌ ${soul.who}ยังมีกรรม — ประตูสวรรค์ไม่รับ คดีปิดเป็นคำตัดสินผิด`, 'bad'); return; }
+    soul.beaten = false; this.queue.push(soul);
+    this.log(`↩️ ${soul.who}ยังมีกรรม — ประตูสวรรค์ส่งกลับเข้าคิวให้ตัดสินใหม่`, 'bad');
+  },
+
   finish(st, slot) {
     const i = st.slots.indexOf(slot);
     if (i < 0) return;
@@ -2031,9 +2129,7 @@ const API = {
     this.log(`รายงานทีม #${soul.id} · ${report.keeperName} · ${benefits.join(' · ')||'คุมงานได้ตามปกติ'}`,'act');
     let toPrison = null;
     if (st.def.heaven && !r.right) {
-      soul.beaten = false;
-      this.queue.push(soul);
-      this.log(`↩️ ${soul.who}ยังมีกรรม — ประตูสวรรค์ส่งกลับเข้าคิวให้ตัดสินใหม่`, 'bad');
+      this.gateRefuses(soul);
     } else if (st.def.heaven) {
       this.sentences.push({ soul, verdict:r, intensity:slot.intensity,
         stage:'gate', checked:false, zone:this.zone, rewardEligible:!!r.right,
@@ -2136,7 +2232,7 @@ const API = {
       this.log(`✨ ${x.soul.who}ยังมีกรรม ${x.karmaLeft} — บุญส่งไปเกิดใหม่`, 'good');
     } else {
       this.ascended++;
-      const reward = x.rewardEligible === false ? 0 : 60;
+      const reward = x.rewardEligible === false ? 0 : GATE_ASCEND_REWARD;
       this.coin += reward;
       this.log(`🌟 ${x.soul.who}หมดกรรม — บุญส่งขึ้นสวรรค์${reward ? ` · พ่อให้รางวัล ${reward} เบี้ยกรรม` : ''}`, 'good');
     }
@@ -2362,7 +2458,7 @@ const API = {
     if (!this.courtClosed && --this.nextPay <= 0) {
       if (this.guard) {
         this.coin -= GUARD.pay;
-        this.log(`💸 จ่ายค่าแรงยักษ์ทวารบาล — ${GUARD.pay} เบี้ยกรรม`);
+        this.log(`💸 จ่ายค่าแรง${guardName(this.zone)} — ${GUARD.pay} เบี้ยกรรม`);
       }
       this.nextPay = BAL.payEvery;
     }
@@ -2664,6 +2760,8 @@ const API = {
         continue;
       }
 
+      if (this.chatHold === c.k) continue;   // TF1 (O2): spoken to on the map - he stands and faces Yama (duties above are never held)
+
       // เดินตามเส้นทางเหมือนตัวเรา — เดิมเดินตรงเข้าหาจุดหมาย พอมีลาวาขวางก็ค้างอยู่ขอบไฟ
       // (เห็นชัดตอนสั่งไปประจำสถานีที่อยู่คนละฝั่งแผนที่ — ยืนนิ่งกันเป็นกอง)
       const onDuty = !!post;
@@ -2692,7 +2790,10 @@ const API = {
         const stage = isTownZone(this.zone) ? TOWN_CREW_STAGE[c.k] : null;
         if (stage && !onDuty) { tx = clamp(tx, stage[0], stage[2]); ty = clamp(ty, stage[1], stage[3]); }
         // จุดหมายต้องเป็นจุดที่ "เห็นตัว" ด้วย ไม่ใช่แค่เดินได้ — ไม่งั้นเดินเล่นไปหลังอาคารแล้วหายไปเฉย ๆ
-        const ok = canWalk(tx, ty) && seen(tx, ty) ? [tx, ty] : nearestWalk(tx, ty, seen);
+        let ok = canWalk(tx, ty) && seen(tx, ty) ? [tx, ty] : nearestWalk(tx, ty, seen);
+        // G6: snapping a pick that is off the floor to the nearest floor can push it past the home radius (Taan 194, Kan 181).
+        // The reaper then counts as "returning" and his room stands empty. Stay where he is and pick again after the pause.
+        if (ok && !far && Math.hypot(ok[0] - hx, ok[1] - hy) > HOME_RADIUS) ok = null;
         if (ok) {
           c.path = findPath(c.x, c.y, ok[0], ok[1]);
           // เซฟเก่าอาจจำตัวไว้ในช่องเปิดเล็กใต้ฐานอาคาร: canWalk=true แต่ช่องนั้น
@@ -3002,12 +3103,12 @@ const API = {
     const R = 16;
     // A site can straddle the preview boundary. Retain the original
     // alpha rectangles on the untraced side, including its empty slot.
-    const crossesEdge=def=>layout?.central(def.bx,def.by)&&(
+    const crossesEdge=def=>layout?.covers(def.bx,def.by)&&(
       def.bx-def.bw/2<layout.bounds[0]||def.bx+def.bw/2>=layout.bounds[2]);
     for (const st of this.stations) {
       // A standing facade (including fire) uses its full traced base.
       // Scaffolding is open paving and requires no legacy door hole.
-      if(layout?.central(st.def.bx,st.def.by)){
+      if(layout?.covers(st.def.bx,st.def.by)){
         if(st.build)continue;
         const plan=stationPlan(st.def,layout);
         if(plan){
@@ -3050,7 +3151,7 @@ const API = {
     if (isTownZone(this.zone)) {
       const lists = [];
       for (const def of STATIONS) {
-        if ((layout?.central(def.bx,def.by)&&!crossesEdge(def)) || def.k === 'frontier') continue;
+        if ((layout?.covers(def.bx,def.by)&&!crossesEdge(def)) || def.k === 'frontier') continue;
         const st = this.stations.find(s => s.def.k === def.k);
         if (st && !st.build) continue;
         const blk = geometryOnly ? null : blockRectsOf(def);
@@ -3065,7 +3166,7 @@ const API = {
     setBlocks(rects, holes, openSig);
     // ถ้าอาคารเพิ่งสร้างครอบตำแหน่งผู้เล่น ให้ย้ายออกสู่พื้นเดินใกล้ที่สุดทันที
     // ไม่ปล่อยให้เซฟค้างอยู่ในฐานอาคารจนกดเดินไม่ได้อีก
-    const projected = layout?.central(this.player.x,this.player.y);
+    const projected = layout?.covers(this.player.x,this.player.y);
     const insideBase = rects.some(r => this.player.x >= r[0] && this.player.x <= r[2]
                                       && this.player.y >= r[1] && this.player.y <= r[3]);
     if (insideBase || !canWalk(this.player.x, this.player.y)) {
@@ -3263,7 +3364,8 @@ const API = {
     this.battle = {
       kind: 'mob', zone: this.zone, mobId: m.id ?? i, mobIndex: i, dungeonToken:m.dungeonToken || null,
       expeditionParty:!!m.dungeonToken&&(bossGuideFollowing(this)||bossGuideDismissed(this)),// O1: first escort = Yama+Nira+guide; walking the route again after the farewell = Yama+Nira only
-      worldBackground:m.dungeonToken?dungeonBackground(this.zone,this.zoneTravel?.active?.route,this.zoneTravel?.active?.checkpoint):null,
+      worldBackground:m.dungeonToken ? routeBattleBackground({dungeonToken:m.dungeonToken},this.zoneTravel?.active?.route) ||
+        dungeonBackground(this.zone,this.zoneTravel?.active?.route,this.zoneTravel?.active?.checkpoint) : null,
       ...(m.dungeonToken?{team:[...this.frontierOf().team]}:{}),
       who: kind.nameKey ? t(kind.nameKey) : kind.name, sub: t('mob.fromRiver'), sp: kind.img,
       foeAtk: scaleFoeAtk(this.zone, MOB.fightAtk),   // ชุด 28B — ตัวคูณโซนอยู่ใน FOE_SCALE
@@ -3748,8 +3850,15 @@ const API = {
   },
   /** บอสชายแดนของโซนนี้ปลดล็อกในฉากชายแดนแล้วไหม = ชนะบอสชายแดนในเนื้อเรื่องของโซนนั้นแล้ว */
   challengeUnlocked(zone = this.zone) {
-    if (CHALLENGE_BOSS_LEAVES[zone] && this.challengeDone(zone)) return false;   // FB6-EV14b: he has left the arena
+    // FB6-EV14b: beaten, he has left the arena. Owner 23 Dec: walked past without a fight, he is gone too once the cave has shown him in the cage.
+    // Freed at the end of the walk back (signalTh), he stands there again for the player who never beat him: his blade has no other source.
+    if (CHALLENGE_BOSS_LEAVES[zone] && (this.challengeDone(zone) ||
+      this.storySeen[YOMATHAT.fatherStory] && this.zoneEvents[zone]?.[SIGNAL_KEYS[zone]] !== 'cleared')) return false;
     return this.zoneEvents[zone]?.[CHALLENGE_STORY_KEY[zone]] === 'cleared';
+  },
+  /** Owner 23 Dec: at the end of the story Nira says once that Tanthasura waits in the arena again (never beaten = his blade is still to be won). */
+  arenaReturnNotice() {
+    if (this.zoneEvents.th?.[SIGNAL_KEYS.th] === 'cleared' && this.challengeUnlocked('th')) this.queueNotice(Z4G_KEYS.arenaBack);
   },
   challengeDone(zone = this.zone) { return (this.challenge[zone]?.wins || 0) > 0; },
   challengeCanTalk(frontierPlayer) {
@@ -4361,7 +4470,7 @@ const API = {
       if (B.storyInterlude === 'th-team-judgment-unlock') B.storyInterlude = null;
       what = B.finaleMove || 'teamJudgment'; if (command) command = { ...command, actorId:'you', recipientId:'you' };
     }
-    if (!B || B.over || B.pendingWave || B.storyInterlude === 'west-hypnosis' || B.commandBusy) return false;
+    if (!B || B.over || B.pendingWave || B.storyInterlude === 'west-hypnosis' || B.commandBusy || B.devaStrike) return false;
     if (B.breachFinale === 'ready' && what !== (B.finaleMove || 'teamJudgment')) return false;   // foes wait
     const enemyOnly=command?.enemyOnly===true&&B.initiativeAction===true;
     const actor = command && this.battleActors().find(c => c.id === command.actorId);
@@ -4413,7 +4522,7 @@ const API = {
       B.youHp = 0;
       B.over = 'lose';
       B.dmg = { foe: 0, you: 999 };
-      if (dad) B.ultimate = { name:'คำพิพากษาของหัวหน้าสาขา',
+      if (dad) B.ultimate = { name:'คำพิพากษาของหัวหน้าสาขา', by:B.who,
         image:authorityPunishmentCutscene(this.zone), damage:999 };
       say(dad ? fmtAuthority(DAD.line3, this.zone) : YAMA_FIGHT.line3);
       this.onChange();
@@ -4597,9 +4706,9 @@ const API = {
       this.guard.helpReadyAt = 0; this.guard.helpRemainingMs = GUARD.helpCdMs; this.guard.helpCooldownSeconds = GUARD.helpCdMs / 1000;
       this.guard.morale = Math.max(0, this.guard.morale - GUARD.helpMorale);
       if (!this.guard.morale) this.downActor(this.guard);
-      B.helper = { k: 'guard', name: guardName(this.zone), at: Date.now(), lunge: true };
+      B.helper = { k: 'guard', name: guardName(this.zone, getLang()), at: Date.now(), lunge: true };
       dmg = this.allyStats(this.guard).dmg;
-      say(`${guardName(this.zone)}ฟาดเข้าเต็มแรง — ${dmg} หน่วย`);
+      say(`${guardName(this.zone)}ใช้${guardMoveName(this.guard.homeZone || this.zone)} — ${dmg} หน่วย`);
       B.talk = `${guardName(this.zone)}: "ถอยไปเถอะท่าน ข้าจัดการเอง"`;
       this.save();
 
@@ -4660,7 +4769,7 @@ const API = {
       for (const c of (this.isFinalBattle() || isFrontierDuoBattle(B) ? this.battleCrew() : this.crew)) { c.helpReadyAt = 0; c.helpRemainingMs = 0; }
       if (this.guard) { this.guard.helpReadyAt = 0; this.guard.helpRemainingMs = 0; }
       for (const p of this.powers) if (p.readyAt) p.readyAt = 0;
-      say('⏱️ นาฬิกาย้อนคูลดาวน์ — ยมทูตและยักษ์พร้อมช่วยอีกครั้ง');
+      say(`⏱️ นาฬิกาย้อนคูลดาวน์ — ยมทูต${this.guard ? `และ${guardName(this.zone)}` : ''}พร้อมช่วยอีกครั้ง`);
       this.save();
 
     } else if (what === 'hypno' && this.abilities.hypno) {
@@ -4871,6 +4980,7 @@ const API = {
         // Z2-EVENTS: the cutscenes / notices a Zone 2 event ends with (data.js winStories / winNotices) and the Guard's proof: winning it hires him
         for (const key of ev?.winStories || []) this.queueStory(key);
         for (const id of ev?.winNotices || []) this.queueNotice(id);
+        if (B.zone === 'th' && B.eventKey === SIGNAL_KEYS.th) this.arenaReturnNotice();   // after the harbour's own notice
         if (ev?.colBout) {
           const gift = keepsakeIds.find(id => KEEPSAKES[id].event === B.eventKey && KEEPSAKES[id].zone === B.zone);
           if (gift) this.grantKeepsake(gift);
@@ -4938,8 +5048,9 @@ const API = {
         const gateVictory = B.kind === 'zoneEvent' && B.eventKey === GATE.eventKey;
         const borderReward=['frontier','frontierBreach'].includes(B.kind)||
           B.kind==='zoneEvent'&&(ZONE_EVENTS[B.zone||this.zone]||[]).some(ev=>ev.k===B.eventKey&&ev.team==='frontier');
+        const road = routeBattleBackground(B,this.zoneTravel?.active?.route);
         B.summary = { kind:B.kind, who:B.who, zone:B.zone || this.zone,
-          background:B.worldBackground||((B.dungeonToken||gateVictory)?dungeonBackground(this.zone,this.zoneTravel?.active?.route,this.zoneTravel?.active?.checkpoint):borderReward?themeBackground(B.zone||this.zone,'frontier'):null),
+          background:road||B.worldBackground||((B.dungeonToken||gateVictory)?dungeonBackground(this.zone,this.zoneTravel?.active?.route,this.zoneTravel?.active?.checkpoint):borderReward?themeBackground(B.zone||this.zone,'frontier'):null),
           ...(gateVictory ? { victoryProfile:GATE_VICTORY } : {}),
           coin:this.coin - before.coin + gain.coin, exp:expGain, items,
           weapons:B.challenge && B.reward?.weapon ? [B.reward.weapon] : [],
@@ -4999,9 +5110,10 @@ const API = {
         const last = livingBefore.at(-1);
         B.foes.find(f => f.id === last.id).hp = last.hp;
       }
-      B.devaArrived = true;
+      // FB8-T3 (EV1, owner 23 Dec): she comes down INTO the fight. The battle stays on screen; `devaStrike` locks every command and enemy turn while
+      // ui.js plays the arrival (src/deva-strike.js), then finishDevaDescent() closes it and the old story -> win chain runs unchanged.
+      B.devaArrived = true; B.devaStrike = true;
       this.devaVisits.asia = { phase:'descending', battle:B };
-      this.battle = null;
       this.save(); this.onChange();
       return true;
     };
@@ -5468,10 +5580,19 @@ const API = {
     else { visit.phase = 'intro'; visit.elapsed = WEST_DEVA_RUN_MS; this.queueStory('deva-west'); }
     this.save(); this.onChange();
   },
+  /** FB8-T3: a save / a closed game in the middle of Kuroha's arrival (the battle itself is not saved, the visit keeps it): put the fight back so it is played inside it. */
+  resumeDevaStrike() {
+    const visit = this.devaVisits.asia;
+    if (this.battle || this.over || this.zone !== 'asia' || visit?.phase !== 'descending' || !visit.battle) return false;
+    this.battle = visit.battle; this.battle.devaStrike = true; this.battle.devaArrived = true; this.battle.commandBusy = false;
+    delete this.battle.turnAction;
+    this.onChange(); return true;
+  },
   finishDevaDescent() {
     const visit = this.devaVisits.asia;
     if (visit?.phase !== 'descending') return false;
     visit.phase = 'intro';
+    if (this.battle && this.battle === visit.battle) this.battle = null;
     this.queueStory('deva-asia'); this.save(); this.onChange(); return true;
   },
   completeDevaArrival() {
@@ -5480,7 +5601,7 @@ const API = {
     visit.phase = 'waiting';
     const b = visit.battle; delete visit.battle;
     if (b && this.zoneEventStatus('asiaPrisonFire') !== 'cleared') {
-      b.devaResolution = true; b.commandBusy = false;
+      b.devaResolution = true; b.commandBusy = false; delete b.devaStrike;
       const foe = b.foes.find(f => f.hp > 0);
       if (foe) {
         foe.hp = 1; b.selectedFoeId = foe.id; this.battle = b;
@@ -5741,7 +5862,12 @@ const API = {
   lupinOffer() { return this.zone === 'cyberhell' && this.home67?.phase === 'harbor' && !!this.home67.gift && !this.lupin?.phase && !this.finalUnderway(); },
   takeLupinQuest() { if (!this.lupinOffer()) return false; this.lupin = { phase:'taken' }; this.queueNotice(Z4L.takeNotice); this.save(); this.onChange(); return true; },
   /** where the strange worker stands: beside the canteen of this zone (the site is the station's own coordinates) */
-  lupinWorkerPoint() { const st = STATIONS.find(s => s.k === 'canteen'); return { x:Math.round((st?.x ?? 720) + 95), y:Math.round((st?.y ?? 438) + 36) }; },
+  lupinWorkerPoint() {
+    const pad=townFor(this.zone)?.lupin;
+    if(pad)return {...pad};
+    const st = STATIONS.find(s => s.k === 'canteen');
+    return { x:Math.round((st?.x ?? 720) + 95), y:Math.round((st?.y ?? 438) + 36) };
+  },
   lupinWorkerOn() { return this.zone === 'cyberhell' && this.lupin?.phase === 'taken' && !this.finalUnderway(); },
   /** the fight with Lupin (he is caught): the event is opened by hand, like the colosseum bouts */
   startLupinFight() {
@@ -5819,6 +5945,7 @@ const API = {
     if(Math.hypot(this.player.x-FRONTIER.x,this.player.y-FRONTIER.y)>FRONTIER.reach||!beginDungeon(this,to))return false;
     this.player.path=null;this.save();this.onChange();return true;
   },
+  restartBorderDungeon() {if(!restartDungeonAtMouth(this))return false;this.save();return true;},
   startDungeonEncounter(checkpoint=null) {
     if (bossJusticeActive(this)) return null;
     const opts=checkpoint && typeof checkpoint==='object'?checkpoint:{};
@@ -6010,7 +6137,7 @@ const API = {
     if (k === 'cyberhell' && !back && this.home67Joined && !this.storySeen[Z4A.zone4Story]) this.queueStory(Z4A.zone4Story);   // T8a (2.3): the city with nobody in it
     if (k === 'west' && !back && this.zoneEventStatus(Z3_ARRIVE.eventKey) === 'pending') this.queueStory(Z3_ARRIVE.arriveStory);   // T7/1: the first arrival in Zone 3 (Rae R2 C 1.4)
     if (travelMode === 'walk') this.walkBackArrived(k);   // T8c: the fire scene of the zone, once
-    if (travelMode === 'frontier-return') {
+    if (travelMode === 'frontier-return' || travelMode === 'dungeon' && back) {   // FB7 GU5: out of the gate court he is beside the gate, as after any visit to it
       const [x,y] = nearestWalk(FRONTIER.x,FRONTIER.y) || [FRONTIER.x,FRONTIER.y];
       Object.assign(this.player,{x,y,tx:null,ty:null,path:null});
       const nira = this.crewOf('nira');
@@ -6044,15 +6171,17 @@ const API = {
       const [a, b] = TOWN_SHORE_SPANS[Math.floor(Math.random() * TOWN_SHORE_SPANS.length)];
       return a + Math.random() * (b - a);
     };
+    const shore=townFor(this.zone)?.shoreY;
+    const landing=x=>nearestWalk(x,shore?shore(x,y):y);
     const x0 = pickX();
-    let p = nearestWalk(x0, y);
-    for (let i = 0; i < 6 && !reach(p); i++) p = nearestWalk(pickX(), y);
+    let p = landing(x0);
+    for (let i = 0; i < 6 && !reach(p); i++) p = landing(pickX());
     if (!reach(p)) {                 // สุ่มไม่โดน → กวาดหาจุดที่เชื่อมได้ใกล้ x0 ที่สุด
       p = null;
       for (let d = 0; d <= SCENE.w && !p; d += 40)
         for (const x of [x0 - d, x0 + d]) {
           if (x < 110 || x > SCENE.w - 110) continue;
-          const q = nearestWalk(x, y);
+          const q = landing(x);
           if (reach(q)) { p = q; break; }
         }
     }
@@ -6064,7 +6193,7 @@ const API = {
     this.mobs.push(mob);
     // ไม่เด้งเข้าฉากต่อสู้เองแล้ว (9 ก.ย. 2569) — มันจะเดินไปเผาอาคารแทน
     // ยังไม่จ้างยักษ์ ผู้เล่นเลือกเดินไปสู้เองได้; จ้างแล้วให้ยักษ์จัดการบนแผนที่
-    this.log(`👹 ${MOB.kinds[kind].nameKey ? t(MOB.kinds[kind].nameKey) : MOB.kinds[kind].name}${t(this.guard ? 'mob.spawnRiverGuard' : 'mob.spawnRiver')}`, 'event');
+    this.log(`👹 ${MOB.kinds[kind].nameKey ? t(MOB.kinds[kind].nameKey) : MOB.kinds[kind].name}${t(this.guard ? 'mob.spawnRiverGuard' : 'mob.spawnRiver', { guard:guardName(this.zone, getLang()) })}`, 'event');
     this.onChange();          // ให้ ui เปิดหน้าต่อสู้ได้ทันที ไม่ต้องรอวาระถัดไป
   },
 
@@ -6488,7 +6617,7 @@ API.snapshot = function (withEntry = true) {
     star5: this.star5, level: this.level, exp: this.exp, mp: this.mp, mpMax: this.mpMax,
     casesDone: this.casesDone, scoreSum: this.scoreSum,
     greens: this.greens, reds: this.reds,
-    pendingWarn:this.pendingWarn || null, pendingVerdictScene:this.pendingVerdictScene || null, dadFight:this.dadFight || (this.battle?.kind === 'dad' && !this.pendingRecovery ? this.battle.reason || true : false), pendingDadPunish:this.pendingDadPunish || null,
+    pendingWarn:this.pendingWarn || null, pendingVerdictScene:this.pendingVerdictScene || null, heldVerdictScenes:this.heldVerdictScenes || [], dadFight:this.dadFight || (this.battle?.kind === 'dad' && !this.pendingRecovery ? this.battle.reason || true : false), pendingDadPunish:this.pendingDadPunish || null,
     kpiPassed: this.kpiPassed, nextArrive: this.nextArrive, nextEvent: this.nextEvent,
     nextPay: this.nextPay, nextKpi: this.nextKpi,
     seq: SEQ,
@@ -6522,7 +6651,7 @@ API.snapshot = function (withEntry = true) {
     orderWarns: this.orderWarns || 0, orderWarnAt: this.orderWarnAt || 0,
     zone: this.zone, outfit: this.outfit || this.zone, zoneSave: this.zoneSave || {},
     zoneCases: this.zoneCases, zoneEvents: this.zoneEvents, eventMapClosed:this.eventMapClosed, legacyBossGate:this.legacyBossGate,
-    orochi:structuredClone(this.orochi), storyCaseDone:{...this.storyCaseDone}, notices:[...this.notices], kinSeen:{...this.kinSeen}, kinDone:structuredClone(this.kinDone), apeVerdict:this.apeVerdict||null, z1EventsVersion:1, journalNotes:[...(this.journalNotes||[])],
+    orochi:structuredClone(this.orochi), storyCaseDone:{...this.storyCaseDone}, notices:[...this.notices], kinSeen:{...this.kinSeen}, kinDone:structuredClone(this.kinDone), kinRest:{...this.kinRest}, apeVerdict:this.apeVerdict||null, z1EventsVersion:1, journalNotes:[...(this.journalNotes||[])],
     sitaChoice:this.sitaChoice||null, wanthongPath:this.wanthongPath||null, guanyuEarned:!!this.guanyuEarned, lupin:this.lupin ? { ...this.lupin } : null, home67:this.home67 ? { ...this.home67 } : null, home67Joined:!!this.home67Joined, boatman:structuredClone(ensureBoatman(this)), guardReserve:this.guardReserve||null, zoneRewards:structuredClone(this.zoneRewards),stationDrills:{...this.stationDrills}, magic:structuredClone(ensureMagic(this)),
     gameCompleted: !!this.gameCompleted,
     e1Version:1, sideQuests:structuredClone(this.sideQuests),
@@ -6783,6 +6912,7 @@ API.restore = function (d) {
   this.pendingRecovery = d.pendingRecovery || null;
   this.pendingWarn = d.pendingWarn || null;
   this.pendingVerdictScene = d.pendingVerdictScene || null;
+  this.heldVerdictScenes = d.heldVerdictScenes || [];
   this.pendingVerdict = null; // Saved scenes own feedback; discard a stale in-memory map badge.
   this.dadFight = d.dadFight || false;
   this.pendingDadPunish = d.pendingDadPunish || null;
@@ -6996,8 +7126,8 @@ API.restore = function (d) {
   }
   if (this.devaVisits.asia?.battle && this.zoneEvents.asia?.asiaPrisonFire !== 'cleared') this.zoneEvents.asia.asiaPrisonFire = 'active';
   this.storyCaseDone = { ...(d.storyCaseDone || {}) }; this.notices = [...(d.notices || [])];
-  this.kinSeen = { ...(d.kinSeen || {}) }; this.kinDone = structuredClone(d.kinDone || {}); this.apeVerdict = d.apeVerdict || null;
-  this.journalNotes = [...(d.journalNotes || [])]; this.sitaChoice = SITA_OLD_CHOICE[d.sitaChoice] || d.sitaChoice || null; this.wanthongPath = d.wanthongPath || null; this.guanyuEarned = !!d.guanyuEarned; this.home67 = d.home67 || null; this.lupin = d.lupin ? { ...d.lupin } : null; this.home67Joined = !!d.home67Joined; this.boatman = d.boatman || null; ensureBoatman(this); this.guardReserve = d.guardReserve || null;
+  this.kinSeen = { ...(d.kinSeen || {}) }; this.kinDone = structuredClone(d.kinDone || {}); this.kinRest = { ...(d.kinRest || {}) }; this.apeVerdict = d.apeVerdict || null;
+  this.journalNotes = (d.journalNotes || []).map(n => n === PETAL_NOTE_BEFORE ? PETAL_NOTE : n); this.sitaChoice = SITA_OLD_CHOICE[d.sitaChoice] || d.sitaChoice || null; this.wanthongPath = d.wanthongPath || null; this.guanyuEarned = !!d.guanyuEarned; this.home67 = d.home67 || null; this.lupin = d.lupin ? { ...d.lupin } : null; this.home67Joined = !!d.home67Joined; this.boatman = d.boatman || null; ensureBoatman(this); this.guardReserve = d.guardReserve || null;
   if (this.notices.includes('sita-phantom')) recordSitaClue(this);
   migrateZ1Events(this, d);
   // T4: Magic Lamp state. A save from before it has none; one that already passed Sita's case gets the lamp it would have been given (and the window that says so)
@@ -7098,8 +7228,10 @@ API.restore = function (d) {
   }
   // Old coordinates can now be in the cliff or in a foundation. The
   // central plans are synchronous, even on a restore before images load.
-  if(townFor(this.zone)?.central(this.player.x,this.player.y))this.syncBlocks(true);
-  if(this.zone==='cyberhell'&&isTownZone(this.zone)) {
+  if(townFor(this.zone)?.covers(this.player.x,this.player.y))this.syncBlocks(true);
+  // When the preview is still loading, syncFrontierPos will recover from
+  // the original save coordinate. A legacy snap here would lose that origin.
+  if(this.zone==='cyberhell'&&isTownZone(this.zone)&&!prepareTown(this.zone)) {
     // Pure save restores also run without a browser. Sprite collisions become
     // available in the renderer; the owner floor still repairs positions here.
     if(typeof Image!=='undefined')this.syncBlocks(true);
@@ -7110,6 +7242,7 @@ API.restore = function (d) {
   }
   initializeZoneTravel(this,d.zoneTravel);
   migrateSignal(this,d);
+  this.arenaReturnNotice();   // a save already past that point hears it once
   if (savedAtReturnGate && !this.pendingRecovery && !this.nearFrontierGate()) this.walkBackArrived(this.zone);
   initializeQuests(this,d);
   for(const zone of Object.keys(ZONE_EVENTS))this.refreshZoneEvents(zone);

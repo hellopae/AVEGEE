@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { POTS, drawPotSoul } from '../src/pot-souls.js';
-import { planDash, dashTiming, GUAN_YU_THRUST_HEIGHTS } from '../src/battle-dash.js';
+import { planDash, dashTiming, ALLY_BODY_HEIGHT } from '../src/battle-dash.js';
 import { teamPoseKey, teamAtlasFace, foeAtlasFace } from '../src/battle-facing.js';
 import { poseRecord } from '../src/combat-sprites.js';
 import { foeUnits, FOE_TIER } from '../src/battle-foe-size.js';
@@ -55,8 +55,8 @@ test('All four crews stop left of Severin even from beyond him, including the fu
       assert.equal(d.face,1);
       assert.equal(src.b+d.y,target.b);
       boxes[i].forEach(([l,t,r,b],j)=>{
-        const h = guard ? GUAN_YU_THRUST_HEIGHTS[j] : a.rec.bodyHeight;
-        if (guard) assert.ok(Math.abs((b-t)/h-1)<=.05);
+        // FB8 FT3b: one body height for every cell of the thrust (the blade over his hat does not shrink him any more)
+        const h = guard ? ALLY_BODY_HEIGHT[a.key].attack : a.rec.bodyHeight;
         const edge = teamAtlasFace(a.key,'attack')===-1 ? a.rec.frameWidth-l : r;
         const right = x+d.x+(edge-a.rec.anchor[0])*100/h;
         assert.ok(left-right>=7.99, `${a.key} frame ${j} gap ${left-right}`);

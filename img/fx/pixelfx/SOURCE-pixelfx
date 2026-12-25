@@ -1,0 +1,5 @@
+PX2 (25 Dec 2569) - Yama's sword ring (src/sword-ring.js). Off with ?pixelfx=0.
+Source: https://github.com/patch-gg/pixelfx, commit 5294518ce7c72e48b6100a744596e0acf57f2826, MIT (LICENSE-pixelfx).
+Effect used: melee/sword-slash (that effect only - no stand-in character, no font, no CLI), drawn on a 2x finer grid.
+slash-<colour>.webp: one sheet per sword colour - gold (Yama's blade trail; swords whose arc was white), cyan, ember, crimson (from the game's own fx-slash-arc-*).
+manifest.json: frame rects per sheet (colour part + additive light part per frame). Both come from scripts/render-sword-ring.mjs.

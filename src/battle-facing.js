@@ -71,6 +71,10 @@ export const TRIAL_SOUL_DRAWN_FACING_RIGHT = new Set([
   'soul-witch-bread-west', 'soul-younger-brother-west', 'soul-aiscam-cyber',
   // FB3-F3 (owner 26 Nov round 2: "soul-cupdealer-asia หันผิด · spirit-boy-west หันผิด · soul-admin-cyber ถูกแล้ว"): these two were drawn facing right -> mirrored in the room. soul-admin-cyber is right as it is (NOT listed).
   'soul-cupdealer-asia', 'spirit-boy-west',
+  // FB10 (owner 24 Dec: people who talk face each other): these stood with their backs to Yama at the desk
+  'soul-carer-daughter-west', 'soul-prophecy-client-west', 'soul-gate-sentry-west', 'soul-sita-th', 'soul-bandit-chief-asia', 'soul-deserter-asia',
+  'soul-orochi-man-asia', 'soul-guanyin-father-asia',
+  'soul-granary-sister-asia',   // FB11-C7: repainted in SD, looks right
 ]);
 
 /** FB3-EV13: แผ่นท่าต่อสู้ของบอส (img/boss-combat-v1) ที่ "ท่ายืน (idle)" วาดหันขวา แต่ท่าตี/โดนตีของแผ่นเดียวกันหันซ้าย — วาดกลับด้านตอนแสดงเฉพาะท่ายืน

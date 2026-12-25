@@ -49,7 +49,7 @@ test('BA2: a battle sheet is decoded once, handed out again, and given back at t
 });
 
 test('BA2: the sound of a blow is booked ahead on the audio clock, not played by the frame that shows it', () => {
-  assert.ok(ui.includes('bookBlowSound(blowKey, Math.max(0, timing.hit - elapsed));'));
+  assert.ok(ui.includes('bookBlowSound(blowKey, Math.max(0, timing.hit - elapsed), blow);'));
   assert.ok(ui.includes("if (!blowBooked) powerSound(side === 'you' ? action : 'foe');"), 'never twice, never lost');
   assert.match(read('src/sfx.js'), /export function sfx\(name, inSeconds = 0\)/);
 });

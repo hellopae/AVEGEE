@@ -1,4 +1,7 @@
 import {revisedImageUrl} from './asset-preload.js';
+import { talkStage, figureFor } from './talk-stage.js';   // FB9-T4: whoever talks over the gate court stands in it
+import { drawFigure, roadPeople, roadLooks, standSign } from './talk-stage-view.js';
+const CHALLENGE_TALKER = Object.freeze({ th:'tanthasura', asia:'akura', west:'valdric', cyberhell:'trojan' });
 import {syncFrontierLayers,frontierSpriteBounds} from './frontier-layers.js';
 import {characterScale} from './character-scale.js';
 import {captainCaveForZone, challengeCampForZone} from './route-geometry.js';
@@ -11,6 +14,8 @@ import { actorStanding } from './actor-recovery.js';
 import { exitStep, drawExitMarker } from './exit-marker.js';
 import { frontierReturnTarget, openDungeonRoutes } from './zone-travel.js';
 import { seizedActive, walkBackTarget } from './seized.js';
+import { gateControlled, drawControlledMark } from './city-fire.js';
+import { Z4T } from './z4d-trojan.js';
 // src/frontier.js — แผนที่ชายแดน: เดินสำรวจ + เลือกศัตรูเข้าสู้เอง (ข้อ A ชุด 14 คุณเป้ 26 ก.ย. 2569)
 //
 // เดิม: กดเข้าชายแดน → จัดทีม → ตัดเข้าฉากสู้ทันที (สุ่มศัตรู) → ชนะ เก็บของ → กลับ "แผนที่โซน"
@@ -73,6 +78,15 @@ export function frontierExits(g, actions) {
     status:() => g.zone === 'cyberhell' && seizedActive(g) ? back() : forward()});
   return exits;
 }
+/** FB7 GU5: where the road from the zone below comes out into this gate court - the path back on the left where the court has one (asia, west),
+ *  else the lower steps (cyberhell has no side opening). A short way in from the exit, so arriving does not walk him straight out again.
+ *  FB7 GU7: `back` = he walked back from the zone above, whose road leaves this court by the lower steps in every zone. */
+export function frontierRoadMouth(zone, back = false) {
+  const left = !back && LEFT_EXIT[zone];
+  return left ? [left[0] + .065, left[1]] : [FRONTIER_EXIT[0], FRONTIER_EXIT[1] - .09];
+}
+/** FB7 GU5: no foe this close when he comes in from the road, and no new one for this long (ms) */
+export const ARRIVAL_CLEAR = .22, ARRIVAL_QUIET = 6000;
 export const frontierAnchors = zone => ({ GATE, NIRA:zone === 'cyberhell' ? [0.548,0.30] : NIRA, GUARD:zone === 'cyberhell' ? [0.46,0.30] : GUARD });
 export const nearFrontierNira = (p, zone = 'th') => { const {NIRA} = frontierAnchors(zone); return Math.hypot(p.x - NIRA[0], p.y - NIRA[1]) <= REACH; };
 const SPAWN_EVERY = 2600;           // ลองสร้างศัตรูใหม่ทุกเท่านี้ (ms) ถ้ายังไม่เต็มจอ
@@ -102,6 +116,32 @@ export function removeSessionEnemy(zone, id) {
   if (!session || session.zone !== zone || id == null) return;
   const i = session.enemies.findIndex(e => e.id === id);
   if (i >= 0) session.enemies.splice(i, 1);
+}
+
+/** FB7 GU6 (owner 23 Dec): who stands guard in this gate court right now, or null. A standing figure only - hiring, the team and battle help are not touched.
+ *  Zone 1: Kumphan, from the border invasion on, hired or not. Zone 2: Guan Yu, from his defeat at the gate. Zone 3: Cerberus, once he keeps the gate (Van Helsing does not take the spot).
+ *  Zone 4: nobody until the Trojan-9 fight is won, then WATSON-03. A hired Guard who is down or resting is at the tea house, not here; one under the spell is the foe to be fought, not a keeper. */
+export function courtKeeper(g) {
+  if (g.zone === 'west') return g.cerberusGuarding?.() ? { art:'guard-cerberus-west', glyph:'🐕', tall:150/82, face:-1, wide:1.8, deep:1.2, controlled:gateControlled(g) } : null;   // size: 150 against the city's adult 82 (scene.js)
+  if (gateControlled(g)) return null;
+  const keeper = { art:'crew-guard', glyph:'🛡️', tall:characterScale('guard'), face:1, wide:1, deep:1 };
+  const won = key => g.zoneEventStatus?.(key) === 'cleared';
+  if (g.zone === 'cyberhell') return won(Z4T.eventKey) && actorStanding(g.guard) ? keeper : null;
+  if (g.guard) return actorStanding(g.guard) ? keeper : null;
+  const called = g.zone === 'th' ? ['pending', 'active', 'cleared'].includes(g.zoneEventStatus?.('frontierBreach')) || !!g.bossCleared?.th
+    : g.zone === 'asia' && !!g.guanyuEarned;
+  return called ? keeper : null;
+}
+
+/** Put Yama at the road's mouth before the gate court opens (same session key the walk will use, invasion or not). */
+export function standAtRoadMouth(zone, invasionKey, back = false) {
+  const sess = frontierSession(breachApproachActors(zone, invasionKey).length ? `${zone}:${invasionKey}` : zone);
+  const [x, y] = frontierRoadMouth(zone, back);
+  Object.assign(sess.player, { x, y, tx:null, ty:null, face:1 });
+  sess.facing = back ? 'up' : null;   // GU7: up the lower steps he looks into the court (until his first step)
+  // foes climb in from the lower edge, right where he lands in zone 4: clear the spot (not an invasion's army) and hold the next one back while he gets his bearings
+  if (!invasionKey) sess.enemies = sess.enemies.filter(e => Math.hypot(e.x - x, e.y - y) > ARRIVAL_CLEAR);
+  sess.arrived = true;
 }
 
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -222,7 +262,8 @@ export function makeFrontierWalk(cv, g, opts) {
   let nearId = null;
   let camera=null,cameraTime=performance.now(),inputWidth=cv.width,inputHeight=cv.height;
   const reducedMotion = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
-  let walkDistance = 0, direction = 'down', simClock = 0, movedSim = -1e9;   // F1: นาฬิกาของการเดินเอง ไม่ผูกกับเฟรมวาด
+  let heldAt = 0;
+  let born = 0, walkDistance = 0, direction = sess.facing || 'down', simClock = 0, movedSim = -1e9;   // F1: นาฬิกาของการเดินเอง ไม่ผูกกับเฟรมวาด
   let bgCache = null;   // F1: ฉากที่ย่อ/ขยายตามจอแล้ว วาดทีเดียว (ดู draw)
 
   const courtyard = FRONTIER_COURTYARD_ART[g.zone];
@@ -243,6 +284,18 @@ export function makeFrontierWalk(cv, g, opts) {
   });
 
   let litGround=false;
+  function exposeGround(ctx,map){
+    const exposure=lighting&&blockout.lighting?.exposure;
+    if(!exposure)return;
+    // The original paving is very dark. Dodging with a flat grey multiplies the
+    // cached ground by `exposure`, so blacks stay black and colours keep their depth.
+    ctx.save();
+    ctx.globalCompositeOperation='color-dodge';
+    const grey=Math.round(255*(1-1/exposure));
+    ctx.fillStyle='rgb('+grey+','+grey+','+grey+')';
+    ctx.fillRect(map.x,map.y,map.w,map.h);
+    ctx.restore();
+  }
   const paintCutouts=(c,map)=>{
     c.save();
     c.imageSmoothingEnabled=false;
@@ -262,7 +315,8 @@ export function makeFrontierWalk(cv, g, opts) {
     const list = [...sess.enemies, ...crowd].map(en => [en.x, en.y, rx, ry]);
     if (challengeBoss) list.push([challengeBoss.x, challengeBoss.y, rx, ry]);
     list.push([NIRA[0], NIRA[1], rx, ry]);
-    if (actorStanding(g.guard)) list.push([GUARD[0], GUARD[1], rx, ry]);
+    const keeper = courtKeeper(g);
+    if (keeper) list.push([GUARD[0], GUARD[1], rx * keeper.wide, ry * keeper.deep]);
     return list;
   };
   let replanAt = 0;
@@ -340,6 +394,7 @@ export function makeFrontierWalk(cv, g, opts) {
     if (Math.hypot(actualX, actualY) > .15) {
       walkDistance += Math.hypot(actualX, actualY);   // พิกเซล — แปลงเป็นเฟรมตอนวาด (walkDrawDistance)
       direction = walkDirection(actualX, actualY, direction);
+      sess.facing = null;
       movedSim = simClock;
     }
     // ศัตรูเดินจากขอบเข้ามาจุดในสนามทีละก้าว ถึงแล้วหยุดยืนรอ (ไม่ไล่ล่ายมบาทน้อย — ดูข้อ A6 ในรายงาน)
@@ -438,10 +493,12 @@ export function makeFrontierWalk(cv, g, opts) {
           c.fillStyle='#0d0710';c.fillRect(0,0,size.width,size.height);
           drawRouteTerrain(c,courtyardTerrain,bounds,size,density,true);
           if(litGround)paintCutouts(c,bounds);
+          exposeGround(c,bounds);
         });
       }else if(courtyardTerrain){
         ctx.imageSmoothingEnabled=true;
         drawRouteTerrain(ctx,courtyardTerrain,terrain,{width:W,height:H},1,true);
+        exposeGround(ctx,terrain);
       } else if (bw2 > 4096 || bh2 > 4096) {
         bgCache = null;
         ctx.imageSmoothingEnabled = true;
@@ -473,7 +530,7 @@ export function makeFrontierWalk(cv, g, opts) {
     const U = unit();
     const reduced = !!reducedMotion?.matches, r = FRONTIER_EXIT_TRIGGER;
     const light=loaded&&lighting;
-    if(light)light.draw(base,box,t,reduced,false,layers?.veil);
+    if(light)light.draw(base,box,t,reduced,false,layers?.veil,P);
     const markerScale=layers?Math.min(1,dpr)/dpr:1;
     base.setTransform(1,0,0,1,0,0);
     for (const {point:[x,y], dir, status} of exits) {
@@ -488,7 +545,7 @@ export function makeFrontierWalk(cv, g, opts) {
         if(fire)lightActor(c,px(x),py(y),h,fire,t,reduced);
         if(details)details(c);
       }:paint;
-      const draw=view&&!overlay?view.clip(x,y,h,sprite,box,!!layers,!!fire):sprite;
+      const draw=view?view.clip(x,y,h,sprite,box,!!layers,!!fire,overlay):sprite;
       acts.push({y,bounds:layers?frontierSpriteBounds(px(x),py(y),h):null,
         smoothing:false,isolated:draw!==sprite,paint:draw});
     };
@@ -536,21 +593,46 @@ export function makeFrontierWalk(cv, g, opts) {
         }
       }});
     }
-    if(guideBoss)actor(guideBoss.x,guideBoss.y,U*BOSS_H,ctx=>drawStandee(ctx,'zone-boss',px(guideBoss.x),py(guideBoss.y),U*BOSS_H,t,'👑',1,false,g.zone));
+    if(guideBoss)actor(guideBoss.x,guideBoss.y,U*BOSS_H,ctx=>drawStandee(ctx,'zone-boss',px(guideBoss.x),py(guideBoss.y),U*BOSS_H,t,'👑',standSign(looks?.get('yomathat'),'R'),false,g.zone));
     if(releasedBoss)actor(releasedBoss.x,releasedBoss.y,U*BOSS_H,ctx=>{
-      drawStandee(ctx,releasedBoss.art,px(releasedBoss.x),py(releasedBoss.y),U*BOSS_H,t,'👹',1,false,releasedBoss.sourceZone);
+      drawStandee(ctx,releasedBoss.art,px(releasedBoss.x),py(releasedBoss.y),U*BOSS_H,t,'👹',standSign(looks?.get('yomathat'),'R'),false,releasedBoss.sourceZone);
     });
     if(challengeBoss&&!releasedBoss)actor(challengeBoss.x,challengeBoss.y,U*BOSS_H,ctx=>{
-      drawStandee(ctx,g.zone==='th'?'boss-frontier-th':'boss-frontier',px(challengeBoss.x),py(challengeBoss.y),U*BOSS_H,t,'👹');
+      drawStandee(ctx,g.zone==='th'?'boss-frontier-th':'boss-frontier',px(challengeBoss.x),py(challengeBoss.y),U*BOSS_H,t,'👹',standSign(looks?.get(talker),g.zone==='cyberhell'?'R':'L'));
     });
+    let looks=null,heroLook=0;   // FB10: while somebody talks everybody looks at them (read when the picture is painted, below)
+    const talker=CHALLENGE_TALKER[g.zone];
     const paintHero=(ctx,shadow=true)=>{
       const moving = simClock - movedSim < WALK_GRACE_MS;
-      if (!drawHeroWalk(ctx, px(P.x), py(P.y), U * HERO_H, moving ? walkDrawDistance(walkDistance, U * HERO_H) : 0, P.face, direction, undefined, view?t:undefined, shadow))
-        drawStandee(ctx, 'hero-yama', px(P.x), py(P.y), U * HERO_H, t, '👑', P.face, moving, null, shadow);
+      if (!drawHeroWalk(ctx, px(P.x), py(P.y), U * HERO_H, moving ? walkDrawDistance(walkDistance, U * HERO_H) : 0, heroLook||P.face, heroLook?(heroLook<0?'left':'right'):direction, undefined, view?t:undefined, shadow))
+        drawStandee(ctx, 'hero-yama', px(P.x), py(P.y), U * HERO_H, t, '👑', heroLook||P.face, moving, null, shadow);
     };
     actor(P.x,P.y,U*HERO_H,paintHero);
-    if(actorStanding(g.guard))actor(...GUARD,U*ADULT_H*characterScale('guard'),ctx=>drawStandee(ctx,'crew-guard',px(GUARD[0]),py(GUARD[1]),U*ADULT_H*characterScale('guard'),t,'🛡️'));
-    actor(...NIRA,U*ADULT_H*characterScale('nira'),ctx=>drawStandee(ctx,'crew-nira',px(NIRA[0]),py(NIRA[1]),U*ADULT_H*characterScale('nira'), t, '📋', -1)); // E8: standing Nira faces left
+    const keeper=courtKeeper(g);
+    const keeperId=g.zone==='west'?'cerberus':`guard-${g.zone}`;
+    const staged=talkStage('road');   // FB9-T4: display only - the people of the scene who the court does not already draw
+    if(staged){
+      const unitPx=U*ADULT_H;
+      const already=id=>id==='nira'||(keeper&&id===keeperId)||(challengeBoss&&!releasedBoss&&id===talker)||((guideBoss||releasedBoss)&&id==='yomathat');
+      const added=roadPeople(staged,id=>figureFor(id,{zone:g.zone,soulArt:staged.soulArt}),already);
+      const away=x=>(x-P.x)*box.w/unitPx,boss=releasedBoss||guideBoss;
+      looks=roadLooks(staged,added,{nira:away(NIRA[0]),...(keeper&&{[keeperId]:away(GUARD[0])}),...(boss&&{yomathat:away(boss.x)}),...(challengeBoss&&!releasedBoss&&{[talker]:away(challengeBoss.x)})});
+      heroLook=looks.get('yama')==='L'?-1:1;
+      for(const p of added)p.face=looks.get(p.id);
+      for(const p of added){
+        const x=P.x+p.dx*unitPx/box.w, y=P.y+p.dy*unitPx/box.h;
+        actor(x,y,unitPx*p.fig.unit,ctx=>drawFigure(ctx,p.fig,px(x),py(y),unitPx*.95,{t,speaking:staged.speaker===p.id,face:p.face,breathe:!reduced,
+          veiled:p.id==='phantom404'&&!!staged.veiled}));
+      }
+    }
+    if(keeper){
+      const kh=U*ADULT_H*keeper.tall;
+      actor(...GUARD,kh,ctx=>{
+        drawStandee(ctx,keeper.art,px(GUARD[0]),py(GUARD[1]),kh,t,keeper.glyph,standSign(looks?.get(keeperId),'R',keeper.face),false,g.zone);
+        if(keeper.controlled)drawControlledMark(ctx,px(GUARD[0]),py(GUARD[1]),kh,t,reduced);
+      });
+    }
+    actor(...NIRA,U*ADULT_H*characterScale('nira'),ctx=>drawStandee(ctx,'crew-nira',px(NIRA[0]),py(NIRA[1]),U*ADULT_H*characterScale('nira'), t, '📋', standSign(looks?.get('nira'),'R',-1))); // E8: standing Nira faces left
     acts.sort((a,b)=>compareSceneryDepth(a.y,b.y,a.isForeground,b.isForeground));
     const alpha=view?.silhouette([P.x,P.y],t);
     if(alpha)actor(P.x,P.y,U*HERO_H,ctx=>{
@@ -624,10 +706,11 @@ export function makeFrontierWalk(cv, g, opts) {
   function frame(now) {
     if (dead) return;
     if (!alive()) { api.destroy(); return; }
-    if (opts.isPaused?.()) { last=now; raf=requestAnimationFrame(frame); return; }
+    if (opts.isPaused?.()) { last=now; if (opts.still && (now - born < 3000 || talkStage('road') && now - heldAt > 100)) { heldAt = now; draw(born); } raf=requestAnimationFrame(frame); return; }   // a held picture repaints the same moment while late art (the keeper) arrives
     // F1 — ไล่เวลาจริงให้ครบ หั่นเป็นก้อนเล็ก (เดิมตัดที่ 50ms: เฟรมช้าแล้วเดินช้าลงอีก)
     const dt = Math.min(250, now - last); last = now;
     for (const s of walkSlices(dt)) step(s);
+    if (sess.arrived) { sess.arrived = false; nextSpawn = now + ARRIVAL_QUIET; }   // counted from the first moment he can walk, not while the welcome pages are open
     if (now >= nextSpawn) { spawnOne(); nextSpawn = now + SPAWN_EVERY; }
     draw(now);
     raf = requestAnimationFrame(frame);
@@ -641,7 +724,7 @@ export function makeFrontierWalk(cv, g, opts) {
     enemyCount: () => sess.enemies.length,
     getEnemy: id => sess.enemies.find(e => e.id === id),
     removeEnemy: id => { const i = sess.enemies.findIndex(e => e.id === id); if (i >= 0) sess.enemies.splice(i, 1); },
-    start() { draw(performance.now()); raf = requestAnimationFrame(frame); },
+    start() { born = performance.now(); draw(born); raf = requestAnimationFrame(frame); },
     destroy() {
       dead = true;
       cancelAnimationFrame(raf);

@@ -30,7 +30,11 @@ test('Zone 3 from the arrival to the case-12 witch: every scene plays in order; 
   // case 12 · the witch
   g.zoneCases.west = 11; assert.equal(g.storyCaseOwed(), 'gingerwitch'); judge('gingerwitch');
   // the relatives of the crew (part 6): after Eirlin's test, for the crew that is hired; Poena is hired from the first day, the Guard is Van Helsing
-  g.hire('plerng'); g.ensureKinCases(); assert.deepEqual(g.queue.filter(x => x.kin).map(x => x.kin).sort(), ['falseorder', 'gatesentry', 'youngerbrother'], 'Poena\'s, Ognien\'s and Van Helsing\'s relatives'); assert.ok(g.notices.includes('kin-gatesentry'));
+  g.hire('plerng'); g.ensureKinCases();
+  for (const k of ['falseorder', 'youngerbrother']) {   // FB8-T3 EV2: Poena's, then Ognien's, then Van Helsing's - each after the one before and an ordinary case
+    assert.deepEqual(g.queue.filter(x => x.kin).map(x => x.kin), [k]); judge(k); g.kinRest.west = false; g.ensureKinCases();
+  }
+  assert.deepEqual(g.queue.filter(x => x.kin).map(x => x.kin), ['gatesentry']); assert.ok(g.notices.includes('kin-gatesentry'));
   judge('gatesentry'); assert.ok(g.notices.includes('kin-after-gatesentry')); g.kinDone.gatesentry.choice = 0; g.kinChoiceMade('gatesentry', 0);
   // case 15 · the zone boss: the serpent first, then Severin; z3-sev-win -> the ice panels -> the collateral; HOME-67 asks for help and joins
   g.zoneCases.west = 14; g.refreshZoneEvents(); assert.equal(g.bossReady(), false); g.zoneCases.west = 15; g.bossPending = g.bossReady(); assert.equal(g.bossReady(), true);

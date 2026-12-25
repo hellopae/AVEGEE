@@ -8,6 +8,7 @@
 //               west      fluffy snow clouds, cool white, flat-bottomed, kept thin so they do not stack with the fog banks (zone3-fog.js)
 //               cyberhell dark rain clouds / violet-cyan data smog, wide and ragged, matching the rain
 //  Nothing here recolours or filters the ground art.  No imports of map-ambient.js (it imports this file); the caller passes `enabled` / `reduced`.
+import { getGraphicsMode } from './graphics-setting.js';
 import { zoneCloudDensity } from './zone-clouds-density.js';
 import {registerGpuLossReset} from './gpu-budget.js';
 
@@ -146,13 +147,14 @@ export const CLOUD_LAYER_SCALE = .5, CLOUD_REUSE_MS = 100, CLOUD_MARGIN = 48;   
 const hit = (a, b) => a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1];
 /** Draw the floating clouds of `zone` onto `ctx` (world transform active), on the ground layer.  `ms` = the game's FX clock (stops with pause).  Returns how many were drawn.
  *  All clouds are composed into one half-resolution layer (source-over, so the result equals drawing them one by one) and that layer is blitted once; a still camera re-blits the last one for up to 100 ms. */
-export function drawZoneClouds(ctx, ms, zone, { reduced = false, enabled = true } = {}) {
+export function drawZoneClouds(ctx, ms, zone, { reduced = false, enabled = true, cutMist, adaptive = false } = {}) {
   lastDrawn = 0;
   if (!enabled || reduced || zone234CloudsOff() || !ZONE_CLOUD_FX[zone] || typeof ctx.getTransform !== 'function' || typeof document === 'undefined') return 0;
   const sp = zoneCloudSprites(zone); if (!sp) return 0;
   const m = ctx.getTransform(); if (!(m.a > 0 && m.d > 0) || m.b || m.c) return 0;
+  const sparse = adaptive && getGraphicsMode() === 'performance';
   const cv = ctx.canvas, k = CLOUD_LAYER_SCALE;
-  if (last && last.zone === zone && layer && last.w === cv.width && last.h === cv.height && last.a === m.a && last.d === m.d && ms >= last.ms && ms - last.ms < CLOUD_REUSE_MS) {
+  if (last && last.zone === zone && last.sparse === sparse && last.cutMist === cutMist && layer && last.w === cv.width && last.h === cv.height && last.a === m.a && last.d === m.d && ms >= last.ms && ms - last.ms < CLOUD_REUSE_MS) {
     // the camera may have moved a little: the layer was composed with CLOUD_MARGIN device px of spare cloud around it, so it is re-blitted shifted by the camera's whole-pixel move
     const sx = Math.round(m.e - last.e), sy = Math.round(m.f - last.f);
     if (Math.abs(sx) <= CLOUD_MARGIN - 4 && Math.abs(sy) <= CLOUD_MARGIN - 4) {
@@ -164,6 +166,7 @@ export function drawZoneClouds(ctx, ms, zone, { reduced = false, enabled = true 
   const MG = CLOUD_MARGIN, view = [(-m.e - MG) / m.a, (-m.f - MG) / m.d, (cv.width + 2 * MG) / m.a, (cv.height + 2 * MG) / m.d], fx = ZONE_CLOUD_FX[zone], sec = ms / 1000;
   const cols = Math.ceil((WORLD[0] + 1400) / fx.cell[0]) + 1, rows = Math.ceil(WORLD[1] / fx.cell[1]) + 1, todo = []; let box = null;
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    if (sparse && (i + j) % 2) continue;   // omit the secondary infill in performance mode
     const s = sp[Math.floor(cellHash(i, j, 10) * sp.length) % sp.length], c = zoneCloudAt(zone, i, j, sec, s.aspect); if (!c || c.alpha < .04) continue;   // too faint to see: not drawn at all
     if (!hit([c.x, c.y, c.w, c.h], view)) continue;
     const b = [Math.max(-MG, Math.floor(m.e + c.x * m.a) - 2), Math.max(-MG, Math.floor(m.f + c.y * m.d) - 2), Math.min(cv.width + MG, Math.ceil(m.e + (c.x + c.w) * m.a) + 2), Math.min(cv.height + MG, Math.ceil(m.f + (c.y + c.h) * m.d) + 2)];
@@ -178,8 +181,9 @@ export function drawZoneClouds(ctx, ms, zone, { reduced = false, enabled = true 
   L.imageSmoothingEnabled = true; L.imageSmoothingQuality = 'low'; L.setTransform(m.a * k, 0, 0, m.d * k, (m.e + MG) * k, (m.f + MG) * k);
   for (const [s, c] of todo) { L.globalAlpha = Math.min(1, c.alpha); L.drawImage(s, c.x, c.y, c.w, c.h); }
   L.globalAlpha = 1;
+  cutMist?.(L);
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.imageSmoothingEnabled = true;
   ctx.drawImage(layer, (box[0] + MG) * k, (box[1] + MG) * k, (box[2] - box[0]) * k, (box[3] - box[1]) * k, box[0], box[1], box[2] - box[0], box[3] - box[1]); ctx.restore();
-  last = { zone, ms, e: m.e, f: m.f, a: m.a, d: m.d, w: cv.width, h: cv.height, box, n: todo.length }; lastDrawn = todo.length;
+  last = { zone, cutMist, sparse, ms, e: m.e, f: m.f, a: m.a, d: m.d, w: cv.width, h: cv.height, box, n: todo.length }; lastDrawn = todo.length;
   return lastDrawn;
 }

@@ -49,3 +49,23 @@ Families by foe sprite (src/sfx.js `foeSoundGroup`): ghost = spirits / ghosts / 
 
 Note: the OpenGameArt page titled "Monster Sound Pack, Volume 1" links a zip named `monster-sounds-volume-2.zip`; that zip is the one used.
 The clips were picked by source description and waveform measurements (length, loudness, spectrum), not by ear - a human should listen once and swap any take that does not fit its family (change the line in the SRC table of the cut script and re-run).
+
+## Battle effects `fx-*.mp3` (SFX2 B1, 25 Dec 2569)
+
+The takes the owner listened to in the SFX1 sample clip (sword cuts, blasts, beams, lightning, metal). Synthesised takes are this project's own work (studio repo, `Output/Toby/2026-12-25-sfx1/effects.py`);
+recorded parts are **CC0** only (licence read on each OpenGameArt page on 25 Dec 2569). No CC-BY / NonCommercial source, nothing AI-generated as audio.
+Cut by `scripts/sfx2-cut-battle-fx.py`: mono 44.1 kHz mp3 96 kbit/s, momentary -17 LUFS. Cache id `?v=sfx2` (src/sfx.js `BATTLE_FX_VER`). About 129 KB in all.
+
+| file | what it is | made from | source (CC0) | author |
+|---|---|---|---|---|
+| fx-s1.mp3 | sword cut 1 | synthesised | - | AVEGEE |
+| fx-s2.mp3 | heavy cut | synthesised + swish-9.wav | https://opengameart.org/content/swishes-sound-pack | artisticdude |
+| fx-s3.mp3 | two cuts, clang | swish-7.wav; sword.6.ogg, sword_clash.2.ogg | https://opengameart.org/content/swishes-sound-pack · https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes | artisticdude · StarNinjas |
+| fx-b1.mp3 | deep boom | synthesised | - | AVEGEE |
+| fx-b2.mp3 | crack and debris | explosion.wav; sfx100v2_stones_02.ogg + synthesised low | https://opengameart.org/content/explosion-0 · https://opengameart.org/content/100-cc0-sfx-2 | TinyWorlds · rubberduck |
+| fx-b3.mp3 | suck-in, double blast | synthesised + explosionCrunch_003, lowFrequency_explosion_000 | https://opengameart.org/content/sci-fi-sounds | Kenney |
+| fx-l1.mp3 | charged beam | synthesised | - | AVEGEE |
+| fx-l3.mp3 | light beam | synthesised | - | AVEGEE |
+| fx-t1.mp3 | lightning strike | synthesised | - | AVEGEE |
+| fx-t2.mp3 | electric arc | synthesised | - | AVEGEE |
+| fx-metal.mp3 | metal impact | impactMetal_000.ogg | https://opengameart.org/content/sci-fi-sounds | Kenney |

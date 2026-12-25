@@ -26,6 +26,8 @@ for (const path of files) {
   if (path === 'img/item-mirror.webp' || path === 'img/fx-mirror.webp') continue;
   // Cover authoring master is retained for edits; the game loads the compressed WebP.
   if (path === 'img/cover-v4-full.png') continue;
+  // PX2: the sword-ring sheet of the equipped sword loads as a battle opens (src/sword-ring.js), never at startup.
+  if (path.startsWith('img/fx/pixelfx/')) continue;
   // TK1: half-body talk portraits load when a talk opens (src/talk-portraits.js), never at startup.
   if (path.startsWith('img/talk/')) continue;
   // SR1/SR1b keep the original portraits and cutscenes on disk for comparison.

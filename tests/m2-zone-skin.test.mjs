@@ -62,14 +62,14 @@ test('disabled zones retain the old map system, no skin, no town', () => {
 test('switching a skin on is data: `use` lists the finished groups, the rest falls back to Zone 1', () => {
   reset();
   const P = PLANNED_ART('asia', 'map-zone2');
-  assert.equal(P.judgment['town-judgment-th'], 'img/theme-v4/town-judgment-asia-v3.webp');
+  assert.equal(P.judgment['town-judgment-th'], 'img/theme-v4/town-judgment-asia-v4.webp');
   assert.equal(P.torch['town-prop-torch-pillar'], 'img/map-zone2/torch-pillar-v3.webp');
   assert.equal(P.houses['town-residence-left-two'], 'img/town-district/house-left-two-asia-v3.webp');
   assert.equal(P.trees['town-tree-red-th'], 'img/frontier-route/tree-maple-v2.webp');
   enableTownSkin('asia', { use:['judgment','houses'], terrain:{dir:'img/map-zone2/v1/',preview:'img/map-zone2/v1/zone2-terrain-v1-preview.webp',fullPx:{w:4915,h:3277},chunk:1024,repairs:false} });
   try {
     assert.equal(isTownZone('asia'), true);
-    assert.equal(themeArt('town-judgment-th', 'asia'), 'img/theme-v4/town-judgment-asia-v3.webp');
+    assert.equal(themeArt('town-judgment-th', 'asia'), 'img/theme-v4/town-judgment-asia-v4.webp');
     assert.equal(themeArt('town-residence-front-one', 'asia'), 'img/town-district/house-front-one-asia-v3.webp');
     assert.equal(themeArt('town-tree-th', 'asia'), 'img/theme-v4/town-tree-th-v1.webp', 'tree group not listed -> Zone 1 tree');
     assert.equal(themeArt('town-judgment-th', 'th'), 'img/theme-v4/town-judgment-th-v2.webp', 'Zone 1 untouched');

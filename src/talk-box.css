@@ -11,11 +11,13 @@
 /* FB6-EV8/EV21: รูปยืนเต็มตัว (512x512) → ขยายให้หน้าใหญ่เท่ารูปครึ่งตัว ขาอยู่หลังกล่อง */
 .tk-fig.whole{height:72vh;aspect-ratio:1;bottom:-22vh}
 .tk-npc.whole{right:-13vh}
-.tk-npc.whole.high{bottom:-8vh;right:-18vh}   /* อาวุธสูงกว่าหัว: ยกขึ้นให้หน้าพ้นกล่อง */
+.tk-npc.whole.high{bottom:-8vh;right:-18vh}
+.tk-fig.whole{transform-origin:50% 60%}   /* `scale` of a big-headed soul (talk-cast.js FIGURE_SIZE): shrinks around the chest, so the face stays above the box */
+.tk-hero.whole{left:-13vh}.tk-hero.whole.high{bottom:-8vh;left:-18vh}   /* FB8-T2: two others talking - one of them stands on the left */   /* อาวุธสูงกว่าหัว: ยกขึ้นให้หน้าพ้นกล่อง */
 /* TK3b: กลับด้านรูปที่หันผิดฝั่ง (talk-box.js ใส่ .flip) — ที่ <img> ไม่ใช่ .tk-fig เพราะ .tk-fig มีแอนิเมชันเลื่อนเข้า (transform) · filter หรี่ไม่กระทบ */
 .tk-fig.flip img{transform:scaleX(-1)}
 /* คนฟังหรี่ชัด · คนพูดสว่างเต็ม */
-.tk-stage[data-speaker="npc"] .tk-hero img,.tk-stage[data-speaker="hero"] .tk-npc img{filter:brightness(.45) saturate(.6)}
+.tk-stage[data-speaker="npc"] .tk-hero img,.tk-stage[data-speaker="hero"] .tk-npc img,.tk-stage[data-speaker="none"] .tk-fig img{filter:brightness(.45) saturate(.6)}
 /* ไม่มีรูปครึ่งตัว → รูปโปรไฟล์เดิมในกรอบมุมมนขอบทอง ขนาดเล็ก (ไม่ยืด) วางข้างกล่อง */
 .tk-fig.profile{height:clamp(92px,20vh,200px);aspect-ratio:1;bottom:var(--tk-bottom)}
 .tk-fig.profile img{object-fit:cover;object-position:top;border:2px solid var(--gold);border-radius:var(--radius-sm);
@@ -102,10 +104,12 @@
   .tk-text{font-size:clamp(14px,2vh,17px)}
   .tk-fig.profile{height:clamp(64px,13vh,110px);bottom:calc(var(--tk-bottom) + var(--tk-box-min) + 1.4vh)}
   .tk-hero.profile{left:3vw}.tk-npc.profile{right:3vw}
-  .tk-hero{left:-4vw}.tk-npc{right:-4vw}
+  /* FB8-T3 T2e: on a 4:3 screen (1024x768) offsets in vw pushed half the figure off screen while its size follows vh: never more than the phone's share of it */
+  .tk-hero{left:max(-4vw,-2vh)}.tk-npc{right:max(-4vw,-2vh)}
   .tk-fig.whole{height:min(46vh,86vw);bottom:calc(var(--tk-bottom) + var(--tk-box-min) - 12vh)}
-  .tk-npc.whole{right:-14vw}
-  .tk-npc.whole.high{bottom:calc(var(--tk-bottom) + var(--tk-box-min) - 8vh);right:-20vw}
+  .tk-npc.whole{right:max(-14vw,-7.5vh)}
+  .tk-npc.whole.high{bottom:calc(var(--tk-bottom) + var(--tk-box-min) - 8vh);right:max(-20vw,-11vh)}
+  .tk-hero.whole{left:max(-14vw,-7.5vh)}.tk-hero.whole.high{bottom:calc(var(--tk-bottom) + var(--tk-box-min) - 8vh);left:max(-20vw,-11vh)}
   .tk-arrow{width:24vw}
 }
 
@@ -113,6 +117,10 @@
 .tk-foot:has([data-talk-choice]){display:flex;justify-content:center}
 .tk-foot:has([data-talk-choice]) :is(.tk-arrow,.tk-next){display:none}
 .tk-actions:has([data-talk-choice]){justify-content:center}
+/* FB11 TK1 (owner e32 / e45): the answers stood on the frame's bottom line. They keep the same air under them as the frame's inner line leaves round the Next button, and a little more
+   (his red mark), for one row and for two. The box grows upwards, so nothing covers the words. */
+/* TF1 TC16 (owner 25 Dec: the answers sit too close to the frame): at least half a button of clear space above the bottom line - every box that asks with buttons */
+.tk-foot:has(.tk-actions:not([hidden]) button){margin-top:max(10px,calc(10 * var(--tk-u)));margin-bottom:max(24px,calc(27 * var(--tk-u)))}
 .tk-actions [data-talk-choice]{min-height:44px;padding:4px 12px;font-size:clamp(14px,1.8vh,18px);color:#ffe1a1;
   border:1px solid #bd934c;background:linear-gradient(rgb(87,41,17),rgb(48,20,20))}
 .tk-actions [data-talk-choice]:disabled{opacity:.45;cursor:default}
@@ -122,3 +130,43 @@
 .tk-extra[hidden]{display:none}
 .tk-extra .boat-poem-preview{padding:8px 12px}
 .harbour-talk.boat-poem-talk .tk-box{max-height:66dvh}
+
+/* FB8-T3 T2b: while an event talk scene is up, the map's HUD is put away (skip/back sat on the gear, the scene title on the coins). The small chat with
+   somebody met on the map (TK2) is not a scene window and keeps its HUD. */
+body:has(dialog[open].story-talk,.story-talk #talk-stage) :is(#res,.hud-top-right,#coach,#town-map-panel,#quest-tracker,#enemy-pointers,#team-hud,.hud-bottom-left,.map-controls,#town-action,.fabs){visibility:hidden!important}
+
+/* FB9-T4 (owner 24 Dec): PHANTOM-404 is not unmasked yet - every picture of him is the same shape in solid black with a faint purple edge
+   (no screen, no cards, no eyes). ui.js sets the class; it goes for good with the unmasking scene. Canvas: the map stage draws him black too (talk-stage-view.js drawFigure veiled). */
+body.phantom-veiled img:is([src*="boss-phantom404"], [src*="phantom404-entry"], [src*="phantom404-cyberhell"]) {
+  filter: brightness(0) drop-shadow(0 0 2px rgba(178, 128, 240, .9)) drop-shadow(0 0 9px rgba(136, 78, 210, .55)) !important;
+}
+
+/* FB9-T4 (owner 24 Dec): the people of the scene stand in the picture behind the talk. */
+.tk-people { position: fixed; inset: 0; pointer-events: none; overflow: hidden; transition: translate .35s ease; }
+.tk-standee { position: absolute; width: 0; height: 0; }
+.tk-standee::before { content: ''; position: absolute; width: var(--tk-shadow, 60px); height: calc(var(--tk-shadow, 60px) * .28); left: calc(var(--tk-shadow, 60px) * -.5);
+  top: calc(var(--tk-shadow, 60px) * -.16); border-radius: 50%; background: rgba(10, 6, 14, .34); }
+.tk-standee img { position: absolute; max-width: none; transform: scaleX(var(--tk-face, 1)); animation: tk-breathe 4.4s ease-in-out infinite; }
+.tk-standee[data-speaking] img, [data-stage-speaking] { filter: brightness(1.18); }
+@keyframes tk-breathe { 50% { translate: 0 -1.5px; } }
+@media (prefers-reduced-motion: reduce) { .tk-standee img { animation: none; } }
+dialog.trial-talking .tk-lift :is(.fig.you, .fig.foe, .battle-squad), #dlg:has(> .story-battle-overlay.story-talk) .tk-lift :is(.fig.you, .fig.foe, .battle-squad) {
+  translate: 0 calc(-1 * var(--tk-lift, 0px)) !important; transition: translate .35s ease; }   /* !important: beats the turn-enter animation on a fighter */
+/* measuring: nothing eases while the lift is worked out (talk-stage-view.js) */
+.tk-people.tk-still, dialog.trial-talking .tk-still :is(.fig.you, .fig.foe, .battle-squad), #dlg:has(> .story-battle-overlay.story-talk) .tk-still :is(.fig.you, .fig.foe, .battle-squad) { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .tk-people, .tk-lift :is(.fig.you, .fig.foe, .battle-squad) { transition: none !important; } }
+/* FB10 (owner's drawing, 24 Dec): in the court's talk Yama and the soul stand small in the middle of the picture (talk-stage-view.js COURT_SPOTS), facing whoever talks */
+dialog.trial-talking .tk-court .fig { translate: var(--tk-x, 0) var(--tk-y, 0) !important; animation: none !important; transition: none !important; }
+dialog.trial-talking .tk-court .fig > img:not(.fx) { height: var(--tk-h) !important; width: auto !important; max-width: none !important; max-height: none !important; scale: var(--tk-face, 1) 1 !important; image-rendering: auto; }
+.trial-talk .tk-standee img { image-rendering: auto; }   /* drawn well below their own size: hard pixels would break up */
+/* the interrogation court stays behind its own talk: only the desk's buttons and papers step aside */
+dialog.trial-talking .trial-hud > :not(.cam-world) { visibility: hidden; }
+dialog.trial-talking .cam-world .fig :is(.nm, .plate, .target-arrow), #dlg:has(> .story-battle-overlay.story-talk) .cam-world .fig :is(.nm, .plate, .target-arrow) { visibility: hidden; }   /* the talk box names the speaker */
+/* cloud shadows drift over the court's own figures but not over the people the talk adds: a full shadow left the soul who speaks darker than a silent Nira */
+.cam-world > .scene-atmosphere:not(.scene-atmosphere-ground) { transition: opacity .4s ease; }
+dialog.trial-talking .cam-world > .scene-atmosphere:not(.scene-atmosphere-ground), #dlg:has(> .story-battle-overlay.story-talk) .cam-world > .scene-atmosphere:not(.scene-atmosphere-ground) { opacity: .25; }
+/* a talk inside a fight: the fight's own stage stays, its menus step aside */
+#dlg:has(> .story-battle-overlay.story-talk) .arena > :not(.cam-world), #dlg:has(> .story-battle-overlay.story-talk) > :not(.arena):not(.story-battle-overlay) { visibility: hidden; }
+#dlg:has(> .arena) > .story-battle-overlay.story-talk { background: rgba(10, 4, 6, .22); }
+/* a talk on the town map: the map's own buttons (inert while talking) do not sit on the people standing there */
+body.talk-staging #ov, body.talk-staging .scene-box .fabs { visibility: hidden; }

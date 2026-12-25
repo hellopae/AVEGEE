@@ -27,7 +27,7 @@ test('TK3 frame B: the three art files exist, the css points at them (slice valu
 test('TK3b faces: every portrait file in the manifest has face L or R, with the FB6 original drawings', () => {
   for (const name of TALK_PORTRAIT_FILES) assert.match(TALK_PORTRAIT_FACE[name] || '', /^[LR]$/, name);
   for (const name of TALK_PORTRAIT_FILES) {
-    const right = /^(merchant-|boatman-|susanoo-|yama-(asia|west|cyberhell)-)/.test(name);
+    const right = /^(merchant-|boatman-|susanoo-|yomathat-|hanuman-|kuroha-|wukong-|ryujin-|musashi-|home67-|severin-|loki-|trojan9-|thor-|lucifer-|jormungandr-|khunphaen-|kumanthong-|yama-(asia|west|cyberhell)-)/.test(name);
     assert.equal(TALK_PORTRAIT_FACE[name], right ? 'R' : 'L', name);
   }
   assert.equal(talkPortrait('plerng', 'th', 'normal').face, 'L', 'talkPortrait() carries face');

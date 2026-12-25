@@ -22,8 +22,9 @@ SKILLS = {
     'boss-colMove5': (('สายตาหินแข็ง', .20, 1.54), ('Gaze of Stone', .26, 1.36)),
 }
 GRUNTS = {
-    'th': {'attack': (('เฮียะ!', .44, 1.04), ('ฮึบ!', .18, .66), ('ย่าห์!', .30, 1.06), ('ฮ่าห์!', .18, 1.02)),
-           'hurt': (('ว้าย!', .24, 1.02), ('อึก!', .38, .84), ('โอ๊ย!', .38, 1.02), ('อ๊ะ!', .30, .78))},
+    # VO8 (owner, 25 Dec): the two AI takes "ว้าย!" and "เฮียะ!" are out. ว้าย is the owner's own recording (ว้าย2.m4a); there is no attack take A any more (None = no file).
+    'th': {'attack': (None, ('ฮึบ!', .18, .66), ('ย่าห์!', .30, 1.06), ('ฮ่าห์!', .18, 1.02)),
+           'hurt': (('ว้าย2', .08, .53), ('อึก!', .38, .84), ('โอ๊ย!', .38, 1.02), ('อ๊ะ!', .30, .78))},
     'en': {'attack': (('Hyah!', .44, .98), ('Hup!', .20, .78), ('Yah!', .28, .92), ('Hah!', 0, .68)),
            'hurt': (('Aah!', 0, .86), ('Ngh!', .30, .80), ('Ow!', .38, .84), ('Ah!', .08, .66))},
 }
@@ -61,4 +62,6 @@ if __name__ == '__main__':
     for lang, kinds in GRUNTS.items():
         for kind, takes in kinds.items():
             for take, window in zip('ABCD', takes):
+                if window is None:
+                    continue
                 cut(window, f'crew-female-{lang}-{kind}-{take}.mp3', -20)

@@ -42,7 +42,7 @@ export const BOSS_SKILLS = Object.freeze({
       when:{ hpBelow:.5, everyActs:3 } },
   ]),
   hanuman:Object.freeze([
-    { id:'skyDash', kind:'groupHit', warn:1, power:.7, name:T('เหาะกวาดลาน', 'Skyward Sweep'),
+    { id:'skyDash', kind:'groupHit', warn:1, power:.7, name:T('มุ่งสู่ฟ้า', 'Skyward'),
       warnText:T('ท่านหนุมานลอยขึ้นเหนือลาน — รอบหน้าจะพุ่งผ่านทั้งทีม!', 'Hanuman rises above the courtyard — next turn he sweeps past the whole team!'),
       useText:T('ท่านหนุมานพุ่งผ่านลานเร็วจนลมกระชากทุกคน', 'Hanuman streaks across the courtyard, the wind tearing at everyone.'),
       when:{ firstAct:3, everyActs:4 }, image:IMG.hanuman },
@@ -64,7 +64,7 @@ export const BOSS_SKILLS = Object.freeze({
   ]),
   // T6/5 (Rae R2 B 5.4): Ryujin - no status moves, nothing that hits a fallen one twice. Starting numbers, not run through the sim yet.
   ryujin:Object.freeze([
-    { id:'wrathTide', kind:'groupHit', warn:1, power:.75, name:T('คลื่นสายน้ำโกรธ', 'Tide of Wrath'),
+    { id:'wrathTide', kind:'groupHit', warn:1, power:.75, name:T('คลื่นสายน้ำพิโรธ', 'Tide of Wrath'),
       warnText:T('ริวจินยกตัวขึ้นเหนือผิวน้ำ คลื่นทั้งถ้ำเริ่มเอนตามมัน — รอบหน้าคลื่นจะซัดทั้งทีม!', 'Ryujin rises above the surface and every wave in the cave leans after him — next turn the tide crashes over the whole team!'),
       useText:T('ริวจิน: "น้ำจำได้ว่าใครเดินผ่าน!"', 'Ryujin: "The water remembers who walked through!"'),
       when:{ firstAct:3, everyActs:4 }, image:IMG.ryujin },
@@ -89,7 +89,7 @@ export const BOSS_SKILLS = Object.freeze({
       warnText:T('ยมทัตชักดาบเพลิงขึ้นเหนือไหล่ — รอบหน้าจะฟันกวาดทั้งทีม!', 'Yomathat lifts his flame blade over his shoulder — next turn it sweeps the whole team!'),
       useText:T('ยมทัต: "รับให้ไหวนะน้อง!"', 'Yomathat: "Hold on tight, little brother!"'),
       when:{ firstAct:3, everyActs:3 }, image:IMG.yomathat },
-    { id:'noMoreHolding', kind:'heavyHit', warn:1, power:1.7, name:T('พี่ไม่ออมมืออีกแล้ว', 'No More Holding Back'),
+    { id:'noMoreHolding', kind:'heavyHit', warn:1, power:1.7, name:T('ฟันเต็มแรง', 'Full Power'),
       warnText:T('ยมทัตกำดาบสองมือ เปลวไฟเข้มขึ้น — รอบหน้าจะฟันหนักใส่คนเดียว!', 'Yomathat grips the blade in both hands, the flames deepening — a heavy cut at one target next turn!'),
       useText:T('ยมทัต: "ถ้าผ่านท่านี้ได้ พี่ค่อยยอม!"', 'Yomathat: "Take this one and I will yield!"'),
       when:{ hpBelow:.5, everyActs:4 }, image:IMG.yomathat },   // B1-BT1b (owner 3 Dec: "the elder brother uses his ultimate and no cutscene picture appears"): this move had no card; it shows the same full-frame flame-blade card as his first move
@@ -106,7 +106,7 @@ export const BOSS_SKILLS = Object.freeze({
   ]),
   // ---------------- zone 2 ----------------
   kuroha:Object.freeze([
-    { id:'featherGale', kind:'groupHit', warn:1, power:.6, name:T('พายุขนนกวายุ', 'Feather Gale'),
+    { id:'featherGale', kind:'groupHit', warn:1, power:.6, name:T('พายุขนนก', 'Feather Gale'),
       warnText:T('คุโรฮะกางพัดขนนกออกเต็มที่ — รอบหน้าลมจะซัดทั้งทีม!', 'Kuroha spreads his feather fan wide — next turn the gale hits the whole team!'),
       useText:T('คุโรฮะ: "ตั้งสติไว้ ลมกำลังเปลี่ยนทิศ"', 'Kuroha: "Keep your head. The wind is turning."'),
       when:{ firstAct:2, everyActs:3 }, image:IMG.kuroha },
@@ -231,7 +231,7 @@ export const BOSS_SKILLS = Object.freeze({
       when:{ hpBelow:.6, once:true } },
   ]),
   zhaoWenPossessed:Object.freeze([
-    { id:'sealPress', kind:'groupHit', warn:1, power:.8, name:T('ตราประทับกดทั่วลาน', 'The Seal Descends'),
+    { id:'sealPress', kind:'groupHit', warn:1, power:.8, name:T('พลังแห่งตราประทับ', 'The Power of the Seal'),
       warnText:T('ตราประทับบัลลังก์ลอยขึ้นเหนือลาน — รอบหน้าจะกดลงทั้งทีม!', 'The throne seal floats above the hall — next turn it presses down on the whole team!'),
       useText:T('จ้าวเหวิน: "ตรา ... ที่ประทับ ... เรียกคืน ... ไม่ได้ ..."', 'Zhao Wen: "A seal ... once stamped ... cannot be recalled ..."'),
       when:{ firstAct:2, everyActs:3 }, image:IMG.zhaoWen },
@@ -294,7 +294,7 @@ export const BOSS_SKILLS = Object.freeze({
       when:{ hpBelow:.5, everyActs:4 } },
   ]),
   halvarPossessed:Object.freeze([
-    { id:'lanternNight', kind:'groupHit', warn:1, power:.8, name:T('โคมคืนยาว', 'The Long-Night Lantern'),
+    { id:'lanternNight', kind:'groupHit', warn:1, power:.8, name:T('พลังแห่งโคม', 'The Power of the Lantern'),
       warnText:T('ฮาลวาร์ยกโคมดวงเดียวขึ้นสูง แสงนิ่งสนิท — รอบหน้าแสงจะกวาดทั้งทีม!', 'Halvar raises his single lantern, its light utterly still — next turn it sweeps the whole team!'),
       useText:T('ฮาลวาร์: "คืน ... นี้ ... ยาว ..."', 'Halvar: "This ... night ... is long ..."'),
       when:{ firstAct:2, everyActs:3 }, image:IMG.halvar },
@@ -305,7 +305,7 @@ export const BOSS_SKILLS = Object.freeze({
   ]),
   // ---------------- zone 4 ----------------
   lumen01:Object.freeze([
-    { id:'scanBeam', kind:'groupHit', warn:1, power:.6, name:T('ลำแสงตรวจสิทธิ์', 'Credential Scan'),
+    { id:'scanBeam', kind:'groupHit', warn:1, power:.6, name:T('ลำแสงตรวจสิทธิ์', 'Credential Beam'),
       warnText:T('ลูเมน-01 เปิดตาแสง เส้นสแกนไล่ข้ามพื้น — รอบหน้าจะกวาดทั้งทีม!', 'Lumen-01 opens its eyes of light, scan-lines crossing the floor — next turn they sweep the whole team!'),
       useText:T('ลูเมน-01: "ตรวจสิทธิ์ของนายก่อน!"', 'Lumen-01: "Credentials first!"'),
       when:{ firstAct:2, everyActs:3 }, image:IMG.lumen },
@@ -329,11 +329,11 @@ export const BOSS_SKILLS = Object.freeze({
   ]),
   // PHANTOM-404 = the AI Scammer Robot (owner 15 Nov, one boss).  Case 10 of zone 4 is a later job: the moves wait here, the art (boss-phantom404-cyberhell + the two cards) is in img/z4-events/.
   phantom404:Object.freeze([
-    { id:'phishingFlood', kind:'groupHit', warn:1, power:.75, name:T('พายุลิงก์หลอก', 'Phishing Flood'),
+    { id:'phishingFlood', kind:'groupHit', warn:1, power:.75, name:T('ลำแสงหลอกลวง', 'Scam Beam'),
       warnText:T('หน้าจอบนตัวหุ่นเด้งแจ้งเตือนรัว ๆ — รอบหน้าจะซัดใส่ทั้งทีม!', "Notifications burst across the robot's screens — next turn the flood hits the whole team!"),
       useText:T('PHANTOM-404: "กดตอนนี้ รับสิทธิ์ทันที!"', 'PHANTOM-404: "Click now and claim your reward!"'),
       when:{ firstAct:3, everyActs:4 }, image:IMG.phishing },
-    { id:'deleteRow', kind:'groupHit', warn:1, power:.75, name:T('ลบทั้งแถว', 'Delete Row'),
+    { id:'deleteRow', kind:'groupHit', warn:1, power:.75, name:T('พลังแห่งการลบ', 'Power of Delete'),
       warnText:T('เงามืดไล่ผ่านบัญชีทีละแถว — รอบหน้าจะกวาดทั้งทีม!', 'A shadow sweeps down the ledger row by row — next turn it sweeps the whole team!'),
       useText:T('PHANTOM-404: "ไม่พบ ... ผู้ใช้ ..."', 'PHANTOM-404: "User ... not ... found ..."'),
       when:{ firstAct:5, everyActs:4 }, image:IMG.deleteRow },
@@ -349,7 +349,7 @@ export const BOSS_SKILLS = Object.freeze({
       when:{ hpBelow:.35, once:true } },
   ]),
   nexarPossessed:Object.freeze([
-    { id:'logSweep', kind:'groupHit', warn:1, power:.8, name:T('ไล่ตรวจบันทึกทั้งแถว', 'Log Sweep'),
+    { id:'logSweep', kind:'groupHit', warn:1, power:.8, name:T('กวาดล้างทั้งหมด', 'All Sweep'),
       warnText:T('แถบบันทึกไหลผ่านหน้าเน็กซาร — รอบหน้าจะกวาดทั้งทีม!', "Logs scroll across Nexar's face — next turn they sweep the whole team!"),
       useText:T('เน็กซาร: "ผลลัพธ์ ... ตรง ... ข้อมูล ..."', 'Nexar: "The result ... matches ... the data ..."'),
       when:{ firstAct:2, everyActs:3 }, image:IMG.nexar },

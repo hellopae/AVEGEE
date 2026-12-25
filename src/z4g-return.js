@@ -75,6 +75,7 @@ const fatherCave = fromRae({title:fatherCaveTitle,pages:[
     'Thanthabodi: “Then the voice ordered us to kill one another. Yomathat and my son struck us down. They’ve gone into Suvarnabhumi.”\nNira: “I’ll stop the bleeding. Then we’ll go after them.”',
   )},
 ]}, A('cut-frontier12-father-return-th-v2'));
+fatherCave.talkMoods = { thanthabodi:'hurt' };
 fatherCave.pages[1].image = A('cut-frontier12-yomathat-rescues-tanthasura');
 const westPairTitle = L2('วาลดริกกับยอร์มุนกันดร์','Valdric and Jörmungandr');
 const westPairOpen = fromRae({title:westPairTitle,pages:[{title:westPairTitle,line:L2(
@@ -163,9 +164,15 @@ export const Z4G_STORIES = Object.freeze({
 });
 /** NR-1 per zone: the title carries the zone's name (Rae's `<ชื่อโซน>` / `<Zone>` placeholder) */
 const ZONE_NAME = { west:L2('ปัจฉิม', 'Western'), asia:L2('บูรพา', 'Eastern'), th:L2('สุวรรณภูมิ', 'Suvarnabhumi') };
-export const Z4G_NOTICES = Object.freeze(Object.fromEntries(Object.entries(Z4G_KEYS.harbourNotice).map(([zone, key]) => [key, {
+export const Z4G_NOTICES = Object.freeze({ ...Object.fromEntries(Object.entries(Z4G_KEYS.harbourNotice).map(([zone, key]) => [key, {
   title:RAW_Z4G_NR1.th.title.replace('<ชื่อโซน>', ZONE_NAME[zone].th), text:RAW_Z4G_NR1.th.text, button:RAW_Z4G_NR1.th.button, art:Z4G_ART.restored[zone],
   en:{ title:RAW_Z4G_NR1.en.title.replace('<Zone>', ZONE_NAME[zone].en), text:RAW_Z4G_NR1.en.text, button:RAW_Z4G_NR1.en.button },
-}])));
+}])),
+  // Only for the player who never beat him (game.js arenaReturnNotice): his blade is still to be won.
+  [Z4G_KEYS.arenaBack]:{ talk:{ portrait:'nira' }, title:'นิรา', button:'รับทราบ',
+    text:'ท่านคะ ทัณฑสูรกลับไปยืนที่ลานประลองบนทางชายแดนสุวรรณภูมิแล้วค่ะ เขาบอกว่ายังรอประลองกับท่านอยู่ ถ้าชนะครบสิบระลอก เขาจะมอบดาบเขี้ยวให้ค่ะ',
+    en:{ title:'Nira', button:'Understood',
+      text:'Sir, Tanthasura is back in his arena on the Suvarnabhumi border road. He says he is still waiting for a bout with you. Win all ten waves and he will give you his Fang Blade.' } },
+});
 /** what a controlled reaper says when touched (Rae 7.2): `<name>: "Block ... every ... road."` */
 export const Z4G_TAP = RAW_Z4G_CONTROLLED_TAP;

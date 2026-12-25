@@ -381,7 +381,7 @@ export const BREACH_ART = Object.freeze({
 });
 export const BREACH_STORIES = {
   'frontier-th-guard-joins':{ title:'กุมภัณฑ์เข้าช่วย', pages:[
-    page(BREACH_ART.guardJoins, 'กุมภัณฑ์เข้าช่วย', 'ข้าชื่อ "กุมภัณฑ์" เดี๋ยวข้าช่วยจัดการเจ้าพวกนี้เอง') ]},
+    { ...page(BREACH_ART.guardJoins, 'กุมภัณฑ์เข้าช่วย', 'ข้าชื่อ "กุมภัณฑ์" เดี๋ยวข้าช่วยจัดการเจ้าพวกนี้เอง'), voice:'กุมภัณฑ์' } ]},
   'frontier-th-boss-to-dais':{ title:'พาไปแท่นตัดสิน', pages:[
     page(BREACH_ART.toDais, 'พาไปแท่นตัดสิน', 'พาบอสชายแดนไปที่แท่นตัดสิน') ]},
   'frontier-th-boss-punished':{ title:'ลงโทษเรียบร้อย', pages:[

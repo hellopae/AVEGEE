@@ -69,33 +69,42 @@ test('30A: back navigation retains the separate caption', () => {
   assert.equal(root.innerHTML, first); assertCaptionOrder(root.innerHTML);
 });
 
+// FB8-T2: arrivals where somebody speaks are talk scenes now. The pictures they open and the way they end are what these two tests keep.
 test('30A: zones 2–4 choose real arrival scenes even with a loaded boss profile; zone 1 keeps resolver behavior', () => {
   for (const z of ZONES) {
-    const dlg = fakeRoot(); let done = 0;
+    const dlg = fakeRoot(); let done = 0, scene;
     const fallback = `img/Intro-Boss-Zone${ZONES.indexOf(z) + 1}.webp`;
+    const spoken = (name, line) => `${name}: "${line}"`;
     renderer('openBossArrive', { ZONES, dlg, dlgGen:1, esc, bossArrivalScene, pauseForDlg() {}, getLang:() => 'th',   // T9: the presenter reads the language
-      zoneImg:() => ({src:'loaded-closeup.webp'}), artUrl:() => fallback,
-      openDlg() { dlg.open = true; }, prepareComicImages() {} })(z, () => done++);
+      zoneImg:() => ({src:'loaded-closeup.webp'}), artUrl:() => fallback, spoken,
+      openDlg() { dlg.open = true; }, playStoryTalk:(_, story, onDone, intermission, extra) => { scene = { story, extra }; } })(z, () => done++);
     const expected = bossArrivalScene(z.k) || (z.k === 'th' ? fallback : 'loaded-closeup.webp');
-    for (let i = 0; i < z.bossArrive.length; i++) {
-      assert.ok(dlg.innerHTML.includes(`src="${expected}"`)); assertCaptionOrder(dlg.innerHTML);
-      dlg.querySelector('#arrive-next').onclick();
-    }
+    assert.deepEqual(scene.story.pages.map(p => p.image), [expected]);
+    assert.equal(scene.story.pages[0].line, z.bossArrive.map(line => spoken(z.bossName, line)).join('\n'), 'every line, in order');
+    assert.equal(scene.extra.actions.length, 1);
+    scene.extra.actions[0].act();
     assert.equal(done, 1);
   }
   for (const zone of ['asia','west','cyberhell']) assert.ok(existsSync(new URL(`../${bossArrivalScene(zone)}`, import.meta.url)));
   assert.equal(bossArrivalScene('th'), null);
 });
 
-test('30A: opening intro and both regional arrival pages keep text below the frame', () => {
-  const dlg = fakeRoot();
-  const deps = { dlg, esc, BAL, ZONES, zoneIntroduction, prepareComicImages() {},
-    g:{zoneIntroSeen:{},save() {}}, pauseForDlg() {}, openDlg() {}, artUrl:key => `img/${key}.webp` };
+test('30A: opening intro keeps text below the frame and both regional arrival pages keep their pictures', () => {
+  const dlg = fakeRoot(), scenes = [];
+  const deps = { dlg, esc, BAL, ZONES, zoneIntroduction, prepareComicImages() {}, spoken:(name, line) => `${name}: "${line}"`,
+    paintedTalk:(story, extra) => scenes.push({ story, extra }),
+    g:{zoneIntroSeen:{},save() {},markHistoryHead() {}}, pauseForDlg() {}, openDlg() {}, artUrl:key => `img/${key}.webp` };
   renderer('openIntro', deps)(true);
   for (let i = 0; i < 5; i++) { assertCaptionOrder(dlg.innerHTML); dlg.querySelector('#intro-next').onclick(); }
   for (const z of ZONES.slice(1)) {
     renderer('openZoneArrival', deps)(z);
-    assertCaptionOrder(dlg.innerHTML); dlg.querySelector('[data-arrival-next]').onclick(); assertCaptionOrder(dlg.innerHTML);
+    const { story, extra } = scenes.at(-1), intro = zoneIntroduction(z.k);
+    assert.equal(story.pages.length, 2);
+    assert.equal(story.pages[1].image, intro.image);
+    assert.ok(story.pages[0].line.startsWith(intro.welcome) && story.pages[1].line.includes(intro.guidance));
+    assert.deepEqual(extra.actions.map(a => a.label), ['เริ่มงาน']);
+    dlg.open = true; extra.actions[0].act();
+    assert.equal(deps.g.zoneIntroSeen[z.k], true);
   }
 });
 
@@ -170,7 +179,7 @@ test('30A: only the requested action sources opt out of mirroring (B1-BT3b added
     renderer('playActionCutscene', {dlg, battleCutscenes:{image:()=>image,warm:async()=>{}}, document:{createElement:() => cut}, esc, revisedImageUrl, ACTION_CUTSCENE_PRESENTATION,
       g:{roster:{guard:{name:'ยักษ์ทวารบาล'}}},CREW:{},CREW_POWER,camera:{enabled:true},matchMedia:() => ({matches:false}),
       actionCutsceneTheme:() => 'club',actionCutsceneLabel:() => 'กระบองพิทักษ์',mountActionCutsceneFx:() => () => {},
-      crewCutsceneSrc:() => ({src}), actionCutsceneSrc:() => null, fitCutsceneImage() {},setTimeout() {},ACTION_CUT_MS:1300})('crew:guard');
+      crewCutsceneSrc:() => ({src}), actionCutsceneSrc:() => null, crewMoveVoiceId:() => null, YAMA_CARD_VOICE:[], playSkillVoice() {}, getLang:() => 'th', fitCutsceneImage() {},setTimeout() {},ACTION_CUT_MS:1300})('crew:guard');
     assert.equal(cut.className.includes('right-facing'), ACTION_CUTSCENE_PRESENTATION[src]?.flip === false);
     assert.equal(image.src, revisedImageUrl(src));
     assert.ok(existsSync(new URL(`../${src}`, import.meta.url)));

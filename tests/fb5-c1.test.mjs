@@ -3,28 +3,30 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createGame } from '../src/game.js';
 import { getLang, setLang } from '../src/i18n.js';
-import { STORY, storyOf, storyTalkLines } from '../src/story.js';
+import { STORY, storyOf } from '../src/story.js';
+import { storySteps } from '../src/talk-script.js';
 import { SITA, Z1_STORIES } from '../src/z1-events.js';
 import { MERCHANT_STORIES, SIGNAL_STORIES } from '../src/e1-content.js';
 import { questJournalHtml } from '../src/quest-panels.js';
 import { talkPortrait } from '../src/talk-portraits.js';
 
-test('MN1a: only the six single portraits use dialogue, including the generated merchant scenes', () => {
-  const keys = [...Object.keys({...STORY, ...Z1_STORIES, ...SIGNAL_STORIES}),
-    ...Object.keys(MERCHANT_STORIES).map(k => 'mrun-' + k)];
-  const lines = k => storyTalkLines(storyOf(k));
-  assert.deepEqual(keys.filter(lines).sort(), ['boatman-ask','boatman-first','mrun-asia','mrun-cyber','mrun-west','z1-kan-lamp']);
-  for (const k of keys.filter(lines)) {
-    assert.equal(lines(k).length, storyOf(k).pages[0].line.split('\n').length);
-    for (const row of lines(k)) {
-      const portrait = talkPortrait(row.npc, 'th', 'normal', { profile:() => row.profile });
-      assert.ok(portrait?.url && row.text);
-      if (portrait.kind === 'profile') assert.equal(portrait.url, storyOf(k).pages[0].image);
-    }
+/** FB8-T2 (owner 23 Dec): every story with words goes through one converter; the six single-portrait ones have no painting to show first. */
+const linesOf = (key, zone = 'th') => storySteps(storyOf(key), { zone, heroZone:zone });
+const fileOf = pic => pic.url.split('/').pop();
+const speaking = l => l.speaker === 'hero' ? l.hero : l.npc;   // left or right slot
+
+test('MN1a: the six single portraits start straight in the talk scene, one line per row', () => {
+  const keys = ['boatman-ask','boatman-first','mrun-asia','mrun-cyber','mrun-west','z1-kan-lamp'];
+  for (const k of keys) {
+    const lines = linesOf(k);
+    assert.equal(lines.length, storyOf(k).pages[0].line.split('\n').length, k);
+    for (const row of lines) assert.ok(!row.card && row.text && row.hero?.url && row.npc?.url, k);
   }
-  assert.deepEqual(lines('z1-kan-lamp').map(l => [l.who,l.npc]), [['','kan'],['กานต์','kan'],['นิรา','nira']]);
-  assert.deepEqual(lines('mrun-asia').map(l => l.speaker), ['npc','npc','npc','hero','npc','npc']);
-  assert.equal(lines('mrun-asia')[3].npc,'merchant');
+  // Yama says nothing there and two others talk: Kan on the right, Nira on the left
+  assert.deepEqual(linesOf('z1-kan-lamp').map(l => [l.who, l.speaker, fileOf(l.hero), fileOf(l.npc)]),
+    [['', 'none', 'nira-th-normal.webp', 'kan-th-normal.webp'], ['กานต์', 'npc', 'nira-th-normal.webp', 'kan-th-normal.webp'], ['นิรา', 'hero', 'nira-th-normal.webp', 'kan-th-normal.webp']]);
+  assert.deepEqual(linesOf('mrun-asia').map(l => l.speaker), ['npc','npc','npc','hero','npc','npc']);
+  assert.equal(fileOf(linesOf('mrun-asia')[3].npc), 'merchant-th-normal.webp');
 });
 
 test('MN1a: a tap completes typing before advancing, back and skip share the story dialog', () => {
@@ -39,8 +41,8 @@ test('MN1a: a tap completes typing before advancing, back and skip share the sto
     close() { cleanup(); },
   };
   const deps = {
-    closeTalk() {}, getLang, t:key=>key, talkPortrait, talkProfile:()=>null,
-    g:{ zone:'th' }, battleHeroStyle:()=>'th',
+    closeTalk() {}, getLang, t:key=>key,
+    dlgGen:0, esc:String,
     createTalkBox({host,onTap}) {
       assert.equal(host,root); tap = onTap;
       return { el:root, show:v=>views.push(v), destroy:()=>destroyed++,
@@ -48,13 +50,13 @@ test('MN1a: a tap completes typing before advancing, back and skip share the sto
     },
   };
   const render = new Function(...Object.keys(deps), fn + '\nreturn renderStoryTalk;')(...Object.values(deps));
-  render(root,storyTalkLines(storyOf('z1-kan-lamp')));
+  render(root,linesOf('z1-kan-lamp'));
   tap(); assert.equal(views.length,1);
-  tap(); assert.equal(views.at(-1).npc.name,'kan-th-normal');
-  tap(); assert.equal(views.at(-1).npc.name,'nira-th-normal');
+  tap(); assert.equal(fileOf(speaking(views.at(-1))),'kan-th-normal.webp');
+  tap(); assert.equal(fileOf(speaking(views.at(-1))),'nira-th-normal.webp');
   nodes['[data-story-back]'].onclick(); assert.equal(views.at(-1).who,'กานต์');
   nodes['[data-story-skip]'].onclick(); assert.equal(destroyed,1);
-  render(root,storyTalkLines(storyOf('boatman-first')));
+  render(root,linesOf('boatman-first'));
   tap(); assert.equal(destroyed,2);
 });
 
@@ -111,7 +113,7 @@ test('FB5-C1: the eight revised pages have English copy and the same talk roles'
   globalThis.document = {documentElement:{}};
   try {
     setLang('en');
-    assert.deepEqual(storyTalkLines(storyOf('z1-kan-lamp')).map(l=>l.who),['','Kan','Nira']);
+    assert.deepEqual(linesOf('z1-kan-lamp').map(l=>l.who),['','Kan','Nira']);
     assert.match(storyOf('z1-kan-lamp').pages[0].line,/light from heaven/);
     assert.match(storyOf('sita-hanuman-win').pages[1].line,/wronging you/);
     assert.match(storyOf('sita-lamp').pages[2].line,/wronged you just now/);
@@ -128,18 +130,18 @@ test('MN1 A4: both travelers have half portraits in every story and the Thai lam
   const {portraitNeedsFlip}=await import('../src/talk-box.js');
   for(const [key,zone,npc] of [['boatman-first','th','boatman'],['boatman-ask','asia','boatman'],
     ['mrun-asia','asia','merchant'],['mrun-west','west','merchant'],['mrun-cyber','cyberhell','merchant']]){
-    const lines=storyTalkLines(storyOf(key));
-    assert.ok(lines.some(line=>line.npc===npc));
+    const lines=linesOf(key,zone);
     for(const line of lines){
-      if(line.who==='นิรา'){assert.equal(line.npc,'nira');continue;}
-      assert.equal(line.npc,npc);
-      const pic=talkPortrait(line.npc,zone,'normal',{profile:()=>assert.fail(key+' requested a profile')});
+      if(line.speaker==='none') continue;
+      const nira=line.who==='นิรา', pic=speaking(line);
       assert.equal(pic.kind,'half');
-      assert.equal(pic.url,'img/talk/'+npc+'-th-normal.webp');
-      assert.ok(portraitNeedsFlip(pic,'npc'));
+      assert.equal(pic.url,/^(ยามา|ยมบาทน้อย)$/.test(line.who)?`img/talk/yama-${zone}-normal.webp`:`img/talk/${nira?'nira-'+zone:npc+'-th'}-normal.webp`,key);
+      if(pic===line.npc) assert.ok(nira || portraitNeedsFlip(pic,'npc'));
     }
   }
   assert.ok(portraitNeedsFlip(talkPortrait('yama','th'),'hero'));
-  for(const line of storyTalkLines(storyOf('z1-kan-lamp')))
-    assert.equal(portraitNeedsFlip(talkPortrait(line.npc,'th'),'npc'),false);
+  for(const line of linesOf('z1-kan-lamp')){
+    assert.equal(portraitNeedsFlip(line.npc,'npc'),false);
+    assert.equal(portraitNeedsFlip(line.hero,'hero'),true);     // Nira stands on the left there and turns to face him
+  }
 });

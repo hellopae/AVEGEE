@@ -33,7 +33,7 @@ test('the water cave is due once, at the middle checkpoint of the walk to Border
   g.queueNotice(RYUJIN.arriveNotice); g.ackNotice(RYUJIN.arriveNotice); assert.equal(g.storyQueue.at(-1).key, 'z2-ryujin-open');
   const s = storyOf('z2-ryujin-open'); assert.equal(s.pages.length, 2); assert.match(s.pages[0].line, /ผู้ใดล่วงล้ำสายน้ำของข้า/); assert.match(s.pages[1].line, /จงแสดงให้ข้าเห็น/); assert.ok(s.pages[0].en.line.includes('Who tramples the waters'));
   const row = ZONE_EVENTS.asia.find(e => e.k === RYUJIN.eventKey); assert.ok(row.gate); assert.equal(row.atCases, 999); assert.equal(row.foe.sp, 'boss-ryujin-asia');
-  assert.deepEqual(BOSS_SKILLS.ryujin.map(m => [m.id, m.kind, m.name.th]), [['wrathTide', 'groupHit', 'คลื่นสายน้ำโกรธ'], ['cliffTail', 'heavyHit', 'หางมังกรทุบผา']]);
+  assert.deepEqual(BOSS_SKILLS.ryujin.map(m => [m.id, m.kind, m.name.th]), [['wrathTide', 'groupHit', 'คลื่นสายน้ำพิโรธ'], ['cliffTail', 'heavyHit', 'หางมังกรทุบผา']]);
   assert.ok(row.lines.start.includes('จงเห็นความโกรธของสายน้ำ'));
 });
 

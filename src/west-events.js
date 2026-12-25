@@ -26,5 +26,7 @@ export const WEST_DEVA_RUN_MS = 2600;
 export const WEST_DEVA_EXIT_MS = 1800;
 export function westDevaPosition(visit) {
   const p = Math.min(1, (visit.elapsed || 0) / (visit.arrived ? WEST_DEVA_EXIT_MS : WEST_DEVA_RUN_MS));
-  return pathWalkPose(visit.arrived ? [[870,480],townFor('west')?.devaLanding??[1160,400]] : [[870,850],[870,480]], p);
+  const route=townFor('west')?.devaRoute;
+  if(route)return pathWalkPose(visit.arrived?route.exit:route.arrival,p);
+  return pathWalkPose(visit.arrived ? [[870,480],[1160,400]] : [[870,850],[870,480]], p);
 }

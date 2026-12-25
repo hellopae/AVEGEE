@@ -2,6 +2,8 @@
 // Source: Output/Rae/2026-11-14-avegee-z2-events.md (Rae, 14 Nov 2026) - the strings below are COPIED VERBATIM from her fenced code blocks by scripts/extract-z2-text.py;
 // the owner's decisions of 14 Nov are already folded into her file. Edit a word here and it is the game's word; nothing else in the code holds these sentences.
 // NOT yet through chris-culture / Reese (Rae's own note, section 11).
+// FB11 (owner's picture comments, 24 Dec): the lines, headings and badges he rewrote replace Rae's here, word for word. `badge` = the label in the corner of the painting,
+// `cardRows` = how many rows stand under the painting before the talk starts, `talkOnly` = no painting at all, `en` = the English of the scenes touched by FB11.
 
 /** Wukong cameo in the PHANTOM-404 scene: off by default, same reason as SITA_CAMEO (the story makes no promise yet). */
 export const WUKONG_CAMEO = false;
@@ -16,59 +18,83 @@ export const Z2_STORIES_RAW = {
   + 'คุโรฮะ: "ไฟกับวิญญาณสองดวงนี้ ข้าช่วยท่านรับมือ ท่านตั้งหลักได้เลย"\n'
   + 'ยมบาทน้อย: "ขอบคุณครับ ผมจะรับดวงที่เหลือเคียงข้างท่าน"' },
 ]},
-'z2-kuroha-wait': { title:'ผู้ตรวจรอที่ลานหน้าศาล', pages:[
-  { title:'ข้าอยากเห็นด้วยตา', line:
-    'บรรยาย: ไฟดับสนิท เหลือเพียงควันบาง ๆ คุโรฮะลงมายืนที่ลานหน้าศาล หุบพัดแล้วมองท่านอย่างพินิจ\n'
-  + 'คุโรฮะ: "ฝีมือท่านรวดเร็วและตั้งหลักเป็น ข้าไม่ได้ลงมาเพราะท่านพลาด ข้าลงมาเพราะเป็นหน้าที่ของผู้ตรวจ แต่ในเมื่อลงมาแล้ว ข้าอยากเห็นด้วยตาว่าผู้ถือบัญชีกรรมแห่งบูรพามีฝีมือแค่ไหน"\n'
+'z2-kuroha-wait': { title:'เทวดาลงมาช่วย', en:{ title:'A Deva Comes Down to Help' }, pages:[
+  { title:'ข้าเกือบลงมาไม่ทัน', line:
+    'บรรยาย: คุโรฮะบินลงมาจัดการ ปีศาจอีก 2 ตน มายืนหน้าศาล และมองอย่างพินิจ\n'
+  + 'คุโรฮะ: "ข้าเกือบจะลงมาไม่ทันแล้ว ฝีมือท่านช่างรวดเร็ว ช่างน่าสนใจยิ่งนัก ถ้ามีเวลาว่างมาทดสอบฝีมือกันไหม"\n'
   + 'คุโรฮะ: "ข้าจะรออยู่ที่ลานนี้ เมื่อท่านพร้อม จงมาหาข้า"\n'
-  + 'นิรา: "ท่านคะ เทวดาท่านนี้ไม่มีเจตนาร้ายค่ะ ถ้ายังไม่พร้อม พักก่อนก็ได้ค่ะ"' },
+  + 'นิรา: "ท่านคะ เทวดาท่านนี้ไม่มีเจตนาร้ายค่ะ ถ้ายังไม่พร้อม พักก่อนก็ได้ค่ะ"',
+    en:{ title:'I Almost Came Down Too Late', line:
+      'Narration: Kuroha flies down, deals with the other 2 demons, comes to stand before the court and looks on with a searching eye.\n'
+    + 'Kuroha: "I very nearly did not get down in time. You are so quick. You interest me very much. When you have a free moment, shall we test our skill?"\n'
+    + 'Kuroha: "I will be waiting in this courtyard. When you are ready, come and find me."\n'
+    + 'Nira: "Sir, this deva means you no harm. If you are not ready yet, please rest first."' } },
 ]},
-'z2-kuroha-open': { title:'ลมทดสอบ', pages:[
-  { title:'ลมทั้งหมดของข้า', line:
-    'คุโรฮะ: "ข้าจะไม่ใช้ลมทั้งหมด เพราะลมทั้งหมดของข้าพัดภูเขาล้มได้ ข้าจะใช้เพียงเท่าที่คนผู้หนึ่งพึงรับได้ ท่านจงยืนให้มั่น"\n'
-  + 'ยมบาทน้อย: "ผมพร้อมครับ และขอบคุณที่ลงมาช่วยเมื่อครู่ด้วยครับ"' },
-  { title:'ข้าไม่ได้วัดว่าท่านแรงแค่ไหน', line:
-    'คุโรฮะ: "ข้าไม่ได้วัดกำลังของท่าน ข้าวัดว่าท่านยังตั้งสติได้หรือไม่เมื่อทุกสิ่งหมุนรอบตัว ผู้ถือบัญชีต้องตัดสินให้ได้แม้ในพายุ"\n'
-  + 'บรรยาย: คุโรฮะกางพัดขนนกออก ลมวนรอบลานจนใบไม้ลอยขึ้นเป็นเกลียว' },
-]},
-'z2-kuroha-win': { title:'ผ่านลม', pages:[
-  { title:'ผ่านลม', line:
-    'คุโรฮะ: "พอแล้ว ลมของข้าพัดท่านล้มไม่ได้ และที่สำคัญ ท่านไม่มีความมุ่งร้ายด้วยซ้ำ ข้าจะเขียนรายงานขึ้นฟ้าว่า ผู้ถือบัญชีกรรมบูรพายืนมั่นกว่าที่เสียงลือบอก"\n'
-  + 'บรรยาย: คุโรฮะยื่นพัดขนนกด้ามเล็กส่งให้ยมบาทน้อยด้วยสองมือ' },
-  { title:'ของฝากจากวายุ', line:
+'z2-kuroha-win': { title:'ผ่านลม', en:{ title:'Through the Wind' }, pages:[
+  { title:'ยอมรับฝีมือ', badge:'หยุดมือ', line:
+    'คุโรฮะ: "ข้าเข้าใจแล้ว ท่านมีฝีมือจริง ๆ แต่ท่านไม่มีความมุ่งร้ายต่อข้าเลยซักนิด ข้ายอมรับในตัวท่าน"\n'
+  + 'บรรยาย: คุโรฮะยื่นพัดขนนกด้ามเล็กส่งให้ยมบาทน้อยด้วยสองมือ',
+    en:{ title:'Your Skill Is Accepted', badge:'Hold Your Hand', line:
+      'Kuroha: "I understand now. You truly are skilled, and yet you bear me not the slightest ill will. I accept you."\n'
+    + 'Narration: With both hands, Kuroha offers Yama a small feather fan.' } },
+  { title:'ของฝากจากวายุ', badge:'ของขวัญ', line:
     'คุโรฮะ: "พัดนี้ไม่ใช่ของกำนัล เป็นเครื่องหมายว่าข้ายอมรับท่านแล้ว จะใช้ปัดลมแรงหรือปัดฝุ่นบนบัญชีก็แล้วแต่ท่าน"\n'
   + 'นิรา: "ฝุ่นบนบัญชีค่ะ ดิฉันเห็นด้วยกับอย่างหลังที่สุด"\n'
   + 'คุโรฮะ: "ข้าต้องกลับขึ้นฟ้าแล้ว ช่วงนี้ลมบนนั้นพัดไม่ตรงทิศ ข้าจะกลับไปตรวจดู"\n'
-  + 'บรรยาย: คุโรฮะลอยขึ้นพร้อมสายลม ลานหน้าศาลเหลือเพียงใบไม้ที่ค่อย ๆ ตกลงมา' },
+  + 'บรรยาย: คุโรฮะลอยขึ้นพร้อมสายลม ลานหน้าศาลเหลือเพียงใบไม้ที่ค่อย ๆ ตกลงมา',
+    en:{ title:'A Gift from the Wind', badge:'A Gift', line:
+      'Kuroha: "This fan is not a present. It is the sign that I have accepted you. Use it to turn aside a hard wind or to blow the dust off the ledger, as you like."\n'
+    + 'Nira: "The dust on the ledger, please. I could not agree more with the second use."\n'
+    + 'Kuroha: "I must go back up to the sky. The wind up there has not been blowing true of late. I will go and look into it."\n'
+    + 'Narration: Kuroha rises on the wind. All that is left in the courtyard before the court is leaves drifting slowly down.' } },
 ]},
 'z2-kuroha-lose': { title:'ลมสงบชั่วคราว', pages:[
   { title:'ข้ารอได้', line:
     'คุโรฮะ: "ลมของข้าหยุดแล้ว ท่านไม่ต้องรีบลุก จะพักกี่รอบข้าก็รอได้"\n'
   + 'บรรยาย: คุโรฮะหุบพัด ยืนนิ่งกลางลานเหมือนเดิม' },
 ]},
-'z2-wukong-open': { title:'เจ้าแห่งเขาฮวยก๊วย', pages:[
+'z2-wukong-open': { title:'เจ้าแห่งเขาฮวยก๊วย', en:{ title:'The Lord of the Mountain of Flowers and Fruit' }, pages:[
   { title:'เมฆตีลังกา', line:
-    'บรรยาย: หลังคาโถงพิพากษาแตกเป็นสองซีก วานรผู้องอาจในเกราะทองและหมวกขนหงส์ลงมายืนกลางลานบนเมฆสีทองที่หมุนอยู่ใต้เท้า ไม้เท้ากายสิทธิ์ในมือจรดพื้นเบา ๆ แต่ทั้งโถงสั่นตาม\n'
-  + 'หงอคง: "ข้าคือหงอคง เจ้าแห่งเขาฮวยก๊วย ข้าได้ยินว่าสำนักนี้ขีดชื่อฝูงข้าลงบัญชีทั้งที่พวกเขาไม่เคยทำผิดสักตัว ข้ามาทวงบัญชีคืน"' },
+    'บรรยาย: เมฆแตกเป็นสองซีก วานรผู้องอาจในเกราะทองและหมวกขนหงส์ลงมายืนกลางลานบนเมฆสีทองที่หมุนอยู่ใต้เท้า ไม้เท้ากายสิทธิ์ในมือจรดพื้นเบา ๆ แต่ทั้งแท่นตัดสินสั่นตาม\n'
+  + 'หงอคง: "ข้าคือหงอคง เจ้าแห่งเขาฮวยก๊วย ข้าได้ยินว่าลิงเฒ่าถูกพาตัวมาที่นี่ ทั้งที่เขาไม่เคยทำผิดสักครั้ง ข้ามาพาลิงเฒ่ากลับไป"',
+    en:{ title:'The Somersault Cloud', line:
+      'Narration: The clouds split in two. A proud monkey in golden armour and a cap with phoenix plumes comes down to the middle of the courtyard on a golden cloud that spins beneath his feet. The magic staff in his hand only taps the ground, yet the whole judgment dais shakes with it.\n'
+    + 'Wukong: "I am Wukong, lord of the Mountain of Flowers and Fruit. I hear the old ape was brought here, though he has never done wrong a single time. I have come to take the old ape back."' } },
   /* หน้า 2 เลือกเวอร์ชันตามคำตัดสินลิงเฒ่า */
-  { title:'ข้าไม่ได้มาล้างศาล', line:   /* เวอร์ชัน A: ส่งประตูสวรรค์ */
+  { title:'', line:   /* เวอร์ชัน A: ส่งประตูสวรรค์ */
     'ยมบาทน้อย: "ผมส่งผู้อาวุโสของท่านขึ้นประตูสวรรค์แล้วครับ ผมเห็นว่าท่านไม่มีบาปที่ควรรับ"\n'
-  + 'หงอคง: "ดี ข้าเห็นแล้ว แต่ข้าไม่เชื่อว่าบัญชีที่ผิดจะผิดแค่ฉบับเดียว"\n'
-  + 'หงอคง: "ข้าไม่ได้มาล้างศาลของเจ้า แต่ถ้าเจ้ายืนขวางทางข้าไปอ่านบัญชีฝูงลิง ข้าจะให้เจ้าเห็นว่าไม้เท้านี้หนักแค่ไหน"' },
-  { title:'ข้าไม่ได้มาล้างศาล', line:   /* เวอร์ชัน B: ลงโทษ */
+  + 'หงอคง: "ข้าไม่สนใจว่าเจ้าแค่ทำตามหน้าที่ ข้าแค่จะมาพาตัวลิงเฒ่ากลับไปเท่านั้น"\n'
+  + 'หงอคง: "ข้าไม่ได้มาล้างศาลของเจ้า แต่ถ้าเจ้ายืนขวางทางข้าไปอ่านบัญชีฝูงลิง ข้าจะให้เจ้าเห็นว่าไม้เท้านี้หนักแค่ไหน"',
+    en:{ title:'', line:
+      'Yama: "I have already sent your elder up through the gate of heaven, sir. I saw no sin that he should answer for."\n'
+    + 'Wukong: "I do not care that you were only doing your duty. I have come to take the old ape back, and that is all."\n'
+    + 'Wukong: "I did not come to tear your court down. But if you stand between me and my troop\'s ledger, I will show you how heavy this staff is."' } },
+  { title:'', line:   /* เวอร์ชัน B: ลงโทษ */
     'ยมบาทน้อย: "ผมตัดสินตามบัญชีที่ได้รับมาครับ ผมขออภัยท่าน และขอตรวจบัญชีฉบับนั้นอีกครั้ง"\n'
   + 'หงอคง: "เจ้าตัดสินผู้อาวุโสของข้าจากบัญชีที่ไม่ได้ตรวจเองหรือ"\n'
-  + 'หงอคง: "ข้าไม่ได้มาล้างศาลของเจ้า แต่ถ้าเจ้ายืนขวางทางข้าไปอ่านบัญชีฝูงลิง ข้าจะให้เจ้าเห็นว่าไม้เท้านี้หนักแค่ไหน"' },
-  { title:'ยืนให้มั่นก่อน', line:
+  + 'หงอคง: "ข้าไม่ได้มาล้างศาลของเจ้า แต่ถ้าเจ้ายืนขวางทางข้าไปอ่านบัญชีฝูงลิง ข้าจะให้เจ้าเห็นว่าไม้เท้านี้หนักแค่ไหน"',
+    en:{ title:'', line:
+      'Yama: "I ruled by the ledger I was given, sir. Please forgive me, and let me check that ledger again."\n'
+    + 'Wukong: "You judged my elder from a ledger you never checked yourself?"\n'
+    + 'Wukong: "I did not come to tear your court down. But if you stand between me and my troop\'s ledger, I will show you how heavy this staff is."' } },
+  { title:'', line:
     'ยมบาทน้อย: "ผมขวางท่านไม่ได้ครับ แต่แฟ้มของศาลนี้ผมก็ให้ใครฉีกไม่ได้เหมือนกัน ถ้าท่านอยากอ่าน ผมอ่านให้ได้ ขอแค่ท่านวางไม้เท้าก่อน"\n'
-  + 'หงอคง: "ข้าไม่วางอาวุธให้ใครสั่ง! ถ้าเจ้าอยากให้ข้าฟัง จงแสดงให้ข้าเห็นก่อนว่ามือเจ้าไม่เบา"\n'
-  + 'บรรยาย: หงอคงหมุนไม้เท้ากายสิทธิ์จนเป็นวงแสง นิราถอยไปกอดแฟ้มไว้แนบอก' },
+  + 'หงอคง: "ข้าไม่ฟังใครทั้งนั้น! ถ้าเจ้าอยากให้ข้าฟัง จงแสดงให้ข้าเห็นก่อนว่าฝีมือเจ้าไม่เบา"\n'
+  + 'บรรยาย: หงอคงหมุนไม้เท้ากายสิทธิ์จนเป็นวงแสง นิราถอยไปกอดแฟ้มไว้แนบอก',
+    en:{ title:'', line:
+      'Yama: "I cannot stop you, sir, but neither can I let anyone tear this court\'s files. If you wish to read them, I can read them to you. I only ask that you put your staff down first."\n'
+    + 'Wukong: "I will not listen to anyone! If you want me to listen, show me first that your skill is no light thing."\n'
+    + 'Narration: Wukong whirls the magic staff into a ring of light. Nira steps back, hugging the file to her chest.' } },
 ]},
-'z2-wukong-win': { title:'หงอคงหยุดมือ', pages:[
-  { title:'ข้าฟังเจ้า', line:
-    'หงอคง: "พอ! ข้าเห็นแล้วว่าเจ้าไม่ได้ยืนขวางเพราะกลัวผู้ใหญ่ เจ้ายืนขวางเพราะรักษาของที่ต้องรักษา ข้านับถือคนแบบนี้ ข้าจะฟังเจ้าอ่านบัญชีให้จบ"\n'
+'z2-wukong-win': { title:'หงอคงหยุดมือ', en:{ title:'Wukong Holds His Hand' }, pages:[
+  { title:'ข้าฟังเจ้า', cardRows:1, line:
+    'หงอคง: "โอเค ข้าเห็นแล้วว่าเจ้าก็พอมีฝีมืออยู่บ้าง ข้าจะฟังเจ้าก่อนก็ได้"\n'
   + 'บรรยาย: หงอคงปักไม้เท้าลงพื้น ลดมือลง ยืนนิ่งเหมือนภูเขา\n'
-  + 'นิรา: "ท่านหงอคงคะ ดิฉันขออนุญาตกางแฟ้มของฝูงลิงทั้งเล่มต่อหน้าท่านค่ะ ท่านจะได้เห็นกับตาไปพร้อมกัน"' },
+  + 'นิรา: "ท่านหงอคงคะ ดิฉันขออนุญาตกางแฟ้มของฝูงลิงทั้งเล่มต่อหน้าท่านค่ะ ท่านจะได้เห็นกับตาไปพร้อมกัน"',
+    en:{ title:'I Will Hear You', line:
+      'Wukong: "Okay. I can see you do have some skill after all. I suppose I can hear you out first."\n'
+    + 'Narration: Wukong plants his staff in the ground, lowers his hands and stands as still as a mountain.\n'
+    + 'Nira: "Master Wukong, please allow me to open the whole of your troop\'s file before you, so that you can see it with your own eyes as we read."' } },
 ]},
 'z2-wukong-lose': { title:'หงอคงรอท่านอยู่', pages:[
   { title:'ลุกเถิด', line:
@@ -87,16 +113,25 @@ export const Z2_STORIES_RAW = {
   + 'นิรา: "ดิฉันเริ่มคิดว่าเขาไม่ได้แก้บัญชีเพราะอยากได้สิ่งใดค่ะ เขากำลังดูว่าใครจะลงมาบ้าง"'
   + (WUKONG_CAMEO ? '\nหงอคง: "ผู้ใดกล้าขีดเขียนบัญชีของข้า ข้าจะตามไปคุยกับเขาเอง"' : '') },
 ]},
-'z2-wukong-return': { title:'คืนบัญชี', pages:[
-  { title:'คืนอายุขัยเต็ม', line:
+'z2-wukong-return': { title:'คืนบัญชี', en:{ title:'The Ledger Restored' }, pages:[
+  { title:'คืนอายุขัยเต็ม', talkOnly:true, line:
     'บรรยาย: นิราจุ่มปากกาลงหมึกแดงของสำนักคัดกรรม ขีดฆ่าวันตายปลอมทีละบรรทัด แล้วเขียนกำกับท้ายแฟ้มว่า "ผู้ถูกเรียกก่อนกำหนด คืนอายุขัยเต็ม" ตราประทับตกลงกลางหน้าสุดท้าย แสงอุ่นลอยลงมาจากประตูสวรรค์ ลิงเฒ่ายืนขึ้นกลางลานด้วยท่าทางเหมือนเพิ่งตื่นนอน\n'
-  + 'นิรา: "ขออภัยในความผิดพลาดของสำนักค่ะ ท่านผู้อาวุโสกลับไปหาฝูงได้แล้ว"\n'
-  + 'ลิงเฒ่า: "ข้านอนหลับสบาย ตื่นมาก็เจอเรื่องวุ่น ๆ ขอบใจท่านที่อ่านบัญชีให้จบก่อนตัดสิน ผลท้อห่อนี้ ข้าขอวางไว้ที่แท่นท่านเถิด"' },
-  { title:'หงอคงกลับไป', line:
-    'หงอคง: "บัญชีกลับมาเหมือนเดิมแล้ว ข้าไม่ขีดซ้ำให้เปลืองหมึก ครั้งก่อนข้าขีดชื่อด้วยมือตัวเองมาแล้ว ครั้งนี้ไม่ต้อง"\n'
+  + 'นิรา: "ขออภัยในความผิดพลาดค่ะ ท่านผู้อาวุโสกลับไปหาฝูงได้แล้ว"\n'
+  + 'ลิงเฒ่า: "ข้านอนหลับสบาย ตื่นมาก็เจอเรื่องวุ่น ๆ ขอบใจท่านที่อ่านบัญชีให้จบก่อนตัดสิน ผลท้อห่อนี้ ข้าขอมอบให้ท่าน"',
+    en:{ title:'A Full Span Restored', line:
+      'Narration: Nira dips her brush in the red ink of the Bureau of Karma, strikes out the false death dates line by line and writes at the foot of the file, "Summoned before their time. Full span restored." The seal comes down in the middle of the last page. A warm light floats down from the gate of heaven. The old ape gets to his feet in the middle of the courtyard like one just woken from sleep.\n'
+    + 'Nira: "Please forgive the mistake. You may go back to your troop now, elder."\n'
+    + 'Old Ape: "I slept well, and woke to all this fuss. Thank you for reading the ledger to the end before you ruled. This bundle of peaches is for you."' } },
+  { title:'หงอคงกลับไป', talkOnly:true, line:
+    'หงอคง: "บัญชีกลับมาเหมือนเดิมแล้ว ถือว่าพวกเจ้าใช้ได้เลย ไม่ตัดสินคดีมั่วซั่ว ข้านับถือในเรื่องนั้น"\n'
   + 'หงอคง: "ส่วนมือที่แก้บัญชีจากข้างนอก ถ้าเจ้ารู้ว่าเป็นใคร บอกข้าก่อนบอกใครทั้งหมด"\n'
   + 'ยมบาทน้อย: "ผมสัญญาครับ"\n'
-  + 'บรรยาย: หงอคงเรียกเมฆสีทองมารับลิงเฒ่าขึ้นไปยืนข้างตัว ทั้งสองลอยหายไปทางเหนือพร้อมเสียงหัวเราะที่ดังก้อง นิรายังยืนมองรอยหมึกบนแฟ้มที่เพิ่งแก้เสร็จอยู่อีกครู่' },
+  + 'บรรยาย: หงอคงเรียกเมฆสีทองมารับลิงเฒ่าขึ้นไปยืนข้างตัว ทั้งสองลอยหายไปทางเหนือพร้อมเสียงหัวเราะที่ดังก้อง นิรายังยืนมองรอยหมึกบนแฟ้มที่เพิ่งแก้เสร็จอยู่อีกครู่',
+    en:{ title:'Wukong Departs', line:
+      'Wukong: "The ledger is as it was. I would say you people are all right. You do not judge cases any which way. I respect that."\n'
+    + 'Wukong: "As for the hand that changed the ledger from outside, if you learn whose it is, tell me before you tell anyone."\n'
+    + 'Yama: "I promise."\n'
+    + 'Narration: Wukong calls his golden cloud and takes the old ape up to stand beside him. The two float away to the north, their laughter ringing. Nira stands a while longer, looking at the ink on the file she has just put right.' } },
 ]},
 'z2-breach-intro': { title:'ชายแดนบูรพา', pages:[
   { title:'เสียงกลองศึก', line:
@@ -139,7 +174,7 @@ export const Z2_STORIES_RAW = {
     /* เวอร์ชัน A (จ้างแล้ว) */
     'บรรยาย: ซาโตริเดินมาหยุดหน้าโต๊ะของท่านโดยไม่เหลือบมองแฟ้มบนแท่นเลยแม้แต่ครั้งเดียว\n'
     /* เวอร์ชัน B (ยังไม่จ้าง) ใช้บรรทัดนี้แทนบรรทัดข้างบน:
-       'บรรยาย: ชายหนุ่มผู้ถือสมุดบันทึกเดินเข้ามาในโถงพิพากษา นิราเอ่ยเบา ๆ ว่า "ท่านคะ นี่คือซาโตริ ผู้อ่านสำนวนประจำบูรพา ดิฉันรู้จักเขามานานแล้วค่ะ"\n' */
+       'บรรยาย: ชายหนุ่มผู้ถือสมุดบันทึกเดินเข้ามาในลานพิพากษา นิราเอ่ยเบา ๆ ว่า "ท่านคะ นี่คือซาโตริ ผู้อ่านสำนวนประจำบูรพา ดิฉันรู้จักเขามานานแล้วค่ะ"\n' */
   + 'ซาโตริ: "ท่านครับ วิญญาณที่จะขึ้นแท่นคือท่านพ่อของข้า ข้ารู้ว่าเขาทำอะไรไว้ แต่ข้าขอให้ท่านอย่าฟังจากข้า"\n'
   + 'ซาโตริ: "ข้าอ่านใจคนออก ข้าอ่านใจท่านพ่อมาตั้งแต่เด็ก ถ้าข้าเปิดปาก ท่านจะรู้ทุกอย่างทันที แต่ข้าไม่อยากให้ท่านตัดสินจากคำที่ข้าป้อนให้ ข้าอยากให้ท่านตัดสินจากบัญชี คำให้การ และกระจกของท่านเอง"' },
   { title:'ข้าขอเรื่องเดียว', line:
@@ -221,8 +256,8 @@ export const CASE_APEELDER = {
     { kind:'solid', t:'ข้าไม่ขออะไรจากศาลนี้ ขอแค่ให้ลิงตัวเล็กในฝูงรู้ว่าข้าไม่ได้ทิ้งพวกเขาไป' },
   ],
   secret:'ส่องกระจกแล้ว ไม่พบบาปใหญ่เลย พบเพียงห่อผลท้อแห้งที่เขาตั้งใจนำไปคืนชาวบ้านใต้เขา กับรอยหมึกบนช่อง "วันตาย" ที่แห้งช้ากว่าส่วนอื่นของแฟ้ม',
-  reward:'ลิงเฒ่ากอดห่อผลท้อแห้งเดินไปทางประตูสวรรค์ แล้วหันมาพยักหน้าให้ช้า ๆ ลมแรงพัดผ่านโถงศาลโดยไม่มีหน้าต่างบานใดเปิด',
-  fail:'ลิงเฒ่าเดินไปรับทัณฑ์โดยไม่ร้องสักคำ ห่อผลท้อแห้งหล่นอยู่หน้าแท่น ลมแรงพัดเข้ามาในโถงโดยไม่มีหน้าต่างบานใดเปิด',
+  reward:'ลิงเฒ่ากอดห่อผลท้อแห้งเดินไปทางประตูสวรรค์ แล้วหันมาพยักหน้าให้ช้า ๆ ลมแรงพัดผ่านลานศาลทั้งที่ฟ้าสงบ',
+  fail:'ลิงเฒ่าเดินไปรับทัณฑ์โดยไม่ร้องสักคำ ห่อผลท้อแห้งหล่นอยู่หน้าแท่น ลมแรงพัดเข้ามาในลานทั้งที่ฟ้าสงบ',
 };
 
 export const CASE_AKURA = {

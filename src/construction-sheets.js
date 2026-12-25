@@ -75,7 +75,7 @@ export const resetConstructionForTest = () => stores.clear();
 export const constructionState = (zone = activeTownZone()) => storeOf(zone).status;
 
 /** Draw the construction animation of station `def` at progress p; returns true when it drew (the caller then skips the still picture). */
-export function drawConstruction(ctx, def, p, t, zone = activeTownZone()) {
+export function drawConstruction(ctx, def, p, t, zone = activeTownZone(), register = null) {
   if (def?.bx == null) return false;
   const st = ensureManifest(zone);
   if (st.status !== 'ready') return false;
@@ -87,7 +87,12 @@ export function drawConstruction(ctx, def, p, t, zone = activeTownZone()) {
   const prevAlpha = ctx.globalAlpha;
   stages.forEach(([s, weight], n) => {
     const cfg = m.stages[s], fr = constructionFrame(cfg.frames, cfg.fps || m.fps, t), el = recs[n].el;
-    const blit = (f, a) => { if (a <= .003) return; ctx.globalAlpha = prevAlpha * a * weight; ctx.drawImage(el, f * m.frameW, 0, m.frameW, m.frameH, x, y, w, h); };
+    const blit = (f, a) => {
+      if (a <= .003) return;
+      ctx.globalAlpha = prevAlpha * a * weight;
+      ctx.drawImage(el, f * m.frameW, 0, m.frameW, m.frameH, x, y, w, h);
+      if (register) register(el, {x,y,w,h,frame:f,frames:cfg.frames,opacity:a*weight});
+    };
     if (fr.mix < .004 || fr.i === fr.j) blit(fr.i, 1); else { blit(fr.i, 1 - fr.mix); blit(fr.j, fr.mix); }
   });
   ctx.globalAlpha = prevAlpha;

@@ -1,4 +1,4 @@
-import {roomFloors,asiaRoomFloors} from './rooms-baked.js';
+import {roomFloors,asiaRoomFloors,westRoomFloors,cyberhellRoomFloors} from './rooms-baked.js';
 
 export function roomWalkGrid({width,height,step,bands}) {
   const rows=new Array(step*bands.length);
@@ -105,12 +105,13 @@ export function roomWalkGrid({width,height,step,bands}) {
 }
 
 export function roomBlockout(zone,key,image,search=globalThis.location?.search) {
-  const floor=zone==='th'?roomFloors[key]:zone==='asia'?asiaRoomFloors[key]:null;
+  const floor=zone==='th'?roomFloors[key]:zone==='asia'?asiaRoomFloors[key]:zone==='west'?westRoomFloors[key]
+    :zone==='cyberhell'?cyberhellRoomFloors[key]:null;
   if(!floor||image!==floor.image)return null;
   const params=new URLSearchParams(search);
   const mode=params.get('blockout');
-  // Zone 1 rooms are the game's own since 23 Dec (owner OK); ?blockout=0 brings the old ones back.  Zone 2 rooms stay a preview.
-  if(zone==='th'?mode==='0':mode!=='1')return null;
+  // The new Asia canteen has no legacy rectangle. Its stair rails apply in every mode.
+  if(!(zone==='asia'&&key==='canteen') && (zone==='th'?mode==='0':mode!=='1'))return null;
   const {width,height,depth}=floor;
   const {rows,inside,snap,route,clear}=roomWalkGrid(floor);
   const layerDepth=({src,y})=>depth[src]===undefined?y:depth[src]/height;
@@ -129,7 +130,7 @@ export function roomBlockout(zone,key,image,search=globalThis.location?.search) 
       // At a narrow gap between ice blocks the feet can clear a corner
       // while the body still overlaps it. Sort at the nearest edge.
       let x=centre;
-      if(zone==='asia'){
+      if(zone!=='th'){
         if(x<left-11||x>right+11)continue;
         x=Math.max(left,Math.min(x,right-.001));
       }
@@ -154,6 +155,8 @@ export function roomBlockout(zone,key,image,search=globalThis.location?.search) 
 const tallFront={
   krata:[[368,358,423,466],[577,358,632,466]],
   sala:[[370,375,412,470],[588,375,630,470]],
+  // The parapets of the pavilion hide all of Yama but the hat tip.
+  tea:[[16,255,402,500],[600,300,1000,522]],
   dab:[[389,365,438,502],[562,365,611,502]],
   lokan:[[352,345,453,488],[547,345,648,488]],
   ngiw:[[112,303,144,407],[164,354,195,449],[200,352,241,461],
@@ -180,12 +183,13 @@ export function coveredFraction(actor,cover){
   return total ? hidden/(255*total) : 0;
 }
 
-export function fadeOpacity(state,fraction,ms,tree=false){
+export function fadeOpacity(state,fraction,ms,tree=false,reduced=false){
   const threshold=tree ? .5 : .7;
   // Separate release threshold so a moving leaf or a gait frame cannot
   // toggle the fade repeatedly as the hero stops at an edge.
   state.faded=fraction>threshold-(state.faded ? .08 : 0);
   const target=state.faded?(tree ? .45 : .55):1;
+  if(reduced)return state.opacity=target;
   const old=state.opacity??1;
   const step=Math.min(50,Math.max(0,ms))/240;
   return state.opacity=old+Math.sign(target-old)*Math.min(Math.abs(target-old),step);
@@ -196,7 +200,13 @@ export function fadeOpacity(state,fraction,ms,tree=false){
 export function roomFades(plan){
   const groups=new Map();
   for(const {src,y} of [...plan.layers,{src:plan.front,y:plan.frontDepth??1}]){
-    if(plan.zone==='asia'){
+    // The posts and rice steamer share the sloping counter's cut. Limit
+    // their fade to that fixture so the cooks stay behind the serving lip.
+    if(plan.zone==='asia'&&plan.key==='canteen'&&src.includes('-counter-')){
+      groups.set(src,[{bounds:[413,72,448,239],y},{bounds:[661,135,745,332],y}]);
+      continue;
+    }
+    if(plan.zone==='asia'||plan.zone==='west'||plan.zone==='cyberhell'){
       const fade=plan.fades?.[src];
       if(fade)groups.set(src,[{y,tree:fade.tree,rows:JSON.parse(fade.rows)}]);
       continue;
@@ -206,7 +216,7 @@ export function roomFades(plan){
     if(parts)groups.set(src,parts.map(bounds=>({bounds,y})));
   }
   let sample,last;
-  return (time,box,x,y,h,depth,paintHero)=>{
+  return (time,box,x,y,h,depth,paintHero,reduced=false)=>{
     const dt=time-(last??time);
     last=time;
     let hero;
@@ -245,7 +255,8 @@ export function roomFades(plan){
           const u=(x-box.ox)*plan.width/box.w;
           let covered=false;
           for(let i=0;i<spans.length;i+=2)if(u>=spans[i]&&u<spans[i+1])covered=true;
-          const opacity=fadeOpacity(part,depth<part.y&&covered?1:0,dt,part.tree);
+          const hidden=depth<part.y&&covered;
+          const opacity=fadeOpacity(part,hidden?1:0,dt,part.tree,reduced);
           if(opacity<1)faded.push({opacity});
           continue;
         }

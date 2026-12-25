@@ -88,6 +88,13 @@ export function beginDungeon(g, to) {
   if(valid)docket.routeRestored=true;
   return true;
 }
+/** FB7 GU4: walking out of a zone's gate starts the road at its mouth again, whatever spot the last visit left behind. What was won on it stays. */
+export function restartDungeonAtMouth(g) {
+  const a = state(g).active;
+  if (!a || busy(g)) return false;
+  a.position = a.guidePosition = null;   // the road view then stands Yama on its first point, team and guide beside him
+  return true;
+}
 export function dungeonStatus(g) {
   const a = state(g).active, r = definition(a?.route);
   if (!r || r.from !== g.zone || !routeAvailable(g,r) ||

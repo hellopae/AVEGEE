@@ -1,5 +1,5 @@
 // Public courtroom presentation only. Never inspect hidden case facts or judge a preview.
-import { traitForKeeper } from './interrogation.js';
+import { traitForKeeper, CLUE_HOLDER } from './interrogation.js';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeColor=color=>/^#[\da-f]{3,8}$/i.test(color||'')?color:'#d4a355';
 
@@ -70,26 +70,39 @@ export function keeperBarHtml(game,soul,selected,stationKey,artOf=()=>''){
     ${notes.length?`<small class="keeper-role-why">${esc(notes.join(' · '))}</small>`:''}</section>`;
 }
 
-/** Texts by Rae. Prices come from game.kanClueCost(); disabled reasons come from game.kanClueWhy() (the fuller original set). */
+/** Texts by Rae; {who} = the zone's file examiner. Prices come from game.kanClueCost(); disabled reasons come from game.kanClueWhy() (the fuller original set). */
 export const KAN_BUTTON_COPY=Object.freeze({
   label:'ช่วยเปิดความจริง',
-  ariaLabel:'ช่วยเปิดความจริง · กานต์เปิดข้อเท็จจริง 1 ประเด็น',
-  tipLine1:'กานต์ช่วยเปิดข้อเท็จจริงที่ยังซ่อนอยู่ 1 ประเด็น อาจเป็นข้อกล่าวหา เหตุบรรเทาโทษ บุญที่แต่งขึ้น หรือความลับของคดี',
-  tipPriceMp:'ใช้พลังเวท {mp} · กำลังใจกานต์ {morale} · พักพลัง {cooldownSeconds} วินาที',
-  tipPriceInsight:'ใช้เบาะแสที่สะสม 1 ประเด็น · กำลังใจกานต์ {morale} · พักพลัง {cooldownSeconds} วินาที',
+  ariaLabel:'ช่วยเปิดความจริง · {who}เปิดข้อเท็จจริง 1 ประเด็น',
+  tipLine1:'{who}ช่วยเปิดข้อเท็จจริงที่ยังซ่อนอยู่ 1 ประเด็น อาจเป็นข้อกล่าวหา เหตุบรรเทาโทษ บุญที่แต่งขึ้น หรือความลับของคดี',
+  tipPriceMp:'ใช้พลังเวท {mp} · กำลังใจ{who} {morale} · พักพลัง {cooldownSeconds} วินาที',
+  tipPriceInsight:'ใช้เบาะแสที่สะสม 1 ประเด็น · กำลังใจ{who} {morale} · พักพลัง {cooldownSeconds} วินาที',
 });
+export const KAN_BUTTON_COPY_EN=Object.freeze({
+  label:'Reveal the truth',
+  ariaLabel:'Reveal the truth · {who} opens 1 fact',
+  tipLine1:'{who} opens 1 fact that is still hidden: a charge, a mitigating cause, an invented merit or the secret of the case',
+  tipPriceMp:"Costs {mp} MP · {who}'s morale {morale} · rest {cooldownSeconds} seconds",
+  tipPriceInsight:"Uses 1 saved clue · {who}'s morale {morale} · rest {cooldownSeconds} seconds",
+});
+/** The button's words with this zone's examiner in them (กานต์ / ซาโตริ / ซิบิล / ไซเฟอร์). */
+export function kanButtonCopy(zone,lang='th'){
+  const en=lang==='en',who=(CLUE_HOLDER[zone]||CLUE_HOLDER.th)[en?1:0];
+  return Object.fromEntries(Object.entries(en?KAN_BUTTON_COPY_EN:KAN_BUTTON_COPY).map(([k,v])=>[k,v.replaceAll('{who}',who)]));
+}
 const fill=(text,v)=>text.replace(/\{(\w+)\}/g,(_,k)=>v[k]);
 /** Round Kan icon beside Yama; only exists once Kan is hired. Pressing it does exactly what the old box button did. */
-export function kanOrbHtml(game,soul,src='',result=''){
+export function kanOrbHtml(game,soul,src='',result='',lang='th'){   // lang is passed in: this module is also loaded by the preloader, before i18n can run
   if(!game.kanClueWhy)return '';
   if(game.crewOf&&!game.crewOf('kan'))return '';
   const why=game.kanClueWhy(soul),cost=game.kanClueCost?.()||{mp:4,morale:4,cooldownSeconds:30};
-  const price=fill(cost.insight?KAN_BUTTON_COPY.tipPriceInsight:KAN_BUTTON_COPY.tipPriceMp,cost);
+  const copy=kanButtonCopy(game.zone,lang);
+  const price=fill(cost.insight?copy.tipPriceInsight:copy.tipPriceMp,cost);
   return `<div class="kan-orb${why?' is-off':''}" data-kan-orb>
-    <button type="button" class="kan-orb-btn" data-kan-clue ${why?'disabled':''} aria-label="${esc(KAN_BUTTON_COPY.ariaLabel+(why?' · '+why:''))}" aria-describedby="kan-orb-tip" title="${esc(KAN_BUTTON_COPY.tipLine1+'\n'+price+(why?'\n'+why:''))}">${src?`<img src="${esc(src)}" alt="" onerror="this.remove()">`:'🔮'}</button>
-    <b class="kan-orb-label">${esc(KAN_BUTTON_COPY.label)}</b>
+    <button type="button" class="kan-orb-btn" data-kan-clue ${why?'disabled':''} aria-label="${esc(copy.ariaLabel+(why?' · '+why:''))}" aria-describedby="kan-orb-tip" title="${esc(copy.tipLine1+'\n'+price+(why?'\n'+why:''))}">${src?`<img src="${esc(src)}" alt="" onerror="this.remove()">`:'🔮'}</button>
+    <b class="kan-orb-label">${esc(copy.label)}</b>
     <small class="keeper-role-why kan-orb-why" data-kan-clue-why ${why?'':'hidden'}>${esc(why)}</small>
-    <span class="kan-orb-tip" id="kan-orb-tip" role="tooltip">${esc(KAN_BUTTON_COPY.tipLine1)}<br>${esc(price)}${why?`<br>${esc(why)}`:''}</span>
+    <span class="kan-orb-tip" id="kan-orb-tip" role="tooltip">${esc(copy.tipLine1)}<br>${esc(price)}${why?`<br>${esc(why)}`:''}</span>
     ${result?`<span class="sr-only" role="status">${esc(result)}</span>`:''}</div>`;
 }
 

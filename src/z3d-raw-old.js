@@ -54,12 +54,12 @@ export const RAW_OLD_Z3_SEV_OPEN = ({
 'z3-sev-open': { title:{ th:'ผู้ตรวจบัญชีปัจฉิม', en:'The Auditor of the West' }, pages:[
   { title:{ th:'บัญชีที่ท่าเรือ', en:'Accounts at the Pier' }, line:{ th:
     'บรรยาย: เรือสินค้าลำเดียวเทียบท่าเรือฝั่งขวา ไม่มีธงและไม่มีลูกเรือ ชายร่างสูงในเกราะเงินลายกะโหลกสีน้ำเงินก้าวลงมาพร้อมสมุดบัญชีเล่มหนาหนีบใต้แขน น้ำแม่น้ำวิญญาณด้านหลังเขากระเพื่อมเป็นวงใหญ่ แล้วค่อยกระเพื่อมเป็นวงที่ใหญ่กว่านั้น\n'
-  + 'เซเวอริน: "ข้าเป็นคู่แข่งของฮาลวาร์ หัวหน้าโซน 3 และบัลลังก์ปัจฉิมควรเป็นของข้า"   /* [เดิม] */',
+  + 'เซเวอริน: "ข้าเป็นคู่แข่งของฮาลวาร์ หัวหน้าโซน 3 และบัลลังก์ปัจฉิมควรเป็นของข้า"',
     en:
     'Narration: A single merchant ship docks at the right-hand pier, without flag or crew. A tall man in silver armour patterned with blue skulls steps down, a thick ledger under his arm. Behind him the river of souls ripples in a wide ring, and then in a wider one.\n'
   + 'Severin: "I am Halvar\'s rival, the head of Zone 3, and the throne of the West ought to be mine."' } },
   { title:{ th:'สิ่งที่โผล่จากน้ำ', en:'What Rose From the Water' }, line:{ th:
-    'เซเวอริน: "เจ้าก็แค่เด็กน้อย จะมีฝีมือปกครองดินแดนนี้ได้อย่างไร ข้าไม่ยอมรับ!"   /* [เดิม] */\n'
+    'เซเวอริน: "เจ้าก็แค่เด็กน้อย จะมีฝีมือปกครองดินแดนนี้ได้อย่างไร ข้าไม่ยอมรับ!"\n'
   + 'บรรยาย: ผืนน้ำหลังเขายกตัวขึ้นเป็นกำแพงเกล็ดสีเทาน้ำเงิน หางขนาดเท่าเสาประภาคารโผล่พ้นผิวน้ำแล้วฟาดลงจนเรือสินค้าโคลงเคลง\n'
   + 'นิรา: "ท่านคะ นั่น ... นั่นคืออสรพิษที่ล้อมโลกทั้งใบ ดิฉันเคยเห็นแต่ในหนังสือค่ะ"',
     en:
@@ -73,8 +73,8 @@ export const RAW_OLD_Z3_SEV_OPEN = ({
     'Severin: "I brought no soldiers. I brought collateral: Jörmungandr, who circles the world once and bites his own tail. The world\'s whole balance lies in his coils. I have borrowed him to audit you. Figures that cannot get past him have no business keeping the ledger here."\n'
   + 'Narration: The serpent\'s pale yellow eye opens slowly. There is no anger in it, only the weariness of one woken without wanting to be.' } },
   { title:{ th:'ถ้าอยากรู้ว่าข่าวจริงแค่ไหน', en:'If You Want to Know How True the Rumour Is' }, line:{ th:
-    'ยมบาทน้อย: "ถ้าอยากรู้ว่าข่าวจริงแค่ไหน ก็มาลองดูสิ"   /* [เดิม] */\n'
-  + 'เซเวอริน: "ตามนั้น เตรียมตัวให้ดี"   /* [เดิม] */\n'
+    'ยมบาทน้อย: "ถ้าอยากรู้ว่าข่าวจริงแค่ไหน ก็มาลองดูสิ"\n'
+  + 'เซเวอริน: "ตามนั้น เตรียมตัวให้ดี"\n'
   + 'บรรยาย: เซเวอรินถอยไปหลังเสาท่าเรือ เปิดสมุดบัญชีทีละหน้า อสรพิษโลกเลื้อยขึ้นมาขวางระหว่างเขากับทีมของท่าน',
     en:
     'Yama: "If you want to know how true the rumour is, come and try me."\n'
@@ -121,7 +121,7 @@ export const RAW_OLD_Z3_JORM_YIELDS = ({
 export const RAW_OLD_Z3_SEV_WIN = ({
 'z3-sev-win': { title:{ th:'ยอดตรวจสอบ', en:'The Audit Result' }, pages:[
   { title:{ th:'ตัวเลขไม่เคยโกหก', en:'Numbers Never Lie' }, line:{ th:
-    'เซเวอริน: "ยอดตรวจสอบออกมาสมกับที่เขาลือกันจริง ๆ"   /* [เดิม bossWin 1] */\n'
+    'เซเวอริน: "ยอดตรวจสอบออกมาสมกับที่เขาลือกันจริง ๆ"\n'
   + 'บรรยาย: เปลวน้ำเงินดับ เซเวอรินปิดสมุดแล้วกางฝ่ามือให้เห็นว่าว่างเปล่า\n'
   + 'เซเวอริน: "ข้าตรวจทุกตัวเลขสองรอบ รอบแรกข้าเห็นเด็กน้อย รอบที่สองข้าเห็นผู้ถือบัญชี ตัวเลขไม่เคยโกหก ข้าต่างหากที่อ่านผิดรอบแรก"',
     en:
@@ -129,7 +129,7 @@ export const RAW_OLD_Z3_SEV_WIN = ({
   + 'Narration: The blue flame dies. Severin shuts the ledger and opens his empty palm.\n'
   + 'Severin: "I check every figure twice. The first time I saw a child. The second time I saw a keeper of the ledger. Numbers never lie. It was I who misread them the first time."' } },
   { title:{ th:'บัลลังก์ที่ไม่ได้ชนะด้วยการแย่ง', en:'A Throne Not Won by Seizing' }, line:{ th:
-    'เซเวอริน: "ข้าขอปิดบัญชีนี้ด้วยการยกปัจฉิมให้เจ้าปกครอง"   /* [เดิม bossWin 2] */\n'
+    'เซเวอริน: "ข้าขอปิดบัญชีนี้ด้วยการยกปัจฉิมให้เจ้าปกครอง"\n'
   + 'เซเวอริน: "ข้ากับฮาลวาร์วัดกันด้วยบัญชีมาทั้งชีวิต ข้าไม่เคยชนะเขา และข้าก็ไม่ได้ชนะเจ้า แต่ข้าไม่เสียใจที่แพ้ให้ตัวเลขที่ถูกต้อง"',
     en:
     'Severin: "I close this account by yielding the West to you to govern."\n'

@@ -53,7 +53,8 @@ test('FA2d 3: finishAfterKo paints first (the arena starts the fall), waits with
 
 test('FA2d 4: the cases that must NOT wait still close at once - the hero-boss punishment (dad), deva descent, a lost fight', () => {
   assert.match(stripped, /phaseTimer=setTimeout\(\(\)=>\{phase=null;fxNow=null;g\.finishBattleCommand\(\);finish\(\);\},ACTION_CUT_MS\+400\)/, 'kind dad');
-  assert.match(stripped, /g\.devaVisits\?\.asia\?\.phase === 'descending'\) \{ finish\(\); return; \}/);
+  // FB8-T3 EV1 (owner 23 Dec): the deva's descent no longer closes the fight - Kuroha comes down inside it
+  assert.doesNotMatch(stripped, /g\.devaVisits\?\.asia\?\.phase === 'descending'\) \{ finish\(\); return; \}/);
   assert.match(stripped, /g\.battle !== b\) \{ b\.commandBusy = false; dash = null; phase = null; fxNow = null; finish\(\); return false; \}/);
   // the middle of a multi-wave fight never gets over === 'win' (pendingWave) and has no storyFinale
   const wait = ui.slice(ui.indexOf('const foeKoResultWait'), ui.indexOf('const finishAfterKo'));

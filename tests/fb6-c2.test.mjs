@@ -36,7 +36,7 @@ test('BA6 the fitted charge frames meet the target on the damage tick and recoil
   const {poseRecord,poseFrame}=await import('../src/combat-sprites.js');
   const catalog=JSON.parse(read('img/combat-animation-v1/manifest.json')).sprites;
   const t=chargeTiming(1300,false);
-  for(const action of ['flameCharge','crew:plerng']){
+  for(const action of ['flameCharge']){   // FB11 BT1: the crew's "เพลิงพิพากษา" is a fireball thrown from their own spot, no longer a ram
     assert.ok(isMeleeAction(action) && isFlameCharge(action));
     assert.equal(recipeFor(action),'fire_charge');
     for(const zone of outfits){

@@ -257,7 +257,7 @@ function viewRect(ctx) {
   return [-m.e / m.a, -m.f / m.d, (ctx.canvas.width - m.e) / m.a, (ctx.canvas.height - m.f) / m.d];
 }
 /** Adds this frame's visible poles, wires, sparks and bolt to the depth-sorted layer list `at(y, fn)`. */
-export function addZ4PoleLayers(at, ctx, time, {reduced = false, enabled = true, viewport} = {}) {
+export function addZ4PoleLayers(at, ctx, time, {reduced = false, enabled = true, viewport, projection} = {}) {
   const {poles, wires} = z4Layout(), v = viewRect(ctx), pad = 70;
   const inView = (x0, y0, x1, y1) => !v || !(x1 + pad < v[0] || x0 - pad > v[2] || y1 + pad < v[1] || y0 - pad > v[3]);
   const vp = [], vw = [];
@@ -266,7 +266,12 @@ export function addZ4PoleLayers(at, ctx, time, {reduced = false, enabled = true,
   const still = reduced || !enabled, k = lineScale(ctx);
   const fx = z4Electric(time, {reduced, enabled, viewport:viewport || {width:ctx.canvas?.clientWidth || 1440, height:ctx.canvas?.clientHeight || 900, dpr:globalThis.devicePixelRatio || 1}, visibleWires:vw, visiblePoles:vp});
   const runners = new Map(); for (const r of fx.runners) (runners.get(r.wire) || runners.set(r.wire, []).get(r.wire)).push(r.u);
-  for (const i of vp) { const p = poles[i]; at(p.y, () => drawZ4Pole(ctx, p, time, still)); }
+  const painted=projection&&poleArt();
+  for (const i of vp) {
+    const p=poles[i];
+    if(painted&&projection.central(p.x,p.y))projection.sprite(z4PoleArtRect(p),p.y,painted);
+    at(p.y, () => drawZ4Pole(ctx, p, time, still));
+  }
   for (const i of vw) {
     const w = wires[i];
     at(w.depth, () => { drawWire(ctx, w, still, k, time); for (const u of runners.get(i) || []) drawRunner(ctx, w, u); });

@@ -237,7 +237,7 @@ const total = g => Object.values(g.inventory).reduce((a, b) => a + b, 0);
 /** ชนะฉากสู้ให้จบ: ข้ามระลอก ลดเลือดศัตรูทุกตัวเหลือ 1 แล้วฟาด */
 function winBattle(g) {
   for (let i = 0; i < 80; i++) {
-    if (!g.battle && g.devaVisits?.asia?.phase === 'descending') {
+    if (g.devaVisits?.asia?.phase === 'descending') {
       g.finishDevaDescent(); g.completeStory(); return;
     }
     const B = g.battle;

@@ -1,5 +1,6 @@
 import {themeBackground} from './theme-assets.js';
 import {COL_EVENTS} from './z4b-colosseum.js';
+import {routeChallengeCamp} from './route-geometry.js';
 export const COLOSSEUM_BACKGROUND = 'img/z4-events/cut-col-gate.webp';
 export const BATTLE_BIOMES=Object.freeze(['volcano','ice','forest']);
 export function battleBiomeFor(zone,battle,position={}) {
@@ -12,7 +13,26 @@ export function battleBiomeFor(zone,battle,position={}) {
   if(position.x>2650&&position.y>1450)return 'forest';
   return null;
 }
-export function battleBackground(zone,battle,position) {
+// Checkpoints, chases and patrols all start their token with the two route endpoints.
+// Older camp battles may have only the original platform URL to identify the road.
+const legacyCamps = new Map([
+  ['img/frontier-route/zone2-3-v5/arena-battle.webp','asia:west'],
+  ['img/frontier-route/zone3-4-v3/arena-battle.webp','west:cyberhell'],
+]);
+export function routeBattleBackground(battle,activeRoute) {
+  const legacy = legacyCamps.get(battle?.worldBackground);
+  if (!battle?.dungeonToken && !battle?.challenge && !legacy) return null;
+  if (battle.kind?.startsWith('frontier') || battle.kind==='practice' || battle.sceneBiome==='water-cave' ||
+      (battle.kind==='zoneEvent' && COL_EVENTS.some(e=>e.k===battle.eventKey))) return null;
+  const tokenRoute = typeof battle.dungeonToken==='string' && battle.dungeonToken.split(':',2).join(':');
+  const route = activeRoute || tokenRoute || legacy;
+  if (!route) return null;
+  const [from,to] = route.split(':');
+  return (routeChallengeCamp(route) || routeChallengeCamp(`${to}:${from}`))?.battleBackground || null;
+}
+export function battleBackground(zone,battle,position,activeRoute) {
+  const road = routeBattleBackground(battle,activeRoute);
+  if (road) return road;
   if ((battle?.kind === 'practice' || battle?.challenge) && battle.worldBackground) return battle.worldBackground;
   if (battle?.kind === 'zoneEvent' && COL_EVENTS.some(e => e.k === battle.eventKey)) return COLOSSEUM_BACKGROUND;
   if (battle?.sceneBiome === 'water-cave') return 'img/z1-events/bg-cave-asia.webp';

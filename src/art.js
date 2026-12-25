@@ -1,6 +1,7 @@
 import { revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
 import {CANTEEN_ART_SCALE,CANTEEN_ART_FOOT_Y,CANTEEN_ART_FLIP,CANTEEN_ART_SCALE_BY_ZONE,CANTEEN_ART_DY} from './canteen-art-layout.js';
 import { Z2_ART_KEY } from './z2-events.js';
+import { registerArt } from './late-art.js';
 import { Z3_ART_KEY } from './z3d-cases.js';   // T7b/3
 import { Z3_KIN_ART_KEY } from './z3g-kin.js';   // T7c/6
 import { Z4_ART_KEY } from './z4b-colosseum.js';   // T8a/2
@@ -82,6 +83,7 @@ fetch('img/manifest.json?v=20261009-f2-merge-f3-f4-sala-books-g3ca-g2b-cover-v5-
         if (ZMAP[z][`${ruler}-v2`]) ZMAP[z][ruler] = ZMAP[z][`${ruler}-v2`];
       }
     }
+    registerArt([...(m?.critical || []), ...(m?.rest || []), ...Object.values(m?.zones || {}).flat()]);   // FB11: which late pictures are drawn
     BOXES = (m && m.boxes) || {};
     STATION_SIZES = (m && m.stationSizes) || {};
     epoch++;

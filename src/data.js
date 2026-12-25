@@ -417,8 +417,9 @@ export const CREW_POWER = {
             name:'พลังสะกดจิต', icon:'img/ui/power-hypno.webp', jobIcon:'img/ui/job-reveal.webp', tint:'#8a5fc7', kind:'hypno' },
   boon:   { heal: 50, desc: 'ฟื้นบารมี',
             name:'พลังฟื้นฟู', icon:'img/ui/power-heal-lotus.webp', jobIcon:'img/ui/job-cleanse.webp', tint:'#4fae78', kind:'heal' },
-  guard:  { dmg: 60, trainDmg: 2, desc: 'ฟาดแรง',
-            name:'กระบองพิทักษ์', icon:'img/ui/power-heavy.webp', tint:'#d4a355', kind:'strike' },
+  guard:  { dmg: 60, trainDmg: 2, desc: 'โจมตีหนัก',
+            get name() { return guardMoveName('th'); },   // TA4: every Guard has his own move name (GUARD_MOVE_NAMES below) - use guardMoveName(zone, lang) on screen
+            icon:'img/ui/power-heavy.webp', tint:'#d4a355', kind:'strike' },
 };
 // P4 (คุณเป้ 23 ต.ค. 2569 · D1): ความสำนึกของวิญญาณ 0–100 "คำนวณตายตัว" ไม่สุ่ม — ค่าน้ำหนักทั้งหมดอยู่ที่นี่ที่เดียว (สูตรอยู่ remorse.js)
 //   total = keeper + intensity + trait  (เต็ม weights.* รวม 100) · ผ่านเมื่อ total >= pass = เข็ดแล้ว
@@ -760,6 +761,15 @@ export const DOC_BONUS = Object.freeze({ coinPerLost:20, item:'health' });
 export const GUARD_NAMES = Object.freeze({ west:{ th:'แวน เฮลซิง', en:'Van Helsing', title:{ th:'ผู้เฝ้าด่านปัจฉิม', en:'Gate Guard of the West' } }, asia:{ th:'กวนอู', en:'Guan Yu', title:{ th:'ผู้เฝ้าด่านบูรพา', en:'Gate Guard of the East' } }, th:{ th:'กุมภัณฑ์', en:'Kumphan', title:{ th:'ผู้เฝ้าด่านสุวรรณภูมิ', en:'Gate Guard of Suvarnabhumi' } }, cyberhell:Z4T_GUARD });   // T8b/2: WATSON-03
 export const guardName = (zone, lang = 'th') => GUARD_NAMES[zone]?.[lang] || GUARD_NAMES[zone]?.th || GUARD.name;
 export const guardTitle = (zone, lang = 'th') => GUARD_NAMES[zone]?.title?.[lang] || GUARD_NAMES[zone]?.title?.th || '';
+/** TA4 (owner 23 Dec): the name of each Guard's battle move - the one place it is written. `zone` is the Guard's OWN zone (actor.homeZone), not the zone he stands in.
+ *  Damage, cooldown, picture, icon and sound are the same for all four (CREW_POWER.guard). */
+export const GUARD_MOVE_NAMES = Object.freeze({
+  th:{ th:'กระบองพิทักษ์', en:'Guardian Club' },                 // กุมภัณฑ์
+  asia:{ th:'ง้าวมังกรพิทักษ์', en:'Guardian Dragon Blade' },     // กวนอู
+  west:{ th:'ตะเกียงล่าอสูร', en:"Demon Hunter's Lantern" },       // แวน เฮลซิง
+  cyberhell:{ th:'โล่พลังงานพิทักษ์', en:'Guardian Energy Shield' },   // WATSON-03
+});
+export const guardMoveName = (zone, lang = 'th') => (GUARD_MOVE_NAMES[zone] || GUARD_MOVE_NAMES.th)[lang === 'en' ? 'en' : 'th'];
 export const GUARD = {
   k:'guard', name:'ยักษ์ทวารบาล', img:'crew-guard', h:104,
   hire: 420, pay: 22, battleAtk: CREW_POWER.guard.dmg, battleCd:120,
@@ -1389,7 +1399,7 @@ export const TUTOR = [
     text:'ปล่อยไว้ระเบียบตกทุกวาระ และมันจะเดินไปเผาอาคารจนใช้การไม่ได้ · ต้องเดินเข้าไปใกล้แล้วกดเข้าฉากต่อสู้ ' +
          'ปราบแล้วได้เบี้ยกรรม ระเบียบขึ้น และได้ของรางวัลหนึ่งชิ้น',
     hint:'เข้าไปใกล้ตัวมันแล้วกดได้ 3 ทาง: ปุ่ม ⚔️ ที่แถบล่าง · กดเว้นวรรค · หรือคลิกที่ตัวมัน · ' +
-         'ไม่มีการฟาดฟรีหรือขว้างลูกไฟบนแผนที่ · จ้างยักษ์ทวารบาลให้ไล่ปราบแทนก็ได้',
+         'ไม่มีการฟาดฟรีหรือขว้างลูกไฟบนแผนที่ · จ้าง{guard}ให้ไล่ปราบแทนก็ได้',
     when: g => g.mobs.length > 0 },
 
   { k:'back', boss:true, title:'บทที่ 11 — คำตัดสินไม่ได้จบที่คดีนั้น',
@@ -2040,7 +2050,7 @@ export const ZONE_EVENTS = {
     { k:'asiaDevaTest', atCases:3, requires:['asiaPrisonFire'], mode:'single',
       title:Z2_TEXT.devaTest.title, alert:Z2_TEXT.devaTest.alert, go:Z2_TEXT.devaTest.go, retry:Z2_TEXT.devaTest.retry, banner:Z2_TEXT.devaTest.banner,
       foe:{ name:'เทวดาพัดสายลม', sp:'boss-tester-asia', hp:325, atk:[22,36], boss:true, skills:BOSS_SKILLS.kuroha, partyScale:{ hp:[1,1.6,2.2], atk:[1,1.52,1.52] } },   // BOSS-SKILLS set A: was 130 / 11-18 (100 %); first try, team of 3 ~82 %
-      openStory:'z2-kuroha-open', winStories:['z2-kuroha-win'], loseStory:'z2-kuroha-lose', win:Z2_TEXT.devaTest.win, loseText:Z2_TEXT.devaTest.lose,
+      winStories:['z2-kuroha-win'], loseStory:'z2-kuroha-lose', win:Z2_TEXT.devaTest.win, loseText:Z2_TEXT.devaTest.lose,
       reward:{ coin:110, ability:'windFan' } },
     // hp/atk: Toby's first numbers between the deva test and the frontier boss - no spec, no balance run yet (tune freely).
     { k:'asiaWukong', atCases:7, requires:['asiaDevaTest'], mode:'single',

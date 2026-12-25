@@ -115,3 +115,13 @@
   .st-hud .st-card:has(.canteen-panel){max-width:calc(100% - 112px)}   /* เหลือที่ให้ปุ่มพักเกมมุมขวาบน */
   .st-hud .st-card:has(.canteen-panel) h2{padding-right:0}
 }
+
+/* ---------- FB8-T3 EV1: Kuroha comes down in the fight (src/deva-strike.js). No commands, no HUD of the turn: only the floor, the fighters and a skip button. ---------- */
+.combat-arena.deva-strike :is(.battle9-menu,.actor-wheel,.battle9-confirm,.battle-timeline,.battle-pause,[data-arena-settings],.battle-team-hud,.battle-boss-hud,.target-prompt,.target-arrow,.fig.foe .plate),
+.combat-arena.deva-strike~.pad{display:none!important}
+.combat-arena.deva-strike :is(.fig,.battle-squad>*){pointer-events:none}
+.deva-strike-layer{position:absolute;inset:0;z-index:45;pointer-events:none}
+.deva-strike-layer>canvas{position:absolute;inset:0;width:100%;height:100%}
+.deva-strike-name{position:absolute;transform:translateX(-50%);white-space:nowrap;padding:3px 12px;border:1px solid var(--gold);border-radius:999px;
+  background:rgba(20,10,14,.86);color:var(--foreground);font-size:var(--text-xs);line-height:1.5}
+.deva-strike-skip{position:absolute;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));min-width:132px;min-height:44px}

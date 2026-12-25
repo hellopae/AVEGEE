@@ -1,6 +1,8 @@
 import { OROCHI_TEXT } from './z2b-orochi.js';
 import { keepsakeNotice, keepsakeTab, keepsakeDetail } from './keepsake-ui.js';
 import { ultimateStyles } from './battle-ultimate.js';
+import { mountBattleLight } from './battle-light.js';
+import { mountCourtLight } from './court-light.js';
 import { lotusIcon, iconize } from './emoji-safe.js';
 import { arenaMoves, contactMs } from './battle-special.js';
 import { hasSummonMotion, summonAttack, summonContacts, warmSummon, SUMMON_LOAD_MS } from './summon-motion.js';
@@ -32,14 +34,15 @@ import { Z4G_KEYS } from './seized-keys.js';
 import { COMBAT_SKILLS, skillForActor, questSkillsForActor } from './combat-skills.js';
 import { SKILL_ICONS, skillScenes, SKILL_CAST_MS, TEAM_JUDGMENT_FINISH } from './combat-skill-assets.js';
 import {weatherEnabled,setWeatherEnabled} from './map-ambient.js?v=mapfx-k1d';
-import { soulPoseForPress, soulPoseForScare, soulPoseAssets, soulCardForScare } from './soul-poses.js';
+import { soulPoseForPress, soulPoseForScare, soulPoseAssets, soulCardForScare, powerScares } from './soul-poses.js';
 import {teaStaff,STAFF_TEA_REST_MS} from './tea-staff-rest.js';
 import {traitForKeeper,soulTestimonyLine,soulTestimonyLog} from './interrogation.js';
 import {teamHudHtml,teamManageHtml,travelHeroHtml,travelCompanions,pavilionVitalHtml,personnelDialogHtml,bindPersonnelTabs,hireWorkerCardsHtml} from './team-hud.js';
 import {WORKER_RULES} from './workers.js';
 import {beginMapTravel,advanceMapTravel,finishMapTravel,skipMapTravel,cancelMapTravel} from './map-travel.js';
 import { rewardView, startRewardCount, selectedVisibleFoeId, battleStatuses, specialMoveKey } from './battle-result.js';
-import { isMeleeAction, isFlameCharge, chargeTiming, planDash, comboEdge, planCastX, dashTiming, createDashSequence, GUAN_YU_THRUST_HEIGHTS } from './battle-dash.js';
+import { cellEdges, pictureEdges, canvasEdges, placed, fitted, posed, union, contactShift, contactFrames } from './dash-contact.js';
+import { isMeleeAction, isFlameCharge, chargeTiming, planDash, comboEdge, planCastX, dashTiming, createDashSequence, ALLY_BODY_HEIGHT } from './battle-dash.js';
 import { arenaPending, STAGE_CEILING_MS } from './battle-reveal.js';
 import { releaseHeldPictures, heldPicture } from './battle-bitmaps.js';
 import {pendingBossGuideGrant,acknowledgeBossGuideGrant,bossPierRetired,bossGuideCombatant,bossGuidePoseKey} from './boss-guides.js';
@@ -48,8 +51,10 @@ import {workerSupplyBlocked,bindWorkersPanel,canteenPanelHtml} from './worker-ui
 import {BUILD_PLAN,hireRank,recommendedHire,buildLockLabel} from './unlocks.js';
 import {mountInterrogationStyles,spiritNameHtml,keeperCurrentJob,keeperBlockLabel,keeperSuitText,keeperCaseGuideHtml,pressReaction,kanOrbHtml,bindKanClue,teamReportsHtml,bindTeamReports,onceFeedbackDismiss} from './interrogation-ui.js';
 mountInterrogationStyles();
-import { koTrackOf, koPhase, koClass, koSince, hasKoPose, koRestMs, koResultWaitMs, koPauseMsOf } from './battle-ko.js';
-import { mountCombatSprites, warmAnimatedSprite, whenPoseCatalogReady, loadPoseCatalog } from './combat-sprites.js?v=night-v1';
+import { KO, koTrackOf, koPhase, koClass, koSince, hasKoPose, koRestMs, koResultWaitMs, koPauseMsOf } from './battle-ko.js';
+import { soulRises, risePlan, buildGhost, RISE } from './soul-rise.js';
+import { guardedHits } from './guard-spark.js';
+import { mountCombatSprites, warmAnimatedSprite, whenPoseCatalogReady, loadPoseCatalog, poseRecord, poseSheet } from './combat-sprites.js?v=night-v1';
 import { foeCombatKeys, foeIsControlled, FOE_SIDE_CREW_BODY_HEIGHT, foeModeChain, foeSkillOf, resolveFoePose, foePoseFace, foeContactMs, foeStaysPut, foeCardPoseStart, foeCardTurnMs } from './foe-combat.js';
 import { mountYamaTrialIdle } from './yama-trial-idle.js?v=n2';
 import { bindCommandPress } from './command-press.js?v=20261015-k2';
@@ -71,6 +76,7 @@ import { wideStationRoom } from './room-art-assets.js?v=minigame-review-20261011
 import { isYamaSwordAttack, mountBattleSword, mountBattleSwordIdle, swordImage, swordSheet, SWORD_FRAME_MS, SWORD_DURATION_MS } from './yama-sword.js?v=20261009-f2-merge-f3-f4-sala-books-mirror-art-book-art-oriverse-25d-g1-g3b';
 import { themeBackground } from './theme-assets.js';
 import { battleBackground, COLOSSEUM_BACKGROUND } from './battle-background.js';
+import { roadBattlePosition } from './battle-floor.js';
 import { sentenceColor, sentenceColorGuide } from './sentence-colors.js';   // FB3-T9: the guide card is the same as MN1 box 5, so the handbook leaves it out (the trial's own help list still has it)
 import { authorityPunishmentCutscene } from './narrative-cutscenes.js';
 import { sentencingChapters, clockGuide, firstTrialLesson, firstInterrogationLesson } from './sentencing-guide.js';
@@ -78,7 +84,7 @@ import { actorStanding, specialCooldown } from './actor-recovery.js';
 import { trainingProgress, HERO_TRAINING_ID } from './training.js?v=minigame-review-20261011';
 import { TRAINING_GAMES } from './minigames/training/index.js?v=minigame-review-20261011-fire-theme-v2';
 import { runTraining } from './minigames/training/host.js?v=minigame-review-20261011-fire-theme-v2';
-import { devaMapActors, DEVA_DESCENT_MS, DEVA_MAP } from './deva-map.js';
+import { devaMapActors, DEVA_MAP } from './deva-map.js';
 import { mapMobVisual } from './enemy-art.js';
 import { enemyPointerTargets, layoutPointers, roughDistance, POINTER } from './enemy-pointers.js';   // POINTERS: arrows to every enemy the player has to walk to
 import { residentPresent, keeperPresent } from './crew-presence.js';
@@ -91,8 +97,10 @@ import { mountInteriorFx } from './border-interior-fx.js';   // E4: lamps, leave
 import { DEFEAT_SCENE_MS, NIRA_WAKE_LINE, teaBackground, teaRoom, yamaDownImage, TEA_SLEEP_MS, teaRecoveredHp } from './tea-recovery.js';
 import { INTERACTION_REACH, ROOM_EXIT_REACH, nearestInteraction, mapInteractions, roomExit, nearRoomExit, talkInteractions } from './proximity.js';
 import { daisFoeSpot } from './npc-stand.js';
-import { talkTargets, findTalkTarget, talkDistance, pickTalk, TALK_REACH, TALK_DISMISS, TALK_MAX_LINES } from './talk.js';
+import { talkTargets, findTalkTarget, talkDistance, pickTalk, setMapChat, TALK_REACH, TALK_DISMISS, TALK_MAX_LINES } from './talk.js';
 import { createTalkBox, newTalkSession, advanceSession, talkShouldClose, TALK_BOX_MS } from './talk-box.js';   // TK1
+import { openStage, talkStage, sceneRule, partnerOf, figureFor } from './talk-stage.js';   // FB9-T4: who stands behind a talk scene
+import { mountDomStage, stageAim, shownRect } from './talk-stage-view.js';
 import { talkPortrait, talkPortraitKey, soulTalkPortrait } from './talk-portraits.js';
 import { exitStep } from './exit-marker.js';
 import { commandWheel, bindCommandWheel, crewAbility as describeCrewAbility, crewCooldown, cooldownText } from './command-wheel.js';
@@ -101,9 +109,10 @@ import { camera, strikeTime } from './battle-camera.js?v=20261110-battlefx-fb3';
 import { CAST_FIRE_TAIL_MS, isYamaCastFire, prepareCastFire, castFireReady, castFireLive, castFireReset, castFireStart, castFirePalmOf, mountBattleCastFire } from './yama-cast-fire.js';
 import { fitBattleSprites, fitCutsceneImage, battleSpriteRect, spriteRectSync, setBattleRectMapper, warmSpriteBox } from './battle-scale.js?v=battle-anchor-20261012-k2-l2';
 setBattleRectMapper((el, mode) => camera.rectOf(el, mode));
-import { attachBattleFx, prepareFlipbooks, playBattleFx, stopBattleFx, fxIdle, ultimateActive, hasBattleCamera, cameraRectOf, poseDurations, setBattleCamera } from './battle-fx.js?v=m2';
+import { attachBattleFx, prepareFlipbooks, prepareSwordRing, playBattleFx, playSoulRise, fxBlowRest, playGuardSpark, stopBattleFx, fxIdle, ultimateActive, hasBattleCamera, cameraRectOf, poseDurations, setBattleCamera } from './battle-fx.js?v=m2';
 import { recipeFor, foeTier, cueKindFor, cueImpactAt, poseContactMs, swordContactMs, leadInMs, powerVisual, foeRank, FOE_RANK_FX, RECIPE_META, fireLeadExtra, FIRE_CHARGE_MS, foeLungeContactMs, foeLungeDelayMs, FOE_LUNGE_ARRIVE_MS } from './battle-fx-map.js?v=m2';
-import { escortMoveName, BOSS_ULTIMATE_VOICE, ESCORT_MOVE_VOICE } from './boss-skills-data.js';
+import { escortMoveName, BOSS_ULTIMATE_VOICE, ESCORT_MOVE_VOICE, BOSS_SKILLS } from './boss-skills-data.js';
+import { createDevaStrike, STRIKE as DEVA_STRIKE, knockBack } from './deva-strike.js';
 import { actionCutsceneLabel } from './action-cutscene-fx.js?v=m5';
 setBattleCamera(camera);   // M2: effects draw in the camera's fx layer and let its cues own shake/dim/flash
 import { planPlacement } from './battle-menu-layout.js?v=20261015-k5';
@@ -120,7 +129,9 @@ import { SINS, STATIONS, CREW, BAL, POWERS, SCENE, SPOTS, QUEUE_LINE,
 import { weaponEffectLines, battleWeaponHudHtml, weaponIconSrc, weaponCooldownState, baseSwordIconSrc, baseSwordAttack, weaponSpriteSrc } from './weapons.js?v=i1b';
 import { showBagUseAnimation } from './bag-use-animation.js?v=large-items';
 import { BAG_SECTIONS, PROFILE_SECTIONS, carriedItems, weaponBonusComparison, bindMenuTabs } from './menu-ui.js';
-import { AUDIO, saveAudio, unlock, sfx, powerSfx, isUltimatePower, playUltimate, ULTIMATE_BOOM_S, bgm, syncBgm, primeAudio, playYamaVoice, warmYamaVoice, playSkillVoice, warmSkillVoice, playCrewVoice, warmCrewVoice, dropWaitingVoice, crewVoiceGroup, foeVoiceGroup, playFoeSfx, warmFoeSfx, foeSoundGroup } from './sfx.js';
+import { AUDIO, saveAudio, unlock, sfx, powerSfx, isUltimatePower, playUltimate, ULTIMATE_BOOM_S, bgm, syncBgm, primeAudio, playYamaVoice, warmYamaVoice, playSkillVoice, warmSkillVoice, playCrewVoice, warmCrewVoice, dropWaitingVoice, crewVoiceGroup, foeVoiceGroup, crewMoveVoiceId, YAMA_CARD_VOICE, playFoeSfx, warmFoeSfx, foeSoundGroup } from './sfx.js';
+import { warmBattleFx, playBattleSound, battleSoundLead } from './sfx.js';
+import { blowSound } from './battle-sound.js';
 import { preloadZone, prewarmZone, coverScene } from './preload.js?v=h1-g5-h4-h5b-cane-trojan-zoom-intro-v3-sword-schools-skillatk-minigame-review-20261011-m2-layered-battle9-20261015-r1-k3m';
 import { createGame, loadSave, clearSave, sameLabel } from './game.js?v=minigame-review-20261011-j-k1d-l3-l1-l2-l5';
 import { GRAPHICS_MODES, getGraphicsMode, setGraphicsMode, frameDue } from './graphics-setting.js';   // GFX-1110
@@ -133,11 +144,15 @@ import { stepTo, nearestWalk, findPath } from './walk.js?v=k1d';
 import { soulKey, artUrl, img, zoneImg, bindZone, bindHeroStyle, warmZone, drawCrewWalk, drawStandee, drawHeroWalk, drawBoat } from './art.js';
 import { DEDICATED_SPIRIT_ART } from './regional-spirits.js';
 import { MINIGAMES } from './minigames/index.js?v=20261009-book-art-g5-h4';   // มินิเกม "เร่งการทำงาน" — ชุดที่ 9 คุณเป้ 24 ก.ย. 2569
-import { makeFrontierWalk, removeSessionEnemy, frontierSceneLoad } from './frontier.js';   // แผนที่ชายแดน — ข้อ A ชุด 14
+import { makeFrontierWalk, removeSessionEnemy, frontierSceneLoad, standAtRoadMouth } from './frontier.js';   // แผนที่ชายแดน — ข้อ A ชุด 14
 import { t, getLang, setLang, onLangChange, applyI18n } from './i18n.js';
 import { pickText } from './boss-skills.js';   // BOSS-SKILLS   // ข้อ C ชุด 15 — ชั้นแปล TH/ENG
 import { ZONE_MAP, zoneMapRoute } from './zone-map.js';
-import { STORY, ABILITY_REWARDS, storyOf, storyTalkLines } from './story.js';
+import { STORY, ABILITY_REWARDS, storyOf, storyKeyOf } from './story.js';
+import { storySteps, scriptLines, noticeLines, parseScript, hasSpeech, testimonyScene } from './talk-script.js';
+import { standingOf, actorOf } from './talk-cast.js';
+import { ALL_CASES } from './cases.js';
+import { applySoulPortrait } from './soul-portraits.js';
 import { SITA, NOTICES, BREACH_ART } from './z1-events.js';
 import { YOMATHAT, PIER_TALK } from './z1-yomathat.js';
 import { HARBOR, PIER_TALK as LIAN_TALK } from './z2b-harbor.js';   // T6/4
@@ -326,6 +341,27 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mapCam.full&&!dlg.o
     setMapZoom(mapCam.level+(e.deltaY<0?1:-1));
   },{passive:false});
 }
+function talkAim(stage, box) {
+  const scene = talkStage('map');
+  if (!scene?.frame || scene.town?.zone !== g.zone) return null;
+  const view = stage.getBoundingClientRect(), bw = box.offsetWidth, bh = box.offsetHeight;
+  if (!view.width || !view.height || !bw || !bh) return null;
+  const local = r => r && { left:r.left - view.left, right:r.right - view.left, top:r.top - view.top, bottom:r.bottom - view.top };
+  const talkBox = local(document.querySelector('.tk-box')?.getBoundingClientRect());
+  const figures = [...document.querySelectorAll('.tk-fig.ready:not(.profile) img')].map(img => local(shownRect(img)));
+  if (!talkBox) return null;
+  // portraits change from line to line; the room only ever narrows during one scene, so the picture does not pump
+  const room = scene.room?.key === `${view.width}x${view.height}` ? scene.room : (scene.room = { key:`${view.width}x${view.height}`, box:talkBox, left:null, right:null });
+  room.box = talkBox.top < room.box.top ? talkBox : room.box;
+  for (const f of figures.filter(Boolean)) {
+    const side = (f.left + f.right) / 2 < view.width / 2 ? 'left' : 'right', old = room[side];
+    room[side] = old ? { left:Math.min(old.left, f.left), right:Math.max(old.right, f.right), top:Math.min(old.top, f.top), bottom:Math.max(old.bottom, f.bottom) } : f;
+  }
+  const aim = stageAim({ group:scene.frame, scale:{ x:bw / SCENE.w, y:bh / SCENE.h }, view:{ width:view.width, height:view.height }, box:room.box,
+    figures:[room.left, room.right], maxZoom:MAP_ZOOM_LEVELS.at(-1) * 1.45 });
+  if (aim) scene.screenScale = bw / SCENE.w * aim.z;
+  return aim;
+}
 function updateMapCamera(now, movementMs) {
   if (cameraZone !== g.zone) {
     cameraZone = g.zone; MAP_ZOOM_LEVELS = townZoomLevels(g.zone);
@@ -339,9 +375,11 @@ function updateMapCamera(now, movementMs) {
   const dt = Math.max(0, Math.min(250, now - mapCam.at)); mapCam.at = now;
   const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const target = sailing ? MAP_ZOOM_LEVELS.at(-1) * 1.35 : mapCam.full ? 1 : MAP_ZOOM_LEVELS[mapCam.level];
+  // FB9-T4: while a talk scene stands on the map, the camera frames everybody in it above the talk box and clear of the two portraits
+  const aim = sailing || typeof talkAim !== 'function' ? null : talkAim(stage, box), zoom = aim ? aim.z : target;
   const blend = !mapCam.init || reduced ? 1 : 1 - Math.exp(-dt / 130);
   mapCam.init = true;
-  mapCam.z += (target - mapCam.z) * blend;
+  mapCam.z += (zoom - mapCam.z) * blend;
   // ซูมออกเต็มที่แล้ว (1×) กล้องกลับกลางภาพ · ซูมเข้า = ตามยมบาท
   const court=bossJusticeCase(g),escortView=court&&['escort','punishment','return','sentenceScene'].includes(court.phase)?bossJusticeActors(g).find(a=>a.id==='justice-boss'):null;
   // Z1-EVENTS fixup (case 15): while the elder brother walks in from the lower border gate the camera follows HIM, not Yama
@@ -349,14 +387,14 @@ function updateMapCamera(now, movementMs) {
   // POINTERS: pressing an arrow glances at that enemy for POINTER.peekMs, then the camera glides back to Yama (same exponential follow as every other focus)
   const peek = mapCam.peek && now < mapCam.peek.until ? mapCam.peek : (mapCam.peek = null);
   const focus=g.mapTravel?.focus||peek||escortView||brotherView||g.player;
-  const follow = target > 1;
-  const wantX = follow ? focus.x : SCENE.w / 2, wantY = follow ? focus.y : SCENE.h / 2;
+  const follow = zoom > 1;
+  const wantX = aim ? aim.x : follow ? focus.x : SCENE.w / 2, wantY = aim ? aim.y : follow ? focus.y : SCENE.h / 2;
   // PF4: on a stalled frame follow the player on the movement clock. Keep zoom,
   // scripted travel and camera peeks on their own clock.
   const pan = follow && focus === g.player && !g.paused && dt > movementMs && blend < 1
     ? 1 - Math.exp(-movementMs / 130) : blend;
   mapCam.x += (wantX - mapCam.x) * pan; mapCam.y += (wantY - mapCam.y) * pan;
-  if (Math.abs(mapCam.z - 1) < 0.002 && target === 1) mapCam.z = 1;
+  if (Math.abs(mapCam.z - 1) < 0.002 && zoom === 1) mapCam.z = 1;
   const cw = stage.clientWidth, ch = stage.clientHeight, bw = box.offsetWidth, bh = box.offsetHeight;
   if (!cw || !ch || !bw || !bh) return;
   // fractional offsets (not offsetLeft/Top, which round) so canvas pixels line up with the DOM overlay
@@ -412,6 +450,7 @@ let prisonTried = false;   // เคยกด "ออกไปปราบ" แ�
 let breachAlertSeen = !!g.eventMapClosed['th:frontierBreach'];
 let breachTried = false;
 let breachPrepOffered = false;   // เปิดหน้าต่างเตรียมทีมที่ชายแดนให้รอบนี้แล้ว (ดู setInterval ด้านบน)
+let courtDue = false;            // FB7 GU7: walking back, the gate court has not opened yet - a zone alert waits for it (it shows in the town, as before)
 let devaAlertSeen = !!g.eventMapClosed['th:devaTest'];
 let devaTried = false;
 const zoneEventAlertSeen = new Set(Object.keys(g.eventMapClosed).filter(k => g.eventMapClosed[k]));
@@ -420,11 +459,10 @@ const zoneEventTried = new Set();
 // เฝ้าด้วย timer ไม่ใช่ลูปเฟรม — requestAnimationFrame หยุดสนิทเมื่อแท็บอยู่หลังจอ
 // (เจอตอนทดสอบ 8 ก.ย. 2569: สลับแท็บกลางฉากต่อสู้แล้วกล่องหาย ไม่มีอะไรเปิดกลับให้)
 setInterval(() => {
-  if (started && g.zone === 'asia' && g.devaVisits?.asia?.phase === 'descending' && !dlg.open && !g.battle) {
-    g.devaDescentStartedAt ||= Date.now();
-    if (Date.now() - g.devaDescentStartedAt >= DEVA_DESCENT_MS) {
-      g.devaDescentStartedAt = null; g.finishDevaDescent();
-    }
+  // FB8-T3: Kuroha's arrival is part of the fight. After a reload (battles are not saved) the fight is put back and the arrival plays inside it.
+  if (started && g.zone === 'asia' && g.devaVisits?.asia?.phase === 'descending' && !dlg.open && !g.battle && !g.over && !g.assetsLoading && !g.sceneLoading && !storyPlaying) {
+    if (g.resumeDevaStrike()) openBattle();
+    else if (!g.devaVisits.asia.battle) g.finishDevaDescent();
   }
   releaseDlgPause();       // กล่องปิดไปแล้วแต่ยังไม่ได้คืนค่าพัก — ดูหมายเหตุที่ pauseForDlg()
   showAutoPause();
@@ -439,7 +477,7 @@ setInterval(() => {
   // startDadFight() เรียก this.onChange() เองอยู่แล้ว ซึ่งเปิดฉากต่อสู้ให้เองในตัว (ดู g.onChange ท้ายไฟล์)
   // ห้ามเรียก openBattle() ซ้ำตรงนี้ — เจอ 17 ก.ย. 2569 ว่าเรียกซ้ำทำให้มี onClose สองชุดค้างอยู่บน dlg
   // ชุดเก่าจะมาปิดกล่องกระทะทองแดงทิ้งทันทีที่ฉากต่อสู้จบ (ดู CONCEPT §22.6)
-  if (started && g.pendingVerdictScene && !g.battle && !g.over && !dlg.open && !storyPlaying && !g.assetsLoading) g.onChange();
+  if (started && (g.pendingVerdictScene || (!g.storyQueue.length && g.heldVerdictDue())) && !g.battle && !g.over && !dlg.open && !storyPlaying && !g.assetsLoading) g.onChange();
   if (g.dadFight && !g.pendingWarn && !g.pendingVerdictScene && !g.battle && !g.over && !dlg.open && !fx && Date.now() - lastBattleEnd > 1600) {
     g.startDadFight();
   }
@@ -482,7 +520,7 @@ setInterval(() => {
   if (started && !g.battle && !dlg.open && g.storyQueue.length) { g.onChange(); return; }
   if (started && !g.battle && !g.over && !dlg.open && g.finalEventOnMap()) { g.onChange(); return; }
   const nextEvent = pendingZoneEvents().find(ev => !zoneEventAlertSeen.has(`${g.zone}:${ev.k}`));
-  if (started && nextEvent && !g.battle && !g.over && !dlg.open && !fx &&
+  if (started && nextEvent && !courtDue && !g.battle && !g.over && !dlg.open && !fx &&
       !g.pendingVerdict && !g.pendingRecovery && !g.pendingLevel && !g.pendingZone && !g.dadFight &&
       Date.now() - lastBattleEnd > 1600) {
     zoneEventAlertSeen.add(`${g.zone}:${nextEvent.k}`);
@@ -555,6 +593,7 @@ function frame(now) {
   const coveredTown = dlg.open && (!!g.battle || dlg.matches('.town-interior,.dungeon-dialog,.frontier-map-dialog'));
   if (!g.assetsLoading && (!g.pendingZone || g.mapTravel?.committed) && (!coveredTown || !townViewFrozen)) {
     perfMonitor?.stage('simulation');
+    syncStageChrome();
     updateMapCamera(now, dt);
     render(ctx, g, now, hover, sel, mapCam.view);
     if (perfMonitor && mapDrawnAt === now) perfMonitor.drawn();
@@ -681,7 +720,7 @@ function explainBar(k) {
   if (k === 'order') return modal(`<h2>⚖️ ระเบียบ — ${Math.round(g.order)} (${esc(g.orderTier().name)})</h2>
     <p style="font-size:var(--text-sm);line-height:var(--leading-body)">
       โซนนี้เดินเป็นระบบแค่ไหน <b>เป็นตัวคูณรายได้ของท่านทุกคดี</b> และเป็นตัวเลขที่พญายมใช้ตรวจการ</p>
-    <div class="tline"><b>ขึ้นเมื่อ</b><div>ปิดคดีได้คะแนนดี · ปราบเปรต (+2 ถ้าท่านสู้เอง · +3 ถ้ายักษ์ทวารบาลปราบให้) · มีหอทะเบียนกรรมที่ไม่พังและคิวไม่ล้น (+${BAL.orderGainSala}/วาระ)</div></div>
+    <div class="tline"><b>ขึ้นเมื่อ</b><div>ปิดคดีได้คะแนนดี · ปราบเปรต (+2 ถ้าท่านสู้เอง · +3 ถ้า${guardName(g.zone)}ปราบให้) · มีหอทะเบียนกรรมที่ไม่พังและคิวไม่ล้น (+${BAL.orderGainSala}/วาระ)</div></div>
     <div class="tline"><b>ลงเมื่อ</b><div>คิวเกิน ${g.queueCap()} ดวง (ยิ่งล้นยิ่งตกเร็ว — ขังดวงที่ยังตัดสินไม่ได้ไว้ในตะรางเพื่อลดคิว) · ปล่อยเปรตไว้ · คำตัดสินคะแนนต่ำ ·
       ตรวจการไม่ผ่าน (−10) · กรรมท่านสูงเกิน 75</div></div>
     ${tiers(ORDER_TIERS, g.orderTier(), t => t.min + '+')}
@@ -720,7 +759,7 @@ function explainBar(k) {
       เงินของโซน ใช้สร้างสถานี จ้างยมทูต ซื้อเสบียง และบูชาดอกบัว</p>
     <div class="tline"><b>ได้จาก</b><div>ปิดคดี (คูณด้วยระเบียบของโซน) · สี่ดาว +25 · ห้าดาว +60 ·
       ${getLang() === 'en' ? `Defeat a demon +${MOB.bounty} coins · Pass inspection +150` : `ปราบเปรต +${MOB.bounty} · ตรวจการผ่าน +150`}</div></div>
-    <div class="tline"><b>เสียไปกับ</b><div>ค่าแรงยักษ์ทวารบาลทุก ${BAL.payEvery} วาระ · ค่าสร้าง · ค่าจ้างแรกเข้า · ค่าเสบียง</div></div>
+    <div class="tline"><b>เสียไปกับ</b><div>ค่าแรง${guardName(g.zone)}ทุก ${BAL.payEvery} วาระ · ค่าสร้าง · ค่าจ้างแรกเข้า · ค่าเสบียง</div></div>
     <div class="tline bad"><b>ถ้าติดลบถึง −300</b><div>จบเกม — ยมทูตวางเครื่องมือแล้วเดินออกไปพร้อมกัน</div></div>
     <div class="row"><button class="gold" data-close>เข้าใจแล้ว</button></div>`);
 }
@@ -827,7 +866,7 @@ function drawTab() {
       + (!(g.guard || g.guardUnlocked()) ? '' : `<div style="font-size:var(--text-xs);color:var(--muted-foreground);margin:12px 0 6px">ยามประจำโซน</div>
       <div class="crew">
         <span class="pw-av">${face(GUARD.img, '🛡️')}${powerBadgeHtml('guard', { zone: g.zone })}</span>
-        <span class="n"><b>${guardName(g.zone)}</b>${!g.guard ? ` <span class="tag hire-rank">${esc(t('hire.rank', { n: hireRank('guard') }))}${nextHireTab === 'guard' ? ` · ★ ${esc(t('hire.recommend'))}` : ''}</span>` : ''}
+        <span class="n"><b>${guardName(g.zone, getLang())}</b>${!g.guard ? ` <span class="tag hire-rank">${esc(t('hire.rank', { n: hireRank('guard') }))}${nextHireTab === 'guard' ? ` · ★ ${esc(t('hire.recommend'))}` : ''}</span>` : ''}
           <div class="st">${esc(GUARD.desc)} · ค่าแรง ${GUARD.pay}</div>
           <div class="st">${esc(GUARD.line)}</div></span>
         ${g.guard ? '<button class="sm" disabled>จ้างแล้ว</button>'
@@ -939,7 +978,8 @@ function verdictCard(soul, r, stK, crewK, intensity, closed) {
     <div class="sec">บุญที่อ้าง</div>${merit}
     <div class="sec">${closed ? 'ท่านตัดสินไปว่า' : 'ท่านสั่งไปว่า'}</div>
     <div class="row-truth">ส่ง<b>${esc(st?.name ?? '—')}</b> ${hit ? '<span style="color:var(--success)">ตรงชนิดกรรม</span>' : '<span style="color:var(--destructive)">ไม่ตรงชนิดกรรม</span>'}
-      · ผู้คุม ${esc(g.crewOf(crewK)?.name ?? crewName(CREW.find(c => c.k === crewK), g.zone))}</div>
+${crewK ? `
+      · ผู้คุม ${esc(g.crewOf(crewK)?.name ?? crewName(CREW.find(c => c.k === crewK), g.zone))}` : ''}</div>
     <div class="row-truth">ระดับวาระ <b>${intensity} ${INTENSITY[intensity]}</b> · ระยะเวลา <b>${punishmentTimeLabel(intensity)}</b></div>
     ${kv([`ธรรม ${r.tham}`, `รวม ${r.score}`,
           '★'.repeat(r.stars ?? 0) + '☆'.repeat(5 - (r.stars ?? 0))])}`;
@@ -962,7 +1002,7 @@ function drawSide() {
   // แถวปุ่มเลือกตัว — กดบนฉากก็ได้ กดตรงนี้ก็ได้
   const chips = [`<button data-sel="me:0" ${sel.kind === 'me' ? 'aria-pressed="true"' : ''}>👑 ตัวท่าน</button>`]
     .concat(g.crew.map(c => `<button data-sel="crew:${c.k}" ${sel.kind === 'crew' && sel.key === c.k ? 'aria-pressed="true"' : ''}>${c.glyph} ${esc(c.name)}</button>`))
-    .concat(g.guard ? [`<button data-sel="guard:0" ${sel.kind === 'guard' ? 'aria-pressed="true"' : ''}>🛡️ ยักษ์</button>`] : [])
+    .concat(g.guard ? [`<button data-sel="guard:0" ${sel.kind === 'guard' ? 'aria-pressed="true"' : ''}>🛡️ ${esc(guardName(g.zone, getLang()))}</button>`] : [])
     .concat(g.mobs.map((m, i) => `<button data-sel="mob:${i}" ${sel.kind === 'mob' && sel.key === i ? 'aria-pressed="true"' : ''}>👹 เปรต</button>`))
     .concat(g.closed.length ? [`<button data-sel="closed:0" ${sel.kind === 'closed' ? 'aria-pressed="true"' : ''}>📁 คดีที่ปิดแล้ว</button>`] : []);
   let html = `<div class="picker">${chips.join('')}</div>`;
@@ -1056,8 +1096,8 @@ function sideBody() {
 
   // ---- ยักษ์ทวารบาล ----
   if (sel.kind === 'guard') {
-    if (!g.guard) return '<div class="empty">ยังไม่ได้จ้างยักษ์ทวารบาล</div>';
-    return profile(GUARD.img, guardName(g.zone), guardTitle(g.zone) || 'ยามประจำโซน',
+    if (!g.guard) return `<div class="empty">ยังไม่ได้จ้าง${esc(guardName(g.zone))}</div>`;
+    return profile(GUARD.img, guardName(g.zone, getLang()), guardTitle(g.zone, getLang()) || 'ยามประจำโซน',
         g.mobs.length ? `กำลังไล่เปรต ${g.mobs.length} ตน` : 'ไม่มีเปรต — เฝ้าท่าเรือฝั่งขวาอยู่')
       + think(GUARD.line)
       + kv([`ค่าแรง ${GUARD.pay}/งวด`])
@@ -1163,7 +1203,7 @@ function guardRestWidget(c, showName = false) {
   const rest = c.teaRest, ready = g.stations.some(st => st.def.k === 'tea' && !st.build);
   const progress = rest?.phase === 'rest' ? Math.max(0, Math.min(100, 100*(Date.now()-rest.startedAt)/(rest.until-rest.startedAt))) : 0;
   return `<div class="hunger-line" data-guard-status="${esc(c.id)}">
-    ${showName ? `<b class="rest-name">${esc(c.name || (c.k === 'guard' ? guardName(g.zone) : c.k))}</b>` : ''}<span class="bar hp"><i style="width:${Math.max(0,c.morale)}%"></i></span><small>HP ${Math.round(allyHp(g,c))}/${allyHpMax(g)}</small>
+    ${showName ? `<b class="rest-name">${esc(c.name || (c.k === 'guard' ? guardName(g.zone, getLang()) : c.k))}</b>` : ''}<span class="bar hp"><i style="width:${Math.max(0,c.morale)}%"></i></span><small>HP ${Math.round(allyHp(g,c))}/${allyHpMax(g)}</small>
     ${rest ? `<small>${esc(t(rest.phase !== 'rest' ? 'g1.travel' : 'g1.resting'))}</small><span class="bar"><i style="width:${progress}%"></i></span><small>${rest.phase === 'rest' ? esc(t('g1.seconds', {n:Math.max(0,Math.ceil((rest.until-Date.now())/1000))})) : ''}</small>`
       : (() => {
         // L3: ปุ่มพักมีทุกคนที่ไม่ใช่ผู้อ่าน — จางพร้อมบอกเหตุผลเมื่อ HP เต็ม / ยังไม่มีศาลาน้ำชา / ล้มอยู่ / อยู่ในศึก
@@ -1411,12 +1451,14 @@ let talkBox = null;         // TK1: กล่องคุยแบบรูป�
 let pendingTalk = null;     // { id, at } แตะตัวละครไกล → เดินเข้าหา แล้วเปิดเองเมื่อถึง (D9) · ผู้เล่นเดินเอง/แตะที่อื่น = ยกเลิก
 function closeTalk() {
   if (talkSess?.id === 'guard:0') stopWatsonScan(g.guard);
-  talkBox?.destroy(); talkBox = null; talkSess = null;
+  talkBox?.destroy(); talkBox = null; talkSess = null; setMapChat(g);
 }
 function bindOwnerQuestButtons(root){root.querySelectorAll('[data-quest-owner]').forEach(button=>button.onclick=event=>{event.stopPropagation();closeTalk();openOwnerQuests(button.dataset.questOwner);});}
 /** TK1: ไม่มีรูปครึ่งตัว → ถอยไปรูปโปรไฟล์เดิม (ยามา = hero-yama-profile ตามชุด · ทีม/ยักษ์ = crew-<k>-profile) */
 const talkProfile = key => key === 'yama' ? artUrl('hero-yama-profile') : artUrl(`crew-${key}-profile`);
 const trialSoulImage = soul => artUrl(soulKey(soul.sp || 7)) || DEDICATED_SPIRIT_ART.spirit7;
+// FB8-T2: the spirit a side quest is about, as it looks at the desk - so its own words in the quest talk have a face.
+const questSoul = id => { const c = ALL_CASES.find(x => x.quest === id); return c ? trialSoulImage(applySoulPortrait({ case:c.k, sex:c.sex }, c.zone || 'th')) : ''; };
 function showTalkLine() {
   const tg = talkSess && findTalkTarget(g, talkSess.id, talkHelpers);
   const line = tg && pickTalk(g, tg, { heroName: HERO_NAME, heroTitle: HERO_TITLE });
@@ -1442,7 +1484,7 @@ function advanceTalk() {
   if (talkBox?.typing) { talkBox.finish(); talkSess.until = Date.now() + TALK_BOX_MS; return; }
   if (talkSess.n < TALK_MAX_LINES) showTalkLine(); else closeTalk();
 }
-function openTalk(id) { pendingTalk = null; closeTalk(); talkSess = newTalkSession(id); showTalkLine(); }
+function openTalk(id) { pendingTalk = null; closeTalk(); talkSess = newTalkSession(id); setMapChat(g, id); showTalkLine(); }
 /** แตะ/กดคุย: ใกล้ (≤ INTERACTION_REACH) เปิดทันที · ไกล เดินเข้าหาแล้วเปิดเองเมื่อถึง
  *  @param {boolean} fromButton ปุ่ม 💬/E อยู่ในระยะคุยแล้วเสมอ */
 function talkTo(id, fromButton = false) {
@@ -1630,12 +1672,14 @@ function updateLupinFab() {
 }
 /** the worker's talk + the two choices; "You are not a worker here" -> z4-lupin-catch (once) -> the fight (HOME-67 helps); the other choice: he laughs and stays (the quest is not closed) */
 function openLupinWorker() {
-  const en = getLang() === 'en'; pauseForDlg();
-  const talk = Z4L_TALK.lines.map(l => `<p>${esc(en ? l.en : l.th)}</p>`).join('');
-  modal(`<h2>${esc(en ? 'The Strange Worker' : 'คนงานแปลกหน้า')}</h2><div class="pier-talk">${talk}</div><div class="row">${Z4L_TALK.choices.map((c, i) => `<button class="gold" data-lupin-choice="${i}">${esc(en ? c.en : c.th)}</button>`).join('')}</div>`, d => {
-    d.querySelector('[data-lupin-choice="0"]').onclick = () => { dlg.close(); lupinCatch(); };
-    d.querySelector('[data-lupin-choice="1"]').onclick = () => { dlg.close(); setTimeout(() => modal(`<div class="pier-talk">${(en ? LUPIN_LET_GO.en : LUPIN_LET_GO.th).map(l => `<p>${esc(l)}</p>`).join('')}</div><div class="row"><button class="gold" data-close>${esc(en ? 'Later' : 'ไว้คราวหน้า')}</button></div>`), 0); };   // the worker's answer to "sorry, I made a mistake" (Rae's lines, T9)
-  });
+  const en = getLang() === 'en', worker = 'img/z4-events/char-worker-lupin.webp', title = en ? 'The Strange Worker' : 'คนงานแปลกหน้า';
+  const acts = [
+    () => { dlg.close(); lupinCatch(); },
+    () => { dlg.close(); setTimeout(() => talkWindow(en ? LUPIN_LET_GO.en : LUPIN_LET_GO.th, { title, soul:worker,
+      actions:[{ label:t('common.close'), gold:true, attr:'data-close', act:() => dlg.close() }] }), 0); },
+  ];
+  talkWindow(Z4L_TALK.lines.map(l => (en ? l.en : l.th)), { title, soul:worker,
+    actions:Z4L_TALK.choices.map((c, i) => ({ label:en ? c.en : c.th, gold:true, attr:`data-lupin-choice="${i}"`, act:acts[i] })) });
 }
 function lupinCatch() {
   const go = () => { if (g.startLupinFight()) { zoneEventTried.add(`cyberhell:${Z4L.eventKey}`); openBattle(afterBreachBattle); } };
@@ -2381,7 +2425,6 @@ function openBossArrive(z, onDone, lastLabel) {
   if (!lines.length) { onDone(); return; }
   const name = english ? z.bossNameEn || z.bossName : z.bossName;
   const heading = english ? `${name} has arrived` : `${name}มาถึงแล้ว`;
-  const nextLabel = english ? 'Next →' : 'หน้าถัดไป →';
   const endLabel = lastLabel || (english ? '⚔️ Fight' : '⚔️ สู้เลย');
   const zn = ZONES.findIndex(x => x.k === z.k) + 1;
   // 30A: โซน 2–4 ใช้ฉากมาถึงตรง path ที่มีจริง ไม่รอ manifest/ภาพ closeup (closeup จตุรัสทำให้กรอบสูงจนข้อความตกขอบจอ)
@@ -2389,24 +2432,6 @@ function openBossArrive(z, onDone, lastLabel) {
   const bossProfile = z.k !== 'th' && zoneImg(`Boss Zone${zn}-profile`);
   const bg = bossArrivalScene(z.k) || (bossProfile && bossProfile.src) || artUrl(`Intro-Boss-Zone${zn}`) || artUrl('hero-boss');
   pauseForDlg();
-  let i = 0;
-  const paint = () => {
-    const line = lines[i];
-    const m = line.match(/^([^:]+):\s*(.+)$/);
-    const speaker = m ? m[1] : name;
-    const text = (m ? m[2] : line).replace(/^"|"$/g, '');
-    const pageLabel = english ? `Page ${i + 1} of ${lines.length}` : `หน้า ${i + 1} จาก ${lines.length}`;
-    dlg.innerHTML = `<div class="intro-comic" role="region" aria-label="${esc(heading)} · ${esc(pageLabel)}">
-      <div class="intro-comic-frame">
-        <img src="${bg}" alt="" onerror="this.onerror=null;this.src='${artUrl('hero-boss')}'">
-        <div class="intro-comic-head"><span>👑 ${esc(heading)}</span><span>${i + 1} / ${lines.length}</span></div>
-      </div>
-      <div class="intro-comic-caption"><h2>${esc(speaker)}</h2><p>${esc(text)}</p></div>
-      <div class="intro-comic-controls"><button class="gold" id="arrive-next">${esc(i + 1 === lines.length ? endLabel : nextLabel)}</button></div>
-    </div>`;
-    prepareComicImages(dlg);
-    dlg.querySelector('#arrive-next').onclick = () => { if (++i >= lines.length) dlg.close(); else paint(); };
-  };
   openDlg('intro-comic-dialog');
   // Replacing the preparation dialog queues an old close event. Wait for
   // this introduction to close, rather than starting combat on that event.
@@ -2417,7 +2442,9 @@ function openBossArrive(z, onDone, lastLabel) {
     dlg.removeEventListener('close', finish); onDone();
   };
   dlg.addEventListener('close', finish);
-  paint();
+  const rows = lines.map(line => spoken(name, line)).join('\n');
+  playStoryTalk(dlg, { title:heading, pages:[{ image:bg, title:`👑 ${heading}`, line:rows }] }, () => dlg.close(), null,
+    { actions:[{ label:endLabel, gold:true, attr:'id="arrive-next"', act:() => dlg.close() }] });
 }
 
 /** การ์ตูนแนะนำสาขาใหม่ — ใช้ภาพ intro-zone<N> ที่เจ้าของวาดไว้หนึ่งภาพต่อโซน
@@ -2439,6 +2466,14 @@ function openZoneArrival(z) {
     hint:'หัวหน้าประจำศาลจะช่วยท่านพิจารณาคดีของสาขานี้' });
   let page = 0;
   pauseForDlg();
+  if (intro) {   // the head of the court speaks: the arrival picture and its words, his painting, then the talk
+    const seen = () => { g.zoneIntroSeen[z.k] = true; g.markHistoryHead(z.k); g.save(); dlg.close(); };
+    paintedTalk({ title:z.name, pages:[
+      { image:pages[0].image, title:z.name, line:`${pages[0].line}\n${pages[0].hint}` },
+      { image:intro.image, title:intro.speaker, line:spoken(intro.speaker, intro.guidance) },
+    ] }, { extraHtml:`<p class="hint">${esc(pages[1].hint)}</p>`, actions:[{ label:'เริ่มงาน', gold:true, attr:'data-arrival-next', act:seen }] });
+    return;
+  }
   const paint = () => {
     const current = pages[page];
     dlg.innerHTML = `<div class="intro-comic zone-arrival" role="region" aria-label="แนะนำ ${esc(z.name)} หน้า ${page + 1} จาก ${pages.length}">
@@ -2614,7 +2649,7 @@ function openAuthorityWarning() {
     const hit=document.createElement('div');hit.className='warning-yama';
     hit.innerHTML=`<img src="${heroCry()}" alt="Yama ถูกลูกไฟ"><img class="warning-fireball" src="img/fx-fireball.webp" alt="ลูกไฟ"><p>HP ${Math.round(g.hp)}/${g.hpMax}</p>`;
     dlg.querySelector('.boss').after(hit);
-    playActionCutscene('boss',{image:authorityPunishmentCutscene(g.zone),name:'ลูกไฟตักเตือน'});
+    playActionCutscene('boss',{image:authorityPunishmentCutscene(g.zone),name:'ลูกไฟตักเตือน',by:auth.full});
     sfx('fire');
   }
   onDlgClose(()=>g.onChange());
@@ -2677,9 +2712,19 @@ function openDadPunish(p) {
       d.classList.add('punish-scene');
       const b = d.querySelector('[data-punish-done]');
       const generation=dlgGen;
-      setTimeout(() => { if (dlgGen===generation && b?.isConnected) { dlg.close(); } }, 2400);
+      // FB8-T3 T2c: the picture first, then what was said is the talk scene (it was a window that closed by itself)
+      setTimeout(() => { if (dlgGen===generation && b?.isConnected) dadPunishTalk(p); }, 2400);
       onDlgClose(()=>g.onChange());
     });
+}
+
+const HEAD_NAME_EN = { th:'Lord Yama', asia:'Zhao Wen', west:'Halvar', cyberhell:'Nexar' };
+/** FB8-T3 T2c: the head of the zone says the sentence, then what happened is told; the recovery note stays on the last page. Nothing here changes the punishment. */
+function dadPunishTalk(p) {
+  const en = getLang() === 'en', head = en ? HEAD_NAME_EN[g.zone] || HEAD_NAME_EN.th : authorityOf(g.zone).title;
+  talkWindow([`${head}: ${t('punish.quote')}`, en ? t('punish.explanation') : p.text], { title:t('punish.heading'),
+    extraHtml:`<div class="hint">${esc(t('punish.recover').replace('{hp}', Math.max(0, Math.round(g.hp))))}</div>` });
+  onDlgClose(() => g.onChange());
 }
 
 function guideCards(html) {
@@ -2738,7 +2783,7 @@ function openHelp(initialTab = 'guide', fromTrial = false, caseGuide = '') {
           หรือสร้าง<b>ศาลาน้ำชา</b>แล้วบูชาดอกบัวที่แท็บก่อสร้าง (${KARMA_RELIEF.lotusCost} เบี้ย ลด ${KARMA_RELIEF.lotusCut})</li>
       <li>ทุก ๆ ไม่กี่คดีจะมี <b>เปรต</b> ขึ้นมาก่อกวน (กรรมท่านยิ่งสูงยิ่งมาถี่) ปล่อยไว้ระเบียบตกเรื่อย ๆ —
           <b>ต้องกดเข้าไปสู้ในฉากต่อสู้ทุกครั้ง</b> — ใช้ปุ่ม <b>⚔️</b> ที่แถบล่าง · กด <b>เว้นวรรค</b> · หรือคลิกที่ตัวมัน<br>
-          ไม่มีการฟาดฟรีหรือขว้างลูกไฟบนแผนที่ · อีกทางคือจ้าง<b>ยักษ์ทวารบาล</b>ให้ไล่ปราบแทน</li>
+          ไม่มีการฟาดฟรีหรือขว้างลูกไฟบนแผนที่ · อีกทางคือจ้าง<b>${guardName(g.zone)}</b>ให้ไล่ปราบแทน</li>
       <li><b>เร่งทัณฑ์ด้วยมินิเกม</b> — เปิดห้องสถานีแล้วกดปุ่มมินิเกมของสถานีนั้น ·
           กระทะ "เร่งไฟ" (ต้องมีวิญญาณกำลังรับทัณฑ์ในกระทะ) ชนะแล้วเวลาโทษที่เหลือลด 20% พักปุ่ม 20 วินาที ·
           โลกันตนรก "เพิ่มความเย็น" และลานตรากตรำ "วัดพละกำลัง" ชนะแล้วสถานีเร็วขึ้นขั้นละ 12% สูงสุด 5 ขั้น แล้วต้องรอก่อนเล่นซ้ำ</li>
@@ -2826,6 +2871,7 @@ function openDlg(cls = '') {
   dlgGen++;
   if (dlg.open) dlg.close();
   dlg.className = cls;
+  syncStageChrome();
   try { dlg.showModal(); return true; }
   catch (e) { console.error('[อเวจี] เปิดกล่องไม่ได้', e); return false; }
 }
@@ -2900,7 +2946,8 @@ const crewArt = (c, pose = '') => c.k==='summon'
   : c.k==='guide'
   ? (c.artKey ? artUrl(c.artKey + (pose === '-profile' ? '-profile' : ''), 'png', c.homeZone)
     : c.homeZone === 'th' ? 'img/zone-boss-guide-v2.webp' : artUrl('zone-boss','png',c.homeZone))
-  : artUrl('crew-' + c.k + pose, 'png', c.homeZone) || artUrl('crew-' + c.k, 'png', c.homeZone);
+  // FB8 MN2: Nira's actor belongs to every zone (homeZone 'global'), so she wears the outfit of the zone on screen
+  : artUrl('crew-' + c.k + pose, 'png', c.homeZone === 'global' ? null : c.homeZone) || artUrl('crew-' + c.k, 'png', c.homeZone === 'global' ? null : c.homeZone);
 function battleTurnOrderHtml(b) {
   if(!b.turnQueue||b.over)return '';
   const units=g.battleTimeline(),currentRound=b.turnQueue.round;
@@ -2984,7 +3031,7 @@ function arena(title, foe, hp, act, closable, fx, helper, controls = '', squad =
   const foeSrc = beatenSoul && !foeHasDrawnKo(foeBase, hp?.zone || g.zone, foeIsControlled(hp?.foes?.[0])) && soulPoseForScare(beatenSoul, foeBase) || foeBase;   // FA2: a drawn KO is the surrender - the standing picture stays under it
   const bossFallback = artUrl(MOB.kinds[0].img);
   // ข้อ K คุณเป้เจอ 25 ก.ย. 2569 — ฉากต่อสู้สำรอง (ไม่มี bg เฉพาะทาง) ใช้ Turn-Base ตามโซนแล้ว
-  const bg = hp ? battleBackground(g.zone, hp, g.player) : artUrl('BG-Turn-Base', 'webp');
+  const bg = hp ? battleBackground(g.zone, hp, g.player, g.zoneTravel?.active?.route) : artUrl('BG-Turn-Base', 'webp');
   // ข้อ E คุณเป้เจอ 25 ก.ย. 2569 — ยักษ์ทวารบาลเคย "อยู่ในทีม" จริง (อยู่ท้ายแถว squad มาตั้งแต่ข้อ C
   // ชุดที่ 10) แต่แถว .battle-squad เป็น column-reverse ซ้อนขึ้นจากล่าง ที่ขนาดภาพเดิม (clamp สูงสุด 165px)
   // พอมี 3 คน (ยมทูต 2 + ยักษ์) ตัวที่ 3 ถูกดันสูงจน y ติดลบ (ทดสอบจริงด้วย Playwright:
@@ -2997,7 +3044,9 @@ function arena(title, foe, hp, act, closable, fx, helper, controls = '', squad =
   // ลงให้พอ 3 คนไม่ล้น แล้วให้ยักษ์ตัวใหญ่กว่ายมทูตสองคนนั้นนิดหน่อยตามที่ขอ (ดู .battle-squad .guard
   // ใน command-wheel.css)
   // The right half of the gate scene contains the arena, clear of Lucifer and his balcony.
-  const arenaCrop = bg === COLOSSEUM_BACKGROUND ? ';background-size:210% 210%;background-position:right 51%' : '';
+  const roadPosition = roadBattlePosition(bg);
+  const arenaCrop = bg === COLOSSEUM_BACKGROUND ? ';background-size:210% 210%;background-position:right 51%' :
+    roadPosition ? `;background-position:${roadPosition}` : '';
   // M1: in a fight the background + sprites live in .cam-world (the only thing the camera zooms); HUD / menus stay outside it
   return `<div class="arena${hp ? ' combat-arena battle9-arena' : ''}${hp?.sceneBiome === 'water-cave' ? ' water-cave' : ''}${g.isFinalBattle(hp) || squad.length > 3 ? ' final-team' : ''}"${hp ? '' : ` style="background-image:url('${esc(bg)}')"`}>
     <span class="corner-tick tl"></span><span class="corner-tick tr"></span>
@@ -3007,7 +3056,7 @@ function arena(title, foe, hp, act, closable, fx, helper, controls = '', squad =
     <button class="icon-settings-mini" data-arena-settings title="ตั้งค่า"
       style="right:${closable ? '50px' : '8px'}"><img src="img/ui/icon-setting2.webp?v=dr1b1-icons" alt=""></button>
     <div class="ttl">${esc(title)}</div>
-    ${hp ? `<div class="cam-world" style="background-image:url('${esc(bg)}')${arenaCrop}">` : ''}
+    ${hp ? `<div class="cam-world"${roadPosition ? ' data-road-battle' : ''} style="background-image:url('${esc(bg)}')${arenaCrop}">` : ''}
     ${helper && !squad.length ? `<div class="fig helper${act && act.lunge === 'you' && helper.lunge !== false ? ' lunge' : ''}">
       <img src="${revisedImageUrl(crewArt(helper))}" class="${teamFaceClass(crewArt(helper))}" alt=""
            onerror="this.onerror=null;this.src='${crewArt(helper, '-profile') || crewArt(helper)}'">
@@ -3174,10 +3223,13 @@ function powerSound(k) {
  *  blow). A frame that runs late can no longer make the sound late. */
 const BLOW_BOOK_MS = 250;
 const blowLeadMs = k => isUltimatePower(k) && actionCutsceneSrc(k) ? ULTIMATE_BOOM_S * 1000 : BLOW_BOOK_MS;
-function bookBlowSound(k, ms) {
+const BLOW_PAINT_MS = 35;   // SFX2: the number of a blow is on screen about this long after its hit tick (next tick + the repaint; measured in Chromium)
+function bookBlowSound(k, ms, blow = null) {
   if (isUltimatePower(k) && actionCutsceneSrc(k)) playUltimate(k, ms / 1000 - ULTIMATE_BOOM_S);
-  else sfx(powerSfx(k, g.abilities), ms / 1000);
+  else if (!(blow?.fx && playBattleSound(blow.fx, (ms + BLOW_PAINT_MS) / 1000))) sfx(powerSfx(k, g.abilities), ms / 1000);
 }
+/** SFX2 (owner 25 Dec): a blow sounds like what is drawn for it (battle-sound.js blowSound). The synthesised sound stands in when the kind keeps it or the file is not there. */
+const playBlow = (blow, ms = 0) => { if (!(blow.fx && playBattleSound(blow.fx, ms / 1000))) sfx(blow.synth, ms / 1000); };
 let battleCutscenes = createCutsceneReadiness();
 function cutsceneSource(k, ultimate = null) {
   if (k === 'musashiStrike') return null;   // T6/5: the strike was shown by the scene itself (z2-ryujin-musashi-strike)
@@ -3208,10 +3260,10 @@ function playActionCutscene(k, ultimate = null, imageOverride = null, nameOverri
   if (crewKey) cut.classList.add('crew-cut');
   if (!ultimate && ACTION_CUTSCENE_PRESENTATION[src]?.flip === false) cut.classList.add('right-facing');
   const actorName = actorOverride || cs?.actorName || (crewKey
-    ? g.roster[crewKey]?.name || (crewKey === 'guard' ? guardName(cs.zone) : crewName(CREW.find(c => c.k === cs.kind), cs.zone))
+    ? g.roster[crewKey]?.name || (crewKey === 'guard' ? guardName(cs.zone, getLang()) : crewName(CREW.find(c => c.k === cs.kind), cs.zone))
     : ultimate ? (ultimate.by || 'ศัตรู') : 'ยมบาทน้อย');
-  const crewMove = cs?.kind ? powerName(cs.kind) : CREW_POWER[crewKey]?.name;
-  const moveName = nameOverride || ultimate?.name || cs?.moveName || crewMove || actionCutsceneLabel(k, ultimate);
+  const crewMove = cs?.kind ? powerName(cs.kind, cs.zone) : CREW_POWER[crewKey]?.name;
+  const moveName = nameOverride || ultimate?.name || cs?.moveName || crewMove || actionCutsceneLabel(k, ultimate, cs?.zone || g.zone);
   if (!moveName) return false;
   cut.innerHTML = `<strong class="cutscene-title"><small>${esc(actorName)}</small>${esc(moveName)}</strong>${lineOverride ? `<span class="cutscene-line">${esc(lineOverride)}</span>` : ''}`;
   if (ultimate && g.battle) {   // BATTLE-FX: dark vignette · speed lines · hit flash · shaking picture · big name · charge-and-boom sound
@@ -3221,8 +3273,10 @@ function playActionCutscene(k, ultimate = null, imageOverride = null, nameOverri
     playUltimate('boss');
   }
   // FB6: these two kinds of card say the move's name too (a boss with its own moves says it from its skill notice, so those are left alone)
-  const cardVoice = ultimate ? !ultimate.skill && BOSS_ULTIMATE_VOICE[ultimate.name] : !imageOverride && crewKey === 'guide' && cs && ESCORT_MOVE_VOICE;
+  // VO8: a teammate's card says its move too, and three of Yama's own cards (imageOverride = a story picture or a lamp helper, which have their own lines)
+  const cardVoice = ultimate ? !ultimate.skill && BOSS_ULTIMATE_VOICE[ultimate.name] : !imageOverride && cs && (crewKey === 'guide' ? ESCORT_MOVE_VOICE : crewMoveVoiceId(cs.kind, cs.zone));
   if (cardVoice) playSkillVoice(cardVoice, getLang());
+  else if (!ultimate && !imageOverride && YAMA_CARD_VOICE.includes(k)) playYamaVoice(k, getLang());
   const img = battleCutscenes.image(src) || (!g.battle ? document.createElement('img') : null);
   if (img) { if (!img.src) img.src = revisedImageUrl(src); img.onerror = () => img.remove(); img.alt = 'ภาพคั่นท่าพิเศษ — แตะเพื่อข้าม'; cut.prepend(img); }
   else { cut.dataset.imageState = 'unavailable'; void battleCutscenes.warm([src]); }
@@ -3257,6 +3311,7 @@ function openTrial(initialError = '', archivedFile = null) {
   const s = archivedFile || g.queue[0];
   if (!s || !g.caseReady(s)) return;
   warmYamaVoice('verdict', getLang());   // VO1
+  warmYamaVoice('trial', getLang());   // VO8: Magic Mirror / "Confess!"
   if(needsFirstDestination(g)){
     const cauldron=STATIONS.find(d=>d.k==='krata'),building=g.stations.find(st=>st.def.k==='krata');
     modal(`<h2>เตรียมกระทะทองแดงก่อนสอบสวน</h2><p>เดินขึ้นไปที่จุดสร้างกระทะทองแดงด้านบน แล้วกดสร้าง เพื่อให้มีสถานที่ลงทัณฑ์รองรับคำตัดสินแรก${building?.build?' · ช่างกำลังก่อสร้าง รอจนเสร็จก่อนพิจารณาคดี':''}</p><button class="gold" data-walk-cauldron>เดินไปจุดสร้างกระทะทองแดง</button><button data-close>กลับแผนที่</button>`,d=>{
@@ -3281,6 +3336,34 @@ function openTrial(initialError = '', archivedFile = null) {
       <button class="gold" data-trait-lesson-next>${esc(step.next)}</button></div></div>`;
   };
   const blockText = block => block ? block.text || t('trial.' + block.key) + (block.station ? block.station : '') : '';
+  // FB8-T2 (EV4): what was just said at the desk plays as the big talk scene over the courtroom, then the same page is back. The record keeps the text.
+  let testimony = null, testimonyDue = false;
+  const testimonyEsc = e => { e.preventDefault(); testimonyEnd(); };     // Esc skips the talk, not the hearing
+  const testimonyEnd = () => {
+    if (!testimony) return;
+    dlg.removeEventListener('cancel', testimonyEsc);
+    testimony.view?.drop(); testimony.wrap.remove(); testimony = null;
+    dlg.classList.remove('story-talk', 'trial-talking');
+    dlg.querySelector('.trial-hud')?.removeAttribute('inert');
+  };
+  const testimonyPlay = (from, lead = '') => {
+    testimonyDue = false;
+    if (trialClosed || !dlg.open || typeof testimonyScene !== 'function') return;
+    const lines = testimonyScene((s.said || []).slice(from), s, { lead, ...talkContext({ soul:trialSoulImage(s) }) });
+    if (!lines) return;
+    testimonyEnd();
+    const wrap = document.createElement('div'); wrap.className = 'trial-talk';
+    dlg.classList.add('story-talk', 'trial-talking'); dlg.append(wrap);
+    dlg.querySelector('.trial-hud')?.setAttribute('inert', '');
+    testimony = { wrap, view:null };
+    dlg.addEventListener('cancel', testimonyEsc);
+    testimony.view = renderStoryTalk(wrap, lines, { onEnd:testimonyEnd, onSkip:testimonyEnd, scene:{ sceneId:'testimony', soulArt:trialSoulImage(s) } });
+  };
+  const testimonyNext = (from, lead) => queueMicrotask(() => testimonyPlay(from, lead));   // once this press has finished repainting
+  const testimonyLater = (ms, from) => {   // after the effect on the spirit has been seen
+    testimonyDue = true;
+    reactionTimers.push(setTimeout(() => testimonyPlay(from), ms));
+  };
 
   const paint = () => {
     // เปลี่ยนแท็บแล้ววาดเนื้อหาห้องสอบสวนใหม่ แต่บนมือถืออย่ากระโดดกลับไปหัวกล่อง
@@ -3288,23 +3371,21 @@ function openTrial(initialError = '', archivedFile = null) {
     const dossierScroll = dlg.querySelector('.hud-right')?.scrollTop || 0;
     const known   = s.deeds.filter(d => d.known && d.visible !== false);
     const claimed = meritsOnDossier(s);
-    const dests   = g.trialDestinations();       // 29C: ไม่รวมหอทะเบียนกรรม (ส่งไปแล้วไม่มีอะไรเกิด)
+    const dests   = g.trialChoices(s);           // 29C: ไม่รวมหอทะเบียนกรรม (ส่งไปแล้วไม่มีอะไรเกิด) · FB8 EV5: + the unbuilt gate for a story soul of heaven
+    const openGate = dests.some(x => x.openGate);
     const idle    = g.freeCrew();
     const answer  = g.trialAnswer(s);
     const selectedSt = dests.find(x => x.def.k === pick.st);
     const keeper = selectedSt?.slots.length ? g.crewOf(selectedSt.crewK) : null;
     const available = keeper ? [keeper] : idle;
-    if (pick.st && !dests.some(x => x.def.k === pick.st && g.stFree(x) > 0)) pick.st = null;
+    if (pick.st && !dests.some(x => x.def.k === pick.st && (x.openGate || g.stFree(x) > 0))) pick.st = null;
     if (pick.cr && !available.some(c => c.k === pick.cr)) pick.cr = null;
-    const stDef  = pick.st && STATIONS.find(d => d.k === pick.st);
-    const heaven = !!(stDef && stDef.heaven);
-    const blocked = pick.st && pick.cr ? g.assignBlock(s.id, pick.st, pick.cr, !!s.storyHearing) : null;   // FB3-EV1: Sita's hearing is this same room
-    const ready  = !!(pick.st && pick.cr && (heaven || pick.inten) && !blocked);
+    const warrant = g.trialWarrant(s, pick);
+    const stDef  = warrant.station;
+    const { heaven, blocked, ready, viaOpenGate } = warrant;
     // ปุ่มออกหมายกด disabled แล้วเงียบ ไม่มีทางรู้ว่าขาดอะไร (ข้อ B คุณเป้ 24 ก.ย. 2569)
     // — ต้องมีข้อความบนจอเสมอ ไม่ใช่แค่ title ที่ disabled button ไม่โชว์บนจอสัมผัส
-    const missingParts = ready ? [] : [
-      !pick.st && t('trial.where'), !pick.cr && t('trial.who'), !(heaven || pick.inten) && t('trial.force'),
-    ].filter(Boolean);
+    const missingParts = warrant.missing.map(k => t(`trial.${k}`));
 
     // ---- แถบสถานะบนสุด ----
     const ot = g.orderTier(), kt = g.karmaTier();
@@ -3350,14 +3431,14 @@ function openTrial(initialError = '', archivedFile = null) {
         ${orbImg(powerImg[p.k], p.name)}<b>${esc(p.name)}</b><i>${noIssue ? esc(noIssue) : badge}</i></button>`;
     }).join('');
     const destinationChoices = (dests.length ? dests.map(x => {
-      const block = x.slots.length ? g.assignBlock(s.id, x.def.k, x.crewK, !!s.storyHearing)
+      const block = x.openGate ? null : x.slots.length ? g.assignBlock(s.id, x.def.k, x.crewK, !!s.storyHearing)
         : g.stFree(x) <= 0 ? { key:'stationFull' } : null;
       const busy = !!block, bg = stBg(x.def.k), why = blockText(block);
       const revealed = x.def.k === answer?.station?.k;
       const karma=x.def.tags.length?x.def.tags.map(k=>SINS[k]?.name||k).join(' / '):'ไม่ใช้ลงทัณฑ์';
       return `<button class="orb-choice${revealed ? ' is-revealed' : ''}" data-k="${x.def.k}" data-pickkey="st" ${busy ? 'disabled' : ''}
-        ${x.def.k === pick.st ? 'aria-pressed="true"' : ''} title="${esc(x.def.name + ' · ' + karma + (revealed ? ' · ' + t('trial.revealedWhere') : '') + (why ? ' · ' + why : ''))}">
-        ${orbImg(bg, x.def.name)}<b>${esc(x.def.name)}</b><small class="station-karma">${esc(karma)}</small>${revealed ? '<span class="reveal-mark" aria-hidden="true">✓</span>' : why ? `<small>${esc(why)}</small>` : ''}</button>`;
+        ${x.def.k === pick.st ? 'aria-pressed="true"' : ''} title="${esc(x.def.name + ' · ' + (x.openGate ? t('trial.openGate') : karma) + (revealed ? ' · ' + t('trial.revealedWhere') : '') + (why ? ' · ' + why : ''))}">
+        ${orbImg(bg, x.def.name)}<b>${esc(x.def.name)}</b><small class="station-karma">${esc(x.openGate ? t('trial.openGateShort') : karma)}</small>${revealed ? '<span class="reveal-mark" aria-hidden="true">✓</span>' : why ? `<small>${esc(why)}</small>` : ''}</button>`;
     }).join('') : `<span class="idle trial-empty-hint">${esc(t('trial.noDestinations'))}</span>`) + (answer?.station && !dests.some(x => x.def.k === answer.station.k && !x.build)
       ? `<span class="idle trial-empty-hint trial-revealed-destination">✓ ${esc(t('trial.revealedWhere'))}: ${esc(answer.station.name)}</span>` : '');
     const candidates=g.crew.filter(c=>!c.reader);
@@ -3379,9 +3460,10 @@ function openTrial(initialError = '', archivedFile = null) {
     // ไอคอนวงกลม 5 สีจาก img/raw/icon.jpeg (ข้อ B.4 คุณเป้ 24 ก.ย. 2569) — ตัดเฉพาะวงกลมด้วย
     // scripts อ่านที่ AGAPAE Agent/Output/Toby/ ไม่มีตัวหนังสือฝังในรูป ใช้ป้ายชื่อ HTML เดิม (<b>) ต่อท้าย
     const forceIcon = i => `img/icon-force-${i}.webp`;
-    const forceChoices = answer?.intensity === 0
-      ? `<button class="orb-choice is-revealed" disabled title="${esc(t('trial.noPunishment'))}"><span class="force-none">🕊️</span><b>${esc(t('trial.noPunishment'))}</b><span class="reveal-mark" aria-hidden="true">✓</span></button>`
-      : heaven ? '' : [1, 2, 3, 4, 5].map(i => {
+    // FB8 EV5: the mirror's "no punishment" is a mark beside the levels, never the only (dead) choice
+    const forceMark = answer?.intensity === 0 && !heaven
+      ? `<span class="force-answer"><span aria-hidden="true">✓ 🕊️</span> ${esc(t('trial.mirrorNoPunishment'))}</span>` : '';
+    const forceChoices = forceMark + (heaven ? [] : [1, 2, 3, 4, 5]).map(i => {
       const revealed = i === answer?.intensity;
       return `<button class="orb-choice${revealed ? ' is-revealed' : ''}" data-v="${i}" data-pickkey="inten" ${i === pick.inten ? 'aria-pressed="true"' : ''}
         title="ระดับ ${i} ${esc(INTENSITY[i])}${revealed ? ' · ' + esc(t('trial.revealedForce')) : ''}">${orbImg(forceIcon(i), INTENSITY[i])}<b>${esc(INTENSITY[i])}</b><small style="color:${punishmentLevel(i).color}">${punishmentTimeLabel(i)}</small>${revealed ? '<span class="reveal-mark" aria-hidden="true">✓</span>' : ''}</button>`;
@@ -3390,25 +3472,25 @@ function openTrial(initialError = '', archivedFile = null) {
     const selected = [
       stDef && `<span class="command-selected selected-place">${orbImg(stBg(stDef.k))}<b>${esc(stDef.name)}</b></span>`,
       crewNow && `<span class="command-selected selected-crew">${orbImg(artUrl(crewNow.self ? 'hero-yama-profile' : `crew-${crewNow.k}-profile`))}<b>${esc(crewNow.name)}</b></span>`,
-      (pick.inten || heaven || answer?.intensity === 0) && `<span class="command-selected selected-force${answer?.intensity === 0 ? ' is-revealed' : ''}">${heaven || answer?.intensity === 0 ? '<strong>🕊️</strong>' : orbImg(forceIcon(pick.inten), INTENSITY[pick.inten])}<b>${answer?.intensity === 0 ? esc(t('trial.noPunishment')) : heaven ? 'อัตโนมัติ' : INTENSITY[pick.inten]}</b></span>`
+      (pick.inten || heaven) && `<span class="command-selected selected-force">${heaven ? '<strong>🕊️</strong>' : orbImg(forceIcon(pick.inten), INTENSITY[pick.inten])}<b>${heaven ? 'อัตโนมัติ' : INTENSITY[pick.inten]}</b></span>`
     ].filter(Boolean).join('');
     // สถานีที่ผู้คุมประจำส่งไม่ได้ตอนนี้ — บอกเหตุผลในบรรทัดสถานะ (จอแคบไม่มีที่พอสำหรับป้ายเล็กใต้ไอคอน)
     const stationNotes = dests.filter(x => x.slots.length && g.stFree(x) > 0).map(x => [x, g.assignBlock(s.id, x.def.k, x.crewK, !!s.storyHearing)])
       .filter(([, bk]) => bk).map(([x, bk]) => `${x.def.name}: ${blockText(bk)}`).join(' · ');
-    const missing = trialError || blockText(blocked) || [missingParts.length ? `${t('trial.missing')} ${missingParts.join(' · ')}` : '', stationNotes].filter(Boolean).join(' · ');
+    const missing = trialError || blockText(blocked) || [openGate && !viaOpenGate ? t('trial.openGate') : '', missingParts.length ? `${t('trial.missing')} ${missingParts.join(' · ')}` : '', stationNotes].filter(Boolean).join(' · ');
     const courtGroups = [
       {id:'power',label:'พลัง / Power',choices:powerChoices,disabled:!!s.storyHearing,note:s.storyHearing ? STORY_HEARING_LOCKED_NOTE : ''},   // FB3-EV1: no mirror / roar / hypnosis on Sita - FB3-T5 (owner): the command STAYS in the row, greyed out and not pressable
       {id:'where',label:'ที่ไหน / Where',choices:destinationChoices,selected:pick.st},
-      {id:'keeper',label:'ใครคุม / Keeper',choices:crewChoices,selected:pick.cr},
+      {id:'keeper',label:'ใครคุม / Keeper',choices:crewChoices,selected:pick.cr,disabled:viaOpenGate},
       {id:'force',label:'ระดับทัณฑ์ / Intensity',choices:forceChoices,selected:pick.inten||heaven,disabled:heaven},
     ];
     // L2: what is chosen under Where / Keeper / Intensity shows as a thumbnail + name to the right of that command until it changes or the warrant goes out
-    const forceNow = heaven || answer?.intensity === 0 ? null : pick.inten;
+    const forceNow = heaven ? null : pick.inten;
     const pickedChip = {
       where: stDef ? `<img src="${esc(stBg(stDef.k))}" alt=""><b>${esc(stDef.name)}</b>` : '',
-      keeper: crewNow ? `<img src="${esc(artUrl(crewNow.self ? 'hero-yama-profile' : `crew-${crewNow.k}-profile`) || artUrl(crewNow.self ? 'hero-yama' : `crew-${crewNow.k}`))}" alt=""><b>${esc(crewNow.name)}</b>` : '',
+      keeper: viaOpenGate ? `<b>${esc(t('trial.noKeeper'))}</b>` : crewNow ? `<img src="${esc(artUrl(crewNow.self ? 'hero-yama-profile' : `crew-${crewNow.k}-profile`) || artUrl(crewNow.self ? 'hero-yama' : `crew-${crewNow.k}`))}" alt=""><b>${esc(crewNow.name)}</b>` : '',
       force: forceNow ? `<img src="${esc(forceIcon(forceNow))}" alt=""><b>${esc(INTENSITY[forceNow])}</b>`
-        : (heaven || answer?.intensity === 0) ? `<strong aria-hidden="true">🕊️</strong><b>${esc(t('trial.noPunishment'))}</b>` : '',
+        : heaven ? `<strong aria-hidden="true">🕊️</strong><b>${esc(t('trial.noPunishment'))}</b>` : '',
     };
     const trialWheel = `<section class="comment8-menu" aria-label="คำสั่งออกหมาย">
       <div class="comment8-commands">${courtGroups.map((v,i)=>`<button type="button" class="court-command ${v.selected?'has-selection':''}" data-court-panel="${v.id}" style="--command-index:${i}" aria-expanded="${courtPanel===v.id}" ${v.disabled?'disabled':''}${v.note?` title="${esc(v.note)}"`:''}><span>${esc(v.label.split(' / ')[getLang()==='en'?1:0])}</span>${pickedChip[v.id]?`<span class="court-picked" data-picked="${v.id}">${pickedChip[v.id]}</span>`:''}</button>`).join('')}
@@ -3482,7 +3564,7 @@ function openTrial(initialError = '', archivedFile = null) {
       </div>
 
       <div class="hud-bottom">
-        ${s.storyHearing ? niraAdviceOrbHtml(s) : kanOrbHtml(g, s, artUrl('crew-kan-profile'), kanClueResult)}${kinAssistHtml(s)}
+        ${s.storyHearing ? niraAdviceOrbHtml(s) : kanOrbHtml(g, s, artUrl('crew-kan-profile'), kanClueResult, getLang())}${kinAssistHtml(s)}
         <div class="port you">
           <img src="${artUrl('hero-yama-profile') || artUrl('hero-yama')}" alt=""
                onerror="this.onerror=null;this.src='${artUrl('hero-yama')}'">
@@ -3522,6 +3604,9 @@ function openTrial(initialError = '', archivedFile = null) {
 
     bindCommandPress(dlg.querySelector('.trial-comment8'));
     trialCameraAttach();
+    mountCourtLight(dlg.querySelector('.trial-comment8'), s, { rectOf:camera.rectOf, spriteRect:spriteRectSync, warm:warmSpriteBox,
+      talk:() => talkStage('court'), held:() => testimonyDue || fearBusy });   // BL2: ?courtlight=0 = off
+    if (testimony) { dlg.append(testimony.wrap); dlg.querySelector('.trial-hud')?.setAttribute('inert', ''); testimony.view?.restage?.(); }   // a repaint under the talk scene keeps it
     // ---- ผูกปุ่ม ----
     dlg.querySelectorAll('[data-court-panel]').forEach(button=>button.onclick=()=>{courtPanel=courtPanel===button.dataset.courtPanel?null:button.dataset.courtPanel;camera.cue('idle');paint();});   // M1: picking a menu goes back to the wide shot
     dlg.querySelectorAll('.court-options').forEach(pane=>pane.querySelectorAll('.orb-choice').forEach((button,i)=>button.style.setProperty('--choice-index',i)));
@@ -3534,11 +3619,11 @@ function openTrial(initialError = '', archivedFile = null) {
     });
     dlg.querySelector('[data-trial-pause]').onclick = () => openPause(true);
     dlg.querySelector('[data-cmd="ask"]').onclick = () => dlg.querySelector('[data-line]:not(:disabled)')?.focus();
-    bindKanClue(dlg,g,s,clue=>{kanClueResult=clue.text;sfx('crack');g.save();paint();refresh();if(g.zone==='cyberhell'&&g.guardActive?.())playWatsonTrialScan();});   // E7-4 (b): WATSON-03 scans while the evidence (Kan's clue) is checked
+    bindKanClue(dlg,g,s,clue=>{kanClueResult=clue.text;sfx('crack');g.save();paint();refresh();testimonyLater(g.zone==='cyberhell'&&g.guardActive?.()?1600:0,(s.said||[]).length-1);if(g.zone==='cyberhell'&&g.guardActive?.())playWatsonTrialScan();});   // E7-4 (b): WATSON-03 scans while the evidence (Kan's clue) is checked
     dlg.querySelector('[data-nira-advice]')?.addEventListener('click', () => {   // FB3-EV1: Rae R1 A3 - Nira advises holding the case (the line joins the record, the hold button gets the "Nira advises" tag)
-      if (s.niraAdvised) return; s.niraAdvised = true; s.said.push({ kind:'hint', text:getLang() === 'en' ? SITA.hearing.nira.sayEn : SITA.hearing.nira.say }); sfx('crack'); g.save(); paint();
+      if (s.niraAdvised) return; s.niraAdvised = true; s.said.push({ kind:'hint', text:getLang() === 'en' ? SITA.hearing.nira.sayEn : SITA.hearing.nira.say }); sfx('crack'); g.save(); paint(); testimonyPlay(s.said.length - 1);
     });
-    dlg.querySelector('[data-kin-assist]')?.addEventListener('click',()=>{if(g.kinAssist(s)){sfx('crack');paint();refresh();}});   // Z2-EVENTS: the relative tells the truth himself
+    dlg.querySelector('[data-kin-assist]')?.addEventListener('click',()=>{const from=s.said?.length||0;if(g.kinAssist(s)){sfx('crack');paint();refresh();testimonyPlay(from);}});   // Z2-EVENTS: the relative tells the truth himself
     dlg.querySelector('#t-guide').onclick = () => {
       const caseGuide = keeperCaseGuideHtml(g, s, pick.st, shownCrew, c =>
         c.self ? artUrl('hero-yama-profile') || artUrl('hero-yama') : crewArt(c, '-profile'));
@@ -3555,7 +3640,8 @@ function openTrial(initialError = '', archivedFile = null) {
       paint();
     });
     dlg.querySelectorAll('[data-line]').forEach(el => el.onclick = () => {
-      if (fearBusy) return;
+      if (fearBusy || testimonyDue) return;
+      const from = s.said?.length || 0, lead = s.lines[+el.dataset.line] ? soulTestimonyLine(s, s.lines[+el.dataset.line]) : '';
       const hit = s.lines[+el.dataset.line]?.kind !== 'solid';   // the ✓ lines: deny / boast / plea — a "solid" line is the wrong one to press
       reaction=pressReaction(g,s,s.lines[+el.dataset.line])||'fear';
       const nextSoulPose = soulPoseForPress(g, s, s.lines[+el.dataset.line], baseSoulSrc);
@@ -3563,11 +3649,13 @@ function openTrial(initialError = '', archivedFile = null) {
       const revealed = !!r?.some(x => x.kind === 'truth' || x.kind === 'confess');
       if (r) sfx(revealed ? 'crack' : 'deny');
       if (!r) return;
-      if (s.storyHearing) { paint(); refresh(); return; }   // FB3-EV1: nothing said to Sita moves the camera or frightens her (she is no liar)
-      if (!hit) { paint(); refresh(); return; }   // a wrong press never moves the camera
+      if (s.storyHearing) { testimonyNext(from, lead); paint(); refresh(); return; }   // FB3-EV1: nothing said to Sita moves the camera or frightens her (she is no liar)
+      const weeps = !hit && !!nextSoulPose;   // TA4: only the calm elder has a drawing for a "solid" line - he gets the same beat as a correct press
+      if (!hit && !weeps) testimonyNext(from, lead);
+      if (!hit) { if (weeps) reaction = 'relief'; else { paint(); refresh(); return; } }   // a wrong press never moves the camera (the calm elder's grief lines are the one exception)
       // P2: a correct press = camera closes in on the SPIRIT (Yama steps out of frame), the spirit panics, then the confession appears and the camera relaxes
       fearBusy = true; fearUntil = Date.now() + FEAR_BEAT_MS + FEAR_AFTER_MS; powerPoseUntil = 0;
-      activeSoulPose = revealed ? nextSoulPose : null;
+      activeSoulPose = revealed || weeps ? nextSoulPose : null;
       const soulFig = dlg.querySelector('.fig.foe');
       soulFig?.classList.toggle('has-soul-pose', !!activeSoulPose);
       if (activeSoulPose && soulFig) soulFig.querySelector('img').src = revisedImageUrl(activeSoulPose);
@@ -3582,7 +3670,8 @@ function openTrial(initialError = '', archivedFile = null) {
         soulFig?.classList.remove('has-soul-pose');
         if (soulFig) soulFig.querySelector('img').src = baseSoulSrc;
         dlg.querySelector('.trial-comment8')?.classList.remove('is-fear-zoom'); dlg.querySelector('.fig.foe')?.classList.remove('is-frightened','is-relieved');
-        if (backTo > 40) dlg.scrollTo({ top:backTo, behavior:'smooth' }); }, FEAR_BEAT_MS + FEAR_AFTER_MS));
+        if (backTo > 40) dlg.scrollTo({ top:backTo, behavior:'smooth' });
+        testimonyPlay(from, lead); }, FEAR_BEAT_MS + FEAR_AFTER_MS));
     });
     // M2: a repaint replaces the stage — keep an effect that is still playing (interrogation hypnosis / mirror) on the new one
     if (!fxIdle()) attachBattleFx(dlg.querySelector('.hud-stage'));
@@ -3603,9 +3692,10 @@ function openTrial(initialError = '', archivedFile = null) {
       } catch (e) { /* effect only */ }
     };
     dlg.querySelectorAll('[data-pw]').forEach(el => el.onclick = () => {
-      const k = el.dataset.pw;
+      const k = el.dataset.pw, from = s.said?.length || 0;
+      if (testimonyDue) return;
       if (!g.usePower(k, s)) return;
-      if (k === 'mirror' || k === 'hypno') {   // the spirit is shown what it hid: "scared" drawing from the cutscene until a beat after the effect
+      if (powerScares(s, k)) {   // the spirit is shown what it hid: "scared" drawing from the cutscene until a beat after the effect
         const pose = soulPoseForScare(s, baseSoulSrc);
         if (pose) {
           powerPose = pose; powerPoseUntil = Date.now() + ACTION_CUT_MS + POWER_POSE_AFTER_MS;
@@ -3618,6 +3708,7 @@ function openTrial(initialError = '', archivedFile = null) {
       }
       powerSound(k); paint(); refresh(); playActionCutscene(k); trialFx(k);
       camera.cue('interrogate-reveal', { targets:'suspect', action:k });   // M1: hypnosis / mirror / roar = the big lean-in
+      testimonyLater(ACTION_CUT_MS + 700, from);
     });
 
     const sk = dlg.querySelector('#t-skip');
@@ -3632,7 +3723,7 @@ function openTrial(initialError = '', archivedFile = null) {
     const go = dlg.querySelector('#t-go');
     if (go) go.onclick = () => {
       const st = pick.st, cr = pick.cr, inten = pick.inten;
-      const reason = g.assignBlock(s.id, st, cr, !!s.storyHearing);
+      const reason = g.trialWarrant(s, pick).viaOpenGate ? g.hearingBlock(s.id, !!s.storyHearing) : g.assignBlock(s.id, st, cr, !!s.storyHearing);
       if (reason) { trialError = blockText(reason); paint(); return; }
       if (s.storyHearing) {   // FB3-EV1: the writ is "pressed" in the ordinary room but never carried out - Sita's case closes (sentence = any station, free = the gate of heaven) and Hanuman comes down
         const heavenGate = !!STATIONS.find(d => d.k === st)?.heaven, k = heavenGate ? 'free' : 'punish';
@@ -3650,6 +3741,8 @@ function openTrial(initialError = '', archivedFile = null) {
 
   paint();
   openDlg('hudwrap town-interior');
+  // FB8-T3 T2c: a known spirit's opening words are told in the talk scene too - once per spirit, before anything has been pressed or used on it
+  if (s.case && !s.openingHeard && s.said?.length && s.said.every(r => r.kind === 'deny' || r.kind === 'kin')) { s.openingHeard = true; testimonyNext(0); }
   // ข้อ A คุณเป้ 24 ก.ย. 2569 — ตวาดข่มขู่โชว์เวลานับถอยหลังบนปุ่ม ต้องรีเฟรชเองเป็นระยะ
   // (paint() ปกติวาดใหม่แค่ตอนมีการกดปุ่ม ไม่ใช่ทุกวินาที) — อัปเดตแค่ปุ่มเดียวตรง ๆ ไม่เรียก paint() เต็ม
   // ทุกวินาที เพราะจะรื้อ DOM ทั้งกล่องทิ้งโดยไม่จำเป็น (เจอปัญหาอิลิเมนต์อื่นเด้งหาย/โฟกัสหลุดตอนทดสอบจริง)
@@ -3672,7 +3765,7 @@ function openTrial(initialError = '', archivedFile = null) {
     if (badge) badge.textContent = ok ? '✓' : fmtCountdown(g.powerOf('roar').readyAt);
     b.title = ok ? 'ตวาดข่มขู่ — พร้อมใช้ — ไม่ต้องใช้ item' : `ตวาดข่มขู่ — รออีก ${fmtCountdown(g.powerOf('roar').readyAt)}`;
   }, 1000);
-  onDlgClose(() => { trialClosed=true;reactionTimers.forEach(clearTimeout);clearInterval(roarTick); camera.detach(); bgm('bgm-zone'); refresh(); });
+  onDlgClose(() => { trialClosed=true;if(testimony){dlg.removeEventListener('cancel',testimonyEsc);testimony.view?.drop();testimony.wrap.remove();testimony=null;}reactionTimers.forEach(clearTimeout);clearInterval(roarTick); camera.detach(); bgm('bgm-zone'); refresh(); });
 }
 
 /** M1: bind the camera to the interrogation scene. The world is the whole .trial-comment8 (behind the panels); the two figures live in a
@@ -3703,7 +3796,8 @@ function trialCameraAttach() {
 function doVerdict(soul, stK, crK, inten, images) {
   const firstNewStory = g.storyQueue.length;
   const heaven = !!STATIONS.find(d => d.k === stK)?.heaven;
-  if (!g.assign(soul.id, stK, crK, heaven ? 1 : inten)) return false;
+  const openGate = heaven && g.canSendToHeavenUnbuilt(soul);
+  if (!(openGate ? g.sendToHeavenUnbuilt(soul.id) : g.assign(soul.id, stK, crK, heaven ? 1 : inten))) return false;
   sfx(heaven ? 'heaven' : 'stamp');
   pick = { st: null, cr: null, inten: null };
   const kind = verdictKind(heaven ? 'sawan' : stK);
@@ -3796,20 +3890,35 @@ function openQuests(id = null,{owner=null,notice='',celebrate=false}={}){
   const fb=q.feather?featherText().buttons:null,featherGive=!!q.feather&&s.step===1&&!s.done,
     featherNeed=featherGive?`<p class="quest-need" role="status">${Object.entries(FEATHER_NEED).map(([k,n])=>esc(featherText().have(k,Math.min(n,g.inventory?.[k]||0),n))).join(' · ')}</p>`:'';
   const nextLabel=q.feather?(s.step===0?fb.take:featherGive?fb.give:fightQuest?(retryFight?QUEST_FIGHT_SYSTEM_TEXT.retry:fb.place):fb.talk):(s.step===0?'รับภารกิจ':fightQuest?(retryFight?QUEST_FIGHT_SYSTEM_TEXT.retry:'เผชิญหน้า'):'คุย · ดำเนินภารกิจ');
+  const renderedStep=s.step,questAct=d=>{
+      const advanceOnce=createQuestAction(g,id,renderedStep);
+      return c=>{if(renderedStep===0&&!ownerConversation||questState(g,id).step!==renderedStep)return;const accepting=renderedStep===0;
+        const buttons=[...d.querySelectorAll('[data-quest-next],[data-quest-choice]')],disabled=buttons.map(b=>b.disabled);buttons.forEach(b=>b.disabled=true);
+        if(!advanceOnce(c)){buttons.forEach((b,i)=>b.disabled=disabled[i]);return;}
+        const line=crossZoneTalk(g,p.npc);if(line)g.log(`${p.name}: ${line}`);if(accepting)trackedQuestId=id;refresh();
+        // a quest fight started: show Rae's scene, then the battle (the result scene brings the player back here)
+        if(g.battle?.kind==='questFight'){if(retryNow)openBattle(afterQuestFight(id,owner));else openQuestFightScene(id,{owner});return;}
+        const closed=questState(g,id).done;
+        openQuests(id,{owner,notice:accepting?'รับภารกิจ “'+q.title+'” แล้ว':closed?'ปิดภารกิจ “'+q.title+'” แล้ว':'',celebrate:closed});
+      };
+  };
+  // FB8-T2 (EV6): talking to the owner of the quest is the talk scene - the same rows, the same buttons. The journal (opened from a list) stays a journal.
+  const rows=(lines||[]).map(plainQuest);
+  if(ownerConversation&&!blocked&&!waiting&&typeof talkWindow==='function'&&hasSpeech(parseScript(rows.join('\n')))){
+    const act=questAct(dlg),open=!s.done&&!handoffNeed&&g.zone===p.zone&&questNear(g,q);
+    const walk=!s.done&&!handoffNeed&&!questNear(g,q)?[{label:'เดินไปจุดนัด',gold:true,attr:'data-walk-quest',act:()=>{dlg.close();g.walkTo(p.x,p.y);}}]:[];   // the old window's "walk there" button
+    const actions=[...walk,...(!open?[]:choices?q.choices.map((c,i)=>({label:c,gold:true,attr:`data-quest-choice="${i}"`,disabled:q.id==='sqMerchant'&&i===1&&g.coin<60,act:()=>act(i)}))
+        :[{label:nextLabel,gold:true,attr:'data-quest-next',disabled:featherGive&&!featherHas(g),act:()=>act(null)}]),
+      {label:'รายการภารกิจ',attr:'data-quest-list',act:()=>openHelp('quests')},{label:'ปิด',attr:'data-close',act:()=>dlg.close()}];
+    talkWindow(rows,{title:q.title,actions,cls:'quest-journal',soul:typeof questSoul==='function'?questSoul(q.id):'',extraHtml:`${notice?`<p class="quest-accepted" role="status">${esc(notice)}</p>`:''}${featherNeed}${
+      s.done?`<p>✓ ปิดภารกิจแล้ว · รางวัลรับไปแล้วครั้งเดียว</p>${questReceiptHtml(s.reward,celebrate)}`:handoffNeed?`<p class="quest-handoff-need" role="status">${esc(handoffNeed.text)}</p>`:''}`});
+    return;
+  }
   modal(`<h2>${esc(q.title)}</h2>${notice?`<p class="quest-accepted" role="status">${esc(notice)}</p>`:''}<p>${esc(p.name)} · ${esc(zoneName(p.zone))}</p><img src="${esc(art)}" alt="${esc(p.name)}" style="max-height:160px;max-width:160px;object-fit:contain"><div>${(lines||[]).map(l=>`<p>${esc(plainQuest(l))}</p>`).join('')}</div>${featherNeed}${blocked?'<p>ไว้หลังเรื่องนี้จบ</p>':waiting?'<p>รอตัดสินสำนวนที่เรียกไว้แล้ว · กลับไปที่ห้องพิพากษา</p>':s.done?`<p>✓ ปิดภารกิจแล้ว · รางวัลรับไปแล้วครั้งเดียว</p>${questReceiptHtml(s.reward,celebrate)}`:handoffNeed?`<p class="quest-handoff-need" role="status">${esc(handoffNeed.text)}</p>`:g.zone!==p.zone?`<p>ไปทางเรือสู่${esc(zoneName(p.zone))} แล้วกลับมาเปิดภารกิจนี้</p>`:!questNear(g,q)?'<button data-walk-quest>เดินไปจุดนัด</button>':acceptanceNeedsTalk?`<button type="button" data-quest-talk>คุยกับ${esc(p.name)}เพื่อรับภารกิจ</button>`:choices?q.choices.map((c,i)=>`<button data-quest-choice="${i}" ${q.id==='sqMerchant'&&i===1&&g.coin<60?'disabled':''}>${esc(c)}</button>`).join(''):`<button data-quest-next ${featherGive&&!featherHas(g)?'disabled':''}>${esc(nextLabel)}</button>`}<div class="row"><button data-quest-list>รายการภารกิจ</button><button data-close>ปิด</button></div>`,d=>{
     d.querySelector('[data-quest-list]').onclick=()=>openHelp('quests');
     d.querySelector('[data-quest-talk]')?.addEventListener('click',()=>{if(questNear(g,q))openOwnerQuests(p.npc);});
     d.querySelector('[data-walk-quest]')?.addEventListener('click',()=>{d.close();g.walkTo(p.x,p.y);});
-    const renderedStep=s.step,advanceOnce=createQuestAction(g,id,renderedStep);
-    const act=c=>{if(renderedStep===0&&!ownerConversation||questState(g,id).step!==renderedStep)return;const accepting=renderedStep===0;
-      const buttons=[...d.querySelectorAll('[data-quest-next],[data-quest-choice]')],disabled=buttons.map(b=>b.disabled);buttons.forEach(b=>b.disabled=true);
-      if(!advanceOnce(c)){buttons.forEach((b,i)=>b.disabled=disabled[i]);return;}
-      const line=crossZoneTalk(g,p.npc);if(line)g.log(`${p.name}: ${line}`);if(accepting)trackedQuestId=id;refresh();
-      // a quest fight started: show Rae's scene, then the battle (the result scene brings the player back here)
-      if(g.battle?.kind==='questFight'){if(retryNow)openBattle(afterQuestFight(id,owner));else openQuestFightScene(id,{owner});return;}
-      const closed=questState(g,id).done;
-      openQuests(id,{owner,notice:accepting?'รับภารกิจ “'+q.title+'” แล้ว':closed?'ปิดภารกิจ “'+q.title+'” แล้ว':'',celebrate:closed});
-    };
+    const act=questAct(d);
     d.querySelector('[data-quest-next]')?.addEventListener('click',()=>act(null));
     d.querySelectorAll('[data-quest-choice]').forEach(b=>b.onclick=()=>act(Number(b.dataset.questChoice)));
   },'quest-journal');
@@ -3832,10 +3941,10 @@ function openQuestFightScene(id,{owner=null}={}){
   const def=QUEST_FIGHTS[id],b=g.battle;
   if(!def||b?.kind!=='questFight')return;
   const s=questState(g,id),lines=fightScene(id,s,'pre');
-  modal(`<h2>${esc(def.title)}</h2><div class="quest-fight-scene">${lines.map(l=>`<p>${esc(plainQuest(l))}</p>`).join('')}</div>${b.ownerJoined?'':`<p class="quest-fight-standby">${esc(QUEST_FIGHT_SYSTEM_TEXT.standby(def.ownerName))}</p>`}<div class="row"><button type="button" class="gold" data-quest-fight-go>⚔️ ${esc(QUEST_FIGHT_SYSTEM_TEXT.enter)}</button></div>`,d=>{
-    const block=e=>e.preventDefault();d.addEventListener('cancel',block);   // the fight is already open in g.battle: leave through the button only
-    d.querySelector('[data-quest-fight-go]').onclick=()=>{d.removeEventListener('cancel',block);if(g.battle?.kind==='questFight')openBattle(afterQuestFight(id,owner));};
-  },'quest-journal');
+  const block=e=>e.preventDefault();
+  talkWindow(lines.map(plainQuest),{title:def.title,cls:'quest-journal quest-fight-scene',soul:typeof questSoul==='function'?questSoul(id):'',extraHtml:b.ownerJoined?'':`<p class="quest-fight-standby">${esc(QUEST_FIGHT_SYSTEM_TEXT.standby(def.ownerName))}</p>`,
+    actions:[{label:`⚔️ ${QUEST_FIGHT_SYSTEM_TEXT.enter}`,gold:true,attr:'data-quest-fight-go',act:()=>{dlg.removeEventListener('cancel',block);if(g.battle?.kind==='questFight')openBattle(afterQuestFight(id,owner));}}]});
+  dlg.addEventListener('cancel',block);   // the fight is already open in g.battle: leave through the button only
 }
 /** openBattle() `after` for a quest fight: win/lose/flee text by Rae, then back to the quest dialogue */
 const afterQuestFight=(id,owner)=>(over,done)=>openQuestFightResult(id,done?.over==='win'?'win':'lose',owner);
@@ -3845,18 +3954,16 @@ function openQuestFightResult(id,outcome,owner=null){
   // PART-A: lost / fled → "สู้อีกครั้ง" (same choice, straight back into the fight) or "พักไว้ก่อน" (back to the map; the quest stays at step 3 and can be fought later from the quest window)
   // T5'/0: a lost fight now ends at the tea house (g.pendingRecovery) - no instant retry from the scene; the quest keeps its step and is fought again from the quest window
   const toTea=outcome!=='win'&&!!g.pendingRecovery;
-  const buttons=outcome==='win'?`<button type="button" class="gold" data-quest-fight-next>${esc(QUEST_FIGHT_SYSTEM_TEXT.back)}</button>`:`${toTea?'':`<button type="button" class="gold" data-quest-fight-retry>⚔️ ${esc(QUEST_FIGHT_SYSTEM_TEXT.retry)}</button>`}<button type="button" ${toTea?'class="gold" ':''}data-quest-fight-rest>${esc(QUEST_FIGHT_SYSTEM_TEXT.rest)}</button>`;
-  modal(`<h2>${esc(def.title)}</h2><div class="quest-fight-scene">${lines.map(l=>`<p>${esc(plainQuest(l))}</p>`).join('')}</div>${outcome==='win'?(def.unlockLog?`<p class="quest-accepted" role="status">${esc(def.unlockLog)}</p>`:''):`<p>${esc(toTea?(getLang()==='en'?QUEST_FIGHT_SYSTEM_TEXT.loseNoteTeaEn:QUEST_FIGHT_SYSTEM_TEXT.loseNoteTea):QUEST_FIGHT_SYSTEM_TEXT.loseNote)}</p>`}<div class="row">${buttons}</div>`,d=>{
-    if(outcome==='win')sfx('star');
-    if(toTea)dlg.addEventListener('close',()=>setTimeout(()=>{if(g.pendingRecovery&&!dlg.open)g.onChange();},0),{once:true});   // closed with the X: the tea-house wake-up still follows
-    d.querySelector('[data-quest-fight-next]')?.addEventListener('click',()=>openQuests(id,{owner}));
-    d.querySelector('[data-quest-fight-rest]')?.addEventListener('click',()=>{dlg.close();refresh();if(g.pendingRecovery)g.onChange();});
-    d.querySelector('[data-quest-fight-retry]')?.addEventListener('click',()=>{
-      const retry=createQuestAction(g,id,questFightStep(QUESTS.find(x=>x.id===id)));
-      if(retry(null)&&g.battle?.kind==='questFight'){refresh();openBattle(afterQuestFight(id,owner));}
-      else openQuests(id,{owner});
-    });
-  },'quest-journal');
+  const again=()=>{const retry=createQuestAction(g,id,questFightStep(QUESTS.find(x=>x.id===id)));
+    if(retry(null)&&g.battle?.kind==='questFight'){refresh();openBattle(afterQuestFight(id,owner));}
+    else openQuests(id,{owner});};
+  const actions=outcome==='win'?[{label:QUEST_FIGHT_SYSTEM_TEXT.back,gold:true,attr:'data-quest-fight-next',act:()=>openQuests(id,{owner})}]
+    :[...(toTea?[]:[{label:`⚔️ ${QUEST_FIGHT_SYSTEM_TEXT.retry}`,gold:true,attr:'data-quest-fight-retry',act:again}]),
+      {label:QUEST_FIGHT_SYSTEM_TEXT.rest,gold:toTea,attr:'data-quest-fight-rest',act:()=>{dlg.close();refresh();if(g.pendingRecovery)g.onChange();}}];
+  talkWindow(lines.map(plainQuest),{title:def.title,cls:'quest-journal quest-fight-scene',soul:typeof questSoul==='function'?questSoul(id):'',actions,
+    extraHtml:outcome==='win'?(def.unlockLog?`<p class="quest-accepted" role="status">${esc(def.unlockLog)}</p>`:''):`<p>${esc(toTea?(getLang()==='en'?QUEST_FIGHT_SYSTEM_TEXT.loseNoteTeaEn:QUEST_FIGHT_SYSTEM_TEXT.loseNoteTea):QUEST_FIGHT_SYSTEM_TEXT.loseNote)}</p>`});
+  if(outcome==='win')sfx('star');
+  if(toTea)dlg.addEventListener('close',()=>setTimeout(()=>{if(g.pendingRecovery&&!dlg.open)g.onChange();},0),{once:true});   // closed with Esc: the tea-house wake-up still follows
 }
 /** old saves that closed quests before the reward table existed: told once, after the fact (the reward was already added when the save loaded) */
 function openRetroQuestNotice(){
@@ -3924,19 +4031,16 @@ function openOrochiArchive() {
   const intro = NOTICES['z2-orochi-arrive'];
   const file = en ? intro.en : intro;
   const prompt = retry ? zoneEventText(OROCHI_TEXT.title) : zoneEventText(OROCHI_TEXT.text);
-  modal(`<h2>${esc(zoneEventText(OROCHI_TEXT.name))}</h2><p>${esc(prompt)}</p>
-    ${retry ? '' : `<p>${g.zone === 'asia' ? '' : esc(zoneEventText(OROCHI_TEXT.travel))}</p><p>${esc(file.text)}</p>`}
-    <div class="row"><button class="gold" data-file>${esc(retry ? zoneEventText(OROCHI_TEXT.retry) : file.button)}</button>
-    <button data-close>${en ? 'Not yet' : 'ไว้ก่อน'}</button></div>`, d => {
-    d.querySelector('[data-file]').onclick = () => {
-      if (retry) {
-        if (g.startZoneEvent('asiaOrochi')) openBattle(afterBreachBattle);
-      } else {
-        const soul = g.openOrochiFile();
-        if (soul) openTrial('', soul);
-      }
-    };
-  });
+  const open = () => {
+    if (retry) { if (g.startZoneEvent('asiaOrochi')) openBattle(afterBreachBattle); return; }
+    const soul = g.openOrochiFile();
+    if (soul) openTrial('', soul);
+  };
+  const rows = [...String(prompt).split('\n'), ...(retry ? [] : [...(g.zone === 'asia' ? [] : String(zoneEventText(OROCHI_TEXT.travel)).split('\n')), ...String(file.text).split('\n')])];
+  talkWindow(rows, { title:zoneEventText(OROCHI_TEXT.name), actions:[
+    { label:retry ? zoneEventText(OROCHI_TEXT.retry) : file.button, gold:true, attr:'data-file', act:open },
+    { label:en ? 'Not yet' : 'ไว้ก่อน', attr:'data-close', act:() => dlg.close() },
+  ] });
 }
 
 function openNiraOffice() {
@@ -3992,7 +4096,7 @@ function openNiraOffice() {
         ? `<span class="personnel-pill">${g.guardActive() ? 'พร้อมช่วยรบ' : 'พักฟื้น — ไม่ร่วมต่อสู้'}</span><small>นับรวมยามาและผู้เฝ้าประตู ${g.partyCap()} คน</small>`
         : `${price(GUARD.hire)}<button data-hire-guard class="personnel-pill gold" ${g.coin < GUARD.hire ? 'disabled' : ''} title="จ้างแล้วช่วยรบอัตโนมัติ">จ้าง</button>`;
       cardList.push({ rank: hireRank('guard'), html: `<article class="personnel-recruit-card">
-        ${identity(guardName(g.zone), crewArt(g.guard || { k: 'guard', homeZone: g.zone }, '-profile'), powerBadgeHtml('guard', { zone: g.zone, actor: g.guard }))}
+        ${identity(guardName(g.zone, getLang()), crewArt(g.guard || { k: 'guard', homeZone: g.zone }, '-profile'), powerBadgeHtml('guard', { zone: g.zone, actor: g.guard }))}
         <div class="personnel-recruit-details">
           ${hireTag('guard', !!g.guard)}
           ${detail(power?.jobIcon, guardTitle(g.zone) || 'ยามประจำโซน')}
@@ -4126,7 +4230,8 @@ function openChallenge(onReturn) {
   if (!CHALLENGE_TALK_NEEDS_GUIDE[zone] || g.bossGuideFollowing()) lines.push({ name, text:t(`challenge.${zone}.talk`) });
   lines.push({ name, text:t(`challenge.${zone}.invite`) });
   void showBattlePlace();
-  const say = openTalkScene({ who:name, npc:{ kind:'half', whole:true, url:storyFoeArt(`boss-frontier-${zone}`), face:BOSS_TALK_FACE[zone] }, cls:'challenge-scene' });
+  const say = openTalkScene({ who:name, npc:{ kind:'half', whole:true, url:storyFoeArt(`boss-frontier-${zone}`), face:BOSS_TALK_FACE[zone] }, cls:'challenge-scene',
+    actor:CHALLENGE_TALKER[zone], cast:(followUp ? lines.map(line => line.name).filter(other => other !== name) : []) });
   if (followUp) g.kinFollowUpSeen();
   const answers = [
     { label:t('challenge.later'), act:() => dlg.close() },
@@ -4139,10 +4244,12 @@ function openChallenge(onReturn) {
   paint(0);
   dlg.addEventListener('close', back);
 }
+const CHALLENGE_TALKER = Object.freeze({ th:'tanthasura', asia:'akura', west:'valdric', cyberhell:'trojan' });
+const NOTICE_TALKER = Object.freeze({ [GATE.arriveNotice]:'guard-asia', [CERBERUS.arriveNotice]:'cerberus' });   // their plates carry a title, not a name
 /** FB6-EV21 (owner 23 Dec): meeting a gate keeper is the same talk scene over the live map (notices that carry `talk`). */
 function openNoticeTalk(id, n) {
   void showBattlePlace();
-  const say = openTalkScene({ who:n.title, npc:{ kind:'half', whole:true, ...n.talk }, cls:'notice-scene' });
+  const say = openTalkScene({ who:n.title, npc:n.talk.portrait ? talkPortrait(n.talk.portrait, g.zone, 'normal', { profile:talkProfile }) : { kind:'half', whole:true, ...n.talk }, cls:'notice-scene', actor:NOTICE_TALKER[id] || '' });
   say({ text:n.text, choices:[{ label:n.button, gold:true, attr:'data-notice-ok', act:() => { g.ackNotice(id); dlg.close(); setTimeout(() => g.onChange(), 0); } }] });
   onDlgClose(() => { if (g.notices.includes(id)) g.ackNotice(id); });
 }
@@ -4153,15 +4260,20 @@ function openKinAfter(k) {
   const row = Z2_KIN_BY_KEY[k], rec = g.kinDone?.[k], nid = `kin-after-${k}`;
   if (!row || !rec) { g.ackNotice(nid); return; }
   pauseForDlg();
-  const lines = arr => arr.map(l => `<p>${esc(l)}</p>`).join('');
   const en = getLang() === 'en', pickL = (th, e) => (en && e) || th;
-  const paint = () => modal(`<div class="event-alert-main z1-notice kin-after"><h2>${esc(pickL(row.notice.title, row.notice.en?.title))}</h2>
-      ${rec.choice == null ? lines(pickL(row.after, row.afterEn)) + `<div class="event-alert-actions kin-choices">${row.choices.map((c, i) => `<button class="gold" data-kin-choice="${i}">${esc(pickL(c.label, c.labelEn))}</button>`).join('')}</div>`
-        : lines(pickL(row.choices[rec.choice].lines, row.choices[rec.choice].linesEn)) + (row.closing ? lines(pickL(row.closing, row.closingEn)) : '')   // T5'/6 (Rae 9.5): the closing talk, then what he gives
-          + (row.reward ? `<p class="hint">${esc(g.kinRewardText(k, en))}</p>` : '') + `<div class="event-alert-actions"><button class="gold" data-kin-done>ปิด</button></div>`}</div>`, d => {
-    d.querySelectorAll('[data-kin-choice]').forEach(b => b.onclick = () => { rec.choice = Number(b.dataset.kinChoice); g.payKinReward(k); g.kinChoiceMade?.(k, rec.choice); g.save(); paint(); });
-    d.querySelector('[data-kin-done]')?.addEventListener('click', () => { g.ackNotice(nid); dlg.close(); setTimeout(() => g.onChange(), 0); });
-  }, 'event-alert');
+  const soul = standingOf(NOTICES[`kin-${k}`]?.art);                       // the relative's own drawing: what the talk is about
+  const paint = () => {
+    const chosen = rec.choice != null;
+    const rows = chosen ? [...pickL(row.choices[rec.choice].lines, row.choices[rec.choice].linesEn), ...(row.closing ? pickL(row.closing, row.closingEn) : [])]   // T5'/6 (Rae 9.5): the closing talk, then what he gives
+      : pickL(row.after, row.afterEn);
+    const actions = chosen
+      ? [{ label:t('common.close'), gold:true, attr:'data-kin-done', act:() => { g.ackNotice(nid); dlg.close(); setTimeout(() => g.onChange(), 0); } }]
+      : row.choices.map((c, i) => ({ label:pickL(c.label, c.labelEn), gold:true, attr:`data-kin-choice="${i}"`,
+        act:() => { rec.choice = i; g.payKinReward(k); g.kinChoiceMade?.(k, rec.choice); g.save(); paint(); } }));
+    dlg.replaceChildren(); openDlg('story-talk notice-scene kin-after');
+    renderStoryTalk(dlg, scriptLines(rows.join('\n'), talkContext({ soul }), pickL(row.notice.title, row.notice.en?.title)),
+      { scene:{ sceneId:`notice:kin-after-${k}`, soulArt:soul, partner:'soul' }, actions, extraHtml:chosen && row.reward ? `<p class="hint">${esc(g.kinRewardText(k, en))}</p>` : '' });
+  };
   paint();
   onDlgClose(() => { if (rec.choice != null && g.notices.includes(nid)) g.ackNotice(nid); });
 }
@@ -4196,6 +4308,21 @@ function openStoryNotice(id) {
   if ((id === 'lamp-helper-kumanthong' && g.notices[1] === 'weapon-fafuen-received') ||
       (n.openLamp && g.notices[1]?.startsWith('keepsake-')))
     n = { ...n, openLamp:false, button:getLang() === 'en' ? 'Next' : 'ถัดไป' };
+  // FB8-T2 (EV3/EV6): a notice in which somebody speaks, or that announces somebody, is the talk scene (both of its old pages, in order).
+  const said = !n.openWeapons && !n.openKeepsakes && typeof noticeLines === 'function' && noticeLines(id, n, talkContext());
+  if (said) {
+    const done = () => {
+      if (!dlg.open) return;
+      if (id === 'z2-orochi-arrive' && g.queue[0]?.case === 'orochiman') onDlgClose(() => openTrial());
+      g.ackNotice(id); dlg.close(); setTimeout(() => g.onChange(), 0);
+    };
+    dlg.replaceChildren(); openDlg('story-talk notice-scene');
+    const person = /-profile(-f)?\.webp/.test(n.art || '') ? standingOf(n.art) : '';
+    const partner = /-arrive$/.test(id) || id.startsWith('kin-') ? partnerOf(n.art) : '';
+    renderStoryTalk(dlg, said, { scene:{ sceneId:`notice:${id}`, soulArt:person, partner }, actions:[{ label:n.detail ? t('common.close') : n.button, gold:true, attr:'data-notice-ok', act:done }] });
+    onDlgClose(() => { if (g.notices.includes(id)) g.ackNotice(id); });
+    return;
+  }
   // A plain bout has no win cutscene. Show its closing lines with the first receipt.
   const bout = n.openKeepsakes && COL_EVENTS.find(row => row.k === n.event);
   const victory = bout && (getLang() === 'en' ? bout.win.en : bout.win);
@@ -4257,10 +4384,8 @@ function showSitaVerdict(k) {
     renderStoryComic(dlg, { title:SITA.caseTitle, pages:[
       { image:SITA.art.goldenLight, title:SITA.hearing.name, line:c.lines.join('\n') }
     ] }, done);
-  } else modal(`<div class="sita-hearing"><header><small>${esc(SITA.caseTitle)}</small><h2>${esc(SITA.hearing.name)}</h2></header>
-    <div class="sita-said">${c.lines.map(l => `<p>${esc(l)}</p>`).join('')}</div><div class="row"><button class="gold" data-sita-done>ต่อ</button></div></div>`, d => {
-    d.querySelector('[data-sita-done]').onclick = done;
-  }, 'sita-hearing-dialog');
+  } else talkWindow(c.lines, { title:SITA.hearing.name, soul:SITA.art.sprite,
+    actions:[{ label:getLang() === 'en' ? 'Continue' : 'ต่อ', gold:true, attr:'data-sita-done', act:done }] });
   onDlgClose(() => { bgm('bgm-zone'); refresh(); });
 }
 
@@ -4274,7 +4399,9 @@ function openCaveInterior(onLeave) {
   modal(`<div class="cave-interior"><div class="cave-interior-scene"><img class="cave-interior-bg" src="${esc(bg)}" alt="ในถ้ำ">
       <img class="cave-interior-boss" src="${esc(sprite)}" alt="${esc(name)}"><img class="cave-interior-yama" src="${esc(artUrl('hero-yama'))}" alt="${esc(HERO_NAME)}"></div>
     <div class="row"><button data-cave-leave>ออกจากถ้ำ</button><button class="gold" data-cave-talk>💬 คุยกับ${esc(name)}</button></div></div>`, d => {
-    const fx = mountInteriorFx(d.querySelector('.cave-interior-scene'), d.querySelector('.cave-interior-bg'), bg); d.addEventListener('close', () => fx.destroy(), { once:true });
+    const fx = mountInteriorFx(d.querySelector('.cave-interior-scene'), d.querySelector('.cave-interior-bg'), bg), shown = dlgGen;
+    // the dialog this one replaced still has its 'close' queued (same as the pavilion): only the cave's own close takes the lamps and mist down
+    const endFx = () => { if (d.open && shown === dlgGen) return; d.removeEventListener('close', endFx); fx.destroy(); }; d.addEventListener('close', endFx);
     d.querySelector('[data-cave-leave]').onclick = () => { dlg.close(); };
     d.querySelector('[data-cave-talk]').onclick = () => { left = true; openChallenge(() => openCaveInterior(onLeave)); };
   }, 'cave-interior-dialog');
@@ -4291,21 +4418,22 @@ function openYomathatPier() {
   pauseForDlg();
   const line = first ? (en ? TALK.firstEn : TALK.first) : [(TALK.again[Math.floor(Math.random() * TALK.again.length)])[en ? 'en' : 'th']];
   if (!asia) return showPierTalk(line, en);
-  modal(`<h2>👑 ${esc(g.zoneDef().bossName)}</h2><div class="pier-talk">${line.map(l => `<p>${esc(l)}</p>`).join('')}</div>
-    <div class="row"><button class="gold" data-yomathat-go>${esc(TALK.go[en ? 'en' : 'th'])}</button><button data-yomathat-wait>${esc(TALK.wait[en ? 'en' : 'th'])}</button></div>`, d => {
-    d.querySelector('[data-yomathat-go]').onclick = () => { g.storySeen[SEEN] = true; if (g.inviteBossGuide()) dlg.close(); };
-    d.querySelector('[data-yomathat-wait]').onclick = () => {
+  const title = `👑 ${g.zoneDef().bossName}`;
+  talkWindow(line, { title, actions:[
+    { label:TALK.go[en ? 'en' : 'th'], gold:true, attr:'data-yomathat-go', act:() => { g.storySeen[SEEN] = true; if (g.inviteBossGuide()) dlg.close(); } },
+    { label:TALK.wait[en ? 'en' : 'th'], attr:'data-yomathat-wait', act:() => {
       g.storySeen[SEEN] = true; g.save();
-      const say = en ? TALK.notYetEn : TALK.notYet;
-      modal(`<h2>👑 ${esc(g.zoneDef().bossName)}</h2><div class="pier-talk">${say.map(l => `<p>${esc(l)}</p>`).join('')}</div><div class="row"><button class="gold" data-close>${esc(TALK.later[en ? 'en' : 'th'])}</button></div>`);
-    };
-  });
+      talkWindow(en ? TALK.notYetEn : TALK.notYet, { title, actions:[{ label:TALK.later[en ? 'en' : 'th'], gold:true, attr:'data-close', act:() => dlg.close() }] });
+    } },
+  ] });
 }
 /** FB6-T1 (EV0/EV1): a window that is really a conversation is the big talk scene over the map - Yama left, the other one right, a name plate, the choices inside the box.
  *  Returns `say({ text, choices:[{label, act, gold, disabled, attr}], extraHtml })`, which paints (or repaints) the same scene. */
-function openTalkScene({ who, npc, cls = '' }) {
+function openTalkScene({ who, npc, cls = '', actor = '', sceneId = `talk:${cls}`, cast = [] }) {
   closeTalk(); pauseForDlg();
   dlg.replaceChildren(); openDlg(`story-talk ${cls}`.trim());
+  // FB9-T4: `actor` / `cast` = who stands in the picture behind (the name on the plate is not always a person's name)
+  const stage = stageScene(dlg, [{ who, actor:actor || actorOf(who)?.id || '', speaker:'npc' }, ...cast.map(name => ({ who:name, actor:actorOf(name)?.id || '', speaker:'npc' }))], { sceneId });
   let onNext = null;
   const box = createTalkBox({ host:dlg, onTap() { if (!box.finish()) onNext?.(); } });
   const gen = dlgGen, gone = () => {
@@ -4315,6 +4443,7 @@ function openTalkScene({ who, npc, cls = '' }) {
   dlg.addEventListener('close', gone);
   return ({ text, choices = [], extraHtml = '', name = who, next = null }) => {
     onNext = next?.act || null;
+    stage.speak(actorOf(name)?.id || actor || actorOf(who)?.id);
     box.show({
       who:name, text, nextLabel:next?.label, speaker:'npc', hero:talkPortrait('yama', battleHeroStyle(), 'normal', { profile:talkProfile }), npc, extraHtml,
       actionsHtml:choices.map((c, i) => `<button type="button" data-talk-choice="${i}"${c.gold ? ' class="gold"' : ''}${c.disabled ? ' disabled' : ''} ${c.attr || ''}>${esc(c.label)}</button>`).join(''),
@@ -4332,6 +4461,7 @@ function showPierTalk(lines, en) {
   openDlg('story-talk');
   const lang = en ? 'en' : 'th';
   let index = 0, waiting = false;
+  const stage = typeof stageScene === 'function' ? stageScene(dlg, [{ who:'ยมทัต', actor:'yomathat', speaker:'npc' }], { sceneId:'boss-guide-th-praise' }) : { speak() {} };
   const box = createTalkBox({ host:dlg, onTap() {
     if (box.finish()) return;
     if (index + 1 < lines.length) { index++; paint(); }
@@ -4339,6 +4469,7 @@ function showPierTalk(lines, en) {
   } });
   const paint = () => {
     const [who, quote] = lines[index].split(': ');
+    stage.speak(typeof actorOf === 'function' && actorOf(who)?.id || 'yomathat');
     const choose = !waiting && index === lines.length - 1;
     box.show({
       who, text:quote.slice(1,-1), speaker:who === (en ? 'Yama' : 'ยามา') ? 'hero' : 'npc',
@@ -4376,15 +4507,13 @@ function openHome67Pier() {
   const en = getLang() === 'en', T = HOME67_TALK, L = o => (en ? o.en : o.th), first = !g.storySeen[SEV.pierSeen], waited = !!g.storySeen[`${SEV.pierSeen}:wait`];
   pauseForDlg();
   const ask = () => {
-    const again = waited ? `<p class="hint">${esc(L(T.again[Math.floor(Math.random() * T.again.length)]))}</p>` : '';
-    modal(`<h2>HOME-67</h2><div class="pier-talk">${again}<p>${esc(L(T.ask))}</p></div>
-      <div class="row"><button class="gold" data-h67-go>${esc(L(T.ready))}</button><button data-h67-wait>${esc(L(T.wait))}</button></div>`, d => {
-      d.querySelector('[data-h67-go]').onclick = () => { dlg.close(); g.joinHome67(); };
-      d.querySelector('[data-h67-wait]').onclick = () => {
+    talkWindow([...(waited ? [L(T.again[Math.floor(Math.random() * T.again.length)])] : []), L(T.ask)], { title:'HOME-67', actions:[
+      { label:L(T.ready), gold:true, attr:'data-h67-go', act:() => { dlg.close(); g.joinHome67(); } },
+      { label:L(T.wait), attr:'data-h67-wait', act:() => {
         g.storySeen[`${SEV.pierSeen}:wait`] = true; g.save();
-        modal(`<h2>HOME-67</h2><div class="pier-talk">${(en ? T.notYet.en : T.notYet.th).map(l => `<p>${esc(l)}</p>`).join('')}</div><div class="row"><button class="gold" data-close>${esc(L(T.later))}</button></div>`);
-      };
-    });
+        talkWindow(en ? T.notYet.en : T.notYet.th, { title:'HOME-67', actions:[{ label:L(T.later), gold:true, attr:'data-close', act:() => dlg.close() }] });
+      } },
+    ] });
   };
   if (first && storyOf(SEV.home67Intro)) { openDlg('intro-comic-dialog'); renderStoryComic(dlg, storyOf(SEV.home67Intro), () => { g.storySeen[SEV.pierSeen] = true; g.save(); ask(); }); } else ask();
 }
@@ -4396,7 +4525,7 @@ function openHome67Harbor() {
   pauseForDlg();
   const pool = [...HOME67_HARBOR_LINES, ...(g.home67HintLines?.() || [])];   // T8b: + one line per judged clue case
   const line = pool[Math.floor(Math.random() * pool.length)];
-  modal(`<h2>HOME-67</h2><div class="pier-talk"><p>${esc(en ? line.en : line.th)}</p></div><div class="row"><button class="gold" data-close>${esc(en ? 'Later' : 'ไว้คราวหน้า')}</button></div>`);
+  talkWindow([en ? line.en : line.th], { title:'HOME-67', actions:[{ label:en ? 'Later' : 'ไว้คราวหน้า', gold:true, attr:'data-close', act:() => dlg.close() }] });
 }
 function openBossPier() {
   if (g.zone === 'cyberhell' && g.home67Talk?.()) return openHome67Harbor();   // T8a/3
@@ -4405,11 +4534,13 @@ function openBossPier() {
   const z = g.zoneDef();
   pauseForDlg();
   const after = g.zone === 'asia' && g.bossGuides?.zones?.asia?.welcomed ? LIAN_TALK.after[0][getLang() === 'en' ? 'en' : 'th'] : null;   // T6/4: after the gift he stays at the harbor for good
-  modal(`<h2>👑 ${esc(z.bossName)}</h2><p class="hint">${esc(after || z.bossWin?.[1] || 'เขายืนดูแลท่าเรืออยู่')}</p>
-    <div class="row"><button data-rematch>⚔️ ประลองใหม่</button><button data-zone-menu>🗺️ เปลี่ยนโซน</button><button class="gold" data-close>ไว้คราวหน้า</button></div>`, d => {
-      d.querySelector('[data-rematch]').onclick = () => { if (g.startZoneBoss('rematch')) { dlg.close(); openBattle(); } };
-      d.querySelector('[data-zone-menu]').onclick = () => { dlg.close(); openZone(); };
-    });
+  const who = getLang() === 'en' ? z.bossNameEn || z.bossName : z.bossName;
+  const said = after || (z.bossWin?.[1] ? spoken(who, z.bossWin[1]) : 'เขายืนดูแลท่าเรืออยู่');
+  talkWindow([said], { title:`👑 ${who}`, actions:[
+    { label:'⚔️ ประลองใหม่', attr:'data-rematch', act:() => { if (g.startZoneBoss('rematch')) { dlg.close(); openBattle(); } } },
+    { label:'🗺️ เปลี่ยนโซน', attr:'data-zone-menu', act:() => { dlg.close(); openZone(); } },
+    { label:'ไว้คราวหน้า', gold:true, attr:'data-close', act:() => dlg.close() },
+  ] });
 }
 
 // ---------- ด่านชายแดนนรก ----------
@@ -4426,6 +4557,7 @@ function openFrontier(fromWalk = false, breachArg = null, introSeen = false, app
   const intro = breach && !bev?.signal && !introSeen && frontierIntroduction(g.zone, getLang());
   if (intro) {
     const zone = g.zone;
+    if (typeof showBattlePlace === 'function') void showBattlePlace({ gate:true });   // FB8-T2: these scenes are talked on the border, where he stands
     const toPrep = () => {
       if (g.zone === zone && g.zoneEventStatus(breachKey) === 'pending') openFrontier(false, breachKey, true, true);
       else dlg.close();
@@ -4455,16 +4587,8 @@ function openFrontier(fromWalk = false, breachArg = null, introSeen = false, app
       openDlg('intro-comic-dialog');
       renderStoryComic(dlg, storyOf(key), () => { g.storySeen[key] = true; g.save(); toPrep(); });
     };
-    modal(`<div class="intro-comic frontier-introduction" role="region" aria-label="${esc(intro.speaker)}">
-      <div class="intro-comic-frame"><img src="${esc(intro.image)}" alt="${esc(intro.speaker)}"></div>
-      <div class="intro-comic-caption"><h2>${esc(intro.speaker)}</h2><p>“${esc(intro.line)}”</p></div>
-      <div class="intro-comic-controls"><button data-frontier-intro-skip>${getLang() === 'en' ? 'Skip scene' : 'ข้ามฉาก'}</button>
-        <button class="gold" data-frontier-intro-next>${getLang() === 'en' ? 'Prepare the team' : 'เตรียมทีมรับศึก'}</button></div>
-      </div>`, d => {
-        prepareComicImages(d);
-        d.querySelector('[data-frontier-intro-skip]').onclick = proceed;
-        d.querySelector('[data-frontier-intro-next]').onclick = proceed;
-      }, 'intro-comic-dialog');
+    const boss = getLang() === 'en' ? BOSS_NAMES_EN[g.zone] : BOSS_NAMES[g.zone].frontier;
+    paintedTalk({ title:intro.speaker, pages:[{ image:intro.image, title:intro.speaker, line:spoken(boss, intro.line) }] }, { actions:[{ label:getLang() === 'en' ? 'Prepare the team' : 'เตรียมทีมรับศึก', gold:true, attr:'data-frontier-intro-next', act:proceed }] });
     return;
   }
   // Z1-EVENTS: Zone 1's breach = 3 demon waves, then the border boss (his row is not a numbered wave)
@@ -4491,7 +4615,7 @@ function openFrontier(fromWalk = false, breachArg = null, introSeen = false, app
         <p>${breach ? esc(breachText) : `ผีและปีศาจกำลังรวมตัวหลังประตู จัดทีมยมทูตไม่เกิน ${g.partyMax()} คน แล้วต้านพวกมันเป็นระลอก`}</p></header>
       <div class="frontier-party">
         <div class="frontier-hero"><img src="${heroFace()}" alt=""><b>${esc(HERO_NAME)}</b></div>
-        ${forcedTeam ? `<div class="frontier-hero mate"><img src="${artUrl('crew-nira')}" alt=""><b>${esc(g.crewOf('nira')?.name || 'นิรา')}</b></div>${actorStanding(g.guard) ? `<div class="frontier-hero mate"><img src="${artUrl('crew-guard')}" alt=""><b>${esc(guardName(g.zone))}</b></div>` : ''}` : chosen.map(k => {
+        ${forcedTeam ? `<div class="frontier-hero mate"><img src="${artUrl('crew-nira')}" alt=""><b>${esc(g.crewOf('nira')?.name || 'นิรา')}</b></div>${actorStanding(g.guard) ? `<div class="frontier-hero mate"><img src="${artUrl('crew-guard')}" alt=""><b>${esc(guardName(g.zone, getLang()))}</b></div>` : ''}` : chosen.map(k => {
           const c = helpers.find(x => x.k === k); if (!c) return '';
           return `<div class="frontier-hero mate"><img src="${artUrl('crew-' + c.k)}" alt=""><b>${esc(c.name)}</b></div>`;
         }).join('')}
@@ -4499,7 +4623,7 @@ function openFrontier(fromWalk = false, breachArg = null, introSeen = false, app
       <section class="frontier-panel">
         <div class="frontier-head"><span><b>${breach ? `ระลอก 1/${waveN}` : `ระลอกที่ ${wave}`}</b><small>${breach ? esc(g.zoneDef().name) : `${esc(g.zoneDef().name)} · ผ่านแล้ว ${state.clears || 0} ระลอก`}</small></span>
           <span class="frontier-loot">${breach ? esc(breachLoot) : 'รางวัล: เบี้ยกรรม + ของสนามรบ'}</span></div>
-        ${forcedTeam ? `<div class="frontier-team forced-team"><h3>${esc(lib('team.forcedHead', null, getLang()))}</h3><p class="hint">${esc(lib('team.lord', { guard:guardName(g.zone) }, getLang()))}</p>
+        ${forcedTeam ? `<div class="frontier-team forced-team"><h3>${esc(lib('team.forcedHead', null, getLang()))}</h3><p class="hint">${esc(lib('team.lord', { guard:guardName(g.zone, getLang()) }, getLang()))}</p>
           <p class="hint return-team-locked">🔒 ${esc(lib('team.lockedAll', null, getLang()))}${helpers.filter(c => c.k !== 'nira').length ? ' · ' + helpers.filter(c => c.k !== 'nira').map(c => esc(c.name)).join(' · ') : ''}</p></div>` : `<div class="frontier-team"><h3>จัดทีมยมทูต <small>${chosen.length}/${g.partyMax()}</small></h3>
           <div class="frontier-cards">${helpers.length ? helpers.map(c => {
             const on = chosen.includes(c.k), full = !on && chosen.length >= g.partyMax();
@@ -4631,10 +4755,11 @@ function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending(
   };
   const askGuide=()=>{
     FW.destroy();
-    modal(`<h2>${esc(g.zoneDef().bossName)}</h2><p>จะออกนอกเขตชายแดนไหม? ข้าจะนำทางและร่วมต่อสู้กับยามาและนิรา จนถึงประตูดินแดนใหม่</p><div class="row"><button class="gold" data-guide-depart>ตกลง · ออกเดินทางด้วยกัน</button><button data-guide-stay>ไว้ก่อน</button></div>`,d=>{
-      d.querySelector('[data-guide-depart]').onclick=guidedDeparture;
-      d.querySelector('[data-guide-stay]').onclick=()=>openFrontierWalk();
-    });
+    void showBattlePlace({gate:true});   // the walk window is gone: the border stays behind the talk
+    talkWindow([spoken(g.zoneDef().bossName,'จะออกนอกเขตชายแดนไหม? ข้าจะนำทางและร่วมต่อสู้กับยามาและนิรา จนถึงประตูดินแดนใหม่')],{title:g.zoneDef().bossName,actions:[
+      {label:'ตกลง · ออกเดินทางด้วยกัน',gold:true,attr:'data-guide-depart',act:guidedDeparture},
+      {label:'ไว้ก่อน',attr:'data-guide-stay',act:()=>openFrontierWalk()},
+    ]});
   };
   guide.onclick=()=>{if(FW.canTalkGuide())askGuide();};
   challenge.onclick = () => {
@@ -4756,9 +4881,11 @@ function openBattle(after) {
   if (typeof hideBattlePlace === 'function') hideBattlePlace();   // FB6 BA7: a new fight must not sit on the last one's field
   warmYamaVoice('battle', getLang());   // VO1: Yama's battle voice is fetched on the first battle, not at game start
   warmFoeSfx(B.foes?.map(foeSoundGroup));   // SF2: the monster sounds of the groups in this fight
+  if (typeof warmBattleFx === 'function') warmBattleFx();   // SFX2: the recorded blow effects
   for (const actor of g.battleActors()) for (const skill of [skillForActor(actor), ...questSkillsForActor(actor)]) warmSkillVoice(battleVoiceId(actor, skill), getLang());
   warmCrewVoice([...g.battleActors().map(crewVoiceGroup), ...(B.foes || []).map(f => foeVoiceGroup(f, g.zone))].filter(Boolean), getLang());
   for (const foe of B.foes || []) for (const move of foe.skills || []) warmSkillVoice('boss-' + move.id, getLang());
+  for (const actor of g.battleActors()) warmSkillVoice(crewMoveVoiceId(actor.kind || actor.k, actor.homeZone || g.zone), getLang());   // VO8: the names on the team's cards
   for (const id of [BOSS_ULTIMATE_VOICE[BOSS_ULTIMATE[g.zone]?.name], g.battleActors().some(a => a.guestGuide) && ESCORT_MOVE_VOICE]) if (id) warmSkillVoice(id, getLang());
   battleCutscenes = createCutsceneReadiness();
   const boxedCards = new Set();
@@ -4806,10 +4933,11 @@ function openBattle(after) {
   }
   // FB6 BA2: the sheets of the first blows are fetched and decoded while the fight is still being built, not in the middle of a swing
   for (const actor of g.battleActors()) void warmAnimatedSprite(allyPoseKey(actor,'attack'),'attack');
+  setTimeout(() => { if (g.battle === B) for (const actor of g.battleActors()) warmBlowRows(allyBlowAtlas(actor)); }, 0);   // FB8 VD1 (after this function has run)
   void whenPoseCatalogReady().then(catalog => {
     for (const foe of B.foes || []) {
       const pick = resolveFoePose(catalog, foeCombatKeys(storyFoeArt(foe.sp), B.zone || g.zone, foeIsControlled(foe)), ['attack']);
-      if (pick) void warmAnimatedSprite(pick.key, pick.mode);
+      if (pick) { void warmAnimatedSprite(pick.key, pick.mode); setTimeout(() => { if (g.battle === B) warmBlowRows(foeBlowAtlas(pick)); }, 0); }
     }
   }).catch(() => {});
   pauseForDlg();     // ฉากต่อสู้ก็คือกล่องใบหนึ่ง — คืนค่าพักตอนปิดเหมือนกล่องอื่นทุกใบ
@@ -4830,7 +4958,7 @@ function openBattle(after) {
     const reveal = () => {
       if (run !== stagingRun) return;
       staging = false; dlg.classList.remove('battle-staging');
-      if (g.battle === b && dlg.open && !phase && g.currentBattleTurn()?.side === 'foe') paint();
+      if (g.battle === b && dlg.open && !phase && !b.devaStrike && g.currentBattleTurn()?.side === 'foe') paint();
     };
     const poll = () => {
       if (run !== stagingRun) return;
@@ -4841,6 +4969,50 @@ function openBattle(after) {
     poll();
   };
   let dash = null, skillView = null, arenaMotion = null;
+  // FB8-T3 EV1: Kuroha comes down in the fight and throws the spirits that are left with her fan (src/deva-strike.js)
+  let devaScene = null, devaThrown = [];
+  const devaKnock = new Map();
+  const startDevaStrike = (stage, b) => {
+    if (!devaScene) {
+      const lang = getLang() === 'en' ? 'en' : 'th';
+      devaScene = createDevaStrike({
+        reduced:!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+        label:lang === 'en' ? 'Kuroha' : 'คุโรฮะ', move:BOSS_SKILLS.kuroha[0].name[lang], skipLabel:lang === 'en' ? 'Skip scene' : 'ข้ามฉาก',
+        paused:() => userPaused || pauseDlg.open || !dlg.open || staging,
+        measure:s => ({ width:s.offsetWidth, height:s.offsetHeight, yama:fxRectSync(allyImg('you')),
+          foes:[...s.querySelectorAll('.fig.foe img:not(.fx)')].map(fxRectSync).filter(Boolean) }),
+        onStart:() => sfx('wind'),
+        onCast:ms => playUltimate('windFan', Math.max(0, ms / 1000 - ULTIMATE_BOOM_S)),
+        onBlow:({ spot, reduced }) => devaBlow(b, spot, reduced),
+        onDone:() => {
+          if (g.battle !== b) return;
+          g.finishDevaDescent(); finish(); g.onChange();   // the arrival page -> the talk -> the win -> "she waits at the court", as before
+        },
+      });
+    }
+    devaScene.attach(stage);
+  };
+  const devaBlow = (b, spot, reduced) => {
+    const stage = dlg.querySelector('.combat-arena'); if (!stage) return;
+    devaThrown = b.foes.filter(f => f.hp > 0).map(f => f.id);
+    const rects = devaThrown.map(id => ({ id, rect:fxRectSync(foeImg(id)) })).filter(t => t.rect);
+    devaKnock.clear();
+    if (!reduced) for (const { id, rect } of rects) devaKnock.set(id, knockBack({ width:stage.offsetWidth, height:stage.offsetHeight, spot, foe:rect }));
+    paint();   // the arena now shows them down (drawn fall / lying pose, as any knocked-out foe)
+    if (!reduced && rects.length) {
+      playBattleFx({ action:'windFan', src:{ l:spot.x - spot.h / 2, t:spot.y - spot.h, r:spot.x + spot.h / 2, b:spot.y }, targets:rects.map(t => ({ rect:t.rect, dmg:0 })), side:'you', numbers:false });
+      foeSfx('hurt', devaThrown[0]);
+    }
+  };
+  /** every repaint builds new foe elements: each thrown one is put where it has got to by now */
+  const devaThrowFoes = stage => {
+    if (!devaScene?.blown) return;
+    for (const [id, { dx, dy }] of devaKnock) {
+      const root = stage.querySelector(`.fig.foe[data-foe-id="${CSS.escape(String(id))}"]`);
+      root?.animate?.([{ translate:'0px 0px' }, { translate:`${dx * .7}px ${dy - 34}px`, offset:.45 }, { translate:`${dx}px ${dy}px` }],
+        { duration:DEVA_STRIKE.knock, delay:-devaScene.sinceBlow(), easing:'ease-out', fill:'both' });
+    }
+  };
   const waitMs = ms => new Promise(resolve=>setTimeout(resolve,ms));
   let moveName = null, moveNameTimer = 0;
   const clearMoveName = () => { clearTimeout(moveNameTimer); moveName = null; dlg.querySelectorAll('.battle-move-name').forEach(el => el.remove()); };
@@ -4862,7 +5034,7 @@ function openBattle(after) {
     clearMoveName();
     const key = specialMoveKey(action, ultimate); if (!key) return;
     const crew = key.startsWith('crew:') ? key.slice(5) : key === 'guard' ? 'guard' : null;
-    const label = crew ? powerName(crew) : key === 'enemy' ? t('battle.move.enemy', {name:ultimate.name || ''}) : t('battle.move.' + key);
+    const label = crew ? powerName(crew, crew === 'guard' ? g.guard?.homeZone || g.zone : g.zone) : key === 'enemy' ? t('battle.move.enemy', {name:ultimate.name || ''}) : t('battle.move.' + key);
     moveName = {label, until:Date.now() + cutMs + 1200}; renderMoveName();
     moveNameTimer = setTimeout(clearMoveName, cutMs + 1200);
   };
@@ -4987,19 +5159,72 @@ function openBattle(after) {
     if (!stage || stage.dataset.floorY == null || !Number.isFinite(y)) return null;
     return hasBattleCamera() ? stage.getBoundingClientRect().top + y : y;
   };
+  // ---- FB8 FT1 / FT2: a runner stops where the drawn weapon / hand of its blow meets the painted body of the target (src/dash-contact.js) ----
+  const stageBoxOf = el => {
+    if (hasBattleCamera()) return cameraRectOf(el);
+    const stage = dlg.querySelector('.combat-arena'), sr = stage.getBoundingClientRect(), k = sr.width / (stage.offsetWidth || sr.width) || 1, r = el.getBoundingClientRect();
+    return { l:(r.left - sr.left) / k, t:(r.top - sr.top) / k, r:(r.right - sr.left) / k, b:(r.bottom - sr.top) / k };
+  };
+  /** the rows of a figure as it is drawn now: its pose canvas when one covers the standing picture, else that picture */
+  const drawnProfile = root => {
+    const img = root?.querySelector('img:not(.fx)'), cv = root?.querySelector(':scope > canvas.combat-pose-atlas');
+    if (cv && img?.style.opacity === '0' && cv.style.display !== 'none') {
+      const edges = canvasEdges(cv, root.dataset.poseKey && `${root.dataset.poseKey}|${root.dataset.poseMode}|${root.dataset.poseFrame}`), box = edges && stageBoxOf(cv);
+      if (box) return placed(edges, box.l, box.t, (box.r - box.l) / edges.width, (box.b - box.t) / edges.height);
+    }
+    return img ? fitted(pictureEdges(img, getComputedStyle(img).transform.startsWith('matrix(-')), fxRectSync(img)) : null;
+  };
+  /** the rows of the runner's blow (contact cells of its sheet), standing where its picture `box` stands now; null = no sheet ready, use the picture */
+  const blowProfile = (atlas, box, contactMs) => {
+    const rec = atlas && poseRecord(loadPoseCatalog(), atlas.key, atlas.mode), anim = rec?.modes?.[atlas.mode], sheet = anim && poseSheet(rec);
+    if (!sheet || !box) return null;
+    const foot = { x:(box.l + box.r) / 2, y:box.b };
+    return union(contactFrames(anim, contactMs).map(frame => {
+      const face = atlas.face(rec, frame);
+      return posed(cellEdges(sheet, rec, frame, face), rec, foot, box.b - box.t, atlas.bodyHeight || rec.bodyHeight);
+    }));
+  };
+  const allyBlowAtlas = actor => {
+    if (!actor || actor.id === 'you' || actor.k === 'nira') return null;
+    const summon = actor.summoned ? summonAttack(actor.summonKey) : null;
+    const key = summon ? summon.sheet : actor.summoned ? null : allyPoseKey(actor, 'attack'), mode = summon ? summon.mode : 'attack';
+    return key ? { key, mode, bodyHeight:ALLY_BODY_HEIGHT[key]?.[mode], face:() => summon ? summon.face : teamAtlasFace(key, mode) } : null;
+  };
+  /** FB8 VD1: the rows of each fighter's blow are read while the fight is being built, not in the middle of the first swing */
+  const warmBlowRows = (atlas, mode = 'attack') => atlas && void warmAnimatedSprite(atlas.key, atlas.mode || mode)
+    .then(ok => { if (ok) setTimeout(() => blowProfile(atlas, { l:0, t:0, r:1, b:1 }, poseContactMs(poseDurations(atlas.key, atlas.mode)) || 260), 0); });
+  const foeBlowAtlas = pose => pose ? { key:pose.key, mode:pose.mode, bodyHeight:FOE_SIDE_CREW_BODY_HEIGHT[pose.key]?.[pose.mode], face:(rec, frame) => rec.face === -1 || rec.face === 1 ? rec.face : foeAtlasFace(pose.key, pose.mode, frame) } : null;
+  /** the move along x that puts the runner's blow on the target, or null (keep the box rule). `box` = the runner's painted standing picture now. */
+  const blowReach = ({ runner, box, atlas, contactMs, targetRoot, targetBox, dy }) => {
+    if (!runner || !box || !targetRoot || !targetBox) return null;
+    try {
+      const dir = (targetBox.l + targetBox.r) >= (box.l + box.r) ? 1 : -1;
+      const mine = blowProfile(atlas, box, contactMs) || fitted(pictureEdges(runner, getComputedStyle(runner).transform.startsWith('matrix(-')), box);
+      const x = contactShift(mine, drawnProfile(targetRoot), { dir, dy });
+      // never past the middle of the one being hit
+      const limit = (targetBox.l + targetBox.r) / 2 - (box.l + box.r) / 2;
+      return x == null ? null : dir > 0 ? Math.min(x, limit) : Math.max(x, limit);
+    } catch (e) { return null; }
+  };
   /** FB3-BT8a: an enemy's attack must carry it all the way to whoever it hits. The old CSS lunge moved the attacker a fixed 62% of its own width (~260 px at 1792,
    *  far short of the team); now the distance is measured from the real sprites (the same planDash the allies use) and handed to the keyframes. The state of the
    *  turn is already settled when this runs, so the target is simply whoever the blow landed on (nearest one for a group hit). */
   const aimFoeLungeOnce = () => {
     const b = g.battle, d = b?.dmg, fig = dlg.querySelector('.fig.foe.lunge');
     if (!b || !d || !fig) return true;   // nothing (left) to aim
-    const src = fxRectSync(fig.querySelector('img:not(.fx)'));
+    const runner = fig.querySelector('img:not(.fx)'), now = fxRectSync(runner);
     const hits = d.enemyHits?.length ? d.enemyHits : [{ id:'you' }];
-    const rects = hits.map(h => fxRectSync(allyImg(keyOfActor(h.id)))).filter(Boolean);
-    if (!src || !rects.length) return false;
+    const found = hits.map(h => { const img = allyImg(keyOfActor(h.id)); return { img, rect:fxRectSync(img), key:keyOfActor(h.id) }; }).filter(f => f.rect);
+    if (!now || !found.length) return false;
+    // a figure rebuilt in the middle of its rush is already part of the way: measure from where it stands at rest
+    const moved = new DOMMatrixReadOnly(getComputedStyle(fig).transform === 'none' ? undefined : getComputedStyle(fig).transform);
+    const src = { l:now.l - moved.m41, r:now.r - moved.m41, t:now.t - moved.m42, b:now.b - moved.m42 };
     const mid = r => (r.l + r.r) / 2, from = mid(src);
-    const target = rects.reduce((best, r) => Math.abs(mid(r) - from) < Math.abs(mid(best) - from) ? r : best);
+    const hit = found.reduce((best, f) => Math.abs(mid(f.rect) - from) < Math.abs(mid(best.rect) - from) ? f : best), target = hit.rect;
     const delta = planDash(src, target, 6, null, battleFloorY());
+    const pose = foeActionPose(fig.dataset.foeId);
+    delta.x = blowReach({ runner, box:src, atlas:foeBlowAtlas(pose), contactMs:foeFxContact(pose) || 260, targetRoot:hit.img.closest('[data-crew-pick]'), targetBox:target, dy:delta.y }) ?? delta.x;
+    fig.dataset.lungeAt = hit.key;   // who the rush is aimed at (read by the checks)
     fig.style.setProperty('--foe-lunge-x', `${Math.round(delta.x)}px`);
     fig.style.setProperty('--foe-lunge-y', `${Math.round(delta.y)}px`);
     return true;
@@ -5039,7 +5264,40 @@ function openBattle(after) {
       { duration:total, delay:Math.max(0, startIn), easing:'ease-in-out', composite:'add' }); } catch (e) { /* cosmetic only */ }
   };
   /** one move's effect. phase 'you' = our action (k = command key), 'foe' = their turn. Never throws: on any trouble the old numbers come back. */
-  const startMoveFx = async (phaseKind, k, extraDelay = 0, cutMs = 0) => {
+  /** SFX2: the combat drawings of a foe / a team member - battle-sound.js reads from them what he holds */
+  const foeSheets = id => {
+    const b = g.battle, f = b?.foes.find(x => x.id === id) || b?.foes[0];
+    return f ? foeCombatKeys(storyFoeArt(f.sp), b.zone || g.zone, foeIsControlled(f)) : [];
+  };
+  const allySheet = actor => actor ? actor.summoned ? summonAttack(actor.summonKey)?.sheet : allyPoseKey(actor, 'attack') : null;
+  /** SFX2: our blow on the run-up path (melee, trained strikes, the combined strike) */
+  const dashBlow = ({ side, key, action, visualSkill, closing }) => {
+    if (side === 'foe') return blowSound({ recipe:'foe_claw_s', sheet:foeSheets(key), ours:false });
+    const actor = g.battleActors().find(a => keyOfActor(a.id) === key);
+    if (closing) return blowSound({ move:visualSkill, sheet:allySheet(actor) });
+    return blowSound({ move:visualSkill === 'teamJudgment' ? null : visualSkill, sheet:allySheet(actor),
+      recipe:visualSkill === 'teamJudgment' ? 'slash' : recipeFor(action, { zone:actor?.homeZone || g.zone }) });
+  };
+  /** SFX2: a blow from where we stand (casts, lamp helpers' moves). null = no recorded kind: the command keeps the sound it had */
+  const castBlow = (k, helper) => {
+    const b = g.battle;
+    if (!(b?.dmg?.foe > 0)) return null;
+    const actor = helper || g.battleActors().find(a => a.id === (b.actorId || 'you'));
+    const blow = helper && k === 'helper:move' ? blowSound({ move:helper.summonKey, sheet:allySheet(helper) })
+      : blowSound({ recipe:recipeFor(k, { dmg:b.dmg.foe, crit:b.dmg.crit, zone:g.guard?.homeZone || g.zone }), sheet:allySheet(actor) });
+    return blow.fx ? blow : null;
+  };
+  /** SFX2: the enemy's blow on us, by the move it is using (else its claw / weapon) */
+  const foeBlow = () => {
+    const b = g.battle;
+    if (!b?.dmg) return null;
+    return blowSound({ move:b.skillNotice?.phase === 'use' ? b.skillNotice.skillId : null, sheet:foeSheets(b.dmg.counterFoeId), ours:false,
+      recipe:b.ultimate ? b.ultimate.noCard ? 'foe_wail' : 'foe_ult' : 'foe_claw_s' });
+  };
+  const startMoveFx = async (phaseKind, k, extraDelay = 0, cutMs = 0, blow = null) => {
+    let sounded = false;   // SFX2: `blow` is booked by the effect for its own hit moment; not drawn = it still plays
+    // TF1: did the attacker run up to the foe? No dash (a fight without turns) or reduced motion = he strikes from where he stands, far from the foe
+    const standing = dash?.side !== 'you' || !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
     const camHit = cueImpactAtMs;   // read before any await: the cue just started by startActionCue (null = no cue / camera parked)
     const impactIn = (fallbackKind, extra = 0) => camHit != null ? Math.max(0, (camHit - performance.now()) * (camera.timeScale || 1)) : cueImpactAt(fallbackKind, cutMs > 0 ? cutMs + extra : cutMs);   // extra: T2 fireball (see fireTurnExtra)
     try {
@@ -5047,7 +5305,7 @@ function openBattle(after) {
       const d = b.dmg || {}, plays = [];
       if (phaseKind === 'you') {
         const replay = b.weaponNote?.k === 'replay' ? b.weaponNote.n : 0;
-        const recipe = recipeFor(k, { dmg:d.foe, crit:d.crit, replay });
+        const recipe = recipeFor(k, { dmg:d.foe, crit:d.crit, replay, zone:g.guard?.homeZone || g.zone });
         if (!recipe) { stopFxHandled(); return; }
         if (recipe === 'heal') {
           if (COMBAT_SKILLS[k]) {
@@ -5069,7 +5327,7 @@ function openBattle(after) {
         const impactAt = COMBAT_SKILLS[k] ? null : impactIn(cueKindFor('you', k), fireExtra);
         // T2b: Yama's own fireball - the open-palm cast sheet is on screen (castFireReady): the charge sits on the palm of frame 2, the ball leaves the palm of frame 3
         const yamaId = b.actorId || 'you', cast = isYamaCastFire(fxNow) && !dash && yamaId === 'you' && castFireReady(battleHeroStyle(), g.weapons?.equipped) ? castFirePalmOf(battleHeroStyle()) : null;
-        plays.push({ recipe, src, targets, side:'foe', opts:{ weapon:k === 'atk' ? g.weapons?.equipped : null, crit:d.crit, skill:COMBAT_SKILLS[k] ? k : null, ...(cast ? { palm:cast } : {}) }, srcLive:liveAlly(cast ? 'you' : srcKey), ...(dash ? {numberDelay:0} : {}), delay:dash || COMBAT_SKILLS[k] ? 0 : extraDelay + hitDelay, impactAt });
+        plays.push({ recipe, src, targets, side:'foe', opts:{ move:k, weapon:k === 'atk' ? g.weapons?.equipped : null, crit:d.crit, skill:COMBAT_SKILLS[k] ? k : null, standing, ...(cast ? { palm:cast } : {}) }, srcLive:liveAlly(cast ? 'you' : srcKey), ...(dash ? {numberDelay:0} : {}), delay:dash || COMBAT_SKILLS[k] ? 0 : extraDelay + hitDelay, impactAt });
         const castIn = camera.stageEl() && impactAt != null ? Math.max(0, impactAt / (camera.timeScale || 1) - RECIPE_META[recipe].hit) : extraDelay + hitDelay;   // ms from now to the start of the charge
         if (cast) castFireStart(Date.now() + castIn);   // the sheet starts with the charge: frames 0-2 = FIRE_CHARGE_MS, frame 3 = the release
         // T2: Yama leans into the cast while the hand charges (the picture itself is never touched - only where the whole figure stands, for a moment) - not when the drawn cast pose is used: its own step forward is in the frames
@@ -5094,8 +5352,12 @@ function openBattle(after) {
         }
       }
       if (!plays.length) { stopFxHandled(); return; }
-      for (const p of plays) playBattleFx(p);
+      for (const p of plays) {
+        if (blow) p.onImpact = ms => playBlow(blow, ms);
+        if (playBattleFx(p) && blow) sounded = true;
+      }
     } catch (e) { stopFxHandled(); }
+    finally { if (blow && !sounded) playBlow(blow); }
   };
   /** healing: one soft ring around the team + flowers/petals per healed actor (the L2 CSS glow stays) */
   const playHealBattleFx = async (gains, delayMs, lotus = false) => {
@@ -5167,12 +5429,94 @@ function openBattle(after) {
   const FOE_HURT_HOLD_MS = 60000;
   const foeHurtLate = () => foeHurt.phaseAt === phaseAt && foeHurt.at > Date.now();
   const holdFoeHurt = (youBefore, before = null) => { clearTimeout(foeHurt.timer); foeHurt.phaseAt = phaseAt; foeHurt.at = Date.now() + FOE_HURT_HOLD_MS; foeHurt.youBefore = Number.isFinite(youBefore) ? youBefore : null; foeHurt.before = before; };
+  /** PX3: the clash spark for every guarded hit of this blow, at the blow's own moment (once per hit: guard-spark.js) */
+  const guardSparks = async delayMs => {
+    const b = g.battle, d = b?.dmg, hits = guardedHits(d);
+    if (!hits.length) return;
+    const due = Date.now() + delayMs, foeId = d.counterFoeId;
+    try {
+      await dlg.querySelector('.combat-arena')?._battleSpriteFit;
+      for (const h of hits) {
+        const key = keyOfActor(h.id), rect = await fxRect(allyImg(key));
+        if (g.battle !== b || !dlg.open) return;
+        if (rect) playGuardSpark({ rect, from:fxRectSync(foeImg(foeId)), live:() => fxRectSync(allyImg(key)), delay:Math.max(0, due - Date.now()) });
+      }
+    } catch (e) { /* the blow plays without the spark */ }
+  };
+  /** PX3: which fallen foes on screen give up their soul (soul-rise.js).  Returns the souls still to launch; a body whose soul has already left is marked to fade at once, so a repaint
+   *  never shows it again.  Reduced motion: none, the body lies as before. */
+  const soulsFlown = new WeakMap();   // battle -> Map(foe id -> when its soul left · null = not yet)
+  const soulRoot = (b, id) => dlg.querySelector(`.combat-arena .fig.foe[data-foe-id="${CSS.escape(String(id))}"]`) || (b.foes.length === 1 ? dlg.querySelector('.combat-arena .fig.foe') : null);
+  const fadeSoulBody = (root, left) => {
+    if (!root) return;
+    root.classList.add('soul-out');
+    root.style.setProperty('--soul-delay', Math.round(left + RISE.bodyAt - Date.now()) + 'ms');
+  };
+  const fadeSoulBodies = (b, view) => {
+    if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return [];
+    const dead = (view.foes || []).filter(f => f.hp <= 0 && soulRises(b, f));
+    if (!dead.length) return [];
+    const catalog = loadPoseCatalog();
+    const plan = risePlan(dead.map(f => {
+      const pick = catalog && resolveFoePose(catalog, foeCombatKeys(storyFoeArt(f.sp), b.zone || g.zone), ['ko']);
+      return { id:f.id, since:koSince(b, 'foe:' + f.id), restMs:pick ? koRestMs(pick.rec) : KO.fallMs };
+    }), Date.now());
+    let flown = soulsFlown.get(b);
+    if (!flown) soulsFlown.set(b, flown = new Map());
+    const launch = [];
+    for (const p of plan) {
+      if (!flown.has(p.id)) {
+        flown.set(p.id, p.launch ? null : 0);   // 0 = the scene opened on an old body: no soul, the body is already gone
+        if (p.launch) launch.push({ id:p.id, due:Date.now() + p.wait, gap:p.gap });
+      }
+      if (flown.get(p.id) != null) fadeSoulBody(soulRoot(b, p.id), flown.get(p.id));
+    }
+    return launch;
+  };
+  /** PX3: the ghosts are cut while the fight is still quiet (5-9 ms a picture, one per idle slot), so nothing is built on the frame the foes fall.  Cached per picture: a repaint costs a lookup. */
+  const warmGhosts = (b, view) => {
+    if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const alive = (view.foes || []).filter(f => f.hp > 0 && soulRises(b, f));
+    if (!alive.length) return;
+    const idle = globalThis.requestIdleCallback || (fn => setTimeout(fn, 60));
+    const next = i => { if (i < alive.length && g.battle === b && dlg.open) idle(() => { buildGhost(foeImg(alive[i].id)); next(i + 1); }, { timeout:600 }); };
+    dlg.querySelector('.combat-arena')?._battleSpriteFit?.then(() => next(0)).catch(() => {});
+  };
+  /** PX3: the result button of a fight with several foes stands mid-screen, above the effects - a soul whose way up lies behind it climbs on until it is clear above (the button never moves,
+   *  and every soul stays in its own column, so several still read apart on a narrow screen).  0 = nothing in the way. */
+  const soulClimb = (img, rect) => {
+    const fin = dlg.querySelector('.combat-arena [data-fin]')?.getBoundingClientRect(), box = img.getBoundingClientRect();
+    if (!fin?.width || !box.height || fin.top >= box.bottom) return 0;
+    const centre = (box.left + box.right) / 2, half = (rect.r - rect.l) / 2;
+    return centre + half <= fin.left || centre - half >= fin.right ? 0 : box.bottom - fin.top + Math.round(rect.b - rect.t) * .45;
+  };
+  const sendSoulUp = async (b, soul) => {
+    const gone = () => g.battle !== b || !dlg.open;
+    try {
+      await dlg.querySelector('.combat-arena')?._battleSpriteFit;
+      const ghost = await buildGhost(foeImg(soul.id));
+      await waitMs(Math.max(0, soul.due - Date.now()));
+      // a card or a team-wide blow still on screen: the soul waits for it (the body lies there meanwhile)
+      let held = false;
+      for (let n = 0; n < 40 && !gone() && fxBlowRest() > 0; n++) { held = true; await waitMs(Math.min(120, fxBlowRest())); }
+      if (held) await waitMs(soul.gap);
+      if (gone()) return;
+      const img = foeImg(soul.id), rect = await fxRect(img);
+      if (gone()) return;
+      const left = Date.now();
+      soulsFlown.get(b).set(soul.id, left);
+      fadeSoulBody(soulRoot(b, soul.id), left);
+      if (rect) playSoulRise({ rect, ghost, flip:getComputedStyle(img).transform.startsWith('matrix(-'), climb:soulClimb(img, rect), ms:RISE.ms });
+    } catch (e) { /* the body simply stays */ }
+  };
   const releaseFoeHurt = (fallbackMs = 0) => {
     const b = g.battle, turn = phaseAt;
     if (!b || foeHurt.phaseAt !== turn) return;
     const at = cueImpactDate != null ? cueImpactDate : Date.now() + fallbackMs;
     foeHurt.at = Math.max(Date.now(), at);
-    sfx('hurt', (foeHurt.at - Date.now()) / 1000);   // FB6 BA2: booked on the audio clock for the blow's own moment - a late frame cannot delay it
+    const blow = typeof foeBlow === 'function' ? foeBlow() : null; if (!blow?.fx) sfx('hurt', (foeHurt.at - Date.now()) / 1000);   // FB6 BA2: booked on the audio clock for the blow's own moment. SFX2: a recorded kind replaces the thud (below, or stageStrike for a drawn arena move)
+    if (typeof guardSparks === 'function') guardSparks(foeHurt.at - Date.now());   // PX3
+    if (blow?.fx && !arenaMotion) playBlow(blow, foeHurt.at - Date.now() + BLOW_PAINT_MS);   // SFX2: the hurt and its number are painted by the timer below
     clearTimeout(foeHurt.timer);
     foeHurt.timer = setTimeout(() => {
       if (g.battle !== b || !dlg.open || phaseAt !== turn) return;
@@ -5285,7 +5629,7 @@ function openBattle(after) {
   };
 
   // Use the fitted, opaque sprite bounds, including the attacker's current step.
-  const stageStrike = async (move, image, hits, {enemy=false, allies=enemy, contact, support=false}={}) => {
+  const stageStrike = async (move, image, hits, {enemy=false, allies=enemy, contact, support=false, blow=null}={}) => {
     const special = arenaMoves[move] || (move==='teamJudgment' ? 'judgment' : move);
     contact ??= contactMs[special] ?? 390;
     const stage = dlg.querySelector('.combat-arena');
@@ -5295,7 +5639,7 @@ function openBattle(after) {
       rect:await fxRect(allies ? allyImg(keyOfActor(h.id)) : foeImg(h.id)), dmg:h.damage,
       live:allies ? liveAlly(keyOfActor(h.id)) : liveFoe(h.id)   // LT1
     })))).filter(t=>t.rect);
-    if (!stage?.isConnected || !src || !targets.length) return 0;
+    if (!stage?.isConnected || !src || !targets.length) { if (blow) playBlow(blow); return 0; }
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (enemy && !support && !reduced) {
       if (special==='charge' || special==='punch') {
@@ -5316,7 +5660,10 @@ function openBattle(after) {
       const visibility = image.style.visibility;
       spec.onPose = active => { image.style.visibility = active ? 'hidden' : visibility; };
     }
-    return playBattleFx(spec);
+    if (blow) spec.onImpact = ms => playBlow(blow, ms);
+    const duration = playBattleFx(spec);
+    if (blow && !duration) playBlow(blow);
+    return duration;
   };
   const dashRoot = () => dash && (dash.side === 'you'
     ? allyImg(dash.key)?.closest('[data-crew-pick]') : foeImg(dash.key)?.closest('.fig.foe'));
@@ -5386,6 +5733,7 @@ function openBattle(after) {
   const runDash = async ({ charge = false, side = 'you', key, targetImage, contact, pose, travel, onHit, onFinish, action, cardAction = action, crew, displayOnly = false, visualSkill = null, origin = null, closingHit = null, skillHit = null }) => {
     const b = g.battle, stage = dlg.querySelector('.combat-arena');
     if (!b || !stage) return;
+    const blow = typeof dashBlow === 'function' ? dashBlow({ side, key, action, visualSkill, closing:!!closingHit }) : null;   // SFX2: read before the command is paid
     phase = side; phaseAt = Date.now(); commandMenuOpen = false;
     setMoveName(side === 'you' ? action : null, side === 'foe' ? b.ultimate : null);
     // Lock synchronously before the asynchronous opaque-bound measurement.
@@ -5428,7 +5776,7 @@ function openBattle(after) {
     // gives the runner `.turn-forward` (a teammate who is not the actor on turn steps forward by --turn-step-x the moment it runs - Yama does it in his own combo slot), so each
     // runner overshot by exactly that step and came to rest INSIDE the foe's picture, drawn under it (that was the "vanishing"). Measure again now that the layout has settled,
     // from the edge of the foe that faces the runner, so the stop is the visible edge to visible edge gap for every size of foe.
-    let delta2 = delta;
+    let delta2 = delta, restLeft = null;
     if (!reduced) {
       await bounded(dlg.querySelector('.combat-arena')?._battleSpriteFit, () => false);
       await bounded(Promise.all((dashRoot()?.getAnimations({subtree:true}) || []).filter(a => Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a => a.finished.catch(() => {}))), () => []);
@@ -5440,6 +5788,15 @@ function openBattle(after) {
         const gap = 8;
         delta2 = planDash(src2, tgt2, gap, ally, battleFloorY());
         dash.source = src2;
+        // FB8 FT1 / FT2: the combined strike keeps its own edge tracking, the fire charge runs through, a lethal skill keeps clear of the fall
+        if (!ally?.combo && !ally?.charge && !ally?.falls) {
+          const runner = side === 'you' ? allyImg(key) : foeImg(key);
+          const atlas = typeof blowReach !== 'function' ? null : side === 'you' ? allyBlowAtlas(actor) : foeBlowAtlas(foeActionPose(key));
+          // Yama and Nira are drawn by their own players: their swing's length is already in ALLY_REACH (battle-dash.js)
+          const reach = typeof blowReach !== 'function' || side === 'you' && !atlas ? null : blowReach({ runner, box:src2, atlas, contactMs:contact ?? 260,
+            targetRoot:aim?.closest(side === 'you' ? '.fig.foe' : '[data-crew-pick]'), targetBox:tgt2, dy:delta2.y });
+          if (reach != null) { delta2.x = reach; restLeft = src2.l - (origin?.x || 0); }
+        }
       }
     }
     // Both measurements include the walk to centre. Return an absolute
@@ -5448,7 +5805,7 @@ function openBattle(after) {
     // T3: the lowest the translation may go (feet on the floor line) - alignCombo moves delta.y later and must respect it too
     const floorNow = battleFloorY();
     const minY = floorNow == null || !dash.source?.b ? -Infinity : floorNow - dash.source.b + (origin?.y || 0);
-    if (ally && !reduced && tgtFoeId) dash.stop = { ally, tgtFoeId, delta:delta2, minY };
+    if (ally && !reduced && tgtFoeId) dash.stop = { ally, tgtFoeId, delta:delta2, minY, restLeft };
     const timing = charge ? chargeTiming(leadIn, reduced, displayOnly ? pose : undefined)
       : dashTiming({ contact, pose, reduced, leadIn, travel });
     // Use the same dash clock for the approach and the already resolved blow.
@@ -5464,7 +5821,8 @@ function openBattle(after) {
     let clockAt = performance.now(), elapsed = 0;
     // FB6 BA2: the blow's sound is booked a little before contact (a fight with the story's finale card keeps the old way: that card holds the clock)
     let blowBooked = false;
-    const blowKey = side === 'you' ? action : 'foe', blowLead = finishCut || typeof bookBlowSound !== 'function' ? 0 : blowLeadMs(blowKey);
+    const blowKey = side === 'you' ? action : 'foe';
+    const blowLead = finishCut || typeof bookBlowSound !== 'function' ? 0 : Math.max(blowLeadMs(blowKey), blow?.fx ? battleSoundLead(blow.fx) * 1000 + 40 : 0);   // SFX2: room for the whoosh before the hit
     const advance = createDashSequence({ timing, delta:delta2, origin,
       onPosition:position => { dash.position = position; applyDashPosition(); },
       onPose:() => {
@@ -5484,10 +5842,12 @@ function openBattle(after) {
         // fit back the runner clear of the wider SD fall during recovery.
         if (ally && !displayOnly && ['boss-tester-west','zone-boss-asia','char-lupin'].includes(spriteKey(ally.targetSrc)))
           ally.falls = b.foes.some(f => String(f.id) === tgtFoeId && f.hp <= 0);
+        if (!blowBooked && blow?.fx && playBattleSound(blow.fx, .05)) blowBooked = true;   // not booked ahead (finale card): the repaint below comes first
         if (!blowBooked) powerSound(side === 'you' ? action : 'foe');
         if (side === 'foe') yamaHurtVoice();   // VO1
         else if (!displayOnly && b.dmg?.foe > 0) foeSfx('hurt', b.dmg.foeId ?? b.dmg.foeHits?.[0]?.id ?? tgtFoeId);   // SF2: the blow lands on the monster (same instant as the number)
         paint();
+        if (side === 'foe' && !displayOnly && typeof guardSparks === 'function') guardSparks(0);   // PX3: the single-fighter strike lands here (after the paint: the figures measured are the ones on screen)
         // Use the actual contact instant; the recipe's own delay must not add a second hit delay.
         cueImpactAtMs = performance.now();
         if (!closingHit && !skillHit) {
@@ -5512,7 +5872,7 @@ function openBattle(after) {
       if (!userPaused && !pauseDlg.open) elapsed += closingHit || charge ? Math.min(80,now-clockAt) : now-clockAt;
       if (dash.chargeKey) dash.chargeMs = Math.max(0, elapsed - leadIn);
       clockAt = now;
-      if (!blowBooked && blowLead && !userPaused && !pauseDlg.open && timing.hit - elapsed <= blowLead) { blowBooked = true; bookBlowSound(blowKey, Math.max(0, timing.hit - elapsed)); }
+      if (!blowBooked && blowLead && !userPaused && !pauseDlg.open && timing.hit - elapsed <= blowLead) { blowBooked = true; bookBlowSound(blowKey, Math.max(0, timing.hit - elapsed), blow); }
       // Exclude only the extra hold from the real-time cooldown clock.
       if (finishCut) crewClockAt += finishCut.tick(elapsed, advance);
       else advance(elapsed);
@@ -5554,7 +5914,14 @@ function openBattle(after) {
       const key = b.storyInterlude;
       storyActive = true;
       const overlay = document.createElement('div');
-      overlay.className = 'story-battle-overlay'; dlg.replaceChildren(overlay);
+      overlay.className = 'story-battle-overlay'; (dlg.append || dlg.replaceChildren).call(dlg, overlay);   // FB9-T4: the fight stays where it is behind the talk
+      // FB8-T2: a talk scene inside a fight stands on the fight's own ground
+      if (typeof battleBackground === 'function') {
+        const bg = battleBackground(g.zone, b, g.player, g.zoneTravel?.active?.route);
+        overlay.style?.setProperty('--battle-bg', `url('${bg}')`);
+        const position = roadBattlePosition(bg);
+        if (position) overlay.style?.setProperty('background-position', position);
+      }
       // EV15: keep the same five-page comic and hold enemy turns while the arena takes over.
       const charge = key === 'th' && b.finaleMove === 'flameCharge';
       const intermission = charge && !b.flameHit ? { after:3, play(resume) {
@@ -5565,7 +5932,7 @@ function openBattle(after) {
           if (g.battle !== b || !storyCharge) return;
           storyCharge = false; storyActive = true; b.commandBusy = false;
           phase = null; dash = null; fxNow = null;
-          dlg.replaceChildren(overlay);
+          (dlg.append || dlg.replaceChildren).call(dlg, overlay);
           resume();
         };
         void runDash({ key:'you', targetImage:foeImg(b.selectedFoeId), action:'flameCharge',
@@ -5585,7 +5952,7 @@ function openBattle(after) {
     // ไม่ใช่พุ่งเข้าใส่ยมบาทน้อย ต้อง flash ที่ตัวศัตรูเอง ไม่ใช่ที่ยมบาทน้อย (ดู B.dmg.confuseSelf ใน game.js)
     const confuseHit = !!(b.dmg && (b.dmg.confuseSelf > 0 || b.dmg.burnSelf > 0 && !(b.dmg.you > 0 || b.dmg.crew > 0)));
     // ระหว่างจังหวะ "ตาเรา" ให้โชว์ภาพนิ่งตอนที่เขายังไม่สวน เลือดฝั่งเราจึงยังไม่ลด
-    const view = skillView ? { ...b, ...skillView, over:null } : phase === 'you' && b.mid
+    let view = skillView ? { ...b, ...skillView, over:null } : phase === 'you' && b.mid
         ? { ...b, foes:b.mid.foes, selectedFoeId:b.mid.selectedFoeId,
             youHp: b.mid.youHp, talk: b.mid.talk,
             dmg: { foe: b.dmg ? b.dmg.foe : 0, you: 0, foeId: b.dmg?.foeId, foeHits:b.dmg?.foeHits } }
@@ -5596,8 +5963,10 @@ function openBattle(after) {
             // FB5-BV4: before the blow lands our side shows no hurt: the old hit points, no number, no flinch (foeHurt: see holdFoeHurt)
             ...(!confuseHit && foeHurtLate() ? { hurtAt:foeHurt.at, ...(foeHurt.youBefore != null ? { youHp:foeHurt.youBefore } : {}) } : {}) }
         : { ...b, dmg: { foe: 0, you: 0 } };
+    // FB8-T3: once Kuroha's fan has landed, the spirits that were left are shown knocked down (the battle's own numbers are not touched)
+    if (devaScene?.blown) view = { ...view, foes:view.foes.map(f => devaThrown.includes(f.id) ? { ...f, hp:0 } : f) };
     // พลังบ้าคลั่งไม่ใช่การโจมตี — ยมบาทน้อยไม่พุ่ง ศัตรูไม่สะดุ้ง (ดู arena(): raging)
-    const act = (dash && !dash.hit) || (skillView && (!fxNow || skillView.dmg || !b.dmg?.foeHits)) ? null : phase === 'you' && fxNow?.key === 'rage' ? null
+    const act = b.devaStrike && !phase ? null : (dash && !dash.hit) || (skillView && (!fxNow || skillView.dmg || !b.dmg?.foeHits)) ? null : phase === 'you' && fxNow?.key === 'rage' ? null
               : phase === 'you' && fxNow?.key === 'defend' ? null      // L2: defending is not an attack — nobody lunges or flinches
               : phase === 'you' && fxNow?.key === 'summonCall' ? null      // FB3-EV5: calling a helper from the lamp is not an attack either
               : phase === 'you' ? { lunge: 'you', struck: 'foe' }
@@ -5607,14 +5976,14 @@ function openBattle(after) {
     // ข้อ C คุณเป้ 25 ก.ย. 2569 — ยักษ์ทวารบาลเข้าร่วมทุกฉากต่อสู้ให้เองถ้าจ้างไว้แล้ว ไม่กินโควตา
     // ใช้ลำดับยักษ์ → ยมทูต → ยมบาทน้อย ให้ตรงกับการ์ด (การ์ดคูลดาวน์ใช้ระบบเดียวกับยมทูตใน arena() ด้านล่าง
     // แค่แยกแหล่งเวลา/ระยะคูลดาวน์เป็น GUARD.battleCd ผ่าน c.k==='guard')
-    let squadMembers = g.guardActive() && !(b.absentActors || []).includes(g.guard.id) ? [{ ...g.guard, name: guardName(g.zone) }, ...battleHelpers] : [...battleHelpers];
+    let squadMembers = g.guardActive() && !(b.absentActors || []).includes(g.guard.id) ? [{ ...g.guard, name: guardName(g.zone, getLang()) }, ...battleHelpers] : [...battleHelpers];
     if (dash?.actor && dash.actor.id !== 'you' && !squadMembers.some(c => c.id === dash.actor.id)) squadMembers.push(dash.actor);
     if (phase === 'foe') for (const c of b.dmg?.hitActors || (b.dmg?.hitActor ? [b.dmg.hitActor] : [])) {
-      if (!squadMembers.some(s => s.id === c.id)) squadMembers.push({...c,name:c.name || guardName(g.zone)});
+      if (!squadMembers.some(s => s.id === c.id)) squadMembers.push({...c,name:c.name || guardName(g.zone, getLang())});
     }
     // KO-CREW: teammates who fell stay in the scene (lying down) in the slot they had - same order all battle long. They are not in battleActors(), so they
     // get no turn, no target and no hit; the squad list and the cards only DRAW them.
-    for (const c of g.battleFallen()) if (!squadMembers.some(s => s.id === c.id)) squadMembers.push(c.k === 'guard' ? { ...c, name: guardName(g.zone) } : c);
+    for (const c of g.battleFallen()) if (!squadMembers.some(s => s.id === c.id)) squadMembers.push(c.k === 'guard' ? { ...c, name: guardName(g.zone, getLang()) } : c);
     { const standing = g.summonedActor(true) || skillView?.helper; if (standing && !squadMembers.some(s => s.id === standing.id)) squadMembers.push(standing); }   // FB3-EV5: the helper from the lamp stands in the team (drawn + gets turns; the foes never hit it)
     { const order = (b.squadOrder ||= []); for (const c of squadMembers) if (!order.includes(c.id)) order.push(c.id);
       squadMembers.sort((a, z) => order.indexOf(a.id) - order.indexOf(z.id)); }
@@ -5818,11 +6187,13 @@ function openBattle(after) {
     }
     // Hold the existing weather layer while the ultimate owns the frame budget.
     if (b.sceneBiome !== 'water-cave') mountSceneAtmosphere(stage,{zone:g.zone,context:'battle',
-      paused:()=>userPaused || document.hidden || !!arenaMotion || !!ultimateStyles[skillView?.move] || ultimateActive()
+      paused:()=>userPaused || document.hidden || !!arenaMotion || !!ultimateStyles[skillView?.move] || ultimateActive(),
+      busy:()=>!!(dash || phase)   // FB8 VD1: a blow is being played
     });
     applyDashPosition(stage);
     if (!phase) clearMoveName(); else renderMoveName();
     attachBattleFx(stage); stage.classList.toggle('fx-handled', fxHandled && !!phase);
+    try { prepareSwordRing(g.weapons?.equipped); } catch (e) { /* the old arc line plays */ }   // PX2: decoded before the first blow, not during it
     // FX2a: fetch the TsubuNova sheets only for the moves this battle can actually use (the foes' skills, the lamp helpers in the slots) - nothing for a battle that has none
     try { prepareFlipbooks([...(b.foes || []).flatMap(f => (f.skills || []).map(sk => sk.id)), ...LAMP.slottedSummoners(g)]); } catch (e) { /* the move just plays without the extra layer */ }
     // HY1: the hypnosis recipe (Yama's power, or Kan in the team) has its own sheet - fetched only when this battle can cast it
@@ -5845,6 +6216,7 @@ function openBattle(after) {
       mountBattleSword(stage, battleHeroStyle(), dash?.poseAt || phaseAt, g.weapons?.equipped, rate, camera.rectOf);   // BT5: always the camera-at-rest rect (was: combo only) so the slash is not zoom x bigger than the standing picture
     }
     else if (!(dash?.chargeKey && dash.key === 'you')) mountBattleSwordIdle(stage, battleHeroStyle(), camera.rectOf, g.weapons?.equipped);   // FB2-v2: was `!phase && !b.over` — while a teammate acted / the enemy struck / the fight was over, Yama fell back to the small standing-with-book picture
+    mountBattleLight(stage, b, camera.rectOf, spriteRectSync);
     // ชื่อฉากตัวทองล้วน ตามแบบ — ตัดอีโมจิ/สัญลักษณ์นำหน้าออก (⚠️ ฯลฯ)
     const sceneTitle = stage.querySelector('.ttl');
     if (sceneTitle) sceneTitle.textContent = sceneTitle.textContent.replace(/^[^\p{L}\p{N}]+/u, '');
@@ -5954,10 +6326,11 @@ function openBattle(after) {
       // A late image (notably Nira's idle cell) can change the formation step
       // after launch. Correct only an overrun, never chase a recoiling foe.
       if (result && dash?.stop && !dash.stop.ally.combo && dash.posed && !dash.returning) {
-        const { ally, tgtFoeId, delta } = dash.stop;
+        const { ally, tgtFoeId, delta, restLeft } = dash.stop;
         const src = fxRectSync(allyImg(dash.key)), tgt = fxRectSync(foeImg(tgtFoeId));
         if (src && tgt) {
-          const correction = planDash(src, tgt, 8, ally).x;
+          // FB8 FT2: a stop taken from the painted outlines keeps them - only a formation step that pushed the runner on is taken back (the box rule pulled it short)
+          const correction = restLeft != null ? restLeft + delta.x - src.l : planDash(src, tgt, 8, ally).x;
           if (correction < -.5) { delta.x += correction; dash.position.x = delta.x; }
         }
       }
@@ -5975,11 +6348,19 @@ function openBattle(after) {
         root.style.setProperty('--fall-delay', (koSince(b,key) - Date.now()) + 'ms');
       }
     }
+    const souls = typeof fadeSoulBodies === 'function' ? fadeSoulBodies(b, view) : [];   // PX3
     fitTeam();
     aimFoeLunge();   // FB3-BT8a: every repaint builds fresh elements (the animation restarts), so the measured distance is handed to them each time, after the layout is back
+    if (typeof warmGhosts === 'function') warmGhosts(b, view);
+    for (const soul of souls) sendSoulUp(b, soul);
     mountNiraCombatSprite(stage,g.zone,b,phase,fitTeam,()=>{const at=foeFlinchAt();if(at!=null)return at;const cut=dlg.querySelector('.action-cutscene');return cut?Date.now()+Math.max(0,Math.round(ACTION_CUT_MS*.88)-(Date.now()-phaseAt)):0;},dash?.poseAt || phaseAt || Date.now());
     if (dash) stage.querySelectorAll('.lunge').forEach(el => el.classList.remove('lunge'));
-    cameraSync(b, !!(b.over || prepOn), activeKey);
+    cameraSync(b, !!(b.over || prepOn || (b.devaStrike && !phase)), activeKey);
+    // FB8-T3: Kuroha's arrival - no commands, no enemy turn; it starts once Yama's blow has been played out
+    if (b.devaStrike) {
+      devaThrowFoes(stage);
+      if (devaScene || (!phase && !dash && !skillView)) startDevaStrike(stage, b);
+    }
     Promise.all([stage._battleSpriteFit, whenPoseCatalogReady()]).then(([, animSprites]) => {
       if(!stage.isConnected)return;
       // O2 A/E: when a full-screen cutscene card covers the arena (boss ultimate, Yama's/crew's special), the hurt poses used to play
@@ -6019,7 +6400,7 @@ function openBattle(after) {
           // Only the ordinary dash uses a DOM atlas. The special owns its FX canvas.
           const attack = summonAttack(c.summonKey);
           if (attack && fxNow?.action === 'helper:attack' && dash?.posed && !dash.returning && !matchMedia('(prefers-reduced-motion: reduce)').matches)
-            entries.push({root,key:attack.sheet,mode:attack.mode,face:attack.face,startedAt:dash.poseAt,returnToStand:true});
+            entries.push({root,key:attack.sheet,mode:attack.mode,face:attack.face,startedAt:dash.poseAt,returnToStand:true,memo:(dash.poseMemo ||= {})});
           continue;
         }
         const actingId = dash?.actor?.id || b.helper?.id || b.actorId;
@@ -6027,8 +6408,8 @@ function openBattle(after) {
         const ko=koInfo.get(c.id), koMode=ko?.pose&&(ko.phase==='fall'||ko.phase==='down');
         const mode=koMode?'ko':phase==='foe'&&hits.has(c.id)?'hurt':attacking?'attack':'idle';
         const atlasKey=allyPoseKey(c,mode);
-        const frameHeights = atlasKey === 'foe:boss-guanyu-asia' && mode === 'attack' ? GUAN_YU_THRUST_HEIGHTS : null;
-        entries.push({root,key:atlasKey,frameHeights,face:teamAtlasFace(atlasKey,mode),mode,startedAt:mode==='ko'?koSince(b,c.id):mode==='idle'?key.length*271:mode==='hurt'?flinchStart():(dash?.poseAt||(crewCast.phaseAt===phaseAt?crewCast.at:phaseAt))});
+        const memo = mode === 'attack' && dash?.posed ? (dash.poseMemo ||= {}) : undefined;   // FB8 FT1: every cell of the blow is shown
+        entries.push({root,key:atlasKey,bodyHeights:ALLY_BODY_HEIGHT[atlasKey],memo,face:teamAtlasFace(atlasKey,mode),mode,startedAt:mode==='ko'?koSince(b,c.id):mode==='idle'?key.length*271:mode==='hurt'?flinchStart():(dash?.poseAt||(crewCast.phaseAt===phaseAt?crewCast.at:phaseAt))});
       }
       if(koInfo.get('you')?.pose&&['fall','down'].includes(koInfo.get('you').phase))entries.push({root:stage.querySelector('.fig.you'),key:koInfo.get('you').key,mode:'ko',startedAt:koSince(b,'you')});
       else if(phase==='foe'&&b.dmg?.you>0)entries.push({root:stage.querySelector('.fig.you'),key:`yama:${battleHeroStyle()}`,weapon:g.weapons?.equipped,mode:'hurt',startedAt:flinchStart()});
@@ -6049,7 +6430,7 @@ function openBattle(after) {
         const pick=resolveFoePose(animSprites,keys,modes);
         if(!pick)continue;
         const {key,mode}=pick,wail=mode==='group'&&!!b.ultimate?.noCard;
-        entries.push({root,key,mode,face:foePoseFace(pick,foeAtlasFace),bodyHeights:FOE_SIDE_CREW_BODY_HEIGHT[key],startedAt:mode==='idle'?key.length*331:mode==='hurt'?hurtStart():foeActionStart(pick,wail),...(mode==='idle'||mode==='hurt'?{}:{settle:0})});   // FA2c: a drawn move ends on its last frame, then the foe stands again (combat-sprites.js `settle`)
+        entries.push({root,key,mode,face:foePoseFace(pick,foeAtlasFace),bodyHeights:FOE_SIDE_CREW_BODY_HEIGHT[key],memo:dash?.posed&&dash.side==='foe'&&dash.key===id&&mode!=='idle'&&mode!=='hurt'?(dash.poseMemo||={}):undefined,startedAt:mode==='idle'?key.length*331:mode==='hurt'?hurtStart():foeActionStart(pick,wail),...(mode==='idle'||mode==='hurt'?{}:{settle:0})});   // FA2c: a drawn move ends on its last frame, then the foe stands again (combat-sprites.js `settle`)
       }
       // combat-sprites.js (Codex, read-only) measures roots with getBoundingClientRect(); while the camera is zoomed that rect is scaled, so hand it
       // roots whose rect is the un-zoomed one (everything else passes straight through to the real element)
@@ -6286,7 +6667,7 @@ function openBattle(after) {
     }
     dlg.querySelectorAll('[data-act]').forEach(el => el.onclick = () => {
       if (phase || el.disabled) return;
-      // QUEST-REWARDS: team-wide / area ultimates need no target or receiver (พระคุณปลดปล่อย · ทวารบาลยืนรับแค้น); เนตรรอคำอนุญาต still asks for the foe it reads
+      // QUEST-REWARDS: team-wide / area ultimates need no target or receiver (พระคุณปลดปล่อย · ทวารบาลยืนรับแค้น); เนตรซาโตริ still asks for the foe it reads
       const wide = COMBAT_SKILLS[el.dataset.act]; if (wide?.quest && (wide.area || (wide.team && !wide.target))) { executeCommand(el.dataset.act, 'you'); return; }
       if (el.dataset.act === 'cooldownClock' || immediateSelfSkill(el.dataset.act)) { executeCommand(el.dataset.act, 'you'); return; }
       b.command = el.dataset.act;b.commandLabel=(el.querySelector("b")?.textContent||el.textContent).trim();b.commandTarget=null;b.commandRecipient=null;paint();
@@ -6381,16 +6762,18 @@ function openBattle(after) {
         } else {
           const heal = COMBAT_SKILLS[action].heal, flight = !reduced && contactMs[action];
           if (COMBAT_SKILLS[action].heal) sfx('restore');
+          const blow = heal || typeof dashBlow !== 'function' ? null : blowSound({ move:ultimateStyles[action] ? action : null, sheet:allySheet(who), recipe:recipeFor(action, { zone:who.homeZone || g.zone }) });   // SFX2: never silent
           phase = 'you'; phaseAt = Date.now();
           fxNow = {key:heal ? 'health' : 'atk', action, side:heal ? 'you' : 'foe',crew:who.id === 'you' ? null : who.k,recipient};
           if (flight) {
             paint();
-            await stageStrike(action,allyImg(keyOfActor(who.id)),allDamage.foeHits);
+            await stageStrike(action,allyImg(keyOfActor(who.id)),allDamage.foeHits,{blow});
             await waitMs(flight);
             if (g.battle!==b || !dlg.open) return;
           }
           impact(); paint();
-          if (!flight) await startMoveFx('you', action);
+          if (blow && reduced) playBlow(blow);
+          if (!flight) await startMoveFx('you', action, 0, 0, reduced ? null : blow);
           if (!reduced) await waitMs(550);
         }
       }
@@ -6446,7 +6829,7 @@ function openBattle(after) {
       const vitalsBefore = vitalsOf(g);
       const helperBefore = k==='helper:move' && ultimateStyles[g.battle.summoned?.key]
         ? g.battle.foes.map(f=>({...f})) : null;
-      if (isMeleeAction(k) && g.battle.turnQueue && !['dad','yama'].includes(g.battle.kind) && !(k === 'flameCharge' && g.battle.breachFinale)) {
+      if (isMeleeAction(k, k === 'guard' ? g.guard?.homeZone || g.zone : undefined) && g.battle.turnQueue && !['dad','yama'].includes(g.battle.kind) && !(k === 'flameCharge' && g.battle.breachFinale)) {
         const who = g.battleActors().find(a => a.id === (g.battle.actorId || 'you'));
         if (!who || g.battle.commandBusy || g.currentBattleTurn()?.side !== 'ally') return;
         if (who.summoned && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -6460,7 +6843,7 @@ function openBattle(after) {
         const charge = isFlameCharge(k);
         if (who.id === 'you' && charge) yamaVoice('flameCharge');   // VO5
         else if (who.id === 'you' && k === 'atk') yamaVoice('attack');   // VO1: ~1 in 3, never over another voice (sfx.js VOICE_RULES)
-        else if (who.id !== 'you') playCrewVoice('attack', crewVoiceGroup(who), getLang());   // VO4
+        else if (who.id !== 'you' && !(action === 'guard' || action.startsWith('crew:'))) playCrewVoice('attack', crewVoiceGroup(who), getLang());   // VO4 · VO8: a move with a card says its name there, no shout under it
         const contact = charge ? 0 : who.id === 'you' ? swordContactMs(SWORD_FRAME_MS) : poseContactMs(poseDurations(atlas)) || 260;
         const durations = poseDurations(atlas);
         runDash({ key:keyOfActor(who.id), targetImage:foeImg(g.battle.selectedFoeId), action:k, cardAction:action,
@@ -6482,7 +6865,6 @@ function openBattle(after) {
       // A finishing blow removes the helper from battleActors before the cast is painted.
       const helperNow = motionKey && g.summonedActor();
       if (!g.confirmBattleCommand(action, recipient)) { paint(); return; }
-      if (!g.battle && g.devaVisits?.asia?.phase === 'descending') { finish(); return; }
       commandMenuOpen = false;
       // L2: defend is not an attack — no lunge, no slash effect, no counter-attack cutscene
       if (action === 'defend') {
@@ -6503,10 +6885,11 @@ function openBattle(after) {
       if (['fire', 'ice', 'windFan', 'rage', 'valkyrieSpear', 'hypno', 'flameCharge'].includes(k)) yamaVoice(k);   // VO1: Yama shouts the move name (the crew's moves are 'crew:*', never these two)
       else if (k === 'atk' && (g.battle.actorId || 'you') === 'you') yamaVoice('attack');   // FB5-BV1a: a plain swing outside the melee path (fights without a turn queue) used to be silent
       if (g.battle?.dmg?.foe > 0) { const hit = g.battle.dmg; setTimeout(() => foeSfx('hurt', hit.foeId ?? hit.foeHits?.[0]?.id), 380); }   // SF2: a cast / item / team move that hurts the monster - the sound follows the hit (the dash path above does its own)
-      powerSound(k);                            // ท่าไม้ตายทุกท่ามีเสียงของตัวเอง (28C) · ท่าอื่น = 'hit' · F2: ท่าไม้ตายที่มีคัตซีน = เสียงชาร์จ→ระเบิด ~1.3 วิ
+      const blow = typeof castBlow === 'function' ? castBlow(k, helperNow) : null;   // SFX2: a recorded kind waits for the hit (the effect books it)
+      if (!blow) powerSound(k);                            // ท่าไม้ตายทุกท่ามีเสียงของตัวเอง (28C) · ท่าอื่น = 'hit' · F2: ท่าไม้ตายที่มีคัตซีน = เสียงชาร์จ→ระเบิด ~1.3 วิ
       if (k.startsWith('crew:')) refresh();     // กำลังใจของเขาลด แผงข้างล่างต้องอัปเดตด้วย
       const nb = g.battle;
-      if (nb.storyFinale) { sfx('win'); finishAfterKo(nb); return; }
+      if (nb.storyFinale) { if (blow) playBlow(blow); sfx('win'); finishAfterKo(nb); return; }
       if (nb.kind === 'dad') {
         phase='foe'; phaseAt=Date.now(); fxNow={key:'foe',side:'you'}; paint();
         startActionCue(playActionCutscene('boss',nb.ultimate) ? ACTION_CUT_MS : 0); sfx('hurt');
@@ -6526,7 +6909,7 @@ function openBattle(after) {
       fxHandled = true;                         // M2: the canvas effect owns the numbers + old static image from this paint on
       paint();
       let cutMs = 0;
-      if (k === 'crew:nira') { playNiraHealingCutscene(dlg,g.zone,artUrl('crew-nira','png',g.zone),ACTION_CUT_MS,()=>camera.cue('idle'),battleCutscenes.image(niraHealingCutscene(g.zone))); cutMs = ACTION_CUT_MS; }
+      if (k === 'crew:nira') { playNiraHealingCutscene(dlg,g.zone,artUrl('crew-nira','png',g.zone),ACTION_CUT_MS,()=>camera.cue('idle'),battleCutscenes.image(niraHealingCutscene(g.zone))); playSkillVoice(crewMoveVoiceId('nira'), getLang()); cutMs = ACTION_CUT_MS; }
       else if (k.startsWith('summon:') || k === 'helper:move') {   // T4: the helper's picture (Codex slot - the old Hanuman sweep picture stands in), its name + move + the line it says · FB3-EV5: now played for the standing helper's own move
         const sk = k.startsWith('summon:') ? k.slice(7) : helperNow?.summonKey, sd = LAMP.summonerOf(sk), lang = getLang();
         playSkillVoice(sk, lang);
@@ -6548,12 +6931,12 @@ function openBattle(after) {
           for (const {id} of hits) allyImg(keyOfActor(id))?.closest('[data-crew-pick]')
             ?.insertAdjacentHTML('beforeend', '<i class="golden-bell" aria-hidden="true"></i>');
         }
-        motionMs = await stageStrike(key,image,hits,{allies:guard,support:guard});
+        motionMs = await stageStrike(key,image,hits,{allies:guard,support:guard,blow});
         // Leave the domes readable after the overlapping heal and hex-shield flashes.
         if (guard) motionMs = Math.max(motionMs, reduced ? 1000 : 2000);
       } else {
         startActionCue(cutMs);
-        startMoveFx('you', k, cutMs ? cutMs - 120 : 0, cutMs);
+        startMoveFx('you', k, cutMs ? cutMs - 120 : 0, cutMs, blow);
       }
 
       clearTimeout(phaseTimer);
@@ -6599,7 +6982,7 @@ function openBattle(after) {
       finaleScheduled=true;
       setTimeout(()=>{finaleScheduled=false;if(g.battle===b&&dlg.open&&!phase&&!b.over&&b.breachFinale==='ready'){if(b.finaleMove==='flameCharge'||b.finaleMove==='fire'||b.finaleMove==='musashiStrike'){b.actorId='you';b.selectedFoeId=b.foes.find(f=>f.boss&&f.hp>0)?.id||b.selectedFoeId;executeCommand(b.finaleMove);}else executeSkill('teamJudgment','you');}},650);
     }
-    if(currentTurn?.side==='foe'&&b.breachFinale!=='ready'&&!phase&&!b.over&&!b.commandBusy&&!enemyScheduled&&!staging&&!userPaused&&!pauseDlg.open){
+    if(currentTurn?.side==='foe'&&b.breachFinale!=='ready'&&!b.devaStrike&&!phase&&!b.over&&!b.commandBusy&&!enemyScheduled&&!staging&&!userPaused&&!pauseDlg.open){
       enemyScheduled=true;
       phaseTimer=setTimeout(async ()=>{
         enemyScheduled=false;
@@ -6620,7 +7003,7 @@ function openBattle(after) {
         // A single-target arena move also has a card. Keep its damage and pose single-target.
         const arenaMove = b.skillNotice?.phase === 'use' && attacker?.skills?.find(s =>
           s.kind === 'heavyHit' && s.id === b.skillNotice.skillId && s.image);
-        const foeCard = b.ultimate || (arenaMove && { name:b.skillNotice.name, image:arenaMove.image });
+        const foeCard = b.ultimate || (arenaMove && { name:b.skillNotice.name, image:arenaMove.image, by:attacker.who });   // TF1: `by` = the name on the card (a single-target move used to read "ศัตรู")
         await battleCutscenes.wait(foeCard?.image);
         if(g.battle!==b||!dlg.open)return;
         const used = b.skillNotice?.phase==='use' && b.skillNotice.foeId===attacker?.id && b.skillNotice.skillId;
@@ -6668,7 +7051,8 @@ function openBattle(after) {
             if (playActionCutscene('boss',foeCard)) await waitMs(reveal);
             if (g.battle!==b || !dlg.open) return;
           }
-          const ms = await stageStrike(arenaMotion,foeImg(attacker.id),b.dmg.enemyHits,{enemy:true,contact});
+          const struck = foeBlow();
+          const ms = await stageStrike(arenaMotion,foeImg(attacker.id),b.dmg.enemyHits,{enemy:true,contact,blow:struck?.fx && !selfHitB ? struck : null});
           if (g.battle!==b || !dlg.open) return;
           phaseTimer=setTimeout(()=>{
             arenaMotion=null; phase=null; fxNow=null; g.finishBattleCommand(); commandMenuOpen=true; finishWave(); paint();
@@ -6695,6 +7079,7 @@ function openBattle(after) {
   function finish() {
     if (finished) return;
     finished = true;
+    devaScene?.destroy();
     dash?.finishCut?.remove();
     clearMoveName();
     camera.detach();
@@ -6763,7 +7148,7 @@ function openBattle(after) {
   let crewClockAt = performance.now();
   const crewTimer = setInterval(() => {
     const now = performance.now(), elapsed = now - crewClockAt; crewClockAt = now;
-    g.advanceBattleTime(elapsed <= 1500 ? elapsed : 0, !userPaused && !pauseDlg.open && !storyActive && dlg.open);
+    g.advanceBattleTime(elapsed <= 1500 ? elapsed : 0, !userPaused && !pauseDlg.open && !storyActive && dlg.open && !g.battle?.devaStrike);
     g.updateActorRecovery();
     dlg.querySelectorAll('[data-act][data-base-ready]').forEach(button => {
       const skill = COMBAT_SKILLS[button.dataset.act];
@@ -6774,7 +7159,7 @@ function openBattle(after) {
       if (remaining && !badge) { badge = document.createElement('em'); badge.className = 'skill-cooldown'; badge.setAttribute('role', 'status'); button.append(badge); }
       if (badge) { if (remaining) badge.textContent = `${remaining}s`; else badge.remove(); }
     });
-    if(!phase&&!enemyScheduled&&!userPaused&&!pauseDlg.open&&dlg.open&&g.currentBattleTurn()?.side==='foe')paint();
+    if(!phase&&!enemyScheduled&&!userPaused&&!pauseDlg.open&&dlg.open&&!g.battle?.devaStrike&&g.currentBattleTurn()?.side==='foe')paint();
     for (const c of g.battleCrew()) {
       const remaining=g.crewCooldown(c), progress=100*(1-remaining/specialCooldown(c));
       const ready=dlg.querySelector(`[data-crew-ready="${crewBattleKey(c)}"] .battle-meter`);
@@ -6822,6 +7207,10 @@ function openZone() {
 function openBorder() {
   if(Math.hypot(g.player.x-FRONTIER.x,g.player.y-FRONTIER.y)>FRONTIER.reach)return;
   borderGateLatched=true;
+  enterGateCourt();
+}
+/** What Yama finds in the gate court - walked down from the town, or (FB7 GU5) come out of the road: a waiting invasion first, else the court itself. */
+function enterGateCourt() {
   // f1 (owner 13 Nov): the border boss is there the first time Yama walks down - not only after leaving and coming back
   const pending=g.breachPending();
   if(pending){if(!g.eventMapClosed[`${g.zone}:${pending.key}`])g.dismissEventAlert(pending.key);openFrontier(false,pending.key);return;}
@@ -6972,7 +7361,9 @@ function openBorderPavilion() {
     <div class="pavilion-interior-actions"><span role="status"></span><button type="button" class="gold" data-pavilion-exit>${en?'Return to the trail':'ออกจากศาลา'}</button></div>`,
     d=>{
       const scene=d.querySelector('.pavilion-interior-scene');
-      const fx=mountInteriorFx(scene,scene.querySelector('.pavilion-interior-bg'),interior);d.addEventListener('close',()=>fx.destroy(),{once:true});
+      const fx=mountInteriorFx(scene,scene.querySelector('.pavilion-interior-bg'),interior),shown=dlgGen;
+      // FX2: the trail dialog this one replaced still has its 'close' queued - a plain once-listener tore the effects down as the pavilion opened.
+      const endFx=()=>{if(d.open&&shown===dlgGen)return;d.removeEventListener('close',endFx);fx.destroy();};d.addEventListener('close',endFx);
       const exit=d.querySelector('[data-pavilion-exit]');
       const status=d.querySelector('.pavilion-interior-actions [role="status"]');
       const meters=[...d.querySelectorAll('[data-pavilion-vital]')];
@@ -7060,7 +7451,7 @@ function openBorderTeam(atGate=false) {
 }
 
 /** FB6-T1 (EV1): ลุงแจว always speaks in the talk scene - at the harbour and at his house on the border. */
-const ferrymanScene = cls => openTalkScene({ who:BOATMAN.name[getLang()==='en'?'en':'th'], npc:talkPortrait('boatman', g.zone, 'normal', { profile:() => BOAT_ART.portrait }), cls });
+const ferrymanScene = cls => openTalkScene({ who:BOATMAN.name[getLang()==='en'?'en':'th'], npc:talkPortrait('boatman', g.zone, 'normal', { profile:() => BOAT_ART.portrait }), cls, actor:'boatman', sceneId:'boatman-first' });
 function openBorderBoatman() {
   const en=getLang()==='en', label=o=>o[en?'en':'th'];
   const say=ferrymanScene('harbour-talk');
@@ -7235,14 +7626,18 @@ function sailTo(to) {
   go();
 }
 /** FB6-T1 (EV0): the caretaker of the zone being left (กานต์ / ซาโตริ / ซิบิล / ไซเฟอร์ - the same worker, renamed per branch) in the talk scene. */
-const kanScene = () => ({ who:crewName(CREW.find(c => c.k === 'kan'), g.zone), npc:talkPortrait('kan', g.zone, 'normal', { profile:talkProfile }) });
+const kanScene = () => ({ who:crewName(CREW.find(c => c.k === 'kan'), g.zone), npc:talkPortrait('kan', g.zone, 'normal', { profile:talkProfile }), actor:`kan-${g.zone}` });
 function startBorderExpedition(to) {
- // FB6-T1 (EV32, and saves left behind by EV31): the route is walked and Yama already stands at its far gate - going forward again crosses, it does not put him back on the trail.
- if(dungeonStatus(g)?.ready&&dungeonAtExit(g)){arriveAtGate(to);return;}
- // The caretaker speaks at the source gate, before a route is created - over the map of the zone being left.
+ // FB7 GU3: the caretaker speaks at the gate Yama walked down to, so the gate court stays behind the talk - never the town (a finished road must not show through either).
+ if(typeof showBattlePlace==='function')void showBattlePlace({gate:true});
  const say=openTalkScene(kanScene());
  let go=false;
- onDlgClose(()=>{if(go&&(dungeonStatus(g)||g.beginBorderDungeon(to)))openDungeon();else openFrontierWalk();});
+ // FB7 GU4: out of the gate the road starts at its mouth, even when a road is already under way (its progress is kept).
+ onDlgClose(()=>{
+  if(!go){openFrontierWalk();return;}
+  if(dungeonStatus(g))g.restartBorderDungeon();else if(!g.beginBorderDungeon(to)){openFrontierWalk();return;}
+  openDungeon();
+ });
  say({text:t('travel.handoff'),choices:[
    {label:t('travel.setOut'),gold:true,attr:'data-border-go',act:()=>{go=true;dlg.close();}},
    {label:t('travel.notYet'),attr:'data-border-stay',act:()=>dlg.close()},
@@ -7287,6 +7682,7 @@ async function startMapJourney(to,mode='boat') {
  const askHandoff=()=>{
   const scene=kanScene();panel.hidden=true;panel.style.display='none';blocker.classList.add('story-talk');   // same box height as in the windows
   handoff=createTalkBox({host:blocker,onTap(){handoff?.finish();}});
+  stageScene(blocker,[{who:scene.who,actor:scene.actor,speaker:'npc'}],{sceneId:'travel-handoff'}).speak(scene.actor);
   handoff.show({who:scene.who,npc:scene.npc,hero:talkPortrait('yama',battleHeroStyle(),'normal',{profile:talkProfile}),speaker:'npc',text:t('travel.handoff'),
    actionsHtml:`<button type="button" class="gold" data-talk-choice data-border-go>${esc(t('travel.setOut'))}</button><button type="button" data-talk-choice data-border-stay>${esc(t('travel.notYet'))}</button>`});
   handoff.el.querySelector('.tk-next').hidden=true;
@@ -7325,8 +7721,11 @@ async function startMapJourney(to,mode='boat') {
  *  changes under it and the same page goes on until the new ground is ready. No panel over an empty screen, and nothing that can be silently dropped half way. */
 async function crossBorder(to,mode,destOutfit,reduced){
  const from=g.zone;let started=false,entered=false;
+ // FB7 GU5 / GU7: on foot, out or back, the road comes out in the destination's gate court - its pictures are fetched under the same loading page.
+ const court=()=>frontierSceneLoad(to,themeBackground(to,'frontier'));
+ court()?.(()=>{}).catch(()=>{});
  const commit=()=>{
-  started=true;g.paused=false;
+  started=true;g.paused=false;borderGateLatched=true;
   if(!beginMapTravel(g,to,{mode,reduced}))return false;
   if(dlg.open)dlg.close();
   setFullMap(false);setMapZoom(0);
@@ -7342,8 +7741,30 @@ async function crossBorder(to,mode,destOutfit,reduced){
   if(g.zone===from){if(mode==='dungeon')openDungeon();else openFrontierWalk();}
   return false;
  }
+ const rest=court();if(rest)await coverScene(to,rest);
+ arriveInGateCourt(mode!=='dungeon');
  refresh();g.onChange();
  return true;
+}
+/** FB7 GU5: out of the road Yama stands at its mouth in the gate court. The arrival story / "back in the zone" window plays with the court behind it,
+ *  and closing it leaves him there: he walks up through the gate into the town himself.
+ *  GU7: `back` = the way back, by the lower steps. In the seized world the Guard at this gate still comes first (story, team page, fight, his release, the fire). */
+function arriveInGateCourt(back=false) {
+ const zone=g.zone;
+ borderGateLatched=true;breachPrepOffered=true;
+ courtDue=back;
+ standAtRoadMouth(zone,g.breachMarch()?.key||g.breachPending()?.key,back);
+ void showBattlePlace({gate:true});
+ const wait=()=>{
+  if(g.over||g.zone!==zone||g.pendingRecovery){courtDue=false;return;}
+  // GU7 seized world: the Guard fight takes the backdrop away; the court is put back behind the windows that follow it
+  if(back&&typeof battlePlace!=='undefined'&&!battlePlace&&!g.battle&&!g.pendingZone&&!g.assetsLoading)void showBattlePlace({gate:true});
+  if(g.battle||g.pendingZone||g.assetsLoading||g.pendingLevel||g.pendingReward||rewardOpen||dlg.open||storyPlaying||g.storyQueue.length||g.notices.length){setTimeout(wait,250);return;}
+  if(g.returnGuardAtGate()){openReturnGuard();setTimeout(wait,250);return;}   // the court walk opens after the Guard is freed, not instead of him
+  courtDue=false;
+  enterGateCourt();
+ };
+ setTimeout(wait,300);
 }
 function openOutfit() {
   pauseForDlg();
@@ -7663,6 +8084,8 @@ function renderBag(selected) {
 const coachEl = $('#coach');
 let coachStep = null;
 
+/** A chapter's hint names the Gate Guard of the zone the player is in. */
+const coachHint = st => st.hint.replace('{guard}', guardName(g.zone));
 function openCoachInbox() {
   const available = TUTOR.filter(st => g.taught.includes(st.k) || (!st.boss && st.when(g)));
   const unread = available.filter(st => !g.taught.includes(st.k));
@@ -7678,7 +8101,7 @@ function openCoachInbox() {
       ${!st ? `<h3>📜 ${esc(t('coach.goal'))}</h3><p>${esc(miniGoalText())}</p>` : `
       <p class="coach-reader-count">${esc(t('coach.chapter'))} ${TUTOR.indexOf(st) + 1} / ${TUTOR.length}</p>
       <h3>${esc(st.title)}</h3><p>${esc(st.text)}</p>
-      ${st.hint ? `<div class="coach-reader-hint">▸ ${esc(st.hint)}</div>` : ''}`}
+      ${st.hint ? `<div class="coach-reader-hint">▸ ${esc(coachHint(st))}</div>` : ''}`}
       <div class="coach-reader-nav">
         <button id="coach-prev" ${index === 0 ? 'disabled' : ''}>← ${esc(t('coach.previous'))}</button>
         <button id="coach-next" ${index === goalIndex ? 'disabled' : ''}>${esc(t('coach.next'))} →</button>
@@ -7713,7 +8136,7 @@ function drawCoach() {
     if (!g.taught.includes(st.k)) g.taught.push(st.k);
     coachStep = null;
     g.save();
-    bossModal(st.title, st.text + (st.hint ? `\n\n▸ ${st.hint}` : ''), 'รับทราบ');
+    bossModal(st.title, st.text + (st.hint ? `\n\n▸ ${coachHint(st)}` : ''), 'รับทราบ');
     return;
   }
   const unread = available.filter(st => !g.taught.includes(st.k)).length;
@@ -7887,7 +8310,7 @@ function drawHeroProfile() {
   const carried = Object.entries(g.inventory || {}).filter(([k, n]) => n > 0 && ITEMS[k]);
   const bag = carried.length ? carried.map(([k, n]) => row(itemImg(k), `×${n}`, itemName(k))).join('') : `<small>${esc(t('profile.emptyBag'))}</small>`;
   const crew = g.crew.map(c => `<div class="hero-profile-row crew"><span class="pw-av"><img src="${artUrl(`crew-${c.k}-profile`) || artUrl(`crew-${c.k}`)}" alt="">${powerBadgeHtml(c.k, { zone: g.zone, actor: c })}</span><span class="profile-row-text"><b>${esc(crewName(c, g.zone))}</b><small>${esc(crewAbility(c))}</small>${c.k === 'plerng' ? `<small>${esc(t('g5.level'))} ${g.fireControlState(c).level}/4</small>` : ''}<small>${esc(t('profile.wage'))} ${c.pay} · ${esc(t('profile.order'))} ${c.reader ? g.allyStats(c).order : c.rabiab} · ${esc(t('profile.training'))} ${g.allyStats(c).level}</small></span></div>`).join('');
-  const guard = `<div class="hero-profile-row crew"><span class="pw-av"><img src="${artUrl('crew-guard-profile') || artUrl('crew-guard')}" alt="">${powerBadgeHtml('guard', { zone: g.zone, actor: g.guard })}</span><span class="profile-row-text"><b>${esc(guardName(g.zone))}</b><small>${esc(t('profile.guardTeam'))}</small><small>${esc(t('profile.attack'))} ${g.allyStats(g.guard || 'guard').dmg} · ${esc(t('profile.wage'))} ${GUARD.pay}</small></span></div>`;
+  const guard = `<div class="hero-profile-row crew"><span class="pw-av"><img src="${artUrl('crew-guard-profile') || artUrl('crew-guard')}" alt="">${powerBadgeHtml('guard', { zone: g.zone, actor: g.guard })}</span><span class="profile-row-text"><b>${esc(guardName(g.zone, getLang()))}</b><small>${esc(t('profile.guardTeam'))}</small><small>${esc(t('profile.attack'))} ${g.allyStats(g.guard || 'guard').dmg} · ${esc(t('profile.wage'))} ${GUARD.pay}</small></span></div>`;
   $('#hero-profile-columns').innerHTML = [
     [t('profile.status'), status], [t('profile.powers'), powers],
     [t('profile.bag'), bag], [t('profile.crew'), crew + guard]
@@ -8413,7 +8836,7 @@ function openStation(k, emergency = false, atPractice = false) {
         const x = Math.max(12, Math.min(88, ax))/100, y = Math.max(k === 'krajok' ? 10 : 15, Math.min(80, actionY))/100;
         const sub = k === 'tea' ? '' : why || (hint ? t(hint) : '');
         return `<div class="st-action" style="--action-x:${x * 100}%;--action-y:${y * 100}%">
-          <button class="btn-gold" data-room-action="${i}" ${disabled ? 'disabled' : ''}>${esc(label.startsWith('lt:') ? lt(label.slice(3)) : t(label))}</button>
+          <button class="btn-gold" data-room-action="${i}" ${disabled ? 'disabled' : ''}>${esc(label.startsWith('lt:') ? lt(label.slice(3)) : label.includes('.') ? t(label) : label)}</button>
           ${sub ? `<small>${esc(sub)}</small>` : ''}
         </div>`;
       }).join(''));
@@ -8585,7 +9008,7 @@ function openStation(k, emergency = false, atPractice = false) {
     const select = ov.querySelector('select');
     for (const actor of g.trainingTargets(sk)) {
       const option = document.createElement('option'); option.value = actor.id;
-      option.textContent = actor.kind === 'guard' ? guardName(g.zone) : actor.name || actor.kind; select.append(option);
+      option.textContent = actor.kind === 'guard' ? guardName(g.zone, getLang()) : actor.name || actor.kind; select.append(option);
     }
     const reason = ov.querySelector('.training-why'), start = ov.querySelector('.mg-start');
     const check = () => {
@@ -8686,7 +9109,8 @@ function openStation(k, emergency = false, atPractice = false) {
     ov.innerHTML='<div class="mg-head"><b>'+esc(def.name)+'</b><button class="mg-x" type="button">✕ '+esc(t('room.close'))+'</button></div><div class="mg-stage"></div>';
     const stage=ov.querySelector('.mg-stage');
     const rank=k==='krajok'?LAMP.lampSlotCount(g):drillRank(g,k)+(k==='lokan'?1:0);
-    stage.innerHTML='<p>'+esc(def.tip)+'</p><p>'+esc(zoneClaimed(g,k)?itemRewardText:prizes[k])+' · Lv '+rank+'</p>';
+    // FB11 KJ1 (owner e46): the how-to, the reward and the button stand in one frame, not as loose lines over the room picture.
+    stage.innerHTML='<div class="drill-start"><p>'+esc(def.tip)+'</p><p>'+esc(zoneClaimed(g,k)?itemRewardText:prizes[k])+' · Lv '+rank+'</p></div>';
     let stop=null,closed=false,settled=false,paused=false;
     const pause=document.createElement('button');
     pause.type='button';pause.textContent='พัก / Pause';pause.hidden=true;
@@ -8710,7 +9134,7 @@ function openStation(k, emergency = false, atPractice = false) {
       else if(!rising)unlock();
     };
     minigameQuit=close;ov.querySelector('.mg-x').onclick=close;
-    const start=document.createElement('button');start.type='button';start.className='gold';start.textContent='เริ่ม / Start';stage.append(start);
+    const start=document.createElement('button');start.type='button';start.className='gold';start.textContent='เริ่ม / Start';stage.querySelector('.drill-start').append(start);
     start.onclick=()=>{
       start.disabled=true;
       pause.hidden=false;
@@ -9084,7 +9508,9 @@ function openLevelUp(lv) {
 }
 
 /** Reuses the intro's page layout for both battle interludes and victory scenes. */
-function renderStoryComic(root, story, onDone, intermission = null) {
+function renderStoryComic(root, story, onDone, intermission = null, card = null) {
+  // FB8-T2 (EV3/EV6): a comic in which anyone speaks is played as the big talk scene. `card` = one painting of such a scene, drawn here (nav from the scene).
+  if (!card && typeof playStoryTalk === 'function' && playStoryTalk(root, story, onDone, intermission)) return;
   let page = 0, done = false;
   // ภาพแทนคัตซีน 16:9 ที่ยังไม่มีไฟล์จริง (p.fallback = glyph) — สีเท่า token --muted/--gold · มีแค่ glyph ไม่มีตัวอักษร
   const placeholder = glyph => ('data:image/svg+xml,' + encodeURIComponent(
@@ -9101,13 +9527,14 @@ function renderStoryComic(root, story, onDone, intermission = null) {
     const media = playVideo
       ? `<video src="${esc(p.video)}" poster="${esc(p.poster || p.image)}" autoplay muted playsinline controls preload="auto" aria-label="${esc(p.title)}"></video>`
       : `<img src="${revisedImageUrl(p.image)}" alt="${esc(p.title)}"${p.imageFallback ? ` onerror="this.onerror=${p.fallback ? `function(){this.onerror=null;this.src='${placeholder(p.fallback)}'}` : 'null'};this.src='${p.imageFallback}'"` : p.fallback ? ` onerror="this.onerror=null;this.src='${placeholder(p.fallback)}'"` : ''}>`;   // p.imageFallback: the first picture may not be drawn yet (FB3 cut-zN-guard-freed) -> the older one, then the placeholder
-    root.innerHTML = `<div class="intro-comic" role="region" aria-label="${esc(story.title)} หน้า ${page + 1} จาก ${story.pages.length}">
+    const at = card ? card.at : page + 1, total = card ? card.total : story.pages.length;
+    root.innerHTML = `<div class="intro-comic" role="region" aria-label="${esc(story.title)} หน้า ${at} จาก ${total}">
       <div class="intro-comic-frame">${media}
-        <div class="intro-comic-head"><span>${esc(story.title)}</span><span>${page + 1} / ${story.pages.length}</span></div>
+        <div class="intro-comic-head"><span>${esc(p.badge || story.title)}</span><span>${at} / ${total}</span></div>
       </div><div class="intro-comic-caption"><h2>${esc(p.title)}</h2><p style="white-space:pre-line">${p.speakerPortrait ? `<img src="${esc(revisedImageUrl(p.speakerPortrait))}" alt="" style="float:right;width:min(24%,144px);margin:0 0 8px 12px">` : ''}${esc(p.line)}</p></div>
       <div class="intro-comic-controls"><button data-story-skip>ข้ามฉาก</button>
-        <button data-story-back ${page ? '' : 'disabled'}>← ย้อนกลับ</button>
-        <button class="gold" data-story-next>${page + 1 === story.pages.length ? 'ดำเนินเรื่องต่อ' : 'หน้าถัดไป →'}</button></div></div>`;
+        <button data-story-back ${(card ? card.canBack : page) ? '' : 'disabled'}>← ย้อนกลับ</button>
+        <button class="gold" data-story-next>${(card ? card.last : page + 1 === story.pages.length) ? 'ดำเนินเรื่องต่อ' : 'หน้าถัดไป →'}</button></div></div>`;
     prepareComicImages(root);
     if (playVideo) {
       const video = root.querySelector('video');
@@ -9129,6 +9556,11 @@ function renderStoryComic(root, story, onDone, intermission = null) {
       }
       paint();
     };
+    if (card) {
+      root.querySelector('[data-story-skip]').onclick = () => { stopVideo(); card.onSkip(); };
+      root.querySelector('[data-story-back]').onclick = () => { stopVideo(); card.onBack(); };
+      root.querySelector('[data-story-next]').onclick = () => { stopVideo(); card.onNext(); };
+    }
   };
   paint();
 }
@@ -9163,12 +9595,12 @@ function hideBattlePlace() {
   if (!battlePlace) return;
   clearInterval(battlePlace.timer); battlePlace.walk?.destroy(); battlePlace.el.remove(); battlePlace = null;
 }
-async function showBattlePlace() {
+async function showBattlePlace({ gate = false } = {}) {
   hideBattlePlace();
   if (!globalThis.document?.body) return;
   const zone = g.zone, el = document.createElement('div');
   // FB6-T3: on a border road the place is the road itself (the road's own view, held still: no walking, no encounters)
-  const onRoad = !!dungeonStatus(g);
+  const onRoad = !gate && !!dungeonStatus(g);   // FB7 GU3: `gate` = he stands in the gate court even though a road is still under way
   el.className = onRoad ? 'battle-place on-road' : 'battle-place'; el.setAttribute('aria-hidden', 'true'); el.inert = true;
   el.innerHTML = onRoad ? '' : '<div class="frw-fullscreen"><div class="frw-map"><canvas width="1376" height="768"></canvas></div></div>';
   document.body.append(el);
@@ -9200,6 +9632,7 @@ function openBattleReward() {
   const model = rewardView(r), totals = [], rows = [];
   const profile = r.victoryProfile;
   // FB6 BA7: a border / gate reward carried the old painting of the gate - the live place takes its spot
+  const roadPosition = r.background && roadBattlePosition(r.background);
   const atGate = (typeof onBorderRoad === 'function' && onBorderRoad() || !!r.background && r.background === themeBackground(g.zone, 'frontier')) && !!globalThis.document?.body;
   if (atGate) void showBattlePlace();
   if (model.coin > 0) totals.push(`<div class="reward-row"><img src="img/ui/icon-coin.webp?v=dr1b1-icons" alt=""><span><b>${esc(t('reward.coin'))}</b></span><span class="amt" aria-hidden="true" data-reward-coin>+${model.coin}</span></div>`);
@@ -9208,7 +9641,7 @@ function openBattleReward() {
   for (const id of model.weapons) rows.push(`<div class="reward-row power">${weaponImg(id)}<span><b>${esc(t(`weapon.${id}.name`))}</b><small>${esc(t('weapon.reward.hint'))}</small></span></div>`);
   for (const k of model.abilities) rows.push(`<div class="reward-row power">${ABILITY_FX[k] ? `<img src="${ABILITY_FX[k]}" alt="">` : '<span class="badge">+</span>'}<span><b>${esc(COMBAT_SKILLS[k]?.name || t('power.' + k))}</b><small>${esc(t('reward.power'))}</small></span></div>`);
   if (!r.guideZone && !rows.length) rows.push(`<div class="reward-none">${esc(t('reward.noDrop'))}</div>`);
-  modal(`${r.background && !atGate ? `<img class="reward-world-image" src="${esc(r.background)}" alt="${esc(t('reward.background'))}">` : ''}<section class="reward-world-panel">
+  modal(`${r.background && !atGate ? `<img class="reward-world-image" src="${esc(r.background)}"${roadPosition ? ` style="object-position:${roadPosition}"` : ''} alt="${esc(t('reward.background'))}">` : ''}<section class="reward-world-panel">
     <header class="reward-heading"><img class="reward-glow" src="img/ui/result-glow-v1.webp?v=dr1b1-icons" alt="" aria-hidden="true" onerror="this.remove()"><div class="reward-title"><img class="reward-banner" src="img/ui/result-banner-v1.webp?v=dr1b1-icons" alt="" aria-hidden="true" onerror="this.remove()"><h2>${esc(r.title || t('reward.title'))}</h2></div>
     ${profile ? `<img class="reward-victory-profile" src="${esc(profile.art)}" alt="${esc(r.who || '')}"><p class="reward-description">${esc(getLang() === 'en' ? profile.en : profile.th)}</p>` : `<p class="reward-who">${esc(r.who || '')}</p>`}${r.description ? `<p class="reward-description">${esc(r.description)}</p>` : ''}</header>
     <div class="reward-content"><section class="reward-totals"><h3>${esc(t('reward.summary'))}</h3><div class="reward-list">${totals.join('') || `<p class="reward-none">${esc(t('reward.noGain'))}</p>`}</div></section>
@@ -9248,6 +9681,7 @@ function openBossJustice() {
   }
   if(c.final||c.arena){   // Z1-EVENTS: Zone 1's border boss is tried on the same trial page as the final boss (answer locked by the mirror) - not the small form (owner e5 / e6)
     pauseForDlg();bgm('bgm-trial');openDlg('hudwrap town-interior');
+    warmYamaVoice('trial', getLang());   // VO8: the mirror card of this court speaks
     mountFinalBossCourt(dlg,g,{
       assets:{background:artUrl('BG-Turn-Base','webp'),hero:heroFace(),portrait:artUrl('hero-yama-profile')||heroFace(),foe:storyFoeArt(c.art),
         station:stBg,crew:k=>artUrl(`crew-${k}-profile`)||artUrl(`crew-${k}`)},
@@ -9299,37 +9733,157 @@ function showBossJusticeMapStatus() {
   return true;
 }
 
-// Use the same modal lifecycle as a comic. Map conversations can expire or close on movement, stories cannot.
-function renderStoryTalk(root, lines) {
+// FB9-T4 (owner 24 Dec): whoever talks in a scene also stands in the picture behind it. Which picture that is, is read off the screen here;
+// talk-stage.js keeps the one scene that is up, and it ends by itself when its window does (Skip, Esc, a new window, the overlay removed).
+function phantomUnmasked() { return !!g?.storySeen?.['z4-reveal'] || g?.zoneEvents?.cyberhell?.cyberSala === 'cleared'; }
+function syncStageChrome() {
+  const body = globalThis.document?.body;
+  if (!body?.classList) return;
+  const stage = talkStage();
+  body.classList.toggle('phantom-veiled', !phantomUnmasked() && sceneRule(stage?.sceneId).unmasks !== 'phantom404');
+  body.classList.toggle('talk-staging', stage?.where === 'map');
+}
+function stageScene(host, lines, { sceneId = '', soulArt = '', partner = '' } = {}) {
+  const dialog = host.closest?.('dialog'), gen = dlgGen;
+  const where = host.classList?.contains('trial-talk') ? 'court'
+    : host.classList?.contains('story-battle-overlay') && dlg.querySelector?.('.arena .cam-world') ? 'arena' : battlePlace ? 'road' : 'map';
+  const soulId = soulArt ? g.queue?.find(s => trialSoulImage(s) === soulArt)?.id ?? null : null;
+  const handle = openStage({ sceneId, lines, where, zone:g.zone, soulArt, partner, soulId,
+    veiled:!phantomUnmasked() && sceneRule(sceneId).unmasks !== 'phantom404',
+    alive:() => host.isConnected !== false && (!dialog || dialog.open && gen === dlgGen) });
+  let picture = null;
+  const api = {
+    stage:handle.stage,
+    speak(actor, reveal) { handle.speak(actor, reveal); picture?.speak(handle.stage.speaker); },
+    // the court / the battle stage: the DOM picture gets the missing people (called again after the scene's own markup is rebuilt)
+    mountPicture() {
+      if (where !== 'court' && where !== 'arena') return;
+      const behind = where === 'court' ? dlg.querySelector('.trial-hud .cam-stage-box') : dlg.querySelector('.arena .cam-world');
+      picture = mountDomStage(host, behind, handle.stage, where, id => figureFor(id, { zone:g.zone, soulArt }));
+      picture?.speak(handle.stage.speaker);
+    },
+  };
+  syncStageChrome();
+  return api;
+}
+
+// The one player of a talk scene (FB8-T2): stories, notices, the questions after a verdict and other conversations all end up here as `lines`
+// (src/talk-script.js). Same modal lifecycle as a comic - map conversations expire or close on movement, these do not.
+/** lines: [{ who, text, speaker:'hero'|'npc'|'none', hero, npc, title }] or { card } for a painting.
+ *  opts: actions [{ label, act, gold, attr }] on the last line instead of "next" · extraHtml under the last line (rewards) · onEnd / onSkip ·
+ *  card(line, nav) draws a painting · between(from, to, move, drop) may take the screen between two lines (battle interlude) · mode('talk'|'card'). */
+function renderStoryTalk(root, lines, { actions = [], extraHtml = '', onEnd = () => root.close(), onSkip = null, card = null, between = null, mode = () => {}, scene = {} } = {}) {
   closeTalk();
+  const stage = typeof stageScene === 'function' ? stageScene(root, lines, scene) : { speak() {}, mountPicture() {} };
   const en = getLang() === 'en';
-  root.innerHTML = `<div class="story-talk-controls">
-    <button type="button" data-story-skip>${en ? 'Skip scene' : 'ข้ามฉาก'}</button>
-    <button type="button" data-story-back>${en ? 'Back' : 'ย้อนกลับ'}</button>
-  </div>`;
-  const back = root.querySelector('[data-story-back]');
-  let index = 0;
-  const box = createTalkBox({ host:root, onTap() {
-    if (box.finish()) return;
-    if (++index === lines.length) root.close();
-    else paint();
-  } });
+  let index = 0, box = null, back = null, head = null;
+  const drop = () => { box?.destroy(); box = null; };
+  const forward = () => {
+    if (index + 1 >= lines.length) return onEnd();
+    const move = () => { index++; paint(); };
+    if (between?.(lines[index], lines[index + 1], move, drop)) return;
+    move();
+  };
+  const backward = () => { if (index) { index--; paint(); } };
+  const skip = () => {
+    if (onSkip) return onSkip();
+    if (actions.length > 1) { index = lines.length - 1; paint(); return; }     // a question is never skipped: jump to it
+    if (actions.length) return actions[0].act();
+    onEnd();
+  };
+  const mount = () => {
+    mode('talk');
+    root.innerHTML = `<p class="story-talk-title" hidden></p><div class="story-talk-controls">
+      <button type="button" data-story-skip>${en ? 'Skip scene' : 'ข้ามฉาก'}</button>
+      <button type="button" data-story-back>${en ? 'Back' : 'ย้อนกลับ'}</button>
+    </div>`;
+    back = root.querySelector('[data-story-back]'); head = root.querySelector('.story-talk-title');
+    box = createTalkBox({ host:root, onTap() {
+      if (box.finish() || (actions.length && index === lines.length - 1)) return;
+      forward();
+    } });
+    back.onclick = backward;
+    root.querySelector('[data-story-skip]').onclick = skip;
+    stage.mountPicture();
+  };
   const paint = () => {
-    const line = lines[index];
+    const line = lines[index], last = index === lines.length - 1;
+    if (line.card) { drop(); mode('card'); card(line, { canBack:index > 0, last:last && !actions.length, onNext:forward, onBack:backward, onSkip:skip }); return; }
+    if (!box) mount();
     back.disabled = index === 0;
+    if (head) { head.textContent = line.title || ''; head.hidden = !line.title; }
+    const choose = last && actions.length > 0;
+    stage.speak(line.speaker === 'none' ? '' : line.actor, line.reveal);
     box.show({
-      ...line,
-      hero:talkPortrait('yama', battleHeroStyle(), 'normal', { profile:talkProfile }),
-      npc:talkPortrait(line.npc, g.zone, 'normal', { profile:key => line.profile || talkProfile(key) }),
-      nextLabel:t(index + 1 < lines.length ? 'talk.next' : 'talk.close'),
+      who:line.who, text:line.text, speaker:line.speaker, hero:line.hero, npc:line.npc,
+      nextLabel:t(last ? 'talk.close' : 'talk.next'), extraHtml:last ? extraHtml : '',
+      actionsHtml:choose ? actions.map((c, i) => `<button type="button" data-talk-choice="${i}"${c.gold ? ' class="gold"' : ''}${c.disabled ? ' disabled' : ''} ${c.attr || ''}>${esc(c.label)}</button>`).join('') : '',
     });
     box.el.querySelector('.tk-line').scrollTop = 0;
+    box.el.querySelector('.tk-next').hidden = choose;
+    if (choose) {
+      const buttons = box.actionsEl.querySelectorAll('[data-talk-choice]');
+      buttons.forEach(b => b.onclick = () => actions[Number(b.dataset.talkChoice)].act());
+      [...buttons].find(b => !b.disabled)?.focus();
+    } else box.el.querySelector('.tk-next').focus();
   };
-  back.onclick = () => { if (index) { index--; paint(); } };
-  root.querySelector('[data-story-skip]').onclick = () => root.close();
-  root.addEventListener('close', () => box.destroy(), { once:true });
+  // 'close' of a replaced window arrives late (openDlg): only the close of THIS window takes the scene down. A battle interlude is a <div> in the battle dialog.
+  const host = root.closest?.('dialog') || root, gen = dlgGen, gone = () => {
+    if (host.open && gen === dlgGen) return;
+    host.removeEventListener?.('close', gone); drop();
+  };
+  host.addEventListener('close', gone);
   paint();
-  box.el.querySelector('.tk-next').focus();
+  return { drop, restage:() => { if (box) stage.mountPicture(); } };   // the picture behind was rebuilt under the talk
+}
+/** FB8-T2: a window that is really a conversation (pier, quest, guide ...): its rows go through the same converter, its buttons act on the last line. */
+function talkWindow(rows, { title = '', actions = [], extraHtml = '', soul = '', cls = '' } = {}) {
+  pauseForDlg(); dlg.replaceChildren(); openDlg(`story-talk ${cls}`.trim());
+  return renderStoryTalk(dlg, scriptLines(rows.join('\n'), talkContext({ soul }), title), { actions, extraHtml, scene:{ sceneId:`window:${cls}`, soulArt:soul, partner:soul ? 'soul' : '' } });
+}
+/** The same for a window with a painting: the picture first, then the talk. false = nobody speaks in it. */
+function paintedTalk(story, { actions, extraHtml, cls = '' } = {}) {
+  pauseForDlg(); openDlg(`intro-comic-dialog ${cls}`.trim());
+  return playStoryTalk(dlg, story, () => dlg.close(), null, { actions, extraHtml });
+}
+/** A spoken row for a window that names the speaker outside the line (the pier, the guide): `name: "line"`. A row that already has a name stays. */
+const spoken = (name, line) => /^[^:"“]{1,48}:\s/.test(line) ? line : `${name}: ${/^["“]/.test(line) ? line : `"${line}"`}`;
+/** What the talk scene needs to know about the game: the zone of the scene, Yama's outfit, the language. */
+// FB8-T3 T2a: Yama wears what he has on (map, interrogation and fight show the same - owner ZB7a); Nira and the officers dress for the zone
+const talkContext = extra => ({ zone:g.zone, heroZone:battleHeroStyle(), lang:getLang(), profile:talkProfile, ...extra });
+/** FB8-T2 (EV3/EV6): a comic story in which anyone speaks. Its paintings are still shown in full, once each, then the talk goes on over the place Yama is in.
+ *  false = nobody speaks, the comic stays as it was. */
+function playStoryTalk(root, story, onDone, intermission = null, { actions = [], extraHtml = '' } = {}) {
+  const steps = storySteps(story, talkContext());
+  if (!steps) return false;
+  const base = root.className, own = root === dlg;
+  let finished = false;
+  let talk = null;
+  const finish = () => { if (finished) return; finished = true; hosts.forEach(h => h.removeEventListener?.('close', stop)); stop(); talk?.drop(); onDone(); };
+  const stop = () => root.querySelector('video')?.pause?.();
+  const hosts = new Set([root, root.closest?.('dialog')].filter(Boolean));
+  if (typeof keepRoadBehind === 'function') keepRoadBehind();
+  talk = renderStoryTalk(root, steps, {
+    onEnd:finish, actions, extraHtml, scene:{ sceneId:storyKeyOf(story) },
+    mode:kind => { root.className = kind === 'card' ? base : own ? 'story-talk' : `${base} story-talk`.trim(); },
+    card:(line, nav) => {
+      const page = story.pages[line.card.index];
+      renderStoryComic(root, { ...story, pages:[{ ...page, line:line.card.rows.join('\n') }] }, finish, null,
+        { at:line.card.index + 1, total:story.pages.length, ...nav });
+    },
+    // the battle's own animation between page 3 and page 4 of a finale: once, and never again after going back
+    between:(from, to, move, drop) => {
+      if (!intermission || !(from.page < intermission.after && to.page >= intermission.after)) return false;
+      const { play } = intermission;
+      intermission = null;
+      drop();
+      play(() => { root.className = `${base} story-talk`.trim(); move(); });
+      return true;
+    },
+  });
+  // Battle interludes are a plain <div> inside the battle <dialog>: 'close' never fires on the overlay, so the host dialog is watched as well.
+  hosts.forEach(h => h.addEventListener?.('close', stop, { once:true }));
+  return true;
 }
 
 function showPendingStory(fromTrial = false) {
@@ -9349,18 +9903,16 @@ function showPendingStory(fromTrial = false) {
   };
   const comic = pending.stage === 'comic' ? storyOf(pending.key) : null;
   if (comic) {
-    const lines = storyTalkLines(comic);
     const classes = ['intro-comic-dialog'];
     if (comic.compact) classes.push('compact-story-portrait');
     if (comic.borderGate) classes.push('border-gate-backdrop');
     if (typeof keepRoadBehind === 'function') keepRoadBehind();
     pauseForDlg();
-    const cls = lines ? 'story-talk' : classes.join(' ');
+    const cls = classes.join(' ');
     if (fromTrial && dlg.open) dlg.className = cls;
     else openDlg(cls);
     if (Object.values(Z4G_KEYS.restored).includes(pending.key)) sfx('restore');
-    if (lines) renderStoryTalk(dlg, lines);
-    else renderStoryComic(dlg, comic, () => dlg.close());
+    renderStoryComic(dlg, comic, () => dlg.close());
     speakStoryVerdict(pending.verdictVoice);
     closed(() => {
       g.completeStory();
@@ -9463,6 +10015,7 @@ g.onChange = () => {
     return;
   }
   if (g.storyQueue[0]?.verdictVoice && !g.battle && !dlg.open) { showPendingStory(); return; }
+  if (!g.battle && !dlg.open) g.releaseHeldVerdict();   // FB11 OR1: the page that waited for the fight
   if (g.pendingVerdictScene && !g.battle && !dlg.open) { openVerdictScene(); return; }
   if (g.pendingWarn && !g.battle && !dlg.open) { openAuthorityWarning(); return; }
   // ฉากพญายมลงมาเอง (บารมีหมด/ตัดสินแดงครบสาม) เปิดอัตโนมัติ

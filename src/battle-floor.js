@@ -26,7 +26,10 @@ export const BATTLE_FLOORS = Object.freeze({
   'img/theme-v4/frontier-west.webp':                   { w:1679, h:937, top:.16 },
   'img/theme-v4/frontier-cyberhell.webp':              { w:1678, h:937, top:.34 },
   'img/theme-v4/frontier-th.webp':                     { w:1678, h:937, top:.30 },   // Zone 1 border fights use battle-border-v1; kept so the fallback never goes un-clamped
-  // challenge camps (Zone 2-3 / Zone 3-4 routes): a round platform on a cliff
+  // Road and camp: stone paving starts just below the ridge at y=445 / 440.
+  'img/frontier-route/battle-border-23-v1.webp':       { w:1672, h:941, top:.50, roadFocusX:.40 },
+  'img/frontier-route/battle-border-34-v1.webp':       { w:1672, h:941, top:.50, roadFocusX:.60 },
+  // Legacy camp platforms
   'img/frontier-route/zone2-3-v5/arena-battle.webp':   { w:926,  h:521, top:.30 },   // platform rim top ~.27
   'img/frontier-route/zone3-4-v3/arena-battle.webp':   { w:720,  h:405, top:.20 },
   // sword practice yard (rooms-wide/<zone>-dab)
@@ -42,6 +45,12 @@ export const BATTLE_FLOORS = Object.freeze({
 export function floorEntry(url) {
   const m = String(url || '').match(/(img\/[^"')?#]+)/);
   return m ? BATTLE_FLOORS[m[1]] || null : null;
+}
+
+/** Horizontal cover alignment keeps the moving waterfall or lava in view on phones. */
+export function roadBattlePosition(url) {
+  const x = floorEntry(url)?.roadFocusX;
+  return x == null ? null : `${x*100}% 50%`;
 }
 
 /** stage px (from the stage's top edge) of the line no foot may go above, for a stage of stageW x stageH; null = unknown picture (no clamp).

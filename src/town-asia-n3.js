@@ -94,3 +94,9 @@ export const ASIA_N3_REPLACED_OLD = Object.freeze([0, 3, 4, 5, 6, 7, 10, 12, 14,
 // The VISIBLE house keeps its centre: slots 6 and 9 the centre of the owner's blue frame (what N3 fitted), slots 4 and 7 zone 1's x - so the foot x moves when the canvas grows (the empty part of the canvas is on one side).
 // slot -> [zone 1 canvas width, sprite]; the alpha boxes are in town-layout.js HOUSE_VIS (zone 2) and were measured on house-*-v1.webp for zone 1 ([.985,.970] right-one, [.987,.980] right-two).
 export const ASIA_N3B_PENTAGON = Object.freeze({4:['right-one',147*1.15],6:['right-two',120*1.09],7:['right-two',114*.91],9:['right-one',149]});
+// FB11 MP1-MP3 (owner 24 Dec, screenshots e29-e31; matched to the ground painting the same way as N3).  By tree id, so no other tree is renumbered.
+// MP1: the maple standing on the thorn stump of the lava landing (the stump stays).  MP2: the three crossed pines round the right-hand stairs.
+export const ASIA_FB11_GONE = Object.freeze(['asia-tree-18', 'asia-n3-tree-15', 'asia-n3-tree-33', 'asia-n3-tree-36']);
+// MP3: two pines beside the red bridge stand with the middle of their roots on the owner's red line (same y).
+// The left pine stands where the road is narrowest: its blocking oval (`block`) is small and sits behind the trunk, off the road - at the trunk itself it shuts the way (keys and click routes, checked in the game).
+export const ASIA_FB11_MOVED = Object.freeze({ 'asia-n3-tree-44':Object.freeze({x:2311,y:954,block:Object.freeze({x:2300,y:945,rx:9,ry:7})}), 'asia-n3-tree-8':Object.freeze({x:2715,y:1063}) });

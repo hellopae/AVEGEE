@@ -89,7 +89,14 @@ test('IZ2b all seats, Nira’s run and both canteen service lanes clear the floo
   assert.ok(p.clear(...p.snap(...r.bed),...r.wake));
   const q=preview('canteen'),cuts=roomCuts('canteen','asia');
   for(const [x,y] of ASIA_CANTEEN_ROOM.cooks){
-    assert.ok(!q.inside(x,y));
+    // The new aisle opens behind the left end of the counter.
+    assert.ok(q.inside(x,y));
+    let from=ASIA_CANTEEN_ROOM.me;
+    for(const to of [...q.route(from,[x,y]),[x,y]]){
+      assert.ok(q.clear(...from,...to));
+      from=to;
+    }
+    assert.ok(q.heroDepth(x,y)<q.layerDepth({src:cuts.counter}));
     assert.ok(y<q.layerDepth({src:cuts.counter}));
   }
   for(const lane of [0,1]){

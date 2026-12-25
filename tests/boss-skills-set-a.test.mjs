@@ -20,7 +20,7 @@ test('Rae table: bosses (PHANTOM-404 = the AI Scammer Robot, one boss) each have
     lumen01:['groupHit'], lumen02:['heavyHit'], trojan9:['groupHit', 'summon'], phantom404:['groupHit', 'groupHit'], archonZero:['groupHit', 'heal'], nexarPossessed:['groupHit', 'heavyHit'] };
   assert.deepEqual(Object.keys(BOSS_SKILLS).sort(), Object.keys(want).sort());
   for (const [k, kinds] of Object.entries(want)) assert.deepEqual(BOSS_SKILLS[k].map(s => s.kind), kinds, k);
-  assert.equal(BOSS_SKILLS.phantom404.map(s => s.name.th).join('|'), 'พายุลิงก์หลอก|ลบทั้งแถว');
+  assert.equal(BOSS_SKILLS.phantom404.map(s => s.name.th).join('|'), 'ลำแสงหลอกลวง|พลังแห่งการลบ');
   assert.equal(BOSS_SKILLS.lianGang[1].name.th, 'ห่วงตรวนสุดท้าย');
 });
 test('every move is announced one turn ahead, has TH + EN text, and a card (groupHit) that exists as a file', () => {

@@ -119,8 +119,14 @@ test('makeRoomFx: nothing when reduced motion or the weather switch is off, noth
     assert.ok(w <= box.w + .001 && h <= box.h + .001, 'one layer at most the size of the picture (E4: a lamp can hang anywhere, so with lights the layer covers the whole box; without them it is still cropped to the open areas)');
   }
   draws.length = 0; on.draw(ctx, box, 1016, { paused:true }); assert.equal(draws.length, 0, 'a modal over the room pauses weather');
-  assert.ok(on.layers().sky && on.layers().air && on.layers().lava, 'zone 1: shadows, leaves, lava'); on.destroy(); assert.equal(on.layers().air, null);
+  // FX2: the drawn lava frames now stand in for the old colour-keyed glints (?scenefx=0 brings the glints back).
+  assert.ok(on.fluid && on.layers().sky && on.layers().air && !on.layers().lava, 'zone 1: shadows, leaves; lava is the drawn frames'); on.destroy(); assert.equal(on.layers().air, null);
   assert.deepEqual(makeRoomFx({ zone:'th', bgSrc:'img/rooms-wide/th-krata-v2.webp', reduced:() => false, enabled:() => true }).effects, ['cloud', 'leaves', 'lava', 'lights']);
+  globalThis.location = { search:'?scenefx=0' };
+  try {
+    const old = makeRoomFx({ zone:'th', bgSrc:'img/rooms-wide/th-krata-v2.webp', reduced:() => false, enabled:() => true }); old.draw(ctx, box, 1000, {});
+    assert.equal(old.fluid, null); assert.ok(old.layers().lava, 'switched off: the old glints'); old.destroy();
+  } finally { delete globalThis.location; }
 });
 
 test('wiring: room.js lays the weather over the picture, before the characters; stops with the room; survives a GPU loss', () => {

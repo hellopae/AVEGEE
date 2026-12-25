@@ -51,6 +51,28 @@ export function talkTargets(g, helpers = {}) {
 export const findTalkTarget = (g, id, helpers) => talkTargets(g, helpers).find(t => t.id === id) || null;
 export const talkDistance = (g, t) => Math.hypot(g.player.x - t.x, g.player.y - t.y);
 
+// ---------------------------------------------------------------- TF1 (O2, owner 25 Dec): people who chat on the map face each other
+let chatId = '';
+/** ui.js: the chat box opened on this talk target ('' = closed). g.chatHold = the reaper stops strolling while he is spoken to (never saved). */
+export function setMapChat(g, id = '') {
+  chatId = id;
+  g.chatHold = id.startsWith('crew:') ? id.slice(5) : null;
+}
+/** Who looks where while Yama chats with one of the team: { kind, key, hero, other } · 1 = looks right, -1 = looks left · null = no such chat */
+export function mapChat(g) {
+  const t = chatId && findTalkTarget(g, chatId);
+  if (!t || t.kind !== 'crew' && t.kind !== 'guard') return null;
+  const hero = t.x >= g.player.x ? 1 : -1;
+  return { kind:t.kind, key:t.key, hero, other:-hero };
+}
+/** The `face` to hand drawStandee so a team member's map picture looks `look` (1 right / -1 left): +1 = as drawn, -1 = mirrored.
+ *  Drawn facing (looked at one by one): the Guards right · standing / eating: Zone 3 right, the other zones left · work, build and cook poses left ·
+ *  Dam's kitchen picture left in Zone 1, right elsewhere. */
+export function teamFace(look, zone, kind, pose = '') {
+  const right = kind === 'guard' || (pose === 'work' ? false : pose === 'supervise' ? zone !== 'th' : zone === 'west');
+  return right ? look : -look;
+}
+
 // ---------------------------------------------------------------- เลือกบท
 const CLAMP = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 function memo(g) { return (g.talk ||= { seen: {} }); }

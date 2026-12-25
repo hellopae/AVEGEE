@@ -360,7 +360,7 @@ const TH = {
   'room.lokan.hint': 'เพื่อเร่งความเร็วการลงทัณฑ์',
   'mob.fromRiver': 'บุกมาจากชายฝั่งแม่น้ำ',
   'mob.spawnRiver': 'บุกมาจากชายฝั่งแม่น้ำ — มันจะเดินไปเผาอาคาร ถ้าไม่ไปหยุด',
-  'mob.spawnRiverGuard': 'บุกมาจากชายฝั่งแม่น้ำ — ยักษ์ทวารบาลกำลังไปปราบ',
+  'mob.spawnRiverGuard': 'บุกมาจากชายฝั่งแม่น้ำ — {guard}กำลังไปปราบ',
   'loot.got': 'ได้',
   'item.holyWater': 'น้ำมนต์',
   'item.mpGain': 'เติมพลังเวท',
@@ -489,6 +489,10 @@ const TH = {
   'trial.unavailable': 'ยังส่งไม่ได้',
   'trial.chooseRevealedStation': 'เลือกสถานีเฉลยก่อน',
   'trial.noPunishment': 'ไม่ลงทัณฑ์',
+  'trial.mirrorNoPunishment': 'กระจก: ไม่ลงทัณฑ์',
+  'trial.openGate': 'คดีนี้ส่งประตูสวรรค์ได้เลย ไม่ต้องสร้างก่อน',
+  'trial.openGateShort': 'ส่งได้เลย ไม่ต้องสร้างก่อน',
+  'trial.noKeeper': 'ไม่ต้องมีผู้คุม',
   'power.mirrorDesc': 'เฉลยสถานที่และยมทูตที่เหมาะบนวงคำสั่ง พร้อมชี้ข้อที่นำไปสู่บาปหลัก',
   'power.hypnoDesc': 'สารภาพครบ 100% + เฉลยที่ไหนบนวงคำสั่ง ไม่เฉลยความแรงหรือยมทูต',
   'verdict.matchBonus': 'โบนัสสถานีตรงบาป',
@@ -913,7 +917,7 @@ const EN = {
   'station.closeToResume': 'Close window to resume',
   'mob.fromRiver': 'Invading from the riverbank',
   'mob.spawnRiver': ' invaded from the riverbank — it will head for the buildings unless stopped',
-  'mob.spawnRiverGuard': ' invaded from the riverbank — the gate guard is moving to stop it',
+  'mob.spawnRiverGuard': ' invaded from the riverbank — {guard} is moving to stop it',
   'loot.got': 'got',
   'item.holyWater': 'Holy Water',
   'item.mpGain': 'Restores MP',
@@ -1023,6 +1027,10 @@ const EN = {
   'trial.unavailable': 'Unavailable',
   'trial.chooseRevealedStation': 'Choose the revealed station first',
   'trial.noPunishment': 'No punishment',
+  'trial.mirrorNoPunishment': 'Mirror: no punishment',
+  'trial.openGate': 'Heaven takes this soul now, no gate needed',
+  'trial.openGateShort': 'Open now, nothing to build',
+  'trial.noKeeper': 'No keeper needed',
   'power.mirrorDesc': 'Reveals the destination, intensity, and best keeper on the wheel',
   'power.hypnoDesc': 'Full confession plus the destination revealed on the wheel',
   'verdict.matchBonus': 'Sin match bonus',
@@ -1161,6 +1169,7 @@ Object.assign(TH, {
   'deva.map.test':'ทดสอบฝีมือ',
   'deva.intro.title':'เทวดาเผยกาย',
   'deva.th.praise':'ท่านพิจารณาด้วยความเป็นธรรม สมควรแก่หน้าที่ผู้คุม ขอให้ข้าทดสอบฝีมือท่านสักครู่',
+  'deva.beggar':'ขอทาน',
   'deva.th.warning':'ข้าเป็นเพียงขอทานในวัด แบ่งอาหารที่ได้มาให้ผู้หิวโหย มิได้ทำบาป โปรดพิจารณาให้รอบคอบกว่านี้ ขอให้ข้าทดสอบฝีมือท่านสักครู่',
   'deva.west.arrival':`วาลคีรี: ไม่ต้องห่วงเจ้าตัวเล็ก ข้ามาช่วยเจ้าแล้ว
 yama: .......
@@ -1186,6 +1195,7 @@ Object.assign(EN, {
   'deva.map.test':'Test your skill',
   'deva.intro.title':'The deva reveals himself',
   'deva.th.praise':'You have judged fairly and honoured your duty. Please allow me to test your skill.',
+  'deva.beggar':'Beggar',
   'deva.th.warning':'I am only a beggar in the temple, sharing what I am given with the hungry. I committed no sin. Please judge more carefully. Allow me to test your skill.',
   'deva.west.arrival':`Valkyrie: Fear not, little one. I have come to help you.
 Yama: .......
@@ -1605,7 +1615,6 @@ Object.assign(TH, {
   'power.boon.name':'พลังฟื้นฟู',
   'power.nira.name':'แสงฟื้นบารมี',
   'power.dam.name':'คมดาบ',
-  'power.guard.name':'กระบองพิทักษ์',
 });
 Object.assign(EN, {
   'power.open':'Show details of {name}',
@@ -1625,7 +1634,6 @@ Object.assign(EN, {
   'power.boon.name':'Restoration',
   'power.nira.name':'Light of Authority',
   'power.dam.name':'Keen Blade',
-  'power.guard.name':'Guardian Club',
 });
 
 // P4 — กดคุยตัวละครบนแผนที่ (ปุ่ม/บับเบิล · ข้อความตามสเปก Vera ยังไม่ผ่าน Rae · บทพูดทั้งหมดเป็นไทยจาก Rae)
@@ -1682,7 +1690,7 @@ Object.assign(TH, {
   "battle.move.valkyrieSpear": "หอกวาลคีรี",
   "battle.move.ice": "พลังน้ำแข็ง",
   "battle.move.hypno": "พลังสะกดจิต",
-  "battle.move.cooldownClock": "นาฬิกาหยุดเวลา"
+  "battle.move.cooldownClock": "นาฬิกาวิเศษ"
 });
 
 Object.assign(EN, {
@@ -1709,7 +1717,7 @@ Object.assign(EN, {
   "battle.move.valkyrieSpear": "Valkyrie Spear",
   "battle.move.ice": "Ice Power",
   "battle.move.hypno": "Hypnosis",
-  "battle.move.cooldownClock": "Time-stopping Clock"
+  "battle.move.cooldownClock": "Magic Clock"
 });
 
 // QUEST-DAM-B (15 Nov 2026): Rae's canteen panel + Dam guide words (Output/Rae/2026-11-15-avegee-pointer-foreman-lines.md, parts B and C).

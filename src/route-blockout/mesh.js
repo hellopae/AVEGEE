@@ -16,14 +16,14 @@ export function mesh({floors,rails,posts,caps,profiles,openings,rims,tips}) {
     id,faces:[polygon.map(([x,y])=>[x,y,height])]
   }));
   const solids=[];
-  for(const {id,line,thickness,height,skirt=[]} of rails){
+  for(const {id,line,thickness,height,skirt=[],panels} of rails){
     const faces=[],bases=[],profile=profiles?.[id];
     for(let i=1;i<line.length;i++){
       const span=line.slice(i-1,i+1);
       const base=[...span.map(([x,y])=>[x,y-thickness/2,0]),
         ...span.reverse().map(([x,y])=>[x,y+thickness/2,0])];
       bases.push(base);
-      if(profile)continue;
+      if(profile||panels)continue;
       // A stair rail may change height along the run. Both sides share
       // the same pair of endpoints, in opposite order around the base.
       const indices=[i-1,i,i,i-1];
@@ -31,6 +31,8 @@ export function mesh({floors,rails,posts,caps,profiles,openings,rims,tips}) {
       const cap=rim.map(([x,y,h],j)=>[x,y,h+(Array.isArray(height)?height[indices[j]]:height)]);
       faces.push(...loft([rim,cap]));
     }
+    // Open ironwork uses separate cap, picket and sill faces on the same sort line.
+    if(panels)faces.push(...panels);
     // Painted caps have more knots than the base. Project the front face
     // from its own survey without re-segmenting the collision or sort line.
     if(profile){

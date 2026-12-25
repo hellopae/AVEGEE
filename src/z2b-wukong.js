@@ -9,13 +9,13 @@ export const WUKONG_STORIES = Object.freeze({
   [WUKONG_FLAME.story]:{ title:'ขนเส้นเดียว', en:{ title:'A Single Hair' }, pages:[
     { image:ART.flame, fallback:'📜', title:'ขนเส้นเดียวของข้า', en:{ title:'A Single Hair of Mine', line:
         'Narration: Wukong plucks a single golden hair from his shoulder and blows on it softly. It kindles into a still golden flame and drifts into the Magic Lamp at Yama\'s side.\n'
-      + 'Wukong: "I have blown that hair into a thousand clones, and never once for anyone to carry. You read my troop\'s ledger to the end. It is yours."\n'
+      + 'Wukong: "I have blown that hair into a thousand clones, and never once for anyone to carry. You judged rightly, so let us say this is my gift to you."\n'
       + 'Wukong: "Light the lamp and call my name and I will come, wherever I am under heaven. But that flame is limited. Spend it well."\n'
       + 'Yama: "I accept it with respect."\n'
       + 'Wukong: "Do not respect me. Keep the promise you made about the hand that changed the ledger. That is enough."' },
       line:
         'บรรยาย: หงอคงถอนขนทองหนึ่งเส้นจากไหล่ เป่าเบา ๆ ขนเส้นนั้นลุกเป็นเปลวสีทองนิ่ง ลอยเข้าไปในตะเกียงวิเศษที่ห้อยข้างเอวยามา\n'
-      + 'หงอคง: "ขนเส้นนี้ข้าเคยเป่าเป็นร่างแยกนับพันครั้ง ไม่เคยเป่าให้ใครถือ เจ้าอ่านบัญชีฝูงข้าจนจบ ข้าให้เจ้า"\n'
+      + 'หงอคง: "ขนเส้นนี้ข้าเคยเป่าเป็นร่างแยกนับพันครั้ง ไม่เคยเป่าให้ใครถือ เจ้าตัดสินด้วยความถูกต้อง ข้าจะให้เจ้าเป็นของขวัญละกัน"\n'
       + 'หงอคง: "จุดตะเกียงแล้วเรียกชื่อข้า ข้าจะมา ไม่ว่าอยู่ปลายฟ้าไหน แต่ไฟนี้มีจำกัด ใช้ให้คุ้ม"\n'
       + 'ยมบาทน้อย: "ผมรับไว้ด้วยความเคารพครับ"\n'
       + 'หงอคง: "ไม่ต้องเคารพข้า รักษาคำที่เจ้าสัญญาไว้เรื่องมือที่แก้บัญชี ก็พอ"' },

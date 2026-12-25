@@ -15,7 +15,8 @@ export const CYBERHELL_LAYOUT = {
     ngiw:site(229,590,76,250,611,.9), tarang:site(664,173,76,680,192,.79),
     sawan:site(1015,160,62,1010,180,.70), lokan:site(1414,201,65,1410,224,.65),
     lan:site(1294,360,94,1300,389,1.35), krajok:site(1398,599,62,1395,614,.73),
-    tea:site(614,554,56*1.5,620,577,.56*1.5),   // Q4-6: tea pavilion x1.5 about its foot (owner 31 Oct); door and foot stay where they were sala:site(902,550,60,890,565,.54),
+    tea:site(614,554,56*1.5,620,577,.56*1.5),   // Q4-6: tea pavilion x1.5 about its foot (owner 31 Oct); door and foot stay where they were
+    sala:site(902,550,60,890,565,.54),
     // Q4-8 (owner arrow, 16.08.28): the kitchen moved from beside the upper castle down to the plaza below the stairs (world ~1600,680; floor y 640-715).
     canteen:site(636,276,50,640,278,.5),
   },

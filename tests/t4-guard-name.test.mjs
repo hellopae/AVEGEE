@@ -44,5 +44,5 @@ test('Zone 2 story text is untouched (its Guard becomes Guan Yu in its own part)
 test('the team, the hire card and the battle all read the name of the zone the player is in', () => {
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8'), game = readFileSync(new URL('../src/game.js', import.meta.url), 'utf8');
   assert.ok(!/GUARD\.name/.test(ui) && !/GUARD\.name/.test(game), 'every display site goes through guardName(zone)');
-  assert.ok(ui.includes('guardName(g.zone)') && game.includes('guardName(this.zone)'));
+  assert.ok(ui.includes('guardName(g.zone, getLang())') && game.includes('guardName(this.zone)'));
 });

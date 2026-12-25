@@ -1,15 +1,27 @@
 // talk-portraits.js — TK1: ทะเบียนรูปครึ่งตัวสำหรับกล่องคุย · ตรรกะล้วน ไม่แตะ DOM / ไม่ยิง request
 //
 // ไฟล์: img/talk/<key>-<zone>-<mood>.webp (640x960 RGBA) · key = yama · nira · taan · boon · plerng · kan · dam · guard · worker
-//       zone = th | asia | west | cyberhell · mood = normal (ทุกตัว) + surprised (ยามา) + worried (นิรา)
+//       zone = th | asia | west | cyberhell · mood = normal (ทุกตัว) + surprised (ยามา) + worried (นิรา) + hurt (ทัณฑบดี)
 // เพิ่มรูปใหม่ = วางไฟล์ในโฟลเดอร์ + เติมชื่อ (ไม่มีนามสกุล) ใน TALK_PORTRAIT_FILES ข้างล่าง · ห้ามประกาศไฟล์ที่ยังไม่มี
 // (tests/tk1-talk.test.mjs เทียบรายการนี้กับไฟล์จริงทั้งสองทาง)
 export const TALK_ZONES = Object.freeze(['th', 'asia', 'west', 'cyberhell']);
-export const TALK_MOODS = Object.freeze(['normal', 'surprised', 'worried']);
+export const TALK_MOODS = Object.freeze(['normal', 'surprised', 'worried', 'hurt']);
 export const TALK_PORTRAIT_FOLDER = 'img/talk/';
 
 /** รูปที่มีอยู่จริงในโฟลเดอร์ img/talk/ (ชื่อไฟล์ไม่รวม .webp) */
 export const TALK_PORTRAIT_FILES = Object.freeze(new Set([
+  // FB9 PT3: PHANTOM-404 stays off the roster until the reveal rule is ready.
+  'nexar-cyberhell-normal', 'trojan9-cyberhell-normal', 'lumen-cyberhell-normal', 'archon-cyberhell-normal',
+  'lupin-cyberhell-normal', 'thor-cyberhell-normal', 'lucifer-cyberhell-normal', 'jormungandr-west-normal',
+  'khunphaen-th-normal', 'arunadet-th-normal', 'orochi-asia-normal', 'kumanthong-th-normal',
+  // FB9-T4: PHANTOM-404 - a black shadow on screen until he is unmasked (talk-box.css)
+  'phantom404-cyberhell-normal',
+  // FB8 PT2: story portraits
+  'guanyin-asia-normal', 'yamaraja-th-normal', 'ryujin-asia-normal', 'musashi-asia-normal', 'home67-west-normal',
+  'halvar-west-normal', 'valdric-west-normal', 'eirlin-west-normal', 'severin-west-normal', 'loki-west-normal',
+  // FB8 PT1: story portraits
+  'thanthabodi-th-normal', 'thanthabodi-th-hurt', 'tanthasura-th-normal', 'yomathat-th-normal', 'hanuman-th-normal',
+  'zhaowen-asia-normal', 'liangang-asia-normal', 'akura-asia-normal', 'kuroha-asia-normal', 'wukong-asia-normal',
   // PT2 (19 ธ.ค.): ยามา/นิรา + ทีมโซน 1 + ยักษ์ทวารบาล ชุดโซน th
   'merchant-th-normal', 'boatman-th-normal',
   'susanoo-asia-normal', 'yama-th-normal', 'yama-th-surprised',
@@ -29,6 +41,10 @@ export const TALK_PORTRAIT_FILES = Object.freeze(new Set([
  * FB6 ตรวจทั้งสองสีหน้าของยามาไทยแล้ว หันซ้ายทั้งคู่ ต่างจากชุดอื่น
  */
 const FACE_RIGHT = new Set([
+  'trojan9-cyberhell-normal', 'thor-cyberhell-normal', 'lucifer-cyberhell-normal',
+  'jormungandr-west-normal', 'khunphaen-th-normal', 'kumanthong-th-normal',
+  'ryujin-asia-normal', 'musashi-asia-normal', 'home67-west-normal', 'severin-west-normal', 'loki-west-normal',
+  'yomathat-th-normal', 'hanuman-th-normal', 'kuroha-asia-normal', 'wukong-asia-normal',
   'boatman-th-normal', 'merchant-th-normal', 'susanoo-asia-normal',
   'yama-asia-normal', 'yama-asia-surprised', 'yama-west-normal', 'yama-west-surprised',
   'yama-cyberhell-normal', 'yama-cyberhell-surprised',
@@ -51,7 +67,7 @@ const SOUL_FACE_RIGHT = new Set([
   'spirit-officer-cyberhell-v3', 'spirit-boy-cyberhell-v2', 'spirit-girl-cyberhell-v2',
   'spirit-business-cyberhell-v2', 'spirit-elder-woman-cyberhell-v2', 'soul-sita-th',
   'soul-bandit-chief-asia', 'soul-cupdealer-asia', 'soul-deserter-asia',
-  'soul-guanyin-father-asia', 'soul-orochi-man-asia', 'soul-carer-daughter-west',
+  'soul-guanyin-father-asia', 'soul-orochi-man-asia', 'soul-granary-sister-asia', 'soul-carer-daughter-west',
   'soul-false-judge-west', 'soul-gate-sentry-west', 'soul-loki-priest-west',
   'soul-prophecy-client-west', 'soul-redhood-west', 'soul-soup-cook-west',
   'soul-witch-bread-west', 'soul-younger-brother-west', 'soul-aiscam-cyber',

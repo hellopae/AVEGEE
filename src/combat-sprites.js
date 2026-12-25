@@ -11,7 +11,7 @@ import {heldPicture} from './battle-bitmaps.js';
 let poseCatalog = null, poseRequest = null, poseFailedAt = -Infinity;
 export function whenPoseCatalogReady() {
   if (!poseRequest && Date.now() - poseFailedAt >= 10000 && typeof fetch === 'function') {
-    poseRequest = fetch('img/combat-animation-v1/manifest.json?v=night-v1-p9-f4b-ko-c-fb3t2-c9-b1art-guanyu-thrust-atlas-edges-dec10-ko-pgc-pg2-pg3-pg4-pg5-pg6-pg7-pg8-pg9-fcce193921')
+    poseRequest = fetch('img/combat-animation-v1/manifest.json?v=night-v1-p9-f4b-ko-c-fb3t2-c9-b1art-guanyu-thrust-atlas-edges-dec10-ko-pgc-pg2-pg3-pg4-pg5-pg6-pg7-pg8-pg9-fc6e6f287b')
       .then(r => {
         if (!r.ok) throw new Error(`Pose catalog HTTP ${r.status}`);
         return r.json();
@@ -70,6 +70,19 @@ export async function warmAnimatedSprite(key,mode){
  if(ok)heldPicture(r.image);   // FB6 BA2: decoded before the blow, not at it
  return ok;
 }
+/** FB8 FT1 (owner, 23 Dec: "the blow is not shown"): a blow is played cell by cell. The clock says where it should be, but a late frame moves on by ONE cell
+ *  at most and every cell stays at least STEP_MS - so a stutter (or a repaint that rebuilds the canvas) can delay the contact cell, never skip it.
+ *  `memo` belongs to the blow and survives repaints. */
+export const STEP_MS=50;
+export function steppedFrame(memo,elapsed,anim,now){
+ let due=0,t=Math.max(0,elapsed);
+ while(due<anim.durations.length-1&&t>=anim.durations[due])t-=anim.durations[due++];
+ if(memo.i==null){memo.i=0;memo.at=now;}
+ else if(due>memo.i&&now-memo.at>=Math.min(STEP_MS,anim.durations[memo.i])){memo.i++;memo.at=now;}
+ return anim.frames[memo.i];
+}
+/** the decoded sheet of a record, or null while it is still loading */
+export const poseSheet=rec=>imageFor(rec.src);
 // A caster may have its own timing and need the exact same cell for a moving FX anchor.
 export function drawAnimatedSprite(ctx,key,mode,x,y,h,elapsed,face=1,poseCell){
  const rec=recordFor(key,mode),anim=rec?.modes?.[mode];if(!anim)return false;
@@ -135,7 +148,7 @@ export async function mountCombatSprites(stage,entries,afterDraw){
     continue;
    }
    const isYamaHurt=a.mode==='hurt'&&a.key.startsWith('yama:');
-   const atlasFrame=poseFrame(elapsed,anim.frames,anim.durations,!!anim.loop);
+   const atlasFrame=a.memo&&!anim.loop?steppedFrame(a.memo,elapsed,anim,now):poseFrame(elapsed,anim.frames,anim.durations,!!anim.loop);
    // A held pose keeps its pixels and placement until the pose or geometry changes.
    if(!isYamaHurt && a.lastFrame===atlasFrame && a.lastFoot===a.foot)continue;
    // Sysop's thrust is already cut at x=19 inside cell 3. Restore the rear

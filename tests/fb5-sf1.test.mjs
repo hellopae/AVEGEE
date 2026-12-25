@@ -72,8 +72,8 @@ test('SF1: a rejected play() frees the channel at once and is logged; a line tha
   Date.now = realNow; flush();
 });
 
-test('SF1: attack / hurt shout about nine times in ten (chance .9), still one per 1.8 s at most and never over a move voice (prio 1)', () => {
-  assert.match(sfxSrc, /attack:\{ delay:150, prio:1, chance:\.9, cooldown:1800 \}, hurt:\{ delay:0, prio:1, chance:\.9, cooldown:1800 \}/);
+test('SF1 / SFX2: attack / hurt shout four times in ten (owner 25 Dec), one per 3 s at most and never over a move voice (prio 1)', () => {
+  assert.match(sfxSrc, /attack:\{ delay:150, prio:1, chance:\.4, cooldown:3000 \}, hurt:\{ delay:0, prio:1, chance:\.4, cooldown:3000 \}/);
 });
 
 // ---------------- SF2
@@ -160,7 +160,7 @@ test('SF2: wiring - the monster strikes (dash pose frame + plain enemy turn), th
   assert.ok(/else if \(!displayOnly && b\.dmg\?\.foe > 0\) foeSfx\('hurt', /.test(ui), 'hurt at the dash hit (same instant as the number)');
   assert.ok(/if \(g\.battle\?\.dmg\?\.foe > 0\) \{ const hit = g\.battle\.dmg; setTimeout\(\(\) => foeSfx\('hurt'/.test(ui), 'hurt for casts / items / team moves');
   const hurtHooks = [...ui.matchAll(/foeSfx\('hurt'/g)].length, attackHooks = [...ui.matchAll(/foeSfx\('attack'/g)].length;
-  assert.equal(hurtHooks, 2); assert.equal(attackHooks, 2);
+  assert.equal(hurtHooks, 3); assert.equal(attackHooks, 2);   // FB8-T3 EV1: the third hurt is Kuroha's fan throwing the last spirits
 });
 
 test('SF1/SF2: cache ids carry -sf1 before -cb1 on the two touched modules', () => {

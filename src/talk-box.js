@@ -69,7 +69,7 @@ const prefersReduced = () => typeof matchMedia === 'function' && matchMedia('(pr
 
 /**
  * กล่องคุย 1 ใบ (สร้างตอนเปิดคุย · ทิ้งตอนปิด)
- * view = { who, text, speaker:'npc'|'hero', hero:{url,kind}|null, npc:{url,kind}|null, nextLabel, actionsHtml, extraHtml? }
+ * view = { who, text, speaker:'npc'|'hero'|'none', hero:{url,kind}|null, npc:{url,kind}|null, nextLabel, actionsHtml, extraHtml? }
  * handlers = { onTap() } — แตะกล่อง/ปุ่มถัดไป · ปุ่มเควสต์ (data-quest-owner) ไม่นับเป็นการแตะ ui.js ผูกเอง
  */
 export function createTalkBox({ doc = globalThis.document, host = doc?.body, onTap = () => {} } = {}) {
@@ -103,7 +103,7 @@ export function createTalkBox({ doc = globalThis.document, host = doc?.body, onT
     const fig = figs[which], img = fig.querySelector('img');
     if (!portrait?.url) { fig.hidden = true; img.removeAttribute('src'); delete fig.dataset.src; return; }
     fig.hidden = false; fig.classList.toggle('profile', portrait.kind === 'profile');
-    fig.classList.toggle('whole', !!portrait.whole); fig.classList.toggle('high', portrait.whole === 'high');      // a whole standing figure: drawn larger, legs behind the box, so its face matches the half portraits
+    fig.classList.toggle('whole', !!portrait.whole); fig.classList.toggle('high', portrait.whole === 'high'); fig.style.scale = portrait.size || '';      // a whole standing figure: drawn larger, legs behind the box, so its face matches the half portraits
     // TK3b: ยามา (ซ้ายจอ) ต้องหันขวา · คู่สนทนา (ขวาจอ) ต้องหันซ้าย — รูปที่หันผิดฝั่งกลับด้วย CSS scaleX(-1) ที่ <img> · รูปโปรไฟล์ไม่กลับ
     fig.classList.toggle('flip', portraitNeedsFlip(portrait, which));
     if (fig.dataset.src !== portrait.url) {                 // รูปเดิมไม่โหลดซ้ำ/ไม่เด้งเข้าใหม่ระหว่างบท
@@ -136,7 +136,7 @@ export function createTalkBox({ doc = globalThis.document, host = doc?.body, onT
     get actionsEl() { return actions; },
     show(view) {
       if (destroyed) return api;
-      root.dataset.speaker = view.speaker === 'hero' ? 'hero' : 'npc';
+      root.dataset.speaker = view.speaker === 'hero' || view.speaker === 'none' ? view.speaker : 'npc';     // 'none' = narration: both dim
       setFig('hero', view.hero); setFig('npc', view.npc);
       const who = speakerName(view.who);
       nameEl.textContent = who;

@@ -10,7 +10,7 @@ import { TOWN_OWNER_WALK_RUNS as ASIA_WALK_RUNS } from './town-owner-walkmask-as
 import { TOWN_OWNER_WALK_RUNS as WEST_WALK_RUNS } from './town-owner-walkmask-west.js';
 import { TOWN_OWNER_WALK_RUNS as CYBERHELL_WALK_RUNS } from './town-owner-walkmask-cyberhell.js';
 import { ASIA_TREE_POINTS } from './town-asia-trees.js';
-import { ASIA_N3_STATIONS, ASIA_N3_HOUSES, ASIA_N3_TREES, ASIA_N3_REPLACED_OLD } from './town-asia-n3.js';
+import { ASIA_N3_STATIONS, ASIA_N3_HOUSES, ASIA_N3_TREES, ASIA_N3_REPLACED_OLD, ASIA_FB11_GONE, ASIA_FB11_MOVED } from './town-asia-n3.js';
 import { CYBERHELL_LAYOUT } from './town-cyberhell-layout.js';
 import { daisBlocks, daisFloorAt } from './town-dais-geometry.js';
 import { bridgeSurface } from './town-bridge-rails.js';
@@ -113,7 +113,7 @@ const OWNER_BLOCK_BOX = Object.fromEntries(Object.entries(TOWN_OWNER_BLOCKS).map
 export const townOwnerBlocked = (x,y,zone=appliedZone) => !!OWNER_BLOCK_BOX[zone]?.some(b=>x>=b.x1&&x<=b.x2&&y>=b.y1&&y<=b.y2&&townInPolygon(x,y,b.poly));
 const floorAt = (x,y,preview) => {
   if(!(x>=0&&y>=0&&x<TOWN_SIZE.w&&y<TOWN_SIZE.h))return false;
-  if(preview&&projection?.central(x,y)){
+  if(preview&&projection?.covers(x,y)){
     // The projected spans include both curbs. A legacy deck override
     // would reopen the ice posts, or even an owner exclusion.
     if(townOwnerBlocked(x,y))return false;
@@ -229,10 +229,11 @@ export const TOWN_PROP_SITES = [
   ...[[470,359],[557,378],[305,403],[261,455],[300,518],[349,566],[417,599],[492,614],[605,422],[662,436],[712,484],[733,541],[599,618],[664,599]]
     .map(([x,y],i)=>deco(`torch-${i}`,'torch',x,y,34,'lava',7,5,null,70)),
 ];
-const propCollider = p=>({
-  id:p.id,x:p.x,y:p.y,rx:p.rx,ry:p.ry,
-  bounds:[p.x-p.rx,p.y-p.ry,p.x+p.rx,p.y+p.ry],
-});
+// `block` replaces only the blocking oval: the picture, its shadow, depth and fading stay on the prop's own x/y.
+const propCollider = p=>{
+  const {x,y,rx,ry}=p.block||p;
+  return {id:p.id,x,y,rx,ry,bounds:[x-rx,y-ry,x+rx,y+ry]};
+};
 export const TOWN_PROP_COLLIDERS = TOWN_PROP_SITES.map(propCollider);
 export function townPropBlocks(x,y) {
   return TOWN_PROP_COLLIDERS.some(p=>x>=p.bounds[0]&&x<=p.bounds[2]
@@ -263,6 +264,10 @@ function indexBases(plans){
       (nearby[row*bucketColumns+col]??=[]).push(item);
   }
   for(const p of TOWN_PROP_COLLIDERS)add(p,...p.bounds);
+  if(projection?.sealedCorners)for(const plan of plans){
+    for(const [l,t,r,b] of projection.sealedCorners[plan.id]??[])
+      add({closed:true,l,t,r:r+1,b:b+1},l,t,r,b);
+  }
   for(const b of [...centralBases,...plans])add(b,b.left-4,b.top-2,b.right+4,b.bottom+2);
 }
 export function setTownSlotOpen(cells,plans=[]){
@@ -274,11 +279,13 @@ export function townContains(x,y) {
   if(!Number.isFinite(x)||!Number.isFinite(y))return false;
   // The projected paving includes vacant plots. Never let a coarse open
   // slot cell override an owner exclusion, a cliff or a structural base.
-  if(projection?.central(x,y)){
+  if(projection?.covers(x,y)){
     if(!townFloorAt(x,y))return false;
     const list=nearby[(y>>6)*bucketColumns+(x>>6)];
     if(list)for(const b of list){
-      if(b.polygon?touchesBase(b,x,y):((x-b.x)/b.rx)**2+((y-b.y)/b.ry)**2<=1)return false;
+      if(b.closed){
+        if(x>=b.l&&x<b.r&&y>=b.t&&y<b.b)return false;
+      }else if(b.polygon?touchesBase(b,x,y):((x-b.x)/b.rx)**2+((y-b.y)/b.ry)**2<=1)return false;
     }
     return true;
   }
@@ -312,7 +319,7 @@ const ASIA_PROPS = [
     ...deco(`asia-n3-tree-${i}`, 'tree', p.x, p.y, 160, 'city', 16, 11, ASIA_TREE_KEYS[p.kind]),
     treeKind:p.kind, big:false, on_walk:true, fallbackKey:ASIA_TREE_FALLBACK[p.kind],
   })),
-];
+].filter(p=>!ASIA_FB11_GONE.includes(p.id)).map(p=>ASIA_FB11_MOVED[p.id]?{...p,...ASIA_FB11_MOVED[p.id]}:p);   // FB11 MP1-MP3: picture, shadow, blocking and fading all read this list
 // N3: zone 2 buildings the owner framed in blue.  Scale the Zone 1 site about its foot by k, then move the foot (door, label and hit box ride along).
 const scaledSite = (key,{k,bx,by}) => {
   const s=TOWN_STATION_SITES[key],mv=(v,o,n)=>n+(v-o)*k;
@@ -402,6 +409,7 @@ export function applyTownZoneLayout(zone, table = TOWN_ZONE_LAYOUT, force = fals
   TOWN_RIVER_Y=L.riverY??BASE.riverY;
   for(const key of Object.keys(TOWN_CREW_STAGE))delete TOWN_CREW_STAGE[key];
   Object.assign(TOWN_CREW_STAGE,clone(L.crewStage||BASE.crewStage));
+  if(projection?.crewStage)Object.assign(TOWN_CREW_STAGE,clone(projection.crewStage));
   // Zone-specific homes keep NPC feet clear of the owner mask's cliff edge.
   for (const [key,home] of Object.entries(BASE.crew)) TOWN_CREW[key].splice(0,2,...(L.crew?.[key] || home));
   if(projection&&zone==='th'){
@@ -447,6 +455,8 @@ export function applyTownZoneLayout(zone, table = TOWN_ZONE_LAYOUT, force = fals
       interactionPads[interactionPads.indexOf(site)]={...site};
       Object.assign(site,pad);
     }
+  }
+  if(projection?.homes){
     for(const [key,home] of Object.entries(projection.homes))TOWN_CREW[key].splice(0,2,...home);
   }
   for (const fn of layoutListeners) fn(zone);

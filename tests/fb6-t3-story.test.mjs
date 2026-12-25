@@ -7,7 +7,7 @@ import { queueBossJustice, bossJusticeCase, ARENA_STORIES } from '../src/boss-ju
 import { beginDungeon, dungeonStatus } from '../src/zone-travel.js';
 import { routeMerchant } from '../src/route-merchant.js';
 import { existsSync, readFileSync } from 'node:fs';
-import { storyOf, storyTalkLines } from '../src/story.js';
+import { storyOf } from '../src/story.js';
 import { NOTICES } from '../src/z1-events.js';
 import { GATE } from '../src/z2-gate.js';
 import { YOMATHAT } from '../src/z1-yomathat.js';
@@ -82,6 +82,44 @@ test('EV14b beaten once, Tanthasura is gone from the arena - also in a save that
     const o = arena(zone); o.challenge = { [zone]:{ checkpoint:0, paidWave:10, wins:1 } };
     assert.equal(o.challengeUnlocked(), true, zone);
   }
+});
+
+test('EV14b walked past the arena: Tanthasura waits until the cave shows him in the cage, then he is gone from the arena, also after a reload', () => {
+  const g = arena('th');
+  g.challenge = { th:{ checkpoint:5, paidWave:5, wins:0 } };
+  assert.equal(g.challengeUnlocked(), true, 'before the cave');
+  g.queueNotice(YOMATHAT.caveNotice); g.ackNotice(YOMATHAT.caveNotice);
+  assert.ok(drain(g).includes(YOMATHAT.fatherStory));
+  assert.equal(g.challengeUnlocked(), false, 'he sits in the cage now');
+  assert.equal(g.startChallenge(), null);
+  assert.equal(reload(g).challengeUnlocked(), false);
+  for (const zone of ['asia', 'west', 'cyberhell']) {
+    const o = arena(zone); o.storySeen[YOMATHAT.fatherStory] = true;
+    assert.equal(o.challengeUnlocked(), true, zone);
+  }
+});
+
+test('EV14b freed at the end of the story he is back in the arena, only for the player who never beat him, and the blade can be won', () => {
+  const g = arena('th'); g.storySeen[YOMATHAT.fatherStory] = true;
+  for (const state of ['pending', 'active']) { g.zoneEvents.th.signalTh = state; assert.equal(g.challengeUnlocked(), false, state); }
+  g.zoneEvents.th.signalTh = 'cleared';
+  assert.equal(g.challengeUnlocked(), true, 'freed');
+  assert.equal(reload(g).challengeUnlocked(), true, 'also after a reload');
+  assert.ok(g.startChallenge()); winFight(g); g.endBattle();
+  assert.ok(g.weapons.owned.fang); assert.equal(g.challengeUnlocked(), false, 'beaten, he leaves for good');
+  const won = arena('th'); won.storySeen[YOMATHAT.fatherStory] = true; won.zoneEvents.th.signalTh = 'cleared';
+  won.challenge = { th:{ checkpoint:0, paidWave:10, wins:1 } };
+  assert.equal(won.challengeUnlocked(), false);
+});
+
+test('EV14b Nira says once that he is back: after the harbour notice, or on loading a save already past it; not to the player who beat him', () => {
+  const id = 'z1-tanthasura-back', n = NOTICES[id];
+  assert.equal(n.talk.portrait, 'nira'); assert.ok(n.text && n.en.text && n.button && n.en.button);
+  const late = () => { const g = arena('th'); g.storySeen[YOMATHAT.fatherStory] = true; g.zoneEvents.th.signalTh = 'cleared'; return g; };
+  const old = reload(late()); assert.ok(old.notices.includes(id)); old.ackNotice(id);
+  assert.ok(!reload(old).notices.includes(id), 'once');
+  const won = late(); won.challenge = { th:{ checkpoint:0, paidWave:10, wins:1 } }; assert.ok(!reload(won).notices.includes(id));
+  const early = arena('th'); assert.ok(!reload(early).notices.includes(id), 'not before the end');
 });
 
 test('EV9b the hell merchant of border 1-2 waits on the road just before the turn to the arena; the other borders are where they were', () => {
@@ -207,7 +245,7 @@ test('every border boss has an English name for the talk plate', () => {
 
 test('EV8/EV21: standing figures are drawn as large as the half portraits, and windows opened on the border road keep the road behind them', () => {
   const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8'), ui = read('src/ui.js'), css = read('src/talk-box.css');
-  assert.equal((ui.match(/npc:\{ kind:'half', whole:true,/g) || []).length, 3, 'arena captain, gate keeper, Yomathat at the pier');
+  assert.equal((ui.match(/\{ kind:'half', whole:true,/g) || []).length, 3, 'arena captain, gate keeper, Yomathat at the pier');
   assert.match(css, /\.tk-fig\.whole\{height:72vh;aspect-ratio:1/);
   assert.equal(NOTICES[GATE.arriveNotice].talk.whole, 'high');
   const fn = name => ui.slice(ui.indexOf(`function ${name}(`), ui.indexOf('\nfunction ', ui.indexOf(`function ${name}(`) + 10));

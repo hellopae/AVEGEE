@@ -35,11 +35,11 @@ const reset = () => { created.length = 0; played.length = 0; timers.length = 0; 
 let clock = 1e6; const now = () => clock;
 const ui = readFileSync('src/ui.js', 'utf8');
 
-test('BV1a: attack / hurt shout most of the time (chance >= .6, cooldown <= 2 s) and never talk over a move voice (prio 1)', () => {
+test('BV1a / SFX2: attack / hurt shout 40 % of the time, 3 s apart (owner 25 Dec) and never talk over a move voice (prio 1)', () => {
   for (const ev of ['attack', 'hurt']) {
     const r = VOICE_RULES[ev];
-    assert.ok(r.chance >= .6 && r.chance <= 1, `${ev} chance ${r.chance}`);
-    assert.ok(r.cooldown <= 2000 && r.cooldown >= 1200, `${ev} cooldown ${r.cooldown}`);
+    assert.equal(r.chance, .4, `${ev} chance ${r.chance}`);
+    assert.equal(r.cooldown, 3000, `${ev} cooldown ${r.cooldown}`);
     assert.equal(r.prio, 1, `${ev} stays below the prio 2 move voices`);
   }
   reset();
@@ -97,7 +97,7 @@ test('BV1b: the name is spoken before "พร้อมกันนะ" at the st
 test('BV2: a crew member\'s drawn cast starts as the card fades (the effect\'s charge), not under the card', () => {
   assert.ok(/crewCast\.at = Date\.now\(\) \+ \(cutMs \? Math\.max\(0, cutMs - 130\) : 0\)/.test(ui));
   assert.ok(/dash\?\.poseAt\|\|\(crewCast\.phaseAt===phaseAt\?crewCast\.at:phaseAt\)/.test(ui), 'the attack atlas entry reads it');
-  const set = ui.indexOf('crewCast.phaseAt = phaseAt;'), paintAfter = ui.indexOf('startMoveFx(\'you\', k, cutMs ? cutMs - 120 : 0, cutMs)', set);
+  const set = ui.indexOf('crewCast.phaseAt = phaseAt;'), paintAfter = ui.indexOf('startMoveFx(\'you\', k, cutMs ? cutMs - 120 : 0, cutMs, blow)', set);
   assert.ok(set > 0 && paintAfter > set, 'set before the effect starts');
 });
 

@@ -4,6 +4,7 @@ import {teaBackground} from './tea-recovery.js';
 import {createAssetQueue, loadImage} from './asset-preload.js';
 
 export function roomBackground(zone, key) {
+  if (key === 'canteen' && zone === 'asia') return 'img/food-art/interior-asia-v1.webp';
   if (key === 'canteen') return zone === 'th' ? 'img/food-art/interior-th.webp' : 'img/food-art/interior.webp';
   if (key === 'tea') return teaBackground(zone);
   return WIDE_ROOM_ART[zone]?.[key]?.image;

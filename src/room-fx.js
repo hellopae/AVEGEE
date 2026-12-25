@@ -6,6 +6,8 @@
 // Budget: the off-screen canvases are at most ROOM_FX.maxPixels, redrawn at ROOM_FX.frameMs (the blits in between are cheap), the particle caps are the scenes' own (scene-atmosphere.js sceneWeatherCap)
 // limited again per room; reduced motion and the weather switch turn it all off; a lost GPU context rebuilds the canvases (gpuLossEpoch). The room's frame loop stops when the room closes, and so does this.
 import { drawMapWeather, drawBiomeWeather, drawSceneLava, weatherEnabled, stormStrike, MAP_FX } from './map-ambient.js';
+import { createSceneFluid, loadSceneFxLayout, sceneFxKey, sceneFxFile } from './scene-fluid-fx.js';
+import { getGraphicsMode } from './graphics-setting.js';
 import { drawAsiaSunRays } from './sun-shafts.js';
 import { sceneWeatherCap, atmosphereBudget } from './scene-atmosphere.js';
 import { roomWindAt } from './room-tree-wind.js';
@@ -104,6 +106,7 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
   const effects = !station && (zone === 'west' || zone === 'cyberhell')
     ? zoneEffects.filter(e => e !== 'cloud') : zoneEffects;
   if (!areas || !effects.length || typeof globalThis.document?.createElement !== 'function') return NOOP;
+  const fluid = !room.crop && !mirror ? roomFluid(bgSrc) : null;
   const crop = room.crop || [0, 0, 1, 1];
   // full-picture u,v -> 0..1 of the drawn box (cropped / mirrored)
   const toBox = ([u, v]) => [((mirror ? 1 - u : u) - (mirror ? 1 - crop[0] - crop[2] : crop[0])) / crop[2], (v - crop[1]) / crop[3]];
@@ -154,7 +157,7 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
     movingShadow = null;
     cutoutShadows.clear();
     air = hasAir ? layerFor(box.w, box.h, station && topAir ? null : airAreas, 14) : null;
-    lava = effects.includes('lava') ? layerFor(box.w, box.h, lavaAreas, 8) : null;
+    lava = !fluid && effects.includes('lava') ? layerFor(box.w, box.h, lavaAreas, 8) : null;
     glow = hasLights && !room.suppressLampGlow ? layerFor(box.w, box.h, null) : null;
     fog = hasFog ? layerFor(box.w, box.h, floor, 26) : null;
     // E7 (owner 3 Dec): the snow / rain is its own surface, laid OVER the people and the front trees by the room; everything else stays behind them
@@ -172,7 +175,7 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
   };
   /** Reapply the current shadow only on a cutout's opaque pixels, in the cutout's draw pass.
    *  Static cutouts use the building mask. Moving sprites use their own silhouette. */
-  const drawShadow = (ctx, box, drawCutout, staticCutout) => {
+  const drawShadow = (ctx, box, drawCutout, staticCutout, area) => {
     if (!visible || !unmaskedSky) return;
     const cached = staticCutout && cutoutShadows.get(staticCutout);
     const cv = cached?.cv || (staticCutout ? shadowCanvas() : (movingShadow ||= shadowCanvas()));
@@ -189,14 +192,22 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
       c.globalCompositeOperation = 'source-over';
       if (staticCutout) cutoutShadows.set(staticCutout, { cv, at:nextShadows });
     }
+    if (!area) { blit(ctx, cv, box); return; }
+    // PF6: only the cutout's own rectangle can hold shadow; pad for the soft edge of the small shadow canvas.
+    const pad = 2 * box.w / cv.width;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(area[0] - pad, area[1] - pad, area[2] + pad * 2, area[3] + pad * 2);
+    ctx.clip();
     blit(ctx, cv, box);
+    ctx.restore();
   };
   /** the fog layer at `timeMs`: the baked banks slid across the floor mask - two strips at different heights, drifting opposite ways, then the soft floor edge */
   const paintFog = timeMs => {
     const tex = fogTexture(); if (!fog || !tex) return;
     const { ctx: c, cv } = fog; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
     const offs = fogOffsets(timeMs), stripH = cv.height * .5, W = cv.width;
-    c.globalAlpha = ROOM_FX.fog.alpha;
+    c.globalAlpha = ROOM_FX.fog.alpha * (room.fogScale ?? 1);
     [[.56, offs[0], 1], [.8, offs[1], 1.25]].forEach(([yy, o, k]) => {   // the lower bank is a little bigger / nearer
       const w = W * k, x = -o * w;
       c.drawImage(tex, x, cv.height * yy - stripH * k * .5, w, stripH * k); c.drawImage(tex, x + w, cv.height * yy - stripH * k * .5, w, stripH * k);
@@ -260,7 +271,8 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
       const { ctx: c, cv } = glow; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
       if (lampsFor !== bg) {   // read the picture once (room-lights.js caches per picture), then put every light into the drawn box (crop, mirror)
         lampsFor = bg;
-        lamps = findLights(bg, zone, roomPictureStem(bgSrc)).map((L, i) => { const [x, y] = toBox([L.u, L.v]); return { ...L, i, x, y, rad:Math.max(ROOM_FX.glowMin, L.r * 2.4) / crop[2] }; });
+        const lights = findLights(bg, zone, roomPictureStem(bgSrc));
+        lamps = lights.map((L, i) => { const [x, y] = toBox([L.u, L.v]); return { ...L, i, x, y, rad:Math.max(ROOM_FX.glowMin, L.r * 2.4) / crop[2] }; });
       }
       for (const L of lamps) {
         if (L.x < -.02 || L.x > 1.02 || L.y < -.02 || L.y > 1.02) continue;                  // outside the cropped view of this room
@@ -279,7 +291,7 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
       if (fullSun) drawAsiaSunRays(composeCtx, { x:0, y:0, w:composed.width, h:composed.height }, clock);
     }
   };
-  const update = (box, t, { bg, paused = false, gamePaused = false } = {}) => {
+  const update = (box, t, { bg, backdrop, actors, paused = false, gamePaused = false } = {}) => {
     // E7 still fog remains in sheltered rooms. Stations switch off completely.
     const calm = !station && reduced() && hasFog && enabled() && box && box.w > 8 && box.h > 8;
     if (calm) {
@@ -289,6 +301,7 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
     }
     still = false;
     if (reduced() || !enabled() || paused || (station && gamePaused) || !box || !(box.w > 8 && box.h > 8)) {
+      fluid?.clear();
       // Drop both DOM surfaces even between weather ticks. Don't reuse a cached flash.
       if (visible && station && zone === 'cyberhell') {
         const strike = stormStrike(clock);
@@ -298,6 +311,7 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
       return;
     }
     visible = true;
+    if (fluid && backdrop) fluid.update(backdrop,bg,box,t,actors);
     rebuild(box);
     if (t - drawnAt >= ROOM_FX.frameMs) { drawnAt = t; paintLayers(box, t, bg); }
     else if (last === null) last = t;
@@ -313,10 +327,11 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
   const paint = (ctx, box) => { if (visible && composed) blit(ctx, composed, box); };
   const paintTop = (ctx, box) => { if (visible && !still && topAir && air) blit(ctx, air.cv, box); };
   return {
-    active:true, effects,
+    active:true, effects, fluid,
     layers: () => ({ sky, air, lava, glow, fog }),   // (tests, evidence)
     lamps: () => lamps,                          // the lights found in the picture, in 0..1 of the drawn box (tests, evidence)
     destroy() {
+      fluid?.destroy();
       visible = false;
       sky = air = lava = glow = fog = composed = composeCtx = lamps = lampsFor = unmaskedSky = movingShadow = null;
       cutoutShadows.clear();
@@ -329,5 +344,85 @@ export function makeRoomFx({ zone, bgSrc, room = {}, mirror = false, reduced = (
     },
     drawTop(ctx, box) { paintTop(ctx, box); },                    // E7: for a room without a DOM backdrop - call after the people / front layers are drawn
     drawShadow,
+  };
+}
+
+// FX1. These rooms use the complete unmirrored painting. Intersect each
+// piece with the visible part of a cover box before loading or baking it.
+function visiblePieces(scene, box, W, H) {
+  const s = box.w / scene.size[0], pieces = [];
+  for (const p of scene.pieces) {
+    const [x,y,w,h] = p.rect;
+    const left = Math.max(x,-box.x/s), top = Math.max(y,-box.y/s);
+    const width = Math.min(x+w,(W-box.x)/s)-left, height = Math.min(y+h,(H-box.y)/s)-top;
+    if (width <= 0 || height <= 0) continue;
+    pieces.push({...p, rect:[left,top,width,height], crop:[(left-x)/w,(top-y)/h,width/w,height/h]});
+  }
+  return {...scene,pieces};
+}
+
+/** FX1 / FX2: present the scene player's clipped rectangles immediately after the static backdrop. The room clock, weather, light maps and
+ * actor depth queue stay in charge. A piece marked `over` belongs to the gorge painted into the room's front piece (drawn on the actor canvas,
+ * nobody is ever in front of it there), so it goes just above that canvas. */
+function roomFluid(bgSrc) {
+  const file = sceneFxFile(bgSrc), key = sceneFxKey(bgSrc);
+  if (!file) return null;
+  let player, layout, box, W, H, backdrop, actors, pending = false, dead = false, last = -Infinity;
+  let epoch, mode;
+  const layers = new Set(), under = new Set();
+  function clear() {
+    for (const c of layers) c.remove();
+    layers.clear(); under.clear();
+    player?.destroy();
+    player = null;
+  }
+  function present(piece, x, y, w, h) {
+    const {spec} = piece, baked = !!piece.out, layer = piece.out || piece.layer;   // baked = already blended with the painting
+    if (layers.has(layer)) return;
+    const anchor = spec.over ? actors : backdrop;
+    if (!anchor) return;
+    layer.setAttribute('aria-hidden','true');
+    layer.dataset.roomFluid = spec.id;
+    Object.assign(layer.style, {position:'absolute', pointerEvents:'none', zIndex:spec.over ? '1' : '0', background:'transparent',
+      borderRadius:'0', mixBlendMode:baked ? 'normal' : spec.blend, opacity:String(baked ? 1 : spec.opacity),
+      left:x/W*100+'%', top:y/H*100+'%', width:w/W*100+'%', height:h/H*100+'%'});
+    anchor.after(layer);
+    layers.add(layer);
+    if (!spec.over) under.add(layer);
+  }
+  function update(surface, bg, rect, t, top) {
+    if (dead || document.hidden || !bg) return;
+    actors = top;
+    if (!layout) {
+      if (!pending) {
+        pending = true;
+        loadSceneFxLayout(file).then(value => { if (!dead) layout = value; });
+      }
+      return;
+    }
+    const scene = layout.scenes?.[key];
+    if (!scene || bg.naturalWidth !== scene.size[0] || bg.naturalHeight !== scene.size[1]) {
+      if (player) clear();
+      return;
+    }
+    const quality = getGraphicsMode();
+    if (player && (W !== surface.width || H !== surface.height || mode !== quality || epoch !== gpuLossEpoch())) clear();
+    if (t-last < (quality === 'performance' ? ROOM_FX.frameMs : 1000/30)) return;
+    last = t;
+    if (!player) {
+      backdrop = surface; W = surface.width; H = surface.height;
+      epoch = gpuLossEpoch(); mode = quality;
+      box = {x:rect.ox, y:rect.oy, w:rect.w, h:rect.h};
+      player = createSceneFluid(visiblePieces(scene,box,W,H),layout,bg);
+    }
+    const dprF = Math.min(1,scene.size[0]/box.w) * (mode === 'performance' ? .65 : 1);
+    player.draw(null,t/1000,box,{dprF,W,H,present});
+  }
+  return {
+    update, clear,
+    // after() inserts each new layer closest to the backdrop. The first
+    // mounted one remains the last sibling before the weather and light maps.
+    get tail(){return under.values().next().value;},
+    destroy(){dead=true; clear(); backdrop=actors=layout=null;},
   };
 }

@@ -5,6 +5,13 @@ export function frontierSpriteBounds(x,y,h) {
   return [x-h*1.25,y-h*1.65,x+h*1.25,y+h*.35];
 }
 
+/** PF6: setting a canvas size throws its GPU texture away. Walking actors and swaying trees change their bounds by a few
+ *  pixels every frame (about eight new textures a frame near the border mouth), so keep the backing while the content fits
+ *  and is not far smaller; round a new one up (48 px is a whole number of CSS px at 1.5x and 2x). The margin is transparent. */
+export function layerSize(have,need,step=48) {
+  return have>=need && have<need+2*step ? have : Math.ceil(need/step)*step;
+}
+
 const overlaps=([left,top,right,bottom],w,h)=>right>0&&bottom>0&&left<w&&top<h;
 const same=(a,b)=>a?.length===b.length&&a.every((value,i)=>value===b[i]);
 
@@ -35,10 +42,13 @@ function createFrontierLayers(input) {
   let width,height,dpr,units,epoch,groundKey,groundX,groundY;
 
   function place(layer,rect,density,z) {
-    const {canvas}=layer,[x,y,w,h]=rect;
+    const {canvas}=layer,[x,y]=rect;
+    // Only the actor and scenery rasters change size from frame to frame; the full-view layers keep their exact size.
+    const grow=/^(sprite|scenery)$/.test(canvas.dataset.frontierLayer);
+    const w=grow?layerSize(canvas.width,rect[2]):rect[2],h=grow?layerSize(canvas.height,rect[3]):rect[3];
     if(canvas.width!==w)canvas.width=w;
     if(canvas.height!==h)canvas.height=h;
-    const placement=[...rect,density,z];
+    const placement=[x,y,w,h,density,z];
     if(!same(layer.placement,placement)){
       canvas.style.width=w/density+'px';
       canvas.style.height=h/density+'px';
@@ -52,7 +62,7 @@ function createFrontierLayers(input) {
   function clear(layer,w,h,scale,x=0,y=0) {
     const {ctx}=layer;
     ctx.setTransform(1,0,0,1,0,0);
-    ctx.clearRect(0,0,w,h);
+    ctx.clearRect(0,0,layer.canvas.width,layer.canvas.height);
     ctx.setTransform(scale,0,0,scale,-x,-y);
     return ctx;
   }

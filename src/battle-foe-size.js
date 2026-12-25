@@ -45,7 +45,7 @@ const SPECIAL = Object.freeze({
   'boss-orochi-asia':FOE_TIER.giant * 1.8,
   'boss-ryujin-asia':FOE_TIER.giant, 'boss-jormungandr-west':FOE_TIER.giant,
   'boss-cerberus-west':FOE_TIER.boss, 'boss-cerberus-gate-west':FOE_TIER.boss, 'guard-cerberus-west':FOE_TIER.boss,   // wide (three heads): boss tier, so it is not bigger than it was
-  'boss-wukong-clone-asia':FOE_TIER.demon,
+  'boss-wukong-clone-asia':FOE_TIER.boss,   // FB11 WK5 (owner e12): a clone stands exactly as tall as Wukong himself
   'boss-hanuman-th':FOE_TIER.boss, 'boss-wukong-asia':FOE_TIER.boss, 'boss-guanyu-asia':FOE_TIER.boss, 'boss-guanyu-asia-guard':FOE_TIER.boss,
   'boss-loki-west':FOE_TIER.boss, 'boss-phantom404-cyberhell':FOE_TIER.boss,
   'hero-boss':FOE_TIER.bigBoss, 'zone-boss':FOE_TIER.bigBoss,

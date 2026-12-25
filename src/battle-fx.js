@@ -10,6 +10,15 @@ import { texCell, preloadTex, setTexSuffix, TEX_KEYS } from './battle-fx-tex.js?
 import { recipeFor, slashColorOf, RECIPE_IDS, RECIPE_META, powerVisual, FOE_RANK_FX, ZONE_HIT_HUE, FIRE_CHARGE_MS, FIRE_FLIGHT_MS } from './battle-fx-map.js?v=m2';
 
 export const MAX_PARTICLES = 300;
+/** PX2: Yama's sword ring (src/sword-ring.js, sheets in img/fx/pixelfx/) replaces the arc line of his plain cut. ?pixelfx=0 = never loaded: the arc line as before. */
+const RING_OFF = /[?&]pixelfx=0(?:&|$)/.test(globalThis.location?.search || '');
+let ring = null, ringModule = null;
+/** fetch the ring sheet of the sword in Yama's hand as the arena opens (idempotent: safe on every repaint). Not there when the blow lands = the arc line plays. */
+export function prepareSwordRing(weapon) {
+  if (RING_OFF) return;
+  ringModule ||= import('./sword-ring.js').then(m => (ring = m.createSwordRing({ add, state:E })));
+  ringModule.then(r => r.prepare(weapon)).catch(e => console.warn('sword ring not loaded', e));
+}
 /** quality knobs (tests / low-end tuning): canvas pixel-ratio cap, built-in shake and dim fallbacks */
 export const FX_TUNE = { dprCap:2, shake:true, dim:true };
 const TAU = Math.PI * 2;
@@ -126,7 +135,10 @@ function sizeCanvas(force) {
 }
 
 /** Drop everything (battle ended / dialog closed). */
+let blowUntil = 0;   // PX3
 export function stopBattleFx() {
+  blowUntil = 0;
+  E.stage?._battleLight?.stop();
   for (const item of E.items) item.restorePose?.();
   E.items.length = 0; E.sched.length = 0; for (const p of P) p.on = false; pLive = 0;
   if (E.raf) cancelAnimationFrame(E.raf); E.raf = 0;
@@ -328,12 +340,13 @@ const flipbook = (tex, o) => {
 const R = {};
 
 R.slash = (X, cross) => {
+  const ringed = !cross && X.opts.move === 'atk' && !X.opts.standing && !!ring?.play(X);   // PX2: Yama's plain cut - the ring round him stands for the arc line; everything on the foe stays. TF1: he did not run up = the arc line on the foe
   const arc = `fx-slash-arc-${slashColorOf(X.opts.weapon)}`, imp = X.opts.weapon === 'fang' ? 'fx-slash-impact-ember' : 'fx-slash-impact-white';
   X.tg.forEach((t, i) => {
     const d = i * 60, sw = t.h * (cross ? 2.1 : 1.8), ang = (X.dir > 0 ? .55 : Math.PI - .55);
     const cut = (delay, rot, scale = 1) => spr(arc, { x:t.x - Math.cos(rot) * sw * .5 * scale, y:t.y - Math.sin(rot) * sw * .5 * scale, w:sw * scale, h:sw * scale / 4, rot, ax:0, ay:.5, dur:240, delay:d + delay,
       sx:[.25, 1.05, 'out'], a:kf([[0, 0], [.12, 1], [.6, .9], [1, 0]]) });
-    cut(70, ang * (X.dir > 0 ? 1 : 1));
+    if (!ringed) cut(70, ang * (X.dir > 0 ? 1 : 1));
     if (cross) cut(150, X.dir > 0 ? -.5 : Math.PI + .5, 1.05);
     spr(imp, { x:t.x, y:t.y, w:t.h * (cross ? 1.5 : 1.05), h:t.h * (cross ? 1.5 : 1.05), rot:rnd(-.5, .5), dur:260, delay:d + (cross ? 170 : 130), sx:[.5, 1.1, 'out'], sy:[.5, 1.1, 'out'], a:kf([[0, 0], [.15, 1], [1, 0]]) });
     spr('fx-common-flash-star-white', { x:t.x, y:t.y, w:t.h * (cross ? 1.8 : 1.1), h:t.h * (cross ? 1.8 : 1.1), dur:220, delay:d + (cross ? 170 : 130), a:kf([[0, 0], [.2, 1], [1, 0]]) });
@@ -442,6 +455,8 @@ const ballOf = (X, t, tier, d) => {
   });
   // ---- impact
   const X0 = t.x, Y0 = t.y, TI = d + IMP;
+  // BL3: follow the actual tier and caster size, just beyond the 790q impact ring.
+  if (E.stage?._battleLight) t.lightRadius = 430 * q;
   spr('fx-fire2-glow-white', { x:X0, y:Y0, w:540 * q, h:540 * q, dur:200, delay:TI, sx:[160 / 540, 1, 'out'], sy:[160 / 540, 1, 'out'], a:k => .75 * (1 - k) ** 1.4 });
   spr('fx-fire2-ring-gold', { x:X0, y:Y0, w:630 * q, h:630 * q, dur:380, delay:TI, sx:[110 / 630, 1, 'out'], sy:[110 / 630, 1, 'out'], a:k => .65 * (1 - k) ** 1.2 });
   spr('fx-fire2-ring-orange', { x:X0, y:Y0, w:790 * q, h:790 * q, dur:440, delay:TI + 30, sx:[90 / 790, 1, 'out'], sy:[90 / 790, 1, 'out'], a:k => .6 * (1 - k) ** 1.1 });
@@ -782,6 +797,7 @@ function playSpecial(key, {src:caster, tg, dir}, spec) {
   const style = ultimateStyles[spec.move || key];
   const boss = spec.side==='you', reduced=E.reduce;
   const hits = reduced ? tg.map(()=>0) : summon ? summonContacts(key,tg,spec.contact) : tg.map(()=>spec.contact ?? contactMs[key] ?? 390);
+  spec.onImpact?.(Math.min(...hits));   // SFX2: the caller books the blow's sound for the first hit of this drawing
   // PG1 guard has 660 ms of hold and recovery after the palms open.
   const duration = Math.max(...hits) + (key === 'kumanthong' && !reduced ? 660 : 600);
   let posed = false;
@@ -862,6 +878,7 @@ function playSpecial(key, {src:caster, tg, dir}, spec) {
     // One shared allowance for all targets, independent of party size.
     const count=Math.floor((reduced ? 14 : boss ? 98 : 76)/tg.length);
     at(d,()=>{
+      if (i === 0) E.stage?._battleLight?.hit(spec.move || key, tg, !!style);
       sparks(`fx-common-sparks-${spark}`,t.x,t.y,count,{v:reduced?[28,84]:[180,760],g:reduced?0:320,s:[12,29],life:[300,590]});
       if (!reduced && ['earth','impact'].includes(style?.theme)) rocks(t.x,t.feet,Math.floor(16/tg.length),h,h*5);
     });
@@ -911,6 +928,8 @@ export function playBattleFx(spec) {
   const X = { src, tg, dir, U:Math.min(E.w, E.h * .9), opts:spec.opts || {} };
   // Camera sync: when the cue's impact time is known, start early enough that the recipe's own hit moment lands on it.
   if (E.camera && spec.impactAt != null) spec = { ...spec, delay:Math.max(0, spec.impactAt / (E.camera.timeScale || 1) - (RECIPE_META[recipe]?.hit || 0)) };
+  const onFoes = spec.side === 'foe';   // PX3: a soul does not stir while our blow is still on its way or on screen (fxBlowRest)
+  if (onFoes) blowUntil = Math.max(blowUntil, T0() + (spec.delay || 0) + 600);
   E.stats.plays++; (E.stats.log ||= []).push(recipe); if (E.stats.log.length > 60) E.stats.log.shift();
   const go = () => {
     // F6: re-read where the targets (and the attacker) stand NOW.  The rectangles in `spec` were measured when the move was scheduled, often one repaint before
@@ -921,8 +940,13 @@ export function playBattleFx(spec) {
       X.dir = (tg.reduce((a, t) => a + t.x, 0) / tg.length - src.x) >= 0 ? 1 : -1;
     } catch (e) { /* keep the measured rects */ }
     preloadTex(WARM.filter(k => k.startsWith('fx-common')));
-    if (special) return playSpecial(special,X,spec);
+    const blowFor = ms => { if (onFoes) blowUntil = Math.max(blowUntil, T0() + ms * .8); return ms; };
+    if (special) return blowFor(playSpecial(special,X,spec));
     const dur = run(X);
+    blowFor(dur);
+    spec.onImpact?.(X.hit ?? RECIPE_META[recipe]?.hit ?? 0);   // SFX2: ms from now to this recipe's own hit
+    if (E.stage._battleLight) at(X.hit ?? RECIPE_META[recipe]?.hit ?? 0,
+      () => E.stage?._battleLight?.hit(X.opts.skill || recipe, tg));
     if (art) {
       if (X.opts.skill==='shadowCleaver') {
         add({kind:'special',dur:540,draw:(c,ms)=>drawSpecial(c,'shadowCleaver',src,tg,[160],ms)});
@@ -938,6 +962,78 @@ export function playBattleFx(spec) {
   };
   if (spec.delay > 0) { at(spec.delay, go); return spec.delay + 1000; }
   return go();
+}
+
+/** PX3: ms until the blow being played on the foes is (all but) over; 0 = the stage is clear */
+export const fxBlowRest = () => Math.max(0, blowUntil - T0());
+
+/** PX3: the soul of a beaten border demon lifts out of the body and is gone (who gets one: soul-rise.js soulRises).  `rect` = where it stood · `ghost` = buildGhost() canvas or null ·
+ *  `flip` = its picture is mirrored on the field · `climb` = how high it must get to show (above the result button), when that is more than its own rise.  Drawn on the fx canvas, so it lives through the arena repaints; damage numbers stay above it.  Reduced motion: nothing floats. */
+export function playSoulRise({ rect, ghost, flip = false, climb = 0, delay = 0, ms = 1100 }) {
+  if (!E.canvas || !E.stage || E.reduce || !rect) return 0;
+  const go = () => {
+    const t = body(rect), h = t.h, lift = Math.max(h * .72, climb), ease_ = climb > h * .72 ? 3 : 2, glow = Math.max(t.w, h * .8);
+    spr('fx-fire2-glow-white', { x:t.x, y:t.feet - h * .2, w:glow * 1.25, h:h * .55, dur:ms * .7, a:kf([[0, 0], [.22, .5], [1, 0]]) });
+    spr('fx-common-ring-blue', { x:t.x, y:t.feet - h * .05, w:glow * 1.2, h:glow * .36, dur:ms * .55, a:kf([[0, 0], [.2, .65], [1, 0]]), sx:[.4, 1, 'out'], sy:[.4, 1, 'out'] });
+    if (ghost) {
+      const behind = climb > h * .72;   // it has to come out from behind the result button, so it lasts longer
+      const alpha = kf(behind ? [[0, 0], [.16, .8], [.72, .7], [1, 0]] : [[0, 0], [.16, .76], [.5, .54], [1, 0]]);
+      const pad = ghost.pad || 0, dx = pad && t.w * pad / (ghost.width - pad * 2), dy = pad && h * pad / (ghost.height - pad * 2);
+      const figure = c => c.drawImage(ghost, -t.w / 2 - dx, -h - dy, t.w + dx * 2, h + dy * 2);
+      add({ kind:'special', dur:ms, draw:(c, at_) => {
+        const k = Math.min(1, at_ / ms), a = alpha(k), up = lift * (1 - (1 - k) ** ease_), sway = Math.sin(k * TAU) * h * .03, s = 1 + .08 * k;
+        c.translate(t.x + sway, t.feet - up); c.scale(flip ? -s : s, s);
+        c.globalCompositeOperation = 'source-over'; c.globalAlpha = a; figure(c);
+        c.globalCompositeOperation = 'lighter'; c.globalAlpha = a * .14; c.scale(1.06, 1.04); figure(c);
+      } });
+    }
+    for (let n = 0; n < 9; n++) emit({ tex:'fx-common-sparks-blue', cell:n % 4, x:t.x + rnd(-.34, .34) * t.w, y:t.feet - rnd(.08, .5) * h, vx:rnd(-12, 12), vy:-rnd(h * .35, h * .8), s0:h * rnd(.06, .11), s1:2,
+      life:rnd(520, 820), env:'pop', sway:rnd(3, 8), delay:rnd(0, ms * .35) });
+    spr('fx-common-flash-star-white', { x:t.x, y:t.feet - lift - h * .55, w:h * .42, h:h * .42, dur:260, delay:ms * .66, a:kf([[0, 0], [.35, .75], [1, 0]]) });
+  };
+  if (delay > 0) at(delay, go); else go();
+  return delay + ms;
+}
+
+/** PX3: the clash where an enemy's blow meets a guard - a bright curved edge on the side the enemy is on, a star at the point of contact and sparks thrown back at him, in the blue / gold of the
+ *  guard dome.  The edge and the streaks are drawn with solid colour, so they still read on a bright floor and through a white hit flash.
+ *  `from` = the attacker's rect · `live()` = where the guard stands at the moment of the hit.  Reduced motion: edge and star only, standing still. */
+const GUARD_SPARK_MS = 520, STREAKS = [[-1.05, .9, '#ffd76a'], [-.72, 1.25, '#dff9ff'], [-.4, .95, '#ffc23d'], [-.14, 1.4, '#ffffff'], [.12, 1.05, '#6fe3ff'], [.38, 1.3, '#ffd76a'], [.66, .85, '#dff9ff'], [.98, 1.1, '#6fe3ff']];
+export function playGuardSpark({ rect, from, live, delay = 0 }) {
+  if (!E.canvas || !E.stage || !rect) return 0;
+  const go = () => {
+    const fresh = live?.(), at_ = fresh && fresh.r > fresh.l && fresh.b > fresh.t ? fresh : rect;
+    if (!(at_.r > at_.l && at_.b > at_.t)) return;   // a figure that was rebuilt while it was measured: no spark rather than one in the corner
+    const t = body(at_);
+    const dir = from && body(from).x < t.x ? -1 : 1, h = t.h, x = t.x + dir * Math.min(t.w * .5, h * .4), y = t.top + h * .5, still = E.reduce;
+    E.stats.guardSparks = (E.stats.guardSparks || 0) + 1;
+    spr('fx-common-ring-blue', { x, y, w:h * 1.3, h:h * 1.3, dur:380, a:kf([[0, 0], [.08, 1], [.5, .8], [1, 0]]), sx:still ? .34 : [.14, .42, 'out'], sy:still ? .9 : [.35, 1.05, 'out'] });
+    spr('fx-common-flash-star-white', { x, y, w:h * 1.1, h:h * 1.1, dur:300, a:kf([[0, 0], [.14, 1], [1, 0]]) });
+    add({ kind:'special', dur:GUARD_SPARK_MS, draw:(c, ms) => {
+      const k = Math.min(1, ms / GUARD_SPARK_MS), a = k < .55 ? 1 : (1 - k) / .45, open = still ? 1 : 1 - (1 - Math.min(1, k * 3.2)) ** 3;
+      c.translate(x, y); c.scale(dir, 1); c.lineCap = 'round';
+      // the edge that took the blow: a crescent round the guard, facing the enemy
+      const r = h * (.34 + .22 * open), span = .55 + .5 * open;
+      for (const [width, colour, alpha] of [[.17, '#123a7a', .55], [.11, '#35c8ff', 1], [.04, '#ffffff', 1]]) {
+        c.strokeStyle = colour; c.globalAlpha = a * alpha; c.lineWidth = h * width * (1 - .45 * k);
+        c.beginPath(); c.arc(-h * .3, 0, r, -span, span); c.stroke();
+      }
+      if (still) return;
+      const go = 1 - (1 - k) ** 2;
+      for (const [angle, reach, colour] of STREAKS) {
+        const far = h * (.12 + .8 * reach * go), len = h * .26 * reach * (1 - k), cos = Math.cos(angle), sin = Math.sin(angle), drop = h * .3 * k * k;
+        for (const [w, col] of [[.075, '#3a1d05'], [.042, colour]]) {
+          c.strokeStyle = col; c.globalAlpha = a * (col === colour ? 1 : .5); c.lineWidth = h * w * (1 - .5 * k);
+          c.beginPath(); c.moveTo(cos * far, sin * far + drop); c.lineTo(cos * (far + len), sin * (far + len) + drop); c.stroke();
+        }
+      }
+    } });
+    if (still) return;
+    const fan = dir > 0 ? [-1.15, 1.15] : [Math.PI - 1.15, Math.PI + 1.15];
+    sparks('fx-common-sparks-gold', x, y, 8, { arc:fan, v:[140, 380], s:[10, 20], g:320, life:[260, 480] });
+  };
+  if (delay > 0) at(delay, go); else go();
+  return delay + GUARD_SPARK_MS;
 }
 
 /** attack-pose durations for a combat-sprites key ('crew:th:kan', 'boss:th:zone-boss'); [] when unknown */

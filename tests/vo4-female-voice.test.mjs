@@ -31,7 +31,10 @@ test('VO4: every women\'s recording exists in both languages and plays', () => {
       assert.ok(statSync(`audio/voice/skill-${lang}-${id}.mp3`).size > 2000);
       assert.ok(S.playSkillVoice(id, lang), id); played.at(-1).finish();
     }
-    for (const kind of ['attack','hurt']) for (const take of 'ABCD') assert.ok(statSync(`audio/voice/crew-female-${lang}-${kind}-${take}.mp3`).size > 2000);
+    for (const kind of ['attack','hurt']) for (const take of 'ABCD') {
+      if (lang === 'th' && kind === 'attack' && take === 'A') continue;   // VO8: the AI "เฮียะ!" is gone
+      assert.ok(statSync(`audio/voice/crew-female-${lang}-${kind}-${take}.mp3`).size > 2000);
+    }
   }
   // the boss voices hang on real move ids
   assert.deepEqual(BOSS_SKILLS.eirlin.map(m => m.id), ['spearRain','chosenSpear']);
@@ -66,8 +69,8 @@ test('VO4: only Nira, Grace, Eirlin and Medusa use the women\'s shouts', () => {
 test('VO4: shouts never repeat a take, keep a cooldown, yield to spoken lines and honour mute', () => {
   let at = 0, last;
   for (let i = 0; i < 12; i++) {
-    at += 2000;
-    assert.ok(S.playCrewVoice('hurt', 'female', 'en', { rand:() => i / 12 * .8, now:() => at }));
+    at += 3500;   // SFX2: cooldown 3 s
+    assert.ok(S.playCrewVoice('hurt', 'female', 'en', { rand:() => i / 12 * .4, now:() => at }));
     assert.match(played.at(-1).url, /crew-female-en-hurt-[ABCD]\.mp3/);
     assert.notEqual(played.at(-1).url, last); last = played.at(-1).url; played.at(-1).finish();
     assert.equal(S.playCrewVoice('hurt', 'female', 'en', { ...roll, now:() => at + 1000 }), false);

@@ -110,7 +110,6 @@ dialog.hudwrap[open]:has([data-room=krajok] #mg-ov.station-scene:not([hidden])){
 .meditation-ring::before{inset:25%;border:solid #ffcf64b3;border-width:min(2.7vh,2.5vw)}
 .meditation-wave{border:4px solid white}
 
-.g5-closeup .g5-casting{object-fit:cover;object-position:0% center}
 
 .temple-angle{appearance:none;background:transparent}
 .temple-angle::-webkit-slider-runnable-track{height:5px;border-radius:6px;background:#442c26;border:1px solid #e5af5d}
@@ -180,3 +179,7 @@ button.lan-power-button.gold{position:relative;isolation:isolate;min-width:clamp
   .drill-result .reward-row{padding:6px;gap:6px}
   .drill-result .reward-actions{margin-top:6px;padding-top:6px}
 }
+/* FB11 KJ1: the start page of a station drill - one dark frame (the same as its result window) under the how-to, the reward and the button */
+.station-scene .mg-stage>.drill-start{display:flex;flex-direction:column;align-items:center;gap:10px;flex:none;box-sizing:border-box;width:min(560px,94%);max-height:100%;overflow:auto;padding:18px 20px;border:1px solid #ca9b53;border-radius:12px;background:linear-gradient(160deg,#402332f2,#1d121df2 70%);box-shadow:inset 0 0 0 4px #27131e,inset 0 0 0 5px #81603c,0 10px 36px #10051099;color:#fff3dc}
+.drill-start>p{margin:0;line-height:var(--leading-body);text-wrap:balance}
+.drill-start>p+p{color:#ffdfaa}

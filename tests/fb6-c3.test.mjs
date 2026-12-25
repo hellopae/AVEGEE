@@ -173,7 +173,7 @@ for(const [zone,following] of [['th',false],['th',true],['asia',true],['west',tr
     html=text;
     bind({open:true,addEventListener(){},querySelectorAll:()=>cards,querySelector:k=>k==='.pavilion-interior-scene'?scene:{}});
   };
-  vm.runInNewContext(source('openBorderPavilion')+';openBorderPavilion()',{
+  vm.runInNewContext(source('openBorderPavilion')+';openBorderPavilion()',{dlgGen:1,
     g,getLang,t,travelCompanions,pavilionPoses,pavilionVitalHtml,travelPortrait,actorStanding,teaRecoveredHp,TEA_SLEEP_MS,regenMp,
     dungeonStatus:()=>({route:{id:zone+':'+zones[zones.indexOf(zone)+1]}}),
     modal,mountInteriorFx:()=>({}),document:{hidden:false},onDlgClose(){},

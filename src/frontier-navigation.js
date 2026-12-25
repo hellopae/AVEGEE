@@ -15,7 +15,8 @@ const preview=zone=>courts.get(zone)?.baked;
 export function prepareCourtyard(zone){
  if(mode!=='1'||courts.has(zone))return null;
  const pending=zone==='asia'?import('./route-blockout/courtyard-asia-baked.js'):
-               zone==='west'?import('./route-blockout/courtyard-west-baked.js'):null;
+               zone==='west'?import('./route-blockout/courtyard-west-baked.js'):
+               zone==='cyberhell'?import('./route-blockout/courtyard-cyberhell-baked.js'):null;
  if(!pending)return null;
  return pending.then(data=>{
   courts.set(zone,data);

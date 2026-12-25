@@ -28,12 +28,15 @@ test('T2: every sprite the new fireball uses is a procedural stand-in that a dra
   assert.equal(TEX['fx-fire2-puff-hot'].cells, 2);
 });
 
-function run(tier, mirror = false) {
+function run(tier, light) {
   const source = readFileSync(new URL('../src/battle-fx.js', import.meta.url), 'utf8').replace(/^import .*;$/gm, '').replace(/^export \{.*\};$/gm, '').replace(/\bexport /g, '');
   const context = vm.createContext({ ...ultimate, ...fxMapping, SKILL_FX, hasSummonMotion, contactMs, drawSpecial, TEX_KEYS:[], preloadTex() {}, performance, requestAnimationFrame:() => 1, cancelAnimationFrame() {} });
   vm.runInContext(source + `\nE.canvas={};E.stage={style:{}};E.w=900;E.h=500;
-    globalThis.go=(recipe,dmg)=>{stopBattleFx();playBattleFx({recipe,numbers:false,src:{l:50,t:150,r:150,b:350},targets:[{rect:{l:650,t:150,r:750,b:350},dmg}]});return {items:E.items.slice(),sched:E.sched.slice()};};`, context);
-  return context.go(`fire_${tier}`, 40);
+    globalThis.go=(recipe,dmg,light)=>{
+      stopBattleFx();
+      if (light) { manualT=0; E.stage._battleLight=light; }
+      playBattleFx({recipe,numbers:false,src:{l:50,t:150,r:150,b:350},targets:[{rect:{l:650,t:150,r:750,b:350},dmg}]});return {items:E.items.slice(),sched:E.sched.slice()};};`, context);
+  return context.go(`fire_${tier}`, 40, light);
 }
 
 test('T2: new fireball timeline - charge at the hand, flight with a tail, impact on the hit time; no old fx-fire-orb / explosion sprites', () => {
@@ -83,4 +86,20 @@ test('T2: ui.js tells the camera cue, the effect start and the turn timer the sa
   assert.match(ui, /performance\.now\(\) >= castCueHoldUntil\) camera\.cue\('idle'\)/, 'the card does not park the camera while a fireball cue is still running');
   assert.match(ui, /if \(fireExtra\) castCueHoldUntil = /, 'the hold is set when the fireball cue starts');
   assert.match(ui, /if \(!camera\.motion\) return;\s*\n\s*const root = img\?\.closest/, 'cast lean respects reduced motion');
+});
+
+test('BL3 all three fireballs send a slightly wider floor pool at the real contact time',()=>{
+  for (const tier of ['s','m','l']) {
+    const recipe='fire_'+tier, hits=[];
+    const {items,sched}=run(tier,{hit:(move,[t])=>hits.push({move,...t})});
+    const ring=items.find(i=>i.tex==='fx-fire2-ring-orange' && i.delay>FIRE_HIT_MS[recipe]);
+    assert.equal(hits.length,0);
+    for (const event of sched) if (event.at===FIRE_HIT_MS[recipe]) event.fn();
+    assert.equal(hits.length,1);
+    assert.equal(hits[0].move,recipe);
+    assert.equal(hits[0].x,ring.x);
+    assert.equal(hits[0].feet,350);
+    const width=hits[0].lightRadius*2;
+    assert.ok(width>ring.w && width<ring.w*1.15,recipe);
+  }
 });

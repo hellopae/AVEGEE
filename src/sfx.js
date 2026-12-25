@@ -6,6 +6,7 @@
 // เบราว์เซอร์ห้ามเล่นเสียงก่อนผู้ใช้แตะจอ — ทุกอย่างจึงเริ่มที่ unlock() ตอนกดปุ่มแรก
 
 import { fetchWithTimeout } from './asset-preload.js';
+import { BATTLE_SOUNDS } from './battle-sound.js';
 const LS = 'avegee.audio';
 // bgm 0.22 ตั้งแต่ 8 ก.ย. 2569 — เดิม 0.40 เจ้าของบอกว่าดังเกิน
 // เพลงเป็นฉากหลังของการอ่านสำนวน ต้องเบากว่าที่คิดไว้มาก · ปรับเพิ่มได้ที่หน้าตั้งค่า
@@ -191,6 +192,8 @@ const BATTLE_TAKES = Object.freeze({
   // VO5 (owner, 22 Dec): the other five powers say their names; takes C-F are four more shouts of each kind
   flameCharge:Object.freeze(['flameCharge']), windFan:Object.freeze(['windFan']), rage:Object.freeze(['rage']),
   valkyrieSpear:Object.freeze(['valkyrieSpear']), hypno:Object.freeze(['hypno']),
+  // VO8 (owner, 25 Dec): three more of his cards - Magic Mirror, "Confess!" on the Intimidating Roar card, Magic Clock
+  mirror:Object.freeze(['mirror']), roar:Object.freeze(['roar']), cooldownClock:Object.freeze(['cooldownClock']),
   attack:Object.freeze(['attack-A', 'attack-B', 'attack-C', 'attack-D', 'attack-E', 'attack-F']),   // ฟันดาบธรรมดา
   hurt:Object.freeze(['hurt-A', 'hurt-B', 'hurt-C', 'hurt-D', 'hurt-E', 'hurt-F']),                 // ยามาโดนโจมตี
   win:Object.freeze(['win-A', 'win-B']),
@@ -215,7 +218,22 @@ const SKILL_VOICE = new Map([
   'mercySeal', 'letterDelivered', 'lotusSanctuary-west', 'eirlin', 'boss-spearRain', 'boss-chosenSpear', 'boss-colMove5',
   // VO5 (owner, 22 Dec): the four zone bosses and the four frontier bosses
   'boss-blazeBlade', 'boss-sealedWeight', 'boss-blueFlameClose', 'boss-revokeBolt', 'boss-armyCharge', 'boss-thornStorm', 'boss-batStorm', 'boss-gateRush',
+  // VO8 (owner, 25 Dec): the other bosses' moves and five arena bouts
+  'boss-karmaMirror', 'boss-skyDash', 'boss-greenDragonSweep', 'boss-wrathTide', 'boss-simoCharge', 'boss-noMoreHolding', 'boss-ledgerTide', 'boss-featherGale',
+  'boss-serpentDeluge', 'boss-eightFang', 'boss-eightTailSweep', 'boss-staffSweep', 'boss-sealPress', 'boss-threeShadows', 'boss-triHowl', 'boss-tailTide',
+  'boss-lanternNight', 'boss-scanBeam', 'boss-phishingFlood', 'boss-deleteRow', 'boss-logSweep',
+  'boss-colMove4', 'boss-colMove7', 'boss-colMove8', 'boss-colMove9', 'boss-colMove10',
+  // VO8: the move on a teammate's card (crewMoveVoiceId) and two quest moves
+  'crew-taan', 'crew-plerng', 'crew-dam', 'crew-kan', 'crew-boon', 'crew-boon-west', 'crew-nira',
+  'guard-th', 'guard-asia', 'guard-west', 'guard-cyberhell', 'eyeAwaitingPermission', 'gatekeeperStand',
 ].map(id => [id, bilingual]));
+/** every move id with a recording (the tests check that each has its two files) */
+export const SKILL_VOICE_IDS = Object.freeze([...SKILL_VOICE.keys()]);
+/** VO8: the recording for the move on a teammate's card - every branch shares it, except Grace (the West's "boon", her own take) and the Guards (each zone's
+ *  Guard has a move of his own: pass the Guard's home zone) */
+export const crewMoveVoiceId = (kind, zone) => kind === 'guard' ? `guard-${zone}` : kind === 'boon' && zone === 'west' ? 'crew-boon-west' : `crew-${kind}`;
+/** VO8: Yama's cards that speak as the card goes up (his other powers speak from the command itself) */
+export const YAMA_CARD_VOICE = Object.freeze(['mirror', 'roar', 'cooldownClock']);
 function skillVoiceUrl(id, lang) {
   const langs = SKILL_VOICE.get(id);
   if (!langs) return null;
@@ -229,17 +247,20 @@ export const VOICE_RULES = Object.freeze({
   skill:{ delay:0, prio:2 },
   fire:{ delay:0, prio:2 }, ice:{ delay:250, prio:2 },
   flameCharge:{ delay:0, prio:2 }, windFan:{ delay:0, prio:2 }, rage:{ delay:0, prio:2 }, valkyrieSpear:{ delay:0, prio:2 }, hypno:{ delay:0, prio:2 },
+  mirror:{ delay:0, prio:2 }, roar:{ delay:0, prio:2 }, cooldownClock:{ delay:0, prio:2 },
   'team-name':{ delay:0, prio:2 }, 'team-start':{ delay:0, prio:2, after:'team-name' }, 'team-finish':{ delay:0, prio:2 },
   // FB5-BV1a (owner 20 Dec: "attack / hit voices are hardly heard"): was chance 1/3 + cooldown 4 s = about one shout per 3 rounds. Now most swings / blows shout, at most one per 1.8 s
   // FB5-SF1 (owner 21 Dec, "almost every time"): .7 -> .9. Real frontier fights at .7 gave about 55 % of Yama's blows a hurt shout (rolls failed, plus a shout still playing) - the voice was there but too easy to miss
-  attack:{ delay:150, prio:1, chance:.9, cooldown:1800 }, hurt:{ delay:0, prio:1, chance:.9, cooldown:1800 },
+  // SFX2 (owner 25 Dec, "fewer cries, more effects", "40% is fine"): .9 -> .4 and 1.8 s -> 3 s. Yama, the team and speaking bosses share these two rules; the slash / blow effects do not pass through them and sound every time
+  attack:{ delay:150, prio:1, chance:.4, cooldown:3000 }, hurt:{ delay:0, prio:1, chance:.4, cooldown:3000 },
   // FB6 BA1 (owner 23 Dec, a move name was cut by "เย้ ไปกันต่อ"): the closing lines wait for whatever is being said (queueVoice)
   win:{ delay:350, prio:2, waits:true }, lose:{ delay:500, prio:2, waits:true },
   'verdict-punish':{ delay:120, prio:2 }, 'verdict-sawan':{ delay:120, prio:2 }, 'verdict-skip':{ delay:120, prio:2 }, 'verdict-hold':{ delay:120, prio:2 },
 });
 export const VOICE_GROUPS = Object.freeze({
-  battle:Object.freeze(['fire', 'ice', 'flameCharge', 'windFan', 'rage', 'valkyrieSpear', 'hypno', 'team-name', 'team-start', 'team-finish', 'attack', 'hurt', 'win', 'lose']),
+  battle:Object.freeze(['fire', 'ice', 'flameCharge', 'windFan', 'rage', 'valkyrieSpear', 'hypno', 'cooldownClock', 'team-name', 'team-start', 'team-finish', 'attack', 'hurt', 'win', 'lose']),
   verdict:Object.freeze(['verdict-punish', 'verdict-sawan', 'verdict-skip', 'verdict-hold']),
+  trial:Object.freeze(['mirror', 'roar']),   // VO8: the two card lines of the interrogation page / the mirror court (both languages)
 });
 /** เลือกเทคแบบสุ่มไม่ซ้ำเทคที่เล่นล่าสุด (เทคเดียว = เทคนั้น) */
 export function pickTake(takes, last = null, rand = Math.random) {
@@ -254,8 +275,9 @@ export function resolveVoice(event, lang = 'th') {
   return takes ? { lang:use, takes } : null;
 }
 export const voiceUrl = (lang, take) => `${VOICE_DIR}yama-${lang}-${take}.mp3`;
-/** cache id of the voice files — bump when any audio/voice/*.mp3 is re-cut (VO1b 20 Dec: team-start-B, hurt-A, hurt-B · FB5-B1 21 Dec: team-name-A added) so browsers do not reuse the old take */
-export const VOICE_VER = 'vo6';
+/** cache id of the voice files — bump when any audio/voice/*.mp3 is re-cut (VO1b 20 Dec: team-start-B, hurt-A, hurt-B · FB5-B1 21 Dec: team-name-A added · VO8 25 Dec: women's th hurt-A is the owner's own cry
+ *  · SFX2 B2 25 Dec: robot / alien versions of seven move names, scripts/sfx2-robot-voices.py) so browsers do not reuse the old take */
+export const VOICE_VER = 'sfx2';
 export const voiceSrc = (url) => `${url}?v=${VOICE_VER}`;
 const voiceEls = new Map();      // url → <audio> (สร้างเมื่อต้องใช้/warm ครั้งแรก แล้วใช้ซ้ำ)
 const voiceLast = {}, voiceAt = {}, voiceTry = {};
@@ -309,14 +331,16 @@ export function warmSkillVoice(id, lang = 'th') {
 // VO7 (owner, 22 Dec): 'young' = Plerng, Kan, Boon and Kuman Thong shout with Yama's own takes, in the language of the game - no files of their own.
 export const CREW_VOICE = Object.freeze({ female:Object.freeze({ th:4, en:4 }), male:Object.freeze({ th:4, en:4 }), giant:Object.freeze({ th:4, en:4 }) });
 const HELPER_VOICE = Object.freeze({ eirlin:'female', yomathat:'male', wukong:'male', liangang:'male', musashi:'male', lucifer:'male', lupin:'male',
-  hanuman:'giant', thor:'giant', ryujin:'giant', kumanthong:'young' });
+  hanuman:'giant', thor:'male', ryujin:'giant', kumanthong:'young' });
 /** which recorded group a team member shouts with: by roster (Grace is the west branch's "boon"), never by kind alone */
 export function crewVoiceGroup(actor) {
   if (!actor) return null;
   if (actor.summonKey) return HELPER_VOICE[actor.summonKey] || null;
   const kind = actor.kind || actor.k;
   if (kind === 'nira' || (kind === 'boon' && actor.homeZone === 'west')) return 'female';
-  if (kind === 'guard' && actor.homeZone === 'asia') return 'male';   // FB6 BA5: Guan Yu is a man, not a giant (owner 23 Dec)
+  // owner 23 Dec: the ones who look like people have a man's voice - Guan Yu, Van Helsing, WATSON-03 and Poena; Kumphan and the other Taans stay giants
+  if (kind === 'guard' && ['asia', 'west', 'cyberhell'].includes(actor.homeZone)) return 'male';
+  if (kind === 'taan' && actor.homeZone === 'west') return 'male';
   if (kind === 'taan' || kind === 'guard') return 'giant';
   // Dam in every branch, Sybil (the west's Kan) and the guests: Yomathat, Musashi, HOME-67
   if (kind === 'dam' || kind === 'guide' || (kind === 'kan' && actor.homeZone === 'west')) return 'male';
@@ -335,10 +359,12 @@ export function foeVoiceGroup(foe, zone) {
   if (sp === 'zone-boss' && foe.skills?.some(m => SPEAKING_MOVES.has(m.id))) return 'male';
   return FOE_VOICE.find(([, match]) => match.test(sp))?.[0] || null;
 }
+/** VO8 (owner, 25 Dec): takes that were taken out (the AI "เฮียะ!"): never asked for */
+const DROPPED_TAKES = new Set(['female-th-attack-A']);
 const crewVoiceTakes = (kind, group, lang) => {
   if (group === 'young') { const own = resolveVoice(kind, lang); return own.takes.map(take => voiceUrl(own.lang, take)); }
   const set = CREW_VOICE[group], use = set?.[lang] ? lang : 'th', n = set?.[use] || 0;
-  return ['A', 'B', 'C', 'D'].slice(0, n).map(take => `${VOICE_DIR}crew-${group}-${use}-${kind}-${take}.mp3`);
+  return ['A', 'B', 'C', 'D'].slice(0, n).filter(take => !DROPPED_TAKES.has(`${group}-${use}-${kind}-${take}`)).map(take => `${VOICE_DIR}crew-${group}-${use}-${kind}-${take}.mp3`);
 };
 export function warmCrewVoice(groups, lang = 'th') {
   if (!voiceOn()) return 0;
@@ -439,6 +465,7 @@ function scheduleVoice(event, rule, url, scene = null, fromQueue = false) {
           if (voiceCur === el && !el.paused) el.pause();
         }, { once:true });
       }
+      if (rule.prio >= 2) duckBattleFx(el);   // SFX2: the name stays heard over the effects
       el.play()?.catch?.(e => {
         voiceFail(url, 'play() rejected: ' + (e?.name || e));
         if (voiceCur === el) { voiceCur = null; voiceCurEvent = null; }
@@ -537,6 +564,87 @@ export function resetFoeSfx() {
   for (const k of Object.keys(foeSfxLast)) delete foeSfxLast[k];
   for (const k of Object.keys(foeSfxAt)) delete foeSfxAt[k];
 }
+
+// ---------- SFX2 B1: recorded battle effects ----------
+// Files: audio/sfx/fx-<code>.mp3 (audio/sfx/CREDITS.md), fetched when a battle opens. Which blow gets which = src/battle-sound.js. Played as WebAudio buffers booked on the
+// audio clock for the moment of the blow. A file that is not there (yet) = playBattleSound() says false and the caller plays the synthesised sound it had.
+// Mute / the effects slider are read at every booking, like the synthesised sounds; while a move's name is being said the effects step back (duckBattleFx).
+export const BATTLE_FX_VER = 'sfx2';
+/** where each file's blow is (seconds from its start): the whoosh / charge before it is played ahead of the blow */
+export const BATTLE_FX_HIT = Object.freeze({ s1:.218, s2:.271, s3:.386, b1:0, b2:0, b3:.351, l1:.241, l3:.015, t1:0, t2:0, metal:0 });
+export const battleFxUrl = f => `audio/sfx/fx-${f}.mp3?v=${BATTLE_FX_VER}`;
+export const BATTLE_FX_GAIN = .9, BATTLE_FX_UNDER_VOICE = .55;
+const FX_TOGETHER_S = .07, FX_TAIL_UNDER_NEXT = .35;
+const fxBuf = new Map(), fxAsked = new Set();
+let fxBus = null, fxRinging = [], fxLastHit = -9, slashTurn = 0, fxDuckSeq = 0;
+function fxOut() {
+  if (!AC?.createGain || !AC.createBufferSource) return null;
+  if (!fxBus) { fxBus = AC.createGain(); fxBus.connect(AC.destination); }
+  return fxBus;
+}
+/** fetch + decode the effect files (idempotent; a file that failed is asked for again next battle). Returns how many were asked for. */
+export function warmBattleFx() {
+  if (!AC?.decodeAudioData || !sfxEnabled() || AUDIO.sfx <= 0 || typeof fetch !== 'function') return 0;
+  let n = 0;
+  for (const f of Object.keys(BATTLE_FX_HIT)) {
+    if (fxBuf.has(f) || fxAsked.has(f)) continue;
+    fxAsked.add(f); n++;
+    fetchWithTimeout(battleFxUrl(f))
+      .then(async ({ response, release }) => { try { if (!response.ok) throw new Error('HTTP ' + response.status); return await response.arrayBuffer(); } finally { release(); } })
+      .then(data => new Promise((ok, no) => { AC.decodeAudioData(data, ok, no)?.catch?.(() => {}); }))
+      .then(buf => { fxBuf.set(f, buf); })
+      .catch(e => console.warn('battle effect not loaded, the synthesised sound plays', f, e?.message || e))
+      .finally(() => fxAsked.delete(f));
+  }
+  return n;
+}
+/** how long before its blow a sound of this kind has to be booked, seconds (the longest of the three cuts for a slash) */
+export const battleSoundLead = kind => Math.max(0, ...(BATTLE_SOUNDS[kind] || []).map(l =>
+  (l.f === 'slash' ? BATTLE_FX_HIT.s3 : BATTLE_FX_HIT[l.f]) - (l.at || 0)));
+/** book the sound of one blow `inSeconds` from now. true = taken care of · false = the files are not there (or effects are off): play the old sound instead */
+export function playBattleSound(kind, inSeconds = 0) {
+  const layers = BATTLE_SOUNDS[kind];
+  if (!layers || !sfxEnabled() || AUDIO.sfx <= 0) return false;
+  const files = layers.map(l => l.f === 'slash' ? 's' + (slashTurn % 3 + 1) : l.f);
+  if (files.some(f => !fxBuf.has(f))) { warmBattleFx(); return false; }
+  const bus = fxOut();
+  if (!bus) return false;
+  const now = AC.currentTime, hitAt = now + leadOf(inSeconds);
+  if (Math.abs(hitAt - fxLastHit) < FX_TOGETHER_S) return true;   // several struck together = one sound
+  fxLastHit = hitAt;
+  if (layers.some(l => l.f === 'slash')) slashTurn++;   // s1, s2, s3 in turn: never the same cut twice running
+  fxRinging = fxRinging.filter(r => r.end > now);
+  for (const r of fxRinging) if (r.end > hitAt) r.gain.setTargetAtTime(r.level * FX_TAIL_UNDER_NEXT, hitAt, .05);   // the last blow's tail makes room
+  layers.forEach((l, i) => {
+    const f = files[i], buf = fxBuf.get(f);
+    let start = hitAt + (l.at || 0) - BATTLE_FX_HIT[f], skip = 0;
+    if (start < now) { skip = now - start; start = now; }   // booked late: cut into the file so that its blow is still on time
+    const length = (l.len || buf.duration) - skip;
+    if (length <= 0) return;
+    const src = AC.createBufferSource(), g = AC.createGain(), level = AUDIO.sfx * BATTLE_FX_GAIN * 10 ** ((l.db || 0) / 20);
+    src.buffer = buf; g.gain.value = level;
+    if (l.len) { g.gain.setValueAtTime(level, start + Math.max(0, length - .04)); g.gain.linearRampToValueAtTime(0, start + length); }
+    src.connect(g).connect(bus);
+    src.start(start, skip);
+    if (l.len) src.stop(start + length + .01);
+    fxRinging.push({ gain:g.gain, level, end:start + length });
+  });
+  return true;
+}
+/** a move's name (or another line that matters) is being said: the effects step back until it is over */
+function duckBattleFx(el) {
+  const bus = fxOut();
+  if (!bus) return;
+  const seq = ++fxDuckSeq;
+  bus.gain.setTargetAtTime(BATTLE_FX_UNDER_VOICE, AC.currentTime, .02);
+  const up = () => { if (seq !== fxDuckSeq) return; fxDuckSeq++; bus.gain.setTargetAtTime(1, AC.currentTime, .12); };
+  try {
+    for (const e of ['ended', 'error']) el.addEventListener(e, up, { once:true });
+    el.addEventListener('pause', () => { if (el.paused !== false) up(); }, { once:true });
+  } catch {}
+  setTimeout(up, (Number.isFinite(el.duration) && el.duration > 0 ? el.duration : 2.5) * 1000 + 300);
+}
+export function resetBattleFx() { fxBuf.clear(); fxAsked.clear(); fxBus = null; fxRinging = []; fxLastHit = -9; slashTurn = 0; fxDuckSeq = 0; }
 
 /** when the boom of an ultimate lands, seconds after the call (the charge before it rises for this long) */
 export const ULTIMATE_BOOM_S = 0.55;

@@ -28,18 +28,41 @@ import { workerHeading } from './workers.js';
 import { CHASE, newChase, stepChase, chaseAlerted, chaseInReach } from './dungeon-chase.js?v=l5';
 import {teamHudHtml,travelHeroHtml} from './team-hud.js';
 import {t} from './i18n.js';
+import { talkStage, figureFor } from './talk-stage.js';   // FB9-T4: whoever talks over the road stands on it
+import { drawFigure, roadPeople, roadLooks, standSign } from './talk-stage-view.js';
 import {gpuLossEpoch} from './gpu-budget.js';
 
 // M2 R1: trails, checkpoint vertices, pads and boss caves are rows of ROUTE_GEOMETRY (route-geometry.js); a route whose row is
 // not enabled keeps the original vertical corridor.
 const border12=junctionLayout(routeRow('th:asia'),globalThis.location?.search);
 const preview23=new URLSearchParams(globalThis.location?.search).get('blockout')==='1';
-let border23,pending23;
-const viewLayout=id=>id==='th:asia'?border12:id==='asia:west'&&border23?border23:routeRow(id);
+// Check the experimental section on entry, including navigation from a
+// previously opened route. Do not request its atlas for the ordinary map.
+const preview34=id=>id==='west:cyberhell'&&new URLSearchParams(globalThis.location?.search).get('blockout')==='1';
+let border23,pending23,border34,pending34;
+const viewLayout=id=>id==='th:asia'?border12:id==='asia:west'&&border23?border23:
+  id==='west:cyberhell'&&border34?border34:routeRow(id);
+
+function installBorder34(layout,nav){
+  const id='west:cyberhell';
+  border34=layout;
+  if(nav)navigationCache.set(id,nav);
+  else navigationCache.delete(id);
+  for(const key of roamShapeCache.keys())if(key.startsWith(id+':'))roamShapeCache.delete(key);
+}
 
 // A mount must use a single floor from the initial save snap onwards.
 // Decode first so a failed preview always falls back to the complete old route.
 export function prepareDungeonRoute(id){
+  if(id==='west:cyberhell'&&border34&&!preview34(id))installBorder34(null,null);
+  if(preview34(id)&&!border34){
+    return pending34??=import('./route-blockout/west-cyberhell-view.js').then(async ({prepareCyberhell})=>{
+      const {layout,nav}=await prepareCyberhell(routeRow(id),dungeonNavigation(id));
+      if(preview34(id))installBorder34(layout,nav);
+    }).catch(error=>{
+      console.warn('Unable to load west:cyberhell preview',error);
+    }).finally(()=>{pending34=null;});
+  }
   if(id!=='asia:west'||!preview23||border23)return null;
   return pending23??=import('./route-blockout/asia-west-view.js').then(async ({prepareWest})=>{
     const {layout,nav}=await prepareWest(routeRow(id),dungeonNavigation(id));
@@ -55,7 +78,7 @@ export function prepareDungeonRoute(id){
 export function dungeonSceneLoad(g){
   const id=dungeonStatus(g)?.route.id;
   if(!id||!isWildernessRoute(id))return null;
-  const pendingView=id==='asia:west'&&preview23&&!border23;
+  const pendingView=id==='asia:west'&&preview23&&!border23||preview34(id)&&!border34;
   const known=viewLayout(id).scenery;
   if(!pendingView&&(!known||routeSceneryProgress(known).ready))return null;
   return async progress=>{
@@ -267,6 +290,10 @@ export const DUNGEON_FOLLOW_GAP=.025;
 export function dungeonFollowerRest(position,routeId='th:asia',limit=1){
   const total=geometry(routeId).total,here=dungeonProjection(position,limit,routeId);
   const ok=p=>!!p&&dungeonWalkable(p,routeId,limit)&&Math.hypot(p[0]-position[0],p[1]-position[1])>=DUNGEON_FOLLOW_GAP*.8;
+  if(routeId==='west:cyberhell'&&border34&&here.distance>DUNGEON_FOLLOW_GAP){
+    const landing=border34.landingRest(position,DUNGEON_FOLLOW_GAP,limit);
+    if(ok(landing))return landing;
+  }
   for(const gap of [DUNGEON_FOLLOW_GAP,DUNGEON_FOLLOW_GAP*1.4]){
     const back=dungeonPoint(Math.max(0,here.progress-gap/total),routeId);
     if(ok(back))return back;
@@ -301,6 +328,10 @@ export function dungeonGuideRest(hero,nira,saved,id,limit=1){
   for(const [dx,dy] of [[.022,.024],[-.022,.024],[0,.029],[.025,0],[-.025,0],[0,-.026]]){
     const q=[hero[0]+dx,hero[1]+dy];
     if(apart(q,nira)&&dungeonSegmentClear(hero,q,id,limit))return q;
+  }
+  if(id==='west:cyberhell'&&border34){
+    const landing=border34.landingRest(hero,.055,limit);
+    if(landing&&apart(landing,nira)&&apart(landing,hero))return landing;
   }
   return dungeonSnap(saved,id,limit);
 }
@@ -410,7 +441,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
   const flow=routeLayout.ambient.flowUrl?createRouteFlow(routeLayout.ambient.flowUrl):null;
   let scenery=null,sceneryFailed=false;
   const masks=routeLayout.actorMasks?.();
-  const profile=(routeId!=='asia:west'||masks)&&routeLightProfile(routeId,globalThis.location?.search);
+  const profile=(routeId!=='asia:west'||masks)&&routeLightProfile(routeId,globalThis.location?.search,masks);
   const lighting=profile?routeLighting(routeId,profile,point(0),DUNGEON_START_REACH):null;
   const silhouette=routeLayout.heroCover?heroSilhouette(routeLayout):masks?.silhouette;
   const miniGround=document.createElement('canvas');miniGround.width=180;miniGround.height=110;
@@ -663,8 +694,20 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     if(challengeStandeeShown()&&(camp||!BREACH_ART.caveInterior[g.zone])){actors.push({p:camp?.position||captainCave?.position||dungeonGuideAnchor(g),kind:'challenge'});}
     if(merchantShown())actors.push({p:merchantSpot,kind:'merchant'});
     if(bossGuideFollowing(g))actors.push({p:guidePosition,kind:'guide',following:true});
+    let looks=null,heroLook=0;   // FB10: while somebody talks everybody looks at them
+    const guideId=bossGuideFollowing(g)&&{asia:'musashi',west:'home67'}[g.zone]||'yomathat',guideThere=bossGuideWaiting(g)||bossGuideFollowing(g);
+    const staged=talkStage('road');   // FB9-T4: display only - the speakers the road does not already draw, beside Yama
+    if(staged){
+      const already=id=>id==='nira'||(id===guideId&&guideThere)||(challengeStandeeShown()&&['tanthasura','akura','valdric','trojan'].includes(id))||(id==='merchant'&&merchantShown())||(id==='boatman'&&!!boatman);
+      const added=roadPeople(staged,id=>figureFor(id,{zone:g.zone,soulArt:staged.soulArt}),already);
+      const unit=frontierActorHeight('yama',cam.scale,routeId),away=p=>(screenPoint(p)[0]-screenPoint(hero)[0])/unit;
+      looks=roadLooks(staged,added,{nira:away(nira),...(guideThere&&{[guideId]:away(bossGuideWaiting(g)?dungeonGuideAnchor(g):guidePosition)})});
+      heroLook=looks.get('yama')==='L'?-1:1;
+      for(const person of added)person.face=looks.get(person.id);
+      for(const person of added)actors.push({p:[hero[0],hero[1]+person.dy*.001],kind:'talk',person,speaking:staged.speaker===person.id,veiled:person.id==='phantom404'&&!!staged.veiled});
+    }
     const animationTime=reduced.matches?0:t;
-    light?.begin(cam,viewport,hero,actors,animationTime);
+    light?.begin(cam,viewport,hero,actors.filter(a=>a.kind!=='talk'),animationTime);
     if(scenery){
       for(const piece of visibleScenery(scenery,actors,mapRect,viewport)){
         actors.push({p:[0,piece.depth],kind:'scenery',piece,isForeground:true});
@@ -678,6 +721,11 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
       if(a.kind==='scenery'){drawSceneryPiece(ctx,a.piece,mapRect,viewport,hero,sceneryFx);return;}
       if(a.kind==='foreground'){drawRouteForeground(ctx,image,a.foreground,mapRect);return;}
       const p=screenPoint(a.p);
+      if(a.kind==='talk'){
+        const unit=frontierActorHeight('yama',cam.scale,routeId),{fig,dx,dy,face}=a.person;
+        drawFigure(ctx,fig,p[0]+dx*unit,p[1]+dy*unit,unit*.95,{t:reduced.matches?0:t,speaking:a.speaking,face,breathe:!reduced.matches,veiled:a.veiled});
+        return;
+      }
       if(a.kind==='tree'){
         const im=treeImages[a.tree.kind];
         drawFrontierTree(ctx,a.tree,{x:p[0],y:p[1],height:w.h*cam.scale,image:im,anchor:im?.frontierAnchor});
@@ -692,7 +740,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
         const key=a.following&&g.zone==='asia'?'char-musashi-asia':a.following&&g.zone==='west'?'char-home67':'zone-boss';
         const walking=!!a.following&&guideMotion.moving;
         if(walking&&!reduced.matches&&drawVerticalWalk(ctx,key,p[0],p[1],h*1.15,guideMotion.distance,guideMotion.direction,g.zone))return;
-        drawStandee(ctx,key,p[0],p[1],h*1.15,animationTime,'👑',a.following?guideMotion.face:face,walking,g.zone);
+        drawStandee(ctx,key,p[0],p[1],h*1.15,animationTime,'👑',standSign(!walking&&(a.following||g.zone==='th')&&looks?.get(guideId),'R',a.following?guideMotion.face:face),walking,g.zone);
         return;
       }
       if(a.kind==='merchant'){drawStandee(ctx,MERCHANT.img,p[0],p[1],h*1.15,animationTime,MERCHANT.glyph,-1,false,g.zone);return;}
@@ -710,9 +758,9 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
         const sitH=h*.74,sitW=sitH*sit.naturalWidth/sit.naturalHeight;
         ctx.drawImage(sit,p[0]-sitW/2,p[1]-sitH,sitW,sitH);return;
       }
-      if(a.kind==='nira') {if(niraMotion.moving&&!reduced.matches&&drawCrewWalk(ctx,'crew-nira',p[0],p[1],h,niraMotion.distance,niraMotion.face,niraMotion.direction))return;drawStandee(ctx,'crew-nira',p[0],p[1],h,animationTime,'📋',niraMotion.face,false,g.zone);return;}
-      if(!reduced.matches&&drawHeroWalk(ctx,p[0],p[1],h,moving?walkDistance:0,face,direction,moving,enhanced?t:undefined,!a.overlay))return;
-      drawStandee(ctx,'hero-yama',p[0],p[1],h,animationTime,'👑',face,false,g.zone,!a.overlay);
+      if(a.kind==='nira') {if(niraMotion.moving&&!reduced.matches&&drawCrewWalk(ctx,'crew-nira',p[0],p[1],h,niraMotion.distance,niraMotion.face,niraMotion.direction))return;drawStandee(ctx,'crew-nira',p[0],p[1],h,animationTime,'📋',standSign(looks?.get('nira'),'R',niraMotion.face),false,g.zone);return;}
+      if(!reduced.matches&&drawHeroWalk(ctx,p[0],p[1],h,moving?walkDistance:0,heroLook||face,heroLook?(heroLook<0?'left':'right'):direction,moving,enhanced?t:undefined,!a.overlay))return;
+      drawStandee(ctx,'hero-yama',p[0],p[1],h,animationTime,'👑',heroLook||face,false,g.zone,!a.overlay);
     };
     const paintDepthItem=(ctx,a)=>{
       if(!a.overlay)return paintActor(ctx,a);
@@ -732,9 +780,10 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     if(masks&&scenery){
       let slot=0;
       for(const a of actors){
-        if(a.isForeground||a.overlay)continue;
+        if(a.isForeground||a.kind==='talk'||a.overlay&&!masks.clipOutline)continue;
         const h=frontierActorHeight(a.kind,cam.scale,routeId)*(a.enemy?.boss?1.75:1.15);
-        a.clipped=masks.clip(a.p,h,c=>paintActor(c,a),mapRect,!!layers,slot++,viewport);
+        a.clipped=masks.clip(a.p,h,c=>paintDepthItem(c,a),mapRect,!!layers,slot++,viewport,
+          a.overlay?'outline':a.kind,scenery,sceneryFx);
       }
     }
     if(layers){
@@ -755,6 +804,10 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
             still:a.foreground,variant:source,paint:ctx=>paintActor(ctx,a)};
         }
         const p=screenPoint(a.p),h=frontierActorHeight(a.kind,cam.scale,routeId);
+        if(a.kind==='talk'){
+          const unit=frontierActorHeight('yama',cam.scale,routeId);
+          return {bounds:frontierSpriteBounds(p[0]+a.person.dx*unit,p[1]+a.person.dy*unit,unit*a.person.fig.unit*1.6),paint:ctx=>paintActor(ctx,a)};
+        }
         if(a.kind==='tree'){
           const im=treeImages[a.tree.kind];
           const size=w.h*cam.scale*.052*(a.tree.big?1.4:1);
@@ -840,6 +893,12 @@ export function dungeonGuideAnchor(g){
   const cave=routeBossCave(s.route.id);
   const p=dungeonPoint(cave?dungeonCheckpointProgress(s.route.id)[cave.checkpoint]:0,s.route.id);
   const anchor=cave?[p[0]+cave.guide[0],p[1]+cave.guide[1]]:[p[0]+.045,p[1]-.006];
+  // The western guide's old position intersects a new plinth. Resolve it
+  // once on this preview floor instead of scanning every cell per frame.
+  if(s.route.id==='west:cyberhell'&&border34){
+    border34.guideAnchor??=dungeonSnap(anchor,s.route.id);
+    return [...border34.guideAnchor];
+  }
   return dungeonSnap(anchor,s.route.id);
 }
 export function dungeonCanTalkGuide(g,position=null){
