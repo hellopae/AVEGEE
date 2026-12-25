@@ -32,6 +32,31 @@ test('MP2: the border road arrow is half size, the exit reach and the other arro
   for (const file of ['src/frontier.js', 'src/room.js']) assert.doesNotMatch(read(file), /drawExitMarker\([^;]*size:/s, file);
 });
 
+test('TK1: on the dais Yama and Nira stand back, on real floor, and nobody in front of them moved', async () => {
+  const { stagePlaces, DAIS_HERO, DAIS_NIRA, whoLooksWhere } = await import('../src/talk-stage.js');
+  const { daisFloorAt } = await import('../src/town-dais-geometry.js');
+  const { TOWN_DAIS } = await import('../src/town-layout.js');
+  const crowd = ['plerng-th', 'guard-asia', 'guard-west', 'guard-cyberhell', 'nira'], quest = ['dam-th', 'soul', 'nira'];
+  for (const zone of ['th', 'asia', 'west', 'cyberhell']) for (const ids of [crowd, quest]) {
+    const canStand = (x, y) => daisFloorAt(x, y, zone, TOWN_DAIS) && y < 1000;
+    const args = { ids, hero:{ ...DAIS_HERO }, nira:{ ...DAIS_NIRA }, canStand };
+    const before = stagePlaces(args), after = stagePlaces({ ...args, dais:true });
+    const nira = after.find(p => p.id === 'nira');
+    assert.ok(after.hero.y < DAIS_HERO.y && nira.y < DAIS_NIRA.y && nira.x < DAIS_NIRA.x, `${zone}: both step back, Nira to the left`);
+    assert.ok(canStand(after.hero.x, after.hero.y) && after.every(p => canStand(p.x, p.y)), `${zone}: every foot on the dais floor`);
+    for (const p of after) if (p.id !== 'nira') {
+      const was = before.find(q => q.id === p.id);
+      assert.deepEqual([p.x, p.y], [was.x, was.y], `${zone} ${p.id} keeps its place`);
+      assert.ok(p.y > after.hero.y && p.y > nira.y, `${zone} ${p.id} is in front of Yama and Nira`);
+    }
+    // TK2: the owner said the facing is right already - the new places must not turn anybody
+    for (const speaker of ['', ...ids]) {
+      const looks = (places, hero) => [...whoLooksWhere([{ id:'yama', x:hero.x }, ...places], { speaker })];
+      assert.deepEqual(looks(after, after.hero), looks(before, DAIS_HERO), `${zone} facing while ${speaker || 'nobody'} speaks`);
+    }
+  }
+});
+
 test('TK2: the dais group is drawn at 80% and the camera still frames it at full size', async () => {
   const { DAIS_FIGURE_SCALE } = await import('../src/talk-stage.js');
   assert.equal(DAIS_FIGURE_SCALE, .8);

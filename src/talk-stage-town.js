@@ -35,8 +35,8 @@ export function layoutTownStage(g, stage, canWalk) {
   }
   const figures = new Map(ids.map(id => [id, figureFor(id, { zone:g.zone, soulArt:stage.soulArt })]).filter(([, fig]) => fig));
   const niraSpot = dais ? { ...DAIS_NIRA } : null;
-  const places = stagePlaces({ ids:[...figures.keys()], hero, nira:niraSpot, canStand, wide:id => !!figures.get(id)?.wide });
-  return { zone:g.zone, hero, boat, size:dais ? DAIS_FIGURE_SCALE : 1, people:places.map(p => ({ ...p, fig:figures.get(p.id) })) };
+  const places = stagePlaces({ ids:[...figures.keys()], hero, nira:niraSpot, canStand, wide:id => !!figures.get(id)?.wide, dais });
+  return { zone:g.zone, hero:places.hero, boat, size:dais ? DAIS_FIGURE_SCALE : 1, people:places.map(p => ({ ...p, fig:figures.get(p.id) })) };
 }
 
 let lastCloud = null;

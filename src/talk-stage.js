@@ -216,13 +216,26 @@ const PAIR_SLOTS = Object.freeze({ soul:[57, 3], mate:[25, 17], big:[31, 18] });
 /** FB12-TK2 (owner 25 Dec, t16): everybody standing on the judgement dais in a talk is drawn this much smaller - all alike, so their sizes among
  *  themselves stay. The camera still frames the full-size group (talk-stage-town.js), so it does not zoom them big again. */
 export const DAIS_FIGURE_SCALE = .8;
+/** FB12-TK1 (owner 25 Dec, t16): on the dais Yama steps straight back to the foot of the throne and Nira back and in, so the one speaking and
+ *  the soul in front of them are not covered. Map units from where each used to stand; a shallow dais takes as much of the step as its floor has. */
+export const DAIS_BACK = Object.freeze({ yama:[0, -50], nira:[-24, -43] });
+function stepBack(from, [dx, dy], canStand) {
+  for (let f = 1; f > 0; f -= .05) {
+    const x = from.x + dx * f, y = from.y + dy * f;
+    if (canStand(x, y)) return { x, y };
+  }
+  return { x:from.x, y:from.y };
+}
 
 /**
  * ids = who stands (Nira may be among them) · hero = Yama's feet · nira = Nira's own post there · canStand(x, y) = walkable floor
  * -> [{ id, x, y, face }] in the order given. Nobody shares a spot; a spot off the floor slides to the nearest free floor.
+ * The list's `.hero` = where Yama himself stands. dais = the judgement dais: Yama and Nira stand back (DAIS_BACK), everybody else keeps the
+ * places around the old spot.
  */
-export function stagePlaces({ ids, hero, nira = null, canStand = () => true, wide = () => false }) {
-  const taken = [{ x:hero.x, y:hero.y }];
+export function stagePlaces({ ids, hero, nira = null, canStand = () => true, wide = () => false, dais = false }) {
+  const yama = dais ? stepBack(hero, DAIS_BACK.yama, canStand) : { x:hero.x, y:hero.y };
+  const taken = dais ? [{ x:hero.x, y:hero.y }, yama] : [yama];
   const free = (x, y) => canStand(x, y) && taken.every(p => Math.hypot(p.x - x, (p.y - y) * 1.6) > 30);
   const settle = (x, y) => {
     if (free(x, y)) return { x, y };
@@ -232,14 +245,15 @@ export function stagePlaces({ ids, hero, nira = null, canStand = () => true, wid
     }
     return { x, y };
   };
-  const niraSpot = ids.includes('nira') ? (nira || settle(hero.x - 90, hero.y - 8)) : null;   // off the dais: clear of the slot on his left, on real floor (the pier is narrow)
+  let niraSpot = ids.includes('nira') ? (nira || settle(hero.x - 90, hero.y - 8)) : null;   // off the dais: clear of the slot on his left, on real floor (the pier is narrow)
+  if (dais && niraSpot) niraSpot = stepBack(niraSpot, DAIS_BACK.nira, canStand);
   if (niraSpot) taken.push(niraSpot);
   const pair = closePair(ids), slots = STAGE_SLOTS.filter(s => !pair || s[0] !== 50 && s[0] !== 24), paired = new Map();
   if (pair) for (const who of ['soul', 'mate']) {
     const [dx, dy] = PAIR_SLOTS[who === 'mate' && STAGE_ACTORS[pair.mate]?.unit > 1.1 ? 'big' : who], spot = settle(hero.x + dx, hero.y + dy);
     paired.set(pair[who], spot); taken.push(spot);
   }
-  return ids.map(id => {
+  const places = ids.map(id => {
     let at;
     if (id === 'nira') at = niraSpot;
     else if (paired.has(id)) at = paired.get(id);
@@ -252,4 +266,5 @@ export function stagePlaces({ ids, hero, nira = null, canStand = () => true, wid
     }
     return { id, x:at.x, y:at.y, face:at.x >= hero.x ? 'L' : 'R' };
   });
+  return Object.assign(places, { hero:yama });
 }
