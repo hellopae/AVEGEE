@@ -115,3 +115,6 @@
 .trial-top-actions .tag.nira-tag{display:inline-block;margin-left:4px;padding:0 6px;border-radius:999px;background:var(--warning);color:var(--gold-foreground);font-size:11px}
 /* FB12-YA3 (owner 25 Dec): Yama a little smaller than he was beside the soul; his feet stay where they stood (COURT_YAMA in talk-stage-view.js is the talk scene's half). */
 .trial-comment8 .fig.you>img:not(.fx){scale:.88;transform-origin:50% 100%}
+/* FB12B-X3: on a short screen (1366x768) the portrait at the lower left stood on Yama's feet and on the edge of the command buttons. It shrinks with the
+   height; from about 1040px tall up it is the same 115px as before, so 1920x1080 does not change. */
+@media(min-width:701px) and (min-height:501px){.trial-comment8 .hud-bottom .port.you img{width:clamp(48px,calc(20vh - 90px),115px);height:clamp(48px,calc(20vh - 90px),115px)}}

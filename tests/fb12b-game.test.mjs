@@ -47,3 +47,15 @@ test('X2: the jump rope counter stops at 7/7; beats, score, reward condition and
     assert.ok(Math.abs(doneAt - 13.45) < .02, `the game still ends at 13.45 s, not at the seventh pass (${doneAt})`);
   } finally { Object.assign(globalThis, before); }
 });
+
+test('X3: the portrait shrinks on a short screen so it stands below Yama\'s feet, and is unchanged at 1080', () => {
+  const css = read('src/interrogation-ui.css');
+  const rule = css.match(/@media\(min-width:701px\) and \(min-height:501px\)\{\.trial-comment8 \.hud-bottom \.port\.you img\{width:clamp\((\d+)px,calc\((\d+)vh - (\d+)px\),(\d+)px\);height:clamp\(\1px,calc\(\2vh - \3px\),\4px\)\}\}/);
+  assert.ok(rule, 'square portrait, sized from the screen height');
+  const [min, vh, less, max] = rule.slice(1).map(Number), size = h => Math.min(max, Math.max(min, h * vh / 100 - less));
+  assert.equal(size(1080), 115, '1920x1080 as before');
+  // measured in the browser: at 768 high the portrait column (image + 80px of name and bars) has to be 144px or less to clear the feet
+  assert.ok(size(768) + 80 <= 144, `${size(768)}px`);
+  assert.match(read('src/trial-comment8.css'), /\.trial-comment8 \.port\.you img\{width:115px;height:115px\}/, 'the size it grows back to');
+  assert.match(read('src/interrogation-ui.js'), /interrogation-ui\.css\?v=[\w-]*\bfb12b\b/);
+});
