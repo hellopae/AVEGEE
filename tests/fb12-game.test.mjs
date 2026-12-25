@@ -233,7 +233,7 @@ test('FB12-MG2: minigame words use the title face inside the gold frame', () => 
   assert.match(css, /\.mg-cue\[data-cue=jump\]/);
   for (const file of ['src/minigames/stone-yard.js', 'src/minigames/training/sword-panel.js']) assert.doesNotMatch(read(file), /sans-serif/);
   const index = read('index.html');
-  assert.match(index, /training\.css\?v=[\w-]*-fb12"/);
+  assert.match(index, /training\.css\?v=[\w-]*\bfb12\b/);
   assert.match(index, /"\.\/src\/minigames\/drill-light\.js": "[^"]*\?v=fb12"/);
 });
 

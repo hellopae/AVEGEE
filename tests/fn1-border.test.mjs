@@ -316,7 +316,7 @@ test('FN1: changed modules and the UI entry use the current cache keys', () => {
   for(const name of ['frontier-rail-art','frontier-courtyard-art','frontier-courtyard-nav','frontier-navigation',
     'frontier-layout-th-asia','frontier-layout-asia-west','frontier-layout-west-cyberhell','border12-wall-bands',
     'frontier','dungeon-view','route-scenery','ui','game','map-travel','zone-travel']) {
-    const url=imports[`./src/${name}.js`].replace(/-fb12$/,'');   // FB12 extends the keys it touches
+    const url=imports[`./src/${name}.js`];
     if(name==='ui') assert.match(url,/-dr1b2-tw3c-tw3d-tw3e(?:-fa2b?)?(?:-fa2c)?(?:-fa2d)?(?:-fa2e)?(?:-fa2f)?-av4dec14-tv5r1a-tv5r1b-tv5r1c-tv6p-tv6p1b(?:-tv6v(?:-tv6w(?:-tv6p2-tv6r3-sd5-sd7)?)?)?(?:-fb5b1)?(?:-sf1)?(?:-cb1)?$/);   // FA2 extends the ui.js key
     assert.match(url.replace(/-cb1$/, '').replace(/-sf1$/, '').replace(/-fb5b1$/, '').replace(/-av4dec14(?:-tv5r1a(?:-tv5r1b(?:-tv5r1c(?:-tv6p(?:-tv6p1b(?:-tv6v(?:-tv6w(?:-tv6p2-tv6r3-sd5-sd7)?)?)?)?)?)?)?)?$/, '').replace(/-dr1b2(?:-tw3c-tw3d-tw3e)?(?:-fa2b?)?(?:-fa2c)?(?:-fa2d)?(?:-fa2e)?(?:-fa2f)?$/,''),/20261210-fn1(?:-t1-handbook)?(?:-pf3(?:-r2)?)?(?:-ul1)?(?:-tw1)?(?:-20261211-tw2)?(?:-tj2)?(?:-dr1b1-icons)?$/);   // later releases extend the FN1 cache keys
   }
