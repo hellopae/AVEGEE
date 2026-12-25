@@ -6716,7 +6716,7 @@ function openBattle(after) {
         await waitMs(SKILL_CAST_MS[action]);
       }
       if (g.battle !== b || !dlg.open) return;
-      await playSkillScene(action, action === 'teamJudgment' ? scenes.slice(0,1) : scenes, action === 'copperInferno' ? 900 : ['laborJudgment','shadowCleaver'].includes(action) ? 700 : 800, who);
+      await playSkillScene(action, action === 'teamJudgment' ? scenes.slice(0,1) : scenes, ['laborJudgment','shadowCleaver'].includes(action) ? 700 : 800, who);
       if (g.battle !== b || !dlg.open) return;
       const hits = action === 'teamJudgment' ? [...b.comboHits] : [{ actorId:who.id, kind:who.k, foeId:allDamage.foeId, dealt:allDamage.foe }];
       // B1-BT2c (owner 3 Dec: "Yomathat does not rush in with the others"): the escort guide runs in with the team. Since round 2 teamCombo gives him a real hit; this only adds a number-less

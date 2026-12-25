@@ -1,7 +1,7 @@
 // FB12-G (owner 25 Dec, trailer V9.1 comments)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
@@ -100,4 +100,12 @@ test('BG1/BG2: the bag opens on its open tab, written in gold', () => {
   const css = read('src/menu-ui.css');
   assert.match(css, /\.bag \.menu-tabs \[aria-selected=true\]\{[^}]*color:var\(--gold\)/);
   assert.match(css, /\.bag \.menu-tabs \[role=tab\]\[data-quiet\]:focus-visible\{outline:none\}/);
+});
+
+test('CT1: the Plerng ultimate shows one picture (the release), for as long as the others', async () => {
+  const { SKILL_SCENES, skillScenes } = await import('../src/combat-skill-assets.js');
+  for (const zone of ['th', 'asia', 'west', 'cyberhell'])
+    assert.deepEqual(SKILL_SCENES[zone].copperInferno, ['img/skills-v1/th/plerng-copperInferno-cut-02.webp'], zone);
+  assert.ok(skillScenes('copperInferno', 'th').every(src => existsSync(new URL('../' + src, import.meta.url))));
+  assert.doesNotMatch(read('src/ui.js'), /copperInferno' \? 900/);
 });

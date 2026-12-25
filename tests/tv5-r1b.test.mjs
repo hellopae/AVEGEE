@@ -46,14 +46,14 @@ function harness(zone,k,reduced=false) {
 }
 
 for (const [zone,k,card,attack] of [
-  ['th','plerng','plerng-copperInferno','cast'],['asia','taan','taan-laborJudgment','dash'],
-  ['west','dam','dam-shadowCleaver','dash'],['cyberhell','kan','kan-karmaFracture','cast']
+  ['th','plerng','plerng-copperInferno-cut-02','cast'],['asia','taan','taan-laborJudgment-cut-01','dash'],
+  ['west','dam','dam-shadowCleaver-cut-01','dash'],['cyberhell','kan','kan-karmaFracture-cut-01','cast']
 ]) test('TV5 UI walks, shows the acting recruit, then attacks once · '+zone+':'+k,async()=>{
   const {a,b,events,skill,executeSkill}=harness(zone,k);
   await executeSkill(skill,'you');
   assert.deepEqual(events.map(e=>e[0]),['walk','cut',attack]);
   assert.equal(events[0][1],a.id);
-  assert.equal(events[1][2],'img/skills-v1/'+zone+'/'+card+'-cut-01.webp');
+  assert.equal(events[1][2],'img/skills-v1/'+zone+'/'+card+'.webp');
   assert.deepEqual(events[2].slice(1,3),[a.id,skill]);
   if (attack==='dash') assert.equal(events[2][3],a.id);
   assert.equal(b.commandBusy,false);

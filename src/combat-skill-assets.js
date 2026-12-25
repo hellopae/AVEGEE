@@ -1,6 +1,6 @@
 // Explicit regional map: replace paths here as regional art arrives.
 const thai = {
-  copperInferno:['plerng-copperInferno-cut-01','plerng-copperInferno-cut-02'],
+  copperInferno:['plerng-copperInferno-cut-02'],   // FB12-CT1: one picture like the others - the fire let loose (01, the charge, is off screen)
   mercySeal:['nira-mercySeal-cut-01'], lotusSanctuary:['boon-lotusSanctuary-cut-01'],
   laborJudgment:['taan-laborJudgment-cut-01'], shadowCleaver:['dam-shadowCleaver-cut-01'],
   abyssGatebreaker:['guard-abyssGatebreaker-cut-01'], karmaFracture:['kan-karmaFracture-cut-01'],
