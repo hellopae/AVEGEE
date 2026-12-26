@@ -100,7 +100,8 @@ import { DEFEAT_SCENE_MS, NIRA_WAKE_LINE, teaBackground, teaRoom, yamaDownImage,
 import { INTERACTION_REACH, ROOM_EXIT_REACH, nearestInteraction, mapInteractions, roomExit, nearRoomExit, talkInteractions } from './proximity.js';
 import { daisFoeSpot } from './npc-stand.js';
 import { talkTargets, findTalkTarget, talkDistance, pickTalk, setMapChat, TALK_REACH, TALK_DISMISS, TALK_MAX_LINES } from './talk.js';
-import { createTalkBox, newTalkSession, advanceSession, talkShouldClose, TALK_BOX_MS } from './talk-box.js';   // TK1
+import { createTalkBox, newTalkSession, advanceSession, talkShouldClose, TALK_BOX_MS, isTalkBoxOpen } from './talk-box.js';   // TK1
+import { boonEventDue, resolveBoonEvent } from './boon-events.js';   // BN1: the three scenes of the Boon trio
 import { openStage, talkStage, sceneRule, partnerOf, figureFor } from './talk-stage.js';   // FB9-T4: who stands behind a talk scene
 import { mountDomStage, stageAim, shownRect } from './talk-stage-view.js';
 import { talkPortrait, talkPortraitKey, soulTalkPortrait } from './talk-portraits.js';
@@ -534,6 +535,7 @@ setInterval(() => {
   if (started && g.battle?.kind === 'questFight' && !g.battle.over && !battleUI && !dlg.open) { openBattle(afterQuestFight(g.battle.questId, null)); return; }
   if (started && !g.battle && !g.over && !dlg.open && !fx && !storyPlaying && !g.storyQueue.length && !g.pendingVerdict && !g.pendingRecovery && !g.pendingLevel && !g.pendingZone &&
       !g.assetsLoading && pendingRetroQuestRewards(g).length) openRetroQuestNotice();
+  openBoonEventIfDue();   // BN1: last, after every other window of this tick has had its turn
 }, 400);
 
 // ---------- ลูป ----------
@@ -4283,6 +4285,36 @@ function openKinAfter(k) {
   };
   paint();
   onDlgClose(() => { if (rec.choice != null && g.notices.includes(nid)) g.ackNotice(nid); });
+}
+/** BN1: one of the three scenes of the Boon trio (boon-events.js says when). The choice on the last line pays the reward once, then its answer plays.
+ *  A window closed before the choice leaves nothing behind: the scene is still due and opens again (as the relatives' talk does). */
+function openBoonEvent(ev) {
+  const en = getLang() === 'en';
+  const open = () => { pauseForDlg(); dlg.replaceChildren(); openDlg('intro-comic-dialog boon-event'); };
+  const answer = i => {
+    const paid = resolveBoonEvent(g, ev.key, i);
+    if (!paid) { dlg.close(); return; }
+    const items = Object.entries(paid.items).map(([k, n]) => `${itemName(k)} ×${n}`).join(' · ');
+    const got = en ? `Received: ${paid.coin} karma coins · EXP ${paid.exp} · ${items}` : `ได้รับ: ${paid.coin} เบี้ยกรรม · EXP ${paid.exp} · ${items}`;
+    open(); refresh();
+    playStoryTalk(dlg, storyOf(`${ev.key}-r${i}`), () => dlg.close(), null, { extraHtml:`<p class="hint" data-boon-reward>${esc(got)}</p>` });
+  };
+  open();
+  playStoryTalk(dlg, storyOf(ev.key), () => dlg.close(), null,
+    { actions:ev.choices.map((c, i) => ({ label:en ? c.en : c.th, gold:true, attr:`data-boon-choice="${i}"`, act:() => answer(i) })) });
+}
+/** Asked by the 400 ms timer. The screen must have been free for a moment first: the steps of another event (a window closing, then the next one opening
+ *  a frame later) never get a scene of ours put between them. */
+let boonFreeSince = 0;
+function openBoonEventIfDue() {
+  const free = started && !g.assetsLoading && !g.sceneLoading && !dlg.open && !pauseDlg.open && !storyPlaying && !rewardOpen && !fx && !pendingTalk
+    && !isTalkBoxOpen() && Date.now() - lastBattleEnd > 1600;
+  const ev = free ? boonEventDue(g) : null;
+  if (!ev) { boonFreeSince = 0; return; }
+  if (!boonFreeSince) boonFreeSince = Date.now();
+  if (Date.now() - boonFreeSince < 1000) return;
+  boonFreeSince = 0;
+  openBoonEvent(ev);
 }
 /** Z2-EVENTS fakecup: the crew member who knows the cup tells the truth himself (a second orb next to Satori's). */
 function kinAssistHtml(s) {

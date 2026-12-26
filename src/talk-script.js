@@ -60,31 +60,35 @@ export const hasSpeech = beats => beats.some(b => b.kind === 'say');
 /**
  * Who stands where. Yama is always on the left and the one he talks with on the right; when Yama says nothing and two others talk, those two take the
  * two sides (more than two: each takes a side in the order they first speak). The speaker is lit, the listener dim; narration dims both, no plate.
- * ctx = { zone, heroZone, soul, partner (portrait shown when nobody else speaks), lang, profile }
+ * ctx = { zone, heroZone, soul, partner (portrait shown when nobody else speaks), lang, profile, sides }
+ * sides = { left:[actor id] } (BN1, a scene that is about a reaper): those stand on the left, everybody else - Yama too - on the right, and narration moves nobody.
  * -> [{ who, text, speaker:'hero'|'npc'|'none', hero, npc }]  ('hero' = the left slot, 'npc' = the right slot)
  */
 export function stageLines(beats, ctx = {}) {
   const says = beats.filter(b => b.kind === 'say');
   const others = [...new Map(says.filter(b => b.actor?.id !== 'yama').map(b => [b.actor?.id ?? b.who, b.actor])).keys()];
+  const fixed = ctx.sides?.left;
   const yamaSpeaks = says.some(b => b.actor?.id === 'yama');
   const sides = new Map([['yama', 'left']]);
-  if (yamaSpeaks || others.length < 2) for (const id of others) sides.set(id, 'right');
+  if (fixed) for (const id of ['yama', ...others]) sides.set(id, fixed.includes(id) ? 'left' : 'right');
+  else if (yamaSpeaks || others.length < 2) for (const id of others) sides.set(id, 'right');
   else {
     const nira = others.includes('nira');                        // Nira is on Yama's side of the room
     if (nira) sides.set('nira', 'left');
     others.filter(id => id !== 'nira').forEach((id, i) => sides.set(id, nira || i % 2 === 0 ? 'right' : 'left'));
   }
-  const yamaLeft = yamaSpeaks || others.length < 2;
+  const yamaLeft = !fixed && (yamaSpeaks || others.length < 2);
   const picture = actor => actorPortrait(actor, ctx);
   const sideOf = b => sides.get(b.actor?.id ?? b.who) || 'right';
   const first = side => says.find(b => sideOf(b) === side);
   const yama = picture({ id:'yama' });
   let left = yamaLeft ? yama : picture(first('left')?.actor);
-  let right = first('right') ? picture(first('right').actor) : ctx.partner ?? null;
+  let right = first('right') ? picture(first('right').actor) : ctx.partner ?? (fixed ? yama : null);
+  if (fixed) left = picture({ id:fixed[0], crew:fixed[0].split('-')[0], zone:fixed[0].split('-')[1] });
   return beats.map(b => {
     const told = b.reveal ? { reveal:true } : null;
     if (b.kind === 'narr') {
-      const about = picture(subjectOf(b.text));   // FB11 TK2 / PH1; only this row, and never the same face on both sides
+      const about = fixed ? null : picture(subjectOf(b.text));   // FB11 TK2 / PH1; only this row, and never the same face on both sides
       return { who:'', text:b.text, speaker:'none', hero:about && about.url !== right?.url ? about : left, npc:right, ...told };
     }
     const side = sideOf(b);
@@ -126,7 +130,7 @@ export function storySteps(story, ctx = {}) {
     }
     for (const beat of rest) { const step = { page:index, title:page.title }; steps.push(step); talk.push({ beat, step }); }
   });
-  stageLines(talk.map(t => t.beat), { ...ctx, talkMoods:story.talkMoods }).forEach((line, i) => Object.assign(talk[i].step, line));
+  stageLines(talk.map(t => t.beat), { ...ctx, talkMoods:story.talkMoods, sides:story.talkSides }).forEach((line, i) => Object.assign(talk[i].step, line));
   return steps;
 }
 

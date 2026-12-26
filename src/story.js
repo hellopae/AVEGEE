@@ -4,6 +4,7 @@ import { t, getLang } from './i18n.js';
 import { BATTLE, WEAPONS, CHALLENGE_WEAPON_IDS, BOSS_NAMES } from './data.js';
 import { weaponCutsceneSrc } from './weapons.js';
 import { Z1_STORIES, TEAM_MOVE_UNLOCK } from './z1-events.js';
+import { BOON_STORIES } from './boon-events.js';   // BN1
 import { Z3_FRONTIER_STORIES } from './z3c-frontier.js';
 import { Z4H_STORY_OVERRIDES } from './z4h-final.js';   // T8d (Rae R2 D 8): the texts of the finale replace the old ones under the same keys
 // Story panels share the intro comic layout; rewards are granted by game logic.
@@ -88,7 +89,7 @@ const localizeStory = story => (story && getLang() === 'en' && (story.en || stor
 const STORY_KEYS = new WeakMap();
 export const storyKeyOf = story => STORY_KEYS.get(story) || '';
 export const storyOf = key => { const story = localizeStory(storyOfThai(key)); if (story) STORY_KEYS.set(story, key); return story; };
-const storyOfThai = key => STORY[key] || Z1_STORIES[key] || (key === TEAM_MOVE_UNLOCK ? teamMoveUnlockStory() : key === 'asia-big-fire-unlock' ? bigFireUnlockStory() : null) || SIGNAL_STORIES[key] || (key.startsWith('mrun-') && MERCHANT_STORIES[key.slice(5)] ? {compact:true,title:'พ่อค้าควันทองตามมาถึงแล้ว',pages:[{image:'img/merchant.webp',title:'พ่อค้าควันทอง',line:MERCHANT_STORIES[key.slice(5)]}]} : null) || WEAPON_STORY[key] || bossGuideStory(key);
+const storyOfThai = key => STORY[key] || Z1_STORIES[key] || BOON_STORIES[key] || (key === TEAM_MOVE_UNLOCK ? teamMoveUnlockStory() : key === 'asia-big-fire-unlock' ? bigFireUnlockStory() : null) || SIGNAL_STORIES[key] || (key.startsWith('mrun-') && MERCHANT_STORIES[key.slice(5)] ? {compact:true,title:'พ่อค้าควันทองตามมาถึงแล้ว',pages:[{image:'img/merchant.webp',title:'พ่อค้าควันทอง',line:MERCHANT_STORIES[key.slice(5)]}]} : null) || WEAPON_STORY[key] || bossGuideStory(key);
 
 // Z1-EVENTS: the window shown in the middle of the border boss fight (owner: "หน้าต่างแจ้งเตือน ยามาได้ท่าไม้ตายใหม่"). Name and text are the ability's own.
 const teamMoveUnlockStory = () => ({ title:'ยามาได้ท่าไม้ตายใหม่', pages:[{ image:'img/z1-events/cut-guard-joins-th.webp', fallback:'⚔️',

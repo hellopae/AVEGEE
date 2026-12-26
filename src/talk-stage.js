@@ -90,6 +90,8 @@ export const STAGE_SCENES = Object.freeze({
   'notice:z3-sev-arrive':{ absent:['severin'] },
   'z4-lupin-catch':{ disguise:{ worker:'lupin-worker', lupin:'lupin' } },   // one man: the worker until his hood comes off
   'z4-reveal':{ unmasks:'phantom404' },
+  // BN1: Boon and Megumi are on Buffer's screen, not in the court
+  ...Object.fromEntries(['boon-e3', 'boon-e3-r0', 'boon-e3-r1'].map(k => [k, { absent:['boon-th', 'boon-asia'] }])),
 });
 export const sceneRule = id => STAGE_SCENES[id] || {};
 
