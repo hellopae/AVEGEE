@@ -91,10 +91,10 @@ for (i, src), rows in tracks.items():
     path = file_of(src)
     if not path or not path.exists(): print('not in the mix:', src); continue
     data = decode(path)
-    # runs of samples without a gap or a jump
+    # runs of samples without a pause or a jump (a busy frame can delay the log itself: the same run while the position kept pace)
     runs = [[rows[0]]]
     for a, b in zip(rows, rows[1:]):
-        if b[0] - a[0] > 0.2 or abs((b[1] - a[1]) - (b[0] - a[0])) > 0.3: runs.append([])
+        if b[0] - a[0] > 1.0 or abs((b[1] - a[1]) - (b[0] - a[0])) > 0.3: runs.append([])
         runs[-1].append(b)
     for run in runs:
         if len(run) < 2: continue

@@ -18,7 +18,7 @@ export const BOAT_SONG = Object.freeze({
     { at:0, pic:'zone', pan:[0.05, 0.92] },
     { at:16.9, pic:1, pan:[0, 0.22] },
     { at:32.6, pic:2, pan:[0.18, 0.95] },
-    { at:47.8, pic:3, pan:[0.22, 0.82] },
+    { at:47.8, pic:3, pan:[0.24, 0.52] },
     { at:64, pic:'zone', pan:[0.92, 0.3] },
   ]),
 });

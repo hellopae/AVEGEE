@@ -132,7 +132,8 @@ import { SINS, STATIONS, CREW, BAL, POWERS, SCENE, SPOTS, QUEUE_LINE,
 import { weaponEffectLines, battleWeaponHudHtml, weaponIconSrc, weaponCooldownState, baseSwordIconSrc, baseSwordAttack, weaponSpriteSrc } from './weapons.js?v=i1b';
 import { showBagUseAnimation } from './bag-use-animation.js?v=large-items';
 import { BAG_SECTIONS, PROFILE_SECTIONS, carriedItems, weaponBonusComparison, bindMenuTabs, focusQuietly } from './menu-ui.js';
-import { AUDIO, saveAudio, unlock, sfx, powerSfx, isUltimatePower, playUltimate, ULTIMATE_BOOM_S, bgm, syncBgm, primeAudio, warmBgmFile, currentBgm, playYamaVoice, warmYamaVoice, playSkillVoice, warmSkillVoice, playCrewVoice, warmCrewVoice, dropWaitingVoice, crewVoiceGroup, foeVoiceGroup, crewMoveVoiceId, YAMA_CARD_VOICE, playFoeSfx, warmFoeSfx, foeSoundGroup, songAudio, dropSong, holdBgm } from './sfx.js';
+import { AUDIO, saveAudio, unlock, sfx, powerSfx, isUltimatePower, playUltimate, ULTIMATE_BOOM_S, bgm, syncBgm, primeAudio, warmBgmFile, currentBgm, playYamaVoice, warmYamaVoice, playSkillVoice, warmSkillVoice, playCrewVoice, warmCrewVoice, dropWaitingVoice, crewVoiceGroup, foeVoiceGroup, crewMoveVoiceId, YAMA_CARD_VOICE, playFoeSfx, warmFoeSfx, foeSoundGroup } from './sfx.js';
+import { songAudio, dropSong, holdBgm } from './sfx.js';   // BS1
 import { warmBattleFx, playBattleSound, battleSoundLead } from './sfx.js';
 import { bgmFor, isZoneBgm, isStoryBgm, nextBattleBgm } from './bgm-pick.js';   // MUS1
 import { blowSound, weaponSound } from './battle-sound.js';
@@ -7532,7 +7533,10 @@ function openBorderTeam(atGate=false) {
 }
 
 /** FB6-T1 (EV1): ลุงแจว always speaks in the talk scene - at the harbour and at his house on the border. */
-const ferrymanScene = cls => openTalkScene({ who:BOATMAN.name[getLang()==='en'?'en':'th'], npc:talkPortrait('boatman', g.zone, 'normal', { profile:() => BOAT_ART.portrait }), cls, actor:'boatman', sceneId:'boatman-first' });
+let harbourVerse = null;   // BS1: the verse or hum being sung in the poem window
+/** it goes quiet when skipped, when a line is changed, and when any of his windows is opened or closed */
+function stopVerse() { harbourVerse?.stop(); harbourVerse = null; }
+const ferrymanScene = cls => { stopVerse(); return openTalkScene({ who:BOATMAN.name[getLang()==='en'?'en':'th'], npc:talkPortrait('boatman', g.zone, 'normal', { profile:() => BOAT_ART.portrait }), cls, actor:'boatman', sceneId:'boatman-first' }); };
 function openBorderBoatman() {
   const en=getLang()==='en', label=o=>o[en?'en':'th'];
   const say=ferrymanScene('harbour-talk');
@@ -7636,9 +7640,6 @@ function openDungeon() {
   holdScene(sceneLoad);
 }
 // ---------- BS1: Lung Chaew sings (src/boat-song.js) ----------
-let harbourVerse = null;
-/** the verse or hum of the poem window goes quiet (skip, leaving the window, a change of line) */
-function stopVerse() { harbourVerse?.stop(); harbourVerse = null; }
 /** The verse (or the hum) of a harbour just recorded; the sung line lights up in the poem window. */
 function singVerse(zone, choices, root) {
   stopVerse();
@@ -7695,11 +7696,10 @@ function openHarbour() {
   showHarbourMenu();
 }
 function showHarbourMenu(mode = 'bell') {
-  stopVerse();
   const destinations = harbourDestinations(g), open = g.harbourBellAvailable();
   const say = ferrymanScene('harbour-talk'), close = { label:t('room.close'), act:() => dlg.close() };
   // BS1: once the song is his, it can be heard again here (also in saves that finished the quest before the song had a voice)
-  const again = ensureBoatman(g).quest === 'done' ? [{ label:t('harbour.replaySong'), attr:'data-harbour-replay', act:() => openBoatSong({ first:false }) }] : [];
+  const again = g.boatman?.quest === 'done' ? [{ label:t('harbour.replaySong'), attr:'data-harbour-replay', act:() => openBoatSong({ first:false }) }] : [];
   if (mode === 'sail' || !open) {
     say({ text:destinations.length ? t('harbour.sail') : t(seizedActive(g) ? 'harbour.locked' : 'harbour.noDestination'), choices:[
       ...destinations.map(k => ({ label:ZONES.find(z => z.k === k).name, gold:true, attr:`data-sail="${k}"`, act:() => sailTo(k) })),
