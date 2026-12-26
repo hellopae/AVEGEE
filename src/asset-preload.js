@@ -131,8 +131,8 @@ export function createAssetQueue(load, lanes = 3, ready = new Set()) {
 
 // Keep logical asset paths in resolvers and use the same HTTP URL for preloads and direct image requests.
 const IMAGE_REVISIONS = [
-  // 26 Dec: Yama's test by the big brother repainted in SD proportions; four-zone map without the figures in the cauldron
-  [/^img\/(?:story-th-0[1-5]|zone-world-map)\.webp$/, 'sth26'],
+  // 26 Dec: Yama's test by the big brother repainted in SD proportions
+  [/^img\/story-th-0[1-5]\.webp$/, 'sth26'],
   // FB11-C5/C6: tall zone 2 souls repainted in SD proportions under their old names
   [/^img\/(?:z2-events|soul-poses)\/soul-(?:satori-father|cupdealer|granary-sister)-asia(?:-profile|-cry-v1|-scared-v1)?\.webp$/, 'fb11c5'],
   // FB11: zone 2 scenes repainted under their old names (open court, no roof)
