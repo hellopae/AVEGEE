@@ -6,6 +6,7 @@ import { STATIONS } from '../src/data.js';
 import { LOKI } from '../src/z3d-cases.js';
 import { playYamaVoice, resetYamaVoice, AUDIO } from '../src/sfx.js';
 import { prepareVerdictArt, runVerdictCut } from '../src/verdict-cutscene.js';
+import { afterThumbUp } from '../src/yama-trial-idle.js';   // C1226-FIX: the real one - no drawn thumb in this harness, so it issues at once
 import { verdictSceneImage } from '../src/verdict-scene.js';
 
 const ui = readFileSync('src/ui.js', 'utf8');
@@ -71,7 +72,7 @@ function court(t, zone='th', lang='th') {
   });
   const noop = () => {};
   const pick = {st:'krata',cr:'taan',inten:3};
-  const deps = {g,dlg,s,STATIONS,LOKI,verdictArt,pick,archivedFile:null,runVerdictCut,playYamaVoice,
+  const deps = {g,dlg,s,STATIONS,LOKI,verdictArt,pick,archivedFile:null,runVerdictCut,playYamaVoice,afterThumbUp,
     dlgGen:1, storyOf:()=>({}), storyTalkLines:()=>null, Z4G_KEYS:{restored:{}},
     renderStoryComic:()=>log.push('story'), zoneEventTried:new Set(), zoneEventAlertSeen:new Set(),
     openBattle:()=>log.push('fight'), afterBreachBattle:noop,

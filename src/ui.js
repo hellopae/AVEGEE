@@ -58,7 +58,7 @@ import { soulRises, risePlan, buildGhost, RISE } from './soul-rise.js';
 import { guardedHits } from './guard-spark.js';
 import { mountCombatSprites, warmAnimatedSprite, whenPoseCatalogReady, loadPoseCatalog, poseRecord, poseSheet } from './combat-sprites.js?v=night-v1';
 import { foeCombatKeys, foeIsControlled, FOE_SIDE_CREW_BODY_HEIGHT, foeModeChain, foeSkillOf, resolveFoePose, foePoseFace, foeContactMs, foeStaysPut, foeCardPoseStart, foeCardTurnMs } from './foe-combat.js';
-import { mountYamaTrialIdle } from './yama-trial-idle.js?v=n2-fb12';
+import { mountYamaTrialIdle, afterThumbUp } from './yama-trial-idle.js?v=n2-fb12';
 import { bindCommandPress } from './command-press.js?v=20261015-k2';
 import { drawTownTerrain } from './town-terrain.js?v=k1d';
 import {openDungeonRoutes,dungeonStatus,harbourDestinations,frontierReturnTarget} from './zone-travel.js';
@@ -3727,6 +3727,10 @@ function openTrial(initialError = '', archivedFile = null) {
       const st = pick.st, cr = pick.cr, inten = pick.inten;
       const reason = g.trialWarrant(s, pick).viaOpenGate ? g.hearingBlock(s.id, !!s.storyHearing) : g.assignBlock(s.id, st, cr, !!s.storyHearing);
       if (reason) { trialError = blockText(reason); paint(); return; }
+      const gen = dlgGen;
+      // C1226-FIX: let Yama's thumb up be seen before the verdict takes the screen; what was chosen at the press is what is issued
+      afterThumbUp(dlg, dlg.querySelector('.trial-hud .hud-stage .fig.you img'), () => {
+      if (gen !== dlgGen || !dlg.open) return;   // the desk was closed or replaced meanwhile: nothing is issued
       if (s.storyHearing) {   // FB3-EV1: the writ is "pressed" in the ordinary room but never carried out - Sita's case closes (sentence = any station, free = the gate of heaven) and Hanuman comes down
         const heavenGate = !!STATIONS.find(d => d.k === st)?.heaven, k = heavenGate ? 'free' : 'punish';
         if (!g.resolveSitaCase(k, { station:STATIONS.find(d => d.k === st)?.name || st, crew:cr, level:inten })) { trialError = t('trial.failed'); paint(); return; }
@@ -3738,6 +3742,7 @@ function openTrial(initialError = '', archivedFile = null) {
         return;
       }
       if (!doVerdict(s, st, cr, inten, verdictArt)) { trialError = blockText(g.assignBlock(s.id, st, cr)) || t('trial.failed'); paint(); }
+      });
     };
   };
 
@@ -9742,6 +9747,7 @@ function openBossJustice() {
       onPause:()=>openPause(true),
       onMirror:()=>{powerSound('mirror');playActionCutscene('mirror');},
       onSentence:()=>{sfx('stamp');dlg.close();setTimeout(()=>g.onChange(),0);},
+      lead:act=>{const gen=dlgGen;afterThumbUp(dlg,dlg.querySelector('.fig.you img'),()=>{if(gen===dlgGen)act();});},   // C1226-FIX: the thumb up first
     });
     return;
   }

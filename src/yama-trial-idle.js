@@ -5,6 +5,7 @@
 // existing CSS rule for `.trial-hud .hud-stage .fig img` (height, position) keeps working untouched.
 // Any failure = the painting simply stays (still). Reduced motion = the painting stays (still).
 import { yamaAnimationSrc, yamaAnimationStyle, animationFrame } from './yama-animation.js?v=20261015-live-v1';
+import { BOOK_LABELS, mirrorBookLabel } from './yama-book-label.js';
 
 // FB2-v1: the four atlas poses are four separate drawings (crown/horns/robe redrawn each time, head and robe sit 1-4 px apart),
 // so the old cycle 0 -> 1 -> 2 -> 3 -> 0 popped drawing-to-drawing four times per cycle and read as a stutter on every blink.
@@ -126,10 +127,46 @@ export function bestShift(ref, cur, w, h, box, range = ALIGN_RANGE) {
 }
 const toUrl = canvas => new Promise(res => canvas.toBlob(b => res(b ? URL.createObjectURL(b) : null), 'image/png'));
 
+// C1226-FIX: the desk turns him with scaleX(-1), so the lettering on the Zone 2 book is turned round in each picture first (yama-book-label.js).
+const canvasOf = (width, height) => { const c = document.createElement('canvas'); c.width = width; c.height = height; return c; };
+function turnLabel(ctx, label, ox = 0) {
+  const [x, y, w, h] = label.rect, part = ctx.getImageData(ox + x, y, w, h);
+  const changed = mirrorBookLabel(part.data, w, h, label, x, y);
+  if (changed) ctx.putImageData(part, ox + x, y);
+  return changed;
+}
+/** A one-row sheet of 320x480 frames with every book readable after the flip; other outfits get the sheet itself, untouched. */
+function readableSheet(style, sheet) {
+  const label = BOOK_LABELS[style]?.frame;
+  if (!label) return sheet;
+  const c = canvasOf(COLS * FRAME_W, FRAME_H), ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(sheet, 0, ROW * FRAME_H, c.width, FRAME_H, 0, 0, c.width, FRAME_H);
+  for (let f = 0; f < COLS; f++) turnLabel(ctx, label, f * FRAME_W);
+  return c;
+}
+const paintings = new Map();   // painting file -> {as drawn (a canvas, to measure), url with the lettering turned}
+/** Puts the readable version into the still painting <img> (on screen until the frames are built, and for good with reduced motion)
+ *  and returns the picture as drawn, which is what the frames are measured against. */
+function readablePainting(img, style) {
+  const label = BOOK_LABELS[style], file = img.dataset.yamaPainting || img.getAttribute('src');
+  if (!label?.paintingFile.test(file || '')) return img;
+  let made = paintings.get(file);
+  if (!made) {
+    if (img.naturalWidth !== 512 || img.naturalHeight !== 512) return img;   // the drawing the place was measured on; another one is shown as it is
+    const drawn = canvasOf(512, 512); drawn.getContext('2d').drawImage(img, 0, 0);
+    const turned = canvasOf(512, 512), ctx = turned.getContext('2d', { willReadFrequently: true }); ctx.drawImage(drawn, 0, 0);
+    if (!turnLabel(ctx, label.painting)) return img;
+    made = { drawn, url: turned.toDataURL('image/png') }; paintings.set(file, made);
+    const keep = new Image(); keep.src = made.url; keep.decode?.().catch(() => {}); held.push(keep);
+  }
+  if (!img.dataset.yamaPainting && !img._yamaIdle) { img.dataset.yamaPainting = file; img.src = made.url; }
+  return made.drawn;
+}
+
 /** Compose the 4 idle frames to match the painting's body box. Exported for tests/tools. */
 export async function buildIdleFrames(style, painting) {
   const atlas = await load(yamaAnimationSrc(style, 'book-idle'));
-  const W = painting.naturalWidth, H = painting.naturalHeight;
+  const W = painting.naturalWidth || painting.width, H = painting.naturalHeight || painting.height;
   if (!atlas || !W || !H) return null;
   const probe = document.createElement('canvas'); probe.width = W; probe.height = H;
   const pctx = probe.getContext('2d', { willReadFrequently: true }); pctx.drawImage(painting, 0, 0);
@@ -152,6 +189,7 @@ export async function buildIdleFrames(style, painting) {
   const k = (body.y1 - body.y0) / (u.y1 - u.y0), outW = Math.max(1, Math.round(W / k)), outH = Math.max(1, Math.round(H / k));
   const dx = Math.round((body.x0 + body.x1) / 2 / k - (u.x0 + u.x1) / 2), dy = Math.round(body.y1 / k - u.y1);
   const urls = {};
+  const art = readableSheet(style, atlas);   // measured on the drawing as it is, composed from the readable copy
   const keep = async (key, source, sx, sy, at, into = urls) => {
     const c = document.createElement('canvas'); c.width = outW; c.height = outH;
     c.getContext('2d').drawImage(source, sx, sy, FRAME_W, FRAME_H, dx + at.dx, dy + at.dy, FRAME_W, FRAME_H);
@@ -160,15 +198,15 @@ export async function buildIdleFrames(style, painting) {
     try { const im = new Image(); im.src = url; await im.decode(); held.push(im); } catch { /* decoding early is only a smoothness aid */ }   // no blank frame on the first swap
     return true;
   };
-  for (let f = 0; f < COLS; f++) if (!await keep('pose' + f, atlas, f * FRAME_W, ROW * FRAME_H, shifts[f])) return null;
+  for (let f = 0; f < COLS; f++) if (!await keep('pose' + f, art, f * FRAME_W, ROW * FRAME_H, shifts[f])) return null;
   // head lowered: the eyes-shut drawing for the doze, the open one for the nod (the chin line moves with that drawing's registration)
-  for (const [, drop] of DOZE_STEPS) if (drop && !await keep('shut' + drop, headDown(atlas, style, 2, drop, drop * .45, { dx:0, dy:0 }), 0, 0, shifts[2])) return null;
-  for (const [, drop] of NOD_STEPS) if (!urls['open' + drop] && !await keep('open' + drop, headDown(atlas, style, 0, drop, -drop * .45, shifts[2]), 0, 0, shifts[0])) return null;
+  for (const [, drop] of DOZE_STEPS) if (drop && !await keep('shut' + drop, headDown(art, style, 2, drop, drop * .45, { dx:0, dy:0 }), 0, 0, shifts[2])) return null;
+  for (const [, drop] of NOD_STEPS) if (!urls['open' + drop] && !await keep('open' + drop, headDown(art, style, 0, drop, -drop * .45, shifts[2]), 0, 0, shifts[0])) return null;
   // the drawn poses are added after, so he stands as soon as before; each sheet arrives whole or not at all
   for (const [name, file] of Object.entries(TRIAL_POSE_FILES)) load(file.replace('{style}', style)).then(async sheet => {
     if (!sheet) return;
-    const got = {};
-    for (let f = 0; f < COLS; f++) if (!await keep(name + f, sheet, f * FRAME_W, 0, { dx:0, dy:0 }, got)) return;
+    const got = {}, readable = readableSheet(style, sheet);
+    for (let f = 0; f < COLS; f++) if (!await keep(name + f, readable, f * FRAME_W, 0, { dx:0, dy:0 }, got)) return;
     Object.assign(urls, got);
   }).catch(() => {});
   return urls;
@@ -240,8 +278,12 @@ function listen() {
 /** Swap the trial's Yama painting <img> for the standing idle animation. Safe to call on every re-render. */
 export function mountYamaTrialIdle(img, style) {
   if (!img || typeof window === 'undefined') return;
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;   // painting stays, perfectly still
   style = yamaAnimationStyle(style);
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {   // painting stays, perfectly still
+    const still = () => { if (img.naturalWidth) readablePainting(img, style); };
+    if (img.complete) still(); else img.addEventListener('load', still, { once: true });
+    return;
+  }
   listen();
   if (!img._yamaIdle) {   // a new hearing; a repaint carries the old <img> across (the border court repaints a new one: keep the click that caused it)
     idleSince = performance.now(); dozing = false;
@@ -253,8 +295,9 @@ export function mountYamaTrialIdle(img, style) {
   if (ready.has(style)) { attach(ready.get(style)); return; }
   const start = () => {
     if (!img.isConnected || !img.naturalWidth) return;
-    const key = `${style}|${img.currentSrc || img.src}`;
-    if (!built.has(key)) built.set(key, buildIdleFrames(style, img).catch(() => null).then(u => { if (!u) built.delete(key); return u; }));
+    const key = `${style}|${img.dataset.yamaPainting || img.getAttribute('src')}`;
+    const drawn = readablePainting(img, style);
+    if (!built.has(key)) built.set(key, buildIdleFrames(style, drawn).catch(() => null).then(u => { if (!u) built.delete(key); return u; }));
     built.get(key).then(urls => {
       if (!urls) return;
       ready.set(style, urls);
@@ -262,4 +305,23 @@ export function mountYamaTrialIdle(img, style) {
     });
   };
   if (img.complete) start(); else img.addEventListener('load', start, { once: true });
+}
+
+/** C1226-FIX: the warrant button changes the scene at once, so the thumb up it earns was never seen. */
+export const THUMB_LEAD_MS = 750;   // the thumb is up from 120 ms; long enough to read, short enough not to feel stuck
+let holding = false;
+/** Runs `act` (issue the warrant) after the thumb has been seen - at once when there is no drawn thumb on `img` (reduced motion, pictures not
+ *  loaded). Until then no click, key or Esc reaches `host`, so nothing is issued twice and no choice changes; a second call is dropped. */
+export function afterThumbUp(host, img, act, { win = globalThis.window, ms = THUMB_LEAD_MS, later = setTimeout } = {}) {
+  if (holding) return;
+  if (!/^thumbsUp/.test(img?.dataset?.yamaIdleFrame || '')) { act(); return; }
+  holding = true;
+  const block = event => {
+    const other = event.target?.closest?.('dialog[open]');
+    if (other && other !== host) return;   // the pause window that leaving the tab opens stays usable
+    event.preventDefault(); event.stopImmediatePropagation();
+  };
+  const types = ['click', 'keydown', 'keyup', 'change', 'cancel'];
+  types.forEach(type => win.addEventListener(type, block, true));
+  later(() => { types.forEach(type => win.removeEventListener(type, block, true)); holding = false; act(); }, ms);
 }

@@ -139,7 +139,7 @@ test('YA2: without the drawn poses, left alone he dozes and jolts awake, and a c
   // the head drop always covers what the tilt lifts at the chin's edge (55 px from the middle)
   for (const [, drop] of [...m.DOZE_STEPS, ...m.NOD_STEPS]) if (drop) assert.ok(Math.sin(drop * .45 * Math.PI / 180) * 55 < drop);
   const src = read('src/yama-trial-idle.js');
-  assert.match(src, /prefers-reduced-motion: reduce\)'\)\.matches\) return;/);
+  assert.match(src, /prefers-reduced-motion: reduce\)'\)\.matches\) \{[^\n]*\n(?:    .*\n){2}    return;/);   // C1226-FIX: the still painting is shown (with its book readable), no animation
   assert.match(read('src/ui.js'), /yama-trial-idle\.js\?v=n2-fb12/);
 });
 
@@ -195,7 +195,7 @@ test('YA1c: on the real page - issue rows nod, answers give a thumb up, a thinki
   assert.match(src, /chosen\.matches\(NOD_ON\) \? 'nod' : 'thumbsUp'/);
   assert.match(src, /now - p\.at >= REPEAT_MS/);
   assert.match(src, /else if \(owed\?\.hidden\) \{ act = \{ at:now, pose:'nod' \}; owed = null; \}/);   // swallowed by the camera / talk: once more at the desk
-  assert.match(read('index.html'), /yama-trial-idle\.js\?v=20261022-fb12-ya1c-p2"/);
+  assert.match(read('index.html'), /yama-trial-idle\.js\?v=20261022-fb12-c1226fix-ya1c-p2"/);
 });
 
 // ---- MG1 / MG2: light, floor shadows and gold lettering in the minigames ----

@@ -67,7 +67,10 @@ export function mountFinalBossCourt(dialog,g,hooks) {
   const paint=()=>{
     if(!active())return;
     const scroll=dialog.querySelector('.hud-right')?.scrollTop||0;
+    // C1226-FIX: carry Yama's live picture across the repaint, as the ordinary room does - a new <img> showed the still painting again
+    const keepYama=dialog.querySelector('.fig.you img[data-yama-idle]');
     dialog.innerHTML=finalCourtMarkup(g,{panel,prompt,assets:hooks.assets});
+    if(keepYama)dialog.querySelector('.fig.you img')?.replaceWith(keepYama);
     dialog.querySelector('.hud-right').scrollTop=scroll;
     hooks.onPaint?.();
     const coach=dialog.querySelector('.final-court-prompt');
@@ -90,8 +93,9 @@ export function mountFinalBossCourt(dialog,g,hooks) {
     dialog.querySelector('[data-justice-guide]').onclick=()=>{prompt=true;paint();};
     dialog.querySelector('[data-justice-pause]').onclick=()=>hooks.onPause?.();
     dialog.querySelector('#justice-sentence').onclick=()=>{
-      if(!active()||!finalCourtModel(g).ready||!sentenceBoss(g,docket.pick))return;
-      g.save();hooks.onSentence();
+      if(!active()||!finalCourtModel(g).ready)return;
+      const pick={...docket.pick};
+      (hooks.lead||(act=>act()))(()=>{if(active()&&sentenceBoss(g,pick)){g.save();hooks.onSentence();}});
     };
     dialog.querySelector('.comment8-menu').addEventListener('keydown',e=>{if(e.key==='Escape'){panel=null;paint();}});
   };

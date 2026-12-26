@@ -25,6 +25,30 @@ export function comicImageLayout(src, width, height) {
     height:100 * height / contentHeight };
 }
 
+const MIN_FITTED_COMIC = 560;
+/** C1226-FIX: a comic window taller than the screen (a long caption under a 16:9 painting on a 768 px tall screen) scrolled to its focused
+ *  button and lost its own top edge, with the page badges and the close button. It is narrowed until all of it fits: the painting keeps its
+ *  ratio and nothing is cropped. A window that fits is not touched. The class goes away with the next openDlg (it rewrites className). */
+export function fitComicDialog(dialog) {
+  if (!dialog?.classList || !dialog.style) return;
+  dialog.classList.remove('comic-fitted');
+  const frame = dialog.querySelector('.intro-comic-frame');
+  if (!frame?.offsetHeight || !dialog.clientHeight) return;
+  const full = dialog.offsetWidth;
+  for (let i = 0; i < 4 && dialog.scrollHeight > dialog.clientHeight; i++) {
+    const width = Math.floor(dialog.offsetWidth - (dialog.scrollHeight - dialog.clientHeight) * frame.offsetWidth / frame.offsetHeight) - 1;
+    if (width < Math.min(full, MIN_FITTED_COMIC)) break;
+    dialog.style.setProperty('--comic-fit', `${width}px`);
+    dialog.classList.add('comic-fitted');
+  }
+  if (dialog.scrollHeight > dialog.clientHeight) dialog.classList.remove('comic-fitted');   // cannot fit (a phone held sideways): as before, it scrolls
+  else dialog.scrollTop = 0;
+}
+const fitComicFrom = root => fitComicDialog(root.closest?.('dialog.intro-comic-dialog'));
+if (typeof window !== 'undefined') window.addEventListener?.('resize', () => {
+  for (const dialog of document.querySelectorAll('dialog.intro-comic-dialog[open]')) fitComicDialog(dialog);
+});
+
 /** Apply after each render and load, including fallback images and cached loads. */
 export function prepareComicImages(root) {
   for (const image of root.querySelectorAll('.intro-comic-frame > img, .ending-thumbnail > img')) {
@@ -35,10 +59,13 @@ export function prepareComicImages(root) {
       if (frame.classList.contains('intro-comic-frame')) frame.style.aspectRatio = String(layout.aspect);
       image.style.top = `${layout.top}%`;
       image.style.height = `${layout.height}%`;
+      fitComicFrom(root);
     };
     image.addEventListener('load', fit);
     if (image.complete) fit();
   }
+  fitComicFrom(root);
+  globalThis.requestAnimationFrame?.(() => fitComicFrom(root));
 }
 
 /** Zone 1 keeps its resolver; zones 2–4 explicitly use arrival scenes (no profile-closeup race). */
