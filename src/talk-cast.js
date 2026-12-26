@@ -106,7 +106,7 @@ for (const [names, url, id] of [
 ]) add(names, { id, url });
 
 /** Names a script uses for the soul in front of the judge (or the relative the scene is about): the picture is that soul's own. */
-add(['ชายชรา', 'หญิงเฒ่า', 'หัวหน้าตระกูล', 'พี่สาว', 'น้องชาย', 'ลูกสาว', 'ทหารเก่า', 'จอมโจร', 'ยามที่ถูกสะกด', 'แม่ครัว', 'ผู้พิพากษา', 'ผู้ดูแลระบบ',
+add(['ชายชรา', 'หญิงเฒ่า', 'หัวหน้าตระกูล', 'พี่สาว', 'น้องชาย', 'ลูกสาว', 'ทหารเก่า', 'จอมโจร', 'ยามที่ถูกสะกด', 'แม่ครัว', 'ผู้พิพากษา', 'ผู้ดูแลระบบ', 'เจ้าของยุ้ง', 'Granary keeper',
   'Head of house', 'Brother', 'Daughter', 'Old comrade', 'Sentry', 'Cook', 'Judge', 'Administrator'], { id:'soul', soul:true });
 /** The worker: the man in front of Yama when the scene is about one, else the worker portrait of the zone. */
 add(['คนงาน', 'Worker'], { id:'worker', soul:true, crew:'worker' });

@@ -220,7 +220,7 @@ export const RAW_Z4CASE_KIN8 = (
 
 export const RAW_Z4CASE_KIN9 = (
 { k:'kin9', quest:'z4Kin9', zone:'cyberhell', sex:'m', sp:'soul-archivist-cyber', kind:'twist', calm:true, story:true,
-  name:'ลุงของบัฟเฟอร์ ผู้ดูแลหอจดหมายเหตุ', en_name:'Buffer\'s Uncle, Keeper of the Archive',
+  name:'ลุงของบัฟเฟอร์ ผู้ดูแลหอจดหมายเหตุ', en_name:'The Archivist Buffer Calls Uncle',
   who:'ผู้ดูแลหอจดหมายเหตุที่ถูกกล่าวหาว่าทิ้งหน้าที่', en_who:'An archivist accused of abandoning his post',
   face:'ชายวัยหกสิบ ถุงมือผ้าสีขาวเปื้อนฝุ่น ถือกุญแจพวงใหญ่ที่ไม่มีดอกใดตรงล็อก', en_face:'A man of sixty in dust-stained white cotton gloves, carrying a large ring of keys, none of which fits any lock now.',
   seen:[ { t:'ตามบัญชี ปล่อยให้หอจดหมายเหตุร้างไปสามเดือน ทำให้แฟ้มเก่าเสียหาย', en:'By the ledger, left the archive unattended for three months so that old files were damaged.', s:'bian', w:3 } ],
@@ -307,12 +307,12 @@ export const RAW_Z4C_NOTICES = {
  "NK9": {
   "th": {
    "title": "ลุงของบัฟเฟอร์",
-   "text": "ญาติของยมทูตบัฟเฟอร์มาถึงคิว บัญชีของเขามีรอยแก้จากข้างนอกเหมือนรายก่อน",
+   "text": "ชายที่ยมทูตบัฟเฟอร์รู้จักกันทางออนไลน์ และนับถือจนเรียกว่าลุง มาถึงคิว บัญชีของเขามีรอยแก้จากข้างนอกเหมือนรายก่อน",
    "button": "เริ่มไต่สวน"
   },
   "en": {
-   "title": "Buffer's Uncle",
-   "text": "A relative of the reaper Buffer has reached the queue. His ledger bears an alteration from outside, like the one before.",
+   "title": "The Man Buffer Calls Uncle",
+   "text": "A man the reaper Buffer met online, and respects so much that he calls him Uncle, has reached the queue. His ledger bears an alteration from outside, like the one before.",
    "button": "Begin the hearing"
   }
  },

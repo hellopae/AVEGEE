@@ -104,7 +104,7 @@ import { BOSS_SKILLS, crowdSkillsFor } from './boss-skills-data.js';
 import { STORY, ABILITY_REWARDS, storyOf } from './story.js';
 import { TH_STORY_CASES, TH_STORY_CASE_KEYS, EVENT_AFTER_CASE, storyCaseDone, owedStoryCase, storyCaseRow, isStoryCaseKey, guardUnlocked, BREACH_FINALE_AT, SITA, SITA_CASE, SITA_CHOICE_KEYS } from './z1-events.js';
 import { KIN_BY_KEY as Z2_KIN_BY_KEY, Z3_KIN, Z3_KIN_AWAY } from './z3g-kin.js';   // T7c/6: one lookup for the relatives of Zone 2 and Zone 3
-import { Z2_KIN, Z2_TEXT, Z2_JOURNAL, WUKONG_CAMEO, Z2_KIN_REPEAT_LINE } from './z2-events.js';
+import { Z2_KIN, Z2_TEXT, Z2_JOURNAL, WUKONG_CAMEO, Z2_KIN_REPEAT_LINE, refreshGranaryText } from './z2-events.js';
 import { lt } from './lamp-text.js';
 import { freshMagic, ensureMagic, receiveLamp, unlockSummoner, summonerOf, rechargeTreasures, treasureState, devUpgradeLamp, setSlot, summonWhy, summonDamage, summonGuard, spendSummon, lampAllSpent, lampOwned, SUMMON_USES, HELPER_ACTS, SUMMON_LEAVE_MS, helperActor, helperActDamage, helperGuardAct } from './lamp.js';   // T4: Magic Lamp / summon state (global, not per zone)
 import { applySoulPortrait, reconcileSoulPortraits, reconcileSoulTraits } from './soul-portraits.js';
@@ -6897,6 +6897,7 @@ API.restore = function (d) {
   this.closed = d.closed || [];
   this.taught = d.taught || [];
   this.ledger = d.ledger || [];
+  refreshGranaryText(this);   // BN1: saves that hold the granary keeper's old words
   this.returning = d.returning || [];
   this.returned = d.returned || 0;
   this.zone = d.zone || 'th';

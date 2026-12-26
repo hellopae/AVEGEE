@@ -6,7 +6,7 @@ import { RAW_Z4CASE_AISCAM, RAW_Z4CASE_KIN8, RAW_Z4CASE_KIN9, RAW_Z4CASE_WATKIN,
 const A = n => `img/z4-events/${n}.webp`;
 const caseDef = raw => { const { quest, ...rest } = raw; return Object.freeze({ ...rest, story:true, z4:true }); };   // `quest` would put it in the side-quest pools; these are story cases found by key
 export const CASE_AISCAM = caseDef(RAW_Z4CASE_AISCAM);
-export const CASE_KIN8 = caseDef(RAW_Z4CASE_KIN8), CASE_KIN9 = caseDef(RAW_Z4CASE_KIN9);   // cases 8 and 9: a relative of the reaper Cypher (elder sister, lullaby singer) and of Buffer (uncle, keeper of the archive)
+export const CASE_KIN8 = caseDef(RAW_Z4CASE_KIN8), CASE_KIN9 = caseDef(RAW_Z4CASE_KIN9);   // cases 8 and 9: a relative of the reaper Cypher (elder sister, lullaby singer) and of Buffer (not a blood relative: the man he calls Uncle, keeper of the archive)
 export const CASE_WATKIN = caseDef(RAW_Z4CASE_WATKIN);   // WATSON-03's own quest (relative 5 of Zone 4: the administrator who followed the rule)
 export const Z4_CASES = Object.freeze([CASE_AISCAM, CASE_KIN8, CASE_KIN9, CASE_WATKIN]);
 export const Z4_STORY_CASES = Object.freeze([
