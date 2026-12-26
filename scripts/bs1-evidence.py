@@ -2,7 +2,7 @@
 """BS1 evidence: Lung Chaew's song in the real game (Chromium). One scenario per run; prints what it measured and writes pictures + result-<name>.json.
   python3 scripts/serve-nocache.py 8967 &
   python3 scripts/bs1-evidence.py <scenario> <outdir> [width height] [th|en]
-scenarios: first · skip · reload · replay · muted · broken · verses · strict (no autoplay flag: only real clicks may start sound)
+scenarios: first · skip · reload · replay · muted · broken · verses · zones (BS2: sung verses of Zones 2-4) · journal (BS2) · strict (no autoplay flag: only real clicks may start sound)
 The save is a fresh slot; three harbours are filled in from the console, the fourth verse is recorded with real clicks."""
 import json, os, sys, time
 from pathlib import Path
@@ -85,6 +85,7 @@ with sync_playwright() as p:
     if LANG == 'en': ctx.add_init_script("localStorage.setItem('avegee.lang','en')")
     if name == 'muted': ctx.add_init_script("localStorage.setItem('avegee.audio',JSON.stringify({bgmOn:false}))")
     if name == 'broken': ctx.route('**/audio/boat-*.mp3*', lambda r: r.abort())
+    if name == 'verses': ctx.route('**/audio/boat-poem-asia-*.mp3*', lambda r: r.abort())   # one harbour's files fail: the hum stands in
     pg = ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append('pageerror: ' + str(e)))
     pg.on('console', lambda m: errs.append('console.error: ' + m.text) if m.type == 'error' and 'ERR_FAILED' not in m.text else None)
@@ -212,9 +213,53 @@ with sync_playwright() as p:
         pg.evaluate("()=>document.querySelector('dialog[open]')?.close()"); pg.wait_for_timeout(600)
         to_harbour('asia'); record(1, 1); pg.wait_for_timeout(1500)
         audios = pg.evaluate(AUDIOS); on = playing(audios, 'boat-hum')
-        check('a zone with no recording hums, zone music turned down', len(on) == 1 and music(audios) and music(audios)[0]['volume'] < 0.05 and pg.is_hidden('[data-verse-skip]'), {'hum': on, 'music': music(audios)}); shot('hum')
+        check('a verse file that cannot be loaded: the hum stands in, zone music turned down', len(on) == 1 and music(audios) and music(audios)[0]['volume'] < 0.05, {'hum': on, 'music': music(audios)}); shot('hum')   # the skip button stays: it skips the hum too
         pg.wait_for_function("()=>!window.__audios.some(x=>!x.paused&&x.src.includes('boat-hum'))", timeout=15000); pg.wait_for_timeout(1100)
-        check('after the hum the music is back up', abs(music(pg.evaluate(AUDIOS))[0]['volume'] - 0.22) < 0.002)
+        check('after the hum the music is back up, the skip button is gone', abs(music(pg.evaluate(AUDIOS))[0]['volume'] - 0.22) < 0.002 and pg.is_hidden('[data-verse-skip]'))
+
+    if name == 'zones':
+        lit = "()=>document.querySelector('[data-poem-line].singing')?.dataset.poemLine??null"
+        # is the lit row really on screen and on top (nothing of the box covering it)?
+        seen_row = """()=>{const r=document.querySelector('[data-poem-line].singing');if(!r)return false;const b=r.getBoundingClientRect(),
+          hit=document.elementFromPoint(b.left+b.width/2,b.top+Math.min(b.height/2,12));return b.top>=0&&b.bottom<=innerHeight&&!!hit&&r.contains(hit)}"""
+        songs = pg.evaluate("async()=>(await import('./src/boat-song.js')).POEM_SONGS")
+        # one verse per zone, and west verse 4 (the narrowest gap before it in the source song)
+        for zone, a, b in (('asia', 0, 1), ('west', 0, 0), ('west', 1, 1), ('cyberhell', 1, 0)):
+            number = a * 2 + b + 1; clip = f'boat-poem-{zone}-{number}.mp3'; lines = songs[zone][number - 1]['lines']
+            to_harbour(zone, {**DONE, 'poems': {}}); record(a, b)
+            now = "f=>window.__audios.find(x=>!x.paused&&x.src.includes(f))?.currentTime??null"
+            pg.wait_for_function("f=>window.__audios.some(x=>!x.paused&&x.currentTime>0&&x.src.includes(f))", arg=clip, timeout=20000)
+            audios = pg.evaluate(AUDIOS); on = playing(audios, 'boat-poem')
+            check(f'{zone} verse {number}: its own file plays, zone music turned down', len(on) == 1 and on[0]['file'].startswith(clip) and music(audios) and music(audios)[0]['volume'] < 0.05, {'clip': on, 'music': music(audios)})
+            rows, shown = [], []
+            for i, at in enumerate(lines):
+                if i:
+                    pg.wait_for_function("([f,t])=>window.__audios.some(x=>!x.paused&&x.src.includes(f)&&x.currentTime>=t)", arg=[clip, at - 0.4], timeout=45000, polling=50)
+                    rows.append((f'before line {i+1}', round(pg.evaluate(now, clip), 2), pg.evaluate(lit), str(i - 1)))
+                pg.wait_for_function("([f,t])=>window.__audios.some(x=>!x.paused&&x.src.includes(f)&&x.currentTime>=t)", arg=[clip, at + 0.3], timeout=45000, polling=50)
+                rows.append((f'line {i+1}', round(pg.evaluate(now, clip), 2), pg.evaluate(lit), str(i)))
+                pg.wait_for_timeout(350); shown.append(pg.evaluate(seen_row)); shot(f'{zone}{number}-line{i+1}')
+            check(f'{zone} verse {number}: each line lights from its time, not before', all(got == want for _, _, got, want in rows), rows)
+            check(f'{zone} verse {number}: the lit row is on screen, not covered', all(shown), shown)
+            check(f'{zone} verse {number}: the skip button shows while it is sung', pg.is_visible('[data-verse-skip]'))
+            pg.wait_for_function("()=>!window.__audios.some(x=>!x.paused&&x.src.includes('boat-poem'))", timeout=30000); pg.wait_for_timeout(1200)
+            check(f'{zone} verse {number}: ends by itself, nothing lit, music back up', pg.evaluate(lit) is None and abs(music(pg.evaluate(AUDIOS))[0]['volume'] - 0.22) < 0.002 and pg.is_hidden('[data-verse-skip]'))
+            pg.click('[data-harbour-back]'); pg.wait_for_timeout(600)
+            pg.evaluate("()=>document.querySelector('dialog[open]')?.close()"); pg.wait_for_timeout(600)
+        check('no hum was fetched', not [a for a in asked if 'hum' in a], asked)
+
+    if name == 'journal':
+        old = 'ไม้แจวเพลงเรือ · ลุงแจวขีดรอยไว้สี่รอยสำหรับกลอนจากท่าเรือทั้งสี่โซน'
+        new = pg.evaluate("async()=>(await import('./src/boatman.js')).OAR_NOTE")
+        for label, kept in (('old-save', old), ('new-save', new['th'])):
+            pg.evaluate("n=>{document.querySelector('dialog[open]')?.close();G.journalNotes=[n]}", kept); pg.wait_for_timeout(500)
+            pg.evaluate("()=>document.querySelector('#hud-book').click()"); pg.wait_for_timeout(900)
+            pg.click('[data-help-tab="quests"]'); pg.wait_for_timeout(700)
+            text = pg.evaluate("()=>[...document.querySelectorAll('.quest-book .quest-journal-card p')].map(p=>p.textContent)")
+            want = new['en'] if LANG == 'en' else kept
+            check(f'{label}: the journal reads the oar note in {LANG}', want in text, text[:2]); shot(label)
+            check(f'{label}: what the save keeps is not changed', pg.evaluate("()=>G.journalNotes") == [kept])
+            pg.evaluate("()=>document.querySelector('dialog[open]')?.close()"); pg.wait_for_timeout(500)
 
     result['errors'] = errs
     check('no page or console errors', not errs, errs[:5])
