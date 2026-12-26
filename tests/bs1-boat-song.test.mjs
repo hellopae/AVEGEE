@@ -241,7 +241,23 @@ test('four harbours x four verses: sixteen files on disk, four lines each, in or
   assert.equal(urls.size, 16);
 });
 
+test('the journal in English reads the oar note in English - the save is not rewritten', async () => {
+  const { setLang } = await import('../src/i18n.js');
+  const { questJournalHtml } = await import('../src/quest-panels.js');
+  const english = 'A small oar from Lung Chaew with four notches';
+  for (const kept of [B.OAR_NOTE.th, B.OAR_NOTE.before]) {
+    const g = fresh(); g.journalNotes = [kept, 'บันทึกอื่น'];
+    assert.ok(questJournalHtml(g).includes(kept), 'Thai game: the line as it is saved');
+    setLang('en');
+    const html = questJournalHtml(g);
+    assert.ok(html.includes(english) && !html.includes(kept), 'English game: the English line');
+    assert.ok(html.includes('บันทึกอื่น'), 'another note is left as it is');
+    assert.deepEqual(g.journalNotes, [kept, 'บันทึกอื่น']);
+    setLang('th');
+  }
+});
+
 test('release ids (BS2): the changed modules are re-requested', () => {
   const map = importMap(readReleaseFile('index.html'));
-  for (const name of ['boat-song']) assert.match(map[`./src/${name}.js`], /-bs2(-|$)/, name);
+  for (const name of ['boat-song', 'quest-panels']) assert.match(map[`./src/${name}.js`], /-bs2(-|$)/, name);
 });

@@ -3,8 +3,12 @@ import {activeQuestEntries} from './quest-journal.js';
 import {ZONES,ITEMS} from './data.js';
 import {questRewardPreview} from './quest-rewards.js';
 import {COMBAT_SKILLS} from './combat-skills.js';
+import {OAR_NOTE} from './boatman.js';
+import {getLang} from './i18n.js';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const zoneName=z=>ZONES.find(x=>x.k===z)?.name||z;
+// BS2: the boat-song oar is read in English in an English game. The save keeps the Thai line (the older wording too); only what is shown changes.
+const noteText=note=>getLang()==='en'&&(note===OAR_NOTE.th||note===OAR_NOTE.before)?OAR_NOTE.en:note;
 // QUEST-REWARDS: one line for the journal — the tier bonus is known in advance, a move not yet learned shows as ???
 export function questRewardText(g,q){
  const p=questRewardPreview(g,q);if(!p)return '';
@@ -35,7 +39,7 @@ export function questJournalHtml(g,selectedId=''){
  const questRewardLine=(g,q,status)=>{const text=status==='เสร็จแล้ว'?(questReceiptText(q,questState(g,q.id))?'ได้รับแล้ว: '+questReceiptText(q,questState(g,q.id)):''):questRewardText(g,q);return text?`<p class="quest-reward-line">${esc(text)}</p>`:'';};
  const card=(q,status,objective,track=false)=>{const target=questTarget(g,q);return `<article class="quest-journal-card" data-journal-id="${esc(q.id)}"><h3>${esc(q.title)}</h3><p>${esc(status)} · ${esc(zoneName(target.zone))} · ${esc(target.name)}</p><p>${esc(objective)}</p>${questRewardLine(g,q,status)}<div class="row"><button type="button" data-journal-quest="${esc(q.id)}">${status==='เสร็จแล้ว'?'อ่านบันทึก':'ดูรายละเอียด'}</button>${track?`<button type="button" data-track-quest="${esc(q.id)}" aria-pressed="${q.id===effectiveId}">${q.id===effectiveId?'กำลังติดตาม':'ติดตาม'}</button>`:''}</div></article>`;};
  const notes=g.journalNotes?.length
-   ? `<section class="quest-journal-card"><h3>บันทึกเนื้อเรื่อง</h3>${g.journalNotes.map(note=>`<p>${esc(note)}</p>`).join('')}</section>`
+   ? `<section class="quest-journal-card"><h3>บันทึกเนื้อเรื่อง</h3>${g.journalNotes.map(note=>`<p>${esc(noteText(note))}</p>`).join('')}</section>`
    : '';
  return `<section class="quest-book"><h2>ภารกิจ</h2><p>รับเรื่องจากเจ้าของภารกิจเมื่อเดินไปคุยด้วย งานที่รับแล้วบันทึกต่อในช่องเซฟเดิม</p>${notes}<section data-quest-group="active"><h3>กำลังทำ (${active.length})</h3>${active.length?active.map(e=>card(QUESTS.find(q=>q.id===e.id),e.paused?'พักระหว่างเหตุการณ์หลัก':'รับแล้ว',e.objective,true)).join(''):'<p>ยังไม่มีภารกิจที่รับไว้</p>'}</section><section data-quest-group="available"><h3>พร้อมให้ไปคุย (${available.length})</h3>${available.length?available.map(q=>card(q,'ยังไม่ได้รับ','เดินไปคุยกับเจ้าของภารกิจเพื่อรับเรื่อง')).join(''):'<p>ยังไม่มีเรื่องใหม่ที่พร้อมให้รับ</p>'}</section><section data-quest-group="done"><h3>เสร็จแล้ว (${done.length})</h3>${done.length?done.map(q=>card(q,'เสร็จแล้ว','ปิดเรื่องและรับรางวัลแล้ว')).join(''):'<p>ยังไม่มีภารกิจที่ปิดแล้ว</p>'}</section></section>`;
 }
