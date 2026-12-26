@@ -5,7 +5,7 @@ import {SUMMONER_KEYS} from '../src/lamp.js';
 import {fitAllySizes, SUMMON_GROUPS} from '../src/character-scale.js';
 import {planBattleFormation} from '../src/battle-formation.js';
 import {mountCombatSprites, poseRecord} from '../src/combat-sprites.js?v=night-v1';
-import {drawSummon, drawSummonPose, isStationarySummon, summonAttack, summonContacts, summonFxSource, warmSummon} from '../src/summon-motion.js';
+import {drawSummon, drawSummonPose, isStationarySummon, summonAttack, summonContacts, summonFxSource, warmSummon, wukongArmy} from '../src/summon-motion.js';
 import {assertModuleRelease} from './helpers/release-imports.mjs';
 
 const manifest = JSON.parse(readFileSync(new URL('../img/combat-animation-v1/manifest.json',import.meta.url)));
@@ -20,9 +20,12 @@ const ctx = new Proxy({
   getTransform:()=>({a:1}), createLinearGradient:()=>gradient, createRadialGradient:()=>gradient,
   drawImage(image,sx,sy,sw,sh,x,y,w,h) {
     if (image instanceof Image) heights.push(h * sheets.get(image.srcPath).bodyHeight / sh);
+    // WK1: a Wukong clone is a tinted pose cell stamped into the arena (drawn twice: the body, then its glow)
+    else if (image?.bodyHeight && this.globalCompositeOperation !== 'lighter') heights.push(sh * image.bodyHeight / image.height);
   }
 },{get:(obj,k)=>obj[k] ?? (()=>{})});
-globalThis.document = {createElement:()=>({style:{},getContext:()=>ctx})};
+// an off-screen canvas records nothing: only what reaches the arena counts
+globalThis.document = {createElement:()=>({style:{},getContext:()=>new Proxy(ctx,{get:(obj,k)=>k==='drawImage'?()=>{}:Reflect.get(obj,k)})})};
 globalThis.getComputedStyle = ()=>({objectPosition:'50% 50%',transform:'none'});
 globalThis.requestAnimationFrame = ()=>1;
 const near = (a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} vs ${b}`);
@@ -91,8 +94,10 @@ for (const key of SUMMONER_KEYS) test('PG-S2 standing, dash and cast share one f
     heights.length=0;
     if (isStationarySummon(key)) assert.ok(drawSummonPose(ctx,key,src,0));
     else assert.ok(drawSummon(ctx,key,src,targets,hits,hits[0],summonFxSource(key,src)));
-    assert.equal(heights.length,key==='wukong'?2:1);
-    heights.forEach(v=>near(v,h));
+    // WK1: the Monkey Army adds smaller copies behind the one full-size clone per foe.
+    assert.equal(heights.length,key==='wukong'?wukongArmy(2):1);
+    assert.equal(heights.filter(v=>Math.abs(v-h)<1e-6).length,key==='wukong'?2:1);
+    heights.forEach(v=>assert.ok(v<=h+1e-6&&v>h*.6,`${v} vs ${h}`));
   }
 });
 

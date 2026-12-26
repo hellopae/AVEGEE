@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {commandHarness} from './helpers/r2-battle-runtime.mjs';
-import {drawSummon, drawSummonPose, hasSummonMotion, isStationarySummon, summonContacts, warmSummon} from '../src/summon-motion.js';
+import {drawSummon, drawSummonPose, hasSummonMotion, isStationarySummon, summonContacts, warmSummon, wukongArmy} from '../src/summon-motion.js';
 import {ultimateStyles} from '../src/battle-ultimate.js';
 
 const manifest = JSON.parse(readFileSync(new URL('../img/combat-animation-v1/manifest.json',import.meta.url)));
@@ -54,11 +54,13 @@ for (const [key,sheet] of Object.entries(sheets)) test('TV6-R3 first helper comm
   bodies.length=copies.length=0;
   if (isStationarySummon(key)) assert.ok(drawSummonPose(context(),key,src,-300));
   else drawSummon(context(),key,src,targets,summonContacts(key,targets),180);
-  assert.deepEqual(bodies,Array(key==='wukong'?4:1).fill(image.path));
+  // WK1: Wukong's pose cells are tinted once and stamped per clone, so the sheet itself is read once per cell
+  if (key==='wukong') { assert.ok(bodies.length>=1 && bodies.every(p=>p===image.path)); assert.ok(copies.length>=targets.length*2); }
+  else assert.deepEqual(bodies,[image.path]);
   assert.equal(pending.length,0);
 });
 
-test('TV6-R3 small Wukong casts composite a complete orange body and glow per foe',async()=>{
+test('TV6-R3 small Wukong casts composite a complete orange body and glow per clone',async()=>{
   const ready=warmSummon('wukong');
   await new Promise(resolve=>setImmediate(resolve));
   pending.shift()?.onload();
@@ -68,7 +70,7 @@ test('TV6-R3 small Wukong casts composite a complete orange body and glow per fo
     for (const ms of [340,590,900]) {
       copies.length=0;
       drawSummon(context(),'wukong',src,foes,summonContacts('wukong',foes),ms);
-      assert.deepEqual(copies,Array(n).fill(['source-over','lighter']).flat());
+      assert.deepEqual(copies,Array(wukongArmy(n)).fill(['source-over','lighter']).flat());
     }
   }
 });

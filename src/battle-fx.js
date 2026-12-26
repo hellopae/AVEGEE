@@ -927,7 +927,7 @@ function playSpecial(key, {src:caster, tg, dir}, spec) {
   if (!reduced) {
     add({ kind:'special', dur:duration, draw:(c,ms)=>{
       if (summon && !stationary) {
-        const drawn = drawSummon(c,key,caster,tg,hits,ms,src);
+        const drawn = drawSummon(c,key,caster,tg,hits,ms,src,{foe:boss,stage:{w:E.w,h:E.h}});
         if (key !== 'wukong') showPose(!!drawn); // the original stays behind his clones
       }
       drawSpecial(c,key,src,tg,hits,ms,style);

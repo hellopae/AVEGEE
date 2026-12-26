@@ -39,29 +39,53 @@ export async function warmSummon(key, action = 'helper:move') {
   } finally { clearTimeout(timer); }
 }
 const clamp = x => Math.min(1,Math.max(0,x));
-// fix 1: Wukong's clones are drawn as glowing orange copies. The real sprite is drawn into a scratch canvas, then an orange wash is laid over its own pixels
-// (source-atop), so the drawing keeps its shape and detail; no art file is touched. The scratch canvas is shared and only ever grows.
-let scratch = null, scratchX = null;
-registerGpuLossReset('summon-motion', () => { scratch = null; scratchX = null; });
-function orangeClone(ctx,key,x,y,h,elapsed,face,a) {
+// fix 1: Wukong's clones are drawn as glowing orange copies. The real sprite is drawn into an off-screen canvas, then an orange wash is laid over its own pixels
+// (source-atop), so the drawing keeps its shape and detail; no art file is touched.
+// WK1: each pose cell is tinted once and kept (six cells), so an army of clones costs two drawImage calls per clone instead of re-tinting every one.
+const tinted = new Map();   // pose cell -> canvas
+let tintedFor = 0;          // the body height (texture px) the cached cells were drawn at
+registerGpuLossReset('summon-motion', () => { tinted.clear(); tintedFor = 0; });
+function orangeClone(ctx,key,x,y,h,elapsed,face,a,sharpest = h) {
   if (typeof document==='undefined' || a<=.01) return false;
-  const k = Math.min(2,Math.max(1,ctx.getTransform?.().a||1)), S = Math.ceil(h*3.2), px = Math.ceil(S*k);
-  if (!scratch) { scratch = document.createElement('canvas'); scratchX = scratch.getContext('2d'); }
-  // A fresh canvas is 300×150. Small battle sprites can fit its width but lose their feet.
-  if (scratch.width<px) scratch.width = px;
-  if (scratch.height<px) scratch.height = px;
-  const g = scratchX;
-  g.globalCompositeOperation = 'source-over'; g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,scratch.width,scratch.height);
-  g.setTransform(k,0,0,k,0,0);
-  if (!drawAnimatedSprite(g,moves[key].sheet,'attack',S/2,S*.78,h,elapsed,face)) return false;
-  g.setTransform(1,0,0,1,0,0); g.globalCompositeOperation = 'source-atop';
-  g.fillStyle = 'rgba(255,122,18,.6)'; g.fillRect(0,0,scratch.width,scratch.height);
-  g.globalCompositeOperation = 'source-over';
-  ctx.globalAlpha = a*.82; ctx.drawImage(scratch,0,0,px,px,x-S/2,y-S*.78,S,S);
-  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a*.5; ctx.drawImage(scratch,0,0,px,px,x-S/2,y-S*.78,S,S);   // the glow
+  const {sheet} = moves[key], rec = poseRecord(loadPoseCatalog(),sheet,'attack'), anim = rec?.modes?.attack;
+  if (!anim) return false;
+  const k = Math.min(2,Math.max(1,ctx.getTransform?.().a||1)), H = Math.round(Math.min(rec.bodyHeight,sharpest*k));
+  if (H!==tintedFor) { tinted.clear(); tintedFor = H; }
+  const cell = poseFrame(elapsed,anim.frames,anim.durations), s = H/rec.bodyHeight;
+  let art = tinted.get(cell);
+  if (!art) {
+    const canvas = document.createElement('canvas'), g = canvas.getContext('2d');
+    canvas.width = Math.ceil(rec.frameWidth*s); canvas.height = Math.ceil(rec.frameHeight*s);
+    if (!drawAnimatedSprite(g,sheet,'attack',rec.anchor[0]*s,rec.anchor[1]*s,H,elapsed,1,cell)) return false;
+    g.setTransform(1,0,0,1,0,0); g.globalCompositeOperation = 'source-atop';
+    g.fillStyle = 'rgba(255,122,18,.6)'; g.fillRect(0,0,canvas.width,canvas.height);
+    g.globalCompositeOperation = 'source-over';
+    canvas.bodyHeight = H; tinted.set(cell,art = canvas);
+  }
+  const u = h/H, left = -rec.anchor[0]*s*u, top = -rec.anchor[1]*s*u, w = art.width*u, tall = art.height*u;
+  ctx.save(); ctx.translate(x,y); ctx.scale(face<0?-1:1,1);
+  ctx.globalAlpha = a*.82; ctx.drawImage(art,left,top,w,tall);
+  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a*.5; ctx.drawImage(art,left,top,w,tall);   // the glow
+  ctx.restore();
   ctx.globalCompositeOperation = 'source-over';
   return true;
 }
+// WK1 (owner 27 Dec: "many clones"): the hero's Monkey Army. Picture only. The damage, the contact clock, the numbers and the
+// length of the move belong to one clone per foe exactly as before; these extra copies never book anything.
+// dx, dy = where a copy strikes, in body heights from its foe's feet (-x = the caster's side) · size = share of the body height
+// (smaller = further back) · go = launch (ms) · land = arrival relative to that foe's contact (ms) · arc = height of its leap.
+const ARMY = [
+  {dx:-1.10, dy: .40,  size:.84, go: 40, land:-30, arc:1.00, from:[ .55, .55]},
+  {dx: -.35, dy:-1.35, size:.62, go: 80, land: 30, arc:1.50, from:[ .35,-1.3]},
+  {dx:  .70, dy:-.62,  size:.68, go:140, land: 60, arc: .90, from:[1.55,-.85]},
+  {dx:-1.95, dy:-.45,  size:.72, go:180, land:100, arc: .35, from:[1.25, .10]},
+  {dx:  .25, dy: .62,  size:.90, go:240, land:130, arc:1.45, from:[2.10, .50]}
+];
+// The clones that carry the hits open out as a fan in front of Wukong instead of standing in one pile; they close in on
+// their foe on the way, so where and when they strike is as before. [x, y] in body heights.
+const FAN = [[0,0],[.95,-.55],[1.8,.05],[.7,-1.05]];
+export const wukongArmy = foes => foes + ARMY.length;   // 6 copies against one foe, 9 against four
+
 // Preserve the original wind-up for the eight V6 casts. New casts reach
 // their marked contact cell exactly at impact (open palms for the shield).
 function windup(key, anim) {
@@ -112,13 +136,43 @@ export function summonFxSource(key, src) {
   return {...src, w, h, x:src.l+w/2, y:src.feet-h/2, r:src.l+w, top:src.feet-h};
 }
 
-export function drawSummon(ctx, key, src, targets, hits, ms, fx = src) {
+// One extra copy of the army. It is born from the blown hair in front of Wukong, takes its own path, strikes in the air
+// beside its foe and goes up in smoke. No slash marks here: the marks on a foe stay the one hit the battle resolved.
+function armyClone(ctx,k,key,fx,targets,hits,ms,h,bodyH,face,stage) {
+  const A = ARMY[k], n = k % targets.length, t = targets[n], lands = hits[n]+A.land;
+  const born = clamp((ms-A.go)/90), fade = born*clamp((hits[n]+500-ms)/220)*.92;
+  if (born<=0 || fade<=0) return {drawn:false};
+  const size = bodyH*A.size, unit = bodyH*.8;
+  const sx = fx.x+h*A.from[0], sy = fx.feet+h*A.from[1];
+  let ex = t.x+unit*A.dx, ey = t.feet+unit*A.dy;
+  if (stage) { ex = Math.min(stage.w-size*.5,Math.max(size*.5,ex)); ey = Math.min(stage.h-4,Math.max(size*.9,ey)); }
+  const u = clamp((ms-A.go)/(lands-A.go)), p = u*u*(3-2*u);
+  const x = sx+(ex-sx)*p, y = sy+(ey-sy)*p-h*A.arc*Math.sin(u*Math.PI);
+  return {y:sy+(ey-sy)*p, drawn:true, draw() {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter'; setMaster(fade);
+    if (u<1) for (let j=0;j<2;j++) puff(ctx,x-size*(.3+j*.26),y-size*(.34+.06*Math.sin(ms*.016+j+k)),size*(.52-j*.1),'#ff9a3c',.42,ms*.002+k+j,k+j);
+    if (born<1) puff(ctx,x,y-size*.45,size*(.6+born*.5),'#ffc46a',.7*(1-born),k,k+2);
+    const gone = clamp((ms-hits[n]-280)/220);
+    if (gone>0) {
+      puff(ctx,x,y-size*.45,size*(.5+.7*gone),'#ff9a3c',.55*(1-gone),k+gone,k);
+      embers(ctx,{x,y:y-size*.45,t:ms-hits[n]-280,n:6,seed:40+k,col:'#ffd27a',v:[30,140],g:-60,drag:1.4,life:[300,560],size:[size*.1,size*.02],spread:size*.35,a:.8,streak:.1});
+    }
+    setMaster(1); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = fade;
+    const elapsed = Math.max(0,ms-lands+320);
+    if (!orangeClone(ctx,key,x,y,size,elapsed,face,fade,bodyH)) drawAnimatedSprite(ctx,moves[key].sheet,moves[key].mode,x,y,size,elapsed,face);
+    ctx.restore();
+  }};
+}
+
+export function drawSummon(ctx, key, src, targets, hits, ms, fx = src, {foe = false, stage = null} = {}) {
   let drawn = false;
   const flight = key === 'hanuman', clones = key === 'wukong';
   // Only the arc, gap and trail follow the original target-relative choreography.
   const h = Math.min(fx.h * 1.1, targets[0].h * 1.45);
   const count = clones ? targets.length : 1;
   const leg = flight ? Math.min(targets.length-1, hits.filter(t => ms >= t).length) : 0;
+  const army = clones && !foe, layers = [];   // the army is painted far to near; everything else keeps its order
   for (let i=count-1; i>=0; i--) {
     const n = clones ? i : leg, t = targets[n];
     const start = leg ? hits[leg-1] : i * 45;
@@ -129,7 +183,10 @@ export function drawSummon(ctx, key, src, targets, hits, ms, fx = src) {
     const dx = h*(flight ? .28 : .55);
     const x = from.x - (leg ? dx : 0) + (t.x - from.x - (leg ? 0 : dx))*p;
     const arc = Math.sin(u*Math.PI)*(leg ? .28 : flight ? 1.6 : .4+spread*1.1);
-    const y = from.feet+(t.feet-from.feet)*p - h*arc;
+    let y = from.feet+(t.feet-from.feet)*p - h*arc, atX = x;
+    if (army) { const [ox,oy] = FAN[i%FAN.length]; atX += h*ox*(1-p); y += h*oy*(1-p); }
+    const paint = () => {
+    const x = atX;
     ctx.save();
     const fade = clamp((hits[n]+420-ms)/230)*(i ? .87 : 1);
     const tint = clones ? '#ff8a1f' : '#8aefff', hot = clones ? '#ffd27a' : '#e6ffff';
@@ -171,6 +228,16 @@ export function drawSummon(ctx, key, src, targets, hits, ms, fx = src) {
     if (clones && orangeClone(ctx,key,x,y,src.h,elapsed,face,fade)) drawn = true;
     else if (fade > 0 && drawAnimatedSprite(ctx,sheet,mode,x,y,src.h,elapsed,face)) drawn = true;
     ctx.restore();
+    };
+    if (army) layers.push({y:from.feet+(t.feet-from.feet)*p+h*FAN[i%FAN.length][1]*(1-p), draw:paint});
+    else paint();
+  }
+  if (army) {
+    for (let k=0;k<ARMY.length;k++) {
+      const one = armyClone(ctx,k,key,fx,targets,hits,ms,h,src.h,moves[key].face,stage);
+      if (one.drawn) layers.push(one);
+    }
+    layers.sort((a,b)=>a.y-b.y).forEach(l=>l.draw());
   }
   return drawn;
 }
