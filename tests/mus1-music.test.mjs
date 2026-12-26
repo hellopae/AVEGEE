@@ -162,7 +162,7 @@ test('another zone: the old zone song leaves memory and comes back at the same p
   const before = revoked.length;
   await play('bgm-zone-west'); only('bgm-zone-west');
   assert.ok(asia.released, 'the element of the zone left behind is emptied');
-  assert.ok(revoked.length >= before);
+  assert.equal(revoked.length, before, 'HIT2: the downloaded file stays - only a blob can be sought on a server without Range');
   await play('bgm-zone-asia'); only('bgm-zone-asia');
   assert.equal(el('bgm-zone-asia').currentTime, 47);
   assert.equal(made.filter(a => a.src.includes('bgm-zone')).length, 1, 'one zone song at a time');
@@ -205,3 +205,31 @@ test('no screen asks for a zone or fight song by name: they all go through bgmFo
   const ui = readFileSync('src/ui.js', 'utf8');
   assert.deepEqual([...ui.matchAll(/\bbgm\('([^']+)'\)/g)].map(m => m[1]).filter(k => !['bgm-title', 'bgm-trial', 'bgm-story'].includes(k)), []);
 });
+
+test('HIT2: asking for a zone song takes the whole file behind the game, once, and the way back plays that file from where it stopped', async () => {
+  const real = globalThis.fetch;
+  let asked = 0;
+  globalThis.fetch = async url => { if (String(url).includes('bgm-zone-cyberhell')) asked++; return { ok:true, blob:async () => new Blob(['music'], { type:'audio/mpeg' }) }; };
+  try {
+    await play('bgm-zone-cyberhell'); only('bgm-zone-cyberhell');
+    S.preloadBgm('bgm-zone-cyberhell').catch(() => {});   // the background tier of preload.js asks for it too
+    await new Promise(done => setTimeout(done, 20));
+    assert.equal(asked, 1, 'one download');
+    const first = made.findLast(a => a.src === src('bgm-zone-cyberhell') && !a.released);
+    first.currentTime = 25;
+    await play('bgm-zone');
+    await play('bgm-zone-cyberhell');
+    const back = made.findLast(a => a.src.startsWith('blob:') && !a.paused);
+    assert.ok(back, 'the song comes back from the downloaded file');
+    assert.equal(back.currentTime, 25);
+  } finally { globalThis.fetch = real; }
+});
+
+test('the border / final boss court plays the court song and gives the zone its song back when it closes', () => {
+  const ui = readFileSync('src/ui.js', 'utf8');
+  const court = ui.slice(ui.indexOf('function openBossJustice()'), ui.indexOf('function showBossJusticeMapStatus'));
+  assert.equal((court.match(/bgm\('bgm-trial'\);openDlg\(/g) || []).length, 2);
+  assert.equal((court.match(/onDlgClose\(\(\) => sceneMusic\(\)\)/g) || []).length, 2);
+  assert.doesNotMatch(court, /pauseForDlg\(\);sceneMusic\(\)/);
+});
+

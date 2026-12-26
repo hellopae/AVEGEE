@@ -14,7 +14,6 @@ import { soulKey, artUrl, zoneImg, bindZone, bindHeroStyle, warmZone } from '../
 import { MINIGAMES } from '../../src/minigames/index.js';   // มินิเกม "เร่งการทำงาน" — ชุดที่ 9 คุณเป้ 24 ก.ย. 2569
 import { makeFrontierWalk, maxOnScreen, removeSessionEnemy } from '../../src/frontier.js';   // แผนที่ชายแดน — ข้อ A ชุด 14
 import { t, getLang, setLang, onLangChange, applyI18n } from '../../src/i18n.js';   // ข้อ C ชุด 15 — ชั้นแปล TH/ENG
-import { ZONE_MAP, zoneMapRoute } from '../../src/zone-map.js';
 import { STORY, ABILITY_REWARDS } from '../../src/story.js';
 import { zoneIntroduction, regionalCrewCutscene, travelPath } from '../../src/zone-introductions.js';
 
@@ -2858,74 +2857,8 @@ function openBattle(after) {
   dlg.addEventListener('close', onClose);
 }
 
-// ---------- ย้ายโซน: แผนที่ด้านนอกและทางเดินข้ามสะพาน ----------
-function openZone() {
-  const cur = g.zoneDef();
-  const markers = ZONES.map((z, i) => {
-    const here = z.k === g.zone;
-    const lock = !g.canMoveZone(z.k);
-    const prev = ZONES[i - 1];
-    const why = lock ? (z.k !== 'cyberhell' && g.level < z.level ? `ต้องเป็น ${LEVELS[z.level - 1].name}` : `ต้องชนะ${prev.bossName}ก่อน`)
-      : (z.sub || 'กดเพื่อเดินทาง');
-    const [x, y] = ZONE_MAP[z.k].marker;
-    return `<button class="world-zone${here ? ' here' : ''}${lock ? ' locked' : ''}"
-      style="left:${x}%;top:${y}%" data-zone="${z.k}" ${here || lock ? 'disabled' : ''}
-      aria-label="${esc(z.name)} — ${esc(here ? 'อยู่ที่นี่' : lock ? why : 'กดเพื่อเดินทาง')}"
-      title="${esc(here ? 'อยู่ที่นี่' : why)}">
-      <b>${here ? '📍 ' : lock ? '🔒 ' : ''}${esc(z.name)}</b>
-      <small>${esc(here ? 'อยู่ที่นี่' : lock ? why : 'กดเพื่อเดินทาง')}</small>
-    </button>`;
-  }).join('');
-  const [startX, startY] = ZONE_MAP[g.zone].gate;
-  modal(`<h2>🗺️ แผนที่อเวจี</h2>
-    <div class="world-map-note">ตอนนี้อยู่ <b style="color:var(--gold)">${esc(cur.name)}</b> · กดชื่อโซนที่เปิดแล้วเพื่อให้ยมบาทน้อยกับนิราเดินทางข้ามไป
-      <span class="world-pan-hint">· ปัดแผนที่ซ้าย–ขวาเพื่อดูทุกโซน</span></div>
-    <div class="world-map-scroll"><div class="world-map" role="group" aria-label="แผนที่เลือกโซน">
-      <img class="world-map-art" src="img/zone-world-map.webp" alt="เส้นทางเชื่อมสี่ดินแดนในอเวจี">
-      ${markers}
-      <div class="world-travelers" aria-hidden="true">
-        <span class="yama" style="left:${startX}%;top:${startY}%;background-image:url('${artUrl('hero-yama-walk') || artUrl('hero-yama')}')"></span>
-        <img class="nira" style="left:${startX}%;top:${startY}%" src="${artUrl('crew-nira')}" alt="">
-      </div>
-    </div></div>
-    <div class="world-map-note">ยมบาทน้อย นิรา เบี้ยกรรม และพลังติดตัวไป · สถานีและยมทูตประจำสาขาเดิมจะรออยู่เมื่อกลับมา</div>
-    <div class="row"><button class="gold" data-close>อยู่ที่นี่ต่อ</button></div>`, d => {
-    const map = d.querySelector('.world-map'), scroll = d.querySelector('.world-map-scroll');
-    const yama = d.querySelector('.world-travelers .yama'), nira = d.querySelector('.world-travelers .nira');
-    let traveling = false, frame = 0;
-    const centerOn = x => { scroll.scrollLeft = map.clientWidth * x / 100 - scroll.clientWidth / 2; };
-    centerOn(startX);
-    onDlgClose(() => cancelAnimationFrame(frame));
-    d.querySelectorAll('.world-zone:not(:disabled)').forEach(b => b.onclick = () => {
-      if (traveling || !g.canMoveZone(b.dataset.zone)) return;
-      const route = zoneMapRoute(g.zone, b.dataset.zone);
-      if (route.length < 2) return;
-      traveling = true;
-      map.classList.add('traveling');
-      d.querySelectorAll('.world-zone').forEach(btn => { btn.disabled = true; });
-      const path = travelPath(route, map.clientWidth / map.clientHeight);
-      const total = path.total;
-      const followGap = Math.min(2.5, total / 4);
-      const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 :
-        Math.min(3600, Math.max(1500, total * 34));
-      const started = performance.now();
-      const step = now => {
-        if (!d.open || !d.classList.contains('zonepick')) return;
-        const done = duration === 0 ? total + followGap : Math.min(total + followGap, (now - started) / duration * (total + followGap));
-        const [x, y] = path.at(done);
-        const [nx, ny] = path.at(done - followGap);
-        yama.style.left = `${x}%`; yama.style.top = `${y}%`;
-        nira.style.left = `${nx}%`; nira.style.top = `${ny}%`;
-        centerOn(x);
-        if (done < total + followGap) { frame = requestAnimationFrame(step); return; }
-        map.classList.remove('traveling');
-        // moveZone() เปิดฉากมาถึงผ่าน onChange() เอง; ปล่อยให้ฉากนั้นแทนแผนที่ทันที
-        if (g.moveZone(b.dataset.zone)) { sfx('gong'); refresh(); }
-      };
-      frame = requestAnimationFrame(step);
-    });
-  }, 'zonepick');
-}
+// the four-zone map window was removed with src/zone-map.js (HIT1); the ferry is the way between cities
+function openZone() {}
 
 function openOutfit() {
   pauseForDlg();

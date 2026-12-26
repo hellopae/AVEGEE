@@ -703,10 +703,15 @@ export function primeAudio(keys = ['bgm-title']) {
 }
 
 /** Fetch the whole file before releasing the loading screen. No play() until a user gesture. */
+const fetchingBgm = new Map();   // url → the download under way, so the background tier and bgm() never fetch one song twice
 export async function preloadBgm(key) {
   const url = BGM_FILES[key];
   if (!url) throw new Error('music unavailable');
   if (mediaSources.has(url)) return;
+  if (!fetchingBgm.has(url)) fetchingBgm.set(url, takeWhole(url).finally(() => fetchingBgm.delete(url)));
+  return fetchingBgm.get(url);
+}
+async function takeWhole(url) {
   const { response, release } = await fetchWithTimeout(url, { cache:'force-cache' }, 45000);
   let blob;
   try {
@@ -803,8 +808,9 @@ function getTrack(url, failed = new Set()) {
   return t;
 }
 
-/** MUS1: only the song of the zone Yama is in stays in memory. A zone song that has gone quiet while another zone's song plays is let go
- *  (its blob and element); where it stopped is remembered. */
+/** MUS1: only the song of the zone Yama is in keeps an <audio>. A zone song that has gone quiet while another zone's song plays lets its element go;
+ *  where it stopped is remembered. HIT2: its downloaded file (1-3 MB) is kept - a blob can be sought on any server, so going back carries on from that
+ *  place even where the server has no Range support (without it the song started again from the top). */
 function releaseOldZones() {
   if (!curUrl || !KEEP_POSITION.test(curUrl)) return;
   for (const [url, t] of tracks) {
@@ -812,8 +818,6 @@ function releaseOldZones() {
     if (t.el.currentTime > 0) zonePlace.set(url, t.el.currentTime);
     tracks.delete(url);
     t.el.removeAttribute?.('src'); t.el.load?.();
-    const blob = mediaSources.get(url);
-    if (blob) { URL.revokeObjectURL(blob); mediaSources.delete(url); }
   }
 }
 
@@ -882,7 +886,10 @@ export function bgm(key) {
   cur = key;
 
   const url = knownSrc(key);                       // สั่งเล่นทันทีในจังหวะที่ผู้ใช้กด
-  return url ? switchTo(url) : Promise.resolve(false);
+  if (!url) return Promise.resolve(false);
+  const started = switchTo(url);
+  if (KEEP_POSITION.test(url)) preloadBgm(key).catch(() => {});   // HIT2: the zone song is also taken whole, behind the game, for the way back (see releaseOldZones)
+  return started;
 }
 
 /** เพลงที่ขอล่าสุด (null = ไม่มี) · ก่อนแตะจอครั้งแรก = เพลงที่รออยู่ */

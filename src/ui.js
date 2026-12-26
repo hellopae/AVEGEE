@@ -9771,7 +9771,8 @@ function openBossJustice() {
     },'intro-comic-dialog');return;
   }
   if(c.final||c.arena){   // Z1-EVENTS: Zone 1's border boss is tried on the same trial page as the final boss (answer locked by the mirror) - not the small form (owner e5 / e6)
-    pauseForDlg();sceneMusic();openDlg('hudwrap town-interior');   // MUS1: in the court building the zone's own song, not the interrogation's
+    pauseForDlg();bgm('bgm-trial');openDlg('hudwrap town-interior');   // the border / final boss is being judged here: the court's song, the zone's again when the court closes
+    onDlgClose(() => sceneMusic());
     warmYamaVoice('trial', getLang());   // VO8: the mirror card of this court speaks
     mountFinalBossCourt(dlg,g,{
       assets:{background:artUrl('BG-Turn-Base','webp'),hero:heroFace(),portrait:artUrl('hero-yama-profile')||heroFace(),foe:storyFoeArt(c.art),
@@ -9815,7 +9816,7 @@ function openBossJustice() {
     dlg.querySelectorAll('[data-justice-pick]').forEach(el=>el.onchange=()=>{c.pick[el.dataset.justicePick]=el.dataset.justicePick==='intensity'?Number(el.value)||null:el.value||null;persist();paint();});
     dlg.querySelector('#justice-sentence')?.addEventListener('click',()=>{if(sentenceBoss(g,c.pick)){persist();dlg.close();setTimeout(()=>g.onChange(),0);}});
   };
-  pauseForDlg();openDlg('boss-justice-dialog');paint();
+  pauseForDlg();bgm('bgm-trial');openDlg('boss-justice-dialog');onDlgClose(() => sceneMusic());paint();
 }
 function showBossJusticeMapStatus() {
   const c=bossJusticeCase(g);let el=ov.querySelector('[data-justice-status]');
