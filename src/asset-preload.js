@@ -133,6 +133,8 @@ export function createAssetQueue(load, lanes = 3, ready = new Set()) {
 const IMAGE_REVISIONS = [
   // 26 Dec: Yama's test by the big brother repainted in SD proportions
   [/^img\/story-th-0[1-5]\.webp$/, 'sth26'],
+  // 26 Dec: no leftover hand under the book when Yama scratches his head (zone 3), clean waist (zone 2)
+  [/^img\/yama-animation-v1\/(?:asia|west)\/trial-scratch\.webp$/, 'ysc26'],
   // FB11-C5/C6: tall zone 2 souls repainted in SD proportions under their old names
   [/^img\/(?:z2-events|soul-poses)\/soul-(?:satori-father|cupdealer|granary-sister)-asia(?:-profile|-cry-v1|-scared-v1)?\.webp$/, 'fb11c5'],
   // FB11: zone 2 scenes repainted under their old names (open court, no roof)
