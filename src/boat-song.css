@@ -24,5 +24,7 @@ dialog.boat-song-stage[open]{position:fixed;inset:0;width:100vw;height:100dvh;ma
 /* the verse being sung, inside the poem window at the harbour */
 .boat-poem-preview [data-poem-line]{border-radius:6px;transition:background-color .25s,color .25s}
 .boat-poem-preview [data-poem-line].singing{color:var(--gold);background:color-mix(in srgb,var(--gold) 16%,transparent)}
+/* lines 2 and 4 are the drop-downs: they cover their row, so the box itself lights up */
+.boat-poem-preview [data-poem-line].singing .boat-poem-choice select{color:var(--gold);background:color-mix(in srgb,var(--gold) 22%,var(--card));box-shadow:0 0 0 2px var(--gold)}
 .boat-verse-skip{display:block;margin:6px auto 0;min-height:44px;padding:4px 18px;width:auto;font-size:14px}
 .boat-verse-skip[hidden]{display:none}
