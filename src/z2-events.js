@@ -179,7 +179,7 @@ export const DEVA_ASIA_ARRIVAL = Object.freeze({
 // `after` = cases already judged in Zone 2 when it becomes due (after:6 -> it is the 7th case).
 const caseDef = (def, extra = {}) => { const { quest, ...rest } = def; return { ...rest, story:true, z2:true, zone:'asia', ...extra }; };
 export const APE_CASE = caseDef(CASE_APEELDER);
-/** BN1 (26 Dec): the granary keeper is not Megumi's sister any more. A save made before carries her old words inside the soul and the ledger; this swaps them
+/** BN1 (26 Dec): the granary keeper is not a relative of Megumi any more. A save made before carries her old words inside the soul and the ledger; this swaps them
  *  for today's (the answers already given and the lines already pressed stay as they are). */
 const GRANARY_OLD_WHO = 'พี่สาวของเมกุมิ ผู้ให้ยืมข้าวโดยไม่เคยปฏิเสธใคร';
 export function refreshGranaryText(g) {
