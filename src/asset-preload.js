@@ -131,6 +131,8 @@ export function createAssetQueue(load, lanes = 3, ready = new Set()) {
 
 // Keep logical asset paths in resolvers and use the same HTTP URL for preloads and direct image requests.
 const IMAGE_REVISIONS = [
+  // 26 Dec: Yama's test by the big brother repainted in SD proportions; four-zone map without the figures in the cauldron
+  [/^img\/(?:story-th-0[1-5]|zone-world-map)\.webp$/, 'sth26'],
   // FB11-C5/C6: tall zone 2 souls repainted in SD proportions under their old names
   [/^img\/(?:z2-events|soul-poses)\/soul-(?:satori-father|cupdealer|granary-sister)-asia(?:-profile|-cry-v1|-scared-v1)?\.webp$/, 'fb11c5'],
   // FB11: zone 2 scenes repainted under their old names (open court, no roof)
@@ -145,7 +147,7 @@ const IMAGE_REVISIONS = [
   [/cut-(?:orochi-(?:maul|reveal)|susanoo-descends|kusanagi-gift)-asia\.webp$/, 'fb6d4'],
   [/(?:orochi|susanoo|kusanagi).*\.webp$/, 'fb5k1'],
   [/^img\/z[234]-events\/icon-(?:ryujin-dew|cerberus-seal|jorm-coil|col-prajiad|col-medusa-mirror|immutable-record|patch-spare-key)\.webp$/, 'fb5s1'],
-  [/^img\/(?:z1-events\/cut-sita-phantom-ledger-th|story-th-04)\.webp$/, 'fb5c6'],
+  [/^img\/z1-events\/cut-sita-phantom-ledger-th\.webp$/, 'fb5c6'],
   [/^img\/(?:ko-pose-v1\/foes\/)?mob-(?:tanee|krahang|pop)\.webp$/, 'fb5c5'],
   [/^img\/foe-combat-v1\/mob-(?:tanee|krahang|pop)\/(?:attack|group|heavy|ko)\.webp$/, 'fb5c5'],
   [/^img\/enemy-walk-vertical\/mob-(?:tanee|krahang)\.webp$/, 'fb5c5'],
