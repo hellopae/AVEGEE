@@ -182,7 +182,8 @@ test('TK1 release: new modules and stylesheet are in the import map / page, the 
   for (const name of TALK_PORTRAIT_FILES) {
     const revision = /^(merchant|boatman)-/.test(name) ? 'fb5a4'
       : /^(susanoo|orochi)-asia-normal$/.test(name) ? 'fb5k1'
-      : name === 'halvar-west-normal' ? 'fb9pt3' : 'pt345';
+      : name === 'halvar-west-normal' ? 'fb9pt3'
+      : name === 'yomathat-th-normal' ? 'sth26' : 'pt345';
     const path = talkPortraitPath(name);
     assert.equal(revisedImageUrl(path), path + '?v=' + revision, name);
   }

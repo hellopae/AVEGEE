@@ -28,7 +28,7 @@ function checkPortrait(p, name, face) {
   assert.deepEqual(p, { kind:'half', name, face, url });
   assert.equal(portraitNeedsFlip(p, 'npc'), face === 'R');
   assert.equal(portraitNeedsFlip(p, 'hero'), face === 'L');
-  assert.equal(revisedImageUrl(url), url + '?v=pt345');
+  assert.equal(revisedImageUrl(url), url + '?v=' + (name === 'yomathat-th-normal' ? 'sth26' : 'pt345'));
   const bytes = readFileSync(new URL('../' + url, import.meta.url));
   assert.ok(bytes.length <= 150 * 1024, name);
   assert.deepEqual(imageMeta(bytes), { format:'webp', width:640, height:960, hasAlpha:true });

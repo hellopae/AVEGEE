@@ -10,7 +10,7 @@ test('EV2 and EV16 keep the original WebP dimensions and byte counts on the live
   // story-th-04 was repainted on 26 Dec (Yama rams the big brother, both in SD proportions)
   for (const [key, index, path, bytes, tag] of [
     ['sita-phantom', 0, 'img/z1-events/cut-sita-phantom-ledger-th.webp', 666346, 'fb5c6'],
-    ['th', 3, 'img/story-th-04.webp', 495694, 'sth26'],
+    ['th', 3, 'img/story-th-04.webp', 646530, 'sth26'],
   ]) {
     assert.equal(storyOf(key).pages[index].image, path);
     const file = readFileSync(path);

@@ -131,8 +131,8 @@ export function createAssetQueue(load, lanes = 3, ready = new Set()) {
 
 // Keep logical asset paths in resolvers and use the same HTTP URL for preloads and direct image requests.
 const IMAGE_REVISIONS = [
-  // 26 Dec: Yama's test by the big brother repainted in SD proportions
-  [/^img\/story-th-0[1-5]\.webp$/, 'sth26'],
+  // 26 Dec: Yama's test by the big brother repainted in SD proportions, and his skin is Yama's red everywhere
+  [/^img\/(?:story-th-0[1-5]|talk\/yomathat-th-normal)\.webp$/, 'sth26'],
   // 26 Dec: no leftover hand under the book when Yama scratches his head (zone 3), clean waist (zone 2)
   [/^img\/yama-animation-v1\/(?:asia|west)\/trial-scratch\.webp$/, 'ysc26'],
   // FB11-C5/C6: tall zone 2 souls repainted in SD proportions under their old names
