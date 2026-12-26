@@ -26,35 +26,47 @@ export const TRIAL_CHIN = Object.freeze({
   west: [[40, 275], [102, 272], [108, 279], [120, 288], [136, 293], [155, 293], [172, 288], [187, 279], [194, 283], [280, 283]],
   cyberhell: [[40, 272], [100, 272], [106, 281], [119, 287], [135, 290], [153, 290], [171, 286], [186, 278], [195, 270], [280, 270]],
 });
-/** Poses still to be drawn (YA1). A file = 'img/.../{style}/....webp', one row of 4 frames of 320x480 with the feet where book-idle row 0 has them.
- *  null = not drawn yet: nothing is asked of the server and the behaviour above stands in. */
-export const TRIAL_POSE_FILES = Object.freeze({ think:null, scratch:null, point:null, thumbsUp:null, doze:null });
-export const POSE_MS = 1200;
-const NOD_WAIT_MS = 3000;
+/** YA1 drawn poses: one row of 4 frames of 320x480 with the feet where book-idle row 0 has them ({style} = the outfit).
+ *  A sheet that does not load leaves the behaviour above (code-drawn doze and nod, no thinking poses) - never an empty frame. */
+export const TRIAL_POSE_FILES = Object.freeze(Object.fromEntries(['think', 'scratch', 'thumbsUp', 'doze'].map(
+  name => [name, `img/yama-animation-v1/{style}/trial-${name}.webp`])));
+/** [ms, frame of the sheet]: quick in, a long readable hold, quick out. Doze: heavy lids, the head sinks, asleep, then up with a start. */
+export const POSE_STEPS = Object.freeze({
+  think: Object.freeze([[140, 0], [850, 1], [850, 2], [140, 3]]),
+  scratch: Object.freeze([[150, 0], [280, 1], [280, 2], [280, 1], [280, 2], [280, 1], [280, 2], [150, 3]]),   // 1 <-> 2 is the scratching
+  thumbsUp: Object.freeze([[120, 0], [420, 1], [520, 2], [140, 3]]),
+  doze: Object.freeze([[800, 0], [900, 1], [1700, 2], [500, 3]]),
+});
+export const WAKE_MS = 450;        // the player moves while he sleeps: frame 3 of the doze (head up, eyes open)
+export const REPEAT_MS = 20000;    // a thinking pose just seen is not played again sooner than this, however often the player stops and moves
 const POSE_WAITS = Object.freeze({ think:5000, scratch:8500 });   // idle time at which a drawn thinking pose is played once
+const NOD_ON = '[data-line], [data-justice-ask]';                 // an issue is raised: he nods
+const THUMB_ON = '[data-pickkey], #t-go, [data-justice-choice], #justice-sentence';   // an answer is given: thumb up
 
 const valueAt = (steps, t) => { for (const [ms, value] of steps) { if (t < ms) return value; t -= ms; } return null; };
 const DOZE_MS = DOZE_STEPS.reduce((sum, [ms]) => sum + ms, 0);
-/** What Yama shows at `now`. idleSince = the last sign of the player; nod = {at, pose} after a choice; have(name) = that drawn pose is loaded.
- *  -> 'pose0'..'pose3' (the blink loop), 'open<drop>' / 'shut<drop>' (head lowered), '<name>0'..'<name>3' (a drawn pose). Pure - exported for tests. */
-export function trialFrame(now, idleSince, nod = null, have = () => false) {
+/** What Yama shows at `now`. idleSince = the last sign of the player; act = {at, pose:'nod'|'thumbsUp'|'wake'} from the player;
+ *  have(name) = that drawn pose may be shown. -> 'pose0'..'pose3' (the blink loop), 'open<drop>' / 'shut<drop>' (head lowered),
+ *  '<name>0'..'<name>3' (a drawn pose). Pure - exported for tests. */
+export function trialFrame(now, idleSince, act = null, have = () => false) {
   const blink = 'pose' + TRIAL_IDLE_POSES[animationFrame(now, TRIAL_IDLE_TIMING)];
-  const drawn = (name, t) => name + Math.min(COLS - 1, Math.floor(t / (POSE_MS / COLS)));
-  if (nod) {
-    const since = now - nod.at;
-    if (have(nod.pose)) { if (since < POSE_MS) return drawn(nod.pose, since); }
+  const drawn = (name, t) => { const frame = valueAt(POSE_STEPS[name], t); return frame === null ? null : name + frame; };
+  if (act) {
+    const since = now - act.at;
+    if (act.pose === 'wake') { if (since < WAKE_MS && have('doze')) return 'doze3'; }
+    else if (POSE_STEPS[act.pose] && have(act.pose)) { const key = drawn(act.pose, since); if (key) return key; }
     else { const drop = valueAt(NOD_STEPS, since); if (drop !== null) return 'open' + drop; }
   }
   const idle = now - idleSince;
   if (idle >= DOZE_AFTER_MS) {
     const t = (idle - DOZE_AFTER_MS) % DOZE_CYCLE_MS;
-    if (have('doze')) return t < POSE_MS ? drawn('doze', t) : blink;
+    if (have('doze')) return drawn('doze', t) || blink;
     const drop = valueAt(DOZE_STEPS, t);
     if (drop !== null) return drop ? 'shut' + drop : 'pose2';
     return t < DOZE_MS + JOLT_MS ? 'pose0' : blink;   // the jolt: head up and eyes open at once
   }
   for (const [name, at] of Object.entries(POSE_WAITS))
-    if (have(name) && idle >= at && idle < at + POSE_MS) return drawn(name, idle - at);
+    if (idle >= at && have(name)) { const key = drawn(name, idle - at); if (key) return key; }
   return blink;
 }
 
@@ -62,8 +74,12 @@ const atlases = new Map();   // src -> Promise<HTMLImageElement|null>
 const built = new Map();     // `${style}|${paintingSrc}` -> Promise<string[]|null> (4 object URLs)
 const ready = new Map();     // style -> frame URLs once built (re-renders attach instantly, no flash of the painting)
 const live = new Set();      // <img> currently animated
+const held = [];             // every frame, decoded and kept referenced, so a swap never waits on a decode (at most 30 small ones per outfit)
 let timer = 0;
-let idleSince = 0, nod = null, asked = null, dozing = false, listening = false;
+let idleSince = 0, act = null, dozing = false, listening = false;
+let played = {};             // thinking pose -> {at, idle}: when it was last seen and in which quiet spell
+let owed = null;             // a nod for an issue just raised: {hidden} = the frightened beat or the talk took the stage before it was seen
+const NOD_MS = NOD_STEPS.reduce((sum, [ms]) => sum + ms, 0);
 
 const load = src => {
   if (!atlases.has(src)) atlases.set(src, new Promise(res => {
@@ -136,21 +152,25 @@ export async function buildIdleFrames(style, painting) {
   const k = (body.y1 - body.y0) / (u.y1 - u.y0), outW = Math.max(1, Math.round(W / k)), outH = Math.max(1, Math.round(H / k));
   const dx = Math.round((body.x0 + body.x1) / 2 / k - (u.x0 + u.x1) / 2), dy = Math.round(body.y1 / k - u.y1);
   const urls = {};
-  const keep = async (key, source, sx, sy, at) => {
+  const keep = async (key, source, sx, sy, at, into = urls) => {
     const c = document.createElement('canvas'); c.width = outW; c.height = outH;
     c.getContext('2d').drawImage(source, sx, sy, FRAME_W, FRAME_H, dx + at.dx, dy + at.dy, FRAME_W, FRAME_H);
-    const url = await toUrl(c); if (!url) return false; urls[key] = url;
-    try { const im = new Image(); im.src = url; await im.decode(); } catch { /* decoding early is only a smoothness aid */ }   // no blank frame on the first swap
+    // the drawn poses are encoded on the spot: toBlob waits for idle time (~140 ms a frame here) and the chin pose was not ready at 5 s
+    const url = into === urls ? await toUrl(c) : c.toDataURL('image/png'); if (!url) return false; into[key] = url;
+    try { const im = new Image(); im.src = url; await im.decode(); held.push(im); } catch { /* decoding early is only a smoothness aid */ }   // no blank frame on the first swap
     return true;
   };
   for (let f = 0; f < COLS; f++) if (!await keep('pose' + f, atlas, f * FRAME_W, ROW * FRAME_H, shifts[f])) return null;
   // head lowered: the eyes-shut drawing for the doze, the open one for the nod (the chin line moves with that drawing's registration)
   for (const [, drop] of DOZE_STEPS) if (drop && !await keep('shut' + drop, headDown(atlas, style, 2, drop, drop * .45, { dx:0, dy:0 }), 0, 0, shifts[2])) return null;
   for (const [, drop] of NOD_STEPS) if (!urls['open' + drop] && !await keep('open' + drop, headDown(atlas, style, 0, drop, -drop * .45, shifts[2]), 0, 0, shifts[0])) return null;
-  for (const [name, file] of Object.entries(TRIAL_POSE_FILES)) {
-    const sheet = file && await load(file.replace('{style}', style));
-    for (let f = 0; sheet && f < COLS; f++) await keep(name + f, sheet, f * FRAME_W, 0, { dx:0, dy:0 });
-  }
+  // the drawn poses are added after, so he stands as soon as before; each sheet arrives whole or not at all
+  for (const [name, file] of Object.entries(TRIAL_POSE_FILES)) load(file.replace('{style}', style)).then(async sheet => {
+    if (!sheet) return;
+    const got = {};
+    for (let f = 0; f < COLS; f++) if (!await keep(name + f, sheet, f * FRAME_W, 0, { dx:0, dy:0 }, got)) return;
+    Object.assign(urls, got);
+  }).catch(() => {});
   return urls;
 }
 
@@ -174,33 +194,46 @@ function headDown(atlas, style, column, drop, tilt, moved) {
   return out;
 }
 
-// somebody else has the floor (a talk scene, the frightened beat, a first lesson): no dozing then, and a nod waits until he is seen
+// somebody else has the floor (a talk scene, the frightened beat, a first lesson): no dozing then
 const busy = img => !!img.closest?.('dialog.trial-talking, .is-fear-zoom, [inert]');   // .tk-court stays on after a talk, dialog.trial-talking does not
+const rested = (name, now) => { const p = played[name]; return !p || p.idle === idleSince || now - p.at >= REPEAT_MS; };
 function tick() {
   timer = 0;
   const now = performance.now();
   for (const img of [...live]) if (!img.isConnected) live.delete(img);
   for (const img of live) {
-    if (asked && now - asked.at > NOD_WAIT_MS) asked = null;   // he was out of the picture: a late nod would answer nothing
-    if (busy(img)) idleSince = now;
-    else if (asked) { nod = { at:now, pose:asked.pose }; asked = null; }
-    const urls = img._yamaIdle, key = trialFrame(now, idleSince, nod, name => !!urls[name + '0']);
+    if (busy(img)) { idleSince = now; if (owed) owed.hidden = true; }
+    else if (owed?.hidden) { act = { at:now, pose:'nod' }; owed = null; }   // back at the desk: the nod the player could not see
+    else if (owed && now - act?.at >= NOD_MS) owed = null;
+    const urls = img._yamaIdle, key = trialFrame(now, idleSince, act, name => !!urls[name + '0'] && rested(name, now));
+    const thinking = Object.keys(POSE_WAITS).find(name => key.startsWith(name));
+    if (thinking && played[thinking]?.idle !== idleSince) played[thinking] = { at:now, idle:idleSince };
     dozing = now - idleSince >= DOZE_AFTER_MS;
     if (img.dataset.yamaIdleFrame !== key) { img.src = urls[key] || urls.pose0; img.dataset.yamaIdleFrame = key; }
   }
   if (live.size) timer = setTimeout(tick, 70);
 }
 function redraw() { if (timer) { clearTimeout(timer); timer = 0; } tick(); }
-/** The player is here: he wakes at once. A chosen issue or answer asks for a nod. */
+/** The player is here: he wakes at once, with a start if he was asleep. A raised issue gets a nod, an answer a thumb up, right away
+ *  (a nod the camera or the talk scene swallows is given again when the desk is back). */
 function listen() {
   if (listening || typeof document === 'undefined') return;
   listening = true;
-  const here = () => { if (!live.size) return; idleSince = performance.now(); if (dozing) redraw(); };
+  const here = () => {
+    if (!live.size) return;
+    idleSince = performance.now();
+    if (!dozing) return;
+    dozing = false;
+    if ([...live].some(img => /^doze[012]$/.test(img.dataset.yamaIdleFrame))) act = { at:idleSince, pose:'wake' };
+    redraw();
+  };
   for (const type of ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart']) document.addEventListener(type, here, { capture:true, passive:true });
   document.addEventListener('click', event => {
-    const chosen = live.size && event.target.closest?.('.trial-comment8 :is([data-line], [data-pickkey], #t-go):not(:disabled)');
+    const chosen = live.size && event.target.closest?.(`.trial-comment8 :is(${NOD_ON}, ${THUMB_ON}):not(:disabled)`);
     if (!chosen) return;
-    here(); asked = { at:performance.now(), pose:chosen.matches('[data-line]') ? 'point' : 'thumbsUp' };
+    here(); act = { at:performance.now(), pose:chosen.matches(NOD_ON) ? 'nod' : 'thumbsUp' };
+    owed = act.pose === 'nod' ? { hidden:false } : null;
+    redraw();   // whatever pose he was in is dropped on the spot
   }, true);
 }
 
@@ -210,7 +243,10 @@ export function mountYamaTrialIdle(img, style) {
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;   // painting stays, perfectly still
   style = yamaAnimationStyle(style);
   listen();
-  if (!img._yamaIdle) { idleSince = performance.now(); nod = asked = null; dozing = false; }   // a new hearing; a repaint carries the old <img> across
+  if (!img._yamaIdle) {   // a new hearing; a repaint carries the old <img> across (the border court repaints a new one: keep the click that caused it)
+    idleSince = performance.now(); dozing = false;
+    if (!act || idleSince - act.at > 100) { act = owed = null; played = {}; }
+  }
   const attach = urls => { img._yamaIdle = urls; img.dataset.yamaIdle = style; img.dataset.yamaIdleFrame = ''; live.add(img);
     // P2: draw the current frame NOW (not at the next timer wake) — a re-render used to show the static painting for up to a second
     redraw(); };
