@@ -44,9 +44,10 @@ const only = key => { assert.deepEqual(playing().map(a => a.src), [src(key)], `o
 const play = async key => { await S.bgm(key); advance(1200); };
 
 // ---------- the files ----------
-// BS1: the sung pieces of Lung Chaew (src/boat-song.js) lie beside the eleven songs - cut from two more Suno Pro files, their comment kept
-const BOAT = ['boat-hum', 'boat-poem-th-1', 'boat-poem-th-2', 'boat-poem-th-3', 'boat-poem-th-4', 'boat-song'];
-test('audio/ holds exactly the eleven new songs and the six boat pieces: no free-plan Suno file and no old battle song is left', () => {
+// BS1 + BS2: the sung pieces of Lung Chaew (src/boat-song.js) lie beside the eleven songs - cut from five more Suno Pro files, their comment kept
+const POEM_IDS = { th: 'e69d5cc7', asia: 'dd02ad14', west: 'ab738e7e', cyberhell: '2eb69538' };   // one source song per zone
+const BOAT = ['boat-hum', 'boat-song', ...Object.keys(POEM_IDS).flatMap(z => [1, 2, 3, 4].map(n => `boat-poem-${z}-${n}`))];
+test('audio/ holds exactly the eleven new songs and the eighteen boat pieces: no free-plan Suno file and no old battle song is left', () => {
   const files = readdirSync('audio').filter(f => !['sfx', 'voice', '.DS_Store'].includes(f)).sort();
   assert.deepEqual(files, [...SONGS, ...BOAT].map(k => `${k}.mp3`).sort());
   const ids = new Set();
@@ -56,7 +57,7 @@ test('audio/ holds exactly the eleven new songs and the six boat pieces: no free
     const m = head.match(/made with suno; created=2026-12-26T[\d:]+Z; id=([0-9a-f-]{36})/);
     assert.ok(m, `${f} keeps its Suno Pro comment (proof of the licence)`);
     if (f.startsWith('bgm-')) ids.add(m[1]);
-    else assert.equal(m[1].slice(0, 8), f.startsWith('boat-poem-') ? 'e69d5cc7' : '4a5a5bea', `${f} comes from the owner's boat recording`);
+    else assert.equal(m[1].slice(0, 8), POEM_IDS[f.match(/^boat-poem-(\w+)-\d/)?.[1]] ?? '4a5a5bea', `${f} comes from the owner's boat recording`);
   }
   assert.equal(ids.size, SONGS.length, 'eleven different songs');
 });

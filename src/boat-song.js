@@ -23,13 +23,31 @@ export const BOAT_SONG = Object.freeze({
   ]),
 });
 export const HUM = Object.freeze({ url:'audio/boat-hum.mp3', seconds:7.5 });
-/** One verse per combination of the two chosen lines, in the order of boatPoem (choices[0]*2 + choices[1]). A zone with no recording hums instead. */
+/** One verse per combination of the two chosen lines, in the order of boatPoem (choices[0]*2 + choices[1]). A file that cannot be loaded hums instead. */
 export const POEM_SONGS = Object.freeze({
   th:Object.freeze([
     { url:'audio/boat-poem-th-1.mp3', seconds:30.4, lines:[0.3, 8.05, 16.25, 23.95] },
     { url:'audio/boat-poem-th-2.mp3', seconds:30.55, lines:[0.3, 8.2, 16.4, 24] },
     { url:'audio/boat-poem-th-3.mp3', seconds:30.35, lines:[0.25, 8.05, 16.35, 23.85] },
     { url:'audio/boat-poem-th-4.mp3', seconds:31.35, lines:[0.3, 8.1, 16.3, 23.9] },
+  ]),
+  asia:Object.freeze([
+    { url:'audio/boat-poem-asia-1.mp3', seconds:30.6, lines:[0.3, 7.7, 16, 23.8] },
+    { url:'audio/boat-poem-asia-2.mp3', seconds:30.3, lines:[0.3, 7.8, 16.1, 23.9] },
+    { url:'audio/boat-poem-asia-3.mp3', seconds:30.2, lines:[0.3, 7.95, 16, 23.8] },
+    { url:'audio/boat-poem-asia-4.mp3', seconds:31.05, lines:[0.3, 8.1, 16, 23.85] },
+  ]),
+  west:Object.freeze([
+    { url:'audio/boat-poem-west-1.mp3', seconds:20.1, lines:[0.25, 4.7, 10.4, 15.55] },
+    { url:'audio/boat-poem-west-2.mp3', seconds:20.15, lines:[0.25, 4.7, 10.25, 14.9] },
+    { url:'audio/boat-poem-west-3.mp3', seconds:19, lines:[0.25, 4.65, 9.95, 14.75] },
+    { url:'audio/boat-poem-west-4.mp3', seconds:20.9, lines:[0.25, 4.4, 9.7, 14.55] },
+  ]),
+  cyberhell:Object.freeze([
+    { url:'audio/boat-poem-cyberhell-1.mp3', seconds:29.25, lines:[0.3, 7.4, 15.35, 22.5] },
+    { url:'audio/boat-poem-cyberhell-2.mp3', seconds:29, lines:[0.25, 7.3, 15.25, 22.4] },
+    { url:'audio/boat-poem-cyberhell-3.mp3', seconds:29, lines:[0.3, 7.75, 15.4, 22.45] },
+    { url:'audio/boat-poem-cyberhell-4.mp3', seconds:29.65, lines:[0.3, 7.95, 15.55, 22.8] },
   ]),
 });
 export const poemSong = (zone, choices) => POEM_SONGS[zone]?.[choices?.[0] * 2 + choices?.[1]] || null;

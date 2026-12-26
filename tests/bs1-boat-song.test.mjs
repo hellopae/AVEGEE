@@ -162,10 +162,9 @@ test('the music: held under the song and back from where it was; turned down und
   S.stopBgm(); advance(1500);
 });
 
-test('a verse: the file of the chosen lines, line by line; skip; a zone without recordings or a broken file hums', () => {
+test('a verse: the file of the chosen lines, line by line; skip; a broken file hums', () => {
   assert.deepEqual([[0, 0], [0, 1], [1, 0], [1, 1]].map(c => Song.poemSong('th', c).url), [1, 2, 3, 4].map(n => `audio/boat-poem-th-${n}.mp3`));
-  for (const zone of ['asia', 'west', 'cyberhell']) assert.equal(Song.poemSong(zone, [0, 0]), null);
-  for (const p of [...Song.POEM_SONGS.th, Song.HUM, Song.BOAT_SONG]) assert.ok(existsSync(p.url), p.url);
+  for (const p of [Song.HUM, Song.BOAT_SONG]) assert.ok(existsSync(p.url), p.url);
 
   const lit = [], ended = [];
   const play = () => made.at(-1);
@@ -179,7 +178,11 @@ test('a verse: the file of the chosen lines, line by line; skip; a zone without 
   const stopped = Song.playVerse({ zone: 'th', choices: [0, 0], onEnd: () => ended.push(3) }); stopped.stop(); advance(40000);
   assert.deepEqual(ended, [1, 2], 'stop() is silent');
 
-  const hum = Song.playVerse({ zone: 'west', choices: [0, 0] }); assert.match(play().src, /boat-hum\.mp3/); assert.equal(hum.sung, false); hum.stop();
+  const hum = Song.playVerse({ zone: 'nowhere', choices: [0, 0] }); assert.match(play().src, /boat-hum\.mp3/, 'a harbour without a recording hums'); assert.equal(hum.sung, false); hum.stop();
+  for (const zone of ['asia', 'west', 'cyberhell']) {
+    const zoned = Song.playVerse({ zone, choices: [1, 1] }); assert.match(play().src, new RegExp(`boat-poem-${zone}-4\\.mp3`)); assert.equal(zoned.sung, true); zoned.stop();
+    Song.playVerse({ zone, choices: [0, 1] }); play().onerror(); assert.match(play().src, /boat-hum\.mp3/, `${zone}: the file fails, the hum stands in`); advance(20000);
+  }
 
   Song.playVerse({ zone: 'th', choices: [0, 0] }); play().onerror(); assert.match(play().src, /boat-hum\.mp3/, 'the file fails: the hum stands in'); advance(20000);
 });
@@ -207,4 +210,38 @@ test('release ids: every module this changed is re-requested', () => {
   assertModuleRelease('src/boat-song.js', html, 'src/ui.js');
   assertStylesheetRelease('src/boat-song.css', html);
   for (const name of ['boatman', 'game', 'ui', 'sfx', 'i18n']) assert.match(importMap(html)[`./src/${name}.js`], /-bs1(-|$)/, name);
+});
+
+// ---------- BS2: all sixteen verses are sung ----------
+/** length of a constant-bitrate mp3 read off its frames (after the ID3 tag) */
+function mp3Seconds(file) {
+  const b = readFileSync(file);
+  const id3 = b.toString('latin1', 0, 3) === 'ID3' ? 10 + ((b[6] << 21) | (b[7] << 14) | (b[8] << 7) | b[9]) : 0;
+  let at = id3, frames = 0;
+  while (at + 4 <= b.length && b[at] === 0xff && (b[at + 1] & 0xfe) === 0xfa) {   // MPEG-1 layer III
+    const rate = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320][b[at + 2] >> 4] * 1000, hz = [44100, 48000, 32000][(b[at + 2] >> 2) & 3];
+    at += Math.floor(144 * rate / hz) + ((b[at + 2] >> 1) & 1); frames++;
+  }
+  assert.ok(frames > 100, `${file} is read as mp3 frames`);
+  return (frames - 1) * 1152 / 48000;   // the first frame is the encoder's header, not sound
+}
+
+test('four harbours x four verses: sixteen files on disk, four lines each, in order and inside the recording', () => {
+  assert.deepEqual(Object.keys(Song.POEM_SONGS).sort(), Object.keys(B.BOAT_POEMS).sort());
+  const urls = new Set();
+  for (const zone of Object.keys(B.BOAT_POEMS)) for (const choices of [[0, 0], [0, 1], [1, 0], [1, 1]]) {
+    const song = Song.poemSong(zone, choices), name = `${zone} ${choices}`;
+    assert.equal(song?.url, `audio/boat-poem-${zone}-${choices[0] * 2 + choices[1] + 1}.mp3`, name);
+    assert.ok(existsSync(song.url), song.url); urls.add(song.url);
+    const length = mp3Seconds(song.url);
+    assert.ok(Math.abs(length - song.seconds) < 0.1, `${name}: ${song.seconds} s written, the file is ${length.toFixed(2)} s`);
+    assert.equal(song.lines.length, 4, name);
+    song.lines.forEach((at, i) => assert.ok(at > (i ? song.lines[i - 1] + 3 : 0) && at < length - 3, `${name}: line ${i + 1} at ${at}`));
+  }
+  assert.equal(urls.size, 16);
+});
+
+test('release ids (BS2): the changed modules are re-requested', () => {
+  const map = importMap(readReleaseFile('index.html'));
+  for (const name of ['boat-song']) assert.match(map[`./src/${name}.js`], /-bs2(-|$)/, name);
 });
