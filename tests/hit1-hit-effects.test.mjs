@@ -2,7 +2,7 @@
 // holds in his attack drawing. The table below was judged from the sprites; anybody without a blade must never draw a sword arc.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import * as ultimate from '../src/battle-ultimate.js';
 import * as fxMapping from '../src/battle-fx-map.js';
@@ -10,7 +10,7 @@ import { SKILL_FX } from '../src/combat-skill-assets.js';
 import { contactMs, drawSpecial } from '../src/battle-special.js';
 import { hasSummonMotion } from '../src/summon-motion.js';
 import { RECIPE_IDS, RECIPE_META, MELEE_RECIPES, STRIKER_RECIPE, PLAIN_BLOWS, recipeFor, cueKindFor, selfHitRecipe } from '../src/battle-fx-map.js';
-import { IMPLEMENTED_RECIPES } from '../src/battle-fx.js';
+import { IMPLEMENTED_RECIPES, HIT_ART_KEYS } from '../src/battle-fx.js';
 import { TEX } from '../src/battle-fx-tex.js';
 import { teamPoseKey } from '../src/battle-facing.js';
 import { bossGuidePoseKey } from '../src/boss-guides.js';
@@ -85,6 +85,15 @@ test('HIT1: the sound follows the picture - a hard thing thuds, a blade cuts, a 
   assert.equal(selfHitRecipe('blade'), 'slash'); assert.equal(selfHitRecipe('club'), 'bash_m'); assert.equal(selfHitRecipe(null), 'punch');
 });
 
+/** the picture layers of one blow, with when they start (ms from the call). `fromRight` puts the attacker on the far side. */
+function staged(recipe, sheet, fromRight = false) {
+  const source = fx.replace(/^import .*;$/gm, '').replace(/^export \{.*\};$/gm, '').replace(/\bexport /g, '');
+  const context = vm.createContext({ ...ultimate, ...fxMapping, SKILL_FX, hasSummonMotion, contactMs, drawSpecial, TEX_KEYS:[], preloadTex() {}, texCell:() => ({ sw:1, sh:1 }), performance:{ now:() => 1000 }, requestAnimationFrame:() => 1, cancelAnimationFrame() {}, location:{ search:'' } });
+  vm.runInContext(source + `\nE.canvas={};E.stage={style:{}};E.w=900;E.h=500;globalThis.go=spec=>{E.items.length=0;playBattleFx(spec);return E.items.filter(i=>i.tex).map(i=>({tex:i.tex,cell:i.cell|0,flip:!!i.flip,start:i.t0-1000}));};`, context);
+  const near = { l:100, t:150, r:200, b:350 }, far = { l:250, t:150, r:350, b:350 };
+  return context.go({ recipe, src:fromRight ? far : near, targets:[{ rect:fromRight ? near : far, dmg:20 }], opts:{ sheet } });
+}
+
 /** what the engine really puts on the stage for one blow of the combined strike */
 function drawn(recipe) {
   const source = fx.replace(/^import .*;$/gm, '').replace(/^export \{.*\};$/gm, '').replace(/\bexport /g, '');
@@ -96,4 +105,24 @@ function drawn(recipe) {
 test('HIT1: the team strike burst (a fiery sword crescent) is laid only on a cut - never on a fist, claw, point or blunt blow', () => {
   assert.match(drawn('slash'), /fx-c1-yama-impact-768/);
   for (const r of ['punch', 'claw', 'pierce', 'bash_s', 'bash_m']) assert.doesNotMatch(drawn(r), /yama-impact|fx-slash/, r);
+});
+
+test('HIT2: the painted punch and claw marks - strips in order, the second frame on the hit, jade for Ryujin, mirrored for a blow from the right', () => {
+  for (const k of HIT_ART_KEYS) { assert.ok(TEX[k]?.unmatte, k); assert.ok(existsSync(new URL('../' + TEX[k].path, import.meta.url)), `${k} ships its picture`); }
+  for (const [recipe, sheet, tex] of [['punch', 'crew:th:boon', 'fx-punch-impact'], ['claw', 'foe:boss-ryujin-asia', 'fx-claw-rake-jade'], ['claw', 'foe:boss-jormungandr-west', 'fx-claw-rake']]) {
+    const right = staged(recipe, sheet), strip = right.filter(i => i.tex === tex);
+    assert.equal(strip.map(i => i.cell).join(), '0,1,2,3', `${tex} F1 -> F4 once`);
+    assert.equal(Math.round(strip[1].start), 130, 'F2 starts on the hit');
+    assert.ok(strip[0].start < 130 && strip[2].start > 130);
+    assert.ok(right.every(i => !i.flip), 'attacker on the left: not mirrored');
+    assert.ok(staged(recipe, sheet, true).filter(i => i.tex === tex).every(i => i.flip), 'attacker on the right: mirrored');
+    assert.ok(!right.some(i => i.tex === (tex === 'fx-claw-rake' ? 'fx-claw-rake-jade' : 'fx-claw-rake')));
+  }
+  const punch = staged('punch', 'crew:th:boon').map(i => i.tex);
+  assert.ok(punch.indexOf('fx-punch-shock') < punch.indexOf('fx-punch-impact') && punch.indexOf('fx-punch-streaks') < punch.indexOf('fx-punch-impact'), 'ring and lines are drawn behind the burst');
+});
+
+test('HIT2: the code-drawn marks of HIT1 are gone', () => {
+  assert.deepEqual(Object.keys(TEX).filter(k => k.startsWith('fx-hit-')), []);
+  assert.doesNotMatch(fx + readFileSync(new URL('../src/battle-fx-tex.js', import.meta.url), 'utf8'), /fx-hit-/);
 });

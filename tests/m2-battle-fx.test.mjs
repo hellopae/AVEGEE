@@ -65,8 +65,8 @@ test('every texture key used by a recipe is declared, with a valid blend and atl
     assert.match(k, /^fx-[a-z0-9]+(-[a-z0-9]+)+$/); assert.ok(['lighter', 'source-over'].includes(blendOf(k)));
     assert.ok(Number.isInteger(cellsOf(k)) && TEX[k].w % cellsOf(k) === 0, `${k} cells divide width`);
   }
-  assert.equal(TEX_KEYS.filter(k=>!TEX[k].path).length, 78, 'original 62-file art spec remains + the 12 procedural fx-fire2-* stand-ins of the T2 anime fireball + the 4 procedural fx-hit-* marks of HIT1');
-  assert.equal(TEX_KEYS.filter(k=>TEX[k].path).length,11,'C1 adds eight shipped textures + the three quest ultimates (QUEST-ART)');
+  assert.equal(TEX_KEYS.filter(k=>!TEX[k].path).length, 74, 'original 62-file art spec remains + the 12 procedural fx-fire2-* stand-ins of the T2 anime fireball');
+  assert.equal(TEX_KEYS.filter(k=>TEX[k].path).length,16,'C1 adds eight shipped textures + the three quest ultimates (QUEST-ART) + the five painted punch / claw marks (HIT2)');
 });
 
 test('every texture has a stand-in generator so the game looks right before real art arrives', () => {

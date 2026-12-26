@@ -81,7 +81,7 @@ export function attachBattleFx(stage) {
     if (E.canvas.parentNode !== stage) stage.appendChild(E.canvas);
   }
   sizeCanvas(!E.sized); E.sized = true;   // resizing clears the bitmap — only when the size really changed or the canvas is new
-  prewarm(); preloadFlipbooks();
+  preloadTex(HIT_ART_KEYS); prewarm(); preloadFlipbooks();
   if (E.items.length || E.sched.length || pLive || E.shake || E.dim) wake();
 }
 
@@ -119,6 +119,9 @@ export function prepareFlipbooks(moveIds) {
   if (want.length) preloadTex(want);
   return want;
 }
+/** HIT2: the painted marks of a punch and of a claw (~0.6 MB) are fetched and unpacked ahead of the first blow: when the game starts (ui.js) and again as an arena opens. */
+export const HIT_ART_KEYS = Object.freeze(['fx-punch-impact', 'fx-punch-shock', 'fx-punch-streaks', 'fx-claw-rake', 'fx-claw-rake-jade']);
+export function warmHitArt() { setTexSuffix('?v=m3'); preloadTex(HIT_ART_KEYS); }
 let flipbooksLoading = false;
 function preloadFlipbooks() { if (flipbooksLoading) return; flipbooksLoading = true; setTimeout(() => preloadTex(FLIPBOOK_KEYS), 1200); }
 
@@ -392,29 +395,36 @@ R.club = (X, big) => {
 // HIT1: the plain blows that are not a cut - no arc anywhere. Contact at HIT_AT = the plain cut's own, so the number, the camera and the sound stay where they were.
 const HIT_AT = 130;
 const eachHit = (X, fn) => X.tg.forEach((t, i) => fn(t, i * 60 + HIT_AT, X.dir > 0 ? 1 : -1));
-const pop = (k = 1) => kf([[0, 0], [.08, k], [.6, k], [1, 0]]);
 const plainDone = X => { X.hit = HIT_AT; cam.shake(2.5, 160); return 620; };
-/** a fist or palm: a short comic star, a ring of pressed air, force lines thrown the way the blow goes, a puff at the feet */
+/** HIT2: a painted strip played once, F1 -> F4 in its own order.  `d` = the moment of the hit = the first ms of F2; F2 pops on it, F3 and F4 cross over from the frame before.
+ *  [lead, f2, f3, f4] = how long each frame holds, ms (F1 starts `lead` before the hit). */
+const STRIP_MIX = 24;
+const strip = (tex, o, d, [lead, f2, f3, f4]) => {
+  [[d - lead, lead, 0], [d, f2, 0], [d + f2, f3, STRIP_MIX], [d + f2 + f3, f4, STRIP_MIX]].forEach(([delay, hold, fadeIn], cell) => {
+    const last = cell === 3, dur = hold + (last ? 0 : STRIP_MIX);
+    spr(tex, { ...o, cell, delay, dur, a:k => Math.min(fadeIn ? Math.min(1, k * dur / fadeIn) : 1, last ? 1 - k * k : Math.min(1, (1 - k) * dur / STRIP_MIX)) });
+  });
+};
+/** a fist or palm (HIT2): the painted burst thrown the way the blow goes, with the ring of pressed air and the speed lines behind it, a puff at the feet.
+ *  The burst's cell is 1.28 x the foe's height; its widest painted frame is about one foe tall, so the whole mark stays under the sword's. */
 R.punch = X => {
   eachHit(X, (t, d, dir) => {
-    const h = t.h, x = t.x - dir * h * .1, y = t.y;
-    spr('fx-hit-lines', { x, y, w:h * 2.1, h:h * 1.7, ax:.08, rot:dir > 0 ? 0 : Math.PI, dur:260, delay:d, sx:[.5, 1.15, 'out'], a:pop(1) });
-    spr('fx-hit-wave', { x, y, w:h * 1.9, h:h * 1.9, dur:260, delay:d, sx:[.12, .66, 'out'], sy:[.3, 1, 'out'], a:kf([[0, 0], [.08, 1], [1, 0]]) });
-    spr('fx-hit-wave', { x:x + dir * h * .24, y, w:h * 1.9, h:h * 1.9, dur:300, delay:d + 70, sx:[.1, .6, 'out'], sy:[.2, 1.18, 'out'], a:kf([[0, 0], [.1, .75], [1, 0]]) });
-    spr('fx-hit-star', { x, y, w:h * 1.15, h:h * 1.15, rot:rnd(-.35, .35), dur:220, delay:d, sx:[.45, 1.1, 'out'], sy:[.45, 1.1, 'out'], a:pop(1) });
-    spr('fx-common-flash-star-white', { x, y, w:h * 1.1, h:h * 1.1, dur:140, delay:d, a:kf([[0, 0], [.2, 1], [1, 0]]) });
-    for (const s of [-1, 1]) spr('fx-club-dust', { x:t.x + s * h * .3, y:t.feet - h * .08, w:h * .6, h:h * .6, dur:520, delay:d, sx:[.4, 1.45, 'out'], sy:[.4, 1.45, 'out'], a:kf([[0, 0], [.15, .75], [1, 0]]) });
+    const h = t.h, x = t.x - dir * h * .08, y = t.y - h * .06, flip = dir < 0, s = h * 1.28;
+    spr('fx-punch-shock', { x:x + dir * h * .02, y, w:h * 1.3, h:h * 1.3, flip, dur:270, delay:d, sx:[.5, 1, 'out'], sy:[.5, 1, 'out'], a:kf([[0, 0], [.07, 1], [.4, .8], [1, 0]]) });
+    spr('fx-punch-streaks', { x:k => x + dir * h * (-.26 + .36 * ease.out(k)), y, w:h * 1.1, h:h * .55, flip, dur:270, delay:d - 20, a:kf([[0, 0], [.08, 1], [.6, .95], [1, 0]]) });
+    strip('fx-punch-impact', { x, y, w:s, h:s, flip }, d, [45, 90, 90, 140]);
+    for (const side of [-1, 1]) spr('fx-club-dust', { x:t.x + side * h * .3, y:t.feet - h * .08, w:h * .6, h:h * .6, dur:520, delay:d, sx:[.4, 1.45, 'out'], sy:[.4, 1.45, 'out'], a:kf([[0, 0], [.15, .75], [1, 0]]) });
     at(d, () => sparks('fx-common-sparks-orange', x, y, 6, { v:[120, 300], s:[8, 16] }));
   });
   return plainDone(X);
 };
-/** claws or fangs: three short raked lines */
+/** claws or fangs (HIT2): the painted four-stroke rake - jade for Ryujin's own, ember for the rest.  The bright frame is short so the face is soon clear again. */
 R.claw = X => {
+  const jade = X.opts.sheet === 'foe:boss-ryujin-asia';
   eachHit(X, (t, d, dir) => {
-    const h = t.h;
-    spr('fx-hit-claw', { x:t.x, y:t.y, w:h * .95, h:h * .95, flip:dir < 0, dur:360, delay:d, sx:[.8, 1.05, 'out'], sy:[.2, 1.05, 'out'], a:kf([[0, 0], [.1, 1], [.65, 1], [1, 0]]) });
-    spr('fx-common-flash-star-white', { x:t.x, y:t.y, w:h * .8, h:h * .8, dur:150, delay:d, a:kf([[0, 0], [.2, .9], [1, 0]]) });
-    at(d, () => sparks('fx-common-sparks-orange', t.x, t.y, 9, { v:[100, 320], s:[8, 16], g:380 }));
+    const h = t.h, s = h * 1.28;
+    strip(jade ? 'fx-claw-rake-jade' : 'fx-claw-rake', { x:t.x, y:t.y - h * .08, w:s, h:s, flip:dir < 0 }, d, [45, 90, 60, 150]);
+    at(d, () => sparks(jade ? 'fx-common-sparks-green' : 'fx-common-sparks-orange', t.x, t.y, 9, { v:[100, 320], s:[8, 16], g:380 }));
   });
   return plainDone(X);
 };
@@ -424,7 +434,7 @@ R.pierce = X => {
     const h = t.h, rot = dir > 0 ? 0 : Math.PI;
     spr('fx-spear-pierce-cone', { x:t.x - dir * h * .25, y:t.y, w:h * 1.7, h:h * 1.05, rot, dur:250, delay:d, sx:[.4, 1.1, 'out'], sy:[1, .6, 'out'], a:kf([[0, 0], [.1, 1], [1, 0]]) });
     spr('fx-spear-pierce-cone', { x:t.x + dir * h * .55, y:t.y, w:h * 1.3, h:h * .5, rot, dur:280, delay:d + 40, sx:[.3, 1.2, 'out'], a:kf([[0, 0], [.1, .9], [1, 0]]) });
-    spr('fx-hit-wave', { x:t.x, y:t.y, w:h * 1.3, h:h * 1.3, dur:230, delay:d, sx:[.1, .3, 'out'], sy:[.25, 1, 'out'], a:kf([[0, 0], [.1, .85], [1, 0]]) });
+    spr('fx-punch-shock', { x:t.x - dir * h * .08, y:t.y, w:h * 1.15, h:h * 1.15, flip:dir < 0, dur:250, delay:d, sx:[.35, 1, 'out'], sy:[.35, 1, 'out'], a:kf([[0, 0], [.1, .95], [1, 0]]) });
     spr('fx-common-flash-star-white', { x:t.x, y:t.y, w:h * 1.1, h:h * 1.1, dur:170, delay:d, a:kf([[0, 0], [.2, 1], [1, 0]]) });
     at(d, () => sparks('fx-common-sparks-gold', t.x + dir * h * .2, t.y, 9, { v:[220, 480], s:[9, 18], g:60, arc:dir > 0 ? [-.5, .5] : [Math.PI - .5, Math.PI + .5] }));
   });
@@ -452,7 +462,7 @@ R.bash_multi = X => {
   X.tg.forEach(t => {
     [[130, -.16, -.12, .65], [270, .17, .08, .75], [415, 0, 0, 1.1]].forEach(([d, ox, oy, m], i) => {
       thud(t, t.x + ox * t.h, t.y + oy * t.h, d, m, i === 2);
-      spr('fx-hit-star', { x:t.x + ox * t.h, y:t.y + oy * t.h, w:t.h * .85 * m, h:t.h * .85 * m, rot:rnd(-.5, .5), dur:170, delay:d, sx:[.45, 1.1, 'out'], sy:[.45, 1.1, 'out'], a:pop(1) });
+      spr('fx-punch-shock', { x:t.x + ox * t.h, y:t.y + oy * t.h, w:t.h * 1.05 * m, h:t.h * 1.05 * m, flip:X.dir < 0, dur:190, delay:d, sx:[.45, 1.05, 'out'], sy:[.45, 1.05, 'out'], a:kf([[0, 0], [.1, 1], [1, 0]]) });
       at(d, () => cam.shake(2, 110));
     });
   });

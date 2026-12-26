@@ -88,11 +88,12 @@ export const TEX = {
   'fx-aura-rage': { w:384, h:512, procOnly:true, blend:'lighter' },
   'fx-clock-ring': { w:512, h:512, procOnly:true, blend:'lighter' },
   'fx-mirror-glint': { w:512, h:128, procOnly:true, blend:'lighter' },
-  // HIT1 (26 Dec): the marks of a blow that is not a cut - drawn in code, painted over the foe (not added light) so they read on the bright floors too
-  'fx-hit-star': { w:384, h:384, procOnly:true, blend:'source-over' },
-  'fx-hit-lines': { w:384, h:384, procOnly:true, blend:'source-over' },
-  'fx-hit-wave': { w:384, h:384, procOnly:true, blend:'source-over' },
-  'fx-hit-claw': { w:384, h:384, procOnly:true, blend:'source-over' },
+  // HIT2 (26 Dec): the painted marks of a punch and of a claw rake (Codex, black ground; strips play left -> right).  `unmatte`: see transparentLightTexture.
+  'fx-punch-impact': { w:2048, h:512, cells:4, blend:'lighter', unmatte:true, path:`${FX_DIR}fx-punch-impact.webp` },
+  'fx-punch-shock': { w:512, h:512, blend:'lighter', unmatte:true, path:`${FX_DIR}fx-punch-shock.webp` },
+  'fx-punch-streaks': { w:1024, h:512, blend:'lighter', unmatte:true, path:`${FX_DIR}fx-punch-streaks.webp` },
+  'fx-claw-rake': { w:2048, h:512, cells:4, blend:'lighter', unmatte:true, path:`${FX_DIR}fx-claw-rake.webp` },
+  'fx-claw-rake-jade': { w:2048, h:512, cells:4, blend:'lighter', unmatte:true, path:`${FX_DIR}fx-claw-rake-jade.webp` },
 };
 for (const effect of Object.values(SKILL_FX)) {
   if (effect.shared) continue;
@@ -411,33 +412,6 @@ GEN['fx-club-crack'] = (c, W, H) => {
   }
   c.save(); c.translate(x, y); c.scale(1, H / W); glow(c, 0, 0, W * .14, soft([255, 220, 150], .9)); c.restore();
 };
-GEN['fx-hit-star'] = (c, W, H) => {   // the comic impact star: hard points, dark rim, white heart
-  const r = rng(77), x = W / 2, y = H / 2, R = W * .47, n = 10, pts = [];
-  for (let i = 0; i < n * 2; i++) { const a = i / (n * 2) * TAU + (r() - .5) * .14, rr = i % 2 ? R * (.36 + r() * .08) : R * (.7 + r() * .3); pts.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr]); }
-  poly(c, pts); c.lineJoin = 'round'; c.lineWidth = W * .045; c.strokeStyle = 'rgba(64,12,10,.95)'; c.stroke();
-  c.fillStyle = radial(c, x, y, 0, R, [[0, 'rgba(255,255,255,1)'], [.36, 'rgba(255,253,230,1)'], [.5, 'rgba(255,214,60,1)'], [.78, 'rgba(255,132,30,1)'], [1, 'rgba(218,56,20,1)']]); c.fill();
-};
-GEN['fx-hit-lines'] = (c, W, H) => {   // force lines flying to the right from the point (8 %, middle), thick at the blow, sharp at the far end
-  const r = rng(91), x = W * .08, y = H / 2;
-  c.lineJoin = 'round';
-  for (let i = 0; i < 11; i++) {
-    const a = (i / 10 - .5) * 1.7 + (r() - .5) * .08, r0 = W * (.24 + r() * .14), r1 = W * (.64 + r() * .26), w = W * (.016 + r() * .016), cs = Math.cos(a), sn = Math.sin(a);
-    poly(c, [[x + cs * r1, y + sn * r1], [x + cs * r0 - sn * w, y + sn * r0 + cs * w], [x + cs * r0 + sn * w, y + sn * r0 - cs * w]]);
-    c.lineWidth = W * .012; c.strokeStyle = 'rgba(64,14,10,.8)'; c.stroke(); c.fillStyle = i % 2 ? 'rgba(255,255,255,1)' : 'rgba(255,224,130,1)'; c.fill();
-  }
-};
-GEN['fx-hit-wave'] = (c, W, H) => {   // a hard ring of pressed air
-  c.fillStyle = radial(c, W / 2, H / 2, 0, W / 2 - 1, [[0, 'rgba(255,255,255,0)'], [.68, 'rgba(255,255,255,0)'], [.8, 'rgba(150,185,230,.35)'], [.875, 'rgba(255,255,255,1)'], [.94, 'rgba(255,255,255,.95)'], [.975, 'rgba(40,40,80,.6)'], [1, 'rgba(40,40,80,0)']]);
-  c.fillRect(0, 0, W, H);
-};
-GEN['fx-hit-claw'] = (c, W, H) => {   // three short scratches: thick where the claw goes in, tapering to a point - a rake, not the long bright arc of a blade
-  for (const k of [-1, 0, 1]) {
-    const ox = k * W * .21, oy = k * H * .05, len = k ? .84 : 1;
-    const head = [W * .57 + ox, H * .5 + oy - H * .25 * len], tip = [W * .42 + ox, H * .5 + oy + H * .29 * len], bend = [W * .57 + ox, H * .55 + oy];
-    const mark = (wd, fill) => { c.beginPath(); c.moveTo(head[0] - wd, head[1]); c.quadraticCurveTo(head[0] + wd * .2, head[1] - wd * 1.5, head[0] + wd, head[1]); c.quadraticCurveTo(bend[0] + wd, bend[1], ...tip); c.quadraticCurveTo(bend[0] - wd, bend[1], head[0] - wd, head[1]); c.closePath(); c.fillStyle = fill; c.fill(); };
-    mark(W * .066, 'rgba(48,4,10,.95)'); mark(W * .042, 'rgba(222,32,36,1)'); mark(W * .014, 'rgba(255,214,196,1)');
-  }
-};
 GEN['fx-club-impact'] = (c, W, H) => jagged(c, W, H, 12, 1, .38, 5, [255, 245, 210], [255, 200, 120]);
 GEN['fx-heal-aura-green'] = (c, W, H) => { glow(c, W / 2, H / 2, W / 2, [[0, 'rgba(235,255,240,.85)'], [.2, 'rgba(110,240,160,.6)'], [.6, 'rgba(60,200,120,.22)'], [1, 'rgba(40,180,100,0)']]); };
 GEN['fx-heal-aura-blue'] = (c, W, H) => { glow(c, W / 2, H / 2, W / 2, [[0, 'rgba(235,248,255,.85)'], [.2, 'rgba(110,190,255,.6)'], [.6, 'rgba(60,130,230,.22)'], [1, 'rgba(40,100,220,0)']]); };
@@ -557,7 +531,14 @@ function transparentLightTexture(image,key){
     // "lighter" keeps that matte's alpha, so it becomes a black rectangle
     // when the effect canvas is composited over the arena. Turn luminance into
     // coverage while retaining the painted colour.
-    for(let i=0;i<d.length;i+=4){const light=Math.max(d[i],d[i+1],d[i+2]);d[i+3]=Math.round(d[i+3]*light/255);}
+    // `unmatte` (HIT2): also lift the colour by the same coverage, so that coverage x colour is the painted pixel again. Over the arena this shows like a screen blend:
+    // the faint edges of the picture never darken a bright floor.
+    const unmatte=!!TEX[key].unmatte;
+    for(let i=0;i<d.length;i+=4){
+      const light=Math.max(d[i],d[i+1],d[i+2]);
+      if(unmatte&&light){const k=255/light;d[i]*=k;d[i+1]*=k;d[i+2]*=k;}
+      d[i+3]=Math.round(d[i+3]*light/255);
+    }
     x.putImageData(frame,0,0);return c;
   }catch{return image;}
 }

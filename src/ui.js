@@ -112,7 +112,7 @@ import { camera, strikeTime } from './battle-camera.js?v=20261110-battlefx-fb3';
 import { CAST_FIRE_TAIL_MS, isYamaCastFire, prepareCastFire, castFireReady, castFireLive, castFireReset, castFireStart, castFirePalmOf, mountBattleCastFire } from './yama-cast-fire.js';
 import { fitBattleSprites, fitCutsceneImage, battleSpriteRect, spriteRectSync, setBattleRectMapper, warmSpriteBox } from './battle-scale.js?v=battle-anchor-20261012-k2-l2';
 setBattleRectMapper((el, mode) => camera.rectOf(el, mode));
-import { attachBattleFx, prepareFlipbooks, prepareSwordRing, playBattleFx, playSoulRise, fxBlowRest, playGuardSpark, stopBattleFx, fxIdle, ultimateActive, hasBattleCamera, cameraRectOf, poseDurations, setBattleCamera } from './battle-fx.js?v=m2';
+import { attachBattleFx, warmHitArt, prepareFlipbooks, prepareSwordRing, playBattleFx, playSoulRise, fxBlowRest, playGuardSpark, stopBattleFx, fxIdle, ultimateActive, hasBattleCamera, cameraRectOf, poseDurations, setBattleCamera } from './battle-fx.js?v=m2';
 import { recipeFor, foeTier, cueKindFor, cueImpactAt, poseContactMs, swordContactMs, leadInMs, powerVisual, foeRank, FOE_RANK_FX, RECIPE_META, fireLeadExtra, FIRE_CHARGE_MS, foeLungeContactMs, foeLungeDelayMs, FOE_LUNGE_ARRIVE_MS, selfHitRecipe } from './battle-fx-map.js?v=m2';
 import { escortMoveName, BOSS_ULTIMATE_VOICE, ESCORT_MOVE_VOICE, BOSS_SKILLS } from './boss-skills-data.js';
 import { createDevaStrike, STRIKE as DEVA_STRIKE, knockBack } from './deva-strike.js';
@@ -5396,7 +5396,8 @@ function openBattle(after) {
         // HIT1: a plain blow is drawn after what its striker holds - the one who ran up, the member of the combined strike being replayed, else whose turn it is
         const striker = dash?.side === 'you' ? g.battleActors().find(a => keyOfActor(a.id) === dash.key)
           : k === 'teamJudgment' && b.helper ? b.helper : g.battleActors().find(a => a.id === (b.actorId || 'you'));
-        const recipe = recipeFor(k, { dmg:d.foe, crit:d.crit, replay, zone:g.guard?.homeZone || g.zone, sheet:typeof allySheet === 'function' ? allySheet(striker) : null });
+        const sheet = typeof allySheet === 'function' ? allySheet(striker) : null;   // HIT2: also tells the claw rake whose it is (jade for Ryujin)
+        const recipe = recipeFor(k, { dmg:d.foe, crit:d.crit, replay, zone:g.guard?.homeZone || g.zone, sheet });
         if (!recipe) { stopFxHandled(); return; }
         if (recipe === 'heal') {
           if (COMBAT_SKILLS[k]) {
@@ -5418,7 +5419,7 @@ function openBattle(after) {
         const impactAt = COMBAT_SKILLS[k] ? null : impactIn(cueKindFor('you', k), fireExtra);
         // T2b: Yama's own fireball - the open-palm cast sheet is on screen (castFireReady): the charge sits on the palm of frame 2, the ball leaves the palm of frame 3
         const yamaId = b.actorId || 'you', cast = isYamaCastFire(fxNow) && !dash && yamaId === 'you' && castFireReady(battleHeroStyle(), g.weapons?.equipped) ? castFirePalmOf(battleHeroStyle()) : null;
-        plays.push({ recipe, src, targets, side:'foe', opts:{ move:k, weapon:k === 'atk' ? g.weapons?.equipped : null, crit:d.crit, skill:COMBAT_SKILLS[k] ? k : null, standing, ...(cast ? { palm:cast } : {}) }, srcLive:liveAlly(cast ? 'you' : srcKey), ...(dash ? {numberDelay:0} : {}), delay:dash || COMBAT_SKILLS[k] ? 0 : extraDelay + hitDelay, impactAt });
+        plays.push({ recipe, src, targets, side:'foe', opts:{ move:k, weapon:k === 'atk' ? g.weapons?.equipped : null, crit:d.crit, skill:COMBAT_SKILLS[k] ? k : null, sheet, standing, ...(cast ? { palm:cast } : {}) }, srcLive:liveAlly(cast ? 'you' : srcKey), ...(dash ? {numberDelay:0} : {}), delay:dash || COMBAT_SKILLS[k] ? 0 : extraDelay + hitDelay, impactAt });
         const castIn = camera.stageEl() && impactAt != null ? Math.max(0, impactAt / (camera.timeScale || 1) - RECIPE_META[recipe].hit) : extraDelay + hitDelay;   // ms from now to the start of the charge
         if (cast) castFireStart(Date.now() + castIn);   // the sheet starts with the charge: frames 0-2 = FIRE_CHARGE_MS, frame 3 = the release
         // T2: Yama leans into the cast while the hand charges (the picture itself is never touched - only where the whole figure stands, for a moment) - not when the drawn cast pose is used: its own step forward is in the frames
@@ -10325,6 +10326,7 @@ function startPlay(fresh) {
   if (started) return;
   started = true;
   unlock();                                  // เบราว์เซอร์ยอมให้เล่นเสียงได้หลังการกดครั้งแรกเท่านั้น
+  warmHitArt();                              // HIT2: the punch / claw pictures are here before the first blow
   splashDone = true;
   splashVideo.pause();
   splashEl.hidden = true;
