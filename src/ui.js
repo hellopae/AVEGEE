@@ -61,8 +61,8 @@ import { foeCombatKeys, foeIsControlled, FOE_SIDE_CREW_BODY_HEIGHT, foeModeChain
 import { mountYamaTrialIdle, afterThumbUp } from './yama-trial-idle.js?v=n2-fb12';
 import { bindCommandPress } from './command-press.js?v=20261015-k2';
 import { drawTownTerrain } from './town-terrain.js?v=k1d';
-import {openDungeonRoutes,dungeonStatus,harbourDestinations,frontierReturnTarget} from './zone-travel.js';
-import {seizedActive,walkBackTarget,walkBackCavePending,returnGuardPending} from './seized.js';   // T8c
+import {openDungeonRoutes,dungeonStatus,harbourDestinations} from './zone-travel.js';
+import {seizedActive,walkBackCavePending,returnGuardPending} from './seized.js';   // T8c
 import {routeBossCave,routeChallengeCamp} from './route-geometry.js';
 import {mountDungeonView,dungeonAtExit,dungeonSceneLoad, pavilionPoses, travelPortrait, travelTeamHud} from './dungeon-view.js';
 import { isTownZone, townZoomLevels, townDefaultZoom, townTitle, townSites, townNearbyAction } from './town-map.js?v=l1';
@@ -150,7 +150,6 @@ import { MINIGAMES } from './minigames/index.js?v=20261009-book-art-g5-h4';   //
 import { makeFrontierWalk, removeSessionEnemy, frontierSceneLoad, standAtRoadMouth, keeperTalkReady } from './frontier.js';   // แผนที่ชายแดน — ข้อ A ชุด 14
 import { t, getLang, setLang, onLangChange, applyI18n } from './i18n.js';
 import { pickText } from './boss-skills.js';   // BOSS-SKILLS   // ข้อ C ชุด 15 — ชั้นแปล TH/ENG
-import { ZONE_MAP, zoneMapRoute } from './zone-map.js';
 import { STORY, ABILITY_REWARDS, storyOf, storyKeyOf } from './story.js';
 import { storySteps, scriptLines, noticeLines, parseScript, hasSpeech, testimonyScene } from './talk-script.js';
 import { standingOf, actorOf } from './talk-cast.js';
@@ -4577,7 +4576,6 @@ function openBossPier() {
   const said = after || (z.bossWin?.[1] ? spoken(who, z.bossWin[1]) : 'เขายืนดูแลท่าเรืออยู่');
   talkWindow([said], { title:`👑 ${who}`, actions:[
     { label:'⚔️ ประลองใหม่', attr:'data-rematch', act:() => { if (g.startZoneBoss('rematch')) { dlg.close(); openBattle(); } } },
-    { label:'🗺️ เปลี่ยนโซน', attr:'data-zone-menu', act:() => { dlg.close(); openZone(); } },
     { label:'ไว้คราวหน้า', gold:true, attr:'data-close', act:() => dlg.close() },
   ] });
 }
@@ -7254,18 +7252,6 @@ function openBattle(after) {
   dlg.addEventListener('close', onClose);
 }
 
-// ---------- ย้ายโซน: แผนที่ด้านนอกและทางเดินข้ามสะพาน ----------
-function openZone() {
-  const routes=openDungeonRoutes(g),ports=harbourDestinations(g);
-  modal(`<h2>แผนที่อเวจี</h2><img src="img/zone-world-map.webp" alt="สี่ดินแดนอเวจี" style="width:100%;border-radius:12px">
-    <p>ชนะบอส → เดินออกชายแดน → ผ่านดันเจี้ยน → ถึงเมืองใหม่ → เปิดท่าเรือ</p>
-    <div class="row">${ZONES.map(z=>`<span>${esc(z.name)} · ${g.zoneTravel.visited[z.k]?'ค้นพบแล้ว':'ยังไม่ถึง'}${g.zoneTravel.ports[z.k]?' · ท่าเรือเปิด':''}</span>`).join('')}</div>
-    <div class="row"><button id="walk-border" ${routes.length||walkBackTarget(g)||frontierReturnTarget(g)?'':'disabled'}>เดินไปชายแดน</button><button id="walk-port">เดินไปท่าเรือ</button><button data-close>ปิด</button></div>
-    <p>${ports.length?'เดินทางเรือได้ '+ports.map(k=>ZONES.find(z=>z.k===k).name).map(esc).join(' · '):'Fast Travel เปิดได้เมื่อค้นพบและเปิดท่าเรือปลายทางแล้ว'}</p>`,d=>{
-      d.querySelector('#walk-border').onclick=()=>{dlg.close();g.walkTo(FRONTIER.x,FRONTIER.y);};
-      d.querySelector('#walk-port').onclick=()=>{const p=g.harbourPoint();dlg.close();g.walkTo(p.x,p.y);};
-    },'zonepick');
-}
 function openBorder() {
   if(Math.hypot(g.player.x-FRONTIER.x,g.player.y-FRONTIER.y)>FRONTIER.reach)return;
   borderGateLatched=true;
@@ -8265,12 +8251,6 @@ function updatePlay() {
   const play = $('#play');
   play.textContent = t(g.courtClosed ? 'hud.openCourt' : 'hud.closeCourt');
   play.title = t(g.courtClosed ? 'hud.openCourtTip' : 'hud.closeCourtTip');
-  // ปุ่มย้ายโซนโผล่เมื่อมีโซนอื่นเปิดให้จริง ๆ เท่านั้น — ไม่งั้นกดแล้วเจอแต่กุญแจ
-  const z = $('#zone');
-  if (z) {
-    z.hidden = !g.zonesOpen().length;
-    z.textContent = `🗺️ ย้ายโซน (${g.zoneDef().name})`;
-  }
   const outfit = $('#outfit');
   if (outfit) outfit.hidden = g.outfitsOpen().length < 2;
   const bag = $('#bag');
@@ -8299,7 +8279,6 @@ function toggleCourt() {
 }
 $('#play').onclick = toggleCourt;
 $('#help').onclick = openHelp;
-$('#zone').onclick = openZone;
 const outfitButton = $('#outfit');
 if (outfitButton) outfitButton.onclick = openOutfit;
 $('#bag').onclick = openBag;
@@ -9564,7 +9543,7 @@ function openLevelUp(lv) {
     ...(lv.gains || []),
     ...unlockRows,
     ...zonesNew.map(z => ({ g: '🗺️', t: `เปิด${z.name}ให้ท่านคุม`,
-                            d: `${z.sub ? `${z.sub} · ` : ''}กดปุ่ม 🗺️ ย้ายโซน ใต้ฉากเมื่อไหร่ก็ได้ ` +
+                            d: `${z.sub ? `${z.sub} · ` : ''}ครั้งแรกเดินออกชายแดนไปเอง จากนั้นนั่งเรือลุงแจวที่ท่าเรือไปกลับได้ ` +
                                'สาขาที่ทิ้งไว้ถูกเก็บไว้ให้ ย้ายกลับมาเมื่อไหร่ก็ยังอยู่' })),
   ];
   const face = artUrl('hero-yama-profile') || artUrl('hero-yama');
@@ -10208,7 +10187,7 @@ g.onChange = () => {
     const zs = g.pendingZoneOpen; g.pendingZoneOpen = null;
     bossModal('เปิดสาขาใหม่ให้ท่านแล้ว',
       `ขั้น "${LEVELS[g.level - 1].name}" เปิด${zs.map(z => z.name).join(' และ ')}ให้ท่านคุมได้แล้ว\n\n` +
-      'กดปุ่ม 🗺️ ย้ายโซน ใต้ฉากเมื่อไหร่ก็ได้', 'รับทราบ');
+      'ครั้งแรกเดินออกชายแดนไปเอง จากนั้นนั่งเรือลุงแจวที่ท่าเรือไปกลับได้', 'รับทราบ');
     return;
   }
   // คิวล้นจนระเบียบหมด — เตือนก่อนสามครั้ง พร้อมบอกวิธีแก้ให้ผู้เล่นใหม่

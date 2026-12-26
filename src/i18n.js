@@ -460,7 +460,6 @@ const TH = {
   'hud.build': 'ก่อสร้าง',
   'hud.info': 'ข้อมูล',
   'hud.log': 'บันทึก',
-  'hud.zone': 'ย้ายโซน',
   'hud.rank': 'ยศ',
 
   'trial.caseNo': 'สำนวน',
@@ -1017,7 +1016,6 @@ const EN = {
   'hud.build': 'Build',
   'hud.info': 'Info',
   'hud.log': 'Log',
-  'hud.zone': 'Change zone',
   'hud.rank': 'Rank',
 
   'trial.caseNo': 'Case',
