@@ -69,11 +69,12 @@ test('Q2 relatives: no relative name before meeting, name appears once the relat
 test('Q2 two-relative cards follow the Q1 combination table', () => {
   const g = createGame();
   g.talk.seen['met:boon@th'] = true; g.talk.seen['met:dam@th'] = true;
-  assert.match(text(g, 'crew:boon@th'), /เขามีตาและลูกพี่ลูกน้องอยู่แดนไกล$/);
+  // BN1 (owner 26 Dec): the three are children Guanyin saved who grew up together, not grandfather / cousin
+  assert.match(text(g, 'crew:boon@th'), /ยังมีอีกสองคนอยู่แดนไกล ที่เจ้าแม่ช่วยไว้พร้อมกับเขา และโตมาด้วยกันเหมือนพี่น้อง$/);
   g.talk.seen['met:boon@asia'] = true;
-  assert.match(text(g, 'crew:boon@th'), /เขามีตาอยู่บูรพา \(เมกุมิ\) และลูกพี่ลูกน้องอีกคนอยู่แดนไกล$/);
+  assert.match(text(g, 'crew:boon@th'), /เมกุมิแห่งบูรพาคือเด็กที่เจ้าแม่ช่วยไว้พร้อมกับเขา โตมาด้วยกันเหมือนพี่น้อง และยังมีอีกคนอยู่แดนไกล$/);
   g.talk.seen['met:boon@cyberhell'] = true;
-  assert.match(text(g, 'crew:boon@th'), /\(เมกุมิ\) และลูกพี่ลูกน้องอยู่นรกเครือข่าย \(บัฟเฟอร์\)$/);
+  assert.match(text(g, 'crew:boon@th'), /เมกุมิแห่งบูรพาและบัฟเฟอร์แห่งนรกเครือข่าย คือเด็กที่เจ้าแม่ช่วยไว้พร้อมกับเขา ทั้งสามโตมาด้วยกันเหมือนพี่น้อง$/);
   g.talk.seen['met:dam@west'] = true;
   assert.match(text(g, 'crew:dam@th'), /เขามีน้องชายอยู่แดนไกล และลูกพี่ลูกน้องชื่อนัวร์อยู่ปัจฉิม$/);
   g.talk.seen['met:dam@cyberhell'] = true;

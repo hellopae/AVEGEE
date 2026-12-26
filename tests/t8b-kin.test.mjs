@@ -12,7 +12,7 @@ test('position + data: case 8 and case 9, story cases of Zone 4 with English on 
     for (const f of ['en_name', 'en_who', 'en_face', 'en_line', 'en_reward', 'en_fail', 'en_secret']) assert.ok(c[f], `${k}.${f}`);
     for (const list of ['seen', 'hidden', 'merits']) for (const x of c[list]) assert.ok(x.en, `${k}.${list} has English`); for (const cl of c.claims) assert.ok(cl.en, `${k} claim has English`);
     assert.ok(c.hidden.some(h => /PHANTOM-404/.test(h.t)), `${k} ledger carries the code`); }
-  const a = NOTICES['z4-kin8-arrive'], b = NOTICES['z4-kin9-arrive']; assert.equal(a.en.title, 'Cypher\'s Elder Sister'); assert.equal(b.en.title, 'Buffer\'s Uncle'); assert.equal(a.title, 'พี่สาวของไซเฟอร์'); assert.equal(b.title, 'ลุงของบัฟเฟอร์');
+  const a = NOTICES['z4-kin8-arrive'], b = NOTICES['z4-kin9-arrive']; assert.equal(a.en.title, 'Cypher\'s Elder Sister'); assert.equal(b.en.title, 'The Man Buffer Calls Uncle');   /* BN1: not a blood uncle */ assert.equal(a.title, 'พี่สาวของไซเฟอร์'); assert.equal(b.title, 'ลุงของบัฟเฟอร์');
   for (const n of [a, b]) { assert.ok(n.text && n.button && n.en.text && n.en.button); assert.match(n.art, /soul-(singer|archivist)-cyber-profile/); }
 });
 test('the order: case 8 only after the Trojan-9 fight; then case 9; each leaves its journal line; HOME-67\'s clue after case 9; case 10 is the next thing (not a case)', () => {

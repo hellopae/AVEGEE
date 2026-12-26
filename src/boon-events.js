@@ -136,7 +136,7 @@ const niraCanCome = g => !g.niraRest && !(g.crew || []).some(c => c.k === 'nira'
 const CONDITION = Object.freeze({
   'boon-e1':g => inTeam(g, 'boon') && niraCanCome(g) && (g.zoneEvents?.th?.frontierBreach === 'cleared' || !!g.bossCleared?.th),
   'boon-e2':g => inTeam(g, 'boon') && niraCanCome(g) && seen(g, 'boon-e1') && (seen(g, 'z2-guanyin-thanks-ok') || seen(g, 'z2-guanyin-thanks-off')),
-  'boon-e3':g => inTeam(g, 'boon') && seen(g, 'boon-e1') && seen(g, 'boon-e2') && !!g.kinDone?.kin9
+  'boon-e3':g => inTeam(g, 'boon') && seen(g, 'boon-e1') && seen(g, 'boon-e2') && !!g.storyCaseDone?.kin9   // case 9 of Zone 4 is a story case (z4c-cases.js)
     && !!g.sideQuests?.kinBoonGrand?.done && !!g.sideQuests?.kinBoonCousin?.done && !zoneSeized(g, 'th') && !zoneSeized(g, 'asia'),
 });
 
