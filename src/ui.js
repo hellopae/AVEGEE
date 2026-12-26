@@ -132,7 +132,7 @@ import { SINS, STATIONS, CREW, BAL, POWERS, SCENE, SPOTS, QUEUE_LINE,
 import { weaponEffectLines, battleWeaponHudHtml, weaponIconSrc, weaponCooldownState, baseSwordIconSrc, baseSwordAttack, weaponSpriteSrc } from './weapons.js?v=i1b';
 import { showBagUseAnimation } from './bag-use-animation.js?v=large-items';
 import { BAG_SECTIONS, PROFILE_SECTIONS, carriedItems, weaponBonusComparison, bindMenuTabs, focusQuietly } from './menu-ui.js';
-import { AUDIO, saveAudio, unlock, sfx, powerSfx, isUltimatePower, playUltimate, ULTIMATE_BOOM_S, bgm, syncBgm, primeAudio, warmBgmFile, currentBgm, playYamaVoice, warmYamaVoice, playSkillVoice, warmSkillVoice, playCrewVoice, warmCrewVoice, dropWaitingVoice, crewVoiceGroup, foeVoiceGroup, crewMoveVoiceId, YAMA_CARD_VOICE, playFoeSfx, warmFoeSfx, foeSoundGroup } from './sfx.js';
+import { AUDIO, saveAudio, unlock, sfx, powerSfx, isUltimatePower, playUltimate, ULTIMATE_BOOM_S, bgm, syncBgm, primeAudio, warmBgmFile, currentBgm, playYamaVoice, warmYamaVoice, playSkillVoice, warmSkillVoice, playCrewVoice, warmCrewVoice, dropWaitingVoice, crewVoiceGroup, foeVoiceGroup, crewMoveVoiceId, YAMA_CARD_VOICE, playFoeSfx, warmFoeSfx, foeSoundGroup, songAudio, dropSong, holdBgm } from './sfx.js';
 import { warmBattleFx, playBattleSound, battleSoundLead } from './sfx.js';
 import { bgmFor, isZoneBgm, isStoryBgm, nextBattleBgm } from './bgm-pick.js';   // MUS1
 import { blowSound, weaponSound } from './battle-sound.js';
@@ -164,7 +164,8 @@ import { CERBERUS } from './z2b-cerberus.js';   // T6/6
 import { HARBOR_ZONES } from './boss-guides.js';
 import { regenMp } from './mp-regen.js';
 import { GATE, ART as GUAN_YU_ART, KEEPER_TALK } from './z2-gate.js';
-import { BOATMAN, BOATMAN_TEXT, ART as BOAT_ART, canListen, canSing, heardCount, ensureBoatman, boatLine, VERSE_OF_ZONE, HARBOUR_BELLS, BOAT_POEMS, boatPoem } from './boatman.js';
+import { BOAT_SONG, mountBoatSong, playVerse, recordVerse } from './boat-song.js';   // BS1
+import { BOATMAN, BOATMAN_TEXT, BOAT_SONG_TALK, ART as BOAT_ART, canListen, canSing, heardCount, ensureBoatman, boatLine, VERSE_OF_ZONE, HARBOUR_BELLS, BOAT_POEMS, boatPoem } from './boatman.js';
 import { lt } from './lamp-text.js';
 import * as LAMP from './lamp.js';   // T4: Magic Lamp
 import { mountGuidePages } from './guide-pages.js';   // FB3-MN1: the five handbook pages (boxes + pictures)
@@ -1350,7 +1351,7 @@ dlg.addEventListener('close', () => { setTimeout(() => { if (!dlg.open) g.onChan
 // กล่องทั่วไปถูกสร้างจากหลายจุด; วางปุ่มปิดทองไว้ขวาบนทุกครั้งที่วาดใหม่
 new MutationObserver(() => {
   if (!dlg.open || dlg.classList.contains('yama-verdict') || dlg.classList.contains('defeat-recovery') || dlg.classList.contains('pause-modal') ||
-      dlg.classList.contains('final-team-hint') || dlg.classList.contains('story-talk') ||
+      dlg.classList.contains('final-team-hint') || dlg.classList.contains('story-talk') || dlg.classList.contains('boat-song-stage') ||
       dlg.querySelector('.st-hud') || dlg.classList.contains('event-alert') || dlg.classList.contains('frontier-map-dialog') || dlg.querySelector(':scope > .modal-corner-close') ||
       dlg.querySelector('.settings-close,.trial-close,.bag-close,.personnel-close') ||
       (dlg.classList.contains('rpg') && dlg.querySelector('.combat-wheel'))) return;
@@ -4509,11 +4510,11 @@ function openTalkScene({ who, npc, cls = '', actor = '', sceneId = `talk:${cls}`
     dlg.removeEventListener('close', gone); box.destroy();
   };
   dlg.addEventListener('close', gone);
-  return ({ text, choices = [], extraHtml = '', name = who, next = null }) => {
+  return ({ text, choices = [], extraHtml = '', name = who, next = null, speaker = 'npc' }) => {
     onNext = next?.act || null;
     stage.speak(actorOf(name)?.id || actor || actorOf(who)?.id);
     box.show({
-      who:name, text, nextLabel:next?.label, speaker:'npc', hero:talkPortrait('yama', battleHeroStyle(), 'normal', { profile:talkProfile }), npc, extraHtml,
+      who:name, text, nextLabel:next?.label, speaker, hero:talkPortrait('yama', battleHeroStyle(), 'normal', { profile:talkProfile }), npc, extraHtml,
       actionsHtml:choices.map((c, i) => `<button type="button" data-talk-choice="${i}"${c.gold ? ' class="gold"' : ''}${c.disabled ? ' disabled' : ''} ${c.attr || ''}>${esc(c.label)}</button>`).join(''),
     });
     box.el.querySelector('.tk-next').hidden = !next;
@@ -7634,6 +7635,57 @@ function openDungeon() {
   },'dungeon-dialog');
   holdScene(sceneLoad);
 }
+// ---------- BS1: Lung Chaew sings (src/boat-song.js) ----------
+let harbourVerse = null;
+/** the verse or hum of the poem window goes quiet (skip, leaving the window, a change of line) */
+function stopVerse() { harbourVerse?.stop(); harbourVerse = null; }
+/** The verse (or the hum) of a harbour just recorded; the sung line lights up in the poem window. */
+function singVerse(zone, choices, root) {
+  stopVerse();
+  const rows = [...root.querySelectorAll('[data-poem-line]')], skip = root.querySelector('[data-verse-skip]');
+  const light = at => rows.forEach(row => row.classList.toggle('singing', Number(row.dataset.poemLine) === at));
+  const quiet = () => { light(-1); skip.hidden = true; };
+  let over = false;
+  const verse = playVerse({ zone, choices, onLine:light, onEnd:() => { over = true; quiet(); harbourVerse = null; } });
+  if (over) return;
+  harbourVerse = { stop() { verse.stop(); quiet(); } };
+  skip.hidden = !verse.sung;
+  skip.onclick = () => verse.skip();
+}
+/** The whole song. first = the one time the fourth verse completes the quest (Rae's lines before and after it); otherwise "hear it again". */
+function openBoatSong({ first }) {
+  stopVerse();
+  const zone = g.zone, lang = getLang() === 'en' ? 'en' : 'th';
+  const audio = songAudio(BOAT_SONG.url);   // fetched now, not when the game opens
+  let release = null;
+  const letGo = () => { release?.(); release = null; };
+  const talk = (lines, onLast, onDone) => {
+    const say = ferrymanScene('harbour-talk boat-song-talk');
+    onDlgClose(() => { letGo(); dropSong(audio); });
+    const show = i => {
+      const row = lines[i], hero = row.who === 'yama', last = i === lines.length - 1;
+      if (last) onLast?.();
+      say({ text:row[lang], name:hero ? (lang === 'en' ? 'Yama' : 'ยามา') : BOATMAN.name[lang], speaker:hero ? 'hero' : 'npc',
+        next:{ label:t('talk.next'), act:() => last ? onDone() : show(i + 1) } });
+    };
+    show(0);
+  };
+  const sing = () => {
+    letGo(); release = holdBgm({ now:true });
+    closeTalk(); dlg.replaceChildren(); openDlg('boat-song-stage');
+    const gen = dlgGen, keys = new AbortController();
+    const scene = mountBoatSong(dlg, { zone, lang, audio, skipLabel:t('harbour.skip'), alive:() => gen === dlgGen && dlg.open, held:() => pauseDlg.open, onEnd:() => {
+      keys.abort(); letGo();   // the music goes on from where it stopped
+      if (first) talk(BOAT_SONG_TALK.after, null, () => dlg.close());
+      else showHarbourMenu();
+    } });
+    dlg.addEventListener('cancel', e => { e.preventDefault(); scene.skip(); }, { signal:keys.signal });   // Esc = skip the song, not the window
+    onDlgClose(() => { keys.abort(); scene.stop(); letGo(); });
+  };
+  // the music stops while he says "listen", so the song starts on the next tap
+  if (first) talk(BOAT_SONG_TALK.before, () => { release ||= holdBgm(); }, sing);
+  else sing();
+}
 function openHarbour() {
   if (!g.atHarbour() || g.battle) return;
   if (!g.zoneTravel.ports[g.zone]) g.activatePort();
@@ -7643,11 +7695,15 @@ function openHarbour() {
   showHarbourMenu();
 }
 function showHarbourMenu(mode = 'bell') {
+  stopVerse();
   const destinations = harbourDestinations(g), open = g.harbourBellAvailable();
   const say = ferrymanScene('harbour-talk'), close = { label:t('room.close'), act:() => dlg.close() };
+  // BS1: once the song is his, it can be heard again here (also in saves that finished the quest before the song had a voice)
+  const again = ensureBoatman(g).quest === 'done' ? [{ label:t('harbour.replaySong'), attr:'data-harbour-replay', act:() => openBoatSong({ first:false }) }] : [];
   if (mode === 'sail' || !open) {
     say({ text:destinations.length ? t('harbour.sail') : t(seizedActive(g) ? 'harbour.locked' : 'harbour.noDestination'), choices:[
       ...destinations.map(k => ({ label:ZONES.find(z => z.k === k).name, gold:true, attr:`data-sail="${k}"`, act:() => sailTo(k) })),
+      ...(!open && mode !== 'sail' ? again : []),
       open ? { label:t('harbour.back'), attr:'data-harbour-back', act:() => showHarbourMenu() } : close,
     ] });
     return;
@@ -7655,6 +7711,7 @@ function showHarbourMenu(mode = 'bell') {
   say({ text:t('harbour.greeting'), choices:[
     { label:t('harbour.talk'), gold:true, attr:'data-harbour-talk', act:openBoatPoem },
     { label:t('harbour.sail'), attr:'data-harbour-sail', act:() => showHarbourMenu('sail') },
+    ...again,
     close,
   ] });
 }
@@ -7673,19 +7730,25 @@ function openBoatPoem() {
   };
   const say = ferrymanScene('harbour-talk boat-poem-talk');
   const box = say({ text:t('harbour.poemAsk'), extraHtml:`<div class="boat-poem-preview">
-      <div>${esc(scheme[0][lang])}</div>
-      ${selectLine(0, scheme[1])}
-      <div>${esc(scheme[2][lang])}</div>
-      ${selectLine(1, scheme[3])}
+      <div data-poem-line="0">${esc(scheme[0][lang])}</div>
+      <div data-poem-line="1">${selectLine(0, scheme[1])}</div>
+      <div data-poem-line="2">${esc(scheme[2][lang])}</div>
+      <div data-poem-line="3">${selectLine(1, scheme[3])}</div>
+      <button type="button" class="boat-verse-skip" data-verse-skip hidden>${esc(t('harbour.skip'))} ›</button>
     </div>
     <p role="status">${esc(t('harbour.progress', {n:count()}))}</p>`, choices:[
       { label:t('harbour.record'), gold:true, disabled:saved.includes(null), attr:'data-poem-record', act:() => {
-        if (!g.boatCompose(saved)) return;
+        const record = recordVerse(g, saved);
+        if (!record) return;
         sfx('item'); box.el.querySelector('[role=status]').textContent = t('harbour.saved', {n:count()});
+        if (record.finale) openBoatSong({ first:true });   // the fourth harbour: no hum, straight to the song
+        else singVerse(zone, [...saved], box.el);
       } },
       { label:t('harbour.back'), attr:'data-harbour-back', act:() => showHarbourMenu() },
     ] });
+  onDlgClose(stopVerse);
   box.el.querySelectorAll('[data-poem-slot]').forEach(slot => slot.onchange = () => {
+    stopVerse();
     saved[Number(slot.dataset.poemSlot)] = Number(slot.value);
     box.el.querySelector('[data-poem-record]').disabled = saved.includes(null);
   });

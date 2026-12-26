@@ -780,7 +780,7 @@ function armRetry() {
     document.removeEventListener('keydown', again, true);
     retryArmed = false;
     const t = curUrl && tracks.get(curUrl);
-    if (t && t.el.paused && AUDIO.on) t.el.play().catch(onPlayFail);
+    if (t && t.el.paused && AUDIO.on && !bgmHeld) t.el.play().catch(onPlayFail);
   };
   document.addEventListener('pointerdown', again, true);
   document.addEventListener('keydown', again, true);
@@ -828,20 +828,24 @@ function applyVolumes() {
   for (const t of tracks.values()) sum += t.lvl;
   const k = Math.max(1, sum);
   for (const t of tracks.values())
-    t.el.volume = bgmEnabled() ? clamp01(clamp01(AUDIO.bgm) * t.lvl / k) : 0;
+    t.el.volume = bgmEnabled() ? clamp01(clamp01(AUDIO.bgm) * t.lvl * duck / k) : 0;
 }
 
 let ticker = 0, lastT = 0;
 function step() {
   const now = clock(), dt = Math.max(0, now - lastT); lastT = now;
   let moving = false;
+  if (duck !== duckGoal) {
+    duck = duck < duckGoal ? Math.min(duckGoal, duck + dt / FADE_MS) : Math.max(duckGoal, duck - dt / FADE_MS);
+    if (duck !== duckGoal) moving = true;
+  }
   for (const [url, t] of tracks) {
     if (t.lvl < t.goal) t.lvl = Math.min(t.goal, t.lvl + dt / FADE_MS);
     else if (t.lvl > t.goal) t.lvl = Math.max(t.goal, t.lvl - dt / FADE_MS);
     if (t.lvl !== t.goal) moving = true;
     else if (t.goal === 0 && !t.el.paused) {         // จางหมดแล้ว → หยุดจริง (ไม่กินเครื่องเงียบ ๆ เบื้องหลัง)
       t.el.pause();
-      if (!KEEP_POSITION.test(url)) { try { t.el.currentTime = 0; } catch {} }
+      if (!KEEP_POSITION.test(url) && !bgmHeld) { try { t.el.currentTime = 0; } catch {} }   // BS1: a held song goes on from where it was
     }
   }
   applyVolumes();
@@ -869,6 +873,7 @@ function switchTo(url, failed) {
   const t = getTrack(url, failed);
   curUrl = url;
   for (const o of tracks.values()) if (o !== t) o.goal = 0;
+  if (bgmHeld) { t.goal = 0; ensureTicker(); return Promise.resolve(false); }   // BS1: only remembered; releasing the hold starts it
   t.goal = 1;
   releaseOldZones();
   ensureTicker();
@@ -900,28 +905,73 @@ export function stopBgm() {
   for (const t of tracks.values()) t.goal = 0;     // จางออกแล้วหยุดเอง (step)
   if (tracks.size) ensureTicker();
 }
-export function syncBgm() { applyVolumes(); }
+export function syncBgm() { applyVolumes(); for (const el of songs) el.volume = songVolume(); }
+
+// ---------- BS1: a sung piece over the game (the boat song, one verse of a harbour poem, the hum) ----------
+// The music is held (stopped, keeping its place) under the whole boat song, or turned down under a verse or the hum. The pieces use the player's music setting.
+let bgmHeld = 0, duck = 1, duckGoal = 1, ducks = 0;
+const songs = new Set();
+export const SONG_VER = 'bs1';
+const songVolume = () => bgmEnabled() ? clamp01(AUDIO.bgm) : 0;
+/** Stop the music until the returned function is called (once counts). `now` = no fade: a song is about to start in this very gesture. */
+export function holdBgm({ now = false } = {}) {
+  bgmHeld++;
+  for (const t of tracks.values()) {
+    t.goal = 0;
+    if (now) { t.lvl = 0; if (!t.el.paused) t.el.pause(); }
+  }
+  applyVolumes(); ensureTicker();
+  let released = false;
+  return () => {
+    if (released) return; released = true;
+    if (--bgmHeld || !curUrl) return;
+    switchTo(curUrl);
+  };
+}
+/** Turn the music down to `level` of the player's volume until the returned function is called. */
+export function duckBgm(level = 0.2) {
+  ducks++; duckGoal = level; ensureTicker();
+  let restored = false;
+  return () => { if (restored) return; restored = true; if (--ducks) return; duckGoal = 1; ensureTicker(); };
+}
+/** A new <audio> for one sung piece - loaded only when asked for. null = music is switched off (the words still run on their own clock). */
+export function songAudio(url) {
+  if (!bgmEnabled() || typeof Audio === 'undefined') return null;
+  const el = new Audio();
+  el.preload = 'auto'; el.volume = songVolume();
+  el.src = `${url}?v=${SONG_VER}`;
+  songs.add(el);
+  return el;
+}
+export function dropSong(el) {
+  if (!el) return;
+  songs.delete(el);
+  el.pause(); el.removeAttribute?.('src'); el.load?.();
+}
 
 // ---------- ออกจากเกม = เงียบ ----------
 // บนมือถือกับ iPad ปิดแท็บหรือสลับไปแอปอื่นแล้วเพลงยังเล่นต่อ (เจ้าของเจอ 8 ก.ย. 2569)
 // <audio> ไม่หยุดเองเวลาหน้าเว็บถูกพักไว้เบื้องหลัง — iOS ยิ่งเลี้ยงไว้เป็นเสียงพื้นหลังให้ด้วย
 // ต้องสั่ง pause() เองตอนหน้าเว็บซ่อน แล้วค่อยเล่นต่อตอนกลับมา (เฉพาะเพลงที่กำลังเล่นค้างไว้)
-let resumeOnReturn = false;
+let resumeOnReturn = false, songsOnReturn = [];
 function pauseAll() {
   for (const t of tracks.values()) if (!t.el.paused) t.el.pause();
+  for (const el of songs) if (!el.paused) el.pause();
 }
 if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     const t = curUrl && tracks.get(curUrl);
     resumeOnReturn = !!(t && !t.el.paused);
+    songsOnReturn = [...songs].filter(el => !el.paused);
     pauseAll();
     for (const o of tracks.values()) if (o.goal === 0) o.lvl = 0;   // เพลงที่กำลังจางออก ไม่ต้องกลับมา
     if (AC && AC.state === 'running') AC.suspend();      // เสียงเอฟเฟกต์ที่ค้างอยู่ก็หยุดตาม
   } else {
     if (AC && AC.state === 'suspended') AC.resume();
     const t = curUrl && tracks.get(curUrl);
-    if (resumeOnReturn && AUDIO.on && t) { t.el.play().catch(onPlayFail); ensureTicker(); }
-    resumeOnReturn = false;
+    if (resumeOnReturn && AUDIO.on && t && !bgmHeld) { t.el.play().catch(onPlayFail); ensureTicker(); }
+    for (const el of songsOnReturn) if (AUDIO.on && songs.has(el)) el.play().catch(() => {});
+    resumeOnReturn = false; songsOnReturn = [];
   }
 });
 

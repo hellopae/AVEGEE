@@ -12,7 +12,7 @@ const L = (th, en) => ({ th, en });
 export const BOAT_LINES = Object.freeze({
   first:L('ลุงแจว: "ขึ้นมาเถิด ข้าไม่ถามชื่อใคร ท่านก็ไม่ต้องถามชื่อข้า เรียกลุงแจวก็พอ น้ำสายนี้ไปได้ทุกท่า ท่านนั่งเฉย ๆ ข้าพาไปเอง"', 'Lung Chaew: "Climb aboard. I do not ask anyone\'s name, and you need not ask mine. Call me Uncle Chaew. This river reaches every harbor. Sit still and I will take you."'),
   board:[L('ลุงแจว: "ขึ้นเถิด น้ำสงบอยู่"', 'Lung Chaew: "Come aboard. The water is calm."'), L('ลุงแจว: "นั่งให้มั่น ข้าไม่แจวเร็ว แต่ไม่เคยพลาดท่า"', 'Lung Chaew: "Sit steady. I do not row fast, but I never miss a landing."'), L('ลุงแจว: "ท่านอยากไปท่าไหนก็บอก ข้ารู้ทางทุกสาย"', 'Lung Chaew: "Tell me which harbor. I know every channel."')],
-  mid:[L('ลุงแจว: "น้ำนี้ไม่ย้อนทิศ เหมือนวาระที่ผ่านไป"', 'Lung Chaew: "This water does not flow backward, like terms already served."'), L('ลุงแจว: "ข้าได้ยินเสียงเพลงมากับน้ำบางคืน ฟังไม่ชัด แต่ไม่ใช่เสียงใครที่ข้ารู้จัก"', 'Lung Chaew: "Some nights I hear a song on the water. I cannot make it out, but it is no one I know."'),
+  mid:[L('ลุงแจว: "น้ำนี้ไม่ย้อนทิศ เหมือนวาระที่ผ่านไป"', 'Lung Chaew: "This water does not flow backward, like terms already served."'), L('ลุงแจว: "ข้าได้ยินเสียงเพลงมากับน้ำบางคืน ฟังไม่ชัด แต่ใจข้าคุ้นนัก"', 'Lung Chaew: "Some nights I hear a song on the water. I cannot make it out, yet my heart knows it."'),
     L('ลุงแจว: "นิราเงียบจังนะ แม่นางอ่านน้ำอยู่หรือ"\nนิรา: "ดิฉันนับระลอกค่ะ"', 'Lung Chaew: "Miss Nira is quiet. Are you reading the water?"\nNira: "I am counting ripples."')],
   arrive:[L('ลุงแจว: "ถึงแล้ว ลงเถิด ข้ารออยู่ตรงนี้"', 'Lung Chaew: "We have arrived. Step off. I will be waiting here."'), L('ลุงแจว: "ขอบใจที่ไม่ถามอะไรข้า"', 'Lung Chaew: "Thank you for not asking me anything."'), L('ลุงแจว: "ท่านกลับมาเมื่อไหร่ ข้าก็อยู่ที่นี่"', 'Lung Chaew: "Whenever you come back, I will be here."')],
   done:L('ลุงแจว: "ข้าร้องเพลงทุกค่ำแล้ว ไม่ต้องมีใครฟังก็ได้"', 'Lung Chaew: "I sing every evening now. It does not matter if no one listens."'),
@@ -37,6 +37,22 @@ export const VERSES = Object.freeze({
   2:Object.freeze({ th:'ฝั่งเอ๋ยฝั่งไกล ใจไม่ไกลจากกัน\nมีคนนั่งรอท่า แม้ฟ้ามืดค่ำลง', en:'Oh shore, far shore, the heart is not far from you.\nSomeone sits waiting at the landing, though the sky turns dark.' }),
   3:Object.freeze({ th:'ถึงฝั่งเอ๋ยถึงฝั่ง จงวางพายอย่าหันหลัง\nขอบใจผู้ที่ฟังจนจบบทเพลง', en:'Oh landing, you have reached the landing. Lay down the oar and do not look back.\nThank you, whoever listened to the end of the song.' }),
 });
+/** BS1 (owner 26 Dec; text: Rae, fact-checked - do not reword): the talk before and after the sung song. First time only, never on "hear it again". */
+export const BOAT_SONG_TALK = Object.freeze({
+  before:Object.freeze([
+    { who:'boatman', ...L('กลอนจากสี่ท่า ข้าจำไว้ครบแล้ว ขอบใจท่านนัก', 'Four harbors, four verses. I have them all by heart now. Thank you.') },
+    { who:'boatman', ...L('ข้ามีเพลงเก่าอยู่บทหนึ่ง มีคนเคยร้องให้ข้าฟังทุกค่ำ แต่ข้าไม่เคยได้ฟังจนจบ', 'I have an old song. Someone used to sing it to me every evening, but I never heard it to the end.') },
+    { who:'boatman', ...L('คราวนี้มีกลอนของท่านเป็นเพื่อน ข้าจะลองร้องให้จบ ท่านฟังเถิด', 'This time I have your verses for company. I will try to sing it through. Listen.') },
+  ]),
+  after:Object.freeze([
+    { who:'boatman', ...L('...จบแล้ว ข้าฟังจนจบแล้ว ขอบใจนะ', '...It is finished. I have heard it to the end. Thank you.') },
+    { who:'boatman', ...L('ข้าไม่ถามชื่อท่าน แต่ข้าจะจำท่านไว้', 'I will not ask your name. But I will remember you.') },
+    { who:'yama', ...L('ผมก็จะจำเพลงนี้ไว้ครับ ลุงแจว', 'I will remember this song too, Uncle Chaew.') },
+  ]),
+});
+/** The journal line of the reward. The journal shows the stored string (Thai); `before` = the wording saves made before BS1 already hold. */
+export const OAR_NOTE = Object.freeze({ ...L('ไม้แจวเพลงเรือ · ไม้แจวเล็กจากลุงแจว มีรอยขีดสี่รอย รอยละหนึ่งกลอนจากท่าเรือทั้งสี่', 'The boat-song oar · A small oar from Lung Chaew with four notches, one for the verse from each harbor.'),
+  before:'ไม้แจวเพลงเรือ · ลุงแจวขีดรอยไว้สี่รอยสำหรับกลอนจากท่าเรือทั้งสี่โซน' });
 /** zone -> which verse its landing gives */
 export const VERSE_OF_ZONE = Object.freeze({ th:2, asia:3 });
 

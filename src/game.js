@@ -36,7 +36,7 @@ import { WUKONG_FLAME } from './z2b-wukong.js';   // T6/3
 import { HARBOR } from './z2b-harbor.js';   // T6/4
 import { RYUJIN, RYUJIN_STRIKE_LOG } from './z2b-ryujin.js';   // T6/5
 import { CERBERUS, GUARD_LINES } from './z2b-cerberus.js';   // T6/6-7
-import { BOATMAN, ensureBoatman, heardCount, canListen, canSing, boatLine, VERSE_OF_ZONE, BOATMAN_TEXT, BOAT_POEMS, HARBOUR_BELLS, boatPoem } from './boatman.js';   // T5'/7
+import { BOATMAN, ensureBoatman, heardCount, canListen, canSing, boatLine, VERSE_OF_ZONE, BOATMAN_TEXT, BOAT_POEMS, HARBOUR_BELLS, boatPoem, OAR_NOTE } from './boatman.js';   // T5'/7
 /** T5'/0: a lost side-quest fight also ends at the tea house (owner: "every kind of fight"). Set false to go back to "a lost quest fight costs nothing and stays on the map". */
 export const QUEST_FIGHT_LOSE_TO_TEA = true;
 /** T7: the lines of a zone event in the language of the game (data.js `lines` = Thai, `linesEn` = English when the script has it). */
@@ -5704,8 +5704,9 @@ const API = {
     if (complete && b.quest !== 'done') {
       b.quest = 'done';
       this.coin += BOATMAN.reward.coin;
-      const note = 'ไม้แจวเพลงเรือ · ลุงแจวขีดรอยไว้สี่รอยสำหรับกลอนจากท่าเรือทั้งสี่โซน';
-      if (!(this.journalNotes ||= []).includes(note)) this.journalNotes.push(note);
+      const notes = (this.journalNotes ||= []);
+      if (!notes.includes(OAR_NOTE.th) && !notes.includes(OAR_NOTE.before)) notes.push(OAR_NOTE.th);
+      this.queueNotice(BOATMAN.doneNotice);   // BS1: shown after the song scene (a notice waits for the window to close; it is saved, so closing the game mid-song keeps it)
       this.log(`🎶 แต่งกลอนครบสี่ท่า · ได้ ${BOATMAN.reward.coin} เบี้ยกรรมและไม้แจวเพลงเรือ`, 'good');
     } else if (first) {
       this.log('🎶 ลุงแจวจำกลอนบทนี้ไว้ร้องระหว่างพายเรือ', 'good');
