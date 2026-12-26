@@ -613,7 +613,9 @@ def bake_rooms():
             fades = {}
             for name, kind in scene["fades"].items():
                 path = scene["cuts"][name]
-                layer = dict(src=path, depth=layers[path], x=0, y=0, w=width, h=height)
+                # A tall foreground rail can cover the entire actor even between posts.
+                z = (output[key]["frontDepth"] or height) if name == "front" else layers[path]
+                layer = dict(src=path, depth=z, x=0, y=0, w=width, h=height)
                 thresholds = (128, 108) if kind == "tree" else (179, 159)
                 rows = cover_rows([{"layers": [layer]}], walk, (10, 51, 2), None, thresholds)
                 spans = {y: pair for y, pair in enumerate(rows) if any(pair)}

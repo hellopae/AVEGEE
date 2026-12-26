@@ -94,11 +94,14 @@ for(const [key,scene] of Object.entries(asiaRooms)){
     }
     for(const zone of ['th','west','cyberhell']){
       assert.equal(roomBlockout(zone,key,room.image,'?blockout=1'),null);
-      if(key==='canteen'&&zone==='west'){
+      if(key==='canteen'&&(zone==='west'||zone==='cyberhell')){
         const original=roomBackground(zone,key);
         assert.equal(original,'img/food-art/interior.webp');
-        const other=roomBlockout(zone,key,original,'?blockout=1');
-        assert.equal(other.zone,'west');
+        assert.equal(roomBlockout(zone,key,original,'?blockout=1'),null);
+        const preview=roomBackground(zone,key,'?blockout=1');
+        assert.equal(preview,`img/food-art/interior-${zone}-v1.webp`);
+        const other=roomBlockout(zone,key,preview,'?blockout=1');
+        assert.equal(other.zone,zone);
         assert.equal(other.key,key);
         assert.notDeepEqual(other.rows,plan.rows);
         for(const query of ['','?blockout=0','?light=1'])

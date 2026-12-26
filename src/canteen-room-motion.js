@@ -65,14 +65,21 @@ export function asiaServerPoint(distance,lane){
   return [x+(.87+lane*.04-x)*t,.55+.44*t];
 }
 
+// The second pickup clears the projecting stone plinth on the new terraces.
+export function westServerPoint(distance,lane){
+  const [x,y]=asiaServerPoint(distance,lane);
+  return [x,y+lane*.015*(.99-y)/.44];
+}
+
 // The last tread extends below the picture. Join it to the surveyed floor
 // before asking for a route, even when a job changes halfway up the stairs.
 export function asiaCanteenMotion(plan){
   const active=new Map();
   const pixels=([u,v])=>[u*832,v*468];
-  const doors=[0,1].map(i=>asiaServerPoint(110,i));
+  const servicePoint=plan.zone==='west'||plan.zone==='cyberhell'?westServerPoint:asiaServerPoint;
+  const doors=[0,1].map(i=>servicePoint(110,i));
   const outside=doors.map(([x])=>[x+.05,1.14]);
-  const pickups=[0,1].map(i=>asiaServerPoint(24,i));
+  const pickups=[0,1].map(i=>servicePoint(24,i));
   const diners=[[.43,.476],[.473,.504],[.516,.532]];
   let first=true;
   return (g,workers,dt)=>{
@@ -118,7 +125,7 @@ export function asiaCanteenMotion(plan){
         // decides when to debit a meal, or when the recipient gets it.
         const radius=fetching||actor.eatOrder?ENTRY_DISTANCE:110;
         if(!(distance<radius||fetching&&current))continue;
-        const entry=asiaServerPoint(distance,lane);
+        const entry=servicePoint(distance,lane);
         if(actor.eatOrder||actor.mealSeq?.from===null||actor.mealMotion?.role==='eat'){
           const seat=diners[eaters++%diners.length];
           move(actor,seat,lane,-1,actor.eatOrder?entry:seat);

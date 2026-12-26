@@ -190,6 +190,7 @@ const OVERRIDES = Object.freeze({
       [298,422],[199,413],[104,402],[48,390]].map(([x,y])=>[x/900,y/482])],
   },
   'interior-th': CANTEEN_TH, 'interior': CANTEEN_OTHER, 'interior-asia-v1': CANTEEN_OTHER,
+  'interior-west-v1': CANTEEN_OTHER, 'interior-cyberhell-v1': CANTEEN_OTHER,
   // Zone 3's tea house is a closed log hall with a fireplace: only the window at the top-left looks outside, the floor is indoors - no snow on it
   'tea-west-recovery': Object.freeze({ floor:null, outside:[[[0, 0], [.18, 0], [.10, .15], [0, .21]]], lava:[], leaves:[] }),
 });

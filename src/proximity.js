@@ -1,3 +1,4 @@
+import { canteenPreview } from './zone-rooms.js';
 import { waitingEvents } from './npc-stand.js';
 import { isTownZone } from './zone-skin.js';
 import { westRescuePending, WEST_RESCUE } from './west-events.js';
@@ -28,7 +29,8 @@ export const ROOM_EXITS = {
   ngiw:  { th:   { x:.50, y:.916, reach:.08 }, asia: { x:.50, y:.94 } },
   lokan: { asia: { x:.50, y:.916, reach:.08 } },
 };
-export function roomExit(key, zone, room) {
+export function roomExit(key, zone, room, search) {
+  if (key === 'canteen' && canteenPreview(zone,search)) return room.exit || ROOM_EXITS.canteen.asia;
   return room.exit || ROOM_EXITS[key]?.[zone] || { x: room.me[0], y: room.me[1] };
 }
 export function nearRoomExit([x, y], exit) {
