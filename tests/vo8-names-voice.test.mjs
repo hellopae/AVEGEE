@@ -35,7 +35,7 @@ function card(k, { actor, lang = 'th', ultimate = null, imageOverride = null } =
   const zone = actor?.homeZone, kind = actor?.k;
   const deps = { g:{ roster:{}, battle:null, zone:'th' }, dlg:{ open:true, querySelector:() => null, appendChild() {} },
     crewCutsceneSrc:() => ({ src:'x.webp', kind, zone, moveName:'move', actorName:'a' }), actionCutsceneSrc:() => 'x.webp', actionCutsceneLabel:() => 'move',
-    powerName:() => 'move', CREW_POWER:{}, CREW:[], esc:String, getLang:() => lang, revisedImageUrl:String, ACTION_CUTSCENE_PRESENTATION:{}, ACTION_CUT_MS:1300,
+    powerName:() => 'move', CREW_POWER:{}, CREW:[], tx:s=>s,txName:s=>s,esc:String, getLang:() => lang, revisedImageUrl:String, ACTION_CUTSCENE_PRESENTATION:{}, ACTION_CUT_MS:1300,
     BOSS_ULTIMATE_VOICE:{}, ESCORT_MOVE_VOICE:'yomathat', YAMA_CARD_VOICE:S.YAMA_CARD_VOICE, crewMoveVoiceId:S.crewMoveVoiceId,
     playSkillVoice:id => calls.push(`skill:${id}`), playYamaVoice:event => calls.push(`yama:${event}`), playUltimate() {}, camera:{ cue() {}, motion:true }, fitCutsceneImage() {}, actionCutsceneTheme:() => '', mountActionCutsceneFx:() => () => {}, warmSpriteBox:() => null,
     battleCutscenes:{ image:() => ({ src:'x' }), warm:async () => {} }, foeCutsceneNeedsMirror:() => false, LAMP:{}, setTimeout() {}, performance, castCueHoldUntil:0,
@@ -75,7 +75,7 @@ test('VO8: the names on screen are the words that are spoken', ctx => {
     assert.equal(COMBAT_SKILLS.gatekeeperStand.name, ['พลังของผู้พิทักษ์', 'Guardian Power'][i]);
     assert.equal(COMBAT_SKILLS.eyeAwaitingPermission.name, ['เนตรซาโตริ', "Satori's Eye"][i]);
     assert.equal(t('battle.move.cooldownClock'), ['นาฬิกาวิเศษ', 'Magic Clock'][i]);
-    for (const [kind, names] of Object.entries({ taan:['กระบองทัณฑ์', 'Penal Club'], plerng:['เพลิงพิพากษา', 'Judgement Flame'], dam:['คมดาบ', 'Keen Blade'],
+    for (const [kind, names] of Object.entries({ taan:['กระบองทัณฑ์', 'Penal Club'], plerng:['เพลิงพิพากษา', 'Judgment Flame'], dam:['คมดาบ', 'Keen Blade'],
       kan:['พลังสะกดจิต', 'Hypnosis'], boon:['พลังฟื้นฟู', 'Restoration'], nira:['แสงฟื้นบารมี', 'Light of Authority'] }))
       if (lang === 'en') assert.equal(t(`power.${kind}.name`), names[i]);
   }

@@ -47,7 +47,7 @@ const pickFrom = ui.indexOf("        const arenaMove = b.skillNotice?.phase === 
 function nameOnCard(ultimate) {
   const made = [];
   const context = vm.createContext({ g:{ zone:'west', battle:null }, dlg:{ open:true, querySelector:() => null, appendChild:n => made.push(n) }, ultimate,
-    battleCutscenes:{ image:() => ({}), warm:async () => {} }, ACTION_CUTSCENE_PRESENTATION:{}, esc:String, revisedImageUrl:s => s, getLang:() => 'th', foeCutsceneNeedsMirror:() => false,
+    battleCutscenes:{ image:() => ({}), warm:async () => {} }, ACTION_CUTSCENE_PRESENTATION:{}, tx:s=>s,txName:s=>s,esc:String, revisedImageUrl:s => s, getLang:() => 'th', foeCutsceneNeedsMirror:() => false,
     BOSS_ULTIMATE_VOICE:{}, YAMA_CARD_VOICE:[], playSkillVoice() {}, playYamaVoice() {}, fitCutsceneImage() {}, ACTION_CUT_MS:1, setTimeout:() => 0, powerName:() => '', CREW_POWER:{}, actionCutsceneLabel:k => k,
     document:{ createElement:() => ({ dataset:{}, classList:{ add() {} }, prepend() {}, insertAdjacentHTML() {}, remove() {} }) } });
   vm.runInContext(`let castCueHoldUntil=0;\n${card}\nplayActionCutscene('boss', ultimate);`, context);

@@ -119,7 +119,7 @@ test('FB2-4: every ambient crew line uses one bubble size (.74, Nira\'s size), c
   const src = read('src/scene.js');
   assert.match(src, /const BUBBLE_SCALE = \.74;/);
   assert.ok(!/c\.k === 'nira' \? \.74 : 1/.test(src), 'no per-character size any more');
-  assert.match(src, /bubble\(ctx, `\$\{c\.name\}: \$\{c\.say\}`, c\.x, c\.y - CREW_H \* characterScale\(c\.k\) - 18, BUBBLE_SCALE, placedBubbles\)/);
+  assert.match(src, /bubble\(ctx, `\$\{txName\(c\.name\)\}: \$\{tx\(c\.say\)\}`, c\.x, c\.y - CREW_H \* characterScale\(c\.k\) - 18, BUBBLE_SCALE, placedBubbles\)/);
   // run the function: two bubbles at the same head, one at the far left edge
   const helpers = src.slice(src.indexOf('function bubble('), src.indexOf('function mapName('));
   const { runInNewContext } = await import('node:vm');

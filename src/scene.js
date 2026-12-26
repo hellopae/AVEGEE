@@ -63,6 +63,7 @@ import { waitingEvents } from './npc-stand.js';
 import { drawFigure } from './talk-stage-view.js';
 import { figureFor } from './talk-stage.js';
 import { townStage, drawStagePeople, drawDeparture } from './talk-stage-town.js';   // FB9-T4: the people of a talk scene stand on the dais
+import { tx, txName } from './story-en.js';
 
 export const UI_SCALE_MAP = 1.2;
 // FB3-MP7 (owner map10): the "press here to build" box is about 40 % smaller (name 9, price line 7, box 26 high - was 15 / 11 / 44); hitBuildPrompt uses the same numbers
@@ -1129,7 +1130,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
   const talking = isTalkBoxOpen();
   for (const c of (rescue ? [] : g.crew)) {
     if (talking) { if (c.say) { c.say = null; c.sayUntil = 0; } continue; }
-    if (c.x != null && c.say && now0 < c.sayUntil) bubble(ctx, `${c.name}: ${c.say}`, c.x, c.y - CREW_H * characterScale(c.k) - 18, BUBBLE_SCALE, placedBubbles);
+    if (c.x != null && c.say && now0 < c.sayUntil) bubble(ctx, `${txName(c.name)}: ${tx(c.say)}`, c.x, c.y - CREW_H * characterScale(c.k) - 18, BUBBLE_SCALE, placedBubbles);
   }
 
 
@@ -1423,6 +1424,7 @@ function mapName(ctx, text, x, y, color) {
 }
 
 function label(ctx, text, x, y, size, color = '#fff', outline = 6) {
+  text = txName(text);   // EN1-D: names under feet and on the map, display only
   ctx.font = `600 ${size * UI_SCALE_MAP}px "IBM Plex Sans Thai","Apple Color Emoji",sans-serif`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const tw=ctx.measureText(text).width+outline*2+4,th=size*UI_SCALE_MAP*1.8+outline*2;

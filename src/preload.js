@@ -22,7 +22,7 @@ const CATALOG_VERSION = '20261008-zone3-hypnosis-ui-mirror-charge-20261009-f2-me
 if (typeof window !== 'undefined') useImageCacheVersion(CATALOG_VERSION);
 let catalogPromise, active = null;
 const LABELS = { th:'สุวรรณภูมิ', asia:'บูรพา', west:'ปัจฉิม', cyberhell:'นรกเครือข่าย' };
-const LABELS_EN = { th:'Suvarnabhumi', asia:'the Eastern Branch', west:'the Western Branch', cyberhell:'CyberHell' };
+const LABELS_EN = { th:'Suvarnabhumi', asia:'the Eastern Branch', west:'the Western Branch', cyberhell:'Cyberhell' };
 
 // ข้อความหน้าโหลด — หมุนทุก ~2.5 วินาที (ชุดเดิมของ bdfa57b + ข้อความเรือข้ามฟากปัจจุบัน) · TH + EN
 // อังกฤษเป็นร่างของ Dale รอ Rae ตรวจสำนวน

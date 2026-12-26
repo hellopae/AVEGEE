@@ -1,6 +1,7 @@
 // Shared illustrated command wheel. Source artwork keeps its original 900 × 1100 canvas.
 import { effectiveAllyStats } from './progression.js';
 import { t, getLang } from './i18n.js';   // ข้อ C1/E.3/F.2 ชุด 15 — ป้ายวงคำสั่งแปล TH/ENG ได้ทันที
+import { txName } from './story-en.js';
 const esc = text => String(text ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const slices = [[-125,-73],[-73,-21],[-21,57],[57,120]];
 function sector(from, to) {
@@ -58,7 +59,7 @@ export function commandWheel({battle=false, ready=true, busy=false, groups=[], s
       return getLang() === 'en' ? parts[1] || parts[0] : parts[0];
     };
     return `<section class="command-wheel combat-wheel actor-wheel battle-command-dock ${busy?'busy':''}" aria-label="${esc(t('menu.commands'))} ${esc(actorName)}">
-      <div class="battle-command-heading"><img src="${esc(portrait)}" alt=""><div><small>${esc(t('menu.commands'))}</small><b>${esc(actorName)}</b></div></div>
+      <div class="battle-command-heading"><img src="${esc(portrait)}" alt=""><div><small>${esc(t('menu.commands'))}</small><b>${esc(txName(actorName))}</b></div></div>
       <div class="battle-command-tabs">${segments.map(g => `<button class="actor-segment" data-command="${esc(g.id)}" aria-expanded="false" aria-label="${esc(label(g.label))}" ${busy||g.disabled?'disabled':''}>${esc(label(g.label))}</button>`).join('')}</div>
       ${segments.map(g => `<div class="command-options" data-options="${esc(g.id)}" inert aria-label="${esc(label(g.label))}">${g.choices || ''}</div>`).join('')}
       ${selected}

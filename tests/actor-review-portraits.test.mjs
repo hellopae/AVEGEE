@@ -12,7 +12,7 @@ for(const homeZone of ['th','asia','west','cyberhell'])test(`${homeZone}: Guard 
  bindZone(()=>homeZone==='cyberhell'?'th':'cyberhell');
  const actor={id:`${homeZone}:guard`,k:'guard',homeZone};
  const unit={id:actor.id,k:'guard',side:'ally',name:'ยักษ์ทวารบาล'};
- const context={g:{zone:'cyberhell',battleActors:()=>[actor],battleTimeline:()=>[unit,unit]},artUrl,esc:String,bossProfileOverride:()=>null,storyFoeArt:()=>null};
+ const context={g:{zone:'cyberhell',battleActors:()=>[actor],battleTimeline:()=>[unit,unit]},artUrl,tx:s=>s,txName:s=>s,esc:String,bossProfileOverride:()=>null,storyFoeArt:()=>null};
  vm.createContext(context);vm.runInContext(source,context);
  const html=context.battleTurnOrderHtml({turnQueue:{round:1}}),urls=[...html.matchAll(/<img src="([^"]+)"/g)].map(m=>m[1]);
  assert.equal(urls.length,2);for(const url of urls){assert.ok(existsSync(url),url);assert.notEqual(url,'null');if(homeZone!=='th')assert.ok(url.toLowerCase().includes(homeZone)||homeZone==='cyberhell'&&/watson03/.test(url));}

@@ -16,7 +16,7 @@ const css = readFileSync(new URL('../src/command-wheel.css', import.meta.url), '
 const renderSource = ui.slice(ui.indexOf('    const destinationChoices ='), ui.indexOf('    const crewNow ='));
 const renderChoices = (g,s) => vm.runInNewContext(`${renderSource}\n({destinationChoices,crewChoices,forceChoices});`, {
   g,s,dests:g.trialDestinations(),answer:g.trialAnswer(s),available:g.freeCrew(),pick:{},heaven:false,
-  keeper:null,traitForKeeper,keeperCurrentJob,keeperBlockLabel,keeperSuitText,SINS,t,esc:String,blockText:b=>b?.key || '',stBg:()=>'',orbImg:()=>'',artUrl:()=>'',INTENSITY,punishmentLevel,punishmentTimeLabel,
+  keeper:null,traitForKeeper,keeperCurrentJob,keeperBlockLabel,keeperSuitText,SINS,t,tx:s=>s,txName:s=>s,esc:String,blockText:b=>b?.key || '',stBg:()=>'',orbImg:()=>'',artUrl:()=>'',INTENSITY,punishmentLevel,punishmentTimeLabel,
 });
 function courtSoul(g, sin = 'kong') {
   const s = g.queue[0];

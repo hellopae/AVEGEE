@@ -176,7 +176,7 @@ test('30A: only the requested action sources opt out of mirroring (B1-BT3b added
     const image = {};
     const cut = {className:'',prepend() {},classList:{add(cls) {cut.className += ` ${cls}`;}},querySelector:() => ({}),remove() {}};
     const dlg = {open:true,querySelector:() => null,appendChild(node) {assert.equal(node, cut);}};
-    renderer('playActionCutscene', {dlg, battleCutscenes:{image:()=>image,warm:async()=>{}}, document:{createElement:() => cut}, esc, revisedImageUrl, ACTION_CUTSCENE_PRESENTATION,
+    renderer('playActionCutscene', {tx:s=>s, txName:s=>s, dlg, battleCutscenes:{image:()=>image,warm:async()=>{}}, document:{createElement:() => cut}, esc, revisedImageUrl, ACTION_CUTSCENE_PRESENTATION,
       g:{roster:{guard:{name:'ยักษ์ทวารบาล'}}},CREW:{},CREW_POWER,camera:{enabled:true},matchMedia:() => ({matches:false}),
       actionCutsceneTheme:() => 'club',actionCutsceneLabel:() => 'กระบองพิทักษ์',mountActionCutsceneFx:() => () => {},
       crewCutsceneSrc:() => ({src}), actionCutsceneSrc:() => null, crewMoveVoiceId:() => null, YAMA_CARD_VOICE:[], playSkillVoice() {}, getLang:() => 'th', fitCutsceneImage() {},setTimeout() {},ACTION_CUT_MS:1300})('crew:guard');

@@ -49,6 +49,7 @@ import { makeRoomTreeWind, roomWindAt } from './room-tree-wind.js';
 import { gpuLossEpoch } from './gpu-budget.js';
 import { makeRoomFx } from './room-fx.js';   // FB3-T10: the weather of the outside map, in the open parts of the room
 import { frontTreeArt } from './front-tree-colour.js';   // FB3-T9: the colour of the front tree follows the building's place on the map
+import { txName } from './story-en.js';
 
 const HERO_H = 0.13 * characterScale('yama');      // ความสูงตัวละครเทียบกับด้านสั้นของกรอบภาพ
 const CREW_H = 0.13;
@@ -1124,7 +1125,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
             ctx.font='bold '+Math.round(U*.023)+'px sans-serif';
             ctx.textAlign='center';
             ctx.textBaseline='middle';
-            const name=sl.soul.name || sl.soul.who;
+            const name=txName(sl.soul.name || sl.soul.who);
             const w=Math.min(U*.183,ctx.measureText(name).width+U*.023);
             ctx.fillStyle='#170d18ef';
             ctx.strokeStyle=pot?'#e6b365':'#b4ecff';
@@ -1876,6 +1877,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
 }
 
 function label(ctx, text, x, y, size, color) {
+  text = txName(text);
   ctx.font = `600 ${Math.round(Math.max(10, size))}px "IBM Plex Sans Thai", system-ui, sans-serif`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.8)';
@@ -1885,6 +1887,7 @@ function label(ctx, text, x, y, size, color) {
 
 /** F2 ข้อ 3 — ชื่อวิญญาณใต้ตัว: เล็ก เรียบ ไม่เกะกะ (เดิมใช้ label() ขนาด U*0.025 ตัวใหญ่จนบังฉาก) */
 function soulLabel(ctx, text, x, y, U) {
+  text = txName(text);
   const size = Math.max(10, U * 0.0155);
   ctx.font = `500 ${Math.round(size)}px "IBM Plex Sans Thai", system-ui, sans-serif`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -1894,6 +1897,7 @@ function soulLabel(ctx, text, x, y, U) {
 }
 
 function tag(ctx, x, y, text, color, U = 400) {
+  text = txName(text);
   const size = Math.max(11, U * 0.027);
   ctx.font = `600 ${Math.round(size)}px "IBM Plex Sans Thai", system-ui, sans-serif`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -1906,7 +1910,7 @@ function tag(ctx, x, y, text, color, U = 400) {
 function soulNameplate(ctx, name, x, y, U, maxWidth) {
   const size = Math.max(10, U * 0.018), pad = size * 0.55;
   ctx.font = `600 ${size}px "IBM Plex Sans Thai", system-ui, sans-serif`;
-  const text = fitSoulName(name, Math.max(0, maxWidth - pad * 2), s => ctx.measureText(s).width);
+  const text = fitSoulName(txName(name), Math.max(0, maxWidth - pad * 2), s => ctx.measureText(s).width);
   const width = Math.min(maxWidth, ctx.measureText(text).width + pad * 2), height = size * 1.65;
   const top = y + U * 0.012;
   ctx.fillStyle = 'rgba(16,8,12,.92)';

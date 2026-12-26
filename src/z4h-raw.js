@@ -31,7 +31,7 @@ export const RAW_Z4H_SCENES = Object.assign({}, ({
   + 'WATSON-03: "กระผมบันทึกว่าท่านเป็นรายการที่ยังไม่ถูกปิด และกระผมไม่ยอมให้ปิดรายการนั้นครับ"',
     en:
     'Narration: Three waves of demons have fallen, but many of Archon-Zero\'s servants still stand. Footsteps behind reveal the reapers and gate guards of all four zones, newly freed, charging in to fight in Yama\'s place.\n'
-  + 'Pleng: "Yama, sir, we will fight in your place!"\n'
+  + 'Plerng: "Yama, sir, we will fight in your place!"\n'
   + 'Guan Yu: "I hold my oath that you shall not be erased by a single hand. I stand beside you."\n'
   + 'Van Helsing: "I have learned that one who stands alone usually loses. This time I stand beside you."\n'
   + 'WATSON-03: "I record that you are an item not yet closed, and I will not allow it to be closed."' } },
@@ -141,7 +141,7 @@ export const RAW_Z4H_APPROACH = {
 export const RAW_Z4H_REINFORCEMENT_LABELS = {
  "th": {
   "th": "เพลิงและกุมภัณฑ์",
-  "en": "Pleng and Kumphan"
+  "en": "Plerng and Kumphan"
  },
  "asia": {
   "th": "ดำ (คุโร) และกวนอู",

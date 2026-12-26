@@ -2,6 +2,7 @@ import {stoneYard,stonePanel} from './stone-yard.js';
 import * as mirror from './training/mirror.js';
 import * as breath from './training/breath.js';
 import {runPanel} from './training/panel-host.js';
+import { tx } from '../story-en.js';
 
 const BEAT=1.25, FIRST=1.5, WINDOW=.22, BEATS=10;
 export function createExercise(kind){
@@ -74,7 +75,7 @@ function exercisePanel(host,engine,ctx){
   const canvas=document.createElement('canvas'), status=document.createElement('p'), button=document.createElement('button');
   const cue=document.createElement('p'); cue.className='mg-cue';   // FB12-MG2: words in the page, not painted on the canvas
   canvas.width=1040;canvas.height=390;canvas.style.cssText='width:100%;max-width:520px;max-height:36vh;object-fit:contain;align-self:center';
-  button.type='button';button.className='gold training-action';button.textContent='กระโดด / Jump';
+  button.type='button';button.className='gold training-action';button.textContent=tx('กระโดด / Jump');
   host.replaceChildren(cue,canvas,status,button);button.focus();
   ctx.listen(button,'click',()=>ctx.input('tap'));
   ctx.listen(host.parentElement,'keydown',e=>{
@@ -150,9 +151,9 @@ function exercisePanel(host,engine,ctx){
     actor('hero',260+stumbleX,foot-rise,heroHeight,frame);
     if(caught || Math.sin(angle)>=0) rope();
       const near=Math.abs(Math.atan2(Math.sin(angle),Math.cos(angle)))<=WINDOW*2*Math.PI/BEAT && v.time>=FIRST-WINDOW;
-      const words=stumbling?'เชือกเกี่ยวเท้า! / TRIPPED':near?'กระโดด! / JUMP!':'เตรียม / READY', mood=stumbling?'tripped':near?'jump':'ready';
+      const words=tx(stumbling?'เชือกเกี่ยวเท้า! / TRIPPED':near?'กระโดด! / JUMP!':'เตรียม / READY'), mood=stumbling?'tripped':near?'jump':'ready';
       if(cue.textContent!==words){cue.textContent=words;cue.dataset.cue=mood;}
-      status.textContent='โดดพร้อมกัน / In sync '+Math.min(v.hits,7)+'/7';   // FB12B-X2: 7 passes; beats landed after that do not count past the target
+      status.textContent=tx('โดดพร้อมกัน / In sync '+Math.min(v.hits,7)+'/7');   // FB12B-X2: 7 passes; beats landed after that do not count past the target
     status.textContent+=' · '+Math.ceil(v.seconds-v.time)+' s';button.disabled=paused;
   }};
 }

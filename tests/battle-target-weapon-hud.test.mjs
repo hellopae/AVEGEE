@@ -41,7 +41,7 @@ test('UI-JW renders the sword details beside Yama inside his team card, outside 
  vm.runInNewContext(ui.slice(start,end),{
   stage:{insertAdjacentHTML:(_,value)=>{html=value;}},b:{},view:{youHp:80,youMax:100,foes:[]},
   g:{weapons:{equipped:'fang'},mpMax:20,abilities:{},teamJudgmentRemaining:()=>0},mp:10,team:[],HERO_NAME:'Yama',COMBAT_SKILLS,
-  battleTurnOrderHtml:()=>'',battleWeaponHudHtml,esc:String,t:String,artUrl:()=>'',meter:()=>'',
+  battleTurnOrderHtml:()=>'',battleWeaponHudHtml,tx:s=>s,txName:s=>s,esc:String,t:String,artUrl:()=>'',meter:()=>'',
  });
  const stack=[];let parent=null,yamaParent=null;
  for(const token of html.matchAll(/<(\/?)([a-z][\w-]*)([^>]*)>/gi)){

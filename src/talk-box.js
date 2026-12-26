@@ -2,6 +2,7 @@
 // เลย์เอาต์ตามภาพจำลองที่คุณเป้อนุมัติ (Output/Review/talk-portrait/mock-*-v2.jpg): ยามาซ้าย · คู่สนทนาขวา · กล่องข้อความล่างกลาง
 // ไฟล์นี้: (1) ตรรกะล้วนของ "เซสชันคุย" ที่เทสต์ได้ไม่ต้องมีเบราว์เซอร์ (2) ตัวสร้าง DOM ของกล่อง — ui.js เป็นคนถือสถานะเกม
 import { revisedImageUrl } from './asset-preload.js';
+import { tx, txName } from './story-en.js';
 
 /** TK3b: รูปครึ่งตัวต้องกลับด้านไหม — hero (ซ้าย) ต้องหัน 'R' · npc (ขวา) ต้องหัน 'L' · ไม่รู้ทิศ/รูปโปรไฟล์ = ไม่กลับ */
 export const FACE_WANTED = Object.freeze({ hero: 'R', npc: 'L' });
@@ -138,7 +139,7 @@ export function createTalkBox({ doc = globalThis.document, host = doc?.body, onT
       if (destroyed) return api;
       root.dataset.speaker = view.speaker === 'hero' || view.speaker === 'none' ? view.speaker : 'npc';     // 'none' = narration: both dim
       setFig('hero', view.hero); setFig('npc', view.npc);
-      const who = speakerName(view.who);
+      const who = txName(speakerName(view.who)), words = tx(view.text);   // EN1-D: display only
       nameEl.textContent = who;
       q('.tk-name').hidden = !who;
       fitName(q('.tk-name'));
@@ -149,9 +150,9 @@ export function createTalkBox({ doc = globalThis.document, host = doc?.body, onT
       extra.innerHTML = view.extraHtml || '';
       extra.hidden = !view.extraHtml;
       root.classList.remove('done');
-      line.setAttribute('aria-label', view.text);
+      line.setAttribute('aria-label', words);
       typer?.destroy();
-      typer = createTypewriter(q('.tk-shown'), q('.tk-rest'), { reduced: prefersReduced(), onDone: () => root.classList.add('done') }).start(view.text);
+      typer = createTypewriter(q('.tk-shown'), q('.tk-rest'), { reduced: prefersReduced(), onDone: () => root.classList.add('done') }).start(words);
       return api;
     },
     /** แสดงข้อความครบ (ถ้ากำลังพิมพ์) */

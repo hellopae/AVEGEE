@@ -125,7 +125,7 @@ test('VO2: seven approved bilingual lamp display changes, no stale display strin
 
 test('VO2N: crew names, button text and accessible labels follow the current language', ctx => {
   const names = {
-    laborJudgment:['กระบองพิพากษาหินผา','Judgement Club'],
+    laborJudgment:['กระบองพิพากษาหินผา','Judgment Club'],
     copperInferno:['เพลิงอาญาทองแดง','Copper Inferno'],
     karmaFracture:['กระจกกรรมสะท้อนคม','Karma Mirror'],
     lotusSanctuary:['บัวบุญคุ้มชีพ','Lotus Sanctuary'],
@@ -135,7 +135,7 @@ test('VO2N: crew names, button text and accessible labels follow the current lan
   const ui = readFileSync('src/ui.js','utf8');
   const scene = ui.slice(ui.indexOf('    const playSkillScene = '), ui.indexOf('    const playSkill = '));
   assert.match(scene, /label\.className = 'cutscene-title'/, 'the name must sit above the crew artwork');
-  assert.match(scene, /label\.textContent = COMBAT_SKILLS\[skill\]\.name/);
+  assert.match(scene, /label\.textContent = tx\(COMBAT_SKILLS\[skill\]\.name\)/);
   const choice = vm.runInNewContext(ui.slice(ui.indexOf('    const battleChoice = '), ui.indexOf('    const battleItem = ')) + '\nbattleChoice;',
     { COMBAT_SKILLS, b:{}, yamaSkillRemaining:()=>0, esc:String });
   const previous = getLang();

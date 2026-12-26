@@ -17,7 +17,7 @@ const esc = value => String(value).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&
 const choicesSource = ui.slice(ui.indexOf('    const destinationChoices ='), ui.indexOf('    const shownCrew ='));
 const renderChoices = g => vm.runInNewContext(`${choicesSource}\ndestinationChoices;`, {
   g, dests:g.trialDestinations(), s:g.queue[0], pick:{}, answer:null,
-  t, esc, SINS, blockText:() => '', stBg:() => '', orbImg:() => '',
+  t, esc, tx:s=>s,txName:s=>s,SINS, blockText:() => '', stBg:() => '', orbImg:() => '',
 });
 
 test('29E: fresh zone shows TH/EN next steps; build and manual jail hold are real actions', () => {

@@ -42,7 +42,7 @@ test('MN1a: a tap completes typing before advancing, back and skip share the sto
   };
   const deps = {
     closeTalk() {}, getLang, t:key=>key,
-    dlgGen:0, esc:String,
+    dlgGen:0, tx:s=>s,txName:s=>s,esc:String,
     createTalkBox({host,onTap}) {
       assert.equal(host,root); tap = onTap;
       return { el:root, show:v=>views.push(v), destroy:()=>destroyed++,

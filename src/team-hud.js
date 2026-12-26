@@ -8,6 +8,7 @@ import {PLERNG_WARRANT_FOOD} from './interrogation.js';
 import {MEDKIT,medkitCount,canUseMedkit,needsMedkit} from './medkit.js';   // B1 round 2: the medicine-box button
 import {bossGuideCombatant,bossGuideFollowing} from './boss-guides.js';
 import {foremanStarving} from './foreman.js';   // QUEST-DAM-B: a hungry Dam stops the foreman's work and waits for a rice ball (the same words a hungry worker shows)
+import { tx, txName } from './story-en.js';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct=v=>Math.max(0,Math.min(100,Math.round(Number.isFinite(v)?v:100)));
 export function teamStatus(g,a,worker=false){
@@ -48,12 +49,12 @@ export function teamHudHtml(g,art,{travel=false}={}){
  if(travel&&!rows[0].length)return '';
  const cols=Math.max(travel?1:5,...rows.map(r=>r.length));
  const member=({a,worker,name=a.name})=>{
-  const s=travel?travelStatus(a):teamStatus(g,a,worker);
-  const label=esc(`${name} · HP ${s.hp}/100 · ${hungerLabel()} ${s.hunger}/100${s.duty?' · '+s.duty:''}`);
-  return `<button type="button" class="team-member${s.busy?' is-busy':''}${s.starved?' is-starved':''}" data-team-actor="${esc(a.id)}"${travel?' data-hud="team"':''} aria-label="${label}" title="${label}">${ring(s,portrait(a,worker,art))}<b>${esc(name)}</b>${hungerBar(s)}${s.duty?`<small>${esc(s.duty)}</small>`:''}</button>`;
+  const s=travel?travelStatus(a):teamStatus(g,a,worker), shown=txName(name), duty=s.duty&&tx(s.duty);
+  const label=esc(`${shown} · HP ${s.hp}/100 · ${hungerLabel()} ${s.hunger}/100${duty?' · '+duty:''}`);
+  return `<button type="button" class="team-member${s.busy?' is-busy':''}${s.starved?' is-starved':''}" data-team-actor="${esc(a.id)}"${travel?' data-hud="team"':''} aria-label="${label}" title="${label}">${ring(s,portrait(a,worker,art))}<b>${esc(shown)}</b>${hungerBar(s)}${duty?`<small>${esc(duty)}</small>`:''}</button>`;
  };
  const tools=travel?`<button type="button" class="dungeon-team-button" data-hud="team" data-team-manage>${getLang()==='en'?'Manage team':'จัดทีม'}</button>`
-   :`<button type="button" data-team-food aria-label="เสบียงกลาง ${Math.round(g.food)} ห่อ"><img src="img/item-food.webp" alt=""><b>${Math.round(g.food)}</b></button><button type="button" data-team-manage>จัดทีม</button>`;
+   :`<button type="button" data-team-food aria-label="เสบียงกลาง ${Math.round(g.food)} ห่อ"><img src="img/item-food.webp" alt=""><b>${Math.round(g.food)}</b></button><button type="button" data-team-manage>${tx('จัดทีม')}</button>`;
  return `<div class="team-hud-tools">${tools}</div><div class="team-hud-roster" role="group" aria-label="${travel?(getLang()==='en'?'Travel party':'ทีมเดินทาง'):'ทีมประจำโซน'}" style="--cols:${cols};--cols-sm:${Math.min(cols,6)}">${rows.map(row=>row.length?`<div class="team-hud-row">${row.map(member).join('')}</div>`:'').join('')}</div>`;
 }
 

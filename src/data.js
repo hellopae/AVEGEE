@@ -2278,7 +2278,7 @@ export const ZONES = [
     bossLose:'"ยังไม่สมกับข่าวลือเลยนะ กลับมาท้าใหม่เมื่อพร้อม"',
     intro:'สาขานี้มีเอกสารเป็นระเบียบที่สุดที่ท่านเคยเห็น — และมีคิวที่ยาวที่สุดที่ท่านเคยเห็นเหมือนกัน',
     mobs:[10], coin:800 },
-  { k:'cyberhell', scene:'scene-cyberhell-v2', w:1678, h:937, level:5, name:'นรกเครือข่าย', nameEn:'CyberHell',
+  { k:'cyberhell', scene:'scene-cyberhell-v2', w:1678, h:937, level:5, name:'นรกเครือข่าย', nameEn:'Cyberhell',
     sub:'เครือข่ายข้อมูล · ความทรงจำ · อาชญากรรมดิจิทัล',
     bossName:'อาร์คอน-ศูนย์', bossNameEn:'Archon-Zero', bossSub:'จอมข้อมูลไซเบอร์ · ผู้ตรวจการระบบประจำนรกเครือข่าย',
     bossArrive:[

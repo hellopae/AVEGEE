@@ -48,7 +48,7 @@ export const RAW_Z4G_SCENES = Object.assign({}, ({
   + 'ยมบาทน้อย: "ผมรู้ครับ ผมจะกลับมาให้ทุกคนที่นี่ได้ยินเสียงผมอีกครั้ง"\n'
   + 'กุมภัณฑ์: "ข้า ... ข้ายังกำกระบองอยู่นะ แต่ข้ารู้ว่าข้าไม่ควรฟาดใคร ไปเถิดท่าน"',
     en:
-    'Narration: Yama and Nira pass the Suvarnabhumi Gate, where Kumphan stands, his club still in his grip but its tip pointed at the ground. The first reaper registry hall where Yama ever worked is a black frame, its name-board scorched past reading, thin smoke drifting above the row of posts. Taan, Pleng, Kan, Boon and Dam stand motionless at their posts, a line of green light across their eyes.\n'
+    'Narration: Yama and Nira pass the Suvarnabhumi Gate, where Kumphan stands, his club still in his grip but its tip pointed at the ground. The first reaper registry hall where Yama ever worked is a black frame, its name-board scorched past reading, thin smoke drifting above the row of posts. Taan, Plerng, Kan, Boon and Dam stand motionless at their posts, a line of green light across their eyes.\n'
   + 'Taan: "Block ... every ... road."\n'
   + 'Nira: "Sir, this is where you began your work, is it not? I am sorry you have to see it like this."\n'
   + 'Yama: "I know. I will come back so that everyone here hears my voice again."\n'
@@ -91,8 +91,8 @@ export const RAW_Z4G_SCENES = Object.assign({}, ({
   + 'ยมบาทน้อย: "ผมไม่อยากให้พวกท่านเหนื่อยครับ แต่ผมจะเรียกถ้าจำเป็น"\n'
   + 'นิรา: "ท่านคะ ท่าเรือทุกโซนเปิดแล้วค่ะ เหลือแต่กลับโซน 4"',
     en:
-    'Narration: When Tanthasura falls, the green light leaves the eyes of Taan, Pleng, Kan, Boon and Dam together. The flames along the frames of the registry hall falter and go out. The thin smoke clears until the whole row of posts can be seen. The Suvarnabhumi harbour, locked by green light, gives a click like a bolt drawn back, and every zone\'s harbour lights a soft green at once on Nira\'s pane.\n'
-  + 'Pleng: "Yama, sir, I ... I heard the counting say \'one\' in my head the whole time. I could not keep count. But I never forgot who you are."\n'
+    'Narration: When Tanthasura falls, the green light leaves the eyes of Taan, Plerng, Kan, Boon and Dam together. The flames along the frames of the registry hall falter and go out. The thin smoke clears until the whole row of posts can be seen. The Suvarnabhumi harbour, locked by green light, gives a click like a bolt drawn back, and every zone\'s harbour lights a soft green at once on Nira\'s pane.\n'
+  + 'Plerng: "Yama, sir, I ... I heard the counting say \'one\' in my head the whole time. I could not keep count. But I never forgot who you are."\n'
   + 'Dam: "If you must go on, let us follow. I do not want to see you stand alone."\n'
   + 'Kumphan: "I have put my club down. I am glad I did not have to swing it at anyone."\n'
   + 'Yama: "I do not want you to be worn out. But I will call you if it is needed."\n'

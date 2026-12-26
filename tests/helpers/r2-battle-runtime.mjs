@@ -22,7 +22,7 @@ export function commandHarness(loader) {
   const dlg={open:true,querySelector:()=>null,appendChild:node=>{node.isConnected=true;mounted.push(node);}};
   const ctx=vm.createContext({performance,g,dlg,battleCutscenes:cache,Date,ITEMS,FX_OF,CREW_POWER,CREW,isMeleeAction,COMBAT_SKILLS,
     ACTION_CUT_MS:1300,COUNTER_WAIT_MS:2000,DEFEND_STANCE_MS:700,ACTION_CUTSCENE_PRESENTATION:{},
-    esc:String,revisedImageUrl,crewCutsceneSrc:()=>null,actionCutsceneSrc:k=>`img/${k}.webp`,cutsceneSource:k=>`img/${k}.webp`,
+    tx:s=>s,txName:s=>s,esc:String,revisedImageUrl,crewCutsceneSrc:()=>null,actionCutsceneSrc:k=>`img/${k}.webp`,cutsceneSource:k=>`img/${k}.webp`,
     actionCutsceneLabel:k=>k,fitCutsceneImage(){},vitalsOf:()=>({}),showHeals(){},powerSound(){},yamaVoice(){},yamaHurtVoice(){},bossMoveVoice(){},playCrewVoice(){},crewVoiceGroup(){},playSkillVoice(){},playYamaVoice(){},getLang:()=>'th',crewMoveVoiceId(){},YAMA_CARD_VOICE:[],foeSfx(){},refresh(){},paint(){},
     startActionCue(){},startMoveFx(){},fireTurnExtraFor(){return 0},castFireReset(){},castReduced:()=>false,isYamaCastFire:()=>false,castFireReady:()=>false,CAST_FIRE_TAIL_MS:40,battleHeroStyle:()=>'th',finishWave(){},holdFinaleExit(){},sfx(){},camera:{cue(){}},
     document:{createElement:()=>({dataset:{},classList:{add(){}},prepend(image){this.image=image;},remove(){this.isConnected=false;}})},

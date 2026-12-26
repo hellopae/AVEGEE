@@ -21,7 +21,7 @@ const RETURN_REAPERS = ['taan','plerng','kan','boon','dam'];
 const RETURN_REAPER_EN = {
   west:['Poena','Ognion','Sybil','Grace','Noir'],
   asia:['Goku','Homura','Satori','Megumi','Kuro'],
-  th:['Taan','Pleng','Kan','Boon','Dam'],
+  th:['Taan','Plerng','Kan','Boon','Dam'],
 };
 export const RETURN_GUARD_NAMES = {
   west:{ th:'แวน เฮลซิง', en:'Van Helsing' },

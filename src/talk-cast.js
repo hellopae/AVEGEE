@@ -40,7 +40,7 @@ add(['ยามา', 'ยมบาทน้อย', 'Yama', 'yama', 'Little Yama
 add(['นิรา', 'Nira'], { id:'nira', crew:'nira' });
 for (const [key, names] of Object.entries({
   taan:{ th:['ทัณฑ์', 'Taan'], asia:['โกคุ', 'Goku'], west:['โพเอน่า', 'Poena'], cyberhell:['ซิสอ็อป', 'Sysop'] },
-  plerng:{ th:['เพลิง', 'Pleng'], asia:['โฮมุระ', 'Homura'], west:['อ็อกเนียน', 'Ognien'], cyberhell:['เทอร์โบ', 'Turbo'] },
+  plerng:{ th:['เพลิง', 'Plerng', 'Pleng'], asia:['โฮมุระ', 'Homura'], west:['อ็อกเนียน', 'Ognien'], cyberhell:['เทอร์โบ', 'Turbo'] },
   kan:{ th:['กานต์', 'Kan'], asia:['ซาโตริ', 'Satori'], west:['ซิบิล', 'Sibyl'], cyberhell:['ไซเฟอร์', 'Cipher'] },
   boon:{ th:['บุญ', 'Boon'], asia:['เมกุมิ', 'Megumi'], west:['เกรซ', 'Grace'], cyberhell:['บัฟเฟอร์', 'Buffer'] },
   dam:{ th:['ดำ', 'Dam'], asia:['คุโร', 'Kuro'], west:['นัวร์', 'Noir'], cyberhell:['ดาร์กเน็ต', 'Darknet'] },
@@ -83,7 +83,7 @@ for (const [names, id, zone, portrait = id] of [
   [['แพตช์', 'Patch', 'ลูแปง', 'Lupin'], 'lupin', 'cyberhell'],
   [['ธอร์', 'Thor'], 'thor', 'cyberhell'],
   [['ลูซิเฟอร์', 'Lucifer'], 'lucifer', 'cyberhell'],
-  [['ยอร์มุนกันดร์', 'Jormungandr'], 'jormungandr', 'west'],
+  [['ยอร์มุนกันดร์', 'Jörmungandr', 'Jormungandr'], 'jormungandr', 'west'],
   [['ขุนแผน', 'Khun Phaen'], 'khunphaen', 'th'],
   [['อรุณเดช', 'Arunadet'], 'arunadet', 'th'],
   [['ยามาตะโนะโอโรจิ', 'Yamata no Orochi'], 'orochi', 'asia'],

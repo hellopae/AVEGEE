@@ -159,7 +159,7 @@ test('RV2b station host pays once, ignores duplicate results and returns to the 
     const ov={classList:{add(){},remove(){}},style:{setProperty(){},removeProperty(){}},
       querySelector:key=>key==='.mg-stage'?stage:key==='.mg-head'?head:{}};
     let end,locked,seated;
-    const context={...mastery,g,k,LAMP,esc:s=>s,getLang:()=> 'th',t:s=>s,sfx(){},mine:()=>true,
+    const context={...mastery,g,k,LAMP,tx:s=>s,txName:s=>s,esc:s=>s,getLang:()=> 'th',t:s=>s,sfx(){},mine:()=>true,
       drills:{[k]:{tip:'',name:k}},document:{baseURI:'https://example.test/',createElement:()=>({})},
       stationHere:()=>g.stations[0],dlg:{querySelector:()=>ov},R:{lock:v=>locked=v,meditate:f=>seated=f,standFromMeditation:f=>f()},
       URL,stBg:()=>'',mgOpen:false,panels(){},lightMirrorRoom(){},mirrorCharge:null,heroFace(){},artUrl(){},mountDrillLight:()=>null,

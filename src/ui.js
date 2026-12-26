@@ -189,6 +189,7 @@ import { prepareComicImages, bossArrivalScene, ACTION_CUTSCENE_PRESENTATION, cre
 import { frontierIntroduction } from './narrative-cutscenes.js';
 import { prepareVerdictArt, runVerdictCut } from './verdict-cutscene.js';
 import { verdictSceneImage } from './verdict-scene.js';
+import { tx, txName } from './story-en.js';
 
 const $ = s => document.querySelector(s);
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -693,7 +694,7 @@ function drawHudAvatar() {
   const ring = $('#hud-hp-ring'); if (ring) ring.style.setProperty('--hp', hpPct);
   const card = $('#hud-avatar'); if (card) card.title = `HP ${Math.round(g.hp)} / ${g.hpMax} · MP ${Math.round(g.mp)} / ${g.mpMax}`;
   const mpFill = $('#hud-mp-fill'); if (mpFill) mpFill.style.width = `${Math.max(0, Math.min(100, 100 * g.mp / g.mpMax))}%`;
-  const name = $('#hud-ava-name'); if (name) name.textContent = HERO_NAME;
+  const name = $('#hud-ava-name'); if (name) name.textContent = txName(HERO_NAME);
   const img = $('#hud-ava-img');
   if (img) {
     const want = artUrl('hero-yama-profile') || artUrl('hero-yama');
@@ -776,19 +777,19 @@ function explainBar(k) {
  *  (เจ้าของเจอ 10 ก.ย. 2569 ในคดีของน้องแพรวา) */
 const weightLabel = w => w < 0 ? 'บรรเทาโทษ' : (WEIGHT[w] || '');
 function deedLine(d) {
-  return `<span class="tag" style="background:${SINS[d.s].color}22;color:${SINS[d.s].color}">${SINS[d.s].name}</span><span style="color:${sentenceColor(d.w).color}">${esc(d.t)}${d.w < 0 ? ' · บรรเทาโทษ' : ''}</span>`;
+  return `<span class="tag" style="background:${SINS[d.s].color}22;color:${SINS[d.s].color}">${tx(SINS[d.s].name)}</span><span style="color:${sentenceColor(d.w).color}">${esc(tx(d.t + (d.w < 0 ? ' · บรรเทาโทษ' : '')))}</span>`;
 }
 
 /** สิ่งที่นิราอ่านได้ก่อนสอบสวน: ภาพลักษณ์ + บุญที่อ้างเท่านั้น
  *  ไม่ติดป้ายว่าบุญไหนจริง/ปลอม เพราะนั่นคือคำตอบของคดี */
 function publicMeritLine(m, cls = 'deed') {
   const notCounted = meritNotCountedShown(m);   // FB3-EV9/MN2: a merit found to be made up keeps its line and gets "(ไม่นับ)" - never before it is found out
-  return `<div class="${cls}${notCounted ? ' merit-not-counted' : ''}" style="color:${notCounted ? 'var(--muted-foreground)' : 'var(--success)'}">${lotusIcon()} ${esc(m.t)}`
+  return `<div class="${cls}${notCounted ? ' merit-not-counted' : ''}" style="color:${notCounted ? 'var(--muted-foreground)' : 'var(--success)'}">${lotusIcon()} ${esc(tx(m.t))}`
     + (m.note ? ` <i style="color:var(--warning)">— ${esc(m.note)}</i>` : '')
     + (notCounted ? ` <b class="merit-count-mark">${esc(t('merit.notCounted'))}</b>` : '') + '</div>';
 }
 function publicDossier(s, cls = 'deed') {
-  const faceLine = s.face ? `<div class="${cls}" style="color:var(--accent-foreground)">${esc(s.face)}</div>` : '';
+  const faceLine = s.face ? `<div class="${cls}" style="color:var(--accent-foreground)">${esc(tx(s.face))}</div>` : '';
   const merits = meritsOnDossier(s).map(m => publicMeritLine(m, cls)).join('');
   const found = s.deeds.filter(d => d.known && d.visible !== false)
     .map(d => `<div class="${cls}">${deedLine(d)}</div>`).join('');
@@ -1142,7 +1143,7 @@ function sideBody() {
       const rec = q.case ? publicDossier(q, 'row-truth') : q.deeds.filter(d => d.known)
         .map(d => `<div class="row-truth">${SINS[d.s].name} · ${esc(d.t)} · ${weightLabel(d.w)}</div>`).join('')
         || '<div class="row-truth">สำนวนว่างเปล่า</div>';
-      const said = soulTestimonyLog(q).map(x => `<div class="row-truth ${SAID_STYLE[x.kind] || ''}">${esc(x.text)}</div>`).join('')
+      const said = soulTestimonyLog(q).map(x => `<div class="row-truth ${SAID_STYLE[x.kind] || ''}">${esc(tx(x.text))}</div>`).join('')
         || '<div class="row-truth">...เขาก้มหน้าไม่พูดอะไร</div>';
       return profile(soulKey(q.sp || 7), q.who, `สำนวน #${String(q.id).padStart(3, '0')} · รอคิว ${q.waited} วาระ`,
           q.hard ? 'สำนวนหนาผิดปกติ — คดีนี้ถูกกับผิดปนกัน' : 'รอขึ้นแท่นพิพากษา')
@@ -1598,7 +1599,7 @@ function drawOverlay() {
   if (nira) nm.dataset.follow = 'nira';        // เธอเดินเตร็ดเตร่ หมุดต้องตามหัวไปทุกเฟรม
 
   const said = soulTestimonyLog(s).slice(-6).map(x =>
-    `<div class="line ${SAID_STYLE[x.kind] || ''}">${SAID_ICON[x.kind] || ''} ${esc(x.text)}</div>`).join('')
+    `<div class="line ${SAID_STYLE[x.kind] || ''}">${SAID_ICON[x.kind] || ''} ${esc(tx(x.text))}</div>`).join('')
     || '<div class="line">...เขาก้มหน้าไม่พูดอะไร</div>';
   const hasNew = s.said.some(x => x.kind === 'truth' || x.kind === 'confess' || x.kind === 'false');
   const soulAt = soulMapPosition(g, s);   // FB3-MP2: over the soul's real place, not always the first place of the queue
@@ -1893,7 +1894,7 @@ function updateTownHud(now) {
   const show=started && isTownZone(g.zone) && !g.over && !g.battle;
   if (townPanel.hidden === show) townPanel.hidden = !show;
   updateQuestTracker(now);
-  const title=townTitle(g.zone, g.zoneDef().name);
+  const title=tx(townTitle(g.zone, g.zoneDef().name));
   const summary=townPanel.querySelector('summary');
   if (summary.textContent!==title) summary.textContent=title;
   const action=show ? currentTownAction() : null;
@@ -1902,7 +1903,7 @@ function updateTownHud(now) {
   if (!hideAction) {
     const label=action.kind==='build' ? (g.buildLocked(action.target.k) ? `🔒 ${action.target.name}` : `${g.recommendedBuild()===action.target.k ? '★ ' : ''}${t('town.build')} · ${action.target.name}`)
       : action.kind==='frontier' ? t('town.frontier')
-      : [action.target.label,STATIONS.find(s=>s.k===action.target.key)?.name].filter(Boolean).join(' · ');
+      : [action.target.label,STATIONS.find(s=>s.k===action.target.key)?.name].filter(Boolean).map(tx).join(' · ');
     if (label !== townActionLabel) {
       townActionLabel = label;
       townActionButton.innerHTML=`<kbd>E</kbd>${esc(label)}`;
@@ -1951,10 +1952,10 @@ function updateRepairFabs() {
     }
     // LOAD-01b: this runs every frame — rewriting the label and re-clamping read layout each time (forced reflow).
     // Only touch the DOM when the label or the on-screen position inputs actually changed.
-    const labelKey=`${target.kind}|${target.label}`;
+    const label=tx(target.label), labelKey=`${target.kind}|${label}`;
     if(f.__labelKey!==labelKey){
       f.__labelKey=labelKey;
-      if(target.kind==='talk')f.innerHTML=`<img class="talk-ico" src="img/ui/icon-talk.webp?v=dr1b1-icons" alt="" width="20" height="20">${esc(target.label)}`;else f.textContent=target.label;
+      if(target.kind==='talk')f.innerHTML=`<img class="talk-ico" src="img/ui/icon-talk.webp?v=dr1b1-icons" alt="" width="20" height="20">${esc(label)}`;else f.textContent=label;
     }
     f.disabled=target.kind==='repair'&&!g.canRepair(target.key);
     f.dataset.sx=target.bx;f.dataset.sy=target.by;f.classList.toggle('anchor-top', target.anchor === 'top');
@@ -2990,7 +2991,7 @@ function battleTurnOrderHtml(b) {
     const c=g.battleActors().find(a=>a.id===u.id);
     return u.side==='foe' ? (bossProfileOverride(u.k,g.zone)||storyFoeArt(u.k)) : u.id==='you'?artUrl('hero-yama-profile'):crewArt(c || {k:u.k},'-profile');
   };
-  const render=(list,next)=>`<section class="${next?'timeline-next':'timeline-active'}"><small>${next?'ลำดับถัดไป / Next':'รอบ '+currentRound+' / Turn'}</small><ol class="battle-turn-queue" aria-label="${next?'ลำดับถัดไป':'ผู้ที่กำลังลงมือ'}">${list.map(u=>`<li class="${u.side} ${next?'':'current'}" title="${esc(u.name)}"><img src="${esc(portrait(u))}" alt="${esc(u.name)}"><b>${esc(u.name)}</b></li>`).join('')}</ol></section>`;
+  const render=(list,next)=>`<section class="${next?'timeline-next':'timeline-active'}"><small>${tx(next?'ลำดับถัดไป / Next':'รอบ '+currentRound+' / Turn')}</small><ol class="battle-turn-queue" aria-label="${next?'ลำดับถัดไป':'ผู้ที่กำลังลงมือ'}">${list.map(u=>`<li class="${u.side} ${next?'':'current'}" title="${esc(txName(u.name))}"><img src="${esc(portrait(u))}" alt="${esc(txName(u.name))}"><b>${esc(txName(u.name))}</b></li>`).join('')}</ol></section>`;
   return `<div class="battle-timeline">${render(units.slice(0,1),false)}${render(units.slice(1,6),true)}</div>`;
 }
 
@@ -3004,7 +3005,7 @@ function defendShieldHtml() {
 
 function battleStatusHtml(actor, options = {}) {
   const states = battleStatuses(actor, options);
-  const label = s => s.key === 'warn' ? `⚠ ${esc(pickText(s.label, getLang()) || 'ท่าไม้ตาย')}` : esc(t('battle.status.' + s.key, {n:s.n}));      // BOSS-SKILLS: the warning tag shows the move's own name
+  const label = s => s.key === 'warn' ? esc(tx(`⚠ ${pickText(s.label, getLang()) || 'ท่าไม้ตาย'}`)) : esc(t('battle.status.' + s.key, {n:s.n}));      // BOSS-SKILLS: the warning tag shows the move's own name
   return states.length ? `<span class="battle-state-tags">${states.map(s => `<em data-battle-status="${s.key}">${label(s)}</em>`).join('')}</span>` : '';
 }
 /** FB3-EV5: extra classes of a helper standing in the team - arriving (first ~0.9 s), leaving (farewell effect) - and nothing for everybody else. */
@@ -3037,7 +3038,7 @@ function arena(title, foe, hp, act, closable, fx, helper, controls = '', squad =
     ? `<span class="dmg ${side}">−${v > 900 ? '∞' : v}</span>` : '';
   const bar = (v, max, cls, label) => hp === null ? '' : `
     <span class="hpbar ${cls}"><i style="width:${Math.max(0, Math.min(100, 100 * v / max))}%"></i></span>
-    <span class="hpn">${label} ${Math.round(v)} / ${max}</span>`;
+    <span class="hpn">${tx(label)} ${Math.round(v)} / ${max}</span>`;
   // ท่าลงทัณฑ์เฉพาะจังหวะที่เราลงมือใส่เขา — ใช้ของบำรุง (fx ลงที่ตัวเอง) ยังยืนท่าเดิม
   // ข้อ C คุณเป้ 24 ก.ย. 2569 — img/hero-yama-atk.webp วาดหันขวา (ยื่นมือ/ชกไปทางขวา) มาแต่ต้นอยู่แล้ว
   // ต่างจากท่ายืน hero-yama.webp ที่หันหน้าเข้ากล้องตรง ๆ (สมมาตร ไม่มีทิศ) ซึ่งเป็นภาพที่กฎ
@@ -3090,21 +3091,21 @@ function arena(title, foe, hp, act, closable, fx, helper, controls = '', squad =
     ${hp?.kind === 'practice' && !hp.over ? `<button class="practice-exit" data-practice-exit aria-label="${esc(t('practice.leave'))}" title="${esc(t('practice.leave'))}">✕</button>` : ''}
     <button class="icon-settings-mini" data-arena-settings title="ตั้งค่า"
       style="right:${closable ? '50px' : '8px'}"><img src="img/ui/icon-setting2.webp?v=dr1b1-icons" alt=""></button>
-    <div class="ttl">${esc(title)}</div>
+    <div class="ttl">${esc(tx(title))}</div>
     ${hp ? `<div class="cam-world"${roadPosition ? ' data-road-battle' : ''} style="background-image:url('${esc(bg)}')${arenaCrop}">` : ''}
     ${helper && !squad.length ? `<div class="fig helper${act && act.lunge === 'you' && helper.lunge !== false ? ' lunge' : ''}">
       <img src="${revisedImageUrl(crewArt(helper))}" class="${teamFaceClass(crewArt(helper))}" alt=""
            onerror="this.onerror=null;this.src='${crewArt(helper, '-profile') || crewArt(helper)}'">
-      <span class="plate"><b>${esc(helper.name)}</b><span class="sub">เข้ามาช่วย</span></span>
+      <span class="plate"><b>${esc(txName(helper.name))}</b><span class="sub">เข้ามาช่วย</span></span>
     </div>` : ''}
     ${squad.length ? `<div class="battle-squad${squad.some(c => c.k === 'guard') ? ' trio' : ''}">${squad.map(c => { const memberCls = ((c.k === 'guard' ? ' guard' : '') + ((hp?.fallen || []).includes(c.id) ? ' is-fallen' : '') + summonMemberClass(c)).trim(); return `<span${memberCls ? ` class="${memberCls}"` : ''} role="button" tabindex="0" data-crew-pick="${esc(crewBattleKey(c))}" aria-label="เลือก / Select ${esc(c.name)}" style="${!hurtLate && (hp?.dmg?.enemyHits?.some(h => h.id === c.id) || hp?.dmg?.targetActorId === c.id) ? 'filter:brightness(1.5);outline:3px solid #ff8050' : ''}">
-      <img src="${revisedImageUrl(crewArt(c))}" class="${teamFaceClass(crewArt(c))}" alt="${esc(c.name)}"><b>${esc(c.name)}</b>${shieldAt(c.id)}${battleStatusHtml(c, {defending:hp?.defending?.[c.id],sealed:hp?.sealed?.[c.id]?.by,taunt:hp?.taunt?.id===c.id})}${!hurtLate && (hp?.dmg?.enemyHits?.some(h => h.id === c.id) || hp?.dmg?.targetActorId === c.id) ? `<span style="color:#ff8050">▼ −${hp.dmg.crew} HP${hp.dmg.enemyHits?.find(h => h.id === c.id)?.reduced ? ' 🛡️' : ''}</span>` : ''}${
+      <img src="${revisedImageUrl(crewArt(c))}" class="${teamFaceClass(crewArt(c))}" alt="${esc(c.name)}"><b>${esc(txName(c.name))}</b>${shieldAt(c.id)}${battleStatusHtml(c, {defending:hp?.defending?.[c.id],sealed:hp?.sealed?.[c.id]?.by,taunt:hp?.taunt?.id===c.id})}${!hurtLate && (hp?.dmg?.enemyHits?.some(h => h.id === c.id) || hp?.dmg?.targetActorId === c.id) ? `<span style="color:#ff8050">▼ −${hp.dmg.crew} HP${hp.dmg.enemyHits?.find(h => h.id === c.id)?.reduced ? ' 🛡️' : ''}</span>` : ''}${
         c.k === 'summon' ? summonActsHtml(c) : c.k === 'guard' ? crewCooldown(c, g.guardCooldown(), specialCooldown(c)) : crewCooldown({ ...c, k:crewBattleKey(c) }, g.crewCooldown(c), specialCooldown(c))
       }</span>`; }).join('')}</div>` : ''}
     <div ${hp ? 'data-crew-pick="you" role="button" tabindex="0"' : ''} class="fig you${cls('you')}${figYouAtkClass({ usingAtk, sword:isYamaSwordAttack(fx), showRage, standing:youImg === heroFace() }) ? ' atk' : ''}${raging ? ' raging' : ''}">
       ${fxAt('you')}${dmgAt('you', hp && hp.dmg && !hurtLate ? hp.dmg.you : 0)}${shieldAt('you')}${hp ? battleStatusHtml({hp:hp.youHp}, {defending:hp.defending?.you,rage:hp.rageTurns}) : ''}
       <img src="${youImg}" class="${teamFaceClass(youImg)}" alt="" onerror="this.onerror=null;this.src='${showRage ? (ragePoseSrc(battleHeroStyle()) || heroAtk()) : (artUrl('hero-yama-profile') || artUrl('hero-yama'))}'">
-      <span class="plate"><b>${esc(HERO_NAME)}</b><span class="sub">${esc(HERO_TITLE)} · ประจำ${esc(g.zoneDef().name)}</span>
+      <span class="plate"><b>${esc(txName(HERO_NAME))}</b><span class="sub">${esc(HERO_TITLE)} · ประจำ${esc(g.zoneDef().name)}</span>
         ${bar(hp ? hp.youHp : 0, hp ? hp.youMax : 1, '', 'บารมี')}</span>
     </div>
     ${hp?.foes?.length > 1 ? `<div class="foe-group">${hp.foes.map(f => {
@@ -3119,14 +3120,14 @@ function arena(title, foe, hp, act, closable, fx, helper, controls = '', squad =
         ${hit ? fxAt('foe') + dmgAt('foe', damage ?? hp.dmg?.confuseSelf ?? hp.dmg?.foe ?? 0) : ''}
         ${selectedId === f.id && f.hp > 0 ? `<span class="target-arrow">▼ ${t('event.prisonBreak.target')}</span>` : ''}
         <img src="${esc(revisedImageUrl(src))}" class="${foeFaceClass(src)}" alt="" onerror="this.onerror=null;this.src='${f.boss ? bossFallback : DEDICATED_SPIRIT_ART.spirit7}'">
-        ${battleStatusHtml(f)}<span class="plate"><b>${esc(f.who)}</b><span class="sub">${f.hp <= 0 ? t('event.prisonBreak.down') : esc(f.sub || '')}</span>
+        ${battleStatusHtml(f)}<span class="plate"><b>${esc(txName(f.who))}</b><span class="sub">${f.hp <= 0 ? t('event.prisonBreak.down') : esc(tx(f.sub || ''))}</span>
           ${bar(f.hp, f.maxHp, 'foe', 'กำลังใจ')}</span>
       </button>`;
     }).join('')}</div>` : `<div ${hp ? `data-foe-id="${esc(hp.foes?.[0]?.id)}" data-standing-src="${esc(foeBase)}"${foeIsControlled(hp.foes?.[0]) ? ' data-controlled="1"' : ''} role="button" tabindex="0" aria-current="${!!selectedId}"` : ''} class="fig foe${hp?.foes?.[0]?.hypno ? ' signal-controlled' : ''}${hp?.foes?.[0]?.boss ? ' boss-foe' : ''}${hp?.foes?.[0]?.hp <= 0 ? ' down' : ''}${hp?.foes?.[0]?.hp <= 0 && foeHasDrawnKo(foeBase, hp.zone || g.zone, !!hp.foes[0].hypno) ? ' foe-ko-atlas' : ''}${act?.lunge === 'foe' && foeHoldsGround(hp, hp.foes?.[0], foeBase) ? cls('foe').replace(' lunge', '') : cls('foe')}${selectedId ? ' selected is-target' : ''}">
       ${selectedId ? `<span class="target-arrow">▼ ${esc(t('event.prisonBreak.target'))}</span>` : ''}
       ${fxAt('foe')}${dmgAt('foe', hp && hp.dmg ? hp.dmg.foe : 0)}
       <img src="${esc(revisedImageUrl(foeSrc))}" class="${foeFaceClass(foeSrc)}" alt="" onerror="this.onerror=null;this.src='${hp?.foes?.[0]?.boss ? bossFallback : DEDICATED_SPIRIT_ART.spirit7}'">
-      ${hp ? battleStatusHtml(hp.foes?.[0]) : ''}<span class="plate"><b>${esc(foe.name)}</b><span class="sub">${esc(foe.sub || '')}</span>
+      ${hp ? battleStatusHtml(hp.foes?.[0]) : ''}<span class="plate"><b>${esc(txName(foe.name))}</b><span class="sub">${esc(tx(foe.sub || ''))}</span>
         ${bar(hp ? hp.foes?.[0]?.hp : 0, hp ? hp.foes?.[0]?.maxHp : 1, 'foe', 'กำลังใจ')}</span>
     </div>`}
     ${hp ? '</div>' : ''}
@@ -3300,7 +3301,7 @@ function playActionCutscene(k, ultimate = null, imageOverride = null, nameOverri
   const crewMove = cs?.kind ? powerName(cs.kind, cs.zone) : CREW_POWER[crewKey]?.name;
   const moveName = nameOverride || ultimate?.name || cs?.moveName || crewMove || actionCutsceneLabel(k, ultimate, cs?.zone || g.zone);
   if (!moveName) return false;
-  cut.innerHTML = `<strong class="cutscene-title"><small>${esc(actorName)}</small>${esc(moveName)}</strong>${lineOverride ? `<span class="cutscene-line">${esc(lineOverride)}</span>` : ''}`;
+  cut.innerHTML = `<strong class="cutscene-title"><small>${esc(txName(actorName))}</small>${esc(tx(moveName))}</strong>${lineOverride ? `<span class="cutscene-line">${esc(tx(lineOverride))}</span>` : ''}`;
   if (ultimate && g.battle) {   // BATTLE-FX: dark vignette · speed lines · hit flash · shaking picture · big name · charge-and-boom sound
     cut.classList.add('boss-cut');
     if (!camera.motion) cut.classList.add('calm');
@@ -3470,10 +3471,10 @@ function openTrial(initialError = '', archivedFile = null) {
         : g.stFree(x) <= 0 ? { key:'stationFull' } : null;
       const busy = !!block, bg = stBg(x.def.k), why = blockText(block);
       const revealed = x.def.k === answer?.station?.k;
-      const karma=x.def.tags.length?x.def.tags.map(k=>SINS[k]?.name||k).join(' / '):'ไม่ใช้ลงทัณฑ์';
+      const karma=x.def.tags.length?x.def.tags.map(k=>tx(SINS[k]?.name||k)).join(' / '):'ไม่ใช้ลงทัณฑ์';
       return `<button class="orb-choice${revealed ? ' is-revealed' : ''}" data-k="${x.def.k}" data-pickkey="st" ${busy ? 'disabled' : ''}
         ${x.def.k === pick.st ? 'aria-pressed="true"' : ''} title="${esc(x.def.name + ' · ' + (x.openGate ? t('trial.openGate') : karma) + (revealed ? ' · ' + t('trial.revealedWhere') : '') + (why ? ' · ' + why : ''))}">
-        ${orbImg(bg, x.def.name)}<b>${esc(x.def.name)}</b><small class="station-karma">${esc(x.openGate ? t('trial.openGateShort') : karma)}</small>${revealed ? '<span class="reveal-mark" aria-hidden="true">✓</span>' : why ? `<small>${esc(why)}</small>` : ''}</button>`;
+        ${orbImg(bg, x.def.name)}<b>${esc(tx(x.def.name))}</b><small class="station-karma">${esc(x.openGate ? t('trial.openGateShort') : karma)}</small>${revealed ? '<span class="reveal-mark" aria-hidden="true">✓</span>' : why ? `<small>${esc(why)}</small>` : ''}</button>`;
     }).join('') : `<span class="idle trial-empty-hint">${esc(t('trial.noDestinations'))}</span>`) + (answer?.station && !dests.some(x => x.def.k === answer.station.k && !x.build)
       ? `<span class="idle trial-empty-hint trial-revealed-destination">✓ ${esc(t('trial.revealedWhere'))}: ${esc(answer.station.name)}</span>` : '');
     const candidates=g.crew.filter(c=>!c.reader);
@@ -3490,7 +3491,7 @@ function openTrial(initialError = '', archivedFile = null) {
       return `<button class="orb-choice${revealed ? ' is-revealed' : ''}${role?.matching?' is-trait-match':''}" data-k="${c.k}" data-pickkey="cr" ${suit?`style="--trait-color:${suit.color}"`:''} ${blockedCrew ? 'disabled' : ''} ${c.k === pick.cr ? 'aria-pressed="true"' : ''}
         title="${esc(c.name+' · '+keeperSuitText(c)+' · '+keeperState+(why&&why!==keeperState?' · '+why:''))}">
         ${orbImg(artUrl(c.self ? 'hero-yama-profile' : `crew-${c.k}-profile`) || artUrl(c.self ? 'hero-yama' : `crew-${c.k}`), c.name)}
-        <b>${esc(c.name)}</b><small>${esc(keeperSuitText(c))}<br>${esc(keeperState)}</small>${revealed ? '<span class="reveal-mark" aria-hidden="true">✓</span>' : ''}</button>`;
+        <b>${esc(txName(c.name))}</b><small>${esc(tx(keeperSuitText(c)))}<br>${esc(tx(keeperState))}</small>${revealed ? '<span class="reveal-mark" aria-hidden="true">✓</span>' : ''}</button>`;
     }).join('') : '<span class="idle">ไม่มีใครว่าง</span>';
     // ไอคอนวงกลม 5 สีจาก img/raw/icon.jpeg (ข้อ B.4 คุณเป้ 24 ก.ย. 2569) — ตัดเฉพาะวงกลมด้วย
     // scripts อ่านที่ AGAPAE Agent/Output/Toby/ ไม่มีตัวหนังสือฝังในรูป ใช้ป้ายชื่อ HTML เดิม (<b>) ต่อท้าย
@@ -3501,13 +3502,13 @@ function openTrial(initialError = '', archivedFile = null) {
     const forceChoices = forceMark + (heaven ? [] : [1, 2, 3, 4, 5]).map(i => {
       const revealed = i === answer?.intensity;
       return `<button class="orb-choice${revealed ? ' is-revealed' : ''}" data-v="${i}" data-pickkey="inten" ${i === pick.inten ? 'aria-pressed="true"' : ''}
-        title="ระดับ ${i} ${esc(INTENSITY[i])}${revealed ? ' · ' + esc(t('trial.revealedForce')) : ''}">${orbImg(forceIcon(i), INTENSITY[i])}<b>${esc(INTENSITY[i])}</b><small style="color:${punishmentLevel(i).color}">${punishmentTimeLabel(i)}</small>${revealed ? '<span class="reveal-mark" aria-hidden="true">✓</span>' : ''}</button>`;
+        title="ระดับ ${i} ${esc(INTENSITY[i])}${revealed ? ' · ' + esc(t('trial.revealedForce')) : ''}">${orbImg(forceIcon(i), INTENSITY[i])}<b>${esc(tx(INTENSITY[i]))}</b><small style="color:${punishmentLevel(i).color}">${punishmentTimeLabel(i)}</small>${revealed ? '<span class="reveal-mark" aria-hidden="true">✓</span>' : ''}</button>`;
     }).join('');
     const crewNow = pick.cr && g.crewOf(pick.cr);
     const selected = [
-      stDef && `<span class="command-selected selected-place">${orbImg(stBg(stDef.k))}<b>${esc(stDef.name)}</b></span>`,
-      crewNow && `<span class="command-selected selected-crew">${orbImg(artUrl(crewNow.self ? 'hero-yama-profile' : `crew-${crewNow.k}-profile`))}<b>${esc(crewNow.name)}</b></span>`,
-      (pick.inten || heaven) && `<span class="command-selected selected-force">${heaven ? '<strong>🕊️</strong>' : orbImg(forceIcon(pick.inten), INTENSITY[pick.inten])}<b>${heaven ? 'อัตโนมัติ' : INTENSITY[pick.inten]}</b></span>`
+      stDef && `<span class="command-selected selected-place">${orbImg(stBg(stDef.k))}<b>${esc(tx(stDef.name))}</b></span>`,
+      crewNow && `<span class="command-selected selected-crew">${orbImg(artUrl(crewNow.self ? 'hero-yama-profile' : `crew-${crewNow.k}-profile`))}<b>${esc(txName(crewNow.name))}</b></span>`,
+      (pick.inten || heaven) && `<span class="command-selected selected-force">${heaven ? '<strong>🕊️</strong>' : orbImg(forceIcon(pick.inten), INTENSITY[pick.inten])}<b>${heaven ? 'อัตโนมัติ' : tx(INTENSITY[pick.inten])}</b></span>`
     ].filter(Boolean).join('');
     // สถานีที่ผู้คุมประจำส่งไม่ได้ตอนนี้ — บอกเหตุผลในบรรทัดสถานะ (จอแคบไม่มีที่พอสำหรับป้ายเล็กใต้ไอคอน)
     const stationNotes = dests.filter(x => x.slots.length && g.stFree(x) > 0).map(x => [x, g.assignBlock(s.id, x.def.k, x.crewK, !!s.storyHearing)])
@@ -3522,9 +3523,9 @@ function openTrial(initialError = '', archivedFile = null) {
     // L2: what is chosen under Where / Keeper / Intensity shows as a thumbnail + name to the right of that command until it changes or the warrant goes out
     const forceNow = heaven ? null : pick.inten;
     const pickedChip = {
-      where: stDef ? `<img src="${esc(stBg(stDef.k))}" alt=""><b>${esc(stDef.name)}</b>` : '',
-      keeper: viaOpenGate ? `<b>${esc(t('trial.noKeeper'))}</b>` : crewNow ? `<img src="${esc(artUrl(crewNow.self ? 'hero-yama-profile' : `crew-${crewNow.k}-profile`) || artUrl(crewNow.self ? 'hero-yama' : `crew-${crewNow.k}`))}" alt=""><b>${esc(crewNow.name)}</b>` : '',
-      force: forceNow ? `<img src="${esc(forceIcon(forceNow))}" alt=""><b>${esc(INTENSITY[forceNow])}</b>`
+      where: stDef ? `<img src="${esc(stBg(stDef.k))}" alt=""><b>${esc(tx(stDef.name))}</b>` : '',
+      keeper: viaOpenGate ? `<b>${esc(t('trial.noKeeper'))}</b>` : crewNow ? `<img src="${esc(artUrl(crewNow.self ? 'hero-yama-profile' : `crew-${crewNow.k}-profile`) || artUrl(crewNow.self ? 'hero-yama' : `crew-${crewNow.k}`))}" alt=""><b>${esc(txName(crewNow.name))}</b>` : '',
+      force: forceNow ? `<img src="${esc(forceIcon(forceNow))}" alt=""><b>${esc(tx(INTENSITY[forceNow]))}</b>`
         : heaven ? `<strong aria-hidden="true">🕊️</strong><b>${esc(t('trial.noPunishment'))}</b>` : '',
     };
     const trialWheel = `<section class="comment8-menu" aria-label="คำสั่งออกหมาย">
@@ -3538,10 +3539,10 @@ function openTrial(initialError = '', archivedFile = null) {
 
     // ข้อความไต่สวนอยู่ขวาตลอดเวลา ส่วนตัวเลือกคำตัดสินย้ายไปเป็นวงไอคอนแล้ว
     const roarHint = s.roarHint != null ? g.roarTarget(s)?.i : null;
-    const opt = `<h4>${s.case ? esc(t('trial.chooseIssue')) : 'ข้ออ้างของเขา — เลือกข้อที่ขัดกับสำนวน'}</h4>` + s.lines.map(l => {
+    const opt = `<h4>${s.case ? esc(t('trial.chooseIssue')) : esc(tx('ข้ออ้างของเขา — เลือกข้อที่ขัดกับสำนวน'))}</h4>` + s.lines.map(l => {
       const cls = !l.used ? '' : l.kind === 'solid' ? 'miss' : 'hit';
       return `<button class="say ${cls}${roarHint === l.i && !l.used ? ' roar-hint' : ''}" style="${roarHint === l.i && !l.used ? 'outline:3px solid #e9b448' : ''}" data-line="${l.i}" ${l.used || s.presses <= 0 ? 'disabled' : ''}
-        >${roarHint === l.i && !l.used ? '💢 ' : ''}${l.used ? (l.kind === 'solid' ? '✗ ' : '✓ ') : ''}“${esc(soulTestimonyLine(s, l))}”</button>`;
+        >${roarHint === l.i && !l.used ? '💢 ' : ''}${l.used ? (l.kind === 'solid' ? '✗ ' : '✓ ') : ''}“${esc(tx(soulTestimonyLine(s, l)))}”</button>`;
     }).join('');
 
     const foePose = Date.now() < fearUntil && activeSoulPose || Date.now() < powerPoseUntil && powerPose || null;
@@ -3556,7 +3557,7 @@ function openTrial(initialError = '', archivedFile = null) {
           <span class="nm">${esc(HERO_NAME)}</span></div>
         <div class="fig foe${foePose ? ' has-soul-pose' : ''}${Date.now() < fearUntil ? reaction==='relief'?' is-relieved':' is-frightened' : ''}" data-cam="suspect"><img src="${esc(revisedImageUrl(foeSrc))}" class="${trialSoulFaceClass(foeSrc)}" alt=""
                onerror="this.onerror=null;this.src='${DEDICATED_SPIRIT_ART.spirit7}'">
-          ${spiritNameHtml(g.spiritTrait?.(s), s.name || s.who)}
+          ${spiritNameHtml(g.spiritTrait?.(s), txName(s.name || s.who))}
           <div class="soul-relief" aria-hidden="true"><i class="relief-tear left"></i><i class="relief-tear right"></i></div>
           <div class="soul-fear" aria-hidden="true"><i class="fear-gloom"></i><i class="fear-burst"></i><i class="fear-sweat s1"></i><i class="fear-sweat s2"></i><i class="fear-sweat s3"></i><i class="fear-tremble l"></i><i class="fear-tremble r"></i></div></div>
       </div></div>
@@ -3579,8 +3580,8 @@ function openTrial(initialError = '', archivedFile = null) {
           <div class="trial-top-actions" aria-label="คำสั่งคดี">${topActions}</div>
           <div class="hud-card hud-rec">
             <h4>${esc(t('trial.readAloud'))}</h4>
-            ${s.face ? `<div class="deed allegation">${esc(s.face)}</div>` : ''}
-            ${s.faceNote ? `<div class="deed face-note">${esc(s.faceNote)}</div>` : ''}
+            ${s.face ? `<div class="deed allegation">${esc(tx(s.face))}</div>` : ''}
+            ${s.faceNote ? `<div class="deed face-note">${esc(tx(s.faceNote))}</div>` : ''}
             ${claimed.map(m => publicMeritLine(m, 'deed merit')).join('')}
             ${known.map(d => `<div class="deed allegation">${deedLine(d)}</div>`).join('')}
             ${!s.face && !claimed.length && !known.length ? '<div class="deed">สำนวนว่างเปล่า</div>' : ''}
@@ -3592,7 +3593,7 @@ function openTrial(initialError = '', archivedFile = null) {
           <div class="hud-card">
             <h4>${esc(t('trial.saveRecord'))}</h4>
             <div class="hud-log">${soulTestimonyLog(s).slice(-6).map(x =>
-              `<div class="${x.kind === 'truth' || x.kind === 'confess' ? 'hi' : ''}">${esc(x.text)}</div>`).join('')
+              `<div class="${x.kind === 'truth' || x.kind === 'confess' ? 'hi' : ''}">${esc(tx(x.text))}</div>`).join('')
               || '<div>ยังไม่มีอะไร — เขายืนก้มหน้าอยู่เฉย ๆ</div>'}</div>
           </div>
         </div>
@@ -3603,7 +3604,7 @@ function openTrial(initialError = '', archivedFile = null) {
         <div class="port you">
           <img src="${artUrl('hero-yama-profile') || artUrl('hero-yama')}" alt=""
                onerror="this.onerror=null;this.src='${artUrl('hero-yama')}'">
-          <span class="who2"><b>${esc(HERO_NAME)}</b><small>${esc(t('trial.hp'))} ${Math.round(g.hp)}/${g.hpMax}</small><small>${esc(t('battle.mp'))} ${Math.round(g.mp)}/${g.mpMax}</small><span class="trial-mpbar"><i style="width:${Math.max(0,Math.min(100,100*g.mp/g.mpMax))}%"></i></span><span class="trial-hpbar"><i style="width:${Math.max(0,Math.min(100,100*g.hp/g.hpMax))}%"></i></span></span>
+          <span class="who2"><b>${esc(txName(HERO_NAME))}</b><small>${esc(t('trial.hp'))} ${Math.round(g.hp)}/${g.hpMax}</small><small>${esc(t('battle.mp'))} ${Math.round(g.mp)}/${g.mpMax}</small><span class="trial-mpbar"><i style="width:${Math.max(0,Math.min(100,100*g.mp/g.mpMax))}%"></i></span><span class="trial-hpbar"><i style="width:${Math.max(0,Math.min(100,100*g.hp/g.hpMax))}%"></i></span></span>
         </div>
         <!-- การ์ดรูป+ชื่อวิญญาณ (.port.foe) เอาออก 18 ก.ย. 2569 (ข้อ A ของคุณเป้) — บนจอแคบมันทับ
              .hud-log ด้านบน และข้อมูลตัวตนซ้ำกับ .fig.foe ที่อยู่บนเวทีอยู่แล้ว (รูป+ชื่อเดียวกัน)
@@ -6194,7 +6195,7 @@ function openBattle(after) {
     // FB3-BT4b: no command menu while a move is playing (dash out / strike / return, skill, item ...): it used to stay mounted and slide along with the attacker
     const acts = currentTurn?.side==='foe' || phase || dash || b.commandBusy || !commandMenuOpen || rest || (b.kind === 'zoneBoss' && !b.prepStarted) || b.over ? '' :
       `<section class="command-wheel actor-wheel battle-command-dock battle9-menu ${phase?'busy':''} ${pending?'targeting':''}" aria-label="${esc(actor.name)} — คำสั่งต่อสู้">
-        <div class="battle-command-heading"><b>${esc(isHelper ? LAMP.summonerName(actor.summonKey, getLang()) : actor.name)}</b>${isHelper ? `<small class="helper-acts-left" data-summon-acts="${actor.left}">${esc(lt('helper.acts', { n:actor.left, max:LAMP.HELPER_ACTS }))}</small>` : ''}</div>
+        <div class="battle-command-heading"><b>${esc(isHelper ? LAMP.summonerName(actor.summonKey, getLang()) : txName(actor.name))}</b>${isHelper ? `<small class="helper-acts-left" data-summon-acts="${actor.left}">${esc(lt('helper.acts', { n:actor.left, max:LAMP.HELPER_ACTS }))}</small>` : ''}</div>
         <div class="battle-command-tabs">${segments.map((v,i)=>`<button class="actor-segment" style="--command-index:${i}" data-command="${v.id}" ${v.action?`data-primary-action="${v.action}"`:''} aria-expanded="${commandPanel===v.id}" aria-pressed="${commandPanel===v.id||!!(v.action&&pending===v.action)}" ${v.disabled?`aria-disabled="true" title="${esc(v.reason)}"`:''} ${phase||v.disabled?'disabled':''}><span>${v.summon ? '<img src="img/ui/cmd-summon.webp?v=dr1b1-icons" width="18" height="18" alt="">' : ''}
           <span>${esc(battle9Label(v.label))}${v.disabled?`<em class="segment-reason">${esc(v.reason)}</em>`:''}</span></span></button>`).join('')}</div>
         ${segments.filter(v=>v.choices).map(v=>`<div class="command-options ${commandPanel===v.id&&!pending?'is-open':''}" data-options="${v.id}" ${commandPanel===v.id&&!pending?'':'inert'} aria-label="${esc(battle9Label(v.label))}">${v.choices}</div>`).join('')}
@@ -6328,17 +6329,17 @@ function openBattle(after) {
           const fallen = (b.fallen || []).includes(c.id);
           const shownMorale = view.hurtAt && foeHurt.before?.[c.id]?.hp != null ? foeHurt.before[c.id].hp : c.morale;   // FB5-BV4: a teammate's bar drops with the blow, not with the enemy's first step
           return `<button class="battle-portrait${view.defending?.[c.id] ? ' is-defending' : ''}${fallen ? ' is-fallen' : ''}" data-crew-pick="${esc(crewBattleKey(c))}" aria-label="${esc(c.name)}"${fallen ? ' aria-disabled="true" tabindex="-1"' : ''}>
-            ${b.protection?.[c.id] ? `<small class="battle-protection">โล่ ${b.protection[c.id].shield} · +${Math.round(b.protection[c.id].buff * 100)}%</small>` : ''}${view.defending?.[c.id] ? defendShieldHtml() : ''}<img src="${esc(crewArt(c, '-profile'))}" alt=""><b>${esc(c.name)}</b>
-            <div class="battle-numbered-meter">${meter(shownMorale, 100, 'health', t('battle.hp'))}<small>${Math.round(allyHp(g,{ ...c, morale:shownMorale }))}/${allyHpMax(g)}</small></div><span data-crew-ready="${esc(crewBattleKey(c))}">${meter(duration - remaining, duration, 'ready', c.name)}</span>${g.isFinalBattle() && c.k !== 'guard' ? `<small>กำลังใจ ${Math.round(c.morale)} · ฝึก ${c.upLv || 0}</small>` : ''}
+            ${b.protection?.[c.id] ? `<small class="battle-protection">โล่ ${b.protection[c.id].shield} · +${Math.round(b.protection[c.id].buff * 100)}%</small>` : ''}${view.defending?.[c.id] ? defendShieldHtml() : ''}<img src="${esc(crewArt(c, '-profile'))}" alt=""><b>${esc(txName(c.name))}</b>
+            <div class="battle-numbered-meter">${meter(shownMorale, 100, 'health', t('battle.hp'))}<small>${Math.round(allyHp(g,{ ...c, morale:shownMorale }))}/${allyHpMax(g)}</small></div><span data-crew-ready="${esc(crewBattleKey(c))}">${meter(duration - remaining, duration, 'ready', c.name)}</span>${g.isFinalBattle() && c.k !== 'guard' ? `<small>${tx(`กำลังใจ ${Math.round(c.morale)} · ฝึก ${c.upLv || 0}`)}</small>` : ''}
           </button>`;
         }).join('')}
         </div>
         <div class="battle-yama-card">
         ${battleWeaponHudHtml(b,g.weapons?.equipped)}
-        <button class="battle-portrait hero${view.defending?.you ? ' is-defending' : ''}" data-crew-pick="you">${view.defending?.you ? defendShieldHtml() : ''}<img src="${esc(artUrl('hero-yama-profile') || artUrl('hero-yama'))}" alt=""><b>${esc(HERO_NAME)}</b>
+        <button class="battle-portrait hero${view.defending?.you ? ' is-defending' : ''}" data-crew-pick="you">${view.defending?.you ? defendShieldHtml() : ''}<img src="${esc(artUrl('hero-yama-profile') || artUrl('hero-yama'))}" alt=""><b>${esc(txName(HERO_NAME))}</b>
           <div class="battle-numbered-meter">${meter(view.youHp, view.youMax, 'health', t('battle.hp'))}<small>${Math.round(view.youHp)}/${view.youMax}</small></div>
           <div class="battle-numbered-meter">${meter(mp, g.mpMax, 'mana', t('battle.mp'))}<small>${Math.round(mp)}/${g.mpMax}</small></div>
-          ${g.abilities.teamJudgment ? `<div class="battle-team-ultimate">${meter(5 - g.teamJudgmentRemaining(), 5, 'ready', COMBAT_SKILLS.teamJudgment.name)}<small>${g.teamJudgmentRemaining() ? `อีก ${g.teamJudgmentRemaining()} เทิร์นยามา` : ''}</small></div>` : ''}
+          ${g.abilities.teamJudgment ? `<div class="battle-team-ultimate">${meter(5 - g.teamJudgmentRemaining(), 5, 'ready', COMBAT_SKILLS.teamJudgment.name)}<small>${g.teamJudgmentRemaining() ? tx(`อีก ${g.teamJudgmentRemaining()} เทิร์นยามา`) : ''}</small></div>` : ''}
           ${b.protection?.you ? `<small>โล่ ${b.protection.you.shield} · โจมตี +${Math.round(b.protection.you.buff * 100)}% (${b.protection.you.attacks})</small>` : ''}
         </button>
         </div>
@@ -6348,8 +6349,8 @@ function openBattle(after) {
         const beatenCard = g.battle?.kind === 'soul' && g.battle.over === 'win' ? soulCardForScare(g.queue.find(x => x.id === g.battle.soulId), storyFoeArt(f.sp)) : null;
         return `<div class="battle-boss-hud">
         <img src="${esc(revisedImageUrl(beatenCard || bossProfileOverride(f.sp, g.zone) || (String(f.sp ?? '').startsWith('leader-') ? storyFoeArt(f.sp) : artUrl(f.sp + '-profile') || storyFoeArt(f.sp))))}" alt="${esc(f.who)}" onerror="this.onerror=null;this.src='${esc(storyFoeArt(f.sp))}'">
-        <div class="battle-boss-status"><b>${esc(f.who)}</b>${meter(f.hp, f.maxHp, 'health', t('battle.morale'))}<small>${esc(t('battle.morale'))} ${Math.round(f.hp)}/${f.maxHp}</small></div>
-        ${f.sub ? `<p>${esc(f.sub)}</p>` : ''}
+        <div class="battle-boss-status"><b>${esc(txName(f.who))}</b>${meter(f.hp, f.maxHp, 'health', t('battle.morale'))}<small>${esc(t('battle.morale'))} ${Math.round(f.hp)}/${f.maxHp}</small></div>
+        ${f.sub ? `<p>${esc(tx(f.sub))}</p>` : ''}
       </div>`; })() : ''/* e4 (owner 13 Nov): no speech box under the enemies - demons, werewolves ... do not talk */}
     `);
     if (view.foes?.length > 1) {
@@ -6358,7 +6359,7 @@ function openBattle(after) {
       stage.querySelectorAll('.foe-group [data-foe-id]').forEach((el, i) => {
         const f = view.foes[i], number = (seen.get(f.who) || 0) + 1;
         seen.set(f.who, number);
-        const name = counts.get(f.who) > 1 ? `${f.who} ${number}/${counts.get(f.who)}` : f.who;
+        const name = counts.get(f.who) > 1 ? `${txName(f.who)} ${number}/${counts.get(f.who)}` : txName(f.who);
         el.querySelector('.plate b').textContent = name;
         el.setAttribute('aria-label', `${name} ${Math.round(f.hp)}/${f.maxHp}`);
       });
@@ -6781,7 +6782,7 @@ function openBattle(after) {
         cut.style.animationDuration = `${duration}ms`;
         const label = document.createElement('strong');
         label.className = 'cutscene-title';
-        label.textContent = COMBAT_SKILLS[skill].name;
+        label.textContent = tx(COMBAT_SKILLS[skill].name);
         cut.append(label);
         let frame = 0, done = false, timer;
         const show = () => showSkillFrame(cut, battleCutscenes.image(sources[frame]));
@@ -9136,13 +9137,13 @@ function openStation(k, emergency = false, atPractice = false) {
       if (mine()) { ov.hidden = true; ov.replaceChildren(); panels(); refresh(); }
     };
     trainingQuit = teardown;
-    ov.innerHTML = `<div class="mg-head"><b>${esc(game.name)}</b><button class="mg-x" type="button">✕ ปิด / Close</button></div>
+    ov.innerHTML = `<div class="mg-head"><b>${esc(tx(game.name))}</b><button class="mg-x" type="button">✕ ปิด / Close</button></div>
       <div class="mg-intro"><p>${esc(game.tip)}</p>
         <p>2 ครั้ง / 100 วาระ · พัก 30 วาระ · ปิดหลังเริ่มเสียครั้ง / 2 attempts per 100 ticks; 30 tick cooldown; quitting consumes attempt</p>
         <label>ผู้ฝึก / Trainee <select class="training-target"></select></label>
         <p class="training-why" role="status"></p>
         <button class="gold mg-start" type="button">▶ เริ่ม / Start</button></div>
-      <button class="training-pause" type="button" hidden>พัก / Pause</button><div class="mg-stage" hidden></div>`;
+      <button class="training-pause" type="button" hidden>${tx('พัก / Pause')}</button><div class="mg-stage" hidden></div>`;
     const select = ov.querySelector('select');
     for (const actor of g.trainingTargets(sk)) {
       const option = document.createElement('option'); option.value = actor.id;
@@ -9183,7 +9184,7 @@ function openStation(k, emergency = false, atPractice = false) {
     pauseButton.onclick = () => {
       if (g.paused && !pauseOwned) return;
       pauseOwned = !pauseOwned; g.paused = pauseOwned;
-      pauseButton.textContent = pauseOwned ? 'เล่นต่อ / Resume' : 'พัก / Pause';
+      pauseButton.textContent = pauseOwned ? 'เล่นต่อ / Resume' : tx('พัก / Pause');
     };
     start.onclick = () => {
       if (session || closed) return;
@@ -9244,7 +9245,7 @@ function openStation(k, emergency = false, atPractice = false) {
     if(k === 'lokan') ov.style.background = 'center / cover no-repeat url("'+stBg(k)+'")';
     // Relative URLs in var() resolve against training.css, not the game page.
     ov.style.setProperty('--room-image', `url("${new URL(stBg(k), document.baseURI).href}")`);
-    ov.innerHTML='<div class="mg-head"><b>'+esc(def.name)+'</b><button class="mg-x" type="button">✕ '+esc(t('room.close'))+'</button></div><div class="mg-stage"></div>';
+    ov.innerHTML='<div class="mg-head"><b>'+esc(tx(def.name))+'</b><button class="mg-x" type="button">✕ '+esc(t('room.close'))+'</button></div><div class="mg-stage"></div>';
     const stage=ov.querySelector('.mg-stage');
     const rank=k==='krajok'?LAMP.lampSlotCount(g):drillRank(g,k)+(k==='lokan'?1:0);
     // FB11 KJ1 (owner e46): the how-to, the reward and the button stand in one frame, not as loose lines over the room picture.
@@ -9252,9 +9253,9 @@ function openStation(k, emergency = false, atPractice = false) {
     let stop=null,closed=false,settled=false,paused=false;
     const light=k==='lokan'||k==='lan'?mountDrillLight(ov,zone,k,stBg(k)):null;   // FB12-MG1: the lit floor the people stand on
     const pause=document.createElement('button');
-    pause.type='button';pause.textContent='พัก / Pause';pause.hidden=true;
+    pause.type='button';pause.textContent=tx('พัก / Pause');pause.hidden=true;
     ov.querySelector('.mg-head').prepend(pause);
-    pause.onclick=()=>{paused=!paused;pause.textContent=paused?'เล่นต่อ / Resume':'พัก / Pause';};
+    pause.onclick=()=>{paused=!paused;pause.textContent=paused?'เล่นต่อ / Resume':tx('พัก / Pause');};
     const alive=()=>!closed&&mine()&&zone===g.zone&&g.stations.includes(station);
     let rising=false;
     const unlock=()=>{
@@ -9357,7 +9358,7 @@ function openStation(k, emergency = false, atPractice = false) {
     ov.hidden = false;
     ov.classList.toggle('mg-documents',sk === 'sala');
     ov.innerHTML = `
-      <div class="mg-head"><b>${sk === 'sala' ? '' : game.icon || '🎮'} ${esc(game.name)}</b>${sk === 'sala' ? `<button class="doc-pause" type="button" aria-pressed="false">${esc(t('doc.pause'))}</button>` : ''}<button class="mg-x" type="button">✕ ปิด</button></div>
+      <div class="mg-head"><b>${sk === 'sala' ? '' : game.icon || '🎮'} ${esc(tx(game.name))}</b>${sk === 'sala' ? `<button class="doc-pause" type="button" aria-pressed="false">${esc(t('doc.pause'))}</button>` : ''}<button class="mg-x" type="button">✕ ปิด</button></div>
       <div class="mg-intro">
         <p class="mg-tip">${esc(game.tip)}</p>
         <button class="gold mg-start" type="button">▶ เริ่มเลย</button>
@@ -9967,7 +9968,7 @@ function renderStoryTalk(root, lines, { actions = [], extraHtml = '', onEnd = ()
     if (line.card) { drop(); mode('card'); card(line, { canBack:index > 0, last:last && !actions.length, onNext:forward, onBack:backward, onSkip:skip }); return; }
     if (!box) mount();
     back.disabled = index === 0;
-    if (head) { head.textContent = line.title || ''; head.hidden = !line.title; }
+    if (head) { head.textContent = tx(line.title || ''); head.hidden = !line.title; }
     const choose = last && actions.length > 0;
     stage.speak(line.speaker === 'none' ? '' : line.actor, line.reveal);
     box.show({

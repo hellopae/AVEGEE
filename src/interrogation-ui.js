@@ -6,13 +6,13 @@ const safeColor=color=>/^#[\da-f]{3,8}$/i.test(color||'')?color:'#d4a355';
 export function mountInterrogationStyles(){
   if(typeof document==='undefined'||document.getElementById('interrogation-role-styles'))return;
   const link=document.createElement('link');link.id='interrogation-role-styles';link.rel='stylesheet';
-  link.href=new URL('./interrogation-ui.css?v=20261112-fb12b-fb12-spirit-poses-fb3t3',import.meta.url).href;document.head.appendChild(link);
+  link.href=new URL('./interrogation-ui.css?v=20261112-fb12b-fb12-spirit-poses-fb3t3-en1',import.meta.url).href;document.head.appendChild(link);
 }
 
 /** P2: the trait lives on the spirit's name tag — icon first (never colour alone), colour second. */
 export function spiritNameHtml(trait,name){
   const label=trait?`ลักษณะ: ${trait.label}`:'';
-  return `<span class="nm spirit-name"${trait?` data-spirit-trait="${esc(trait.key)}" style="--trait-color:${safeColor(trait.color)}" aria-label="${esc(`${name} · ${label}`)}" title="${esc(label)}"`:''}>${trait?`<span class="trait-symbol" aria-hidden="true">${esc(trait.icon)}</span>`:''}<span class="spirit-name-text">${esc(name)}</span></span>`;
+  return `<span class="nm spirit-name${/^[\x20-\x7e]{23,}$/.test(name)?' is-long':''}"${trait?` data-spirit-trait="${esc(trait.key)}" style="--trait-color:${safeColor(trait.color)}" aria-label="${esc(`${name} · ${label}`)}" title="${esc(label)}"`:''}>${trait?`<span class="trait-symbol" aria-hidden="true">${esc(trait.icon)}</span>`:''}<span class="spirit-name-text">${esc(name)}</span></span>`;
 }
 
 export function keeperCurrentJob(game,keeper){

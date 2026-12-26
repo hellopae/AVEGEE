@@ -118,3 +118,5 @@
 /* FB12B-X3: on a short screen (1366x768) the portrait at the lower left stood on Yama's feet and on the edge of the command buttons. It shrinks with the
    height; from about 1040px tall up it is the same 115px as before, so 1920x1080 does not change. */
 @media(min-width:701px) and (min-height:501px){.trial-comment8 .hud-bottom .port.you img{width:clamp(48px,calc(20vh - 90px),115px);height:clamp(48px,calc(20vh - 90px),115px)}}
+/* EN1: a long English soul name stays on one line, clear of the command buttons. Thai names never get this class. */
+@media(min-width:701px){.trial-comment8 .hud-stage .fig.foe .nm.spirit-name.is-long{font-size:13px}}

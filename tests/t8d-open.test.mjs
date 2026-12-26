@@ -88,7 +88,7 @@ test('the four reinforcements carry Rae\'s labels; the Zone 4 one says Gate Guar
   setLang('th'); assert.deepEqual(Object.values(r).map(a => a.art), ['crew-plerng', 'crew-dam', 'crew-boon', 'crew-guard']);
   assert.equal(finalReinforcementLabel('th', 'th'), 'เพลิงและกุมภัณฑ์'); assert.equal(finalReinforcementLabel('asia', 'th'), 'ดำ (คุโร) และกวนอู'); assert.equal(finalReinforcementLabel('west', 'th'), 'บุญ (เกรซ) และแวน เฮลซิง');
   assert.equal(finalReinforcementLabel('cyberhell', 'th'), 'ผู้เฝ้าด่านโซน 4'); assert.equal(finalReinforcementLabel('cyberhell', 'en'), 'Zone 4 Gate Guard'); assert.equal(r.cyberhell.name, 'ผู้เฝ้าด่านโซน 4');
-  assert.deepEqual(['th', 'asia', 'west'].map(z => finalReinforcementLabel(z, 'en')), ['Pleng and Kumphan', 'Dam (Kuro) and Guan Yu', 'Boon (Grace) and Van Helsing']);
+  assert.deepEqual(['th', 'asia', 'west'].map(z => finalReinforcementLabel(z, 'en')), ['Plerng and Kumphan', 'Dam (Kuro) and Guan Yu', 'Boon (Grace) and Van Helsing']);
   setLang('en'); try { assert.equal(finalEventActors(g).find(a => a.sourceZone === 'cyberhell' && a.reinforcement).name, 'Zone 4 Gate Guard'); } finally { setLang('th'); }
 });
 
