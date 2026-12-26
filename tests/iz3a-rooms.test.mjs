@@ -17,12 +17,12 @@ import {roomExit} from '../src/proximity.js';
 const contacts={...first.contacts,...second.contacts};
 const samples={...first.samples,...second.samples};
 
-const preview=key=>roomBlockout('west',key,roomBackground('west',key),'?blockout=1');
+const preview=key=>roomBlockout('west',key,roomBackground('west',key,'?blockout=1'),'?blockout=1');
 for(const key of Object.keys(contacts)){
   const scene=westRooms[key],p=preview(key);
   const original=wideStationRoom('west',key)??(key==='tea'?teaRoom('west'):
-    {souls:[],me:[.5,.9],walk:[.2,.65,.8,.94],act:[.5,.7]});
-  const room={image:roomBackground('west',key),exit:roomExit(key,'west',original),...original};
+    {souls:[],me:[.812,.834],walk:[.2,.65,.8,.94],act:[.55,.55]});
+  const room={image:roomBackground('west',key,'?blockout=1'),exit:roomExit(key,'west',original,'?blockout=1'),...original};
   const group=key in first.contacts?'IZ3a ':'IZ3b ';
   const cuts=roomCuts(key,'west');
   const {width:w,height:h}=p;
@@ -35,13 +35,7 @@ for(const key of Object.keys(contacts)){
       assert.equal(roomBlockout('west',key,room.image,q),null);
     for(const zone of ['asia','cyberhell','th']){
       const other=roomBlockout(zone,key,room.image,'?blockout=1');
-      if(key==='canteen' && zone==='cyberhell'){
-        assert.equal(other.zone,zone);
-        assert.deepEqual(other.layers,p.layers);
-        assert.equal(other.front,p.front);
-        assert.deepEqual(other.rows,p.rows);
-        assert.equal(roomFlames(other).patchSrc,roomFlames(p).patchSrc);
-      }else assert.equal(other,null);
+      assert.equal(other,null);
     }
     assert.equal(roomBlockout('west',key,'other.webp','?blockout=1'),null);
   });

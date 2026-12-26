@@ -1,0 +1,33 @@
+     244 output/coordination/2026-12-26-cn1b/selected.txt
+Sat Dec 26 10:06:02 +07 2026
+Sat Dec 26 10:06:39 +07 2026
+Sat Dec 26 10:07:19 +07 2026
+Sat Dec 26 10:08:02 +07 2026
+Sat Dec 26 10:10:21 +07 2026
+✖ IZ2b canteen matches its own painting and activation modes (3.359579ms)
+ℹ tests 728
+ℹ pass 727
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ duration_ms 77531.421192
+✖ failing tests:
+✖ IZ2b canteen matches its own painting and activation modes (3.359579ms)
+ℹ tests 462
+ℹ pass 462
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ duration_ms 259340.705953
+ℹ tests 483
+ℹ pass 483
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ duration_ms 119720.885621
+ℹ tests 459
+ℹ pass 459
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ duration_ms 36600.042014

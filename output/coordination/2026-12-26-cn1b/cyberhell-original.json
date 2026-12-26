@@ -1,0 +1,35 @@
+{
+  "phase": "original",
+  "z": "cyberhell",
+  "old": true,
+  "errors": [],
+  "nativeDpr": 2,
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
+  "query": "",
+  "reduced": true,
+  "src": "img/food-art/interior.webp",
+  "exit": {
+    "x": 0.5,
+    "y": 0.9
+  },
+  "spawn": [
+    0.5,
+    0.9,
+    null,
+    null
+  ],
+  "hero": "cyberhell",
+  "layers": [
+    [
+      1664,
+      936,
+      "1"
+    ],
+    [
+      1664,
+      936,
+      "0"
+    ]
+  ],
+  "raw": "3dab2afdcab335843052eb90078d68a1021ecb8279879512a54aa1f2192057df"
+}

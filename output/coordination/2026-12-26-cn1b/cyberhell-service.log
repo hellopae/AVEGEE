@@ -1,0 +1,50 @@
+before 20 {
+  round: 1,
+  stock: 3008,
+  pickup: 4288,
+  delivered: 9504,
+  meals: 2,
+  served: 1,
+  food: 10.870000000000003,
+  cooked: 4,
+  coin: 9577,
+  hash: 'b2f9dee2b156c46462e6c7fd2758fd8eef27f0176de4fe05ab85060787b47251'
+} {
+  round: 20,
+  stock: 3008,
+  pickup: 4288,
+  delivered: 9744,
+  meals: 2,
+  served: 1,
+  food: 10.860000000000003,
+  cooked: 4,
+  coin: 9577,
+  hash: '3329dda1e9806a352dee7c22457f7a45a2994b5ece4a2921913251503123bfcd'
+}
+(node:27652) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+after 20 {
+  round: 1,
+  stock: 3008,
+  pickup: 4288,
+  delivered: 9504,
+  meals: 2,
+  served: 1,
+  food: 10.870000000000003,
+  cooked: 4,
+  coin: 9577,
+  hash: 'b2f9dee2b156c46462e6c7fd2758fd8eef27f0176de4fe05ab85060787b47251'
+} {
+  round: 20,
+  stock: 3008,
+  pickup: 4288,
+  delivered: 9744,
+  meals: 2,
+  served: 1,
+  food: 10.860000000000003,
+  cooked: 4,
+  coin: 9577,
+  hash: '3329dda1e9806a352dee7c22457f7a45a2994b5ece4a2921913251503123bfcd'
+}
+(node:27880) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)

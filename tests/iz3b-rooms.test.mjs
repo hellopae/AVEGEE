@@ -12,7 +12,7 @@ import {TEA_ENTRY,teaSeatPoint,TEA_SEAT_COUNT} from '../src/tea-staff-rest.js';
 import {teaRoom,niraRunPose,TEA_SLEEP_MS,TEA_WAKE_MS,RECOVERY_LIE_MS,
   RECOVERY_NIRA_RUN_MS,RECOVERY_NIRA_SAY_MS} from '../src/tea-recovery.js';
 
-const preview=key=>roomBlockout('west',key,roomBackground('west',key),'?blockout=1');
+const preview=key=>roomBlockout('west',key,roomBackground('west',key,'?blockout=1'),'?blockout=1');
 const box={ox:0,oy:0,w:1000,h:535};
 function fireOrder(key,time,x,y){
   const plan=preview(key),fx=roomFlames(plan),acts=[],frames=[],patches=[],lips=[];
@@ -232,7 +232,7 @@ test('IZ3b canteen keeps the cooks and stove behind the counter and clears both 
   const counter=q.layerDepth({src:cuts.counter});
   assert.equal(WEST_CANTEEN_ROOM.cooks.length,3);
   for(const [x,y] of WEST_CANTEEN_ROOM.cooks){
-    assert.ok(!q.inside(x,y));
+    assert.ok(q.inside(x,y));
     assert.ok(q.heroDepth(x,y)<counter);
   }
   assert.equal(WEST_CANTEEN_ROOM.spots.length,6);

@@ -1,0 +1,10 @@
+Sat Dec 26 10:15:21 +07 2026
+loaded west
+{'spawn': [0.812, 0.834, None, None], 'exit': {'x': 0.884, 'y': 0.95, 'reach': 0.041, 'label': 'ออกไปแผนที่'}, 'canvases': [[2812, 1505], [2812, 1505], [442, 249], [167, 90]]}
+walked to exit
+count 524 errors []
+loaded cyberhell
+{'spawn': [0.812, 0.834, None, None], 'exit': {'x': 0.884, 'y': 0.95, 'reach': 0.041, 'label': 'ออกไปแผนที่'}, 'canvases': [[2812, 1505], [2812, 1505], [167, 90]]}
+walked to exit
+count 515 errors []
+Sat Dec 26 10:15:43 +07 2026

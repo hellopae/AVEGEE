@@ -1,0 +1,53 @@
+Sat Dec 26 10:18:41 +07 2026
+checking west default
+loaded west
+count 544 errors []
+Traceback (most recent call last):
+  File "/Users/agapae/agapae-work/.claude-worktrees/.codex-worktrees/20261226T025133Z-a13033dc/output/coordination/2026-12-26-cn1b/switches.py", line 49, in <module>
+    pg.wait_for_function("document.querySelector('.st-room canvas[width=\"167\"]') && window.__room",timeout=10000)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/playwright/sync_api/_generated.py", line 12809, in wait_for_function
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.wait_for_function(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        )
+        ^
+    )
+    ^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/playwright/_impl/_sync_base.py", line 115, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/playwright/_impl/_page.py", line 1153, in wait_for_function
+    return await self._main_frame.wait_for_function(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/playwright/_impl/_frame.py", line 941, in wait_for_function
+    await self._channel.send("waitForFunction", self._timeout, params)
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 76, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 632, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TargetClosedError: Page.wait_for_function: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /Users/agapae/Library/Caches/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-mac-x64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --single-process --no-zygote --disable-gpu --user-data-dir=/var/folders/2v/kjjnxb157l56tczr43l5lv300000gn/T/playwright_chromiumdev_profile-fDy2re --remote-debugging-pipe --no-startup-window
+<launched> pid=28791
+[pid=28791][err] [1226/101842.017291:ERROR:base/power_monitor/thermal_state_observer_mac.mm:140] ThermalStateObserverMac unable to register to power notifications. Result: 9
+[pid=28791][err] [1226/101842.019919:ERROR:net/dns/dns_config_service_posix.cc:138] DNS config watch failed to start.
+[pid=28791][err] 2026-12-26 10:18:42.030 chrome-headless-shell[28791:219858] Failure on line 687 in function id scheduleApplicationNotification(LSNotificationCode, NSWorkspaceNotificationCenter *): noErr == _LSModifyNotification(notificationID, 1, &code, 0, NULL, NULL, NULL)
+[pid=28791][err] 2026-12-26 10:18:42.031 chrome-headless-shell[28791:219877] XPC error for connection com.apple.backupd.sandbox.xpc: Connection invalid
+[pid=28791][err] 2026-12-26 10:18:42.181 chrome-headless-shell[28791:219859] Connection Invalid error for service com.apple.hiservices-xpcservice.
+[pid=28791][err] 2026-12-26 10:18:42.181 chrome-headless-shell[28791:219858] Error received in message reply handler: Connection invalid
+[pid=28791][err] 2026-12-26 10:18:42.190 chrome-headless-shell[28791:219872] XPC error for connection com.apple.backupd.sandbox.xpc: Connection invalid
+[pid=28791][err] 2026-12-26 10:18:42.192 chrome-headless-shell[28791:219872] XPC error for connection com.apple.backupd.sandbox.xpc: Connection invalid
+[pid=28791][err] [1226/101842.219099:ERROR:ui/display/mac/cv_display_link_mac.mm:195] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=28791][err] [1226/101842.297927:ERROR:ui/display/mac/cv_display_link_mac.mm:195] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[pid=28791][err] [1226/101849.352880:FATAL:base/mac/mac_util.mm:379] Check failed: . : Operation not permitted (1)
+[pid=28791] <process did exit: exitCode=null, signal=SIGTRAP>
+[pid=28791] starting temporary directories cleanup
+Sat Dec 26 10:18:49 +07 2026

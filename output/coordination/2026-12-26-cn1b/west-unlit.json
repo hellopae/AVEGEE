@@ -1,0 +1,41 @@
+{
+  "phase": "unlit",
+  "z": "west",
+  "old": false,
+  "errors": [],
+  "nativeDpr": 2,
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
+  "query": "?blockout=1&light=0",
+  "reduced": true,
+  "src": "img/food-art/interior-west-v1.webp",
+  "exit": {
+    "x": 0.884,
+    "y": 0.95,
+    "reach": 0.041
+  },
+  "spawn": [
+    0.812,
+    0.834,
+    null,
+    null
+  ],
+  "lit": false,
+  "hero": "west",
+  "layers": [
+    [
+      1664,
+      936,
+      "1"
+    ],
+    [
+      1664,
+      936,
+      "0"
+    ],
+    [
+      442,
+      249,
+      "0"
+    ]
+  ]
+}

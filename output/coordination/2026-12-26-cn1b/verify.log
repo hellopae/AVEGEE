@@ -1,0 +1,42 @@
+identical baked rooms 42
+versioned paths 10
+matching room frames 42
+west four UI modes and floor checks OK
+west dialog requests 524 fallback images identical, 20 matching rounds incl saves {
+  stock: [ 3008, 3008 ],
+  pickup: [ 3488, 3488 ],
+  delivered: [ 8736, 10176 ],
+  meals: [ 1, 2 ],
+  served: [ 1, 1 ],
+  cooked: [ 4, 4 ]
+}
+west 36 points, empty + reduced-motion diffs = 0, 8 light frames. draw ms [
+  { mean: 0.6576388888707798, median: 0.5, p95: 1.2000000001862645 },
+  {
+    mean: 0.4770833333216918,
+    median: 0.40000000037252903,
+    p95: 0.7999999998137355
+  }
+] delta -0.18055555554908803
+cyberhell four UI modes and floor checks OK
+cyberhell dialog requests 515 fallback images identical, 20 matching rounds incl saves {
+  stock: [ 3008, 3008 ],
+  pickup: [ 4288, 4288 ],
+  delivered: [ 8784, 10320 ],
+  meals: [ 1, 2 ],
+  served: [ 1, 1 ],
+  cooked: [ 4, 4 ]
+}
+cyberhell 36 points, empty + reduced-motion diffs = 0, 8 light frames. draw ms [
+  { mean: 1.322916666621394, median: 1.2000000001862645, p95: 2 },
+  {
+    mean: 1.2624999999987065,
+    median: 1.2000000001862645,
+    p95: 1.599999999627471
+  }
+] delta -0.06041666662268752
+group 0 728
+group 1 462
+group 2 483
+group 3 461
+total 2134

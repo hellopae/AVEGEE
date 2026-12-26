@@ -1,0 +1,13 @@
+Sat Dec 26 10:04:44 +07 2026
+(node:20157) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+python3 scripts/build-route-blockout.py --rooms  337.68s user 3.09s system 98% cpu 5:45.04 total
+Sat Dec 26 10:10:30 +07 2026
+perl: warning: Setting locale failed.
+perl: warning: Please check that your locale settings:
+	LC_ALL = "C.UTF-8",
+	LC_CTYPE = "en_US.UTF-8",
+	LANG = "en_US.UTF-8"
+    are supported and installed on your system.
+perl: warning: Falling back to a fallback locale ("en_US.UTF-8").
+src/route-blockout/rooms-baked.js: OK

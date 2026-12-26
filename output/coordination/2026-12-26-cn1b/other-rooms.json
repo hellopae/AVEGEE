@@ -1,0 +1,438 @@
+{
+  "th": {
+    "sala": [
+      "img/rooms-wide/th-sala.webp",
+      "th",
+      "5694095eb788bec9d32dc7c1d387c74cd38ead159bbfa44a0a946363e73d4729"
+    ],
+    "krata": [
+      "img/rooms-wide/th-krata-v2.webp",
+      "th",
+      "757c1c758bf628c4b51587cc7e7aa56042c647f863fbb93dd786328bd91b4869"
+    ],
+    "lan": [
+      "img/rooms-wide/th-lan-v2.webp",
+      "th",
+      "966a7b2c796bab30912585c1d517fcafc5d7b578c6b11581e37d8425f9808fac"
+    ],
+    "dab": [
+      "img/rooms-wide/th-dab.webp",
+      "th",
+      "820211a3765a17b3dda1c8e8eb02bfbbe66588d6c82cefe2dfdf5ef1445c78bb"
+    ],
+    "ngiw": [
+      "img/rooms-wide/th-ngiw.webp",
+      "th",
+      "4d05f638db1be92aa0471cbf054a1e7fdac3aac01d12b21a0d24b2230149759d"
+    ],
+    "lokan": [
+      "img/rooms-wide/th-lokan-ice-v2.webp",
+      "th",
+      "a604842460e1087792959a51ceef5e612e7366dae942519a7580be668b2a95ec"
+    ],
+    "tarang": [
+      "img/rooms-wide/th-tarang-v2.webp",
+      "th",
+      "75940a7acef4bdeda36ee5be4fdaac80df0b380db56d990617c828aadaf61aee"
+    ],
+    "sawan": [
+      "img/rooms-wide/th-sawan.webp",
+      "th",
+      "21e59a2f14673f7c565b307714f9a0e8ec1229f4a0c71c7bfb41889714ada263"
+    ],
+    "krajok": [
+      "img/rooms-wide/th-krajok.webp?v=20261018-n1b",
+      "th",
+      "7e0ccd1169236b67fcb1bba5723a102716bf0bf8cc0e28e679bfa8a7a032e542"
+    ],
+    "tea": [
+      "img/tea-th-recovery-v2.webp",
+      "th",
+      "7285d4e5574025e5518677eec9a3416b02ee34ef3eb1c1c8d3f0e018fe0656ed"
+    ],
+    "canteen": [
+      "img/food-art/interior-th.webp",
+      "th",
+      "d2fd3f9519a2e71bfe827bb91ef65091a06163a4495c2e8a976d8c8ac519d435"
+    ]
+  },
+  "th-now": {
+    "sala": [
+      "img/rooms-wide/th-sala.webp",
+      "th",
+      "5694095eb788bec9d32dc7c1d387c74cd38ead159bbfa44a0a946363e73d4729"
+    ],
+    "krata": [
+      "img/rooms-wide/th-krata-v2.webp",
+      "th",
+      "757c1c758bf628c4b51587cc7e7aa56042c647f863fbb93dd786328bd91b4869"
+    ],
+    "lan": [
+      "img/rooms-wide/th-lan-v2.webp",
+      "th",
+      "966a7b2c796bab30912585c1d517fcafc5d7b578c6b11581e37d8425f9808fac"
+    ],
+    "dab": [
+      "img/rooms-wide/th-dab.webp",
+      "th",
+      "820211a3765a17b3dda1c8e8eb02bfbbe66588d6c82cefe2dfdf5ef1445c78bb"
+    ],
+    "ngiw": [
+      "img/rooms-wide/th-ngiw.webp",
+      "th",
+      "4d05f638db1be92aa0471cbf054a1e7fdac3aac01d12b21a0d24b2230149759d"
+    ],
+    "lokan": [
+      "img/rooms-wide/th-lokan-ice-v2.webp",
+      "th",
+      "a604842460e1087792959a51ceef5e612e7366dae942519a7580be668b2a95ec"
+    ],
+    "tarang": [
+      "img/rooms-wide/th-tarang-v2.webp",
+      "th",
+      "75940a7acef4bdeda36ee5be4fdaac80df0b380db56d990617c828aadaf61aee"
+    ],
+    "sawan": [
+      "img/rooms-wide/th-sawan.webp",
+      "th",
+      "21e59a2f14673f7c565b307714f9a0e8ec1229f4a0c71c7bfb41889714ada263"
+    ],
+    "krajok": [
+      "img/rooms-wide/th-krajok.webp?v=20261018-n1b",
+      "th",
+      "7e0ccd1169236b67fcb1bba5723a102716bf0bf8cc0e28e679bfa8a7a032e542"
+    ],
+    "tea": [
+      "img/tea-th-recovery-v2.webp",
+      "th",
+      "7285d4e5574025e5518677eec9a3416b02ee34ef3eb1c1c8d3f0e018fe0656ed"
+    ],
+    "canteen": [
+      "img/food-art/interior-th.webp",
+      "th",
+      "d2fd3f9519a2e71bfe827bb91ef65091a06163a4495c2e8a976d8c8ac519d435"
+    ]
+  },
+  "asia": {
+    "sala": [
+      "img/rooms-wide/asia-sala.webp",
+      "asia",
+      "cbf6ee1c035526535074acf477b80ba62955182adcf1cfe055ac562ecf9f64db"
+    ],
+    "krata": [
+      "img/rooms-wide/asia-krata.webp",
+      "asia",
+      "ba6ba4263a1bc2c913ae717a4a835b3118f1a9148cb16b353506884ba8c8fe6c"
+    ],
+    "lan": [
+      "img/rooms-wide/asia-lan.webp",
+      "asia",
+      "739c85bc78ff347b9e9298facbdaa6a655574e58fb1479ecd740eaf62ba9f654"
+    ],
+    "dab": [
+      "img/rooms-wide/asia-dab.webp",
+      "asia",
+      "780dd52896f80037d1bd86d8d6ab3cacb6abfc2ab0e21953eac9883bd9fd45fc"
+    ],
+    "ngiw": [
+      "img/rooms-wide/asia-ngiw.webp",
+      "asia",
+      "a11997640e2006e8aa284cb3cebf9ab560abad85fc760daa6b5896377c528393"
+    ],
+    "lokan": [
+      "img/rooms-wide/asia-lokan-ice-v2.webp",
+      "asia",
+      "9634dec8d0cc057aa82f7621dbdf4067e9c77d4aa926be855e143ac922d59867"
+    ],
+    "tarang": [
+      "img/rooms-wide/asia-tarang.webp",
+      "asia",
+      "d4e1bb38bb2825c252aa596a13d1769312ed03b3df36fdbee750e07d93cd8d43"
+    ],
+    "sawan": [
+      "img/rooms-wide/asia-sawan.webp",
+      "asia",
+      "8c1962ddb72c6e80ba1dc9317762fe5dd05202d705fe2d1dedfa88995af702f5"
+    ],
+    "krajok": [
+      "img/rooms-wide/asia-krajok.webp?v=20261018-n1b",
+      "asia",
+      "1f107d5c10e09f31e927033a25cb9d6c1215f3cd09174d2384ebc41354761e7e"
+    ],
+    "tea": [
+      "img/tea-asia-recovery.webp",
+      "asia",
+      "2ac5297d5755e37c46a432781a7dba232e2dac5a08be6859c74662c0deb45330"
+    ],
+    "canteen": [
+      "img/food-art/interior-asia-v1.webp",
+      "asia",
+      "821113f209d81ac3d237a875db10f34739e2ad3f16ab6805f577659bcb675731"
+    ]
+  },
+  "asia-now": {
+    "sala": [
+      "img/rooms-wide/asia-sala.webp",
+      "asia",
+      "cbf6ee1c035526535074acf477b80ba62955182adcf1cfe055ac562ecf9f64db"
+    ],
+    "krata": [
+      "img/rooms-wide/asia-krata.webp",
+      "asia",
+      "ba6ba4263a1bc2c913ae717a4a835b3118f1a9148cb16b353506884ba8c8fe6c"
+    ],
+    "lan": [
+      "img/rooms-wide/asia-lan.webp",
+      "asia",
+      "739c85bc78ff347b9e9298facbdaa6a655574e58fb1479ecd740eaf62ba9f654"
+    ],
+    "dab": [
+      "img/rooms-wide/asia-dab.webp",
+      "asia",
+      "780dd52896f80037d1bd86d8d6ab3cacb6abfc2ab0e21953eac9883bd9fd45fc"
+    ],
+    "ngiw": [
+      "img/rooms-wide/asia-ngiw.webp",
+      "asia",
+      "a11997640e2006e8aa284cb3cebf9ab560abad85fc760daa6b5896377c528393"
+    ],
+    "lokan": [
+      "img/rooms-wide/asia-lokan-ice-v2.webp",
+      "asia",
+      "9634dec8d0cc057aa82f7621dbdf4067e9c77d4aa926be855e143ac922d59867"
+    ],
+    "tarang": [
+      "img/rooms-wide/asia-tarang.webp",
+      "asia",
+      "d4e1bb38bb2825c252aa596a13d1769312ed03b3df36fdbee750e07d93cd8d43"
+    ],
+    "sawan": [
+      "img/rooms-wide/asia-sawan.webp",
+      "asia",
+      "8c1962ddb72c6e80ba1dc9317762fe5dd05202d705fe2d1dedfa88995af702f5"
+    ],
+    "krajok": [
+      "img/rooms-wide/asia-krajok.webp?v=20261018-n1b",
+      "asia",
+      "1f107d5c10e09f31e927033a25cb9d6c1215f3cd09174d2384ebc41354761e7e"
+    ],
+    "tea": [
+      "img/tea-asia-recovery.webp",
+      "asia",
+      "2ac5297d5755e37c46a432781a7dba232e2dac5a08be6859c74662c0deb45330"
+    ],
+    "canteen": [
+      "img/food-art/interior-asia-v1.webp",
+      "asia",
+      "821113f209d81ac3d237a875db10f34739e2ad3f16ab6805f577659bcb675731"
+    ]
+  },
+  "west": {
+    "sala": [
+      "img/rooms-wide/west-sala.webp",
+      "west",
+      "10d205c25dbfff1b7fa26899ed4823c548a11c879a0328f26e994b32201d474a"
+    ],
+    "krata": [
+      "img/rooms-wide/west-krata.webp",
+      "west",
+      "a62ea9a11e9d68e3c1e42c82625fd24b5137703b604362df2545b76e0dc4157e"
+    ],
+    "lan": [
+      "img/rooms-wide/west-lan.webp",
+      "west",
+      "09a37093e168ca085b79cd8062c627e110d4344050ffc17ce636da4754035b89"
+    ],
+    "dab": [
+      "img/rooms-wide/west-dab.webp",
+      "west",
+      "e5fce271cf20a37a096eb6a5cd8923c40d1a196faf5d42537a85f5513df038db"
+    ],
+    "ngiw": [
+      "img/rooms-wide/west-ngiw.webp",
+      "west",
+      "85c4c4821dc788ee46397a8e1642b614d64ab774800d766798ffc87bfbca0456"
+    ],
+    "lokan": [
+      "img/rooms-wide/west-lokan-ice-v2.webp",
+      "west",
+      "421abd949b7a415f141ba0504e9c3669d26b2027f8b5110892921f291df2a6d9"
+    ],
+    "tarang": [
+      "img/rooms-wide/west-tarang.webp",
+      "west",
+      "dc2634b4d5aa75f81d61b333704a1a81d7108888a0a3fd74a097fd7e6b966838"
+    ],
+    "sawan": [
+      "img/rooms-wide/west-sawan.webp",
+      "west",
+      "9155cac4d67c00b25ed030950d06f6fb0de2ec8bf5f62cbae123ceb78592edff"
+    ],
+    "krajok": [
+      "img/rooms-wide/west-krajok.webp",
+      "west",
+      "b947a3a9f0e8a7b6cf61c7b122640001e825a931b5b53a457e32607edda144b6"
+    ],
+    "tea": [
+      "img/tea-west-recovery.webp",
+      "west",
+      "9ddc4af5ddce7e45c128a2fdd9ee7a11fa260e2808e32d082ad5e09e44ec2959"
+    ]
+  },
+  "west-now": {
+    "sala": [
+      "img/rooms-wide/west-sala.webp",
+      "west",
+      "10d205c25dbfff1b7fa26899ed4823c548a11c879a0328f26e994b32201d474a"
+    ],
+    "krata": [
+      "img/rooms-wide/west-krata.webp",
+      "west",
+      "a62ea9a11e9d68e3c1e42c82625fd24b5137703b604362df2545b76e0dc4157e"
+    ],
+    "lan": [
+      "img/rooms-wide/west-lan.webp",
+      "west",
+      "09a37093e168ca085b79cd8062c627e110d4344050ffc17ce636da4754035b89"
+    ],
+    "dab": [
+      "img/rooms-wide/west-dab.webp",
+      "west",
+      "e5fce271cf20a37a096eb6a5cd8923c40d1a196faf5d42537a85f5513df038db"
+    ],
+    "ngiw": [
+      "img/rooms-wide/west-ngiw.webp",
+      "west",
+      "85c4c4821dc788ee46397a8e1642b614d64ab774800d766798ffc87bfbca0456"
+    ],
+    "lokan": [
+      "img/rooms-wide/west-lokan-ice-v2.webp",
+      "west",
+      "421abd949b7a415f141ba0504e9c3669d26b2027f8b5110892921f291df2a6d9"
+    ],
+    "tarang": [
+      "img/rooms-wide/west-tarang.webp",
+      "west",
+      "dc2634b4d5aa75f81d61b333704a1a81d7108888a0a3fd74a097fd7e6b966838"
+    ],
+    "sawan": [
+      "img/rooms-wide/west-sawan.webp",
+      "west",
+      "9155cac4d67c00b25ed030950d06f6fb0de2ec8bf5f62cbae123ceb78592edff"
+    ],
+    "krajok": [
+      "img/rooms-wide/west-krajok.webp",
+      "west",
+      "b947a3a9f0e8a7b6cf61c7b122640001e825a931b5b53a457e32607edda144b6"
+    ],
+    "tea": [
+      "img/tea-west-recovery.webp",
+      "west",
+      "9ddc4af5ddce7e45c128a2fdd9ee7a11fa260e2808e32d082ad5e09e44ec2959"
+    ]
+  },
+  "cyberhell": {
+    "sala": [
+      "img/rooms-wide/cyberhell-sala.webp",
+      "cyberhell",
+      "f31a46844f3f37a0d114bc38e8ce56b3abed96ff71900a93d5b58c6f879de99d"
+    ],
+    "krata": [
+      "img/rooms-wide/cyberhell-krata.webp",
+      "cyberhell",
+      "d80eff9ff351bd3eaf628018556c996d59a29ecd5e63b923932ece5e537bc088"
+    ],
+    "lan": [
+      "img/rooms-wide/cyberhell-lan.webp",
+      "cyberhell",
+      "bef140694fe193c3cd0d8ad0cfed0b3dad0d8e2919159f095f134492b4e1825f"
+    ],
+    "dab": [
+      "img/rooms-wide/cyberhell-dab.webp",
+      "cyberhell",
+      "fbec3360de6e455f0c43b89c7c1e15fb62bf39a810ad81d45d89df0f0bf8d7e6"
+    ],
+    "ngiw": [
+      "img/rooms-wide/cyberhell-ngiw.webp",
+      "cyberhell",
+      "aaff0147e16897647f4621c82ba14ba655a054f30e0ea56f72c3cc8ce8d1cc88"
+    ],
+    "lokan": [
+      "img/rooms-wide/cyberhell-lokan-ice-v2.webp",
+      "cyberhell",
+      "a8e021a9909580316fb4e8500b3a4bece596429446880defbbe84695fda99d3e"
+    ],
+    "tarang": [
+      "img/rooms-wide/cyberhell-tarang.webp",
+      "cyberhell",
+      "06ba992da8738b25a9a2d86f44ea2050b0f0f8c30e806f547019ad5b9695dbe0"
+    ],
+    "sawan": [
+      "img/rooms-wide/cyberhell-sawan.webp",
+      "cyberhell",
+      "0dd3d9b7484ac0f510f337107c7b4a17fde80b250e65b17fef5bb4eff05466e4"
+    ],
+    "krajok": [
+      "img/rooms-wide/cyberhell-krajok.webp?v=20261018-n1b",
+      "cyberhell",
+      "477342843b783fd66739fee92b4742cbe21154990f2dd4933faeac6a8dda82db"
+    ],
+    "tea": [
+      "img/tea-cyberhell-recovery.webp",
+      "cyberhell",
+      "fb125c3a06f6f589f0b24315562e5a0fe67f1178d06ebb584942de96624cbb77"
+    ]
+  },
+  "cyberhell-now": {
+    "sala": [
+      "img/rooms-wide/cyberhell-sala.webp",
+      "cyberhell",
+      "f31a46844f3f37a0d114bc38e8ce56b3abed96ff71900a93d5b58c6f879de99d"
+    ],
+    "krata": [
+      "img/rooms-wide/cyberhell-krata.webp",
+      "cyberhell",
+      "d80eff9ff351bd3eaf628018556c996d59a29ecd5e63b923932ece5e537bc088"
+    ],
+    "lan": [
+      "img/rooms-wide/cyberhell-lan.webp",
+      "cyberhell",
+      "bef140694fe193c3cd0d8ad0cfed0b3dad0d8e2919159f095f134492b4e1825f"
+    ],
+    "dab": [
+      "img/rooms-wide/cyberhell-dab.webp",
+      "cyberhell",
+      "fbec3360de6e455f0c43b89c7c1e15fb62bf39a810ad81d45d89df0f0bf8d7e6"
+    ],
+    "ngiw": [
+      "img/rooms-wide/cyberhell-ngiw.webp",
+      "cyberhell",
+      "aaff0147e16897647f4621c82ba14ba655a054f30e0ea56f72c3cc8ce8d1cc88"
+    ],
+    "lokan": [
+      "img/rooms-wide/cyberhell-lokan-ice-v2.webp",
+      "cyberhell",
+      "a8e021a9909580316fb4e8500b3a4bece596429446880defbbe84695fda99d3e"
+    ],
+    "tarang": [
+      "img/rooms-wide/cyberhell-tarang.webp",
+      "cyberhell",
+      "06ba992da8738b25a9a2d86f44ea2050b0f0f8c30e806f547019ad5b9695dbe0"
+    ],
+    "sawan": [
+      "img/rooms-wide/cyberhell-sawan.webp",
+      "cyberhell",
+      "0dd3d9b7484ac0f510f337107c7b4a17fde80b250e65b17fef5bb4eff05466e4"
+    ],
+    "krajok": [
+      "img/rooms-wide/cyberhell-krajok.webp?v=20261018-n1b",
+      "cyberhell",
+      "477342843b783fd66739fee92b4742cbe21154990f2dd4933faeac6a8dda82db"
+    ],
+    "tea": [
+      "img/tea-cyberhell-recovery.webp",
+      "cyberhell",
+      "fb125c3a06f6f589f0b24315562e5a0fe67f1178d06ebb584942de96624cbb77"
+    ]
+  }
+}

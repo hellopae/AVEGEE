@@ -1,0 +1,33 @@
+Sat Dec 26 10:19:07 +07 2026
+checking west default
+loaded west
+{'spawn': [0.5, 0.9, None, None], 'exit': {'x': 0.5, 'y': 0.9, 'reach': 0.1, 'label': 'ออกไปแผนที่'}, 'canvases': [[2812, 1505], [2812, 1505], [442, 249]]}
+walked to exit
+count 505 errors []
+checking west off
+loaded west
+{'spawn': [0.5, 0.9, None, None], 'exit': {'x': 0.5, 'y': 0.9, 'reach': 0.1, 'label': 'ออกไปแผนที่'}, 'canvases': [[2812, 1505], [2812, 1505], [442, 249]]}
+walked to exit
+count 504 errors []
+checking west unlit
+loaded west
+{'spawn': [0.812, 0.834, None, None], 'exit': {'x': 0.884, 'y': 0.95, 'reach': 0.041, 'label': 'ออกไปแผนที่'}, 'canvases': [[2812, 1505], [2812, 1505], [442, 249]]}
+walked to exit
+count 515 errors []
+checking cyberhell default
+loaded cyberhell
+{'spawn': [0.5, 0.9, None, None], 'exit': {'x': 0.5, 'y': 0.9, 'reach': 0.1, 'label': 'ออกไปแผนที่'}, 'canvases': [[2812, 1505], [2812, 1505]]}
+walked to exit
+count 503 errors []
+checking cyberhell off
+loaded cyberhell
+{'spawn': [0.5, 0.9, None, None], 'exit': {'x': 0.5, 'y': 0.9, 'reach': 0.1, 'label': 'ออกไปแผนที่'}, 'canvases': [[2812, 1505], [2812, 1505]]}
+walked to exit
+count 503 errors []
+checking cyberhell unlit
+loaded cyberhell
+{'spawn': [0.812, 0.834, None, None], 'exit': {'x': 0.884, 'y': 0.95, 'reach': 0.041, 'label': 'ออกไปแผนที่'}, 'canvases': [[2812, 1505], [2812, 1505]]}
+walked to exit
+count 499 errors []
+switches complete
+Sat Dec 26 10:20:01 +07 2026

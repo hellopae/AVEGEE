@@ -148,7 +148,7 @@ const westHearths={
     [1615,577,19,25,'braziers'],[1555,657,20,26,429],[724,735,19,28,'cups'],[958,735,19,28,'cups'],
   ]},
   tea:{w:1672,h:941,tile:[114,96,74],points:[[1142,255,29,29,175,1]]},
-  canteen:{w:1024,h:576,tile:[96,80,58],points:[[610,222,15,10,'kitchen',1]]},
+  canteen:{w:1664,h:936,tile:[96,80,58],points:[[984,360,21,13,'kitchen',1]]},
 };
 
 // A cutout reveals the scenery on the backdrop by erasing this canvas. The
@@ -214,6 +214,7 @@ const cyberhellHearths={
     [96,565,15,18,'forge',0,2],[94,604,13,9,'forge',1],
     [724,713,23,28,'beasts',0,2],[989,713,23,28,'beasts',0,2],
   ]},
+  canteen:{w:1664,h:936,tile:[96,80,58],points:[[984,360,21,13,'kitchen',1]]},
   krajok:{h:917,tile:[100,102,78],points:[
     [187,394,32,34,'basins'],[1566,323,29,29,'basins'],
   ]},
@@ -225,8 +226,7 @@ export const WEST_FRONT=9;
 export function roomFlames(plan){
   const {width,height,key}=plan;
   const asia=plan.zone==='asia';
-  // The shared kitchen has a single painted stove and hearth atlas.
-  const zone=plan.zone==='cyberhell'&&key==='canteen'?'west':plan.zone;
+  const zone=plan.zone;
   const west=zone==='west',cyber=zone==='cyberhell';
   const layered=west||cyber;
   const hearth=cyber?cyberhellHearths[key]:west&&westHearths[key];

@@ -1,0 +1,84 @@
+(node:19944) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ IZ3a sala requires an explicit preview on the correct painting (2.017341ms)
+✔ IZ3a sala connected floor and clearance around the projected bases (690.908148ms)
+ℹ 149186 legacy, 212264 preview
+✔ IZ3a sala steps reach bases, stations, keeper, spirits and exit (7.249099ms)
+✔ IZ3a sala original cut colors, open gaps and no opaque scenery under foreground feet (1306.257447ms)
+✔ IZ3a krata requires an explicit preview on the correct painting (0.353566ms)
+✔ IZ3a krata connected floor and clearance around the projected bases (863.105649ms)
+ℹ 112390 legacy, 204635 preview
+✔ IZ3a krata steps reach bases, stations, keeper, spirits and exit (3.329137ms)
+✔ IZ3a krata original cut colors, open gaps and no opaque scenery under foreground feet (1240.822684ms)
+✔ IZ3a tarang requires an explicit preview on the correct painting (0.330812ms)
+✔ IZ3a tarang connected floor and clearance around the projected bases (789.597915ms)
+ℹ 112390 legacy, 131948 preview
+✔ IZ3a tarang steps reach bases, stations, keeper, spirits and exit (0.71845ms)
+✔ IZ3a tarang original cut colors, open gaps and no opaque scenery under foreground feet (891.696441ms)
+✔ IZ3a ngiw requires an explicit preview on the correct painting (0.204278ms)
+✔ IZ3a ngiw connected floor and clearance around the projected bases (681.191372ms)
+ℹ 112390 legacy, 147475 preview
+✔ IZ3a ngiw steps reach bases, stations, keeper, spirits and exit (1.677561ms)
+✔ IZ3a ngiw original cut colors, open gaps and no opaque scenery under foreground feet (946.963072ms)
+✔ IZ3a lokan requires an explicit preview on the correct painting (0.155851ms)
+✔ IZ3a lokan connected floor and clearance around the projected bases (554.068423ms)
+ℹ 112390 legacy, 167053 preview
+✔ IZ3a lokan steps reach bases, stations, keeper, spirits and exit (0.947727ms)
+✔ IZ3a lokan original cut colors, open gaps and no opaque scenery under foreground feet (994.906158ms)
+✔ IZ3b dab requires an explicit preview on the correct painting (0.176487ms)
+✔ IZ3b dab connected floor and clearance around the projected bases (584.69857ms)
+ℹ 112390 legacy, 173855 preview
+✔ IZ3b dab steps reach bases, stations, keeper, spirits and exit (1.023552ms)
+✔ IZ3b dab original cut colors, open gaps and no opaque scenery under foreground feet (806.568443ms)
+✔ IZ3b lan requires an explicit preview on the correct painting (0.237337ms)
+✔ IZ3b lan connected floor and clearance around the projected bases (1028.825005ms)
+ℹ 112390 legacy, 161106 preview
+✔ IZ3b lan steps reach bases, stations, keeper, spirits and exit (5.881813ms)
+✔ IZ3b lan original cut colors, open gaps and no opaque scenery under foreground feet (1544.577435ms)
+✔ IZ3b krajok requires an explicit preview on the correct painting (0.185586ms)
+✔ IZ3b krajok connected floor and clearance around the projected bases (696.584317ms)
+ℹ 112390 legacy, 196480 preview
+✔ IZ3b krajok steps reach bases, stations, keeper, spirits and exit (2.559691ms)
+✔ IZ3b krajok original cut colors, open gaps and no opaque scenery under foreground feet (1382.5997ms)
+✔ IZ3b sawan requires an explicit preview on the correct painting (0.218852ms)
+✔ IZ3b sawan connected floor and clearance around the projected bases (865.233911ms)
+ℹ 112390 legacy, 142108 preview
+✔ IZ3b sawan steps reach bases, stations, keeper, spirits and exit (1.598791ms)
+✔ IZ3b sawan original cut colors, open gaps and no opaque scenery under foreground feet (1142.251423ms)
+✔ IZ3b tea requires an explicit preview on the correct painting (0.206637ms)
+✔ IZ3b tea connected floor and clearance around the projected bases (257.369109ms)
+ℹ 139500 legacy, 186440 preview
+✔ IZ3b tea steps reach bases, stations, keeper, spirits and exit (3.715492ms)
+✔ IZ3b tea original cut colors, open gaps and no opaque scenery under foreground feet (517.054635ms)
+✔ IZ3b canteen requires an explicit preview on the correct painting (0.21895ms)
+✔ IZ3b canteen connected floor and clearance around the projected bases (289.693645ms)
+ℹ 93000 legacy, 168678 preview
+✔ IZ3b canteen steps reach bases, stations, keeper, spirits and exit (2.317346ms)
+✔ IZ3b canteen original cut colors, open gaps and no opaque scenery under foreground feet (437.742998ms)
+✔ IZ3a dragons fade without the desk, both entry fires stay over the hero (3.628769ms)
+✔ IZ3a krata fires follow the forge, with five tongues per cauldron (1.782589ms)
+✔ IZ3a tarang keeps both members of an escort on the floor from all three cells (1.431186ms)
+✔ IZ3a occupied pots use transparent flames without pixel reads (80.093712ms)
+✔ IZ3a ngiw thorn trunk fades and recovers, fire order changes at the wood pile (1.882325ms)
+✔ IZ3a lokan five increasing weights allow approaches from both sides (1.56239ms)
+✔ IZ3a and IZ3b require explicit opt-in for every west painting (0.995824ms)
+(node:19945) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ IZ3b hearth patches replace only hot highlights in the original paintings (1016.208343ms)
+✔ IZ3b dab rear rack and dummy fade, the flank fire sorts separately from the dragons (6.421906ms)
+✔ IZ3b lan enters through the east opening, passing between the stones (9.078783ms)
+✔ IZ3b krajok reaches behind every pedestal, the lit door and both sides of the optics (2.103997ms)
+✔ IZ3b sawan pine and birds recover independently, fire stays over the stair approach (2.426287ms)
+✔ IZ3b tea preserves staff seats, the bedside and the path back to the entry (2.363631ms)
+✔ IZ3b meditation, tea, ordinary nap and defeat recovery return to the aisle (215.693924ms)
+✔ IZ4b meditation, tea, ordinary nap and defeat recovery return to the aisle (24.275354ms)
+✔ IZ3b canteen keeps the cooks and stove behind the counter and clears both service lanes (2.617946ms)
+✔ no cutout of a zone 3 room erases a flame: the painting shows every one of them in full (2487.863368ms)
+ℹ tests 61
+ℹ suites 0
+ℹ pass 61
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19009.202156

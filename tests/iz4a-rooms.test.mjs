@@ -19,12 +19,12 @@ import {teaRoom,niraRunPose,RECOVERY_NIRA_RUN_MS} from '../src/tea-recovery.js';
 
 const contacts={...first.contacts,...second.contacts};
 const samples={...first.samples,...second.samples};
-const preview=key=>roomBlockout('cyberhell',key,roomBackground('cyberhell',key),'?blockout=1');
+const preview=key=>roomBlockout('cyberhell',key,roomBackground('cyberhell',key,'?blockout=1'),'?blockout=1');
 for(const key of Object.keys(contacts)){
   const scene=cyberhellRooms[key],p=preview(key);
   const original=wideStationRoom('cyberhell',key)??(key==='tea'?teaRoom('cyberhell'):
-    {souls:[],me:[.5,.9],walk:[.2,.65,.8,.94],act:[.5,.7]});
-  const room={image:roomBackground('cyberhell',key),exit:roomExit(key,'cyberhell',original),...original};
+    {souls:[],me:[.812,.834],walk:[.2,.65,.8,.94],act:[.55,.55]});
+  const room={image:roomBackground('cyberhell',key,'?blockout=1'),exit:roomExit(key,'cyberhell',original,'?blockout=1'),...original};
   const group=key in first.contacts?'IZ4a ':'IZ4b ';
   const cuts=roomCuts(key,'cyberhell');
   const {width:w,height:h}=p;
@@ -37,13 +37,7 @@ for(const key of Object.keys(contacts)){
       assert.equal(roomBlockout('cyberhell',key,room.image,q),null);
     for(const zone of ['asia','west','th']){
       const other=roomBlockout(zone,key,room.image,'?blockout=1');
-      if(key==='canteen' && zone==='west'){
-        assert.equal(other.zone,zone);
-        assert.deepEqual(other.layers,p.layers);
-        assert.equal(other.front,p.front);
-        assert.deepEqual(other.rows,p.rows);
-        assert.equal(roomFlames(other).patchSrc,roomFlames(p).patchSrc);
-      }else assert.equal(other,null);
+      assert.equal(other,null);
     }
     assert.equal(roomBlockout('cyberhell',key,'other.webp','?blockout=1'),null);
   });
@@ -212,18 +206,11 @@ for name, path, tiles in json.load(sys.stdin):
                 r, g, b = original.getpixel((left+i, top+j))
                 warm = (r > 202 and r-b > 96 and g > 54) or (r > 244 and g > 160)
                 cool = b > 194 and (g > 151 or (r > 135 and b-g > 40))
-                if name == 'img/food-art/interior.webp':
-                    # Same red stove as IZ3b, including the orange-red edge of its firebox.
-                    assert path == 'img/rooms-wide/west-canteen-hearths-v1.webp'
-                    assert (r > 210 and r-b > 80 and g > 50) or (r > 245 and g > 205)
-                else:
-                    assert warm or cool, (name, left+i, top+j, r, g, b)
-                    assert not sheet.getpixel((i+x, j+h))[3], (name, "rim", i, j)
-        if name == 'img/food-art/interior.webp':
-            # One ember in the shared IZ3b plate also belongs to the lower lip.
-            rim = sheet.crop((x,h,x+w,2*h)).getchannel("A")
-            assert [(i,j) for j in range(h) for i in range(w)
-                    if patch.getpixel((i,j)) and rim.getpixel((i,j))] == [(42,56)]
+                assert warm or cool, (name, left+i, top+j, r, g, b)
+                assert not sheet.getpixel((i+x, j+h))[3], (name, "rim", i, j)
+        if name == 'img/food-art/interior-cyberhell-v1.webp':
+            assert path == 'img/rooms-wide/cyberhell-canteen-hearths-v1.webp'
+            assert sheet.crop((x,h,x+w,2*h)).getchannel("A").getbbox()
 `],{cwd:new URL('../',import.meta.url),input:JSON.stringify(plates)});
 });
 
@@ -363,9 +350,9 @@ test('IZ4b tea routes each guest through the opening in both directions and lets
 test('IZ4b canteen keeps cooks behind the counter and the queue clear of both serving lanes',()=>{
   const p=preview('canteen'),cuts=roomCuts('canteen','cyberhell');
   const counter=p.layerDepth({src:cuts.counter});
-  assert.deepEqual(cuts,roomCuts('canteen','west'));
+  for(const path of Object.values(cuts))assert.match(path,/\/cyberhell-canteen-/);
   for(const [x,y] of WEST_CANTEEN_ROOM.cooks){
-    assert.ok(!p.inside(x,y));
+    assert.ok(p.inside(x,y));
     assert.ok(p.heroDepth(x,y)<counter);
   }
   for(const lane of [0,1]){

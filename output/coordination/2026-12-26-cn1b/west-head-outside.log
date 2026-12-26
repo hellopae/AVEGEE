@@ -1,0 +1,18 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: [10,[1572,657.8],{"id":"worker:2","homeZone":"west","name":"อิมป์ผู้ช่วย 2","mode":"serve","serveTargets":["th:taan"],"x":1524.0249799602168,"y":1035.1325195912407,"face":-1,"stamina":82.29999999999933,"morale":85.83999999999946,"hunger":76.39999999999966,"workTicks":28,"funded":true,"job":{"kind":"food","recipient":"th:taan","phase":"deliver"},"resting":false,"supplyRest":false,"moving":false,"sitting":false,"pathRetry":296,"arrived":false,"path":null,"target":[1528,1097.8],"heading":"down","reason":"","evacuate":false,"meal":true,"foodGoal":[1528,1097.8],"foodGoalSource":[1528,1097.8]},{"k":"taan","duty":"คุมทัณฑ์หนัก · สร้างและซ่อมอาคาร","says":["\"สมัยก่อนคิวยาวกว่านี้สามเท่า\"","\"กระทะใบนั้นข้าเปลี่ยนก้นมาสองรอบแล้ว\"","\"อย่าใส่แรงเกินนะท่าน เดี๋ยวมันไม่จำ มันแค่เกลียด\""],"hx":1662,"hy":1052,"roam":150,"name":"ทัณฑ์","names":{"asia":"โกคุ","west":"โพเอน่า","cyberhell":"ซิสอ็อป"},"glyph":"👺","raeng":8,"rabiab":5,"panya":4,"metta":2,"pay":14,"hire":0,"line":"\"ผมคุมกระทะนี้มาตั้งแต่รุ่นปู่ท่าน อย่าเพิ่งมาสอน\"","morale":92,"hunger":35,"upLv":0,"recoverUntil":0,"at":null,"tired":false,"helpRemainingMs":0,"id":"th:taan","kind":"taan","homeZone":"th","statTraining":{"raeng":0,"rabiab":0,"panya":0,"metta":0},"x":1528,"y":1097.8}]
+
+0 !== 1
+
+    at file:///Users/agapae/agapae-work/.claude-worktrees/.codex-worktrees/20261226T025133Z-a13033dc/output/coordination/2026-12-26-cn1b/service.mjs:44:9 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 0,
+  expected: 1,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.7.0

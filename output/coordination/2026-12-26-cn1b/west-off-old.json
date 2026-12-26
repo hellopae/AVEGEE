@@ -1,0 +1,40 @@
+{
+  "phase": "off-old",
+  "z": "west",
+  "old": true,
+  "errors": [],
+  "nativeDpr": 2,
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
+  "query": "?blockout=0",
+  "reduced": true,
+  "src": "img/food-art/interior.webp",
+  "exit": {
+    "x": 0.5,
+    "y": 0.9
+  },
+  "spawn": [
+    0.5,
+    0.9,
+    null,
+    null
+  ],
+  "hero": "west",
+  "layers": [
+    [
+      1664,
+      936,
+      "1"
+    ],
+    [
+      1664,
+      936,
+      "0"
+    ],
+    [
+      442,
+      249,
+      "0"
+    ]
+  ],
+  "raw": "ed35e52fc3c660f87e119f03c0f0d0f76c2b74aca59a0fbfef38904c32f5ecb3"
+}

@@ -1,0 +1,40 @@
+{
+  q: '?blockout=1',
+  lit: true,
+  step: 1,
+  all: 168678,
+  connectedOnLattice: 168678,
+  viaNativeGrid: 0,
+  reachPercent: 100,
+  routes: 289
+}
+{
+  q: '?blockout=1',
+  lit: true,
+  step: 2,
+  all: 42234,
+  connectedOnLattice: 42234,
+  viaNativeGrid: 0,
+  reachPercent: 100,
+  routes: 289
+}
+{
+  q: '?blockout=1&light=0',
+  lit: false,
+  step: 1,
+  all: 168678,
+  connectedOnLattice: 168678,
+  viaNativeGrid: 0,
+  reachPercent: 100,
+  routes: 289
+}
+{
+  q: '?blockout=1&light=0',
+  lit: false,
+  step: 2,
+  all: 42234,
+  connectedOnLattice: 42234,
+  viaNativeGrid: 0,
+  reachPercent: 100,
+  routes: 289
+}

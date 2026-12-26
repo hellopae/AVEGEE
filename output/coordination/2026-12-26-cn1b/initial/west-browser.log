@@ -1,0 +1,39 @@
+2026-12-26T02:59:33.234Z pw:browser <launching> /Users/agapae/Library/Caches/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-mac-x64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --single-process --no-zygote --disable-gpu --user-data-dir=/var/folders/2v/kjjnxb157l56tczr43l5lv300000gn/T/playwright_chromiumdev_profile-i8hvol --remote-debugging-pipe --no-startup-window
+2026-12-26T02:59:33.237Z pw:browser <launched> pid=19588
+2026-12-26T02:59:33.295Z pw:browser [pid=19588][err] [1226/095933.294963:ERROR:base/power_monitor/thermal_state_observer_mac.mm:140] ThermalStateObserverMac unable to register to power notifications. Result: 9
+2026-12-26T02:59:33.297Z pw:browser [pid=19588][err] [1226/095933.297410:ERROR:net/dns/dns_config_service_posix.cc:138] DNS config watch failed to start.
+2026-12-26T02:59:33.306Z pw:browser [pid=19588][err] 2026-12-26 09:59:33.305 chrome-headless-shell[19588:145391] XPC error for connection com.apple.backupd.sandbox.xpc: Connection invalid
+2026-12-26T02:59:33.307Z pw:browser [pid=19588][err] 2026-12-26 09:59:33.306 chrome-headless-shell[19588:145372] Failure on line 687 in function id scheduleApplicationNotification(LSNotificationCode, NSWorkspaceNotificationCenter *): noErr == _LSModifyNotification(notificationID, 1, &code, 0, NULL, NULL, NULL)
+2026-12-26T02:59:33.393Z pw:browser [pid=19588][err] 2026-12-26 09:59:33.393 chrome-headless-shell[19588:145372] Error received in message reply handler: Connection invalid
+2026-12-26T02:59:33.393Z pw:browser [pid=19588][err] 2026-12-26 09:59:33.393 chrome-headless-shell[19588:145375] Connection Invalid error for service com.apple.hiservices-xpcservice.
+153.0.8010.12
+2026-12-26T02:59:33.401Z pw:browser [pid=19588][err] 2026-12-26 09:59:33.400 chrome-headless-shell[19588:145386] XPC error for connection com.apple.backupd.sandbox.xpc: Connection invalid
+2026-12-26T02:59:33.403Z pw:browser [pid=19588][err] 2026-12-26 09:59:33.402 chrome-headless-shell[19588:145386] XPC error for connection com.apple.backupd.sandbox.xpc: Connection invalid
+2026-12-26T02:59:33.422Z pw:browser [pid=19588][err] [1226/095933.421434:ERROR:ui/display/mac/cv_display_link_mac.mm:195] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+http://127.0.0.1:19763/before/index.html?blockout=1&zone=west&phase=before
+2026-12-26T02:59:33.539Z pw:browser [pid=19588][err] [1226/095933.539490:ERROR:ui/display/mac/cv_display_link_mac.mm:195] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+2026-12-26T02:59:41.438Z pw:browser [pid=19588][err] [1226/095941.438278:ERROR:ui/display/mac/cv_display_link_mac.mm:195] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+http://127.0.0.1:19763/index.html?blockout=1&zone=west&phase=after
+http://127.0.0.1:19763/index.html?blockout=1&light=0&zone=west&phase=unlit
+2026-12-26T02:59:48.959Z pw:browser [pid=19588][err] [1226/095948.959357:ERROR:ui/display/mac/cv_display_link_mac.mm:195] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+http://127.0.0.1:19763/index.html?blockout=1&light=0&zone=west&phase=empty
+2026-12-26T02:59:52.054Z pw:browser [pid=19588][err] [1226/095952.054446:ERROR:ui/display/mac/cv_display_link_mac.mm:195] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+http://127.0.0.1:19763/index.html?blockout=1&zone=west&phase=motion
+2026-12-26T02:59:54.834Z pw:browser [pid=19588][err] [1226/095954.834100:ERROR:ui/display/mac/cv_display_link_mac.mm:195] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+http://127.0.0.1:19763/before/index.html?blockout=1&zone=west&phase=perf-base
+2026-12-26T03:00:00.911Z pw:browser [pid=19588][err] [1226/100000.911715:ERROR:ui/display/mac/cv_display_link_mac.mm:195] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+http://127.0.0.1:19763/index.html?blockout=1&zone=west&phase=perf-next
+2026-12-26T03:00:08.299Z pw:browser [pid=19588][err] [1226/100008.299075:ERROR:ui/display/mac/cv_display_link_mac.mm:195] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+http://127.0.0.1:19763/before/index.html?&zone=west&phase=original
+2026-12-26T03:00:15.357Z pw:browser [pid=19588][err] [1226/100015.357038:ERROR:ui/display/mac/cv_display_link_mac.mm:195] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+http://127.0.0.1:19763/index.html?&zone=west&phase=default
+2026-12-26T03:00:18.496Z pw:browser [pid=19588][err] [1226/100018.495862:ERROR:ui/display/mac/cv_display_link_mac.mm:195] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+http://127.0.0.1:19763/before/index.html?blockout=0&zone=west&phase=off-old
+2026-12-26T03:00:21.443Z pw:browser [pid=19588][err] [1226/100021.443600:ERROR:ui/display/mac/cv_display_link_mac.mm:195] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+2026-12-26T03:00:24.608Z pw:browser [pid=19588][err] [1226/100024.608578:ERROR:ui/display/mac/cv_display_link_mac.mm:195] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+http://127.0.0.1:19763/index.html?blockout=0&zone=west&phase=off
+2026-12-26T03:00:27.950Z pw:browser [pid=19588] <gracefully close start>
+2026-12-26T03:00:28.024Z pw:browser [pid=19588] <process did exit: exitCode=0, signal=null>
+2026-12-26T03:00:28.024Z pw:browser [pid=19588] starting temporary directories cleanup
+2026-12-26T03:00:28.031Z pw:browser [pid=19588] finished temporary directories cleanup
+2026-12-26T03:00:28.031Z pw:browser [pid=19588] <gracefully close end>

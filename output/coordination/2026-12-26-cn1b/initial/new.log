@@ -1,0 +1,55 @@
+(node:19934) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ west canteen selects the matching painting, stencils, stove and stair exit together (3.703025ms)
+✔ west canteen uses baked coverage at high rails and behind the counter (2.094674ms)
+✖ west cooks, diners and servers cross the stairs both ways and stay on the floor (25.848498ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 458.062561
+
+✖ failing tests:
+
+test at tests/cn1b-canteen.test.mjs:57:3
+✖ west cooks, diners and servers cross the stairs both ways and stay on the floor (25.848498ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      [
+        0.547,
+        0.407
+      ],
+      [
+        0.475,
+  +     0.38899999999999996
+  -     0.389
+      ],
+      [
+        0.636,
+  +     0.4580000000000001
+  -     0.458
+      ],
+      [
+        0.55,
+        0.55
+      ],
+  
+      at TestContext.<anonymous> (file:///Users/agapae/agapae-work/.claude-worktrees/.codex-worktrees/20261226T025133Z-a13033dc/tests/cn1b-canteen.test.mjs:79:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 0.547, 0.407 ], [ 0.475, 0.38899999999999996 ], [ 0.636, 0.4580000000000001 ], [ 0.55, 0.55 ], [ 0.6000000000000001, 0.5650000000000001 ], [ 0.43, 0.476 ], [ 0.473, 0.504 ], [ 0.516, 0.532 ] ],
+    expected: [ [ 0.547, 0.407 ], [ 0.475, 0.389 ], [ 0.636, 0.458 ], [ 0.55, 0.55 ], [ 0.6000000000000001, 0.5650000000000001 ], [ 0.43, 0.476 ], [ 0.473, 0.504 ], [ 0.516, 0.532 ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

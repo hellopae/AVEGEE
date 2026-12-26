@@ -1,0 +1,118 @@
+Traceback (most recent call last):
+  File "/Users/agapae/agapae-work/.claude-worktrees/.codex-worktrees/20261226T025133Z-a13033dc/tests/helpers/iz3a-cuts.py", line 34, in <module>
+    assert alpha.getpixel((x, y)) == ink * 255, (name, x, y, ink)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('front', 515, 675, 0)
+(node:19789) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ IZ3a sala requires an explicit preview on the correct painting (1.990028ms)
+✔ IZ3a sala connected floor and clearance around the projected bases (702.914053ms)
+ℹ 149186 legacy, 212264 preview
+✔ IZ3a sala steps reach bases, stations, keeper, spirits and exit (3.490053ms)
+✔ IZ3a sala original cut colors, open gaps and no opaque scenery under foreground feet (1414.932499ms)
+✔ IZ3a krata requires an explicit preview on the correct painting (0.422933ms)
+✔ IZ3a krata connected floor and clearance around the projected bases (951.669311ms)
+ℹ 112390 legacy, 204635 preview
+✔ IZ3a krata steps reach bases, stations, keeper, spirits and exit (3.920848ms)
+✔ IZ3a krata original cut colors, open gaps and no opaque scenery under foreground feet (1257.046056ms)
+✔ IZ3a tarang requires an explicit preview on the correct painting (0.337726ms)
+✔ IZ3a tarang connected floor and clearance around the projected bases (819.108759ms)
+ℹ 112390 legacy, 131948 preview
+✔ IZ3a tarang steps reach bases, stations, keeper, spirits and exit (1.3308ms)
+✔ IZ3a tarang original cut colors, open gaps and no opaque scenery under foreground feet (998.629264ms)
+✔ IZ3a ngiw requires an explicit preview on the correct painting (0.225884ms)
+✔ IZ3a ngiw connected floor and clearance around the projected bases (806.627416ms)
+ℹ 112390 legacy, 147475 preview
+✔ IZ3a ngiw steps reach bases, stations, keeper, spirits and exit (1.82729ms)
+✔ IZ3a ngiw original cut colors, open gaps and no opaque scenery under foreground feet (1199.026015ms)
+✔ IZ3a lokan requires an explicit preview on the correct painting (0.18835ms)
+✔ IZ3a lokan connected floor and clearance around the projected bases (723.729924ms)
+ℹ 112390 legacy, 167053 preview
+✔ IZ3a lokan steps reach bases, stations, keeper, spirits and exit (0.955233ms)
+✔ IZ3a lokan original cut colors, open gaps and no opaque scenery under foreground feet (1238.53192ms)
+✔ IZ3b dab requires an explicit preview on the correct painting (0.216189ms)
+✔ IZ3b dab connected floor and clearance around the projected bases (767.316903ms)
+ℹ 112390 legacy, 173855 preview
+✔ IZ3b dab steps reach bases, stations, keeper, spirits and exit (1.202105ms)
+✔ IZ3b dab original cut colors, open gaps and no opaque scenery under foreground feet (976.822758ms)
+✔ IZ3b lan requires an explicit preview on the correct painting (0.253452ms)
+✔ IZ3b lan connected floor and clearance around the projected bases (862.548644ms)
+ℹ 112390 legacy, 161106 preview
+✔ IZ3b lan steps reach bases, stations, keeper, spirits and exit (4.830732ms)
+✔ IZ3b lan original cut colors, open gaps and no opaque scenery under foreground feet (1525.895575ms)
+✔ IZ3b krajok requires an explicit preview on the correct painting (0.190026ms)
+✔ IZ3b krajok connected floor and clearance around the projected bases (687.654163ms)
+ℹ 112390 legacy, 196480 preview
+✔ IZ3b krajok steps reach bases, stations, keeper, spirits and exit (1.203706ms)
+✔ IZ3b krajok original cut colors, open gaps and no opaque scenery under foreground feet (1357.274687ms)
+✔ IZ3b sawan requires an explicit preview on the correct painting (0.244689ms)
+✔ IZ3b sawan connected floor and clearance around the projected bases (861.720465ms)
+ℹ 112390 legacy, 142108 preview
+✔ IZ3b sawan steps reach bases, stations, keeper, spirits and exit (2.162854ms)
+✔ IZ3b sawan original cut colors, open gaps and no opaque scenery under foreground feet (1154.78336ms)
+✔ IZ3b tea requires an explicit preview on the correct painting (0.2102ms)
+✔ IZ3b tea connected floor and clearance around the projected bases (479.896458ms)
+ℹ 139500 legacy, 186440 preview
+✔ IZ3b tea steps reach bases, stations, keeper, spirits and exit (6.166103ms)
+✔ IZ3b tea original cut colors, open gaps and no opaque scenery under foreground feet (922.663407ms)
+✔ IZ3b canteen requires an explicit preview on the correct painting (0.238251ms)
+✔ IZ3b canteen connected floor and clearance around the projected bases (413.373025ms)
+ℹ 93000 legacy, 168678 preview
+✔ IZ3b canteen steps reach bases, stations, keeper, spirits and exit (4.296663ms)
+✖ IZ3b canteen original cut colors, open gaps and no opaque scenery under foreground feet (885.418594ms)
+✔ IZ3a dragons fade without the desk, both entry fires stay over the hero (4.236681ms)
+✔ IZ3a krata fires follow the forge, with five tongues per cauldron (2.764338ms)
+✔ IZ3a tarang keeps both members of an escort on the floor from all three cells (2.285368ms)
+✔ IZ3a occupied pots use transparent flames without pixel reads (108.383173ms)
+✔ IZ3a ngiw thorn trunk fades and recovers, fire order changes at the wood pile (2.896762ms)
+✔ IZ3a lokan five increasing weights allow approaches from both sides (3.394278ms)
+✔ IZ3a and IZ3b require explicit opt-in for every west painting (2.107897ms)
+(node:19790) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ IZ3b hearth patches replace only hot highlights in the original paintings (935.390246ms)
+✔ IZ3b dab rear rack and dummy fade, the flank fire sorts separately from the dragons (5.855808ms)
+✔ IZ3b lan enters through the east opening, passing between the stones (11.502255ms)
+✔ IZ3b krajok reaches behind every pedestal, the lit door and both sides of the optics (2.941187ms)
+✔ IZ3b sawan pine and birds recover independently, fire stays over the stair approach (3.408133ms)
+✔ IZ3b tea preserves staff seats, the bedside and the path back to the entry (5.018592ms)
+✔ IZ3b meditation, tea, ordinary nap and defeat recovery return to the aisle (209.280922ms)
+✔ IZ4b meditation, tea, ordinary nap and defeat recovery return to the aisle (15.344855ms)
+✔ IZ3b canteen keeps the cooks and stove behind the counter and clears both service lanes (1.723078ms)
+✔ no cutout of a zone 3 room erases a flame: the painting shows every one of them in full (2813.498222ms)
+ℹ tests 61
+ℹ suites 0
+ℹ pass 60
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21586.51574
+
+✖ failing tests:
+
+test at tests/iz3a-rooms.test.mjs:96:3
+✖ IZ3b canteen original cut colors, open gaps and no opaque scenery under foreground feet (885.418594ms)
+  Error: Command failed: python3 tests/helpers/iz3a-cuts.py
+  Traceback (most recent call last):
+    File "/Users/agapae/agapae-work/.claude-worktrees/.codex-worktrees/20261226T025133Z-a13033dc/tests/helpers/iz3a-cuts.py", line 34, in <module>
+      assert alpha.getpixel((x, y)) == ink * 255, (name, x, y, ink)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  AssertionError: ('front', 515, 675, 0)
+  
+      at genericNodeError (node:internal/errors:999:15)
+      at wrappedFn (node:internal/errors:544:14)
+      at checkExecSyncError (node:child_process:942:11)
+      at execFileSync (node:child_process:978:15)
+      at TestContext.<anonymous> (file:///Users/agapae/agapae-work/.claude-worktrees/.codex-worktrees/20261226T025133Z-a13033dc/tests/iz3a-rooms.test.mjs:115:5)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12) {
+    status: 1,
+    signal: null,
+    output: [ null, <Buffer >, <Buffer 54 72 61 63 65 62 61 63 6b 20 28 6d 6f 73 74 20 72 65 63 65 6e 74 20 63 61 6c 6c 20 6c 61 73 74 29 3a 0a 20 20 46 69 6c 65 20 22 2f 55 73 65 72 73 2f ... 282 more bytes> ],
+    pid: 19863,
+    stdout: <Buffer >,
+    stderr: <Buffer 54 72 61 63 65 62 61 63 6b 20 28 6d 6f 73 74 20 72 65 63 65 6e 74 20 63 61 6c 6c 20 6c 61 73 74 29 3a 0a 20 20 46 69 6c 65 20 22 2f 55 73 65 72 73 2f ... 282 more bytes>
+  }

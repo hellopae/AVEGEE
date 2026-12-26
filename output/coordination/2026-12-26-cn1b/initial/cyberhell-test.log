@@ -1,0 +1,17 @@
+(node:20261) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ IZ4b canteen requires an explicit preview on the correct painting (2.019624ms)
+✔ IZ4b canteen connected floor and clearance around the projected bases (123.346485ms)
+ℹ 93000 legacy, 168302 preview
+✔ IZ4b canteen steps reach bases, stations, keeper, spirits and exit (4.369057ms)
+✔ IZ4b canteen original cut colors, open gaps and no opaque scenery under foreground feet (459.632642ms)
+✔ IZ4a hearth patches replace luminous pixels only and preserve the painted rim (977.153622ms)
+✔ IZ4b canteen keeps cooks behind the counter and the queue clear of both serving lanes (7.396231ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1979.403142

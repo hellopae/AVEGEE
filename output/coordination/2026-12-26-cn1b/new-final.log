@@ -1,0 +1,18 @@
+(node:25842) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ west canteen selects the matching painting, stencils, stove and stair exit together (2.524057ms)
+✔ west canteen uses baked coverage at high rails and behind the counter (2.777869ms)
+✔ west cooks, diners and servers cross the stairs both ways and stay on the floor (18.180191ms)
+✔ west keeps the queue off the stairs and shows each meal only after pickup (8.487486ms)
+✔ cyberhell canteen selects the matching painting, stencils, stove and stair exit together (0.432342ms)
+✔ cyberhell canteen uses baked coverage at high rails and behind the counter (0.523421ms)
+✔ cyberhell cooks, diners and servers cross the stairs both ways and stay on the floor (8.34048ms)
+✔ cyberhell keeps the queue off the stairs and shows each meal only after pickup (2.935787ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 335.077883
