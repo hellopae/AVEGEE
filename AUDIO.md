@@ -17,8 +17,7 @@
 พวกนี้สังเคราะห์เอาได้หมดด้วย oscillator + noise + envelope ไม่กี่บรรทัด **ไม่ต้อง gen ไม่ต้องโหลด**
 
 **สรุปที่ควรทำ**
-- 🎵 **เพลง** = ไฟล์จริงจาก Suno · **2 เพลงพอ** (ลูปหน้าปก + ลูปในเกม) แล้วค่อยเพิ่มทีหลัง
-  · `.ogg` 96 kbps ลูป 60–90 วินาที ≈ **0.7–1 MB ต่อเพลง**
+- 🎵 **เพลง** = ไฟล์จริงจาก Suno Pro · **11 เพลง** `.mp3` 128 kbps (MUS1, 26 ธ.ค. 2569) — ตารางอยู่หัวข้อถัดไป
 - 🔊 **เสียง action** = โค้ดสังเคราะห์ **0 ไฟล์** — และต้องมีปุ่มปิดเสียงในหน้า ตั้งค่า เสมอ
 - 🎙️ **เสียงพากย์ยามา (VO1, 19 ธ.ค. 2569)** = ไฟล์จริงที่คุณเป้อัดเอง `audio/voice/yama-<ภาษา>-<เทค>.mp3` (mono 96 kbps · 21 ไฟล์ ≈ 0.3 MB)
   · ศึก 9 จังหวะ (fire ice team-name team-start team-finish attack hurt win lose × เทค A/B สุ่มไม่ซ้ำติด · team-name = ชื่อท่า "ประสานพิพากษา" 1 เทค เล่นก่อน team-start แล้ว team-start รอจนจบ · FB5-B1) + หน้าสอบสวน 4 กรณี (punish sawan skip hold)
@@ -26,44 +25,35 @@
   · ภาษาอังกฤษใช้เสียงไทยไปก่อน — เพิ่มชุด EN = เติม `YAMA_VOICE.en` + วางไฟล์ `yama-en-*.mp3`
 - ❌ **ไม่ทำ**: เสียงเดินทุกก้าว · เสียงกดปุ่มทุกปุ่ม (รำคาญกว่าได้)
 
-เพดานเสียงทั้งเกม: **≤ 6 MB** (เทียบกับรูปที่ตอนนี้ 7.9 MB)
+เพดานเดิม **≤ 6 MB** ตั้งไว้ตอนมี 2–3 เพลง · ตอนนี้เพลง 11 ไฟล์รวม ≈ 20.4 MB แต่โหลดทีละเพลงตามที่ใช้ (ดู "การโหลด")
 
 ---
 
-## เพลง — prompt สำหรับ Suno
+## เพลง (MUS1 · 26 ธ.ค. 2569 · Suno Pro)
 
-**วิธีใช้:** Suno ช่อง *Style of Music* ใส่บล็อกสไตล์ + ท่อนของเพลงนั้น · ช่อง *Lyrics* เว้นว่าง
-แล้วติ๊ก **Instrumental** ทุกเพลง (เกมนี้ไม่ต้องมีเสียงร้อง เสียงร้องจะแย่งความสนใจกับสำนวน)
+ทั้ง 11 ไฟล์ทำด้วย Suno แพ็ก Pro · **ห้ามลบช่อง comment ในไฟล์** (`made with suno; created=…; id=…`) เป็นหลักฐานสิทธิ์ใช้ขาย
+เพลงแพ็กฟรีชุดเก่า (id `3264724a…`, `7f8f0c7a…`, `bgm-battle.mp3` เดิม) เอาออกจาก `audio/` แล้ว และมีเทสต์กัน (`tests/mus1-music.test.mjs`)
 
-### บล็อกสไตล์ — แปะนำหน้าทุกเพลง
-```
-Thai traditional instruments (ranat ek xylophone, khim, saw u fiddle, klong that drums,
-ching finger cymbals) fused with dark cinematic orchestral underscore, minor pentatonic,
-slow ritual pulse, deep sub bass, temple gong accents, no vocals, instrumental only,
-seamless loop, clean mix with space for dialogue on top
-```
+| ไฟล์ `audio/` | ใช้ตอนไหน | ยาว (วิ) | ตัดจากต้นฉบับช่วง (วิ) | crossfade ที่รอยวน | id ต้นฉบับ |
+|---|---|---|---|---|---|
+| `bgm-title` | หน้าปก + ฉากเปิด | 183.5 | 0.14–183.65 | หางเพลง 1.5 วิซ้อนหัว | 0eaa923a |
+| `bgm-zone` | โซน 1 สุวรรณภูมิ | 100.9 | 2.10–102.96 | 2 วิ | 7a801ba8 |
+| `bgm-zone-asia` | โซน 2 บูรพา | 96.3 | 2.05–98.35 | 2 วิ | 40323f01 |
+| `bgm-zone-west` | โซน 3 ปัจฉิม | 168.2 | 2.14–170.31 | 2 วิ | af39a706 |
+| `bgm-zone-cyberhell` | โซน 4 นรกเครือข่าย | 70.6 | 2.10–72.66 (ก่อนช่วงแผ่วที่ 74) | 2 วิ | 2d8e7e7e |
+| `bgm-battle1` / `bgm-battle2` | ศึกทั่วไป สลับกันทุกศึก ไม่ซ้ำติดกัน | 99.0 / 86.2 | 1.19–100.16 / 1.42–87.64 | 1 วิ | 6621a45e / 99172c5b |
+| `bgm-boss1` | บอสโซน + บอสเนื้อเรื่อง + พญายม | 101.4 | 1.17–102.57 | 1 วิ | de8be239 |
+| `bgm-boss2` | บอสชายแดน (ทั้งศึกตั้งแต่ระลอกแรก) + ศึกสุดท้าย | 107.2 | 1.18–108.36 | 1 วิ | 4f4906e3 |
+| `bgm-trial` | หน้าไต่สวน | 87.4 | 2.15–89.57 | 2 วิ | e1bededd |
+| `bgm-story` | cutscene ซึ้ง (รายการใน `STORY_BGM`) | 173.9 | 2.15–176.08 | 2 วิ | 81b15d25 |
 
-| ไฟล์ (นามสกุลอะไรก็ได้) | ใช้ตอนไหน | prompt ต่อท้ายบล็อกสไตล์ | ความยาว |
-|---|---|---|---|
-| `bgm-title` ✅ **มีแล้ว** | **หน้าปก** ⭐ ทำก่อน | grand and ominous main theme, opens with a single struck temple gong and a long ranat tremolo, slow build into a proud dark melody carried by saw u over sustained low strings, feels like a heavy door opening, ends able to loop back to the gong | 60–80 วิ |
-| `bgm-zone` ✅ **มีแล้ว** | **ลูปหลักตอนเล่น** | calm patient work loop, quiet repeating khim ostinato, soft klong that heartbeat every four bars, minimal melody so it never competes with reading, warm ember hum underneath, hypnotic and unhurried | 90–120 วิ |
-| `bgm-trial` | เปิดหน้าต่างไต่สวน | tense interrogation cue, sparse ticking ching, muted plucked khim on off-beats, low drone rising very slowly, one dissonant saw u note held far too long, restrained and cold, no drums | 45–60 วิ |
-| `bgm-battle` | ฉากต่อสู้กับวิญญาณที่ขัดขืน | fast aggressive battle theme, driving klong that toms, ranat ek playing rapid angular runs, distorted low brass stabs, urgent but still ritual and Thai, turn-based RPG energy | 60–75 วิ |
-| `bgm-yama` | โดนพญายมลงโทษ (แพ้แน่นอน) | overwhelming dread, enormous slow gong hits with long decay, choir-like low drone, everything else stripped away, one ranat phrase far in the distance like a memory, crushing and final | 30–40 วิ |
-| `bgm-heaven` | ส่งวิญญาณขึ้นประตูสวรรค์ | brief radiant release, bright khim arpeggio rising, high shimmering bells, warm major shift after all the minor, soft and short, feels like exhaling | 20–25 วิ (ไม่ลูป) |
+ทุกไฟล์ −16 LUFS · true peak ≤ −1 dB · รอยวนทำไว้**ในไฟล์** (ตัวเกมใช้ `loop` ปกติ)
 
-### หลังได้ไฟล์จาก Suno — **ไม่ต้องแปลงอะไรเลย**
-
-ลากไฟล์ `.mp3` ที่โหลดมา ไปวางที่ `audio/` แล้วตั้งชื่อตามตารางข้างบน จบ
-โค้ดไล่หาให้เองทั้ง `.ogg` `.mp3` `.m4a` ตัวไหนมีก็เล่นตัวนั้น · ไม่มีไฟล์ = เกมเงียบ ไม่พัง
-
-**ถ้าอยากให้ไฟล์เล็กลง** (Suno ส่งมาราว 190 kbps · ลดเหลือ 128 kbps หูแทบไม่ต่าง ไฟล์หายไป 1 ใน 3)
-```
-ffmpeg -y -i ~/Downloads/เพลงที่โหลดมา.mp3 -vn -c:a libmp3lame -b:a 128k audio/bgm-title.mp3
-```
-> `-vn` สำคัญ — ไฟล์จาก Suno มีภาพปกฝังมาด้วย ถ้าไม่ตัดทิ้ง ffmpeg จะ error
->
-> ffmpeg บนเครื่องนี้**ไม่มีตัวเข้ารหัส Vorbis** เลยแปลงเป็น `.ogg` ไม่ได้ — ใช้ `.mp3` ตามเดิมได้เลย
+- **เลือกเพลง:** `src/bgm-pick.js` ที่เดียว (`bgmFor(g)`) · เพิ่มฉากซึ้ง = เพิ่ม key เรื่องใน `STORY_BGM`
+- **เปลี่ยนเพลงต้นฉบับ:** วางทับชื่อเดิมแล้วขยับ `?v=` ใน `BGM_FILES` (`src/sfx.js`) และ tag ของ `sfx.js` ใน `index.html`
+- **โหลดไม่สำเร็จ:** กลับไปเล่น `bgm-zone` (ถ้าไม่ได้อีก `bgm-title`) · ครั้งหน้าลองใหม่
+- **การโหลด:** หน้าแรกมีแค่ `bgm-title` และไม่กั้นหน้าโหลด · เข้าเกมแล้วโหลดเพลงโซนปัจจุบัน + เพลงศึกถัดไปเบื้องหลัง ·
+  บอส / ไต่สวน / ซึ้ง / โซนอื่น โหลดตอนจะใช้ · เปลี่ยนโซนแล้วคืนหน่วยความจำเพลงโซนเก่า (จำจุดที่เล่นค้างไว้)
 
 ---
 
@@ -95,7 +85,7 @@ ffmpeg -y -i ~/Downloads/เพลงที่โหลดมา.mp3 -vn -c:a li
 ท่า → เสียง จับคู่ที่ `powerSfx()` ใน `src/sfx.js` (ท่าไม่รู้จัก = `hit`) · ทุกเสียงเคารพปุ่มปิดเสียง และสไลเดอร์ sfx = 0 = เงียบ
 
 **เปลี่ยนเพลง (28C):** แต่ละเพลงมี `<audio>` ของตัวเอง สร้างครั้งเดียว ตั้ง `src` ครั้งเดียว สลับด้วย crossfade 0.7 วิ
-(เพลงโซนเล่นต่อจากจุดเดิมหลังสู้จบ · เพลงต่อสู้เริ่มใหม่จากต้นทุกศึก) — ห้ามกลับไปสลับ `src` บน element เดียว
+(เพลงโซนทั้ง 4 เล่นต่อจากจุดเดิมหลังสู้จบ · เพลงต่อสู้/บอส/ไต่สวน/ซึ้ง เริ่มใหม่จากต้น) — ห้ามกลับไปสลับ `src` บน element เดียว
 
 ทั้งหมดนี้อยู่ที่ `src/sfx.js` — ปรับความดังรวมได้ที่หน้า **ตั้งค่า** บนหน้าปก
 
@@ -115,8 +105,7 @@ findSrc(key).then(url => { el.src = url; el.play(); });   // ❌ play หลั�
 Chrome ปล่อยผ่านเพราะนับ *sticky activation* (กดครั้งเดียวแล้วใช้ได้ทั้งหน้า)
 แต่ **Brave เข้มกว่า** — เลยไม่ยอมให้เล่นเลย
 
-**แก้:** ถามหาไฟล์ล่วงหน้าตั้งแต่หน้าเว็บโหลด (`primeAudio()`) แล้วเก็บ path ไว้ใน cache
-พอถึงจังหวะที่ผู้ใช้กดจริง `bgm()` หยิบ path จาก cache แล้ว **สั่ง `play()` ได้ทันทีแบบ synchronous**
+**แก้:** รู้ path ทุกเพลงตั้งแต่ต้น (`BGM_FILES`) พอถึงจังหวะที่ผู้ใช้กดจริง `bgm()` จึง **สั่ง `play()` ได้ทันทีแบบ synchronous** — ห้ามใส่ `await` คั่นก่อน `play()`
 
 **กันพลาดอีกชั้น:** ถ้า `play()` ยังถูกปฏิเสธ ให้ผูก listener รอ **การกดครั้งถัดไป** แล้วลองใหม่
 (`armRetry()`) — ไม่ปล่อยให้เงียบไปตลอดกาลเพราะพลาดจังหวะเดียว

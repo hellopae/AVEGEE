@@ -4,7 +4,8 @@ import {zoneRooms, prepareRooms, roomStats} from './zone-rooms.js';
 import {readActiveSlot,readSaveSlot} from './save-slots.js';
 import { activeTownZone, townSkinOf, isTownZone } from './zone-skin.js';
 import { createAssetQueue, loadImage, warmImage, zoneTiers, fetchWithTimeout, useImageCacheVersion, moveUnusedStationsToLate } from './asset-preload.js?v=yama-live-20261015';
-import { preloadBgm } from './sfx.js';
+import { preloadBgm, warmBgmFile } from './sfx.js';
+import { zoneBgm, nextBattleBgm } from './bgm-pick.js';   // MUS1
 import { getLang } from './i18n.js';
 
 // H1 (10 ต.ค. 2569) — หน้าโหลดรอเฉพาะ "ชั้น critical" (ดู zoneTiers ใน asset-preload.js)
@@ -87,7 +88,7 @@ function choose(el, text, notes) {
 function hasSave() {
   try { return !!localStorage.getItem('avegee.save.v2'); } catch { return false; }
 }
-/** ชั้น critical (กั้นหน้าโหลด) + เพลงหน้าปก · ชั้นที่เหลือ (เพลงโซน/ศึกเป็นอันดับแรกของเบื้องหลัง) */
+/** ชั้น critical (กั้นหน้าโหลด) · ชั้นที่เหลือ (เพลงโซน/ศึกเป็นอันดับแรกของเบื้องหลัง) */
 async function tiersFor(zone, outfit, opts) {
   const t = zoneTiers(await catalog(), zone, outfit, opts);
   // The renderer reads this exact file while sharp chunks stream in. Keep it in
@@ -112,9 +113,9 @@ async function tiersFor(zone, outfit, opts) {
   }
   // The terrain store owns its preview. Do not pin a second copy across visits.
   if (skin) startupUrls.delete(skin.terrain.preview);
-  const background = ['audio:bgm-zone', `img/food-art/canteen-${zone}.webp`, `img/workers/worker-${zone}-rest-v1.webp`, ...startup.background];
-  background.splice(Math.min(25, background.length), 0, 'audio:bgm-battle');
-  return { critical:[...startup.critical, 'audio:bgm-title'], background:[...new Set(background)].filter(u => !startup.critical.includes(u)), late:startup.late };
+  const background = [`audio:${zoneBgm(zone)}`, `img/food-art/canteen-${zone}.webp`, `img/workers/worker-${zone}-rest-v1.webp`, ...startup.background];
+  background.splice(Math.min(25, background.length), 0, `audio:${nextBattleBgm()}`);   // MUS1: only this zone's song and the next fight song; the others load when they are about to play
+  return { critical:startup.critical, background:[...new Set(background)].filter(u => !startup.critical.includes(u)), late:startup.late };
 }
 
 // ---------- โหลดเบื้องหลังตอนว่าง ----------
@@ -304,6 +305,8 @@ if (boot && !owner) {
   let saved;
   try { saved = readSaveSlot(readActiveSlot()).data || JSON.parse(localStorage.getItem('avegee.save.v2') || 'null'); } catch {}
   preloadZone(saved?.zone || 'th', saved?.outfit || saved?.zone || 'th', boot).then(() => {
+    // MUS1: the title song (2.9 MB, was 1.1) no longer holds the loading page back. It buffers from here in the very element that plays it, and streams if tapped sooner.
+    warmBgmFile('bgm-title');
     document.documentElement.dataset.bootReady = 'true';
     dispatchEvent(new Event('avegee:boot-ready'));
   });

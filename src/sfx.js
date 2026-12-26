@@ -678,23 +678,16 @@ export function sfx(name, inSeconds = 0) {
 
 // ---------- เพลง ----------
 // รายการไฟล์เพลงที่จัดส่งพร้อมเกม; เพลงอื่นใช้ fallback โดยไม่ขอไฟล์ที่ไม่มี
-const BGM_FILES = Object.freeze({
-  'bgm-title': 'audio/bgm-title.mp3',
-  'bgm-zone': 'audio/bgm-zone.mp3',
-  'bgm-battle': 'audio/bgm-battle.mp3',
-});
+// MUS1: which of them plays when is in bgm-pick.js. ?v= = the release of the music itself (title and zone kept their names with new sound).
+export const BGM_FILES = Object.freeze(Object.fromEntries(['bgm-title', 'bgm-zone', 'bgm-zone-asia', 'bgm-zone-west', 'bgm-zone-cyberhell',
+  'bgm-battle1', 'bgm-battle2', 'bgm-boss1', 'bgm-boss2', 'bgm-trial', 'bgm-story'].map(k => [k, `audio/${k}.mp3?v=mus1`])));
 let cur = null, pendingBgm = null;   // cur = key เพลงที่ขอล่าสุด
 // เพลงทุกเพลงมี <audio> ของตัวเอง "สร้างครั้งเดียว ตั้ง src ครั้งเดียว" (url → track) แล้วสลับด้วยการ fade
 // ไม่สลับ src บน element เดียวอีก — ดูสาเหตุเสียงแตกที่ 28C ในคอมเมนต์เหนือ switchTo()
 const tracks = new Map();          // url → { el, lvl (0..1 ระดับ fade ตอนนี้), goal (0|1) }
 let curUrl = null;                 // url ของเพลงที่ควรดังอยู่ตอนนี้
-const srcCache = new Map();       // key → path ที่มีจริง (หรือ null ถ้าไม่มีสักนามสกุล)
+const zonePlace = new Map();      // url → วินาทีที่เพลงโซนค้างไว้ตอนถูกคืนหน่วยความจำ (MUS1)
 const mediaSources = new Map();  // complete downloaded music, including on iOS which ignores preload=auto
-
-async function findSrc(key) {
-  if (!srcCache.has(key)) srcCache.set(key, BGM_FILES[key] || null);
-  return srcCache.get(key);
-}
 
 /** ถามหาไฟล์ล่วงหน้าตั้งแต่หน้าเว็บโหลด — **นี่คือหัวใจที่ทำให้เพลงเล่นติด**
  *
@@ -703,15 +696,15 @@ async function findSrc(key) {
  *  Chrome ปล่อยผ่านเพราะนับ sticky activation แต่ **Brave ไม่ปล่อย** — เพลงเลยไม่มาเลย
  *  (เจ้าของเจอ 8 ก.ย. 2569: Chrome ได้ยินเพลงโซน แต่ Brave เงียบสนิท)
  *
- *  รู้ path ไว้ก่อนตั้งแต่ยังไม่มีใครกด → พอถึงจังหวะกดจริง bgm() สั่ง play() ได้ทันที ไม่ต้องรออะไร */
-export function primeAudio(keys = ['bgm-title', 'bgm-zone', 'bgm-battle']) {
-  return Promise.all(keys.map(findSrc));
+ *  รู้ path ไว้ก่อนตั้งแต่ยังไม่มีใครกด → พอถึงจังหวะกดจริง bgm() สั่ง play() ได้ทันที ไม่ต้องรออะไร
+ *  MUS1: รายการไฟล์อยู่ใน BGM_FILES แล้ว bgm() จึงรู้ path ทันทีเสมอ · ฟังก์ชันนี้เหลือไว้ให้หน้าปกรอจังหวะเดียวเหมือนเดิม */
+export function primeAudio(keys = ['bgm-title']) {
+  return Promise.resolve(keys.map(k => BGM_FILES[k] || null));
 }
 
 /** Fetch the whole file before releasing the loading screen. No play() until a user gesture. */
 export async function preloadBgm(key) {
-  if (srcCache.get(key) === null) srcCache.delete(key);
-  const url = await findSrc(key);
+  const url = BGM_FILES[key];
   if (!url) throw new Error('music unavailable');
   if (mediaSources.has(url)) return;
   const { response, release } = await fetchWithTimeout(url, { cache:'force-cache' }, 45000);
@@ -725,12 +718,12 @@ export async function preloadBgm(key) {
   mediaSources.set(url, source);
   // An idle warmer may have created the track already. Never interrupt a playing track.
   const existing = tracks.get(url);
-  if (existing && existing.el.paused && existing.goal === 0) existing.el.src = source;
+  if (existing && existing.el.paused && existing.goal === 0 && !(existing.el.currentTime > 0)) existing.el.src = source;   // a song stopped half way keeps its place
   getTrack(url);
 }
 
 /** อุ่นเพลงล่วงหน้าแบบ priority ต่ำ — คนละเรื่องกับ primeAudio ข้างบน
- *  primeAudio รู้แค่ "path ไหนมีไฟล์จริง" (ยิง HEAD) ส่วนฟังก์ชันนี้สร้าง <audio> ของเพลงนั้นไว้ (preload='auto')
+ *  primeAudio ไม่โหลดอะไร ส่วนฟังก์ชันนี้สร้าง <audio> ของเพลงนั้นไว้ (preload='auto')
  *  ให้เบราว์เซอร์โหลดเนื้อไฟล์ไว้ก่อน จะได้ไม่ต้องโหลด 2.6MB กลางจังหวะเข้าฉากต่อสู้ครั้งแรก (คุณเป้เจอ 29 ก.ย. 2569:
  *  เพลงต่อสู้มาช้า/ไม่มาเลยบน Brave เพราะ knownSrc() ยังไม่รู้จัก ต้อง await findSrc() หลุดจังหวะ
  *  user-gesture ไปแล้ว) ใช้ requestIdleCallback รอจังหวะที่ว่างจริง ๆ จะได้ไม่แย่ง bandwidth กับของที่ต้องมาก่อน
@@ -738,8 +731,8 @@ export async function preloadBgm(key) {
  *  ก็ต้องโหลดใหม่อยู่ดี — ตอนนี้ element ของเพลงนั้นถูกใช้เล่นจริง ที่โหลดไว้จึงเป็นของที่เล่นต่อได้เลย) */
 export function warmBgmFile(key) {
   const ric = (typeof window !== 'undefined' && window.requestIdleCallback) || (fn => setTimeout(fn, 1200));
-  ric(async () => {
-    const url = await findSrc(key);
+  ric(() => {
+    const url = BGM_FILES[key];
     if (!url) return;
     // สร้าง <audio> ของเพลงนี้ไว้ล่วงหน้า (preload='auto') — พอผู้เล่นเข้าฉากต่อสู้ เพลงโหลด/ถอดรหัสไว้แล้ว
     // สั่ง play() ได้เลยโดยไม่ต้องโหลดไฟล์ 2.6MB ทับจังหวะที่หน้าจอกำลังวาดฉากต่อสู้
@@ -747,19 +740,29 @@ export function warmBgmFile(key) {
   });
 }
 
-/** เพลงที่ใช้แทนได้ถ้าเพลงที่ขอยังไม่มีไฟล์
+/** เพลงที่ใช้แทนได้ถ้าเพลงที่ขอยังไม่มีไฟล์ หรือโหลดไม่ได้
  *  ทำให้ "มีเพลงเดียวก็ฟังได้ทั้งเกม" แล้วพอเติมไฟล์ทีละเพลง เกมจะเปลี่ยนไปใช้ของจริงเอง
  *  โดยไม่ต้องแก้โค้ดสักบรรทัด — ตรงกับวิธีที่ทำกับรูปทั้งเกม */
 const FALLBACK = ['bgm-zone', 'bgm-title'];
 
-/** path ที่รู้แล้วโดยไม่ต้อง await — คืน undefined ถ้ายังไม่เคยถาม */
-function knownSrc(key) {
+/** ไฟล์ของเพลงที่ขอ (หรือเพลงแทน) — รู้ทันทีโดยไม่ต้อง await */
+function knownSrc(key, failed) {
   for (const k of [key, ...FALLBACK]) {
-    if (!srcCache.has(k)) return undefined;      // ยังไม่รู้ ต้องไปถามก่อน
-    const u = srcCache.get(k);
-    if (u) return u;
+    const u = BGM_FILES[k];
+    if (u && !failed?.has(u)) return u;
   }
-  return null;                                   // ถามครบแล้ว ไม่มีไฟล์สักไฟล์
+  return null;
+}
+
+/** MUS1: a file that cannot be loaded or decoded - drop its element (the next time the song is asked for it is tried again) and play the stand-in */
+function loadFailed(url, el, failed) {
+  if (tracks.get(url)?.el !== el) return;           // released or already replaced
+  tracks.delete(url);
+  el.pause();
+  if (curUrl !== url) return;
+  failed.add(url);
+  const other = knownSrc(cur, failed);
+  if (other) switchTo(other, failed);
 }
 
 /** ถูกเบราว์เซอร์ปฏิเสธ — รอกดครั้งถัดไปแล้วลองใหม่ ไม่ปล่อยให้เงียบไปตลอดกาล */
@@ -778,24 +781,40 @@ function armRetry() {
   document.addEventListener('keydown', again, true);
 }
 /** play() ล้มเพราะนโยบายเบราว์เซอร์ = รอกดแล้วลองใหม่ · ล้มเพราะเราเองสั่ง pause() ทับ (AbortError) = ปกติ ไม่ต้องทำอะไร */
-function onPlayFail(e) { if (!e || e.name !== 'AbortError') armRetry(); return false; }
+function onPlayFail(e) { if (!e || (e.name !== 'AbortError' && e.name !== 'NotSupportedError')) armRetry(); return false; }
 
 // ---------- สลับเพลงด้วย fade (28C, 2 ต.ค. 2569) ----------
 const FADE_MS = 700;
 // เพลงพวกนี้เล่นต่อจากจุดเดิมตอนกลับมา (เพลงโซนไม่เด้งกลับไปต้นเพลงทุกครั้งที่สู้จบ) · เพลงอื่นเริ่มใหม่จากต้นทุกครั้ง
-const KEEP_POSITION = /\/bgm-zone\./;
+const KEEP_POSITION = /\/bgm-zone[-.]/;
 const clock = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
-function getTrack(url) {
+function getTrack(url, failed = new Set()) {
   let t = tracks.get(url);
   if (!t) {
     const el = new Audio();
     el.loop = true; el.preload = 'auto'; el.volume = 0;
     el.src = mediaSources.get(url) || url;
+    if (zonePlace.has(url)) el.currentTime = zonePlace.get(url);   // MUS1: back in a zone whose song was released - go on from where it was
+    el.onerror = () => loadFailed(url, el, failed);
     t = { el, lvl: 0, goal: 0 };
     tracks.set(url, t);
   }
   return t;
+}
+
+/** MUS1: only the song of the zone Yama is in stays in memory. A zone song that has gone quiet while another zone's song plays is let go
+ *  (its blob and element); where it stopped is remembered. */
+function releaseOldZones() {
+  if (!curUrl || !KEEP_POSITION.test(curUrl)) return;
+  for (const [url, t] of tracks) {
+    if (url === curUrl || !KEEP_POSITION.test(url) || t.goal !== 0 || !t.el.paused) continue;
+    if (t.el.currentTime > 0) zonePlace.set(url, t.el.currentTime);
+    tracks.delete(url);
+    t.el.removeAttribute?.('src'); t.el.load?.();
+    const blob = mediaSources.get(url);
+    if (blob) { URL.revokeObjectURL(blob); mediaSources.delete(url); }
+  }
 }
 
 /** ตั้งความดังจริงของทุก element จากระดับ fade — ผลรวมความดังของเพลงที่ซ้อนกันอยู่ไม่เกิน AUDIO.bgm (ไม่เกิน 1.0)
@@ -822,7 +841,7 @@ function step() {
     }
   }
   applyVolumes();
-  if (!moving) { clearInterval(ticker); ticker = 0; }
+  if (!moving) { clearInterval(ticker); ticker = 0; releaseOldZones(); }
 }
 function ensureTicker() {
   if (ticker) return;
@@ -842,11 +861,12 @@ function ensureTicker() {
  *  ไม่ใช่เสียงซ้อนหรือ AudioContext ซ้ำ (เช็คแล้ว: มี <audio> 1 ตัว + AudioContext 1 ตัวตลอด) · ไฟล์เพลงเองไม่แตก
  *  (peak −2.9 dB ไม่มี flat/clip ทั้ง 3 ไฟล์) · ผลรวมความดังเพลง+เอฟเฟกต์สูงสุด ~0.6 ไม่ถึง clipping
  *  แก้: <audio> ต่อเพลง สร้างครั้งเดียว src ตั้งครั้งเดียว สลับด้วย fade ขาออก/ขาเข้า (FADE_MS) ผลรวมไม่เกิน AUDIO.bgm */
-function switchTo(url) {
-  const t = getTrack(url);
+function switchTo(url, failed) {
+  const t = getTrack(url, failed);
   curUrl = url;
   for (const o of tracks.values()) if (o !== t) o.goal = 0;
   t.goal = 1;
+  releaseOldZones();
   ensureTicker();
   if (!t.el.paused) { applyVolumes(); return Promise.resolve(true); }
   applyVolumes();                                   // เริ่มที่ volume ปัจจุบัน (ปกติ 0) แล้วให้ ticker ดันขึ้น
@@ -861,18 +881,12 @@ export function bgm(key) {
   if (cur === key && playing && !playing.el.paused) return Promise.resolve(true);
   cur = key;
 
-  const known = knownSrc(key);
-  if (known !== undefined) {                     // รู้อยู่แล้ว → สั่งเล่นทันทีในจังหวะที่ผู้ใช้กด
-    return known ? switchTo(known) : Promise.resolve(false);
-  }
-  // ยังไม่เคยถามไฟล์ชุดนี้ — ต้องรอ แล้วค่อยเล่น (จังหวะอาจหลุด จึงมี armRetry รองรับ)
-  return (async () => {
-    let url = null;
-    for (const k of [key, ...FALLBACK]) { url = await findSrc(k); if (url) break; }
-    if (cur !== key || !url) return false;
-    return switchTo(url);
-  })();
+  const url = knownSrc(key);                       // สั่งเล่นทันทีในจังหวะที่ผู้ใช้กด
+  return url ? switchTo(url) : Promise.resolve(false);
 }
+
+/** เพลงที่ขอล่าสุด (null = ไม่มี) · ก่อนแตะจอครั้งแรก = เพลงที่รออยู่ */
+export const currentBgm = () => cur || pendingBgm;
 
 export function stopBgm() {
   cur = null; curUrl = null;

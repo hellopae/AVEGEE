@@ -132,8 +132,9 @@ import { SINS, STATIONS, CREW, BAL, POWERS, SCENE, SPOTS, QUEUE_LINE,
 import { weaponEffectLines, battleWeaponHudHtml, weaponIconSrc, weaponCooldownState, baseSwordIconSrc, baseSwordAttack, weaponSpriteSrc } from './weapons.js?v=i1b';
 import { showBagUseAnimation } from './bag-use-animation.js?v=large-items';
 import { BAG_SECTIONS, PROFILE_SECTIONS, carriedItems, weaponBonusComparison, bindMenuTabs, focusQuietly } from './menu-ui.js';
-import { AUDIO, saveAudio, unlock, sfx, powerSfx, isUltimatePower, playUltimate, ULTIMATE_BOOM_S, bgm, syncBgm, primeAudio, playYamaVoice, warmYamaVoice, playSkillVoice, warmSkillVoice, playCrewVoice, warmCrewVoice, dropWaitingVoice, crewVoiceGroup, foeVoiceGroup, crewMoveVoiceId, YAMA_CARD_VOICE, playFoeSfx, warmFoeSfx, foeSoundGroup } from './sfx.js';
+import { AUDIO, saveAudio, unlock, sfx, powerSfx, isUltimatePower, playUltimate, ULTIMATE_BOOM_S, bgm, syncBgm, primeAudio, warmBgmFile, currentBgm, playYamaVoice, warmYamaVoice, playSkillVoice, warmSkillVoice, playCrewVoice, warmCrewVoice, dropWaitingVoice, crewVoiceGroup, foeVoiceGroup, crewMoveVoiceId, YAMA_CARD_VOICE, playFoeSfx, warmFoeSfx, foeSoundGroup } from './sfx.js';
 import { warmBattleFx, playBattleSound, battleSoundLead } from './sfx.js';
+import { bgmFor, isZoneBgm, isStoryBgm, nextBattleBgm } from './bgm-pick.js';   // MUS1
 import { blowSound, weaponSound } from './battle-sound.js';
 import { preloadZone, prewarmZone, coverScene } from './preload.js?v=h1-g5-h4-h5b-cane-trojan-zoom-intro-v3-sword-schools-skillatk-minigame-review-20261011-m2-layered-battle9-20261015-r1-k3m';
 import { createGame, loadSave, clearSave, sameLabel } from './game.js?v=minigame-review-20261011-j-k1d-l3-l1-l2-l5';
@@ -1291,7 +1292,7 @@ function drawAtk() {
   fab.classList.remove('gold');
 }
 
-function refresh() { updateQuestTracker(performance.now(),true);drawRes(); drawHudAvatar(); drawTabHeads(); drawTab(); drawSide(); drawOverlay(); drawDeck(); drawAtk(); drawCoach(); if (!$('#hero-profile').hidden) drawHeroProfile(); syncAva(); syncTitle(); updatePlay(); }
+function refresh() { updateQuestTracker(performance.now(),true);drawRes(); drawHudAvatar(); drawTabHeads(); drawTab(); drawSide(); drawOverlay(); drawDeck(); drawAtk(); drawCoach(); if (!$('#hero-profile').hidden) drawHeroProfile(); syncAva(); syncTitle(); updatePlay(); if (typeof followZoneMusic === 'function') followZoneMusic(); }
 
 function miniGoalText() {
   const goal = g.miniGoals[g.zone] || { truth:0, earned:false };
@@ -2921,6 +2922,35 @@ function onDlgClose(fn) {
   dlg.addEventListener('close', h);
 }
 
+// ---------- MUS1: which song plays ----------
+/** Every place that goes back to "the music of the moment" comes through here: the fight that is on, otherwise the zone (bgm-pick.js).
+ *  Back in the zone, the next ordinary fight song is fetched while nothing else is going on. */
+function sceneMusic(keep = null) {
+  const key = bgmFor(g, keep);
+  if (isZoneBgm(key)) warmBgmFile(nextBattleBgm());
+  return bgm(key);
+}
+/** The ferry and the border gates change zone under a zone song: the song follows (any other song is left alone). */
+function followZoneMusic() {
+  const cur = currentBgm();
+  if (isZoneBgm(cur) && !g.battle && cur !== bgmFor(g)) sceneMusic();
+}
+/** A tender cutscene (bgm-pick.js STORY_BGM) takes bgm-story while its window or overlay is up, then the music of the moment comes back. */
+let storyWatch = 0;
+function storyMusic(root, story) {
+  if (!isStoryBgm(storyKeyOf(story))) return;
+  const gen = dlgGen;
+  let gone = 0;
+  bgm('bgm-story');
+  clearInterval(storyWatch);
+  storyWatch = setInterval(() => {
+    if (gen === dlgGen && dlg.open && (root === dlg || root.isConnected)) { gone = 0; return; }
+    if (++gone < 3) return;   // the next page of the same story opens within a moment
+    clearInterval(storyWatch); storyWatch = 0;
+    if (currentBgm() === 'bgm-story') sceneMusic();
+  }, 250);
+}
+
 /** เวที Turn-based RPG — ใช้ร่วมกันทั้งห้องสอบสวนและฉากต่อสู้
  *  ฉากหลังคือ img/BG-Turn-Base.webp (เจ้าของวาดมาให้ 8 ก.ย. 2569)
  *  ไม่มีไฟล์ก็ยังใช้ได้ พื้นหลังจะเป็นสีทึบตาม token แทน
@@ -3773,7 +3803,7 @@ function openTrial(initialError = '', archivedFile = null) {
     if (badge) badge.textContent = ok ? '✓' : fmtCountdown(g.powerOf('roar').readyAt);
     b.title = ok ? 'ตวาดข่มขู่ — พร้อมใช้ — ไม่ต้องใช้ item' : `ตวาดข่มขู่ — รออีก ${fmtCountdown(g.powerOf('roar').readyAt)}`;
   }, 1000);
-  onDlgClose(() => { trialClosed=true;if(testimony){dlg.removeEventListener('cancel',testimonyEsc);testimony.view?.drop();testimony.wrap.remove();testimony=null;}reactionTimers.forEach(clearTimeout);clearInterval(roarTick); camera.detach(); bgm('bgm-zone'); refresh(); });
+  onDlgClose(() => { trialClosed=true;if(testimony){dlg.removeEventListener('cancel',testimonyEsc);testimony.view?.drop();testimony.wrap.remove();testimony=null;}reactionTimers.forEach(clearTimeout);clearInterval(roarTick); camera.detach(); sceneMusic(); refresh(); });
 }
 
 /** M1: bind the camera to the interrogation scene. The world is the whole .trial-comment8 (behind the panels); the two figures live in a
@@ -4424,7 +4454,7 @@ function showSitaVerdict(k) {
     ] }, done);
   } else talkWindow(c.lines, { title:SITA.hearing.name, soul:SITA.art.sprite,
     actions:[{ label:getLang() === 'en' ? 'Continue' : 'ต่อ', gold:true, attr:'data-sita-done', act:done }] });
-  onDlgClose(() => { bgm('bgm-zone'); refresh(); });
+  onDlgClose(() => { sceneMusic(); refresh(); });
 }
 
 /** Z1-EVENTS (owner e9): after the frontier event the border boss stands INSIDE the cave. Drawn background per zone (img/z1-events/bg-cave-<zone>.webp),
@@ -5001,10 +5031,8 @@ function openBattle(after) {
     }
   }).catch(() => {});
   pauseForDlg();     // ฉากต่อสู้ก็คือกล่องใบหนึ่ง — คืนค่าพักตอนปิดเหมือนกล่องอื่นทุกใบ
-  // เพลง bgm-yama ไม่เคยมีไฟล์จริงเลย (audio/ มีแค่ bgm-title, bgm-zone) — ยิง HEAD 404 สามนามสกุล
-  // ทุกครั้งที่สู้บอส/พ่อ ไม่มีประโยชน์ ใช้ bgm-battle ทุกฉากต่อสู้เหมือนกันหมด (คุณเป้สั่ง 17 ก.ย. 2569)
-  // ระบบ FALLBACK ใน sfx.js จะถอยไปเล่น bgm-zone เองอัตโนมัติถ้ายังไม่มีไฟล์ bgm-battle จริง
-  bgm('bgm-battle');
+  // MUS1: ordinary fights take bgm-battle1 / 2 in turn, bosses their own song (bgm-pick.js); one song for the whole fight
+  sceneMusic();
   sfx('gong');
   // phase = null (นิ่ง) · 'you' (ตาเรา) · 'foe' (ตาเขา) — ระหว่างเล่นจังหวะ ปุ่มถูกล็อก
   // phaseAt = เวลาที่เริ่มจังหวะ ใช้กู้เมื่อจังหวะค้าง (ดู phaseGuard ท้ายฟังก์ชัน)
@@ -7165,7 +7193,7 @@ function openBattle(after) {
     if (!g.pendingReward && !rewardOpen && typeof dropWaitingVoice === 'function') dropWaitingVoice();   // FB6 BA1: no reward page follows - a victory line still waiting is dropped
     // 'dad' ไม่ใช่ Game Over อีกต่อไป (17 ก.ย. 2569) — เกมเดินต่อ เพลงจึงต้องกลับมาเป็นเพลงโซนด้วย
     // 'yama' เท่านั้นที่ยังเป็นจบเกมจริง ไม่ต้องกลับเพลง
-    if (done?.kind !== 'yama') bgm('bgm-zone');
+    if (done?.kind !== 'yama') sceneMusic();
     updatePlay();
     refresh();
     // ชุด 28B — ถ้ามีหน้าต่างรางวัลรออยู่ ให้ฟังก์ชันต่อท้าย (เช่นกลับแผนที่ชายแดน) รอจนปิดหน้าต่างรางวัลก่อน
@@ -8421,7 +8449,7 @@ $('#mute').onclick = () => {
   const turnOn = allMuted();
   AUDIO.on = true; AUDIO.bgmOn = turnOn; AUDIO.sfxOn = turnOn;
   syncBgm(); saveAudio(); drawMute();
-  if (turnOn) { unlock(); bgm(g.battle ? 'bgm-battle' : 'bgm-zone'); sfx('crack'); }
+  if (turnOn) { unlock(); sceneMusic(currentBgm()); sfx('crack'); }
 };
 drawMute();
 
@@ -9572,6 +9600,7 @@ function openLevelUp(lv) {
 function renderStoryComic(root, story, onDone, intermission = null, card = null) {
   // FB8-T2 (EV3/EV6): a comic in which anyone speaks is played as the big talk scene. `card` = one painting of such a scene, drawn here (nav from the scene).
   if (!card && typeof playStoryTalk === 'function' && playStoryTalk(root, story, onDone, intermission)) return;
+  if (!card && typeof storyMusic === 'function') storyMusic(root, story);
   let page = 0, done = false;
   // ภาพแทนคัตซีน 16:9 ที่ยังไม่มีไฟล์จริง (p.fallback = glyph) — สีเท่า token --muted/--gold · มีแค่ glyph ไม่มีตัวอักษร
   const placeholder = glyph => ('data:image/svg+xml,' + encodeURIComponent(
@@ -9741,7 +9770,7 @@ function openBossJustice() {
     },'intro-comic-dialog');return;
   }
   if(c.final||c.arena){   // Z1-EVENTS: Zone 1's border boss is tried on the same trial page as the final boss (answer locked by the mirror) - not the small form (owner e5 / e6)
-    pauseForDlg();bgm('bgm-trial');openDlg('hudwrap town-interior');
+    pauseForDlg();sceneMusic();openDlg('hudwrap town-interior');   // MUS1: in the court building the zone's own song, not the interrogation's
     warmYamaVoice('trial', getLang());   // VO8: the mirror card of this court speaks
     mountFinalBossCourt(dlg,g,{
       assets:{background:artUrl('BG-Turn-Base','webp'),hero:heroFace(),portrait:artUrl('hero-yama-profile')||heroFace(),foe:storyFoeArt(c.art),
@@ -9918,6 +9947,7 @@ const talkContext = extra => ({ zone:g.zone, heroZone:battleHeroStyle(), lang:ge
 function playStoryTalk(root, story, onDone, intermission = null, { actions = [], extraHtml = '' } = {}) {
   const steps = storySteps(story, talkContext());
   if (!steps) return false;
+  if (typeof storyMusic === 'function') storyMusic(root, story);
   const base = root.className, own = root === dlg;
   let finished = false;
   let talk = null;
@@ -10309,9 +10339,9 @@ function startPlay(fresh) {
     // แล้วค่อยสลับเป็นเพลงโซนตอนท่านพูดจบ
     bgm('bgm-title');
     openIntro();
-    onDlgClose(() => bgm('bgm-zone'));
+    onDlgClose(() => sceneMusic());
   } else {
-    bgm('bgm-zone');
+    sceneMusic();
   }
   refresh();
   // B2b: เซฟที่ค้างหน้าต่างรางวัล/ศึกสุดท้ายต้องเด้งกลับมาทันทีหลังกดเล่นต่อ (บนแผนที่ศึกสุดท้ายไม่มีวาระให้ onChange ทำงานเอง)
@@ -10553,7 +10583,6 @@ onLangChange(() => { const d = $('#dlg'); if (d && d.open) { paintSettingsLangAs
 
 // ฉากเปิดต้องมาก่อน refresh() — ไม่งั้น drawCoach จะเปิดโมดัลบทที่ 1 ทับ แล้วบทที่ 1 หายไปเลย
 const titleAudioReady = primeAudio(['bgm-title']); // ให้ path พร้อมก่อนจังหวะแตะ (สำคัญกับ Brave)
-primeAudio(['bgm-zone', 'bgm-battle']);
 // preload.js downloads the music completely before boot-ready, including on iOS.
 const FRESH = sessionStorage.getItem('avegee.fresh');
 sessionStorage.removeItem('avegee.fresh');
