@@ -155,8 +155,7 @@ export function boonSceneBusy(g) {
     || g.pendingLevel || g.pendingZoneOpen || g.pendingOrderWarn || g.pendingKpi || g.pendingEvent
     || g.storyQueue?.length || g.notices?.length || g.discoveryQueue?.length
     || bossJusticePending(g, g.zone) || g.finalEventOnMap?.()
-    || ['intro', 'descending', 'fighting'].includes(g.devaVisits?.[g.zone]?.phase)
-    || zoneEventOpen(g));
+    || zoneEventOpen(g));   // a heavenly visit is its test event + its queued stories; devaVisits keeps its last phase ('fighting') after a won test
 }
 
 /** The scene that should play now, or null. */

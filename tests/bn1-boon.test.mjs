@@ -73,7 +73,8 @@ test('it never cuts into another scene, fight, court or unfinished event', () =>
   for (const list of ['storyQueue', 'notices', 'discoveryQueue']) { const g = readyE1(); g[list].push('x'); assert.equal(due(g), null, list); }
   const running = readyE1(); running.zoneEvents.th.prisonBreak = 'active'; assert.equal(due(running), null, 'a zone event is running');
   const waiting = readyE1(); waiting.zoneEvents.th.prisonBreak = 'pending'; assert.equal(due(waiting), null, 'a zone event waits to be fought');
-  const deva = readyE1(); deva.devaVisits.th = { ...deva.devaVisits.th, phase:'fighting' }; assert.equal(due(deva), null, 'a heavenly visit is on');
+  const deva = readyE1(); deva.zoneEvents.th.devaTest = 'active'; assert.equal(due(deva), null, 'a heavenly visit is on');
+  const after = readyE1(); after.zoneEvents.th.devaTest = 'cleared'; after.devaVisits.th = { phase:'fighting' }; assert.equal(due(after), 'boon-e1', 'the won test leaves its phase behind: not a block');
 });
 
 test('an optional trial that waits for the player does not block the scene', () => {
