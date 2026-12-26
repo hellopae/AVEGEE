@@ -3,6 +3,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import * as ultimate from '../src/battle-ultimate.js';
+import * as fxMapping from '../src/battle-fx-map.js';
+import { SKILL_FX } from '../src/combat-skill-assets.js';
+import { contactMs, drawSpecial } from '../src/battle-special.js';
+import { hasSummonMotion } from '../src/summon-motion.js';
 import { RECIPE_IDS, RECIPE_META, MELEE_RECIPES, STRIKER_RECIPE, PLAIN_BLOWS, recipeFor, cueKindFor, selfHitRecipe } from '../src/battle-fx-map.js';
 import { IMPLEMENTED_RECIPES } from '../src/battle-fx.js';
 import { TEX } from '../src/battle-fx-tex.js';
@@ -77,4 +83,17 @@ test('HIT1: the sound follows the picture - a hard thing thuds, a blade cuts, a 
   assert.equal(kind('foe:boss-jormungandr-west'), null);
   assert.equal(kind('crew:asia:taan'), 'blade');
   assert.equal(selfHitRecipe('blade'), 'slash'); assert.equal(selfHitRecipe('club'), 'bash_m'); assert.equal(selfHitRecipe(null), 'punch');
+});
+
+/** what the engine really puts on the stage for one blow of the combined strike */
+function drawn(recipe) {
+  const source = fx.replace(/^import .*;$/gm, '').replace(/^export \{.*\};$/gm, '').replace(/\bexport /g, '');
+  const context = vm.createContext({ ...ultimate, ...fxMapping, SKILL_FX, hasSummonMotion, contactMs, drawSpecial, TEX_KEYS:[], preloadTex() {}, texCell:() => ({ sw:1, sh:1 }), performance, requestAnimationFrame:() => 1, cancelAnimationFrame() {}, location:{ search:'' } });
+  vm.runInContext(source + `\nE.canvas={};E.stage={style:{}};E.w=900;E.h=500;globalThis.go=spec=>{E.items.length=0;playBattleFx(spec);return E.items.map(i=>i.tex||'').join(' ');};`, context);
+  return context.go({ recipe, src:{ l:100, t:150, r:200, b:350 }, targets:[{ rect:{ l:250, t:150, r:350, b:350 }, dmg:20 }], opts:{ skill:'teamJudgment' } });
+}
+
+test('HIT1: the team strike burst (a fiery sword crescent) is laid only on a cut - never on a fist, claw, point or blunt blow', () => {
+  assert.match(drawn('slash'), /fx-c1-yama-impact-768/);
+  for (const r of ['punch', 'claw', 'pierce', 'bash_s', 'bash_m']) assert.doesNotMatch(drawn(r), /yama-impact|fx-slash/, r);
 });

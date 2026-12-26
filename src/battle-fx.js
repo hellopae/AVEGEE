@@ -1018,7 +1018,8 @@ export function playBattleFx(spec) {
     spec.onImpact?.(X.hit ?? RECIPE_META[recipe]?.hit ?? 0);   // SFX2: ms from now to this recipe's own hit
     if (E.stage._battleLight) at(X.hit ?? RECIPE_META[recipe]?.hit ?? 0,
       () => E.stage?._battleLight?.hit(X.opts.skill || recipe, tg));
-    if (art) {
+    // HIT1: the team strike's burst is a fiery sword crescent - only a runner who cuts carries it, the others keep their own mark
+    if (art && (X.opts.skill !== 'teamJudgment' || recipe.startsWith('slash'))) {
       if (X.opts.skill==='shadowCleaver') {
         add({kind:'special',dur:540,draw:(c,ms)=>drawSpecial(c,'shadowCleaver',src,tg,[160],ms)});
         at(160,()=>sparks('fx-common-sparks-violet',tg[0].x,tg[0].y,20,{v:[150,450]}));
