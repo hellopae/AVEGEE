@@ -32,6 +32,9 @@ const NAMES = new Map([
   ['ยมบาทน้อย', 'Little Yama'],
   ['เหลียนกัง', 'Lian Gang'],
   ['กากิ', 'Gaki'],
+  // the two other small ghosts in Wukong's four-foe fight
+  ['คาชะ', 'Kasha'],
+  ['ดวงไฟวิญญาณ', 'Hitodama'],
   ['โฮมุระ', 'Homura'],
   ['แม่ทัพปีศาจ', 'Demon General'],
   ['อาร์คอน-ศูนย์', 'Archon-Zero'],
