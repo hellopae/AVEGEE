@@ -129,6 +129,9 @@ const WORDS = new Map([
   ['ข้ออ้างของเขา — เลือกข้อที่ขัดกับสำนวน', 'Their claims — pick the one that contradicts the file'],
   ['ผิดกาม', 'Sexual misconduct'],
   ['เบียดเบียน', 'Exploitation'],
+  // the fifth station card, peeking under the list in the trailer's "where" panel
+  ['โลกันตนรก', 'Lokantara Hell'],
+  ['อกตัญญู', 'Ingratitude'],
   ['ฆ่า/ทำร้าย', 'Violence'],
   ['วจีทุจริต', 'Harmful speech'],
   ['ไม่ผูกกับสีวิญญาณ', 'Not tied to a soul color'],
