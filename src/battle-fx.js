@@ -389,6 +389,76 @@ R.club = (X, big) => {
   return big ? 1000 : 900;
 };
 
+// HIT1: the plain blows that are not a cut - no arc anywhere. Contact at HIT_AT = the plain cut's own, so the number, the camera and the sound stay where they were.
+const HIT_AT = 130;
+const eachHit = (X, fn) => X.tg.forEach((t, i) => fn(t, i * 60 + HIT_AT, X.dir > 0 ? 1 : -1));
+const pop = (k = 1) => kf([[0, 0], [.08, k], [.6, k], [1, 0]]);
+const plainDone = X => { X.hit = HIT_AT; cam.shake(2.5, 160); return 620; };
+/** a fist or palm: a short comic star, a ring of pressed air, force lines thrown the way the blow goes, a puff at the feet */
+R.punch = X => {
+  eachHit(X, (t, d, dir) => {
+    const h = t.h, x = t.x - dir * h * .1, y = t.y;
+    spr('fx-hit-lines', { x, y, w:h * 2.1, h:h * 1.7, ax:.08, rot:dir > 0 ? 0 : Math.PI, dur:260, delay:d, sx:[.5, 1.15, 'out'], a:pop(1) });
+    spr('fx-hit-wave', { x, y, w:h * 1.9, h:h * 1.9, dur:260, delay:d, sx:[.12, .66, 'out'], sy:[.3, 1, 'out'], a:kf([[0, 0], [.08, 1], [1, 0]]) });
+    spr('fx-hit-wave', { x:x + dir * h * .24, y, w:h * 1.9, h:h * 1.9, dur:300, delay:d + 70, sx:[.1, .6, 'out'], sy:[.2, 1.18, 'out'], a:kf([[0, 0], [.1, .75], [1, 0]]) });
+    spr('fx-hit-star', { x, y, w:h * 1.15, h:h * 1.15, rot:rnd(-.35, .35), dur:220, delay:d, sx:[.45, 1.1, 'out'], sy:[.45, 1.1, 'out'], a:pop(1) });
+    spr('fx-common-flash-star-white', { x, y, w:h * 1.1, h:h * 1.1, dur:140, delay:d, a:kf([[0, 0], [.2, 1], [1, 0]]) });
+    for (const s of [-1, 1]) spr('fx-club-dust', { x:t.x + s * h * .3, y:t.feet - h * .08, w:h * .6, h:h * .6, dur:520, delay:d, sx:[.4, 1.45, 'out'], sy:[.4, 1.45, 'out'], a:kf([[0, 0], [.15, .75], [1, 0]]) });
+    at(d, () => sparks('fx-common-sparks-orange', x, y, 6, { v:[120, 300], s:[8, 16] }));
+  });
+  return plainDone(X);
+};
+/** claws or fangs: three short raked lines */
+R.claw = X => {
+  eachHit(X, (t, d, dir) => {
+    const h = t.h;
+    spr('fx-hit-claw', { x:t.x, y:t.y, w:h * .95, h:h * .95, flip:dir < 0, dur:360, delay:d, sx:[.8, 1.05, 'out'], sy:[.2, 1.05, 'out'], a:kf([[0, 0], [.1, 1], [.65, 1], [1, 0]]) });
+    spr('fx-common-flash-star-white', { x:t.x, y:t.y, w:h * .8, h:h * .8, dur:150, delay:d, a:kf([[0, 0], [.2, .9], [1, 0]]) });
+    at(d, () => sparks('fx-common-sparks-orange', t.x, t.y, 9, { v:[100, 320], s:[8, 16], g:380 }));
+  });
+  return plainDone(X);
+};
+/** a point driven in: a cone along the thrust that comes out of the far side */
+R.pierce = X => {
+  eachHit(X, (t, d, dir) => {
+    const h = t.h, rot = dir > 0 ? 0 : Math.PI;
+    spr('fx-spear-pierce-cone', { x:t.x - dir * h * .25, y:t.y, w:h * 1.7, h:h * 1.05, rot, dur:250, delay:d, sx:[.4, 1.1, 'out'], sy:[1, .6, 'out'], a:kf([[0, 0], [.1, 1], [1, 0]]) });
+    spr('fx-spear-pierce-cone', { x:t.x + dir * h * .55, y:t.y, w:h * 1.3, h:h * .5, rot, dur:280, delay:d + 40, sx:[.3, 1.2, 'out'], a:kf([[0, 0], [.1, .9], [1, 0]]) });
+    spr('fx-hit-wave', { x:t.x, y:t.y, w:h * 1.3, h:h * 1.3, dur:230, delay:d, sx:[.1, .3, 'out'], sy:[.25, 1, 'out'], a:kf([[0, 0], [.1, .85], [1, 0]]) });
+    spr('fx-common-flash-star-white', { x:t.x, y:t.y, w:h * 1.1, h:h * 1.1, dur:170, delay:d, a:kf([[0, 0], [.2, 1], [1, 0]]) });
+    at(d, () => sparks('fx-common-sparks-gold', t.x + dir * h * .2, t.y, 9, { v:[220, 480], s:[9, 18], g:60, arc:dir > 0 ? [-.5, .5] : [Math.PI - .5, Math.PI + .5] }));
+  });
+  return plainDone(X);
+};
+/** one hard thing landing (the club family, without the club's earthquake): `m` = its weight */
+const thud = (t, x, y, d, m, heavy) => {
+  const h = t.h, fy = t.feet - h * .04, ww = h * 1.9 * m;
+  spr('fx-club-impact', { x, y, w:h * 1.2 * m, h:h * 1.2 * m, rot:rnd(-.3, .3), dur:240, delay:d, sx:[.4, 1.12, 'out'], sy:[.4, 1.12, 'out'], a:kf([[0, 0], [.1, 1], [1, 0]]) });
+  spr('fx-club-shockwave', { x:t.x, y:fy, w:ww, h:ww * .3125, dur:440, delay:d, sx:[.2, 1.3, 'out'], sy:[.2, 1.3, 'out'], a:kf([[0, 0], [.1, heavy ? 1 : .75], [1, 0]]) });
+  for (const s of [-1, 1]) spr('fx-club-dust', { x:t.x + s * h * .32 * m, y:fy - h * .06, w:h * .7 * m, h:h * .7 * m, dur:600, delay:d, sx:[.4, 1.45, 'out'], sy:[.4, 1.45, 'out'], a:kf([[0, 0], [.15, .75], [1, 0]]), rot:rnd(-1, 1) });
+  at(d, () => { rocks(t.x, fy, heavy ? 7 : 3, h, h * (heavy ? 4.2 : 3)); sparks('fx-common-sparks-gold', x, y, heavy ? 8 : 4, { v:[140, 340], s:[9, 18] }); });
+};
+R.bash = (X, heavy) => {
+  eachHit(X, (t, d) => {
+    thud(t, t.x, t.y + t.h * .06, d, heavy ? 1.2 : .85, heavy);
+    if (!heavy) return;
+    spr('fx-club-crack', { x:t.x, y:t.feet - t.h * .04, w:t.h * 1.6, h:t.h * .5, dur:520, delay:d, sx:[.4, 1, 'out'], a:kf([[0, 0], [.08, 1], [.6, .8], [1, 0]]) });
+    spr('fx-common-flash-star-white', { x:t.x, y:t.y, w:t.h * 1.5, h:t.h * 1.5, dur:180, delay:d, a:kf([[0, 0], [.2, 1], [1, 0]]) });
+  });
+  return plainDone(X);
+};
+/** Dam's three quick blows (hammer / log), the last one the heaviest, landing where the flurry's last cut landed */
+R.bash_multi = X => {
+  X.tg.forEach(t => {
+    [[130, -.16, -.12, .65], [270, .17, .08, .75], [415, 0, 0, 1.1]].forEach(([d, ox, oy, m], i) => {
+      thud(t, t.x + ox * t.h, t.y + oy * t.h, d, m, i === 2);
+      spr('fx-hit-star', { x:t.x + ox * t.h, y:t.y + oy * t.h, w:t.h * .85 * m, h:t.h * .85 * m, rot:rnd(-.5, .5), dur:170, delay:d, sx:[.45, 1.1, 'out'], sy:[.45, 1.1, 'out'], a:pop(1) });
+      at(d, () => cam.shake(2, 110));
+    });
+  });
+  X.hit = 415; return 900;
+};
+
 const fireBlast = (t, size, d, o = {}) => {
   const e = t.h * size;
   spr('fx-fire-explosion', { x:t.x, y:t.y, w:e * 1.6, h:e * 1.6, dur:o.dur || 560, delay:d, sx:[.25, 1.05, 'out'], sy:[.25, 1.05, 'out'], rot:rnd(-.3, .3), a:kf([[0, 0], [.1, 1], [.55, .85], [1, 0]]) });
@@ -761,6 +831,7 @@ R.burn = X => {
 const RUN = {
   slash:X => R.slash(X, false), slash_cross:X => R.slash(X, true), slash_multi:X => R.slash_multi(X),
   club:X => R.club(X, false), club_big:X => R.club(X, true),
+  punch:X => R.punch(X), claw:X => R.claw(X), pierce:X => R.pierce(X), bash_s:X => R.bash(X, false), bash_m:X => R.bash(X, true), bash_multi:X => R.bash_multi(X),
   fire_s:X => R.fire(X, 's'), fire_m:X => R.fire(X, 'm'), fire_l:X => R.fire(X, 'l'), fire_charge:X => R.fire_charge(X),
   ice:X => R.ice(X), wind:X => R.wind(X), hypno:X => R.hypno(X), spear:X => R.spear(X),
   heal:X => R.heal(X), shield:X => R.shield(X), rage:X => R.rage(X), clock:X => R.clock(X), mirror:X => R.mirror(X),

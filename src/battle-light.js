@@ -19,7 +19,7 @@ const themes = {
   fire_s:'fire', fire_m:'fire', fire_l:'fire', fire_charge:'fire', burn:'fire', rage:'fire',
   ice:'frost', wind:'wind', hypno:'shadow', spear:'light', heal:'wind', shield:'light',
   clock:'light', mirror:'water', slash:'blade', slash_cross:'blade', slash_multi:'blade',
-  club:'earth', club_big:'earth', foe_wail:'shadow', judgment:'light',
+  club:'earth', club_big:'earth', bash_s:'earth', bash_m:'earth', bash_multi:'earth', foe_wail:'shadow', judgment:'light',
   mercySeal:'light', lotusSanctuary:'wind', letterDelivered:'light',
   eyeAwaitingPermission:'shadow', gatekeeperStand:'earth', abyssGatebreaker:'earth',
 };

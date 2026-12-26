@@ -113,7 +113,7 @@ import { CAST_FIRE_TAIL_MS, isYamaCastFire, prepareCastFire, castFireReady, cast
 import { fitBattleSprites, fitCutsceneImage, battleSpriteRect, spriteRectSync, setBattleRectMapper, warmSpriteBox } from './battle-scale.js?v=battle-anchor-20261012-k2-l2';
 setBattleRectMapper((el, mode) => camera.rectOf(el, mode));
 import { attachBattleFx, prepareFlipbooks, prepareSwordRing, playBattleFx, playSoulRise, fxBlowRest, playGuardSpark, stopBattleFx, fxIdle, ultimateActive, hasBattleCamera, cameraRectOf, poseDurations, setBattleCamera } from './battle-fx.js?v=m2';
-import { recipeFor, foeTier, cueKindFor, cueImpactAt, poseContactMs, swordContactMs, leadInMs, powerVisual, foeRank, FOE_RANK_FX, RECIPE_META, fireLeadExtra, FIRE_CHARGE_MS, foeLungeContactMs, foeLungeDelayMs, FOE_LUNGE_ARRIVE_MS } from './battle-fx-map.js?v=m2';
+import { recipeFor, foeTier, cueKindFor, cueImpactAt, poseContactMs, swordContactMs, leadInMs, powerVisual, foeRank, FOE_RANK_FX, RECIPE_META, fireLeadExtra, FIRE_CHARGE_MS, foeLungeContactMs, foeLungeDelayMs, FOE_LUNGE_ARRIVE_MS, selfHitRecipe } from './battle-fx-map.js?v=m2';
 import { escortMoveName, BOSS_ULTIMATE_VOICE, ESCORT_MOVE_VOICE, BOSS_SKILLS } from './boss-skills-data.js';
 import { createDevaStrike, STRIKE as DEVA_STRIKE, knockBack } from './deva-strike.js';
 import { actionCutsceneLabel } from './action-cutscene-fx.js?v=m5';
@@ -134,7 +134,7 @@ import { showBagUseAnimation } from './bag-use-animation.js?v=large-items';
 import { BAG_SECTIONS, PROFILE_SECTIONS, carriedItems, weaponBonusComparison, bindMenuTabs, focusQuietly } from './menu-ui.js';
 import { AUDIO, saveAudio, unlock, sfx, powerSfx, isUltimatePower, playUltimate, ULTIMATE_BOOM_S, bgm, syncBgm, primeAudio, playYamaVoice, warmYamaVoice, playSkillVoice, warmSkillVoice, playCrewVoice, warmCrewVoice, dropWaitingVoice, crewVoiceGroup, foeVoiceGroup, crewMoveVoiceId, YAMA_CARD_VOICE, playFoeSfx, warmFoeSfx, foeSoundGroup } from './sfx.js';
 import { warmBattleFx, playBattleSound, battleSoundLead } from './sfx.js';
-import { blowSound } from './battle-sound.js';
+import { blowSound, weaponSound } from './battle-sound.js';
 import { preloadZone, prewarmZone, coverScene } from './preload.js?v=h1-g5-h4-h5b-cane-trojan-zoom-intro-v3-sword-schools-skillatk-minigame-review-20261011-m2-layered-battle9-20261015-r1-k3m';
 import { createGame, loadSave, clearSave, sameLabel } from './game.js?v=minigame-review-20261011-j-k1d-l3-l1-l2-l5';
 import { GRAPHICS_MODES, getGraphicsMode, setGraphicsMode, frameDue } from './graphics-setting.js';   // GFX-1110
@@ -5336,7 +5336,7 @@ function openBattle(after) {
     const actor = g.battleActors().find(a => keyOfActor(a.id) === key);
     if (closing) return blowSound({ move:visualSkill, sheet:allySheet(actor) });
     return blowSound({ move:visualSkill === 'teamJudgment' ? null : visualSkill, sheet:allySheet(actor),
-      recipe:visualSkill === 'teamJudgment' ? 'slash' : recipeFor(action, { zone:actor?.homeZone || g.zone }) });
+      recipe:recipeFor(visualSkill === 'teamJudgment' ? visualSkill : action, { zone:actor?.homeZone || g.zone, sheet:allySheet(actor) }) });   // HIT1: each runner's blow sounds as it is drawn
   };
   /** SFX2: a blow from where we stand (casts, lamp helpers' moves). null = no recorded kind: the command keeps the sound it had */
   const castBlow = (k, helper) => {
@@ -5344,7 +5344,7 @@ function openBattle(after) {
     if (!(b?.dmg?.foe > 0)) return null;
     const actor = helper || g.battleActors().find(a => a.id === (b.actorId || 'you'));
     const blow = helper && k === 'helper:move' ? blowSound({ move:helper.summonKey, sheet:allySheet(helper) })
-      : blowSound({ recipe:recipeFor(k, { dmg:b.dmg.foe, crit:b.dmg.crit, zone:g.guard?.homeZone || g.zone }), sheet:allySheet(actor) });
+      : blowSound({ recipe:recipeFor(k, { dmg:b.dmg.foe, crit:b.dmg.crit, zone:g.guard?.homeZone || g.zone, sheet:allySheet(actor) }), sheet:allySheet(actor) });
     return blow.fx ? blow : null;
   };
   /** SFX2: the enemy's blow on us, by the move it is using (else its claw / weapon) */
@@ -5365,7 +5365,10 @@ function openBattle(after) {
       const d = b.dmg || {}, plays = [];
       if (phaseKind === 'you') {
         const replay = b.weaponNote?.k === 'replay' ? b.weaponNote.n : 0;
-        const recipe = recipeFor(k, { dmg:d.foe, crit:d.crit, replay, zone:g.guard?.homeZone || g.zone });
+        // HIT1: a plain blow is drawn after what its striker holds - the one who ran up, the member of the combined strike being replayed, else whose turn it is
+        const striker = dash?.side === 'you' ? g.battleActors().find(a => keyOfActor(a.id) === dash.key)
+          : k === 'teamJudgment' && b.helper ? b.helper : g.battleActors().find(a => a.id === (b.actorId || 'you'));
+        const recipe = recipeFor(k, { dmg:d.foe, crit:d.crit, replay, zone:g.guard?.homeZone || g.zone, sheet:typeof allySheet === 'function' ? allySheet(striker) : null });
         if (!recipe) { stopFxHandled(); return; }
         if (recipe === 'heal') {
           if (COMBAT_SKILLS[k]) {
@@ -5398,7 +5401,7 @@ function openBattle(after) {
           const list = d.confuseHits?.length ? d.confuseHits : [{ attackerId:d.counterFoeId, id:d.counterFoeId, damage:d.confuseSelf || d.burnSelf }];
           for (const h of list) {
             const src = await fxRect(foeImg(h.attackerId || h.id)), tg = await fxRect(foeImg(h.id));
-            if (src && tg) plays.push({ recipe:d.confuseSelf > 0 ? 'slash' : 'burn', src, targets:[{ rect:tg, dmg:h.damage || 0, live:liveFoe(h.id) }], srcLive:liveFoe(h.attackerId || h.id), side:'foe', delay:delay + 110 });
+            if (src && tg) plays.push({ recipe:d.confuseSelf > 0 ? selfHitRecipe(weaponSound(foeSheets(h.attackerId || h.id))) : 'burn', src, targets:[{ rect:tg, dmg:h.damage || 0, live:liveFoe(h.id) }], srcLive:liveFoe(h.attackerId || h.id), side:'foe', delay:delay + 110 });
           }
         } else {
           const hits = d.enemyHits?.length ? d.enemyHits : [{ id:'you', damage:d.you || d.crew || 0 }];

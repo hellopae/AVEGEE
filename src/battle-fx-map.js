@@ -4,6 +4,7 @@
 /** Every recipe the engine knows. `heal` etc. are also drawn by the interrogation scene where relevant. */
 export const RECIPE_IDS = Object.freeze([
   'slash', 'slash_cross', 'slash_multi', 'club', 'club_big',
+  'punch', 'claw', 'pierce', 'bash_s', 'bash_m', 'bash_multi',
   'fire_s', 'fire_m', 'fire_l', 'fire_charge',
   'ice', 'wind', 'hypno', 'spear',
   'heal', 'shield', 'rage', 'clock', 'mirror',
@@ -44,9 +45,30 @@ export const ZONE_HIT_HUE = Object.freeze({
   cyberhell: Object.freeze({ flash: 'rgb(90,255,200)',  spark: 'green',  ring: 'green' }),
 });
 
+/** HIT1 (owner 26 Dec: "every hit is a sword cut - is there a punch one, so they do not repeat?"): a plain blow looks like what the striker holds in his attack
+ *  drawing (judged one by one from the sprites, not from the names). slash = a blade · pierce = a point driven in (trident, iron fork, spear, crossbow bolt) ·
+ *  bash_s / bash_m = something hard swung, light / heavy (hammer, ledger stack, tablet / spiked club, mace, log, staff, chain block) · punch = bare hand, fist or
+ *  palm · claw = claws or fangs.  Yama always holds his sword; anybody else who is not listed punches - never a sword arc by default. */
+export const STRIKER_RECIPE = Object.freeze({
+  'crew:th:taan':'bash_m', 'crew:th:dam':'bash_s', 'crew:th:plerng':'punch', 'crew:th:boon':'punch', 'crew:th:kan':'punch', 'crew:th:guard':'bash_m',
+  'crew:asia:taan':'pierce', 'crew:asia:dam':'bash_m', 'crew:asia:plerng':'bash_m', 'crew:asia:boon':'punch', 'crew:asia:kan':'punch', 'foe:boss-guanyu-asia':'slash',
+  'crew:west:taan':'slash', 'crew:west:dam':'bash_s', 'crew:west:plerng':'pierce', 'crew:west:boon':'punch', 'crew:west:kan':'punch', 'crew:west:guard':'pierce',
+  'crew:cyberhell:taan':'slash', 'crew:cyberhell:dam':'bash_s', 'crew:cyberhell:plerng':'punch', 'crew:cyberhell:boon':'punch', 'crew:cyberhell:kan':'punch', 'crew:cyberhell:guard':'bash_s',
+  'crew:th:nira':'bash_s', 'crew:asia:nira':'bash_s', 'crew:west:nira':'bash_s', 'crew:cyberhell:nira':'bash_s',
+  // escort guides and the helpers called from the lamp (their drawings are borrowed from the foes' atlas)
+  'boss:th:zone-boss':'slash', 'foe:char-musashi-asia':'slash', 'guide:home67':'punch',
+  'foe:boss-hanuman-th':'slash', 'foe:boss-wukong-asia':'bash_m', 'foe:boss-ryujin-asia':'claw', 'foe:boss-jormungandr-west':'claw', 'foe:char-lupin':'punch',
+  'foe:col-s9':'bash_m', 'foe:col-s10':'punch', 'boss:asia:zone-boss':'bash_m', 'boss:west:boss-tester':'pierce', 'summon:kumanthong':'punch',
+});
+/** the actions that are just "he hits him": what is drawn on the foe follows the striker's drawing (opts.sheet) */
+export const PLAIN_BLOWS = Object.freeze(new Set(['strike', 'helper:attack', 'helper:move', 'teamJudgment']));
+/** a foe hypnotised into hitting itself, by what battle-sound.js says it holds ('blade' | 'club' | 'metal' | null) */
+export const selfHitRecipe = held => held === 'blade' ? 'slash' : held ? 'bash_m' : 'punch';
+
 const CREW_RECIPE = {
   taan: 'club',            // ทัณฑ์/โกคุ ฟาดกระบอง
-  dam: 'slash_multi',      // ดำ โจมตีช่วย
+  dam: 'bash_multi',       // ดำ โจมตีช่วย (ค้อน / ท่อนซุง ทุบรัว)
+  nira: 'heal',            // นิรา ฟื้นบารมี - nothing is drawn on the foe
   kan: 'hypno',            // กานต์ สะกดจิต
   boon: 'heal',            // บุญ ฟื้นบารมี
   plerng: null,            // เพลิง ปล่อยไฟ — tier by damage (FB11 BT1: a fireball that travels, not the ram)
@@ -70,14 +92,15 @@ const ACTION_RECIPE = {
   rage: 'rage',
   cooldownClock: 'clock', clockReset: 'clock',
   mirror: 'mirror',
-  health: 'heal', tea: 'heal', holyWater: 'heal', food: 'heal', spareHeart: 'heal', healthLarge: 'heal', holyWaterLarge: 'heal',
+  health: 'heal', tea: 'heal', holyWater: 'heal', food: 'heal', spareHeart: 'heal', healthLarge: 'heal', holyWaterLarge: 'heal', phoenixFeather: 'heal',
 };
 
 /** Which recipe an action key (the `k` used by openBattle: 'atk', 'fire', 'crew:plerng', 'tea', ...) plays.
- *  opts: { dmg, crit, replay } pick a tier, { zone } the Gate Guard's own zone. Returns null for moves with no effect (defend/flee). */
+ *  opts: { dmg, crit, replay } pick a tier, { zone } the Gate Guard's own zone, { sheet } the striker's combat drawing (plain blows). Returns null for moves with no effect (defend/flee). */
 export function recipeFor(action, opts = {}) {
   const { dmg = 0, crit = false, replay = 0 } = opts;
   if (action === 'defend' || action === 'flee') return null;
+  if (opts.sheet && PLAIN_BLOWS.has(action)) return opts.sheet.startsWith('yama:') ? 'slash' : STRIKER_RECIPE[opts.sheet] || 'punch';
   if (action === 'guard' || action === 'crew:guard') return GUARD_RECIPE[opts.zone] || GUARD_RECIPE.th;
   if (typeof action === 'string' && action.startsWith('crew:')) {
     const k = action.slice(5);
@@ -117,6 +140,13 @@ export const RECIPE_META = Object.freeze({
   slash_multi: { hit:415, camera:{ power:2, scope:'single', dim:false, flash:false } },
   club:        { hit:110, camera:{ power:2, scope:'single', dim:false, flash:false } },
   club_big:    { hit:110, camera:{ power:3, scope:'single', dim:true,  flash:true } },
+  // HIT1: the new plain blows keep the plain cut's moment and camera, Dam's three blows keep those of the flurry
+  punch:       { hit:130, camera:{ power:1, scope:'single', dim:false, flash:false } },
+  claw:        { hit:130, camera:{ power:1, scope:'single', dim:false, flash:false } },
+  pierce:      { hit:130, camera:{ power:1, scope:'single', dim:false, flash:false } },
+  bash_s:      { hit:130, camera:{ power:1, scope:'single', dim:false, flash:false } },
+  bash_m:      { hit:130, camera:{ power:1, scope:'single', dim:false, flash:false } },
+  bash_multi:  { hit:415, camera:{ power:2, scope:'single', dim:false, flash:false } },
   fire_s:      { hit:FIRE_HIT_MS.fire_s, camera:{ power:1, scope:'single', dim:true,  flash:false } },
   fire_m:      { hit:FIRE_HIT_MS.fire_m, camera:{ power:2, scope:'single', dim:true,  flash:false } },
   fire_l:      { hit:FIRE_HIT_MS.fire_l, camera:{ power:3, scope:'single', dim:true,  flash:true } },
@@ -154,6 +184,7 @@ export function foeLungeDelayMs(epoch, key, now) {
 export function cueKindFor(phaseKind, action) {
   if (phaseKind === 'foe') return 'foe-attack';
   if (action === 'atk' || action === 'strike') return 'attack';
+  if (action === 'crew:nira' || action === 'phoenixFeather') return 'skill';   // HIT1: their picture on the foe is gone, their camera cue stays as it was
   const r = recipeFor(action);
   return r === 'heal' ? 'heal' : 'skill';
 }
@@ -164,7 +195,7 @@ export function cueImpactAt(kind, cutMs = 0, timing = DEFAULT_CUE_TIMING) {
 
 /** Melee recipes: their hit moment is lined up with the attacker's contact frame (Codex combat-sprites atlases / the sword animation).
  *  Everything else (projectiles, area spells) is launched at about half of the contact time, so the cast pose leads into it. */
-export const MELEE_RECIPES = new Set(['slash', 'slash_cross', 'slash_multi', 'club', 'club_big']);
+export const MELEE_RECIPES = new Set(['slash', 'slash_cross', 'slash_multi', 'club', 'club_big', 'punch', 'claw', 'pierce', 'bash_s', 'bash_m', 'bash_multi']);
 /** ms from the start of an attack pose to its contact frame: the manifest has no explicit hit frame, so use the end of the first half of the frames
  *  (6 frames [100,90,100,...] -> 290 ms). Pure; undefined/empty -> 0 (unknown). */
 export const poseContactMs = (durations, contactFrame) => Array.isArray(durations) && durations.length

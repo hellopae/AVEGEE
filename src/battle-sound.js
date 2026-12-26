@@ -92,7 +92,8 @@ export function blowSound({ move = null, recipe = null, sheet = null, ours = tru
   const held = weaponSound(sheet);
   let fx = null;
   if (recipe?.startsWith('slash') || recipe?.startsWith('foe_claw')) fx = held;
-  else if (recipe?.startsWith('club')) fx = held === 'blade' || held === 'metal' ? held : 'club';
+  else if (recipe?.startsWith('club') || recipe?.startsWith('bash')) fx = held === 'blade' || held === 'metal' ? held : 'club';   // HIT1: a hard thing thuds (a ledger stack too)
+  else if (recipe === 'pierce') fx = held;
   else if (recipe === 'foe_ult') fx = 'boom';
   return { fx, synth:SYNTH[recipe] || hit };
 }

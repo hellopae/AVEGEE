@@ -118,7 +118,7 @@ test('SFX2 wiring: loaded on battle entry, booked by the drawing\'s own hit, the
   assert.ok(ui.includes('finally { if (blow && !sounded) playBlow(blow); }'), 'nothing drawn = it still plays');
   assert.equal((fx.match(/spec\.onImpact\?\.\(/g) || []).length, 2);
   assert.match(read('src/sfx.js'), /if \(rule\.prio >= 2\) duckBattleFx\(el\);/);
-  assert.match(read('index.html'), /"\.\/src\/battle-sound\.js": "\.\/src\/battle-sound\.js\?v=20261225-sfx2b1"/);
+  assert.match(read('index.html'), /"\.\/src\/battle-sound\.js": "\.\/src\/battle-sound\.js\?v=20261225-sfx2b1(-hit1fx)?"/);
   // every module this round changed has a new cache id (a cached old sfx.js would not have the names ui.js now imports)
   for (const m of ['sfx', 'ui', 'battle-fx']) assert.match(read('index.html'), new RegExp(`"\\./src/${m}\\.js": "[^"]*-sfx2b1[-"]`), m);
 });
