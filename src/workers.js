@@ -120,7 +120,7 @@ export function freeConstructionWorker(g) {
 
 export function clearFinishedBuildJobs(g) {
   for (const w of zoneWorkers(g)) {
-    if (w.job?.kind==='build' && !buildReady(g,stationOf(g,w))) cancelJob(g,w);
+    if (w.job?.kind==='build' && !buildReady(g,stationOf(g,w)) || w.job?.kind==='repair' && !repairReady(g,stationOf(g,w))) cancelJob(g,w);
   }
 }
 

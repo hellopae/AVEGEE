@@ -3,7 +3,7 @@ import { waitingEvents } from './npc-stand.js';
 import { isTownZone } from './zone-skin.js';
 import { westRescuePending, WEST_RESCUE } from './west-events.js';
 import { t } from './i18n.js';
-import { devaMapActors } from './deva-map.js';
+import { devaMapActors, prisonEventBurning } from './deva-map.js';
 import { finalEventActors, finalRestSpot } from './final-event.js';
 import { topOf, bodyBoxOf } from './art.js';
 import { foremanDesk } from './foreman.js';
@@ -56,6 +56,12 @@ export function stationButtonPos(def, top = topOf(def), body = bodyBoxOf(def)) {
   return { bx: body ? (body[0] + body[2]) / 2 : def.bx, by: top + height * BUTTON_ROOF_DROP, anchor: 'roof' };
 }
 
+/** FB13-BD1 (owner 27 Dec): a building that is on fire - also while it is being repaired, and the asia prison during its fire event.
+ *  It cannot be entered until the fire is out. */
+export function stationOnFire(g, st) {
+  return !!st && !st.build && (st.fire > 0 || st.def.k === 'tarang' && prisonEventBurning(g));
+}
+
 const TALK_EVENTS = { thBorderBoss:g => g.zoneDef().bossName, sitaHanuman:() => 'หนุมาน' };
 export function mapInteractions(g, merchant) {
   if (westRescuePending(g)) return [{ id:'west-rescue', kind:'zoneEvent', key:'westHypnotized', ...WEST_RESCUE,
@@ -82,9 +88,10 @@ export function mapInteractions(g, merchant) {
     const def = st.def;
     const repair = st.fire > 0 && !st.repair;
     const pos = stationButtonPos(def);
-    targets.push({ id:def.k, key:def.k, kind:repair ? 'repair' : 'station',
+    const burning = !repair && stationOnFire(g, st);
+    targets.push({ id:def.k, key:def.k, kind:repair ? 'repair' : burning ? 'burning' : 'station',
       x:def.x, y:def.y, reach:def.interactionReach, bx:pos.bx, by:pos.by, anchor:pos.anchor,
-      label:repair ? `เรียก${g.availableBuilder()?.name || 'ทัณฑ์'}มาซ่อม` : 'เข้าไป' });
+      label:repair ? `เรียก${g.availableBuilder()?.name || 'ทัณฑ์'}มาซ่อม` : burning ? t('station.onFire') : 'เข้าไป' });
   }
   return targets;
 }

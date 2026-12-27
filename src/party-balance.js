@@ -8,6 +8,9 @@ export function partyCap(game) {
   return Math.min(7, reached > 0 ? 4 + reached : game.zoneEvents?.th?.frontierBreach === 'cleared' || game.guard?.breachGuest ? 4 : 3);   // Z1-EVENTS: the gate keeper who steps out for the breach fight is the 4th member
 }
 export const selectablePartyMax = game => partyCap(game) - 1 - (game.guard ? 1 : 0);
+// FB13-BT1: the copy also brought its own turns of the boss's signature moves. In the West that was a real part of the difficulty, so the lone lord hits harder
+// instead (fitted on full breach runs of scripts/sim-balance2.mjs: team of 5 - win 90% -> 89%, team of 6 - 62% -> 62%). Asia needs no correction (99% -> 100%).
+const SOLO_BOSS_ATK = Object.freeze({ 'west:5':1.72, 'west:6':1.66 });
 const interpolate = (n, a, b, c) => n <= 5 ? a + (b-a) * (n-3)/2 : b + (c-b) * (n-5)/2;
 export function encounterProfile(battle, count) {
   const n = Math.max(3, Math.min(7, count));
@@ -45,7 +48,9 @@ export function scaleEncounter(battle, count) {
     if (battle.zone === 'cyberhell') Object.assign(source, {sp:'mob-cyber-guard', who:'อสูรโล่ม่วง', skills:[]});
   }
   // Breach additions belong only to its boss wave; preserve earlier story waves.
-  const adds = profile.kind === 'breach' && !boss ? 0 : profile.adds;
+  // FB13-BT1 (owner 27 Dec, e10): a border lord fights alone - no second copy of him as his own attendant. The HP the copies would have had goes to him below.
+  const solo = profile.kind === 'breach' && !!boss && !ordinary;
+  const adds = profile.kind === 'breach' && !boss || solo ? 0 : profile.adds;
   if (source) for (let i=0;i<adds;i++) battle.foes.push({ ...source, id:`c1-${wave}-${i}`, stun:0, confuse:0, speed:Math.min(8,source.speed || 8) });
   // Keep approach waves intact; hypnosis is its own solo-Yama enemy group.
   const tuningRow = ENCOUNTER_BALANCE[encounterBalanceKey(battle, profile)];
@@ -64,6 +69,12 @@ export function scaleEncounter(battle, count) {
     // Zone-boss rematch foes carry no atk of their own (game.js falls back to [14, 22 + zoneIndex*3]); scale that same base.
     const baseAtk = foe.atk || (battle.kind === 'zoneBoss' ? [14, 22 + ['th','asia','west','cyberhell'].indexOf(battle.zone) * 3] : battle.foeAtk);
     if (baseAtk) foe.atk = baseAtk.map((value, index) => Math.max(1, Math.round(value * attackRange[index] * (split?.atk ?? 1))));
+  }
+  if (solo && profile.adds) {   // a copy was a quarter of him, tuned with addsHp where he is tuned with bossHp - the fight keeps the same total HP
+    const share = 1 + profile.adds / 4 * (tuning?.addsHp ?? 1) / (tuning?.bossHp ?? 1), hurt = boss.maxHp - boss.hp;
+    boss.maxHp = Math.max(1, Math.round(boss.maxHp * share)); boss.hp = Math.max(1, boss.maxHp - hurt);
+    const harder = SOLO_BOSS_ATK[`${battle.zone}:${n}`] ?? 1;
+    if (boss.atk) boss.atk = boss.atk.map(v => Math.max(1, Math.round(v * harder)));
   }
   // T1b: the HP correction of the fits table (a handful of fights; 1 = nothing)
   const hpFit = foeHpFit(battle, n);

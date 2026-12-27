@@ -187,7 +187,14 @@ export function releaseBoss(g) {
     g.zoneEvents.cyberhell.cyberFinal='cleared';g.bossCleared.cyberhell=true;g.bossGuarding.cyberhell=false;
     g.queueStory('ending');
     g.over={k:'finalWin',title:'ยมบาทน้อยพิชิตนรกทั้งสี่สาขา',text:'บอสโซน 4 รับคำตัดสินแล้ว ทั้งสี่โซนกลับคืนสู่ความสงบ'};
-  } else { g.log(`✓ ${c.name} รับทัณฑ์ครบแล้ว ผู้คุมปล่อยกลับไปประจำชายแดน`,'good'); g.refreshZoneEvents?.(c.zone); }   // T8c: events that waited for this court (the record hall of Zone 4) may open now
+  } else {
+    // FB13-EV4 (owner 27 Dec, e24): a border lord is seen off at his gate - Yama stands there, not back at the dais. ui.js opens the gate court once the
+    // windows that follow (release scene, notices) are done; standing at the gate in the town is what a reload or a closed court falls back to.
+    if (c.arena) {
+      g.bossJustice.gateReturn = c.zone;
+      if (g.zone === c.zone) Object.assign(g.player, { x:FRONTIER.x, y:FRONTIER.y, path:null, tx:null, ty:null });
+    }
+    g.log(`✓ ${c.name} รับทัณฑ์ครบแล้ว ผู้คุมปล่อยกลับไปประจำชายแดน`,'good'); g.refreshZoneEvents?.(c.zone); }   // T8c: events that waited for this court (the record hall of Zone 4) may open now
   return true;
 }
 export function completeBossJusticeStory(g,key) {

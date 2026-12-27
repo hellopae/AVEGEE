@@ -48,7 +48,7 @@ import { isMeleeAction, isFlameCharge, chargeTiming, planDash, comboEdge, planCa
 import { arenaPending, STAGE_CEILING_MS } from './battle-reveal.js';
 import { releaseHeldPictures, heldPicture } from './battle-bitmaps.js';
 import {pendingBossGuideGrant,acknowledgeBossGuideGrant,bossPierRetired,bossGuideCombatant,bossGuidePoseKey} from './boss-guides.js';
-import {boundFrontierKey,bossJusticeCase,bossJusticeActors,bossJusticeActive,bossJusticeStations,bossJusticeCrew,bossJusticeAnswer,interrogateBoss,mirrorBoss,sentenceBoss,releaseBoss} from './boss-justice.js';
+import {boundFrontierKey,bossJusticeCase,bossJusticeActors,bossJusticeActive,bossJusticeStations,bossJusticeCrew,bossJusticeAnswer,interrogateBoss,mirrorBoss,sentenceBoss,releaseBoss,ARENA_STORIES} from './boss-justice.js';
 import {workerSupplyBlocked,bindWorkersPanel,canteenPanelHtml} from './worker-ui.js';
 import {BUILD_PLAN,hireRank,recommendedHire,buildLockLabel} from './unlocks.js';
 import {formatAdmission,mountInterrogationStyles,spiritNameHtml,keeperCurrentJob,keeperBlockLabel,keeperSuitText,keeperCaseGuideHtml,pressReaction,kanOrbHtml,bindKanClue,teamReportsHtml,bindTeamReports,onceFeedbackDismiss} from './interrogation-ui.js';
@@ -97,7 +97,7 @@ import { punishmentScene } from './punishment-scene.js';
 import { merchantStock, medicineResult, medicineHp } from './progression.js';
 import { mountInteriorFx } from './border-interior-fx.js';   // E4: lamps, leaves, snow, spray and embers over the border pavilions and caves
 import { DEFEAT_SCENE_MS, NIRA_WAKE_LINE, teaBackground, teaRoom, yamaDownImage, TEA_SLEEP_MS, teaRecoveredHp } from './tea-recovery.js';
-import { INTERACTION_REACH, ROOM_EXIT_REACH, nearestInteraction, mapInteractions, roomExit, nearRoomExit, talkInteractions } from './proximity.js';
+import { INTERACTION_REACH, ROOM_EXIT_REACH, nearestInteraction, mapInteractions, roomExit, nearRoomExit, talkInteractions, stationOnFire } from './proximity.js';
 import { daisFoeSpot } from './npc-stand.js';
 import { talkTargets, findTalkTarget, talkDistance, pickTalk, setMapChat, TALK_REACH, TALK_DISMISS, TALK_MAX_LINES } from './talk.js';
 import { createTalkBox, newTalkSession, advanceSession, talkShouldClose, TALK_BOX_MS, isTalkBoxOpen } from './talk-box.js';   // TK1
@@ -1718,7 +1718,26 @@ function updateBossFab() {
 
 /** ประตูชายแดนเปิดได้เมื่อเดินมาถึงเท่านั้น เหมือนสถานที่อื่นในฉาก */
 let borderGateLatched=false;
+let walkOpens=0;   // how many times the gate court walk has been opened - a pending "go back to the court" stands down once it has
+/** FB13-EV4: the released border lord is seen off at his gate - after the windows that follow, the gate court opens with Yama in it (never the dais). */
+function takeGateReturn() {
+  const zone = g.bossJustice.gateReturn;
+  if (zone === g.zone && (!started || g.over || g.battle || g.mapTravel || g.assetsLoading || g.sceneLoading)) return false;
+  delete g.bossJustice.gateReturn; g.save();
+  if (zone !== g.zone) return false;
+  borderGateLatched = true; breachPrepOffered = true;
+  if (!battlePlace) void showBattlePlace({ gate:true });
+  const seen = walkOpens;
+  const wait = () => {
+    if (g.over || g.zone !== zone || g.battle || g.pendingRecovery || walkOpens !== seen) return;
+    if (g.pendingZone || g.assetsLoading || g.pendingLevel || g.pendingReward || rewardOpen || dlg.open || storyPlaying || g.storyQueue.length || g.notices.length) { setTimeout(wait, 250); return; }
+    openFrontierWalk();
+  };
+  setTimeout(wait, 300);
+  return true;
+}
 function updateFrontierFab() {
+  if (g.bossJustice?.gateReturn && takeGateReturn()) return;
   const gone = () => { const e = ov.querySelector('.frontierfab'); if (e) e.remove(); };
   const near = Math.hypot(g.player.x - FRONTIER.x, g.player.y - FRONTIER.y) <= FRONTIER.reach;
   gone();
@@ -1856,6 +1875,20 @@ function activateMapInteraction(now) {
       else if (now.kind === 'finalEncounter') openFinalEncounter(now.key);
       else if (now.kind === 'finalRest') openStation('tea', true);
       else openStation(now.key);
+}
+
+/** FB13-BD1: the short message shown instead of going into a burning building */
+function showFireNotice() {
+  const stage = document.querySelector('.stage');
+  if (!stage) return;
+  stage.querySelector('.fire-notice')?.remove();
+  const note = document.createElement('div');
+  note.className = 'fire-notice';
+  note.setAttribute('role', 'status');
+  note.textContent = t('station.onFire');
+  stage.appendChild(note);
+  g.log(t('station.onFire'), 'bad');
+  setTimeout(() => note.remove(), 2600);
 }
 
 const townPanel = document.getElementById('town-map-panel');
@@ -4615,6 +4648,11 @@ function openBossPier() {
 }
 
 // ---------- ด่านชายแดนนรก ----------
+// FB13-EV2: the arrival talk of an invasion is played once, the moment Yama comes out of the gate into the court - not again when he walks up to the boss.
+const BREACH_TALK_KEYS = ['frontierBreach', 'asiaRageBreach', 'westVampireBreach', 'cyberBreach'];
+const breachTalkFlag = key => `breach-talk:${g.zone}:${key}`;
+const breachTalkSeen = key => !!(g.storySeen[breachTalkFlag(key)] || key === 'asiaRageBreach' && g.storySeen['z2-breach-intro'] || key === 'westVampireBreach' && g.storySeen['z3-vh-frontier']);
+const breachTalkDue = key => BREACH_TALK_KEYS.includes(key) && g.zoneEventStatus(key) === 'pending' && !breachTalkSeen(key) && !!frontierIntroduction(g.zone, getLang());
 function openFrontier(fromWalk = false, breachArg = null, introSeen = false, approachReached = false) {
   // ชุด 29C ข้อ 9 — มี event ปีศาจบุกรออยู่ (รับทราบแล้ว) → หน้าต่างนี้คือหน้าเตรียมทีมของ event นั้น · ไม่มี = หน้าเตรียมทีมชายแดนปกติ
   const breachKey = fromWalk ? null : (typeof breachArg === 'string' ? breachArg : g.breachMarch()?.key || null);
@@ -4622,14 +4660,18 @@ function openFrontier(fromWalk = false, breachArg = null, introSeen = false, app
   const breach = !!bev, thBreach = breachKey === 'frontierBreach';
   // FB3-L2 / FB3-L3: the lord's fight of a seized zone (Zones 1-3 walking back) has a FIXED team - Yama + Nira + the Guard Nira has just freed; the controlled reapers cannot join
   const forcedTeam = !!(bev?.signal && RETURN_GUARD_EVENTS[g.zone]);
+  // FB13-EV2: a team page of an invasion closes back onto the court, so he can walk to the boss and open it again
+  const backToWalk = fromWalk || breach && approachReached;
   if (['frontierBreach','asiaRageBreach','westVampireBreach','cyberBreach',...Object.values(SIGNAL_KEYS)].includes(breachKey) && !approachReached) { openFrontierWalk(breachKey); return; }
   // An invasion requires walking to the boss in the frontier scene. He speaks on arrival,
   // before team preparation; acknowledging this scene never starts a fight.
-  const intro = breach && !bev?.signal && !introSeen && frontierIntroduction(g.zone, getLang());
+  const intro = breach && !bev?.signal && !introSeen && !breachTalkSeen(breachKey) && frontierIntroduction(g.zone, getLang());
   if (intro) {
     const zone = g.zone;
+    pauseForDlg();
     if (typeof showBattlePlace === 'function') void showBattlePlace({ gate:true });   // FB8-T2: these scenes are talked on the border, where he stands
     const toPrep = () => {
+      g.storySeen[breachTalkFlag(breachKey)] = true; g.save();
       if (g.zone === zone && g.zoneEventStatus(breachKey) === 'pending') openFrontier(false, breachKey, true, true);
       else dlg.close();
     };
@@ -4681,7 +4723,7 @@ function openFrontier(fromWalk = false, breachArg = null, introSeen = false, app
     const frontierBg = themeBackground(g.zone, 'frontier');
     dlg.innerHTML = `<div class="frontier-screen" style="background-image:url('${frontierBg}')">
       <div class="frontier-shade"></div>
-      <button class="x" ${fromWalk ? 'data-frontier-back title="กลับชายแดน"' : 'data-close title="กลับแผนที่"'}>✕</button>
+      <button class="x" ${backToWalk ? 'data-frontier-back title="กลับชายแดน"' : 'data-close title="กลับแผนที่"'}>✕</button>
       <header><small>${breach ? `ระลอก 1/${waveN}` : 'กิจกรรมต่อสู้ประจำโซน'}</small><h2>🏯 ${breach ? esc(breachTitle) : esc(FRONTIER.name)}</h2>
         <p>${breach ? esc(breachText) : `ผีและปีศาจกำลังรวมตัวหลังประตู จัดทีมยมทูตไม่เกิน ${g.partyMax()} คน แล้วต้านพวกมันเป็นระลอก`}</p></header>
       <div class="frontier-party">
@@ -4704,7 +4746,7 @@ function openFrontier(fromWalk = false, breachArg = null, introSeen = false, app
               <i>${on ? '✓ เข้าทีม' : 'เลือก'}</i></button>`;
           }).join('') : '<div class="hint">ยังไม่มียมทูตสายต่อสู้ — จ้างได้ที่นิรา</div>'}</div>
         </div>`}
-        <div class="frontier-actions"><button ${fromWalk ? 'data-frontier-back' : 'data-close'}>${fromWalk ? 'กลับชายแดน' : 'กลับแผนที่'}</button>
+        <div class="frontier-actions"><button ${backToWalk ? 'data-frontier-back' : 'data-close'}>${backToWalk ? 'กลับชายแดน' : 'กลับแผนที่'}</button>
           <button class="gold" data-frontier-start ${chosen.length || fromWalk || forcedTeam || (breach && !thBreach) ? '' : 'disabled'}>${breach ? esc(t('event.frontierBreach.start')) : fromWalk ? 'กลับไปป้องกันชายแดน' : '⚔️ เริ่มป้องกันชายแดน'}</button></div>
       </section>
     </div>`;
@@ -4733,7 +4775,7 @@ function openFrontier(fromWalk = false, breachArg = null, introSeen = false, app
   };
   paint();
   openDlg('frontier');
-  if (fromWalk) onDlgClose(() => openFrontierWalk()); // Esc / system close
+  if (backToWalk) onDlgClose(() => openFrontierWalk()); // Esc / system close
 }
 
 /** แผนที่ชายแดน — เดินสำรวจ + เลือกศัตรูเข้าสู้เอง (ข้อ A ชุด 14)
@@ -4742,6 +4784,8 @@ function openFrontier(fromWalk = false, breachArg = null, introSeen = false, app
 // Returning from Nira, a menu or a lost fight must reopen the pending invasion session.
 function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending()?.key) {
   if (g.returnGuardAtGate()) { openReturnGuard(); return; }
+  walkOpens++;
+  if (typeof breachTalkDue === 'function' && breachTalkDue(invasionKey)) { openFrontier(false, invasionKey, false, true); return; }
   pauseForDlg();
   if (typeof hideBattlePlace === 'function') { hideBattlePlace(); offRoad(); }   // FB6 BA7: the walk itself is back
   let myGen = -1;
@@ -4904,9 +4948,9 @@ function openKeeperTalk() {
  *  (เปิดทับทันทีจะดันกล่องพวกนั้นไปค้างจนกว่าจะออกจากชายแดน) · แพ้ → ไม่ทำอะไร กลับแผนที่โซนตามเดิม */
 function afterBreachBattle(_, done) {
   if (!returnsToFrontier(done)) return;
-  const zone = g.zone;
+  const zone = g.zone, seen = walkOpens;
   const go = () => {
-    if (g.over || g.battle || g.zone !== zone) return;
+    if (g.over || g.battle || g.zone !== zone || walkOpens !== seen) return;
     if (dlg.open || storyPlaying || g.storyQueue.length || g.pendingLevel || g.pendingZone || g.bossJustice?.active) { setTimeout(go, 400); return; }
     openFrontierWalk();
   };
@@ -8754,6 +8798,9 @@ function drillResultHtml(k, {prize, message}, completed) {
 
 function openStation(k, emergency = false, atPractice = false) {
   const def = STATIONS.find(d => d.k === k);
+  // FB13-BD1: no way into a burning building. The recovery sleep (emergency) and the return from a practice bout inside the room stay open,
+  // and a room that catches fire while Yama is already inside is left as it is.
+  if (!emergency && !atPractice && stationOnFire(g, g.stations.find(st => st.def.k === k))) { showFireNotice(); return; }
   if(k==='canteen'&&!g.stations.some(st=>st.def.k===k&&!st.build&&!st.repair&&!st.fire))return;
   // T4 (R2 A 2.5): the first time Yama walks into the Mirror Tower with the lamp, Kan explains it (one page) - then the room opens as usual
   if (k === 'krajok' && LAMP.lampOwned(g) && !g.storySeen['z1-kan-lamp'] && !dlg.open && !g.battle) {
@@ -9776,8 +9823,9 @@ async function showBattlePlace({ gate = false } = {}) {
   if (load) await load(() => {});
   if (battlePlace !== mine) return;
   const unused = () => document.createElement('button');
+  // FB13-EV2: while an invasion waits, the held court is the invasion's own - its army stands there and Yama keeps the spot he is on
   mine.walk = makeFrontierWalk(el.querySelector('canvas'), g, { bg, kinds:g.zoneDef().mobs || [], wave:(g.frontierOf().clears || 0) + 1, alive:() => battlePlace === mine,
-    fab:unused(), nira:unused(), challenge:unused(), guide:unused(), isPaused:() => true, still:true, exits:{} });
+    invasionKey:g.breachMarch?.()?.key || g.breachPending?.()?.key, fab:unused(), nira:unused(), challenge:unused(), guide:unused(), isPaused:() => true, still:true, exits:{} });
   await mine.walk.start();
 }
 function afterReward(fn) { if (g.pendingReward || rewardOpen) rewardAfter = fn; else fn(); }
@@ -10045,6 +10093,13 @@ function playStoryTalk(root, story, onDone, intermission = null, { actions = [],
   return true;
 }
 
+let courtStoryKeys = null;
+function courtStory(key) {
+  courtStoryKeys ||= new Set([...Object.values(ZONE_EVENTS).flat().filter(e => e.team === 'frontier' || e.returnGuard).flatMap(e => e.winStories || []),
+    ...Object.values(ARENA_STORIES).flatMap(s => [s.toDais, s.released])]);
+  return courtStoryKeys.has(key);
+}
+
 function showPendingStory(fromTrial = false) {
   const pending = g.storyQueue[0];
   if (!pending || storyPlaying || (dlg.open && !fromTrial) || g.battle) return;
@@ -10062,6 +10117,8 @@ function showPendingStory(fromTrial = false) {
   };
   const comic = pending.stage === 'comic' ? storyOf(pending.key) : null;
   if (comic) {
+    // FB13-EV3: what is said after a border fight (and at the release) is said at the gate court - hold the live court behind it, not the town map
+    if (typeof courtStory === 'function' && courtStory(pending.key) && !battlePlace && globalThis.document?.body) void showBattlePlace({ gate:true });
     const classes = ['intro-comic-dialog'];
     if (comic.compact) classes.push('compact-story-portrait');
     if (comic.borderGate) classes.push('border-gate-backdrop');

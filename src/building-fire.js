@@ -13,7 +13,7 @@ const clamp01 = v => Math.max(0, Math.min(1, v));
 /** share of the repair after which no flame is left (the rest of the repair shows thin smoke only) */
 export const FLAMES_OUT_AT = .7;
 
-/** how far the repair of a station has got, 0..1 (0 = not started, 1 = the work is done - also while it waits for the inspection) */
+/** how far the repair of a station has got, 0..1 (0 = not started, 1 = the work is done; the repair closes on the next tick) */
 export function repairProgress(st, now = Date.now()) {
   const w = st?.workerWork;
   if (w?.kind === 'repair') return w.ready ? 1 : clamp01(1 - w.remaining / REPAIR_TIME);

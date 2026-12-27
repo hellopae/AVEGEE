@@ -37,8 +37,8 @@ import { t as tr, getLang } from './i18n.js';
 import { drawStandee, drawHeroWalk, drawActorWalk, mobStandFace } from './art.js';
 import { walkDirection } from './walk-direction.js';
 import { walkStridePx, walkSlices, walkDrawDistance, WALK_GRACE_MS } from './walk-motion.js';
-import { courtyardLight, lightActor } from './route-blockout/courtyard-light.js';
-import { courtyardView, clearStand, placeSentries } from './route-blockout/courtyard-view.js';
+import { courtyardLight, lightActor, shadeActor } from './route-blockout/courtyard-light.js';
+import { courtyardView, clearStand } from './route-blockout/courtyard-view.js';
 import { prepareCourtyard, courtyardFor, frontierWalkable, frontierPath, frontierSegmentClear, frontierSnap, liveBlockers } from './frontier-navigation.js';
 import { FRONTIER_COURTYARD_ART, FRONTIER_COURTYARD_SIZE } from './frontier-courtyard-art.js';
 import { compareSceneryDepth, stripPiece, drawRouteTerrain } from './route-scenery.js';
@@ -248,8 +248,7 @@ export function makeFrontierWalk(cv, g, opts) {
   const sess = frontierSession(invasion.length ? `${g.zone}:${opts.invasionKey}` : g.zone);
   if (invasion.length) sess.enemies = invasion;
   // FB3-T5 (owner EV17): the rest of the army - drawn and in the way like the others, but not a fight target and not in the enemy count
-  const crowd = invasion.length ? breachCrowdActors(g.zone, opts.invasionKey, (x, y) => frontierWalkable(g.zone, x, y)) : [];
-  if(view)placeSentries(crowd,blockout);
+  const crowd = invasion.length ? breachCrowdActors(g.zone, opts.invasionKey, (x, y) => frontierWalkable(g.zone, x, y) && (!view || clearStand(x, y, blockout))) : [];
   // Replay boss is an NPC: keep spawned enemy counts, drops and waves unchanged.
   const guideBoss=!invasion.length&&!HARBOR_ZONES.includes(g.zone)&&bossGuideWaiting(g)?CHALLENGE_STAND[g.zone]:null;   // T5'/2: in Zone 1 he waits at the harbor, not at the frontier gate
   // Zone 1's captain stays at the cave after the invasion, including after the guide farewell.
@@ -547,12 +546,14 @@ export function makeFrontierWalk(cv, g, opts) {
     // Keep selection rings and hypnosis lines out of the sprite tint.
     const actor=(x,y,h,paint,{overlay=false,details}={})=>{
       const fire=light&&!overlay&&light.at(x,y);
-      const sprite=fire||details?c=>{
+      const shade=light&&!overlay&&light.shade?.(x,y);   // FB13-EV1b
+      const sprite=fire||shade||details?c=>{
         paint(c);
+        if(shade)shadeActor(c,px(x),py(y),h,shade);
         if(fire)lightActor(c,px(x),py(y),h,fire,t,reduced);
         if(details)details(c);
       }:paint;
-      const draw=view?view.clip(x,y,h,sprite,box,!!layers,!!fire,overlay):sprite;
+      const draw=view?view.clip(x,y,h,sprite,box,!!layers,!!(fire||shade),overlay):sprite;
       acts.push({y,bounds:layers?frontierSpriteBounds(px(x),py(y),h):null,
         smoothing:false,isolated:draw!==sprite,paint:draw});
     };
@@ -620,10 +621,11 @@ export function makeFrontierWalk(cv, g, opts) {
     const staged=talkStage('road');   // FB9-T4: display only - the people of the scene who the court does not already draw
     if(staged){
       const unitPx=U*ADULT_H;
-      const already=id=>id==='nira'||(keeper&&id===keeperId)||(challengeBoss&&!releasedBoss&&id===talker)||((guideBoss||releasedBoss)&&id==='yomathat');
+      const invader=invasion.find(e=>e.boss);   // FB13-EV2: the invading lord is already standing on the court - no second drawing of him for his lines
+      const already=id=>id==='nira'||(keeper&&id===keeperId)||(challengeBoss&&!releasedBoss&&id===talker)||(invader&&id===talker)||((guideBoss||releasedBoss)&&id==='yomathat');
       const added=roadPeople(staged,id=>figureFor(id,{zone:g.zone,soulArt:staged.soulArt}),already);
       const away=x=>(x-P.x)*box.w/unitPx,boss=releasedBoss||guideBoss;
-      looks=roadLooks(staged,added,{nira:away(NIRA[0]),...(keeper&&{[keeperId]:away(GUARD[0])}),...(boss&&{yomathat:away(boss.x)}),...(challengeBoss&&!releasedBoss&&{[talker]:away(challengeBoss.x)})});
+      looks=roadLooks(staged,added,{nira:away(NIRA[0]),...(keeper&&{[keeperId]:away(GUARD[0])}),...(boss&&{yomathat:away(boss.x)}),...(challengeBoss&&!releasedBoss&&{[talker]:away(challengeBoss.x)}),...(invader&&{[talker]:away(invader.x)})});
       heroLook=looks.get('yama')==='L'?-1:1;
       for(const p of added)p.face=looks.get(p.id);
       for(const p of added){

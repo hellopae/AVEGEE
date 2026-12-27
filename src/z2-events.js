@@ -134,7 +134,6 @@ const BASE_NOTICES = {
   'z2-satori-arrive':{ title:'วิญญาณจากตระกูลของซาโตริ', text:'วิญญาณที่ถึงคิวคือบิดาของซาโตริ ขุนนางผู้ถูกกล่าวหาว่าโกงกินบ้านเมือง ซาโตริขอพบท่านก่อนเริ่มคดี', button:'ฟังซาโตริ', art:A('soul-satori-father-asia-profile') },
   // Rae N11-5 / N11-6: the window after Akura has fallen (leads to the dais) and the one after his sentence (he is back in the cave, can be talked to)
   'z2-akura-to-dais':{ title:'อากุระยอมเดินไปแท่น', text:'อากุระพ่ายแล้ว เขาไม่ขอให้ใครล่าม และเลือกเดินไปที่แท่นตัดสินด้วยตัวเอง', button:'ไปที่แท่น', art:'img/Asia/boss-frontier-asia.webp' },
-  'z2-akura-cave':{ title:'อากุระกลับถ้ำ', text:'อากุระรับโทษเสร็จแล้วและกลับไปยืนอยู่ในถ้ำริมชายแดน แวะไปคุยกับเขาได้', button:'รับทราบ', art:'img/Asia/boss-frontier-asia.webp' },
   'z2-lian-arrive':{ title:'แม่ทัพแห่งบูรพามาถึงแล้ว', text:'เหลียนกัง แม่ทัพตรวนบูรพา เดินเข้าประตูชายแดนด้านล่างมุ่งหน้าสู่ท่าเรือ ไปคุยกับเขาที่ท่าเรือ', button:'ไปที่ท่าเรือ', art:'img/Asia/Boss Zone2-asia-profile.webp' },
 };
 /** Texts of the zone 2 events that live inside the generic event windows (data.js ZONE_EVENTS.asia reads these). */

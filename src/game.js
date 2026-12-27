@@ -2717,7 +2717,6 @@ const API = {
         if(st?.workerWork?.kind === 'repair'){
           if(!st.workerWork.ready&&!zoneWorkers(this).length)st.workerWork.remaining=Math.max(0,st.workerWork.remaining-Math.min(dt,120));
           if(st.workerWork.remaining<=0)st.workerWork.ready=true;
-          if(st.workerWork.ready&&c.k==='taan'){st.workerWork.inspected=true;st[st.workerWork.kind+'Wait']=false;st[st.workerWork.kind]=Date.now()-1;this.log(`${c.name}ตรวจรับ${building.name}แล้ว`, 'good');}
         } else if (st?.buildWait) {
           st.buildWait = false; st.build = Date.now() + (st.workerWork?.remaining ?? BUILD_TIME);
           st.workerWork = null;
@@ -2837,8 +2836,12 @@ const API = {
     }
 
     for (const st of this.stations) {
-      if (!st.repair || st.repairWait || Date.now() < st.repair) continue;
-      st.repair = 0; st.fire = 0;st.workerWork=null;
+      // FB13-BD2 (owner 27 Dec): a repair the workers have finished is done at once - Taan no longer has to come and accept it.
+      // A save that was waiting for that check carries workerWork.ready and finishes here on the first tick.
+      const helpersDone = st.workerWork?.kind === 'repair' && st.workerWork.ready;
+      if (!st.repair || !helpersDone && (st.repairWait || Date.now() < st.repair)) continue;
+      st.repair = 0; st.repairWait = false; st.fire = 0;st.workerWork=null;
+      clearFinishedBuildJobs(this);
       const builder = this.crew.find(c => c.buildK === st.def.k);
       if (builder) { builder.buildK = null; builder.wait = 0; builder.path = builder.workTarget = null; }
       this.log(`🔧 ซ่อม${st.def.name}เสร็จแล้ว`, 'good');
@@ -3820,6 +3823,7 @@ const API = {
       who:foes[0].who, sub:foes[0].sub, sp:foes[0].sp,
       youHp:Math.max(28, Math.round(this.hp)), youMax:this.hpMax,
       turn:1, over:null, log:[], dmg:null, talk:evLines(ev).start || ev.banner?.th || ev.alert.th, ...(evLines(ev).half ? { halfLine:evLines(ev).half } : {}), ...(evLines(ev).first ? { firstLine:evLines(ev).first } : {}) });
+    if (ev.team === 'frontier' || ev.returnGuard) this.battle.borderCourt = true;   // FB13-EV3: fought at this zone's border gate - its backdrop, not the judgment dais
     if (key === Z4L.eventKey) Object.assign(this.battle, { expeditionParty:true, home67Guest:true, guardGuest:false });   // T8b/6 (Rae D 9.1): Yama + Nira + HOME-67 (the Guard is not in this one)
     if (key === Z4S.eventKey) Object.assign(this.battle, { expeditionParty:true, home67Guest:false, guardGuest:!!this.guard });   // T8b/5 (Rae D 6.1): Yama + Nira + WATSON-03 - HOME-67 stands behind Yama and does not fight
     if (key === Z4T.eventKey) Object.assign(this.battle, { expeditionParty:true, home67Guest:true, guardGuest:!!this.guard });   // T8b/2 (Rae D 4.1): Yama + Nira + HOME-67 (from the pier, for this fight only) + WATSON-03
@@ -5795,7 +5799,6 @@ const API = {
     if (next?.key === Z3_FRONTIER.guardStory) { this.queueNotice(Z3_FRONTIER.guardNotice); this.queueNotice(Z3_FRONTIER.daisNotice); if (!(this.journalNotes ||= []).includes(VH_JOURNAL.th)) this.journalNotes.push(VH_JOURNAL.th); }
     if (next?.key === 'frontier-west-boss-released') this.queueNotice(Z3_FRONTIER.manorNotice);
     if (next?.key === 'z2-akura-down') this.queueNotice('z2-akura-to-dais');             // Rae N11-5
-    if (next?.key === 'frontier-asia-boss-released') this.queueNotice('z2-akura-cave');   // Rae N11-6   // Z2-EVENTS: the journal window after Nira's scene
     if (next?.key?.startsWith('deva-th-')) {
       this.devaVisits.th.phase = 'fighting';
       this.startDevaTest();
@@ -6531,7 +6534,7 @@ const API = {
     for (const c of this.crew) {
       if (!c.buildK) continue;
       const st = this.stations.find(s => s.def.k === c.buildK);
-      if (st?.repair || st?.build && !st.workerWork?.ready) continue;
+      if (st?.repair && !st.workerWork?.ready || st?.build && !st.workerWork?.ready) continue;
       c.buildK = c.path = c.workTarget = null;
       c.wait = 0;
     }
@@ -6548,7 +6551,7 @@ const API = {
         }
         continue;
       }
-      if(st.workerWork&&!st.workerWork.ready&&zoneWorkers(this).length)continue;
+      if(st.workerWork?.ready||st.workerWork&&zoneWorkers(this).length)continue;
       const worker = st.workerWork?this.builders().find(c=>c.k==='taan'&&!c.buildK&&!c.at&&!c.escort):this.availableBuilder();
       if (worker) worker.buildK = st.def.k;
     }
@@ -6569,7 +6572,7 @@ const API = {
     st.repairWait = true; st.arrivalElapsed = 0;
     if(helpers)st.workerWork={kind:'repair',remaining:REPAIR_TIME,ready:false,inspected:false};
     else {worker.buildK = k; worker.path = null; worker.workTarget = null;}
-    this.log(`🔧 เรียก${helpers?'คนงานเริ่มซ่อม แล้วรอทัณฑ์ตรวจรับ':worker.name+'มาซ่อม'}${st.def.name} — ฟรี ใช้เวลา ${REPAIR_TIME / 1000} วินาทีหลังถึงไซต์`, 'act');
+    this.log(`🔧 เรียก${helpers?'คนงานเริ่มซ่อม':worker.name+'มาซ่อม'}${st.def.name} — ฟรี ใช้เวลา ${REPAIR_TIME / 1000} วินาทีหลังถึงไซต์`, 'act');
     this.onChange();
     return true;
   },
@@ -7130,6 +7133,7 @@ API.restore = function (d) {
   this.storyCaseDone = { ...(d.storyCaseDone || {}) }; this.notices = [...(d.notices || [])];
   this.kinSeen = { ...(d.kinSeen || {}) }; this.kinDone = structuredClone(d.kinDone || {}); this.kinRest = { ...(d.kinRest || {}) }; this.apeVerdict = d.apeVerdict || null;
   this.journalNotes = (d.journalNotes || []).map(n => n === PETAL_NOTE_BEFORE ? PETAL_NOTE : n); this.sitaChoice = SITA_OLD_CHOICE[d.sitaChoice] || d.sitaChoice || null; this.wanthongPath = d.wanthongPath || null; this.guanyuEarned = !!d.guanyuEarned; this.home67 = d.home67 || null; this.lupin = d.lupin ? { ...d.lupin } : null; this.home67Joined = !!d.home67Joined; this.boatman = d.boatman || null; ensureBoatman(this); this.guardReserve = d.guardReserve || null;
+  this.notices = this.notices.filter(id => id !== 'z2-akura-cave');   // FB13-TX5: the "Akura is back in his cave" window was cut - a save that still has it queued drops it
   if (this.notices.includes('sita-phantom')) recordSitaClue(this);
   migrateZ1Events(this, d);
   // T4: Magic Lamp state. A save from before it has none; one that already passed Sita's case gets the lamp it would have been given (and the window that says so)
