@@ -3166,7 +3166,7 @@ function arena(title, foe, hp, act, closable, fx, helper, controls = '', squad =
     ${helper && !squad.length ? `<div class="fig helper${act && act.lunge === 'you' && helper.lunge !== false ? ' lunge' : ''}">
       <img src="${revisedImageUrl(crewArt(helper))}" class="${teamFaceClass(crewArt(helper))}" alt=""
            onerror="this.onerror=null;this.src='${crewArt(helper, '-profile') || crewArt(helper)}'">
-      <span class="plate"><b>${esc(txName(helper.name))}</b><span class="sub">เข้ามาช่วย</span></span>
+      <span class="plate"><b>${esc(txName(helper.name))}</b><span class="sub">${tx('เข้ามาช่วย')}</span></span>
     </div>` : ''}
     ${squad.length ? `<div class="battle-squad${squad.some(c => c.k === 'guard') ? ' trio' : ''}">${squad.map(c => { const memberCls = ((c.k === 'guard' ? ' guard' : '') + ((hp?.fallen || []).includes(c.id) ? ' is-fallen' : '') + summonMemberClass(c)).trim(); return `<span${memberCls ? ` class="${memberCls}"` : ''} role="button" tabindex="0" data-crew-pick="${esc(crewBattleKey(c))}" aria-label="${tx('เลือก / Select')} ${esc(txName(c.name))}" style="${!hurtLate && (hp?.dmg?.enemyHits?.some(h => h.id === c.id) || hp?.dmg?.targetActorId === c.id) ? 'filter:brightness(1.5);outline:3px solid #ff8050' : ''}">
       <img src="${revisedImageUrl(crewArt(c))}" class="${teamFaceClass(crewArt(c))}" alt="${esc(txName(c.name))}"><b>${esc(txName(c.name))}</b>${shieldAt(c.id)}${battleStatusHtml(c, {defending:hp?.defending?.[c.id],sealed:hp?.sealed?.[c.id]?.by,taunt:hp?.taunt?.id===c.id})}${!hurtLate && (hp?.dmg?.enemyHits?.some(h => h.id === c.id) || hp?.dmg?.targetActorId === c.id) ? `<span style="color:#ff8050">▼ −${hp.dmg.crew} HP${hp.dmg.enemyHits?.find(h => h.id === c.id)?.reduced ? ' 🛡️' : ''}</span>` : ''}${
@@ -3175,7 +3175,7 @@ function arena(title, foe, hp, act, closable, fx, helper, controls = '', squad =
     <div ${hp ? 'data-crew-pick="you" role="button" tabindex="0"' : ''} class="fig you${cls('you')}${figYouAtkClass({ usingAtk, sword:isYamaSwordAttack(fx), showRage, standing:youImg === heroFace() }) ? ' atk' : ''}${raging ? ' raging' : ''}">
       ${fxAt('you')}${dmgAt('you', hp && hp.dmg && !hurtLate ? hp.dmg.you : 0)}${shieldAt('you')}${hp ? battleStatusHtml({hp:hp.youHp}, {defending:hp.defending?.you,rage:hp.rageTurns}) : ''}
       <img src="${youImg}" class="${teamFaceClass(youImg)}" alt="" onerror="this.onerror=null;this.src='${showRage ? (ragePoseSrc(battleHeroStyle()) || heroAtk()) : (artUrl('hero-yama-profile') || artUrl('hero-yama'))}'">
-      <span class="plate"><b>${esc(txName(HERO_NAME))}</b><span class="sub">${esc(HERO_TITLE)} · ประจำ${esc(g.zoneDef().name)}</span>
+      <span class="plate"><b>${esc(txName(HERO_NAME))}</b><span class="sub">${esc(tx(HERO_TITLE))} · ${getLang()==='en'?'':'ประจำ'}${esc(tx(g.zoneDef().name))}</span>
         ${bar(hp ? hp.youHp : 0, hp ? hp.youMax : 1, '', 'บารมี')}</span>
     </div>
     ${hp?.foes?.length > 1 ? `<div class="foe-group">${hp.foes.map(f => {
@@ -6185,7 +6185,8 @@ function openBattle(after) {
     // กล่องบน = หัวข้อ + คำอธิบาย + ภาพศัตรู + ปุ่ม "เข้าสู้" · กล่องล่าง = 3 ช่อง พ่อค้า / นิรา / กล่องยา
     // วางเป็นชั้นทับในกล่องต่อสู้ — กด ✕ แล้วเห็นฉากต่อสู้ข้างหลังเต็ม และกด "เตรียมศึก" เปิดกลับได้ก่อนเข้าสู้
     const prepOn = rest || b.kind === 'zoneBoss' && !b.prepStarted && !b.over;
-    const goLabel = rest ? b.pendingWave === 4 ? 'เข้าสู้หัวหน้าทั้ง 4 โซน' : 'เข้าสู้บอสใหญ่' : t('event.prep.fight');
+    const goLabel = !rest ? t('event.prep.fight') : b.pendingWave === 4
+      ? tx('เข้าสู้หัวหน้าทั้ง 4 โซน') : tx('เข้าสู้บอสใหญ่');
     const prepFoeArt = () => {
       if (!rest) return storyFoeArt(b.sp);
       const ev = ZONE_EVENTS[b.zone]?.find(e => e.k === b.eventKey);
@@ -6208,9 +6209,12 @@ function openBattle(after) {
       <button class="gold" data-prep-go>⚔️ ${esc(goLabel)}</button></div>` : '';
     const battleChoice = (k, icon, label, ok, note = '') => {
       const skill = COMBAT_SKILLS[k];
-      const fullLabel = skill?.name || label;
-      label = skill?.shortName || label;
-      const chipLabel = skill?.chipParts?.length > 1 ? skill.chipParts.map(part => `<span>${esc(part)}</span>`).join('<wbr>') : esc(label);
+      const english = getLang()==='en';
+      const localLabel = text => english ? tx(text.split(' / ')[1] || text) : text;
+      const fullLabel = localLabel(skill?.name || label);
+      label = localLabel(skill?.shortName || label);
+      if (english) note = tx(note);
+      const chipLabel = !english && skill?.chipParts?.length > 1 ? skill.chipParts.map(part => `<span>${esc(part)}</span>`).join('<wbr>') : esc(label);
       const remaining = yamaSkillRemaining(b, k);
       const baseReady = ok;
       ok = ok && !remaining;
@@ -6227,7 +6231,7 @@ function openBattle(after) {
       const ok = !!it && (consumable ? (g.inventory[k] || 0) > 0 && !!medicineResult(k,b.youHp,b.youMax,mp,g.mpMax,'battle')
         : !!((g.abilities?.[it.power] || (pw && !g.powerLocked(pw))) && mp >= BATTLE.mpCost[it.power]));
       const note = consumable ? `×${g.inventory[k] || 0} · ${itemText(k, 'desc')}` : `${t('battle.mp')} ${BATTLE.mpCost[it?.power] || 0}`;
-      return battleChoice(k, icon, (consumable ? itemName(k) : (it?.name || k)) + (['ice','hypno'].includes(k)?' · ทุกเป้าหมาย':''), ok, note);
+      return battleChoice(k, icon, (consumable ? itemName(k) : tx(it?.name || k)) + (['ice','hypno'].includes(k)?' · '+tx('ทุกเป้าหมาย'):''), ok, note);
     };
     const bigFire = !!g.abilities?.bigFire;
     // FX5 (owner 23:43): the ultimate row is not shown at all until it is unlocked (g.abilities.teamJudgment); once unlocked it is the same row as before
@@ -6235,9 +6239,9 @@ function openBattle(after) {
     // Q3: ท่าไม้ตายอยู่ล่างสุดของรายการพลัง (ใต้สะกดจิต)
     const powerChoices = battleChoice('fire', bigFire ? 'img/fx-fireball-big.webp' : 'img/fx-fireball.webp', bigFire ? 'ลูกไฟใหญ่' : 'ลูกไฟ', mp >= BATTLE.mpCost.fire, `${t('battle.mp')} ${BATTLE.mpCost.fire}`)
       + (g.abilities?.flameCharge ? battleChoice('flameCharge', 'img/fx-flame-charge.webp', 'จรวดเพลิง', mp >= BATTLE.mpCost.charge, `${t('battle.mp')} ${BATTLE.mpCost.charge}`) : '')
-      + (g.abilities?.windFan ? battleChoice('windFan', 'img/fx-fan-wind.webp', 'พัดสายลม · ทุกเป้าหมาย', mp >= BATTLE.mpCost.wind, `${t('battle.mp')} ${BATTLE.mpCost.wind}`) : '')
+      + (g.abilities?.windFan ? battleChoice('windFan', 'img/fx-fan-wind.webp', tx('พัดสายลม')+' · '+tx('ทุกเป้าหมาย'), mp >= BATTLE.mpCost.wind, `${t('battle.mp')} ${BATTLE.mpCost.wind}`) : '')
       + (g.abilities?.rage ? battleChoice('rage', 'img/fx-rage.webp', 'พลังบ้าคลั่ง', mp >= BATTLE.mpCost.rage && !b.rageTurns, `${t('battle.mp')} ${BATTLE.mpCost.rage}`) : '')
-      + (g.abilities?.valkyrieSpear ? battleChoice('valkyrieSpear', 'img/fx-valkyrie-spear.webp', 'หอกวาลคีรี · ทุกเป้าหมาย', mp >= BATTLE.mpCost.spear, `${t('battle.mp')} ${BATTLE.mpCost.spear}`) : '')
+      + (g.abilities?.valkyrieSpear ? battleChoice('valkyrieSpear', 'img/fx-valkyrie-spear.webp', tx('หอกวาลคีรี')+' · '+tx('ทุกเป้าหมาย'), mp >= BATTLE.mpCost.spear, `${t('battle.mp')} ${BATTLE.mpCost.spear}`) : '')
       + (g.abilities?.ice ? itemChoice('ice', 'img/fx-ice.webp') : '')
       + (g.abilities?.hypno ? itemChoice('hypno', 'img/fx-hypno.webp') : '')
       + teamJudgmentChoice;
@@ -6248,9 +6252,9 @@ function openBattle(after) {
     const isHelper = actor.k === 'summon';   // FB3-EV5: a helper from the lamp is on turn - its menu is its own (attack / its move), not the team's
     const itemChoices = [...new Set(['tea','health','holyWater','food', ...Object.keys(g.inventory).filter(k => ITEMS[k]?.consumable)])].map(k =>
       battleChoice(k, itemImg(k), k === 'food' ? 'ข้าวปั้น / Rice Ball' : itemName(k), g.inventory[k] > 0,
-        g.inventory[k] > 0 ? `×${g.inventory[k]}` : 'ไม่มีของ / No stock')).join('')
+        g.inventory[k] > 0 ? `×${g.inventory[k]}` : (getLang()==='en'?'Out of stock':'ไม่มีของ / No stock'))).join('')
       + (g.inventory.phoenixFeather > 0 ? battleChoice('phoenixFeather', itemImg('phoenixFeather'), itemName('phoenixFeather'), g.phoenixTargets().length > 0, g.phoenixTargets().length ? `×${g.inventory.phoenixFeather} · ${itemText('phoenixFeather', 'desc')}` : t('item.phoenixFeather.noneDown')) : '')   // QUEST-DAM-B: the receiver is a FALLEN teammate
-      + (g.abilities.cooldownClock || g.inventory.cooldownClock ? battleChoice('cooldownClock', 'img/fx-clock-reset.webp', 'นาฬิกาย้อนเวลา', !b.clockUsed, b.clockUsed ? 'ใช้แล้ว · รอชุดการต่อสู้ใหม่' : `1 ครั้งต่อชุด · ไม่ใช้${t('battle.mp')} · ไม่รีเซ็ตไม้ตายทีม`) : '');
+      + (g.abilities.cooldownClock || g.inventory.cooldownClock ? battleChoice('cooldownClock', 'img/fx-clock-reset.webp', 'นาฬิกาย้อนเวลา', !b.clockUsed, b.clockUsed ? 'ใช้แล้ว · รอชุดการต่อสู้ใหม่' : getLang()==='en' ? 'Once per sequence · No MP cost · Excludes Team Judgment' : `1 ครั้งต่อชุด · ไม่ใช้${t('battle.mp')} · ไม่รีเซ็ตไม้ตายทีม`) : '');
     const special = actor.k === 'guard' ? 'guard' : `crew:${crewBattleKey(actor)}`;
     const why = isYama ? '' : actor.k === 'guard' ? g.guardHelpWhy() : g.crewHelpWhy(actor);
     const weaponCd = weaponCooldownState(b, g.weapons?.equipped);
@@ -6260,7 +6264,7 @@ function openBattle(after) {
     // QUEST-REWARDS: an ultimate won from a quest fight sits next to the trained one (bound to this roster ID only — see combat-skills.js)
     const questSkillChoices = questSkillsForActor(actor).filter(k => g.skillUnlocked(actor, k)).map(skillChoiceFor).join('');
     const newSkillChoice = (unlockedSkill && g.skillUnlocked(actor, unlockedSkill) ? skillChoiceFor(unlockedSkill) : '') + questSkillChoices;
-    const specialChoice = isHelper ? '' : newSkillChoice + battleChoice(special, crewArt(actor, '-profile'), actor.k === 'nira' ? `แสงฟื้นบารมี / Healing light +${g.allyStats(actor).heal}` : crewAbility(actor), !why, why ? `${why} / Cooldown or low morale` : 'ท่าพิเศษ / Special').replace('<button', `<button data-crew-action="${esc(crewBattleKey(actor))}"`);
+    const specialChoice = isHelper ? '' : newSkillChoice + battleChoice(special, crewArt(actor, '-profile'), actor.k === 'nira' ? `แสงฟื้นบารมี / Healing light +${g.allyStats(actor).heal}` : crewAbility(actor), !why, getLang()==='en' ? (why ? tx(why.split(' / ')[1] || why) : 'Special') : why ? `${why} / Cooldown or low morale` : 'ท่าพิเศษ / Special').replace('<button', `<button data-crew-action="${esc(crewBattleKey(actor))}"`);
     const attacks = isYama ? battleChoice('atk', attackIcon, 'ฟันดาบ / Sword slash', true, g.weapons?.equipped ? t(`weapon.${g.weapons.equipped}.name`) + (weaponCd?.cd ? ` · ⏳${weaponCd.cd}` : '') : '')
       : battleChoice('strike', 'img/fx-slash.webp', 'โจมตี / Attack', true) + (actor.k === 'nira' ? '' : specialChoice);
     const pending = b.command;
@@ -6359,7 +6363,7 @@ function openBattle(after) {
             b.helper && Date.now() - b.helper.at < 1400 ? b.helper : null,
             '', squadMembers) +
       `<div class="pad">
-        ${b.rageTurns > 0 ? `<div class="battle-buff" role="status">🔥 พลังบ้าคลั่ง · โจมตีแรงขึ้นอีก ${b.rageTurns} ครั้ง</div>` : ''}
+        ${b.rageTurns > 0 ? `<div class="battle-buff" role="status">🔥 ${getLang()==='en'?`Rage · Boosted attacks remaining ${b.rageTurns}`:`พลังบ้าคลั่ง · โจมตีแรงขึ้นอีก ${b.rageTurns} ครั้ง`}</div>` : ''}
         ${phase === 'you' && fxNow?.key === 'defend' ? `<div class="turnhint">🛡️ ${t('battle.defend.on')}</div>` : ''}
         ${done}
       </div>${prep}${prepLayer}${summonLayerHtml}`;
@@ -6422,7 +6426,7 @@ function openBattle(after) {
           const fallen = (b.fallen || []).includes(c.id);
           const shownMorale = view.hurtAt && foeHurt.before?.[c.id]?.hp != null ? foeHurt.before[c.id].hp : c.morale;   // FB5-BV4: a teammate's bar drops with the blow, not with the enemy's first step
           return `<button class="battle-portrait${view.defending?.[c.id] ? ' is-defending' : ''}${fallen ? ' is-fallen' : ''}" data-crew-pick="${esc(crewBattleKey(c))}" aria-label="${esc(txName(c.name))}"${fallen ? ' aria-disabled="true" tabindex="-1"' : ''}>
-            ${b.protection?.[c.id] ? `<small class="battle-protection">โล่ ${b.protection[c.id].shield} · +${Math.round(b.protection[c.id].buff * 100)}%</small>` : ''}${view.defending?.[c.id] ? defendShieldHtml() : ''}<img src="${esc(crewArt(c, '-profile'))}" alt=""><b>${esc(txName(c.name))}</b>
+            ${b.protection?.[c.id] ? `<small class="battle-protection">${tx('โล่')} ${b.protection[c.id].shield} · +${Math.round(b.protection[c.id].buff * 100)}%</small>` : ''}${view.defending?.[c.id] ? defendShieldHtml() : ''}<img src="${esc(crewArt(c, '-profile'))}" alt=""><b>${esc(txName(c.name))}</b>
             <div class="battle-numbered-meter">${meter(shownMorale, 100, 'health', t('battle.hp'))}<small>${Math.round(allyHp(g,{ ...c, morale:shownMorale }))}/${allyHpMax(g)}</small></div><span data-crew-ready="${esc(crewBattleKey(c))}">${meter(duration - remaining, duration, 'ready', txName(c.name))}</span>${g.isFinalBattle() && c.k !== 'guard' ? `<small>${tx(`กำลังใจ ${Math.round(c.morale)} · ฝึก ${c.upLv || 0}`)}</small>` : ''}
           </button>`;
         }).join('')}
@@ -6432,8 +6436,8 @@ function openBattle(after) {
         <button class="battle-portrait hero${view.defending?.you ? ' is-defending' : ''}" data-crew-pick="you">${view.defending?.you ? defendShieldHtml() : ''}<img src="${esc(artUrl('hero-yama-profile') || artUrl('hero-yama'))}" alt=""><b>${esc(txName(HERO_NAME))}</b>
           <div class="battle-numbered-meter">${meter(view.youHp, view.youMax, 'health', t('battle.hp'))}<small>${Math.round(view.youHp)}/${view.youMax}</small></div>
           <div class="battle-numbered-meter">${meter(mp, g.mpMax, 'mana', t('battle.mp'))}<small>${Math.round(mp)}/${g.mpMax}</small></div>
-          ${g.abilities.teamJudgment ? `<div class="battle-team-ultimate">${meter(5 - g.teamJudgmentRemaining(), 5, 'ready', COMBAT_SKILLS.teamJudgment.name)}<small>${g.teamJudgmentRemaining() ? tx(`อีก ${g.teamJudgmentRemaining()} เทิร์นยามา`) : ''}</small></div>` : ''}
-          ${b.protection?.you ? `<small>โล่ ${b.protection.you.shield} · โจมตี +${Math.round(b.protection.you.buff * 100)}% (${b.protection.you.attacks})</small>` : ''}
+          ${g.abilities.teamJudgment ? `<div class="battle-team-ultimate">${meter(5 - g.teamJudgmentRemaining(), 5, 'ready', tx(COMBAT_SKILLS.teamJudgment.name))}<small>${g.teamJudgmentRemaining() ? tx(`อีก ${g.teamJudgmentRemaining()} เทิร์นยามา`) : ''}</small></div>` : ''}
+          ${b.protection?.you ? `<small>${tx('โล่')} ${b.protection.you.shield} · ${tx('โจมตี')} +${Math.round(b.protection.you.buff * 100)}% (${b.protection.you.attacks})</small>` : ''}
         </button>
         </div>
       </div>
@@ -7355,7 +7359,7 @@ function openBattle(after) {
       const bar=dlg.querySelector(`[data-cooldown="${crewBattleKey(c)}"]`);
       if(bar){bar.setAttribute('aria-valuenow',Math.round(progress));bar.querySelector('i').style.width=progress+'%';}
       const label=dlg.querySelector(`[data-cooldown-label="${crewBattleKey(c)}"]`);
-      if(label)label.textContent=remaining?cooldownText(remaining):'พร้อม';
+      if(label)label.textContent=remaining?cooldownText(remaining):tx('พร้อม');
       const button=dlg.querySelector(`[data-crew-action="${crewBattleKey(c)}"]`);
       if(button){button.disabled=!!phase||!!g.battle?.over||!!g.crewHelpWhy(c);button.title=g.crewHelpWhy(c)||crewAbility(c);
         const note=button.querySelector('i');if(note)note.textContent=g.crewHelpWhy(c) ? `${g.crewHelpWhy(c)} / Cooldown or low morale` : 'ท่าพิเศษ / Special';}
@@ -7368,7 +7372,7 @@ function openBattle(after) {
       const bar=dlg.querySelector('[data-cooldown="guard"]');
       if(bar){bar.setAttribute('aria-valuenow',Math.round(progress));bar.querySelector('i').style.width=progress+'%';}
       const label=dlg.querySelector('[data-cooldown-label="guard"]');
-      if(label)label.textContent=remaining?cooldownText(remaining):'พร้อม';
+      if(label)label.textContent=remaining?cooldownText(remaining):tx('พร้อม');
       const button=dlg.querySelector('[data-crew-action="guard"]');
       if(button){button.disabled=!!phase||!!g.battle?.over||!!g.guardHelpWhy();button.title=g.guardHelpWhy()||crewAbility(g.guard);
         const note=button.querySelector('i');if(note)note.textContent=g.guardHelpWhy() ? `${g.guardHelpWhy()} / Cooldown or low morale` : 'ท่าพิเศษ / Special';}
@@ -8967,7 +8971,7 @@ function openStation(k, emergency = false, atPractice = false) {
 
     // ข้อมูลมินิเกม "เร่งการทำงาน" ของสถานีนี้ (เหตุผลที่กดไม่ได้ → ใช้แทนคำใต้ปุ่มชั่วคราว)
     const mgOn = !!(cap && MINIGAMES[k]);
-    const mgWhy = k === 'krata' ? mgOpen ? t('room.mgBusy') : t(g.stokeWhy(st) || 'g5.stokeHint') : k === 'sala' ? mgOpen ? t('room.mgBusy') : (st.documentCd || 0)>g.tick ? `พักอีก ${st.documentCd-g.tick} วาระ` : '' : !mgOn ? ''
+    const mgWhy = k === 'krata' ? mgOpen ? t('room.mgBusy') : t(g.stokeWhy(st) || 'g5.stokeHint') : k === 'sala' ? mgOpen ? t('room.mgBusy') : (st.documentCd || 0)>g.tick ? (getLang()==='en'?t('room.mgWait',{n:st.documentCd-g.tick}):`พักอีก ${st.documentCd-g.tick} วาระ`) : '' : !mgOn ? ''
       : mgOpen ? t('room.mgBusy')
       : k === 'lokan' && !g.activePunishmentSlots(st).length ? t('room.noPunishment')
       : (st.speedLv || 0) >= UPGRADES.max ? t('room.mgMaxed')
@@ -8992,7 +8996,7 @@ function openStation(k, emergency = false, atPractice = false) {
       }).join('');
       const heldHtml = g.held.length
         ? `<div class="st-pane-title">${esc(t('room.heldTitle').replace('{n}', g.held.length))}</div>`
-          + g.held.map(h => drow(`held:${h.id}`, esc(h.name || h.who), esc(h.who), `<button class="btn-gold" data-rel="${h.id}">${esc(t('room.release'))}</button>`)).join('')
+          + g.held.map(h => drow(`held:${h.id}`, esc(txName(h.name || h.who)), esc(txName(h.who)), `<button class="btn-gold" data-rel="${h.id}">${esc(t('room.release'))}</button>`)).join('')
         : '';
       // 29C: ปุ่ม "ตรวจความเข็ดหลาบ" ถูกตัด — งานตรวจ/ส่งไปประตูสวรรค์ย้ายมารวมในหน้าต่างเดียวกับรายชื่อ
       drawer = `<div class="st-pane" data-pane="roster">
@@ -9340,7 +9344,7 @@ function openStation(k, emergency = false, atPractice = false) {
       minigameQuit=gate.close;
       return;
     }
-    const prizes={krajok:'ตะเกียงวิเศษ +1 Lv / Lamp level',sawan:'ยามา Max MP +3',lan:'Max HP +5 ทั้งทีม / All allies',lokan:'ประสานพิพากษา +5% / Team Judgment'};
+    const prizes=getLang()==='en' ? {krajok:'Magic Lamp +1 level',sawan:'Yama · Max MP +3',lan:'All allies · Max HP +5',lokan:'Team Judgment · Power +5%'} : {krajok:'ตะเกียงวิเศษ +1 Lv / Lamp level',sawan:'ยามา Max MP +3',lan:'Max HP +5 ทั้งทีม / All allies',lokan:'ประสานพิพากษา +5% / Team Judgment'};
     const meditate = k === 'sawan';
     if (meditate) drawerMode = null;
     mgOpen=true; R.lock(true); ov.hidden=false; ov.classList.add('mg-train','station-scene');

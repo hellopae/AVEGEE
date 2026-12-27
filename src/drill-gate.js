@@ -2,7 +2,7 @@
 // instead of the how-to line, the reward line and the reason stacked on the room picture. The same window serves the
 // other locks of that minigame (no lamp yet, lamp at max) with their own words. Today only the Mirror Tower drill
 // is one-time (drillStatus); every zone's tower goes through here.
-import { t } from './i18n.js';
+import { t, getLang } from './i18n.js';
 
 /** The words of the window. `cleared` = this tower's drill has been won; `reason` = drillStatus text "ไทย / English". */
 export function drillGateText(reason, cleared) {
@@ -12,7 +12,10 @@ export function drillGateText(reason, cleared) {
 }
 
 export function drillGateHtml(reason, cleared) {
-  const { title, sub } = drillGateText(reason, cleared);
+  const copy = drillGateText(reason, cleared);
+  const english = getLang()==='en';
+  const title = english && copy.sub ? copy.sub : copy.title;
+  const sub = english ? '' : copy.sub;
   const lamp = cleared ? 'item-magic-lamp-lit' : 'item-magic-lamp';
   return `<div class="drill-gate-card">
     <div class="drill-gate-seal${cleared ? ' cleared' : ''}" aria-hidden="true">

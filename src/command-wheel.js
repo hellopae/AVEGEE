@@ -142,7 +142,7 @@ export const crewAbility = (actor, zone = 'th', training) => {
 };
 export const cooldownText = seconds => `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`;
 export function crewCooldown(c, remaining, duration) {
-  return `<span class="crew-cooldown" data-cooldown="${esc(c.k)}" role="progressbar" aria-label="ความพร้อม ${esc(c.name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(100*(1-remaining/duration))}"><i style="width:${100*(1-remaining/duration)}%"></i></span><small data-cooldown-label="${esc(c.k)}">${remaining?cooldownText(remaining):'พร้อม'}</small>`;
+  return `<span class="crew-cooldown" data-cooldown="${esc(c.k)}" role="progressbar" aria-label="${getLang()==='en'?'Readiness':'ความพร้อม'} ${esc(txName(c.name))}"  aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(100*(1-remaining/duration))}"><i style="width:${100*(1-remaining/duration)}%"></i></span><small data-cooldown-label="${esc(c.k)}">${remaining?cooldownText(remaining):getLang()==='en'?'Ready':'พร้อม'}</small>`;
 }
 
 // Only canonical action data crosses from the wheel to battle state.

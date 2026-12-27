@@ -32,7 +32,26 @@ export function redWarning(w, zone) {
   };
 }
 
+// Saved logs join benefits with the same separator used inside some benefits.
+function reportDetails(text) {
+  return text.split(/ · (?=ระเบียบเมือง |กรรมยามา |วิญญาณเข็ด|กานต์เตรียม|ดำประสาน|ใช้เสบียงเพิ่ม|เปลี่ยนผู้คุม|ไม่รับโบนัสจาก)/).map(line=>tx(line)).join(' · ');
+}
+
 const events = [
+  [/^🔧 (.+)มาถึง(.+)แล้ว — เริ่มซ่อม$/, (_,who,where)=>`🔧 ${nameOf(who)} has begun repairs at ${tx(where)}.`],
+  [/^🔧 ซ่อม(.+)เสร็จแล้ว$/, (_,where)=>`🔧 Repairs complete · ${tx(where)}`],
+  [/^🔧 เรียก(?:คนงานเริ่มซ่อม|(.+)มาซ่อม)(.+) — ฟรี ใช้เวลา ([\d.]+) วินาทีหลังถึงไซต์$/, (_,who,where,n)=>`🔧 ${who?nameOf(who):'Workers'} assigned to repair ${tx(where)} · Free · ${n}s after arrival`],
+  [/^🔥 (.+)ถูกเผาจนใช้การไม่ได้ — ระเบียบตก 8 · ไล่เปรตแล้วเรียก(คนงาน|ทัณฑ์)มาซ่อม$/, (_,where,who)=>`🔥 Fire disabled ${tx(where)} · Order −8. Drive off the hungry ghost, then send ${who==='คนงาน'?'workers':nameOf(who)} to repair it.`],
+  [/^🏗️ อัปเกรด(.+) · (ช่องรับวิญญาณ|ความเร็ว) ขั้น (\d+)$/, (_,where,what,n)=>`🏗️ ${tx(where)} · ${what==='ความเร็ว'?'Speed':'Capacity'} upgraded to level ${n}`],
+  [/^🎮 (.+) — ชนะมินิเกม เร่งการทำงานขึ้นขั้น (\d+)$/, (_,where,n)=>`🎮 ${tx(where)} · Minigame won. Speed increased to level ${n}.`],
+  [/^🎮 (.+) — ชนะมินิเกม แต่เร่งเต็มขั้นแล้ว$/, (_,where)=>`🎮 ${tx(where)} · Minigame won. Speed is already at maximum.`],
+  [/^🎮 (.+) — แพ้มินิเกม ลองใหม่ได้อีกครั้งหลังพักสักครู่$/, (_,where)=>`🎮 ${tx(where)} · Minigame lost. Try again after a short rest.`],
+  [/^🔮 หอส่องกรรมเติม(?:MP|พลังเวท)ให้ 5$/, ()=>'🔮 Mirror Tower restored 5 MP.'],
+  [/^🕊️ ส่ง(.+)จากตะรางไปประตูสวรรค์ ให้บุญตรวจกรรม$/, (_,who)=>`🕊️ ${nameOf(who)} left the holding cells for a karma check with Boon at Heaven’s Gate.`],
+  [/^(.+) บูชาดอกบัวที่ศาลาน้ำชา — กรรมท่าน −([\d.]+) \(เหลือ ([\d.]+)\)$/, (_,icon,cut,left)=>`${icon} Lotus offering at the Tea Pavilion · Your karma −${cut} (${left} remaining)`],
+  [/^🍵 ยามาปลุกนิราที่ศาลาน้ำชา นิราลุกขึ้นเดินกลับไปทำงาน$/, ()=>'🍵 Yama woke Nira at the Tea Pavilion. She got up and walked back to work.'],
+  [/^หมดแรงในการต่อสู้ — กลับไปพักที่ศาลาน้ำชา$/, ()=>'Exhausted from battle. Rest at the Tea Pavilion.'],
+  [/^รายงานทีม #(\d+) · (.+?) · (.+)$/, (_,id,keeper,details)=>`Team report #${id} · ${nameOf(keeper)} · ${reportDetails(details)}`],
   [/^⭐⭐⭐⭐⭐ ห้าดาว! \((\d+) ครั้งแล้ว\) \+60 เบี้ยกรรม(?: · กรรมท่าน −([\d.]+))?( · กรรมท่านสูงเกินกว่าที่พ่อจะคืนบารมีให้)?$/, (_,count,cut,blocked)=>`⭐⭐⭐⭐⭐ Five stars! Total ${count} · +60 Karma coins`+(cut?` · Your karma −${cut}`:'')+(blocked?' · Your karma is too high for Father to restore HP.':'')],
   [/^🔒 (.+)รับทัณฑ์ครบแล้ว — ส่งเข้าตะรางรอการสำนึก$/, (_,who)=>`🔒 ${nameOf(who)} has served the sentence and will reflect in jail.`],
   [/^(การส่งตัว|ทัณฑ์)ของ (.+) ครบวาระแล้ว · \+([\d.]+) เบี้ยกรรม(?: \(.+? \+([\d.]+) .+?\))?$/, (_,type,who,n,bonus)=>`${type==='ทัณฑ์'?'Sentence':'Transfer'} complete · ${nameOf(who)} · +${n} Karma coins`+(bonus?` (match bonus +${bonus} coins)`:'')],

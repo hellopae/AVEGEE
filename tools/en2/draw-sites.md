@@ -32,7 +32,6 @@
 
 | ตำแหน่ง | ชนิดและปลายทาง | วิธีแก้ที่เสนอ |
 |---|---|---|
-| src/command-wheel.js:145 | ui · HTML | t(key, vars) |
 | src/preload.js:73 | ui · innerHTML | t(key, vars) |
 | src/preload.js:81 | ui · innerHTML | t(key, vars) |
 | src/sentence-colors.js:8 | ui · HTML | t(key, vars) |
@@ -65,31 +64,25 @@
 | src/ui.js:2831 | ui · HTML | t(key, vars) |
 | src/ui.js:3157 | ui · HTML | t(key, vars) |
 | src/ui.js:3160 | ui · HTML | t(key, vars) |
-| src/ui.js:3166 | ui · HTML | t(key, vars) |
 | src/ui.js:3630 | ui · innerHTML | t(key, vars) |
 | src/ui.js:4511 | ui · modal | t(key, vars) |
 | src/ui.js:4584 | ui · modal | t(key, vars) |
 | src/ui.js:4725 | ui · talkWindow | t(key, vars) |
 | src/ui.js:4726 | ui · talkWindow | t(key, vars) |
 | src/ui.js:4854 | ui · innerHTML | t(key, vars) |
-| src/ui.js:6345 | ui · innerHTML | t(key, vars) |
-| src/ui.js:6362 | ui · innerHTML | t(key, vars) |
-| src/ui.js:6425 | ui · HTML | t(key, vars) |
-| src/ui.js:6436 | ui · HTML | t(key, vars) |
-| src/ui.js:7358 | ui · textContent | t(key, vars) |
-| src/ui.js:7361 | ui · textContent | t(key, vars) |
-| src/ui.js:7371 | ui · textContent | t(key, vars) |
-| src/ui.js:7374 | ui · textContent | t(key, vars) |
-| src/ui.js:8008 | ui · modal | t(key, vars) |
-| src/ui.js:8015 | ui · modal | t(key, vars) |
+| src/ui.js:6349 | ui · innerHTML | t(key, vars) |
+| src/ui.js:7365 | ui · textContent | t(key, vars) |
+| src/ui.js:7378 | ui · textContent | t(key, vars) |
+| src/ui.js:8012 | ui · modal | t(key, vars) |
 | src/ui.js:8019 | ui · modal | t(key, vars) |
-| src/ui.js:8020 | ui · modal | t(key, vars) |
-| src/ui.js:8021 | ui · modal | t(key, vars) |
-| src/ui.js:8452 | ui · textContent | t(key, vars) |
-| src/ui.js:8841 | ui · HTML | t(key, vars) |
-| src/ui.js:9638 | ui · innerHTML | t(key, vars) |
-| src/ui.js:9997 | ui · HTML | t(key, vars) |
-| src/ui.js:10263 | ui · modal | t(key, vars) |
-| src/ui.js:10484 | ui · modal | t(key, vars) |
-| src/ui.js:10619 | ui · textContent | t(key, vars) |
-| src/ui.js:10740 | ui · modal | t(key, vars) |
+| src/ui.js:8023 | ui · modal | t(key, vars) |
+| src/ui.js:8024 | ui · modal | t(key, vars) |
+| src/ui.js:8025 | ui · modal | t(key, vars) |
+| src/ui.js:8456 | ui · textContent | t(key, vars) |
+| src/ui.js:8845 | ui · HTML | t(key, vars) |
+| src/ui.js:9642 | ui · innerHTML | t(key, vars) |
+| src/ui.js:10001 | ui · HTML | t(key, vars) |
+| src/ui.js:10267 | ui · modal | t(key, vars) |
+| src/ui.js:10488 | ui · modal | t(key, vars) |
+| src/ui.js:10623 | ui · textContent | t(key, vars) |
+| src/ui.js:10744 | ui · modal | t(key, vars) |
