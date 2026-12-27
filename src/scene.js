@@ -645,7 +645,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
         if (frozen) tag(ctx, x, y-SOUL_H-16, 0, ['!!!','#ff9a7a']);
         else if (waiting && v.crew) tag(ctx, x, y - SOUL_H - 12, t,
           [clock < v.departAt - 650 ? txf('รอ {name} มารับ',{name:txName(v.crewName)}) : txf('{name}มารับแล้ว',{name:txName(v.crewName)}), '#f7c371'], true);
-        else if (travelProgress < .25) tag(ctx, x, y - SOUL_H - 12, t, [`→ ${v.name}`, '#f7c371'], true);
+        else if (travelProgress < .25) tag(ctx, x, y - SOUL_H - 12, t, [`→ ${tx(v.name)}`, '#f7c371'], true);
       });
     });
     if (escorted && actorStanding(g.crewOf(v.crew))) {

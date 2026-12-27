@@ -2557,6 +2557,14 @@ export default new Map([
     "Stall closed · Waiting for the merchant"
   ],
   [
+    "ด่านชายแดนนรก",
+    "Hell Frontier"
+  ],
+  [
+    "🔒 ช่วยทัณฑ์และพ่อค้า",
+    "🔒 Rescue Taan and the merchant"
+  ],
+  [
     "{i}เลี้ยงหมาจร เพื่อช่วยชีวิตมันจริงๆ{na}",
     "I took in stray dogs to save their lives, truly."
   ],

@@ -1,3 +1,4 @@
+import { tx } from './story-en.js';
 import { revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
 import {CANTEEN_ART_SCALE,CANTEEN_ART_FOOT_Y,CANTEEN_ART_FLIP,CANTEEN_ART_SCALE_BY_ZONE,CANTEEN_ART_DY} from './canteen-art-layout.js';
 import { Z2_ART_KEY } from './z2-events.js';
@@ -529,7 +530,7 @@ export function drawBuilding(ctx, def, t, uiScale = 1, cacheRaster = false) {
   ctx.fillText(def.glyph, def.bx, y + h * 0.46);
   ctx.font = `600 ${12 * uiScale}px "IBM Plex Sans Thai", system-ui, sans-serif`;
   ctx.fillStyle = '#d4a355';
-  ctx.fillText(def.name, def.bx, y + h * 0.78);
+  ctx.fillText(tx(def.name), def.bx, y + h * 0.78);
   ctx.restore();
 }
 

@@ -828,5 +828,15 @@
     "id": "a8d55e3e7f1f324e9bc9",
     "th": "แผงปิด · รอพ่อค้าควันทอง",
     "en": "Stall closed · Waiting for the merchant"
+  },
+  {
+    "id": "5e264666b6024b84a001",
+    "th": "ด่านชายแดนนรก",
+    "en": "Hell Frontier"
+  },
+  {
+    "id": "571377ba89fa94ef1a1c",
+    "th": "🔒 ช่วยทัณฑ์และพ่อค้า",
+    "en": "🔒 Rescue Taan and the merchant"
   }
 ]

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {STATIONS, LEVELS, ORDER_TIERS, KARMA_TIERS} from '../src/data.js';
+import {FRONTIER, STATIONS, LEVELS, ORDER_TIERS, KARMA_TIERS} from '../src/data.js';
 import {MINIGAMES} from '../src/minigames/index.js';
 import {TRAINING_GAMES} from '../src/minigames/training/index.js';
 import {drills} from '../src/minigames/station-drills.js';
@@ -36,4 +36,10 @@ test('Training, work and drill introductions use instructions specific to each a
   assert.match(tx(MINIGAMES.lan.tip),/flag/);
   assert.match(tx(drills.lan.tip),/three/i);
   await setLang('th');
+});
+
+test('Frontier name and locked map label display in English',async()=>{
+  await setLang('en');
+  clean(tx(FRONTIER.name));
+  clean(tx('🔒 ช่วยทัณฑ์และพ่อค้า'));
 });
