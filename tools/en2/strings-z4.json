@@ -614,7 +614,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "“What gives you the right to judge souls and rule this zone?”"
   },
   {
     "id": "3b6eb2593cbeeea66885",
@@ -629,7 +630,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "“The data confirms your claim. You do have the authority.”"
   },
   {
     "id": "3117345fde7b9030185c",
@@ -644,7 +646,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "“From now on, this network of Hell is yours to govern.”"
   },
   {
     "id": "efc9737206ad77622f24",
@@ -659,7 +662,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "“Your credentials could not be verified. Try again.”"
   },
   {
     "id": "dc3933a367e0c4b2188c",

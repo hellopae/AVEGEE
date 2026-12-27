@@ -1,6 +1,6 @@
 // Event logs can come from an older Thai save. Resolve names at display time.
-import {authorityOf, DAD, fmtAuthority, guardName, ITEMS} from './data.js';
-import {t} from './i18n.js';
+import {authorityOf, DAD, fmtAuthority, guardName, ITEMS, YAMA_FIGHT, ZONES, ZONE_EVENTS} from './data.js';
+import {t,getLang} from './i18n.js';
 import {tx,txName} from './story-en.js';
 
 const heads = {th:'Lord Yama',asia:'Zhao Wen',west:'Halvar',cyberhell:'Nexar'};
@@ -37,7 +37,94 @@ function reportDetails(text) {
   return text.split(/ · (?=ระเบียบเมือง |กรรมยามา |วิญญาณเข็ด|กานต์เตรียม|ดำประสาน|ใช้เสบียงเพิ่ม|เปลี่ยนผู้คุม|ไม่รับโบนัสจาก)/).map(line=>tx(line)).join(' · ');
 }
 
+
+const titles = new Map(Object.values(ZONE_EVENTS).flat().map(ev=>[ev.title.th,ev.title.en]));
+const eventName = title => titles.get(title) || tx(title);
+const fightLines = new Map([
+  [YAMA_FIGHT.line1,'“I’ve given you enough chances.”'],
+  [YAMA_FIGHT.line3,'“Get up. I’m just getting started.” You can’t rise.'],
+  [YAMA_FIGHT.taunt[0],'You strike with all your might. Lord Yama doesn’t flinch.'],
+  [YAMA_FIGHT.taunt[1],'Your fireball dies in midair before it can reach him.'],
+  [YAMA_FIGHT.taunt[2],'You reach into your bag and remember who gave you everything in it.'],
+  [DAD.line3,'“Get up. Read the whole file before you pass judgment.” You barely manage to stand.'],
+  ...ZONES.map(z=>[z.bossWin.join(' '),z.bossWin])
+]);
+// Match legacy Thai announcements to the English line for the same event.
+for(const ev of Object.values(ZONE_EVENTS).flat()){
+  for(const label of [ev.banner,ev.alert,ev.title]){
+    if(label?.th && label.en)fightLines.set(label.th,label.en);
+  }
+  for(const [key,line] of Object.entries(ev.lines||{})){
+    if(ev.linesEn?.[key])fightLines.set(line,ev.linesEn[key]);
+  }
+  for(const outcome of [ev.win,ev.loseText]){
+    if(outcome?.text && outcome.en?.text)fightLines.set(outcome.text,outcome.en.text);
+  }
+}
+for(const [zone,name] of Object.entries(heads)){
+  fightLines.set(fmtAuthority(DAD.line2,zone),name+' raises one hand without rising from the throne.');
+}
+export function punishmentText(text) {
+  for(const [zone,name] of Object.entries(heads)){
+    if(text===fmtAuthority(DAD.punishText,zone))return `The reapers drag you into the Copper Cauldron in front of everyone. “Keep judging carelessly and this is what awaits you,” says ${name}, returning to the throne. Rest at the Tea Pavilion before resuming your duties.`;
+  }
+  const restored=text?.match(/ยกระเบียบกลับมา (\d+)/);
+  if(restored)return `The queue overflowed and order collapsed. You return from the Copper Cauldron with 1 HP. Order has been restored to ${restored[1]}.`;
+  if(text?.startsWith('กรรมในบัญชี'))return 'Your karma reached its limit. After serving part of your sentence in the Copper Cauldron, you return with 1 HP and 70 karma.';
+  if(text?.startsWith('บารมีหมด'))return 'You ran out of HP. You return from the Copper Cauldron with 1 HP.';
+  return t('punish.explanation');
+}
+
+// Read the recorded line without choosing another random response or changing the battle.
+export function battleLine(line) {
+  if(getLang()!=='en'||typeof line!=='string'||!/[ก-๛]/.test(line))return line;
+  const fixed=fightLines.get(line)||warnings.get(line);
+  if(fixed)return Array.isArray(fixed)?fixed.map(s=>tx(s)).join(' '):fixed;
+  if(line.includes('\n'))return line.split('\n').map(battleLine).join('\n');
+  const direct=tx(line);
+  if(direct!==line)return direct;
+  const loot=line.match(/^(.*) · (?:ได้(?:รับ)?|got) (.+)$/);
+  if(loot){
+    const drop=Object.values(ITEMS).find(item=>loot[2].endsWith(item.name));
+    if(drop)return battleLine(loot[1])+' · Received '+loot[2].slice(0,-drop.name.length)+itemName(drop.name);
+  }
+  const power=' — ได้พลังใหม่';
+  if(line.endsWith(power))return battleLine(line.slice(0,-power.length))+' · New power unlocked';
+  if(line.endsWith('สำเร็จ'))return eventName(line.slice(0,-'สำเร็จ'.length))+' complete';
+  const retry=line.match(/^(.+)ยังรออยู่ที่ชายแดน — ไปพักศาลาน้ำชาแล้วกลับมาท้าสู้ใหม่$/);
+  if(retry)return eventName(retry[1])+' awaits at the border. Rest at the Tea Pavilion, then try again.';
+  const actor=line.match(/^(.+?): (".*")$/);
+  if(actor)return nameOf(actor[1])+': '+tx(actor[2]);
+  const charge=line.match(/^(.+?)(?:กับพวกอีก (\d+) ตน)?(กระโจนเข้าใส่|ฝ่าประตูชายแดนเข้ามา)\s*(.*)$/);
+  if(charge)return [nameOf(charge[1]),charge[2]?'and '+charge[2]+' more break through the border gate!':charge[3]==='กระโจนเข้าใส่'?'lunges at you!':'breaks through the border gate!',tx(charge[4])].filter(Boolean).join(' ');
+  const defend=line.match(/^(.+)ตั้งรับ — ลดความเสียหายจนถึงเทิร์นถัดไป$/);
+  if(defend)return nameOf(defend[1])+' defends and takes less damage until the next turn.';
+  const move=line.match(/^(.+?)ใช้(.+)!$/);
+  if(move)return nameOf(move[1])+' uses '+tx(move[2])+'!';
+  if(line.startsWith('ชนะ'))return 'Victory · '+eventName(line.slice(3));
+  return line;
+}
+
 const events = [
+  [/^⚔️ (.+)ฟาด(.+)เข้าเต็ม ๆ — มันยังไม่ล้ม$/,(_,by,who)=>`⚔️ ${nameOf(by)} lands a solid hit on ${nameOf(who)}, but it’s still standing.`],
+  [/^📚 จัดเอกสารครบหมวด — ระเบียบ \+(\d+) \((\d+)\/100\)$/,(_,n,total)=>`📚 Documents sorted · Order +${n} (${total}/100)`],
+  [/^💰 ระเบียบเต็มแล้ว — ได้เบี้ยกรรมแทน \+(\d+)$/,(_,n)=>`💰 Order is full · Received ${n} Karma coins instead`],
+  [/^🎁 ได้(.+) \+(\d+)$/,(_,item,n)=>`🎁 Received ${itemName(item)} +${n}`],
+  [/^🛡️ ฝึก(.+) — (แรง|ระเบียบ)เพิ่มเป็น (\d+)$/,(_,who,stat,n)=>`🛡️ ${nameOf(who)} · ${stat==='แรง'?'Strength':'Discipline'} increased to ${n}`],
+  [/^⚔️ ชนะ(.+?)( — ได้พลังใหม่)?$/,(_,title,power)=>'⚔️ Victory · '+eventName(title)+(power?' · New power unlocked':'')],
+  [/^⚔️ แพ้(.+) — ศัตรูรอให้กลับมาท้าอีกครั้ง$/,(_,title)=>'⚔️ Defeat · '+eventName(title)+' · Challenge the enemy again when ready.'],
+  [/^⚔️ ปราบ(.+)ลงได้( — ลากเข้าสถานีได้แล้ว)?$/,(_,who,station)=>'⚔️ Defeated '+nameOf(who)+(station?' · Take the soul to the station.':'')],
+  [/^⚔️ (.+)สลัดหลุดไปได้ — กลับเข้าคิวไปยืนรออีกครั้ง$/,(_,who)=>'⚔️ '+nameOf(who)+' broke free and returned to the queue.'],
+  [/^⚔️ (.+)ยังอยู่ — ปล่อยไว้ระเบียบจะตกไปเรื่อย ๆ$/,(_,who)=>'⚔️ '+nameOf(who)+' is still here. Order will keep falling until you intervene.'],
+  [/^👑 ปราบ(.+)ได้ — เปิดทางไปโซนถัดไป$/,(_,who)=>'👑 Defeated '+nameOf(who)+' · The next zone is open.'],
+  [/^👑 (ชนะ|แพ้)(.+?) — (.+)$/,(_,result,who,line)=>`👑 ${result==='ชนะ'?'Victory':'Defeat'} · ${nameOf(who)} — ${battleLine(line)}`],
+  [/^🏯 ป้องกันชายแดนระลอกที่ (\d+) สำเร็จ — ได้ (\d+) เบี้ยกรรมและของจากสนามรบ$/,(_,wave,n)=>`🏯 Border defended · Wave ${wave} · ${n} Karma coins and battlefield loot`],
+  [/^🏯 ทีมถอยจากชายแดนระลอกที่ (\d+) — จัดทีมแล้วกลับไปลองใหม่ได้$/,(_,wave)=>`🏯 Retreated from border wave ${wave}. Regroup and try again.`],
+  [/^💥 (.+)ปราบ(.+)ได้หนึ่งตน \+(\d+) เบี้ยกรรม · ระเบียบ \+3(.*)$/,(_,by,who,n,loot)=>`💥 ${nameOf(by)} defeated ${nameOf(who)} · +${n} Karma coins · Order +3${battleLine(loot)}`],
+  [/^🍳 กรรมเต็มบัญชี — แพ้(.+)และถูกลงกระทะทองแดง · บารมีเหลือ 1 · กรรมลดเหลือ 70$/,(_,who)=>`🍳 Karma limit reached · Defeated by ${nameOf(who)} · Copper Cauldron · 1 HP · Karma reduced to 70`],
+  [/^🍳 ระเบียบพัง — ถูกลงกระทะทองแดง · บารมีเหลือ 1 · ระเบียบกลับมา (\d+)$/,(_,n)=>`🍳 Order collapsed · Copper Cauldron · 1 HP · Order restored to ${n}`],
+  [/^🍳 บารมีหมด — ถูกลงกระทะทองแดงและกลับมาด้วยบารมี 1$/,()=>'🍳 HP depleted · Returned from the Copper Cauldron with 1 HP'],
+  [/^🍳 (.+)ลงมาตบจริง — ลงทัณฑ์ในกระทะทองแดงแล้วปล่อยกลับไปคุมโซนต่อ$/,(_,who)=>`🍳 ${who==='พ่อ'?'Father':nameOf(who)} intervened. You can return to duty after serving your sentence in the Copper Cauldron.`],
   [/^🔧 (.+)มาถึง(.+)แล้ว — เริ่มซ่อม$/, (_,who,where)=>`🔧 ${nameOf(who)} has begun repairs at ${tx(where)}.`],
   [/^🔧 ซ่อม(.+)เสร็จแล้ว$/, (_,where)=>`🔧 Repairs complete · ${tx(where)}`],
   [/^🔧 เรียก(?:คนงานเริ่มซ่อม|(.+)มาซ่อม)(.+) — ฟรี ใช้เวลา ([\d.]+) วินาทีหลังถึงไซต์$/, (_,who,where,n)=>`🔧 ${who?nameOf(who):'Workers'} assigned to repair ${tx(where)} · Free · ${n}s after arrival`],

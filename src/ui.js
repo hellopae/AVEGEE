@@ -1,4 +1,4 @@
-import {redWarning, englishEvent, merchantGreeting} from './gameplay-messages.js';
+import {redWarning, englishEvent, merchantGreeting, punishmentText, battleLine} from './gameplay-messages.js';
 import { OROCHI_TEXT } from './z2b-orochi.js';
 import { keepsakeNotice, keepsakeTab, keepsakeDetail } from './keepsake-ui.js';
 import { ultimateStyles } from './battle-ultimate.js';
@@ -2191,7 +2191,7 @@ function pendingZoneEvents() {
   return (ZONE_EVENTS[g.zone] || []).filter(ev => (ev.k !== 'asiaOrochi' || (g.orochiRevealed() && g.orochi.route === 'main')) && ev.mode !== 'story' && !ev.gate && !ev.noAlert && !LEGACY_ZONE_EVENTS.has(ev.k) &&
     !(ev.signal && returnGuardPending(g)) && g.zoneEventStatus?.(ev.k) === 'pending' && ev.k !== DEVA_MAP[g.zone]?.key).sort((a, b) => a.atCases - b.atCases);
 }
-function zoneEventText(value) { return value?.[getLang()] || value?.th || ''; }
+function zoneEventText(value) { return value?.[getLang()] || tx(value?.th || ''); }
 /** 30D ข้อ 5 — รูปบนป้ายแจ้งเตือนอีเวนต์: ตัวที่บุกมาจริง (ไม่ใช่วิญญาณขาวสำรอง)
  *  ระลอกชายแดน → หัวหน้าปีศาจท้ายระลอก (แวมไพร ฯลฯ) · อื่น ๆ → ตัวแรกของอีเวนต์ ถ้าเป็นปีศาจทั่วไป (kind) ใช้รูปของ kind นั้น */
 function zoneEventMarkerArt(ev) {
@@ -2573,8 +2573,8 @@ function showVerdict(v) {
 }
 
 function openEnding(o) {
+  const en=getLang()==='en';
   if (o.k === 'finalWin') {
-    const en=getLang()==='en';
     modal(`<h2>👑 ${esc(tx(o.title))}</h2>
       <div class="boss"><div class="ending-thumbnail"><img src="img/story-ending-02-v3.webp" alt="${en?'Peace across all four zones':'สันติสุขทั้ง 4 โซน'}"
         onerror="this.remove()"></div><p style="line-height:var(--leading-body)">${esc(en?'The Zone 4 boss has accepted the verdict. Peace has returned to all four zones.':o.text)}</p></div>
@@ -2596,23 +2596,23 @@ function openEnding(o) {
     pauseForDlg();
     const z = g.zoneDef();
     modal(`<h2>👑 Game Over</h2>
-      <div class="boss"><img class="standee" src="${artUrl('hero-boss')}" alt="พญายมบาท"
+      <div class="boss"><img class="standee" src="${artUrl('hero-boss')}" alt="${esc(txName('พญายมบาท'))}"
         onerror="this.remove()">
-        <p style="line-height:var(--leading-body);margin:0">${esc(o.text)}</p></div>
-      <div class="hint">${esc(z.name)} · ${g.zone === 'th'
+        <p style="line-height:var(--leading-body);margin:0">${esc(tx(o.text))}</p></div>
+      <div class="hint">${esc(tx(z.name))} · ${en ? (g.zone === 'th' ? 'Start over from the first zone.' : 'Restart this zone and keep your progress in earlier zones.') : g.zone === 'th'
         ? 'เริ่มเกมใหม่จากโซนแรก' : 'เริ่มโซนนี้ใหม่ โดยเก็บสาขาที่ผ่านมาก่อนหน้าไว้'}</div>
-      <div class="row"><button class="gold" id="again">${g.zone === 'th' ? 'เริ่มเกมใหม่' : 'เริ่มโซนนี้ใหม่'}</button></div>`,
+      <div class="row"><button class="gold" id="again">${en ? (g.zone === 'th' ? 'New game' : 'Restart zone') : g.zone === 'th' ? 'เริ่มเกมใหม่' : 'เริ่มโซนนี้ใหม่'}</button></div>`,
       d => d.querySelector('#again').onclick = restartCurrentZone);
     return;
   }
-  modal(`<h2>${esc(o.title)}</h2>
-    <p style="line-height:var(--leading-body)">${esc(o.text)}</p>
-    <div class="hint">ปิดคดีทั้งหมด ${g.casesDone} เรื่อง · คะแนนเฉลี่ย ${g.casesDone ? Math.round(g.scoreSum / g.casesDone) : 0} ·
-      กรรมที่ท่านสะสมเอง ${g.karma.toFixed(1)}</div>
+  modal(`<h2>${esc(tx(o.title))}</h2>
+    <p style="line-height:var(--leading-body)">${esc(tx(o.text))}</p>
+    <div class="hint">${en ? `Cases closed ${g.casesDone} · Average score ${g.casesDone ? Math.round(g.scoreSum / g.casesDone) : 0} · Your karma ${g.karma.toFixed(1)}` : `ปิดคดีทั้งหมด ${g.casesDone} เรื่อง · คะแนนเฉลี่ย ${g.casesDone ? Math.round(g.scoreSum / g.casesDone) : 0} ·
+      กรรมที่ท่านสะสมเอง ${g.karma.toFixed(1)}`}</div>
     <p style="font-size:var(--text-sm);line-height:var(--leading-body);color:var(--muted-foreground)">
-      คืนนั้นนิราวางแฟ้มเล่มหนึ่งไว้บนโต๊ะโดยไม่พูดอะไร ชื่อบนปกคือชื่อของท่าน</p>
-    <div class="row"><button id="mine">📕 เปิดแฟ้มของท่าน</button>
-      <button class="gold" id="again">เริ่มใหม่</button></div>`,
+      ${en ? `That night, Nira quietly lays a file on your desk. Your name is on the cover.` : `คืนนั้นนิราวางแฟ้มเล่มหนึ่งไว้บนโต๊ะโดยไม่พูดอะไร ชื่อบนปกคือชื่อของท่าน`}</p>
+    <div class="row"><button id="mine">📕 ${en ? "Open your case file" : "เปิดแฟ้มของท่าน"}</button>
+      <button class="gold" id="again">${en ? "Start over" : "เริ่มใหม่"}</button></div>`,
     d => {
       d.querySelector('#again').onclick = restart;
       d.querySelector('#mine').onclick = () => openLedger(o);
@@ -2622,6 +2622,7 @@ function openEnding(o) {
 /** แฟ้มของท่านเอง — ทุกคดีที่ลงเกินกรรม กับทุกคดีที่ปล่อยเบาจนเขากลับมา
  *  นี่คือ "คำตัดสินของเกมที่มีต่อผู้เล่น" ตัวเลขทุกตัวมาจากที่ผู้เล่นทำเองจริง ๆ */
 function openLedger(o) {
+  const en = getLang() === "en";
   const L = g.ledger;
   const over  = L.filter(x => x.over > 0).sort((a, b) => b.over - a.over || b.karma - a.karma);
   const short = L.filter(x => x.short > 0);
@@ -2630,9 +2631,9 @@ function openLedger(o) {
   const sumK  = Math.round(over.reduce((s, x) => s + x.karma, 0) * 10) / 10;
 
   const row = x => `<div class="row-truth">
-    #${String(x.id).padStart(3, '0')} · ${esc(x.who)}${x.back ? ' <span style="color:var(--destructive)">(กลับมารอบสอง)</span>' : ''}
-    — สมควร ${x.deserved} วาระ แต่ท่านให้ไป ${x.deserved + x.over}
-    <b style="color:var(--destructive)">เกิน ${x.over}</b> · กรรมตกมา +${x.karma}</div>`;
+    #${String(x.id).padStart(3, '0')} · ${esc(txName(x.who))}${x.back ? ` <span style="color:var(--destructive)">${en?'(returned)':'(กลับมารอบสอง)'}</span>` : ''}
+    ${en ? `— Turns deserved ${x.deserved} · Turns given ${x.deserved + x.over} · <b style="color:var(--destructive)">Excess ${x.over}</b> · Karma +${x.karma}` : `— สมควร ${x.deserved} วาระ แต่ท่านให้ไป ${x.deserved + x.over}
+    <b style="color:var(--destructive)">เกิน ${x.over}</b> · กรรมตกมา +${x.karma}`}</div>`;
 
   const verdict =
       !L.length            ? 'แฟ้มยังว่างเปล่า ท่านยังไม่ได้ตัดสินอะไรเลย'
@@ -2640,25 +2641,25 @@ function openLedger(o) {
     : sumK >= 40           ? 'แฟ้มของท่านหนากว่าสำนวนของคนส่วนใหญ่ที่ท่านตัดสินไปทั้งวัน'
                            : 'ไม่หนามาก แต่ก็ไม่ใช่แฟ้มเปล่า — ทุกบรรทัดในนี้ท่านเขียนเอง';
 
-  modal(`<h2>📕 สำนวนของ ${esc('ยมบาทประจำโซนสุวรรณภูมิ')}</h2>
-    <div class="hint">ปิดคดี ${g.casesDone} เรื่อง · ห้าดาว ${five} ครั้ง ·
+  modal(`<h2>📕 ${en ? `Your ledger · Judge of Suvarnabhumi` : `สำนวนของ ยมบาทประจำโซนสุวรรณภูมิ`}</h2>
+    <div class="hint">${en ? `Cases closed ${g.casesDone} · Five stars ${five} · Too harsh ${over.length} · Too lenient ${short.length} · Wrong station ${wrong.length} · Returned after a lenient sentence ${g.returned}` : `ปิดคดี ${g.casesDone} เรื่อง · ห้าดาว ${five} ครั้ง ·
       ลงเกินกรรม ${over.length} คดี · เบาไป ${short.length} คดี · ส่งผิดที่ ${wrong.length} คดี ·
-      คดีที่เขากลับมาเพราะท่านปล่อยเบา ${g.returned} คดี</div>
+      คดีที่เขากลับมาเพราะท่านปล่อยเบา ${g.returned} คดี`}</div>
 
-    <div class="sec">คดีที่ท่านลงเกินกรรม — กรรมส่วนเกินรวม ${sumK}</div>
+    <div class="sec">${en ? `Excessive sentences · Total karma incurred ${sumK}` : `คดีที่ท่านลงเกินกรรม — กรรมส่วนเกินรวม ${sumK}`}</div>
     ${over.length ? over.slice(0, 14).map(row).join('') +
-      (over.length > 14 ? `<div class="row-truth" style="color:var(--muted-foreground)">…และอีก ${over.length - 14} คดี</div>` : '')
-      : '<div class="row-truth" style="color:var(--success)">ไม่มีเลยสักคดี</div>'}
+      (over.length > 14 ? `<div class="row-truth" style="color:var(--muted-foreground)">${en ? `…and ${over.length - 14} more` : `…และอีก ${over.length - 14} คดี`}</div>` : '')
+      : `<div class="row-truth" style="color:var(--success)">${en?'None':'ไม่มีเลยสักคดี'}</div>`}
 
-    <div class="sec">คดีที่ท่านปล่อยเบาไป</div>
-    ${short.length ? `<div class="row-truth">${short.length} คดี — ในนั้น <b>${g.returned} คน</b>กลับมายืนหน้าแท่นอีกครั้ง
-        พร้อมเรื่องที่เขาไปทำต่อหลังท่านปล่อยไป</div>`
-      : '<div class="row-truth" style="color:var(--success)">ไม่มีเลยสักคดี</div>'}
+    <div class="sec">${en ? `Lenient sentences` : `คดีที่ท่านปล่อยเบาไป`}</div>
+    ${short.length ? `<div class="row-truth">${en ? `Cases ${short.length} · Souls who returned to court for deeds committed after release <b>${g.returned}</b>` : `${short.length} คดี — ในนั้น <b>${g.returned} คน</b>กลับมายืนหน้าแท่นอีกครั้ง
+        พร้อมเรื่องที่เขาไปทำต่อหลังท่านปล่อยไป`}</div>`
+      : `<div class="row-truth" style="color:var(--success)">${en?'None':'ไม่มีเลยสักคดี'}</div>`}
 
     <p style="font-size:var(--text-sm);line-height:var(--leading-body);border-top:1px solid var(--border);padding-top:10px;margin-top:14px">
-      <b style="color:var(--gold)">นิรา:</b> "${esc(verdict)}ค่ะ"</p>
-    <div class="row"><button id="backend">ย้อนกลับ</button>
-      <button class="gold" id="again2">เริ่มใหม่</button></div>`,
+      <b style="color:var(--gold)">${en?"Nira":"นิรา"}:</b> "${esc(tx(verdict))}${en?"":"ค่ะ"}"</p>
+    <div class="row"><button id="backend">${en?"Back":"ย้อนกลับ"}</button>
+      <button class="gold" id="again2">${en ? "Start over" : "เริ่มใหม่"}</button></div>`,
     d => {
       d.querySelector('#again2').onclick = restart;
       d.querySelector('#backend').onclick = () => openEnding(o);
@@ -2774,9 +2775,9 @@ function openDadPunish(p) {
       </div>
       <div class="punish-vignette"></div>
       <div class="punish-title"><small>${esc(t('punish.heading'))}</small><b>${esc(getLang() === 'th' ? p.title : t('punish.title'))}</b></div>
-      <div class="punish-dad"><img src="${artUrl('hero-boss')}" alt="${esc(g.zone === 'th' ? 'พญายม' : authorityOf(g.zone).title)}"><span>${esc(t('punish.quote'))}</span></div>
+      <div class="punish-dad"><img src="${artUrl('hero-boss')}" alt="${esc(getLang()==='en'?HEAD_NAME_EN[g.zone]:g.zone === 'th' ? 'พญายม' : authorityOf(g.zone).title)}"><span>${esc(t('punish.quote'))}</span></div>
     </div>
-    <div class="punish-copy"><p>${esc(getLang() === 'th' ? p.text : t('punish.explanation'))}</p>
+    <div class="punish-copy"><p>${esc(getLang() === 'th' ? p.text : punishmentText(p.text))}</p>
       <div class="hint">${esc(t('punish.recover').replace('{hp}', Math.max(0, Math.round(g.hp))))}</div>
       <div class="row"><button class="gold" data-close data-punish-done disabled>${esc(t('punish.serving'))}</button></div>
     </div>`, d => {
@@ -3379,7 +3380,7 @@ function playActionCutscene(k, ultimate = null, imageOverride = null, nameOverri
   const crewMove = cs?.kind ? powerName(cs.kind, cs.zone) : CREW_POWER[crewKey]?.name;
   const moveName = nameOverride || ultimate?.name || cs?.moveName || crewMove || actionCutsceneLabel(k, ultimate, cs?.zone || g.zone);
   if (!moveName) return false;
-  cut.innerHTML = `<strong class="cutscene-title"><small>${esc(txName(actorName))}</small>${esc(tx(moveName))}</strong>${lineOverride ? `<span class="cutscene-line">${esc(tx(lineOverride))}</span>` : ''}`;
+  cut.innerHTML = `<strong class="cutscene-title"><small>${esc(txName(actorName))}</small>${esc(tx(moveName))}</strong>${lineOverride ? `<span class="cutscene-line">${esc(battleLine(lineOverride))}</span>` : ''}`;
   if (ultimate && g.battle) {   // BATTLE-FX: dark vignette · speed lines · hit flash · shaking picture · big name · charge-and-boom sound
     cut.classList.add('boss-cut');
     if (!camera.motion) cut.classList.add('calm');
@@ -5210,7 +5211,7 @@ function openBattle(after) {
   const showSkillBanner = notice => {
     if (!notice) return;
     clearMoveName();
-    moveName = { label:`${notice.phase === 'warn' ? '⚠ ' : ''}${tx(notice.name)}${notice.text ? ` · ${tx(notice.text)}` : ''}`, until:Date.now() + 3200 }; renderMoveName();
+    moveName = { label:`${notice.phase === 'warn' ? '⚠ ' : ''}${tx(notice.name)}${notice.text ? ` · ${battleLine(notice.text)}` : ''}`, until:Date.now() + 3200 }; renderMoveName();
     moveNameTimer = setTimeout(clearMoveName, 3200);
   };
   const setMoveName = (action, ultimate = null, cutMs = 0) => {
@@ -6363,6 +6364,7 @@ function openBattle(after) {
             b.helper && Date.now() - b.helper.at < 1400 ? b.helper : null,
             '', squadMembers) +
       `<div class="pad">
+        ${view.talk ? `<span class="b3-sr-only" data-battle-line>${esc(battleLine(view.talk))}</span>` : ''}
         ${b.rageTurns > 0 ? `<div class="battle-buff" role="status">🔥 ${getLang()==='en'?`Rage · Boosted attacks remaining ${b.rageTurns}`:`พลังบ้าคลั่ง · โจมตีแรงขึ้นอีก ${b.rageTurns} ครั้ง`}</div>` : ''}
         ${phase === 'you' && fxNow?.key === 'defend' ? `<div class="turnhint">🛡️ ${t('battle.defend.on')}</div>` : ''}
         ${done}
@@ -8848,7 +8850,7 @@ function drillResultHtml(k, {prize, message}, completed) {
       <div class="reward-title"><img class="reward-banner" src="img/ui/result-banner-v1.webp?v=dr1b1-icons" alt=""><h2>${title}</h2></div>
       <p class="reward-who">${esc(caption)}</p>
     </header>${row}</div>
-    <div class="reward-actions"><button type="button">กลับห้อง / Return</button></div>
+    <div class="reward-actions"><button type="button">${en?'Return to room':'กลับห้อง / Return'}</button></div>
   </section>`;
 }
 
@@ -9924,7 +9926,7 @@ function openBattleReward() {
   if (!r.guideZone && !rows.length && !newPower) rows.push(`<div class="reward-none">${esc(t('reward.noDrop'))}</div>`);
   modal(`${r.background && !atGate ? `<img class="reward-world-image" src="${esc(r.background)}"${roadPosition ? ` style="object-position:${roadPosition}"` : ''} alt="${esc(t('reward.background'))}">` : ''}<section class="reward-world-panel">
     <header class="reward-heading"><img class="reward-glow" src="img/ui/result-glow-v1.webp?v=dr1b1-icons" alt="" aria-hidden="true" onerror="this.remove()"><div class="reward-title"><img class="reward-banner" src="img/ui/result-banner-v1.webp?v=dr1b1-icons" alt="" aria-hidden="true" onerror="this.remove()"><h2>${esc(tx(title) || t('reward.title'))}</h2></div>
-    ${profile ? `<img class="reward-victory-profile" src="${esc(profile.art)}" alt="${esc(who || '')}"><p class="reward-description">${esc(getLang() === 'en' ? profile.en : profile.th)}</p>` : `<p class="reward-who">${esc(r.newPower ? txName(who || '') : who || '')}</p>`}${description ? `<p class="reward-description">${esc(tx(description))}</p>` : ''}</header>
+    ${profile ? `<img class="reward-victory-profile" src="${esc(profile.art)}" alt="${esc(txName(who || ''))}"><p class="reward-description">${esc(getLang() === 'en' ? profile.en : profile.th)}</p>` : `<p class="reward-who">${esc(txName(who || ''))}</p>`}${description ? `<p class="reward-description">${esc(tx(description))}</p>` : ''}</header>
     <div class="reward-content">${newPower}<section class="reward-totals"><h3>${esc(t('reward.summary'))}</h3><div class="reward-list">${totals.join('') || `<p class="reward-none">${esc(t('reward.noGain'))}</p>`}</div></section>
       <section class="reward-loot"><h3>${esc(t('reward.loot'))}</h3><div class="reward-list">${rows.join('')}</div></section></div>
     <p class="b3-sr-only" role="status" aria-live="polite" aria-atomic="true" data-reward-live></p>
@@ -10266,8 +10268,8 @@ function openDefeatRecovery() {
   if (['sleep','wake'].includes(recovery.stage)) { openStation('tea', true); return; }
   modal(`<div style="position:relative;min-height:60vh;display:grid;place-items:center;overflow:hidden;background:#160c20">
     <img src="${esc(recovery.bg || teaBackground(recovery.zone))}" alt="" style="position:absolute;width:100%;height:100%;object-fit:cover;opacity:.35">
-    <img src="${yamaDownImage(recovery.outfit)}" alt="ยมบาทน้อยนอนสลบ" style="position:relative;width:50%;max-height:45vh;object-fit:contain">
-    <p style="position:absolute;bottom:1rem;text-align:center">ยมบาทน้อยหมดแรง… กำลังพากลับศาลาน้ำชา / Exhausted… returning to tea pavilion</p></div>`, null, 'defeat-recovery');
+    <img src="${yamaDownImage(recovery.outfit)}" alt="${getLang()==='en'?'Yama has collapsed':'ยมบาทน้อยนอนสลบ'}" style="position:relative;width:50%;max-height:45vh;object-fit:contain">
+    <p style="position:absolute;bottom:1rem;text-align:center">${getLang()==='en'?'Yama is exhausted… Returning to the Tea Pavilion.':'ยมบาทน้อยหมดแรง… กำลังพากลับศาลาน้ำชา / Exhausted… returning to tea pavilion'}</p></div>`, null, 'defeat-recovery');
   const gen = dlgGen;
   const noSkip = e => e.preventDefault();
   dlg.addEventListener('cancel', noSkip);

@@ -5342,7 +5342,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Minion"
   },
   {
     "id": "450936e54629b017c1d1",
@@ -5357,7 +5358,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Double"
   },
   {
     "id": "ccf85fa26e1f1fbb227a",
@@ -10595,7 +10597,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Hungry Ghost"
   },
   {
     "id": "1556dd55b289182b7b12",
@@ -10610,7 +10613,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Hungry Ghost"
   },
   {
     "id": "04fe78500bee1a9378fb",
@@ -10625,7 +10629,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "“Hungry… so hungry…”"
   },
   {
     "id": "c78714452508e7fa7a6a",
@@ -10640,7 +10645,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Needle-Mouthed Ghost"
   },
   {
     "id": "5ce40eb9f77f2200d377",
@@ -10655,7 +10661,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "“I can’t eat… I can never eat…”"
   },
   {
     "id": "5d231bc0a91a0ebbef11",
@@ -10670,7 +10677,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Hellhound"
   },
   {
     "id": "6fc4727dd8169c144f8c",
@@ -10685,7 +10693,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "“Grrr…” It cannot speak a human language."
   },
   {
     "id": "55055102efad5b71bab4",
@@ -10700,7 +10709,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Krahang"
   },
   {
     "id": "0d98549ff8e89a1fdf27",
@@ -10715,7 +10725,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "“I can fly. You’ll never catch me!”"
   },
   {
     "id": "4c016027cb10585c731d",
@@ -10730,7 +10741,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Pop Spirit"
   },
   {
     "id": "bdc6dda775bc10d37ac5",
@@ -10745,7 +10757,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "“Liver… just a little liver…”"
   },
   {
     "id": "3f51d2a2d425832a7412",
@@ -10760,7 +10773,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Tani Spirit"
   },
   {
     "id": "813ca8125dd7f34b0d40",
@@ -10775,7 +10789,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "“Why are you standing under my tree?”"
   },
   {
     "id": "134db4c7987609e6c6d5",
@@ -10806,7 +10821,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "“How can I fill my belly with a throat this narrow?”"
   },
   {
     "id": "509428f9589cf79c5d4e",
@@ -10837,7 +10853,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "“I claimed this body first. You’re too late.”"
   },
   {
     "id": "2f4391a3ed66584a6eb8",
@@ -10852,7 +10869,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Nukekubi"
   },
   {
     "id": "19b46895ff828e019a48",
@@ -10867,7 +10885,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "“My head came to queue. My body’s asleep at home.”"
   },
   {
     "id": "351f71d6c2a0d736ca7c",
@@ -10898,7 +10917,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "A flicker. It has no mouth, only light."
   },
   {
     "id": "87c174740b6281c0441a",
@@ -10929,7 +10949,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "“Click… clack…”"
   },
   {
     "id": "f46132828ab2b0cd960d",
@@ -10960,7 +10981,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "“Processing…”"
   },
   {
     "id": "bb24780e36d794f41a7c",
@@ -10991,7 +11013,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "“System error.”"
   },
   {
     "id": "fa687b73f70667428d34",
@@ -11022,7 +11045,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "“Spreading…”"
   },
   {
     "id": "6d4f0a6e4752d6592169",
@@ -11037,7 +11061,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Violet Shield Demon"
   },
   {
     "id": "d786ae284f4dae2cf25c",
@@ -11052,7 +11077,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "“No one gets past our master’s army.”"
   },
   {
     "id": "dc1cb8f5f00f1b3d53e9",
@@ -11067,7 +11093,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Violet Spear Demon"
   },
   {
     "id": "484295f152181fb92202",
@@ -11082,7 +11109,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "“Our master rules this border.”"
   },
   {
     "id": "5b951afdf86daa7edaa6",
@@ -11097,7 +11125,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Violet Hammer Demon"
   },
   {
     "id": "7868ef3840961645c1f7",
@@ -11112,7 +11141,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "“I’ll crush any intruder!”"
   },
   {
     "id": "8b64c3c86fa6c3043ea4",
@@ -23902,7 +23932,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Hell is bankrupt"
   },
   {
     "id": "f7e0e5025c899a91cde3",
@@ -23917,7 +23948,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "After three turns without pay, the reapers put down their tools and walk out together."
   },
   {
     "id": "52883e87afae4f2baa26",
@@ -23947,7 +23979,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "“You’ll have to knock me down before you can drag me away.”"
   },
   {
     "id": "0f5d1661de593bdc9f77",
@@ -24051,7 +24084,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Boss minion"
   },
   {
     "id": "7600bd0ebc71dbfb3b35",
@@ -24113,7 +24147,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "“Your ledger is full. It’s time to answer for your own karma.”"
   },
   {
     "id": "b4844d6ed4263a7d5aed",
@@ -24128,7 +24163,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "“You’ve had your last warning about the queue. Now face the consequences.”"
   },
   {
     "id": "e26fa2a213ebda134ce9",
@@ -24143,7 +24179,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "“Can’t you even keep yourself standing?”"
   },
   {
     "id": "7a4d44186c3e4dcca4d0",
@@ -25836,10 +25873,40 @@
     "status": "missing"
   },
   {
+    "id": "aa75616112d75dc2e236",
+    "th": " — ได้พลังใหม่",
+    "file": "src/gameplay-messages.js",
+    "line": 91,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "missing"
+  },
+  {
+    "id": "20772f0b19151a1f95af",
+    "th": "สำเร็จ",
+    "file": "src/gameplay-messages.js",
+    "line": 93,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "missing"
+  },
+  {
     "id": "a654132e932d7a9fde85",
     "th": "มาแล้วหรือท่าน นั่งพักก่อน ควันทองยังไม่หมด",
     "file": "src/gameplay-messages.js",
-    "line": 104,
+    "line": 191,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -25855,7 +25922,7 @@
     "id": "49e9b64760e4de5d85ab",
     "th": "ข้าซื้อของที่ไม่มีใครอยากเก็บ ขายของที่ทุกคนอยากได้",
     "file": "src/gameplay-messages.js",
-    "line": 105,
+    "line": 192,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -25871,7 +25938,7 @@
     "id": "646d0c44da580d90784e",
     "th": "ชาร้อน ยาแรง เสบียงอุ่น ท่านเลือกตามใจ ข้าไม่เร่ง",
     "file": "src/gameplay-messages.js",
-    "line": 106,
+    "line": 193,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -25887,7 +25954,7 @@
     "id": "37d15ae837fcc933d015",
     "th": "ของดีมีไม่มาก ใครมาก่อนได้ก่อน วันนี้ท่านมาก่อน",
     "file": "src/gameplay-messages.js",
-    "line": 107,
+    "line": 194,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -25903,7 +25970,7 @@
     "id": "0e7a18f637b03628ad22",
     "th": "เบี้ยกรรมไม่พอหรือ ไม่เป็นไร ข้ายังอยู่ตรงนี้ ไปหามาใหม่",
     "file": "src/gameplay-messages.js",
-    "line": 108,
+    "line": 195,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -25919,7 +25986,7 @@
     "id": "3a2d1fc22d26fc416ba5",
     "th": "ชิ้นนี้ยังเร็วไปสำหรับท่าน เลื่อนขั้นก่อนค่อยมาใหม่",
     "file": "src/gameplay-messages.js",
-    "line": 109,
+    "line": 196,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -47590,7 +47657,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Hungry Ghost"
   },
   {
     "id": "bd2fd61d7fd344479b29",
@@ -47605,7 +47673,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Violet Shield Demon"
   },
   {
     "id": "04e70d6a924c4daa41ea",
@@ -52213,7 +52282,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "The Source of the Signal"
   },
   {
     "id": "f077f4d255b3c7f55239",
@@ -52228,7 +52298,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Return and close the back door from inside."
   },
   {
     "id": "4dbad0c7bcfaa68fdf35",
@@ -60823,7 +60894,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "“Hungry… so hungry…”"
   },
   {
     "id": "f8643b846f4f3a5e8120",
@@ -62399,25 +62471,20 @@
     "en": "New game"
   },
   {
-    "id": "44d44c690966543df0e4",
-    "th": "<h2>👑 Game Over</h2>\n      <div class=\"boss\"><img class=\"standee\" src=\"${artUrl('hero-boss')}\" alt=\"พญายมบาท\"\n        onerror=\"this.remove()\">\n        <p style=\"line-height:var(--leading-body);margin:0\">${esc(o.text)}</p></div>\n      <div class=\"hint\">${esc(z.name)} · ${g.zone === 'th'\n        ? 'เริ่มเกมใหม่จากโซนแรก' : 'เริ่มโซนนี้ใหม่ โดยเก็บสาขาที่ผ่านมาก่อนหน้าไว้'}</div>\n      <div class=\"row\"><button class=\"gold\" id=\"again\">${g.zone === 'th' ? 'เริ่มเกมใหม่' : 'เริ่มโซนนี้ใหม่'}</button></div>",
+    "id": "a60342f15418c2e8e6e9",
+    "th": "พญายมบาท",
     "file": "src/ui.js",
-    "line": 2598,
+    "line": 2599,
     "kind": "ui",
     "speaker": null,
     "context": {
       "before": null,
       "after": null
     },
-    "template": true,
-    "variables": [
-      "artUrl('hero-boss')",
-      "esc(o.text)",
-      "esc(z.name)",
-      "g.zone === 'th'\n        ? 'เริ่มเกมใหม่จากโซนแรก' : 'เริ่มโซนนี้ใหม่ โดยเก็บสาขาที่ผ่านมาก่อนหน้าไว้'",
-      "g.zone === 'th' ? 'เริ่มเกมใหม่' : 'เริ่มโซนนี้ใหม่'"
-    ],
-    "status": "missing"
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Lord Yama"
   },
   {
     "id": "c8336e7d9ed7bfd0ec2b",
@@ -62432,7 +62499,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Start over from the first zone."
   },
   {
     "id": "0592709d9a823797f72e",
@@ -62447,7 +62515,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Restart this zone and keep your progress in earlier zones."
   },
   {
     "id": "421188bf4c8242d02fab",
@@ -62462,7 +62531,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "New game"
   },
   {
     "id": "57669aec9ccdf909ad59",
@@ -62477,13 +62547,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Restart zone"
   },
   {
-    "id": "c6054f28f131db920c7e",
-    "th": "<h2>${esc(o.title)}</h2>\n    <p style=\"line-height:var(--leading-body)\">${esc(o.text)}</p>\n    <div class=\"hint\">ปิดคดีทั้งหมด ${g.casesDone} เรื่อง · คะแนนเฉลี่ย ${g.casesDone ? Math.round(g.scoreSum / g.casesDone) : 0} ·\n      กรรมที่ท่านสะสมเอง ${g.karma.toFixed(1)}</div>\n    <p style=\"font-size:var(--text-sm);line-height:var(--leading-body);color:var(--muted-foreground)\">\n      คืนนั้นนิราวางแฟ้มเล่มหนึ่งไว้บนโต๊ะโดยไม่พูดอะไร ชื่อบนปกคือชื่อของท่าน</p>\n    <div class=\"row\"><button id=\"mine\">📕 เปิดแฟ้มของท่าน</button>\n      <button class=\"gold\" id=\"again\">เริ่มใหม่</button></div>",
+    "id": "79ecb377448a58a4c703",
+    "th": "ปิดคดีทั้งหมด ${g.casesDone} เรื่อง · คะแนนเฉลี่ย ${g.casesDone ? Math.round(g.scoreSum / g.casesDone) : 0} ·\n      กรรมที่ท่านสะสมเอง ${g.karma.toFixed(1)}",
     "file": "src/ui.js",
-    "line": 2608,
+    "line": 2610,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -62492,19 +62563,82 @@
     },
     "template": true,
     "variables": [
-      "esc(o.title)",
-      "esc(o.text)",
       "g.casesDone",
       "g.casesDone ? Math.round(g.scoreSum / g.casesDone) : 0",
       "g.karma.toFixed(1)"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Cases closed ${g.casesDone} · Average score ${g.casesDone ? Math.round(g.scoreSum / g.casesDone) : 0} · Your karma ${g.karma.toFixed(1)}"
   },
   {
-    "id": "6ea0fd8879717180584d",
-    "th": "<div class=\"row-truth\">\n    #${String(x.id).padStart(3, '0')} · ${esc(x.who)}${x.back ? ' <span style=\"color:var(--destructive)\">(กลับมารอบสอง)</span>' : ''}\n    — สมควร ${x.deserved} วาระ แต่ท่านให้ไป ${x.deserved + x.over}\n    <b style=\"color:var(--destructive)\">เกิน ${x.over}</b> · กรรมตกมา +${x.karma}</div>",
+    "id": "b81085fb0777f8d1a688",
+    "th": "คืนนั้นนิราวางแฟ้มเล่มหนึ่งไว้บนโต๊ะโดยไม่พูดอะไร ชื่อบนปกคือชื่อของท่าน",
     "file": "src/ui.js",
-    "line": 2632,
+    "line": 2613,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "That night, Nira quietly lays a file on your desk. Your name is on the cover."
+  },
+  {
+    "id": "772b391621df623fbd05",
+    "th": "เปิดแฟ้มของท่าน",
+    "file": "src/ui.js",
+    "line": 2614,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Open your case file"
+  },
+  {
+    "id": "39d25ba4c1ca26718f49",
+    "th": "เริ่มใหม่",
+    "file": "src/ui.js",
+    "line": 2615,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Start over"
+  },
+  {
+    "id": "424cefde4b7287e76fe1",
+    "th": "(กลับมารอบสอง)",
+    "file": "src/ui.js",
+    "line": 2634,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "(returned)"
+  },
+  {
+    "id": "fb21f735455b186fb221",
+    "th": "— สมควร ${x.deserved} วาระ แต่ท่านให้ไป ${x.deserved + x.over}\n    <b style=\"color:var(--destructive)\">เกิน ${x.over}</b> · กรรมตกมา +${x.karma}",
+    "file": "src/ui.js",
+    "line": 2635,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -62513,49 +62647,17 @@
     },
     "template": true,
     "variables": [
-      "String(x.id).padStart(3, '0')",
-      "esc(x.who)",
-      "x.back ? ' <span style=\"color:var(--destructive)\">(กลับมารอบสอง)</span>' : ''",
       "x.deserved",
       "x.deserved + x.over",
       "x.over",
       "x.karma"
     ],
-    "status": "missing"
-  },
-  {
-    "id": "418eaabccd192c4b6cda",
-    "th": " <span style=\"color:var(--destructive)\">(กลับมารอบสอง)</span>",
-    "file": "src/ui.js",
-    "line": 2633,
-    "kind": "ui",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": false,
-    "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "— Turns deserved ${x.deserved} · Turns given ${x.deserved + x.over} · <b style=\"color:var(--destructive)\">Excess ${x.over}</b> · Karma +${x.karma}"
   },
   {
     "id": "5d3adca366b3560204c4",
     "th": "แฟ้มยังว่างเปล่า ท่านยังไม่ได้ตัดสินอะไรเลย",
-    "file": "src/ui.js",
-    "line": 2638,
-    "kind": "ui",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": false,
-    "variables": [],
-    "status": "missing"
-  },
-  {
-    "id": "44cbba70a390d3356201",
-    "th": "ทั้งเล่มไม่มีคดีไหนที่ท่านลงเกินกรรมเลยสักคดี — หน้าสุดท้ายว่างเปล่า และนั่นคือคำชมที่พ่อไม่เคยพูดออกมา",
     "file": "src/ui.js",
     "line": 2639,
     "kind": "ui",
@@ -62566,11 +62668,12 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Your file is empty. You haven’t passed a single verdict yet."
   },
   {
-    "id": "a0c7a03fd37dd6fdf70e",
-    "th": "แฟ้มของท่านหนากว่าสำนวนของคนส่วนใหญ่ที่ท่านตัดสินไปทั้งวัน",
+    "id": "44cbba70a390d3356201",
+    "th": "ทั้งเล่มไม่มีคดีไหนที่ท่านลงเกินกรรมเลยสักคดี — หน้าสุดท้ายว่างเปล่า และนั่นคือคำชมที่พ่อไม่เคยพูดออกมา",
     "file": "src/ui.js",
     "line": 2640,
     "kind": "ui",
@@ -62581,11 +62684,12 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Not one excessive sentence in the entire file. The last page is blank. That’s the praise your father never spoke aloud."
   },
   {
-    "id": "d212e0e3b6d8f341a3f5",
-    "th": "ไม่หนามาก แต่ก็ไม่ใช่แฟ้มเปล่า — ทุกบรรทัดในนี้ท่านเขียนเอง",
+    "id": "a0c7a03fd37dd6fdf70e",
+    "th": "แฟ้มของท่านหนากว่าสำนวนของคนส่วนใหญ่ที่ท่านตัดสินไปทั้งวัน",
     "file": "src/ui.js",
     "line": 2641,
     "kind": "ui",
@@ -62596,40 +62700,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Your file is thicker than most of the case files you read today."
   },
   {
-    "id": "7241c2d8b3db607e17fc",
-    "th": "<h2>📕 สำนวนของ ${esc('ยมบาทประจำโซนสุวรรณภูมิ')}</h2>\n    <div class=\"hint\">ปิดคดี ${g.casesDone} เรื่อง · ห้าดาว ${five} ครั้ง ·\n      ลงเกินกรรม ${over.length} คดี · เบาไป ${short.length} คดี · ส่งผิดที่ ${wrong.length} คดี ·\n      คดีที่เขากลับมาเพราะท่านปล่อยเบา ${g.returned} คดี</div>\n\n    <div class=\"sec\">คดีที่ท่านลงเกินกรรม — กรรมส่วนเกินรวม ${sumK}</div>\n    ${over.length ? over.slice(0, 14).map(row).join('') +\n      (over.length > 14 ? `<div class=\"row-truth\" style=\"color:var(--muted-foreground)\">…และอีก ${over.length - 14} คดี</div>` : '')\n      : '<div class=\"row-truth\" style=\"color:var(--success)\">ไม่มีเลยสักคดี</div>'}\n\n    <div class=\"sec\">คดีที่ท่านปล่อยเบาไป</div>\n    ${short.length ? `<div class=\"row-truth\">${short.length} คดี — ในนั้น <b>${g.returned} คน</b>กลับมายืนหน้าแท่นอีกครั้ง\n        พร้อมเรื่องที่เขาไปทำต่อหลังท่านปล่อยไป</div>`\n      : '<div class=\"row-truth\" style=\"color:var(--success)\">ไม่มีเลยสักคดี</div>'}\n\n    <p style=\"font-size:var(--text-sm);line-height:var(--leading-body);border-top:1px solid var(--border);padding-top:10px;margin-top:14px\">\n      <b style=\"color:var(--gold)\">นิรา:</b> \"${esc(verdict)}ค่ะ\"</p>\n    <div class=\"row\"><button id=\"backend\">ย้อนกลับ</button>\n      <button class=\"gold\" id=\"again2\">เริ่มใหม่</button></div>",
+    "id": "d212e0e3b6d8f341a3f5",
+    "th": "ไม่หนามาก แต่ก็ไม่ใช่แฟ้มเปล่า — ทุกบรรทัดในนี้ท่านเขียนเอง",
     "file": "src/ui.js",
-    "line": 2643,
-    "kind": "ui",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": true,
-    "variables": [
-      "esc('ยมบาทประจำโซนสุวรรณภูมิ')",
-      "g.casesDone",
-      "five",
-      "over.length",
-      "short.length",
-      "wrong.length",
-      "g.returned",
-      "sumK",
-      "over.length ? over.slice(0, 14).map(row).join('') +\n      (over.length > 14 ? `<div class=\"row-truth\" style=\"color:var(--muted-foreground)\">…และอีก ${over.length - 14} คดี</div>` : '')\n      : '<div class=\"row-truth\" style=\"color:var(--success)\">ไม่มีเลยสักคดี</div>'",
-      "short.length ? `<div class=\"row-truth\">${short.length} คดี — ในนั้น <b>${g.returned} คน</b>กลับมายืนหน้าแท่นอีกครั้ง\n        พร้อมเรื่องที่เขาไปทำต่อหลังท่านปล่อยไป</div>`\n      : '<div class=\"row-truth\" style=\"color:var(--success)\">ไม่มีเลยสักคดี</div>'",
-      "esc(verdict)"
-    ],
-    "status": "missing"
-  },
-  {
-    "id": "a3c431aedf296314130e",
-    "th": "ยมบาทประจำโซนสุวรรณภูมิ",
-    "file": "src/ui.js",
-    "line": 2643,
+    "line": 2642,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -62638,13 +62716,71 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "A thin file, but there’s something in it. You wrote every line yourself."
   },
   {
-    "id": "a2e51e415870e68dc4b5",
-    "th": "<div class=\"row-truth\" style=\"color:var(--muted-foreground)\">…และอีก ${over.length - 14} คดี</div>",
+    "id": "e254e8b7b327d2a3d8f1",
+    "th": "สำนวนของ ยมบาทประจำโซนสุวรรณภูมิ",
     "file": "src/ui.js",
-    "line": 2650,
+    "line": 2644,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Your ledger · Judge of Suvarnabhumi"
+  },
+  {
+    "id": "d790ff8d83963626d461",
+    "th": "ปิดคดี ${g.casesDone} เรื่อง · ห้าดาว ${five} ครั้ง ·\n      ลงเกินกรรม ${over.length} คดี · เบาไป ${short.length} คดี · ส่งผิดที่ ${wrong.length} คดี ·\n      คดีที่เขากลับมาเพราะท่านปล่อยเบา ${g.returned} คดี",
+    "file": "src/ui.js",
+    "line": 2645,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": true,
+    "variables": [
+      "g.casesDone",
+      "five",
+      "over.length",
+      "short.length",
+      "wrong.length",
+      "g.returned"
+    ],
+    "status": "has_en",
+    "en": "Cases closed ${g.casesDone} · Five stars ${five} · Too harsh ${over.length} · Too lenient ${short.length} · Wrong station ${wrong.length} · Returned after a lenient sentence ${g.returned}"
+  },
+  {
+    "id": "5fd9e02d6fd6661412d5",
+    "th": "คดีที่ท่านลงเกินกรรม — กรรมส่วนเกินรวม ${sumK}",
+    "file": "src/ui.js",
+    "line": 2649,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": true,
+    "variables": [
+      "sumK"
+    ],
+    "status": "has_en",
+    "en": "Excessive sentences · Total karma incurred ${sumK}"
+  },
+  {
+    "id": "57419166b8b3203e0618",
+    "th": "…และอีก ${over.length - 14} คดี",
+    "file": "src/ui.js",
+    "line": 2651,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -62655,13 +62791,14 @@
     "variables": [
       "over.length - 14"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "…and ${over.length - 14} more"
   },
   {
-    "id": "fa42b2a3ac2adf425200",
-    "th": "<div class=\"row-truth\" style=\"color:var(--success)\">ไม่มีเลยสักคดี</div>",
+    "id": "11edb4a1215452d8bc00",
+    "th": "ไม่มีเลยสักคดี",
     "file": "src/ui.js",
-    "line": 2651,
+    "line": 2652,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -62670,13 +62807,30 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "None"
   },
   {
-    "id": "7375ab0225611acdee3f",
-    "th": "<div class=\"row-truth\">${short.length} คดี — ในนั้น <b>${g.returned} คน</b>กลับมายืนหน้าแท่นอีกครั้ง\n        พร้อมเรื่องที่เขาไปทำต่อหลังท่านปล่อยไป</div>",
+    "id": "ca1c7d572bfc0c19337c",
+    "th": "คดีที่ท่านปล่อยเบาไป",
     "file": "src/ui.js",
     "line": 2654,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Lenient sentences"
+  },
+  {
+    "id": "71729846a4767a0dca83",
+    "th": "${short.length} คดี — ในนั้น <b>${g.returned} คน</b>กลับมายืนหน้าแท่นอีกครั้ง\n        พร้อมเรื่องที่เขาไปทำต่อหลังท่านปล่อยไป",
+    "file": "src/ui.js",
+    "line": 2655,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -62688,13 +62842,14 @@
       "short.length",
       "g.returned"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Cases ${short.length} · Souls who returned to court for deeds committed after release <b>${g.returned}</b>"
   },
   {
-    "id": "81a931a5b4b594730d73",
-    "th": "<div class=\"row-truth\" style=\"color:var(--success)\">ไม่มีเลยสักคดี</div>",
+    "id": "154dac0376d6d378cdf6",
+    "th": "ไม่มีเลยสักคดี",
     "file": "src/ui.js",
-    "line": 2656,
+    "line": 2657,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -62703,13 +62858,78 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "None"
+  },
+  {
+    "id": "15d06cc7a7e1664037ee",
+    "th": "นิรา",
+    "file": "src/ui.js",
+    "line": 2660,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Nira"
+  },
+  {
+    "id": "542b0795c376ce308f42",
+    "th": "ค่ะ",
+    "file": "src/ui.js",
+    "line": 2660,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": ""
+  },
+  {
+    "id": "02d15fd0ae5d5a31af5f",
+    "th": "ย้อนกลับ",
+    "file": "src/ui.js",
+    "line": 2661,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Back"
+  },
+  {
+    "id": "f68c6240fac35fa91399",
+    "th": "เริ่มใหม่",
+    "file": "src/ui.js",
+    "line": 2662,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Start over"
   },
   {
     "id": "0703651383e8c798128b",
     "th": "รับทราบ",
     "file": "src/ui.js",
-    "line": 2692,
+    "line": 2693,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -62725,7 +62945,7 @@
     "id": "bd9531535966c403a157",
     "th": "รับทราบ",
     "file": "src/ui.js",
-    "line": 2713,
+    "line": 2714,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -62741,7 +62961,7 @@
     "id": "466a10bfea703ea2b7c9",
     "th": "คำตัดสินแดง ${w.n}/${w.of} · ${auth.full}",
     "file": "src/ui.js",
-    "line": 2714,
+    "line": 2715,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -62760,7 +62980,7 @@
     "id": "10d95f75a1f4d2c6dce7",
     "th": "${w.text ? `${w.text}\\n\\n` : ''}${w.n===w.of ? 'หัวหน้าจะตรวจและลงโทษท่านด้วยตนเอง' : `อีก ${w.of-w.n} คำตัดสินแดงติดกัน หัวหน้าจะลงมาด้วยตนเอง`}\\nตัดสินได้สีเขียวจะล้างคำตัดสินแดงที่สะสม",
     "file": "src/ui.js",
-    "line": 2715,
+    "line": 2716,
     "kind": "ui",
     "speaker": "${w.text ? `${w.text}\\n\\n` ",
     "context": {
@@ -62778,7 +62998,7 @@
     "id": "24ee14d97ba87f31f445",
     "th": "หัวหน้าจะตรวจและลงโทษท่านด้วยตนเอง",
     "file": "src/ui.js",
-    "line": 2715,
+    "line": 2716,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -62793,7 +63013,7 @@
     "id": "92c5bbccf2292a6c9d86",
     "th": "อีก ${w.of-w.n} คำตัดสินแดงติดกัน หัวหน้าจะลงมาด้วยตนเอง",
     "file": "src/ui.js",
-    "line": 2715,
+    "line": 2716,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -62810,7 +63030,7 @@
     "id": "96428c1e83b599588681",
     "th": "รับทราบ",
     "file": "src/ui.js",
-    "line": 2715,
+    "line": 2716,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -62826,7 +63046,7 @@
     "id": "a33bb5fb14eb99aeb63b",
     "th": "Yama ถูกลูกไฟ",
     "file": "src/ui.js",
-    "line": 2718,
+    "line": 2719,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -62842,7 +63062,7 @@
     "id": "9c3eeac96015879259bb",
     "th": "ลูกไฟ",
     "file": "src/ui.js",
-    "line": 2718,
+    "line": 2719,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -62858,7 +63078,7 @@
     "id": "d29073120346c297b085",
     "th": "ลูกไฟตักเตือน",
     "file": "src/ui.js",
-    "line": 2720,
+    "line": 2721,
     "kind": "name",
     "speaker": null,
     "context": {
@@ -62874,7 +63094,7 @@
     "id": "47fdc91c4666f4181b33",
     "th": "คะแนน · ธรรม",
     "file": "src/ui.js",
-    "line": 2745,
+    "line": 2746,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -62890,7 +63110,7 @@
     "id": "9f4df7e7ffb7bd172356",
     "th": "รับทราบ · ข้าม",
     "file": "src/ui.js",
-    "line": 2748,
+    "line": 2749,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -62906,7 +63126,7 @@
     "id": "2141203227aa7494eacd",
     "th": "พญายม",
     "file": "src/ui.js",
-    "line": 2777,
+    "line": 2778,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -62915,14 +63135,14 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Lord Yama"
   },
   {
     "id": "0034256a5cca9008aa04",
     "th": "สิ่งที่ควรรู้",
     "file": "src/ui.js",
-    "line": 2804,
+    "line": 2805,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -62937,7 +63157,7 @@
     "id": "4a39acf13c80a68fb1e7",
     "th": "<div class=\"help-source\" hidden><h2>วิธีเล่น</h2>\n    <p style=\"line-height:var(--leading-body);font-size:var(--text-sm)\">\n    ท่านคือยมบาทมือใหม่ที่พ่อส่งมาคุมนรกโซนไทย งานคือ <b>พิพากษาให้ตรงกรรม</b> ไม่ใช่ลงโทษให้แรงที่สุด<br>\n    <span style=\"color:var(--muted-foreground);font-size:var(--text-xs)\">\n    ${esc(t('hud.bookTip'))}</span></p>\n\n    <div class=\"tline\"><b>สามแถบที่ต้องดูตลอด</b><div>\n      ❤️ <b>บารมี</b> = ชีวิตของท่าน หมดแล้วพญายมลงมาเอง ·\n      ⚖️ <b>ระเบียบ</b> = คูณรายได้ทุกคดี แตะ 0 หลังโดนเตือนครบสามครั้ง พญายมลงมาเอง ·\n      ☠️ <b>กรรมท่าน</b> = บาปที่ตกใส่ตัวเอง เต็ม 100 พญายมลงมาเอง<br>\n      <b>กดที่แถบไหนก็ได้บนหัวเรื่อง</b> เพื่อดูว่ามันขึ้นลงเพราะอะไร และหมดแล้วเกิดอะไร</div></div>\n\n    <ol style=\"line-height:var(--leading-body);font-size:var(--text-sm);padding-left:1.2em\">\n      ${getLang()==='en' ? handbookBasics({guard:esc(guardName(g.zone,'en')),tower:esc(t('unlock.towerWhen')),relief:KARMA_RELIEF}) : `\n      <li><b>ทีมของท่าน</b> — <b>นิรา</b> จะอ่านสำนวนให้ท่าน และแค่คอยช่วยอยู่ด้านหลัง (ไม่รับเวรลงทัณฑ์) ·\n          <b>ทัณฑ์</b> คือผู้คุมคนเดียวที่มีตอนเริ่ม · ถ้าคนไม่พอให้จ้างยมทูตเพิ่ม</li>\n      <li><b>เดิน</b> — คลิกที่พื้น หรือกด WASD / ลูกศร ·\n          ลงธารลาวาหรือแม่น้ำวิญญาณไม่ได้</li>\n      <li>อ่านสำนวนจากหมุด 📜 เหนือหัว<b>นิรา</b> และคำแก้ตัวจากหมุด 💬 เหนือหัววิญญาณ (ชี้เมาส์ หรือแตะ)</li>\n      <li value=\"5\"><b>กระจกวิเศษมีจำนวนจำกัด</b> — ใช้แล้วหมดไป ชนะเทวดาทดสอบได้เพิ่ม 1 บาน เลื่อนขั้นแล้วมีเติมให้ (ตั้งแต่ขั้น 5 เติมเต็ม)\n          และเติมเพิ่มได้ที่<b>หอส่องกรรม</b> · ${esc(t('unlock.towerWhen'))} · ด้วยมินิเกมสะท้อนแสง: วางกระจกแล้วหมุนองศาให้แสงไปถึงกระจกวิเศษบนแท่น\n          ค้างไว้จนได้ครั้งละ 1 บาน ต้องรอ 5 วาระก่อนเติมครั้งถัดไป ไม่ใช่เติมได้ไม่จำกัด</li>\n      <li><b>คำตัดสินไม่จบที่คดีนั้น</b> — ส่งไปสถานที่ไม่ตรงกรรม เขาอาจยังไม่สำนึกและกลับไปก่อเรื่องต่อ\n          แล้ว<b>กลับมายืนหน้าแท่นอีกครั้ง</b>พร้อมสำนวนที่หนากว่าเดิม (มีป้าย ↩️ ในคิว)</li>\n      <li>จบเกมแล้วนิราจะวาง<b>แฟ้มชื่อของท่านเอง</b>ไว้ — เปิดอ่านได้จริง\n          ข้างในคือทุกคำตัดสินที่ผิดพลาดและวิญญาณที่กลับมาอีกครั้ง</li>\n      <li><b>สถานีที่มี = สำนวนที่จะได้รับ</b> — โซนนี้รับได้เฉพาะกรรมที่ท่านมีที่ลง\n          มีแต่กระทะทองแดง ก็มีแต่คดีฉ้อโกงกับมัวเมา · สร้างป่าดาบเพิ่ม คดีฆ่า/ทำร้ายกับวจีทุจริตถึงจะเริ่มเข้าคิว\n          · สถานีลงทัณฑ์<b>ปลดล็อกตามเหตุการณ์และจำนวนคดีในโซนแรก</b> แนะนำสร้างศาลาน้ำชา แล้วตามด้วยป่าดาบและประตูสวรรค์เมื่อปลดล็อก\n          สถานีที่ยังล็อกจะแสดงเงาและป้ายบอกเงื่อนไข\n          (แท็บ <b>ก่อสร้าง</b> บอกไว้ทุกหลังว่าสร้างแล้วเปิดแนวไหน)</li>\n      <li><b>เลื่อนขั้นด้วย EXP</b> — พญายมให้ดาว 0–5 ดวงทุกคดี ทุกคำตัดสินได้ EXP ตามคะแนน\n          ทุกศึกที่ชนะก็ได้ EXP สะสมถึงเกณฑ์แล้วเลื่อนขั้น · ห้าดาวยัง<b>ลดกรรมของท่าน</b>ให้ด้วยครั้งละ ${KARMA_RELIEF.star5}</li>\n      <li><b>ตัดสินผิด = พญายมเตือน</b> — คะแนนต่ำกว่า 50 นับเป็นคำตัดสินแดง ความแรงมีผลต่อเวลาและสีของวิญญาณ · บารมีหมดแล้วพญายมลงมาเอง\n          ส่งท่านลงกระทะทองแดง กลับมาด้วยบารมี 1 (ไม่จบเกม) ·\n          เติมบารมีด้วย<b>กล่องยา</b>ที่ซื้อได้จากพ่อค้านรก หรือนอนพักที่ศาลาน้ำชา</li>\n      <li><b>กรรมท่านลดได้</b> — ห้าดาว · มอบ<b>ดอกบัว</b>ให้บุญที่ประตูสวรรค์\n          (ได้เป็นของรางวัลเมื่อปราบเปรตหรือศัตรู หรือซื้อจากพ่อค้านรก) ·\n          หรือสร้าง<b>ศาลาน้ำชา</b>แล้วบูชาดอกบัวที่แท็บก่อสร้าง (${KARMA_RELIEF.lotusCost} เบี้ย ลด ${KARMA_RELIEF.lotusCut})</li>\n      <li>ทุก ๆ ไม่กี่คดีจะมี <b>เปรต</b> ขึ้นมาก่อกวน (กรรมท่านยิ่งสูงยิ่งมาถี่) ปล่อยไว้ระเบียบตกเรื่อย ๆ —\n          <b>ต้องกดเข้าไปสู้ในฉากต่อสู้ทุกครั้ง</b> — ใช้ปุ่ม <b>⚔️</b> ที่แถบล่าง · กด <b>เว้นวรรค</b> · หรือคลิกที่ตัวมัน<br>\n          ไม่มีการฟาดฟรีหรือขว้างลูกไฟบนแผนที่ · อีกทางคือจ้าง<b>${guardName(g.zone)}</b>ให้ไล่ปราบแทน</li>\n      <li><b>เร่งทัณฑ์ด้วยมินิเกม</b> — เปิดห้องสถานีแล้วกดปุ่มมินิเกมของสถานีนั้น ·\n          กระทะ \"เร่งไฟ\" (ต้องมีวิญญาณกำลังรับทัณฑ์ในกระทะ) ชนะแล้วเวลาโทษที่เหลือลด 20% พักปุ่ม 20 วินาที ·\n          โลกันตนรก \"เพิ่มความเย็น\" และลานตรากตรำ \"วัดพละกำลัง\" ชนะแล้วสถานีเร็วขึ้นขั้นละ 12% สูงสุด 5 ขั้น แล้วต้องรอก่อนเล่นซ้ำ</li>\n      <li><b>กดตัวละครหรือวิญญาณบนฉาก</b> แล้วดูรายละเอียดที่แผง <b>ข้อมูล</b> ด้านขวา —\n          <b>คดีที่ปิดแล้วจะเฉลยความจริงทั้งหมด</b>ว่าเราตัดสินถูกหรือพลาดตรงไหน</li>\n      <li>บางคดี<b>ถูกกับผิดปนกัน</b> จนสำนวนด้านเดียวตัดสินไม่ได้ — พวกนี้ต้องใช้พลังก่อน</li>\n      <li><b>ยมทูตแต่ละคนหิวได้</b> — ก่อนมีโรงอาหาร ซื้อเสบียงจากพ่อค้าแล้วให้ผ่านปุ่ม <b>จัดทีม</b>\n          ชนะบอสชายแดนโซน 1 แล้วจึงสร้างโรงอาหารได้ · จ้างคนงานที่นิรา แล้วกำหนด <b>พ่อครัว</b> และ <b>คนเสิร์ฟ</b> ที่โรงอาหาร\n          พ่อครัวใช้เสบียงปั้นข้าวและซื้อเสบียงเพิ่มอัตโนมัติเมื่อใกล้หมด (ต้องมีเบี้ยกรรม) คนเสิร์ฟเดินส่งให้คนที่หิวที่สุดก่อน หรือเลือกส่งเฉพาะคน · หลายคนส่งได้เร็วขึ้น\n          หลังสร้างโรงอาหารแล้ว ปุ่มให้ข้าวใช้คลังพร้อมเสิร์ฟ หรือสั่งเดินไปกินได้จากจัดทีม พร้อมดู HP ความอิ่ม จัดทีมต่อสู้ กำหนดหน้าที่ และสั่งพักศาลาน้ำชา\n          นิราใช้จ้างและจัดการภารกิจ พ่อค้าใช้ซื้อของ · เพลิงไม่ปรุงอาหารแล้ว</li>\n      `}\n      <li><b>${esc(t('guide.foreman.title'))}</b> — ${esc(t('guide.foreman.p1'))} · ${esc(t('guide.foreman.p2'))} · ${esc(t('guide.foreman.p3'))} · ${esc(t('guide.foreman.p4'))}</li>\n      ${sentencingChapters.filter(ch => ch !== sentenceColorGuide).map(ch => `<li>${guideHtml(ch)}</li>`).join('')}${clockUnlocked() ? `<li>${clockGuide}</li>` : ''}\n    </ol>\n    <p style=\"font-size:var(--text-xs);color:var(--muted-foreground)\">เกมบันทึกเองอัตโนมัติทุกไม่กี่วินาที ปิดแล้วเปิดใหม่เล่นต่อได้</p></div>\n    <div class=\"help-reader\"></div>",
     "file": "src/ui.js",
-    "line": 2818,
+    "line": 2819,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -62962,7 +63182,7 @@
     "id": "de5e8b11b00a29a9d9b4",
     "th": "\n      <li><b>ทีมของท่าน</b> — <b>นิรา</b> จะอ่านสำนวนให้ท่าน และแค่คอยช่วยอยู่ด้านหลัง (ไม่รับเวรลงทัณฑ์) ·\n          <b>ทัณฑ์</b> คือผู้คุมคนเดียวที่มีตอนเริ่ม · ถ้าคนไม่พอให้จ้างยมทูตเพิ่ม</li>\n      <li><b>เดิน</b> — คลิกที่พื้น หรือกด WASD / ลูกศร ·\n          ลงธารลาวาหรือแม่น้ำวิญญาณไม่ได้</li>\n      <li>อ่านสำนวนจากหมุด 📜 เหนือหัว<b>นิรา</b> และคำแก้ตัวจากหมุด 💬 เหนือหัววิญญาณ (ชี้เมาส์ หรือแตะ)</li>\n      <li value=\"5\"><b>กระจกวิเศษมีจำนวนจำกัด</b> — ใช้แล้วหมดไป ชนะเทวดาทดสอบได้เพิ่ม 1 บาน เลื่อนขั้นแล้วมีเติมให้ (ตั้งแต่ขั้น 5 เติมเต็ม)\n          และเติมเพิ่มได้ที่<b>หอส่องกรรม</b> · ${esc(t('unlock.towerWhen'))} · ด้วยมินิเกมสะท้อนแสง: วางกระจกแล้วหมุนองศาให้แสงไปถึงกระจกวิเศษบนแท่น\n          ค้างไว้จนได้ครั้งละ 1 บาน ต้องรอ 5 วาระก่อนเติมครั้งถัดไป ไม่ใช่เติมได้ไม่จำกัด</li>\n      <li><b>คำตัดสินไม่จบที่คดีนั้น</b> — ส่งไปสถานที่ไม่ตรงกรรม เขาอาจยังไม่สำนึกและกลับไปก่อเรื่องต่อ\n          แล้ว<b>กลับมายืนหน้าแท่นอีกครั้ง</b>พร้อมสำนวนที่หนากว่าเดิม (มีป้าย ↩️ ในคิว)</li>\n      <li>จบเกมแล้วนิราจะวาง<b>แฟ้มชื่อของท่านเอง</b>ไว้ — เปิดอ่านได้จริง\n          ข้างในคือทุกคำตัดสินที่ผิดพลาดและวิญญาณที่กลับมาอีกครั้ง</li>\n      <li><b>สถานีที่มี = สำนวนที่จะได้รับ</b> — โซนนี้รับได้เฉพาะกรรมที่ท่านมีที่ลง\n          มีแต่กระทะทองแดง ก็มีแต่คดีฉ้อโกงกับมัวเมา · สร้างป่าดาบเพิ่ม คดีฆ่า/ทำร้ายกับวจีทุจริตถึงจะเริ่มเข้าคิว\n          · สถานีลงทัณฑ์<b>ปลดล็อกตามเหตุการณ์และจำนวนคดีในโซนแรก</b> แนะนำสร้างศาลาน้ำชา แล้วตามด้วยป่าดาบและประตูสวรรค์เมื่อปลดล็อก\n          สถานีที่ยังล็อกจะแสดงเงาและป้ายบอกเงื่อนไข\n          (แท็บ <b>ก่อสร้าง</b> บอกไว้ทุกหลังว่าสร้างแล้วเปิดแนวไหน)</li>\n      <li><b>เลื่อนขั้นด้วย EXP</b> — พญายมให้ดาว 0–5 ดวงทุกคดี ทุกคำตัดสินได้ EXP ตามคะแนน\n          ทุกศึกที่ชนะก็ได้ EXP สะสมถึงเกณฑ์แล้วเลื่อนขั้น · ห้าดาวยัง<b>ลดกรรมของท่าน</b>ให้ด้วยครั้งละ ${KARMA_RELIEF.star5}</li>\n      <li><b>ตัดสินผิด = พญายมเตือน</b> — คะแนนต่ำกว่า 50 นับเป็นคำตัดสินแดง ความแรงมีผลต่อเวลาและสีของวิญญาณ · บารมีหมดแล้วพญายมลงมาเอง\n          ส่งท่านลงกระทะทองแดง กลับมาด้วยบารมี 1 (ไม่จบเกม) ·\n          เติมบารมีด้วย<b>กล่องยา</b>ที่ซื้อได้จากพ่อค้านรก หรือนอนพักที่ศาลาน้ำชา</li>\n      <li><b>กรรมท่านลดได้</b> — ห้าดาว · มอบ<b>ดอกบัว</b>ให้บุญที่ประตูสวรรค์\n          (ได้เป็นของรางวัลเมื่อปราบเปรตหรือศัตรู หรือซื้อจากพ่อค้านรก) ·\n          หรือสร้าง<b>ศาลาน้ำชา</b>แล้วบูชาดอกบัวที่แท็บก่อสร้าง (${KARMA_RELIEF.lotusCost} เบี้ย ลด ${KARMA_RELIEF.lotusCut})</li>\n      <li>ทุก ๆ ไม่กี่คดีจะมี <b>เปรต</b> ขึ้นมาก่อกวน (กรรมท่านยิ่งสูงยิ่งมาถี่) ปล่อยไว้ระเบียบตกเรื่อย ๆ —\n          <b>ต้องกดเข้าไปสู้ในฉากต่อสู้ทุกครั้ง</b> — ใช้ปุ่ม <b>⚔️</b> ที่แถบล่าง · กด <b>เว้นวรรค</b> · หรือคลิกที่ตัวมัน<br>\n          ไม่มีการฟาดฟรีหรือขว้างลูกไฟบนแผนที่ · อีกทางคือจ้าง<b>${guardName(g.zone)}</b>ให้ไล่ปราบแทน</li>\n      <li><b>เร่งทัณฑ์ด้วยมินิเกม</b> — เปิดห้องสถานีแล้วกดปุ่มมินิเกมของสถานีนั้น ·\n          กระทะ \"เร่งไฟ\" (ต้องมีวิญญาณกำลังรับทัณฑ์ในกระทะ) ชนะแล้วเวลาโทษที่เหลือลด 20% พักปุ่ม 20 วินาที ·\n          โลกันตนรก \"เพิ่มความเย็น\" และลานตรากตรำ \"วัดพละกำลัง\" ชนะแล้วสถานีเร็วขึ้นขั้นละ 12% สูงสุด 5 ขั้น แล้วต้องรอก่อนเล่นซ้ำ</li>\n      <li><b>กดตัวละครหรือวิญญาณบนฉาก</b> แล้วดูรายละเอียดที่แผง <b>ข้อมูล</b> ด้านขวา —\n          <b>คดีที่ปิดแล้วจะเฉลยความจริงทั้งหมด</b>ว่าเราตัดสินถูกหรือพลาดตรงไหน</li>\n      <li>บางคดี<b>ถูกกับผิดปนกัน</b> จนสำนวนด้านเดียวตัดสินไม่ได้ — พวกนี้ต้องใช้พลังก่อน</li>\n      <li><b>ยมทูตแต่ละคนหิวได้</b> — ก่อนมีโรงอาหาร ซื้อเสบียงจากพ่อค้าแล้วให้ผ่านปุ่ม <b>จัดทีม</b>\n          ชนะบอสชายแดนโซน 1 แล้วจึงสร้างโรงอาหารได้ · จ้างคนงานที่นิรา แล้วกำหนด <b>พ่อครัว</b> และ <b>คนเสิร์ฟ</b> ที่โรงอาหาร\n          พ่อครัวใช้เสบียงปั้นข้าวและซื้อเสบียงเพิ่มอัตโนมัติเมื่อใกล้หมด (ต้องมีเบี้ยกรรม) คนเสิร์ฟเดินส่งให้คนที่หิวที่สุดก่อน หรือเลือกส่งเฉพาะคน · หลายคนส่งได้เร็วขึ้น\n          หลังสร้างโรงอาหารแล้ว ปุ่มให้ข้าวใช้คลังพร้อมเสิร์ฟ หรือสั่งเดินไปกินได้จากจัดทีม พร้อมดู HP ความอิ่ม จัดทีมต่อสู้ กำหนดหน้าที่ และสั่งพักศาลาน้ำชา\n          นิราใช้จ้างและจัดการภารกิจ พ่อค้าใช้ซื้อของ · เพลิงไม่ปรุงอาหารแล้ว</li>\n      ",
     "file": "src/ui.js",
-    "line": 2831,
+    "line": 2832,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -62983,7 +63203,7 @@
     "id": "0f78f31c805327c669be",
     "th": "<h2>วิธีเล่น</h2>${source.querySelector('h2 + p').outerHTML}\n        ${source.querySelector('.tline').outerHTML}${source.querySelector('ol + p').outerHTML}",
     "file": "src/ui.js",
-    "line": 2888,
+    "line": 2889,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63003,7 +63223,7 @@
     "id": "4c60ff5e8be602e3b326",
     "th": "วิธีเล่น",
     "file": "src/ui.js",
-    "line": 2892,
+    "line": 2893,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63019,7 +63239,7 @@
     "id": "732343d72c78ae3670cf",
     "th": "หนังสือคู่มือ",
     "file": "src/ui.js",
-    "line": 2893,
+    "line": 2894,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63035,7 +63255,7 @@
     "id": "c3d5f7bd546a9b59a001",
     "th": "วิธีเล่น",
     "file": "src/ui.js",
-    "line": 2893,
+    "line": 2894,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63051,7 +63271,7 @@
     "id": "f36b22ea290ffb7d910c",
     "th": "ภารกิจ",
     "file": "src/ui.js",
-    "line": 2893,
+    "line": 2894,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63067,7 +63287,7 @@
     "id": "338275050809d69fd243",
     "th": "ลำดับถัดไป / Next",
     "file": "src/ui.js",
-    "line": 3064,
+    "line": 3065,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63083,7 +63303,7 @@
     "id": "8f3ef45984e509163372",
     "th": "รอบ ",
     "file": "src/ui.js",
-    "line": 3064,
+    "line": 3065,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63098,7 +63318,7 @@
     "id": "e5183ce77757b7d46e38",
     "th": "ลำดับถัดไป",
     "file": "src/ui.js",
-    "line": 3064,
+    "line": 3065,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63114,7 +63334,7 @@
     "id": "e6c3066afd4f9e394af3",
     "th": "ผู้ที่กำลังลงมือ",
     "file": "src/ui.js",
-    "line": 3064,
+    "line": 3065,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63130,7 +63350,7 @@
     "id": "201ee6e0816044e36348",
     "th": "ท่าไม้ตาย",
     "file": "src/ui.js",
-    "line": 3078,
+    "line": 3079,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63145,7 +63365,7 @@
     "id": "914a6e72ca2e5a412591",
     "th": "<div class=\"arena${hp ? ' combat-arena battle9-arena' : ''}${hp?.sceneBiome === 'water-cave' ? ' water-cave' : ''}${g.isFinalBattle(hp) || squad.length > 3 ? ' final-team' : ''}\"${hp ? '' : ` style=\"background-image:url('${esc(bg)}')\"`}>\n    <span class=\"corner-tick tl\"></span><span class=\"corner-tick tr\"></span>\n    <span class=\"corner-tick bl\"></span><span class=\"corner-tick br\"></span>\n    ${closable ? '<button class=\"x\" data-close title=\"ปิดห้องสอบสวน\">✕</button>' : ''}\n    ${hp?.kind === 'practice' && !hp.over ? `<button class=\"practice-exit\" data-practice-exit aria-label=\"${esc(t('practice.leave'))}\" title=\"${esc(t('practice.leave'))}\">✕</button>` : ''}\n    <button class=\"icon-settings-mini\" data-arena-settings title=\"ตั้งค่า\"\n      style=\"right:${closable ? '50px' : '8px'}\"><img src=\"img/ui/icon-setting2.webp?v=dr1b1-icons\" alt=\"\"></button>\n    <div class=\"ttl\">${esc(tx(title))}</div>\n    ${hp ? `<div class=\"cam-world\"${roadPosition ? ' data-road-battle' : ''} style=\"background-image:url('${esc(bg)}')${arenaCrop}\">` : ''}\n    ${helper && !squad.length ? `<div class=\"fig helper${act && act.lunge === 'you' && helper.lunge !== false ? ' lunge' : ''}\">\n      <img src=\"${revisedImageUrl(crewArt(helper))}\" class=\"${teamFaceClass(crewArt(helper))}\" alt=\"\"\n           onerror=\"this.onerror=null;this.src='${crewArt(helper, '-profile') || crewArt(helper)}'\">\n      <span class=\"plate\"><b>${esc(txName(helper.name))}</b><span class=\"sub\">${tx('เข้ามาช่วย')}</span></span>\n    </div>` : ''}\n    ${squad.length ? `<div class=\"battle-squad${squad.some(c => c.k === 'guard') ? ' trio' : ''}\">${squad.map(c => { const memberCls = ((c.k === 'guard' ? ' guard' : '') + ((hp?.fallen || []).includes(c.id) ? ' is-fallen' : '') + summonMemberClass(c)).trim(); return `<span${memberCls ? ` class=\"${memberCls}\"` : ''} role=\"button\" tabindex=\"0\" data-crew-pick=\"${esc(crewBattleKey(c))}\" aria-label=\"${tx('เลือก / Select')} ${esc(txName(c.name))}\" style=\"${!hurtLate && (hp?.dmg?.enemyHits?.some(h => h.id === c.id) || hp?.dmg?.targetActorId === c.id) ? 'filter:brightness(1.5);outline:3px solid #ff8050' : ''}\">\n      <img src=\"${revisedImageUrl(crewArt(c))}\" class=\"${teamFaceClass(crewArt(c))}\" alt=\"${esc(txName(c.name))}\"><b>${esc(txName(c.name))}</b>${shieldAt(c.id)}${battleStatusHtml(c, {defending:hp?.defending?.[c.id],sealed:hp?.sealed?.[c.id]?.by,taunt:hp?.taunt?.id===c.id})}${!hurtLate && (hp?.dmg?.enemyHits?.some(h => h.id === c.id) || hp?.dmg?.targetActorId === c.id) ? `<span style=\"color:#ff8050\">▼ −${hp.dmg.crew} HP${hp.dmg.enemyHits?.find(h => h.id === c.id)?.reduced ? ' 🛡️' : ''}</span>` : ''}${\n        c.k === 'summon' ? summonActsHtml(c) : c.k === 'guard' ? crewCooldown(c, g.guardCooldown(), specialCooldown(c)) : crewCooldown({ ...c, k:crewBattleKey(c) }, g.crewCooldown(c), specialCooldown(c))\n      }</span>`; }).join('')}</div>` : ''}\n    <div ${hp ? 'data-crew-pick=\"you\" role=\"button\" tabindex=\"0\"' : ''} class=\"fig you${cls('you')}${figYouAtkClass({ usingAtk, sword:isYamaSwordAttack(fx), showRage, standing:youImg === heroFace() }) ? ' atk' : ''}${raging ? ' raging' : ''}\">\n      ${fxAt('you')}${dmgAt('you', hp && hp.dmg && !hurtLate ? hp.dmg.you : 0)}${shieldAt('you')}${hp ? battleStatusHtml({hp:hp.youHp}, {defending:hp.defending?.you,rage:hp.rageTurns}) : ''}\n      <img src=\"${youImg}\" class=\"${teamFaceClass(youImg)}\" alt=\"\" onerror=\"this.onerror=null;this.src='${showRage ? (ragePoseSrc(battleHeroStyle()) || heroAtk()) : (artUrl('hero-yama-profile') || artUrl('hero-yama'))}'\">\n      <span class=\"plate\"><b>${esc(txName(HERO_NAME))}</b><span class=\"sub\">${esc(tx(HERO_TITLE))} · ${getLang()==='en'?'':'ประจำ'}${esc(tx(g.zoneDef().name))}</span>\n        ${bar(hp ? hp.youHp : 0, hp ? hp.youMax : 1, '', 'บารมี')}</span>\n    </div>\n    ${hp?.foes?.length > 1 ? `<div class=\"foe-group\">${hp.foes.map(f => {\n      const src = storyFoeArt(f.sp);\n      const hits = hp.dmg?.confuseSelf > 0 ? hp.dmg?.confuseHits : hp.dmg?.foeHits;\n      const damage = hits?.filter(h => h.id === f.id).reduce((sum,h) => sum+h.damage,0);\n      const hit = act?.struck === 'foe' && (hits ? damage > 0 :\n        (hp.dmg?.confuseSelf > 0 ? hp.dmg?.counterFoeId === f.id : hp.dmg?.foeId === f.id));\n      const counterHit = hp.dmg?.counterFoeId === f.id && act?.lunge === 'foe' && !foeHoldsGround(hp, f, src);   // FA2b: a howl is not a rush\n      return `<button type=\"button\" class=\"fig foe${f.hypno ? ' signal-controlled' : ''}${f.boss ? ' boss-foe' : ''}${f.summoned ? ' summoned' : ''}${f.hp <= 0 ? ' down' : ''}${f.hp <= 0 && foeHasDrawnKo(src, hp.zone || g.zone, foeIsControlled(f)) ? ' foe-ko-atlas' : ''}${selectedId === f.id ? ' selected is-target' : ''}${hit ? ' struck' : ''}${counterHit ? ' lunge' : ''}\"\n        data-foe-id=\"${esc(f.id)}\" data-standing-src=\"${esc(src)}\"${foeIsControlled(f) ? ' data-controlled=\"1\"' : ''} ${f.hp <= 0 ? 'disabled' : ''} aria-current=\"${selectedId === f.id}\" aria-label=\"${esc(f.who)} ${Math.round(f.hp)}/${f.maxHp}\">\n        ${hit ? fxAt('foe') + dmgAt('foe', damage ?? hp.dmg?.confuseSelf ?? hp.dmg?.foe ?? 0) : ''}\n        ${selectedId === f.id && f.hp > 0 ? `<span class=\"target-arrow\">▼ ${t('event.prisonBreak.target')}</span>` : ''}\n        <img src=\"${esc(revisedImageUrl(src))}\" class=\"${foeFaceClass(src)}\" alt=\"\" onerror=\"this.onerror=null;this.src='${f.boss ? bossFallback : DEDICATED_SPIRIT_ART.spirit7}'\">\n        ${battleStatusHtml(f)}<span class=\"plate\"><b>${esc(txName(f.who))}</b><span class=\"sub\">${f.hp <= 0 ? t('event.prisonBreak.down') : esc(tx(f.sub || ''))}</span>\n          ${bar(f.hp, f.maxHp, 'foe', 'กำลังใจ')}</span>\n      </button>`;\n    }).join('')}</div>` : `<div ${hp ? `data-foe-id=\"${esc(hp.foes?.[0]?.id)}\" data-standing-src=\"${esc(foeBase)}\"${foeIsControlled(hp.foes?.[0]) ? ' data-controlled=\"1\"' : ''} role=\"button\" tabindex=\"0\" aria-current=\"${!!selectedId}\"` : ''} class=\"fig foe${hp?.foes?.[0]?.hypno ? ' signal-controlled' : ''}${hp?.foes?.[0]?.boss ? ' boss-foe' : ''}${hp?.foes?.[0]?.hp <= 0 ? ' down' : ''}${hp?.foes?.[0]?.hp <= 0 && foeHasDrawnKo(foeBase, hp.zone || g.zone, !!hp.foes[0].hypno) ? ' foe-ko-atlas' : ''}${act?.lunge === 'foe' && foeHoldsGround(hp, hp.foes?.[0], foeBase) ? cls('foe').replace(' lunge', '') : cls('foe')}${selectedId ? ' selected is-target' : ''}\">\n      ${selectedId ? `<span class=\"target-arrow\">▼ ${esc(t('event.prisonBreak.target'))}</span>` : ''}\n      ${fxAt('foe')}${dmgAt('foe', hp && hp.dmg ? hp.dmg.foe : 0)}\n      <img src=\"${esc(revisedImageUrl(foeSrc))}\" class=\"${foeFaceClass(foeSrc)}\" alt=\"\" onerror=\"this.onerror=null;this.src='${hp?.foes?.[0]?.boss ? bossFallback : DEDICATED_SPIRIT_ART.spirit7}'\">\n      ${hp ? battleStatusHtml(hp.foes?.[0]) : ''}<span class=\"plate\"><b>${esc(txName(foe.name))}</b><span class=\"sub\">${esc(tx(foe.sub || ''))}</span>\n        ${bar(hp ? hp.foes?.[0]?.hp : 0, hp ? hp.foes?.[0]?.maxHp : 1, 'foe', 'กำลังใจ')}</span>\n    </div>`}\n    ${hp ? '</div>' : ''}\n    ${controls}\n  </div>",
     "file": "src/ui.js",
-    "line": 3157,
+    "line": 3158,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63191,7 +63411,7 @@
     "id": "0f197a4095272d76b976",
     "th": "<button class=\"x\" data-close title=\"ปิดห้องสอบสวน\">✕</button>",
     "file": "src/ui.js",
-    "line": 3160,
+    "line": 3161,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63206,7 +63426,7 @@
     "id": "044617f41d0c5cd146d9",
     "th": "เข้ามาช่วย",
     "file": "src/ui.js",
-    "line": 3169,
+    "line": 3170,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63222,7 +63442,7 @@
     "id": "c1b679bed6a8c1281f2c",
     "th": "เลือก / Select",
     "file": "src/ui.js",
-    "line": 3171,
+    "line": 3172,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63238,7 +63458,7 @@
     "id": "5ad6f96cfbc5f6590f4a",
     "th": "ประจำ",
     "file": "src/ui.js",
-    "line": 3178,
+    "line": 3179,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63254,7 +63474,7 @@
     "id": "1cbd672bff35396ee7fa",
     "th": "บารมี",
     "file": "src/ui.js",
-    "line": 3179,
+    "line": 3180,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63270,7 +63490,7 @@
     "id": "34dd2529e8b68ff05604",
     "th": "กำลังใจ",
     "file": "src/ui.js",
-    "line": 3194,
+    "line": 3195,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63286,7 +63506,7 @@
     "id": "52411ec0d7b9126f5e26",
     "th": "กำลังใจ",
     "file": "src/ui.js",
-    "line": 3201,
+    "line": 3202,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63302,7 +63522,7 @@
     "id": "e1d47e295751766f42c6",
     "th": "ข้าม",
     "file": "src/ui.js",
-    "line": 3305,
+    "line": 3306,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63318,7 +63538,7 @@
     "id": "e63a8f9d3d0307913812",
     "th": "ศัตรู",
     "file": "src/ui.js",
-    "line": 3378,
+    "line": 3379,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63334,7 +63554,7 @@
     "id": "b9ca93a1f1097c515172",
     "th": "ยมบาทน้อย",
     "file": "src/ui.js",
-    "line": 3378,
+    "line": 3379,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63350,7 +63570,7 @@
     "id": "adf15c46c5f38feb57ba",
     "th": "ภาพคั่นท่าพิเศษ — แตะเพื่อข้าม",
     "file": "src/ui.js",
-    "line": 3395,
+    "line": 3396,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63366,7 +63586,7 @@
     "id": "2e9009157a5684e6acb5",
     "th": "ใช้ไม่ได้ในคดีนี้",
     "file": "src/ui.js",
-    "line": 3420,
+    "line": 3421,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -63382,7 +63602,7 @@
     "id": "b3ee73b6a17dfcf93c26",
     "th": "เตรียมกระทะทองแดงก่อนสอบสวน",
     "file": "src/ui.js",
-    "line": 3431,
+    "line": 3432,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63398,7 +63618,7 @@
     "id": "9e6c6a017046550e71c1",
     "th": "เดินขึ้นไปที่จุดสร้างกระทะทองแดงด้านบน แล้วกดสร้าง เพื่อให้มีสถานที่ลงทัณฑ์รองรับคำตัดสินแรก",
     "file": "src/ui.js",
-    "line": 3431,
+    "line": 3432,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63414,7 +63634,7 @@
     "id": "984d754d76e17f5d7eb0",
     "th": " · ช่างกำลังก่อสร้าง รอจนเสร็จก่อนพิจารณาคดี",
     "file": "src/ui.js",
-    "line": 3431,
+    "line": 3432,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63430,7 +63650,7 @@
     "id": "e64426124e859d71560e",
     "th": "เดินไปจุดสร้างกระทะทองแดง",
     "file": "src/ui.js",
-    "line": 3431,
+    "line": 3432,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63446,7 +63666,7 @@
     "id": "61153d0fb3f2aecfa6f3",
     "th": "กลับแผนที่",
     "file": "src/ui.js",
-    "line": 3431,
+    "line": 3432,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63462,7 +63682,7 @@
     "id": "d372705c5e33501a489a",
     "th": "สีของวิญญาณ",
     "file": "src/ui.js",
-    "line": 3447,
+    "line": 3448,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63478,7 +63698,7 @@
     "id": "cd3f7236a1449804ad6e",
     "th": "หน้า {page} จาก {total}",
     "file": "src/ui.js",
-    "line": 3449,
+    "line": 3450,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63497,7 +63717,7 @@
     "id": "96d6cd97e899e6da2973",
     "th": "❤️ บารมี",
     "file": "src/ui.js",
-    "line": 3509,
+    "line": 3510,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63513,7 +63733,7 @@
     "id": "d64e6ef0318277820c09",
     "th": "⚖️ ระเบียบ",
     "file": "src/ui.js",
-    "line": 3511,
+    "line": 3512,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63529,7 +63749,7 @@
     "id": "0fe98b723326b76ce86f",
     "th": "☠️ กรรม",
     "file": "src/ui.js",
-    "line": 3512,
+    "line": 3513,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63545,7 +63765,7 @@
     "id": "281596c630dea716e516",
     "th": "ต้องมีที่ว่างในตะราง",
     "file": "src/ui.js",
-    "line": 3520,
+    "line": 3521,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63561,7 +63781,7 @@
     "id": "a3cfa155d004a30a8a59",
     "th": "สร้างตะรางรอวาระก่อน",
     "file": "src/ui.js",
-    "line": 3520,
+    "line": 3521,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63577,7 +63797,7 @@
     "id": "3c364eba73a36dfcfcc3",
     "th": "หมดแล้ว — เลื่อนขั้นแล้วได้เติมให้ หรือเติมที่หอส่องกรรม ({event})",
     "file": "src/ui.js",
-    "line": 3534,
+    "line": 3535,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63595,7 +63815,7 @@
     "id": "8821227671cc93d1b168",
     "th": "หมดแล้ว",
     "file": "src/ui.js",
-    "line": 3535,
+    "line": 3536,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63611,7 +63831,7 @@
     "id": "50477b8721dceb53e1ef",
     "th": "ล็อก · {hint}ก่อน",
     "file": "src/ui.js",
-    "line": 3537,
+    "line": 3538,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63629,7 +63849,7 @@
     "id": "179234868e6544cf3ef6",
     "th": "ล็อก · ต้องเป็น{level}ก่อน",
     "file": "src/ui.js",
-    "line": 3537,
+    "line": 3538,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63647,7 +63867,7 @@
     "id": "0d67ba4c9cb6d48be622",
     "th": "พร้อมใช้ — ไม่ต้องใช้ item",
     "file": "src/ui.js",
-    "line": 3538,
+    "line": 3539,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63663,7 +63883,7 @@
     "id": "3eff76192f877810680a",
     "th": "รออีก {time}",
     "file": "src/ui.js",
-    "line": 3538,
+    "line": 3539,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63681,7 +63901,7 @@
     "id": "73dcf98e3cf81f7a0cc6",
     "th": "{mp}ไม่พอ · ใช้ {cost}",
     "file": "src/ui.js",
-    "line": 3539,
+    "line": 3540,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63700,7 +63920,7 @@
     "id": "be858c690308d531ae34",
     "th": "รออีก {cases} คดี",
     "file": "src/ui.js",
-    "line": 3541,
+    "line": 3542,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63718,7 +63938,7 @@
     "id": "c912f394d8cdb0eb688d",
     "th": "ไม่ใช้ลงทัณฑ์",
     "file": "src/ui.js",
-    "line": 3552,
+    "line": 3553,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63734,7 +63954,7 @@
     "id": "d27b10fa462dd6bb7dc3",
     "th": "ยังรับหมายนี้ไม่ได้",
     "file": "src/ui.js",
-    "line": 3564,
+    "line": 3565,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63750,7 +63970,7 @@
     "id": "c82337d0f77e014bf86e",
     "th": "ว่าง",
     "file": "src/ui.js",
-    "line": 3568,
+    "line": 3569,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63766,7 +63986,7 @@
     "id": "b381c18f108d98b46595",
     "th": "ไม่มีใครว่าง",
     "file": "src/ui.js",
-    "line": 3573,
+    "line": 3574,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63782,7 +64002,7 @@
     "id": "223d5bb79f47699fc8e3",
     "th": "ระดับ {level} {name}",
     "file": "src/ui.js",
-    "line": 3583,
+    "line": 3584,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63801,7 +64021,7 @@
     "id": "195f606c0d5f1db91feb",
     "th": "อัตโนมัติ",
     "file": "src/ui.js",
-    "line": 3589,
+    "line": 3590,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63817,7 +64037,7 @@
     "id": "f61b4054665e2dc0e6c2",
     "th": "พลัง / Power",
     "file": "src/ui.js",
-    "line": 3596,
+    "line": 3597,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63833,7 +64053,7 @@
     "id": "7f5e0acd4fae65b6abb4",
     "th": "ที่ไหน / Where",
     "file": "src/ui.js",
-    "line": 3597,
+    "line": 3598,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63848,7 +64068,7 @@
     "id": "0176700ceb745ae036f8",
     "th": "ใครคุม / Keeper",
     "file": "src/ui.js",
-    "line": 3598,
+    "line": 3599,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63863,7 +64083,7 @@
     "id": "34dfcfe8019e61929891",
     "th": "ระดับทัณฑ์ / Intensity",
     "file": "src/ui.js",
-    "line": 3599,
+    "line": 3600,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63878,7 +64098,7 @@
     "id": "53f797d1f1c14a7eb769",
     "th": "คำสั่งออกหมาย",
     "file": "src/ui.js",
-    "line": 3609,
+    "line": 3610,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63894,7 +64114,7 @@
     "id": "48b6990fed681e9b3c0e",
     "th": "ข้ออ้างของเขา — เลือกข้อที่ขัดกับสำนวน",
     "file": "src/ui.js",
-    "line": 3620,
+    "line": 3621,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63910,7 +64130,7 @@
     "id": "be97c6b2592dfd7a3b07",
     "th": "\n    <div class=\"hud trial-hud trial-comment8${Date.now() < fearUntil ? ' is-fear-zoom' : ''}\" style=\"background-image:url('${artUrl('BG-Turn-Base', 'webp')}')\">\n      <div class=\"cam-world\" style=\"background-image:url('${artUrl('BG-Turn-Base', 'webp')}')\"><div class=\"hud-stage cam-stage-box\">\n        <div class=\"fig you\" data-cam=\"you\"><img src=\"${heroFace()}\" alt=\"\"\n               onerror=\"this.onerror=null;this.src='${artUrl('hero-yama')}'\">\n          <span class=\"nm\">${esc(txName(HERO_NAME))}</span></div>\n        <div class=\"fig foe${foePose ? ' has-soul-pose' : ''}${Date.now() < fearUntil ? reaction==='relief'?' is-relieved':' is-frightened' : ''}\" data-cam=\"suspect\"><img src=\"${esc(revisedImageUrl(foeSrc))}\" class=\"${trialSoulFaceClass(foeSrc)}\" alt=\"\"\n               onerror=\"this.onerror=null;this.src='${DEDICATED_SPIRIT_ART.spirit7}'\">\n          ${spiritNameHtml(g.spiritTrait?.(s), txName(s.name || s.who))}\n          <div class=\"soul-relief\" aria-hidden=\"true\"><i class=\"relief-tear left\"></i><i class=\"relief-tear right\"></i></div>\n          <div class=\"soul-fear\" aria-hidden=\"true\"><i class=\"fear-gloom\"></i><i class=\"fear-burst\"></i><i class=\"fear-sweat s1\"></i><i class=\"fear-sweat s2\"></i><i class=\"fear-sweat s3\"></i><i class=\"fear-tremble l\"></i><i class=\"fear-tremble r\"></i></div></div>\n      </div></div>\n      <div class=\"hud-scrim\"></div>\n      <span class=\"corner-tick tl\"></span><span class=\"corner-tick tr\"></span>\n      <span class=\"corner-tick bl\"></span><span class=\"corner-tick br\"></span>\n      <div class=\"top-left-icons\">\n        <button class=\"trial-pause\" data-trial-pause aria-label=\"${esc(t('trial.pause'))}\"><img src=\"img/ui/icon-pause.webp?v=dr1b1-icons\" alt=\"\"></button>\n        <button class=\"icon-settings-mini\" data-arena-settings title=\"${esc(t('trial.settings'))}\"><img src=\"img/ui/icon-setting2.webp?v=dr1b1-icons\" alt=\"\"></button>\n      </div>\n      <button class=\"trial-close\" data-close aria-label=\"${esc(t('trial.close'))}\">${CLOSE_IMG}</button>\n\n      <div class=\"hud-body\">\n        <div class=\"hud-stage\">\n          <span class=\"trial-case-no\">${esc(t('trial.caseNo'))} : ${String(s.id).padStart(3, '0')}</span>\n          ${trialWheel}\n        </div>\n\n        <div class=\"hud-right\">\n          <div class=\"trial-top-actions\" aria-label=\"${esc(tx('คำสั่งคดี'))}\">${topActions}</div>\n          <div class=\"hud-card hud-rec\">\n            <h4>${esc(t('trial.readAloud'))}</h4>\n            ${s.face ? `<div class=\"deed allegation\">${esc(tx(s.face))}</div>` : ''}\n            ${s.faceNote ? `<div class=\"deed face-note\">${esc(tx(s.faceNote))}</div>` : ''}\n            ${claimed.map(m => publicMeritLine(m, 'deed merit')).join('')}\n            ${known.map(d => `<div class=\"deed allegation\">${deedLine(d)}</div>`).join('')}\n            ${!s.face && !claimed.length && !known.length ? `<div class=\"deed\">${esc(tx('สำนวนว่างเปล่า'))}</div>` : ''}\n            ${s.back ? `<div class=\"deed\" style=\"color:var(--destructive)\">${esc(txf('↩️ ลงทัณฑ์ {terms} วาระแล้วยังไม่สำนึก · ถูกส่งกลับเข้าคิวก่อนเกิดใหม่',{terms:s.back.gave}))}</div>` : ''}\n          </div>\n\n          <div class=\"hud-card hud-opt\">${opt}</div>\n\n          <div class=\"hud-card\">\n            <h4>${esc(t('trial.saveRecord'))}</h4>\n            <div class=\"hud-log\">${soulTestimonyLog(s,formatAdmission).slice(-6).map(x =>\n              `<div class=\"${x.kind === 'truth' || x.kind === 'confess' ? 'hi' : ''}\">${esc(tx(x.text))}</div>`).join('')\n              || `<div>${esc(tx('ยังไม่มีอะไร — เขายืนก้มหน้าอยู่เฉย ๆ'))}</div>`}</div>\n          </div>\n        </div>\n      </div>\n\n      <div class=\"hud-bottom\">\n        ${s.storyHearing ? niraAdviceOrbHtml(s) : kanOrbHtml(g, s, artUrl('crew-kan-profile'), kanClueResult, getLang())}${kinAssistHtml(s)}\n        <div class=\"port you\">\n          <img src=\"${artUrl('hero-yama-profile') || artUrl('hero-yama')}\" alt=\"\"\n               onerror=\"this.onerror=null;this.src='${artUrl('hero-yama')}'\">\n          <span class=\"who2\"><b>${esc(txName(HERO_NAME))}</b><small>${esc(t('trial.hp'))} ${Math.round(g.hp)}/${g.hpMax}</small><small>${esc(t('battle.mp'))} ${Math.round(g.mp)}/${g.mpMax}</small><span class=\"trial-mpbar\"><i style=\"width:${Math.max(0,Math.min(100,100*g.mp/g.mpMax))}%\"></i></span><span class=\"trial-hpbar\"><i style=\"width:${Math.max(0,Math.min(100,100*g.hp/g.hpMax))}%\"></i></span></span>\n        </div>\n        <!-- การ์ดรูป+ชื่อวิญญาณ (.port.foe) เอาออก 18 ก.ย. 2569 (ข้อ A ของคุณเป้) — บนจอแคบมันทับ\n             .hud-log ด้านบน และข้อมูลตัวตนซ้ำกับ .fig.foe ที่อยู่บนเวทีอยู่แล้ว (รูป+ชื่อเดียวกัน)\n             เอาออกทุกจอ ไม่ใช่แค่จอแคบ — ดูสะอาดกว่าและไม่เสียข้อมูลอะไรไป การ์ดยมบาทน้อยฝั่งซ้ายคงไว้ -->\n      </div>\n    </div>\n    ${!g.taught.includes('trial-calculation') ? `<div class=\"trial-first-lesson\" role=\"dialog\" aria-modal=\"true\" aria-label=\"${esc(tx('วิธีออกหมายครั้งแรก'))}\">${guideHtml(firstTrialLesson)}<button class=\"gold\" data-lesson-done>${esc(tx('เข้าใจแล้ว เริ่มสอบสวน'))}</button></div>`\n        : !g.taught.includes('interrogation-traits') ? traitLessonHtml(traitLessonPage) : ''}",
     "file": "src/ui.js",
-    "line": 3630,
+    "line": 3631,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63968,7 +64188,7 @@
     "id": "f3a751230f5cdcc1df32",
     "th": "คำสั่งคดี",
     "file": "src/ui.js",
-    "line": 3658,
+    "line": 3659,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63984,7 +64204,7 @@
     "id": "56312300eaa1a754e3d5",
     "th": "สำนวนว่างเปล่า",
     "file": "src/ui.js",
-    "line": 3665,
+    "line": 3666,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64000,7 +64220,7 @@
     "id": "46b9db745209f42e29e9",
     "th": "↩️ ลงทัณฑ์ {terms} วาระแล้วยังไม่สำนึก · ถูกส่งกลับเข้าคิวก่อนเกิดใหม่",
     "file": "src/ui.js",
-    "line": 3666,
+    "line": 3667,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64018,7 +64238,7 @@
     "id": "1a82d098c2cd7dd9be83",
     "th": "ยังไม่มีอะไร — เขายืนก้มหน้าอยู่เฉย ๆ",
     "file": "src/ui.js",
-    "line": 3675,
+    "line": 3676,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64034,7 +64254,7 @@
     "id": "d04b768d785f374c2613",
     "th": "วิธีออกหมายครั้งแรก",
     "file": "src/ui.js",
-    "line": 3692,
+    "line": 3693,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64050,7 +64270,7 @@
     "id": "6b8e92038755acfb02f4",
     "th": "เข้าใจแล้ว เริ่มสอบสวน",
     "file": "src/ui.js",
-    "line": 3692,
+    "line": 3693,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64066,7 +64286,7 @@
     "id": "00bc4d287a57a26c180c",
     "th": "ตวาดข่มขู่ — พร้อมใช้ — ไม่ต้องใช้ item",
     "file": "src/ui.js",
-    "line": 3885,
+    "line": 3886,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64081,7 +64301,7 @@
     "id": "fcd5f2170e0c0f5ae18c",
     "th": "ตวาดข่มขู่ — รออีก {time}",
     "file": "src/ui.js",
-    "line": 3885,
+    "line": 3886,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64098,7 +64318,7 @@
     "id": "2e8137dd16474a865e8f",
     "th": "วงศ์เดียวกัน คนละยุค เวลาในนรกไม่เรียงตามปี",
     "file": "src/ui.js",
-    "line": 3984,
+    "line": 3985,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64114,7 +64334,7 @@
     "id": "0523fcc11a77eb5e4056",
     "th": "ยมทูตแต่ละโซนเป็นคนละคน พ่อค้าควันทองเป็นคนเดียวกันทุกโซน",
     "file": "src/ui.js",
-    "line": 3984,
+    "line": 3985,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64130,7 +64350,7 @@
     "id": "0a278a2aa834431f4dac",
     "th": "ประวัติตัวละคร",
     "file": "src/ui.js",
-    "line": 3985,
+    "line": 3986,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64146,7 +64366,7 @@
     "id": "f340305df2615697bfa5",
     "th": "ภารกิจของ",
     "file": "src/ui.js",
-    "line": 3991,
+    "line": 3992,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64162,7 +64382,7 @@
     "id": "3da2ec5f85201ec192f0",
     "th": "คุยเพื่อรับเรื่อง",
     "file": "src/ui.js",
-    "line": 3991,
+    "line": 3992,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64178,7 +64398,7 @@
     "id": "fbf6be360288e4a89c56",
     "th": "คุยเรื่องที่รับไว้",
     "file": "src/ui.js",
-    "line": 3991,
+    "line": 3992,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64194,7 +64414,7 @@
     "id": "f0fc4bb40d4a99660ef4",
     "th": "รับภารกิจ",
     "file": "src/ui.js",
-    "line": 4011,
+    "line": 4012,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64210,7 +64430,7 @@
     "id": "a688f533a3372880ed0b",
     "th": "เผชิญหน้า",
     "file": "src/ui.js",
-    "line": 4011,
+    "line": 4012,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64226,7 +64446,7 @@
     "id": "59744d5f30cf3a47c031",
     "th": "คุย · ดำเนินภารกิจ",
     "file": "src/ui.js",
-    "line": 4011,
+    "line": 4012,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64242,7 +64462,7 @@
     "id": "f1ae4ad85123025121d0",
     "th": "รับภารกิจ “",
     "file": "src/ui.js",
-    "line": 4021,
+    "line": 4022,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64257,7 +64477,7 @@
     "id": "6de398ed6f1763a4d6a4",
     "th": "” แล้ว",
     "file": "src/ui.js",
-    "line": 4021,
+    "line": 4022,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64272,7 +64492,7 @@
     "id": "6ab1a40882d49e5fc111",
     "th": "ปิดภารกิจ “",
     "file": "src/ui.js",
-    "line": 4021,
+    "line": 4022,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64287,7 +64507,7 @@
     "id": "f58763bc03e6f8980ab2",
     "th": "” แล้ว",
     "file": "src/ui.js",
-    "line": 4021,
+    "line": 4022,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64302,7 +64522,7 @@
     "id": "60b5e3e0d9eae59a49f1",
     "th": "เดินไปจุดนัด",
     "file": "src/ui.js",
-    "line": 4028,
+    "line": 4029,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64318,7 +64538,7 @@
     "id": "dfafca7e8a5d8a362eb0",
     "th": "รายการภารกิจ",
     "file": "src/ui.js",
-    "line": 4031,
+    "line": 4032,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64334,7 +64554,7 @@
     "id": "4f847f9fabc8f24568e3",
     "th": "ปิดภารกิจแล้ว · รางวัลรับไปแล้วครั้งเดียว",
     "file": "src/ui.js",
-    "line": 4033,
+    "line": 4034,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64350,7 +64570,7 @@
     "id": "fb3a613dbdd42a63ce9f",
     "th": "ไว้หลังเรื่องนี้จบ",
     "file": "src/ui.js",
-    "line": 4036,
+    "line": 4037,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64366,7 +64586,7 @@
     "id": "643bc3a197d2498ddef4",
     "th": "รอตัดสินสำนวนที่เรียกไว้แล้ว · กลับไปที่ห้องพิพากษา",
     "file": "src/ui.js",
-    "line": 4036,
+    "line": 4037,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64382,7 +64602,7 @@
     "id": "520e6d2dead8a99ff359",
     "th": "ปิดภารกิจแล้ว · รางวัลรับไปแล้วครั้งเดียว",
     "file": "src/ui.js",
-    "line": 4036,
+    "line": 4037,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64398,7 +64618,7 @@
     "id": "c8fd36b1bdd7f5a5d2d9",
     "th": "ไปทางเรือสู่${esc(zoneName(p.zone))} แล้วกลับมาเปิดภารกิจนี้",
     "file": "src/ui.js",
-    "line": 4036,
+    "line": 4037,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64416,7 +64636,7 @@
     "id": "e0f3faa8fd5b5cc5492c",
     "th": "เดินไปจุดนัด",
     "file": "src/ui.js",
-    "line": 4036,
+    "line": 4037,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64432,7 +64652,7 @@
     "id": "243806c45701dc631d02",
     "th": "คุยกับ${esc(p.name)}เพื่อรับภารกิจ",
     "file": "src/ui.js",
-    "line": 4036,
+    "line": 4037,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64450,7 +64670,7 @@
     "id": "e768db1aa8abbdf0153c",
     "th": "รายการภารกิจ",
     "file": "src/ui.js",
-    "line": 4036,
+    "line": 4037,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64466,7 +64686,7 @@
     "id": "b1c2487ad3df4030ee62",
     "th": "ท่าไม้ตายใหม่",
     "file": "src/ui.js",
-    "line": 4053,
+    "line": 4054,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64482,7 +64702,7 @@
     "id": "51eda7dc26d8b55b2f23",
     "th": "ได้รับ",
     "file": "src/ui.js",
-    "line": 4056,
+    "line": 4057,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64498,7 +64718,7 @@
     "id": "6e7607b46b836f516243",
     "th": "ได้รับ",
     "file": "src/ui.js",
-    "line": 4056,
+    "line": 4057,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64514,7 +64734,7 @@
     "id": "0e8a554185065f3ffd1c",
     "th": "รางวัลย้อนหลัง",
     "file": "src/ui.js",
-    "line": 4091,
+    "line": 4092,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64530,7 +64750,7 @@
     "id": "3a0d808cf161d541a9d0",
     "th": "ภารกิจที่ท่านปิดไปก่อนมีระบบรางวัลตามระดับ ได้รับของเพิ่มย้อนหลังครั้งเดียวแล้ว",
     "file": "src/ui.js",
-    "line": 4091,
+    "line": 4092,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64546,7 +64766,7 @@
     "id": "3842cf0123abe29b7cd7",
     "th": "รับทราบ",
     "file": "src/ui.js",
-    "line": 4091,
+    "line": 4092,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64562,7 +64782,7 @@
     "id": "47e1832befb354a3b183",
     "th": "เรียกคำฝาก · ${west?'วาลดริก':'บอส'}ข้ามเทิร์นแรก",
     "file": "src/ui.js",
-    "line": 4104,
+    "line": 4105,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64580,7 +64800,7 @@
     "id": "a9007ba0ec410e5dc57b",
     "th": "วาลดริก",
     "file": "src/ui.js",
-    "line": 4104,
+    "line": 4105,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64596,7 +64816,7 @@
     "id": "ce9f1371615186f364f9",
     "th": "บอส",
     "file": "src/ui.js",
-    "line": 4104,
+    "line": 4105,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64612,7 +64832,7 @@
     "id": "2979b6f2999c727a7c74",
     "th": "เสียงเดิมของเขายังอยู่ข้างใน เป็นแต่คำสั่งทับอยู่ข้างบน",
     "file": "src/ui.js",
-    "line": 4106,
+    "line": 4107,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64628,7 +64848,7 @@
     "id": "404b2bdb0a8daa33b588",
     "th": "บุกทันที · เบี้ยรางวัล +25%",
     "file": "src/ui.js",
-    "line": 4108,
+    "line": 4109,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64644,7 +64864,7 @@
     "id": "19c28edc8accc4485a3c",
     "th": "เตรียมตัวต่อ",
     "file": "src/ui.js",
-    "line": 4109,
+    "line": 4110,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64660,7 +64880,7 @@
     "id": "77bea03292aa68133815",
     "th": "สู้เพื่อปลดสะกด",
     "file": "src/ui.js",
-    "line": 4120,
+    "line": 4121,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64676,7 +64896,7 @@
     "id": "22bd487c1b2d1e7bafb3",
     "th": "นิรา",
     "file": "src/ui.js",
-    "line": 4126,
+    "line": 4127,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64692,7 +64912,7 @@
     "id": "999c0e0b954b179e1065",
     "th": "ไว้ก่อน",
     "file": "src/ui.js",
-    "line": 4169,
+    "line": 4170,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64708,7 +64928,7 @@
     "id": "2847f466b2cbe4837d98",
     "th": "เยี่ยมนิราที่ศาลาน้ำชา",
     "file": "src/ui.js",
-    "line": 4177,
+    "line": 4178,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64724,7 +64944,7 @@
     "id": "4d618cc785fe089b5694",
     "th": "นิราพักฟื้น",
     "file": "src/ui.js",
-    "line": 4177,
+    "line": 4178,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64740,7 +64960,7 @@
     "id": "fda2946a9b6fce898eff",
     "th": "นิรากำลังหลับ ให้ยามาไปปลุกเธอที่ศาลาน้ำชา",
     "file": "src/ui.js",
-    "line": 4178,
+    "line": 4179,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64756,7 +64976,7 @@
     "id": "dd7aa1077f9646b6653c",
     "th": "ปลุกนิรา",
     "file": "src/ui.js",
-    "line": 4179,
+    "line": 4180,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64772,7 +64992,7 @@
     "id": "25e700363b3d122fda0c",
     "th": "เดินไปศาลาน้ำชา",
     "file": "src/ui.js",
-    "line": 4179,
+    "line": 4180,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64788,7 +65008,7 @@
     "id": "6e495150609c7be672b5",
     "th": "เบี้ยกรรม",
     "file": "src/ui.js",
-    "line": 4195,
+    "line": 4196,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64804,7 +65024,7 @@
     "id": "44a277e912cc7a09ad24",
     "th": "จ้างแล้ว",
     "file": "src/ui.js",
-    "line": 4205,
+    "line": 4206,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64820,7 +65040,7 @@
     "id": "b3c36d6052eb27495457",
     "th": "ออกจากทีมต่อสู้",
     "file": "src/ui.js",
-    "line": 4205,
+    "line": 4206,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64836,7 +65056,7 @@
     "id": "2604e01dd1f1af256ea3",
     "th": "เข้าทีมต่อสู้",
     "file": "src/ui.js",
-    "line": 4205,
+    "line": 4206,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64852,7 +65072,7 @@
     "id": "6e4814e50303a6b0eaf3",
     "th": "จ้าง",
     "file": "src/ui.js",
-    "line": 4206,
+    "line": 4207,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64868,7 +65088,7 @@
     "id": "7044ccf2053ba6315038",
     "th": "กำลังใจ",
     "file": "src/ui.js",
-    "line": 4210,
+    "line": 4211,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64884,7 +65104,7 @@
     "id": "fd2a2c07d2a482e8b080",
     "th": "แรง {power} / ระเบียบ {order}",
     "file": "src/ui.js",
-    "line": 4212,
+    "line": 4213,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64903,7 +65123,7 @@
     "id": "fbf1c1ec30dad6f11148",
     "th": "${GUARD.helpCdMs / 60000} นาที",
     "file": "src/ui.js",
-    "line": 4221,
+    "line": 4222,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64920,7 +65140,7 @@
     "id": "f8f3eb20fc09a70ddc15",
     "th": "${GUARD.helpCdMs / 1000} วินาที",
     "file": "src/ui.js",
-    "line": 4221,
+    "line": 4222,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64937,7 +65157,7 @@
     "id": "09026196605e7d25daf3",
     "th": "พร้อมช่วยรบ",
     "file": "src/ui.js",
-    "line": 4223,
+    "line": 4224,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64953,7 +65173,7 @@
     "id": "26230b31c83e435f5c53",
     "th": "พักฟื้น — ไม่ร่วมต่อสู้",
     "file": "src/ui.js",
-    "line": 4223,
+    "line": 4224,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64969,7 +65189,7 @@
     "id": "024be3160e6776af908a",
     "th": "นับรวมยามาและผู้เฝ้าประตู {n} คน",
     "file": "src/ui.js",
-    "line": 4223,
+    "line": 4224,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -64987,7 +65207,7 @@
     "id": "43f54fec199e97cbfbde",
     "th": "จ้างแล้วช่วยรบอัตโนมัติ",
     "file": "src/ui.js",
-    "line": 4224,
+    "line": 4225,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65003,7 +65223,7 @@
     "id": "4e379849e9a269a0e5b8",
     "th": "จ้าง",
     "file": "src/ui.js",
-    "line": 4224,
+    "line": 4225,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65019,7 +65239,7 @@
     "id": "4424baabd6b8806aa996",
     "th": "ยามประจำโซน",
     "file": "src/ui.js",
-    "line": 4229,
+    "line": 4230,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65035,7 +65255,7 @@
     "id": "5b963543e34cf30f4337",
     "th": "คูลดาวน์ ",
     "file": "src/ui.js",
-    "line": 4231,
+    "line": 4232,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65050,7 +65270,7 @@
     "id": "6ec5e0c16e37fe0c599a",
     "th": "สมุดบันทึกของนิรา สำหรับจ้างงานยมทูตให้มาช่วยงาน",
     "file": "src/ui.js",
-    "line": 4238,
+    "line": 4239,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65066,7 +65286,7 @@
     "id": "c0afed7d0fd049c95643",
     "th": "ทีมต่อสู้",
     "file": "src/ui.js",
-    "line": 4238,
+    "line": 4239,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65082,7 +65302,7 @@
     "id": "ae736561b29eb0dad996",
     "th": "เสร็จแล้ว",
     "file": "src/ui.js",
-    "line": 4242,
+    "line": 4243,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65098,7 +65318,7 @@
     "id": "edfd5c85bf4c6f2f3139",
     "th": "จ้างยมทูต",
     "file": "src/ui.js",
-    "line": 4243,
+    "line": 4244,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65114,7 +65334,7 @@
     "id": "3c8c16b76cbeda3a623d",
     "th": "จ้างคนงาน",
     "file": "src/ui.js",
-    "line": 4244,
+    "line": 4245,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65130,7 +65350,7 @@
     "id": "b6ea4c7dc54afd51e675",
     "th": "โต๊ะนิรา",
     "file": "src/ui.js",
-    "line": 4244,
+    "line": 4245,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65146,7 +65366,7 @@
     "id": "15cf0247093c40ca9488",
     "th": "ในกระเป๋า",
     "file": "src/ui.js",
-    "line": 4281,
+    "line": 4282,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65161,7 +65381,7 @@
     "id": "70d9d0a202498a14a6ee",
     "th": "ราคา เบี้ยกรรม",
     "file": "src/ui.js",
-    "line": 4282,
+    "line": 4283,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65177,7 +65397,7 @@
     "id": "be1bc893472c85644e47",
     "th": "ข้าวปั้นเข้าคลังเสบียง ×10",
     "file": "src/ui.js",
-    "line": 4292,
+    "line": 4293,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65193,7 +65413,7 @@
     "id": "3173377b945d945629b4",
     "th": "ใช้ป้อนยมทูต",
     "file": "src/ui.js",
-    "line": 4292,
+    "line": 4293,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65209,7 +65429,7 @@
     "id": "0645f3c59ec469807954",
     "th": "ในคลังเสบียง",
     "file": "src/ui.js",
-    "line": 4292,
+    "line": 4293,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65224,7 +65444,7 @@
     "id": "654f5be935ae7f330f7b",
     "th": "ซื้อข้าวปั้น",
     "file": "src/ui.js",
-    "line": 4292,
+    "line": 4293,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65240,7 +65460,7 @@
     "id": "d344bec23f909c35ef82",
     "th": "มี ${Math.round(g.coin)} เบี้ยกรรม",
     "file": "src/ui.js",
-    "line": 4308,
+    "line": 4309,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65258,7 +65478,7 @@
     "id": "eb435ae809bb2a03d4d6",
     "th": "เสบียงสำหรับยมทูต",
     "file": "src/ui.js",
-    "line": 4310,
+    "line": 4311,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65274,7 +65494,7 @@
     "id": "b7951ad9f76c70a7fe25",
     "th": "ขายของจากชายแดน",
     "file": "src/ui.js",
-    "line": 4311,
+    "line": 4312,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65290,7 +65510,7 @@
     "id": "ce4345d886723c8e634f",
     "th": "เบี้ยกรรมต่อชิ้น",
     "file": "src/ui.js",
-    "line": 4312,
+    "line": 4313,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65306,7 +65526,7 @@
     "id": "bc194c551ed1198cefd6",
     "th": "ขาย 1",
     "file": "src/ui.js",
-    "line": 4313,
+    "line": 4314,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65322,7 +65542,7 @@
     "id": "2a8f816a897254131414",
     "th": "ขายทั้งหมด",
     "file": "src/ui.js",
-    "line": 4313,
+    "line": 4314,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65338,7 +65558,7 @@
     "id": "f418ae5ef05c93daedaf",
     "th": "ยังไม่มีของสนามรบในกระเป๋า",
     "file": "src/ui.js",
-    "line": 4314,
+    "line": 4315,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65354,7 +65574,7 @@
     "id": "aa5fc044fc255964257f",
     "th": "สินค้า",
     "file": "src/ui.js",
-    "line": 4315,
+    "line": 4316,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65370,7 +65590,7 @@
     "id": "c65cdc2f98a0aba2a6d8",
     "th": "ปลดล็อกที่ขั้น ${LEVELS[s.lv - 1].name}",
     "file": "src/ui.js",
-    "line": 4317,
+    "line": 4318,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65388,7 +65608,7 @@
     "id": "b760baf93b5910c6fbf6",
     "th": "ซื้อ",
     "file": "src/ui.js",
-    "line": 4318,
+    "line": 4319,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65404,7 +65624,7 @@
     "id": "43f6bf44d1ac0db3fab0",
     "th": "กลับแผนที่",
     "file": "src/ui.js",
-    "line": 4320,
+    "line": 4321,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65420,7 +65640,7 @@
     "id": "049997b699d45454f06b",
     "th": "เบี้ยกรรม",
     "file": "src/ui.js",
-    "line": 4418,
+    "line": 4419,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65436,7 +65656,7 @@
     "id": "14f0793def5f2b3cb5b6",
     "th": "ค่าประสบการณ์",
     "file": "src/ui.js",
-    "line": 4418,
+    "line": 4419,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65452,7 +65672,7 @@
     "id": "960cf8db58161a9c6220",
     "th": "สรุปรางวัล",
     "file": "src/ui.js",
-    "line": 4423,
+    "line": 4424,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65468,7 +65688,7 @@
     "id": "ab15a229ca69fa70d80f",
     "th": "รับทราบ",
     "file": "src/ui.js",
-    "line": 4425,
+    "line": 4426,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65484,7 +65704,7 @@
     "id": "f3d4c9cd08ccc50c5b1a",
     "th": "\nไม่เสียพลังเวท ไม่เสียกรรม",
     "file": "src/ui.js",
-    "line": 4450,
+    "line": 4451,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65500,7 +65720,7 @@
     "id": "0b93c7722bf70a47d7b1",
     "th": "ถัดไป",
     "file": "src/ui.js",
-    "line": 4479,
+    "line": 4480,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65516,7 +65736,7 @@
     "id": "b5c2032666f2a29d1897",
     "th": "ปิด",
     "file": "src/ui.js",
-    "line": 4511,
+    "line": 4512,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65532,7 +65752,7 @@
     "id": "98e50454daaf50354a5e",
     "th": "ต่อ",
     "file": "src/ui.js",
-    "line": 4573,
+    "line": 4574,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65548,7 +65768,7 @@
     "id": "03a3cdc7557809b91127",
     "th": "<div class=\"cave-interior\"><div class=\"cave-interior-scene\"><img class=\"cave-interior-bg\" src=\"${esc(bg)}\" alt=\"ในถ้ำ\">\n      <img class=\"cave-interior-boss\" src=\"${esc(sprite)}\" alt=\"${esc(name)}\"><img class=\"cave-interior-yama\" src=\"${esc(artUrl('hero-yama'))}\" alt=\"${esc(HERO_NAME)}\"></div>\n    <div class=\"row\"><button data-cave-leave>ออกจากถ้ำ</button><button class=\"gold\" data-cave-talk>💬 คุยกับ${esc(name)}</button></div></div>",
     "file": "src/ui.js",
-    "line": 4584,
+    "line": 4585,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65569,7 +65789,7 @@
     "id": "9eae9dd6008776da3010",
     "th": "ยมทัต",
     "file": "src/ui.js",
-    "line": 4649,
+    "line": 4650,
     "kind": "name",
     "speaker": "npc",
     "context": {
@@ -65585,7 +65805,7 @@
     "id": "3d5364d7a73780944d4f",
     "th": "ไว้คราวหน้า",
     "file": "src/ui.js",
-    "line": 4713,
+    "line": 4714,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65601,7 +65821,7 @@
     "id": "0c00b4f8a86c34731ffd",
     "th": "เขายืนดูแลท่าเรืออยู่",
     "file": "src/ui.js",
-    "line": 4723,
+    "line": 4724,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65616,7 +65836,7 @@
     "id": "b41ea90f2451700c9918",
     "th": "⚔️ ประลองใหม่",
     "file": "src/ui.js",
-    "line": 4725,
+    "line": 4726,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65631,7 +65851,7 @@
     "id": "6da00f116bf720741f72",
     "th": "ไว้คราวหน้า",
     "file": "src/ui.js",
-    "line": 4726,
+    "line": 4727,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65647,7 +65867,7 @@
     "id": "6edb6b4ea2b6e8781786",
     "th": "เตรียมทีมรับศึก",
     "file": "src/ui.js",
-    "line": 4784,
+    "line": 4785,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65663,7 +65883,7 @@
     "id": "5ef0069a8ef08dd43260",
     "th": "⚔️ เริ่มต่อสู้",
     "file": "src/ui.js",
-    "line": 4848,
+    "line": 4849,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65679,7 +65899,7 @@
     "id": "782bacee7258f7c00edb",
     "th": "คุยกับผู้ตรวจการ · ไปดินแดนใหม่",
     "file": "src/ui.js",
-    "line": 4849,
+    "line": 4850,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65695,7 +65915,7 @@
     "id": "32589d6ff991cbfe1df1",
     "th": "ทรัพยากร",
     "file": "src/ui.js",
-    "line": 4853,
+    "line": 4854,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65711,7 +65931,7 @@
     "id": "50071d93218987b8b2f7",
     "th": "เบี้ยกรรม",
     "file": "src/ui.js",
-    "line": 4854,
+    "line": 4855,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65727,7 +65947,7 @@
     "id": "26c712cfdeda08355a85",
     "th": "เสบียง",
     "file": "src/ui.js",
-    "line": 4854,
+    "line": 4855,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65743,7 +65963,7 @@
     "id": "ac631b35e4af19289393",
     "th": "ระเบียบ",
     "file": "src/ui.js",
-    "line": 4854,
+    "line": 4855,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65759,7 +65979,7 @@
     "id": "0d545cb2bfbad7e933dc",
     "th": "กรรม",
     "file": "src/ui.js",
-    "line": 4854,
+    "line": 4855,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65775,7 +65995,7 @@
     "id": "e3d46ea39ac10446a9c2",
     "th": "<h2>ทางนอกชายแดนยังไม่เปิด</h2><p>ผ่านภารกิจประจำโซนและการทดสอบเทวดาก่อน แล้วจึงออกไปตามหาบอสในถ้ำได้</p><button data-close>กลับด่านชายแดน</button>",
     "file": "src/ui.js",
-    "line": 4884,
+    "line": 4885,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65791,7 +66011,7 @@
     "id": "2f6681eef902a5afb0b0",
     "th": "จะออกนอกเขตชายแดนไหม? ข้าจะนำทางและร่วมต่อสู้กับยามาและนิรา จนถึงประตูดินแดนใหม่",
     "file": "src/ui.js",
-    "line": 4922,
+    "line": 4923,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65807,7 +66027,7 @@
     "id": "ca1a2cb83977587e7f41",
     "th": "ตกลง · ออกเดินทางด้วยกัน",
     "file": "src/ui.js",
-    "line": 4923,
+    "line": 4924,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65823,7 +66043,7 @@
     "id": "20bb097099b54ddc6d5d",
     "th": "คุโรฮะ",
     "file": "src/ui.js",
-    "line": 5162,
+    "line": 5163,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65839,7 +66059,7 @@
     "id": "c5d923aa122922ce2f58",
     "th": "ข้ามฉาก",
     "file": "src/ui.js",
-    "line": 5162,
+    "line": 5163,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65855,7 +66075,7 @@
     "id": "7e22fe61726b8c65f545",
     "th": "เข้าสู้หัวหน้าทั้ง 4 โซน",
     "file": "src/ui.js",
-    "line": 6189,
+    "line": 6190,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65871,7 +66091,7 @@
     "id": "0bff866f002db82928d6",
     "th": "เข้าสู้บอสใหญ่",
     "file": "src/ui.js",
-    "line": 6189,
+    "line": 6190,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65887,7 +66107,7 @@
     "id": "83dfda657ac337736881",
     "th": "ทุกเป้าหมาย",
     "file": "src/ui.js",
-    "line": 6234,
+    "line": 6235,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65903,7 +66123,7 @@
     "id": "9765b6027b2041cd7af8",
     "th": "ลูกไฟใหญ่",
     "file": "src/ui.js",
-    "line": 6240,
+    "line": 6241,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65919,7 +66139,7 @@
     "id": "1baf4567051e5f6778d2",
     "th": "ลูกไฟ",
     "file": "src/ui.js",
-    "line": 6240,
+    "line": 6241,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65935,7 +66155,7 @@
     "id": "8fa59364c1826ed1d88f",
     "th": "จรวดเพลิง",
     "file": "src/ui.js",
-    "line": 6241,
+    "line": 6242,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65951,7 +66171,7 @@
     "id": "e9e098baf8b047ffb374",
     "th": "พัดสายลม",
     "file": "src/ui.js",
-    "line": 6242,
+    "line": 6243,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65967,7 +66187,7 @@
     "id": "b151eb503d579e97b97b",
     "th": "ทุกเป้าหมาย",
     "file": "src/ui.js",
-    "line": 6242,
+    "line": 6243,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65983,7 +66203,7 @@
     "id": "28b287c52030383d3261",
     "th": "พลังบ้าคลั่ง",
     "file": "src/ui.js",
-    "line": 6243,
+    "line": 6244,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65999,7 +66219,7 @@
     "id": "302c0294ce61de665b61",
     "th": "หอกวาลคีรี",
     "file": "src/ui.js",
-    "line": 6244,
+    "line": 6245,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66015,7 +66235,7 @@
     "id": "b19586e348fc114bad9f",
     "th": "ทุกเป้าหมาย",
     "file": "src/ui.js",
-    "line": 6244,
+    "line": 6245,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66031,7 +66251,7 @@
     "id": "78e83e48189fd4978f1a",
     "th": "ข้าวปั้น / Rice Ball",
     "file": "src/ui.js",
-    "line": 6254,
+    "line": 6255,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66046,7 +66266,7 @@
     "id": "f1ce169856920baa3cd9",
     "th": "ไม่มีของ / No stock",
     "file": "src/ui.js",
-    "line": 6255,
+    "line": 6256,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66062,7 +66282,7 @@
     "id": "216c4655095e90792948",
     "th": "นาฬิกาย้อนเวลา",
     "file": "src/ui.js",
-    "line": 6257,
+    "line": 6258,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66078,7 +66298,7 @@
     "id": "f96a1d99d9db367c94d5",
     "th": "ใช้แล้ว · รอชุดการต่อสู้ใหม่",
     "file": "src/ui.js",
-    "line": 6257,
+    "line": 6258,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66094,7 +66314,7 @@
     "id": "63beb470c1caa4c5b41c",
     "th": "1 ครั้งต่อชุด · ไม่ใช้${t('battle.mp')} · ไม่รีเซ็ตไม้ตายทีม",
     "file": "src/ui.js",
-    "line": 6257,
+    "line": 6258,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66112,7 +66332,7 @@
     "id": "e611c94afbb20a1f0963",
     "th": "กำลังใจ ${COMBAT_SKILLS[k].morale} · 120 วินาที",
     "file": "src/ui.js",
-    "line": 6263,
+    "line": 6264,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66129,7 +66349,7 @@
     "id": "0c9d9341f994bedcd99e",
     "th": "แสงฟื้นบารมี / Healing light +${g.allyStats(actor).heal}",
     "file": "src/ui.js",
-    "line": 6267,
+    "line": 6268,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66146,7 +66366,7 @@
     "id": "2d039f10050adab99368",
     "th": "ท่าพิเศษ / Special",
     "file": "src/ui.js",
-    "line": 6267,
+    "line": 6268,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66162,7 +66382,7 @@
     "id": "af7a9b6898357696ffbe",
     "th": "ฟันดาบ / Sword slash",
     "file": "src/ui.js",
-    "line": 6268,
+    "line": 6269,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66177,7 +66397,7 @@
     "id": "2562cce55fbb7eb393fd",
     "th": "โจมตี / Attack",
     "file": "src/ui.js",
-    "line": 6269,
+    "line": 6270,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66192,7 +66412,7 @@
     "id": "8ecacaaca8a08aa859aa",
     "th": "โจมตี / Attack",
     "file": "src/ui.js",
-    "line": 6285,
+    "line": 6286,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66207,7 +66427,7 @@
     "id": "5206377e35806a7d1959",
     "th": "พลัง / Power",
     "file": "src/ui.js",
-    "line": 6286,
+    "line": 6287,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66223,7 +66443,7 @@
     "id": "c08db956b1050e350546",
     "th": "ไอเท็ม / Items",
     "file": "src/ui.js",
-    "line": 6287,
+    "line": 6288,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66238,7 +66458,7 @@
     "id": "1cceae3d19ba379e60ad",
     "th": "ป้องกัน / Defend",
     "file": "src/ui.js",
-    "line": 6288,
+    "line": 6289,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66253,7 +66473,7 @@
     "id": "59fb6e8655f899754a84",
     "th": "คำสั่งต่อสู้",
     "file": "src/ui.js",
-    "line": 6294,
+    "line": 6295,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66269,7 +66489,7 @@
     "id": "a3a013efecdac5078d31",
     "th": "กลับไปคุยต่อ",
     "file": "src/ui.js",
-    "line": 6303,
+    "line": 6304,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66285,7 +66505,7 @@
     "id": "ac7486441c53ce527a9e",
     "th": "กลับไปตั้งหลัก",
     "file": "src/ui.js",
-    "line": 6303,
+    "line": 6304,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66301,7 +66521,7 @@
     "id": "7b96d531f881a0e5f56e",
     "th": "ฟังนางสีดา",
     "file": "src/ui.js",
-    "line": 6304,
+    "line": 6305,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66317,7 +66537,7 @@
     "id": "b8f2916eae51cb5e3a2a",
     "th": "เก็บไอเท็มที่ตก",
     "file": "src/ui.js",
-    "line": 6305,
+    "line": 6306,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66333,7 +66553,7 @@
     "id": "592c284241ae9b4ccffd",
     "th": "กลับไปตั้งหลัก",
     "file": "src/ui.js",
-    "line": 6305,
+    "line": 6306,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66349,7 +66569,7 @@
     "id": "93666ac9cb97619f1295",
     "th": "กลับไปพักแล้วท้าใหม่",
     "file": "src/ui.js",
-    "line": 6305,
+    "line": 6306,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66365,7 +66585,7 @@
     "id": "abfe3a1d2a99344755f7",
     "th": "เก็บไอเท็มที่ตก",
     "file": "src/ui.js",
-    "line": 6309,
+    "line": 6310,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66381,7 +66601,7 @@
     "id": "35515b0407b34753083a",
     "th": "เปิดทางไปโซนถัดไป",
     "file": "src/ui.js",
-    "line": 6309,
+    "line": 6310,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66397,7 +66617,7 @@
     "id": "37fbdc44b79f62ac8ed8",
     "th": "ลากเข้าสถานี",
     "file": "src/ui.js",
-    "line": 6309,
+    "line": 6310,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66413,7 +66633,7 @@
     "id": "144f7b2a486ae5128032",
     "th": "กลับไปตั้งหลักที่สะพาน",
     "file": "src/ui.js",
-    "line": 6312,
+    "line": 6313,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66429,7 +66649,7 @@
     "id": "23affab73db7ace20469",
     "th": "ถอยกลับเข้าประตู",
     "file": "src/ui.js",
-    "line": 6313,
+    "line": 6314,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66445,7 +66665,7 @@
     "id": "79dc2f332bf229262a5e",
     "th": "ถอยกลับไปตั้งหลัก",
     "file": "src/ui.js",
-    "line": 6314,
+    "line": 6315,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66461,7 +66681,7 @@
     "id": "830874338a51f874fbf1",
     "th": "ปล่อยเขากลับเข้าคิว",
     "file": "src/ui.js",
-    "line": 6315,
+    "line": 6316,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66477,7 +66697,7 @@
     "id": "b62578b11efba0e37a7e",
     "th": "พญายมลงมาเอง",
     "file": "src/ui.js",
-    "line": 6347,
+    "line": 6348,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66493,7 +66713,7 @@
     "id": "e8debc78ff77df11d730",
     "th": "${g.zone === 'th' ? 'พ่อ' : authorityOf(g.zone).title}ลงมาเอง — ตัดสินพลาดสามสำนวนติด",
     "file": "src/ui.js",
-    "line": 6349,
+    "line": 6350,
     "kind": "ui",
     "speaker": "${g.zone === 'th' ? 'พ่อ' ",
     "context": {
@@ -66511,7 +66731,7 @@
     "id": "fbbb5494b381790fad2f",
     "th": "พ่อ",
     "file": "src/ui.js",
-    "line": 6349,
+    "line": 6350,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66526,7 +66746,7 @@
     "id": "e1ef66a7fe1f7aac0430",
     "th": "บอส${g.zoneDef().name}",
     "file": "src/ui.js",
-    "line": 6352,
+    "line": 6353,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66544,7 +66764,7 @@
     "id": "b21e05932023491cc680",
     "th": "ชายแดนนรก — ระลอกที่ ${b.wave}",
     "file": "src/ui.js",
-    "line": 6353,
+    "line": 6354,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66562,7 +66782,7 @@
     "id": "5db1b7629a651d448caf",
     "th": "ผีบุกเข้าโซน",
     "file": "src/ui.js",
-    "line": 6359,
+    "line": 6360,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66578,7 +66798,7 @@
     "id": "2c0872046f3977b1fc92",
     "th": "วิญญาณขัดขืน",
     "file": "src/ui.js",
-    "line": 6361,
+    "line": 6362,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66594,7 +66814,7 @@
     "id": "7b24bff0786c897d39ee",
     "th": "พลังบ้าคลั่ง · โจมตีแรงขึ้นอีก ${b.rageTurns} ครั้ง",
     "file": "src/ui.js",
-    "line": 6366,
+    "line": 6368,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66612,7 +66832,7 @@
     "id": "a3cd77e8c35ef4bee3dc",
     "th": "โล่",
     "file": "src/ui.js",
-    "line": 6429,
+    "line": 6431,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66628,7 +66848,7 @@
     "id": "a48ec4a3da71e72e1537",
     "th": "กำลังใจ ${Math.round(c.morale)} · ฝึก ${c.upLv || 0}",
     "file": "src/ui.js",
-    "line": 6430,
+    "line": 6432,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66646,7 +66866,7 @@
     "id": "0e90dac85a49dee0752a",
     "th": "อีก ${g.teamJudgmentRemaining()} เทิร์นยามา",
     "file": "src/ui.js",
-    "line": 6439,
+    "line": 6441,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66663,7 +66883,7 @@
     "id": "ec0f11deff816e0b3404",
     "th": "โล่",
     "file": "src/ui.js",
-    "line": 6440,
+    "line": 6442,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66679,7 +66899,7 @@
     "id": "6122bce4f1e7756ff778",
     "th": "โจมตี",
     "file": "src/ui.js",
-    "line": 6440,
+    "line": 6442,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66695,7 +66915,7 @@
     "id": "e207d86bf3c76f43470b",
     "th": "เลือกเป้าหมาย",
     "file": "src/ui.js",
-    "line": 6673,
+    "line": 6675,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66711,7 +66931,7 @@
     "id": "c153922ecbb4a601eaa8",
     "th": "เลือกเป้าหมาย",
     "file": "src/ui.js",
-    "line": 6684,
+    "line": 6686,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66727,7 +66947,7 @@
     "id": "075f4e20048ba094b728",
     "th": "พร้อม",
     "file": "src/ui.js",
-    "line": 7362,
+    "line": 7364,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66743,7 +66963,7 @@
     "id": "48e166219ffc53cc4328",
     "th": "ท่าพิเศษ / Special",
     "file": "src/ui.js",
-    "line": 7365,
+    "line": 7367,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66758,7 +66978,7 @@
     "id": "e00ed24a5864b22d1f58",
     "th": "พร้อม",
     "file": "src/ui.js",
-    "line": 7375,
+    "line": 7377,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66774,7 +66994,7 @@
     "id": "7520af418b5908870520",
     "th": "ท่าพิเศษ / Special",
     "file": "src/ui.js",
-    "line": 7378,
+    "line": 7380,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66789,7 +67009,7 @@
     "id": "bc96f3b1391fb3436083",
     "th": "ผ่านด่านที่ ${n}",
     "file": "src/ui.js",
-    "line": 7484,
+    "line": 7486,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66807,7 +67027,7 @@
     "id": "d4a8a792973a38c7b1d7",
     "th": "ต่อด่านถัดไป",
     "file": "src/ui.js",
-    "line": 7484,
+    "line": 7486,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66823,7 +67043,7 @@
     "id": "8acef0d7824a01e9bcc2",
     "th": "ออกไปพักหน้าลานโคลอสเซียม",
     "file": "src/ui.js",
-    "line": 7484,
+    "line": 7486,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66839,7 +67059,7 @@
     "id": "dd4c55a5567e98a58596",
     "th": "ศาลาริมน้ำตก",
     "file": "src/ui.js",
-    "line": 7535,
+    "line": 7537,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66855,7 +67075,7 @@
     "id": "984dff2fab7864f11af1",
     "th": "ด้านในศาลาพักริมหน้าผาและน้ำตก",
     "file": "src/ui.js",
-    "line": 7537,
+    "line": 7539,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66871,7 +67091,7 @@
     "id": "4ce13d5152adfb5e598c",
     "th": "ออกจากศาลา",
     "file": "src/ui.js",
-    "line": 7541,
+    "line": 7543,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66887,7 +67107,7 @@
     "id": "ad2debff7cc43cf9fb70",
     "th": "พร้อม",
     "file": "src/ui.js",
-    "line": 7561,
+    "line": 7563,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66903,7 +67123,7 @@
     "id": "081312e5affea745241a",
     "th": "สกิล",
     "file": "src/ui.js",
-    "line": 7562,
+    "line": 7564,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66919,7 +67139,7 @@
     "id": "58181a40378233e36ef0",
     "th": "ฟื้นพลังเต็มแล้ว",
     "file": "src/ui.js",
-    "line": 7586,
+    "line": 7588,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66935,7 +67155,7 @@
     "id": "c81c7d4ada77576a7cdf",
     "th": "กำลังฟื้นพลัง…",
     "file": "src/ui.js",
-    "line": 7590,
+    "line": 7592,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66951,7 +67171,7 @@
     "id": "86a8edba9c99fefd5a13",
     "th": "เข้ามาสิพ่อหนุ่ม ลุงเก็บไม้พายไว้ที่นี่ เหนือน้ำตก",
     "file": "src/ui.js",
-    "line": 7641,
+    "line": 7643,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66967,7 +67187,7 @@
     "id": "26b4c1ee65a7f52cdf69",
     "th": "กลับเส้นทางชายแดน",
     "file": "src/ui.js",
-    "line": 7644,
+    "line": 7646,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66983,7 +67203,7 @@
     "id": "25b0729f3c9f6f95697b",
     "th": "ถ้ำ",
     "file": "src/ui.js",
-    "line": 7655,
+    "line": 7657,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -66998,7 +67218,7 @@
     "id": "29b7df97dbc8d3ad02af",
     "th": "ทางเข้าเส้นทางชายแดน",
     "file": "src/ui.js",
-    "line": 7655,
+    "line": 7657,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67013,7 +67233,7 @@
     "id": "765afa604de676727793",
     "th": "<h2>ผู้ตรวจการรอที่${place}</h2><p>ย้อนกลับไปคุยกับผู้ตรวจการที่${place} เพื่อให้เขาพาเดินทางไปยังดินแดนใหม่</p><button data-return-guide>กลับไปตามหา</button>",
     "file": "src/ui.js",
-    "line": 7656,
+    "line": 7658,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67031,7 +67251,7 @@
     "id": "0c94a49d3ff87cf84b66",
     "th": "โคลอสเซียมของลูซิเฟอร์",
     "file": "src/ui.js",
-    "line": 7689,
+    "line": 7691,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67047,7 +67267,7 @@
     "id": "c9d13fe2d46c40b629a3",
     "th": "ผ่านการประลองครบทุกด่านแล้ว",
     "file": "src/ui.js",
-    "line": 7690,
+    "line": 7692,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67063,7 +67283,7 @@
     "id": "d64644ad19a55b5a0339",
     "th": "กลับมาพร้อม HOME-67 เพื่อเข้าประลอง",
     "file": "src/ui.js",
-    "line": 7690,
+    "line": 7692,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67079,7 +67299,7 @@
     "id": "88942a3b826e46ed0433",
     "th": "กลับเส้นทางชายแดน",
     "file": "src/ui.js",
-    "line": 7691,
+    "line": 7693,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67095,7 +67315,7 @@
     "id": "9aa65da8083b087b090e",
     "th": "ยามา",
     "file": "src/ui.js",
-    "line": 7767,
+    "line": 7769,
     "kind": "name",
     "speaker": null,
     "context": {
@@ -67111,7 +67331,7 @@
     "id": "860da63b0efa7dfa07c4",
     "th": "กำลังเดินทาง",
     "file": "src/ui.js",
-    "line": 7914,
+    "line": 7916,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67127,7 +67347,7 @@
     "id": "43cc293ef3280ffb73df",
     "th": "ข้ามฉากเดินทาง",
     "file": "src/ui.js",
-    "line": 7916,
+    "line": 7918,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67143,7 +67363,7 @@
     "id": "e4ea10efe23d946b6305",
     "th": "ยกเลิก",
     "file": "src/ui.js",
-    "line": 7917,
+    "line": 7919,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67159,7 +67379,7 @@
     "id": "98dd1c081de7e70ec35c",
     "th": "เรือกำลังเข้าเทียบท่า · นิรากำลังเดินมา",
     "file": "src/ui.js",
-    "line": 7955,
+    "line": 7957,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67175,7 +67395,7 @@
     "id": "5545d0e14bc0877e16b1",
     "th": "ยามาและนิรากำลังขึ้นเรือ",
     "file": "src/ui.js",
-    "line": 7955,
+    "line": 7957,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67191,7 +67411,7 @@
     "id": "0ae2ba5811f758cd7c4c",
     "th": "ออกเดินทางไปทางขวา",
     "file": "src/ui.js",
-    "line": 7955,
+    "line": 7957,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67207,7 +67427,7 @@
     "id": "b63d3a5a5afcdfa80d42",
     "th": "ถึงปลายทาง · เรือเข้าจากแม่น้ำทางซ้าย",
     "file": "src/ui.js",
-    "line": 7955,
+    "line": 7957,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67223,7 +67443,7 @@
     "id": "2f85abb37c7f3d46fbcf",
     "th": "ยามาและนิราขึ้นท่าเรือ",
     "file": "src/ui.js",
-    "line": 7955,
+    "line": 7957,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67239,7 +67459,7 @@
     "id": "8d7627bb83f43ba8dae0",
     "th": "<h2>👘 ห้องเครื่อง Yama</h2>\n    <p class=\"outfit-note\">เลือกชุดที่ได้รับแล้ว สวมได้ทุกสาขา</p>\n    <div class=\"outfit-list\">\n    ${ZONES.map(z => {\n      const lock = !g.outfitsOwned?.includes(z.k), here = (g.outfit || 'th') === z.k;\n      const folders = { asia:'Asia', west:'West', cyberhell:'CyberHell' };\n      const face = z.k === 'th' ? 'img/hero-yama.webp' : `img/${folders[z.k]}/hero-yama-${z.k}.webp`;\n      return `<div class=\"outfit-card${here ? ' selected' : ''}${lock ? ' locked' : ''}\">\n        <img src=\"${face}\" alt=\"ชุด${esc(z.name)}\" loading=\"lazy\">\n        <span class=\"outfit-info\"><b>ชุด${esc(z.name.replace(/^โซน/, ''))}</b>\n          ${z.sub ? `<small>${esc(z.sub)}</small>` : ''}\n          <span>${lock ? `🔒 ซื้อจากพ่อค้านรกใน${esc(z.name)}` : here ? '✓ กำลังสวม' : 'พร้อมสวม'}</span></span>\n        ${here ? '<button class=\"sm\" disabled>ชุดปัจจุบัน</button>'\n               : `<button class=\"sm\" data-outfit=\"${z.k}\" ${lock ? 'disabled' : ''}>${lock ? '🔒 ยังสวมไม่ได้' : 'สวม'}</button>`}\n      </div>`;\n    }).join('')}\n    </div>\n    <div class=\"row\"><button class=\"gold\" data-close>เสร็จแล้ว</button></div>",
     "file": "src/ui.js",
-    "line": 8012,
+    "line": 8014,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67256,7 +67476,7 @@
     "id": "2831a316161a768c6ac4",
     "th": "<div class=\"outfit-card${here ? ' selected' : ''}${lock ? ' locked' : ''}\">\n        <img src=\"${face}\" alt=\"ชุด${esc(z.name)}\" loading=\"lazy\">\n        <span class=\"outfit-info\"><b>ชุด${esc(z.name.replace(/^โซน/, ''))}</b>\n          ${z.sub ? `<small>${esc(z.sub)}</small>` : ''}\n          <span>${lock ? `🔒 ซื้อจากพ่อค้านรกใน${esc(z.name)}` : here ? '✓ กำลังสวม' : 'พร้อมสวม'}</span></span>\n        ${here ? '<button class=\"sm\" disabled>ชุดปัจจุบัน</button>'\n               : `<button class=\"sm\" data-outfit=\"${z.k}\" ${lock ? 'disabled' : ''}>${lock ? '🔒 ยังสวมไม่ได้' : 'สวม'}</button>`}\n      </div>",
     "file": "src/ui.js",
-    "line": 8019,
+    "line": 8021,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67280,7 +67500,7 @@
     "id": "ec41549b805905d76cd9",
     "th": "🔒 ซื้อจากพ่อค้านรกใน${esc(z.name)}",
     "file": "src/ui.js",
-    "line": 8023,
+    "line": 8025,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67297,7 +67517,7 @@
     "id": "b874c9bfda0c577d735b",
     "th": "✓ กำลังสวม",
     "file": "src/ui.js",
-    "line": 8023,
+    "line": 8025,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67312,7 +67532,7 @@
     "id": "af950e1dffdf223705a5",
     "th": "พร้อมสวม",
     "file": "src/ui.js",
-    "line": 8023,
+    "line": 8025,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67327,7 +67547,7 @@
     "id": "c8413570c7c24e1ad0c5",
     "th": "<button class=\"sm\" disabled>ชุดปัจจุบัน</button>",
     "file": "src/ui.js",
-    "line": 8024,
+    "line": 8026,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67342,7 +67562,7 @@
     "id": "71de5202ff4166473c14",
     "th": "🔒 ยังสวมไม่ได้",
     "file": "src/ui.js",
-    "line": 8025,
+    "line": 8027,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67357,7 +67577,7 @@
     "id": "50f1777bd994e03f45d2",
     "th": "สวม",
     "file": "src/ui.js",
-    "line": 8025,
+    "line": 8027,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67373,7 +67593,7 @@
     "id": "492f5c1c6eb81af571ff",
     "th": "พลังผู้ตรวจการ · โจมตี ${g.allyStats(c).dmg}",
     "file": "src/ui.js",
-    "line": 8040,
+    "line": 8042,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67390,7 +67610,7 @@
     "id": "a7694bd7163a448ef9e8",
     "th": "ไม่รู้จักไอเทมนี้",
     "file": "src/ui.js",
-    "line": 8064,
+    "line": 8066,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67406,7 +67626,7 @@
     "id": "990d27a1b47b5e71ed3f",
     "th": "ใช้ในฉากต่อสู้",
     "file": "src/ui.js",
-    "line": 8069,
+    "line": 8071,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67422,7 +67642,7 @@
     "id": "4ad7f15804d3608c779d",
     "th": "ใช้ได้ในห้องสอบสวนเท่านั้น",
     "file": "src/ui.js",
-    "line": 8070,
+    "line": 8072,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67438,7 +67658,7 @@
     "id": "ab1fa99f47411c195cfb",
     "th": "นำไปมอบให้บุญที่ประตูสวรรค์",
     "file": "src/ui.js",
-    "line": 8072,
+    "line": 8074,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67454,7 +67674,7 @@
     "id": "1b42088b167bb1bf56db",
     "th": "สินค้า · พ่อค้านรกรับซื้อ ${d.sell} เบี้ยกรรม",
     "file": "src/ui.js",
-    "line": 8073,
+    "line": 8075,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67472,7 +67692,7 @@
     "id": "dd54b8729de4ef675953",
     "th": "บารมีเต็มแล้ว",
     "file": "src/ui.js",
-    "line": 8074,
+    "line": 8076,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67488,7 +67708,7 @@
     "id": "0d9b5d4591d872f34549",
     "th": "ใช้จากเมนูไอเท็มในสนามรบ · ไม่ใช้${t('battle.mp')}",
     "file": "src/ui.js",
-    "line": 8076,
+    "line": 8078,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67506,7 +67726,7 @@
     "id": "c4eaa68adc188b692c68",
     "th": "ยังไม่มีกรรมให้ชำระ",
     "file": "src/ui.js",
-    "line": 8077,
+    "line": 8079,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67522,7 +67742,7 @@
     "id": "e1af7cd2bb9471fe20ae",
     "th": "พลังนี้ยังไม่ปลดล็อก",
     "file": "src/ui.js",
-    "line": 8080,
+    "line": 8082,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67538,7 +67758,7 @@
     "id": "198190f53676c76c85c1",
     "th": "พลังเต็มแล้ว",
     "file": "src/ui.js",
-    "line": 8081,
+    "line": 8083,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67554,7 +67774,7 @@
     "id": "a990eb54aed543753755",
     "th": "ลูกไฟเต็มแล้ว",
     "file": "src/ui.js",
-    "line": 8084,
+    "line": 8086,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67570,7 +67790,7 @@
     "id": "d0ec22fa4fc442069b52",
     "th": "ชุด",
     "file": "src/ui.js",
-    "line": 8100,
+    "line": 8102,
     "kind": "name",
     "speaker": null,
     "context": {
@@ -67586,7 +67806,7 @@
     "id": "19125c426cd67fec00e8",
     "th": "กำลังสวม",
     "file": "src/ui.js",
-    "line": 8105,
+    "line": 8107,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67602,7 +67822,7 @@
     "id": "b7392c9a4651b9484759",
     "th": "ยังสวมไม่ได้",
     "file": "src/ui.js",
-    "line": 8106,
+    "line": 8108,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67618,7 +67838,7 @@
     "id": "9834d35d6b178126de66",
     "th": "สวม",
     "file": "src/ui.js",
-    "line": 8106,
+    "line": 8108,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67634,7 +67854,7 @@
     "id": "9d04ec0228c224b78682",
     "th": "อาวุธของยามา",
     "file": "src/ui.js",
-    "line": 8140,
+    "line": 8142,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67650,7 +67870,7 @@
     "id": "7920f5bfd494bd6b26d1",
     "th": "ชุดของยามา",
     "file": "src/ui.js",
-    "line": 8141,
+    "line": 8143,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67666,7 +67886,7 @@
     "id": "e023a373a1d9346ae69a",
     "th": "ใช้ได้ ${available}/${state.max}",
     "file": "src/ui.js",
-    "line": 8175,
+    "line": 8177,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67685,7 +67905,7 @@
     "id": "8b056b8d9d269a5cbf55",
     "th": "ของวิเศษของยามา",
     "file": "src/ui.js",
-    "line": 8217,
+    "line": 8219,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67701,7 +67921,7 @@
     "id": "180a768fddb552dbc892",
     "th": "ของวิเศษ",
     "file": "src/ui.js",
-    "line": 8249,
+    "line": 8251,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67717,7 +67937,7 @@
     "id": "93427b79d8e895b256b8",
     "th": "ยมบาทน้อย",
     "file": "src/ui.js",
-    "line": 8254,
+    "line": 8256,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67733,7 +67953,7 @@
     "id": "5829480c45902985f953",
     "th": "พลังชีวิต",
     "file": "src/ui.js",
-    "line": 8254,
+    "line": 8256,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67749,7 +67969,7 @@
     "id": "94133178bc0b52b7f3ab",
     "th": "รับทราบ",
     "file": "src/ui.js",
-    "line": 8370,
+    "line": 8372,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67765,7 +67985,7 @@
     "id": "1efe5f36a7c490d1e7f4",
     "th": "รับสำนวนแรก",
     "file": "src/ui.js",
-    "line": 8371,
+    "line": 8373,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67780,7 +68000,7 @@
     "id": "637c5fd088566081c29b",
     "th": "รับทราบ",
     "file": "src/ui.js",
-    "line": 8371,
+    "line": 8373,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67796,7 +68016,7 @@
     "id": "bc146374f8919ef3ff35",
     "th": "รับทราบ",
     "file": "src/ui.js",
-    "line": 8386,
+    "line": 8388,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67812,7 +68032,7 @@
     "id": "8293d93548e101fbd6ad",
     "th": "🎒 กระเป๋า${n ? ` (${n})` : ''}",
     "file": "src/ui.js",
-    "line": 8456,
+    "line": 8458,
     "kind": "ui",
     "speaker": "🎒 กระเป๋า${n ? ` (${n})` ",
     "context": {
@@ -67829,7 +68049,7 @@
     "id": "62d6c06faf3cbf212cbf",
     "th": "กำลังก่อสร้างอยู่ — รออีกสักครู่",
     "file": "src/ui.js",
-    "line": 8735,
+    "line": 8737,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67845,7 +68065,7 @@
     "id": "b7079060655835c7330d",
     "th": "ฝึกสำเร็จ",
     "file": "src/ui.js",
-    "line": 8809,
+    "line": 8811,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67861,7 +68081,7 @@
     "id": "3c8c8c7a02f00e8d5906",
     "th": "บันทึกไม่สำเร็จ",
     "file": "src/ui.js",
-    "line": 8810,
+    "line": 8812,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67877,7 +68097,7 @@
     "id": "f1730a9112c8dc237170",
     "th": "ยังไม่ผ่าน",
     "file": "src/ui.js",
-    "line": 8810,
+    "line": 8812,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67893,7 +68113,7 @@
     "id": "17877532905acf59078e",
     "th": "ห่อเสบียง",
     "file": "src/ui.js",
-    "line": 8817,
+    "line": 8819,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67909,7 +68129,7 @@
     "id": "c49520366268f44c40d8",
     "th": "เก็บเข้ากระเป๋าแล้ว",
     "file": "src/ui.js",
-    "line": 8818,
+    "line": 8820,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67925,7 +68145,7 @@
     "id": "e9e71a43d8e98f11702e",
     "th": "ยามา · Max MP",
     "file": "src/ui.js",
-    "line": 8822,
+    "line": 8824,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67941,7 +68161,7 @@
     "id": "37f8af6b7472f4d129fa",
     "th": "ค่าสูงสุดใหม่ ",
     "file": "src/ui.js",
-    "line": 8823,
+    "line": 8825,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67957,7 +68177,7 @@
     "id": "aafa02616f7e69fe6a06",
     "th": "ทั้งทีม · Max HP",
     "file": "src/ui.js",
-    "line": 8827,
+    "line": 8829,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67973,7 +68193,7 @@
     "id": "6602b2f2eb8533efba88",
     "th": "ยามา ",
     "file": "src/ui.js",
-    "line": 8828,
+    "line": 8830,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67989,7 +68209,7 @@
     "id": "3e086265562e43ddaac5",
     "th": " · พวกพ้อง ",
     "file": "src/ui.js",
-    "line": 8828,
+    "line": 8830,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68005,7 +68225,7 @@
     "id": "32c2debf2d70c4c01951",
     "th": "ประสานพิพากษา",
     "file": "src/ui.js",
-    "line": 8832,
+    "line": 8834,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68021,7 +68241,7 @@
     "id": "fb2c691331f9f80a1826",
     "th": " · ความแรงรวม +",
     "file": "src/ui.js",
-    "line": 8833,
+    "line": 8835,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68037,7 +68257,7 @@
     "id": "4a35e16751a1bc9ea54b",
     "th": "ตะเกียงวิเศษ",
     "file": "src/ui.js",
-    "line": 8837,
+    "line": 8839,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68053,7 +68273,7 @@
     "id": "e6518abeb805ef7a6ed4",
     "th": "วิหารสว่างครบแล้ว",
     "file": "src/ui.js",
-    "line": 8838,
+    "line": 8840,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68069,7 +68289,7 @@
     "id": "12f67971649377bb4f3e",
     "th": "รางวัลที่ได้รับ",
     "file": "src/ui.js",
-    "line": 8844,
+    "line": 8846,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68085,7 +68305,7 @@
     "id": "53c9a5b69022f01a4848",
     "th": "ลองอีกครั้งได้",
     "file": "src/ui.js",
-    "line": 8844,
+    "line": 8846,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68098,29 +68318,26 @@
     "en": "You can try again"
   },
   {
-    "id": "9dfe7b5b0cd12dd948d0",
-    "th": "<section class=\"drill-result reward-world-panel\">\n    <div role=\"status\"><header class=\"reward-heading\">\n      <img class=\"reward-glow\" src=\"img/ui/result-glow-v1.webp?v=dr1b1-icons\" alt=\"\">\n      <div class=\"reward-title\"><img class=\"reward-banner\" src=\"img/ui/result-banner-v1.webp?v=dr1b1-icons\" alt=\"\"><h2>${title}</h2></div>\n      <p class=\"reward-who\">${esc(caption)}</p>\n    </header>${row}</div>\n    <div class=\"reward-actions\"><button type=\"button\">กลับห้อง / Return</button></div>\n  </section>",
+    "id": "3308e0f75f51d3a30a0f",
+    "th": "กลับห้อง / Return",
     "file": "src/ui.js",
-    "line": 8845,
+    "line": 8853,
     "kind": "ui",
     "speaker": null,
     "context": {
       "before": null,
       "after": null
     },
-    "template": true,
-    "variables": [
-      "title",
-      "esc(caption)",
-      "row"
-    ],
-    "status": "missing"
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Return to room"
   },
   {
     "id": "52f4296f2c1af965608e",
     "th": "ปลุกนิรา",
     "file": "src/ui.js",
-    "line": 8967,
+    "line": 8969,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68136,7 +68353,7 @@
     "id": "59f6fdf8d0559ecd420c",
     "th": "พักอีก ${st.documentCd-g.tick} วาระ",
     "file": "src/ui.js",
-    "line": 8974,
+    "line": 8976,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68153,7 +68370,7 @@
     "id": "217c54d8779556a04375",
     "th": "${t('battle.mp')}เต็มแล้ว",
     "file": "src/ui.js",
-    "line": 9058,
+    "line": 9060,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68171,7 +68388,7 @@
     "id": "021374b481ad875bbb3b",
     "th": "กำลังนอนพัก…",
     "file": "src/ui.js",
-    "line": 9069,
+    "line": 9071,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68187,7 +68404,7 @@
     "id": "3cb86b781639113d613c",
     "th": "นอนพัก",
     "file": "src/ui.js",
-    "line": 9069,
+    "line": 9071,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68203,7 +68420,7 @@
     "id": "13dc8d8313a41dc10808",
     "th": "HP ค่อย ๆ ฟื้นระหว่างนอน",
     "file": "src/ui.js",
-    "line": 9072,
+    "line": 9074,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68219,7 +68436,7 @@
     "id": "fe9dd3363fd8ba055747",
     "th": "บารมีเต็มแล้ว",
     "file": "src/ui.js",
-    "line": 9072,
+    "line": 9074,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68235,7 +68452,7 @@
     "id": "688a3c68f7be4ed762b0",
     "th": "HP ค่อย ๆ ฟื้นระหว่างนอน 5 วินาที",
     "file": "src/ui.js",
-    "line": 9072,
+    "line": 9074,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68251,7 +68468,7 @@
     "id": "87b734862b9df97f8e3a",
     "th": "เดินไปที่นอนก่อน",
     "file": "src/ui.js",
-    "line": 9072,
+    "line": 9074,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68267,7 +68484,7 @@
     "id": "919188754106fd08bb38",
     "th": "พักศาลาน้ำชา {count} คน · คนละ {minutes} นาที",
     "file": "src/ui.js",
-    "line": 9094,
+    "line": 9096,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68286,7 +68503,7 @@
     "id": "21b60d866b5096c88ed4",
     "th": "ฝึกวิชาดาบ",
     "file": "src/ui.js",
-    "line": 9101,
+    "line": 9103,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68302,7 +68519,7 @@
     "id": "c60cc60e05607b6509ec",
     "th": "ฝึกฟันดาบ",
     "file": "src/ui.js",
-    "line": 9104,
+    "line": 9106,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68318,7 +68535,7 @@
     "id": "b8806cb7492532e85178",
     "th": "เพิ่มพลังดาบ",
     "file": "src/ui.js",
-    "line": 9104,
+    "line": 9106,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68334,7 +68551,7 @@
     "id": "cd972f5d3ecc93850403",
     "th": "{name}ไม่อยู่ที่นี่ตอนนี้",
     "file": "src/ui.js",
-    "line": 9114,
+    "line": 9116,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68352,7 +68569,7 @@
     "id": "9e4130fb476c9c331f68",
     "th": "{name}ไม่อยู่ที่นี่ตอนนี้",
     "file": "src/ui.js",
-    "line": 9127,
+    "line": 9129,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68370,7 +68587,7 @@
     "id": "9677672859f93facf9ee",
     "th": "2 ครั้ง / 100 วาระ · พัก 30 วาระ · ปิดหลังเริ่มเสียครั้ง / 2 attempts per 100 ticks; 30 tick cooldown; quitting consumes attempt",
     "file": "src/ui.js",
-    "line": 9253,
+    "line": 9255,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68386,7 +68603,7 @@
     "id": "76578394cb25a26167aa",
     "th": "ผู้ฝึก / Trainee",
     "file": "src/ui.js",
-    "line": 9254,
+    "line": 9256,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68402,7 +68619,7 @@
     "id": "ee45c83bb3ca8887b2ce",
     "th": "เริ่ม / Start",
     "file": "src/ui.js",
-    "line": 9256,
+    "line": 9258,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68418,7 +68635,7 @@
     "id": "2837b790649684f31cc4",
     "th": "พัก / Pause",
     "file": "src/ui.js",
-    "line": 9257,
+    "line": 9259,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68434,7 +68651,7 @@
     "id": "3c26b7b36268c1041227",
     "th": "พลังโจมตีปกติ +1 Lv / Normal attack +1 Lv",
     "file": "src/ui.js",
-    "line": 9268,
+    "line": 9270,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68450,7 +68667,7 @@
     "id": "c989f63f5a79fd8c9280",
     "th": "เพิ่มพลังผู้ฝึกคนที่เลือก / Selected trainee only",
     "file": "src/ui.js",
-    "line": 9268,
+    "line": 9270,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68466,7 +68683,7 @@
     "id": "832b17a041a6db0d291d",
     "th": "เลือกดาบ",
     "file": "src/ui.js",
-    "line": 9275,
+    "line": 9277,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68482,7 +68699,7 @@
     "id": "9c7b6a1bc12bd503aea8",
     "th": "เลือกผู้ฝึก",
     "file": "src/ui.js",
-    "line": 9275,
+    "line": 9277,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68498,7 +68715,7 @@
     "id": "1c38f7a7d1f34d8e4c28",
     "th": "ชนะครั้งแรกในโซนเพิ่มพลังโจมตีปกติ 1 ขั้น · ชนะซ้ำได้ห่อเสบียง",
     "file": "src/ui.js",
-    "line": 9275,
+    "line": 9277,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68514,7 +68731,7 @@
     "id": "207d847d0766b6a81bd6",
     "th": "วิธีเล่น",
     "file": "src/ui.js",
-    "line": 9275,
+    "line": 9277,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68530,7 +68747,7 @@
     "id": "ccbf48469d1c82302e31",
     "th": "กดเมาส์ค้างแล้วลากผ่านท่อนไม้ที่ลอยขึ้นมา",
     "file": "src/ui.js",
-    "line": 9275,
+    "line": 9277,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68546,7 +68763,7 @@
     "id": "e852aaad511a29451724",
     "th": "คลิกปุ่มสีหรือช่องบนลาน เมื่อโน้ตเข้าแถบทอง",
     "file": "src/ui.js",
-    "line": 9275,
+    "line": 9277,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68562,7 +68779,7 @@
     "id": "dd0075cacf072e41bd37",
     "th": "โดน 10 ครั้ง",
     "file": "src/ui.js",
-    "line": 9275,
+    "line": 9277,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68578,7 +68795,7 @@
     "id": "13d8f3eb046974ac01cf",
     "th": "ก่อนพลาด 10 ครั้ง",
     "file": "src/ui.js",
-    "line": 9275,
+    "line": 9277,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68594,7 +68811,7 @@
     "id": "3b6f1df6ba875cab102c",
     "th": "ฝึกได้ 2 ครั้งใน 100 วาระ · พัก 30 วาระหลังฝึก",
     "file": "src/ui.js",
-    "line": 9275,
+    "line": 9277,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68610,7 +68827,7 @@
     "id": "1d6febae246b5899e9ce",
     "th": "เริ่มแล้วปิดเกมจะใช้สิทธิ์ 1 ครั้ง",
     "file": "src/ui.js",
-    "line": 9275,
+    "line": 9277,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68626,7 +68843,7 @@
     "id": "3d50a4c7f1747c328079",
     "th": "ดาบเริ่มต้น",
     "file": "src/ui.js",
-    "line": 9279,
+    "line": 9281,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68642,7 +68859,7 @@
     "id": "050ccb56d886df700e49",
     "th": "ยมบาทน้อย",
     "file": "src/ui.js",
-    "line": 9287,
+    "line": 9289,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68658,7 +68875,7 @@
     "id": "b08e3dc7f3c00d8ef9c5",
     "th": "เลือกใช้ฝึก",
     "file": "src/ui.js",
-    "line": 9287,
+    "line": 9289,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68674,7 +68891,7 @@
     "id": "8a0d9622ec46db8bd485",
     "th": "เล่นต่อ / Resume",
     "file": "src/ui.js",
-    "line": 9298,
+    "line": 9300,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68690,7 +68907,7 @@
     "id": "682536c96e461d1f274b",
     "th": "พัก / Pause",
     "file": "src/ui.js",
-    "line": 9298,
+    "line": 9300,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68706,7 +68923,7 @@
     "id": "6f98314870c16aad9a2f",
     "th": "เซฟไม่ได้ / Could not save",
     "file": "src/ui.js",
-    "line": 9303,
+    "line": 9305,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68722,7 +68939,7 @@
     "id": "bf30dbb5fae90201fc3b",
     "th": "ปลดล็อก",
     "file": "src/ui.js",
-    "line": 9317,
+    "line": 9319,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68738,7 +68955,7 @@
     "id": "3384b8396d354f8cf732",
     "th": "พลัง / Power",
     "file": "src/ui.js",
-    "line": 9317,
+    "line": 9319,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68754,7 +68971,7 @@
     "id": "851e6af782fc1ed90dc3",
     "th": "ตะเกียงวิเศษ +1 Lv / Lamp level",
     "file": "src/ui.js",
-    "line": 9347,
+    "line": 9349,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68770,7 +68987,7 @@
     "id": "1897dfb324b8a044c311",
     "th": "ยามา Max MP +3",
     "file": "src/ui.js",
-    "line": 9347,
+    "line": 9349,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68786,7 +69003,7 @@
     "id": "c791ce1a57c1bea93724",
     "th": "Max HP +5 ทั้งทีม / All allies",
     "file": "src/ui.js",
-    "line": 9347,
+    "line": 9349,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68802,7 +69019,7 @@
     "id": "6faefc8bc52af38cb7f2",
     "th": "ประสานพิพากษา +5% / Team Judgment",
     "file": "src/ui.js",
-    "line": 9347,
+    "line": 9349,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68818,7 +69035,7 @@
     "id": "61179ea4cc86ecbe0b8a",
     "th": "พัก / Pause",
     "file": "src/ui.js",
-    "line": 9367,
+    "line": 9369,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68834,7 +69051,7 @@
     "id": "9799252d5793713aeaed",
     "th": "เล่นต่อ / Resume",
     "file": "src/ui.js",
-    "line": 9369,
+    "line": 9371,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68850,7 +69067,7 @@
     "id": "5275f3e4799ac11e0cc9",
     "th": "พัก / Pause",
     "file": "src/ui.js",
-    "line": 9369,
+    "line": 9371,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68866,7 +69083,7 @@
     "id": "ed56e61b0bd3336f056b",
     "th": "เริ่ม / Start",
     "file": "src/ui.js",
-    "line": 9388,
+    "line": 9390,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68882,7 +69099,7 @@
     "id": "5ca61356d3b5b41e85da",
     "th": "เริ่มเลย",
     "file": "src/ui.js",
-    "line": 9475,
+    "line": 9477,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68898,7 +69115,7 @@
     "id": "2e8791f94e5aba065744",
     "th": "นั่งสมาธิ",
     "file": "src/ui.js",
-    "line": 9519,
+    "line": 9521,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68914,7 +69131,7 @@
     "id": "f00fc3a16a1dac05bd9b",
     "th": "ข้ามฉาก",
     "file": "src/ui.js",
-    "line": 9610,
+    "line": 9612,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68930,7 +69147,7 @@
     "id": "070e095c38af631bbd15",
     "th": "ออก",
     "file": "src/ui.js",
-    "line": 9611,
+    "line": 9613,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68946,7 +69163,7 @@
     "id": "c5e59666cc1fb450956b",
     "th": "ออกไปแผนที่",
     "file": "src/ui.js",
-    "line": 9620,
+    "line": 9622,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68961,7 +69178,7 @@
     "id": "4d7818b31075bf1d3b33",
     "th": "❤️ บารมี ${barHtml} <b>${num}</b>",
     "file": "src/ui.js",
-    "line": 9642,
+    "line": 9644,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68979,7 +69196,7 @@
     "id": "b45995f42896134e8c88",
     "th": "{name}จะเดินมาสร้างให้",
     "file": "src/ui.js",
-    "line": 9722,
+    "line": 9724,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68997,7 +69214,7 @@
     "id": "c81b0de16f8c420f940e",
     "th": "เข้าคิวสร้างเมื่อมีช่างว่าง",
     "file": "src/ui.js",
-    "line": 9722,
+    "line": 9724,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69013,7 +69230,7 @@
     "id": "00303a74e91d1a346b7e",
     "th": "ตรงกรรม",
     "file": "src/ui.js",
-    "line": 9725,
+    "line": 9727,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69029,7 +69246,7 @@
     "id": "c5048a6dce9a6f1bfdc0",
     "th": "ไม่ใช้ลงทัณฑ์",
     "file": "src/ui.js",
-    "line": 9725,
+    "line": 9727,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69045,7 +69262,7 @@
     "id": "0d5ad538d69016d3ca53",
     "th": "แรง",
     "file": "src/ui.js",
-    "line": 9726,
+    "line": 9728,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69061,7 +69278,7 @@
     "id": "82a22e8fc1095645dd5d",
     "th": "ยังไม่สร้าง",
     "file": "src/ui.js",
-    "line": 9730,
+    "line": 9732,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69077,7 +69294,7 @@
     "id": "a408ad03f0b061d5136a",
     "th": "สร้าง {cost} เบี้ยกรรม",
     "file": "src/ui.js",
-    "line": 9731,
+    "line": 9733,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69095,7 +69312,7 @@
     "id": "9160c2c589f0268ab021",
     "th": "เปิด${z.name}ให้ท่านคุม",
     "file": "src/ui.js",
-    "line": 9754,
+    "line": 9756,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69113,7 +69330,7 @@
     "id": "6dec22800aa94c3bf5d4",
     "th": "${z.sub ? `${z.sub} · ` : ''}ครั้งแรกเดินออกชายแดนไปเอง จากนั้นนั่งเรือลุงแจวที่ท่าเรือไปกลับได้ ",
     "file": "src/ui.js",
-    "line": 9755,
+    "line": 9757,
     "kind": "ui",
     "speaker": "${z.sub ? `${z.sub} · ` ",
     "context": {
@@ -69130,7 +69347,7 @@
     "id": "f4b1b2a30114f6265a49",
     "th": "สาขาที่ทิ้งไว้ถูกเก็บไว้ให้ ย้ายกลับมาเมื่อไหร่ก็ยังอยู่",
     "file": "src/ui.js",
-    "line": 9756,
+    "line": 9758,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69145,7 +69362,7 @@
     "id": "db87b36601f4116c8a71",
     "th": "เลื่อนขั้น",
     "file": "src/ui.js",
-    "line": 9759,
+    "line": 9761,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69161,7 +69378,7 @@
     "id": "335a5de0224f332a6d90",
     "th": "จาก",
     "file": "src/ui.js",
-    "line": 9763,
+    "line": 9765,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69177,7 +69394,7 @@
     "id": "b91c959d65bb5db63c04",
     "th": "\"สำนวนที่เจ้าตัดสินถูก ข้านับอยู่ทุกเรื่อง\" — พญายมยื่นของให้โดยไม่อธิบาย",
     "file": "src/ui.js",
-    "line": 9768,
+    "line": 9770,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69193,7 +69410,7 @@
     "id": "d9453067272a1b1d19db",
     "th": "ท่านได้เพิ่ม",
     "file": "src/ui.js",
-    "line": 9769,
+    "line": 9771,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69209,7 +69426,7 @@
     "id": "74c986c1b4fc3e7bf077",
     "th": "<div class=\"hint\">ขั้นนี้ยังไม่มีของแถม — แต่ชื่อขั้นของท่านเปลี่ยนแล้ว</div>",
     "file": "src/ui.js",
-    "line": 9773,
+    "line": 9775,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69225,7 +69442,7 @@
     "id": "a027d59db3bec4d57790",
     "th": "รับไว้",
     "file": "src/ui.js",
-    "line": 9774,
+    "line": 9776,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69241,7 +69458,7 @@
     "id": "4160ca008368d4b2e6bd",
     "th": "หน้า",
     "file": "src/ui.js",
-    "line": 9800,
+    "line": 9802,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69257,7 +69474,7 @@
     "id": "d7fe1f87aa1dee55bd06",
     "th": "จาก",
     "file": "src/ui.js",
-    "line": 9800,
+    "line": 9802,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69273,7 +69490,7 @@
     "id": "5772b41a748d2c78bff3",
     "th": "ข้ามฉาก",
     "file": "src/ui.js",
-    "line": 9804,
+    "line": 9806,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69289,7 +69506,7 @@
     "id": "00da2196a7f2ce87d967",
     "th": "ย้อนกลับ",
     "file": "src/ui.js",
-    "line": 9805,
+    "line": 9807,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69305,7 +69522,7 @@
     "id": "69ce89c8fc459158eb4d",
     "th": "ดำเนินเรื่องต่อ",
     "file": "src/ui.js",
-    "line": 9806,
+    "line": 9808,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69321,7 +69538,7 @@
     "id": "42a3de6e022b8cf8fddc",
     "th": "หน้าถัดไป →",
     "file": "src/ui.js",
-    "line": 9806,
+    "line": 9808,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69337,7 +69554,7 @@
     "id": "9b9e1135173fdfb5d323",
     "th": "ผู้คุมพาบอสโซน 4 ไปรับโทษ",
     "file": "src/ui.js",
-    "line": 9959,
+    "line": 9961,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69353,7 +69570,7 @@
     "id": "d0c4bb52e83c34073920",
     "th": "คำตัดสินสุดท้าย",
     "file": "src/ui.js",
-    "line": 9959,
+    "line": 9961,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69369,7 +69586,7 @@
     "id": "139458dab2bfa0173ca8",
     "th": "ผู้คุมรับหมายและพาบอสโซน 4 ไปรับโทษตามคำตัดสินของยมบาทน้อย นิราบันทึกคดีเรียบร้อยแล้ว",
     "file": "src/ui.js",
-    "line": 9959,
+    "line": 9961,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69385,7 +69602,7 @@
     "id": "5640752d2b5d22e26af5",
     "th": "ดำเนินเรื่องต่อ",
     "file": "src/ui.js",
-    "line": 9959,
+    "line": 9961,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69401,7 +69618,7 @@
     "id": "c9d3f4db10db27b28f88",
     "th": "นิรา: จับกุม ${name} มาถึงแท่นตัดสินแล้ว ขอให้ท่านสอบสวนและเลือกบทลงโทษ",
     "file": "src/ui.js",
-    "line": 9995,
+    "line": 9997,
     "kind": "ui",
     "speaker": "นิรา",
     "context": {
@@ -69419,7 +69636,7 @@
     "id": "9a9325b75ca45fbbe33f",
     "th": "เริ่มสอบสวน",
     "file": "src/ui.js",
-    "line": 9995,
+    "line": 9997,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69435,7 +69652,7 @@
     "id": "88768b581946d3827ca0",
     "th": "ถามเพิ่มเติม",
     "file": "src/ui.js",
-    "line": 9995,
+    "line": 9997,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69451,7 +69668,7 @@
     "id": "c724b05f4ee5a885ab79",
     "th": "สอบสวนข้อกล่าวหา",
     "file": "src/ui.js",
-    "line": 9995,
+    "line": 9997,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69467,7 +69684,7 @@
     "id": "c9a7c658ed4223798aa2",
     "th": "ใช้กระจกวิเศษ",
     "file": "src/ui.js",
-    "line": 9995,
+    "line": 9997,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69483,7 +69700,7 @@
     "id": "16323b32b79fee350701",
     "th": " · จำเป็น",
     "file": "src/ui.js",
-    "line": 9995,
+    "line": 9997,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69498,7 +69715,7 @@
     "id": "6a07de3d985a9f7799e9",
     "th": "นิราอ่านสำนวน: ใช้อำนาจข่มเหงวิญญาณ ปิดกั้นเส้นทางชายแดน และก่อความเดือดร้อน บอสยอมรับต่อหน้าศาลแล้ว",
     "file": "src/ui.js",
-    "line": 9996,
+    "line": 9998,
     "kind": "ui",
     "speaker": "นิราอ่านสำนวน",
     "context": {
@@ -69514,7 +69731,7 @@
     "id": "1ff9f6e1c35cb12d3ae7",
     "th": "<p>สอบสวนก่อนออกหมายลงทัณฑ์</p>",
     "file": "src/ui.js",
-    "line": 9996,
+    "line": 9998,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69530,7 +69747,7 @@
     "id": "ffbd109b4f1e0e32df19",
     "th": "กระจกวิเศษเฉลย",
     "file": "src/ui.js",
-    "line": 9997,
+    "line": 9999,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69546,7 +69763,7 @@
     "id": "4cefb7d9295ea2fe0464",
     "th": "ผู้คุม",
     "file": "src/ui.js",
-    "line": 9997,
+    "line": 9999,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69562,7 +69779,7 @@
     "id": "468c974c5cf8fcb35138",
     "th": "ความแรงสูงสุด",
     "file": "src/ui.js",
-    "line": 9997,
+    "line": 9999,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69578,7 +69795,7 @@
     "id": "39ebc790bbbe6905b48f",
     "th": "สถานที่ลงทัณฑ์",
     "file": "src/ui.js",
-    "line": 9998,
+    "line": 10000,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69594,7 +69811,7 @@
     "id": "9c1b966928415fdd04f0",
     "th": "เลือกสถานที่",
     "file": "src/ui.js",
-    "line": 9998,
+    "line": 10000,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69610,7 +69827,7 @@
     "id": "8d7b40b693118191c898",
     "th": "ผู้คุม",
     "file": "src/ui.js",
-    "line": 9999,
+    "line": 10001,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69626,7 +69843,7 @@
     "id": "444d975da394900af82b",
     "th": "เลือกผู้คุม",
     "file": "src/ui.js",
-    "line": 9999,
+    "line": 10001,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69642,7 +69859,7 @@
     "id": "b167d2b3aec8e6e69304",
     "th": "ความแรง",
     "file": "src/ui.js",
-    "line": 10000,
+    "line": 10002,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69658,7 +69875,7 @@
     "id": "a68c0d4af8bd6e813d71",
     "th": "เลือกความแรง",
     "file": "src/ui.js",
-    "line": 10000,
+    "line": 10002,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69674,7 +69891,7 @@
     "id": "566bcc96e4258e182516",
     "th": "<p>คดีสุดท้ายต้องใช้กระจกวิเศษ แล้วเลือกสถานที่ ผู้คุม และความแรงสูงสุดตามที่กระจกเฉลย</p>",
     "file": "src/ui.js",
-    "line": 10001,
+    "line": 10003,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69689,7 +69906,7 @@
     "id": "b2806d82b73f0699953f",
     "th": "ออกหมาย · ให้ผู้คุมพาไปลงทัณฑ์",
     "file": "src/ui.js",
-    "line": 10002,
+    "line": 10004,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69705,7 +69922,7 @@
     "id": "b3d7207e8784f0ea47a6",
     "th": "แท่นตัดสิน",
     "file": "src/ui.js",
-    "line": 10003,
+    "line": 10005,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69721,7 +69938,7 @@
     "id": "9cfcb061d1c51e8b0708",
     "th": "ยมบาทน้อย",
     "file": "src/ui.js",
-    "line": 10003,
+    "line": 10005,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69737,7 +69954,7 @@
     "id": "3c821d913736a869c3fb",
     "th": "ถูกจับมัด",
     "file": "src/ui.js",
-    "line": 10003,
+    "line": 10005,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69753,7 +69970,7 @@
     "id": "e85333cc2d79d1a251ce",
     "th": "นิรา",
     "file": "src/ui.js",
-    "line": 10003,
+    "line": 10005,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69769,7 +69986,7 @@
     "id": "c1f4ccc03b6c2fd28673",
     "th": "ผู้คุมกำลังพา ${c.name} ไปลงทัณฑ์",
     "file": "src/ui.js",
-    "line": 10016,
+    "line": 10018,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69787,7 +70004,7 @@
     "id": "bc203a92a7b43908a71f",
     "th": "${c.name} กำลังรับทัณฑ์ · ความแรง ${INTENSITY[c.pick.intensity]}",
     "file": "src/ui.js",
-    "line": 10016,
+    "line": 10018,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69806,7 +70023,7 @@
     "id": "3b3a7b231d044425a423",
     "th": "ผู้คุมกำลังปล่อย ${c.name} กลับชายแดน",
     "file": "src/ui.js",
-    "line": 10016,
+    "line": 10018,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69824,7 +70041,7 @@
     "id": "9ff7414db4519058ba65",
     "th": "ข้ามฉาก",
     "file": "src/ui.js",
-    "line": 10081,
+    "line": 10083,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69840,7 +70057,7 @@
     "id": "f8f85ab75582ce3eb10e",
     "th": "ย้อนกลับ",
     "file": "src/ui.js",
-    "line": 10082,
+    "line": 10084,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69856,7 +70073,7 @@
     "id": "1433b9e2d8d5cc76d1eb",
     "th": "พลัง",
     "file": "src/ui.js",
-    "line": 10245,
+    "line": 10247,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69872,7 +70089,7 @@
     "id": "b5ea503ea1ffb7f030b8",
     "th": "ได้ไอเท็มใหม่",
     "file": "src/ui.js",
-    "line": 10247,
+    "line": 10249,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69888,7 +70105,7 @@
     "id": "6a62f5b63010030a4533",
     "th": "ได้พลังใหม่",
     "file": "src/ui.js",
-    "line": 10247,
+    "line": 10249,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69904,7 +70121,7 @@
     "id": "c9c30aa103a612645e1e",
     "th": "เข้าใจแล้ว",
     "file": "src/ui.js",
-    "line": 10252,
+    "line": 10254,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69917,28 +70134,42 @@
     "en": "Got it"
   },
   {
-    "id": "1c3d425294bb1ac3e9dc",
-    "th": "<div style=\"position:relative;min-height:60vh;display:grid;place-items:center;overflow:hidden;background:#160c20\">\n    <img src=\"${esc(recovery.bg || teaBackground(recovery.zone))}\" alt=\"\" style=\"position:absolute;width:100%;height:100%;object-fit:cover;opacity:.35\">\n    <img src=\"${yamaDownImage(recovery.outfit)}\" alt=\"ยมบาทน้อยนอนสลบ\" style=\"position:relative;width:50%;max-height:45vh;object-fit:contain\">\n    <p style=\"position:absolute;bottom:1rem;text-align:center\">ยมบาทน้อยหมดแรง… กำลังพากลับศาลาน้ำชา / Exhausted… returning to tea pavilion</p></div>",
+    "id": "50fafac0f7a7e0acfb22",
+    "th": "ยมบาทน้อยนอนสลบ",
     "file": "src/ui.js",
-    "line": 10267,
+    "line": 10271,
     "kind": "ui",
     "speaker": null,
     "context": {
       "before": null,
       "after": null
     },
-    "template": true,
-    "variables": [
-      "esc(recovery.bg || teaBackground(recovery.zone))",
-      "yamaDownImage(recovery.outfit)"
-    ],
-    "status": "missing"
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Yama has collapsed"
+  },
+  {
+    "id": "d2a40500d80bdacb8f10",
+    "th": "ยมบาทน้อยหมดแรง… กำลังพากลับศาลาน้ำชา / Exhausted… returning to tea pavilion",
+    "file": "src/ui.js",
+    "line": 10272,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Yama is exhausted… Returning to the Tea Pavilion."
   },
   {
     "id": "459ca45d9c72dbbe47f3",
     "th": "กลับมาที่${z.name}",
     "file": "src/ui.js",
-    "line": 10303,
+    "line": 10305,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69955,7 +70186,7 @@
     "id": "09adb2d471b98517a045",
     "th": "${z.sub ? `${z.sub}\\n\\n` : ''}สถานี ยมทูต และคิวที่ท่านทิ้งไว้ที่สาขานี้ยังอยู่ครบเหมือนวันที่ท่านจากไป",
     "file": "src/ui.js",
-    "line": 10304,
+    "line": 10306,
     "kind": "ui",
     "speaker": "${z.sub ? `${z.sub}\\n\\n` ",
     "context": {
@@ -69972,7 +70203,7 @@
     "id": "bb145c4660306c87d988",
     "th": "เริ่มงาน",
     "file": "src/ui.js",
-    "line": 10304,
+    "line": 10306,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -69987,7 +70218,7 @@
     "id": "e73b8e8633d01a89ae3b",
     "th": "เปิดสาขาใหม่ให้ท่านแล้ว",
     "file": "src/ui.js",
-    "line": 10436,
+    "line": 10438,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -70002,7 +70233,7 @@
     "id": "25b069440a22c31d02c1",
     "th": "ขั้น \"${LEVELS[g.level - 1].name}\" เปิด${zs.map(z => z.name).join(' และ ')}ให้ท่านคุมได้แล้ว\\n\\n",
     "file": "src/ui.js",
-    "line": 10437,
+    "line": 10439,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -70020,7 +70251,7 @@
     "id": "85126a97686b75a9329d",
     "th": " และ ",
     "file": "src/ui.js",
-    "line": 10437,
+    "line": 10439,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -70035,7 +70266,7 @@
     "id": "2d115f917e7fa31cc985",
     "th": "ครั้งแรกเดินออกชายแดนไปเอง จากนั้นนั่งเรือลุงแจวที่ท่าเรือไปกลับได้",
     "file": "src/ui.js",
-    "line": 10438,
+    "line": 10440,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -70050,7 +70281,7 @@
     "id": "244126a345ad026e7d65",
     "th": "รับทราบ",
     "file": "src/ui.js",
-    "line": 10438,
+    "line": 10440,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -70066,7 +70297,7 @@
     "id": "509729326b41c848db8a",
     "th": "ตักเตือนเรื่องคิวล้น ${w.n}/${w.of}",
     "file": "src/ui.js",
-    "line": 10459,
+    "line": 10461,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -70084,7 +70315,7 @@
     "id": "eae9787a95977c56bea6",
     "th": "ระเบียบถูกยกให้ตั้งหลักใหม่แล้ว — เหลือโอกาสอีก ${w.of - w.n} ครั้ง",
     "file": "src/ui.js",
-    "line": 10461,
+    "line": 10463,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -70101,7 +70332,7 @@
     "id": "3c5058f63a70fba55cf3",
     "th": "ครั้งหน้าไม่มีเตือนแล้ว พ่อจะลงมาเอง",
     "file": "src/ui.js",
-    "line": 10462,
+    "line": 10464,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -70116,7 +70347,7 @@
     "id": "c4dcbaa9ff8c9ec4b0ea",
     "th": "รับทราบ",
     "file": "src/ui.js",
-    "line": 10462,
+    "line": 10464,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -70132,7 +70363,7 @@
     "id": "92b9f158f136f4b7275e",
     "th": "ตรวจการ — ผ่าน",
     "file": "src/ui.js",
-    "line": 10474,
+    "line": 10476,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -70147,7 +70378,7 @@
     "id": "79d0a56d58945a4cb84d",
     "th": "ตรวจการ — ไม่ผ่าน",
     "file": "src/ui.js",
-    "line": 10474,
+    "line": 10476,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -70162,7 +70393,7 @@
     "id": "affe44b9eb7c9652b66c",
     "th": "\"ระเบียบ ${Math.round(g.order)} คะแนนเฉลี่ย ${k.avg} ... พอใช้ได้\" ท่านพูดแค่นั้นแล้วก็เงียบ — ผ่านแล้ว ${g.kpiPassed} จาก 3 รอบ",
     "file": "src/ui.js",
-    "line": 10476,
+    "line": 10478,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -70181,7 +70412,7 @@
     "id": "7dbe9456d0f0eb0cc916",
     "th": "\"ระเบียบ ${Math.round(g.order)} คะแนนเฉลี่ย ${k.avg}\" ท่านอ่านตัวเลขออกเสียงช้า ๆ ทีละตัว แล้วไม่พูดอะไรต่อ",
     "file": "src/ui.js",
-    "line": 10477,
+    "line": 10479,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -70199,7 +70430,7 @@
     "id": "8743e80c62350a399802",
     "th": "<h2>【${esc(ev.title)}】</h2><p style=\"line-height:var(--leading-body)\">${esc(ev.text)}</p>\n      <div class=\"row\"><button class=\"gold\" data-close>รับทราบ</button></div>",
     "file": "src/ui.js",
-    "line": 10488,
+    "line": 10490,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -70217,7 +70448,7 @@
     "id": "3804931d39086b73733d",
     "th": "กำลังโหลดภาษาไทย…",
     "file": "src/ui.js",
-    "line": 10623,
+    "line": 10625,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -70232,7 +70463,7 @@
     "id": "9cac224233e96e28b1c7",
     "th": "โหลดภาษาอังกฤษไม่สำเร็จ กรุณาโหลดหน้าเกมใหม่แล้วลองอีกครั้ง",
     "file": "src/ui.js",
-    "line": 10640,
+    "line": 10642,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -70248,7 +70479,7 @@
     "id": "c946f9f70e4326509ea7",
     "th": "บันทึกไม่ได้",
     "file": "src/ui.js",
-    "line": 10678,
+    "line": 10680,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -70264,7 +70495,7 @@
     "id": "a62bba86a2c216be7bc4",
     "th": "ปิด",
     "file": "src/ui.js",
-    "line": 10678,
+    "line": 10680,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -70280,7 +70511,7 @@
     "id": "f066b461c673acf434a3",
     "th": "อ่านข้อมูลเซฟเดิมไม่ได้ ข้อมูลยังเก็บไว้และไม่ถูกเขียนทับ",
     "file": "src/ui.js",
-    "line": 10697,
+    "line": 10699,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -70296,7 +70527,7 @@
     "id": "f6fcd5715dffb8c82a6d",
     "th": "<div id=\"home-language\" role=\"group\" aria-labelledby=\"s-language-label\">\n      <span id=\"s-language-label\" data-t=\"settings.language\"></span>\n      <div class=\"settings-gfx-options\">\n        <button type=\"button\" class=\"settings-gfx-opt\" lang=\"th\" data-home-lang=\"th\">ไทย</button>\n        <button type=\"button\" class=\"settings-gfx-opt\" lang=\"en\" data-home-lang=\"en\">English</button>\n      </div>\n    </div>",
     "file": "src/ui.js",
-    "line": 10744,
+    "line": 10746,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -70311,7 +70542,7 @@
     "id": "6998b70ba7d03c91e835",
     "th": "สามร้อยปีที่ไม่มีใครอยากพูดถึง",
     "file": "src/ui.js",
-    "line": 10912,
+    "line": 10914,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -70327,7 +70558,7 @@
     "id": "5709d515c8628d1c56f8",
     "th": "โซนสุวรรณภูมิเคยมีผู้คุมสิบสองคน ตอนนี้เหลือสองคน และสำนวนที่ยังไม่มีใครกล้าเปิดอ่าน",
     "file": "src/ui.js",
-    "line": 10912,
+    "line": 10914,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -70343,7 +70574,7 @@
     "id": "999c9f75a68df5a651ba",
     "th": "งานแรกของลูกพญายม",
     "file": "src/ui.js",
-    "line": 10913,
+    "line": 10915,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -70359,7 +70590,7 @@
     "id": "e11ad0bbf1db428d62a2",
     "th": "“เจ้าจะไม่ตัดสินจากหน้าตา จากคำร่ำลือ หรือจากความโกรธของตัวเอง” พ่อวางตรายมบาทลงในมือยมบาทน้อย",
     "file": "src/ui.js",
-    "line": 10913,
+    "line": 10915,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -70375,7 +70606,7 @@
     "id": "9e84f06822f9645ae7d1",
     "th": "แฟ้มเล่มแรก",
     "file": "src/ui.js",
-    "line": 10914,
+    "line": 10916,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -70391,7 +70622,7 @@
     "id": "d5bd7aacc0ee5343f372",
     "th": "“นิราจะอ่านสำนวนให้ท่าน และแค่คอยช่วยอยู่ด้านหลัง” พ่อแนะนำก่อนให้นิราเปิดแฟ้ม นิราอ่านเพียงสิ่งที่คนบนโลกเห็น บางวิญญาณดูดี บางวิญญาณดูร้าย แต่สิ่งที่ซ่อนอยู่จะปรากฏก็ต่อเมื่อเจ้าสอบสวน",
     "file": "src/ui.js",
-    "line": 10914,
+    "line": 10916,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -70407,7 +70638,7 @@
     "id": "a239f605e20a709912c0",
     "th": "คำตัดสินเดินได้",
     "file": "src/ui.js",
-    "line": 10915,
+    "line": 10917,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -70423,7 +70654,7 @@
     "id": "1f80891e4859fb25f7b3",
     "th": "เมื่อออกหมาย ยมทูตจะพาวิญญาณไปยังสถานที่ที่เจ้าสร้างไว้ ตัดสินให้ตรงกรรมและตรงวาระ เพราะทุกคำสั่งมีผลตามมา",
     "file": "src/ui.js",
-    "line": 10915,
+    "line": 10917,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -70439,7 +70670,7 @@
     "id": "f71dadccb36930873408",
     "th": "กฎข้อเดียวที่ห้ามลืม",
     "file": "src/ui.js",
-    "line": 10916,
+    "line": 10918,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -70455,7 +70686,7 @@
     "id": "d325ca8e12fe656e3673",
     "th": "“ทัณฑ์ที่เกินกรรมไม่ได้หายไปไหน มันกลับมาอยู่ในบัญชีของผู้ตัดสิน” พ่อให้ ${BAL.startCoin} เบี้ยกรรม แล้วปล่อยให้เจ้ารับสำนวนแรก",
     "file": "src/ui.js",
-    "line": 10916,
+    "line": 10918,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -70473,7 +70704,7 @@
     "id": "fb9ff089e751e3d66e39",
     "th": "เรื่องเปิดเกม หน้า ${page + 1} จาก ${pages.length}",
     "file": "src/ui.js",
-    "line": 10921,
+    "line": 10923,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -70492,7 +70723,7 @@
     "id": "4e48fab4b874e3dfcf9b",
     "th": "อเวจี · บทนำ",
     "file": "src/ui.js",
-    "line": 10924,
+    "line": 10926,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -70508,7 +70739,7 @@
     "id": "6eaca6c5e4c2074adfcd",
     "th": "ปิดบทนำ",
     "file": "src/ui.js",
-    "line": 10927,
+    "line": 10929,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -70524,7 +70755,7 @@
     "id": "f5254f8b01597e764154",
     "th": "ข้ามบทนำ",
     "file": "src/ui.js",
-    "line": 10927,
+    "line": 10929,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -70540,7 +70771,7 @@
     "id": "c7edd7afbd337146e9da",
     "th": "กลับหน้าเมนู",
     "file": "src/ui.js",
-    "line": 10927,
+    "line": 10929,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -70556,7 +70787,7 @@
     "id": "b15fde06be24d9b5a775",
     "th": "รับงาน",
     "file": "src/ui.js",
-    "line": 10927,
+    "line": 10929,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -70572,7 +70803,7 @@
     "id": "5c7cebbf61f2a4762d21",
     "th": "หน้าถัดไป →",
     "file": "src/ui.js",
-    "line": 10927,
+    "line": 10929,
     "kind": "ui",
     "speaker": null,
     "context": {
