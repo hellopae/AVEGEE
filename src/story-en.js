@@ -9,6 +9,7 @@ import * as z4c from './z4c-raw.js';
 /** Names go through their own table: บุญ is also "merit" and ดำ is also "black". */
 const NAMES = new Map([
   ['ยามา', 'Yama'],
+  ['อากุระ', 'Akura'],
   ['ลิงเฒ่าแห่งเขาฮวยก๊วย', 'Old Mountain Ape'],
   ['ทัณฑ์', 'Taan'],
   ['เพลิง', 'Plerng'],
@@ -169,6 +170,9 @@ const TAIL = '(?:ครับ|ค่ะ|เจ้าค่ะ)?';
 
 /** Sentences the game puts together. Each returns null when a piece has no English, so a line is never half translated. */
 const PATTERNS = [
+  [/^🔥 (.+)ถูกเผาจนใช้การไม่ได้ — ระเบียบตก 8 · ไล่เปรตแล้วเรียก(คนงาน|ทัณฑ์)มาซ่อม$/,
+    ([, station, who]) => `🔥 ${tx(station)} is out of service after the fire. Order −8. Drive off the hungry ghost, then call ${who === 'คนงาน' ? 'the workers' : 'Taan'} for repairs.`],
+  [/^เรียก(.+)มาซ่อม$/, ([, who]) => `Call ${who === 'คนงาน' ? 'the workers' : txName(who)} to repair`],
   // a soul's claims and answers, in any of the voices of data.js PRON
   [new RegExp(`^“(.+)” หรือ${TAIL} ชื่อเป็นชื่อ${SELF}จริง แต่เรื่องที่ต่อท้ายนั่นไม่ใช่$`), ([, charge]) =>
     en(charge, c => `‘${c},’ you say? The name is mine, all right. What comes after it isn't.`)],

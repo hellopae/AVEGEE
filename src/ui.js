@@ -1001,7 +1001,7 @@ function drawSide() {
   if (side === 'log') {
     box.className = 'log';
     box.innerHTML = teamReportsHtml(g)+g.logs.map(l =>
-      `<div class="${l.kind}"><span style="opacity:.45">[${String(l.t).padStart(3, '0')}]</span> ${iconize(esc(l.text))}</div>`).join('');
+      `<div class="${l.kind}"><span style="opacity:.45">[${String(l.t).padStart(3, '0')}]</span> ${iconize(esc(l.text?.startsWith('🔥 ') ? tx(l.text) : l.text))}</div>`).join('');
     bindTeamReports(box,g,refresh);
     return;
   }
@@ -9733,18 +9733,19 @@ function renderStoryComic(root, story, onDone, intermission = null, card = null)
   const paint = () => {
     stopVideo();
     const p = story.pages[page];
+    const en = typeof getLang === 'function' && getLang() === 'en';
     const playVideo = p.video;
     const media = playVideo
       ? `<video src="${esc(p.video)}" poster="${esc(p.poster || p.image)}" autoplay muted playsinline controls preload="auto" aria-label="${esc(p.title)}"></video>`
       : `<img src="${revisedImageUrl(p.image)}" alt="${esc(p.title)}"${p.imageFallback ? ` onerror="this.onerror=${p.fallback ? `function(){this.onerror=null;this.src='${placeholder(p.fallback)}'}` : 'null'};this.src='${p.imageFallback}'"` : p.fallback ? ` onerror="this.onerror=null;this.src='${placeholder(p.fallback)}'"` : ''}>`;   // p.imageFallback: the first picture may not be drawn yet (FB3 cut-zN-guard-freed) -> the older one, then the placeholder
     const at = card ? card.at : page + 1, total = card ? card.total : story.pages.length;
-    root.innerHTML = `<div class="intro-comic${p.full ? ' is-full' : ''}" role="region" aria-label="${esc(story.title)} หน้า ${at} จาก ${total}">
+    root.innerHTML = `<div class="intro-comic${p.full ? ' is-full' : ''}" role="region" aria-label="${esc(story.title)} ${en ? 'page' : 'หน้า'} ${at} ${en ? 'of' : 'จาก'} ${total}">
       <div class="intro-comic-frame">${media}
         <div class="intro-comic-head"><span>${esc(p.badge || story.title)}</span><span>${at} / ${total}</span></div>
       </div><div class="intro-comic-caption"><h2>${esc(p.title)}</h2><p style="white-space:pre-line">${p.speakerPortrait ? `<img src="${esc(revisedImageUrl(p.speakerPortrait))}" alt="" style="float:right;width:min(24%,144px);margin:0 0 8px 12px">` : ''}${esc(p.line)}</p></div>
-      <div class="intro-comic-controls"><button data-story-skip>ข้ามฉาก</button>
-        <button data-story-back ${(card ? card.canBack : page) ? '' : 'disabled'}>← ย้อนกลับ</button>
-        <button class="gold" data-story-next>${(card ? card.last : page + 1 === story.pages.length) ? 'ดำเนินเรื่องต่อ' : 'หน้าถัดไป →'}</button></div></div>`;
+      <div class="intro-comic-controls"><button data-story-skip>${en ? 'Skip scene' : 'ข้ามฉาก'}</button>
+        <button data-story-back ${(card ? card.canBack : page) ? '' : 'disabled'}>← ${en ? 'Back' : 'ย้อนกลับ'}</button>
+        <button class="gold" data-story-next>${(card ? card.last : page + 1 === story.pages.length) ? (en ? 'Continue' : 'ดำเนินเรื่องต่อ') : (en ? 'Next page →' : 'หน้าถัดไป →')}</button></div></div>`;
     prepareComicImages(root);
     if (playVideo) {
       const video = root.querySelector('video');
@@ -9857,7 +9858,7 @@ function openBattleReward() {
   if (!r.guideZone && !rows.length && !newPower) rows.push(`<div class="reward-none">${esc(t('reward.noDrop'))}</div>`);
   modal(`${r.background && !atGate ? `<img class="reward-world-image" src="${esc(r.background)}"${roadPosition ? ` style="object-position:${roadPosition}"` : ''} alt="${esc(t('reward.background'))}">` : ''}<section class="reward-world-panel">
     <header class="reward-heading"><img class="reward-glow" src="img/ui/result-glow-v1.webp?v=dr1b1-icons" alt="" aria-hidden="true" onerror="this.remove()"><div class="reward-title"><img class="reward-banner" src="img/ui/result-banner-v1.webp?v=dr1b1-icons" alt="" aria-hidden="true" onerror="this.remove()"><h2>${esc(r.title || t('reward.title'))}</h2></div>
-    ${profile ? `<img class="reward-victory-profile" src="${esc(profile.art)}" alt="${esc(r.who || '')}"><p class="reward-description">${esc(getLang() === 'en' ? profile.en : profile.th)}</p>` : `<p class="reward-who">${esc(r.who || '')}</p>`}${r.description ? `<p class="reward-description">${esc(r.description)}</p>` : ''}</header>
+    ${profile ? `<img class="reward-victory-profile" src="${esc(profile.art)}" alt="${esc(r.who || '')}"><p class="reward-description">${esc(getLang() === 'en' ? profile.en : profile.th)}</p>` : `<p class="reward-who">${esc(r.newPower ? txName(r.who || '') : r.who || '')}</p>`}${r.description ? `<p class="reward-description">${esc(r.description)}</p>` : ''}</header>
     <div class="reward-content">${newPower}<section class="reward-totals"><h3>${esc(t('reward.summary'))}</h3><div class="reward-list">${totals.join('') || `<p class="reward-none">${esc(t('reward.noGain'))}</p>`}</div></section>
       <section class="reward-loot"><h3>${esc(t('reward.loot'))}</h3><div class="reward-list">${rows.join('')}</div></section></div>
     <p class="b3-sr-only" role="status" aria-live="polite" aria-atomic="true" data-reward-live></p>
@@ -10257,7 +10258,8 @@ g.onChange = () => {
     const p = g.pendingDadPunish; g.pendingDadPunish = null;
     openDadPunish(p); return;
   }
-  if (g.pendingReward?.encounter && !g.battle) {
+  // Give the new move its receipt before Akura's surrender and court sequence.
+  if ((g.pendingReward?.encounter || g.pendingReward?.newPower) && !g.battle) {
     if (!dlg.open && !rewardOpen) openBattleReward();
     return;
   }

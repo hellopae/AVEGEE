@@ -4894,7 +4894,14 @@ const API = {
       B.breachFinale = 'ready'; B.actorId = 'you'; B.selectedFoeId = boss.id; B.teamReadyTurn = 0;
       if (ryujin) { B.finaleMove = 'musashiStrike'; B.storyInterlude = RYUJIN.strikeStory; }
       // FB13-CS1b: B.newPower = the reward page of this fight is where the new power is told (ui.js openBattleReward)
-      else if (asiaBreach) { this.abilities.bigFire = true; B.newPower = 'bigFire'; B.finaleMove = 'fire'; B.storyInterlude = 'asia-big-fire-unlock'; }
+      else if (asiaBreach) {
+        B.finaleMove = 'fire';
+        if (!this.abilities.bigFire) {
+          this.abilities.bigFire = true;
+          B.newPower = 'bigFire';
+          B.storyInterlude = 'asia-big-fire-unlock';
+        }
+      }
       else { this.abilities.teamJudgment = true; B.storyInterlude = 'th-team-judgment-unlock'; }
       this.onChange();
       return true;
