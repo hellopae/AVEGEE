@@ -9442,7 +9442,7 @@ function openStation(k, emergency = false, atPractice = false) {
         const back=stage.querySelector('.reward-actions button');
         back.onclick=close;
         back.focus({preventScroll:true});
-      },close,k==='krajok'?{zone,treasure:mirrorCharge?.placedItem()}:{zone,light,trainee:pick()?artUrl('crew-'+pick().k):null,breathPose:R.breathPose,hero:heroFace(),left:artUrl('crew-kan'),right:artUrl('crew-nira')},()=>paused);
+      },close,k==='krajok'?{zone,treasure:mirrorCharge?.placedItem()}:{zone,light,trainee:pick(),breathPose:R.breathPose,hero:heroFace(),left:artUrl('crew-kan'),right:artUrl('crew-nira')},()=>paused);
     };
   }
 
@@ -9536,7 +9536,7 @@ function openStation(k, emergency = false, atPractice = false) {
       try {
         trainee=choose();
         cleanup = game.run(stage, {
-          zone, traineeArt:trainee?artUrl('crew-'+trainee.k):null,
+          zone, trainee,
           held: () => !!mgPause?.paused(),
           level: stx.speedLv || 0, alive: () => !closed && active(), paused: () => g.paused,
           reward: () => Math.max(0,Math.min(8,100-g.order)),

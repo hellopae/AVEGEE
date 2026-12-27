@@ -46771,7 +46771,7 @@
     "id": "7fb9395443b8b0671a04",
     "th": "แบกหิน",
     "file": "src/minigames/lan.js",
-    "line": 13,
+    "line": 14,
     "kind": "name",
     "speaker": null,
     "context": {
@@ -46787,7 +46787,7 @@
     "id": "e53530be9e30f9a77333",
     "th": "แตะรัว ๆ ที่ปุ่มเพื่อแบกหินไปให้ถึงธง — หยุดแตะแล้วแรงจะค่อย ๆ ลด",
     "file": "src/minigames/lan.js",
-    "line": 15,
+    "line": 16,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -46899,7 +46899,7 @@
     "id": "c61dbf240b39c45af544",
     "th": "กระโดด / Jump",
     "file": "src/minigames/station-drills.js",
-    "line": 79,
+    "line": 77,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -46915,7 +46915,7 @@
     "id": "a8e10419abd48fdcefe8",
     "th": "เชือกเกี่ยวเท้า! / TRIPPED",
     "file": "src/minigames/station-drills.js",
-    "line": 169,
+    "line": 119,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -46931,7 +46931,7 @@
     "id": "802fa27568fa30d0559b",
     "th": "กระโดด! / JUMP!",
     "file": "src/minigames/station-drills.js",
-    "line": 169,
+    "line": 119,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -46947,7 +46947,7 @@
     "id": "f70f75d9f1ebae3bd570",
     "th": "เตรียม / READY",
     "file": "src/minigames/station-drills.js",
-    "line": 169,
+    "line": 119,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -46963,7 +46963,7 @@
     "id": "7829dc6c79a8f0748487",
     "th": "หมุนกระจก / Temple mirrors",
     "file": "src/minigames/station-drills.js",
-    "line": 176,
+    "line": 126,
     "kind": "name",
     "speaker": null,
     "context": {
@@ -46979,7 +46979,7 @@
     "id": "d3fc168243da7e73ec67",
     "th": "เลื่อนองศาให้แสงสะท้อนผ่านกระจกทุกบานไปตกบนของวิเศษ ค้าง 2 วินาที / Reflect the beam through every mirror onto the treasure for 2 s.",
     "file": "src/minigames/station-drills.js",
-    "line": 176,
+    "line": 126,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -46995,7 +46995,7 @@
     "id": "d6341eebb6ec4bc8a589",
     "th": "กำหนดลมหายใจ",
     "file": "src/minigames/station-drills.js",
-    "line": 177,
+    "line": 127,
     "kind": "name",
     "speaker": null,
     "context": {
@@ -47011,7 +47011,7 @@
     "id": "58d4cd0a61811147a550",
     "th": "กดพุทโธค้างขณะหายใจเข้า แล้วปล่อยเมื่อวงสีขาวทับวงสีทอง ให้ได้ 5 รอบ",
     "file": "src/minigames/station-drills.js",
-    "line": 177,
+    "line": 127,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -47027,7 +47027,7 @@
     "id": "59f6e2a6f21f7094276b",
     "th": "ฝึกพละกำลัง",
     "file": "src/minigames/station-drills.js",
-    "line": 178,
+    "line": 128,
     "kind": "name",
     "speaker": null,
     "context": {
@@ -47043,7 +47043,7 @@
     "id": "b9469d4333f3207a9e15",
     "th": "หยิบหิน กดก้าวครั้งละหนึ่งก้าว แล้ววางที่พื้นลานฝั่งซ้ายให้ครบ 3 ก้อนใน 30 วินาที",
     "file": "src/minigames/station-drills.js",
-    "line": 178,
+    "line": 128,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -47059,7 +47059,7 @@
     "id": "cc565295efbbf247911b",
     "th": "ฝึกความสามัคคี / Team rope jump",
     "file": "src/minigames/station-drills.js",
-    "line": 179,
+    "line": 129,
     "kind": "name",
     "speaker": null,
     "context": {
@@ -47075,7 +47075,7 @@
     "id": "0404cbf2e7c271922263",
     "th": "กดกระโดดหรือ Space ตอนเชือกถึงเท้า พร้อมกัน 7 จาก 10 จังหวะ / Jump together when the rope reaches your feet, 7 of 10 beats.",
     "file": "src/minigames/station-drills.js",
-    "line": 179,
+    "line": 129,
     "kind": "ui",
     "speaker": null,
     "context": {

@@ -1,3 +1,4 @@
+import { trainee, handle, drawTrainee } from './training-actors.js';
 import { t as tr } from '../i18n.js';
 import {stoneYard,stonePanel} from './stone-yard.js';
 import * as mirror from './training/mirror.js';
@@ -5,17 +6,17 @@ import * as breath from './training/breath.js';
 import {runPanel} from './training/panel-host.js';
 import { tx } from '../story-en.js';
 
+const RECOVERY=.48, LANDING=.48;
 const BEAT=1.25, FIRST=1.5, WINDOW=.22, BEATS=10;
 export function createExercise(kind){
   if(kind==='lan')return stoneYard();
 
   let time=0, hits=0, jump=-Infinity, stumble=-Infinity, nextBeat=0, done=false;
   const cleared = new Set();
-  const landing = .48, recovery = .48;
-  const seconds=FIRST+(BEATS-1)*BEAT+WINDOW+recovery;
+  const seconds=FIRST+(BEATS-1)*BEAT+WINDOW+RECOVERY;
   return {
     input(action){
-      if(done || action!=='tap' || time-jump<landing || time-stumble<recovery) return;
+      if(done || action!=='tap' || time-jump<LANDING || time-stumble<RECOVERY) return;
       jump=time;
       const beat=Math.round((time-FIRST)/BEAT);
       if(beat>=nextBeat && beat<BEATS && !cleared.has(beat) && Math.abs(time-FIRST-beat*BEAT)<=WINDOW){
@@ -37,9 +38,6 @@ export function createExercise(kind){
     score:()=>Math.round(100*hits/BEATS)
   };
 }
-// Gold-tipped handles are painted in the cels. These are the cord joints in each cel.
-const ROPE_JOINTS = [[[194.0, 150.5], [207.0, 124.0], [205.5, 79.0]], [[66.0, 151.5], [51.0, 129.0], [54.0, 74.0]]];
-
 function drawJumpRope(g, left, right, middleY) {
   const [start, startY] = left, [end, endY] = right;
   const span = end - start;
@@ -84,88 +82,40 @@ function exercisePanel(host,engine,ctx){
     e.preventDefault();if(!e.repeat)ctx.input('tap');
   });
   const g=canvas.getContext('2d');
-  const thai = ctx.art?.zone ? ctx.art.zone==='th' : !ctx.art?.hero || /(?:^|\/)hero-yama\.(?:png|webp)(?:[?#]|$)/.test(ctx.art.hero);
   g.scale(2,2);
-  const yama = new Image();
-  if (thai) yama.src = 'img/minigames/lokan-yama-jump.webp';
-  const cast = new Image();
-  if (thai) cast.src = 'img/minigames/lokan-rope-cast.webp';
-  const leap=new Image();
-  if(!thai)leap.src='img/minigames/jump-'+ctx.art.zone+'.webp';
-  const sprites = {};
-  for (const key of thai ? [] : ['hero','left','right']) {
-    const image = new Image();if (ctx.art[key]) image.src = ctx.art[key];sprites[key] = image;
-  }
-  function actor(key,x,foot,height,frame) {
-    if (thai) {
-      if (key==='hero') {
-        if (yama.naturalWidth) g.drawImage(yama,frame*256,0,256,256,x-height/2,foot-height,height,height);
-        return;
-      }
-      if (!cast.naturalWidth) return;
-      const column = {left:0,hero:1,right:2}[key];
-      const width = height * 256 / 220;
-      g.drawImage(cast,column*256,frame*220,256,220,x-width/2,foot-height,width,height);
-      return;
-    }
-    const image = key==='hero' && frame>0 && leap.naturalWidth ? leap : sprites[key];
-    if (!image?.naturalWidth) return;
-    const width = height * image.naturalWidth / image.naturalHeight;
-    g.drawImage(image,x-width/2,foot-height,width,height);
-  }
+  const cast=['kan','nira','yama'].map(k=>trainee(ctx.art?.zone,k));
   return {update(v,paused){
     g.clearRect(0,0,520,195);
-    const turns=(v.time-FIRST)/BEAT;
-    const angle = turns * 2 * Math.PI;
-    const swing = Math.cos(angle);
-    const turn = Math.round(1 - swing);
-    const jump = Math.min(1,(v.time-v.jump)/.48);
-    const recoil = v.time-v.stumble;
-    const stumbling = recoil<.48;
-    const frame = stumbling ? (recoil<.23 ? 6 : 7)
-      : jump<.13 ? 1 : jump<.28 ? 2 : jump<.62 ? 3 : jump<.82 ? 4 : jump<.95 ? 5 : 0;
-    const room = host.parentElement.getBoundingClientRect(), box = canvas.getBoundingClientRect();
-    const drawScale = Math.min(box.width/520,box.height/195) || 1;
-    // Match the visible 300/320 of the Heaven Gate sprite on the same wide room art.
-    const coveredRoomHeight = Math.max(room.height, room.width * 917 / 1716);
-    const visibleHeight = Math.min(room.height * .13, coveredRoomHeight * .117) * (300 / 320) / drawScale;
-    const holderHeight = thai ? visibleHeight * 220 / 188 : visibleHeight;
-    const heroHeight = thai ? visibleHeight * 256 / 217 : visibleHeight;
-    const canvasTop = box.top + (box.height - 195 * drawScale) / 2;
-    const foot = Math.min(185, (room.top + room.height * .636 - canvasTop) / drawScale);
-    const holderSpots = [180, 340];
-    const airtime = Math.max(0,Math.min(1,(jump-.13)/.69));
-    const rise = stumbling ? 0 : holderHeight*.40*Math.sin(Math.PI*airtime);
-    const stumbleX = stumbling ? 8*Math.sin(Math.PI*recoil/.48) : 0;
-    // FB12-MG1: each one's shadow on the room's floor; the jumper's stays down, small and faint
-    const light = ctx.art?.light, scene = light?.box(), left0 = box.left + (box.width - 520 * drawScale) / 2;
-    const under = scene && { ox:(scene.ox - left0) / drawScale, oy:(scene.oy - canvasTop) / drawScale, w:scene.w / drawScale, h:scene.h / drawScale };
-    for (const [x, lift] of [[holderSpots[0],0],[holderSpots[1],0],[260+stumbleX, rise / (holderHeight*.40)]]) light?.shadow(g, under, x, foot - (thai ? holderHeight*.035 : 0), visibleHeight, lift);   // the cels keep a few empty rows under the soles
-    actor('left',holderSpots[0],foot,holderHeight,turn);
-    actor('right',holderSpots[1],foot,holderHeight,turn);
-    const scale = holderHeight / 220;
-    const [left, right] = ROPE_JOINTS.map((poses, i) => {
-      const [x,y] = poses[turn];
-      const grip=[holderSpots[i]+(x-128)*scale, foot-holderHeight+y*scale];
-      if(!thai){
-        const side=i?-1:1,h=holderHeight;
-        grip[0]=holderSpots[i]+side*h*(.31+.075*Math.sin(angle));
-        grip[1]=foot-h*(.50-.18*swing);
-        g.save();g.lineCap='round';
-        for(const [width,color] of [[.105,'#321b30'],[.077,i?'#ae6eb5':'#477698']]){
-          g.beginPath();g.moveTo(holderSpots[i]+side*h*.125,foot-h*.46);
-          g.lineTo(...grip);g.lineWidth=h*width;g.strokeStyle=color;g.stroke();
-        }
-        g.beginPath();g.arc(...grip,.043*h,0,Math.PI*2);g.fillStyle='#ffd8a0';g.fill();g.restore();
-      }
-      return grip;
-    });
-    const caught = stumbling && recoil<.19;
-    const rope = () => drawJumpRope(g,left,right,caught ? foot-5 : foot-1-(1-swing)*holderHeight*.78);
-    if(!caught && Math.sin(angle)<0) rope();
-    actor('hero',260+stumbleX,foot-rise,heroHeight,frame);
-    if(caught || Math.sin(angle)>=0) rope();
-      const near=Math.abs(Math.atan2(Math.sin(angle),Math.cos(angle)))<=WINDOW*2*Math.PI/BEAT && v.time>=FIRST-WINDOW;
+    const beatTime=v.time-FIRST;
+    const beat=Math.round(beatTime/BEAT);
+    const phase=beatTime-beat*BEAT;
+    // Hands keep turning during the timing window. Keep slack in the rope
+    // until the jumper clears it or the missed beat catches a foot.
+    const angle=beatTime*2*Math.PI/BEAT;
+    const tap=v.jump-(FIRST+Math.floor(beatTime/BEAT)*BEAT);
+    const release=Math.abs(tap)<=WINDOW+1e-9?Math.max(0,tap+.08):WINDOW+.20;
+    const elapsed=beatTime-Math.floor(beatTime/BEAT)*BEAT;
+    const u=Math.max(0,Math.min(1,(elapsed-release)/.37));
+    const slack=beatTime<0?1:u*u*(3-2*u);
+    const miss=Math.min(1,(v.time-v.stumble)/RECOVERY),stumbling=miss<1;
+    const jump=stumbling?1:Math.min(1,(v.time-v.jump)/LANDING);
+    const t=Math.max(0,Math.min(1,(jump-.12)/.7)),air=4*t*(1-t);
+    const bend=jump<.12?14*Math.sin(Math.PI*jump/.12):jump>.82?13*Math.sin(Math.PI*(jump-.82)/.18):0;
+    const box=canvas.getBoundingClientRect(),scale=Math.min(box.width/520,box.height/195)||1;
+    const light=ctx.art?.light,scene=light?.box();
+    const under=scene&&{ox:260+(scene.ox-box.left-box.width/2)/scale,oy:97.5+(scene.oy-box.top-box.height/2)/scale,w:scene.w/scale,h:scene.h/scale};
+    const foot=174,height=112,rise=air*46;
+    for(const x of [118,402,260])light?.shadow(g,under,x,foot,height,x===260?air:0);
+    const [dx,dy]=handle(angle).map(n=>n*height/160);
+    drawTrainee(g,cast[0],118,foot,height,{flip:true,angle});
+    drawTrainee(g,cast[1],402,foot,height,{angle});
+    const mid=foot-1-(1-Math.cos(angle))*height*.71*slack-6*Math.sin(Math.PI*miss);
+    const rope=()=>drawJumpRope(g,[118-dx+6,foot+dy],[402+dx-6,foot+dy],mid);
+    const behind=Math.sin(angle)<0 && slack===1;
+    if(behind)rope();
+    drawTrainee(g,cast[2],260,foot-rise,height,{air,bend,miss});
+    if(!behind)rope();
+      const near=Math.abs(phase)<=WINDOW && v.time>=FIRST-WINDOW;
       const words=tx(stumbling?'เชือกเกี่ยวเท้า! / TRIPPED':near?'กระโดด! / JUMP!':'เตรียม / READY'), mood=stumbling?'tripped':near?'jump':'ready';
       if(cue.textContent!==words){cue.textContent=words;cue.dataset.cue=mood;}
       status.textContent=tr('play.sync', {n:Math.min(v.hits,7)});   // FB12B-X2: 7 passes; beats landed after that do not count past the target

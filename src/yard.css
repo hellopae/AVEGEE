@@ -7,7 +7,6 @@
 #mg-ov .mg-lan{position:relative;background:center/cover no-repeat;display:block}
 #mg-ov .mg-lan-stand{position:absolute;bottom:25%;left:32%;transform:translateX(-50%)}
 #mg-ov .mg-lan-lifter{height:min(49dvh,35vw);transform-origin:center bottom}
-.ally-lift:after{content:'';position:absolute;inset:45% 25% 15%;background:center/contain no-repeat url(../img/minigames/lan-placed-rock.webp)}
 #mg-ov .mg-lan .lan-power-control{position:absolute;top:47%;left:71%;transform:translate(-50%,-50%);gap:4vw}
 #mg-ov .mg-lan .lan-power-button{width:min(17vw,28dvh);height:min(17vw,28dvh);font-size:clamp(17px,2vw,32px);padding:0}
 #mg-ov .mg-lan .lan-power-gauge{height:30dvh}

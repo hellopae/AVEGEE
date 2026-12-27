@@ -1,3 +1,4 @@
+import { trainee, drawTrainee, boulder } from './training-actors.js';
 import { t as tr } from '../i18n.js';
 import { makePowerControl } from './lan-controls.js';
 import { drawContactShadow } from '../scene-style.js';
@@ -33,26 +34,14 @@ export function stoneYard() {
   };
 }
 
-const CELL_WIDTH = 224, CELL_HEIGHT = 256;
-function pose(v) {
-  if (v.phase==='pick') return 0;
-  if (v.phase!=='walking' || v.stride<.10 || v.stride>=.90) return 3;
-  return (v.steps%2 ? 4 : 6) + Number(v.stride>=.50);
-}
-
 export function stonePanel(host,engine,ctx) {
   const canvas=document.createElement('canvas'),status=document.createElement('p');
   const power=makePowerControl(tr('play.walk'));
   const {button}=power;
   canvas.className='lan-carry-canvas';
   canvas.setAttribute('aria-hidden','true');
-  const hero=new Image();hero.src='img/minigames/lan-yama-carry.webp';
-  const custom=ctx.art?.trainee || (ctx.art?.zone && ctx.art.zone!=='th' && 'img/minigames/carry-'+ctx.art.zone+'.webp');
-  const figure=new Image(), idle=new Image();
-  if(custom){figure.src=custom;idle.src=ctx.art.trainee||ctx.art.hero;}
-  const handling=new Image();handling.src='img/minigames/lan-yama-lift.webp';
+  const actor=trainee(ctx.art?.zone,ctx.art?.trainee);
   const dropMarker=new Image();dropMarker.src='img/minigames/lan-gold-drop.webp';
-  const rock=new Image();rock.src='img/minigames/lan-placed-rock.webp';
   host.replaceChildren(canvas,status,power.element);
   ctx.listen(button,'click',()=>ctx.input('tap'));
   ctx.listen(button,'keydown',e=>{if(e.repeat && ['Enter',' '].includes(e.key))e.preventDefault();});
@@ -85,7 +74,8 @@ export function stonePanel(host,engine,ctx) {
         drawContactShadow(g,x,ground,tall*1.15);   // this yard's floor is the brightest of the drills: a second pass to be seen
       };
       const drawRock=(x,ground)=>{
-        if(rock.naturalWidth){ under(x,ground-rockSize*.12,rockSize*1.1); g.drawImage(rock,x-rockSize/2,ground-rockSize,rockSize,rockSize); }
+        under(x,ground,rockSize);
+        boulder(g,x,ground-rockSize/2,rockSize/2);
       };
       if(dropMarker.naturalWidth){
         const markerWidth=size*1.04,markerHeight=markerWidth*dropMarker.naturalHeight/dropMarker.naturalWidth;
@@ -100,27 +90,11 @@ export function stonePanel(host,engine,ctx) {
         g.restore();
       }
       for(let i=0;i<v.placed;i++) drawRock(dropSpots[i],floorEnd);
-      if(v.phase==='pick' && !v.done) drawRock(start-rockOffset,floorStart);
-      const movingRock=v.phase==='lifting' || v.phase==='lowering';
-      const sheet=movingRock ? handling : hero;
-      if(sheet.naturalWidth && v.placed<3){
-        // Both actions share the planted-foot pose sequence. On the way down
-        // the last frames open the hands and stand up next to the placed rock.
-        const step=Math.min(7,Math.floor(v.handling*8));
-        const frame=movingRock ? (v.phase==='lifting' ? step : 7-step) : pose(v);
+      if(v.placed<3){
         const x=start+(end-start)*v.distance,y=floorStart+(floorEnd-floorStart)*v.distance;
-        const drawnWidth=size*CELL_WIDTH/CELL_HEIGHT;
-        under(x,y-size*4/CELL_HEIGHT,size*.9);
-        const load=movingRock?(v.phase==='lifting'?v.handling:1-v.handling):v.phase==='pick'?0:1;
-        const model=load<.5?idle:figure;
-        if(custom && model.naturalWidth){
-          const stride=v.phase==='walking'?Math.sin(v.time*20):0;
-          const h=size*(1-.14*Math.sin(load*Math.PI)), w=h*model.naturalWidth/model.naturalHeight;
-          g.save();g.translate(x,y-size*.035*Math.abs(stride));g.rotate(.055*stride);
-          g.drawImage(model,-w/2,-h,w,h);g.restore();
-          if(load && (ctx.art.trainee||load<.5))drawRock(x-rockOffset*(1-load),y-h*.32*load);
-        }else g.drawImage(sheet,frame*CELL_WIDTH,0,CELL_WIDTH,CELL_HEIGHT,
-          x-drawnWidth/2,y-size*250/CELL_HEIGHT,drawnWidth,size);
+        under(x,y,size*.9);
+        const lift=v.phase==='lifting'?v.handling:v.phase==='lowering'?1-v.handling:v.phase==='pick'?0:1;
+        drawTrainee(g,actor,x,y,size,{lift,stride:v.stride});
       }
     }
     power.update(v.placed===3 ? 100 : v.distance*100);

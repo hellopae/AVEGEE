@@ -1,3 +1,4 @@
+import { trainee as makeActor, drawTrainee } from './training-actors.js';
 import { t as tr } from '../i18n.js';
 // src/minigames/lan.js — ลานตรากตรำ: "แบกหิน" (ชุดที่ 9 คุณเป้ 24 ก.ย. 2569)
 // ที่มา: Minnie 6A (Output/Minnie/2026-09-18-avegee-station-minigames.md)
@@ -13,7 +14,7 @@ export default {
   name: 'แบกหิน',
   icon: '⛏️',
   tip: 'แตะรัว ๆ ที่ปุ่มเพื่อแบกหินไปให้ถึงธง — หยุดแตะแล้วแรงจะค่อย ๆ ลด',
-  run(host, { zone="th", traineeArt, level, alive, onWin, onLose, held = () => false }) {
+  run(host, { zone="th", trainee, level, alive, onWin, onLose, held = () => false }) {
     const total = lerpByLevel(level, 19000, 18000);
     const perTap = lerpByLevel(level, 5.6, 4.2);      // เดิมเหลือ 3.2 ต่ำไป
     const decay = lerpByLevel(level, 0.010, 0.014);   // เดิมสูงสุด 0.020 แรงไป
@@ -22,13 +23,11 @@ export default {
     let liftStarted = null, repeatLift = false;
 
     const wrap = el('div', 'mg-lan');
-    const lifter = el('div', 'mg-lan-lifter');
+    const lifter = el('canvas', 'mg-lan-lifter');
     wrap.style.backgroundImage='url("img/minigames/yard-'+zone+'.webp")';
-    const custom=traineeArt||zone!=='th';
-    if(custom){
-      lifter.style.background='center bottom / contain no-repeat url("'+(traineeArt||'img/minigames/carry-'+zone+'.webp')+'")';
-      if(traineeArt)lifter.classList.add('ally-lift');
-    }
+    const actor=makeActor(zone,trainee),g=lifter.getContext('2d');
+    lifter.width=448;lifter.height=512;
+    lifter.style.background='none';
     lifter.setAttribute('aria-hidden', 'true');
     const track = el('div', 'mg-lan-track');
     const rock = el('div', 'mg-lan-rock', '🗿');
@@ -42,7 +41,7 @@ export default {
     tapBtn.classList.add('mg-lan-tap');
     tapBtn.textContent = tr('play.tap');
     tapBtn.setAttribute('aria-label',tr('play.carry'));
-    const stand = el('div', 'mg-lan-stand');   // FB12-MG1: the floor shadow is the stand's, the sprite sheet slides inside it
+    const stand = el('div', 'mg-lan-stand');
     stand.append(lifter);
     wrap.append(stand, track, timeBar, power.element);
     host.appendChild(wrap);
@@ -69,16 +68,17 @@ export default {
       count.textContent=Math.floor(prog)+'%';
       track.style.setProperty('--fill',prog+'%');
       power.update(prog);
+      let raised=0;
       if (liftStarted !== null) {
         const cycleProgress = clamp((now - liftStarted) / liftCycle, 0, 1);
-        const raised = cycleProgress < .5 ? 2 * cycleProgress : 2 * (1 - cycleProgress);
-        if(custom)lifter.style.transform='scaleY('+(.88+.12*raised)+') rotate('+(-3+raised*3)+'deg)';
-        else lifter.style.backgroundPositionX = `${Math.round(raised * 7) * 100 / 7}%`;
+        raised = cycleProgress < .5 ? 2 * cycleProgress : 2 * (1 - cycleProgress);
         if (cycleProgress >= 1) {
           liftStarted = repeatLift ? now : null;
           repeatLift = false;
         }
       }
+      g.clearRect(0,0,lifter.width,lifter.height);
+      drawTrainee(g,actor,248,502,480,{lift:raised});
       const t = now - start;
       const p = Math.min(1, t / total);
       timeFill.style.width = `${100 * (1 - p)}%`;
