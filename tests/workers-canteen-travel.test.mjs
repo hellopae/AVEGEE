@@ -16,7 +16,7 @@ test('new hiring is gated by the invading demon victory, existing workers surviv
  const raw={version:2,workers:[{id:'worker:7',homeZone:'th',mode:'supervise',stamina:55}]};const migrated=normalizeWorkers(raw);assert.equal(migrated.workers[0].mode,'auto');assert.equal(migrated.workers[0].stamina,55);assert.equal(migrated.nextId,8);
  assert.deepEqual(Object.keys(WORKER_MODES),['auto','gather','cook','serve','rest']);
 });
-for(const kind of ['build','repair'])test(`workers ${kind} without Taan, only repair waits for inspection`,()=>{
+for(const kind of ['build','repair'])test(`workers ${kind} without Taan, a finished repair needs no inspection`,()=>{
  const g=game(),w=g.hireWorker(),taan=g.crewOf('taan');taan.at='krata';
  const key=kind==='build'?STATIONS.find(d=>d.cost>0&&!g.stations.some(st=>st.def.k===d.k)).k:g.stations[0].def.k;
  if(kind==='build')assert.equal(g.build(key),true);else{g.stations[0].fire=100;assert.equal(g.repairStation(key),true);}
@@ -33,9 +33,14 @@ for(const kind of ['build','repair'])test(`workers ${kind} without Taan, only re
    }
    return;
  }
- g.stepWorld(16);assert.ok(st[kind]);if(kind==='repair')assert.equal(st.fire,100);
- const saved=g.snapshot();const loaded=game();assert.equal(loaded.restore(saved),true);const resumed=loaded.stations.find(s=>s.def.k===key);assert.equal(resumed.workerWork.ready,true);assert.ok(resumed[kind]);
- taan.at=null;const at=nearestWalk(st.def.x,st.def.y);place(taan,at);g.stepWorld(16);assert.equal(st[kind],0);if(kind==='repair')assert.equal(st.fire,0);
+ // FB13-BD2 (owner 27 Dec): the finished repair closes on the next world step, with Taan still busy - also for a save taken just before it
+ const saved=g.snapshot();const loaded=game();assert.equal(loaded.restore(saved),true);
+ for(const world of [g,loaded]){
+   world.stepWorld(16);
+   const site=world.stations.find(s=>s.def.k===key);
+   assert.deepEqual([site.repair,site.repairWait,site.fire,site.workerWork],[0,false,0,null]);
+   assert.equal(world.crewOf('taan').buildK??null,null);assert.equal(world.workers()[0].job?.kind==='repair',false);
+ }
 });
 test('when no worker is hired Taan still builds and repairs normally',()=>{
  const g=game(),d=STATIONS.find(d=>d.cost>0&&!g.stations.some(st=>st.def.k===d.k));assert.ok(g.build(d.k));assert.equal(g.crewOf('taan').buildK,d.k);assert.equal(g.stations.find(s=>s.def.k===d.k).workerWork,undefined);

@@ -2717,7 +2717,6 @@ const API = {
         if(st?.workerWork?.kind === 'repair'){
           if(!st.workerWork.ready&&!zoneWorkers(this).length)st.workerWork.remaining=Math.max(0,st.workerWork.remaining-Math.min(dt,120));
           if(st.workerWork.remaining<=0)st.workerWork.ready=true;
-          if(st.workerWork.ready&&c.k==='taan'){st.workerWork.inspected=true;st[st.workerWork.kind+'Wait']=false;st[st.workerWork.kind]=Date.now()-1;this.log(`${c.name}ตรวจรับ${building.name}แล้ว`, 'good');}
         } else if (st?.buildWait) {
           st.buildWait = false; st.build = Date.now() + (st.workerWork?.remaining ?? BUILD_TIME);
           st.workerWork = null;
@@ -2837,8 +2836,12 @@ const API = {
     }
 
     for (const st of this.stations) {
-      if (!st.repair || st.repairWait || Date.now() < st.repair) continue;
-      st.repair = 0; st.fire = 0;st.workerWork=null;
+      // FB13-BD2 (owner 27 Dec): a repair the workers have finished is done at once - Taan no longer has to come and accept it.
+      // A save that was waiting for that check carries workerWork.ready and finishes here on the first tick.
+      const helpersDone = st.workerWork?.kind === 'repair' && st.workerWork.ready;
+      if (!st.repair || !helpersDone && (st.repairWait || Date.now() < st.repair)) continue;
+      st.repair = 0; st.repairWait = false; st.fire = 0;st.workerWork=null;
+      clearFinishedBuildJobs(this);
       const builder = this.crew.find(c => c.buildK === st.def.k);
       if (builder) { builder.buildK = null; builder.wait = 0; builder.path = builder.workTarget = null; }
       this.log(`🔧 ซ่อม${st.def.name}เสร็จแล้ว`, 'good');
@@ -6530,7 +6533,7 @@ const API = {
     for (const c of this.crew) {
       if (!c.buildK) continue;
       const st = this.stations.find(s => s.def.k === c.buildK);
-      if (st?.repair || st?.build && !st.workerWork?.ready) continue;
+      if (st?.repair && !st.workerWork?.ready || st?.build && !st.workerWork?.ready) continue;
       c.buildK = c.path = c.workTarget = null;
       c.wait = 0;
     }
@@ -6547,7 +6550,7 @@ const API = {
         }
         continue;
       }
-      if(st.workerWork&&!st.workerWork.ready&&zoneWorkers(this).length)continue;
+      if(st.workerWork?.ready||st.workerWork&&zoneWorkers(this).length)continue;
       const worker = st.workerWork?this.builders().find(c=>c.k==='taan'&&!c.buildK&&!c.at&&!c.escort):this.availableBuilder();
       if (worker) worker.buildK = st.def.k;
     }
@@ -6568,7 +6571,7 @@ const API = {
     st.repairWait = true; st.arrivalElapsed = 0;
     if(helpers)st.workerWork={kind:'repair',remaining:REPAIR_TIME,ready:false,inspected:false};
     else {worker.buildK = k; worker.path = null; worker.workTarget = null;}
-    this.log(`🔧 เรียก${helpers?'คนงานเริ่มซ่อม แล้วรอทัณฑ์ตรวจรับ':worker.name+'มาซ่อม'}${st.def.name} — ฟรี ใช้เวลา ${REPAIR_TIME / 1000} วินาทีหลังถึงไซต์`, 'act');
+    this.log(`🔧 เรียก${helpers?'คนงานเริ่มซ่อม':worker.name+'มาซ่อม'}${st.def.name} — ฟรี ใช้เวลา ${REPAIR_TIME / 1000} วินาทีหลังถึงไซต์`, 'act');
     this.onChange();
     return true;
   },
