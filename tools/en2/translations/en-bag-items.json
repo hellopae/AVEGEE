@@ -1,0 +1,102 @@
+[
+  {
+    "id": "92ecc3f4a6fc2e6f6912",
+    "th": "รีเซ็ตคูลดาวน์",
+    "en": "Reset cooldowns"
+  },
+  {
+    "id": "1ba25026114f5c761492",
+    "th": "รีเซ็ตคูลดาวน์ ไม่ใช้พลังเวทใช้ได้ 1 ครั้งต่อชุดการต่อสู้",
+    "en": "Reset cooldowns without spending MP. Use once per battle sequence."
+  },
+  {
+    "id": "90c6cb55eb46f57600c7",
+    "th": "กระจกวิเศษพร้อมใช้อีกครั้ง",
+    "en": "The Magic Mirror is ready again."
+  },
+  {
+    "id": "2ee79a55dcab961d0008",
+    "th": "เผยสถานที่ ความแรง และยมทูตที่เหมาะกับคดี พร้อมชี้ข้อที่นำไปสู่บาปหลัก",
+    "en": "Reveal the right station, intensity and reaper for the case, and identify the clue to the main offense."
+  },
+  {
+    "id": "24b69fad23025e05e79c",
+    "th": "วงสะกดจิต",
+    "en": "Hypnosis Ring"
+  },
+  {
+    "id": "fd58f5159028866e644b",
+    "th": "วงสะกดจิตติดไฟขึ้นมาใหม่",
+    "en": "The Hypnosis Ring lights up again."
+  },
+  {
+    "id": "9141d64a3c0cf64622ba",
+    "th": "เติมพลังสำรองให้สะกดจิต ใช้ได้เมื่อปลดล็อกพลังนี้แล้ว",
+    "en": "Restore a hypnosis charge after unlocking this power."
+  },
+  {
+    "id": "23e7d57ae1858768cd14",
+    "th": "อักขระน้ำแข็งกลับมาส่องแสงอีกครั้ง",
+    "en": "The Ice Seal glows again."
+  },
+  {
+    "id": "67f2a462d077836ef033",
+    "th": "เตรียมพลังน้ำแข็งสำหรับหยุดศัตรูในฉากต่อสู้",
+    "en": "Prepare ice to stop an enemy in battle."
+  },
+  {
+    "id": "d04f4e443ad58e117ff1",
+    "th": "ลูกไฟ",
+    "en": "Fireball"
+  },
+  {
+    "id": "f61582705b7a06a40bac",
+    "th": "ได้ลูกไฟมาอีกลูก",
+    "en": "You gained another fireball."
+  },
+  {
+    "id": "29b9823721e2c1492834",
+    "th": "เตรียมลูกไฟสำหรับโจมตีศัตรูในฉากต่อสู้",
+    "en": "Prepare a fireball to strike an enemy in battle."
+  },
+  {
+    "id": "4c34c3961051dec9ce29",
+    "th": "หัวใจสำรอง",
+    "en": "Spare Heart"
+  },
+  {
+    "id": "c35d8dd250077d7c99c2",
+    "th": "หัวใจสำรองช่วยให้ยืนขึ้นได้อีกครั้งเมื่อพ่ายแพ้",
+    "en": "A Spare Heart lets you get back up after defeat."
+  },
+  {
+    "id": "40d91e1cff2b420bc5d5",
+    "th": "ช่วยให้ลุกขึ้นสู้ต่ออัตโนมัติเมื่อบารมีหมดในศึก",
+    "en": "Automatically revive and keep fighting when you run out of HP in battle."
+  },
+  {
+    "id": "4e186d29e7e4cdfe8289",
+    "th": "ท่านวางดอกบัวลงแล้วนิ่งไปพักหนึ่ง — กรรมในบัญชีเบาลงนิดหนึ่ง",
+    "en": "You set down the lotus and pause in silence. The burden on your ledger eases a little."
+  },
+  {
+    "id": "9db169492c3206884f65",
+    "th": "มอบให้บุญเพื่อลดกรรมของยมบาทน้อย",
+    "en": "Give this to Boon to reduce Little Yama’s karma."
+  },
+  {
+    "id": "448ba79fbfc0bc8b2118",
+    "th": "เก็บไว้ขายให้พ่อค้านรก",
+    "en": "Keep this to sell to the merchant."
+  },
+  {
+    "id": "aa79dd58466735bf1e92",
+    "th": "ของจากชายแดน — เก็บไว้ขายให้พ่อค้านรก",
+    "en": "Frontier loot. Keep it to sell to the merchant."
+  },
+  {
+    "id": "7c4660a530841255f98a",
+    "th": "วัตถุดิบจากสนามรบ ขายแลกเบี้ยกรรมได้",
+    "en": "Sell this battlefield material for Karma coins."
+  }
+]

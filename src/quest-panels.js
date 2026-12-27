@@ -3,7 +3,14 @@ import {activeQuestEntries} from './quest-journal.js';
 import {ZONES,ITEMS} from './data.js';
 import {questRewardPreview} from './quest-rewards.js';
 import {COMBAT_SKILLS} from './combat-skills.js';
-import {OAR_NOTE} from './boatman.js';
+import {OAR_NOTE,BOATMAN_TEXT} from './boatman.js';
+import {Z2_KIN} from './z2-events.js';
+import {PETAL_NOTE,PETAL_NOTE_BEFORE,PETAL_NOTE_EN} from './z2b-guanyin.js';
+import {Z3_PHANTOM_NOTE} from './z3c-arrival.js';
+import {VH_JOURNAL} from './z3c-frontier.js';
+import {SEV_JOURNAL} from './z3f-severin.js';
+import {Z4C_JOURNAL} from './z4c-cases.js';
+import {Z4T_JOURNAL} from './z4d-trojan.js';
 import {parseScript,parseRow,scriptLines} from './talk-script.js';
 import {tx,txf,txName} from './story-en.js';
 import {getLang,t} from './i18n.js';
@@ -16,8 +23,18 @@ export function questItemName(k){
 }
 const tiers={easy:'Easy',mid:'Medium',hard:'Hard',veryHard:'Very Hard'};
 const zoneName=z=>ZONES.find(x=>x.k===z)?.name||z;
-// BS2: the boat-song oar is read in English in an English game. The save keeps the Thai line (the older wording too); only what is shown changes.
-const noteText=note=>getLang()==='en'&&(note===OAR_NOTE.th||note===OAR_NOTE.before)?OAR_NOTE.en:txf(note);
+// Journal saves contain Thai prose, older wording or a keepsake localization key.
+const journalEnglish = new Map([
+  OAR_NOTE, BOATMAN_TEXT.keepsake, Z3_PHANTOM_NOTE, VH_JOURNAL, SEV_JOURNAL,
+  ...Object.values(Z4C_JOURNAL), Z4T_JOURNAL, ...Z2_KIN.map(row=>row.reward?.badge)
+].filter(row=>row?.th && row.en).map(row=>[row.th,row.en]));
+journalEnglish.set(OAR_NOTE.before,OAR_NOTE.en);
+journalEnglish.set(PETAL_NOTE,PETAL_NOTE_EN);
+journalEnglish.set(PETAL_NOTE_BEFORE,PETAL_NOTE_EN);
+export function noteText(note){
+  if (/^keepsake\.[\w-]+\.journal$/.test(note)) return t(note);
+  return getLang()==='en' ? journalEnglish.get(note) ?? tx(note) : note;
+}
 // QUEST-REWARDS: one line for the journal — the tier bonus is known in advance, a move not yet learned shows as ???
 export function questRewardText(g,q){
  const p=questRewardPreview(g,q);if(!p)return '';

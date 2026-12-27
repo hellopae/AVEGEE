@@ -2057,6 +2057,86 @@ export default new Map([
     "This family kept everyone fed. Why must I take all the blame?"
   ],
   [
+    "รีเซ็ตคูลดาวน์",
+    "Reset cooldowns"
+  ],
+  [
+    "รีเซ็ตคูลดาวน์ ไม่ใช้พลังเวทใช้ได้ 1 ครั้งต่อชุดการต่อสู้",
+    "Reset cooldowns without spending MP. Use once per battle sequence."
+  ],
+  [
+    "กระจกวิเศษพร้อมใช้อีกครั้ง",
+    "The Magic Mirror is ready again."
+  ],
+  [
+    "เผยสถานที่ ความแรง และยมทูตที่เหมาะกับคดี พร้อมชี้ข้อที่นำไปสู่บาปหลัก",
+    "Reveal the right station, intensity and reaper for the case, and identify the clue to the main offense."
+  ],
+  [
+    "วงสะกดจิต",
+    "Hypnosis Ring"
+  ],
+  [
+    "วงสะกดจิตติดไฟขึ้นมาใหม่",
+    "The Hypnosis Ring lights up again."
+  ],
+  [
+    "เติมพลังสำรองให้สะกดจิต ใช้ได้เมื่อปลดล็อกพลังนี้แล้ว",
+    "Restore a hypnosis charge after unlocking this power."
+  ],
+  [
+    "อักขระน้ำแข็งกลับมาส่องแสงอีกครั้ง",
+    "The Ice Seal glows again."
+  ],
+  [
+    "เตรียมพลังน้ำแข็งสำหรับหยุดศัตรูในฉากต่อสู้",
+    "Prepare ice to stop an enemy in battle."
+  ],
+  [
+    "ลูกไฟ",
+    "Fireball"
+  ],
+  [
+    "ได้ลูกไฟมาอีกลูก",
+    "You gained another fireball."
+  ],
+  [
+    "เตรียมลูกไฟสำหรับโจมตีศัตรูในฉากต่อสู้",
+    "Prepare a fireball to strike an enemy in battle."
+  ],
+  [
+    "หัวใจสำรอง",
+    "Spare Heart"
+  ],
+  [
+    "หัวใจสำรองช่วยให้ยืนขึ้นได้อีกครั้งเมื่อพ่ายแพ้",
+    "A Spare Heart lets you get back up after defeat."
+  ],
+  [
+    "ช่วยให้ลุกขึ้นสู้ต่ออัตโนมัติเมื่อบารมีหมดในศึก",
+    "Automatically revive and keep fighting when you run out of HP in battle."
+  ],
+  [
+    "ท่านวางดอกบัวลงแล้วนิ่งไปพักหนึ่ง — กรรมในบัญชีเบาลงนิดหนึ่ง",
+    "You set down the lotus and pause in silence. The burden on your ledger eases a little."
+  ],
+  [
+    "มอบให้บุญเพื่อลดกรรมของยมบาทน้อย",
+    "Give this to Boon to reduce Little Yama’s karma."
+  ],
+  [
+    "เก็บไว้ขายให้พ่อค้านรก",
+    "Keep this to sell to the merchant."
+  ],
+  [
+    "ของจากชายแดน — เก็บไว้ขายให้พ่อค้านรก",
+    "Frontier loot. Keep it to sell to the merchant."
+  ],
+  [
+    "วัตถุดิบจากสนามรบ ขายแลกเบี้ยกรรมได้",
+    "Sell this battlefield material for Karma coins."
+  ],
+  [
     "เทวดาพัดสายลม",
     "Wind Deva"
   ],
