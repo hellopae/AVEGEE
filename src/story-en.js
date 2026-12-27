@@ -566,6 +566,9 @@ const TAIL = '(?:ครับ|ค่ะ|เจ้าค่ะ)?';
 
 /** Sentences the game puts together. Each returns null when a piece has no English, so a line is never half translated. */
 const PATTERNS = [
+  [/^บารมีสูงสุดขึ้นเป็น (\d+)$/, ([,n]) => `Maximum authority increased to ${n}`],
+  [/^พลังเวทสูงสุดขึ้นเป็น (\d+)$/, ([,n]) => `Maximum MP increased to ${n}`],
+  [/^เบี้ยกรรม \+(\d+)$/, ([,n]) => `Karma coins +${n}`],
   [/^🎮 (.+) — ชนะมินิเกม เร่งการทำงานขึ้นขั้น (\d+)$/, ([,station,n]) => `🎮 ${tx(station)} — Won! Work speed increased to level ${n}`],
   [/^🎮 (.+) — ชนะมินิเกม แต่เร่งเต็มขั้นแล้ว$/, ([,station]) => `🎮 ${tx(station)} — Won! Work speed is already at maximum`],
   [/^🎮 (.+) — แพ้มินิเกม ลองใหม่ได้อีกครั้งหลังพักสักครู่$/, ([,station]) => `🎮 ${tx(station)} — Lost. Take a short break and try again.`],

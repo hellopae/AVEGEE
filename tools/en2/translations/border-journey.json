@@ -1,0 +1,157 @@
+[
+  {
+    "id": "edd166a30f3b1c94c961",
+    "th": "ทางชายแดนสุวรรณภูมิ–บูรพา",
+    "en": "Suvarnabhumi–East border"
+  },
+  {
+    "id": "95f85f4ba98c9f74fc79",
+    "th": "ป่าริมชายแดนและน้ำตก",
+    "en": "Border forest and waterfall"
+  },
+  {
+    "id": "f61b73be35e8306f05ad",
+    "th": "หุบเขาและสะพานข้ามเหว",
+    "en": "Ravine bridge"
+  },
+  {
+    "id": "f140c7b9ef48f956e9d0",
+    "th": "ถ้ำบอสโซน 1",
+    "en": "Zone 1 boss cave"
+  },
+  {
+    "id": "672be5b0ca609c8d50e1",
+    "th": "ทางชายแดนบูรพา–ปัจฉิม",
+    "en": "East–West border"
+  },
+  {
+    "id": "1b88241f545aedc657a3",
+    "th": "ช่องเขาตรวน",
+    "en": "Shackle Pass"
+  },
+  {
+    "id": "291b05325a3be97b53fb",
+    "th": "ซากป้อมชายแดน",
+    "en": "Ruined border fort"
+  },
+  {
+    "id": "5c9eaeb3d693895968c8",
+    "th": "ประตูปัจฉิม",
+    "en": "Western Gate"
+  },
+  {
+    "id": "05e292af5a5db990c0a2",
+    "th": "ทางชายแดนปัจฉิม–ไซเบอร์",
+    "en": "West–Cyberhell border"
+  },
+  {
+    "id": "6b2548c715e728a353f3",
+    "th": "ป่าหมอก",
+    "en": "Mistwood"
+  },
+  {
+    "id": "54c0ed7656fc7f934fe7",
+    "th": "เส้นทางเครื่องจักร",
+    "en": "Machine trail"
+  },
+  {
+    "id": "baa13b9d2516589ca3da",
+    "th": "ประตูไซเบอร์",
+    "en": "Cyberhell Gate"
+  },
+  {
+    "id": "0bd55535d871c758c042",
+    "th": "ปีศาจลาดตระเวน",
+    "en": "Demon patrol"
+  },
+  {
+    "id": "93b9a0a02486c1c53c54",
+    "th": "เลือก พลัง → กระจกวิเศษ เพื่อเปิดเผยคำตัดสิน{case}",
+    "en": "{case} — Choose Powers → Magic Mirror to reveal the verdict."
+  },
+  {
+    "id": "6219a03581ffae66913a",
+    "th": "{name} แพ้แล้วและถูกจับมัด",
+    "en": "{name} has been defeated and bound"
+  },
+  {
+    "id": "5307ed37d08eef7d6697",
+    "th": "{name} · ถูกพันธนาการ",
+    "en": "{name} · Bound"
+  },
+  {
+    "id": "7243636357e6215c404b",
+    "th": "{name} ใช้อำนาจข่มเหงวิญญาณ ปิดกั้นเส้นทางชายแดน และก่อความเดือดร้อน",
+    "en": "{name} abused their power to torment souls, block the border road and cause widespread suffering."
+  },
+  {
+    "id": "5ed9e39eef727b1e0e5d",
+    "th": "{case} · ต้องใช้กระจกวิเศษ",
+    "en": "{case} · Magic Mirror required"
+  },
+  {
+    "id": "dfd26b3e2743bad962ce",
+    "th": "นิรา: ขอให้ท่านเลือกพลังกระจกวิเศษ เพื่อเปิดเผยสถานที่ลงทัณฑ์ ผู้คุม และ{force}ก่อนออกหมายค่ะ",
+    "en": "Nira: Use the Magic Mirror to reveal the station, keeper and {force} before issuing a warrant."
+  },
+  {
+    "id": "3d58286fcd2cabc3a7b3",
+    "th": "ดาบเพลิงพิฆาต",
+    "en": "Blazing Execution Blade"
+  },
+  {
+    "id": "bd0fecb02686af1076b9",
+    "th": "ตุ้มตรวนผนึก",
+    "en": "Binding Shackles"
+  },
+  {
+    "id": "2c8ff063c94c3e864c72",
+    "th": "พลังแห่งเปลวไฟน้ำเงิน",
+    "en": "Blue Flame Power"
+  },
+  {
+    "id": "012c30c306d158bae003",
+    "th": "สายฟ้าฟาดสีม่วง",
+    "en": "Violet Lightning"
+  },
+  {
+    "id": "5ef60a2a4d4c09408308",
+    "th": "ผู้ตรวจการนำทาง",
+    "en": "Inspector guide"
+  },
+  {
+    "id": "f66802e655af0e13e97e",
+    "th": "ผู้คุมศาล · ทัณฑ์ (รับหมายชั่วคราว)",
+    "en": "Court keeper · Taan (temporary warrant duty)"
+  },
+  {
+    "id": "3ba5b51dddfb8ee84325",
+    "th": "นิรา · บันทึกคำตัดสิน",
+    "en": "Nira · Recording the verdict"
+  },
+  {
+    "id": "da08d61d0264e055078c",
+    "th": "ยมบาทน้อยพิชิตนรกทั้งสี่สาขา",
+    "en": "Little Yama has conquered all four branches of Hell"
+  },
+  {
+    "id": "1c8c2c8caac4889fb009",
+    "th": "พญายมโอนงบเพิ่มให้ทันที",
+    "en": "Lord Yama transfers the extra funds immediately."
+  },
+  {
+    "id": "0aa09f0268c6f6f11fee",
+    "th": "และเติมเต็มให้ทันทีในจังหวะที่ขึ้นขั้น",
+    "en": "Fully restored on promotion."
+  },
+  {
+    "id": "bf02f6ddc0e609258d8f",
+    "th": "โจมตีพื้นฐานแรงขึ้น",
+    "en": "Stronger basic attacks"
+  },
+  {
+    "id": "e00b7e1b30fe2be8ca36",
+    "th": "เพิ่ม 2 หน่วยต่อขั้น",
+    "en": "+2 per rank"
+  }
+]

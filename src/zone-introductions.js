@@ -6,11 +6,17 @@ const AREAS = {
   cyberhell: { folder:'CyberHell', welcome:'นรกเครือข่ายเต็มไปด้วยข้อมูลและเครื่องจักร แม้หลักฐานจะอยู่ในระบบ เราก็ต้องตรวจให้แน่ใจว่าเป็นความจริง', guidance:'ข้าคือผู้ดูแลบัลลังก์นรกเครือข่าย ข้าจะช่วยท่านพิจารณาคดีของสาขานี้ อย่าสับสนข้ากับผู้ตรวจการที่คุกคามดินแดนของเรา' },
 };
 
-export function zoneIntroduction(zone) {
+const EN_AREAS = {
+  asia: {speaker:'Zhao Wen', welcome:'Welcome to the East. Here, in a court of stone caves and red lanterns, weigh both testimony and evidence before passing judgment.', guidance:'Welcome, Little Yama of Suvarnabhumi. I’ll help you judge the cases of the East. Set up your stations, assemble your reapers and we can begin.'},
+  west: {speaker:'Halvar', welcome:'The West is a land of snow and stone courts. The souls here have led very different lives from those we’ve met. We must hear their stories in full.', guidance:'Welcome to the West. I oversee this court and will help you weigh wrongdoing against good deeds. Prepare your team for its first case.'},
+  cyberhell: {speaker:'Nexar', welcome:'Cyberhell is a world of data and machines. Even when evidence comes straight from the system, we must check that it is genuine.', guidance:'I guard the throne of Cyberhell. I’ll help you judge cases here. Don’t mistake me for the inspector threatening our realm.'},
+};
+
+export function zoneIntroduction(zone, lang='th') {
   const area = AREAS[zone];
   if (!area) return null;
   return { image:`img/${area.folder}/intro-head-${zone}-v2.webp`, speaker:authorityOf(zone).full,
-    welcome:area.welcome, guidance:area.guidance };
+    welcome:area.welcome, guidance:area.guidance, ...(lang==='en'?EN_AREAS[zone]:{}) };
 }
 
 /** Crew belong to the current branch; Yama's chosen outfit is independent. */

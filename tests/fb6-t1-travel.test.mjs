@@ -40,7 +40,7 @@ test('EV1: the ferryman menu is the talk scene with the same three choices; the 
   const seen = [];
   const ctx = vm.createContext({
     g:{ harbourPoint:() => ({ open:true }), atHarbour:() => true, harbourBellAvailable:() => true, zone:'th' },
-    t:key => key, ZONES:[{ k:'asia', name:'Asia' }], harbourDestinations:() => ['asia'], seizedActive:() => false,
+    t:key => key, tx:value=>value, ZONES:[{ k:'asia', name:'Asia' }], harbourDestinations:() => ['asia'], seizedActive:() => false,
     ferrymanScene:() => view => seen.push(view), dlg:{ close() {} }, sailTo() {}, openBoatPoem() {},
   });
   vm.runInContext(source, ctx);

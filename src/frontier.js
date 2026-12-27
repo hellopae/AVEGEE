@@ -32,7 +32,7 @@ import { Z4T } from './z4d-trojan.js';
 // อยู่ในหน่วยความจำ JS เฉย ๆ จึงอยู่รอดข้าม "เปิด/ปิดกล่องระหว่างไปสู้แล้วกลับมา" ได้ในหนึ่งเซสชันเล่น
 // (ui.js เปิด/ปิด <dialog> ใบเดียวกันสลับกับฉากต่อสู้ ไม่ใช่โหลดหน้าใหม่) แต่หายไปเมื่อโหลดหน้าใหม่จริง ๆ
 
-import { MOB, CHALLENGE_STAND, BOSS_NAMES, guardName } from './data.js';
+import { MOB, CHALLENGE_STAND, BOSS_NAMES, BOSS_NAMES_EN, guardName } from './data.js';
 import { t as tr, getLang } from './i18n.js';
 import { drawStandee, drawHeroWalk, drawActorWalk, mobStandFace } from './art.js';
 import { walkDirection } from './walk-direction.js';
@@ -477,7 +477,7 @@ export function makeFrontierWalk(cv, g, opts) {
       ctx.clearRect(0,0,W,H);
       ctx.imageSmoothingEnabled=false;
     }
-    const loadingText='กำลังโหลดฉากชายแดน…',loadingColor='rgba(240,225,215,.6)';
+    const loadingText=tr('road.load'),loadingColor='rgba(240,225,215,.6)';
     const loaded=bgRec.ok&&bgRec.el.naturalWidth;
     layers?.caption('loading',loaded?null:loadingText,W/2,H/2,16,1,c=>label(c,loadingText,W/2,H/2,16,loadingColor));
 
@@ -678,7 +678,7 @@ export function makeFrontierWalk(cv, g, opts) {
         const en = sess.enemies.find(e => e.id === nearId);
         if (!en) { fab.hidden = true; }
         else {
-          fab.textContent = invasion.length ? tr('challenge.fab', {name:en.name}) : '⚔️ เริ่มต่อสู้';
+          fab.textContent = invasion.length ? tr('challenge.fab', {name:getLang()==='en'&&en.boss?BOSS_NAMES_EN[g.zone]:en.name}) : tr('road.fight');
           fab.hidden = false;
           fab.style.left = `${(px(en.x)) / W * 100}%`;
           // Keep the fight prompt above the bottom HUD even at the lower corners.
@@ -691,7 +691,7 @@ export function makeFrontierWalk(cv, g, opts) {
     if (challenge) {
       challenge.hidden = !challengeBoss || !g.challengeCanTalk(P);
       if (!challenge.hidden) {
-        challenge.textContent = tr('challenge.fab', {name:BOSS_NAMES[g.zone].frontier});
+        challenge.textContent = tr('challenge.fab', {name:getLang()==='en'?BOSS_NAMES_EN[g.zone]:BOSS_NAMES[g.zone].frontier});
         challenge.style.left = `${px(challengeBoss.x) / W * 100}%`;
         challenge.style.top = `${(py(challengeBoss.y) - U * BOSS_H) / H * 100}%`;
       }
@@ -716,7 +716,7 @@ export function makeFrontierWalk(cv, g, opts) {
       }
     }
 
-    const emptyText='ยังไม่มีศัตรูในสนาม — รอครู่หนึ่งให้มันเดินเข้ามา',emptyY=py(.22)-U*.02;
+    const emptyText=tr('road.empty'),emptyY=py(.22)-U*.02;
     const emptyLabel=c=>label(c,emptyText,W/2,emptyY,13,'rgba(240,225,215,.72)');
     const empty=!sess.enemies.length&&!opts.still;   // FB6 BA7: behind a reward window the field is only a picture - no waiting note on it
     if(layers)layers.caption('empty',empty?emptyText:null,W/2,emptyY,13,10001,emptyLabel);

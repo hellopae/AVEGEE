@@ -2499,36 +2499,41 @@ function openBossAlert() {
     t('event.prep.fight'), () => { if (g.startZoneBoss('alert')) openBattle(); });
 }
 
+function zoneSubtitle(z) {
+  return getLang()==='en' && z.sub ? ({west:'Europe · America · Russia',cyberhell:'Data networks · Memories · Digital crime'}[z.k] || tx(z.sub)) : z.sub;
+}
 function openZoneArrival(z) {
   const zn = ZONES.findIndex(x => x.k === z.k) + 1;
-  const intro = zoneIntroduction(z.k);
+  const en = getLang() === 'en';
+  const intro = zoneIntroduction(z.k,getLang());
+  const areaName = tx(z.name);
   const arrivalArt = z.k === 'asia' ? 'img/Asia/intro-zone2-border-approach-v1.webp' : artUrl(`intro-zone${zn}`, 'png', z.k);
-  const pages = [{ image:arrivalArt, speaker:z.name,
-    line:intro?.welcome || `${z.intro}${z.sub ? ` · ${z.sub}` : ''}`,
-    hint:'นิราตามท่านมา · จัดสถานีและทีมยมทูตประจำสาขาให้พร้อม' }];
+  const pages = [{ image:arrivalArt, speaker:areaName,
+    line:intro?.welcome || `${tx(z.intro)}${z.sub ? ` · ${tx(z.sub)}` : ''}`,
+    hint:en?'Nira has come with you. Set up your stations and assign your reapers.':'นิราตามท่านมา · จัดสถานีและทีมยมทูตประจำสาขาให้พร้อม' }];
   if (intro) pages.push({ image:intro.image, speaker:intro.speaker, line:intro.guidance,
-    hint:'หัวหน้าประจำศาลจะช่วยท่านพิจารณาคดีของสาขานี้' });
+    hint:en?'The head of this court will help you judge local cases.':'หัวหน้าประจำศาลจะช่วยท่านพิจารณาคดีของสาขานี้' });
   let page = 0;
   pauseForDlg();
   if (intro) {   // the head of the court speaks: the arrival picture and its words, his painting, then the talk
     const seen = () => { g.zoneIntroSeen[z.k] = true; g.markHistoryHead(z.k); g.save(); dlg.close(); };
-    paintedTalk({ title:z.name, pages:[
-      { image:pages[0].image, title:z.name, line:`${pages[0].line}\n${pages[0].hint}` },
+    paintedTalk({ title:areaName, pages:[
+      { image:pages[0].image, title:areaName, line:`${pages[0].line}\n${pages[0].hint}` },
       { image:intro.image, title:intro.speaker, line:spoken(intro.speaker, intro.guidance) },
-    ] }, { extraHtml:`<p class="hint">${esc(pages[1].hint)}</p>`, actions:[{ label:'เริ่มงาน', gold:true, attr:'data-arrival-next', act:seen }] });
+    ] }, { extraHtml:`<p class="hint">${esc(pages[1].hint)}</p>`, actions:[{ label:en?'Begin work':'เริ่มงาน', gold:true, attr:'data-arrival-next', act:seen }] });
     return;
   }
   const paint = () => {
     const current = pages[page];
-    dlg.innerHTML = `<div class="intro-comic zone-arrival" role="region" aria-label="แนะนำ ${esc(z.name)} หน้า ${page + 1} จาก ${pages.length}">
+    dlg.innerHTML = `<div class="intro-comic zone-arrival" role="region" aria-label="${en?`${esc(areaName)} · Page ${page+1} of ${pages.length}`:`แนะนำ ${esc(areaName)} หน้า ${page + 1} จาก ${pages.length}`}">
       <div class="intro-comic-frame">
-        <img src="${esc(current.image)}" alt="${esc(page ? intro.speaker : z.name)}" onerror="this.onerror=null;this.src='${artUrl('scene')}'">
-        <div class="intro-comic-head"><span>อเวจี · ${z.back ? 'กลับมาที่สาขา' : 'เปิดสาขาใหม่'}</span><span>โซน ${zn} · ${page + 1} / ${pages.length}</span></div>
+        <img src="${esc(current.image)}" alt="${esc(page ? intro.speaker : areaName)}" onerror="this.onerror=null;this.src='${artUrl('scene')}'">
+        <div class="intro-comic-head"><span>${en?(z.back?'Avegee · Returning to a branch':'Avegee · New branch'):`อเวจี · ${z.back ? 'กลับมาที่สาขา' : 'เปิดสาขาใหม่'}`}</span><span>${en?'Zone':'โซน'} ${zn} · ${page + 1} / ${pages.length}</span></div>
       </div>
       <div class="zone-arrival-band">
         <div class="intro-comic-caption"><h2>${esc(current.speaker)}</h2><p>${esc(current.line)}</p></div>
         <div class="intro-comic-controls"><span class="hint">${esc(current.hint)}</span>
-          <button class="gold" data-arrival-next>${page + 1 < pages.length ? 'พบหัวหน้าสาขา →' : 'เริ่มงาน'}</button></div>
+          <button class="gold" data-arrival-next>${en?(page+1<pages.length?'Meet the court head →':'Begin work'):page + 1 < pages.length ? 'พบหัวหน้าสาขา →' : 'เริ่มงาน'}</button></div>
       </div>
     </div>`;
     prepareComicImages(dlg);
@@ -2555,12 +2560,13 @@ function showVerdict(v) {
 
 function openEnding(o) {
   if (o.k === 'finalWin') {
-    modal(`<h2>👑 ${esc(o.title)}</h2>
-      <div class="boss"><div class="ending-thumbnail"><img src="img/story-ending-02-v3.webp" alt="สันติสุขทั้ง 4 โซน"
-        onerror="this.remove()"></div><p style="line-height:var(--leading-body)">${esc(o.text)}</p></div>
-      <div class="hint">ปิดคดี ${g.casesDone} เรื่อง · ปราบบอสครบทั้งสี่สาขา · กลับไปท้าบอสเก่าที่รออยู่ในแต่ละโซนได้</div>
-      <div class="row"><button id="final-continue" class="gold">เล่นต่อ</button>
-        <button id="final-new">เริ่มเกมใหม่</button></div>`, d => {
+    const en=getLang()==='en';
+    modal(`<h2>👑 ${esc(tx(o.title))}</h2>
+      <div class="boss"><div class="ending-thumbnail"><img src="img/story-ending-02-v3.webp" alt="${en?'Peace across all four zones':'สันติสุขทั้ง 4 โซน'}"
+        onerror="this.remove()"></div><p style="line-height:var(--leading-body)">${esc(en?'The Zone 4 boss has accepted the verdict. Peace has returned to all four zones.':o.text)}</p></div>
+      <div class="hint">${en?`Cases closed: ${g.casesDone} · All four bosses defeated. You can challenge them again in their home zones.`:`ปิดคดี ${g.casesDone} เรื่อง · ปราบบอสครบทั้งสี่สาขา · กลับไปท้าบอสเก่าที่รออยู่ในแต่ละโซนได้`}</div>
+      <div class="row"><button id="final-continue" class="gold">${en?'Continue':'เล่นต่อ'}</button>
+        <button id="final-new">${en?'New game':'เริ่มเกมใหม่'}</button></div>`, d => {
       prepareComicImages(d);
       d.querySelector('#final-continue').onclick = () => {
         g.continueAfterEnding();
@@ -4480,6 +4486,7 @@ function openStoryNotice(id) {
 
 function eventLogText(line) {
   if (getLang()!=='en') return line;
+  if (line === 'เดินทางไม่ได้ กรุณาลองใหม่') return 'Travel failed. Please try again.';
   if (line === '🎁 ได้กล่องยา +1') return `🎁 Received ${t('g1.health.name')} +1`;
   const warning = line?.match(/^⚠️ (.+)ตักเตือนเรื่องคิวล้น ([(][0-9]+\/[0-9]+[)]) — ระเบียบถูกยกให้ตั้งหลักใหม่$/);
   if (warning) {
@@ -4788,13 +4795,13 @@ function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending(
   dlg.innerHTML = `
     <div class="frw-fullscreen">
       <div class="frw-map"><canvas id="frw-cv" width="1376" height="768"></canvas>
-        <button class="frw-fab" id="frw-fab" type="button" hidden>⚔️ เริ่มต่อสู้</button>
-        <button class="frw-fab" id="frw-guide" type="button" hidden>คุยกับผู้ตรวจการ · ไปดินแดนใหม่</button>
+        <button class="frw-fab" id="frw-fab" type="button" hidden>${(getLang()==='en'?'⚔️ Fight':'⚔️ เริ่มต่อสู้')}</button>
+        <button class="frw-fab" id="frw-guide" type="button" hidden>${(getLang()==='en'?'Talk to the inspector · Travel onward':'คุยกับผู้ตรวจการ · ไปดินแดนใหม่')}</button>
         <button class="frw-fab" id="frw-challenge" type="button" hidden></button>
         <button class="frw-fab" id="frw-nira" type="button" hidden>📋 ${esc(t('frontier.talkNira'))}</button>
         <button class="frw-fab" id="frw-keeper" type="button" hidden></button></div>
-      <div class="frw-res" aria-label="ทรัพยากร">
-        ${[['img/ui/icon-coin.webp?v=dr1b1-icons',Math.round(g.coin),'เบี้ยกรรม'],['img/item-food.webp',Math.round(g.food),'เสบียง'],['img/ui/icon-justice.webp?v=dr1b1-icons',Math.round(g.order),'ระเบียบ'],['img/ui/icon-skull.webp?v=dr1b1-icons',g.karma.toFixed(1),'กรรม']].map(([src,value,name])=>`<span title="${name}"><img src="${src}" alt="${name}"><b>${value}</b></span>`).join('')}
+      <div class="frw-res" aria-label="${(getLang()==='en'?'Resources':'ทรัพยากร')}">
+        ${[['img/ui/icon-coin.webp?v=dr1b1-icons',Math.round(g.coin),'เบี้ยกรรม'],['img/item-food.webp',Math.round(g.food),'เสบียง'],['img/ui/icon-justice.webp?v=dr1b1-icons',Math.round(g.order),'ระเบียบ'],['img/ui/icon-skull.webp?v=dr1b1-icons',g.karma.toFixed(1),'กรรม']].map(([src,value,name],i)=>`<span title="${getLang()==='en'?['Karma coins','Food','Order','Karma'][i]:name}"><img src="${src}" alt=""><b>${value}</b></span>`).join('')}
       </div>
       <div class="frw-controls">
         <button id="frw-pause" class="st-icon-btn" aria-label="${esc(t('hud.pause'))}"><img src="img/ui/icon-pause.webp?v=dr1b1-icons" alt=""></button>
@@ -4824,7 +4831,7 @@ function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending(
     if(g.bossGuideWaiting?.()){if(HARBOR_ZONES.includes(g.zone)){FW.destroy();openStoryNotice(g.zone==='asia'?HARBOR.remindNotice:YOMATHAT.remindNotice);const back=()=>{if(dlg.open)return;dlg.removeEventListener('close',back);openFrontierWalk();};dlg.addEventListener('close',back);return;}askGuide();return;}   // T5'/2 (Rae 5.6): in Zone 1 he is at the harbor - speak to him first
     if(!to){
       FW.destroy();
-      modal('<h2>ทางนอกชายแดนยังไม่เปิด</h2><p>ผ่านภารกิจประจำโซนและการทดสอบเทวดาก่อน แล้วจึงออกไปตามหาบอสในถ้ำได้</p><button data-close>กลับด่านชายแดน</button>');
+      modal(getLang()==='en'?'<h2>The road beyond the border is closed</h2><p>Complete the zone quests and the celestial trial before seeking the boss in the cave.</p><button data-close>Return to the frontier</button>':'<h2>ทางนอกชายแดนยังไม่เปิด</h2><p>ผ่านภารกิจประจำโซนและการทดสอบเทวดาก่อน แล้วจึงออกไปตามหาบอสในถ้ำได้</p><button data-close>กลับด่านชายแดน</button>');
       const back=()=>{if(dlg.open)return;dlg.removeEventListener('close',back);openFrontierWalk();};dlg.addEventListener('close',back);
       return;
     }
@@ -4862,9 +4869,9 @@ function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending(
   const askGuide=()=>{
     FW.destroy();
     void showBattlePlace({gate:true});   // the walk window is gone: the border stays behind the talk
-    talkWindow([spoken(g.zoneDef().bossName,'จะออกนอกเขตชายแดนไหม? ข้าจะนำทางและร่วมต่อสู้กับยามาและนิรา จนถึงประตูดินแดนใหม่')],{title:g.zoneDef().bossName,actions:[
-      {label:'ตกลง · ออกเดินทางด้วยกัน',gold:true,attr:'data-guide-depart',act:guidedDeparture},
-      {label:'ไว้ก่อน',attr:'data-guide-stay',act:()=>openFrontierWalk()},
+    talkWindow([spoken(txName(g.zoneDef().bossName),getLang()==='en'?'Ready to cross the border? I’ll guide Yama and Nira and fight alongside you all the way to the next gate.':'จะออกนอกเขตชายแดนไหม? ข้าจะนำทางและร่วมต่อสู้กับยามาและนิรา จนถึงประตูดินแดนใหม่')],{title:txName(g.zoneDef().bossName),actions:[
+      {label:getLang()==='en'?'Yes, let’s travel together':'ตกลง · ออกเดินทางด้วยกัน',gold:true,attr:'data-guide-depart',act:guidedDeparture},
+      {label:t('travel.notYet'),attr:'data-guide-stay',act:()=>openFrontierWalk()},
     ]});
   };
   guide.onclick=()=>{if(FW.canTalkGuide())askGuide();};
@@ -5152,14 +5159,14 @@ function openBattle(after) {
   const showSkillBanner = notice => {
     if (!notice) return;
     clearMoveName();
-    moveName = { label:`${notice.phase === 'warn' ? '⚠ ' : ''}${notice.name}${notice.text ? ` · ${notice.text}` : ''}`, until:Date.now() + 3200 }; renderMoveName();
+    moveName = { label:`${notice.phase === 'warn' ? '⚠ ' : ''}${tx(notice.name)}${notice.text ? ` · ${tx(notice.text)}` : ''}`, until:Date.now() + 3200 }; renderMoveName();
     moveNameTimer = setTimeout(clearMoveName, 3200);
   };
   const setMoveName = (action, ultimate = null, cutMs = 0) => {
     clearMoveName();
     const key = specialMoveKey(action, ultimate); if (!key) return;
     const crew = key.startsWith('crew:') ? key.slice(5) : key === 'guard' ? 'guard' : null;
-    const label = crew ? powerName(crew, crew === 'guard' ? g.guard?.homeZone || g.zone : g.zone) : key === 'enemy' ? t('battle.move.enemy', {name:ultimate.name || ''}) : t('battle.move.' + key);
+    const label = crew ? powerName(crew, crew === 'guard' ? g.guard?.homeZone || g.zone : g.zone) : key === 'enemy' ? t('battle.move.enemy', {name:tx(ultimate.name) || ''}) : t('battle.move.' + key);
     moveName = {label, until:Date.now() + cutMs + 1200}; renderMoveName();
     moveNameTimer = setTimeout(clearMoveName, cutMs + 1200);
   };
@@ -6256,7 +6263,7 @@ function openBattle(after) {
     // G3b — การประลองชายแดน: บอสพูดบทแพ้หลังจบ · ศึกบอสตัวเดียวไม่มีกล่องบทพูดกลางจอ จึงแสดงตรงนี้
     // FB6 EV13 (owner 23 Dec "ตัดข้อความด้านล่างออก"): no quote box on a victory
     const challengeLine = b.challenge && b.over === 'lose'
-      ? `<p class="challenge-boss-line"><b>${esc(BOSS_NAMES[b.zone].frontier)}</b> “${esc(t(`challenge.${b.zone}.lose`))}”<small>${esc(t('challenge.lose.note'))}</small></p>` : '';
+      ? `<p class="challenge-boss-line"><b>${esc(getLang()==='en'?BOSS_NAMES_EN[b.zone]:BOSS_NAMES[b.zone].frontier)}</b> “${esc(t(`challenge.${b.zone}.lose`))}”<small>${esc(t('challenge.lose.note'))}</small></p>` : '';
     // Z1-EVENTS fixup: while the story's closing move is still playing (border boss team move, case 15 fire charge) the exit button waits - it used to sit on top of the animation.
     // Only these finales are held, and only until the animation ends (phase/dash/skillView clear, or the 6 s phase guard resets them), so the old "dead end" cannot come back.
     const finaleBusy = b.breachFinale === 'done' && !!(phase || dash || skillView || !fxIdle());
@@ -6281,13 +6288,13 @@ function openBattle(after) {
         <div class="flee-actions"><button data-summon-cancel>${esc(lt('battle.cancel'))}</button><button class="gold" data-summon-call ${summonPick ? '' : 'disabled'}>${esc(lt('battle.call'))}</button></div></div></div>`;
     })();
     dlg.innerHTML =
-      arena(b.kind === 'practice' ? t('practice.title') : b.kind === 'yama' ? 'พญายมลงมาเอง'
+      arena(b.kind === 'practice' ? t('practice.title') : b.kind === 'yama' ? (getLang()==='en'?'Lord Yama intervenes':'พญายมลงมาเอง')
           // ข้อ G คุณเป้เจอ 25 ก.ย. 2569 — โซน 2-4 เป็นหัวหน้าที่บัลลังก์ของโซนนั้นลงมาเอง ไม่ใช่ "พ่อ" ของโซน 1
-          : b.kind === 'dad'   ? `${g.zone === 'th' ? 'พ่อ' : authorityOf(g.zone).title}ลงมาเอง — ตัดสินพลาดสามสำนวนติด`
+          : b.kind === 'dad'   ? getLang()==='en'?`${HEAD_NAME_EN[g.zone]} intervenes — Three wrong verdicts in a row`:`${g.zone === 'th' ? 'พ่อ' : authorityOf(g.zone).title}ลงมาเอง — ตัดสินพลาดสามสำนวนติด`
           // ข้อ F.1 ชุด 15 — หัวข้อ "บอสโซน<ชื่อโซน>" ตามม็อกอัป Battle5.jpg — g.zoneDef().name
           // มีคำว่า "โซน" นำหน้าอยู่แล้ว (เช่น "โซนสุวรรณภูมิ") ต่อแค่ "บอส" ก็ได้ข้อความตรงม็อกอัปเป๊ะ
-          : b.kind === 'zoneBoss' ? `บอส${g.zoneDef().name}`
-          : b.kind === 'frontier' ? `ชายแดนนรก — ระลอกที่ ${b.wave}`
+          : b.kind === 'zoneBoss' ? getLang()==='en'?`${tx(g.zoneDef().name)} · Boss`:`บอส${g.zoneDef().name}`
+          : b.kind === 'frontier' ? getLang()==='en'?`Hell Frontier — Wave ${b.wave}`:`ชายแดนนรก — ระลอกที่ ${b.wave}`
           // Count the boss row too, as on the frontier team screen.
           : b.kind === 'frontierBreach' ? `${t('event.frontierBreach.title')} · ${t('event.frontierBreach.wave',{wave:b.wave,total:ZONE_EVENTS.th.find(x => x.k === 'frontierBreach').waves.length})}`
           : b.kind === 'zoneEvent' ? (() => { const ev = ZONE_EVENTS[b.zone]?.find(x => x.k === b.eventKey); return g.isFinalBattle(b) ? finalBannerLabel(b.encounter, b.wave, getLang()) : `${zoneEventText(ev?.title)}${ev?.waves ? ` · Wave ${b.wave}/${ev.waves.length}` : ''}`; })()
@@ -7590,7 +7597,7 @@ function arriveAtGate(to) {
     if(g.bossGuideFollowing?.()&&!g.home67Guest?.())runBossGuideStory('farewell',arrive);   // T8a: HOME-67 never says farewell at the gate
     else if(g.bossGuideWaiting?.()){
       const place=routeBossCave(dungeonStatus(g)?.route.id)?'ถ้ำ':'ทางเข้าเส้นทางชายแดน';
-      modal(`<h2>ผู้ตรวจการรอที่${place}</h2><p>ย้อนกลับไปคุยกับผู้ตรวจการที่${place} เพื่อให้เขาพาเดินทางไปยังดินแดนใหม่</p><button data-return-guide>กลับไปตามหา</button>`,d=>{d.querySelector('[data-return-guide]').onclick=()=>openDungeon();});
+      modal(getLang()==='en'?`<h2>The inspector is waiting at the ${place==='ถ้ำ'?'cave':'trail entrance'}</h2><p>Go back and speak to the inspector so you can travel to the next realm together.</p><button data-return-guide>Find the inspector</button>`:`<h2>ผู้ตรวจการรอที่${place}</h2><p>ย้อนกลับไปคุยกับผู้ตรวจการที่${place} เพื่อให้เขาพาเดินทางไปยังดินแดนใหม่</p><button data-return-guide>กลับไปตามหา</button>`,d=>{d.querySelector('[data-return-guide]').onclick=()=>openDungeon();});
     }
     else arrive();
   };
@@ -7737,7 +7744,7 @@ function showHarbourMenu(mode = 'bell') {
   const again = g.boatman?.quest === 'done' ? [{ label:t('harbour.replaySong'), attr:'data-harbour-replay', act:() => openBoatSong({ first:false }) }] : [];
   if (mode === 'sail' || !open) {
     say({ text:destinations.length ? t('harbour.sail') : t(seizedActive(g) ? 'harbour.locked' : 'harbour.noDestination'), choices:[
-      ...destinations.map(k => ({ label:ZONES.find(z => z.k === k).name, gold:true, attr:`data-sail="${k}"`, act:() => sailTo(k) })),
+      ...destinations.map(k => ({ label:tx(ZONES.find(z => z.k === k).name), gold:true, attr:`data-sail="${k}"`, act:() => sailTo(k) })),
       ...(!open && mode !== 'sail' ? again : []),
       open ? { label:t('harbour.back'), attr:'data-harbour-back', act:() => showHarbourMenu() } : close,
     ] });
@@ -7804,7 +7811,7 @@ function sailTo(to) {
   go();
 }
 /** FB6-T1 (EV0): the caretaker of the zone being left (กานต์ / ซาโตริ / ซิบิล / ไซเฟอร์ - the same worker, renamed per branch) in the talk scene. */
-const kanScene = () => ({ who:crewName(CREW.find(c => c.k === 'kan'), g.zone), npc:talkPortrait('kan', g.zone, 'normal', { profile:talkProfile }), actor:`kan-${g.zone}` });
+const kanScene = () => ({ who:txName(crewName(CREW.find(c => c.k === 'kan'), g.zone)), npc:talkPortrait('kan', g.zone, 'normal', { profile:talkProfile }), actor:`kan-${g.zone}` });
 function startBorderExpedition(to) {
  // FB7 GU3: the caretaker speaks at the gate Yama walked down to, so the gate court stays behind the talk - never the town (a finished road must not show through either).
  if(typeof showBattlePlace==='function')void showBattlePlace({gate:true});
@@ -7848,10 +7855,10 @@ async function startMapJourney(to,mode='boat') {
  dlg.close();g.paused=false;setFullMap(false);
  const panel=document.createElement('section');panel.id='map-travel-panel';panel.setAttribute('role','status');
  panel.style='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:10010;width:min(560px,92vw);box-sizing:border-box;background:var(--panel,#281d22);color:var(--text,#ffe7c4);border:1px solid var(--gold,#d4a355);border-radius:12px;padding:12px;text-align:center;line-height:1.65';
- const blocker=document.createElement('div');blocker.style='position:fixed;inset:0;z-index:10000';blocker.setAttribute('aria-label','กำลังเดินทาง');document.body.append(blocker);
+ const blocker=document.createElement('div');blocker.style='position:fixed;inset:0;z-index:10000';blocker.setAttribute('aria-label',(getLang()==='en'?'Travelling':'กำลังเดินทาง'));document.body.append(blocker);
  const text=document.createElement('p');text.style.margin='0 0 8px';panel.append(text);
- const skip=document.createElement('button');skip.textContent='ข้ามฉากเดินทาง';panel.append(skip);
- const cancel=document.createElement('button');cancel.textContent='ยกเลิก';panel.append(cancel);document.body.append(panel);
+ const skip=document.createElement('button');skip.textContent=(getLang()==='en'?'Skip journey':'ข้ามฉากเดินทาง');panel.append(skip);
+ const cancel=document.createElement('button');cancel.textContent=(getLang()==='en'?'Cancel':'ยกเลิก');panel.append(cancel);document.body.append(panel);
  let last=performance.now(),frame=0,done=false;
  const keyguard=e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(!g.mapTravel?.committed&&cancelMapTravel(g))close();}else if(e.key!=='Tab'&&!panel.contains(document.activeElement)&&!blocker.contains(document.activeElement)){e.preventDefault();e.stopImmediatePropagation();}};document.addEventListener('keydown',keyguard,true);skip.focus();
  let handoff=null,handedOver=false;
@@ -7889,7 +7896,7 @@ async function startMapJourney(to,mode='boat') {
    });
    return;
   }
-  const phase={approach:'เรือกำลังเข้าเทียบท่า · นิรากำลังเดินมา',board:'ยามาและนิรากำลังขึ้นเรือ',depart:'ออกเดินทางไปทางขวา',arrive:'ถึงปลายทาง · เรือเข้าจากแม่น้ำทางซ้าย',land:'ยามาและนิราขึ้นท่าเรือ'};
+  const phase={approach:(getLang()==='en'?'The boat is docking. Nira is on her way.':'เรือกำลังเข้าเทียบท่า · นิรากำลังเดินมา'),board:(getLang()==='en'?'Yama and Nira board the boat.':'ยามาและนิรากำลังขึ้นเรือ'),depart:(getLang()==='en'?'The boat sets off to the right.':'ออกเดินทางไปทางขวา'),arrive:(getLang()==='en'?'The boat approaches the new dock from the left.':'ถึงปลายทาง · เรือเข้าจากแม่น้ำทางซ้าย'),land:(getLang()==='en'?'Yama and Nira step onto the pier.':'ยามาและนิราขึ้นท่าเรือ')};
   text.textContent=phase[a.phase]||'';cancel.hidden=a.committed;frame=requestAnimationFrame(animate);
  };frame=requestAnimationFrame(animate);
  return true;
@@ -9670,6 +9677,7 @@ function openBuild(def) {
  *  โซนที่เพิ่งเปิดอ่านจาก ZONES ตอนนี้เลย ไม่ hardcode — เพิ่มโซนใหม่แล้วบรรทัดนี้ตามเอง
  *  (g.level ถูกบวกไปแล้วตอนเรียกถึงตรงนี้ ขั้นก่อนหน้าจึงเป็น g.level - 2) */
 function openLevelUp(lv) {
+  const en = getLang()==='en';
   pauseForDlg();
   sfx('levelup');
   const prev = LEVELS[g.level - 2];
@@ -9678,31 +9686,32 @@ function openLevelUp(lv) {
   // Construction unlocks are announced by their own notices.
   const unlockRows = [];
   const nextBuild = STATIONS.find(x => x.k === g.recommendedBuild());
-  if (nextBuild) unlockRows.push({ g: '★', t: t('unlock.next', { name: nextBuild.name }), d: t('unlock.why.' + nextBuild.k) });
+  if (nextBuild) unlockRows.push({ g: '★', t: t('unlock.next', { name: tx(nextBuild.name) }), d: t('unlock.why.' + nextBuild.k) });
   const rows = [
     ...(lv.gains || []),
     ...unlockRows,
-    ...zonesNew.map(z => ({ g: '🗺️', t: `เปิด${z.name}ให้ท่านคุม`,
+    ...zonesNew.map(z => en ? {g:'🗺️',t:`Unlocked · ${tx(z.name)}`,
+      d:`${zoneSubtitle(z) ? zoneSubtitle(z)+' · ' : ''}Cross the border on foot on your first visit. After that, use the boat at the pier. Your other branches will be waiting just as you left them.`} : ({ g: '🗺️', t: `เปิด${z.name}ให้ท่านคุม`,
                             d: `${z.sub ? `${z.sub} · ` : ''}ครั้งแรกเดินออกชายแดนไปเอง จากนั้นนั่งเรือลุงแจวที่ท่าเรือไปกลับได้ ` +
                                'สาขาที่ทิ้งไว้ถูกเก็บไว้ให้ ย้ายกลับมาเมื่อไหร่ก็ยังอยู่' })),
   ];
   const face = artUrl('hero-yama-profile') || artUrl('hero-yama');
-  modal(`<h2>🎖️ เลื่อนขั้น</h2>
+  modal(`<h2>🎖️ ${en?'Promotion':'เลื่อนขั้น'}</h2>
     <div class="lvup">
       <img src="${face}" alt="" onerror="this.onerror=function(){this.remove()};this.src='${artUrl('hero-yama')}'">
       <div class="rank">
-        ${prev ? `<div class="from">จาก ${esc(prev.name)}</div>` : ''}
-        <div class="to">${esc(lv.name)}</div>
+        ${prev ? `<div class="from">${en?'From':'จาก'} ${esc(tx(prev.name))}</div>` : ''}
+        <div class="to">${esc(tx(lv.name))}</div>
       </div>
     </div>
     <p style="font-size:var(--text-sm);line-height:var(--leading-body);margin:0 0 var(--space-3)">
-      "สำนวนที่เจ้าตัดสินถูก ข้านับอยู่ทุกเรื่อง" — พญายมยื่นของให้โดยไม่อธิบาย</p>
-    <div style="font-size:var(--text-xs);color:var(--muted-foreground);margin-bottom:6px">ท่านได้เพิ่ม</div>
+      ${en?'“I’ve counted every case you judged correctly.” Lord Yama hands you a gift without another word.':'"สำนวนที่เจ้าตัดสินถูก ข้านับอยู่ทุกเรื่อง" — พญายมยื่นของให้โดยไม่อธิบาย'}</p>
+    <div style="font-size:var(--text-xs);color:var(--muted-foreground);margin-bottom:6px">${en?'Rewards':'ท่านได้เพิ่ม'}</div>
     ${rows.length
       ? rows.map(r => `<div class="gain"><span class="g">${esc(r.g)}</span>
-          <span class="n"><b>${esc(r.t)}</b><span>${esc(r.d)}</span></span></div>`).join('')
-      : '<div class="hint">ขั้นนี้ยังไม่มีของแถม — แต่ชื่อขั้นของท่านเปลี่ยนแล้ว</div>'}
-    <div class="row"><button class="gold" data-close>รับไว้</button></div>`);
+          <span class="n"><b>${esc(tx(r.t))}</b><span>${esc(tx(r.d))}</span></span></div>`).join('')
+      : en?'<div class="hint">Your title has changed. There are no extra rewards at this rank.</div>':'<div class="hint">ขั้นนี้ยังไม่มีของแถม — แต่ชื่อขั้นของท่านเปลี่ยนแล้ว</div>'}
+    <div class="row"><button class="gold" data-close>${en?'Accept':'รับไว้'}</button></div>`);
 }
 
 /** Reuses the intro's page layout for both battle interludes and victory scenes. */
@@ -9830,6 +9839,14 @@ function openBattleReward() {
   const r = g.pendingReward;
   if (!r || rewardOpen || dlg.open) return;
   rewardOpen = true; sfx('star');
+  let title=r.title, who=r.who, description=r.description;
+  if (r.guideZone && getLang()==='en') {
+    const zone = r.guideZone;
+    const outfit = zone==='th'?'eastern robes':zone==='asia'?'western robes':'an outfit for the new realm';
+    title = zone==='th'?'A gift from your brother':zone==='asia'?'A gift from the general':'Supplies for the next realm';
+    who = `${txName(ZONES.find(z=>z.k===zone)?.bossName)} gives Yama ${outfit} for the journey.`;
+    description = `Received ${r.coin} karma coins and ${outfit}.`;
+  }
   const model = rewardView(r), totals = [], rows = [];
   const profile = r.victoryProfile;
   // FB6 BA7: a border / gate reward carried the old painting of the gate - the live place takes its spot
@@ -9843,11 +9860,11 @@ function openBattleReward() {
   // FB13-CS1b (owner 27 Dec, e11 / e23): a power learnt in this fight is told here, with a small icon - what it does and how to use it
   const learnt = r.newPower ? ABILITY_REWARDS[r.newPower] : null, words = learnt && (getLang() === 'en' && learnt.en || learnt);
   const newPower = learnt ? `<section class="reward-newpower" data-reward-newpower><img src="${esc(learnt.icon || learnt.image)}" alt=""><div><h3>${esc(t('reward.newPower', { name:t('power.' + r.newPower) }))}</h3><p><b>${esc(t('reward.newPower.what'))}</b> ${esc(words.text)}</p><p><b>${esc(t('reward.newPower.how'))}</b> ${esc(words.howTo)}</p></div></section>` : '';
-  for (const k of model.abilities) if (k !== r.newPower) rows.push(`<div class="reward-row power">${ABILITY_FX[k] ? `<img src="${ABILITY_FX[k]}" alt="">` : '<span class="badge">+</span>'}<span><b>${esc(COMBAT_SKILLS[k]?.name || t('power.' + k))}</b><small>${esc(t('reward.power'))}</small></span></div>`);
+  for (const k of model.abilities) if (k !== r.newPower) rows.push(`<div class="reward-row power">${ABILITY_FX[k] ? `<img src="${ABILITY_FX[k]}" alt="">` : '<span class="badge">+</span>'}<span><b>${esc(tx(COMBAT_SKILLS[k]?.name) || t('power.' + k))}</b><small>${esc(t('reward.power'))}</small></span></div>`);
   if (!r.guideZone && !rows.length && !newPower) rows.push(`<div class="reward-none">${esc(t('reward.noDrop'))}</div>`);
   modal(`${r.background && !atGate ? `<img class="reward-world-image" src="${esc(r.background)}"${roadPosition ? ` style="object-position:${roadPosition}"` : ''} alt="${esc(t('reward.background'))}">` : ''}<section class="reward-world-panel">
-    <header class="reward-heading"><img class="reward-glow" src="img/ui/result-glow-v1.webp?v=dr1b1-icons" alt="" aria-hidden="true" onerror="this.remove()"><div class="reward-title"><img class="reward-banner" src="img/ui/result-banner-v1.webp?v=dr1b1-icons" alt="" aria-hidden="true" onerror="this.remove()"><h2>${esc(r.title || t('reward.title'))}</h2></div>
-    ${profile ? `<img class="reward-victory-profile" src="${esc(profile.art)}" alt="${esc(r.who || '')}"><p class="reward-description">${esc(getLang() === 'en' ? profile.en : profile.th)}</p>` : `<p class="reward-who">${esc(r.newPower ? txName(r.who || '') : r.who || '')}</p>`}${r.description ? `<p class="reward-description">${esc(r.description)}</p>` : ''}</header>
+    <header class="reward-heading"><img class="reward-glow" src="img/ui/result-glow-v1.webp?v=dr1b1-icons" alt="" aria-hidden="true" onerror="this.remove()"><div class="reward-title"><img class="reward-banner" src="img/ui/result-banner-v1.webp?v=dr1b1-icons" alt="" aria-hidden="true" onerror="this.remove()"><h2>${esc(tx(title) || t('reward.title'))}</h2></div>
+    ${profile ? `<img class="reward-victory-profile" src="${esc(profile.art)}" alt="${esc(who || '')}"><p class="reward-description">${esc(getLang() === 'en' ? profile.en : profile.th)}</p>` : `<p class="reward-who">${esc(r.newPower ? txName(who || '') : who || '')}</p>`}${description ? `<p class="reward-description">${esc(tx(description))}</p>` : ''}</header>
     <div class="reward-content">${newPower}<section class="reward-totals"><h3>${esc(t('reward.summary'))}</h3><div class="reward-list">${totals.join('') || `<p class="reward-none">${esc(t('reward.noGain'))}</p>`}</div></section>
       <section class="reward-loot"><h3>${esc(t('reward.loot'))}</h3><div class="reward-list">${rows.join('')}</div></section></div>
     <p class="b3-sr-only" role="status" aria-live="polite" aria-atomic="true" data-reward-live></p>
@@ -9879,7 +9896,7 @@ function openBossJustice() {
   const c=bossJusticeCase(g);if(!c||!['dais','trial','sentenceScene'].includes(c.phase))return;
   const persist=()=>{g.save();};
   if(c.phase==='sentenceScene') {
-    modal(`<div class="intro-comic"><div class="intro-comic-frame"><img src="img/boss-justice/final-sentence-v1.webp" alt="ผู้คุมพาบอสโซน 4 ไปรับโทษ"></div><div class="intro-comic-caption"><h2>คำตัดสินสุดท้าย</h2><p>ผู้คุมรับหมายและพาบอสโซน 4 ไปรับโทษตามคำตัดสินของยมบาทน้อย นิราบันทึกคดีเรียบร้อยแล้ว</p></div><button class="gold" id="justice-end">ดำเนินเรื่องต่อ</button></div>`,d=>{
+    modal(`<div class="intro-comic"><div class="intro-comic-frame"><img src="img/boss-justice/final-sentence-v1.webp" alt="${(getLang()==='en'?'The keeper escorts the Zone 4 boss to punishment':'ผู้คุมพาบอสโซน 4 ไปรับโทษ')}"></div><div class="intro-comic-caption"><h2>${(getLang()==='en'?'Final verdict':'คำตัดสินสุดท้าย')}</h2><p>${(getLang()==='en'?'The keeper takes the warrant and escorts the Zone 4 boss to serve Little Yama’s sentence. Nira has recorded the verdict.':'ผู้คุมรับหมายและพาบอสโซน 4 ไปรับโทษตามคำตัดสินของยมบาทน้อย นิราบันทึกคดีเรียบร้อยแล้ว')}</p></div><button class="gold" id="justice-end">${(getLang()==='en'?'Continue':'ดำเนินเรื่องต่อ')}</button></div>`,d=>{
       d.querySelector('#justice-end').onclick=()=>{if(releaseBoss(g)){persist();d.close();setTimeout(()=>g.onChange(),0);}};
     },'intro-comic-dialog');return;
   }
@@ -9914,15 +9931,16 @@ function openBossJustice() {
     const image=c.final?'img/boss-justice/final-bound-v1.webp':artUrl('BG-Turn-Base','webp');
     const selected=(value,current)=>value===current?'selected':'';
     const valid=p.station&&p.crew&&Number.isInteger(p.intensity)&&c.asked&&(!c.final||c.mirror&&p.station===a.station&&p.crew===a.crew&&p.intensity===5);
-    const choices=c.phase==='dais'?`<p>นิรา: จับกุม ${esc(c.name)} มาถึงแท่นตัดสินแล้ว ขอให้ท่านสอบสวนและเลือกบทลงโทษ</p><button id="justice-enter" class="gold">เริ่มสอบสวน</button>`:`<div class="row"><button id="justice-ask">${c.asked?'ถามเพิ่มเติม':'สอบสวนข้อกล่าวหา'}</button><button id="justice-mirror" ${c.asked?'':'disabled'}>ใช้กระจกวิเศษ${c.final?' · จำเป็น':''}</button></div>
-      ${c.asked?`<p>นิราอ่านสำนวน: ใช้อำนาจข่มเหงวิญญาณ ปิดกั้นเส้นทางชายแดน และก่อความเดือดร้อน บอสยอมรับต่อหน้าศาลแล้ว</p>`:'<p>สอบสวนก่อนออกหมายลงทัณฑ์</p>'}
-      ${c.mirror?`<p class="hint" data-justice-answer>กระจกวิเศษเฉลย: ${esc(dests.find(s=>s.def.k===a.station)?.def.name||'')} · ผู้คุม ${esc(crew.find(v=>v.k===a.crew)?.name||'')} · ความแรงสูงสุด ${INTENSITY[5]}</p>`:''}
-      <div class="row"><label>สถานที่ลงทัณฑ์ <select data-justice-pick="station"><option value="">เลือกสถานที่</option>${dests.map(s=>`<option value="${s.def.k}" ${selected(s.def.k,p.station)}>${esc(s.def.name)}</option>`).join('')}</select></label>
-      <label>ผู้คุม <select data-justice-pick="crew"><option value="">เลือกผู้คุม</option>${crew.map(v=>`<option value="${v.k}" ${selected(v.k,p.crew)}>${esc(v.name)}</option>`).join('')}</select></label>
-      <label>ความแรง <select data-justice-pick="intensity"><option value="">เลือกความแรง</option>${[1,2,3,4,5].map(n=>`<option value="${n}" ${selected(n,p.intensity)}>${INTENSITY[n]}</option>`).join('')}</select></label></div>
+    const en=getLang()==='en', name=esc(txName(c.name));
+    const choices=c.phase==='dais'?`<p>${en?`Nira: We have brought ${name} before the court. Please question the accused and choose a sentence.`:`นิรา: จับกุม ${name} มาถึงแท่นตัดสินแล้ว ขอให้ท่านสอบสวนและเลือกบทลงโทษ`}</p><button id="justice-enter" class="gold">${en?'Begin questioning':'เริ่มสอบสวน'}</button>`:`<div class="row"><button id="justice-ask">${en?(c.asked?'Ask more':'Question the accused'):c.asked?'ถามเพิ่มเติม':'สอบสวนข้อกล่าวหา'}</button><button id="justice-mirror" ${c.asked?'':'disabled'}>${en?'Use Magic Mirror':'ใช้กระจกวิเศษ'}${c.final?' · จำเป็น':''}</button></div>
+      ${c.asked?`<p>${en?'Nira reads the charges. The boss admits to abusing their power, tormenting souls and blocking the frontier road.':'นิราอ่านสำนวน: ใช้อำนาจข่มเหงวิญญาณ ปิดกั้นเส้นทางชายแดน และก่อความเดือดร้อน บอสยอมรับต่อหน้าศาลแล้ว'}</p>`:en?'<p>Question the accused before issuing a warrant.</p>':'<p>สอบสวนก่อนออกหมายลงทัณฑ์</p>'}
+      ${c.mirror?`<p class="hint" data-justice-answer>${en?'Magic Mirror':'กระจกวิเศษเฉลย'}: ${esc(tx(dests.find(s=>s.def.k===a.station)?.def.name||''))} · ${en?'Keeper':'ผู้คุม'} ${esc(txName(crew.find(v=>v.k===a.crew)?.name||''))} · ${tx('ความแรงสูงสุด')} ${tx(INTENSITY[5])}</p>`:''}
+      <div class="row"><label>${en?'Station':'สถานที่ลงทัณฑ์'} <select data-justice-pick="station"><option value="">${en?'Select a station':'เลือกสถานที่'}</option>${dests.map(s=>`<option value="${s.def.k}" ${selected(s.def.k,p.station)}>${esc(tx(s.def.name))}</option>`).join('')}</select></label>
+      <label>${en?'Keeper':'ผู้คุม'} <select data-justice-pick="crew"><option value="">${en?'Select a keeper':'เลือกผู้คุม'}</option>${crew.map(v=>`<option value="${v.k}" ${selected(v.k,p.crew)}>${esc(txName(v.name))}</option>`).join('')}</select></label>
+      <label>${en?'Intensity':'ความแรง'} <select data-justice-pick="intensity"><option value="">${en?'Select intensity':'เลือกความแรง'}</option>${[1,2,3,4,5].map(n=>`<option value="${n}" ${selected(n,p.intensity)}>${tx(INTENSITY[n])}</option>`).join('')}</select></label></div>
       ${c.final?'<p>คดีสุดท้ายต้องใช้กระจกวิเศษ แล้วเลือกสถานที่ ผู้คุม และความแรงสูงสุดตามที่กระจกเฉลย</p>':''}
-      <button id="justice-sentence" class="gold" ${valid?'':'disabled'}>ออกหมาย · ให้ผู้คุมพาไปลงทัณฑ์</button>`;
-    dlg.innerHTML=`<div class="boss-justice-court" data-justice-phase="${c.phase}"><h2>แท่นตัดสิน · ${esc(c.name)}</h2><div style="position:relative;min-height:240px;background:linear-gradient(transparent,#160d13),url('${image}') center/cover;border:1px solid #a78143;border-radius:12px;display:flex;align-items:flex-end;justify-content:center;gap:65px;padding:24px">${c.final?'':`<img style="height:140px" src="${artUrl('hero-yama')}" alt="ยมบาทน้อย"><div style="position:relative"><img style="height:140px" src="${artUrl(boundFrontierKey(c) || c.art)}" alt="${esc(c.name)} ${boundFrontierKey(c)?esc(t('court.awaiting')):'ถูกจับมัด'}"></div><img style="height:140px" src="${artUrl('crew-nira')}" alt="นิรา">`}</div>${choices}</div>`;
+      <button id="justice-sentence" class="gold" ${valid?'':'disabled'}>${en?'Issue warrant and send the keeper':'ออกหมาย · ให้ผู้คุมพาไปลงทัณฑ์'}</button>`;
+    dlg.innerHTML=`<div class="boss-justice-court" data-justice-phase="${c.phase}"><h2>${en?'Judgment dais':'แท่นตัดสิน'} · ${name}</h2><div style="position:relative;min-height:240px;background:linear-gradient(transparent,#160d13),url('${image}') center/cover;border:1px solid #a78143;border-radius:12px;display:flex;align-items:flex-end;justify-content:center;gap:65px;padding:24px">${c.final?'':`<img style="height:140px" src="${artUrl('hero-yama')}" alt="${en?'Little Yama':'ยมบาทน้อย'}"><div style="position:relative"><img style="height:140px" src="${artUrl(boundFrontierKey(c) || c.art)}" alt="${name} ${boundFrontierKey(c)?esc(t('court.awaiting')):en?'Bound':'ถูกจับมัด'}"></div><img style="height:140px" src="${artUrl('crew-nira')}" alt="${en?'Nira':'นิรา'}">`}</div>${choices}</div>`;
     dlg.querySelector('#justice-enter')?.addEventListener('click',()=>{c.phase='trial';persist();paint();});
     dlg.querySelector('#justice-ask')?.addEventListener('click',()=>{interrogateBoss(g);persist();paint();});
     dlg.querySelector('#justice-mirror')?.addEventListener('click',()=>{mirrorBoss(g);persist();paint();});
@@ -9935,7 +9953,7 @@ function showBossJusticeMapStatus() {
   const c=bossJusticeCase(g);let el=ov.querySelector('[data-justice-status]');
   if(!c||!['escort','punishment','return'].includes(c.phase)){el?.remove();return false;}
   if(!el){el=document.createElement('div');el.dataset.justiceStatus='';el.className='final-continue';el.style.cssText='position:absolute;bottom:100px;left:50%;transform:translateX(-50%);padding:12px 22px;background:#27171f;border:1px solid #bc9250;border-radius:12px;color:#ffe0a4;pointer-events:none';ov.appendChild(el);}
-  el.textContent=c.phase==='escort'?`ผู้คุมกำลังพา ${c.name} ไปลงทัณฑ์`:c.phase==='punishment'?`${c.name} กำลังรับทัณฑ์ · ความแรง ${INTENSITY[c.pick.intensity]}`:`ผู้คุมกำลังปล่อย ${c.name} กลับชายแดน`;
+  el.textContent=getLang()==='en' ? (c.phase==='escort'?`The keeper is escorting ${txName(c.name)} to punishment.`:c.phase==='punishment'?`${txName(c.name)} is serving the sentence · Intensity: ${tx(INTENSITY[c.pick.intensity])}`:`The keeper is releasing ${txName(c.name)} at the frontier.`) : c.phase==='escort'?`ผู้คุมกำลังพา ${c.name} ไปลงทัณฑ์`:c.phase==='punishment'?`${c.name} กำลังรับทัณฑ์ · ความแรง ${INTENSITY[c.pick.intensity]}`:`ผู้คุมกำลังปล่อย ${c.name} กลับชายแดน`;
   return true;
 }
 
@@ -10220,6 +10238,8 @@ g.onChange = () => {
       refresh();
       if (z.returnWalk) { g.paused=dlg.open; g.onChange(); return; }
       if (!z.back || (zoneIntroduction(z.k) && !g.zoneIntroSeen[z.k])) openZoneArrival(z);
+      else if (getLang()==='en') bossModal(`Welcome back · ${tx(z.name)}`,
+        `${z.sub ? zoneSubtitle(z)+'\n\n' : ''}Your stations, reapers and queue are just as you left them.`, 'Begin work');
       else bossModal(`กลับมาที่${z.name}`,
         `${z.sub ? `${z.sub}\n\n` : ''}สถานี ยมทูต และคิวที่ท่านทิ้งไว้ที่สาขานี้ยังอยู่ครบเหมือนวันที่ท่านจากไป`, 'เริ่มงาน');
     });
@@ -10348,6 +10368,10 @@ g.onChange = () => {
   //  หน้าต่างเลื่อนขั้นมีบรรทัด "เปิดโซน..." อยู่แล้ว ถ้าเด้งทั้งคู่ = บอกเรื่องเดียวกันสองกล่องติด)
   if (g.pendingZoneOpen && !g.pendingLevel) {
     const zs = g.pendingZoneOpen; g.pendingZoneOpen = null;
+    if (getLang()==='en') {
+      bossModal('New branch unlocked', `Your rank, ${tx(LEVELS[g.level-1].name)}, lets you oversee ${zs.map(z=>tx(z.name)).join(' and ')}.\n\nCross the border on foot the first time. After that, visit the boatman at the pier to travel between branches.`, 'Understood');
+      return;
+    }
     bossModal('เปิดสาขาใหม่ให้ท่านแล้ว',
       `ขั้น "${LEVELS[g.level - 1].name}" เปิด${zs.map(z => z.name).join(' และ ')}ให้ท่านคุมได้แล้ว\n\n` +
       'ครั้งแรกเดินออกชายแดนไปเอง จากนั้นนั่งเรือลุงแจวที่ท่าเรือไปกลับได้', 'รับทราบ');

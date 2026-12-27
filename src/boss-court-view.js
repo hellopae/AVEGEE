@@ -4,6 +4,17 @@ import {INTENSITY_NAME as INTENSITY} from './data.js';
 import {getLang,t} from './i18n.js';
 import {boundFrontierKey,bossJusticeCase,bossJusticeStations,bossJusticeCrew,bossJusticeAnswer,bossArenaTrial,interrogateBoss,mirrorBoss,sentenceBoss} from './boss-justice.js';
 
+const COURT_EN = {
+  asia: {
+    reading:'Akura broke through the eastern checkpoint, smashing its wooden gate and signal tower. Several guards were hurt, but none died. In his favour, he left the fallen unchained, spared the nearby village and carried every injured guard to the infirmary.',
+    face:'A towering figure with dark green skin and a spiked club over one shoulder. Old shackles have left calluses on both wrists. Though barely able to stand, he holds himself upright.',
+    line:'“I came because you challenged me. Chain me if you must. I won’t bow to chains.”'
+  },
+  west: {
+    face:'An elderly man with white hair, a neatly trimmed moustache and a long black coat lined in red. He stands perfectly still, a bat-headed cane in hand. Only his wineglass trembles when someone mentions the tenants.',
+    line:'“The night is young, my guest. I merely spare people from waking to things they aren’t ready to face.”'
+  }
+};
 export const FINAL_BOUND_SPRITE='img/boss-justice/final-bound-sprite-v1.webp';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const image=(src,alt='')=>`<img src="${esc(src)}" alt="${esc(alt)}">`;
@@ -38,7 +49,7 @@ export function finalCourtMarkup(g,{panel=null,prompt=false,assets}) {
     :tx(ready?'เลือกครบตามกระจกแล้ว · ออกหมายได้':'เลือก ที่ไหน ใครคุม และความแรง ตามตัวเลือกที่มีเครื่องหมาย ✓');
   const hp=Math.round(g.hp),max=g.hpMax,mp=Math.round(g.mp),mpMax=g.mpMax;
   const trialText=bossArenaTrial(c),trojan=trialText&&c.zone==='cyberhell';
-  const english=trojan&&getLang()==='en', testimony=english?trialText.en:trialText;
+  const english=getLang()==='en', testimony=english?(trialText?.en || COURT_EN[c.zone] || trialText):trialText;
   const awaiting = `${txName(trojan ? testimony.name : c.name)} · ${t('court.awaiting')}`;
   return `<div class="hud trial-hud trial-comment8 final-boss-court" data-justice-phase="${esc(c.phase)}" style="background-image:url('${esc(assets.background)}')">
     <div class="cam-world" style="background-image:url('${esc(assets.background)}')"><div class="hud-stage cam-stage-box">
@@ -56,7 +67,7 @@ export function finalCourtMarkup(g,{panel=null,prompt=false,assets}) {
         <small class="court-missing" role="status">${esc(guidance)}</small>
       </section></div>
       <div class="hud-right"><div class="trial-top-actions"><button type="button" data-justice-ask>${esc(tx('สอบสวน'))}<br>${esc(tx('ข้อกล่าวหา'))}</button><button type="button" data-justice-guide><img class="tab-ico" src="img/ui/icon-book.webp?v=dr1b1-icons" alt="">${esc(tx('คำแนะนำ'))}</button></div>
-        <div class="hud-card hud-rec"><h4>${esc(t('trial.readAloud'))}</h4>${trialText?`<div class="deed allegation">${esc(tx(english?trialText.readingEn:trialText.reading))}</div><p>${esc(tx(testimony.face))}</p><p>${esc(tx(testimony.line))}</p>`:`<div class="deed allegation">${esc(txf('{name} ใช้อำนาจข่มเหงวิญญาณ ปิดกั้นเส้นทางชายแดน และก่อความเดือดร้อน',{name:txName(c.name)}))}</div><p>${esc(c.final?tx('บอสพ่ายแพ้แล้ว ถูกพันธนาการและนำมาต่อหน้าศาล'):t('court.brought'))}</p>`}</div>
+        <div class="hud-card hud-rec"><h4>${esc(t('trial.readAloud'))}</h4>${trialText?`<div class="deed allegation">${esc(tx(english?(trialText.readingEn || testimony.reading):trialText.reading))}</div><p>${esc(tx(testimony.face))}</p><p>${esc(tx(testimony.line))}</p>`:`<div class="deed allegation">${esc(txf('{name} ใช้อำนาจข่มเหงวิญญาณ ปิดกั้นเส้นทางชายแดน และก่อความเดือดร้อน',{name:txName(c.name)}))}</div><p>${esc(c.final?tx('บอสพ่ายแพ้แล้ว ถูกพันธนาการและนำมาต่อหน้าศาล'):t('court.brought'))}</p>`}</div>
         <div class="hud-card hud-opt"><h4>${esc(shown?tx('กระจกวิเศษเปิดเผยคำตัดสิน'):txf('{case} · ต้องใช้กระจกวิเศษ',{case:caseLabel}))}</h4>${shown?`<p data-justice-answer>${esc(tx('✓ สถานที่:'))} <b>${esc(tx(answerStation?.def.name))}</b><br>${esc(tx('✓ ผู้คุม:'))} <b>${esc(txName(answerKeeper?.name))}</b><br>✓ ${esc(answer.intensity===5?tx('ความแรงสูงสุด'):t('trial.force'))}: <b>${esc(tx(INTENSITY[answer.intensity]))}</b></p><p>${esc(tx('เปิดเมนูแต่ละหัวข้อ แล้วเลือกตัวเลือกที่มี ✓'))}</p>`:`<p>${esc(txf('นิรา: ขอให้ท่านเลือกพลังกระจกวิเศษ เพื่อเปิดเผยสถานที่ลงทัณฑ์ ผู้คุม และ{force}ก่อนออกหมายค่ะ',{force:trojan?t('trial.force'):tx('ความแรงสูงสุด')}))}</p><button type="button" data-justice-open-power>${esc(tx('เปิดเมนูพลัง'))}</button>`}</div>
         <div class="hud-card"><h4>${esc(t('trial.saveRecord'))}</h4><div class="hud-log">${esc(tx(shown?'กระจกวิเศษเปิดเผยความจริงครบแล้ว · รอคำตัดสินจากยามา':'นิราอ่านข้อกล่าวหาต่อหน้าศาลแล้ว · รอใช้พลังกระจกวิเศษ'))}</div><p>${esc(guidance)}</p>${trojan&&ready?(english?trialText.verdictEn:trialText.verdict).map(line=>`<p>${esc(tx(line))}</p>`).join(''):''}</div>
       </div></div>

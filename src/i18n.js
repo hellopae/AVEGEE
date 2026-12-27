@@ -25,6 +25,21 @@ export function onLangChange(fn) { listeners.add(fn); return () => listeners.del
 // ---------- พจนานุกรม UI ----------
 // รูปแบบ key: 'จอ.ส่วน.ชื่อ' — ให้ Rae ตรวจสำนวนอังกฤษได้จากลิสต์เดียว (ดู C3)
 const TH = {
+  'road.guide': "คุยกับผู้ตรวจการ · ออกเดินทาง",
+  'road.guideKey': "คุยกับผู้ตรวจการ · กด E",
+  'road.load': "กำลังโหลดฉากชายแดน…",
+  'road.failed': "โหลดภาพชายแดนไม่สำเร็จ — กลับเมืองแล้วลองใหม่",
+  'road.house': "บ้านพ่อค้านรก · ซื้อขาย",
+  'road.challenge': "คุยกับบอสชายแดน · ท้าประลอง",
+  'road.stand': "ลุกจากศาลา",
+  'road.rest': "พักที่ศาลากับนิรา",
+  'road.clear': "ผ่านเส้นทางแล้ว — เดินไปประตูเมือง",
+  'road.waiting': "ผู้ตรวจการรอที่ทางเข้าเส้นทางชายแดน · ย้อนกลับไปคุยเพื่อออกเดินทางด้วยกัน",
+  'road.npc': "ผู้ตรวจการ · คุยเพื่อออกเดินทาง",
+  'road.kills': "กำจัดปีศาจ {n}/3",
+  'road.score': "ผ่านด่าน {n}/3 · ปีศาจลาดตระเวนที่ปราบ {kills}/{total}",
+  'road.fight': "⚔️ เริ่มต่อสู้",
+  'road.empty': "ยังไม่มีศัตรูในสนาม — รอครู่หนึ่งให้มันเดินเข้ามา",
   'play.paused': "หยุดพัก / Paused",
   'play.hold': "💨 กดค้าง / Hold",
   'play.ready': "เตรียมหายใจ / Get ready",
@@ -678,6 +693,21 @@ const TH = {
 };
 
 const EN = {
+  'road.guide': "Talk to the inspector to set out",
+  'road.guideKey': "Press E to talk to the inspector",
+  'road.load': "Loading borderlands…",
+  'road.failed': "Could not load the borderlands. Return to town and try again.",
+  'road.house': "Underworld merchant’s house · Trade",
+  'road.challenge': "Talk to the frontier boss · Challenge",
+  'road.stand': "Leave the pavilion",
+  'road.rest': "Rest with Nira at the pavilion",
+  'road.clear': "Route cleared — Walk to the city gate",
+  'road.waiting': "The inspector is at the trail entrance. Go back and speak to him to travel together.",
+  'road.npc': "Inspector · Talk to set out",
+  'road.kills': "Demons defeated {n}/3",
+  'road.score': "Checkpoints {n}/3 · Patrols defeated {kills}/{total}",
+  'road.fight': "⚔️ Fight",
+  'road.empty': "No enemies here yet. Wait for them to approach.",
   'play.paused': "Paused",
   'play.hold': "💨 Hold",
   'play.ready': "Get ready",

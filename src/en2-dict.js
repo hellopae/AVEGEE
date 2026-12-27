@@ -393,6 +393,130 @@ export default new Map([
     "You can put ‘{d}’ down as true. I’ll confirm it myself."
   ],
   [
+    "ทางชายแดนสุวรรณภูมิ–บูรพา",
+    "Suvarnabhumi–East border"
+  ],
+  [
+    "ป่าริมชายแดนและน้ำตก",
+    "Border forest and waterfall"
+  ],
+  [
+    "หุบเขาและสะพานข้ามเหว",
+    "Ravine bridge"
+  ],
+  [
+    "ถ้ำบอสโซน 1",
+    "Zone 1 boss cave"
+  ],
+  [
+    "ทางชายแดนบูรพา–ปัจฉิม",
+    "East–West border"
+  ],
+  [
+    "ช่องเขาตรวน",
+    "Shackle Pass"
+  ],
+  [
+    "ซากป้อมชายแดน",
+    "Ruined border fort"
+  ],
+  [
+    "ประตูปัจฉิม",
+    "Western Gate"
+  ],
+  [
+    "ทางชายแดนปัจฉิม–ไซเบอร์",
+    "West–Cyberhell border"
+  ],
+  [
+    "ป่าหมอก",
+    "Mistwood"
+  ],
+  [
+    "เส้นทางเครื่องจักร",
+    "Machine trail"
+  ],
+  [
+    "ประตูไซเบอร์",
+    "Cyberhell Gate"
+  ],
+  [
+    "ปีศาจลาดตระเวน",
+    "Demon patrol"
+  ],
+  [
+    "เลือก พลัง → กระจกวิเศษ เพื่อเปิดเผยคำตัดสิน{case}",
+    "{case} — Choose Powers → Magic Mirror to reveal the verdict."
+  ],
+  [
+    "{name} แพ้แล้วและถูกจับมัด",
+    "{name} has been defeated and bound"
+  ],
+  [
+    "{name} · ถูกพันธนาการ",
+    "{name} · Bound"
+  ],
+  [
+    "{name} ใช้อำนาจข่มเหงวิญญาณ ปิดกั้นเส้นทางชายแดน และก่อความเดือดร้อน",
+    "{name} abused their power to torment souls, block the border road and cause widespread suffering."
+  ],
+  [
+    "{case} · ต้องใช้กระจกวิเศษ",
+    "{case} · Magic Mirror required"
+  ],
+  [
+    "นิรา: ขอให้ท่านเลือกพลังกระจกวิเศษ เพื่อเปิดเผยสถานที่ลงทัณฑ์ ผู้คุม และ{force}ก่อนออกหมายค่ะ",
+    "Nira: Use the Magic Mirror to reveal the station, keeper and {force} before issuing a warrant."
+  ],
+  [
+    "ดาบเพลิงพิฆาต",
+    "Blazing Execution Blade"
+  ],
+  [
+    "ตุ้มตรวนผนึก",
+    "Binding Shackles"
+  ],
+  [
+    "พลังแห่งเปลวไฟน้ำเงิน",
+    "Blue Flame Power"
+  ],
+  [
+    "สายฟ้าฟาดสีม่วง",
+    "Violet Lightning"
+  ],
+  [
+    "ผู้ตรวจการนำทาง",
+    "Inspector guide"
+  ],
+  [
+    "ผู้คุมศาล · ทัณฑ์ (รับหมายชั่วคราว)",
+    "Court keeper · Taan (temporary warrant duty)"
+  ],
+  [
+    "นิรา · บันทึกคำตัดสิน",
+    "Nira · Recording the verdict"
+  ],
+  [
+    "ยมบาทน้อยพิชิตนรกทั้งสี่สาขา",
+    "Little Yama has conquered all four branches of Hell"
+  ],
+  [
+    "พญายมโอนงบเพิ่มให้ทันที",
+    "Lord Yama transfers the extra funds immediately."
+  ],
+  [
+    "และเติมเต็มให้ทันทีในจังหวะที่ขึ้นขั้น",
+    "Fully restored on promotion."
+  ],
+  [
+    "โจมตีพื้นฐานแรงขึ้น",
+    "Stronger basic attacks"
+  ],
+  [
+    "เพิ่ม 2 หน่วยต่อขั้น",
+    "+2 per rank"
+  ],
+  [
     "สีของวิญญาณ กับการเลือกผู้คุม",
     "Spirit colours and keeper selection"
   ],

@@ -27,7 +27,8 @@ import { enemyWalkReady } from './enemy-walk-assets.js';
 import { workerHeading } from './workers.js';
 import { CHASE, newChase, stepChase, chaseAlerted, chaseInReach } from './dungeon-chase.js?v=l5';
 import {teamHudHtml,travelHeroHtml} from './team-hud.js';
-import {t} from './i18n.js';
+import {t, t as tr, getLang} from './i18n.js';
+import {tx} from './story-en.js';
 import { talkStage, figureFor } from './talk-stage.js';   // FB9-T4: whoever talks over the road stands on it
 import { drawFigure, roadPeople, roadLooks, standSign } from './talk-stage-view.js';
 import {gpuLossEpoch} from './gpu-budget.js';
@@ -353,7 +354,7 @@ export function dungeonChaseReach(g) {
 }
 /** O1/P5: the route is one full-bleed map. Only floating controls remain: bag, minimap, status chip and the two talk buttons.
  *  Going back to the frontier post is done by walking back onto the route start (arrow on the ground), not by a button. */
-const dungeonShell=guideLabel=>'<div class="dungeon-stage"><canvas tabindex="0" aria-label="เส้นทางดันเจี้ยน เดินด้วย WASD หรือปุ่มลูกศร หรือคลิกจุดหมาย"></canvas><canvas class="dungeon-minimap" aria-label="แผนที่ย่อเส้นทาง"></canvas><p class="dungeon-load" role="status">กำลังโหลดฉากชายแดน…</p><button type="button" class="dungeon-icon dungeon-menu" data-action="menu" aria-label="เมนู · กระเป๋า">☰</button><p class="dungeon-status" aria-live="polite"></p><div class="dungeon-actions"><button type="button" class="dungeon-guide" hidden>'+guideLabel+'</button><button type="button" class="dungeon-challenge" hidden>เข้าถ้ำ · พบบอสชายแดน</button><button type="button" class="dungeon-rest" hidden>พักที่ศาลากับนิรา</button><button type="button" class="dungeon-merchant" hidden>🧳 คุยพ่อค้านรก · ซื้อขาย</button></div></div>';
+const dungeonShell=guideLabel=>'<div class="dungeon-stage"><canvas tabindex="0" aria-label="'+(getLang()==='en'?'Dungeon trail. Move with WASD or the arrow keys, or click a destination.':'เส้นทางดันเจี้ยน เดินด้วย WASD หรือปุ่มลูกศร หรือคลิกจุดหมาย')+'"></canvas><canvas class="dungeon-minimap" aria-label="'+(getLang()==='en'?'Trail minimap':'แผนที่ย่อเส้นทาง')+'"></canvas><p class="dungeon-load" role="status">'+(getLang()==='en'?'Loading borderlands…':'กำลังโหลดฉากชายแดน…')+'</p><button type="button" class="dungeon-icon dungeon-menu" data-action="menu" aria-label="'+(getLang()==='en'?'Menu · Bag':'เมนู · กระเป๋า')+'">☰</button><p class="dungeon-status" aria-live="polite"></p><div class="dungeon-actions"><button type="button" class="dungeon-guide" hidden>'+guideLabel+'</button><button type="button" class="dungeon-challenge" hidden>'+(getLang()==='en'?'Enter cave · Meet the frontier boss':'เข้าถ้ำ · พบบอสชายแดน')+'</button><button type="button" class="dungeon-rest" hidden>'+(getLang()==='en'?'Rest with Nira at the pavilion':'พักที่ศาลากับนิรา')+'</button><button type="button" class="dungeon-merchant" hidden>'+(getLang()==='en'?'🧳 Trade with the underworld merchant':'🧳 คุยพ่อค้านรก · ซื้อขาย')+'</button></div></div>';
 /** Reaching the gate enters the next land by itself; the latch needs a step away before it can fire again. */
 export function dungeonExitArrival(g,latched,{cut=0,destroyed=false}={}) {
   const s=dungeonStatus(g),at=!!(s?.ready&&dungeonAtExit(g));
@@ -401,13 +402,13 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
   const routeId=dungeonStatus(g).route.id,points=dungeonCheckpointProgress(routeId),routeLayout=viewLayout(routeId);
   const point=v=>dungeonPoint(v,routeId);
   const root=document.createElement('section'); root.className='dungeon-view';
-  root.innerHTML=dungeonShell('คุยกับผู้ตรวจการ · ออกเดินทาง');
+  root.innerHTML=dungeonShell(tr('road.guide'));
   container.append(root);
   // A repainted route opts into the shared B12 zoom/HUD/flow implementation.
   const enhanced=!!routeLayout.ambient.flowUrl||!!routeLayout.scenery;
   if(enhanced){
     root.classList.add('b12-fx');
-    root.querySelector('.dungeon-stage').insertAdjacentHTML('beforeend',`<div class="dungeon-zoom town-camera-controls"><button type="button" data-zoom="less" aria-label="ซูมออก / Zoom out">−</button><button type="button" data-zoom="more" aria-label="ซูมเข้า / Zoom in">+</button></div>
+    root.querySelector('.dungeon-stage').insertAdjacentHTML('beforeend',`<div class="dungeon-zoom town-camera-controls"><button type="button" data-zoom="less" aria-label="${t('hud2.out')}">−</button><button type="button" data-zoom="more" aria-label="${t('hud2.in')}">+</button></div>
     <nav class="dungeon-hud-left hud-bottom-left" aria-label="${t('hud.heroName')}">
       <button type="button" class="hud-avatar" data-hud="profile" aria-label="${t('hud.heroName')}">${travelHeroHtml(g,travelPortrait())}</button>
       <button type="button" class="hud-icon-btn hud-icon-btn--lg" data-hud="manual" aria-label="${t('room.hud.book')}"><img src="img/ui/icon-book.webp?v=dr1b1-icons" alt=""></button>
@@ -478,7 +479,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     if(routeLayout.scenery&&!sceneryFailed)return;
     const src=dungeonBackground(g.zone,status.route.id,status.checkpoint);
     if(src===backgroundSrc)return;
-    backgroundSrc=src;loading.hidden=false;loading.textContent='กำลังโหลดฉากชายแดน…';
+    backgroundSrc=src;loading.hidden=false;loading.textContent=tr('road.load');
     if(!backgrounds.has(src)){
       const scene=new Image();backgrounds.set(src,scene);
       scene.onload=()=>{if(!destroyed&&image===scene)loading.hidden=true;};
@@ -486,7 +487,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
       scene.onerror=()=>{
         if(destroyed)return;
         if(!fallback){fallback=true;scene.src=themeBackground(g.zone,'frontier');}
-        else if(image===scene)loading.textContent='โหลดภาพชายแดนไม่สำเร็จ — กลับเมืองแล้วลองใหม่';
+        else if(image===scene)loading.textContent=tr('road.failed');
       };
       scene.src=src;
     }
@@ -495,7 +496,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
   };
   if(routeLayout.scenery){
     loading.hidden=false;
-    loading.textContent='กำลังโหลดฉากชายแดน…';
+    loading.textContent=tr('road.load');
     loadRouteScenery(routeLayout.scenery).then(result=>{
       if(!destroyed){scenery=result;loading.hidden=true;}
     }).catch(()=>{
@@ -536,10 +537,10 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
   const merchantNear=p=>!!merchantSpot&&Math.hypot(p[0]-merchantSpot[0],p[1]-merchantSpot[1])<=(routeLayout.merchantHouse?.reach??.075);
   const cave0=routeBossCave(routeId),captainCave=routeCaptainCave(routeId);
   const camp=routeLayout.challengeCamp,pavilion=routeLayout.restPavilion,boatman=routeLayout.boatman;
-  if(routeLayout.merchantHouse&&merchantButton)merchantButton.textContent='บ้านพ่อค้านรก · ซื้อขาย';
+  if(routeLayout.merchantHouse&&merchantButton)merchantButton.textContent=tr('road.house');
   const colosseum=routeLayout.colosseum;
   const actions=boatman||colosseum?root.querySelector('.dungeon-actions'):null;
-  if(colosseum)actions?.insertAdjacentHTML('beforeend','<button type="button" class="dungeon-colosseum" hidden>เข้าโคลอสเซียมของลูซิเฟอร์</button>');
+  if(colosseum)actions?.insertAdjacentHTML('beforeend','<button type="button" class="dungeon-colosseum" hidden>'+(getLang()==='en'?'Enter Lucifer’s Colosseum':'เข้าโคลอสเซียมของลูซิเฟอร์')+'</button>');
   const colosseumButton=colosseum?actions?.querySelector('.dungeon-colosseum'):null;
   const colosseumNear=()=>colosseum&&!g.battle&&!g.pendingRecovery&&!dungeonStatus(g)?.pending&&
     Math.hypot(position[0]-colosseum.position[0],position[1]-colosseum.position[1])<=colosseum.reach;
@@ -547,7 +548,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     if(!colosseumNear())return;
     target=null;keys.clear();pointerStart=null;joystick=null;save();onColosseum();
   });
-  if(boatman)actions?.insertAdjacentHTML('beforeend','<button type="button" class="dungeon-boatman" hidden>คุยกับลุงพายเรือ</button>');
+  if(boatman)actions?.insertAdjacentHTML('beforeend','<button type="button" class="dungeon-boatman" hidden>'+(getLang()==='en'?'Talk to the boatman':'คุยกับลุงพายเรือ')+'</button>');
   const boatmanButton=boatman?actions?.querySelector('.dungeon-boatman'):null;
   const boatmanNear=()=>boatman&&!g.battle&&!g.pendingRecovery&&!dungeonStatus(g)?.pending&&
     Math.hypot(position[0]-boatman.position[0],position[1]-boatman.position[1])<=boatman.reach;
@@ -558,7 +559,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
   const challengeButton=root.querySelector('.dungeon-challenge');
   const restButton=root.querySelector('.dungeon-rest');
   const challengeStandeeShown=()=>!!(camp||captainCave||cave0)&&(!!(camp||captainCave)||!bossGuideWaiting(g))&&!g.bossJustice?.active&&!!g.challengeUnlocked?.();
-  if(camp)challengeButton.textContent=camp.label||'คุยกับบอสชายแดน · ท้าประลอง';
+  if(camp)challengeButton.textContent=(camp.label==='คุยกับวาลริก · ท้าประลอง'&&getLang()==='en'?'Talk to Valdric · Challenge':tx(camp.label))||tr('road.challenge');
   let resting=false,goingToRest=false;
   const seated={};
   if(pavilion){
@@ -636,7 +637,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     challengeButton.hidden=!challengeStandeeShown()||!g.challengeCanTalk?.();
     if(restButton){
       restButton.hidden=!canRest()||goingToRest;
-      const label=resting?'ลุกจากศาลา':'พักที่ศาลากับนิรา';
+      const label=resting?tr('road.stand'):tr('road.rest');
       if(restButton.textContent!==label)restButton.textContent=label;
     }
     if(merchantButton)merchantButton.hidden=!merchantShown()||!merchantNear(position);
@@ -647,7 +648,7 @@ function mountWildernessView(container,g,{onEncounter=()=>{},onArrival=()=>{},on
     // P5: walking back onto the route start returns to the frontier post (the old ← button is gone).
     const back=dungeonStartDeparture(g,startLatch,{destroyed:destroyed||arrival.enter||encounterDispatch});startLatch=back.latched;
     if(back.leave){target=null;keys.clear();save();queueMicrotask(()=>{if(!destroyed)onLeave();});}
-    const text=status.ready?'ผ่านเส้นทางแล้ว — เดินไปประตูเมือง':`ผ่านด่าน ${status.defeated.length}/3 · ปีศาจลาดตระเวนที่ปราบ ${(g.zoneTravel.active.patrolDefeated||[]).length}/${dungeonPatrols(routeId).length}`;
+    const text=status.ready?tr('road.clear'):tr('road.score',{n:status.defeated.length,kills:(g.zoneTravel.active.patrolDefeated||[]).length,total:dungeonPatrols(routeId).length});
     if(info.textContent!==text)info.textContent=text;
   }
   function render(t) {
@@ -921,7 +922,7 @@ function mountLegacyDungeonView(container,g,{onEncounter=()=>{},onArrival=()=>{}
   const DUNGEON_EXIT=dungeonPoint(1);
   if(!dungeonStatus(g)) throw new Error('An unlocked active dungeon route is required');
   const root=document.createElement('section'); root.className='dungeon-view';
-  root.innerHTML=dungeonShell('คุยกับผู้ตรวจการ · กด E');
+  root.innerHTML=dungeonShell(tr('road.guideKey'));
   container.append(root);
   const canvas=root.querySelector('.dungeon-stage > canvas'),mini=root.querySelector('.dungeon-minimap');
   const ctx=canvas.getContext('2d'),mc=mini.getContext('2d'),info=root.querySelector('.dungeon-status'),loading=root.querySelector('.dungeon-load');
@@ -950,7 +951,7 @@ function mountLegacyDungeonView(container,g,{onEncounter=()=>{},onArrival=()=>{}
   const syncBackground=status=>{
     const src=dungeonBackground(g.zone,status.route.id,status.checkpoint);
     if(src===backgroundSrc)return;
-    backgroundSrc=src;loading.hidden=false;loading.textContent='กำลังโหลดฉากชายแดน…';
+    backgroundSrc=src;loading.hidden=false;loading.textContent=tr('road.load');
     if(!backgrounds.has(src)){
       const scene=new Image();backgrounds.set(src,scene);
       scene.onload=()=>{if(!destroyed&&image===scene)loading.hidden=true;};
@@ -958,7 +959,7 @@ function mountLegacyDungeonView(container,g,{onEncounter=()=>{},onArrival=()=>{}
       scene.onerror=()=>{
         if(destroyed)return;
         if(!fallback){fallback=true;scene.src=themeBackground(g.zone,'frontier');}
-        else if(image===scene)loading.textContent='โหลดภาพชายแดนไม่สำเร็จ — กลับเมืองแล้วลองใหม่';
+        else if(image===scene)loading.textContent=tr('road.failed');
       };
       scene.src=src;
     }
@@ -1014,7 +1015,7 @@ function mountLegacyDungeonView(container,g,{onEncounter=()=>{},onArrival=()=>{}
     if(arrival.enter){target=null;keys.clear();save();queueMicrotask(()=>{if(!destroyed)onArrival(status.route.to);});}
     const back=dungeonStartDeparture(g,startLatch,{cut,destroyed:destroyed||arrival.enter||guideDispatched});startLatch=back.latched;
     if(back.leave){target=null;keys.clear();save();queueMicrotask(()=>{if(!destroyed)onLeave();});}
-    const text=bossGuideWaiting(g)?'ผู้ตรวจการรอที่ทางเข้าเส้นทางชายแดน · ย้อนกลับไปคุยเพื่อออกเดินทางด้วยกัน':status.ready?'ผ่านเส้นทางแล้ว — เดินไปประตูเมือง':`กำจัดปีศาจ ${status.checkpoint}/3`;
+    const text=bossGuideWaiting(g)?tr('road.waiting'):status.ready?tr('road.clear'):tr('road.kills',{n:status.checkpoint});
     if(info.textContent!==text)info.textContent=text;
   }
   function render(t) {
@@ -1026,7 +1027,7 @@ function mountLegacyDungeonView(container,g,{onEncounter=()=>{},onArrival=()=>{}
     ctx.font='bold 13px sans-serif';ctx.textAlign='center';
     DUNGEON_PROGRESS.forEach((value,i)=>{
       const p=screenPoint(dungeonPoint(value));ctx.fillStyle=i<status.checkpoint?'#aeeab8':'#ffe2a0';
-      ctx.fillText(`${i<status.checkpoint?'✓ ':''}${status.route.checkpoints[i].name}`,p[0],p[1]+23);
+      ctx.fillText(`${i<status.checkpoint?'✓ ':''}${tx(status.route.checkpoints[i].name)}`,p[0],p[1]+23);
     });
     const hero=dungeonPoint(progress),nira=dungeonCompanionPoint(progress,routeId);
     const actors=[{p:hero,kind:'yama'},{p:nira,kind:'nira'}];
@@ -1041,7 +1042,7 @@ function mountLegacyDungeonView(container,g,{onEncounter=()=>{},onArrival=()=>{}
         const walking=!!a.following&&moving;
         if(walking&&!reduced.matches&&drawVerticalWalk(ctx,key,p[0],p[1],h*1.15,walkDistance,direction,g.zone))return;
         drawStandee(ctx,key,p[0],p[1],h*1.15,animationTime,'👑',face,walking,g.zone);
-        if(!a.following){ctx.fillStyle='#ffe2a0';ctx.fillText('ผู้ตรวจการ · คุยเพื่อออกเดินทาง',p[0],p[1]+21);}
+        if(!a.following){ctx.fillStyle='#ffe2a0';ctx.fillText(tr('road.npc'),p[0],p[1]+21);}
         return;
       }
       if(a.kind==='enemy'){const foe=MOB.kinds[status.location.foe]||MOB;drawStandee(ctx,foe.img,p[0],p[1],h*1.15,animationTime,'👹',1,false,g.zone);
