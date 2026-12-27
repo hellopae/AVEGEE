@@ -77,7 +77,7 @@ const openStory = path => ({ title:'นักรบผู้มาขวาง',
   { image:ART.arrives, fallback:'📜', title:'ข้าชื่อขุนแผน',
     en:{ title:'My Name Is Khun Phaen', line:
       (path === 'punish'
-        ? 'The seal presses down on the writ. Before the guard can step forward, heavy footsteps echo up the stairs to the dais.\n'
+        ? 'The seal presses down on the warrant. Before the guard can step forward, heavy footsteps echo up the stairs to the dais.\n'
         : 'Yama has just set down his pen when heavy footsteps echo up the stairs to the dais.\n')
       + 'A sturdy man in an old headcloth inscribed with sacred symbols steps through the mist onto the dais. He wears dark wrapped trousers and a faded yellow armband. The weathered Fa Fuen sword hangs at his waist. A grey horse stands still in the mist at the foot of the stairs.\n'
       + 'Khun Phaen: "My name is Khun Phaen. I lost her once. I will never lose her again. Anyone who would take her away must go through me first."' },
@@ -110,7 +110,7 @@ const winStory = path => ({ title:'ใจของผู้ที่ต้อง
     en:{ title:'Please Stop', line:
       'Khun Phaen drops to one knee, the tip of the Fa Fuen sword buried in the ground. As he struggles to rise, Wanthong steps between him and Yama and stretches out her arms.\n'
       + 'Khun Phaen: "I can still stand. I haven’t lost yet."\n'
-      + 'Wanthong: "Please stop, my love. Let me face Lord Yama’s judgment myself. My heart was torn in two. I cannot let you fight for me again. I will answer for my own sins."' },
+      + 'Wanthong: "Please stop, my love. Let me face judgment myself. My heart was torn in two. I cannot let you fight for me again. I will answer for my own sins."' },
     line:
     'บรรยาย: ขุนแผนเข่าข้างหนึ่งทรุดลง ปลายดาบฟ้าฟื้นปักพื้น เขาพยายามพยุงตัวขึ้นอีกครั้ง นางวันทองก้าวออกมายืนคั่นกลางระหว่างเขากับยมบาทน้อย ยกมือขึ้นเสมออก\n'
     + 'ขุนแผน: "ข้ายังยืนได้ ข้ายังไม่แพ้"\n'
@@ -123,7 +123,7 @@ const winStory = path => ({ title:'ใจของผู้ที่ต้อง
       + 'Wanthong: "Yes. May we meet again in the next life, free of the obstacles we faced in this one. Farewell, my love."\n'
       + (path === 'punish'
         ? 'The guard approaches quietly. Wanthong bows to Khun Phaen once more and follows the guard to the station Yama assigned. Khun Phaen watches until she is out of sight.'
-        : 'Wanthong: "Lord Yama, you were kind enough to set me free. But I have sinned. Please record the lightest sentence in my file."\nYama: "I will record it as you ask."\nWanthong bows to Khun Phaen and goes to wait at Heaven’s Gate. He watches until she is out of sight.') },
+        : 'Wanthong: "My lord, you were kind enough to set me free. But I have sinned. Please record the lightest sentence in my file."\nYama: "I will record it as you ask."\nWanthong bows to Khun Phaen and goes to wait at Heaven’s Gate. He watches until she is out of sight.') },
     line:
     'บรรยาย: ขุนแผนนิ่งอยู่นาน แล้วค่อย ๆ ปล่อยด้ามดาบ นิ้วที่เคยกำจนซีดคลายออกทีละนิ้ว\n'
     + 'ขุนแผน: "ข้าเข้าใจแล้ว แต่การสูญเสียคนรักนั้น ช่างทำใจรับยากจริงๆ"\n'
@@ -133,7 +133,7 @@ const winStory = path => ({ title:'ใจของผู้ที่ต้อง
   { image:ART.gift, fallback:'📜', title:'คำขอโทษของนักรบ',
     en:{ title:'A Warrior’s Apology', line:
       'Khun Phaen turns to Yama, places his right hand over his heart and bows.\n'
-      + 'Khun Phaen: "Lord Yama, I raised my sword against someone who was doing his duty. I was wrong. Forgive me. Words alone are not enough. I give you the Fa Fuen sword and Kuman Thong, who has long been at my side."\n'
+      + 'Khun Phaen: "My lord, I raised my sword against someone who was doing his duty. I was wrong. Forgive me. Words alone are not enough. I give you the Fa Fuen sword and Kuman Thong, who has long been at my side."\n'
       + 'A wisp of golden light drifts from the hem of his garment. It skims the ground and takes the shape of a boy of seven or eight with a topknot. He glows faintly gold and holds the Fa Fuen sword.\n'
       + 'Kuman Thong: "Yama, I am Kuman Thong. I’ve been watching you. You’re a good man. From now on, I’ll protect you myself."\n'
       + 'Yama: "Thank you, Kuman Thong. We’ll look after each other."\n'

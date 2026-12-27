@@ -1,0 +1,962 @@
+[
+  {
+    "id": "07884fdb70756c0d669a",
+    "th": "สั่งลูกน้องช่วยกันปิดบังสาเหตุการตาย ทำเอกสารเท็จว่าเสียชีวิตจากอาการป่วยเดิม",
+    "en": "Ordered his men to cover up the cause of death, with false papers saying the suspect died of a prior illness"
+  },
+  {
+    "id": "acc3152fdf1a2204ecd2",
+    "th": "บริจาคเงินเดือนส่วนหนึ่งให้กองทุนเด็กกำพร้าตำรวจทุกเดือน",
+    "en": "Donates part of his salary to a fund for police orphans every month"
+  },
+  {
+    "id": "1d159721675fb20d4f91",
+    "th": "เคยได้รับยกย่องเป็นตำรวจดีเด่นระดับจังหวัด",
+    "en": "Once named the province's Outstanding Police Officer"
+  },
+  {
+    "id": "6ff83b52b7e2ffe47dbd",
+    "th": "รางวัลมาจากยอดจับกุมที่ปั้นตัวเลขขึ้นเอง — บุญไม่นับให้",
+    "en": "The award came from arrest figures he made up himself — no merit counted"
+  },
+  {
+    "id": "f5bb81c3e877033da872",
+    "th": "\"ผมทำงานเพื่อประชาชนมาตลอดครับท่าน ผมมีรางวัลตำรวจดีเด่นยืนยันได้เลย\"",
+    "en": "\"I've always worked for the people, sir. My Outstanding Police Officer award proves it.\""
+  },
+  {
+    "id": "e212a8e12aceb810e279",
+    "th": "ผมไม่เคยทำร้ายผู้ต้องหาคนไหนเลยครับ เขาป่วยตายเองในห้องสอบสวน",
+    "en": "I have never hurt a single suspect. He got sick and died on his own in the interrogation room."
+  },
+  {
+    "id": "7e9793c4d9a1eba359ca",
+    "th": "\"...ห้องที่ขังไว้น่ะเหรอครับ...ก็แค่จะให้เขาอึดอัดจนยอมพูดเฉย ๆ ผมไม่คิดว่าจะปล่อยไว้นานขนาดนั้นจนถึงตายจริง\"",
+    "en": "\"...The room he was locked in?... I only wanted him uncomfortable enough to talk. I didn't think I'd leave him so long that he'd actually die.\""
+  },
+  {
+    "id": "0f099468e12dcb7bf48b",
+    "th": "ท่านดูบุญของผมด้วยครับ — ผมเคยได้รับยกย่องเป็นตำรวจดีเด่นระดับจังหวัด",
+    "en": "Count my merit too: I was once named the province's Outstanding Police Officer."
+  },
+  {
+    "id": "71777feed7462bdb92ab",
+    "th": "ท่านถามว่ายอดจับกุมปีนั้นมาจากคดีจริงกี่คดี เขานับได้ไม่ถึงครึ่งของตัวเลขที่เคยแถลงข่าว",
+    "en": "You ask how many of that year's arrests were real cases. The ones he can count don't come to even half the figure he gave the press."
+  },
+  {
+    "id": "d99af9beb356b7dc4fb9",
+    "th": "เรื่องเรียกรับเงินผมยอมรับครับ ผมทำมาหลายคดีแล้ว",
+    "en": "The payoffs, I admit. I've taken them in many cases."
+  },
+  {
+    "id": "d3ce56596012b03b06c2",
+    "th": "ผมรับวาระของผมครับ ผมรู้ว่าผมข้ามเส้นไปไกลแค่ไหน",
+    "en": "I'll serve my term. I know how far over the line I went."
+  },
+  {
+    "id": "cde61331bc57e672302e",
+    "th": "นักธุรกิจใหญ่ผู้ใจบุญ",
+    "en": "Big-Hearted Business Tycoon"
+  },
+  {
+    "id": "64a1e9bcc73c9a67bc0b",
+    "th": "เจ้าของที่ดินและกิจการโรงแรมรายใหญ่",
+    "en": "Land and Hotel Magnate"
+  },
+  {
+    "id": "7a18b1af4b2ba7e018cb",
+    "th": "บริจาคเงินการกุศลมหาศาลทุกปี มีบารมีในวงสังคมชั้นสูง ใครพูดถึงก็นึกถึงแต่ภาพนักธุรกิจใจบุญ",
+    "en": "Gives enormous sums to charity every year and carries weight in high society. Mention him and people picture only a big-hearted businessman"
+  },
+  {
+    "id": "a9d4292abfce625011aa",
+    "th": "เข้าไปล่าสัตว์คุ้มครองหายากในเขตป่าสงวนพร้อมพวก",
+    "en": "Went hunting rare protected animals in a forest reserve with his companions"
+  },
+  {
+    "id": "b9008dc2a5a9ce32f5d5",
+    "th": "ใช้อาวุธปืนยิงสัตว์คุ้มครองใกล้สูญพันธุ์จนตาย แล้วสั่งให้คนสนิทช่วยกันปิดข่าวและทำลายหลักฐานในป่า",
+    "en": "Shot dead an endangered protected animal, then had his close aides hush it up and destroy the evidence in the forest"
+  },
+  {
+    "id": "def6fa10cc660e175fe5",
+    "th": "พยายามใช้เงินและเส้นสายกดดันเจ้าหน้าที่ไม่ให้ดำเนินคดี",
+    "en": "Tried to use money and connections to pressure officials into not prosecuting"
+  },
+  {
+    "id": "d8f30e587d706ca9835a",
+    "th": "บริจาคเงินสร้างโรงพยาบาลในต่างจังหวัดหลายแห่ง",
+    "en": "Donated money to build several provincial hospitals"
+  },
+  {
+    "id": "0f45125108ac49e9e680",
+    "th": "ตั้งกองทุนอนุรักษ์ป่าไม้ในนามบริษัท",
+    "en": "Set up a forest conservation fund in the company's name"
+  },
+  {
+    "id": "19117be20f49636da1eb",
+    "th": "ตั้งกองทุนหลังถูกจับได้เพียงไม่กี่เดือน — บุญไม่นับให้",
+    "en": "The fund was set up just months after he was caught — no merit counted"
+  },
+  {
+    "id": "04ac85836077aeb46609",
+    "th": "\"ข้าไม่คุ้นกับการถูกซักถามนะท่าน ที่ผ่านมาข้าเป็นคนให้เสมอ ไม่เคยเป็นฝ่ายถูกถาม\"",
+    "en": "\"I am not used to being cross-examined, sir. I have always been the one who gives, never the one who is asked.\""
+  },
+  {
+    "id": "41ff4d6a8b25c2cbf9a0",
+    "th": "ข้าเข้าไปในป่าเพื่อพักผ่อนเท่านั้น ไม่ได้ตั้งใจล่าสัตว์คุ้มครองแต่อย่างใด",
+    "en": "I went into the forest only to relax. I never meant to hunt any protected animal."
+  },
+  {
+    "id": "17d995b7fadcb3730d8e",
+    "th": "\"...ปืนกับซากสัตว์ในเต็นท์น่ะเหรอ...ก็แค่ของที่คนของข้าเตรียมไว้ให้ ข้าไม่ได้เป็นคนลงมือเองสักหน่อย\"",
+    "en": "\"...The guns and the carcass in the tent? Those were just things my men got ready for me. It's not as if I did it with my own hands.\""
+  },
+  {
+    "id": "a6d230de6c659badd053",
+    "th": "เรื่องล่าสัตว์คุ้มครองข้ายอมรับ ข้าทำจริง และไม่คิดว่าจะมีใครกล้าเอาผิดข้าได้",
+    "en": "The hunting, I admit. I did it, and I never thought anyone would dare hold me to account."
+  },
+  {
+    "id": "3046ae356fc71650775e",
+    "th": "ข้าไม่ขอความเมตตาจากใครทั้งนั้น ตัดสินไปตามที่ท่านเห็นสมควร",
+    "en": "I ask mercy from no one. Judge as you see fit."
+  },
+  {
+    "id": "27372ac4ef006095ca13",
+    "th": "ข้ารู้ว่าเงินของข้าซื้อคนได้เกือบทุกคน แต่ซื้อท่านไม่ได้",
+    "en": "I know my money can buy almost anyone. It cannot buy you."
+  },
+  {
+    "id": "5ec7af04db3d48f85e1d",
+    "th": "ผู้บริหารบริษัทอุปกรณ์ความมั่นคง",
+    "en": "Security Equipment Executive"
+  },
+  {
+    "id": "f96e9ff5028576758f0d",
+    "th": "เจ้าของบริษัทนำเข้าอุปกรณ์ตรวจจับวัตถุระเบิด",
+    "en": "Bomb Detector Importer"
+  },
+  {
+    "id": "db53ae0076b96a7aa6cc",
+    "th": "นำเข้าอุปกรณ์ที่อ้างว่าช่วยชาติ ป้องกันชีวิตเจ้าหน้าที่แนวหน้า ได้รับความไว้วางใจจากหน่วยงานรัฐหลายแห่ง",
+    "en": "Imported devices billed as serving the nation and protecting front-line officers' lives, and was trusted by many government agencies"
+  },
+  {
+    "id": "69b96a72e49085725962",
+    "th": "ขายอุปกรณ์ตรวจจับวัตถุระเบิดให้หน่วยงานรัฐในราคาสูงลิ่ว",
+    "en": "Sold bomb detectors to government agencies at sky-high prices"
+  },
+  {
+    "id": "8161bf978ab36085436c",
+    "th": "รู้อยู่แล้วว่าอุปกรณ์ไม่มีกลไกทำงานจริง เป็นเพียงกล่องเปล่าติดเสาอากาศ แต่ยังขายต่อเนื่องหลายปีโดยจ่ายส่วนแบ่งให้เจ้าหน้าที่ที่เกี่ยวข้อง",
+    "en": "Knew all along the device had no working mechanism, just an empty box with an antenna, yet sold it for years, paying the officials involved a cut"
+  },
+  {
+    "id": "3a022b6b4a5559d85dac",
+    "th": "เจ้าหน้าที่แนวหน้าบางนายเชื่อว่าอุปกรณ์ใช้งานได้จริง จึงประมาทจนเกิดอันตรายระหว่างปฏิบัติหน้าที่",
+    "en": "Some front-line officers believed the device really worked, let their guard down, and ended up in danger on duty"
+  },
+  {
+    "id": "6a402c2be2eb9a732c95",
+    "th": "บริจาคอุปกรณ์การแพทย์ให้โรงพยาบาลชายแดนหลายครั้ง",
+    "en": "Donated medical equipment to border hospitals several times"
+  },
+  {
+    "id": "5db728e4d57a19598c0d",
+    "th": "ได้รับเชิญเป็นวิทยากรบรรยายเรื่องเทคโนโลยีความมั่นคง",
+    "en": "Invited to lecture on security technology"
+  },
+  {
+    "id": "684d15188d43d3ea7b59",
+    "th": "ใช้เวทีบรรยายโฆษณาอุปกรณ์ปลอมต่อไปเรื่อย ๆ — บุญไม่นับให้",
+    "en": "Kept using those lectures to advertise the fake devices — no merit counted"
+  },
+  {
+    "id": "e8a858f57fa2bc0e0ba0",
+    "th": "\"ผมแค่ขายของตามที่หน่วยงานสั่งซื้อครับท่าน เขาทดสอบก่อนซื้อทุกครั้งอยู่แล้ว\"",
+    "en": "\"I only sold what the agencies ordered, sir. They always tested it before buying anyway.\""
+  },
+  {
+    "id": "79f1d2e01175da78e6c8",
+    "th": "อุปกรณ์ของผมใช้งานได้จริงครับ มีเอกสารรับรองจากต่างประเทศด้วยซ้ำ",
+    "en": "My devices really work. They even have certificates from overseas."
+  },
+  {
+    "id": "62029041f0821f8dc000",
+    "th": "\"...เอกสารรับรองน่ะเหรอครับ...ก็ซื้อมาอีกทีหนึ่งครับ ตัวอุปกรณ์จริง ๆ ข้างในมันว่างเปล่า\"",
+    "en": "\"...The certificates? I bought those too. The device itself is empty inside.\""
+  },
+  {
+    "id": "7d54f86cecff290ff523",
+    "th": "เรื่องรู้ทั้งรู้ว่าอุปกรณ์ใช้ไม่ได้จริงผมยอมรับครับ ผมขายต่อเนื่องมาหลายปี",
+    "en": "I knew full well the devices didn't work. That I admit. I sold them for years."
+  },
+  {
+    "id": "af263603215c98c00ba0",
+    "th": "ผมไม่เคยคิดว่าจะมีใครได้รับอันตรายจริง ๆ จากเรื่องนี้",
+    "en": "I never thought anyone would actually get hurt over this."
+  },
+  {
+    "id": "19b6bf9cdc5a7da8bc43",
+    "th": "ผมรับวาระของผมครับ ผมรู้ว่าผมโลภเกินไป",
+    "en": "I'll serve my term. I know I was too greedy."
+  },
+  {
+    "id": "714d98875273e099a894",
+    "th": "นายทหารชั้นประทวน",
+    "en": "Non-Commissioned Officer"
+  },
+  {
+    "id": "7c85910f99ed53c67f43",
+    "th": "นายทหารชั้นประทวนในค่ายทหารต่างจังหวัด",
+    "en": "NCO at a Provincial Army Camp"
+  },
+  {
+    "id": "ff617aa7395d39e6129c",
+    "th": "สำนวนเขียนไว้บรรทัดเดียว — ก่อเหตุยิงผู้บังคับบัญชาแล้วชิงอาวุธออกจากค่าย ก่อเหตุรุนแรงต่อเนื่องจนถูกวิสามัญฆาตกรรม",
+    "en": "The file has a single line: shot his commanding officer, took weapons and left the camp, then kept up the violence until officers shot him dead"
+  },
+  {
+    "id": "a4e26bb55742c8adc5bd",
+    "th": "ยิงผู้บังคับบัญชาเสียชีวิต ก่อนชิงอาวุธจากคลังแสงแล้วก่อเหตุรุนแรงต่อเนื่องนอกค่าย",
+    "en": "Shot his commanding officer dead, took weapons from the armory, then went on a violent rampage outside the camp"
+  },
+  {
+    "id": "fe1a1bc102d96207e6a1",
+    "th": "ถูกผู้บังคับบัญชาโกงเงินค่านายหน้าซื้อบ้านสะสมมานาน ร้องเรียนขึ้นไปตามระบบหลายครั้งไม่มีใครรับเรื่อง จนความคับแค้นระเบิดออกมาในคืนนั้น",
+    "en": "His commanding officer had long been cheating him over house-purchase commissions. Several complaints up the chain went unheard, until the bitterness exploded that night"
+  },
+  {
+    "id": "2291c44bc384677bad28",
+    "th": "ส่งเงินให้ทางบ้านทุกเดือนไม่เคยขาด",
+    "en": "Sent money home every month without fail"
+  },
+  {
+    "id": "7a51e0c3d3e7f353989d",
+    "th": "\"ผมผิดครับท่าน... ผมรู้ว่าผมผิดมหันต์ ผมแค่ไม่รู้ว่าจะเอาความคับแค้นนี้ไปทิ้งที่ไหนแล้วครับ\"",
+    "en": "\"I did wrong, sir... I know what I did was monstrous. I just didn't know where else to put all that bitterness.\""
+  },
+  {
+    "id": "46d4a65708803a0f6e90",
+    "th": "ท่านครับ ผมขอพูดให้จบสักครั้งได้ไหมครับ ผมไม่เคยได้พูดให้ใครฟังจนจบเลยสักที",
+    "en": "Sir, may I please finish, just once? No one has ever let me get to the end."
+  },
+  {
+    "id": "17e2f2b105162d3a5f3f",
+    "th": "เขาเล่าตั้งแต่วันแรกที่รู้ว่าเงินซื้อบ้านหายไป จนถึงคืนที่ก่อเหตุ ใช้เวลาไม่ถึงสองนาที",
+    "en": "He tells it from the day he found the house money gone to the night it happened. It takes less than two minutes."
+  },
+  {
+    "id": "44063ddcb966cc488adc",
+    "th": "ผมยิงจริงครับ ผมจำได้ทุกคนที่ผมทำร้าย",
+    "en": "I did shoot. I remember every single person I hurt."
+  },
+  {
+    "id": "9598dc0a073945f9279c",
+    "th": "ผมขอโทษทางบ้านผมครับ ขอโทษแค่คนเดียวนั้นแหละ",
+    "en": "I'm sorry to the one back home. That's the only person I'm apologizing to."
+  },
+  {
+    "id": "3546418d996b9bd71cfa",
+    "th": "หัวหน้าฝ่ายบัญชีบริษัท",
+    "en": "Company Chief Accountant"
+  },
+  {
+    "id": "e54306577adef6b75e1a",
+    "th": "หัวหน้าฝ่ายบัญชีที่เพื่อนร่วมงานนับถือ",
+    "en": "Well-Respected Chief Accountant"
+  },
+  {
+    "id": "5a582c451cd3007a8bf5",
+    "th": "ทำงานตรงเวลา พูดจาสุภาพ เป็นที่ไว้ใจของทุกคนในบริษัท ไม่มีใครคาดคิดว่าจะเกี่ยวข้องกับคดีอาชญากรรม",
+    "en": "Always on time and soft-spoken, trusted by everyone at the company. No one would have linked him to any crime"
+  },
+  {
+    "id": "7bb528c9b08022be344d",
+    "th": "บุกปล้นร้านทองพร้อมอาวุธปืน",
+    "en": "Stormed and robbed a gold shop with a gun"
+  },
+  {
+    "id": "2109d46f3f2a77ca6d04",
+    "th": "ยิงคนที่ขวางหน้าระหว่างหลบหนีจนเสียชีวิตหลายราย ในจำนวนนั้นมีผู้บริสุทธิ์ที่ไม่เกี่ยวข้องกับการปล้นเลย",
+    "en": "Shot dead several people who got in his way as he fled, among them innocents with nothing to do with the robbery"
+  },
+  {
+    "id": "acfc67d9e3e7a84ef8dd",
+    "th": "วางแผนเรื่องหนี้สินและปัญหาการเงินส่วนตัวมานานหลายเดือนก่อนก่อเหตุ ไม่ใช่การกระทำชั่ววูบ",
+    "en": "Planned it for months over his debts and money troubles. This was no act of impulse"
+  },
+  {
+    "id": "7b1fef94354746ba2e6b",
+    "th": "เคยเป็นอาสาสมัครสอนบัญชีให้ผู้สูงอายุในชุมชนฟรี",
+    "en": "Once volunteered to teach bookkeeping to elderly neighbors for free"
+  },
+  {
+    "id": "9f7607df8a3578e40f2c",
+    "th": "\"ผมใช้ชีวิตปกติมาตลอดครับท่าน คนรอบตัวผมไม่มีใครเชื่อเลยว่าผมจะทำเรื่องแบบนี้ได้\"",
+    "en": "\"I've always lived an ordinary life, sir. No one around me could believe I'd be capable of something like this.\""
+  },
+  {
+    "id": "8e8c2e242ded742b5864",
+    "th": "ผมแค่ไปที่ร้านทองวันนั้นพอดีครับ ไม่ได้เป็นคนก่อเหตุ",
+    "en": "I just happened to be at the gold shop that day. I'm not the one who did it."
+  },
+  {
+    "id": "3d21d9cfeb54ca7537b3",
+    "th": "\"...ปืนกับทองที่เจอในรถผมน่ะเหรอครับ...ผมวางแผนเรื่องนี้มาหลายเดือนแล้วครับ เพราะหนี้มันท่วมจนหาทางออกไม่เจอ\"",
+    "en": "\"...The gun and gold found in my car? I'd been planning it for months. The debt was drowning me and I couldn't see a way out.\""
+  },
+  {
+    "id": "92116c1f65cc8c796092",
+    "th": "เรื่องปล้นและยิงคนผมยอมรับครับ ผมรู้ว่าผมทำร้ายคนที่ไม่เกี่ยวข้องไปด้วย",
+    "en": "The robbery and the shootings, I admit. I know I also hurt people who had nothing to do with it."
+  },
+  {
+    "id": "5386124a024f80924e17",
+    "th": "ผมไม่มีข้อแก้ตัวให้ตัวเองแล้วครับ",
+    "en": "I have no excuses left for myself."
+  },
+  {
+    "id": "f9e75453dbe8ea7a2b79",
+    "th": "ผมรับวาระของผมครับ ผมรู้ว่ามันหนักแค่ไหน",
+    "en": "I'll serve my term. I know how heavy it is."
+  },
+  {
+    "id": "80a39da0ba3127325c53",
+    "th": "ชายสามัญชนผู้ถูกกล่าวหา",
+    "en": "Accused Common Man"
+  },
+  {
+    "id": "a1cc513129220d75f022",
+    "th": "คนขับรถรับจ้างที่ถูกจับเป็นผู้ต้องหาคดีฆาตกรรม",
+    "en": "Hired Driver, Murder Suspect"
+  },
+  {
+    "id": "5d47fde03d0e76804ef1",
+    "th": "ตายในคุกระหว่างต่อสู้คดีที่ไม่ได้ก่อ ถูกตำรวจจับพร้อมพวกอีกหลายคนโดยอาศัยคำให้การพยานที่ถูกซื้อ",
+    "en": "Died in prison while fighting a case for a crime he didn't commit. Police arrested him and several others on the word of bought witnesses"
+  },
+  {
+    "id": "0692e80436055e437849",
+    "th": "ถูกศาลตัดสินว่ามีส่วนเกี่ยวข้องกับคดีฆาตกรรมที่เป็นข่าวใหญ่ทั้งประเทศ",
+    "en": "Convicted by the court of involvement in a murder case that was big news nationwide"
+  },
+  {
+    "id": "0b40bc2107949927753b",
+    "th": "ยืนยันความบริสุทธิ์มาตลอดแม้ถูกขังนานหลายปี ไม่เคยรับสารภาพเท็จเพื่อแลกโทษเบาลง",
+    "en": "Maintained his innocence through years behind bars and never made a false confession for a lighter sentence"
+  },
+  {
+    "id": "34be37d34ad3bcc9d271",
+    "th": "เพื่อนร่วมคุกเล่าว่าเขาช่วยสอนหนังสือให้นักโทษที่อ่านไม่ออกตลอดเวลาที่อยู่ในนั้น",
+    "en": "Fellow inmates say he spent his whole time inside teaching prisoners who couldn't read"
+  },
+  {
+    "id": "ab9965e09938dede15ec",
+    "th": "\"ผมไม่ได้ทำครับท่าน... ผมพูดแบบนี้มาตลอดสิบกว่าปีแล้ว แต่ไม่เคยมีใครเชื่อผมเลยสักคน\"",
+    "en": "\"I didn't do it, sir... I've been saying so for over ten years, but not one person has ever believed me.\""
+  },
+  {
+    "id": "e7cffbb4362c61828445",
+    "th": "เรื่องที่ศาลตัดสินผมไม่ได้ทำจริง ๆ ครับ แต่ผมก็ไม่รู้จะพิสูจน์ยังไงแล้ว",
+    "en": "What the court convicted me of, I really didn't do. But I don't know how to prove it anymore."
+  },
+  {
+    "id": "914c406507c621640f4a",
+    "th": "ผมไม่รู้ว่าจะแก้ตัวยังไงครับ เพราะพยานที่ให้การมัดผมไว้หมดตั้งแต่ต้น",
+    "en": "I don't know how to defend myself. The witnesses had me pinned from the very start."
+  },
+  {
+    "id": "199f563c32c3fa16445e",
+    "th": "ถ้าผมต้องรับวาระ ผมขอทราบก่อนได้ไหมครับว่าเพราะอะไร",
+    "en": "If I have to serve a term, may I know why first?"
+  },
+  {
+    "id": "9ff67137bdab8b8d8800",
+    "th": "ผมขอโทษที่พูดเยอะครับ ผมแค่อยากให้มีใครสักคนเชื่อผมบ้าง",
+    "en": "I'm sorry for talking so much. I just want someone to believe me."
+  },
+  {
+    "id": "74ef7d8c4fb8e8a53cf9",
+    "th": "🔮 กระจกส่องแล้วว่างเปล่า — ไม่มีอะไรซ่อนอยู่เลยแม้แต่เรื่องเดียว คำให้การที่มัดตัวเขาไว้ทั้งหมดมาจากพยานที่ถูกจ้างมาให้การเท็จ",
+    "en": "🔮 The mirror finds nothing — not one hidden deed. All the testimony that pinned him came from witnesses paid to lie."
+  },
+  {
+    "id": "a578d3f4b049e874a4ac",
+    "th": "นิรากลับไปเปิดแฟ้มคดีต้นทางแล้วเงียบไปนาน — \"พยานปากนั้นรับเงินมาให้การค่ะท่าน...ดีที่ท่านดูออก\"",
+    "en": "Nira reopens the source file and is silent a long while. \"That witness was paid to testify, sir... Good thing you saw it.\""
+  },
+  {
+    "id": "e6bf24b6aa7ccaaafbd7",
+    "th": "นิราไปตรวจแฟ้มคดีต้นทางในวันรุ่งขึ้น แล้วเดินกลับมายืนเงียบ ๆ ข้างโต๊ะท่านอยู่นาน",
+    "en": "The next day Nira checks the source file, then comes back and stands silently beside your desk for a long while."
+  },
+  {
+    "id": "87b4da8a14f191c861b1",
+    "th": "หญิงวัยเกษียณเจ้าของบ้าน",
+    "en": "Retired Homeowner"
+  },
+  {
+    "id": "5c7d298f7822599c8b1d",
+    "th": "หญิงวัยเกษียณอาศัยอยู่ในหมู่บ้านจัดสรร",
+    "en": "Retiree in a Housing Estate"
+  },
+  {
+    "id": "ccdf9f6feb91041526d0",
+    "th": "ใช้ค้อนทุบทำลายรถที่จอดขวางทางเข้าออกบ้านตัวเองมานานหลายปี ภาพเป็นข่าวดังทั่วประเทศตอนนั้น",
+    "en": "Took a hammer to a car that had blocked her driveway for years. The footage made national headlines"
+  },
+  {
+    "id": "e0e03d04e6d1e4311dc2",
+    "th": "ใช้ค้อนทุบทำลายรถยนต์ของเพื่อนบ้านจนเสียหายทั้งคัน",
+    "en": "Took a hammer to a neighbor's car and wrecked the whole vehicle"
+  },
+  {
+    "id": "8cf7ade9359871a8d8f6",
+    "th": "รถคันนั้นจอดขวางทางเข้าออกบ้านมานานนับสิบปี ร้องเรียนหน่วยงานรัฐหลายสิบครั้งไม่มีใครแก้ไข จนวันที่ทนไม่ไหวจึงลงมือเอง",
+    "en": "That car had blocked her driveway for over ten years. Dozens of complaints to government offices fixed nothing, until one day she couldn't take it and acted herself"
+  },
+  {
+    "id": "242e96c4299a95209d0b",
+    "th": "ร้องเรียนตามระบบราชการมานานหลายปีก่อนจะลงมือเอง มีเอกสารร้องเรียนเก็บไว้เป็นปึก",
+    "en": "Filed complaints through official channels for years before acting herself, and kept a thick stack of the paperwork"
+  },
+  {
+    "id": "6ed1aedbd6187ebefc43",
+    "th": "\"ดิฉันรู้ค่ะว่าดิฉันทำผิดกฎหมาย แต่ดิฉันร้องเรียนมาสิบกว่าปีแล้ว ไม่มีใครมาช่วยดิฉันเลยสักครั้ง\"",
+    "en": "\"I know I broke the law, sir. But I'd been complaining for over ten years, and not one person ever came to help me.\""
+  },
+  {
+    "id": "3bafd076eae0c73a9665",
+    "th": "ท่านคะ ดิฉันขอถามอย่างเดียวค่ะ — ถ้าดิฉันไม่ทำ ดิฉันควรทำยังไงคะ ในเมื่อร้องเรียนไปก็ไม่มีใครฟัง",
+    "en": "Sir, may I ask just one thing? If I hadn't done it, what should I have done, when nobody listened to my complaints?"
+  },
+  {
+    "id": "efbe5e9588c8aec2f2a0",
+    "th": "เธอหยิบเอกสารร้องเรียนที่เก็บไว้เป็นปึกออกมาวางตรงหน้า — ทุกใบมีตราประทับรับเรื่องแต่ไม่มีใบไหนมีคำตอบ",
+    "en": "She lays her thick stack of complaints before you. Every page is stamped as received. Not one has an answer."
+  },
+  {
+    "id": "e2bdc0b8e3d81b7d06db",
+    "th": "เรื่องทุบรถดิฉันยอมรับค่ะ ดิฉันทำจริง และดิฉันก็รู้ว่าผิดกฎหมาย",
+    "en": "Smashing the car, I admit. I did it, and I know it was against the law."
+  },
+  {
+    "id": "41a89a7822259e1962a0",
+    "th": "ดิฉันไม่ได้อยากทำร้ายใครค่ะ ดิฉันแค่อยากให้มีใครสักคนฟังดิฉันบ้าง",
+    "en": "I didn't want to hurt anyone. I just wanted someone to listen to me."
+  },
+  {
+    "id": "bdd49819f22dd892258f",
+    "th": "พระนักพัฒนาชื่อดัง",
+    "en": "Famous Development Monk"
+  },
+  {
+    "id": "fee61b2dbddecf07a600",
+    "th": "เจ้าอาวาสสำนักปฏิบัติธรรมที่มีผู้ศรัทธาทั่วประเทศ",
+    "en": "Revered Meditation Center Abbot"
+  },
+  {
+    "id": "8c32bff05d00b6c25ade",
+    "th": "อ้างว่าได้นิมิตพบเทพชั้นสูงมาบอกให้สร้างศาสนวัตถุขนาดใหญ่ที่สุดในภาค เรี่ยไรเงินบริจาคจากศรัทธาชนได้มหาศาล",
+    "en": "Claimed a vision in which a high deva told him to build the region's largest religious monument, and raised vast sums from the faithful"
+  },
+  {
+    "id": "9c89d136e81b1547b516",
+    "th": "เรี่ยไรเงินบริจาคจากศรัทธาชนจำนวนมากเพื่อสร้างศาสนวัตถุขนาดใหญ่ตามนิมิตที่อ้างว่าได้รับ",
+    "en": "Collected donations from great numbers of the faithful to build a giant religious monument, following the vision he claimed to have had"
+  },
+  {
+    "id": "f520ab9d293b042470da",
+    "th": "ศาสนวัตถุที่อ้างว่าจะสร้างไม่เคยเริ่มก่อสร้างจริง เงินบริจาคส่วนใหญ่ถูกนำไปซื้อทรัพย์สินส่วนตัวและใช้ชีวิตหรูหรานอกสายตาศรัทธาชน",
+    "en": "Construction of the promised monument never began. Most donations went to personal assets and a life of luxury out of the faithful's sight"
+  },
+  {
+    "id": "5373e598a801cadc8356",
+    "th": "เมื่อเรื่องเริ่มแดง หลบหนีออกนอกประเทศอยู่นานหลายปีก่อนถูกส่งตัวกลับมารับโทษ",
+    "en": "When the truth began to surface, fled the country for years before being sent back to face punishment"
+  },
+  {
+    "id": "133c7c683d537378c6d0",
+    "th": "เคยตั้งโรงเรียนสอนเด็กยากไร้ในพื้นที่ห่างไกล",
+    "en": "Once founded a school for poor children in a remote area"
+  },
+  {
+    "id": "a53b357c6a42e494bb47",
+    "th": "ญาติโยมเล่าว่าเทศน์สอนธรรมะได้ไพเราะจับใจทุกครั้ง",
+    "en": "Lay followers say every Dhamma talk he gave was beautiful and moving"
+  },
+  {
+    "id": "5cb80f71c9bb6b21636f",
+    "th": "ใช้เวทีเทศน์เป็นเครื่องมือหาเงินบริจาคเพิ่มเรื่อย ๆ — บุญไม่นับให้",
+    "en": "Used his sermons as a tool to raise ever more donations — no merit counted"
+  },
+  {
+    "id": "24105b7f455e24b71cc1",
+    "th": "\"{i}เห็นนิมิตจริง ๆ นะท่าน เทพท่านมาบอก{i}เองว่าต้องสร้างให้ใหญ่ที่สุด ศรัทธาของญาติโยมจะได้มีที่ยึดเหนี่ยว\"",
+    "en": "\"I truly saw the vision, sir. The deva told me himself it had to be the biggest, so the faithful would have something to hold on to.\""
+  },
+  {
+    "id": "efa9e0945d4324544065",
+    "th": "{i}ไม่เคยเอาเงินบริจาคไปใช้ส่วนตัวแม้แต่บาทเดียว ทุกบาททุกสตางค์{i}เก็บไว้เพื่อสร้างศาสนวัตถุทั้งนั้น",
+    "en": "I never spent a single baht of the donations on myself. Every last satang was saved to build the religious monument."
+  },
+  {
+    "id": "1d886c0fe070636ae272",
+    "th": "\"...ทรัพย์สินที่พบตอนจับกุม{i}เก็บไว้เผื่อยามฉุกเฉินเฉย ๆ ...{i}ยังไม่ได้เริ่มสร้างอะไรเลยจริง ๆ นะ\"",
+    "en": "\"...The assets found at my arrest? I was only keeping them for emergencies... I really hadn't started building anything yet.\""
+  },
+  {
+    "id": "3e8afcb18b0993941615",
+    "th": "เรื่องเงินบริจาค{i}ยอมรับ {i}ใช้ไปกับตัวเองมากกว่าที่ใช้สร้างศาสนวัตถุจริง",
+    "en": "The donations, I admit. I spent more on myself than on actually building the monument."
+  },
+  {
+    "id": "e7395ad895de1039f578",
+    "th": "{i}หนีออกนอกประเทศจริง ไม่ใช่เพราะกลัวไม่ยุติธรรม แต่เพราะ{i}รู้ตัวว่าทำผิด",
+    "en": "I did flee the country. Not because I feared injustice, but because I knew I had done wrong."
+  },
+  {
+    "id": "3cecde18ecb9241091f0",
+    "th": "{i}ไม่ขอให้ท่านเกรงใจผ้าเหลืองที่{i}เคยห่ม ท่านตัดสินไปตามสำนวนเถิด",
+    "en": "I do not ask you to go easy for the sake of the saffron robe I once wore. Judge by the file."
+  },
+  {
+    "id": "fdac712fbe3b5b9f589b",
+    "th": "หมอพื้นบ้านผู้แจกยาฟรี",
+    "en": "Free-Medicine Folk Healer"
+  },
+  {
+    "id": "d1938820f4e5ec8207fb",
+    "th": "ปราชญ์ชาวบ้านที่รักษาคนด้วยสมุนไพร",
+    "en": "Village Sage and Herbal Healer"
+  },
+  {
+    "id": "a22b6ccd2a14efd7f128",
+    "th": "แจกยาสมุนไพรต้องห้ามฟรีให้ผู้ป่วยมะเร็งยากไร้มานานนับสิบปี ไม่เคยเรียกรับเงินจากใครสักคน",
+    "en": "Gave banned herbal medicine free to poor cancer patients for decades and never asked anyone for money"
+  },
+  {
+    "id": "b73a147bab6de7c1f203",
+    "th": "ผลิตและแจกจ่ายสมุนไพรต้องห้ามให้ผู้ป่วยโดยไม่ได้รับอนุญาตตามกฎหมาย",
+    "en": "Produced and handed out banned herbs to patients without legal permission"
+  },
+  {
+    "id": "241a116543e3ebeb25de",
+    "th": "ทำไปเพราะเชื่อว่าเป็นหน้าที่ทางศีลธรรมที่ต้องช่วยผู้ป่วยที่ไม่มีทางเลือกอื่น ไม่เคยเรียกรับเงินจากใครแม้แต่บาทเดียวตลอดหลายสิบปี",
+    "en": "Did it believing it a moral duty to help patients with no other choice, and never asked anyone for a single baht in decades"
+  },
+  {
+    "id": "3cf64cbd037aecfeb954",
+    "th": "ผู้ป่วยหลายพันคนที่ได้รับยาฟรีมาขอบคุณเป็นการส่วนตัว",
+    "en": "Thousands of patients who got free medicine have come to thank him in person"
+  },
+  {
+    "id": "aa01f6ab7b24ff6916eb",
+    "th": "ไม่เคยปิดบังสิ่งที่ทำ ให้ตรวจสอบได้ตลอด",
+    "en": "Never hid what he did and was always open to inspection"
+  },
+  {
+    "id": "1356a7bf76fe2889fe9b",
+    "th": "\"ผมรู้ครับท่านว่าผมทำผิดกฎหมาย แต่ผมมองหน้าคนป่วยที่ไม่มีทางเลือกไม่ได้จริง ๆ ครับ\"",
+    "en": "\"I know I broke the law, sir. But I couldn't look a patient with no other choice in the face and turn them away.\""
+  },
+  {
+    "id": "39fb39e50e458d19c9ac",
+    "th": "ท่านครับ ผมขอถามสักคำได้ไหมครับ — ถ้าผมเห็นคนป่วยไม่มีทางเลือกอยู่ตรงหน้า แล้วผมเลือกไม่ทำอะไรเลย ผมจะนอนหลับลงได้ยังไงครับ",
+    "en": "Sir, may I ask you one thing? If a patient with no other choice is right in front of me and I choose to do nothing, how am I supposed to sleep?"
+  },
+  {
+    "id": "ad7922b74f6e2bcfead8",
+    "th": "เขาเล่าเรื่องผู้ป่วยคนแรกที่มาขอความช่วยเหลือเมื่อหลายสิบปีก่อน ยังจำชื่อได้แม่นเหมือนเพิ่งเจอเมื่อวาน",
+    "en": "He tells of the first patient who came to him for help, decades ago. He remembers the name as clearly as if they'd met yesterday."
+  },
+  {
+    "id": "cb4a990d5dc81c5ab71a",
+    "th": "เรื่องแจกยาต้องห้ามผมยอมรับครับ ผมทำมาต่อเนื่องหลายสิบปี ผมรู้ว่าผิดกฎหมาย",
+    "en": "Giving out banned medicine, I admit. I did it for decades, and I knew it was illegal."
+  },
+  {
+    "id": "3ae7b512dd561d973633",
+    "th": "ผมไม่เคยเรียกรับเงินจากใครสักบาทครับ นั่นคือสิ่งเดียวที่ผมยืนยันได้เต็มปาก",
+    "en": "I never took a single baht from anyone. That is the one thing I can swear to."
+  },
+  {
+    "id": "25590dcea88abe245307",
+    "th": "ผมรับวาระของผมครับ แต่ผมจะไม่เสียใจที่เคยทำเรื่องนี้",
+    "en": "I'll serve my term. But I won't be sorry I did this."
+  },
+  {
+    "id": "e0a074c67f8d5ef8adcf",
+    "th": "ทายาทธุรกิจใหญ่",
+    "en": "Business Empire Heir"
+  },
+  {
+    "id": "05db8555530e689a3c93",
+    "th": "ทายาทตระกูลธุรกิจระดับประเทศ",
+    "en": "Heir to a National Business Clan"
+  },
+  {
+    "id": "cd52bca3d5cb111e19a9",
+    "th": "ใช้ชีวิตหรูหราในต่างประเทศ ภาพลักษณ์เป็นนักธุรกิจรุ่นใหม่ของตระกูลใหญ่ ไม่มีใครกล้าแตะต้อง",
+    "en": "Lives in luxury abroad with the image of a new-generation businessman from a powerful family. No one dares touch him"
+  },
+  {
+    "id": "4e362572fd20ff05b3e1",
+    "th": "ขับรถชนเจ้าหน้าที่รัฐเสียชีวิตขณะปฏิบัติหน้าที่ แล้วหลบหนีออกจากที่เกิดเหตุทันที",
+    "en": "Struck and killed a government officer on duty with his car, then fled the scene at once"
+  },
+  {
+    "id": "4b60eab3af47bcd2930d",
+    "th": "ใช้เงินและอิทธิพลของตระกูลกดดันพยานและเจ้าหน้าที่ตลอดหลายปี จนคดีค่อย ๆ เงียบหายไปทีละข้อหา สุดท้ายไม่มีใครต้องรับผิดชอบต่อความตายนั้นเลย",
+    "en": "Used family money and influence to pressure witnesses and officials for years until the charges quietly died one by one. No one ever answered for that death"
+  },
+  {
+    "id": "bd9d4fc4e66830df082c",
+    "th": "หลบหนีออกนอกประเทศอยู่นานหลายปีโดยใช้ชีวิตหรูหราตามปกติ ไม่เคยแสดงความรู้สึกผิดต่อสาธารณะสักครั้ง",
+    "en": "Stayed abroad on the run for years, living in luxury as usual, and never once showed remorse in public"
+  },
+  {
+    "id": "12cf2264614876f53fa7",
+    "th": "บริจาคเงินให้มูลนิธิการกุศลของตระกูลเป็นประจำทุกปี",
+    "en": "Donates to the family's charity foundation every year"
+  },
+  {
+    "id": "fe88a6bf5a5f4afc45dc",
+    "th": "เงินบริจาคมาจากธุรกิจของตระกูล ไม่ใช่การกระทำส่วนตัวเพื่อไถ่โทษ — บุญไม่นับให้",
+    "en": "The money comes from the family business, not from any personal act of atonement — no merit counted"
+  },
+  {
+    "id": "5cf4bf16a3ff28796b80",
+    "th": "เคยให้สัมภาษณ์สื่อว่าพร้อมกลับมาสู้คดีเมื่อพร้อม",
+    "en": "Once told the media he would come back to fight the case when he was ready"
+  },
+  {
+    "id": "1f8fa3a6c8d7a3088f2a",
+    "th": "\"ผมไม่เคยหนีความรับผิดชอบนะครับท่าน ผมแค่รอจังหวะที่เหมาะสมที่จะกลับไปพิสูจน์ตัวเอง\"",
+    "en": "\"I have never run from my responsibility, sir. I'm just waiting for the right moment to go back and prove myself.\""
+  },
+  {
+    "id": "bd956974470732aa085a",
+    "th": "ผมไม่ได้ตั้งใจหนีครับ ผมแค่เดินทางไปทำธุรกิจต่างประเทศตามปกติ",
+    "en": "I never intended to run. I just went abroad on business, as usual."
+  },
+  {
+    "id": "213e30bd6474de2b483e",
+    "th": "\"...ปกติน่ะเหรอครับ...ผมไม่เคยกลับประเทศเลยสักครั้งตลอดหลายปีที่คดียังไม่จบ ทนายผมจัดการทุกอย่างให้หมดแล้วครับ\"",
+    "en": "\"...As usual? I didn't go home even once in all the years the case was open. My lawyers took care of everything.\""
+  },
+  {
+    "id": "e2792f25d2f57cfce6b6",
+    "th": "ท่านดูบุญของผมด้วยครับ — ผมเคยให้สัมภาษณ์สื่อว่าพร้อมกลับมาสู้คดีเมื่อพร้อม",
+    "en": "Count my merit too: I once told the media I would come back to fight the case when I was ready."
+  },
+  {
+    "id": "031ffc01b4999c4d9dab",
+    "th": "ท่านถามว่า \"พร้อม\" ที่ว่านั้นคือเมื่อไหร่ เขานิ่งไปนาน — เพราะไม่เคยมีวันนั้นจริง ๆ",
+    "en": "You ask when \"ready\" would be. He is silent a long while, because there was never going to be such a day."
+  },
+  {
+    "id": "9312b6831ff79a7de026",
+    "th": "เรื่องขับรถชนคนตายผมยอมรับครับ ผมอยู่ในที่เกิดเหตุจริง",
+    "en": "Running someone down and killing them, I admit. I really was there."
+  },
+  {
+    "id": "c3fd841e64973d5c1a3f",
+    "th": "เรื่องใช้เงินกดดันคดีผมก็ไม่ปฏิเสธครับ ตระกูลผมทำแบบนั้นมาตลอด",
+    "en": "Using money to lean on the case, I won't deny that either. My family has always done it that way."
+  },
+  {
+    "id": "17c5efdebafe47a27519",
+    "th": "หนุมาน",
+    "en": "Hanuman"
+  },
+  {
+    "id": "6022c28e9439cc181ff6",
+    "th": "ขุนแผน",
+    "en": "Khun Phaen"
+  },
+  {
+    "id": "f08482e9348fc620f833",
+    "th": "ยมราชพี่ใหญ่",
+    "en": "Eldest Yama"
+  },
+  {
+    "id": "f4c3ddb3977ea8cde7d8",
+    "th": "กวนอู",
+    "en": "Guan Yu"
+  },
+  {
+    "id": "f2c1639fe8897cc7d72d",
+    "th": "โซนสุวรรณภูมิ",
+    "en": "Suvarnabhumi Zone"
+  },
+  {
+    "id": "d3afcd64f8f086560f0c",
+    "th": "สาขาย่อยแถบประเทศไทย",
+    "en": "Thailand Sub-Branch"
+  },
+  {
+    "id": "8ad3aaafbcd7eb610406",
+    "th": "\"ถ้าน้องแพ้พี่ตอนนี้ ก็ยังไม่ต้องรีบคุมโซนหรอกนะ\"",
+    "en": "\"If you lose to me now, there's no hurry to run a zone just yet.\""
+  },
+  {
+    "id": "6456ef3b37bec4d49f50",
+    "th": "\"น้องแข็งแกร่งขึ้นจริงอย่างที่พี่ได้ยินมา\"",
+    "en": "\"You really have grown stronger, just as I'd heard.\""
+  },
+  {
+    "id": "3f69a4e323d8f2202d19",
+    "th": "\"โซนนี้ฝากให้น้องดูแลได้แล้วนะ\"",
+    "en": "\"I can leave this zone in your hands now.\""
+  },
+  {
+    "id": "fea3b9002630daadd961",
+    "th": "\"ยังอ่อนไปหน่อยนะ กลับมาลองใหม่เมื่อพร้อมแล้วกัน\"",
+    "en": "\"Still a bit green. Come back and try again when you're ready.\""
+  },
+  {
+    "id": "a760b6fcb9f6a245fdab",
+    "th": "\"เริ่มจากสาขาที่เละที่สุดก่อน\" — พญายมพูดแค่นั้นแล้วก็หันหลังกลับ",
+    "en": "\"Start with the branch that's the biggest mess.\" That is all Lord Yama says before he turns and walks off."
+  },
+  {
+    "id": "1faea995898c9b8e92ae",
+    "th": "พญายม",
+    "en": "Lord Yama"
+  },
+  {
+    "id": "673ff1ede54b58ef6702",
+    "th": "พญายมบาท",
+    "en": "Lord Yama"
+  },
+  {
+    "id": "a3cc708b4450621abd83",
+    "th": "ผู้เป็นพ่อของท่าน",
+    "en": "Your father"
+  },
+  {
+    "id": "a538e9e042b1d6747319",
+    "th": "สมุดเล่มที่ยังไม่ปิด",
+    "en": "The Notebook Still Open"
+  },
+  {
+    "id": "d6d8332f9be6b4683b9c",
+    "th": "นิรา: \"ท่านคะ ดิฉันมีเรื่องค้างใจอยู่เรื่องหนึ่งค่ะ สมัยเป็นเสมียนฝ่ายคัดกรรม ดิฉันจดไว้ในสมุดส่วนตัวว่ามีแฟ้มสองเล่มที่เลขสลับกัน ทำให้คนที่ควรถูกเรียกลงมาพิจารณากลับได้ขึ้นสวรรค์ไปแล้ว\"",
+    "en": "Nira: \"Sir, something has been weighing on me. As a clerk in Karma Screening, I noted in my own notebook that two files had their numbers swapped. Someone who should have been called down for judgment went up to heaven instead.\""
+  },
+  {
+    "id": "1ebf5ea4be2f078fb691",
+    "th": "นิรา: \"ดิฉันไม่อยากให้ท่านเสียเวลามากนะคะ ขอท่านแวะฟังรายละเอียดที่ช่องรับแฟ้มสักครั้งได้ไหมคะ\"",
+    "en": "Nira: \"I don't want to take much of your time. Could you stop by the file intake window just once and hear the details?\""
+  },
+  {
+    "id": "e7f1323104fc614a58fa",
+    "th": "นิรา: \"สองแฟ้มนั้นเลข 0417 กับ 0471 ค่ะ คนเขียนแฟ้มต้นทางคือเพื่อนร่วมโต๊ะเก่าของดิฉัน เขาเขียนเลข 4 กับ 7 ใกล้กันจนแยกไม่ออก ดิฉันเตือนเขาถึงสามครั้ง ไม่ใช่เพราะเขาไม่ฟังนะคะ แต่ไม่มีใครเปิดอ่านรายงานของดิฉันจนจบ\"",
+    "en": "Nira: \"The two files are 0417 and 0471. My old deskmate wrote the source file. His 4s and 7s looked so alike you couldn't tell them apart. I warned him three times. It's not that he wouldn't listen. No one ever read my reports to the end.\""
+  },
+  {
+    "id": "e0df06db3570911b24e2",
+    "th": "นิรา: \"คนที่ควรลงมาตามเลขนั้นไม่เคยมาถึงโต๊ะท่านเลยค่ะ ขอท่านเรียกสำนวน “แพทย์ประจำบ้านผู้เซ็นใบสั่งยา” กลับมาจากประตูสวรรค์เข้าคิวได้ไหมคะ\"",
+    "en": "Nira: \"The one that number should have brought down never reached your desk. Could you call the file “Prescription-Signing Resident” back from Heaven's Gate into the queue?\""
+  },
+  {
+    "id": "4e6cea778f90a783a9ad",
+    "th": "นิรา: \"ท่านตัดสินสำนวนนี้แล้ว ตอนนี้เหลือปิดแฟ้มเดิมค่ะ ปิดได้สองทาง ทางหนึ่งส่งรายงานเต็มพร้อมชื่อคนที่ทำเลขสลับ อีกทางหนึ่งแก้เลขเงียบ ๆ แล้วให้เพื่อนเก่าของดิฉันเปิดอ่านเอง ท่านเลือกทางไหนคะ\"",
+    "en": "Nira: \"You've ruled on that file. Now there's only the old one to close. You can send a full report naming who swapped the numbers, or fix the number quietly and let my old friend read it for himself. Which will you choose?\""
+  },
+  {
+    "id": "58bc5d9f7c488d169271",
+    "th": "นิรา: \"เรื่องค้างใจเรื่องนี้ปิดแล้วค่ะ ดิฉันจะเปิดสมุดเล่มใหม่ ขอบพระคุณที่ท่านอ่านเล่มนี้ถึงหน้าสุดท้ายกับดิฉัน\"",
+    "en": "Nira: \"That's finally off my mind. I'll start a new notebook. Thank you for reading this one with me to the very last page.\""
+  },
+  {
+    "id": "acc44509529ead0f4397",
+    "th": "รายงานพร้อมชื่อผู้สลับเลข",
+    "en": "Report it, naming who swapped them"
+  },
+  {
+    "id": "7f768a58a7c4a21aa371",
+    "th": "แก้เลขเงียบ ๆ แล้วฝากสมุดให้เพื่อนเก่า",
+    "en": "Fix it quietly, leave my old friend the notebook"
+  },
+  {
+    "id": "d45a94834d5047013b7b",
+    "th": "นิรา: \"ดิฉันส่งรายงานเต็มพร้อมชื่อแล้วค่ะ ครั้งนี้ต้องมีคนเปิดอ่านจนจบแน่\"",
+    "en": "Nira: \"I've sent the full report, name and all. This time someone is bound to read it to the end.\""
+  },
+  {
+    "id": "324f68075e0a65ecf312",
+    "th": "นิรา: \"ดิฉันแก้เลขให้ถูกแล้ว และวางสมุดไว้ให้เพื่อนเก่าอ่านเองค่ะ ดิฉันไม่ได้อยากให้เขารู้สึกผิด แค่อยากให้เขาอ่านหน้านี้ถึงบรรทัดสุดท้าย\"",
+    "en": "Nira: \"I've corrected the number and left the notebook for my old friend to read. I don't want him to feel guilty. I just want him to read this page to the last line.\""
+  },
+  {
+    "id": "53e1112fa87f5f1621a0",
+    "th": "ดำยื่นจดหมายซองหนาให้ท่าน ข้างในเป็นเรื่องที่เขาไม่กล้าพูดออกมา",
+    "en": "Dam hands you a thick envelope. Inside is something he couldn't bring himself to say out loud."
+  },
+  {
+    "id": "55fc6b68e61d9c657250",
+    "th": "จดหมาย (ดำ): \"ถึงท่านครับ ผมดำเอง ผมไม่ค่อยเขียนหนังสือ มีเรื่องเดียวที่อยากบอก เมื่อวานมีลุงคนหนึ่งมาถึงคิวพิจารณา ผมจำหน้าลุงได้ แต่ไม่กล้าเข้าใกล้ ขอผมยืนอยู่ข้างท่านตอนลุงมาถึงได้ไหมครับ\"",
+    "en": "Letter (Dam): \"Sir, it's me, Dam. I don't write much. There's just one thing. Yesterday an old man joined the judgment queue. I remember his face, but I didn't dare go near. May I stand beside you when he comes up?\""
+  },
+  {
+    "id": "09319fa724252888dcf4",
+    "th": "ดำ: \"ผมไม่ได้หลับสนิทมานานแล้วครับ ไม่ได้พูดเล่นนะ เพราะเรื่องที่จะเล่านี่แหละ\"",
+    "en": "Dam: \"I haven't slept soundly in a long time. No joke. It's because of what I'm about to tell you.\""
+  },
+  {
+    "id": "0aa56ea10bb37765a1d3",
+    "th": "ดำ: \"ลุงที่จะมาเคยอยู่ค่ายพักพิงน้ำท่วมที่ผมไปขนข้าวสารให้ ตอนนั้นผมแอบหักข้าวสารไปขายหลายกระสอบ ลุงอาจเป็นหนึ่งในคนที่ต้องอดข้าว ผมไม่รู้ว่าลุงรู้เรื่องนี้หรือเปล่าครับ\"",
+    "en": "Dam: \"The old man stayed at a flood shelter where I hauled rice. I skimmed off several sacks and sold them. He may be one of the people who went hungry. I don't know if he knows.\""
+  },
+  {
+    "id": "649c3e776a3503f20bca",
+    "th": "ดำ: \"ท่านตัดสินแล้ว ผมขอพูดกับลุงที่ประตูสวรรค์สักคำได้ไหมครับ\"",
+    "en": "Dam: \"You've ruled. May I have a word with him at Heaven's Gate?\""
+  },
+  {
+    "id": "4390aaac3f8e7b9da698",
+    "th": "ดำ: \"ผมจะไม่พูดคำว่าขอบคุณหรอกครับ แต่คืนนี้ผมจะลองนอนให้หลับ\"",
+    "en": "Dam: \"I'm not going to say thank you. But tonight I'll try to get some sleep.\""
+  },
+  {
+    "id": "7bd1658091741bf6e38e",
+    "th": "ให้ดำพูด",
+    "en": "Let Dam speak"
+  },
+  {
+    "id": "b12492c6a18dbcc1b121",
+    "th": "ให้ดำเงียบ ส่งเขาไปตามปกติ",
+    "en": "Keep Dam quiet, send the man on as usual"
+  },
+  {
+    "id": "7d1c317cbce9a8eee062",
+    "th": "ดำ: \"ลุงครับ ข้าวสารของค่ายตอนนั้น ผมเป็นคนแอบหักไปขายเองครับ\"",
+    "en": "Dam: \"Uncle, the shelter's rice back then... I'm the one who skimmed it off and sold it.\""
+  },
+  {
+    "id": "a3a9d6433e9ac3dbf213",
+    "th": "ชายชรา: \"ข้ารู้ ข้ารู้ตั้งแต่เห็นเด็กที่ขนข้าวมาแล้วก้มหน้า ข้าไม่ได้โกรธ เด็กตัวเล็กได้กินก่อนข้า ข้าก็พอแล้ว\"",
+    "en": "Old Man: \"I know. I've known since I saw the boy who hauled the rice hang his head. I wasn't angry. The little ones got to eat before me. That was enough.\""
+  },
+  {
+    "id": "3448644ac55ac9ba59fc",
+    "th": "ชายชรา: \"แต่ข้าไม่ได้บอกว่ามันไม่เป็นไรนะ เอ็งจำมันไว้ แล้วไปนอนเสียที\"",
+    "en": "Old Man: \"Mind you, I didn't say it was all right. You remember it. Then go get some sleep already.\""
+  },
+  {
+    "id": "89c4bf27a77232dea673",
+    "th": "ดำ: \"ผมเข้าใจครับ ผมจะไม่พูดกับลุง และจะแบกเรื่องนี้ไว้ต่อไป\"",
+    "en": "Dam: \"I understand. I won't speak to him, and I'll go on carrying this.\""
+  },
+  {
+    "id": "feaac1bb6aa9df1a9eb9",
+    "th": "คนที่ไม่กล้ามองหน้า",
+    "en": "He Who Dares Not Look"
+  },
+  {
+    "id": "6cf01e2b136ac5bea75d",
+    "th": "กุมภัณฑ์ผู้เฝ้าประตูสุวรรณภูมิทักท่านว่า \"ท่านเคยเดินผ่านบ่อยจังเลย ช่วงนี้หายไปนาน คิดถึงข้าหรือ\" แล้วหัวเราะ",
+    "en": "Kumphan, keeper of the Suvarnabhumi gate, greets you. \"You used to pass by all the time. Haven't seen you lately. Miss me, did you?\" He laughs."
+  },
+  {
+    "id": "7986736545ead695c632",
+    "th": "แต่สองมือของกุมภัณฑ์สั่น เหมือนมีเรื่องที่ยังไม่กล้าพูด",
+    "en": "But Kumphan's hands are trembling, as if there's something he doesn't yet dare to say."
+  },
+  {
+    "id": "b0f2c494447347c0f19b",
+    "th": "กุมภัณฑ์: \"ข้าไม่ได้ขอให้ท่านกลับมาหรอกนะ ... (กระแอม) มีวิญญาณดวงหนึ่งกำลังจะมาถึงประตูนี้ ข้ารู้เพราะเธอเดินมาตามทางเดียวกับที่ข้าเคยยืนดักคนเมื่อก่อน\"",
+    "en": "Kumphan: \"I'm not asking you to come back, mind you... (ahem) A soul is about to reach this gate. I know, because she's walking the same path where I used to lie in wait for people.\""
+  },
+  {
+    "id": "15be59be14ac03b82662",
+    "th": "กุมภัณฑ์: \"เธอเป็นเหลนของคนที่ข้าเคยทำร้าย ข้าไม่ขอให้ท่านผ่อนโทษให้เธอเพราะข้า ขอให้ท่านตัดสินตามกรรมของเธอ ไม่ใช่ตามความรู้สึกผิดของข้า\"",
+    "en": "Kumphan: \"She is the great-grandchild of someone I once harmed. I don't ask you to go easy on her for my sake. Judge her by her karma, not by my guilt.\""
+  },
+  {
+    "id": "82d0c54cadba5a1d7ec3",
+    "th": "กุมภัณฑ์: \"ท่านตัดสินแล้ว ข้าขอยืนต่อหน้าเธอสักครู่ได้ไหม โดยไม่พูดอะไรทั้งสิ้น\"",
+    "en": "Kumphan: \"You've ruled. May I stand before her for a moment, without saying a thing?\""
+  },
+  {
+    "id": "17958049dd09a47c9ed9",
+    "th": "กุมภัณฑ์: \"แต่ข้าต้องบอกท่านไว้ก่อน ความแค้นนี้ไม่ได้อยู่ในตัวเธอคนเดียว มันถูกเล่าสืบกันมาหลายรุ่น ข้าไม่แน่ใจว่าเรื่องที่เล่ามันจะยอมให้ข้ายืนเฉย ๆ\"",
+    "en": "Kumphan: \"But I should warn you. This grudge isn't just in her. It's been handed down for generations. I'm not sure the story she was told will let me simply stand there.\""
+  },
+  {
+    "id": "445addf949e95416c976",
+    "th": "กุมภัณฑ์: \"ข้าเฝ้าประตูนี้มาก่อนที่ท่านจะเกิด วันนี้ข้าเพิ่งรู้ว่า อีกฝั่งหนึ่งของประตูก็มีคนเฝ้าอยู่ด้วย\"",
+    "en": "Kumphan: \"I've guarded this gate since before you were born. Only today did I learn that someone keeps watch on the other side of it too.\""
+  },
+  {
+    "id": "58fa66f8a4088684061e",
+    "th": "อนุญาต ให้ยักษ์ยืนต่อหน้าเธอ",
+    "en": "Allow it: let the yaksha stand before her"
+  },
+  {
+    "id": "e5932f6bb25e3d86e3dc",
+    "th": "ไม่อนุญาต ให้เธอผ่านประตูไปเงียบ ๆ",
+    "en": "Refuse: let her pass through in silence"
+  },
+  {
+    "id": "47d40d0bdab44a52399e",
+    "th": "หญิงเฒ่าผู้สืบแค้นมองหน้ายักษ์เป็นครั้งแรก ยักษ์ย่อตัวลงต่อหน้าเธอ",
+    "en": "The old woman who inherited the grudge looks the yaksha in the face for the first time. The yaksha crouches low before her."
+  },
+  {
+    "id": "2a235ad5bd068654e04d",
+    "th": "หญิงเฒ่า: \"ตัวใหญ่ ... แต่ตาเหมือนคนแก่ ๆ ทั่วไปนะ\"",
+    "en": "Old Woman: \"You're big... but your eyes are just like any old person's.\""
+  },
+  {
+    "id": "d42507b0962ff809b776",
+    "th": "ยักษ์: \"ข้าไม่ได้นั่งนะ ข้าแค่ย่อลงดูพื้น\"",
+    "en": "Yaksha: \"I'm not sitting. I just crouched to look at the ground.\""
+  },
+  {
+    "id": "a5ab2a05425f36d912d0",
+    "th": "ยักษ์หันหลังให้และยืนนิ่ง จนวิญญาณหญิงเฒ่าเดินพ้นประตูไป",
+    "en": "The yaksha turns his back and stands motionless until the old woman's soul has passed through the gate."
+  },
+  {
+    "id": "be9c7814ee3b9ece5c83",
+    "th": "ยักษ์: \"ข้ายังไม่พร้อมสบตาเธอ ... เก็บไว้ก่อนก็แล้วกัน\"",
+    "en": "Yaksha: \"I'm not ready to meet her eyes yet... Let's save it for another time.\""
+  },
+  {
+    "id": "f4692ad9aa6c28a62312",
+    "th": "ธูปหนึ่งดอกสำหรับคนที่ไม่เคยพัก",
+    "en": "Incense for One Who Never Rests"
+  },
+  {
+    "id": "273cce73fb6287a8c921",
+    "th": "บุญ: \"บัฟเฟอร์ที่โตมากับผม อยู่ที่นรกเครือข่ายครับ เขาคอยรับฟังเรื่องเศร้าของคนแปลกหน้าทุกคืน ผมเป็นห่วง จึงฝากธูปหนึ่งดอกกับข้อความสั้น ๆ ว่า 'พักบ้างนะ' ผมเขียนมากกว่านี้ไม่เป็น\"",
+    "en": "Boon: \"Buffer, who grew up with me, is in Cyberhell. Every night he listens to strangers' sorrows. I'm worried, so I'm sending one stick of incense and a short note: 'Get some rest.' I don't know how to write more.\""
+  },
+  {
+    "id": "88c65ae95687ebb48809",
+    "th": "บัฟเฟอร์: \"บุญฝากให้ผมพักเหรอครับ ... ผมไม่เคยปิดห้องรับฟังก่อนที่คนสุดท้ายจะออกไปเลย\"",
+    "en": "Buffer: \"Boon wants me to rest?... I've never closed the listening room before the last person has left.\""
+  },
+  {
+    "id": "0aee5dafeea333ac9ab5",
+    "th": "**[ให้จุดธูปแล้วหยุดรับเรื่องหนึ่งคืน]** → บัฟเฟอร์จุดธูปแล้วหยุดรับเรื่องหนึ่งคืน เขาพูดว่า \"ควันขึ้นแล้วครับ ... เงียบดีนะ ไม่มีใครรอคำตอบจากผม\"",
+    "en": "**[Light the incense and take no stories for a night]** → Buffer lights the incense and takes no stories for one night. He says, \"The smoke's rising... Nice and quiet. No one's waiting for me to answer.\""
+  },
+  {
+    "id": "0a3414cc0c0b1ed616fb",
+    "th": "**[ให้เก็บธูปไว้จุดเมื่อพร้อม]** → บัฟเฟอร์เก็บธูปไว้ก่อน เขาพูดว่า \"ผมเก็บไว้ครับ ... ผมสัญญาว่าจะมีวันที่พร้อม\"",
+    "en": "**[Keep the incense to light when ready]** → Buffer puts the incense away for now. He says, \"I'll keep it... I promise there'll be a day when I'm ready.\""
+  },
+  {
+    "id": "d9b7eb1cbf466df17c10",
+    "th": "บุญ: \"ฟังเรื่องเศร้าของคนอื่นได้ แต่เรื่องเศร้าของตัวเองก็ต้องมีคนฟังเหมือนกันครับ ผมเองก็ควรฟังตัวเองบ้าง ขอบคุณที่ช่วยส่งธูปให้บัฟเฟอร์นะครับ\"",
+    "en": "Boon: \"You can listen to other people's sorrows, but yours need someone to listen too. I should listen to myself more as well. Thank you for getting the incense to Buffer.\""
+  }
+]

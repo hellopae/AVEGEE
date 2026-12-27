@@ -7491,7 +7491,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Altered from Outside"
   },
   {
     "id": "c83998f51f5c1c62d3f9",
@@ -10963,7 +10964,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Understood"
   },
   {
     "id": "7318520438f4436d92c0",
@@ -11203,7 +11205,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Understood"
   },
   {
     "id": "d676b4dd2c614b7ef0ee",

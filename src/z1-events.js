@@ -251,7 +251,7 @@ const openStory = k => ({ title:'คำบัญชาจากพระรา�
     OPEN_BY_CHOICE[k].lead + '\n'
     + 'หนุมาน: "ข้าชื่อหนุมาน ทหารเอกของพระราม ท่านจะตัดสินพระนางอย่างไร ข้าไม่ได้มาฟังคำตัดสิน ข้ามาตามพระบัญชา ให้รับพระนางกลับไปให้พ้นจากที่แห่งนี้ พระรามเจ้าทรงรู้สึกว่ามีสิ่งผิดปกติ"'),
     en:{ title:'Rama’s Command', line:[
-      'Narrator: The dais trembles. Golden light breaks through the dark clouds ' + {
+      'Narration: The dais trembles. Golden light breaks through the dark clouds ' + {
         punish:'before the warrant reaches the guard.', free:'before the gates of Heaven open.', hold:'as Nira turns a page in the file.',
       }[k] + ' A white monkey warrior lands in front of Sita, holding a letter bearing Rama’s seal.',
       'Hanuman: "I am Hanuman, Rama’s chief warrior. Whatever your verdict, I have not come to hear it. Rama senses that something is wrong. He has ordered me to take her away from here."',
@@ -261,11 +261,11 @@ const openStory = k => ({ title:'คำบัญชาจากพระรา�
     + 'หนุมาน: "ข้าไม่ได้มาเพื่อฟังคำของท่าน ข้ามาเพื่อปกป้องพระนางเท่านั้น ท่านจงเตรียมรับมือ"\n'
     + 'บรรยาย: หนุมานยกมือตั้งท่า เพื่อเตรียมต่อสู้เพื่อปกป้องนายของตน'),
     en:{ title:"I Come at Rama’s Command", line:[
-      { punish:'Little Yama: "Hanuman, I haven’t enforced the warrant yet. May I check the file first?"',
-        free:'Little Yama: "Hanuman, I’ve just ruled that she need not be punished. Please don’t worry."',
-        hold:'Little Yama: "Hanuman, I’m reviewing her file right now. Please give me a little more time."' }[k],
+      { punish:'Yama: "Hanuman, I haven’t enforced the warrant yet. May I check the file first?"',
+        free:'Yama: "Hanuman, I’ve just ruled that she need not be punished. Please don’t worry."',
+        hold:'Yama: "Hanuman, I’m reviewing her file right now. Please give me a little more time."' }[k],
       'Hanuman: "I did not come to hear what you have to say. I came only to protect her. Prepare yourself!"',
-      'Narrator: Hanuman raises his hands and takes a fighting stance, ready to defend his master.',
+      'Narration: Hanuman raises his hands and takes a fighting stance, ready to defend his master.',
     ].join('\n') } },
 ] });
 /** `sita-return` (R1 A6): Sita's first line (page 1) and Yama's first line (page 2) follow the verdict; the rest is the 13 Nov text. */
@@ -306,7 +306,7 @@ export const SITA_STORIES = {
       + 'นางสีดา: "ท่านยมบาทน้อย หม่อมฉันไม่ได้นำสิ่งใดมาด้วยนอกจากประทีปดวงนี้ ท่านไม่ตัดสินจากบัญชีเพียงอย่างเดียว และยอมให้หม่อมฉันรอจนเห็นความจริง หม่อมฉันไม่มีสิ่งใดตอบแทนได้เท่าไร ขอท่านรับสิ่งนี้ไว้เจ้าค่ะ"',
       { title:'All I Have', line:
         'The last glow above the dais fades. Sita approaches with a small golden lamp cradled in her hands. Its base is shaped like lotus petals. The wick is unlit.\n'
-        + 'Sita: "Lord Yama, I brought nothing with me but this lamp. You looked beyond the ledger and let me wait until the truth came to light. I have little to offer in return. Please accept this."' }),
+        + 'Sita: "My lord, I brought nothing with me but this lamp. You looked beyond the ledger and let me wait until the truth came to light. I have little to offer in return. Please accept this."' }),
     page(SITA.art.lamp, 'ไฟของผู้ที่ยอมรับ',
       'นางสีดา: "ประทีปดวงนี้หม่อมฉันจุดทุกค่ำตลอดวันที่หม่อมฉันรอคอย ไฟของมันไม่จุดด้วยไม้ขีดหรือน้ำมัน มันจุดติดเมื่อมีผู้ที่ยอมรับผู้ถือ ฝากไฟของเขาไว้ ท่านหนุมานเป็นผู้แรกที่ยอมรับท่านต่อหน้าหม่อมฉัน"\n'
       + 'หนุมาน: "พระนาง ข้ายินดี"\n'
@@ -321,7 +321,7 @@ export const SITA_STORIES = {
       + 'ยมบาทน้อย: "ผมรับไว้ด้วยความเคารพครับ และจะใช้อย่างระวัง"\n'
       + 'บรรยาย: ยามารับตะเกียงจากสองมือของนางสีดา ไส้ตะเกียงอุ่นขึ้นเล็กน้อยในมือเขา เหมือนมีใครหายใจอยู่ข้างใน',
       { title:'Call Me When You Need Me', line:
-        'Hanuman: "Lord Yama, I wronged you just now, yet you bear me no grudge. Whenever you light this lamp and call my name, I will help you protect those in your care. My flame is limited. Use it wisely."\n'
+        'Hanuman: "My lord, I wronged you just now, yet you bear me no grudge. Whenever you light this lamp and call my name, I will help you protect those in your care. My flame is limited. Use it wisely."\n'
         + 'Sita: "Each flame entrusted to you will go out if you abandon what its giver saw in you. I trust you never will."\n'
         + 'Yama: "I accept it with respect. I will use it with care."\n'
         + 'Yama takes the lamp from Sita’s hands. The wick grows a little warmer, as if someone were breathing inside.' }),
@@ -333,7 +333,7 @@ export const SITA_STORIES = {
       + 'กานต์: "หอส่องกรรมรับแสงมาจากสวรรค์มาเติมพลังให้ได้ครับ ไม่ใช่แค่กระจกวิเศษ ตะเกียงก็เติมได้ นาฬิกาก็เติมได้ถ้าท่านมี ถ้าไฟริบเมื่อไหร่ กลับมาที่นี่"\n'
       + 'นิรา: "ดิฉันจดไว้แล้วค่ะ ท่านคะ ไฟดับกลางศึกไม่ใช่ความผิดของใคร แต่ของวิเศษที่ไม่ได้เติมเป็นความผิดของคนถือ"',
       { title:'Light from the Mirror', line:
-        'Narrator: Kan studies the magical items in Yama’s hands for a moment.\n'
+        'Narration: Kan studies the magical items in Yama’s hands for a moment.\n'
         + 'Kan: "The Mirror Tower draws light from heaven to restore their power. It can recharge more than the Magic Mirror. It can recharge the lamp and even the clock if you have one. Come back here whenever the light dims."\n'
         + 'Nira: "I’ve made a note of it, my lord. If the light goes out in battle, no one is to blame. But failing to recharge a magical item is its owner’s fault."' }),
   ]},

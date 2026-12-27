@@ -1,0 +1,867 @@
+[
+  {
+    "id": "c345e4f16386b1e99c84",
+    "th": "ให้จุดธูปแล้วหยุดรับเรื่องหนึ่งคืน",
+    "en": "Light the incense and take no stories for a night"
+  },
+  {
+    "id": "5b599ffaf0a6179117e4",
+    "th": "ให้เก็บธูปไว้จุดเมื่อพร้อม",
+    "en": "Keep the incense to light when ready"
+  },
+  {
+    "id": "7d4a919b79b9528545d5",
+    "th": "ขนมปังก้อนที่เกินร้อย",
+    "en": "The Loaf Beyond a Hundred"
+  },
+  {
+    "id": "e6a455bf956a2184d9ff",
+    "th": "ดำ: \"ลูกพี่ลูกน้องผมอยู่ที่ปัจฉิมครับ เขาขนขนมปังให้โรงทานหน้าหนาว ผมยังไม่เคยเจอเขา ฝากห่อข้าวนึ่งอุ่น ๆ ห่อนี้ไปให้ แล้วบอกเขาว่า ลังข้าวทางนี้ไม่ขาดนะ\"",
+    "en": "Dam: \"My cousin is over in the West. He hauls bread for the winter alms kitchen. I've never met him. Take him this warm parcel of steamed rice, and tell him the rice crates over here aren't coming up short.\""
+  },
+  {
+    "id": "5fa56cb17ff67d99aef4",
+    "th": "นัวร์: \"ข้าวยังอุ่นอยู่เลย ... ผมนับขนมปังสามรอบทุกคืน กลัวขาดแม้แต่ก้อนเดียว ฝากขนมปังก้อนนี้ไปให้พี่ดำครับ ก้อนที่ผมไม่ได้นับ ก้อนที่หนึ่งร้อยเอ็ด\"",
+    "en": "Noir: \"The rice is still warm... I count the bread three times every night, scared of being even one loaf short. Take this loaf to Cousin Dam. The one I didn't count. Loaf one hundred and one.\""
+  },
+  {
+    "id": "1db854456ac8283d5aa9",
+    "th": "ดำ: \"ขนมปังก้อนที่เกินร้อย ... ผมไม่เคยได้อะไรที่เกินมาก่อนเลยครับ นึกว่ามันจะขม แต่ไม่ขมนะ\"",
+    "en": "Dam: \"A loaf beyond the hundred... I've never had anything extra before. I thought it'd taste bitter. It doesn't.\""
+  },
+  {
+    "id": "cffdc4eb791001ea48a3",
+    "th": "แพทย์ประจำบ้านผู้เซ็นใบสั่งยา",
+    "en": "Prescription-Signing Resident"
+  },
+  {
+    "id": "dabf58353b30abb80c95",
+    "th": "แพทย์ประจำบ้านปีสุดท้ายของโรงพยาบาลใหญ่",
+    "en": "Senior resident, major hospital"
+  },
+  {
+    "id": "da7abe77849b95a6fd47",
+    "th": "ได้รับยกย่องเป็นดาวรุ่งของโรงพยาบาล ผู้ป่วยและผู้ร่วมงานเอ็นดู ใครเห็นก็นึกว่าเป็นหมอที่น่าไว้ใจที่สุดในตึก",
+    "en": "Hailed as the hospital's rising star, adored by patients and colleagues. Anyone would take him for the most trustworthy doctor in the building"
+  },
+  {
+    "id": "228770988387584795a1",
+    "th": "เซ็นใบสั่งยาที่ให้ยาผิดขนานแก่ผู้ป่วยหนึ่งราย",
+    "en": "Signed a prescription that gave one patient the wrong medication"
+  },
+  {
+    "id": "51329729c44ab6985fe2",
+    "th": "เมื่อผู้ป่วยมีอาการแพ้ ปล่อยให้พยาบาลเวรดึกที่ให้ยาตามคำสั่งปากเปล่าของตนรับผิดแทนทั้งหมด และลบคำสั่งปากเปล่านั้นออกจากบันทึก",
+    "en": "When the patient had an allergic reaction, let the night nurse who gave the drug on his verbal order take all the blame, and erased that verbal order from the record"
+  },
+  {
+    "id": "d994bce6ee01325340e2",
+    "th": "รู้ว่าพยาบาลคนนั้นถูกลดขั้นและย้ายเวร แต่เงียบมาหลายปีเพราะกลัวเสียตำแหน่ง",
+    "en": "Knew that nurse was demoted and moved to another shift, but stayed silent for years for fear of losing his position"
+  },
+  {
+    "id": "75d83467b3069cc11ae3",
+    "th": "เปิดตรวจรักษาคนไข้ยากไร้ในคลินิกอาสาทุกเสาร์",
+    "en": "Sees poor patients at a volunteer clinic every Saturday"
+  },
+  {
+    "id": "c6f8f162d222d12df890",
+    "th": "ได้รับรางวัลแพทย์ดีเด่นของโรงพยาบาล",
+    "en": "Won the hospital's Outstanding Doctor Award"
+  },
+  {
+    "id": "d2884a274ff417aaf419",
+    "th": "ผลประเมินปีนั้นไม่นับเรื่องที่เขาปกปิดไว้ — บุญไม่นับให้",
+    "en": "That year's evaluation left out what he had covered up — no merit counted"
+  },
+  {
+    "id": "01ff9a4973b1e9028421",
+    "th": "\"ผมเป็นหมอมาตลอดชีวิตครับท่าน ผมช่วยคนไข้มานับไม่ถ้วน ผมไม่เข้าใจเลยว่าทำไมผมได้ขึ้นไปแล้วต้องถูกเรียกกลับมา\"",
+    "en": "\"I've been a doctor all my life, sir. I've helped more patients than I can count. I just don't understand why I had to be called back after I'd already gone up.\""
+  },
+  {
+    "id": "6c17d0cd900bfad83c28",
+    "th": "ใบสั่งยาฉบับนั้นพยาบาลอ่านผิดเองครับ ผมเขียนถูกต้องทุกตัวอักษร",
+    "en": "The nurse misread that prescription herself, sir. I wrote every letter of it correctly."
+  },
+  {
+    "id": "9b17923a10a0c778d552",
+    "th": "\"...คำสั่งปากเปล่าที่ผมสั่งก่อนเขียนน่ะเหรอครับ ผมลบมันออกจากบันทึกตั้งแต่คืนนั้นเลย\"",
+    "en": "\"...The verbal order I gave before I wrote it? I erased that from the record that very night.\""
+  },
+  {
+    "id": "233c3d002e8d12a5ed3f",
+    "th": "ท่านดูบุญของผมด้วยครับ — ผมได้รางวัลแพทย์ดีเด่นของโรงพยาบาล",
+    "en": "Count my merit too: I won the hospital's Outstanding Doctor Award."
+  },
+  {
+    "id": "89bb207d34801cf8e6cc",
+    "th": "ท่านถามว่าผลประเมินปีนั้นรวมรายงานอุบัติการณ์เรื่องยาหรือไม่ เขาเงียบ — รายงานฉบับนั้นถูกกันออกไปตั้งแต่ต้น",
+    "en": "You ask whether that year's evaluation included the medication incident report. He goes silent. That report was left out from the start."
+  },
+  {
+    "id": "4b046c92f7b9056cf4b5",
+    "th": "เรื่องใบสั่งยาผมยอมรับครับ ผมเขียนผิดจริง",
+    "en": "The prescription, I admit. I did write it wrong."
+  },
+  {
+    "id": "22317cb94a7f93cef110",
+    "th": "ผมรู้ว่ามีใครรับแทนผมครับ ผมแค่ไม่กล้าพูด",
+    "en": "I know someone took the blame for me. I just didn't dare speak up."
+  },
+  {
+    "id": "f8f019c907d2fb74f67c",
+    "th": "หญิงเฒ่าผู้สืบแค้น",
+    "en": "Grudge-Bearing Old Woman"
+  },
+  {
+    "id": "c3775c49a430705a048f",
+    "th": "หญิงเฒ่าเจ้าของนาในหมู่บ้านต้นน้ำ",
+    "en": "Old paddy owner from upriver"
+  },
+  {
+    "id": "9d7dba297cf257cf52e8",
+    "th": "เลี้ยงหลานกำพร้าสามคนจนเรียนจบ คนในหมู่บ้านนับถือว่าเป็นผู้ใหญ่ที่เข้มแข็งที่สุด แต่ไม่เคยยอมเดินผ่านหมู่บ้านฝั่งตรงข้ามแม้แต่ครั้งเดียว",
+    "en": "Raised three orphaned grandchildren until they finished school. The village respects her as its strongest elder, yet not once has she been willing to walk through the village across the way"
+  },
+  {
+    "id": "88c228f268490b69c9fd",
+    "th": "ปิดทางน้ำเข้านาของหมู่บ้านฝั่งตรงข้ามจนข้าวเสียหายสองฤดู",
+    "en": "Shut off the water to the paddies of the village across the way, ruining two seasons of rice"
+  },
+  {
+    "id": "40f29c560e7e88211d0d",
+    "th": "เรื่องที่ตระกูลเล่าสืบกันมาว่าคนหมู่บ้านนั้นทำร้ายบรรพบุรุษของเธอ ความจริงคือผู้ทำร้ายเป็นยักษ์ประจำทาง ไม่ใช่คนหมู่บ้านนั้น แต่ไม่มีใครกล้าเอ่ยถึงยักษ์ จึงเล่ากันมาว่าเป็นคนข้างบ้าน",
+    "en": "Her family has always said people of that village harmed her ancestor. In truth it was a yaksha that haunted the road, not a villager, but no one dared speak of the yaksha, so the story became that it was the neighbors"
+  },
+  {
+    "id": "aa2906d7aae5037f024e",
+    "th": "รู้เรื่องที่เล่าคลาดเคลื่อนตั้งแต่ปีที่สี่ แต่ไม่ยอมเปิดทางน้ำคืนเพราะอายคนในตระกูล",
+    "en": "Knew from the fourth year that the story was wrong, but would not reopen the water for fear of losing face before her family"
+  },
+  {
+    "id": "304194b98377bf008985",
+    "th": "เลี้ยงหลานกำพร้าสามคนจนเรียนจบด้วยมือตัวเอง",
+    "en": "Raised three orphaned grandchildren through school with her own hands"
+  },
+  {
+    "id": "512b6debb40f2284d348",
+    "th": "\"ดิฉันแค่ทำตามที่ผู้ใหญ่ในตระกูลสอนมาค่ะ ท่านจะให้ดิฉันเป็นคนแรกที่หยุดหรือคะ\"",
+    "en": "\"I only did what the elders of my family taught me, sir. Would you have me be the first to stop?\""
+  },
+  {
+    "id": "b74607cbea7c44c74020",
+    "th": "ท่านคะ ถ้าดิฉันบอกว่าดิฉันรู้มานานแล้วว่าโทษผิดคน แต่ไม่รู้จะเริ่มพูดกับใครก่อน ท่านจะฟังไหมคะ",
+    "en": "Sir, if I told you I have long known the blame fell on the wrong ones, but did not know whom to tell first, would you listen?"
+  },
+  {
+    "id": "00a1a28733784aba9d06",
+    "th": "เธอไม่ได้ขอให้ใครยกโทษ เธอเล่าว่าไม่มีใครในตระกูลเคยถามเลยว่าเรื่องที่เล่าสืบกันมานั้นจริงหรือไม่ เธอจึงถือความจริงนี้ไว้คนเดียวตั้งแต่ปีที่สี่",
+    "en": "She asks no one's forgiveness. She says no one in her family ever asked whether the story handed down was true, so she has carried this truth alone since the fourth year."
+  },
+  {
+    "id": "4f63118d95d48a640f12",
+    "th": "ดิฉันไม่เคยปิดน้ำใครค่ะ น้ำมันแห้งเองตามฤดู",
+    "en": "I never shut off anyone's water. It simply dried up with the season."
+  },
+  {
+    "id": "a0a9892f742b59458442",
+    "th": "\"...ดิฉันนับเวรเฝ้าประตูน้ำด้วยตัวเองค่ะ จะแห้งเองได้ยังไงคะ\"",
+    "en": "\"...I counted off the watches at the sluice gate myself. How could it have dried up on its own?\""
+  },
+  {
+    "id": "283bfcbaa6d05efc138d",
+    "th": "เรื่องปิดทางน้ำดิฉันยอมรับค่ะ ดิฉันทำจริง สองฤดู",
+    "en": "Shutting off the water, I admit. I did it. Two seasons."
+  },
+  {
+    "id": "16f5f86049363bd45e2c",
+    "th": "ปีที่สี่ ดิฉันรู้แล้วค่ะว่าเรื่องที่เล่ากันมาไม่จริง แต่ดิฉันไม่กล้าบอกใคร",
+    "en": "In the fourth year, I learned the story was not true. But I did not dare tell anyone."
+  },
+  {
+    "id": "51508c6188eb194dd0d1",
+    "th": "ดิฉันไม่กล้ามองหน้าผู้เฝ้าประตูตรงนั้นเลยค่ะ ไม่ใช่เพราะกลัวเขา แต่เพราะดิฉันรู้ว่าดิฉันโทษผิดคน",
+    "en": "I cannot bring myself to look the keeper of that gate in the face. Not because I fear him, but because I know I blamed the wrong ones."
+  },
+  {
+    "id": "c63b7f6e03ec3ac93678",
+    "th": "ชายชราในค่ายพักพิง",
+    "en": "Old Man at the Shelter"
+  },
+  {
+    "id": "3be9d7e4c14bc4d9ff48",
+    "th": "ผู้ประสบอุทกภัยที่อยู่ค่ายพักพิงนานสามเดือน",
+    "en": "Flood victim, 3 months sheltered"
+  },
+  {
+    "id": "b4cdde16e550aea7387f",
+    "th": "ตายด้วยโรคชราในศาลาค่ายหลังน้ำลด อายุเจ็ดสิบสอง",
+    "en": "Died of old age in the shelter hall after the water went down, aged seventy-two"
+  },
+  {
+    "id": "031f97353d8110cd5362",
+    "th": "ตะคอกใส่อาสาสมัครหนุ่มคนหนึ่งในวันที่ข้าวสารแจกไม่ทัน",
+    "en": "Snapped at a young volunteer on a day the rice handout fell short"
+  },
+  {
+    "id": "20b316a75153a9e317c6",
+    "th": "แบ่งข้าวส่วนของตนให้เด็กในค่ายตลอดหลายวันที่ข้าวสารขาด",
+    "en": "Shared his own rice with the shelter's children through the many days it ran short"
+  },
+  {
+    "id": "e7860c6730ae2565f9d7",
+    "th": "ช่วยเฝ้าเปลเด็กเล็กให้แม่ที่ไปรับของ",
+    "en": "Watched over the little ones' cradles for mothers who went to collect supplies"
+  },
+  {
+    "id": "b73de917af2adf1e37c4",
+    "th": "ไม่เคยโทษใครเรื่องข้าวสารขาด แม้ไม่รู้ว่ามันขาดเพราะอะไร",
+    "en": "Never blamed anyone for the rice shortage, though he did not know what caused it"
+  },
+  {
+    "id": "76b192a484d019830aec",
+    "th": "\"ข้าไม่รู้หรอกว่าข้าทำอะไรผิด ข้าตะคอกเด็กหนุ่มคนนั้นไปคำหนึ่ง ข้าอยากขอโทษเขาเท่านั้นเอง\"",
+    "en": "\"I don't rightly know what I did wrong. I snapped one sharp word at that young lad. All I want is to tell him I'm sorry.\""
+  },
+  {
+    "id": "8d593ed147fc076487f9",
+    "th": "เรื่องตะคอกอาสาสมัครข้ายอมรับ ข้าหิว หงุดหงิด แล้วพูดแรงไป",
+    "en": "Snapping at that volunteer, I admit. I was hungry and cross, and I spoke too harshly."
+  },
+  {
+    "id": "e283abac51e29405efd6",
+    "th": "ข้าไม่รู้จะแก้ตัวยังไง เพราะข้าไม่รู้ว่าถูกกล่าวหาเรื่องอะไร",
+    "en": "I don't know how to defend myself, for I don't know what I'm accused of."
+  },
+  {
+    "id": "2685760c6e1795525ec8",
+    "th": "ถ้าข้าต้องรับวาระ ข้าขอทราบก่อนได้ไหมว่าเพราะอะไร",
+    "en": "If I have to serve a term, may I know why first?"
+  },
+  {
+    "id": "a869b0f792b84789589c",
+    "th": "ข้าขอโทษที่พูดมาก ข้าแค่อยากให้เด็กหนุ่มคนนั้นรู้ว่าข้าไม่ได้โกรธเขา",
+    "en": "Sorry for going on so long. I only want that young lad to know I wasn't angry with him."
+  },
+  {
+    "id": "33546caacf900168f154",
+    "th": "🔮 กระจกส่องแล้วว่างเปล่า — ไม่มีเรื่องใดซ่อนอยู่เลย เรื่องข้าวสารที่ขาดไปในค่ายครั้งนั้น เขาไม่ได้มีส่วนเลยแม้แต่น้อย",
+    "en": "🔮 The mirror finds nothing — not one hidden deed. He had no part whatsoever in the shelter's missing rice."
+  },
+  {
+    "id": "0e47644ab7fbf128a213",
+    "th": "ดำยืนอยู่ข้างประตูสวรรค์ มองชายชราเดินผ่านไป แล้วถามเสียงเบาว่า \"ท่านครับ ผมขอพูดกับเขาสักคำได้ไหม\"",
+    "en": "Dam stands beside Heaven's Gate, watching the old man pass, then asks softly, \"Sir, may I have just one word with him?\""
+  },
+  {
+    "id": "e08b5346c3fbe85a2c5b",
+    "th": "ดำยืนนิ่งอยู่ข้างโต๊ะ ไม่ได้พูดอะไร แต่มือที่ถือห่อเสบียงสั่นเล็กน้อย",
+    "en": "Dam stands still beside the desk and says nothing, but the hand holding the ration bundle trembles a little."
+  },
+  {
+    "id": "0b5874eca8748bec1f73",
+    "th": "เงาแค้นสืบตระกูล",
+    "en": "Shades of an Inherited Grudge"
+  },
+  {
+    "id": "0a96951e9d385398a075",
+    "th": "ยักษ์ก้าวมายืนตรงหน้าหญิงเฒ่า ไม่ยกคทา ไม่ก้มหน้า",
+    "en": "The yaksha steps in front of the old woman. He neither raises his club nor hangs his head."
+  },
+  {
+    "id": "3fa69cc9b87cb5b5079e",
+    "th": "เงาหลายร่างผุดขึ้นจากพื้นรอบประตู ไม่มีใบหน้า มีแต่ปากที่พึมพำพร้อมกัน",
+    "en": "Shadows rise from the ground all around the gate. They have no faces, only mouths, muttering as one."
+  },
+  {
+    "id": "c927e4b109c83c78fb0b",
+    "th": "เงาแค้น: \"เป็นคนหมู่บ้านนั้น ... เป็นคนหมู่บ้านนั้น ... เล่าไว้อย่างนี้ ต้องแค้นอย่างนี้\"",
+    "en": "Grudge Shade: \"It was those villagers... it was those villagers... So the tale was told, so the grudge must be held.\""
+  },
+  {
+    "id": "dc2475f01fdfca9c0042",
+    "th": "กุมภัณฑ์: \"ไม่ใช่เขา เป็นข้าเอง ท่านไม่ต้องช่วยข้า ท่านช่วยกันไม่ให้พวกมันแตะเธอ ที่เหลือข้ารับเอง\"",
+    "en": "Kumphan: \"It wasn't them. It was me. Don't help me. Just keep them from touching her. I'll take the rest.\""
+  },
+  {
+    "id": "017073d187d3962a069a",
+    "th": "ยักษ์หันหลังให้หญิงเฒ่าและยืนนิ่ง",
+    "en": "The yaksha turns his back to the old woman and stands motionless."
+  },
+  {
+    "id": "27789dfc3ff83d6e2e81",
+    "th": "เงาหลายร่างกรูเข้ามาจากใต้พื้นประตู ไม่ยอมให้เธอเดินผ่านไปโดยยังไม่ได้แค้น",
+    "en": "Shadows swarm up from beneath the gate floor, refusing to let her pass with the grudge still unavenged."
+  },
+  {
+    "id": "7ff82501d8b0e60773a7",
+    "th": "เงาแค้น: \"ผ่านไม่ได้ ... ยังไม่ได้แค้น ... ผ่านไม่ได้\"",
+    "en": "Grudge Shade: \"No passing... not yet avenged... no passing.\""
+  },
+  {
+    "id": "f97ac26215bdef51e133",
+    "th": "กุมภัณฑ์: \"ข้าหันหลังให้เธอ แต่ไม่ได้หันหลังให้พวกมัน ท่านช่วยข้ายืนที\"",
+    "en": "Kumphan: \"My back is to her, not to them. Help me stand my ground.\""
+  },
+  {
+    "id": "793ee99966e1f4cf9007",
+    "th": "เงาแค้นตัวสุดท้ายหยุดตรงหน้ายักษ์ แล้วสลายเป็นควันบาง ๆ เหมือนเรื่องเล่าที่ไม่มีใครเล่าต่อ",
+    "en": "The last Grudge Shade stops before the yaksha, then fades into thin smoke, like a tale no one passes on."
+  },
+  {
+    "id": "7f49f7e0a58c01d86059",
+    "th": "กุมภัณฑ์: \"ข้ารับได้ทุกคมของมัน แต่คมที่ข้าต้องรับจริง ๆ ยังเหลืออยู่ตรงหน้านี้\"",
+    "en": "Kumphan: \"I can take every blade they've got. But the one I truly have to take is still right here in front of me.\""
+  },
+  {
+    "id": "cfb0d5482998ba097abc",
+    "th": "เงาแค้นตัวสุดท้ายหยุดกลางประตู แล้วสลายเป็นควันบาง ๆ เหมือนเรื่องเล่าที่ไม่มีใครเล่าต่อ",
+    "en": "The last Grudge Shade stops in the middle of the gate, then fades into thin smoke, like a tale no one passes on."
+  },
+  {
+    "id": "443816cda44b09e6192d",
+    "th": "กุมภัณฑ์: \"ข้าหันหลังให้ ไม่ใช่เพราะข้าหนี ข้าหันเพื่อให้เธอมีที่เดิน\"",
+    "en": "Kumphan: \"I turn my back, but not to run. I turn so she has room to walk.\""
+  },
+  {
+    "id": "488a1f1f90cde0e270d0",
+    "th": "เงาแค้นถอยลงใต้พื้นประตู หญิงเฒ่าไม่ถูกแตะ",
+    "en": "The Grudge Shades sink back beneath the gate floor. The old woman is untouched."
+  },
+  {
+    "id": "d176bb722203f6289812",
+    "th": "กุมภัณฑ์: \"เรื่องเล่ามันเล่าเก่งกว่าข้า ท่านตั้งหลักก่อน ข้ายังยืนอยู่ตรงนี้\"",
+    "en": "Kumphan: \"That story's better at telling itself than I am. Get your footing. I'm still standing right here.\""
+  },
+  {
+    "id": "2045dd086de97d21a879",
+    "th": "✓ กุมภัณฑ์เรียนท่าไม้ตาย \"พลังของผู้พิทักษ์\"",
+    "en": "✓ Kumphan learned the ultimate \"Guardian's Might\""
+  },
+  {
+    "id": "9e76387a3911c1371f0c",
+    "th": "เงาแค้นเล่าเรื่อง",
+    "en": "Storytelling Grudge Shade"
+  },
+  {
+    "id": "7788d8e9f78e4cfa145c",
+    "th": "เรื่องเล่าที่เล่าผิดคน",
+    "en": "A tale that blames the wrong one"
+  },
+  {
+    "id": "678c9339bde467668317",
+    "th": "เงาแค้น",
+    "en": "Grudge Shade"
+  },
+  {
+    "id": "27130a63af48912c49eb",
+    "th": "พึมพำพร้อมกัน",
+    "en": "Muttering as one"
+  },
+  {
+    "id": "60cfc9c69a89100b0d41",
+    "th": "ยักษ์ทวารบาลเข้าร่วมทีม",
+    "en": "The Gate Yaksha Joins the Team"
+  },
+  {
+    "id": "0f84a8e4d04844a4bf24",
+    "th": "ทีม 4 คน",
+    "en": "Team of 4"
+  },
+  {
+    "id": "29543a8a6e705a0252a8",
+    "th": "ยักษ์ทวารบาลเข้าช่วยทีมแล้ว ปลดล็อกบัญชาการประสานยมทูตพิพากษา",
+    "en": "The gate yaksha has joined the fight. Team Judgment unlocked"
+  },
+  {
+    "id": "5c90ca46337b4ef9a198",
+    "th": "คดีที่ 12 · นางสีดา",
+    "en": "Case 12 · Sita"
+  },
+  {
+    "id": "140553f4c4f69d90fe09",
+    "th": "หนุมานยอมรับ",
+    "en": "Hanuman Yields"
+  },
+  {
+    "id": "f737dc37dabdf5be093a",
+    "th": "ท่านผ่านการทดสอบของหนุมาน พระนางยังปลอดภัย",
+    "en": "You have passed Hanuman's test. Lady Sita is still safe."
+  },
+  {
+    "id": "96fe9027a72452e161bc",
+    "th": "ต่อ",
+    "en": "Continue"
+  },
+  {
+    "id": "a053eb79cb995860179d",
+    "th": "PHANTOM-404: แฟ้มนางสีดาถูกแก้โดยผู้ไม่อยู่ในทะเบียนสาขาใด วิญญาณยังไม่ถึงกำหนดแต่ถูกเรียกลงมา นิราจะตรวจแฟ้มเก่าย้อนหลังต่อ",
+    "en": "PHANTOM-404: Sita's file was altered by someone who appears in no branch registry. A soul not yet due was called down. Nira will keep checking the older files."
+  },
+  {
+    "id": "e2773c9fb05b0916708d",
+    "th": "ศึกปกป้องพระนาง · ท่านหนุมาน",
+    "en": "Defending Sita · Hanuman"
+  },
+  {
+    "id": "ed98cd24fc56fb345e92",
+    "th": "นางสีดา",
+    "en": "Sita"
+  },
+  {
+    "id": "8a0f6791d83696fc4dff",
+    "th": "ชายาแห่งพระราม ผู้ถูกเรียกลงมาตามบัญชี",
+    "en": "Rama's consort, summoned by the ledger"
+  },
+  {
+    "id": "d3a84b1d3a0c71433c18",
+    "th": "แฟ้มสั่งให้รับโทษ 9 วาระ ไม่ระบุความผิด",
+    "en": "The file orders 9 terms of punishment. No offense is stated."
+  },
+  {
+    "id": "1a779c0b9f7996354266",
+    "th": "(นิราอ่านแล้ว.. รู้สึกว่าบัญชีมีความไม่ปกติ)",
+    "en": "(Reading it... Nira senses that something is off about the ledger)"
+  },
+  {
+    "id": "b38f4c8de11ba4df218f",
+    "th": "\"หม่อมฉันไม่ทราบว่า แฟ้มเขียนความผิดว่าอะไรไว้เจ้าค่ะ ทราบเพียงแค่ถูกเรียกมา\"",
+    "en": "\"I do not know what offense the file records, my lord. I know only that I was summoned.\""
+  },
+  {
+    "id": "f04cf6b3fab687413886",
+    "th": "หม่อมฉันมาตามที่บัญชีเรียกเจ้าค่ะ ท่านจะตัดสินอย่างไร หม่อมฉันขอฟัง",
+    "en": "I have come as the ledger summoned me, my lord. Whatever you decide, I will hear it."
+  },
+  {
+    "id": "0aa2341e0dfa4160769e",
+    "th": "หม่อมฉันไม่เคยทำสิ่งใด ที่ต้องรับโทษ 9 วาระเจ้าค่ะ",
+    "en": "I have never done anything that calls for 9 terms of punishment, my lord."
+  },
+  {
+    "id": "cec2668625c097c872c9",
+    "th": "นิราเทียบกับแฟ้มต้นฉบับ หมึกในช่องผู้กระทำเข้มกว่าบรรทัดอื่นของหน้าเดียวกัน",
+    "en": "Nira compares it with the source file. The ink in the Perpetrator field is darker than the other lines on the same page."
+  },
+  {
+    "id": "8d6317767b28f35b1a5a",
+    "th": "หม่อมฉันไม่ขอให้ท่านเมตตา เพราะหม่อมฉันเป็นใครเจ้าค่ะ ขอเพียงให้ตัดสินจากความจริง",
+    "en": "I do not ask for your mercy because of who I am, my lord. I ask only that you judge by the truth."
+  },
+  {
+    "id": "48eb30ecd6ef163d171f",
+    "th": "ถ้าท่านจะถามสิ่งใดอีก หม่อมฉันยินดีตอบเจ้าค่ะ",
+    "en": "If there is anything more you would ask, I will gladly answer, my lord."
+  },
+  {
+    "id": "c721fa02ccf1718af514",
+    "th": "ส่องกระจกแล้ว ไม่พบเรื่องใดซ่อนอยู่ในใจพระนางเลย",
+    "en": "The mirror finds nothing at all hidden in her heart."
+  },
+  {
+    "id": "b3f52ee93fdfed563403",
+    "th": "ยมบาทน้อยมองพระนางเดินกลับขึ้นไปพร้อมหนุมาน แล้วนิราก็ปิดแฟ้มเล่มนั้นลงช้า ๆ ด้วยสองมือ",
+    "en": "Little Yama watches her go back up with Hanuman. Then, with both hands, Nira slowly closes that file."
+  },
+  {
+    "id": "7c54fe7895469cdfe14b",
+    "th": "ยมบาทน้อย: \"ผมออกหมายตามระดับที่เลือกครับ\"",
+    "en": "Yama: \"I'm issuing the warrant at the level I've chosen.\""
+  },
+  {
+    "id": "cc5b8acc09e45f3e274d",
+    "th": "นางสีดา: \"หม่อมฉันรับฟังเจ้าค่ะ\"",
+    "en": "Sita: \"I am listening, my lord.\""
+  },
+  {
+    "id": "22867cfa53fe7bd8b3bb",
+    "th": "บรรยาย: ตราหมายกดลงบนกระดาษ ผู้คุมยังไม่ทันก้าวเข้ามา แสงสีทองแหวกเมฆดำเหนือแท่นตัดสินลงมา",
+    "en": "Narration: The seal presses down on the warrant. Before the guard can step forward, golden light breaks through the dark clouds above the dais."
+  },
+  {
+    "id": "532316442c109b1f99cc",
+    "th": "ยมบาทน้อย: \"ผมไม่ลงโทษครับ เชิญพระนางรอที่ประตูสวรรค์\"",
+    "en": "Yama: \"I will not sentence you. Please wait at Heaven's Gate, my lady.\""
+  },
+  {
+    "id": "429a15bdf6056592d7c6",
+    "th": "นางสีดา: \"ขอบพระคุณเจ้าค่ะ\"",
+    "en": "Sita: \"Thank you, my lord.\""
+  },
+  {
+    "id": "cda17656feba671dcb8b",
+    "th": "บรรยาย: ประตูสวรรค์ยังไม่ทันเปิด แสงสีทองแหวกเมฆดำเหนือแท่นตัดสินลงมา",
+    "en": "Narration: Before Heaven's Gate can open, golden light breaks through the dark clouds above the dais."
+  },
+  {
+    "id": "194c20e9192bf0b281d7",
+    "th": "ยมบาทน้อย: \"ผมขอพักคดีนี้ไว้ก่อนครับ เพื่อตรวจสอบแฟ้ม\"",
+    "en": "Yama: \"I'm putting this case on hold for now, so the file can be checked.\""
+  },
+  {
+    "id": "7413847722b2d43b6f9a",
+    "th": "นิรา: \"รับทราบค่ะ ดิฉันจะเปิดแฟ้มต้นฉบับทันที\"",
+    "en": "Nira: \"Understood, sir. I will open the source file at once.\""
+  },
+  {
+    "id": "32e14a2c4ffeeef0a717",
+    "th": "นางสีดา: \"ขอบพระคุณเจ้าค่ะ หม่อมฉันจะรอ\"",
+    "en": "Sita: \"Thank you, my lord. I will wait.\""
+  },
+  {
+    "id": "6316f4ca7d699a7642eb",
+    "th": "บรรยาย: นิราเริ่มพลิกหน้าแฟ้ม แล้วแสงสีทองก็แหวกเมฆดำเหนือแท่นตัดสินลงมา",
+    "en": "Narration: Nira begins turning the pages of the file, and golden light breaks through the dark clouds above the dais."
+  },
+  {
+    "id": "dee6066550a2360c2e0c",
+    "th": "คดีพยาบาลห้องฉุกเฉิน",
+    "en": "The ER Nurse Case"
+  },
+  {
+    "id": "a251eb3ca430c62def14",
+    "th": "ลายมือในแฟ้มต้นทางที่สลับเลขเป็นของเพื่อนร่วมโต๊ะเดิมของนิรา",
+    "en": "The handwriting behind the swapped numbers in the source file belongs to Nira's old deskmate"
+  },
+  {
+    "id": "33acae10e022a6783038",
+    "th": "รับทราบ",
+    "en": "Understood"
+  },
+  {
+    "id": "8330a1082f901f98acf4",
+    "th": "บรรยาย: พื้นแท่นตัดสินสั่นสะเทือน แสงสีทองแหวกเมฆดำลงมาก่อนหมายจะถึงมือผู้คุม วานรร่างขาวสง่าลงยืนขวางหน้านางสีดา มือหนึ่งถือจดหมายประทับตราพระราม",
+    "en": "Narration: The dais trembles. Golden light breaks through the dark clouds before the warrant reaches the guard. A white monkey warrior lands in front of Sita, holding a letter bearing Rama's seal."
+  },
+  {
+    "id": "8b4e36fa5b3dc182beb3",
+    "th": "ยมบาทน้อย: \"ท่านหนุมาน หมายนั้นผมยังไม่ได้บังคับใช้ครับ ขอผมตรวจแฟ้มก่อนได้ไหมครับ\"",
+    "en": "Yama: \"Hanuman, I haven't enforced the warrant yet. May I check the file first?\""
+  },
+  {
+    "id": "a3f7a6ad6541d6fcddf2",
+    "th": "บรรยาย: พื้นแท่นตัดสินสั่นสะเทือน แสงสีทองแหวกเมฆดำลงมาก่อนประตูสวรรค์จะเปิด วานรร่างขาวสง่าลงยืนขวางหน้านางสีดา มือหนึ่งถือจดหมายประทับตราพระราม",
+    "en": "Narration: The dais trembles. Golden light breaks through the dark clouds before the gates of Heaven open. A white monkey warrior lands in front of Sita, holding a letter bearing Rama's seal."
+  },
+  {
+    "id": "55dc1fede0c79e2f9684",
+    "th": "ยมบาทน้อย: \"ท่านหนุมาน ผมเพิ่งตัดสินให้พระนางไม่ต้องรับโทษครับ ท่านไม่ต้องห่วง\"",
+    "en": "Yama: \"Hanuman, I've just ruled that she need not be punished. Please don't worry.\""
+  },
+  {
+    "id": "67179572258e6d6eb65c",
+    "th": "บรรยาย: พื้นแท่นตัดสินสั่นสะเทือน แสงสีทองแหวกเมฆดำลงมาขณะนิราพลิกแฟ้ม วานรร่างขาวสง่าลงยืนขวางหน้านางสีดา มือหนึ่งถือจดหมายประทับตราพระราม",
+    "en": "Narration: The dais trembles. Golden light breaks through the dark clouds as Nira turns a page in the file. A white monkey warrior lands in front of Sita, holding a letter bearing Rama's seal."
+  },
+  {
+    "id": "aa8e1528dba980e72f76",
+    "th": "ยมบาทน้อย: \"ท่านหนุมาน ผมกำลังตรวจแฟ้มของพระนางอยู่พอดีครับ ขอเวลาอีกหน่อย\"",
+    "en": "Yama: \"Hanuman, I'm reviewing her file right now. Please give me a little more time.\""
+  },
+  {
+    "id": "b468ce93c72054dc8628",
+    "th": "นางสีดา: \"หม่อมฉันไม่ถือโทษท่านเจ้าค่ะ ท่านทำตามบัญชีที่ท่านได้รับ\"",
+    "en": "Sita: \"I hold nothing against you, my lord. You acted on the ledger you were given.\""
+  },
+  {
+    "id": "4ce7c0a72e99eb7c9614",
+    "th": "ยมบาทน้อย: \"ผมต่างหากที่ต้องขออภัยพระนางครับ ที่เกือบออกหมายโดยไม่ตรวจก่อน\"",
+    "en": "Yama: \"I'm the one who should apologize, my lady. I nearly issued a warrant without checking first.\""
+  },
+  {
+    "id": "746f632f184cf2f01747",
+    "th": "นางสีดา: \"ขอบพระคุณที่ท่านไม่ตัดสินจากบัญชีเพียงอย่างเดียวเจ้าค่ะ\"",
+    "en": "Sita: \"Thank you, my lord, for not judging by the ledger alone.\""
+  },
+  {
+    "id": "42b4a566eb4deb7f2ae5",
+    "th": "ยมบาทน้อย: \"ผมต่างหากที่ต้องขอบคุณครับ ที่พระนางใจเย็นพอให้ผมตรวจ\"",
+    "en": "Yama: \"I'm the one who should thank you, my lady, for being patient enough to let me check.\""
+  },
+  {
+    "id": "7c94eddee28cedd20480",
+    "th": "นางสีดา: \"ขอบพระคุณที่ท่านฟังหม่อมฉันก่อนอ่านบัญชีเจ้าค่ะ\"",
+    "en": "Sita: \"Thank you, my lord, for hearing me before you read the ledger.\""
+  },
+  {
+    "id": "5cd69b6a0ce38332204c",
+    "th": "ส่งพระนางกลับ",
+    "en": "Sending Her Home"
+  },
+  {
+    "id": "f09bcaefb412cf5f6039",
+    "th": "บรรยาย: นิราประทับตรายกเลิกข้อหา แล้วเขียนกำกับท้ายแฟ้มว่า \"ผู้ถูกเรียกก่อนกำหนด คืนอายุขัยเต็ม\" ประตูสวรรค์เปิดออกช้า ๆ\n",
+    "en": "Narration: Nira stamps the charge dismissed, then notes at the foot of the file: \"Summoned before her time. Full lifespan restored.\" Heaven's Gate slowly opens.\n"
+  },
+  {
+    "id": "28ad46e69869f3f21757",
+    "th": "ขอบคุณที่ไม่ตัดสินจากบัญชี",
+    "en": "Not by the Ledger Alone"
+  },
+  {
+    "id": "b8dc72be0c8746caacfc",
+    "th": "หนุมาน: \"ข้าค้อมศีรษะให้ศาลแห่งนี้ ข้าขอพระนางกลับไปหาพระรามเจ้า เจ้านายของข้าคงรออยู่\"\n",
+    "en": "Hanuman: \"I bow my head to this court. Let me take my lady back to Lord Rama. My master must be waiting.\"\n"
+  },
+  {
+    "id": "56637f3d37a860f03f63",
+    "th": "บรรยาย: หนุมานประคองพระนางขึ้นไปตามแสงทอง ประตูสวรรค์ปิดลงเบา ๆ นิรายังยืนมองแฟ้มเล่มนั้นอยู่อีกครู่",
+    "en": "Narration: Hanuman gently escorts her up along the golden light. Heaven's Gate closes softly. Nira stands looking at that file a while longer."
+  },
+  {
+    "id": "19c0fa6c4c46eedcec26",
+    "th": "ชื่อของผู้เฝ้าด่าน",
+    "en": "The Gatekeeper's Name"
+  },
+  {
+    "id": "f44561f9cd6c4b5ff461",
+    "th": "ข้าชื่อกุมภัณฑ์",
+    "en": "My Name Is Kumphan"
+  },
+  {
+    "id": "9092a85151d854c43dfd",
+    "th": "บรรยาย: ยักษ์ร่างเขียวคล้ำผู้เพิ่งก้าวออกมาช่วยสู้ ยกมือเกาท้ายทอย มืออีกข้างยังกำกระบองไว้แน่น\n",
+    "en": "Narration: The dark green yaksha who just stepped out to join the fight scratches the back of his neck, his other hand still gripping his club tight.\n"
+  },
+  {
+    "id": "9f797611bed320babae8",
+    "th": "ยักษ์เขียว: \"เอ่อ ... ท่านยังไม่ทันถามชื่อข้าเลยนะ ข้าชื่อกุมภัณฑ์ (กระแอม) เพิ่งตามมาถึงด่านนี้ แต่ข้ายินดีช่วยท่านเต็มที่\"\n",
+    "en": "Green Yaksha: \"Uh... you haven't even asked my name yet. I'm Kumphan. (ahem) I only just caught up to this gate, but I'm glad to help all I can.\"\n"
+  },
+  {
+    "id": "b2d6beae5e1c95071677",
+    "th": "นิรา: \"บันทึกชื่อแล้วค่ะ กุมภัณฑ์ ผู้เฝ้าด่านสุวรรณภูมิ\"\n",
+    "en": "Nira: \"Name recorded. Kumphan, keeper of the Suvarnabhumi gate.\"\n"
+  },
+  {
+    "id": "4f0f48734af8c5d0acc1",
+    "th": "กุมภัณฑ์: \"ฮะ ฮะ ฟังแล้วเหมือนข้ามียศเลย\"",
+    "en": "Kumphan: \"Heh, heh. Sounds like I've got a rank.\""
+  },
+  {
+    "id": "b1448a1a1ba0c44e89f2",
+    "th": "หนุมานหยุดมือ",
+    "en": "Hanuman Stays His Hand"
+  },
+  {
+    "id": "d0f523a527170b3b44f6",
+    "th": "หนุมานหยุดกำปั้นไว้กลางอากาศ",
+    "en": "Hanuman's Fist Stops in Midair"
+  },
+  {
+    "id": "77be41302689c2f2d725",
+    "th": "บรรยาย: ยมบาทน้อยทรุดลงบนแท่นตัดสิน เสียงนางสีดาเอ่ยห้าม หนุมานชะงักแล้วหันไปตามเสียง\n",
+    "en": "Narration: Little Yama collapses on the dais. Sita's voice calls out to stop. Hanuman freezes, then turns toward the sound.\n"
+  },
+  {
+    "id": "26ce840f168308efc39a",
+    "th": "หนุมาน: \"พระนาง...\"",
+    "en": "Hanuman: \"My lady...\""
+  },
+  {
+    "id": "6fcf267f290f0f6094ad",
+    "th": "รอยหมึกจากข้างนอก",
+    "en": "Ink from Outside"
+  },
+  {
+    "id": "8a302b02edb1112892f2",
+    "th": "แฟ้มเล่มนี้ไม่ถูกต้อง",
+    "en": "This File Is Wrong"
+  },
+  {
+    "id": "09343a2a7ecf8b7e2944",
+    "th": "บรรยาย: ศึกสงบ ฝุ่นบนแท่นตัดสินยังไม่ทันตก นิราก้าวออกมากางแฟ้มต้นฉบับบนแท่น แล้วไล่นิ้วตามเลขกำกับทีละบรรทัด\n",
+    "en": "Narration: The battle is over, the dust on the dais not yet settled. Nira steps out, spreads the source file open on the dais and runs her finger down the reference numbers line by line.\n"
+  },
+  {
+    "id": "0a37606fb305eba8d42c",
+    "th": "นิรา: \"ท่านคะ ขออภัยที่ขัดจังหวะ แฟ้มเล่มนี้ไม่ถูกต้องค่ะ ช่องอายุขัยของพระนางระบุว่ายังไม่ถึงกำหนด ตามระเบียบ วิญญาณที่ยังไม่ถึงกำหนดไม่ต้องลงมาถึงสถานพิพากษาเลยค่ะ\"",
+    "en": "Nira: \"Sir, forgive the interruption. This file is wrong. Her lifespan field says she is not yet due. By regulation, a soul not yet due should never come down to the Court of Judgment at all.\""
+  },
+  {
+    "id": "1088a4b15539a8a00a05",
+    "th": "ถูกแก้จากข้างนอก",
+    "en": "Altered from Outside"
+  },
+  {
+    "id": "b8b6472001062cb87b43",
+    "th": "นิรา: \"ช่อง ผู้กระทำ กับ ผู้ถูกกระทำ ถูกสลับกันด้วยหมึกที่ใหม่กว่าส่วนอื่นของแฟ้ม ไม่มีเลขรับรองจากฝ่ายคัดกรรมสักบรรทัด ดิฉันไล่รอยแก้ย้อนกลับไปทุกโต๊ะในสำนักแล้วค่ะ ไม่มีโต๊ะไหนเป็นผู้แก้ คนที่แก้ไม่ได้อยู่ในนี้ค่ะ เขาแก้จากข้างนอก\"\n",
+    "en": "Nira: \"The Perpetrator and Victim fields have been swapped, in ink newer than the rest of the file. Not one line carries a certification number from Karma Screening. I traced the change back through every desk in the office. No desk made it. Whoever did isn't in here. They altered it from outside.\"\n"
+  },
+  {
+    "id": "639f944d4865c7e19364",
+    "th": "ยมบาทน้อย: \"ใครจะแก้บัญชีของยมโลกจากข้างนอกได้ครับ\"",
+    "en": "Yama: \"Who could alter an Underworld ledger from outside?\""
+  },
+  {
+    "id": "e538f3f61d6de1b26400",
+    "th": "นิรา: \"ท้ายบรรทัดที่แก้ มีรหัสผู้แก้ติดอยู่ค่ะ [PHANTOM-404] ดิฉันค้นทะเบียนทุกสาขาแล้ว ไม่มีรหัสนี้ ในรหัสของสำนักคัดกรรม เลขท้ายสี่ศูนย์สี่ หมายถึง ไม่พบต้นทาง ค่ะ\"\n",
+    "en": "Nira: \"There's an editor code at the end of the altered line: [PHANTOM-404]. I searched every branch registry. No such code exists. In Karma Screening codes, a 404 ending means Source Not Found.\"\n"
+  },
+  {
+    "id": "cbc0d5f9cd65feb62698",
+    "th": "นิรา: \"คนที่เลือกแก้ชื่อพระนาง ไม่ได้เลือกเพราะบังเอิญนะคะ เขาเลือกชื่อที่รู้อยู่แล้วว่าต้องมีคนตามลงมาทวงถามแน่ ๆ ดิฉันขอเก็บแฟ้มเล่มนี้เป็นหลักฐาน และขอตรวจแฟ้มเก่าย้อนหลังต่อ เล่มนี้อาจไม่ใช่เล่มแรกค่ะ\"",
+    "en": "Nira: \"Whoever chose to alter her name didn't pick it by chance. They picked a name they knew someone would surely come down to demand answers for. I'd like to keep this file as evidence and go back through the older ones. This may not be the first.\""
+  },
+  {
+    "id": "9eec271f5fd28891a426",
+    "th": "\nหนุมาน: \"ผู้ใดเอาชื่อพระนางมาเป็นเหยื่อ ข้าจะตามไปคุยด้วยเอง ถ้าท่านต้องการกำลัง ส่งข่าวมาได้\"",
+    "en": "\nHanuman: \"Whoever used my lady's name as bait, I will have words with them myself. If you need strength, send word.\""
+  },
+  {
+    "id": "d66078c656cff937c3bd",
+    "th": "กุมภัณฑ์เข้าช่วย",
+    "en": "Kumphan Joins the Fight"
+  },
+  {
+    "id": "08e8d5069d2109b14ffe",
+    "th": "ข้าชื่อ \"กุมภัณฑ์\" เดี๋ยวข้าช่วยจัดการเจ้าพวกนี้เอง",
+    "en": "Name's \"Kumphan.\" Let me help you deal with this lot."
+  },
+  {
+    "id": "0764e849f82d9bae5d3c",
+    "th": "พาบอสชายแดนไปที่แท่นตัดสิน",
+    "en": "The frontier boss is taken to the judgment dais"
+  },
+  {
+    "id": "71a75aa7e3fbe266ed61",
+    "th": "พาบอสชายแดนไปลงโทษเรียบร้อย",
+    "en": "The frontier boss has been taken away and punished"
+  },
+  {
+    "id": "27856af80a5d2e0c00c1",
+    "th": "ปล่อยบอสชายแดนกลับไปที่ชายแดน · เขาไปยืนอยู่ในถ้ำ",
+    "en": "The frontier boss is released back to the frontier · He goes to stand in the cave"
+  },
+  {
+    "id": "a868bf4f162075fad6ff",
+    "th": "หญิงในเรื่องเล่าเก่า ผู้ถูกกล่าวหาว่ามีใจให้ชายสองคน",
+    "en": "A woman from an old tale, accused of loving two men"
+  },
+  {
+    "id": "7a8e6a46204888999a5f",
+    "th": "ภายหลังเมื่อมีโอกาสเลือกจริง นางก็ไม่เลือกใคร เพราะเสียดายความสุขสบายในเรือนหลังนั้นอยู่ส่วนหนึ่งด้วย",
+    "en": "Later, when truly given the chance to choose, chose neither man, partly because she was loath to give up the comforts of that house"
+  },
+  {
+    "id": "34ab4f1ecb270c99960d",
+    "th": "ท่านถามว่าซื่อสัตย์ต่อใครในวันไหน นางนิ่งไป — นางเก็บสิ่งของจากทั้งสองฝ่ายไว้ในหีบใบเดียวกัน ไม่เคยคืนให้ใคร และไม่เคยบอกใครว่ายังเก็บอยู่",
+    "en": "You ask which of them she was faithful to, and on which day. She goes quiet. She keeps things from both men in a single chest, never gave any of them back, and never told anyone she still has them."
+  },
+  {
+    "id": "f752eeed652d1bfb415b",
+    "th": "ส่องกระจกแล้ว ไม่พบความอาฆาตในใจนางเลย พบเพียงความรู้สึกผิดที่ไม่เคยพูด และความรักต่อลูกที่ยังไม่จาง",
+    "en": "The mirror finds no malice in her heart, only a guilt she never voiced and a love for her son that has not faded"
+  },
+  {
+    "id": "3d51c19c7fb14f113b4a",
+    "th": "นางวันทองก้มศีรษะรับหมายด้วยสองมือ แล้วเดินตามผู้คุมไปโดยไม่หันกลับ",
+    "en": "Wanthong bows her head, accepts the warrant with both hands and follows the guard away without looking back."
+  },
+  {
+    "id": "dd9f98614c1795c00f3f",
+    "th": "ยมบาทน้อยยังมองหมายบนโต๊ะ ปลายปากกาค้างเหนือกระดาษโดยไม่ลง",
+    "en": "Little Yama's eyes stay on the warrant on the desk, the tip of his pen hovering above the paper, never coming down."
+  },
+  {
+    "id": "5c3158d12d2965892796",
+    "th": "บรรยาย: ตราหมายกดลงบนกระดาษ ผู้คุมยังไม่ทันก้าวเข้ามา เสียงฝีเท้าหนัก ๆ ก็ก้องขึ้นมาจากบันไดหน้าแท่นตัดสิน",
+    "en": "Narration: The seal presses down on the warrant. Before the guard can step forward, heavy footsteps echo up the stairs to the dais."
+  },
+  {
+    "id": "616148b52cba7688a216",
+    "th": "ยมบาทน้อย: \"ท่านขุนแผน ผมออกหมายตามระดับที่บัญชีและคำให้การรองรับครับ ผมไม่ได้ตัดสินเพราะเหตุผลส่วนตัว\"",
+    "en": "Yama: \"Lord Khun Phaen, I issued the sentence warranted by the ledger and the testimony. Personal feelings had no part in my judgment.\""
+  },
+  {
+    "id": "8a38a1adb24857f24aed",
+    "th": "บรรยาย: ยมบาทน้อยเพิ่งวางปากกา เสียงฝีเท้าหนัก ๆ ก็ก้องขึ้นมาจากบันไดหน้าแท่นตัดสิน",
+    "en": "Narration: Yama has just set down his pen when heavy footsteps echo up the stairs to the dais."
+  },
+  {
+    "id": "7d61e09088909f587b7d",
+    "th": "ยมบาทน้อย: \"ท่านขุนแผน ผมไม่ได้ลงโทษนางครับ ท่านไม่ต้องห่วง\"",
+    "en": "Yama: \"Lord Khun Phaen, I did not punish her. You need not worry.\""
+  },
+  {
+    "id": "f137a86f9c65e62243e6",
+    "th": "บรรยาย: ผู้คุมเดินเข้ามาเงียบ ๆ นางวันทองก้มศีรษะให้ขุนแผนอีกครั้งแล้วเดินตามผู้คุมไปยังสถานีที่ยมบาทน้อยกำหนดไว้ ขุนแผนมองตามจนลับตา",
+    "en": "Narration: The guard approaches quietly. Wanthong bows to Khun Phaen once more and follows the guard to the station Yama assigned. Khun Phaen watches until she is out of sight."
+  },
+  {
+    "id": "d22bef93a651d5acb97f",
+    "th": "นางวันทอง: \"หม่อมฉันขอเรียนท่านยมบาทน้อยเจ้าค่ะ ท่านปล่อยหม่อมฉันด้วยความเมตตา แต่หม่อมฉันมีบาป ขอให้ท่านบันทึกโทษเบาที่สุดไว้ในแฟ้มเถิด\"\n",
+    "en": "Wanthong: \"My lord, you were kind enough to set me free. But I have sinned. Please record the lightest sentence in my file.\""
+  },
+  {
+    "id": "98e2fa0b8989b1b55a3a",
+    "th": "ยมบาทน้อย: \"ผมบันทึกตามที่นางขอครับ\"\n",
+    "en": "Yama: \"I will record it as you ask.\"\n"
+  },
+  {
+    "id": "c2adbff4ff28978fa55b",
+    "th": "บรรยาย: นางวันทองก้มศีรษะให้ขุนแผน แล้วเดินไปรอที่ประตูสวรรค์ ขุนแผนมองตามจนลับตา",
+    "en": "Narration: Wanthong bows to Khun Phaen and goes to wait at Heaven's Gate. He watches until she is out of sight."
+  },
+  {
+    "id": "8a461d57c6a83cc273ba",
+    "th": "ขุนแผนรอท่านอยู่",
+    "en": "Khun Phaen Waits"
+  },
+  {
+    "id": "6181c80bfa8d0e17cc03",
+    "th": "ขุนแผน: \"ลุกเถอะ ข้าไม่ฟันผู้ที่ล้ม ตั้งหลักแล้วมาใหม่\"",
+    "en": "Khun Phaen: \"On your feet. I don't cut down a fallen man. Steady yourself and come again.\""
+  },
+  {
+    "id": "41767c77c4f79f9f193c",
+    "th": "พี่รอที่ท่าเรือ",
+    "en": "I'll Wait at the Harbor"
+  },
+  {
+    "id": "085716c22b26063e42ae",
+    "th": "พี่รอน้องที่ท่าเรือ",
+    "en": "I'll Be Waiting at the Harbor"
+  },
+  {
+    "id": "7d6908228f929ef657fe",
+    "th": "บรรยาย: ยมทัต เก็บดาบและยืนมองน้องชายด้วยความภูมิใจ\n",
+    "en": "Narration: Yomathat sheathes his sword and gazes at his younger brother with pride.\n"
+  },
+  {
+    "id": "6aabd6df64966a116657",
+    "th": "ยมทัต: \"เก่งขึ้นมากเลยนะ แบบนี้เจ้าน่าจะดูแลโซนนี้ได้สบาย\"\n",
+    "en": "Yomathat: \"You've come a long way. At this rate, you can look after this zone just fine.\"\n"
+  },
+  {
+    "id": "dce30f781b381f4b8eec",
+    "th": "ยมทัต: \"แต่ยังมีดินแดนอื่นที่โหดร้ายกว่านี้ เมื่อเจ้าพร้อมจะเดินทางแล้ว มาหาพี่ที่ท่าเรือนะ\"",
+    "en": "Yomathat: \"But there are other lands, crueler than this one. When you're ready to travel, come find me at the harbor.\""
+  },
+  {
+    "id": "22e4a50b6816f18c3741",
+    "th": "ไปด้วยกัน",
+    "en": "Together"
+  },
+  {
+    "id": "2c5f262d3b1cf32c2e19",
+    "th": "ไปด้วยกันครับ พี่",
+    "en": "Let's Go Together, Brother"
+  },
+  {
+    "id": "bf01b8b0c2e543de14da",
+    "th": "ยามา: \"ไปด้วยกันครับ พี่\"\n",
+    "en": "Yama: \"Let's go together, brother.\"\n"
+  },
+  {
+    "id": "f99b92b82854a6fa37bb",
+    "th": "ยมทัต: \"ดี แต่พี่ขอไว้ข้อเดียว ข้างนอกมีอันตรายมากมาย ถ้าพี่ห้ามอะไร ขอให้น้องฟังซักนิด\"\n",
+    "en": "Yomathat: \"Good. But I ask one thing. There are many dangers out there. If I tell you not to do something, listen to me, just a little.\"\n"
+  },
+  {
+    "id": "433b9e170e8360e52976",
+    "th": "นิรา: \"รับทราบค่ะ\"",
+    "en": "Nira: \"Understood.\""
+  }
+]

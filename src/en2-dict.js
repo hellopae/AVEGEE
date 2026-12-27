@@ -1123,5 +1123,1561 @@ export default new Map([
   [
     "เมื่อผู้ต้องหาจ่ายเงินได้ไม่ครบตามที่เรียก สั่งขังไว้ในห้องสอบสวนที่ปิดทึบไม่ให้น้ำไม่ให้อาหารหลายวันจนร่างกายทรุดและเสียชีวิตคาที่ทำการ",
     "When a suspect couldn't pay the full sum, had him locked in a sealed interrogation room for days without food or water until he wasted away and died at the station"
+  ],
+  [
+    "สั่งลูกน้องช่วยกันปิดบังสาเหตุการตาย ทำเอกสารเท็จว่าเสียชีวิตจากอาการป่วยเดิม",
+    "Ordered his men to cover up the cause of death, with false papers saying the suspect died of a prior illness"
+  ],
+  [
+    "บริจาคเงินเดือนส่วนหนึ่งให้กองทุนเด็กกำพร้าตำรวจทุกเดือน",
+    "Donates part of his salary to a fund for police orphans every month"
+  ],
+  [
+    "เคยได้รับยกย่องเป็นตำรวจดีเด่นระดับจังหวัด",
+    "Once named the province's Outstanding Police Officer"
+  ],
+  [
+    "รางวัลมาจากยอดจับกุมที่ปั้นตัวเลขขึ้นเอง — บุญไม่นับให้",
+    "The award came from arrest figures he made up himself — no merit counted"
+  ],
+  [
+    "\"ผมทำงานเพื่อประชาชนมาตลอดครับท่าน ผมมีรางวัลตำรวจดีเด่นยืนยันได้เลย\"",
+    "\"I've always worked for the people, sir. My Outstanding Police Officer award proves it.\""
+  ],
+  [
+    "ผมไม่เคยทำร้ายผู้ต้องหาคนไหนเลยครับ เขาป่วยตายเองในห้องสอบสวน",
+    "I have never hurt a single suspect. He got sick and died on his own in the interrogation room."
+  ],
+  [
+    "\"...ห้องที่ขังไว้น่ะเหรอครับ...ก็แค่จะให้เขาอึดอัดจนยอมพูดเฉย ๆ ผมไม่คิดว่าจะปล่อยไว้นานขนาดนั้นจนถึงตายจริง\"",
+    "\"...The room he was locked in?... I only wanted him uncomfortable enough to talk. I didn't think I'd leave him so long that he'd actually die.\""
+  ],
+  [
+    "ท่านดูบุญของผมด้วยครับ — ผมเคยได้รับยกย่องเป็นตำรวจดีเด่นระดับจังหวัด",
+    "Count my merit too: I was once named the province's Outstanding Police Officer."
+  ],
+  [
+    "ท่านถามว่ายอดจับกุมปีนั้นมาจากคดีจริงกี่คดี เขานับได้ไม่ถึงครึ่งของตัวเลขที่เคยแถลงข่าว",
+    "You ask how many of that year's arrests were real cases. The ones he can count don't come to even half the figure he gave the press."
+  ],
+  [
+    "เรื่องเรียกรับเงินผมยอมรับครับ ผมทำมาหลายคดีแล้ว",
+    "The payoffs, I admit. I've taken them in many cases."
+  ],
+  [
+    "ผมรับวาระของผมครับ ผมรู้ว่าผมข้ามเส้นไปไกลแค่ไหน",
+    "I'll serve my term. I know how far over the line I went."
+  ],
+  [
+    "นักธุรกิจใหญ่ผู้ใจบุญ",
+    "Big-Hearted Business Tycoon"
+  ],
+  [
+    "เจ้าของที่ดินและกิจการโรงแรมรายใหญ่",
+    "Land and Hotel Magnate"
+  ],
+  [
+    "บริจาคเงินการกุศลมหาศาลทุกปี มีบารมีในวงสังคมชั้นสูง ใครพูดถึงก็นึกถึงแต่ภาพนักธุรกิจใจบุญ",
+    "Gives enormous sums to charity every year and carries weight in high society. Mention him and people picture only a big-hearted businessman"
+  ],
+  [
+    "เข้าไปล่าสัตว์คุ้มครองหายากในเขตป่าสงวนพร้อมพวก",
+    "Went hunting rare protected animals in a forest reserve with his companions"
+  ],
+  [
+    "ใช้อาวุธปืนยิงสัตว์คุ้มครองใกล้สูญพันธุ์จนตาย แล้วสั่งให้คนสนิทช่วยกันปิดข่าวและทำลายหลักฐานในป่า",
+    "Shot dead an endangered protected animal, then had his close aides hush it up and destroy the evidence in the forest"
+  ],
+  [
+    "พยายามใช้เงินและเส้นสายกดดันเจ้าหน้าที่ไม่ให้ดำเนินคดี",
+    "Tried to use money and connections to pressure officials into not prosecuting"
+  ],
+  [
+    "บริจาคเงินสร้างโรงพยาบาลในต่างจังหวัดหลายแห่ง",
+    "Donated money to build several provincial hospitals"
+  ],
+  [
+    "ตั้งกองทุนอนุรักษ์ป่าไม้ในนามบริษัท",
+    "Set up a forest conservation fund in the company's name"
+  ],
+  [
+    "ตั้งกองทุนหลังถูกจับได้เพียงไม่กี่เดือน — บุญไม่นับให้",
+    "The fund was set up just months after he was caught — no merit counted"
+  ],
+  [
+    "\"ข้าไม่คุ้นกับการถูกซักถามนะท่าน ที่ผ่านมาข้าเป็นคนให้เสมอ ไม่เคยเป็นฝ่ายถูกถาม\"",
+    "\"I am not used to being cross-examined, sir. I have always been the one who gives, never the one who is asked.\""
+  ],
+  [
+    "ข้าเข้าไปในป่าเพื่อพักผ่อนเท่านั้น ไม่ได้ตั้งใจล่าสัตว์คุ้มครองแต่อย่างใด",
+    "I went into the forest only to relax. I never meant to hunt any protected animal."
+  ],
+  [
+    "\"...ปืนกับซากสัตว์ในเต็นท์น่ะเหรอ...ก็แค่ของที่คนของข้าเตรียมไว้ให้ ข้าไม่ได้เป็นคนลงมือเองสักหน่อย\"",
+    "\"...The guns and the carcass in the tent? Those were just things my men got ready for me. It's not as if I did it with my own hands.\""
+  ],
+  [
+    "เรื่องล่าสัตว์คุ้มครองข้ายอมรับ ข้าทำจริง และไม่คิดว่าจะมีใครกล้าเอาผิดข้าได้",
+    "The hunting, I admit. I did it, and I never thought anyone would dare hold me to account."
+  ],
+  [
+    "ข้าไม่ขอความเมตตาจากใครทั้งนั้น ตัดสินไปตามที่ท่านเห็นสมควร",
+    "I ask mercy from no one. Judge as you see fit."
+  ],
+  [
+    "ข้ารู้ว่าเงินของข้าซื้อคนได้เกือบทุกคน แต่ซื้อท่านไม่ได้",
+    "I know my money can buy almost anyone. It cannot buy you."
+  ],
+  [
+    "ผู้บริหารบริษัทอุปกรณ์ความมั่นคง",
+    "Security Equipment Executive"
+  ],
+  [
+    "เจ้าของบริษัทนำเข้าอุปกรณ์ตรวจจับวัตถุระเบิด",
+    "Bomb Detector Importer"
+  ],
+  [
+    "นำเข้าอุปกรณ์ที่อ้างว่าช่วยชาติ ป้องกันชีวิตเจ้าหน้าที่แนวหน้า ได้รับความไว้วางใจจากหน่วยงานรัฐหลายแห่ง",
+    "Imported devices billed as serving the nation and protecting front-line officers' lives, and was trusted by many government agencies"
+  ],
+  [
+    "ขายอุปกรณ์ตรวจจับวัตถุระเบิดให้หน่วยงานรัฐในราคาสูงลิ่ว",
+    "Sold bomb detectors to government agencies at sky-high prices"
+  ],
+  [
+    "รู้อยู่แล้วว่าอุปกรณ์ไม่มีกลไกทำงานจริง เป็นเพียงกล่องเปล่าติดเสาอากาศ แต่ยังขายต่อเนื่องหลายปีโดยจ่ายส่วนแบ่งให้เจ้าหน้าที่ที่เกี่ยวข้อง",
+    "Knew all along the device had no working mechanism, just an empty box with an antenna, yet sold it for years, paying the officials involved a cut"
+  ],
+  [
+    "เจ้าหน้าที่แนวหน้าบางนายเชื่อว่าอุปกรณ์ใช้งานได้จริง จึงประมาทจนเกิดอันตรายระหว่างปฏิบัติหน้าที่",
+    "Some front-line officers believed the device really worked, let their guard down, and ended up in danger on duty"
+  ],
+  [
+    "บริจาคอุปกรณ์การแพทย์ให้โรงพยาบาลชายแดนหลายครั้ง",
+    "Donated medical equipment to border hospitals several times"
+  ],
+  [
+    "ได้รับเชิญเป็นวิทยากรบรรยายเรื่องเทคโนโลยีความมั่นคง",
+    "Invited to lecture on security technology"
+  ],
+  [
+    "ใช้เวทีบรรยายโฆษณาอุปกรณ์ปลอมต่อไปเรื่อย ๆ — บุญไม่นับให้",
+    "Kept using those lectures to advertise the fake devices — no merit counted"
+  ],
+  [
+    "\"ผมแค่ขายของตามที่หน่วยงานสั่งซื้อครับท่าน เขาทดสอบก่อนซื้อทุกครั้งอยู่แล้ว\"",
+    "\"I only sold what the agencies ordered, sir. They always tested it before buying anyway.\""
+  ],
+  [
+    "อุปกรณ์ของผมใช้งานได้จริงครับ มีเอกสารรับรองจากต่างประเทศด้วยซ้ำ",
+    "My devices really work. They even have certificates from overseas."
+  ],
+  [
+    "\"...เอกสารรับรองน่ะเหรอครับ...ก็ซื้อมาอีกทีหนึ่งครับ ตัวอุปกรณ์จริง ๆ ข้างในมันว่างเปล่า\"",
+    "\"...The certificates? I bought those too. The device itself is empty inside.\""
+  ],
+  [
+    "เรื่องรู้ทั้งรู้ว่าอุปกรณ์ใช้ไม่ได้จริงผมยอมรับครับ ผมขายต่อเนื่องมาหลายปี",
+    "I knew full well the devices didn't work. That I admit. I sold them for years."
+  ],
+  [
+    "ผมไม่เคยคิดว่าจะมีใครได้รับอันตรายจริง ๆ จากเรื่องนี้",
+    "I never thought anyone would actually get hurt over this."
+  ],
+  [
+    "ผมรับวาระของผมครับ ผมรู้ว่าผมโลภเกินไป",
+    "I'll serve my term. I know I was too greedy."
+  ],
+  [
+    "นายทหารชั้นประทวน",
+    "Non-Commissioned Officer"
+  ],
+  [
+    "นายทหารชั้นประทวนในค่ายทหารต่างจังหวัด",
+    "NCO at a Provincial Army Camp"
+  ],
+  [
+    "สำนวนเขียนไว้บรรทัดเดียว — ก่อเหตุยิงผู้บังคับบัญชาแล้วชิงอาวุธออกจากค่าย ก่อเหตุรุนแรงต่อเนื่องจนถูกวิสามัญฆาตกรรม",
+    "The file has a single line: shot his commanding officer, took weapons and left the camp, then kept up the violence until officers shot him dead"
+  ],
+  [
+    "ยิงผู้บังคับบัญชาเสียชีวิต ก่อนชิงอาวุธจากคลังแสงแล้วก่อเหตุรุนแรงต่อเนื่องนอกค่าย",
+    "Shot his commanding officer dead, took weapons from the armory, then went on a violent rampage outside the camp"
+  ],
+  [
+    "ถูกผู้บังคับบัญชาโกงเงินค่านายหน้าซื้อบ้านสะสมมานาน ร้องเรียนขึ้นไปตามระบบหลายครั้งไม่มีใครรับเรื่อง จนความคับแค้นระเบิดออกมาในคืนนั้น",
+    "His commanding officer had long been cheating him over house-purchase commissions. Several complaints up the chain went unheard, until the bitterness exploded that night"
+  ],
+  [
+    "ส่งเงินให้ทางบ้านทุกเดือนไม่เคยขาด",
+    "Sent money home every month without fail"
+  ],
+  [
+    "\"ผมผิดครับท่าน... ผมรู้ว่าผมผิดมหันต์ ผมแค่ไม่รู้ว่าจะเอาความคับแค้นนี้ไปทิ้งที่ไหนแล้วครับ\"",
+    "\"I did wrong, sir... I know what I did was monstrous. I just didn't know where else to put all that bitterness.\""
+  ],
+  [
+    "ท่านครับ ผมขอพูดให้จบสักครั้งได้ไหมครับ ผมไม่เคยได้พูดให้ใครฟังจนจบเลยสักที",
+    "Sir, may I please finish, just once? No one has ever let me get to the end."
+  ],
+  [
+    "เขาเล่าตั้งแต่วันแรกที่รู้ว่าเงินซื้อบ้านหายไป จนถึงคืนที่ก่อเหตุ ใช้เวลาไม่ถึงสองนาที",
+    "He tells it from the day he found the house money gone to the night it happened. It takes less than two minutes."
+  ],
+  [
+    "ผมยิงจริงครับ ผมจำได้ทุกคนที่ผมทำร้าย",
+    "I did shoot. I remember every single person I hurt."
+  ],
+  [
+    "ผมขอโทษทางบ้านผมครับ ขอโทษแค่คนเดียวนั้นแหละ",
+    "I'm sorry to the one back home. That's the only person I'm apologizing to."
+  ],
+  [
+    "หัวหน้าฝ่ายบัญชีบริษัท",
+    "Company Chief Accountant"
+  ],
+  [
+    "หัวหน้าฝ่ายบัญชีที่เพื่อนร่วมงานนับถือ",
+    "Well-Respected Chief Accountant"
+  ],
+  [
+    "ทำงานตรงเวลา พูดจาสุภาพ เป็นที่ไว้ใจของทุกคนในบริษัท ไม่มีใครคาดคิดว่าจะเกี่ยวข้องกับคดีอาชญากรรม",
+    "Always on time and soft-spoken, trusted by everyone at the company. No one would have linked him to any crime"
+  ],
+  [
+    "บุกปล้นร้านทองพร้อมอาวุธปืน",
+    "Stormed and robbed a gold shop with a gun"
+  ],
+  [
+    "ยิงคนที่ขวางหน้าระหว่างหลบหนีจนเสียชีวิตหลายราย ในจำนวนนั้นมีผู้บริสุทธิ์ที่ไม่เกี่ยวข้องกับการปล้นเลย",
+    "Shot dead several people who got in his way as he fled, among them innocents with nothing to do with the robbery"
+  ],
+  [
+    "วางแผนเรื่องหนี้สินและปัญหาการเงินส่วนตัวมานานหลายเดือนก่อนก่อเหตุ ไม่ใช่การกระทำชั่ววูบ",
+    "Planned it for months over his debts and money troubles. This was no act of impulse"
+  ],
+  [
+    "เคยเป็นอาสาสมัครสอนบัญชีให้ผู้สูงอายุในชุมชนฟรี",
+    "Once volunteered to teach bookkeeping to elderly neighbors for free"
+  ],
+  [
+    "\"ผมใช้ชีวิตปกติมาตลอดครับท่าน คนรอบตัวผมไม่มีใครเชื่อเลยว่าผมจะทำเรื่องแบบนี้ได้\"",
+    "\"I've always lived an ordinary life, sir. No one around me could believe I'd be capable of something like this.\""
+  ],
+  [
+    "ผมแค่ไปที่ร้านทองวันนั้นพอดีครับ ไม่ได้เป็นคนก่อเหตุ",
+    "I just happened to be at the gold shop that day. I'm not the one who did it."
+  ],
+  [
+    "\"...ปืนกับทองที่เจอในรถผมน่ะเหรอครับ...ผมวางแผนเรื่องนี้มาหลายเดือนแล้วครับ เพราะหนี้มันท่วมจนหาทางออกไม่เจอ\"",
+    "\"...The gun and gold found in my car? I'd been planning it for months. The debt was drowning me and I couldn't see a way out.\""
+  ],
+  [
+    "เรื่องปล้นและยิงคนผมยอมรับครับ ผมรู้ว่าผมทำร้ายคนที่ไม่เกี่ยวข้องไปด้วย",
+    "The robbery and the shootings, I admit. I know I also hurt people who had nothing to do with it."
+  ],
+  [
+    "ผมไม่มีข้อแก้ตัวให้ตัวเองแล้วครับ",
+    "I have no excuses left for myself."
+  ],
+  [
+    "ผมรับวาระของผมครับ ผมรู้ว่ามันหนักแค่ไหน",
+    "I'll serve my term. I know how heavy it is."
+  ],
+  [
+    "ชายสามัญชนผู้ถูกกล่าวหา",
+    "Accused Common Man"
+  ],
+  [
+    "คนขับรถรับจ้างที่ถูกจับเป็นผู้ต้องหาคดีฆาตกรรม",
+    "Hired Driver, Murder Suspect"
+  ],
+  [
+    "ตายในคุกระหว่างต่อสู้คดีที่ไม่ได้ก่อ ถูกตำรวจจับพร้อมพวกอีกหลายคนโดยอาศัยคำให้การพยานที่ถูกซื้อ",
+    "Died in prison while fighting a case for a crime he didn't commit. Police arrested him and several others on the word of bought witnesses"
+  ],
+  [
+    "ถูกศาลตัดสินว่ามีส่วนเกี่ยวข้องกับคดีฆาตกรรมที่เป็นข่าวใหญ่ทั้งประเทศ",
+    "Convicted by the court of involvement in a murder case that was big news nationwide"
+  ],
+  [
+    "ยืนยันความบริสุทธิ์มาตลอดแม้ถูกขังนานหลายปี ไม่เคยรับสารภาพเท็จเพื่อแลกโทษเบาลง",
+    "Maintained his innocence through years behind bars and never made a false confession for a lighter sentence"
+  ],
+  [
+    "เพื่อนร่วมคุกเล่าว่าเขาช่วยสอนหนังสือให้นักโทษที่อ่านไม่ออกตลอดเวลาที่อยู่ในนั้น",
+    "Fellow inmates say he spent his whole time inside teaching prisoners who couldn't read"
+  ],
+  [
+    "\"ผมไม่ได้ทำครับท่าน... ผมพูดแบบนี้มาตลอดสิบกว่าปีแล้ว แต่ไม่เคยมีใครเชื่อผมเลยสักคน\"",
+    "\"I didn't do it, sir... I've been saying so for over ten years, but not one person has ever believed me.\""
+  ],
+  [
+    "เรื่องที่ศาลตัดสินผมไม่ได้ทำจริง ๆ ครับ แต่ผมก็ไม่รู้จะพิสูจน์ยังไงแล้ว",
+    "What the court convicted me of, I really didn't do. But I don't know how to prove it anymore."
+  ],
+  [
+    "ผมไม่รู้ว่าจะแก้ตัวยังไงครับ เพราะพยานที่ให้การมัดผมไว้หมดตั้งแต่ต้น",
+    "I don't know how to defend myself. The witnesses had me pinned from the very start."
+  ],
+  [
+    "ถ้าผมต้องรับวาระ ผมขอทราบก่อนได้ไหมครับว่าเพราะอะไร",
+    "If I have to serve a term, may I know why first?"
+  ],
+  [
+    "ผมขอโทษที่พูดเยอะครับ ผมแค่อยากให้มีใครสักคนเชื่อผมบ้าง",
+    "I'm sorry for talking so much. I just want someone to believe me."
+  ],
+  [
+    "🔮 กระจกส่องแล้วว่างเปล่า — ไม่มีอะไรซ่อนอยู่เลยแม้แต่เรื่องเดียว คำให้การที่มัดตัวเขาไว้ทั้งหมดมาจากพยานที่ถูกจ้างมาให้การเท็จ",
+    "🔮 The mirror finds nothing — not one hidden deed. All the testimony that pinned him came from witnesses paid to lie."
+  ],
+  [
+    "นิรากลับไปเปิดแฟ้มคดีต้นทางแล้วเงียบไปนาน — \"พยานปากนั้นรับเงินมาให้การค่ะท่าน...ดีที่ท่านดูออก\"",
+    "Nira reopens the source file and is silent a long while. \"That witness was paid to testify, sir... Good thing you saw it.\""
+  ],
+  [
+    "นิราไปตรวจแฟ้มคดีต้นทางในวันรุ่งขึ้น แล้วเดินกลับมายืนเงียบ ๆ ข้างโต๊ะท่านอยู่นาน",
+    "The next day Nira checks the source file, then comes back and stands silently beside your desk for a long while."
+  ],
+  [
+    "หญิงวัยเกษียณเจ้าของบ้าน",
+    "Retired Homeowner"
+  ],
+  [
+    "หญิงวัยเกษียณอาศัยอยู่ในหมู่บ้านจัดสรร",
+    "Retiree in a Housing Estate"
+  ],
+  [
+    "ใช้ค้อนทุบทำลายรถที่จอดขวางทางเข้าออกบ้านตัวเองมานานหลายปี ภาพเป็นข่าวดังทั่วประเทศตอนนั้น",
+    "Took a hammer to a car that had blocked her driveway for years. The footage made national headlines"
+  ],
+  [
+    "ใช้ค้อนทุบทำลายรถยนต์ของเพื่อนบ้านจนเสียหายทั้งคัน",
+    "Took a hammer to a neighbor's car and wrecked the whole vehicle"
+  ],
+  [
+    "รถคันนั้นจอดขวางทางเข้าออกบ้านมานานนับสิบปี ร้องเรียนหน่วยงานรัฐหลายสิบครั้งไม่มีใครแก้ไข จนวันที่ทนไม่ไหวจึงลงมือเอง",
+    "That car had blocked her driveway for over ten years. Dozens of complaints to government offices fixed nothing, until one day she couldn't take it and acted herself"
+  ],
+  [
+    "ร้องเรียนตามระบบราชการมานานหลายปีก่อนจะลงมือเอง มีเอกสารร้องเรียนเก็บไว้เป็นปึก",
+    "Filed complaints through official channels for years before acting herself, and kept a thick stack of the paperwork"
+  ],
+  [
+    "\"ดิฉันรู้ค่ะว่าดิฉันทำผิดกฎหมาย แต่ดิฉันร้องเรียนมาสิบกว่าปีแล้ว ไม่มีใครมาช่วยดิฉันเลยสักครั้ง\"",
+    "\"I know I broke the law, sir. But I'd been complaining for over ten years, and not one person ever came to help me.\""
+  ],
+  [
+    "ท่านคะ ดิฉันขอถามอย่างเดียวค่ะ — ถ้าดิฉันไม่ทำ ดิฉันควรทำยังไงคะ ในเมื่อร้องเรียนไปก็ไม่มีใครฟัง",
+    "Sir, may I ask just one thing? If I hadn't done it, what should I have done, when nobody listened to my complaints?"
+  ],
+  [
+    "เธอหยิบเอกสารร้องเรียนที่เก็บไว้เป็นปึกออกมาวางตรงหน้า — ทุกใบมีตราประทับรับเรื่องแต่ไม่มีใบไหนมีคำตอบ",
+    "She lays her thick stack of complaints before you. Every page is stamped as received. Not one has an answer."
+  ],
+  [
+    "เรื่องทุบรถดิฉันยอมรับค่ะ ดิฉันทำจริง และดิฉันก็รู้ว่าผิดกฎหมาย",
+    "Smashing the car, I admit. I did it, and I know it was against the law."
+  ],
+  [
+    "ดิฉันไม่ได้อยากทำร้ายใครค่ะ ดิฉันแค่อยากให้มีใครสักคนฟังดิฉันบ้าง",
+    "I didn't want to hurt anyone. I just wanted someone to listen to me."
+  ],
+  [
+    "พระนักพัฒนาชื่อดัง",
+    "Famous Development Monk"
+  ],
+  [
+    "เจ้าอาวาสสำนักปฏิบัติธรรมที่มีผู้ศรัทธาทั่วประเทศ",
+    "Revered Meditation Center Abbot"
+  ],
+  [
+    "อ้างว่าได้นิมิตพบเทพชั้นสูงมาบอกให้สร้างศาสนวัตถุขนาดใหญ่ที่สุดในภาค เรี่ยไรเงินบริจาคจากศรัทธาชนได้มหาศาล",
+    "Claimed a vision in which a high deva told him to build the region's largest religious monument, and raised vast sums from the faithful"
+  ],
+  [
+    "เรี่ยไรเงินบริจาคจากศรัทธาชนจำนวนมากเพื่อสร้างศาสนวัตถุขนาดใหญ่ตามนิมิตที่อ้างว่าได้รับ",
+    "Collected donations from great numbers of the faithful to build a giant religious monument, following the vision he claimed to have had"
+  ],
+  [
+    "ศาสนวัตถุที่อ้างว่าจะสร้างไม่เคยเริ่มก่อสร้างจริง เงินบริจาคส่วนใหญ่ถูกนำไปซื้อทรัพย์สินส่วนตัวและใช้ชีวิตหรูหรานอกสายตาศรัทธาชน",
+    "Construction of the promised monument never began. Most donations went to personal assets and a life of luxury out of the faithful's sight"
+  ],
+  [
+    "เมื่อเรื่องเริ่มแดง หลบหนีออกนอกประเทศอยู่นานหลายปีก่อนถูกส่งตัวกลับมารับโทษ",
+    "When the truth began to surface, fled the country for years before being sent back to face punishment"
+  ],
+  [
+    "เคยตั้งโรงเรียนสอนเด็กยากไร้ในพื้นที่ห่างไกล",
+    "Once founded a school for poor children in a remote area"
+  ],
+  [
+    "ญาติโยมเล่าว่าเทศน์สอนธรรมะได้ไพเราะจับใจทุกครั้ง",
+    "Lay followers say every Dhamma talk he gave was beautiful and moving"
+  ],
+  [
+    "ใช้เวทีเทศน์เป็นเครื่องมือหาเงินบริจาคเพิ่มเรื่อย ๆ — บุญไม่นับให้",
+    "Used his sermons as a tool to raise ever more donations — no merit counted"
+  ],
+  [
+    "\"{i}เห็นนิมิตจริง ๆ นะท่าน เทพท่านมาบอก{i}เองว่าต้องสร้างให้ใหญ่ที่สุด ศรัทธาของญาติโยมจะได้มีที่ยึดเหนี่ยว\"",
+    "\"I truly saw the vision, sir. The deva told me himself it had to be the biggest, so the faithful would have something to hold on to.\""
+  ],
+  [
+    "\"ผมเห็นนิมิตจริง ๆ นะท่าน เทพท่านมาบอกผมเองว่าต้องสร้างให้ใหญ่ที่สุด ศรัทธาของญาติโยมจะได้มีที่ยึดเหนี่ยว\"",
+    "\"I truly saw the vision, sir. The deva told me himself it had to be the biggest, so the faithful would have something to hold on to.\""
+  ],
+  [
+    "\"ดิฉันเห็นนิมิตจริง ๆ นะท่าน เทพท่านมาบอกดิฉันเองว่าต้องสร้างให้ใหญ่ที่สุด ศรัทธาของญาติโยมจะได้มีที่ยึดเหนี่ยว\"",
+    "\"I truly saw the vision, sir. The deva told me himself it had to be the biggest, so the faithful would have something to hold on to.\""
+  ],
+  [
+    "\"หนูเห็นนิมิตจริง ๆ นะท่าน เทพท่านมาบอกหนูเองว่าต้องสร้างให้ใหญ่ที่สุด ศรัทธาของญาติโยมจะได้มีที่ยึดเหนี่ยว\"",
+    "\"I truly saw the vision, sir. The deva told me himself it had to be the biggest, so the faithful would have something to hold on to.\""
+  ],
+  [
+    "\"อาตมาเห็นนิมิตจริง ๆ นะท่าน เทพท่านมาบอกอาตมาเองว่าต้องสร้างให้ใหญ่ที่สุด ศรัทธาของญาติโยมจะได้มีที่ยึดเหนี่ยว\"",
+    "\"I truly saw the vision, sir. The deva told me himself it had to be the biggest, so the faithful would have something to hold on to.\""
+  ],
+  [
+    "{i}ไม่เคยเอาเงินบริจาคไปใช้ส่วนตัวแม้แต่บาทเดียว ทุกบาททุกสตางค์{i}เก็บไว้เพื่อสร้างศาสนวัตถุทั้งนั้น",
+    "I never spent a single baht of the donations on myself. Every last satang was saved to build the religious monument."
+  ],
+  [
+    "ผมไม่เคยเอาเงินบริจาคไปใช้ส่วนตัวแม้แต่บาทเดียว ทุกบาททุกสตางค์ผมเก็บไว้เพื่อสร้างศาสนวัตถุทั้งนั้น",
+    "I never spent a single baht of the donations on myself. Every last satang was saved to build the religious monument."
+  ],
+  [
+    "ดิฉันไม่เคยเอาเงินบริจาคไปใช้ส่วนตัวแม้แต่บาทเดียว ทุกบาททุกสตางค์ดิฉันเก็บไว้เพื่อสร้างศาสนวัตถุทั้งนั้น",
+    "I never spent a single baht of the donations on myself. Every last satang was saved to build the religious monument."
+  ],
+  [
+    "หนูไม่เคยเอาเงินบริจาคไปใช้ส่วนตัวแม้แต่บาทเดียว ทุกบาททุกสตางค์หนูเก็บไว้เพื่อสร้างศาสนวัตถุทั้งนั้น",
+    "I never spent a single baht of the donations on myself. Every last satang was saved to build the religious monument."
+  ],
+  [
+    "อาตมาไม่เคยเอาเงินบริจาคไปใช้ส่วนตัวแม้แต่บาทเดียว ทุกบาททุกสตางค์อาตมาเก็บไว้เพื่อสร้างศาสนวัตถุทั้งนั้น",
+    "I never spent a single baht of the donations on myself. Every last satang was saved to build the religious monument."
+  ],
+  [
+    "\"...ทรัพย์สินที่พบตอนจับกุม{i}เก็บไว้เผื่อยามฉุกเฉินเฉย ๆ ...{i}ยังไม่ได้เริ่มสร้างอะไรเลยจริง ๆ นะ\"",
+    "\"...The assets found at my arrest? I was only keeping them for emergencies... I really hadn't started building anything yet.\""
+  ],
+  [
+    "\"...ทรัพย์สินที่พบตอนจับกุมผมเก็บไว้เผื่อยามฉุกเฉินเฉย ๆ ...ผมยังไม่ได้เริ่มสร้างอะไรเลยจริง ๆ นะ\"",
+    "\"...The assets found at my arrest? I was only keeping them for emergencies... I really hadn't started building anything yet.\""
+  ],
+  [
+    "\"...ทรัพย์สินที่พบตอนจับกุมดิฉันเก็บไว้เผื่อยามฉุกเฉินเฉย ๆ ...ดิฉันยังไม่ได้เริ่มสร้างอะไรเลยจริง ๆ นะ\"",
+    "\"...The assets found at my arrest? I was only keeping them for emergencies... I really hadn't started building anything yet.\""
+  ],
+  [
+    "\"...ทรัพย์สินที่พบตอนจับกุมหนูเก็บไว้เผื่อยามฉุกเฉินเฉย ๆ ...หนูยังไม่ได้เริ่มสร้างอะไรเลยจริง ๆ นะ\"",
+    "\"...The assets found at my arrest? I was only keeping them for emergencies... I really hadn't started building anything yet.\""
+  ],
+  [
+    "\"...ทรัพย์สินที่พบตอนจับกุมอาตมาเก็บไว้เผื่อยามฉุกเฉินเฉย ๆ ...อาตมายังไม่ได้เริ่มสร้างอะไรเลยจริง ๆ นะ\"",
+    "\"...The assets found at my arrest? I was only keeping them for emergencies... I really hadn't started building anything yet.\""
+  ],
+  [
+    "เรื่องเงินบริจาค{i}ยอมรับ {i}ใช้ไปกับตัวเองมากกว่าที่ใช้สร้างศาสนวัตถุจริง",
+    "The donations, I admit. I spent more on myself than on actually building the monument."
+  ],
+  [
+    "เรื่องเงินบริจาคผมยอมรับ ผมใช้ไปกับตัวเองมากกว่าที่ใช้สร้างศาสนวัตถุจริง",
+    "The donations, I admit. I spent more on myself than on actually building the monument."
+  ],
+  [
+    "เรื่องเงินบริจาคดิฉันยอมรับ ดิฉันใช้ไปกับตัวเองมากกว่าที่ใช้สร้างศาสนวัตถุจริง",
+    "The donations, I admit. I spent more on myself than on actually building the monument."
+  ],
+  [
+    "เรื่องเงินบริจาคหนูยอมรับ หนูใช้ไปกับตัวเองมากกว่าที่ใช้สร้างศาสนวัตถุจริง",
+    "The donations, I admit. I spent more on myself than on actually building the monument."
+  ],
+  [
+    "เรื่องเงินบริจาคอาตมายอมรับ อาตมาใช้ไปกับตัวเองมากกว่าที่ใช้สร้างศาสนวัตถุจริง",
+    "The donations, I admit. I spent more on myself than on actually building the monument."
+  ],
+  [
+    "{i}หนีออกนอกประเทศจริง ไม่ใช่เพราะกลัวไม่ยุติธรรม แต่เพราะ{i}รู้ตัวว่าทำผิด",
+    "I did flee the country. Not because I feared injustice, but because I knew I had done wrong."
+  ],
+  [
+    "ผมหนีออกนอกประเทศจริง ไม่ใช่เพราะกลัวไม่ยุติธรรม แต่เพราะผมรู้ตัวว่าทำผิด",
+    "I did flee the country. Not because I feared injustice, but because I knew I had done wrong."
+  ],
+  [
+    "ดิฉันหนีออกนอกประเทศจริง ไม่ใช่เพราะกลัวไม่ยุติธรรม แต่เพราะดิฉันรู้ตัวว่าทำผิด",
+    "I did flee the country. Not because I feared injustice, but because I knew I had done wrong."
+  ],
+  [
+    "หนูหนีออกนอกประเทศจริง ไม่ใช่เพราะกลัวไม่ยุติธรรม แต่เพราะหนูรู้ตัวว่าทำผิด",
+    "I did flee the country. Not because I feared injustice, but because I knew I had done wrong."
+  ],
+  [
+    "อาตมาหนีออกนอกประเทศจริง ไม่ใช่เพราะกลัวไม่ยุติธรรม แต่เพราะอาตมารู้ตัวว่าทำผิด",
+    "I did flee the country. Not because I feared injustice, but because I knew I had done wrong."
+  ],
+  [
+    "{i}ไม่ขอให้ท่านเกรงใจผ้าเหลืองที่{i}เคยห่ม ท่านตัดสินไปตามสำนวนเถิด",
+    "I do not ask you to go easy for the sake of the saffron robe I once wore. Judge by the file."
+  ],
+  [
+    "ผมไม่ขอให้ท่านเกรงใจผ้าเหลืองที่ผมเคยห่ม ท่านตัดสินไปตามสำนวนเถิด",
+    "I do not ask you to go easy for the sake of the saffron robe I once wore. Judge by the file."
+  ],
+  [
+    "ดิฉันไม่ขอให้ท่านเกรงใจผ้าเหลืองที่ดิฉันเคยห่ม ท่านตัดสินไปตามสำนวนเถิด",
+    "I do not ask you to go easy for the sake of the saffron robe I once wore. Judge by the file."
+  ],
+  [
+    "หนูไม่ขอให้ท่านเกรงใจผ้าเหลืองที่หนูเคยห่ม ท่านตัดสินไปตามสำนวนเถิด",
+    "I do not ask you to go easy for the sake of the saffron robe I once wore. Judge by the file."
+  ],
+  [
+    "อาตมาไม่ขอให้ท่านเกรงใจผ้าเหลืองที่อาตมาเคยห่ม ท่านตัดสินไปตามสำนวนเถิด",
+    "I do not ask you to go easy for the sake of the saffron robe I once wore. Judge by the file."
+  ],
+  [
+    "หมอพื้นบ้านผู้แจกยาฟรี",
+    "Free-Medicine Folk Healer"
+  ],
+  [
+    "ปราชญ์ชาวบ้านที่รักษาคนด้วยสมุนไพร",
+    "Village Sage and Herbal Healer"
+  ],
+  [
+    "แจกยาสมุนไพรต้องห้ามฟรีให้ผู้ป่วยมะเร็งยากไร้มานานนับสิบปี ไม่เคยเรียกรับเงินจากใครสักคน",
+    "Gave banned herbal medicine free to poor cancer patients for decades and never asked anyone for money"
+  ],
+  [
+    "ผลิตและแจกจ่ายสมุนไพรต้องห้ามให้ผู้ป่วยโดยไม่ได้รับอนุญาตตามกฎหมาย",
+    "Produced and handed out banned herbs to patients without legal permission"
+  ],
+  [
+    "ทำไปเพราะเชื่อว่าเป็นหน้าที่ทางศีลธรรมที่ต้องช่วยผู้ป่วยที่ไม่มีทางเลือกอื่น ไม่เคยเรียกรับเงินจากใครแม้แต่บาทเดียวตลอดหลายสิบปี",
+    "Did it believing it a moral duty to help patients with no other choice, and never asked anyone for a single baht in decades"
+  ],
+  [
+    "ผู้ป่วยหลายพันคนที่ได้รับยาฟรีมาขอบคุณเป็นการส่วนตัว",
+    "Thousands of patients who got free medicine have come to thank him in person"
+  ],
+  [
+    "ไม่เคยปิดบังสิ่งที่ทำ ให้ตรวจสอบได้ตลอด",
+    "Never hid what he did and was always open to inspection"
+  ],
+  [
+    "\"ผมรู้ครับท่านว่าผมทำผิดกฎหมาย แต่ผมมองหน้าคนป่วยที่ไม่มีทางเลือกไม่ได้จริง ๆ ครับ\"",
+    "\"I know I broke the law, sir. But I couldn't look a patient with no other choice in the face and turn them away.\""
+  ],
+  [
+    "ท่านครับ ผมขอถามสักคำได้ไหมครับ — ถ้าผมเห็นคนป่วยไม่มีทางเลือกอยู่ตรงหน้า แล้วผมเลือกไม่ทำอะไรเลย ผมจะนอนหลับลงได้ยังไงครับ",
+    "Sir, may I ask you one thing? If a patient with no other choice is right in front of me and I choose to do nothing, how am I supposed to sleep?"
+  ],
+  [
+    "เขาเล่าเรื่องผู้ป่วยคนแรกที่มาขอความช่วยเหลือเมื่อหลายสิบปีก่อน ยังจำชื่อได้แม่นเหมือนเพิ่งเจอเมื่อวาน",
+    "He tells of the first patient who came to him for help, decades ago. He remembers the name as clearly as if they'd met yesterday."
+  ],
+  [
+    "เรื่องแจกยาต้องห้ามผมยอมรับครับ ผมทำมาต่อเนื่องหลายสิบปี ผมรู้ว่าผิดกฎหมาย",
+    "Giving out banned medicine, I admit. I did it for decades, and I knew it was illegal."
+  ],
+  [
+    "ผมไม่เคยเรียกรับเงินจากใครสักบาทครับ นั่นคือสิ่งเดียวที่ผมยืนยันได้เต็มปาก",
+    "I never took a single baht from anyone. That is the one thing I can swear to."
+  ],
+  [
+    "ผมรับวาระของผมครับ แต่ผมจะไม่เสียใจที่เคยทำเรื่องนี้",
+    "I'll serve my term. But I won't be sorry I did this."
+  ],
+  [
+    "ทายาทธุรกิจใหญ่",
+    "Business Empire Heir"
+  ],
+  [
+    "ทายาทตระกูลธุรกิจระดับประเทศ",
+    "Heir to a National Business Clan"
+  ],
+  [
+    "ใช้ชีวิตหรูหราในต่างประเทศ ภาพลักษณ์เป็นนักธุรกิจรุ่นใหม่ของตระกูลใหญ่ ไม่มีใครกล้าแตะต้อง",
+    "Lives in luxury abroad with the image of a new-generation businessman from a powerful family. No one dares touch him"
+  ],
+  [
+    "ขับรถชนเจ้าหน้าที่รัฐเสียชีวิตขณะปฏิบัติหน้าที่ แล้วหลบหนีออกจากที่เกิดเหตุทันที",
+    "Struck and killed a government officer on duty with his car, then fled the scene at once"
+  ],
+  [
+    "ใช้เงินและอิทธิพลของตระกูลกดดันพยานและเจ้าหน้าที่ตลอดหลายปี จนคดีค่อย ๆ เงียบหายไปทีละข้อหา สุดท้ายไม่มีใครต้องรับผิดชอบต่อความตายนั้นเลย",
+    "Used family money and influence to pressure witnesses and officials for years until the charges quietly died one by one. No one ever answered for that death"
+  ],
+  [
+    "หลบหนีออกนอกประเทศอยู่นานหลายปีโดยใช้ชีวิตหรูหราตามปกติ ไม่เคยแสดงความรู้สึกผิดต่อสาธารณะสักครั้ง",
+    "Stayed abroad on the run for years, living in luxury as usual, and never once showed remorse in public"
+  ],
+  [
+    "บริจาคเงินให้มูลนิธิการกุศลของตระกูลเป็นประจำทุกปี",
+    "Donates to the family's charity foundation every year"
+  ],
+  [
+    "เงินบริจาคมาจากธุรกิจของตระกูล ไม่ใช่การกระทำส่วนตัวเพื่อไถ่โทษ — บุญไม่นับให้",
+    "The money comes from the family business, not from any personal act of atonement — no merit counted"
+  ],
+  [
+    "เคยให้สัมภาษณ์สื่อว่าพร้อมกลับมาสู้คดีเมื่อพร้อม",
+    "Once told the media he would come back to fight the case when he was ready"
+  ],
+  [
+    "\"ผมไม่เคยหนีความรับผิดชอบนะครับท่าน ผมแค่รอจังหวะที่เหมาะสมที่จะกลับไปพิสูจน์ตัวเอง\"",
+    "\"I have never run from my responsibility, sir. I'm just waiting for the right moment to go back and prove myself.\""
+  ],
+  [
+    "ผมไม่ได้ตั้งใจหนีครับ ผมแค่เดินทางไปทำธุรกิจต่างประเทศตามปกติ",
+    "I never intended to run. I just went abroad on business, as usual."
+  ],
+  [
+    "\"...ปกติน่ะเหรอครับ...ผมไม่เคยกลับประเทศเลยสักครั้งตลอดหลายปีที่คดียังไม่จบ ทนายผมจัดการทุกอย่างให้หมดแล้วครับ\"",
+    "\"...As usual? I didn't go home even once in all the years the case was open. My lawyers took care of everything.\""
+  ],
+  [
+    "ท่านดูบุญของผมด้วยครับ — ผมเคยให้สัมภาษณ์สื่อว่าพร้อมกลับมาสู้คดีเมื่อพร้อม",
+    "Count my merit too: I once told the media I would come back to fight the case when I was ready."
+  ],
+  [
+    "ท่านถามว่า \"พร้อม\" ที่ว่านั้นคือเมื่อไหร่ เขานิ่งไปนาน — เพราะไม่เคยมีวันนั้นจริง ๆ",
+    "You ask when \"ready\" would be. He is silent a long while, because there was never going to be such a day."
+  ],
+  [
+    "เรื่องขับรถชนคนตายผมยอมรับครับ ผมอยู่ในที่เกิดเหตุจริง",
+    "Running someone down and killing them, I admit. I really was there."
+  ],
+  [
+    "เรื่องใช้เงินกดดันคดีผมก็ไม่ปฏิเสธครับ ตระกูลผมทำแบบนั้นมาตลอด",
+    "Using money to lean on the case, I won't deny that either. My family has always done it that way."
+  ],
+  [
+    "หนุมาน",
+    "Hanuman"
+  ],
+  [
+    "ขุนแผน",
+    "Khun Phaen"
+  ],
+  [
+    "ยมราชพี่ใหญ่",
+    "Eldest Yama"
+  ],
+  [
+    "กวนอู",
+    "Guan Yu"
+  ],
+  [
+    "โซนสุวรรณภูมิ",
+    "Suvarnabhumi Zone"
+  ],
+  [
+    "สาขาย่อยแถบประเทศไทย",
+    "Thailand Sub-Branch"
+  ],
+  [
+    "\"ถ้าน้องแพ้พี่ตอนนี้ ก็ยังไม่ต้องรีบคุมโซนหรอกนะ\"",
+    "\"If you lose to me now, there's no hurry to run a zone just yet.\""
+  ],
+  [
+    "\"น้องแข็งแกร่งขึ้นจริงอย่างที่พี่ได้ยินมา\"",
+    "\"You really have grown stronger, just as I'd heard.\""
+  ],
+  [
+    "\"โซนนี้ฝากให้น้องดูแลได้แล้วนะ\"",
+    "\"I can leave this zone in your hands now.\""
+  ],
+  [
+    "\"ยังอ่อนไปหน่อยนะ กลับมาลองใหม่เมื่อพร้อมแล้วกัน\"",
+    "\"Still a bit green. Come back and try again when you're ready.\""
+  ],
+  [
+    "\"เริ่มจากสาขาที่เละที่สุดก่อน\" — พญายมพูดแค่นั้นแล้วก็หันหลังกลับ",
+    "\"Start with the branch that's the biggest mess.\" That is all Lord Yama says before he turns and walks off."
+  ],
+  [
+    "พญายม",
+    "Lord Yama"
+  ],
+  [
+    "พญายมบาท",
+    "Lord Yama"
+  ],
+  [
+    "ผู้เป็นพ่อของท่าน",
+    "Your father"
+  ],
+  [
+    "สมุดเล่มที่ยังไม่ปิด",
+    "The Notebook Still Open"
+  ],
+  [
+    "นิรา: \"ท่านคะ ดิฉันมีเรื่องค้างใจอยู่เรื่องหนึ่งค่ะ สมัยเป็นเสมียนฝ่ายคัดกรรม ดิฉันจดไว้ในสมุดส่วนตัวว่ามีแฟ้มสองเล่มที่เลขสลับกัน ทำให้คนที่ควรถูกเรียกลงมาพิจารณากลับได้ขึ้นสวรรค์ไปแล้ว\"",
+    "Nira: \"Sir, something has been weighing on me. As a clerk in Karma Screening, I noted in my own notebook that two files had their numbers swapped. Someone who should have been called down for judgment went up to heaven instead.\""
+  ],
+  [
+    "นิรา: \"ดิฉันไม่อยากให้ท่านเสียเวลามากนะคะ ขอท่านแวะฟังรายละเอียดที่ช่องรับแฟ้มสักครั้งได้ไหมคะ\"",
+    "Nira: \"I don't want to take much of your time. Could you stop by the file intake window just once and hear the details?\""
+  ],
+  [
+    "นิรา: \"สองแฟ้มนั้นเลข 0417 กับ 0471 ค่ะ คนเขียนแฟ้มต้นทางคือเพื่อนร่วมโต๊ะเก่าของดิฉัน เขาเขียนเลข 4 กับ 7 ใกล้กันจนแยกไม่ออก ดิฉันเตือนเขาถึงสามครั้ง ไม่ใช่เพราะเขาไม่ฟังนะคะ แต่ไม่มีใครเปิดอ่านรายงานของดิฉันจนจบ\"",
+    "Nira: \"The two files are 0417 and 0471. My old deskmate wrote the source file. His 4s and 7s looked so alike you couldn't tell them apart. I warned him three times. It's not that he wouldn't listen. No one ever read my reports to the end.\""
+  ],
+  [
+    "นิรา: \"คนที่ควรลงมาตามเลขนั้นไม่เคยมาถึงโต๊ะท่านเลยค่ะ ขอท่านเรียกสำนวน “แพทย์ประจำบ้านผู้เซ็นใบสั่งยา” กลับมาจากประตูสวรรค์เข้าคิวได้ไหมคะ\"",
+    "Nira: \"The one that number should have brought down never reached your desk. Could you call the file “Prescription-Signing Resident” back from Heaven's Gate into the queue?\""
+  ],
+  [
+    "นิรา: \"ท่านตัดสินสำนวนนี้แล้ว ตอนนี้เหลือปิดแฟ้มเดิมค่ะ ปิดได้สองทาง ทางหนึ่งส่งรายงานเต็มพร้อมชื่อคนที่ทำเลขสลับ อีกทางหนึ่งแก้เลขเงียบ ๆ แล้วให้เพื่อนเก่าของดิฉันเปิดอ่านเอง ท่านเลือกทางไหนคะ\"",
+    "Nira: \"You've ruled on that file. Now there's only the old one to close. You can send a full report naming who swapped the numbers, or fix the number quietly and let my old friend read it for himself. Which will you choose?\""
+  ],
+  [
+    "นิรา: \"เรื่องค้างใจเรื่องนี้ปิดแล้วค่ะ ดิฉันจะเปิดสมุดเล่มใหม่ ขอบพระคุณที่ท่านอ่านเล่มนี้ถึงหน้าสุดท้ายกับดิฉัน\"",
+    "Nira: \"That's finally off my mind. I'll start a new notebook. Thank you for reading this one with me to the very last page.\""
+  ],
+  [
+    "รายงานพร้อมชื่อผู้สลับเลข",
+    "Report it, naming who swapped them"
+  ],
+  [
+    "แก้เลขเงียบ ๆ แล้วฝากสมุดให้เพื่อนเก่า",
+    "Fix it quietly, leave my old friend the notebook"
+  ],
+  [
+    "นิรา: \"ดิฉันส่งรายงานเต็มพร้อมชื่อแล้วค่ะ ครั้งนี้ต้องมีคนเปิดอ่านจนจบแน่\"",
+    "Nira: \"I've sent the full report, name and all. This time someone is bound to read it to the end.\""
+  ],
+  [
+    "นิรา: \"ดิฉันแก้เลขให้ถูกแล้ว และวางสมุดไว้ให้เพื่อนเก่าอ่านเองค่ะ ดิฉันไม่ได้อยากให้เขารู้สึกผิด แค่อยากให้เขาอ่านหน้านี้ถึงบรรทัดสุดท้าย\"",
+    "Nira: \"I've corrected the number and left the notebook for my old friend to read. I don't want him to feel guilty. I just want him to read this page to the last line.\""
+  ],
+  [
+    "ดำยื่นจดหมายซองหนาให้ท่าน ข้างในเป็นเรื่องที่เขาไม่กล้าพูดออกมา",
+    "Dam hands you a thick envelope. Inside is something he couldn't bring himself to say out loud."
+  ],
+  [
+    "จดหมาย (ดำ): \"ถึงท่านครับ ผมดำเอง ผมไม่ค่อยเขียนหนังสือ มีเรื่องเดียวที่อยากบอก เมื่อวานมีลุงคนหนึ่งมาถึงคิวพิจารณา ผมจำหน้าลุงได้ แต่ไม่กล้าเข้าใกล้ ขอผมยืนอยู่ข้างท่านตอนลุงมาถึงได้ไหมครับ\"",
+    "Letter (Dam): \"Sir, it's me, Dam. I don't write much. There's just one thing. Yesterday an old man joined the judgment queue. I remember his face, but I didn't dare go near. May I stand beside you when he comes up?\""
+  ],
+  [
+    "ดำ: \"ผมไม่ได้หลับสนิทมานานแล้วครับ ไม่ได้พูดเล่นนะ เพราะเรื่องที่จะเล่านี่แหละ\"",
+    "Dam: \"I haven't slept soundly in a long time. No joke. It's because of what I'm about to tell you.\""
+  ],
+  [
+    "ดำ: \"ลุงที่จะมาเคยอยู่ค่ายพักพิงน้ำท่วมที่ผมไปขนข้าวสารให้ ตอนนั้นผมแอบหักข้าวสารไปขายหลายกระสอบ ลุงอาจเป็นหนึ่งในคนที่ต้องอดข้าว ผมไม่รู้ว่าลุงรู้เรื่องนี้หรือเปล่าครับ\"",
+    "Dam: \"The old man stayed at a flood shelter where I hauled rice. I skimmed off several sacks and sold them. He may be one of the people who went hungry. I don't know if he knows.\""
+  ],
+  [
+    "ดำ: \"ท่านตัดสินแล้ว ผมขอพูดกับลุงที่ประตูสวรรค์สักคำได้ไหมครับ\"",
+    "Dam: \"You've ruled. May I have a word with him at Heaven's Gate?\""
+  ],
+  [
+    "ดำ: \"ผมจะไม่พูดคำว่าขอบคุณหรอกครับ แต่คืนนี้ผมจะลองนอนให้หลับ\"",
+    "Dam: \"I'm not going to say thank you. But tonight I'll try to get some sleep.\""
+  ],
+  [
+    "ให้ดำพูด",
+    "Let Dam speak"
+  ],
+  [
+    "ให้ดำเงียบ ส่งเขาไปตามปกติ",
+    "Keep Dam quiet, send the man on as usual"
+  ],
+  [
+    "ดำ: \"ลุงครับ ข้าวสารของค่ายตอนนั้น ผมเป็นคนแอบหักไปขายเองครับ\"",
+    "Dam: \"Uncle, the shelter's rice back then... I'm the one who skimmed it off and sold it.\""
+  ],
+  [
+    "ชายชรา: \"ข้ารู้ ข้ารู้ตั้งแต่เห็นเด็กที่ขนข้าวมาแล้วก้มหน้า ข้าไม่ได้โกรธ เด็กตัวเล็กได้กินก่อนข้า ข้าก็พอแล้ว\"",
+    "Old Man: \"I know. I've known since I saw the boy who hauled the rice hang his head. I wasn't angry. The little ones got to eat before me. That was enough.\""
+  ],
+  [
+    "ชายชรา: \"แต่ข้าไม่ได้บอกว่ามันไม่เป็นไรนะ เอ็งจำมันไว้ แล้วไปนอนเสียที\"",
+    "Old Man: \"Mind you, I didn't say it was all right. You remember it. Then go get some sleep already.\""
+  ],
+  [
+    "ดำ: \"ผมเข้าใจครับ ผมจะไม่พูดกับลุง และจะแบกเรื่องนี้ไว้ต่อไป\"",
+    "Dam: \"I understand. I won't speak to him, and I'll go on carrying this.\""
+  ],
+  [
+    "คนที่ไม่กล้ามองหน้า",
+    "He Who Dares Not Look"
+  ],
+  [
+    "กุมภัณฑ์ผู้เฝ้าประตูสุวรรณภูมิทักท่านว่า \"ท่านเคยเดินผ่านบ่อยจังเลย ช่วงนี้หายไปนาน คิดถึงข้าหรือ\" แล้วหัวเราะ",
+    "Kumphan, keeper of the Suvarnabhumi gate, greets you. \"You used to pass by all the time. Haven't seen you lately. Miss me, did you?\" He laughs."
+  ],
+  [
+    "แต่สองมือของกุมภัณฑ์สั่น เหมือนมีเรื่องที่ยังไม่กล้าพูด",
+    "But Kumphan's hands are trembling, as if there's something he doesn't yet dare to say."
+  ],
+  [
+    "กุมภัณฑ์: \"ข้าไม่ได้ขอให้ท่านกลับมาหรอกนะ ... (กระแอม) มีวิญญาณดวงหนึ่งกำลังจะมาถึงประตูนี้ ข้ารู้เพราะเธอเดินมาตามทางเดียวกับที่ข้าเคยยืนดักคนเมื่อก่อน\"",
+    "Kumphan: \"I'm not asking you to come back, mind you... (ahem) A soul is about to reach this gate. I know, because she's walking the same path where I used to lie in wait for people.\""
+  ],
+  [
+    "กุมภัณฑ์: \"เธอเป็นเหลนของคนที่ข้าเคยทำร้าย ข้าไม่ขอให้ท่านผ่อนโทษให้เธอเพราะข้า ขอให้ท่านตัดสินตามกรรมของเธอ ไม่ใช่ตามความรู้สึกผิดของข้า\"",
+    "Kumphan: \"She is the great-grandchild of someone I once harmed. I don't ask you to go easy on her for my sake. Judge her by her karma, not by my guilt.\""
+  ],
+  [
+    "กุมภัณฑ์: \"ท่านตัดสินแล้ว ข้าขอยืนต่อหน้าเธอสักครู่ได้ไหม โดยไม่พูดอะไรทั้งสิ้น\"",
+    "Kumphan: \"You've ruled. May I stand before her for a moment, without saying a thing?\""
+  ],
+  [
+    "กุมภัณฑ์: \"แต่ข้าต้องบอกท่านไว้ก่อน ความแค้นนี้ไม่ได้อยู่ในตัวเธอคนเดียว มันถูกเล่าสืบกันมาหลายรุ่น ข้าไม่แน่ใจว่าเรื่องที่เล่ามันจะยอมให้ข้ายืนเฉย ๆ\"",
+    "Kumphan: \"But I should warn you. This grudge isn't just in her. It's been handed down for generations. I'm not sure the story she was told will let me simply stand there.\""
+  ],
+  [
+    "กุมภัณฑ์: \"ข้าเฝ้าประตูนี้มาก่อนที่ท่านจะเกิด วันนี้ข้าเพิ่งรู้ว่า อีกฝั่งหนึ่งของประตูก็มีคนเฝ้าอยู่ด้วย\"",
+    "Kumphan: \"I've guarded this gate since before you were born. Only today did I learn that someone keeps watch on the other side of it too.\""
+  ],
+  [
+    "อนุญาต ให้ยักษ์ยืนต่อหน้าเธอ",
+    "Allow it: let the yaksha stand before her"
+  ],
+  [
+    "ไม่อนุญาต ให้เธอผ่านประตูไปเงียบ ๆ",
+    "Refuse: let her pass through in silence"
+  ],
+  [
+    "หญิงเฒ่าผู้สืบแค้นมองหน้ายักษ์เป็นครั้งแรก ยักษ์ย่อตัวลงต่อหน้าเธอ",
+    "The old woman who inherited the grudge looks the yaksha in the face for the first time. The yaksha crouches low before her."
+  ],
+  [
+    "หญิงเฒ่า: \"ตัวใหญ่ ... แต่ตาเหมือนคนแก่ ๆ ทั่วไปนะ\"",
+    "Old Woman: \"You're big... but your eyes are just like any old person's.\""
+  ],
+  [
+    "ยักษ์: \"ข้าไม่ได้นั่งนะ ข้าแค่ย่อลงดูพื้น\"",
+    "Yaksha: \"I'm not sitting. I just crouched to look at the ground.\""
+  ],
+  [
+    "ยักษ์หันหลังให้และยืนนิ่ง จนวิญญาณหญิงเฒ่าเดินพ้นประตูไป",
+    "The yaksha turns his back and stands motionless until the old woman's soul has passed through the gate."
+  ],
+  [
+    "ยักษ์: \"ข้ายังไม่พร้อมสบตาเธอ ... เก็บไว้ก่อนก็แล้วกัน\"",
+    "Yaksha: \"I'm not ready to meet her eyes yet... Let's save it for another time.\""
+  ],
+  [
+    "ธูปหนึ่งดอกสำหรับคนที่ไม่เคยพัก",
+    "Incense for One Who Never Rests"
+  ],
+  [
+    "บุญ: \"บัฟเฟอร์ที่โตมากับผม อยู่ที่นรกเครือข่ายครับ เขาคอยรับฟังเรื่องเศร้าของคนแปลกหน้าทุกคืน ผมเป็นห่วง จึงฝากธูปหนึ่งดอกกับข้อความสั้น ๆ ว่า 'พักบ้างนะ' ผมเขียนมากกว่านี้ไม่เป็น\"",
+    "Boon: \"Buffer, who grew up with me, is in Cyberhell. Every night he listens to strangers' sorrows. I'm worried, so I'm sending one stick of incense and a short note: 'Get some rest.' I don't know how to write more.\""
+  ],
+  [
+    "บัฟเฟอร์: \"บุญฝากให้ผมพักเหรอครับ ... ผมไม่เคยปิดห้องรับฟังก่อนที่คนสุดท้ายจะออกไปเลย\"",
+    "Buffer: \"Boon wants me to rest?... I've never closed the listening room before the last person has left.\""
+  ],
+  [
+    "**[ให้จุดธูปแล้วหยุดรับเรื่องหนึ่งคืน]** → บัฟเฟอร์จุดธูปแล้วหยุดรับเรื่องหนึ่งคืน เขาพูดว่า \"ควันขึ้นแล้วครับ ... เงียบดีนะ ไม่มีใครรอคำตอบจากผม\"",
+    "**[Light the incense and take no stories for a night]** → Buffer lights the incense and takes no stories for one night. He says, \"The smoke's rising... Nice and quiet. No one's waiting for me to answer.\""
+  ],
+  [
+    "**[ให้เก็บธูปไว้จุดเมื่อพร้อม]** → บัฟเฟอร์เก็บธูปไว้ก่อน เขาพูดว่า \"ผมเก็บไว้ครับ ... ผมสัญญาว่าจะมีวันที่พร้อม\"",
+    "**[Keep the incense to light when ready]** → Buffer puts the incense away for now. He says, \"I'll keep it... I promise there'll be a day when I'm ready.\""
+  ],
+  [
+    "บุญ: \"ฟังเรื่องเศร้าของคนอื่นได้ แต่เรื่องเศร้าของตัวเองก็ต้องมีคนฟังเหมือนกันครับ ผมเองก็ควรฟังตัวเองบ้าง ขอบคุณที่ช่วยส่งธูปให้บัฟเฟอร์นะครับ\"",
+    "Boon: \"You can listen to other people's sorrows, but yours need someone to listen too. I should listen to myself more as well. Thank you for getting the incense to Buffer.\""
+  ],
+  [
+    "ให้จุดธูปแล้วหยุดรับเรื่องหนึ่งคืน",
+    "Light the incense and take no stories for a night"
+  ],
+  [
+    "ให้เก็บธูปไว้จุดเมื่อพร้อม",
+    "Keep the incense to light when ready"
+  ],
+  [
+    "ขนมปังก้อนที่เกินร้อย",
+    "The Loaf Beyond a Hundred"
+  ],
+  [
+    "ดำ: \"ลูกพี่ลูกน้องผมอยู่ที่ปัจฉิมครับ เขาขนขนมปังให้โรงทานหน้าหนาว ผมยังไม่เคยเจอเขา ฝากห่อข้าวนึ่งอุ่น ๆ ห่อนี้ไปให้ แล้วบอกเขาว่า ลังข้าวทางนี้ไม่ขาดนะ\"",
+    "Dam: \"My cousin is over in the West. He hauls bread for the winter alms kitchen. I've never met him. Take him this warm parcel of steamed rice, and tell him the rice crates over here aren't coming up short.\""
+  ],
+  [
+    "นัวร์: \"ข้าวยังอุ่นอยู่เลย ... ผมนับขนมปังสามรอบทุกคืน กลัวขาดแม้แต่ก้อนเดียว ฝากขนมปังก้อนนี้ไปให้พี่ดำครับ ก้อนที่ผมไม่ได้นับ ก้อนที่หนึ่งร้อยเอ็ด\"",
+    "Noir: \"The rice is still warm... I count the bread three times every night, scared of being even one loaf short. Take this loaf to Cousin Dam. The one I didn't count. Loaf one hundred and one.\""
+  ],
+  [
+    "ดำ: \"ขนมปังก้อนที่เกินร้อย ... ผมไม่เคยได้อะไรที่เกินมาก่อนเลยครับ นึกว่ามันจะขม แต่ไม่ขมนะ\"",
+    "Dam: \"A loaf beyond the hundred... I've never had anything extra before. I thought it'd taste bitter. It doesn't.\""
+  ],
+  [
+    "แพทย์ประจำบ้านผู้เซ็นใบสั่งยา",
+    "Prescription-Signing Resident"
+  ],
+  [
+    "แพทย์ประจำบ้านปีสุดท้ายของโรงพยาบาลใหญ่",
+    "Senior resident, major hospital"
+  ],
+  [
+    "ได้รับยกย่องเป็นดาวรุ่งของโรงพยาบาล ผู้ป่วยและผู้ร่วมงานเอ็นดู ใครเห็นก็นึกว่าเป็นหมอที่น่าไว้ใจที่สุดในตึก",
+    "Hailed as the hospital's rising star, adored by patients and colleagues. Anyone would take him for the most trustworthy doctor in the building"
+  ],
+  [
+    "เซ็นใบสั่งยาที่ให้ยาผิดขนานแก่ผู้ป่วยหนึ่งราย",
+    "Signed a prescription that gave one patient the wrong medication"
+  ],
+  [
+    "เมื่อผู้ป่วยมีอาการแพ้ ปล่อยให้พยาบาลเวรดึกที่ให้ยาตามคำสั่งปากเปล่าของตนรับผิดแทนทั้งหมด และลบคำสั่งปากเปล่านั้นออกจากบันทึก",
+    "When the patient had an allergic reaction, let the night nurse who gave the drug on his verbal order take all the blame, and erased that verbal order from the record"
+  ],
+  [
+    "รู้ว่าพยาบาลคนนั้นถูกลดขั้นและย้ายเวร แต่เงียบมาหลายปีเพราะกลัวเสียตำแหน่ง",
+    "Knew that nurse was demoted and moved to another shift, but stayed silent for years for fear of losing his position"
+  ],
+  [
+    "เปิดตรวจรักษาคนไข้ยากไร้ในคลินิกอาสาทุกเสาร์",
+    "Sees poor patients at a volunteer clinic every Saturday"
+  ],
+  [
+    "ได้รับรางวัลแพทย์ดีเด่นของโรงพยาบาล",
+    "Won the hospital's Outstanding Doctor Award"
+  ],
+  [
+    "ผลประเมินปีนั้นไม่นับเรื่องที่เขาปกปิดไว้ — บุญไม่นับให้",
+    "That year's evaluation left out what he had covered up — no merit counted"
+  ],
+  [
+    "\"ผมเป็นหมอมาตลอดชีวิตครับท่าน ผมช่วยคนไข้มานับไม่ถ้วน ผมไม่เข้าใจเลยว่าทำไมผมได้ขึ้นไปแล้วต้องถูกเรียกกลับมา\"",
+    "\"I've been a doctor all my life, sir. I've helped more patients than I can count. I just don't understand why I had to be called back after I'd already gone up.\""
+  ],
+  [
+    "ใบสั่งยาฉบับนั้นพยาบาลอ่านผิดเองครับ ผมเขียนถูกต้องทุกตัวอักษร",
+    "The nurse misread that prescription herself, sir. I wrote every letter of it correctly."
+  ],
+  [
+    "\"...คำสั่งปากเปล่าที่ผมสั่งก่อนเขียนน่ะเหรอครับ ผมลบมันออกจากบันทึกตั้งแต่คืนนั้นเลย\"",
+    "\"...The verbal order I gave before I wrote it? I erased that from the record that very night.\""
+  ],
+  [
+    "ท่านดูบุญของผมด้วยครับ — ผมได้รางวัลแพทย์ดีเด่นของโรงพยาบาล",
+    "Count my merit too: I won the hospital's Outstanding Doctor Award."
+  ],
+  [
+    "ท่านถามว่าผลประเมินปีนั้นรวมรายงานอุบัติการณ์เรื่องยาหรือไม่ เขาเงียบ — รายงานฉบับนั้นถูกกันออกไปตั้งแต่ต้น",
+    "You ask whether that year's evaluation included the medication incident report. He goes silent. That report was left out from the start."
+  ],
+  [
+    "เรื่องใบสั่งยาผมยอมรับครับ ผมเขียนผิดจริง",
+    "The prescription, I admit. I did write it wrong."
+  ],
+  [
+    "ผมรู้ว่ามีใครรับแทนผมครับ ผมแค่ไม่กล้าพูด",
+    "I know someone took the blame for me. I just didn't dare speak up."
+  ],
+  [
+    "หญิงเฒ่าผู้สืบแค้น",
+    "Grudge-Bearing Old Woman"
+  ],
+  [
+    "หญิงเฒ่าเจ้าของนาในหมู่บ้านต้นน้ำ",
+    "Old paddy owner from upriver"
+  ],
+  [
+    "เลี้ยงหลานกำพร้าสามคนจนเรียนจบ คนในหมู่บ้านนับถือว่าเป็นผู้ใหญ่ที่เข้มแข็งที่สุด แต่ไม่เคยยอมเดินผ่านหมู่บ้านฝั่งตรงข้ามแม้แต่ครั้งเดียว",
+    "Raised three orphaned grandchildren until they finished school. The village respects her as its strongest elder, yet not once has she been willing to walk through the village across the way"
+  ],
+  [
+    "ปิดทางน้ำเข้านาของหมู่บ้านฝั่งตรงข้ามจนข้าวเสียหายสองฤดู",
+    "Shut off the water to the paddies of the village across the way, ruining two seasons of rice"
+  ],
+  [
+    "เรื่องที่ตระกูลเล่าสืบกันมาว่าคนหมู่บ้านนั้นทำร้ายบรรพบุรุษของเธอ ความจริงคือผู้ทำร้ายเป็นยักษ์ประจำทาง ไม่ใช่คนหมู่บ้านนั้น แต่ไม่มีใครกล้าเอ่ยถึงยักษ์ จึงเล่ากันมาว่าเป็นคนข้างบ้าน",
+    "Her family has always said people of that village harmed her ancestor. In truth it was a yaksha that haunted the road, not a villager, but no one dared speak of the yaksha, so the story became that it was the neighbors"
+  ],
+  [
+    "รู้เรื่องที่เล่าคลาดเคลื่อนตั้งแต่ปีที่สี่ แต่ไม่ยอมเปิดทางน้ำคืนเพราะอายคนในตระกูล",
+    "Knew from the fourth year that the story was wrong, but would not reopen the water for fear of losing face before her family"
+  ],
+  [
+    "เลี้ยงหลานกำพร้าสามคนจนเรียนจบด้วยมือตัวเอง",
+    "Raised three orphaned grandchildren through school with her own hands"
+  ],
+  [
+    "\"ดิฉันแค่ทำตามที่ผู้ใหญ่ในตระกูลสอนมาค่ะ ท่านจะให้ดิฉันเป็นคนแรกที่หยุดหรือคะ\"",
+    "\"I only did what the elders of my family taught me, sir. Would you have me be the first to stop?\""
+  ],
+  [
+    "ท่านคะ ถ้าดิฉันบอกว่าดิฉันรู้มานานแล้วว่าโทษผิดคน แต่ไม่รู้จะเริ่มพูดกับใครก่อน ท่านจะฟังไหมคะ",
+    "Sir, if I told you I have long known the blame fell on the wrong ones, but did not know whom to tell first, would you listen?"
+  ],
+  [
+    "เธอไม่ได้ขอให้ใครยกโทษ เธอเล่าว่าไม่มีใครในตระกูลเคยถามเลยว่าเรื่องที่เล่าสืบกันมานั้นจริงหรือไม่ เธอจึงถือความจริงนี้ไว้คนเดียวตั้งแต่ปีที่สี่",
+    "She asks no one's forgiveness. She says no one in her family ever asked whether the story handed down was true, so she has carried this truth alone since the fourth year."
+  ],
+  [
+    "ดิฉันไม่เคยปิดน้ำใครค่ะ น้ำมันแห้งเองตามฤดู",
+    "I never shut off anyone's water. It simply dried up with the season."
+  ],
+  [
+    "\"...ดิฉันนับเวรเฝ้าประตูน้ำด้วยตัวเองค่ะ จะแห้งเองได้ยังไงคะ\"",
+    "\"...I counted off the watches at the sluice gate myself. How could it have dried up on its own?\""
+  ],
+  [
+    "เรื่องปิดทางน้ำดิฉันยอมรับค่ะ ดิฉันทำจริง สองฤดู",
+    "Shutting off the water, I admit. I did it. Two seasons."
+  ],
+  [
+    "ปีที่สี่ ดิฉันรู้แล้วค่ะว่าเรื่องที่เล่ากันมาไม่จริง แต่ดิฉันไม่กล้าบอกใคร",
+    "In the fourth year, I learned the story was not true. But I did not dare tell anyone."
+  ],
+  [
+    "ดิฉันไม่กล้ามองหน้าผู้เฝ้าประตูตรงนั้นเลยค่ะ ไม่ใช่เพราะกลัวเขา แต่เพราะดิฉันรู้ว่าดิฉันโทษผิดคน",
+    "I cannot bring myself to look the keeper of that gate in the face. Not because I fear him, but because I know I blamed the wrong ones."
+  ],
+  [
+    "ชายชราในค่ายพักพิง",
+    "Old Man at the Shelter"
+  ],
+  [
+    "ผู้ประสบอุทกภัยที่อยู่ค่ายพักพิงนานสามเดือน",
+    "Flood victim, 3 months sheltered"
+  ],
+  [
+    "ตายด้วยโรคชราในศาลาค่ายหลังน้ำลด อายุเจ็ดสิบสอง",
+    "Died of old age in the shelter hall after the water went down, aged seventy-two"
+  ],
+  [
+    "ตะคอกใส่อาสาสมัครหนุ่มคนหนึ่งในวันที่ข้าวสารแจกไม่ทัน",
+    "Snapped at a young volunteer on a day the rice handout fell short"
+  ],
+  [
+    "แบ่งข้าวส่วนของตนให้เด็กในค่ายตลอดหลายวันที่ข้าวสารขาด",
+    "Shared his own rice with the shelter's children through the many days it ran short"
+  ],
+  [
+    "ช่วยเฝ้าเปลเด็กเล็กให้แม่ที่ไปรับของ",
+    "Watched over the little ones' cradles for mothers who went to collect supplies"
+  ],
+  [
+    "ไม่เคยโทษใครเรื่องข้าวสารขาด แม้ไม่รู้ว่ามันขาดเพราะอะไร",
+    "Never blamed anyone for the rice shortage, though he did not know what caused it"
+  ],
+  [
+    "\"ข้าไม่รู้หรอกว่าข้าทำอะไรผิด ข้าตะคอกเด็กหนุ่มคนนั้นไปคำหนึ่ง ข้าอยากขอโทษเขาเท่านั้นเอง\"",
+    "\"I don't rightly know what I did wrong. I snapped one sharp word at that young lad. All I want is to tell him I'm sorry.\""
+  ],
+  [
+    "เรื่องตะคอกอาสาสมัครข้ายอมรับ ข้าหิว หงุดหงิด แล้วพูดแรงไป",
+    "Snapping at that volunteer, I admit. I was hungry and cross, and I spoke too harshly."
+  ],
+  [
+    "ข้าไม่รู้จะแก้ตัวยังไง เพราะข้าไม่รู้ว่าถูกกล่าวหาเรื่องอะไร",
+    "I don't know how to defend myself, for I don't know what I'm accused of."
+  ],
+  [
+    "ถ้าข้าต้องรับวาระ ข้าขอทราบก่อนได้ไหมว่าเพราะอะไร",
+    "If I have to serve a term, may I know why first?"
+  ],
+  [
+    "ข้าขอโทษที่พูดมาก ข้าแค่อยากให้เด็กหนุ่มคนนั้นรู้ว่าข้าไม่ได้โกรธเขา",
+    "Sorry for going on so long. I only want that young lad to know I wasn't angry with him."
+  ],
+  [
+    "🔮 กระจกส่องแล้วว่างเปล่า — ไม่มีเรื่องใดซ่อนอยู่เลย เรื่องข้าวสารที่ขาดไปในค่ายครั้งนั้น เขาไม่ได้มีส่วนเลยแม้แต่น้อย",
+    "🔮 The mirror finds nothing — not one hidden deed. He had no part whatsoever in the shelter's missing rice."
+  ],
+  [
+    "ดำยืนอยู่ข้างประตูสวรรค์ มองชายชราเดินผ่านไป แล้วถามเสียงเบาว่า \"ท่านครับ ผมขอพูดกับเขาสักคำได้ไหม\"",
+    "Dam stands beside Heaven's Gate, watching the old man pass, then asks softly, \"Sir, may I have just one word with him?\""
+  ],
+  [
+    "ดำยืนนิ่งอยู่ข้างโต๊ะ ไม่ได้พูดอะไร แต่มือที่ถือห่อเสบียงสั่นเล็กน้อย",
+    "Dam stands still beside the desk and says nothing, but the hand holding the ration bundle trembles a little."
+  ],
+  [
+    "เงาแค้นสืบตระกูล",
+    "Shades of an Inherited Grudge"
+  ],
+  [
+    "ยักษ์ก้าวมายืนตรงหน้าหญิงเฒ่า ไม่ยกคทา ไม่ก้มหน้า",
+    "The yaksha steps in front of the old woman. He neither raises his club nor hangs his head."
+  ],
+  [
+    "เงาหลายร่างผุดขึ้นจากพื้นรอบประตู ไม่มีใบหน้า มีแต่ปากที่พึมพำพร้อมกัน",
+    "Shadows rise from the ground all around the gate. They have no faces, only mouths, muttering as one."
+  ],
+  [
+    "เงาแค้น: \"เป็นคนหมู่บ้านนั้น ... เป็นคนหมู่บ้านนั้น ... เล่าไว้อย่างนี้ ต้องแค้นอย่างนี้\"",
+    "Grudge Shade: \"It was those villagers... it was those villagers... So the tale was told, so the grudge must be held.\""
+  ],
+  [
+    "กุมภัณฑ์: \"ไม่ใช่เขา เป็นข้าเอง ท่านไม่ต้องช่วยข้า ท่านช่วยกันไม่ให้พวกมันแตะเธอ ที่เหลือข้ารับเอง\"",
+    "Kumphan: \"It wasn't them. It was me. Don't help me. Just keep them from touching her. I'll take the rest.\""
+  ],
+  [
+    "ยักษ์หันหลังให้หญิงเฒ่าและยืนนิ่ง",
+    "The yaksha turns his back to the old woman and stands motionless."
+  ],
+  [
+    "เงาหลายร่างกรูเข้ามาจากใต้พื้นประตู ไม่ยอมให้เธอเดินผ่านไปโดยยังไม่ได้แค้น",
+    "Shadows swarm up from beneath the gate floor, refusing to let her pass with the grudge still unavenged."
+  ],
+  [
+    "เงาแค้น: \"ผ่านไม่ได้ ... ยังไม่ได้แค้น ... ผ่านไม่ได้\"",
+    "Grudge Shade: \"No passing... not yet avenged... no passing.\""
+  ],
+  [
+    "กุมภัณฑ์: \"ข้าหันหลังให้เธอ แต่ไม่ได้หันหลังให้พวกมัน ท่านช่วยข้ายืนที\"",
+    "Kumphan: \"My back is to her, not to them. Help me stand my ground.\""
+  ],
+  [
+    "เงาแค้นตัวสุดท้ายหยุดตรงหน้ายักษ์ แล้วสลายเป็นควันบาง ๆ เหมือนเรื่องเล่าที่ไม่มีใครเล่าต่อ",
+    "The last Grudge Shade stops before the yaksha, then fades into thin smoke, like a tale no one passes on."
+  ],
+  [
+    "กุมภัณฑ์: \"ข้ารับได้ทุกคมของมัน แต่คมที่ข้าต้องรับจริง ๆ ยังเหลืออยู่ตรงหน้านี้\"",
+    "Kumphan: \"I can take every blade they've got. But the one I truly have to take is still right here in front of me.\""
+  ],
+  [
+    "เงาแค้นตัวสุดท้ายหยุดกลางประตู แล้วสลายเป็นควันบาง ๆ เหมือนเรื่องเล่าที่ไม่มีใครเล่าต่อ",
+    "The last Grudge Shade stops in the middle of the gate, then fades into thin smoke, like a tale no one passes on."
+  ],
+  [
+    "กุมภัณฑ์: \"ข้าหันหลังให้ ไม่ใช่เพราะข้าหนี ข้าหันเพื่อให้เธอมีที่เดิน\"",
+    "Kumphan: \"I turn my back, but not to run. I turn so she has room to walk.\""
+  ],
+  [
+    "เงาแค้นถอยลงใต้พื้นประตู หญิงเฒ่าไม่ถูกแตะ",
+    "The Grudge Shades sink back beneath the gate floor. The old woman is untouched."
+  ],
+  [
+    "กุมภัณฑ์: \"เรื่องเล่ามันเล่าเก่งกว่าข้า ท่านตั้งหลักก่อน ข้ายังยืนอยู่ตรงนี้\"",
+    "Kumphan: \"That story's better at telling itself than I am. Get your footing. I'm still standing right here.\""
+  ],
+  [
+    "✓ กุมภัณฑ์เรียนท่าไม้ตาย \"พลังของผู้พิทักษ์\"",
+    "✓ Kumphan learned the ultimate \"Guardian's Might\""
+  ],
+  [
+    "เงาแค้นเล่าเรื่อง",
+    "Storytelling Grudge Shade"
+  ],
+  [
+    "เรื่องเล่าที่เล่าผิดคน",
+    "A tale that blames the wrong one"
+  ],
+  [
+    "เงาแค้น",
+    "Grudge Shade"
+  ],
+  [
+    "พึมพำพร้อมกัน",
+    "Muttering as one"
+  ],
+  [
+    "ยักษ์ทวารบาลเข้าร่วมทีม",
+    "The Gate Yaksha Joins the Team"
+  ],
+  [
+    "ทีม 4 คน",
+    "Team of 4"
+  ],
+  [
+    "ยักษ์ทวารบาลเข้าช่วยทีมแล้ว ปลดล็อกบัญชาการประสานยมทูตพิพากษา",
+    "The gate yaksha has joined the fight. Team Judgment unlocked"
+  ],
+  [
+    "คดีที่ 12 · นางสีดา",
+    "Case 12 · Sita"
+  ],
+  [
+    "หนุมานยอมรับ",
+    "Hanuman Yields"
+  ],
+  [
+    "ท่านผ่านการทดสอบของหนุมาน พระนางยังปลอดภัย",
+    "You have passed Hanuman's test. Lady Sita is still safe."
+  ],
+  [
+    "ต่อ",
+    "Continue"
+  ],
+  [
+    "PHANTOM-404: แฟ้มนางสีดาถูกแก้โดยผู้ไม่อยู่ในทะเบียนสาขาใด วิญญาณยังไม่ถึงกำหนดแต่ถูกเรียกลงมา นิราจะตรวจแฟ้มเก่าย้อนหลังต่อ",
+    "PHANTOM-404: Sita's file was altered by someone who appears in no branch registry. A soul not yet due was called down. Nira will keep checking the older files."
+  ],
+  [
+    "ศึกปกป้องพระนาง · ท่านหนุมาน",
+    "Defending Sita · Hanuman"
+  ],
+  [
+    "นางสีดา",
+    "Sita"
+  ],
+  [
+    "ชายาแห่งพระราม ผู้ถูกเรียกลงมาตามบัญชี",
+    "Rama's consort, summoned by the ledger"
+  ],
+  [
+    "แฟ้มสั่งให้รับโทษ 9 วาระ ไม่ระบุความผิด",
+    "The file orders 9 terms of punishment. No offense is stated."
+  ],
+  [
+    "(นิราอ่านแล้ว.. รู้สึกว่าบัญชีมีความไม่ปกติ)",
+    "(Reading it... Nira senses that something is off about the ledger)"
+  ],
+  [
+    "\"หม่อมฉันไม่ทราบว่า แฟ้มเขียนความผิดว่าอะไรไว้เจ้าค่ะ ทราบเพียงแค่ถูกเรียกมา\"",
+    "\"I do not know what offense the file records, my lord. I know only that I was summoned.\""
+  ],
+  [
+    "หม่อมฉันมาตามที่บัญชีเรียกเจ้าค่ะ ท่านจะตัดสินอย่างไร หม่อมฉันขอฟัง",
+    "I have come as the ledger summoned me, my lord. Whatever you decide, I will hear it."
+  ],
+  [
+    "หม่อมฉันไม่เคยทำสิ่งใด ที่ต้องรับโทษ 9 วาระเจ้าค่ะ",
+    "I have never done anything that calls for 9 terms of punishment, my lord."
+  ],
+  [
+    "นิราเทียบกับแฟ้มต้นฉบับ หมึกในช่องผู้กระทำเข้มกว่าบรรทัดอื่นของหน้าเดียวกัน",
+    "Nira compares it with the source file. The ink in the Perpetrator field is darker than the other lines on the same page."
+  ],
+  [
+    "หม่อมฉันไม่ขอให้ท่านเมตตา เพราะหม่อมฉันเป็นใครเจ้าค่ะ ขอเพียงให้ตัดสินจากความจริง",
+    "I do not ask for your mercy because of who I am, my lord. I ask only that you judge by the truth."
+  ],
+  [
+    "ถ้าท่านจะถามสิ่งใดอีก หม่อมฉันยินดีตอบเจ้าค่ะ",
+    "If there is anything more you would ask, I will gladly answer, my lord."
+  ],
+  [
+    "ส่องกระจกแล้ว ไม่พบเรื่องใดซ่อนอยู่ในใจพระนางเลย",
+    "The mirror finds nothing at all hidden in her heart."
+  ],
+  [
+    "ยมบาทน้อยมองพระนางเดินกลับขึ้นไปพร้อมหนุมาน แล้วนิราก็ปิดแฟ้มเล่มนั้นลงช้า ๆ ด้วยสองมือ",
+    "Little Yama watches her go back up with Hanuman. Then, with both hands, Nira slowly closes that file."
+  ],
+  [
+    "ยมบาทน้อย: \"ผมออกหมายตามระดับที่เลือกครับ\"",
+    "Yama: \"I'm issuing the warrant at the level I've chosen.\""
+  ],
+  [
+    "นางสีดา: \"หม่อมฉันรับฟังเจ้าค่ะ\"",
+    "Sita: \"I am listening, my lord.\""
+  ],
+  [
+    "บรรยาย: ตราหมายกดลงบนกระดาษ ผู้คุมยังไม่ทันก้าวเข้ามา แสงสีทองแหวกเมฆดำเหนือแท่นตัดสินลงมา",
+    "Narration: The seal presses down on the warrant. Before the guard can step forward, golden light breaks through the dark clouds above the dais."
+  ],
+  [
+    "ยมบาทน้อย: \"ผมไม่ลงโทษครับ เชิญพระนางรอที่ประตูสวรรค์\"",
+    "Yama: \"I will not sentence you. Please wait at Heaven's Gate, my lady.\""
+  ],
+  [
+    "นางสีดา: \"ขอบพระคุณเจ้าค่ะ\"",
+    "Sita: \"Thank you, my lord.\""
+  ],
+  [
+    "บรรยาย: ประตูสวรรค์ยังไม่ทันเปิด แสงสีทองแหวกเมฆดำเหนือแท่นตัดสินลงมา",
+    "Narration: Before Heaven's Gate can open, golden light breaks through the dark clouds above the dais."
+  ],
+  [
+    "ยมบาทน้อย: \"ผมขอพักคดีนี้ไว้ก่อนครับ เพื่อตรวจสอบแฟ้ม\"",
+    "Yama: \"I'm putting this case on hold for now, so the file can be checked.\""
+  ],
+  [
+    "นิรา: \"รับทราบค่ะ ดิฉันจะเปิดแฟ้มต้นฉบับทันที\"",
+    "Nira: \"Understood, sir. I will open the source file at once.\""
+  ],
+  [
+    "นางสีดา: \"ขอบพระคุณเจ้าค่ะ หม่อมฉันจะรอ\"",
+    "Sita: \"Thank you, my lord. I will wait.\""
+  ],
+  [
+    "บรรยาย: นิราเริ่มพลิกหน้าแฟ้ม แล้วแสงสีทองก็แหวกเมฆดำเหนือแท่นตัดสินลงมา",
+    "Narration: Nira begins turning the pages of the file, and golden light breaks through the dark clouds above the dais."
+  ],
+  [
+    "คดีพยาบาลห้องฉุกเฉิน",
+    "The ER Nurse Case"
+  ],
+  [
+    "ลายมือในแฟ้มต้นทางที่สลับเลขเป็นของเพื่อนร่วมโต๊ะเดิมของนิรา",
+    "The handwriting behind the swapped numbers in the source file belongs to Nira's old deskmate"
+  ],
+  [
+    "รับทราบ",
+    "Understood"
+  ],
+  [
+    "บรรยาย: พื้นแท่นตัดสินสั่นสะเทือน แสงสีทองแหวกเมฆดำลงมาก่อนหมายจะถึงมือผู้คุม วานรร่างขาวสง่าลงยืนขวางหน้านางสีดา มือหนึ่งถือจดหมายประทับตราพระราม",
+    "Narration: The dais trembles. Golden light breaks through the dark clouds before the warrant reaches the guard. A white monkey warrior lands in front of Sita, holding a letter bearing Rama's seal."
+  ],
+  [
+    "ยมบาทน้อย: \"ท่านหนุมาน หมายนั้นผมยังไม่ได้บังคับใช้ครับ ขอผมตรวจแฟ้มก่อนได้ไหมครับ\"",
+    "Yama: \"Hanuman, I haven't enforced the warrant yet. May I check the file first?\""
+  ],
+  [
+    "บรรยาย: พื้นแท่นตัดสินสั่นสะเทือน แสงสีทองแหวกเมฆดำลงมาก่อนประตูสวรรค์จะเปิด วานรร่างขาวสง่าลงยืนขวางหน้านางสีดา มือหนึ่งถือจดหมายประทับตราพระราม",
+    "Narration: The dais trembles. Golden light breaks through the dark clouds before the gates of Heaven open. A white monkey warrior lands in front of Sita, holding a letter bearing Rama's seal."
+  ],
+  [
+    "ยมบาทน้อย: \"ท่านหนุมาน ผมเพิ่งตัดสินให้พระนางไม่ต้องรับโทษครับ ท่านไม่ต้องห่วง\"",
+    "Yama: \"Hanuman, I've just ruled that she need not be punished. Please don't worry.\""
+  ],
+  [
+    "บรรยาย: พื้นแท่นตัดสินสั่นสะเทือน แสงสีทองแหวกเมฆดำลงมาขณะนิราพลิกแฟ้ม วานรร่างขาวสง่าลงยืนขวางหน้านางสีดา มือหนึ่งถือจดหมายประทับตราพระราม",
+    "Narration: The dais trembles. Golden light breaks through the dark clouds as Nira turns a page in the file. A white monkey warrior lands in front of Sita, holding a letter bearing Rama's seal."
+  ],
+  [
+    "ยมบาทน้อย: \"ท่านหนุมาน ผมกำลังตรวจแฟ้มของพระนางอยู่พอดีครับ ขอเวลาอีกหน่อย\"",
+    "Yama: \"Hanuman, I'm reviewing her file right now. Please give me a little more time.\""
+  ],
+  [
+    "นางสีดา: \"หม่อมฉันไม่ถือโทษท่านเจ้าค่ะ ท่านทำตามบัญชีที่ท่านได้รับ\"",
+    "Sita: \"I hold nothing against you, my lord. You acted on the ledger you were given.\""
+  ],
+  [
+    "ยมบาทน้อย: \"ผมต่างหากที่ต้องขออภัยพระนางครับ ที่เกือบออกหมายโดยไม่ตรวจก่อน\"",
+    "Yama: \"I'm the one who should apologize, my lady. I nearly issued a warrant without checking first.\""
+  ],
+  [
+    "นางสีดา: \"ขอบพระคุณที่ท่านไม่ตัดสินจากบัญชีเพียงอย่างเดียวเจ้าค่ะ\"",
+    "Sita: \"Thank you, my lord, for not judging by the ledger alone.\""
+  ],
+  [
+    "ยมบาทน้อย: \"ผมต่างหากที่ต้องขอบคุณครับ ที่พระนางใจเย็นพอให้ผมตรวจ\"",
+    "Yama: \"I'm the one who should thank you, my lady, for being patient enough to let me check.\""
+  ],
+  [
+    "นางสีดา: \"ขอบพระคุณที่ท่านฟังหม่อมฉันก่อนอ่านบัญชีเจ้าค่ะ\"",
+    "Sita: \"Thank you, my lord, for hearing me before you read the ledger.\""
+  ],
+  [
+    "ส่งพระนางกลับ",
+    "Sending Her Home"
+  ],
+  [
+    "บรรยาย: นิราประทับตรายกเลิกข้อหา แล้วเขียนกำกับท้ายแฟ้มว่า \"ผู้ถูกเรียกก่อนกำหนด คืนอายุขัยเต็ม\" ประตูสวรรค์เปิดออกช้า ๆ\n",
+    "Narration: Nira stamps the charge dismissed, then notes at the foot of the file: \"Summoned before her time. Full lifespan restored.\" Heaven's Gate slowly opens.\n"
+  ],
+  [
+    "ขอบคุณที่ไม่ตัดสินจากบัญชี",
+    "Not by the Ledger Alone"
+  ],
+  [
+    "หนุมาน: \"ข้าค้อมศีรษะให้ศาลแห่งนี้ ข้าขอพระนางกลับไปหาพระรามเจ้า เจ้านายของข้าคงรออยู่\"\n",
+    "Hanuman: \"I bow my head to this court. Let me take my lady back to Lord Rama. My master must be waiting.\"\n"
+  ],
+  [
+    "บรรยาย: หนุมานประคองพระนางขึ้นไปตามแสงทอง ประตูสวรรค์ปิดลงเบา ๆ นิรายังยืนมองแฟ้มเล่มนั้นอยู่อีกครู่",
+    "Narration: Hanuman gently escorts her up along the golden light. Heaven's Gate closes softly. Nira stands looking at that file a while longer."
+  ],
+  [
+    "ชื่อของผู้เฝ้าด่าน",
+    "The Gatekeeper's Name"
+  ],
+  [
+    "ข้าชื่อกุมภัณฑ์",
+    "My Name Is Kumphan"
+  ],
+  [
+    "บรรยาย: ยักษ์ร่างเขียวคล้ำผู้เพิ่งก้าวออกมาช่วยสู้ ยกมือเกาท้ายทอย มืออีกข้างยังกำกระบองไว้แน่น\n",
+    "Narration: The dark green yaksha who just stepped out to join the fight scratches the back of his neck, his other hand still gripping his club tight.\n"
+  ],
+  [
+    "ยักษ์เขียว: \"เอ่อ ... ท่านยังไม่ทันถามชื่อข้าเลยนะ ข้าชื่อกุมภัณฑ์ (กระแอม) เพิ่งตามมาถึงด่านนี้ แต่ข้ายินดีช่วยท่านเต็มที่\"\n",
+    "Green Yaksha: \"Uh... you haven't even asked my name yet. I'm Kumphan. (ahem) I only just caught up to this gate, but I'm glad to help all I can.\"\n"
+  ],
+  [
+    "นิรา: \"บันทึกชื่อแล้วค่ะ กุมภัณฑ์ ผู้เฝ้าด่านสุวรรณภูมิ\"\n",
+    "Nira: \"Name recorded. Kumphan, keeper of the Suvarnabhumi gate.\"\n"
+  ],
+  [
+    "กุมภัณฑ์: \"ฮะ ฮะ ฟังแล้วเหมือนข้ามียศเลย\"",
+    "Kumphan: \"Heh, heh. Sounds like I've got a rank.\""
+  ],
+  [
+    "หนุมานหยุดมือ",
+    "Hanuman Stays His Hand"
+  ],
+  [
+    "หนุมานหยุดกำปั้นไว้กลางอากาศ",
+    "Hanuman's Fist Stops in Midair"
+  ],
+  [
+    "บรรยาย: ยมบาทน้อยทรุดลงบนแท่นตัดสิน เสียงนางสีดาเอ่ยห้าม หนุมานชะงักแล้วหันไปตามเสียง\n",
+    "Narration: Little Yama collapses on the dais. Sita's voice calls out to stop. Hanuman freezes, then turns toward the sound.\n"
+  ],
+  [
+    "หนุมาน: \"พระนาง...\"",
+    "Hanuman: \"My lady...\""
+  ],
+  [
+    "รอยหมึกจากข้างนอก",
+    "Ink from Outside"
+  ],
+  [
+    "แฟ้มเล่มนี้ไม่ถูกต้อง",
+    "This File Is Wrong"
+  ],
+  [
+    "บรรยาย: ศึกสงบ ฝุ่นบนแท่นตัดสินยังไม่ทันตก นิราก้าวออกมากางแฟ้มต้นฉบับบนแท่น แล้วไล่นิ้วตามเลขกำกับทีละบรรทัด\n",
+    "Narration: The battle is over, the dust on the dais not yet settled. Nira steps out, spreads the source file open on the dais and runs her finger down the reference numbers line by line.\n"
+  ],
+  [
+    "นิรา: \"ท่านคะ ขออภัยที่ขัดจังหวะ แฟ้มเล่มนี้ไม่ถูกต้องค่ะ ช่องอายุขัยของพระนางระบุว่ายังไม่ถึงกำหนด ตามระเบียบ วิญญาณที่ยังไม่ถึงกำหนดไม่ต้องลงมาถึงสถานพิพากษาเลยค่ะ\"",
+    "Nira: \"Sir, forgive the interruption. This file is wrong. Her lifespan field says she is not yet due. By regulation, a soul not yet due should never come down to the Court of Judgment at all.\""
+  ],
+  [
+    "ถูกแก้จากข้างนอก",
+    "Altered from Outside"
+  ],
+  [
+    "นิรา: \"ช่อง ผู้กระทำ กับ ผู้ถูกกระทำ ถูกสลับกันด้วยหมึกที่ใหม่กว่าส่วนอื่นของแฟ้ม ไม่มีเลขรับรองจากฝ่ายคัดกรรมสักบรรทัด ดิฉันไล่รอยแก้ย้อนกลับไปทุกโต๊ะในสำนักแล้วค่ะ ไม่มีโต๊ะไหนเป็นผู้แก้ คนที่แก้ไม่ได้อยู่ในนี้ค่ะ เขาแก้จากข้างนอก\"\n",
+    "Nira: \"The Perpetrator and Victim fields have been swapped, in ink newer than the rest of the file. Not one line carries a certification number from Karma Screening. I traced the change back through every desk in the office. No desk made it. Whoever did isn't in here. They altered it from outside.\"\n"
+  ],
+  [
+    "ยมบาทน้อย: \"ใครจะแก้บัญชีของยมโลกจากข้างนอกได้ครับ\"",
+    "Yama: \"Who could alter an Underworld ledger from outside?\""
+  ],
+  [
+    "นิรา: \"ท้ายบรรทัดที่แก้ มีรหัสผู้แก้ติดอยู่ค่ะ [PHANTOM-404] ดิฉันค้นทะเบียนทุกสาขาแล้ว ไม่มีรหัสนี้ ในรหัสของสำนักคัดกรรม เลขท้ายสี่ศูนย์สี่ หมายถึง ไม่พบต้นทาง ค่ะ\"\n",
+    "Nira: \"There's an editor code at the end of the altered line: [PHANTOM-404]. I searched every branch registry. No such code exists. In Karma Screening codes, a 404 ending means Source Not Found.\"\n"
+  ],
+  [
+    "นิรา: \"คนที่เลือกแก้ชื่อพระนาง ไม่ได้เลือกเพราะบังเอิญนะคะ เขาเลือกชื่อที่รู้อยู่แล้วว่าต้องมีคนตามลงมาทวงถามแน่ ๆ ดิฉันขอเก็บแฟ้มเล่มนี้เป็นหลักฐาน และขอตรวจแฟ้มเก่าย้อนหลังต่อ เล่มนี้อาจไม่ใช่เล่มแรกค่ะ\"",
+    "Nira: \"Whoever chose to alter her name didn't pick it by chance. They picked a name they knew someone would surely come down to demand answers for. I'd like to keep this file as evidence and go back through the older ones. This may not be the first.\""
+  ],
+  [
+    "\nหนุมาน: \"ผู้ใดเอาชื่อพระนางมาเป็นเหยื่อ ข้าจะตามไปคุยด้วยเอง ถ้าท่านต้องการกำลัง ส่งข่าวมาได้\"",
+    "\nHanuman: \"Whoever used my lady's name as bait, I will have words with them myself. If you need strength, send word.\""
+  ],
+  [
+    "กุมภัณฑ์เข้าช่วย",
+    "Kumphan Joins the Fight"
+  ],
+  [
+    "ข้าชื่อ \"กุมภัณฑ์\" เดี๋ยวข้าช่วยจัดการเจ้าพวกนี้เอง",
+    "Name's \"Kumphan.\" Let me help you deal with this lot."
+  ],
+  [
+    "พาบอสชายแดนไปที่แท่นตัดสิน",
+    "The frontier boss is taken to the judgment dais"
+  ],
+  [
+    "พาบอสชายแดนไปลงโทษเรียบร้อย",
+    "The frontier boss has been taken away and punished"
+  ],
+  [
+    "ปล่อยบอสชายแดนกลับไปที่ชายแดน · เขาไปยืนอยู่ในถ้ำ",
+    "The frontier boss is released back to the frontier · He goes to stand in the cave"
+  ],
+  [
+    "หญิงในเรื่องเล่าเก่า ผู้ถูกกล่าวหาว่ามีใจให้ชายสองคน",
+    "A woman from an old tale, accused of loving two men"
+  ],
+  [
+    "ภายหลังเมื่อมีโอกาสเลือกจริง นางก็ไม่เลือกใคร เพราะเสียดายความสุขสบายในเรือนหลังนั้นอยู่ส่วนหนึ่งด้วย",
+    "Later, when truly given the chance to choose, chose neither man, partly because she was loath to give up the comforts of that house"
+  ],
+  [
+    "ท่านถามว่าซื่อสัตย์ต่อใครในวันไหน นางนิ่งไป — นางเก็บสิ่งของจากทั้งสองฝ่ายไว้ในหีบใบเดียวกัน ไม่เคยคืนให้ใคร และไม่เคยบอกใครว่ายังเก็บอยู่",
+    "You ask which of them she was faithful to, and on which day. She goes quiet. She keeps things from both men in a single chest, never gave any of them back, and never told anyone she still has them."
+  ],
+  [
+    "ส่องกระจกแล้ว ไม่พบความอาฆาตในใจนางเลย พบเพียงความรู้สึกผิดที่ไม่เคยพูด และความรักต่อลูกที่ยังไม่จาง",
+    "The mirror finds no malice in her heart, only a guilt she never voiced and a love for her son that has not faded"
+  ],
+  [
+    "นางวันทองก้มศีรษะรับหมายด้วยสองมือ แล้วเดินตามผู้คุมไปโดยไม่หันกลับ",
+    "Wanthong bows her head, accepts the warrant with both hands and follows the guard away without looking back."
+  ],
+  [
+    "ยมบาทน้อยยังมองหมายบนโต๊ะ ปลายปากกาค้างเหนือกระดาษโดยไม่ลง",
+    "Little Yama's eyes stay on the warrant on the desk, the tip of his pen hovering above the paper, never coming down."
+  ],
+  [
+    "บรรยาย: ตราหมายกดลงบนกระดาษ ผู้คุมยังไม่ทันก้าวเข้ามา เสียงฝีเท้าหนัก ๆ ก็ก้องขึ้นมาจากบันไดหน้าแท่นตัดสิน",
+    "Narration: The seal presses down on the warrant. Before the guard can step forward, heavy footsteps echo up the stairs to the dais."
+  ],
+  [
+    "ยมบาทน้อย: \"ท่านขุนแผน ผมออกหมายตามระดับที่บัญชีและคำให้การรองรับครับ ผมไม่ได้ตัดสินเพราะเหตุผลส่วนตัว\"",
+    "Yama: \"Lord Khun Phaen, I issued the sentence warranted by the ledger and the testimony. Personal feelings had no part in my judgment.\""
+  ],
+  [
+    "บรรยาย: ยมบาทน้อยเพิ่งวางปากกา เสียงฝีเท้าหนัก ๆ ก็ก้องขึ้นมาจากบันไดหน้าแท่นตัดสิน",
+    "Narration: Yama has just set down his pen when heavy footsteps echo up the stairs to the dais."
+  ],
+  [
+    "ยมบาทน้อย: \"ท่านขุนแผน ผมไม่ได้ลงโทษนางครับ ท่านไม่ต้องห่วง\"",
+    "Yama: \"Lord Khun Phaen, I did not punish her. You need not worry.\""
+  ],
+  [
+    "บรรยาย: ผู้คุมเดินเข้ามาเงียบ ๆ นางวันทองก้มศีรษะให้ขุนแผนอีกครั้งแล้วเดินตามผู้คุมไปยังสถานีที่ยมบาทน้อยกำหนดไว้ ขุนแผนมองตามจนลับตา",
+    "Narration: The guard approaches quietly. Wanthong bows to Khun Phaen once more and follows the guard to the station Yama assigned. Khun Phaen watches until she is out of sight."
+  ],
+  [
+    "นางวันทอง: \"หม่อมฉันขอเรียนท่านยมบาทน้อยเจ้าค่ะ ท่านปล่อยหม่อมฉันด้วยความเมตตา แต่หม่อมฉันมีบาป ขอให้ท่านบันทึกโทษเบาที่สุดไว้ในแฟ้มเถิด\"\n",
+    "Wanthong: \"My lord, you were kind enough to set me free. But I have sinned. Please record the lightest sentence in my file.\""
+  ],
+  [
+    "ยมบาทน้อย: \"ผมบันทึกตามที่นางขอครับ\"\n",
+    "Yama: \"I will record it as you ask.\"\n"
+  ],
+  [
+    "บรรยาย: นางวันทองก้มศีรษะให้ขุนแผน แล้วเดินไปรอที่ประตูสวรรค์ ขุนแผนมองตามจนลับตา",
+    "Narration: Wanthong bows to Khun Phaen and goes to wait at Heaven's Gate. He watches until she is out of sight."
+  ],
+  [
+    "ขุนแผนรอท่านอยู่",
+    "Khun Phaen Waits"
+  ],
+  [
+    "ขุนแผน: \"ลุกเถอะ ข้าไม่ฟันผู้ที่ล้ม ตั้งหลักแล้วมาใหม่\"",
+    "Khun Phaen: \"On your feet. I don't cut down a fallen man. Steady yourself and come again.\""
+  ],
+  [
+    "พี่รอที่ท่าเรือ",
+    "I'll Wait at the Harbor"
+  ],
+  [
+    "พี่รอน้องที่ท่าเรือ",
+    "I'll Be Waiting at the Harbor"
+  ],
+  [
+    "บรรยาย: ยมทัต เก็บดาบและยืนมองน้องชายด้วยความภูมิใจ\n",
+    "Narration: Yomathat sheathes his sword and gazes at his younger brother with pride.\n"
+  ],
+  [
+    "ยมทัต: \"เก่งขึ้นมากเลยนะ แบบนี้เจ้าน่าจะดูแลโซนนี้ได้สบาย\"\n",
+    "Yomathat: \"You've come a long way. At this rate, you can look after this zone just fine.\"\n"
+  ],
+  [
+    "ยมทัต: \"แต่ยังมีดินแดนอื่นที่โหดร้ายกว่านี้ เมื่อเจ้าพร้อมจะเดินทางแล้ว มาหาพี่ที่ท่าเรือนะ\"",
+    "Yomathat: \"But there are other lands, crueler than this one. When you're ready to travel, come find me at the harbor.\""
+  ],
+  [
+    "ไปด้วยกัน",
+    "Together"
+  ],
+  [
+    "ไปด้วยกันครับ พี่",
+    "Let's Go Together, Brother"
+  ],
+  [
+    "ยามา: \"ไปด้วยกันครับ พี่\"\n",
+    "Yama: \"Let's go together, brother.\"\n"
+  ],
+  [
+    "ยมทัต: \"ดี แต่พี่ขอไว้ข้อเดียว ข้างนอกมีอันตรายมากมาย ถ้าพี่ห้ามอะไร ขอให้น้องฟังซักนิด\"\n",
+    "Yomathat: \"Good. But I ask one thing. There are many dangers out there. If I tell you not to do something, listen to me, just a little.\"\n"
+  ],
+  [
+    "นิรา: \"รับทราบค่ะ\"",
+    "Nira: \"Understood.\""
   ]
 ]);
