@@ -3907,7 +3907,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Gate Guard"
   },
   {
     "id": "0521b063ac4b6e34e2a1",
@@ -6441,7 +6442,7 @@
     "id": "18e1ddd9f932a01f4f14",
     "th": "คุโรฮะ",
     "file": "src/story.js",
-    "line": 31,
+    "line": 32,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -6456,7 +6457,7 @@
     "id": "94a4e42dca2aa9ee336c",
     "th": "โซน 2 · เพื่อคนที่ปกป้องเรา",
     "file": "src/story.js",
-    "line": 44,
+    "line": 45,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -6471,7 +6472,7 @@
     "id": "dec7a16e5c06491a236b",
     "th": "โจมตีทีเผลอ",
     "file": "src/story.js",
-    "line": 45,
+    "line": 46,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -6486,7 +6487,7 @@
     "id": "6bae27244e8c31c99622",
     "th": "บอสบูรพาใกล้หมดแรง แต่แอบปล่อยท่าไม้ตายใส่ยมบาทน้อยในจังหวะที่ไม่ทันระวัง\nเหลียนกัง: \"ข้าเตือนแล้วว่ายังมีอีกหนึ่งท่า สนามรบไม่เคยมีเวลาให้ใครตั้งตัว\"",
     "file": "src/story.js",
-    "line": 45,
+    "line": 46,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -6501,7 +6502,7 @@
     "id": "a2dc87bd7c903f424d30",
     "th": "นิราเข้ารับแทน",
     "file": "src/story.js",
-    "line": 46,
+    "line": 47,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -6516,7 +6517,7 @@
     "id": "ecf889c6427505bfeb8a",
     "th": "นิรากระโดดเข้ามาขวาง รับการโจมตีแทนและบาดเจ็บต่อหน้ายมบาทน้อย\nนิรา: \"ท่านคะ ... ดิฉันยังไม่เป็นไรค่ะ\"",
     "file": "src/story.js",
-    "line": 46,
+    "line": 47,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -6531,7 +6532,7 @@
     "id": "2f1833dd35f6e2d5edef",
     "th": "พลังบ้าคลั่ง",
     "file": "src/story.js",
-    "line": 47,
+    "line": 48,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -6547,7 +6548,7 @@
     "id": "3ba40e43cd7d46cda05a",
     "th": "ความโกรธปลุกพลัง Rage ให้ตื่นขึ้น ยมบาทน้อยลุกขึ้นปกป้องนิรา\nยมบาทน้อย: \"ไม่มีใครทำร้ายเธออีก ไม่ว่าเขามีเหตุผลอะไรก็ตาม\"",
     "file": "src/story.js",
-    "line": 47,
+    "line": 48,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -6562,7 +6563,7 @@
     "id": "acdcb01271986356882b",
     "th": "ไม่มีใครทำร้ายเธออีก",
     "file": "src/story.js",
-    "line": 48,
+    "line": 49,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -6577,7 +6578,7 @@
     "id": "ddd01424f27001a07438",
     "th": "ยมบาทน้อยพุ่งเข้าโจมตีด้วยพลังบ้าคลั่ง จนบอสและปีศาจทั้งสองพ่ายแพ้\nเหลียนกัง: \"ข้าไม่ได้ตั้งใจให้แม่นางผู้นั้นบาดเจ็บ ข้าขออภัย\"",
     "file": "src/story.js",
-    "line": 48,
+    "line": 49,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -6592,7 +6593,7 @@
     "id": "cbc6ba3df0f151fc5af4",
     "th": "พักก่อนนะ นิรา",
     "file": "src/story.js",
-    "line": 49,
+    "line": 50,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -6607,7 +6608,7 @@
     "id": "085262648557fde03433",
     "th": "นิราไปพักที่ศาลาน้ำชา แวะไปเยี่ยมเธอได้ พัก 3 วาระก็จะหายและกลับมาช่วยงานตามเดิม\nยมบาทน้อย: \"พักก่อนนะ นิรา\"\nนิรา: \"ค่ะ ท่านคะ ดิฉันฝากแฟ้มไว้กับท่านสามวาระเท่านั้นนะคะ\"",
     "file": "src/story.js",
-    "line": 49,
+    "line": 50,
     "kind": "story",
     "speaker": null,
     "context": {

@@ -8,6 +8,20 @@ const fire = point('fire'), gold = point('gold'), sun = point('sun');
 const ice = point('ice'), jade = point('jade'), blue = point('blue'), violet = point('violet');
 
 export const scenes = {
+  'img/frontier-route/battle-gate-asia-v1.webp': { gain:.68, points:[
+    gold(162,277,66, 160,482,150,240), fire(596,344,80, 590,495,185,228),
+    fire(1085,344,80, 1096,495,185,228), gold(1516,277,66, 1521,482,150,240),
+  ]},
+  'img/frontier-route/battle-gate-west-v1.webp': { gain:.42, points:[
+    ice(883,167,132, 877,520,310,285), fire(670,273,80, 650,457,179,192),
+    fire(1010,273,80, 1031,457,179,192), fire(128,230,66, 124,451,115,192),
+    fire(1561,230,66, 1561,451,115,192),
+  ]},
+  'img/frontier-route/battle-gate-cyberhell-v1.webp': { gain:.68, points:[
+    violet(158,208,125, 180,498,211,221), blue(613,304,85, 606,488,142,202),
+    fire(838,321,118, 835,450,217,166), blue(1062,304,85, 1068,488,142,202),
+    violet(1383,295,83, 1393,491,172,201),
+  ]},
   'img/map-zone1/arena-v1.webp': { gain:.66, points:[
     gold(54,421,78, 67,558,172,265),
     gold(242,377,83, 247,574,182,342),

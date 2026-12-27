@@ -1001,7 +1001,7 @@ function drawSide() {
   if (side === 'log') {
     box.className = 'log';
     box.innerHTML = teamReportsHtml(g)+g.logs.map(l =>
-      `<div class="${l.kind}"><span style="opacity:.45">[${String(l.t).padStart(3, '0')}]</span> ${iconize(esc(l.text?.startsWith('🔥 ') ? tx(l.text) : l.text))}</div>`).join('');
+      `<div class="${l.kind}"><span style="opacity:.45">[${String(l.t).padStart(3, '0')}]</span> ${l.text?.startsWith('🔥 ') ? iconize(esc(tx(l.text))) : iconize(esc(l.text))}</div>`).join('');
     bindTeamReports(box,g,refresh);
     return;
   }
@@ -2850,12 +2850,15 @@ function openHelp(initialTab = 'guide', fromTrial = false, caseGuide = '') {
         number = li.value || number + 1;
         return {html:li.innerHTML, number};
       });
-      const intro = `<h2>วิธีเล่น</h2>${source.querySelector('h2 + p').outerHTML}
+      const intro = getLang()==='en' ? `<h2>How to play</h2>
+        <p>Your father sent you to govern the Thai underworld. Match each verdict to the soul's deeds. The harshest sentence is rarely the fairest.</p>
+        <div class="tline"><b>Watch three meters</b><div>❤️ <b>HP</b> keeps you alive. ⚖️ <b>Order</b> affects your earnings per case. ☠️ <b>Your karma</b> tracks your own misdeeds. Your father intervenes if HP runs out, Order falls to zero after three warnings, or your karma reaches 100. Tap a meter to learn more.</div></div>
+        <p>The game saves automatically every few seconds.</p>` : `<h2>วิธีเล่น</h2>${source.querySelector('h2 + p').outerHTML}
         ${source.querySelector('.tline').outerHTML}${source.querySelector('ol + p').outerHTML}`;
       const reader = d.querySelector('.help-reader'); reader.repaintLanguage=()=>render(d);
       const guideHtml = `${intro}<div data-gp-root></div><div class="guide-card-grid">${items.map(({html, number}) =>
         guideCards(`<h3>${number}. ${html.includes('<h3>') ? html.match(/<h3>(.*?)<\/h3>/s)[1].replace(/^\d+\.\s*/, '') : (html.match(/<b>(.*?)<\/b>/s)?.[1] || 'วิธีเล่น')}</h3>${html.replace(/<h3>.*?<\/h3>/s, '')}`)).join('')}</div>${caseGuide}${historyHtml()}`;
-      reader.innerHTML = `<div class="quest-help-tabs" role="tablist" aria-label="หนังสือคู่มือ"><button type="button" id="help-guide-tab" role="tab" aria-controls="help-guide-panel" data-help-tab="guide">วิธีเล่น</button><button type="button" id="help-quests-tab" role="tab" aria-controls="help-quests-panel" data-help-tab="quests">ภารกิจ</button></div><section id="help-guide-panel" class="quest-help-panel" role="tabpanel" aria-labelledby="help-guide-tab">${guideHtml}</section><section id="help-quests-panel" class="quest-help-panel" role="tabpanel" aria-labelledby="help-quests-tab">${questJournalHtml(g,trackedQuestId)}</section>`;
+      reader.innerHTML = `<div class="quest-help-tabs" role="tablist" aria-label="${tx('หนังสือคู่มือ')}"><button type="button" id="help-guide-tab" role="tab" aria-controls="help-guide-panel" data-help-tab="guide">${tx('วิธีเล่น')}</button><button type="button" id="help-quests-tab" role="tab" aria-controls="help-quests-panel" data-help-tab="quests">${tx('ภารกิจ')}</button></div><section id="help-guide-panel" class="quest-help-panel" role="tabpanel" aria-labelledby="help-guide-tab">${guideHtml}</section><section id="help-quests-panel" class="quest-help-panel" role="tabpanel" aria-labelledby="help-quests-tab">${questJournalHtml(g,trackedQuestId)}</section>`;
       // FB3-MN1: the five handbook pages; pages 4 (lamp) and 5 (a seized city) stay shut until the story has got there
       mountGuidePages(reader.querySelector('[data-gp-root]'), { lang:getLang(), t, art:k => artUrl(k) || '', stationImg:k => wideStationRoom(g.zone, k)?.image || wideStationRoom('th', k)?.image || artUrl(`BG-${k[0].toUpperCase()}${k.slice(1)}`, 'webp') || '',
         unlocked:{ lamp:LAMP.lampOwned(g), seized:seizedActive(g) || g.zoneEvents?.cyberhell?.signalClose === 'cleared' } });
@@ -3026,7 +3029,7 @@ function battleTurnOrderHtml(b) {
     const c=g.battleActors().find(a=>a.id===u.id);
     return u.side==='foe' ? (bossProfileOverride(u.k,g.zone)||storyFoeArt(u.k)) : u.id==='you'?artUrl('hero-yama-profile'):crewArt(c || {k:u.k},'-profile');
   };
-  const render=(list,next)=>`<section class="${next?'timeline-next':'timeline-active'}"><small>${tx(next?'ลำดับถัดไป / Next':'รอบ '+currentRound+' / Turn')}</small><ol class="battle-turn-queue" aria-label="${next?'ลำดับถัดไป':'ผู้ที่กำลังลงมือ'}">${list.map(u=>`<li class="${u.side} ${next?'':'current'}" title="${esc(txName(u.name))}"><img src="${esc(portrait(u))}" alt="${esc(txName(u.name))}"><b>${esc(txName(u.name))}</b></li>`).join('')}</ol></section>`;
+  const render=(list,next)=>`<section class="${next?'timeline-next':'timeline-active'}"><small>${tx(next?'ลำดับถัดไป / Next':'รอบ '+currentRound+' / Turn')}</small><ol class="battle-turn-queue" aria-label="${tx(next?'ลำดับถัดไป':'ผู้ที่กำลังลงมือ')}">${list.map(u=>`<li class="${u.side} ${next?'':'current'}" title="${esc(txName(u.name))}"><img src="${esc(portrait(u))}" alt="${esc(txName(u.name))}"><b>${esc(txName(u.name))}</b></li>`).join('')}</ol></section>`;
   return `<div class="battle-timeline">${render(units.slice(0,1),false)}${render(units.slice(1,6),true)}</div>`;
 }
 
@@ -3133,8 +3136,8 @@ function arena(title, foe, hp, act, closable, fx, helper, controls = '', squad =
            onerror="this.onerror=null;this.src='${crewArt(helper, '-profile') || crewArt(helper)}'">
       <span class="plate"><b>${esc(txName(helper.name))}</b><span class="sub">เข้ามาช่วย</span></span>
     </div>` : ''}
-    ${squad.length ? `<div class="battle-squad${squad.some(c => c.k === 'guard') ? ' trio' : ''}">${squad.map(c => { const memberCls = ((c.k === 'guard' ? ' guard' : '') + ((hp?.fallen || []).includes(c.id) ? ' is-fallen' : '') + summonMemberClass(c)).trim(); return `<span${memberCls ? ` class="${memberCls}"` : ''} role="button" tabindex="0" data-crew-pick="${esc(crewBattleKey(c))}" aria-label="เลือก / Select ${esc(c.name)}" style="${!hurtLate && (hp?.dmg?.enemyHits?.some(h => h.id === c.id) || hp?.dmg?.targetActorId === c.id) ? 'filter:brightness(1.5);outline:3px solid #ff8050' : ''}">
-      <img src="${revisedImageUrl(crewArt(c))}" class="${teamFaceClass(crewArt(c))}" alt="${esc(c.name)}"><b>${esc(txName(c.name))}</b>${shieldAt(c.id)}${battleStatusHtml(c, {defending:hp?.defending?.[c.id],sealed:hp?.sealed?.[c.id]?.by,taunt:hp?.taunt?.id===c.id})}${!hurtLate && (hp?.dmg?.enemyHits?.some(h => h.id === c.id) || hp?.dmg?.targetActorId === c.id) ? `<span style="color:#ff8050">▼ −${hp.dmg.crew} HP${hp.dmg.enemyHits?.find(h => h.id === c.id)?.reduced ? ' 🛡️' : ''}</span>` : ''}${
+    ${squad.length ? `<div class="battle-squad${squad.some(c => c.k === 'guard') ? ' trio' : ''}">${squad.map(c => { const memberCls = ((c.k === 'guard' ? ' guard' : '') + ((hp?.fallen || []).includes(c.id) ? ' is-fallen' : '') + summonMemberClass(c)).trim(); return `<span${memberCls ? ` class="${memberCls}"` : ''} role="button" tabindex="0" data-crew-pick="${esc(crewBattleKey(c))}" aria-label="${tx('เลือก / Select')} ${esc(txName(c.name))}" style="${!hurtLate && (hp?.dmg?.enemyHits?.some(h => h.id === c.id) || hp?.dmg?.targetActorId === c.id) ? 'filter:brightness(1.5);outline:3px solid #ff8050' : ''}">
+      <img src="${revisedImageUrl(crewArt(c))}" class="${teamFaceClass(crewArt(c))}" alt="${esc(txName(c.name))}"><b>${esc(txName(c.name))}</b>${shieldAt(c.id)}${battleStatusHtml(c, {defending:hp?.defending?.[c.id],sealed:hp?.sealed?.[c.id]?.by,taunt:hp?.taunt?.id===c.id})}${!hurtLate && (hp?.dmg?.enemyHits?.some(h => h.id === c.id) || hp?.dmg?.targetActorId === c.id) ? `<span style="color:#ff8050">▼ −${hp.dmg.crew} HP${hp.dmg.enemyHits?.find(h => h.id === c.id)?.reduced ? ' 🛡️' : ''}</span>` : ''}${
         c.k === 'summon' ? summonActsHtml(c) : c.k === 'guard' ? crewCooldown(c, g.guardCooldown(), specialCooldown(c)) : crewCooldown({ ...c, k:crewBattleKey(c) }, g.crewCooldown(c), specialCooldown(c))
       }</span>`; }).join('')}</div>` : ''}
     <div ${hp ? 'data-crew-pick="you" role="button" tabindex="0"' : ''} class="fig you${cls('you')}${figYouAtkClass({ usingAtk, sword:isYamaSwordAttack(fx), showRage, standing:youImg === heroFace() }) ? ' atk' : ''}${raging ? ' raging' : ''}">
@@ -6246,7 +6249,7 @@ function openBattle(after) {
     ];
     // FB3-BT4b: no command menu while a move is playing (dash out / strike / return, skill, item ...): it used to stay mounted and slide along with the attacker
     const acts = currentTurn?.side==='foe' || phase || dash || b.commandBusy || !commandMenuOpen || rest || (b.kind === 'zoneBoss' && !b.prepStarted) || b.over ? '' :
-      `<section class="command-wheel actor-wheel battle-command-dock battle9-menu ${phase?'busy':''} ${pending?'targeting':''}" aria-label="${esc(actor.name)} — คำสั่งต่อสู้">
+      `<section class="command-wheel actor-wheel battle-command-dock battle9-menu ${phase?'busy':''} ${pending?'targeting':''}" aria-label="${esc(txName(actor.name))} — ${tx('คำสั่งต่อสู้')}">
         <div class="battle-command-heading"><b>${esc(isHelper ? LAMP.summonerName(actor.summonKey, getLang()) : txName(actor.name))}</b>${isHelper ? `<small class="helper-acts-left" data-summon-acts="${actor.left}">${esc(lt('helper.acts', { n:actor.left, max:LAMP.HELPER_ACTS }))}</small>` : ''}</div>
         <div class="battle-command-tabs">${segments.map((v,i)=>`<button class="actor-segment" style="--command-index:${i}" data-command="${v.id}" ${v.action?`data-primary-action="${v.action}"`:''} aria-expanded="${commandPanel===v.id}" aria-pressed="${commandPanel===v.id||!!(v.action&&pending===v.action)}" ${v.disabled?`aria-disabled="true" title="${esc(v.reason)}"`:''} ${phase||v.disabled?'disabled':''}><span>${v.summon ? '<img src="img/ui/cmd-summon.webp?v=dr1b1-icons" width="18" height="18" alt="">' : ''}
           <span>${esc(battle9Label(v.label))}${v.disabled?`<em class="segment-reason">${esc(v.reason)}</em>`:''}</span></span></button>`).join('')}</div>
@@ -6375,14 +6378,14 @@ function openBattle(after) {
       <div class="battle-team-hud">
         <div class="battle-team-roster">
         ${team.map(c => {
-          if (c.k === 'summon') return `<button class="battle-portrait summon-portrait${c.leaving ? ' is-leaving' : ''}${view.defending?.[c.id] ? ' is-defending' : ''}" data-crew-pick="${esc(crewBattleKey(c))}" aria-label="${esc(c.name)}"><img src="${esc(crewArt(c, '-profile'))}" alt=""><b>${esc(LAMP.summonerName(c.summonKey, getLang()))}</b>${summonActsHtml(c)}</button>`;   // FB3-EV5: no morale / cooldown bars - the acts it has left
+          if (c.k === 'summon') return `<button class="battle-portrait summon-portrait${c.leaving ? ' is-leaving' : ''}${view.defending?.[c.id] ? ' is-defending' : ''}" data-crew-pick="${esc(crewBattleKey(c))}" aria-label="${esc(txName(c.name))}"><img src="${esc(crewArt(c, '-profile'))}" alt=""><b>${esc(LAMP.summonerName(c.summonKey, getLang()))}</b>${summonActsHtml(c)}</button>`;   // FB3-EV5: no morale / cooldown bars - the acts it has left
           const remaining = c.k === 'guard' ? g.guardCooldown() : g.crewCooldown(c);
           const duration = specialCooldown(c);
           const fallen = (b.fallen || []).includes(c.id);
           const shownMorale = view.hurtAt && foeHurt.before?.[c.id]?.hp != null ? foeHurt.before[c.id].hp : c.morale;   // FB5-BV4: a teammate's bar drops with the blow, not with the enemy's first step
-          return `<button class="battle-portrait${view.defending?.[c.id] ? ' is-defending' : ''}${fallen ? ' is-fallen' : ''}" data-crew-pick="${esc(crewBattleKey(c))}" aria-label="${esc(c.name)}"${fallen ? ' aria-disabled="true" tabindex="-1"' : ''}>
+          return `<button class="battle-portrait${view.defending?.[c.id] ? ' is-defending' : ''}${fallen ? ' is-fallen' : ''}" data-crew-pick="${esc(crewBattleKey(c))}" aria-label="${esc(txName(c.name))}"${fallen ? ' aria-disabled="true" tabindex="-1"' : ''}>
             ${b.protection?.[c.id] ? `<small class="battle-protection">โล่ ${b.protection[c.id].shield} · +${Math.round(b.protection[c.id].buff * 100)}%</small>` : ''}${view.defending?.[c.id] ? defendShieldHtml() : ''}<img src="${esc(crewArt(c, '-profile'))}" alt=""><b>${esc(txName(c.name))}</b>
-            <div class="battle-numbered-meter">${meter(shownMorale, 100, 'health', t('battle.hp'))}<small>${Math.round(allyHp(g,{ ...c, morale:shownMorale }))}/${allyHpMax(g)}</small></div><span data-crew-ready="${esc(crewBattleKey(c))}">${meter(duration - remaining, duration, 'ready', c.name)}</span>${g.isFinalBattle() && c.k !== 'guard' ? `<small>${tx(`กำลังใจ ${Math.round(c.morale)} · ฝึก ${c.upLv || 0}`)}</small>` : ''}
+            <div class="battle-numbered-meter">${meter(shownMorale, 100, 'health', t('battle.hp'))}<small>${Math.round(allyHp(g,{ ...c, morale:shownMorale }))}/${allyHpMax(g)}</small></div><span data-crew-ready="${esc(crewBattleKey(c))}">${meter(duration - remaining, duration, 'ready', txName(c.name))}</span>${g.isFinalBattle() && c.k !== 'guard' ? `<small>${tx(`กำลังใจ ${Math.round(c.morale)} · ฝึก ${c.upLv || 0}`)}</small>` : ''}
           </button>`;
         }).join('')}
         </div>
@@ -6400,7 +6403,7 @@ function openBattle(after) {
         // a soul that has just lost its fight: its profile card (bottom right) turns to the "scared" drawing like the figure on the field (any failure = the normal card)
         const beatenCard = g.battle?.kind === 'soul' && g.battle.over === 'win' ? soulCardForScare(g.queue.find(x => x.id === g.battle.soulId), storyFoeArt(f.sp)) : null;
         return `<div class="battle-boss-hud">
-        <img src="${esc(revisedImageUrl(beatenCard || bossProfileOverride(f.sp, g.zone) || (String(f.sp ?? '').startsWith('leader-') ? storyFoeArt(f.sp) : artUrl(f.sp + '-profile') || storyFoeArt(f.sp))))}" alt="${esc(f.who)}" onerror="this.onerror=null;this.src='${esc(storyFoeArt(f.sp))}'">
+        <img src="${esc(revisedImageUrl(beatenCard || bossProfileOverride(f.sp, g.zone) || (String(f.sp ?? '').startsWith('leader-') ? storyFoeArt(f.sp) : artUrl(f.sp + '-profile') || storyFoeArt(f.sp))))}" alt="${esc(txName(f.who))}" onerror="this.onerror=null;this.src='${esc(storyFoeArt(f.sp))}'">
         <div class="battle-boss-status"><b>${esc(txName(f.who))}</b>${meter(f.hp, f.maxHp, 'health', t('battle.morale'))}<small>${esc(t('battle.morale'))} ${Math.round(f.hp)}/${f.maxHp}</small></div>
         ${f.sub ? `<p>${esc(tx(f.sub))}</p>` : ''}
       </div>`; })() : ''/* e4 (owner 13 Nov): no speech box under the enemies - demons, werewolves ... do not talk */}
@@ -8050,7 +8053,7 @@ const bagOutfitIcons = {
 function outfitCards() {
   const en = getLang() === 'en';
   return ZONES.map(z => {
-    const why = g.outfitWhy(z.k), lock = !!why, here = (g.outfit || 'th') === z.k;
+    const reason = g.outfitWhy(z.k), why = en && reason ? 'Unlocked when the inspector takes you to the gate of this realm.' : reason, lock = !!why, here = (g.outfit || 'th') === z.k;
     const icon = bagOutfitIcons[z.k];
     const name = en ? z.k === 'th' ? 'Suvarnabhumi' : z.k === 'asia' ? 'East' : z.k === 'west' ? 'West' : 'Network Hell' : 'ชุด' + z.name.replace(/^โซน/, '');
     return `<article class="bag-equipment${here ? ' selected' : ''}${lock ? ' locked' : ''}">
@@ -8982,7 +8985,7 @@ function openStation(k, emergency = false, atPractice = false) {
 
     // ---- การ์ดหัวเรื่อง (ซ้ายบน) ----
     if (L) L.dataset.room = k;
-    if (L) put(L, `<h2>${esc(def.name)}</h2>
+    if (L) put(L, `<h2>${esc(tx(def.name))}</h2>
       <p>${esc(t(`room.${k}.desc`))}</p>${k === 'tea' ? '<div data-tea-rest-panel></div>' : ''}
       ${def.tags.length ? `<p>${esc(t('room.karma').replace('{sins}', t(`room.${k}.sins`)))}</p>` : ''}
       ${def.tags.length ? `<p>${esc(t('room.capacity').replace('{n}', cap))}</p>` : ''}
@@ -10174,10 +10177,13 @@ function openDiscovery() {
   sfx('item');
   const icon = kind === 'item' ? itemImg(k, 'style="width:96px;height:96px;object-fit:contain"')
     : `<img src="${def.image || (def.glyph.startsWith('img/') ? def.glyph : k === 'mirror' ? MAGIC_MIRROR_URL : `img/fx-${k}.webp`)}" alt="" style="width:96px;height:96px;object-fit:contain" onerror="this.onerror=null;this.src='${placeholderSrc('พลัง')}'">`;
-  modal(`<h2>✨ ได้${kind === 'item' ? 'ไอเท็ม' : 'พลัง'}ใหม่ · ${esc(kind === 'item' ? itemName(k) : def.name)}</h2>
-    ${icon}<p><b>ใช้ทำอะไร:</b> ${esc(kind === 'item' ? itemText(k, 'desc') : def.desc || def.text || def.say)}</p>
-    <p><b>วิธีใช้:</b> ${esc(kind === 'item' ? itemText(k, 'howTo') : def.howTo)}</p>
-    <div class="row"><button class="gold" data-close>เข้าใจแล้ว</button></div>`, null, 'discovery');
+  const en = getLang() === 'en';
+  const title = en ? (kind === 'item' ? 'New item' : 'New power') : (kind === 'item' ? 'ได้ไอเท็มใหม่' : 'ได้พลังใหม่');
+  const copy = en && def.en || def;
+  modal(`<h2>✨ ${title} · ${esc(kind === 'item' ? itemName(k) : tx(def.name))}</h2>
+    ${icon}<p><b>${esc(t('reward.newPower.what'))}</b> ${esc(kind === 'item' ? itemText(k, 'desc') : tx(copy.desc || copy.text || copy.say || def.desc || def.text || def.say))}</p>
+    <p><b>${esc(t('reward.newPower.how'))}</b> ${esc(kind === 'item' ? itemText(k, 'howTo') : tx(copy.howTo || def.howTo))}</p>
+    <div class="row"><button class="gold" data-close>${tx('เข้าใจแล้ว')}</button></div>`, null, 'discovery');
   const gen = dlgGen;
   const closed = () => {
     if (dlg.open || gen !== dlgGen) return;
@@ -10637,7 +10643,7 @@ function openSettings() {
 
     <div class="settings-lang">
       <label data-t="settings.language"></label>
-      <button id="s-lang-toggle" class="lang-toggle" aria-label="เปลี่ยนภาษา / change language">
+      <button id="s-lang-toggle" class="lang-toggle" aria-label="${tx('เปลี่ยนภาษา / change language')}">
         <img id="s-lang-img" src="img/ui/icon-change-th.webp?v=dr1b1-icons" alt="">
       </button>
     </div>

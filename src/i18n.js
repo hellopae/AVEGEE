@@ -1189,6 +1189,14 @@ export function applyI18n(root = document) {
 }
 
 Object.assign(TH, {
+  'hud2.map':"แผนที่ย่อเมืองอเวจี",
+  'hud2.camera':"กล้องแผนที่",
+  'hud2.out':"ซูมออก / Zoom out",
+  'hud2.in':"ซูมเข้า / Zoom in",
+  'hud2.crew':"บุคลากรและเสบียง",
+  'hud2.status':"สถานะยมบาทน้อย",
+  'hud2.rank':"ยศยมบาท",
+
   'trial.devaCaseFirst':'โปรดตัดสินคดีขอทานในวัดเป็นคดีที่หก',
   'deva.map.test':'ทดสอบฝีมือ',
   'deva.intro.title':'เทวดาเผยกาย',
@@ -1215,6 +1223,14 @@ yama: นายเป็นใคร
   'deva.asia.arrival':DEVA_ASIA_ARRIVAL.th,   // Z2-EVENTS: Rae 1.10 (the deva comes down after ONE spirit fell)
 });
 Object.assign(EN, {
+  'hud2.map':"Avegee minimap",
+  'hud2.camera':"Map camera",
+  'hud2.out':"Zoom out",
+  'hud2.in':"Zoom in",
+  'hud2.crew':"Crew and supplies",
+  'hud2.status':"Yama’s status",
+  'hud2.rank':"Rank",
+
   'trial.devaCaseFirst':'Please judge the temple beggar as your sixth case.',
   'deva.map.test':'Test your skill',
   'deva.intro.title':'The deva reveals himself',

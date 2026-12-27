@@ -58,6 +58,262 @@ const walk = node => {
 walk({ ...z3d, ...z4c });
 
 const WORDS = new Map([
+  ["\"กระทะใบนั้นข้าเปลี่ยนก้นมาสองรอบแล้ว\"","\"I’ve replaced the bottom of that cauldron twice.\""],
+  ["\"สำนวนเลขคี่ยังไม่เข้าแฟ้มนะคะ\"","\"The odd-numbered files still need sorting.\""],
+  ["\"เมื่อไหร่จะมีคดีมัน ๆ บ้าง\"","\"When do we get an exciting case?\""],
+  ["\"ผมคุมความดื้อให้ ตามระดับในหมายเท่านั้น\"","\"I can handle defiance. I’ll stick to the warrant.\""],
+  ["\"ไฟใต้กระทะอ่อนไป เดี๋ยวผมจัดให้\"","\"That fire is getting low. Let me see to it.\""],
+  ["\"สำนวนนี้มีอะไรที่ยังไม่ได้เขียนลงไป\"","\"There’s something missing from this file.\""],
+  ["\"ท่านอ่านบรรทัดสุดท้ายหรือยังครับ\"","\"Have you read the last line, sir?\""],
+  ["\"คนโกหกจะเล่าเรียงลำดับเป๊ะเกินไปเสมอ\"","\"A liar tells everything in a suspiciously perfect order.\""],
+  ["\"วันนี้ท่านพักบ้างไหมครับ\"","\"Have you taken a break today, sir?\""],
+  ["\"วาระที่เกินมา มันไม่ได้หายไปไหนนะครับ\"","\"Those extra terms don’t just disappear.\""],
+  ["\"ผมจุดธูปให้ดวงที่เพิ่งไปแล้วครับ\"","\"I lit incense for the soul who just left.\""],
+  ["\"เสบียงหมดอีกแล้ว\"","\"Out of supplies again.\""],
+  ["\"ขอพักสิบนาทีได้ไหมครับ\"","\"Can I take ten minutes?\""],
+  ["\"ผมทำได้ทุกอย่าง ขอแค่ได้นอน\"","\"I can do anything if I get some sleep.\""],
+  ["ผมไม่ได้ตั้งใจครับ มันเป็นอุบัติเหตุ","It was an accident. I never meant to do it."],
+  ["เขาเล่ามาผิดครับ ผมโดนใส่ร้าย","They got the story wrong. I was framed."],
+  ["ตอนนั้นผมไม่มีทางเลือกจริง ๆ ท่าน","I had no choice at the time, sir."],
+  ["ใคร ๆ เขาก็ทำกันทั้งนั้นครับ","Everyone did it."],
+  ["ผมทำแค่ครั้งเดียวเองครับ ครั้งเดียวจริง ๆ","Just once. Only once, I swear."],
+  ["ท่านครับ... จริง ๆ แล้วยังมีอีกเรื่องหนึ่ง","Sir... there’s something else."],
+  ["ผมขอสารภาพครับ ผมกลัวท่านโกรธเลยไม่กล้าพูด","I confess. I was afraid you’d be angry."],
+  ["ที่นิราอ่านไปยังไม่หมดครับ","There’s more to it than what Nira read."],
+  ["ผมทำครับ ผมทำทุกอย่างที่ท่านว่าเลย ปล่อยผมเถอะ","I did it! Everything you said! Please let me go."],
+  ["ใช่ครับ ๆ ผมผิดหมด อย่าเพิ่งตวาดครับ","Yes, yes, it’s all my fault. Please don’t shout."],
+  ["ดิฉันไม่ได้ตั้งใจค่ะ มันเป็นอุบัติเหตุ","It was an accident. I never meant to do it."],
+  ["เขาเล่ามาผิดค่ะ ดิฉันโดนใส่ร้าย","They got the story wrong. I was framed."],
+  ["ตอนนั้นดิฉันไม่มีทางเลือกจริง ๆ ท่าน","I had no choice at the time, sir."],
+  ["ใคร ๆ เขาก็ทำกันทั้งนั้นค่ะ","Everyone did it."],
+  ["ดิฉันทำแค่ครั้งเดียวเองค่ะ ครั้งเดียวจริง ๆ","Just once. Only once, I swear."],
+  ["ท่านค่ะ... จริง ๆ แล้วยังมีอีกเรื่องหนึ่ง","Sir... there’s something else."],
+  ["ดิฉันขอสารภาพค่ะ ดิฉันกลัวท่านโกรธเลยไม่กล้าพูด","I confess. I was afraid you’d be angry."],
+  ["ที่นิราอ่านไปยังไม่หมดค่ะ","There’s more to it than what Nira read."],
+  ["ดิฉันทำค่ะ ดิฉันทำทุกอย่างที่ท่านว่าเลย ปล่อยดิฉันเถอะ","I did it! Everything you said! Please let me go."],
+  ["ใช่ค่ะ ๆ ดิฉันผิดหมด อย่าเพิ่งตวาดค่ะ","Yes, yes, it’s all my fault. Please don’t shout."],
+  ["หนูไม่ได้ตั้งใจค่ะ มันเป็นอุบัติเหตุ","It was an accident. I never meant to do it."],
+  ["เขาเล่ามาผิดค่ะ หนูโดนใส่ร้าย","They got the story wrong. I was framed."],
+  ["ตอนนั้นหนูไม่มีทางเลือกจริง ๆ ท่าน","I had no choice at the time, sir."],
+  ["หนูทำแค่ครั้งเดียวเองค่ะ ครั้งเดียวจริง ๆ","Just once. Only once, I swear."],
+  ["หนูขอสารภาพค่ะ หนูกลัวท่านโกรธเลยไม่กล้าพูด","I confess. I was afraid you’d be angry."],
+  ["หนูทำค่ะ หนูทำทุกอย่างที่ท่านว่าเลย ปล่อยหนูเถอะ","I did it! Everything you said! Please let me go."],
+  ["ใช่ค่ะ ๆ หนูผิดหมด อย่าเพิ่งตวาดค่ะ","Yes, yes, it’s all my fault. Please don’t shout."],
+  ["อาตมาไม่ได้ตั้งใจ มันเป็นอุบัติเหตุ","It was an accident. I never meant to do it."],
+  ["เขาเล่ามาผิด อาตมาโดนใส่ร้าย","They got the story wrong. I was framed."],
+  ["ตอนนั้นอาตมาไม่มีทางเลือกจริง ๆ ท่าน","I had no choice at the time, sir."],
+  ["ใคร ๆ เขาก็ทำกันทั้งนั้น","Everyone did it."],
+  ["อาตมาทำแค่ครั้งเดียวเอง ครั้งเดียวจริง ๆ","Just once. Only once, I swear."],
+  ["ท่าน... จริง ๆ แล้วยังมีอีกเรื่องหนึ่ง","Sir... there’s something else."],
+  ["อาตมาขอสารภาพ อาตมากลัวท่านโกรธเลยไม่กล้าพูด","I confess. I was afraid you’d be angry."],
+  ["ที่นิราอ่านไปยังไม่หมด","There’s more to it than what Nira read."],
+  ["อาตมาทำ อาตมาทำทุกอย่างที่ท่านว่าเลย ปล่อยอาตมาเถอะ","I did it! Everything you said! Please let me go."],
+  ["ใช่ ๆ อาตมาผิดหมด อย่าเพิ่งตวาด","Yes, yes, it’s all my fault. Please don’t shout."],
+  ["กระจกวิเศษ","Magic Mirror"],
+  ["เฉลยที่ไหน ความแรง และยมทูตที่เหมาะบนวงคำสั่ง พร้อมชี้ข้อที่นำไปสู่บาปหลัก","Reveals the station, intensity and keeper on the command wheel, and highlights a clue to the main sin."],
+  ["ในห้องสอบสวน กดกระจกวิเศษเพื่อดูคำเฉลยบนวงคำสั่ง","Choose Magic Mirror in court to see the answers on the command wheel."],
+  ["ผนึกน้ำแข็ง","Ice Seal"],
+  ["น้ำแข็งซัดศัตรูทุกคน เลือดลด 30 และหยุดนิ่งตลอดหนึ่งรอบเต็ม","Deals 30 damage to every enemy and freezes them for a full round."],
+  ["ในฉากต่อสู้ กดผนึกน้ำแข็งบนวงคำสั่ง ใช้พลังเวท","Choose Ice Seal on the battle command wheel. Costs MP."],
+  ["สะกดจิต","Hypnosis"],
+  ["สารภาพครบทุกเรื่องทันที 100% + เฉลยที่ไหนบนวงคำสั่ง ไม่เฉลยความแรงหรือยมทูต — การรื้อใจคนทำให้กรรมของท่านเพิ่ม · ได้จากการชนะบอสชายแดนโซน 3","Forces a full confession and reveals the station, leaving the keeper and intensity up to you. Intruding on a mind increases your karma. Defeat the Zone 3 border lord to learn it."],
+  ["ในห้องสอบสวนหรือฉากต่อสู้ กดสะกดจิตบนวงคำสั่ง ใช้พลังเวท","Choose Hypnosis on the command wheel in court or battle. Costs MP."],
+  ["เพื่อนร่วมทีมพุ่งทีละคน แล้วยามาปิดท้าย · พลังเวท 24 · คูลดาวน์ 5 เทิร์นยามา","Each ally strikes in turn before Yama finishes the attack. Costs 24 MP. Cooldown 5 Yama turns."],
+  ["พลัง → ประสานพิพากษา → เลือกศัตรู · นาฬิกาไม่รีเซ็ตท่านี้","Choose Power → Team Judgment and select an enemy. The clock cannot reset this move."],
+  ["ลูกไฟใหญ่","Big Fireball"],
+  ["พลังลูกไฟแรงขึ้น 20 หน่วย","Fireball deals 20 extra damage."],
+  ["ในฉากต่อสู้ กดลูกไฟ (แรงขึ้นอัตโนมัติ)","Select Fireball in battle. The extra damage applies automatically."],
+  ["จรวดเพลิง","Flame Charge"],
+  ["ห่อหุ้มตัวด้วยไฟแล้วพุ่งชนศัตรู · ใช้พลังเวท 18 · ความเสียหายเริ่มต้น 65 หน่วย","Charge into the enemy cloaked in fire. Costs 18 MP. Base damage 65."],
+  ["ในฉากต่อสู้ กดจรวดเพลิงบนวงคำสั่ง ใช้พลังเวท","Choose Flame Charge on the battle command wheel. Costs MP."],
+  ["พลังบ้าคลั่ง","Rage"],
+  ["เพิ่มความเสียหาย 50% สำหรับการโจมตี 3 ครั้ง · คูลดาวน์ 3 เทิร์น · ใช้พลังเวท 20 · นิราจะพักที่ศาลาน้ำชา 3 วาระ","Deal 50% more damage for three attacks. Cooldown 3 turns. Costs 20 MP. Nira rests at the teahouse for three terms."],
+  ["ในฉากต่อสู้ กดบ้าคลั่งบนวงคำสั่ง ใช้พลังเวท","Choose Rage on the battle command wheel. Costs MP."],
+  ["โจมตีศัตรูทุกคน คนละ 30 หน่วยและหยุดนิ่งตลอดหนึ่งรอบเต็ม · ใช้พลังเวท 12","Deal 30 damage to all enemies and freeze them for a full round. Costs 12 MP."],
+  ["พัดสายลม","Wind Fan"],
+  ["โจมตีศัตรูทุกคนด้วยลม","Strike every enemy with a gust of wind."],
+  ["ในฉากต่อสู้ กดพัดสายลมบนวงคำสั่ง ใช้พลังเวท","Choose Wind Fan on the battle command wheel. Costs MP."],
+  ["ให้ศัตรูแต่ละตัวโจมตีฝ่ายตัวเองในเทิร์นถัดไป","Each enemy attacks its own side on its next turn."],
+  ["ในฉากต่อสู้ กดสะกดจิตบนวงคำสั่ง ใช้พลังเวท","Choose Hypnosis on the battle command wheel. Costs MP."],
+  ["หอกวาลคีรี","Valkyrie Spear"],
+  ["กวาดแทงศัตรูทุกคนด้วยหอก ความเสียหายต่อคนเท่าเดิม","Sweep through all enemies with a spear. Each target takes full damage."],
+  ["ในฉากต่อสู้ กดหอกวาลคีรีบนวงคำสั่ง ใช้พลังเวท","Choose Valkyrie Spear on the battle command wheel. Costs MP."],
+  ["นาฬิกาย้อนเวลา","Rewind Clock"],
+  ["คืนคูลดาวน์ให้ทีม ยกเว้นประสานพิพากษา","Refreshes all party cooldowns except Team Judgment."],
+  ["ในฉากต่อสู้ เลือกไอเท็ม → นาฬิกาย้อนเวลา ไม่ใช้พลังเวท · ใช้ได้ครั้งเดียวต่อชุดการต่อสู้","In battle, choose Items → Rewind Clock. Costs no MP. Once per battle sequence."],
+  ["ตั้งแก๊งคอลเซ็นเตอร์หลอกคนแก่", "Ran a call centre that scammed older people"],
+  ["ขายอาหารเสริมปลอมอ้างว่ารักษามะเร็ง", "Sold fake supplements as a cure for cancer"],
+  ["โกงตาชั่งที่ตลาดมาสามสิบปี", "Rigged the market scales for thirty years"],
+  ["มีอีกบ้านโดยที่ทางบ้านไม่รู้ทั้งชีวิต", "Kept a second family secret for life"],
+  ["หลอกเด็กว่าจะแต่งงานเพื่อเอาเงิน", "Tricked a youngster out of money with a promise of marriage"],
+  ["ขับรถชนแล้วหนี ทิ้งคนเจ็บไว้กลางถนน", "Fled a crash and left the victim in the road"],
+  ["ทารุณหมาแมวจรแล้วถ่ายคลิปลงโซเชียล", "Abused stray animals and posted videos online"],
+  ["ตีลูกจนต้องเข้าโรงพยาบาลหลายครั้ง", "Beat a child so badly they repeatedly needed hospital care"],
+  ["ใส่ความเพื่อนร่วมงานจนเขาตกงาน", "Framed a colleague and cost them their job"],
+  ["ปั่นข่าวปลอมจนมีคนฆ่าตัวตาย", "Spread lies that drove someone to suicide"],
+  ["นินทาจนครอบครัวเขาแตกกัน", "Broke up a family through gossip"],
+  ["ตั้งวงพนันในหมู่บ้านจนคนเสียบ้าน", "Ran a gambling ring that cost villagers their homes"],
+  ["ส่งยาให้เด็กมัธยมหน้าโรงเรียน", "Delivered drugs to pupils outside a secondary school"],
+  ["ทิ้งของเสียโรงงานลงคลองชุมชน", "Dumped industrial waste into the village canal"],
+  ["ตัดไม้ป่าต้นน้ำไปขาย", "Logged a protected watershed for profit"],
+  ["จอดรถขวางประตูบ้านคนอื่นสิบปี", "Blocked a neighbour’s driveway for ten years"],
+  ["เผาหญ้าจนควันเข้าโรงพยาบาล", "Burned grass and filled a hospital with smoke"],
+  ["ทิ้งพ่อแม่ไว้ที่บ้านพักคนชราแล้วไม่กลับไปอีก", "Left elderly parents in a care home and never visited"],
+  ["เอาเงินที่แม่เก็บไว้ไปใช้จนหมด", "Spent all of Mother’s savings"],
+  ["ยักยอกเงินกองบุญของหมู่บ้าน", "Stole the village’s religious donations"],
+  ["ขโมยฐานข้อมูลคนไข้ไปขายในตลาดมืด", "Sold stolen patient records on the black market"],
+  ["สร้างแอปกู้เงินปลอมดูดรายชื่อทั้งโทรศัพท์", "Used a fake lending app to steal phone contacts"],
+  ["ปล่อยข่าวปลอมด้วยภาพตัดต่อจนคนบริสุทธิ์ถูกไล่ออกจากงาน", "Used doctored images to spread lies that cost an innocent person their job"],
+  ["สั่งฝูงบัญชีอัตโนมัติรุมข่มขู่เด็กจนไม่กล้าไปโรงเรียน", "Used bots to intimidate a child into staying home from school"],
+  ["เจาะระบบโรงพยาบาลแล้วล็อกเครื่องช่วยชีวิตเรียกค่าไถ่", "Held hospital life support equipment to ransom"],
+  ["เปิดเว็บพนันให้เยาวชนและซ่อนเส้นทางเงินด้วยคริปโต", "Ran an online gambling site for minors and concealed payments with cryptocurrency"],
+  ["ตัดต่อเสียงพ่อแม่เพื่อหลอกเอาเงินจากลูกของเขา", "Faked parents’ voices to swindle their children"],
+  ["เคยบวชให้แม่หนึ่งพรรษา", "Spent a rainy season as a monk in honour of Mother"],
+  ["บริจาคเลือดครบ 40 ครั้ง", "Donated blood forty times"],
+  ["เคยกระโดดลงคลองช่วยเด็กจมน้ำ", "Jumped into a canal to save a drowning child"],
+  ["ส่งเสียหลานเรียนจนจบทั้งที่ไม่ใช่ลูก", "Paid for a relative’s education through graduation"],
+  ["ปล่อยปลาทุกวันเกิดมาตลอดชีวิต", "Released fish on every birthday"],
+  ["ชายวัยกลางคน", "Middle-aged Man"],
+  ["หญิงวัยเกษียณ", "Retired Woman"],
+  ["คนขับรถรับจ้าง", "Taxi Driver"],
+  ["แม่ค้าตลาดนัด", "Market Vendor"],
+  ["พนักงานออฟฟิศ", "Office Worker"],
+  ["นายหน้าที่ดิน", "Land Broker"],
+  ["เจ้าของหอพัก", "Dormitory Owner"],
+  ["แม่ค้าออนไลน์", "Online Seller"],
+  ["นักศึกษาเพิ่งจบ", "Recent Graduate"],
+  ["ใครเป็นคนเล่าเรื่องนี้ให้ท่านฟัง ขอให้เขามายืนตรงนี้ด้วย", "Who told you this? Bring them here to face me."],
+  ["อ่านช้า ๆ ทีละข้อสิท่าน รีบอ่านอย่างนั้นจะให้ทักตรงไหนทัน", "Read it slowly, one charge at a time. How can I object if you rush?"],
+  ["ท่านถามมาสองเรื่องในคำเดียว จะให้ตอบเรื่องไหนก่อน", "That was two questions. Which should I answer first?"],
+  ["ฟังจนจบก่อนสิท่าน ปลายปากกาของนิราจ่ออยู่แล้ว", "Hear me out. Nira already has her pen poised."],
+  ["ที่จำได้แม่นคือหลังจากนั้น ส่วนก่อนหน้านั้นมันเลือน ๆ", "I remember what came after. What came before is hazy."],
+  ["คำที่นิราอ่านฟังดูคุ้นอยู่ จะให้ยืนยันตอนนี้ก็เร็วไป", "What Nira read sounds familiar. It’s too early to say for sure."],
+  ["มีเรื่องอื่นในเล่มด้วยนี่ท่าน จะถามแต่หน้านี้หรือ", "There’s more in that book. Why keep asking about this page?"],
+  ["ถ้าถามว่ารู้จักไหม ก็รู้จัก แต่รู้จักกับรู้เห็นมันคนละอย่าง", "Yes, I knew them. That doesn’t mean I knew what happened."],
+  ["ขอตอบเฉพาะที่ท่านถามดีกว่า เดี๋ยวจะพาคนอื่นเดือดร้อน", "I’ll stick to your question. I don’t want anyone else in trouble."],
+  ["ท่านปิดชื่อในบัญชีไว้ก่อน แล้วให้คนกล่าวหาชี้เองว่าเงินถึงมือใคร", "Cover the name in the ledger. Let my accuser point out who got the money."],
+  ["ตอนนั้นเราคุยกันไว้ยังไงหรือ… เรื่องนี้ให้เจ้าตัวเล่าเองดีกว่า", "What did we agree on? Perhaps they should tell you themselves."],
+  ["เอาคำคนที่เห็นกับตามาอ่าน คนที่ได้ยินทีหลังจะไปรู้อะไร", "Read the eyewitness account. What would anyone else know?"],
+  ["อ่านทั้งประโยคสิท่าน ตัดมาแค่ครึ่งเดียวใครก็เสียคน", "Read the whole sentence. Half a sentence can ruin anyone."],
+  ["กลิ่นเหล้าอย่างเดียวบอกได้ด้วยหรือว่าใครทำอะไร", "Can the smell of drink tell you who did what?"],
+  ["เรื่องของใครก็ให้คนนั้นมาพูด อย่าเอาคำคนอื่นมาแทนเขา", "Let those involved speak for themselves."],
+  ["คนในบ้านยังพูดกันไม่จบ คนนอกชิงเขียนสำนวนเสียแล้ว", "Outsiders wrote their report before our family even finished talking."],
+  ["ดื้อและต่อต้าน", "Defiant"],
+  ["ยอมรับและพร้อมแก้ไข", "Ready to make amends"],
+  ["ใช้กล่องยา", "Use medkit"],
+  ["ไม่มีกล่องยาในกระเป๋า", "No medkits in your bag"],
+
+  ["ชี้ข้อในสำนวนที่นำไปสู่บาปหลัก ถ้าไม่มีจะบอกตรง ๆ · คูลดาวน์ 2 นาที", "Highlights a clue to the main sin, or tells you if there is none. Cooldown 2 minutes."],
+  ["ใช้ทำอะไร:", "What it does"],
+  ["ในห้องสอบสวน กดตวาดข่มขู่ แล้วกดสอบสวนข้อที่มี 💢", "In court, use Intimidating Roar, then question the statement marked 💢."],
+  ["วิธีใช้:", "How to use it"],
+  ["เข้าใจแล้ว", "Got it"],
+  ["ซูมเข้า / Zoom in", "Zoom in"],
+  ["บุคลากรและเสบียง", "Crew and supplies"],
+  ["ทีมประจำโซน", "Zone crew"],
+  ["สถานะยมบาทน้อย", "Yama’s status"],
+  ["ยศยมบาท", "Rank"],
+  ["นักเรียนหญิง", "Schoolgirl"],
+  ["คำสั่งออกหมาย", "Issue a warrant"],
+  ["คำสั่งคดี", "Case actions"],
+  ["ต้องมีที่ว่างในตะราง", "You need a free cell."],
+  ["เบี้ยวหนี้เพื่อนแล้วบล็อกทุกช่องทาง", "Defaulted on a loan from a friend and blocked all contact"],
+  ["ปล่อยเงินกู้นอกระบบ ทวงจนคนหนีออกจากบ้าน", "Hounded borrowers out of their homes over illegal loans"],
+  ["สีของวิญญาณ", "Spirit colours"],
+  ["ดูสีที่ชื่อวิญญาณ", "Check the colour beside the name"],
+  ["สีและไอคอนหน้าชื่อวิญญาณบอกพฤติกรรมของเขา ไม่เปลี่ยนแม้สอบสวนแล้ว (คนละเรื่องกับสีตัวเลขในสำนวน)", "The colour and icon beside a spirit’s name show its behaviour. They stay the same after questioning. The numbers in the file use a different colour code."],
+  ["ถัดไป", "Next"],
+  ["จัดทีมต่อสู้ เพื่อเตรียมรับมือศัตรูที่กำลังมาถึง", "Choose your fighters before the enemy arrives."],
+  ["เสร็จแล้ว", "Done"],
+  ["ให้ข้าวปั้น", "Give rice ball"],
+  ["ให้ข้าวปั้น ทัณฑ์", "Give Taan a rice ball"],
+  ["พักศาลาน้ำชา", "Rest at the teahouse"],
+  ["พักศาลาน้ำชา ทัณฑ์", "Send Taan to rest"],
+  ["ออกจากทีมต่อสู้", "Remove from party"],
+  ["หนังสือคู่มือ", "Handbook"],
+  ["วิธีเล่น", "How to play"],
+  ["ภารกิจ", "Quests"],
+  ["รับเรื่องจากเจ้าของภารกิจเมื่อเดินไปคุยด้วย งานที่รับแล้วบันทึกต่อในช่องเซฟเดิม", "Talk to a quest giver to get started. Accepted quests stay in this save slot."],
+  ["ยังไม่มีภารกิจที่รับไว้", "No active quests."],
+  ["ยังไม่มีเรื่องใหม่ที่พร้อมให้รับ", "No new quests available."],
+  ["ยังไม่มีภารกิจที่ปิดแล้ว", "No completed quests."],
+  ["บารมี", "HP"],
+  ["ระเบียบ", "Order"],
+  ["กรรมท่าน", "Your karma"],
+  ["เกมบันทึกเองอัตโนมัติทุกไม่กี่วินาที ปิดแล้วเปิดใหม่เล่นต่อได้", "The game saves automatically every few seconds. Reopen it to continue."],
+  ["ได้รับเมื่อผู้ตรวจการพาไปถึงประตูโซนบูรพา", "Unlocked when the inspector takes you to the Eastern Gate."],
+  ["เปลี่ยนภาษา / change language", "Change language"],
+  ["วิญญาณขัดขืน", "Defiant spirit"],
+  ["ผู้ที่กำลังลงมือ", "Acting now"],
+  ["ลำดับถัดไป", "Up next"],
+  [" · กระจกเฉลย", " · Mirror’s answer"],
+  ["กระจกวิเศษ ✓", "Magic Mirror ✓"],
+  ["ใช้แล้ว", "Used"],
+  ["จำเป็น", "Required"],
+  ["คดีสุดท้าย", "Final case"],
+  ["คดีนี้", "This case"],
+  ["เลือกครบตามกระจกแล้ว · ออกหมายได้", "All choices match the mirror. Issue the warrant."],
+  ["เลือก ที่ไหน ใครคุม และความแรง ตามตัวเลือกที่มีเครื่องหมาย ✓", "Choose the location, keeper and intensity marked ✓."],
+  ["ปิด · บันทึกคดีไว้", "Close and save case"],
+  ["บอสโซน 4", "Zone 4 boss"],
+  ["สอบสวน", "Question"],
+  ["ข้อกล่าวหา", "Charges"],
+  ["คำแนะนำ", "Hints"],
+  ["บอสพ่ายแพ้แล้ว ถูกพันธนาการและนำมาต่อหน้าศาล", "The defeated boss has been bound and brought to court."],
+  ["กระจกวิเศษเปิดเผยคำตัดสิน", "The Magic Mirror reveals the verdict"],
+  ["✓ สถานที่:", "✓ Location"],
+  ["✓ ผู้คุม:", "✓ Keeper"],
+  ["ความแรงสูงสุด", "Maximum intensity"],
+  ["เปิดเมนูแต่ละหัวข้อ แล้วเลือกตัวเลือกที่มี ✓", "Open each menu and select the option marked ✓."],
+  ["เปิดเมนูพลัง", "Open powers"],
+  ["กระจกวิเศษเปิดเผยความจริงครบแล้ว · รอคำตัดสินจากยามา", "The mirror has revealed the truth. Awaiting judgment."],
+  ["นิราอ่านข้อกล่าวหาต่อหน้าศาลแล้ว · รอใช้พลังกระจกวิเศษ", "Nira has read the charges. Use the Magic Mirror."],
+  ["ตำแหน่ง · ยมบาทน้อย", "Rank · Junior Judge"],
+  ["เลือกพลังกระจกวิเศษ", "Select the Magic Mirror"],
+  ["นิรา: คดีนี้ต้องใช้กระจกวิเศษค่ะ", "Nira: We need the Magic Mirror for this case, sir."],
+  ["เลือก พลัง → กระจกวิเศษ แล้วเลือกสถานที่ ผู้คุม และความแรงตามคำเฉลย", "Choose Power → Magic Mirror, then match the location, keeper and intensity to its answer."],
+  ["กำลังทำ ({count})", "Active ({count})"],
+  ["พร้อมให้ไปคุย ({count})", "Available ({count})"],
+  ["เสร็จแล้ว ({count})", "Completed ({count})"],
+  ["บันทึกเนื้อเรื่อง", "Story notes"],
+  ["พักระหว่างเหตุการณ์หลัก", "Paused during a story event"],
+  ["รับแล้ว", "Accepted"],
+  ["ยังไม่ได้รับ", "Not accepted"],
+  ["เดินไปคุยกับเจ้าของภารกิจเพื่อรับเรื่อง", "Talk to the quest giver to accept."],
+  ["ปิดเรื่องและรับรางวัลแล้ว", "Quest complete. Rewards collected."],
+  ["หน้า {page} จาก {total}", "Page {page} of {total}"],
+  ["เลือกผู้คุมให้ตรงสี", "Match the keeper to the colour"],
+  ["🔮 ม่วง → กานต์ · 🔥 แดง → เพลิง · 🍃 เขียว → บุญ ผู้คุมที่ตรงสีจะมีป้าย \"เหมาะกับลักษณะนี้\"", "🔮 Purple → Kan · 🔥 Red → Plerng · 🍃 Green → Boon. Look for the matching trait badge."],
+  ["สีไม่ใช่ความผิด", "Colour shows behaviour"],
+  ["สีบอกพฤติกรรม ไม่ได้บอกว่ากรรมหนักหรือเบา ดูรายละเอียดผู้คุมทุกคนได้ในหนังสือคู่มือด้านบน", "Colour tells you how a spirit behaves. Check the file to judge the severity of the offence. See the handbook above for keeper details."],
+  ["ลักษณะ: {trait}", "Trait · {trait}"],
+  ["ปิดบังความจริง", "Concealing the truth"],
+  ["ทีมต่อสู้", "Battle party"],
+  ["ทีมคนงาน", "Workers"],
+  ["หน้าที่", "Duty"],
+  ["พร้อมช่วยรบ", "Ready to fight"],
+  ["เข้าทีมต่อสู้", "Add to party"],
+  ["ไปกินที่โรงอาหาร", "Eat at the canteen"],
+  ["เลิกจ้าง", "Dismiss"],
+  ["พักฟื้น", "Recovering"],
+  ["รอข้าวปั้น", "Waiting for food"],
+  ["นั่งพัก", "Resting"],
+  ["พ่อครัว", "Cook"],
+  ["ซ่อม/ตรวจงาน", "Repairs"],
+  ["สร้าง/ตรวจงาน", "Construction"],
+  ["กำหนดหน้าที่ของคนงานในโซนนี้", "Assign duties to workers in this zone."],
+  ["ความอิ่ม", "Satiety"],
+  ["ผู้นำทาง · เดินไปกับทีม", "Guide · Travels with the party"],
+  ["ท่านคะ ตรานี้ยังไม่ได้ประทับ", "Sir, this document still needs your seal."],
+  ["ตวาดข่มขู่", "Intimidating Roar"],
+  ["คำสั่งต่อสู้", "Battle commands"],
+  ["เลือก / Select", "Select"],
+  ["ยักษ์ทวารบาล", "Gate Guard"],
+  ["ลุงแจว", "Lung Chaew"],
+  ["วาลดริก", "Valdric"],
+  ["ทัณฑสูร", "Tanthasura"],
+  ["โทรจัน-9", "Trojan-9"],
+
   ['ท่านดูบุญของผมด้วยนะครับ — ช่วยงานศพคนในหมู่บ้านไม่เคยเว้นสักงาน', 'Count my merit too: I never missed helping at a single funeral in the village.'],
   ['จำช่วงหัวค่ำได้ดีทีเดียว ท่านเริ่มถามจากตรงนั้นก่อนได้ไหม', 'The early evening I remember just fine. Could you start your questions there?'],
   ['หม่อมฉันไม่เคยมีใจให้ใครนอกจากพี่ขุนแผนเลยเจ้าค่ะ', 'I have never given my heart to anyone but Khun Phaen, my lord.'],
@@ -165,11 +421,163 @@ const WORDS = new Map([
 
 const look = s => WORDS.get(s) ?? NAMES.get(s) ?? FROM_STORY.get(s);
 
+// The game substitutes the speaker's pronouns before the court draws a line.
+for (const [template, englishLine] of [
+  [
+    "จะจดก็จดไป แต่เว้นที่ไว้ให้คำของ{i}ด้วย",
+    "Write it down, but leave room for my side."
+  ],
+  [
+    "คำเดียวที่{i}ทัก ทำไมคนจดถึงข้ามไปเสียล่ะ",
+    "Why did the clerk skip the one word I disputed?"
+  ],
+  [
+    "นิราวางสำนวนลงก่อนเถอะ {i}พูดกับท่านอยู่",
+    "Put the file down, Nira. I’m speaking to the judge."
+  ],
+  [
+    "รู้ไหมว่า{i}รอฟังอะไรอยู่ คำของคนที่อยู่ตรงนั้นจริง ๆ",
+    "I’m still waiting to hear from someone who was actually there."
+  ],
+  [
+    "ถ้า{i}พยักหน้าแค่เพราะอยากกลับ ท่านจะเอาไปนับว่าจริงหรือ",
+    "If I nod just to go home, will you take that as the truth?"
+  ],
+  [
+    "เดี๋ยวก่อน ใครพูดว่า “ตั้งใจ” คำนั้นไม่ได้ออกจากปาก{i}",
+    "Wait, who said “deliberately”? I never said that."
+  ],
+  [
+    "ขออ่านบรรทัดเมื่อกี้อีกที {i}ติดใจอยู่คำหนึ่ง",
+    "Read that line again. One word bothers me."
+  ],
+  [
+    "ตราศาลประทับได้บนกระดาษ จะให้ประทับลงบนปาก{i}ด้วยหรือ",
+    "You can put the court’s seal on paper. Are you going to seal my lips too?"
+  ],
+  [
+    "คราวนั้นหรือ… ท่านหมายถึงคราวไหนนะ{i}กลัวจะเล่าคนละเรื่อง",
+    "That time… which time? I’d hate to tell you the wrong story."
+  ],
+  [
+    "ขอให้อ่านท่อนท้ายก่อน เผื่อ{i}จะนึกต้นเรื่องออก",
+    "Read the end first. It might remind me of the beginning."
+  ],
+  [
+    "ตอนนั้นใคร ๆ ก็เล่ากันอย่างนี้ {i}แยกไม่ออกแล้วว่าฟังมาจากใคร",
+    "Everyone was saying it then. I can’t remember who told me."
+  ],
+  [
+    "ที่เล่าไปเมื่อครู่เป็นส่วนที่{i}จำได้ ส่วนที่เหลือ… ขอคิดก่อน",
+    "I told you what I remember. Give me a moment for the rest."
+  ],
+  [
+    "นิราลองอ่านวันให้ฟังอีกทีสิ บางที{i}อาจจำสลับกัน",
+    "Read the date again, Nira. I may have mixed up the days."
+  ],
+  [
+    "ฟังจากปาก{i}คงได้เท่าที่ท่านจดไว้แล้วล่ะ",
+    "I doubt I can tell you more than you’ve written down."
+  ],
+  [
+    "ถ้าจะจดชื่อใครเพิ่ม ขอให้เว้นชื่อ{i}ไว้ก่อนจนกว่าจะถามคนอื่น",
+    "Leave my name out until you’ve questioned the others."
+  ],
+  [
+    "ตัวเลขพวกนี้{i}จำไม่แม่น ให้พูดคร่าว ๆ จะได้ไหม",
+    "I don’t remember the figures. Can I give you an estimate?"
+  ],
+  [
+    "เรื่องในบ้าน ถ้าจะฟังเขาก็ต้องฟัง{i}จนจบเหมือนกัน",
+    "If you’ll hear their side of a family matter, hear mine all the way through."
+  ],
+  [
+    "จำได้ว่าตกใจกันหมด ใครยืนตรงไหนบ้าง{i}เรียงให้ท่านฟังไม่ถูกแล้ว",
+    "Everyone panicked. I can’t remember who stood where."
+  ],
+  [
+    "คำมันผ่านมาหลายปากแล้วนะท่าน {i}เองยังจำถ้อยคำเป๊ะ ๆ ไม่ได้",
+    "The story has passed through many mouths. Even I forget the exact words."
+  ],
+  [
+    "ตอนนั้น{i}นึกว่าเขาไม่ถือสา เขาเล่าให้ท่านฟังอีกอย่างหรือ",
+    "I thought they didn’t mind. Did they tell you otherwise?"
+  ],
+  [
+    "ถ้าถามเรื่องที่บ้าน {i}จำแต่วันที่เรายังคุยกันดี ๆ ได้ชัด",
+    "What I remember best is when we still spoke kindly at home."
+  ],
+  [
+    "{i}ยอมรับ เรื่อง{d}เป็นฝีมือ{i}เอง",
+    "I admit it. That entry is mine: “{d}.”"
+  ],
+  [
+    "เรื่อง{d} จดตามนั้นได้เลย{p} คราวนี้{i}จะไม่หลบตาแล้ว",
+    "Leave “{d}” on the record. This time I’ll look you in the eye."
+  ],
+  [
+    "ตอนทำ{i}หาเหตุผลเข้าข้างตัวเองได้สารพัด พอมาฟังคำว่า “{d}” ถึงรู้ว่ามันฟังยังไง",
+    "I had so many excuses then. Now I hear how it sounds: “{d}.”"
+  ],
+  [
+    "นิราอ่านถูกแล้ว{p} เรื่อง{d}ไม่ต้องแก้สักคำ",
+    "Nira read it correctly. Don’t change a word of “{d}.”"
+  ],
+  [
+    "ถ้าจะให้เล่าตรง ๆ {i}เป็นคนทำเอง{p} เรื่อง{d}",
+    "The plain truth is I did it. The entry reads “{d}.”"
+  ],
+  [
+    "ตอนมีคนถามเรื่อง{d} {i}เคยเดินหนี วันนี้จะนั่งตอบตรงนี้",
+    "I used to walk away when asked about “{d}.” Today I’ll answer."
+  ],
+  [
+    "เรื่อง{d}นี่แหละที่{i}อยากพูดก่อน มันค้างอยู่ในใจมานาน",
+    "Let me start with “{d}.” It’s been weighing on me for a long time."
+  ],
+  [
+    "ขอให้ลงชื่อ{i}กำกับไว้ตรงเรื่อง{d} คนอื่นไม่ต้องรับแทน",
+    "Put my name beside “{d}.” No one else should answer for it."
+  ],
+  [
+    "{i}ยังเล่าไม่หมด ขอเวลารวบรวมใจก่อน{p}",
+    "There’s more. Give me a moment to find the courage."
+  ],
+  [
+    "{i}พร้อมเล่าตามจริง{p}",
+    "I’m ready to tell the truth."
+  ],
+  [
+    "{i}จะเล่าตามที่เกิดขึ้นทุกอย่าง{p}",
+    "I’ll tell you exactly what happened."
+  ],
+  [
+    "เรื่องนั้นศาลบนโลกยกฟ้องไปแล้ว{p}",
+    "The court already dismissed that charge."
+  ]
+]) {
+  for (const [subject, ending] of [['ผม','ครับ'],['ดิฉัน','ค่ะ'],['หนู','ค่ะ'],['อาตมา','']]) {
+    WORDS.set(template.replaceAll('{i}',subject).replaceAll('{p}',ending), englishLine);
+  }
+}
 const SELF = '(?:ผม|ดิฉัน|หม่อมฉัน|ฉัน|หนู|อาตมา|ข้า)';
 const TAIL = '(?:ครับ|ค่ะ|เจ้าค่ะ)?';
 
 /** Sentences the game puts together. Each returns null when a piece has no English, so a line is never half translated. */
 const PATTERNS = [
+  [new RegExp(`^เรื่อง(.+) ${SELF}ไม่ได้ทำอย่างที่สำนวนเขียน${TAIL}$`), ([,d])=>en(d,x=>`‘${x}.’ That isn’t how it happened.`)],
+  [new RegExp(`^เรื่อง(.+) ${SELF}เลิกมานานแล้ว${TAIL} ท่านไปถามคนที่บ้านก็ได้$`), ([,d])=>en(d,x=>`‘${x}.’ I stopped long ago. Ask my family.`)],
+  [new RegExp(`^เรื่อง(.+) ${SELF}โดนใส่ความ${TAIL} คนอื่นเป็นคนทำ$`), ([,d])=>en(d,x=>`‘${x}.’ I was framed. Someone else did it.`)],
+  [new RegExp(`^ใครว่ามา${TAIL}ว่า${SELF}(.+) ขอฟังจากปากเขาเองสักครั้ง$`), ([,d])=>en(d,x=>`‘${x}.’ Who said that? Let me hear it from them.`)],
+  [new RegExp(`^ตอนนิราอ่านว่า “(.+)” ${SELF}ยังนึกว่าท่านหยิบสำนวนผิดเล่ม$`), ([,d])=>en(d,x=>`When Nira read “${x},” I thought you had the wrong file.`)],
+  [new RegExp(`^ถ้าจะจดเรื่อง(.+) ขอให้จดด้วยว่า${SELF}ค้านตั้งแต่วันแรก$`), ([,d])=>en(d,x=>`If you write “${x},” note that I objected from day one.`)],
+  [new RegExp(`^คนเล่าเรื่อง(.+)ให้ท่านฟัง เคยถาม${SELF}สักคำหรือยัง$`), ([,d])=>en(d,x=>`‘${x}.’ Did the person who told you that ever ask me?`)],
+  [new RegExp(`^ส่วนเรื่อง(.+) ${SELF}ไม่เกี่ยวข้องด้วย${TAIL}$`), ([,d])=>en(d,x=>`‘${x}.’ I had nothing to do with that.`)],
+  [new RegExp(`^เดี๋ยวก่อน${TAIL} เรื่อง(.+) ใครเอามาปนกับเรื่องของ${SELF}$`), ([,d])=>en(d,x=>`‘${x}.’ Wait, who put that in my file?`)],
+  [new RegExp(`^จะให้${SELF}เล่าเรื่อง(.+)ได้ยังไง ในเมื่อ${SELF}เพิ่งได้ยินที่ศาลนี้เอง$`), ([,d])=>en(d,x=>`‘${x}.’ How could I explain it? This is the first I’ve heard of it.`)],
+  [new RegExp(`^ถ้ามีใครบอกว่า${SELF}(.+) ก็เรียกเขามาถามเถอะ${TAIL} ${SELF}ไม่เคยบอกอย่างนั้น$`), ([,d])=>en(d,x=>`‘${x}.’ Ask whoever said that. It wasn’t me.`)],
+  [/^"(.+)" — เรื่อง(.+)$/, ([,line,d])=>en(line,l=>en(d,x=>`"${l}" — ${x}`))],
+
   [/^🔥 (.+)ถูกเผาจนใช้การไม่ได้ — ระเบียบตก 8 · ไล่เปรตแล้วเรียก(คนงาน|ทัณฑ์)มาซ่อม$/,
     ([, station, who]) => `🔥 ${tx(station)} is out of service after the fire. Order −8. Drive off the hungry ghost, then call ${who === 'คนงาน' ? 'the workers' : 'Taan'} for repairs.`],
   [/^เรียก(.+)มาซ่อม$/, ([, who]) => `Call ${who === 'คนงาน' ? 'the workers' : txName(who)} to repair`],

@@ -53,7 +53,7 @@ for (const story of Object.values(Z1_STORIES)) {
   }
 }
 const files = readdirSync(new URL('src/',root),{recursive:true})
-  .filter(f=>f.endsWith('.js') && f!=='story-en.js' && f!=='en2-dict.js').sort().map(f=>'src/'+f);
+  .filter(f=>f.endsWith('.js') && f!=='story-en.js' && f!=='story-english-scenes.js' && f!=='en2-dict.js').sort().map(f=>'src/'+f);
 
 function zoneOf(file,{path,zone,id}) {
   const fixed = file.match(/^src\/(z[1-4])/);

@@ -1,3 +1,4 @@
+import { sceneText } from './story-english-scenes.js';
 import { SIGNAL_STORIES, MERCHANT_STORIES } from './e1-content.js';
 import {bossGuideStory} from './boss-guides.js';
 import { t, getLang } from './i18n.js';
@@ -82,9 +83,15 @@ export const STORY = {
 };
 Object.assign(STORY, Z4H_STORY_OVERRIDES);   // T8d: cyber-approach (after wave 3) · cyber-reinforcements · -advance · cyber-control - Rae's text, the same pictures
 /** เรื่อง/คัตซีนตามคีย์ — STORY หลักก่อน แล้วคัตซีนอาวุธ */
-/** T6: a scene whose pages carry `en:{title,line}` (and `en:{title}` on the scene) is shown in English when the game is in English; every older (Thai only) scene comes back as it is. */
-const localizeStory = story => (story && getLang() === 'en' && (story.en || story.pages?.some(p => p.en)))
-  ? { ...story, title:story.en?.title || story.title, pages:story.pages.map(p => (p.en ? { ...p, ...p.en } : p)) } : story;
+// Preserve the original Thai pages, speaker metadata, getters and existing translations.
+function localizeStory(story) {
+  if (!story || getLang() !== 'en' || !story.pages) return story;
+  return { ...story, title:story.en?.title || sceneText(story.title), pages:story.pages.map(p => {
+    const page = { ...p, ...p.en };
+    for (const field of ['title','line','badge']) if (page[field]) page[field] = sceneText(page[field]);
+    return page;
+  }) };
+}
 // FB9-T4: which story a returned object is - the talk scene needs the key to know who stands in its background (talk-stage.js)
 const STORY_KEYS = new WeakMap();
 export const storyKeyOf = story => STORY_KEYS.get(story) || '';

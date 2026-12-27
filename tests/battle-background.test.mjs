@@ -15,6 +15,6 @@ test('route encounters use new wilderness and cave art while other realms keep t
   assert.ok(existsSync(battleBackground('th',{sceneBiome:'cave'})));
   assert.ok(existsSync(battleBackground('th',{kind:'frontier'})));
   assert.equal(battleBackground('asia',{kind:'mob',sceneBiome:'ice'}),'img/theme-v4/arena-asia.webp');
-  assert.equal(battleBackground('west',{kind:'frontier'}),'img/theme-v4/frontier-west.webp');
+  assert.equal(battleBackground('west',{kind:'frontier'}),'img/frontier-route/battle-gate-west-v1.webp');
   for(const sceneBiome of BATTLE_BIOMES)assert.ok(existsSync(battleBackground('th',{sceneBiome})));
 });

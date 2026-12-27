@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import {t,getLang} from '../src/i18n.js';
+import {tx} from '../src/story-en.js';
 import { createGame, primarySinOf } from '../src/game.js';
 import { ALL_CASES } from '../src/cases.js';
 import { ITEMS, POWERS, ZONES, LEVELS } from '../src/data.js';
@@ -85,7 +87,7 @@ test('discovery queue covers pickups, shops, levels, abilities and survives save
 test('discovery modal waits for reward and existing dialogs, shows one entry, and acknowledges only on close', () => {
   const g=createGame(); g.discoveryQueue=['item:lotus','ability:bigFire'];
   const listeners=new Set(), renders=[];
-  const ctx={g,started:true,ITEMS,POWERS,ABILITY_REWARDS,esc:String,pauseForDlg(){},sfx(){},itemImg:k=>`<img data-item="${k}">`,placeholderSrc:()=>'',
+  const ctx={g,t,getLang,tx,started:true,ITEMS,POWERS,ABILITY_REWARDS,esc:String,pauseForDlg(){},sfx(){},itemImg:k=>`<img data-item="${k}">`,placeholderSrc:()=>'',
     dlg:{open:false,addEventListener:(_,f)=>listeners.add(f),removeEventListener:(_,f)=>listeners.delete(f)},
     itemText:(k,field)=>ITEMS[k][field],itemName:k=>ITEMS[k].name,dlgGen:0,rewardOpen:false,setTimeout:()=>{}, modal(html){renders.push(html);ctx.dlg.open=true;ctx.dlgGen++;}};
   vm.createContext(ctx); vm.runInContext(extract('openDiscovery','// ---------- เหตุการณ์เด้ง'),ctx);

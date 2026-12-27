@@ -39,6 +39,8 @@ export function battleBackground(zone,battle,position,activeRoute) {
   const atBorder = battle?.borderCourt || battle?.kind?.startsWith('frontier');   // FB13-EV3: the breach / gate fights of every zone
   if(zone==='th' && (battle?.sceneBiome==='cave' || battle?.sceneBiome==='border' || battle?.dungeonToken || atBorder))
     return `img/frontier-route/battle-${battle?.sceneBiome==='cave'?'cave':'border'}-v1.webp`;
+  if (atBorder && ['asia','west','cyberhell'].includes(zone))
+    return `img/frontier-route/battle-gate-${zone}-v1.webp`;
   const biome=battleBiomeFor(zone,battle,position);
   return biome?`img/map-zone1/battle-${biome}-v1.webp`:
     themeBackground(zone,atBorder?'frontier':'arena');

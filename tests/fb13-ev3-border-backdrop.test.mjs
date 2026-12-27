@@ -8,8 +8,8 @@ const { createGame } = await import('../src/game.js');
 const { ZONE_EVENTS } = await import('../src/data.js');
 
 test('every breach wave and gate fight uses the border backdrop of its zone', () => {
-  const want = { th:'img/frontier-route/battle-border-v1.webp', asia:'img/theme-v4/frontier-asia.webp',
-    west:'img/theme-v4/frontier-west.webp', cyberhell:'img/theme-v4/frontier-cyberhell.webp' };
+  const want = { th:'img/frontier-route/battle-border-v1.webp', asia:'img/frontier-route/battle-gate-asia-v1.webp',
+    west:'img/frontier-route/battle-gate-west-v1.webp', cyberhell:'img/frontier-route/battle-gate-cyberhell-v1.webp' };
   for (const [zone, events] of Object.entries(ZONE_EVENTS)) for (const ev of events.filter(e => e.team === 'frontier' || e.returnGuard)) {
     const g = createGame(); g.save = () => true; g.onChange = () => {}; g.zone = zone;
     g.zoneEvents[zone] = { [ev.k]:'pending' };

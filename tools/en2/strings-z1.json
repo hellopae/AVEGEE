@@ -6630,8 +6630,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Frontier Yaksha Warden"
+    "status": "has_en",
+    "en": "Tanthasura"
   },
   {
     "id": "0c1f4908d8c9cf1d4e6d",
@@ -8541,7 +8541,7 @@
     "id": "60cfc9c69a89100b0d41",
     "th": "ยักษ์ทวารบาลเข้าร่วมทีม",
     "file": "src/story.js",
-    "line": 26,
+    "line": 27,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -8557,7 +8557,7 @@
     "id": "0f84a8e4d04844a4bf24",
     "th": "ทีม 4 คน",
     "file": "src/story.js",
-    "line": 26,
+    "line": 27,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -8573,7 +8573,7 @@
     "id": "29543a8a6e705a0252a8",
     "th": "ยักษ์ทวารบาลเข้าช่วยทีมแล้ว ปลดล็อกบัญชาการประสานยมทูตพิพากษา",
     "file": "src/story.js",
-    "line": 26,
+    "line": 27,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -8589,7 +8589,7 @@
     "id": "9b54c93970da3e849b60",
     "th": "อรุณเดช",
     "file": "src/story.js",
-    "line": 27,
+    "line": 28,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -8605,7 +8605,7 @@
     "id": "8fe96f2377257cfff170",
     "th": "ขอทาน",
     "file": "src/story.js",
-    "line": 28,
+    "line": 29,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -8621,7 +8621,7 @@
     "id": "de2406f3ee3ff5dc2598",
     "th": "โซน 1 · เพลิงที่ตื่นขึ้น",
     "file": "src/story.js",
-    "line": 32,
+    "line": 33,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -8637,7 +8637,7 @@
     "id": "5dbe0962124fb6d43525",
     "th": "ดาบเพลิงของพี่ใหญ่",
     "file": "src/story.js",
-    "line": 33,
+    "line": 34,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -8653,7 +8653,7 @@
     "id": "e5bff445ba5d859e54ab",
     "th": "พี่ใหญ่รวบรวมพลังเพื่อทดสอบน้องชาย ฟาดดาบเพลิงใส่ยมบาทน้อย",
     "file": "src/story.js",
-    "line": 33,
+    "line": 34,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -8669,7 +8669,7 @@
     "id": "b9beb14e21b00b69a947",
     "th": "ยังล้มไม่ได้",
     "file": "src/story.js",
-    "line": 35,
+    "line": 36,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -8685,7 +8685,7 @@
     "id": "7e5c67cf41edef160fa3",
     "th": "ยมบาทน้อยบาดเจ็บ ทรุดลงกับพื้น แต่ยังไม่ยอมปล่อยให้การต่อสู้จบลง",
     "file": "src/story.js",
-    "line": 35,
+    "line": 36,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -8701,7 +8701,7 @@
     "id": "3e46a0e373f6165d9089",
     "th": "ไฟจากข้างใน",
     "file": "src/story.js",
-    "line": 37,
+    "line": 38,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -8717,7 +8717,7 @@
     "id": "e735627f65ce4071f55c",
     "th": "เปลวไฟลุกขึ้นห่อหุ้มทั่วร่าง ความเจ็บปวดเปลี่ยนเป็นแรงฮึดสู้",
     "file": "src/story.js",
-    "line": 37,
+    "line": 38,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -8733,7 +8733,7 @@
     "id": "c4eb4c91c11fa8a5825e",
     "th": "จรวดเพลิง",
     "file": "src/story.js",
-    "line": 39,
+    "line": 40,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -8749,7 +8749,7 @@
     "id": "313f26a24f967e37309e",
     "th": "ยมบาทน้อยรวบพลังไฟรอบตัว แล้วพุ่งเข้าชนพี่ใหญ่เต็มแรง",
     "file": "src/story.js",
-    "line": 39,
+    "line": 40,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -8765,7 +8765,7 @@
     "id": "d0bfc082c5cffd499265",
     "th": "พี่ใหญ่ยอมรับ",
     "file": "src/story.js",
-    "line": 41,
+    "line": 42,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -8781,7 +8781,7 @@
     "id": "823302302bd4215a6aad",
     "th": "พี่ใหญ่ยอมรับความแข็งแกร่งของน้อง ยมบาทน้อยที่สามารถควบคุมพลังจรวดเพลิงได้แล้ว",
     "file": "src/story.js",
-    "line": 41,
+    "line": 42,
     "kind": "story",
     "speaker": null,
     "context": {

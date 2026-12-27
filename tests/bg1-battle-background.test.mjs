@@ -134,7 +134,7 @@ for (const [zone,to,picture,legacy] of roads) {
 test('An active road alone cannot replace the town, border gate, colosseum, water cave, practice or Zone 1 art',()=>{
   for(const zone of ['asia','west','cyberhell']) {
     const bg=b=>battleBackground(zone,b,{},'west:cyberhell');
-    for (const kind of ['frontier','frontierBreach']) assert.equal(bg({kind}),'img/theme-v4/frontier-'+zone+'.webp');
+    for (const kind of ['frontier','frontierBreach']) assert.equal(bg({kind}),'img/frontier-route/battle-gate-'+zone+'-v1.webp');
     for (const kind of ['mob','zoneEvent','zoneBoss']) assert.equal(bg({kind}),'img/theme-v4/arena-'+zone+'.webp');
     assert.equal(bg({kind:'zoneEvent',eventKey:'colS3'}),COLOSSEUM_BACKGROUND);
     assert.equal(bg({kind:'zoneEvent',sceneBiome:'water-cave'}),'img/z1-events/bg-cave-asia.webp');
