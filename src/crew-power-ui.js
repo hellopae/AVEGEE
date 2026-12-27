@@ -5,6 +5,7 @@ import { revisedImageUrl } from './asset-preload.js?v=yama-live-20261015';
 import { CREW, CREW_POWER, BATTLE, GUARD, guardName, guardMoveName, crewName } from './data.js';
 import { keeperRole } from './interrogation.js';
 import { crewAbility } from './command-wheel.js';
+import { tx, txName } from './story-en.js';
 import { t, getLang } from './i18n.js';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -12,7 +13,7 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 export const POWER_KEYS = Object.freeze(Object.keys(CREW_POWER));
 /** `zone` = the home zone of the actor who uses the move. Only the Guard's move name depends on it (TA4: each of the four has his own). */
 export const powerName = (k, zone = 'th') => k === 'guard' ? guardMoveName(zone, getLang()) : getLang() === 'en' ? t(`power.${k}.name`) : CREW_POWER[k]?.name || '';
-const crewLabel = (k, zone) => k === 'guard' ? guardName(zone, getLang()) : crewName(CREW.find(c => c.k === k), zone);
+const crewLabel = (k, zone) => k === 'guard' ? guardName(zone, getLang()) : txName(crewName(CREW.find(c => c.k === k), zone));
 
 /** ป้ายไอคอน (span role=button เพื่อซ้อนในปุ่ม/การ์ดที่เป็น <button> ได้) — ผูกคลิกด้วย bindPowerBadges() ครั้งเดียวระดับเอกสาร */
 export function powerBadgeHtml(k, { zone = 'th', job = true, actor = null } = {}) {
@@ -39,6 +40,8 @@ export function powerSheetHtml(g, k) {
   const moraleCost = k === 'guard' ? GUARD.helpMorale : BATTLE.crewMorale;
   const reader = !!def?.reader;                                           // นิรา: อ่านสำนวนให้ท่าน ไม่รับเวร — ไม่มีหน้าที่คุมงาน
   const role = k === 'guard' || reader ? null : keeperRole(k);
+  // Duty descriptions use the Zone 1 name. Substitute only that name in the translated copy.
+  const dutyText = text => getLang() === 'en' ? tx(text).replaceAll(crewLabel(k, 'th'), who) : text;
   const hired = k === 'guard' ? !!g.guard : !!actor;
   const price = k === 'guard' ? GUARD.hire : def?.hire;
   const inParty = !!actor && k !== 'guard' && (g.party?.members || []).includes(k);
@@ -53,8 +56,8 @@ export function powerSheetHtml(g, k) {
     <dl class="pw-rows">
       <div><dt>${esc(t('power.effect'))}</dt><dd>${esc(ability)}</dd></div>
       <div><dt>${esc(t('power.cooldown'))}</dt><dd>${esc(t('power.cooldownLine', { n: cd }))}${esc(t('power.moraleLine', { n: moraleCost }))}</dd></div>
-      ${reader ? `<div><dt>${esc(t('power.job'))}</dt><dd>${esc(def.duty)}</dd></div><div><dt>${esc(t('power.where'))}</dt><dd>${esc(t('power.niraOnly'))}</dd></div>` : ''}
-      ${role ? `<div><dt>${esc(t('power.job'))}</dt><dd>${p.jobIcon ? `<img class="pw-job" src="${esc(revisedImageUrl(p.jobIcon))}" alt="">` : ''}<b>${esc(role.name)}</b><br>${esc(role.benefit)}<br><small>${esc(role.cost)}</small></dd></div>` : ''}
+      ${reader ? `<div><dt>${esc(t('power.job'))}</dt><dd>${esc(tx(def.duty))}</dd></div><div><dt>${esc(t('power.where'))}</dt><dd>${esc(t('power.niraOnly'))}</dd></div>` : ''}
+      ${role ? `<div><dt>${esc(t('power.job'))}</dt><dd>${p.jobIcon ? `<img class="pw-job" src="${esc(revisedImageUrl(p.jobIcon))}" alt="">` : ''}<b>${esc(dutyText(role.name))}</b><br>${esc(dutyText(role.benefit))}<br><small>${esc(dutyText(role.cost))}</small></dd></div>` : ''}
     </dl>
     <footer class="pw-foot"><button type="button" data-power-close>${esc(t('power.close'))}</button>${buttons}</footer>
   </div>`;

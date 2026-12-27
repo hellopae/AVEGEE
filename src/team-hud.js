@@ -45,7 +45,7 @@ export function travelCompanions(g){
 }
 const travelStatus=a=>({hp:pct(a.morale),hunger:pct(a.hunger)});
 // Only translate the generated part of a worker name. Keep serials and custom names.
-function displayName(name){
+export function displayName(name){
  const match=/^(อสูรผู้ช่วย|โอนิผู้ช่วย|อิมป์ผู้ช่วย|ไซเบอร์อสูร)( [0-9]+)$/.exec(name);
  return match?tx(match[1])+match[2]:txName(name);
 }

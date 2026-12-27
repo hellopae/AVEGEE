@@ -1,0 +1,192 @@
+[
+  {
+    "id": "3ccefbbd9da4b12ba91f",
+    "th": "คุมทัณฑ์หนัก · สร้างและซ่อมอาคาร",
+    "en": "Oversees severe punishments and builds and repairs facilities"
+  },
+  {
+    "id": "84e292934629a71069e9",
+    "th": "อ่านสำนวนให้ท่านฟัง · ไม่รับเวรลงทัณฑ์",
+    "en": "Reads case files aloud. Does not carry out sentences."
+  },
+  {
+    "id": "33ed28d06a1d7402c630",
+    "th": "เร่งไฟและงานที่ต้องเร็ว",
+    "en": "Stokes fires and speeds up urgent work"
+  },
+  {
+    "id": "1c0798b66fbf49e828f0",
+    "th": "อ่านสำนวนหาช่องโหว่",
+    "en": "Checks case files for inconsistencies"
+  },
+  {
+    "id": "cd29f22c278187d4e782",
+    "th": "ดูแลกำลังใจทั้งโซน",
+    "en": "Keeps morale up across the zone"
+  },
+  {
+    "id": "18d5262b3ed011812072",
+    "th": "ขนเสบียง · สร้างและซ่อมอาคาร",
+    "en": "Hauls supplies and builds and repairs facilities"
+  },
+  {
+    "id": "f090a67ccedc367ed6b7",
+    "th": "ยังไม่ปลดล็อกสาขา",
+    "en": "Branch locked"
+  },
+  {
+    "id": "45ad0bc5a206d6f28f62",
+    "th": "กำลังพักฟื้น / Recovering",
+    "en": "Recovering"
+  },
+  {
+    "id": "a26dbb592ffac77d5ebb",
+    "th": "กำลังใจหมด",
+    "en": "Out of morale"
+  },
+  {
+    "id": "2847f466b2cbe4837d98",
+    "th": "เยี่ยมนิราที่ศาลาน้ำชา",
+    "en": "Visit Nira at the teahouse"
+  },
+  {
+    "id": "4d618cc785fe089b5694",
+    "th": "นิราพักฟื้น",
+    "en": "Nira resting at the teahouse"
+  },
+  {
+    "id": "81a940ca3545e1c13630",
+    "th": "นิรากำลังพักฟื้น อีก {n} วาระจะกลับมาช่วยงาน",
+    "en": "Nira is recovering. Turns until she returns: {n}"
+  },
+  {
+    "id": "e1c03a151d85f52ef33b",
+    "th": "เยี่ยมแล้ว · ให้นิราพักต่อ",
+    "en": "Already visited · Let Nira rest"
+  },
+  {
+    "id": "57011dc8ecf81f26c3b6",
+    "th": "แวะเยี่ยมและส่งกำลังใจ",
+    "en": "Visit and cheer her up"
+  },
+  {
+    "id": "f096282ee5078e84351d",
+    "th": "เดินไปเยี่ยมที่ศาลาน้ำชา",
+    "en": "Walk to the teahouse"
+  },
+  {
+    "id": "80119af8c1647725e9ac",
+    "th": "ให้นิราพักก่อน",
+    "en": "Let Nira rest"
+  },
+  {
+    "id": "58d726738f682cf51e57",
+    "th": "เบี้ยกรรม",
+    "en": "Karma coins"
+  },
+  {
+    "id": "fd2a2c07d2a482e8b080",
+    "th": "แรง {power} / ระเบียบ {order}",
+    "en": "Strength {power} / Order {order}"
+  },
+  {
+    "id": "26230b31c83e435f5c53",
+    "th": "พักฟื้น — ไม่ร่วมต่อสู้",
+    "en": "Recovering · Unavailable for battle"
+  },
+  {
+    "id": "024be3160e6776af908a",
+    "th": "นับรวมยามาและผู้เฝ้าประตู {n} คน",
+    "en": "Party limit {n}, including Yama and the Gatekeeper"
+  },
+  {
+    "id": "43f54fec199e97cbfbde",
+    "th": "จ้างแล้วช่วยรบอัตโนมัติ",
+    "en": "Automatically joins battles once hired"
+  },
+  {
+    "id": "0ec268f54697eecd48d9",
+    "th": "ยามประจำโซน",
+    "en": "Zone Gatekeeper"
+  },
+  {
+    "id": "6ec5e0c16e37fe0c599a",
+    "th": "สมุดบันทึกของนิรา สำหรับจ้างงานยมทูตให้มาช่วยงาน",
+    "en": "Hire reapers from Nira’s ledger to help you run the court."
+  },
+  {
+    "id": "edfd5c85bf4c6f2f3139",
+    "th": "จ้างยมทูต",
+    "en": "Hire reapers"
+  },
+  {
+    "id": "3c8c16b76cbeda3a623d",
+    "th": "จ้างคนงาน",
+    "en": "Hire workers"
+  },
+  {
+    "id": "b6ea4c7dc54afd51e675",
+    "th": "โต๊ะนิรา",
+    "en": "Nira’s desk"
+  },
+  {
+    "id": "4248fc11849c2cbb257e",
+    "th": "เสบียงกลาง {n} ห่อ",
+    "en": "Shared rations · {n} packs"
+  },
+  {
+    "id": "d9b789067407ef7842d5",
+    "th": "ซื้อเสบียงได้ที่พ่อค้า · จัดหน้าที่และให้ข้าวที่จัดทีม · พ่อครัวและคนเสิร์ฟดูแลอาหารอัตโนมัติที่โรงอาหาร",
+    "en": "Buy supplies from the merchant. Assign duties and give out rice balls in Team. Cooks and servers handle meals automatically at the canteen."
+  },
+  {
+    "id": "2d9765c99ec29170ba44",
+    "th": "จ้างผู้ช่วย {n} เบี้ยกรรม",
+    "en": "Hire a helper for {n} karma coins"
+  },
+  {
+    "id": "711b3727a69377391a30",
+    "th": "ค่าจ้าง {wage} เบี้ยกรรม / {terms} วาระทำงาน · เสบียง {food} ห่อ / วาระ",
+    "en": "Pay {wage} karma coins every {terms} work turns · Uses {food} packs per turn"
+  },
+  {
+    "id": "108cbdce86dd397e5845",
+    "th": "เสบียง — {n} ห่อ",
+    "en": "Rations — {n} packs"
+  },
+  {
+    "id": "a35dba52967e614d7320",
+    "th": "อิ่ม ทำงานไว",
+    "en": "Full · Works faster"
+  },
+  {
+    "id": "8130b1c6efcff8cd1e33",
+    "th": "หิว ทำงานช้า",
+    "en": "Hungry · Works slower"
+  },
+  {
+    "id": "be734e175862bb2e8c5f",
+    "th": "ถ้าหมด",
+    "en": "When you run out"
+  },
+  {
+    "id": "0ff1610f25ad586f91c1",
+    "th": "ถ้ามีพอ",
+    "en": "With enough rations"
+  },
+  {
+    "id": "6942be2e2bebf238947f",
+    "th": "เติมยังไง",
+    "en": "How to restock"
+  },
+  {
+    "id": "1acb554670c3728567e9",
+    "th": "จัดหน้าที่พ่อครัว/คนเสิร์ฟที่โรงอาหาร และให้ข้าวหรือสั่งไปกินได้ที่จัดทีม",
+    "en": "Assign cooks and servers at the canteen. Open Team to give out rice balls or send someone for a meal."
+  },
+  {
+    "id": "832fea77b27e19a93fe4",
+    "th": "กลับไปทำงาน",
+    "en": "Back to work"
+  }
+]

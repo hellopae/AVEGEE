@@ -1329,6 +1329,314 @@ export default new Map([
     "He’s the younger brother of Dam of Suvarnabhumi."
   ],
   [
+    "ปัญญาสูง — ไม่เปลี่ยนคะแนนคำตัดสิน กระจกวิเศษใช้ค่านี้จัดอันดับผู้คุมที่แนะนำ",
+    "High wisdom helps the Magic Mirror rank keepers. It does not affect your verdict score."
+  ],
+  [
+    "เมตตาสูง — ไม่เปลี่ยนคะแนน และไม่ลดกรรมที่ตกจากการลงทัณฑ์เกิน",
+    "High compassion does not affect your score or reduce the karma you incur for excessive punishment."
+  ],
+  [
+    "แรงสูง — ทัณฑ์เสร็จเร็ว ไม่เปลี่ยนคะแนนคำตัดสิน",
+    "High strength speeds up punishments without affecting your verdict score."
+  ],
+  [
+    "ระเบียบสูง — ไม่เปลี่ยนคะแนนคำตัดสิน กระจกวิเศษใช้ค่านี้จัดอันดับผู้คุมที่แนะนำ",
+    "High order helps the Magic Mirror rank keepers. It does not affect your verdict score."
+  ],
+  [
+    "สเตตัสกลาง ๆ ใช้ได้ทั่วไป",
+    "Balanced stats. Suited to a variety of tasks."
+  ],
+  [
+    "\"ผมคุมกระทะนี้มาตั้งแต่รุ่นปู่ท่าน อย่าเพิ่งมาสอน\"",
+    "“I’ve tended this cauldron since your grandfather’s day. No need to tell me how.”"
+  ],
+  [
+    "\"สำนวนไม่ครบ ดิฉันไม่ออกหมายให้นะคะ\"",
+    "“I can’t issue a warrant until the case file is complete.”"
+  ],
+  [
+    "\"ตามหมายเท่านั้นครับ ใช้เสบียงเพิ่มสองหน่วยเพื่อคุมความดื้อ\"",
+    "“I follow the warrant to the letter. I’ll need two extra rations to handle resistance.”"
+  ],
+  [
+    "\"สำนวนนี้มีอะไรที่ยังไม่ได้เขียนลงไป ผมขอเวลาอ่านก่อน\"",
+    "“Something’s missing from this file. Give me a moment to read it.”"
+  ],
+  [
+    "\"ท่านครับ... วาระที่เกินมา มันไม่ได้หายไปไหนนะครับ\"",
+    "“My lord… those extra turns didn’t just disappear.”"
+  ],
+  [
+    "\"สั่งอะไรก็ทำครับ ขอแค่ได้พักบ้าง\"",
+    "“I’ll do whatever you ask. Just let me take a break now and then.”"
+  ],
+  [
+    "\"ข้าเฝ้าประตูนี้มาก่อนที่ท่านจะเกิด ปล่อยเรื่องพวกเปรตให้ข้า\"",
+    "“I’ve guarded this gate since before you were born. Leave the hungry ghosts to me.”"
+  ],
+  [
+    "ไล่ปราบเปรตให้เอง ไม่ต้องเดินไปเอง แต่กินค่าแรงทุกงวด · เข้าช่วยรบทุกฉากต่อสู้ให้เองอัตโนมัติ",
+    "Hunts down hungry ghosts and joins every battle automatically. Draws a regular wage."
+  ],
+  [
+    "แรง",
+    "Strength"
+  ],
+  [
+    "ปัญญา",
+    "Wisdom"
+  ],
+  [
+    "เมตตา",
+    "Compassion"
+  ],
+  [
+    "ค่าแรง",
+    "Wage"
+  ],
+  [
+    "งวด",
+    "pay period"
+  ],
+  [
+    "อ่านสำนวนให้ท่าน — ไม่รับเวรลงทัณฑ์",
+    "Reads case files aloud. Does not carry out sentences."
+  ],
+  [
+    "ประจำ{station}",
+    "Assigned to {station}"
+  ],
+  [
+    "ว่าง — รอรับเวร",
+    "Idle · Awaiting assignment"
+  ],
+  [
+    "🍙 อิ่ม ทำงานไว",
+    "🍙 Full · Works faster"
+  ],
+  [
+    "🍙 หิว ทำงานช้า",
+    "🍙 Hungry · Works slower"
+  ],
+  [
+    "ยังจ้างได้ · เบี้ยกรรมของท่านตอนนี้",
+    "Available for hire · Karma coins on hand"
+  ],
+  [
+    "จ้างครบทุกคนแล้ว",
+    "All reapers hired"
+  ],
+  [
+    "ท่าสู้",
+    "Battle move"
+  ],
+  [
+    "ถนัดอะไร",
+    "Aptitudes"
+  ],
+  [
+    "เด่นที่",
+    "Strongest"
+  ],
+  [
+    "อ่อนที่",
+    "Weakest"
+  ],
+  [
+    "กำลังใจต่ำ — ทำงานช้าลง ควรให้พักที่ศาลาน้ำชา",
+    "Low morale slows work. Send this reaper to rest at the teahouse."
+  ],
+  [
+    "📋 จ้างยมทูต · จัดทีม",
+    "📋 Hire reapers · Manage party"
+  ],
+  [
+    "ยังไม่ได้จ้าง{name}",
+    "You haven’t hired {name} yet."
+  ],
+  [
+    "กำลังไล่เปรต {n} ตน",
+    "Hunting hungry ghosts ({n})"
+  ],
+  [
+    "ไม่มีเปรต — เฝ้าท่าเรือฝั่งขวาอยู่",
+    "No hungry ghosts · Guarding the right pier"
+  ],
+  [
+    "หิว",
+    "Fullness"
+  ],
+  [
+    "ทำงานช้าลงอีก {n}%",
+    "Work speed reduced by another {n}%"
+  ],
+  [
+    "อาหารพร้อมให้ {n} ห่อ",
+    "Food available: {n} packs"
+  ],
+  [
+    "ไม่มีอาหารพร้อมให้ — ดูปุ่มจัดทีมหรือโรงอาหาร",
+    "No food available. Check Team or the canteen."
+  ],
+  [
+    "ยมทูตคนนี้ไม่ได้อยู่ในสังกัดแล้ว",
+    "This reaper is no longer on your staff."
+  ],
+  [
+    "คุมทัณฑ์หนัก · สร้างและซ่อมอาคาร",
+    "Oversees severe punishments and builds and repairs facilities"
+  ],
+  [
+    "อ่านสำนวนให้ท่านฟัง · ไม่รับเวรลงทัณฑ์",
+    "Reads case files aloud. Does not carry out sentences."
+  ],
+  [
+    "เร่งไฟและงานที่ต้องเร็ว",
+    "Stokes fires and speeds up urgent work"
+  ],
+  [
+    "อ่านสำนวนหาช่องโหว่",
+    "Checks case files for inconsistencies"
+  ],
+  [
+    "ดูแลกำลังใจทั้งโซน",
+    "Keeps morale up across the zone"
+  ],
+  [
+    "ขนเสบียง · สร้างและซ่อมอาคาร",
+    "Hauls supplies and builds and repairs facilities"
+  ],
+  [
+    "ยังไม่ปลดล็อกสาขา",
+    "Branch locked"
+  ],
+  [
+    "กำลังพักฟื้น / Recovering",
+    "Recovering"
+  ],
+  [
+    "กำลังใจหมด",
+    "Out of morale"
+  ],
+  [
+    "เยี่ยมนิราที่ศาลาน้ำชา",
+    "Visit Nira at the teahouse"
+  ],
+  [
+    "นิราพักฟื้น",
+    "Nira resting at the teahouse"
+  ],
+  [
+    "นิรากำลังพักฟื้น อีก {n} วาระจะกลับมาช่วยงาน",
+    "Nira is recovering. Turns until she returns: {n}"
+  ],
+  [
+    "เยี่ยมแล้ว · ให้นิราพักต่อ",
+    "Already visited · Let Nira rest"
+  ],
+  [
+    "แวะเยี่ยมและส่งกำลังใจ",
+    "Visit and cheer her up"
+  ],
+  [
+    "เดินไปเยี่ยมที่ศาลาน้ำชา",
+    "Walk to the teahouse"
+  ],
+  [
+    "ให้นิราพักก่อน",
+    "Let Nira rest"
+  ],
+  [
+    "เบี้ยกรรม",
+    "Karma coins"
+  ],
+  [
+    "แรง {power} / ระเบียบ {order}",
+    "Strength {power} / Order {order}"
+  ],
+  [
+    "พักฟื้น — ไม่ร่วมต่อสู้",
+    "Recovering · Unavailable for battle"
+  ],
+  [
+    "นับรวมยามาและผู้เฝ้าประตู {n} คน",
+    "Party limit {n}, including Yama and the Gatekeeper"
+  ],
+  [
+    "จ้างแล้วช่วยรบอัตโนมัติ",
+    "Automatically joins battles once hired"
+  ],
+  [
+    "ยามประจำโซน",
+    "Zone Gatekeeper"
+  ],
+  [
+    "สมุดบันทึกของนิรา สำหรับจ้างงานยมทูตให้มาช่วยงาน",
+    "Hire reapers from Nira’s ledger to help you run the court."
+  ],
+  [
+    "จ้างยมทูต",
+    "Hire reapers"
+  ],
+  [
+    "จ้างคนงาน",
+    "Hire workers"
+  ],
+  [
+    "โต๊ะนิรา",
+    "Nira’s desk"
+  ],
+  [
+    "เสบียงกลาง {n} ห่อ",
+    "Shared rations · {n} packs"
+  ],
+  [
+    "ซื้อเสบียงได้ที่พ่อค้า · จัดหน้าที่และให้ข้าวที่จัดทีม · พ่อครัวและคนเสิร์ฟดูแลอาหารอัตโนมัติที่โรงอาหาร",
+    "Buy supplies from the merchant. Assign duties and give out rice balls in Team. Cooks and servers handle meals automatically at the canteen."
+  ],
+  [
+    "จ้างผู้ช่วย {n} เบี้ยกรรม",
+    "Hire a helper for {n} karma coins"
+  ],
+  [
+    "ค่าจ้าง {wage} เบี้ยกรรม / {terms} วาระทำงาน · เสบียง {food} ห่อ / วาระ",
+    "Pay {wage} karma coins every {terms} work turns · Uses {food} packs per turn"
+  ],
+  [
+    "เสบียง — {n} ห่อ",
+    "Rations — {n} packs"
+  ],
+  [
+    "อิ่ม ทำงานไว",
+    "Full · Works faster"
+  ],
+  [
+    "หิว ทำงานช้า",
+    "Hungry · Works slower"
+  ],
+  [
+    "ถ้าหมด",
+    "When you run out"
+  ],
+  [
+    "ถ้ามีพอ",
+    "With enough rations"
+  ],
+  [
+    "เติมยังไง",
+    "How to restock"
+  ],
+  [
+    "จัดหน้าที่พ่อครัว/คนเสิร์ฟที่โรงอาหาร และให้ข้าวหรือสั่งไปกินได้ที่จัดทีม",
+    "Assign cooks and servers at the canteen. Open Team to give out rice balls or send someone for a meal."
+  ],
+  [
+    "กลับไปทำงาน",
+    "Back to work"
+  ],
+  [
     "อ่านชื่อบนหมายทุกฉบับก่อนลงมือ",
     "Read the name on every warrant before acting"
   ],

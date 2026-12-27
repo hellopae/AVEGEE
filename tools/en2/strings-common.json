@@ -7789,7 +7789,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Oversees severe punishments and builds and repairs facilities"
   },
   {
     "id": "bdd7ea14260f7714eb74",
@@ -7916,7 +7917,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "“I’ve tended this cauldron since your grandfather’s day. No need to tell me how.”"
   },
   {
     "id": "84e292934629a71069e9",
@@ -7931,7 +7933,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Reads case files aloud. Does not carry out sentences."
   },
   {
     "id": "aa14d996a4d18a825aa0",
@@ -8010,7 +8013,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "“I can’t issue a warrant until the case file is complete.”"
   },
   {
     "id": "33ed28d06a1d7402c630",
@@ -8025,7 +8029,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Stokes fires and speeds up urgent work"
   },
   {
     "id": "9fbe3ed2a3a255d3a5fe",
@@ -8152,7 +8157,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "“I follow the warrant to the letter. I’ll need two extra rations to handle resistance.”"
   },
   {
     "id": "1c0798b66fbf49e828f0",
@@ -8167,7 +8173,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Checks case files for inconsistencies"
   },
   {
     "id": "cec141dd25850165739a",
@@ -8294,7 +8301,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "“Something’s missing from this file. Give me a moment to read it.”"
   },
   {
     "id": "cd29f22c278187d4e782",
@@ -8309,7 +8317,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Keeps morale up across the zone"
   },
   {
     "id": "20d601faabc0cb0565ee",
@@ -8436,7 +8445,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "“My lord… those extra turns didn’t just disappear.”"
   },
   {
     "id": "18d5262b3ed011812072",
@@ -8451,7 +8461,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Hauls supplies and builds and repairs facilities"
   },
   {
     "id": "d64bbe7e08527823749e",
@@ -8578,7 +8589,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "“I’ll do whatever you ask. Just let me take a break now and then.”"
   },
   {
     "id": "a692482c86b1319a3458",
@@ -11195,7 +11207,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "“I’ve guarded this gate since before you were born. Leave the hungry ghosts to me.”"
   },
   {
     "id": "09609a79d2747acf3659",
@@ -11210,7 +11223,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Hunts down hungry ghosts and joins every battle automatically. Draws a regular wage."
   },
   {
     "id": "5e264666b6024b84a001",
@@ -22635,7 +22649,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Branch locked"
   },
   {
     "id": "45ad0bc5a206d6f28f62",
@@ -22650,7 +22665,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Recovering"
   },
   {
     "id": "a26dbb592ffac77d5ebb",
@@ -22665,7 +22681,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Out of morale"
   },
   {
     "id": "bfffcac4eb6b9e642d20",
@@ -57201,8 +57218,8 @@
     "status": "missing"
   },
   {
-    "id": "b8751cab604a4badb1f9",
-    "th": "<h2>🍙 เสบียง — ${Math.round(g.food)} ห่อ${g.workingCrew?.size\n      ? (g.fed ? ' · <span style=\"color:var(--success)\">อิ่ม ทำงานไว</span>' : ' · <span style=\"color:var(--destructive)\">หิว ทำงานช้า</span>') : ''}</h2>\n    <p style=\"font-size:var(--text-sm);line-height:var(--leading-body)\">\n      ค่าจ้างยมทูต — ไม่ใช่ของสถานีอีกต่อไป <b>ยมทูตที่กำลังคุมสถานี/ออกรับดวง</b>กินเสบียงทุกวาระเหมือนกันหมด</p>\n    <div class=\"tline bad\"><b>ถ้าหมด</b><div>ยมทูตที่กำลังทำงานอยู่<b>ทำงานช้าลง</b> ส่วน<b>คนงานหยุดรอเสบียง</b> รวมถึงการไปรับวิญญาณที่ท่าเรือ · เติมเสบียงได้ที่พ่อค้า หรือให้พ่อครัวซื้อเพิ่มอัตโนมัติเมื่อมีเบี้ยกรรม</div></div>\n    <div class=\"tline good\"><b>ถ้ามีพอ</b><div>ยมทูตที่กำลังทำงานอยู่ทำงาน<b>ไวขึ้น</b></div></div>\n    <div class=\"tline\"><b>เติมยังไง</b><div>${getLang() === 'en' ? `Buy 10 food packs from the merchant for ${BAL.foodPrice * 10} coins, or win food packs as random loot from defeated ghosts and foes` : `ซื้อจากพ่อค้า (${BAL.foodPrice * 10} เบี้ย/10 ห่อ) หรือรับ<b>ห่อเสบียง</b>ที่สุ่มได้เป็นของรางวัลเมื่อปราบเปรตหรือศัตรู`}</div></div>\n    <p>จัดหน้าที่พ่อครัว/คนเสิร์ฟที่โรงอาหาร และให้ข้าวหรือสั่งไปกินได้ที่จัดทีม</p>\n    <div class=\"row\"><button class=\"gold\" data-close>กลับไปทำงาน</button></div>",
+    "id": "108cbdce86dd397e5845",
+    "th": "เสบียง — {n} ห่อ",
     "file": "src/ui.js",
     "line": 753,
     "kind": "ui",
@@ -57213,15 +57230,14 @@
     },
     "template": true,
     "variables": [
-      "Math.round(g.food)",
-      "g.workingCrew?.size\n      ? (g.fed ? ' · <span style=\"color:var(--success)\">อิ่ม ทำงานไว</span>' : ' · <span style=\"color:var(--destructive)\">หิว ทำงานช้า</span>') : ''",
-      "getLang() === 'en' ? `Buy 10 food packs from the merchant for ${BAL.foodPrice * 10} coins, or win food packs as random loot from defeated ghosts and foes` : `ซื้อจากพ่อค้า (${BAL.foodPrice * 10} เบี้ย/10 ห่อ) หรือรับ<b>ห่อเสบียง</b>ที่สุ่มได้เป็นของรางวัลเมื่อปราบเปรตหรือศัตรู`"
+      "n"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Rations — {n} packs"
   },
   {
-    "id": "765a4c1709a7b7a00c3f",
-    "th": " · <span style=\"color:var(--success)\">อิ่ม ทำงานไว</span>",
+    "id": "a35dba52967e614d7320",
+    "th": "อิ่ม ทำงานไว",
     "file": "src/ui.js",
     "line": 754,
     "kind": "ui",
@@ -57232,11 +57248,12 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Full · Works faster"
   },
   {
-    "id": "6ed9ba3d06b534db24cf",
-    "th": " · <span style=\"color:var(--destructive)\">หิว ทำงานช้า</span>",
+    "id": "8130b1c6efcff8cd1e33",
+    "th": "หิว ทำงานช้า",
     "file": "src/ui.js",
     "line": 754,
     "kind": "ui",
@@ -57247,7 +57264,104 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Hungry · Works slower"
+  },
+  {
+    "id": "8bdf8b768274c97edbbe",
+    "th": "ค่าจ้างยมทูต — ไม่ใช่ของสถานีอีกต่อไป <b>ยมทูตที่กำลังคุมสถานี/ออกรับดวง</b>กินเสบียงทุกวาระเหมือนกันหมด",
+    "file": "src/ui.js",
+    "line": 756,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Every reaper <b>supervising a station or escorting a soul</b> uses rations each turn. The cost is per reaper, not per station."
+  },
+  {
+    "id": "be734e175862bb2e8c5f",
+    "th": "ถ้าหมด",
+    "file": "src/ui.js",
+    "line": 757,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "When you run out"
+  },
+  {
+    "id": "6e9cead97b3eee8c54f2",
+    "th": "ยมทูตที่กำลังทำงานอยู่<b>ทำงานช้าลง</b> ส่วน<b>คนงานหยุดรอเสบียง</b> รวมถึงการไปรับวิญญาณที่ท่าเรือ · เติมเสบียงได้ที่พ่อค้า หรือให้พ่อครัวซื้อเพิ่มอัตโนมัติเมื่อมีเบี้ยกรรม",
+    "file": "src/ui.js",
+    "line": 757,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Reapers <b>work more slowly</b>. Helpers <b>stop working</b>, including picking up souls at the pier. Buy supplies from the merchant or let the cook restock automatically when you have enough coins."
+  },
+  {
+    "id": "0ff1610f25ad586f91c1",
+    "th": "ถ้ามีพอ",
+    "file": "src/ui.js",
+    "line": 758,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "With enough rations"
+  },
+  {
+    "id": "ee23e4544f7451fab578",
+    "th": "ยมทูตที่กำลังทำงานอยู่ทำงาน<b>ไวขึ้น</b>",
+    "file": "src/ui.js",
+    "line": 758,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Reapers <b>work faster</b> while on duty."
+  },
+  {
+    "id": "6942be2e2bebf238947f",
+    "th": "เติมยังไง",
+    "file": "src/ui.js",
+    "line": 759,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "How to restock"
   },
   {
     "id": "e3f6ada57b1f91935976",
@@ -57266,6 +57380,38 @@
     ],
     "status": "has_en",
     "en": "Buy 10 food packs from the merchant for ${BAL.foodPrice * 10} coins, or win food packs as random loot from defeated ghosts and foes"
+  },
+  {
+    "id": "1acb554670c3728567e9",
+    "th": "จัดหน้าที่พ่อครัว/คนเสิร์ฟที่โรงอาหาร และให้ข้าวหรือสั่งไปกินได้ที่จัดทีม",
+    "file": "src/ui.js",
+    "line": 760,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Assign cooks and servers at the canteen. Open Team to give out rice balls or send someone for a meal."
+  },
+  {
+    "id": "832fea77b27e19a93fe4",
+    "th": "กลับไปทำงาน",
+    "file": "src/ui.js",
+    "line": 761,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Back to work"
   },
   {
     "id": "a3fe5e382dc075a54f30",
@@ -57642,10 +57788,106 @@
     "status": "missing"
   },
   {
-    "id": "b07f144164962f01e30d",
-    "th": "\n      <div class=\"crew\">\n        <span class=\"pw-av\">${face('crew-' + c.k, c.glyph)}${powerBadgeHtml(c.k, { zone: g.zone, actor: c })}</span>\n        <span class=\"n\"><b>${c.name}</b>\n          <div class=\"st\">แรง ${c.raeng} · ระเบียบ ${c.rabiab} · ปัญญา ${c.panya} · เมตตา ${c.metta}</div>\n          <div class=\"st\">กำลังใจ ${Math.round(c.morale)} · ${c.reader ? '<b style=\"color:var(--gold)\">อ่านสำนวนให้ท่าน — ไม่รับเวรลงทัณฑ์</b>' : c.at ? 'ประจำ' + (STATIONS.find(s => s.k === c.at)?.name ?? '') : 'ว่าง — รอรับเวร'}${g.workingCrew?.has(c.k)\n            ? (g.fed ? ' · <b style=\"color:var(--success)\">🍙 อิ่ม ทำงานไว</b>' : ' · <b style=\"color:var(--destructive)\">🍙 หิว ทำงานช้า</b>') : ''}</div>\n        </span>\n      </div>",
+    "id": "f8b6cf74372092349ee5",
+    "th": "แรง",
     "file": "src/ui.js",
-    "line": 854,
+    "line": 858,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Strength"
+  },
+  {
+    "id": "b61a56774a6cf533f0b6",
+    "th": "ระเบียบ",
+    "file": "src/ui.js",
+    "line": 858,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Order"
+  },
+  {
+    "id": "be560fdd5c41d941cac1",
+    "th": "ปัญญา",
+    "file": "src/ui.js",
+    "line": 858,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Wisdom"
+  },
+  {
+    "id": "e245c0fc78292d4f7ad4",
+    "th": "เมตตา",
+    "file": "src/ui.js",
+    "line": 858,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Compassion"
+  },
+  {
+    "id": "e40304834a0ecc68513a",
+    "th": "กำลังใจ",
+    "file": "src/ui.js",
+    "line": 859,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Morale"
+  },
+  {
+    "id": "71521ab6fc183a43243a",
+    "th": "อ่านสำนวนให้ท่าน — ไม่รับเวรลงทัณฑ์",
+    "file": "src/ui.js",
+    "line": 859,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Reads case files aloud. Does not carry out sentences."
+  },
+  {
+    "id": "94c6dbd59eed24df6d8e",
+    "th": "ประจำ{station}",
+    "file": "src/ui.js",
+    "line": 859,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -57654,48 +57896,10 @@
     },
     "template": true,
     "variables": [
-      "face('crew-' + c.k, c.glyph)",
-      "powerBadgeHtml(c.k, { zone: g.zone, actor: c })",
-      "c.name",
-      "c.raeng",
-      "c.rabiab",
-      "c.panya",
-      "c.metta",
-      "Math.round(c.morale)",
-      "c.reader ? '<b style=\"color:var(--gold)\">อ่านสำนวนให้ท่าน — ไม่รับเวรลงทัณฑ์</b>' : c.at ? 'ประจำ' + (STATIONS.find(s => s.k === c.at)?.name ?? '') : 'ว่าง — รอรับเวร'",
-      "g.workingCrew?.has(c.k)\n            ? (g.fed ? ' · <b style=\"color:var(--success)\">🍙 อิ่ม ทำงานไว</b>' : ' · <b style=\"color:var(--destructive)\">🍙 หิว ทำงานช้า</b>') : ''"
+      "station"
     ],
-    "status": "missing"
-  },
-  {
-    "id": "a921c91c8b6c1770156c",
-    "th": "<b style=\"color:var(--gold)\">อ่านสำนวนให้ท่าน — ไม่รับเวรลงทัณฑ์</b>",
-    "file": "src/ui.js",
-    "line": 859,
-    "kind": "ui",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": false,
-    "variables": [],
-    "status": "missing"
-  },
-  {
-    "id": "5ad6f96cfbc5f6590f4a",
-    "th": "ประจำ",
-    "file": "src/ui.js",
-    "line": 859,
-    "kind": "ui",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": false,
-    "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Assigned to {station}"
   },
   {
     "id": "da6be5ae6f40d382633f",
@@ -57710,11 +57914,12 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Idle · Awaiting assignment"
   },
   {
-    "id": "a8f2d1bd75b9a14f7e11",
-    "th": " · <b style=\"color:var(--success)\">🍙 อิ่ม ทำงานไว</b>",
+    "id": "8907b93891ed3c556ed3",
+    "th": "🍙 อิ่ม ทำงานไว",
     "file": "src/ui.js",
     "line": 860,
     "kind": "ui",
@@ -57725,11 +57930,12 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "🍙 Full · Works faster"
   },
   {
-    "id": "b3645ce988c99dd8e262",
-    "th": " · <b style=\"color:var(--destructive)\">🍙 หิว ทำงานช้า</b>",
+    "id": "d1f8f53b269cd9e7b268",
+    "th": "🍙 หิว ทำงานช้า",
     "file": "src/ui.js",
     "line": 860,
     "kind": "ui",
@@ -57740,57 +57946,108 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "🍙 Hungry · Works slower"
   },
   {
-    "id": "824b36304669217aec65",
-    "th": "<div style=\"font-size:var(--text-xs);color:var(--muted-foreground);margin:12px 0 6px\">\n           ยังจ้างได้ · เบี้ยกรรมของท่านตอนนี้ ${Math.round(g.coin)}</div>",
+    "id": "47317edf51117fd41182",
+    "th": "ยังจ้างได้ · เบี้ยกรรมของท่านตอนนี้",
     "file": "src/ui.js",
-    "line": 863,
+    "line": 864,
     "kind": "ui",
     "speaker": null,
     "context": {
       "before": null,
       "after": null
     },
-    "template": true,
-    "variables": [
-      "Math.round(g.coin)"
-    ],
-    "status": "missing"
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Available for hire · Karma coins on hand"
   },
   {
-    "id": "445ea82d178440597eb6",
-    "th": "\n      <div class=\"crew\">\n        <span class=\"pw-av\">${face('crew-' + c.k, c.glyph)}${powerBadgeHtml(c.k, { zone: g.zone })}</span>\n        <span class=\"n\"><b>${crewName(c, g.zone)}</b> <span class=\"st\" style=\"display:inline\">— ${esc(c.duty)}</span>${hireRank(c.k) ? ` <span class=\"tag hire-rank\">${esc(t('hire.rank', { n: hireRank(c.k) }))}${nextHireTab === c.k ? ` · ★ ${esc(t('hire.recommend'))}` : ''}</span>` : ''}\n          <div class=\"st\">แรง ${c.raeng} · ระเบียบ ${c.rabiab} · ปัญญา ${c.panya} · เมตตา ${c.metta}</div>\n          <div class=\"st\">${esc(c.line)}</div></span>\n        <button class=\"sm\" data-hire=\"${c.k}\" ${g.coin < c.hire ? 'disabled' : ''}>จ้าง ${c.hire}</button>\n      </div>",
+    "id": "f9a79890c0da262eb2f6",
+    "th": "แรง",
     "file": "src/ui.js",
-    "line": 865,
+    "line": 869,
     "kind": "ui",
     "speaker": null,
     "context": {
       "before": null,
       "after": null
     },
-    "template": true,
-    "variables": [
-      "face('crew-' + c.k, c.glyph)",
-      "powerBadgeHtml(c.k, { zone: g.zone })",
-      "crewName(c, g.zone)",
-      "esc(c.duty)",
-      "hireRank(c.k) ? ` <span class=\"tag hire-rank\">${esc(t('hire.rank', { n: hireRank(c.k) }))}${nextHireTab === c.k ? ` · ★ ${esc(t('hire.recommend'))}` : ''}</span>` : ''",
-      "c.raeng",
-      "c.rabiab",
-      "c.panya",
-      "c.metta",
-      "esc(c.line)",
-      "c.k",
-      "g.coin < c.hire ? 'disabled' : ''",
-      "c.hire"
-    ],
-    "status": "missing"
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Strength"
   },
   {
-    "id": "3ed3148cf5da72c7b1f3",
-    "th": "<div class=\"empty\">จ้างครบทุกคนแล้ว</div>",
+    "id": "946b4f24225bd2e0bb44",
+    "th": "ระเบียบ",
+    "file": "src/ui.js",
+    "line": 869,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Order"
+  },
+  {
+    "id": "afedb2c98ca4021eaba5",
+    "th": "ปัญญา",
+    "file": "src/ui.js",
+    "line": 869,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Wisdom"
+  },
+  {
+    "id": "80ac3d9a393c78ac22a4",
+    "th": "เมตตา",
+    "file": "src/ui.js",
+    "line": 869,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Compassion"
+  },
+  {
+    "id": "4b828f1f9dc1d92db19d",
+    "th": "จ้าง",
+    "file": "src/ui.js",
+    "line": 871,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Hire"
+  },
+  {
+    "id": "f64f8f78dc266a502154",
+    "th": "จ้างครบทุกคนแล้ว",
     "file": "src/ui.js",
     "line": 872,
     "kind": "ui",
@@ -57801,11 +58058,12 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "All reapers hired"
   },
   {
-    "id": "afba694d46eaccb8ec7c",
-    "th": "<div style=\"font-size:var(--text-xs);color:var(--muted-foreground);margin:12px 0 6px\">ยามประจำโซน</div>\n      <div class=\"crew\">\n        <span class=\"pw-av\">${face(GUARD.img, '🛡️')}${powerBadgeHtml('guard', { zone: g.zone })}</span>\n        <span class=\"n\"><b>${guardName(g.zone, getLang())}</b>${!g.guard ? ` <span class=\"tag hire-rank\">${esc(t('hire.rank', { n: hireRank('guard') }))}${nextHireTab === 'guard' ? ` · ★ ${esc(t('hire.recommend'))}` : ''}</span>` : ''}\n          <div class=\"st\">${esc(GUARD.desc)} · ค่าแรง ${GUARD.pay}</div>\n          <div class=\"st\">${esc(GUARD.line)}</div></span>\n        ${g.guard ? '<button class=\"sm\" disabled>จ้างแล้ว</button>'\n                  : `<button class=\"sm\" id=\"hireg\" ${g.coin < GUARD.hire ? 'disabled' : ''}>จ้าง ${GUARD.hire}</button>`}\n      </div>",
+    "id": "0ec268f54697eecd48d9",
+    "th": "ยามประจำโซน",
     "file": "src/ui.js",
     "line": 875,
     "kind": "ui",
@@ -57814,22 +58072,30 @@
       "before": null,
       "after": null
     },
-    "template": true,
-    "variables": [
-      "face(GUARD.img, '🛡️')",
-      "powerBadgeHtml('guard', { zone: g.zone })",
-      "guardName(g.zone, getLang())",
-      "!g.guard ? ` <span class=\"tag hire-rank\">${esc(t('hire.rank', { n: hireRank('guard') }))}${nextHireTab === 'guard' ? ` · ★ ${esc(t('hire.recommend'))}` : ''}</span>` : ''",
-      "esc(GUARD.desc)",
-      "GUARD.pay",
-      "esc(GUARD.line)",
-      "g.guard ? '<button class=\"sm\" disabled>จ้างแล้ว</button>'\n                  : `<button class=\"sm\" id=\"hireg\" ${g.coin < GUARD.hire ? 'disabled' : ''}>จ้าง ${GUARD.hire}</button>`"
-    ],
-    "status": "missing"
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Zone Gatekeeper"
   },
   {
-    "id": "256ae906535ec1704187",
-    "th": "<button class=\"sm\" disabled>จ้างแล้ว</button>",
+    "id": "e7070ab25e12e2cbc7a5",
+    "th": "ค่าแรง",
+    "file": "src/ui.js",
+    "line": 879,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Wage"
+  },
+  {
+    "id": "c9bbbbf8f7dd221da73a",
+    "th": "จ้างแล้ว",
     "file": "src/ui.js",
     "line": 881,
     "kind": "ui",
@@ -57840,11 +58106,12 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Hired"
   },
   {
-    "id": "8b1452eb53427fac5041",
-    "th": "<button class=\"sm\" id=\"hireg\" ${g.coin < GUARD.hire ? 'disabled' : ''}>จ้าง ${GUARD.hire}</button>",
+    "id": "5369048087b9ed460360",
+    "th": "จ้าง",
     "file": "src/ui.js",
     "line": 882,
     "kind": "ui",
@@ -57853,12 +58120,10 @@
       "before": null,
       "after": null
     },
-    "template": true,
-    "variables": [
-      "g.coin < GUARD.hire ? 'disabled' : ''",
-      "GUARD.hire"
-    ],
-    "status": "missing"
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Hire"
   },
   {
     "id": "c732cfb0f7f78ff6e99b",
@@ -58843,8 +59108,8 @@
     "status": "missing"
   },
   {
-    "id": "880dd7dd534f6243ec43",
-    "th": "<div class=\"empty\">ยมทูตคนนี้ไม่ได้อยู่ในสังกัดแล้ว</div>",
+    "id": "db8d233886eda84826cc",
+    "th": "ยมทูตคนนี้ไม่ได้อยู่ในสังกัดแล้ว",
     "file": "src/ui.js",
     "line": 1079,
     "kind": "ui",
@@ -58855,7 +59120,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "This reaper is no longer on your staff."
   },
   {
     "id": "97e9db4b1478629be321",
@@ -58944,7 +59210,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Strength"
   },
   {
     "id": "13ddfac7fc06fe4ea7b0",
@@ -58975,7 +59242,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Wisdom"
   },
   {
     "id": "219ed4165230db7ef492",
@@ -58990,11 +59258,12 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Compassion"
   },
   {
-    "id": "b9c106e29d99281e8317",
-    "th": "<div class=\"row-truth\">⚔️ ท่าสู้: <b>${crewAbility(c)}</b> · คูลดาวน์ ${BATTLE.crewCd} วินาที</div>",
+    "id": "38af5debb0e8433fa65c",
+    "th": "ท่าสู้",
     "file": "src/ui.js",
     "line": 1093,
     "kind": "ui",
@@ -59003,16 +59272,14 @@
       "before": null,
       "after": null
     },
-    "template": true,
-    "variables": [
-      "crewAbility(c)",
-      "BATTLE.crewCd"
-    ],
-    "status": "missing"
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Battle move"
   },
   {
-    "id": "9839df7f04a8b51f51f2",
-    "th": "แรง ${c.raeng}",
+    "id": "1f9e8f89e1a2059b700a",
+    "th": "แรง",
     "file": "src/ui.js",
     "line": 1096,
     "kind": "ui",
@@ -59021,15 +59288,14 @@
       "before": null,
       "after": null
     },
-    "template": true,
-    "variables": [
-      "c.raeng"
-    ],
-    "status": "missing"
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Strength"
   },
   {
-    "id": "6d66234b8875559f29ee",
-    "th": "ระเบียบ ${c.reader ? g.allyStats(c).order : c.rabiab}",
+    "id": "3150bb2595de867d417b",
+    "th": "ระเบียบ",
     "file": "src/ui.js",
     "line": 1096,
     "kind": "ui",
@@ -59038,15 +59304,14 @@
       "before": null,
       "after": null
     },
-    "template": true,
-    "variables": [
-      "c.reader ? g.allyStats(c).order : c.rabiab"
-    ],
-    "status": "missing"
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Order"
   },
   {
-    "id": "b0dc9dd64c74b72e121a",
-    "th": "ปัญญา ${c.panya}",
+    "id": "8630d2483e772eb52750",
+    "th": "ปัญญา",
     "file": "src/ui.js",
     "line": 1096,
     "kind": "ui",
@@ -59055,15 +59320,14 @@
       "before": null,
       "after": null
     },
-    "template": true,
-    "variables": [
-      "c.panya"
-    ],
-    "status": "missing"
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Wisdom"
   },
   {
-    "id": "a228fe8b3c3eeaa77616",
-    "th": "เมตตา ${c.metta}",
+    "id": "a4fd5467d784c7dda6c6",
+    "th": "เมตตา",
     "file": "src/ui.js",
     "line": 1096,
     "kind": "ui",
@@ -59072,15 +59336,14 @@
       "before": null,
       "after": null
     },
-    "template": true,
-    "variables": [
-      "c.metta"
-    ],
-    "status": "missing"
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Compassion"
   },
   {
-    "id": "3007e1dbc890b6ef9c60",
-    "th": "กำลังใจ ${Math.round(c.morale)}",
+    "id": "7672ca2f3bd40c4aaeab",
+    "th": "กำลังใจ",
     "file": "src/ui.js",
     "line": 1097,
     "kind": "ui",
@@ -59089,14 +59352,13 @@
       "before": null,
       "after": null
     },
-    "template": true,
-    "variables": [
-      "Math.round(c.morale)"
-    ],
-    "status": "missing"
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Morale"
   },
   {
-    "id": "8907b93891ed3c556ed3",
+    "id": "493ff4fef478063e1786",
     "th": "🍙 อิ่ม ทำงานไว",
     "file": "src/ui.js",
     "line": 1098,
@@ -59108,10 +59370,11 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "🍙 Full · Works faster"
   },
   {
-    "id": "d1f8f53b269cd9e7b268",
+    "id": "b7fe73c8210bf89e815d",
     "th": "🍙 หิว ทำงานช้า",
     "file": "src/ui.js",
     "line": 1098,
@@ -59123,11 +59386,12 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "🍙 Hungry · Works slower"
   },
   {
-    "id": "6abfc47fb03b8c345d35",
-    "th": "<div class=\"sec\">ถนัดอะไร</div>\n         <div class=\"row-truth\">เด่นที่ <b>${strong[0][0]} ${strong[0][1]}</b> · อ่อนที่ ${strong[3][0]} ${strong[3][1]}</div>\n         <div class=\"row-truth\">${crewNote(c)}</div>\n         ${battleLine}\n         ${!c.reader ? `<div class=\"sec\">คุยกับ${esc(c.name)}</div>${hungerWidget(c)}` : ''}\n         ${c.morale < 40 ? '<div class=\"row-truth hid\">กำลังใจต่ำ — ทำงานช้าลง ควรให้พักที่ศาลาน้ำชา</div>' : ''}\n         ${c.k === 'nira' ? '<button class=\"gold\" id=\"open-nira-office\">📋 จ้างยมทูต · จัดทีม</button>' : ''}",
+    "id": "39deb53aaed6206da023",
+    "th": "ถนัดอะไร",
     "file": "src/ui.js",
     "line": 1099,
     "kind": "ui",
@@ -59136,23 +59400,46 @@
       "before": null,
       "after": null
     },
-    "template": true,
-    "variables": [
-      "strong[0][0]",
-      "strong[0][1]",
-      "strong[3][0]",
-      "strong[3][1]",
-      "crewNote(c)",
-      "battleLine",
-      "!c.reader ? `<div class=\"sec\">คุยกับ${esc(c.name)}</div>${hungerWidget(c)}` : ''",
-      "c.morale < 40 ? '<div class=\"row-truth hid\">กำลังใจต่ำ — ทำงานช้าลง ควรให้พักที่ศาลาน้ำชา</div>' : ''",
-      "c.k === 'nira' ? '<button class=\"gold\" id=\"open-nira-office\">📋 จ้างยมทูต · จัดทีม</button>' : ''"
-    ],
-    "status": "missing"
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Aptitudes"
   },
   {
-    "id": "3fdedd285cb51eb16e4c",
-    "th": "<div class=\"sec\">คุยกับ${esc(c.name)}</div>${hungerWidget(c)}",
+    "id": "18404b1dc258b7f35f19",
+    "th": "เด่นที่",
+    "file": "src/ui.js",
+    "line": 1100,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Strongest"
+  },
+  {
+    "id": "a2a8ba06e859410b66c9",
+    "th": "อ่อนที่",
+    "file": "src/ui.js",
+    "line": 1100,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Weakest"
+  },
+  {
+    "id": "2b44d9cb543a48fab87a",
+    "th": "คุยกับ{name}",
     "file": "src/ui.js",
     "line": 1103,
     "kind": "ui",
@@ -59163,14 +59450,14 @@
     },
     "template": true,
     "variables": [
-      "esc(c.name)",
-      "hungerWidget(c)"
+      "name"
     ],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Talk to {name}"
   },
   {
-    "id": "6653cb0d6a8eab54019c",
-    "th": "<div class=\"row-truth hid\">กำลังใจต่ำ — ทำงานช้าลง ควรให้พักที่ศาลาน้ำชา</div>",
+    "id": "66d578d2a67104449644",
+    "th": "กำลังใจต่ำ — ทำงานช้าลง ควรให้พักที่ศาลาน้ำชา",
     "file": "src/ui.js",
     "line": 1104,
     "kind": "ui",
@@ -59181,11 +59468,12 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Low morale slows work. Send this reaper to rest at the teahouse."
   },
   {
-    "id": "41c9dd601277730b87ba",
-    "th": "<button class=\"gold\" id=\"open-nira-office\">📋 จ้างยมทูต · จัดทีม</button>",
+    "id": "d632764888595a84fe0f",
+    "th": "📋 จ้างยมทูต · จัดทีม",
     "file": "src/ui.js",
     "line": 1105,
     "kind": "ui",
@@ -59196,11 +59484,12 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "📋 Hire reapers · Manage party"
   },
   {
-    "id": "14fb5294bdd7120bd036",
-    "th": "<div class=\"empty\">ยังไม่ได้จ้าง${esc(guardName(g.zone))}</div>",
+    "id": "628c093535488608f854",
+    "th": "ยังไม่ได้จ้าง{name}",
     "file": "src/ui.js",
     "line": 1110,
     "kind": "ui",
@@ -59211,12 +59500,13 @@
     },
     "template": true,
     "variables": [
-      "esc(guardName(g.zone))"
+      "name"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "You haven’t hired {name} yet."
   },
   {
-    "id": "0ec268f54697eecd48d9",
+    "id": "cccc32889d6cbac0136c",
     "th": "ยามประจำโซน",
     "file": "src/ui.js",
     "line": 1111,
@@ -59228,11 +59518,12 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Zone Gatekeeper"
   },
   {
-    "id": "17a2a8ef56eafb2eef58",
-    "th": "กำลังไล่เปรต ${g.mobs.length} ตน",
+    "id": "78579cf7c55cf7c7a1d8",
+    "th": "กำลังไล่เปรต {n} ตน",
     "file": "src/ui.js",
     "line": 1112,
     "kind": "ui",
@@ -59243,9 +59534,10 @@
     },
     "template": true,
     "variables": [
-      "g.mobs.length"
+      "n"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Hunting hungry ghosts ({n})"
   },
   {
     "id": "c31a7091bf8ea79e8a4c",
@@ -59260,11 +59552,12 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "No hungry ghosts · Guarding the right pier"
   },
   {
-    "id": "0240a4f370ed1f35c763",
-    "th": "ค่าแรง ${GUARD.pay}/งวด",
+    "id": "7b2b6f0f5bad38e0e211",
+    "th": "ค่าแรง",
     "file": "src/ui.js",
     "line": 1114,
     "kind": "ui",
@@ -59273,15 +59566,30 @@
       "before": null,
       "after": null
     },
-    "template": true,
-    "variables": [
-      "GUARD.pay"
-    ],
-    "status": "missing"
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Wage"
   },
   {
-    "id": "572302caeb0599bb7142",
-    "th": "<div class=\"sec\">หน้าที่</div><div class=\"row-truth\">${esc(GUARD.desc)}</div>",
+    "id": "e9cf34dd1501d6487152",
+    "th": "งวด",
+    "file": "src/ui.js",
+    "line": 1114,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "pay period"
+  },
+  {
+    "id": "2e96607e49e1c98e8fb0",
+    "th": "หน้าที่",
     "file": "src/ui.js",
     "line": 1115,
     "kind": "ui",
@@ -59290,11 +59598,10 @@
       "before": null,
       "after": null
     },
-    "template": true,
-    "variables": [
-      "esc(GUARD.desc)"
-    ],
-    "status": "missing"
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Duty"
   },
   {
     "id": "ebbc5b1784f827e149de",
@@ -59847,7 +60154,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "High wisdom helps the Magic Mirror rank keepers. It does not affect your verdict score."
   },
   {
     "id": "b269322bd253931f34cd",
@@ -59862,7 +60170,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "High compassion does not affect your score or reduce the karma you incur for excessive punishment."
   },
   {
     "id": "11a4bed893d56e5fc823",
@@ -59877,7 +60186,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "High strength speeds up punishments without affecting your verdict score."
   },
   {
     "id": "b99236d299b99551c064",
@@ -59892,7 +60202,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "High order helps the Magic Mirror rank keepers. It does not affect your verdict score."
   },
   {
     "id": "4a3b855a61e6a0a9f089",
@@ -59907,33 +60218,44 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Balanced stats. Suited to a variety of tasks."
   },
   {
-    "id": "b3f0b9894b57c8efb571",
-    "th": "<div class=\"hunger-line\">\n    <span class=\"bar ${tone}\" title=\"หิว ${h}/100\"><i style=\"width:${h}%\"></i></span>\n    <small>🍙 หิว ${h}/100${empty ? (c.k === 'dam' && foremanStarving(g) ? ` — ${esc(t('foreman.hungry.note'))}` : ` — ทำงานช้าลงอีก ${Math.round((1 - BAL.hungerPenalty) * 100)}%`) : ''}</small>\n    <button data-feed=\"${esc(c.k)}\" class=\"sm\" ${canFeed ? '' : 'disabled'}\n      title=\"${canFeed ? `อาหารพร้อมให้ ${Math.floor(foodAvailable(g))} ห่อ` : 'ไม่มีอาหารพร้อมให้ — ดูปุ่มจัดทีมหรือโรงอาหาร'}\">🍙 ให้ข้าวปั้น</button>\n  </div>",
+    "id": "0f65955e8f342088a8b6",
+    "th": "หิว",
     "file": "src/ui.js",
-    "line": 1233,
+    "line": 1234,
     "kind": "ui",
     "speaker": null,
     "context": {
       "before": null,
       "after": null
     },
-    "template": true,
-    "variables": [
-      "tone",
-      "h",
-      "empty ? (c.k === 'dam' && foremanStarving(g) ? ` — ${esc(t('foreman.hungry.note'))}` : ` — ทำงานช้าลงอีก ${Math.round((1 - BAL.hungerPenalty) * 100)}%`) : ''",
-      "esc(c.k)",
-      "canFeed ? '' : 'disabled'",
-      "canFeed ? `อาหารพร้อมให้ ${Math.floor(foodAvailable(g))} ห่อ` : 'ไม่มีอาหารพร้อมให้ — ดูปุ่มจัดทีมหรือโรงอาหาร'"
-    ],
-    "status": "missing"
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Fullness"
   },
   {
-    "id": "4ce4c0af0c2fce8ed142",
-    "th": " — ทำงานช้าลงอีก ${Math.round((1 - BAL.hungerPenalty) * 100)}%",
+    "id": "d78d3585d0fda9083676",
+    "th": "หิว",
+    "file": "src/ui.js",
+    "line": 1235,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Fullness"
+  },
+  {
+    "id": "789f982e642e4e79922f",
+    "th": "ทำงานช้าลงอีก {n}%",
     "file": "src/ui.js",
     "line": 1235,
     "kind": "ui",
@@ -59944,13 +60266,14 @@
     },
     "template": true,
     "variables": [
-      "Math.round((1 - BAL.hungerPenalty) * 100)"
+      "n"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Work speed reduced by another {n}%"
   },
   {
-    "id": "4cedcdec3690c762975c",
-    "th": "อาหารพร้อมให้ ${Math.floor(foodAvailable(g))} ห่อ",
+    "id": "4bf1da4a15af73ff35dc",
+    "th": "อาหารพร้อมให้ {n} ห่อ",
     "file": "src/ui.js",
     "line": 1237,
     "kind": "ui",
@@ -59961,9 +60284,10 @@
     },
     "template": true,
     "variables": [
-      "Math.floor(foodAvailable(g))"
+      "n"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Food available: {n} packs"
   },
   {
     "id": "29ee41e8032d04c7b0fc",
@@ -59978,7 +60302,24 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "No food available. Check Team or the canteen."
+  },
+  {
+    "id": "7116f21a2adc6cef13b1",
+    "th": "ให้ข้าวปั้น",
+    "file": "src/ui.js",
+    "line": 1237,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Give rice ball"
   },
   {
     "id": "46292c89f0868ae223ac",
@@ -61567,7 +61908,7 @@
     "en": "HP"
   },
   {
-    "id": "e40304834a0ecc68513a",
+    "id": "34dd2529e8b68ff05604",
     "th": "กำลังใจ",
     "file": "src/ui.js",
     "line": 3165,
@@ -61583,7 +61924,7 @@
     "en": "Morale"
   },
   {
-    "id": "7672ca2f3bd40c4aaeab",
+    "id": "52411ec0d7b9126f5e26",
     "th": "กำลังใจ",
     "file": "src/ui.js",
     "line": 3172,
@@ -62924,8 +63265,8 @@
     "en": "Not yet"
   },
   {
-    "id": "450cf0c512d697021906",
-    "th": "<h2>🍵 เยี่ยมนิราที่ศาลาน้ำชา</h2><img src=\"img/story-asia-05-v2.webp\" alt=\"นิราพักฟื้น\" style=\"width:100%;border-radius:12px\">\n      <p>นิรากำลังพักฟื้น อีก ${g.niraRest.remaining} วาระจะกลับมาช่วยงาน</p>\n      <div class=\"row\"><button id=\"visit-nira\" class=\"gold\" ${g.niraRest.visited ? 'disabled' : ''}>${g.niraRest.visited ? 'เยี่ยมแล้ว · ให้นิราพักต่อ' : near ? 'แวะเยี่ยมและส่งกำลังใจ' : 'เดินไปเยี่ยมที่ศาลาน้ำชา'}</button><button data-close>ให้นิราพักก่อน</button></div>",
+    "id": "2847f466b2cbe4837d98",
+    "th": "เยี่ยมนิราที่ศาลาน้ำชา",
     "file": "src/ui.js",
     "line": 4132,
     "kind": "ui",
@@ -62934,13 +63275,44 @@
       "before": null,
       "after": null
     },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Visit Nira at the teahouse"
+  },
+  {
+    "id": "4d618cc785fe089b5694",
+    "th": "นิราพักฟื้น",
+    "file": "src/ui.js",
+    "line": 4132,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Nira resting at the teahouse"
+  },
+  {
+    "id": "81a940ca3545e1c13630",
+    "th": "นิรากำลังพักฟื้น อีก {n} วาระจะกลับมาช่วยงาน",
+    "file": "src/ui.js",
+    "line": 4133,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
     "template": true,
     "variables": [
-      "g.niraRest.remaining",
-      "g.niraRest.visited ? 'disabled' : ''",
-      "g.niraRest.visited ? 'เยี่ยมแล้ว · ให้นิราพักต่อ' : near ? 'แวะเยี่ยมและส่งกำลังใจ' : 'เดินไปเยี่ยมที่ศาลาน้ำชา'"
+      "n"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Nira is recovering. Turns until she returns: {n}"
   },
   {
     "id": "e1c03a151d85f52ef33b",
@@ -62955,7 +63327,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Already visited · Let Nira rest"
   },
   {
     "id": "57011dc8ecf81f26c3b6",
@@ -62970,7 +63343,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Visit and cheer her up"
   },
   {
     "id": "f096282ee5078e84351d",
@@ -62985,11 +63359,28 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Walk to the teahouse"
   },
   {
-    "id": "27401c3895e0bd89a75c",
-    "th": "<span class=\"personnel-price\"><img src=\"img/ui/icon-coin.webp?v=dr1b1-icons\" alt=\"เบี้ยกรรม\"> ${amount}</span>",
+    "id": "80119af8c1647725e9ac",
+    "th": "ให้นิราพักก่อน",
+    "file": "src/ui.js",
+    "line": 4134,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Let Nira rest"
+  },
+  {
+    "id": "6e495150609c7be672b5",
+    "th": "เบี้ยกรรม",
     "file": "src/ui.js",
     "line": 4150,
     "kind": "ui",
@@ -62998,15 +63389,14 @@
       "before": null,
       "after": null
     },
-    "template": true,
-    "variables": [
-      "amount"
-    ],
-    "status": "missing"
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Karma coins"
   },
   {
-    "id": "9f1dffd1eb67222ee87e",
-    "th": "<span class=\"personnel-pill\">จ้างแล้ว</span><button class=\"personnel-secondary\" data-nira-party=\"${esc(key)}\" aria-pressed=\"${!!on}\" ${!on && (party.length >= max || why) ? 'disabled' : ''}>${on ? 'ออกจากทีมต่อสู้' : 'เข้าทีมต่อสู้'}</button>${why && !on ? `<small>${esc(why)}</small>` : ''}",
+    "id": "44a277e912cc7a09ad24",
+    "th": "จ้างแล้ว",
     "file": "src/ui.js",
     "line": 4160,
     "kind": "ui",
@@ -63015,15 +63405,10 @@
       "before": null,
       "after": null
     },
-    "template": true,
-    "variables": [
-      "esc(key)",
-      "!!on",
-      "!on && (party.length >= max || why) ? 'disabled' : ''",
-      "on ? 'ออกจากทีมต่อสู้' : 'เข้าทีมต่อสู้'",
-      "why && !on ? `<small>${esc(why)}</small>` : ''"
-    ],
-    "status": "missing"
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Hired"
   },
   {
     "id": "b3c36d6052eb27495457",
@@ -63038,7 +63423,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Remove from party"
   },
   {
@@ -63054,12 +63439,12 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Add to party"
   },
   {
-    "id": "0a3f0e84ca48083191cf",
-    "th": "${price(def.hire)}<button data-hire=\"${esc(def.k)}\" class=\"personnel-pill gold\" ${g.coin < def.hire ? 'disabled' : ''}>จ้าง</button>",
+    "id": "6e4814e50303a6b0eaf3",
+    "th": "จ้าง",
     "file": "src/ui.js",
     "line": 4161,
     "kind": "ui",
@@ -63068,41 +63453,14 @@
       "before": null,
       "after": null
     },
-    "template": true,
-    "variables": [
-      "price(def.hire)",
-      "esc(def.k)",
-      "g.coin < def.hire ? 'disabled' : ''"
-    ],
-    "status": "missing"
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Hire"
   },
   {
-    "id": "9860b42f4dfa959a2f54",
-    "th": "<article class=\"personnel-recruit-card\">\n        ${identity(c?.name || crewName(def, g.zone), crewArt(stats, '-profile'), badge)}\n        <div class=\"personnel-recruit-details\">${final\n          ? `<small>${esc(ZONES.find(z => z.k === c.homeZone)?.name || c.homeZone)} · กำลังใจ ${Math.round(c.morale)}</small>`\n          : hireTag(def.k, !!c)}\n          <p>แรง ${stats.raeng} / ระเบียบ ${stats.rabiab}</p>\n          ${detail(power?.jobIcon, def.duty)}\n          ${detail(power?.icon, crewAbility(c || def.k))}\n          ${c ? `<small>คูลดาวน์ ${BATTLE.crewCd} วินาที</small>` : ''}\n        </div><div class=\"personnel-recruit-action\">${action}</div>\n      </article>",
-    "file": "src/ui.js",
-    "line": 4162,
-    "kind": "ui",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": true,
-    "variables": [
-      "identity(c?.name || crewName(def, g.zone), crewArt(stats, '-profile'), badge)",
-      "final\n          ? `<small>${esc(ZONES.find(z => z.k === c.homeZone)?.name || c.homeZone)} · กำลังใจ ${Math.round(c.morale)}</small>`\n          : hireTag(def.k, !!c)",
-      "stats.raeng",
-      "stats.rabiab",
-      "detail(power?.jobIcon, def.duty)",
-      "detail(power?.icon, crewAbility(c || def.k))",
-      "c ? `<small>คูลดาวน์ ${BATTLE.crewCd} วินาที</small>` : ''",
-      "action"
-    ],
-    "status": "missing"
-  },
-  {
-    "id": "a76cfda0068bda289d59",
-    "th": "<small>${esc(ZONES.find(z => z.k === c.homeZone)?.name || c.homeZone)} · กำลังใจ ${Math.round(c.morale)}</small>",
+    "id": "7044ccf2053ba6315038",
+    "th": "กำลังใจ",
     "file": "src/ui.js",
     "line": 4165,
     "kind": "ui",
@@ -63111,18 +63469,16 @@
       "before": null,
       "after": null
     },
-    "template": true,
-    "variables": [
-      "esc(ZONES.find(z => z.k === c.homeZone)?.name || c.homeZone)",
-      "Math.round(c.morale)"
-    ],
-    "status": "missing"
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Morale"
   },
   {
-    "id": "aa84e5cf109c45dda530",
-    "th": "<small>คูลดาวน์ ${BATTLE.crewCd} วินาที</small>",
+    "id": "fd2a2c07d2a482e8b080",
+    "th": "แรง {power} / ระเบียบ {order}",
     "file": "src/ui.js",
-    "line": 4170,
+    "line": 4167,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -63131,9 +63487,11 @@
     },
     "template": true,
     "variables": [
-      "BATTLE.crewCd"
+      "power",
+      "order"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Strength {power} / Order {order}"
   },
   {
     "id": "fbf1c1ec30dad6f11148",
@@ -63170,24 +63528,6 @@
     "status": "missing"
   },
   {
-    "id": "a96a264b166a98280f08",
-    "th": "<span class=\"personnel-pill\">${g.guardActive() ? 'พร้อมช่วยรบ' : 'พักฟื้น — ไม่ร่วมต่อสู้'}</span><small>นับรวมยามาและผู้เฝ้าประตู ${g.partyCap()} คน</small>",
-    "file": "src/ui.js",
-    "line": 4178,
-    "kind": "ui",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": true,
-    "variables": [
-      "g.guardActive() ? 'พร้อมช่วยรบ' : 'พักฟื้น — ไม่ร่วมต่อสู้'",
-      "g.partyCap()"
-    ],
-    "status": "missing"
-  },
-  {
     "id": "09026196605e7d25daf3",
     "th": "พร้อมช่วยรบ",
     "file": "src/ui.js",
@@ -63200,7 +63540,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Ready to fight"
   },
   {
@@ -63216,11 +63556,30 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Recovering · Unavailable for battle"
   },
   {
-    "id": "64edcf75c165c8885dcc",
-    "th": "${price(GUARD.hire)}<button data-hire-guard class=\"personnel-pill gold\" ${g.coin < GUARD.hire ? 'disabled' : ''} title=\"จ้างแล้วช่วยรบอัตโนมัติ\">จ้าง</button>",
+    "id": "024be3160e6776af908a",
+    "th": "นับรวมยามาและผู้เฝ้าประตู {n} คน",
+    "file": "src/ui.js",
+    "line": 4178,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": true,
+    "variables": [
+      "n"
+    ],
+    "status": "has_en",
+    "en": "Party limit {n}, including Yama and the Gatekeeper"
+  },
+  {
+    "id": "43f54fec199e97cbfbde",
+    "th": "จ้างแล้วช่วยรบอัตโนมัติ",
     "file": "src/ui.js",
     "line": 4179,
     "kind": "ui",
@@ -63229,34 +63588,26 @@
       "before": null,
       "after": null
     },
-    "template": true,
-    "variables": [
-      "price(GUARD.hire)",
-      "g.coin < GUARD.hire ? 'disabled' : ''"
-    ],
-    "status": "missing"
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Automatically joins battles once hired"
   },
   {
-    "id": "ddeac572d77aaed0f782",
-    "th": "<article class=\"personnel-recruit-card\">\n        ${identity(guardName(g.zone, getLang()), crewArt(g.guard || { k: 'guard', homeZone: g.zone }, '-profile'), powerBadgeHtml('guard', { zone: g.zone, actor: g.guard }))}\n        <div class=\"personnel-recruit-details\">\n          ${hireTag('guard', !!g.guard)}\n          ${detail(power?.jobIcon, guardTitle(g.zone) || 'ยามประจำโซน')}\n          ${detail(power?.icon, crewAbility('guard'))}\n          <small>คูลดาวน์ ${cooldown}</small>\n        </div><div class=\"personnel-recruit-action\">${action}</div>\n      </article>",
+    "id": "4e379849e9a269a0e5b8",
+    "th": "จ้าง",
     "file": "src/ui.js",
-    "line": 4180,
+    "line": 4179,
     "kind": "ui",
     "speaker": null,
     "context": {
       "before": null,
       "after": null
     },
-    "template": true,
-    "variables": [
-      "identity(guardName(g.zone, getLang()), crewArt(g.guard || { k: 'guard', homeZone: g.zone }, '-profile'), powerBadgeHtml('guard', { zone: g.zone, actor: g.guard }))",
-      "hireTag('guard', !!g.guard)",
-      "detail(power?.jobIcon, guardTitle(g.zone) || 'ยามประจำโซน')",
-      "detail(power?.icon, crewAbility('guard'))",
-      "cooldown",
-      "action"
-    ],
-    "status": "missing"
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Hire"
   },
   {
     "id": "4424baabd6b8806aa996",
@@ -63271,31 +63622,27 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Zone Gatekeeper"
   },
   {
-    "id": "2300278843627ef63fa5",
-    "th": "<div class=\"personnel-intro personnel-intro-action\">\n      <p>สมุดบันทึกของนิรา สำหรับจ้างงานยมทูตให้มาช่วยงาน${final ? ` · ทีมต่อสู้ ${party.length}/${max}` : ''}</p>\n      ${g.orochiArchiveAvailable() ? `<button class=\"gold\" data-orochi>${esc(zoneEventText(OROCHI_TEXT.name))}</button>` : ''}\n      ${questOwnerButtonHtml(g,'nira')}</div>\n      <div class=\"personnel-grid\">${cards}</div>\n      <footer class=\"personnel-footer\"><button class=\"personnel-confirm gold\" data-close>เสร็จแล้ว</button></footer>",
+    "id": "5b963543e34cf30f4337",
+    "th": "คูลดาวน์ ",
     "file": "src/ui.js",
-    "line": 4192,
+    "line": 4186,
     "kind": "ui",
     "speaker": null,
     "context": {
       "before": null,
       "after": null
     },
-    "template": true,
-    "variables": [
-      "final ? ` · ทีมต่อสู้ ${party.length}/${max}` : ''",
-      "g.orochiArchiveAvailable() ? `<button class=\"gold\" data-orochi>${esc(zoneEventText(OROCHI_TEXT.name))}</button>` : ''",
-      "questOwnerButtonHtml(g,'nira')",
-      "cards"
-    ],
+    "template": false,
+    "variables": [],
     "status": "missing"
   },
   {
-    "id": "28ec31cc6043a4034c41",
-    "th": " · ทีมต่อสู้ ${party.length}/${max}",
+    "id": "6ec5e0c16e37fe0c599a",
+    "th": "สมุดบันทึกของนิรา สำหรับจ้างงานยมทูตให้มาช่วยงาน",
     "file": "src/ui.js",
     "line": 4193,
     "kind": "ui",
@@ -63304,16 +63651,46 @@
       "before": null,
       "after": null
     },
-    "template": true,
-    "variables": [
-      "party.length",
-      "max"
-    ],
-    "status": "missing"
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Hire reapers from Nira’s ledger to help you run the court."
   },
   {
-    "id": "8458f164997c6121570a",
-    "th": "จ้างยมทูต ${reaperCount}/${CREW.length}",
+    "id": "c0afed7d0fd049c95643",
+    "th": "ทีมต่อสู้",
+    "file": "src/ui.js",
+    "line": 4193,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Battle party"
+  },
+  {
+    "id": "ae736561b29eb0dad996",
+    "th": "เสร็จแล้ว",
+    "file": "src/ui.js",
+    "line": 4197,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Done"
+  },
+  {
+    "id": "edfd5c85bf4c6f2f3139",
+    "th": "จ้างยมทูต",
     "file": "src/ui.js",
     "line": 4198,
     "kind": "ui",
@@ -63322,16 +63699,14 @@
       "before": null,
       "after": null
     },
-    "template": true,
-    "variables": [
-      "reaperCount",
-      "CREW.length"
-    ],
-    "status": "missing"
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Hire reapers"
   },
   {
-    "id": "3a0808e48fd9ca208289",
-    "th": "จ้างคนงาน ${g.workers().length}/${WORKER_RULES.capacity}",
+    "id": "3c8c16b76cbeda3a623d",
+    "th": "จ้างคนงาน",
     "file": "src/ui.js",
     "line": 4199,
     "kind": "ui",
@@ -63340,12 +63715,10 @@
       "before": null,
       "after": null
     },
-    "template": true,
-    "variables": [
-      "g.workers().length",
-      "WORKER_RULES.capacity"
-    ],
-    "status": "missing"
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Hire workers"
   },
   {
     "id": "b6ea4c7dc54afd51e675",
@@ -63360,7 +63733,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Nira’s desk"
   },
   {
     "id": "15cf0247093c40ca9488",
@@ -63766,7 +64140,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Karma coins"
   },
   {
     "id": "26c712cfdeda08355a85",
@@ -63785,7 +64160,7 @@
     "en": "Rations"
   },
   {
-    "id": "b61a56774a6cf533f0b6",
+    "id": "37613456ac5c08c9d0d7",
     "th": "ระเบียบ",
     "file": "src/ui.js",
     "line": 4790,
@@ -68361,10 +68736,10 @@
     "en": "No special weapon effect"
   },
   {
-    "id": "51f68baad7a2ab820f0b",
-    "th": "<div class=\"worker-supplies\"><b>เสบียงกลาง ${Math.floor(game.food||0)} ห่อ</b><p>ซื้อเสบียงได้ที่พ่อค้า · จัดหน้าที่และให้ข้าวที่จัดทีม · พ่อครัวและคนเสิร์ฟดูแลอาหารอัตโนมัติที่โรงอาหาร</p>${hire?`<button class=\"gold\" data-hire-worker ${why?'disabled':''}>จ้างผู้ช่วย ${workerHireCost(game)} เบี้ยกรรม</button><p>${esc(why)}</p>`:''}</div>",
+    "id": "bc69e12355922a120d05",
+    "th": "เสบียงกลาง {n} ห่อ",
     "file": "src/worker-ui.js",
-    "line": 11,
+    "line": 13,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68373,35 +68748,32 @@
     },
     "template": true,
     "variables": [
-      "Math.floor(game.food||0)",
-      "hire?`<button class=\"gold\" data-hire-worker ${why?'disabled':''}>จ้างผู้ช่วย ${workerHireCost(game)} เบี้ยกรรม</button><p>${esc(why)}</p>`:''"
+      "n"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Shared rations · {n} packs"
   },
   {
-    "id": "aad10f1ae2c087442b34",
-    "th": "<button class=\"gold\" data-hire-worker ${why?'disabled':''}>จ้างผู้ช่วย ${workerHireCost(game)} เบี้ยกรรม</button><p>${esc(why)}</p>",
+    "id": "d9b789067407ef7842d5",
+    "th": "ซื้อเสบียงได้ที่พ่อค้า · จัดหน้าที่และให้ข้าวที่จัดทีม · พ่อครัวและคนเสิร์ฟดูแลอาหารอัตโนมัติที่โรงอาหาร",
     "file": "src/worker-ui.js",
-    "line": 11,
+    "line": 13,
     "kind": "ui",
     "speaker": null,
     "context": {
       "before": null,
       "after": null
     },
-    "template": true,
-    "variables": [
-      "why?'disabled':''",
-      "workerHireCost(game)",
-      "esc(why)"
-    ],
-    "status": "missing"
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Buy supplies from the merchant. Assign duties and give out rice balls in Team. Cooks and servers handle meals automatically at the canteen."
   },
   {
-    "id": "9338d3ce026e42e76cbd",
-    "th": "<section class=\"worker-office\"><h3>${rank?`<small class=\"hire-rank\">${esc(t('hire.rank',{n:rank}))}${next?' · ★ '+esc(t('hire.recommend')):''}</small>`:''}จ้างคนงาน ${zoneWorkers(game).length}/${WORKER_RULES.capacity}</h3>${workerSuppliesHtml(game,{hire:allowHire})}<p>ค่าจ้าง ${WORKER_RULES.wage} เบี้ยกรรม / ${WORKER_RULES.wageEvery} วาระทำงาน · เสบียง ${WORKER_RULES.food} ห่อ / วาระ</p><div class=\"market-grid\">${zoneWorkers(game).map(w=>{const r=workerFrameRect(w.homeZone,0,1);return `<article class=\"worker-service-card worker-roster-card\"><span class=\"team-face worker-face\" style=\"background-image:url('${workerSheet(w.homeZone)}');clip-path:inset(${r.top*100}% ${r.right*100}% ${r.bottom*100}% ${r.left*100}%)\"></span><b>${esc(w.name)}</b><small>จ้างแล้ว · ${esc(WORKER_MODES[w.mode])}</small></article>`;}).join('')}</div></section>",
+    "id": "2d9765c99ec29170ba44",
+    "th": "จ้างผู้ช่วย {n} เบี้ยกรรม",
     "file": "src/worker-ui.js",
-    "line": 15,
+    "line": 13,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68410,22 +68782,32 @@
     },
     "template": true,
     "variables": [
-      "rank?`<small class=\"hire-rank\">${esc(t('hire.rank',{n:rank}))}${next?' · ★ '+esc(t('hire.recommend')):''}</small>`:''",
-      "zoneWorkers(game).length",
-      "WORKER_RULES.capacity",
-      "workerSuppliesHtml(game,{hire:allowHire})",
-      "WORKER_RULES.wage",
-      "WORKER_RULES.wageEvery",
-      "WORKER_RULES.food",
-      "zoneWorkers(game).map(w=>{const r=workerFrameRect(w.homeZone,0,1);return `<article class=\"worker-service-card worker-roster-card\"><span class=\"team-face worker-face\" style=\"background-image:url('${workerSheet(w.homeZone)}');clip-path:inset(${r.top*100}% ${r.right*100}% ${r.bottom*100}% ${r.left*100}%)\"></span><b>${esc(w.name)}</b><small>จ้างแล้ว · ${esc(WORKER_MODES[w.mode])}</small></article>`;}).join('')"
+      "n"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Hire a helper for {n} karma coins"
   },
   {
-    "id": "311e8245d4e3596bbd0a",
-    "th": "<article class=\"worker-service-card worker-roster-card\"><span class=\"team-face worker-face\" style=\"background-image:url('${workerSheet(w.homeZone)}');clip-path:inset(${r.top*100}% ${r.right*100}% ${r.bottom*100}% ${r.left*100}%)\"></span><b>${esc(w.name)}</b><small>จ้างแล้ว · ${esc(WORKER_MODES[w.mode])}</small></article>",
+    "id": "8e5d88df974708527d5d",
+    "th": "จ้างคนงาน",
     "file": "src/worker-ui.js",
-    "line": 15,
+    "line": 17,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Hire workers"
+  },
+  {
+    "id": "711b3727a69377391a30",
+    "th": "ค่าจ้าง {wage} เบี้ยกรรม / {terms} วาระทำงาน · เสบียง {food} ห่อ / วาระ",
+    "file": "src/worker-ui.js",
+    "line": 17,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68434,15 +68816,28 @@
     },
     "template": true,
     "variables": [
-      "workerSheet(w.homeZone)",
-      "r.top*100",
-      "r.right*100",
-      "r.bottom*100",
-      "r.left*100",
-      "esc(w.name)",
-      "esc(WORKER_MODES[w.mode])"
+      "wage",
+      "terms",
+      "food"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Pay {wage} karma coins every {terms} work turns · Uses {food} packs per turn"
+  },
+  {
+    "id": "3c35b8aed7284a7e836e",
+    "th": "จ้างแล้ว",
+    "file": "src/worker-ui.js",
+    "line": 17,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Hired"
   },
   {
     "id": "5602b7477710795649ef",

@@ -1,0 +1,197 @@
+[
+  {
+    "id": "0220463f0999c6ca91fe",
+    "th": "ปัญญาสูง — ไม่เปลี่ยนคะแนนคำตัดสิน กระจกวิเศษใช้ค่านี้จัดอันดับผู้คุมที่แนะนำ",
+    "en": "High wisdom helps the Magic Mirror rank keepers. It does not affect your verdict score."
+  },
+  {
+    "id": "b269322bd253931f34cd",
+    "th": "เมตตาสูง — ไม่เปลี่ยนคะแนน และไม่ลดกรรมที่ตกจากการลงทัณฑ์เกิน",
+    "en": "High compassion does not affect your score or reduce the karma you incur for excessive punishment."
+  },
+  {
+    "id": "11a4bed893d56e5fc823",
+    "th": "แรงสูง — ทัณฑ์เสร็จเร็ว ไม่เปลี่ยนคะแนนคำตัดสิน",
+    "en": "High strength speeds up punishments without affecting your verdict score."
+  },
+  {
+    "id": "b99236d299b99551c064",
+    "th": "ระเบียบสูง — ไม่เปลี่ยนคะแนนคำตัดสิน กระจกวิเศษใช้ค่านี้จัดอันดับผู้คุมที่แนะนำ",
+    "en": "High order helps the Magic Mirror rank keepers. It does not affect your verdict score."
+  },
+  {
+    "id": "4a3b855a61e6a0a9f089",
+    "th": "สเตตัสกลาง ๆ ใช้ได้ทั่วไป",
+    "en": "Balanced stats. Suited to a variety of tasks."
+  },
+  {
+    "id": "ad8e2a9f9cf60f5a9957",
+    "th": "\"ผมคุมกระทะนี้มาตั้งแต่รุ่นปู่ท่าน อย่าเพิ่งมาสอน\"",
+    "en": "“I’ve tended this cauldron since your grandfather’s day. No need to tell me how.”"
+  },
+  {
+    "id": "b7bf53ad39a5ee781cbf",
+    "th": "\"สำนวนไม่ครบ ดิฉันไม่ออกหมายให้นะคะ\"",
+    "en": "“I can’t issue a warrant until the case file is complete.”"
+  },
+  {
+    "id": "fde0322f3ef31768cc9a",
+    "th": "\"ตามหมายเท่านั้นครับ ใช้เสบียงเพิ่มสองหน่วยเพื่อคุมความดื้อ\"",
+    "en": "“I follow the warrant to the letter. I’ll need two extra rations to handle resistance.”"
+  },
+  {
+    "id": "0a44a1a9f09305f29a81",
+    "th": "\"สำนวนนี้มีอะไรที่ยังไม่ได้เขียนลงไป ผมขอเวลาอ่านก่อน\"",
+    "en": "“Something’s missing from this file. Give me a moment to read it.”"
+  },
+  {
+    "id": "c14b6921e4cb5459b0be",
+    "th": "\"ท่านครับ... วาระที่เกินมา มันไม่ได้หายไปไหนนะครับ\"",
+    "en": "“My lord… those extra turns didn’t just disappear.”"
+  },
+  {
+    "id": "5ea0b75011a0d7e38b9e",
+    "th": "\"สั่งอะไรก็ทำครับ ขอแค่ได้พักบ้าง\"",
+    "en": "“I’ll do whatever you ask. Just let me take a break now and then.”"
+  },
+  {
+    "id": "c1b13535f1868bc62a58",
+    "th": "\"ข้าเฝ้าประตูนี้มาก่อนที่ท่านจะเกิด ปล่อยเรื่องพวกเปรตให้ข้า\"",
+    "en": "“I’ve guarded this gate since before you were born. Leave the hungry ghosts to me.”"
+  },
+  {
+    "id": "09609a79d2747acf3659",
+    "th": "ไล่ปราบเปรตให้เอง ไม่ต้องเดินไปเอง แต่กินค่าแรงทุกงวด · เข้าช่วยรบทุกฉากต่อสู้ให้เองอัตโนมัติ",
+    "en": "Hunts down hungry ghosts and joins every battle automatically. Draws a regular wage."
+  },
+  {
+    "id": "f8b6cf74372092349ee5",
+    "th": "แรง",
+    "en": "Strength"
+  },
+  {
+    "id": "be560fdd5c41d941cac1",
+    "th": "ปัญญา",
+    "en": "Wisdom"
+  },
+  {
+    "id": "e245c0fc78292d4f7ad4",
+    "th": "เมตตา",
+    "en": "Compassion"
+  },
+  {
+    "id": "7491d1289807053fd9a7",
+    "th": "ค่าแรง",
+    "en": "Wage"
+  },
+  {
+    "id": "e9cf34dd1501d6487152",
+    "th": "งวด",
+    "en": "pay period"
+  },
+  {
+    "id": "71521ab6fc183a43243a",
+    "th": "อ่านสำนวนให้ท่าน — ไม่รับเวรลงทัณฑ์",
+    "en": "Reads case files aloud. Does not carry out sentences."
+  },
+  {
+    "id": "94c6dbd59eed24df6d8e",
+    "th": "ประจำ{station}",
+    "en": "Assigned to {station}"
+  },
+  {
+    "id": "da6be5ae6f40d382633f",
+    "th": "ว่าง — รอรับเวร",
+    "en": "Idle · Awaiting assignment"
+  },
+  {
+    "id": "8907b93891ed3c556ed3",
+    "th": "🍙 อิ่ม ทำงานไว",
+    "en": "🍙 Full · Works faster"
+  },
+  {
+    "id": "d1f8f53b269cd9e7b268",
+    "th": "🍙 หิว ทำงานช้า",
+    "en": "🍙 Hungry · Works slower"
+  },
+  {
+    "id": "47317edf51117fd41182",
+    "th": "ยังจ้างได้ · เบี้ยกรรมของท่านตอนนี้",
+    "en": "Available for hire · Karma coins on hand"
+  },
+  {
+    "id": "f64f8f78dc266a502154",
+    "th": "จ้างครบทุกคนแล้ว",
+    "en": "All reapers hired"
+  },
+  {
+    "id": "38af5debb0e8433fa65c",
+    "th": "ท่าสู้",
+    "en": "Battle move"
+  },
+  {
+    "id": "39deb53aaed6206da023",
+    "th": "ถนัดอะไร",
+    "en": "Aptitudes"
+  },
+  {
+    "id": "18404b1dc258b7f35f19",
+    "th": "เด่นที่",
+    "en": "Strongest"
+  },
+  {
+    "id": "a2a8ba06e859410b66c9",
+    "th": "อ่อนที่",
+    "en": "Weakest"
+  },
+  {
+    "id": "66d578d2a67104449644",
+    "th": "กำลังใจต่ำ — ทำงานช้าลง ควรให้พักที่ศาลาน้ำชา",
+    "en": "Low morale slows work. Send this reaper to rest at the teahouse."
+  },
+  {
+    "id": "d632764888595a84fe0f",
+    "th": "📋 จ้างยมทูต · จัดทีม",
+    "en": "📋 Hire reapers · Manage party"
+  },
+  {
+    "id": "628c093535488608f854",
+    "th": "ยังไม่ได้จ้าง{name}",
+    "en": "You haven’t hired {name} yet."
+  },
+  {
+    "id": "78579cf7c55cf7c7a1d8",
+    "th": "กำลังไล่เปรต {n} ตน",
+    "en": "Hunting hungry ghosts ({n})"
+  },
+  {
+    "id": "c31a7091bf8ea79e8a4c",
+    "th": "ไม่มีเปรต — เฝ้าท่าเรือฝั่งขวาอยู่",
+    "en": "No hungry ghosts · Guarding the right pier"
+  },
+  {
+    "id": "0f65955e8f342088a8b6",
+    "th": "หิว",
+    "en": "Fullness"
+  },
+  {
+    "id": "789f982e642e4e79922f",
+    "th": "ทำงานช้าลงอีก {n}%",
+    "en": "Work speed reduced by another {n}%"
+  },
+  {
+    "id": "4bf1da4a15af73ff35dc",
+    "th": "อาหารพร้อมให้ {n} ห่อ",
+    "en": "Food available: {n} packs"
+  },
+  {
+    "id": "29ee41e8032d04c7b0fc",
+    "th": "ไม่มีอาหารพร้อมให้ — ดูปุ่มจัดทีมหรือโรงอาหาร",
+    "en": "No food available. Check Team or the canteen."
+  },
+  {
+    "id": "db8d233886eda84826cc",
+    "th": "ยมทูตคนนี้ไม่ได้อยู่ในสังกัดแล้ว",
+    "en": "This reaper is no longer on your staff."
+  }
+]

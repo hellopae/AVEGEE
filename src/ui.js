@@ -750,15 +750,15 @@ function explainBar(k) {
     <div class="row"><button class="gold" data-close>เข้าใจแล้ว</button></div>`);
 
   if (k === 'food') {
-    modal(`<h2>🍙 เสบียง — ${Math.round(g.food)} ห่อ${g.workingCrew?.size
-      ? (g.fed ? ' · <span style="color:var(--success)">อิ่ม ทำงานไว</span>' : ' · <span style="color:var(--destructive)">หิว ทำงานช้า</span>') : ''}</h2>
+    modal(`<h2>🍙 ${esc(txf('เสบียง — {n} ห่อ',{n:Math.round(g.food)}))}${g.workingCrew?.size
+      ? (g.fed ? ` · <span style="color:var(--success)">${tx('อิ่ม ทำงานไว')}</span>` : ` · <span style="color:var(--destructive)">${tx('หิว ทำงานช้า')}</span>`) : ''}</h2>
     <p style="font-size:var(--text-sm);line-height:var(--leading-body)">
-      ค่าจ้างยมทูต — ไม่ใช่ของสถานีอีกต่อไป <b>ยมทูตที่กำลังคุมสถานี/ออกรับดวง</b>กินเสบียงทุกวาระเหมือนกันหมด</p>
-    <div class="tline bad"><b>ถ้าหมด</b><div>ยมทูตที่กำลังทำงานอยู่<b>ทำงานช้าลง</b> ส่วน<b>คนงานหยุดรอเสบียง</b> รวมถึงการไปรับวิญญาณที่ท่าเรือ · เติมเสบียงได้ที่พ่อค้า หรือให้พ่อครัวซื้อเพิ่มอัตโนมัติเมื่อมีเบี้ยกรรม</div></div>
-    <div class="tline good"><b>ถ้ามีพอ</b><div>ยมทูตที่กำลังทำงานอยู่ทำงาน<b>ไวขึ้น</b></div></div>
-    <div class="tline"><b>เติมยังไง</b><div>${getLang() === 'en' ? `Buy 10 food packs from the merchant for ${BAL.foodPrice * 10} coins, or win food packs as random loot from defeated ghosts and foes` : `ซื้อจากพ่อค้า (${BAL.foodPrice * 10} เบี้ย/10 ห่อ) หรือรับ<b>ห่อเสบียง</b>ที่สุ่มได้เป็นของรางวัลเมื่อปราบเปรตหรือศัตรู`}</div></div>
-    <p>จัดหน้าที่พ่อครัว/คนเสิร์ฟที่โรงอาหาร และให้ข้าวหรือสั่งไปกินได้ที่จัดทีม</p>
-    <div class="row"><button class="gold" data-close>กลับไปทำงาน</button></div>`);
+      ${getLang()==='en' ? 'Every reaper <b>supervising a station or escorting a soul</b> uses rations each turn. The cost is per reaper, not per station.' : 'ค่าจ้างยมทูต — ไม่ใช่ของสถานีอีกต่อไป <b>ยมทูตที่กำลังคุมสถานี/ออกรับดวง</b>กินเสบียงทุกวาระเหมือนกันหมด'}</p>
+    <div class="tline bad"><b>${tx('ถ้าหมด')}</b><div>${getLang()==='en' ? 'Reapers <b>work more slowly</b>. Helpers <b>stop working</b>, including picking up souls at the pier. Buy supplies from the merchant or let the cook restock automatically when you have enough coins.' : 'ยมทูตที่กำลังทำงานอยู่<b>ทำงานช้าลง</b> ส่วน<b>คนงานหยุดรอเสบียง</b> รวมถึงการไปรับวิญญาณที่ท่าเรือ · เติมเสบียงได้ที่พ่อค้า หรือให้พ่อครัวซื้อเพิ่มอัตโนมัติเมื่อมีเบี้ยกรรม'}</div></div>
+    <div class="tline good"><b>${tx('ถ้ามีพอ')}</b><div>${getLang()==='en' ? 'Reapers <b>work faster</b> while on duty.' : 'ยมทูตที่กำลังทำงานอยู่ทำงาน<b>ไวขึ้น</b>'}</div></div>
+    <div class="tline"><b>${tx('เติมยังไง')}</b><div>${getLang() === 'en' ? `Buy 10 food packs from the merchant for ${BAL.foodPrice * 10} coins, or win food packs as random loot from defeated ghosts and foes` : `ซื้อจากพ่อค้า (${BAL.foodPrice * 10} เบี้ย/10 ห่อ) หรือรับ<b>ห่อเสบียง</b>ที่สุ่มได้เป็นของรางวัลเมื่อปราบเปรตหรือศัตรู`}</div></div>
+    <p>${tx('จัดหน้าที่พ่อครัว/คนเสิร์ฟที่โรงอาหาร และให้ข้าวหรือสั่งไปกินได้ที่จัดทีม')}</p>
+    <div class="row"><button class="gold" data-close>${tx('กลับไปทำงาน')}</button></div>`);
     bindWorkersPanel(dlg,g,()=>explainBar('food'));
     return;
   }
@@ -854,32 +854,32 @@ function drawTab() {
     b.innerHTML = g.crew.map(c => `
       <div class="crew">
         <span class="pw-av">${face('crew-' + c.k, c.glyph)}${powerBadgeHtml(c.k, { zone: g.zone, actor: c })}</span>
-        <span class="n"><b>${c.name}</b>
-          <div class="st">แรง ${c.raeng} · ระเบียบ ${c.rabiab} · ปัญญา ${c.panya} · เมตตา ${c.metta}</div>
-          <div class="st">กำลังใจ ${Math.round(c.morale)} · ${c.reader ? '<b style="color:var(--gold)">อ่านสำนวนให้ท่าน — ไม่รับเวรลงทัณฑ์</b>' : c.at ? 'ประจำ' + (STATIONS.find(s => s.k === c.at)?.name ?? '') : 'ว่าง — รอรับเวร'}${g.workingCrew?.has(c.k)
-            ? (g.fed ? ' · <b style="color:var(--success)">🍙 อิ่ม ทำงานไว</b>' : ' · <b style="color:var(--destructive)">🍙 หิว ทำงานช้า</b>') : ''}</div>
+        <span class="n"><b>${esc(txName(c.name))}</b>
+          <div class="st">${tx('แรง')} ${c.raeng} · ${tx('ระเบียบ')} ${c.rabiab} · ${tx('ปัญญา')} ${c.panya} · ${tx('เมตตา')} ${c.metta}</div>
+          <div class="st">${tx('กำลังใจ')} ${Math.round(c.morale)} · ${c.reader ? `<b style="color:var(--gold)">${tx('อ่านสำนวนให้ท่าน — ไม่รับเวรลงทัณฑ์')}</b>` : c.at ? esc(txf('ประจำ{station}',{station:tx(STATIONS.find(s => s.k === c.at)?.name ?? '')})) : tx('ว่าง — รอรับเวร')}${g.workingCrew?.has(c.k)
+            ? (g.fed ? ` · <b style="color:var(--success)">${tx('🍙 อิ่ม ทำงานไว')}</b>` : ` · <b style="color:var(--destructive)">${tx('🍙 หิว ทำงานช้า')}</b>`) : ''}</div>
         </span>
       </div>`).join('')
       + `<div style="font-size:var(--text-xs);color:var(--muted-foreground);margin:12px 0 6px">
-           ยังจ้างได้ · เบี้ยกรรมของท่านตอนนี้ ${Math.round(g.coin)}</div>`
+           ${tx('ยังจ้างได้ · เบี้ยกรรมของท่านตอนนี้')} ${Math.round(g.coin)}</div>`
       + (canHire.length ? canHire.map(c => `
       <div class="crew">
         <span class="pw-av">${face('crew-' + c.k, c.glyph)}${powerBadgeHtml(c.k, { zone: g.zone })}</span>
-        <span class="n"><b>${crewName(c, g.zone)}</b> <span class="st" style="display:inline">— ${esc(c.duty)}</span>${hireRank(c.k) ? ` <span class="tag hire-rank">${esc(t('hire.rank', { n: hireRank(c.k) }))}${nextHireTab === c.k ? ` · ★ ${esc(t('hire.recommend'))}` : ''}</span>` : ''}
-          <div class="st">แรง ${c.raeng} · ระเบียบ ${c.rabiab} · ปัญญา ${c.panya} · เมตตา ${c.metta}</div>
-          <div class="st">${esc(c.line)}</div></span>
-        <button class="sm" data-hire="${c.k}" ${g.coin < c.hire ? 'disabled' : ''}>จ้าง ${c.hire}</button>
-      </div>`).join('') : '<div class="empty">จ้างครบทุกคนแล้ว</div>')
+        <span class="n"><b>${esc(txName(crewName(c,g.zone)))}</b> <span class="st" style="display:inline">— ${esc(tx(c.duty))}</span>${hireRank(c.k) ? ` <span class="tag hire-rank">${esc(t('hire.rank', { n: hireRank(c.k) }))}${nextHireTab === c.k ? ` · ★ ${esc(t('hire.recommend'))}` : ''}</span>` : ''}
+          <div class="st">${tx('แรง')} ${c.raeng} · ${tx('ระเบียบ')} ${c.rabiab} · ${tx('ปัญญา')} ${c.panya} · ${tx('เมตตา')} ${c.metta}</div>
+          <div class="st">${esc(tx(c.line))}</div></span>
+        <button class="sm" data-hire="${c.k}" ${g.coin < c.hire ? 'disabled' : ''}>${tx('จ้าง')} ${c.hire}</button>
+      </div>`).join('') : `<div class="empty">${tx('จ้างครบทุกคนแล้ว')}</div>`)
       // ยักษ์ทวารบาลอยู่ในแท็บนี้ด้วย — เป็นคน ไม่ใช่สิ่งก่อสร้าง
       // (เดิมตัวจัดการปุ่มไปรออยู่แท็บก่อสร้าง แต่ไม่เคยมีใครวาดปุ่มให้ เลยจ้างไม่ได้เลย)
-      + (!(g.guard || g.guardUnlocked()) ? '' : `<div style="font-size:var(--text-xs);color:var(--muted-foreground);margin:12px 0 6px">ยามประจำโซน</div>
+      + (!(g.guard || g.guardUnlocked()) ? '' : `<div style="font-size:var(--text-xs);color:var(--muted-foreground);margin:12px 0 6px">${tx('ยามประจำโซน')}</div>
       <div class="crew">
         <span class="pw-av">${face(GUARD.img, '🛡️')}${powerBadgeHtml('guard', { zone: g.zone })}</span>
         <span class="n"><b>${guardName(g.zone, getLang())}</b>${!g.guard ? ` <span class="tag hire-rank">${esc(t('hire.rank', { n: hireRank('guard') }))}${nextHireTab === 'guard' ? ` · ★ ${esc(t('hire.recommend'))}` : ''}</span>` : ''}
-          <div class="st">${esc(GUARD.desc)} · ค่าแรง ${GUARD.pay}</div>
-          <div class="st">${esc(GUARD.line)}</div></span>
-        ${g.guard ? '<button class="sm" disabled>จ้างแล้ว</button>'
-                  : `<button class="sm" id="hireg" ${g.coin < GUARD.hire ? 'disabled' : ''}>จ้าง ${GUARD.hire}</button>`}
+          <div class="st">${esc(tx(GUARD.desc))} · ${tx('ค่าแรง')} ${GUARD.pay}</div>
+          <div class="st">${esc(tx(GUARD.line))}</div></span>
+        ${g.guard ? `<button class="sm" disabled>${tx('จ้างแล้ว')}</button>`
+                  : `<button class="sm" id="hireg" ${g.coin < GUARD.hire ? 'disabled' : ''}>${tx('จ้าง')} ${GUARD.hire}</button>`}
       </div>`);
     b.querySelectorAll('[data-hire]').forEach(el =>
       el.onclick = () => { g.hire(el.dataset.hire); refresh(); });
@@ -1076,7 +1076,7 @@ function sideBody() {
   // ---- ยมทูต ----
   if (sel.kind === 'crew') {
     const c = g.crewOf(sel.key);
-    if (!c) return '<div class="empty">ยมทูตคนนี้ไม่ได้อยู่ในสังกัดแล้ว</div>';
+    if (!c) return `<div class="empty">${tx('ยมทูตคนนี้ไม่ได้อยู่ในสังกัดแล้ว')}</div>`;
     const st = c.at ? g.stations.find(s => s.def.k === c.at) : null;
     const now = st && st.slots.length
       ? getLang()==='en'
@@ -1090,29 +1090,29 @@ function sideBody() {
       .sort((a, b) => b[1] - a[1]);
     // ข้อ B ชุด 13 คุณเป้ 26 ก.ย. 2569 — โชว์ท่าสู้/ตัวเลขจริงตรงกับโต๊ะนิรา (ดึงจาก CREW_POWER ที่เดียวกัน)
     const battleLine = !c.reader
-      ? `<div class="row-truth">⚔️ ท่าสู้: <b>${crewAbility(c)}</b> · คูลดาวน์ ${BATTLE.crewCd} วินาที</div>` : `<div class="row-truth">${crewAbility(c)}</div>`;
-    return profile('crew-' + c.k, c.name, c.duty, now, powerBadgeHtml(c.k, { zone: g.zone, actor: c }))
-      + think(c.say && Date.now() < c.sayUntil ? c.say : pickStable(c.says, c.k))
-      + kv([`แรง ${c.raeng}`, `ระเบียบ ${c.reader ? g.allyStats(c).order : c.rabiab}`, `ปัญญา ${c.panya}`, `เมตตา ${c.metta}`,
-            `กำลังใจ ${Math.round(c.morale)}`,
-            ...(g.workingCrew?.has(c.k) ? [g.fed ? '🍙 อิ่ม ทำงานไว' : '🍙 หิว ทำงานช้า'] : [])])
-      + `<div class="sec">ถนัดอะไร</div>
-         <div class="row-truth">เด่นที่ <b>${strong[0][0]} ${strong[0][1]}</b> · อ่อนที่ ${strong[3][0]} ${strong[3][1]}</div>
-         <div class="row-truth">${crewNote(c)}</div>
+      ? `<div class="row-truth">⚔️ ${tx('ท่าสู้')}: <b>${crewAbility(c)}</b> · ${esc(t('power.cooldownLine',{n:BATTLE.crewCd}))}</div>` : `<div class="row-truth">${crewAbility(c)}</div>`;
+    return profile('crew-' + c.k, txName(c.name), tx(c.duty), now, powerBadgeHtml(c.k, { zone: g.zone, actor: c }))
+      + think(tx(c.say && Date.now() < c.sayUntil ? c.say : pickStable(c.says, c.k)))
+      + kv([`${tx('แรง')} ${c.raeng}`, `${tx('ระเบียบ')} ${c.reader ? g.allyStats(c).order : c.rabiab}`, `${tx('ปัญญา')} ${c.panya}`, `${tx('เมตตา')} ${c.metta}`,
+            `${tx('กำลังใจ')} ${Math.round(c.morale)}`,
+            ...(g.workingCrew?.has(c.k) ? [g.fed ? tx('🍙 อิ่ม ทำงานไว') : tx('🍙 หิว ทำงานช้า')] : [])])
+      + `<div class="sec">${tx('ถนัดอะไร')}</div>
+         <div class="row-truth">${tx('เด่นที่')} <b>${tx(strong[0][0])} ${strong[0][1]}</b> · ${tx('อ่อนที่')} ${tx(strong[3][0])} ${strong[3][1]}</div>
+         <div class="row-truth">${esc(tx(crewNote(c)))}</div>
          ${battleLine}
-         ${!c.reader ? `<div class="sec">คุยกับ${esc(c.name)}</div>${hungerWidget(c)}` : ''}
-         ${c.morale < 40 ? '<div class="row-truth hid">กำลังใจต่ำ — ทำงานช้าลง ควรให้พักที่ศาลาน้ำชา</div>' : ''}
-         ${c.k === 'nira' ? '<button class="gold" id="open-nira-office">📋 จ้างยมทูต · จัดทีม</button>' : ''}`;
+         ${!c.reader ? `<div class="sec">${esc(txf('คุยกับ{name}',{name:txName(c.name)}))}</div>${hungerWidget(c)}` : ''}
+         ${c.morale < 40 ? `<div class="row-truth hid">${tx('กำลังใจต่ำ — ทำงานช้าลง ควรให้พักที่ศาลาน้ำชา')}</div>` : ''}
+         ${c.k === 'nira' ? `<button class="gold" id="open-nira-office">${tx('📋 จ้างยมทูต · จัดทีม')}</button>` : ''}`;
   }
 
   // ---- ยักษ์ทวารบาล ----
   if (sel.kind === 'guard') {
-    if (!g.guard) return `<div class="empty">ยังไม่ได้จ้าง${esc(guardName(g.zone))}</div>`;
-    return profile(GUARD.img, guardName(g.zone, getLang()), guardTitle(g.zone, getLang()) || 'ยามประจำโซน',
-        g.mobs.length ? `กำลังไล่เปรต ${g.mobs.length} ตน` : 'ไม่มีเปรต — เฝ้าท่าเรือฝั่งขวาอยู่')
-      + think(GUARD.line)
-      + kv([`ค่าแรง ${GUARD.pay}/งวด`])
-      + `<div class="sec">หน้าที่</div><div class="row-truth">${esc(GUARD.desc)}</div>`;
+    if (!g.guard) return `<div class="empty">${esc(txf('ยังไม่ได้จ้าง{name}',{name:guardName(g.zone,getLang())}))}</div>`;
+    return profile(GUARD.img, guardName(g.zone, getLang()), guardTitle(g.zone, getLang()) || tx('ยามประจำโซน'),
+        g.mobs.length ? esc(txf('กำลังไล่เปรต {n} ตน',{n:g.mobs.length})) : tx('ไม่มีเปรต — เฝ้าท่าเรือฝั่งขวาอยู่'), powerBadgeHtml('guard', {zone:g.zone,actor:g.guard}))
+      + think(tx(GUARD.line))
+      + kv([`${tx('ค่าแรง')} ${GUARD.pay}/${tx('งวด')}`])
+      + `<div class="sec">${tx('หน้าที่')}</div><div class="row-truth">${esc(tx(GUARD.desc))}</div>`;
   }
 
   // ---- เปรต ----
@@ -1231,10 +1231,10 @@ function hungerWidget(c) {
   const tone = empty ? 'karma' : h < 40 ? '' : 'hp';
   const canFeed = canFeedActor(g,c.id);
   return `<div class="hunger-line">
-    <span class="bar ${tone}" title="หิว ${h}/100"><i style="width:${h}%"></i></span>
-    <small>🍙 หิว ${h}/100${empty ? (c.k === 'dam' && foremanStarving(g) ? ` — ${esc(t('foreman.hungry.note'))}` : ` — ทำงานช้าลงอีก ${Math.round((1 - BAL.hungerPenalty) * 100)}%`) : ''}</small>
+    <span class="bar ${tone}" title="${tx('หิว')} ${h}/100"><i style="width:${h}%"></i></span>
+    <small>🍙 ${tx('หิว')} ${h}/100${empty ? (c.k === 'dam' && foremanStarving(g) ? ` — ${esc(t('foreman.hungry.note'))}` : ` — ${esc(txf('ทำงานช้าลงอีก {n}%',{n:Math.round((1 - BAL.hungerPenalty) * 100)}))}`) : ''}</small>
     <button data-feed="${esc(c.k)}" class="sm" ${canFeed ? '' : 'disabled'}
-      title="${canFeed ? `อาหารพร้อมให้ ${Math.floor(foodAvailable(g))} ห่อ` : 'ไม่มีอาหารพร้อมให้ — ดูปุ่มจัดทีมหรือโรงอาหาร'}">🍙 ให้ข้าวปั้น</button>
+      title="${canFeed ? esc(txf('อาหารพร้อมให้ {n} ห่อ',{n:Math.floor(foodAvailable(g))})) : tx('ไม่มีอาหารพร้อมให้ — ดูปุ่มจัดทีมหรือโรงอาหาร')}">🍙 ${tx('ให้ข้าวปั้น')}</button>
   </div>`;
 }
 /** bind ปุ่ม data-feed ทั้งหมดในกล่อง — เรียกซ้ำได้ (ปุ่มถูกวาดใหม่ทุก paint()) */
@@ -4129,9 +4129,9 @@ function openNiraOffice() {
   if (g.niraRest) {
     const site = STATIONS.find(d => d.k === (g.stations.some(st => st.def.k === 'tea' && !st.build) ? 'tea' : 'sala'));
     const near = Math.hypot(g.player.x - site.x, g.player.y - site.y) <= 150;
-    modal(`<h2>🍵 เยี่ยมนิราที่ศาลาน้ำชา</h2><img src="img/story-asia-05-v2.webp" alt="นิราพักฟื้น" style="width:100%;border-radius:12px">
-      <p>นิรากำลังพักฟื้น อีก ${g.niraRest.remaining} วาระจะกลับมาช่วยงาน</p>
-      <div class="row"><button id="visit-nira" class="gold" ${g.niraRest.visited ? 'disabled' : ''}>${g.niraRest.visited ? 'เยี่ยมแล้ว · ให้นิราพักต่อ' : near ? 'แวะเยี่ยมและส่งกำลังใจ' : 'เดินไปเยี่ยมที่ศาลาน้ำชา'}</button><button data-close>ให้นิราพักก่อน</button></div>`,
+    modal(`<h2>🍵 ${tx('เยี่ยมนิราที่ศาลาน้ำชา')}</h2><img src="img/story-asia-05-v2.webp" alt="${tx('นิราพักฟื้น')}" style="width:100%;border-radius:12px">
+      <p>${esc(txf('นิรากำลังพักฟื้น อีก {n} วาระจะกลับมาช่วยงาน',{n:g.niraRest.remaining}))}</p>
+      <div class="row"><button id="visit-nira" class="gold" ${g.niraRest.visited ? 'disabled' : ''}>${tx(g.niraRest.visited ? 'เยี่ยมแล้ว · ให้นิราพักต่อ' : near ? 'แวะเยี่ยมและส่งกำลังใจ' : 'เดินไปเยี่ยมที่ศาลาน้ำชา')}</button><button data-close>${tx('ให้นิราพักก่อน')}</button></div>`,
       d => d.querySelector('#visit-nira').onclick = () => { if (!near) { d.close(); g.walkTo(site.x, site.y); } else if (g.visitNira()) { d.close(); refresh(); } });
     return;
   }
@@ -4147,27 +4147,27 @@ function openNiraOffice() {
       const rank = hireRank(id);
       return rank && !hired ? `<small class="hire-rank">${esc(t('hire.rank', { n: rank }))}${nextHire === id ? ` · <b>★ ${esc(t('hire.recommend'))}</b>` : ''}</small>` : '';
     };
-    const price = amount => `<span class="personnel-price"><img src="img/ui/icon-coin.webp?v=dr1b1-icons" alt="เบี้ยกรรม"> ${amount}</span>`;
+    const price = amount => `<span class="personnel-price"><img src="img/ui/icon-coin.webp?v=dr1b1-icons" alt="${tx('เบี้ยกรรม')}"> ${amount}</span>`;
     const detail = (icon, label) => `<p>${icon ? `<img src="${esc(revisedImageUrl(icon))}" alt="">` : ''}<span>${esc(label)}</span></p>`;
     const identity = (name, art, badge) => `<div class="personnel-recruit-identity">
-      <div class="personnel-portrait pw-av"><img src="${esc(art)}" alt="">${badge}</div><h3>${esc(name)}</h3></div>`;
+      <div class="personnel-portrait pw-av"><img src="${esc(art)}" alt="">${badge}</div><h3>${esc(txName(name))}</h3></div>`;
     const cardList = candidates.map(def => {
       const c = final ? def : g.crew.find(x => x.k === def.k), key = c && (final ? c.id : c.k), on = c && party.includes(key);
       const why = final ? g.finalTeamWhy(c) : '', stats = c || def;
       const power = CREW_POWER[def.k];
       const badge = powerBadgeHtml(def.k, { zone: g.zone, actor: c });
       const action = c
-        ? `<span class="personnel-pill">จ้างแล้ว</span><button class="personnel-secondary" data-nira-party="${esc(key)}" aria-pressed="${!!on}" ${!on && (party.length >= max || why) ? 'disabled' : ''}>${on ? 'ออกจากทีมต่อสู้' : 'เข้าทีมต่อสู้'}</button>${why && !on ? `<small>${esc(why)}</small>` : ''}`
-        : `${price(def.hire)}<button data-hire="${esc(def.k)}" class="personnel-pill gold" ${g.coin < def.hire ? 'disabled' : ''}>จ้าง</button>`;
+        ? `<span class="personnel-pill">${tx('จ้างแล้ว')}</span><button class="personnel-secondary" data-nira-party="${esc(key)}" aria-pressed="${!!on}" ${!on && (party.length >= max || why) ? 'disabled' : ''}>${tx(on ? 'ออกจากทีมต่อสู้' : 'เข้าทีมต่อสู้')}</button>${why && !on ? `<small>${esc(tx(why))}</small>` : ''}`
+        : `${price(def.hire)}<button data-hire="${esc(def.k)}" class="personnel-pill gold" ${g.coin < def.hire ? 'disabled' : ''}>${tx('จ้าง')}</button>`;
       return { rank: final ? 0 : hireRank(def.k), html: `<article class="personnel-recruit-card">
         ${identity(c?.name || crewName(def, g.zone), crewArt(stats, '-profile'), badge)}
         <div class="personnel-recruit-details">${final
-          ? `<small>${esc(ZONES.find(z => z.k === c.homeZone)?.name || c.homeZone)} · กำลังใจ ${Math.round(c.morale)}</small>`
+          ? `<small>${esc(tx(ZONES.find(z => z.k === c.homeZone)?.name || c.homeZone))} · ${tx('กำลังใจ')} ${Math.round(c.morale)}</small>`
           : hireTag(def.k, !!c)}
-          <p>แรง ${stats.raeng} / ระเบียบ ${stats.rabiab}</p>
-          ${detail(power?.jobIcon, def.duty)}
+          <p>${esc(txf('แรง {power} / ระเบียบ {order}', {power:stats.raeng,order:stats.rabiab}))}</p>
+          ${detail(power?.jobIcon, tx(def.duty))}
           ${detail(power?.icon, crewAbility(c || def.k))}
-          ${c ? `<small>คูลดาวน์ ${BATTLE.crewCd} วินาที</small>` : ''}
+          ${c ? `<small>${esc(t('power.cooldownLine',{n:BATTLE.crewCd}))}</small>` : ''}
         </div><div class="personnel-recruit-action">${action}</div>
       </article>` };
     });
@@ -4175,28 +4175,28 @@ function openNiraOffice() {
       const power = CREW_POWER.guard;
       const cooldown = GUARD.helpCdMs % 60000 === 0 ? `${GUARD.helpCdMs / 60000} นาที` : `${GUARD.helpCdMs / 1000} วินาที`;
       const action = g.guard
-        ? `<span class="personnel-pill">${g.guardActive() ? 'พร้อมช่วยรบ' : 'พักฟื้น — ไม่ร่วมต่อสู้'}</span><small>นับรวมยามาและผู้เฝ้าประตู ${g.partyCap()} คน</small>`
-        : `${price(GUARD.hire)}<button data-hire-guard class="personnel-pill gold" ${g.coin < GUARD.hire ? 'disabled' : ''} title="จ้างแล้วช่วยรบอัตโนมัติ">จ้าง</button>`;
+        ? `<span class="personnel-pill">${tx(g.guardActive() ? 'พร้อมช่วยรบ' : 'พักฟื้น — ไม่ร่วมต่อสู้')}</span><small>${esc(txf('นับรวมยามาและผู้เฝ้าประตู {n} คน',{n:g.partyCap()}))}</small>`
+        : `${price(GUARD.hire)}<button data-hire-guard class="personnel-pill gold" ${g.coin < GUARD.hire ? 'disabled' : ''} title="${tx('จ้างแล้วช่วยรบอัตโนมัติ')}">${tx('จ้าง')}</button>`;
       cardList.push({ rank: hireRank('guard'), html: `<article class="personnel-recruit-card">
         ${identity(guardName(g.zone, getLang()), crewArt(g.guard || { k: 'guard', homeZone: g.zone }, '-profile'), powerBadgeHtml('guard', { zone: g.zone, actor: g.guard }))}
         <div class="personnel-recruit-details">
           ${hireTag('guard', !!g.guard)}
-          ${detail(power?.jobIcon, guardTitle(g.zone) || 'ยามประจำโซน')}
+          ${detail(power?.jobIcon, guardTitle(g.zone,getLang()) || tx('ยามประจำโซน'))}
           ${detail(power?.icon, crewAbility('guard'))}
-          <small>คูลดาวน์ ${cooldown}</small>
+          <small>${getLang()==='en' ? esc(t('power.cooldownLine',{n:GUARD.helpCdMs/1000})) : 'คูลดาวน์ '+cooldown}</small>
         </div><div class="personnel-recruit-action">${action}</div>
       </article>` });
     }
     const cards = cardList.sort((a, b) => a.rank - b.rank).map(x => x.html).join('');
     const reaperCount = CREW.filter(def => g.crew.some(c => c.k === def.k)).length;
     const combat = `<div class="personnel-intro personnel-intro-action">
-      <p>สมุดบันทึกของนิรา สำหรับจ้างงานยมทูตให้มาช่วยงาน${final ? ` · ทีมต่อสู้ ${party.length}/${max}` : ''}</p>
+      <p>${tx('สมุดบันทึกของนิรา สำหรับจ้างงานยมทูตให้มาช่วยงาน')}${final ? ` · ${tx('ทีมต่อสู้')} ${party.length}/${max}` : ''}</p>
       ${g.orochiArchiveAvailable() ? `<button class="gold" data-orochi>${esc(zoneEventText(OROCHI_TEXT.name))}</button>` : ''}
       ${questOwnerButtonHtml(g,'nira')}</div>
       <div class="personnel-grid">${cards}</div>
-      <footer class="personnel-footer"><button class="personnel-confirm gold" data-close>เสร็จแล้ว</button></footer>`;
-    dlg.innerHTML = personnelDialogHtml(active, `จ้างยมทูต ${reaperCount}/${CREW.length}`,
-      `จ้างคนงาน ${g.workers().length}/${WORKER_RULES.capacity}`, combat, hireWorkerCardsHtml(g), 'โต๊ะนิรา');
+      <footer class="personnel-footer"><button class="personnel-confirm gold" data-close>${tx('เสร็จแล้ว')}</button></footer>`;
+    dlg.innerHTML = personnelDialogHtml(active, `${tx('จ้างยมทูต')} ${reaperCount}/${CREW.length}`,
+      `${tx('จ้างคนงาน')} ${g.workers().length}/${WORKER_RULES.capacity}`, combat, hireWorkerCardsHtml(g), tx('โต๊ะนิรา'));
     dlg.scrollTop = scroll;
     bindPersonnelTabs(dlg, tab => { active = tab; });
     dlg.querySelector('[data-orochi]')?.addEventListener('click', openOrochiArchive);
