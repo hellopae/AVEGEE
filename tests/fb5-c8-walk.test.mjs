@@ -157,7 +157,7 @@ test('EV11b city mobs and controlled patrols select directional strips, Nira tur
   assert.equal(approach(1).moving,false);
 });
 
-test('EV11b real courtyard loop draws the pacing army and the controlled crew with walk frames',async t=>{
+test('EV11b real courtyard loop draws the waiting army and the controlled crew in one place (FB13-EV1a: no pacing)',async t=>{
   const {makeFrontierWalk,clearFrontierSession}=await import('../src/frontier.js');
   const {ctx,images}=recorder(t);
   const context=new Proxy(ctx,{get:(obj,key)=>obj[key]??(()=>{})});
@@ -174,7 +174,7 @@ test('EV11b real courtyard loop draws the pacing army and the controlled crew wi
     globalThis[key]=value;
   }
   bindZone(()=>'th');
-  for(const [invasionKey,strip] of [['frontierBreach',/mob-.*-walk\.webp/],['signalTh',/crew-.*-walk-v2\.webp/]]){
+  for(const invasionKey of ['frontierBreach','signalTh']){
     clearFrontierSession();
     const view=makeFrontierWalk(canvas(),{zone:'th',guard:null},{kinds:[],wave:1,alive:()=>true,invasionKey});
     try{
@@ -182,7 +182,11 @@ test('EV11b real courtyard loop draws the pacing army and the controlled crew wi
       images.length=0;
       const start=performance.now();
       for(let i=0;i<5;i++)step(start+140*i);
-      assert.ok(new Set(images.filter(([src])=>strip.test(src)).map(([,sx])=>sx)).size>1,invasionKey);
+      const army=images.filter(([src])=>/mob-|crew-(?!nira|guard)/.test(src));
+      assert.ok(army.length,invasionKey);
+      // the same pictures at the same places in every frame: five frames add no new spot (the idle breath may change the height by a few pixels)
+      const places=new Set(army.map(a=>`${a[0]}@${Math.round(a.length>6?a[5]:a[1])}`));
+      assert.ok(places.size<=army.length/5+1,`${invasionKey} ${places.size} spots from ${army.length} draws`);
     }finally{view.destroy();}
   }
 });

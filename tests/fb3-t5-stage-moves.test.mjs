@@ -78,8 +78,8 @@ test('EV20: beginBrotherArrival walks him to the dais (not the pier), keeps him 
 test('EV17: the border-boss event shows an army - six more figures, three each side of the middle lane, every one walking a beat - and none of it touches the fight', () => {
   for (const [zone, key] of [['th', 'frontierBreach'], ['asia', 'asiaRageBreach'], ['west', 'westVampireBreach'], ['cyberhell', 'cyberBreach']]) {
     const base = breachApproachActors(zone, key); assert.equal(base.length, 3, 'the old three are unchanged');
-    assert.ok(base.slice(1).every(a => a.sway && a.sway.ax > 0), `${zone}: the two old adds pace too`);
-    assert.equal(base[0].sway, undefined, 'the boss stays put');
+    // FB13-EV1a (owner 27 Dec, e5): nobody paces any more - the army stands in two ranks
+    assert.ok(base.every(a => !a.sway), `${zone}: nobody paces`);
     const crowd = breachCrowdActors(zone, key, (x, y) => frontierWalkable(zone, x, y));
     assert.equal(crowd.length, 6, `${zone}: six figures find walkable floor (${crowd.length})`);
     assert.ok(crowd.filter(a => a.x < .5).length === 3 && crowd.filter(a => a.x > .5).length === 3, `${zone}: three each side`);

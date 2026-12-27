@@ -1,6 +1,9 @@
 import { t } from './i18n.js';
 import { ZONE_EVENTS, MOB, CHALLENGE_STAND, BOSS_NAMES } from './data.js';
 // Display actors only: the existing event remains responsible for combat stats/rewards.
+const ADD_STANDS = [{ x:.33, y:.53 }, { x:.655, y:.53 }];   // FB13-EV1a: their places in the two ranks (see BREACH_CROWD_POINTS)
+// the Cyber court's open floor starts lower (its barriers cover the top of the ranks): the same two ranks, a little tighter from y .41
+const rankY = (zone, y) => zone === 'cyberhell' ? Math.round((.41 + (y - .36) * .86) * 1000) / 1000 : y;
 export function breachApproachActors(zone, key) {
   if (!['frontierBreach','asiaRageBreach','westVampireBreach','cyberBreach','cyberSignal','signalTh','signalAsia','signalWest'].includes(key)) return [];
   const ev = ZONE_EVENTS[zone]?.find(ev => ev.k === key);
@@ -11,19 +14,18 @@ export function breachApproachActors(zone, key) {
   const addArt = mob.sp || MOB.kinds[mob.kind].img;
   return [
     { id:'breach:boss', ...CHALLENGE_STAND[zone], art:boss.sp.replace(/-(asia|west|cyberhell)$/, ''), name:BOSS_NAMES[zone].frontier, boss:true, hypno:!!ev.signal, arrived:true },
-    { id:'breach:add:1', x:.72, y:.53, art:addArt, name:t('event.frontierBreach.marker'), arrived:true, hypno:!!ev.signal, sway:{ ax:.022, ay:.004, period:6200, phase:0 } },
-    { id:'breach:add:2', x:.63, y:.70, art:ev.waves[0][1]?.sp || addArt, name:t('event.frontierBreach.marker'), arrived:true, hypno:!!ev.signal, sway:{ ax:.026, ay:.004, period:7400, phase:2.1 } },
+    { id:'breach:add:1', x:ADD_STANDS[0].x, y:rankY(zone, ADD_STANDS[0].y), art:addArt, name:t('event.frontierBreach.marker'), arrived:true, hypno:!!ev.signal },
+    { id:'breach:add:2', x:ADD_STANDS[1].x, y:rankY(zone, ADD_STANDS[1].y), art:ev.waves[0][1]?.sp || addArt, name:t('event.frontierBreach.marker'), arrived:true, hypno:!!ev.signal },
   ];
 }
 
-/** FB3-T5 (owner EV17): the border-boss event looked like three figures standing still. This is the rest of the army - DISPLAY ONLY, never a fight target and not counted
- *  in the "enemies n/3" line (the fight is still the boss's waves; combat, rewards and balance are untouched). Up to three figures on each side of the middle lane, every one
- *  walking a short beat to and fro. Points are [x, y, beat, period ms, phase] in picture units (0-1) like CHALLENGE_STAND. Each side lists its first choices and spares; the first
- *  three that fall on floor the zone's picture lets Yama walk on (and keep their distance from each other and from the old figures) are used.
- *  The middle lane (x .40-.60) stays open for Yama, the gate and the exit. */
+/** FB13-EV1a (owner 27 Dec, e5): the army waits in two ranks, one down each side of the court, standing still (they breathe on the spot) and facing Yama.
+ *  The rest of the army (FB3-T5) is DISPLAY ONLY - never a fight target, not counted in the "enemies n/3" line. Points are [x, y] in picture units (0-1) like
+ *  CHALLENGE_STAND: each side lists its three places in the rank (the fourth is one of the two old adds) and then spares for a court whose picture has a prop
+ *  on one of them; the first three the zone's floor allows are used. The middle of the court stays open for Yama, the gate and the exit. */
 export const BREACH_CROWD_POINTS = {
-  left:[[.21,.43,.026,6800,.4], [.29,.56,.022,5900,1.7], [.17,.62,.020,7600,3.0], [.23,.52,.020,6300,4.4], [.30,.41,.022,7000,2.6], [.26,.66,.020,6600,5.0]],
-  right:[[.80,.43,.026,6400,2.2], [.74,.37,.020,7200,4.1], [.83,.62,.022,5600,5.3], [.80,.52,.024,6100,0.9], [.84,.56,.020,6900,3.6], [.78,.60,.020,7300,1.3], [.86,.50,.020,6000,5.8], [.70,.46,.020,6500,0.2], [.82,.47,.020,7100,4.8]],
+  left:[[.32,.36], [.325,.445], [.335,.615], [.31,.40], [.31,.49], [.31,.57], [.29,.53], [.345,.31]],
+  right:[[.67,.36], [.665,.445], [.645,.615], [.68,.40], [.68,.49], [.68,.57], [.70,.53], [.64,.31]],
 };
 const CROWD_APART = [.06, .05];   // [x, y] distance kept between two figures
 export function breachCrowdActors(zone, key, walkable = () => true) {
@@ -35,11 +37,12 @@ export function breachCrowdActors(zone, key, walkable = () => true) {
   const placed = old.map(a => [a.x, a.y]), out = [];
   for (const side of ['left', 'right']) {
     let n = 0;
-    for (const [x, y, ax, period, phase] of BREACH_CROWD_POINTS[side]) {
+    for (const [x, rank] of BREACH_CROWD_POINTS[side]) {
       if (n >= 3) break;
+      const y = rankY(zone, rank);
       if (!walkable(x, y) || placed.some(([px, py]) => Math.abs(px - x) < CROWD_APART[0] && Math.abs(py - y) < CROWD_APART[1])) continue;
       placed.push([x, y]); n++;
-      out.push({ id:`breach:crowd:${out.length}`, x, y, art:arts[out.length % arts.length], name:t('event.frontierBreach.marker'), arrived:true, crowd:true, hypno:!!ev?.signal, sway:{ ax, ay:.004, period, phase } });
+      out.push({ id:`breach:crowd:${out.length}`, x, y, art:arts[out.length % arts.length], name:t('event.frontierBreach.marker'), arrived:true, crowd:true, hypno:!!ev?.signal });
     }
   }
   return out;

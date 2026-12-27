@@ -201,18 +201,11 @@ test('ZG4 both road arrivals, spawn range, NPCs and both invasion formations',as
     const spawn=[.47+.0006*i,.955];
     safe(spawn);route(start,spawn);
   }
-  const legacy=await navigation('');
   for(const key of ['cyberBreach','cyberSignal']){
-    const original=breachCrowdActors(zone,key,(x,y)=>legacy.frontierWalkable(zone,x,y));
-    const crowd=breachCrowdActors(zone,key,walk);
-    placeSentries(crowd,baked);
-    for(const [i,en] of crowd.entries()){
-      const old=original[i];
-      assert.equal(en.art,old.art);
-      assert.ok(Math.hypot(en.x-old.x,en.y-old.y)<1e-12,en.id);
-      const beat=i===1?11:i===3?22:old.sway.ax*W;
-      assert.ok(Math.abs(en.sway.ax*W-beat)<1e-9,en.id);
-    }
+    // FB13-EV1a: the army stands in two ranks - no pacing beats and no sentry posts; the game also skips a spot hidden behind scenery
+    const crowd=breachCrowdActors(zone,key,(x,y)=>walk(x,y)&&clearStand(x,y,baked));
+    assert.equal(crowd.length,6);
+    assert.ok(crowd.every(en=>!en.sway));
     const army=[...breachApproachActors(zone,key),...crowd];
     assert.equal(army.length,9);
     const stations=[anchors.NIRA,anchors.GUARD,...army.map(en=>[en.x,en.y])];

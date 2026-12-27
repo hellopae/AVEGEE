@@ -38,7 +38,7 @@ import { drawStandee, drawHeroWalk, drawActorWalk, mobStandFace } from './art.js
 import { walkDirection } from './walk-direction.js';
 import { walkStridePx, walkSlices, walkDrawDistance, WALK_GRACE_MS } from './walk-motion.js';
 import { courtyardLight, lightActor } from './route-blockout/courtyard-light.js';
-import { courtyardView, clearStand, placeSentries } from './route-blockout/courtyard-view.js';
+import { courtyardView, clearStand } from './route-blockout/courtyard-view.js';
 import { prepareCourtyard, courtyardFor, frontierWalkable, frontierPath, frontierSegmentClear, frontierSnap, liveBlockers } from './frontier-navigation.js';
 import { FRONTIER_COURTYARD_ART, FRONTIER_COURTYARD_SIZE } from './frontier-courtyard-art.js';
 import { compareSceneryDepth, stripPiece, drawRouteTerrain } from './route-scenery.js';
@@ -248,8 +248,7 @@ export function makeFrontierWalk(cv, g, opts) {
   const sess = frontierSession(invasion.length ? `${g.zone}:${opts.invasionKey}` : g.zone);
   if (invasion.length) sess.enemies = invasion;
   // FB3-T5 (owner EV17): the rest of the army - drawn and in the way like the others, but not a fight target and not in the enemy count
-  const crowd = invasion.length ? breachCrowdActors(g.zone, opts.invasionKey, (x, y) => frontierWalkable(g.zone, x, y)) : [];
-  if(view)placeSentries(crowd,blockout);
+  const crowd = invasion.length ? breachCrowdActors(g.zone, opts.invasionKey, (x, y) => frontierWalkable(g.zone, x, y) && (!view || clearStand(x, y, blockout))) : [];
   // Replay boss is an NPC: keep spawned enemy counts, drops and waves unchanged.
   const guideBoss=!invasion.length&&!HARBOR_ZONES.includes(g.zone)&&bossGuideWaiting(g)?CHALLENGE_STAND[g.zone]:null;   // T5'/2: in Zone 1 he waits at the harbor, not at the frontier gate
   // Zone 1's captain stays at the cave after the invasion, including after the guide farewell.
