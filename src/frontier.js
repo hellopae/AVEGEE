@@ -620,10 +620,11 @@ export function makeFrontierWalk(cv, g, opts) {
     const staged=talkStage('road');   // FB9-T4: display only - the people of the scene who the court does not already draw
     if(staged){
       const unitPx=U*ADULT_H;
-      const already=id=>id==='nira'||(keeper&&id===keeperId)||(challengeBoss&&!releasedBoss&&id===talker)||((guideBoss||releasedBoss)&&id==='yomathat');
+      const invader=invasion.find(e=>e.boss);   // FB13-EV2: the invading lord is already standing on the court - no second drawing of him for his lines
+      const already=id=>id==='nira'||(keeper&&id===keeperId)||(challengeBoss&&!releasedBoss&&id===talker)||(invader&&id===talker)||((guideBoss||releasedBoss)&&id==='yomathat');
       const added=roadPeople(staged,id=>figureFor(id,{zone:g.zone,soulArt:staged.soulArt}),already);
       const away=x=>(x-P.x)*box.w/unitPx,boss=releasedBoss||guideBoss;
-      looks=roadLooks(staged,added,{nira:away(NIRA[0]),...(keeper&&{[keeperId]:away(GUARD[0])}),...(boss&&{yomathat:away(boss.x)}),...(challengeBoss&&!releasedBoss&&{[talker]:away(challengeBoss.x)})});
+      looks=roadLooks(staged,added,{nira:away(NIRA[0]),...(keeper&&{[keeperId]:away(GUARD[0])}),...(boss&&{yomathat:away(boss.x)}),...(challengeBoss&&!releasedBoss&&{[talker]:away(challengeBoss.x)}),...(invader&&{[talker]:away(invader.x)})});
       heroLook=looks.get('yama')==='L'?-1:1;
       for(const p of added)p.face=looks.get(p.id);
       for(const p of added){

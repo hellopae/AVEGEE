@@ -4647,6 +4647,11 @@ function openBossPier() {
 }
 
 // ---------- ด่านชายแดนนรก ----------
+// FB13-EV2: the arrival talk of an invasion is played once, the moment Yama comes out of the gate into the court - not again when he walks up to the boss.
+const BREACH_TALK_KEYS = ['frontierBreach', 'asiaRageBreach', 'westVampireBreach', 'cyberBreach'];
+const breachTalkFlag = key => `breach-talk:${g.zone}:${key}`;
+const breachTalkSeen = key => !!(g.storySeen[breachTalkFlag(key)] || key === 'asiaRageBreach' && g.storySeen['z2-breach-intro'] || key === 'westVampireBreach' && g.storySeen['z3-vh-frontier']);
+const breachTalkDue = key => BREACH_TALK_KEYS.includes(key) && g.zoneEventStatus(key) === 'pending' && !breachTalkSeen(key) && !!frontierIntroduction(g.zone, getLang());
 function openFrontier(fromWalk = false, breachArg = null, introSeen = false, approachReached = false) {
   // ชุด 29C ข้อ 9 — มี event ปีศาจบุกรออยู่ (รับทราบแล้ว) → หน้าต่างนี้คือหน้าเตรียมทีมของ event นั้น · ไม่มี = หน้าเตรียมทีมชายแดนปกติ
   const breachKey = fromWalk ? null : (typeof breachArg === 'string' ? breachArg : g.breachMarch()?.key || null);
@@ -4654,14 +4659,18 @@ function openFrontier(fromWalk = false, breachArg = null, introSeen = false, app
   const breach = !!bev, thBreach = breachKey === 'frontierBreach';
   // FB3-L2 / FB3-L3: the lord's fight of a seized zone (Zones 1-3 walking back) has a FIXED team - Yama + Nira + the Guard Nira has just freed; the controlled reapers cannot join
   const forcedTeam = !!(bev?.signal && RETURN_GUARD_EVENTS[g.zone]);
+  // FB13-EV2: a team page of an invasion closes back onto the court, so he can walk to the boss and open it again
+  const backToWalk = fromWalk || breach && approachReached;
   if (['frontierBreach','asiaRageBreach','westVampireBreach','cyberBreach',...Object.values(SIGNAL_KEYS)].includes(breachKey) && !approachReached) { openFrontierWalk(breachKey); return; }
   // An invasion requires walking to the boss in the frontier scene. He speaks on arrival,
   // before team preparation; acknowledging this scene never starts a fight.
-  const intro = breach && !bev?.signal && !introSeen && frontierIntroduction(g.zone, getLang());
+  const intro = breach && !bev?.signal && !introSeen && !breachTalkSeen(breachKey) && frontierIntroduction(g.zone, getLang());
   if (intro) {
     const zone = g.zone;
+    pauseForDlg();
     if (typeof showBattlePlace === 'function') void showBattlePlace({ gate:true });   // FB8-T2: these scenes are talked on the border, where he stands
     const toPrep = () => {
+      g.storySeen[breachTalkFlag(breachKey)] = true; g.save();
       if (g.zone === zone && g.zoneEventStatus(breachKey) === 'pending') openFrontier(false, breachKey, true, true);
       else dlg.close();
     };
@@ -4713,7 +4722,7 @@ function openFrontier(fromWalk = false, breachArg = null, introSeen = false, app
     const frontierBg = themeBackground(g.zone, 'frontier');
     dlg.innerHTML = `<div class="frontier-screen" style="background-image:url('${frontierBg}')">
       <div class="frontier-shade"></div>
-      <button class="x" ${fromWalk ? 'data-frontier-back title="กลับชายแดน"' : 'data-close title="กลับแผนที่"'}>✕</button>
+      <button class="x" ${backToWalk ? 'data-frontier-back title="กลับชายแดน"' : 'data-close title="กลับแผนที่"'}>✕</button>
       <header><small>${breach ? `ระลอก 1/${waveN}` : 'กิจกรรมต่อสู้ประจำโซน'}</small><h2>🏯 ${breach ? esc(breachTitle) : esc(FRONTIER.name)}</h2>
         <p>${breach ? esc(breachText) : `ผีและปีศาจกำลังรวมตัวหลังประตู จัดทีมยมทูตไม่เกิน ${g.partyMax()} คน แล้วต้านพวกมันเป็นระลอก`}</p></header>
       <div class="frontier-party">
@@ -4736,7 +4745,7 @@ function openFrontier(fromWalk = false, breachArg = null, introSeen = false, app
               <i>${on ? '✓ เข้าทีม' : 'เลือก'}</i></button>`;
           }).join('') : '<div class="hint">ยังไม่มียมทูตสายต่อสู้ — จ้างได้ที่นิรา</div>'}</div>
         </div>`}
-        <div class="frontier-actions"><button ${fromWalk ? 'data-frontier-back' : 'data-close'}>${fromWalk ? 'กลับชายแดน' : 'กลับแผนที่'}</button>
+        <div class="frontier-actions"><button ${backToWalk ? 'data-frontier-back' : 'data-close'}>${backToWalk ? 'กลับชายแดน' : 'กลับแผนที่'}</button>
           <button class="gold" data-frontier-start ${chosen.length || fromWalk || forcedTeam || (breach && !thBreach) ? '' : 'disabled'}>${breach ? esc(t('event.frontierBreach.start')) : fromWalk ? 'กลับไปป้องกันชายแดน' : '⚔️ เริ่มป้องกันชายแดน'}</button></div>
       </section>
     </div>`;
@@ -4765,7 +4774,7 @@ function openFrontier(fromWalk = false, breachArg = null, introSeen = false, app
   };
   paint();
   openDlg('frontier');
-  if (fromWalk) onDlgClose(() => openFrontierWalk()); // Esc / system close
+  if (backToWalk) onDlgClose(() => openFrontierWalk()); // Esc / system close
 }
 
 /** แผนที่ชายแดน — เดินสำรวจ + เลือกศัตรูเข้าสู้เอง (ข้อ A ชุด 14)
@@ -4775,6 +4784,7 @@ function openFrontier(fromWalk = false, breachArg = null, introSeen = false, app
 function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending()?.key) {
   if (g.returnGuardAtGate()) { openReturnGuard(); return; }
   walkOpens++;
+  if (typeof breachTalkDue === 'function' && breachTalkDue(invasionKey)) { openFrontier(false, invasionKey, false, true); return; }
   pauseForDlg();
   if (typeof hideBattlePlace === 'function') { hideBattlePlace(); offRoad(); }   // FB6 BA7: the walk itself is back
   let myGen = -1;
@@ -9812,8 +9822,9 @@ async function showBattlePlace({ gate = false } = {}) {
   if (load) await load(() => {});
   if (battlePlace !== mine) return;
   const unused = () => document.createElement('button');
+  // FB13-EV2: while an invasion waits, the held court is the invasion's own - its army stands there and Yama keeps the spot he is on
   mine.walk = makeFrontierWalk(el.querySelector('canvas'), g, { bg, kinds:g.zoneDef().mobs || [], wave:(g.frontierOf().clears || 0) + 1, alive:() => battlePlace === mine,
-    fab:unused(), nira:unused(), challenge:unused(), guide:unused(), isPaused:() => true, still:true, exits:{} });
+    invasionKey:g.breachMarch?.()?.key || g.breachPending?.()?.key, fab:unused(), nira:unused(), challenge:unused(), guide:unused(), isPaused:() => true, still:true, exits:{} });
   await mine.walk.start();
 }
 function afterReward(fn) { if (g.pendingReward || rewardOpen) rewardAfter = fn; else fn(); }
