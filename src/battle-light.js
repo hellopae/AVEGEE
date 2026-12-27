@@ -327,6 +327,9 @@ export function mountBattleLight(stage, battle, rectOf, spriteRect, search = glo
     if (dialog && !dialog.open) return stop();
     if (!world.isConnected) return dispose();
     frame = requestAnimationFrame(tick);
+    paint(now);
+  }
+  function paint(now){
     const width = world.clientWidth, height = world.clientHeight;
     if (!width || !height) return;
     const origin = rectOf(world);
@@ -355,7 +358,15 @@ export function mountBattleLight(stage, battle, rectOf, spriteRect, search = glo
     fights.delete(battle);
     dispose();
   }
-  stage._battleLight = { hit, stop };
-  frame = requestAnimationFrame(tick);
+  // Once the atlas loop is live, paint the rim from the same cel in
+  // that animation frame. An independent RAF can lag by one pose.
+  stage._battleLight = { hit, stop, syncPose(){
+    if(frame!=null){cancelAnimationFrame(frame);frame=null;}
+    if(dialog&&!dialog.open)return stop();
+    if(world.isConnected)paint(performance.now());
+  }};
+  if(state.mounted)tick(performance.now());
+  else frame=requestAnimationFrame(tick);
+  state.mounted=true;
   return stage._battleLight;
 }

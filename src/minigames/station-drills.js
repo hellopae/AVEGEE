@@ -84,12 +84,14 @@ function exercisePanel(host,engine,ctx){
     e.preventDefault();if(!e.repeat)ctx.input('tap');
   });
   const g=canvas.getContext('2d');
-  const thai = !ctx.art?.hero || /(?:^|\/)hero-yama\.(?:png|webp)(?:[?#]|$)/.test(ctx.art.hero);
+  const thai = ctx.art?.zone ? ctx.art.zone==='th' : !ctx.art?.hero || /(?:^|\/)hero-yama\.(?:png|webp)(?:[?#]|$)/.test(ctx.art.hero);
   g.scale(2,2);
   const yama = new Image();
   if (thai) yama.src = 'img/minigames/lokan-yama-jump.webp';
   const cast = new Image();
   if (thai) cast.src = 'img/minigames/lokan-rope-cast.webp';
+  const leap=new Image();
+  if(!thai)leap.src='img/minigames/jump-'+ctx.art.zone+'.webp';
   const sprites = {};
   for (const key of thai ? [] : ['hero','left','right']) {
     const image = new Image();if (ctx.art[key]) image.src = ctx.art[key];sprites[key] = image;
@@ -106,7 +108,7 @@ function exercisePanel(host,engine,ctx){
       g.drawImage(cast,column*256,frame*220,256,220,x-width/2,foot-height,width,height);
       return;
     }
-    const image = sprites[key];
+    const image = key==='hero' && frame>0 && leap.naturalWidth ? leap : sprites[key];
     if (!image?.naturalWidth) return;
     const width = height * image.naturalWidth / image.naturalHeight;
     g.drawImage(image,x-width/2,foot-height,width,height);
@@ -144,7 +146,19 @@ function exercisePanel(host,engine,ctx){
     const scale = holderHeight / 220;
     const [left, right] = ROPE_JOINTS.map((poses, i) => {
       const [x,y] = poses[turn];
-      return thai ? [holderSpots[i]+(x-128)*scale, foot-holderHeight+y*scale] : [holderSpots[i]+(i ? -.28 : .28)*holderHeight, foot-.61*holderHeight];
+      const grip=[holderSpots[i]+(x-128)*scale, foot-holderHeight+y*scale];
+      if(!thai){
+        const side=i?-1:1,h=holderHeight;
+        grip[0]=holderSpots[i]+side*h*(.31+.075*Math.sin(angle));
+        grip[1]=foot-h*(.50-.18*swing);
+        g.save();g.lineCap='round';
+        for(const [width,color] of [[.105,'#321b30'],[.077,i?'#ae6eb5':'#477698']]){
+          g.beginPath();g.moveTo(holderSpots[i]+side*h*.125,foot-h*.46);
+          g.lineTo(...grip);g.lineWidth=h*width;g.strokeStyle=color;g.stroke();
+        }
+        g.beginPath();g.arc(...grip,.043*h,0,Math.PI*2);g.fillStyle='#ffd8a0';g.fill();g.restore();
+      }
+      return grip;
     });
     const caught = stumbling && recoil<.19;
     const rope = () => drawJumpRope(g,left,right,caught ? foot-5 : foot-1-(1-swing)*holderHeight*.78);

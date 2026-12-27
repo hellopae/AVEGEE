@@ -124,14 +124,18 @@ export function asiaCanteenMotion(plan){
         // Allow the same approach time as the Thai servers. Only the map
         // decides when to debit a meal, or when the recipient gets it.
         const radius=fetching||actor.eatOrder?ENTRY_DISTANCE:110;
-        if(!(distance<radius||fetching&&current))continue;
+        if(!(distance<radius||fetching&&current||actor.job?.kind==='cook'&&actor.arrived))continue;
         const entry=servicePoint(distance,lane);
         if(actor.eatOrder||actor.mealSeq?.from===null||actor.mealMotion?.role==='eat'){
           const seat=diners[eaters++%diners.length];
           move(actor,seat,lane,-1,actor.eatOrder?entry:seat);
         }else if(actor.job?.kind==='cook'){
           const station=ASIA_CANTEEN_ROOM.cooks[cooks++%ASIA_CANTEEN_ROOM.cooks.length];
-          move(actor,station,lane,station[2],actor.arrived?station:entry);
+          // Kitchen side of the counter lies outside the walk mask.
+          if(actor.arrived){
+            active.delete(actor);
+            frame.push({actor,point:station,face:station[2],moving:false,distance:0,meal:false});
+          }else move(actor,station,lane,station[2],entry);
         }else if(actor.job?.kind==='food'){
           servers++;
           move(actor,fetching?pickups[lane]:outside[lane],lane,fetching?-1:1,entry);

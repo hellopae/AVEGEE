@@ -1,0 +1,142 @@
+[
+  {
+    "id": "ccf85fa26e1f1fbb227a",
+    "th": "เบี้ยไม่พอซื้อวัตถุดิบ",
+    "en": "Not enough coins for ingredients"
+  },
+  {
+    "id": "3108bcdfb488ef74cd76",
+    "th": "เลือกสถานที่ ผู้คุม และความแรงให้ครบ",
+    "en": "Choose a station, a keeper and an intensity level."
+  },
+  {
+    "id": "b4a0a7f5bc96d42efb04",
+    "th": "ไม่รู้จักชุดนี้",
+    "en": "Unknown outfit"
+  },
+  {
+    "id": "5c3562109e4b5d426f9b",
+    "th": "🔮 ยังไม่มีสถานีที่ตรงกรรมของดวงนี้",
+    "en": "🔮 No station matches this spirit’s karma yet."
+  },
+  {
+    "id": "4f1d35df9b177a04dbb7",
+    "th": "❄️ เขาสงบลง แต่ไม่มีคำให้การใหม่เหลือแล้ว",
+    "en": "❄️ The spirit has calmed down but has nothing more to say."
+  },
+  {
+    "id": "2b4143b9008e7d85f198",
+    "th": "🌀 ในใจเขาไม่มีอะไรมากไปกว่าที่พูดออกมาแล้ว",
+    "en": "🌀 Their thoughts reveal nothing beyond what they’ve already said."
+  },
+  {
+    "id": "3643115a809abb56910e",
+    "th": "นิราบันทึกคำยืนยันไว้แล้ว",
+    "en": "Nira has recorded the confirmation."
+  },
+  {
+    "id": "1dff600ab0e332f8edd3",
+    "th": "เขายังยืนยันคำให้การเดิม",
+    "en": "The spirit stands by the original testimony."
+  },
+  {
+    "id": "378b0400c954a8e41ef3",
+    "th": "เขาเล่าต่อจนจบ",
+    "en": "The spirit finishes the account"
+  },
+  {
+    "id": "dca584884c4345646c06",
+    "th": "นิราตรวจพบเพิ่มเติม",
+    "en": "Nira uncovers more evidence"
+  },
+  {
+    "id": "838fb71b58e870af0d54",
+    "th": "⚖️ เขาเล่าซ้ำอีกรอบ ไม่มีอะไรเพิ่มจากที่พูดไปแล้ว",
+    "en": "⚖️ The spirit repeats the same account without adding anything."
+  },
+  {
+    "id": "efd38dffee41ed78a47e",
+    "th": "เกินกรรมไปสองวาระ",
+    "en": "Two terms beyond the deserved sentence"
+  },
+  {
+    "id": "7600bd0ebc71dbfb3b35",
+    "th": "พลังผู้ตรวจการ",
+    "en": "Inspector’s power"
+  },
+  {
+    "id": "a42d88b9f834bba8b75b",
+    "th": "คำพิพากษาของหัวหน้าสาขา",
+    "en": "Branch Chief’s Judgment"
+  },
+  {
+    "id": "47f21011ca5d679a4324",
+    "th": "ปล่อยไฟ",
+    "en": "Launch fire"
+  },
+  {
+    "id": "afad6591f8c80c87c6a2",
+    "th": "เข้าช่วยโจมตี",
+    "en": "Join the attack"
+  },
+  {
+    "id": "475eee9c3524994efd8d",
+    "th": "ดาบเพลิง",
+    "en": "Flame Blade"
+  },
+  {
+    "id": "5df8232a3ea2f2ed8d11",
+    "th": "ศัตรูถูกผนึกน้ำแข็ง ขยับไม่ได้ทั้งตา",
+    "en": "The enemy is frozen and cannot act this turn."
+  },
+  {
+    "id": "cf39b787b7d86d4869ec",
+    "th": "พลังของบอส",
+    "en": "Boss power"
+  },
+  {
+    "id": "843c0b0072840e6cebd7",
+    "th": "คำพิพากษาที่ถูกควบคุม",
+    "en": "Judgment under mind control"
+  },
+  {
+    "id": "53589811abde6ab5076f",
+    "th": "คำพิพากษาเทวดา",
+    "en": "Divine Judgment"
+  },
+  {
+    "id": "e95e911bd1c17971d71c",
+    "th": "พลังฝ่าชายแดน",
+    "en": "Border Breakthrough"
+  },
+  {
+    "id": "42e6227e888d20db129c",
+    "th": "หัวหน้าทั้งสี่เป็นอิสระแล้ว",
+    "en": "All four chiefs are free."
+  },
+  {
+    "id": "28e525aa9f5ed824d092",
+    "th": "เริ่มศึก",
+    "en": "Start battle"
+  },
+  {
+    "id": "910b3f0201e88718c249",
+    "th": "นอนพักในค่าย",
+    "en": "Rest at camp"
+  },
+  {
+    "id": "9ff111d0d7f1eeaf5e1a",
+    "th": "ซื้อขาย",
+    "en": "Trade"
+  },
+  {
+    "id": "18d05b7d5e3f1c00a874",
+    "th": "เข้าไป",
+    "en": "Enter"
+  },
+  {
+    "id": "4dbad0c7bcfaa68fdf35",
+    "th": "ปิดสัญญาณ",
+    "en": "Shut down the signal"
+  }
+]

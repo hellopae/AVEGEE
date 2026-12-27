@@ -1,7 +1,7 @@
 // Shared illustrated command wheel. Source artwork keeps its original 900 × 1100 canvas.
 import { effectiveAllyStats } from './progression.js';
 import { t, getLang } from './i18n.js';   // ข้อ C1/E.3/F.2 ชุด 15 — ป้ายวงคำสั่งแปล TH/ENG ได้ทันที
-import { txName } from './story-en.js';
+import { tx, txName } from './story-en.js';
 const esc = text => String(text ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const slices = [[-125,-73],[-73,-21],[-21,57],[57,120]];
 function sector(from, to) {
@@ -89,8 +89,8 @@ export function commandWheel({battle=false, ready=true, busy=false, groups=[], s
       aria-label="${esc(labels[i])}"><img src="img/ui/Button${first+i}.webp?v=dr1b1-icons" alt=""></button>`).join('')}
     ${groups.map((g,i)=>`<span class="command-label label-${i}" aria-hidden="true">${esc(labels[i])}</span>`).join('')}
     ${battle?`<div class="command-center"><img src="img/ui/Button6.webp?v=dr1b1-icons" alt=""></div>`:
-      `<button class="command-center ${ready?'ready':''}" id="t-go" ${ready?'':'disabled'} title="${ready?esc(t('trial.warrant')):'เลือกสถานที่ ผู้คุม และความแรงให้ครบ'}" aria-label="${esc(t('trial.warrant'))}"><img src="img/ui/Button1.webp?v=dr1b1-icons" alt=""></button>`}
-    <span class="command-center-label" aria-hidden="true">${battle?'ยมบาทน้อย':esc(t('trial.warrant'))}</span>
+      `<button class="command-center ${ready?'ready':''}" id="t-go" ${ready?'':'disabled'} title="${ready?esc(t('trial.warrant')):esc(tx('เลือกสถานที่ ผู้คุม และความแรงให้ครบ'))}" aria-label="${esc(t('trial.warrant'))}"><img src="img/ui/Button1.webp?v=dr1b1-icons" alt=""></button>`}
+    <span class="command-center-label" aria-hidden="true">${battle?esc(txName('ยมบาทน้อย')):esc(t('trial.warrant'))}</span>
     ${groups.map((g,i)=>g.choices?`<div class="command-options options-${i}" data-options="${i}" inert aria-label="${labels[i]}">${g.choices}</div>`:'').join('')}
     ${selected}
     ${missing ? `<small class="command-missing" role="status">${esc(missing)}</small>` : ''}

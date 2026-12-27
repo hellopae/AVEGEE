@@ -156,7 +156,8 @@ export function mountMirrorCharge(roomEl, { anchor, canPlace, canCharge, canAdju
   panel.querySelectorAll('[data-turn]').forEach(b=>b.onclick=()=>turn(angle+Number(b.dataset.turn)));
   const close=()=>{drag=null;panel.hidden=true;onState();};
   panel.querySelector('[data-mirror-close]').onclick=close;   // I1-A: เดิมใช้ data-close ซึ่งตัวจับกลางใน ui.js ปิดทั้งห้องไปด้วย — ปิดแผงต้องปิดแค่แผง
-  panel.querySelector('[data-remove]').onclick=()=>{item=null;placed=false;charged=false;held=0;treasure.hidden=true;layer.hidden=true;close();};
+  const remove=()=>{if(!placed||stopped)return;item=null;placed=false;charged=false;held=0;treasure.hidden=true;layer.hidden=true;close();};
+  panel.querySelector('[data-remove]').onclick=remove;
   const pointerAngle=e=>{const rect=pane.getBoundingClientRect();return Math.atan2(e.clientY-rect.top-rect.height/2,e.clientX-rect.left-rect.width/2)*180/Math.PI;};
   pane.onpointerdown=e=>{if(!placed || !canAdjust() || paused() || charged)return;e.preventDefault();drag={id:e.pointerId,start:pointerAngle(e),angle};pane.setPointerCapture(e.pointerId);panel.hidden=false;onState();};
   pane.onpointermove=e=>{if(drag?.id===e.pointerId)turn(drag.angle+pointerAngle(e)-drag.start);};
@@ -207,5 +208,5 @@ export function mountMirrorCharge(roomEl, { anchor, canPlace, canCharge, canAdju
     treasure.hidden=!item || item.id==='mirror';
     if (item) { treasure.src=item.src; treasure.alt=item.name; }
     onState(); return true;
-  },adjust(){if(stopped || !placed || !canAdjust())return false;panel.hidden=false;charged=false;held=0;last=performance.now();onState();return true;},placed:()=>placed,playing:()=>false,destroy};
+  },adjust(){if(stopped || !placed || !canAdjust())return false;panel.hidden=false;charged=false;held=0;last=performance.now();onState();return true;},remove,placed:()=>placed,playing:()=>false,destroy};
 }

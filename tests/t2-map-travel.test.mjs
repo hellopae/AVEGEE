@@ -38,3 +38,16 @@ test('F14: ui starts the ferry before loading anything (boat) and keeps loading 
   assert.match(body,/load:mode==='boat'\?\(\)=>preloadZone\(to,destOutfit(,null,\{minMs:900\})?\):null/);
   assert.match(body,/if\(mode==='boat'\)prewarmZone/);
 });
+
+test('boat picks up at its last patrol position and glides directly to the pier',()=>{
+  const g=game(),at=g.harbourPoint();
+  g.lastFerryPose={zone:g.zone,x:at.x+140,y:at.y+90};
+  assert(beginMapTravel(g,'asia',{}));
+  const trip=g.mapTravel, start=mapTravelPose(trip).boat;
+  assert.deepEqual(start,{x:at.x+140,y:at.y+90});
+  trip.progress=.5;
+  const mid=mapTravelPose(trip).boat;
+  assert.ok(mid.x>at.x&&mid.x<start.x);
+  trip.progress=1;
+  assert.deepEqual(mapTravelPose(trip).boat,{x:at.x,y:trip.waterY});
+});

@@ -70,6 +70,10 @@ export function prepareAttacks(poses) {
     const base=poses['crew:'+name];
     if (base) base.modes.attack={...base.modes.attack,frames};
   }
+  // The guardian's outstretched club fills cell 3, so its body is
+  // smaller than in the windup. Match head size and keep feet planted.
+  const guardian=poses['crew:th:guard'];
+  if(guardian)guardian.frameHeights={3:306,4:350};
   const kuro = poses['crew:asia:dam'];
   if (kuro) poses['crew:asia:dam:idle'] = {...kuro,modes:{idle:{frames:[0],durations:[1500],loop:true}}};
   // Keep the six original timing slots, using the complete swing of the same boss.
@@ -235,7 +239,7 @@ export async function mountCombatSprites(stage,entries,afterDraw){
    // A held pose keeps its pixels and placement until the pose or geometry changes.
    if(!isYamaHurt && a.lastFrame===atlasFrame && a.lastFoot===a.foot)continue;
    const width=rec.frameWidth;
-   const s=a.foot.h/(a.frameHeights?.[atlasFrame]||a.bodyHeights?.[a.mode]||rec.bodyHeight),w=width*s,h=rec.frameHeight*s;
+   const s=a.foot.h/(a.frameHeights?.[atlasFrame]||rec.frameHeights?.[atlasFrame]||a.bodyHeights?.[a.mode]||rec.bodyHeight),w=width*s,h=rec.frameHeight*s;
    const c=a.canvas.getContext('2d');
    if(a.canvas.width!==width||a.canvas.height!==rec.frameHeight){a.canvas.width=width;a.canvas.height=rec.frameHeight;}
    c.clearRect(0,0,width,rec.frameHeight);
@@ -256,6 +260,7 @@ export async function mountCombatSprites(stage,entries,afterDraw){
    a.image.style.opacity='0';for(const old of a.root.querySelectorAll('canvas:not(.combat-pose-atlas)'))old.style.opacity='0';a.root.dataset.poseMode=a.mode;a.root.dataset.poseFrame=String(frame);a.root.dataset.poseKey=a.key;
   }
   afterDraw?.();
+  stage._battleLight?.syncPose?.();
   requestAnimationFrame(tick);
  };
  tick();

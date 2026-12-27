@@ -4262,7 +4262,7 @@
     "speaker": "นักธุรกิจใหญ่ผู้ใจบุญ",
     "context": {
       "before": "ข้าเข้าไปในป่าเพื่อพักผ่อนเท่านั้น ไม่ได้ตั้งใจล่าสัตว์คุ้มครองแต่อย่างใด",
-      "after": "เรื่องล่าสัตว์คุ้มครองข้ายอมรับ ข้าทำจริง และไม่คิดว่าจะมีใครกล้าเอาผิดข้าได้"
+      "after": "ที่ผ่านมา ไม่มีใครสงสัยและเอาผิดข้าซักคน"
     },
     "template": false,
     "variables": [],
@@ -4270,8 +4270,8 @@
     "en": "\"...The guns and the carcass in the tent? Those were just things my men got ready for me. It's not as if I did it with my own hands.\""
   },
   {
-    "id": "a6d230de6c659badd053",
-    "th": "เรื่องล่าสัตว์คุ้มครองข้ายอมรับ ข้าทำจริง และไม่คิดว่าจะมีใครกล้าเอาผิดข้าได้",
+    "id": "1233fc41494715134600",
+    "th": "ที่ผ่านมา ไม่มีใครสงสัยและเอาผิดข้าซักคน",
     "file": "src/cases.js",
     "line": 507,
     "kind": "claim",
@@ -4283,7 +4283,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "The hunting, I admit. I did it, and I never thought anyone would dare hold me to account."
+    "en": "Until now, no one has ever suspected me or held me accountable."
   },
   {
     "id": "3046ae356fc71650775e",
@@ -4293,7 +4293,7 @@
     "kind": "claim",
     "speaker": "นักธุรกิจใหญ่ผู้ใจบุญ",
     "context": {
-      "before": "เรื่องล่าสัตว์คุ้มครองข้ายอมรับ ข้าทำจริง และไม่คิดว่าจะมีใครกล้าเอาผิดข้าได้",
+      "before": "ที่ผ่านมา ไม่มีใครสงสัยและเอาผิดข้าซักคน",
       "after": "ข้ารู้ว่าเงินของข้าซื้อคนได้เกือบทุกคน แต่ซื้อท่านไม่ได้"
     },
     "template": false,

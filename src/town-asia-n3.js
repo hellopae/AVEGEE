@@ -24,7 +24,7 @@ export const ASIA_N3_HOUSES = Object.freeze({
   5:Object.freeze({x:2005.1,y:1303.0,w:204.6}),   // front-one was 2010,1294 w138
   6:Object.freeze({x:1514.7,y:1677.6,w:215.0}),   // right-two was 1551,1661 w120 (N3b: 215 = zone 1's visible size)
   4:Object.freeze({x:2183.5,y:1014,w:283.3}),   // right-one, N3b: canvas width so its VISIBLE house equals zone 1's (169 x .985 / .595), visible centre = zone 1's x 2239 (the canvas of this art is half empty, so the foot moves 56 left; the old foot would put the house over the bridge D landing)
-  7:Object.freeze({x:2248.7,y:1588,w:170.5}),   // right-two, N3b: same rule (zone 1: 103.7 canvas = 102 visible; visible centre = zone 1's x 2283)
+  7:Object.freeze({x:2331,y:1588,w:229}),   // right-two, N3b: same rule (zone 1: 103.7 canvas = 102 visible; visible centre = zone 1's x 2283)
   8:Object.freeze({x:643.6,y:761.0,w:205.4}),   // front-one was 639,751 w142
   9:Object.freeze({x:721.3,y:1247.5,w:249.7}),   // right-one was 710,1204 w149.  N3b (owner 4 Dec): the pentagon houses are as big on screen as the same house of zone 1 (see ASIA_N3B_PENTAGON); N3 had 315.9 = the frame
 });
@@ -96,7 +96,7 @@ export const ASIA_N3_REPLACED_OLD = Object.freeze([0, 3, 4, 5, 6, 7, 10, 12, 14,
 export const ASIA_N3B_PENTAGON = Object.freeze({4:['right-one',147*1.15],6:['right-two',120*1.09],7:['right-two',114*.91],9:['right-one',149]});
 // FB11 MP1-MP3 (owner 24 Dec, screenshots e29-e31; matched to the ground painting the same way as N3).  By tree id, so no other tree is renumbered.
 // MP1: the maple standing on the thorn stump of the lava landing (the stump stays).  MP2: the three crossed pines round the right-hand stairs.
-export const ASIA_FB11_GONE = Object.freeze(['asia-tree-18', 'asia-n3-tree-15', 'asia-n3-tree-33', 'asia-n3-tree-36']);
+export const ASIA_FB11_GONE = Object.freeze(['asia-tree-19', 'asia-n3-tree-38', 'asia-tree-18', 'asia-n3-tree-15', 'asia-n3-tree-33', 'asia-n3-tree-36']);
 // MP3: two pines beside the red bridge stand with the middle of their roots on the owner's red line (same y).
 // The left pine stands where the road is narrowest: its blocking oval (`block`) is small and sits behind the trunk, off the road - at the trunk itself it shuts the way (keys and click routes, checked in the game).
 export const ASIA_FB11_MOVED = Object.freeze({ 'asia-n3-tree-44':Object.freeze({x:2311,y:954,block:Object.freeze({x:2300,y:945,rx:9,ry:7})}), 'asia-n3-tree-8':Object.freeze({x:2715,y:1063}) });

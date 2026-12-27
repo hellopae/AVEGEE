@@ -47,6 +47,9 @@ export function stonePanel(host,engine,ctx) {
   canvas.className='lan-carry-canvas';
   canvas.setAttribute('aria-hidden','true');
   const hero=new Image();hero.src='img/minigames/lan-yama-carry.webp';
+  const custom=ctx.art?.trainee || (ctx.art?.zone && ctx.art.zone!=='th' && 'img/minigames/carry-'+ctx.art.zone+'.webp');
+  const figure=new Image(), idle=new Image();
+  if(custom){figure.src=custom;idle.src=ctx.art.trainee||ctx.art.hero;}
   const handling=new Image();handling.src='img/minigames/lan-yama-lift.webp';
   const dropMarker=new Image();dropMarker.src='img/minigames/lan-gold-drop.webp';
   const rock=new Image();rock.src='img/minigames/lan-placed-rock.webp';
@@ -108,7 +111,15 @@ export function stonePanel(host,engine,ctx) {
         const x=start+(end-start)*v.distance,y=floorStart+(floorEnd-floorStart)*v.distance;
         const drawnWidth=size*CELL_WIDTH/CELL_HEIGHT;
         under(x,y-size*4/CELL_HEIGHT,size*.9);
-        g.drawImage(sheet,frame*CELL_WIDTH,0,CELL_WIDTH,CELL_HEIGHT,
+        const load=movingRock?(v.phase==='lifting'?v.handling:1-v.handling):v.phase==='pick'?0:1;
+        const model=load<.5?idle:figure;
+        if(custom && model.naturalWidth){
+          const stride=v.phase==='walking'?Math.sin(v.time*20):0;
+          const h=size*(1-.14*Math.sin(load*Math.PI)), w=h*model.naturalWidth/model.naturalHeight;
+          g.save();g.translate(x,y-size*.035*Math.abs(stride));g.rotate(.055*stride);
+          g.drawImage(model,-w/2,-h,w,h);g.restore();
+          if(load && (ctx.art.trainee||load<.5))drawRock(x-rockOffset*(1-load),y-h*.32*load);
+        }else g.drawImage(sheet,frame*CELL_WIDTH,0,CELL_WIDTH,CELL_HEIGHT,
           x-drawnWidth/2,y-size*250/CELL_HEIGHT,drawnWidth,size);
       }
     }

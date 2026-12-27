@@ -59,6 +59,7 @@ const walk = node => {
 walk({ ...z3d, ...z4c });
 
 const WORDS = new Map([
+  ["เรื่องล่าสัตว์คุ้มครองข้ายอมรับ ข้าทำจริง และไม่คิดว่าจะมีใครกล้าเอาผิดข้าได้","The hunting, I admit. I did it, and I never thought anyone would dare hold me to account."],
   ['พ่อว่าตรงกรรม','Father says the sentence fits the deed'],
   ['พ่อว่าใช้ได้','Father finds the verdict acceptable'],
   ['พ่อว่าลงเกินกรรม','Father says the sentence was too harsh'],

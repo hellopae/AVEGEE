@@ -474,6 +474,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
       stepBoat(boatMotion,onStage?.boatman&&!ferry?f.from[0]:target,dtMs>=0&&dtMs<1000?dtMs:0);
       if(Math.abs(boatMotion.v)>2)boatMotion.face=boatMotion.v>0?1:-1;
       const wake=reduced?-1:boatWake(boatMotion.v);
+      g.lastFerryPose={zone:g.zone,x:boatMotion.x,y:f.from[1]+120};
       drawBoat(ctx,boatMotion.x,f.from[1]+120,soulTime,riders,boatMotion.face>0,wake>.1||(riders>0&&!g.courtClosed),wake);
     }
     if (bg && !isTownZone(g.zone)) {
@@ -796,7 +797,8 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
     at(depth(x,y,1e5+y), () => {
       overlay(() => ring(ctx, x, y, t, 32));
       const h = 92 * CHAR_SCALE_MAP * 1.12;
-      shade(x, y, h, c => drawBossArrival(c, x, y, h, t, g.zone, motion, reduced));
+      if(cleared && g.zone==='asia')drawBossArrival(ctx,x,y,h*1.08,t,g.zone,null,reduced);
+      else shade(x, y, h, c => drawBossArrival(c, x, y, h, t, g.zone, motion, reduced));
       // N1 (คุณเป้ 16 ต.ค.): ชนะแล้ว = ไม่มีป้ายดำ "คุยกับ…" บนหัว — ปุ่มเหลือง 💬 (ui.js updateBossFab) วางบนหัวแทนตอนเดินเข้าใกล้
       overlay(() => {
         if (!cleared) tag(ctx, x, y - 92 * CHAR_SCALE_MAP * 1.12 - 15, t,

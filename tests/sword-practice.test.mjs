@@ -37,9 +37,9 @@ test('sword practice requires a working Sword Grove and discards all battle spen
   assert.equal(g.hp,42);
 });
 
-test('the practice arena uses the currently open Sword Grove and every zone has a stand and approach',()=>{
+test('the practice arena omits the painted dummy and every zone has a stand and approach',()=>{
   for(const zone of ZONES)
     assert.ok(wideStationRoom(zone.k,'dab').practice.approach.every(n=>n>0&&n<1));
   const {image}=wideStationRoom('th','dab');
-  assert.equal(battleBackground('th',{kind:'practice',worldBackground:image},{}),image);
+  for(const zone of ZONES)assert.equal(battleBackground(zone.k,{kind:'practice',worldBackground:image},{}),'img/minigames/yard-'+zone.k+'.webp');
 });

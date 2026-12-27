@@ -24,7 +24,7 @@ export function beginMapTravel(g,to,{mode='boat',reduced=false,load=null}={}){
  if(!Object.hasOwn(canDepart,mode) || !canDepart[mode]())return false;
  const pier=mode==='boat'?g.harbourPoint():{x:g.player.x,y:g.player.y};
  const nira=mode==='boat'?pathTo(g.crewOf('nira'),pier):[];
- g.mapTravel={from:g.zone,to,mode,reduced,phase:mode==='boat'?'approach':'depart',elapsed:0,pier,waterY:ferryBerth(g.zone,pier).y,niraPath:nira,boardingHop:ferryBerth(g.zone,pier).hop,approachMs:Math.max(1800,Math.ceil(pathLength(nira)/TRAVEL_WALK_SPEED)),committed:false,focus:{...pier},load,loaded:!load,loadPromise:null,loadError:null};
+ g.mapTravel={boatStart:g.lastFerryPose?.zone===g.zone?g.lastFerryPose:null,from:g.zone,to,mode,reduced,phase:mode==='boat'?'approach':'depart',elapsed:0,pier,waterY:ferryBerth(g.zone,pier).y,niraPath:nira,boardingHop:ferryBerth(g.zone,pier).hop,approachMs:Math.max(1800,Math.ceil(pathLength(nira)/TRAVEL_WALK_SPEED)),committed:false,focus:{...pier},load,loaded:!load,loadPromise:null,loadError:null};
  return true;
 }
 export function cancelMapTravel(g){const a=g.mapTravel;if(!a||a.committed)return false;g.mapTravel=null;return true;}
@@ -73,9 +73,13 @@ export function advanceMapTravel(g,dt){
 /** Shared geometry keeps boarding/landing continuous with the deck and bob. */
 export function mapTravelPose(a,t=0){
  if(!a||a.mode!=='boat')return null;
- const p=a.progress||0,at=a.pier,boatY=a.waterY;
+ const p=a.progress||0,at=a.pier;
+ let boatY=a.waterY;
  const moving=['approach','handoff'].includes(a.phase),onboard=['depart','arrive'].includes(a.phase);
- let boatX=at.x;if(a.phase==='approach')boatX=lerp(at.x-650,at.x,p);
+ let boatX=at.x;if(a.phase==='approach'){
+   const start=a.boatStart||{x:at.x-650,y:boatY},ease=p*(2-p);
+   boatX=lerp(start.x,at.x,ease);boatY=lerp(start.y,boatY,ease);
+ }
  if(a.phase==='depart')boatX=lerp(at.x,at.x+900,p);
  if(a.phase==='arrive')boatX=lerp(at.x-900,at.x,p);
  const bob=a.reduced?0:Math.sin(t/620)*5;
@@ -130,7 +134,7 @@ export function drawMapTravel(ctx,g,t,height=48){
   drawStandee(ctx,base,x,y,h,t,glyph,approaching ? reader.face : 1);
  };
  withFerryOcclusion(ctx,g.zone,()=>{
-  drawBoat(ctx,boat.x,boat.y,a.reduced?0:t,0,true,!a.reduced&&(onboard||a.phase==='approach'),a.reduced?-1:travelWake(a));   // E2: wake while the boat sails; it settles when the boat stops at the quay
+  drawBoat(ctx,boat.x,boat.y,a.reduced?0:t,0,!(a.phase==='approach'&&a.boatStart?.x>a.pier.x),!a.reduced&&(onboard||a.phase==='approach'),a.reduced?-1:travelWake(a));   // E2: wake while the boat sails; it settles when the boat stops at the quay
   for(const actor of actors)if(actor.state==='sit')drawActor(actor);
  });
  // Feet on the quay are in front of its rail; only waterborne actors go under

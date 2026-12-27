@@ -28,8 +28,8 @@ export function mount(host,engine,ctx) {
   const zone=['th','asia','west','cyberhell'].includes(ctx.zone)?ctx.zone:'th';
   const theme=SWORD_THEMES[zone],COLORS=theme.lanes;
   host.style.setProperty('--sword-edge',theme.edge);host.style.setProperty('--sword-text',theme.text);
-  const backdrop=new Image();backdrop.src=new URL(`../../../img/rooms-wide/${zone}-${slicing?'ngiw':'dab'}.webp`,import.meta.url).href;
-  board.style.backgroundImage=`linear-gradient(#190d1670,#190d1640),url("img/rooms-wide/${zone}-${slicing?'ngiw':'dab'}.webp")`;
+  const backdrop=new Image();backdrop.src=new URL(`../../../img/minigames/yard-${zone}.webp`,import.meta.url).href;
+  board.style.backgroundImage=`linear-gradient(#190d1670,#190d1640),url("img/minigames/yard-${zone}.webp")`;
   const canvas=document.createElement('canvas');canvas.width=1000;canvas.height=560;canvas.setAttribute('aria-label',slicing?tr('play.slice'):tr('play.lanes'));board.append(canvas);
   const controls=document.createElement('div');controls.className='sword-keys';
   const status=document.createElement('div');status.className='sword-feedback';status.setAttribute('role','status');
@@ -99,11 +99,19 @@ export function mount(host,engine,ctx) {
       }
       // Each gesture leaves a tapered curved blade of light, rather than a straight bar.
       arcs=arcs.filter(a=>v.time-a.time<.28).slice(-9);
-      for(const a of arcs){const ax=a.a.x*1000,ay=a.a.y*560,bx=a.b.x*1000,by=a.b.y*560,dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)||1;
-        const nx=-dy/len,ny=dx/len,bend=Math.min(65,Math.max(24,len*.38)),mx=(ax+bx)/2,my=(ay+by)/2;
-        c.save();c.globalAlpha=Math.max(0,1-(v.time-a.time)/.28);c.shadowColor='#ffb538';c.shadowBlur=20;
-        c.beginPath();c.moveTo(ax,ay);c.quadraticCurveTo(mx+nx*bend,my+ny*bend,bx,by);c.quadraticCurveTo(mx+nx*(bend-18),my+ny*(bend-18),ax,ay);c.closePath();c.fillStyle='#fff5c4';c.fill();
-        c.strokeStyle='#ffc365';c.lineWidth=2;c.stroke();c.restore();
+      for(const a of arcs){
+        const age=(v.time-a.time)/.28, x=a.b.x*1000,y=a.b.y*560;
+        c.save();c.globalCompositeOperation='lighter';c.globalAlpha=(1-age)**2;c.lineCap='round';
+        c.beginPath();c.moveTo(a.a.x*1000,a.a.y*560);c.lineTo(x,y);
+        for(const [width,color] of [[20,'#45bbff35'],[9,'#ffe89c99'],[3,'#ffffed']]){
+          c.lineWidth=width*(1-age);c.strokeStyle=color;c.stroke();
+        }
+        c.fillStyle='#ffde8f';
+        for(let j=0;j<5;j++){
+          const angle=j*2.4+x,r=age*(28+j*10);
+          c.fillRect(x+r*Math.cos(angle),y+r*Math.sin(angle)+age*12,3,3);
+        }
+        c.restore();
       }
       if(paused){c.fillStyle='#100b18aa';c.fillRect(0,0,1000,560);c.fillStyle='#ffe7a1';c.font='700 36px Trirong, Georgia, serif';c.textAlign='center';c.fillText(tr('play.pause'),500,280);}
     },

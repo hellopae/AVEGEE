@@ -9057,10 +9057,6 @@ export default new Map([
     "Lamp level"
   ],
   [
-    "Max HP +5 ทั้งทีม / All allies",
-    "All allies"
-  ],
-  [
     "ประสานพิพากษา +5% / Team Judgment",
     "Team Judgment"
   ],
@@ -12425,6 +12421,118 @@ export default new Map([
     "Waiting for supplies"
   ],
   [
+    "เบี้ยไม่พอซื้อวัตถุดิบ",
+    "Not enough coins for ingredients"
+  ],
+  [
+    "เลือกสถานที่ ผู้คุม และความแรงให้ครบ",
+    "Choose a station, a keeper and an intensity level."
+  ],
+  [
+    "ไม่รู้จักชุดนี้",
+    "Unknown outfit"
+  ],
+  [
+    "🔮 ยังไม่มีสถานีที่ตรงกรรมของดวงนี้",
+    "🔮 No station matches this spirit’s karma yet."
+  ],
+  [
+    "❄️ เขาสงบลง แต่ไม่มีคำให้การใหม่เหลือแล้ว",
+    "❄️ The spirit has calmed down but has nothing more to say."
+  ],
+  [
+    "🌀 ในใจเขาไม่มีอะไรมากไปกว่าที่พูดออกมาแล้ว",
+    "🌀 Their thoughts reveal nothing beyond what they’ve already said."
+  ],
+  [
+    "นิราบันทึกคำยืนยันไว้แล้ว",
+    "Nira has recorded the confirmation."
+  ],
+  [
+    "เขายังยืนยันคำให้การเดิม",
+    "The spirit stands by the original testimony."
+  ],
+  [
+    "เขาเล่าต่อจนจบ",
+    "The spirit finishes the account"
+  ],
+  [
+    "นิราตรวจพบเพิ่มเติม",
+    "Nira uncovers more evidence"
+  ],
+  [
+    "⚖️ เขาเล่าซ้ำอีกรอบ ไม่มีอะไรเพิ่มจากที่พูดไปแล้ว",
+    "⚖️ The spirit repeats the same account without adding anything."
+  ],
+  [
+    "เกินกรรมไปสองวาระ",
+    "Two terms beyond the deserved sentence"
+  ],
+  [
+    "พลังผู้ตรวจการ",
+    "Inspector’s power"
+  ],
+  [
+    "คำพิพากษาของหัวหน้าสาขา",
+    "Branch Chief’s Judgment"
+  ],
+  [
+    "ปล่อยไฟ",
+    "Launch fire"
+  ],
+  [
+    "เข้าช่วยโจมตี",
+    "Join the attack"
+  ],
+  [
+    "ดาบเพลิง",
+    "Flame Blade"
+  ],
+  [
+    "ศัตรูถูกผนึกน้ำแข็ง ขยับไม่ได้ทั้งตา",
+    "The enemy is frozen and cannot act this turn."
+  ],
+  [
+    "พลังของบอส",
+    "Boss power"
+  ],
+  [
+    "คำพิพากษาที่ถูกควบคุม",
+    "Judgment under mind control"
+  ],
+  [
+    "คำพิพากษาเทวดา",
+    "Divine Judgment"
+  ],
+  [
+    "พลังฝ่าชายแดน",
+    "Border Breakthrough"
+  ],
+  [
+    "หัวหน้าทั้งสี่เป็นอิสระแล้ว",
+    "All four chiefs are free."
+  ],
+  [
+    "เริ่มศึก",
+    "Start battle"
+  ],
+  [
+    "นอนพักในค่าย",
+    "Rest at camp"
+  ],
+  [
+    "ซื้อขาย",
+    "Trade"
+  ],
+  [
+    "เข้าไป",
+    "Enter"
+  ],
+  [
+    "ปิดสัญญาณ",
+    "Shut down the signal"
+  ],
+  [
     "นักการเมืองใหญ่",
     "Political Heavyweight"
   ],
@@ -13633,8 +13741,8 @@ export default new Map([
     "\"...The guns and the carcass in the tent? Those were just things my men got ready for me. It's not as if I did it with my own hands.\""
   ],
   [
-    "เรื่องล่าสัตว์คุ้มครองข้ายอมรับ ข้าทำจริง และไม่คิดว่าจะมีใครกล้าเอาผิดข้าได้",
-    "The hunting, I admit. I did it, and I never thought anyone would dare hold me to account."
+    "ที่ผ่านมา ไม่มีใครสงสัยและเอาผิดข้าซักคน",
+    "Until now, no one has ever suspected me or held me accountable."
   ],
   [
     "ข้าไม่ขอความเมตตาจากใครทั้งนั้น ตัดสินไปตามที่ท่านเห็นสมควร",

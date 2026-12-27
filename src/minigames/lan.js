@@ -13,7 +13,7 @@ export default {
   name: 'แบกหิน',
   icon: '⛏️',
   tip: 'แตะรัว ๆ ที่ปุ่มเพื่อแบกหินไปให้ถึงธง — หยุดแตะแล้วแรงจะค่อย ๆ ลด',
-  run(host, { level, alive, onWin, onLose, held = () => false }) {
+  run(host, { zone="th", traineeArt, level, alive, onWin, onLose, held = () => false }) {
     const total = lerpByLevel(level, 19000, 18000);
     const perTap = lerpByLevel(level, 5.6, 4.2);      // เดิมเหลือ 3.2 ต่ำไป
     const decay = lerpByLevel(level, 0.010, 0.014);   // เดิมสูงสุด 0.020 แรงไป
@@ -23,11 +23,19 @@ export default {
 
     const wrap = el('div', 'mg-lan');
     const lifter = el('div', 'mg-lan-lifter');
+    wrap.style.backgroundImage='url("img/minigames/yard-'+zone+'.webp")';
+    const custom=traineeArt||zone!=='th';
+    if(custom){
+      lifter.style.background='center bottom / contain no-repeat url("'+(traineeArt||'img/minigames/carry-'+zone+'.webp')+'")';
+      if(traineeArt)lifter.classList.add('ally-lift');
+    }
     lifter.setAttribute('aria-hidden', 'true');
     const track = el('div', 'mg-lan-track');
     const rock = el('div', 'mg-lan-rock', '🗿');
     const flag = el('div', 'mg-lan-flag', '🚩');
-    track.append(rock, flag);
+    rock.textContent='';
+    const count=el('b','lift-count','0%');
+    track.append(rock, flag,count);
     const timeBar = el('div', 'mg-bar'); const timeFill = el('div', 'mg-bar-fill'); timeBar.appendChild(timeFill);
     const power = makePowerControl(tr('play.strength'));
     const tapBtn = power.button;
@@ -58,11 +66,14 @@ export default {
       // FB12C-Y3: paused - the clock, the lift in progress and the slide back all wait, and go on from where they stood
       if (held()) { start += dt; if (liftStarted !== null) liftStarted += dt; return; }
       if (prog > 0) { prog = Math.max(0, prog - decay * dt); rock.style.left = `${prog}%`; }
+      count.textContent=Math.floor(prog)+'%';
+      track.style.setProperty('--fill',prog+'%');
       power.update(prog);
       if (liftStarted !== null) {
         const cycleProgress = clamp((now - liftStarted) / liftCycle, 0, 1);
         const raised = cycleProgress < .5 ? 2 * cycleProgress : 2 * (1 - cycleProgress);
-        lifter.style.backgroundPositionX = `${Math.round(raised * 7) * 100 / 7}%`;
+        if(custom)lifter.style.transform='scaleY('+(.88+.12*raised)+') rotate('+(-3+raised*3)+'deg)';
+        else lifter.style.backgroundPositionX = `${Math.round(raised * 7) * 100 / 7}%`;
         if (cycleProgress >= 1) {
           liftStarted = repeatLift ? now : null;
           repeatLift = false;

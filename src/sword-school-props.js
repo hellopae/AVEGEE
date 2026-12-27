@@ -12,6 +12,7 @@ function loadedThorns(zone) {
 }
 // Props share the room foot anchors; ngiw is raised and sorted in front of souls.
 export function drawSchoolProps(ctx,kind,x,y,u,zone='th') {
+  if(kind==='ngiw' && zone!=='th'){y+=u*.053;zone='th';}
   if(kind==='dab'){drawPlantedSwords(ctx,x,y,u,zone);return;}
   if(!['dab','ngiw'].includes(kind))return;
   const thorns=kind==='ngiw' ? loadedThorns(zone) : null;

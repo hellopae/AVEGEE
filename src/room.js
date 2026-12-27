@@ -470,7 +470,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
   // The cushion lies beyond the walkable floor. Only the scripted last step may cross its edge.
   const cushion = ({th:[.854,.579],asia:[.841,.503],west:[.865,.5],cyberhell:[.855,.576]})[g.zone] || [.854,.579];
   const beside = [.78,.72];
-  const meditationArt = 'img/minigames/hero-yama-meditate-sd.webp';
+  const meditationArt = g.zone!=='th'?'img/minigames/pray-'+g.zone+'.webp':'img/minigames/hero-yama-meditate-sd.webp';
   let meditation = null;
   function stepMeditation(dt) {
     const m = meditation;
@@ -593,6 +593,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
   }
 
   // ---- แตะ/คลิกบนฉาก = เดินไปตรงนั้น ----
+  const talkSpots=[];
   const onDown = e => {
     if (locked || sitting || lying || jump) return;              // มินิเกมกำลังเปิดอยู่ — แตะฉากไม่ให้ตัวละครเดิน
     if (sitRise) return;
@@ -603,6 +604,8 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     const visualX = (cx - box.ox) / box.w;
     const x = mirrorRoom ? 1 - visualX : visualX;
     const y = (cy - box.oy) / box.h;
+    const npc=talkSpots.find(([key,nx,ny])=>Math.abs(x-nx)<.031&&y>ny-.145&&y<ny+.01);
+    if(npc&&api.onResident){api.onResident(...npc);return;}
     if (api.onPracticeProp && room.practice) {
       const [px,py] = room.practice.prop;
       if (Math.hypot(x-px,y-py) < .045) { api.onPracticeProp(); return; }
@@ -812,6 +815,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       silhouettes?.push([x,y,depth]);
       return depth;
     };
+    talkSpots.length=0;
     const acts = [];
     const nameplates = [];
     const prisonName = (name, x, y, index) => {
@@ -1228,9 +1232,18 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       };
       if(terraceMotion){
         terraceFrame??=terraceMotion(g,workers,0);
+        // Keep a portion on the serving counter until the runner reaches it.
+        const waiting=terraceFrame.filter(v=>v.actor.meal&&!v.meal&&v.actor.job?.kind==='food').length;
+        const meals=(g.canteenState?.[g.zone]?.meals||0)+waiting;
+        const counter=[[.55,.425],[.598,.451],[.50,.403],[.642,.47],[.454,.375]];
+        for(const [x,y] of counter.slice(0,meals)){
+          acts.push({y:.98,fn:()=>drawCounterPlate(ctx,px(x),py(y-.032),U*WORKER_H*1.28)});
+        }
         for(const {actor,point:[x,y],face,heading,moving,distance,meal} of terraceFrame){
+          const foot=actor.arrived&&actor.job?.kind==='cook'?y-.047:y;
+          if(!moving)talkSpots.push([actor.k||'worker',x,foot]);
           if(actor.stamina!=null){
-            addWorker({...actor,heading,moving,meal,mealMotion:actor.mealMotion,walkDistance:distance*U},[x,y],face,cookProgress(g,actor));
+            addWorker({...actor,heading,moving,meal,mealMotion:actor.mealMotion,walkDistance:distance*U},[x,foot],face,cookProgress(g,actor));
             continue;
           }
           const key='crew-'+(actor.k||'guard'),h=U*CREW_H*characterScale(actor.k||'guard');
@@ -1272,9 +1285,10 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         // The cook strip lowers the rice in cel 6 and releases it in cel 7.
         // Sync that release to the shelf timer, independently of pantry batches.
         const cook=worker.job?.kind==='cook';
-        const clock=thai&&cook ? 125*(7+8*(worker.job.ms||0)/KITCHEN.mealMs) : idleTime;
+        const clock=(thai||terraceMotion)&&cook ? 125*(7+8*(worker.job.ms||0)/KITCHEN.mealMs) : idleTime;
         drawWorker(ctx,{...worker,x:atX,y:atY,moving:(terraceMotion||thai&&!cook)&&!!worker.moving,
           sitting:false,face,mealMotion:projectWorkerMealMotion(worker,positions)},clock,h);
+        if(!terraceMotion&&!worker.moving)talkSpots.push(['worker',(atX-box.ox)/box.w,(atY-box.oy)/box.h]);
         if(progress!=null)overlay(()=>{
           const w=U*.075,bh=U*.011,bx=atX-w/2,by=atY-h-U*.02;
           ctx.save();ctx.fillStyle='rgba(0,0,0,.72)';rr(ctx,bx,by,w,bh,bh/2);ctx.fill();
@@ -1354,6 +1368,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     // T3/1 (G6): the resident stands in his room only while he is free and home - never a second copy of a reaper who is away (see crew-presence.js)
     if (def.k === 'krata' && g.crew?.some(c=>c.k==='plerng') && st?.crewK !== 'plerng' && residentPresent(g, 'krata')) {
       lighting?.shadow(ctx,box,...room.crew,CREW_H);
+      talkSpots.push(['plerng',...room.crew]);
       acts.push({y:actorDepth(...room.crew),fn:()=>drawStandee(ctx,'crew-plerng',px(room.crew[0]),py(room.crew[1]),U*CREW_H,idleTime,'')});
     }
     if (['tarang','sawan','krajok'].includes(def.k)) {
@@ -1363,6 +1378,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
         const a = room.crew || [0.30,0.80];
         acts.push({ y:actorDepth(...a), fn:() => {
           const x = px(a[0]), y = py(a[1]);
+          talkSpots.push([key,...a]);
           drawStandee(ctx, 'crew-' + key, x, y, U * CREW_H * characterScale(key), idleTime, name);
         } });
       }
@@ -1376,6 +1392,7 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
       const guard = plan ? plan.snap(...anchor) : anchor;
       if (actorStanding(c) && !c.self && keeperPresent(g, st)) acts.push({ y: actorDepth(...guard), fn: () => {
         lighting?.shadow(ctx,box,...guard,CREW_H*characterScale(c.k));
+        talkSpots.push([c.k,...guard]);
         const x = px(guard[0]), y = py(guard[1]);
         drawStandee(ctx, 'crew-' + c.k, x, y, U * CREW_H * characterScale(c.k), idleTime, c.glyph, room.crew[0] < room.act[0] ? 1 : -1);
       } });
@@ -1409,6 +1426,18 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
     // (เดิมเป็น <img> ซ้อนทับ canvas เสมอ — ยมบาทที่ยืนหน้าแท่นจึงถูกฐานบังทั้งตัว)
     // N1 (คุณเป้ 16 ต.ค. ภาพ 10): แท่น+แผ่นกระจกปรับองศาตั้งรออยู่ที่วงขวาเสมอ · "วางกระจก" = กระจกวิเศษมาวางบนฐานดอกบัวด้านบน + เปิดให้ปรับองศาได้
     if (def.k === 'krajok') {
+      if(g.zone!=='th')acts.push({y:.218,fn:()=>{
+        const [x,y]=MIRROR_ROOM_LAYOUT.target;
+        ctx.save();ctx.translate(px(x),py(y+.06));ctx.scale(box.w,box.h);
+        const gold=ctx.createLinearGradient(-.038,0,.038,0);
+        ['#6b351e','#ffd479','#9a5322','#fff2ac','#733415'].forEach((c,i)=>gold.addColorStop(i/4,c));
+        ctx.fillStyle=gold;ctx.strokeStyle='#562511';ctx.lineWidth=.0015;
+        for(const [w,h] of [[.047,0],[.04,-.009],[.028,-.019],[.033,-.03],[.041,-.038]]){
+          ctx.beginPath();ctx.ellipse(0,h,w,.012,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+        }
+        ctx.fillStyle='#793b2b';ctx.beginPath();ctx.ellipse(0,-.04,.034,.008,0,0,Math.PI*2);ctx.fill();
+        ctx.restore();
+      }});
       acts.push({ y: MIRROR_SORT_Y, fn: () => {
         const base = img('mirror-charge-base'), pane = img('mirror-charge-pane');
         const dprK = cv.width / (cv.getBoundingClientRect().width || cv.width), w = MIRROR_W * box.w;
@@ -1473,11 +1502,11 @@ export function makeRoom(cv, g, def, room, bgSrc, bgFallback, alive = () => true
           ctx.restore();
         }
         if (seated > 0) {
-          const cell = sheet.naturalWidth/12, height = U*.117, width = height*cell/sheet.naturalHeight;
+          const cell = sheet.naturalWidth/(g.zone==='th'?12:1), height = U*.117, width = height*cell/sheet.naturalHeight;
           ctx.save();
           ctx.globalAlpha *= seated;
           ctx.translate(x,y);ctx.scale(-1,1);
-          ctx.drawImage(sheet,pose*cell,0,cell,sheet.naturalHeight,-width/2,-height*.98,width,height);
+          ctx.drawImage(sheet,g.zone==='th'?pose*cell:0,0,cell,sheet.naturalHeight,-width/2,-height*.98,width,height);
           ctx.restore();
         }
         return;

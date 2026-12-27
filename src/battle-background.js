@@ -36,6 +36,7 @@ export function routeBattleBackground(battle,activeRoute) {
   return routePicture(battle,activeRoute,false);
 }
 export function battleBackground(zone,battle,position,activeRoute) {
+  if(battle?.kind==='practice')return 'img/minigames/yard-'+zone+'.webp';
   const road = routePicture(battle,activeRoute,true);
   if (road) return road;
   if ((battle?.kind === 'practice' || battle?.challenge) && battle.worldBackground) return battle.worldBackground;

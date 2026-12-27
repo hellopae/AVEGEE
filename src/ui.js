@@ -12,7 +12,7 @@ import {drills,playDrill} from './minigames/station-drills.js';
 import {mountDrillLight} from './minigames/drill-light.js';
 import { mountMgPause } from './minigames/mg-pause.js';
 import {showDrillGate} from './drill-gate.js';
-import {zoneClaimed,itemRewardText,saveDrillWin,drillRank,drillStatus,allyHp,allyHpMax} from './station-mastery.js';
+import {strengthClaimed,zoneClaimed,itemRewardText,saveDrillWin,drillRank,drillStatus,allyHp,allyHpMax} from './station-mastery.js';
 import {foodAvailable,canFeedActor} from './canteen.js';
 import {storyPowerHint} from './story-progression.js';
 import {handoffText} from './quest-journal.js';
@@ -1221,7 +1221,7 @@ function guardRestWidget(c, showName = false) {
   const rest = c.teaRest, ready = g.stations.some(st => st.def.k === 'tea' && !st.build);
   const progress = rest?.phase === 'rest' ? Math.max(0, Math.min(100, 100*(Date.now()-rest.startedAt)/(rest.until-rest.startedAt))) : 0;
   return `<div class="hunger-line" data-guard-status="${esc(c.id)}">
-    ${showName ? `<b class="rest-name">${esc(c.k === 'guard' ? guardName(g.zone, getLang()) : staffName(c.name || c.k))}</b>` : ''}<span class="bar hp"><i style="width:${Math.max(0,c.morale)}%"></i></span><small>HP ${Math.round(allyHp(g,c))}/${allyHpMax(g)}</small>
+    ${showName ? `<b class="rest-name">${esc(c.k === 'guard' ? guardName(g.zone, getLang()) : staffName(c.name || c.k))}</b>` : ''}<span class="bar hp"><i style="width:${Math.max(0,c.morale)}%"></i></span><small>HP ${Math.round(allyHp(g,c))}/${allyHpMax(g,c)}</small>
     ${rest ? `<small>${esc(t(rest.phase !== 'rest' ? 'g1.travel' : 'g1.resting'))}</small><span class="bar"><i style="width:${progress}%"></i></span><small>${rest.phase === 'rest' ? esc(t('g1.seconds', {n:Math.max(0,Math.ceil((rest.until-Date.now())/1000))})) : ''}</small>`
       : (() => {
         // L3: ปุ่มพักมีทุกคนที่ไม่ใช่ผู้อ่าน — จางพร้อมบอกเหตุผลเมื่อ HP เต็ม / ยังไม่มีศาลาน้ำชา / ล้มอยู่ / อยู่ในศึก
@@ -4419,13 +4419,13 @@ function openBoonEvent(ev) {
     const paid = resolveBoonEvent(g, ev.key, i);
     if (!paid) { dlg.close(); return; }
     const rewards = [
-      [en?'Karma coins':'เบี้ยกรรม',paid.coin],[en?'Experience':'ค่าประสบการณ์',paid.exp],
-      ...Object.entries(paid.items).map(([k,n])=>[itemName(k),n])
+      [en?'Karma coins':'เบี้ยกรรม',paid.coin,'<img src="img/ui/icon-coin.webp" alt="">'],[en?'Experience':'ค่าประสบการณ์',paid.exp,'<span class="badge">EXP</span>'],
+      ...Object.entries(paid.items).map(([k,n])=>[itemName(k),n,itemImg(k)])
     ].filter(([,n])=>n>0);
     open(); refresh();
     playStoryTalk(dlg, storyOf(`${ev.key}-r${i}`), () => {
       modal(`<section data-boon-reward><h2>${en?'Rewards':'สรุปรางวัล'}</h2>
-        ${rewards.map(([label,n])=>`<div class="row-truth" style="display:flex;justify-content:space-between;gap:3em;padding:.6em"><span>${esc(label)}</span><b style="color:var(--gold)">+${n}</b></div>`).join('')}
+        ${rewards.map(([label,n,icon])=>`<div class="row-truth">${icon}<span>${esc(label)}</span><b style="color:var(--gold)">+${n}</b></div>`).join('')}
         <div class="row"><button class="gold" data-close>${en?'Continue':'รับทราบ'}</button></div></section>`);
     });
   };
@@ -5368,7 +5368,7 @@ function openBattle(after) {
     const foot = { x:(box.l + box.r) / 2, y:box.b };
     return union(contactFrames(anim, contactMs).map(frame => {
       const face = atlas.face(rec, frame);
-      return posed(cellEdges(sheet, rec, frame, face), rec, foot, box.b - box.t, atlas.bodyHeight || rec.bodyHeight);
+      return posed(cellEdges(sheet, rec, frame, face), rec, foot, box.b - box.t, rec.frameHeights?.[frame] || atlas.bodyHeight || rec.bodyHeight);
     }));
   };
   const allyBlowAtlas = actor => {
@@ -6013,7 +6013,10 @@ function openBattle(after) {
     // FB6 BA2: the blow's sound is booked a little before contact (a fight with the story's finale card keeps the old way: that card holds the clock)
     let blowBooked = false;
     const blowKey = side === 'you' ? action : 'foe';
-    const blowLead = finishCut || typeof bookBlowSound !== 'function' ? 0 : Math.max(blowLeadMs(blowKey), blow?.fx ? battleSoundLead(blow.fx) * 1000 + 40 : 0);   // SFX2: room for the whoosh before the hit
+    // A heavy repaint can delay the visible sword. Start its sound only once
+    // the contact pose has been painted, even after a pause or a slow frame.
+    const swordHit=side==='you' && action==='atk' && !crew && !reduced;
+    const blowLead = swordHit || finishCut || typeof bookBlowSound !== 'function' ? 0 : Math.max(blowLeadMs(blowKey), blow?.fx ? battleSoundLead(blow.fx) * 1000 + 40 : 0);   // SFX2: room for the whoosh before the hit
     const advance = createDashSequence({ timing, delta:delta2, origin,
       onPosition:position => { dash.position = position; applyDashPosition(); },
       onPose:() => {
@@ -6033,6 +6036,19 @@ function openBattle(after) {
         // fit back the runner clear of the wider SD fall during recovery.
         if (ally && !displayOnly && ['boss-tester-west','zone-boss-asia','char-lupin'].includes(spriteKey(ally.targetSrc)))
           ally.falls = b.foes.some(f => String(f.id) === tgtFoeId && f.hp <= 0);
+        if (swordHit && !blowBooked && blow) {
+          blowBooked=true;
+          const contactAt=performance.now();
+          const soundAtContact=()=>{
+            if(!dlg.open||g.battle!==b)return;
+            const blade=dlg.querySelector('.yama-sword-animation');
+            if(blade && !(Number(blade.dataset.frame)>=4) && performance.now()-contactAt<180){
+              requestAnimationFrame(soundAtContact);return;
+            }
+            playBlow(blow,BLOW_PAINT_MS);
+          };
+          requestAnimationFrame(soundAtContact);
+        }
         if (!blowBooked && blow) { playBlow(blow, 50); blowBooked = true; }   // not booked ahead (finale card): the repaint below comes first
         if (!blowBooked) powerSound(side === 'you' ? action : 'foe');
         if (side === 'foe') yamaHurtVoice();   // VO1
@@ -6432,7 +6448,7 @@ function openBattle(after) {
           const shownMorale = view.hurtAt && foeHurt.before?.[c.id]?.hp != null ? foeHurt.before[c.id].hp : c.morale;   // FB5-BV4: a teammate's bar drops with the blow, not with the enemy's first step
           return `<button class="battle-portrait${view.defending?.[c.id] ? ' is-defending' : ''}${fallen ? ' is-fallen' : ''}" data-crew-pick="${esc(crewBattleKey(c))}" aria-label="${esc(txName(c.name))}"${fallen ? ' aria-disabled="true" tabindex="-1"' : ''}>
             ${b.protection?.[c.id] ? `<small class="battle-protection">${tx('โล่')} ${b.protection[c.id].shield} · +${Math.round(b.protection[c.id].buff * 100)}%</small>` : ''}${view.defending?.[c.id] ? defendShieldHtml() : ''}<img src="${esc(crewArt(c, '-profile'))}" alt=""><b>${esc(txName(c.name))}</b>
-            <div class="battle-numbered-meter">${meter(shownMorale, 100, 'health', t('battle.hp'))}<small>${Math.round(allyHp(g,{ ...c, morale:shownMorale }))}/${allyHpMax(g)}</small></div><span data-crew-ready="${esc(crewBattleKey(c))}">${meter(duration - remaining, duration, 'ready', txName(c.name))}</span>${g.isFinalBattle() && c.k !== 'guard' ? `<small>${tx(`กำลังใจ ${Math.round(c.morale)} · ฝึก ${c.upLv || 0}`)}</small>` : ''}
+            <div class="battle-numbered-meter">${meter(shownMorale, 100, 'health', t('battle.hp'))}<small>${Math.round(allyHp(g,{ ...c, morale:shownMorale }))}/${allyHpMax(g,c)}</small></div><span data-crew-ready="${esc(crewBattleKey(c))}">${meter(duration - remaining, duration, 'ready', txName(c.name))}</span>${g.isFinalBattle() && c.k !== 'guard' ? `<small>${tx(`กำลังใจ ${Math.round(c.morale)} · ฝึก ${c.upLv || 0}`)}</small>` : ''}
           </button>`;
         }).join('')}
         </div>
@@ -8816,7 +8832,19 @@ function roomFor(k) {
 }
 
 // The drill has already settled. Only a saved prize may produce a reward row.
-function drillResultHtml(k, {prize, message}, completed) {
+function traineeName(a){
+  return !a ? (getLang()==='en'?'Yama':'ยามา') : a.k==='guard'?guardName(g.zone,getLang()):staffName(a.name||a.k);
+}
+function strengthPicker(host){
+  const actors=[null,...g.crew,...(g.guard?[g.guard]:[])];
+  const select=document.createElement('select');
+  select.className='strength-picker';
+  select.setAttribute('aria-label',getLang()==='en'?'Trainee':'เลือกผู้ฝึก');
+  actors.forEach(a=>select.add(new Option(traineeName(a)+' · HP '+(a?allyHpMax(g,a):g.hpMax)+' → '+(strengthClaimed(g,a)?tx(itemRewardText):'Max HP +5'))));
+  host.before(select);
+  return ()=>actors[select.selectedIndex];
+}
+function drillResultHtml(k, {prize, message}, completed, trainee=null) {
   const en = getLang() === 'en';
   const title = prize ? (en ? 'Training complete' : 'ฝึกสำเร็จ')
     : message ? (en ? 'Save failed' : 'บันทึกไม่สำเร็จ') : (en ? 'Try again' : 'ยังไม่ผ่าน');
@@ -8836,8 +8864,8 @@ function drillResultHtml(k, {prize, message}, completed) {
       amount = '+3';
     } else if (k === 'lan') {
       art = icon('img/ui/icon-defend-shield.webp');
-      label = en ? 'Party · Max HP' : 'ทั้งทีม · Max HP';
-      detail = (en ? 'Yama ' : 'ยามา ') + g.hpMax + (en ? ' · Allies ' : ' · พวกพ้อง ') + allyHpMax(g);
+      label = traineeName(trainee)+' · Max HP';
+      detail = 'HP '+(trainee?allyHpMax(g,trainee):g.hpMax);
       amount = '+5';
     } else if (k === 'lokan') {
       art = icon('img/ui/icon-justice.webp');
@@ -9071,7 +9099,7 @@ function openStation(k, emergency = false, atPractice = false) {
       ] : k === 'krajok' ? [
         ['room.krajok.adjust', null, () => mirrorCharge?.adjust(), !mirrorCharge?.placed() || !nearMirror(R?.pos() || [0,0]),
           mirrorCharge?.placed() && !nearMirror(R?.pos() || [0,0]) ? t('h4.mirrorNear') : ''],
-        ['room.krajok.place', null, toggle('treasure')],
+        mirrorCharge?.placed()?['mirror.remove',null,()=>{mirrorCharge.remove();drawerMode=null;panels();}]:['room.krajok.place', null, toggle('treasure')],
       ] : [[`room.${k}.action`, `room.${k}.hint`, () => openMinigame(k), !mgReady, mgWhy]];
       if (k === 'tea') {
         // P1 (22 ต.ค. 2569): ไม่มีปุ่มซื้อที่นอนแล้ว — สร้างศาลาน้ำชาเสร็จก็นอนได้เลย (ปุ่มนี้อยู่ในห้องศาลา จึงมีเฉพาะหลังสร้างเสร็จ)
@@ -9356,7 +9384,7 @@ function openStation(k, emergency = false, atPractice = false) {
       minigameQuit=gate.close;
       return;
     }
-    const prizes=getLang()==='en' ? {krajok:'Magic Lamp +1 level',sawan:'Yama · Max MP +3',lan:'All allies · Max HP +5',lokan:'Team Judgment · Power +5%'} : {krajok:'ตะเกียงวิเศษ +1 Lv / Lamp level',sawan:'ยามา Max MP +3',lan:'Max HP +5 ทั้งทีม / All allies',lokan:'ประสานพิพากษา +5% / Team Judgment'};
+    const prizes=getLang()==='en' ? {krajok:'Magic Lamp +1 level',sawan:'Yama · Max MP +3',lan:'Max HP +5',lokan:'Team Judgment · Power +5%'} : {krajok:'ตะเกียงวิเศษ +1 Lv / Lamp level',sawan:'ยามา Max MP +3',lan:'Max HP +5',lokan:'ประสานพิพากษา +5% / Team Judgment'};
     const meditate = k === 'sawan';
     if (meditate) drawerMode = null;
     mgOpen=true; R.lock(true); ov.hidden=false; ov.classList.add('mg-train','station-scene');
@@ -9367,14 +9395,16 @@ function openStation(k, emergency = false, atPractice = false) {
     }
     if(k === 'lokan') ov.style.background = 'center / cover no-repeat url("'+stBg(k)+'")';
     // Relative URLs in var() resolve against training.css, not the game page.
-    ov.style.setProperty('--room-image', `url("${new URL(stBg(k), document.baseURI).href}")`);
+    ov.style.setProperty('--room-image', `url("${new URL(k==='lan'?'img/minigames/yard-'+zone+'.webp':stBg(k), document.baseURI).href}")`);
     ov.innerHTML='<div class="mg-head"><b>'+esc(tx(def.name))+'</b><button class="mg-x" type="button">✕ '+esc(t('room.close'))+'</button></div><div class="mg-stage"></div>';
     const stage=ov.querySelector('.mg-stage');
     const rank=k==='krajok'?LAMP.lampSlotCount(g):drillRank(g,k)+(k==='lokan'?1:0);
     // FB11 KJ1 (owner e46): the how-to, the reward and the button stand in one frame, not as loose lines over the room picture.
     stage.innerHTML='<div class="drill-start"><p>'+esc(tx(def.tip))+'</p><p>'+esc(tx(zoneClaimed(g,k)?itemRewardText:prizes[k]))+' · Lv '+rank+'</p></div>';
+    const pick=k==='lan'?strengthPicker(stage.querySelector('.drill-start p:last-child')):()=>null;
+    if(k==='lan')stage.querySelector('.drill-start p:last-child').remove();
     let stop=null,closed=false,settled=false,paused=false;
-    const light=k==='lokan'||k==='lan'?mountDrillLight(ov,zone,k,stBg(k)):null;   // FB12-MG1: the lit floor the people stand on
+    const light=k==='lokan'||k==='lan'?mountDrillLight(ov,zone,k,k==='lan'?'img/minigames/yard-'+zone+'.webp':stBg(k)):null;   // FB12-MG1: the lit floor the people stand on
     const pause=document.createElement('button');
     pause.type='button';pause.textContent=tx('พัก / Pause');pause.hidden=true;
     ov.querySelector('.mg-head').prepend(pause);
@@ -9405,14 +9435,14 @@ function openStation(k, emergency = false, atPractice = false) {
         if(settled||!alive())return;
         settled=true;pause.hidden=true;
         if(meditate)rise();
-        const receipt=result.completed?saveDrillWin(g,k):{prize:'',message:''};
+        const receipt=result.completed?saveDrillWin(g,k,pick()):{prize:'',message:''};
         if(receipt.prize)sfx('gong');
         if(receipt.prize && k==='krajok')lightMirrorRoom();
-        stage.innerHTML=drillResultHtml(k,receipt,result.completed);
+        stage.innerHTML=drillResultHtml(k,receipt,result.completed,pick());
         const back=stage.querySelector('.reward-actions button');
         back.onclick=close;
         back.focus({preventScroll:true});
-      },close,k==='krajok'?{zone,treasure:mirrorCharge?.placedItem()}:{zone,light,breathPose:R.breathPose,hero:heroFace(),left:artUrl('crew-kan'),right:artUrl('crew-nira')},()=>paused);
+      },close,k==='krajok'?{zone,treasure:mirrorCharge?.placedItem()}:{zone,light,trainee:pick()?artUrl('crew-'+pick().k):null,breathPose:R.breathPose,hero:heroFace(),left:artUrl('crew-kan'),right:artUrl('crew-nira')},()=>paused);
     };
   }
 
@@ -9435,7 +9465,7 @@ function openStation(k, emergency = false, atPractice = false) {
     ov.classList.add('g5-overlay');
     ov.classList.toggle('g5-stoke',!training);
     const close=()=>{ minigameQuit?.(); minigameQuit=null; ov.hidden=true; ov.classList.remove('g5-overlay','g5-stoke'); R.walkTo(...R.pos().slice(0,2)); R.lock(false); mgOpen=false; if (mine()) panels(); };
-    minigameQuit=runKrataQte(ov,{g,st,room:R,training,alive:()=>mine() && g.stations.includes(st),onClose:close,mountPause:minigamePause});
+    minigameQuit=runKrataQte(ov,{g,st,room:R,training,portraitFor:actor=>artUrl(actor==='yama'?'hero-yama-profile':'crew-plerng-profile','png',g.zone),alive:()=>mine() && g.stations.includes(st),onClose:close,mountPause:minigamePause});
     panels();
   }
 
@@ -9463,7 +9493,7 @@ function openStation(k, emergency = false, atPractice = false) {
       if (closed || !active() || (sk === 'sala' && g.paused)) return false;
       if (sk === 'sala') {
         if (!g.finishDocumentPuzzle(won)) return false;
-      } else g.finishMinigame(sk, won);
+      } else g.finishMinigame(sk, won, trainee);
       closed = true; teardown();
       sfx(won ? 'coin' : 'crack');
       if (mine()) panels(); refresh();
@@ -9488,6 +9518,8 @@ function openStation(k, emergency = false, atPractice = false) {
       </div>
       <div class="mg-stage" hidden></div>`;
     ov.querySelector('.mg-x').onclick = quit;
+    let trainee=null;
+    const choose=sk==='lan'?strengthPicker(ov.querySelector('.mg-start')):()=>null;
     const pauseButton = ov.querySelector('.doc-pause');
     if (pauseButton) pauseButton.onclick = () => {
       if (g.paused && !pauseOwned) return;
@@ -9502,7 +9534,9 @@ function openStation(k, emergency = false, atPractice = false) {
       const stage = ov.querySelector('.mg-stage'); stage.hidden = false;
       if (sk === 'lan' || sk === 'lokan') mgPause = minigamePause(ov.querySelector('.mg-head'));   // FB12C-Y3 (the document puzzle has its own)
       try {
+        trainee=choose();
         cleanup = game.run(stage, {
+          zone, traineeArt:trainee?artUrl('crew-'+trainee.k):null,
           held: () => !!mgPause?.paused(),
           level: stx.speedLv || 0, alive: () => !closed && active(), paused: () => g.paused,
           reward: () => Math.max(0,Math.min(8,100-g.order)),
@@ -9555,6 +9589,21 @@ function openStation(k, emergency = false, atPractice = false) {
   const cv2 = dlg.querySelector('#st-cv');
   R = makeRoom(cv2, g, def, room, stBg(k), artUrl('BG-Turn-Base', 'webp'), mine);
   R.st = stationHere();
+  R.onResident=(key,x,y)=>{
+    const c=g.crewOf(key);
+    const target={kind:'crew',key,id:'crew:'+key,name:c?.name};
+    const line=c && pickTalk(g,target,{heroName:HERO_NAME,heroTitle:HERO_TITLE});
+    const box=dlg.querySelector('.st-room')||dlg.querySelector('#st-npc').parentElement;
+    box.querySelector('.room-speech')?.remove();
+    const bubble=document.createElement('button');
+    bubble.type='button';bubble.className='room-speech';
+    const [left,top]=R.anchor(x,y,R.crewHeight);
+    bubble.style.left=Math.max(23,Math.min(77,left))+'%';
+    bubble.style.top=Math.max(29,top)+'%';
+    bubble.textContent=line?((line.who||traineeName(c))+' · '+line.text):(getLang()==='en'?'I’m on duty.':'ข้ากำลังทำงานอยู่');
+    bubble.onclick=()=>bubble.remove();box.append(bubble);
+    setTimeout(()=>bubble.remove(),5000);
+  };
   if (room.practice) R.onPracticeProp = requestPractice;
   if (k === 'tea') {
     img(g.pendingRecovery ? 'hero-yama-unconscious' : 'hero-yama-sleep');

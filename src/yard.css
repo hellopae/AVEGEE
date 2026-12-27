@@ -1,0 +1,37 @@
+#mg-ov .mg-x{font-size:0!important;color:transparent!important;background:transparent url(../img/ui/icon-close.webp) center/contain no-repeat!important;width:42px;height:42px;border:0;box-shadow:none;padding:0}
+#mg-ov .mg-x:hover{filter:brightness(1.25)}
+.strength-picker{max-width:100%;padding:10px 16px;border-radius:9px;background:#331c29;color:#ffde98;border:1px solid #dfad58;font:inherit}
+#mg-ov:has(.strength-picker){background:radial-gradient(#402335de,#130c17ec)}
+#mg-ov:has(.mg-lan){padding:0;gap:0}
+#mg-ov:has(.mg-lan) .mg-head{position:absolute;top:3%;right:2%;z-index:3}
+#mg-ov .mg-lan{position:relative;background:center/cover no-repeat;display:block}
+#mg-ov .mg-lan-stand{position:absolute;bottom:25%;left:32%;transform:translateX(-50%)}
+#mg-ov .mg-lan-lifter{height:min(49dvh,35vw);transform-origin:center bottom}
+.ally-lift:after{content:'';position:absolute;inset:45% 25% 15%;background:center/contain no-repeat url(../img/minigames/lan-placed-rock.webp)}
+#mg-ov .mg-lan .lan-power-control{position:absolute;top:47%;left:71%;transform:translate(-50%,-50%);gap:4vw}
+#mg-ov .mg-lan .lan-power-button{width:min(17vw,28dvh);height:min(17vw,28dvh);font-size:clamp(17px,2vw,32px);padding:0}
+#mg-ov .mg-lan .lan-power-gauge{height:30dvh}
+#mg-ov .mg-lan :is(.mg-lan-track,.mg-bar){position:absolute;inset:auto 10% 14% 12%;margin:0;border-radius:30px;border:2px solid #fac96c;box-shadow:0 0 0 4px #3f1c12,0 6px 12px #13060dcc;height:4%;background:linear-gradient(to right,#df8925,#ffe081 var(--fill,0%),#24141c var(--fill,0%));overflow:visible}
+#mg-ov .mg-lan .mg-bar{bottom:5%;background:#24141c}
+#mg-ov .mg-lan .mg-bar-fill{height:100%;background:linear-gradient(#ff9481,#cc2437 65%,#890e22);border-radius:30px}
+.mg-lan :is(.mg-lan-track,.mg-bar):before{content:'';position:absolute;left:-6%;top:50%;transform:translate(-50%,-50%);height:185%;aspect-ratio:1;background:center/contain no-repeat url(../img/ui/drill-clock.svg)}
+.mg-lan .mg-lan-track:before{background-image:url(../img/minigames/lan-placed-rock.webp)}
+.lift-count{position:absolute;inset:0;display:grid;place-content:center;color:white;text-shadow:0 1px 3px #210d03;font-size:clamp(11px,2dvh,22px)}
+#mg-ov:has(.g5-trainee) .g5-content{justify-content:center;margin:auto;overflow:auto;max-height:100%}
+#mg-ov .g5-trainee,[data-boon-reward],#map-travel-panel{background:linear-gradient(140deg,#4d2937,#20131eee 76%)!important;border:1px solid #d4a75f!important;border-radius:18px!important;box-shadow:inset 0 0 0 4px #2e1820,inset 0 0 0 5px #826038,0 12px 34px #10081199;padding:clamp(12px,2vw,30px)!important;text-align:center}
+#mg-ov .g5-trainee button img{display:block;margin:auto;height:min(26dvh,20vw);width:100%;object-fit:contain}
+#map-travel-panel p,[data-boon-reward] h2{color:#ffdf9e;font-family:var(--font-display);font-size:clamp(16px,1.4vw,24px)}
+#map-travel-panel button{padding:9px 20px;margin:5px;border-radius:24px;border:1px solid #dcb96b}
+#map-travel-panel button:first-of-type{background:linear-gradient(#fff0bc,#e8a544);color:#371909;font-weight:bold}
+[data-boon-reward] .row-truth{margin:7px 0;background:#170e19aa;border-radius:9px;border-left:3px solid #e0b66b}
+[data-boon-reward] .row{justify-content:center;margin-top:16px}
+.room-speech{position:absolute;z-index:12;transform:translate(-50%,-100%);width:min(40%,350px);padding:12px 16px;color:#fff0cc;border:1px solid #dcac61;background:#22131ff5;box-shadow:0 5px 24px #13080b99;border-radius:15px;pointer-events:auto;text-wrap:balance}
+.fig.foe[data-foe-id="sword-practice-dummy"] img:not(.fx){scale:1.48;transform-origin:50% 95%}
+
+#mg-ov .g5-trainee button{display:flex;flex-direction:column;align-items:center;gap:6px;height:auto;max-height:none;padding:8px 10px;color:#371c12;line-height:1.5}
+#mg-ov .g5-trainee button img{height:min(21dvh,17vw);object-fit:contain;aspect-ratio:1;border-radius:8px}
+#mg-ov .g5-trainee button:disabled{opacity:.8}
+
+#mg-ov .g5-trainee button img{order:-1}
+[data-boon-reward] .row-truth{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:12px;text-align:left;padding:10px 16px}
+[data-boon-reward] .row-truth img{width:38px;height:38px;object-fit:contain}

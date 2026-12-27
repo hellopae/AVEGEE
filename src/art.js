@@ -150,7 +150,7 @@ export function artUrl(key, ext = 'png', sourceZone = null) {
   if (z === 'cyberhell' && (key === 'crew-guard' || key === 'crew-guard-profile')) return `img/z4-events/guard-watson03${key.endsWith('-profile') ? '-profile' : ''}.webp`;   // T8b/2: Zone 4's Guard is WATSON-03
   if (z === 'west' && (key === 'crew-guard' || key === 'crew-guard-profile')) return `img/z3-events/guard-vanhelsing-west${key.endsWith('-profile') ? '-profile' : ''}.webp`;
   if (z === 'west' && (key === 'crew-boon' || key === 'crew-boon-profile')) return `img/West/crew-boon-west${key.endsWith('-profile') ? '-profile' : ''}-f.webp`;
-  if (key === 'lian-standing') return 'img/talk/liangang-asia-normal.webp';
+  if (key === 'lian-standing') return 'img/summon/battle-liangang.webp';
   if (key === 'hero-boss-seated' && z === 'west') return 'img/West/hero-boss-west-seated-v2.webp';
   const themed = themeArt(key, z);
   if (themed) return themed;

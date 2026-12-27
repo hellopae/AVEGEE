@@ -4,7 +4,8 @@ import { t } from '../i18n.js';
 import { stokePosition, stokeHit, trainingRadius, trainingHit, trainingFar, TRAINING_RESET, FIRE_MAX_LEVEL, FIRE_BONUS_PER_LEVEL } from '../krata-control.js';
 
 // One room-owned overlay. All input and animation are removed by stop().
-export function runKrataQte(host, {g, st, room, training=false, alive, onClose, mountPause=null}) {
+const firePicture=(actor,zone)=>actor==='yama'?(zone==='th'?'img/krata-minigame/yama-cutscene.webp':`img/hero-yama-${zone}-fire-cutscene-v3.webp`):(zone==='th'?'img/krata-minigame/plerng-cutscene.webp':`img/krata-minigame/plerng-${zone}-training-v2.webp`);
+export function runKrataQte(host, {g, st, room, training=false, alive, onClose, portraitFor, mountPause=null}) {
   const events=new AbortController();
   let pause=null;   // FB12C-Y3: the window's own pause button, there only while the fire is being played
   const frozen=()=>g.paused || document.hidden || !!pause?.paused();
@@ -39,7 +40,7 @@ export function runKrataQte(host, {g, st, room, training=false, alive, onClose, 
     elapsed=0; last=performance.now();
     pause=mountPause?.(host.querySelector('.mg-head'));
     const zone=['th','asia','west','cyberhell'].includes(g.zone)?g.zone:'th';
-    const portrait=actor==='yama'?(zone==='th'?'img/krata-minigame/yama-cutscene.webp':`img/hero-yama-${zone}-fire-cutscene-v3.webp`):(zone==='th'?'img/krata-minigame/plerng-cutscene.webp':`img/krata-minigame/plerng-${zone}-training-v2.webp`);
+    const portrait=firePicture(actor,zone);
     body.innerHTML=training ? `<div class="g5-count" aria-live="polite">🔥 0/5 · ${t('g5.misses')} 0/3</div><div class="g5-closeup"><img class="g5-portrait" src="${portrait}" alt=""><div class="g5-orb" style="left:${actor === 'yama' ? 39 : 31}%;top:${actor === 'yama' ? 49 : 54}%"><img src="img/krata-minigame/fireball.webp" alt=""><i class="g5-green"></i><i class="g5-white"></i></div></div><button class="btn-gold" data-fire type="button">${t('g5.fire')}</button><small class="g5-round-message" role="status">${t('g5.hintIdle')}</small>`
       : `<p>${t('g5.approach')}</p><div class="g5-bar"><i class="g5-zone"></i><i class="g5-needle"></i></div><button class="btn-gold" data-fire type="button" disabled>${t('g5.fire')}</button>`;
     if (!training) room.walkTo(...stApproach());
@@ -148,6 +149,8 @@ export function runKrataQte(host, {g, st, room, training=false, alive, onClose, 
       const progress=document.createElement('small');
       progress.textContent=t('g5.fireProgress', { bonus:Math.round(FIRE_BONUS_PER_LEVEL*100), level:state.level, max:FIRE_MAX_LEVEL });
       b.onclick=()=>play(actor);
+      const face=document.createElement('img');
+      face.src=portraitFor?.(actor)||firePicture(actor,g.zone);face.alt='';b.append(face);
       card.append(b,progress);
       if (why || zoneClaimed(g,'fire') || state.level >= FIRE_MAX_LEVEL) {
         const status=document.createElement('small');
