@@ -145,7 +145,7 @@ def inspect(page, report):
     for tab in ['items', 'outfits', 'weapons']:
         visit(tab, '#bag-panel-'+tab, click('#hud-bag' if tab=='items' else '#bag-tab-'+tab))
     close()
-    visit('settings', '#s-lang-toggle', click('#hud-settings'))
+    visit('settings', 'dialog.settings-modal[open] #s-save', click('#hud-settings'))
     close()
     visit('krata', '#st-cv', review("ui.openStation('krata')"))
     close()

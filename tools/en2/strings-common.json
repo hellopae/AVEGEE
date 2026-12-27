@@ -67747,10 +67747,41 @@
     "status": "missing"
   },
   {
+    "id": "3804931d39086b73733d",
+    "th": "กำลังโหลดภาษาไทย…",
+    "file": "src/ui.js",
+    "line": 10490,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "missing"
+  },
+  {
+    "id": "9cac224233e96e28b1c7",
+    "th": "โหลดภาษาอังกฤษไม่สำเร็จ กรุณาโหลดหน้าเกมใหม่แล้วลองอีกครั้ง",
+    "file": "src/ui.js",
+    "line": 10507,
+    "kind": "ui",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "has_en",
+    "en": "Could not load Thai. Please reload the page and try again."
+  },
+  {
     "id": "c946f9f70e4326509ea7",
     "th": "บันทึกไม่ได้",
     "file": "src/ui.js",
-    "line": 10502,
+    "line": 10546,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67766,7 +67797,7 @@
     "id": "3f65c7a08968d216c9bf",
     "th": "ปิด",
     "file": "src/ui.js",
-    "line": 10502,
+    "line": 10546,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67782,7 +67813,7 @@
     "id": "f066b461c673acf434a3",
     "th": "อ่านข้อมูลเซฟเดิมไม่ได้ ข้อมูลยังเก็บไว้และไม่ถูกเขียนทับ",
     "file": "src/ui.js",
-    "line": 10521,
+    "line": 10565,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67795,26 +67826,10 @@
     "en": "Existing save data could not be read. It has not been overwritten."
   },
   {
-    "id": "45d5a7e2456eaee91f3e",
-    "th": "เปลี่ยนภาษา / change language",
-    "file": "src/ui.js",
-    "line": 10606,
-    "kind": "ui",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": false,
-    "variables": [],
-    "status": "has_en",
-    "en": "Change language"
-  },
-  {
     "id": "6998b70ba7d03c91e835",
     "th": "สามร้อยปีที่ไม่มีใครอยากพูดถึง",
     "file": "src/ui.js",
-    "line": 10739,
+    "line": 10769,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -67829,7 +67844,7 @@
     "id": "5709d515c8628d1c56f8",
     "th": "โซนสุวรรณภูมิเคยมีผู้คุมสิบสองคน ตอนนี้เหลือสองคน และสำนวนที่ยังไม่มีใครกล้าเปิดอ่าน",
     "file": "src/ui.js",
-    "line": 10739,
+    "line": 10769,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -67844,7 +67859,7 @@
     "id": "999c9f75a68df5a651ba",
     "th": "งานแรกของลูกพญายม",
     "file": "src/ui.js",
-    "line": 10740,
+    "line": 10770,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -67859,7 +67874,7 @@
     "id": "e11ad0bbf1db428d62a2",
     "th": "“เจ้าจะไม่ตัดสินจากหน้าตา จากคำร่ำลือ หรือจากความโกรธของตัวเอง” พ่อวางตรายมบาทลงในมือยมบาทน้อย",
     "file": "src/ui.js",
-    "line": 10740,
+    "line": 10770,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -67874,7 +67889,7 @@
     "id": "9e84f06822f9645ae7d1",
     "th": "แฟ้มเล่มแรก",
     "file": "src/ui.js",
-    "line": 10741,
+    "line": 10771,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -67889,7 +67904,7 @@
     "id": "d5bd7aacc0ee5343f372",
     "th": "“นิราจะอ่านสำนวนให้ท่าน และแค่คอยช่วยอยู่ด้านหลัง” พ่อแนะนำก่อนให้นิราเปิดแฟ้ม นิราอ่านเพียงสิ่งที่คนบนโลกเห็น บางวิญญาณดูดี บางวิญญาณดูร้าย แต่สิ่งที่ซ่อนอยู่จะปรากฏก็ต่อเมื่อเจ้าสอบสวน",
     "file": "src/ui.js",
-    "line": 10741,
+    "line": 10771,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -67904,7 +67919,7 @@
     "id": "a239f605e20a709912c0",
     "th": "คำตัดสินเดินได้",
     "file": "src/ui.js",
-    "line": 10742,
+    "line": 10772,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -67919,7 +67934,7 @@
     "id": "1f80891e4859fb25f7b3",
     "th": "เมื่อออกหมาย ยมทูตจะพาวิญญาณไปยังสถานที่ที่เจ้าสร้างไว้ ตัดสินให้ตรงกรรมและตรงวาระ เพราะทุกคำสั่งมีผลตามมา",
     "file": "src/ui.js",
-    "line": 10742,
+    "line": 10772,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -67934,7 +67949,7 @@
     "id": "f71dadccb36930873408",
     "th": "กฎข้อเดียวที่ห้ามลืม",
     "file": "src/ui.js",
-    "line": 10743,
+    "line": 10773,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -67949,7 +67964,7 @@
     "id": "d325ca8e12fe656e3673",
     "th": "“ทัณฑ์ที่เกินกรรมไม่ได้หายไปไหน มันกลับมาอยู่ในบัญชีของผู้ตัดสิน” พ่อให้ ${BAL.startCoin} เบี้ยกรรม แล้วปล่อยให้เจ้ารับสำนวนแรก",
     "file": "src/ui.js",
-    "line": 10743,
+    "line": 10773,
     "kind": "story",
     "speaker": null,
     "context": {
@@ -67966,7 +67981,7 @@
     "id": "f235ff8873e76175c416",
     "th": "<div class=\"intro-comic\" role=\"region\" aria-label=\"เรื่องเปิดเกม หน้า ${page + 1} จาก ${pages.length}\">\n      <div class=\"intro-comic-frame\">\n        <img src=\"${image}\" alt=\"\" onerror=\"this.onerror=null;this.src='${artUrl(p.art)}'\">\n        <div class=\"intro-comic-head\"><span>อเวจี · บทนำ</span><span>${page + 1} / ${pages.length}</span></div>\n      </div>\n      <div class=\"intro-comic-caption\"><h2>${esc(p.title)}</h2><p>${esc(p.line)}</p></div>\n      <div class=\"intro-comic-controls\"><button id=\"intro-skip\">${fromTitle ? 'ปิดบทนำ' : 'ข้ามบทนำ'}</button><button class=\"gold\" id=\"intro-next\">${page + 1 === pages.length ? (fromTitle ? 'กลับหน้าเมนู' : 'รับงาน') : 'หน้าถัดไป →'}</button></div>\n    </div>",
     "file": "src/ui.js",
-    "line": 10748,
+    "line": 10778,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -67990,7 +68005,7 @@
     "id": "6eaca6c5e4c2074adfcd",
     "th": "ปิดบทนำ",
     "file": "src/ui.js",
-    "line": 10754,
+    "line": 10784,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68005,7 +68020,7 @@
     "id": "f5254f8b01597e764154",
     "th": "ข้ามบทนำ",
     "file": "src/ui.js",
-    "line": 10754,
+    "line": 10784,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68020,7 +68035,7 @@
     "id": "c7edd7afbd337146e9da",
     "th": "กลับหน้าเมนู",
     "file": "src/ui.js",
-    "line": 10754,
+    "line": 10784,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68035,7 +68050,7 @@
     "id": "b15fde06be24d9b5a775",
     "th": "รับงาน",
     "file": "src/ui.js",
-    "line": 10754,
+    "line": 10784,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -68050,7 +68065,7 @@
     "id": "5c7cebbf61f2a4762d21",
     "th": "หน้าถัดไป →",
     "file": "src/ui.js",
-    "line": 10754,
+    "line": 10784,
     "kind": "ui",
     "speaker": null,
     "context": {

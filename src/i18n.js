@@ -1972,6 +1972,15 @@ export function lookupEnglish(th,context) {
     ?? dictionary?.get(th);
 }
 
+// Home waits for the full dictionary before committing the preference.
+// Existing saves may still boot with the built-in fallback when offline.
+export async function preloadLanguage(next) {
+  if (next === 'th') return;
+  if (next !== 'en') throw Error('Unsupported language');
+  await prepareEnglish();
+  if (!dictionary) throw Error('English dictionary unavailable');
+}
+
 function prepareEnglish() {
   return loading ??= import('./en2-dict.js').then(module=>{
     if (!(module.default instanceof Map)) throw Error('Invalid EN2 dictionary');

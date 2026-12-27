@@ -256,7 +256,8 @@
 | src/ui.js:9912 | ui · textContent | t(key, vars) |
 | src/ui.js:10161 | ui · modal | t(key, vars) |
 | src/ui.js:10353 | ui · modal | t(key, vars) |
-| src/ui.js:10748 | ui · innerHTML | t(key, vars) |
-| src/ui.js:10754 | ui · innerHTML | t(key, vars) |
+| src/ui.js:10490 | ui · textContent | t(key, vars) |
+| src/ui.js:10778 | ui · innerHTML | t(key, vars) |
+| src/ui.js:10784 | ui · innerHTML | t(key, vars) |
 | src/worker-ui.js:11 | ui · HTML | t(key, vars) |
 | src/worker-ui.js:15 | ui · HTML | t(key, vars) |

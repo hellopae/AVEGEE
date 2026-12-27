@@ -150,7 +150,7 @@ import { soulKey, artUrl, img, zoneImg, bindZone, bindHeroStyle, warmZone, drawC
 import { DEDICATED_SPIRIT_ART } from './regional-spirits.js';
 import { MINIGAMES } from './minigames/index.js?v=20261009-book-art-g5-h4';   // มินิเกม "เร่งการทำงาน" — ชุดที่ 9 คุณเป้ 24 ก.ย. 2569
 import { makeFrontierWalk, removeSessionEnemy, frontierSceneLoad, standAtRoadMouth, keeperTalkReady } from './frontier.js';   // แผนที่ชายแดน — ข้อ A ชุด 14
-import { t, getLang, setLang, onLangChange, applyI18n } from './i18n.js';
+import { t, getLang, setLang, onLangChange, applyI18n, preloadLanguage } from './i18n.js';
 import { pickText } from './boss-skills.js';   // BOSS-SKILLS   // ข้อ C ชุด 15 — ชั้นแปล TH/ENG
 import { STORY, ABILITY_REWARDS, storyOf, storyKeyOf } from './story.js';
 import { storySteps, scriptLines, noticeLines, parseScript, hasSpeech, testimonyScene } from './talk-script.js';
@@ -10454,9 +10454,12 @@ function startPlay(fresh) {
 }
 
 /** โลโก้หน้าปกมีสองไฟล์แยกภาษา (ข้อ A.1) — สลับ src ตรงๆ ไม่ต้องวาดใหม่ทั้งหน้า */
+const titleLogoUrl = lang => lang === 'en' ? 'img/ui/logo-eng.webp' : 'img/ui/logo-th.webp';
 function applyTitleLang() {
+  for (const button of titleEl.querySelectorAll('[data-home-lang]'))
+    button.setAttribute('aria-pressed', String(button.dataset.homeLang === getLang()));
   const logo = $('#title-logo');
-  const src = getLang() === 'en' ? 'img/ui/logo-eng.webp' : 'img/ui/logo-th.webp';
+  const src = titleLogoUrl(getLang());
   if (logo) logo.src = src;
   const splashLogo = $('#splash-logo');
   if (splashLogo) splashLogo.src = src;
@@ -10470,6 +10473,47 @@ onLangChange(() => {
   if (dlg.open) dlg.firstElementChild?.repaintLanguage?.();
   if (dlg.open && dlg.classList.contains('bag')) renderBag();
 });
+function bindHomeLanguage() {
+  const loading = $('#home-language-load');
+  const status = $('#home-language-status');
+  const spinner = loading.querySelector('.language-spinner');
+  const close = loading.querySelector('button');
+  close.onclick = () => loading.close();
+  loading.oncancel = event => { if (close.hidden) event.preventDefault(); };
+  for (const button of titleEl.querySelectorAll('[data-home-lang]')) {
+    button.onclick = async () => {
+      const next = button.dataset.homeLang;
+      if (started || loading.open || next === getLang()) return;
+      close.hidden = true;
+      spinner.hidden = false;
+      status.lang = next;
+      status.textContent = next === 'en' ? 'Loading English…' : 'กำลังโหลดภาษาไทย…';
+      loading.showModal();
+      let timer;
+      try {
+        const logo = new Image();
+        logo.src = titleLogoUrl(next);
+        // Keep the message readable on a warm cache. Never apply a timed-out selection.
+        await Promise.race([
+          Promise.all([preloadLanguage(next), logo.decode(), new Promise(resolve => setTimeout(resolve, 500))]),
+          new Promise((_, reject) => { timer = setTimeout(() => reject(Error('Language load timed out')), 15000); })
+        ]);
+        await setLang(next);
+        loading.close();
+      } catch (error) {
+        console.warn('Home language', error);
+        status.lang = getLang();
+        status.textContent = getLang() === 'en' ? 'Could not load Thai. Please reload the page and try again.' :
+          'โหลดภาษาอังกฤษไม่สำเร็จ กรุณาโหลดหน้าเกมใหม่แล้วลองอีกครั้ง';
+        spinner.hidden = true;
+        close.hidden = false;
+        close.focus();
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+  }
+}
 function buildTitle() {
   // เบราว์เซอร์ห้ามเล่นเสียงก่อนผู้ใช้แตะจอ — ปลุกเพลงหน้าปกตอนแตะครั้งแรกที่ไหนก็ได้บนปก
   const wake = () => { unlock(); bgm('bgm-title'); titleEl.removeEventListener('pointerdown', wake); };
@@ -10489,7 +10533,7 @@ function buildTitle() {
     probe.src = url;
   })(['img/cover-v4.webp', 'img/cover-v3.webp', 'img/cover.webp']);   // v4 = ยมฯ หันหลัง ตรงกับเฟรมสุดท้ายของ intro-opening-v3 (cover-v5 ยมฯ หันหน้า ไม่ใช้แล้ว)
 
-  // โลโก้/ปุ่ม เปลี่ยนภาษาทันทีไม่ต้องรีโหลด (ข้อ C1) — สลับจริงทำที่หน้าตั้งค่า (ข้อ B)
+  bindHomeLanguage();
   applyTitleLang();
   applyI18n(titleEl);
 
@@ -10546,12 +10590,11 @@ function openSaveSlots(message='') {
 }
 
 // ---------- ตั้งค่า ----------
-/** ปุ่มบันทึก/สลับภาษามีภาพแยกไทย/อังกฤษ (ข้อ B) — เรียกทุกครั้งที่เปิดกล่องตั้งค่า
+/** ปุ่มบันทึกมีภาพแยกไทย/อังกฤษ (ข้อ B) — เรียกทุกครั้งที่เปิดกล่องตั้งค่า
  *  และทุกครั้งที่ภาษาเปลี่ยนระหว่างกล่องเปิดอยู่ (ผูกกับ onLangChange ด้านล่าง) */
 function paintSettingsLangAssets(d) {
   const en = getLang() === 'en';
   const save = d.querySelector('#s-save-img'); if (save) save.src = en ? 'img/ui/icon-save-eng.webp?v=dr1b1-icons' : 'img/ui/icon-save-th.webp?v=dr1b1-icons';
-  const lg = d.querySelector('#s-lang-img'); if (lg) lg.src = en ? 'img/ui/icon-change-eng.webp?v=dr1b1-icons' : 'img/ui/icon-change-th.webp?v=dr1b1-icons';
 }
 
 /** ข้อ B ชุด 15 — กล่องมืดขอบทอง ตามม็อกอัป UI3-menu-*.jpg
@@ -10601,13 +10644,6 @@ function openSettings() {
     </div>
     <div class="hint settings-gfx-hint" id="s-gfx-hint" aria-live="polite"></div>
 
-    <div class="settings-lang">
-      <label data-t="settings.language"></label>
-      <button id="s-lang-toggle" class="lang-toggle" aria-label="${tx('เปลี่ยนภาษา / change language')}">
-        <img id="s-lang-img" src="img/ui/icon-change-th.webp?v=dr1b1-icons" alt="">
-      </button>
-    </div>
-
     <div class="settings-actions">
       ${inGame ? `<div class="settings-action-wrap"><button id="s-home" class="settings-square" data-t-title="settings.home" data-t-aria="settings.home" aria-label="home">
           <img src="img/ui/icon-home.webp?v=dr1b1-icons" alt=""></button><small data-t="settings.home"></small></div>
@@ -10652,12 +10688,6 @@ function openSettings() {
       d.querySelector('#s-cam').onchange = e => { camera.setEnabled(e.currentTarget.checked); sfx('stamp'); };   // M1: battle / interrogation camera effects
       bindToggle('#s-bgm-toggle', 'bgmOn', 'icon-music', 'icon-music-close');
       bindToggle('#s-sfx-toggle', 'sfxOn', 'icon-sound', 'icon-sound-close');
-      // ปุ่มสองช่อง ไทย/อังกฤษ ในภาพเดียว (icon_change-*.png) — คลิกครึ่งซ้าย/ขวาสลับภาษา (ข้อ B.3)
-      d.querySelector('#s-lang-toggle').onclick = e => {
-        const r = e.currentTarget.getBoundingClientRect();
-        setLang((e.clientX - r.left) < r.width / 2 ? 'th' : 'en');
-      };
-
       const savedHint = d.querySelector('#s-saved-hint');
       d.querySelector('#s-save').onclick = () => {
         if (!started || !g.save()) {savedHint.textContent=slotMenuError(getLang());return;}
