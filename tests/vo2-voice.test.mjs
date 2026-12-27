@@ -1,6 +1,6 @@
 import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import vm from 'node:vm';
 import { getLang, setLang, t } from '../src/i18n.js';
 import { COMBAT_SKILLS } from '../src/combat-skills.js';
@@ -36,7 +36,8 @@ test('VO2: 30 English battle takes, Thai verdicts, separate warm cache per langu
       : [...(['attack','hurt'].includes(event) ? 'ABCDEF' : 'AB')].map(take => event+'-'+take));   // VO5
     for (const take of v.takes) assert.ok(statSync(voiceUrl(v.lang, take)).size > 2000);
   }
-  for (const event of VOICE_GROUPS.verdict) assert.equal(resolveVoice(event, 'en').lang, 'th');
+  for (const event of VOICE_GROUPS.verdict) assert.equal(resolveVoice(event, 'en').lang, event === 'verdict-punish' ? 'en' : 'th');   // TF2: the punishment verdict has an English take
+  assert.ok(existsSync(voiceUrl('en', 'verdict-punish')), 'yama-en-verdict-punish.mp3');
   for (const lang of ['th','en','en']) assert.equal(warmYamaVoice('battle', lang), 31);
   assert.equal(created.length, 62);
   assert.equal(played.length, 0);

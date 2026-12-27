@@ -206,8 +206,10 @@ const TH_TAKES = Object.freeze({
   'verdict-skip':Object.freeze(['verdict-skip']),       // พักคดี
   'verdict-hold':Object.freeze(['verdict-hold']),       // ขังไว้ก่อน / ตะราง
 });
-// Both recordings use the same take IDs for battle. Verdicts still resolve to Thai.
-export const YAMA_VOICE = { th:TH_TAKES, en:BATTLE_TAKES };
+// Both recordings use the same take IDs for battle. English has one verdict line so far (TF2, owner 27 Dec: "to punishment");
+// the other three verdicts still resolve to Thai.
+const EN_TAKES = Object.freeze({ ...BATTLE_TAKES, 'verdict-punish':TH_TAKES['verdict-punish'] });
+export const YAMA_VOICE = { th:TH_TAKES, en:EN_TAKES };
 
 // Only recorded skills may request audio. Add a language to an entry when its file exists.
 const bilingual = ['th', 'en'];
