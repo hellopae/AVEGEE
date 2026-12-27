@@ -144,3 +144,11 @@ export const cooldownText = seconds => `${Math.floor(seconds/60)}:${String(secon
 export function crewCooldown(c, remaining, duration) {
   return `<span class="crew-cooldown" data-cooldown="${esc(c.k)}" role="progressbar" aria-label="ความพร้อม ${esc(c.name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(100*(1-remaining/duration))}"><i style="width:${100*(1-remaining/duration)}%"></i></span><small data-cooldown-label="${esc(c.k)}">${remaining?cooldownText(remaining):'พร้อม'}</small>`;
 }
+
+// Only canonical action data crosses from the wheel to battle state.
+export function selectBattleCommand(battle, action, sourceLabel) {
+  battle.command = action;
+  battle.commandLabel = sourceLabel ?? action;
+  battle.commandTarget = null;
+  battle.commandRecipient = null;
+}

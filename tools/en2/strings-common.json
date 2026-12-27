@@ -24298,8 +24298,8 @@
     "status": "missing"
   },
   {
-    "id": "86f64aedb811cf80e51f",
-    "th": "🔥 ลูกไฟพุ่งเข้ากลางตัว — ${dmg} หน่วย (${t('battle.mp')} ${this.mp}/${this.mpMax})",
+    "id": "736cb5afbfe02244e4fe",
+    "th": "🔥 ลูกไฟพุ่งเข้ากลางตัว — ${dmg} หน่วย (${sourceText('battle.mp')} ${this.mp}/${this.mpMax})",
     "file": "src/game.js",
     "line": 4723,
     "kind": "ui",
@@ -24311,15 +24311,15 @@
     "template": true,
     "variables": [
       "dmg",
-      "t('battle.mp')",
+      "sourceText('battle.mp')",
       "this.mp",
       "this.mpMax"
     ],
     "status": "missing"
   },
   {
-    "id": "f693e9f6124d26f93bd0",
-    "th": "🔥 ยมบาทน้อยพุ่งชนด้วยเพลิงทั่วตัว — ${dmg} หน่วย (${t('battle.mp')} ${this.mp}/${this.mpMax})",
+    "id": "003e29e1e8da1bc61eed",
+    "th": "🔥 ยมบาทน้อยพุ่งชนด้วยเพลิงทั่วตัว — ${dmg} หน่วย (${sourceText('battle.mp')} ${this.mp}/${this.mpMax})",
     "file": "src/game.js",
     "line": 4739,
     "kind": "ui",
@@ -24331,7 +24331,7 @@
     "template": true,
     "variables": [
       "dmg",
-      "t('battle.mp')",
+      "sourceText('battle.mp')",
       "this.mp",
       "this.mpMax"
     ],
@@ -47061,42 +47061,8 @@
     "status": "missing"
   },
   {
-    "id": "fe18e0fe68877c94215f",
-    "th": "เบี้ยกรรม +${p.coin}",
-    "file": "src/quest-panels.js",
-    "line": 15,
-    "kind": "quest",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": true,
-    "variables": [
-      "p.coin"
-    ],
-    "status": "missing"
-  },
-  {
-    "id": "949cde7042ff0038eeb8",
-    "th": "ท่าไม้ตายใหม่ ${p.skill.known?p.skill.name:'???'}",
-    "file": "src/quest-panels.js",
-    "line": 16,
-    "kind": "quest",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": true,
-    "variables": [
-      "p.skill.known?p.skill.name:'???'"
-    ],
-    "status": "missing"
-  },
-  {
-    "id": "7f8201511f8e1f3002a9",
-    "th": "ระดับ${p.label}${p.fight?' · ต้องสู้ก่อนปิดภารกิจ':''} · โบนัส ${parts.join(' · ')} · ยังได้ของตามทางที่เลือกอีก",
+    "id": "0630bb46ec27af36832f",
+    "th": "เบี้ยกรรม +{coin}",
     "file": "src/quest-panels.js",
     "line": 17,
     "kind": "quest",
@@ -47107,17 +47073,51 @@
     },
     "template": true,
     "variables": [
-      "p.label",
-      "p.fight?' · ต้องสู้ก่อนปิดภารกิจ':''",
-      "parts.join(' · ')"
+      "coin"
     ],
     "status": "missing"
   },
   {
-    "id": "de8466dc51a94359e176",
+    "id": "658bef9fe64476a61604",
+    "th": "ท่าไม้ตายใหม่ {skill}",
+    "file": "src/quest-panels.js",
+    "line": 18,
+    "kind": "quest",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": true,
+    "variables": [
+      "skill"
+    ],
+    "status": "missing"
+  },
+  {
+    "id": "a45a60cc85e538ec3ecf",
+    "th": "ระดับ{tier}{fight} · โบนัส {parts} · ยังได้ของตามทางที่เลือกอีก",
+    "file": "src/quest-panels.js",
+    "line": 19,
+    "kind": "quest",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": true,
+    "variables": [
+      "tier",
+      "fight",
+      "parts"
+    ],
+    "status": "missing"
+  },
+  {
+    "id": "1d388de4895c6b93d2b1",
     "th": " · ต้องสู้ก่อนปิดภารกิจ",
     "file": "src/quest-panels.js",
-    "line": 17,
+    "line": 20,
     "kind": "quest",
     "speaker": null,
     "context": {
@@ -47129,10 +47129,10 @@
     "status": "missing"
   },
   {
-    "id": "1ba16678e2ec0be280f6",
-    "th": "เบี้ยกรรม ${r.coin>0?'+':''}${r.coin}",
+    "id": "9c6d411e800d7a3b4502",
+    "th": "เบี้ยกรรม {coin}",
     "file": "src/quest-panels.js",
-    "line": 22,
+    "line": 27,
     "kind": "quest",
     "speaker": null,
     "context": {
@@ -47141,16 +47141,15 @@
     },
     "template": true,
     "variables": [
-      "r.coin>0?'+':''",
-      "r.coin"
+      "coin"
     ],
     "status": "missing"
   },
   {
-    "id": "444342307267e771eafa",
-    "th": "ท่าไม้ตายใหม่ ${COMBAT_SKILLS[r.skill]?.name||''}",
+    "id": "b1dc6197718d17b01565",
+    "th": "ท่าไม้ตายใหม่ {skill}",
     "file": "src/quest-panels.js",
-    "line": 24,
+    "line": 30,
     "kind": "quest",
     "speaker": null,
     "context": {
@@ -47159,15 +47158,49 @@
     },
     "template": true,
     "variables": [
-      "COMBAT_SKILLS[r.skill]?.name||''"
+      "skill"
     ],
     "status": "missing"
   },
   {
-    "id": "354e25f58c7313664987",
-    "th": "ภารกิจ · ",
+    "id": "8790193f8d17e673477c",
+    "th": "ภารกิจ · {title}",
     "file": "src/quest-panels.js",
-    "line": 29,
+    "line": 35,
+    "kind": "quest",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": true,
+    "variables": [
+      "title"
+    ],
+    "status": "missing"
+  },
+  {
+    "id": "9b61f69647bcb053de64",
+    "th": "ภารกิจ ({count})",
+    "file": "src/quest-panels.js",
+    "line": 35,
+    "kind": "quest",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": true,
+    "variables": [
+      "count"
+    ],
+    "status": "missing"
+  },
+  {
+    "id": "ed09db5c183389670bae",
+    "th": "ภารกิจที่กำลังทำ",
+    "file": "src/quest-panels.js",
+    "line": 41,
     "kind": "quest",
     "speaker": null,
     "context": {
@@ -47176,50 +47209,13 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
-  },
-  {
-    "id": "677f4e0cc4acc41b6244",
-    "th": "ภารกิจ (",
-    "file": "src/quest-panels.js",
-    "line": 29,
-    "kind": "quest",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": false,
-    "variables": [],
-    "status": "missing"
-  },
-  {
-    "id": "fbb1e57629ec95923459",
-    "th": "<div class=\"quest-tracker-heading\"><b>ภารกิจที่กำลังทำ</b><span>${entries.length}</span></div><button type=\"button\" data-tracker-entry=\"${esc(entry.id)}\"><strong>${esc(entry.title)}</strong><span>${entry.paused?'ดำเนินต่อได้หลังเหตุการณ์หลักจบ':esc(entry.objective)}</span><small>${esc(zoneName(entry.zone))} · ${esc(entry.name)}</small></button><button type=\"button\" data-tracker-journal>ดูภารกิจทั้งหมด</button>",
-    "file": "src/quest-panels.js",
-    "line": 34,
-    "kind": "quest",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": true,
-    "variables": [
-      "entries.length",
-      "esc(entry.id)",
-      "esc(entry.title)",
-      "entry.paused?'ดำเนินต่อได้หลังเหตุการณ์หลักจบ':esc(entry.objective)",
-      "esc(zoneName(entry.zone))",
-      "esc(entry.name)"
-    ],
     "status": "missing"
   },
   {
     "id": "84472f31a56ef4a110af",
     "th": "ดำเนินต่อได้หลังเหตุการณ์หลักจบ",
     "file": "src/quest-panels.js",
-    "line": 34,
+    "line": 42,
     "kind": "quest",
     "speaker": null,
     "context": {
@@ -47231,12 +47227,59 @@
     "status": "missing"
   },
   {
-    "id": "6991f4af7a28ccd08106",
-    "th": "ได้รับแล้ว: ",
+    "id": "52235e4f982da6c66ec4",
+    "th": "ดูภารกิจทั้งหมด",
     "file": "src/quest-panels.js",
-    "line": 39,
+    "line": 43,
+    "kind": "quest",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "missing"
+  },
+  {
+    "id": "e73e765772d3b45c0651",
+    "th": "ได้รับแล้ว: {receipt}",
+    "file": "src/quest-panels.js",
+    "line": 51,
     "kind": "quest",
     "speaker": "ได้รับแล้ว",
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": true,
+    "variables": [
+      "receipt"
+    ],
+    "status": "missing"
+  },
+  {
+    "id": "c56cca7d767d84b6044a",
+    "th": "กำลังติดตาม",
+    "file": "src/quest-panels.js",
+    "line": 53,
+    "kind": "quest",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "missing"
+  },
+  {
+    "id": "3a7f42d9c1541f547300",
+    "th": "ติดตาม",
+    "file": "src/quest-panels.js",
+    "line": 53,
+    "kind": "quest",
+    "speaker": null,
     "context": {
       "before": null,
       "after": null
@@ -47249,7 +47292,7 @@
     "id": "ab0329d94f8dd12e4caa",
     "th": "อ่านบันทึก",
     "file": "src/quest-panels.js",
-    "line": 40,
+    "line": 56,
     "kind": "quest",
     "speaker": null,
     "context": {
@@ -47264,7 +47307,7 @@
     "id": "3fccfde1e47782706708",
     "th": "ดูรายละเอียด",
     "file": "src/quest-panels.js",
-    "line": 40,
+    "line": 56,
     "kind": "quest",
     "speaker": null,
     "context": {
@@ -47276,10 +47319,10 @@
     "status": "missing"
   },
   {
-    "id": "e15b0af1f43684156ca3",
-    "th": "กำลังติดตาม",
+    "id": "8f8c103fda42918a44b7",
+    "th": "บันทึกเนื้อเรื่อง",
     "file": "src/quest-panels.js",
-    "line": 40,
+    "line": 59,
     "kind": "quest",
     "speaker": null,
     "context": {
@@ -47291,10 +47334,10 @@
     "status": "missing"
   },
   {
-    "id": "6d9bb379de7830ea7d55",
-    "th": "ติดตาม",
+    "id": "b195e03ad88223f1610b",
+    "th": "ภารกิจ",
     "file": "src/quest-panels.js",
-    "line": 40,
+    "line": 62,
     "kind": "quest",
     "speaker": null,
     "context": {
@@ -47306,10 +47349,25 @@
     "status": "missing"
   },
   {
-    "id": "87a08407c96283206c64",
-    "th": "<section class=\"quest-journal-card\"><h3>บันทึกเนื้อเรื่อง</h3>${g.journalNotes.map(note=>`<p>${esc(noteText(note))}</p>`).join('')}</section>",
+    "id": "6ec76cebf0a1fbc77210",
+    "th": "รับเรื่องจากเจ้าของภารกิจเมื่อเดินไปคุยด้วย งานที่รับแล้วบันทึกต่อในช่องเซฟเดิม",
     "file": "src/quest-panels.js",
-    "line": 42,
+    "line": 62,
+    "kind": "quest",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": false,
+    "variables": [],
+    "status": "missing"
+  },
+  {
+    "id": "0a457779c1c428ef804d",
+    "th": "กำลังทำ ({count})",
+    "file": "src/quest-panels.js",
+    "line": 63,
     "kind": "quest",
     "speaker": null,
     "context": {
@@ -47318,38 +47376,30 @@
     },
     "template": true,
     "variables": [
-      "g.journalNotes.map(note=>`<p>${esc(noteText(note))}</p>`).join('')"
+      "count"
     ],
     "status": "missing"
   },
   {
-    "id": "ea5353d5566e9d65b7e1",
-    "th": "<section class=\"quest-book\"><h2>ภารกิจ</h2><p>รับเรื่องจากเจ้าของภารกิจเมื่อเดินไปคุยด้วย งานที่รับแล้วบันทึกต่อในช่องเซฟเดิม</p>${notes}<section data-quest-group=\"active\"><h3>กำลังทำ (${active.length})</h3>${active.length?active.map(e=>card(QUESTS.find(q=>q.id===e.id),e.paused?'พักระหว่างเหตุการณ์หลัก':'รับแล้ว',e.objective,true)).join(''):'<p>ยังไม่มีภารกิจที่รับไว้</p>'}</section><section data-quest-group=\"available\"><h3>พร้อมให้ไปคุย (${available.length})</h3>${available.length?available.map(q=>card(q,'ยังไม่ได้รับ','เดินไปคุยกับเจ้าของภารกิจเพื่อรับเรื่อง')).join(''):'<p>ยังไม่มีเรื่องใหม่ที่พร้อมให้รับ</p>'}</section><section data-quest-group=\"done\"><h3>เสร็จแล้ว (${done.length})</h3>${done.length?done.map(q=>card(q,'เสร็จแล้ว','ปิดเรื่องและรับรางวัลแล้ว')).join(''):'<p>ยังไม่มีภารกิจที่ปิดแล้ว</p>'}</section></section>",
+    "id": "1539f817c0860942e5e6",
+    "th": "ยังไม่มีภารกิจที่รับไว้",
     "file": "src/quest-panels.js",
-    "line": 44,
+    "line": 63,
     "kind": "quest",
     "speaker": null,
     "context": {
       "before": null,
       "after": null
     },
-    "template": true,
-    "variables": [
-      "notes",
-      "active.length",
-      "active.length?active.map(e=>card(QUESTS.find(q=>q.id===e.id),e.paused?'พักระหว่างเหตุการณ์หลัก':'รับแล้ว',e.objective,true)).join(''):'<p>ยังไม่มีภารกิจที่รับไว้</p>'",
-      "available.length",
-      "available.length?available.map(q=>card(q,'ยังไม่ได้รับ','เดินไปคุยกับเจ้าของภารกิจเพื่อรับเรื่อง')).join(''):'<p>ยังไม่มีเรื่องใหม่ที่พร้อมให้รับ</p>'",
-      "done.length",
-      "done.length?done.map(q=>card(q,'เสร็จแล้ว','ปิดเรื่องและรับรางวัลแล้ว')).join(''):'<p>ยังไม่มีภารกิจที่ปิดแล้ว</p>'"
-    ],
+    "template": false,
+    "variables": [],
     "status": "missing"
   },
   {
     "id": "103fd785e21fc3fa890b",
     "th": "พักระหว่างเหตุการณ์หลัก",
     "file": "src/quest-panels.js",
-    "line": 44,
+    "line": 63,
     "kind": "quest",
     "speaker": null,
     "context": {
@@ -47364,7 +47414,7 @@
     "id": "4596a96144dd572b3163",
     "th": "รับแล้ว",
     "file": "src/quest-panels.js",
-    "line": 44,
+    "line": 63,
     "kind": "quest",
     "speaker": null,
     "context": {
@@ -47376,10 +47426,27 @@
     "status": "missing"
   },
   {
-    "id": "6a50c0c0f407c5dd0d0b",
-    "th": "<p>ยังไม่มีภารกิจที่รับไว้</p>",
+    "id": "f23c1911090f9a8247ff",
+    "th": "พร้อมให้ไปคุย ({count})",
     "file": "src/quest-panels.js",
-    "line": 44,
+    "line": 64,
+    "kind": "quest",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": true,
+    "variables": [
+      "count"
+    ],
+    "status": "missing"
+  },
+  {
+    "id": "12b1071288ed0b7a8460",
+    "th": "ยังไม่มีเรื่องใหม่ที่พร้อมให้รับ",
+    "file": "src/quest-panels.js",
+    "line": 64,
     "kind": "quest",
     "speaker": null,
     "context": {
@@ -47394,7 +47461,7 @@
     "id": "2efa3128843c146d107a",
     "th": "ยังไม่ได้รับ",
     "file": "src/quest-panels.js",
-    "line": 44,
+    "line": 64,
     "kind": "quest",
     "speaker": null,
     "context": {
@@ -47410,7 +47477,7 @@
     "id": "913ee9869d1bd88e24a7",
     "th": "เดินไปคุยกับเจ้าของภารกิจเพื่อรับเรื่อง",
     "file": "src/quest-panels.js",
-    "line": 44,
+    "line": 64,
     "kind": "quest",
     "speaker": null,
     "context": {
@@ -47422,10 +47489,27 @@
     "status": "missing"
   },
   {
-    "id": "ffbb1f7910c14a6ef0bc",
-    "th": "<p>ยังไม่มีเรื่องใหม่ที่พร้อมให้รับ</p>",
+    "id": "bcb05d8a7119b91d8daf",
+    "th": "เสร็จแล้ว ({count})",
     "file": "src/quest-panels.js",
-    "line": 44,
+    "line": 65,
+    "kind": "quest",
+    "speaker": null,
+    "context": {
+      "before": null,
+      "after": null
+    },
+    "template": true,
+    "variables": [
+      "count"
+    ],
+    "status": "missing"
+  },
+  {
+    "id": "d2f9f2d87e04b110f04c",
+    "th": "ยังไม่มีภารกิจที่ปิดแล้ว",
+    "file": "src/quest-panels.js",
+    "line": 65,
     "kind": "quest",
     "speaker": null,
     "context": {
@@ -47440,7 +47524,7 @@
     "id": "624d986397ad64b855a7",
     "th": "เสร็จแล้ว",
     "file": "src/quest-panels.js",
-    "line": 44,
+    "line": 65,
     "kind": "quest",
     "speaker": null,
     "context": {
@@ -47455,22 +47539,7 @@
     "id": "12b2848aec6335ae1c06",
     "th": "ปิดเรื่องและรับรางวัลแล้ว",
     "file": "src/quest-panels.js",
-    "line": 44,
-    "kind": "quest",
-    "speaker": null,
-    "context": {
-      "before": null,
-      "after": null
-    },
-    "template": false,
-    "variables": [],
-    "status": "missing"
-  },
-  {
-    "id": "081a8c9a7850c3cacd1a",
-    "th": "<p>ยังไม่มีภารกิจที่ปิดแล้ว</p>",
-    "file": "src/quest-panels.js",
-    "line": 44,
+    "line": 65,
     "kind": "quest",
     "speaker": null,
     "context": {
@@ -65095,7 +65164,7 @@
     "id": "c946f9f70e4326509ea7",
     "th": "บันทึกไม่ได้",
     "file": "src/ui.js",
-    "line": 10465,
+    "line": 10466,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65111,7 +65180,7 @@
     "id": "3f65c7a08968d216c9bf",
     "th": "ปิด",
     "file": "src/ui.js",
-    "line": 10465,
+    "line": 10466,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65127,7 +65196,7 @@
     "id": "f066b461c673acf434a3",
     "th": "อ่านข้อมูลเซฟเดิมไม่ได้ ข้อมูลยังเก็บไว้และไม่ถูกเขียนทับ",
     "file": "src/ui.js",
-    "line": 10484,
+    "line": 10485,
     "kind": "ui",
     "speaker": null,
     "context": {
@@ -65140,10 +65209,10 @@
     "en": "Existing save data could not be read. It has not been overwritten."
   },
   {
-    "id": "709703a7b6406b68a882",
-    "th": "<div class=\"settings-head\">\n      <img class=\"settings-gear\" src=\"img/ui/icon-setting2.webp?v=dr1b1-icons\" alt=\"\">\n      <span class=\"settings-title-pill\" data-t=\"settings.title\"></span>\n      <button class=\"settings-close\" data-close aria-label=\"close\">${CLOSE_IMG}</button>\n    </div>\n\n    <div class=\"settings-row\" data-off=\"${AUDIO.bgmOn === false}\">\n      <button type=\"button\" id=\"s-bgm-toggle\" class=\"settings-row-icon settings-row-toggle\" aria-pressed=\"${AUDIO.bgmOn === false}\"\n        aria-label=\"${esc(t('settings.musicToggle'))}\" title=\"${esc(t('settings.musicToggle'))}\"><img src=\"img/ui/${AUDIO.bgmOn === false ? 'icon-music-close' : 'icon-music'}.webp?v=dr1b1-icons\" alt=\"\"></button>\n      <div class=\"settings-row-body\">\n        <label for=\"s-bgm\"><span data-t=\"settings.music\"></span><output for=\"s-bgm\" id=\"s-bgm-value\">${Math.round(AUDIO.bgm * 100)}%</output></label>\n        <input type=\"range\" id=\"s-bgm\" min=\"0\" max=\"100\" value=\"${Math.round(AUDIO.bgm * 100)}\">\n      </div>\n    </div>\n    <div class=\"settings-row\" data-off=\"${AUDIO.sfxOn === false}\">\n      <button type=\"button\" id=\"s-sfx-toggle\" class=\"settings-row-icon settings-row-toggle\" aria-pressed=\"${AUDIO.sfxOn === false}\"\n        aria-label=\"${esc(t('settings.soundsToggle'))}\" title=\"${esc(t('settings.soundsToggle'))}\"><img src=\"img/ui/${AUDIO.sfxOn === false ? 'icon-sound-close' : 'icon-sound'}.webp?v=dr1b1-icons\" alt=\"\"></button>\n      <div class=\"settings-row-body\">\n        <label for=\"s-sfx\"><span data-t=\"settings.sounds\"></span><output for=\"s-sfx\" id=\"s-sfx-value\">${Math.round(AUDIO.sfx * 100)}%</output></label>\n        <input type=\"range\" id=\"s-sfx\" min=\"0\" max=\"100\" value=\"${Math.round(AUDIO.sfx * 100)}\">\n      </div>\n    </div>\n    <div class=\"hint\" data-t=\"settings.audioHint\"></div>\n\n    <label class=\"settings-row cam-row\" for=\"s-cam\">\n      <span data-t=\"settings.camera\"></span>\n      <input type=\"checkbox\" id=\"s-cam\" ${camera.enabled ? 'checked' : ''}>\n    </label>\n    <div class=\"hint\" data-t=\"settings.cameraHint\"></div>\n    <label class=\"settings-row cam-row\" for=\"s-weather\">\n      <span data-t=\"settings.weather\"></span>\n      <input type=\"checkbox\" id=\"s-weather\" ${weatherEnabled() ? 'checked' : ''}>\n    </label>\n\n    <!-- GFX-1110 -->\n    <div class=\"settings-gfx\" role=\"radiogroup\" aria-labelledby=\"s-gfx-label\">\n      <span id=\"s-gfx-label\" class=\"settings-gfx-label\" data-t=\"settings.graphics\"></span>\n      <div class=\"settings-gfx-options\">\n        ${GRAPHICS_MODES.map(m => `<button type=\"button\" role=\"radio\" class=\"settings-gfx-opt\" data-gfx=\"${m}\" aria-checked=\"${getGraphicsMode() === m}\" data-t=\"settings.graphics.${m}\"></button>`).join('')}\n      </div>\n    </div>\n    <div class=\"hint settings-gfx-hint\" id=\"s-gfx-hint\" aria-live=\"polite\"></div>\n\n    <div class=\"settings-lang\">\n      <label data-t=\"settings.language\"></label>\n      <button id=\"s-lang-toggle\" class=\"lang-toggle\" aria-label=\"เปลี่ยนภาษา / change language\">\n        <img id=\"s-lang-img\" src=\"img/ui/icon-change-th.webp?v=dr1b1-icons\" alt=\"\">\n      </button>\n    </div>\n\n    <div class=\"settings-actions\">\n      ${inGame ? `<div class=\"settings-action-wrap\"><button id=\"s-home\" class=\"settings-square\" data-t-title=\"settings.home\" data-t-aria=\"settings.home\" aria-label=\"home\">\n          <img src=\"img/ui/icon-home.webp?v=dr1b1-icons\" alt=\"\"></button><small data-t=\"settings.home\"></small></div>\n        <div class=\"settings-action-wrap\"><button id=\"s-restart\" class=\"settings-square\" data-t-title=\"settings.restart\" data-t-aria=\"settings.restart\" aria-label=\"restart\">\n          <img src=\"img/ui/icon-restart.webp?v=dr1b1-icons\" alt=\"\"></button><small data-t=\"settings.restart\"></small></div>` : ''}\n      <div class=\"settings-action-wrap\"><button id=\"s-save\" ${inGame?'':'disabled'} class=\"settings-square settings-square--save\" data-t-aria=\"settings.save\" aria-label=\"save\">\n        <img id=\"s-save-img\" src=\"img/ui/icon-save-th.webp?v=dr1b1-icons\" alt=\"\">\n      </button><small data-t=\"settings.save\"></small></div>\n    </div>\n    <div class=\"hint\" id=\"s-saved-hint\" style=\"text-align:center;min-height:1.4em\"></div>",
+    "id": "fd0c50b674887372212b",
+    "th": "<div class=\"settings-head\">\n      <img class=\"settings-gear\" src=\"img/ui/icon-setting2.webp?v=dr1b1-icons\" alt=\"\">\n      <span class=\"settings-title-pill\" data-t=\"settings.title\"></span>\n      <button class=\"settings-close\" data-close aria-label=\"close\">${CLOSE_IMG}</button>\n    </div>\n\n    <div class=\"settings-row\" data-off=\"${AUDIO.bgmOn === false}\">\n      <button type=\"button\" id=\"s-bgm-toggle\" class=\"settings-row-icon settings-row-toggle\" aria-pressed=\"${AUDIO.bgmOn === false}\"\n        data-t-title=\"settings.musicToggle\" data-t-aria=\"settings.musicToggle\" aria-label=\"${esc(t('settings.musicToggle'))}\" title=\"${esc(t('settings.musicToggle'))}\"><img src=\"img/ui/${AUDIO.bgmOn === false ? 'icon-music-close' : 'icon-music'}.webp?v=dr1b1-icons\" alt=\"\"></button>\n      <div class=\"settings-row-body\">\n        <label for=\"s-bgm\"><span data-t=\"settings.music\"></span><output for=\"s-bgm\" id=\"s-bgm-value\">${Math.round(AUDIO.bgm * 100)}%</output></label>\n        <input type=\"range\" id=\"s-bgm\" min=\"0\" max=\"100\" value=\"${Math.round(AUDIO.bgm * 100)}\">\n      </div>\n    </div>\n    <div class=\"settings-row\" data-off=\"${AUDIO.sfxOn === false}\">\n      <button type=\"button\" id=\"s-sfx-toggle\" class=\"settings-row-icon settings-row-toggle\" aria-pressed=\"${AUDIO.sfxOn === false}\"\n        data-t-title=\"settings.soundsToggle\" data-t-aria=\"settings.soundsToggle\" aria-label=\"${esc(t('settings.soundsToggle'))}\" title=\"${esc(t('settings.soundsToggle'))}\"><img src=\"img/ui/${AUDIO.sfxOn === false ? 'icon-sound-close' : 'icon-sound'}.webp?v=dr1b1-icons\" alt=\"\"></button>\n      <div class=\"settings-row-body\">\n        <label for=\"s-sfx\"><span data-t=\"settings.sounds\"></span><output for=\"s-sfx\" id=\"s-sfx-value\">${Math.round(AUDIO.sfx * 100)}%</output></label>\n        <input type=\"range\" id=\"s-sfx\" min=\"0\" max=\"100\" value=\"${Math.round(AUDIO.sfx * 100)}\">\n      </div>\n    </div>\n    <div class=\"hint\" data-t=\"settings.audioHint\"></div>\n\n    <label class=\"settings-row cam-row\" for=\"s-cam\">\n      <span data-t=\"settings.camera\"></span>\n      <input type=\"checkbox\" id=\"s-cam\" ${camera.enabled ? 'checked' : ''}>\n    </label>\n    <div class=\"hint\" data-t=\"settings.cameraHint\"></div>\n    <label class=\"settings-row cam-row\" for=\"s-weather\">\n      <span data-t=\"settings.weather\"></span>\n      <input type=\"checkbox\" id=\"s-weather\" ${weatherEnabled() ? 'checked' : ''}>\n    </label>\n\n    <!-- GFX-1110 -->\n    <div class=\"settings-gfx\" role=\"radiogroup\" aria-labelledby=\"s-gfx-label\">\n      <span id=\"s-gfx-label\" class=\"settings-gfx-label\" data-t=\"settings.graphics\"></span>\n      <div class=\"settings-gfx-options\">\n        ${GRAPHICS_MODES.map(m => `<button type=\"button\" role=\"radio\" class=\"settings-gfx-opt\" data-gfx=\"${m}\" aria-checked=\"${getGraphicsMode() === m}\" data-t=\"settings.graphics.${m}\"></button>`).join('')}\n      </div>\n    </div>\n    <div class=\"hint settings-gfx-hint\" id=\"s-gfx-hint\" aria-live=\"polite\"></div>\n\n    <div class=\"settings-lang\">\n      <label data-t=\"settings.language\"></label>\n      <button id=\"s-lang-toggle\" class=\"lang-toggle\" aria-label=\"เปลี่ยนภาษา / change language\">\n        <img id=\"s-lang-img\" src=\"img/ui/icon-change-th.webp?v=dr1b1-icons\" alt=\"\">\n      </button>\n    </div>\n\n    <div class=\"settings-actions\">\n      ${inGame ? `<div class=\"settings-action-wrap\"><button id=\"s-home\" class=\"settings-square\" data-t-title=\"settings.home\" data-t-aria=\"settings.home\" aria-label=\"home\">\n          <img src=\"img/ui/icon-home.webp?v=dr1b1-icons\" alt=\"\"></button><small data-t=\"settings.home\"></small></div>\n        <div class=\"settings-action-wrap\"><button id=\"s-restart\" class=\"settings-square\" data-t-title=\"settings.restart\" data-t-aria=\"settings.restart\" aria-label=\"restart\">\n          <img src=\"img/ui/icon-restart.webp?v=dr1b1-icons\" alt=\"\"></button><small data-t=\"settings.restart\"></small></div>` : ''}\n      <div class=\"settings-action-wrap\"><button id=\"s-save\" ${inGame?'':'disabled'} class=\"settings-square settings-square--save\" data-t-aria=\"settings.save\" aria-label=\"save\">\n        <img id=\"s-save-img\" src=\"img/ui/icon-save-th.webp?v=dr1b1-icons\" alt=\"\">\n      </button><small data-t=\"settings.save\"></small></div>\n    </div>\n    <div class=\"hint\" id=\"s-saved-hint\" style=\"text-align:center;min-height:1.4em\"></div>",
     "file": "src/ui.js",
-    "line": 10524,
+    "line": 10525,
     "kind": "ui",
     "speaker": null,
     "context": {

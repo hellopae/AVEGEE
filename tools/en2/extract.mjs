@@ -48,7 +48,7 @@ for (const story of Object.values(Z1_STORIES)) {
   }
 }
 const files = readdirSync(new URL('src/',root),{recursive:true})
-  .filter(f=>f.endsWith('.js') && f!=='story-en.js').sort().map(f=>'src/'+f);
+  .filter(f=>f.endsWith('.js') && f!=='story-en.js' && f!=='en2-dict.js').sort().map(f=>'src/'+f);
 
 function zoneOf(file,{path,zone,id}) {
   const fixed = file.match(/^src\/(z[1-4])/);
@@ -265,7 +265,7 @@ function scan(file, rows, sites, dictionary) {
         const pair=/^(L2|pickL|speakerLine)$/.test(f) || ['th','nameTh'].includes(actor?.params?.[0]?.name)
           || callee(actor)==='who' || (['T','L'].includes(f) && defs.get(f)?.params?.[0]?.name==='th');
         const sink=/^(fillText|strokeText|toast|alert|confirm|setAttribute|talkWindow|drawText|modal|notify)$/.test(f)?f:c.sink;
-        const next={...c,sink,speaker:literal(actor?.arguments?.[0])||c.speaker,toast:c.toast||/toast|notify/i.test(f),wrapped:c.wrapped||/^tx(Name)?$/.test(f),
+        const next={...c,sink,speaker:literal(actor?.arguments?.[0])||c.speaker,toast:c.toast||/toast|notify/i.test(f),wrapped:c.wrapped||/^tx(f|Name)?$/.test(f),
           localized:c.localized||pair};
         a.forEach((x,i)=>{
           let other=pair&&i===0?a[1]:f==='freeze'?peer:peer?.arguments?.[i];

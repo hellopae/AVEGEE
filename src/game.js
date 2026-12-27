@@ -98,7 +98,7 @@ import { canWalk, stepTo, nearestWalk, findPath, setBlocks, resetWalk, walkVersi
 import { DEVA_MAP } from './deva-map.js';
 import { standPoints } from './npc-stand.js';
 import { footOf, blockRectsOf, artEpoch, hiddenAt, artUrl } from './art.js';
-import { t, getLang } from './i18n.js';
+import { t, getLang, sourceText } from './i18n.js';
 import { planSkill, skillState, summonFoes, settleSummons, hasSkills, pickText } from './boss-skills.js';
 import { BOSS_SKILLS, crowdSkillsFor } from './boss-skills-data.js';
 import { STORY, ABILITY_REWARDS, storyOf } from './story.js';
@@ -4720,7 +4720,7 @@ const API = {
       if (!fireFinale) this.mp -= BATTLE.mpCost.fire;
       dmg = this.controlledFireDamage(BATTLE.fireDmg + (this.abilities.bigFire ? 20 : 0) + (this.level - 1) * 2);
       if (fireFinale) { dmg = Math.max(dmg, target.hp); B.foes.forEach(f => { if (f !== target) f.hp = 0; }); B.breachFinale = 'done'; }
-      say(`🔥 ลูกไฟพุ่งเข้ากลางตัว — ${dmg} หน่วย (${t('battle.mp')} ${this.mp}/${this.mpMax})`);
+      say(`🔥 ลูกไฟพุ่งเข้ากลางตัว — ${dmg} หน่วย (${sourceText('battle.mp')} ${this.mp}/${this.mpMax})`);
 
     } else if (what === 'musashiStrike') {
       // T6/5: only ever Musashi's closing strike (a light across the dragon, no wound) - free, ends the fight as a win
@@ -4736,7 +4736,7 @@ const API = {
       this.mp -= BATTLE.mpCost.charge;
       dmg = 65 + (this.level - 1) * 3;
       }
-      say(`🔥 ยมบาทน้อยพุ่งชนด้วยเพลิงทั่วตัว — ${dmg} หน่วย (${t('battle.mp')} ${this.mp}/${this.mpMax})`);
+      say(`🔥 ยมบาทน้อยพุ่งชนด้วยเพลิงทั่วตัว — ${dmg} หน่วย (${sourceText('battle.mp')} ${this.mp}/${this.mpMax})`);
 
     } else if (what === 'windFan') {
       if (!this.abilities.windFan || this.mp < BATTLE.mpCost.wind) return false;

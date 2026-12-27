@@ -100,9 +100,6 @@
 | src/nira-combat.js:147 | ui · textContent | t(key, vars) |
 | src/preload.js:73 | ui · innerHTML | t(key, vars) |
 | src/preload.js:81 | ui · innerHTML | t(key, vars) |
-| src/quest-panels.js:34 | quest · HTML | t(key, vars) |
-| src/quest-panels.js:42 | quest · HTML | t(key, vars) |
-| src/quest-panels.js:44 | quest · HTML | t(key, vars) |
 | src/sentence-colors.js:8 | ui · HTML | t(key, vars) |
 | src/sentencing-guide.js:4 | ui · HTML | t(key, vars) |
 | src/sentencing-guide.js:25 | ui · HTML | t(key, vars) |
@@ -355,7 +352,7 @@
 | src/ui.js:10108 | ui · modal | t(key, vars) |
 | src/ui.js:10126 | ui · modal | t(key, vars) |
 | src/ui.js:10317 | ui · modal | t(key, vars) |
-| src/ui.js:10524 | ui · modal | t(key, vars) |
+| src/ui.js:10525 | ui · modal | t(key, vars) |
 | src/ui.js:10712 | ui · innerHTML | t(key, vars) |
 | src/ui.js:10718 | ui · innerHTML | t(key, vars) |
 | src/worker-ui.js:11 | ui · HTML | t(key, vars) |

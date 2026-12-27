@@ -5,18 +5,18 @@ import { DEVA_ASIA_ARRIVAL } from './z2-events.js';
 //   (ดูตาราง key ที่ยังไม่มีอังกฤษใน Output/Toby/2026-09-28-avegee-batch15/i18n-en-keys.md)
 const KEY = 'avegee.lang';
 export const SUPPORTED = ['th', 'en'];
-
-let lang = 'th';
+let lang = 'th', dictionary, loading, requested;
 try { const saved = localStorage.getItem(KEY); if (SUPPORTED.includes(saved)) lang = saved; } catch {}
-if (typeof document !== 'undefined') document.documentElement.lang = lang === 'en' ? 'en' : 'th';
-
+if (lang === 'en') await prepareEnglish();
+if (typeof document !== 'undefined') document.documentElement.lang = lang;
 const listeners = new Set();
 export function getLang() { return lang; }
-export function setLang(next) {
-  if (!SUPPORTED.includes(next) || next === lang) return;
+export const setLang = next => SUPPORTED.includes(next) && selectLanguage(next);
+function applyLanguage(next) {
+  if (lang === next) return;
   lang = next;
   try { localStorage.setItem(KEY, lang); } catch {}
-  document.documentElement.lang = lang === 'en' ? 'en' : 'th';
+  if (typeof document !== 'undefined') document.documentElement.lang = lang;
   listeners.forEach(fn => { try { fn(lang); } catch (e) { console.error(e); } });
 }
 /** สมัครรับรู้เวลาเปลี่ยนภาษา — คืนฟังก์ชันยกเลิกการสมัคร */
@@ -1913,3 +1913,34 @@ Object.assign(EN, {
   'keepsake.legacy.title': "Keepsakes from the Road So Far",
   'keepsake.legacy.text': "Nira has found {n} keepsakes you received from people along the way, and has recorded them in the journal.",
 });
+
+// Canonical text for persisted/internal values, independent of display language.
+export const sourceText = key => TH[key] ?? key;
+
+export function lookupEnglish(th,context) {
+  return (context && typeof context==='string' ? dictionary?.get(context+'\0'+th) : undefined)
+    ?? dictionary?.get(th);
+}
+
+function prepareEnglish() {
+  return loading ??= import('./en2-dict.js').then(module=>{
+    if (!(module.default instanceof Map)) throw Error('Invalid EN2 dictionary');
+    dictionary=module.default;
+  }).catch(error=>{
+    console.warn('[EN2] dictionary unavailable',error);
+  });
+}
+
+// A second selection (including the current language) cancels an outstanding switch.
+// Headless data tools use synchronous EN1 lookups without a browser boot.
+function selectLanguage(next) {
+  requested=next;
+  if (next === 'en' && !dictionary) {
+    const ready = prepareEnglish();
+    if (typeof window !== 'undefined' && window.document)
+      return ready.then(() => { if (requested === next) applyLanguage(next); });
+    applyLanguage(next);
+    return ready;
+  }
+  applyLanguage(next);
+}

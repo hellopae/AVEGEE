@@ -1,7 +1,7 @@
 // EN1-D: English for the Thai story text that is on screen in Trailer V9.7 (Rae EN1-B + Claudy's final rulings).
 // Display only. Call tx() / txName() where a string is DRAWN (DOM or canvas), never on game data or saves.
 // In Thai both return their argument untouched, so the Thai game is the same character for character.
-import { getLang } from './i18n.js';
+import { getLang, lookupEnglish } from './i18n.js';
 import * as z3d from './z3d-raw.js';
 import * as z4c from './z4c-raw.js';
 
@@ -201,8 +201,8 @@ const PATTERNS = [
 ];
 
 /** English of a whole string, or null. */
-function english(s) {
-  const direct = look(s);
+function english(s, context) {
+  const direct = lookupEnglish(s, context) ?? look(s);
   if (direct !== undefined) return direct;
   for (const [pattern, build] of PATTERNS) {
     const hit = s.match(pattern);
@@ -218,13 +218,23 @@ function en(s, build) {
 }
 
 /** Story text for the screen: English when the game is in English and the line has one, else exactly what was passed in. */
-export function tx(th) {
+export function tx(th, context) {
   if (getLang() !== 'en' || typeof th !== 'string') return th;
-  return english(th) ?? th;
+  const result = english(th, context);
+  if (result === null && globalThis.__EN2_TEST_MISSES__ instanceof Set && /[\u0e00-\u0e7f]/u.test(th))
+    globalThis.__EN2_TEST_MISSES__.add(context ? context + ':' + th : th);
+  return result ?? th;
 }
 
 /** A character's name for the screen (บุญ → Boon, not "merit"). */
 export function txName(name) {
   if (getLang() !== 'en' || typeof name !== 'string') return name;
-  return NAMES.get(name) ?? english(name) ?? name;
+  return NAMES.get(name) ?? tx(name, 'name');
+}
+
+/** Substitute once, before the caller escapes the result for its output medium. */
+export function txf(th, vars, context) {
+  const template = tx(th, context);
+  if (!vars || typeof template !== 'string') return template;
+  return template.replace(/\{([\w.]+)\}/g, (slot, key) => Object.hasOwn(vars, key) ? vars[key] : slot);
 }

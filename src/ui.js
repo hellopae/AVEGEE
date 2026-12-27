@@ -106,7 +106,7 @@ import { openStage, talkStage, sceneRule, partnerOf, figureFor } from './talk-st
 import { mountDomStage, stageAim, shownRect } from './talk-stage-view.js';
 import { talkPortrait, talkPortraitKey, soulTalkPortrait } from './talk-portraits.js';
 import { exitStep } from './exit-marker.js';
-import { commandWheel, bindCommandWheel, crewAbility as describeCrewAbility, crewCooldown, cooldownText } from './command-wheel.js';
+import { selectBattleCommand, commandWheel, bindCommandWheel, crewAbility as describeCrewAbility, crewCooldown, cooldownText } from './command-wheel.js';
 import { vitalsOf, vitalGains, healFxHtml } from './heal-fx.js?v=20261015-l2';
 import { camera, strikeTime } from './battle-camera.js?v=20261110-battlefx-fb3';
 import { CAST_FIRE_TAIL_MS, isYamaCastFire, prepareCastFire, castFireReady, castFireLive, castFireReset, castFireStart, castFirePalmOf, mountBattleCastFire } from './yama-cast-fire.js';
@@ -667,7 +667,7 @@ function openTeamManage(selected=''){
   const paint=()=>{
     const scroll=dlg.scrollTop;
     dlg.innerHTML=teamManageHtml(g,c=>crewArt(c,'-profile'),selected,active,{stand:crewArt,ability:a=>a.k==='kan' ? (getLang()==='en'?'Hypnotize enemy':'สะกดจิตศัตรู') : crewAbility(a)});
-    dlg.scrollTop=scroll;
+    dlg.scrollTop=scroll; dlg.firstElementChild.repaintLanguage=paint;
     bindPersonnelTabs(dlg,tab=>{active=tab;});
     const done=ok=>{if(ok){sfx('coin');paint();refresh();}};
     dlg.querySelectorAll('[data-team-feed]').forEach(b=>b.onclick=()=>done(g.feedActor(b.dataset.teamFeed)));
@@ -2817,14 +2817,14 @@ function openHelp(initialTab = 'guide', fromTrial = false, caseGuide = '') {
       });
       const intro = `<h2>วิธีเล่น</h2>${source.querySelector('h2 + p').outerHTML}
         ${source.querySelector('.tline').outerHTML}${source.querySelector('ol + p').outerHTML}`;
-      const reader = d.querySelector('.help-reader');
+      const reader = d.querySelector('.help-reader'); reader.repaintLanguage=()=>render(d);
       const guideHtml = `${intro}<div data-gp-root></div><div class="guide-card-grid">${items.map(({html, number}) =>
         guideCards(`<h3>${number}. ${html.includes('<h3>') ? html.match(/<h3>(.*?)<\/h3>/s)[1].replace(/^\d+\.\s*/, '') : (html.match(/<b>(.*?)<\/b>/s)?.[1] || 'วิธีเล่น')}</h3>${html.replace(/<h3>.*?<\/h3>/s, '')}`)).join('')}</div>${caseGuide}${historyHtml()}`;
       reader.innerHTML = `<div class="quest-help-tabs" role="tablist" aria-label="หนังสือคู่มือ"><button type="button" id="help-guide-tab" role="tab" aria-controls="help-guide-panel" data-help-tab="guide">วิธีเล่น</button><button type="button" id="help-quests-tab" role="tab" aria-controls="help-quests-panel" data-help-tab="quests">ภารกิจ</button></div><section id="help-guide-panel" class="quest-help-panel" role="tabpanel" aria-labelledby="help-guide-tab">${guideHtml}</section><section id="help-quests-panel" class="quest-help-panel" role="tabpanel" aria-labelledby="help-quests-tab">${questJournalHtml(g,trackedQuestId)}</section>`;
       // FB3-MN1: the five handbook pages; pages 4 (lamp) and 5 (a seized city) stay shut until the story has got there
       mountGuidePages(reader.querySelector('[data-gp-root]'), { lang:getLang(), t, art:k => artUrl(k) || '', stationImg:k => wideStationRoom(g.zone, k)?.image || wideStationRoom('th', k)?.image || artUrl(`BG-${k[0].toUpperCase()}${k.slice(1)}`, 'webp') || '',
         unlocked:{ lamp:LAMP.lampOwned(g), seized:seizedActive(g) || g.zoneEvents?.cyberhell?.signalClose === 'cleared' } });
-      const select=tab=>{for(const button of reader.querySelectorAll('[data-help-tab]')){const on=button.dataset.helpTab===tab;button.setAttribute('aria-selected',String(on));button.tabIndex=on?0:-1;reader.querySelector('#help-'+button.dataset.helpTab+'-panel').hidden=!on;}};
+      const select=tab=>{initialTab=tab;for(const button of reader.querySelectorAll('[data-help-tab]')){const on=button.dataset.helpTab===tab;button.setAttribute('aria-selected',String(on));button.tabIndex=on?0:-1;reader.querySelector('#help-'+button.dataset.helpTab+'-panel').hidden=!on;}};
       reader.querySelectorAll('[data-help-tab]').forEach(button=>{button.onclick=()=>select(button.dataset.helpTab);button.onkeydown=event=>{const tabs=[...reader.querySelectorAll('[data-help-tab]')],index=tabs.indexOf(button);let next=null;if(event.key==='ArrowRight')next=(index+1)%tabs.length;else if(event.key==='ArrowLeft')next=(index+tabs.length-1)%tabs.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=tabs.length-1;if(next!==null){event.preventDefault();select(tabs[next].dataset.helpTab);tabs[next].focus();}};});
       select(initialTab==='quests'?'quests':'guide');
       reader.querySelectorAll('[data-journal-quest]').forEach(button => button.onclick = () => {
@@ -3614,7 +3614,7 @@ function openTrial(initialError = '', archivedFile = null) {
     ${!g.taught.includes('trial-calculation') ? `<div class="trial-first-lesson" role="dialog" aria-modal="true" aria-label="วิธีออกหมายครั้งแรก">${firstTrialLesson}<button class="gold" data-lesson-done>เข้าใจแล้ว เริ่มสอบสวน</button></div>`
         : !g.taught.includes('interrogation-traits') ? traitLessonHtml(traitLessonPage) : ''}`;
     const lesson = dlg.querySelector('.trial-first-lesson');
-    dlg.querySelector('.trial-hud').inert = !!lesson;
+    dlg.querySelector('.trial-hud').inert = !!lesson; dlg.firstElementChild.repaintLanguage=paint;
     if (lesson && dlg.open) lesson.querySelector('button').focus({preventScroll:true});
 
     // N2: Yama stands (map idle pose) instead of bobbing — the suspect keeps floating
@@ -6182,7 +6182,7 @@ function openBattle(after) {
     const battle9Label = text => String(text).split(' / ')[getLang()==='en'?1:0] || String(text).split(' / ')[0];
     const helperDef = isHelper ? LAMP.summonerOf(actor.summonKey) : null;
     const segments = isHelper ? [
-      {id:'attack',label:`${lt('helper.attack')} / ${lt('helper.attack', '', 'en')}`,action:'helper:attack'},
+      {id:'attack',label:`${lt('helper.attack', '', 'th')} / ${lt('helper.attack', '', 'en')}`,action:'helper:attack'},
       {id:'move',label:`${helperDef.move.name.th} / ${helperDef.move.name.en}`,action:'helper:move'},
     ] : [
       {id:'attack',label:'โจมตี / Attack',action:isYama?'atk':'strike'},
@@ -6272,7 +6272,7 @@ function openBattle(after) {
       </div>${prep}${prepLayer}${summonLayerHtml}`;
 
     const stage = dlg.querySelector('.combat-arena');
-    stage.dataset.battleKind = b.kind;
+    stage.dataset.battleKind = b.kind; dlg.firstElementChild.repaintLanguage=()=>{ if (!phase && !dash && !storyActive && !b.over && !b.commandBusy && g.battle===b) paint(); };
     if (storyCharge) stage.querySelector('.fig.you')?.insertAdjacentHTML('beforeend', '<i class="story-flame" aria-hidden="true"></i>');
     camera.attach(stage);
     // E7-4 (a): in the case-10 fight WATSON-03 scans when the AI Scammer Robot speaks its opening line and again at the half-way line; the scan is the same 20 frames as on the map
@@ -6620,7 +6620,7 @@ function openBattle(after) {
     const anchor = stage.querySelector(`.fig[data-crew-pick="${isYama ? 'you' : crewBattleKey(actor)}"], .battle-squad [data-crew-pick="${isYama ? 'you' : crewBattleKey(actor)}"]`);
     wheel?.addEventListener('keydown', e => { if (e.key === 'Escape' && !phase && g.cancelBattleCommand()) {commandPanel=null;paint();} });
     if (wheel?.classList.contains('battle9-menu')) {
-      const setCommand = (action,label) => { b.command=action;b.commandLabel=label;b.commandTarget=null;b.commandRecipient=null;paint(); };
+      const setCommand = action => { selectBattleCommand(b,action,segments.find(v=>v.action===action)?.label.split(' / ')[0]);paint(); };
       wheel.querySelectorAll('[data-command]').forEach(button => button.onclick = () => {
         if(phase||button.disabled)return;
         if(button.dataset.command==='summon'){commandPanel=null;g.cancelBattleCommand();summonLayer=true;summonPick=null;paint();return;}   // T4: opens the "อัญเชิญ" window
@@ -6628,7 +6628,7 @@ function openBattle(after) {
           const action=button.dataset.primaryAction;
           if(action==='defend'||(action==='helper:move'&&helperMoveNeedsNoTarget()))executeCommand(action,'you');   // FB3-EV5: a group / team move of a lamp helper has no target to pick
           else if(b.command===action){g.cancelBattleCommand();paint();}       // L2: same button again = cancel
-          else setCommand(action,button.textContent.trim());}
+          else setCommand(action);}
         else {g.cancelBattleCommand();commandPanel=commandPanel===button.dataset.command?null:button.dataset.command;paint();}
       });
       wheel.querySelectorAll('.command-options').forEach(pane=>pane.querySelectorAll('.orb-choice').forEach((button,i)=>button.style.setProperty('--choice-index',i)));
@@ -6765,7 +6765,7 @@ function openBattle(after) {
       // QUEST-REWARDS: team-wide / area ultimates need no target or receiver (พระคุณปลดปล่อย · ทวารบาลยืนรับแค้น); เนตรซาโตริ still asks for the foe it reads
       const wide = COMBAT_SKILLS[el.dataset.act]; if (wide?.quest && (wide.area || (wide.team && !wide.target))) { executeCommand(el.dataset.act, 'you'); return; }
       if (el.dataset.act === 'cooldownClock' || immediateSelfSkill(el.dataset.act)) { executeCommand(el.dataset.act, 'you'); return; }
-      b.command = el.dataset.act;b.commandLabel=(el.querySelector("b")?.textContent||el.textContent).trim();b.commandTarget=null;b.commandRecipient=null;paint();
+      selectBattleCommand(b,el.dataset.act,el.dataset.act===special ? CREW_POWER[actor.k]?.name : wide?.name ?? ITEMS[el.dataset.act]?.name);paint();
     });
     const helperMoveNeedsNoTarget = () => { const a = g.battleActors().find(c => c.id === (g.battle?.actorId || 'you')); return a?.k === 'summon' && ['group', 'guard'].includes(LAMP.summonerOf(a.summonKey)?.move?.kind); };
     const finishWave = () => {
@@ -8480,7 +8480,7 @@ heroProfile.addEventListener('keydown', event => {
 $('#legacy-drawer-close').onclick = closeLegacyDrawer;
 legacyDrawer.addEventListener('click', e => { if (e.target === legacyDrawer) closeLegacyDrawer(); });
 
-onLangChange(() => { updatePlay(); updateTrialBtn(); drawCoach(); if (!heroProfile.hidden) drawHeroProfile(); });
+onLangChange(() => { refresh(); updateTrialBtn(); });
 
 /** กลับไปหน้าเมนู — บันทึกก่อน แล้วโหลดใหม่โดยไม่ตั้งธง fresh
  *  หน้าปกจะขึ้นมาพร้อมปุ่ม "เล่นต่อ" (ต่างจากปุ่มเดิมที่ลบเซฟทิ้งเลย) */
@@ -10428,11 +10428,12 @@ function applyTitleLang() {
   if (enterLogo) enterLogo.src = src;
 }
 
-/** ข้อ C1 — สลับภาษาแล้ว UI ทั้งจอ (ที่ทำ i18n ไว้) เปลี่ยนทันทีไม่ต้องรีโหลด
- *  สมัครครั้งเดียวตอนบูต ครอบคลุมทุกจอที่วาดอยู่ ณ ตอนนั้น (title/HUD) — โมดัลที่เปิดใหม่ทีหลัง
- *  ก็ถูก apply ตอนสร้างอยู่แล้วเพราะฟังก์ชันสร้างโมดัลเรียก applyI18n/t() ของตัวเอง */
-onLangChange(() => { applyI18n(document); applyTitleLang(); });
-
+onLangChange(() => {
+  applyI18n(document); applyTitleLang();
+  document.querySelectorAll('dialog[open] .help-reader').forEach(reader=>reader.repaintLanguage?.());
+  if (dlg.open) dlg.firstElementChild?.repaintLanguage?.();
+  if (dlg.open && dlg.classList.contains('bag')) renderBag();
+});
 function buildTitle() {
   // เบราว์เซอร์ห้ามเล่นเสียงก่อนผู้ใช้แตะจอ — ปลุกเพลงหน้าปกตอนแตะครั้งแรกที่ไหนก็ได้บนปก
   const wake = () => { unlock(); bgm('bgm-title'); titleEl.removeEventListener('pointerdown', wake); };
@@ -10529,7 +10530,7 @@ function openSettings() {
 
     <div class="settings-row" data-off="${AUDIO.bgmOn === false}">
       <button type="button" id="s-bgm-toggle" class="settings-row-icon settings-row-toggle" aria-pressed="${AUDIO.bgmOn === false}"
-        aria-label="${esc(t('settings.musicToggle'))}" title="${esc(t('settings.musicToggle'))}"><img src="img/ui/${AUDIO.bgmOn === false ? 'icon-music-close' : 'icon-music'}.webp?v=dr1b1-icons" alt=""></button>
+        data-t-title="settings.musicToggle" data-t-aria="settings.musicToggle" aria-label="${esc(t('settings.musicToggle'))}" title="${esc(t('settings.musicToggle'))}"><img src="img/ui/${AUDIO.bgmOn === false ? 'icon-music-close' : 'icon-music'}.webp?v=dr1b1-icons" alt=""></button>
       <div class="settings-row-body">
         <label for="s-bgm"><span data-t="settings.music"></span><output for="s-bgm" id="s-bgm-value">${Math.round(AUDIO.bgm * 100)}%</output></label>
         <input type="range" id="s-bgm" min="0" max="100" value="${Math.round(AUDIO.bgm * 100)}">
@@ -10537,7 +10538,7 @@ function openSettings() {
     </div>
     <div class="settings-row" data-off="${AUDIO.sfxOn === false}">
       <button type="button" id="s-sfx-toggle" class="settings-row-icon settings-row-toggle" aria-pressed="${AUDIO.sfxOn === false}"
-        aria-label="${esc(t('settings.soundsToggle'))}" title="${esc(t('settings.soundsToggle'))}"><img src="img/ui/${AUDIO.sfxOn === false ? 'icon-sound-close' : 'icon-sound'}.webp?v=dr1b1-icons" alt=""></button>
+        data-t-title="settings.soundsToggle" data-t-aria="settings.soundsToggle" aria-label="${esc(t('settings.soundsToggle'))}" title="${esc(t('settings.soundsToggle'))}"><img src="img/ui/${AUDIO.sfxOn === false ? 'icon-sound-close' : 'icon-sound'}.webp?v=dr1b1-icons" alt=""></button>
       <div class="settings-row-body">
         <label for="s-sfx"><span data-t="settings.sounds"></span><output for="s-sfx" id="s-sfx-value">${Math.round(AUDIO.sfx * 100)}%</output></label>
         <input type="range" id="s-sfx" min="0" max="100" value="${Math.round(AUDIO.sfx * 100)}">
@@ -10619,7 +10620,6 @@ function openSettings() {
       d.querySelector('#s-lang-toggle').onclick = e => {
         const r = e.currentTarget.getBoundingClientRect();
         setLang((e.clientX - r.left) < r.width / 2 ? 'th' : 'en');
-        paintSettingsLangAssets(d);
       };
 
       const savedHint = d.querySelector('#s-saved-hint');
@@ -10691,7 +10691,7 @@ document.addEventListener('visibilitychange', () => {
 });
 updatePlay();
 buildTitle();
-applyI18n(document);                     // ข้อ C1 — ทา i18n ทั้งจอครั้งแรกตอนบูต (HUD/แผงต่างๆ)
+applyI18n(document); document.documentElement.removeAttribute('data-en-boot'); // ข้อ C1 — ทา i18n ทั้งจอครั้งแรกตอนบูต (HUD/แผงต่างๆ)
 if (FRESH && !enterSaveSlot(readActiveSlot())) revealTitle();              // เพิ่งกด "เริ่มใหม่" มา ไม่ต้องกลับไปหน้าปกอีกรอบ
 else refresh();                          // วาดแผงไว้ใต้หน้าปก จะได้ไม่กระพริบตอนกดเริ่ม
 addEventListener('pagehide',()=>{if(started)g.save();});
