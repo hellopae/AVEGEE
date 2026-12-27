@@ -83,11 +83,26 @@ test('an optional trial that waits for the player does not block the scene', () 
   g.zoneEvents.asia.asiaGuardTest = 'active'; assert.equal(due(g), null, 'but not while it runs');
 });
 
-test('E2: after Guanyin\'s thanks (either ending) and E1, with Megumi in the team', () => {
+test('E2: after Guanyin\'s thanks (either ending) even without E1, with Megumi in the team', () => {
   assert.equal(due(readyE2('ok')), 'boon-e2'); assert.equal(due(readyE2('off')), 'boon-e2');
   const noThanks = readyE2(); delete noThanks.storySeen['z2-guanyin-thanks-ok']; assert.equal(due(noThanks), null);
-  const noE1 = readyE2(); delete noE1.storySeen['boon-e1']; assert.equal(due(noE1), null);
+  const noE1 = readyE2(); delete noE1.storySeen['boon-e1']; assert.equal(due(noE1), 'boon-e2');
   const noMegumi = readyE2(); noMegumi.crew = noMegumi.crew.filter(c => c.k !== 'boon'); assert.equal(due(noMegumi), null);
+});
+
+test('E2 waits for the white petal notice on both routes without requiring a return to Zone 1', () => {
+  for (const ending of ['ok', 'off']) {
+    const g = hireBoon(game('asia'));
+    g.storyCaseDone.guanyinfather = ending;
+    g.queueNotice('z2-guanyin-after');
+    g.ackNotice('z2-guanyin-after');
+    assert.equal(due(g), null);
+    g.completeStory();
+    assert.ok(g.notices.includes('z2-guanyin-petal'));
+    assert.equal(due(g), null);
+    g.ackNotice('z2-guanyin-petal');
+    assert.equal(due(g), 'boon-e2');
+  }
 });
 
 test('E3: after case 9, both errands, E1 and E2, with Buffer in the team and Zones 1-2 not seized', () => {
@@ -129,6 +144,12 @@ test('each scene plays once and pays once, both choices with the script\'s rewar
 
 test('save: an old save past the point gets the scene; a seen scene stays seen after loading', () => {
   const load = g => { const h = createGame(); h.save = () => true; h.onChange = () => {}; assert.equal(h.restore(JSON.parse(JSON.stringify(g.snapshot()))), true); return h; };
+  const past = readyE2('off'); delete past.storySeen['boon-e1'];
+  const asia = load(past); settle(asia); assert.equal(due(asia), 'boon-e2');
+  resolveBoonEvent(asia, 'boon-e2', 0);
+  const replay = load(asia); settle(replay);
+  assert.equal(due(replay), null); assert.ok(!replay.storySeen['boon-e1']);
+  assert.equal(resolveBoonEvent(replay, 'boon-e2', 1), null);
   const old = readyE1(); assert.equal(old.storySeen['boon-e1'], undefined);
   const loaded = load(old); settle(loaded); assert.equal(due(loaded), 'boon-e1');
   resolveBoonEvent(loaded, 'boon-e1', 0); const again = load(loaded); settle(again); assert.equal(again.storySeen['boon-e1'], true); assert.equal(due(again), null);

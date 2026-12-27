@@ -1,7 +1,7 @@
 // BN1 (owner 26 Dec 2026 · Output/Rae/2026-12-26-avegee-boon-bio-v2.md section 6, AGAPAE Agent) - three talk scenes of Boon, Megumi and Buffer.
 // Three children of the demon people, orphaned by a war and saved by Lady Guanyin, promise to press their palms together when all three meet again.
 //   E1 Zone 1 'boon-e1'  after the frontier breach, Boon in the team
-//   E2 Zone 2 'boon-e2'  after Guanyin's thanks, Megumi in the team, E1 seen
+//   E2 Zone 2 'boon-e2'  after Guanyin's thanks, Megumi in the team (including saves that missed E1)
 //   E3 Zone 4 'boon-e3'  after case 9 (kin9) and both of Boon's errands, Buffer in the team, E1 and E2 seen, Zones 1-2 not seized
 // They add no case and move nothing: each waits until no other scene or event is under way (boonSceneBusy), and is read off the game state, so a save that is
 // already past the point gets it too. Nothing new is saved: storySeen[key] is set when a choice is pressed, together with the reward (closing the window before
@@ -72,8 +72,8 @@ export const BOON_STORIES = Object.freeze({
     ], { image:BOON_ART.smile }),
     page(E2, [
       megumi('เจ้าแม่ยังจำผมได้ครับ', 'She still remembers me.'),
-      yama('บุญเล่าให้ผมฟังแล้วครับ เรื่องที่พวกคุณสัญญากันไว้', 'Boon told me about the promise you made.'),
-      megumi('บุญยังจำได้หรือครับ ... ผมก็จำได้ครับ เหลือบัฟเฟอร์อีกคน ก็จะได้พนมมือพร้อมกันครบสามคนครับ', 'Boon still remembers? ... So do I. There is only Buffer left, and then all three of us can press our palms together.'),
+      yama('ตอนนั้นมีใครอยู่กับคุณบ้างครับ', 'Who was with you back then?'),
+      megumi('บุญกับบัฟเฟอร์ครับ เราสัญญากันไว้ว่า ถ้าได้เจอกันครบสามคนอีกครั้ง เราจะพนมมือพร้อมกันครับ', 'Boon and Buffer. We promised that when all three of us met again, we’d press our palms together.'),
     ]),
   ]),
   'boon-e2-r0':s2([
@@ -135,7 +135,7 @@ const niraCanCome = g => !g.niraRest && !(g.crew || []).some(c => c.k === 'nira'
 /** Each scene's own condition (the script's), without the question of whether something else is going on. */
 const CONDITION = Object.freeze({
   'boon-e1':g => inTeam(g, 'boon') && niraCanCome(g) && (g.zoneEvents?.th?.frontierBreach === 'cleared' || !!g.bossCleared?.th),
-  'boon-e2':g => inTeam(g, 'boon') && niraCanCome(g) && seen(g, 'boon-e1') && (seen(g, 'z2-guanyin-thanks-ok') || seen(g, 'z2-guanyin-thanks-off')),
+  'boon-e2':g => inTeam(g, 'boon') && niraCanCome(g) && (seen(g, 'z2-guanyin-thanks-ok') || seen(g, 'z2-guanyin-thanks-off')),
   'boon-e3':g => inTeam(g, 'boon') && seen(g, 'boon-e1') && seen(g, 'boon-e2') && !!g.storyCaseDone?.kin9   // case 9 of Zone 4 is a story case (z4c-cases.js)
     && !!g.sideQuests?.kinBoonGrand?.done && !!g.sideQuests?.kinBoonCousin?.done && !zoneSeized(g, 'th') && !zoneSeized(g, 'asia'),
 });

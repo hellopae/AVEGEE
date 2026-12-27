@@ -777,17 +777,43 @@ export const SPIRIT_KINDS = 10;
 export const soulKey = (sp = 7) =>
   typeof sp === 'string' ? sp : 'spirit' + ((sp - 1) % SPIRIT_KINDS + 1);
 
+// Map only. Fit the cap and beard separately from the robe, keeping the tail at the queue anchor.
+// The collar boundary is in a 350-unit square. Cache the assembled pose once per loaded sprite.
+const fatherPoseCache = new LossWeakMap();
+function satoriFatherPose(im) {
+  if (fatherPoseCache.has(im)) return fatherPoseCache.get(im);
+  const pose = document.createElement('canvas');
+  pose.width = pose.height = 350;
+  const c = pose.getContext('2d');
+  const collar = 'M0 170 L110 192 L128 197 L133 196 Q133 208 144 217 Q157 209 157 199 L187 198 L203 192 L220 207 L222 222 L350 225';
+  c.save();
+  c.translate(175, 350);
+  c.scale(1.12, 1.25);
+  c.translate(-175, -350);
+  c.clip(new Path2D(collar + ' V350 H0 Z'));
+  c.drawImage(im, 0, 0, 350, 350);
+  c.restore();
+  c.translate(175, 165);
+  c.scale(.77, .77);
+  c.translate(-175, -198);
+  c.clip(new Path2D(collar + ' V0 H0 Z'));
+  c.drawImage(im, 0, 0, 350, 350);
+  fatherPoseCache.set(im, pose);
+  return pose;
+}
+
 const soulTintCache=new LossWeakMap();
 function tintedSoul(im,tint){
  if(tint==='#bfe9ff'||tint==='#d9eaff'||tint==='#ffd9c0')return im;
  let variants=soulTintCache.get(im);if(!variants){variants=new Map();soulTintCache.set(im,variants);}
  if(variants.has(tint))return variants.get(tint);
- const c=document.createElement('canvas'),fit=Math.min(1,256/Math.max(im.naturalWidth,im.naturalHeight));c.width=Math.max(1,Math.round(im.naturalWidth*fit));c.height=Math.max(1,Math.round(im.naturalHeight*fit));const p=c.getContext('2d');p.drawImage(im,0,0,c.width,c.height);p.globalCompositeOperation='source-atop';p.globalAlpha=.62;p.fillStyle=tint;p.fillRect(0,0,c.width,c.height);if(variants.size>=6)variants.delete(variants.keys().next().value);variants.set(tint,c);return c;
+ const c=document.createElement('canvas'),fit=Math.min(1,256/Math.max(im.width,im.height));c.width=Math.max(1,Math.round(im.width*fit));c.height=Math.max(1,Math.round(im.height*fit));const p=c.getContext('2d');p.drawImage(im,0,0,c.width,c.height);p.globalCompositeOperation='source-atop';p.globalAlpha=.62;p.fillStyle=tint;p.fillRect(0,0,c.width,c.height);if(variants.size>=6)variants.delete(variants.keys().next().value);variants.set(tint,c);return c;
 }
 export function drawSoul(ctx, x, y, h, t, tint = '#bfe9ff', sp = 7) {
   const bob = Math.sin(t / 520 + x) * (h * 0.05);
   // ยังไม่มีไฟล์ของสำนวนที่มีชื่อ ก็ถอยไปใช้ผีสามัญ ไม่ปล่อยให้เป็นช่องว่าง
-  const im = img(soulKey(sp)) || img('spirit7');
+  const sprite = img(soulKey(sp));
+  const im = sprite && sp === 'soul-satori-father-asia' ? satoriFatherPose(sprite) : sprite || img('spirit7');
   ctx.fillStyle = 'rgba(0,0,0,.28)';
   ctx.beginPath(); ctx.ellipse(x, y, h * 0.20, h * 0.055, 0, 0, 7); ctx.fill();
   if (im) {

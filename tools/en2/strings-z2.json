@@ -184,7 +184,7 @@
     "speaker": "เมกุมิ",
     "context": {
       "before": null,
-      "after": "บุญเล่าให้ผมฟังแล้วครับ เรื่องที่พวกคุณสัญญากันไว้"
+      "after": "ตอนนั้นมีใครอยู่กับคุณบ้างครับ"
     },
     "template": false,
     "variables": [],
@@ -192,36 +192,36 @@
     "en": "She still remembers me."
   },
   {
-    "id": "e8c762cee81d5ffe9df0",
-    "th": "บุญเล่าให้ผมฟังแล้วครับ เรื่องที่พวกคุณสัญญากันไว้",
+    "id": "3119003a084ec859cedf",
+    "th": "ตอนนั้นมีใครอยู่กับคุณบ้างครับ",
     "file": "src/boon-events.js",
     "line": 75,
     "kind": "story",
     "speaker": "ยมบาทน้อย",
     "context": {
       "before": "เจ้าแม่ยังจำผมได้ครับ",
-      "after": "บุญยังจำได้หรือครับ ... ผมก็จำได้ครับ เหลือบัฟเฟอร์อีกคน ก็จะได้พนมมือพร้อมกันครบสามคนครับ"
+      "after": "บุญกับบัฟเฟอร์ครับ เราสัญญากันไว้ว่า ถ้าได้เจอกันครบสามคนอีกครั้ง เราจะพนมมือพร้อมกันครับ"
     },
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Boon told me about the promise you made."
+    "en": "Who was with you back then?"
   },
   {
-    "id": "4b92b60a868985519869",
-    "th": "บุญยังจำได้หรือครับ ... ผมก็จำได้ครับ เหลือบัฟเฟอร์อีกคน ก็จะได้พนมมือพร้อมกันครบสามคนครับ",
+    "id": "ed95ac0227832749e755",
+    "th": "บุญกับบัฟเฟอร์ครับ เราสัญญากันไว้ว่า ถ้าได้เจอกันครบสามคนอีกครั้ง เราจะพนมมือพร้อมกันครับ",
     "file": "src/boon-events.js",
     "line": 76,
     "kind": "story",
     "speaker": "เมกุมิ",
     "context": {
-      "before": "บุญเล่าให้ผมฟังแล้วครับ เรื่องที่พวกคุณสัญญากันไว้",
+      "before": "ตอนนั้นมีใครอยู่กับคุณบ้างครับ",
       "after": null
     },
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Boon still remembers? ... So do I. There is only Buffer left, and then all three of us can press our palms together."
+    "en": "Boon and Buffer. We promised that when all three of us met again, we’d press our palms together."
   },
   {
     "id": "d93b7ac80b3df7e4cd88",
