@@ -1,3 +1,4 @@
+import {tx,txName} from './story-en.js';
 import { t } from './i18n.js';
 import { soulPortrait } from './soul-portraits.js';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -25,9 +26,9 @@ export function relieveGateKarma(g, amount=8) {
 export function archiveRecord(entry,soul) {
   const deserved=entry.deserved || 0, given=deserved+(entry.over || 0)-(entry.short || 0);
   const mismatch=(entry.tham ?? 40)<40 || (entry.heaven && entry.right===false);
-  return { ...entry, name:soul?.name || entry.who, portrait:soul?.sp || soulPortrait(soul || {who:entry.who}), deserved,given,
+  return { ...entry, name:txName(soul?.name || entry.who), portrait:soul?.sp || soulPortrait(soul || {who:entry.who}), deserved,given,
     verdict:mismatch?'wrong':given>deserved?'heavy':given<deserved?'light':'correct',
-    deeds:(soul?.deeds || []).map(d=>d.t).join(' · ') || t('h4.noDeeds') };
+    deeds:(soul?.deeds || []).map(d=>tx(d.t)).join(' · ') || t('h4.noDeeds') };
 }
 export function archiveCard(record,index,portraitUrl) {
   const stars=Math.max(0,Math.min(5,record.stars || 0));

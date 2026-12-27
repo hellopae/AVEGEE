@@ -52,7 +52,7 @@ test('the lotus is a real picture and old log lines with the character are turne
 test('the interrogation merit lines and the diagnosis merit row use the lotus picture, not a glyph', () => {
   const ui = readFileSync(join(root, 'src/ui.js'), 'utf8'), diag = readFileSync(join(root, 'src/diagnosis-ui.js'), 'utf8');
   assert.match(ui, /claim:lotusIcon\(\)/);
-  assert.match(ui, /\$\{lotusIcon\(\)\} \$\{esc\(m\.t\)\}/);
+  assert.match(ui, /\$\{lotusIcon\(\)\} \$\{esc\(tx\(m\.t\)\)\}/);
   assert.match(ui, /iconize\(esc\(l\.text\)\)/);
   assert.match(diag, /\$\{lotusIcon\(\)\}/);
 });

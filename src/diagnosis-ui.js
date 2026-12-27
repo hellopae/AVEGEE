@@ -1,3 +1,4 @@
+import {tx,txName} from './story-en.js';
 // diagnosis-ui.js — วาด/ควบคุม "ใบวินิจฉัยวิญญาณ" (P4 เฟส 1) · โมเดลข้อมูลอยู่ diagnosis.js
 // ใบเป็นชั้นทับบนฉากห้องเดียวกัน (แนวเดียวกับหอทะเบียน #st-arch) ไม่ใช่กล่องโมดัลใหม่
 //   → ห้องไม่ถูกสร้างใหม่ ปิดใบแล้วกลับมายืนที่เดิม
@@ -26,14 +27,14 @@ const cells = (n, cls) => Array.from({ length: 5 }, (_, i) => `<i class="${i < M
 function deedsHtml(m) {
   if (!m.deeds.length) return `<p class="diag-empty">${esc(t('diag.noDeeds'))}</p>`;
   return m.deeds.map(d => `<div class="diag-deed ${d.relief ? 'relief' : ''} ${d.hidden ? 'hid' : ''}">
-    <span class="diag-sin" style="--sin:${esc(d.color)}">${esc(d.sinName || '·')}</span>
-    <span class="diag-deed-t">${esc(d.t)}${d.hidden ? `<small>${esc(t('diag.deed.hidden'))}</small>` : ''}</span>
+    <span class="diag-sin" style="--sin:${esc(d.color)}">${esc(tx(d.sinName || '·'))}</span>
+    <span class="diag-deed-t">${esc(tx(d.t))}${d.hidden ? `<small>${esc(t('diag.deed.hidden'))}</small>` : ''}</span>
     <span class="diag-w" role="img" aria-label="${esc(d.relief ? t('diag.deed.relief') + ' ' : '')}${esc(t('diag.deed.weight', { n: Math.abs(d.w) }))}">${cells(d.w, d.relief ? 'rel' : 'sin')}<b>${d.relief ? '−' : ''}${Math.abs(d.w)}</b></span>
   </div>`).join('');
 }
 function meritsHtml(m) {
   if (!m.merits.length) return `<p class="diag-empty">${esc(t('diag.noMerits'))}</p>`;
-  return m.merits.map(x => `<div class="diag-merit ${x.fake ? 'fake' : ''}"><span aria-hidden="true">${lotusIcon()}</span><span class="diag-merit-t">${esc(x.t)}${x.fake ? `<small>${esc(t('diag.merit.fake'))}</small>` : ''}${x.notCounted ? `<small class="merit-count-mark">${esc(t('merit.notCounted'))}</small>` : ''}</span><b>${x.fake ? '' : '−' + esc(x.v)}</b></div>`).join('');
+  return m.merits.map(x => `<div class="diag-merit ${x.fake ? 'fake' : ''}"><span aria-hidden="true">${lotusIcon()}</span><span class="diag-merit-t">${esc(tx(x.t))}${x.fake ? `<small>${esc(t('diag.merit.fake'))}</small>` : ''}${x.notCounted ? `<small class="merit-count-mark">${esc(t('merit.notCounted'))}</small>` : ''}</span><b>${x.fake ? '' : '−' + esc(x.v)}</b></div>`).join('');
 }
 function orderHtml(m) {
   const o = m.order;
@@ -42,12 +43,12 @@ function orderHtml(m) {
   const verdict = diff === null || o.direct ? '' : diff === 0 ? `<b class="ok">✓ ${esc(t('diag.order.exact'))}</b>`
     : diff > 0 ? `<b class="bad">▲ ${esc(t('diag.order.over', { n: diff }))}</b>` : `<b class="warn">▼ ${esc(t('diag.order.short', { n: -diff }))}</b>`;
   const dots = Array.from({ length: 5 }, (_, i) => `<i class="${i < o.intensity ? 'on' : ''} ${o.deserved !== null && i + 1 === o.deserved ? 'fit' : ''}"></i>`).join('');
-  return `<p>${o.stationName ? esc(t('diag.order.sentTo', { name: o.stationName })) : `<span class="diag-nodata">${esc(t('diag.order.noData'))}</span>`}
-      · ${o.keeperName ? esc(t('diag.order.keeper', { name: o.keeperName })) : ''}</p>
-    ${o.direct ? `<p class="diag-tier">${esc(t('diag.order.direct'))}</p>` : `<p class="diag-tier"><span class="diag-dots" aria-hidden="true">${dots}</span> ${esc(t('diag.order.level', { n: o.intensity, name: o.intensityName }))}
+  return `<p>${o.stationName ? esc(t('diag.order.sentTo', { name: tx(o.stationName) })) : `<span class="diag-nodata">${esc(t('diag.order.noData'))}</span>`}
+      · ${o.keeperName ? esc(t('diag.order.keeper', { name: txName(o.keeperName) })) : ''}</p>
+    ${o.direct ? `<p class="diag-tier">${esc(t('diag.order.direct'))}</p>` : `<p class="diag-tier"><span class="diag-dots" aria-hidden="true">${dots}</span> ${esc(t('diag.order.level', { n: o.intensity, name: tx(o.intensityName) }))}
       ${o.deserved !== null ? `· ${esc(t('diag.order.deserved', { n: o.deserved }))}` : ''} ${verdict}</p>`}
     <p class="diag-served">${o.direct ? '' : esc(t('diag.order.served'))}${o.score !== null ? ` · ${'★'.repeat(o.stars ?? 0)}${'☆'.repeat(5 - (o.stars ?? 0))} ${esc(t('diag.order.score', { n: o.score }))}` : ''}</p>
-    ${o.boss ? `<p class="diag-boss">“${esc(o.boss)}”</p>` : ''}`;
+    ${o.boss ? `<p class="diag-boss">“${esc(tx(o.boss))}”</p>` : ''}`;
 }
 
 function remorseHtml(m) {
@@ -99,7 +100,7 @@ function karmaHtml(m) {
 /** HTML ทั้งใบ */
 export function diagnosisHtml(m, { pos, total, portraitSrc, escorting = false, mobile = false }) {
   const b = m.banner, seal = SEAL[b.id];
-  const bannerText = b.id === 'gateHeaven' ? t(b.reward ? 'diag.b.gateHeavenReward' : 'diag.b.gateHeaven') : t('diag.b.' + b.id, { n: b.n, name: b.name });
+  const bannerText = b.id === 'gateHeaven' ? t(b.reward ? 'diag.b.gateHeavenReward' : 'diag.b.gateHeaven') : t('diag.b.' + b.id, { n: b.n, name: txName(b.name) });
   const act = m.action;
   const actDisabled = act.disabled || escorting;
   const actReason = escorting ? t('diag.act.escorting') : act.disabled && act.reason ? t(act.reason, { n: act.n }) : '';
@@ -107,10 +108,10 @@ export function diagnosisHtml(m, { pos, total, portraitSrc, escorting = false, m
   const saidText = m.mode === 'held' ? m.said : closing || m.said;
   const sec = (key, title, body, open) => `<details class="diag-sec" data-sec="${key}" ${open ? 'open' : ''}><summary>${esc(title)}</summary><div class="diag-sec-body">${body}</div></details>`;
   const sections = {
-    deeds: sec('deeds', `${t('diag.sec.deeds')} · ${m.deeds.length}`, (m.face ? `<p class="diag-face">${esc(m.face)}</p>` : '') + deedsHtml(m), true),
+    deeds: sec('deeds', `${t('diag.sec.deeds')} · ${m.deeds.length}`, (m.face ? `<p class="diag-face">${esc(tx(m.face))}</p>` : '') + deedsHtml(m), true),
     merits: sec('merits', t('diag.sec.merits'), meritsHtml(m), !mobile),
     order: m.order ? sec('order', t('diag.sec.order'), orderHtml(m), !mobile) : '',
-    said: sec('said', t('diag.sec.said'), saidText ? `<p class="diag-said">“${esc(saidText)}”</p>` : `<p class="diag-empty">${esc(t('diag.noSaid'))}</p>`, !mobile),
+    said: sec('said', t('diag.sec.said'), saidText ? `<p class="diag-said">“${esc(tx(saidText))}”</p>` : `<p class="diag-empty">${esc(t('diag.noSaid'))}</p>`, !mobile),
     meters: `<section class="diag-side-a" data-sec="meters" aria-label="${esc(t('diag.sec.meters'))}"><h3>${esc(t('diag.sec.meters'))}</h3>${kedHtml(m)}${remorseHtml(m)}</section>`,
     karma: `<section class="diag-side-b" data-sec="karma"><h3>${esc(t('diag.sec.karma'))}</h3>${karmaHtml(m)}</section>`,
   };
@@ -128,7 +129,7 @@ export function diagnosisHtml(m, { pos, total, portraitSrc, escorting = false, m
     <div class="diag-body">
       <section class="diag-who">
         <div class="diag-portrait"><img src="${esc(portraitSrc)}" alt="" onerror="this.onerror=null;this.src='${DEDICATED_SPIRIT_ART.spirit7}'"></div>
-        <h2>${esc(m.name)}</h2>${m.name !== m.who ? `<p class="diag-job">${esc(m.who)}</p>` : ''}
+        <h2>${esc(txName(m.name))}</h2>${m.name !== m.who ? `<p class="diag-job">${esc(txName(m.who))}</p>` : ''}
         <div class="diag-banner tone-${b.tone}" role="status">${seal ? `<img src="${seal}" alt="" width="40" height="40">` : `<span class="diag-mark" aria-hidden="true">${TONE_MARK[b.tone] || '…'}</span>`}<span>${esc(bannerText)}</span></div>
       </section>
       ${sections.deeds}${sections.meters}${sections.karma}${sections.merits}${sections.order}${sections.said}

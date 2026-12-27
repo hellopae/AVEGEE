@@ -51,7 +51,7 @@ import {pendingBossGuideGrant,acknowledgeBossGuideGrant,bossPierRetired,bossGuid
 import {boundFrontierKey,bossJusticeCase,bossJusticeActors,bossJusticeActive,bossJusticeStations,bossJusticeCrew,bossJusticeAnswer,interrogateBoss,mirrorBoss,sentenceBoss,releaseBoss} from './boss-justice.js';
 import {workerSupplyBlocked,bindWorkersPanel,canteenPanelHtml} from './worker-ui.js';
 import {BUILD_PLAN,hireRank,recommendedHire,buildLockLabel} from './unlocks.js';
-import {mountInterrogationStyles,spiritNameHtml,keeperCurrentJob,keeperBlockLabel,keeperSuitText,keeperCaseGuideHtml,pressReaction,kanOrbHtml,bindKanClue,teamReportsHtml,bindTeamReports,onceFeedbackDismiss} from './interrogation-ui.js';
+import {formatAdmission,mountInterrogationStyles,spiritNameHtml,keeperCurrentJob,keeperBlockLabel,keeperSuitText,keeperCaseGuideHtml,pressReaction,kanOrbHtml,bindKanClue,teamReportsHtml,bindTeamReports,onceFeedbackDismiss} from './interrogation-ui.js';
 mountInterrogationStyles();
 import { KO, koTrackOf, koPhase, koClass, koSince, hasKoPose, koRestMs, koResultWaitMs, koPauseMsOf } from './battle-ko.js';
 import { soulRises, risePlan, buildGhost, RISE } from './soul-rise.js';
@@ -81,7 +81,7 @@ import { battleBackground, COLOSSEUM_BACKGROUND } from './battle-background.js';
 import { roadBattlePosition } from './battle-floor.js';
 import { sentenceColor, sentenceColorGuide } from './sentence-colors.js';   // FB3-T9: the guide card is the same as MN1 box 5, so the handbook leaves it out (the trial's own help list still has it)
 import { authorityPunishmentCutscene } from './narrative-cutscenes.js';
-import { sentencingChapters, clockGuide, firstTrialLesson, firstInterrogationLesson } from './sentencing-guide.js';
+import { guideHtml, sentencingChapters, clockGuide as clockGuideSource, firstTrialLesson, firstInterrogationLesson } from './sentencing-guide.js';
 import { actorStanding, specialCooldown } from './actor-recovery.js';
 import { trainingProgress, HERO_TRAINING_ID } from './training.js?v=minigame-review-20261011';
 import { TRAINING_GAMES } from './minigames/training/index.js?v=minigame-review-20261011-fire-theme-v2';
@@ -189,7 +189,7 @@ import { prepareComicImages, bossArrivalScene, ACTION_CUTSCENE_PRESENTATION, cre
 import { frontierIntroduction } from './narrative-cutscenes.js';
 import { prepareVerdictArt, runVerdictCut } from './verdict-cutscene.js';
 import { verdictSceneImage } from './verdict-scene.js';
-import { tx, txName } from './story-en.js';
+import { tx, txf, txName } from './story-en.js';
 
 const $ = s => document.querySelector(s);
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -777,7 +777,7 @@ function explainBar(k) {
  *  (เจ้าของเจอ 10 ก.ย. 2569 ในคดีของน้องแพรวา) */
 const weightLabel = w => w < 0 ? 'บรรเทาโทษ' : (WEIGHT[w] || '');
 function deedLine(d) {
-  return `<span class="tag" style="background:${SINS[d.s].color}22;color:${SINS[d.s].color}">${tx(SINS[d.s].name)}</span><span style="color:${sentenceColor(d.w).color}">${esc(tx(d.t + (d.w < 0 ? ' · บรรเทาโทษ' : '')))}</span>`;
+  return `<span class="tag" style="background:${SINS[d.s].color}22;color:${SINS[d.s].color}">${esc(tx(SINS[d.s].name))}</span><span style="color:${sentenceColor(d.w).color}">${esc(tx(d.t + (d.w < 0 ? ' · บรรเทาโทษ' : '')))}</span>`;
 }
 
 /** สิ่งที่นิราอ่านได้ก่อนสอบสวน: ภาพลักษณ์ + บุญที่อ้างเท่านั้น
@@ -785,7 +785,7 @@ function deedLine(d) {
 function publicMeritLine(m, cls = 'deed') {
   const notCounted = meritNotCountedShown(m);   // FB3-EV9/MN2: a merit found to be made up keeps its line and gets "(ไม่นับ)" - never before it is found out
   return `<div class="${cls}${notCounted ? ' merit-not-counted' : ''}" style="color:${notCounted ? 'var(--muted-foreground)' : 'var(--success)'}">${lotusIcon()} ${esc(tx(m.t))}`
-    + (m.note ? ` <i style="color:var(--warning)">— ${esc(m.note)}</i>` : '')
+    + (m.note ? ` <i style="color:var(--warning)">— ${esc(tx(m.note))}</i>` : '')
     + (notCounted ? ` <b class="merit-count-mark">${esc(t('merit.notCounted'))}</b>` : '') + '</div>';
 }
 function publicDossier(s, cls = 'deed') {
@@ -793,7 +793,7 @@ function publicDossier(s, cls = 'deed') {
   const merits = meritsOnDossier(s).map(m => publicMeritLine(m, cls)).join('');
   const found = s.deeds.filter(d => d.known && d.visible !== false)
     .map(d => `<div class="${cls}">${deedLine(d)}</div>`).join('');
-  return faceLine + (s.faceNote ? `<div class="${cls} face-note">${esc(s.faceNote)}</div>` : '') + merits + found;
+  return faceLine + (s.faceNote ? `<div class="${cls} face-note">${esc(tx(s.faceNote))}</div>` : '') + merits + found;
 }
 
 /** รูปหน้าเล็กในรายชื่อ — ไม่มีไฟล์โปรไฟล์ก็ถอยไปเป็นอีโมจิตัวเดิม */
@@ -806,38 +806,38 @@ function drawTab() {
   const b = $('#tabbody');
   if (tab === 'queue') {
     const sentenced = g.sentences.filter(x => x.zone === g.zone);
-    if (!g.queue.length && !g.held.length && !sentenced.length) { b.innerHTML = '<div class="empty">คิวว่าง — โซนนี้สงบผิดปกติ</div>'; return; }
+    if (!g.queue.length && !g.held.length && !sentenced.length) { b.innerHTML = `<div class="empty">${esc(tx('คิวว่าง — โซนนี้สงบผิดปกติ'))}</div>`; return; }
     const cap = g.queueCap(), over = g.queue.length - cap;
     b.innerHTML = `<div style="font-size:var(--text-xs);margin-bottom:8px;color:${over > 0 ? 'var(--destructive)' : 'var(--muted-foreground)'}">
-        คิว ${g.queue.length}/${cap} ดวง${over > 0 ? ` · <b>ล้น ${over} ดวง ระเบียบกำลังตก</b>`
-          : ' · เกินความจุแล้วระเบียบจะเริ่มตก'}${g.has('tarang')
-            ? ` · 🔒 ตะราง ${g.held.length}/${TARANG.hold}` : ''}</div>`;
+        ${esc(txf('คิว {count}/{cap} ดวง', {count:g.queue.length,cap}))}${over > 0 ? ` · <b>${esc(txf('ล้น {count} ดวง ระเบียบกำลังตก', {count:over}))}</b>`
+          : esc(tx(' · เกินความจุแล้วระเบียบจะเริ่มตก'))}${g.has('tarang')
+            ? esc(txf(' · 🔒 ตะราง {count}/{cap}', {count:g.held.length,cap:TARANG.hold})) : ''}</div>`;
     b.innerHTML += g.queue.map(s => `
       <div class="soul" data-soul="${s.id}">
-        <div class="top"><b>${s.name ? esc(s.name) + ' · ' : ''}${esc(s.who)}${s.back ? ' <span style="color:var(--destructive);font-size:var(--text-xs)">↩️ ยังไม่สำนึก · กลับเข้าคิวก่อนเกิดใหม่</span>' : ''}</b><span class="id ${s.waited > 40 ? 'wait' : ''}">#${String(s.id).padStart(3, '0')} · รอ ${s.waited} วาระ</span></div>
+        <div class="top"><b>${s.name ? esc(txName(s.name)) + ' · ' : ''}${esc(txName(s.who))}${s.back ? ` <span style="color:var(--destructive);font-size:var(--text-xs)">${esc(tx('↩️ ยังไม่สำนึก · กลับเข้าคิวก่อนเกิดใหม่'))}</span>` : ''}</b><span class="id ${s.waited > 40 ? 'wait' : ''}">#${String(s.id).padStart(3, '0')} · ${esc(txf('รอ {terms} วาระ', {terms:s.waited}))}</span></div>
         ${s.case ? publicDossier(s) : s.deeds.filter(d => d.known).map(d => `<div class="deed">${deedLine(d)}</div>`).join('')}
         ${s.case ? '' : meritsOnDossier(s).map(m => publicMeritLine(m)).join('')}
       </div>`).join('');
     // คนที่ถูกขังอยู่ — ไม่นับในคิว ไม่กัดระเบียบ แต่กินค่าข้าวทุกวาระ เบิกตัวขึ้นแท่นได้ตลอด
     if (g.held.length) {
-      b.innerHTML += `<div class="sec">🔒 อยู่ในตะราง — ค่าข้าว ${(TARANG.feed * g.held.length).toFixed(1)} เบี้ยต่อวาระ</div>`
+      b.innerHTML += `<div class="sec">${esc(txf('🔒 อยู่ในตะราง — ค่าข้าว {cost} เบี้ยต่อวาระ', {cost:(TARANG.feed * g.held.length).toFixed(1)}))}</div>`
         + g.held.map(s => `
         <div class="soul" style="border-color:var(--input)">
-          <div class="top"><b>${s.name ? esc(s.name) + ' · ' : ''}${esc(s.who)}</b>
-            <span class="id">#${String(s.id).padStart(3, '0')} · ขังมา ${s.waited} วาระ</span></div>
+          <div class="top"><b>${s.name ? esc(txName(s.name)) + ' · ' : ''}${esc(txName(s.who))}</b>
+            <span class="id">#${String(s.id).padStart(3, '0')} · ${esc(txf('ขังมา {terms} วาระ', {terms:s.waited}))}</span></div>
           ${s.case ? publicDossier(s) : s.deeds.filter(d => d.known).map(d => `<div class="deed">${deedLine(d)}</div>`).join('')}
-          <button class="sm" data-free="${s.id}" style="margin-top:6px">🔓 เบิกตัวขึ้นแท่น</button>
+          <button class="sm" data-free="${s.id}" style="margin-top:6px">${esc(tx('🔓 เบิกตัวขึ้นแท่น'))}</button>
         </div>`).join('');
       b.querySelectorAll('[data-free]').forEach(x =>
         x.onclick = e => { e.stopPropagation(); g.release(+x.dataset.free); refresh(); });
     }
-    if (sentenced.length) b.innerHTML += `<div class="sec">🔒 หลังรับทัณฑ์ — ${sentenced.length} ดวง</div>`
-      + sentenced.map(x => `<div class="soul"><div class="top"><b>${esc(x.soul.name || x.soul.who)}</b>
+    if (sentenced.length) b.innerHTML += `<div class="sec">${esc(txf('🔒 หลังรับทัณฑ์ — {count} ดวง', {count:sentenced.length}))}</div>`
+      + sentenced.map(x => `<div class="soul"><div class="top"><b>${esc(txName(x.soul.name || x.soul.who))}</b>
         <span class="id">#${String(x.soul.id).padStart(3, '0')}</span></div>
-        <div class="deed">${x.stage === 'prison'
-          ? x.inspected ? (x.repentant ? 'นิราตรวจแล้ว: เข็ดแล้ว · รอส่งไปประตูสวรรค์' : 'นิราตรวจแล้ว: ยังไม่เข็ด · รอส่งกลับคิว')
-            : g.tick < (x.readyAt ?? x.until ?? 0) ? `อยู่ในตะราง · ตรวจได้อีก ${Math.max(0, (x.readyAt ?? x.until) - g.tick)} วาระ` : 'อยู่ในตะราง · รอนิราตรวจ'
-          : x.checked ? `บุญตรวจแล้ว: กรรมคงเหลือ ${x.karmaLeft} · รอส่ง${x.karmaLeft > 0 ? 'ไปเกิดใหม่' : 'ขึ้นสวรรค์'}` : 'อยู่ที่ประตูสวรรค์ · รอบุญตรวจ'}</div></div>`).join('');
+        <div class="deed">${esc(x.stage === 'prison'
+          ? x.inspected ? (x.repentant ? tx('นิราตรวจแล้ว: เข็ดแล้ว · รอส่งไปประตูสวรรค์') : tx('นิราตรวจแล้ว: ยังไม่เข็ด · รอส่งกลับคิว'))
+            : g.tick < (x.readyAt ?? x.until ?? 0) ? txf('อยู่ในตะราง · ตรวจได้อีก {terms} วาระ', {terms:Math.max(0, (x.readyAt ?? x.until) - g.tick)}) : tx('อยู่ในตะราง · รอนิราตรวจ')
+          : x.checked ? txf('บุญตรวจแล้ว: กรรมคงเหลือ {karma} · รอส่ง{dest}', {karma:x.karmaLeft,dest:tx(x.karmaLeft > 0 ? 'ไปเกิดใหม่' : 'ขึ้นสวรรค์')}) : tx('อยู่ที่ประตูสวรรค์ · รอบุญตรวจ'))}</div></div>`).join('');
     b.querySelectorAll('[data-soul]').forEach(x =>
       x.onclick = () => {                       // เรียกคดีนี้ขึ้นมาที่แท่นก่อน
         const i = g.queue.findIndex(s => s.id === +x.dataset.soul);
@@ -973,22 +973,22 @@ function verdictCard(soul, r, stK, crewK, intensity, closed) {
   // เพราะเรื่องที่ซ่อนไว้ (ยังไม่สอบสวน) บังเอิญตรง ทั้งที่ผู้เล่นไม่เคยเห็นเรื่องนั้นเลย
   const hit = st && shownDeeds.some(d => st.tags.includes(d.s));
   const truth = shownDeeds.map(d =>
-    `<div class="row-truth ${d.known ? '' : 'hid'}" style="color:${sentenceColor(d.w).color}">${SINS[d.s].name} · ${esc(d.t)} (น้ำหนัก ${d.w})${d.known ? '' : ' ← เรื่องที่สำนวนไม่ได้เขียนไว้'}</div>`).join('')
-    || '<div class="row-truth">สำนวนว่างเปล่า</div>';
+    `<div class="row-truth ${d.known ? '' : 'hid'}" style="color:${sentenceColor(d.w).color}">${esc(tx(SINS[d.s].name))} · ${esc(tx(d.t))} (${esc(txf('น้ำหนัก {weight}',{weight:d.w}))})${d.known ? '' : esc(tx(' ← เรื่องที่สำนวนไม่ได้เขียนไว้'))}</div>`).join('')
+    || `<div class="row-truth">${esc(tx('สำนวนว่างเปล่า'))}</div>`;
   const shownMerits = closed ? soul.merits : soul.merits.filter(m => !m.fake || m.exposed);
   const merit = shownMerits.map(m =>
-    `<div class="row-truth ${m.fake ? 'fake' : ''}" style="color:var(--success)">${lotusIcon()} ${esc(m.t)}${m.fake ? ' ← บุญปลอม เขากุขึ้นเอง' : ` (ลด ${m.v} วาระ)`}${meritNotCountedShown(m, closed) ? ` <b class="merit-count-mark">${esc(t('merit.notCounted'))}</b>` : ''}</div>`).join('')
-    || '<div class="row-truth">ไม่มีบุญถ่วงเลย</div>';
+    `<div class="row-truth ${m.fake ? 'fake' : ''}" style="color:var(--success)">${lotusIcon()} ${esc(tx(m.t))}${esc(m.fake ? tx(' ← บุญปลอม เขากุขึ้นเอง') : txf(' (ลด {terms} วาระ)',{terms:m.v}))}${meritNotCountedShown(m, closed) ? ` <b class="merit-count-mark">${esc(t('merit.notCounted'))}</b>` : ''}</div>`).join('')
+    || `<div class="row-truth">${esc(tx('ไม่มีบุญถ่วงเลย'))}</div>`;
 
 
-  return `<div class="sec">ความจริงทั้งหมด (ตอนนี้เห็นได้แล้ว)</div>${truth}
-    <div class="sec">บุญที่อ้าง</div>${merit}
-    <div class="sec">${closed ? 'ท่านตัดสินไปว่า' : 'ท่านสั่งไปว่า'}</div>
-    <div class="row-truth">ส่ง<b>${esc(st?.name ?? '—')}</b> ${hit ? '<span style="color:var(--success)">ตรงชนิดกรรม</span>' : '<span style="color:var(--destructive)">ไม่ตรงชนิดกรรม</span>'}
+  return `<div class="sec">${esc(tx('ความจริงทั้งหมด (ตอนนี้เห็นได้แล้ว)'))}</div>${truth}
+    <div class="sec">${esc(tx('บุญที่อ้าง'))}</div>${merit}
+    <div class="sec">${esc(tx(closed ? 'ท่านตัดสินไปว่า' : 'ท่านสั่งไปว่า'))}</div>
+    <div class="row-truth">${esc(tx('ส่ง'))}<b>${esc(tx(st?.name ?? '—'))}</b> ${hit ? `<span style="color:var(--success)">${esc(tx('ตรงชนิดกรรม'))}</span>` : `<span style="color:var(--destructive)">${esc(tx('ไม่ตรงชนิดกรรม'))}</span>`}
 ${crewK ? `
-      · ผู้คุม ${esc(g.crewOf(crewK)?.name ?? crewName(CREW.find(c => c.k === crewK), g.zone))}` : ''}</div>
-    <div class="row-truth">ระดับวาระ <b>${intensity} ${INTENSITY[intensity]}</b> · ระยะเวลา <b>${punishmentTimeLabel(intensity)}</b></div>
-    ${kv([`ธรรม ${r.tham}`, `รวม ${r.score}`,
+      · ${esc(tx('ผู้คุม'))} ${esc(txName(g.crewOf(crewK)?.name ?? crewName(CREW.find(c => c.k === crewK), g.zone)))}` : ''}</div>
+    <div class="row-truth">${esc(tx('ระดับวาระ'))} <b>${intensity} ${esc(tx(INTENSITY[intensity]))}</b> · ${esc(tx('ระยะเวลา'))} <b>${esc(tx(punishmentTimeLabel(intensity)))}</b></div>
+    ${kv([esc(txf('ธรรม {score}',{score:r.tham})), esc(txf('รวม {score}',{score:r.score})),
           '★'.repeat(r.stars ?? 0) + '☆'.repeat(5 - (r.stars ?? 0))])}`;
 }
 
@@ -1011,7 +1011,7 @@ function drawSide() {
     .concat(g.crew.map(c => `<button data-sel="crew:${c.k}" ${sel.kind === 'crew' && sel.key === c.k ? 'aria-pressed="true"' : ''}>${c.glyph} ${esc(c.name)}</button>`))
     .concat(g.guard ? [`<button data-sel="guard:0" ${sel.kind === 'guard' ? 'aria-pressed="true"' : ''}>🛡️ ${esc(guardName(g.zone, getLang()))}</button>`] : [])
     .concat(g.mobs.map((m, i) => `<button data-sel="mob:${i}" ${sel.kind === 'mob' && sel.key === i ? 'aria-pressed="true"' : ''}>👹 เปรต</button>`))
-    .concat(g.closed.length ? [`<button data-sel="closed:0" ${sel.kind === 'closed' ? 'aria-pressed="true"' : ''}>📁 คดีที่ปิดแล้ว</button>`] : []);
+    .concat(g.closed.length ? [`<button data-sel="closed:0" ${sel.kind === 'closed' ? 'aria-pressed="true"' : ''}>${esc(tx('📁 คดีที่ปิดแล้ว'))}</button>`] : []);
   let html = `<div class="picker">${chips.join('')}</div>`;
 
   html += sideBody();
@@ -1132,48 +1132,48 @@ function sideBody() {
       const label = { prison:'กำลังไปตะราง', gate:'กำลังไปประตูสวรรค์',
         queue:'กำลังกลับคิว', exit:'กำลังออกจากประตูสวรรค์' }[walking.destination];
       const cl = g.closed.find(x => x.soul.id === walking.soul.id);
-      if (cl) return `<div class="hintline">${label}</div>` + closedCard(cl);
-      return profile(soulKey(walking.soul.sp || 7), walking.soul.who,
-        `สำนวน #${String(walking.soul.id).padStart(3, '0')} · ${label}`,
-        walking.soul.back ? 'กลับมาตัดสินใหม่หลังรับทัณฑ์' : 'กำลังเดินบนฉาก')
-        + `<div class="sec">สำนวนที่นิราอ่านได้</div>${publicDossier(walking.soul, 'row-truth')}`;
+      if (cl) return `<div class="hintline">${esc(tx(label))}</div>` + closedCard(cl);
+      return profile(soulKey(walking.soul.sp || 7), txName(walking.soul.who),
+        txf('สำนวน #{id} · {state}', {id:String(walking.soul.id).padStart(3, '0'),state:tx(label)}),
+        walking.soul.back ? esc(tx('กลับมาตัดสินใหม่หลังรับทัณฑ์')) : esc(tx('กำลังเดินบนฉาก')))
+        + `<div class="sec">${esc(tx('สำนวนที่นิราอ่านได้'))}</div>${publicDossier(walking.soul, 'row-truth')}`;
     }
     const q = g.queue.find(s => s.id === sel.key);
     if (q) {                                        // ยังไม่ลงทัณฑ์ — เห็นแค่ที่เขาพูด
       const rec = q.case ? publicDossier(q, 'row-truth') : q.deeds.filter(d => d.known)
-        .map(d => `<div class="row-truth">${SINS[d.s].name} · ${esc(d.t)} · ${weightLabel(d.w)}</div>`).join('')
-        || '<div class="row-truth">สำนวนว่างเปล่า</div>';
-      const said = soulTestimonyLog(q).map(x => `<div class="row-truth ${SAID_STYLE[x.kind] || ''}">${esc(tx(x.text))}</div>`).join('')
-        || '<div class="row-truth">...เขาก้มหน้าไม่พูดอะไร</div>';
-      return profile(soulKey(q.sp || 7), q.who, `สำนวน #${String(q.id).padStart(3, '0')} · รอคิว ${q.waited} วาระ`,
-          q.hard ? 'สำนวนหนาผิดปกติ — คดีนี้ถูกกับผิดปนกัน' : 'รอขึ้นแท่นพิพากษา')
-        + `<div class="sec">สำนวนที่นิราอ่านได้</div>${rec}
-           <div class="sec">เขาพูดว่า</div>${said}
-           <div class="hintline">ยังไม่ลงทัณฑ์ — ความจริงที่เหลือต้องใช้พลังขุดเอา
-             เฉลยจะขึ้นตรงนี้หลังปิดคดีแล้ว</div>`;
+        .map(d => `<div class="row-truth">${esc(tx(SINS[d.s].name))} · ${esc(tx(d.t))} · ${esc(tx(weightLabel(d.w)))}</div>`).join('')
+        || `<div class="row-truth">${esc(tx('สำนวนว่างเปล่า'))}</div>`;
+      const said = soulTestimonyLog(q,formatAdmission).map(x => `<div class="row-truth ${SAID_STYLE[x.kind] || ''}">${esc(tx(x.text))}</div>`).join('')
+        || `<div class="row-truth">${esc(tx('...เขาก้มหน้าไม่พูดอะไร'))}</div>`;
+      return profile(soulKey(q.sp || 7), txName(q.who), txf('สำนวน #{id} · รอคิว {terms} วาระ', {id:String(q.id).padStart(3, '0'),terms:q.waited}),
+          q.hard ? esc(tx('สำนวนหนาผิดปกติ — คดีนี้ถูกกับผิดปนกัน')) : esc(tx('รอขึ้นแท่นพิพากษา')))
+        + `<div class="sec">${esc(tx('สำนวนที่นิราอ่านได้'))}</div>${rec}
+           <div class="sec">${esc(tx('เขาพูดว่า'))}</div>${said}
+           <div class="hintline">${esc(tx('ยังไม่ลงทัณฑ์ — ความจริงที่เหลือต้องใช้พลังขุดเอา'))}
+             ${esc(tx('เฉลยจะขึ้นตรงนี้หลังปิดคดีแล้ว'))}</div>`;
     }
     let stx = null, slotx = null;
     for (const st0 of g.stations) {
       const sl = st0.slots.find(x => x.soul.id === sel.key);
       if (sl) { stx = st0; slotx = sl; break; }
     }
-    if (stx) return profile(soulKey(slotx.soul.sp || 7), slotx.soul.who,
-        `สำนวน #${String(slotx.soul.id).padStart(3, '0')} · กำลังรับทัณฑ์`,
-        `${esc(stx.def.name)} · คืบหน้า ${Math.round(100 * slotx.progress / slotx.need)}%`)
+    if (stx) return profile(soulKey(slotx.soul.sp || 7), txName(slotx.soul.who),
+        txf('สำนวน #{id} · กำลังรับทัณฑ์', {id:String(slotx.soul.id).padStart(3, '0')}),
+        `${esc(tx(stx.def.name))} · ${esc(txf('คืบหน้า {percent}%',{percent:Math.round(100 * slotx.progress / slotx.need)}))}`)
       + verdictCard(slotx.soul, slotx.verdict || g.judge(stx, slotx), stx.def.k, stx.crewK, slotx.intensity, false);
     const cl = g.closed.find(x => x.soul.id === sel.key);
     if (cl) return closedCard(cl);
-    return '<div class="empty">ไม่พบวิญญาณดวงนี้แล้ว</div>';
+    return `<div class="empty">${esc(tx('ไม่พบวิญญาณดวงนี้แล้ว'))}</div>`;
   }
 
   // ---- รายการคดีที่ปิดแล้ว ----
   if (sel.kind === 'closed') {
-    if (!g.closed.length) return '<div class="empty">ยังไม่มีคดีที่ปิดครบวาระ</div>';
-    return `<div class="sec" style="border:0;margin-top:0">คดีที่ปิดแล้ว — กดเพื่อดูเฉลย</div>`
+    if (!g.closed.length) return `<div class="empty">${esc(tx('ยังไม่มีคดีที่ปิดครบวาระ'))}</div>`;
+    return `<div class="sec" style="border:0;margin-top:0">${esc(tx('คดีที่ปิดแล้ว — กดเพื่อดูเฉลย'))}</div>`
       + g.closed.map(x => `<div class="soul" data-sel="soul:${x.soul.id}">
-          <div class="top"><b>${esc(x.soul.who)}</b>
+          <div class="top"><b>${esc(txName(x.soul.who))}</b>
             <span class="id">#${String(x.soul.id).padStart(3, '0')} · ${'★'.repeat(x.verdict.stars ?? 0)}${'☆'.repeat(5 - (x.verdict.stars ?? 0))}</span></div>
-          <div class="deed">${esc(nameOfSt(x.stK))} · วาระ ${x.intensity} · รวม ${x.verdict.score} คะแนน</div>
+          <div class="deed">${esc(tx(nameOfSt(x.stK)))} · ${esc(txf('วาระ {level} · รวม {score} คะแนน',{level:x.intensity,score:x.verdict.score}))}</div>
         </div>`).join('');
   }
   return '<div class="empty">เลือกตัวละครหรือวิญญาณเพื่อดูข้อมูล</div>';
@@ -1181,8 +1181,8 @@ function sideBody() {
 
 function closedCard(cl) {
   const r = cl.verdict;
-  return profile(soulKey(cl.soul.sp || 7), cl.soul.who, `สำนวน #${String(cl.soul.id).padStart(3, '0')} · ปิดคดีแล้ว`,
-      `ปิดที่วาระ ${cl.tick} · พญายมให้ ${'★'.repeat(r.stars ?? 0)}${'☆'.repeat(5 - (r.stars ?? 0))}`)
+  return profile(soulKey(cl.soul.sp || 7), txName(cl.soul.who), txf('สำนวน #{id} · ปิดคดีแล้ว', {id:String(cl.soul.id).padStart(3, '0')}),
+      esc(txf('ปิดที่วาระ {tick} · พญายมให้ {stars}', {tick:cl.tick,stars:'★'.repeat(r.stars ?? 0)+'☆'.repeat(5 - (r.stars ?? 0))})))
     + verdictCard(cl.soul, r, cl.stK, cl.crewK, cl.intensity, true);
 }
 
@@ -1592,20 +1592,20 @@ function drawOverlay() {
 
   const rec = s.case ? publicDossier(s, 'line') : s.deeds.filter(d => d.known)
     .map(d => `<div class="line">${deedLine(d)}</div>`).join('')
-    || '<div class="line">สำนวนว่างเปล่า ดิฉันเองก็ยังไม่รู้ว่าเขาทำอะไรมา</div>';
+    || `<div class="line">${esc(tx('สำนวนว่างเปล่า ดิฉันเองก็ยังไม่รู้ว่าเขาทำอะไรมา'))}</div>`;
   // หมุดของนิราต้องตามตัวจริงไปด้วย — เธอเดินเตร็ดเตร่ และย้ายที่ถ้าไปรับเวรที่สถานี
   const nm = mark('case speech-side', nx, ny - charH() - 8, '📜',
-    `<span class="who">นิรา · สำนวน #${String(s.id).padStart(3, '0')}</span>ผู้ตายเป็น<b>${esc(s.name || s.who)}</b>${rec}`);
+    `<span class="who">${esc(txf('{name} · สำนวน #{id}',{name:txName('นิรา'),id:String(s.id).padStart(3, '0')}))}</span>${esc(tx('ผู้ตายเป็น'))}<b>${esc(txName(s.name || s.who))}</b>${rec}`);
   if (nira) nm.dataset.follow = 'nira';        // เธอเดินเตร็ดเตร่ หมุดต้องตามหัวไปทุกเฟรม
 
-  const said = soulTestimonyLog(s).slice(-6).map(x =>
+  const said = soulTestimonyLog(s,formatAdmission).slice(-6).map(x =>
     `<div class="line ${SAID_STYLE[x.kind] || ''}">${SAID_ICON[x.kind] || ''} ${esc(tx(x.text))}</div>`).join('')
-    || '<div class="line">...เขาก้มหน้าไม่พูดอะไร</div>';
+    || `<div class="line">${esc(tx('...เขาก้มหน้าไม่พูดอะไร'))}</div>`;
   const hasNew = s.said.some(x => x.kind === 'truth' || x.kind === 'confess' || x.kind === 'false');
   const soulAt = soulMapPosition(g, s);   // FB3-MP2: over the soul's real place, not always the first place of the queue
   if (!soulAt) return;
   const soulPin = mark('soul speech-side', soulAt[0], soulAt[1] - charH() * .63, hasNew ? '❗' : '💬',
-    `<span class="who">${esc(s.who)}</span>${said}`);
+    `<span class="who">${esc(txName(s.who))}</span>${said}`);
   soulPin.dataset.followSoul = String(s.id);
 }
 
@@ -2750,6 +2750,7 @@ function guideCards(html) {
   return `<section class="guide-card"><h3>${esc(heading)}</h3>${content}</section>`;
 }
 function openHelp(initialTab = 'guide', fromTrial = false, caseGuide = '') {
+  const clockGuide = guideHtml(clockGuideSource);
   const html = `<div class="help-source" hidden><h2>วิธีเล่น</h2>
     <p style="line-height:var(--leading-body);font-size:var(--text-sm)">
     ท่านคือยมบาทมือใหม่ที่พ่อส่งมาคุมนรกโซนไทย งานคือ <b>พิพากษาให้ตรงกรรม</b> ไม่ใช่ลงโทษให้แรงที่สุด<br>
@@ -2803,7 +2804,7 @@ function openHelp(initialTab = 'guide', fromTrial = false, caseGuide = '') {
           หลังสร้างโรงอาหารแล้ว ปุ่มให้ข้าวใช้คลังพร้อมเสิร์ฟ หรือสั่งเดินไปกินได้จากจัดทีม พร้อมดู HP ความอิ่ม จัดทีมต่อสู้ กำหนดหน้าที่ และสั่งพักศาลาน้ำชา
           นิราใช้จ้างและจัดการภารกิจ พ่อค้าใช้ซื้อของ · เพลิงไม่ปรุงอาหารแล้ว</li>
       <li><b>${esc(t('guide.foreman.title'))}</b> — ${esc(t('guide.foreman.p1'))} · ${esc(t('guide.foreman.p2'))} · ${esc(t('guide.foreman.p3'))} · ${esc(t('guide.foreman.p4'))}</li>
-      ${sentencingChapters.filter(ch => ch !== sentenceColorGuide).map(ch => `<li>${ch}</li>`).join('')}${clockUnlocked() ? `<li>${clockGuide}</li>` : ''}
+      ${sentencingChapters.filter(ch => ch !== sentenceColorGuide).map(ch => `<li>${guideHtml(ch)}</li>`).join('')}${clockUnlocked() ? `<li>${clockGuide}</li>` : ''}
     </ol>
     <p style="font-size:var(--text-xs);color:var(--muted-foreground)">เกมบันทึกเองอัตโนมัติทุกไม่กี่วินาที ปิดแล้วเปิดใหม่เล่นต่อได้</p></div>
     <div class="help-reader"></div>`;
@@ -3350,7 +3351,7 @@ function openTrial(initialError = '', archivedFile = null) {
   warmYamaVoice('trial', getLang());   // VO8: Magic Mirror / "Confess!"
   if(needsFirstDestination(g)){
     const cauldron=STATIONS.find(d=>d.k==='krata'),building=g.stations.find(st=>st.def.k==='krata');
-    modal(`<h2>เตรียมกระทะทองแดงก่อนสอบสวน</h2><p>เดินขึ้นไปที่จุดสร้างกระทะทองแดงด้านบน แล้วกดสร้าง เพื่อให้มีสถานที่ลงทัณฑ์รองรับคำตัดสินแรก${building?.build?' · ช่างกำลังก่อสร้าง รอจนเสร็จก่อนพิจารณาคดี':''}</p><button class="gold" data-walk-cauldron>เดินไปจุดสร้างกระทะทองแดง</button><button data-close>กลับแผนที่</button>`,d=>{
+    modal(`<h2>${esc(tx('เตรียมกระทะทองแดงก่อนสอบสวน'))}</h2><p>${esc(tx('เดินขึ้นไปที่จุดสร้างกระทะทองแดงด้านบน แล้วกดสร้าง เพื่อให้มีสถานที่ลงทัณฑ์รองรับคำตัดสินแรก'))}${building?.build?esc(tx(' · ช่างกำลังก่อสร้าง รอจนเสร็จก่อนพิจารณาคดี')):''}</p><button class="gold" data-walk-cauldron>${esc(tx('เดินไปจุดสร้างกระทะทองแดง'))}</button><button data-close>${esc(tx('กลับแผนที่'))}</button>`,d=>{
       d.querySelector('[data-walk-cauldron]').onclick=()=>{dlg.close();g.walkTo(cauldron.x,cauldron.y);refresh();};
     });return;
   }
@@ -3366,12 +3367,12 @@ function openTrial(initialError = '', archivedFile = null) {
   // P2: the three-page "read the name colour" lesson, once per save (after the first-warrant lesson)
   const traitLessonHtml = page => {
     const n = firstInterrogationLesson.length, step = firstInterrogationLesson[page];
-    return `<div class="trial-first-lesson trait-lesson" role="dialog" aria-modal="true" aria-label="สีของวิญญาณ" data-trait-lesson="${page}">
-      <h3>${esc(step.title)}</h3><p>${esc(step.body)}</p>
-      <div class="trait-lesson-nav"><span class="trait-lesson-count" aria-label="หน้า ${page + 1} จาก ${n}">${page + 1}/${n}</span>
-      <button class="gold" data-trait-lesson-next>${esc(step.next)}</button></div></div>`;
+    return `<div class="trial-first-lesson trait-lesson" role="dialog" aria-modal="true" aria-label="${esc(tx('สีของวิญญาณ'))}" data-trait-lesson="${page}">
+      <h3>${esc(tx(step.title))}</h3><p>${esc(tx(step.body))}</p>
+      <div class="trait-lesson-nav"><span class="trait-lesson-count" aria-label="${esc(txf('หน้า {page} จาก {total}',{page:page+1,total:n}))}">${page + 1}/${n}</span>
+      <button class="gold" data-trait-lesson-next>${esc(tx(step.next))}</button></div></div>`;
   };
-  const blockText = block => block ? block.text || t('trial.' + block.key) + (block.station ? block.station : '') : '';
+  const blockText = block => block ? tx(block.text) || t('trial.' + block.key) + (block.station ? tx(block.station) : '') : '';
   // FB8-T2 (EV4): what was just said at the desk plays as the big talk scene over the courtroom, then the same page is back. The record keeps the text.
   let testimony = null, testimonyDue = false;
   const testimonyEsc = e => { e.preventDefault(); testimonyEnd(); };     // Esc skips the talk, not the hearing
@@ -3428,10 +3429,10 @@ function openTrial(initialError = '', archivedFile = null) {
     const top = `
       <span class="chip">💰 <b>${Math.round(g.coin)}</b></span>
       <span class="chip">🍙 <b>${Math.round(g.food)}</b></span>
-      <span class="chip">❤️ บารมี ${bar(100 * g.hp / g.hpMax, 'hp')} <b>${Math.round(g.hp)}</b></span>
+      <span class="chip">${esc(tx('❤️ บารมี'))} ${bar(100 * g.hp / g.hpMax, 'hp')} <b>${Math.round(g.hp)}</b></span>
       <span class="chip">🔹 ${t('battle.mp')} <b>${Math.round(g.mp)}/${g.mpMax}</b></span>
-      <span class="chip">⚖️ ระเบียบ ${bar(g.order)} <b>${Math.round(g.order)}</b></span>
-      <span class="chip">☠️ กรรม ${bar(g.karma, 'karma')} <b>${g.karma.toFixed(1)}</b></span>
+      <span class="chip">${esc(tx('⚖️ ระเบียบ'))} ${bar(g.order)} <b>${Math.round(g.order)}</b></span>
+      <span class="chip">${esc(tx('☠️ กรรม'))} ${bar(g.karma, 'karma')} <b>${g.karma.toFixed(1)}</b></span>
       <span class="ttl">${esc(t('trial.caseNo'))} #${String(s.id).padStart(3, '0')}</span>`;
 
     // ---- ปุ่มด้านบน + วงคำสั่งข้างยมบาทน้อย ----
@@ -3439,9 +3440,9 @@ function openTrial(initialError = '', archivedFile = null) {
     const topActions =
       `<button data-cmd="ask">${esc(t('trial.interrogateLeft'))}<br>${s.presses} ${esc(t('trial.times'))}</button>
        <button id="t-guide"><img class="tab-ico" src="img/ui/icon-book.webp?v=dr1b1-icons" alt="">${esc(t('trial.guideBook'))}</button>
-       <button id="t-jail" ${!archivedFile && !s.storyHearing && g.has('tarang') && g.jailFree() > 0 ? '' : 'disabled'} title="${s.storyHearing ? STORY_HEARING_LOCKED_NOTE : g.has('tarang') ? 'ต้องมีที่ว่างในตะราง' : 'สร้างตะรางรอวาระก่อน'}"><img class="tab-ico" src="img/icon-lock.webp" alt="">${esc(t('trial.lockCase'))}</button>
+       <button id="t-jail" ${!archivedFile && !s.storyHearing && g.has('tarang') && g.jailFree() > 0 ? '' : 'disabled'} title="${esc(tx(s.storyHearing ? STORY_HEARING_LOCKED_NOTE : g.has('tarang') ? 'ต้องมีที่ว่างในตะราง' : 'สร้างตะรางรอวาระก่อน'))}"><img class="tab-ico" src="img/icon-lock.webp" alt="">${esc(t('trial.lockCase'))}</button>
        <button id="t-skip" ${archivedFile || s.storyHearing || g.queue.length > 1 ? '' : 'disabled'}><img class="tab-ico" src="img/icon-skip.webp" alt="">${esc(t('trial.skipCase'))}${s.storyHearing && s.niraAdvised ? ` <span class="tag nira-tag">${esc(getLang() === 'en' ? SITA.hearing.nira.tagEn : SITA.hearing.nira.tag)}</span>` : ''}</button>`;
-    const orbImg = (src, alt = '') => `<img src="${src}" alt="${esc(alt)}">`;
+    const orbImg = (src, alt = '') => `<img src="${src}" alt="${esc(tx(alt))}">`;
     const powerDefs = POWERS.filter(p => ['roar', 'mirror', 'hypno'].includes(p.k));
     try { if (g.abilities?.hypno) prepareFlipbooks(['hypno']); } catch (e) { /* the old look plays */ }   // HY1: the interrogation hypnosis sheet, fetched once the power is owned
     const powerImg = { roar:'img/icon-fang.webp', mirror:MAGIC_MIRROR_URL, hypno:'img/fx-hypno.webp' };
@@ -3453,30 +3454,30 @@ function openTrial(initialError = '', archivedFile = null) {
       const ammo = pw.ammo + (p.k === 'mirror' ? g.inventory.mirror || 0 : 0);
       const locked = g.powerLocked(p);
       // ข้อ A-2/A-3 คุณเป้ 24 ก.ย. 2569 — บอกแหล่งของให้ตรงจริงต่อพลัง (mirror ได้สองทาง · hypno L3: ปลดด้วยชนะบอสชายแดนโซน 3)
-      const outOfAmmoHint = p.k === 'mirror' ? `หมดแล้ว — เลื่อนขั้นแล้วได้เติมให้ หรือเติมที่หอส่องกรรม (${t('unlock.towerEvent')})`
-                           : 'หมดแล้ว';
+      const outOfAmmoHint = p.k === 'mirror' ? txf('หมดแล้ว — เลื่อนขั้นแล้วได้เติมให้ หรือเติมที่หอส่องกรรม ({event})', {event:t('unlock.towerEvent')})
+                           : tx('หมดแล้ว');
       const mpPower = p.k === 'hypno' || p.k === 'ice';
-      const why = noIssue || (locked ? (storyPowerHint(p) ? `ล็อก · ${storyPowerHint(p)}ก่อน` : `ล็อก · ต้องเป็น${LEVELS[p.lv - 1].name}ก่อน`)
-                : p.realtime ? (ok ? 'พร้อมใช้ — ไม่ต้องใช้ item' : `รออีก ${fmtCountdown(pw.readyAt)}`)
-                : mpPower && g.mp < BATTLE.mpCost[p.k] ? `${t('battle.mp')}ไม่พอ · ใช้ ${BATTLE.mpCost[p.k]}`
+      const why = noIssue || (locked ? (storyPowerHint(p) ? txf('ล็อก · {hint}ก่อน', {hint:tx(storyPowerHint(p))}) : txf('ล็อก · ต้องเป็น{level}ก่อน', {level:tx(LEVELS[p.lv - 1].name)}))
+                : p.realtime ? (ok ? tx('พร้อมใช้ — ไม่ต้องใช้ item') : txf('รออีก {time}', {time:fmtCountdown(pw.readyAt)}))
+                : mpPower && g.mp < BATTLE.mpCost[p.k] ? txf('{mp}ไม่พอ · ใช้ {cost}', {mp:t('battle.mp'),cost:BATTLE.mpCost[p.k]})
                 : !mpPower && ammo <= 0 ? outOfAmmoHint
-                : pw.cd > 0 ? `รออีก ${pw.cd} คดี`
+                : pw.cd > 0 ? txf('รออีก {cases} คดี', {cases:pw.cd})
                 : p.k === 'mirror' || p.k === 'hypno' ? t(`power.${p.k}Desc`) : p.desc);
       const badge = locked ? '×0' : p.realtime ? (ok ? '✓' : fmtCountdown(pw.readyAt)) : mpPower ? `${BATTLE.mpCost[p.k]} ${t('battle.mp')}` : `×${ammo}`;
-      return `<button class="orb-choice" data-pw="${p.k}" ${ok ? '' : 'disabled'} title="${esc(p.name + ' — ' + why)}">
-        ${orbImg(powerImg[p.k], p.name)}<b>${esc(p.name)}</b><i>${noIssue ? esc(noIssue) : badge}</i></button>`;
+      return `<button class="orb-choice" data-pw="${p.k}" ${ok ? '' : 'disabled'} title="${esc(tx(p.name) + ' — ' + tx(why))}">
+        ${orbImg(powerImg[p.k], p.name)}<b>${esc(tx(p.name))}</b><i>${noIssue ? esc(tx(noIssue)) : badge}</i></button>`;
     }).join('');
     const destinationChoices = (dests.length ? dests.map(x => {
       const block = x.openGate ? null : x.slots.length ? g.assignBlock(s.id, x.def.k, x.crewK, !!s.storyHearing)
         : g.stFree(x) <= 0 ? { key:'stationFull' } : null;
       const busy = !!block, bg = stBg(x.def.k), why = blockText(block);
       const revealed = x.def.k === answer?.station?.k;
-      const karma=x.def.tags.length?x.def.tags.map(k=>tx(SINS[k]?.name||k)).join(' / '):'ไม่ใช้ลงทัณฑ์';
+      const karma=x.def.tags.length?x.def.tags.map(k=>tx(SINS[k]?.name||k)).join(' / '):tx('ไม่ใช้ลงทัณฑ์');
       return `<button class="orb-choice${revealed ? ' is-revealed' : ''}" data-k="${x.def.k}" data-pickkey="st" ${busy ? 'disabled' : ''}
-        ${x.def.k === pick.st ? 'aria-pressed="true"' : ''} title="${esc(x.def.name + ' · ' + (x.openGate ? t('trial.openGate') : karma) + (revealed ? ' · ' + t('trial.revealedWhere') : '') + (why ? ' · ' + why : ''))}">
+        ${x.def.k === pick.st ? 'aria-pressed="true"' : ''} title="${esc(tx(x.def.name) + ' · ' + (x.openGate ? t('trial.openGate') : karma) + (revealed ? ' · ' + t('trial.revealedWhere') : '') + (why ? ' · ' + why : ''))}">
         ${orbImg(bg, x.def.name)}<b>${esc(tx(x.def.name))}</b><small class="station-karma">${esc(x.openGate ? t('trial.openGateShort') : karma)}</small>${revealed ? '<span class="reveal-mark" aria-hidden="true">✓</span>' : why ? `<small>${esc(why)}</small>` : ''}</button>`;
     }).join('') : `<span class="idle trial-empty-hint">${esc(t('trial.noDestinations'))}</span>`) + (answer?.station && !dests.some(x => x.def.k === answer.station.k && !x.build)
-      ? `<span class="idle trial-empty-hint trial-revealed-destination">✓ ${esc(t('trial.revealedWhere'))}: ${esc(answer.station.name)}</span>` : '');
+      ? `<span class="idle trial-empty-hint trial-revealed-destination">✓ ${esc(t('trial.revealedWhere'))}: ${esc(tx(answer.station.name))}</span>` : '');
     const candidates=g.crew.filter(c=>!c.reader);
     const shownCrew = answer?.crew&&!candidates.some(c=>c.k===answer.crew.k)?[...candidates,answer.crew]:candidates;
     const crewChoices = shownCrew.length ? shownCrew.map(c => {
@@ -3489,10 +3490,10 @@ function openTrial(initialError = '', archivedFile = null) {
       const suit=traitForKeeper(c.k);
       const keeperState=blockedCrew?keeperBlockLabel(g,c,{role,stationKeeper:keeper,why}):'ว่าง';   // FB2-v3: the real reason, not a bare "ไม่ว่าง"
       return `<button class="orb-choice${revealed ? ' is-revealed' : ''}${role?.matching?' is-trait-match':''}" data-k="${c.k}" data-pickkey="cr" ${suit?`style="--trait-color:${suit.color}"`:''} ${blockedCrew ? 'disabled' : ''} ${c.k === pick.cr ? 'aria-pressed="true"' : ''}
-        title="${esc(c.name+' · '+keeperSuitText(c)+' · '+keeperState+(why&&why!==keeperState?' · '+why:''))}">
-        ${orbImg(artUrl(c.self ? 'hero-yama-profile' : `crew-${c.k}-profile`) || artUrl(c.self ? 'hero-yama' : `crew-${c.k}`), c.name)}
+        title="${esc(txName(c.name)+' · '+tx(keeperSuitText(c))+' · '+tx(keeperState)+(why&&why!==keeperState?' · '+why:''))}">
+        ${orbImg(artUrl(c.self ? 'hero-yama-profile' : `crew-${c.k}-profile`) || artUrl(c.self ? 'hero-yama' : `crew-${c.k}`), txName(c.name))}
         <b>${esc(txName(c.name))}</b><small>${esc(tx(keeperSuitText(c)))}<br>${esc(tx(keeperState))}</small>${revealed ? '<span class="reveal-mark" aria-hidden="true">✓</span>' : ''}</button>`;
-    }).join('') : '<span class="idle">ไม่มีใครว่าง</span>';
+    }).join('') : `<span class="idle">${esc(tx('ไม่มีใครว่าง'))}</span>`;
     // ไอคอนวงกลม 5 สีจาก img/raw/icon.jpeg (ข้อ B.4 คุณเป้ 24 ก.ย. 2569) — ตัดเฉพาะวงกลมด้วย
     // scripts อ่านที่ AGAPAE Agent/Output/Toby/ ไม่มีตัวหนังสือฝังในรูป ใช้ป้ายชื่อ HTML เดิม (<b>) ต่อท้าย
     const forceIcon = i => `img/icon-force-${i}.webp`;
@@ -3502,17 +3503,17 @@ function openTrial(initialError = '', archivedFile = null) {
     const forceChoices = forceMark + (heaven ? [] : [1, 2, 3, 4, 5]).map(i => {
       const revealed = i === answer?.intensity;
       return `<button class="orb-choice${revealed ? ' is-revealed' : ''}" data-v="${i}" data-pickkey="inten" ${i === pick.inten ? 'aria-pressed="true"' : ''}
-        title="ระดับ ${i} ${esc(INTENSITY[i])}${revealed ? ' · ' + esc(t('trial.revealedForce')) : ''}">${orbImg(forceIcon(i), INTENSITY[i])}<b>${esc(tx(INTENSITY[i]))}</b><small style="color:${punishmentLevel(i).color}">${punishmentTimeLabel(i)}</small>${revealed ? '<span class="reveal-mark" aria-hidden="true">✓</span>' : ''}</button>`;
+        title="${esc(txf('ระดับ {level} {name}',{level:i,name:tx(INTENSITY[i])}))}${revealed ? ' · ' + esc(t('trial.revealedForce')) : ''}">${orbImg(forceIcon(i), INTENSITY[i])}<b>${esc(tx(INTENSITY[i]))}</b><small style="color:${punishmentLevel(i).color}">${esc(tx(punishmentTimeLabel(i)))}</small>${revealed ? '<span class="reveal-mark" aria-hidden="true">✓</span>' : ''}</button>`;
     }).join('');
     const crewNow = pick.cr && g.crewOf(pick.cr);
     const selected = [
       stDef && `<span class="command-selected selected-place">${orbImg(stBg(stDef.k))}<b>${esc(tx(stDef.name))}</b></span>`,
       crewNow && `<span class="command-selected selected-crew">${orbImg(artUrl(crewNow.self ? 'hero-yama-profile' : `crew-${crewNow.k}-profile`))}<b>${esc(txName(crewNow.name))}</b></span>`,
-      (pick.inten || heaven) && `<span class="command-selected selected-force">${heaven ? '<strong>🕊️</strong>' : orbImg(forceIcon(pick.inten), INTENSITY[pick.inten])}<b>${heaven ? 'อัตโนมัติ' : tx(INTENSITY[pick.inten])}</b></span>`
+      (pick.inten || heaven) && `<span class="command-selected selected-force">${heaven ? '<strong>🕊️</strong>' : orbImg(forceIcon(pick.inten), INTENSITY[pick.inten])}<b>${esc(heaven ? tx('อัตโนมัติ') : tx(INTENSITY[pick.inten]))}</b></span>`
     ].filter(Boolean).join('');
     // สถานีที่ผู้คุมประจำส่งไม่ได้ตอนนี้ — บอกเหตุผลในบรรทัดสถานะ (จอแคบไม่มีที่พอสำหรับป้ายเล็กใต้ไอคอน)
     const stationNotes = dests.filter(x => x.slots.length && g.stFree(x) > 0).map(x => [x, g.assignBlock(s.id, x.def.k, x.crewK, !!s.storyHearing)])
-      .filter(([, bk]) => bk).map(([x, bk]) => `${x.def.name}: ${blockText(bk)}`).join(' · ');
+      .filter(([, bk]) => bk).map(([x, bk]) => `${tx(x.def.name)}: ${blockText(bk)}`).join(' · ');
     const missing = trialError || blockText(blocked) || [openGate && !viaOpenGate ? t('trial.openGate') : '', missingParts.length ? `${t('trial.missing')} ${missingParts.join(' · ')}` : '', stationNotes].filter(Boolean).join(' · ');
     const courtGroups = [
       {id:'power',label:'พลัง / Power',choices:powerChoices,disabled:!!s.storyHearing,note:s.storyHearing ? STORY_HEARING_LOCKED_NOTE : ''},   // FB3-EV1: no mirror / roar / hypnosis on Sita - FB3-T5 (owner): the command STAYS in the row, greyed out and not pressable
@@ -3528,11 +3529,11 @@ function openTrial(initialError = '', archivedFile = null) {
       force: forceNow ? `<img src="${esc(forceIcon(forceNow))}" alt=""><b>${esc(tx(INTENSITY[forceNow]))}</b>`
         : heaven ? `<strong aria-hidden="true">🕊️</strong><b>${esc(t('trial.noPunishment'))}</b>` : '',
     };
-    const trialWheel = `<section class="comment8-menu" aria-label="คำสั่งออกหมาย">
-      <div class="comment8-commands">${courtGroups.map((v,i)=>`<button type="button" class="court-command ${v.selected?'has-selection':''}" data-court-panel="${v.id}" style="--command-index:${i}" aria-expanded="${courtPanel===v.id}" ${v.disabled?'disabled':''}${v.note?` title="${esc(v.note)}"`:''}><span>${esc(v.label.split(' / ')[getLang()==='en'?1:0])}</span>${pickedChip[v.id]?`<span class="court-picked" data-picked="${v.id}">${pickedChip[v.id]}</span>`:''}</button>`).join('')}
+    const trialWheel = `<section class="comment8-menu" aria-label="${esc(tx('คำสั่งออกหมาย'))}">
+      <div class="comment8-commands">${courtGroups.map((v,i)=>`<button type="button" class="court-command ${v.selected?'has-selection':''}" data-court-panel="${v.id}" style="--command-index:${i}" aria-expanded="${courtPanel===v.id}" ${v.disabled?'disabled':''}${v.note?` title="${esc(tx(v.note))}"`:''}><span>${esc(v.label.split(' / ')[getLang()==='en'?1:0])}</span>${pickedChip[v.id]?`<span class="court-picked" data-picked="${v.id}">${pickedChip[v.id]}</span>`:''}</button>`).join('')}
         <button type="button" id="t-go" class="court-command court-issue ${ready?'ready':''}" style="--command-index:4" ${ready?'':'disabled'}><span>${esc(t('trial.warrant'))}</span></button>
       </div>
-      ${courtGroups.map(v=>`<div class="court-options ${courtPanel===v.id?'is-open':''}" data-court-options="${v.id}" ${courtPanel===v.id?'':'inert'} aria-label="${esc(v.label)}">${v.choices}</div>`).join('')}
+      ${courtGroups.map(v=>`<div class="court-options ${courtPanel===v.id?'is-open':''}" data-court-options="${v.id}" ${courtPanel===v.id?'':'inert'} aria-label="${esc(getLang()==='en'?v.label.split(' / ')[1]:v.label)}">${v.choices}</div>`).join('')}
       ${missing?`<small class="court-missing" role="status">${esc(missing)}</small>`:''}
     </section>`;
 
@@ -3542,7 +3543,7 @@ function openTrial(initialError = '', archivedFile = null) {
     const opt = `<h4>${s.case ? esc(t('trial.chooseIssue')) : esc(tx('ข้ออ้างของเขา — เลือกข้อที่ขัดกับสำนวน'))}</h4>` + s.lines.map(l => {
       const cls = !l.used ? '' : l.kind === 'solid' ? 'miss' : 'hit';
       return `<button class="say ${cls}${roarHint === l.i && !l.used ? ' roar-hint' : ''}" style="${roarHint === l.i && !l.used ? 'outline:3px solid #e9b448' : ''}" data-line="${l.i}" ${l.used || s.presses <= 0 ? 'disabled' : ''}
-        >${roarHint === l.i && !l.used ? '💢 ' : ''}${l.used ? (l.kind === 'solid' ? '✗ ' : '✓ ') : ''}“${esc(tx(soulTestimonyLine(s, l)))}”</button>`;
+        >${roarHint === l.i && !l.used ? '💢 ' : ''}${l.used ? (l.kind === 'solid' ? '✗ ' : '✓ ') : ''}“${esc(tx(soulTestimonyLine(s, l, formatAdmission)))}”</button>`;
     }).join('');
 
     const foePose = Date.now() < fearUntil && activeSoulPose || Date.now() < powerPoseUntil && powerPose || null;
@@ -3554,7 +3555,7 @@ function openTrial(initialError = '', archivedFile = null) {
       <div class="cam-world" style="background-image:url('${artUrl('BG-Turn-Base', 'webp')}')"><div class="hud-stage cam-stage-box">
         <div class="fig you" data-cam="you"><img src="${heroFace()}" alt=""
                onerror="this.onerror=null;this.src='${artUrl('hero-yama')}'">
-          <span class="nm">${esc(HERO_NAME)}</span></div>
+          <span class="nm">${esc(txName(HERO_NAME))}</span></div>
         <div class="fig foe${foePose ? ' has-soul-pose' : ''}${Date.now() < fearUntil ? reaction==='relief'?' is-relieved':' is-frightened' : ''}" data-cam="suspect"><img src="${esc(revisedImageUrl(foeSrc))}" class="${trialSoulFaceClass(foeSrc)}" alt=""
                onerror="this.onerror=null;this.src='${DEDICATED_SPIRIT_ART.spirit7}'">
           ${spiritNameHtml(g.spiritTrait?.(s), txName(s.name || s.who))}
@@ -3577,24 +3578,24 @@ function openTrial(initialError = '', archivedFile = null) {
         </div>
 
         <div class="hud-right">
-          <div class="trial-top-actions" aria-label="คำสั่งคดี">${topActions}</div>
+          <div class="trial-top-actions" aria-label="${esc(tx('คำสั่งคดี'))}">${topActions}</div>
           <div class="hud-card hud-rec">
             <h4>${esc(t('trial.readAloud'))}</h4>
             ${s.face ? `<div class="deed allegation">${esc(tx(s.face))}</div>` : ''}
             ${s.faceNote ? `<div class="deed face-note">${esc(tx(s.faceNote))}</div>` : ''}
             ${claimed.map(m => publicMeritLine(m, 'deed merit')).join('')}
             ${known.map(d => `<div class="deed allegation">${deedLine(d)}</div>`).join('')}
-            ${!s.face && !claimed.length && !known.length ? '<div class="deed">สำนวนว่างเปล่า</div>' : ''}
-            ${s.back ? `<div class="deed" style="color:var(--destructive)">↩️ ลงทัณฑ์ ${s.back.gave} วาระแล้วยังไม่สำนึก · ถูกส่งกลับเข้าคิวก่อนเกิดใหม่</div>` : ''}
+            ${!s.face && !claimed.length && !known.length ? `<div class="deed">${esc(tx('สำนวนว่างเปล่า'))}</div>` : ''}
+            ${s.back ? `<div class="deed" style="color:var(--destructive)">${esc(txf('↩️ ลงทัณฑ์ {terms} วาระแล้วยังไม่สำนึก · ถูกส่งกลับเข้าคิวก่อนเกิดใหม่',{terms:s.back.gave}))}</div>` : ''}
           </div>
 
           <div class="hud-card hud-opt">${opt}</div>
 
           <div class="hud-card">
             <h4>${esc(t('trial.saveRecord'))}</h4>
-            <div class="hud-log">${soulTestimonyLog(s).slice(-6).map(x =>
+            <div class="hud-log">${soulTestimonyLog(s,formatAdmission).slice(-6).map(x =>
               `<div class="${x.kind === 'truth' || x.kind === 'confess' ? 'hi' : ''}">${esc(tx(x.text))}</div>`).join('')
-              || '<div>ยังไม่มีอะไร — เขายืนก้มหน้าอยู่เฉย ๆ</div>'}</div>
+              || `<div>${esc(tx('ยังไม่มีอะไร — เขายืนก้มหน้าอยู่เฉย ๆ'))}</div>`}</div>
           </div>
         </div>
       </div>
@@ -3611,7 +3612,7 @@ function openTrial(initialError = '', archivedFile = null) {
              เอาออกทุกจอ ไม่ใช่แค่จอแคบ — ดูสะอาดกว่าและไม่เสียข้อมูลอะไรไป การ์ดยมบาทน้อยฝั่งซ้ายคงไว้ -->
       </div>
     </div>
-    ${!g.taught.includes('trial-calculation') ? `<div class="trial-first-lesson" role="dialog" aria-modal="true" aria-label="วิธีออกหมายครั้งแรก">${firstTrialLesson}<button class="gold" data-lesson-done>เข้าใจแล้ว เริ่มสอบสวน</button></div>`
+    ${!g.taught.includes('trial-calculation') ? `<div class="trial-first-lesson" role="dialog" aria-modal="true" aria-label="${esc(tx('วิธีออกหมายครั้งแรก'))}">${guideHtml(firstTrialLesson)}<button class="gold" data-lesson-done>${esc(tx('เข้าใจแล้ว เริ่มสอบสวน'))}</button></div>`
         : !g.taught.includes('interrogation-traits') ? traitLessonHtml(traitLessonPage) : ''}`;
     const lesson = dlg.querySelector('.trial-first-lesson');
     dlg.querySelector('.trial-hud').inert = !!lesson; dlg.firstElementChild.repaintLanguage=paint;
@@ -3677,7 +3678,7 @@ function openTrial(initialError = '', archivedFile = null) {
     });
     dlg.querySelectorAll('[data-line]').forEach(el => el.onclick = () => {
       if (fearBusy || testimonyDue) return;
-      const from = s.said?.length || 0, lead = s.lines[+el.dataset.line] ? soulTestimonyLine(s, s.lines[+el.dataset.line]) : '';
+      const from = s.said?.length || 0, lead = s.lines[+el.dataset.line] ? soulTestimonyLine(s, s.lines[+el.dataset.line], formatAdmission) : '';
       const hit = s.lines[+el.dataset.line]?.kind !== 'solid';   // the ✓ lines: deny / boast / plea — a "solid" line is the wrong one to press
       reaction=pressReaction(g,s,s.lines[+el.dataset.line])||'fear';
       const nextSoulPose = soulPoseForPress(g, s, s.lines[+el.dataset.line], baseSoulSrc);
@@ -3804,7 +3805,7 @@ function openTrial(initialError = '', archivedFile = null) {
     if (ok) { b.disabled = false; }               // เพิ่งครบเวลา — ปลดล็อกปุ่ม (ผู้เล่นกดได้ทันทีไม่ต้องรอ action อื่น)
     const badge = b.querySelector('i');
     if (badge) badge.textContent = ok ? '✓' : fmtCountdown(g.powerOf('roar').readyAt);
-    b.title = ok ? 'ตวาดข่มขู่ — พร้อมใช้ — ไม่ต้องใช้ item' : `ตวาดข่มขู่ — รออีก ${fmtCountdown(g.powerOf('roar').readyAt)}`;
+    b.title = ok ? tx('ตวาดข่มขู่ — พร้อมใช้ — ไม่ต้องใช้ item') : txf('ตวาดข่มขู่ — รออีก {time}', {time:fmtCountdown(g.powerOf('roar').readyAt)});
   }, 1000);
   onDlgClose(() => { trialClosed=true;if(testimony){dlg.removeEventListener('cancel',testimonyEsc);testimony.view?.drop();testimony.wrap.remove();testimony=null;}reactionTimers.forEach(clearTimeout);clearInterval(roarTick); camera.detach(); sceneMusic(); refresh(); });
 }
@@ -9105,7 +9106,7 @@ function openStation(k, emergency = false, atPractice = false) {
     box.querySelectorAll('[data-archive-card]').forEach(button=>button.onclick=()=>{
       const x=records[+button.dataset.archiveCard],tag=DAD_TAG[dadGrade(x)] || DAD_TAG.ok;
       grid.hidden=true;detail.hidden=false;
-      detail.innerHTML=`<button type="button" data-archive-back>${t('h4.backCards')}</button><h3>${esc(x.name)}</h3><p>${t('h4.deserved')}: ${x.deserved} · ${t('h4.given')}: ${x.given} · ${esc(t('h4.'+x.verdict))}</p><p>${'★'.repeat(Math.max(0,Math.min(5,x.stars || 0)))} · ${t('h4.points')}: ${x.score ?? 0} · ${t('h4.turn')}: ${x.tick}</p><p>${t('h4.over')}: ${x.over || 0} · ${t('h4.short')}: ${x.short || 0} · ${t('h4.playerKarma')}: +${x.karma || 0}${x.back ? ' · '+t('h4.returned') : ''}</p><h4>${t('h4.deeds')}</h4><p>${esc(x.deeds)}</p><h4>${t('h4.father')}</h4><p style="color:${tag.c}">${esc(tag.t)}</p><p>${esc(BOSS_LINE[dadGrade(x)] || BOSS_LINE.ok)}</p>`;
+      detail.innerHTML=`<button type="button" data-archive-back>${t('h4.backCards')}</button><h3>${esc(x.name)}</h3><p>${t('h4.deserved')}: ${x.deserved} · ${t('h4.given')}: ${x.given} · ${esc(t('h4.'+x.verdict))}</p><p>${'★'.repeat(Math.max(0,Math.min(5,x.stars || 0)))} · ${t('h4.points')}: ${x.score ?? 0} · ${t('h4.turn')}: ${x.tick}</p><p>${t('h4.over')}: ${x.over || 0} · ${t('h4.short')}: ${x.short || 0} · ${t('h4.playerKarma')}: +${x.karma || 0}${x.back ? ' · '+t('h4.returned') : ''}</p><h4>${t('h4.deeds')}</h4><p>${esc(x.deeds)}</p><h4>${t('h4.father')}</h4><p style="color:${tag.c}">${esc(tx(tag.t))}</p><p>${esc(tx(BOSS_LINE[dadGrade(x)] || BOSS_LINE.ok))}</p>`;
       const back=detail.querySelector('[data-archive-back]');back.onclick=()=>{detail.hidden=true;grid.hidden=false;button.focus();};back.focus();
     });
     box.onkeydown=e=>{

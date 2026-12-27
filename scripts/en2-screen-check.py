@@ -98,13 +98,33 @@ def inspect(page, report):
                 action()
             page.locator(selector).first.wait_for(state='visible')
             page.wait_for_timeout(400)
+            if selector != '#dlg.discovery[open]' and page.locator('#dlg.discovery[open]').is_visible():
+                discoveries()
+                page.locator(selector).first.wait_for(state='visible')
             report['screens'][name] = page.evaluate('en2Scan()')
         except Error as error:
             report['errors'].append(f'{name}: {error}')
 
+    discovery_count = 0
+
+    def discoveries():
+        nonlocal discovery_count
+        dialog = page.locator('#dlg.discovery[open]')
+        for _ in range(20):
+            if not dialog.is_visible():
+                return
+            discovery_count += 1
+            name = 'discovery' if discovery_count == 1 else f'discovery-{discovery_count}'
+            visit(name, '#dlg.discovery[open]')
+            dialog.locator('[data-close]').first.click()
+            page.wait_for_timeout(250)
+        if dialog.is_visible():
+            report['errors'].append('discovery: still open after 20 dismissals')
+
     def close():
         page.evaluate("document.querySelector('dialog[open]')?.close()")
-        page.wait_for_timeout(150)
+        page.wait_for_timeout(250)
+        discoveries()
 
     def click(selector):
         return lambda: page.locator(selector).first.click()
@@ -112,7 +132,9 @@ def inspect(page, report):
     def review(code):
         return lambda: page.evaluate("async()=>{const ui=await import('./src/ui.js');"+code+"}")
 
+    discoveries()
     visit('town', '#cv')
+    discoveries()
     visit('trial', '.trial-hud', review('ui.openTrial()'))
     close()
     visit('team', 'dialog.team-manage[open]', click('#team-hud [data-team-manage]'))

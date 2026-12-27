@@ -7,6 +7,11 @@ import { tx, txName } from '../../src/story-en.js';
 import { Z1_STORIES } from '../../src/z1-events.js';
 import { ITEMS } from '../../src/data.js';
 
+// extract() is synchronous. Finish loading EN2 before scanning any source.
+const initialLanguage=getLang();
+await setLang('en');
+setLang(initialLanguage);
+
 // Use the parser shipped with Node in this dependency-free repository.
 const acorn = {};
 const parser = process.binding('natives')['internal/deps/acorn/acorn/dist/acorn'];

@@ -1,7 +1,11 @@
+import {tx,txf,txName} from './story-en.js';
 // Public courtroom presentation only. Never inspect hidden case facts or judge a preview.
 import { traitForKeeper, CLUE_HOLDER } from './interrogation.js';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeColor=color=>/^#[\da-f]{3,8}$/i.test(color||'')?color:'#d4a355';
+
+// The admission template still needs its {d} when looked up. Never replace the saved deed.
+export const formatAdmission=(template,deed)=>txf(template,{d:tx(deed)});
 
 export function mountInterrogationStyles(){
   if(typeof document==='undefined'||document.getElementById('interrogation-role-styles'))return;
@@ -11,39 +15,40 @@ export function mountInterrogationStyles(){
 
 /** P2: the trait lives on the spirit's name tag — icon first (never colour alone), colour second. */
 export function spiritNameHtml(trait,name){
-  const label=trait?`ลักษณะ: ${trait.label}`:'';
+  name=txName(name);
+  const label=trait?txf('ลักษณะ: {trait}', {trait:tx(trait.label)}):'';
   return `<span class="nm spirit-name${/^[\x20-\x7e]{23,}$/.test(name)?' is-long':''}"${trait?` data-spirit-trait="${esc(trait.key)}" style="--trait-color:${safeColor(trait.color)}" aria-label="${esc(`${name} · ${label}`)}" title="${esc(label)}"`:''}>${trait?`<span class="trait-symbol" aria-hidden="true">${esc(trait.icon)}</span>`:''}<span class="spirit-name-text">${esc(name)}</span></span>`;
 }
 
 export function keeperCurrentJob(game,keeper){
   if(!keeper)return '';
-  if(keeper.morale<=0||keeper.teaRest)return 'พักฟื้น';
-  if(keeper.escort)return 'กำลังนำส่งวิญญาณ';
-  if(keeper.buildK){const station=game.stations?.find(st=>st.def.k===keeper.buildK);return `${station?.repair?'กำลังซ่อม':'กำลังสร้าง'} ${station?.def.name||'อาคาร'}`;}
-  if(keeper.at){const station=game.stations?.find(st=>st.def.k===keeper.at);return `ประจำ ${station?.def.name||'สถานี'}`;}
-  return 'ว่าง · รอรับเวร';
+  if(keeper.morale<=0||keeper.teaRest)return tx('พักฟื้น');
+  if(keeper.escort)return tx('กำลังนำส่งวิญญาณ');
+  if(keeper.buildK){const station=game.stations?.find(st=>st.def.k===keeper.buildK);return txf(station?.repair?'กำลังซ่อม {station}':'กำลังสร้าง {station}',{station:tx(station?.def.name||'อาคาร')});}
+  if(keeper.at){const station=game.stations?.find(st=>st.def.k===keeper.at);return txf('ประจำ {station}', {station:tx(station?.def.name||'สถานี')});}
+  return tx('ว่าง · รอรับเวร');
 }
 
 /** FB2-v3: why a keeper card in the warrant picker is greyed out. It used to say a bare "ไม่ว่าง" even when the team page said the same person was
  *  "ว่าง" (Plerng needs 2 food per warrant, and a station that already holds souls only takes its own keeper) — now it names the real reason.
  *  `role` = game.keeperTrialInfo(...), `stationKeeper` = the keeper tied to the chosen station (null when it is empty), `why` = the full blocking text. */
 export function keeperBlockLabel(game,c,{role=null,stationKeeper=null,why=''}={}){
-  if(role?.available===false)return String(role.why||why||'รับหมายนี้ไม่ได้').split(' · ')[0];
-  if(stationKeeper&&stationKeeper.k!==c.k)return `สถานีนี้ต้องให้${stationKeeper.name}คุม`;
-  const job=keeperCurrentJob(game,c);
-  return job.startsWith('ว่าง')?String(why||'รับหมายนี้ไม่ได้').split(' · ')[0]:job;
+  if(role?.available===false)return tx(String(role.why||why||'รับหมายนี้ไม่ได้').split(' · ')[0]);
+  if(stationKeeper&&stationKeeper.k!==c.k)return txf('สถานีนี้ต้องให้{name}คุม', {name:txName(stationKeeper.name)});
+  if(c.morale<=0||c.teaRest||c.escort||c.buildK||c.at)return keeperCurrentJob(game,c);
+  return tx(String(why||'รับหมายนี้ไม่ได้').split(' · ')[0]);
 }
 
 /** Public suitability only: colour describes behaviour, never guilt. */
 export function keeperSuitText(keeper){
   const suit=traitForKeeper(keeper.k),color={concealing:'ม่วง',resisting:'แดง',accepting:'เขียว'}[suit?.key];
-  return color?`วิญญาณสี${color}`:'ไม่ผูกกับสีวิญญาณ';
+  return color?tx(txf('วิญญาณสี{color}',{color:tx(color)})):tx('ไม่ผูกกับสีวิญญาณ');
 }
 export function keeperCaseGuideHtml(game,soul,stationKey,actors,artOf=()=>''){
   // FB2-15: one card per keeper with his portrait, laid out in a wrapping grid so the wide handbook page has no empty right half
-  return `<section class="guide-card keeper-case-guide"><h3>พลังและต้นทุนผู้คุม</h3><div class="keeper-guide-grid">${actors.map(c=>{
+  return `<section class="guide-card keeper-case-guide"><h3>${esc(tx('พลังและต้นทุนผู้คุม'))}</h3><div class="keeper-guide-grid">${actors.map(c=>{
     const role=game.keeperTrialInfo?.(soul,c,stationKey),art=artOf(c);
-    return `<article>${art?`<img class="keeper-guide-portrait" src="${esc(art)}" alt="" loading="lazy" onerror="this.remove()">`:''}<div><h4>${esc(c.name||c.k)}</h4><p>${esc(keeperSuitText(c))}<br>แรง ${esc(c.raeng)} · ระเบียบ ${esc(c.rabiab)} · ปัญญา ${esc(c.panya)} · เมตตา ${esc(c.metta)}</p><p>ผลดี: ${esc(role?.benefit||'คุมงานตามปกติ')}<br>ต้นทุน: ${esc(role?.cost||'ไม่มี')}</p></div></article>`;
+    return `<article>${art?`<img class="keeper-guide-portrait" src="${esc(art)}" alt="" loading="lazy" onerror="this.remove()">`:''}<div><h4>${esc(txName(c.name||c.k))}</h4><p>${esc(keeperSuitText(c))}<br>${esc(txf('แรง {force} · ระเบียบ {order} · ปัญญา {wisdom} · เมตตา {mercy}',{force:c.raeng,order:c.rabiab,wisdom:c.panya,mercy:c.metta}))}</p><p>${esc(tx('ผลดี:'))} ${esc(tx(role?.benefit||'คุมงานตามปกติ'))}<br>${esc(tx('ต้นทุน:'))} ${esc(tx(role?.cost||'ไม่มี'))}</p></div></article>`;
   }).join('')}</div></section>`;
 }
 
@@ -55,18 +60,19 @@ export function keeperBarHtml(game,soul,selected,stationKey,artOf=()=>''){
   const chips=candidates.map(c=>{
     const info=game.keeperTrialInfo?.(soul,c,stationKey)||{};
     const block=stationKey?game.assignBlock?.(soul.id,stationKey,c.k):null;
-    const why=block?.text||info.why||(block?'ยังรับหมายนี้ไม่ได้':'');
+    const why=tx(block?.text||info.why||(block?'ยังรับหมายนี้ไม่ได้':''));
     const ok=info.available!==false&&!block,on=c.k===selected?.k,match=!!info.matching,suit=traitForKeeper(c.k);
-    if(why)notes.push(`${c.name}: ${why}`);
-    const tip=[c.name,match?'เหมาะกับลักษณะนี้':'',info.benefit,info.cost?`ภาระ: ${info.cost}`:'',why].filter(Boolean).join(' · ');
+    const name=txName(c.name), matchLabel=match?tx('เหมาะกับลักษณะนี้'):'';
+    if(why)notes.push(`${name}: ${why}`);
+    const tip=[name,matchLabel,tx(info.benefit),info.cost?txf('ภาระ: {cost}',{cost:tx(info.cost)}):'',why].filter(Boolean).join(' · ');
     return `<button type="button" class="keeper-chip${match?' is-trait-match':''}${on?' is-selected':''}" data-keeper-role="${esc(c.k)}" data-pickkey="cr" data-k="${esc(c.k)}"
       ${suit?`style="--trait-color:${safeColor(suit.color)}"`:''} ${ok?'':'disabled'} aria-pressed="${on}" title="${esc(tip)}"
-      aria-label="${esc(`${c.name}${match?' · เหมาะกับลักษณะนี้':''}${why?' · '+why:''}`)}">
-      ${artOf(c)?`<img src="${esc(artOf(c))}" alt="">`:''}<b>${esc(c.name||c.k)}</b>${suit?`<span class="keeper-chip-suit" aria-hidden="true">${esc(suit.icon)}</span>`:''}</button>`;
+      aria-label="${esc(`${name}${match?' · '+matchLabel:''}${why?' · '+why:''}`)}">
+      ${artOf(c)?`<img src="${esc(artOf(c))}" alt="">`:''}<b>${esc(txName(c.name||c.k))}</b>${suit?`<span class="keeper-chip-suit" aria-hidden="true">${esc(suit.icon)}</span>`:''}</button>`;
   }).join('');
-  return `<section class="hud-card keeper-bar" aria-label="เลือกผู้คุม"><h4>เลือกผู้คุม <small>ดูผลดีและต้นทุนในคู่มือ</small></h4>
-    <div class="keeper-bar-row" role="group">${chips||'<p class="hint">ยังไม่มียมทูตในสังกัด</p>'}</div>
-    <p class="worker-impact">อสูรผู้ช่วยในโซน ${workers.length} คน · มีงานแล้ว ${busy} คน · ว่าง ${workers.length-busy} คน</p>
+  return `<section class="hud-card keeper-bar" aria-label="${esc(tx('เลือกผู้คุม'))}"><h4>${esc(tx('เลือกผู้คุม'))} <small>${esc(tx('ดูผลดีและต้นทุนในคู่มือ'))}</small></h4>
+    <div class="keeper-bar-row" role="group">${chips||`<p class="hint">${esc(tx('ยังไม่มียมทูตในสังกัด'))}</p>`}</div>
+    <p class="worker-impact">${esc(txf('อสูรผู้ช่วยในโซน {total} คน · มีงานแล้ว {busy} คน · ว่าง {free} คน',{total:workers.length,busy,free:workers.length-busy}))}</p>
     ${notes.length?`<small class="keeper-role-why">${esc(notes.join(' · '))}</small>`:''}</section>`;
 }
 
@@ -92,10 +98,10 @@ export function kanButtonCopy(zone,lang='th'){
 }
 const fill=(text,v)=>text.replace(/\{(\w+)\}/g,(_,k)=>v[k]);
 /** Round Kan icon beside Yama; only exists once Kan is hired. Pressing it does exactly what the old box button did. */
-export function kanOrbHtml(game,soul,src='',result='',lang='th'){   // lang is passed in: this module is also loaded by the preloader, before i18n can run
+export function kanOrbHtml(game,soul,src='',result='',lang='th'){
   if(!game.kanClueWhy)return '';
   if(game.crewOf&&!game.crewOf('kan'))return '';
-  const why=game.kanClueWhy(soul),cost=game.kanClueCost?.()||{mp:4,morale:4,cooldownSeconds:30};
+  const why=tx(game.kanClueWhy(soul)),cost=game.kanClueCost?.()||{mp:4,morale:4,cooldownSeconds:30};
   const copy=kanButtonCopy(game.zone,lang);
   const price=fill(cost.insight?copy.tipPriceInsight:copy.tipPriceMp,cost);
   return `<div class="kan-orb${why?' is-off':''}" data-kan-orb>
@@ -103,7 +109,7 @@ export function kanOrbHtml(game,soul,src='',result='',lang='th'){   // lang is p
     <b class="kan-orb-label">${esc(copy.label)}</b>
     <small class="keeper-role-why kan-orb-why" data-kan-clue-why ${why?'':'hidden'}>${esc(why)}</small>
     <span class="kan-orb-tip" id="kan-orb-tip" role="tooltip">${esc(copy.tipLine1)}<br>${esc(price)}${why?`<br>${esc(why)}`:''}</span>
-    ${result?`<span class="sr-only" role="status">${esc(result)}</span>`:''}</div>`;
+    ${result?`<span class="sr-only" role="status">${esc(tx(result))}</span>`:''}</div>`;
 }
 
 export function bindKanClue(root,game,soul,onReveal){
@@ -118,11 +124,11 @@ export function teamReportsHtml(game,limit=5){
   const reports=(game.teamReports||[]).filter(r=>!r.zone||r.zone===game.zone).slice(0,limit);
   if(!reports.length)return '';
   const unread=reports.filter(r=>!r.seen).length;
-  return `<details class="team-reports" ${unread?'open':''}><summary>รายงานผลงานทีม${unread?` · ใหม่ ${unread}`:''}</summary>
-    <p class="team-report-note">ผลหลังงานเสร็จ ไม่ตัดสินคดีหรือลงโทษซ้ำ</p>${reports.map(r=>`<article data-team-report="${esc(r.id)}" class="team-report${r.seen?' is-seen':''}">
-      <b>${esc(r.keeperName)} · ${esc(r.soulName)}</b><p>${esc(r.summary)}</p>
-      ${r.benefits?.length?`<ul>${r.benefits.map(line=>`<li>${esc(line)}</li>`).join('')}</ul>`:'<small>ไม่มีโบนัสเพิ่มเติมจากทีม</small>'}
-      ${r.seen?'':`<button type="button" data-team-report-ack="${esc(r.id)}">อ่านแล้ว</button>`}</article>`).join('')}</details>`;
+  return `<details class="team-reports" ${unread?'open':''}><summary>${esc(tx('รายงานผลงานทีม'))}${unread?esc(txf(' · ใหม่ {count}',{count:unread})):''}</summary>
+    <p class="team-report-note">${esc(tx('ผลหลังงานเสร็จ ไม่ตัดสินคดีหรือลงโทษซ้ำ'))}</p>${reports.map(r=>`<article data-team-report="${esc(r.id)}" class="team-report${r.seen?' is-seen':''}">
+      <b>${esc(txName(r.keeperName))} · ${esc(txName(r.soulName))}</b><p>${esc(tx(r.summary))}</p>
+      ${r.benefits?.length?`<ul>${r.benefits.map(line=>`<li>${esc(tx(line))}</li>`).join('')}</ul>`:`<small>${esc(tx('ไม่มีโบนัสเพิ่มเติมจากทีม'))}</small>`}
+      ${r.seen?'':`<button type="button" data-team-report-ack="${esc(r.id)}">${esc(tx('อ่านแล้ว'))}</button>`}</article>`).join('')}</details>`;
 }
 
 export function bindTeamReports(root,game,onChange){
@@ -138,8 +144,4 @@ export function onceFeedbackDismiss(onDismiss){
   return ()=>{if(done)return false;done=true;onDismiss();return true;};
 }
 
-export function pressReaction(game,soul,line){
- if(!line||line.used||line.kind==='solid'||soul.presses<=0)return null;
- const revealed=(game.pressDeeds(soul,line)||[]).filter(d=>!d.known);
- return revealed.some(d=>d.w<0)&&!revealed.some(d=>d.w>0)?'relief':'fear';
-}
+export {pressReaction} from './interrogation.js';

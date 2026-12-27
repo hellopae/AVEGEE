@@ -134,7 +134,7 @@ test('P2 lesson: three pages, shown once per save after the first-warrant lesson
  assert.equal(firstInterrogationLesson.length,3);assert.deepEqual(firstInterrogationLesson.map(p=>p.next),['ถัดไป','ถัดไป','เข้าใจแล้ว']);
  const ui=read('src/ui.js');
  assert.match(ui,/!g\.taught\.includes\('trial-calculation'\)[\s\S]{0,400}!g\.taught\.includes\('interrogation-traits'\) \? traitLessonHtml\(traitLessonPage\)/);
- assert.match(ui,/g\.taught\.push\('interrogation-traits'\)/);assert.match(ui,/aria-label="หน้า \$\{page \+ 1\} จาก \$\{n\}"/);
+ assert.match(ui,/g\.taught\.push\('interrogation-traits'\)/);assert.match(ui,/aria-label="\$\{esc\(txf\('หน้า \{page\} จาก \{total\}',\{page:page\+1,total:n\}\)\)\}"/);
  const g=game();assert.ok(!g.taught.includes('interrogation-traits'));g.taught.push('interrogation-traits');assert.ok(reload(g).taught.includes('interrogation-traits'),'saved with the game');
 });
 

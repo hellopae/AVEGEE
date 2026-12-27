@@ -236,7 +236,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Political Heavyweight"
   },
   {
     "id": "1fb9a4a26b7be26c8674",
@@ -251,7 +252,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Former Prime Minister"
   },
   {
     "id": "1269e38242617e8be2f8",
@@ -266,7 +268,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "A saintly image. Built 38 temples across the country and appears on TV every Buddhist holy day"
   },
   {
     "id": "fb2b8421737e182e3723",
@@ -281,7 +284,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Bought votes across a whole province to win the Prime Minister's chair"
   },
   {
     "id": "aff1b81a6d0efb475257",
@@ -296,7 +300,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Funneled state funds into his own relatives' companies for twelve years"
   },
   {
     "id": "6713607dd666fa50352b",
@@ -311,7 +316,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Changed the law to sell coastal land to foreign investors, leaving a whole district of fishermen with no livelihood"
   },
   {
     "id": "7b20a6378a5ffc4a6042",
@@ -326,7 +332,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Built 38 temples across the country"
   },
   {
     "id": "cf089c501118d535124a",
@@ -341,7 +348,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "He built them with the national budget, not his own money — no merit counted"
   },
   {
     "id": "1622f1a53ff3be841234",
@@ -356,7 +364,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Set up a fund for poor children in his own name"
   },
   {
     "id": "a4e834f28352ed8a1f86",
@@ -371,7 +380,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "\"I've served the people all my life, sir. The temples I built are still standing. Go and count them.\""
   },
   {
     "id": "662e876bdc1b0e99e5f6",
@@ -386,7 +396,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The vote-buying story is a political smear. I won on popularity, pure and simple."
   },
   {
     "id": "1ae332e35d660b89a622",
@@ -401,7 +412,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "\"...Well, it's the custom all across politics. If you don't do it, you don't get in.\""
   },
   {
     "id": "8d50f8af672e13380625",
@@ -416,7 +428,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Count my merit too: I set up a fund for poor children in my own name."
   },
   {
     "id": "d80a6a26e49b27f9d6e3",
@@ -431,7 +444,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "You ask when that fund paid its first child. He can't answer, because it has never paid out a single baht."
   },
   {
     "id": "984d2735d598a11d41a1",
@@ -446,7 +460,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I admit I stayed in office too long. That one is my fault."
   },
   {
     "id": "5a061c870580195530cf",
@@ -461,7 +476,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I'm ready to serve whatever term you see fit. I won't bargain."
   },
   {
     "id": "082eae7ffb6c6c2b86f7",
@@ -476,7 +492,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Army General"
   },
   {
     "id": "bd96b6bfaa6666467d54",
@@ -491,7 +508,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Former Coup Leader"
   },
   {
     "id": "617de3254243917ecaca",
@@ -506,7 +524,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Claims he seized power out of love of country, to protect the nation from wicked politicians"
   },
   {
     "id": "2226f72826f9a8beb1ec",
@@ -521,7 +540,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Seized control of the government, then ruled through fear for nine years"
   },
   {
     "id": "254fe5393a9ed32b34ec",
@@ -536,7 +556,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Ordered troops to fire on protesters in the middle of the city. 23 schoolchildren died at the scene"
   },
   {
     "id": "dc20faae63aa0d776ee3",
@@ -551,7 +572,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Billions of baht in defense funds vanished every year into the pockets of him and his cronies"
   },
   {
     "id": "316c31beae26641e7527",
@@ -566,7 +588,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Built a hospital that gives the whole province free treatment"
   },
   {
     "id": "10f08564bead5a84056c",
@@ -581,7 +604,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "\"I did it for the country, sir. If I hadn't stepped in that day, there'd be nothing left of this nation by now.\""
   },
   {
     "id": "576f34b5a8bf520c09a8",
@@ -596,7 +620,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I never ordered harm to a single civilian. My soldiers are disciplined."
   },
   {
     "id": "8816d88c93a2dc90acff",
@@ -611,7 +636,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "\"...The order was never put in writing anyway, sir. But everyone knew what I wanted.\""
   },
   {
     "id": "b4a5b87fccaff9b34706",
@@ -626,7 +652,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Just look, sir — I built a hospital where villagers all over the province are treated for free."
   },
   {
     "id": "82a0adc096752ddff331",
@@ -641,7 +668,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "You ask who the first villager treated for free was. He goes quiet. The hospital took only soldiers' families and holders of army camp cards. Ordinary villagers were turned away at the door."
   },
   {
     "id": "305b3ae5301eb5a33ac9",
@@ -656,7 +684,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I did seize power. I don't deny it. I accept all of that."
   },
   {
     "id": "33d434489232d78bd769",
@@ -671,7 +700,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I'm a soldier. I take responsibility for my own orders."
   },
   {
     "id": "433f5dc6d2077297b8c0",
@@ -686,7 +716,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Charitable Laywoman"
   },
   {
     "id": "61ad17417e2fe4573327",
@@ -701,7 +732,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Temple Laywoman"
   },
   {
     "id": "fec26e593391a1cbf7db",
@@ -716,7 +748,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Keeps the eight precepts and has come to the temple every holy day for ten years. Everyone calls her devout"
   },
   {
     "id": "bbc1eacd9caac81e47a0",
@@ -731,7 +764,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Borrowed 200,000 baht from the temple fund and never paid it back"
   },
   {
     "id": "9925be1cc7e547e8fd5f",
@@ -746,7 +780,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Went to temples to get close to the abbots and seduced them until they had to leave the monkhood. Has done it at five temples"
   },
   {
     "id": "f7d504841bbf14439321",
@@ -761,7 +796,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Swept more than 14 million baht in worshippers' donations out of all five temples"
   },
   {
     "id": "c80c34f09329b59ea354",
@@ -776,7 +812,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Kept the eight precepts for ten years without a single lapse"
   },
   {
     "id": "63c833feb7dfe1f6c758",
@@ -791,7 +828,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "She kept the precepts as a tool, not as a way to let anything go — no merit counted"
   },
   {
     "id": "88fe5112385a4105212e",
@@ -806,7 +844,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Once spent a Rains Retreat as a white-robed lay nun for her mother"
   },
   {
     "id": "1c3b0ebc15c40edb0550",
@@ -821,7 +860,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "\"I've been coming to the temple for ten years, sir. If I weren't truly good, would the monks ever let me near them?\""
   },
   {
     "id": "78868034a5d92bb14f6e",
@@ -836,7 +876,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "My whole life has been home and temple. I have never had a single affair."
   },
   {
     "id": "08a3fdecd869f0d8348c",
@@ -851,7 +892,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "\"...I didn't force anyone. Every one of those venerable monks came to me of his own accord.\""
   },
   {
     "id": "e3f504c08bed093be81d",
@@ -866,7 +908,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I did borrow the 200,000. That much I admit."
   },
   {
     "id": "5ff04df9e1e25eea2ab0",
@@ -881,7 +924,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I will serve whatever term you see fit."
   },
   {
     "id": "45eabfb05f82f43a3508",
@@ -896,7 +940,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I know why I'm standing here."
   },
   {
     "id": "e5095e24d2d36dc3c9d8",
@@ -911,7 +956,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Young Conscript"
   },
   {
     "id": "bfd3cd98594ccb83423f",
@@ -926,7 +972,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Second-Year Conscript"
   },
   {
     "id": "9dd21b9f658034f39c86",
@@ -941,7 +988,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The file has a single line: a shooting at an army camp. Nine of his platoon mates died"
   },
   {
     "id": "575fde53b4908913319d",
@@ -956,7 +1004,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Shot nine of his platoon mates dead at camp, then shot himself"
   },
   {
     "id": "c1c544568999fe8f71e2",
@@ -971,7 +1020,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Those nine had hazed him every night for two years. They tortured him and shook him down for every baht his mother sent"
   },
   {
     "id": "ba332a28dd26d0a2f9bf",
@@ -986,7 +1036,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Filed eleven complaints up the chain of command. Not one was ever taken up"
   },
   {
     "id": "c32da525de8040591b92",
@@ -1001,7 +1052,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "\"I did wrong, sir. I know I did... I just didn't know who else to ask for help.\""
   },
   {
     "id": "18cd4e7387037bcf0bbd",
@@ -1016,7 +1068,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Sir, may I please finish, just once? I've never been allowed to get to the end."
   },
   {
     "id": "a1c36e7b239461340cc8",
@@ -1031,7 +1084,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "He tells it all, from his first night at camp to his last. It takes less than three minutes."
   },
   {
     "id": "debe46da1c1281da7569",
@@ -1046,7 +1100,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I did shoot them. Nine. I counted every one."
   },
   {
     "id": "01486c84fa5958a4b320",
@@ -1061,7 +1116,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I'm not asking you to forgive me."
   },
   {
     "id": "9144e8ffc6149969a359",
@@ -1076,7 +1132,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I'm sorry to my mother. She's the only one I'm apologizing to."
   },
   {
     "id": "bfc5929e36c914bae5e1",
@@ -1091,7 +1148,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Heartthrob Star"
   },
   {
     "id": "ad9516dca20bcc59f064",
@@ -1106,7 +1164,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Famous Actor"
   },
   {
     "id": "afd9f8ed25a66539f0d0",
@@ -1121,7 +1180,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "A sparkling image: merit-making on TV, his own foundation, loved by the whole country"
   },
   {
     "id": "085f4ac6c09e31142174",
@@ -1136,7 +1196,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Refused to acknowledge the children born to him by four young women"
   },
   {
     "id": "c2636c6810e0f72c314b",
@@ -1151,7 +1212,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Before he was famous, made the rounds charming well-off widows and drained seven of them of money and connections until they had nothing left"
   },
   {
     "id": "b22ac64b0dbed49078e1",
@@ -1166,7 +1228,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Of those seven, three took their own lives after he cut them off"
   },
   {
     "id": "89e1a0d190ab920e816f",
@@ -1181,7 +1244,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Donates millions to his own foundation every year"
   },
   {
     "id": "4ed77f00c410f13552f3",
@@ -1196,7 +1260,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The money circles back into his own pocket as management fees — no merit counted"
   },
   {
     "id": "0e9ebce9d7c7c6b0044b",
@@ -1211,7 +1276,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Has donated blood 40 times"
   },
   {
     "id": "8d215e4b37f83f93cc38",
@@ -1226,7 +1292,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "\"I belong to the people, sir. Go ahead, ask my fans.\""
   },
   {
     "id": "fb96c9a8173fc5176cae",
@@ -1241,7 +1308,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I never took a single baht from any woman. I built myself up with my own two hands."
   },
   {
     "id": "2e6d20414fd68a421889",
@@ -1256,7 +1324,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "\"...Well, they gave it on their own. I never asked for a thing. I just didn't stop them.\""
   },
   {
     "id": "7354362402afb72662ba",
@@ -1271,7 +1340,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Count my merit too: I've donated blood forty times."
   },
   {
     "id": "31db742f8518a159fa0c",
@@ -1286,7 +1356,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "You ask what year he last went. He can't answer, because he has never gone, not even once."
   },
   {
     "id": "f4d731b203c7e49c45e2",
@@ -1301,7 +1372,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "About my children, I admit it. I really didn't raise them."
   },
   {
     "id": "d8ebcd1162f4af2723de",
@@ -1316,7 +1388,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I have no excuses left."
   },
   {
     "id": "01673980881b4a822c90",
@@ -1331,7 +1404,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Old-Money Land Baron"
   },
   {
     "id": "2c9566f961ea06bea92c",
@@ -1346,7 +1420,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Landowner of an Old Family"
   },
   {
     "id": "a433fa61a1a12434c6b4",
@@ -1361,7 +1436,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "An old family that has served the land for three generations. The whole province looks up to them like nobility"
   },
   {
     "id": "931915ebfc1a0b55b8cb",
@@ -1376,7 +1452,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Drove an entire village off their farmland using forged land titles"
   },
   {
     "id": "661f6610031d284c544f",
@@ -1391,7 +1468,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Arranged for his elder brother and younger brother to die in two separate accidents, to take the whole family inheritance"
   },
   {
     "id": "c233298ffbf3b1fdb3a2",
@@ -1406,7 +1484,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Took dozens of young village women into his house. Those who resisted were locked in a storehouse out back"
   },
   {
     "id": "433005652f5015d68aa3",
@@ -1421,7 +1500,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Donated land for the district school"
   },
   {
     "id": "e5d71d10ee1734eec2b2",
@@ -1436,7 +1516,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "\"I am not accustomed to being questioned, sir. Until now, people have only ever come asking my permission.\""
   },
   {
     "id": "de3d49245319cd0734d5",
@@ -1451,7 +1532,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Both my brothers died in accidents. You cannot accuse me."
   },
   {
     "id": "9a56088bb8882bd121eb",
@@ -1466,7 +1548,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "\"...Twice, in different years. The same car, the same driver. Do you suppose that was chance?\""
   },
   {
     "id": "a61395c55cec3abef9af",
@@ -1481,7 +1564,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The land, I admit. I did it, and I would do it again if I could go back."
   },
   {
     "id": "fabe6e042d0f4104e7ad",
@@ -1496,7 +1580,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I ask mercy from no one."
   },
   {
     "id": "32478aa95b94f02ed8ff",
@@ -1511,7 +1596,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Pass your sentence, sir. I am listening."
   },
   {
     "id": "ee07b4567c4f1f3fdfbb",
@@ -1526,7 +1612,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Grade 11 Schoolgirl"
   },
   {
     "id": "b2b38f1980f5e611e148",
@@ -1541,7 +1628,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Grade 11 Student"
   },
   {
     "id": "4eda175a18114dd52209",
@@ -1556,7 +1644,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The file has two lines: stabbed her stepfather eighteen times with a kitchen knife. Executed at nineteen"
   },
   {
     "id": "deab17906fcdf24fec98",
@@ -1571,7 +1660,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Stabbed her stepfather eighteen times with a kitchen knife, killing him"
   },
   {
     "id": "8838e8911c2be4269e88",
@@ -1586,7 +1676,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Her stepfather sexually abused her while she was still a minor, for years. Her mother knew all along and chose not to see"
   },
   {
     "id": "04946268182e440aaa5a",
@@ -1601,7 +1692,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Went to the police three times and was sent home all three times, because he was a big man in the district"
   },
   {
     "id": "50e843805cf8461a5f93",
@@ -1616,7 +1708,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "\"I didn't want to be standing here... but I didn't want to be at home either.\""
   },
   {
     "id": "750643bd1485a00a02c7",
@@ -1631,7 +1724,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Sir, may I ask just one thing? If I hadn't done it, what was I supposed to do?"
   },
   {
     "id": "4f03a785de2bf62a56ae",
@@ -1646,7 +1740,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "She isn't waiting for an answer. She asks because not one person has ever given her one."
   },
   {
     "id": "8ee0ff3a32f38884acaf",
@@ -1661,7 +1756,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I did stab him. I couldn't keep count of how many times."
   },
   {
     "id": "0628d5ee43ac33c564ed",
@@ -1676,7 +1772,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I'm not sorry. Forgive me for saying it."
   },
   {
     "id": "10fcb7815de3eb2c2026",
@@ -1691,7 +1788,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I will serve my term. I won't cry."
   },
   {
     "id": "e18a5faa676a8d7b8618",
@@ -1706,7 +1804,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Grade 9 Schoolboy"
   },
   {
     "id": "49f1a39157d54026614d",
@@ -1721,7 +1820,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Grade 9 Student"
   },
   {
     "id": "f385bca38749b3c5a950",
@@ -1736,7 +1836,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The file is a single sheet: a school shooting. Seventeen teachers and students died"
   },
   {
     "id": "b6b0d0b5af5e50098ab5",
@@ -1751,7 +1852,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Took his father's gun and opened fire at school. Seventeen teachers and classmates died"
   },
   {
     "id": "3ac667411b202abf3b68",
@@ -1766,7 +1868,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Mentally ill since Grade 6 and never given medication. Shaken down and ganged up on every day for three years"
   },
   {
     "id": "c7cb6801e8d9efde7a1b",
@@ -1781,7 +1884,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Told his homeroom teacher seven times. Every time, the teacher said, \"They'll get bored and stop.\""
   },
   {
     "id": "c0c73a61a3f4f39fc7bb",
@@ -1796,7 +1900,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Had no history of hurting anyone before that day"
   },
   {
     "id": "d4fddf5fc9166f6a3096",
@@ -1811,7 +1916,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "\"I don't know how to say it... I've already reported it seven times. Nobody listened to me.\""
   },
   {
     "id": "0b40d475caca3fed0bab",
@@ -1826,7 +1932,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Sir, I did tell the teacher. I really did."
   },
   {
     "id": "52a7d5c38d40cc63584c",
@@ -1841,7 +1948,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "He can name every teacher and give every date. He remembers it all, because no one ever wrote it down for him."
   },
   {
     "id": "13ce15bda5217c716f3a",
@@ -1856,7 +1964,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I did take my father's gun. I know it was wrong."
   },
   {
     "id": "7cff3406613a7f19ab00",
@@ -1871,7 +1980,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I didn't mean for the teachers to die. But they died anyway."
   },
   {
     "id": "55f22905672754e7770e",
@@ -1886,7 +1996,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I accept my term."
   },
   {
     "id": "84b767812fa2523b2e1e",
@@ -1901,7 +2012,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Young ER Nurse"
   },
   {
     "id": "6db2e695e54b314d5e33",
@@ -1916,7 +2028,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Emergency Room Nurse"
   },
   {
     "id": "8a01dc6db78b1dd8cc1d",
@@ -1931,7 +2044,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Died in an accident on her way to a night shift, aged twenty-nine"
   },
   {
     "id": "f1a23da0f46a1e20c249",
@@ -1946,7 +2060,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Gave one patient the wrong medication, six years ago"
   },
   {
     "id": "458fd00c312bd27a41ca",
@@ -1961,7 +2076,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "That patient survived, and she was the one who reported her own mistake"
   },
   {
     "id": "76ca7bc84bbe693b4ddb",
@@ -1976,7 +2092,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Covered a pregnant junior colleague's night shifts for a whole year and never once claimed overtime"
   },
   {
     "id": "95c63bcbf4165f86e9ba",
@@ -1991,7 +2108,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "On the day she died, she was driving to a shift that wasn't hers"
   },
   {
     "id": "43a2f04eda14febebf3f",
@@ -2006,7 +2124,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "\"Have I come to the wrong place, sir?... I really don't know what I did wrong.\""
   },
   {
     "id": "2912362e49d78b86e0d3",
@@ -2021,7 +2140,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The wrong medication, I admit. I reported it myself that very day."
   },
   {
     "id": "40d170a67610c9893362",
@@ -2036,7 +2156,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I don't know how to defend myself, because I don't know what I'm accused of."
   },
   {
     "id": "30010261b82f04aa62d3",
@@ -2051,7 +2172,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "If I have to serve a term, may I know why first?"
   },
   {
     "id": "7e443b8e08bbd3612294",
@@ -2066,7 +2188,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I'm sorry for asking so much. I'm just scared."
   },
   {
     "id": "027516b49b5bd6d85a78",
@@ -2081,7 +2204,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "🔮 The mirror finds nothing — not one hidden deed. This file was wrong from the moment Karma Screening sent it."
   },
   {
     "id": "8f3872c2824738ee2653",
@@ -2096,7 +2220,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Nira reopens the source file and turns pale. \"Karma Screening swapped the case numbers, sir. Good thing you saw it.\""
   },
   {
     "id": "520f6136b57a3321e4e8",
@@ -2111,7 +2236,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The next day Nira checks the source file, then comes back and stands silently beside your desk for a long while."
   },
   {
     "id": "62364678f1ed45311a89",
@@ -2126,7 +2252,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Famous Abbot"
   },
   {
     "id": "e2207225608b5f779884",
@@ -2141,7 +2268,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "High-Ranking Abbot, Major Temple"
   },
   {
     "id": "56948d1feacc2f9a0a3c",
@@ -2156,7 +2284,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "A senior monk, a \"Venerable Father\" revered nationwide. Consecrates a new Jatukham amulet series every year. Crowds fight to \"rent\" them until the price hits hundreds of thousands of baht"
   },
   {
     "id": "4ea43f2c685c7fb8482b",
@@ -2171,7 +2300,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Had disciples pump up the \"rent\" on every Jatukham series until villagers were borrowing money to get one"
   },
   {
     "id": "d2d67a2e6b36db8b6279",
@@ -2186,7 +2316,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Siphoned temple money into his own and relatives' accounts through all forty years as abbot, nearly 100 million baht: Kathin and Pha Pa offerings, plus amulet money devotees believed went to the temple"
   },
   {
     "id": "68957260aaf6be131059",
@@ -2201,7 +2332,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Had sex with a laywoman in his quarters for years — a parajika offense that ended his monkhood the very first time, yet he wore the saffron robe and accepted bows to his last breath. The clip only leaked after the funeral"
   },
   {
     "id": "bcd92b4498342ff0e331",
@@ -2216,7 +2348,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Laundered money through temple accounts for crime bosses and loan sharks: in as \"merit donations,\" out as construction costs for monks' buildings that were never built"
   },
   {
     "id": "900a8ecdd28437f77dea",
@@ -2231,7 +2364,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Built a grand and magnificent new ordination hall"
   },
   {
     "id": "b99ce9c7c3a338298cea",
@@ -2246,7 +2380,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Built with amulet money the villagers had borrowed, and doubled as a money-laundering pipe — no merit counted"
   },
   {
     "id": "118349221d3c9c7b6abc",
@@ -2261,7 +2396,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Set up an alms kitchen feeding the poor at the temple gate every holy day"
   },
   {
     "id": "aee6e9aefa81afaf01dd",
@@ -2276,7 +2412,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "As a young monk, taught temple boys who couldn't afford school, seeing dozens of classes through primary school"
   },
   {
     "id": "e5081323457491e2290b",
@@ -2293,7 +2430,8 @@
     "variables": [
       "i"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "\"I have been a monk for sixty years. The whole land bows to me. Would you have me wait in line like an ordinary person?\""
   },
   {
     "id": "ae70b27fc9171a3bb4ee",
@@ -2310,7 +2448,8 @@
     "variables": [
       "i"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I have never touched a single baht of temple money. A committee audits the accounts every year. Summon them and see."
   },
   {
     "id": "78e3c0d779ae5de8f49c",
@@ -2327,7 +2466,8 @@
     "variables": [
       "i"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "\"...I appointed every member of that committee myself. Who would dare audit the abbot?\""
   },
   {
     "id": "90cf47d6e436bc81d64b",
@@ -2344,7 +2484,8 @@
     "variables": [
       "my"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Count my merit too: I set up an alms kitchen feeding the poor at the temple gate every holy day."
   },
   {
     "id": "6667b470bb03079deaa7",
@@ -2359,7 +2500,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "You ask how many pots of rice the alms kitchen cooks a day. He can't answer. It only exists when cameras come. Other days it's a parking lot for guests renting amulets."
   },
   {
     "id": "5e4a01f26bdea17b0be6",
@@ -2376,7 +2518,8 @@
     "variables": [
       "i"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The amulets, I admit. My disciples pumped up the price of every series, and I knew it all along."
   },
   {
     "id": "0065ea5c7eaab9f0b989",
@@ -2393,7 +2536,8 @@
     "variables": [
       "i"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I do not ask you to go easy for the sake of the saffron robe I wore. Judge by the file."
   },
   {
     "id": "769b3c38f9e4a4c84243",
@@ -2408,7 +2552,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Consecrated a new amulet series at once, this time at three times the old \"rent\""
   },
   {
     "id": "5783703e4cc703e76d01",
@@ -2425,7 +2570,8 @@
     "variables": [
       "i"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I only went away to practice the Dhamma. I never touched another amulet."
   },
   {
     "id": "fdec3d7361c363c54da2",
@@ -2442,7 +2588,8 @@
     "variables": [
       "i"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "That new series was the disciples' own doing. I knew nothing about it."
   },
   {
     "id": "37a7b5f8c4e8d8d5f217",
@@ -2459,7 +2606,8 @@
     "variables": [
       "i"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I told myself this series would be the last. Then there was always another."
   },
   {
     "id": "14b290dbf702477954b1",
@@ -2476,7 +2624,8 @@
     "variables": [
       "i"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The faithful were still lining up for amulets at four in the morning. I couldn't stop myself."
   },
   {
     "id": "e19e45aacae6b55ae58b",
@@ -2493,7 +2642,8 @@
     "variables": [
       "i"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I knew you would call me back, and I did it anyway."
   },
   {
     "id": "1387339f370672a74242",
@@ -2510,7 +2660,8 @@
     "variables": [
       "i"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "This time I will make no excuses. Read the file for yourself."
   },
   {
     "id": "11aeee3e8e347672c091",
@@ -2525,7 +2676,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Temple Beggar"
   },
   {
     "id": "b365006a74a1e7952a61",
@@ -2540,7 +2692,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Temple Beggar"
   },
   {
     "id": "aa2cd19b2cda2b638ca4",
@@ -2555,7 +2708,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "A beggar with an old bowl who lives at a temple. Has never sinned or harmed anyone"
   },
   {
     "id": "bc9ffe1e545f1f4d3a9d",
@@ -2570,7 +2724,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Shared the food he was given with the hungry, expecting nothing in return"
   },
   {
     "id": "fa07722c756ba0f8d68d",
@@ -2588,7 +2743,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "\"I live on the food people share with me. I have never sinned or harmed anyone.\""
   },
   {
     "id": "2e2070509abdc77c466d",
@@ -2606,7 +2762,8 @@
       "i",
       "p"
     ],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I share my food with the hungry and have never sinned."
   },
   {
     "id": "7672feb007dcbfef12b9",
@@ -2621,7 +2778,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The deva reveals himself after the verdict"
   },
   {
     "id": "5916f5566198ab089661",
@@ -2636,7 +2794,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Please judge karma fairly"
   },
   {
     "id": "743da6d3cc734f970af5",
@@ -2651,7 +2810,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Export Orchard Owner"
   },
   {
     "id": "f6ca61655909f0c3ee8a",
@@ -2666,7 +2826,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Export Orchard Businesswoman"
   },
   {
     "id": "615f4527110cca511efc",
@@ -2681,7 +2842,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Owns the biggest orchard in the district. Every investor gets fat dividends each season. Respected by the whole subdistrict"
   },
   {
     "id": "98f1e1e7b26acb742bee",
@@ -2696,7 +2858,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Got the whole subdistrict to invest in an export orchard, promising dividends many times the bank rate"
   },
   {
     "id": "3cf4f78a90d8305f6ed4",
@@ -2711,7 +2874,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "No real orchard ever backed the dividends. For years she paid old investors with new investors' money, round and round"
   },
   {
     "id": "818ca5b6d34cd3c4d419",
@@ -2726,7 +2890,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Victims are spread across the whole region. The assets recovered cover less than a tenth of the total losses"
   },
   {
     "id": "b956abc95ea51cd01e6b",
@@ -2741,7 +2906,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Donates toward a pavilion for the village temple every year"
   },
   {
     "id": "dbc4504ec5ed4524cf15",
@@ -2756,7 +2922,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The donations came from new members' investments, not real orchard profits — no merit counted"
   },
   {
     "id": "5b7062f7af29a230e619",
@@ -2771,7 +2938,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Hired dozens of villagers to work in the orchard"
   },
   {
     "id": "c51edd898af43290374e",
@@ -2786,7 +2954,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "\"I've been doing this for over ten years, sir. People who got their dividends are still telling everyone how honest I am.\""
   },
   {
     "id": "110aaf92d1899b85b67d",
@@ -2801,7 +2970,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I have never cheated a soul. Everyone who invested really did get the dividends we agreed on."
   },
   {
     "id": "74da6fd4573a0a7bb8eb",
@@ -2816,7 +2986,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "\"...The dividends I paid? Well, that was the newest people's money. I just kept it moving in time.\""
   },
   {
     "id": "2b6002dc31746538d1b6",
@@ -2831,7 +3002,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Count my merit too: I hired dozens of villagers to work in my orchard."
   },
   {
     "id": "84ca33d9e2040e2a9ef0",
@@ -2846,7 +3018,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "You ask where in the village the orchard is. She fumbles out three different places, none of them matching, because there is no orchard to point to."
   },
   {
     "id": "a6337b4c299c07765238",
@@ -2861,7 +3034,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I admit I couldn't keep the money moving. I've known for a while that I couldn't keep it up."
   },
   {
     "id": "b90cd8d2d728a052de48",
@@ -2876,7 +3050,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I will serve whatever term you see fit."
   },
   {
     "id": "af20b43d1e09409decb4",
@@ -2891,7 +3066,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Hotshot Young Investor"
   },
   {
     "id": "2d5f4a24f47cac21908e",
@@ -2906,7 +3082,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Auto-Trading System Founder"
   },
   {
     "id": "48fe2a20cb1a72a53c3a",
@@ -2921,7 +3098,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Claims he invented an AI trading system that beats the market every time. Brought celebrities to many big events. People nationwide rushed to sign up"
   },
   {
     "id": "6c390530399d8f9bd462",
@@ -2936,7 +3114,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Got people to invest in an auto-trading system, promising double-digit returns every month"
   },
   {
     "id": "5f22328c16e3b669f76f",
@@ -2951,7 +3130,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "There was never a working trading system. The app's profits were simply typed in. New members' money only went to pay old members' returns"
   },
   {
     "id": "48f307a6c7100b6ef595",
@@ -2966,7 +3146,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Hired celebrities to his events to look credible, knowing from the start that no real trading system backed it"
   },
   {
     "id": "6d410f2623abbc93d1a6",
@@ -2981,7 +3162,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Set up a fund for underprivileged children in the company's name"
   },
   {
     "id": "eadd80925331ce87f0fd",
@@ -2996,7 +3178,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The fund's money came from new members too — no merit counted"
   },
   {
     "id": "d2d136fec691291c4f79",
@@ -3011,7 +3194,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Once gave an interview teaching young people about saving"
   },
   {
     "id": "997c799180dacf4e64b4",
@@ -3026,7 +3210,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "\"I built this system with my own hands, sir. The return figures everyone sees really do come up on their own every month.\""
   },
   {
     "id": "349123890920bd4e8b11",
@@ -3041,7 +3226,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "My system really trades. I have never lied about a single number."
   },
   {
     "id": "a87af13ba820ea16c40c",
@@ -3056,7 +3242,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "\"...The numbers in the app? I had my team type them in every month. I couldn't let it show a loss. Everyone would pull out.\""
   },
   {
     "id": "3042f6911ddac74376f9",
@@ -3071,7 +3258,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Count my merit too: I once gave an interview teaching young people about saving."
   },
   {
     "id": "47e6898b7337413278b0",
@@ -3086,7 +3274,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "You ask where he taught them to keep their savings. He says, \"In my system.\" The one answer where the truth slips out."
   },
   {
     "id": "709745174c7eae242719",
@@ -3101,7 +3290,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "There was no real trading system. I admit that. I knew by the third month that there wasn't one."
   },
   {
     "id": "0cd430582eb520446f23",
@@ -3116,7 +3306,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I have no excuses left."
   },
   {
     "id": "ae351650f5b2ec696e71",
@@ -3131,7 +3322,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Sweet Big Sis Online"
   },
   {
     "id": "a78f23d4a4b2a3429deb",
@@ -3146,7 +3338,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Online Seller Turned Fundraiser"
   },
   {
     "id": "46c852339ec43a62c6e7",
@@ -3161,7 +3354,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Livestreams nightly, calls everyone \"sweetie,\" and pitches deposits with fat daily interest. Her hundreds of thousands of followers trust her like family"
   },
   {
     "id": "f120532adad64d2788d2",
@@ -3176,7 +3370,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Got people to deposit money through her livestreams, promising abnormally high daily interest"
   },
   {
     "id": "e92272443517f4a38a4c",
@@ -3191,7 +3386,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "All the interest she paid came from new depositors' money. No business could actually earn returns that high"
   },
   {
     "id": "f1e7ce5dfbc31150a3bf",
@@ -3206,7 +3402,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Knew for months it was about to collapse before she ended the stream and ran, yet took new deposits until the last day"
   },
   {
     "id": "0c27d38d359dd1ac17af",
@@ -3221,7 +3418,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Regularly livestreams merit drives collecting donated goods for orphans"
   },
   {
     "id": "b65f8092190f44be9283",
@@ -3236,7 +3434,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The donations she announced don't match what actually reached the children — no merit counted"
   },
   {
     "id": "36f5ef160e00da24627b",
@@ -3251,7 +3450,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Often replied to messages to cheer up people with troubles in their lives"
   },
   {
     "id": "1cd6a68d2367dc77afcf",
@@ -3266,7 +3466,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "\"I really do love every one of you sweeties in here. I've never once thought of cheating anybody.\""
   },
   {
     "id": "99d08f3f2361b4fce9de",
@@ -3281,7 +3482,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I didn't cheat anyone. Too many people withdrew at once and I couldn't manage the money in time."
   },
   {
     "id": "4c831ac9d40095b3a713",
@@ -3296,7 +3498,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "\"...I knew three months before that it would collapse. I still took new deposits, because I needed spending money of my own too.\""
   },
   {
     "id": "8e264f8257c10cbe04eb",
@@ -3311,7 +3514,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I admit I couldn't keep the money moving. I knew from the start the interest I offered was unrealistically high."
   },
   {
     "id": "810e3fde35984e06eb9c",
@@ -3326,7 +3530,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I will serve whatever term you see fit. I won't bargain."
   },
   {
     "id": "c42d2cf04f2442ab1d65",
@@ -3341,7 +3546,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I know how badly I hurt the people who believed in me."
   },
   {
     "id": "c340b6cb72467cba0fdc",
@@ -3356,7 +3562,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Serene White-Robed Nun"
   },
   {
     "id": "5a7d45ea6d3f4b270f73",
@@ -3371,7 +3578,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Nun at a Meditation Center"
   },
   {
     "id": "4aaa65cee71f664df08d",
@@ -3386,7 +3594,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Dressed in white, has kept the eight precepts for years, speaks softly and slowly. Anyone would take her for a longtime practitioner. No one at the center knows where she came from"
   },
   {
     "id": "9278d48d034ea1fde7cf",
@@ -3401,7 +3610,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Once led a direct-sales network for health products that got people to invest in large stocks of goods"
   },
   {
     "id": "0236d7c15d82c79594dd",
@@ -3416,7 +3626,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "That network was a huge pyramid scheme. It claimed to profit from product sales, but the real income was new members' fees. Losses total hundreds of millions of baht"
   },
   {
     "id": "c9d0f672f80e00c3a817",
@@ -3431,7 +3642,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Dodged an arrest warrant by becoming a nun for over ten years under a new name. No one at the center knew who she had been"
   },
   {
     "id": "ad3b2895263c1bd6e7cb",
@@ -3446,7 +3658,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Taught village children near the center to read, free, every evening"
   },
   {
     "id": "d2b4bf770a7e4dfbf897",
@@ -3461,7 +3674,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Sends money to a home for the elderly every month, anonymously"
   },
   {
     "id": "9e67918ef8d8b97b1c62",
@@ -3476,7 +3690,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "A story invented to look charitable. No money was ever actually sent, so no merit counted"
   },
   {
     "id": "3c079c477474a3101feb",
@@ -3491,7 +3706,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "\"I've been keeping the precepts here for many years, sir. My life now is nothing but meditation, truly.\""
   },
   {
     "id": "ab5cdab4021d49429a32",
@@ -3506,7 +3722,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I know nothing about these things you describe. I was ordained before any of that even happened."
   },
   {
     "id": "b03037af9964b3808bab",
@@ -3521,7 +3738,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "\"...The name I used when I was ordained? ...It isn't my original name. I changed it when I fled in here.\""
   },
   {
     "id": "ed4f46421f2c634f60a7",
@@ -3536,7 +3754,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Count my merit too: I send money to a home for the elderly every month, anonymously."
   },
   {
     "id": "a119185a6dbe37f1c869",
@@ -3551,7 +3770,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "You ask her to name a single home. She falls silent, then says, \"I give anonymously.\" The same excuse she used to hide her own original name."
   },
   {
     "id": "f3de847cff0db9cd3a41",
@@ -3566,7 +3786,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "The network I led, I admit. I knew by the second year that it was a pyramid scheme."
   },
   {
     "id": "504c82d41c011f4b3dbd",
@@ -3581,7 +3802,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I did become a nun to escape. Not because I'd tired of worldly life, but because I didn't want to go to jail."
   },
   {
     "id": "cf257ecdfed29be89156",
@@ -3596,7 +3818,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I will serve whatever term you see fit. I've run long enough."
   },
   {
     "id": "a649a1f4b0cbf411bd71",
@@ -3611,7 +3834,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Rising-Star Police Officer"
   },
   {
     "id": "0386ed1b4368cf0a1049",
@@ -3626,7 +3850,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Former District Police Chief"
   },
   {
     "id": "c283714a1568d329629d",
@@ -3641,7 +3866,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Beloved by locals and often in the media as a people's policeman, close to the public. A spotless image"
   },
   {
     "id": "0b71a09b546b3ef1c322",
@@ -3656,7 +3882,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "Used his power to threaten drug suspects into paying him off"
   },
   {
     "id": "7e57e9915806244150a1",
@@ -3671,7 +3898,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "When a suspect couldn't pay the full sum, had him locked in a sealed interrogation room for days without food or water until he wasted away and died at the station"
   },
   {
     "id": "07884fdb70756c0d669a",
@@ -4451,7 +4679,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I'm not asking you to forgive me."
   },
   {
     "id": "9598dc0a073945f9279c",
@@ -5051,7 +5280,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "has_en",
+    "en": "I will serve whatever term you see fit."
   },
   {
     "id": "bdd49819f22dd892258f",

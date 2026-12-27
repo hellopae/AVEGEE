@@ -2,6 +2,7 @@
 // Display only. Call tx() / txName() where a string is DRAWN (DOM or canvas), never on game data or saves.
 // In Thai both return their argument untouched, so the Thai game is the same character for character.
 import { getLang, lookupEnglish } from './i18n.js';
+import {clueFact,clueMerit} from './interrogation.js';
 import * as z3d from './z3d-raw.js';
 import * as z4c from './z4c-raw.js';
 
@@ -56,6 +57,7 @@ const walk = node => {
 walk({ ...z3d, ...z4c });
 
 const WORDS = new Map([
+  ['ท่านดูบุญของผมด้วยนะครับ — ช่วยงานศพคนในหมู่บ้านไม่เคยเว้นสักงาน', 'Count my merit too: I never missed helping at a single funeral in the village.'],
   ['จำช่วงหัวค่ำได้ดีทีเดียว ท่านเริ่มถามจากตรงนั้นก่อนได้ไหม', 'The early evening I remember just fine. Could you start your questions there?'],
   ['หม่อมฉันไม่เคยมีใจให้ใครนอกจากพี่ขุนแผนเลยเจ้าค่ะ', 'I have never given my heart to anyone but Khun Phaen, my lord.'],
   ['ท่านดูบุญของหม่อมฉันด้วยเจ้าค่ะ หม่อมฉันซื่อสัตย์ต่อสามีทั้งสองตลอดมา', 'Please count my merit too, my lord. I was always faithful to both my husbands.'],
@@ -161,7 +163,7 @@ const WORDS = new Map([
 ]);
 
 const look = s => WORDS.get(s) ?? NAMES.get(s) ?? FROM_STORY.get(s);
-const lowerFirst = s => s.charAt(0).toLowerCase() + s.slice(1);
+
 const SELF = '(?:ผม|ดิฉัน|หม่อมฉัน|ฉัน|หนู|อาตมา|ข้า)';
 const TAIL = '(?:ครับ|ค่ะ|เจ้าค่ะ)?';
 
@@ -170,8 +172,8 @@ const PATTERNS = [
   // a soul's claims and answers, in any of the voices of data.js PRON
   [new RegExp(`^“(.+)” หรือ${TAIL} ชื่อเป็นชื่อ${SELF}จริง แต่เรื่องที่ต่อท้ายนั่นไม่ใช่$`), ([, charge]) =>
     en(charge, c => `‘${c},’ you say? The name is mine, all right. What comes after it isn't.`)],
-  [new RegExp(`^ท่านดูบุญของ${SELF}ด้วย(?:นะครับ|นะคะ|นะ|เจ้าค่ะ)? — (.+)$`), ([, merit]) =>
-    en(merit, m => `Count my merit too: I ${lowerFirst(m)}.`)],
+  [new RegExp(`^ท่านดูบุญของ${SELF}ด้วย(?:นะครับ|นะคะ|นะ|เจ้าค่ะ|ครับ|ค่ะ)? — (.+)$`), ([, merit]) =>
+    en(merit, m => `Count my merit too. It's in the file: "${m.replace(/\.$/, '')}."`)],
   [new RegExp(`^ที่เล่าไปเมื่อครู่เป็นส่วนที่${SELF}จำได้ ส่วนที่เหลือ… ขอคิดก่อน$`), () =>
     'What I just told you is the part I remember. The rest… let me think.'],
   [new RegExp(`^${SELF}คืนเขาไปหมดแล้ว(?:นะครับ|นะคะ|นะ)?$`), () => 'I already gave it all back, you know.'],
@@ -182,6 +184,18 @@ const PATTERNS = [
   [/^📂 นิราเปิดรายการกรรมชั้นแรก — (.+)$/s, ([, charge]) => en(charge, c => `📂 Nira opens the first layer of the file — ${c}`)],
   [/^(.+) · บรรเทาโทษ$/s, ([, text]) => en(text, t => `${t} · Mitigating`)],
   [/^(.+?) \/ (.+)$/, ([, a, b]) => en(a, x => en(b, y => `${x} / ${y}`))],
+  // Saved logs keep the original Thai. Translate known evidence even while its frame awaits copy.
+  [/^(⚖️ (?:เขาเล่าต่อจนจบ|นิราตรวจพบเพิ่มเติม)|นิราพบหลักฐานในสำนวน) — (.+)$/s,
+    ([, prefix, fact]) => en(fact, value => tx(prefix) + ' — ' + value)],
+  [/^🌀 ในใจเขามี: (.+)$/s, ([, fact]) => en(fact, value => txf('🌀 ในใจเขามี: {fact}', {fact:value}))],
+  [/^🌀 "(.+)" เป็นเรื่องที่เขาแต่งขึ้น$/s, ([, merit]) => en(merit, value => txf('🌀 "{merit}" เป็นเรื่องที่เขาแต่งขึ้น', {merit:value}))],
+  [/^❄️ ความกลัวสงบลง เขาพูดช้าลง: “(.+)”$/s, ([, line]) => en(line, value => txf('❄️ ความกลัวสงบลง เขาพูดช้าลง: “{line}”', {line:value}))],
+  [/^🔮 (กานต์|ซาโตริ|ซิบิล|ไซเฟอร์)เปิดข้อเท็จจริงหนึ่งประเด็น — (.+)$/s,
+    ([, name, fact]) => en(fact, value => txf(clueFact, {name:txName(name),fact:value}))],
+  [/^🔮 (กานต์|ซาโตริ|ซิบิล|ไซเฟอร์)ตรวจคำอ้างหนึ่งประเด็น — “(.+)” เป็นเรื่องแต่งขึ้น$/s,
+    ([, name, merit]) => en(merit, value => txf(clueMerit, {name:txName(name),merit:value}))],
+  [/^⚖️ ท่านถามกลับสองคำ เขาก็ตอบไม่ได้ — "(.+)" ไม่เคยเกิดขึ้น$/s,
+    ([, merit]) => en(merit, value => txf('⚖️ ท่านถามกลับสองคำ เขาก็ตอบไม่ได้ — "{merit}" ไม่เคยเกิดขึ้น', {merit:value}))],
   // court, team and battle counters
   [/^โดดพร้อมกัน \/ In sync (\d+\/\d+)(.*)$/, ([, n, rest]) => `In sync ${n}${rest}`],
   [/^ข้า(.+?) คุมทัณฑ์หนักที่นี่มานาน อย่าเพิ่งมาสอนข้า$/, ([, name]) =>
@@ -197,13 +211,18 @@ const PATTERNS = [
   // marks the screen puts round a line
   [/^"(.+)"$/s, ([, inner]) => en(inner, x => `"${x}"`)],
   [/^“(.+)”$/s, ([, inner]) => en(inner, x => `“${x}”`)],
-  [/^(✓ |✗ |↳ |💢 |🔒 |★ )(.+)$/s, ([, mark, inner]) => en(inner, x => mark + x)],
+  [/^(✓ |✗ |↳ |💢 |🔒 |★ |⚖️ )(.+)$/s, ([, mark, inner]) => en(inner, x => mark + x)],
 ];
 
 /** English of a whole string, or null. */
 function english(s, context) {
   const direct = lookupEnglish(s, context) ?? look(s);
   if (direct !== undefined) return direct;
+  // testimonyScene removes a single outer quotation pair before the talk box draws.
+  if (!s.includes('"')) {
+    const quoted = lookupEnglish('"' + s + '"', context);
+    if (quoted !== undefined) return quoted.replace(/^"([^"]*)"$/, '$1');
+  }
   for (const [pattern, build] of PATTERNS) {
     const hit = s.match(pattern);
     if (!hit) continue;

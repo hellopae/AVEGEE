@@ -50,20 +50,26 @@ export function clueText(text,zone='th'){
   return String(text).replace(/^(🔮 )กานต์/,`$1${th}`).replace(/^(🔮 )Kan\b/,`$1${en}`);
 }
 
+// Shared with the display lookup. The log itself always stores the Thai wording.
+export const clueFact='🔮 {name}เปิดข้อเท็จจริงหนึ่งประเด็น — {fact}';
+export const clueMerit='🔮 {name}ตรวจคำอ้างหนึ่งประเด็น — “{merit}” เป็นเรื่องแต่งขึ้น';
+
 /** Mutates only the single selected issue. The caller records/announces the returned line. */
 export function revealOneIssue(soul,zone='th'){
   const issue=hiddenIssues(soul)[0];if(!issue)return null;
+  const name=(CLUE_HOLDER[zone]||CLUE_HOLDER.th)[0];
+  const factLine=fact=>clueFact.replace('{name}',name).replace('{fact}',()=>fact);
   let text;
   if(issue.kind==='deed'){
     const d=soul.deeds[issue.index];d.known=true;d.visible=true;
-    text=`🔮 กานต์เปิดข้อเท็จจริงหนึ่งประเด็น — ${d.t||'ข้อเท็จจริงในสำนวน'}`;
+    text=factLine(d.t||'ข้อเท็จจริงในสำนวน');
   }else if(issue.kind==='merit'){
     const m=soul.merits[issue.index];m.exposed=true;
-    text=`🔮 กานต์ตรวจคำอ้างหนึ่งประเด็น — “${m.t||'บุญที่อ้าง'}” เป็นเรื่องแต่งขึ้น`;
+    text=clueMerit.replace('{name}',name).replace('{merit}',()=>m.t||'บุญที่อ้าง');
   }else{
-    soul.secretSeen=true;text=`🔮 กานต์เปิดข้อเท็จจริงหนึ่งประเด็น — ${soul.secret}`;
+    soul.secretSeen=true;text=factLine(soul.secret);
   }
-  return {kind:'truth',text:clueText(text,zone)};
+  return {kind:'truth',text};
 }
 
 // Owner-reviewed Eastern cases explicitly use these testimony styles.
@@ -154,13 +160,15 @@ const admissionLines = [
   'เรื่อง{d}นี่แหละที่{i}อยากพูดก่อน มันค้างอยู่ในใจมานาน',
   'ขอให้ลงชื่อ{i}กำกับไว้ตรงเรื่อง{d} คนอื่นไม่ต้องรับแทน',
 ];
-function testimony(soul, pool, slot = 0, deed) {
+function testimony(soul, pool, slot = 0, deed, format) {
   const offset = 5 * Math.abs(Number(soul.id) || 0) + (soul.case || '').length;
-  return voice(pool[(offset + slot) % pool.length].replace('{d}', () => deed?.t || ''), soul.sex);
+  const template=pool[(offset + slot) % pool.length];
+  if (deed && format) return format(voice(template,soul.sex),voice(deed.t||'',soul.sex));
+  return voice(template.replace('{d}', () => deed?.t || ''), soul.sex);
 }
 const knownWrongdoing = soul => (soul.deeds || []).filter(deed => deed.known && Number(deed.w) > 0);
 
-export function soulTestimonyLine(soul, line) {
+export function soulTestimonyLine(soul, line, format) {
   if (soul.pure || soul.storyHearing || (soul.case && !soul.back) || line.kind === 'plea') return line.t;
   const trait = spiritTrait(soul).key;
   if (trait !== 'accepting') {
@@ -174,17 +182,17 @@ export function soulTestimonyLine(soul, line) {
   const linked = soul.deeds?.[line.deedIndex];
   if (linked && !linked.known) return voice('{i}ยังเล่าไม่หมด ขอเวลารวบรวมใจก่อน{p}', soul.sex);
   const deed = linked || knownWrongdoing(soul)[0];
-  return deed ? testimony(soul, admissionLines, line.i || 0, deed) : voice('{i}จะเล่าตามที่เกิดขึ้นทุกอย่าง{p}', soul.sex);
+  return deed ? testimony(soul, admissionLines, line.i || 0, deed, format) : voice('{i}จะเล่าตามที่เกิดขึ้นทุกอย่าง{p}', soul.sex);
 }
 
-export function soulTestimonyLog(soul) {
+export function soulTestimonyLog(soul, format) {
   const log = soul.said || [];
   if (soul.pure || soul.storyHearing || !soul.lines?.length || (soul.case && !soul.back)) return log;
   const trait = spiritTrait(soul).key;
   if (log[0]?.kind === 'deny' || log[0]?.kind === 'confess') {
     if (trait !== 'accepting' && log[0].kind === 'deny') return log;
     const deed = knownWrongdoing(soul)[0];
-    const text = trait === 'accepting' ? deed ? testimony(soul, admissionLines, 4, deed) : voice('{i}พร้อมเล่าตามจริง{p}', soul.sex)
+    const text = trait === 'accepting' ? deed ? testimony(soul, admissionLines, 4, deed, format) : voice('{i}พร้อมเล่าตามจริง{p}', soul.sex)
       : testimony(soul, trait === 'resisting' ? resistingLines : concealingLines, 5);
     return [{ kind:trait === 'accepting' ? 'confess' : 'deny',text }, ...log.slice(1)];
   }
@@ -211,4 +219,11 @@ export function keeperWorkPlan(soul,keeperK){
     resistanceControl:keeper==='plerng'&&trait==='resisting'&&punishment,
     crowdSupport:keeper==='dam',
   });
+}
+
+// Shared with the pose preloader, which must not initialize the UI language.
+export function pressReaction(game,soul,line){
+ if(!line||line.used||line.kind==='solid'||soul.presses<=0)return null;
+ const revealed=(game.pressDeeds(soul,line)||[]).filter(d=>!d.known);
+ return revealed.some(d=>d.w<0)&&!revealed.some(d=>d.w>0)?'relief':'fear';
 }

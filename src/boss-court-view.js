@@ -1,6 +1,7 @@
+import {tx,txf,txName} from './story-en.js';
 import {MAGIC_MIRROR_URL} from './asset-preload.js';
 import {INTENSITY_NAME as INTENSITY} from './data.js';
-import {getLang} from './i18n.js';
+import {getLang,t} from './i18n.js';
 import {boundFrontierKey,bossJusticeCase,bossJusticeStations,bossJusticeCrew,bossJusticeAnswer,bossArenaTrial,interrogateBoss,mirrorBoss,sentenceBoss} from './boss-justice.js';
 
 export const FINAL_BOUND_SPRITE='img/boss-justice/final-bound-sprite-v1.webp';
@@ -22,39 +23,44 @@ export function finalCourtMarkup(g,{panel=null,prompt=false,assets}) {
   const suspect = c.final ? FINAL_BOUND_SPRITE : bound ? `img/${bound}.webp` : assets.foe;
   const station=stations.find(s=>s.def.k===p.station),keeper=crew.find(v=>v.k===p.crew);
   const answerStation=stations.find(s=>s.def.k===answer.station),answerKeeper=crew.find(v=>v.k===answer.crew);
-  const choice=({kind,key,label,src,revealed=false,selected=false})=>`<button type="button" class="orb-choice${revealed?' is-revealed':''}" data-justice-choice="${kind}" data-value="${esc(key)}" aria-pressed="${selected}" aria-label="${esc(label+(revealed?' · กระจกเฉลย':''))}">${image(src)}<b>${esc(label)}</b>${revealed?'<span class="reveal-mark" aria-hidden="true">✓</span>':''}</button>`;
+  const choice=({kind,key,label,src,revealed=false,selected=false})=>{
+    label=kind==='crew'?txName(label):tx(label);
+    return `<button type="button" class="orb-choice${revealed?' is-revealed':''}" data-justice-choice="${kind}" data-value="${esc(key)}" aria-pressed="${selected}" aria-label="${esc(label+(revealed?tx(' · กระจกเฉลย'):''))}">${image(src)}<b>${esc(label)}</b>${revealed?'<span class="reveal-mark" aria-hidden="true">✓</span>':''}</button>`;
+  };
   const groups=[
-    {id:'power',label:'พลัง',picked:shown?'กระจกวิเศษ ✓':'',choices:`<button type="button" class="orb-choice${shown?' is-revealed':''}" data-justice-mirror ${shown?'disabled':''}>${image(MAGIC_MIRROR_URL)}<b>กระจกวิเศษ</b><i>${shown?'ใช้แล้ว':'จำเป็น'}</i></button>`},
-    {id:'where',label:'ที่ไหน',picked:station?.def.name,choices:stations.map(s=>choice({kind:'station',key:s.def.k,label:s.def.name,src:assets.station(s.def.k),revealed:shown&&s.def.k===answer.station,selected:p.station===s.def.k})).join('')},
-    {id:'keeper',label:'ใครคุม',picked:keeper?.name,choices:crew.map(v=>choice({kind:'crew',key:v.k,label:v.name,src:assets.crew(v.k),revealed:shown&&v.k===answer.crew,selected:p.crew===v.k})).join('')},
-    {id:'force',label:'ความแรง',picked:INTENSITY[p.intensity],choices:[1,2,3,4,5].map(n=>choice({kind:'intensity',key:n,label:INTENSITY[n],src:`img/icon-force-${n}.webp`,revealed:shown&&n===answer.intensity,selected:p.intensity===n})).join('')},
+    {id:'power',label:t('trial.power'),picked:shown?tx('กระจกวิเศษ ✓'):'',choices:`<button type="button" class="orb-choice${shown?' is-revealed':''}" data-justice-mirror ${shown?'disabled':''}>${image(MAGIC_MIRROR_URL)}<b>${esc(tx('กระจกวิเศษ'))}</b><i>${esc(tx(shown?'ใช้แล้ว':'จำเป็น'))}</i></button>`},
+    {id:'where',label:t('trial.where'),picked:station?.def.name,choices:stations.map(s=>choice({kind:'station',key:s.def.k,label:s.def.name,src:assets.station(s.def.k),revealed:shown&&s.def.k===answer.station,selected:p.station===s.def.k})).join('')},
+    {id:'keeper',label:t('trial.who'),picked:txName(keeper?.name),choices:crew.map(v=>choice({kind:'crew',key:v.k,label:v.name,src:assets.crew(v.k),revealed:shown&&v.k===answer.crew,selected:p.crew===v.k})).join('')},
+    {id:'force',label:t('trial.force'),picked:INTENSITY[p.intensity],choices:[1,2,3,4,5].map(n=>choice({kind:'intensity',key:n,label:INTENSITY[n],src:`img/icon-force-${n}.webp`,revealed:shown&&n===answer.intensity,selected:p.intensity===n})).join('')},
   ];
-  const guidance=!shown?`เลือก พลัง → กระจกวิเศษ เพื่อเปิดเผยคำตัดสิน${c.final?'คดีสุดท้าย':'คดีนี้'}`:ready?'เลือกครบตามกระจกแล้ว · ออกหมายได้':'เลือก ที่ไหน ใครคุม และความแรง ตามตัวเลือกที่มีเครื่องหมาย ✓';
+  const caseLabel=tx(c.final?'คดีสุดท้าย':'คดีนี้');
+  const guidance=!shown?txf('เลือก พลัง → กระจกวิเศษ เพื่อเปิดเผยคำตัดสิน{case}',{case:caseLabel})
+    :tx(ready?'เลือกครบตามกระจกแล้ว · ออกหมายได้':'เลือก ที่ไหน ใครคุม และความแรง ตามตัวเลือกที่มีเครื่องหมาย ✓');
   const hp=Math.round(g.hp),max=g.hpMax,mp=Math.round(g.mp),mpMax=g.mpMax;
   const trialText=bossArenaTrial(c),trojan=trialText&&c.zone==='cyberhell';
   const english=trojan&&getLang()==='en', testimony=english?trialText.en:trialText;
   return `<div class="hud trial-hud trial-comment8 final-boss-court" data-justice-phase="${esc(c.phase)}" style="background-image:url('${esc(assets.background)}')">
     <div class="cam-world" style="background-image:url('${esc(assets.background)}')"><div class="hud-stage cam-stage-box">
-      <div class="fig you" data-cam="you">${image(assets.hero,'ยามา')}<span class="nm">ยามา</span></div>
-      <div class="fig foe bound-boss" data-cam="suspect">${image(suspect,trojan?testimony.name:`${c.name} แพ้แล้วและถูกจับมัด`)}<span class="nm">${trojan?esc(testimony.name):`${esc(c.name)} · ถูกพันธนาการ`}</span></div>
+      <div class="fig you" data-cam="you">${image(assets.hero,txName('ยามา'))}<span class="nm">${esc(txName('ยามา'))}</span></div>
+      <div class="fig foe bound-boss" data-cam="suspect">${image(suspect,trojan?txName(testimony.name):txf('{name} แพ้แล้วและถูกจับมัด',{name:txName(c.name)}))}<span class="nm">${trojan?esc(txName(testimony.name)):esc(txf('{name} · ถูกพันธนาการ',{name:txName(c.name)}))}</span></div>
     </div></div><div class="hud-scrim"></div>
     <span class="corner-tick tl"></span><span class="corner-tick tr"></span><span class="corner-tick bl"></span><span class="corner-tick br"></span>
-    <div class="top-left-icons"><button class="trial-pause" data-justice-pause aria-label="หยุด">${image('img/ui/icon-pause.webp?v=dr1b1-icons')}</button><button class="icon-settings-mini" data-arena-settings aria-label="ตั้งค่า">${image('img/ui/icon-setting2.webp?v=dr1b1-icons')}</button></div>
-    <button class="trial-close" data-close aria-label="ปิด · บันทึกคดีไว้">${image('img/ui/icon-close.webp?v=dr1b1-icons')}</button>
-    <div class="hud-body"><div class="hud-stage"><span class="trial-case-no">สำนวน · ${c.final?'บอสโซน 4':esc(c.name)}</span>
-      <section class="comment8-menu" aria-label="คำสั่งออกหมาย"><div class="comment8-commands">
-        ${groups.map((v,i)=>`<button type="button" class="court-command${v.picked?' has-selection':''}" data-court-panel="${v.id}" aria-expanded="${panel===v.id}" style="--command-index:${i}" ${!shown&&v.id!=='power'?'disabled':''}><span>${v.label}</span>${v.picked?`<span class="court-picked"><b>${esc(v.picked)}</b></span>`:''}</button>`).join('')}
-        <button type="button" id="justice-sentence" class="court-command court-issue${ready?' ready':''}" style="--command-index:4" ${ready?'':'disabled'}>ออกหมาย</button></div>
-        ${groups.map(v=>`<div class="court-options${panel===v.id?' is-open':''}" data-court-options="${v.id}" aria-label="${v.label}" ${panel===v.id?'':'inert'}>${v.choices}</div>`).join('')}
-        <small class="court-missing" role="status">${guidance}</small>
+    <div class="top-left-icons"><button class="trial-pause" data-justice-pause aria-label="${esc(t('trial.pause'))}">${image('img/ui/icon-pause.webp?v=dr1b1-icons')}</button><button class="icon-settings-mini" data-arena-settings aria-label="${esc(t('trial.settings'))}">${image('img/ui/icon-setting2.webp?v=dr1b1-icons')}</button></div>
+    <button class="trial-close" data-close aria-label="${esc(tx('ปิด · บันทึกคดีไว้'))}">${image('img/ui/icon-close.webp?v=dr1b1-icons')}</button>
+    <div class="hud-body"><div class="hud-stage"><span class="trial-case-no">${esc(t('trial.caseNo'))} · ${esc(c.final?tx('บอสโซน 4'):txName(c.name))}</span>
+      <section class="comment8-menu" aria-label="${esc(tx('คำสั่งออกหมาย'))}"><div class="comment8-commands">
+        ${groups.map((v,i)=>`<button type="button" class="court-command${v.picked?' has-selection':''}" data-court-panel="${v.id}" aria-expanded="${panel===v.id}" style="--command-index:${i}" ${!shown&&v.id!=='power'?'disabled':''}><span>${esc(v.label)}</span>${v.picked?`<span class="court-picked"><b>${esc(tx(v.picked))}</b></span>`:''}</button>`).join('')}
+        <button type="button" id="justice-sentence" class="court-command court-issue${ready?' ready':''}" style="--command-index:4" ${ready?'':'disabled'}>${esc(t('trial.warrant'))}</button></div>
+        ${groups.map(v=>`<div class="court-options${panel===v.id?' is-open':''}" data-court-options="${v.id}" aria-label="${esc(v.label)}" ${panel===v.id?'':'inert'}>${v.choices}</div>`).join('')}
+        <small class="court-missing" role="status">${esc(guidance)}</small>
       </section></div>
-      <div class="hud-right"><div class="trial-top-actions"><button type="button" data-justice-ask>สอบสวน<br>ข้อกล่าวหา</button><button type="button" data-justice-guide><img class="tab-ico" src="img/ui/icon-book.webp?v=dr1b1-icons" alt="">คำแนะนำ</button></div>
-        <div class="hud-card hud-rec"><h4>สำนวนที่นิราอ่านให้ฟัง</h4>${trialText?`<div class="deed allegation">${esc(english?trialText.readingEn:trialText.reading)}</div><p>${esc(testimony.face)}</p><p>${esc(testimony.line)}</p>`:`<div class="deed allegation">${esc(c.name)} ใช้อำนาจข่มเหงวิญญาณ ปิดกั้นเส้นทางชายแดน และก่อความเดือดร้อน</div><p>บอสพ่ายแพ้แล้ว ถูกพันธนาการและนำมาต่อหน้าศาล</p>`}</div>
-        <div class="hud-card hud-opt"><h4>${shown?'กระจกวิเศษเปิดเผยคำตัดสิน':(c.final?'คดีสุดท้าย':'คดีนี้')+' · ต้องใช้กระจกวิเศษ'}</h4>${shown?`<p data-justice-answer>✓ สถานที่: <b>${esc(answerStation?.def.name)}</b><br>✓ ผู้คุม: <b>${esc(answerKeeper?.name)}</b><br>✓ ความแรง${answer.intensity===5?'สูงสุด':''}: <b>${INTENSITY[answer.intensity]}</b></p><p>เปิดเมนูแต่ละหัวข้อ แล้วเลือกตัวเลือกที่มี ✓</p>`:`<p>นิรา: ขอให้ท่านเลือกพลังกระจกวิเศษ เพื่อเปิดเผยสถานที่ลงทัณฑ์ ผู้คุม และความแรง${trojan?'':'สูงสุด'}ก่อนออกหมายค่ะ</p><button type="button" data-justice-open-power>เปิดเมนูพลัง</button>`}</div>
-        <div class="hud-card"><h4>บันทึกการสอบสวน</h4><div class="hud-log">${shown?'กระจกวิเศษเปิดเผยความจริงครบแล้ว · รอคำตัดสินจากยามา':'นิราอ่านข้อกล่าวหาต่อหน้าศาลแล้ว · รอใช้พลังกระจกวิเศษ'}</div><p>${esc(guidance)}</p>${trojan&&ready?(english?trialText.verdictEn:trialText.verdict).map(line=>`<p>${esc(line)}</p>`).join(''):''}</div>
+      <div class="hud-right"><div class="trial-top-actions"><button type="button" data-justice-ask>${esc(tx('สอบสวน'))}<br>${esc(tx('ข้อกล่าวหา'))}</button><button type="button" data-justice-guide><img class="tab-ico" src="img/ui/icon-book.webp?v=dr1b1-icons" alt="">${esc(tx('คำแนะนำ'))}</button></div>
+        <div class="hud-card hud-rec"><h4>${esc(t('trial.readAloud'))}</h4>${trialText?`<div class="deed allegation">${esc(tx(english?trialText.readingEn:trialText.reading))}</div><p>${esc(tx(testimony.face))}</p><p>${esc(tx(testimony.line))}</p>`:`<div class="deed allegation">${esc(txf('{name} ใช้อำนาจข่มเหงวิญญาณ ปิดกั้นเส้นทางชายแดน และก่อความเดือดร้อน',{name:txName(c.name)}))}</div><p>${esc(tx('บอสพ่ายแพ้แล้ว ถูกพันธนาการและนำมาต่อหน้าศาล'))}</p>`}</div>
+        <div class="hud-card hud-opt"><h4>${esc(shown?tx('กระจกวิเศษเปิดเผยคำตัดสิน'):txf('{case} · ต้องใช้กระจกวิเศษ',{case:caseLabel}))}</h4>${shown?`<p data-justice-answer>${esc(tx('✓ สถานที่:'))} <b>${esc(tx(answerStation?.def.name))}</b><br>${esc(tx('✓ ผู้คุม:'))} <b>${esc(txName(answerKeeper?.name))}</b><br>✓ ${esc(answer.intensity===5?tx('ความแรงสูงสุด'):t('trial.force'))}: <b>${esc(tx(INTENSITY[answer.intensity]))}</b></p><p>${esc(tx('เปิดเมนูแต่ละหัวข้อ แล้วเลือกตัวเลือกที่มี ✓'))}</p>`:`<p>${esc(txf('นิรา: ขอให้ท่านเลือกพลังกระจกวิเศษ เพื่อเปิดเผยสถานที่ลงทัณฑ์ ผู้คุม และ{force}ก่อนออกหมายค่ะ',{force:trojan?t('trial.force'):tx('ความแรงสูงสุด')}))}</p><button type="button" data-justice-open-power>${esc(tx('เปิดเมนูพลัง'))}</button>`}</div>
+        <div class="hud-card"><h4>${esc(t('trial.saveRecord'))}</h4><div class="hud-log">${esc(tx(shown?'กระจกวิเศษเปิดเผยความจริงครบแล้ว · รอคำตัดสินจากยามา':'นิราอ่านข้อกล่าวหาต่อหน้าศาลแล้ว · รอใช้พลังกระจกวิเศษ'))}</div><p>${esc(guidance)}</p>${trojan&&ready?(english?trialText.verdictEn:trialText.verdict).map(line=>`<p>${esc(tx(line))}</p>`).join(''):''}</div>
       </div></div>
-    <div class="hud-bottom"><div class="port you">${image(assets.portrait,'ยามา')}<span class="who2"><b>ยามา</b><small>ตำแหน่ง · ยมบาทน้อย</small><small>บารมี ${hp}/${max}</small><small>พลังเวท ${mp}/${mpMax}</small><span class="trial-mpbar"><i style="width:${Math.max(0,Math.min(100,100*mp/mpMax))}%"></i></span><span class="trial-hpbar"><i style="width:${Math.max(0,Math.min(100,100*hp/max))}%"></i></span></span></div></div>
-    ${prompt?`<section class="final-court-prompt" role="dialog" aria-modal="true" aria-label="เลือกพลังกระจกวิเศษ"><h3>เลือกพลังกระจกวิเศษ</h3><p>นิรา: คดีนี้ต้องใช้กระจกวิเศษค่ะ<br>เลือก พลัง → กระจกวิเศษ แล้วเลือกสถานที่ ผู้คุม และความแรงตามคำเฉลย</p><button class="gold" type="button" data-justice-open-power>เปิดเมนูพลัง</button></section>`:''}
+    <div class="hud-bottom"><div class="port you">${image(assets.portrait,txName('ยามา'))}<span class="who2"><b>${esc(txName('ยามา'))}</b><small>${esc(tx('ตำแหน่ง · ยมบาทน้อย'))}</small><small>${esc(t('trial.hp'))} ${hp}/${max}</small><small>${esc(t('battle.mp'))} ${mp}/${mpMax}</small><span class="trial-mpbar"><i style="width:${Math.max(0,Math.min(100,100*mp/mpMax))}%"></i></span><span class="trial-hpbar"><i style="width:${Math.max(0,Math.min(100,100*hp/max))}%"></i></span></span></div></div>
+    ${prompt?`<section class="final-court-prompt" role="dialog" aria-modal="true" aria-label="${esc(tx('เลือกพลังกระจกวิเศษ'))}"><h3>${esc(tx('เลือกพลังกระจกวิเศษ'))}</h3><p>${esc(tx('นิรา: คดีนี้ต้องใช้กระจกวิเศษค่ะ'))}<br>${esc(tx('เลือก พลัง → กระจกวิเศษ แล้วเลือกสถานที่ ผู้คุม และความแรงตามคำเฉลย'))}</p><button class="gold" type="button" data-justice-open-power>${esc(tx('เปิดเมนูพลัง'))}</button></section>`:''}
   </div>`;
 }
 

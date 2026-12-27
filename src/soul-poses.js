@@ -1,4 +1,4 @@
-import { pressReaction } from './interrogation-ui.js';
+import { pressReaction } from './interrogation.js';
 import { SOUL_POSE_FILES, SOUL_CARD_FILES } from './soul-pose-manifest.js';
 // Narrative review: output/coordination/2026-10-28-s1-soul-poses/case-review.md.
 // Explicit selection, never infer necessity from a verdict, weight or trait colour.
