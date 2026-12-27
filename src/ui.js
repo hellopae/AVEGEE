@@ -40,7 +40,7 @@ import {weatherEnabled,setWeatherEnabled} from './map-ambient.js?v=mapfx-k1d';
 import { soulPoseForPress, soulPoseForScare, soulPoseAssets, soulCardForScare, powerScares } from './soul-poses.js';
 import {teaStaff,STAFF_TEA_REST_MS} from './tea-staff-rest.js';
 import {traitForKeeper,soulTestimonyLine,soulTestimonyLog} from './interrogation.js';
-import {teamHudHtml,teamManageHtml,travelHeroHtml,travelCompanions,pavilionVitalHtml,personnelDialogHtml,bindPersonnelTabs,hireWorkerCardsHtml} from './team-hud.js';
+import {teamHudHtml,teamManageHtml,travelHeroHtml,travelCompanions,pavilionVitalHtml,personnelDialogHtml,bindPersonnelTabs,hireWorkerCardsHtml,displayName as staffName} from './team-hud.js';
 import {WORKER_RULES} from './workers.js';
 import {beginMapTravel,advanceMapTravel,finishMapTravel,skipMapTravel,cancelMapTravel} from './map-travel.js';
 import { rewardView, startRewardCount, selectedVisibleFoeId, battleStatuses, specialMoveKey } from './battle-result.js';
@@ -711,43 +711,43 @@ function drawHudAvatar() {
 /** กดที่แถบไหนก็บอกได้ว่ามันมีไว้ทำอะไร ตอนนี้อยู่ขั้นไหน และหมด/เต็มแล้วเกิดอะไร
  *  (เจ้าของอ่านแล้วไม่รู้ว่าระเบียบกับกรรมท่านมีไว้ทำไม — 7 ก.ย. 2569) */
 function explainBar(k) {
+  const en = getLang() === 'en';
   const tiers = (list, now, fmt) => list.map(t =>
-    `<div class="tline${t === now ? ' on' : ''}"><b>${esc(fmt(t))}</b> · ${esc(t.name)}<div>${esc(t.eff)}</div></div>`).join('');
-
-  if (k === 'hp') return modal(`<h2>❤️ บารมี — ${Math.round(g.hp)}/${g.hpMax}</h2>
+    `<div class="tline${t === now ? ' on' : ''}"><b>${esc(fmt(t))}</b> · ${esc(tx(t.name))}<div>${esc(tx(t.eff))}</div></div>`).join('');
+  if (k === 'hp') return modal(`<h2>❤️ ${en ? t('profile.hp') : 'บารมี'} — ${Math.round(g.hp)}/${g.hpMax}</h2>
     <p style="font-size:var(--text-sm);line-height:var(--leading-body)">
-      ความน่าเชื่อถือที่พญายมมีให้ท่าน <b>คือชีวิตของท่านในเกมนี้</b></p>
-    <div class="tline"><b>หายเมื่อไหร่</b><div>ลงทัณฑ์เกินกรรมตั้งแต่ 2 ระดับ ทั้งที่คะแนนยังไม่ต่ำกว่า 50 = โดนลูกไฟ บารมีหาย 1 ใน 5 ·
+      ${en ? `Lord Yama’s trust in you is your <b>health (HP)</b>.` : `ความน่าเชื่อถือที่พญายมมีให้ท่าน <b>คือชีวิตของท่านในเกมนี้</b>`}</p>
+    <div class="tline"><b>${tx('หายเมื่อไหร่')}</b><div>${en ? `You lose HP in battle. If a sentence is at least two levels too harsh but scores 50 or more, a fireball costs you one fifth of your HP. Two consecutive verdicts below 50 trigger a warning fireball that takes a quarter of your HP, leaving at least 15% of your maximum. On the third, Lord Yama intervenes.` : `ลงทัณฑ์เกินกรรมตั้งแต่ 2 ระดับ ทั้งที่คะแนนยังไม่ต่ำกว่า 50 = โดนลูกไฟ บารมีหาย 1 ใน 5 ·
       คำตัดสินแดง (ต่ำกว่า 50) ติดกัน ครั้งที่ 2 ลูกไฟเตือน บารมีหาย 1 ใน 4 (ไม่ต่ำกว่า 15% ของสูงสุด) ครั้งที่ 3 พญายมลงมาเอง ·
-      และบารมีที่เสียไปในฉากต่อสู้</div></div>
-    <div class="tline"><b>ได้คืนเมื่อไหร่</b><div>ตัดสินได้ห้าดาว (พ่อคืนให้นิดหน่อย — และคืนน้อยลงถ้ากรรมท่านสูง) ·
+      และบารมีที่เสียไปในฉากต่อสู้`}</div></div>
+    <div class="tline"><b>${tx('ได้คืนเมื่อไหร่')}</b><div>${en ? `A five-star verdict restores some HP. Higher karma reduces the amount. HP gradually recovers to about 60% on its own. Sleep at the Tea Pavilion to recover fully. The underworld merchant also sells medicine (${esc(itemText('health', 'desc'))}).` : `ตัดสินได้ห้าดาว (พ่อคืนให้นิดหน่อย — และคืนน้อยลงถ้ากรรมท่านสูง) ·
       ฟื้นเองช้า ๆ จนถึงราว 60% ของสูงสุด · นอนพักที่ศาลาน้ำชาเพื่อฟื้นเต็ม ·
-      ${esc(itemText('health', 'desc'))} ซื้อได้จากพ่อค้านรก</div></div>
-    <div class="tline bad"><b>ถ้าหมด</b><div>พญายมลงมาเอง ท่านถูกส่งลงกระทะทองแดง แล้วกลับมาด้วยบารมี 1 — ไม่จบเกม แต่ต้องพักฟื้นก่อนทำงานต่อ</div></div>
-    <div class="row"><button class="gold" data-close>เข้าใจแล้ว</button></div>`);
+      ${esc(itemText('health', 'desc'))} ซื้อได้จากพ่อค้านรก`}</div></div>
+    <div class="tline bad"><b>${tx('ถ้าหมด')}</b><div>${en ? `Lord Yama sends you to the Copper Cauldron. You return with 1 HP and must rest before resuming work.` : `พญายมลงมาเอง ท่านถูกส่งลงกระทะทองแดง แล้วกลับมาด้วยบารมี 1 — ไม่จบเกม แต่ต้องพักฟื้นก่อนทำงานต่อ`}</div></div>
+    <div class="row"><button class="gold" data-close>${tx('เข้าใจแล้ว')}</button></div>`);
 
-  if (k === 'order') return modal(`<h2>⚖️ ระเบียบ — ${Math.round(g.order)} (${esc(g.orderTier().name)})</h2>
+  if (k === 'order') return modal(`<h2>⚖️ ${en ? t('profile.order') : 'ระเบียบ'} — ${Math.round(g.order)} (${esc(tx(g.orderTier().name))})</h2>
     <p style="font-size:var(--text-sm);line-height:var(--leading-body)">
-      โซนนี้เดินเป็นระบบแค่ไหน <b>เป็นตัวคูณรายได้ของท่านทุกคดี</b> และเป็นตัวเลขที่พญายมใช้ตรวจการ</p>
-    <div class="tline"><b>ขึ้นเมื่อ</b><div>ปิดคดีได้คะแนนดี · ปราบเปรต (+2 ถ้าท่านสู้เอง · +3 ถ้า${guardName(g.zone)}ปราบให้) · มีหอทะเบียนกรรมที่ไม่พังและคิวไม่ล้น (+${BAL.orderGainSala}/วาระ)</div></div>
-    <div class="tline"><b>ลงเมื่อ</b><div>คิวเกิน ${g.queueCap()} ดวง (ยิ่งล้นยิ่งตกเร็ว — ขังดวงที่ยังตัดสินไม่ได้ไว้ในตะรางเพื่อลดคิว) · ปล่อยเปรตไว้ · คำตัดสินคะแนนต่ำ ·
-      ตรวจการไม่ผ่าน (−10) · กรรมท่านสูงเกิน 75</div></div>
+      ${en ? `Order measures how smoothly your zone runs. It <b>affects earnings from every case</b> and determines whether you pass Lord Yama’s inspection.` : `โซนนี้เดินเป็นระบบแค่ไหน <b>เป็นตัวคูณรายได้ของท่านทุกคดี</b> และเป็นตัวเลขที่พญายมใช้ตรวจการ`}</p>
+    <div class="tline"><b>${tx('ขึ้นเมื่อ')}</b><div>${en ? `Score well on cases or defeat hungry ghosts (+2 yourself, +3 if ${esc(guardName(g.zone, getLang()))} does it). An intact Karma Registry adds ${BAL.orderGainSala} per turn while the queue is within capacity.` : `ปิดคดีได้คะแนนดี · ปราบเปรต (+2 ถ้าท่านสู้เอง · +3 ถ้า${guardName(g.zone, getLang())}ปราบให้) · มีหอทะเบียนกรรมที่ไม่พังและคิวไม่ล้น (+${BAL.orderGainSala}/วาระ)`}</div></div>
+    <div class="tline"><b>${tx('ลงเมื่อ')}</b><div>${en ? `Order falls faster as the queue grows past ${g.queueCap()} souls. Move unresolved cases to the Holding Cells to make room. Unchecked hungry ghosts, low verdict scores, failed inspections (−10) and karma above 75 also reduce order.` : `คิวเกิน ${g.queueCap()} ดวง (ยิ่งล้นยิ่งตกเร็ว — ขังดวงที่ยังตัดสินไม่ได้ไว้ในตะรางเพื่อลดคิว) · ปล่อยเปรตไว้ · คำตัดสินคะแนนต่ำ ·
+      ตรวจการไม่ผ่าน (−10) · กรรมท่านสูงเกิน 75`}</div></div>
     ${tiers(ORDER_TIERS, g.orderTier(), t => t.min + '+')}
-    <div class="tline bad"><b>ถ้าหมด (0)</b><div>พญายมเตือนให้ตั้งหลักได้สามครั้ง หลังจากนั้นท่านจะลงมาปราบและส่งยมบาทไปรับโทษในกระทะทองแดง</div></div>
-    <div class="row"><button class="gold" data-close>เข้าใจแล้ว</button></div>`);
+    <div class="tline bad"><b>${tx('ถ้าหมด (0)')}</b><div>${en ? `Lord Yama gives you three warnings. After that, he comes to subdue you and sends you to the Copper Cauldron.` : `พญายมเตือนให้ตั้งหลักได้สามครั้ง หลังจากนั้นท่านจะลงมาปราบและส่งยมบาทไปรับโทษในกระทะทองแดง`}</div></div>
+    <div class="row"><button class="gold" data-close>${tx('เข้าใจแล้ว')}</button></div>`);
 
-  if (k === 'karma') return modal(`<h2>☠️ กรรมท่าน — ${g.karma.toFixed(1)} (${esc(g.karmaTier().name)})</h2>
+  if (k === 'karma') return modal(`<h2>☠️ ${en ? t('profile.karma') : 'กรรมท่าน'} — ${g.karma.toFixed(1)} (${esc(tx(g.karmaTier().name))})</h2>
     <p style="font-size:var(--text-sm);line-height:var(--leading-body)">
-      บาปที่ <b>ตกใส่ตัวท่านเอง</b> ไม่ใช่ของวิญญาณ — แกนของเกมทั้งเกมคือ
-      "ทัณฑ์ที่เกินกรรม มันไม่ได้หายไปไหน มันมาอยู่ที่ผู้ตัดสิน"</p>
-    <div class="tline"><b>ขึ้นเมื่อ</b><div>ลงทัณฑ์เกินกรรมที่เขาก่อ (ยิ่งเกินยิ่งหนัก) · ส่งผิดชนิดกรรม (+4) ·
-      ใช้สะกดจิต (+4) · ตวาดข่มขู่ (+0.5)</div></div>
-    <div class="tline good"><b>ลดได้ยังไง</b><div>ตัดสินได้ห้าดาว −${KARMA_RELIEF.star5} ·
-      มอบ<b>ดอกบัวบูชา</b>ให้บุญที่ประตูสวรรค์ (ได้เป็นของรางวัลเมื่อปราบเปรตหรือศัตรู หรือซื้อจากพ่อค้านรก) ·
-      บูชาดอกบัวที่<b>ศาลาน้ำชา</b> ${KARMA_RELIEF.lotusCost} เบี้ย −${KARMA_RELIEF.lotusCut} (แท็บก่อสร้าง)</div></div>
+      ${en ? `This is <b>your own karma</b>. “When punishment exceeds the wrong, the excess falls on the judge.”` : `บาปที่ <b>ตกใส่ตัวท่านเอง</b> ไม่ใช่ของวิญญาณ — แกนของเกมทั้งเกมคือ
+      "ทัณฑ์ที่เกินกรรม มันไม่ได้หายไปไหน มันมาอยู่ที่ผู้ตัดสิน"`}</p>
+    <div class="tline"><b>${tx('ขึ้นเมื่อ')}</b><div>${en ? `The harsher the excess punishment, the more karma you incur. Choosing the wrong type of punishment adds 4, hypnosis adds 4 and intimidation adds 0.5.` : `ลงทัณฑ์เกินกรรมที่เขาก่อ (ยิ่งเกินยิ่งหนัก) · ส่งผิดชนิดกรรม (+4) ·
+      ใช้สะกดจิต (+4) · ตวาดข่มขู่ (+0.5)`}</div></div>
+    <div class="tline good"><b>${tx('ลดได้ยังไง')}</b><div>${en ? `Earn five stars (−${KARMA_RELIEF.star5}) or give a <b>Lotus Offering</b> to ${esc(lotusKeeperName())} at Heaven’s Gate. Buy a lotus from the merchant or win one in battle. You can also offer a lotus at the <b>Tea Pavilion</b> from the Build tab for ${KARMA_RELIEF.lotusCost} coins (−${KARMA_RELIEF.lotusCut} karma).` : `ตัดสินได้ห้าดาว −${KARMA_RELIEF.star5} ·
+      มอบ<b>${tx('ดอกบัวบูชา')}</b>ให้บุญที่ประตูสวรรค์ (ได้เป็นของรางวัลเมื่อปราบเปรตหรือศัตรู หรือซื้อจากพ่อค้านรก) ·
+      บูชาดอกบัวที่<b>ศาลาน้ำชา</b> ${KARMA_RELIEF.lotusCost} เบี้ย −${KARMA_RELIEF.lotusCut} (แท็บก่อสร้าง)`}</div></div>
     ${tiers(KARMA_TIERS, g.karmaTier(), t => '≤' + t.max)}
-    <div class="tline bad"><b>ถ้าเต็ม (100)</b><div>พญายมลงมาปราบด้วยตัวเอง แพ้แล้วถูกส่งลงกระทะทองแดง บารมีเหลือ 1 และกรรมลดลงหลังชดใช้บางส่วน</div></div>
-    <div class="row"><button class="gold" data-close>เข้าใจแล้ว</button></div>`);
+    <div class="tline bad"><b>${tx('ถ้าเต็ม (100)')}</b><div>${en ? `Lord Yama challenges you. If you lose, you serve time in the Copper Cauldron and return with 1 HP and less karma.` : `พญายมลงมาปราบด้วยตัวเอง แพ้แล้วถูกส่งลงกระทะทองแดง บารมีเหลือ 1 และกรรมลดลงหลังชดใช้บางส่วน`}</div></div>
+    <div class="row"><button class="gold" data-close>${tx('เข้าใจแล้ว')}</button></div>`);
 
   if (k === 'food') {
     modal(`<h2>🍙 ${esc(txf('เสบียง — {n} ห่อ',{n:Math.round(g.food)}))}${g.workingCrew?.size
@@ -763,14 +763,14 @@ function explainBar(k) {
     return;
   }
 
-  return modal(`<h2>💰 เบี้ยกรรม — ${Math.round(g.coin)}</h2>
+  return modal(`<h2>💰 ${tx('เบี้ยกรรม')} — ${Math.round(g.coin)}</h2>
     <p style="font-size:var(--text-sm);line-height:var(--leading-body)">
-      เงินของโซน ใช้สร้างสถานี จ้างยมทูต ซื้อเสบียง และบูชาดอกบัว</p>
-    <div class="tline"><b>ได้จาก</b><div>ปิดคดี (คูณด้วยระเบียบของโซน) · สี่ดาว +25 · ห้าดาว +60 ·
-      ${getLang() === 'en' ? `Defeat a demon +${MOB.bounty} coins · Pass inspection +150` : `ปราบเปรต +${MOB.bounty} · ตรวจการผ่าน +150`}</div></div>
-    <div class="tline"><b>เสียไปกับ</b><div>ค่าแรง${guardName(g.zone)}ทุก ${BAL.payEvery} วาระ · ค่าสร้าง · ค่าจ้างแรกเข้า · ค่าเสบียง</div></div>
-    <div class="tline bad"><b>ถ้าติดลบถึง −300</b><div>จบเกม — ยมทูตวางเครื่องมือแล้วเดินออกไปพร้อมกัน</div></div>
-    <div class="row"><button class="gold" data-close>เข้าใจแล้ว</button></div>`);
+      ${en ? `Use karma coins to build stations, hire reapers, buy rations and make lotus offerings.` : `เงินของโซน ใช้สร้างสถานี จ้างยมทูต ซื้อเสบียง และบูชาดอกบัว`}</p>
+    <div class="tline"><b>${tx('ได้จาก')}</b><div>${en ? `Close cases to earn coins. Your zone’s order multiplies the payout. Four stars earn an extra 25 coins and five stars earn an extra 60.` : `ปิดคดี (คูณด้วยระเบียบของโซน) · สี่ดาว +25 · ห้าดาว +60`} ·
+      ${getLang() === 'en' ? `Defeat a hungry ghost +${MOB.bounty} coins · Pass inspection +150` : `ปราบเปรต +${MOB.bounty} · ตรวจการผ่าน +150`}</div></div>
+    <div class="tline"><b>${tx('เสียไปกับ')}</b><div>${en ? `Pay ${esc(guardName(g.zone, getLang()))} every ${BAL.payEvery} turns. Construction, hiring and supplies also cost coins.` : `ค่าแรง${guardName(g.zone, getLang())}ทุก ${BAL.payEvery} วาระ · ค่าสร้าง · ค่าจ้างแรกเข้า · ค่าเสบียง`}</div></div>
+    <div class="tline bad"><b>${tx('ถ้าติดลบถึง −300')}</b><div>${en ? `The reapers put down their tools and walk out together. The game ends.` : `จบเกม — ยมทูตวางเครื่องมือแล้วเดินออกไปพร้อมกัน`}</div></div>
+    <div class="row"><button class="gold" data-close>${tx('เข้าใจแล้ว')}</button></div>`);
 }
 
 // ---------- แผงข้าง ----------
@@ -888,28 +888,28 @@ function drawTab() {
 
   } else {
     b.innerHTML = `
-      <p>ซื้อเสบียงได้ที่พ่อค้า · หลังสร้างโรงอาหาร พ่อครัวและคนเสิร์ฟดูแลอาหารอัตโนมัติ</p>`
+      <p>${tx('ซื้อเสบียงได้ที่พ่อค้า · หลังสร้างโรงอาหาร พ่อครัวและคนเสิร์ฟดูแลอาหารอัตโนมัติ')}</p>`
       + (g.stations.some(x => x.def.k === 'tea') ? `
       <div class="shop"><span class="g">${lotusIcon()}</span>
-        <span class="n"><b>ดอกบัวบูชา</b><div>วางที่ศาลาน้ำชา — ลดกรรมของท่านเอง ${KARMA_RELIEF.lotusCut}
-          (ตอนนี้กรรมท่าน ${g.karma.toFixed(1)})</div></span>
-        <button class="sm" id="buylotus" ${g.karma <= 0 || g.coin < KARMA_RELIEF.lotusCost ? 'disabled' : ''}>บูชา ${KARMA_RELIEF.lotusCost}</button>
+        <span class="n"><b>${tx('ดอกบัวบูชา')}</b><div>${tx('วางที่ศาลาน้ำชา — ลดกรรมของท่านเอง')} ${KARMA_RELIEF.lotusCut}
+          (${tx('ตอนนี้กรรมท่าน')} ${g.karma.toFixed(1)})</div></span>
+        <button class="sm" id="buylotus" ${g.karma <= 0 || g.coin < KARMA_RELIEF.lotusCost ? 'disabled' : ''}>${tx('บูชา')} ${KARMA_RELIEF.lotusCost}</button>
       </div>` : '')
       + `<div style="font-size:var(--text-xs);color:var(--muted-foreground);margin:12px 0 6px">
-           สถานีทัณฑ์ — <b>สร้างแนวไหน สำนวนแนวนั้นถึงจะถูกส่งเข้าคิว</b><br>
-           ตอนนี้โซนนี้รับได้: ${g.activeTags().map(t => `<span class="tag" style="background:${SINS[t].color}22;color:${SINS[t].color}">${SINS[t].name}</span>`).join(' ') || 'ยังไม่มีเลย'}</div>`
+           ${tx('สถานีทัณฑ์')} — <b>${tx('สร้างแนวไหน สำนวนแนวนั้นถึงจะถูกส่งเข้าคิว')}</b><br>
+           ${tx('ตอนนี้โซนนี้รับได้')}: ${g.activeTags().map(t => `<span class="tag" style="background:${SINS[t].color}22;color:${SINS[t].color}">${esc(tx(SINS[t].name))}</span>`).join(' ') || tx('ยังไม่มีเลย')}</div>`
       + [...STATIONS.filter(s => s.cost > 0)].sort((a, b) => BUILD_PLAN.findIndex(p => p.k === a.k) - BUILD_PLAN.findIndex(p => p.k === b.k)).map(s => {
         const built = g.stations.some(x => x.def.k === s.k);
         const builderBusy = !g.constructionBuilder(s);
         const lockedS = !built && g.buildLocked(s.k), recS = !built && g.recommendedBuild() === s.k;
-        const open = s.tags.filter(t => !g.activeTags().includes(t)).map(t => SINS[t].name);
+        const open = s.tags.filter(t => !g.activeTags().includes(t)).map(t => tx(SINS[t].name));
         return `<div class="shop${lockedS ? ' build-locked' : ''}${recS ? ' build-recommended' : ''}" ${lockedS ? 'style="opacity:.62"' : ''}><span class="g">${s.glyph}</span>
-          <span class="n"><b>${s.name}</b>${recS ? ` <span class="tag" style="background:#d4a35533;color:var(--gold)">★ ${esc(t('unlock.recommend'))}</span>` : ''}${lockedS ? ` <span class="tag">🔒 ${esc(buildLockHint(s.k))}</span>` : ''}<div>${esc(s.desc)}</div>
-            ${s.use ? `<div style="color:var(--gold)">${esc(s.use)}</div>` : ''}
-            <div>${s.tags.length ? 'ตรงกรรม: ' + s.tags.map(t => SINS[t].name).join(' · ') : 'ไม่ใช้ลงทัณฑ์'}</div>
-            ${!built && open.length ? `<div style="color:var(--gold)">สร้างแล้วจะเริ่มมีสำนวน "${open.join(' · ')}" ส่งเข้าคิว</div>` : ''}</span>
+          <span class="n"><b>${esc(tx(s.name))}</b>${recS ? ` <span class="tag" style="background:#d4a35533;color:var(--gold)">★ ${esc(t('unlock.recommend'))}</span>` : ''}${lockedS ? ` <span class="tag">🔒 ${esc(buildLockHint(s.k))}</span>` : ''}<div>${esc(stationCopy(s.desc))}</div>
+            ${s.use ? `<div style="color:var(--gold)">${esc(stationCopy(s.use))}</div>` : ''}
+            <div>${s.tags.length ? tx('ตรงกรรม') + ': ' + s.tags.map(t => tx(SINS[t].name)).join(' · ') : tx('ไม่ใช้ลงทัณฑ์')}</div>
+            ${!built && open.length ? `<div style="color:var(--gold)">${esc(txf('สร้างแล้วจะเริ่มมีสำนวน "{sins}" ส่งเข้าคิว',{sins:open.join(' · ')}))}</div>` : ''}</span>
           <button class="sm" data-build="${s.k}" ${built || lockedS || g.coin < s.cost ? 'disabled' : ''}
-            >${built ? 'สร้างแล้ว' : lockedS ? '🔒 ' + esc(buildLockHint(s.k)) : (builderBusy ? 'เข้าคิวสร้าง ' : 'สร้าง ') + s.cost}</button>
+            >${built ? tx('สร้างแล้ว') : lockedS ? '🔒 ' + esc(buildLockHint(s.k)) : tx(builderBusy ? 'เข้าคิวสร้าง' : 'สร้าง') + ' ' + s.cost}</button>
         </div>`;
       }).join('');
     const bl = $('#buylotus'); if (bl) bl.onclick = () => { g.buy('lotus'); refresh(); };
@@ -1214,7 +1214,7 @@ function guardRestWidget(c, showName = false) {
   const rest = c.teaRest, ready = g.stations.some(st => st.def.k === 'tea' && !st.build);
   const progress = rest?.phase === 'rest' ? Math.max(0, Math.min(100, 100*(Date.now()-rest.startedAt)/(rest.until-rest.startedAt))) : 0;
   return `<div class="hunger-line" data-guard-status="${esc(c.id)}">
-    ${showName ? `<b class="rest-name">${esc(c.name || (c.k === 'guard' ? guardName(g.zone, getLang()) : c.k))}</b>` : ''}<span class="bar hp"><i style="width:${Math.max(0,c.morale)}%"></i></span><small>HP ${Math.round(allyHp(g,c))}/${allyHpMax(g)}</small>
+    ${showName ? `<b class="rest-name">${esc(c.k === 'guard' ? guardName(g.zone, getLang()) : staffName(c.name || c.k))}</b>` : ''}<span class="bar hp"><i style="width:${Math.max(0,c.morale)}%"></i></span><small>HP ${Math.round(allyHp(g,c))}/${allyHpMax(g)}</small>
     ${rest ? `<small>${esc(t(rest.phase !== 'rest' ? 'g1.travel' : 'g1.resting'))}</small><span class="bar"><i style="width:${progress}%"></i></span><small>${rest.phase === 'rest' ? esc(t('g1.seconds', {n:Math.max(0,Math.ceil((rest.until-Date.now())/1000))})) : ''}</small>`
       : (() => {
         // L3: ปุ่มพักมีทุกคนที่ไม่ใช่ผู้อ่าน — จางพร้อมบอกเหตุผลเมื่อ HP เต็ม / ยังไม่มีศาลาน้ำชา / ล้มอยู่ / อยู่ในศึก
@@ -1938,7 +1938,7 @@ function updateTownHud(now) {
   const hideAction = !action || action.kind==='interaction' && action.target.kind==='harbour';
   if (townActionButton.hidden !== hideAction) townActionButton.hidden = hideAction;
   if (!hideAction) {
-    const label=action.kind==='build' ? (g.buildLocked(action.target.k) ? `🔒 ${action.target.name}` : `${g.recommendedBuild()===action.target.k ? '★ ' : ''}${t('town.build')} · ${action.target.name}`)
+    const label=action.kind==='build' ? (g.buildLocked(action.target.k) ? `🔒 ${tx(action.target.name)}` : `${g.recommendedBuild()===action.target.k ? '★ ' : ''}${t('town.build')} · ${tx(action.target.name)}`)
       : action.kind==='frontier' ? t('town.frontier')
       : [action.target.label,STATIONS.find(s=>s.k===action.target.key)?.name].filter(Boolean).map(tx).join(' · ');
     if (label !== townActionLabel) {
@@ -8438,10 +8438,10 @@ function drawHeroProfile() {
   const face = artUrl('hero-yama-profile') || artUrl('hero-yama');
   $('#hero-profile-face').src = face;
   $('#hero-profile-standee').src = artUrl('hero-yama');
-  $('#hero-profile-intro').innerHTML = `<h2>${esc(HERO_NAME)}</h2><p class="hero-title">${esc(HERO_TITLE)}</p>
+  $('#hero-profile-intro').innerHTML = `<h2>${esc(txName(HERO_NAME))}</h2><p class="hero-title">${esc(tx(HERO_TITLE))}</p>
     <div class="profile-stars" aria-label="${esc(t('profile.rank'))}">${'★'.repeat(g.level)}${'☆'.repeat(Math.max(0, LEVELS.length - g.level))}</div>
-    <strong>${esc(t('profile.rank'))} ${g.level}/${LEVELS.length} - ${esc(LEVELS[g.level - 1].name)}</strong>
-    <p>${esc(t('profile.story'))}${esc(g.zoneDef().name)}</p><p>${esc(t('profile.duty'))}</p>`;
+    <strong>${esc(t('profile.rank'))} ${g.level}/${LEVELS.length} - ${esc(tx(LEVELS[g.level - 1].name))}</strong>
+    <p>${esc(t('profile.story'))}${esc(tx(g.zoneDef().name))}</p><p>${esc(t('profile.duty'))}</p>`;
   // help = ชื่อแถบที่ explainBar() รู้จัก → ปุ่ม "?" ท้ายแถว (P4: บารมีเปิดกล่องอธิบายที่ P8 แก้ข้อความแล้ว)
   const row = (img, value, label, extra = '', help = '') => `<div class="hero-profile-row">${img.startsWith('<') ? img : `<img src="${img}" alt="">`}<span class="profile-row-text"><b>${esc(value)}</b><small>${esc(label)}</small>${extra}</span>${help ? `<button type="button" class="profile-help" data-profile-help="${help}" aria-label="${esc(t('profile.help.' + help))}" title="${esc(t('profile.help.' + help))}">?</button>` : ''}</div>`;
   const hpBar = `<span class="hero-profile-hp"><i style="width:${Math.max(0, Math.min(100, 100 * g.hp / g.hpMax))}%"></i></span>`;
@@ -8475,7 +8475,7 @@ function drawHeroProfile() {
     }).join('');
   const carried = Object.entries(g.inventory || {}).filter(([k, n]) => n > 0 && ITEMS[k]);
   const bag = carried.length ? carried.map(([k, n]) => row(itemImg(k), `×${n}`, itemName(k))).join('') : `<small>${esc(t('profile.emptyBag'))}</small>`;
-  const crew = g.crew.map(c => `<div class="hero-profile-row crew"><span class="pw-av"><img src="${artUrl(`crew-${c.k}-profile`) || artUrl(`crew-${c.k}`)}" alt="">${powerBadgeHtml(c.k, { zone: g.zone, actor: c })}</span><span class="profile-row-text"><b>${esc(crewName(c, g.zone))}</b><small>${esc(crewAbility(c))}</small>${c.k === 'plerng' ? `<small>${esc(t('g5.level'))} ${g.fireControlState(c).level}/4</small>` : ''}<small>${esc(t('profile.wage'))} ${c.pay} · ${esc(t('profile.order'))} ${c.reader ? g.allyStats(c).order : c.rabiab} · ${esc(t('profile.training'))} ${g.allyStats(c).level}</small></span></div>`).join('');
+  const crew = g.crew.map(c => `<div class="hero-profile-row crew"><span class="pw-av"><img src="${artUrl(`crew-${c.k}-profile`) || artUrl(`crew-${c.k}`)}" alt="">${powerBadgeHtml(c.k, { zone: g.zone, actor: c })}</span><span class="profile-row-text"><b>${esc(txName(crewName(c, g.zone)))}</b><small>${esc(crewAbility(c))}</small>${c.k === 'plerng' ? `<small>${esc(t('g5.level'))} ${g.fireControlState(c).level}/4</small>` : ''}<small>${esc(t('profile.wage'))} ${c.pay} · ${esc(t('profile.order'))} ${c.reader ? g.allyStats(c).order : c.rabiab} · ${esc(t('profile.training'))} ${g.allyStats(c).level}</small></span></div>`).join('');
   const guard = `<div class="hero-profile-row crew"><span class="pw-av"><img src="${artUrl('crew-guard-profile') || artUrl('crew-guard')}" alt="">${powerBadgeHtml('guard', { zone: g.zone, actor: g.guard })}</span><span class="profile-row-text"><b>${esc(guardName(g.zone, getLang()))}</b><small>${esc(t('profile.guardTeam'))}</small><small>${esc(t('profile.attack'))} ${g.allyStats(g.guard || 'guard').dmg} · ${esc(t('profile.wage'))} ${GUARD.pay}</small></span></div>`;
   $('#hero-profile-columns').innerHTML = [
     [t('profile.status'), status], [t('profile.powers'), powers],
@@ -8657,9 +8657,9 @@ function onSceneClick(sx, sy) {
     return;
   }
   if (st.build) {
-    return modal(`<h2>${def.glyph} ${esc(def.name)}</h2>
-      <p style="font-size:var(--text-sm);line-height:var(--leading-body)">กำลังก่อสร้างอยู่ — รออีกสักครู่</p>
-      <div class="row"><button data-close>ปิด</button></div>`);
+    return modal(`<h2>${def.glyph} ${esc(tx(def.name))}</h2>
+      <p style="font-size:var(--text-sm);line-height:var(--leading-body)">${tx('กำลังก่อสร้างอยู่ — รออีกสักครู่')}</p>
+      <div class="row"><button data-close>${t('room.close')}</button></div>`);
   }
   // อาคารที่สร้างแล้วต้องเดินไปถึงก่อน จึงเปิดฉากด้านในได้
   // คลิกจากไกล = สั่งเดินไปทางเข้า; เมื่อถึงแล้วคลิกอีกครั้งเพื่อเข้า
@@ -8890,7 +8890,7 @@ function openStation(k, emergency = false, atPractice = false) {
     // 29M: ปุ่มซ่อมย้ายไปอยู่บนแผนที่ทุกสถานที่แล้ว (รวมตะราง/ประตูสวรรค์) — ในห้องเหลือแค่ปุ่มเยี่ยมนิรา
     if (AL) {
       if (g.niraRest && (k === 'tea' || (k === 'sala' && !g.stations.some(s => s.def.k === 'tea' && !s.build)))) {
-        put(AL, `<button class="btn-gold" id="visit-nira-tea" ${g.niraRest.visited ? 'disabled' : ''}>🍵 ${g.niraRest.visited ? 'เยี่ยมนิราแล้ว' : 'เยี่ยมนิราที่กำลังพักฟื้น'}</button><small>พักอีก ${g.niraRest.remaining} วาระ</small>`);
+        put(AL, `<button class="btn-gold" id="visit-nira-tea" ${g.niraRest.visited ? 'disabled' : ''}>🍵 ${tx(g.niraRest.visited ? 'เยี่ยมนิราแล้ว' : 'เยี่ยมนิราที่กำลังพักฟื้น')}</button><small>${esc(txf('พักอีก {turns} วาระ',{turns:g.niraRest.remaining}))}</small>`);
         AL.querySelector('#visit-nira-tea').onclick = () => { g.visitNira(); panels(); };
       } else put(AL, '');
     }
@@ -8981,7 +8981,7 @@ function openStation(k, emergency = false, atPractice = false) {
       ] : k === 'tea' ? [
         [R?.sitting() ? 'room.tea.rise' : 'room.tea.action', 'room.tea.hint', () => { R.setSit(!R.sitting()); panels(); },
           !R?.sitting() && (!inside || g.mp >= g.mpMax),
-          !R?.sitting() ? (g.mp >= g.mpMax ? `${t('battle.mp')}เต็มแล้ว / MP full` : !inside ? t('room.nearTea') : '') : ''],
+          !R?.sitting() ? (g.mp >= g.mpMax ? getLang()==='en' ? 'MP full' : `${t('battle.mp')}เต็มแล้ว` : !inside ? t('room.nearTea') : '') : ''],
       ] : k === 'krajok' ? [
         ['room.krajok.adjust', null, () => mirrorCharge?.adjust(), !mirrorCharge?.placed() || !nearMirror(R?.pos() || [0,0]),
           mirrorCharge?.placed() && !nearMirror(R?.pos() || [0,0]) ? t('h4.mirrorNear') : ''],
@@ -8992,10 +8992,10 @@ function openStation(k, emergency = false, atPractice = false) {
         const asleep = R?.sleeping();
         const rising = R?.rising();
         specs[0][3] ||= !!asleep || !!rising;
-        specs.push([asleep ? 'กำลังนอนพัก…' : 'นอนพัก',
+        specs.push([tx(asleep ? 'กำลังนอนพัก…' : 'นอนพัก'),
           null, () => { R.setSleep(); panels(); },
           !!asleep || !!rising || !!R?.sitting() || !R?.nearBed() || g.hp >= g.hpMax,
-          asleep ? 'HP ค่อย ๆ ฟื้นระหว่างนอน' : g.hp >= g.hpMax ? 'บารมีเต็มแล้ว' : R?.nearBed() ? 'HP ค่อย ๆ ฟื้นระหว่างนอน 5 วินาที' : 'เดินไปที่นอนก่อน']);
+          tx(asleep ? 'HP ค่อย ๆ ฟื้นระหว่างนอน' : g.hp >= g.hpMax ? 'บารมีเต็มแล้ว' : R?.nearBed() ? 'HP ค่อย ๆ ฟื้นระหว่างนอน 5 วินาที' : 'เดินไปที่นอนก่อน')]);
       }
       put(A, specs.map(([label, hint, , disabled, why], i) => {
         const [u, v] = k === 'krajok' ? (i === 0 ? [MIRROR_ROOM_LAYOUT.pivot[0], MIRROR_ROOM_LAYOUT.pivot[1]-.15] : i === 1 ? [MIRROR_ROOM_LAYOUT.target[0], MIRROR_ROOM_LAYOUT.target[1]-.11] : [room.crew[0], room.crew[1]-.30]) : room.actions?.[i] || [0.5, 0.5];
@@ -9017,17 +9017,17 @@ function openStation(k, emergency = false, atPractice = false) {
     const restPanel = dlg.querySelector('[data-tea-rest-panel]');
     if (restPanel) {
       const resters=teaStaff(g).filter(c => c.teaRest?.zone === g.zone), expanded=!!restPanel.querySelector('details')?.open;
-      restPanel.innerHTML = resters.length ? `<details class="tea-rest-list" ${expanded?'open':''}><summary>พักศาลาน้ำชา ${resters.length} คน · คนละ ${STAFF_TEA_REST_MS/60000} นาที</summary><div>${resters.map(c => guardRestWidget(c, true)).join('')}</div></details>` : '';
+      restPanel.innerHTML = resters.length ? `<details class="tea-rest-list" ${expanded?'open':''}><summary>${esc(txf('พักศาลาน้ำชา {count} คน · คนละ {minutes} นาที',{count:resters.length,minutes:STAFF_TEA_REST_MS/60000}))}</summary><div>${resters.map(c => guardRestWidget(c, true)).join('')}</div></details>` : '';
     }
     const N = dlg.querySelector('#st-npc');
     if (N && R) {
       const tags = [];
       if (k === 'dab' && room.crew) {
         const [ax,ay] = R.anchor(...room.crew,R.crewHeight+.025);
-        tags.push({id:'sword-training',ax,ay,pos:'above',label:'ฝึกวิชาดาบ',disabled:mgOpen});
+        tags.push({id:'sword-training',ax,ay,pos:'above',label:tx('ฝึกวิชาดาบ'),disabled:mgOpen});
       } else if (k === 'ngiw' && room.crew) {
         const [ax,ay] = R.anchor(...room.crew,R.crewHeight+.025);
-        tags.push({id:'sword-training',ax,ay,pos:'above',label:'ฝึกฟันดาบ',hint:'เพิ่มพลังดาบ',keep:true,disabled:mgOpen});
+        tags.push({id:'sword-training',ax,ay,pos:'above',label:tx('ฝึกฟันดาบ'),hint:tx('เพิ่มพลังดาบ'),keep:true,disabled:mgOpen});
       }
       if (room.practice) {
         const [ax,ay] = R.anchor(...room.practice.prop,.035);
@@ -9037,7 +9037,7 @@ function openStation(k, emergency = false, atPractice = false) {
       if (k === 'krata' && g.crew.some(c => c.k === 'plerng')) {
         const [ax,ay] = R.anchor(...room.crew,R.crewHeight+.025);
         const plerngHere = residentPresent(g, 'krata') || st.crewK === 'plerng' && keeperPresent(g, st);
-        tags.push({id:'fire-training',ax,ay,pos:'above',label:t('g5.train'),hint:plerngHere?t('g5.trainHint'):`${crewName(g.crewOf('plerng'),g.zone)}ไม่อยู่ที่นี่ตอนนี้`,keep:true,disabled:mgOpen||!plerngHere});
+        tags.push({id:'fire-training',ax,ay,pos:'above',label:t('g5.train'),hint:plerngHere?t('g5.trainHint'):txf('{name}ไม่อยู่ที่นี่ตอนนี้',{name:txName(crewName(CREW.find(c=>c.k==='plerng'),g.zone))}),keep:true,disabled:mgOpen||!plerngHere});
       }
       if (k === 'tarang' && room.crew) {
         const [ax, ay] = R.anchor(room.crew[0], room.crew[1], R.crewHeight + 0.012);
@@ -9050,8 +9050,8 @@ function openStation(k, emergency = false, atPractice = false) {
         const [ax, ay] = R.anchor(...boonAt, R.crewHeight + 0.025);
         const boonHere = residentPresent(g, 'sawan') || st.crewK === 'boon' && keeperPresent(g, st);
         const lotusTag = { id:'lotus', ax, ay, pos:'above', label:t('room.lotus'), hint:t('room.lotusWhy'), keep:true, karma:Math.round(g.karma*10)/10, disabled:!!why || !boonHere };
-        if (!boonHere) lotusTag.hint = `${crewName(g.crewOf('boon'),g.zone)}ไม่อยู่ที่นี่ตอนนี้`;
-        tags.push(lotusTag);
+        if (!boonHere) lotusTag.hint = txf('{name}ไม่อยู่ที่นี่ตอนนี้',{name:lotusKeeperName()});
+        tags.push({...lotusTag, label:stationCopy(lotusTag.label)});
       }
       // P4: ปุ่ม "ใบวินิจฉัย" ลอยเหนือหัววิญญาณที่ยืนรออยู่บนจอ (สูงสุด 3 ดวง — เกินนั้นใช้แผงรายชื่อ)
       if (diag) for (const sub of diagnosisSubjects(g, k)) {
@@ -9149,6 +9149,13 @@ function openStation(k, emergency = false, atPractice = false) {
     };
   }
 
+  function trainingLabel(why) {
+    if (!why || getLang() !== 'en') return why;
+    const wait = /^รอ (\d+) วาระ/.exec(why);
+    if (wait) return `Turns remaining: ${wait[1]}`;
+    const limit = /^ครบ (\d+) ครั้งในช่วง (\d+)/.exec(why);
+    return limit ? `Limit reached: ${limit[1]} attempts per ${limit[2]} turns` : tx(why);
+  }
   function openTraining(sk, fromDam = false) {
     const ov = dlg.querySelector('#mg-ov'), game = TRAINING_GAMES[sk];
     if (!ov || !game || mgOpen || (!R?.inTrainingReach() && !(fromDam && ['dab','ngiw'].includes(sk)))) return;
@@ -9167,35 +9174,35 @@ function openStation(k, emergency = false, atPractice = false) {
       if (mine()) { ov.hidden = true; ov.replaceChildren(); panels(); refresh(); }
     };
     trainingQuit = teardown;
-    ov.innerHTML = `<div class="mg-head"><b>${esc(tx(game.name))}</b><button class="mg-x" type="button">✕ ปิด / Close</button></div>
-      <div class="mg-intro"><p>${esc(game.tip)}</p>
-        <p>2 ครั้ง / 100 วาระ · พัก 30 วาระ · ปิดหลังเริ่มเสียครั้ง / 2 attempts per 100 ticks; 30 tick cooldown; quitting consumes attempt</p>
-        <label>ผู้ฝึก / Trainee <select class="training-target"></select></label>
+    ov.innerHTML = `<div class="mg-head"><b>${esc(tx(game.name))}</b><button class="mg-x" type="button">✕ ${t('room.close')}</button></div>
+      <div class="mg-intro"><p>${esc(tx(game.tip))}</p>
+        <p>${tx('2 ครั้ง / 100 วาระ · พัก 30 วาระ · ปิดหลังเริ่มเสียครั้ง / 2 attempts per 100 ticks; 30 tick cooldown; quitting consumes attempt')}</p>
+        <label>${tx('ผู้ฝึก / Trainee')} <select class="training-target"></select></label>
         <p class="training-why" role="status"></p>
-        <button class="gold mg-start" type="button">▶ เริ่ม / Start</button></div>
+        <button class="gold mg-start" type="button">▶ ${tx('เริ่ม / Start')}</button></div>
       <button class="training-pause" type="button" hidden>${tx('พัก / Pause')}</button><div class="mg-stage" hidden></div>`;
     const select = ov.querySelector('select');
     for (const actor of g.trainingTargets(sk)) {
       const option = document.createElement('option'); option.value = actor.id;
-      option.textContent = actor.kind === 'guard' ? guardName(g.zone, getLang()) : actor.name || actor.kind; select.append(option);
+      option.textContent = actor.kind === 'guard' ? guardName(g.zone, getLang()) : txName(actor.name || actor.kind); select.append(option);
     }
     const reason = ov.querySelector('.training-why'), start = ov.querySelector('.mg-start');
     const check = () => {
       const why = g.trainingWhy(sk, select.value);
       const pr = trainingProgress(g, select.value);
       const progress = `Lv ${pr.level}/${pr.cap} · EXP ${pr.exp}`;
-      reason.textContent = `${progress} · ${why || (['dab','ngiw'].includes(sk) ? (zoneClaimed(g,'attack')||pr.level>=pr.cap?itemRewardText:'พลังโจมตีปกติ +1 Lv / Normal attack +1 Lv') : 'เพิ่มพลังผู้ฝึกคนที่เลือก / Selected trainee only')}`;
+      reason.textContent = `${progress} · ${trainingLabel(why) || tx(['dab','ngiw'].includes(sk) ? (zoneClaimed(g,'attack')||pr.level>=pr.cap?itemRewardText:'พลังโจมตีปกติ +1 Lv / Normal attack +1 Lv') : 'เพิ่มพลังผู้ฝึกคนที่เลือก / Selected trainee only')}`;
       start.disabled = !!why;
     };
     select.onchange = check; check();
     if (['dab','ngiw'].includes(sk)) {
       const intro=ov.querySelector('.mg-intro');intro.classList.add('sword-intro');
       const targets=g.trainingTargets(sk);
-      intro.innerHTML=`<div class="training-guide"><article><h3>1 · เลือกดาบ</h3><p>${esc(t('weapon.training'))}</p><div class="training-weapons"></div></article><article><h3>2 · เลือกผู้ฝึก</h3><p>ชนะครั้งแรกในโซนเพิ่มพลังโจมตีปกติ 1 ขั้น · ชนะซ้ำได้ห่อเสบียง</p><div class="training-actors"></div></article><article><h3>3 · วิธีเล่น</h3><p>${sk==='ngiw'?'กดเมาส์ค้างแล้วลากผ่านท่อนไม้ที่ลอยขึ้นมา':'คลิกปุ่มสีหรือช่องบนลาน เมื่อโน้ตเข้าแถบทอง'}</p><div class="training-rule"><b>⚔ โดน 10 ครั้ง</b><span>ก่อนพลาด 10 ครั้ง</span></div><p>ฝึกได้ 2 ครั้งใน 100 วาระ · พัก 30 วาระหลังฝึก<br>เริ่มแล้วปิดเกมจะใช้สิทธิ์ 1 ครั้ง</p></article></div>`;
+      intro.innerHTML=`<div class="training-guide"><article><h3>1 · ${tx('เลือกดาบ')}</h3><p>${esc(t('weapon.training'))}</p><div class="training-weapons"></div></article><article><h3>2 · ${tx('เลือกผู้ฝึก')}</h3><p>${tx('ชนะครั้งแรกในโซนเพิ่มพลังโจมตีปกติ 1 ขั้น · ชนะซ้ำได้ห่อเสบียง')}</p><div class="training-actors"></div></article><article><h3>3 · ${tx('วิธีเล่น')}</h3><p>${sk==='ngiw'?tx('กดเมาส์ค้างแล้วลากผ่านท่อนไม้ที่ลอยขึ้นมา'):tx('คลิกปุ่มสีหรือช่องบนลาน เมื่อโน้ตเข้าแถบทอง')}</p><div class="training-rule"><b>⚔ ${tx('โดน 10 ครั้ง')}</b><span>${tx('ก่อนพลาด 10 ครั้ง')}</span></div><p>${tx('ฝึกได้ 2 ครั้งใน 100 วาระ · พัก 30 วาระหลังฝึก')}<br>${tx('เริ่มแล้วปิดเกมจะใช้สิทธิ์ 1 ครั้ง')}</p></article></div>`;
       const weaponGrid=intro.querySelector('.training-weapons');
       for(const id of [null,...Object.keys(g.weapons?.owned || {}).filter(id=>g.weapons.owned[id])]){
         const b=document.createElement('button');b.type='button';b.className='training-choice';b.dataset.weapon=id || '';
-        b.innerHTML=`<img src="${id?weaponIconSrc(id):baseSwordIconSrc}" alt=""><b>${id?esc(t(`weapon.${id}.name`)):'ดาบเริ่มต้น'}</b>`;
+        b.innerHTML=`<img src="${id?weaponIconSrc(id):baseSwordIconSrc}" alt=""><b>${id?esc(t(`weapon.${id}.name`)):tx('ดาบเริ่มต้น')}</b>`;
         const mark=()=>{for(const x of weaponGrid.querySelectorAll('button')){const on=x.dataset.weapon===(g.weapons?.equipped || '');x.classList.toggle('selected',on);x.setAttribute('aria-pressed',String(on));}};
         b.onclick=()=>{g.equipWeapon(id);mark();};weaponGrid.append(b);mark();
       }
@@ -9203,7 +9210,7 @@ function openStation(k, emergency = false, atPractice = false) {
       for(const actor of targets){
         const b=document.createElement('button');b.type='button';b.className='training-choice';b.dataset.actor=actor.id;
         const source=actor.id===HERO_TRAINING_ID?artUrl('hero-yama-profile'):artUrl(`crew-${actor.kind==='guard'?'guard':actor.k || actor.kind}-profile`);
-        b.innerHTML=`<img src="${source || artUrl('hero-yama')}" alt=""><b>${esc(actor.name || 'ยมบาทน้อย')}</b><small>เลือกใช้ฝึก</small>`;
+        b.innerHTML=`<img src="${source || artUrl('hero-yama')}" alt=""><b>${esc(txName(actor.name || 'ยมบาทน้อย'))}</b><small>${tx('เลือกใช้ฝึก')}</small>`;
         b.onclick=()=>{select.value=actor.id;check();for(const x of actorGrid.querySelectorAll('button')){const on=x===b;x.classList.toggle('selected',on);x.setAttribute('aria-pressed',String(on));}};
         actorGrid.append(b);if(actor.id===select.value){b.classList.add('selected');b.setAttribute('aria-pressed','true');}
       }
@@ -9214,12 +9221,12 @@ function openStation(k, emergency = false, atPractice = false) {
     pauseButton.onclick = () => {
       if (g.paused && !pauseOwned) return;
       pauseOwned = !pauseOwned; g.paused = pauseOwned;
-      pauseButton.textContent = pauseOwned ? 'เล่นต่อ / Resume' : tx('พัก / Pause');
+      pauseButton.textContent = pauseOwned ? tx('เล่นต่อ / Resume') : tx('พัก / Pause');
     };
     start.onclick = () => {
       if (session || closed) return;
       session = g.startTraining(sk, select.value);
-      if (!session) { check(); reason.textContent = g.trainingWhy(sk, select.value) || 'เซฟไม่ได้ / Could not save'; return; }
+      if (!session) { check(); reason.textContent = trainingLabel(g.trainingWhy(sk, select.value)) || tx('เซฟไม่ได้ / Could not save'); return; }
       ov.querySelector('.mg-intro').hidden = true;
       const stage = ov.querySelector('.mg-stage'); stage.hidden = false; pauseButton.hidden = false;
       try {
@@ -9233,7 +9240,7 @@ function openStation(k, emergency = false, atPractice = false) {
             if (!receipt) { teardown(); return; }
             session = null;
             const next = receipt.next == null ? 'MAX' : receipt.next;
-            stage.textContent = receipt.item || `${receipt.unlockedSkill ? 'ปลดล็อก ' + COMBAT_SKILLS[receipt.unlockedSkill].name + ' · ' : ''}${receipt.score} / 100 · EXP +${receipt.exp} (${receipt.total}/${next}) · Lv ${receipt.before} → ${receipt.level} · พลัง / Power ×${receipt.multiplierBefore.toFixed(2)} → ×${receipt.multiplierAfter.toFixed(2)}`;
+            stage.textContent = tx(receipt.item) || `${receipt.unlockedSkill ? tx('ปลดล็อก') + ' ' + tx(COMBAT_SKILLS[receipt.unlockedSkill].name) + ' · ' : ''}${receipt.score} / 100 · EXP +${receipt.exp} (${receipt.total}/${next}) · Lv ${receipt.before} → ${receipt.level} · ${tx('พลัง / Power')} ×${receipt.multiplierBefore.toFixed(2)} → ×${receipt.multiplierAfter.toFixed(2)}`;
             refresh();
           } });
       } catch (error) { teardown(); throw error; }
@@ -9279,7 +9286,7 @@ function openStation(k, emergency = false, atPractice = false) {
     const stage=ov.querySelector('.mg-stage');
     const rank=k==='krajok'?LAMP.lampSlotCount(g):drillRank(g,k)+(k==='lokan'?1:0);
     // FB11 KJ1 (owner e46): the how-to, the reward and the button stand in one frame, not as loose lines over the room picture.
-    stage.innerHTML='<div class="drill-start"><p>'+esc(def.tip)+'</p><p>'+esc(zoneClaimed(g,k)?itemRewardText:prizes[k])+' · Lv '+rank+'</p></div>';
+    stage.innerHTML='<div class="drill-start"><p>'+esc(tx(def.tip))+'</p><p>'+esc(tx(zoneClaimed(g,k)?itemRewardText:prizes[k]))+' · Lv '+rank+'</p></div>';
     let stop=null,closed=false,settled=false,paused=false;
     const light=k==='lokan'||k==='lan'?mountDrillLight(ov,zone,k,stBg(k)):null;   // FB12-MG1: the lit floor the people stand on
     const pause=document.createElement('button');
@@ -9304,7 +9311,7 @@ function openStation(k, emergency = false, atPractice = false) {
       else if(!rising)unlock();
     };
     minigameQuit=close;ov.querySelector('.mg-x').onclick=close;
-    const start=document.createElement('button');start.type='button';start.className='gold';start.textContent='เริ่ม / Start';stage.querySelector('.drill-start').append(start);
+    const start=document.createElement('button');start.type='button';start.className='gold';start.textContent=tx('เริ่ม / Start');stage.querySelector('.drill-start').append(start);
     start.onclick=()=>{
       start.disabled=true;
       pause.hidden=false;
@@ -9388,10 +9395,10 @@ function openStation(k, emergency = false, atPractice = false) {
     ov.hidden = false;
     ov.classList.toggle('mg-documents',sk === 'sala');
     ov.innerHTML = `
-      <div class="mg-head"><b>${sk === 'sala' ? '' : game.icon || '🎮'} ${esc(tx(game.name))}</b>${sk === 'sala' ? `<button class="doc-pause" type="button" aria-pressed="false">${esc(t('doc.pause'))}</button>` : ''}<button class="mg-x" type="button">✕ ปิด</button></div>
+      <div class="mg-head"><b>${sk === 'sala' ? '' : game.icon || '🎮'} ${esc(tx(game.name))}</b>${sk === 'sala' ? `<button class="doc-pause" type="button" aria-pressed="false">${esc(t('doc.pause'))}</button>` : ''}<button class="mg-x" type="button">✕ ${t('room.close')}</button></div>
       <div class="mg-intro">
-        <p class="mg-tip">${esc(game.tip)}</p>
-        <button class="gold mg-start" type="button">▶ เริ่มเลย</button>
+        <p class="mg-tip">${esc(tx(game.tip))}</p>
+        <button class="gold mg-start" type="button">▶ ${tx('เริ่มเลย')}</button>
       </div>
       <div class="mg-stage" hidden></div>`;
     ov.querySelector('.mg-x').onclick = quit;
@@ -9435,7 +9442,7 @@ function openStation(k, emergency = false, atPractice = false) {
       <div class="st-drawer" id="st-right" hidden></div>
       <div class="st-alert" id="st-alert"></div>
       <div class="st-controls">
-        ${drills[k] ? '<button type="button" class="btn-gold" id="st-drill">'+esc(k==='sawan' ? (getLang()==='en'?'Meditate':'นั่งสมาธิ') : k==='lokan' ? drills[k].name.replace(' / ', '\n') : drills[k].name)+'</button>' : ''}
+        ${drills[k] ? '<button type="button" class="btn-gold" id="st-drill">'+esc(k==='sawan' ? (getLang()==='en'?'Meditate':'นั่งสมาธิ') : k==='lokan' && getLang()!=='en' ? drills[k].name.replace(' / ', '\n') : tx(drills[k].name))+'</button>' : ''}
         <button id="st-pause" class="st-icon-btn" aria-label="${esc(t('hud.pause'))}"><img src="img/ui/icon-pause.webp?v=dr1b1-icons" alt=""></button>
       </div>
       <div class="st-bottom-left">
@@ -9638,16 +9645,16 @@ function openBuild(def) {
                   : !g.zoneCaptivesFree() ? t('build.captivesBlocked') : '';
   const locked = g.buildLocked(def.k), recommended = g.recommendedBuild() === def.k;
   const afford = g.coin >= def.cost && !zoneBlock && !locked;
-  const builderHint = worker ? `${worker.name}จะเดินมาสร้างให้` : 'เข้าคิวสร้างเมื่อมีช่างว่าง';
-  modal(`<h2>${def.glyph} ${esc(def.name)}</h2>
-    <p style="font-size:var(--text-sm);line-height:var(--leading-body)">${esc(def.desc)}</p>
-    <div class="hint">${def.tags.length ? 'ตรงกรรม: ' + def.tags.map(t => SINS[t].name).join(' · ') : 'ไม่ใช้ลงทัณฑ์'}
-      · แรง ${def.pow} · ${esc(builderHint)}</div>
+  const builderHint = worker ? txf('{name}จะเดินมาสร้างให้',{name:staffName(worker.name)}) : tx('เข้าคิวสร้างเมื่อมีช่างว่าง');
+  modal(`<h2>${def.glyph} ${esc(tx(def.name))}</h2>
+    <p style="font-size:var(--text-sm);line-height:var(--leading-body)">${esc(stationCopy(def.desc))}</p>
+    <div class="hint">${def.tags.length ? tx('ตรงกรรม') + ': ' + def.tags.map(t => tx(SINS[t].name)).join(' · ') : tx('ไม่ใช้ลงทัณฑ์')}
+      · ${tx('แรง')} ${def.pow} · ${esc(builderHint)}</div>
     ${zoneBlock ? `<div class="hint" style="color:var(--gold)">${esc(zoneBlock)}</div>` : ''}
     ${locked ? `<div class="hint build-lock" style="color:var(--gold)">🔒 ${esc(buildLockHint(def.k))} — ${esc(t('unlock.why.' + def.k))}</div>`
       : recommended ? `<div class="hint build-recommend" style="color:var(--gold)">★ ${esc(t('unlock.recommend'))} — ${esc(t('unlock.why.' + def.k))}</div>` : ''}
-    <div class="row"><button data-close>ยังไม่สร้าง</button>
-      <button class="gold" id="bd" ${afford ? '' : 'disabled'}>${locked ? esc(buildLockHint(def.k)) : `สร้าง ${def.cost} เบี้ยกรรม`}</button></div>`,
+    <div class="row"><button data-close>${tx('ยังไม่สร้าง')}</button>
+      <button class="gold" id="bd" ${afford ? '' : 'disabled'}>${locked ? esc(buildLockHint(def.k)) : esc(txf('สร้าง {cost} เบี้ยกรรม',{cost:def.cost}))}</button></div>`,
     d => { const b = d.querySelector('#bd'); if (b) b.onclick = () => { g.build(def.k); dlg.close(); refresh(); }; });
 }
 
@@ -10823,6 +10830,16 @@ window.__sceneToClient = (x, y) => {   // Playwright: จุดบนฉาก �
     : [r.left + x / SCENE.w * r.width, r.top + y / SCENE.h * r.height];
 };
 window.__camera = camera;     // M1: debug / Playwright handle (like window.G)
+
+// Shared station copy names the local reaper who receives lotus offerings.
+function lotusKeeperName() {
+  return txName(crewName(CREW.find(c => c.k === 'boon'), g.zone));
+}
+function stationCopy(text) {
+  const copy = tx(text);
+  if (getLang() !== 'en' || !copy.includes('Boon')) return copy;
+  return copy.replace(/\bBoon\b/g, lotusKeeperName());
+}
 
 // Review pages use the same production dialogs with isolated in-memory saves.
 export {openHelp,openQuests,openOwnerQuests,talkTo,openBattle,openDungeon,openHarbour,openBorder,openTrial,openNiraOffice,startPlay,openMerchant,openStation};

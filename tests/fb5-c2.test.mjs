@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
+import {tx,txf} from '../src/story-en.js';
 import {createGame} from '../src/game.js';
 import {BUILD_TIME, STATIONS, POWERS, BATTLE} from '../src/data.js';
 import {stepWorkers, advanceWorkers} from '../src/workers.js';
@@ -102,7 +103,7 @@ test('MP2 both allowed and blocked frames use the measured base and leave hit un
   const c={save(){},restore(){},setLineDash(){},stroke(){},fill(){},measureText:()=>({width:44})};
   for(const box of [[14,25,167,57],[100,60,313,107]])for(const locked of [false,true]){
     const frames=[];
-    const context={footOf:()=>box,rr:(_,x,y,w,h)=>frames.push([x,y,w,h,c.strokeStyle]),topOf:()=>80,label(){},
+    const context={tx,txf,footOf:()=>box,rr:(_,x,y,w,h)=>frames.push([x,y,w,h,c.strokeStyle]),topOf:()=>80,label(){},
       BUILD_PROMPT_L1:14,BUILD_PROMPT_L2:12,BUILD_PROMPT_H:34,UI_SCALE_MAP:1,SCENE:{w:1000}};
     vm.runInNewContext(source,context);
     const d={...def,get hit(){throw Error('drawing may not use the interaction area');}};

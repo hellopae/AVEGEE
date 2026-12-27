@@ -63,7 +63,7 @@ import { waitingEvents } from './npc-stand.js';
 import { drawFigure } from './talk-stage-view.js';
 import { figureFor } from './talk-stage.js';
 import { townStage, drawStagePeople, drawDeparture } from './talk-stage-town.js';   // FB9-T4: the people of a talk scene stand on the dais
-import { tx, txName } from './story-en.js';
+import { tx, txName, txf } from './story-en.js';
 
 export const UI_SCALE_MAP = 1.2;
 // FB3-MP7 (owner map10): the "press here to build" box is about 40 % smaller (name 9, price line 7, box 26 high - was 15 / 11 / 44); hitBuildPrompt uses the same numbers
@@ -244,6 +244,7 @@ export const scaleFor = cv => cv.width / SCENE.w;
 /** ป้ายลอยเหนือหัว — พื้นทึบ + ขอบสี อ่านออกบนฉากมืด ๆ ได้ทุกจุด
  *  ใช้กับเปรตเป็นหลัก แต่เขียนให้ทั่วไปไว้ เผื่อของอย่างอื่นต้องบอกว่า "กดได้" */
 function tag(ctx, x, y, t, [text, color], small=false) {
+  text = tx(text);
   const bob = Math.sin(t / 420) * 2;
   ctx.save();
   const fontSize=MAP_NAME_SIZE * UI_SCALE_MAP * (small ? .9 : 1);
@@ -643,7 +644,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
       overlay(() => {
         if (frozen) tag(ctx, x, y-SOUL_H-16, 0, ['!!!','#ff9a7a']);
         else if (waiting && v.crew) tag(ctx, x, y - SOUL_H - 12, t,
-          [clock < v.departAt - 650 ? `รอ ${v.crewName} มารับ` : `${v.crewName}มารับแล้ว`, '#f7c371'], true);
+          [clock < v.departAt - 650 ? txf('รอ {name} มารับ',{name:txName(v.crewName)}) : txf('{name}มารับแล้ว',{name:txName(v.crewName)}), '#f7c371'], true);
         else if (travelProgress < .25) tag(ctx, x, y - SOUL_H - 12, t, [`→ ${v.name}`, '#f7c371'], true);
       });
     });
@@ -727,7 +728,7 @@ export function render(ctx, g, t, hover, sel, cameraView = null) {
         if (frozen) tag(ctx, x, y-SOUL_H-16, 0, ['!!!','#ff9a7a']);
         else if (!exit) tag(ctx, x, y - SOUL_H - 10, t,
           [walk.destination === 'prison' ? '⛓️ ไปตะราง'
-            : walk.destination === 'gate' ? '🕊️ ไปสวรรค์' : walk.destination === 'arrival' ? '⛵ จากท่าเรือไปแท่นตัดสิน' : walk.destination === 'station' ? `⚖️ ไป${walk.entry?.name||'สถานที่ลงทัณฑ์'}` : '↩️ กลับคิว', '#f7c371']);
+            : walk.destination === 'gate' ? '🕊️ ไปสวรรค์' : walk.destination === 'arrival' ? '⛵ จากท่าเรือไปแท่นตัดสิน' : walk.destination === 'station' ? txf('⚖️ ไป{station}',{station:tx(walk.entry?.name||'สถานที่ลงทัณฑ์')}) : '↩️ กลับคิว', '#f7c371']);
       });
       ctx.restore();
     });
@@ -1236,7 +1237,7 @@ function drawStation(ctx, g, st, t, reduced, hovered, overlay, scaffoldView, dra
       ctx.fillStyle = 'rgba(0,0,0,.74)'; rr(ctx, bx, by, W, BH, BH / 2); ctx.fill();
       ctx.fillStyle = '#d4a355';        rr(ctx, bx, by, W * Math.max(0.02, p), BH, BH / 2); ctx.fill();
       // FB-UI 2 (owner 10 Nov): small sign, and while nobody has reached the site yet it just says "กำลังก่อสร้าง" (no waiting-for-name text)
-      label(ctx, st.workerWork ? `🏗️ กำลังก่อสร้าง ${Math.round(p*100)}%` : st.buildWait ? '🏗️ กำลังก่อสร้าง' : `🏗️ กำลังก่อสร้าง ${Math.round(Math.max(0, p) * 100)}%`, d.bx, by - 8, BUILD_LABEL_SIZE, '#ffe7c4', 3);
+      label(ctx, st.workerWork ? `${tx('🏗️ กำลังก่อสร้าง')} ${Math.round(p*100)}%` : st.buildWait ? '🏗️ กำลังก่อสร้าง' : `${tx('🏗️ กำลังก่อสร้าง')} ${Math.round(Math.max(0, p) * 100)}%`, d.bx, by - 8, BUILD_LABEL_SIZE, '#ffe7c4', 3);
     });
     return;
   }
@@ -1254,8 +1255,8 @@ function drawStation(ctx, g, st, t, reduced, hovered, overlay, scaffoldView, dra
   if (st.repair) {
     overlay(() => {
       const builder = g.crew.find(c => c.buildK === d.k);
-      label(ctx, st.workerWork?`🔧 คนงานกำลังซ่อม ${Math.round((1-st.workerWork.remaining/REPAIR_TIME)*100)}%`:st.repairWait ? `🔧 รอ${builder?.name || 'ทัณฑ์'}เดินมาซ่อม`
-        : `🔧 กำลังซ่อม ${Math.round(Math.max(0, 1 - (st.repair - Date.now()) / REPAIR_TIME) * 100)}%`,
+      label(ctx, st.workerWork?`${tx('🔧 คนงานกำลังซ่อม')} ${Math.round((1-st.workerWork.remaining/REPAIR_TIME)*100)}%`:st.repairWait ? txf('🔧 รอ{name}เดินมาซ่อม',{name:txName(builder?.name || 'ทัณฑ์')})
+        : `${tx('🔧 กำลังซ่อม')} ${Math.round(Math.max(0, 1 - (st.repair - Date.now()) / REPAIR_TIME) * 100)}%`,
         d.bx, d.by + (st.fire > 0 ? 46 : 34), MAP_NAME_SIZE, '#ffe7c4', 3);   // under the damage bar while there is one
     });
   }
@@ -1336,9 +1337,9 @@ export function nearBuild(g, x, y) {
 /** P1: ข้อความป้ายสร้าง — ล็อกอยู่ / แนะนำถัดไป / ปกติ · ใช้ร่วมกันทั้งวาดและเช็คคลิก */
 function promptInfo(g, def, afford) {
   const locked = !!g?.buildLocked?.(def.k), rec = !locked && g?.recommendedBuild?.() === def.k;
-  const l1 = `${rec ? '★ ' : ''}${def.glyph} ${def.name}`;
+  const l1 = `${rec ? '★ ' : ''}${def.glyph} ${tx(def.name)}`;
   const l2 = locked ? '🔒'
-    : afford ? `⚒ กดตรงนี้เพื่อสร้าง — ${def.cost} เบี้ยกรรม` : `🔒 ต้องมี ${def.cost} เบี้ยกรรม`;
+    : afford ? txf('⚒ กดตรงนี้เพื่อสร้าง — {cost} เบี้ยกรรม',{cost:def.cost}) : txf('🔒 ต้องมี {cost} เบี้ยกรรม',{cost:def.cost});
   return { l1, l2, locked, rec, afford };
 }
 

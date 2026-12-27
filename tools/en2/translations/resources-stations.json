@@ -1,0 +1,832 @@
+[
+  {
+    "id": "a61e6cee1e95ba09db97",
+    "th": "โซนนี้เดินเองได้",
+    "en": "Self-sufficient"
+  },
+  {
+    "id": "8722811c8aaa0396fac8",
+    "th": "รายได้ต่อคดี +25% · สำนวนที่ส่งมาครบถ้วนกว่าเดิม (เรื่องที่ซ่อนไว้น้อยลง)",
+    "en": "Earn 25% more per case. Case files arrive with fewer hidden facts."
+  },
+  {
+    "id": "43dcbe0c3a6e813d5559",
+    "th": "พอไปได้",
+    "en": "Stable"
+  },
+  {
+    "id": "5ce348178cfaab238cd4",
+    "th": "รายได้ปกติ · ผ่านการตรวจของพญายมได้ (ต้องไม่ต่ำกว่า 55 ตอนตรวจ)",
+    "en": "Normal earnings. Keep order at 55 or higher to pass inspection."
+  },
+  {
+    "id": "aa6420da7152f68d4561",
+    "th": "เริ่มรวน",
+    "en": "Unsteady"
+  },
+  {
+    "id": "3ab9ca538a149dcebf8c",
+    "th": "รายได้ต่อคดี −20% · ยมทูตเหนื่อยเร็วขึ้น · ตรวจการรอบนี้ไม่ผ่านแน่",
+    "en": "Earn 20% less per case. Reapers tire faster and the zone will fail inspection."
+  },
+  {
+    "id": "02250c93aaede4f7cc43",
+    "th": "เละทั้งโซน",
+    "en": "In chaos"
+  },
+  {
+    "id": "a3b39e599a3ddd0b39c6",
+    "th": "รายได้ต่อคดี −40% · ยมทูตเหนื่อยเร็วมาก · วิญญาณทะลักเข้ามาเร็วขึ้น",
+    "en": "Earn 40% less per case. Reapers tire quickly and souls arrive faster."
+  },
+  {
+    "id": "7c3756dedacc6d01b8c4",
+    "th": "บัญชียังใส",
+    "en": "Clean ledger"
+  },
+  {
+    "id": "c0d017f20e142ef7a3e7",
+    "th": "ไม่มีโทษอะไร",
+    "en": "No penalties."
+  },
+  {
+    "id": "07f983ce704e7f30656c",
+    "th": "เริ่มมีเงา",
+    "en": "A shadow on the ledger"
+  },
+  {
+    "id": "82766d8b7198824afe6d",
+    "th": "พญายมคืนบารมีให้น้อยลงครึ่งหนึ่งตอนได้ห้าดาว",
+    "en": "Lord Yama restores only half the usual HP for a five-star verdict."
+  },
+  {
+    "id": "1b192f4abb17e850a0ca",
+    "th": "พญายมจับตา",
+    "en": "Under scrutiny"
+  },
+  {
+    "id": "50727143cae802bc03f1",
+    "th": "ไม่คืนบารมีให้อีกแล้ว · เปรตขึ้นมาถี่ขึ้น (กรรมของท่านดึงมันมาเอง)",
+    "en": "Five-star verdicts no longer restore HP. Your karma attracts more hungry ghosts."
+  },
+  {
+    "id": "5e1233b7bc49d24a0915",
+    "th": "ชื่อท่านอยู่ในคิว",
+    "en": "Your name is in the queue"
+  },
+  {
+    "id": "7627adc90c8aabb76ebf",
+    "th": "เปรตถี่มาก · ระเบียบตกเองทุกวาระ · แตะ 100 เมื่อไหร่ พญายมลงมาปราบ แพ้แล้วถูกส่งลงกระทะทองแดง",
+    "en": "Hungry ghosts appear frequently and order falls every turn. At 100 karma, Lord Yama confronts you. Lose and he sends you to the Copper Cauldron."
+  },
+  {
+    "id": "d7ab953868a9dc851768",
+    "th": "ยมบาทฝึกหัด",
+    "en": "Trainee Reaper"
+  },
+  {
+    "id": "ac69b0e51c9f7b4d65e2",
+    "th": "ยมบาทประจำโซน",
+    "en": "Zone Reaper"
+  },
+  {
+    "id": "acc1799c5d3e9dc0074a",
+    "th": "ยมบาทผู้ตัดสิน",
+    "en": "Judge of Souls"
+  },
+  {
+    "id": "267e82f01c1bdcbddaa3",
+    "th": "ยมบาทเจ้าโซน",
+    "en": "Zone Governor"
+  },
+  {
+    "id": "7225c431def305b024f6",
+    "th": "ทายาทพญายม",
+    "en": "Heir to Lord Yama"
+  },
+  {
+    "id": "e52541b2c87f5bfa921f",
+    "th": "โรงอาหาร",
+    "en": "Canteen"
+  },
+  {
+    "id": "fd4cc10a392cc8ac3462",
+    "th": "สั่งทำข้าวปั้นและให้คนงานนำไปแจก",
+    "en": "Order rice balls for helpers to distribute."
+  },
+  {
+    "id": "307b0279fa81e9b20031",
+    "th": "เดินไปเคาน์เตอร์ เลือกผู้ปรุงและจำนวนข้าวปั้น · 2 เบี้ยกรรมต่อชิ้น",
+    "en": "Go to the counter, choose a cook and set the number of rice balls. Each costs 2 karma coins."
+  },
+  {
+    "id": "674492b546cebea7a77b",
+    "th": "หอทะเบียนกรรม",
+    "en": "Karma Registry"
+  },
+  {
+    "id": "1bf9272169ad43ea2254",
+    "th": "ที่เก็บสำนวนทั้งโซน เดินเอกสารเร็วขึ้น ระเบียบขึ้นเอง",
+    "en": "Stores the zone’s case files, speeds up paperwork and gradually raises order."
+  },
+  {
+    "id": "fa089a7c695e147011b6",
+    "th": "ทัณฑ์ของคนโลภ ทอดจนกว่าจะรู้สึกตัว",
+    "en": "Here the greedy fry until they come to their senses."
+  },
+  {
+    "id": "2e56a98593f43b66ce96",
+    "th": "มอบหมายยมทูตเป็นผู้คุม แล้วรอให้รับทัณฑ์ครบตามคำตัดสิน",
+    "en": "Assign a reaper to supervise the station and wait for the soul to complete its sentence."
+  },
+  {
+    "id": "d81092c84b2a7eb14c52",
+    "th": "ใบไม้ทุกใบเป็นดาบ เชือดทั้งมือที่เคยลงและปากที่เคยพูด",
+    "en": "Every leaf is a blade, cutting the hands that struck and the mouths that spoke."
+  },
+  {
+    "id": "ef62b41cdf309aaabb7b",
+    "th": "นรกน้ำแข็ง — สำหรับคนที่เย็นชากับคนที่ควรอบอุ่นที่สุด",
+    "en": "An icy hell for those who showed coldness to the ones who needed their warmth most."
+  },
+  {
+    "id": "5d8069a8b6ab7ec26e74",
+    "th": "ปีนขึ้นปีนลง หนามทุกก้าวคือคนที่เคยเจ็บ",
+    "en": "Climb up, then down again. Each thorn recalls someone you hurt."
+  },
+  {
+    "id": "b6d2fc4d38b813868c3e",
+    "th": "แบกหินก้อนเท่าที่เคยทิ้งไว้ให้คนอื่นแบก",
+    "en": "Carry a stone as heavy as the burden you once left for others."
+  },
+  {
+    "id": "274208fea5268b2963bc",
+    "th": "ที่พักของยมบาทและยมทูต · สร้างเสร็จแล้วนอนฟื้นบารมีได้เลย ยมทูตฟื้นกำลังใจไวขึ้น",
+    "en": "A place for Yama and the reapers to rest. Once built, Yama can sleep here to recover HP."
+  },
+  {
+    "id": "ac024603d310bbed8ad7",
+    "th": "ถ้วยน้ำชาวางอยู่ในศาลาเป็นของประกอบฉาก · เดินเข้าไปในศาลาแล้วกด \"นั่งดื่มน้ำชา\" พลังเวทฟื้นฟรีไปเรื่อย ๆ ตามเวลาที่นั่ง (ไม่เสียเบี้ยกรรมเลย) ถ้วยจะไปอยู่ในมือระหว่างนั่งพักด้วย",
+    "en": "Reapers regain morale faster here. Choose Drink tea inside the pavilion to recover MP for free while seated. The cup on display appears in your hand as you drink."
+  },
+  {
+    "id": "b969a8fc4619da78e917",
+    "th": "ตะรางรอวาระ",
+    "en": "Holding Cells"
+  },
+  {
+    "id": "ef139fd000e4f1823ce2",
+    "th": "ขังวิญญาณที่ยังตัดสินไม่ได้ไว้ก่อน หรือรับดวงที่ลงทัณฑ์ครบแล้ว · ตรวจรายชื่อกับนิรา",
+    "en": "Hold souls awaiting judgment or transfer after serving a sentence. Review the list with Nira."
+  },
+  {
+    "id": "d819d418c37d9bb7b752",
+    "th": "คดีที่พักไว้เบิกกลับขึ้นแท่นได้ · นิราตรวจผู้รับทัณฑ์ครบ: เข็ดแล้วส่งไปประตูสวรรค์ ยังไม่เข็ดส่งกลับเข้าคิว",
+    "en": "Recall deferred cases to the bench. Nira sends repentant souls to Heaven’s Gate and returns the others to the queue."
+  },
+  {
+    "id": "01a89a5e443f33ca4a3f",
+    "th": "หอส่องกรรม",
+    "en": "Mirror Tower"
+  },
+  {
+    "id": "a8b6e9780a8488fd9315",
+    "th": "หอกระจก ริมแม่น้ำวิญญาณ - สำหรับเติมพลังให้ของวิเศษต่างๆ",
+    "en": "Recharge magical items by the River of Souls."
+  },
+  {
+    "id": "bde9ff438db114d58906",
+    "th": "เดินเข้าไปในหอ วางกระจกแล้วหมุนองศาให้แสงถึงกระจกวิเศษบนแท่น ค้างไว้เพื่อเติมครั้งละ 1 บาน — เติมได้เป็นระยะ ไม่ใช่ไม่จำกัด",
+    "en": "Place the mirror in the tower and rotate it to aim the beam at the Magic Mirror on the altar. Hold it steady to restore one charge. Wait between recharges."
+  },
+  {
+    "id": "bb3e3f3ba735c7b49249",
+    "th": "ประตูสวรรค์",
+    "en": "Heaven’s Gate"
+  },
+  {
+    "id": "a49042a374099706b1e6",
+    "th": "ประตูส่งกลับชั้นฟ้า — บุญตรวจกรรมคงเหลือของดวงที่สำนึกแล้วจากตะราง และดวงบริสุทธิ์",
+    "en": "Boon checks the remaining karma of innocent souls and repentant souls from the Holding Cells."
+  },
+  {
+    "id": "bc35e6b9834798b7fa00",
+    "th": "บุญตรวจแล้ว: ยังมีกรรมส่งไปเกิดใหม่ · หมดกรรมส่งขึ้นสวรรค์และรับรางวัลจากพ่อ",
+    "en": "Souls with karma left are reborn. Those with none ascend to heaven and earn you a reward from your father."
+  },
+  {
+    "id": "2b8abf041f6b61fa16f6",
+    "th": "หายเมื่อไหร่",
+    "en": "How you lose HP"
+  },
+  {
+    "id": "49c09c37a366673aa851",
+    "th": "ได้คืนเมื่อไหร่",
+    "en": "How to recover HP"
+  },
+  {
+    "id": "35bae387f01fe70e489e",
+    "th": "ขึ้นเมื่อ",
+    "en": "What raises it"
+  },
+  {
+    "id": "576f0ab015171f503b78",
+    "th": "ลงเมื่อ",
+    "en": "What lowers it"
+  },
+  {
+    "id": "132ec509a31ca7819d2c",
+    "th": "ถ้าหมด (0)",
+    "en": "At zero order"
+  },
+  {
+    "id": "924f1ab30949f22305db",
+    "th": "ลดได้ยังไง",
+    "en": "How to reduce karma"
+  },
+  {
+    "id": "d2f6ec517271e73d4959",
+    "th": "ถ้าเต็ม (100)",
+    "en": "At 100 karma"
+  },
+  {
+    "id": "bc6e27b50c0f819ecbd9",
+    "th": "ได้จาก",
+    "en": "How to earn coins"
+  },
+  {
+    "id": "854282c4e77a01e5cf2c",
+    "th": "เสียไปกับ",
+    "en": "Expenses"
+  },
+  {
+    "id": "fd2a2e0ec531d0e874f7",
+    "th": "ถ้าติดลบถึง −300",
+    "en": "At −300 coins"
+  },
+  {
+    "id": "fb9ac2ff53fb286f28c0",
+    "th": "ซื้อเสบียงได้ที่พ่อค้า · หลังสร้างโรงอาหาร พ่อครัวและคนเสิร์ฟดูแลอาหารอัตโนมัติ",
+    "en": "Buy supplies from the merchant. Once you build the canteen, cooks and servers handle meals automatically."
+  },
+  {
+    "id": "7cee8668269740f69824",
+    "th": "วางที่ศาลาน้ำชา — ลดกรรมของท่านเอง",
+    "en": "Offer at the Tea Pavilion to reduce your karma by"
+  },
+  {
+    "id": "955b2455f25bd51a89eb",
+    "th": "ตอนนี้กรรมท่าน",
+    "en": "Current karma"
+  },
+  {
+    "id": "632f94c2246ceaa344eb",
+    "th": "บูชา",
+    "en": "Offer"
+  },
+  {
+    "id": "94414c6787c3f626c827",
+    "th": "สถานีทัณฑ์",
+    "en": "Punishment stations"
+  },
+  {
+    "id": "0b7b57396086652fc5d6",
+    "th": "สร้างแนวไหน สำนวนแนวนั้นถึงจะถูกส่งเข้าคิว",
+    "en": "The stations you build determine which cases enter the queue."
+  },
+  {
+    "id": "a9f24042a2b8c18867e3",
+    "th": "ตอนนี้โซนนี้รับได้",
+    "en": "Cases accepted here"
+  },
+  {
+    "id": "383203f3afd7438aeb2e",
+    "th": "ยังไม่มีเลย",
+    "en": "None yet"
+  },
+  {
+    "id": "2671b7e29b3a15cc90e8",
+    "th": "ตรงกรรม",
+    "en": "Matching sins"
+  },
+  {
+    "id": "342d01bd5d5dd33c4732",
+    "th": "สร้างแล้วจะเริ่มมีสำนวน \"{sins}\" ส่งเข้าคิว",
+    "en": "Build to receive cases involving {sins}."
+  },
+  {
+    "id": "060ea25817eee4da849f",
+    "th": "สร้างแล้ว",
+    "en": "Built"
+  },
+  {
+    "id": "d7c2e7adb13dacf73e9c",
+    "th": "เข้าคิวสร้าง",
+    "en": "Queue build"
+  },
+  {
+    "id": "51c96bf7b45f18cd7177",
+    "th": "สร้าง",
+    "en": "Build"
+  },
+  {
+    "id": "62d6c06faf3cbf212cbf",
+    "th": "กำลังก่อสร้างอยู่ — รออีกสักครู่",
+    "en": "Construction is underway. Check back shortly."
+  },
+  {
+    "id": "b45995f42896134e8c88",
+    "th": "{name}จะเดินมาสร้างให้",
+    "en": "{name} will come and build it."
+  },
+  {
+    "id": "c81b0de16f8c420f940e",
+    "th": "เข้าคิวสร้างเมื่อมีช่างว่าง",
+    "en": "Construction will start when a builder is free."
+  },
+  {
+    "id": "82a22e8fc1095645dd5d",
+    "th": "ยังไม่สร้าง",
+    "en": "Not yet"
+  },
+  {
+    "id": "a408ad03f0b061d5136a",
+    "th": "สร้าง {cost} เบี้ยกรรม",
+    "en": "Build for {cost} karma coins"
+  },
+  {
+    "id": "c8c5d5abe62a086c7a61",
+    "th": "เยี่ยมนิราแล้ว",
+    "en": "Nira visited"
+  },
+  {
+    "id": "2c1456023b8218a459da",
+    "th": "เยี่ยมนิราที่กำลังพักฟื้น",
+    "en": "Visit Nira while she recovers"
+  },
+  {
+    "id": "e52888367878b324e34d",
+    "th": "พักอีก {turns} วาระ",
+    "en": "Turns left to rest: {turns}"
+  },
+  {
+    "id": "021374b481ad875bbb3b",
+    "th": "กำลังนอนพัก…",
+    "en": "Sleeping…"
+  },
+  {
+    "id": "3cb86b781639113d613c",
+    "th": "นอนพัก",
+    "en": "Sleep"
+  },
+  {
+    "id": "13dc8d8313a41dc10808",
+    "th": "HP ค่อย ๆ ฟื้นระหว่างนอน",
+    "en": "HP recovers as you sleep"
+  },
+  {
+    "id": "93525919c8d3b32f348e",
+    "th": "บารมีเต็มแล้ว",
+    "en": "HP full"
+  },
+  {
+    "id": "688a3c68f7be4ed762b0",
+    "th": "HP ค่อย ๆ ฟื้นระหว่างนอน 5 วินาที",
+    "en": "Recover HP over 5 seconds of sleep"
+  },
+  {
+    "id": "87b734862b9df97f8e3a",
+    "th": "เดินไปที่นอนก่อน",
+    "en": "Walk to the bed first"
+  },
+  {
+    "id": "919188754106fd08bb38",
+    "th": "พักศาลาน้ำชา {count} คน · คนละ {minutes} นาที",
+    "en": "Resting here: {count} · {minutes} min each"
+  },
+  {
+    "id": "0048c764bd75c6341ca9",
+    "th": "ฝึกวิชาดาบ",
+    "en": "Sword training"
+  },
+  {
+    "id": "c94cf2f0bd3b1bcfdd3f",
+    "th": "ฝึกฟันดาบ",
+    "en": "Slashing practice"
+  },
+  {
+    "id": "b8806cb7492532e85178",
+    "th": "เพิ่มพลังดาบ",
+    "en": "Improve sword damage"
+  },
+  {
+    "id": "cd972f5d3ecc93850403",
+    "th": "{name}ไม่อยู่ที่นี่ตอนนี้",
+    "en": "{name} is away right now."
+  },
+  {
+    "id": "3d50a4c7f1747c328079",
+    "th": "ดาบเริ่มต้น",
+    "en": "Starter sword"
+  },
+  {
+    "id": "b08e3dc7f3c00d8ef9c5",
+    "th": "เลือกใช้ฝึก",
+    "en": "Select for training"
+  },
+  {
+    "id": "832b17a041a6db0d291d",
+    "th": "เลือกดาบ",
+    "en": "Choose a sword"
+  },
+  {
+    "id": "a39de92770bf8e37ba99",
+    "th": "เลือกผู้ฝึก",
+    "en": "Choose a trainee"
+  },
+  {
+    "id": "dd0075cacf072e41bd37",
+    "th": "โดน 10 ครั้ง",
+    "en": "Land 10 hits"
+  },
+  {
+    "id": "13d8f3eb046974ac01cf",
+    "th": "ก่อนพลาด 10 ครั้ง",
+    "en": "before you miss 10 times"
+  },
+  {
+    "id": "3b6f1df6ba875cab102c",
+    "th": "ฝึกได้ 2 ครั้งใน 100 วาระ · พัก 30 วาระหลังฝึก",
+    "en": "Two attempts per 100 turns. Wait 30 turns after training."
+  },
+  {
+    "id": "1d6febae246b5899e9ce",
+    "th": "เริ่มแล้วปิดเกมจะใช้สิทธิ์ 1 ครั้ง",
+    "en": "Quitting after you start uses one attempt."
+  },
+  {
+    "id": "1c38f7a7d1f34d8e4c28",
+    "th": "ชนะครั้งแรกในโซนเพิ่มพลังโจมตีปกติ 1 ขั้น · ชนะซ้ำได้ห่อเสบียง",
+    "en": "Your first win in this zone raises normal attack by one level. Later wins earn a supply pack."
+  },
+  {
+    "id": "ccbf48469d1c82302e31",
+    "th": "กดเมาส์ค้างแล้วลากผ่านท่อนไม้ที่ลอยขึ้นมา",
+    "en": "Hold and drag across the rising logs."
+  },
+  {
+    "id": "e852aaad511a29451724",
+    "th": "คลิกปุ่มสีหรือช่องบนลาน เมื่อโน้ตเข้าแถบทอง",
+    "en": "Click the matching color or lane when a note reaches the gold bar."
+  },
+  {
+    "id": "9677672859f93facf9ee",
+    "th": "2 ครั้ง / 100 วาระ · พัก 30 วาระ · ปิดหลังเริ่มเสียครั้ง / 2 attempts per 100 ticks; 30 tick cooldown; quitting consumes attempt",
+    "en": "Two attempts per 100 turns. Wait 30 turns between attempts. Quitting after you start uses an attempt."
+  },
+  {
+    "id": "5ca61356d3b5b41e85da",
+    "th": "เริ่มเลย",
+    "en": "Start"
+  },
+  {
+    "id": "bf30dbb5fae90201fc3b",
+    "th": "ปลดล็อก",
+    "en": "Unlocked"
+  },
+  {
+    "id": "1897dfb324b8a044c311",
+    "th": "ยามา Max MP +3",
+    "en": "Yama gains 3 max MP"
+  },
+  {
+    "id": "851e6af782fc1ed90dc3",
+    "th": "ตะเกียงวิเศษ +1 Lv / Lamp level",
+    "en": "Lamp level"
+  },
+  {
+    "id": "c791ce1a57c1bea93724",
+    "th": "Max HP +5 ทั้งทีม / All allies",
+    "en": "All allies"
+  },
+  {
+    "id": "6faefc8bc52af38cb7f2",
+    "th": "ประสานพิพากษา +5% / Team Judgment",
+    "en": "Team Judgment"
+  },
+  {
+    "id": "32ab1839ceaaae763bee",
+    "th": "ห่อเสบียง ×1 / Supply pack ×1",
+    "en": "Supply pack ×1"
+  },
+  {
+    "id": "cf423057838866701a84",
+    "th": "ยกก้อนหิน / Stone lifting",
+    "en": "Stone lifting"
+  },
+  {
+    "id": "a71a92e24b245fb02fce",
+    "th": "หลบใบดาบ",
+    "en": "Dodge the blades"
+  },
+  {
+    "id": "0cd6e86e6ab0665c49f0",
+    "th": "เก็บหนามที่เคยทิ่ม",
+    "en": "Collect the thorns"
+  },
+  {
+    "id": "59f6e2a6f21f7094276b",
+    "th": "ฝึกพละกำลัง",
+    "en": "Strength training"
+  },
+  {
+    "id": "7829dc6c79a8f0748487",
+    "th": "หมุนกระจก / Temple mirrors",
+    "en": "Temple mirrors"
+  },
+  {
+    "id": "d6341eebb6ec4bc8a589",
+    "th": "กำหนดลมหายใจ",
+    "en": "Breathing exercise"
+  },
+  {
+    "id": "0025066115f6b04683f3",
+    "th": "แตะช่องซ้าย/กลาง/ขวา เพื่อย้ายตัวเองหลบใบดาบที่ร่วงลงมา — โดนได้ไม่เกิน 2 ครั้ง",
+    "en": "Tap the left, middle or right lane to dodge falling blades. You can take at most two hits."
+  },
+  {
+    "id": "d49f52181b4adb007b22",
+    "th": "หมอกเย็นบังหน้าเขาไว้อยู่ — แตะรัว ๆ ที่ปุ่มเพื่อไล่หมอกให้เห็นหน้าก่อนหมดเวลา",
+    "en": "Tap repeatedly to clear the freezing mist and reveal the face before time runs out."
+  },
+  {
+    "id": "75386c36b8c1c9d94e5b",
+    "th": "หนามโผล่ขึ้นมาทีละต้นในตำแหน่งสุ่ม — แตะให้ทันก่อนมันจมหาย เก็บให้ครบ 6 ต้น",
+    "en": "Tap the thorns as they appear, before they sink back down. Collect six."
+  },
+  {
+    "id": "e53530be9e30f9a77333",
+    "th": "แตะรัว ๆ ที่ปุ่มเพื่อแบกหินไปให้ถึงธง — หยุดแตะแล้วแรงจะค่อย ๆ ลด",
+    "en": "Tap repeatedly to carry the stone to the flag. Your strength fades when you stop tapping."
+  },
+  {
+    "id": "d3fc168243da7e73ec67",
+    "th": "เลื่อนองศาให้แสงสะท้อนผ่านกระจกทุกบานไปตกบนของวิเศษ ค้าง 2 วินาที / Reflect the beam through every mirror onto the treasure for 2 s.",
+    "en": "Adjust the mirrors so the beam passes through each one and lands on the treasure for two seconds."
+  },
+  {
+    "id": "58d4cd0a61811147a550",
+    "th": "กดพุทโธค้างขณะหายใจเข้า แล้วปล่อยเมื่อวงสีขาวทับวงสีทอง ให้ได้ 5 รอบ",
+    "en": "Hold the chant button while breathing in. Release when the white ring overlaps the gold one. Complete five rounds."
+  },
+  {
+    "id": "b9469d4333f3207a9e15",
+    "th": "หยิบหิน กดก้าวครั้งละหนึ่งก้าว แล้ววางที่พื้นลานฝั่งซ้ายให้ครบ 3 ก้อนใน 30 วินาที",
+    "en": "Pick up a stone, move one step at a time, then put it down on the left side of the yard. Deliver three in 30 seconds."
+  },
+  {
+    "id": "0404cbf2e7c271922263",
+    "th": "กดกระโดดหรือ Space ตอนเชือกถึงเท้า พร้อมกัน 7 จาก 10 จังหวะ / Jump together when the rope reaches your feet, 7 of 10 beats.",
+    "en": "Press Jump or Space when the rope reaches your feet. Jump together on 7 of 10 beats."
+  },
+  {
+    "id": "08bc7ed7de80912b6980",
+    "th": "คลิกปุ่มสีหรือช่องบนลาน เมื่อโน้ตเข้าแถบทอง (ใช้ D F Space J K ได้ด้วย) · โดน 10 โน้ตก่อนพลาด 10 ครั้ง",
+    "en": "Click the matching color or lane as each note reaches the gold bar, or press D, F, Space, J or K. Hit 10 notes before missing 10."
+  },
+  {
+    "id": "8968f9ab8c909df44981",
+    "th": "กดค้างเพื่อยก ปล่อยที่ 55–75 · 10 ครั้ง / Hold to lift; release at 55–75 (10 lifts)",
+    "en": "Hold to lift and release at 55–75 (10 lifts)"
+  },
+  {
+    "id": "88cd92bcf5c442d897ed",
+    "th": "ฝึกหอส่องกรรม / Mirror training",
+    "en": "Mirror training"
+  },
+  {
+    "id": "e99e5cff1852982389f8",
+    "th": "แตะกระจกแล้วลากหรือกด ±15° ให้แสงถึงทางออก ⛩ ค้าง 2 วิ · 45 วิ / Tap a mirror, drag or press ±15° so the light reaches the exit ⛩ and holds 2 s (45 s)",
+    "en": "Tap a mirror, drag or press ±15° so the light reaches the exit ⛩ and holds 2 s (45 s)"
+  },
+  {
+    "id": "60555f2c5a738906c915",
+    "th": "ฝึกกำหนดลมหายใจ / Breath training",
+    "en": "Breath training"
+  },
+  {
+    "id": "89f653602f451be107c2",
+    "th": "กดค้างตอนหายใจเข้า ปล่อยตอนหายใจออก ให้ตรงจังหวะ ≥6 จาก 8 รอบ · 32 วิ / Hold while breathing in, release while breathing out; 6 of 8 breaths on the beat (32 s)",
+    "en": "Hold while breathing in, release while breathing out and 6 of 8 breaths on the beat (32 s)"
+  },
+  {
+    "id": "ebc5a1c3d0ac379c2691",
+    "th": "ฝึกเรียงเอกสาร / Document sorting",
+    "en": "Document sorting"
+  },
+  {
+    "id": "e545412ab756559e3800",
+    "th": "แตะเอกสารสองใบที่ติดกันเพื่อสลับ เรียงเลข แล้วเรียงหมวด ครบ 2 ชุด · 45 วิ / Tap two neighbouring documents to swap: sort by number, then by category (2 sets, 45 s)",
+    "en": "Tap two neighbouring documents to swap: sort by number, then by category (2 sets, 45 s)"
+  },
+  {
+    "id": "c73f341f97531567d6b4",
+    "th": "กดค้างแล้วลากเมาส์หรือนิ้วผ่านท่อนไม้ · ฟันให้ครบ 10 ชิ้นก่อนพลาด 10 ครั้ง",
+    "en": "Drag across the logs with your mouse or finger. Slice 10 logs before missing 10."
+  },
+  {
+    "id": "c15b5b7fc4969d9ffddb",
+    "th": "เร่งไฟ / Fire control",
+    "en": "Fire control"
+  },
+  {
+    "id": "749416803e9becda190e",
+    "th": "พัดไฟ + หรือลดไฟ − ให้อยู่ 40–60 อย่างน้อย 60% / Keep heat at 40–60 for at least 60% of the time",
+    "en": "Keep heat at 40–60 for at least 60% of the time"
+  },
+  {
+    "id": "2c7653ab35b61ca714e5",
+    "th": "สถานียังไม่พร้อม / Station unavailable",
+    "en": "Station unavailable"
+  },
+  {
+    "id": "8a67ebac6a6b177b9a75",
+    "th": "เกมหยุดอยู่ / Game paused",
+    "en": "Game paused"
+  },
+  {
+    "id": "37b5b2b12d7ae7b72381",
+    "th": "กำลังฝึก / Training in progress",
+    "en": "Training in progress"
+  },
+  {
+    "id": "23c492d9a2009c9be7cd",
+    "th": "เลือกผู้ฝึกในโซนนี้ / Select a trainee in this zone",
+    "en": "Select a trainee in this zone"
+  },
+  {
+    "id": "7094e6492ae34afebead",
+    "th": "ถึงเพดานโซน / Zone level cap reached",
+    "en": "Zone level cap reached"
+  },
+  {
+    "id": "76578394cb25a26167aa",
+    "th": "ผู้ฝึก / Trainee",
+    "en": "Trainee"
+  },
+  {
+    "id": "ee45c83bb3ca8887b2ce",
+    "th": "เริ่ม / Start",
+    "en": "Start"
+  },
+  {
+    "id": "3c26b7b36268c1041227",
+    "th": "พลังโจมตีปกติ +1 Lv / Normal attack +1 Lv",
+    "en": "Normal attack +1 Lv"
+  },
+  {
+    "id": "c989f63f5a79fd8c9280",
+    "th": "เพิ่มพลังผู้ฝึกคนที่เลือก / Selected trainee only",
+    "en": "Selected trainee only"
+  },
+  {
+    "id": "8a0d9622ec46db8bd485",
+    "th": "เล่นต่อ / Resume",
+    "en": "Resume"
+  },
+  {
+    "id": "6f98314870c16aad9a2f",
+    "th": "เซฟไม่ได้ / Could not save",
+    "en": "Could not save"
+  },
+  {
+    "id": "40f982b9515f12605675",
+    "th": "พลัง / Power",
+    "en": "Power"
+  },
+  {
+    "id": "3fb6c208e55873a330a9",
+    "th": "สำนวนทุกเรื่องเข้าเล่มที่นี่ · เดินขึ้นบันไดไปหน้าคัมภีร์กลางห้อง แล้วเปิดอ่านประวัติวิญญาณทุกดวงที่เคยผ่านมือท่านได้",
+    "en": "Every case goes into the register. Climb the stairs to the central ledger to read the history of each soul you have judged."
+  },
+  {
+    "id": "7fb9395443b8b0671a04",
+    "th": "แบกหิน",
+    "en": "Carry the stone"
+  },
+  {
+    "id": "5508edb6695a66bb6449",
+    "th": "ไอเย็นแห่งความเนรคุณ",
+    "en": "The chill of ingratitude"
+  },
+  {
+    "id": "cc565295efbbf247911b",
+    "th": "ฝึกความสามัคคี / Team rope jump",
+    "en": "Team rope jump"
+  },
+  {
+    "id": "b9972998134ed3a50364",
+    "th": "⚒ กดตรงนี้เพื่อสร้าง — {cost} เบี้ยกรรม",
+    "en": "⚒ Build here · {cost} coins"
+  },
+  {
+    "id": "6bb710e830610c3e3169",
+    "th": "🔒 ต้องมี {cost} เบี้ยกรรม",
+    "en": "🔒 Requires {cost} coins"
+  },
+  {
+    "id": "eb2dd022064dec2e35c3",
+    "th": "🏗️ กำลังก่อสร้าง",
+    "en": "🏗️ Under construction"
+  },
+  {
+    "id": "9659949c212f6eb6403f",
+    "th": "🔧 คนงานกำลังซ่อม",
+    "en": "🔧 Helper repairing"
+  },
+  {
+    "id": "5fe4923a8e1da2bed91b",
+    "th": "🔧 กำลังซ่อม",
+    "en": "🔧 Repairing"
+  },
+  {
+    "id": "6a700e306ea3cfd80846",
+    "th": "🔧 รอ{name}เดินมาซ่อม",
+    "en": "🔧 Waiting for {name} to repair"
+  },
+  {
+    "id": "f063fb47840fed382748",
+    "th": "⚖️ ไป{station}",
+    "en": "⚖️ To {station}"
+  },
+  {
+    "id": "1ee9ebda6b950386d43c",
+    "th": "สถานที่ลงทัณฑ์",
+    "en": "Punishment station"
+  },
+  {
+    "id": "95e24f0478b445a35282",
+    "th": "รอ {name} มารับ",
+    "en": "Waiting for {name}"
+  },
+  {
+    "id": "e533bf0ab9b0204bc672",
+    "th": "{name}มารับแล้ว",
+    "en": "{name} is here"
+  },
+  {
+    "id": "df1781cd2b2a6362cb7c",
+    "th": "⛵ รอคนงานที่ท่าเรือ",
+    "en": "⛵ Waiting for a helper at the pier"
+  },
+  {
+    "id": "f177d4c69d82c03f1f9f",
+    "th": "⛵ รอนิราที่ท่าเรือ",
+    "en": "⛵ Waiting for Nira at the pier"
+  },
+  {
+    "id": "a710809a279b2928f6ec",
+    "th": "⏳ รอสอบสวน",
+    "en": "⏳ Awaiting questioning"
+  },
+  {
+    "id": "827ae01d150efeb1d1ef",
+    "th": "⛓️ ไปตะราง",
+    "en": "⛓️ To the Holding Cells"
+  },
+  {
+    "id": "650b1c56b9ecb54b37c1",
+    "th": "🕊️ ไปสวรรค์",
+    "en": "🕊️ To heaven"
+  },
+  {
+    "id": "076ad3f04ff0ff87018b",
+    "th": "⛵ จากท่าเรือไปแท่นตัดสิน",
+    "en": "⛵ From pier to court"
+  },
+  {
+    "id": "482d0f0390cd19934b22",
+    "th": "↩️ กลับคิว",
+    "en": "↩️ Back to the queue"
+  },
+  {
+    "id": "a12384fa4ded61db2349",
+    "th": "⚔️ กดเพื่อเข้าสู้",
+    "en": "⚔️ Tap to fight"
+  },
+  {
+    "id": "d50629cfef07d37365c3",
+    "th": "⚔️ เข้าใกล้เพื่อสู้",
+    "en": "⚔️ Approach to fight"
+  },
+  {
+    "id": "976bf1b29fe9e4d58410",
+    "th": "ค่ายพัก · นอนฟื้นบารมี",
+    "en": "Camp · Sleep to restore HP"
+  },
+  {
+    "id": "a8d55e3e7f1f324e9bc9",
+    "th": "แผงปิด · รอพ่อค้าควันทอง",
+    "en": "Stall closed · Waiting for the merchant"
+  }
+]
