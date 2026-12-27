@@ -597,6 +597,8 @@ const TH = {
   'common.confirm': 'ยืนยัน',
   'common.cancel': 'ยกเลิก',
   'common.back': 'ย้อนกลับ',
+  'home.violence': 'เกมนี้มีเนื้อหารุนแรง โปรดใช้วิจารณญาณในการเล่น',
+  'home.fiction': 'สำนวนในเกมเป็นเรื่องแต่งขึ้นเพื่อความบันเทิงเท่านั้น',
 };
 
 const EN = {
@@ -1170,6 +1172,8 @@ const EN = {
   'common.confirm': 'Confirm',
   'common.cancel': 'Cancel',
   'common.back': 'Back',
+  'home.violence': 'Contains violence. Player discretion advised.',
+  'home.fiction': 'The cases in this game are fictional and for entertainment only.',
 };
 
 const DICT = { th: TH, en: EN };
