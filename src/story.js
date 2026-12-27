@@ -95,11 +95,15 @@ const storyOfThai = key => STORY[key] || Z1_STORIES[key] || BOON_STORIES[key] ||
 const teamMoveUnlockStory = () => ({ title:'ยามาได้ท่าไม้ตายใหม่', pages:[{ image:'img/z1-events/cut-guard-joins-th.webp', fallback:'⚔️',
   title:ABILITY_REWARDS.teamJudgment.name, line:`${ABILITY_REWARDS.teamJudgment.text}\nใช้ท่านี้ปิดฉากบอสชายแดน` }] });
 // Z2-EVENTS: the same window in the middle of Zone 2's border boss fight (the closing move is the new fireball). Name and text are the ability's own.
-const bigFireUnlockStory = () => ({ title:'ยามาได้ท่าไม้ตายใหม่', pages:[{ image:ABILITY_REWARDS.bigFire.image, fallback:'🔥',
-  title:ABILITY_REWARDS.bigFire.name, line:`${ABILITY_REWARDS.bigFire.text}\nใช้ท่านี้ปิดฉากบอสชายแดน` }] });
+// FB13-CS1a (owner 27 Dec, e11): a painted cutscene over the whole screen - Yama raising the great fireball over Akura - not the fireball effect on its own.
+const bigFireUnlockStory = () => ({ title:'ยามาได้ท่าไม้ตายใหม่', en:{ title:'Yama learns a new finishing move' }, pages:[{ full:true,
+  image:'img/z2-events/cut-yama-bigfire-asia.webp', fallback:'🔥',
+  title:ABILITY_REWARDS.bigFire.name, line:`${ABILITY_REWARDS.bigFire.text}\nใช้ท่านี้ปิดฉากบอสชายแดน`,
+  en:{ title:'Big fireball', line:`${ABILITY_REWARDS.bigFire.en.text}\nThis move finishes the border lord` } }] });
 export const ABILITY_REWARDS = {
   teamJudgment:{ name:'บัญชาการประสานยมทูตพิพากษา', image:'img/skills-v1/icons/teamJudgment.webp?v=dr1b1-icons', text:'เพื่อนร่วมทีมพุ่งทีละคน แล้วยามาปิดท้าย · พลังเวท 24 · คูลดาวน์ 5 เทิร์นยามา', howTo:'พลัง → ประสานพิพากษา → เลือกศัตรู · นาฬิกาไม่รีเซ็ตท่านี้' },
-  bigFire:{ howTo:'ในฉากต่อสู้ กดลูกไฟ (แรงขึ้นอัตโนมัติ)', name:'ลูกไฟใหญ่', image:'img/fx-fireball-big.webp', text:'พลังลูกไฟแรงขึ้น 20 หน่วย' },
+  bigFire:{ howTo:'ในฉากต่อสู้ กดลูกไฟ (แรงขึ้นอัตโนมัติ)', name:'ลูกไฟใหญ่', image:'img/fx-fireball-big.webp', text:'พลังลูกไฟแรงขึ้น 20 หน่วย',
+    icon:'img/ui/power-bigfire.webp', en:{ howTo:'In battle, press Fireball (it is stronger by itself)', text:'Fireball deals 20 more damage' } },
   flameCharge:{ howTo:'ในฉากต่อสู้ กดจรวดเพลิงบนวงคำสั่ง ใช้พลังเวท', name:'จรวดเพลิง', image:'img/fx-flame-charge.webp', text:`ห่อหุ้มตัวด้วยไฟแล้วพุ่งชนศัตรู · ใช้พลังเวท ${BATTLE.mpCost.charge} · ความเสียหายเริ่มต้น 65 หน่วย` },
   rage:{ howTo:'ในฉากต่อสู้ กดบ้าคลั่งบนวงคำสั่ง ใช้พลังเวท', name:'พลังบ้าคลั่ง', image:'img/fx-rage.webp', text:`เพิ่มความเสียหาย 50% สำหรับการโจมตี 3 ครั้ง · คูลดาวน์ 3 เทิร์น · ใช้พลังเวท ${BATTLE.mpCost.rage} · นิราจะพักที่ศาลาน้ำชา 3 วาระ` },
   ice:{ howTo:'ในฉากต่อสู้ กดผนึกน้ำแข็งบนวงคำสั่ง ใช้พลังเวท', name:'ผนึกน้ำแข็ง', image:'img/fx-ice.webp', text:`โจมตีศัตรูทุกคน คนละ 30 หน่วยและหยุดนิ่งตลอดหนึ่งรอบเต็ม · ใช้พลังเวท ${BATTLE.mpCost.ice}` },

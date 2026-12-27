@@ -11,7 +11,12 @@ dialog.battle-reward.reward-world[open]{padding:16px}
 .reward-heading .reward-who{margin:5px 0 0}.reward-description{font-size:13px;margin:6px 0 0;color:#dfd1c0;overflow-wrap:anywhere}
 .reward-victory-profile{display:block;width:clamp(56px,13dvh,104px);aspect-ratio:1;object-fit:contain;margin:6px auto 0;border-radius:8px}
 .reward-content{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:18px;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
-.reward-content section{min-width:0}.reward-content h3{font-size:14px;color:#daba7e;margin:0 0 8px}
+.reward-content section{min-width:0}
+/* FB13-CS1b: the power learnt in this fight - a small icon (80px), the name, what it does and how to use it, across both columns */
+.reward-content .reward-newpower{grid-column:1/-1;display:grid;grid-template-columns:80px minmax(0,1fr);gap:14px;align-items:center;padding:10px 12px;border:1px solid var(--gold);border-radius:var(--radius-sm)}
+.reward-newpower img{width:80px;height:80px;object-fit:contain}
+.reward-content .reward-newpower h3{font-size:17px;color:var(--gold)}
+.reward-newpower p{margin:2px 0 0;font-size:var(--text-sm);line-height:1.5;text-align:start;overflow-wrap:anywhere}.reward-content h3{font-size:14px;color:#daba7e;margin:0 0 8px}
 .battle-reward .reward-list{margin:0}.battle-reward .reward-row{min-width:0;margin:0 0 7px;grid-template-columns:44px minmax(0,1fr) auto}
 .reward-totals .reward-row{padding:12px 10px}.reward-totals .amt{font-size:clamp(20px,2.6vw,30px);font-variant-numeric:tabular-nums}
 .reward-actions{display:flex;justify-content:flex-end;border-top:1px solid #7a603a;padding-top:12px}.reward-actions button{min-width:180px;min-height:44px}
