@@ -1,0 +1,72 @@
+[
+  {
+    "id": "0a278a2aa834431f4dac",
+    "th": "ประวัติตัวละคร",
+    "en": "Character Histories"
+  },
+  {
+    "id": "2e8137dd16474a865e8f",
+    "th": "วงศ์เดียวกัน คนละยุค เวลาในนรกไม่เรียงตามปี",
+    "en": "One family, different eras. Time runs differently in hell."
+  },
+  {
+    "id": "0523fcc11a77eb5e4056",
+    "th": "ยมทูตแต่ละโซนเป็นคนละคน พ่อค้าควันทองเป็นคนเดียวกันทุกโซน",
+    "en": "Each zone has its own reapers. The Golden Smoke Merchant is the same person wherever you meet him."
+  },
+  {
+    "id": "7b96d531f881a0e5f56e",
+    "th": "ฟังนางสีดา",
+    "en": "Hear Sita out"
+  },
+  {
+    "id": "93666ac9cb97619f1295",
+    "th": "กลับไปพักแล้วท้าใหม่",
+    "en": "Rest and try again"
+  },
+  {
+    "id": "a3a013efecdac5078d31",
+    "th": "กลับไปคุยต่อ",
+    "en": "Resume the conversation"
+  },
+  {
+    "id": "ac7486441c53ce527a9e",
+    "th": "กลับไปตั้งหลัก",
+    "en": "Regroup"
+  },
+  {
+    "id": "b8f2916eae51cb5e3a2a",
+    "th": "เก็บไอเท็มที่ตก",
+    "en": "Collect loot"
+  },
+  {
+    "id": "35515b0407b34753083a",
+    "th": "เปิดทางไปโซนถัดไป",
+    "en": "Open the next zone"
+  },
+  {
+    "id": "37fbdc44b79f62ac8ed8",
+    "th": "ลากเข้าสถานี",
+    "en": "Take the soul to the station"
+  },
+  {
+    "id": "144f7b2a486ae5128032",
+    "th": "กลับไปตั้งหลักที่สะพาน",
+    "en": "Regroup at the bridge"
+  },
+  {
+    "id": "23affab73db7ace20469",
+    "th": "ถอยกลับเข้าประตู",
+    "en": "Fall back through the gate"
+  },
+  {
+    "id": "79dc2f332bf229262a5e",
+    "th": "ถอยกลับไปตั้งหลัก",
+    "en": "Retreat and regroup"
+  },
+  {
+    "id": "830874338a51f874fbf1",
+    "th": "ปล่อยเขากลับเข้าคิว",
+    "en": "Return the soul to the queue"
+  }
+]

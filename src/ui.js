@@ -15,7 +15,7 @@ import {zoneClaimed,itemRewardText,saveDrillWin,drillRank,drillStatus,allyHp,all
 import {foodAvailable,canFeedActor} from './canteen.js';
 import {storyPowerHint} from './story-progression.js';
 import {handoffText} from './quest-journal.js';
-import {questLine,questTalkLines,questItemName,questOwnerButtonHtml,questTrackerHtml,questJournalHtml,createQuestAction} from './quest-panels.js';
+import {questLine,localizedTalkLines,questItemName,questOwnerButtonHtml,questTrackerHtml,questJournalHtml,createQuestAction} from './quest-panels.js';
 import {mountSceneAtmosphere} from './scene-atmosphere.js';
 import {migrateLegacySave,listSaveSlots,readSaveSlot,readActiveSlot,selectSaveSlot,validSlot,clearSaveSlot} from './save-slots.js';
 import {saveSlotMenuHtml,slotMenuError,saveSlotConfirmHtml,slotDeletedNote} from './save-slot-menu.js';
@@ -1002,7 +1002,7 @@ function drawSide() {
   if (side === 'log') {
     box.className = 'log';
     box.innerHTML = teamReportsHtml(g)+g.logs.map(l =>
-      `<div class="${l.kind}"><span style="opacity:.45">[${String(l.t).padStart(3, '0')}]</span> ${iconize(esc(tx(l.text)))}</div>`).join('');
+      `<div class="${l.kind}"><span style="opacity:.45">[${String(l.t).padStart(3, '0')}]</span> ${iconize(esc(eventLogText(l.text)))}</div>`).join('');
     bindTeamReports(box,g,refresh);
     return;
   }
@@ -2317,7 +2317,7 @@ function updateZoneEventFabs() {
       f.onclick = e => { e.stopPropagation(); if (!dlg.open && !g.battle) openZoneEventAlert(ev); };
       ov.appendChild(f);
     }
-    const title = `${zoneEventTried.has(key) ? 'ท้าอีกครั้ง · ' : ''}${zoneEventText(ev.title)}`;
+    const title = `${zoneEventTried.has(key) ? (getLang()==='en'?'Try again · ':'ท้าอีกครั้ง · ') : ''}${zoneEventText(ev.title)}`;
     f.innerHTML = `<img src="${esc(zoneEventMarkerArt(ev))}" alt="" onerror="this.remove()"><span>⚔️ ${esc(title)}</span>`;
     f.setAttribute('aria-label', title);
     f.dataset.sx = 690 + i * 155;
@@ -3481,7 +3481,7 @@ function openTrial(initialError = '', archivedFile = null) {
       `<button data-cmd="ask">${esc(t('trial.interrogateLeft'))}<br>${s.presses} ${esc(t('trial.times'))}</button>
        <button id="t-guide"><img class="tab-ico" src="img/ui/icon-book.webp?v=dr1b1-icons" alt="">${esc(t('trial.guideBook'))}</button>
        <button id="t-jail" ${!archivedFile && !s.storyHearing && g.has('tarang') && g.jailFree() > 0 ? '' : 'disabled'} title="${esc(tx(s.storyHearing ? STORY_HEARING_LOCKED_NOTE : g.has('tarang') ? 'ต้องมีที่ว่างในตะราง' : 'สร้างตะรางรอวาระก่อน'))}"><img class="tab-ico" src="img/icon-lock.webp" alt="">${esc(t('trial.lockCase'))}</button>
-       <button id="t-skip" ${archivedFile || s.storyHearing || g.queue.length > 1 ? '' : 'disabled'}><img class="tab-ico" src="img/icon-skip.webp" alt="">${esc(t('trial.skipCase'))}${s.storyHearing && s.niraAdvised ? ` <span class="tag nira-tag">${esc(getLang() === 'en' ? SITA.hearing.nira.tagEn : SITA.hearing.nira.tag)}</span>` : ''}</button>`;
+       <button id="t-skip" ${archivedFile || s.storyHearing || g.queue.length > 1 ? '' : 'disabled'}><img class="tab-ico" src="img/icon-skip.webp" alt="">${esc(s.storyHearing && getLang()==='en'?'Hold for review':t('trial.skipCase'))}${s.storyHearing && s.niraAdvised ? ` <span class="tag nira-tag">${esc(getLang() === 'en' ? SITA.hearing.nira.tagEn : SITA.hearing.nira.tag)}</span>` : ''}</button>`;
     const orbImg = (src, alt = '') => `<img src="${src}" alt="${esc(tx(alt))}">`;
     const powerDefs = POWERS.filter(p => ['roar', 'mirror', 'hypno'].includes(p.k));
     try { if (g.abilities?.hypno) prepareFlipbooks(['hypno']); } catch (e) { /* the old look plays */ }   // HY1: the interrogation hypnosis sheet, fetched once the power is owned
@@ -3556,7 +3556,7 @@ function openTrial(initialError = '', archivedFile = null) {
       .filter(([, bk]) => bk).map(([x, bk]) => `${tx(x.def.name)}: ${blockText(bk)}`).join(' · ');
     const missing = trialError || blockText(blocked) || [openGate && !viaOpenGate ? t('trial.openGate') : '', missingParts.length ? `${t('trial.missing')} ${missingParts.join(' · ')}` : '', stationNotes].filter(Boolean).join(' · ');
     const courtGroups = [
-      {id:'power',label:'พลัง / Power',choices:powerChoices,disabled:!!s.storyHearing,note:s.storyHearing ? STORY_HEARING_LOCKED_NOTE : ''},   // FB3-EV1: no mirror / roar / hypnosis on Sita - FB3-T5 (owner): the command STAYS in the row, greyed out and not pressable
+      {id:'power',label:'พลัง / Power',choices:powerChoices,disabled:!!s.storyHearing,note:s.storyHearing ? tx(STORY_HEARING_LOCKED_NOTE) : ''},   // FB3-EV1: no mirror / roar / hypnosis on Sita - FB3-T5 (owner): the command STAYS in the row, greyed out and not pressable
       {id:'where',label:'ที่ไหน / Where',choices:destinationChoices,selected:pick.st},
       {id:'keeper',label:'ใครคุม / Keeper',choices:crewChoices,selected:pick.cr,disabled:viaOpenGate},
       {id:'force',label:'ระดับทัณฑ์ / Intensity',choices:forceChoices,selected:pick.inten||heaven,disabled:heaven},
@@ -3944,8 +3944,8 @@ document.addEventListener('keydown', e => {
 const plainQuest = text => String(text || '').replace(/\*\*|`/g,'').replace(/\*\([^)]*\)\*/g,'').replace(/ · ผล:.*/g,'');
 function historyHtml(){
   const cards=openHistoryCards(g);
-  const note=showFamilyNote(g)?'<h3>วงศ์เดียวกัน คนละยุค เวลาในนรกไม่เรียงตามปี</h3><p>ยมทูตแต่ละโซนเป็นคนละคน พ่อค้าควันทองเป็นคนเดียวกันทุกโซน</p>':'';
-  return `<section class="character-history"><h2>ประวัติตัวละคร</h2><div class="guide-card-grid">${cards.map(p=>`<article class="guide-card" data-history="${esc(p.id)}"><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p></article>`).join('')}</div>${note}</section>`;
+  const note=showFamilyNote(g)?`<h3>${esc(tx('วงศ์เดียวกัน คนละยุค เวลาในนรกไม่เรียงตามปี'))}</h3><p>${esc(tx('ยมทูตแต่ละโซนเป็นคนละคน พ่อค้าควันทองเป็นคนเดียวกันทุกโซน'))}</p>`:'';
+  return `<section class="character-history"><h2>${esc(tx('ประวัติตัวละคร'))}</h2><div class="guide-card-grid">${cards.map(p=>`<article class="guide-card" data-history="${esc(p.id)}"><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p></article>`).join('')}</div>${note}</section>`;
 }
 function openOwnerQuests(npc){
   const quests=questsForActor(g,npc);if(!quests.length)return;
@@ -3992,7 +3992,7 @@ function openQuests(id = null,{owner=null,notice='',celebrate=false}={}){
     const actions=[...walk,...(!open?[]:choices?q.choices.map((c,i)=>({label:tx(c),gold:true,attr:`data-quest-choice="${i}"`,disabled:q.id==='sqMerchant'&&i===1&&g.coin<60,act:()=>act(i)}))
         :[{label:tx(nextLabel),gold:true,attr:'data-quest-next',disabled:featherGive&&!featherHas(g),act:()=>act(null)}]),
       {label:tx('รายการภารกิจ'),attr:'data-quest-list',act:()=>openHelp('quests')},{label:t('common.close'),attr:'data-close',act:()=>dlg.close()}];
-    talkWindow(rows,{title:q.title,actions,questCopy:lines.map(l=>questLine(q,l)),cls:'quest-journal',soul:typeof questSoul==='function'?questSoul(q.id):'',extraHtml:`${notice?`<p class="quest-accepted" role="status">${esc(notice)}</p>`:''}${featherNeed}${
+    talkWindow(rows,{title:q.title,actions,translatedRows:lines.map(l=>questLine(q,l)),cls:'quest-journal',soul:typeof questSoul==='function'?questSoul(q.id):'',extraHtml:`${notice?`<p class="quest-accepted" role="status">${esc(notice)}</p>`:''}${featherNeed}${
       s.done?`<p>✓ ${tx('ปิดภารกิจแล้ว · รางวัลรับไปแล้วครั้งเดียว')}</p>${questReceiptHtml(s.reward,celebrate)}`:handoffNeed?`<p class="quest-handoff-need" role="status">${esc(handoffText(handoffNeed))}</p>`:''}`});
     return;
   }
@@ -4410,6 +4410,7 @@ function openStoryNotice(id) {
   if (repeat) n = { ...n, detail:`${repeat}\n${n.detail}` };
   pauseForDlg();
   let detail = false;
+  if (id==='nurse-ledger' && getLang()==='en') n={...n,title:tx(n.title),text:tx(n.text),button:tx(n.button)};
   if (n.en && getLang() === 'en') n = { ...n, ...n.en };   // T4: notices that carry an English block (R1 A / R2 A) show it
   if (n.talk) { openNoticeTalk(id, n); return; }
   if (typeof keepRoadBehind === 'function') keepRoadBehind();
@@ -4477,6 +4478,12 @@ function openStoryNotice(id) {
   onDlgClose(() => { if (g.notices.includes(id)) g.ackNotice(id); });
 }
 
+function eventLogText(line) {
+  if (getLang()!=='en' || !line?.startsWith('⚖️ ')) return tx(line);
+  const [label,station] = line.slice('⚖️ '.length).split(' · ');
+  const choice = SITA.hearing.choices.find(c=>c.label===label);
+  return choice ? '⚖️ '+choice.labelEn+(station?' · '+tx(station):'') : tx(line);
+}
 /** FB3-EV1 — Sita's hearing is the ordinary interrogation room (openTrial; the owner's picture Comment9). Her three verdicts are the room's own buttons:
  *  "ออกหมาย" at any station = sentence her · "ออกหมาย" at the gate of heaven = do not sentence her · "พักคดีนี้" = hold the case for checking (Nira advises it, Rae R1 A3).
  *  Whatever is chosen Hanuman comes down before anything is carried out - no path sentences, escorts or scores against her (game.js resolveSitaCase).
@@ -4489,14 +4496,16 @@ function niraAdviceOrbHtml(s) {
 }
 function showSitaVerdict(k) {
   const c = SITA.hearing.choices.find(x => x.k === k);
+  const en = getLang()==='en';
+  const title = en ? tx(SITA.hearing.name) : SITA.hearing.name;
   const done = () => { dlg.close(); setTimeout(() => g.onChange(), 0); };
   if (k === 'hold') {
     pauseForDlg();
     openDlg('intro-comic-dialog');
-    renderStoryComic(dlg, { title:SITA.caseTitle, pages:[
-      { image:SITA.art.goldenLight, title:SITA.hearing.name, line:c.lines.join('\n') }
+    renderStoryComic(dlg, { title:en ? tx(SITA.caseTitle) : SITA.caseTitle, pages:[
+      { image:SITA.art.goldenLight, title, line:(en ? c.lines.map(row=>tx(row)) : c.lines).join('\n') }
     ] }, done);
-  } else talkWindow(c.lines, { title:SITA.hearing.name, soul:SITA.art.sprite,
+  } else talkWindow(c.lines, { title, translatedRows:en ? c.lines.map(row=>tx(row)) : null, soul:SITA.art.sprite,
     actions:[{ label:getLang() === 'en' ? 'Continue' : 'ต่อ', gold:true, attr:'data-sita-done', act:done }] });
   onDlgClose(() => { sceneMusic(); refresh(); });
 }
@@ -6247,7 +6256,7 @@ function openBattle(after) {
     const koWait = foeKoResultWait(b, view);   // FA2c: the last enemy's drawn KO is seen before the result button
     clearTimeout(koWaitTimer); if (koWait > 1) koWaitTimer = setTimeout(() => { if (g.battle === b && dlg.open) { paint(); holdFinaleExit(b); } }, koWait + 30);   // FA2d: a story-finale move whose effect still runs when the wait ends keeps polling (it used to hide the button for good: no later repaint)
     const done = b.over && !finaleBusy && !skillView && !koWait   // FB3-EV14: not while a skill replay is still playing (e8: reward button over a half-played ประสานพิพากษา)
-      ? `${challengeLine}<div class="row"><button class="${b.over === 'win' ? 'gold' : ''}" data-fin>${finLabel}</button></div>` : '';
+      ? `${challengeLine}<div class="row"><button class="${b.over === 'win' ? 'gold' : ''}" data-fin>${esc(tx(finLabel))}</button></div>` : '';
     if (done && (b.over === 'win' || b.over === 'lose') && !battleEndVoiced.has(b)) { battleEndVoiced.add(b); yamaVoice(b.over); }   // VO1: once per battle, when the result row is first shown (covers the combo-finish path that has no win/lose sfx)
 
     if (summonLayer && (b.over || phase || prepOn)) { summonLayer = false; summonPick = null; }
@@ -6277,9 +6286,9 @@ function openBattle(after) {
           : b.kind === 'zoneEvent' ? (() => { const ev = ZONE_EVENTS[b.zone]?.find(x => x.k === b.eventKey); return g.isFinalBattle(b) ? finalBannerLabel(b.encounter, b.wave, getLang()) : `${zoneEventText(ev?.title)}${ev?.waves ? ` · Wave ${b.wave}/${ev.waves.length}` : ''}`; })()
           : b.kind === 'devaTest' ? t('event.devaTest.title')
           : b.kind === 'prisonBreak' ? t('event.prisonBreak.title')
-          : b.kind === 'mob'   ? 'ผีบุกเข้าโซน'
-          : b.kind === 'questFight' ? `${b.title} · ${QUEST_FIGHTS[b.questId]?.ownerName || ''}`
-                               : 'วิญญาณขัดขืน',
+          : b.kind === 'mob'   ? tx('ผีบุกเข้าโซน')
+          : b.kind === 'questFight' ? [tx(b.title),txName(QUEST_FIGHTS[b.questId]?.ownerName)].filter(Boolean).join(' · ')
+                               : tx('วิญญาณขัดขืน'),
             { name: b.who, sub: b.sub, sp: b.sp }, {...view,choosingTarget}, act, false, fxNow,
             b.helper && Date.now() - b.helper.at < 1400 ? b.helper : null,
             '', squadMembers) +
@@ -10020,10 +10029,10 @@ function renderStoryTalk(root, lines, { actions = [], extraHtml = '', onEnd = ()
   return { drop, restage:() => { if (box) stage.mountPicture(); } };   // the picture behind was rebuilt under the talk
 }
 /** FB8-T2: a window that is really a conversation (pier, quest, guide ...): its rows go through the same converter, its buttons act on the last line. */
-function talkWindow(rows, { title = '', questCopy, actions = [], extraHtml = '', soul = '', cls = '' } = {}) {
+function talkWindow(rows, { title = '', translatedRows, actions = [], extraHtml = '', soul = '', cls = '' } = {}) {
   pauseForDlg(); dlg.replaceChildren(); openDlg(`story-talk ${cls}`.trim());
   const ctx=talkContext({soul});
-  const lines=cls.startsWith('quest-journal')?questTalkLines(rows,ctx,title,questCopy):scriptLines(rows.join('\n'),ctx,title);
+  const lines=(translatedRows||cls.startsWith('quest-journal'))?localizedTalkLines(rows,ctx,title,translatedRows):scriptLines(rows.join('\n'),ctx,title);
   return renderStoryTalk(dlg, lines, { actions, extraHtml, scene:{ sceneId:`window:${cls}`, soulArt:soul, partner:soul ? 'soul' : '' } });
 }
 /** The same for a window with a painting: the picture first, then the talk. false = nobody speaks in it. */

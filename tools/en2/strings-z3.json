@@ -226,7 +226,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Halvar"
   },
   {
     "id": "aa50ac707a7f4fcaea71",
@@ -241,7 +242,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Halvar"
   },
   {
     "id": "0601ec1f4b711b8d3a57",
@@ -287,7 +289,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Eirlin"
   },
   {
     "id": "0b775b3958248613d3d8",

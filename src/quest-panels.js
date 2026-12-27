@@ -98,7 +98,7 @@ export function questLine(q,raw){
 }
 
 // Stage the original script first so translations never change actors, sides or art.
-export function questTalkLines(rows,ctx,title,translated=rows.map(row=>tx(row))){
+export function localizedTalkLines(rows,ctx,title,translated=rows.map(row=>tx(row))){
  const script=rows.join('\n');
  const lines=scriptLines(script,ctx,title);
  if(getLang()!=='en')return lines;

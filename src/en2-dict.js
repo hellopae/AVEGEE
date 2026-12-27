@@ -1005,6 +1005,330 @@ export default new Map([
     "View details"
   ],
   [
+    "เรื่องแต่งของสำนักงานนรก",
+    "A Note from the Underworld Office"
+  ],
+  [
+    "ประวัติตัวละครทั้งหมดเป็นเรื่องแต่งของสำนักงานนรกในเกม ไม่ใช่คำสอนทางพุทธศาสนา ในพระสูตร ผลของกรรมเป็นไปตามการกระทำของแต่ละคน",
+    "The Underworld Office invented these biographies for the game. They do not represent Buddhist teachings. In the sutras, each person’s actions determine the fruits of their karma."
+  ],
+  [
+    "ยามา (ยมบาทน้อย)",
+    "Yama (Little Yama)"
+  ],
+  [
+    "ท่านคือยามา ลูกคนเล็กของพญายมบาท เติบโตมากับกองสำนวนในหอทะเบียนกรรม แต่ไม่เคยได้ตัดสินใครด้วยมือตัวเอง พ่อส่งท่านมาคุมสาขาที่เละที่สุดก่อน เพราะอยากให้รู้ว่าคำตัดสินทุกคำมีราคา และคนที่ตัดสินผู้อื่นได้ ต้องกล้ารับกรรมของตัวเองด้วย",
+    "You are Yama, Lord Yama’s youngest child. You grew up among the stacks of case files in the Hall of Karma, yet you’ve never passed judgment on a soul. Father put you in charge of his most chaotic branch first. He wants you to learn what every verdict costs, and to face your own karma as bravely as you judge others."
+  ],
+  [
+    "นิราอ่านสำนวนให้ท่านฟังทุกคดี และไม่ออกหมายถ้าเอกสารไม่ครบ ก่อนมาอยู่ข้างท่านเธอเป็นเสมียนฝ่ายคัดกรรม คอยทักว่าแฟ้มไหนส่งผิดชั้น แต่เสียงเธอแทบไม่เคยไปถึงใคร เธอจึงเลือกมายืนข้างแท่นที่ทุกบรรทัดถูกอ่านจนจบ และเป็นคนเดียวที่ตามท่านไปทุกสาขา",
+    "Nira reads every case aloud to you. If a single document is missing, she refuses to issue the warrant. As a clerk sorting karmic records, she used to flag files sent to the wrong level. Hardly anyone listened. She chose a place beside a bench where every last line gets read. She alone follows you to every branch."
+  ],
+  [
+    "พญายมบาท (พ่อ)",
+    "Lord Yama (Father)"
+  ],
+  [
+    "พญายมบาทคือพ่อของท่านและผู้ปกครองสุวรรณภูมิ เขาตัดสินวิญญาณมานานจนเชื่อว่าคำชมก็เป็นคำตัดสินอย่างหนึ่ง จึงให้เมื่อสมควรจริงเท่านั้น เขาไม่ตรวจแฟ้มโดยไม่อ่านให้จบ และไม่ลงมาเองถ้าท่านไม่ให้เขาเลือก",
+    "Your father rules Suvarnabhumi. After ages of judging souls, he considers even praise a form of judgment and gives it only when it’s earned. He reads every file to the end. He only comes down in person when you leave him no choice."
+  ],
+  [
+    "ทัณฑ์คุมกระทะทองแดงมาตั้งแต่รุ่นปู่ของท่าน ก่อนมาอยู่ที่นี่เขาเป็นพัศดีและช่างตีเหล็กที่เชื่อว่าทัณฑ์ยิ่งหนักยิ่งสอนคน จนวันที่เห็นผู้ต้องขังที่ตนสั่งสอนออกไปเกลียดโลกกว่าเดิม เขาจึงเตือนทุกคนว่าอย่าใส่แรงเกิน เพราะมันไม่จำ มันแค่เกลียด",
+    "Taan has tended the Copper Cauldron since your grandfather’s day. Once a warden and a blacksmith, he believed harsher punishment taught a better lesson. Then he saw a prisoner he’d disciplined leave with even more hatred for the world. Now he warns everyone, “Go too far and all they’ll remember is how much they hate you.”"
+  ],
+  [
+    "โกคุคุมทัณฑ์ประจำบูรพา เคยเป็นช่างตีตรวนที่ตีโซ่ตามหมายโดยไม่ถามว่าใครถูกล่าม วันนี้เขาอ่านชื่อบนหมายทุกฉบับก่อนลงมือ",
+    "Goku oversees punishment in the East. He once forged shackles to order without asking who would wear them. These days he reads the name on every warrant before he picks up his hammer."
+  ],
+  [
+    "โพเอน่าคุมทัณฑ์ประจำปัจฉิม เคยถือกุญแจคุกใต้ดินและเคยทำตามคำสั่งที่รู้ว่าผิดเพียงครั้งเดียว เสียงกุญแจคืนนั้นยังตามเขา เขาจึงไม่ลงทัณฑ์ก่อนได้เห็นสำนวน",
+    "Poena oversees punishment in the West. Once the keeper of a dungeon’s keys, he obeyed an order he knew was wrong just once. He can still hear the keys turning that night. Now he insists on seeing the case file before carrying out a sentence."
+  ],
+  [
+    "ซิสอ็อปคุมทัณฑ์ประจำนรกเครือข่าย เคยเป็นผู้ดูแลระบบที่แบนถาวรได้ในคลิกเดียว และกดไปหลายพันบัญชีโดยไม่เคยตามดูว่าเจ้าของไปทางไหนต่อ ตอนนี้เขาเฝ้าดูผลของทุกคำสั่งจนจบ",
+    "Sysop oversees punishment in Cyberhell. As a system administrator, he could ban an account for life with one click. He banned thousands without ever finding out what became of their owners. Now he follows every command through to its consequences."
+  ],
+  [
+    "เพลิงเคยเป็นนักพ่นไฟตามงานวัด จนคืนหนึ่งไฟของเขาลามไปทั้งแถวห้องแถว ไม่มีใครตายแต่หลายครอบครัวเสียบ้าน เขาจึงมารับเวรเร่งไฟด้วยหลักเดียวคือตามหมายเท่านั้น ไม่เกินและไม่ขาด แล้วบ่นว่าคดีไม่มันพอไปเรื่อย ๆ",
+    "Plerng used to breathe fire at temple fairs. One night the flames spread along a whole row of shophouses. Everyone survived, but several families lost their homes. Now he stokes the fires by one rule. Give them exactly the heat the warrant calls for. He still complains that the cases are dull."
+  ],
+  [
+    "โฮมุระคุมไฟประจำบูรพา เคยเป็นลูกมือเตาเผาที่เร่งไฟให้ทันเทศกาลจนเตาร้าวและถ้วยชามของหมู่บ้านพังทั้งเตา เขาจึงรอคำสั่งในหมายทุกครั้งก่อนเพิ่มไฟ",
+    "Homura tends the fires of the East. As a kiln hand rushing to meet a festival deadline, he drove the heat so high the kiln cracked, ruining an entire village’s worth of pottery. Now he waits for a warrant before turning up the heat."
+  ],
+  [
+    "อ็อกเนียนคุมไฟประจำปัจฉิม เคยเป็นลูกช่างตีเหล็กที่ก่อไฟแรงเกินจนโรงนาข้างบ้านลุกทั้งหลัง ไม่มีใครเอาผิดเขา แต่เขาไม่เคยลืมกลิ่นฟางไหม้",
+    "Ognien tends the fires of the West. A blacksmith’s son, he once built a fire so fierce it burned down the neighboring barn. No one held him responsible. He still remembers the smell of burning straw."
+  ],
+  [
+    "เทอร์โบคุมไฟประจำนรกเครือข่าย เคยเป็นสตรีมเมอร์ที่ดันเครื่องเกินพิกัดจนห้องเซิร์ฟเวอร์ของชุมชนเล็ก ๆ ไหม้ในคืนเดียว วันนี้เขาเร่งเต็มสปีดเท่าที่หมายอนุญาตและไม่เกินแม้แต่หนึ่งเปอร์เซ็นต์",
+    "Turbo tends the fires of Cyberhell. When he was a streamer, he pushed his rig so hard that a small community’s server room went up in flames overnight. Now he runs at the top speed the warrant allows, never a single percent faster."
+  ],
+  [
+    "กานต์เคยเป็นผู้ช่วยเสมียนศาลที่ขึ้นชื่อว่าจับโกหกแม่น เขาเคยปักใจว่าพยานปากหนึ่งเล่าเรียงลำดับเป๊ะเกินไปจึงต้องแต่งเรื่อง ทั้งที่เธอแค่ซ้อมมาเพราะกลัวพูดผิด หลังจากนั้นเขาไม่ตัดสินจากความรู้สึกอีก และขอเวลาอ่านบรรทัดสุดท้ายทุกครั้ง",
+    "Kan was a court clerk’s assistant with a gift for spotting lies. Once he was sure a witness had invented her story because she told it in perfect order. She’d rehearsed it for fear of getting it wrong. Since then, he’s set his hunches aside and always asks for time to read the last line."
+  ],
+  [
+    "ซาโตริอ่านสำนวนประจำบูรพา ตลาดเก่าเคยเรียกเขาว่าคนอ่านใจออก จนเรียนรู้ภายหลังว่าอ่านออกไม่เท่ากับเข้าใจ เขาจึงอ่านทุกสำนวนสองรอบและถามต่ออีกหนึ่งข้อทุกครั้ง",
+    "Satori reads case files in the East. People in the old market called him a mind reader. It took him a while to learn how far reading a mind can be from understanding it. He now reads each file twice and always asks one more question."
+  ],
+  [
+    "ซิบิลอ่านสำนวนประจำปัจฉิม เคยเป็นผู้ทำนายที่แม่นมากพอจนไม่มีใครกล้าแย้ง และเคยทำนายผิดเพียงครั้งเดียวที่ไม่มีใครกล้าบอก ตอนนี้ซิบิลบอกท่านเสมอว่าเห็นเท่านี้ ที่เหลือท่านต้องดูเอง",
+    "Sibyl reads case files in the West. As an oracle, Sibyl was right so often that nobody dared disagree. The one time a prophecy was wrong, nobody dared say so. Now Sibyl always tells you, “This is as far as I can see. You’ll have to look at the rest yourself.”"
+  ],
+  [
+    "ไซเฟอร์อ่านสำนวนประจำนรกเครือข่าย เคยเป็นนักวิเคราะห์ความปลอดภัยที่รู้ทันตัวเลขปลอมก่อนใคร และเคยส่งรายงานเตือนที่ไม่มีใครเปิดอ่าน เขาจึงเปิดอ่านทุกสำนวนถึงบรรทัดสุดท้ายเสมอ",
+    "Cipher reads case files in Cyberhell. As a security analyst, he spotted doctored figures before anyone else. Once he sent a warning that nobody opened. Now he opens every file and reads it to the last line."
+  ],
+  [
+    "บุญเป็นเด็กเผ่าปีศาจในนรกนี้ กำพร้าเพราะสงครามในอดีต และรอดมาได้เพราะเจ้าแม่กวนอิมช่วยไว้ ด้วยความซาบซึ้งในบุญคุณ เขาจึงถือศีลปฏิบัติธรรมตามท่าน ไม่ใช่พระหรือเณร วันนี้บุญดูแลกำลังใจชาวสุวรรณภูมิ จุดธูปให้ทุกดวงที่เพิ่งจากไป และยังไม่ค่อยกล้าปฏิเสธใคร",
+    "Boon is a young demon orphaned by an old war in this hell. Guanyin saved his life. In gratitude he follows her precepts and practices the Dharma as a lay devotee. He has never taken vows as a monk or novice. Today he tends to morale in Suvarnabhumi, lights incense for every newly departed soul and still finds it hard to say no."
+  ],
+  [
+    "เมกุมิเป็นเด็กเผ่าปีศาจ กำพร้าจากสงครามในอดีต เจ้าแม่กวนอิมช่วยเขาไว้ เขาซาบซึ้งในบุญคุณจึงถือศีลปฏิบัติธรรมตามท่าน ไม่ใช่พระหรือเณร วันนี้เมกุมิดูแลกำลังใจชาวบูรพา ใจดีจนไม่ค่อยปฏิเสธใคร และกำลังเรียนรู้ว่าความใจดีที่ไม่มีขอบเขต บางครั้งทำให้คนอื่นเจ็บแทนตน",
+    "Megumi is a young demon orphaned by an old war. Guanyin saved him, and in gratitude he follows her precepts and practices the Dharma as a lay devotee. He has never taken vows as a monk or novice. He keeps spirits up in the East. Too kind to turn anyone away, he’s learning that when he sets no limits, someone else can get hurt."
+  ],
+  [
+    "เกรซดูแลกำลังใจชาวปัจฉิม เคยเป็นพยาบาลสถานพักผู้ป่วยระยะท้ายที่รับปากผู้ป่วยหลายคนว่าจะไม่บอกครอบครัวด้วยความเมตตา จนรู้ภายหลังว่าความจริงที่ปิดไว้กลายเป็นภาระของคนที่ยังอยู่",
+    "Grace keeps spirits up in the West. As a hospice nurse, she often promised patients she would keep their secrets from their families. She meant it as a kindness. Only later did she learn how heavily those untold truths weighed on the people left behind."
+  ],
+  [
+    "บัฟเฟอร์เป็นเด็กเผ่าปีศาจ กำพร้าจากสงครามในอดีต เจ้าแม่กวนอิมช่วยเขาไว้ เขาซาบซึ้งในบุญคุณจึงถือศีลปฏิบัติธรรมตามท่าน ไม่ใช่พระหรือเณร วันนี้บัฟเฟอร์ดูแลกำลังใจชาวนรกเครือข่าย คอยรับฟังเรื่องเศร้าของคนแปลกหน้าทุกคืน และกำลังเรียนรู้ที่จะพักก่อนรับเรื่องต่อไป",
+    "Buffer is a young demon orphaned by an old war. Guanyin saved him, and in gratitude he follows her precepts and practices the Dharma as a lay devotee. He has never taken vows as a monk or novice. He looks after morale in Cyberhell, listening to strangers’ sorrows every night. He’s learning to rest before taking on another story."
+  ],
+  [
+    "ดำเคยขนข้าวสารกะดึกให้ค่ายพักพิงผู้ประสบภัยน้ำท่วม วันที่แม่เสียเงินกับแชร์จนหนี้ตกมาที่เขา เขาแอบหักข้าวสารไปขายทีละกระสอบ และคนในค่ายต้องอดไปหลายวัน วันนี้เขาถือเสบียงทุกห่อด้วยมือที่ระวังกว่าใคร และขอแค่ได้หลับสนิทสักคืน",
+    "Dam hauled rice on the night shift at a flood shelter. When his mother lost money in a savings circle, her debts fell to him. He secretly sold the rice one sack at a time, leaving people at the shelter hungry for days. Now he handles each parcel of supplies with extraordinary care. All he wants is one good night’s sleep."
+  ],
+  [
+    "คุโรขนเสบียงประจำบูรพา เคยเป็นกุลีตลาดเก่ากะดึกที่หักข้าวของโรงทานวัดไปใช้หนี้ครั้งหนึ่ง และไม่เคยลืมแถวคนที่รอข้าวไม่ได้ วันนี้เขานับทุกห่อสองรอบก่อนส่ง",
+    "Kuro carries supplies in the East. Once a night porter at the old market, he took rice from a temple kitchen to pay a debt. He never forgot the line of people who went without a meal. Now he counts every parcel twice before delivery."
+  ],
+  [
+    "นัวร์ขนเสบียงประจำปัจฉิม เคยเป็นคนงานท่าเรือกะกลางคืนที่หักขนมปังของโรงทานฤดูหนาวไปขายครั้งหนึ่ง ตอนนี้เขาไม่ยอมให้ลังไหนขาดแม้แต่ก้อนเดียว",
+    "Noir carries supplies in the West. Working nights at the docks, he once stole bread from a winter soup kitchen to sell. These days he won’t let a crate leave even one loaf short."
+  ],
+  [
+    "ดาร์กเน็ตขนเสบียงประจำนรกเครือข่าย เคยเป็นช่างเทคนิคกะดึกที่ขายพื้นที่สำรองของคลังข้อมูลการกุศลเพื่อใช้หนี้ จนข้อมูลของหลายครอบครัวหายไปชั่วคืน เขาจึงนับพื้นที่สำรองทุกกิกะไบต์ก่อนปล่อยของ",
+    "Darknet carries supplies in Cyberhell. As a night technician, he sold a charity’s backup storage to pay his debts. Several families lost their records overnight. Now he accounts for every gigabyte of spare capacity before releasing a shipment."
+  ],
+  [
+    "กุมภัณฑ์ ยักษ์ที่ปรากฏตัวมาช่วยยามาสู้ที่ประตูชายแดนสุวรรณภูมิ แล้วรับหน้าที่เฝ้าประตูนับแต่นั้น เขาเคยเป็นยักษ์ที่เบียดเบียนผู้เดินทาง จนวันหนึ่งพบผู้ทรงศีลที่ไม่หนีและไม่ตอบโต้ จึงปฏิญาณว่าจะยืนเฝ้าประตูแทนการล่า เขาไม่ยอมนั่งต่อหน้าผู้ใหญ่ และไม่ยอมให้ใครบอกว่าเขาเหงา",
+    "Kumphan came to Yama’s aid at the Suvarnabhumi border and has guarded the gate ever since. This yaksha once preyed on travelers. Then he met a holy person who neither fled nor fought back, and vowed to stand guard instead of hunting. He refuses to sit in the presence of his elders. He also refuses to let anyone call him lonely."
+  ],
+  [
+    "กวนอูเฝ้าประตูบูรพาและถือหน้าที่มาก่อนความเกรงใจ แม้ยมทัตเอ่ยปากขอทางก็ยังไม่ให้ผ่าน ต่อเมื่อฟันสุดแรงแล้วเห็นว่าท่านไม่มีเจตนาร้าย เขาจึงลดง้าวยอมรับ และรับปากว่าเรียกเมื่อใดก็จะมา เขาไม่ออมมือเมื่อสู้ แต่ไม่ฟันผู้ที่ล้ม",
+    "Guan Yu guards the eastern gate. Duty comes first, even when Yomathat himself asks to pass. Only after striking with all his strength and seeing you meant no harm did he lower his blade and pledge to come whenever you called. He never holds back in a fight, yet he never strikes a fallen foe."
+  ],
+  [
+    "แวน เฮลซิง",
+    "Van Helsing"
+  ],
+  [
+    "แวน เฮลซิงเป็นหมอที่ตามวาลดริกมาเกือบสองร้อยปี ทั้งก่อนตายและหลังตาย เขาเคยเชื่อว่ารู้ทันทุกเสียงกล่อมจนวันที่ไม่ทัน นับแต่นั้นจึงไม่เชื่อแม้แต่ตัวเองก่อนมีหลักฐาน เมื่อท่านยืนขวางเพื่ออ่านบัญชีก่อนตัดสิน เขาจึงลดไม้เรียวแหลมลง แล้วขอเฝ้าด่านปัจฉิมให้ท่าน",
+    "This doctor has pursued Valdric for nearly two centuries, in life and beyond it. He thought he could resist any beguiling voice until one slipped past him. Now he demands proof even of his own convictions. When you stood in his way to read the ledger before passing judgment, he lowered his stake and offered to guard the western border."
+  ],
+  [
+    "WATSON-03 คือหุ่นผิวเงินเทาที่ก้าวออกมาช่วยท่านในศึกโทรจัน-9 เมื่อ HOME-67 เรียกผู้เฝ้าด่าน เขาพกแผ่นบันทึกไว้ที่แขน ตอบตามตัวอักษร และจำได้ทุกบรรทัด หลังศึกเขารับหน้าที่เฝ้านรกเครือข่ายในนามของท่าน โดยไม่ขอให้ท่านเชื่อเขาก่อนเห็นหลักฐาน ขอเพียงให้เรียกเมื่อต้องการพยานที่ไม่ลืม",
+    "When HOME-67 called for a gatekeeper during the battle with Trojan-9, this silver-gray machine stepped forward. WATSON-03 carries a record on his arm, answers literally and remembers every line. After the battle he took charge of Cyberhell’s gate. He asks you to look at the evidence before trusting him, and to call whenever you need a witness who never forgets."
+  ],
+  [
+    "จ้าวเหวิน",
+    "Zhao Wen"
+  ],
+  [
+    "จ้าวเหวินดูแลบัลลังก์บูรพา เคยเป็นผู้พิพากษาเมืองที่ฟังจนจบก่อนตัดสินเสมอ เขารู้ดีว่าท่านมาจากสุวรรณภูมิ แต่ยืนยันว่าความเป็นธรรมไม่มีถิ่นกำเนิด เขาเป็นฝ่ายบริหารของสาขา ส่วนเหลียนกังเป็นฝ่ายตรวจ ทั้งสองไม่เคยนั่งโต๊ะเดียวกัน",
+    "Zhao Wen presides over the eastern throne. As a city magistrate, he always heard people out before ruling. He knows you come from Suvarnabhumi and insists that justice has no birthplace. He runs the branch while Lian Gang inspects it. The two have never shared a desk."
+  ],
+  [
+    "ฮาลวาร์",
+    "Halvar"
+  ],
+  [
+    "ฮาลวาร์ดูแลบัลลังก์ปัจฉิม เคยเป็นผู้พิพากษาท่าเรือที่ตัดสินด้วยโคมดวงเดียวในคืนยาว เขาเกลียดคำพูดฟุ่มเฟือย และเกลียดคำตัดสินพลาดซ้ำยิ่งกว่า คนที่เขาจะฟังด้วยความตั้งใจคือคนที่พูดสั้นและตรงจุด",
+    "Halvar presides over the western throne. Once a harbor magistrate, he spent long nights judging cases by the light of a single lantern. He hates wasted words and hates repeating a bad judgment even more. Speak plainly and briefly, and you’ll have his full attention."
+  ],
+  [
+    "เน็กซาร",
+    "Nexar"
+  ],
+  [
+    "เน็กซารดูแลบัลลังก์นรกเครือข่าย เคยเป็นผู้ไกล่เกลี่ยข้อพิพาทออนไลน์ที่เชื่อว่าข้อมูลไม่โกหก เขาจึงตัดสินจากบันทึกอย่างเดียว จนวันที่บันทึกฉบับหนึ่งถูกปลอม ท่านจะเห็นว่าเขายังย้ำคำว่าระบบไม่ผิดพลาด แต่ไม่ได้พูดด้วยความมั่นใจเหมือนแต่ก่อน",
+    "Nexar presides over Cyberhell’s throne. As an online mediator, he believed data never lied. He ruled on the logs alone until the day someone forged one. You’ll still hear him insist the system makes no mistakes. Listen closely and you’ll hear how much less certain he sounds."
+  ],
+  [
+    "ยมทัตคือพี่ใหญ่ของท่านและผู้ตรวจการสาขาสุวรรณภูมิ เขาเติบโตมาในเงาเดียวกับท่านและรู้ดีว่าพ่อไม่ชมง่าย จึงมาทดสอบท่านก่อนที่พ่อจะทำ เมื่อท่านชนะ เขาไม่ได้แพ้ เขาเพียงส่งต่อโซนนี้ แล้วเดินไปส่งท่านถึงประตูบูรพา",
+    "Your eldest brother inspects the Suvarnabhumi branch. He grew up in the same shadow you did and knows how hard Father’s praise is to earn. That’s why he came to test you before Father could. When you won, he considered it a handover. He left the zone in your care and walked you all the way to the eastern gate."
+  ],
+  [
+    "เหลียนกังคือแม่ทัพตรวนบูรพา ผู้ตรวจการที่ไม่ให้ใครเข้าสาขาโดยไม่ผ่านแถว เขาเคยสั่งทหารด้วยวินัยจนเหนื่อยเกินกว่าจะถามว่าวินัยนั้นปกป้องใคร ท่านผ่านการตรวจของเขาเมื่อยืนตรงได้ทั้งที่เป็นคนต่างถิ่น",
+    "Lian Gang, General of the Eastern Chains, inspects everyone who enters the branch. Nobody skips the line. He drilled his troops so tirelessly that he had no strength left to ask whom all that discipline protected. You passed his inspection when he saw you stand tall on foreign ground."
+  ],
+  [
+    "เซเวอรินคืออัศวินบัญชีปัจฉิม ผู้ตรวจการที่ตรวจทุกตัวเลขสองรอบ และเชื่อว่าบัลลังก์ควรเป็นของคนที่บัญชีไม่เคยผิด เขาเป็นคู่แข่งของฮาลวาร์มานาน และยอมปิดบัญชีให้ท่านเมื่อตัวเลขในมือบอกว่าท่านชนะจริง",
+    "Severin, Knight of the Western Ledger, checks every figure twice. This inspector believes the throne belongs to someone whose books have never been wrong. A longtime rival of Halvar, he agreed to close your accounts when the figures in his own hands proved you had won."
+  ],
+  [
+    "อาร์คอน-ศูนย์คือจอมข้อมูลไซเบอร์ ผู้ตรวจการระบบประจำนรกเครือข่าย เขาเชื่อว่าคำตัดสินที่ถูกต้องคือคำตัดสินที่ไม่มีใครต้องเลือก จึงเขียนระบบให้ตัดสินแทนทุกคนและครอบหัวหน้าทั้งสี่โซนไว้ เขายังต้องปิดบัญชีของตัวเอง ที่แท่นเดียวกับที่เขาพยายามไม่ให้ใครได้ยืน",
+    "Archon-Zero is Cyberhell’s master of data and inspector of systems. To him, a perfect verdict requires no one to make a choice. He wrote a system to judge for everyone and brought all four rulers under its control. His own account still awaits settlement at the very bench he tried to keep everyone from reaching."
+  ],
+  [
+    "ทัณฑสูรคุมชายแดนสุวรรณภูมิด้วยทัพปีศาจของตน ตำนานเล่าว่าเขาถูกขับจากเมืองฟ้าขณะเมาสุรา เขาหวงเกียรติของผู้เฝ้าด่าน และดูถูกท่านว่าตัวเล็กเสมอ แม้ในวันที่ท่านชนะ เมื่อพ่ายแล้วเขาไม่เฝ้าเพื่อขวางท่านอีก แต่ยังเฝ้าอยู่ และยังชอบวัดฝีมือ",
+    "Tanthasura commands a demon army on the Suvarnabhumi border. Legend says he was cast out of the celestial city for drunkenness. Fiercely proud of his post, he kept calling you little even on the day you beat him. He still stands guard, though he no longer bars your way. He’s always up for another test of skill."
+  ],
+  [
+    "อากุระคือโอนิผู้เฝ้าชายแดนบูรพา ปีศาจที่เกิดจากความแค้นที่เคยถูกล่ามโซน และไม่เคยไว้ใจคนต่างถิ่น เมื่อท่านชนะ เขาถอดโซนจากข้อมือมาพันด้ามดาบให้ ด้วยคำว่ามันเคยล่ามข้า ตอนนี้มันเป็นของเจ้า",
+    "Akura is the oni who guards the eastern border. Born of resentment and once bound in chains, he trusted no outsider. When you defeated him, he unwound the chain from his wrist and wrapped it around your sword hilt. “It once bound me. Now it’s yours.”"
+  ],
+  [
+    "วาลดริกคือเจ้าแห่งแวมไพร์ผู้ครองชายแดนปัจฉิมในแบบของเขา สุภาพและเยือกเย็น เขาเคยใช้อำนาจเหนือผู้เช่าที่ดินมานานหลายชั่วอายุ ตอนนี้ราตรีของเขายาวเกินไปแล้ว เมื่อพ่ายเขายกไม้เท้าที่มีใบมีดซ่อนอยู่ให้ ด้วยท่าทีของคนที่ยอมรับผู้ชนะได้อย่างมีสไตล์",
+    "The vampire lord Valdric rules the western border with impeccable manners and icy calm. He held power over generations of tenants. By now even he has found the night too long. In defeat he presented you with a cane concealing a blade, conceding victory with his customary elegance."
+  ],
+  [
+    "โทรจัน-9 คือม้าไม้ปีศาจที่ถูกสร้างขึ้นเป็นประตูหลังของนรกเครือข่าย ในท้องของเขามีของซ่อนอยู่ทุกครั้งที่เปิด และทุกครั้งมีกับดักปนอยู่ เมื่อสิทธิ์ควบคุมของผู้สร้างถูกถอน เขายังเฝ้าประตูต่อในโหมดเดิม จนวันที่เปิดท้องโดยไม่มีกับดักเป็นครั้งแรก",
+    "Trojan-9 is a demonic wooden horse built as a back door into Cyberhell. Every time his belly opened, it held something hidden, always with a trap among the contents. Even after his maker lost control, he kept guarding the gate as programmed. Then one day he opened his belly and, for the first time, there was no trap."
+  ],
+  [
+    "อรุณเดช",
+    "Arunadet"
+  ],
+  [
+    "อรุณเดชเป็นเทวดาจากเบื้องบนที่ลงมาดูว่าผู้คุมคนใหม่ตัดสินเป็นหรือไม่ เขาไม่มาในร่างเทวดา แต่แต่งเป็นขอทานผู้แบ่งอาหารให้ผู้อื่น แล้วรอดูว่าท่านจะส่งเขาไปทางไหน ถ้าท่านรู้ทัน เขาจะยกมือรับ ถ้าไม่ กรรมจะตกที่ท่านเต็ม ๆ",
+    "Arunadet came down from heaven to see whether the new keeper could judge fairly. He arrived disguised as a beggar who shared his food with others and waited to see where you would send him. See through the disguise and he’ll raise his hands in acknowledgment. Miss it and the full weight of that karma falls on you."
+  ],
+  [
+    "คุโรฮะ",
+    "Kuroha"
+  ],
+  [
+    "คุโรฮะเป็นเทวดาแห่งลมที่ลงมาช่วยดับไฟคุกบูรพา เมื่อไฟสงบแล้วเขาขอทดสอบว่าท่านใช้พลังเป็นหรือไม่ พัดของเขาไล่ไฟและคนใจร้อนให้เย็นลงได้เท่ากัน ผู้ที่ผ่านการทดสอบจะได้พัดสายลมไปใช้เอง",
+    "Kuroha, a wind deva, came down to help put out the eastern prison fire. Once the flames died down, he asked to test your command of your powers. His fan cools a hot temper as easily as it quells a fire. Pass his test and the Wind Fan is yours to wield."
+  ],
+  [
+    "เอียร์ลิน",
+    "Eirlin"
+  ],
+  [
+    "เอียร์ลินเป็นเทวดาตำแหน่งวาลคีรี ผู้ถือหอกประจำปัจฉิม ลงมาปราบแวมไพร์ แต่ท่านปราบไปก่อนแล้ว จึงขอทดสอบฝีมือท่านแทน ไม่ใช่เพราะไม่เชื่อ แต่เพราะอยากเห็นด้วยตาว่าผู้ที่ชนะวาลดริกเป็นอย่างไร ผู้ที่ผ่านจะได้หอกวาลคีรีไปใช้เอง",
+    "Eirlin is a Valkyrie, the celestial spear bearer of the West. She descended to slay a vampire, only to find you’d already done it. She asked to test your skill because she wanted to see for herself who had beaten Valdric. Pass her test and you can wield the Valkyrie Spear."
+  ],
+  [
+    "ลูเมน-01",
+    "Lumen-01"
+  ],
+  [
+    "ลูเมน-01 คือเทวดาผู้คุมประตูแห่งนรกเครือข่าย ผู้คัดคนเข้าออกด้วยแสง เมื่อทัณฑ์และพ่อค้าเข้ามาพร้อมของที่ตรวจไม่ผ่าน เขาจึงจับไว้ก่อนตามระเบียบ ท่านชนะเขาได้ แต่ระเบียบของเขาไม่ได้ผิดทั้งหมด เพียงใช้ไม่ครบ",
+    "Lumen-01 is Cyberhell’s celestial gatekeeper, screening everyone who passes with a beam of light. When Taan and the merchant arrived with goods that failed inspection, he followed procedure and detained them. You defeated him. His rules had merit, but he’d applied only part of them."
+  ],
+  [
+    "พ่อค้านรก (พ่อค้าควันทอง)",
+    "The Underworld Merchant (Golden Smoke Merchant)"
+  ],
+  [
+    "พ่อค้าควันทองนั่งอยู่ท่าเรือซ้ายทุกโซน ซื้อของจากสนามรบและขายของที่ทำให้ท่านรอด เขาเคยเป็นพ่อค้าข้ามแดนที่ขายให้คนจำเป็นที่สุดในราคาแพงที่สุด ของบนแผงเขาวันนี้ล่องมาในควันของเซ่นที่ญาติจุดให้ผู้ตาย และเขาไม่เคยบอกว่าชิ้นไหนมีเจ้าของ",
+    "The Golden Smoke Merchant sits at the left pier in every zone. He buys battlefield spoils and sells what keeps you alive. Once a cross-border trader, he charged the highest prices to those in greatest need. Today his wares drift in on the smoke of offerings families burn for the dead. He never tells you which ones still have owners."
+  ],
+  [
+    "ทัณฑ์มีลูกชายคนหนึ่งอยู่แดนไกล สองพ่อลูกไม่ได้คุยกันมานานแล้ว",
+    "Taan has a son in a distant land. It’s been a long time since father and son last spoke."
+  ],
+  [
+    "ทัณฑ์มีลูกชายคนหนึ่งชื่อซิสอ็อปอยู่นรกเครือข่าย ผมสีเทาและเขี้ยวคู่เดียวกัน สองพ่อลูกไม่ได้คุยกันมานานแล้ว",
+    "His son Sysop lives in Cyberhell. They share the same gray hair and twin fangs. It’s been a long time since father and son last spoke."
+  ],
+  [
+    "เขามีพ่ออยู่แดนไกล และยังไม่รู้ว่าจะเริ่มคุยกับพ่ออย่างไร",
+    "His father lives far away. He still doesn’t know how to start a conversation with him."
+  ],
+  [
+    "เขาเป็นลูกชายของทัณฑ์แห่งสุวรรณภูมิ และยังไม่รู้ว่าจะเริ่มคุยกับพ่ออย่างไร",
+    "His father is Taan of Suvarnabhumi. He still doesn’t know how to start a conversation with him."
+  ],
+  [
+    "เขามีพี่น้องแฝดอยู่แดนไกล ไฟของทั้งคู่ลุกจากตระกูลเดียวกัน",
+    "He has a twin in a distant land. Fire runs in their family."
+  ],
+  [
+    "เขามีพี่น้องแฝดชื่อเทอร์โบอยู่นรกเครือข่าย ไฟของทั้งคู่ลุกจากตระกูลเดียวกัน",
+    "His twin Turbo lives in Cyberhell. Fire runs in their family."
+  ],
+  [
+    "เขามีแฝดพี่อยู่แดนไกล",
+    "His older twin lives far away."
+  ],
+  [
+    "เขาเป็นแฝดน้องของเพลิงแห่งสุวรรณภูมิ",
+    "He’s the younger twin of Plerng of Suvarnabhumi."
+  ],
+  [
+    "เขามีน้องชายคนหนึ่งอยู่แดนไกล ที่อ่านถึงบรรทัดสุดท้ายเหมือนกัน",
+    "Somewhere far away, his younger brother also reads to the very last line."
+  ],
+  [
+    "เขามีน้องชายชื่อไซเฟอร์อยู่นรกเครือข่าย ที่อ่านถึงบรรทัดสุดท้ายเหมือนกัน",
+    "His younger brother Cipher lives in Cyberhell and also reads to the very last line."
+  ],
+  [
+    "เขามีพี่ชายอยู่แดนไกล",
+    "He has an older brother in a distant land."
+  ],
+  [
+    "เขาเป็นน้องชายของกานต์แห่งสุวรรณภูมิ",
+    "He’s the younger brother of Kan of Suvarnabhumi."
+  ],
+  [
+    "ยังมีอีกสองคนอยู่แดนไกล ที่เจ้าแม่ช่วยไว้พร้อมกับเขา และโตมาด้วยกันเหมือนพี่น้อง",
+    "Guanyin saved two other children alongside him. They grew up like siblings, though both now live far away."
+  ],
+  [
+    "เมกุมิแห่งบูรพาคือเด็กที่เจ้าแม่ช่วยไว้พร้อมกับเขา โตมาด้วยกันเหมือนพี่น้อง และยังมีอีกคนอยู่แดนไกล",
+    "Guanyin saved him alongside Megumi of the East and one other child who now lives far away. They grew up like siblings."
+  ],
+  [
+    "บัฟเฟอร์แห่งนรกเครือข่ายคือเด็กที่เจ้าแม่ช่วยไว้พร้อมกับเขา โตมาด้วยกันเหมือนพี่น้อง และยังมีอีกคนอยู่แดนไกล",
+    "Guanyin saved him alongside Buffer of Cyberhell and one other child who now lives far away. They grew up like siblings."
+  ],
+  [
+    "เมกุมิแห่งบูรพาและบัฟเฟอร์แห่งนรกเครือข่าย คือเด็กที่เจ้าแม่ช่วยไว้พร้อมกับเขา ทั้งสามโตมาด้วยกันเหมือนพี่น้อง",
+    "Guanyin saved him alongside Megumi of the East and Buffer of Cyberhell. The three grew up like siblings."
+  ],
+  [
+    "บุญแห่งสุวรรณภูมิคือเด็กที่เจ้าแม่ช่วยไว้พร้อมกับเขา โตมาด้วยกันเหมือนพี่น้อง และยังมีอีกคนอยู่แดนไกล",
+    "Guanyin saved him alongside Boon of Suvarnabhumi and one other child who now lives far away. They grew up like siblings."
+  ],
+  [
+    "เขามีน้องชายและลูกพี่ลูกน้องอยู่แดนไกล",
+    "His younger brother and his cousin both live far away."
+  ],
+  [
+    "เขามีน้องชายชื่อดาร์กเน็ตอยู่นรกเครือข่าย และลูกพี่ลูกน้องอีกคนอยู่แดนไกล",
+    "His younger brother Darknet lives in Cyberhell. He also has a cousin in a distant land."
+  ],
+  [
+    "เขามีน้องชายอยู่แดนไกล และลูกพี่ลูกน้องชื่อนัวร์อยู่ปัจฉิม",
+    "His younger brother lives far away, and his cousin Noir lives in the West."
+  ],
+  [
+    "เขามีน้องชายชื่อดาร์กเน็ตอยู่นรกเครือข่าย และลูกพี่ลูกน้องชื่อนัวร์อยู่ปัจฉิม",
+    "His younger brother Darknet lives in Cyberhell, and his cousin Noir lives in the West."
+  ],
+  [
+    "เขามีลูกพี่ลูกน้องคนหนึ่งอยู่แดนไกล",
+    "He has a cousin in a distant land."
+  ],
+  [
+    "เขาเป็นลูกพี่ลูกน้องของดำแห่งสุวรรณภูมิ",
+    "He’s a cousin of Dam of Suvarnabhumi."
+  ],
+  [
+    "เขามีพี่ชายคนหนึ่งอยู่แดนไกล",
+    "His older brother lives far away."
+  ],
+  [
+    "เขาเป็นน้องชายของดำแห่งสุวรรณภูมิ",
+    "He’s the younger brother of Dam of Suvarnabhumi."
+  ],
+  [
     "อ่านชื่อบนหมายทุกฉบับก่อนลงมือ",
     "Read the name on every warrant before acting"
   ],
@@ -6563,5 +6887,61 @@ export default new Map([
   [
     "นิรา: \"รับทราบค่ะ\"",
     "Nira: \"Understood.\""
+  ],
+  [
+    "ประวัติตัวละคร",
+    "Character Histories"
+  ],
+  [
+    "วงศ์เดียวกัน คนละยุค เวลาในนรกไม่เรียงตามปี",
+    "One family, different eras. Time runs differently in hell."
+  ],
+  [
+    "ยมทูตแต่ละโซนเป็นคนละคน พ่อค้าควันทองเป็นคนเดียวกันทุกโซน",
+    "Each zone has its own reapers. The Golden Smoke Merchant is the same person wherever you meet him."
+  ],
+  [
+    "ฟังนางสีดา",
+    "Hear Sita out"
+  ],
+  [
+    "กลับไปพักแล้วท้าใหม่",
+    "Rest and try again"
+  ],
+  [
+    "กลับไปคุยต่อ",
+    "Resume the conversation"
+  ],
+  [
+    "กลับไปตั้งหลัก",
+    "Regroup"
+  ],
+  [
+    "เก็บไอเท็มที่ตก",
+    "Collect loot"
+  ],
+  [
+    "เปิดทางไปโซนถัดไป",
+    "Open the next zone"
+  ],
+  [
+    "ลากเข้าสถานี",
+    "Take the soul to the station"
+  ],
+  [
+    "กลับไปตั้งหลักที่สะพาน",
+    "Regroup at the bridge"
+  ],
+  [
+    "ถอยกลับเข้าประตู",
+    "Fall back through the gate"
+  ],
+  [
+    "ถอยกลับไปตั้งหลัก",
+    "Retreat and regroup"
+  ],
+  [
+    "ปล่อยเขากลับเข้าคิว",
+    "Return the soul to the queue"
   ]
 ]);

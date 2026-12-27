@@ -689,7 +689,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Nexar"
   },
   {
     "id": "77f4b1c159d263cc3690",
@@ -704,7 +705,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Nexar"
   },
   {
     "id": "370377b8740fef649a2d",
@@ -750,7 +752,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "missing"
+    "status": "en_not_shown",
+    "en": "Lumen-01"
   },
   {
     "id": "5b03887265000996c461",

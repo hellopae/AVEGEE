@@ -6646,8 +6646,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "The Deva Tester"
+    "status": "has_en",
+    "en": "Arunadet"
   },
   {
     "id": "a538e9e042b1d6747319",
@@ -8599,7 +8599,7 @@
     "template": false,
     "variables": [],
     "status": "en_not_shown",
-    "en": "The Deva Tester"
+    "en": "Arunadet"
   },
   {
     "id": "8fe96f2377257cfff170",
@@ -8806,7 +8806,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Case 12 · Sita"
   },
   {
@@ -8918,7 +8918,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Hanuman Yields"
   },
   {
@@ -8966,7 +8966,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "PHANTOM-404: Sita's file was altered by someone who appears in no branch registry. A soul not yet due was called down. Nira will keep checking the older files."
   },
   {
@@ -9191,7 +9191,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Open the truth · Nira"
+    "en": "Ask Nira"
   },
   {
     "id": "4cdd5a399e627684da52",
@@ -9207,7 +9207,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Nira: \"Sir, I am not easy about this file. I suggest putting the case on hold while it is checked. There is no need to rule in haste.\""
+    "en": "Nira: \"Sir, something about this file troubles me. I suggest putting the case on hold while it is checked. There is no need to rule in haste.\""
   },
   {
     "id": "ae3cc4f296521ef08a0a",
@@ -9514,7 +9514,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "The ER Nurse Case"
   },
   {
@@ -9530,7 +9530,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "The handwriting behind the swapped numbers in the source file belongs to Nira's old deskmate"
   },
   {
@@ -9546,7 +9546,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Understood"
   },
   {
@@ -9562,8 +9562,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Narration: The dais trembles. Golden light breaks through the dark clouds before the warrant reaches the guard. A white monkey warrior lands in front of Sita, holding a letter bearing Rama's seal."
+    "status": "has_en",
+    "en": "Narration: The dais trembles. Golden light breaks through the dark clouds before the warrant reaches the guard. A white monkey warrior lands in front of Sita, holding a letter bearing Rama’s seal."
   },
   {
     "id": "8b4e36fa5b3dc182beb3",
@@ -9578,8 +9578,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Yama: \"Hanuman, I haven't enforced the warrant yet. May I check the file first?\""
+    "status": "has_en",
+    "en": "Yama: \"Hanuman, I haven’t enforced the warrant yet. May I check the file first?\""
   },
   {
     "id": "a3f7a6ad6541d6fcddf2",
@@ -9594,8 +9594,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Narration: The dais trembles. Golden light breaks through the dark clouds before the gates of Heaven open. A white monkey warrior lands in front of Sita, holding a letter bearing Rama's seal."
+    "status": "has_en",
+    "en": "Narration: The dais trembles. Golden light breaks through the dark clouds before the gates of Heaven open. A white monkey warrior lands in front of Sita, holding a letter bearing Rama’s seal."
   },
   {
     "id": "55dc1fede0c79e2f9684",
@@ -9610,8 +9610,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Yama: \"Hanuman, I've just ruled that she need not be punished. Please don't worry.\""
+    "status": "has_en",
+    "en": "Yama: \"Hanuman, I’ve just ruled that she need not be punished. Please don’t worry.\""
   },
   {
     "id": "67179572258e6d6eb65c",
@@ -9626,8 +9626,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Narration: The dais trembles. Golden light breaks through the dark clouds as Nira turns a page in the file. A white monkey warrior lands in front of Sita, holding a letter bearing Rama's seal."
+    "status": "has_en",
+    "en": "Narration: The dais trembles. Golden light breaks through the dark clouds as Nira turns a page in the file. A white monkey warrior lands in front of Sita, holding a letter bearing Rama’s seal."
   },
   {
     "id": "aa8e1528dba980e72f76",
@@ -9642,8 +9642,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Yama: \"Hanuman, I'm reviewing her file right now. Please give me a little more time.\""
+    "status": "has_en",
+    "en": "Yama: \"Hanuman, I’m reviewing her file right now. Please give me a little more time.\""
   },
   {
     "id": "e85b3647433cf9318b3f",
@@ -9754,8 +9754,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Sita: \"I hold nothing against you, my lord. You acted on the ledger you were given.\""
+    "status": "has_en",
+    "en": "Sita: \"I bear you no ill will. You followed the ledger you were given.\""
   },
   {
     "id": "4ce7c0a72e99eb7c9614",
@@ -9770,8 +9770,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Yama: \"I'm the one who should apologize, my lady. I nearly issued a warrant without checking first.\""
+    "status": "has_en",
+    "en": "Yama: \"I'm the one who owes you an apology, my lady. I nearly signed the warrant without checking.\""
   },
   {
     "id": "746f632f184cf2f01747",
@@ -9786,8 +9786,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Sita: \"Thank you, my lord, for not judging by the ledger alone.\""
+    "status": "has_en",
+    "en": "Sita: \"Thank you for looking beyond the ledger when you judged me.\""
   },
   {
     "id": "42b4a566eb4deb7f2ae5",
@@ -9802,8 +9802,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Yama: \"I'm the one who should thank you, my lady, for being patient enough to let me check.\""
+    "status": "has_en",
+    "en": "Yama: \"I should thank you, my lady, for giving me time to check.\""
   },
   {
     "id": "7c94eddee28cedd20480",
@@ -9818,8 +9818,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Sita: \"Thank you, my lord, for hearing me before you read the ledger.\""
+    "status": "has_en",
+    "en": "Sita: \"Thank you for hearing me before you read the ledger.\""
   },
   {
     "id": "b2ac70836addf77d4acd",
@@ -9834,8 +9834,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Yama: \"I'm the one who should thank you, my lady, for being patient enough to let me check.\""
+    "status": "has_en",
+    "en": "Yama: \"I should thank you, my lady, for giving me time to check.\""
   },
   {
     "id": "5cd69b6a0ce38332204c",
@@ -9850,8 +9850,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Sending Her Home"
+    "status": "has_en",
+    "en": "Send Sita Home"
   },
   {
     "id": "16643d63d56cdda6d3be",
@@ -9867,7 +9867,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "The Ledger Restored"
+    "en": "Restoring the Record"
   },
   {
     "id": "f09bcaefb412cf5f6039",
@@ -9882,8 +9882,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Narration: Nira stamps the charge dismissed, then notes at the foot of the file: \"Summoned before her time. Full lifespan restored.\" Heaven's Gate slowly opens.\n"
+    "status": "has_en",
+    "en": "Narration: Nira stamps the charges void. At the foot of the file she writes, “Summoned before her time. Restore her full lifespan.” Heaven's Gate slowly opens."
   },
   {
     "id": "28ad46e69869f3f21757",
@@ -9898,8 +9898,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Not by the Ledger Alone"
+    "status": "has_en",
+    "en": "Thank You for Looking Beyond the Ledger"
   },
   {
     "id": "b8dc72be0c8746caacfc",
@@ -9914,8 +9914,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Hanuman: \"I bow my head to this court. Let me take my lady back to Lord Rama. My master must be waiting.\"\n"
+    "status": "has_en",
+    "en": "Hanuman: \"I bow to this court. Allow me to take her back to Lord Rama. My master must be waiting.\""
   },
   {
     "id": "56637f3d37a860f03f63",
@@ -9930,8 +9930,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Narration: Hanuman gently escorts her up along the golden light. Heaven's Gate closes softly. Nira stands looking at that file a while longer."
+    "status": "has_en",
+    "en": "Narration: Hanuman helps Sita up into the golden light. Heaven's Gate closes softly. Nira stands looking at the file a little longer."
   },
   {
     "id": "cc755be7602f3199ea57",
@@ -9979,7 +9979,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Hanuman braces to charge again. Sita steps between them and gently raises a hand.\n"
+    "en": "Hanuman braces to charge again. Sita steps between them and gently raises a hand."
   },
   {
     "id": "06d8bfd8000f73f4973e",
@@ -9995,7 +9995,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Sita: \"Enough, Hanuman. You have always stood by me, and I am grateful. But the man before you is no enemy of mine. Please stay your hand.\"\n"
+    "en": "Sita: \"Enough, Hanuman. You have always stood by me, and I am grateful. But the man before you is no enemy of mine. Please stay your hand.\""
   },
   {
     "id": "88e9debbf0538d483474",
@@ -10107,7 +10107,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "The last glow above the dais fades. Sita approaches with a small golden lamp cradled in her hands. Its base is shaped like lotus petals. The wick is unlit.\n"
+    "en": "The last glow above the dais fades. Sita approaches with a small golden lamp cradled in her hands. Its base is shaped like lotus petals. The wick is unlit."
   },
   {
     "id": "345198a218cb36a46622",
@@ -10155,7 +10155,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Sita: \"I lit this lamp every evening as I waited. It needs neither a match nor oil. It burns when those who believe in its bearer entrust their flames to it. Hanuman was the first to acknowledge you before me.\"\n"
+    "en": "Sita: \"I lit this lamp every evening as I waited. It needs neither a match nor oil. It burns when those who believe in its bearer entrust their flames to it. Hanuman was the first to acknowledge you before me.\""
   },
   {
     "id": "6c78f7b19cde6fbb195a",
@@ -10171,7 +10171,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Hanuman: \"My lady, I would be honored.\"\n"
+    "en": "Hanuman: \"My lady, I would be honored.\""
   },
   {
     "id": "5abb380bd3cedabfc154",
@@ -10219,7 +10219,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Hanuman: \"My lord, I wronged you just now, yet you bear me no grudge. Whenever you light this lamp and call my name, I will help you protect those in your care. My flame is limited. Use it wisely.\"\n"
+    "en": "Hanuman: \"My lord, I wronged you just now, yet you bear me no grudge. Whenever you light this lamp and call my name, I will help you protect those in your care. My flame is limited. Use it wisely.\""
   },
   {
     "id": "b2cf71e768c86a05b9cc",
@@ -10235,7 +10235,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Sita: \"Each flame entrusted to you will go out if you abandon what its giver saw in you. I trust you never will.\"\n"
+    "en": "Sita: \"Each flame entrusted to you will go out if you abandon what its giver saw in you. I trust you never will.\""
   },
   {
     "id": "10083b57f2f2155c218d",
@@ -10251,7 +10251,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Yama: \"I accept it with respect. I will use it with care.\"\n"
+    "en": "Yama: \"I accept it with respect. I will use it with care.\""
   },
   {
     "id": "6abb3e8685ef8eb63b26",
@@ -10315,7 +10315,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Narration: Kan studies the magical items in Yama’s hands for a moment.\n"
+    "en": "Narration: Kan studies the magical items in Yama’s hands for a moment."
   },
   {
     "id": "a8de567ddb06782d848b",
@@ -10331,7 +10331,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Kan: \"The Mirror Tower draws light from heaven to restore their power. It can recharge more than the Magic Mirror. It can recharge the lamp and even the clock if you have one. Come back here whenever the light dims.\"\n"
+    "en": "Kan: \"The Mirror Tower draws light from heaven to restore their power. It can recharge more than the Magic Mirror. It can recharge the lamp and even the clock if you have one. Come back here whenever the light dims.\""
   },
   {
     "id": "eff98cb570a79c04d564",
@@ -10362,7 +10362,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "The Gatekeeper's Name"
   },
   {
@@ -10378,7 +10378,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "My Name Is Kumphan"
   },
   {
@@ -10394,8 +10394,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Narration: The dark green yaksha who just stepped out to join the fight scratches the back of his neck, his other hand still gripping his club tight.\n"
+    "status": "has_en",
+    "en": "Narration: The green giant who came to your aid scratches the back of his head. His other hand still grips his club."
   },
   {
     "id": "9f797611bed320babae8",
@@ -10410,8 +10410,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Green Yaksha: \"Uh... you haven't even asked my name yet. I'm Kumphan. (ahem) I only just caught up to this gate, but I'm glad to help all I can.\"\n"
+    "status": "has_en",
+    "en": "Kumphan: \"Er... you never asked my name. I'm Kumphan. Ahem. I've only just arrived at this gate, but I'll give you all the help I can.\""
   },
   {
     "id": "b2d6beae5e1c95071677",
@@ -10426,8 +10426,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Nira: \"Name recorded. Kumphan, keeper of the Suvarnabhumi gate.\"\n"
+    "status": "has_en",
+    "en": "Nira: \"Duly recorded. Kumphan, Gatekeeper of Suvarnabhumi.\""
   },
   {
     "id": "4f0f48734af8c5d0acc1",
@@ -10442,8 +10442,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Kumphan: \"Heh, heh. Sounds like I've got a rank.\""
+    "status": "has_en",
+    "en": "Kumphan: \"Ha! That makes me sound like someone important.\""
   },
   {
     "id": "b1448a1a1ba0c44e89f2",
@@ -10458,7 +10458,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Hanuman Stays His Hand"
   },
   {
@@ -10474,8 +10474,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Hanuman's Fist Stops in Midair"
+    "status": "has_en",
+    "en": "A Fist Poised in Midair"
   },
   {
     "id": "77be41302689c2f2d725",
@@ -10490,8 +10490,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Narration: Little Yama collapses on the dais. Sita's voice calls out to stop. Hanuman freezes, then turns toward the sound.\n"
+    "status": "has_en",
+    "en": "Narration: Yama sinks to his knees on the dais. Sita cries out for Hanuman to stop. He freezes and turns toward her voice."
   },
   {
     "id": "26ce840f168308efc39a",
@@ -10506,7 +10506,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Hanuman: \"My lady...\""
   },
   {
@@ -10522,8 +10522,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Ink from Outside"
+    "status": "has_en",
+    "en": "Ink from Beyond"
   },
   {
     "id": "8a302b02edb1112892f2",
@@ -10538,8 +10538,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "This File Is Wrong"
+    "status": "has_en",
+    "en": "Something Is Wrong with This File"
   },
   {
     "id": "09343a2a7ecf8b7e2944",
@@ -10554,8 +10554,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Narration: The battle is over, the dust on the dais not yet settled. Nira steps out, spreads the source file open on the dais and runs her finger down the reference numbers line by line.\n"
+    "status": "has_en",
+    "en": "Narration: Before the dust settles, Nira spreads the original file on the dais and traces the reference numbers one by one."
   },
   {
     "id": "0a37606fb305eba8d42c",
@@ -10570,8 +10570,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Nira: \"Sir, forgive the interruption. This file is wrong. Her lifespan field says she is not yet due. By regulation, a soul not yet due should never come down to the Court of Judgment at all.\""
+    "status": "has_en",
+    "en": "Nira: \"Forgive the interruption, sir. There's a mistake in this file. Her allotted lifespan hasn't run out. By law, she shouldn't even be here.\""
   },
   {
     "id": "1088a4b15539a8a00a05",
@@ -10586,8 +10586,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Altered from Outside"
+    "status": "has_en",
+    "en": "An Outsider Changed It"
   },
   {
     "id": "b8b6472001062cb87b43",
@@ -10602,8 +10602,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Nira: \"The Perpetrator and Victim fields have been swapped, in ink newer than the rest of the file. Not one line carries a certification number from Karma Screening. I traced the change back through every desk in the office. No desk made it. Whoever did isn't in here. They altered it from outside.\"\n"
+    "status": "has_en",
+    "en": "Nira: \"Someone switched the perpetrator and the victim in fresher ink. Not a single change bears a registry number. I've checked every desk in the Bureau of Karma. No one here did it. The changes came from outside.\""
   },
   {
     "id": "639f944d4865c7e19364",
@@ -10618,8 +10618,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Yama: \"Who could alter an Underworld ledger from outside?\""
+    "status": "has_en",
+    "en": "Yama: \"Who could alter the ledger of the dead from outside?\""
   },
   {
     "id": "e538f3f61d6de1b26400",
@@ -10634,8 +10634,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Nira: \"There's an editor code at the end of the altered line: [PHANTOM-404]. I searched every branch registry. No such code exists. In Karma Screening codes, a 404 ending means Source Not Found.\"\n"
+    "status": "has_en",
+    "en": "Nira: \"There's an editor's code at the end of the line. [PHANTOM-404]. I've checked every branch. No such code exists. In our bureau, 404 means the source could not be found.\""
   },
   {
     "id": "cbc0d5f9cd65feb62698",
@@ -10650,8 +10650,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Nira: \"Whoever chose to alter her name didn't pick it by chance. They picked a name they knew someone would surely come down to demand answers for. I'd like to keep this file as evidence and go back through the older ones. This may not be the first.\""
+    "status": "has_en",
+    "en": "Nira: \"They chose her name deliberately, sir. They knew someone would come looking for her. I'll keep this file as evidence and go through the archives. This may not be the first.\""
   },
   {
     "id": "9eec271f5fd28891a426",
@@ -10682,8 +10682,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Kumphan Joins the Fight"
+    "status": "has_en",
+    "en": "Kumphan Comes to Help"
   },
   {
     "id": "3fe1875df80afe8abf72",
@@ -10698,8 +10698,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Kumphan Joins the Fight"
+    "status": "has_en",
+    "en": "Kumphan Comes to Help"
   },
   {
     "id": "08e8d5069d2109b14ffe",
@@ -10714,8 +10714,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Name's \"Kumphan.\" Let me help you deal with this lot."
+    "status": "has_en",
+    "en": "My name's Kumphan. Leave these fellows to me!"
   },
   {
     "id": "87ce8f417ba59529bc32",
@@ -10762,8 +10762,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "The frontier boss is taken to the judgment dais"
+    "status": "has_en",
+    "en": "The border lord is escorted to the judgment dais."
   },
   {
     "id": "3f14e3c628e6e46f9172",
@@ -10810,8 +10810,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "The frontier boss has been taken away and punished"
+    "status": "has_en",
+    "en": "The border lord has served his sentence."
   },
   {
     "id": "b4158f9913364870ac98",
@@ -10827,7 +10827,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Returned to the Frontier"
+    "en": "Back to the Frontier"
   },
   {
     "id": "f12c95f759dba279b423",
@@ -10843,7 +10843,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Returned to the Frontier"
+    "en": "Back to the Frontier"
   },
   {
     "id": "27856af80a5d2e0c00c1",
@@ -10858,8 +10858,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "The frontier boss is released back to the frontier · He goes to stand in the cave"
+    "status": "has_en",
+    "en": "The border lord is free to return to the frontier. You'll find him in the cave."
   },
   {
     "id": "3ad46313c74150ff2283",
@@ -11355,7 +11355,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Khun Phaen Waits"
+    "en": "Khun Phaen Is Waiting"
   },
   {
     "id": "d4604decc77c1d7517d8",
@@ -11434,8 +11434,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Narration: The seal presses down on the warrant. Before the guard can step forward, heavy footsteps echo up the stairs to the dais."
+    "status": "has_en",
+    "en": "The seal presses down on the warrant. Before the guard can step forward, heavy footsteps echo up the stairs to the dais."
   },
   {
     "id": "616148b52cba7688a216",
@@ -11450,7 +11450,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Yama: \"Lord Khun Phaen, I issued the sentence warranted by the ledger and the testimony. Personal feelings had no part in my judgment.\""
   },
   {
@@ -11466,8 +11466,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Narration: Yama has just set down his pen when heavy footsteps echo up the stairs to the dais."
+    "status": "has_en",
+    "en": "Yama has just set down his pen when heavy footsteps echo up the stairs to the dais."
   },
   {
     "id": "7d61e09088909f587b7d",
@@ -11482,7 +11482,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Yama: \"Lord Khun Phaen, I did not punish her. You need not worry.\""
   },
   {
@@ -11610,8 +11610,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Narration: The guard approaches quietly. Wanthong bows to Khun Phaen once more and follows the guard to the station Yama assigned. Khun Phaen watches until she is out of sight."
+    "status": "has_en",
+    "en": "The guard approaches quietly. Wanthong bows to Khun Phaen once more and follows the guard to the station Yama assigned. Khun Phaen watches until she is out of sight."
   },
   {
     "id": "d22bef93a651d5acb97f",
@@ -11626,7 +11626,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Wanthong: \"My lord, you were kind enough to set me free. But I have sinned. Please record the lightest sentence in my file.\""
   },
   {
@@ -11642,8 +11642,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Yama: \"I will record it as you ask.\"\n"
+    "status": "has_en",
+    "en": "Yama: \"I will record it as you ask.\""
   },
   {
     "id": "c2adbff4ff28978fa55b",
@@ -11658,8 +11658,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Narration: Wanthong bows to Khun Phaen and goes to wait at Heaven's Gate. He watches until she is out of sight."
+    "status": "has_en",
+    "en": "Wanthong bows to Khun Phaen and goes to wait at Heaven’s Gate. He watches until she is out of sight."
   },
   {
     "id": "4b538794ce03a81fefe2",
@@ -11707,7 +11707,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Khun Phaen drops to one knee, the tip of the Fa Fuen sword buried in the ground. As he struggles to rise, Wanthong steps between him and Yama and stretches out her arms.\n"
+    "en": "Khun Phaen drops to one knee, the tip of the Fa Fuen sword buried in the ground. As he struggles to rise, Wanthong steps between him and Yama and stretches out her arms."
   },
   {
     "id": "fee45b3ddc92e2b523d5",
@@ -11723,7 +11723,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Khun Phaen: \"I can still stand. I haven’t lost yet.\"\n"
+    "en": "Khun Phaen: \"I can still stand. I haven’t lost yet.\""
   },
   {
     "id": "747ffa45b16fcb54230e",
@@ -11771,7 +11771,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Khun Phaen stands still for a long time. Slowly, one finger at a time, he releases his white-knuckled grip on the hilt.\n"
+    "en": "Khun Phaen stands still for a long time. Slowly, one finger at a time, he releases his white-knuckled grip on the hilt."
   },
   {
     "id": "125569487378a3279836",
@@ -11787,7 +11787,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Khun Phaen: \"I understand now. But losing the one you love is so hard to accept.\"\n"
+    "en": "Khun Phaen: \"I understand now. But losing the one you love is so hard to accept.\""
   },
   {
     "id": "9e1b7bdeef71eda7c11f",
@@ -11803,7 +11803,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Khun Phaen: \"Farewell, Wanthong. We will meet again in the next life. I will love you just as I do now.\"\n"
+    "en": "Khun Phaen: \"Farewell, Wanthong. We will meet again in the next life. I will love you just as I do now.\""
   },
   {
     "id": "16d983c1ae76a8b95f43",
@@ -11819,7 +11819,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Wanthong: \"Yes. May we meet again in the next life, free of the obstacles we faced in this one. Farewell, my love.\"\n"
+    "en": "Wanthong: \"Yes. May we meet again in the next life, free of the obstacles we faced in this one. Farewell, my love.\""
   },
   {
     "id": "1ffc1bf42ba1fb391aec",
@@ -11851,7 +11851,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Khun Phaen turns to Yama, places his right hand over his heart and bows.\n"
+    "en": "Khun Phaen turns to Yama, places his right hand over his heart and bows."
   },
   {
     "id": "1ee11ac4308d2668355c",
@@ -11867,7 +11867,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Khun Phaen: \"My lord, I raised my sword against someone who was doing his duty. I was wrong. Forgive me. Words alone are not enough. I give you the Fa Fuen sword and Kuman Thong, who has long been at my side.\"\n"
+    "en": "Khun Phaen: \"My lord, I raised my sword against someone who was doing his duty. I was wrong. Forgive me. Words alone are not enough. I give you the Fa Fuen sword and Kuman Thong, who has long been at my side.\""
   },
   {
     "id": "8ae5ce0b457b475ef957",
@@ -11883,7 +11883,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "A wisp of golden light drifts from the hem of his garment. It skims the ground and takes the shape of a boy of seven or eight with a topknot. He glows faintly gold and holds the Fa Fuen sword.\n"
+    "en": "A wisp of golden light drifts from the hem of his garment. It skims the ground and takes the shape of a boy of seven or eight with a topknot. He glows faintly gold and holds the Fa Fuen sword."
   },
   {
     "id": "14a07ac1627ba2714b25",
@@ -11899,7 +11899,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Kuman Thong: \"Yama, I am Kuman Thong. I’ve been watching you. You’re a good man. From now on, I’ll protect you myself.\"\n"
+    "en": "Kuman Thong: \"Yama, I am Kuman Thong. I’ve been watching you. You’re a good man. From now on, I’ll protect you myself.\""
   },
   {
     "id": "593a56f32edc17a561dd",
@@ -11915,7 +11915,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Yama: \"Thank you, Kuman Thong. We’ll look after each other.\"\n"
+    "en": "Yama: \"Thank you, Kuman Thong. We’ll look after each other.\""
   },
   {
     "id": "80063da34ec16a1c6d50",
@@ -11946,8 +11946,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Khun Phaen Waits"
+    "status": "has_en",
+    "en": "Khun Phaen Is Waiting"
   },
   {
     "id": "f22565bd5299c243c1db",
@@ -11962,8 +11962,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Khun Phaen Waits"
+    "status": "has_en",
+    "en": "Khun Phaen Is Waiting"
   },
   {
     "id": "6181c80bfa8d0e17cc03",
@@ -11978,8 +11978,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Khun Phaen: \"On your feet. I don't cut down a fallen man. Steady yourself and come again.\""
+    "status": "has_en",
+    "en": "Khun Phaen: \"Get up. I won't strike a fallen opponent. Catch your breath and try again.\""
   },
   {
     "id": "42622f698257cc1291fe",
@@ -12170,8 +12170,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "I'll Wait at the Harbor"
+    "status": "has_en",
+    "en": "I'll Wait at the Pier"
   },
   {
     "id": "085716c22b26063e42ae",
@@ -12186,8 +12186,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "I'll Be Waiting at the Harbor"
+    "status": "has_en",
+    "en": "I'll Meet You at the Pier, Little Brother"
   },
   {
     "id": "7d6908228f929ef657fe",
@@ -12202,8 +12202,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Narration: Yomathat sheathes his sword and gazes at his younger brother with pride.\n"
+    "status": "has_en",
+    "en": "Narration: Yomathat sheathes his sword and looks at his younger brother with pride."
   },
   {
     "id": "6aabd6df64966a116657",
@@ -12218,8 +12218,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Yomathat: \"You've come a long way. At this rate, you can look after this zone just fine.\"\n"
+    "status": "has_en",
+    "en": "Yomathat: \"You've come a long way. I think you can manage this realm with ease now.\""
   },
   {
     "id": "dce30f781b381f4b8eec",
@@ -12234,8 +12234,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Yomathat: \"But there are other lands, crueler than this one. When you're ready to travel, come find me at the harbor.\""
+    "status": "has_en",
+    "en": "Yomathat: \"There are harsher lands out there. When you're ready to travel, come find me at the pier.\""
   },
   {
     "id": "22e4a50b6816f18c3741",
@@ -12250,8 +12250,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Together"
+    "status": "has_en",
+    "en": "Let's Go Together"
   },
   {
     "id": "2c5f262d3b1cf32c2e19",
@@ -12266,8 +12266,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Let's Go Together, Brother"
+    "status": "has_en",
+    "en": "Together, Brother"
   },
   {
     "id": "bf01b8b0c2e543de14da",
@@ -12282,8 +12282,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Yama: \"Let's go together, brother.\"\n"
+    "status": "has_en",
+    "en": "Yama: \"Let's go together, brother.\""
   },
   {
     "id": "f99b92b82854a6fa37bb",
@@ -12298,8 +12298,8 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
-    "en": "Yomathat: \"Good. But I ask one thing. There are many dangers out there. If I tell you not to do something, listen to me, just a little.\"\n"
+    "status": "has_en",
+    "en": "Yomathat: \"Good. Just promise me one thing. It's dangerous out there. When I warn you, please listen.\""
   },
   {
     "id": "433b9e170e8360e52976",
@@ -12314,7 +12314,7 @@
     },
     "template": false,
     "variables": [],
-    "status": "en_not_shown",
+    "status": "has_en",
     "en": "Nira: \"Understood.\""
   },
   {
@@ -12363,7 +12363,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Narration: Deep in the cave, torchlight shows a rusted iron cage at the centre of a stone yard. Tanthasura sits cross-legged inside, bruises along his shoulders and arms. He does not look up when he sees Yama and Yomathat.\n"
+    "en": "Narration: Deep in the cave, torchlight shows a rusted iron cage at the centre of a stone yard. Tanthasura sits cross-legged inside, bruises along his shoulders and arms. He does not look up when he sees Yama and Yomathat."
   },
   {
     "id": "262c40dbfd0f953ce5d0",
@@ -12379,7 +12379,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Tanthasura: \"You two again? ... Go away. This is none of your business.\"\n"
+    "en": "Tanthasura: \"You two again? ... Go away. This is none of your business.\""
   },
   {
     "id": "1aedb8866242569974eb",
@@ -12427,7 +12427,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Thanthabodi: \"Keeper of the ledger of Suvarnabhumi, I am not blocking your way. This is a matter inside my house. It does not concern any of you.\"\n"
+    "en": "Thanthabodi: \"Keeper of the ledger of Suvarnabhumi, I am not blocking your way. This is a matter inside my house. It does not concern any of you.\""
   },
   {
     "id": "e928ed0597bd20188f7d",
@@ -12443,7 +12443,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Thanthabodi: \"I am only punishing him for failing the task I gave him.\"\n"
+    "en": "Thanthabodi: \"I am only punishing him for failing the task I gave him.\""
   },
   {
     "id": "45e2d40157ed8c436c4b",
@@ -12459,7 +12459,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Yama: \"But...\"\n"
+    "en": "Yama: \"But...\""
   },
   {
     "id": "c73243a811b283945c50",
@@ -12507,7 +12507,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Narration: Yama steps forward once. A heavy, warm hand settles on his shoulder from behind.\n"
+    "en": "Narration: Yama steps forward once. A heavy, warm hand settles on his shoulder from behind."
   },
   {
     "id": "08d08751969803454df7",
@@ -12523,7 +12523,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Yomathat: \"Brother, stop. I will handle this.\"\n"
+    "en": "Yomathat: \"Brother, stop. I will handle this.\""
   },
   {
     "id": "f7d6b0cfa3219bce1ad2",
@@ -12539,7 +12539,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Yama: \"Brother, but he—\"\n"
+    "en": "Yama: \"Brother, but he—\""
   },
   {
     "id": "dcb29074790b99d64328",
@@ -12555,7 +12555,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Yomathat: \"I know. I see it too. I grew up under strictness like this. But if you step in now, you are the one who invaded his house, not the judge. Let me take you to the gate first. I will find my own way with the rest.\"\n"
+    "en": "Yomathat: \"I know. I see it too. I grew up under strictness like this. But if you step in now, you are the one who invaded his house, not the judge. Let me take you to the gate first. I will find my own way with the rest.\""
   },
   {
     "id": "9912ec2e838470425aa8",
@@ -12571,7 +12571,7 @@
     "template": false,
     "variables": [],
     "status": "has_en",
-    "en": "Tanthasura: \"...Little runt, go. I do not need anyone’s pity.\"\n"
+    "en": "Tanthasura: \"...Little runt, go. I do not need anyone’s pity.\""
   },
   {
     "id": "11c2db31b36737da05da",

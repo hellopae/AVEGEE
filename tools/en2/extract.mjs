@@ -4,12 +4,32 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { getLang, setLang, t, englishKeys } from '../../src/i18n.js';
 import { tx, txName } from '../../src/story-en.js';
+import { storyOf } from '../../src/story.js';
 import { Z1_STORIES } from '../../src/z1-events.js';
 import { ITEMS } from '../../src/data.js';
 
 // extract() is synchronous. Finish loading EN2 before scanning any source.
 const initialLanguage=getLang();
 await setLang('en');
+// Match the copy returned by storyOf, including the alternate verdict paths.
+// A fragment can only inherit its page translation if the row counts agree.
+const zoneOneRows=new Map();
+for(const [key,source] of Object.entries(Z1_STORIES)){
+  if(!/^(sita-|z1-|frontier-th-|boss-guide-th-)/.test(key))continue;
+  const display=storyOf(key);
+  [source,...source.pages].forEach((page,i)=>{
+    const result=i?display.pages[i-1]:display;
+    for(const field of ['title','line']){
+      if(!page[field]||!result?.[field]||/[ก-๛]/.test(result[field]))continue;
+      const th=page[field].split('\n'),en=result[field].split('\n');
+      if(th.length!==en.length)continue;
+      th.forEach((line,j)=>{
+        const k=line.trim();
+        if(k)zoneOneRows.set(k,zoneOneRows.has(k)&&zoneOneRows.get(k)!==en[j]?null:en[j]);
+      });
+    }
+  });
+}
 setLang(initialLanguage);
 
 // Use the parser shipped with Node in this dependency-free repository.
@@ -139,17 +159,23 @@ function scan(file, rows, sites, dictionary) {
     }
     if (translated!==th && (!en || !shown)) {
       en=translated;
-      // questLine/questTalkLines translate full rows before splitting speaker and body.
+      // questLine/localizedTalkLines translate full rows before splitting speaker and body.
       const questRow=file==='src/e1-content.js' && ['SIDE_CONTENT','KIN_CONTENT'].includes(path[0]) &&
         path.some(k=>['title','choices','dialogue','responses'].includes(k));
       const fightRow=file==='src/quest-fights.js' && path.some(k=>['title','unlockLog','pre','preFirst','preShared','preExtraIfPrivate','win','lose','enter','back','retry','rest','loseNote'].includes(k));
-      shown ||= questRow || fightRow || c.wrapped || ['HERO_NAME','WHO'].includes(path[0]) || ['talk','claim','case'].includes(kind) ||
+      const historyRow=file==='src/e1-content.js' && ['CHARACTER_HISTORY','KIN_HISTORY'].includes(path[0]);
+      const eventRow=file==='src/z1-events.js' && (path.includes('nurse-ledger') ||
+        (path[0]==='SITA' && ['caseTitle','journal'].includes(path.at(-1))));
+      shown ||= historyRow || eventRow || questRow || fightRow || c.wrapped || ['HERO_NAME','WHO'].includes(path[0]) || ['talk','claim','case'].includes(kind) ||
         (kind==='name' && (c.caseName || /CREW|SELF|MOB/.test(path[0]))) ||
         /^(SINS|STATIONS|INTENSITY_NAME)$/.test(path[0]);
     }
     if (en===th || (en!=='' && !/[a-z]/i.test(en||''))) en=null;
     if (en==null && dictionary.has(th)) {
       en=dictionary.get(th); shown=false;
+    }
+    if(/^src\/z1-(events|wanthong|yomathat)\.js$/.test(file)&&zoneOneRows.get(th.trim())){
+      en=zoneOneRows.get(th.trim()); shown=true;
     }
     const status=en==null?'missing':shown?'has_en':'en_not_shown';
     const seed=JSON.stringify([file,path,c.id,th]), count=ids.get(seed)||0;

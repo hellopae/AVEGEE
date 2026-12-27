@@ -2022,7 +2022,7 @@ export const ZONE_EVENTS = {
   // T5'/1: case 13 · Lady Wanthong's verdict (any) brings Khun Phaen, who TESTS Yama - he is no enemy (Rae R2 A 4). hp/atk: Toby's first numbers a little above Hanuman (case 12), below the elder brother - no spec, tune freely.
   { k:'khunPhaen', atCases:13, requires:['sitaHanuman'], mode:'single',
     title:WANTHONG_TEXT.title, alert:WANTHONG_TEXT.alert, go:WANTHONG_TEXT.go, retry:WANTHONG_TEXT.retry, banner:WANTHONG_TEXT.banner,
-    lines:WANTHONG_TEXT.lines, win:{ title:WANTHONG_TEXT.win.title, text:WANTHONG_TEXT.win.text }, loseText:{ title:WANTHONG_TEXT.lose.title, text:WANTHONG_TEXT.lose.text }, loseStory:'z1-khunphaen-lose',
+    lines:WANTHONG_TEXT.lines, linesEn:WANTHONG_TEXT.linesEn, win:WANTHONG_TEXT.win, loseText:WANTHONG_TEXT.lose, loseStory:'z1-khunphaen-lose',
     foe:{ name:'ขุนแผน', sp:'boss-khunphaen-th', hp:270, atk:[18,28], boss:true, skills:BOSS_SKILLS.khunphaen },
     reward:{}, lose:{ hp:9 } },
   // Z1-EVENTS: case 15 · the elder brother walks in through the lower border gate and up onto the judgement dais, where he waits (ui.js, npc-stand.js - owner EV20). He comes after the Sita / Hanuman case.

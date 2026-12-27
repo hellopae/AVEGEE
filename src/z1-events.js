@@ -150,9 +150,9 @@ export const SITA = Object.freeze({
     reward:'ยมบาทน้อยมองพระนางเดินกลับขึ้นไปพร้อมหนุมาน แล้วนิราก็ปิดแฟ้มเล่มนั้นลงช้า ๆ ด้วยสองมือ',
     // A3: Nira's advice (the "ช่วยเปิดความจริง" button) - puts the "Nira advises" tag on the hold verdict
     nira:Object.freeze({
-      button:'ช่วยเปิดความจริง · นิรา', buttonEn:'Open the truth · Nira',
+      button:'ช่วยเปิดความจริง · นิรา', buttonEn:'Ask Nira',
       say:'นิรา: "ท่านคะ ดิฉันอ่านแฟ้มเล่มนี้แล้วยังไม่สบายใจค่ะ ขอแนะนำให้พักคดีไว้ก่อนเพื่อตรวจสอบ ท่านไม่ต้องรีบตัดสินค่ะ"',
-      sayEn:'Nira: "Sir, I am not easy about this file. I suggest putting the case on hold while it is checked. There is no need to rule in haste."',
+      sayEn:'Nira: "Sir, something about this file troubles me. I suggest putting the case on hold while it is checked. There is no need to rule in haste."',
       tag:'นิราแนะนำ', tagEn:'Nira advises',
     }),
     // A4: three verdicts, all end with Hanuman. `lines` = what is said when the verdict is pressed. `punish` first asks the usual three things (station / who guards / level) and

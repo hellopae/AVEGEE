@@ -6,6 +6,7 @@
 //   1) คำนวณจากสถานะเกมที่มีอยู่แล้ว (derivedUnlocks) — ธงเดิม met: / roster / storySeen / bossArriveSeen ฯลฯ
 //   2) g.markHistory(id) จากจุดที่ผู้เล่นเห็นตัวละครจริง (ฉากคำตัดสิน, ฉากเปิดสาขา, ร้านพ่อค้า) และ noteBattleHistory ตอนต่อสู้
 // เซฟเก่า (ไม่มี historyV) ถูก migrate ครั้งเดียวด้วย legacy=true: ผ่อนเกณฑ์ให้ตัวที่อยู่ใน roster นับว่าเจอแล้ว
+import {tx,txName} from './story-en.js';
 import { CREW } from './data.js';
 import { CHARACTER_HISTORY, KIN_HISTORY } from './e1-content.js';
 
@@ -105,15 +106,15 @@ export function noteBattleHistory(g) {
 /** ข้อความการ์ด = ข้อความหลัก + ประโยคญาติ (บอกชื่อถ้าเจอญาติแล้ว ไม่บอกถ้ายังไม่เจอ) */
 export function historyCardText(card, seen) {
   const kin = KIN_HISTORY[card.id];
-  if (!kin) return card.text;
+  if (!kin) return tx(card.text);
   const n = kin.needs.reduce((acc, id, i) => acc | (seen[id] ? 1 << i : 0), 0);
-  return `${card.text} ${kin.text[n]}`;
+  return `${tx(card.text)} ${tx(kin.text[n])}`;
 }
 
 /** การ์ดที่เปิดแล้ว พร้อมข้อความสำเร็จรูป — เรียงตามลำดับเดิมของ CHARACTER_HISTORY */
 export function openHistoryCards(g, cards = CHARACTER_HISTORY) {
   const seen = syncHistory(g);
-  return cards.filter(c => seen[c.id]).map(c => ({ id: c.id, title: c.title, text: historyCardText(c, seen) }));
+  return cards.filter(c => seen[c.id]).map(c => ({ id: c.id, title: txName(c.title), text: historyCardText(c, seen) }));
 }
 
 /** หัวข้อ "วงศ์เดียวกัน…" โชว์เมื่อมีตัวละครนอกโซน 1 หรือพ่อค้าเปิดแล้ว (กันสปอยล์ตั้งแต่เกมใหม่) */

@@ -1,3 +1,4 @@
+import {fileURLToPath} from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -16,7 +17,7 @@ import {t, setLang} from '../src/i18n.js';
 
 // FB3-T3 (owner 26 Nov): the trial text and room (EV1 EV6 EV7 EV8 EV9 EV10 EV15 EV16 EV18 EV23 MN2 MN6) - the words are the owner's / Rae's, exactly.
 globalThis.document = { documentElement:{} };
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const read = f => readFileSync(join(root, f), 'utf8');
 const game = () => { const g = createGame(); g.save = () => true; g.onChange = () => {}; return g; };
 const lines = o => JSON.stringify(o);

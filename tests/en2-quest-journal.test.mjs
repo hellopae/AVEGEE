@@ -5,7 +5,7 @@ import {setLang} from '../src/i18n.js';
 import {tx,txName} from '../src/story-en.js';
 import {QUESTS,questTarget,questDialogue} from '../src/side-quests.js';
 import {QUEST_FIGHTS,fightScene} from '../src/quest-fights.js';
-import {questLine,questTalkLines,questJournalHtml,questTrackerHtml,questRewardText,questReceiptText} from '../src/quest-panels.js';
+import {questLine,localizedTalkLines,questJournalHtml,questTrackerHtml,questRewardText,questReceiptText} from '../src/quest-panels.js';
 import {questObjective,handoffText} from '../src/quest-journal.js';
 import {scriptLines} from '../src/talk-script.js';
 import {hireAll} from './helpers/quest-hire.mjs';
@@ -64,7 +64,7 @@ test('Both routes of every Zone 1 quest render English lines with original speak
      const copy=batch.map(row=>questLine(q,row));
      copy.forEach(english);
      const ctx={lang:'en',zone:'th'},orig=scriptLines(batch.join('\n'),ctx,q.title);
-     const shown=questTalkLines(batch,ctx,q.title,copy);
+     const shown=localizedTalkLines(batch,ctx,q.title,copy);
      assert.equal(shown.length,orig.length);
      shown.forEach(({text,who,...stage},i)=>{
       english(tx(text));english(txName(who));
@@ -76,7 +76,7 @@ test('Both routes of every Zone 1 quest render English lines with original speak
   }
  }finally{await setLang('th');}
  const raw=['นิรา: "สวัสดี"'];
- assert.deepEqual(questTalkLines(raw,{},''),scriptLines(raw[0],{},''));
+ assert.deepEqual(localizedTalkLines(raw,{},''),scriptLines(raw[0],{},''));
 });
 
 import {WHO} from '../src/data.js';

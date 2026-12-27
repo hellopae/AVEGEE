@@ -3827,7 +3827,7 @@ const API = {
       wave:1, pendingWave:null, foes, selectedFoeId:foes[0].id,
       who:foes[0].who, sub:foes[0].sub, sp:foes[0].sp,
       youHp:Math.max(28, Math.round(this.hp)), youMax:this.hpMax,
-      turn:1, over:null, log:[], dmg:null, talk:evLines(ev).start || ev.banner?.th || ev.alert.th, ...(evLines(ev).half ? { halfLine:evLines(ev).half } : {}), ...(evLines(ev).first ? { firstLine:evLines(ev).first } : {}) });
+      turn:1, over:null, log:[], dmg:null, talk:evLines(ev).start || (this.zone==='th' && getLang()==='en' && (ev.banner?.en || ev.alert?.en)) || ev.banner?.th || ev.alert.th, ...(evLines(ev).half ? { halfLine:evLines(ev).half } : {}), ...(evLines(ev).first ? { firstLine:evLines(ev).first } : {}) });
     if (ev.team === 'frontier' || ev.returnGuard) this.battle.borderCourt = true;   // FB13-EV3: fought at this zone's border gate - its backdrop, not the judgment dais
     if (key === Z4L.eventKey) Object.assign(this.battle, { expeditionParty:true, home67Guest:true, guardGuest:false });   // T8b/6 (Rae D 9.1): Yama + Nira + HOME-67 (the Guard is not in this one)
     if (key === Z4S.eventKey) Object.assign(this.battle, { expeditionParty:true, home67Guest:false, guardGuest:!!this.guard });   // T8b/5 (Rae D 6.1): Yama + Nira + WATSON-03 - HOME-67 stands behind Yama and does not fight
@@ -5007,8 +5007,8 @@ const API = {
         if (B.zone === this.zone && (B.zone === 'asia' || B.zone === 'west')) this.ensureKinCases();   // the relatives wait for the end of the zone opening (the deva's test) · T7c/6: Zone 3's wait for Eirlin's
         // ศึกชายแดนของโซน 2–4 (team:'frontier') ได้ของสุ่มเพิ่มต่อชัยชนะทั้งศึกครั้งเดียว · บอส/เทวดา/แหกคุก ไม่ได้
         B.loot = ev?.team === 'frontier' ? this.winLoot() : '';
-        const winText = ev?.colBout && getLang() === 'en' ? ev.win.en.text : ev?.win?.text;
-        B.talk = winText ? `${winText}${ev.reward?.ability ? ' — ได้พลังใหม่' : ''}${B.loot}` : `${ev?.title.th || 'อีเวนต์'}สำเร็จ${ev?.reward?.ability ? ' — ได้พลังใหม่' : ''}${B.loot}`;
+        const winText = getLang() === 'en' && ev?.win?.en?.text || ev?.win?.text;
+        B.talk = B.zone==='th' && getLang()==='en' ? `${winText || (langPick(ev?.title) || 'Event')+' complete'}${ev?.reward?.ability ? ' — New power unlocked' : ''}${B.loot}` : winText ? `${winText}${ev.reward?.ability ? ' — ได้พลังใหม่' : ''}${B.loot}` : `${ev?.title.th || 'อีเวนต์'}สำเร็จ${ev?.reward?.ability ? ' — ได้พลังใหม่' : ''}${B.loot}`;
         say(B.talk);
         this.bossPending = this.bossReady();
       } else if (B.kind === 'questFight') {
@@ -5363,7 +5363,7 @@ const API = {
       } else if (B.kind === 'zoneEvent' && B.eventKey === SITA.eventKey) {
         this.hp = 1;
         this.finishHanuman(true);
-        B.talk = 'หนุมานหยุดมือเมื่อนางสีดาเอ่ยห้าม';
+        B.talk = getLang()==='en' ? 'Hanuman stays his hand at Sita’s request.' : 'หนุมานหยุดมือเมื่อนางสีดาเอ่ยห้าม';
         say(B.talk);
       } else if (B.kind === 'zoneEvent') {
         const loseEv = ZONE_EVENTS[B.zone]?.find(e => e.k === B.eventKey);
@@ -5371,7 +5371,7 @@ const API = {
         this.zoneEvents[B.zone][B.eventKey] = 'pending';
         if (B.eventKey === Z3_FRONTIER.eventKey || B.eventKey === Z4T.eventKey) this.benchLockedGuard();   // T7/2: the guest Guard goes back until the fight is won
         this.hp = 1;
-        B.talk = loseEv?.loseText?.text || `${loseEv?.title.th || 'ศัตรู'}ยังรออยู่ที่ชายแดน — ไปพักศาลาน้ำชาแล้วกลับมาท้าสู้ใหม่`;
+        B.talk = B.zone==='th' && getLang()==='en' ? (loseEv?.loseText?.en?.text || 'Rest at the tea house, then return to try again.') : loseEv?.loseText?.text || `${loseEv?.title.th || 'ศัตรู'}ยังรออยู่ที่ชายแดน — ไปพักศาลาน้ำชาแล้วกลับมาท้าสู้ใหม่`;
         say(B.talk);
       } else if (B.kind === 'questFight') {
         say('ทีมถอยมาตั้งหลัก — ไม่เสียความคืบหน้าของภารกิจ กลับไปคุยเพื่อสู้ใหม่ได้');
