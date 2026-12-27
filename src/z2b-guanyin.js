@@ -41,8 +41,8 @@ export const GUANYIN_CASE = Object.freeze({
 
 // ---- 2.2 windows ----
 export const GUANYIN_NOTICES = Object.freeze({
-  [GUANYIN.arriveNotice]:{ title:'พระบิดาของผู้ที่คนเคารพ', text:'คดีนี้เป็นเรื่องสมมติที่อเวจีดัดแปลงจากตำนานพุทธ วิญญาณกษัตริย์ผู้มาถึงคือพระบิดาของธิดาที่ผู้คนเคารพบูชา ตามบัญชีเขาเคยลงโทษธิดาของตนเอง โปรดไต่สวนด้วยความเที่ยงตรง ไม่เอียงตามชื่อของผู้ใด', button:'เริ่มไต่สวน', art:ART.portrait,
-    en:{ title:'The Father of One Who Is Revered', text:'This fictional case is AVEGEE’s retelling of a Buddhist legend. The soul before you is a king whose daughter is revered by many. The ledger says he once punished his own daughter. Please hear him with a steady hand, and lean toward no one\'s name.', button:'Begin the hearing' } },
+  [GUANYIN.arriveNotice]:{ title:'พระบิดาของผู้ที่คนเคารพ', text:'วิญญาณกษัตริย์ผู้มาถึงคือพระบิดาของธิดาที่ผู้คนเคารพบูชา ตามบัญชีเขาเคยลงโทษธิดาของตนเอง โปรดไต่สวนด้วยความเที่ยงตรง ไม่เอียงตามชื่อของผู้ใด', button:'เริ่มไต่สวน', art:ART.portrait,
+    en:{ title:'The Father of One Who Is Revered', text:'The soul before you is a king whose daughter is revered by many. The ledger says he once punished his own daughter. Please hear him with a steady hand, and lean toward no one\'s name.', button:'Begin the hearing' } },
   [GUANYIN.afterNotice]:{ title:'แสงขาวลงมากลางลาน', text:'มีผู้ลงมาที่แท่นตัดสินเพื่อกล่าวขอบคุณท่าน ขอให้ท่านและนิราต้อนรับด้วยความเคารพ', button:'ต้อนรับ',
     en:{ title:'White Light in the Courtyard', text:'Someone has come down to the judgment dais to thank you. Please receive her with respect.', button:'Receive her' } },
   [GUANYIN.petalNotice]:{ title:'ได้รับ กลีบบัวขาว', text:'กลีบบัวขาวกลีบหนึ่งตกลงในมือท่านและไม่เหี่ยวเฉา (ของที่ระลึก ไม่มีผลต่อสถิติ)', button:'เก็บไว้',

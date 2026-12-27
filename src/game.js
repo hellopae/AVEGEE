@@ -5795,7 +5795,6 @@ const API = {
     if (next?.key === Z3_FRONTIER.guardStory) { this.queueNotice(Z3_FRONTIER.guardNotice); this.queueNotice(Z3_FRONTIER.daisNotice); if (!(this.journalNotes ||= []).includes(VH_JOURNAL.th)) this.journalNotes.push(VH_JOURNAL.th); }
     if (next?.key === 'frontier-west-boss-released') this.queueNotice(Z3_FRONTIER.manorNotice);
     if (next?.key === 'z2-akura-down') this.queueNotice('z2-akura-to-dais');             // Rae N11-5
-    if (next?.key === 'frontier-asia-boss-released') this.queueNotice('z2-akura-cave');   // Rae N11-6   // Z2-EVENTS: the journal window after Nira's scene
     if (next?.key?.startsWith('deva-th-')) {
       this.devaVisits.th.phase = 'fighting';
       this.startDevaTest();
@@ -7130,6 +7129,7 @@ API.restore = function (d) {
   this.storyCaseDone = { ...(d.storyCaseDone || {}) }; this.notices = [...(d.notices || [])];
   this.kinSeen = { ...(d.kinSeen || {}) }; this.kinDone = structuredClone(d.kinDone || {}); this.kinRest = { ...(d.kinRest || {}) }; this.apeVerdict = d.apeVerdict || null;
   this.journalNotes = (d.journalNotes || []).map(n => n === PETAL_NOTE_BEFORE ? PETAL_NOTE : n); this.sitaChoice = SITA_OLD_CHOICE[d.sitaChoice] || d.sitaChoice || null; this.wanthongPath = d.wanthongPath || null; this.guanyuEarned = !!d.guanyuEarned; this.home67 = d.home67 || null; this.lupin = d.lupin ? { ...d.lupin } : null; this.home67Joined = !!d.home67Joined; this.boatman = d.boatman || null; ensureBoatman(this); this.guardReserve = d.guardReserve || null;
+  this.notices = this.notices.filter(id => id !== 'z2-akura-cave');   // FB13-TX5: the "Akura is back in his cave" window was cut - a save that still has it queued drops it
   if (this.notices.includes('sita-phantom')) recordSitaClue(this);
   migrateZ1Events(this, d);
   // T4: Magic Lamp state. A save from before it has none; one that already passed Sita's case gets the lamp it would have been given (and the window that says so)

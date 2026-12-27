@@ -199,9 +199,9 @@ test('case 11: 3 waves -> Akura -> the closing fireball -> court with the locked
   assert.equal(bossJusticeCase(g).phase, 'aftermath');
   g = reload(g); assert.equal(bossJusticeCase(g).phase, 'aftermath');
   assert.deepEqual(g.storyQueue.map(p => p.key), [ARENA_STORIES.asia.punished, ARENA_STORIES.asia.released]);
-  drainStories(g); assert.deepEqual(plain(g), ['z2-guanyin-arrive', 'z2-akura-cave']);   // T6/2: case 12 is due the moment the breach is over assert.equal(NOTICES['z2-akura-cave'].text, 'อากุระรับโทษเสร็จแล้วและกลับไปยืนอยู่ในถ้ำริมชายแดน แวะไปคุยกับเขาได้'); ackAll(g);
+  drainStories(g); assert.deepEqual(plain(g), ['z2-guanyin-arrive']); ackAll(g);   // T6/2: case 12 is due the moment the breach is over · FB13-TX5: no "Akura is back in his cave" window
   assert.equal(bossJusticeCase(g), null); assert.equal(Object.values(g.bossJustice.ledger)[0].phase, 'released');
-  assert.equal(storyOf(ARENA_STORIES.asia.released).pages[0].line.includes('เจ้าไม่ได้ล่ามข้า ข้าจำไว้'), true);
+  assert.equal(storyOf(ARENA_STORIES.asia.released).pages[0].line.includes('เจ้าไม่ได้ล่ามข้า'), false);   // FB13-TX5: his parting line is cut
   g.refreshZoneEvents('asia'); assert.equal(status(g, 'asiaRageBreach'), 'cleared'); assert.equal(g.abilities.bigFire, true);
 });
 
