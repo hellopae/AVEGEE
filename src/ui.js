@@ -97,7 +97,7 @@ import { punishmentScene } from './punishment-scene.js';
 import { merchantStock, medicineResult, medicineHp } from './progression.js';
 import { mountInteriorFx } from './border-interior-fx.js';   // E4: lamps, leaves, snow, spray and embers over the border pavilions and caves
 import { DEFEAT_SCENE_MS, NIRA_WAKE_LINE, teaBackground, teaRoom, yamaDownImage, TEA_SLEEP_MS, teaRecoveredHp } from './tea-recovery.js';
-import { INTERACTION_REACH, ROOM_EXIT_REACH, nearestInteraction, mapInteractions, roomExit, nearRoomExit, talkInteractions } from './proximity.js';
+import { INTERACTION_REACH, ROOM_EXIT_REACH, nearestInteraction, mapInteractions, roomExit, nearRoomExit, talkInteractions, stationOnFire } from './proximity.js';
 import { daisFoeSpot } from './npc-stand.js';
 import { talkTargets, findTalkTarget, talkDistance, pickTalk, setMapChat, TALK_REACH, TALK_DISMISS, TALK_MAX_LINES } from './talk.js';
 import { createTalkBox, newTalkSession, advanceSession, talkShouldClose, TALK_BOX_MS, isTalkBoxOpen } from './talk-box.js';   // TK1
@@ -1856,6 +1856,20 @@ function activateMapInteraction(now) {
       else if (now.kind === 'finalEncounter') openFinalEncounter(now.key);
       else if (now.kind === 'finalRest') openStation('tea', true);
       else openStation(now.key);
+}
+
+/** FB13-BD1: the short message shown instead of going into a burning building */
+function showFireNotice() {
+  const stage = document.querySelector('.stage');
+  if (!stage) return;
+  stage.querySelector('.fire-notice')?.remove();
+  const note = document.createElement('div');
+  note.className = 'fire-notice';
+  note.setAttribute('role', 'status');
+  note.textContent = t('station.onFire');
+  stage.appendChild(note);
+  g.log(t('station.onFire'), 'bad');
+  setTimeout(() => note.remove(), 2600);
 }
 
 const townPanel = document.getElementById('town-map-panel');
@@ -8753,6 +8767,9 @@ function drillResultHtml(k, {prize, message}, completed) {
 
 function openStation(k, emergency = false, atPractice = false) {
   const def = STATIONS.find(d => d.k === k);
+  // FB13-BD1: no way into a burning building. The recovery sleep (emergency) and the return from a practice bout inside the room stay open,
+  // and a room that catches fire while Yama is already inside is left as it is.
+  if (!emergency && !atPractice && stationOnFire(g, g.stations.find(st => st.def.k === k))) { showFireNotice(); return; }
   if(k==='canteen'&&!g.stations.some(st=>st.def.k===k&&!st.build&&!st.repair&&!st.fire))return;
   // T4 (R2 A 2.5): the first time Yama walks into the Mirror Tower with the lamp, Kan explains it (one page) - then the room opens as usual
   if (k === 'krajok' && LAMP.lampOwned(g) && !g.storySeen['z1-kan-lamp'] && !dlg.open && !g.battle) {

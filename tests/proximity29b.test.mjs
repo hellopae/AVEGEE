@@ -61,7 +61,7 @@ test('repair targets cover zones, call actual builder and preserve special stati
     assert.equal(nearestInteraction({x:def.x+101,y:def.y},[target]),null);
     assert.ok(g.repairStation('ngiw'));
     assert.ok(g.stations[0].repairWait);
-    assert.equal(mapInteractions(g,MERCHANT).find(t=>t.key==='ngiw').kind,'station');
+    assert.equal(mapInteractions(g,MERCHANT).find(t=>t.key==='ngiw').kind,'burning');   // FB13-BD1: no going in while the fire is being repaired
     for (const key of ['tarang','sawan']) {
       g.stations = [{def:STATIONS.find(s=>s.k===key),fire:1}];
       // 29M: ตะราง/ประตูสวรรค์ซ่อมจากแผนที่ได้เหมือนสถานที่อื่น (ปุ่มซ่อมในห้องถูกถอดแล้ว)
