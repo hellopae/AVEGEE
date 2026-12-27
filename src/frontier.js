@@ -37,7 +37,7 @@ import { t as tr, getLang } from './i18n.js';
 import { drawStandee, drawHeroWalk, drawActorWalk, mobStandFace } from './art.js';
 import { walkDirection } from './walk-direction.js';
 import { walkStridePx, walkSlices, walkDrawDistance, WALK_GRACE_MS } from './walk-motion.js';
-import { courtyardLight, lightActor } from './route-blockout/courtyard-light.js';
+import { courtyardLight, lightActor, shadeActor } from './route-blockout/courtyard-light.js';
 import { courtyardView, clearStand } from './route-blockout/courtyard-view.js';
 import { prepareCourtyard, courtyardFor, frontierWalkable, frontierPath, frontierSegmentClear, frontierSnap, liveBlockers } from './frontier-navigation.js';
 import { FRONTIER_COURTYARD_ART, FRONTIER_COURTYARD_SIZE } from './frontier-courtyard-art.js';
@@ -546,12 +546,14 @@ export function makeFrontierWalk(cv, g, opts) {
     // Keep selection rings and hypnosis lines out of the sprite tint.
     const actor=(x,y,h,paint,{overlay=false,details}={})=>{
       const fire=light&&!overlay&&light.at(x,y);
-      const sprite=fire||details?c=>{
+      const shade=light&&!overlay&&light.shade?.(x,y);   // FB13-EV1b
+      const sprite=fire||shade||details?c=>{
         paint(c);
+        if(shade)shadeActor(c,px(x),py(y),h,shade);
         if(fire)lightActor(c,px(x),py(y),h,fire,t,reduced);
         if(details)details(c);
       }:paint;
-      const draw=view?view.clip(x,y,h,sprite,box,!!layers,!!fire,overlay):sprite;
+      const draw=view?view.clip(x,y,h,sprite,box,!!layers,!!(fire||shade),overlay):sprite;
       acts.push({y,bounds:layers?frontierSpriteBounds(px(x),py(y),h):null,
         smoothing:false,isolated:draw!==sprite,paint:draw});
     };

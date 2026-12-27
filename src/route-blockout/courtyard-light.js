@@ -206,6 +206,34 @@ function drawArchLight(ctx,cache,centre,time,reduced,alpha=1){
   ctx.drawImage(archFan(cache),centre-FAN.w/2+sway,FAN.top,FAN.w,FAN.h);
 }
 
+// FB13-EV1b (owner 27 Dec, e5): the dusk veil is painted on the paving only, so a pale figure standing away from the flames looked lit from nowhere.
+// The same veil now lies on every figure of the court - opened by the same flames and gate as on the floor - with a soft contact shadow under its feet.
+const ACTOR_DUSK=.68, ACTOR_DUSK_MIN=.2, ACTOR_DUSK_MAX=.42, CONTACT=.55;
+const openAt=d=>d>=1?0:d<=.35?1-d/.35*.18:d<=.7?.82-(d-.35)/.35*.52:.30-(d-.7)/.3*.30;   // the stops of the veil's lamp holes
+export function veilLeft(fires,arch,x,y){
+  let open=openAt(Math.hypot((x-arch.x)/190,(y-220)/260))*arch.opening;
+  for(const f of fires){const r=f.radius*1.5;open=Math.max(open,openAt(Math.hypot((x-f.x)/r,(y-f.y+f.radius*.08)/(r*.7))));}
+  return 1-Math.min(1,open);
+}
+export function shadeActor(ctx,x,y,h,{color,strength}){
+  ctx.save();
+  ctx.globalCompositeOperation='source-atop';
+  ctx.globalAlpha=strength;
+  ctx.fillStyle=color;
+  ctx.fillRect(x-h*1.25,y-h*1.65,h*2.5,h*1.9);
+  ctx.globalCompositeOperation='destination-over';
+  ctx.globalAlpha=CONTACT;
+  ctx.translate(x,y);
+  ctx.scale(h*.34,h*.1);
+  const pool=ctx.createRadialGradient(0,0,0,0,0,1);
+  pool.addColorStop(0,'#0c0511');
+  pool.addColorStop(.6,'rgba(12,5,17,.7)');
+  pool.addColorStop(1,'rgba(12,5,17,0)');
+  ctx.fillStyle=pool;
+  ctx.fillRect(-1,-1,2,2);
+  ctx.restore();
+}
+
 export function courtyardLight(blockout){
   const [,,cols,rows]=blockout.bounds;
   const fires=courtyardFires(blockout),cache=new LossMap();
@@ -266,5 +294,9 @@ export function courtyardLight(blockout){
     }
     ctx.restore();
   }
-  return {draw,at:(x,y)=>nearestFire(fires,x*cols,y*rows)};
+  const [r,gr,bl,alpha]=(lighting?.dusk??DUSK).match(/[\d.]+/g).map(Number);
+  const color=`rgb(${r},${gr},${bl})`,most=Math.min(ACTOR_DUSK_MAX,Math.max(ACTOR_DUSK_MIN,alpha*ACTOR_DUSK));
+  const gate={x:centre,opening:lighting?.opening??.85};
+  // shade(x,y): what a figure with its feet at (x,y) in picture units wears
+  return {draw,at:(x,y)=>nearestFire(fires,x*cols,y*rows),shade:(x,y)=>({color,strength:most*veilLeft(fires,gate,x*cols,y*rows)})};
 }
