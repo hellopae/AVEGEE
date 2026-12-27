@@ -4736,56 +4736,16 @@ function openFrontier(fromWalk = false, breachArg = null, introSeen = false, app
     return;
   }
 
-  const paint = () => {
-    const chosen = state.team || [];
-    const wave = (state.clears || 0) + 1;
-    // ข้อ K คุณเป้เจอ 25 ก.ย. 2569 — ภาพชายแดนตามโซน (BG-Frontier-<zone>) พร้อมใช้แล้ว
-    const frontierBg = themeBackground(g.zone, 'frontier');
-    dlg.innerHTML = `<div class="frontier-screen" style="background-image:url('${frontierBg}')">
-      <div class="frontier-shade"></div>
-      <button class="x" ${backToWalk ? 'data-frontier-back title="กลับชายแดน"' : 'data-close title="กลับแผนที่"'}>✕</button>
-      <header><small>กิจกรรมต่อสู้ประจำโซน</small><h2>🏯 ${esc(FRONTIER.name)}</h2>
-        <p>ผีและปีศาจกำลังรวมตัวหลังประตู จัดทีมยมทูตไม่เกิน ${g.partyMax()} คน แล้วต้านพวกมันเป็นระลอก</p></header>
-      <div class="frontier-party">
-        <div class="frontier-hero"><img src="${heroFace()}" alt=""><b>${esc(HERO_NAME)}</b></div>
-        ${chosen.map(k => {
-          const c = helpers.find(x => x.k === k); if (!c) return '';
-          return `<div class="frontier-hero mate"><img src="${artUrl('crew-' + c.k)}" alt=""><b>${esc(c.name)}</b></div>`;
-        }).join('')}
-      </div>
-      <section class="frontier-panel">
-        <div class="frontier-head"><span><b>ระลอกที่ ${wave}</b><small>${esc(g.zoneDef().name)} · ผ่านแล้ว ${state.clears || 0} ระลอก</small></span>
-          <span class="frontier-loot">รางวัล: เบี้ยกรรม + ของสนามรบ</span></div>
-        <div class="frontier-team"><h3>จัดทีมยมทูต <small>${chosen.length}/${g.partyMax()}</small></h3>
-          <div class="frontier-cards">${helpers.length ? helpers.map(c => {
-            const on = chosen.includes(c.k), full = !on && chosen.length >= g.partyMax();
-            return `<button data-frontier-crew="${c.k}" class="frontier-card${on ? ' selected' : ''}" ${full ? 'disabled' : ''}>
-              <span class="pw-av"><img src="${artUrl('crew-' + c.k + '-profile') || artUrl('crew-' + c.k)}" alt="">${powerBadgeHtml(c.k, { zone: g.zone, actor: c })}</span>
-              <span><b>${esc(c.name)}</b><small>แรง ${c.raeng} · กำลังใจ ${Math.round(c.morale)}</small></span>
-              <i>${on ? '✓ เข้าทีม' : 'เลือก'}</i></button>`;
-          }).join('') : '<div class="hint">ยังไม่มียมทูตสายต่อสู้ — จ้างได้ที่นิรา</div>'}</div>
-        </div>
-        <div class="frontier-actions"><button ${backToWalk ? 'data-frontier-back' : 'data-close'}>${backToWalk ? 'กลับชายแดน' : 'กลับแผนที่'}</button>
-          <button class="gold" data-frontier-start ${chosen.length || fromWalk ? '' : 'disabled'}>${fromWalk ? 'กลับไปป้องกันชายแดน' : '⚔️ เริ่มป้องกันชายแดน'}</button></div>
-      </section>
-    </div>`;
-    dlg.querySelectorAll('[data-frontier-crew]').forEach(b => b.onclick = () => {
-      if (g.setFrontierTeam(b.dataset.frontierCrew)) { sfx('crack'); paint(); }
-    });
-    dlg.querySelectorAll('[data-frontier-back]').forEach(b => b.onclick = () => {
-      dlg.close(); openFrontierWalk();
-    });
-    const start = dlg.querySelector('[data-frontier-start]');
-    // ข้อ A ชุด 14 คุณเป้ 26 ก.ย. 2569 — เดิมกดปุ่มนี้แล้วตัดเข้าฉากสู้ทันที (สุ่มศัตรู)
-    // ตอนนี้เข้า "แผนที่ชายแดน" ก่อน ให้เดินเลือกเองว่าจะสู้กับตัวไหน (src/frontier.js)
-    if (start) start.onclick = () => {
+  // A normal visit enters the court. Editing at Nira returns to the same walk,
+  // including when the player dismisses the dialog with Escape.
+  openTeamManage('', {
+    fromWalk,
+    start:() => {
       dlg.close();
-      openFrontierWalk();
-    };
-  };
-  paint();
-  openDlg('frontier');
-  if (backToWalk) onDlgClose(() => openFrontierWalk()); // Esc / system close
+      if (!fromWalk) openFrontierWalk();
+    }
+  });
+  if (fromWalk) onDlgClose(() => openFrontierWalk());
 }
 
 /** แผนที่ชายแดน — เดินสำรวจ + เลือกศัตรูเข้าสู้เอง (ข้อ A ชุด 14)
@@ -4812,7 +4772,7 @@ function openFrontierWalk(invasionKey = g.breachMarch()?.key || g.breachPending(
         <button class="frw-fab" id="frw-fab" type="button" hidden>⚔️ เริ่มต่อสู้</button>
         <button class="frw-fab" id="frw-guide" type="button" hidden>คุยกับผู้ตรวจการ · ไปดินแดนใหม่</button>
         <button class="frw-fab" id="frw-challenge" type="button" hidden></button>
-        <button class="frw-fab" id="frw-nira" type="button" hidden>📋 คุยกับนิรา</button>
+        <button class="frw-fab" id="frw-nira" type="button" hidden>📋 ${esc(t('frontier.talkNira'))}</button>
         <button class="frw-fab" id="frw-keeper" type="button" hidden></button></div>
       <div class="frw-res" aria-label="ทรัพยากร">
         ${[['img/ui/icon-coin.webp?v=dr1b1-icons',Math.round(g.coin),'เบี้ยกรรม'],['img/item-food.webp',Math.round(g.food),'เสบียง'],['img/ui/icon-justice.webp?v=dr1b1-icons',Math.round(g.order),'ระเบียบ'],['img/ui/icon-skull.webp?v=dr1b1-icons',g.karma.toFixed(1),'กรรม']].map(([src,value,name])=>`<span title="${name}"><img src="${src}" alt="${name}"><b>${value}</b></span>`).join('')}

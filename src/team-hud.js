@@ -177,7 +177,7 @@ export function teamManageHtml(g,art,selected='',active='combat',{stand=art,abil
  const slots=Array.from({length:max},(_,i)=>{
   const a=reapers.find(({a})=>a.k!=='guard'&&memberKey(a)===party[i])?.a;
   return a?`<div class="personnel-slot" aria-label="${esc(txName(a.name))}">${icon(stand(a)||art(a))}</div>`
-    :'<div class="personnel-slot is-empty" aria-label="ช่องทีมต่อสู้ว่าง"></div>';
+    :`<div class="personnel-slot is-empty" aria-label="${esc(t('frontier.empty'))}"></div>`;
  });
  const fit=guard&&!final?guardLineupFit(guard.homeZone||g.zone):null;
  if(fit)slots.push(`<div class="personnel-slot is-guard" style="${fit.style}" aria-label="${esc(txName(guard.name))}">${icon(stand(guard)||art(guard))}</div>`);
@@ -203,7 +203,14 @@ export function teamManageHtml(g,art,selected='',active='combat',{stand=art,abil
    </div></article>`;
  };
  const event=frontier?.event;
- const intro=event?`<div class="personnel-intro personnel-intro-action">
+ const intro=frontier&&!event?`<div class="personnel-intro personnel-intro-action">
+   <div><strong>${esc(tx(g.zoneDef().name))} · ${esc(t('frontier.wave',{wave:(g.frontierOf().clears||0)+1}))}</strong>
+   <div>${esc(t('frontier.loot'))}</div></div>
+   <div class="personnel-event-actions">
+     ${frontier.fromWalk?'':`<button data-close data-frontier-back>${esc(t('event.frontierBreach.back'))}</button>`}
+     <button class="gold" data-frontier-start ${!frontier.fromWalk&&!party.length?'disabled':''}>${esc(t(frontier.fromWalk?'frontier.resume':'frontier.enter'))}</button>
+   </div>
+ </div>`:event?`<div class="personnel-intro personnel-intro-action">
    <div><strong>${esc(event.title[getLang()]||event.title.th)} · ${esc(t('event.frontierBreach.wave',{wave:1,total:event.waves.length}))}</strong>
    <div>${esc(t('event.frontierBreach.reward',{coin:event.reward.coin}))}</div></div>
    <div class="personnel-event-actions"><button data-close data-frontier-back>${esc(t('event.frontierBreach.back'))}</button>
